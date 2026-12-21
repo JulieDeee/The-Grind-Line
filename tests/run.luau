@@ -6132,23 +6132,79 @@ test("community events: each has what the scheduler needs", function()
 		eq(e.minPlayers >= 1, true, `{e.id} needs a real player`)
 		eq(e.meetingPoint.radius > 0, true, `{e.id} meeting point`)
 		if e.kind == "Route" then
-			eq(e.route ~= nil and #(e.route :: any).checkpoints > 0, true, `{e.id} route`)
+			-- (12ad) its routes, each with checkpoints, its own time limit and rewards; the event's
+			-- durationSeconds is the longest of them
+			local routes = e.routes :: { Events.Route }
+			eq(routes ~= nil and #routes > 0, true, `{e.id} routes`)
+			local longest = 0
+			local ids = {}
+			for i, r in routes do
+				eq(ids[r.id], nil, `{e.id} route {i} id unique`)
+				ids[r.id] = true
+				eq(type(r.name) == "string" and #r.name > 0, true, `{e.id} route {i} name`)
+				eq(#r.checkpoints > 0, true, `{e.id} {r.id} checkpoints`)
+				eq(r.durationSeconds > 0, true, `{e.id} {r.id} time limit`)
+				eq(type(r.rewards), "table", `{e.id} {r.id} rewards`)
+				longest = math.max(longest, r.durationSeconds)
+			end
+			eq(e.durationSeconds, longest, `{e.id} durationSeconds is its longest route's`)
+			eq(next(e.rewards), nil, `{e.id}: the rewards are each route's`)
+		else
+			eq(e.routes, nil, `{e.id} has no routes`)
 		end
 	end
 end)
 
 test("community events reward only Fitness XP and player XP", function()
 	for _, e in Events.LIST do
-		for key, value in e.rewards :: any do
-			eq(key == "fitnessXp" or key == "playerXp", true, `{e.id} rewards {key}`)
-			eq(
-				type(value) == "number" and value >= 0 and value == math.floor(value),
-				true,
-				`{e.id} {key} amount`
-			)
+		local all = { { id = e.id, rewards = e.rewards } }
+		for _, r in e.routes or {} do
+			table.insert(all, { id = `{e.id} {r.id}`, rewards = r.rewards })
+		end
+		for _, entry in all do
+			for key, value in entry.rewards :: any do
+				eq(key == "fitnessXp" or key == "playerXp", true, `{entry.id} rewards {key}`)
+				eq(
+					type(value) == "number" and value >= 0 and value == math.floor(value),
+					true,
+					`{entry.id} {key} amount`
+				)
+			end
 		end
 	end
 end)
+
+-- (12ad) The run clubs Julie approved on 2026-12-21: each club's routes in turn, in this order.
+local CLUB_ROUTES = {
+	RunningClub = { "ParkLoop", "MainStreet", "Shops", "GreenBirch" },
+	WestbridgeRunningClub = { "Bridge", "CommonsLoop", "CommonsEast", "CommonsWest", "Lake" },
+}
+
+-- Each route's time limit (s), Fitness XP and XP, as approved: the limit is the length at 9
+-- studs/s up to the next 15 s; the rewards today's rate per minute of running (100 and 25 for the
+-- Main Street route's 58.6 s) times the route's measured time, Fitness XP to the nearest 5.
+local ROUTE_TERMS = {
+	ParkLoop = { "The Park Loop", 75, 65, 16 },
+	MainStreet = { "Main Street and the Community Center", 120, 100, 25 },
+	Shops = { "Main Street Shops", 90, 80, 20 },
+	GreenBirch = { "The Green and Birch Ct", 120, 110, 27 },
+	Bridge = { "Over the Bridge", 60, 55, 14 },
+	CommonsLoop = { "The Commons Loop", 120, 110, 28 },
+	CommonsEast = { "Commons East", 75, 65, 17 },
+	CommonsWest = { "Commons West", 105, 85, 22 },
+	Lake = { "Town Hall and the Lake", 90, 80, 19 },
+}
+
+-- Every club's every route, with its club.
+local function eachClubRoute(): { { club: Events.Event, route: Events.Route, index: number } }
+	local out = {}
+	for _, e in Events.LIST do
+		for i, r in e.routes or {} do
+			table.insert(out, { club = e, route = r, index = i })
+		end
+	end
+	return out
+end
 
 test("the Maplewood Running Club is the approved one", function()
 	local rc = Events.byId.RunningClub
@@ -6158,16 +6214,95 @@ test("the Maplewood Running Club is the approved one", function()
 	eq(rc.notifyBefore, 300, "reminder 5 minutes before")
 	eq(rc.gatherSeconds, 60, "60 s gathering")
 	eq(rc.minPlayers, 1, "one real player is enough")
-	eq(rc.rewards.fitnessXp, 100, "100 Fitness XP")
-	eq(rc.rewards.playerXp, 25, "25 player XP")
 	eq(rc.meetingPoint.x, -150, "the fountain")
 	eq(rc.meetingPoint.z, -108, "the fountain")
+	eq(rc.pacers ~= nil and rc.banner ~= nil, true, "its pacers and banner")
+	-- (12ad) four routes in turn; the second is Milestone 5A.2's, with its 100 Fitness XP and 25 XP
+	local ids = {}
+	for _, r in rc.routes :: { Events.Route } do
+		table.insert(ids, r.id)
+	end
+	eq(table.concat(ids, ","), table.concat(CLUB_ROUTES.RunningClub, ","), "the routes, in turn")
+	local main = Events.routeFor(rc, 2) :: Events.Route
+	eq(main.rewards.fitnessXp, 100, "100 Fitness XP")
+	eq(main.rewards.playerXp, 25, "25 player XP")
 	-- About a minute of running at the base speed (16), and 2 minutes at most to finish it.
 	local m = rc.meetingPoint
-	local seconds = EventRoute.length(rc.route :: any, m.x, m.z) / 16
+	local seconds = EventRoute.length(main :: any, m.x, m.z) / 16
 	eq(seconds >= 50 and seconds <= 90, true, `run length {math.floor(seconds)} s`)
-	eq(rc.durationSeconds >= seconds * 1.6, true, "time to finish at the base speed")
-	eq(rc.durationSeconds <= 120, true, "2 minutes at most")
+	eq(main.durationSeconds >= seconds * 1.6, true, "time to finish at the base speed")
+	eq(main.durationSeconds <= 120, true, "2 minutes at most")
+end)
+
+test("the Westbridge Running Club is the approved one (12ad)", function()
+	local wb = Events.byId.WestbridgeRunningClub
+	eq(wb ~= nil, true, "it exists")
+	eq(wb.displayName, "Westbridge Running Club", "its name")
+	eq(wb.kind, "Route", "a run")
+	eq(wb.requires.level, 11, "from Level 11")
+	eq(wb.schedule.period, 3600, "every hour")
+	eq(wb.schedule.offset, 1800, "at half past: Maplewood's 30-minute mark")
+	eq(wb.notifyBefore, 300, "reminder at :25")
+	eq(wb.gatherSeconds, 60, "60 s gathering")
+	eq(wb.minPlayers, 1, "one real player is enough")
+	eq(wb.pacers, nil, "no pacers yet")
+	eq(wb.banner, nil, "no banner")
+	eq(wb.meetingPoint.x == 62 and wb.meetingPoint.z == -500, true, "the plaza by the running arch")
+	local ids = {}
+	for _, r in wb.routes :: { Events.Route } do
+		table.insert(ids, r.id)
+	end
+	eq(table.concat(ids, ","), table.concat(CLUB_ROUTES.WestbridgeRunningClub, ","), "five routes, in turn")
+	-- the Community app lists it between Maplewood's club and the Evening Social
+	local order = {}
+	for _, e in Events.LIST do
+		table.insert(order, e.id)
+	end
+	eq(table.concat(order, ","), "RunningClub,WestbridgeRunningClub,EveningSocial", "the cards' order")
+	eq(table.concat(Events.RUNNING_CLUBS, ","), "RunningClub,WestbridgeRunningClub", "the two clubs")
+	eq(
+		table.concat(AchievementLogic.RUNNING_CLUBS, ","),
+		table.concat(Events.RUNNING_CLUBS, ","),
+		"the achievements count the same clubs"
+	)
+end)
+
+test("running clubs: each route's time limit and rewards are the approved ones (12ad)", function()
+	local seen = 0
+	for _, entry in eachClubRoute() do
+		local e, r = entry.club, entry.route
+		local terms = ROUTE_TERMS[r.id]
+		eq(terms ~= nil, true, `{e.id} {r.id} approved`)
+		seen += 1
+		eq(r.name, terms[1], `{r.id} name`)
+		eq(r.durationSeconds, terms[2], `{r.id} time limit`)
+		eq(r.rewards.fitnessXp, terms[3], `{r.id} Fitness XP`)
+		eq(r.rewards.playerXp, terms[4], `{r.id} XP`)
+		eq(r.radius == 9 and r.rise == 12, true, `{r.id} checkpoint size`)
+		-- the rule: its length at 9 studs/s, up to the next 15 s; never over 2 minutes
+		local m = e.meetingPoint
+		local length = EventRoute.length(r :: any, m.x, m.z)
+		eq(r.durationSeconds, math.ceil(length / 9 / 15) * 15, `{r.id} limit from its {math.floor(length)} studs`)
+		eq(r.durationSeconds <= 120, true, `{r.id} 2 minutes at most`)
+		eq(r.durationSeconds >= length / 9, true, `{r.id} time for a slow player`)
+		eq(r.durationSeconds >= length / 16 * 1.5, true, `{r.id} time to finish at the base speed`)
+		-- a minute pays the same everywhere: within rounding of the Main Street route's rate
+		local main = Events.routeFor(Events.byId.RunningClub, 2) :: Events.Route
+		local mainLength = EventRoute.length(main :: any, -150, -108)
+		local share = length / mainLength
+		eq(math.abs(r.rewards.fitnessXp - 100 * share) <= 5, true, `{r.id} Fitness XP for its length`)
+		eq(math.abs(r.rewards.playerXp - 25 * share) <= 2, true, `{r.id} XP for its length`)
+	end
+	eq(seen, 9, "four Maplewood routes and five Westbridge ones")
+	-- what a run gives is its route's
+	local rc = Events.byId.RunningClub
+	eq(Events.rewardsFor(rc, 1).fitnessXp, 65, "the Park Loop's")
+	eq(Events.rewardsFor(rc, nil).fitnessXp, 65, "the first route's without a turn")
+	eq(next(Events.rewardsFor(Events.byId.EveningSocial, nil)), nil, "the Evening Social: none")
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/EventService.luau")
+	eq(service:find("local rewards = Events.rewardsFor(event, rs.run.route)", 1, true) ~= nil, true, "rewarded by the route")
+	eq(service:find("event.rewards", 1, true), nil, "never the event's own rewards")
 end)
 
 test("event clock: the same start for any clock time, and the phases in order", function()
@@ -6181,7 +6316,9 @@ test("event clock: the same start for any clock time, and the phases in order", 
 	eq(at(hour - 301).run.start, hour, "next start")
 	eq(at(hour).phase, "Gathering", "on the hour")
 	eq(at(hour + 59.9).phase, "Gathering", "gathering")
-	local endsAt = hour + 60 + rc.durationSeconds
+	-- (12ad) this hour's run takes its route in turn, with that route's time limit
+	local limit = (Events.routeFor(rc, EventClock.routeAt(rc, hour)) :: Events.Route).durationSeconds
+	local endsAt = hour + 60 + limit
 	eq(at(hour + 60).phase, "Active", "run starts")
 	eq(at(endsAt - 1).phase, "Active", "running")
 	eq(at(endsAt).phase, "Completed", "time up")
@@ -6200,6 +6337,56 @@ test("event clock: the same start for any clock time, and the phases in order", 
 	eq(EventClock.at(rc, test0 + 70, test0).phase, "Active", "test run runs")
 	eq(EventClock.at(rc, test0 + 500, test0).phase, "Upcoming", "then the schedule again")
 	eq(EventClock.at(rc, test0 + 500, test0).run.start, hour + 3600, "next real run")
+end)
+
+test("event clock: a club's routes in turn, one a run, each with its own time (12ad)", function()
+	local hour = 1797048000 -- a whole UTC hour
+	for _, id in { "RunningClub", "WestbridgeRunningClub" } do
+		local e = Events.byId[id]
+		local n = #(e.routes :: { Events.Route })
+		local first = EventClock.lastStart(e, hour)
+		local seen = {}
+		for k = 0, 2 * n - 1 do
+			local start = first + k * 3600
+			local index = EventClock.routeAt(e, start) :: number
+			-- the next run takes the next route, round and round
+			eq(index, (EventClock.routeAt(e, first) :: number + k - 1) % n + 1, `{id} run {k}`)
+			seen[index] = true
+			local run = EventClock.runAt(e, start)
+			eq(run.route, index, `{id} run {k} carries its route`)
+			local r = Events.routeFor(e, run.route) :: Events.Route
+			eq(run.endsAt - run.activeAt, r.durationSeconds, `{id} run {k}: {r.id}'s own time`)
+			-- any moment of the run (and the reminder before it) finds the same route
+			for _, t in { start - 200, start + 30, run.activeAt + 1, run.endsAt - 1, run.endsAt + 5 } do
+				local at = EventClock.at(e, t)
+				eq(at.run.start, start, `{id} run {k} at {t - start}`)
+				eq(at.run.route, index, `{id} run {k} route at {t - start}`)
+			end
+			eq(EventClock.at(e, run.endsAt - 0.01).phase, "Active", `{id} run {k} active to its limit`)
+			eq(EventClock.at(e, run.endsAt).phase, "Completed", `{id} run {k} then completed`)
+		end
+		for i = 1, n do
+			eq(seen[i], true, `{id} route {i} comes round`)
+		end
+	end
+	-- Westbridge's runs at half past, Maplewood's on the hour
+	eq(EventClock.at(Events.byId.WestbridgeRunningClub, hour).run.start, hour + 1800, "Westbridge at :30")
+	eq(EventClock.at(Events.byId.RunningClub, hour + 1).run.start, hour, "Maplewood at :00")
+	-- a Studio test run can pick its route, and keeps it from the reminder to the end
+	local rc = Events.byId.RunningClub
+	local test0 = hour + 1000
+	local turn = EventClock.routeAt(rc, test0)
+	local pick = (turn :: number) % 4 + 1
+	eq(EventClock.at(rc, test0 - 100, test0, pick).run.route, pick, "upcoming: the route picked")
+	eq(EventClock.at(rc, test0 + 10, test0, pick).run.route, pick, "gathering: the route picked")
+	local picked = Events.routeFor(rc, pick) :: Events.Route
+	local active = EventClock.at(rc, test0 + 60 + picked.durationSeconds - 1, test0, pick)
+	eq(active.phase == "Active" and active.run.route == pick, true, "running: its own time limit")
+	eq(EventClock.at(rc, test0 + 10, test0).run.route, turn, "no pick: the run's turn")
+	-- events without routes have none
+	eq(EventClock.routeAt(Events.byId.EveningSocial, hour), nil, "the Evening Social")
+	eq(EventClock.runAt(Events.byId.EveningSocial, hour).route, nil, "its runs")
+	eq(Events.routeFor(Events.byId.EveningSocial, 1), nil, "no route")
 end)
 
 test("event reminders: the whole window, each player once, as soon as they're free (2026-12-17)", function()
@@ -6296,88 +6483,181 @@ local RC_LANDMARKS = {
 }
 
 -- 2026-12-12: the route used to go up the playground's dead-end path and back, so runners had to
--- turn right round to find the next ring. No turn on the route is sharper than a street corner.
-test("running club route: never doubles back", function()
-	local rc = Events.byId.RunningClub
-	local prev = { x = rc.meetingPoint.x, z = rc.meetingPoint.z }
-	local route = (rc.route :: any).checkpoints
-	for i, cp in route do
-		local nxt = route[i + 1]
-		if nxt then
-			local a1 = math.atan2(cp.z - prev.z, cp.x - prev.x)
-			local a2 = math.atan2(nxt.z - cp.z, nxt.x - cp.x)
-			local turn = math.deg(math.abs((a2 - a1 + math.pi) % (2 * math.pi) - math.pi))
-			eq(turn <= 120, true, `checkpoint {i}: a {math.floor(turn)}° turn`)
+-- turn right round to find the next ring. No turn on any route is sharper than a street corner.
+test("running club routes: never double back", function()
+	for _, entry in eachClubRoute() do
+		local e, r = entry.club, entry.route
+		local prev = { x = e.meetingPoint.x, z = e.meetingPoint.z }
+		local route = r.checkpoints
+		for i, cp in route do
+			local nxt = route[i + 1]
+			if nxt then
+				local a1 = math.atan2(cp.z - prev.z, cp.x - prev.x)
+				local a2 = math.atan2(nxt.z - cp.z, nxt.x - cp.x)
+				local turn = math.deg(math.abs((a2 - a1 + math.pi) % (2 * math.pi) - math.pi))
+				eq(turn <= 120, true, `{r.id} checkpoint {i}: a {math.floor(turn)}° turn`)
+			end
+			prev = cp
 		end
-		prev = cp
 	end
 end)
 
-test("running club route: 2 minutes at most, on the approved way round", function()
+test("running club routes: 2 minutes at most, starting and finishing at the club", function()
+	for _, entry in eachClubRoute() do
+		local e, r = entry.club, entry.route
+		local m = e.meetingPoint
+		local length = EventRoute.length(r :: any, m.x, m.z)
+		eq(r.durationSeconds <= 120, true, `{r.id} 2 minutes at most`)
+		-- anyone at 9 studs/s (well below walking) still finishes in time
+		eq(r.durationSeconds >= length / 9, true, `{r.id} time for a slow player`)
+		-- the pacers (Maplewood) finish inside the time: the lead and the sweep behind
+		local p = e.pacers
+		if p then
+			eq(r.durationSeconds >= length / p.leadSpeed + 10, true, `{r.id} lead pacer finishes`)
+			eq(r.durationSeconds >= length / p.sweepSpeed + p.sweepDelay + 10, true, `{r.id} sweep finishes`)
+		end
+		-- the finish ring reaches well into the meeting point's circle, and no checkpoint is a long
+		-- way from the one before (a runner can always see the next ring)
+		local last = r.checkpoints[#r.checkpoints]
+		local d = math.sqrt((last.x - m.x) ^ 2 + (last.z - m.z) ^ 2)
+		eq(d - r.radius <= m.radius - 3, true, `{r.id} finishes at {m.name}`)
+		local prev = { x = m.x, z = m.z }
+		for i, cp in r.checkpoints do
+			eq(math.sqrt((cp.x - prev.x) ^ 2 + (cp.z - prev.z) ^ 2) <= 90, true, `{r.id} checkpoint {i} in sight`)
+			prev = cp
+		end
+		-- named landmarks along the way, the last one the finish
+		eq(type(last.name) == "string", true, `{r.id} the finish has a name`)
+	end
+	-- Milestone 5A.2's route, unchanged: the same length and landmarks
 	local rc = Events.byId.RunningClub
-	local route = rc.route :: any
-	local m = rc.meetingPoint
-	local length = EventRoute.length(route, m.x, m.z)
+	local main = Events.routeFor(rc, 2) :: any
+	local length = EventRoute.length(main, rc.meetingPoint.x, rc.meetingPoint.z)
 	eq(length >= 900 and length <= 1200, true, `length {math.floor(length)}`)
-	-- the lead pacer takes well under 2 minutes; anyone at 9 studs/s (well below walking) still
-	-- finishes in the 2 minutes
 	local lead = length / rc.pacers.leadSpeed
 	eq(lead >= 60 and lead <= 90, true, `lead pacer {math.floor(lead)} s`)
-	eq(rc.durationSeconds >= length / 9, true, "time for a slow player")
-	eq(rc.durationSeconds <= 120, true, "2 minutes at most")
-	eq(
-		rc.durationSeconds >= length / rc.pacers.sweepSpeed + rc.pacers.sweepDelay + 10,
-		true,
-		"sweep finishes"
-	)
-	-- the landmarks, in order
 	local names = {}
-	for _, cp in route.checkpoints do
+	for _, cp in main.checkpoints do
 		if cp.name then
 			table.insert(names, cp.name)
 		end
 	end
 	eq(table.concat(names, " > "), table.concat(RC_LANDMARKS, " > "), "landmarks")
-	-- starts by the fountain and finishes there
-	local first, last = route.checkpoints[1], route.checkpoints[#route.checkpoints]
-	eq(math.sqrt((first.x - m.x) ^ 2 + (first.z - m.z) ^ 2) <= m.radius, true, "starts at the fountain")
-	eq(math.sqrt((last.x - m.x) ^ 2 + (last.z - m.z) ^ 2) <= m.radius, true, "finishes at the fountain")
+	local first = main.checkpoints[1]
+	eq(math.sqrt((first.x + 150) ^ 2 + (first.z + 108) ^ 2) <= 22, true, "starts at the fountain")
 end)
 
-test("running club route: roads crossed only on the crosswalks", function()
-	local route = (Events.byId.RunningClub.route :: any).checkpoints
+-- The crosswalks each Maplewood route uses (12ad), in order.
+local MAPLEWOOD_CROSSINGS = {
+	ParkLoop = {},
+	MainStreet = { "MapleNorth", "Shops", "MapleSouth", "MainWest" },
+	Shops = { "MainWest", "MapleSouth", "Shops", "MapleNorth" },
+	GreenBirch = { "MainWest", "MainWest" },
+}
+
+test("running club routes: Maplewood's roads crossed only on the crosswalks", function()
 	local crosswalks = {}
 	for _, c in Pedestrians.CROSSWALKS do
 		crosswalks[c.id] = c
 	end
-	local crossed = {}
-	local prev = Events.byId.RunningClub.meetingPoint :: any
-	for i, cp in route do
-		local onRoad = function(x, z) -- Main Street (z -14..14) or Maple Ave (x -14..14), at the curb or in
-			return math.abs(z) < 14 or math.abs(x) < 14
+	local rc = Events.byId.RunningClub
+	for _, r in rc.routes :: { Events.Route } do
+		local route = r.checkpoints
+		local crossed = {}
+		local prev = rc.meetingPoint :: any
+		for i, cp in route do
+			-- Main Street (z -14..14), Maple Ave (x -14..14) or Birch Ct (z 116..136), at the curb or in
+			local onRoad = function(x, z)
+				return math.abs(z) < 14 or math.abs(x) < 14 or (z > 116 and z < 136)
+			end
+			local mx, mz = (prev.x + cp.x) / 2, (prev.z + cp.z) / 2
+			if cp.cross then
+				local c = crosswalks[cp.cross]
+				eq(c ~= nil, true, `{r.id} checkpoint {i} crosswalk {cp.cross}`)
+				table.insert(crossed, cp.cross)
+				-- the crossing runs along its crosswalk: between its two corners' nodes, within 3 studs
+				local a, b = Pedestrians.nodes[c.a], Pedestrians.nodes[c.b]
+				local cx, cz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+				eq(
+					math.abs(mx - cx) <= 3 and math.abs(mz - cz) <= 3,
+					true,
+					`{r.id} checkpoint {i} crosses at the paint`
+				)
+				eq(
+					math.sqrt((cp.x - prev.x) ^ 2 + (cp.z - prev.z) ^ 2) <= 45,
+					true,
+					`{r.id} checkpoint {i} straight across`
+				)
+			else
+				-- any other stretch stays off the roadway in the middle of the stretch
+				eq(onRoad(mx, mz), false, `{r.id}: stretch into checkpoint {i} stays on the sidewalk`)
+			end
+			prev = cp
 		end
-		local mx, mz = (prev.x + cp.x) / 2, (prev.z + cp.z) / 2
-		if cp.cross then
-			local c = crosswalks[cp.cross]
-			eq(c ~= nil, true, `checkpoint {i} crosswalk {cp.cross}`)
-			crossed[cp.cross] = true
-			-- the crossing runs along its crosswalk: between its two corners' nodes, within 3 studs
-			local a, b = Pedestrians.nodes[c.a], Pedestrians.nodes[c.b]
-			local cx, cz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
-			eq(math.abs(mx - cx) <= 3 and math.abs(mz - cz) <= 3, true, `checkpoint {i} crosses at the paint`)
-			eq(
-				math.sqrt((cp.x - prev.x) ^ 2 + (cp.z - prev.z) ^ 2) <= 45,
-				true,
-				`checkpoint {i} straight across`
-			)
-		else
-			-- any other stretch stays off the roadway in the middle of the stretch
-			eq(onRoad(mx, mz), false, `stretch into checkpoint {i} stays on the sidewalk`)
-		end
-		prev = cp
+		eq(table.concat(crossed, ","), table.concat(MAPLEWOOD_CROSSINGS[r.id], ","), `{r.id} crosses at`)
 	end
-	for _, id in { "MapleNorth", "Shops", "MapleSouth", "MainWest" } do
-		eq(crossed[id], true, `crosses at {id}`)
+end)
+
+-- (12ad) Westbridge's painted crosswalks (Transport & Logistics, 2026-12-21): x and z ranges, and
+-- the way across. The boulevard's asphalt is x -24..24 (z -243..-1150); Gateway Drive's z
+-- -451..-419 either side of it. Westbridge has no traffic yet, so these aren't in Config/Pedestrians
+-- or Config/Traffic; the routes name them for when it does.
+local WESTBRIDGE_CROSSWALKS = {
+	GatewayWest = { x = { -30, -24 }, z = { -451, -419 }, axis = "z" },
+	GatewayEast = { x = { 24, 30 }, z = { -451, -419 }, axis = "z" },
+	LoopSouth = { x = { -24, 24 }, z = { -519, -511 }, axis = "x" },
+	LoopNorth = { x = { -24, 24 }, z = { -674, -666 }, axis = "x" },
+	TrailCrossing = { x = { -24, 24 }, z = { -336, -326 }, axis = "x" },
+}
+
+local WESTBRIDGE_CROSSINGS = {
+	Bridge = { "GatewayEast", "TrailCrossing", "GatewayWest", "LoopSouth" },
+	CommonsLoop = { "LoopSouth", "LoopNorth" },
+	CommonsEast = {},
+	CommonsWest = { "LoopSouth", "LoopSouth" },
+	Lake = { "LoopSouth", "LoopSouth" },
+}
+
+test("running club routes: Westbridge's roads crossed only on the painted crosswalks (12ad)", function()
+	local function onAsphalt(x: number, z: number): boolean
+		local boulevard = math.abs(x) < 24 and z < -243 and z > -1150
+		local gateway = math.abs(x) >= 24 and z > -451 and z < -419
+		return boulevard or gateway
+	end
+	local wb = Events.byId.WestbridgeRunningClub
+	for _, r in wb.routes :: { Events.Route } do
+		local crossed = {}
+		local prev = wb.meetingPoint :: any
+		for i, cp in r.checkpoints do
+			local mx, mz = (prev.x + cp.x) / 2, (prev.z + cp.z) / 2
+			if cp.cross then
+				local c = WESTBRIDGE_CROSSWALKS[cp.cross]
+				eq(c ~= nil, true, `{r.id} checkpoint {i} crosswalk {cp.cross}`)
+				table.insert(crossed, cp.cross)
+				-- the middle of the stretch on the paint, both ends off the asphalt, straight across
+				eq(
+					mx >= c.x[1] and mx <= c.x[2] and mz >= c.z[1] and mz <= c.z[2],
+					true,
+					`{r.id} checkpoint {i} crosses on {cp.cross}'s paint`
+				)
+				eq(onAsphalt(prev.x, prev.z) or onAsphalt(cp.x, cp.z), false, `{r.id} checkpoint {i} from curb to curb`)
+				local dx, dz = math.abs(cp.x - prev.x), math.abs(cp.z - prev.z)
+				local along, aside = if c.axis == "x" then dx else dz, if c.axis == "x" then dz else dx
+				eq(along > 0 and aside <= along, true, `{r.id} checkpoint {i} straight across (45° at most)`)
+			else
+				-- every other stretch stays off the asphalt, at both ends and in the middle
+				for _, f in { 0.25, 0.5, 0.75 } do
+					local x, z = prev.x + (cp.x - prev.x) * f, prev.z + (cp.z - prev.z) * f
+					eq(onAsphalt(x, z), false, `{r.id}: stretch into checkpoint {i} stays off the road`)
+				end
+			end
+			prev = cp
+		end
+		eq(table.concat(crossed, ","), table.concat(WESTBRIDGE_CROSSINGS[r.id], ","), `{r.id} crosses at`)
+	end
+	-- none of them is one of Maplewood's (no pacers, and no traffic gives way there yet)
+	for _, c in Pedestrians.CROSSWALKS do
+		eq(WESTBRIDGE_CROSSWALKS[c.id], nil, `{c.id} is Maplewood's`)
 	end
 end)
 
@@ -6391,6 +6671,21 @@ test("running club pacers: two joggers from the existing people, slower than any
 		local d = math.sqrt((s[1] - rc.meetingPoint.x) ^ 2 + (s[2] - rc.meetingPoint.z) ^ 2)
 		eq(d <= rc.meetingPoint.radius, true, `wait spot {i} at the meeting point`)
 	end
+	-- (12ad) a route that sets off up the promenade has the pacers wait on that side of the
+	-- fountain, nearer its first checkpoint than the usual spots
+	for _, r in rc.routes :: { Events.Route } do
+		local start = r.pacerStart
+		local first = r.checkpoints[1]
+		local spots = if start then start.waitSpots else p.waitSpots
+		eq(start == nil or Pedestrians.nodes[start.via] ~= nil, true, `{r.id} pacers come by a node`)
+		for i, s in spots do
+			local d = math.sqrt((s[1] - rc.meetingPoint.x) ^ 2 + (s[2] - rc.meetingPoint.z) ^ 2)
+			eq(d <= rc.meetingPoint.radius, true, `{r.id} wait spot {i} at the meeting point`)
+			-- on the first checkpoint's side of the fountain (the plaza's middle, z -108)
+			eq((s[2] + 108) * (first.z + 108) > 0, true, `{r.id} wait spot {i} on the way out`)
+		end
+	end
+	eq(Events.byId.WestbridgeRunningClub.pacers, nil, "Westbridge: none yet")
 	-- the neighborhood's people: still 6, one of them the jogger; both runners' bodies exist
 	local total = 0
 	for _, n in Districts.Maplewood.pedestrians do
@@ -6408,25 +6703,27 @@ test("running club pacers: two joggers from the existing people, slower than any
 end)
 
 test("running club progress: grows along the route, 100% only when the server says", function()
-	local rc = Events.byId.RunningClub
-	local route = rc.route :: any
-	local m = rc.meetingPoint
-	local last = 0
-	for i = 0, #route.checkpoints - 1 do
-		local cp = route.checkpoints[i + 1]
-		local prev = if i == 0 then { x = m.x, z = m.z } else route.checkpoints[i]
-		for _, f in { 0, 0.5, 1 } do
-			local x, z = prev.x + (cp.x - prev.x) * f, prev.z + (cp.z - prev.z) * f
-			local now = EventRoute.fraction(route, m.x, m.z, i, x, z)
-			eq(now >= last - 1e-9, true, `checkpoint {i + 1} at {f}`)
-			eq(now < 1, true, "below 100% until finished")
-			last = now
+	for _, entry in eachClubRoute() do
+		local route = entry.route :: any
+		local m = entry.club.meetingPoint
+		local last = 0
+		for i = 0, #route.checkpoints - 1 do
+			local cp = route.checkpoints[i + 1]
+			local prev = if i == 0 then { x = m.x, z = m.z } else route.checkpoints[i]
+			for _, f in { 0, 0.5, 1 } do
+				local x, z = prev.x + (cp.x - prev.x) * f, prev.z + (cp.z - prev.z) * f
+				local now = EventRoute.fraction(route, m.x, m.z, i, x, z)
+				eq(now >= last - 1e-9, true, `{route.id} checkpoint {i + 1} at {f}`)
+				eq(now < 1, true, `{route.id} below 100% until finished`)
+				last = now
+			end
 		end
+		eq(EventRoute.fraction(route, m.x, m.z, #route.checkpoints, m.x, m.z), 1, `{route.id} finished`)
+		eq(EventRoute.nextLandmark(route, #route.checkpoints), nil, `{route.id} none after the end`)
 	end
-	eq(EventRoute.fraction(route, m.x, m.z, #route.checkpoints, m.x, m.z), 1, "finished")
-	eq(EventRoute.nextLandmark(route, 0), "the gazebo", "first landmark")
-	eq(EventRoute.nextLandmark(route, #route.checkpoints - 1), "the fountain", "last landmark")
-	eq(EventRoute.nextLandmark(route, #route.checkpoints), nil, "none after the end")
+	local main = Events.routeFor(Events.byId.RunningClub, 2) :: any
+	eq(EventRoute.nextLandmark(main, 0), "the gazebo", "first landmark")
+	eq(EventRoute.nextLandmark(main, #main.checkpoints - 1), "the fountain", "last landmark")
 end)
 
 test("event clock: a Studio test run can be upcoming, with its reminder first", function()
@@ -6503,8 +6800,14 @@ test("fitness: from Fitness XP only, never down, anything odd counts as 0", func
 	local old: any = {}
 	Fitness.addTo(old, 100)
 	eq(old.Fitness.XP, 100, "made for an old save")
-	-- a run gives exactly one level 1 -> 2 step at 100 Fitness XP
-	eq(Fitness.fromXp(Events.byId.RunningClub.rewards.fitnessXp).level, 2, "one run reaches level 2")
+	-- a Main Street run gives exactly one level 1 -> 2 step at 100 Fitness XP; (12ad) any two runs
+	-- of either club reach it
+	local main = Events.routeFor(Events.byId.RunningClub, 2) :: Events.Route
+	eq(Fitness.fromXp(main.rewards.fitnessXp :: number).level, 2, "one Main Street run reaches level 2")
+	for _, entry in eachClubRoute() do
+		local xp = entry.route.rewards.fitnessXp :: number
+		eq(Fitness.fromXp(2 * xp).level >= 2, true, `two {entry.route.id} runs reach level 2`)
+	end
 end)
 
 test("movement: job restriction, then vehicle, then Fitness, then 16", function()
@@ -6542,20 +6845,22 @@ test("movement: the fastest fit player is never taken for a cheat", function()
 	local top = Fitness.MAX_SPEED
 	eq(Events.MAX_SPEED > top * 1.1, true, "running club limit above 21 with room")
 	eq(Groceries.MAX_SPEED > top * 1.1, true, "delivery limit above 21 with room")
-	-- the Running Club at 21 studs/s: every checkpoint counts the moment it's reached
-	local rc = Events.byId.RunningClub
-	local route = rc.route :: any
-	local m = rc.meetingPoint
-	local p = EventRoute.start(m.x, m.z, 0)
-	local x, z, t = m.x, m.z, 0
-	for i, cp in route.checkpoints do
-		local leg = math.sqrt((cp.x - x) ^ 2 + (cp.z - z) ^ 2)
-		t += leg / top
-		x, z = cp.x, cp.z
-		local counted = EventRoute.step(route, p, cp.x, 0, cp.z, 0, t, Events.MAX_SPEED)
-		eq(counted, true, `checkpoint {i} at 21 studs/s`)
+	-- every Running Club route at 21 studs/s: every checkpoint counts the moment it's reached
+	for _, entry in eachClubRoute() do
+		local route = entry.route :: any
+		local m = entry.club.meetingPoint
+		local p = EventRoute.start(m.x, m.z, 0)
+		local x, z, t = m.x, m.z, 0
+		for i, cp in route.checkpoints do
+			local leg = math.sqrt((cp.x - x) ^ 2 + (cp.z - z) ^ 2)
+			t += leg / top
+			x, z = cp.x, cp.z
+			local counted = EventRoute.step(route, p, cp.x, 0, cp.z, 0, t, Events.MAX_SPEED)
+			eq(counted, true, `{route.id} checkpoint {i} at 21 studs/s`)
+		end
+		eq(p.reached, #route.checkpoints, `{route.id} finished`)
+		eq(t <= route.durationSeconds, true, `{route.id} inside its time`)
 	end
-	eq(p.reached, #route.checkpoints, "finished")
 end)
 
 test("fitness: saved Fitness XP and run stats are kept by every save step", function()
@@ -6591,6 +6896,9 @@ test("community app: countdown and live status", function()
 	eq(Community.clock(0.2), "0:01", "rounds up")
 	local rc = Events.byId.RunningClub
 	local run = EventClock.runAt(rc, 7200) -- a run gathering at 2:00 UTC
+	-- (12ad) the third route's turn: Main Street Shops, 1:30 to finish
+	eq(run.route, 3, "2:00 UTC: route 3")
+	eq(run.endsAt - run.activeAt, 90, "its own time limit")
 	local after = 7200 + rc.schedule.period
 	local function at(t: number)
 		return Community.status(run, t, after)
@@ -6600,7 +6908,7 @@ test("community app: countdown and live status", function()
 	eq(at(7200).label, "Gathering", "the gathering")
 	eq(at(7200 + 15).detail, "Run starts in 0:45", "the gathering's countdown")
 	eq(at(run.activeAt).label, "In Progress", "the run")
-	eq(at(run.activeAt + 30).detail, "1:30 left", "time left (2 minutes allowed)")
+	eq(at(run.activeAt + 30).detail, "1:00 left", "time left (1:30 allowed)")
 	eq(at(run.endsAt).label, "Upcoming", "over: the next run is upcoming")
 	eq(at(run.endsAt).detail, `Starts in {Community.clock(after - run.endsAt)}`, "counting to the next")
 	-- the real schedule: at 1:59:30 the next run is 30 s away
@@ -6843,6 +7151,46 @@ test("achievements: only finished Running Club runs count, never Fitness", funct
 	data.Events.RunningClub.Completed = 0 / 0
 	eq(AchievementLogic.stats(data).RunningClubRuns, 0, "NaN")
 	eq(AchievementLogic.stats({}).RunningClubRuns, 0, "empty save")
+end)
+
+test("achievements: both Running Clubs' runs count (12ad)", function()
+	-- Julie, 2026-12-21: Westbridge runs count towards the Running Club achievements and
+	-- RunClubChampion; each club keeps its own record in the save
+	local data = saveWithRuns(3, {
+		Events = {
+			RunningClub = { Joined = 3, Completed = 3, Distance = 0, Together = 1 },
+			WestbridgeRunningClub = { Joined = 2, Completed = 2, Distance = 0, Together = 2 },
+		},
+	})
+	local s = AchievementLogic.stats(data)
+	eq(s.RunningClubRuns, 5, "3 in Maplewood and 2 in Westbridge")
+	eq(s.RunsTogether, 3, "runs together in either")
+	eq(s.CommunityActivities, 1, "a run in either club is the running activity, once")
+	AchievementLogic.unlock(data, Achievements.LIST, 100, false)
+	eq(data.Achievements.RunNeighborhoodRunner ~= nil, true, "5 runs: Neighborhood Runner")
+	-- a Westbridge run alone is a first run
+	local only = saveWithRuns(nil, { Events = { WestbridgeRunningClub = { Joined = 1, Completed = 1, Distance = 0 } } })
+	AchievementLogic.unlock(only, Achievements.LIST, 200, false)
+	eq(only.Achievements.RunFirstSteps ~= nil, true, "First Steps from a Westbridge run")
+	eq(Achievements.byId.RunFirstSteps.description, "Finish your first Running Club run.", "First Steps' words")
+	eq(Achievements.byId.RunClubChampion.requirement.stat, "RunningClubRuns", "the Champion counts both clubs")
+	-- the profile card's runs: both clubs
+	local card = PublicProfile.build({ Events = data.Events }, {
+		userId = 1,
+		name = "a",
+		displayName = "A",
+		level = 11,
+		title = "",
+		fitnessLevel = 1,
+		skills = {},
+		jobs = {},
+		achievementIds = {},
+		achievementsTotal = 0,
+		summary = function()
+			return {}
+		end,
+	} :: any)
+	eq(card.fitness.runs, 5, "the profile's runs, both clubs")
 end)
 
 test("achievements: progress, completion and the client's view", function()

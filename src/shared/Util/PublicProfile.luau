@@ -141,7 +141,9 @@ function PublicProfile.build(data: any, ctx: Context): Card
 	local stats = tableOf(d.Stats)
 	local summary = tableOf(ctx.summary(d, ctx.skills, ctx.jobs))
 	local events = tableOf(d.Events)
-	local club = tableOf(events.RunningClub)
+	-- (12ad) both Running Clubs' finished runs (Config/Events ids)
+	local runs = count(tableOf(events.RunningClub).Completed)
+		+ count(tableOf(events.WestbridgeRunningClub).Completed)
 	local show = tableOf(d.Settings).ShowEarnings == true
 	local quals = if ctx.qualifications then ctx.qualifications(d) else nil
 	return {
@@ -164,7 +166,7 @@ function PublicProfile.build(data: any, ctx: Context): Card
 			certified = if quals then quals.certified else nil,
 			weeklyGoals = count(type(d.Goals) == "table" and d.Goals.Weeks or 0),
 		},
-		fitness = { level = ctx.fitnessLevel, runs = count(club.Completed) },
+		fitness = { level = ctx.fitnessLevel, runs = runs },
 		achievements = { earned = PublicProfile.earned(d, ctx.achievementIds), total = ctx.achievementsTotal },
 		lifestyle = { home = ctx.homeName, pieces = PublicProfile.pieces(d), vehicle = ctx.vehicle },
 	}

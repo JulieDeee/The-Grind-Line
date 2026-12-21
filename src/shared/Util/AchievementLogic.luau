@@ -34,33 +34,46 @@ end
 
 -- The statistics achievements can ask for, each read from one exact record in the save so nothing
 -- else counts towards it.
---   RunningClubRuns: Maplewood Running Club runs the server confirmed as finished (EventService
---   adds to Events.RunningClub.Completed once per run). Not Fitness XP or the Fitness level, and
---   not any other event or fitness activity: a new one keeps its own record and its own statistic.
+--   RunningClubRuns: Running Club runs the server confirmed as finished (EventService adds to
+--   Events.<club>.Completed once per run), the Maplewood and (12ad) Westbridge clubs together.
+--   Not Fitness XP or the Fitness level, and not any other event or fitness activity: a new one
+--   keeps its own record and its own statistic.
 -- (Milestone 8.2) Community:
 --   RunsTogether: Running Club runs finished when at least one other player finished the same run
---     (Events.RunningClub.Together, once per run).
+--     (Events.<club>.Together, once per run), both clubs.
 --   EveningSocials: Evening Socials stayed at to the end (Events.EveningSocial.Completed).
---   CommunityActivities: how many of the two scheduled activities the player has finished at least
---     once (0, 1 or 2).
+--   CommunityActivities: how many of the two scheduled activities (a Running Club run, either
+--     club; an Evening Social) the player has finished at least once (0, 1 or 2).
 local function eventCount(data: any, eventId: string, field: string): number
 	local events = if type(data) == "table" then data.Events else nil
 	local record = if type(events) == "table" then events[eventId] else nil
 	return count(if type(record) == "table" then record[field] else nil)
 end
 
+-- (12ad) The Running Clubs' saved records (Config/Events ids; a Lune test keeps this the same as
+-- Events.RUNNING_CLUBS).
+AchievementLogic.RUNNING_CLUBS = { "RunningClub", "WestbridgeRunningClub" }
+
+local function clubCount(data: any, field: string): number
+	local total = 0
+	for _, id in AchievementLogic.RUNNING_CLUBS do
+		total += eventCount(data, id, field)
+	end
+	return total
+end
+
 AchievementLogic.STATS = {
 	RunningClubRuns = function(data: any): number
-		return eventCount(data, "RunningClub", "Completed")
+		return clubCount(data, "Completed")
 	end,
 	RunsTogether = function(data: any): number
-		return eventCount(data, "RunningClub", "Together")
+		return clubCount(data, "Together")
 	end,
 	EveningSocials = function(data: any): number
 		return eventCount(data, "EveningSocial", "Completed")
 	end,
 	CommunityActivities = function(data: any): number
-		return math.min(eventCount(data, "RunningClub", "Completed"), 1)
+		return math.min(clubCount(data, "Completed"), 1)
 			+ math.min(eventCount(data, "EveningSocial", "Completed"), 1)
 	end,
 } :: { [string]: (data: any) -> number }

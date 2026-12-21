@@ -20,6 +20,7 @@ local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Community = require(ReplicatedStorage.Shared.Util.Community)
 local EventClock = require(ReplicatedStorage.Shared.Util.EventClock)
+local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local AchievementController = require(script.Parent.AchievementController)
@@ -82,6 +83,21 @@ local function nextStart(event: Events.Event, t: number): number
 		return at.run.start
 	end
 	return at.run.start + event.schedule.period
+end
+
+-- (12ad) The route of the run on now, or of the next run: the view's, except once a run is over,
+-- when the card already counts down to the next one (the server's view moves on a little later).
+local function routeOf(event: Events.Event, view: { [string]: any }): (Events.Route?, number)
+	local list = event.routes
+	if not list or #list == 0 then
+		return nil, 0
+	end
+	local index = if type(view.route) == "table" then tonumber(view.route.index) else nil
+	if view.phase == "Completed" then
+		index = EventClock.routeAt(event, nextStart(event, now()))
+	end
+	local n = if index and list[index] then index else 1
+	return list[n], n
 end
 
 local function statusOf(event: Events.Event, view: { [string]: any }): Community.Status
@@ -459,32 +475,49 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 	local req = event.requires.level
 	local eligible = ctx.level() >= req
 	detailRow(words, 5, "📍", "Meeting point", capitalized(m.name))
+	-- (12ad) the route this run takes, in turn: "The Park Loop · 177 m · 1:15 to finish"
+	local route, routeNumber = routeOf(event, view)
+	if route then
+		local when = if status.label == "Upcoming" then "Next run" else "This run"
+		local count = #(event.routes or {})
+		local length = Community.distance(EventRoute.length(route :: any, m.x, m.z))
+		local finish = Community.clock(route.durationSeconds)
+		detailRow(
+			words,
+			6,
+			"🗺️",
+			`{when}  ·  route {routeNumber} of {count}`,
+			`{route.name}  ·  {length}  ·  {finish} to finish`
+		)
+	end
 	detailRow(
 		words,
-		6,
+		7,
 		"⭐",
 		"Level",
 		if eligible
 			then `Level {req} and up  ·  you can join`
 			else `Level {req} and up  ·  reach Level {req} to join`
 	)
-	detailRow(
-		words,
-		7,
-		"⏱️",
-		"How long",
-		`Up to {Community.minutes(event.durationSeconds)}, after {Community.minutes(event.gatherSeconds)} to gather`
-	)
-	local rewards = {}
-	if (event.rewards.fitnessXp or 0) > 0 then
-		table.insert(rewards, `+{event.rewards.fitnessXp} Fitness XP`)
-	end
-	if (event.rewards.playerXp or 0) > 0 then
-		table.insert(rewards, `+{event.rewards.playerXp} XP`)
-	end
+	local limit = if route then route.durationSeconds else event.durationSeconds
 	detailRow(
 		words,
 		8,
+		"⏱️",
+		"How long",
+		`Up to {Community.minutes(limit)}, after {Community.minutes(event.gatherSeconds)} to gather`
+	)
+	local given = if route then route.rewards else event.rewards
+	local rewards = {}
+	if (given.fitnessXp or 0) > 0 then
+		table.insert(rewards, `+{given.fitnessXp} Fitness XP`)
+	end
+	if (given.playerXp or 0) > 0 then
+		table.insert(rewards, `+{given.playerXp} XP`)
+	end
+	detailRow(
+		words,
+		9,
 		"🏅",
 		if social then "For staying to the end" else "Rewards for finishing",
 		if #rewards > 0 then table.concat(rewards, "  ·  ") else "Community achievements (no XP)"
@@ -495,7 +528,7 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 		if on == nil then
 			on = view.reminder ~= false
 		end
-		reminderRow(words, 9, event, on)
+		reminderRow(words, 10, event, on)
 	end
 
 	-- Directions to the meeting point (not while running: the run's own guide leads).
@@ -503,12 +536,12 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 	if not running then
 		local name = directionsName(event)
 		if NavigationController.directionsTo() == name then
-			wideButton(words, 10, "Stop directions", "quiet", function()
+			wideButton(words, 11, "Stop directions", "quiet", function()
 				NavigationController.setDirections(nil)
 				ctx.showToast("Directions off")
 			end)
 		else
-			wideButton(words, 10, "📍  Get Directions", "primary", function()
+			wideButton(words, 11, "📍  Get Directions", "primary", function()
 				local character = player.Character
 				local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if root then
@@ -535,7 +568,7 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 	-- gathering ends); the People tab picks who.
 	local soon = status.label == "Upcoming" and status.seconds <= (event.notifyBefore or 0)
 	if (status.label == "Gathering" or soon) and ctx.openPeople then
-		wideButton(words, 11, "👋  Invite players here", "quiet", function()
+		wideButton(words, 12, "👋  Invite players here", "quiet", function()
 			ctx.openPeople()
 		end)
 	end
@@ -950,11 +983,22 @@ local function fitnessTab(body: Instance)
 	end
 	order += 1
 
-	-- How to earn it: the events that give Fitness XP.
+	-- How to earn it: the events that give Fitness XP ((12ad) a club's routes give more the longer
+	-- they are).
 	local ways = {}
 	for _, event in Events.LIST do
-		if (event.rewards.fitnessXp or 0) > 0 then
-			table.insert(ways, `Finish a {event.displayName} run: +{event.rewards.fitnessXp} Fitness XP.`)
+		local amounts = {}
+		for _, r in event.routes or {} do
+			table.insert(amounts, r.rewards.fitnessXp or 0)
+		end
+		if #amounts == 0 then
+			table.insert(amounts, event.rewards.fitnessXp or 0)
+		end
+		local low, high = math.min(table.unpack(amounts)), math.max(table.unpack(amounts))
+		if high > 0 then
+			local amount = if low == high then `+{high}` else `+{low} to +{high}`
+			local note = if low == high then "" else " (longer routes give more)"
+			table.insert(ways, `Finish a {event.displayName} run: {amount} Fitness XP{note}.`)
 		end
 	end
 	ctx.card(

@@ -342,14 +342,18 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 	-- Modes: "now" (the gathering starts now), "run" (skip the rest of the gathering) and "soon"
 	-- (a run in 5 minutes and 5 seconds, so its reminder comes in 5 seconds).
 	StartEvent = function(player, arg)
-		local eventId, mode = arg, "now"
+		local eventId, mode, route = arg, "now", nil
 		if type(arg) == "table" then
-			eventId, mode = (arg :: any)[1], (arg :: any)[2]
+			eventId, mode, route = (arg :: any)[1], (arg :: any)[2], (arg :: any)[3]
 		end
 		if mode ~= "now" and mode ~= "run" and mode ~= "soon" then
 			mode = "now"
 		end
-		if type(eventId) ~= "string" or not EventService.devStart(eventId, mode :: any) then
+		-- (12ad) an optional route number (1 to the club's number of routes)
+		if type(route) ~= "number" or route ~= math.floor(route) then
+			route = nil
+		end
+		if type(eventId) ~= "string" or not EventService.devStart(eventId, mode :: any, route) then
 			report(player, `Can't start event {tostring(eventId)}`)
 		end
 	end,

@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
@@ -263,15 +264,50 @@ function DevPanelController.Start()
 		{ text = "Cancel", color = C.Navy3, onTap = send("Cancel") },
 		{ text = "Disconnect", color = C.Navy3, onTap = send("Disconnect") },
 	})
-	-- Community events (Milestone 5A): no waiting for the hour.
+	-- Community events (Milestone 5A): no waiting for the hour. (12ad) Pick the club and the
+	-- route first ("next" = the run's own turn).
+	local clubChoices: { { id: string, route: number?, label: string } } = {}
+	for _, event in Events.LIST do
+		if event.routes then
+			local short = string.gsub(event.displayName, " Running Club", "")
+			table.insert(clubChoices, { id = event.id, route = nil, label = `{short} · next route` })
+			for i, r in event.routes do
+				table.insert(clubChoices, { id = event.id, route = i, label = `{short} · {i}. {r.name}` })
+			end
+		end
+	end
+	local clubChosen = 1
+	local clubRow = row({
+		{ text = "◀", color = C.Navy3, onTap = function() end },
+		{ text = "", color = C.Navy3, onTap = function() end },
+		{ text = "▶", color = C.Navy3, onTap = function() end },
+	})
+	clubRow[1].Size = UDim2.new(0, 30, 1, 0)
+	clubRow[3].Size = UDim2.new(0, 30, 1, 0)
+	clubRow[2].Size = UDim2.new(1, -68, 1, 0)
+	clubRow[2].TextScaled = true
+	local function showClub()
+		clubRow[2].Text = clubChoices[clubChosen].label
+	end
+	clubRow[1].Activated:Connect(function()
+		clubChosen = (clubChosen - 2) % #clubChoices + 1
+		showClub()
+	end)
+	clubRow[3].Activated:Connect(function()
+		clubChosen = clubChosen % #clubChoices + 1
+		showClub()
+	end)
+	showClub()
+	local function startClub(mode: string)
+		return function()
+			local c = clubChoices[clubChosen]
+			remote:FireServer("StartEvent", { c.id, mode, c.route })
+		end
+	end
 	row({
-		{
-			text = "Run Club now",
-			color = C.EmeraldDark,
-			onTap = send("StartEvent", { "RunningClub", "now" }),
-		},
-		{ text = "Start run", color = C.EmeraldDark, onTap = send("StartEvent", { "RunningClub", "run" }) },
-		{ text = "In 5 min", color = C.EmeraldDark, onTap = send("StartEvent", { "RunningClub", "soon" }) },
+		{ text = "Run Club now", color = C.EmeraldDark, onTap = startClub("now") },
+		{ text = "Start run", color = C.EmeraldDark, onTap = startClub("run") },
+		{ text = "In 5 min", color = C.EmeraldDark, onTap = startClub("soon") },
 	})
 	row({
 		{ text = "Who can call?", color = C.Navy3, onTap = send("Offers") },

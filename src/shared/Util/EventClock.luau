@@ -8,6 +8,10 @@
 --   Gathering  S .. S + gatherSeconds
 --   Active     .. + durationSeconds
 --   Completed  .. + completedSeconds, then Upcoming until the next start.
+--
+-- (Gameplay 12ad) An event with routes (the Running Clubs) takes them in turn, one a run, by run
+-- number: the runs since the schedule's offset, so every server agrees. A run's Active phase is
+-- its own route's time limit.
 
 local EventClock = {}
 
@@ -16,6 +20,8 @@ export type Timing = {
 	gatherSeconds: number,
 	durationSeconds: number,
 	completedSeconds: number,
+	-- (12ad) the routes taken in turn, each with its own durationSeconds (Config/Events Route)
+	routes: { any }?,
 }
 
 export type Run = {
@@ -23,6 +29,7 @@ export type Run = {
 	activeAt: number,
 	endsAt: number, -- the activity's time is up
 	doneAt: number, -- "Completed" stops showing
+	route: number?, -- (12ad) which of the event's routes this run takes (nil: no routes)
 }
 
 export type Now = {
@@ -30,10 +37,33 @@ export type Now = {
 	run: Run, -- the run this phase belongs to (Upcoming: the next one)
 }
 
-function EventClock.runAt(timing: Timing, start: number): Run
+-- (12ad) Which of the routes the run starting at `start` takes: its run number (whole periods
+-- since the offset) round the list. nil for an event without routes.
+function EventClock.routeAt(timing: Timing, start: number): number?
+	local routes = timing.routes
+	if not routes or #routes == 0 then
+		return nil
+	end
+	local n = math.floor((start - timing.schedule.offset) / timing.schedule.period)
+	return n % #routes + 1
+end
+
+-- One run from its start. `route` (Studio testing) picks the route instead of the turn.
+function EventClock.runAt(timing: Timing, start: number, route: number?): Run
+	local index = route or EventClock.routeAt(timing, start)
+	local option = if index and timing.routes then timing.routes[index] else nil
+	local duration = if option and option.durationSeconds
+		then option.durationSeconds
+		else timing.durationSeconds
 	local activeAt = start + timing.gatherSeconds
-	local endsAt = activeAt + timing.durationSeconds
-	return { start = start, activeAt = activeAt, endsAt = endsAt, doneAt = endsAt + timing.completedSeconds }
+	local endsAt = activeAt + duration
+	return {
+		start = start,
+		activeAt = activeAt,
+		endsAt = endsAt,
+		doneAt = endsAt + timing.completedSeconds,
+		route = if option then index else nil,
+	}
 end
 
 -- The latest scheduled start at or before `t`.
@@ -44,11 +74,11 @@ end
 
 -- Where the event is at time `t`. `override` (Studio testing) is a start time that replaces the
 -- schedule until that run is over; before it comes, it's the upcoming run if it's sooner than the
--- scheduled one.
-function EventClock.at(timing: Timing, t: number, override: number?): Now
+-- scheduled one. `overrideRoute` (12ad): the route that test run takes (its turn's otherwise).
+function EventClock.at(timing: Timing, t: number, override: number?, overrideRoute: number?): Now
 	local run = EventClock.runAt(timing, EventClock.lastStart(timing, t))
-	if override and t >= override and t < EventClock.runAt(timing, override).doneAt then
-		run = EventClock.runAt(timing, override)
+	if override and t >= override and t < EventClock.runAt(timing, override, overrideRoute).doneAt then
+		run = EventClock.runAt(timing, override, overrideRoute)
 	end
 	if t < run.activeAt then
 		return { phase = "Gathering", run = run }
@@ -59,7 +89,7 @@ function EventClock.at(timing: Timing, t: number, override: number?): Now
 	end
 	local nextStart = run.start + timing.schedule.period
 	if override and override > t and override < nextStart then
-		nextStart = override
+		return { phase = "Upcoming", run = EventClock.runAt(timing, override, overrideRoute) }
 	end
 	return { phase = "Upcoming", run = EventClock.runAt(timing, nextStart) }
 end

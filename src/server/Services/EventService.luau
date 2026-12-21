@@ -20,6 +20,10 @@
 -- before you; finishing a run another player also finished counts once as a run together
 -- (Events.RunningClub.Together). A second kind, "Gathering" (the Evening Social): stay at the
 -- meeting point until the end, with residents borrowed from the pedestrians as guests.
+--
+-- (Gameplay 12ad) A Route event has several routes taken in turn (Config/Events `routes`,
+-- Util/EventClock.routeAt): each run its route's checkpoints, time limit and rewards. Two clubs:
+-- Maplewood's on the hour, Westbridge's (no pacers) at half past.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -53,6 +57,7 @@ type Phase = Events.Phase
 type Status = "Gathered" | "Running" | "Finished" | "Left"
 type Part = {
 	status: Status,
+	route: Events.Route?, -- (12ad) the route this run takes (a Route event)
 	progress: EventRoute.Progress?,
 	stayed: number?, -- (8.2, "Gathering") seconds spent at the meeting point
 	lastAt: number?,
@@ -101,8 +106,9 @@ export type Activity = {
 local EventService = {}
 
 local runs: { [string]: RunState } = {} -- event id -> its current run
--- Studio testing: a start time that replaces the schedule for one run, and its own run key.
-local overrides: { [string]: { start: number, key: string } } = {}
+-- Studio testing: a start time that replaces the schedule for one run, its own run key, and
+-- (12ad) the route it takes (nil: that run's turn).
+local overrides: { [string]: { start: number, key: string, route: number? } } = {}
 local overrideCount = 0
 local activities: { [string]: Activity } = {}
 
@@ -132,14 +138,14 @@ local function groundAt(x: number, z: number, nearY: number): number
 	return y
 end
 
--- "Route": checkpoints reached in order (Util/EventRoute).
+-- "Route": checkpoints reached in order (Util/EventRoute), along the run's route (part.route).
 activities.Route = {
 	begin = function(event, part, now)
 		local m = event.meetingPoint
 		part.progress = EventRoute.start(m.x, m.z, now)
 	end,
 	step = function(event, part, pos, now)
-		local route = event.route :: any
+		local route = part.route :: any
 		local p = part.progress :: EventRoute.Progress
 		local cp = EventRoute.nextCheckpoint(route, p)
 		if not cp then
@@ -149,8 +155,8 @@ activities.Route = {
 		EventRoute.step(route, p, pos.X, pos.Y - 3, pos.Z, groundY, now, Events.MAX_SPEED)
 		return EventRoute.finished(route, p)
 	end,
-	away = function(event, part, pos)
-		local route = event.route :: any
+	away = function(_event, part, pos)
+		local route = part.route :: any
 		local p = part.progress :: EventRoute.Progress
 		local cp = EventRoute.nextCheckpoint(route, p)
 		local d = math.sqrt((pos.X - p.lastX) ^ 2 + (pos.Z - p.lastZ) ^ 2)
@@ -162,13 +168,13 @@ activities.Route = {
 	distance = function(_event, part)
 		return if part.progress then part.progress.distance else 0
 	end,
-	progress = function(event, part)
-		local total = #(event.route :: any).checkpoints
+	progress = function(_event, part)
+		local total = if part.route then #part.route.checkpoints else 0
 		return if part.progress then part.progress.reached else 0, total
 	end,
 	nextSpot = function(event, part)
 		local p = part.progress
-		local cp = p and EventRoute.nextCheckpoint(event.route :: any, p)
+		local cp = p and part.route and EventRoute.nextCheckpoint(part.route :: any, p)
 		return if cp then Vector3.new(cp.x, groundAt(cp.x, cp.z, event.meetingPoint.y), cp.z) else nil
 	end,
 }
@@ -272,6 +278,7 @@ local function viewFor(player: Player, rs: RunState): { [string]: any }
 	local m = event.meetingPoint
 	local data = PlayerDataService.get(player)
 	local saved = data and (data :: any).Events and (data :: any).Events[event.id]
+	local rewards = Events.rewardsFor(event, rs.run.route)
 	local view: { [string]: any } = {
 		id = event.id,
 		kind = event.kind,
@@ -291,8 +298,19 @@ local function viewFor(player: Player, rs: RunState): { [string]: any }
 		level = event.requires.level,
 		canJoin = ProgressionService.getLevel(player) >= event.requires.level,
 		meeting = { name = m.name, x = m.x, y = m.y, z = m.z, radius = m.radius },
-		rewards = { fitnessXp = event.rewards.fitnessXp, playerXp = event.rewards.playerXp },
+		rewards = { fitnessXp = rewards.fitnessXp, playerXp = rewards.playerXp },
 	}
+	-- (12ad) the route this run takes: the Community app's "Next run" line and the run's guide
+	local route = Events.routeFor(event, rs.run.route)
+	if route then
+		view.route = {
+			index = rs.run.route or 1,
+			count = #(event.routes :: { Events.Route }),
+			name = route.name,
+			length = math.floor(EventRoute.length(route :: any, m.x, m.z) + 0.5),
+			seconds = route.durationSeconds,
+		}
+	end
 	local part = rs.people[player]
 	if part then
 		local activity = activities[event.kind]
@@ -371,8 +389,10 @@ local function reward(rs: RunState, player: Player, part: Part)
 	end
 	rs.rewarded[uid] = true
 	local event = rs.event
-	local fitnessXp = event.rewards.fitnessXp or 0
-	local playerXp = event.rewards.playerXp or 0
+	local rewards = Events.rewardsFor(event, rs.run.route) -- (12ad) the run's route's
+	local fitnessXp = rewards.fitnessXp or 0
+	local playerXp = rewards.playerXp or 0
+	local route = Events.routeFor(event, rs.run.route)
 	local distance = math.floor(activities[event.kind].distance(event, part) + 0.5)
 	local given, before, after, completed = false, 1, 1, 0
 	local fitBefore, fitAfter = Fitness.fromXp(0), Fitness.fromXp(0)
@@ -408,6 +428,7 @@ local function reward(rs: RunState, player: Player, part: Part)
 			kind = event.kind,
 			with = with,
 			name = event.displayName,
+			route = if route then route.name else nil, -- (12ad)
 			fitnessXp = fitnessXp,
 			playerXp = playerXp,
 			level = after,
@@ -435,6 +456,7 @@ local function signIn(rs: RunState, t: number)
 			continue
 		end
 		part.status = "Running"
+		part.route = Events.routeFor(event, rs.run.route)
 		activities[event.kind].begin(event, part, t)
 		PlayerDataService.update(player, function(data: any)
 			local stats = statsOf(data, event.id)
@@ -521,11 +543,11 @@ end
 
 local function tickEvent(event: Event, t: number)
 	local override = overrides[event.id]
-	if override and t >= EventClock.runAt(event, override.start).doneAt then
+	if override and t >= EventClock.runAt(event, override.start, override.route).doneAt then
 		overrides[event.id] = nil -- the test run is over; the schedule carries on
 		override = nil
 	end
-	local at = EventClock.at(event, t, override and override.start)
+	local at = EventClock.at(event, t, override and override.start, override and override.route)
 	local key = if override and at.run.start == override.start
 		then override.key
 		else EventClock.key(event.id, at.run)
@@ -583,7 +605,7 @@ local function tickEvent(event: Event, t: number)
 			end
 			-- (8.2) everyone's screen, as the list of who's coming changes
 			if here and not part and not rs.left[player] then
-				rs.people[player] = { status = "Gathered" }
+				rs.people[player] = { status = "Gathered", route = Events.routeFor(event, rs.run.route) }
 				CallService.setPaused(player, event.displayName)
 				changed = true
 			elseif not here and part and part.status == "Gathered" then
@@ -689,11 +711,15 @@ activities.Route.gather = function(event, rs)
 		return
 	end
 	borrowPacers(event, rs)
-	local first = (event.route :: any).checkpoints[1]
+	local route = Events.routeFor(event, rs.run.route) :: Events.Route
+	local first = route.checkpoints[1]
+	-- (12ad) a route that sets off the other way has its own place to wait
+	local via = if route.pacerStart then route.pacerStart.via else cfg.via
+	local spots = if route.pacerStart then route.pacerStart.waitSpots else cfg.waitSpots
 	for i, id in rs.pacers :: { string } do
-		local spot = cfg.waitSpots[i] or cfg.waitSpots[1]
+		local spot = spots[i] or spots[1]
 		local face = Routine.yaw(spot[1], spot[2], first.x, first.z)
-		PedestrianService.pacerGather(id, cfg.via, spot[1], spot[2], face, rs.run.activeAt)
+		PedestrianService.pacerGather(id, via, spot[1], spot[2], face, rs.run.activeAt)
 	end
 end
 
@@ -707,7 +733,7 @@ activities.Route.start = function(event, rs, t, anyone)
 		return
 	end
 	borrowPacers(event, rs) -- (a Studio "Start run" with no gathering)
-	local points = (event.route :: any).checkpoints
+	local points = (Events.routeFor(event, rs.run.route) :: Events.Route).checkpoints
 	local last = points[#points]
 	local m = event.meetingPoint
 	local face = Routine.yaw(last.x, last.z, m.x, m.z)
@@ -798,7 +824,7 @@ function EventService.inviteWindow(eventId: string): { [string]: any }?
 	end
 	local t = Workspace:GetServerTimeNow()
 	local override = overrides[event.id]
-	local at = EventClock.at(event, t, override and override.start)
+	local at = EventClock.at(event, t, override and override.start, override and override.route)
 	local lead = event.notifyBefore or 0
 	local open = at.phase == "Gathering" or (at.phase == "Upcoming" and at.run.start - t <= lead)
 	if not open then
@@ -828,10 +854,14 @@ function EventService.devResend(player: Player)
 end
 
 -- Studio testing (DevService): the gathering starts now on this server, or (skip) the activity
--- starts now, keeping whoever has gathered.
-function EventService.devStart(eventId: string, mode: "now" | "run" | "soon"): boolean
+-- starts now, keeping whoever has gathered. (12ad) `route`: which of its routes the test run
+-- takes (1 to the number of routes; nil: that run's turn).
+function EventService.devStart(eventId: string, mode: "now" | "run" | "soon", route: number?): boolean
 	local event = Events.byId[eventId]
 	if not event then
+		return false
+	end
+	if route ~= nil and not (event.routes and event.routes[route]) then
 		return false
 	end
 	local t = now()
@@ -840,20 +870,24 @@ function EventService.devStart(eventId: string, mode: "now" | "run" | "soon"): b
 		-- the gathering in (reminder time + 5) seconds: the reminder comes in 5 seconds
 		overrideCount += 1
 		overrides[eventId] =
-			{ start = t + (event.notifyBefore or 0) + 5, key = `{eventId}:dev{overrideCount}` }
+			{ start = t + (event.notifyBefore or 0) + 5, key = `{eventId}:dev{overrideCount}`, route = route }
 	elseif mode == "now" and current and current.start > t then
 		current.start = t -- a test run waiting to start: now (it keeps its key and its reminder)
+		current.route = route or current.route
 	elseif mode == "run" then
 		local rs = runs[eventId]
-		local key = if rs and rs.phase == "Gathering" then rs.key else nil
+		local gathering = rs and rs.phase == "Gathering"
+		local key = if rs and gathering then rs.key else nil
 		if not key then
 			overrideCount += 1
 			key = `{eventId}:dev{overrideCount}`
 		end
-		overrides[eventId] = { start = t - event.gatherSeconds, key = key }
+		-- the gathering's own route unless another was asked for
+		local pick = route or (if rs and gathering then rs.run.route else nil)
+		overrides[eventId] = { start = t - event.gatherSeconds, key = key, route = pick }
 	elseif mode == "now" and not current then
 		overrideCount += 1
-		overrides[eventId] = { start = t, key = `{eventId}:dev{overrideCount}` }
+		overrides[eventId] = { start = t, key = `{eventId}:dev{overrideCount}`, route = route }
 	end
 	return true
 end

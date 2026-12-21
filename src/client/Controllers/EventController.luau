@@ -499,7 +499,10 @@ function EventController.Start()
 				continue
 			end
 			local me = v.me
-			local route = cfg and cfg.route
+			-- (12ad) the route this run takes
+			local route = if cfg and type(v.route) == "table"
+				then Events.routeFor(cfg, v.route.index)
+				else nil
 			if me and me.status == "Running" and v.phase == "Active" and cfg and route then
 				local m = cfg.meetingPoint
 				local i = me.done + 1
@@ -670,8 +673,12 @@ function EventController.Start()
 				end
 				for _, v in views do
 					if v.id == arg and v.start > Workspace:GetServerTimeNow() then
+						-- (12ad) and which route it takes
+						local which = if type(v.route) == "table" and v.route.name
+							then `: {v.route.name}`
+							else ""
 						flash = {
-							text = `⏰ {v.name} starts in {clock(v.start - Workspace:GetServerTimeNow())} at {v.meeting.name}`,
+							text = `⏰ {v.name} starts in {clock(v.start - Workspace:GetServerTimeNow())} at {v.meeting.name}{which}`,
 							untilAt = Workspace:GetServerTimeNow() + 8,
 						}
 					end

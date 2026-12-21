@@ -113,7 +113,7 @@ Achievements.LIST = {
 	{
 		id = "RunFirstSteps",
 		name = "First Steps",
-		description = "Finish your first Maplewood Running Club run.",
+		description = "Finish your first Running Club run.",
 		category = "Fitness",
 		group = "Running Club",
 		icon = "🏃",
