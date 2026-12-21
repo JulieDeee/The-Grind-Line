@@ -14485,6 +14485,14 @@ test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Lev
 	eq(Detailing.carsFor(13), 4, "4 at Level 13")
 	eq(Detailing.carsFor(14), 5, "5 at Level 14")
 	eq(Detailing.carsFor(30), 5, "5 is the cap")
+	-- (QA's pre-save Play, 2026-12-21) no vehicle more than an SUV's work
+	eq(Detailing.MAX_SPOTS_PER_CAR, 20, "an SUV's 20 spots a step")
+	eq(Detailing.widerGap(1.8, 67, 0.3), nil, "an SUV's 67 places (20 spots): as before")
+	eq(Detailing.widerGap(1.8, 47, 0.3), nil, "a sedan's 47 places (14 spots): as before")
+	local wider = Detailing.widerGap(1.8, 120, 0.3) :: number
+	eq(wider ~= nil and math.abs(wider - 1.8 * math.sqrt(36 / 20)) < 1e-9, true, "a fleet truck's 36 spots: further apart")
+	eq(wider ~= nil and math.floor(120 * (1.8 / wider) ^ 2 * 0.3 + 0.5) <= 20, true, "about an SUV's spots after")
+	eq(Detailing.widerGap(2, 25, 1) ~= nil, true, "every place a spot (coverage 1): 25 is over")
 	local last = 0
 	for _, size in Detailing.sizes() do
 		local s = size.estimatedSeconds
@@ -14538,6 +14546,11 @@ test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Lev
 	eq(js:find("if not detailedLately(car) then", 1, true) ~= nil, true, "the first car is one not done lately")
 	eq(js:find("pendingCars[player] = nil -- (QA", 1, true) ~= nil, true, "a leaving player's held cars are let go")
 	eq(js:find("if site.car and fromSide > work.reach + work.ahead then", 1, true) ~= nil, true, "no roof spot out of reach")
+	eq(
+		js:find("local wider = if site.car then Detailing.widerGap(gap, #cells, work.coverage) else nil", 1, true) ~= nil,
+		true,
+		"a big library vehicle's spots further apart (Maplewood's car as before)"
+	)
 	local pc = fs.readFile("src/client/Controllers/PhoneController.luau")
 	eq(pc:find("elseif cars then `{job.displayName} · {cars} cars`", 1, true) ~= nil, true, "the card shows the cars")
 end)

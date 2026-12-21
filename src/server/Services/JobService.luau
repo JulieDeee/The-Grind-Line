@@ -1883,7 +1883,7 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 			table.insert(queried, p)
 		end
 	end
-	local ok, problem = pcall(function()
+	local function castAll()
 		-- Both sides, from above the wheels' middle up to the windows.
 		for z = -hz + gap * 0.75, hz - gap * 0.5, gap do
 			for y = -hy + 1, hy - 0.6, gap * 0.8 do
@@ -1907,6 +1907,21 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 				end
 				cast(cf * Vector3.new(x, hy + 2, z), cf:VectorToWorldSpace(Vector3.new(0, -(size.Y + 2), 0)))
 			end
+		end
+	end
+	local ok, problem = pcall(function()
+		castAll()
+		-- (QA, 2026-12-21) a library vehicle bigger than an SUV: its spots further apart, so it's
+		-- about an SUV's work (Detailing.MAX_SPOTS_PER_CAR). Maplewood's car wash car: as before.
+		for _ = 1, 3 do
+			local wider = if site.car then Detailing.widerGap(gap, #cells, work.coverage) else nil
+			if not wider then
+				break
+			end
+			gap = wider
+			table.clear(cells)
+			table.clear(normals)
+			castAll()
 		end
 	end)
 	for _, p in queried do

@@ -76,6 +76,22 @@ Detailing.NEXT_CAR_SECONDS = 6
 Detailing.NEW_PLAYER = { scale = 1.4, first = 15 }
 Detailing.MIN_SECONDS_PER_CAR = 15 -- the server's minimum, half a car's work (so a steady player never waits)
 
+-- (QA's pre-save Play, 2026-12-21) The same work on every vehicle: the measured car (CAR_SECONDS) is
+-- a sedan's 14 spots a step or an SUV's 20, but the bigger fleet vehicles had 34 to 38, so a Fleet
+-- Detail was twice the work for the same pay. A vehicle that would get more than an SUV's spots
+-- has them laid out further apart (JobService), over all of it, so it takes about an SUV's work.
+Detailing.MAX_SPOTS_PER_CAR = 20
+
+-- How far apart a vehicle's spots go so it gets no more than MAX_SPOTS_PER_CAR a step: the spacing
+-- for `cells` places found `gap` apart, of which `coverage` get a spot. Nil when they're few enough.
+function Detailing.widerGap(gap: number, cells: number, coverage: number): number?
+	local spots = if coverage >= 1 then cells else math.clamp(math.floor(cells * coverage + 0.5), 1, cells)
+	if spots <= Detailing.MAX_SPOTS_PER_CAR then
+		return nil
+	end
+	return gap * math.sqrt(spots / Detailing.MAX_SPOTS_PER_CAR)
+end
+
 -- The framework (docs/gameplay/PAY_XP_FRAMEWORK.md, tools/pay-xp/framework.luau): $125 a measured
 -- minute; 70 XP a minute of the job and its 25 s call, +10% for its three steps. Skill XP keeps
 -- the Exterior Detail's approved rate (125 Automotive Care and 10 Customer Service for its 150 s).
