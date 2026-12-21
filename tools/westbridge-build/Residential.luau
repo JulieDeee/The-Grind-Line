@@ -364,6 +364,30 @@ local function wallLight(parent, cf)
 	return m
 end
 
+-- A room's ceiling light (the interior standard's shell; 12ac, approved by Julie 2026-12-21): a
+-- flush round diffuser at a light point, `Light.<Room>.CeilingLight<n>` (tag HomeLight; Room and
+-- Point), its light 1.0 below the ceiling and off. The screen of the player inside the home switches
+-- it on (Interior Design's InteriorController: the light enabled, the diffuser Neon); nobody else
+-- sees it lit. h: the home's frame; (x, z) the point on the plan; cy the ceiling's height.
+local function homeLight(parent, h, room, n, x, z, cy, range)
+	local p = Build.part(parent, "Light." .. room .. ".CeilingLight" .. n, V(0.14, 1.6, 1.6), CFrame.new(h.P(x, cy - 0.07, z)) * CFrame.Angles(0, 0, math.pi / 2), {
+		color = rgb(255, 238, 214), finish = Build.Finish.Paint, collide = false, shadow = false, shape = Enum.PartType.Cylinder,
+	})
+	p.CanQuery, p.CanTouch = false, false
+	p:AddTag("HomeLight")
+	p:SetAttribute("Room", room)
+	p:SetAttribute("Point", "CeilingLight" .. n)
+	local a = Instance.new("Attachment")
+	a.Name = "LightSource"
+	a.Position = V(-0.93, 0, 0) -- the part's X is up: 1.0 below the ceiling
+	a.Parent = p
+	local l = Instance.new("PointLight")
+	l.Name = "Light"
+	l.Color, l.Brightness, l.Range, l.Shadows, l.Enabled = rgb(255, 233, 204), 1.2, range, false, false
+	l.Parent = a
+	return p
+end
+
 ----------------------------------------------------------------------------------------------------
 -- TH-1, the townhome: 19 x 32, three storeys
 ----------------------------------------------------------------------------------------------------
@@ -912,8 +936,19 @@ local function shWindow(parent, f, w, hh, lights, room, n, frosted, trim)
 	if frosted and glass then
 		glass.Color, glass.Transparency, glass.Reflectance = rgb(226, 232, 236), 0.5, 0.05
 	end
-	-- the blind just inside the room's face of the wall, clear of the sashes (z -0.62 to -0.36)
-	local blind = Build.box(win, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.14, 0.3, -SH.WALL - 0.08), V(w / 2 - 0.14, hh - 0.16, -SH.WALL - 0.02), Look.blind)
+	-- the blind just inside the room's face of the wall, clear of the sashes (z -0.62 to -0.36): the
+	-- cloth between its cassette at the top and its bottom bar, as rollerBlind's (the townhomes' and
+	-- the flats'), so the blind raised for the player inside keeps its cassette over the window (12ac)
+	local id = room .. ".Window" .. n
+	local x0, x1, y0, y1, z = -w / 2 + 0.14, w / 2 - 0.14, 0.3, hh - 0.16, -SH.WALL - 0.02
+	local blind = Build.box(win, "Blind." .. id, f, V(x0, y0 + 0.14, z - 0.06), V(x1, y1 - 0.3, z), Look.blind)
+	for _, r in { { "BlindHeadRail", y1 - 0.3, y1, z - 0.22, z + 0.02 }, { "BlindBottomBar", y0, y0 + 0.14, z - 0.12, z } } do
+		local p = Build.box(win, r[1] .. "." .. id, f, V(x0, r[2], r[4]), V(x1, r[3], r[5]), Look.blindRail)
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p:AddTag("HomeBlindRail")
+		p:SetAttribute("Room", room)
+		p:SetAttribute("Window", n)
+	end
 	blind.CanCollide = false
 	blind:AddTag("HomeBlind")
 	blind:SetAttribute("Room", room)
@@ -1411,6 +1446,13 @@ AP.FRONT = {
 }
 AP.END = { { 4, 12, 2.6, 9.4, "Living", 4 }, { 24, 32, 2.6, 8.6, "Bedroom1", 1 } }
 AP.BACK = { { 16.5, 20.5, 4.0, 8.6, "Bathroom", 1, frosted = true }, { 25, 33, 2.6, 8.6, "Bedroom2", 1 } }
+-- The room lights' points (12ac, approved by Julie 2026-12-21): { room, plan x, plan z, range }, a
+-- flush ceiling light each (homeLight), three in the living room
+AP.LIGHTS = {
+	{ "Living", 6.8, 8.3, 16 }, { "Living", 18.5, 8.3, 16 }, { "Living", 30.2, 8.3, 16 },
+	{ "Hall", 25.2, 18.7, 14 }, { "Bedroom1", 7.5, 21, 14 }, { "Bedroom1", 7.5, 31, 14 },
+	{ "Bathroom", 18.8, 31.2, 14 }, { "Bedroom2", 29.8, 28.9, 16 },
+}
 AP.BIKES = { 4, 33, 0.8, 9.4 } -- the bike room's glazed front, in the east flat's place
 AP.FLATS = { -- id, storey, side (1 west, 2 east, mirrored)
 	{ "A1", 1, 1 }, { "A2", 2, 1 }, { "A3", 2, 2 }, { "A4", 3, 1 }, { "A5", 3, 2 },
@@ -1605,6 +1647,15 @@ local function apFlat(parent, id, s, side)
 	roomDoor(P, f2, RD.w, RD.h, 0.4, hingeTowards(f2, hf.right)) -- the bathroom
 	local f3 = hf.face(24.0 + RD.w / 2, 21.8, hf.back, y)
 	roomDoor(P, f3, RD.w, RD.h, 0.4, hingeTowards(f3, -hf.right)) -- Bedroom 2
+
+	-- the room lights (12ac): a fixture at each light point, its light off until the player inside
+	-- switches it on
+	local lights = WB.model(m, "Lights")
+	local count = {}
+	for _, q in AP.LIGHTS do
+		count[q[1]] = (count[q[1]] or 0) + 1
+		homeLight(lights, hf, q[1], count[q[1]], q[2], q[3], cy, q[4])
+	end
 
 	if s > 1 then
 		balcony(m, hf, y)
