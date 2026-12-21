@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, and section 5 (12x + 12y) in version 109.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12aa) passes for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -260,3 +260,64 @@ should still be hers after a rejoin.
   - QA's read-only pre-check: after the move all 3 yard cars have room, so Mr. Ellis's Service Detail can ring (section 15);
   - not in Studio yet: Executive Development's turn.
 - **Verified in Studio (QA's combined Play of 12x + 12y, 2026-12-21): PASS, all 7 of section 15's lines.** Mr. Ellis's Service Detail rings with 2 yard cars at Level 11 ($145, 120 XP) and all 3 at Level 12 ($190, 150 XP); every spot is reachable; the guide leads between cars; Finish at 85% can't skip a car; the Fleet Detail has 59 spots a step (19 / 20 / 20) at $190. Before and after: Studio = main e98e2a5, nothing saved. Details in section 17.
+
+## 6. After version 109: Residential's 12z (main 1ecde8e) and World's 12aa (main 6e95624): PASS
+
+### 12z, the owner-only test entry on a live server, and a fifth door
+**Why:** on version 109 Julie couldn't get in. The gate was checked once, at the client's start, and a live client can start before the game knows its creator.
+
+**By reading the code:**
+- Start now waits for the game to load, then asks again every 2 s, for up to 60 s, while the place or the creator still reads 0.
+- The rule is unchanged: Grind Line Test, a user-owned game, its creator only, no fallback.
+- The client starts each controller in its own thread (`task.spawn` in init.client.luau), so the wait holds up no other controller. Off Grind Line Test it returns as soon as the game knows its place.
+- The new log line prints only on Grind Line Test, and only true or false. No id or name is in it.
+- The fifth door (Willow Crescent 1's front door) uses the front doors' code.
+- It stays on the pre-launch removal list.
+
+**The retry, run from the module's own code** (QA's Lune check, its `allowed` and `resolve` taken from the file as they stand, with stand-in ids). 10 of 10 as designed:
+- **True:**
+  - the creator known at once (1 read, no wait);
+  - the creator unknown for 3 reads, or for 30 reads, which is 60 s;
+  - the place unknown for 5 reads.
+- **False:**
+  - the creator unknown for 31 reads, or never known: it stops at 60 s;
+  - another user, even once the creator is known;
+  - another place, a group-owned game or a negative id, at once, with no wait.
+
+**Tests:** 397 of 397 at 1ecde8e. selene finds nothing in HomeTestEntry.
+
+**Verified in Studio (QA's Play, 2026-12-21; Play only, nothing saved):**
+- **Before and after:** Studio = main 1ecde8e in all 188 src scripts (QA's digest 188 / 12335 / 1019744111). HomeTestEntry is 11,533 bytes, sha1 3dab05b1….
+- **The log line** read "on (user-owned game true, creator known true, you are the creator true)". There were no errors from HomeTestEntry.
+- **The five prompts show:** townhome 1's front and back doors, block A's entrance, flat A2's door and Willow Crescent 1's door. Each reads "Open", with no hold and an 8-stud reach.
+- **Willow Crescent 1's front door:**
+  - Shut, it stops the character 1.34 short from the porch and 0.88 short from the hall.
+  - Open, the slab swings into the hall, and the character walks 4.4 into the hall and 6.6 to 6.8 out onto the porch.
+  - Closed from either side, it's back exactly where the server has it, and solid.
+- **All five doors, opened and closed:**
+  - Each opens with "Close" showing, and only its moving pieces become passable: the slab, the back door's leaf, glass and handle, or the entrance's glass, frame and 2 handles.
+  - Closed, every piece is back 0.0000 off, with its collision and transparency restored.
+  - After, the client's 88 door pieces match the server's exactly.
+- **On the server, the whole time:** all 4,458 Residential parts kept their place, collision and transparency (the same fingerprint before and after). There was no test-entry prompt or attachment.
+
+**Not checkable in Studio:** a live client's late creator. In Studio the creator is known at once. The retry is checked through `resolve` (above). Julie's live check covers the rest: if the entry is still off, her /console line says which part of the gate said no.
+
+### 12aa, Westbridge's lawns are Maplewood's grass
+**Why:** Julie asked why Westbridge's grass differs from Maplewood's.
+
+**By reading the code:**
+- The only change is `L.lawn` in tools/westbridge-build/WB.luau. It's now plain Grass, no variant, 527a36.
+- No game code reads a part's MaterialVariant or the lawn colour. GL_Lawn is only in the kit's Build and Lot, which are unchanged.
+- So no job, no GrassService zone and no mowing work depends on it. The material was Grass before, and still is.
+
+**Verified in Studio (read only in Edit):**
+- WestbridgeKit.WB = main 6e95624 (22,573 bytes, Adler-32 1007421277).
+- No part with GL_Lawn is left anywhere in Workspace, and no part is the greybox's bright 78aa5a.
+- Under Westbridge, 125 Grass parts are 527a36 with no variant: World's 125 lawn parts. The 3 greybox lawns are 527a36 too.
+- That's the same as Maplewood's 8 lawn parts (527a36, no variant).
+- Westbridge's ground is still 608a42, and the GL_Lawn MaterialVariant is still in MaterialService.
+- **The look:** World's before-and-after pictures are in `captures/grass-12aa/`. It's Julie's to judge on Grind Line Test.
+
+**Julie's check on Grind Line Test, after the save and publish:**
+- the test entry at all five doors on her phone, with her /console line if it's still off;
+- Westbridge's lawns against Maplewood's.
