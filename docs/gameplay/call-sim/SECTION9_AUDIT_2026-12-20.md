@@ -355,3 +355,39 @@ Automotive Care partway through her Level 12 play.
   - each vehicle used lays out its spots on the paint, and the job reaches 100%;
   - the cars aren't queryable outside their step (as 12p checked for the Spa).
 - **Pay, XP and rewards:** the tests, and one Play per new job: the pay, tip, XP and star as set.
+
+**Julie's car-count rule** (roadmap d291fdf), verbatim: "they should really be cleaning about 3 to 4
+cars so we can make this a level thing 2 cars lower pay lower xp level 11, 3 cars level 12, 4 cars
+level 13 and so on probably cap at 5 cars".
+- So a detailing job cleans 2 cars at Level 11, 3 at Level 12, 4 at Level 13, and 5 from Level 14 on.
+- Fewer cars pay less, with less XP.
+- This replaces Exterior Detail's $315 for one car. Maplewood's Level 2 car wash is unchanged.
+
+**Pass lines it adds to that commit:**
+- **The count, in a Studio Play:**
+  - each detailing call at Level 11 has 2 different cars, and at Level 12 has 3;
+  - the count follows the player's level when the call rings;
+  - the call, the job panel and the result all say the same number.
+- **The cars:**
+  - within one job, no car comes twice;
+  - across calls, they rotate through the business's own cars;
+  - each business has enough eligible vehicles for its highest count in the game. Today that's 3,
+    and 5 once Level 14 opens.
+- **Pay and XP:**
+  - each count's pay and XP match Gameplay's framework table for that count, which comes from each
+    count's measured game time;
+  - fewer cars never pay more;
+  - the call, the panel and the reward show the same figures;
+  - a Maplewood car wash's pay and XP are unchanged.
+- **Completion:**
+  - the job reaches 100% only when every car is done;
+  - Finish at 85% works as on other jobs, at the lower quality;
+  - no car can be skipped by finishing early;
+  - the server's minimum covers all the cars.
+- **The title with the count:** it fits the active job panel in full on the iPhone 7 and the iPhone 17
+  Pro emulators, along with the customer, the business, the distance, the progress and the pay.
+- **Levels 13 and 14:** these levels aren't open yet, so their counts (4 and 5), pay and XP are
+  checked in tests only, which must show them.
+- **The simulator:** a detailing job now takes longer the more cars it has. So "3 or more in 10
+  minutes" partly falls by itself. The calls-based measures (3 in 5 calls, the same customer or job
+  within 3 calls) decide the repeat fix.
