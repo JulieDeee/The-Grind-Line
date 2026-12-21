@@ -717,7 +717,7 @@ the office windows (they're architecture).
 - **Accepted by Executive Development (UI/UX's details, within her decision):** Phone Studio's Wallpapers tab comes first and it opens there each time Shopping opens; ringtones stay hidden (not built); pack icons fetched in the background 8 s after joining, 6 at a time, the pack in use first. Saves, purchases and Robux receipts unchanged, no save migration; before Level 2 everyone keeps their wallpaper or the default.
 - **Next:** UI/UX's Studio turn (12q4) after Residential's 12ac, T&L's review of the PhoneController lines, QA, then the next save.
 
-**The whole Town Hall lawn, saved as version 113 for Julie's publication (Executive Development, 2026-12-21).** Gameplay's 12ab: Mrs. Bennett's lawn mows as one whole lawn, no bare lanes beside the trees, at the same $440 and 275 XP. QA passed it. Next: Residential's proposal for the homes (12ac).
+**The whole Town Hall lawn, saved as version 113 for Julie's publication (Executive Development, 2026-12-21). Julie published version 113 to Grind Line Test (2026-12-21).** Gameplay's 12ab: Mrs. Bennett's lawn mows as one whole lawn, no bare lanes beside the trees, at the same $440 and 275 XP. QA passed it. Next: Residential's proposal for the homes (12ac).
 
 **Julie inside the homes on version 111 (2026-12-21).** The test entry works live for her tester account.
 - **Julie, verbatim:** "the homes are pretty dark inside and one thing i noticed is it is hard to get around inside especially the detached house because the stairs are ight in front of the door"
