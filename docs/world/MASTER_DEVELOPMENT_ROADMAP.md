@@ -2168,6 +2168,10 @@ or confirmed by Executive Development before the public launch:
   - Remove `src/client/Controllers/HomeTestEntry.luau` and its line in `src/client/init.client.luau`
     (`"HomeTestEntry",` in CONTROLLER_ORDER, after `"HomeController"`), main 9bcb2e5. Nothing
     else uses it: no remote, saved data or server code.
+  - Since 12z2 (2026-12-21) it also comes on for a listed tester, which it reads from
+    TesterController's "TesterSaves" panel (PlayerGui). That read lives only in HomeTestEntry, so
+    both go together: removing the file removes the read. TesterController and TesterSaveService
+    stay as they are (the test saves are a separate item).
 
 **Proposed additions (Marketing & Monetization, 2026-12-19; for Julie's confirmation):**
 - [ ] **Who can see the game: Julie chooses the route by January 22.**
