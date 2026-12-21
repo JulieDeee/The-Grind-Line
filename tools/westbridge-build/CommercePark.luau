@@ -445,8 +445,10 @@ local function stalls(parent, x0, x1, zn, zs, upX, acc)
 end
 
 local function accessibleSign(parent, x, z)
-	WB.rect(parent, "SignPost", x - 0.12, z - 0.12, x + 0.12, z + 0.12, 0.8, 6.0, L.metal)
-	local b = WB.rect(parent, "AccessibleSign", x - 0.06, z - 0.9, x + 0.06, z + 0.9, 4.0, 6.0, { color = rgb(40, 92, 168) })
+	-- (2026-12-20, Julie's playtest section 5) the sign 0.3 thick, so the 0.24 post sits inside it,
+	-- and the post ends under its top: it shows only below the sign, never on either face
+	WB.rect(parent, "SignPost", x - 0.12, z - 0.12, x + 0.12, z + 0.12, 0.8, 5.9, L.metal)
+	local b = WB.rect(parent, "AccessibleSign", x - 0.15, z - 0.9, x + 0.15, z + 0.9, 4.0, 6.0, { color = rgb(40, 92, 168) })
 	for _, f in { Enum.NormalId.Left, Enum.NormalId.Right } do
 		WB.signText(b, f, "ACCESSIBLE\nPARKING", SERIF, rgb(255, 255, 255), 40)
 	end

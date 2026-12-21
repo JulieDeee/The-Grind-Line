@@ -453,7 +453,9 @@ function Commons.loop()
 		WB.rect(arch, "Post", ARCH_X - 0.6, z - 0.6, ARCH_X + 0.6, z + 0.6, 0.8, 12.6, { color = rgb(32, 36, 34), finish = Build.Finish.Metal })
 		WB.rect(arch, "PostCap", ARCH_X - 0.8, z - 0.8, ARCH_X + 0.8, z + 0.8, 12.6, 13.0, { color = rgb(32, 36, 34), finish = Build.Finish.Metal })
 	end
-	local board = WB.rect(arch, "Banner", ARCH_X - 0.3, LOOP.z1 - 5.2, ARCH_X + 0.3, LOOP.z1 + 5.2, 9.4, 12.2, { color = rgb(168, 44, 38) })
+	-- (2026-12-20, Julie's playtest section 5) the banner between the posts' inner faces (z ±4.9): the
+	-- posts covered its ends and cut the first and last letters
+	local board = WB.rect(arch, "Banner", ARCH_X - 0.3, LOOP.z1 - 4.9, ARCH_X + 0.3, LOOP.z1 + 4.9, 9.4, 12.2, { color = rgb(168, 44, 38) })
 	WB.rect(arch, "BannerFrame", ARCH_X - 0.4, LOOP.z1 - 5.3, ARCH_X + 0.4, LOOP.z1 + 5.3, 12.2, 12.5, { color = rgb(214, 182, 110) })
 	WB.rect(arch, "BannerFrame", ARCH_X - 0.4, LOOP.z1 - 5.3, ARCH_X + 0.4, LOOP.z1 + 5.3, 9.1, 9.4, { color = rgb(214, 182, 110) })
 	WB.signText(board, Enum.NormalId.Left, "START  ·  FINISH", SERIF, CREAM, 40)

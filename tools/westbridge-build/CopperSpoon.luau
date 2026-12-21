@@ -442,8 +442,10 @@ function CS.site()
 	Build.part(bk, "OilDrum", V(3.0, 1.9, 1.9), CFrame.new(-463, APRON_Y + 1.5, -664.0) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(214, 166, 40), shape = CYL })
 	-- for drivers on the Service Road: on the island, midway between its boxwoods at x -425 and -419
 	local sg = WB.model(m, "DriverSign")
-	for _, d in { -2.3, 2.3 } do WB.rect(sg, "Post", -422.15, -653 + d - 0.15, -421.85, -653 + d + 0.15, APRON_Y, 7.4, BLACK) end
-	local sp = WB.rect(sg, "Panel", -422.1, -655.6, -421.9, -650.4, 4.0, 7.2, COPPERP)
+	-- (2026-12-20, Julie's playtest section 5) the panel 0.36 thick, so the 0.3 posts sit inside it,
+	-- and the posts end under its top: they show only below it, never on either face or above it
+	for _, d in { -2.3, 2.3 } do WB.rect(sg, "Post", -422.15, -653 + d - 0.15, -421.85, -653 + d + 0.15, APRON_Y, 7.1, BLACK) end
+	local sp = WB.rect(sg, "Panel", -422.18, -655.6, -421.82, -650.4, 4.0, 7.2, COPPERP)
 	text(sp, Enum.NormalId.Right, "THE COPPER SPOON\nVans: the covered court\nDeliveries: receiving door", SANS, WHITE_TEXT)
 	text(sp, Enum.NormalId.Left, "THE COPPER SPOON\nCATERING CO.", SERIF, WHITE_TEXT)
 	return m

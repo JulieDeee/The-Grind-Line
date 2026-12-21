@@ -505,7 +505,10 @@ function SW.site()
 	end
 	local py = WB.model(m, "Pylon")
 	WB.rect(py, "Plinth", -571.2, -799, -564.8, -796.6, 0, 1.4, BLOCK)
-	for _, x in { -570.3, -565.7 } do WB.rect(py, "Post", x - 0.35, -798.2, x + 0.35, -797.4, 1.4, 13.8, SLATEM) end
+	-- (2026-12-20, Julie's playtest section 5) the posts inside the panel and the top, thinner than
+	-- both (0.5 against 0.6 and 0.7), and ending under the top's upper edge: they show only between
+	-- the plinth and the panel, never on its faces or above it
+	for _, x in { -570.3, -565.7 } do WB.rect(py, "Post", x - 0.35, -798.05, x + 0.35, -797.55, 1.4, 13.5, SLATEM) end
 	local panel = WB.rect(py, "Panel", -571, -798.1, -565, -797.5, 6.2, 11.4, SLATE)
 	local top = WB.rect(py, "Top", -571, -798.15, -565, -797.45, 11.4, 13.6, OCHRE)
 	for _, f in { "S", "N" } do
@@ -671,9 +674,11 @@ function SW.yard()
 		WB.rect(sh, "Slat", SHED.x0 + 0.5, SHED.z1 - 0.9, SHED.x1 - 0.5, SHED.z1 - 0.55, y, y + 1.0, BOARD)
 	end
 	-- the shed's sign over the screen (to the parking), the entry board on the west gable (to the Loop)
-	local ss = R(sh, "ShedSign", -561, SHED.z1 - 0.55, -535, SHED.z1 - 0.35, 9.4, 12.8, OCHRE)
+	-- (2026-12-20, Julie's playtest section 5) on the posts' faces (the posts reach SHED.z1 + 0.5),
+	-- in front of the posts and the racks' uprights, which crossed the lettering
+	local ss = R(sh, "ShedSign", -561, SHED.z1 + 0.52, -535, SHED.z1 + 0.72, 9.4, 12.8, OCHRE)
 	words(ss, FACE.S, { { "SAWYER TIMBER YARD", SLATE_T, 0.12, 0.88 } }, 40)
-	local sb = R(sh, "ShedSubSign", -561, SHED.z1 - 0.55, -535, SHED.z1 - 0.35, 7.6, 9.1, SLATE)
+	local sb = R(sh, "ShedSubSign", -561, SHED.z1 + 0.52, -535, SHED.z1 + 0.72, 7.6, 9.1, SLATE)
 	words(sb, FACE.S, { { "Drive-through entrance on Westbridge Loop", CREAM_T, 0.12, 0.88 } }, 40)
 	local eb = R(sh, "EntryBoard", SHED.x0 - 0.9, LANE.z0 + 1, SHED.x0 - 0.7, LANE.z1 - 1, CHORD + 1.2, CHORD + 4.2, OCHRE)
 	words(eb, FACE.W, { { "SAWYER TIMBER YARD", SLATE_T, 0.06, 0.6 }, { "DRIVE THROUGH · ONE WAY · MAX HEIGHT 14 FT", SLATE_T, 0.64, 0.94 } }, 40)
