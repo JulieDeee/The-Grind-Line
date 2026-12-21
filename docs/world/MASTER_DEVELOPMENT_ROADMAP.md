@@ -2142,6 +2142,9 @@ or confirmed by Executive Development before the public launch:
 
 **Added by Executive Development (2026-12-20):**
 - [ ] **Remove the owner-only test entry to the shut homes** (Residential), built so Julie can walk townhome 1 and flat A2 on her phone for her accessibility check. It works only on Grind Line Test and only for the game's owner; it comes out before launch.
+  - Remove `src/client/Controllers/HomeTestEntry.luau` and its line in `src/client/init.client.luau`
+    (`"HomeTestEntry",` in CONTROLLER_ORDER, after `"HomeController"`), main 9bcb2e5. Nothing
+    else uses it: no remote, saved data or server code.
 
 **Proposed additions (Marketing & Monetization, 2026-12-19; for Julie's confirmation):**
 - [ ] **Who can see the game: Julie chooses the route by January 22.**
