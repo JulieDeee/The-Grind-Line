@@ -24,6 +24,7 @@ local CONTROLLER_ORDER = {
 	"TesterController", -- (Level 11) the testers' Level 10/11 test saves; testers only
 	"BikeTurnDiagnostic", -- TEMPORARY (2026-12-17, checklist Q-B2): Grind Line Test and Studio only
 	"HomeController", -- (Milestone 7.2) your home's furniture, on your screen only
+	"HomeTestEntry", -- TEMPORARY (2026-12-20): the owner-only test entry to the shut homes; Grind Line Test only; on the pre-launch removal list
 	"DevPanelController",
 }
 
