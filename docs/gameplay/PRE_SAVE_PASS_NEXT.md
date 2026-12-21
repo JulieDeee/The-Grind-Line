@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA for sections 1 to 4: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, and section 4 (12u + 12v) in version 108. **Next save:** section 5 waits for QA's combined Play of 12x + 12y.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, and section 5 (12x + 12y) passes for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -259,4 +259,4 @@ should still be hers after a rejoin.
 - **12y, Westbridge Auto Service's yard cars 2 further from the fence:**
   - QA's read-only pre-check: after the move all 3 yard cars have room, so Mr. Ellis's Service Detail can ring (section 15);
   - not in Studio yet: Executive Development's turn.
-- **Still to come before the save:** QA's combined Play of 12x + 12y, section 15's 7 pass lines, after Executive Development's 12y.
+- **Verified in Studio (QA's combined Play of 12x + 12y, 2026-12-21): PASS, all 7 of section 15's lines.** Mr. Ellis's Service Detail rings with 2 yard cars at Level 11 ($145, 120 XP) and all 3 at Level 12 ($190, 150 XP); every spot is reachable; the guide leads between cars; Finish at 85% can't skip a car; the Fleet Detail has 59 spots a step (19 / 20 / 20) at $190. Before and after: Studio = main e98e2a5, nothing saved. Details in section 17.

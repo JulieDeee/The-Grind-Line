@@ -759,3 +759,33 @@ When it passes, section 12's one FAIL is closed.
   - JobService is 143,109 bytes, Adler-32 2077011357; Detailing is 6,710 bytes, Adler-32 1905030978.
   - Gameplay's "sums" for the same files use another checksum. The byte counts and sha1s match.
 - **Not yet QA's own Play:** QA re-counts the Fleet in its combined Play of 12x + 12y (section 15, line 5), after Executive Development's 12y.
+
+## 17. QA's combined Play of 12x + 12y (main e98e2a5, 2026-12-21): all 7 pass lines PASS; section 12's FAIL is closed
+
+**The Play:**
+- Play only, nothing saved, no Edit change.
+- **The player:** a new Studio save at Level 11, then Level 12, with $3,000, on duty off so no other call rang.
+- **The work:**
+  - calls rung with the dev panel's RingJob and answered with the call's own Accept;
+  - spots cleared through the game's own JobAction at the tools' pace;
+  - the guide and the job panel read on the screen.
+- **A probe Script read the live job.** It assigned each spot to its nearest car. For each spot it looked for a place a player can stand within the step's reach + ahead: the game's own 1.6 × 4.4 × 1.6 box, on the car's floor, outside every car.
+- **Before and after:** Studio = main e98e2a5. That covers all 188 src scripts (QA's digest 188 / 12334 / 1976307536, as 97e1a35) and the Auto Service kit builder (84,700 bytes, Adler-32 422803476). The yard cars' backs were at z −608.50.
+- **After:** no probe left, Edit, nothing saved. The console showed nothing from JobService or CallService.
+
+| # | Section 15's pass line | Result |
+|---|---|---|
+| 1 | Studio = main | **PASS** (above) |
+| 2 | The yard has 3 cars with room | **PASS.** On the live server, `JobService.carsReady` for "Westbridge Auto Service:ServiceDetail" is true. Level 12's call took all 3 yard cars, so all 3 are free with room. |
+| 3 | Mr. Ellis's Service Detail rings, with its count and pay shown | **PASS.** **Level 11:** "Service Detail · 2 cars" on the call card, "$145 · Service Detail · 2 cars" on the driving strip, "$145" and "Service Detail · Mr. Ellis" on the job panel, all fitting. It took the stall 2 SUV and the stall 3 Sedan. **Level 12:** "Service Detail · 3 cars" and "$190 · Service Detail · 3 cars", with all 3 yard cars. It started on the stall 7 SUV, a different first car, as section 3 of the rotation designs. |
+| 4 | The work | **PASS.** **Spots:** the SUVs have 20 a step and the Sedan 14 (34 a step at Level 11, 54 at Level 12). **Reach:** every spot can be reached from a standing place, within 3.3 studs against the sponge's and cloth's 4.0 and the hose's 5.8. **The backs:** a detail puts no spots on a car's ends, only its sides and top, so the 3.3 between each back and the fence is room to walk round, as hasRoom wants. **The guide:** with the stall 7 SUV done, a "Next car · 8 m" pin and 11 trail dots led to the Sedan 32 away, and went off beside it. **Finish at 85%:** refused at 62% with the stall 2 SUV untouched (no Move on button). The smallest car, the Sedan, has 26% of a step, over 15%. **Both jobs reached 100%, Perfect:** Level 11 paid $145 + $29 tip and 120 XP, Level 12 paid $190 + $38 and 150 XP. |
+| 5 | The Fleet Detail (12x) | **PASS.** Mr. Turner's call: "$190 · … · 3 cars", 3 vehicles. **59 spots a step:** the courier van 19, the work pickup 20, the heavy-duty pickup 20, so none is over 20. 177 in all, minimum 51 a step. Every spot is reachable within 3.3. **The pay**, through the dev panel's finish at 100%: $190 + $38 and 150 XP. That's the same as Gameplay's Play. |
+| 6 | The call side | **PASS, no new run.** 12x and 12y change no Calls, CallService or call settings. The figures with Mr. Ellis's yard ready (section 12) stand. |
+| 7 | Studio after | **PASS** (above) |
+
+**Section 12's FAIL (Westbridge Auto Service had no cars with room) is closed.** From QA, 12x (97e1a35) and 12y (d310a98, e98e2a5) can go in the next save.
+
+**Still to come, none of it holding the save:**
+- Julie's live playtest of Levels 11 and 12;
+- Executive Development's decision on Animal Care's focus share;
+- Julie's question about 4 and 5 cars before Level 13 opens.
