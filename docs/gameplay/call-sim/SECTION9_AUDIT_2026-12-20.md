@@ -285,3 +285,60 @@ Against her acceptance criteria (section 10):
 
 Each result is marked "verified in Studio", or "needs Julie's live playtest" for her own save, her
 settings, and how it feels over a long session.
+
+## 10. Her answer on section 3: Automotive Care set partway through (added 2026-12-20)
+
+**Her answer**, verbatim: "automotive care but i did half way thorugh". So she switched Preferred Work to
+Automotive Care partway through her Level 12 play.
+
+**The profile.** The simulator's `--switch` mode
+([SWITCH_0AEB314.md](SWITCH_0AEB314.md), main 0aeb314) plays her way:
+- a settled Level 12 save, accepting every call;
+- 300 sittings of 50 calls for each profile;
+- Automotive Care switched on with CallService's own "Prefer" action, once call 25 is answered and its
+  job is over;
+- timing at the calls' own times, and at a quick player's pace: 35% of the call's time, about what
+  Gameplay measured, since most Westbridge jobs end at their minimum;
+- each half of the sitting counted apart.
+
+**Today's rules, quick pace** (about 47 minutes for 25 calls):
+
+| | No Preferred Work | Before the switch (calls 1–25) | **After the switch (calls 26–50)** |
+|---|---|---|---|
+| Mr. Delgado's calls (mean) | 1.0 | 1.0 | **8.4** |
+| His most in any 10 minutes (mean) | 0.8 | 1.0 | **3.0** |
+| Sittings with 3 or more of his calls in 10 minutes | 0% | 4%* | **91%** |
+| Sittings with 3 of his in 5 calls in a row | 0% | 2%* | **73%** |
+| Same job in the 3 calls before | 2–3% | 2% | **25%** |
+| Same customer in the 3 calls before | 7–8% | 7% | **27%** |
+| Automotive Care's share of calls | 4% | 4% | **34%** |
+
+\* These are windows that start before the switch and run past it.
+
+**Today's rules, at the calls' own times** (about 90 minutes for 25 calls):
+- the same picture, but 10 minutes holds fewer calls;
+- his most in 10 minutes is 2.0, and 3 in 5 calls in a row happens in 75% of sittings.
+
+**What it shows.**
+- **Her section 3 is what today's rules give** once Automotive Care is on: three Exterior Details within
+  about 10 minutes, two of them with one job between.
+- **Her "Yes, call more" works as built.** Automotive Care rises from 4% to 34% of calls straight after
+  the switch.
+- **At Level 12, Automotive Care's work in the six-level window is Mr. Delgado's Exterior Detail alone.**
+  - The skill's other job, the Maplewood car wash (Priya's and Kim's, Level 2), is below the window.
+  - So every Automotive Care call is his, and "call more" for the skill means calling him more.
+  - A repeat fix that limits him lowers the skill's share, unless other Automotive Care work comes in,
+    for example the car washes from below the window, as Animal Care's focus already does with the
+    dog walks.
+  - Which of the two is Julie's to decide.
+
+**QA's pass line for Gameplay's repeat fix,** on this profile, quick pace, after the switch:
+- **Mr. Delgado:** 3 or more of his calls in 10 minutes, and 3 in 5 calls in a row, well below today's
+  91% and 73%.
+- **Repeats:** the same customer and the same job in the 3 calls before, close to the no-focus levels
+  (7–8% and 2–3%).
+- **Automotive Care's share:** still clearly above the no-focus 4%, at whatever share Julie's decision
+  keeps. Today's 34% is the ceiling.
+- **Elsewhere:** the audit's other figures unchanged (sections 1 to 5).
+- **The car:** separately, in a Studio Play, three Exterior Details in a row use different Spa
+  vehicles.

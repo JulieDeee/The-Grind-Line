@@ -361,7 +361,8 @@ local function jobSeconds(world, call, rand): number
 	local there = districtOf(call.npcId)
 	local ride = if there == world.at then 25 else 80
 	world.at = there
-	return ride + (job.estimatedSeconds or 120) * (1.0 + 0.4 * rand())
+	-- (world.pace: the share of the call's time a quicker player takes; 1, the call's own time)
+	return ride + (job.estimatedSeconds or 120) * (world.pace or 1) * (1.0 + 0.4 * rand())
 end
 
 --------------------------------------------------------------------------------------------------
@@ -406,11 +407,20 @@ local function run(o)
 		end,
 	})
 	world.at = o.at or "Maplewood"
+	world.pace = o.pace
 	world.onJobStart = function(w, call)
 		w.job.endsAt = w.clock + jobSeconds(w, call, rand)
 	end
 	local guard = 0
+	local switched = false
 	while #log < o.calls do
+		-- (o.switchAt, o.switchTo) Preferred Work set from the phone partway through, as Julie did in
+		-- her Level 12 play (2026-12-20): once call switchAt is answered and its job is over, the
+		-- player chooses switchTo (CallService's "Prefer" action)
+		if o.switchAt and not switched and #log >= o.switchAt and world.pending == nil and world.job == nil then
+			switched = true
+			world.handlers.CallAction(world.player, "Prefer", o.switchTo)
+		end
 		if world.job and world.job.endsAt then
 			-- nothing rings during a job: skip to its end (or the next message tick)
 			local nextT = math.min(world.job.endsAt, world.nextEvent())
@@ -644,6 +654,141 @@ local PROFILES = {
 	{ key = "P12", label = "Just reached Level 11, answered as Julie did (Westbridge taken, 9 in 10 Maplewood calls declined)", westbridge = "new", cargo = 4, policy = "julie" },
 	{ key = "P13", label = "Settled at Level 12 (for Gameplay's figure; everyone met)", westbridge = "settled", cargo = 4, policy = "accept", level = 12 },
 }
+
+--------------------------------------------------------------------------------------------------
+-- (Julie's Level 11 and 12 live playtest, 2026-12-20, section 3, and her answer: "automotive care
+-- but i did half way thorugh") --switch: settled Level 12 sittings of 50 calls with no focus, with
+-- Automotive Care from the start, and with it switched on after call 25, each at the calls' own
+-- times and at a quicker player's pace. Each half (calls 1-25, 26-50) is counted apart: Mr.
+-- Delgado's calls, his most in any 10 minutes, repeats within a few calls, and Automotive Care's
+-- share of calls (her "Yes, call more"). Only this report runs.
+if arg("--switch") ~= nil then
+	local SSESSIONS = tonumber(arg("--sessions") or "") or (if QUICK then 40 else 300)
+	local PACE = tonumber(arg("--pace") or "") or 0.35
+	local SKILL = "AutomotiveCare"
+	local base = { level = 12, westbridge = "settled", cargo = 4, policy = "accept" }
+	local SP = {}
+	for _, pace in { 1, PACE } do
+		local when = if pace == 1 then "the calls' own times" else `{math.floor(pace * 100 + 0.5)}% of the calls' times`
+		local function add(key, label, extra)
+			local p = table.clone(base)
+			p.key, p.label, p.pace = `{key}{if pace == 1 then "" else " quick"}`, `{label}, at {when}`, if pace == 1 then nil else pace
+			for k, v in extra do
+				p[k] = v
+			end
+			table.insert(SP, p)
+		end
+		add("S1", "Level 12, settled, no Preferred Work", {})
+		add("S2", "Level 12, settled, Preferred Work Automotive Care from the start", { preferred = SKILL })
+		add("S3", "Level 12, settled, Automotive Care switched on after call 25 (Julie's way)", { switchAt = 25, switchTo = SKILL })
+	end
+	local function pct(a: number, b: number): string
+		return if b > 0 then string.format("%.1f%%", 100 * a / b) else "–"
+	end
+	local function gives(jobId: string, skill: string): boolean
+		local job = Jobs[jobId]
+		local v = job and job.skills and job.skills[skill]
+		return type(v) == "number" and v > 0
+	end
+	-- per half: Delgado's calls; his most in any 600 s starting in the half; sittings with 3 or more
+	-- of his in 10 minutes; 3 of his in 5 calls in a row; calls with the same job / customer among
+	-- the 3 before; the skill's calls
+	local function halfStats()
+		return { calls = 0, delgado = 0, most10 = 0, three10 = 0, three5 = 0, jobIn3 = 0, custIn3 = 0, skill = 0, minutes = 0 }
+	end
+	local res = {}
+	for i, p in SP do
+		local halves = { halfStats(), halfStats() }
+		for s = 1, SSESSIONS do
+			local so = table.clone(p)
+			so.seed, so.calls = 80000 + i * 1000 + s, 50
+			local log = run(so).log
+			for h = 1, 2 do
+				local st = halves[h]
+				local from, to = if h == 1 then 1 else 26, if h == 1 then 25 else 50
+				local most10, most5 = 0, 0
+				for n = from, to do
+					local c = log[n]
+					st.calls += 1
+					if gives(c.jobId, SKILL) then
+						st.skill += 1
+					end
+					local jobSeen, custSeen = false, false
+					for b = math.max(1, n - 3), n - 1 do
+						jobSeen = jobSeen or log[b].jobId == c.jobId
+						custSeen = custSeen or log[b].npcId == c.npcId
+					end
+					if jobSeen then
+						st.jobIn3 += 1
+					end
+					if custSeen then
+						st.custIn3 += 1
+					end
+					if c.npcId == "Delgado" then
+						st.delgado += 1
+						local inTen, inFive = 0, 0
+						for m = n, #log do
+							if log[m].t - c.t >= 600 then
+								break
+							end
+							if log[m].npcId == "Delgado" then
+								inTen += 1
+							end
+						end
+						for m = n, math.min(#log, n + 4) do
+							if log[m].npcId == "Delgado" then
+								inFive += 1
+							end
+						end
+						most10, most5 = math.max(most10, inTen), math.max(most5, inFive)
+					end
+				end
+				st.minutes += (log[to].t - log[from].t) / 60
+				st.most10 += most10
+				if most10 >= 3 then
+					st.three10 += 1
+				end
+				if most5 >= 3 then
+					st.three5 += 1
+				end
+			end
+		end
+		res[i] = { p = p, halves = halves }
+		print(`[switch] {p.key} done`)
+	end
+
+	local header = if REV then `rules at {REV}` else "today's rules (working tree)"
+	local commit = process.exec("git", { "rev-parse", "--short", REV or "HEAD" })
+	out(`# Automotive Care switched on partway through a Level 12 sitting: {header}`)
+	out()
+	out(`Source: {if REV then REV else "working tree"} (HEAD {string.gsub(commit.stdout, "%s+$", "")}). {SSESSIONS} sittings of 50 calls a profile. Julie's Level 11 and 12 live playtest (2026-12-20), section 3, and her answer: she set Automotive Care partway through her Level 12 play.`)
+	out()
+	out(`**How:** QA's call simulator runs the game's own CallService, Calls, MessageService and configs on a simulated clock, one player, a settled Level 12 save (everyone met), every call accepted. Preferred Work is switched with CallService's own "Prefer" action, once call 25 is answered and its job is over. Each job takes the ride (25 s in the district, 80 s across) plus its call's time, a little more or less; "quick" profiles take {math.floor(PACE * 100 + 0.5)}% of the call's time, about what Gameplay measured for Westbridge's jobs (gameplay-job-times-2026-12-20), since most end at their minimum. Each half of the sitting is counted apart: calls 1–25 and 26–50.`)
+	out()
+	out("## The profiles")
+	out()
+	for _, x in res do
+		out(`- **{x.p.key}:** {x.p.label}.`)
+	end
+	out()
+	out("## Each half of the sitting")
+	out()
+	out("| Profile | Half | Minutes (mean) | Mr. Delgado's calls (mean) | His most in any 10 minutes (mean) | Sittings with 3 or more of his in 10 minutes | Sittings with 3 of his in 5 calls in a row | Same job in the 3 calls before | Same customer in the 3 calls before | Automotive Care's share of calls |")
+	out("|---|---|---|---|---|---|---|---|---|---|")
+	for _, x in res do
+		for h, st in x.halves do
+			out(`| {x.p.key} | {if h == 1 then "calls 1–25" else "calls 26–50"} | {string.format("%.0f", st.minutes / SSESSIONS)} | {string.format("%.1f", st.delgado / SSESSIONS)} | {string.format("%.1f", st.most10 / SSESSIONS)} | {pct(st.three10, SSESSIONS)} | {pct(st.three5, SSESSIONS)} | {pct(st.jobIn3, st.calls)} | {pct(st.custIn3, st.calls)} | {pct(st.skill, st.calls)} |`)
+		end
+	end
+	out()
+
+	local text = table.concat(lines, "\n")
+	print(text)
+	if OUT then
+		fs.writeFile(OUT, text .. "\n")
+	end
+	return
+end
 
 --------------------------------------------------------------------------------------------------
 -- (Julie's Level 11 and 12 live playtest, 2026-12-20, section 9) --audit: representative Level 11
