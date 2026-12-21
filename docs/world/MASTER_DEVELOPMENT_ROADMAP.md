@@ -711,6 +711,11 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Run club routes, and a Westbridge run club (Gameplay, slot 12ad, 2026-12-21).**
+- **Julie, verbatim:** "who is handling the run club? The maplewood run club needs 3 to 4 different routes possibly lengths and times for runs as well. also i would like to add the run club to westbridge and i would like it to be once an hour but at maplewoods 30 min mark . same thing atleast 5 different roytes with diffent lengths and times."
+- **Confirmed:** the Maplewood Running Club gets 3 to 4 routes (different lengths and times wanted), still on the hour; a Westbridge run club runs once an hour at :30, with at least 5 routes of different lengths and times. Gameplay owns the run club (Milestone 5A).
+- **Proposed, for Julie's approval where it changes rewards or levels:** the route chosen from the run's key and rotated, shown in the Community app and the reminder; routes on paths, sidewalks and crosswalks (T&L consulted on road crossings), each finishable by a new player; rewards scaled to each route's measured time at today's rate (100 Fitness XP and 25 player XP for about 2 minutes); Westbridge's meeting point, opening level, name and achievements. Route maps and a table to Julie in one request.
+
 **Maplewood Park's shaded grass back to normal (Gameplay, slot 12ab2, 2026-12-21).**
 - **Julie, verbatim, to Gameplay:** "i think the shaded grass should go back to normal"; then, shown the before and after pictures: "Yes, use it". **Confirmed:** the uncut grass under a tree's canopy gets a shade look (lit slightly from within, saved in the place as ServerStorage.PropLooks.GrassTuftShade) so it reads green in shade, not black. The rest of the lawn, Lighting, shadows, trees, pay, XP and spots are unchanged.
 - **Next:** Gameplay lands branch gameplay/shaded-grass (a20cba1) on main and syncs it after UI/UX's 12q4; QA checks both; then the next save.
