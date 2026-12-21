@@ -2208,9 +2208,12 @@ function AC.streets()
 		paint(st, V(-571.85, 0, z), V(S.x0 - 0.3, 0, z - 1.05), 0.25)
 	end
 	-- the sign at the head (Commerce Park's), beside the ramp
+	-- (Julie's playtest 2026-12-20, section 5; World's sign audit) the sign is a little thicker than
+	-- the post (0.3 to its 0.24), so the post doesn't show across either lettered face, and the post
+	-- stops 0.1 under the sign's top
 	local sx, sz = -555.7, -466.2
-	R(st, "SignPost", sx - 0.12, sz - 0.12, sx + 0.12, sz + 0.12, WALKY, 6.0, L.metal)
-	local sign = R(st, "AccessibleSign", sx - 0.06, sz - 0.9, sx + 0.06, sz + 0.9, 4.0, 6.0, { color = rgb(40, 92, 168) })
+	R(st, "SignPost", sx - 0.12, sz - 0.12, sx + 0.12, sz + 0.12, WALKY, 5.9, L.metal)
+	local sign = R(st, "AccessibleSign", sx - 0.15, sz - 0.9, sx + 0.15, sz + 0.9, 4.0, 6.0, { color = rgb(40, 92, 168) })
 	for _, f in { Enum.NormalId.Left, Enum.NormalId.Right } do
 		WB.signText(sign, f, "ACCESSIBLE\nPARKING", SERIF, rgb(255, 255, 255), 40)
 	end

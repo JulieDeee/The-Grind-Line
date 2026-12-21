@@ -721,7 +721,18 @@ function JN.site()
 	local sp = lamp(cl, Enum.NormalId.Bottom, 1.5, 26)
 	sp.Angle = 120
 	for _, s in { STANDS[1], STANDS[2] } do
-		local b = R(cn, "StandSign", sx - 3, s.z1 - 0.7, sx + 3, s.z1 - 0.5, CH - 2.6, CH - 0.6, RED)
+		-- (World's sign audit, 2026-12-20) stand B's sign hung 1.7 in front of the COURIERS fascia and
+		-- hid its lower half from Commerce Way. It hangs under the canopy now, just behind the fascia,
+		-- its top at the fascia's lower edge (both read from the south), on two rods from the roof
+		local under = s == STANDS[2]
+		local z1 = if under then CANOPY.z1 - 0.05 else s.z1 - 0.5
+		local y1 = if under then CH - 1.6 else CH - 0.6
+		local b = R(cn, "StandSign", sx - 3, z1 - 0.2, sx + 3, z1, y1 - 2, y1, RED)
+		if under then
+			for _, dx in { -2.2, 2.2 } do
+				R(cn, "SignRod", sx + dx - 0.05, z1 - 0.15, sx + dx + 0.05, z1 - 0.05, y1, CH - 0.6, GRAPHM)
+			end
+		end
 		words(b, FACE.S, { { s.n, WHITE_T, 0.08, 0.6, font = BRAND }, { s.use, WHITE_T, 0.62, 0.92 } }, 40)
 		station(WB.model(cn, "Stand" .. s.n), "VanStand", s.n, "CourierLane", { Operator = s.operator })
 		servicePoint(cn, STANDX.x0, s.z0, STANDX.x1, s.z1, "Stand" .. s.n, Y)
