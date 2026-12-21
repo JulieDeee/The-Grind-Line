@@ -117,10 +117,49 @@ pictures in `captures/signs/`.
 **Julie's check on Grind Line Test:** a bought pack and the pack in use are still hers after a
 rejoin.
 
+## 2b. Residential's owner-only test entry (12t; main 9bcb2e5): the Edit part PASSES, the Play part waits
+
+The pass lines are in RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md, section 5. Done on 2026-12-20,
+read only in Edit with nothing changed:
+- **The files:** Studio = main, in bytes and sum, for both the controller (9388, sha1 0de9449d…,
+  unchanged from the draft QA read) and init.client.luau (1495, sha1 031f585d…). The only change to
+  init.client.luau is the one "HomeTestEntry" line, marked TEMPORARY. No test prompt or part is left
+  in Workspace.
+- **The gate, verified in Studio** (pass line 2): a copy of the module, never put in the place, was
+  called with the place's own values. Only true or false was printed.
+  - True for the owner in this place.
+  - False for another user id, Studio's test players -1 and -2, user 0, place 0, another place id,
+    a group-owned place, and creator 0.
+  - So a Studio two-player test gives neither player a prompt.
+- **By reading the code** (pass lines 2 to 4):
+  - Start returns at once unless the gate is true, so a non-owner gets no prompt at all.
+  - The code has no remote, no saved data, no attribute and no chat or DEV hook. Only the owner's
+    own screen changes.
+  - The owner check is `userId == game.CreatorId`, for a user-owned place only, with no fallback. No
+    user id or name is written in it.
+- **Pass line 5, easy to remove:** it's one file and one line, both marked TEMPORARY. The roadmap's
+  pre-launch entry (line 2144) says what to remove but not where. Adding the two paths,
+  `src/client/Controllers/HomeTestEntry.luau` and its line in `src/client/init.client.luau`, would
+  close that; it's Residential's line to add.
+- **Residential's own Play,** reported and not repeated here:
+  - the four prompts show;
+  - each shut door stops the character, open it walks through, closed it stops again;
+  - the doors swing like DoorService's at 95°;
+  - the back door's Trim and Threshold stay solid;
+  - the entrance clears.
+  - Residential's pictures 05–07 in `captures/residential-12t/` show both of townhome 1's doors and
+    the entrance open.
+- **Still to do in QA's Play turn** (queued after T&L on the Studio line):
+  - pass line 1 on the iPhone 7 and the iPhone 17 Pro: tap each prompt, Open and Close, and walk
+    the part B routes;
+  - the other homes' doors, the balcony doors and the bike room still block;
+  - pass line 3 on the server: every door piece still collides and stands where it did during the
+    owner's walk;
+  - no new console errors.
+
 ## 3. Still to come before the save
 
-- **Residential's 12t:** the owner-only test entry. The pass lines are in
-  RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md, section 5.
+- **QA's Play turn:** sections 2 and 2b.
 - **T&L's next turn:** the academy's AccessibleStall sign, and Junction's bay B sign.
   - The AccessibleStall sign is 0.12 thick, and its 0.24 SignPost crosses both lettered faces.
   - Both are checked the same way as section 2a.
