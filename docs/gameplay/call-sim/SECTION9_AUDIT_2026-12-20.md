@@ -593,3 +593,13 @@ These are short checks in one Play once the branch is in Studio. QA can do it as
 - **The Spa has exactly 3 free cars,** so each 3-car Spa detail takes the same 3, starting on a different one. The repeat rule keeps Exterior Details 10 minutes apart. Two details in a row at the Spa still clean the same cars.
 - **Levels 13 and 14 (not open):** the Spa and Collision & Recovery have 3 cars with room, and Commercial Motors has 4. They can't give 4 or 5 cars from their own lot. Gameplay says Spa details stay at 3 from Level 13. Julie's rule is 4 cars at Level 13 and 5 at 14, and she said a job's cars can stand "2 here and 3 there". So those jobs need cars from a second spot, or her decision, before Level 13 opens. Pay follows the cars taken, so nothing pays too much.
 - **Two small tidy-ups for Gameplay:** `detailedAt` and `pendingCars` keep entries for cars and players that are gone (a weak-keyed table, and clearing on leave).
+
+**Branch head dc45752 (Gameplay, 2026-12-21): PASS.** It adds one line to 1a3827f: `dropFor` clears `pendingCars[player]`.
+- `dropFor` runs on PlayerRemoving and before the save is released, so a leaving player's held cars are let go. DevService's own `dropFor` call is a developer tool only.
+- One more check in tests/run.luau. Tests: 397 of 397 at dc45752.
+- It merges onto main with no conflicts.
+- Sections 11 and 12 stand at dc45752. Only the `detailedAt` tidy-up is left, and it's optional.
+
+**Animal Care's focus (section 11), Gameplay's answer:** it's intended. The repeat rules come before the focus's share, and the two dog walks have few customers. So the focus gives up some share (about 50% down to 44% of calls) for variety (a job 3 times in 5 calls goes from 98% to 85% of sittings). Pay, XP and unlocks don't change.
+- Because it's past QA's 2-point line, Gameplay hands it to Executive Development as the one trade-off, to decide whether it goes to Julie.
+- QA records it as **Gameplay's intended behaviour, pending Executive Development's decision.** It isn't a QA failure.
