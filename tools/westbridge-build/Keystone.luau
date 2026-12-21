@@ -326,11 +326,14 @@ function KF.site()
 	for i, t in { { -505, 0.45 }, { -470, 0.39 } } do WB.tree(fr, "StoreMaple", t[1], -559.5, t[2], 640 + i, 0) end -- crowns clear of the south wall (z -566)
 	-- direction signs on the apron, for drivers coming up the Service Road
 	local function postSign(at, text)
+		-- (Julie's playtest 2026-12-20, section 5) the board is a little thicker than the posts (0.3 to
+		-- their 0.24), so they sit inside it, and they stop 0.1 under its top: nothing of a post shows
+		-- across either face or above, only below the board
 		local s = WB.model(fr, "DirectionSign")
 		for _, dz in { -1.6, 1.6 } do
-			WB.rect(s, "Post", at.X - 0.12, at.Z + dz - 0.12, at.X + 0.12, at.Z + dz + 0.12, APRON_Y, APRON_Y + 6.2, DARK)
+			WB.rect(s, "Post", at.X - 0.12, at.Z + dz - 0.12, at.X + 0.12, at.Z + dz + 0.12, APRON_Y, APRON_Y + 5.9, DARK)
 		end
-		local b = WB.rect(s, "Board", at.X - 0.1, at.Z - 2.2, at.X + 0.1, at.Z + 2.2, APRON_Y + 3.6, APRON_Y + 6.0, NAVY)
+		local b = WB.rect(s, "Board", at.X - 0.15, at.Z - 2.2, at.X + 0.15, at.Z + 2.2, APRON_Y + 3.6, APRON_Y + 6.0, NAVY)
 		WB.signText(b, Enum.NormalId.Right, text, SANS, WHITE_TEXT, 40)
 		WB.signText(b, Enum.NormalId.Left, text, SANS, WHITE_TEXT, 40)
 	end

@@ -554,7 +554,8 @@ function AC.site()
 		wheelchairSymbol(cp, (WROW[1] + WROW[2]) / 2 + 2, (s[1] + s[2]) / 2, V(-1, 0, 0))
 		local sp = WB.model(cp, "AccessibleSign")
 		local zc = (s[1] + s[2]) / 2
-		R(sp, "Post", CWALK.x1 - 1.2, zc - 0.12, CWALK.x1 - 0.96, zc + 0.12, WALKY, WALKY + 7, METAL)
+		-- (Julie's playtest 2026-12-20, section 5) the post stops 0.1 under the sign's top, behind it
+		R(sp, "Post", CWALK.x1 - 1.2, zc - 0.12, CWALK.x1 - 0.96, zc + 0.12, WALKY, WALKY + 6.7, METAL)
 		local sb = R(sp, "Sign", CWALK.x1 - 0.96, zc - 0.9, CWALK.x1 - 0.86, zc + 0.9, WALKY + 4.4, WALKY + 6.8, { color = rgb(40, 92, 168) })
 		words(sb, FACE.E, { { "♿", WHITE_T, 0.04, 0.5, font = Font.new("rbxasset://fonts/families/GothamSSm.json") }, { "RESERVED PARKING", WHITE_T, 0.56, 0.94 } }, 50)
 	end

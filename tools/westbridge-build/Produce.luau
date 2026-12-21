@@ -383,11 +383,14 @@ function Produce.site()
 	Build.part(fc, "CurbRamp", V(3, FLOOR - APRON_Y, 4), CFrame.new(B.x1 + 2, APRON_Y + (FLOOR - APRON_Y) / 2, -460) * CFrame.Angles(0, -math.pi / 2, 0), { class = "WedgePart", color = L.walk.color, finish = L.walk.finish })
 	-- direction signs on the apron, for drivers coming up the Service Road
 	local function postSign(at, text)
+		-- (Julie's playtest 2026-12-20, section 5) the board is a little thicker than the posts (0.3 to
+		-- their 0.24), so they sit inside it, and they stop 0.1 under its top: nothing of a post shows
+		-- across either face or above, only below the board
 		local s = WB.model(fc, "DirectionSign")
 		for _, dz in { -1.6, 1.6 } do
-			WB.rect(s, "Post", at.X - 0.12, at.Z + dz - 0.12, at.X + 0.12, at.Z + dz + 0.12, APRON_Y, APRON_Y + 6.2, DARK)
+			WB.rect(s, "Post", at.X - 0.12, at.Z + dz - 0.12, at.X + 0.12, at.Z + dz + 0.12, APRON_Y, APRON_Y + 5.9, DARK)
 		end
-		local b = WB.rect(s, "Board", at.X - 0.1, at.Z - 2.2, at.X + 0.1, at.Z + 2.2, APRON_Y + 3.6, APRON_Y + 6.0, GREEN)
+		local b = WB.rect(s, "Board", at.X - 0.15, at.Z - 2.2, at.X + 0.15, at.Z + 2.2, APRON_Y + 3.6, APRON_Y + 6.0, GREEN)
 		WB.signText(b, Enum.NormalId.Right, text, BRAND, WHITE_TEXT, 40)
 		WB.signText(b, Enum.NormalId.Left, text, BRAND, WHITE_TEXT, 40)
 	end

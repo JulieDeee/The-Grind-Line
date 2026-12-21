@@ -249,17 +249,21 @@ end
 local function postSign(parent, at, alongZ, w, h, text)
 	local s = WB.model(parent, "Sign")
 	local hw = w / 2
+	-- (Julie's playtest 2026-12-20, section 5) the panel is a little thicker than the posts (0.36 to
+	-- their 0.3), so they sit inside it, and they stop 0.1 under its top: nothing of a post shows
+	-- across either face or above, only below the panel
+	local t = 0.18
 	for _, d in { -hw + 0.3, hw - 0.3 } do
 		local x, z = at.X + (alongZ and 0 or d), at.Z + (alongZ and d or 0)
-		WB.rect(s, "Post", x - 0.15, z - 0.15, x + 0.15, z + 0.15, at.Y, at.Y + h + 4.0, DARK)
+		WB.rect(s, "Post", x - 0.15, z - 0.15, x + 0.15, z + 0.15, at.Y, at.Y + h + 3.9, DARK)
 	end
 	local p
 	if alongZ then
-		p = WB.rect(s, "Panel", at.X - 0.1, at.Z - hw, at.X + 0.1, at.Z + hw, at.Y + 4.0, at.Y + 4.0 + h, TEALP)
+		p = WB.rect(s, "Panel", at.X - t, at.Z - hw, at.X + t, at.Z + hw, at.Y + 4.0, at.Y + 4.0 + h, TEALP)
 		padded(WB.signText(p, Enum.NormalId.Left, text, SANS, WHITE_TEXT, 40))
 		padded(WB.signText(p, Enum.NormalId.Right, text, SANS, WHITE_TEXT, 40))
 	else
-		p = WB.rect(s, "Panel", at.X - hw, at.Z - 0.1, at.X + hw, at.Z + 0.1, at.Y + 4.0, at.Y + 4.0 + h, TEALP)
+		p = WB.rect(s, "Panel", at.X - hw, at.Z - t, at.X + hw, at.Z + t, at.Y + 4.0, at.Y + 4.0 + h, TEALP)
 		padded(WB.signText(p, Enum.NormalId.Front, text, SANS, WHITE_TEXT, 40))
 		padded(WB.signText(p, Enum.NormalId.Back, text, SANS, WHITE_TEXT, 40))
 	end

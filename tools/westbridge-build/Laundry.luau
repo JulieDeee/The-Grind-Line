@@ -174,17 +174,21 @@ end
 local function postSign(parent, at, alongZ, w, h, s)
 	local m = WB.model(parent, "Sign")
 	local hw = w / 2
+	-- (Julie's playtest 2026-12-20, section 5) the panel is a little thicker than the posts (0.36 to
+	-- their 0.3), so they sit inside it, and they stop 0.1 under its top: nothing of a post shows
+	-- across either face or above, only below the panel
+	local t = 0.18
 	for _, d in { -hw + 0.3, hw - 0.3 } do
 		local x, z = at.X + (alongZ and 0 or d), at.Z + (alongZ and d or 0)
-		WB.rect(m, "Post", x - 0.15, z - 0.15, x + 0.15, z + 0.15, at.Y, at.Y + h + 4.0, DARK)
+		WB.rect(m, "Post", x - 0.15, z - 0.15, x + 0.15, z + 0.15, at.Y, at.Y + h + 3.9, DARK)
 	end
 	local p
 	if alongZ then
-		p = WB.rect(m, "Panel", at.X - 0.1, at.Z - hw, at.X + 0.1, at.Z + hw, at.Y + 4.0, at.Y + 4.0 + h, COBALTP)
+		p = WB.rect(m, "Panel", at.X - t, at.Z - hw, at.X + t, at.Z + hw, at.Y + 4.0, at.Y + 4.0 + h, COBALTP)
 		text(p, Enum.NormalId.Left, s)
 		text(p, Enum.NormalId.Right, s)
 	else
-		p = WB.rect(m, "Panel", at.X - hw, at.Z - 0.1, at.X + hw, at.Z + 0.1, at.Y + 4.0, at.Y + 4.0 + h, COBALTP)
+		p = WB.rect(m, "Panel", at.X - hw, at.Z - t, at.X + hw, at.Z + t, at.Y + 4.0, at.Y + 4.0 + h, COBALTP)
 		text(p, Enum.NormalId.Front, s)
 		text(p, Enum.NormalId.Back, s)
 	end
