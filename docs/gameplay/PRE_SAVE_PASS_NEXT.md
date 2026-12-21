@@ -323,10 +323,52 @@ should still be hers after a rejoin.
 - the test entry at all five doors on her phone, with her /console line if it's still off;
 - Westbridge's lawns against Maplewood's.
 
-### Next: Residential's 12z2 (Executive Development's decision, roadmap 442ce88)
-- **Why:** Julie's phone signs in to an approved tester's account, not the game's owner. So the owner-only gate rightly refused her.
-- **The change:** the test entry also switches on for a listed tester, seen through TesterController's "TesterSaves" panel, on Grind Line Test only.
-- **QA's check after it's in Studio:**
-  - the gate, by reading the code and from its own code with stand-in values;
-  - a short Play for the prompts and the server. The door code is unchanged, so 12z's door results hold.
-- **What Studio can't show:** in Studio everyone is a tester. So Julie's next live visit is what shows the button appearing on her tester account, with her /console line if it doesn't.
+### 12z2, the test entry also for a listed tester (main 6cee86d): PASS
+**Why:** Julie's phone signs in to an approved tester's account, not the game's owner. So 12z's owner-only gate rightly refused her (Executive Development's finding, booleans only).
+
+**By reading the code:**
+- **The gate:** on Grind Line Test only, the owner (unchanged) or a listed tester. Anywhere else it stops at once, the live game included.
+- **What counts as a tester:** TesterController's "TesterSaves" panel being there.
+  - TesterController builds that panel only when the server's TesterSaveUpdate arrives.
+  - TesterSaveService sends it only to testers: everyone in Studio, the listed accounts on Grind Line Test, and nobody on the live game.
+  - Nothing else in src makes a "TesterSaves" GUI.
+- **Nothing new on the server:** no remote and no server change. TesterController and TesterSaveService are unchanged.
+- **The panel's name is the one dependency.** Both files come out together before launch (roadmap 442ce88).
+- **On a client someone has modified:** a made-up panel would open the doors on that player's own screen only. That's what client-side noclip already does, so nothing new is exposed.
+- **Grind Line Test only:** after the first minute, Start keeps checking every 2 s, so a late tester's answer still turns it on. It prints the line again when it does.
+- **One change from 12t:** in Studio every player counts as a tester, so every player gets the prompts there, a two-player test included. That's accepted with Executive Development's decision.
+
+**The gate, run from its own code** (QA's Lune check, stand-in ids). 14 of 14 as designed:
+- **On:**
+  - the owner known at once, or after 3 reads of 0;
+  - a non-owner tester whose answer comes after 4 or 30 reads;
+  - a tester in a group-owned game;
+  - the place unknown for 5 reads, then a tester.
+- **Off:**
+  - neither owner nor tester (after 60 s);
+  - a tester in another place, or the owner in another place such as the live game, at once;
+  - a tester with place 0 throughout;
+  - a tester answer that isn't a boolean;
+  - a group-owned game whose "creator" id matches;
+  - creator and user 0.
+- A tester whose answer comes after 31 reads is off when `resolve` returns. Start's own loop turns it on later (by reading the code).
+
+**Tests:** 397 of 397 at 6cee86d. selene finds nothing in HomeTestEntry.
+
+**Verified in Studio (QA's Play, 2026-12-21; Play only, nothing saved):**
+- **Before and after:** Studio = main 6cee86d in all 188 src scripts (QA's digest 188 / 12335 / 688066413). HomeTestEntry is 13,746 bytes, sha1 4db39dc4….
+- **The log line** read "on (user-owned game true, creator known true, you are the creator true, tester false)". The owner check turned it on before the tester panel came. There were no errors.
+- **The tester signal:**
+  - the server counts the Studio player a tester, and the panel was built;
+  - a fresh copy of the module sees it (`tester()` true);
+  - `allowed` is true for a stand-in non-owner with the real panel check, and false for the same player without it;
+  - it's true for the owner without it, and false for a tester in another place.
+- **All five doors:** open with "Close", and close back 0.0000 off, with collision and transparency restored.
+- **On the server:** all 4,458 Residential parts were unchanged (the same fingerprint before and after), with no prompt or attachment.
+
+**What only Julie's next live visit can show:** her button appearing on her tester account.
+- In Studio everyone counts as a tester, and the Studio account is the owner.
+- On Grind Line Test her /console line should read "… you are the creator false, tester true" with the entry "on".
+- If it reads "tester false", her save never sent the tester update.
+
+**From QA, 12z, 12z2 and 12aa can go in the next save.**
