@@ -292,7 +292,8 @@ settings, and how it feels over a long session.
 Automotive Care partway through her Level 12 play.
 
 **The profile.** The simulator's `--switch` mode
-([SWITCH_0AEB314.md](SWITCH_0AEB314.md), main 0aeb314) plays her way:
+([SWITCH_0AEB314.md](SWITCH_0AEB314.md), main 0aeb314; the same run with two more measures on
+494d71c, [SWITCH_494D71C.md](SWITCH_494D71C.md), the baseline for Gameplay's commit) plays her way:
 - a settled Level 12 save, accepting every call;
 - 300 sittings of 50 calls for each profile;
 - Automotive Care switched on with CallService's own "Prefer" action, once call 25 is answered and its
@@ -330,15 +331,27 @@ Automotive Care partway through her Level 12 play.
   - A repeat fix that limits him lowers the skill's share, unless other Automotive Care work comes in,
     for example the car washes from below the window, as Animal Care's focus already does with the
     dog walks.
-  - Which of the two is Julie's to decide.
+  - **Julie's answer** (roadmap 494d71c), verbatim: "ok so that just means we need different jobs for
+    automotive care. there are alot of car companies im sure we can fit it quick."
+  - **What's planned:** Gameplay builds one detailing job at each Motor Row car business, offered by
+    its manager and rotating through that business's own cars, together with the repeat fix.
 
-**QA's pass line for Gameplay's repeat fix,** on this profile, quick pace, after the switch:
-- **Mr. Delgado:** 3 or more of his calls in 10 minutes, and 3 in 5 calls in a row, well below today's
-  91% and 73%.
-- **Repeats:** the same customer and the same job in the 3 calls before, close to the no-focus levels
-  (7–8% and 2–3%).
-- **Automotive Care's share:** still clearly above the no-focus 4%, at whatever share Julie's decision
-  keeps. Today's 34% is the ceiling.
-- **Elsewhere:** the audit's other figures unchanged (sections 1 to 5).
-- **The car:** separately, in a Studio Play, three Exterior Details in a row use different Spa
-  vehicles.
+**QA's pass lines for that commit.** On this profile, at the quick pace, after the switch:
+- **Mr. Delgado:** 3 or more of his calls in 10 minutes, and 3 in 5 calls in a row, well below
+  today's 91% and 73%.
+- **Any one customer, Motor Row's new managers included:** 3 or more times in 10 minutes, well below
+  today's 91% after the switch. It's 11–12% of sittings with no focus.
+- **Repeats:** the same customer and the same job in the 3 calls before, close to the no-focus
+  figures (7–8% and 2–3%).
+- **Automotive Care's share:** at least today's 34%.
+- **Every new job rings:**
+  - each Motor Row detailing job is in the switch report's Automotive Care table, with calls after
+    the switch;
+  - it rings in the audit's 4,000-call runs (nothing new on the never-offered list);
+  - it isn't `pending`, unless Julie hasn't yet approved its pay and XP under the framework.
+- **Elsewhere:** the audit's other figures unchanged (sections 1 to 5), apart from the new jobs.
+- **The cars, in a Studio Play:**
+  - at each business, three details in a row use different vehicles;
+  - each vehicle used lays out its spots on the paint, and the job reaches 100%;
+  - the cars aren't queryable outside their step (as 12p checked for the Spa).
+- **Pay, XP and rewards:** the tests, and one Play per new job: the pay, tip, XP and star as set.

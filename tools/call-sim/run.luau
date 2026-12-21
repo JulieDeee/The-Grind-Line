@@ -694,7 +694,11 @@ if arg("--switch") ~= nil then
 	-- of his in 10 minutes; 3 of his in 5 calls in a row; calls with the same job / customer among
 	-- the 3 before; the skill's calls
 	local function halfStats()
-		return { calls = 0, delgado = 0, most10 = 0, three10 = 0, three5 = 0, jobIn3 = 0, custIn3 = 0, skill = 0, minutes = 0 }
+		return {
+			calls = 0, delgado = 0, most10 = 0, three10 = 0, three5 = 0, jobIn3 = 0, custIn3 = 0, skill = 0, minutes = 0,
+			anyThree10 = 0, -- sittings where any one customer has 3 or more calls in 10 minutes
+			skillPairs = {}, -- the skill's calls by customer and job
+		}
 	end
 	local res = {}
 	for i, p in SP do
@@ -707,12 +711,25 @@ if arg("--switch") ~= nil then
 				local st = halves[h]
 				local from, to = if h == 1 then 1 else 26, if h == 1 then 25 else 50
 				local most10, most5 = 0, 0
+				local anyThree = false
 				for n = from, to do
 					local c = log[n]
 					st.calls += 1
 					if gives(c.jobId, SKILL) then
 						st.skill += 1
+						local k = `{c.npcId}|{c.jobId}`
+						st.skillPairs[k] = (st.skillPairs[k] or 0) + 1
 					end
+					local same = 0
+					for m = n, #log do
+						if log[m].t - c.t >= 600 then
+							break
+						end
+						if log[m].npcId == c.npcId then
+							same += 1
+						end
+					end
+					anyThree = anyThree or same >= 3
 					local jobSeen, custSeen = false, false
 					for b = math.max(1, n - 3), n - 1 do
 						jobSeen = jobSeen or log[b].jobId == c.jobId
@@ -745,6 +762,9 @@ if arg("--switch") ~= nil then
 				end
 				st.minutes += (log[to].t - log[from].t) / 60
 				st.most10 += most10
+				if anyThree then
+					st.anyThree10 += 1
+				end
 				if most10 >= 3 then
 					st.three10 += 1
 				end
@@ -773,12 +793,68 @@ if arg("--switch") ~= nil then
 	out()
 	out("## Each half of the sitting")
 	out()
-	out("| Profile | Half | Minutes (mean) | Mr. Delgado's calls (mean) | His most in any 10 minutes (mean) | Sittings with 3 or more of his in 10 minutes | Sittings with 3 of his in 5 calls in a row | Same job in the 3 calls before | Same customer in the 3 calls before | Automotive Care's share of calls |")
-	out("|---|---|---|---|---|---|---|---|---|---|")
+	out("| Profile | Half | Minutes (mean) | Mr. Delgado's calls (mean) | His most in any 10 minutes (mean) | Sittings with 3 or more of his in 10 minutes | Sittings with 3 of his in 5 calls in a row | Sittings with any one customer 3 or more times in 10 minutes | Same job in the 3 calls before | Same customer in the 3 calls before | Automotive Care's share of calls |")
+	out("|---|---|---|---|---|---|---|---|---|---|---|")
 	for _, x in res do
 		for h, st in x.halves do
-			out(`| {x.p.key} | {if h == 1 then "calls 1–25" else "calls 26–50"} | {string.format("%.0f", st.minutes / SSESSIONS)} | {string.format("%.1f", st.delgado / SSESSIONS)} | {string.format("%.1f", st.most10 / SSESSIONS)} | {pct(st.three10, SSESSIONS)} | {pct(st.three5, SSESSIONS)} | {pct(st.jobIn3, st.calls)} | {pct(st.custIn3, st.calls)} | {pct(st.skill, st.calls)} |`)
+			out(`| {x.p.key} | {if h == 1 then "calls 1–25" else "calls 26–50"} | {string.format("%.0f", st.minutes / SSESSIONS)} | {string.format("%.1f", st.delgado / SSESSIONS)} | {string.format("%.1f", st.most10 / SSESSIONS)} | {pct(st.three10, SSESSIONS)} | {pct(st.three5, SSESSIONS)} | {pct(st.anyThree10, SSESSIONS)} | {pct(st.jobIn3, st.calls)} | {pct(st.custIn3, st.calls)} | {pct(st.skill, st.calls)} |`)
 		end
+	end
+	out()
+	-- every Automotive Care job that can ring (CallService's offers on the settled save, with the
+	-- skill), and how often each rang after the switch: every one must ring (Julie's new jobs, 2026-12-20)
+	local e = table.clone(base)
+	e.seed, e.calls = 1, 1
+	local acRows = {}
+	for _, row in eligibility(run(e).world) do
+		if not row.why and gives(row.jobId, SKILL) then
+			table.insert(acRows, row)
+		end
+	end
+	table.sort(acRows, function(a, b)
+		return if a.npcId ~= b.npcId then a.npcId < b.npcId else a.jobId < b.jobId
+	end)
+	out("## Automotive Care's jobs after the switch (calls 26–50)")
+	out()
+	out("Every Automotive Care assignment that can ring on the settled Level 12 save, and its calls per sitting in the second half. The share is of Automotive Care's calls there.")
+	out()
+	local cols = {}
+	for _, x in res do
+		if x.p.switchAt or x.p.preferred then
+			table.insert(cols, x)
+		end
+	end
+	local head, sep = "| Customer | Job |", "|---|---|"
+	for _, x in cols do
+		head ..= ` {x.p.key} |`
+		sep ..= "---|"
+	end
+	out(head)
+	out(sep)
+	for _, row in acRows do
+		local line = `| {name(row.npcId)} | {row.jobId} |`
+		for _, x in cols do
+			local st = x.halves[2]
+			local c = st.skillPairs[`{row.npcId}|{row.jobId}`] or 0
+			line ..= ` {string.format("%.2f", c / SSESSIONS)} ({pct(c, st.skill)}) |`
+		end
+		out(line)
+	end
+	out()
+	out("Automotive Care calls from below the six-level window (not in the list above), per sitting in the second half:")
+	out()
+	for _, x in cols do
+		local st, n = x.halves[2], 0
+		for k, c in st.skillPairs do
+			local listed = false
+			for _, row in acRows do
+				listed = listed or k == `{row.npcId}|{row.jobId}`
+			end
+			if not listed then
+				n += c
+			end
+		end
+		out(`- **{x.p.key}:** {string.format("%.2f", n / SSESSIONS)}.`)
 	end
 	out()
 
