@@ -25,6 +25,7 @@ local CONTROLLER_ORDER = {
 	"BikeTurnDiagnostic", -- TEMPORARY (2026-12-17, checklist Q-B2): Grind Line Test and Studio only
 	"HomeController", -- (Milestone 7.2) your home's furniture, on your screen only
 	"HomeTestEntry", -- TEMPORARY (2026-12-20): the owner-only test entry to the shut homes; Grind Line Test only; on the pre-launch removal list
+	"InteriorController", -- (Interior Design, 2026-12-21) inside a home: its blinds raised and room lights on, on your screen only
 	"DevPanelController",
 }
 
