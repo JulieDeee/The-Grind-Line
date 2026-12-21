@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: sections 1, 1a, 1b, 2, 2a, 2b and 2c pass (saved in version 107), and section 4 (12u + 12v) passes.
+Nothing from QA for sections 1 to 4: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, and section 4 (12u + 12v) in version 108. **Next save:** section 5 waits for QA's combined Play of 12x + 12y.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -248,3 +248,15 @@ should still be hers after a rejoin.
   - the Fleet Detail is about twice the work for the same pay (for Gameplay);
   - Animal Care's focus share waits on Executive Development's decision.
 - **Julie's check on Grind Line Test:** the Level 11 and 12 playtest, for how it feels over a long session.
+
+## 5. After version 108: Gameplay's 12x (main 97e1a35) and Executive Development's 12y (main d310a98)
+- **12x, the Fleet Detail (no vehicle more than an SUV's 20 spots a step):**
+  - the code side passes (QA);
+  - Gameplay's Play passes every line of QA's section 14;
+  - **verified in Studio, read only:** Studio = main 97e1a35 in all 188 src scripts.
+
+  Details are in docs/gameplay/call-sim/SECTION9_AUDIT_2026-12-20.md, sections 14 and 16.
+- **12y, Westbridge Auto Service's yard cars 2 further from the fence:**
+  - QA's read-only pre-check: after the move all 3 yard cars have room, so Mr. Ellis's Service Detail can ring (section 15);
+  - not in Studio yet: Executive Development's turn.
+- **Still to come before the save:** QA's combined Play of 12x + 12y, section 15's 7 pass lines, after Executive Development's 12y.

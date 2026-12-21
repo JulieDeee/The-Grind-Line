@@ -739,3 +739,23 @@ These are short checks in one Play once the branch is in Studio. QA can do it as
 7. **Studio after:** back in Edit, nothing saved, no probe left.
 
 When it passes, section 12's one FAIL is closed.
+
+## 16. Gameplay's 12x (the Fleet fix, main 97e1a35): its Play passes section 14's lines; Studio = main
+
+**Gameplay's Play** (Level 12, a test save, nothing saved; Studio's JobService and Detailing matching the branch):
+
+| Section 14's line | Gameplay's result |
+|---|---|
+| 1. Each Fleet vehicle ≤ 20 spots a step, a 3-vehicle Fleet ≤ about 60 | **59 a step**: the courier van 19, the work pickup 20, the heavy-duty pickup 20. 177 over the 3 steps, minSeconds 45 |
+| 2. Every spot on visible paint and reachable, the job to 100% | All 59 reachable in each step (reach 4.0 / 5.8 / 4.0) and on paint; finished at 100%, Perfect |
+| 3. Every car > 15% of a step | The smallest has 32% |
+| 4. Sedans and SUVs unchanged | Ms. Young's Lot Detail (SUV, Sedan, Sedan): 48 a step, 20 / 14 / 14, as in 12u |
+| 5. The pay | Both jobs: "$190 · … · 3 cars"; $190 + $38 tip and 150 XP each |
+| 6. Studio back to main | JobService and Detailing = main 97e1a35; no probe; Edit |
+
+**QA's checks:**
+- **The code:** 97e1a35's src and tests are aa09ec8's exactly (no difference). Their sha1s, f990637ac876… and e4649066ceeb…, agree with Gameplay's.
+- **Studio, read only in Edit after 12x:** Studio = main 97e1a35 in all 188 src scripts, by QA's digest (188 rows, 12334 bytes, Adler-32 1976307536).
+  - JobService is 143,109 bytes, Adler-32 2077011357; Detailing is 6,710 bytes, Adler-32 1905030978.
+  - Gameplay's "sums" for the same files use another checksum. The byte counts and sha1s match.
+- **Not yet QA's own Play:** QA re-counts the Fleet in its combined Play of 12x + 12y (section 15, line 5), after Executive Development's 12y.
