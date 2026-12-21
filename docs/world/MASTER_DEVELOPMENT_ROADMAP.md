@@ -711,6 +711,12 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Julie's decision on wallpapers and icon packs (given to UI/UX & Phone, 2026-12-21).**
+- **Julie, verbatim:** "yes build it and start wallpaper at level 2 so we can get rid of the app and move it all over to shopping" (after her pictures of the plain Wallpapers icon and the slow icon packs).
+- **Confirmed:** faster icon-pack loading; Wallpapers unlocks at Level 2 (was Level 1, the same as Shopping); the Wallpapers app comes off the home screen and all of wallpapers moves into Shopping › Phone Studio (P12.2's plan).
+- **Accepted by Executive Development (UI/UX's details, within her decision):** Phone Studio's Wallpapers tab comes first and it opens there each time Shopping opens; ringtones stay hidden (not built); pack icons fetched in the background 8 s after joining, 6 at a time, the pack in use first. Saves, purchases and Robux receipts unchanged, no save migration; before Level 2 everyone keeps their wallpaper or the default.
+- **Next:** UI/UX's Studio turn (12q4) after Residential's 12ac, T&L's review of the PhoneController lines, QA, then the next save.
+
 **The whole Town Hall lawn, saved as version 113 for Julie's publication (Executive Development, 2026-12-21).** Gameplay's 12ab: Mrs. Bennett's lawn mows as one whole lawn, no bare lanes beside the trees, at the same $440 and 275 XP. QA passed it. Next: Residential's proposal for the homes (12ac).
 
 **Julie inside the homes on version 111 (2026-12-21).** The test entry works live for her tester account.
