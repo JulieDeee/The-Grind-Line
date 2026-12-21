@@ -603,3 +603,73 @@ These are short checks in one Play once the branch is in Studio. QA can do it as
 **Animal Care's focus (section 11), Gameplay's answer:** it's intended. The repeat rules come before the focus's share, and the two dog walks have few customers. So the focus gives up some share (about 50% down to 44% of calls) for variety (a job 3 times in 5 calls goes from 98% to 85% of sittings). Pay, XP and unlocks don't change.
 - Because it's past QA's 2-point line, Gameplay hands it to Executive Development as the one trade-off, to decide whether it goes to Julie.
 - QA records it as **Gameplay's intended behaviour, pending Executive Development's decision.** It isn't a QA failure.
+
+## 13. QA's pre-save Play for 12u + 12v (main 476da3a, 2026-12-21): the six Studio checks PASS
+
+**What was checked:** section 12's six open Studio checks, on main 476da3a. That's Gameplay's dc45752 committed by path, with Studio synced by Gameplay.
+
+**The Play:**
+- Play only, nothing saved, no Edit change. Every Studio Play is a new in-memory save.
+- **The player:**
+  - Level 12, then Level 11, with $3,000;
+  - every customer up to the level met, with their introductions;
+  - the Studio account's own avatar.
+- **How the work was done:**
+  - calls rung with the dev panel's RingJob and answered with the call's own Accept;
+  - spots cleared through the game's own JobAction, at the tool's pace, standing at each car;
+  - the guide and the job panel read on the screen.
+- **A probe Script read the server's job.** A Play-only copy of JobService counted every cell and pane group. It's the same code, with one switch to keep all cells instead of a pick, and a second switch for be389a1's old litter rule.
+- **Before and after:** Studio = main 476da3a in all 188 scripts, by QA's digest of each script's bytes and Adler-32. After the Play nothing of QA's was left, and no device was emulated.
+- The console showed nothing from JobService or CallService. The only line of note was one "Can't ring" when QA rang while a call was still ringing.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | **The trail to the next car** | **PASS.** Ms. Jensen's Collection Detail, 3 cars at x 320, 311 and 293. Once only the far car's spots were left and none within 16 studs, the guide led to it: the pin read "Next car", with a trail of 9 dots from the first car and 24 from 18 studs further. It went off once the player was within reach of the car. A detail finishes itself at its last spot, so there is no separate finish to lead to. |
+| 2 | **The job panel, on both phones** | **PASS.** The panel shows the pay, not a count. Its $190 (3 cars) or $145 (2 cars) agrees with the call's "$190 · Collection Detail · 3 cars" and the reward's base pay. The longest title, "Collection Detail · Ms. Jensen", fits on one line on the iPhone 7 and the iPhone 17 Pro (130 of 210 px), with the pay, the distance or progress line, and Quit. The phone's call card "Collection Detail · 2 cars" fits on both. The driving strip's "$145 · Collection Detail · 2 cars" fits on one line on the 17 Pro and wraps to two on the iPhone 7, as 0e6e775 designed. |
+| 3 | **Finish at 85%, and no car skipped** | **PASS.** With 2 of the 3 cars done (33 of 48 spots, 68%), Move on was refused and its button wasn't shown. With the third car half done (87%), "Next step ▸" showed and moved the step on. The job paid $190 + $19 tip (10%) at 95%, "Excellent" not "Perfect", with 150 XP. **In every detail's layout, the smallest car has 29% of a step's spots.** Finishing at 85% leaves at most 15%, so no car can be left out. |
+| 4 | **Level 11's 2 cars** | **PASS.** Ms. Young's Lot Detail rang with 2 cars ("$145 · Lot Detail · 2 cars"), an SUV and a Sedan, with a 30 s minimum. Done in full, it paid $145 + $29 tip (20%) at 100% Perfect, with 120 XP: the framework's 2-car terms. |
+| 5 | **The window groups take turns** | **PASS.** Four jobs in a row at each window building: **Maple Market** alternates between 2 groups (60 and 40 spots). **The Community Center** goes through 3 (88, 88, 56), then starts again. The other 7 buildings (Harvest's storefront included) have glass for one job, so they show the same panes, as designed. |
+| 6 | **The litter cells at each site, against World's table** | **PASS, with a correction to what was expected (below).** With be389a1's rule, the copy gives World's 12 counts exactly. With 476da3a's rule, every removed cell is under something solid within 4.5 studs. None was a fault before, or is now. |
+
+**The litter cells (check 6):**
+
+| Site | World's count (be389a1's rule) | 476da3a | Removed, and what's over them |
+|---|---|---|---|
+| YardCleanup, Sawyer Lumber | 151 | **133** | 18, all under the pickup (10), the utility trailer (7, its deck included) and the forklift's raised fork (1): the vehicles that World's 14 sat under, its 7 that could never be cleared among them. |
+| SawyerForecourtLeaves | 358 | 348 | 10 along the store's wall, under its trim band (from 2.7 up) |
+| ForecourtWash, Travel Center | 272 | 272 | — |
+| TownHallSweep | 215 | 211 | 4 under the lobby counter's top (from 3.4) |
+| TownHallForecourtLeaves | 111 | 111 | — |
+| WarehouseSweep, Junction | 287 | 278 | 9 under the sort conveyors, belts and a dock control (from 2.1 to 2.8) |
+| JunctionForecourtLeaves | 126 | 121 | 3 under the hub's sill (2.5), 2 under a maple's trunk collider (3.4) |
+| FrontageLeaves, Westbridge Produce | 248 | 248 | — |
+| ProduceRackSweep | 342 | 342 | — |
+| ProduceForecourtWash | 407 | 399 | 8 against the front block, under its window sill (1.7) |
+| HarvestAisleSweep | 234 | 234 | — |
+| HarvestStripLeaves | 216 | 210 | 1 under the bike hoop's bar (expected), and 5 inside the maple's invisible trunk collider |
+
+- **The write-up's expectation was** "every other site is unchanged", with 15 cells removed in all. **The rule actually removes 60**, because it looks 4.5 studs up, not 0.85.
+- The extra 45 sit under conveyors, a counter top, sills, a trim band and trunk colliders. Some, like the conveyors and the trunks, couldn't be reached or looked wrong. The ones by walls under a sill or band could be reached, so leaving them out is cautious but harmless.
+- The jobs keep their pay. Their spot counts fall by at most 4% (12% in Sawyer's yard).
+- **Nothing to fix.** For Gameplay's write-up and World's record.
+
+**One new finding, for Gameplay: the Fleet Detail is about twice the work for the same pay.**
+- **The cell counts:**
+  - Mr. Turner's vehicles have about 34 to 38 spots a step each (the courier van, the work pickup, the heavy-duty pickup and the utility truck). A sedan has 14 and an SUV 20.
+  - A 3-car Fleet Detail has 107 to 109 spots a step (Gameplay's Play: 309 in all), against 48 to 60 for the other 3-car details.
+  - So it is about 1.8 to 2.2 times the work, at the same $190 and 150 XP.
+- **The framework:** it sets pay by each count's measured game time (Gameplay: 25 s for the first car and 31 s each after, on cars and SUVs). The Fleet Detail would take about twice that, and pay about half the framework's rate.
+- **For Gameplay to measure and propose:** fewer spots a vehicle on the big ones, or pay by the work and not the count. Under the approved framework, it doesn't need Julie unless the pay changes.
+- **It isn't a failure of section 10's pass lines.** The Fleet Detail pays the 3-car terms as set. It doesn't hold the save back.
+
+**Also seen, not failures:**
+- **Mr. Ellis:** his Service Detail shows among the Level 11 unlocks ("Service Detail"), but it never rings until World moves his yard cars (section 12).
+- **The phone's call card on the iPhone 7:** "Lot Detail · 2 cars" draws at 9 px, small but whole. It's UI/UX & Phone's sizing, and the same on every job.
+- **The job's own tools** clear a few spots by themselves when a step starts with the player at a car (the hose and the cloth). That's the client's normal behaviour.
+
+**Section 10's Studio pass lines are all checked now** (sections 12 and 13). **From QA, 12u + 12v can go in the next save.** Still to come, none of it holding the save:
+- World's move of the Auto Service yard cars, so Mr. Ellis rings;
+- Julie's live playtest of Level 11 and 12, for how it feels over a long session;
+- Executive Development's decision on Animal Care's focus share;
+- Gameplay's look at the Fleet Detail's work;
+- Julie's question about 4 and 5 cars before Level 13 opens.

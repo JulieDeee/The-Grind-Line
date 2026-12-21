@@ -227,7 +227,24 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: sections 1, 1a, 1b, 2, 2a, 2b and 2c pass.
+Nothing from QA: sections 1, 1a, 1b, 2, 2a, 2b and 2c pass (saved in version 107), and section 4 (12u + 12v) passes.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
+
+## 4. After version 107: Gameplay's 12u + 12v (main 476da3a): PASS
+- **Verified in Studio (QA's pre-save Play, 2026-12-21):**
+  - the trail to the next car;
+  - the job panel's pay and title on the iPhone 7 and the iPhone 17 Pro;
+  - Finish at 85% with no car skipped;
+  - Level 11's 2 cars;
+  - the window groups taking turns;
+  - the litter cells at each site, counted against World's table.
+
+  Before and after: Studio = main 476da3a in all 188 scripts, and nothing saved. Details are in docs/gameplay/call-sim/SECTION9_AUDIT_2026-12-20.md, section 13.
+- **By reading the code, and Gameplay's own Plays:** section 12.
+- **Not holding the save:**
+  - Mr. Ellis rings only after World moves the Auto Service yard cars;
+  - the Fleet Detail is about twice the work for the same pay (for Gameplay);
+  - Animal Care's focus share waits on Executive Development's decision.
+- **Julie's check on Grind Line Test:** the Level 11 and 12 playtest, for how it feels over a long session.
