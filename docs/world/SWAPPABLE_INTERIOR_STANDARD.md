@@ -1033,8 +1033,9 @@ What the plans need for them first:
 - **Ceilings:** at least 9.5 clear.
 
 **TH-1 is re-planned deeper** (Julie, 2026-12-21: "Make them deeper"). It's about 21.7 wide and
-37.5 deep, 7 a row and 14 townhomes. The stair takes about 9 of the depth on every floor.
-Interior Design takes the **turned master bedroom**, which saves the extra 1 of depth over 38.5:
+38 deep, 7 a row and 14 townhomes. The stair takes about 9 of the depth on every floor. The turned
+bedroom would allow 37.5, but Residential keeps 38 because the back room needs 10.1. The depth is
+listed among Julie's choices. Interior Design takes the **turned master bedroom**, at either depth:
 - the headboard goes on the neighbour's wall, solid and without a window, the best wall for it;
 - its door goes in a corner at the bed's foot.
 
