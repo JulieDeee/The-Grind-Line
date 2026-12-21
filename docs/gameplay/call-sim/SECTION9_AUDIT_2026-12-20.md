@@ -603,6 +603,7 @@ These are short checks in one Play once the branch is in Studio. QA can do it as
 **Animal Care's focus (section 11), Gameplay's answer:** it's intended. The repeat rules come before the focus's share, and the two dog walks have few customers. So the focus gives up some share (about 50% down to 44% of calls) for variety (a job 3 times in 5 calls goes from 98% to 85% of sittings). Pay, XP and unlocks don't change.
 - Because it's past QA's 2-point line, Gameplay hands it to Executive Development as the one trade-off, to decide whether it goes to Julie.
 - QA records it as **Gameplay's intended behaviour, pending Executive Development's decision.** It isn't a QA failure.
+- **Decided (2026-12-21, roadmap f56903a):** Executive Development accepts it, with no question to Julie. It goes in her playtest response as a variety note.
 
 ## 13. QA's pre-save Play for 12u + 12v (main 476da3a, 2026-12-21): the six Studio checks PASS
 
@@ -789,3 +790,12 @@ When it passes, section 12's one FAIL is closed.
 - Julie's live playtest of Levels 11 and 12;
 - Executive Development's decision on Animal Care's focus share;
 - Julie's question about 4 and 5 cars before Level 13 opens.
+
+## 18. Saved: version 109 (2026-12-21)
+
+- **Executive Development saved version 109** on QA's combined PASS (section 17). Studio = main 8fcec89 in all 241 scripts.
+- **What it holds:** version 108, plus Gameplay's 12x (97e1a35) and Executive Development's 12y (d310a98, e98e2a5).
+- **Animal Care's focus share is accepted** (section 12's record). That leaves nothing open from this audit.
+- **After Julie publishes,** her readings come to QA:
+  - the phone check, parts A and B;
+  - the icon pack check across a rejoin.

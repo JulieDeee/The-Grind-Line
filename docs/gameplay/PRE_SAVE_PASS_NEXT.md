@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, and section 5 (12x + 12y) passes for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, and section 5 (12x + 12y) in version 109.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -246,7 +246,7 @@ should still be hers after a rejoin.
 - **Not holding the save:**
   - Mr. Ellis rings only after World moves the Auto Service yard cars;
   - the Fleet Detail is about twice the work for the same pay (for Gameplay);
-  - Animal Care's focus share waits on Executive Development's decision.
+  - Animal Care's focus share: accepted by Executive Development (roadmap f56903a), as a variety note in Julie's playtest response.
 - **Julie's check on Grind Line Test:** the Level 11 and 12 playtest, for how it feels over a long session.
 
 ## 5. After version 108: Gameplay's 12x (main 97e1a35) and Executive Development's 12y (main d310a98)
