@@ -5,7 +5,11 @@
 -- what that buys. It reads the configs and, for which jobs actually ring, QA's call report; it
 -- changes nothing.
 --
---   lune run tools/economy/monitor -- --mix <QA's call-sim --variety report>
+--   lune run tools/economy/monitor -- --mix <QA's call-sim --variety report> [--real]
+--
+-- With --real, each job's time is its measured one (tools/economy/real-times, game time from
+-- arrival to the reward, 2026-12-20) instead of the time on its call: the longer of the work and
+-- the job's minimum, the work scaled by each player's speed.
 --
 -- Without --mix every live job a level offers counts the same (Westbridge 70%, Julie's share).
 -- It's a model of steady play, not a measurement: MetricsService measures real play.
@@ -20,10 +24,12 @@ local EconomyModel = require("../../src/shared/Util/EconomyModel")
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
-local MIX
+local MIX, REAL
 for i, a in process.args do
 	if a == "--mix" then
 		MIX = process.args[i + 1]
+	elseif a == "--real" then
+		REAL = require("./real-times")
 	end
 end
 
@@ -105,10 +111,11 @@ local function rates(list, profile, opts)
 		local keep = opts.only == nil or (opts.only == "delivery") == (Calls.isDelivery(job) == true)
 		if keep then
 			local d = districtOf(e.npc)
-			local work = job.estimatedSeconds * profile.work
-			if opts.upgraded then
-				work *= Gear.tune(job, pro).minScale
-			end
+			local scale = if opts.upgraded then Gear.tune(job, pro).minScale else 1
+			local real = REAL and REAL[e.job]
+			local work = if real
+				then math.max(real.work * profile.work, real.min) * scale
+				else job.estimatedSeconds * profile.work * scale
 			local around = AROUND[d]
 			if opts.onFoot then
 				around += TRAVEL[d] * (BIKE / WALK - 1)
@@ -141,7 +148,11 @@ end
 say("# Cash economy monitor (Gameplay)")
 say()
 say(`Mix: {if MIX then "QA's call report " .. MIX else "every live job the same (no --mix)"}. Times are each`)
-say("job's measured or approved time; the time around each call is the framework's (wait, answer,")
+say(
+	if REAL
+		then "job's measured time (real-times, game time, arrival to reward); the time around each call is the framework's (wait, answer,"
+		else "job's time on its call; the time around each call is the framework's (wait, answer,"
+)
 say("travel by bike, reward card). Players: the economy model's three (work speed 1.25, 1.0, 0.8;")
 say("quality 88%, 95%, 100%).")
 say()
