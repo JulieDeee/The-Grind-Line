@@ -720,6 +720,14 @@ the office windows (they're architecture).
   - **The unlock level: Julie, 2026-12-20, "Level 2 is fine".** Her earlier record says all packs are available from Level 1; until the Shopping redesign moves Shopping to Level 1, the packs open with Shopping at Level 2.
 - **The first five products:** UI/UX & Phone could make them from a second Studio window. Julie chose to wait until she knows which experience is published; it's on section 12's pre-launch checklist.
 
+**Automotive Care: more jobs at the car businesses (Julie's decision, 2026-12-20).**
+- **Why:** QA's simulation (b7fc375): at Level 12 the only Automotive Care work that can ring is Mr. Delgado's Exterior Detail, so once Automotive Care is set (Julie set it halfway through her Level 12 play) every Automotive Care call is his: 3 or more in 10 minutes in 91% of sittings. QA offered two options: limit his repeats (which lowers the skill's share) or let Maplewood's car washes ring.
+- **Her decision, verbatim:** "ok so that just means we need different jobs for automotive care. there are alot of car companies im sure we can fit it quick." Neither of QA's options; new Automotive Care jobs instead.
+- **Proposed implementation (Gameplay builds, Executive Development provides Motor Row's cars; within the approved pay and XP framework, so no per-job approval):**
+  - one detailing job at each car business, offered by its approved manager, each rotating through that business's own vehicles: Economy Motors (Ms. Young, the lot), Premier Automotive (Mr. Quinn, the cars on show), Westbridge Auto Service (Mr. Ellis, serviced cars), Motor Row Collision & Recovery (Ms. Jensen, repaired cars), Westbridge Commercial Motors (Mr. Turner, its vans and trucks), and Precision Auto Spa's Exterior Detail rotating through all its vehicles;
+  - Level 11, so they ring at Levels 11 and 12; times measured in game time; any job outside the framework comes back to Julie as one list;
+  - with the repeat fix, so Mr. Delgado no longer repeats and Automotive Care keeps its share. QA re-runs its Automotive Care profile on the result.
+
 **Julie's Level 11 and 12 live playtest (2026-12-20): variety, repeats, reachable work, signs.**
 - **Her report, verbatim:** [PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md](PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md). She reached Level 11, then Level 12 MAX, through play.
 - **Her points:**
