@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) passes for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -416,3 +416,69 @@ should still be hers after a rejoin.
 **From QA, 12ab can go in the next save.**
 
 **In version 113, published to Grind Line Test (2026-12-21):** what Julie's mowing should show is the whole Town Hall lawn in grass, including the lanes along both trees, with the job finishing as before at $440 and 275 XP.
+
+## 8. Gameplay's 12ab2 (shaded grass under trees) and UI/UX's 12q4 (wallpapers in Phone Studio, faster icon packs): both PASS
+
+**Studio = main 9f1a4da** (12ab2 is main 15f7b51, under it) in all 188 src scripts, before and after QA's Play (QA's digest 188 / 12336 / 217780126). Nothing was saved, and nothing of QA's is left. The tests pass, 398 of 398. selene finds nothing in the 10 changed modules.
+
+### 12ab2: the tall grass under a tree looks like grass in the shade (main 15f7b51)
+**Why:** under Maplewood Park's big maple the uncut tufts looked almost black. Julie approved the shaded look from Gameplay's pictures.
+
+**By reading the code:**
+- The server tags every TrunkCollider "TreeTrunk" at start, when it lists the hidden solids after the props are ready.
+- Each mowing job's client finds the trees within 24 studs of its spots once. A spot inside 85% of a tree's box, under a top more than 4 studs above it, gets GrassTuftShade; every other spot gets the plain tuft. If the shaded mesh is missing, the plain one is used.
+- GrassTuftShade is the same tuft mesh with a look saved in the place: ServerStorage.PropLooks.GrassTuftShade and its PropLooksBackup copy. Each is a SurfaceAppearance using the tuft's own picture, with the same picture as its emissive mask, tint 150, 200, 110, strength 1.
+- Pay, XP, spots, Lighting and the trees are unchanged.
+
+**Verified in Studio (Mrs. Foster's Grounds Mowing at Maplewood Park, Level 7):**
+- 433 trunks tagged on the server, the same as the place's 433 TrunkColliders. The tags are added at runtime only; Edit has none.
+- **The tufts:** 652 spots (the same as Gameplay's count). 651 tufts were drawn, since 1 spot was cut as QA arrived: 457 plain and 194 shaded, each shaded tuft with its SurfaceAppearance.
+- **Where they are:**
+  - All 194 shaded tufts are inside a tree's 85% oval, and no plain tuft is.
+  - Within 10 studs of the big maple (−121, −45) there are 55 tufts, all shaded.
+  - In QA's picture from beside the maple, the tufts under it read as green grass in the shade, not near black.
+- **Cancel:** all 651 tufts were gone within about 2 s.
+- **The console:** no "[PropService] no saved look GrassTuftShade" warning, and no script error.
+
+### 12q4: the wallpapers move into Shopping › Phone Studio at Level 2; icon packs load sooner (main 9f1a4da)
+**Why:** Julie: "start wallpaper at level 2 so we can get rid of the app and move it all over to shopping".
+
+**By reading the code:**
+- Wallpapers moves from Apps.LIST to Apps.HOSTED (host Shopping, Level 2). Its id, saves, purchases and receipts stay.
+- openApp sends the id to Phone Studio's Wallpapers tab.
+- UnlockService reads Apps.LIST, so no Wallpapers badge or card line is made.
+- WallpaperService has no level gate, so a wallpaper bought or in use before Level 2 stays.
+- Icon pack pictures are one 150 px size everywhere. A background preload, once a session and 8 s after the packs arrive, fetches them 6 at a time.
+
+**Verified in Studio** (new Studio save, desktop view; QA clicked for real on the card, the pictures, the pack rows and the phone's Back, and used a probe LocalScript only to open screens):
+1. **Level 1:** the home screen has 11 apps (Bank, Community, Contacts, Garage, Grind Line, Home, Inventory, Maps, Messages, Shopping, Skills) and no Wallpapers. The phone shows its Blue Hour wallpaper.
+   - Paint Splash ($300 cash) bought through WallpaperAction at Level 1: $2,000 → $1,700, and on the phone at once.
+2. **The Level 2 card:**
+   - NEW APPS lists Home, Inventory and Shopping, with no Wallpapers.
+   - Shopping's line reads "Buy equipment, wallpapers and icon packs".
+   - Every line fits.
+   - A real click on Continue closes it.
+3. **Phone Studio:**
+   - It has two tabs, Wallpapers (first, on) and Icon packs.
+   - **The Wallpapers tab:**
+     - "In use: Paint Splash. You have 23 of 71." with the filters (All, Owned, Abstract, Animals, City…) and the sections.
+     - Paint Splash's page shows "In use / On your phone now". Skate Park shows "Buy for $300 / $300 from your Wallet". Vinyl Fire shows "Buy for [Robux] 10 … through Roblox". Nothing was bought with Robux.
+     - A real click on "Use this wallpaper" (Mountain Trail) put it on the phone, and the button turned to "In use".
+     - Scrolled to 700, a real click on Mountain Trail opened it large ("‹ All wallpapers"). The phone's Back returned to the list at 700, with Mountain Trail on view and the title still Shopping.
+   - **The Icon packs tab:**
+     - FREE (6), BUY WITH CASH (9) and ROBUX (9): 24 rows.
+     - A real click on Rose Gold Society opened its page, with all 11 icons loaded. The phone's Back returned to the list at the same place (1775), with the Icon packs tab still on.
+4. **A link to the old id:** `PhoneController.Open("Wallpapers")` from a probe LocalScript opens Shopping › Phone Studio on the Wallpapers tab.
+5. **Kept from Level 1:** Paint Splash, bought at Level 1, shows "In use" at Level 2.
+6. **Icon packs load sooner:**
+   - All 115 distinct pack pictures in the list were already fetched (ContentProvider status Success), each at 150 px. That includes the 60 off screen that were never drawn, so the background preload ran.
+   - Rows scrolled onto the screen were drawn within 0.28 s of game time, and their soft grey tiles went within a second.
+
+**The console** (both slots): no script error.
+- Studio's "TexturePack property set failed to upload … PermissionDenied" lines show again, as in section 7. They're Studio's own upload service, also in Gameplay's Plays.
+- **New this Play:** 18 lines of "ContentId: rbxassetid://84314350099016 failed … No asset content representation found".
+  - That asset isn't used anywhere in the place (ServerStorage, ReplicatedStorage, Workspace, MaterialService, Lighting, StarterGui) or in the repo, and it isn't the shaded tuft's look (122174539430901).
+  - It printed around the Level 7 card and QA's arrival at the park, before any tuft was made.
+  - Likely an avatar or catalog item loaded at runtime. It's not from 12ab2 or 12q4.
+
+**From QA, 12ab2 and 12q4 can go in the next save.**
