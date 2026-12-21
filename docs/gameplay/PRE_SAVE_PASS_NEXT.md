@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) is saved in version 115, not yet published: Julie publishes it with the run clubs. Section 9 (12ad, with 12ae and 12ac) passes for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) and section 9 (12ad, with 12ae and 12ac) are in version 116, published to Grind Line Test. Section 10 (the "Neighbors" rename) passes for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -578,3 +578,20 @@ In Studio as Residential reported:
 - The 84314350099016 lines of section 8 did not show this time.
 
 **From QA, 12ad, 12ae and 12ac can go in the next save.**
+
+## 10. Gameplay's rename: the Community achievements' group is "Neighbors" (main ec826af): PASS
+
+**Why:** QA's wording point in section 9. Running Mates and Community Regular count both clubs' runs, but they sat under "Maplewood community". Julie chose "Rename after the save" (version 116 is saved without it).
+
+**By reading the code:**
+- Running Mates, Community Regular and Good Neighbor have the group "Neighbors" in Config/Achievements. Ids, requirements and the save are unchanged.
+- Nothing keys on the group's text: the Community app groups the list by it, and the unlock card shows "{rarity} · {group}".
+- The old name is gone from src. "Maplewood Community Center" stays, as the building's name.
+- The tests pass, 404 of 404, and selene is clean.
+
+**Verified in Studio** (Studio = main ec826af in all 189 src scripts, before and after; QA's digest 189 / 12428 / 15347660; a new Studio save at Level 11; nothing saved, nothing of QA's left):
+- **The Community app's Achievements list** (a real click on the tab): "🤝 COMMUNITY · NEIGHBORS (0/3)", with Running Mates, Community Regular and Good Neighbor under it.
+- **The unlock card:** Community Regular was earned for real, after a Maplewood run (The Park Loop, +65 / +16) and an Evening Social stayed to the end. The card read "ACHIEVEMENT UNLOCKED", "Community Regular", "Bronze · Neighbors". The card shows the rarity, not the category, so it reads "Bronze · Neighbors", not "Community · Neighbors".
+- **The console:** no script error, only Studio's TexturePack lines and the known 203785492 warning.
+
+**From QA, the rename can go in the next save.**
