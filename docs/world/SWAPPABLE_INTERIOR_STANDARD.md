@@ -133,7 +133,8 @@ doors stay shut until buying exists. Room doors are open frames.
   - This keeps decision 1. Today only the game's owner and listed testers can get in (the test
     entry). Once homes can be bought, the owner and their guests can.
   - The switch is the first job of `InteriorController` (Interior Design's, section 1), written in
-    Interior Design's own claimed Studio turn now that Julie has approved it. It works on the
+    Interior Design's own claimed Studio turn now that Julie has approved it (slot 12ae, main
+    a0844d0, waiting for the next save). It works on the
     homes as they stand and on the re-planned ones, since it finds the blinds and lights by their
     tags (the naming table), not by plan. Residential's pictures show it by day: the game has no
     night. When the interior is built, the same controller hides the blinds and lights its own
