@@ -673,3 +673,32 @@ These are short checks in one Play once the branch is in Studio. QA can do it as
 - Executive Development's decision on Animal Care's focus share;
 - Gameplay's look at the Fleet Detail's work;
 - Julie's question about 4 and 5 cars before Level 13 opens.
+
+## 14. Gameplay's Fleet fix (branch gameplay/fleet-spots, aa09ec8, from main e5a3b1c): the code side PASSES; Studio waits for 12x
+
+**What it does:** a library vehicle that would get more than an SUV's 20 spots a step has its places cast further apart over the whole vehicle. The spacing grows by √(spots ÷ 20), up to 3 passes (`Detailing.MAX_SPOTS_PER_CAR` and `Detailing.widerGap`). Pay and XP don't change.
+
+**QA's reading:**
+- `widerGap` counts spots exactly as `Grid.pick` does (round of places × coverage, at least 1). So an SUV's 65–67 places (20 spots) and a sedan's 45–47 (14) come back nil and are laid out as before.
+- The wider spacing reaches everything that uses it:
+  - the side and top loops;
+  - the de-duplication distance (`gap × 0.6`), since the cast function shares the same `gap`;
+  - the roof-reach filter, which works from the vehicle's own size.
+- The re-cast happens inside the same `pcall`, while the body takes queries, so the vehicle still goes back to no queries on an error.
+- Maplewood's car wash car (no `site.car`) is unchanged. Steps 2 and 3 use step 1's spots, so all three steps get the same number.
+- The call side is unchanged (no change to Calls, CallService or Config/Jobs). Section 11's figures stand.
+
+**Tests and checks:**
+- 397 of 397 at aa09ec8. The new lines check widerGap's nil and wider results and the JobService call.
+- selene finds nothing in JobService or Detailing.
+- It merges onto main with no conflicts.
+
+**What 12x must show (the Studio pass lines):**
+1. Each Fleet vehicle (the courier van, both pickups, the utility truck) has about 20 spots a step, and no more than 20. A 3-vehicle Fleet Detail has at most about 60, like the other details.
+2. Every spot is on visible paint and reachable, with the job reaching 100%.
+3. Every car in any detail keeps more than 15% of a step's spots, so Finish at 85% still can't skip one.
+4. Sedans (14) and SUVs (20) are unchanged at the other lots and the Spa.
+5. The pay and XP are still the 3-car terms ($190, 150 XP at Level 12).
+6. Studio is back to main after.
+
+**Not in the next save** until 12x passes and the branch is on main.
