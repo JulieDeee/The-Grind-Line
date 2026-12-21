@@ -711,6 +711,12 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Julie's live check of version 109 (2026-12-21): the test entry and Westbridge's grass.**
+- **Julie, verbatim:** "i cant get into the townhome, the house or the apts. why is the grass differnt in westbridge? it should be the same as maplewood"
+- **Confirmed (Julie):** Westbridge's grass is the same as Maplewood's. Maplewood's lawns are plain Grass, colour 527a36; its ground plain Grass 608a42, which Westbridge's ground already matches.
+- **Proposed implementation (World, slot 12aa):** WB.luau's lawn becomes Maplewood's lawn (it was the tinted GL_Lawn variant), every Westbridge lawn is changed in place, and the three bright greybox lawns still showing (the townhome and apartment courtyards at Linden Court, the corner park) take the same colour. Nothing else in the landscaping changes.
+- **The test entry (Residential, slot 12z):** it passed in Studio but not on the live server. Residential makes the owner check wait for the game to load and retry, and adds the detached house's front door; QA checks it before the save.
+
 **The Fleet Detail fix and Mr. Ellis's yard cars, saved as version 109 for Julie's publication (Executive Development, 2026-12-21). Julie published version 109 to Grind Line Test (2026-12-21), with versions 107 and 108 in it.** Version 109 is version 108 plus:
 - **The Fleet Detail** (Mr. Turner, Commercial Motors): no vehicle is more than an SUV's work, 59 spots a step instead of 107–109; pay and XP unchanged (Gameplay, 97e1a35).
 - **Mr. Ellis's Service Detail rings:** Auto Service's three yard cars stand 2 further from the fence, so there's room to work round them; the WAITING / READY words moved 1 to stay clear (Executive Development, d310a98 and e98e2a5).
