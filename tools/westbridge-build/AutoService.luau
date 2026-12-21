@@ -1267,9 +1267,12 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Vehicles: from the library only (the builders make no vehicles): a sedan in bay 1, the work pickup
 -- in bay 3 on the lift (showing the bays take pickups), a sedan on the alignment rack; in the yard,
--- two waiting and one ready, backed in.
+-- two waiting and one ready, backed in. Their backs stand 3.5 in from the yard's south end (2026-12-21,
+-- was 1.5): 1.2 from the fence left no room to work behind them, so Mr. Ellis's Service Detail never
+-- rang (JobService's hasRoom wants a player's 1.6 box clear 2 out from each end). The noses stand a
+-- little past the stall lines, as backed-in cars do.
 ----------------------------------------------------------------------------------------------------
-local function yardAt(i, len) return V(YARD_STALLS[i] + 4.5, Y, YARD_Z[2] - 1.5 - len / 2) end
+local function yardAt(i, len) return V(YARD_STALLS[i] + 4.5, Y, YARD_Z[2] - 3.5 - len / 2) end
 local PLACED = {
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAYS[1], SHOPY, BAY_Z - 0.2 - 2 - 15.65 / 2), facing = V(0, 0, 1), role = "Oil change" },
 	{ kind = "Work pickup", model = "WorkPickup", at = V(BAYS[3], SHOPY, BAY_Z - 0.2 - 1.4 - 21.09 / 2), facing = V(0, 0, 1), role = "On the lift" },
