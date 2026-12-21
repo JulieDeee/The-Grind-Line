@@ -1,0 +1,447 @@
+--!strict
+-- Shopping › Phone Studio › Icon packs (Julie, 2026-12-20: "you can add the icon packs to the
+-- shopping page"; docs/gameplay/ICON_PACKS.md). Every pack, with its name, a preview of its icons and
+-- its price, in three sections: Free (Standard first), Buy with cash, and Robux.
+--   * Tap a pack to see all 11 of its icons, then Use it (free or owned) or Buy it (cash).
+--   * A Robux pack shows its Robux price with the Robux icon and "Coming soon" in place of Buy, until
+--     its developer product exists and Julie approves purchase testing (Config/IconPacks).
+--   * The pack in use draws the phone's icons: the home screen, the dock and each app's header
+--     (IconPackApp.image, read by PhoneController; it redraws through IconPackApp.onChange).
+--
+-- Every change goes through the server (IconPackAction); IconPackService checks ownership, prices
+-- and cash, and sends the result back (IconPackUpdate). Phone/PackView decides what each pack shows.
+-- Hosted by ShopApps (the Phone Studio category): it calls render(body, order), back() and reset().
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Apps = require(ReplicatedStorage.Shared.Config.Apps)
+local IconPacks = require(ReplicatedStorage.Shared.Config.IconPacks)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Theme = require(ReplicatedStorage.Shared.Theme)
+local PackView = require(script.Parent.Parent.Phone.PackView)
+
+local C = Theme.Colors
+local F = Theme.Fonts
+
+local INK_MUTED = Color3.fromRGB(81, 98, 122)
+local ROBUX_GOLD = Color3.fromRGB(217, 154, 28)
+local TOUCH = 44 -- smallest touch target, in phone points
+local ROW_ICON = 36 -- the small icons on a pack's row
+local PAGE_COLUMNS = 4 -- the icons on a pack's own page, four across
+
+local SECTIONS = {
+	{ kind = "Free", title = "Free" },
+	{ kind = "Cash", title = "Buy with cash" },
+	{ kind = "Robux", title = "Robux" },
+}
+
+local IconPackApp = {}
+
+local ctx: { [string]: any } = {}
+local view = PackView.new(IconPacks)
+local selected: string? = nil -- the pack shown on its own page, or nil for the list
+local listScroll: Vector2? = nil -- where the list was when a pack was opened
+local busy = false
+local lastBody: Instance? = nil -- the body the section was last drawn into
+local listeners: { () -> () } = {}
+
+local function make(...)
+	return ctx.make(...)
+end
+
+local function text(props)
+	return ctx.text(props)
+end
+
+local function corner(r: number)
+	return ctx.corner(r)
+end
+
+-- One app's icon in a pack: the pack's picture, or (Standard, until its pictures come with the new
+-- home screen) the phone's built-in icon in the app's colour.
+local function appTile(
+	parent: Instance,
+	order: number,
+	packId: string,
+	appId: string,
+	size: number,
+	big: boolean
+)
+	local app = Apps.get(appId)
+	local image = view:picture(packId, appId, if big then PackView.LARGE else PackView.SMALL)
+	local tile = make(if image then "ImageLabel" else "TextLabel", {
+		Name = appId,
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(size, size),
+		BackgroundColor3 = if app then Color3.fromRGB(app.color[1], app.color[2], app.color[3]) else C.Navy2,
+		BackgroundTransparency = if image then 1 else 0,
+		Parent = parent,
+	}, { corner(math.floor(size * 0.24)) })
+	if image then
+		(tile :: ImageLabel).Image = image;
+		(tile :: ImageLabel).ScaleType = Enum.ScaleType.Crop
+	else
+		local label = tile :: TextLabel
+		label.Text = if app then app.icon else "?"
+		label.TextSize = math.floor(size * 0.5)
+		label.Font = F.Bold
+		label.TextColor3 = C.White
+	end
+	return tile
+end
+
+-- The list --------------------------------------------------------------------------------------
+
+local function tagPill(parent: Instance, p: IconPacks.Pack)
+	local s = view:state(p)
+	local bg, fg = C.OffWhite, C.Navy
+	if s == "InUse" then
+		bg, fg = C.Emerald, C.White
+	elseif s == "Free" or s == "Owned" then
+		bg, fg = C.OffWhite, C.Emerald
+	elseif p.kind == "Robux" then
+		bg, fg = C.Navy, ROBUX_GOLD
+	end
+	make("TextLabel", {
+		Name = "Tag",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromOffset(0, 22),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = bg,
+		Text = view:tag(p),
+		TextColor3 = fg,
+		Font = F.Heavy,
+		TextSize = 12,
+		Parent = parent,
+	}, {
+		corner(11),
+		make("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
+	})
+end
+
+local function packRow(parent: Instance, order: number, p: IconPacks.Pack)
+	local row = make("TextButton", {
+		Name = p.id,
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 22 + 8 + ROW_ICON + 24),
+		BackgroundColor3 = C.White,
+		AutoButtonColor = true,
+		Text = "",
+		Parent = parent,
+	}, {
+		corner(14),
+		make("UIPadding", {
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 12),
+			PaddingTop = UDim.new(0, 12),
+			PaddingBottom = UDim.new(0, 12),
+		}),
+	})
+	if p.id == view.current then
+		make("UIStroke", {
+			Color = C.Emerald,
+			Thickness = 2,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			Parent = row,
+		})
+	end
+	text({
+		Name = "Name",
+		Size = UDim2.new(1, -96, 0, 22),
+		Text = p.name,
+		TextColor3 = C.Navy,
+		Font = F.Bold,
+		TextSize = 15,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = row,
+	})
+	tagPill(row, p)
+	local strip = make("Frame", {
+		Name = "Icons",
+		Position = UDim2.fromOffset(0, 30),
+		Size = UDim2.new(1, 0, 0, ROW_ICON),
+		BackgroundTransparency = 1,
+		Parent = row,
+	}, {
+		make("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	for i, appId in PackView.ROW_APPS do
+		appTile(strip, i, p.id, appId, ROW_ICON, false)
+	end
+	row.Activated:Connect(function()
+		local body = parent
+		listScroll = if body:IsA("ScrollingFrame") then body.CanvasPosition else nil
+		selected = p.id
+		ctx.renderApp()
+		ctx.scrollTop()
+	end)
+end
+
+local function note(body: Instance, order: number, s: string)
+	text({
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = s,
+		TextColor3 = INK_MUTED,
+		Font = F.Medium,
+		TextSize = 12,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = body,
+	})
+end
+
+local function list(body: Instance, order: number): number
+	local now = IconPacks.get(view.current)
+	local have, total = view:count()
+	ctx.card(
+		body,
+		order,
+		"Icon packs",
+		`In use: {if now then now.name else "Standard"}. You can use {have} of {total}. Tap a pack to see all its icons.`
+	)
+	order += 1
+	for _, section in SECTIONS do
+		local packs = IconPacks.ofKind(section.kind :: IconPacks.Kind)
+		if #packs > 0 then
+			ctx.sectionTitle(body, order, `{section.title} ({#packs})`)
+			order += 1
+			if section.kind == "Cash" then
+				note(body, order, "Buy once from your Wallet, and keep it.")
+				order += 1
+			elseif section.kind == "Robux" and not IconPacks.ROBUX_ON_SALE then
+				note(body, order, "Robux packs are coming soon.")
+				order += 1
+			end
+			for _, p in packs do
+				packRow(body, order, p)
+				order += 1
+			end
+		end
+	end
+	return order
+end
+
+-- One pack, on its own page -------------------------------------------------------------------
+
+local function act(action: string, p: IconPacks.Pack)
+	if busy then
+		return
+	end
+	busy = true
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return Net.func("IconPackAction"):InvokeServer(action, p.id)
+		end)
+		busy = false
+		if not ok or type(result) ~= "table" then
+			ctx.showToast("Something went wrong. Try again.")
+		elseif not result.ok then
+			ctx.showToast(result.message or "That didn't work")
+		elseif action == "Use" then
+			ctx.showToast(`{p.name} is on your phone`)
+		end
+		-- a cash purchase says so itself (IconPackUpdate's message)
+	end)
+end
+
+local function page(body: Instance, order: number, p: IconPacks.Pack): number
+	local back = make("TextButton", {
+		Name = "Back",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, TOUCH),
+		BackgroundColor3 = C.White,
+		Text = "‹  All icon packs",
+		TextColor3 = C.Navy,
+		Font = F.Bold,
+		TextSize = 14,
+		Parent = body,
+	}, { corner(22) })
+	back.Activated:Connect(function()
+		IconPackApp.back(false)
+	end)
+	order += 1
+	local info = ctx.card(body, order, p.name, nil)
+	text({
+		LayoutOrder = 2,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = view:status(p),
+		TextColor3 = INK_MUTED,
+		Font = F.Medium,
+		TextSize = 13,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = info,
+	})
+	order += 1
+	-- all 11 icons, four across, each with its app's name under it
+	local grid = make("Frame", {
+		Name = "Preview",
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = C.White,
+		Parent = body,
+	}, {
+		corner(14),
+		make("UIPadding", {
+			PaddingLeft = UDim.new(0, 10),
+			PaddingRight = UDim.new(0, 10),
+			PaddingTop = UDim.new(0, 12),
+			PaddingBottom = UDim.new(0, 12),
+		}),
+		make("UIGridLayout", {
+			CellSize = UDim2.new(1 / PAGE_COLUMNS, -6, 0, 82),
+			CellPadding = UDim2.fromOffset(8, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	for i, appId in IconPacks.APPS do
+		local cell = make("Frame", {
+			Name = appId,
+			LayoutOrder = i,
+			BackgroundTransparency = 1,
+			Parent = grid,
+		})
+		local tile = appTile(cell, 1, p.id, appId, 56, true)
+		tile.AnchorPoint = Vector2.new(0.5, 0)
+		tile.Position = UDim2.fromScale(0.5, 0)
+		local app = Apps.get(appId)
+		text({
+			Position = UDim2.fromOffset(-4, 60),
+			Size = UDim2.new(1, 8, 0, 20),
+			Text = if app then app.name else appId,
+			TextColor3 = C.Navy,
+			Font = F.Medium,
+			TextSize = 11,
+			TextWrapped = true,
+			Parent = cell,
+		})
+	end
+	order += 1
+	local label, action = view:button(p)
+	local s = view:state(p)
+	local bg, fg = C.Gold, C.Navy
+	if s == "InUse" or s == "Soon" then
+		bg, fg = C.OffWhite, INK_MUTED
+	elseif action == "Use" then
+		bg, fg = C.Emerald, C.White
+	elseif p.kind == "Robux" then
+		bg, fg = C.Navy, ROBUX_GOLD
+	end
+	local b = make("TextButton", {
+		Name = "Action",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, TOUCH),
+		BackgroundColor3 = bg,
+		AutoButtonColor = action ~= nil,
+		Text = label,
+		TextColor3 = fg,
+		Font = F.Heavy,
+		TextSize = 15,
+		Parent = body,
+	}, { corner(22) })
+	if action then
+		b.Activated:Connect(function()
+			act(action, p)
+		end)
+	end
+	return order + 1
+end
+
+-- The section, drawn into Shopping's body from `order` on. Returns the next free order.
+function IconPackApp.render(body: Instance, order: number): number
+	lastBody = body
+	local p = selected and IconPacks.get(selected)
+	if p then
+		return page(body, order, p)
+	end
+	return list(body, order)
+end
+
+-- Is a pack's own page open? (Shopping's Back then goes to the list, not out of Phone Studio.)
+function IconPackApp.isOnPage(): boolean
+	return selected ~= nil and IconPacks.get(selected) ~= nil
+end
+
+-- Back from a pack's own page to the list, at the same place. Returns false on the list. `quiet`:
+-- the caller redraws (the phone's own Back button does, after Shopping's back).
+function IconPackApp.back(quiet: boolean?): boolean
+	if not IconPackApp.isOnPage() then
+		return false
+	end
+	selected = nil
+	local was = listScroll
+	listScroll = nil
+	if not quiet then
+		ctx.renderApp()
+		ctx.scrollTop()
+	end
+	local body = lastBody
+	if was and body and body:IsA("ScrollingFrame") then
+		task.defer(function()
+			task.wait()
+			body.CanvasPosition = was
+		end)
+	end
+	return true
+end
+
+-- Opening Phone Studio starts on the list.
+function IconPackApp.reset()
+	selected = nil
+	listScroll = nil
+end
+
+-- The picture an app draws with the pack in use, or nil for the phone's built-in icon.
+function IconPackApp.image(appId: string): string?
+	return view:image(appId)
+end
+
+-- Called whenever the pack in use may have changed (the phone redraws its icons).
+function IconPackApp.onChange(fn: () -> ())
+	table.insert(listeners, fn)
+end
+
+local function setView(raw: unknown): boolean
+	local before = view.current
+	if not view:setView(raw) then
+		return false
+	end
+	if view.current ~= before then
+		for _, fn in listeners do
+			task.spawn(fn)
+		end
+	end
+	if type(raw) == "table" and type((raw :: any).message) == "string" then
+		ctx.showToast((raw :: any).message)
+	end
+	return true
+end
+
+function IconPackApp.init(context: { [string]: any })
+	ctx = context
+	Net.event("IconPackUpdate").OnClientEvent:Connect(function(raw: unknown)
+		if setView(raw) and ctx.isShowing and ctx.isShowing() then
+			ctx.renderApp()
+		end
+	end)
+	task.spawn(function()
+		local ok, raw = pcall(function()
+			return Net.func("GetIconPacks"):InvokeServer()
+		end)
+		if ok and setView(raw) and ctx.isShowing and ctx.isShowing() then
+			ctx.renderApp()
+		end
+	end)
+end
+
+return IconPackApp

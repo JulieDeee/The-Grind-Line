@@ -11790,25 +11790,35 @@ local function packLookup(id: string)
 	return IconPacks.get(id)
 end
 
-test("icon packs: Standard and Julie's 13 packs, their prices, and the 143 uploaded icons", function()
-	eq(#IconPacks.LIST, 14, "Standard and 13 packs")
+test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploaded icons", function()
+	eq(#IconPacks.LIST, 24, "Standard and 23 packs")
 	local standard = IconPacks.LIST[1]
 	eq(standard.id == IconPacks.DEFAULT and standard.kind == "Free" and standard.price == 0, true, "Standard first, free")
-	-- Julie's prices (2026-12-20); Rose Gold Society was Champagne Society
+	-- Julie's prices (2026-12-20: 13 packs, then 10 more); Rose Gold Society was Champagne Society
 	local PRICES = {
 		SugarPop = "Free 0",
 		RetroRemix = "Free 0",
 		WildTerrain = "Free 0",
+		ComicRush = "Free 0",
+		MatchaMood = "Free 0",
 		CoastalEscape = "Cash 300",
 		BotanicalBliss = "Cash 300",
+		SunsetBoulevard = "Cash 300",
 		StreetEdition = "Cash 400",
+		ArcticFrost = "Cash 400",
 		PixelOverdrive = "Cash 500",
+		HeavyDuty = "Cash 500",
+		Blueprint = "Cash 500",
 		TurboX = "Cash 750",
 		NeonNights = "Robux 10",
 		CosmicDreams = "Robux 10",
 		MidnightCarbon = "Robux 10",
+		HoloWave = "Robux 10",
+		MoonlightClub = "Robux 10",
 		RoseGoldSociety = "Robux 15",
+		HeritageClub = "Robux 15",
 		RoyalPrestige = "Robux 20",
+		EmeraldEmpire = "Robux 20",
 	}
 	local seen = {}
 	for i = 2, #IconPacks.LIST do
@@ -11832,15 +11842,21 @@ test("icon packs: Standard and Julie's 13 packs, their prices, and the 143 uploa
 	for _, app in IconPacks.APPS do
 		eq(Apps.get(app) ~= nil, true, `{app} is an app`)
 	end
-	eq(#IconPacks.ofKind("Free"), 4, "Standard and three free packs")
-	eq(#IconPacks.ofKind("Cash"), 5, "five for game cash")
-	eq(#IconPacks.ofKind("Robux"), 5, "five for Robux")
+	eq(#IconPacks.ofKind("Free"), 6, "Standard and five free packs")
+	eq(#IconPacks.ofKind("Cash"), 9, "nine for game cash")
+	eq(#IconPacks.ofKind("Robux"), 9, "nine for Robux")
+	-- the list runs Free, then cash, then Robux, each cheapest first (the shop's order)
+	local RANK = { Free = 0, Cash = 1, Robux = 2 }
+	for i = 2, #IconPacks.LIST do
+		local a, b = IconPacks.LIST[i - 1], IconPacks.LIST[i]
+		eq(RANK[a.kind] < RANK[b.kind] or (a.kind == b.kind and a.price <= b.price), true, `{a.id} before {b.id}`)
+	end
 	eq(IconPacks.get(5), nil, "not a string")
 	eq(IconPacks.get("Nope"), nil, "unknown")
 	eq(IconPacks.priceText(IconPacks.get("SugarPop")), "Free")
 	eq(IconPacks.priceText(IconPacks.get("TurboX")), "$750")
 	eq(IconPacks.priceText(IconPacks.get("RoseGoldSociety")), `{utf8.char(0xE002)} 15`, "the Robux icon")
-	-- every id is the one uploaded and recorded in docs/gameplay/ICON_PACKS.md (slot 12a)
+	-- every id is the one uploaded and recorded in docs/gameplay/ICON_PACKS.md (slots 12a and 12q)
 	local doc = fs.readFile("docs/gameplay/ICON_PACKS.md")
 	local DOC_APPS = {
 		["Grind Line"] = "GrindLine",
@@ -11867,7 +11883,7 @@ test("icon packs: Standard and Julie's 13 packs, their prices, and the 143 uploa
 			checked += 1
 		end
 	end
-	eq(checked, 143, "all 143 checked against the doc")
+	eq(checked, 253, "all 253 checked against the doc")
 	-- the one lookup the phone uses: the pack's own, else Standard's, else nil (built-in)
 	eq(IconPacks.icon("NeonNights", "Garage"), IconPacks.get("NeonNights").icons.Garage, "the pack's own")
 	eq(IconPacks.icon("NeonNights", "Wallpapers"), standard.icons.Wallpapers, "an app the pack lacks: Standard's")
@@ -12088,6 +12104,128 @@ test("icon packs: the shared receipt handler, the service, and no Player attribu
 	local dev = fs.readFile("src/server/Services/DevService.luau")
 	eq(dev:find('name = spec.product, "neither a wallpaper nor an icon pack"', 1, true) ~= nil, true, "G2d's name")
 	eq(dev:find("IconPackService.SAVE.receiptSeen(data, id)", 1, true) ~= nil, true, "a pack's receipt is checked on leaving too")
+end)
+
+-- Shopping › Phone Studio › Icon packs (Julie, 2026-12-20: "you can add the icon packs to the
+-- shopping page"): what each pack shows, and the phone's icons with the pack in use ------------
+test("phone studio: each icon pack's tag, status and button, from the server's view", function()
+	local PackView = require("../src/client/Phone/PackView")
+	local v = PackView.new(IconPacks)
+	local R = utf8.char(0xE002)
+	local std, sugar, coastal, neon = IconPacks.get("Standard"), IconPacks.get("SugarPop"), IconPacks.get("CoastalEscape"), IconPacks.get("NeonNights")
+	assert(std and sugar and coastal and neon, "the packs")
+	-- a new player: Standard in use, the free packs free, cash packs for sale, Robux coming soon
+	eq(v.current, "Standard", "Standard to start")
+	eq(v:state(std), "InUse")
+	eq(v:tag(std), "In use")
+	eq(select(1, v:button(std)), "In use")
+	eq(select(2, v:button(std)), nil, "nothing to tap")
+	eq(v:state(sugar), "Free")
+	eq(v:status(sugar), "Free for everyone")
+	local label, action = v:button(sugar)
+	eq(`{label}|{action}`, "Use this icon pack|Use", "a free pack: Use")
+	eq(v:state(coastal), "Buy")
+	eq(v:tag(coastal), "$300", "the cash price")
+	eq(v:status(coastal), "$300 from your Wallet · buy once, keep it")
+	label, action = v:button(coastal)
+	eq(`{label}|{action}`, "Buy for $300|Buy", "a cash pack: Buy")
+	eq(v:state(neon), "Soon")
+	eq(v:tag(neon), `{R} 10`, "the Robux price with the Robux icon")
+	eq(v:status(neon), `{R} 10 through Roblox · coming soon`)
+	label, action = v:button(neon)
+	eq(`{label}|{tostring(action)}`, "Coming soon|nil", "no Buy for a Robux pack")
+	-- the server's view: an owned cash pack in use
+	eq(v:setView({ current = "CoastalEscape", owned = { CoastalEscape = true, Nope = true, SugarPop = "yes" } }), true)
+	eq(v:state(coastal), "InUse")
+	eq(v.owned.Nope, nil, "an unknown pack is dropped")
+	eq(v.owned.SugarPop, nil, "only true counts")
+	eq(v:state(std), "Free", "Standard: free, to go back to")
+	eq(select(2, v:button(std)), "Use", "Use on Standard goes back")
+	v:setView({ current = "TurboX", owned = { CoastalEscape = true } })
+	eq(v:state(coastal), "Owned", "bought, not in use")
+	eq(v:tag(coastal), "Owned")
+	eq(select(2, v:button(coastal)), "Use")
+	eq(v.current, "TurboX", "the server's word on what's in use")
+	v:setView({ current = "Gone" })
+	eq(v.current, "Standard", "an unknown pack in use counts as Standard")
+	eq(v:setView("nope"), false, "not a view")
+	-- Robux packs stay coming soon while off sale, even with a product, and while there's none
+	local saved = IconPacks.ROBUX_ON_SALE
+	IconPacks.ROBUX_ON_SALE = true
+	eq(v:state(neon), "Soon", "on sale but no product yet")
+	local withProduct = table.clone(neon) :: any
+	withProduct.productId = 123
+	eq(v:state(withProduct), "Buy", "on sale with a product: Buy")
+	eq(select(1, v:button(withProduct)), `Buy for {R} 10`)
+	IconPacks.ROBUX_ON_SALE = false
+	eq(v:state(withProduct), "Soon", "off sale: coming soon, product or not")
+	IconPacks.ROBUX_ON_SALE = saved
+	-- how many the player can use
+	v:setView({ current = "Standard", owned = { CoastalEscape = true } })
+	local have, total = v:count()
+	eq(have, #IconPacks.ofKind("Free") + 1, "the free ones and the bought one")
+	eq(total, #IconPacks.LIST)
+	-- pictures: Roblox's smaller copy of each uploaded picture; none for Standard until step 2
+	local n = sugar.icons.GrindLine:match("%d+")
+	eq(v:picture("SugarPop", "GrindLine", PackView.SMALL), `rbxthumb://type=Asset&id={n}&w=150&h=150`)
+	eq(v:picture("SugarPop", "GrindLine", PackView.LARGE), `rbxthumb://type=Asset&id={n}&w=420&h=420`)
+	eq(v:picture("Standard", "GrindLine", PackView.SMALL), nil, "Standard: the built-in icon")
+	eq(v:picture("SugarPop", "NotAnApp", PackView.SMALL), nil, "an app the pack has no icon for")
+	eq(v:image("GrindLine"), nil, "Standard in use: built-in icons")
+	v:setView({ current = "SugarPop" })
+	eq(v:image("Bank"), PackView.picture(v, "SugarPop", "Bank", PackView.SMALL), "the pack in use draws the icons")
+	for _, app in PackView.ROW_APPS do
+		eq(table.find(IconPacks.APPS, app) ~= nil, true, `{app} is one of a pack's 11`)
+	end
+end)
+
+test("phone studio: in Shopping, its Back, the phone's icons, and nothing bought on the client", function()
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	local app = fs.readFile("src/client/Controllers/IconPackApp.luau")
+	local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
+	local view = fs.readFile("src/client/Phone/PackView.luau")
+	-- Shopping's Phone Studio category: after the others, with the wallpapers a tap away
+	for _, line in {
+		'local PHONE_STUDIO = "PhoneStudio"',
+		'Text = "Phone Studio",',
+		"LayoutOrder = #Items.SHOP_CATEGORIES + 1,",
+		'ctx.openApp("Wallpapers")',
+		"IconPackApp.render(body, order + 1)",
+		"if shop.category == PHONE_STUDIO and IconPackApp.back(true) then",
+		"IconPackApp.init({",
+	} do
+		eq(shop:find(line, 1, true) ~= nil, true, `ShopApps: {line}`)
+	end
+	eq(shop:find("PhoneStudio", 1, true) ~= nil and fs.readFile("src/shared/Config/Items.luau"):find("PhoneStudio", 1, true) == nil, true, "not one of Config/Items' categories")
+	-- the client only asks: Use or Buy through IconPackAction; never a purchase window of its own
+	eq(app:find('Net.func("IconPackAction"):InvokeServer(action, p.id)', 1, true) ~= nil, true, "asks the server")
+	for _, src in { app, view, shop } do
+		eq(src:find("PromptProductPurchase", 1, true), nil, "no purchase window on the client")
+		eq(src:find("MarketplaceService", 1, true), nil, "no MarketplaceService on the client")
+	end
+	eq(app:find("R$", 1, true), nil, "the Robux icon, never R$")
+	-- every pack, in the three sections; Standard is the first free one
+	eq(IconPacks.LIST[1].id, "Standard", "Standard first")
+	for _, kind in { '{ kind = "Free", title = "Free" }', '{ kind = "Cash", title = "Buy with cash" }', '{ kind = "Robux", title = "Robux" }' } do
+		eq(app:find(kind, 1, true) ~= nil, true, `the section {kind}`)
+	end
+	-- the phone: the pack in use draws unlocked apps' icons and the header; a locked app keeps its lock
+	local icon = phone:match("local function appIcon%(.-\nend\n") or ""
+	local guard = icon:find("if unlocked then", 1, true)
+	local draw = icon:find("packPicture(icon, IconPackApp.image(app.id), math.floor(size * 0.29))", 1, true)
+	eq(guard ~= nil and draw ~= nil and guard < draw, true, "only an unlocked app takes the pack's picture")
+	eq(phone:find("packPicture(ui.appIcon, IconPackApp.image(app.id), 9)", 1, true) ~= nil, true, "the header too")
+	eq(phone:find("IconPackApp.onChange(function()\n\t\trefreshHome()", 1, true) ~= nil, true, "redrawn when the pack changes")
+	-- phone files: no district names or level numbers typed in (Department 12's rule)
+	for _, src in { app, view } do
+		for _, word in { "Maplewood", "Westbridge", "Cedarbrook", "Level 1", "Level 2" } do
+			eq(src:find(word, 1, true), nil, `no "{word}"`)
+		end
+	end
+	-- the phone writes no Player attributes
+	for _, src in { app, view } do
+		eq(src:find("SetAttribute", 1, true), nil, "no attributes")
+	end
 end)
 
 -- Performance pass (2026-12-14) ----------------------------------------------------

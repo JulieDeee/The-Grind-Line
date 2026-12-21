@@ -25,6 +25,7 @@ local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local ClothingLoader = require(script.Parent.ClothingLoader)
+local IconPackApp = require(script.Parent.IconPackApp)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -35,6 +36,9 @@ local LINE = Color3.fromRGB(226, 232, 240)
 local AMBER_BG = Color3.fromRGB(255, 237, 213)
 local AMBER_INK = Color3.fromRGB(194, 65, 12)
 local SHEET_Z = 30
+-- (Julie, 2026-12-20) Shopping's Phone Studio category: the icon packs, and a way to the wallpapers.
+-- Not one of Config/Items' categories, since it sells no Items (IconPackApp draws it).
+local PHONE_STUDIO = "PhoneStudio"
 
 local ShopApps = {}
 
@@ -1288,6 +1292,63 @@ local function categoryTabs(parent: Instance, order: number)
 			end
 		end)
 	end
+	-- Phone Studio, last: the icon packs (and the wallpapers, a tap away)
+	local on = shop.category == PHONE_STUDIO
+	local studio = make("TextButton", {
+		Name = PHONE_STUDIO,
+		LayoutOrder = #Items.SHOP_CATEGORIES + 1,
+		Size = UDim2.fromOffset(0, 44),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = if on then C.Navy else C.White,
+		AutoButtonColor = not on,
+		Text = "Phone Studio",
+		TextColor3 = if on then C.White else C.Navy,
+		Font = Theme.Fonts.Bold,
+		TextSize = 13,
+		Parent = bar,
+	}, { corner(22), padding(14, 0) })
+	studio.Activated:Connect(function()
+		if shop.category ~= PHONE_STUDIO then
+			shop.category = PHONE_STUDIO :: any
+			IconPackApp.reset()
+			ctx.renderApp()
+		end
+	end)
+end
+
+-- (Julie, 2026-12-20) Phone Studio: the wallpapers a tap away, then the icon packs (IconPackApp).
+local function phoneStudio(body: Instance, order: number)
+	local link = make("TextButton", {
+		Name = "Wallpapers",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 52),
+		BackgroundColor3 = C.White,
+		Text = "",
+		Parent = body,
+	}, { corner(14), padding(14, 0) })
+	text({
+		Size = UDim2.new(1, -24, 1, 0),
+		Text = "🖼️  Wallpapers",
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Bold,
+		TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = link,
+	})
+	text({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.new(0, 24, 1, 0),
+		Text = "›",
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Bold,
+		TextSize = 22,
+		Parent = link,
+	})
+	link.Activated:Connect(function()
+		ctx.openApp("Wallpapers")
+	end)
+	IconPackApp.render(body, order + 1)
 end
 
 local function balanceCard(parent: Instance, order: number)
@@ -1337,7 +1398,15 @@ end
 
 local function catalog(body: Instance)
 	balanceCard(body, 1)
+	if shop.category == PHONE_STUDIO and IconPackApp.isOnPage() then
+		IconPackApp.render(body, 2) -- one pack's own page, with its own Back
+		return
+	end
 	categoryTabs(body, 2)
+	if shop.category == PHONE_STUDIO then
+		phoneStudio(body, 3)
+		return
+	end
 	local items = Items.shopList(shop.category :: any)
 	-- (Milestone 7.3) Threads pieces not made yet show as Coming soon after the ones on sale
 	if shop.category == "Clothing" or shop.category == "Accessory" then
@@ -2253,6 +2322,7 @@ function ShopApps.reset()
 	shop.view = "catalog"
 	shop.itemId = nil
 	closeSheet()
+	IconPackApp.reset()
 end
 
 -- The back button: true if it was handled here (product → catalog), false to go home.
@@ -2267,6 +2337,10 @@ function ShopApps.back(appId: string?): boolean
 		if shop.view == "product" then
 			shop.view = "catalog"
 			shop.itemId = nil
+			return true
+		end
+		-- a pack's own page goes back to the icon packs
+		if shop.category == PHONE_STUDIO and IconPackApp.back(true) then
 			return true
 		end
 	end
@@ -2356,6 +2430,20 @@ end
 
 function ShopApps.init(context: { [string]: any })
 	ctx = context
+	-- (Julie, 2026-12-20) the icon packs: loaded now, so the home screen draws the pack in use
+	IconPackApp.init({
+		make = ctx.make,
+		text = ctx.text,
+		corner = ctx.corner,
+		card = ctx.card,
+		sectionTitle = ctx.sectionTitle,
+		showToast = ctx.showToast,
+		renderApp = ctx.renderApp,
+		scrollTop = ctx.scrollTop,
+		isShowing = function(): boolean
+			return ctx.appId() == "Shopping" and shop.view == "catalog" and shop.category == PHONE_STUDIO
+		end,
+	})
 	-- (Part R) what's on the body changes after a tap, a respawn or a rejoin: redraw what's open
 	local function watchBody(character: Model)
 		character:GetAttributeChangedSignal("ThreadsOn"):Connect(function()

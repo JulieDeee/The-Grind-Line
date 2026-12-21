@@ -6,8 +6,9 @@ which files to make.
 
 ## The 13 packs and their prices (Julie, 2026-12-20)
 
-Her prices replace the first "20 Robux" for every pack. All 13 are available from Level 1, since
-Shopping opens there.
+Her prices replace the first "20 Robux" for every pack. Every pack is available as soon as Shopping
+opens. **That is Level 2 for now** (Julie, 2026-12-20: "Level 2 is fine"), since Shopping still
+unlocks at Level 2. It becomes Level 1 when the Shopping redesign moves Shopping there.
 
 | Pack | Price |
 |---|---|
@@ -57,8 +58,11 @@ and game-cash packs, so players personalize their phones early.
     none carries a maker's badge, lettering or mascot. Their emblems are the pack's own: a gem, a
     crescent moon, or an abstract gold ornament (Heritage Club). That's the same rule the first 13
     passed.
-- **Not uploaded yet.** Their four Robux developer products wait for Julie's go-ahead: her approval
-  of 2026-12-20 covered the first five only.
+- **Uploaded in slot 12q (2026-12-20):** all 110 icons, 11 per pack, in the same way as the first
+  13 (below). Moderation approved every one, and none was refused. The 10 gears are kept back.
+- **In the game:** Config/IconPacks lists all 23 with these ids, and Shopping › Phone Studio shows
+  them. Their four Robux developer products aren't made: Julie's "Not yet" (2026-12-20). All the
+  Robux products are made before publishing (see the products section below).
 
 ## What a pack is
 
@@ -113,8 +117,8 @@ and game-cash packs, so players personalize their phones early.
     in the game the pack's id is `RoseGoldSociety`.
 - **The 13 gears** (`<Pack>_Settings.png`) stay in the creative asset library for later use, not
   uploaded (Julie, 2026-12-20).
-- **Not in the game yet:** nothing reads these ids until the packs are built (step 4), and nothing is
-  on sale. The upload log is in Department 12's scratchpad; this list is the record.
+- **In the game since slot 12q:** Config/IconPacks reads these ids, and Shopping › Phone Studio
+  shows the packs. The upload log is in Department 12's scratchpad; this list is the record.
 
 The image ids, by pack (`rbxassetid://` + the number):
 
@@ -131,6 +135,19 @@ The image ids, by pack (`rbxassetid://` + the number):
 - **Midnight Carbon** (`MidnightCarbon`): Grind Line 105730654865421, Wallet 76582562756100, Maps 135986014437808, Contacts 126683889969137, Shopping 127824882881122, Inventory 86227196595842, Home 104411798465269, Community 79895338953361, Messages 91347818636098, Garage 134888238717721, Skills 100340917512082
 - **Rose Gold Society** (`RoseGoldSociety`; files `ChampagneSociety`): Grind Line 117700983106988, Wallet 91130805362403, Maps 133123237620877, Contacts 133805887608549, Shopping 113501284903440, Inventory 72570658773711, Home 111171220567633, Community 104687749066062, Messages 103999305940420, Garage 78207106837700, Skills 104380569179012
 - **Royal Prestige** (`RoyalPrestige`): Grind Line 97550825930452, Wallet 96375438664147, Maps 126602170260396, Contacts 79802375370153, Shopping 105525415158535, Inventory 115962502874880, Home 135117206816143, Community 81193232061724, Messages 75792268945171, Garage 92015730586502, Skills 115017705475468
+
+The 10 newer packs (uploaded in slot 12q, 2026-12-20):
+
+- **Comic Rush** (`ComicRush`): Grind Line 81177506663094, Wallet 76449204237123, Maps 92558454598257, Contacts 125660537160279, Shopping 73271604038050, Inventory 89703968267277, Home 126343213048993, Community 98813278219660, Messages 115502607998294, Garage 139075930555695, Skills 88205637612846
+- **Matcha Mood** (`MatchaMood`): Grind Line 134160426152044, Wallet 77257474290506, Maps 128411625256880, Contacts 92754350388895, Shopping 102000737912293, Inventory 117637158232937, Home 76862508928620, Community 79930414237312, Messages 80726719242070, Garage 74958525434577, Skills 131382860635153
+- **Sunset Boulevard** (`SunsetBoulevard`): Grind Line 88594355018084, Wallet 134070367596693, Maps 94524936837083, Contacts 111573472653554, Shopping 92170576762702, Inventory 74724543174945, Home 138062622701520, Community 119134112058796, Messages 126801676367489, Garage 111588913676654, Skills 82099324494109
+- **Arctic Frost** (`ArcticFrost`): Grind Line 123962711362136, Wallet 87923830722702, Maps 77510688403888, Contacts 72453183576910, Shopping 93432737078175, Inventory 121154898975396, Home 108101942228734, Community 87160711234783, Messages 81036233236390, Garage 116243714582608, Skills 106642501267137
+- **Heavy Duty** (`HeavyDuty`): Grind Line 110502055923878, Wallet 86481248998694, Maps 124309282410269, Contacts 94428227783846, Shopping 76664107594776, Inventory 73142924341336, Home 90490655414572, Community 100042497154969, Messages 97129468272044, Garage 126758429475279, Skills 85036819342763
+- **Blueprint** (`Blueprint`): Grind Line 102432793749045, Wallet 133811770622571, Maps 130355719149022, Contacts 139144396706463, Shopping 92885435899853, Inventory 93538613053050, Home 99309155506043, Community 100047877912813, Messages 131128707933133, Garage 110223566152168, Skills 101530527132641
+- **Holo Wave** (`HoloWave`): Grind Line 89677229114222, Wallet 139033128379639, Maps 108163445765707, Contacts 77491008039651, Shopping 130388021364901, Inventory 118251001712029, Home 109861257064485, Community 81648165369068, Messages 76453023061719, Garage 133529726870237, Skills 76318886429379
+- **Moonlight Club** (`MoonlightClub`): Grind Line 109523004232724, Wallet 86546497252949, Maps 78166988076134, Contacts 128250709316493, Shopping 71215462559321, Inventory 118175467106539, Home 73710794040667, Community 96665647554630, Messages 90213675210913, Garage 85329458987153, Skills 124189254032035
+- **Heritage Club** (`HeritageClub`): Grind Line 117733372905508, Wallet 81413748366135, Maps 79713868605692, Contacts 110137326080751, Shopping 130904971208026, Inventory 105584713019565, Home 87234685432374, Community 139425210978066, Messages 93931183724022, Garage 139298035591086, Skills 117846295336046
+- **Emerald Empire** (`EmeraldEmpire`): Grind Line 125533140354147, Wallet 106478905547653, Maps 122828970743248, Contacts 124708008988613, Shopping 135846158169395, Inventory 76788776226858, Home 130795282715884, Community 129810791479115, Messages 131607745539955, Garage 107749470989898, Skills 93820605653883
 
 Standard's own icons (Julie approved them on 2026-12-18) were uploaded in slot 12l on 2026-12-20, all
 approved by moderation. They go into Config/IconPacks with step 2, and the test that checks the list
@@ -154,7 +171,12 @@ above will then check them too:
 
 - **Not made yet.** In slot 12l, Open Cloud could only reach the experience open in Studio (Grind
   Line Test). The Grind Line answered 403 "Resources not authorized", and no permission was changed.
-  Julie makes them in Creator Hub, in The Grind Line's experience, like the wallpapers.
+  - **When:** before publishing, in whichever experience is published (Julie, 2026-12-20: she hasn't
+    decided whether The Grind Line or Grind Line Test becomes the main one). It's on the roadmap's
+    pre-launch checklist.
+  - The four newer Robux packs (Holo Wave and Moonlight Club at 10, Heritage Club at 15, Emerald
+    Empire at 20) get theirs then too, with the same name and description pattern; Julie's "Not
+    yet" (2026-12-20) holds until then.
 
 | Product name | Price | Description | Picture |
 |---|---|---|---|
@@ -238,7 +260,8 @@ above will then check them too:
     including active selection, permanent ownership and Robux receipt handling." She asked for the
     shared receipt handler, protected existing saves, and checks of persistence, duplicate receipts,
     older saves and the player-data attribute limits; all 13 packs from Level 1 at their approved
-    prices. Department 12 builds it with Gameplay, and QA tests it.
+    prices (Level 2 for now, with Shopping: see the top of this page). Department 12 builds it with
+    Gameplay, and QA tests it.
   - **Built on disk (2026-12-20, branch `phone/iconpacks`), for Gameplay's review:**
     - `Config/IconPacks`: Standard and the 13 packs at Julie's prices, with the 143 uploaded ids
       (checked against this page by a test). `IconPacks.icon(pack, app)` is the one lookup the phone

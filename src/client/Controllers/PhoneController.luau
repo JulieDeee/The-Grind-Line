@@ -46,6 +46,7 @@ local HomeApp = require(script.Parent.HomeApp)
 local MessagesApp = require(script.Parent.MessagesApp)
 local SkillsApp = require(script.Parent.SkillsApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
+local IconPackApp = require(script.Parent.IconPackApp)
 local GrindLineApp = require(script.Parent.GrindLineApp)
 local HomeController = require(script.Parent.HomeController)
 local Badges = require(script.Parent.Parent.Phone.Badges)
@@ -867,6 +868,37 @@ function renderApp()
 	end
 end
 
+-- (Icon packs, Julie 2026-12-20) The icon pack in use draws an app's icon: its picture fills the
+-- icon (the built-in emoji and colour are hidden under it). With Standard, or a pack with no picture
+-- for the app, the built-in icon shows as before (IconPackApp.image is nil).
+local function packPicture(icon: GuiObject, image: string?, radius: number)
+	local pic = icon:FindFirstChild("Pack") :: ImageLabel?
+	if image and not pic then
+		pic = make("ImageLabel", {
+			Name = "Pack",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ScaleType = Enum.ScaleType.Crop, -- fills the icon (no see-through bars)
+			Parent = icon,
+		}, { corner(radius) }) :: ImageLabel
+	end
+	if pic then
+		pic.Image = image or ""
+		pic.Visible = image ~= nil
+	end
+	icon.BackgroundTransparency = if image then 1 else 0
+	if icon:IsA("TextLabel") or icon:IsA("TextButton") then
+		icon.TextTransparency = if image then 1 else 0
+	end
+end
+
+-- The open app's icon in its header.
+local function headerIcon(app: Apps.AppDef)
+	ui.appIcon.Text = app.icon
+	ui.appIcon.BackgroundColor3 = rgb(app.color)
+	packPicture(ui.appIcon, IconPackApp.image(app.id), 9)
+end
+
 local function openApp(id: string)
 	local app = Apps.get(id)
 	if not app then
@@ -891,8 +923,7 @@ local function openApp(id: string)
 		PhoneController.SetBadge(id, badges[id] or 0) -- (redraws the home screen)
 	end
 	ui.appTitle.Text = app.name
-	ui.appIcon.Text = app.icon
-	ui.appIcon.BackgroundColor3 = rgb(app.color)
+	headerIcon(app)
 	renderApp()
 	ui.appBody.CanvasPosition = Vector2.zero
 	local view = ui.appView
@@ -922,6 +953,10 @@ local function appIcon(app: Apps.AppDef, size: number, parent: Instance, interac
 		TextColor3 = C.White,
 		Parent = parent,
 	}, { corner(math.floor(size * 0.29)) })
+	if unlocked then
+		-- a locked app keeps its lock and dim look whatever the pack (ICON_PACKS.md)
+		packPicture(icon, IconPackApp.image(app.id), math.floor(size * 0.29))
+	end
 	badgeDot(icon, badges[app.id] or 0, unlockBadges[app.id] or 0)
 	if interactive then
 		(icon :: TextButton).Activated:Connect(function()
@@ -2831,6 +2866,14 @@ function PhoneController.Start()
 	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)
 		if GarageApp.setView(raw) and state.appId == "Garage" then
 			renderApp()
+		end
+	end)
+	-- (Icon packs) the pack in use changed: the home screen, the dock and the open app's header redraw
+	IconPackApp.onChange(function()
+		refreshHome()
+		local open = if state.appId then Apps.get(state.appId) else nil
+		if open then
+			headerIcon(open)
 		end
 	end)
 	refreshHome()

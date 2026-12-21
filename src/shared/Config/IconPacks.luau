@@ -10,12 +10,13 @@
 --     server grants it when Roblox sends the receipt (WallpaperService's receipt handler, the
 --     game's only one), saves it, and never grants a purchase id twice.
 -- Bought packs are kept for good. Using one is free, and so is going back to Standard.
--- All are on sale from the start (Julie: "available when Shopping unlocks at Level 1").
+-- All are on sale as soon as Shopping opens: Level 2 for now (Julie, 2026-12-20: "Level 2 is fine"),
+-- Level 1 once the Shopping redesign moves Shopping there. No level is set here.
 --
--- Each pack has its 11 app icons, uploaded to Roblox on 2026-12-20 (slot 12a; all approved by
--- moderation). An app a pack has no icon for (one added to the game later) shows its Standard icon:
--- IconPacks.icon is the one lookup the phone uses. Pack ids never change once shipped (they're
--- keys in saves).
+-- Each pack has its 11 app icons, uploaded to Roblox on 2026-12-20 (the first 13 in slot 12a, the
+-- 10 newer ones in slot 12q; all approved by moderation). An app a pack has no icon for (one added
+-- to the game later) shows its Standard icon: IconPacks.icon is the one lookup the phone uses. Pack
+-- ids never change once shipped (they're keys in saves).
 -- No Roblox APIs (it requires only Util/Format), so it can be unit-tested with Lune.
 
 -- (in Roblox by instance; in Lune, which has no `script`, by path)
@@ -64,9 +65,10 @@ IconPacks.APPS = {
 	"Skills",
 }
 
--- Each Robux pack's developer product, made in The Grind Line's experience at the pack's price
--- (Julie approves each first). A Robux pack with no product here can't be bought: the shop shows
--- it, and Buy says it's coming soon. (Buying also waits for ROBUX_ON_SALE.)
+-- Each Robux pack's developer product, at the pack's price. They're made before publishing, in
+-- whichever experience is published (Julie, 2026-12-20), and Julie approves each first. A Robux
+-- pack with no product here can't be bought: the shop shows it, and Buy says it's coming soon.
+-- (Buying also waits for ROBUX_ON_SALE.)
 local PRODUCTS: { [string]: number } = {}
 
 local function pack(id: string, name: string, kind: Kind, price: number, icons: { [string]: number }): Pack
@@ -84,8 +86,9 @@ local function pack(id: string, name: string, kind: Kind, price: number, icons: 
 	}
 end
 
--- Julie's 13 packs and prices (2026-12-20). Rose Gold Society was named Champagne Society until
--- 2026-12-20 (Roblox's filter hid "Champagne"); its pictures were uploaded under the old name.
+-- Julie's 23 packs and prices (2026-12-20: the first 13, then 10 more the same day). Rose Gold
+-- Society was named Champagne Society until 2026-12-20 (Roblox's filter hid "Champagne"); its
+-- pictures were uploaded under the old name.
 local LIST: { Pack } = {
 	-- Standard's own pictures come with the new home screen (P12.2 step 2); until then the phone
 	-- draws its built-in icons for it.
@@ -129,6 +132,32 @@ local LIST: { Pack } = {
 		Garage = 83361189744316,
 		Skills = 95825540657941,
 	}),
+	pack("ComicRush", "Comic Rush", "Free", 0, {
+		GrindLine = 81177506663094,
+		Bank = 76449204237123,
+		Maps = 92558454598257,
+		Contacts = 125660537160279,
+		Shopping = 73271604038050,
+		Inventory = 89703968267277,
+		Home = 126343213048993,
+		Community = 98813278219660,
+		Messages = 115502607998294,
+		Garage = 139075930555695,
+		Skills = 88205637612846,
+	}),
+	pack("MatchaMood", "Matcha Mood", "Free", 0, {
+		GrindLine = 134160426152044,
+		Bank = 77257474290506,
+		Maps = 128411625256880,
+		Contacts = 92754350388895,
+		Shopping = 102000737912293,
+		Inventory = 117637158232937,
+		Home = 76862508928620,
+		Community = 79930414237312,
+		Messages = 80726719242070,
+		Garage = 74958525434577,
+		Skills = 131382860635153,
+	}),
 	pack("CoastalEscape", "Coastal Escape", "Cash", 300, {
 		GrindLine = 92046730211573,
 		Bank = 102396272877046,
@@ -155,6 +184,19 @@ local LIST: { Pack } = {
 		Garage = 104708569185561,
 		Skills = 85030377512937,
 	}),
+	pack("SunsetBoulevard", "Sunset Boulevard", "Cash", 300, {
+		GrindLine = 88594355018084,
+		Bank = 134070367596693,
+		Maps = 94524936837083,
+		Contacts = 111573472653554,
+		Shopping = 92170576762702,
+		Inventory = 74724543174945,
+		Home = 138062622701520,
+		Community = 119134112058796,
+		Messages = 126801676367489,
+		Garage = 111588913676654,
+		Skills = 82099324494109,
+	}),
 	pack("StreetEdition", "Street Edition", "Cash", 400, {
 		GrindLine = 100834454446404,
 		Bank = 82568034900638,
@@ -168,6 +210,19 @@ local LIST: { Pack } = {
 		Garage = 78346444058191,
 		Skills = 117012937976547,
 	}),
+	pack("ArcticFrost", "Arctic Frost", "Cash", 400, {
+		GrindLine = 123962711362136,
+		Bank = 87923830722702,
+		Maps = 77510688403888,
+		Contacts = 72453183576910,
+		Shopping = 93432737078175,
+		Inventory = 121154898975396,
+		Home = 108101942228734,
+		Community = 87160711234783,
+		Messages = 81036233236390,
+		Garage = 116243714582608,
+		Skills = 106642501267137,
+	}),
 	pack("PixelOverdrive", "Pixel Overdrive", "Cash", 500, {
 		GrindLine = 126012451964721,
 		Bank = 110296874281357,
@@ -180,6 +235,32 @@ local LIST: { Pack } = {
 		Messages = 139745857024978,
 		Garage = 100916519279328,
 		Skills = 91736936848267,
+	}),
+	pack("HeavyDuty", "Heavy Duty", "Cash", 500, {
+		GrindLine = 110502055923878,
+		Bank = 86481248998694,
+		Maps = 124309282410269,
+		Contacts = 94428227783846,
+		Shopping = 76664107594776,
+		Inventory = 73142924341336,
+		Home = 90490655414572,
+		Community = 100042497154969,
+		Messages = 97129468272044,
+		Garage = 126758429475279,
+		Skills = 85036819342763,
+	}),
+	pack("Blueprint", "Blueprint", "Cash", 500, {
+		GrindLine = 102432793749045,
+		Bank = 133811770622571,
+		Maps = 130355719149022,
+		Contacts = 139144396706463,
+		Shopping = 92885435899853,
+		Inventory = 93538613053050,
+		Home = 99309155506043,
+		Community = 100047877912813,
+		Messages = 131128707933133,
+		Garage = 110223566152168,
+		Skills = 101530527132641,
 	}),
 	pack("TurboX", "Turbo X", "Cash", 750, {
 		GrindLine = 76439684721332,
@@ -233,6 +314,32 @@ local LIST: { Pack } = {
 		Garage = 134888238717721,
 		Skills = 100340917512082,
 	}),
+	pack("HoloWave", "Holo Wave", "Robux", 10, {
+		GrindLine = 89677229114222,
+		Bank = 139033128379639,
+		Maps = 108163445765707,
+		Contacts = 77491008039651,
+		Shopping = 130388021364901,
+		Inventory = 118251001712029,
+		Home = 109861257064485,
+		Community = 81648165369068,
+		Messages = 76453023061719,
+		Garage = 133529726870237,
+		Skills = 76318886429379,
+	}),
+	pack("MoonlightClub", "Moonlight Club", "Robux", 10, {
+		GrindLine = 109523004232724,
+		Bank = 86546497252949,
+		Maps = 78166988076134,
+		Contacts = 128250709316493,
+		Shopping = 71215462559321,
+		Inventory = 118175467106539,
+		Home = 73710794040667,
+		Community = 96665647554630,
+		Messages = 90213675210913,
+		Garage = 85329458987153,
+		Skills = 124189254032035,
+	}),
 	pack("RoseGoldSociety", "Rose Gold Society", "Robux", 15, {
 		GrindLine = 117700983106988,
 		Bank = 91130805362403,
@@ -246,6 +353,19 @@ local LIST: { Pack } = {
 		Garage = 78207106837700,
 		Skills = 104380569179012,
 	}),
+	pack("HeritageClub", "Heritage Club", "Robux", 15, {
+		GrindLine = 117733372905508,
+		Bank = 81413748366135,
+		Maps = 79713868605692,
+		Contacts = 110137326080751,
+		Shopping = 130904971208026,
+		Inventory = 105584713019565,
+		Home = 87234685432374,
+		Community = 139425210978066,
+		Messages = 93931183724022,
+		Garage = 139298035591086,
+		Skills = 117846295336046,
+	}),
 	pack("RoyalPrestige", "Royal Prestige", "Robux", 20, {
 		GrindLine = 97550825930452,
 		Bank = 96375438664147,
@@ -258,6 +378,19 @@ local LIST: { Pack } = {
 		Messages = 75792268945171,
 		Garage = 92015730586502,
 		Skills = 115017705475468,
+	}),
+	pack("EmeraldEmpire", "Emerald Empire", "Robux", 20, {
+		GrindLine = 125533140354147,
+		Bank = 106478905547653,
+		Maps = 122828970743248,
+		Contacts = 124708008988613,
+		Shopping = 135846158169395,
+		Inventory = 76788776226858,
+		Home = 130795282715884,
+		Community = 129810791479115,
+		Messages = 131607745539955,
+		Garage = 107749470989898,
+		Skills = 93820605653883,
 	}),
 }
 
