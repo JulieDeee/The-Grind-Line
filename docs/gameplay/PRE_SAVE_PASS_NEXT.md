@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) passes for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) is saved in version 115, not yet published: Julie publishes it with the run clubs. Section 9 (12ad, with 12ae and 12ac) passes for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -482,3 +482,99 @@ should still be hers after a rejoin.
   - Likely an avatar or catalog item loaded at runtime. It's not from 12ab2 or 12q4.
 
 **From QA, 12ab2 and 12q4 can go in the next save.**
+
+## 9. Gameplay's 12ad, the run clubs (main 5dad9eb and the fix dc79f5b), with Interior Design's 12ae (main a0844d0) and Residential's 12ac (main 6390676): all PASS
+
+**Studio = main dc79f5b** in all 189 src scripts, before and after QA's Play (QA's digest 189 / 12428 / 2930651077). Residential's kit and its two rebuilt homes were in Studio: flats block A has 1,559 parts and 40 room lights, and house 1 has 17 blinds and 34 rails. Nothing was saved, and nothing of QA's is left. The tests pass, 404 of 404, and selene finds nothing in the 11 changed files.
+
+### 12ad: each club takes its routes in turn, each with its own limit and rewards
+**Why:** Julie: "also the run club is approved", the proposal as drafted.
+
+**By reading the code:**
+- Each club's routes come from Config/Events in turn: run number (whole hours since the club's offset), round the list. Every server agrees.
+- Each run's Active phase is its own route's limit. The view, the reward, the guide, the pacers' spots and the Community card all read the run's own route. No code still reads the old single route.
+- The arch fix: every Westbridge finish is 2.5 studs past the arch (64.5 or 59.5, −515), clear of its banner frame, and a test guards it.
+- The achievements and the People app's runs count both clubs.
+
+**The nine routes, against the approved table** (by QA's Lune read of Config/Events):
+
+| Club | Route | Checkpoints | Length (studs) | Limit | Fitness XP | XP |
+|---|---|---|---|---|---|---|
+| Maplewood | 1. The Park Loop | 31 | 632 | 75 s | 65 | 16 |
+| Maplewood | 2. Main Street and the Community Center | 35 | 993 | 120 s | 100 | 25 |
+| Maplewood | 3. Main Street Shops | 25 | 788 | 90 s | 80 | 20 |
+| Maplewood | 4. The Green and Birch Ct | 26 | 1,048 | 120 s | 110 | 27 |
+| Westbridge | 1. Over the Bridge | 26 | 525 | 60 s | 55 | 14 |
+| Westbridge | 2. The Commons Loop | 34 | 1,052 | 120 s | 110 | 28 |
+| Westbridge | 3. Commons East | 21 | 633 | 75 s | 65 | 17 |
+| Westbridge | 4. Commons West | 27 | 830 | 105 s | 85 | 22 |
+| Westbridge | 5. Town Hall and the Lake | 26 | 754 | 90 s | 80 | 19 |
+
+Limits and rewards match the approved table. Each length is the table's plus about 14 studs, the walk from the meeting point to the first checkpoint, and Westbridge's 2.5 more from the fix. Maplewood requires Level 3 and runs on the hour; Westbridge requires Level 11 and runs at :30, from the running arch (62, 0.8, −500).
+
+**Verified in Studio** (a new Studio save at Level 11, calls off, desktop view):
+1. **The Community card** (Events tab):
+   - Maplewood: "NEXT RUN · ROUTE 1 OF 4", "The Park Loop · 177 m · 1:15 to finish", "Up to 75 s, after 1 min to gather", "+65 Fitness XP · +16 XP".
+   - Westbridge: "NEXT RUN · ROUTE 3 OF 5", "Commons East · 177 m · 1:15 to finish", "Up to 75 s", "+65 Fitness XP · +17 XP", "Level 11 and up · you can join".
+   - Both turns match the clock for the next runs (15:00 → Maplewood 1; 15:30 → Westbridge 3).
+2. **The dev panel's picker** (real clicks): ▶ steps through all 11 choices in order and wraps: "Maplewood · next route", Maplewood's 1–4 by name, "Westbridge · next route", Westbridge's 1–5. ◀ steps back the same way.
+3. **Westbridge's route 2, all by real clicks** ("In 5 min", "Run Club now", "Start run"):
+   - The reminder read "⏰ Westbridge Running Club starts in 5:00 at the running arch on Westbridge Commons: The Commons Loop".
+   - Gathered at the arch. The run took route 2 (34 checkpoints, 120 s).
+4. **Every route run to the finish:** a probe LocalScript walked each route with Humanoid:MoveTo. Its walk speed was set from the game clock's rate (0.38 of real here), so the real speed was about 17 studs/s; the server's limit is 24. The other eight were started with the picker's own message (StartEvent, the club, the mode, the route).
+
+| Run | Reminder names it | Checkpoints | Real time / limit | Reward |
+|---|---|---|---|---|
+| Westbridge 2. The Commons Loop | ✓ | 34 / 34 | 68.7 s / 120 s | +110 Fitness XP, +28 XP, 1,052 studs; Fitness 2; First Steps earned |
+| Westbridge 3. Commons East | ✓ | 21 / 21 | 39.6 s / 75 s | +65, +17, 633 |
+| Westbridge 4. Commons West | ✓ | 27 / 27 | 54.5 s / 105 s | +85, +22, 830 |
+| Westbridge 5. Town Hall and the Lake | ✓ | 26 / 26 | 50.2 s / 90 s | +80, +19, 754 |
+| Westbridge 1. Over the Bridge | ✓ | 26 / 26 | 34.8 s / 60 s | +55, +14, 525; Neighborhood Runner earned (5 runs) |
+| Maplewood 1. The Park Loop | ✓ | 31 / 31 | 45.8 s / 75 s | +65, +16, 632 |
+| Maplewood 2. Main Street and the Community Center | see the note below | 35 / 35 | 61.2 s / 120 s | +100, +25, 993; Fitness 3 |
+| Maplewood 3. Main Street Shops | ✓ | 25 / 25 | 46.2 s / 90 s | +80, +20, 788 |
+| Maplewood 4. The Green and Birch Ct | ✓ | 26 / 26 | 62.3 s / 120 s | +110, +27, 1,048 |
+
+   - Every Westbridge finish counted. The walker never stuck on any route; its one stop, at the Park Loop's first leg, was QA's start north of the fountain with the fountain in the straight line.
+   - On Main Street Shops a pacer waited at the route's new spot on the Main Street side of the fountain (−150.1, −93.5), by the configured (−148.5, −94).
+5. **A real scheduled run, with no dev tools:**
+   - At 14:55 the reminder named "The Park Loop", the 15:00 run's turn.
+   - At 15:00 the gathering took QA in at the fountain, and the run started on route 1 (31 checkpoints).
+   - QA didn't run it: the status went to "Left", with no reward.
+   - The next run then showed route 2.
+6. **My Fitness:**
+   - Runs finished 9, distance 2.0 km, and 750 Fitness XP (the nine rewards add to 750).
+   - "Finish a Maplewood Running Club run: +65 to +110 Fitness XP (longer routes give more)." and "Finish a Westbridge Running Club run: +55 to +110 Fitness XP (longer routes give more)."
+7. **Achievements:**
+   - First Steps reads "Finish your first Running Club run." First Steps and Neighborhood Runner are earned.
+   - Dedicated Runner shows 9 / 15 runs, so Westbridge's runs count with Maplewood's. Community Regular shows 1 / 2 activities.
+
+**Two notes on the dev tools, not 12ad's** (both from before 12ad):
+- "In 5 min" pressed within 5 minutes of a scheduled run starts a test run after that run, so the clock shows the scheduled run instead (EventClock.at). The reminder that came for Maplewood's route 2 was the scheduled 15:00 one ("4:39 … The Park Loop"). "Run Club now" still took route 2.
+- "Run Club now" does nothing while the last test run is still showing Completed (devStart). "In 5 min" first works at any time.
+
+### 12ae: inside a home, its blinds raised and its lights on, on that player's screen only (Interior Design, main a0844d0)
+**By reading the code:**
+- InteriorController checks every 0.25 s which home's HomeFloor the player's root is over (0.5 in to enter, 1 out to leave).
+- Inside, it hides the HomeBlind cloths, raises each bottom bar to just under its cassette, and switches each HomeLight on with Neon.
+- Leaving puts back exactly what it saved. Parts streaming in while inside are treated the same.
+- Nothing goes to the server or the save.
+
+**Verified in Studio:**
+- **Flat A1:** InteriorController.current() named flat A1. All 7 blinds hidden, all 7 bars meeting their cassettes, and all 8 lights on and glowing. Flat A2 and house 1 unchanged. QA's picture shows the ceiling lights glowing and the window clear.
+- **Back outside:** current() was none, and flat A1 back as before: blinds drawn, bars down, lights off.
+- **House 1, ground floor and upstairs:** all 17 cloths hidden and all 17 bars under their cassettes. No lights yet, as planned. Townhome 1 and flat A1 unchanged.
+- **Leaving the house:** all back as before.
+
+### 12ac: the flats' room lights and the house's blind cassettes (Residential, main 6390676)
+In Studio as Residential reported:
+- Flats block A has 1,559 parts, with 8 room lights in each of its five flats.
+- House 1 has 17 blinds, each with its cassette and bottom bar (34 rails).
+- The lights and bars work with 12ae as above.
+
+**The console:** no script error.
+- Studio's TexturePack upload lines show again, as in sections 7 and 8.
+- The known rbxassetid://203785492 type warning (the test checklist's) shows too.
+- The 84314350099016 lines of section 8 did not show this time.
+
+**From QA, 12ad, 12ae and 12ac can go in the next save.**
