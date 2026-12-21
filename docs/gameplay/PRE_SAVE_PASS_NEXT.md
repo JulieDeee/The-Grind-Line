@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, published to Grind Line Test.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, published to Grind Line Test. Section 7 (12ab) passes for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -379,3 +379,37 @@ should still be hers after a rejoin.
 - Westbridge's lawns against Maplewood's.
 
 **Part B, on her tester account:** her /console line should read "[HomeTestEntry] on (… you are the creator false, tester true)", with five "Test entry" prompts. Her readings come to QA.
+
+## 7. Gameplay's 12ab, the whole Town Hall lawn (main 02db7ef): PASS
+
+**Why:** Julie's mowing picture showed the Town Hall lawn mowed in strips, with bare lanes along its trees. The job had three areas with 6-stud gaps along the two lines of trees.
+
+**The change, by reading the code:**
+- `Config/WorkSites` TownHallLawn is now one area: x −97.5..−38, z −506..−457, y 0.12. That is exactly the TownHallLawn part (Studio: x −97.5..−38.0, z −506.0..−457.0, top 0.12, Grass).
+- Grass spots stay off the trees through JobService's head-height check, as on every lawn. Nothing else changed in src.
+- **Pay:** Jobs.TownHallLawn is still $440 and 275 XP. The reward pays the job's own pay and XP plus the quality tip, as every job does.
+- **Tests:** 397 of 397 at 02db7ef. The new checks (one area, and $440 / 275 XP) are inside the Levels 11–12 test. selene finds nothing in WorkSites.
+
+**Verified in Studio (QA's Play, 2026-12-21; Play only, nothing saved):**
+- **Before and after:** Studio = main 02db7ef in all 188 src scripts (QA's digest 188 / 12335 / 2402094953). WorkSites is 5,327 bytes, sha1 306dca12….
+- **The job:** Mrs. Bennett's call rang and was accepted. The mower was handed over at the lawn.
+- **The grass (pass lines 1 and 2):**
+  - 740 spots, all on the lawn (x −96.5..−39.0, z −505..−458, all at y 0.12). None is inside a trunk.
+  - 71 spots in each of the two old bare lanes (x −79..−73 and −57..−51).
+  - The grass comes right up to the trunks, at the grid's 2-stud cells. The nearest spot centres are 2.71 from the oak at (−76, −490) and 2.38 from the blossom at (−54, −470), with 9 and 10 spots within 3 studs of their bark. The two boulevard trees at x −37 on the lawn's east edge are the same (2.29 and 2.00).
+  - **Reach:** all 740 spots have a standable place (the game's 1.6 × 4.4 × 1.6 box, clear on the lawn) within the mower's 4.7 reach.
+- **A steady player's walk** (16 north–south passes 3.72 apart, round the two Town Hall trees, game time):
+  - no waypoint got stuck, at a tree or at the sidewalk's curb;
+  - 85% (629 of 740) at 49.2 s; the 16 passes took 56.4 s and cleared 724.
+  - The 16 left were at the lawn's two ends where the passes turn, and one between passes. None is by a trunk.
+- **The finish (pass line 3):**
+  - Move on sent at 578 of 740 (78%) was refused.
+  - Move on at 724 of 740 was accepted: 740 of 740, then the reward.
+- **The pay (pass line 4):** $440 and 275 XP, plus the quality tip ($44 at 97%, Excellent).
+- **Console:** no JobService warning or script error.
+  - A Studio message, "TexturePack property set failed to upload … PermissionDenied", appeared several times. It's Studio's own upload service, not a game script. No MaterialVariant in MaterialService has a TexturePack set, and it doesn't come from 12ab, which only changes a config table. It wasn't in the 12z2 Play.
+- **After (pass line 5):** Studio = main again, in Edit, with nothing of QA's left.
+
+**Maplewood Park's dark grass:** Gameplay found the cause and made no change, so there's nothing to check.
+
+**From QA, 12ab can go in the next save.**
