@@ -711,6 +711,11 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The Level 11 and 12 playtest fixes so far, saved as version 107 for Julie's publication (Executive Development, 2026-12-21).**
+- **In it:** Harvest Foods' strip leaves no longer land in the front beds; the signs whose posts showed across their faces (T&L and World); the driving call strip's long job names on two lines; the job card's titles wrapping instead of being cut off; the Icon packs section in Shopping › Phone Studio with the 10 newer packs; the detached house at Willow Crescent; the owner-only test entry to townhome 1 and flat A2 (on the pre-launch removal list).
+- **QA passed every piece** before the save, on the iPhone 7 and the iPhone 17 Pro (docs/gameplay/PRE_SAVE_PASS_NEXT.md). Studio = main be389a1.
+- **Still to come from the playtest:** the repeat fix, rotating targets and the never-offered washes, the litter rule (Gameplay 12u); the detailing jobs (12v); sections 6–8 (12w).
+
 **Icon packs: Julie confirmed the 10 new packs' prices (2026-12-20, sent by her to UI/UX & Phone).**
 - **Her table, verbatim:** Holo Wave, Robux, 10 · Comic Rush, Free · Emerald Empire, Robux, 20 · Arctic Frost, game cash, $400 · Matcha Mood, Free · Heavy Duty, game cash, $500 · Heritage Club, Robux, 15 · Sunset Boulevard, game cash, $300 · Moonlight Club, Robux, 10 · Blueprint, game cash, $500. The same as her first list in [ICON_PACKS.md](../gameplay/ICON_PACKS.md).
 - **Next (UI/UX & Phone):** upload the 110 icons (11 a pack, no gears) in a Studio turn, then the 10 packs in Config/IconPacks with tests. The free and cash packs work once the shop screen exists; the 4 Robux packs show "coming soon".
