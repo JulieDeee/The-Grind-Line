@@ -1056,6 +1056,88 @@ Two more things the plan needs:
 - **At a row's open end,** the end home's bed still goes on a neighbour's wall, with that home's
   plan flipped if needed. If not, the end wall stays windowless behind the bed.
 
+### The re-plans' spots, checked (Interior Design, 2026-12-21)
+
+Residential's three re-plans of 2026-12-21 are its sheets 27 (the house), 31 (the flats) and 32
+(the townhome). Its write-up is `residential-12ac-replans-2026-12-21.md` in the shared notes.
+Interior Design checked every spot against section 2 and the roomy clearances. A script found
+no spot overlapping another spot, a door's area, a walk or a hall, and every spot inside its room.
+Residential's pictures 33–43 were checked too.
+
+Coordinates are the plans' own: lx across from the left as the sheets draw it, lz back from the
+front. A spot is given as lx × lz. These are the changes from the sheets; every other spot stands
+as Residential drew it.
+
+**The detached house (sheet 27)**
+- **The sofa's end spot is 2.4 wide,** lx 28.9–31.3 × lz 0.7–3.1. It takes the floor lamp (2.4)
+  but not the side table, whose pieces are 2.6. The sofa can't move left: the front door's area
+  and the 5-wide walk end at 18.3. So the house's living room has a floor lamp there in place of
+  the side table.
+- **The dining table moves off the side wall** to lx 3.0–9.8 × lz 3.7–8.9, so the chairs on the
+  wall side can pull out. Its light moves with it, to (6.4, 6.3).
+- **The rug** goes at lx 18.8–30.8 × lz 4.8–15.8, clear of the walk.
+- **Upstairs bathroom:**
+  - **The toilet was drawn turned.** Its 3.4 depth comes out from the wall and 2.0 runs along it.
+    It moves to lx 0.7–4.1 × lz 10.2–12.2.
+  - **The washer and dryer move** to the back-left corner, lx 0.7–3.9 × lz 12.7–16.7. At the
+    front-left they stood in front of both windows' edges, and they're about 6.6 tall.
+  - The basin and the bath stand as drawn.
+- **Master bedroom:**
+  - The bed, bedside tables, wardrobes and chest stand as drawn.
+  - The dressing table or desk doesn't fit on the foot wall. The small front window (over the
+    front door) takes its corner, and the window stays where it is so the front keeps its look.
+    So it goes in the spare corner off the landing as a desk, lx 20.0–23.0 × lz 17.6–19.6,
+    against the bedroom's back wall.
+  - The room is 17.5 long, so it takes **two lights**, at (17.5, 8.95) over the wardrobes' side
+    and (25.5, 8.95) over the bed, in place of the one at (24.0, 8.95).
+- **The spare corners** (downstairs behind the living room, upstairs apart from the desk) have no
+  spots. They stay open floor.
+
+**The flats (sheet 31)**
+- **The living room takes the sofa and the TV only.**
+  - The side table drawn at the sofa's right end, lx 12.2–14.8, stands in front of the balcony
+    door (lx 12.9–16.3). That door's area is kept clear.
+  - The sofa can't move left: the 11.3 of wall left of the door's area holds the 10.6 sofa and
+    nothing else.
+  - There's no coffee table either. The 7.1 between the sofa and the TV can't take the table with
+    room to sit and 3 in front of the TV.
+  - Picture 42's side table and coffee table come out.
+- **Master bedroom:**
+  - The bed spot is 8.2 × 11.5, as in the other homes: lx 5.8–14.0 × lz 24.5–36.0, its head on
+    the back wall and its side against the hall's wall. That leaves 4.8 to walk on the window side
+    and 6.5 at its foot.
+  - One bedside table, lx 3.2–5.8 × lz 33.4–36.0, clear of the side window.
+  - Wardrobe 1 and Wardrobe 2 at lx 1.2–3.3 and 3.4–5.5, and the dressing table at lx 5.7–8.7,
+    all on the front wall, lz 16–18, clear of the door's area (from lx 9).
+  - The chest of drawers on the side wall, lx 1–3 × lz 18.4–22.0, before the window.
+- The kitchen run, the table for four in the dining end, and the lights stand as drawn.
+
+**The townhome (sheet 32)**
+- **Living room:**
+  - The side table drawn at lx 6.2–8.8 stood in the front door's area (to lx 6.9).
+  - So the sofa moves right to lx 7.0–17.6 × lz 1.0–6.2, with the side table at its other end,
+    lx 17.6–20.2 × lz 1.0–3.6.
+  - The coffee table moves to lx 9.8–14.8 × lz 9.1–12.1: 2.9 from the sofa (it was drawn 2.6) and
+    3.3 from the TV.
+  - The TV moves to lx 8.1–16.1 × lz 15.4–17.5.
+  - The armchair is a 5.2 square (it was drawn 4.2), at lx 15.5–20.7 × lz 8.0–13.2.
+  - The bookshelf goes on the TV's wall, lx 16.3–20.7 × lz 15.9–17.5.
+  - The rug goes at lx 7.0–19.0 × lz 5.1–16.1.
+  - The lights stand.
+- **WC:** the toilet takes its full 3.4, lx 10.7–14.1 × lz 19.3–21.3. The cloakroom basin is
+  lx 12.9–14.1 × lz 17.9–19.1. Both stay clear of the door's area, which runs to lx 10.6.
+- **Kitchen:** stands as drawn, with 4.5 between the run and the table.
+- **Master bedroom:**
+  - The bed, bedside tables, wardrobes and chest stand as drawn.
+  - The dressing table moves from the foot wall's front corner to under the front window
+    (Bedroom1 window 1, lx 2.0–6.6), at lx 2.8–5.8 × lz 1.0–3.0. In the corner it stood against
+    the window's edge. The detached house's old dressing room had its dressing table under a
+    window too.
+- **Bathroom:** the toilet was drawn turned. It moves to lx 1.0–4.4 × lz 33.1–35.1, past the
+  door's area. The bath, the washer and dryer, and the basin stand as drawn. (This takes the
+  bathroom door to be at lx 1.4–5.0, as on the first floor.)
+- **The garden room and the second bedroom or study** have no spots. They stay open floor.
+
 ## 6. The checks
 
 **On disk (Lune, before anything goes in Studio):**
