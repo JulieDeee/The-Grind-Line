@@ -1,12 +1,14 @@
 --!nocheck
 -- (World Development, 2026-12-21) Linden Court's townhome courtyard at the deeper townhomes' depth.
--- Julie chose the deeper townhomes ("Make them deeper"): 7 a row, each about 21.7 wide and 38.5 deep,
--- growing into the front gardens and the courtyard, so the courtyard between the rows' front gardens
--- goes from 152 x 32 to 152 x 19. This draws World's proposal for it, for her approval from pictures:
+-- Julie chose the deeper townhomes ("Make them deeper"): 7 a row, each 21.714 wide and 38 deep
+-- (Residential's numbers, 2026-12-21), growing into the front gardens and the courtyard, so the
+-- courtyard between the rows' front gardens goes from 152 x 32 to 152 x 20. This draws World's proposal for it, for her approval from pictures:
 -- the plan (the walks, the lawn, the trees, the benches, the lamps, the beds) and a section through
 -- it. Planning only; nothing in the game reads this, and nothing is built. The same layout was built
 -- as a mock-up in Studio for pictures (ServerStorage.LandscapingCandidates.LindenCourtyard19, with
--- stand-in fronts) and taken out of the Workspace again.
+-- stand-in fronts) and taken out of the Workspace again. It was built at 19 deep, before Residential
+-- settled the depth at 38 (fronts half a stud further back each side); the courtyard is centred on
+-- the same line, z -967, so only the walks move out by half a stud each.
 --   lune run tools/westbridge-plan/linden-courtyard
 -- Writes docs/world/westbridge/35-linden-court-courtyard.svg. Coordinates are studs, as in the greybox
 -- (tools/westbridge-greybox/Build.luau): north is -Z, drawn up.
@@ -38,15 +40,16 @@ local LINDEN = { walkW = { -412, -407 }, road = { -407, -393 }, walkE = { -393, 
 local PARK = { z0 = -910, z1 = -880 }
 local BLOCK_A = { x0 = -388, x1 = -300, z0 = -1022, z1 = -985 } -- apartment block A (built)
 
--- The deeper townhomes (Residential's re-plan, Julie 2026-12-21): 7 a row from x -566, each 21.7
--- wide and 38.5 deep; the backs stay (Market Street's sidewalk and the Linear Park), the fronts come
--- 6.5 towards the courtyard. Front gardens stay 5 deep, walled and railed on the courtyard side.
-local TH = { w = 21.7, d = 38.5, x0 = -566, n = 7, garden = 5, parapet = 38.4 }
+-- The deeper townhomes (Residential's re-plan, Julie 2026-12-21; Residential's numbers): 7 a row
+-- from x -566, each 152/7 = 21.714 wide and 38 deep; the backs stay (Market Street's sidewalk and the
+-- Linear Park), the fronts come 6 towards the courtyard (-982 and -952). Front gardens stay 5 deep,
+-- walled and railed on the courtyard side.
+local TH = { w = 152 / 7, d = 38, x0 = -566, n = 7, garden = 5, parapet = 38.4 }
 local NORTH = { back = -1020, front = -1020 + TH.d, dir = 1 } -- faces south (+z)
 local SOUTH = { back = -914, front = -914 - TH.d, dir = -1 } -- faces north (-z)
-local COURT = { z0 = NORTH.front + TH.garden, z1 = SOUTH.front - TH.garden } -- -976.5 to -957.5
-local XEND = TH.x0 + TH.w * TH.n -- -414.1
-local DOOR = { 2.0, 7.6 } -- where today's stoop and garden path stand (lx); to Residential's final plan
+local COURT = { z0 = NORTH.front + TH.garden, z1 = SOUTH.front - TH.garden } -- -977 to -957
+local XEND = TH.x0 + TH.w * TH.n -- -414.0
+local DOOR = { 1.5, 7.1 } -- the stoop and garden path (lx; the door 2.2 to 6.4), Residential's numbers
 
 -- World's proposal
 local WALK = 4 -- a paver walk along each row's garden walls: every gate opens onto paving
@@ -55,8 +58,8 @@ local LAWN = { z0 = COURT.z0 + WALK, z1 = COURT.z1 - WALK } -- 11 deep
 local CROSS = { x0 = -492, x1 = -488 } -- a 4-wide paver path across the lawn, joining the two walks
 -- The trees: StoreBirch, the library's tree for groups. Measured on the mock-up in Studio (12af):
 -- crowns about 11.5 across, 20 to 21.5 high, the leaves over the walks from 6.5 up, every crown 8.6
--- or more clear of the fronts. The library's maple (32 across) and dogwood (23 across) are too wide
--- for a 19-deep courtyard at their own size.
+-- or more clear of the mock-up's fronts (9.1 at the fronts of 38). The library's maple (32 across)
+-- and dogwood (23 across) are too wide for a 20-deep courtyard at their own size.
 local TREES = { -- { x, kind, crown width, crown base over the walks, height }
 	{ -549, "birch", 11.5, 6.5, 20 }, { -526.5, "birch", 11.5, 6.5, 21.5 }, { -504, "birch", 11.5, 6.5, 20 },
 	{ -476, "birch", 11.5, 6.5, 21.5 }, { -453, "birch", 11.5, 6.5, 20 }, { -430, "birch", 11.5, 6.5, 21.5 },
@@ -199,14 +202,14 @@ local function plan(s, ox, oy, k)
 	for _, l in LAMPS do v.circle(l[1], l[2], 0.7, "#ffd27a", 'stroke="' .. C.lamp .. '" stroke-width="1.5"') end
 
 	-- dimensions and labels
-	v.dim(-404, NORTH.front, -404, SOUTH.front, "fronts 29 apart", 10, { 0, 0 })
-	v.dim(-578.5, COURT.z0, -578.5, COURT.z1, "19", 11, { 0, 0 })
-	v.dim(TH.x0, -1022, XEND, -1022, "7 × 21.7 = 152 (x −566 to −414)", 10, { 0, 0 })
+	v.dim(-404, NORTH.front, -404, SOUTH.front, string.format("fronts %d apart", math.floor(SOUTH.front - NORTH.front + 0.5)), 10, { 0, 0 })
+	v.dim(-578.5, COURT.z0, -578.5, COURT.z1, tostring(math.floor(COURT.z1 - COURT.z0 + 0.5)), 11, { 0, 0 })
+	v.dim(TH.x0, -1022, XEND, -1022, "7 × 21.71 = 152 (x −566 to −414)", 10, { 0, 0 })
 	v.label(-530, (COURT.z0 + LAWN.z0) / 2, "walk 4", 9, 'fill="' .. C.grey .. '"')
 	v.label(-530, (LAWN.z1 + COURT.z1) / 2, "walk 4", 9, 'fill="' .. C.grey .. '"')
 	v.label(-490, LAWN.z0 - 6.5, "townhomes 1–7 face south", 10)
 	v.label(-490, LAWN.z1 + 6.5, "townhomes 8–14 face north", 10)
-	v.label(-464.5, fz, "lawn 11", 9, 'fill="#ffffff" stroke="#3d5f2c"')
+	v.label(-464.5, fz, string.format("lawn %d", math.floor(LAWN.z1 - LAWN.z0 + 0.5)), 9, 'fill="#ffffff" stroke="#3d5f2c"')
 	v.dim(-526.5, fz + 7.2, -504, fz + 7.2, "22.5", 9, { 0, 0 })
 	-- north arrow and a 20-stud scale bar
 	s.add(string.format('<g transform="translate(%s,%s)"><polygon points="0,-16 7,5 0,0 -7,5" fill="#222"/><text y="18" font-size="12" font-weight="700" text-anchor="middle">N</text></g>', f1(v.px(x1) - 22), f1(v.py(z0) + 30)))
@@ -216,7 +219,7 @@ end
 
 -- Two sections through the courtyard at a tree, looking west (north on the left), at the same scale:
 -- today's approved plan (fronts 42 apart, courtyard 32, one walk, trees alternating) and the deeper
--- townhomes (fronts 29 apart, courtyard 19, World's proposal).
+-- townhomes (fronts 30 apart, courtyard 20, World's proposal).
 local function section(s, ox, oy, k, deep, caption)
 	local z0, z1 = -1003, -931
 	local v = view(s, ox, oy, z0, 0, k, true)
@@ -270,12 +273,12 @@ local function section(s, ox, oy, k, deep, caption)
 end
 
 local s = sheet(1640, 1330, "35 · Linden Court's courtyard at the deeper townhomes (for your approval)",
-	"Julie chose the deeper townhomes: 7 a row, about 21.7 × 38.5. The courtyard between the front gardens is 152 × 19 (it was 152 × 32). World Development's proposal; nothing is built.")
+	"Julie chose the deeper townhomes: 7 a row, 21.7 × 38 (Residential's numbers). The courtyard between the front gardens is 152 × 20 (it was 152 × 32). World Development's proposal; nothing is built.")
 panel(s, 24, 72, 1180, 742, "The plan")
 plan(s, 40, 108, 5.4)
 panel(s, 24, 830, 1180, 478, "Sections at a tree, looking west, at the same scale")
 section(s, 40, 1282, 7.8, false, "The approved plan: fronts 42 apart, courtyard 32")
-section(s, 622, 1282, 7.8, true, "The deeper townhomes: fronts 29 apart, courtyard 19 (World's proposal)")
+section(s, 622, 1282, 7.8, true, "The deeper townhomes: fronts 30 apart, courtyard 20 (World's proposal)")
 panel(s, 1220, 72, 396, 1236, "World's proposal")
 s.lines(1236, 122, {
 	"The walks",
@@ -289,11 +292,11 @@ s.lines(1236, 122, {
 	"  middle links them.",
 	"",
 	"The lawn and trees",
-	"• An 11-deep lawn down the middle.",
+	"• A 12-deep lawn down the middle.",
 	"• 6 birches on its centre line, about 22.5",
 	"  apart, each in a mulch ring.",
 	"• Crowns about 11.5 across, 20 to 21.5",
-	"  high; 8.6 or more clear of the fronts,",
+	"  high; 9 or more clear of the fronts,",
 	"  leaves over the walks from 6.5 up.",
 	"• The maple (32 across) and the dogwood",
 	"  (23) are too wide here at their size.",
