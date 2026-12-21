@@ -602,6 +602,14 @@ Ms. Parker and Ms. Moretti call only from Level 12.
   - Junction ⑥, the courier lane's cleanup (V if it's ever promoted).
 - **Later levels:** Motor Row's trades (fuel, sales, repairs, towing, training) and forklift, van or
   truck work are Level 13 and up. That includes checklist Q-F's forklift and pallet jack work.
+- **Level 13 and 14 details: cars from a second place (Julie's answer, roadmap dd8e71b and 8d27bf1).**
+  - The sizes stand: 4 cars at Level 13 and 5 at Level 14 (`Config/Detailing`).
+  - Precision Auto Spa and Westbridge Collision have only 3 cars a detail on their own lots, and
+    Commercial Motors has 4 (QA, SECTION9_AUDIT section 12). So a bigger detail takes its other cars
+    from a second place. Her words: "it could be 2 here and 3 there", and "it could be the auto spas
+    job they were hired by the companies".
+  - Build this when Level 13 opens (MAX_LEVEL is 12 today). The second place needs cars with room,
+    the job panel's car count across both places, and the trail from the first place to the second.
 
 ---
 
