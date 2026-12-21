@@ -30,7 +30,9 @@ WB.Look = {
 	stone = { color = rgb(212, 204, 188), finish = { material = Enum.Material.Limestone } },
 	darkStone = { color = rgb(118, 116, 110), finish = { material = Enum.Material.Slate } },
 	mulch = { color = rgb(92, 64, 46), finish = { material = Enum.Material.Ground } },
-	lawn = { color = rgb(186, 158, 255), finish = Build.Finish.Lawn }, -- the lots' tinted GL_Lawn
+	-- (2026-12-21, Julie: "it should be the same as maplewood") Maplewood's lawns: plain Grass, no
+	-- MaterialVariant, 527a36 (was the kit lots' tinted GL_Lawn, rgb(186, 158, 255))
+	lawn = { color = rgb(82, 122, 54), finish = { material = Enum.Material.Grass } },
 	ground = { color = rgb(96, 138, 66), finish = { material = Enum.Material.Grass } },
 	gravel = { color = rgb(178, 170, 156), finish = { material = Enum.Material.Pebble } },
 	timber = { color = rgb(122, 84, 54), finish = Build.Finish.Wood },
