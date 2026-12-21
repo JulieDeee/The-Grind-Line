@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12aa) passes for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, published to Grind Line Test.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -372,3 +372,10 @@ should still be hers after a rejoin.
 - If it reads "tester false", her save never sent the tester update.
 
 **From QA, 12z, 12z2 and 12aa can go in the next save.**
+
+**Julie's check on Grind Line Test, version 111 (2026-12-21):**
+- the phone check, parts A and B (RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md section 4);
+- the icon pack and her save across a rejoin;
+- Westbridge's lawns against Maplewood's.
+
+**Part B, on her tester account:** her /console line should read "[HomeTestEntry] on (… you are the creator false, tester true)", with five "Test entry" prompts. Her readings come to QA.
