@@ -1,21 +1,29 @@
 --!strict
 -- TEMPORARY (2026-12-20, Julie's residential approvals, item 4: walking the homes on a real phone):
--- the owner-only test entry. The homes' outside doors stay shut until buying exists (the
--- swappable-interior standard), so nobody can get in. On Grind Line Test this gives the game's
--- owner, and nobody else, an "Open" prompt at five doors: townhome 1's front and back doors, the
+-- the test entry. The homes' outside doors stay shut until buying exists (the swappable-interior
+-- standard), so nobody can get in. On Grind Line Test this gives the game's owner and the listed
+-- testers, and nobody else, an "Open" prompt at five doors: townhome 1's front and back doors, the
 -- Linden Court Apartments' glass entrance, flat A2's front door and the detached house's front door
--- (Willow Crescent 1, added 2026-12-21). A door opens on the owner's screen only: nothing goes to
--- the server, nothing is saved, everyone else still sees it shut, and the blinds stay drawn. Nobody
--- else gets the prompts, in Studio either.
--- The owner is the game's creator, a user, read from the game itself: no user id or name is written
--- anywhere. (Executive Development, 2026-12-20: if Grind Line Test is ever group-owned, this stays
--- off; there's no fallback.) HomeTestEntry.allowed is the gate on its own, so QA can call it with a
--- non-owner's details in a Play; nothing else switches the entry on.
+-- (Willow Crescent 1, added 2026-12-21). A door opens on that player's screen only: nothing goes to
+-- the server, nothing is saved, everyone else still sees it shut, and the blinds stay drawn.
+-- Who (no user id or name is written anywhere):
+--   * the owner: the game's creator, a user, read from the game itself. (Executive Development,
+--     2026-12-20: if Grind Line Test is ever group-owned, the owner part stays off; no fallback.)
+--   * a listed tester (Executive Development, 2026-12-21: Julie's phone account is on the testers'
+--     list but isn't the owner). The server's tester list (TesterSaveService, the test saves) is
+--     never sent to clients; the server sends a listed tester's client a TesterSaveUpdate as their
+--     save opens, and TesterController builds its "TesterSaves" panel from it. This reads that
+--     panel rather than listening itself: an update that comes before anything listens is held for
+--     the first listener only, so a second listener could miss it, or take it from the panel.
+--     In Studio the server counts every player a tester, so there every player gets the prompts.
+-- HomeTestEntry.allowed is the gate on its own and HomeTestEntry.resolve its wait, so QA can call
+-- them with other details in a Play; nothing else switches the entry on.
 -- On a live server the client can start before the game knows its creator (game.CreatorId still 0),
--- so Start waits for the game to load and asks again every 2 s for up to a minute (2026-12-21: on
--- version 109 the owner got no prompts). On Grind Line Test it then prints one line to the client
--- log, true/false answers only, saying whether the entry is on and, if not, which part of the gate
--- said no: the owner can read it with /console.
+-- and a tester's answer comes only once their save is open, so Start waits for the game to load and
+-- asks again every 2 s: a minute, then on Grind Line Test it keeps asking (2026-12-21: on version
+-- 109 no prompts came). On Grind Line Test it prints one line to the client log, true/false answers
+-- only, saying whether the entry is on and which part of the gate said yes or no (/console shows
+-- it), and the line again if it comes on later.
 -- On the pre-launch removal list (MASTER_DEVELOPMENT_ROADMAP.md): remove this file and its line in
 -- init.client.luau before launch.
 
@@ -52,32 +60,53 @@ local TARGETS: { Target } = {
 
 local player = Players.LocalPlayer
 
--- The gate: Grind Line Test only (so never an unpublished copy, place 0, nor the live game), a game
--- owned by a user (not a group), and only that user. The same in Studio as anywhere.
-function HomeTestEntry.allowed(placeId: number, creatorType: Enum.CreatorType, creatorId: number, userId: number): boolean
-	return placeId == TEST_PLACE and creatorType == Enum.CreatorType.User and creatorId > 0 and userId == creatorId
+-- The gate: Grind Line Test only (so never an unpublished copy, place 0, nor the live game), and
+-- there the game's owner (a game owned by a user, not a group, and only that user) or a listed
+-- tester (`tester`: the server's answer reached this client). The same in Studio as anywhere.
+function HomeTestEntry.allowed(
+	placeId: number,
+	creatorType: Enum.CreatorType,
+	creatorId: number,
+	userId: number,
+	tester: boolean?
+): boolean
+	if placeId ~= TEST_PLACE then
+		return false
+	end
+	return tester == true or (creatorType == Enum.CreatorType.User and creatorId > 0 and userId == creatorId)
 end
 
--- The gate once the game knows its place and creator: `read` gives what allowed takes, read afresh
--- each time; while the place or the creator is still 0 it asks again every GATE_RETRY seconds
--- (`pause` waits), up to GATE_WAIT. Returns allowed's answer and the last values read. (A separate
--- function so QA can run it with a `read` that starts at 0.)
+-- A listed tester: TesterController has built its panel, which it does only on the server's
+-- TesterSaveUpdate (sent to listed testers, on Grind Line Test or in Studio). Once seen, kept.
+-- The one dependency: the panel's name. If TesterController ever renames it, testers lose the entry
+-- (the owner keeps it). Both are removed together before launch (roadmap, 12z2).
+local testerSeen = false
+function HomeTestEntry.tester(): boolean
+	if not testerSeen then
+		local gui = player:FindFirstChildOfClass("PlayerGui")
+		testerSeen = gui ~= nil and gui:FindFirstChild("TesterSaves") ~= nil
+	end
+	return testerSeen
+end
+
+-- The gate while the game settles: `read` gives what allowed takes, read afresh each time. While
+-- the answer is no and the place is unknown (0) or Grind Line Test, it asks again every GATE_RETRY
+-- seconds (`pause` waits), up to GATE_WAIT; anywhere else it stops at once. Returns allowed's answer
+-- and the last values read. (A separate function so QA can run it with a `read` that starts at 0.)
 function HomeTestEntry.resolve(
-	read: () -> (number, Enum.CreatorType, number, number),
+	read: () -> (number, Enum.CreatorType, number, number, boolean),
 	pause: (number) -> ()
-): (boolean, number, Enum.CreatorType, number, number)
-	local placeId, creatorType, creatorId, userId = read()
+): (boolean, number, Enum.CreatorType, number, number, boolean)
+	local placeId, creatorType, creatorId, userId, tester = read()
+	local on = HomeTestEntry.allowed(placeId, creatorType, creatorId, userId, tester)
 	local waited = 0
-	while (placeId == 0 or creatorId == 0) and waited < GATE_WAIT do
+	while not on and (placeId == 0 or placeId == TEST_PLACE) and waited < GATE_WAIT do
 		pause(GATE_RETRY)
 		waited += GATE_RETRY
-		placeId, creatorType, creatorId, userId = read()
+		placeId, creatorType, creatorId, userId, tester = read()
+		on = HomeTestEntry.allowed(placeId, creatorType, creatorId, userId, tester)
 	end
-	return HomeTestEntry.allowed(placeId, creatorType, creatorId, userId),
-		placeId,
-		creatorType,
-		creatorId,
-		userId
+	return on, placeId, creatorType, creatorId, userId, tester
 end
 
 local function tagged(tag: string, match: (Instance) -> boolean): Instance?
@@ -271,25 +300,38 @@ function HomeTestEntry.Start()
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
 	end
-	local on, placeId, creatorType, creatorId, userId = HomeTestEntry.resolve(function()
-		return game.PlaceId, game.CreatorType, game.CreatorId, player.UserId
-	end, function(seconds)
+	local function read()
+		return game.PlaceId, game.CreatorType, game.CreatorId, player.UserId, HomeTestEntry.tester()
+	end
+	local on, placeId, creatorType, creatorId, userId, tester = HomeTestEntry.resolve(read, function(seconds)
 		task.wait(seconds)
 	end)
-	if placeId == TEST_PLACE then
-		-- true/false only: never an id or a name
+	if placeId ~= TEST_PLACE then
+		return
+	end
+	-- true/false only: never an id or a name
+	local function report()
 		print(
 			string.format(
-				"[HomeTestEntry] %s (user-owned game %s, creator known %s, you are the creator %s)",
+				"[HomeTestEntry] %s (user-owned game %s, creator known %s, you are the creator %s, tester %s)",
 				if on then "on" else "off",
 				tostring(creatorType == Enum.CreatorType.User),
 				tostring(creatorId > 0),
-				tostring(creatorId > 0 and userId == creatorId)
+				tostring(creatorId > 0 and userId == creatorId),
+				tostring(tester)
 			)
 		)
 	end
-	if not on then
-		return
+	report()
+	-- still off after the first minute: a tester's answer can come later (a slow save), so it keeps
+	-- asking, here only
+	while not on do
+		task.wait(RESCAN)
+		placeId, creatorType, creatorId, userId, tester = read()
+		on = HomeTestEntry.allowed(placeId, creatorType, creatorId, userId, tester)
+		if on then
+			report()
+		end
 	end
 	-- the prompts, kept in place while the doors stream in and out
 	while true do
