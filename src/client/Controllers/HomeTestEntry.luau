@@ -2,14 +2,20 @@
 -- TEMPORARY (2026-12-20, Julie's residential approvals, item 4: walking the homes on a real phone):
 -- the owner-only test entry. The homes' outside doors stay shut until buying exists (the
 -- swappable-interior standard), so nobody can get in. On Grind Line Test this gives the game's
--- owner, and nobody else, an "Open" prompt at four doors: townhome 1's front and back doors, the
--- Linden Court Apartments' glass entrance and flat A2's front door. A door opens on the owner's
--- screen only: nothing goes to the server, nothing is saved, everyone else still sees it shut, and
--- the blinds stay drawn. Nobody else gets the prompts, in Studio either.
+-- owner, and nobody else, an "Open" prompt at five doors: townhome 1's front and back doors, the
+-- Linden Court Apartments' glass entrance, flat A2's front door and the detached house's front door
+-- (Willow Crescent 1, added 2026-12-21). A door opens on the owner's screen only: nothing goes to
+-- the server, nothing is saved, everyone else still sees it shut, and the blinds stay drawn. Nobody
+-- else gets the prompts, in Studio either.
 -- The owner is the game's creator, a user, read from the game itself: no user id or name is written
 -- anywhere. (Executive Development, 2026-12-20: if Grind Line Test is ever group-owned, this stays
 -- off; there's no fallback.) HomeTestEntry.allowed is the gate on its own, so QA can call it with a
 -- non-owner's details in a Play; nothing else switches the entry on.
+-- On a live server the client can start before the game knows its creator (game.CreatorId still 0),
+-- so Start waits for the game to load and asks again every 2 s for up to a minute (2026-12-21: on
+-- version 109 the owner got no prompts). On Grind Line Test it then prints one line to the client
+-- log, true/false answers only, saying whether the entry is on and, if not, which part of the gate
+-- said no: the owner can read it with /console.
 -- On the pre-launch removal list (MASTER_DEVELOPMENT_ROADMAP.md): remove this file and its line in
 -- init.client.luau before launch.
 
@@ -22,6 +28,7 @@ local HomeTestEntry = {}
 local TEST_PLACE = 120349618372230 -- Grind Line Test
 local OPEN_ANGLE = 95 -- degrees, as DoorService's doors
 local RESCAN = 2 -- seconds: a door streamed back in gets its prompt again
+local GATE_RETRY, GATE_WAIT = 2, 60 -- seconds: how often, and how long, to ask again for the creator
 
 type Change = { part: BasePart, cf: CFrame?, hide: boolean? }
 type Saved = { cf: CFrame, collide: boolean, transparency: number }
@@ -40,6 +47,7 @@ local TARGETS: { Target } = {
 	{ kind = "back", home = "LindenCourt01" }, -- its glazed back door, to the terrace
 	{ kind = "entrance", block = "LindenCourtApartmentsA" }, -- the apartments' glass entrance
 	{ kind = "front", home = "LindenApartmentsA2" }, -- flat A2's front door
+	{ kind = "front", home = "WillowCrescent1" }, -- the detached house's front door
 }
 
 local player = Players.LocalPlayer
@@ -48,6 +56,28 @@ local player = Players.LocalPlayer
 -- owned by a user (not a group), and only that user. The same in Studio as anywhere.
 function HomeTestEntry.allowed(placeId: number, creatorType: Enum.CreatorType, creatorId: number, userId: number): boolean
 	return placeId == TEST_PLACE and creatorType == Enum.CreatorType.User and creatorId > 0 and userId == creatorId
+end
+
+-- The gate once the game knows its place and creator: `read` gives what allowed takes, read afresh
+-- each time; while the place or the creator is still 0 it asks again every GATE_RETRY seconds
+-- (`pause` waits), up to GATE_WAIT. Returns allowed's answer and the last values read. (A separate
+-- function so QA can run it with a `read` that starts at 0.)
+function HomeTestEntry.resolve(
+	read: () -> (number, Enum.CreatorType, number, number),
+	pause: (number) -> ()
+): (boolean, number, Enum.CreatorType, number, number)
+	local placeId, creatorType, creatorId, userId = read()
+	local waited = 0
+	while (placeId == 0 or creatorId == 0) and waited < GATE_WAIT do
+		pause(GATE_RETRY)
+		waited += GATE_RETRY
+		placeId, creatorType, creatorId, userId = read()
+	end
+	return HomeTestEntry.allowed(placeId, creatorType, creatorId, userId),
+		placeId,
+		creatorType,
+		creatorId,
+		userId
 end
 
 local function tagged(tag: string, match: (Instance) -> boolean): Instance?
@@ -238,7 +268,27 @@ local function alive(t: Target): boolean
 end
 
 function HomeTestEntry.Start()
-	if not HomeTestEntry.allowed(game.PlaceId, game.CreatorType, game.CreatorId, player.UserId) then
+	if not game:IsLoaded() then
+		game.Loaded:Wait()
+	end
+	local on, placeId, creatorType, creatorId, userId = HomeTestEntry.resolve(function()
+		return game.PlaceId, game.CreatorType, game.CreatorId, player.UserId
+	end, function(seconds)
+		task.wait(seconds)
+	end)
+	if placeId == TEST_PLACE then
+		-- true/false only: never an id or a name
+		print(
+			string.format(
+				"[HomeTestEntry] %s (user-owned game %s, creator known %s, you are the creator %s)",
+				if on then "on" else "off",
+				tostring(creatorType == Enum.CreatorType.User),
+				tostring(creatorId > 0),
+				tostring(creatorId > 0 and userId == creatorId)
+			)
+		)
+	end
+	if not on then
 		return
 	end
 	-- the prompts, kept in place while the doors stream in and out
