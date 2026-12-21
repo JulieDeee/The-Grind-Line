@@ -315,9 +315,18 @@ should still be hers after a rejoin.
 - No part with GL_Lawn is left anywhere in Workspace, and no part is the greybox's bright 78aa5a.
 - Under Westbridge, 125 Grass parts are 527a36 with no variant: World's 125 lawn parts. The 3 greybox lawns are 527a36 too.
 - That's the same as Maplewood's 8 lawn parts (527a36, no variant).
+- **Only lawns were recoloured:** the 128 parts at 527a36 under Westbridge and its greybox (56 Parts, 72 WedgeParts, all Grass, no variant) are all lawns: Lawn 71, Corner 26, CommerceCorner 24, and one each of Verge, IslandLawn, TownHallLawn, EventLawn and the 3 greybox lawns. No tree, bed, boxwood or lamp piece is among them.
 - Westbridge's ground is still 608a42, and the GL_Lawn MaterialVariant is still in MaterialService.
 - **The look:** World's before-and-after pictures are in `captures/grass-12aa/`. It's Julie's to judge on Grind Line Test.
 
 **Julie's check on Grind Line Test, after the save and publish:**
 - the test entry at all five doors on her phone, with her /console line if it's still off;
 - Westbridge's lawns against Maplewood's.
+
+### Next: Residential's 12z2 (Executive Development's decision, roadmap 442ce88)
+- **Why:** Julie's phone signs in to an approved tester's account, not the game's owner. So the owner-only gate rightly refused her.
+- **The change:** the test entry also switches on for a listed tester, seen through TesterController's "TesterSaves" panel, on Grind Line Test only.
+- **QA's check after it's in Studio:**
+  - the gate, by reading the code and from its own code with stand-in values;
+  - a short Play for the prompts and the server. The door code is unchanged, so 12z's door results hold.
+- **What Studio can't show:** in Studio everyone is a tester. So Julie's next live visit is what shows the button appearing on her tester account, with her /console line if it doesn't.
