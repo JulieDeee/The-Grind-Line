@@ -711,6 +711,12 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Gameplay's playtest fixes and the Motor Row detailing jobs, saved as version 108 for Julie's publication (Executive Development, 2026-12-21).** Version 108 is version 107 plus Gameplay's 12u + 12v (main 476da3a).
+- **In it:** a customer's repeat calls are limited by the clock as well as by count (section 3); targets rotate (Mrs. Foster's places, groups of window panes, the details' cars); the rarely offered pressure washes ring (section 9); no litter under vehicles (section 4); the detailing jobs: the five Motor Row managers' own details and Mr. Delgado's contract details, 2 cars at Level 11 and 3 at Level 12, pay and XP from the approved framework.
+- **QA passed it** (SECTION9_AUDIT_2026-12-20.md sections 11 to 13).
+- **Known, to follow:** the Fleet Detail is about twice the work of the other 3-car details (Gameplay's fix in Studio next, 12x); Mr. Ellis's Service Detail doesn't ring until the Auto Service yard cars have room.
+- **Before Level 13 opens:** the Spa and Collision & Recovery have 3 cars with room, and Commercial Motors 4, so 4 and 5 car details need cars from a second spot, as Julie allowed ("2 here and 3 there").
+
 **The Level 11 and 12 playtest fixes so far, saved as version 107 for Julie's publication (Executive Development, 2026-12-21).**
 - **In it:** Harvest Foods' strip leaves no longer land in the front beds; the signs whose posts showed across their faces (T&L and World); the driving call strip's long job names on two lines; the job card's titles wrapping instead of being cut off; the Icon packs section in Shopping › Phone Studio with the 10 newer packs; the detached house at Willow Crescent; the owner-only test entry to townhome 1 and flat A2 (on the pre-launch removal list).
 - **QA passed every piece** before the save, on the iPhone 7 and the iPhone 17 Pro (docs/gameplay/PRE_SAVE_PASS_NEXT.md). Studio = main be389a1.
