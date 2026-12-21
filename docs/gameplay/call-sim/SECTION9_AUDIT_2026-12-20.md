@@ -702,3 +702,40 @@ These are short checks in one Play once the branch is in Studio. QA can do it as
 6. Studio is back to main after.
 
 **Not in the next save** until 12x passes and the branch is on main.
+
+## 15. Executive Development's yard-car fix (main d310a98, for 12y), and the combined check of 12x + 12y
+
+**The fix:** in `tools/westbridge-build/AutoService.luau`, the three backed-in yard cars stand 2 further from the fence. Their backs are now 3.5 in from the yard's end, where they were 1.5. It's not in Studio yet: that's Executive Development's 12y, after Gameplay's 12x.
+
+**QA's pre-check (read only in Edit, 2026-12-21, during 12x, nothing changed):** JobService's `hasRoom` rule, run on Westbridge Auto Service's six vehicles as they stand, and on the three yard cars with the 2-stud move added.
+
+| Vehicle | Now | After d310a98 |
+|---|---|---|
+| SUV, yard stall 2 (x 220.5) | **No room:** behind it, the fence's post and slats | **Room all round** |
+| Sedan, yard stall 3 (x 229.5) | **No room:** behind it, the fence's slats | **Room all round** |
+| SUV, yard stall 7 (x 265.5) | **No room:** behind it, the fence's slats | **Room all round** |
+| Sedan, bay 1 | No room: the shop wall, the fluid reels, the lift post, the back-room partition | Not moved: stays out, as designed |
+| Work pickup, on the lift in bay 3 | No room: the diagnostics cart, the partition | Not moved: stays out, as designed |
+| Sedan, on the alignment rack | No room: up on the rack, 1.6 above the floor | Not moved: stays out, as designed |
+
+- **The two cars side by side** (stalls 2 and 3) leave each other room. The rule's places between them are clear, as they are now: the move doesn't change how they stand to each other.
+- **In front of the noses and behind the backs,** the moved spots are clear, on a level floor.
+- **So the Service Detail will have 3 cars:** enough for Level 11's 2 and Level 12's 3. Mr. Ellis can ring.
+- **One look item:** the noses stand 1.2 to 1.4 past the stall line, and so over the top edge of the painted WAITING / READY words. The words are 3 deep, starting 0.9 past the line. Executive Development should glance at it in 12y; only the tops of the letters can be under a nose.
+
+**QA's combined Play of 12x + 12y (after both, before the next save), pass lines:**
+1. **Studio = main,** with aa09ec8 (if 12x passed and it's on main) and d310a98's cars in place, by QA's digest.
+2. **The yard has 3 cars with room:** the Service Detail's free cars = the 3 yard cars, and its calls can ring.
+3. **Mr. Ellis's Service Detail rings:**
+   - with 2 yard cars at Level 11 ($145, 120 XP);
+   - with all 3 at Level 12 ($190, 150 XP);
+   - its call card, the driving strip and the job panel show the count and the pay.
+4. **The work:**
+   - the spots behind each car, now 3.3 from the fence, can be reached and cleared;
+   - the guide leads to the next car (stall 7 is 36 from stall 3) and goes off at the car;
+   - the job reaches 100%, and Finish at 85% can't skip a car.
+5. **The Fleet Detail (12x),** in the same Play: each of Mr. Turner's vehicles ≤ 20 spots a step, a 3-vehicle Fleet ≤ about 60, the pay as before (section 14).
+6. **On the call side:** with Mr. Ellis back, the switch figures are those QA ran with his lot ready (section 12: same customer in the 3 calls before 7.0–8.0% without him; Delgado 32–34% of Automotive Care's calls with him). No new run is needed unless 12x or 12y changes Calls or CallService.
+7. **Studio after:** back in Edit, nothing saved, no probe left.
+
+When it passes, section 12's one FAIL is closed.
