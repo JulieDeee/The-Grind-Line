@@ -12,11 +12,22 @@ QA and Residential, for Julie's approvals of 2026-12-20
 
 ## What's tested
 
-What Residential built in slot 12g (2026-12-20):
-- **north townhomes 1 to 4,** joined;
-- **apartment block A,** five flats, stairs only.
-
-Residential confirms before the first turn that this is what's in Studio's place.
+What Residential built in slot 12g (2026-12-20). It's in Studio's place and in every save since
+version 100 (Residential confirmed, 2026-12-20):
+- **north townhomes 1 to 4:** `Workspace.Westbridge.Residential.Townhomes.LindenCourt01`–`04`, joined.
+  Each has 570–582 parts and one light, none casting a shadow.
+- **apartment block A:** `Apartments.LindenCourtApartmentsA`, five flats, stairs only. It has 1,519
+  parts and 9 lights, none casting a shadow.
+- **The builder in that save** is `WestbridgeKit.Residential` from eac6418 (118,448 bytes). Main's
+  later builder changes only add the detached house and an optional door-casing width. The
+  townhomes and the flats build the same.
+- **The window boxes** have today's flowers. World's lighter candidates are only in
+  `ServerStorage.LandscapingCandidates`.
+- **Next to join the matrix:** the detached house prototype, `WillowCrescent1` (32 × 26), once it's
+  built (it waits for a Studio turn). Its routes are in `Residential.check()`:
+  - the front hall to the living room;
+  - up the 4.2 stair;
+  - along the 3.6 gallery to Bedroom 2, the study, and through the dressing room into Bedroom 1.
 
 Each test runs in a **Play only**. Nothing is saved and nothing in Edit mode changes. Anything added
 for a test (a copied home, a second character, a different avatar) disappears when the Play stops.
@@ -70,10 +81,13 @@ measured cumulatively as buildings are added, not one prototype at a time.**
 - **Planting:** at most 30,000 triangles a lot.
 - **The plan's budget** (WESTBRIDGE_RESIDENTIAL_PLAN.md, section 5): townhomes 4,000 parts for the 16,
   apartments 3,600 for the two blocks.
-  - **Watch this one:** townhome 1 measured 548 parts on 2026-12-19, against about 250 each in the
-    plan. Sixteen at that size would be about 8,800.
-  - S1's projection decides it. If it goes over, the plan's own fallbacks apply, in its order, and
-    that goes to Executive Development as a real blocker.
+  - **Watch this one:** the townhomes are now 570–582 parts each (548 on 2026-12-19), against about
+    250 each in the plan. Sixteen at that size would be about 9,200.
+  - S1's projection decides it. If it goes over:
+    1. Residential first merges static detail before copying (the stairs alone are about 140 parts
+       a home). This doesn't change the look.
+    2. Only if that isn't enough do the plan's own fallbacks apply, in its order. Those change the
+       look, so that goes to Executive Development as a real blocker.
 
 **On Julie's phone** (the only step that needs her):
 - **The build:** townhomes 1 to 4 and block A are already in it. They went into her publish of
@@ -95,6 +109,10 @@ measured cumulatively as buildings are added, not one prototype at a time.**
 - **Townhome 1:** in at the front door, along the hall, into the living room and the WC, up and down
   both stairs on every floor, into Bedroom 2, the main bedroom and the en-suite, then out at the
   glazed back door onto the terrace.
+  - **The WC is entered straight from the hall** (lx 3 → 8.2 at lz 15.3). Coming at it on a
+    diagonal catches the door frame. That's normal, so it's noted, not failed.
+  - **The tightest headroom is at the WC basin:** 7.25 above the floor, under the stair. A 6.9 avatar
+    has about 1 to spare, so the tallest avatar in the matrix is checked standing there.
 - **Flat A2:** in at block A's entrance, through the lobby, up the stairs to the flat door, into each
   room and the bathroom.
 - **Townhomes 2 to 4:** the front door and the first stair. They're the same plan, so this checks that
@@ -109,6 +127,11 @@ collide:
 
 Nothing in the game opens them, so nobody gets in, owner or not. In QA's Plays, the test
 character's own screen turns those pieces' collision off, in the Play only.
+
+**How the walks are driven in Studio:**
+- **The scripted walks** use `Humanoid:MoveTo` waypoints, as Residential's did.
+  PathfindingService's default agent doesn't fit through the 4.2 door, so it isn't used.
+- **The phone part (2.3)** uses the emulator's touch thumbstick, by hand.
 
 **The avatar matrix**, from Julie's 2026-12-19 rule (realistic test conditions):
 - **Body types:**
