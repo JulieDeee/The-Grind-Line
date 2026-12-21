@@ -955,6 +955,66 @@ nothing there changes. Every one of today's 36 pieces has a spot in the four roo
   bedroom with its bedside lamps, one in the bathroom, and one in each hall or landing;
 - about 9 in a home, well under every plan's budget.
 
+**Inside today's outsides, the four rooms don't fit at those sizes** (Residential, 12ac picture 26):
+- TH-1 is 17 wide inside, and its stair leaves 11.8 in front and 8.8 behind on each floor;
+- SH-1's windows are spaced for rooms about 11 wide;
+- the flat's front door is halfway along its side wall.
+
+The layouts above are one way round each room. These rules carry over to whatever plan Julie
+chooses.
+
+*If Julie keeps today's outsides:* each room takes its plan's shape, roughly today's rooms joined
+up. These rules decide it:
+- **The clearances come first:** the roomy ones where a room allows, never under section 2's least.
+  They're what gives room to move. The room's size then decides the furniture: the full set where
+  it's roomy, the lighter set otherwise (the roomy rooms above).
+- **Any solid wall can take the headboard**, a neighbour's wall included, but never a wall with a
+  window. The bed's side or foot may face a window.
+- **The door may be beside the bed**, opening onto its walk (point 11: 2.5 at least, 4 roomy),
+  rather than opposite it.
+- **The TV and the kitchen run go on any solid wall.** A window over the sink is fine where its
+  sill clears the run (3.8).
+- **A zone left over joins the room beside it**, as a dressing area or a dining end, or it stays
+  without spots. No new room types come back.
+
+For each plan:
+- **TH-1:**
+  - The living room stays at the front of the ground floor: today's sofa under the front window
+    facing the TV on the stair wall, with no coffee table. That leaves 4.5 between them, with the
+    side table, armchair and bookshelf at today's spots.
+  - The kitchen stays at the back, with today's run and dining for two. Dining for four needs more
+    than its 8.8.
+  - The master bedroom takes a front room upstairs: the headboard on the neighbour's wall, the bed
+    along the front wall, and the door beside it onto a 3.6 walk.
+  - The bathroom and laundry take a back room (8.8 deep, 17 long).
+  - The plan has six zones for four rooms, so which two are spare is Residential's and Julie's
+    choice. Either way works for the furniture.
+- **SH-1:**
+  - The living room keeps today's sofa and TV, 3.5 apart, with no coffee table.
+  - The kitchen keeps its dining for four, and the bath and laundry room is roomy already.
+  - The master bedroom is today's Bedroom 1, with the dressing room's pieces.
+  - The other zones join a neighbour or stay spare.
+- **The flat:**
+  - The living room, kitchen and dining stay one open room, with the lighter living set.
+  - The master bedroom is today's Bedroom1, which is roomy for a double against a wall.
+  - The bathroom keeps the laundry closet beside it.
+  - Bedroom2 joins the bedroom or the living room.
+
+*If the homes are re-planned* (new window places, or bigger townhomes), the four room sizes stay.
+What the plans need for them first:
+- **Master bedroom:** a solid wall at least 13.4 long for the headboard and a bedside table each
+  side, with its windows in the side or foot walls.
+- **Living room:**
+  - a solid TV wall at least 8 long, facing a sofa wall at least 13.2 long (sofa and side table);
+  - the two 16.2 apart for the full set, 12.3 for the lighter;
+  - the doors along one side, so the walk is a strip at the room's edge.
+- **Kitchen:** a solid wall at least 12 long for the run (a window over the sink with its sill at
+  3.8 or higher), and dining for four in front with 4.5 between.
+- **Bathroom:** a solid wall at least 8.7 for the bath, its window frosted and high.
+- **Every room:** doors in its corners, not mid-wall, so the walk runs along one wall.
+- **Halls and landings:** 5 wide.
+- **Ceilings:** at least 9.5 clear.
+
 ## 6. The checks
 
 **On disk (Lune, before anything goes in Studio):**
