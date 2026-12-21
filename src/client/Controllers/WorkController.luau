@@ -24,6 +24,7 @@
 -- instant, then tells the server which ones (JobAction). The server checks each one; any it
 -- refuses come back and are put back.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -91,6 +92,9 @@ local SHOWN_FROM_START = {
 	Setup = true, -- (Level 11) the whole event layout's marks, chairs and tables alike
 }
 
+-- A tree's canopy, seen from above: an oval round its middle, and its top.
+type Canopy = { x: number, z: number, rx: number, rz: number, top: number }
+
 type Work = {
 	owner: number, -- user id of the player doing the job
 	callId: string,
@@ -110,6 +114,7 @@ type Work = {
 	folder: Folder,
 	queue: { number },
 	edge: { [number]: boolean }?, -- spots on the edge of their site (fewer than four neighbors)
+	canopies: { Canopy }?, -- the trees over a mowing site (found once, with its first tufts)
 	paceBudget: number, -- paced tools: spots the tool may clear now (it builds up at the step's pace)
 	-- Leaf blowing: where the leaves are blown to, and the piles growing there (not kept work's).
 	piles: { Vector3 }?,
@@ -839,8 +844,66 @@ local function onEdge(w: Work, index: number, cell: number): boolean
 	return edge[index]
 end
 
+-- (Julie, 2026-12-21: "i think the shaded grass should go back to normal") Tufts in a tree's full
+-- shadow looked almost black. A spot under a canopy gets the shaded tuft (Props GrassTuftShade, lit
+-- a little from within), so the grass there reads as grass in the shade. The trees are the models
+-- whose TrunkCollider the server tags "TreeTrunk" (JobService), near the site, found once per job;
+-- a canopy is CANOPY_SHARE of the tree's box across, so the sunny rim keeps the plain tuft.
+local CANOPY_SHARE = 0.85
+local CANOPY_REACH = 24 -- studs round the site to look for trunks (the widest canopy is about 40 across)
+
+local function canopiesOver(w: Work): { Canopy }
+	if w.canopies then
+		return w.canopies
+	end
+	local list: { Canopy } = {}
+	w.canopies = list
+	local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+	for _, p in w.spots do
+		minX, maxX = math.min(minX, p.X), math.max(maxX, p.X)
+		minZ, maxZ = math.min(minZ, p.Z), math.max(maxZ, p.Z)
+	end
+	local seen: { [Instance]: boolean } = {}
+	for _, trunk in CollectionService:GetTagged("TreeTrunk") do
+		local tree = trunk.Parent
+		local at = trunk:IsA("BasePart") and trunk.Position
+		if
+			at
+			and tree
+			and tree:IsA("Model")
+			and not seen[tree]
+			and at.X > minX - CANOPY_REACH
+			and at.X < maxX + CANOPY_REACH
+			and at.Z > minZ - CANOPY_REACH
+			and at.Z < maxZ + CANOPY_REACH
+		then
+			seen[tree] = true
+			local cf, box = tree:GetBoundingBox()
+			table.insert(list, {
+				x = cf.Position.X,
+				z = cf.Position.Z,
+				rx = box.X / 2 * CANOPY_SHARE,
+				rz = box.Z / 2 * CANOPY_SHARE,
+				top = cf.Position.Y + box.Y / 2,
+			})
+		end
+	end
+	return list
+end
+
+local function underCanopy(w: Work, at: Vector3): boolean
+	for _, c in canopiesOver(w) do
+		local dx, dz = (at.X - c.x) / c.rx, (at.Z - c.z) / c.rz
+		if dx * dx + dz * dz <= 1 and c.top > at.Y + 4 then
+			return true
+		end
+	end
+	return false
+end
+
 local function makeTuft(w: Work, index: number): BasePart?
-	local template = meshTemplate("GrassTuft")
+	local template = (underCanopy(w, w.spots[index]) and meshTemplate("GrassTuftShade"))
+		or meshTemplate("GrassTuft")
 	if not template then
 		return nil
 	end

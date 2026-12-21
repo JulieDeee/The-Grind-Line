@@ -139,6 +139,14 @@ local Props: { [string]: Prop } = {
 	Weed = single("Weed", 94368704938662, 94564824671096, Vector3.new(1.171, 1, 1.066)),
 	-- Lawn job: a tuft of tall uncut grass on each mowing spot (shrunk into the ground when cut).
 	GrassTuft = single("GrassTuft", 92194967443786, 122174539430901, Vector3.new(1.236, 1.1, 1.195)),
+	-- (Julie, 2026-12-21: "i think the shaded grass should go back to normal") The same tuft for a
+	-- spot under a tree's canopy: in its full shadow the plain tuft looked almost black, so this one
+	-- has a look saved in the place (ServerStorage.PropLooks.GrassTuftShade: the tuft's picture, lit
+	-- a little from within: EmissiveMask the same picture, EmissiveTint 150,200,110, strength 1).
+	GrassTuftShade = withLook(
+		single("GrassTuftShade", 92194967443786, 122174539430901, Vector3.new(1.236, 1.1, 1.195)),
+		"GrassTuftShade"
+	),
 	Petunia = single("Petunia", 135890248997149, 88536361198935, Vector3.new(0.992, 0.602, 1)),
 	Marigold = single("Marigold", 102694295765799, 99626620241579, Vector3.new(0.929, 1.1, 0.905)),
 	Pansy = single("Pansy", 110987910445922, 112703901516150, Vector3.new(0.995, 0.812, 1)),

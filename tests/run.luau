@@ -735,6 +735,29 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		end
 	end
 	eq(Jobs.TownHallLawn.pay == 440 and Jobs.TownHallLawn.xp == 275, true, "the Town Hall lawn: $440 and 275 XP, as before")
+	-- (Julie, 2026-12-21: "i think the shaded grass should go back to normal") tufts under a canopy
+	do
+		local props = fs.readFile("src/shared/Config/Props.luau")
+		local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+		local jsrc = fs.readFile("src/server/Services/JobService.luau")
+		eq(
+			props:find('GrassTuftShade = withLook(', 1, true) ~= nil and props:find('"GrassTuftShade"\n\t),', 1, true) ~= nil,
+			true,
+			"the shaded tuft: the same tuft with the look saved in the place"
+		)
+		eq(
+			jsrc:find('CollectionService:AddTag(d, "TreeTrunk")', 1, true) ~= nil
+				and wc:find('CollectionService:GetTagged("TreeTrunk")', 1, true) ~= nil,
+			true,
+			"the server tags the trunks; the client finds the trees over a lawn by the tag"
+		)
+		eq(
+			wc:find('(underCanopy(w, w.spots[index]) and meshTemplate("GrassTuftShade"))\n\t\tor meshTemplate("GrassTuft")', 1, true)
+				~= nil,
+			true,
+			"under a canopy the shaded tuft, else (or if it's missing) the plain one"
+		)
+	end
 	-- Event setup (job 10): like planting, a mark for every piece, each step its own
 	local setup = Jobs.EventSetup
 	eq(setup.pay == 500 and setup.xp == 340, true, "Event setup: $500 and 340 XP (the framework)")

@@ -1694,6 +1694,12 @@ local function solidsHidden(): { Solid }
 		table.insert(list, { cf = cf, half = half, at = cf.Position, radius = half.Magnitude })
 	end
 	for _, d in Workspace:GetDescendants() do
+		-- (Julie, 2026-12-21, the shaded grass) every tree's trunk tagged as the list is made, so a
+		-- player's screen finds the trees over a lawn at once (WorkController's shaded tufts); some
+		-- trunks take no queries, so a search by area misses them
+		if d.Name == "TrunkCollider" and d:IsA("BasePart") then
+			CollectionService:AddTag(d, "TreeTrunk")
+		end
 		if d:IsA("Model") then
 			local asset = d:GetAttribute("Asset")
 			if
