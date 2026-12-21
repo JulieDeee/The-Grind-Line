@@ -257,6 +257,8 @@ type HasPack = {
 	pack: { PackSize }?,
 	-- (Milestone 7A) a delivery route's sizes, by its number of packages
 	routeSizes: { { packages: number, pay: number, xp: number, estimatedSeconds: number } }?,
+	-- (2026-12-20) a detail's sizes, by its number of cars (Config/Detailing)
+	carSizes: { { cars: number, pay: number, xp: number, estimatedSeconds: number } }?,
 }
 
 -- The pack size for a player of this level: the biggest one their level has reached, if any.
@@ -280,6 +282,12 @@ function DogWalks.terms(job: HasPack, dogs: number?): (number, number, number)
 	-- (Milestone 7A) a delivery route: `dogs` is its number of packages
 	for _, size in job.routeSizes or {} do
 		if size.packages == dogs then
+			return size.pay, size.xp, size.estimatedSeconds
+		end
+	end
+	-- (2026-12-20) a detail: `dogs` is its number of cars
+	for _, size in job.carSizes or {} do
+		if size.cars == dogs then
 			return size.pay, size.xp, size.estimatedSeconds
 		end
 	end

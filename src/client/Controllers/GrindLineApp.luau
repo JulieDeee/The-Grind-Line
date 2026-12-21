@@ -173,7 +173,7 @@ local function basePay(call: any): number
 	if not job then
 		return 0
 	end
-	return (DogWalks.terms(job, if call.pack then #call.pack else call.packages))
+	return (DogWalks.terms(job, if call.pack then #call.pack else call.packages or call.cars))
 end
 
 local LOOK: CallHistory.Look = {

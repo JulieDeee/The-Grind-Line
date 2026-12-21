@@ -27,6 +27,10 @@ export type Site = {
 	-- A car washed where it stands: the vehicle model under this folder of Workspace nearest the
 	-- point { x, z } (the library's cars are all named Sedan or SUV, so a path can't pick one).
 	car: { under: { string }, near: { number } }?,
+	-- (Julie's Level 11 and 12 playtest, 2026-12-20) A detail: the businesses (Config/Detailing.LOTS)
+	-- whose parked cars it takes, several at a time and in turn (JobService); the marker and the
+	-- pin go to each detail's first car (from `at`'s nearest the first time, if given).
+	fleet: { string }?,
 	-- (Level 11) Marks where pieces are set out (event setup), on the ground (top `y`): the marker
 	-- goes at their middle.
 	layout: { y: number, marks: { Mark } }?,
@@ -76,13 +80,41 @@ WorkSites.LIST = {
 		layout = commonsEvent(),
 		property = "Westbridge Commons event lawn",
 	},
-	-- Mr. Delgado (Precision Auto Spa): the SUV backed into detailing bay 1 (the bay floor's top
-	-- is y 0.25).
+	-- Mr. Delgado (Precision Auto Spa): the Spa's customers' cars, from the SUV backed into
+	-- detailing bay 1 (the bay floor's top is y 0.25), in turn (section 3: the same car every time).
 	{
 		address = "Precision Auto Spa",
 		jobId = "ExteriorDetail",
 		at = { 654, 0.25, -516 },
-		car = { under = { "Westbridge", "MotorRow", "AutoSpa", "Vehicles" }, near = { 654, -516 } },
+		fleet = { "Precision Auto Spa" },
+	},
+	-- (Julie's playtest, 2026-12-20: 494d71c, 8d27bf1) the managers' own lots, and Mr. Delgado's
+	-- contract details on the lots of the companies that hired the Spa (a property of their own, so
+	-- they and the Spa's own detail can both be out)
+	{ address = "Economy Motors", jobId = "LotDetail", fleet = { "Economy Motors" } },
+	{ address = "Premier Automotive", jobId = "ShowroomDetail", fleet = { "Premier Automotive" } },
+	{ address = "Westbridge Auto Service", jobId = "ServiceDetail", fleet = { "Westbridge Auto Service" } },
+	{
+		address = "Motor Row Collision & Recovery",
+		jobId = "CollectionDetail",
+		fleet = { "Motor Row Collision & Recovery" },
+	},
+	{
+		address = "Westbridge Commercial Motors",
+		jobId = "FleetDetail",
+		fleet = { "Westbridge Commercial Motors" },
+	},
+	{
+		address = "Precision Auto Spa",
+		jobId = "ContractDetail",
+		property = "Precision Auto Spa contract details",
+		fleet = {
+			"Economy Motors",
+			"Premier Automotive",
+			"Westbridge Auto Service",
+			"Motor Row Collision & Recovery",
+			"Westbridge Commercial Motors",
+		},
 	},
 } :: { Site }
 

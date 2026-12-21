@@ -69,6 +69,12 @@ MessageTexts.FAMILY = {
 	TownHallSweep = "Sweeping",
 	TownHallForecourtLeaves = "Leaves",
 	ExteriorDetail = "Car",
+	LotDetail = "Car",
+	ShowroomDetail = "Car",
+	ServiceDetail = "Car",
+	CollectionDetail = "Car",
+	FleetDetail = "Car",
+	ContractDetail = "Car",
 	YardCleanup = "Cleanup",
 	TownHallLawn = "Lawn",
 	EventSetup = "Event",
@@ -374,6 +380,14 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		about = { "Delgado" },
 		text = "Precision Auto Spa on Motor Row gives my car its proper clean. Mr. Delgado is hiring help.",
 		button = directions("Precision Auto Spa", "AutoSpa"),
+	},
+	-- (Julie's playtest, 2026-12-20, 494d71c) the Motor Row managers, once the player knows Mr. Delgado
+	{
+		from = "Delgado",
+		about = { "Young", "Quinn", "Ellis", "Jensen", "Turner" },
+		after = "Delgado",
+		text = "The other companies on Motor Row want their cars kept spotless. I've given your name to Ms. Young, Mr. Quinn, Mr. Ellis, Ms. Jensen and Mr. Turner.",
+		button = directions("Economy Motors", "EconomyMotors"),
 	},
 	-- Level 12
 	{

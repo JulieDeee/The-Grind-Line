@@ -48,6 +48,7 @@
 --   Paint = a weathered fence picket (or post), painted white with a brush
 --   Stain = grime on paving, washed off with a pressure washer
 local Deliveries = if script then require(script.Parent.Deliveries) else (require :: any)("./Deliveries")
+local Detailing = if script then require(script.Parent.Detailing) else (require :: any)("./Detailing")
 
 export type Kind =
 	"Grass"
@@ -185,6 +186,10 @@ export type JobDef = {
 	-- for each number of packages (DogWalks.terms, Skills.awardFor). The job's own are the smallest's.
 	cargoRoute: string?,
 	routeSizes: { Deliveries.Size }?,
+	-- (Julie's playtest, 2026-12-20) Detailing: how many cars from which player level, and the pay,
+	-- XP, skills and times for each (Config/Detailing, DogWalks.terms). The job's own are the
+	-- smallest size's.
+	carSizes: { Detailing.CarSize }?,
 	steps: { Step },
 }
 
@@ -1396,17 +1401,74 @@ Jobs.ForecourtWash = commercial("PressureWashing", {
 	estimatedSeconds = 180,
 	minSeconds = 90,
 })
-Jobs.ExteriorDetail = commercial("CarWash", {
+-- (Julie's Level 11 and 12 playtest, 2026-12-20, d291fdf) Detailing details several cars, more
+-- with each level (Config/Detailing): 2 at Level 11 up to 5, the cap, at Level 14. Five cars take
+-- the Exterior Detail's approved 150 s, for its approved $315 and 225 XP; fewer cars pay the
+-- framework's rate for their measured time.
+local function detailing(def: { [string]: any }): JobDef
+	local out = commercial("CarWash", def) :: any
+	local sizes = Detailing.sizes()
+	local first = sizes[1]
+	out.carSizes = sizes
+	out.pay, out.xp, out.skills = first.pay, first.xp, first.skills
+	out.estimatedSeconds, out.minSeconds = first.estimatedSeconds, first.minSeconds
+	return out :: JobDef
+end
+-- Mr. Delgado's own: the Spa's customers' cars, in turn.
+Jobs.ExteriorDetail = detailing({
 	id = "ExteriorDetail",
 	displayName = "Exterior Detail",
 	work = "an exterior detail",
-	done = "the car",
+	done = "the detail",
 	order = 44,
-	pay = 315,
-	xp = 225,
-	skills = { AutomotiveCare = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	minSeconds = 30,
+})
+-- (494d71c: "we need different jobs for automotive care. there are alot of car companies") Each
+-- Motor Row business's manager has the cars on their own lot detailed, its own job: the sales lot,
+-- the showroom, the cars back from a service, the repaired cars before collection, the
+-- commercial vehicles on show. One family in the job-first pick (Config/Calls.FAMILIES), so
+-- together they're one job's chance for a player who isn't leaning to Automotive Care.
+Jobs.LotDetail = detailing({
+	id = "LotDetail",
+	displayName = "Lot Detail",
+	work = "detailing the lot",
+	done = "the lot detail",
+	order = 55,
+})
+Jobs.ShowroomDetail = detailing({
+	id = "ShowroomDetail",
+	displayName = "Showroom Detail",
+	work = "a showroom detail",
+	done = "the showroom",
+	order = 56,
+})
+Jobs.ServiceDetail = detailing({
+	id = "ServiceDetail",
+	displayName = "Service Detail",
+	work = "a service detail",
+	done = "the service detail",
+	order = 57,
+})
+Jobs.CollectionDetail = detailing({
+	id = "CollectionDetail",
+	displayName = "Collection Detail",
+	work = "a collection detail",
+	done = "the collection detail",
+	order = 58,
+})
+Jobs.FleetDetail = detailing({
+	id = "FleetDetail",
+	displayName = "Fleet Detail",
+	work = "a fleet detail",
+	done = "the fleet detail",
+	order = 59,
+})
+-- (8d27bf1) Mr. Delgado's contract work: cars at the companies that hired the Spa.
+Jobs.ContractDetail = detailing({
+	id = "ContractDetail",
+	displayName = "Contract Detail",
+	work = "a contract detail",
+	done = "the detail",
+	order = 60,
 })
 
 -- C. (Julie, 2026-12-19: Westbridge mustn't feel like a delivery simulator) More service work that

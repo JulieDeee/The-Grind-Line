@@ -567,6 +567,14 @@ function Harness.newWorld(L, opts)
 		end
 		return homes
 	end
+	-- (Gameplay, 2026-12-20) A detail's cars (JobService.carsReady, chooseCars): the simulator
+	-- has no cars, so every lot has enough and none is held.
+	function JobService.carsReady(_p, _siteId: string)
+		return true
+	end
+	function JobService.chooseCars(_p, _siteId: string, _wanted: number)
+		return nil
+	end
 	function JobService.begin(_p, call)
 		world.job = { call = call, startedAt = world.clock }
 		if world.onJobStart then

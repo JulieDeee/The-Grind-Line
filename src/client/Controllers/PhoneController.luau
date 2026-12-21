@@ -1156,7 +1156,13 @@ local function buildDriveCall()
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = strip,
 	})
-	local function stripButton(name: string, x: number, color: Color3, icon: string, onTap: () -> ()): TextButton
+	local function stripButton(
+		name: string,
+		x: number,
+		color: Color3,
+		icon: string,
+		onTap: () -> ()
+	): TextButton
 		local button = make("TextButton", {
 			Name = name,
 			AnchorPoint = Vector2.new(1, 0.5),
@@ -1262,10 +1268,13 @@ local function showCall(call: CallInfo)
 	local dogs = if call.pack then #call.pack else nil
 	-- (Milestone 7A) a delivery route: how many packages (its pay goes by them too)
 	local packages = if type(call.packages) == "number" then call.packages else nil
-	local pay, xp, seconds = DogWalks.terms(job, dogs or packages)
+	-- (2026-12-20) a detail: how many cars (its pay goes by them too)
+	local cars = if type(call.cars) == "number" then call.cars else nil
+	local pay, xp, seconds = DogWalks.terms(job, dogs or packages or cars)
 	ui.callJob.Text = if dogs
 		then `{job.displayName} · {dogs} dogs`
 		elseif packages then `{job.displayName} · {packages} packages`
+		elseif cars then `{job.displayName} · {cars} cars`
 		else job.displayName
 	ui.callPay.Text = Format.cash(pay)
 	ui.callStats.Text = `⚡ {xp} XP     ⏱ {jobTime(seconds)}     🧤 {gearText(job)}`
@@ -1286,8 +1295,8 @@ local function showCall(call: CallInfo)
 	local stripPhoto = ui.driveFace:FindFirstChild("Photo") :: ImageLabel?
 	if callPhoto and callPhoto.Visible then
 		if not stripPhoto then
-			stripPhoto = callPhoto:Clone()
-			;(stripPhoto :: ImageLabel).Parent = ui.driveFace
+			stripPhoto = callPhoto:Clone();
+			(stripPhoto :: ImageLabel).Parent = ui.driveFace
 		end
 		local image = stripPhoto :: ImageLabel
 		image.Image = callPhoto.Image

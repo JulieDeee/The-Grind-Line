@@ -153,4 +153,71 @@ function Windows.choose(spots: { number }, distances: { number }, maxSpots: numb
 	return chosen
 end
 
+-- (Julie's Level 11 and 12 playtest, 2026-12-20, section 3: "the same physical target selected
+-- repeatedly") A building with more glass than one job cleans: its panes in groups of neighbours,
+-- each up to maxSpots, the one at the front first. Jobs there take the groups in turn (JobService),
+-- so the same windows aren't the ones cleaned every time. `apart(a, b)`: how far pane a is from
+-- pane b. A last group under 60% of the first's spots is left out, so no job is much shorter;
+-- with glass for only one job, the one group is today's choice.
+function Windows.groups(
+	spots: { number },
+	distances: { number },
+	apart: (a: number, b: number) -> number,
+	maxSpots: number
+): { { number } }
+	local left: { number } = {}
+	for i = 1, #spots do
+		if spots[i] > 0 then
+			table.insert(left, i)
+		end
+	end
+	local groups = {}
+	while #left > 0 do
+		local anchor = left[1]
+		for _, i in left do
+			if distances[i] < distances[anchor] then
+				anchor = i
+			end
+		end
+		local near = {}
+		for k, i in left do
+			near[k] = apart(anchor, i)
+		end
+		local counts = {}
+		for k, i in left do
+			counts[k] = spots[i]
+		end
+		local group = {}
+		for _, k in Windows.choose(counts, near, maxSpots) do
+			table.insert(group, left[k])
+		end
+		table.insert(groups, group)
+		local taken = {}
+		for _, i in group do
+			taken[i] = true
+		end
+		local rest = {}
+		for _, i in left do
+			if not taken[i] then
+				table.insert(rest, i)
+			end
+		end
+		left = rest
+	end
+	local function total(group: { number }): number
+		local n = 0
+		for _, i in group do
+			n += spots[i]
+		end
+		return n
+	end
+	local kept = { groups[1] }
+	for g = 2, #groups do
+		if total(groups[g]) >= 0.6 * total(groups[1]) then
+			table.insert(kept, groups[g])
+		end
+	end
+	return if groups[1] then kept else {}
+end
+
 return Windows

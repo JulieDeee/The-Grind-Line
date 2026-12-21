@@ -120,6 +120,7 @@ type HasSkills = {
 	skills: Award?,
 	pack: { { dogs: number, skills: Award? } }?,
 	routeSizes: { { packages: number, skills: Award? } }?, -- (Milestone 7A) by packages
+	carSizes: { { cars: number, skills: Award? } }?, -- (2026-12-20) a detail, by its cars
 }
 
 -- What finishing this job earns: the walk size's award when `dogs` matches one (a group dog walk),
@@ -147,6 +148,11 @@ function Skills.awardFor(job: HasSkills, dogs: number?, quality: number?): Award
 		end
 		for _, size in job.routeSizes or {} do
 			if size.packages == dogs and size.skills then
+				award = size.skills
+			end
+		end
+		for _, size in job.carSizes or {} do
+			if size.cars == dogs and size.skills then
 				award = size.skills
 			end
 		end

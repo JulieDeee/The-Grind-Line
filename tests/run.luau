@@ -654,6 +654,9 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		Sawyer = "109451657438329", Chen = "73481481813686", Vasquez = "114465086556244",
 		Parker = "102089332060133", Hayes = "73813278289023", Bennett = "115632929263425",
 		Dawson = "108141066703651", Delgado = "120743905155581",
+		-- (Julie's playtest, 2026-12-20, 494d71c) the Motor Row managers
+		Young = "82442032755975", Quinn = "109447044813972", Ellis = "134633640979494",
+		Jensen = "71035559657058", Turner = "90733150110668",
 	}
 	local register = require("@lune/fs").readFile("docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md")
 	for name, assetId in PORTRAITS do
@@ -712,10 +715,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			end
 		end
 	end
-	eq(count, 11, "11 Westbridge customers")
+	eq(count, 16, "16 Westbridge customers (the five Motor Row managers since 2026-12-20)")
 	for _, site in WorkSites.LIST do
 		eq(
-			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil),
+			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil),
 			true,
 			`{site.jobId} site`
 		)
@@ -762,8 +765,17 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		FrontageLeaves = 315,
 		WarehouseSweep = 250,
 		ForecourtWash = 375,
-		ExteriorDetail = 315,
 	}
+	-- (Julie's playtest, 2026-12-20, d291fdf) the Exterior Detail goes by its cars: five, the cap,
+	-- are its approved 150 s for $315 and 225 XP (Config/Detailing)
+	for _, jobId in { "ExteriorDetail", "LotDetail", "ShowroomDetail", "ServiceDetail", "CollectionDetail", "FleetDetail", "ContractDetail" } do
+		local sizes = Jobs[jobId].carSizes
+		local five = sizes and sizes[#sizes]
+		eq(five and five.cars == 5 and five.pay == 315 and five.xp == 225 and five.estimatedSeconds == 150, true, `{jobId}: five cars, $315, 225 XP, 150 s`)
+		eq(Jobs[jobId].pay == sizes[1].pay and sizes[1].cars == 2 and sizes[1].level == 11, true, `{jobId}: its own pay is two cars'`)
+		eq(Jobs[jobId].unlockLevel, 11, `{jobId} from Level 11`)
+		eq(Jobs[jobId].skills.AutomotiveCare ~= nil, true, `{jobId}: Automotive Care`)
+	end
 	for jobId, pay in PAY do
 		eq(Jobs[jobId] and Jobs[jobId].pay, pay, `{jobId} pays ${pay}`)
 	end
@@ -771,7 +783,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	-- (Julie's approvals; tools/pay-xp/framework), 70 a minute counting 25 s for the call
 	local XP = {
 		MarketRestock = 205, KitchenSupply = 135, GarmentCollection = 205, TownHallDocuments = 170,
-		WarehouseSweep = 170, ForecourtWash = 240, ExteriorDetail = 225,
+		WarehouseSweep = 170, ForecourtWash = 240,
 	}
 	for jobId, xp in XP do
 		eq(Jobs[jobId].xp, xp, `{jobId}: {xp} XP`)
@@ -788,6 +800,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		ProduceRackSweep = 11, ProduceForecourtWash = 11, HarvestAisleSweep = 11, HarvestStripLeaves = 11,
 		SawyerForecourtLeaves = 11, JunctionForecourtLeaves = 11, TownHallSweep = 11,
 		TownHallForecourtLeaves = 11,
+		-- (Julie's playtest, 2026-12-20: 494d71c, 8d27bf1) the managers' lot details and Mr.
+		-- Delgado's contract details, priced by the framework
+		LotDetail = 11, ShowroomDetail = 11, ServiceDetail = 11, CollectionDetail = 11, FleetDetail = 11,
+		ContractDetail = 11,
 	}
 	-- Jobs built but pending Julie's approval of their pay and XP: none offered yet.
 	local PENDING = {}
@@ -801,7 +817,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			eq(job.unlockLevel, LEVEL[jobId], `{jobId}: Level {LEVEL[jobId]}`)
 		end
 	end
-	eq(n, 25, "25 Westbridge jobs: the inventory's 15, the yard, the lawn and checkpoint 1's 8")
+	eq(n, 31, "31 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8 and the six details")
 	eq(nPending, 0, "nothing pending")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
@@ -816,6 +832,12 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		WarehouseSweep = "FloorSweeping",
 		ForecourtWash = "PressureWashing",
 		ExteriorDetail = "CarWash",
+		LotDetail = "CarWash",
+		ShowroomDetail = "CarWash",
+		ServiceDetail = "CarWash",
+		CollectionDetail = "CarWash",
+		FleetDetail = "CarWash",
+		ContractDetail = "CarWash",
 		YardCleanup = "GroundsCleanup",
 		TownHallLawn = "GroundsMowing",
 	}
@@ -1157,7 +1179,7 @@ test("Level 11: Westbridge's welcome, then one introduction at a time; a missed 
 	end
 	eq(
 		table.concat(order, ","),
-		"Bennett,Ortiz,Sawyer,Hayes,Delgado,Becker,Dawson",
+		"Bennett,Ortiz,Sawyer,Hayes,Delgado,Becker,Dawson,Young+Quinn+Ellis+Jensen+Turner",
 		"Level 11's customers met, Mrs. Bennett first (L2), none blocked by a missed call"
 	)
 	eq(state.Intros.Collins, nil, "the sender isn't the one introduced")
@@ -1420,7 +1442,7 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	table.insert(ctx.recent, 1, { jobId = "T", npcId = "t" })
 	eq(share(three, ctx, is("A")) > 0, true, "once the first of the three is 10 calls back")
 	ctx.recent = {}
-	eq(Calls.SESSION_CALLS_KEPT, 9, "CallService keeps the last 9 calls")
+	eq(Calls.SESSION_CALLS_KEPT, 16, "CallService keeps the last 16 calls (10 minutes at the quickest)")
 	local csrc = require("@lune/fs").readFile("src/server/Services/CallService.luau")
 	eq(csrc:find("rung = s.rung,", 1, true) ~= nil, true, "CallService passes the session's rings")
 	-- the customer balance: Mr. Collins with 5 jobs is held to twice the average customer
@@ -1531,7 +1553,8 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	eq(Calls.mechanic("LawnMowing", Jobs.LawnMowing), "LawnMowing", "a Maplewood job")
 	-- CallService: the new rules from Level 11, Maplewood's as approved below it
 	local csrc = require("@lune/fs").readFile("src/server/Services/CallService.luau")
-	eq(csrc:find("if level >= Calls.RULES_FROM_LEVEL then", 1, true) ~= nil, true, "from Level 11")
+	eq(csrc:find("local rules = level >= Calls.RULES_FROM_LEVEL", 1, true) ~= nil, true, "from Level 11")
+	eq(csrc:find("\tif rules then\n\t\t-- (Level 11, L1) the rotation", 1, true) ~= nil, true, "the pick from Level 11")
 	eq(csrc:find("pick = Calls.pickCall(offers, {", 1, true) ~= nil, true, "Calls.pickCall")
 	eq(csrc:find("pick = Calls.pickOffer(offers, s.recentJobs", 1, true) ~= nil, true, "pickOffer below it")
 	eq(
@@ -1567,14 +1590,27 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	for _ in wbJobs do
 		nWB += 1
 	end
-	-- today's 8 and checkpoint 1's 8 (approved by Julie, 2026-12-20)
-	eq(nWB, 16, "16 Westbridge assignments at Level 11 today")
+	-- today's 8, checkpoint 1's 8 (approved by Julie, 2026-12-20), the five managers' lot details
+	-- and Mr. Delgado's contract details (her playtest, 2026-12-20)
+	eq(nWB, 22, "22 Westbridge assignments at Level 11 today")
 	math.randomseed(11)
 	local rand = math.random
 	local sessions, calls = 300, 50
 	local westbridge, total, allEight, repeats = 0, 0, 0, 0
 	local ringsIn: { [string]: number } = {} -- the sessions each Westbridge job rang in
 	local byCustomer: { [string]: number } = {}
+	-- (2026-12-20) a job several customers offer (the managers' lot details) shares one job's
+	-- chance, so the jobs are what all ring; each of those customers is checked on their own
+	local wbJobIds: { [string]: number } = {}
+	for key in wbJobs do
+		local jobId = Calls.familyOf(string.split(key, "|")[2])
+		wbJobIds[jobId] = (wbJobIds[jobId] or 0) + 1
+	end
+	local nJobIds = 0
+	for _ in wbJobIds do
+		nJobIds += 1
+	end
+	local jobRingsIn: { [string]: number } = {}
 	for _ = 1, sessions do
 		local done: { [string]: number } = {}
 		local recent, finishedAt, count = {}, {}, 0
@@ -1630,11 +1666,15 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 				finishedAt[key] = count
 			end
 		end
-		local n = 0
-		for _ in rung do
-			n += 1
+		local n, rungJob = 0, {}
+		for key in rung do
+			rungJob[Calls.familyOf(string.split(key, "|")[2])] = true
 		end
-		if n == nWB then
+		for jobId in rungJob do
+			n += 1
+			jobRingsIn[jobId] = (jobRingsIn[jobId] or 0) + 1
+		end
+		if n == nJobIds then
 			allEight += 1
 		end
 		for key in wbJobs do
@@ -1647,12 +1687,23 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	eq(repeats, 0, "never the same assignment twice in a row")
 	eq(wbShare > 0.67 and wbShare < 0.73, true, `Westbridge {math.floor(wbShare * 1000) / 10}% of calls`)
 	-- (2026-12-20) with checkpoint 1's 8, all 16 together rang in 187 of 300 sessions until the
-	-- session's rotation (Calls.SESSION_RING_WEIGHT, Calls.CUSTOMER_IN_CALLS); now about 285
-	eq(allEight / sessions >= 0.9, true, `all {nWB} ring in a 50-call session: {allEight} of {sessions}`)
+	-- session's rotation (Calls.SESSION_RING_WEIGHT, Calls.CUSTOMER_IN_CALLS); then about 285. With
+	-- the five managers and Mr. Delgado's contract details (Julie's playtest, 2026-12-20), 18 jobs
+	-- from 16 customers share the 35 or so Westbridge calls of a session, and the customer balance
+	-- gives Mrs. Bennett's four jobs a little less each (about 90% of sessions): all 18 together in
+	-- about half of them
+	eq(allEight / sessions >= 0.45, true, `all {nJobIds} jobs ring in a 50-call session: {allEight} of {sessions}`)
 	-- and each on its own, which still holds as the inventory grows
+	for jobId in wbJobIds do
+		local share = (jobRingsIn[jobId] or 0) / sessions
+		eq(share >= 0.85, true, `{jobId} rings in {math.floor(share * 1000) / 10}% of 50-call sessions`)
+	end
+	-- each customer's own: in 9 of 10 sessions, or for a job five customers share (a lot detail),
+	-- in about one in four
 	for key in wbJobs do
 		local share = (ringsIn[key] or 0) / sessions
-		eq(share >= 0.9, true, `{key} rings in {math.floor(share * 1000) / 10}% of 50-call sessions`)
+		local shared = wbJobIds[Calls.familyOf(string.split(key, "|")[2])] > 1
+		eq(share >= (if shared then 0.2 else 0.85), true, `{key} rings in {math.floor(share * 1000) / 10}% of 50-call sessions`)
 	end
 	local top, topShare = "", 0
 	for npcId, n in byCustomer do
@@ -1663,9 +1714,9 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	eq(topShare < 0.2, true, `the busiest customer, {top}, {math.floor(topShare * 1000) / 10}%`)
 	print(
 		string.format(
-			"    L1 at Level 11: Westbridge %.1f%%, all %d in %d of %d sessions, busiest %s %.1f%%, Mr. Collins %.1f%%",
+			"    L1 at Level 11: Westbridge %.1f%%, all %d jobs in %d of %d sessions, busiest %s %.1f%%, Mr. Collins %.1f%%",
 			wbShare * 100,
-			nWB,
+			nJobIds,
 			allEight,
 			sessions,
 			top,
@@ -3192,7 +3243,7 @@ test("the 17 customers", function()
 		eq(npc.address ~= "Maplewood Apts 1A", true, `{id} isn't in the player's studio`)
 	end
 	eq(count, 17, "17 customers in Maplewood")
-	eq(westbridge, 11, "(Level 11) and 11 in Westbridge")
+	eq(westbridge, 16, "(Level 11) and 16 in Westbridge (the Motor Row managers since 2026-12-20)")
 	eq(kinds.Homeowner, 8, "8 homeowners")
 	eq(kinds.Apartment, 3, "3 apartment residents")
 	eq(kinds.Business, 4, "4 business owners")
@@ -3482,9 +3533,20 @@ test("calls vary", function()
 		end
 		members[family] = (members[family] or 0) + 1
 	end
+	-- (2026-12-20) a family's calls together; a member of a big family (the five Motor Row details
+	-- share one, about 50 calls each here) at least half its part, as chance spreads them
+	local byFamily = {}
+	for jobId, n in byJob do
+		local family = Calls.familyOf(jobId)
+		byFamily[family] = (byFamily[family] or 0) + n
+	end
+	for family, n in byFamily do
+		eq(n > CALLS / families * 0.75, true, `{family} comes up often enough`)
+	end
 	for _, offer in offers do
-		local share = CALLS / families / members[Calls.familyOf(offer.jobId)]
-		eq((byJob[offer.jobId] or 0) > share * 0.75, true, `{offer.jobId} comes up often enough`)
+		local size = members[Calls.familyOf(offer.jobId)]
+		local share = CALLS / families / size
+		eq((byJob[offer.jobId] or 0) > share * (if size > 1 then 0.5 else 0.75), true, `{offer.jobId} comes up often enough`)
 		eq((byNpc[offer.npcId] or 0) > 20, true, `{offer.npcId} calls sometimes`)
 	end
 end)
@@ -10982,7 +11044,7 @@ test("course focus 10.2: about half of calls build the course's skill, the rest 
 	end
 	local service = require("@lune/fs").readFile("src/server/Services/CallService.luau")
 	eq(service:find("Calls.focusOffers(offers", 1, true) ~= nil, true, "the call picker uses it")
-	eq(service:find("share, s.lastCaller)", 1, true) ~= nil, true, "with the last caller")
+	eq(service:find("share, s.lastCaller, recent, now)", 1, true) ~= nil, true, "with the last caller")
 	eq(
 		service:find("local offers, fallback = CallService.offersFor(player, focus)", 1, true) ~= nil,
 		true,
@@ -14351,6 +14413,142 @@ do
 		scan("src")
 	end)
 end
+
+-- (Julie's Level 11 and 12 playtest, 2026-12-20) Gameplay's fixes: the repeat rule, the busy
+-- customer's trim, the panes in turn, the details' cars.
+test("playtest 2026-12-20, section 3: no customer three times in 10 minutes, nor the same job twice", function()
+	local offer = { npcId = "Delgado", jobId = "ExteriorDetail", siteId = "x" }
+	local other = { npcId = "Delgado", jobId = "ContractDetail", siteId = "y" }
+	eq(Calls.heldBack(offer, {}, 1000), false, "nothing rung yet")
+	local recent = { { npcId = "Delgado", jobId = "ExteriorDetail", at = 900 }, { npcId = "Ortiz", jobId = "ProduceRackSweep", at = 800 } }
+	eq(Calls.heldBack(offer, recent, 1000), true, "the last caller")
+	recent = { { npcId = "Ortiz", jobId = "ProduceRackSweep", at = 950 }, { npcId = "Delgado", jobId = "ExteriorDetail", at = 900 } }
+	eq(Calls.heldBack(offer, recent, 1000), true, "the same job within 10 minutes")
+	eq(Calls.heldBack(other, recent, 1000), false, "his other job: one call of his in 10 minutes")
+	eq(Calls.heldBack(offer, recent, 1000 + 600), false, "10 minutes on, the same job again")
+	recent = {
+		{ npcId = "Ortiz", jobId = "ProduceRackSweep", at = 990 },
+		{ npcId = "Delgado", jobId = "ContractDetail", at = 900 },
+		{ npcId = "Becker", jobId = "StorefrontWindows", at = 800 },
+		{ npcId = "Delgado", jobId = "ExteriorDetail", at = 700 },
+	}
+	eq(Calls.heldBack(offer, recent, 1000), true, "two of his in 10 minutes: no third")
+	eq(Calls.heldBack(offer, recent, 1301), false, "once the first is 10 minutes old")
+	eq(Calls.heldBack(other, recent, 1301), true, "but not the job he rang about 7 minutes ago")
+	eq(Calls.REPEAT_WINDOW_SECONDS == 600 and Calls.CUSTOMER_IN_WINDOW == 2 and Calls.ASSIGNMENT_IN_WINDOW == 1, true, "the window")
+	local cs = fs.readFile("src/server/Services/CallService.luau")
+	eq(cs:find("table.insert(s.calls, 1, { jobId = jobId, npcId = npcId, at = os.clock() })", 1, true) ~= nil, true, "each call's time is kept")
+	eq(cs:find("now = os.clock(),", 1, true) ~= nil, true, "the pick knows the time")
+end)
+
+test("playtest 2026-12-20, section 3: a busy customer's biggest shares are trimmed first", function()
+	-- three own jobs (a whole share each) and a shared one (an eighth), held to 1.5 in all
+	local out = Calls.trimTo({ 1, 1, 1, 0.125 }, { 1, 1, 1, 1 }, 1.5)
+	local total = 0
+	for _, w in out do
+		total += w
+	end
+	eq(math.abs(total - 1.5) < 1e-9, true, "they add up to the limit")
+	eq(out[4], 0.125, "the shared job keeps its share")
+	eq(math.abs(out[1] - (1.5 - 0.125) / 3) < 1e-9, true, "the own jobs share the rest")
+	-- the rotation's factors stay: a job rung less keeps more
+	out = Calls.trimTo({ 1, 1 }, { 2, 1 }, 1.5)
+	eq(math.abs(out[1] - 1) < 1e-9 and math.abs(out[2] - 0.5) < 1e-9, true, "the factors stay")
+end)
+
+test("playtest 2026-12-20, section 3: a building's panes in groups, taken in turn", function()
+	-- ten panes in a row, 1 apart, 20 spots each; 90 spots a job: groups of 4, 4 and 2 (left out)
+	local spots, distances = {}, {}
+	for i = 1, 10 do
+		spots[i], distances[i] = 20, i
+	end
+	local groups = Windows.groups(spots, distances, function(a, b)
+		return math.abs(a - b)
+	end, 90)
+	eq(#groups, 2, "two groups (the last, half the size, is left out)")
+	eq(table.concat(groups[1], ","), "1,2,3,4", "the front's first")
+	eq(table.concat(groups[2], ","), "5,6,7,8", "then the next ones")
+	eq(#Windows.groups({ 20, 20 }, { 1, 2 }, function(a, b)
+		return math.abs(a - b)
+	end, 90), 1, "a small building: one group, as before")
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find("site.turn = (site.turn or 0) + 1", 1, true) ~= nil, true, "each job takes the next group")
+	eq(js:find("rotatingSlots[key] = true", 1, true) ~= nil, true, "Mrs. Foster's two places take turns")
+end)
+
+test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Level 14)", function()
+	local Detailing = require("../src/shared/Config/Detailing")
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	eq(Detailing.carsFor(10), nil, "nothing below Level 11")
+	eq(Detailing.carsFor(11), 2, "2 at Level 11")
+	eq(Detailing.carsFor(12), 3, "3 at Level 12")
+	eq(Detailing.carsFor(13), 4, "4 at Level 13")
+	eq(Detailing.carsFor(14), 5, "5 at Level 14")
+	eq(Detailing.carsFor(30), 5, "5 is the cap")
+	local last = 0
+	for _, size in Detailing.sizes() do
+		local s = size.estimatedSeconds
+		eq(s >= 70 and s <= 300, true, `{size.cars} cars: {s} s, within the framework's 70 s to 5 minutes`)
+		eq(size.pay, math.floor(125 * s / 60 / 5 + 0.5) * 5, `{size.cars} cars: $125 a minute`)
+		eq(size.xp, math.floor(70 * (s + 25) / 60 * 1.1 / 5 + 0.5) * 5, `{size.cars} cars: the framework's XP`)
+		eq(size.pay > last, true, `{size.cars} cars pay more than fewer`)
+		eq(size.minSeconds < Detailing.measured(size.cars), true, `{size.cars} cars: a steady player never waits`)
+		last = size.pay
+		for _, jobId in { "ExteriorDetail", "LotDetail", "ShowroomDetail", "ServiceDetail", "CollectionDetail", "FleetDetail", "ContractDetail" } do
+			local pay, xp, seconds = DogWalks.terms(Jobs[jobId], size.cars)
+			eq(pay == size.pay and xp == size.xp and seconds == s, true, `{jobId}, {size.cars} cars: its terms`)
+			eq(Skills.awardFor(Jobs[jobId], size.cars).AutomotiveCare, size.skills.AutomotiveCare, `{jobId}, {size.cars} cars: its skill XP`)
+		end
+	end
+	-- every manager's lot, and the contract details on the companies that hired the Spa
+	local fleets = {}
+	for _, site in WorkSites.LIST do
+		if site.fleet then
+			fleets[`{site.address}|{site.jobId}`] = site.fleet
+			for _, business in site.fleet do
+				eq(Detailing.LOTS[business] ~= nil, true, `{business}'s lot is known`)
+			end
+		end
+	end
+	for id, npc in NPCs do
+		for _, jobId in npc.jobs do
+			if Jobs[jobId] and Jobs[jobId].carSizes then
+				eq(fleets[`{npc.address}|{jobId}`] ~= nil, true, `{id}'s {jobId} has its cars`)
+			end
+		end
+		for _, jobId in npc.jobs do
+			if Calls.familyOf(jobId) == "DealerDetails" then
+				local fleet = fleets[`{npc.address}|{jobId}`]
+				eq(fleet and #fleet == 1 and fleet[1] == npc.address, true, `{id}: their own lot`)
+			end
+		end
+	end
+	eq(table.concat(fleets["Precision Auto Spa|ContractDetail"], ","), table.concat(Detailing.CONTRACT_LOTS, ","), "the contract lots")
+	-- held when it rings, paid by the cars it took, shown on the card
+	local cs = fs.readFile("src/server/Services/CallService.luau")
+	eq(cs:find("local cars = JobService.chooseCars(", 1, true) ~= nil, true, "a detail's cars are held when it rings")
+	eq(cs:find("and JobService.carsReady(player, siteId)", 1, true) ~= nil, true, "offered only with cars free")
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find("elseif job.carModels and def.carSizes then #job.carModels", 1, true) ~= nil, true, "paid by its cars")
+	eq(js:find("positions, faces = layoutCarSpots(site, step, job.carModels)", 1, true) ~= nil, true, "every car's spots")
+	-- (Gameplay's Studio check, slot 12u, 2026-12-21) the spots go on the paint, never on a bigger
+	-- vehicle's invisible CabCollider or BedCollider; and a detail takes cars no detail had lately
+	eq(js:find("p.Transparency >= 0.99 or p.Name:find(\"Collider$\")", 1, true) ~= nil, true, "only what can be seen")
+	eq(js:find("detailedAt[car] = os.clock()", 1, true) ~= nil, true, "each detail's cars are noted")
+	eq(js:find("if not detailedLately(car) then", 1, true) ~= nil, true, "the first car is one not done lately")
+	eq(js:find("pendingCars[player] = nil -- (QA", 1, true) ~= nil, true, "a leaving player's held cars are let go")
+	eq(js:find("if site.car and fromSide > work.reach + work.ahead then", 1, true) ~= nil, true, "no roof spot out of reach")
+	local pc = fs.readFile("src/client/Controllers/PhoneController.luau")
+	eq(pc:find("elseif cars then `{job.displayName} · {cars} cars`", 1, true) ~= nil, true, "the card shows the cars")
+end)
+
+test("playtest 2026-12-20, section 4: nothing laid out under a vehicle or up on something", function()
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find("local SPOT_HEADROOM = 4.5", 1, true) ~= nil, true, "head height kept clear")
+	eq(js:find("d:GetAttribute(\"Vehicle\") ~= nil or (type(asset) == \"string\" and asset:find(\"Trailer\") ~= nil)", 1, true) ~= nil, true, "parked vehicles and trailers")
+	eq(js:find("and not underHidden(top.Position, near)", 1, true) ~= nil, true, "colliders that take no queries")
+	eq(js:find("down.RespectCanCollide = true", 1, true) ~= nil, true, "a piece goes down onto what a player walks on")
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

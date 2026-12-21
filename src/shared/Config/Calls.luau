@@ -40,6 +40,8 @@ export type CallInfo = {
 	pack: { string }?,
 	-- (Milestone 7A) A delivery route: how many packages (its pay goes by this, DogWalks.terms).
 	packages: number?,
+	-- (2026-12-20) A detail: how many cars (its pay goes by this too, Config/Detailing).
+	cars: number?,
 }
 
 export type CallState = {
@@ -65,6 +67,12 @@ Calls.FAMILIES = {
 	ThreadsRoute = "DeliveryRoutes",
 	HardwareRoute = "DeliveryRoutes",
 	MixedRoute = "DeliveryRoutes",
+	-- (Julie's playtest, 2026-12-20) the Motor Row managers' details (Config/Jobs)
+	LotDetail = "DealerDetails",
+	ShowroomDetail = "DealerDetails",
+	ServiceDetail = "DealerDetails",
+	CollectionDetail = "DealerDetails",
+	FleetDetail = "DealerDetails",
 } :: { [string]: string }
 
 function Calls.familyOf(jobId: string): string
@@ -381,8 +389,19 @@ Calls.NEVER_DONE_WEIGHT = 2 -- a job the player has never finished (the saved St
 Calls.SESSION_RING_WEIGHT = 0.35
 -- No customer more than `most` times in any `calls` calls in a row, while anyone else can call.
 Calls.CUSTOMER_IN_CALLS = { calls = 10, most = 3 }
--- How many of the session's calls CallService keeps for the pick (the longest of the rules above).
-Calls.SESSION_CALLS_KEPT = math.max(#Calls.RECENT_CALL_WEIGHTS, Calls.CUSTOMER_IN_CALLS.calls - 1)
+-- (Julie's Level 11 and 12 playtest, 2026-12-20, section 3: Mr. Delgado's Exterior Detail three
+-- times in about 10 minutes) The same rules by the clock too, for a quick player, whose 10 calls
+-- can take 10 minutes: in any REPEAT_WINDOW_SECONDS, one customer calls at most
+-- CUSTOMER_IN_WINDOW times and an assignment (a customer's job) rings at most ASSIGNMENT_IN_WINDOW
+-- times, while anyone else can call. A focus (a course or Preferred Work) keeps its share of
+-- calls, spread over its skill's customers: it narrows only to the ones these rules allow
+-- (Calls.focusOffers, Calls.heldBack).
+Calls.REPEAT_WINDOW_SECONDS = 600
+Calls.CUSTOMER_IN_WINDOW = 2
+Calls.ASSIGNMENT_IN_WINDOW = 1
+-- How many of the session's calls CallService keeps for the pick (the longest of the rules above;
+-- 16 covers the clock's 10 minutes at the quickest calls).
+Calls.SESSION_CALLS_KEPT = math.max(#Calls.RECENT_CALL_WEIGHTS, Calls.CUSTOMER_IN_CALLS.calls - 1, 16)
 -- The customer balance: within a district, no customer above this many times the average
 -- customer's chance (their own offers are scaled down to it).
 Calls.CUSTOMER_MAX = 2
@@ -425,13 +444,76 @@ function Calls.balanceLimit(byCustomer: { [string]: number }, most: number): num
 	return nil
 end
 
+-- (Section 9) A busy customer's chances cut to add up to `limit`, their biggest shares first.
+-- Each offer's chance is its share of the job-first pick (`bases`) times everything else the pick
+-- weighs (`factors`: the rotation, what was rung and finished, never done). The shares are capped
+-- at one level t, min(base, t), chosen so that the chances add up to `limit`; the factors stay, so
+-- the rotation still brings the jobs that haven't rung first. Returns the new chances, in order.
+function Calls.trimTo(bases: { number }, factors: { number }, limit: number): { number }
+	local order = {}
+	for k = 1, #bases do
+		order[k] = k
+	end
+	table.sort(order, function(a, b)
+		return bases[a] < bases[b]
+	end)
+	-- With the n smallest shares kept whole: below = what they add up to, above = the other
+	-- factors' total, so the chance at a level t is below + t × above.
+	local above = 0
+	for _, k in order do
+		above += factors[k]
+	end
+	local below, t = 0, nil
+	for _, k in order do
+		if above > 0 and below + above * bases[k] >= limit then
+			t = (limit - below) / above
+			break
+		end
+		below += factors[k] * bases[k]
+		above -= factors[k]
+	end
+	local out = {}
+	for k = 1, #bases do
+		out[k] = factors[k] * (if t then math.min(bases[k], t) else bases[k])
+	end
+	return out
+end
+
 -- Julie's split at Levels 11–12: Westbridge's share of calls, ramped by how many Westbridge jobs
 -- can ring now (with fewer than `rampJobs`, share × jobs ÷ rampJobs, so the first customer
 -- introduced doesn't get 70% of calls). If one side has nothing, the other gets the call.
 Calls.DISTRICT_SPLIT = { district = "Westbridge", share = 0.7, rampJobs = 4, fromLevel = 11, toLevel = 12 }
 
--- One call rung this session.
-export type Rung = { jobId: string, npcId: string }
+-- One call rung this session; `at`: os.clock() when it rang (CallService), for the rules by the clock.
+export type Rung = { jobId: string, npcId: string, at: number? }
+
+-- (Section 3) Is this customer's call held back by the repeat rules: the last caller, `most` of
+-- the last `calls` calls already theirs (Calls.CUSTOMER_IN_CALLS), or, by the clock (`now`, as
+-- os.clock()), too many of theirs or of this assignment in the last REPEAT_WINDOW_SECONDS. Each
+-- holds only while someone else can call: the pick and the focus fall back when nothing else can.
+function Calls.heldBack(offer: Offer, recent: { Rung }, now: number?): boolean
+	if recent[1] and recent[1].npcId == offer.npcId then
+		return true
+	end
+	local theirs, inWindow, sameInWindow = 0, 0, 0
+	for n, rung in recent do
+		if rung.npcId ~= offer.npcId then
+			continue
+		end
+		if n <= Calls.CUSTOMER_IN_CALLS.calls - 1 then
+			theirs += 1
+		end
+		if now and rung.at and now - rung.at < Calls.REPEAT_WINDOW_SECONDS then
+			inWindow += 1
+			if rung.jobId == offer.jobId then
+				sameInWindow += 1
+			end
+		end
+	end
+	return theirs >= Calls.CUSTOMER_IN_CALLS.most
+		or inWindow >= Calls.CUSTOMER_IN_WINDOW
+		or sameInWindow >= Calls.ASSIGNMENT_IN_WINDOW
+end
 
 -- What the pick needs to know about the session and the player.
 export type PickContext = {
@@ -445,6 +527,7 @@ export type PickContext = {
 	random: () -> number, -- a number in [0, 1)
 	-- the delivery cap (Calls.deliveryShareFor), within each district
 	cap: { share: number, isDelivery: (jobId: string) -> boolean }?,
+	now: number?, -- os.clock(), for the rules by the clock (Calls.heldBack); nil leaves them out
 }
 
 -- An assignment: a job at a customer.
@@ -497,10 +580,11 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 		fewest = math.min(fewest, ctx.rung and ctx.rung[Calls.familyOf(offer.jobId)] or 0)
 	end
 	local last = ctx.recent[1]
-	local weights, soft = {}, {}
+	local weights, soft, bases = {}, {}, {}
 	local total = 0
 	for i, offer in list do
 		local w = 1 / familySize[Calls.familyOf(offer.jobId)] / perJob[offer.jobId]
+		bases[i] = w
 		if ctx.done(offer.jobId) < 1 then
 			w *= Calls.NEVER_DONE_WEIGHT
 		end
@@ -529,14 +613,8 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 				break
 			end
 		end
-		local theirs = 0
-		for n = 1, math.min(#ctx.recent, Calls.CUSTOMER_IN_CALLS.calls - 1) do
-			if ctx.recent[n].npcId == offer.npcId then
-				theirs += 1
-			end
-		end
-		if theirs >= Calls.CUSTOMER_IN_CALLS.most then
-			w = 0
+		if Calls.heldBack(offer, ctx.recent, ctx.now) then
+			w = 0 -- (section 3) the last caller, 3 in 10 calls, and the rules by the clock
 		end
 		weights[i] = w
 		total += w
@@ -563,10 +641,28 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 		end
 		local limit = Calls.balanceLimit(byCustomer, Calls.CUSTOMER_MAX)
 		if limit then
+			-- (Julie's playtest, 2026-12-20, section 9: QA's "eligible but almost never offered") A
+			-- busy customer's biggest shares are trimmed first (Calls.trimTo), not every offer by the
+			-- same factor: a job they share with many customers (Mr. Collins's and Mrs. Foster's
+			-- pressure washing, an eighth of a share each) keeps its chance beside their own grounds
+			-- work, instead of falling 20 times below the same job elsewhere.
+			local theirs: { [string]: { number } } = {}
 			for _, i in members do
-				local own = byCustomer[list[i].npcId]
-				if own and own > limit then
-					weights[i] *= limit / own
+				local npcId = list[i].npcId
+				local own = byCustomer[npcId]
+				if own and own > limit and weights[i] > 0 then
+					theirs[npcId] = theirs[npcId] or {}
+					table.insert(theirs[npcId], i)
+				end
+			end
+			for _, idx in theirs do
+				local shares, factors = {}, {}
+				for k, i in idx do
+					shares[k] = bases[i]
+					factors[k] = weights[i] / bases[i]
+				end
+				for k, w in Calls.trimTo(shares, factors, limit) do
+					weights[idx[k]] = w
 				end
 			end
 		end
@@ -776,13 +872,19 @@ Calls.COURSE_FOCUS_SHARE = 0.5
 -- (QA's call variety run, 2026-12-20) Focus never makes the same customer call twice in a row: if
 -- everyone on the chosen side is `lastCallerId` (Mr. Delgado alone has Automotive Care work in
 -- Level 11's window), all offers stay, and the pick passes the last caller over as usual.
+-- (Julie's playtest, 2026-12-20, section 3) From Level 11 on, CallService also passes the session's
+-- calls (`recent`, newest first) and the clock (`now`): the side is kept only if one of its
+-- customers isn't held back (Calls.heldBack), so a focus can't bring one customer back three times
+-- in ten minutes. The focus's share is spread over its skill's other customers instead.
 function Calls.focusOffers(
 	offers: { Offer },
 	skill: string?,
 	jobs: { [string]: any },
 	roll: number,
 	share: number?,
-	lastCallerId: string?
+	lastCallerId: string?,
+	recent: { Rung }?,
+	now: number?
 ): { Offer }
 	if not skill then
 		return offers
@@ -801,6 +903,22 @@ function Calls.focusOffers(
 		return offers
 	end
 	local side = if roll < (share or Calls.COURSE_FOCUS_SHARE) then inSkill else other
+	if recent then
+		-- (Julie's playtest, 2026-12-20, section 3) the side is kept only with something on it that
+		-- isn't the last caller, isn't held back and isn't the job just rung (QA's "same job in the
+		-- 3 calls before"), so a focus spreads over the skill's jobs instead of one job's customers
+		local lastJob = recent[1] and recent[1].jobId
+		for _, offer in side do
+			if
+				offer.npcId ~= lastCallerId
+				and offer.jobId ~= lastJob
+				and not Calls.heldBack(offer, recent, now)
+			then
+				return side
+			end
+		end
+		return offers
+	end
 	if lastCallerId then
 		for _, offer in side do
 			if offer.npcId ~= lastCallerId then

@@ -38,6 +38,7 @@ local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Deliveries = require(ReplicatedStorage.Shared.Config.Deliveries)
+local Detailing = require(ReplicatedStorage.Shared.Config.Detailing)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
@@ -178,7 +179,17 @@ local function ring(
 	local line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
 		return rng:NextInteger(1, n)
 	end)
-	if not JobService.reserve(player, siteId, JobService.packHomes(pack)) then
+	-- (2026-12-20) a detail: its cars, by the player's level (Config/Detailing), held with the site
+	local hold = JobService.packHomes(pack)
+	local cars = JobService.chooseCars(
+		player,
+		siteId,
+		Detailing.carsFor(ProgressionService.getLevel(player)) or Detailing.CARS[1].cars
+	)
+	if cars then
+		hold = cars
+	end
+	if not JobService.reserve(player, siteId, hold) then
 		return
 	end
 	nextId += 1
@@ -193,6 +204,7 @@ local function ring(
 		isCallBack = if isCallBack then true else nil,
 		pack = pack,
 		packages = packages or packagesFor(player, jobId),
+		cars = if cars then #cars else nil,
 		line = line,
 	}
 	s.ringEnds = os.clock() + Calls.RING_SECONDS
@@ -205,7 +217,7 @@ local function ring(
 	s.callCount += 1
 	local family = Calls.familyOf(jobId)
 	s.rung[family] = (s.rung[family] or 0) + 1
-	table.insert(s.calls, 1, { jobId = jobId, npcId = npcId })
+	table.insert(s.calls, 1, { jobId = jobId, npcId = npcId, at = os.clock() })
 	while #s.calls > Calls.SESSION_CALLS_KEPT do
 		table.remove(s.calls)
 	end
@@ -283,6 +295,7 @@ local function available(player: Player, npcId: string, jobId: string): Calls.Of
 		and JobService.isFree(siteId, player)
 		and enoughDogs(player, npcId, jobId)
 		and (packagesFor(player, jobId) or 1) > 0
+		and JobService.carsReady(player, siteId)
 	then
 		return { jobId = jobId, npcId = npcId, siteId = siteId }
 	end
@@ -442,9 +455,14 @@ local function offerNext(player: Player, s: State)
 	end
 	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
 	-- it used to always be Mrs. Henderson's garden.
-	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share, s.lastCaller)
-	-- (Level 11) from Westbridge on, deliveries together are at most a share of calls
+	-- (Julie's playtest, 2026-12-20, section 3) from Level 11 on, focus narrows only to customers
+	-- the repeat rules allow (Calls.heldBack)
 	local level = ProgressionService.getLevel(player)
+	local rules = level >= Calls.RULES_FROM_LEVEL
+	local recent = if rules then s.calls else nil
+	local now = os.clock()
+	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share, s.lastCaller, recent, now)
+	-- (Level 11) from Westbridge on, deliveries together are at most a share of calls
 	local deliveryShare = Calls.deliveryShareFor(level)
 	local cap = if deliveryShare
 		then {
@@ -455,7 +473,7 @@ local function offerNext(player: Player, s: State)
 		}
 		else nil
 	local pick
-	if level >= Calls.RULES_FROM_LEVEL then
+	if rules then
 		-- (Level 11, L1) the rotation, the customer balance and Julie's district split
 		local byJob = data and data.Stats and data.Stats.ByJob or {}
 		local finished = {}
@@ -481,6 +499,7 @@ local function offerNext(player: Player, s: State)
 				return rng:NextNumber()
 			end,
 			cap = cap,
+			now = os.clock(),
 		})
 	else
 		pick = Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
@@ -518,7 +537,12 @@ function CallService.ringJob(player: Player, jobId: string, onlyNpc: string?): b
 	for n = 1, #ids do
 		local npcId = ids[(last + n - 1) % #ids + 1]
 		local siteId = JobService.siteFor(npcId, jobId, player)
-		if siteId and JobService.isFree(siteId, player) and enoughDogs(player, npcId, jobId) then
+		if
+			siteId
+			and JobService.isFree(siteId, player)
+			and enoughDogs(player, npcId, jobId)
+			and JobService.carsReady(player, siteId)
+		then
 			ring(player, s, npcId, jobId, siteId, false, packages)
 			return true
 		end
@@ -586,6 +610,7 @@ local function callBack(player: Player, s: State, callId: string)
 				)
 				and ProgressionService.getLevel(player) >= Jobs[call.jobId].unlockLevel
 				and (packagesFor(player, call.jobId) or 1) > 0
+				and JobService.carsReady(player, siteId)
 			then
 				call.calledBack = true
 				ring(player, s, call.npcId, call.jobId, siteId, true)

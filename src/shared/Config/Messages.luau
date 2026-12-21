@@ -117,6 +117,8 @@ Messages.PLACES = {
 	TownHall = { name = "Westbridge Town Hall", at = { -142.5, 2.6, -478.15 }, radius = 10 },
 	TravelCenter = { name = "the Westbridge Travel Center", at = { 539.5, 0.2, -543 }, radius = 16 },
 	AutoSpa = { name = "Precision Auto Spa", at = { 654, 0.25, -516 }, radius = 12 },
+	-- (2026-12-20) Motor Row's first lot from Gateway Drive: its drive (tools/westbridge-build/EconomyMotors)
+	EconomyMotors = { name = "Economy Motors", at = { 321, 0.2, -460 }, radius = 14 },
 } :: { [string]: Place }
 
 -- What a message's one button can do:

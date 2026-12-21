@@ -1,0 +1,131 @@
+--!strict
+-- Detailing at Motor Row (Julie's Level 11 and 12 playtest, 2026-12-20): a call details several
+-- cars, more as the player's level grows, instead of one car for a big pay.
+--   * d291fdf: "they should really be cleaning about 3 to 4 cars so we can make this a level thing
+--     2 cars lower pay lower xp level 11, 3 cars level 12, 4 cars level 13 and so on probably cap
+--     at 5 cars". Levels 13 and 14 are written in now; they're offered once the game has them
+--     (Config/Levels.MAX_LEVEL is still 12).
+--   * 494d71c: more Automotive Care work from the other car companies: each Motor Row business's
+--     manager has their own lot detailed (Jobs.LotDetail).
+--   * 8d27bf1: "it could be the auto spas job they were hired by the companies": Mr. Delgado's
+--     contract details take cars at the companies that hired Precision Auto Spa
+--     (Jobs.ContractDetail).
+--   * dd8e71b: "maplewood stays the same" (the Car Wash isn't touched) and "each place does not
+--     have to have 5 cars in it. it could be 2 here and 3 there": a job's cars can be on more than
+--     one of the business's spots, or on more than one company's lot.
+-- The cars are the ones parked there (from the vehicle library, `Vehicle` attribute), taken in
+-- turn (JobService), so the same car isn't the one detailed every time.
+
+local Detailing = {}
+
+-- How many cars a call details, from the player's level: the most their level has reached.
+Detailing.CARS = {
+	{ level = 11, cars = 2 },
+	{ level = 12, cars = 3 },
+	{ level = 13, cars = 4 },
+	{ level = 14, cars = 5 },
+}
+Detailing.MAX_CARS = 5
+
+function Detailing.carsFor(level: number): number?
+	local best: number? = nil
+	for _, size in Detailing.CARS do
+		if level >= size.level then
+			best = size.cars
+		end
+	end
+	return best
+end
+
+-- Where each business's cars are parked: the folder of Workspace its builder puts them in
+-- (tools/westbridge-build). A lot detail takes its cars from its own address's; a contract detail
+-- (Mr. Delgado) from the companies that hired the Spa.
+Detailing.LOTS = {
+	["Precision Auto Spa"] = { "Westbridge", "MotorRow", "AutoSpa", "Vehicles" },
+	["Economy Motors"] = { "Westbridge", "MotorRow", "EconomyMotors", "Vehicles" },
+	["Premier Automotive"] = { "Westbridge", "MotorRow", "PremierAutomotive", "Vehicles" },
+	["Westbridge Auto Service"] = { "Westbridge", "MotorRow", "AutoService", "Vehicles" },
+	["Motor Row Collision & Recovery"] = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+	["Westbridge Commercial Motors"] = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+}
+Detailing.CONTRACT_LOTS = {
+	"Economy Motors",
+	"Premier Automotive",
+	"Westbridge Auto Service",
+	"Motor Row Collision & Recovery",
+	"Westbridge Commercial Motors",
+}
+
+-- Which parked vehicles can be detailed: cars, SUVs, pickups and vans, not the tow trucks or the
+-- big trucks on show (longer or taller than these, in studs), and only with room to work all
+-- round them on the floor beside them (JobService: not on a lift, a rack or in the wash tunnel).
+Detailing.MAX_LENGTH = 24
+Detailing.MAX_HEIGHT = 9.5
+Detailing.NOT_KINDS = { "tow truck" } -- (a business's own working vehicles; matched in `Vehicle`)
+
+-- The measured time (game time, 2026-12-20), a steady player's:
+--   * one car's soap, rinse and polish: 29 s on the SUV in the Spa's bay 1 (20 spots a step, the
+--     spot model of slot 12h), 21 s on a sedan (14 a step); 25 s across the lots' sedans and SUVs;
+--   * the next car: three passes between neighbouring cars (soap all, rinse all, polish all) and
+--     the bucket by the first, about 6 s a car more.
+-- To the nearest 15 s, and never under the framework's 70 s. A new player (finding the cars among
+-- the others on a lot, a second pass for missed spots) takes about 1.4 times as long, plus 15 s
+-- the first time on a lot (NEW_PLAYER): shown in the report, not used for the pay.
+Detailing.CAR_SECONDS = 25
+Detailing.NEXT_CAR_SECONDS = 6
+Detailing.NEW_PLAYER = { scale = 1.4, first = 15 }
+Detailing.MIN_SECONDS_PER_CAR = 15 -- the server's minimum, half a car's work (so a steady player never waits)
+
+-- The framework (docs/gameplay/PAY_XP_FRAMEWORK.md, tools/pay-xp/framework.luau): $125 a measured
+-- minute; 70 XP a minute of the job and its 25 s call, +10% for its three steps. Skill XP keeps
+-- the Exterior Detail's approved rate (125 Automotive Care and 10 Customer Service for its 150 s).
+local PAY_RATE, XP_RATE, CALL_SECONDS, STEPS_FACTOR = 125, 70, 25, 1.1
+local function r5(x: number): number
+	return math.floor(x / 5 + 0.5) * 5
+end
+local function r15(x: number): number
+	return math.floor(x / 15 + 0.5) * 15
+end
+
+export type CarSize = {
+	cars: number,
+	level: number,
+	pay: number,
+	xp: number,
+	estimatedSeconds: number,
+	minSeconds: number,
+	skills: { [string]: number },
+}
+
+function Detailing.measured(cars: number): number
+	return Detailing.CAR_SECONDS * cars + Detailing.NEXT_CAR_SECONDS * (cars - 1)
+end
+
+function Detailing.newPlayer(cars: number): number
+	return math.floor(
+		Detailing.measured(cars) * Detailing.NEW_PLAYER.scale + Detailing.NEW_PLAYER.first + 0.5
+	)
+end
+
+-- Every size's pay, XP, time and skills, from the framework.
+function Detailing.sizes(): { CarSize }
+	local out = {}
+	for _, size in Detailing.CARS do
+		local seconds = math.max(70, r15(Detailing.measured(size.cars)))
+		table.insert(out, {
+			cars = size.cars,
+			level = size.level,
+			pay = r5(PAY_RATE * seconds / 60),
+			xp = r5(XP_RATE * (seconds + CALL_SECONDS) / 60 * STEPS_FACTOR),
+			estimatedSeconds = seconds,
+			minSeconds = Detailing.MIN_SECONDS_PER_CAR * size.cars,
+			skills = {
+				AutomotiveCare = r5(125 * seconds / 150),
+				CustomerService = math.max(5, r5(10 * seconds / 150)),
+			},
+		})
+	end
+	return out
+end
+
+return Detailing

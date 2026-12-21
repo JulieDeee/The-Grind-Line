@@ -1187,7 +1187,8 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Precision Auto Spa, Motor Row",
 		personality = "Owner of Precision Auto Spa; a perfectionist about cars, quick to praise good work.",
-		jobs = { "ExteriorDetail" },
+		-- (Julie's playtest, 2026-12-20, 8d27bf1) and the companies' cars the Spa was hired for
+		jobs = { "ExteriorDetail", "ContractDetail" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1201,11 +1202,192 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			regular = {
 				"It's Mr. Delgado. Only you get my best customers' cars. {need}",
-				"Mr. Delgado here. A car's waiting, and it deserves you. {need}",
+				"Mr. Delgado here. The cars are waiting, and they deserve you. {need}",
 			},
 		},
 		needs = {
-			ExteriorDetail = { "A customer's car is in detailing bay 1 for a wash, rinse and polish." },
+			-- (section 3) the Spa's cars in turn, not always the one in bay 1
+			ExteriorDetail = {
+				"Customers' cars are waiting at the Spa for a wash, rinse and polish.",
+				"The Spa's busy today, and these cars need a wash, rinse and polish.",
+			},
+			ContractDetail = {
+				"The companies on Motor Row hired the Spa, and their cars need detailing on their lots.",
+				"A contract job: cars on the other lots need a wash, rinse and polish.",
+			},
+		},
+	},
+	-- (Julie's playtest, 2026-12-20, 494d71c) The Motor Row managers: each has the cars on their own
+	-- lot detailed (Jobs.LotDetail, Config/Detailing). Their portraits are approved and uploaded
+	-- (docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md, Part 1).
+	Young = {
+		id = "Young",
+		displayName = "Ms. Young",
+		portrait = "rbxassetid://82442032755975",
+		kind = "Business",
+		address = "Economy Motors",
+		district = "Westbridge",
+		area = "MotorRow",
+		place = "Economy Motors, Motor Row",
+		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
+		jobs = { "LotDetail" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi! Ms. Young at Economy Motors. Mr. Delgado says you're the one for {work}. {need}",
+				"Ms. Young here, Economy Motors! Could you help with {work}? {need}",
+			},
+			returning = {
+				"Ms. Young again! Buyers keep asking who did {last}. {need}",
+				"It's Ms. Young. {last} helped us close two deals. {need}",
+			},
+			regular = {
+				"Ms. Young here, my favourite detailer! {need}",
+				"It's Ms. Young. Another busy day on the lot. {need}",
+			},
+		},
+		needs = {
+			LotDetail = {
+				"We've got buyers coming at noon, and the cars on the lot need detailing.",
+				"Some cars on the lot are dusty from the road. They need a wash, rinse and polish.",
+			},
+		},
+	},
+	Quinn = {
+		id = "Quinn",
+		displayName = "Mr. Quinn",
+		portrait = "rbxassetid://109447044813972",
+		kind = "Business",
+		address = "Premier Automotive",
+		district = "Westbridge",
+		area = "MotorRow",
+		place = "Premier Automotive, Motor Row",
+		personality = "General manager of Premier Automotive; polished, courteous and quietly exacting about presentation.",
+		jobs = { "ShowroomDetail" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Good afternoon. Mr. Quinn, Premier Automotive. Mr. Delgado recommends you for {work}. {need}",
+				"Mr. Quinn at Premier Automotive. I'd appreciate your help with {work}. {need}",
+			},
+			returning = {
+				"Mr. Quinn again. {last} was immaculate. Thank you. {need}",
+				"Mr. Quinn. Our clients noticed {last}. {need}",
+			},
+			regular = {
+				"Mr. Quinn here. Only your work will do for our showroom. {need}",
+				"Mr. Quinn. There's a handover this afternoon, and everything must be perfect. {need}",
+			},
+		},
+		needs = {
+			ShowroomDetail = {
+				"Our cars on show must be spotless before this afternoon's handover.",
+				"The display cars need a careful wash, rinse and polish.",
+			},
+		},
+	},
+	Ellis = {
+		id = "Ellis",
+		displayName = "Mr. Ellis",
+		portrait = "rbxassetid://134633640979494",
+		kind = "Business",
+		address = "Westbridge Auto Service",
+		district = "Westbridge",
+		area = "MotorRow",
+		place = "Westbridge Auto Service, Motor Row",
+		personality = "Service manager at Westbridge Auto Service; old-school and friendly, knows every regular by their car, chatty and never hurried.",
+		jobs = { "ServiceDetail" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Morning! Mr. Ellis at Westbridge Auto Service. Mr. Delgado tells me you're handy with {work}. {need}",
+				"Mr. Ellis here, Westbridge Auto Service. Got time for {work}? {need}",
+			},
+			returning = {
+				"Mr. Ellis again! My regulars are still talking about {last}. {need}",
+				"It's Mr. Ellis. {last} was a fine job. {need}",
+			},
+			regular = {
+				"Mr. Ellis here. The coffee's on when you get here. {need}",
+				"It's Mr. Ellis. You know the drill by now. {need}",
+			},
+		},
+		needs = {
+			ServiceDetail = {
+				"Some customers' cars are ready to go home, and they should go home clean.",
+				"The cars waiting in the yard could use a proper wash before their owners collect them.",
+			},
+		},
+	},
+	Jensen = {
+		id = "Jensen",
+		displayName = "Ms. Jensen",
+		portrait = "rbxassetid://71035559657058",
+		kind = "Business",
+		address = "Motor Row Collision & Recovery",
+		district = "Westbridge",
+		area = "MotorRow",
+		place = "Motor Row Collision & Recovery",
+		personality = "Shop manager at Motor Row Collision & Recovery; calm under pressure, runs the tow dispatch and the paint booth, precise and quick.",
+		jobs = { "CollectionDetail" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Ms. Jensen, Motor Row Collision & Recovery. Mr. Delgado gave me your name for {work}. {need}",
+				"Ms. Jensen at Collision & Recovery. Can you take on {work}? {need}",
+			},
+			returning = {
+				"Ms. Jensen again. {last} was exactly right. {need}",
+				"It's Ms. Jensen. Good work on {last}. {need}",
+			},
+			regular = {
+				"Ms. Jensen here. A tow's due in soon, so let's be quick. {need}",
+				"It's Ms. Jensen. I know I can count on you. {need}",
+			},
+		},
+		needs = {
+			CollectionDetail = {
+				"Some repaired cars go home today and need a wash, rinse and polish first.",
+				"The yard's full, and the cars that are done need cleaning before they're collected.",
+			},
+		},
+	},
+	Turner = {
+		id = "Turner",
+		displayName = "Mr. Turner",
+		portrait = "rbxassetid://90733150110668",
+		kind = "Business",
+		address = "Westbridge Commercial Motors",
+		district = "Westbridge",
+		area = "MotorRow",
+		place = "Westbridge Commercial Motors, Motor Row",
+		personality = "General manager of Westbridge Commercial Motors; a former fleet mechanic who knows trucks inside out, practical and plain-spoken.",
+		jobs = { "FleetDetail" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Mr. Turner, Westbridge Commercial Motors. Mr. Delgado says you're good with {work}. {need}",
+				"Mr. Turner here, Commercial Motors. I could use a hand with {work}. {need}",
+			},
+			returning = {
+				"Mr. Turner again. {last} came up nicely. {need}",
+				"It's Mr. Turner. My buyers liked {last}. {need}",
+			},
+			regular = {
+				"Mr. Turner here. Same as last time, if you don't mind. {need}",
+				"It's Mr. Turner. Nobody else touches my lot. {need}",
+			},
+		},
+		needs = {
+			FleetDetail = {
+				"The vehicles on show are dusty, and a fleet buyer is coming by.",
+				"The vehicles on the lot need a wash, rinse and polish before the weekend.",
+			},
 		},
 	},
 }
