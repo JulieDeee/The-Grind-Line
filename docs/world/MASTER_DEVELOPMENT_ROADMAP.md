@@ -714,7 +714,7 @@ the office windows (they're architecture).
 **Icon packs: Julie confirmed the 10 new packs' prices (2026-12-20, sent by her to UI/UX & Phone).**
 - **Her table, verbatim:** Holo Wave, Robux, 10 · Comic Rush, Free · Emerald Empire, Robux, 20 · Arctic Frost, game cash, $400 · Matcha Mood, Free · Heavy Duty, game cash, $500 · Heritage Club, Robux, 15 · Sunset Boulevard, game cash, $300 · Moonlight Club, Robux, 10 · Blueprint, game cash, $500. The same as her first list in [ICON_PACKS.md](../gameplay/ICON_PACKS.md).
 - **Next (UI/UX & Phone):** upload the 110 icons (11 a pack, no gears) in a Studio turn, then the 10 packs in Config/IconPacks with tests. The free and cash packs work once the shop screen exists; the 4 Robux packs show "coming soon".
-- **Not yet approved:** creating developer products for the 4 new Robux packs (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire). Her approval of the first five named them as products to create; these wait for the same.
+- **Creating developer products for the 4 new Robux packs** (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire): Julie, asked, said **"Not yet"** (2026-12-20). They show "coming soon" until she approves them.
 - **The first five products:** UI/UX & Phone could make them from a second Studio window. Julie chose to wait until she knows which experience is published; it's on section 12's pre-launch checklist.
 
 **Julie's Level 11 and 12 live playtest (2026-12-20): variety, repeats, reachable work, signs.**
@@ -2109,8 +2109,8 @@ or confirmed by Executive Development before the public launch:
   testing; `IconPacks.ROBUX_ON_SALE` goes on only after Julie approves that testing. UI/UX & Phone.
   - **Icon packs:** the five approved products: Neon Nights, Cosmic Dreams and Midnight Carbon at 10
     Robux, Rose Gold Society at 15, Royal Prestige at 20 ([ICON_PACKS.md](../gameplay/ICON_PACKS.md)).
-    The four new Robux packs (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire) join them only
-    if Julie approves creating their products.
+    The four new Robux packs (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire): Julie,
+    2026-12-20, "Not yet" to creating their products; they join this list only when she approves them.
   - **Wallpapers:** the 27 Robux wallpaper products already exist in The Grind Line, at 10 Robux and
     on sale ([WALLPAPER_PROMPTS.md](../gameplay/WALLPAPER_PROMPTS.md)). If Grind Line Test becomes
     the published one, all 27 are made again there, with new ids in Config/Wallpapers, and the old
