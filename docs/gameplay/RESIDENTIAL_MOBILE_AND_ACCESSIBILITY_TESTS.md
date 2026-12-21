@@ -128,8 +128,9 @@ collide:
 Nothing in the game opens them, so nobody gets in, owner or not (Residential agrees).
 - **Residential's 12g walk:** a probe set townhome 1's Door.Front slab to CanCollide false and
   Transparency 0.6, in the Play only.
-- **From 12t:** QA's Plays use the owner-only test entry instead (section 5). It shows for any
-  player in a Studio Play. Until then, a probe does the same as Residential's, in the Play only.
+- **From 12t:** QA's Plays use the owner-only test entry instead (section 5). Studio's account is
+  the owner, so it shows in a one-player Studio Play. Until then, a probe does the same as
+  Residential's, in the Play only.
 - **Left shut, outside the routes:**
   - the flats' balcony doors (two glazed leaves). The balconies are outside only for now;
   - the bike room's door (`Door.BikeRoom`). It's a shared space with no use yet, so it waits until
@@ -276,11 +277,16 @@ For Executive Development to give Julie once.
 
 **What it is** (Executive Development and Residential, 2026-12-20):
 - **A client piece only:** no remote, no saved data, nothing on the Player.
-- **Who sees it:**
-  - on Grind Line Test, only the game's owner, checked against the game's own creator
-    (`game.CreatorId`);
-  - in a Studio Play, any player;
-  - no user id or name is written anywhere.
+- **Who sees it:** only the game's owner, on Grind Line Test, and the same in Studio. No user id or
+  name is written anywhere.
+- **The gate** is a plain function:
+  `HomeTestEntry.allowed(placeId, creatorType, creatorId, userId)`.
+  - It's true only when all of these hold: the place is Grind Line Test, the game is owned by a
+    user, the creator id is above 0, and the player is that creator.
+  - `Start` calls it with the game's own values and does nothing else unless it's true.
+  - There's no Studio or group fallback (Executive Development's rule).
+  - The place id is the same named constant that DriveTestService and TesterSaveService already
+    use.
 - **The doors:** a prompt reading **Open**, object **"Test entry"**, on four doors: townhome 1's front
   and back doors, block A's entrance, and flat A2's door.
   - The front and back doors swing open on the owner's screen only.
@@ -292,10 +298,29 @@ For Executive Development to give Julie once.
 **Read in Studio's place, read only** (2026-12-20):
 - The place belongs to a user, not a group, so `game.CreatorId` is a user's id. A group-owned place
   would make the check fail closed for everyone.
-- Studio's account is that owner. As designed, the prompts show for any player in a Studio Play
-  anyway.
-- So a Studio Play can't show a non-owner being refused. That part is checked in the code, and in
-  Studio's two-player test only as "one player's open door doesn't reach the other".
+- Studio's account is that owner, so the prompts show in QA's and Residential's own Studio Plays.
+- Studio's two-player test players aren't the owner, so they get no prompts. A non-owner's refusal
+  can be seen in Studio there, or by calling the gate in a Play.
+
+**Residential's draft, read by QA** (`HomeTestEntry.draft.luau` in the shared notes, sha1 0de9449d,
+2026-12-20). It matches the design:
+- **The gate:** a non-owner, an unpublished copy (place 0), the live game and a group-owned place all
+  give false.
+- **It only runs on the player's own screen:** it moves, hides or un-collides the door pieces there,
+  and writes nothing to the server.
+- **The four targets** are all found in Studio's place, by the names and tags the draft looks for
+  (read only, 2026-12-20). Each front door has one `Door.Front`. Block A carries its `ApartmentBlock`
+  tag.
+
+**To see in the Play,** because only a Play shows them:
+- **The front doors** swing round their Hinge the way DoorService's doors do. Townhome 1's must go
+  into the hall and flat A2's into the flat, clear of the opening.
+- **The back door's** Leaf, Glass and Handle swing round a pivot worked out from the Threshold.
+  - The leaf must go into the kitchen, not through the wall or the counter.
+  - The Trim and the Threshold stay solid: the character must step over the threshold without
+    catching or jumping.
+- **The entrance:** the whole glass sheet and the whole frame go clear, sidelights and transom
+  included. That's fine for a test entry, but it's not a door swinging.
 
 **Pass lines, all before the save.** Each is marked "verified in Studio" or "by reading the code".
 
@@ -307,18 +332,18 @@ For Executive Development to give Julie once.
    - she can walk both part B routes;
    - nothing else changes on her screen: the other homes' doors (townhomes 2 to 4, flats A1 and A3
      to A5), the balcony doors and the bike room still block her, and no other home's interior shows.
-2. **The doors still block a non-owner** (by reading the code; a Studio Play shows the prompts to
-   anyone, as designed):
-   - outside Studio, the prompts are made only when the player is the game's creator, on Grind Line
-     Test;
-   - a non-owner gets no prompt at all, so there's nothing to open;
-   - if the check is written as a function of its inputs (Studio or not, the place, the player, the
-     creator), it's also called in a Play with a non-owner outside Studio, and gives no entry.
+2. **The doors still block a non-owner:**
+   - **In a Play:** the client requires the module and calls `allowed` four times: with another
+     user id, with place 0, with a group creator type, and with the game's own values. Only true or
+     false is printed, never an id. The first three are false; the last is true for the owner.
+   - **Before opening:** the owner walks into each of the four doors first, and is stopped.
+   - **In Studio's two-player test,** if a turn can have one: neither player is the owner, so
+     neither gets a prompt, and both are stopped at all four doors.
+   - **By reading the code:** a non-owner gets no prompt at all, so there's nothing to open.
 3. **Nothing changes for anyone else:**
-   - in Studio's two-player test, if a turn can have one: Player1 opens all four, and Player2 still
-     sees them shut and is stopped at each;
-   - on the server, throughout the owner's walk, every door piece still collides, and its look,
-     tags and attributes are unchanged;
+   - on the server, throughout the owner's walk, every door piece still collides, stands where it
+     did, and keeps its look, tags and attributes. So every other screen, which takes the doors from
+     the server, still has them shut;
    - by reading the code: it's a client piece only. There's no remote, no saved data and nothing on
      the Player. Nothing the owner does replicates, so every other screen keeps the doors shut and
      the blinds drawn;
