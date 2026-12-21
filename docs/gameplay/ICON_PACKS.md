@@ -72,7 +72,14 @@ and game-cash packs, so players personalize their phones early.
 
 ## Where it's sold
 
-- **Shopping › Phone Studio**, in an **Icon packs** section beside Wallpapers.
+- **Shopping › Phone Studio**, on its **Icon packs** tab beside the Wallpapers tab (two tabs since
+  2026-12-21, when Julie moved the wallpapers into Phone Studio).
+- **Loading (Julie, 2026-12-21: "it took awhile for the icon packs to load"):** each icon is one
+  small copy (150 x 150), the same on the list, on a pack's own page and on the home screen, so it's
+  fetched once. A few seconds after joining (8), the phone fetches every pack's icons quietly in
+  the background, 6 at a time, in the list's order: the pack in use, then each pack's row (Free,
+  Buy with cash, Robux), then the rest of each pack's icons. An icon still on its way shows as a
+  soft grey tile, not a gap. (`PackView.preloadList`, `IconPackApp`.)
 - Each pack shows its name, a preview of its icons, and its price: "Free", the cash price, or the
   Robux price with the Robux icon.
 - A Robux pack is bought through Roblox's own purchase window (one developer product per pack).

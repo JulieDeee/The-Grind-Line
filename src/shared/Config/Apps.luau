@@ -13,6 +13,9 @@ export type AppDef = {
 	-- false: the icon is on the phone but its screen isn't built yet ("Coming soon"). The level-up
 	-- card only announces apps that are built; switch this on when the screen lands.
 	available: boolean?,
+	-- (P12.2; Julie, 2026-12-21) a screen that lives inside another app, with no home-screen icon:
+	-- opening it opens that app there (Wallpapers: Shopping's Phone Studio). Only in Apps.HOSTED.
+	host: string?,
 }
 
 local Apps = {}
@@ -66,23 +69,35 @@ local LIST: { AppDef } = {
 		color = { 234, 88, 12 },
 		unlockLevel = 10, -- (Milestone 7.5) with Maplewood Professional
 	},
-	-- Wallpapers (2026-12-13, Config/Wallpapers): pick, buy and use phone wallpapers. Open from the
-	-- start, since the free ones are everyone's. Green, the phone's own color.
+}
+
+-- Screens that were apps and now live inside another one: no home-screen icon, no "new app" on the
+-- level-up card. The id, its saves and every link to it stay: opening one opens its host there.
+local HOSTED: { AppDef } = {
+	-- Wallpapers (2026-12-13, Config/Wallpapers): pick, buy and use phone wallpapers. Since
+	-- 2026-12-21 in Shopping › Phone Studio, from the same level as Shopping (Julie: "start
+	-- wallpaper at level 2 so we can get rid of the app and move it all over to shopping"). Every
+	-- phone shows the default wallpaper before then, and a wallpaper already picked stays on.
 	{
 		id = "Wallpapers",
 		name = "Wallpapers",
 		icon = "🖼️",
 		color = { 14, 122, 91 },
-		unlockLevel = 1,
+		unlockLevel = 2,
+		host = "Shopping",
 	},
 }
 
+-- The home screen's apps, in order (the level-up card announces these).
 Apps.LIST = LIST
+Apps.HOSTED = HOSTED
 
 function Apps.get(id: string): AppDef?
-	for _, app in Apps.LIST do
-		if app.id == id then
-			return app
+	for _, list in { LIST, HOSTED } do
+		for _, app in list do
+			if app.id == id then
+				return app
+			end
 		end
 	end
 	return nil

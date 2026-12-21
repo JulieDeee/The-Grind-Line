@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContentProvider = game:GetService("ContentProvider")
 local SoundService = game:GetService("SoundService")
 
+local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local Hartwell = require(ReplicatedStorage.Shared.Config.Hartwell)
 local Pieces = require(script.Parent.Pieces)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
@@ -26,6 +27,7 @@ local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local ClothingLoader = require(script.Parent.ClothingLoader)
 local IconPackApp = require(script.Parent.IconPackApp)
+local WallpaperApp = require(script.Parent.WallpaperApp)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -36,9 +38,16 @@ local LINE = Color3.fromRGB(226, 232, 240)
 local AMBER_BG = Color3.fromRGB(255, 237, 213)
 local AMBER_INK = Color3.fromRGB(194, 65, 12)
 local SHEET_Z = 30
--- (Julie, 2026-12-20) Shopping's Phone Studio category: the icon packs, and a way to the wallpapers.
--- Not one of Config/Items' categories, since it sells no Items (IconPackApp draws it).
+-- (Julie, 2026-12-20) Shopping's Phone Studio category. Not one of Config/Items' categories, since
+-- it sells no Items. Two tabs (2026-12-21: Julie moved the wallpapers here from their own app):
+-- Wallpapers (WallpaperApp draws it) and Icon packs (IconPackApp).
 local PHONE_STUDIO = "PhoneStudio"
+type StudioTab = "Wallpapers" | "IconPacks"
+local STUDIO_TABS: { { id: StudioTab, name: string } } = {
+	{ id = "Wallpapers", name = "Wallpapers" },
+	{ id = "IconPacks", name = "Icon packs" },
+}
+local studioTab: StudioTab = "Wallpapers"
 
 local ShopApps = {}
 
@@ -1292,7 +1301,7 @@ local function categoryTabs(parent: Instance, order: number)
 			end
 		end)
 	end
-	-- Phone Studio, last: the icon packs (and the wallpapers, a tap away)
+	-- Phone Studio, last: the wallpapers and the icon packs
 	local on = shop.category == PHONE_STUDIO
 	local studio = make("TextButton", {
 		Name = PHONE_STUDIO,
@@ -1310,45 +1319,81 @@ local function categoryTabs(parent: Instance, order: number)
 	studio.Activated:Connect(function()
 		if shop.category ~= PHONE_STUDIO then
 			shop.category = PHONE_STUDIO :: any
+			WallpaperApp.reset()
 			IconPackApp.reset()
 			ctx.renderApp()
 		end
 	end)
 end
 
--- (Julie, 2026-12-20) Phone Studio: the wallpapers a tap away, then the icon packs (IconPackApp).
+-- Phone Studio's tabs open at the player's level: the Wallpapers tab at the Wallpapers id's level
+-- (Config/Apps' HOSTED: Shopping's level today), so it never shows before then even if Shopping
+-- someday opens earlier. Icon packs aren't an app: always open. The tab on view is an open one.
+local function openTabs(): { { id: StudioTab, name: string } }
+	local out = {}
+	for _, tab in STUDIO_TABS do
+		local app = Apps.get(tab.id)
+		if not app or Apps.isUnlocked(app, ctx.level()) then
+			table.insert(out, tab)
+		end
+	end
+	local onView = false
+	for _, tab in out do
+		onView = onView or tab.id == studioTab
+	end
+	if not onView and out[1] then
+		studioTab = out[1].id
+	end
+	return out
+end
+
+-- (Julie, 2026-12-20 and 2026-12-21) Phone Studio: its open tabs, full width (no bar for one), then
+-- the tab's screen.
 local function phoneStudio(body: Instance, order: number)
-	local link = make("TextButton", {
-		Name = "Wallpapers",
+	local tabs = openTabs()
+	local bar = make("Frame", {
+		Name = "StudioTabs",
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 52),
+		Size = UDim2.new(1, 0, 0, 48),
 		BackgroundColor3 = C.White,
-		Text = "",
+		Visible = #tabs > 1,
 		Parent = body,
-	}, { corner(14), padding(14, 0) })
-	text({
-		Size = UDim2.new(1, -24, 1, 0),
-		Text = "🖼️  Wallpapers",
-		TextColor3 = C.Navy,
-		Font = Theme.Fonts.Bold,
-		TextSize = 15,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = link,
-	})
-	text({
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0, 24, 1, 0),
-		Text = "›",
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Bold,
-		TextSize = 22,
-		Parent = link,
-	})
-	link.Activated:Connect(function()
-		ctx.openApp("Wallpapers")
-	end)
-	IconPackApp.render(body, order + 1)
+	}, { corner(24), padding(2), list(4, true) })
+	for i, tab in tabs do
+		local on = studioTab == tab.id
+		local b = make("TextButton", {
+			Name = tab.id,
+			LayoutOrder = i,
+			Size = UDim2.new(1 / #tabs, -2, 1, 0),
+			BackgroundColor3 = if on then C.Navy else C.White,
+			AutoButtonColor = not on,
+			Text = tab.name,
+			TextColor3 = if on then C.White else C.Navy,
+			Font = Theme.Fonts.Bold,
+			TextSize = 14,
+			Parent = bar,
+		}, { corner(22) })
+		b.Activated:Connect(function()
+			if studioTab ~= tab.id then
+				studioTab = tab.id
+				WallpaperApp.reset()
+				IconPackApp.reset()
+				ctx.renderApp()
+				ctx.scrollTop()
+			end
+		end)
+	end
+	if studioTab == "Wallpapers" then
+		WallpaperApp.render(body, order + 1)
+	else
+		IconPackApp.render(body, order + 1)
+	end
+end
+
+-- Phone Studio's open tab shows one wallpaper large, or one pack's page?
+local function studioOnPage(): boolean
+	openTabs() -- (the tab on view is an open one)
+	return if studioTab == "Wallpapers" then WallpaperApp.isOnPage() else IconPackApp.isOnPage()
 end
 
 local function balanceCard(parent: Instance, order: number)
@@ -1398,8 +1443,13 @@ end
 
 local function catalog(body: Instance)
 	balanceCard(body, 1)
-	if shop.category == PHONE_STUDIO and IconPackApp.isOnPage() then
-		IconPackApp.render(body, 2) -- one pack's own page, with its own Back
+	if shop.category == PHONE_STUDIO and studioOnPage() then
+		-- one wallpaper large, or one pack's own page, each with its own Back
+		if studioTab == "Wallpapers" then
+			WallpaperApp.render(body, 2)
+		else
+			IconPackApp.render(body, 2)
+		end
 		return
 	end
 	categoryTabs(body, 2)
@@ -2322,6 +2372,8 @@ function ShopApps.reset()
 	shop.view = "catalog"
 	shop.itemId = nil
 	closeSheet()
+	studioTab = "Wallpapers" -- Phone Studio opens on its first tab
+	WallpaperApp.reset()
 	IconPackApp.reset()
 end
 
@@ -2339,9 +2391,14 @@ function ShopApps.back(appId: string?): boolean
 			shop.itemId = nil
 			return true
 		end
-		-- a pack's own page goes back to the icon packs
-		if shop.category == PHONE_STUDIO and IconPackApp.back(true) then
-			return true
+		-- one wallpaper goes back to the wallpapers, a pack's own page to the icon packs
+		if shop.category == PHONE_STUDIO then
+			local backed = if studioTab == "Wallpapers"
+				then WallpaperApp.back(true)
+				else IconPackApp.back(true)
+			if backed then
+				return true
+			end
 		end
 	end
 	return false
@@ -2428,6 +2485,28 @@ function ShopApps.show(category: string?, itemId: string?, withSheet: boolean?)
 	ctx.scrollTop()
 end
 
+-- Call right after Shopping opens: Phone Studio at one of its tabs, on its list. A link to the
+-- Wallpapers id (Config/Apps' HOSTED: the level-up card, the old app's links) comes here.
+function ShopApps.showStudio(tab: string)
+	shop.category = PHONE_STUDIO :: any
+	shop.view = "catalog"
+	shop.itemId = nil
+	studioTab = if tab == "IconPacks" then "IconPacks" else "Wallpapers"
+	WallpaperApp.reset()
+	IconPackApp.reset()
+	ctx.renderApp()
+	ctx.scrollTop()
+end
+
+-- Is Phone Studio's Wallpapers tab on view? (WallpaperApp's ctx.isShowing: updates redraw it.)
+function ShopApps.showingWallpapers(): boolean
+	return ctx.appId ~= nil
+		and ctx.appId() == "Shopping"
+		and shop.view == "catalog"
+		and shop.category == PHONE_STUDIO
+		and studioTab == "Wallpapers"
+end
+
 function ShopApps.init(context: { [string]: any })
 	ctx = context
 	-- (Julie, 2026-12-20) the icon packs: loaded now, so the home screen draws the pack in use
@@ -2441,7 +2520,10 @@ function ShopApps.init(context: { [string]: any })
 		renderApp = ctx.renderApp,
 		scrollTop = ctx.scrollTop,
 		isShowing = function(): boolean
-			return ctx.appId() == "Shopping" and shop.view == "catalog" and shop.category == PHONE_STUDIO
+			return ctx.appId() == "Shopping"
+				and shop.view == "catalog"
+				and shop.category == PHONE_STUDIO
+				and studioTab == "IconPacks"
 		end,
 	})
 	-- (Part R) what's on the body changes after a tap, a respawn or a rejoin: redraw what's open

@@ -10,8 +10,15 @@
 --
 -- Every change goes through the server (IconPackAction); IconPackService checks ownership, prices
 -- and cash, and sends the result back (IconPackUpdate). Phone/PackView decides what each pack shows.
--- Hosted by ShopApps (the Phone Studio category): it calls render(body, order), back() and reset().
+-- Hosted by ShopApps (Phone Studio's Icon packs tab): it calls render(body, order), back() and reset().
 
+--
+-- Loading (Julie, 2026-12-21: "it took awhile for the icon packs to load"): every pack picture is
+-- one small copy (PackView.SMALL), fetched quietly in the background a little after joining, in the
+-- list's order (PackView.preloadList), so the list and the packs' pages are ready when Shopping
+-- opens. An icon still on its way shows as a soft tile, not a gap.
+
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
@@ -28,6 +35,12 @@ local ROBUX_GOLD = Color3.fromRGB(217, 154, 28)
 local TOUCH = 44 -- smallest touch target, in phone points
 local ROW_ICON = 36 -- the small icons on a pack's row
 local PAGE_COLUMNS = 4 -- the icons on a pack's own page, four across
+local PLACEHOLDER = Color3.fromRGB(226, 232, 240) -- the soft tile under an icon still loading
+
+-- The background fetch: it starts this long after the packs arrive (the world loads first), a few
+-- pictures at a time.
+local PRELOAD_AFTER = 8
+local PRELOAD_BATCH = 6
 
 local SECTIONS = {
 	{ kind = "Free", title = "Free" },
@@ -44,6 +57,9 @@ local listScroll: Vector2? = nil -- where the list was when a pack was opened
 local busy = false
 local lastBody: Instance? = nil -- the body the section was last drawn into
 local listeners: { () -> () } = {}
+local loading: { ImageLabel } = {} -- icons showing their soft tile until their picture arrives
+local watching = false
+local preloading = false
 
 local function make(...)
 	return ctx.make(...)
@@ -57,29 +73,57 @@ local function corner(r: number)
 	return ctx.corner(r)
 end
 
+-- Icons still loading keep their soft tile; it goes as each picture arrives. One check a few times a
+-- second while any are waiting (an icon taken off the screen stops being watched).
+local function watchLoading()
+	if watching then
+		return
+	end
+	watching = true
+	task.spawn(function()
+		while #loading > 0 do
+			task.wait(0.2)
+			local i = 1
+			while i <= #loading do
+				local image = loading[i]
+				if image.Parent == nil or image.IsLoaded then
+					image.BackgroundTransparency = 1
+					loading[i] = loading[#loading]
+					loading[#loading] = nil
+				else
+					i += 1
+				end
+			end
+		end
+		watching = false
+	end)
+end
+
 -- One app's icon in a pack: the pack's picture, or (Standard, until its pictures come with the new
 -- home screen) the phone's built-in icon in the app's colour.
-local function appTile(
-	parent: Instance,
-	order: number,
-	packId: string,
-	appId: string,
-	size: number,
-	big: boolean
-)
+local function appTile(parent: Instance, order: number, packId: string, appId: string, size: number)
 	local app = Apps.get(appId)
-	local image = view:picture(packId, appId, if big then PackView.LARGE else PackView.SMALL)
+	local image = view:picture(packId, appId, PackView.SMALL)
 	local tile = make(if image then "ImageLabel" else "TextLabel", {
 		Name = appId,
 		LayoutOrder = order,
 		Size = UDim2.fromOffset(size, size),
-		BackgroundColor3 = if app then Color3.fromRGB(app.color[1], app.color[2], app.color[3]) else C.Navy2,
-		BackgroundTransparency = if image then 1 else 0,
+		BackgroundColor3 = if image
+			then PLACEHOLDER
+			elseif app then Color3.fromRGB(app.color[1], app.color[2], app.color[3])
+			else C.Navy2,
 		Parent = parent,
 	}, { corner(math.floor(size * 0.24)) })
 	if image then
-		(tile :: ImageLabel).Image = image;
-		(tile :: ImageLabel).ScaleType = Enum.ScaleType.Crop
+		local picture = tile :: ImageLabel
+		picture.Image = image
+		picture.ScaleType = Enum.ScaleType.Crop
+		-- the soft tile until the picture is in (already fetched: none at all)
+		picture.BackgroundTransparency = if picture.IsLoaded then 1 else 0
+		if not picture.IsLoaded then
+			table.insert(loading, picture)
+			watchLoading()
+		end
 	else
 		local label = tile :: TextLabel
 		label.Text = if app then app.icon else "?"
@@ -172,7 +216,7 @@ local function packRow(parent: Instance, order: number, p: IconPacks.Pack)
 		}),
 	})
 	for i, appId in PackView.ROW_APPS do
-		appTile(strip, i, p.id, appId, ROW_ICON, false)
+		appTile(strip, i, p.id, appId, ROW_ICON)
 	end
 	row.Activated:Connect(function()
 		local body = parent
@@ -311,7 +355,7 @@ local function page(body: Instance, order: number, p: IconPacks.Pack): number
 			BackgroundTransparency = 1,
 			Parent = grid,
 		})
-		local tile = appTile(cell, 1, p.id, appId, 56, true)
+		local tile = appTile(cell, 1, p.id, appId, 56)
 		tile.AnchorPoint = Vector2.new(0.5, 0)
 		tile.Position = UDim2.fromScale(0.5, 0)
 		local app = Apps.get(appId)
@@ -427,6 +471,27 @@ local function setView(raw: unknown): boolean
 	return true
 end
 
+-- Fetches every pack picture in the background, once per session, a few at a time and in the list's
+-- order, so Shopping's packs and their pages show at once. Pictures already fetched return at once.
+local function preload()
+	if preloading then
+		return
+	end
+	preloading = true
+	task.wait(PRELOAD_AFTER)
+	local kinds = {}
+	for _, section in SECTIONS do
+		table.insert(kinds, section.kind)
+	end
+	local queue = view:preloadList(kinds)
+	for i = 1, #queue, PRELOAD_BATCH do
+		local batch = table.move(queue, i, math.min(i + PRELOAD_BATCH - 1, #queue), 1, {})
+		pcall(function()
+			ContentProvider:PreloadAsync(batch)
+		end)
+	end
+end
+
 function IconPackApp.init(context: { [string]: any })
 	ctx = context
 	Net.event("IconPackUpdate").OnClientEvent:Connect(function(raw: unknown)
@@ -441,6 +506,7 @@ function IconPackApp.init(context: { [string]: any })
 		if ok and setView(raw) and ctx.isShowing and ctx.isShowing() then
 			ctx.renderApp()
 		end
+		preload() -- (after the pack in use is known: its icons come first)
 	end)
 end
 

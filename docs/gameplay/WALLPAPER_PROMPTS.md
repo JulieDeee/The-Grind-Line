@@ -180,12 +180,22 @@ changes.
 - **Back keeps your place:** after a preview, the list opens where you left it.
 - **Labels:** the one in use has a green outline and "In use"; the rest say Owned, Free, $300 or
   R$ 5. The card at the top reads "In use: <name>. You have N of M."
-- **Moving into Shopping › Phone Studio (P12.2):** the whole screen is one module,
-  `WallpaperApp`. It draws into whatever space it is given and keeps its own list, filters,
-  loading, purchases and server calls. Phone Studio will host that same screen: it calls
-  `WallpaperApp.render(body)`, and passes `isShowing` so updates redraw it there. Nothing about
-  wallpapers gets built twice, and the `Wallpapers` app id, saves and purchases stay as they are.
-  A test checks this.
+- **In Shopping › Phone Studio since 2026-12-21 (P12.2):** Julie: "start wallpaper at level 2 so
+  we can get rid of the app and move it all over to shopping".
+  - The Wallpapers app is off the home screen. Phone Studio has two tabs, **Wallpapers** (first)
+    and **Icon packs**, and the Wallpapers tab is the whole screen as it was: the filters, the three
+    sections, the large preview with "‹ All wallpapers", Use and Buy. The phone's Back goes from a
+    large picture to the list, at the same place.
+  - **From Level 2,** with Shopping (it was Level 1). Before then every phone shows the default
+    wallpaper, and a wallpaper a player already picked stays on their phone.
+  - **Nothing saved changes:** the `Wallpapers` id stays in Config/Apps (in `Apps.HOSTED`, with
+    `host = "Shopping"`), so saves, purchases and Robux receipts are as they were. A link to the
+    id (an old unlock record, any `Open("Wallpapers")`) opens Phone Studio's Wallpapers tab.
+  - The level-up card no longer lists Wallpapers as a new app, and a badge saved for it is
+    cleared by the unlock service's own clean-up (it drops records the game no longer gives).
+  - The whole screen is still one module, `WallpaperApp`: ShopApps calls
+    `WallpaperApp.render(body, order)`, `back()` and `reset()`, and the phone passes
+    `isShowing = ShopApps.showingWallpapers`, so updates redraw it there. Tests check this.
 - **All 37 new pictures** (Blue Hour, its thumbnail and the 35 thumbnails) were approved by Roblox
   moderation on 2026-12-18. The thumbnail ids are in `src/shared/Config/Wallpapers.luau`.
 

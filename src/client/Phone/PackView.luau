@@ -17,11 +17,12 @@ export type State = "InUse" | "Owned" | "Free" | "Buy" | "Soon"
 -- The apps a pack's row shows, small, in the list (the whole set of 11 is on the pack's own page).
 PackView.ROW_APPS = { "GrindLine", "Bank", "Maps", "Shopping", "Messages" }
 
--- The size of picture the phone asks Roblox for: a small copy for the list and the home screen, a
--- bigger one for a pack's own page. The uploaded pictures are 512 x 512; drawing them at icon size
--- would load far more than the phone shows.
+-- The size of picture the phone asks Roblox for, everywhere: the list, a pack's own page, the home
+-- screen, the dock and the headers. The uploaded pictures are 512 x 512; drawing them at icon size
+-- would load far more than the phone shows. (Julie, 2026-12-21: the packs took a while to load.)
+-- One size means each icon is fetched once, so an icon fetched in the background (preloadList)
+-- shows at once on the list, on its pack's page and on the home screen.
 PackView.SMALL = 150
-PackView.LARGE = 420
 
 function PackView.new(IconPacks: any)
 	local self = setmetatable({
@@ -138,6 +139,41 @@ end
 -- The picture an app draws on the home screen, the dock and its header with the pack in use.
 function PackView.image(self: PackView, appId: string): string?
 	return self:picture(self.current, appId, PackView.SMALL)
+end
+
+-- Every pack picture, in the order the phone fetches them in the background after joining
+-- (Julie, 2026-12-21: the packs took a while to load): first the icons the list shows on each
+-- pack's row, pack by pack in the list's order (Free, Buy with cash, Robux), then the rest of each
+-- pack's icons for its own page. The pack in use comes first, since the home screen shows it.
+-- Each picture once; packs with no pictures (Standard, for now) are left out.
+function PackView.preloadList(self: PackView, kinds: { string }): { string }
+	local out, seen = {}, {}
+	local function add(packId: string, appId: string)
+		local image = self:picture(packId, appId, PackView.SMALL)
+		if image and not seen[image] then
+			seen[image] = true
+			table.insert(out, image)
+		end
+	end
+	local packs = { self.current }
+	for _, kind in kinds do
+		for _, p in self.packs.ofKind(kind) do
+			if p.id ~= self.current then
+				table.insert(packs, p.id)
+			end
+		end
+	end
+	for _, packId in packs do
+		for _, appId in (if packId == self.current then self.packs.APPS else PackView.ROW_APPS) do
+			add(packId, appId)
+		end
+	end
+	for _, packId in packs do
+		for _, appId in self.packs.APPS do
+			add(packId, appId)
+		end
+	end
+	return out
 end
 
 return PackView

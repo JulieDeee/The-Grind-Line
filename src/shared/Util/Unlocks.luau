@@ -49,7 +49,7 @@ export type Sources = {
 
 -- One line about each app, for the card.
 Unlocks.APP_DETAIL = {
-	Shopping = "Buy better equipment from Hartwell",
+	Shopping = "Buy equipment, wallpapers and icon packs",
 	Inventory = "Choose the equipment you use for each job",
 	Community = "Join community events like the Running Club",
 	Messages = "Messages from Maplewood",

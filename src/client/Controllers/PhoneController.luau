@@ -913,6 +913,15 @@ local function openApp(id: string)
 		end
 		return
 	end
+	-- (P12.2; Julie, 2026-12-21) a screen that lives inside another app opens there: the Wallpapers
+	-- id (the level-up card, old links) opens Shopping › Phone Studio's Wallpapers tab
+	if app.host then
+		openApp(app.host)
+		if state.appId == "Shopping" and app.host == "Shopping" then
+			ShopApps.showStudio(app.id)
+		end
+		return
+	end
 	state.appId = id
 	-- Each app starts where it should (the resets are registered with the shell in Start).
 	shell:show(id)
@@ -1758,7 +1767,7 @@ local function build()
 			}),
 		}),
 	})
-	-- (2026-12-13) the wallpaper in use (the Wallpapers app), over the green gradient, which shows
+	-- (2026-12-13) the wallpaper in use (Phone Studio), over the green gradient, which shows
 	-- while the picture loads. A soft dark shade at the top and bottom keeps the clock and the app
 	-- names readable on bright pictures.
 	ui.wallpaper = make("ImageLabel", {
@@ -2893,7 +2902,8 @@ function PhoneController.Start()
 	shell:everyOpen(function(appId: string)
 		SkillsApp.reset(appId) -- (7.5) the Overview, with the latest history
 	end)
-	-- The Wallpapers app (2026-12-13).
+	-- The wallpapers (2026-12-13): in Shopping › Phone Studio since 2026-12-21 (ShopApps draws them
+	-- there), and the home screen's picture (setWallpaper).
 	WallpaperApp.init({
 		make = make,
 		text = text,
@@ -2913,10 +2923,8 @@ function PhoneController.Start()
 				ui.wallpaper.Image = image
 			end
 		end,
+		isShowing = ShopApps.showingWallpapers,
 	})
-	for appId in WallpaperApp.screens do
-		shell:add(Shell.legacy(appId, WallpaperApp, { resetOnShow = true })) -- the list, not the last picture
-	end
 	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)
 		if GarageApp.setView(raw) and state.appId == "Garage" then
 			renderApp()

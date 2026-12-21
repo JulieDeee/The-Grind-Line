@@ -1,5 +1,6 @@
 --!strict
--- The phone's Wallpapers app (2026-12-13; Config/Wallpapers). Three sections of pictures: Free,
+-- The phone's wallpapers (2026-12-13; Config/Wallpapers), in Shopping › Phone Studio since
+-- 2026-12-21. Three sections of pictures: Free,
 -- Buy with cash and Robux. Tap one to see it large, then Use it, or Buy it (cash), or Buy it with
 -- Robux (Roblox's own purchase prompt). Owned ones always show Use, never Buy.
 --
@@ -17,11 +18,12 @@
 -- (ctx.setWallpaper).
 --
 -- Hosting (P12.2): this module is the whole Wallpapers screen. It draws into whatever body it is
--- given, and keeps its own list, filters, lazy loading, purchases and server calls. Today the
--- phone hosts it as the "Wallpapers" app. In the redesign, Shopping › Phone Studio hosts the same
--- screen: it calls WallpaperApp.render(body) and WallpaperApp.reset() on entry, and passes
--- ctx.isShowing() (true while the Wallpapers screen is on view) so updates redraw it there.
--- Without ctx.isShowing, "showing" means the open app is "Wallpapers", as before.
+-- given, and keeps its own list, filters, lazy loading, purchases and server calls. Until
+-- 2026-12-21 the phone hosted it as the "Wallpapers" app; now Shopping › Phone Studio hosts the
+-- same screen on its Wallpapers tab (Julie: "get rid of the app and move it all over to
+-- shopping"). The host calls WallpaperApp.render(body, order), back() and reset(), and the phone
+-- passes ctx.isShowing() (true while the Wallpapers tab is on view) so updates redraw it there.
+-- The "Wallpapers" id stays (Config/Apps' HOSTED): a link to it opens Phone Studio's Wallpapers.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -52,6 +54,7 @@ local selected: string? = nil -- the wallpaper shown large, or nil for the list
 local filter: string? = nil -- nil for All, OWNED, or a theme
 local listScroll: Vector2? = nil -- where the list was when a picture was opened
 local busy = false
+local lastBody: Instance? = nil -- the body the screen was last drawn into
 
 -- Thumbnails waiting to load: each tile's button and picture, until it is near the visible part.
 local waiting: { { button: ImageButton, image: string } } = {}
@@ -342,7 +345,7 @@ local function shown(kind: Wallpapers.Kind): { Wallpapers.Wallpaper }
 	return Wallpapers.withTheme(list, filter)
 end
 
-local function list(body: Instance)
+local function list(body: Instance, base: number)
 	local now = Wallpapers.get(current)
 	local have = 0
 	for _, w in Wallpapers.LIST do
@@ -353,14 +356,14 @@ local function list(body: Instance)
 	local yours = `You have {have} of {#Wallpapers.LIST}.`
 	ctx.card(
 		body,
-		1,
+		base,
 		"Your phone's wallpaper",
 		if now
 			then `In use: {now.name}. {yours} Tap a picture to see it large.`
 			else `{yours} Tap a picture to see it large.`
 	)
-	filters(body, 2)
-	local order = 3
+	filters(body, base + 1)
+	local order = base + 2
 	local any = false
 	for _, section in Wallpapers.SECTIONS do
 		local items = shown(section.kind)
@@ -442,10 +445,10 @@ local function bigButton(
 	end
 end
 
-local function detail(body: Instance, w: Wallpapers.Wallpaper)
+local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number)
 	local back = make("TextButton", {
 		Name = "Back",
-		LayoutOrder = 1,
+		LayoutOrder = base,
 		Size = UDim2.new(1, 0, 0, TOUCH),
 		BackgroundColor3 = GREEN_LIGHT,
 		Text = "‹  All wallpapers",
@@ -455,23 +458,12 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 		Parent = body,
 	}, { corner(22) })
 	back.Activated:Connect(function()
-		selected = nil
-		local was = listScroll
-		listScroll = nil
-		ctx.renderApp()
-		ctx.scrollTop()
-		if was and body:IsA("ScrollingFrame") then
-			-- back to the same place, once the list has its height
-			task.defer(function()
-				task.wait()
-				body.CanvasPosition = was
-			end)
-		end
+		WallpaperApp.back(false)
 	end)
 	-- the picture, large, in a phone-shaped frame
 	local frame = make("Frame", {
 		Name = "Preview",
-		LayoutOrder = 2,
+		LayoutOrder = base + 1,
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
@@ -510,7 +502,7 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 	end
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
-	local info = ctx.card(body, 3, w.name, nil)
+	local info = ctx.card(body, base + 2, w.name, nil)
 	local status
 	if w.id == current then
 		status = "On your phone now"
@@ -534,29 +526,32 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 		Parent = info,
 	})
 	if w.id == current then
-		bigButton(body, 4, "In use", C.OffWhite, INK_MUTED, nil)
+		bigButton(body, base + 3, "In use", C.OffWhite, INK_MUTED, nil)
 	elseif owns(w) then
-		bigButton(body, 4, "Use this wallpaper", C.Emerald, C.White, function()
+		bigButton(body, base + 3, "Use this wallpaper", C.Emerald, C.White, function()
 			act("Use", w)
 		end)
 	elseif w.kind == "Robux" then
-		bigButton(body, 4, `Buy for {Wallpapers.priceText(w)}`, C.Navy, ROBUX_GOLD, function()
+		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, C.Navy, ROBUX_GOLD, function()
 			act("Buy", w)
 		end)
 	else
-		bigButton(body, 4, `Buy for {Wallpapers.priceText(w)}`, C.Gold, INK, function()
+		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, C.Gold, INK, function()
 			act("Buy", w)
 		end)
 	end
 end
 
-local function render(body: Instance)
+-- The screen, drawn into the host's body from `order` on (1 when not given).
+local function render(body: Instance, order: number?)
 	stopLazy()
+	lastBody = body
+	local base = order or 1
 	local w = selected and Wallpapers.get(selected)
 	if w then
-		detail(body, w)
+		detail(body, w, base)
 	else
-		list(body)
+		list(body, base)
 	end
 end
 
@@ -587,29 +582,51 @@ local function setView(raw: unknown): boolean
 	return true
 end
 
--- Is the Wallpapers screen on view? The host can say (ctx.isShowing); otherwise it is the app.
+-- Is the Wallpapers screen on view? Its host says (ctx.isShowing: Phone Studio's Wallpapers tab).
 local function showing(): boolean
-	if ctx.isShowing then
-		return ctx.isShowing() == true
-	end
-	return ctx.appId ~= nil and ctx.appId() == "Wallpapers"
+	return ctx.isShowing ~= nil and ctx.isShowing() == true
 end
 
-WallpaperApp.screens = {
-	Wallpapers = render,
-}
-
--- The screen itself, for a host other than the Wallpapers app (Shopping › Phone Studio).
+-- The screen itself, for its host (Shopping › Phone Studio).
 WallpaperApp.render = render
 
--- Opening the app starts on the list, unfiltered.
+-- Is one wallpaper shown large? (The host's Back then goes to the list, not out of Phone Studio.)
+function WallpaperApp.isOnPage(): boolean
+	return selected ~= nil and Wallpapers.get(selected) ~= nil
+end
+
+-- Back from one wallpaper to the list, at the same place. Returns false on the list. `quiet`: the
+-- caller redraws (the phone's own Back button does, after Shopping's back).
+function WallpaperApp.back(quiet: boolean?): boolean
+	if not WallpaperApp.isOnPage() then
+		return false
+	end
+	selected = nil
+	local was = listScroll
+	listScroll = nil
+	if not quiet then
+		ctx.renderApp()
+		ctx.scrollTop()
+	end
+	local body = lastBody
+	if was and body and body:IsA("ScrollingFrame") then
+		-- back to the same place, once the list has its height
+		task.defer(function()
+			task.wait()
+			body.CanvasPosition = was
+		end)
+	end
+	return true
+end
+
+-- Opening Phone Studio's Wallpapers starts on the list, unfiltered.
 function WallpaperApp.reset()
 	selected = nil
 	filter = nil
 	listScroll = nil
 end
 
--- Shows one wallpaper large (when the app is open).
+-- Shows one wallpaper large (when the screen is on view).
 function WallpaperApp.show(id: string)
 	if Wallpapers.get(id) then
 		selected = id

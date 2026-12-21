@@ -5539,14 +5539,34 @@ test("phone apps unlock at the approved levels", function()
 		Messages = 5,
 		Garage = 5,
 		Skills = 10,
-		Wallpapers = 1,
+		Wallpapers = 2, -- (Julie, 2026-12-21) with Shopping, where they now are
 	}
 	for id, lv in want do
 		local app = Apps.get(id)
 		assert(app, `missing app {id}`)
 		eq(app.unlockLevel, lv, id)
 	end
-	eq(#Apps.LIST, 12, "12 apps (Home joined in Milestone 7.2, Wallpapers on 2026-12-13)")
+	eq(#Apps.LIST, 11, "11 on the home screen (Home joined in Milestone 7.2; Wallpapers left on 2026-12-21)")
+end)
+
+test("wallpapers: no app of their own, in Shopping › Phone Studio from Shopping's level", function()
+	-- Julie, 2026-12-21: "start wallpaper at level 2 so we can get rid of the app and move it all
+	-- over to shopping". The id stays (saves, unlock records, links); it is only off the home screen.
+	local w = Apps.get("Wallpapers") :: any
+	eq(w ~= nil, true, "the id is still found")
+	eq(w.host, "Shopping", "it lives in Shopping")
+	eq(w.unlockLevel, (Apps.get("Shopping") :: any).unlockLevel, "from Shopping's level, not before")
+	for _, app in Apps.LIST do
+		eq(app.id ~= "Wallpapers", true, "not on the home screen")
+		eq(app.host, nil, `{app.id}: a home-screen app has no host`)
+	end
+	for _, app in Apps.HOSTED do
+		eq(Apps.get(app.host) ~= nil and Apps.get(app.host).host == nil, true, `{app.id}: its host is an app`)
+	end
+	-- the level-up card announces the home screen's apps only: no "new app" for the wallpapers
+	for _, e in Unlocks.build({ apps = Apps.LIST }) do
+		eq(e.key ~= "App:Wallpapers", true, "no Wallpapers app on the card")
+	end
 end)
 
 test("requirements: level now, skill, certification and business later", function()
@@ -11823,26 +11843,54 @@ test("wallpapers: themes filter, and unpriced designs stay hidden", function()
 	eq(#Wallpapers.LIST, 71, "71 wallpapers in the shop")
 end)
 
-test("wallpapers: the screen can move into Shopping › Phone Studio as it is", function()
+test("wallpapers: the same screen, hosted by Shopping › Phone Studio", function()
 	-- P12.2: Phone Studio hosts this same screen, so nothing about wallpapers is built twice. The
-	-- screen is public, and only showing() decides whether it is on view (the host's
-	-- ctx.isShowing, else the Wallpapers app), so updates redraw it wherever it is hosted.
-	local src = require("@lune/fs").readFile("src/client/Controllers/WallpaperApp.luau")
+	-- screen is public, and only its host (ctx.isShowing) says whether it is on view, so updates
+	-- redraw it there. Since 2026-12-21 it is not an app of its own (Julie).
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/client/Controllers/WallpaperApp.luau")
 	eq(src:find("\nWallpaperApp%.render = render\n") ~= nil, true, "the screen is public")
-	eq(
-		src:find("WallpaperApp%.screens = {%s+Wallpapers = render,%s+}") ~= nil,
-		true,
-		"still the Wallpapers app"
-	)
-	eq(
-		src:find("if ctx%.isShowing then%s+return ctx%.isShowing%(%) == true") ~= nil,
-		true,
-		"the host can say"
-	)
-	local _, appChecks = src:gsub('ctx%.appId%(%) == "Wallpapers"', "")
-	eq(appChecks, 1, "the app id is checked in showing() only")
+	eq(src:find("WallpaperApp.screens", 1, true), nil, "no app screen of its own")
+	eq(src:find("return ctx.isShowing ~= nil and ctx.isShowing() == true", 1, true) ~= nil, true, "the host says")
+	eq(src:find('ctx.appId() == "Wallpapers"', 1, true), nil, "never the old app's id")
 	local _, uses = src:gsub("showing%(%)", "")
 	eq(uses, 4, "showing() defined once and used by show, updates and the first load")
+	-- drawn from the host's order on, with its own Back (the list keeps its place)
+	eq(src:find("local function render(body: Instance, order: number?)", 1, true) ~= nil, true, "from an order")
+	for _, n in { "LayoutOrder = 1,", "filters(body, 2)", "ctx.card(body, 3,", "bigButton(body, 4," } do
+		eq(src:find(n, 1, true), nil, `nothing at a fixed order: {n}`)
+	end
+	eq(src:find("WallpaperApp.back(false)", 1, true) ~= nil, true, "its Back button")
+	-- the phone: the old id opens Phone Studio's Wallpapers; no app screen; updates redraw the tab
+	local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
+	local open = phone:match("local function openApp%(.-\nend\n") or ""
+	local locked = open:find("if not Apps.isUnlocked(app, level()) then", 1, true)
+	local hosted = open:find("if app.host then\n\t\topenApp(app.host)", 1, true)
+	eq(locked ~= nil and hosted ~= nil and locked < hosted, true, "locked first, then the host")
+	eq(open:find("ShopApps.showStudio(app.id)", 1, true) ~= nil, true, "at the Wallpapers tab")
+	eq(phone:find("Shell.legacy(appId, WallpaperApp", 1, true), nil, "no Wallpapers app screen")
+	eq(phone:find("isShowing = ShopApps.showingWallpapers,", 1, true) ~= nil, true, "Phone Studio says")
+	-- Shopping: the two tabs, Wallpapers first; each sub-screen's page and Back
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	for _, line in {
+		'{ id = "Wallpapers", name = "Wallpapers" },\n\t{ id = "IconPacks", name = "Icon packs" },',
+		"WallpaperApp.render(body, order + 1)",
+		"IconPackApp.render(body, order + 1)",
+		"WallpaperApp.render(body, 2)",
+		'if studioTab == "Wallpapers"\n\t\t\t\tthen WallpaperApp.back(true)\n\t\t\t\telse IconPackApp.back(true)',
+		'studioTab = "Wallpapers" -- Phone Studio opens on its first tab',
+		"function ShopApps.showStudio(tab: string)",
+		'and studioTab == "Wallpapers"',
+		'and studioTab == "IconPacks"',
+		-- (T&L's review) the Wallpapers tab opens at the Wallpapers id's own level, whatever Shopping's
+		"if not app or Apps.isUnlocked(app, ctx.level()) then",
+		"local tabs = openTabs()",
+		"Visible = #tabs > 1,",
+		"openTabs() -- (the tab on view is an open one)",
+	} do
+		eq(shop:find(line, 1, true) ~= nil, true, `ShopApps: {line}`)
+	end
+	eq(shop:find('ctx.openApp("Wallpapers")', 1, true), nil, "no link out to the old app")
 end)
 
 test("wallpapers: a Robux receipt grants once", function()
@@ -12265,7 +12313,7 @@ test("phone studio: each icon pack's tag, status and button, from the server's v
 	-- pictures: Roblox's smaller copy of each uploaded picture; none for Standard until step 2
 	local n = sugar.icons.GrindLine:match("%d+")
 	eq(v:picture("SugarPop", "GrindLine", PackView.SMALL), `rbxthumb://type=Asset&id={n}&w=150&h=150`)
-	eq(v:picture("SugarPop", "GrindLine", PackView.LARGE), `rbxthumb://type=Asset&id={n}&w=420&h=420`)
+	eq((PackView :: any).LARGE, nil, "one size everywhere: each icon fetched once (Julie, 2026-12-21)")
 	eq(v:picture("Standard", "GrindLine", PackView.SMALL), nil, "Standard: the built-in icon")
 	eq(v:picture("SugarPop", "NotAnApp", PackView.SMALL), nil, "an app the pack has no icon for")
 	eq(v:image("GrindLine"), nil, "Standard in use: built-in icons")
@@ -12274,6 +12322,53 @@ test("phone studio: each icon pack's tag, status and button, from the server's v
 	for _, app in PackView.ROW_APPS do
 		eq(table.find(IconPacks.APPS, app) ~= nil, true, `{app} is one of a pack's 11`)
 	end
+	-- the background fetch (Julie, 2026-12-21: the packs took a while to load): the pack in use first,
+	-- then each pack's row in the list's order, then the rest of each pack's page; each picture once
+	local kinds = { "Free", "Cash", "Robux" }
+	local q = v:preloadList(kinds)
+	local all, rows = {}, 0
+	for _, p in IconPacks.LIST do
+		for _, app in IconPacks.APPS do
+			local image = v:picture(p.id, app, PackView.SMALL)
+			if image then
+				all[image] = true
+			end
+		end
+	end
+	local wanted = 0
+	for _ in all do
+		wanted += 1
+	end
+	local seen = {}
+	for _, image in q do
+		eq(seen[image], nil, "each picture once")
+		seen[image] = true
+		eq(all[image], true, "only pack pictures")
+	end
+	eq(#q, wanted, "every pack picture")
+	for i, app in IconPacks.APPS do
+		eq(q[i], v:picture("SugarPop", app, PackView.SMALL), `the pack in use first: {app}`)
+	end
+	local firstOther
+	for _, kind in kinds do
+		for _, p in IconPacks.ofKind(kind :: any) do
+			if p.id ~= "SugarPop" and v:picture(p.id, "GrindLine", PackView.SMALL) then
+				firstOther = firstOther or p
+			end
+		end
+	end
+	eq(q[#IconPacks.APPS + 1], v:picture(firstOther.id, PackView.ROW_APPS[1], PackView.SMALL), "then the list's rows")
+	for _, p in IconPacks.LIST do
+		local row = v:picture(p.id, PackView.ROW_APPS[1], PackView.SMALL)
+		local page = v:picture(p.id, "Skills", PackView.SMALL)
+		if p.id ~= "SugarPop" and row and page then
+			rows += 1
+			eq(table.find(q, row) < table.find(q, page), true, `{p.id}: its row before its page`)
+		end
+	end
+	eq(rows > 20, true, "the other packs' rows")
+	v:setView({ current = "Standard" })
+	eq(#v:preloadList(kinds), wanted, "Standard in use: the same pictures")
 end)
 
 test("phone studio: in Shopping, its Back, the phone's icons, and nothing bought on the client", function()
@@ -12281,14 +12376,13 @@ test("phone studio: in Shopping, its Back, the phone's icons, and nothing bought
 	local app = fs.readFile("src/client/Controllers/IconPackApp.luau")
 	local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
 	local view = fs.readFile("src/client/Phone/PackView.luau")
-	-- Shopping's Phone Studio category: after the others, with the wallpapers a tap away
+	-- Shopping's Phone Studio category: after the others, the wallpapers and the icon packs
 	for _, line in {
 		'local PHONE_STUDIO = "PhoneStudio"',
 		'Text = "Phone Studio",',
 		"LayoutOrder = #Items.SHOP_CATEGORIES + 1,",
-		'ctx.openApp("Wallpapers")',
 		"IconPackApp.render(body, order + 1)",
-		"if shop.category == PHONE_STUDIO and IconPackApp.back(true) then",
+		"IconPackApp.back(true)",
 		"IconPackApp.init({",
 	} do
 		eq(shop:find(line, 1, true) ~= nil, true, `ShopApps: {line}`)
@@ -12296,6 +12390,23 @@ test("phone studio: in Shopping, its Back, the phone's icons, and nothing bought
 	eq(shop:find("PhoneStudio", 1, true) ~= nil and fs.readFile("src/shared/Config/Items.luau"):find("PhoneStudio", 1, true) == nil, true, "not one of Config/Items' categories")
 	-- the client only asks: Use or Buy through IconPackAction; never a purchase window of its own
 	eq(app:find('Net.func("IconPackAction"):InvokeServer(action, p.id)', 1, true) ~= nil, true, "asks the server")
+	-- (Julie, 2026-12-21: the packs took a while to load) fetched in the background after the packs
+	-- arrive, a few at a time, in the list's order; an icon on its way shows a soft tile
+	for _, line in {
+		"local queue = view:preloadList(kinds)",
+		"ContentProvider:PreloadAsync(batch)",
+		"preload() -- (after the pack in use is known: its icons come first)",
+		"then PLACEHOLDER",
+		"picture.BackgroundTransparency = if picture.IsLoaded then 1 else 0",
+		"image.BackgroundTransparency = 1",
+	} do
+		eq(app:find(line, 1, true) ~= nil, true, `IconPackApp: {line}`)
+	end
+	eq(app:find("PackView.LARGE", 1, true), nil, "one picture size")
+	local wait = tonumber(app:match("local PRELOAD_AFTER = (%d+)"))
+	local batch = tonumber(app:match("local PRELOAD_BATCH = (%d+)"))
+	eq(wait ~= nil and wait >= 5, true, "after the world has loaded")
+	eq(batch ~= nil and batch >= 1 and batch <= 11, true, "a few at a time")
 	for _, src in { app, view, shop } do
 		eq(src:find("PromptProductPurchase", 1, true), nil, "no purchase window on the client")
 		eq(src:find("MarketplaceService", 1, true), nil, "no MarketplaceService on the client")
