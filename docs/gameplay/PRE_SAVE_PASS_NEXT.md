@@ -217,9 +217,17 @@ read only in Edit with nothing changed:
     - a prompt low on the left sits under Roblox's touch thumbstick area. QA turned the camera to
       bring it to the middle, as a player would. A tap there wasn't tried.
 
+## 2c. UI/UX & Phone's HudController sync (12q3; main ed32c4c): PASS
+
+- **Verified in Studio, read only in Edit on 2026-12-21:** StarterPlayerScripts.Client.Controllers.
+  HudController matches main ed32c4c. Both are 42,432 bytes with Adler-32 952027764, and main's
+  sha1 is 27dd2a3a…. The disk copy matches main too.
+- **The Play:** 12q's Play on both phones covers it (UI/UX & Phone, all 120 pairs). Executive
+  Development asked for no second Play, and QA saw no reason for one.
+
 ## 3. Still to come before the save
 
-Nothing from QA: sections 1, 1a, 1b, 2, 2a and 2b pass.
+Nothing from QA: sections 1, 1a, 1b, 2, 2a, 2b and 2c pass.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
