@@ -137,10 +137,11 @@ read only in Edit with nothing changed:
     own screen changes.
   - The owner check is `userId == game.CreatorId`, for a user-owned place only, with no fallback. No
     user id or name is written in it.
-- **Pass line 5, easy to remove:** it's one file and one line, both marked TEMPORARY. The roadmap's
-  pre-launch entry (line 2144) says what to remove but not where. Adding the two paths,
-  `src/client/Controllers/HomeTestEntry.luau` and its line in `src/client/init.client.luau`, would
-  close that; it's Residential's line to add.
+- **Pass line 5, easy to remove: PASS.** It's one file and one line, both marked TEMPORARY.
+  - The roadmap's pre-launch entry (line 2144) names both paths (Residential, main 7053c02):
+    `src/client/Controllers/HomeTestEntry.luau`, and its `"HomeTestEntry",` line in
+    init.client.luau's CONTROLLER_ORDER.
+  - A search of src finds nothing else that uses it.
 - **Residential's own Play,** reported and not repeated here:
   - the four prompts show;
   - each shut door stops the character, open it walks through, closed it stops again;
