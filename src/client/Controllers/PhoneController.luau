@@ -1097,16 +1097,11 @@ local function driving(): boolean
 	return player:GetAttribute("DrivingRole") == "Driver"
 end
 
--- (Julie's playtest 2026-12-20, section 7) The strip's width (0.46 of the screen, 320 to 400) and
--- the room its buttons and photo leave the two lines (176). 320, not 280, gives the job line 144 px
--- on the smallest phones.
-local DRIVE_SCALE, DRIVE_MIN_W, DRIVE_MAX_W, DRIVE_SIDES = 0.46, 320, 400, 176
+-- The strip's width (0.46 of the screen, 280 to 400; 64 high) and the room its photo and buttons
+-- leave the caller and job lines (176).
+local DRIVE_SCALE, DRIVE_MIN_W, DRIVE_MAX_W, DRIVE_SIDES = 0.46, 280, 400, 176
 
 local function buildDriveCall()
-	local size = make("UISizeConstraint", {
-		MinSize = Vector2.new(DRIVE_MIN_W, 64),
-		MaxSize = Vector2.new(DRIVE_MAX_W, 64),
-	})
 	local strip = make("Frame", {
 		Name = "DriveCall",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -1118,10 +1113,12 @@ local function buildDriveCall()
 	}, {
 		corner(18),
 		make("UIStroke", { Color = C.Emerald, Thickness = 2, Transparency = 0.3 }),
-		size,
+		make("UISizeConstraint", {
+			MinSize = Vector2.new(DRIVE_MIN_W, 64),
+			MaxSize = Vector2.new(DRIVE_MAX_W, 64),
+		}),
 	})
 	ui.driveCall = strip
-	ui.driveSize = size
 	ui.driveFace = text({
 		Name = "Face",
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -1154,10 +1151,9 @@ local function buildDriveCall()
 		Font = Theme.Fonts.Medium,
 		TextSize = 14,
 		TextColor3 = C.Gold,
-		TextWrapped = true, -- (section 7) a long job takes another line (layoutDriveCall)
+		TextWrapped = true, -- (section 7) a long job takes a second line (layoutDriveCall)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = strip,
 	})
 	local function stripButton(name: string, x: number, color: Color3, icon: string, onTap: () -> ()): TextButton
@@ -1196,23 +1192,40 @@ local function buildDriveCall()
 	end)
 end
 
--- (Julie's playtest 2026-12-20, section 7) The job line ("$999 · Warehouse Sweep: Racked Aisles")
--- was cut off on phones: on the iPhone 7 it had 130 px. It now wraps, up to three lines, and the
--- strip grows by the lines it adds (a 16 px taller strip for two); the photo and the buttons stay
--- centred. Anything longer than three lines still ends in "…".
+-- (Julie's playtest 2026-12-20, section 7) The job line ("$999 · Warehouse Sweep: Racked Aisles",
+-- later "· 3 cars" and the like) was cut off on phones: on the iPhone 7 it has 130 px. The strip
+-- keeps its size and place (it sits over the road while driving). A job that fits on one line shows
+-- as before; a longer one takes two lines, the caller's line moving up to make room, at 14 if two
+-- lines hold it, else 13, else 12. Only a job too long for two lines at 12 still ends in "…".
 local function layoutDriveCall()
 	local screen = if ui.gui then ui.gui.AbsoluteSize.X else 0
 	local width = math.clamp(DRIVE_SCALE * screen, DRIVE_MIN_W, DRIVE_MAX_W) - DRIVE_SIDES
 	local label = ui.driveJob
-	local function height(s: string): number
-		return TextService:GetTextSize(s, label.TextSize, label.Font, Vector2.new(width, 1000)).Y
+	local function lines(textSize: number): number
+		local bounds = Vector2.new(width, 1000)
+		local line = TextService:GetTextSize("Ag", textSize, label.Font, bounds).Y
+		return math.round(TextService:GetTextSize(label.Text, textSize, label.Font, bounds).Y / line)
 	end
-	local line = height("Ag")
-	local extra = math.clamp(height(label.Text) - line, 0, 2 * line)
-	label.Size = UDim2.new(1, -DRIVE_SIDES, 0, 20 + extra)
-	ui.driveCall.Size = UDim2.new(DRIVE_SCALE, 0, 0, 64 + extra)
-	ui.driveSize.MinSize = Vector2.new(DRIVE_MIN_W, 64 + extra)
-	ui.driveSize.MaxSize = Vector2.new(DRIVE_MAX_W, 64 + extra)
+	if lines(14) <= 1 then
+		ui.driveName.Position = UDim2.fromOffset(62, 9)
+		label.Position = UDim2.fromOffset(62, 33)
+		label.Size = UDim2.new(1, -DRIVE_SIDES, 0, 20)
+		label.TextSize = 14
+		label.TextYAlignment = Enum.TextYAlignment.Center
+		return
+	end
+	local textSize = 12
+	for _, s in { 14, 13 } do
+		if lines(s) <= 2 then
+			textSize = s
+			break
+		end
+	end
+	ui.driveName.Position = UDim2.fromOffset(62, 4)
+	label.Position = UDim2.fromOffset(62, 27)
+	label.Size = UDim2.new(1, -DRIVE_SIDES, 0, 33)
+	label.TextSize = textSize
+	label.TextYAlignment = Enum.TextYAlignment.Top
 end
 
 local function showCall(call: CallInfo)
