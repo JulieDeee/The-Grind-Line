@@ -711,7 +711,7 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**The Fleet Detail fix and Mr. Ellis's yard cars, saved as version 109 for Julie's publication (Executive Development, 2026-12-21).** Version 109 is version 108 plus:
+**The Fleet Detail fix and Mr. Ellis's yard cars, saved as version 109 for Julie's publication (Executive Development, 2026-12-21). Julie published version 109 to Grind Line Test (2026-12-21), with versions 107 and 108 in it.** Version 109 is version 108 plus:
 - **The Fleet Detail** (Mr. Turner, Commercial Motors): no vehicle is more than an SUV's work, 59 spots a step instead of 107–109; pay and XP unchanged (Gameplay, 97e1a35).
 - **Mr. Ellis's Service Detail rings:** Auto Service's three yard cars stand 2 further from the fence, so there's room to work round them; the WAITING / READY words moved 1 to stay clear (Executive Development, d310a98 and e98e2a5).
 - **QA passed both in one Play** (SECTION9_AUDIT_2026-12-20.md section 17).
