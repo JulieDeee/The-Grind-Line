@@ -533,3 +533,63 @@ rules as on main now):
 
 **Still to come:** Gameplay's Studio turn 12u + 12v, with the Studio pass lines in sections 9 and 10.
 None of this goes in a save before QA has checked that turn.
+
+## 12. QA's check of Gameplay's Studio turn 12u + 12v (branch 1a3827f, 2026-12-21)
+
+**What was checked:** Gameplay's results from its Studio turn: three short Plays at Level 12 on a test save, nothing saved, written up in gameplay-playtest-fixes-2026-12-21.md, "Results". The branch is now 1a3827f: 8740651, then main merged in (a412255), then two fixes found in the Plays.
+- **9681a57:**
+  - on a library vehicle, the spots skip anything that can't be seen (Transparency 0.99 or more, or a name ending in "Collider");
+  - a detail starts on, and prefers, cars that no detail had in the last 10 minutes.
+- **1a3827f:** a library vehicle's roof cell is kept only if a player on the ground can reach it from the nearest side or end.
+
+QA read both fixes, ran the tests and checked Studio afterwards. QA didn't Play the branch itself: it isn't in Studio.
+
+**The code (QA read it):** both fixes do what they say.
+- The hidden-part test only applies to library vehicles. Maplewood's car wash car is as before.
+- The roof filter uses the job's own reach. A pro tool gets the same spots.
+- `detailedAt` is set when the job starts, not when it rings, so a declined call takes nothing.
+- When every free car was detailed lately (the Spa's three), the rotation goes on as before.
+- The call side is unchanged since 8740651 (Calls, CallService and the configs). Section 11's figures stand.
+- **Tests:** 397 of 397 on 1a3827f. The four new checks read the code's text, so the Plays are what show the fixes work.
+
+**Studio afterwards: PASS.** QA's read-only check in Edit, changing nothing:
+- all 14 synced modules equal main's in bytes and Adler-32;
+- Detailing isn't there.
+
+**The Studio pass lines (sections 9 and 10), from Gameplay's Plays:**
+
+| Pass line | Result |
+|---|---|
+| Three details in a row use different vehicles | PASS where the lot allows. Two Exterior Details at the Spa start on different cars. Ms. Young's lot detail, then Mr. Delgado's contract, take different cars (9681a57 fixed it). |
+| Within one job, no car comes twice | PASS: 3 different cars in each of the 7 details. |
+| Each car's spots on the paint, and the job reaches 100% | PASS: every spot reachable, and each detail Perfect. The Fleet detail has 309 spots, all on visible paint (9681a57 and 1a3827f fixed it). |
+| The cars aren't queryable outside their step | PASS by reading. A car takes queries only while its spots are laid out, in one go with no wait, and goes back even on an error. Colliders are never changed. |
+| Level 12's count: 3 cars on the call and in the reward | PASS: "$190 · <name> · 3 cars"; paid $190, 150 XP, Perfect, for the 6 jobs that rang. That's the framework's 3-car terms. |
+| The server's minimum covers all the cars | PASS by reading: 15 s a car, and pay goes by the cars taken. |
+| Mrs. Foster's places take turns | PASS: 1, 2, 1. |
+| Litter not under vehicles or up on things | Sampled only: Sawyer's yard, 2 jobs of 24 spots, all within the bag's reach. |
+| **Each business has enough eligible cars for today's highest count (3)** | **FAIL at Westbridge Auto Service: 0 cars with room, so Mr. Ellis's Service Detail never rings.** It's a map fix for World. Gameplay measured the 3 yard cars' ends 1.2 to 1.3 from the fence. |
+
+**Mr. Ellis on the call side.** QA ran the switch profile with his lot's cars not ready, as in the game now ([SWITCH_1A3827F_NO_ELLIS.md](SWITCH_1A3827F_NO_ELLIS.md)). After the switch, at the quick pace:
+- Mr. Delgado 3+ in 10 minutes: 0%. 3 of his in 5 calls: 0%. Any customer 3+ in 10 minutes: 0%.
+- Same job in the 3 calls before: 0.7%.
+- Same customer in the 3 calls before: 7.0–8.0%, the top of the 7–8% line (7.1–9.0% over both halves and paces).
+- Automotive Care: 48–49% of calls.
+- Mr. Delgado's two jobs: 38–40% of Automotive Care's calls (32–34% with Mr. Ellis).
+
+So the pass lines still hold. The code meets the empty lot safely, with no call and no broken job. **It doesn't hold the branch back from main.** World's fix comes before Julie plays Level 12 with Automotive Care.
+
+**Not checked in Studio yet (pass lines of section 10):**
+1. **The trail:** the marker and trail moving from car to car, and from the last car to the finish. Also Mr. Delgado's guide to the lots (Lune tests only so far).
+2. **The job panel:** its car count agrees with the call and the result. The title with "· 3 cars" fits the active job panel in full on the iPhone 7 and iPhone 17 Pro emulators.
+3. **Finish at 85%:** it works at the lower quality, and no car can be skipped by finishing early.
+4. **Level 11:** 2 cars in a Play (tests only so far).
+5. **Window panes:** the groups take turns at a building with several groups. Harvest Foods has one group, so it shows the same panes, as designed.
+6. **The litter cells at each site,** against World's table (only Sawyer was sampled).
+
+These are short checks in one Play once the branch is in Studio. QA can do it as its pre-save Play, as for 12t, after Gameplay puts the branch on main and syncs it.
+
+**Notes, not failures:**
+- **The Spa has exactly 3 free cars,** so each 3-car Spa detail takes the same 3, starting on a different one. The repeat rule keeps Exterior Details 10 minutes apart. Two details in a row at the Spa still clean the same cars.
+- **Levels 13 and 14 (not open):** the Spa and Collision & Recovery have 3 cars with room, and Commercial Motors has 4. They can't give 4 or 5 cars from their own lot. Gameplay says Spa details stay at 3 from Level 13. Julie's rule is 4 cars at Level 13 and 5 at 14, and she said a job's cars can stand "2 here and 3 there". So those jobs need cars from a second spot, or her decision, before Level 13 opens. Pay follows the cars taken, so nothing pays too much.
+- **Two small tidy-ups for Gameplay:** `detailedAt` and `pendingCars` keep entries for cars and players that are gone (a weak-keyed table, and clearing on leave).
