@@ -435,3 +435,101 @@ spas job they were hired by the companies".
 - **In Studio:** one contract detail, as well as the managers' own. Its trail leads from lot to lot
   and its pay and XP follow the framework for its car count. The ride between lots is in the
   measured game time.
+
+## 11. QA's check of Gameplay's playtest fixes (branch 8740651, 2026-12-21): the call side PASSES
+
+**What was checked:** Gameplay's branch `gameplay/playtest-fixes` at 8740651 (made from main d54ff89).
+It has the repeat rule, the pressure-wash balance (`Calls.trimTo`), targets taking turns, the litter
+rule, and the six detailing jobs at 2–5 cars. QA checked it as it is, and merged with today's main.
+- **The merge:** it merges onto main with no conflicts (merge tree c14d092 on be389a1). Main's later
+  1af4d4f changes only the roadmap. QA's runs used scratch copies; nothing was checked out here.
+- **Not checked here:** everything on the map. Cars, panes, litter cells, markers and the guide are
+  Gameplay's Studio turn 12u + 12v. The Studio pass lines above (sections 9 and 10) are checked
+  there.
+
+**The tests:** 394 of 394 pass on the branch, and 397 of 397 merged with main.
+
+**QA's file:** the harness gets two stand-ins, `JobService.carsReady` (true) and `chooseCars` (nil),
+because the simulator has no cars. run.luau is unchanged. Accepted. The simulator times every detail
+at the 2-car 70 s.
+
+**The switch profile** ([SWITCH_8740651.md](SWITCH_8740651.md), 300 sittings of 50 calls, merged
+with main). Every pass line in section 10 is met:
+
+| QA's pass line (after the switch, quick pace unless said) | Main (494d71c's baseline) | 8740651 + main |
+|---|---|---|
+| Mr. Delgado 3 or more in 10 minutes, sittings | 91% | 0% (all 12 rows) |
+| 3 of his in 5 calls in a row, sittings | 73% | 0% quick; 1.7–2.7% at the calls' own times |
+| Any one customer 3 or more in 10 minutes | 91% | 0% (all 12 rows) |
+| Same job in the 3 calls before (no-focus line: 2–3%) | 25% | 0.6–0.9% |
+| Same customer in the 3 calls before (no-focus line: 7–8%) | 27% | 6.1–7.0% |
+| Automotive Care's share of calls (at least 34%) | 34% | 48–50% |
+
+- **Every new detailing job rings after the switch.** Each of the seven is 13–17% of Automotive
+  Care's calls. None of that work comes from below the six-level window.
+- **A figure for Julie, not a pass line:** after the switch, Mr. Delgado's two jobs take 32–34% of
+  Automotive Care's calls, and the five managers 66–68%. That's under half, as the contract proposal
+  said.
+- **The quick run, 40 sittings,** gives exactly Gameplay's figures (same seeds).
+
+**The audit** ([AUDIT_8740651.md](AUDIT_8740651.md), against [AUDIT_7E859A1.md](AUDIT_7E859A1.md)'s
+rules as on main now):
+- **Westbridge's share, within 2 points of today's:**
+  - met in the 6 profiles with no focus (69.8–70.3%);
+  - A9 (Automotive Care) is +3.9: 7 new Automotive Care jobs are in Westbridge, so that's the new
+    jobs;
+  - **A3 and A5 (Animal Care) are +3.1 and +4.2, outside the line.** In sittings, Westbridge goes
+    from 18 to 20 calls of 50.
+  - Why: Animal Care's only work is the two dog walks, from below the window, with few customers.
+    The repeat rule holds them back more often, and then the focus gives way to all the work, as
+    the fix intends. So Animal Care's focus brings about 44% of calls instead of 50%.
+  - Variety improves: a job 3 times in 5 calls goes from 98% to 85% of sittings.
+  - **For Gameplay to confirm it's the intended trade.** It's not a failure.
+- **Repeats in sittings, with no focus:** "a job 3 times in 5 calls" and "Mr. Delgado 3 times in 5"
+  are no higher than today. A7's 3.0% → 7.0% in 300 sittings was noise: over 2,000 sittings it's
+  4.7% on main and 5.0% on the branch. "A customer 3 times in 5" falls in every profile.
+- **The three pressure washes (section 5):**
+  - **The audit's one long run of 4,000 calls** still never offers Mr. Collins's wash, or Mrs.
+    Foster's at Level 11. Mr. Russo's now rings.
+  - **In sittings, all three ring.** Calls per 30,000 calls in 600 sittings of 50:
+
+    | Level | Mr. Collins: main → branch | Mrs. Foster: main → branch | Mr. Russo: main → branch | The other 11 washes on the branch |
+    |---|---|---|---|---|
+    | 11 (A4) | 14 → 65 | 42 → 101 | 114 → 94 | 101–136 each |
+    | 12 (A7) | 34 → 135 | 124 → 167 | 73 → 156 | 129–216 each |
+
+  - So the trim works as Gameplay says. Mr. Collins's is still the rarest, but in the same range.
+- **A caveat about the long run (QA's tool):**
+  - **What happens:** one session of 4,000 calls is about 200 hours without leaving. Over that, the
+    rotation's weight for a family rung far more often (0.35 to the power of how many more times it
+    rang) drops to zero.
+  - **The effect:** when every offer's weight is zero, the pick falls back to the soft weights, and
+    the last caller can ring again. That's A9's 3.6% "same customer as the call before" (main 0.0%).
+    It's all Mr. Delgado, and all after call 2,000 of the run.
+  - **In sittings it never happens:** there were 0 repeats of the last caller and 0 fallbacks in
+    the switch profile's 1,800 sittings of 50 calls (1,200 of them with Automotive Care). There
+    were also 0 in single sessions of 200 to 2,000 calls.
+  - **From now on,** QA reads "never offered" and repeats from sittings, and treats the long run
+    only as a guide.
+- **One small change, not a failure:** "no call from Mrs. Bennett" in a Level 12 sitting is 0.7% of
+  2,000 sittings (main 0.0%). There are 6 more jobs to share the calls.
+
+**Pay and XP, framework (tools/pay-xp/framework, merged):**
+- All seven detailing jobs are "playable", not `pending`, at $145 and 120 XP for 2 cars. That's 77.0
+  XP a minute, above the Maplewood check.
+- **By hand from Config/Detailing:**
+  - 3 cars: $190, 150 XP;
+  - 4 cars: $250, 185 XP;
+  - 5 cars: $315, 225 XP, the approved Exterior Detail.
+  - Fewer cars never pay more.
+- The tests check each count for every job, including Levels 13 and 14.
+
+**By reading the code:**
+- **The repeat rule** (`Calls.heldBack`, from Level 11) is the same check in the focus and the pick.
+- **The trim** (`Calls.trimTo`) keeps each customer's total limit.
+- **A ringing detail's cars** are held with its property, and the pay goes by the cars taken.
+- **One small thing for Gameplay:** `pendingCars[player]` isn't cleared when a player leaves
+  (`dropFor`). It's a small leftover table entry, not a gameplay fault.
+
+**Still to come:** Gameplay's Studio turn 12u + 12v, with the Studio pass lines in sections 9 and 10.
+None of this goes in a save before QA has checked that turn.
