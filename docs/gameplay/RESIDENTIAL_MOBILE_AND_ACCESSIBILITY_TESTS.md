@@ -239,14 +239,14 @@ For Executive Development to give Julie once.
 >
 > **Send back:** the seven readings, plus anything that went wrong. Nothing else is needed.
 
-**Part B: walking inside (once a tester can get in).**
+**Part B: walking inside (once the owner-only test entry is published).**
 - **Why it's separate:** the outside doors are shut for everyone in this build (section 2). So
-  Julie's own walk inside, the "Physical mobile device navigation" on her list, needs a way in for
-  testers, published to Grind Line Test.
-- **One way to do it:** her screen alone turns off the four door pieces' collision. The doors stay
-  shut for everyone else, and the blinds stay drawn.
-- **Still to decide:** who builds it, and whether it's built at all. Residential is asked; Executive
-  Development decides.
+  Julie's own walk inside, the "Physical mobile device navigation" on her list, needs a way in.
+- **Decided (Executive Development, 2026-12-20):** Residential builds an owner-only test entry in
+  its 12t turn. It's on the pre-launch removal list (roadmap 8d27bf1). QA checks it before the save
+  (section 5).
+- **When she gets it:** Executive Development holds part A, so Julie gets one checklist, parts A and
+  B together, once that build is published.
 - **Then she walks, with the thumbstick:**
   - **townhome 1:** in at the front door, the living room, the WC, up both stairs to every floor,
     Bedroom 2, the main bedroom, the en-suite, and out through the back door to the terrace;
@@ -258,3 +258,54 @@ For Executive Development to give Julie once.
     wall or shows the home next door;
   - the phone opens and closes inside.
 - **What she sends:** problems only.
+
+## 5. Checking the owner-only test entry (Residential's 12t, before the save)
+
+**What it is** (Executive Development, 2026-12-20):
+- It works only on Grind Line Test, and only for the game's owner (`game.CreatorId`).
+- It covers townhome 1's outside doors (front and back), flat A2's front door, and block A's glass
+  entrance.
+- No id or name is written anywhere.
+- It comes out before launch (roadmap 8d27bf1).
+
+**Read in Studio's place, read only** (2026-12-20):
+- The place belongs to a user, not a group. So `game.CreatorId` is a user's id. A group-owned place
+  would make the check fail closed for everyone.
+- Studio's account is that owner, so **every Studio Play on Grind Line Test is the owner's**:
+  - the entry opens in QA's and Residential's own Plays too, which the accessibility turns use;
+  - a non-owner needs Studio's two-player test (its players aren't the owner), or the check called
+    with a non-owner in a Play.
+
+**Pass lines, all before the save.** Each is marked "verified in Studio" or "by reading the code".
+
+1. **The owner gets in** (Studio Play):
+   - on the owner's screen, the pieces that shut these stop blocking: townhome 1's front and back
+     doors, flat A2's front door, and block A's glass entrance;
+   - she can walk both part B routes;
+   - nothing else changes on her screen: the other homes' doors (townhomes 2 to 4, flats A1 and A3
+     to A5) still block her, and no other home's interior shows.
+2. **The doors still block a non-owner:**
+   - in Studio's two-player test, if a turn can have one, each player is stopped at all four
+     places;
+   - otherwise, in a Play, the check called with a non-owner gives no entry;
+   - and by reading the code: no path opens them for anyone else.
+3. **Nothing changes for anyone else:**
+   - on the server, throughout the owner's walk, every door piece still collides, and its look,
+     tags and attributes are unchanged;
+   - the change stays on the owner's own screen. Nothing she does replicates, so every other
+     screen still sees the doors shut and the blinds drawn;
+   - no new remote lets any client ask the server to open a door;
+   - no save field changes, and no home is owned or visited;
+   - the console shows no new errors or attribute warnings.
+4. **The gate is limited to that place and the owner** (by reading the code):
+   - the owner check compares the player with `game.CreatorId`, and only for a user-owned place;
+   - no user id, name or other player's detail is written in the code or the docs;
+   - it's off in any place that isn't Grind Line Test: in the live game, in another place, and in
+     an unpublished copy, where the place id is 0. When it can't tell, it stays shut;
+   - no client, chat command or DEV panel button can switch it on for anyone who isn't the owner,
+     or anywhere outside Grind Line Test.
+5. **Easy to remove:** it sits in one place, named as a test entry, and the pre-launch list says
+   where. Taking it out leaves the doors exactly as they are today.
+
+**Reported:** to Executive Development and Residential before the save. A failure goes to Julie
+only if it can't be fixed in the turn.

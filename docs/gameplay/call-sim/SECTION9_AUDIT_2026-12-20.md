@@ -410,3 +410,28 @@ each place does not have to have 5 cars in it. it could be 2 here and 3 there."
 - **The simulator:** a detailing job now takes longer the more cars it has. So "3 or more in 10
   minutes" partly falls by itself. The calls-based measures (3 in 5 calls, the same customer or job
   within 3 calls) decide the repeat fix.
+
+**Julie's answer on cars at other businesses** (roadmap 8d27bf1), verbatim: "it could be the auto
+spas job they were hired by the companies".
+- So a job whose cars are at other companies' lots can be Precision Auto Spa's (Mr. Delgado's): the
+  Spa is hired by those companies.
+- **The proposal:** each manager's own-lot detailing stays as planned. Mr. Delgado also offers
+  contract details across the companies, kept apart by the repeat rule so he doesn't take most
+  Automotive Care calls.
+
+**How the pass lines take it:**
+- **Mr. Delgado's measures count every call of his:** Exterior Detail and each contract job. The
+  same holds for "3 or more in 10 minutes", "3 in 5 calls" and the same customer in the 3 calls
+  before, with the same targets.
+- **The switch report** lists each contract job as an Automotive Care assignment of its own, with
+  its calls after the switch. It also gives Mr. Delgado's share of Automotive Care calls after the
+  switch, against the managers' together. Under half would match the proposal's "doesn't take most
+  Automotive Care calls". That's a figure for Julie's decision, not a pass line, until she confirms
+  the proposal.
+- **The cars:**
+  - a contract job's cars are all different, at whichever lots they stand;
+  - the same car doesn't come up in two detailing jobs in a row, whoever offers them. That covers a
+    contract and that lot's manager's own job.
+- **In Studio:** one contract detail, as well as the managers' own. Its trail leads from lot to lot
+  and its pay and XP follow the framework for its car count. The ride between lots is in the
+  measured game time.
