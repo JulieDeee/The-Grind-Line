@@ -711,6 +711,8 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The whole Town Hall lawn, saved as version 113 for Julie's publication (Executive Development, 2026-12-21).** Gameplay's 12ab: Mrs. Bennett's lawn mows as one whole lawn, no bare lanes beside the trees, at the same $440 and 275 XP. QA passed it. Next: Residential's proposal for the homes (12ac).
+
 **Julie inside the homes on version 111 (2026-12-21).** The test entry works live for her tester account.
 - **Julie, verbatim:** "the homes are pretty dark inside and one thing i noticed is it is hard to get around inside especially the detached house because the stairs are ight in front of the door"
 - **Confirmed (her report):** the homes are too dark inside; they are hard to get around, worst in the detached house, whose stairs are right in front of the front door.
