@@ -10,6 +10,11 @@ follow her review. The same day she approved the 19 × 32 townhome with its revi
 the detached house at 32 × 26
 ([APPROVALS_2026-12-20_RESIDENTIAL.md](APPROVALS_2026-12-20_RESIDENTIAL.md)). Her rule for the
 interior: "Furniture placement must not compromise the approved circulation routes."
+On 2026-12-21 Julie approved three things:
+- the room lights and raised blinds for the player inside (section 2);
+- four roomy rooms in every home, a master bedroom, living room, kitchen and bathroom;
+- "Re-plan them": TH-1 and SH-1 are re-planned for those rooms, and the flats keep their outsides
+  (section 5, "Four rooms").
 
 **Written for:** Residential Development and Interior Design, who agree it before any interior is
 built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Cedarbrook
@@ -94,7 +99,7 @@ any piece that isn't symmetrical needs a mirrored copy, named with an `M` on the
 | Each storey's floor | `Floor0` (ground), `Floor1`, `Floor2`, in a `Floors` model | `HomeFloor` | `Storey` |
 | Each window's blind | `Blind.<Room>.Window<n>`, e.g. `Blind.Living.Window1` | `HomeBlind` | `Room`, `Window` |
 | The blind's cassette and bottom bar | `BlindHeadRail.<Room>.Window<n>`, `BlindBottomBar.<Room>.Window<n>` | `HomeBlindRail` | `Room`, `Window` |
-| Each room's ceiling light, until the interior (proposed 2026-12-21) | `Light.<Room>.CeilingLight<n>`, its light inside, off | `HomeLight` | `Room`, `Point` |
+| Each room's ceiling light, until the interior (approved 2026-12-21) | `Light.<Room>.CeilingLight<n>`, its light inside, off | `HomeLight` | `Room`, `Point` |
 | The front door | `Door.Front` | `HomeDoor` | |
 | A back door (TH-1's, to its terrace) | `Door.Back` | | |
 
@@ -118,20 +123,21 @@ doors stay shut until buying exists. Room doors are open frames.
   standard package's blinds (approved), or curtains once Julie approves them in the catalog review
   (section 5). The interior's blinds are drawn raised and the curtains open, so the owner and their
   guests see out.
-- **Until the interior is built: open blinds and room lights for the player inside.** Proposed
-  2026-12-21, after Julie walked the homes on version 111: "the homes are pretty dark inside". She
-  approves the look from Residential's before-and-after pictures.
+- **Until the interior is built: open blinds and room lights for the player inside.** Approved by
+  Julie on 2026-12-21. She had walked the homes on version 111 and said "the homes are pretty dark
+  inside", then saw Residential's before-and-after pictures.
   - The screen of a player standing inside a home opens that home's blinds and switches on its
     room lights. It's that screen only: nothing goes to the server or the save, and everyone else
     still sees the blinds drawn and the rooms unlit. They close and go off again when the player
     leaves.
   - This keeps decision 1. Today only the game's owner and listed testers can get in (the test
     entry). Once homes can be bought, the owner and their guests can.
-  - The switch is the first job of `InteriorController` (Interior Design's, section 1). Interior
-    Design writes it in a claimed Studio turn once Julie approves Residential's 12ac pictures,
-    which show it by day: the game has no night. Nothing of it is kept in the place before then.
-    When the interior is built, the same controller hides the blinds and lights its own fittings
-    on the screens that draw the interior.
+  - The switch is the first job of `InteriorController` (Interior Design's, section 1), written in
+    Interior Design's own claimed Studio turn now that Julie has approved it. It works on the
+    homes as they stand and on the re-planned ones, since it finds the blinds and lights by their
+    tags (the naming table), not by plan. Residential's pictures show it by day: the game has no
+    night. When the interior is built, the same controller hides the blinds and lights its own
+    fittings on the screens that draw the interior.
   - **The open blinds read as raised roller blinds:** the cloth hidden, the bottom bar moved up
     under the cassette, the cassette kept.
   - **A blind is never down on the inside player's screen.** The cloth doesn't collide, so the
@@ -140,9 +146,9 @@ doors stay shut until buying exists. Room doors are open frames.
   - **The room lights** are plain flush ceiling lights in the shell, one at each light point, their
     light off until the player inside switches them on, as the shell's blind stands in for the
     window treatment:
-    - one in each room and each hall or landing; two in a room longer than 15 (TH-1's 17-wide
-      living room, kitchen and bedrooms), but one in any bathroom; three in the flats' living room.
-      TH-1 has 16, under its 20;
+    - one in each room and each hall or landing; two in a room longer than 15 (with the four
+      roomy rooms, the living room, kitchen and master bedroom), but one in any bathroom; three in
+      the flats' living room. That's about 9 a home, under every plan's budget;
     - a round off-white diffuser about 1.6 across, flush to the ceiling, that glows softly while
       lit;
     - a warm white point light (about RGB 255, 233, 204), no shadow, brightness about 1.2 and range
@@ -165,7 +171,7 @@ A slot's full name is `<Room>.<Slot>`, e.g. `Kitchen.CeilingLight1`, `Bedroom2.B
 | What | Room or slot name | Examples |
 |---|---|---|
 | Plan | `TH1`, `SH1`, `AP1`, `AP2`, `Studio` | |
-| Room | its plain use | `Living`, `Kitchen`, `Dining`, `Hall`, `Landing`, `Bedroom1`–`Bedroom3`, `Bathroom`, `EnSuite`, `WC`, `Study`, `Den`, `Dressing`, `Laundry`, `Balcony`, `Terrace`. `Bedroom1` is the main bedroom. An open-plan room takes its main use and lists the others (`Living` with uses Living, Kitchen, Dining) |
+| Room | its plain use | `Living`, `Kitchen`, `Bedroom1` (the master bedroom), `Bathroom`, `Hall`, `Landing`, `Balcony`, `Terrace`, and the studio's `Studio`. An open-plan room takes its main use and lists the others (`Living` with uses Living, Kitchen). Retired on 2026-12-21 with the four rooms: `Dining`, `Bedroom2`, `Bedroom3`, `EnSuite`, `WC`, `Study`, `Den`, `Dressing`, `Laundry` |
 | Surface | `Wall<Side>[n]`, `Floor`, `Ceiling`, `Tiles<Side>`, `Splashback` | `WallFront`, `WallBack2` (a second face on the back), `TilesLeft` |
 | Light point | `CeilingLight<n>`, `Pendant<n>`, `WallLight<n>` | `CeilingLight1` |
 | Set place (fixed fittings) | `Kitchen` (the run), `Fridge`, `Toilet`, `Basin`, `Bath`, `Shower`, `Laundry` (with a closet's doors) | `Bathroom.Shower` |
@@ -383,6 +389,11 @@ section 4).
   the town or the trees' shadows.
 
 ## 5. Which furniture fits which rooms
+
+**Julie's re-plan of 2026-12-21 supersedes the room-by-room fits below.** Every home now has four
+roomy rooms (the last two subsections, "Roomy rooms" and "Four rooms"). The fit table, its notes
+and points 1–24 describe the plans before the re-plan. They stay as the record, and their rules
+on door areas, bed walks and spots still hold.
 
 The plans are Residential's of the evening of 2026-12-19, with Julie's scale review of 2026-12-20
 for TH-1 and AP-1 (wider doors and stairs, measured in Studio next):
@@ -797,13 +808,13 @@ Nothing else is open between Interior Design and Residential.
 written once each plan's first shell is built and measured, so the data and the shell agree, TH-1
 first.
 
-### Roomy rooms (proposed, 2026-12-21)
+### Roomy rooms (approved 2026-12-21)
 
 Julie, comparing the homes with a popular Roblox game: "the rooms you enter are big so you have
-room to manuever". Residential proposes two ways in slot 12ac: **A**, opening up the plan inside
-today's footprints, and **B**, bigger homes. Until Julie chooses, the clearances in section 2
-stand. They're the least a room may have. These are what a roomy room has, in studs, with the
-catalog's pieces at full size:
+room to manuever". She chose to re-plan the homes for it ("Re-plan them"). So the roomy
+clearances below are what every room is planned to. Section 2's are still the least a room may
+ever have, where a flat's fixed outside leaves less. In studs, with the catalog's pieces at full
+size:
 
 | | Today's least (section 2) | Roomy |
 |---|---|---|
@@ -863,12 +874,16 @@ What it means for each way:
   - Urban Living's TV.
   They show the walks clear, with the largest avatar walking them and the camera following.
 
-### Four rooms (proposed, 2026-12-21)
+### Four rooms (approved 2026-12-21)
 
 Julie narrowed the brief: "they do not need so many rooms. maybe a master bedroom, living room,
-bathroom kitchen". Residential proposes each home with those four rooms at the roomy sizes, inside
-today's footprints and outsides. Bigger homes are the fallback. Until Julie approves it from the
-pictures, the plans in this section stand.
+bathroom kitchen". Then she chose "Re-plan them":
+- **TH-1 and SH-1 are re-planned** to the needs under "If the homes are re-planned" below, with
+  the four rooms at the roomy sizes;
+- **the flats keep their outsides**, with the four rooms laid out by the "today's outsides" rules
+  below.
+Interior Design places and checks the furniture in Residential's new plans before the pictures
+Julie sees.
 
 Each room below is laid out with its full furniture, measured across the room (x, from its left
 as you come in) and into it (z, from the door's wall). Each may be turned or mirrored to fit a
@@ -930,7 +945,8 @@ left, with its area x 0–5 × z 0–5.
 
 The floor in front of them (x 0–8.6 × z 0–6.4, with the door's area) stays clear.
 
-**The room types that go** (no interior has been saved yet, so dropping them costs nothing):
+**The room types retired** (2026-12-21; no interior has been saved yet, so dropping them costs
+nothing):
 - the Den and `Study`: the desk goes in the master bedroom;
 - `Bedroom2` and `Bedroom3`;
 - `Dressing`: its wardrobes and dressing table go in the master bedroom;
@@ -963,7 +979,7 @@ nothing there changes. Every one of today's 36 pieces has a spot in the four roo
 The layouts above are one way round each room. These rules carry over to whatever plan Julie
 chooses.
 
-*If Julie keeps today's outsides:* each room takes its plan's shape, roughly today's rooms joined
+*Where a home keeps today's outsides (the flats, Julie's choice of 2026-12-21):* each room takes its plan's shape, roughly today's rooms joined
 up. These rules decide it:
 - **The clearances come first:** the roomy ones where a room allows, never under section 2's least.
   They're what gives room to move. The room's size then decides the furniture: the full set where
@@ -1000,7 +1016,7 @@ For each plan:
   - The bathroom keeps the laundry closet beside it.
   - Bedroom2 joins the bedroom or the living room.
 
-*If the homes are re-planned* (new window places, or bigger townhomes), the four room sizes stay.
+*Where a home is re-planned (TH-1 and SH-1, Julie's choice of 2026-12-21)*, the four room sizes stay.
 What the plans need for them first:
 - **Master bedroom:** a solid wall at least 13.4 long for the headboard and a bedside table each
   side, with its windows in the side or foot walls.
