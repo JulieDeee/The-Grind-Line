@@ -84,6 +84,72 @@ same tag.
 
 ## Results
 
+### Residential: the re-planned homes rebuilt (2026-12-21, 12ac, after version 116)
+
+Read by Residential in two playtests of one Studio turn, stopped before any save: the residential
+views (`Residential.VIEWS`, the measuring plan's H1–H6 among them;
+docs/gameplay/HOME_PROTOTYPES_MEASURING.md), first with the old prototypes, then after rebuilding
+townhomes 1–4, house 1 and block A to Julie's approved plans ("floor plans are approved"). Each view
+settled 2.5 seconds of game time. This is the first residential checkpoint: Julie asked on
+2026-12-20 for the residential performance to be measured as the buildings go in, not only
+prototype by prototype.
+
+| Home | Parts before → after | Casting shadows | Lights (casting shadows) |
+|---|---|---|---|
+| Townhomes 1–4 (LindenCourt01–04) | 2,297 → 2,289 (about 572 each) | 2,109 → 2,049 | 4 → 56 (0): 13 room lights each and the lantern |
+| House 1 (WillowCrescent1) | 676 → 604 | 576 → 493 | 1 → 12 (0): 11 room lights and the porch's |
+| Block A (five flats) | 1,559 → 1,494 | 1,335 → 1,270 | 49 → 49 (0): 8 room lights a flat |
+| **Residential in all** | **4,532 → 4,387** | **4,020 → 3,812** | **54 → 117 (0)** |
+
+The room lights are off until the player whose character is inside switches them on
+(InteriorController), so at most one home's (8 to 13) are lit on a player's screen.
+
+| View | Triangles before → after | Draw calls before → after |
+|---|---|---|
+| H1 Townhome 1 from the courtyard | 85,568 → 47,358 | 42 → 29 |
+| H2 Townhome 1 from Market Street | 119,466 → 117,555 | 223 → 223 |
+| Townhome 1 living room (the old camera) | 9,986 → 832 | 25 → 18 |
+| Townhome 1 hall and stair | 16,614 → 16,362 | 74 → 78 |
+| Townhome 1 main bedroom (the old camera) | 5,176 → 866 | 22 → 19 |
+| H3 Small home 1 from the crescent | 145,527 → 141,931 | 95 → 98 |
+| Small home 1 porch | 42,825 → 42,868 | 89 → 91 |
+| Small home 1 living room | 5,482 → 6,420 | 26 → 31 |
+| Small home 1 hall and stair | 3,136 → 4,648 | 28 → 35 |
+| Small home 1 back garden | 50,434 → 49,298 | 111 → 107 |
+| H4 Apartments A from the courtyard | 282,310 → 280,660 | 128 → 128 |
+| Apartments A entrance | 111,934 → 111,982 | 83 → 83 |
+| Apartments A lobby | 18,504 → 18,768 | 55 → 57 |
+| Flat A2 living room | 40,535 → 32,456 | 126 → 122 |
+| H5 Apartments A from Market Street | 41,795 → 41,790 | 189 → 188 |
+| **H6 The district from the Loop at Market Street** | **301,814 → 303,880** | **213 → 213** |
+
+- **Townhome 1's rooms, refitted views** (after only; the builder's views since this checkpoint):
+  living room 6,656 / 27, kitchen 3,488 / 25, main bedroom 1,575 / 23; from the courtyard's middle
+  (−556.5, 7, −963) 113,225 / 52. The old living room and bedroom cameras now face the new
+  partition in front of the stair, which is why they read so low. H1 reads lower because the deeper
+  fronts fill more of its view.
+- **Every view is far under the guide's reference** (about 800,000 triangles and 600 draw calls).
+  The heaviest is H6, at 303,880 and 213.
+- **Shadows aren't compared:** the sun's shadow map isn't redrawn at every reading, so several
+  views read 0 one time and millions the next (before: 0 to 10.8M; after: 0 to 8.6M).
+- **Client memory** (Studio, with the editor): the categories are steady (before → after, MB):
+  physics parts 440 → 448, graphics textures 261 → 255, graphics parts 55 → 54, mesh parts 45 → 44,
+  Lua heap 891 → 883, instances 183 → 184, terrain 38, GUI 52. Studio's total rose (2,594 →
+  3,005) outside these categories, the second playtest of the turn. 100,964 → 100,936 instances on
+  the client.
+- **Lights streamed in:** 633 → 696, the 63 new room lights exactly; 43 casting shadows before and
+  after, none of them residential.
+- **Frame time** wasn't read: Studio behind other windows runs slowly, so its frame time means
+  nothing here. The phone readings come after Julie publishes.
+- **The projection, by parts** (the plan's budget in brackets): 14 townhomes at about 572, 8,000
+  (4,000 for 16); 9 houses at about 604, 5,400 (6,300); 2 blocks at 1,494, 3,000 (3,600). About
+  16,400 in all (13,900). The townhome is over its share (about 570 against about 250: its stair
+  is 139 parts and its shell 264). The house and the block are within theirs.
+- **The rebuild itself costs little to draw:** the district view changed by 2,066 triangles and no
+  draw calls. The copy test (the measuring plan's step 5: what one more copy adds) wasn't run in
+  this turn. It comes with the next batch, townhomes 5–7, which adds copies to the row.
+- **Nothing was changed** to make these readings. The tree lines stay on.
+
 ### Repeat-route test, Studio run 1 (2026-12-19, version 91; roadmap Q-T11)
 
 Run by Executive Development in one Studio playtest, before saving version 91. The route, points

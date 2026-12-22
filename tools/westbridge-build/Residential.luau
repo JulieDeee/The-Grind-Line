@@ -389,7 +389,7 @@ local function homeLight(parent, h, room, n, x, z, cy, range)
 end
 
 ----------------------------------------------------------------------------------------------------
--- TH-1, the townhome: 19 x 32, three storeys
+-- TH-1, the townhome: 21.7 x 38, three storeys (re-planned, 12ac; 19 x 32 until then)
 ----------------------------------------------------------------------------------------------------
 -- Refined 2026-12-19 for the stair standard (plan section 2): the stair is a U across the middle,
 -- 19 risers a storey (0.579) on goings of 1.0. Julie grew the home to 19 x 32 (2026-12-19, evening)
@@ -410,22 +410,27 @@ end
 --   First: Bedroom 2 (front), hall, bathroom with laundry (back).
 --   Second: main bedroom (front) with its en-suite in the front left corner, landing, Bedroom 3 or
 --   a study (back; a single bed).
+-- Re-planned deeper (12ac; Julie, 2026-12-21: "Re-plan them", then "Make them deeper"; picture 32;
+-- approved the same day, "floor plans are approved"; the notes above are the plan before it):
+-- 21.7 wide (7 a row in the rows' 152) and 38 deep, the backs where they were and the fronts 6
+-- further into the courtyard. Every floor: a front room 16.5 deep across the whole width (19.7), the U
+-- stair across the middle and a back room 10.1 deep. Ground: the living room (the front door opens
+-- onto its 5-wide walk to the hall), the hall and the WC under flight B, the garden room (spare) with
+-- the back door. First: the kitchen and dining (front), Bedroom 2 or a study (back, spare). Second:
+-- the master bedroom (front, turned: the bed's head on the neighbour's wall, Interior Design 53db1f6),
+-- the bathroom and laundry (back). The hall and landings are 5 clear past flight A's foot.
 local TH = {
-	W = 19, D = 32,
+	W = 152 / 7, D = 38,
 	BRICK = 0.5, INNER = 1.0, -- brick outside, a plaster lining inside it: the inner faces stand 1.0 in
 	F = { 2.4, 13.4, 24.4 }, -- the storeys' floor tops (11 apart; a stoop up to the first)
 	SLAB = 0.6, BOARD = 0.1, -- the floor slabs (their underside is the ceiling) and the oak on them
 	ROOF = 35.4, PARAPET = 38.4,
-	FP = { 12.8, 13.2 }, BP = { 21.8, 22.2 }, -- the partitions in front of and behind the stair
-	SPINE = { 17.4, 17.6 }, -- between the stair's two flights (each 4.2 wide)
-	-- the main bedroom's en-suite, a shower room inside lx 1-7.4 x lz 1-8.6 (partitions 0.4 beyond),
-	-- its door in its back wall beside the landing door; the landing door's leaf, open, stops 0.5
-	-- short of that wall
-	ENSUITE = { 1.0, 1.0, 7.4, 8.6, door = { 1.4, 4.8 } },
+	FP = { 17.5, 17.9 }, BP = { 26.5, 26.9 }, -- the partitions in front of and behind the stair
+	SPINE = { 22.1, 22.3 }, -- between the stair's two flights (each 4.2 wide)
 	WCDOOR = 3.4, -- the WC under flight B is 4.2 across: its casings fill it exactly
-	WCEND = 12.6, -- the WC's end wall (lx 12.6-12.8), where flight B's underside is about 6.0 up
-	HALL = 5, -- the hall is lx 1-5; flight A starts at lx 5
-	LANDING = 14, -- the half landing, lx 14-18
+	WCEND = 14.1, -- the WC's end wall (lx 14.1-14.3), where flight B's underside is about 6.0 up
+	HALL = 6.5, -- the hall is lx 1-6.5 (5 clear past flight A's stringer); flight A starts at lx 6.5
+	LANDING = 15.5, -- the half landing, lx 15.5-20.7
 	RISE = 11 / 19,
 	DOOR = { w = 4.2, h = 7.8 }, -- the front door (3.96 between the jambs)
 	-- the glazed back door: 3.8 (3.56 between the jambs), leaving its area (0.5 each side) a 2.4 planter place on
@@ -436,21 +441,29 @@ local TH = {
 -- Each storey's openings in the front and back walls: windows { lx0, lx1, sill, head (above the
 -- floor), room, n } and the doors { lx0, lx1 }. Upper windows line up over the door and window below.
 TH.FRONT = {
-	{ door = { 2.7, 6.9 }, { 10.2, 17.6, 2.4, 8.4, "Living", 1 } },
-	{ { 2.5, 7.1, 2.6, 8.6, "Bedroom2", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom2", 2 } },
-	{ { 2.5, 7.1, 2.6, 8.6, "EnSuite", 1, frosted = true }, { 11.6, 16.2, 2.6, 8.6, "Bedroom1", 1 } },
+	{ door = { 2.2, 6.4 }, { 10.4, 19.0, 2.4, 8.4, "Living", 1 } },
+	{ { 2.0, 6.6, 2.6, 8.6, "Kitchen", 1 }, { 12.4, 17.0, 2.6, 8.6, "Kitchen", 2 } },
+	{ { 2.0, 6.6, 2.6, 8.6, "Bedroom1", 1 }, { 12.4, 17.0, 2.6, 8.6, "Bedroom1", 2 } },
 }
 TH.BACK = {
-	{ door = { 12.0, 15.8 }, { 2.8, 7.4, 3.8, 8.6, "Kitchen", 1 } }, -- the sill clears the kitchen counter
-	{ { 2.8, 7.4, 2.6, 8.6, "Bathroom", 1, frosted = true }, { 11.6, 16.2, 2.6, 8.6, "Bathroom", 2, frosted = true } },
-	{ { 2.8, 7.4, 2.6, 8.6, "Bedroom3", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom3", 2 } },
+	{ door = { 14.4, 18.2 }, { 2.8, 7.4, 2.6, 8.6, "GardenRoom", 1 } },
+	{ { 2.8, 7.4, 2.6, 8.6, "Bedroom2", 1 }, { 12.4, 17.0, 2.6, 8.6, "Bedroom2", 2 } },
+	-- frosted and high, over the basin and the washer
+	{ { 2.8, 7.4, 4.2, 8.6, "Bathroom", 1, frosted = true }, { 12.4, 17.0, 4.2, 8.6, "Bathroom", 2, frosted = true } },
+}
+-- The room lights' points (12ac): { room, lx, lz, storey, range }; the WC's on flight B's soffit
+TH.LIGHTS = {
+	{ "Living", 8.6, 9.25, 1, 18 }, { "Living", 15.4, 9.25, 1, 18 }, { "Hall", 3.7, 22.2, 1, 14 },
+	{ "WC", 9.5, 20.0, 1, 12, soffit = true }, { "GardenRoom", 10.85, 31.95, 1, 16 },
+	{ "Kitchen", 15.0, 9.25, 2, 18 }, { "Kitchen", 9.6, 7.2, 2, 16 }, { "Landing", 3.7, 22.2, 2, 14 }, { "Bedroom2", 10.85, 31.95, 2, 16 },
+	{ "Bedroom1", 6.0, 9.25, 3, 18 }, { "Bedroom1", 15.0, 9.25, 3, 18 }, { "Landing", 3.7, 22.2, 3, 14 }, { "Bathroom", 10.85, 31.95, 3, 16 },
 }
 TH.ROWS = {
-	-- the north row faces south (front z -988, back -1,020): homes 1-8 from the west end
-	north = function(i) return { x0 = -566 + (i - 1) * TH.W, z0 = -988, sx = 1, sz = -1 } end,
-	-- the south row faces north (front -946, back -914): homes 9-16 from the west end; a home's lx 0
+	-- the north row faces south (front z -982, back -1,020): homes 1-7 from the west end
+	north = function(i) return { x0 = -566 + (i - 1) * TH.W, z0 = -982, sx = 1, sz = -1 } end,
+	-- the south row faces north (front -952, back -914): homes 8-14 from the west end; a home's lx 0
 	-- (its left as seen from the courtyard) is its east side
-	south = function(i) return { x0 = -547 + (i - 1) * TH.W, z0 = -946, sx = -1, sz = 1 } end,
+	south = function(i) return { x0 = -566 + i * TH.W, z0 = -952, sx = -1, sz = 1 } end,
 }
 
 -- the openings of one storey's front or back wall, in the wall's terms ({ lx0, lx1, y0, y1 })
@@ -462,7 +475,7 @@ local function openingsOf(list, y)
 end
 
 local function townhome(parent, row, i, n)
-	local number = if row == "north" then i else 8 + i
+	local number = if row == "north" then i else 7 + i
 	local id = string.format("LindenCourt%02d", number)
 	local h = frameOf(TH.ROWS[row](i))
 	local W, D, F, BR, IN = TH.W, TH.D, TH.F, TH.BRICK, TH.INNER
@@ -474,7 +487,7 @@ local function townhome(parent, row, i, n)
 	blindCloth = BLINDS[(number - 1) % #BLINDS + 1]
 	-- the row's open ends, with n of its homes built (8 when it's whole): the north row's lx W side
 	-- meets home i + 1, the south row's meets home i - 1
-	n = n or 8
+	n = n or 7
 	local leftOpen = if row == "north" then i == 1 else i == n
 	local rightOpen = if row == "north" then i == n else i == 1
 
@@ -616,18 +629,11 @@ local function townhome(parent, row, i, n)
 	local wcDoor = { FP[2] + 0.4, FP[2] + 0.4 + TH.WCDOOR }
 	wall(h, inner, "Partition", "z", FP[2], SP[1], TH.HALL - 0.1, TH.HALL + 0.1, F[1], ceil(1), { { wcDoor[1], wcDoor[2], F[1], F[1] + RD.h } }, Look.plaster)
 	roomDoor(inner, h.face(TH.HALL + 0.1, (wcDoor[1] + wcDoor[2]) / 2, h.right, F[1]), TH.WCDOOR, RD.h, 0.2, 1)
-	-- the main bedroom's en-suite: its side wall to the bedroom, and its back wall with a door that
-	-- opens in, on the same side as the landing door's hinge
-	do
-		local ES, y, cy = TH.ENSUITE, F[3], ceil(3)
-		h.rect(inner, "Partition", ES[3], IN, ES[3] + 0.4, ES[4] + 0.4, y, cy, Look.plaster)
-		wall(h, inner, "Partition", "x", IN, ES[3], ES[4], ES[4] + 0.4, y, cy, { { ES.door[1], ES.door[2], y, y + RD.h } }, Look.plaster)
-		roomDoor(inner, h.face((ES.door[1] + ES.door[2]) / 2, ES[4], h.front, y), ES.door[2] - ES.door[1], RD.h, 0.4, -1)
-	end
 
 	-- the stair, storey by storey: flight A up the back band to the half landing, flight B back along
 	-- the front band, the spine between them; on the top floor a glass guard over flight A's well
 	local stair = WB.model(m, "Stair")
+	local wcFlight
 	local zA = { h.Z(SP[2]), h.Z(BP[1]) }
 	local zB = { h.Z(FP[2]), h.Z(SP[1]) }
 	table.sort(zA)
@@ -645,6 +651,7 @@ local function townhome(parent, row, i, n)
 			risers = 9, rise = TH.RISE, going = 1.0, sides = { "wall", "wall" }, under = "open",
 		})
 		if s == 1 then -- the WC's end wall, up to the flight's underside
+			wcFlight = Bf
 			h.rect(stair, "WCEndWall", TH.WCEND, FP[2], TH.WCEND + 0.2, SP[1], F[1], Bf.underside(h.X(TH.WCEND + 0.1)), Look.plaster)
 		end
 	end
@@ -653,6 +660,22 @@ local function townhome(parent, row, i, n)
 	local rail = Stairs.STD.rail
 	Build.part(stair, "Guard", V(0.08, rail - 0.2, math.abs(g1 - g0)), CFrame.new(gx, F[3] + 0.1 + (rail - 0.2) / 2, (g0 + g1) / 2), Stairs.Look.glass)
 	rod(stair, "Handrail", V(gx, F[3] + rail, g0), V(gx, F[3] + rail, g1), Stairs.STD.railSize, Stairs.Look.rail)
+
+	-- the room lights (12ac): a flush fixture at each light point, off until the player inside
+	-- switches it on; the WC's under flight B, turned to the soffit's slope
+	local lights = WB.model(m, "Lights")
+	local count = {}
+	for _, q in TH.LIGHTS do
+		count[q[1]] = (count[q[1]] or 0) + 1
+		local p = homeLight(lights, h, q[1], count[q[1]], q[2], q[3], ceil(q[4]), q[5])
+		if q.soffit and wcFlight then
+			local d = -h.sx -- flight B climbs this way along X
+			local slope = TH.RISE / 1.0
+			local up = V(-d * slope, 1, 0).Unit -- the soffit's normal, upwards
+			local at = h.P(q[2], wcFlight.underside(h.X(q[2])), q[3]) - up * 0.07
+			p.CFrame = CFrame.fromMatrix(at, up, V(0, 0, 1):Cross(up), V(0, 0, 1))
+		end
+	end
 
 	-- outside, the front: the stoop, the railed front garden, window boxes
 	local yard = WB.model(m, "Garden")
@@ -773,6 +796,8 @@ end
 -- Bedroom 1 (11 x 14.9) through the dressing room over the front door, the bathroom off the landing,
 -- Bedroom 2 and the study off the gallery. Where a hinged leaf, open, would stand across a double
 -- bed's place (the den, Bedroom 2), the door slides into the wall.
+-- (That was the plan until 12ac. Re-planned for the four roomy rooms and approved by Julie on
+-- 2026-12-21, "floor plans are approved": see SH below.)
 --
 -- Each home is built square to the world, its front facing -Z, round its own middle, and then
 -- turned to face the crescent. Mirrored homes (the other side of their driveway, so the kitchen
@@ -784,15 +809,23 @@ local SH = {
 	W = 32, D = 26, WALL = 0.7, SIDING = 0.4,
 	F0 = 2.0, F1 = 12.4, TOP = 23.0, CEIL = 22.6, -- above the lot's ground
 	SLAB = 0.6, BOARD = 0.1,
-	HALL = { 11.7, 12.1, 20.1, 20.5 }, -- the hall's two partitions
-	LANE = { 16.3, 16.5 }, -- the stair's right wall downstairs (the corridor's), its glass guard upstairs
-	FLIGHT = { 4.3, 21.3 }, -- the flight's first and top risers (lz): 17 goings of 1.0
-	WELL = { 7.6, 8.0 }, -- the dressing room's partition, where the stairwell opens upstairs
-	SPLIT = { 13.0, 13.4 }, -- the living room and the kitchen
-	RSPLIT = { 14.0, 14.4 }, -- the den and the bath and laundry
-	USPLIT = { 15.6, 16.0 }, -- upstairs, each side: the bedroom and the room behind it
+	-- Re-planned for the four roomy rooms (12ac, Julie's "Re-plan them", 2026-12-21; picture 27):
+	-- downstairs the kitchen (lx 0.7-12.8) and the living room with the hall's walk (lx 12.8-31.3) open
+	-- across the front, the walk 5 wide from the front door straight to the back door; the U stair at
+	-- the back-left, off the back hall; upstairs the bathroom and the master bedroom across the front
+	-- and a landing at the back. Behind the living room and over it, a spare corner each.
+	WALK = { 13.3, 18.3 }, -- the hall's walk (lx), front door to back door: 5 clear past the stair's
+	-- foot (its stringer reaches lx 13.3) and the TV wall's end
+	KBACK = { 16.7, 17.1 }, -- the kitchen's back partition (its run's wall), upstairs the bathroom's
+	TVWALL = { 17.2, 17.6 }, -- the living room's back partition (the TV's), upstairs the bedroom's
+	BATHSIDE = { 13.4, 13.8 }, -- upstairs, between the bathroom and the bedroom
+	FL1 = { 17.1, 21.1 }, FL2 = { 21.3, 25.3 }, -- the two flights' widths (lz); the spine between
+	STAIRFOOT = 12.8, HALF = 4.8, -- flight 1's foot and flight 2's head (lx); the half landing's edge
+	LANDB = 8.8, -- upstairs, the landing over flight 1's foot starts here (lx), with its guard
+	RISERS = 9, -- a flight's risers (18 a storey)
+	BATHDOOR = { 9.6, 13.2 }, BEDDOOR = { 14.2, 17.8 }, -- upstairs, in the back partitions (lx)
 	RISE = 10.4 / 18,
-	DOOR = { w = 4.2, h = 7.8 }, FRONT = 16, BACK = 16, -- the doors' middles (lx)
+	DOOR = { w = 4.2, h = 7.8 }, FRONT = 15.6, BACK = 15.3, -- the doors' middles (lx)
 	BACKDOOR = { w = 3.8, h = 7.8 },
 	ROOMDOOR = { w = 3.6, h = 7.6 }, -- 3.2 clear past the jambs and the open leaf
 	NARROW = 3.4, -- a door close to a corner (the bathroom's, the dressing room's): 3.0 clear
@@ -836,23 +869,29 @@ SH.WALKTOP = 0.8 -- the sidewalks' top (World, 2026-12-19: 0.8 on every Westbrid
 -- sides), sill and height above the floor, storey, room, n }; lights: a pair or a triple. The
 -- open-plan room's blinds are all Living's (the standard's section 2).
 SH.WINDOWS = {
-	{ "front", 3.0, 10.5, 2.0, 5.4, 1, "Living", 1, lights = 3, front = true },
-	{ "front", 22.5, 28.5, 2.0, 5.4, 1, "Den", 1, front = true },
-	{ "front", 3.0, 10.0, 2.4, 5.6, 2, "Bedroom1", 1, lights = 2, front = true },
-	{ "front", 14.5, 17.5, 3.0, 4.4, 2, "Dressing", 1 },
-	{ "front", 22.5, 28.5, 2.4, 5.6, 2, "Bedroom2", 1, front = true },
-	{ "back", 1.8, 5.8, 3.8, 3.6, 1, "Kitchen", 1 }, -- over the run
-	{ "back", 23.0, 28.0, 3.6, 3.8, 1, "Laundry", 1, frosted = true },
-	{ "back", 7.0, 10.0, 3.6, 4.0, 2, "Bathroom", 1, frosted = true },
-	{ "back", 14.5, 17.5, 3.0, 4.4, 2, "Landing", 1 },
+	{ "front", 3.0, 10.5, 2.0, 5.4, 1, "Kitchen", 1, lights = 3, front = true }, -- by the table for four
+	{ "front", 22.5, 28.5, 2.0, 5.4, 1, "Living", 1, front = true },
+	{ "front", 3.0, 10.0, 2.4, 5.6, 2, "Bathroom", 1, lights = 2, front = true, frosted = true },
+	{ "front", 14.5, 17.5, 3.0, 4.4, 2, "Bedroom1", 1 },
+	{ "front", 22.5, 28.5, 2.4, 5.6, 2, "Bedroom1", 2, front = true },
+	{ "back", 9.4, 12.2, 3.6, 3.8, 1, "Hall", 1 }, -- the alcove under the stair
+	{ "back", 23.0, 28.0, 2.4, 5.0, 1, "Den", 1 },
+	{ "back", 3.0, 10.0, 2.4, 5.6, 2, "Landing", 1, lights = 2 }, -- over the stair
+	{ "back", 14.5, 17.5, 3.0, 4.4, 2, "Landing", 2 },
 	{ "back", 22.0, 29.0, 2.4, 5.6, 2, "Study", 1, lights = 2 },
-	{ "left", 3.0, 9.0, 2.0, 5.4, 1, "Living", 2 },
-	{ "left", 14.6, 18.6, 2.0, 5.4, 1, "Kitchen", 2 }, -- by the table for four
-	{ "left", 4.0, 10.0, 2.4, 5.6, 2, "Bedroom1", 2 },
-	{ "left", 17.0, 20.0, 3.0, 4.4, 2, "Bathroom", 2, frosted = true },
-	{ "right", 4.0, 10.0, 2.0, 5.4, 1, "Den", 2 },
-	{ "right", 4.0, 10.0, 2.4, 5.6, 2, "Bedroom2", 2 },
-	{ "right", 16.0, 20.0, 2.4, 5.6, 2, "Study", 2 },
+	{ "left", 3.0, 9.0, 2.0, 5.4, 1, "Kitchen", 2 },
+	{ "left", 19.0, 23.0, 5.6, 3.8, 1, "Hall", 2 }, -- at the half landing
+	{ "left", 4.0, 10.0, 3.6, 4.0, 2, "Bathroom", 2, frosted = true },
+	{ "left", 18.0, 23.0, 2.4, 5.6, 2, "Landing", 3 },
+	{ "right", 10.0, 16.0, 2.0, 5.4, 1, "Living", 2 },
+	{ "right", 19.0, 24.0, 2.0, 5.4, 1, "Den", 2 },
+	{ "right", 19.0, 24.0, 2.4, 5.6, 2, "Study", 2 }, -- (none behind the bed's head)
+}
+-- The room lights' points (12ac): { room, lx, lz, storey, range }
+SH.LIGHTS = {
+	{ "Living", 23.1, 10.3, 1, 18 }, { "Living", 15.3, 6.0, 1, 16 }, { "Kitchen", 6.4, 6.3, 1, 14 }, { "Kitchen", 6.8, 12.0, 1, 14 },
+	{ "Hall", 15.8, 21.3, 1, 14 }, { "Den", 24.8, 21.4, 1, 14 },
+	{ "Bedroom1", 17.5, 8.95, 2, 16 }, { "Bedroom1", 25.5, 8.95, 2, 16 }, { "Bathroom", 7.0, 8.7, 2, 16 }, { "Landing", 15.3, 21.4, 2, 14 }, { "Study", 24.5, 21.4, 2, 14 },
 }
 -- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
 -- kept 1.5 inside the fence)
@@ -1026,7 +1065,6 @@ local function smallHome(parent, n)
 	local G, style = home.G, home.style
 	local F0, F1, TOP, CEIL = G + SH.F0, G + SH.F1, G + SH.TOP, G + SH.CEIL
 	local W, D, WL, SD = SH.W, SH.D, SH.WALL, SH.SIDING
-	local HL, LN, FL, WE = SH.HALL, SH.LANE, SH.FLIGHT, SH.WELL
 	local r = SH.RISE
 	local id = "WillowCrescent" .. n
 	local colour = hex(SH.COLOURS[n])
@@ -1059,8 +1097,9 @@ local function smallHome(parent, n)
 	-- top floor's ceiling
 	h.rect(shell, "Foundation", -0.15, -0.15, W + 0.15, D + 0.15, G - 0.5, F0 - 0.1, Look.base)
 	h.rect(shell, "Boards", WL, WL, W - WL, D - WL, F0 - SH.BOARD, F0, Look.oak)
-	-- the upper floor round the stairwell (lx HL[2]-LN[1], lz WE[2]-FL[2])
-	for _, q in { { WL, WL, W - WL, WE[2] }, { WL, WE[2], HL[2], FL[2] }, { LN[1], WE[2], W - WL, FL[2] }, { WL, FL[2], W - WL, D - WL } } do
+	-- the upper floor round the stairwell: open over flight 2 and the half landing (lx 0.7-12.8 x lz
+	-- 21.1-25.3) and over flight 1's upper half (lx 0.7-8.8 x lz 17.1-21.1)
+	for _, q in { { WL, WL, W - WL, SH.FL1[1] }, { SH.LANDB, SH.FL1[1], W - WL, SH.FL1[2] }, { SH.STAIRFOOT, SH.FL1[2], W - WL, D - WL } } do
 		h.rect(shell, "Slab", q[1], q[2], q[3], q[4], F1 - SH.SLAB, F1 - SH.BOARD, Look.ceiling)
 		h.rect(shell, "Boards", q[1], q[2], q[3], q[4], F1 - SH.BOARD, F1, Look.oak)
 	end
@@ -1186,67 +1225,67 @@ local function smallHome(parent, n)
 	local lanternX = if style == "colonial" then -4.5 else -3.8
 	Scene.place(shell, "Lantern", fd * CFrame.new(lanternX, 6.4, 0.5))
 
-	-- the partitions, storey by storey (a slab's thickness short of the floor above, or up to the top
-	-- floor's ceiling): the hall's two walls, the rooms' walls, the dressing room's, the stair's right
-	-- wall downstairs (the corridor's)
+	-- the partitions (a slab's thickness short of the floor above, or up to the top floor's ceiling):
+	-- downstairs the kitchen's back wall and the living room's TV wall, the hall's walk open between
+	-- them; upstairs the bathroom's back and side walls and the bedroom's back wall, each with its door
 	local inner = WB.model(m, "Partitions")
-	local RD, NW = SH.ROOMDOOR, SH.NARROW
+	local RD = SH.ROOMDOOR
 	local low = F1 - SH.SLAB
-	local function op(mid, w, y) return { mid - w / 2, mid + w / 2, y, y + RD.h } end
-	-- the doorways' middles: lz along the hall's walls, lx for the dressing room's
-	local DM = { living = 2.5, kitchen = 23.3, den = 7.8, laundry = 17.8, bedroom1 = 5.2, bathroom = 23.3, bedroom2 = 10.4, study = 18.4, dressing = 18.3 }
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[1], HL[2], F0, low, { op(DM.living, NW, F0), op(DM.kitchen, NW, F0) }, Look.plaster)
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[1], HL[2], F1, CEIL, { op(DM.bedroom1, RD.w, F1), op(DM.bathroom, NW, F1) }, Look.plaster)
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[3], HL[4], F0, low, { op(DM.den, RD.w, F0), op(DM.laundry, RD.w, F0) }, Look.plaster)
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[3], HL[4], F1, CEIL, { op(DM.bedroom2, RD.w, F1), op(DM.study, RD.w, F1) }, Look.plaster)
-	h.rect(inner, "Partition", WL, SH.SPLIT[1], HL[1], SH.SPLIT[2], F0, low, Look.plaster)
-	h.rect(inner, "Partition", HL[4], SH.RSPLIT[1], W - WL, SH.RSPLIT[2], F0, low, Look.plaster)
-	h.rect(inner, "Partition", WL, SH.USPLIT[1], HL[1], SH.USPLIT[2], F1, CEIL, Look.plaster)
-	h.rect(inner, "Partition", HL[4], SH.USPLIT[1], W - WL, SH.USPLIT[2], F1, CEIL, Look.plaster)
-	wall(h, inner, "Partition", "x", HL[2], HL[3], WE[1], WE[2], F1, CEIL, { op(DM.dressing, NW, F1) }, Look.plaster)
-	h.rect(inner, "CorridorWall", LN[1], FL[1], LN[2], FL[2], F0, low, Look.plaster)
-	-- the doorways: { the partition's room-side face (lx; lz for the dressing room's), the opening's
-	-- middle, the room's way, the floor, the way the open leaf folds (nil: a cased opening; "pocket":
-	-- a sliding door, where an open leaf would stand across a double bed's place or its foot, sliding
-	-- into the wall on f's +X side: towards the front on the right, the back on the left), the width,
-	-- the casings' width (narrower by a corner). Bedroom 1's slides too (Interior Design, 2026-12-20,
-	-- 568cda9): open towards the front, its leaf stood 0.4-0.7 from the bed's foot. }
-	local L, R = -h.right, h.right
-	for _, q in {
-		{ HL[1], DM.living, L, F0, nil, NW, 0.1 }, { HL[1], DM.kitchen, L, F0, nil, NW, 0.3 },
-		{ HL[4], DM.den, R, F0, "pocket", RD.w }, { HL[4], DM.laundry, R, F0, h.front, RD.w },
-		{ HL[1], DM.bedroom1, L, F1, "pocket", RD.w }, { HL[1], DM.bathroom, L, F1, h.front, NW, 0.3 },
-		{ HL[4], DM.bedroom2, R, F1, "pocket", RD.w }, { HL[4], DM.study, R, F1, h.front, RD.w },
-		{ WE[1], DM.dressing, h.front, F1, h.right, NW, 0.1, along = "x" },
-	} do
-		local f = if q.along == "x" then h.face(q[2], q[1], q[3], q[4]) else h.face(q[1], q[2], q[3], q[4])
-		local hinge = if q[5] == nil or q[5] == "pocket" then q[5] else hingeTowards(f, q[5])
-		roomDoor(inner, f, q[6], RD.h, HL[2] - HL[1], hinge, q[7])
-	end
+	local KB, TV, BS, FL1, FL2 = SH.KBACK, SH.TVWALL, SH.BATHSIDE, SH.FL1, SH.FL2
+	local SF, HF, LB = SH.STAIRFOOT, SH.HALF, SH.LANDB
+	h.rect(inner, "Partition", WL, KB[1], SF, KB[2], F0, low, Look.plaster)
+	h.rect(inner, "Partition", SH.WALK[2], TV[1], W - WL, TV[2], F0, low, Look.plaster)
+	wall(h, inner, "Partition", "x", WL, BS[1], KB[1], KB[2], F1, CEIL, { { SH.BATHDOOR[1], SH.BATHDOOR[2], F1, F1 + RD.h } }, Look.plaster)
+	h.rect(inner, "Partition", BS[1], WL, BS[2], TV[2], F1, CEIL, Look.plaster)
+	wall(h, inner, "Partition", "x", BS[2], W - WL, TV[1], TV[2], F1, CEIL, { { SH.BEDDOOR[1], SH.BEDDOOR[2], F1, F1 + RD.h } }, Look.plaster)
+	-- the doors open into their rooms: the bathroom's hinged on its side wall's side, the bedroom's
+	-- at the foot wall's corner (Interior Design's door at the bed's foot), each leaf folding back
+	-- against that wall
+	local fb = h.face((SH.BATHDOOR[1] + SH.BATHDOOR[2]) / 2, KB[1], h.front, F1)
+	roomDoor(inner, fb, RD.w, RD.h, KB[2] - KB[1], hingeTowards(fb, h.right))
+	local fr = h.face((SH.BEDDOOR[1] + SH.BEDDOOR[2]) / 2, TV[1], h.front, F1)
+	roomDoor(inner, fr, RD.w, RD.h, TV[2] - TV[1], hingeTowards(fr, -h.right))
 
-	-- the stair: one straight flight up the hall's left, from the front hall to the landing across
-	-- the back, between the partition and the corridor's wall; the space under it closed at its top
-	-- end; upstairs a glass guard along the gallery
+	-- the stair, a U at the back-left off the back hall: flight 1 rises from the back hall (its foot
+	-- at lx 12.8) towards the left wall, between the kitchen's back wall and the spine, filled below;
+	-- the half landing across the left end; flight 2 back along the back wall to the landing upstairs,
+	-- its underside plastered over an alcove open to the back hall and closed beyond it (a cupboard's
+	-- side). The spine runs up to the ceiling; upstairs a glass guard on the landing over flight 1's foot
 	local stair = WB.model(m, "Stair")
-	local function across(lxA, kindA, lxB, kindB)
-		local xa, xb = h.X(lxA), h.X(lxB)
-		if xa < xb then return xa, xb, { kindA, kindB } end
-		return xb, xa, { kindB, kindA }
+	local function across(lzA, kindA, lzB, kindB)
+		local za, zb = h.Z(lzA), h.Z(lzB)
+		if za < zb then return za, zb, { kindA, kindB } end
+		return zb, za, { kindB, kindA }
 	end
-	local m0, m1, mSides = across(HL[2], "wall", LN[1], "wall")
-	local _, flight = Stairs.flight(stair, "Flight", {
-		axis = "Z", dir = 1, at = h.Z(FL[1]), from = m0, to = m1, y = F0,
-		risers = 18, rise = r, going = 1.0, sides = mSides, under = "open",
+	local a0, a1, aSides = across(FL1[1], "wall", FL1[2], "wall")
+	local _, A = Stairs.flight(stair, "Flight1", {
+		axis = "X", dir = -h.sx, at = h.X(SF), from = a0, to = a1, y = F0,
+		risers = SH.RISERS, rise = r, going = 1.0, sides = aSides, under = "closed",
 	})
-	-- (its top into the soffit, so no sliver shows from the back hall)
-	h.rect(stair, "UnderStairEnd", HL[2], FL[2] - 0.2, LN[1], FL[2], F0, flight.underside(h.Z(FL[2])), Look.plaster)
+	Stairs.landing(stair, "Landing", math.min(h.X(WL), h.X(HF)), h.Z(FL1[1]), math.max(h.X(WL), h.X(HF)), h.Z(FL2[2]), A.top)
+	local b0, b1, bSides = across(FL2[1], "wall", FL2[2], "wall")
+	local _, B = Stairs.flight(stair, "Flight2", {
+		axis = "X", dir = h.sx, at = h.X(HF), from = b0, to = b1, y = A.top,
+		risers = SH.RISERS, rise = r, going = 1.0, sides = bSides, under = "open",
+	})
+	h.rect(stair, "Spine", HF, FL1[2], SF, FL2[1], F0, CEIL, Look.plaster)
+	h.rect(stair, "CupboardSide", LB - 0.2, FL2[1], LB, FL2[2], F0, B.underside(h.X(LB - 0.1)) + 0.1, Look.plaster)
 	local rail = Stairs.STD.rail
-	local gx = (h.X(LN[1]) + h.X(LN[2])) / 2
-	local gz0, gz1 = h.Z(WE[2]), h.Z(FL[2])
-	Build.part(stair, "Guard", V(0.08, rail - 0.2, gz1 - gz0), CFrame.new(gx, F1 + 0.1 + (rail - 0.2) / 2, (gz0 + gz1) / 2), Stairs.Look.glass)
+	local gx = h.X(LB + 0.1)
+	local gz0, gz1 = h.Z(FL1[1]), h.Z(FL1[2])
+	Build.part(stair, "Guard", V(0.08, rail - 0.2, math.abs(gz1 - gz0)), CFrame.new(gx, F1 + 0.1 + (rail - 0.2) / 2, (gz0 + gz1) / 2), Stairs.Look.glass)
 	rod(stair, "Handrail", V(gx, F1 + rail, gz0), V(gx, F1 + rail, gz1), Stairs.STD.railSize, Stairs.Look.rail)
 	for _, z in { gz0 + 0.15, gz1 - 0.15 } do
 		Build.part(stair, "Newel", V(0.3, rail + 0.15, 0.3), CFrame.new(gx, F1 + (rail + 0.15) / 2, z), Stairs.Look.post)
+	end
+
+	-- the room lights (12ac): a flush fixture at each light point, off until the player inside
+	-- switches it on
+	local lights = WB.model(m, "Lights")
+	local count = {}
+	for _, q in SH.LIGHTS do
+		count[q[1]] = (count[q[1]] or 0) + 1
+		homeLight(lights, h, q[1], count[q[1]], q[2], q[3], if q[4] == 1 then low else CEIL, q[5])
 	end
 
 	-- the porch: a stone base and a painted deck, four columns (the design's), a beam, railings, a
@@ -1411,7 +1450,8 @@ end
 --   A flat (plan x from its end wall, z back from the front): living, kitchen and dining across the
 --   front, with a glazed door to the balcony; behind it the hall, open to the kitchen at its right
 --   end; off the hall Bedroom 1 (13 x 20), a laundry closet (4.0 x 4.2), the bathroom (an L round
---   the closet) and Bedroom 2 (13 x 14.2). The front door is in the wall to the core.
+--   the closet) and Bedroom 2 (13 x 14.2). The front door is in the wall to the core. (12ac, approved by
+--   Julie 2026-12-21: Bedroom 2's wall to the hall goes, and it is the living room's dining end.)
 --   The core (lx 37-51): the lobby behind the glass entrance, open to the roof behind the tall
 --   window; on each upper floor a landing with both flats' front doors and a glass guard over the
 --   lobby; a U stair (20 steps of 0.58 a storey, flights 3.6 wide); no lift (stairs only, Julie
@@ -1445,13 +1485,14 @@ AP.FRONT = {
 	{ 17.8, 30.0, 2.6, 9.4, "Living", 3 },
 }
 AP.END = { { 4, 12, 2.6, 9.4, "Living", 4 }, { 24, 32, 2.6, 8.6, "Bedroom1", 1 } }
-AP.BACK = { { 16.5, 20.5, 4.0, 8.6, "Bathroom", 1, frosted = true }, { 25, 33, 2.6, 8.6, "Bedroom2", 1 } }
+AP.BACK = { { 16.5, 20.5, 4.0, 8.6, "Bathroom", 1, frosted = true }, { 25, 33, 2.6, 8.6, "Living", 5 } } -- (the dining end's)
 -- The room lights' points (12ac, approved by Julie 2026-12-21): { room, plan x, plan z, range }, a
--- flush ceiling light each (homeLight), three in the living room
+-- flush ceiling light each (homeLight): three in the living room and one over the dining end's table
+-- (the four rooms, picture 31), one in the hall's middle
 AP.LIGHTS = {
-	{ "Living", 6.8, 8.3, 16 }, { "Living", 18.5, 8.3, 16 }, { "Living", 30.2, 8.3, 16 },
-	{ "Hall", 25.2, 18.7, 14 }, { "Bedroom1", 7.5, 21, 14 }, { "Bedroom1", 7.5, 31, 14 },
-	{ "Bathroom", 18.8, 31.2, 14 }, { "Bedroom2", 29.8, 28.9, 16 },
+	{ "Living", 6.8, 8.3, 16 }, { "Living", 18.5, 8.3, 16 }, { "Living", 30.2, 8.3, 16 }, { "Living", 29.8, 28.9, 16 },
+	{ "Hall", 19.2, 18.7, 14 }, { "Bedroom1", 7.5, 21, 14 }, { "Bedroom1", 7.5, 31, 14 },
+	{ "Bathroom", 18.8, 31.2, 14 },
 }
 AP.BIKES = { 4, 33, 0.8, 9.4 } -- the bike room's glazed front, in the east flat's place
 AP.FLATS = { -- id, storey, side (1 west, 2 east, mirrored)
@@ -1630,23 +1671,22 @@ local function apFlat(parent, id, s, side)
 
 	-- the partitions (plaster, floor to ceiling) and the room doors, standing open. The hall is 5.4
 	-- deep. Behind it: the laundry closet (4.0 x 4.2), the bathroom (its way in 4.4 wide: 3.8 before, too
-	-- narrow for a 3.6 door with its casings) and Bedroom 2 (12.4 x 14.2; 13 before).
+	-- narrow for a 3.6 door with its casings) and the living room's dining end (12.4 x 14.6: Bedroom 2
+	-- until the four rooms, 12ac, its wall to the hall taken out).
 	local P = WB.model(m, "Partitions")
 	local RD = AP.ROOMDOOR
 	local function dop(a, w) return { a, a + (w or RD.w), y, y + RD.h } end
 	wall(hf, P, "Partition", "x", IN, 24, 15.6, 16.0, y, cy, nil, Look.plaster) -- living / Bedroom 1 and the hall
 	wall(hf, P, "Partition", "z", 16.0, AP.D - IN, 14.0, 14.4, y, cy, { dop(16.9) }, Look.plaster) -- Bedroom 1
-	wall(hf, P, "Partition", "x", 14.4, 36, 21.4, 21.8, y, cy, { dop(14.8, AP.CLOSET), dop(19.2), dop(24.0) }, Look.plaster) -- the hall's back
+	wall(hf, P, "Partition", "x", 14.4, 23.6, 21.4, 21.8, y, cy, { dop(14.8, AP.CLOSET), dop(19.2) }, Look.plaster) -- the hall's back
 	wall(hf, P, "Partition", "z", 21.8, 26.4, 18.4, 18.8, y, cy, nil, Look.plaster) -- the laundry closet's side
 	wall(hf, P, "Partition", "x", 14.4, 18.4, 26.0, 26.4, y, cy, nil, Look.plaster) -- and its back
-	wall(hf, P, "Partition", "z", 21.8, AP.D - IN, 23.2, 23.6, y, cy, nil, Look.plaster) -- bathroom / Bedroom 2
+	wall(hf, P, "Partition", "z", 21.8, AP.D - IN, 23.2, 23.6, y, cy, nil, Look.plaster) -- bathroom / the dining end
 	local f1 = hf.face(14.0, 16.9 + RD.w / 2, -hf.right, y)
 	roomDoor(P, f1, RD.w, RD.h, 0.4, hingeTowards(f1, hf.front)) -- Bedroom 1
 	roomDoor(P, hf.face(14.8 + AP.CLOSET / 2, 21.8, hf.back, y), AP.CLOSET, RD.h, 0.4, nil) -- the laundry closet: a cased opening
 	local f2 = hf.face(19.2 + RD.w / 2, 21.8, hf.back, y)
 	roomDoor(P, f2, RD.w, RD.h, 0.4, hingeTowards(f2, hf.right)) -- the bathroom
-	local f3 = hf.face(24.0 + RD.w / 2, 21.8, hf.back, y)
-	roomDoor(P, f3, RD.w, RD.h, 0.4, hingeTowards(f3, -hf.right)) -- Bedroom 2
 
 	-- the room lights (12ac): a fixture at each light point, its light off until the player inside
 	-- switches it on
@@ -2118,20 +2158,18 @@ local function checkSmallHome(out)
 	local a, b = P(0, 0), P(SH.W, SH.D)
 	local routes = {
 		{
-			{ "front door to the back door", P(16, 2.5), P(16, 24) },
-			{ "front hall to the living room", P(16, 2.5), P(6, 6) },
-			{ "front hall to the foot of the stair", P(18, 2.5), P(14.2, 4.0) },
-			{ "corridor to the den", P(18.3, 7.8), P(25, 7.8) },
-			{ "corridor to the bath and laundry", P(18.3, 17.8), P(25, 18) },
-			{ "back hall to the kitchen", P(16, 23.3), P(6, 20) },
+			{ "front door to the back door", P(15.6, 2.5), P(15.6, 24) },
+			{ "walk to the kitchen table", P(15.8, 4), P(5, 10) },
+			{ "walk to the sofa's side", P(15.8, 8), P(25, 8) },
+			{ "back hall to the foot of the stair", P(15.8, 20), P(14.3, 19.1) },
+			{ "back hall to the alcove", P(15.8, 23.3), P(10.4, 23.3) },
+			{ "back hall to the den", P(15.8, 22), P(25, 21.5) },
 		},
 		{
-			{ "landing to the bathroom", P(14.2, 23.3), P(6, 21) },
-			{ "landing to the gallery", P(14.2, 23.3), P(18.3, 12) },
-			{ "gallery to Bedroom 2", P(18.3, 10.4), P(25, 10.4) },
-			{ "gallery to the study", P(18.3, 18.4), P(25, 20) },
-			{ "gallery to the dressing room", P(18.3, 10), P(16, 4) },
-			{ "dressing room to Bedroom 1", P(16, 4), P(6, 2.5) },
+			{ "landing to the bedroom", P(15.3, 22), P(20, 10) },
+			{ "landing to the bathroom", P(15.3, 22), P(7, 10) },
+			{ "landing to the study", P(15.3, 22), P(25, 21.5) },
+			{ "landing to the head of the stair", P(15.3, 23.3), P(13.4, 23.3) },
 		},
 	}
 	for s, y in { SH.F0, SH.F1 } do
@@ -2166,7 +2204,7 @@ local function checkApartments(out)
 			{ name .. ": hall to Bedroom 1", Q(20, 18.7), Q(7, 26) },
 			{ name .. ": hall to the laundry closet", Q(16.4, 18.7), Q(16.4, 22.8) },
 			{ name .. ": hall to the bathroom", Q(20.7, 18.7), Q(18, 31) },
-			{ name .. ": hall to Bedroom 2", Q(30, 18.7), Q(25, 30) },
+			{ name .. ": hall to the dining end", Q(30, 18.7), Q(25, 30) },
 		}
 	end
 	local core = {
@@ -2209,9 +2247,9 @@ function Residential.check()
 	local x0, x1 = math.min(h.X(0), h.X(TH.W)), math.max(h.X(0), h.X(TH.W))
 	local z0, z1 = math.min(h.Z(0), h.Z(TH.D)), math.max(h.Z(0), h.Z(TH.D))
 	local routes = {
-		{ { "front door to the back door", P(4.8, 2), P(13.9, 30) }, { "hall to the WC", P(3, 16), P(8.5, 15.4) }, { "living room to flight A", P(9, 6), P(4.2, 20.5) } },
-		{ { "hall to Bedroom 2", P(3, 19), P(9, 6) }, { "hall to the bathroom", P(3, 16), P(9, 27) }, { "flight B's head to flight A's foot", P(5.6, 16.2), P(4.2, 20.0) } },
-		{ { "landing to the main bedroom", P(3, 19), P(9, 6) }, { "main bedroom to the en-suite", P(8.8, 12), P(4, 5) }, { "landing to Bedroom 3", P(3, 16), P(9, 27) } },
+		{ { "front door to the back door", P(4.3, 2), P(16.3, 36) }, { "hall to the WC", P(3.5, 20), P(9.5, 20) }, { "living room to flight A", P(10, 8), P(5.7, 24.4) } },
+		{ { "landing to the kitchen", P(3.5, 20), P(10, 8) }, { "landing to Bedroom 2", P(3.5, 24), P(10, 32) }, { "flight B's head to flight A's foot", P(7.2, 20), P(5.7, 24.4) } },
+		{ { "landing to the main bedroom", P(3.5, 20), P(10, 8) }, { "landing to the bathroom", P(3.5, 24), P(10, 32) } },
 	}
 	for s = 1, 3 do
 		table.insert(out, "Floor " .. (s - 1) .. ":")
@@ -2222,13 +2260,17 @@ function Residential.check()
 	return table.concat(out, "\n")
 end
 
--- Camera views for PerfViews (name, camera, look at), in the order Julie would walk them.
+-- Camera views for PerfViews (name, camera, look at), in the order Julie would walk them. The
+-- outside views are the measuring plan's H1-H6 (docs/gameplay/HOME_PROTOTYPES_MEASURING.md), kept
+-- where they were for comparison; townhome 1's rooms refitted to the deeper plan (12ac): each from
+-- the front room's right front corner across to its back left.
 Residential.VIEWS = {
 	{ "Townhome 1 from the courtyard", V(-556.5, 7, -972), V(-556.5, 12, -1000) },
 	{ "Townhome 1 from Market Street", V(-556.5, 7, -1034), V(-556.5, 14, -1020) },
-	{ "Townhome 1 living room", V(-550, 7.5, -992.5), V(-562, 5, -1000) },
+	{ "Townhome 1 living room", V(-548, 7.4, -984.5), V(-563, 5, -998) },
 	{ "Townhome 1 hall and stair", V(-562.5, 8.5, -1002), V(-549, 10, -1008) },
-	{ "Townhome 1 main bedroom", V(-550, 29.5, -992.5), V(-562, 27, -1000) },
+	{ "Townhome 1 kitchen", V(-548, 18.4, -984.5), V(-563, 16, -998) },
+	{ "Townhome 1 main bedroom", V(-548, 29.4, -984.5), V(-563, 27, -997) },
 }
 do -- small home 1's: from the crescent, its porch, the living room, the hall and stair, the garden
 	local sh = shHome(1)
@@ -2256,5 +2298,8 @@ do -- apartment block A's: from the courtyard, the entrance, the lobby, flat A2'
 		table.insert(Residential.VIEWS, v)
 	end
 end
+-- H6: the district from the Loop at Market Street (12ac), from just west of the Loop West's lanes
+-- (their middle is x -583), looking east along Market Street with the three prototypes in view
+table.insert(Residential.VIEWS, { "The district from the Loop at Market Street", V(-600, 12, -1040), V(-420, 8, -1040) })
 
 return Residential
