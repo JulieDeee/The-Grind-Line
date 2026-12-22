@@ -336,29 +336,35 @@
 <circle cx="1464.2" cy="405.5" r="4.6" fill="#c58c6c" />
 <polyline points="1461.7,413.1 1456.7,365.4" fill="none" stroke="#c58c6c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="1450.8" y="363.3" width="9.2" height="3.4" fill="#3a3d42" />
-<rect x="1110.6" y="432.6" width="42.0" height="10.9" fill="#e0a020" stroke="#7a5a10" stroke-width="0.8"/>
-<polyline points="1114.0,432.6 1149.2,407.8" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polyline points="1149.2,432.6 1114.0,407.8" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polyline points="1114.0,407.8 1149.2,383.0" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polyline points="1149.2,407.8 1114.0,383.0" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polyline points="1114.0,383.0 1149.2,358.2" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polyline points="1149.2,383.0 1114.0,358.2" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polyline points="1114.0,358.2 1149.2,333.4" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polyline points="1149.2,358.2 1114.0,333.4" fill="none" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<rect x="1109.8" y="330.1" width="43.7" height="3.4" fill="#e0a020" />
-<polyline points="1109.8,330.1 1109.8,303.2 1153.4,303.2 1153.4,330.1" fill="none" stroke="#e0a020" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<rect x="1137.9" y="297.3" width="9.2" height="32.8" fill="#2f5f8f" />
-<circle cx="1142.5" cy="292.3" r="4.6" fill="#c58c6c" />
-<polyline points="1145.0,299.8 1150.1,265.4" fill="none" stroke="#c58c6c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" />
-<rect x="1146.7" y="263.3" width="9.2" height="3.4" fill="#3a3d42" />
+<polyline points="1114.8,443.3 1154.3,248.6" fill="none" stroke="#9a9a9a" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1123.2,443.3 1156.0,248.6" fill="none" stroke="#9a9a9a" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1116.8,433.4 1124.4,433.4" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1119.4,420.8 1126.9,420.8" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1121.9,408.2 1129.5,408.2" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1124.5,395.6 1132.0,395.6" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1127.0,383.0 1134.6,383.0" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1129.6,370.4 1137.1,370.4" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1132.1,357.8 1139.7,357.8" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1134.7,345.2 1142.3,345.2" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1137.2,332.6 1144.8,332.6" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1139.8,320.0 1147.4,320.0" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1142.4,307.4 1149.9,307.4" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1144.9,294.8 1152.5,294.8" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1147.5,282.2 1155.0,282.2" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1150.0,269.6 1157.6,269.6" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1152.6,257.0 1160.1,257.0" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1124.2" y="304.0" width="9.2" height="32.8" fill="#2f5f8f" />
+<circle cx="1128.8" cy="299.0" r="4.6" fill="#c58c6c" />
+<polyline points="1131.4,306.6 1136.4,265.4" fill="none" stroke="#c58c6c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1133.0" y="263.3" width="9.2" height="3.4" fill="#3a3d42" />
 <polyline points="879.6,437.6 879.6,362.0" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="874.6,437.6 1085.4,437.6" fill="none" stroke="#E07B00" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3" stroke-opacity="0.7"/>
 <polyline points="874.6,362.0 1085.4,362.0" fill="none" stroke="#E07B00" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3" stroke-opacity="0.7"/>
-<text x="885.6" y="403.8" font-size="10" fill="#E07B00" font-weight="700">ground glass 1–10: from the walk</text>
+<text x="885.6" y="403.8" font-size="10" fill="#E07B00" font-weight="700">ground glass 1–10: the pole, from the walk</text>
 <polyline points="879.6,320.0 879.6,252.8" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="874.6,320.0 1085.4,320.0" fill="none" stroke="#E07B00" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3" stroke-opacity="0.7"/>
 <polyline points="874.6,252.8 1085.4,252.8" fill="none" stroke="#E07B00" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3" stroke-opacity="0.7"/>
-<text x="885.6" y="290.4" font-size="10" fill="#E07B00" font-weight="700">upper glass 15–23: ladder or lift</text>
+<text x="885.6" y="290.4" font-size="10" fill="#E07B00" font-weight="700">upper glass 15–23: from a ladder</text>
 <polyline points="1156.8,206.6 1450.8,206.6" fill="none" stroke="#555" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
 <circle cx="1156.8" cy="206.6" r="1.2" fill="#555" />
 <circle cx="1450.8" cy="206.6" r="1.2" fill="#555" />
@@ -377,20 +383,22 @@
 <text x="846.0" y="622.0" font-size="12" font-weight="700" fill="#1d1d1d">Windows: every one washable as players level up</text>
 <text x="846.0" y="642.0" font-size="12" fill="#1d1d1d">• 32 window bays a storey (9 on each long face, 7 on each end) between stone piers 5 apart, two panes each;</text>
 <text x="846.0" y="662.0" font-size="12" fill="#1d1d1d">  the two entrance bays are doors. About 62 windows a building, all regular.</text>
-<text x="846.0" y="682.0" font-size="12" fill="#1d1d1d">• Ground storey, glass 1 to 10 high: reached from the walk (the early rungs).</text>
-<text x="846.0" y="702.0" font-size="12" fill="#1d1d1d">• Upper storey, glass 15 to 23 high: reached later by a ladder or a lift standing on the walks.</text>
-<text x="846.0" y="722.0" font-size="12" fill="#1d1d1d">• Every face has a paved walk at least 6 wide for that (hatched on the plan): front 6, back 8, the walks</text>
+<text x="846.0" y="682.0" font-size="12" fill="#1d1d1d">• Ground storey, glass 1 to 10 high: the pole, from the walk (the early rungs).</text>
+<text x="846.0" y="702.0" font-size="12" fill="#1d1d1d">• Upper storey, glass 15 to 23 high: from a ladder later (T&amp;L: a ladder reaches panes to about 26).</text>
+<text x="846.0" y="722.0" font-size="12" fill="#1d1d1d">• Every face has a paved walk at least 6 wide for the ladder (hatched on the plan): front 6, back 8, the walks</text>
 <text x="846.0" y="742.0" font-size="12" fill="#1d1d1d">  between the offices 10, the west walk 6, the Loop's new sidewalk on the east.</text>
-<text x="846.0" y="762.0" font-size="12" fill="#1d1d1d">• A roof hatch with a fixed ladder inside, for later work from the roof.</text>
-<text x="846.0" y="782.0" font-size="12" font-weight="700" fill="#1d1d1d">The parking lot: litter and the pressure wash</text>
-<text x="846.0" y="802.0" font-size="12" fill="#1d1d1d">• 48 spaces, 2 accessible beside the marked walkway to office B (drawn with 35 cars).</text>
-<text x="846.0" y="822.0" font-size="12" fill="#1d1d1d">• In from Market Street (through the green) and from the Loop; the sidewalks stay level across both.</text>
-<text x="846.0" y="842.0" font-size="12" fill="#1d1d1d">• Islands and kerbs where litter collects; open asphalt and the entrance walks for the stains.</text>
-<text x="846.0" y="862.0" font-size="12" fill="#1d1d1d">• 6 lot lamps, no shadows.</text>
-<text x="846.0" y="882.0" font-size="12" font-weight="700" fill="#1d1d1d">Trees for leaves</text>
-<text x="846.0" y="902.0" font-size="12" fill="#1d1d1d">• 17 library trees (maples and oaks, scaled to their spots): 5 on the lot's island, 4 at the rows' ends,</text>
-<text x="846.0" y="922.0" font-size="12" fill="#1d1d1d">  4 on the front lawn along Commerce Way, 4 on the green. Leaves fall on the lot, the walks and the lawns.</text>
-<text x="846.0" y="942.0" font-size="12" font-weight="700" fill="#1d1d1d">Also</text>
-<text x="846.0" y="962.0" font-size="12" fill="#1d1d1d">• The green between the lot and Market Street keeps room for a fourth office later.</text>
-<text x="846.0" y="982.0" font-size="12" fill="#1d1d1d">• A 6-wide sidewalk on the Loop's west side, like ask A's strip on the other side of town.</text>
-<text x="846.0" y="1002.0" font-size="12" fill="#1d1d1d">• Gameplay places the task spots (sweep areas, panes, litter, stains, leaf areas); T&amp;L the equipment.</text></svg>
+<text x="846.0" y="762.0" font-size="12" fill="#1d1d1d">• T&amp;L's tracked lift isn't needed here, but its 12 × 12 stands fit: on the front walk and lawn (14 deep, clear</text>
+<text x="846.0" y="782.0" font-size="12" fill="#1d1d1d">  between the lawn trees) and in two of row A's stalls by the back walk.</text>
+<text x="846.0" y="802.0" font-size="12" fill="#1d1d1d">• A roof hatch with a fixed ladder inside, for later work from the roof.</text>
+<text x="846.0" y="822.0" font-size="12" font-weight="700" fill="#1d1d1d">The parking lot: litter and the pressure wash</text>
+<text x="846.0" y="842.0" font-size="12" fill="#1d1d1d">• 48 spaces, 2 accessible beside the marked walkway to office B (drawn with 35 cars).</text>
+<text x="846.0" y="862.0" font-size="12" fill="#1d1d1d">• In from Market Street (through the green) and from the Loop; the sidewalks stay level across both.</text>
+<text x="846.0" y="882.0" font-size="12" fill="#1d1d1d">• Islands and kerbs where litter collects; open asphalt and the entrance walks for the stains.</text>
+<text x="846.0" y="902.0" font-size="12" fill="#1d1d1d">• 6 lot lamps, no shadows.</text>
+<text x="846.0" y="922.0" font-size="12" font-weight="700" fill="#1d1d1d">Trees for leaves</text>
+<text x="846.0" y="942.0" font-size="12" fill="#1d1d1d">• 17 library trees (maples and oaks, scaled to their spots): 5 on the lot's island, 4 at the rows' ends,</text>
+<text x="846.0" y="962.0" font-size="12" fill="#1d1d1d">  4 on the front lawn along Commerce Way, 4 on the green. Leaves fall on the lot, the walks and the lawns.</text>
+<text x="846.0" y="982.0" font-size="12" font-weight="700" fill="#1d1d1d">Also</text>
+<text x="846.0" y="1002.0" font-size="12" fill="#1d1d1d">• The green between the lot and Market Street keeps room for a fourth office later.</text>
+<text x="846.0" y="1022.0" font-size="12" fill="#1d1d1d">• A 6-wide sidewalk on the Loop's west side, like ask A's strip on the other side of town.</text>
+<text x="846.0" y="1042.0" font-size="12" fill="#1d1d1d">• Gameplay places the task spots (sweep areas, panes, litter, stains, leaf areas); T&amp;L the equipment.</text></svg>

@@ -5,8 +5,10 @@
 -- three two-storey offices about 45 x 35 and 26 high in place of the greybox's one block 60 high; a
 -- shared lot of about 50 spaces entered from Market Street and the Loop. Her words: "yes draw them
 -- but as we level up i want to be able to wash all the windows 2 stories to sky scrapers. we try to
--- make it happen". So the upper storey's windows are drawn washable too, with room along every face
--- for a ladder or a lift.
+-- make it happen". So the upper storey's windows are drawn washable too: from a ladder (T&L's
+-- proposal, tl-window-access-equipment-2026-12-22: the pole to 12, a ladder to about 26, its tracked
+-- lift for 3 to 5 storeys, a roof unit and cradle on the towers), with walks at least 6 wide on
+-- every face and room for the lift's 12 x 12 stands anyway.
 -- Planning only: nothing in the game reads this, and nothing is built.
 --   lune run tools/westbridge-plan/office-park
 -- Writes docs/world/westbridge/36-office-park-plan.svg and 37-office-park-concept.svg. Coordinates
@@ -21,7 +23,7 @@ local C = {
 	stone = "#ddd5c4", stoneDark = "#b9b09e", frame = "#3a3d42", glass = "#8fb3cc", glassDark = "#5f8aa8",
 	spandrel = "#cfc6b3", roof = "#8d8f93", canopy = "#2e3135", paint = "#f4f4ee", yellow = "#d6b03e",
 	blue = "#2f6fb5", sky = "#eef3f6", car = { "#b8bcc2", "#3d4a5c", "#8a2f2f", "#e6e6e2", "#2f3a33", "#5a5f66" },
-	lift = "#e0a020", reach = "#E07B00", person = "#2f5f8f", skin = "#c58c6c",
+	reach = "#E07B00", person = "#2f5f8f", skin = "#c58c6c",
 }
 
 local function esc(s) return (tostring(s):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")) end
@@ -275,20 +277,6 @@ local function person(v, a, y0, reach, dir)
 	end
 end
 
--- A scissor lift on the walk at a, its platform at `deck`
-local function lift(v, a, deck)
-	v.rect(a - 2.5, 0.3, a + 2.5, 1.6, C.lift, 'stroke="#7a5a10" stroke-width="0.8"')
-	local n = math.max(2, math.floor(deck / 3))
-	local h = (deck - 1.6) / n
-	for i = 0, n - 1 do
-		local y = 1.6 + i * h
-		v.line({ { a - 2.1, y }, { a + 2.1, y + h } }, "#7a5a10", 1.4)
-		v.line({ { a + 2.1, y }, { a - 2.1, y + h } }, "#7a5a10", 1.4)
-	end
-	v.rect(a - 2.6, deck, a + 2.6, deck + 0.4, C.lift)
-	v.line({ { a - 2.6, deck + 0.4 }, { a - 2.6, deck + 3.6 }, { a + 2.6, deck + 3.6 }, { a + 2.6, deck + 0.4 } }, C.lift, 1.4)
-end
-
 -- The section through office B, looking west: Commerce Way's sidewalk to row A
 local function section(s, ox, oy, k)
 	local z0, z1 = -872, -782 -- drawn with z running left (north) to right (south)
@@ -309,11 +297,17 @@ local function section(s, ox, oy, k)
 		v.rect(z, H.glass2[1], z + 0.6, H.glass2[2], C.glass)
 	end
 	v.rect(ZBACK - 0.3, H.coping - 0.4, ZFRONT + 0.3, H.coping, C.stoneDark)
-	-- reach: a player washing the ground glass from the front walk; a lift on the back walk at the
-	-- upper glass (the cut is a bay away from the entrances, so no canopy is in the way)
+	-- reach: a player washing the ground glass with the pole from the front walk; a ladder on the back
+	-- walk at the upper glass (the cut is a bay away from the entrances, so no canopy is in the way)
 	person(v, ZFRONT + 1.6, 0.32, 9.6, -1)
-	lift(v, ZBACK - 3, 13.4)
-	person(v, ZBACK - 1.7, 13.8, 21.5, 1)
+	local foot, top = ZBACK - 5, ZBACK - 0.3
+	for _, dz in { 0, 1.0 } do v.line({ { foot + dz, 0.32 }, { top + dz * 0.2, 23.5 } }, "#9a9a9a", 2) end
+	for y = 1.5, 23, 1.5 do
+		local zz = foot + (top - foot) * (y - 0.32) / (23.5 - 0.32)
+		v.line({ { zz, y }, { zz + 0.9, y } }, "#9a9a9a", 1.2)
+	end
+	local fz = foot + (top - foot) * (13 - 0.32) / (23.5 - 0.32)
+	person(v, fz - 0.9, 13, 21.5, 1)
 	-- dimensions, on the lot side
 	local function hdim(y0, y1, str)
 		local z = -868
@@ -321,8 +315,8 @@ local function section(s, ox, oy, k)
 		for _, y in { y0, y1 } do v.line({ { z - 0.6, y }, { BACK_WALK[1] - 0.5, y } }, C.reach, 0.8, 'stroke-dasharray="3 3" stroke-opacity="0.7"') end
 		s.text(v.px(z) + 6, v.py((y0 + y1) / 2) + 4, str, 10, 'fill="' .. C.reach .. '" font-weight="700"')
 	end
-	hdim(H.glass1[1], H.glass1[2], "ground glass 1–10: from the walk")
-	hdim(H.glass2[1], H.glass2[2], "upper glass 15–23: ladder or lift")
+	hdim(H.glass1[1], H.glass1[2], "ground glass 1–10: the pole, from the walk")
+	hdim(H.glass2[1], H.glass2[2], "upper glass 15–23: from a ladder")
 	v.dim(ZBACK, 28.5, ZFRONT, 28.5, "35 deep · 26 high to the coping", 9, { 0, 1.2 })
 	v.label((BACK_WALK[1] + BACK_WALK[2]) / 2, -2.6, "back walk 8", 9, 'fill="' .. C.grey .. '"')
 	v.label((FRONT_WALK[1] + FRONT_WALK[2]) / 2, -2.6, "front walk 6", 9, 'fill="' .. C.grey .. '"')
@@ -346,10 +340,12 @@ s.lines(846, 562, {
 	"#Windows: every one washable as players level up",
 	"• 32 window bays a storey (9 on each long face, 7 on each end) between stone piers 5 apart, two panes each;",
 	"  the two entrance bays are doors. About 62 windows a building, all regular.",
-	"• Ground storey, glass 1 to 10 high: reached from the walk (the early rungs).",
-	"• Upper storey, glass 15 to 23 high: reached later by a ladder or a lift standing on the walks.",
-	"• Every face has a paved walk at least 6 wide for that (hatched on the plan): front 6, back 8, the walks",
+	"• Ground storey, glass 1 to 10 high: the pole, from the walk (the early rungs).",
+	"• Upper storey, glass 15 to 23 high: from a ladder later (T&L: a ladder reaches panes to about 26).",
+	"• Every face has a paved walk at least 6 wide for the ladder (hatched on the plan): front 6, back 8, the walks",
 	"  between the offices 10, the west walk 6, the Loop's new sidewalk on the east.",
+	"• T&L's tracked lift isn't needed here, but its 12 × 12 stands fit: on the front walk and lawn (14 deep, clear",
+	"  between the lawn trees) and in two of row A's stalls by the back walk.",
 	"• A roof hatch with a fixed ladder inside, for later work from the roof.",
 	"#The parking lot: litter and the pressure wash",
 	string.format("• 48 spaces, 2 accessible beside the marked walkway to office B (drawn with %d cars).", cars),
@@ -419,17 +415,15 @@ local function concept(s, ox, oy, k)
 	for _, o in OFFICES do facade(v, o) end
 	-- a few of row A's cars in front (none in the accessible stalls by office B)
 	for i, x in { 445.5, 463.5, 517.5, 535.5 } do carSide(v, X(x), C.car[i % #C.car + 1]) end
-	-- the gig, early and late: a player washing ground glass at office B; a lift at office A's upper
-	-- glass; a ladder at office C's
+	-- the gig, early and late: a player washing ground glass with the pole at office B; a player on a
+	-- ladder at office A's upper glass
 	person(v, X(478), 0.32, 9.4)
-	lift(v, X(425), 13.4)
-	person(v, X(424.5), 13.8, 21.6)
-	local lx = X(550)
+	local lx = X(425)
 	for _, r in { lx - 0.6, lx + 0.6 } do v.line({ { r, 0.32 }, { r, 23.5 } }, "#9a9a9a", 2) end
 	for y = 1.5, 23, 1.5 do v.line({ { lx - 0.6, y }, { lx + 0.6, y } }, "#9a9a9a", 1.2) end
-	v.label(X(425), 30.6, "later: the upper storey from a lift", 11, 'fill="' .. C.reach .. '" font-weight="700"')
-	v.label(X(550), 30.6, "or a ladder", 11, 'fill="' .. C.reach .. '" font-weight="700"')
-	v.label(X(478), -2.6, "early rungs: the ground storey from the walk", 11, 'fill="' .. C.reach .. '" font-weight="700"')
+	person(v, lx, 13, 21.6)
+	v.label(X(425), 30.6, "later: the upper storey from a ladder", 11, 'fill="' .. C.reach .. '" font-weight="700"')
+	v.label(X(478), -2.6, "early rungs: the ground storey with the pole, from the walk", 11, 'fill="' .. C.reach .. '" font-weight="700"')
 	for _, o in OFFICES do v.label(X((o.x0 + o.x1) / 2), 34, "Office " .. o.name, 12, 'font-weight="700" fill="' .. C.ink .. '"') end
 end
 
@@ -602,8 +596,8 @@ local function axon(s, ox, oy, w, h)
 			end
 		end
 	end
-	-- the gig, early and late: a player at office B's ground glass, a lift at office A's upper glass,
-	-- a ladder on office C's east face
+	-- the gig, early and late: a player with the pole at office B's ground glass; a player on a ladder
+	-- at office A's upper glass
 	local function personAt(x, y, z, reachY)
 		local t = { line({ x, y, z }, { x, y + 3.6, z }, C.person, 1.1 * k) }
 		local a, b = pt(x, y + 4.4, z)
@@ -612,25 +606,16 @@ local function axon(s, ox, oy, w, h)
 		return table.concat(t)
 	end
 	item(depth(478, 0, ZBACK - 1.4), personAt(478, 0.32, ZBACK - 1.4, 9.2))
-	local LX, LZ = 425, ZBACK - 3
-	local lift = { box(LX - 2.5, 0.3, LZ - 1.3, LX + 2.5, 1.6, LZ + 1.3, C.lift, "#c98c16", "#e9b23a") }
-	for i = 0, 3 do
-		local y0, y1 = 1.6 + i * 2.95, 1.6 + (i + 1) * 2.95
-		table.insert(lift, line({ LX - 2.1, y0, LZ - 1.3 }, { LX + 2.1, y1, LZ - 1.3 }, "#7a5a10", 0.3 * k))
-		table.insert(lift, line({ LX + 2.1, y0, LZ - 1.3 }, { LX - 2.1, y1, LZ - 1.3 }, "#7a5a10", 0.3 * k))
-	end
-	table.insert(lift, box(LX - 2.6, 13.4, LZ - 1.4, LX + 2.6, 13.8, LZ + 1.4, C.lift, "#c98c16", "#e9b23a"))
-	table.insert(lift, personAt(LX + 0.5, 13.8, LZ + 0.3, 21.4))
-	for _, xr in { LX - 2.6, LX + 2.6 } do table.insert(lift, line({ xr, 13.8, LZ - 1.4 }, { xr, 17, LZ - 1.4 }, C.lift, 0.25 * k)) end
-	table.insert(lift, line({ LX - 2.6, 17, LZ - 1.4 }, { LX + 2.6, 17, LZ - 1.4 }, C.lift, 0.25 * k))
-	item(depth(LX, 0, LZ), table.concat(lift))
+	local LX, FOOT, TOP = 425, ZBACK - 5, ZBACK - 0.3
 	local ladder = {}
-	for _, zr in { -818.6, -817.4 } do table.insert(ladder, line({ 568.5, 0.8, zr }, { 565.3, 23.5, zr }, "#9a9a9a", 0.3 * k)) end
-	for y = 2, 23, 2 do
-		local xx = 568.5 - (y - 0.8) / (23.5 - 0.8) * 3.2
-		table.insert(ladder, line({ xx, y, -818.6 }, { xx, y, -817.4 }, "#9a9a9a", 0.2 * k))
+	for _, xr in { LX - 0.6, LX + 0.6 } do table.insert(ladder, line({ xr, 0.32, FOOT }, { xr, 23.5, TOP }, "#9a9a9a", 0.3 * k)) end
+	for y = 1.5, 23, 1.5 do
+		local zz = FOOT + (TOP - FOOT) * (y - 0.32) / (23.5 - 0.32)
+		table.insert(ladder, line({ LX - 0.6, y, zz }, { LX + 0.6, y, zz }, "#9a9a9a", 0.2 * k))
 	end
-	item(depth(567, 0, -818), table.concat(ladder))
+	local LZ = FOOT + (TOP - FOOT) * (13 - 0.32) / (23.5 - 0.32) - 0.8
+	table.insert(ladder, personAt(LX, 13, LZ, 21.4))
+	item(depth(LX, 0, FOOT), table.concat(ladder))
 
 	table.sort(items, function(a, b) return a.d > b.d end)
 	for _, it in items do s.add(it.s) end
@@ -642,10 +627,9 @@ local function axon(s, ox, oy, w, h)
 		s.add(string.format('<circle cx="%s" cy="%s" r="11" fill="%s" stroke="#ffffff" stroke-width="2"/><text x="%s" y="%s" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#ffffff">%d</text>', f1(a + dx), f1(b + dy), C.reach, f1(a + dx), f1(b + dy), n))
 	end
 	marker(478, 9, ZBACK - 1.4, 1, 40, 46)
-	marker(LX + 0.5, 21, LZ, 2, 46, -34)
-	marker(566.5, 20, -818, 3, -40, -30)
-	local legend = { "1  early rungs: the ground storey's glass, from the walk", "2  later: the upper storey's glass, from a lift", "3  or from a ladder" }
-	s.add(string.format('<rect x="%d" y="%d" width="390" height="84" rx="6" fill="#ffffff" fill-opacity="0.9" stroke="#c9ccd1"/>', ox + 14, oy + 14))
+	marker(LX, 21, LZ, 2, 46, -34)
+	local legend = { "1  early rungs: the ground storey's glass, with the pole from the walk", "2  later: the upper storey's glass, from a ladder" }
+	s.add(string.format('<rect x="%d" y="%d" width="480" height="60" rx="6" fill="#ffffff" fill-opacity="0.9" stroke="#c9ccd1"/>', ox + 14, oy + 14))
 	for i, str in legend do
 		s.add(string.format('<text x="%d" y="%d" font-size="13" font-weight="700" fill="%s">%s</text>', ox + 28, oy + 14 + 24 * i, C.reach, esc(str)))
 	end
@@ -694,18 +678,19 @@ bay(s2, 70, 1462, 8.6)
 panel(s2, 460, 1184, 1156, 320, "Washing every window, as players level up (Julie, 2026-12-22)")
 s2.lines(476, 1226, {
 	"#Here, on site 23",
-	"• The ground storey's glass (1 to 10 high) is within reach from the walks: the early rungs of the gig.",
-	"• The upper storey's glass (15 to 23) is washable too, later: from a ladder or a lift standing on the walks,",
-	"  which are at least 6 wide on every face. Gameplay and T&L decide the equipment and its level.",
+	"• The ground storey's glass (1 to 10 high): the pole, from the walks. The early rungs of the gig.",
+	"• The upper storey's glass (15 to 23): from a ladder later, on walks at least 6 wide on every face.",
+	"• T&L's tracked lift (3 to 5 storeys) isn't needed here; room for its stands is kept on the plan anyway.",
 	"• Regular panes everywhere (5-stud bays, two panes each) so a task spot fits any of them.",
-	"#The towers and the campus (sites 19, 20 and 26): noted in their plans",
-	"• Regular panes on every face, so platform washing works the same at any height.",
-	"• A roof edge or parapet a gondola can hang from, with roof room for its davits.",
-	"• Room at the base along each face for the gondola to land and for a lift.",
+	"#The towers and the campus: in their plans",
+	"• Towers (Downtown's 19 and 20, and the Enterprise Center): T&L's roof unit on rails with a 16-wide cradle;",
+	"  a roof rail round each roof edge, a roof bay to park it, a landing pad at each drop's foot on flat paving,",
+	"  fins and ledges no deeper than the cradle's 2.5 stand-off, podium roofs clear for the cradle to pass.",
+	"• The campus (26, up to about 50 high): T&L's tracked lift, with room for its 12 × 12 stands at every face.",
 	"• No change to the approved skyline.",
 	"#The look",
 	"• Light limestone piers and bands, dark bronze frames, blue-grey glass, a stone coping; flat roofs.",
 	"• Each office has its own colour at the entrance (A blue, B bronze, C green) under a dark canopy.",
 	"• Lot lamps like Westbridge's streets, no shadows; trees from the library.",
-}, 12, 19, 'fill="' .. C.ink .. '"')
+}, 12, 18, 'fill="' .. C.ink .. '"')
 s2.write("docs/world/westbridge/37-office-park-concept.svg")

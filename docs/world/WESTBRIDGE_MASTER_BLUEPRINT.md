@@ -117,14 +117,14 @@ Numbers match picture 4. The sizes are planning figures; each one is settled whe
 | 16 | Westbridge Enterprise Center | Downtown | −110, −960 | Career guidance and training (14) |
 | 17 | Restaurant row | Downtown | 110, −880 | Restaurants and cafés: deliveries, cleaning |
 | 18 | Shops and the bank branch | Downtown | −110, −760 | Retail and Bank |
-| 19 | Office towers (west) | Downtown | −110, −1,190 | Part of the new skyline. **Window washing later (Julie, 2026-12-22):** regular panes on every face, a roof edge or parapet a gondola can hang from with roof room for its davits, room at the base along each face for the gondola to land and a lift; no change to the skyline |
+| 19 | Office towers (west) | Downtown | −110, −1,190 | Part of the new skyline. **Window washing later (Julie, 2026-12-22; T&L's equipment awaits her decision):** a roof rail round the roof's edge for T&L's roof unit and its 16-wide cradle, and a roof bay to park it; a landing pad at each drop's foot on flat street paving clear of beds and benches; fins and ledges no deeper than the cradle's 2.5 stand-off; a podium roof clear for the cradle to pass; regular panes on every face. No change to the skyline |
 | 20 | Office towers (east) | Downtown | 110, −1,190 | Part of the new skyline. **Window washing later:** as site 19 |
 | 21 | Hotel and event venue | Downtown | 110, −1,290 | Event setup work |
 | 22 | Small business premises | Business District | 300, −860 | Where a player starts a business (15) |
-| 23 | Office buildings | Business District | 500, −900 | Commercial cleaning contracts. **Approved 2026-12-22:** the office cleaning gig's home (sweep, lot litter, windows, pressure-wash the lot, leaves); three two-storey offices 45 × 35, 26 high, round a shared lot of 48 spaces entered from Market Street and the Loop; every window washable (the upper storey from a ladder or lift later). Drawn in [sheets 36 and 37](westbridge/36-office-park-plan.svg) for approval; nothing built |
+| 23 | Office buildings | Business District | 500, −900 | Commercial cleaning contracts. **Approved 2026-12-22:** the office cleaning gig's home (sweep, lot litter, windows, pressure-wash the lot, leaves); three two-storey offices 45 × 35, 26 high, round a shared lot of 48 spaces entered from Market Street and the Loop; every window washable (the ground storey with the pole, the upper storey from a ladder; room kept for T&L's lift stands). Drawn in [sheets 36 and 37](westbridge/36-office-park-plan.svg) for approval; nothing built |
 | 24 | Business park | Business District | 300, −1,150 | Growing businesses, first hires (16) |
 | 25 | Business services | Business District | 500, −1,150 | Registrar, business bank, co-working |
-| 26 | Corporate campus | Business District | 400, −1,290 | Multi-stop and recurring contracts (17, 19). **Window washing later:** as site 19 |
+| 26 | Corporate campus | Business District | 400, −1,290 | Multi-stop and recurring contracts (17, 19). **Window washing later:** 3 to 5 storeys (about 50 high), so T&L's tracked lift: room for its 12 × 12 stands at every face, on firm level paving clear of beds, trees and kerbs |
 | 27 | Townhomes | Residential | −500, −990 | Premium-interior ready |
 | 28 | Apartments | Residential | −300, −990 | Premium-interior ready |
 | 29 | Small homes | Residential | −500, −1,230 | Premium-interior ready |
