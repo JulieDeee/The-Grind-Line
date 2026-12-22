@@ -329,7 +329,7 @@ is built until Julie decides. Measured from the builder (`tools/westbridge-build
 - **The tower roof:** the ring round the crown (at 132.5) is 7 to 10 wide. There's room for the roof
   rail, and for the roof bay at an end (10 wide).
 
-**Settled with T&L (2026-12-23):**
+**Settled with T&L (2026-12-22):**
 - The fins are 10 apart, 8.4 clear between them, and the bays are 7 to 11.25 wide. So T&L took an
   8-wide cradle, one bay a drop: 7 drops on each long face and 4 on each short one, 22 in all.
 - The ropes keep the cradle in line, not the fins.
