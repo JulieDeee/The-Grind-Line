@@ -195,3 +195,105 @@ Reach Level 30. **Platinum.** File name: `CedarbrookProfessional.png`
 ```text
 A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal set on a sixteen-point sunburst. Metal: cool white platinum with a deep purple enamel ring around the edge. In the center, in bold raised relief: a tall cedar tree beside a winding brook, with the number 30 beneath. The brook is clear blue enamel. It hangs from a short, wide folded ribbon in deep cedar green with silver edges, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
 ```
+
+## Cycling (planned, not built)
+
+The names and ride counts are suggestions.
+
+### 21. First Ride
+
+Finish your first group ride. **Bronze.** File name: `CycleFirstRide.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal whose rim looks like a bicycle chain. Metal: warm polished bronze with darker antique bronze in the recesses. In the center, in bold raised relief: a single bicycle wheel with clean simple spokes and the number 1 in its hub. The rest of the face is plain and simple. It hangs from a short, wide folded ribbon in bright sky blue with one thin white stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 22. Road Regular
+
+Finish 10 rides. **Bronze.** File name: `CycleRoadRegular.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal whose rim looks like a bicycle chain. Metal: warm polished bronze with darker antique bronze in the recesses. In the center, in bold raised relief: a cruiser bicycle in side view with the number 10 beneath. A gently curving road runs behind the bicycle. It hangs from a short, wide folded ribbon in bright sky blue with two thin white stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 23. Distance Rider
+
+Finish 25 rides. **Silver.** File name: `CycleDistanceRider.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal whose rim looks like a bicycle chain. Metal: bright polished silver with soft blue-grey shadows in the recesses. In the center, in bold raised relief: a cyclist silhouette leaning into a turn, with the number 25 beneath. Thin speed lines sweep behind the cyclist. It hangs from a short, wide folded ribbon in royal blue with one silver stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 24. Cycling Champion
+
+Finish 50 rides. **Gold.** File name: `CycleChampion.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal whose rim looks like a bicycle chain. Metal: rich polished gold with deep amber shadows in the recesses. In the center, in bold raised relief: a winged bicycle wheel with the number 50 beneath. Two small stars sit either side of the number. It hangs from a short, wide folded ribbon in royal blue with one gold stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 25. Cycling Legend
+
+Finish 100 rides. **Platinum.** File name: `CycleLegend.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal whose rim looks like a bicycle chain, with a small crown on top. Metal: cool white platinum with a deep purple enamel ring around the edge. In the center, in bold raised relief: a bicycle wheel with a mountain peak inside it, and the number 100 beneath. Small blue gems are set around the rim. It hangs from a short, wide folded ribbon in royal purple with sky blue edges, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+
+## Rowing (planned, not built)
+
+The names and row counts are suggestions.
+
+### 26. First Strokes
+
+Finish your first row. **Bronze.** File name: `RowFirstStrokes.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a twisted rope rim. Metal: warm polished bronze with darker antique bronze in the recesses. In the center, in bold raised relief: a single oar standing upright over simple waves, with the number 1 beside it. The rest of the face is plain and simple. It hangs from a short, wide folded ribbon in aqua with one thin white stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 27. Lake Regular
+
+Finish 10 rows. **Bronze.** File name: `RowLakeRegular.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a twisted rope rim. Metal: warm polished bronze with darker antique bronze in the recesses. In the center, in bold raised relief: two crossed oars above a wave, with the number 10 beneath. A willow branch curves along each side. It hangs from a short, wide folded ribbon in aqua with two thin white stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 28. Steady Rower
+
+Finish 25 rows. **Silver.** File name: `RowSteadyRower.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a twisted rope rim. Metal: bright polished silver with soft blue-grey shadows in the recesses. In the center, in bold raised relief: a rower silhouette in a slim boat in side view, with the number 25 beneath. The water under the boat is teal enamel. It hangs from a short, wide folded ribbon in deep teal with one silver stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 29. Rowing Champion
+
+Finish 50 rows. **Gold.** File name: `RowChampion.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a twisted rope rim. Metal: rich polished gold with deep amber shadows in the recesses. In the center, in bold raised relief: crossed oars behind a trophy cup, with the number 50 beneath. Two small stars sit either side of the number. It hangs from a short, wide folded ribbon in deep teal with one gold stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 30. Legend of the Lake
+
+Finish 100 rows. **Platinum.** File name: `RowLegend.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a twisted rope rim and a small crown on top. Metal: cool white platinum with a deep purple enamel ring around the edge. In the center, in bold raised relief: a swan gliding in front of crossed oars, with the number 100 beneath. Small aqua gems are set around the rim, and the water is aqua enamel. It hangs from a short, wide folded ribbon in royal purple with aqua edges, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+
+## All three sports (planned, not built)
+
+For players who try everything.
+
+### 31. All-Around Athlete
+
+Finish 10 runs, 10 rides and 10 rows. **Gold.** File name: `AllAroundAthlete.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a rounded triangle medal with a laurel wreath rim. Metal: rich polished gold with deep amber shadows in the recesses. In the center, in bold raised relief: a running shoe, a bicycle wheel and a crossed pair of oars arranged in a triangle. A small star sits in the middle of the three. It hangs from a short, wide folded ribbon in three equal stripes of forest green, sky blue and aqua, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
