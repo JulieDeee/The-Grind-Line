@@ -691,7 +691,26 @@ item is Julie's to decide separately. Levels are Gameplay's to set.
 - **Who changes what:** the catalog's values live in `Config/Lifestyle` and `Config/Props`, which
   Gameplay keeps. Interior Design gives Gameplay the models, sizes and spots.
 
-### Pillow colours (Julie's question, 2026-12-21; her choice to come)
+### Pillow colours (decided by Julie, 2026-12-22: sold separately)
+
+**Julie's decision** (2026-12-22, to Interior Design directly): "sold separately for cash and
+robux".
+- **Throw pillows** are their own piece: a pair, bought in the colour the player picks, $30 in cash.
+  The same pairs can also be bought with Robux.
+- **The Robux price** is set with Marketing & Monetization, through Executive Development, and Julie
+  approves it before it's on sale. It shows with the Robux icon, as every Robux price does.
+- **Each colour is its own pair.** A player can own several pairs and swap them on their sofa,
+  armchair or bed for free, as switching between owned kits is free. Changing to a new colour means
+  buying that pair.
+- **The palette** is the same set of colours as paint, once that palette is set.
+- **The three sofas are remade without throw pillows.** Julie sees samples first.
+- **The plain pillow pair** is one model that takes any colour, in a fabric finish. It sits on the
+  sofa's seat back, an armchair's seat or the bed's pillows, one pair to a piece.
+- Gameplay adds it to the catalog (`Config/Lifestyle`), with the cash price and a Robux price field.
+
+Her question, as she asked it: "i would like to be able to change the color of the pillows on
+the couch. Is this considered a skin or will these be sold separately?" The options she was given
+follow.
 
 Julie: "i would like to be able to change the color of the pillows on the couch. Is this considered
 a skin or will these be sold separately?"
@@ -714,7 +733,7 @@ a skin or will these be sold separately?"
   bed, and the sofas come without pillows.
 
 Either way, special patterned sets could later be sold as extras, in cash or Robux, if Julie
-wants. That's a separate decision.
+wants. That's a separate decision. (Julie chose B, for cash and Robux.)
 
 ### Julie's scale review (2026-12-20)
 
