@@ -181,9 +181,12 @@ order, each settled 2.5 seconds of game time. The whole checkpoint is in the per
   copies share them.
 - **Residential in all:** 4,387 parts (4,532 before), 3,812 casting shadows, 117 lights, none
   casting a shadow.
-- **The projection by parts** (Residential's): about 16,400 against the plan's 13,900. The
-  townhomes make the difference: 14 at about 572 come to 8,000, against 4,000 for 16. The houses
-  (5,400 against 6,300) and the blocks (3,000 against 3,600) are within theirs.
+- **The projection by parts** (Residential's; corrected 2026-12-22: it was first compared with
+  13,900, the plan's budget without its 2,000 for gardens, though our counts include the gardens):
+  about 16,400 against the plan's 16,000 or so, some 3% over. Without the gardens, the buildings
+  come to about 13,800 against 13,900, and the gardens to about 2,700 against 2,000. The townhomes
+  are over their share, about double: 14 at about 494 come to 6,900, against 4,000 for 16. The
+  houses (4,100 against 6,300) and the blocks (2,700 against 3,600) make up for them.
 
 **Studio views** (triangles / draw calls; shadows aren't compared, because the sun's shadow map isn't
 redrawn at every reading):
