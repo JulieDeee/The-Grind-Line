@@ -14,15 +14,40 @@
 --              sidewalk (the greybox's) is cut at the two mouths; the greybox crescent and its label are
 --              set aside (ServerStorage.GreyboxReplaced.ResidentialStreets); the greybox park is cut
 --              back clear of the inner sidewalk (WillowCrescent.PARK; its first size kept).
--- Still to come (the order agreed with Residential): Linden Court's sidewalks, the Loop's sidewalk
--- strip (ask A) and the parking's way in (ask D), alongside the townhomes and apartments.
+-- (2026-12-21, slot 12ag; Julie approved the re-planned homes with sheet 35's courtyard in them,
+-- "floor plans are approved") Linden Court and the townhomes' courtyard, to plan sheet 35
+-- (docs/world/westbridge/35-linden-court-courtyard.svg; tools/westbridge-plan/linden-courtyard.luau):
+--   Linden     Linden Court, in Workspace.Westbridge.Streets.LindenCourt: the lane (x -407 to -393,
+--              14 of asphalt, two lanes, a dashed yellow centre line) from Market Street's kerb to
+--              z -914; a 5-wide sidewalk each side, 0.8 high (west x -412 to -407 by the townhomes,
+--              east -393 to -388 along block A, where its walk comes in at about z -965.5); an end walk
+--              across the lane's end (z -914 to -910) joining the two, so no walk ends in grass. Its
+--              mouth on Market Street as the crescent's: Market's south sidewalk cut at the lane, a
+--              kerb ramp each side, a zebra across on the sidewalk's line, a stop line on the way out.
+--              The greybox lane and its label are set aside (GreyboxReplaced.ResidentialStreets).
+--   AskA       The Loop's sidewalk strip (ask A), in Streets.LoopStrip: x -572 to -566, z -1,024 to
+--              -910, 0.8 high, its kerb on the Loop's asphalt edge; level with Market's south
+--              sidewalk at the north end; at the south end (until the Linear Park's path joins it) a
+--              kerb ramp down to the Loop.
+--   Courtyard  The townhomes' courtyard, in Streets.LindenCourtyard: 152 x 20 (z -977 to -957, the
+--              rows' front gardens either side): a 4-wide paver walk along each row's garden walls,
+--              joining ask A's strip and Linden Court's sidewalk with a 6-long ramp up to 0.8; a
+--              12-deep lawn with a 4-wide cross path; 6 birches on its centre line in mulch rings;
+--              4 benches on paver pads and 4 low lamps (no shadows); a bed at each end. The greybox
+--              courtyard lot is set aside.
+--   SouthBlock The south row's planning block (greybox site 27), sized to the deeper townhomes' row
+--              of 7: x -566 to -414, z -952 to -914, 38.4 high (the parapet), its label to match; its
+--              first size kept in attributes. Residential builds the row itself later.
+-- Still to come: the parking's way in (ask D), with the apartments.
 -- tools/westbridge-plan/crescent-checks.luau checks the line, the clearances, the cuts and the
 -- corners before building (lune run tools/westbridge-plan/crescent-checks).
 --   ResidentialStreets.build("Crescent")
+--   ResidentialStreets.build("Linden") -- then AskA, Courtyard, SouthBlock
 --   ResidentialStreets.report()   -- counts and the as-built points for Residential (read-only)
 
 local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
+local Scene = require(script.Parent.Scene)
 local WC = require(script.Parent.WillowCrescent)
 
 local RS = {}
@@ -271,10 +296,261 @@ function RS.crescent()
 end
 
 ----------------------------------------------------------------------------------------------------
+-- Linden Court, the Loop's sidewalk strip (ask A), the townhomes' courtyard and the south planning
+-- block, to plan sheet 35 (the deeper townhomes: fronts at z -982 and -952, 7 a row from x -566 to
+-- -414, front gardens 5 deep)
+----------------------------------------------------------------------------------------------------
+local LC = {
+	ROAD = { -407, -393 }, -- the lane's asphalt (x), 14 wide: two lanes of 7
+	WALK_W = { -412, -407 }, WALK_E = { -393, -388 }, -- its sidewalks (x); block A's west wall at -388
+	MARKET = { kerb = -1029, back = -1024 }, -- Market Street's south sidewalk (z)
+	END = { -914, -910 }, -- the end walk across the lane (z), against the Linear Park buffer
+	ASK_A = { -572, -566 }, -- the Loop's sidewalk strip (x): the Loop's asphalt ends at -572, home 1 at -566
+	PARK = -910, -- the Linear Park buffer's north edge
+}
+LC.CENTER = (LC.ROAD[1] + LC.ROAD[2]) / 2
+
+local CY = { -- the courtyard (sheet 35), between the rows' front gardens
+	x0 = LC.ASK_A[2], x1 = LC.WALK_W[1], -- ask A's strip to Linden Court's west sidewalk
+	z0 = -977, z1 = -957, -- the gardens' edges (fronts -982 and -952, gardens 5 deep)
+	WALK = 4, RAMP = 6, -- the walks along the garden walls; their last 6 rise to the sidewalks' 0.8
+	PAVERS = 0.32, LAWN = 0.3, -- the pavers' and the lawn's tops
+	CROSS = { -492, -488 }, -- the path across the lawn
+	TREES = { -549, -526.5, -504, -476, -453, -430 }, -- birches on the lawn's centre line
+	-- benches { x, edge }: edge 1 the lawn's north edge (facing south), -1 its south edge (facing north)
+	BENCHES = { { -537.8, 1 }, { -464.5, 1 }, { -515.3, -1 }, { -441.5, -1 } },
+	LAMPS = { { -515.3, 1 }, { -441.5, 1 }, { -537.8, -1 }, { -464.5, -1 } }, -- each across from a bench
+	BEDS = { { -566, -561 }, { -417, -412 } }, -- x: the lawn's ends, where the walks come in
+}
+CY.l0, CY.l1 = CY.z0 + CY.WALK, CY.z1 - CY.WALK -- the lawn, 12 deep
+CY.mid = (CY.z0 + CY.z1) / 2
+
+local SOUTH_BLOCK = { x0 = -566, x1 = -414, z0 = -952, z1 = -914, top = 38.4 } -- the deeper row of 7
+
+-- A ramp `wide` across, rising from y0 at its foot (the middle of its low edge) to y1 over `deep`,
+-- toward `into` (a unit vector in xz)
+local function wedge(parent, name, foot, into, wide, deep, y0, y1, look)
+	local p = table.clone(look)
+	p.class = "WedgePart"
+	local pos = V(foot.X + into.X * deep / 2, (y0 + y1) / 2, foot.Z + into.Z * deep / 2)
+	return Build.part(parent, name, V(wide, y1 - y0, deep), CFrame.fromMatrix(pos, Vector3.yAxis:Cross(into), Vector3.yAxis, into), p)
+end
+
+-- A part of greybox site 27 (its two folders share the name)
+local function site27(name)
+	local sites = greybox("Sites")
+	if not sites then return nil end
+	for _, f in sites:GetChildren() do
+		if f.Name == "27 Townhomes" then
+			local p = f:FindFirstChild(name)
+			if p then return p end
+		end
+	end
+	return nil
+end
+
+-- Market Street's south sidewalk (the greybox's), cut at Linden Court's mouth with room for a kerb
+-- ramp each side: the walk's full depth either side, and a flank beside each ramp. The west piece
+-- keeps the greybox part; the others are clones tagged ResidentialStreetsLindenCut (a rerun starts
+-- again from the first size). Willow Crescent's cut (the north sidewalk) is apart from this.
+local function cutMarketSouth()
+	local market = greybox("Roads/Market Street")
+	assert(market, "Linden: the greybox's Market Street not found")
+	for _, d in market:GetChildren() do
+		if d:GetAttribute(KEY .. "LindenCut") then d:Destroy() end
+	end
+	local zc = (LC.MARKET.kerb + LC.MARKET.back) / 2
+	local walk
+	for _, p in market:GetChildren() do
+		if p.Name == "Sidewalk" and p:IsA("BasePart") and not p:GetAttribute(KEY .. "Cut") then
+			local s, c = p:GetAttribute(KEY .. "Size") or p.Size, p:GetAttribute(KEY .. "Position") or p.Position
+			if math.abs(c.Z - zc) < 0.1 and c.X - s.X / 2 < LC.ROAD[1] - 10 and c.X + s.X / 2 > LC.ROAD[2] + 10 then walk = p end
+		end
+	end
+	assert(walk, "Linden: Market Street's south sidewalk across Linden Court not found")
+	local s, c = original(walk)
+	local a0, a1 = c.X - s.X / 2, c.X + s.X / 2
+	local zk, zb = c.Z - s.Z / 2, c.Z + s.Z / 2
+	local R = WC.KERB_RAMP
+	local zr0, zr1 = zc - R.wide / 2, zc + R.wide / 2
+	local w0, e1 = LC.ROAD[1] - R.deep, LC.ROAD[2] + R.deep
+	local pieces = {
+		{ a0, w0, zk, zb },
+		{ w0, LC.ROAD[1], zk, zr0 }, { w0, LC.ROAD[1], zr1, zb },
+		{ LC.ROAD[2], e1, zk, zr0 }, { LC.ROAD[2], e1, zr1, zb },
+		{ e1, a1, zk, zb },
+	}
+	for k, q in pieces do
+		local p = walk
+		if k > 1 then
+			p = walk:Clone()
+			for name in p:GetAttributes() do p:SetAttribute(name, nil) end
+			p:SetAttribute(KEY .. "LindenCut", true)
+			p.Parent = market
+		end
+		p.Size = V(q[2] - q[1], s.Y, q[4] - q[3])
+		p.Position = V((q[1] + q[2]) / 2, c.Y, (q[3] + q[4]) / 2)
+	end
+	return a0, a1
+end
+
+function RS.linden()
+	local m = section("LindenCourt", { Street = "Linden Court" })
+	-- 1. the greybox lane and its label set aside; Market's south sidewalk cut at the mouth
+	local res = greybox("Roads/Residential streets")
+	local aside = 0
+	if res then
+		for _, d in res:GetChildren() do
+			if d.Name == "Linden Court" or d.Name == "Name2" then
+				d:SetAttribute("From", "Roads/Residential streets/" .. d.Name)
+				WB.setAside(d, KEY)
+				aside += 1
+			end
+		end
+	end
+	local a0, a1 = cutMarketSouth()
+
+	-- 2. the asphalt from Market's kerb to the end walk; the sidewalks; the end walk joining them
+	local road, walks, paint = WB.model(m, "Road"), WB.model(m, "Sidewalks"), WB.model(m, "Paint")
+	local M = LC.MARKET
+	WB.rect(road, "Asphalt", LC.ROAD[1], M.kerb, LC.ROAD[2], LC.END[1], 0, Y, L.asphalt)
+	WB.rect(walks, "Sidewalk", LC.WALK_W[1], M.back, LC.WALK_W[2], LC.END[1], 0, WALK_Y, L.walk)
+	WB.rect(walks, "Sidewalk", LC.WALK_E[1], M.back, LC.WALK_E[2], LC.END[1], 0, WALK_Y, L.walk)
+	WB.rect(walks, "EndWalk", LC.WALK_W[1], LC.END[1], LC.WALK_E[2], LC.END[2], 0, WALK_Y, L.walk)
+
+	-- 3. the mouth: a kerb ramp each side of the lane on Market's sidewalk line (its foot on the lane's
+	-- edge), the zebra across between them, and the stop line on the way out (northbound, the east lane)
+	local zc = (M.kerb + M.back) / 2
+	local R = WC.KERB_RAMP
+	for _, side in { { LC.ROAD[1], -1 }, { LC.ROAD[2], 1 } } do
+		local xa, xb = side[1], side[1] + side[2] * R.deep
+		WB.rect(walks, "RampBase", math.min(xa, xb), zc - R.wide / 2, math.max(xa, xb), zc + R.wide / 2, 0, Y, L.walk)
+		wedge(walks, "KerbRamp", V(side[1], 0, zc), V(side[2], 0, 0), R.wide, R.deep, Y, WALK_Y, L.walk)
+	end
+	local zebra = WC.WALK - 0.6
+	WB.crosswalk(paint, V(LC.ROAD[1], 0, zc), V(LC.ROAD[2], 0, zc), zebra, Y)
+	local zs = zc + zebra / 2 + 1.5 + 0.5
+	WB.strip(paint, "StopLine", V(LC.CENTER + 0.3, 0, zs), V(LC.ROAD[2] - 0.3, 0, zs), 1.0, Y, Y + 0.03, L.paint)
+
+	-- 4. the centre line: yellow dashes 6 long every 14, from beyond the stop line to near the end
+	local z, dashes = zs + 6, 0
+	while z + 6 < LC.END[1] - 4 do
+		WB.strip(paint, "CenterDash", V(LC.CENTER, 0, z), V(LC.CENTER, 0, z + 6), 0.3, Y, Y + 0.03, L.yellow)
+		z += 14
+		dashes += 1
+	end
+	print(string.format("[ResidentialStreets] Linden: the lane x %d..%d z %d..%d, sidewalks and the end walk; greybox: %d set aside; Market's south sidewalk (x %.0f..%.0f) cut at the mouth; %d centre dashes",
+		LC.ROAD[1], LC.ROAD[2], M.kerb, LC.END[1], aside, a0, a1, dashes))
+	return m
+end
+
+function RS.askA()
+	local m = section("LoopStrip", { Street = "Westbridge Loop", Ask = "A" })
+	local A = LC.ASK_A
+	-- level with Market's south sidewalk at the north end; its kerb on the Loop's asphalt edge (x -572)
+	WB.rect(m, "Sidewalk", A[1], LC.MARKET.back, A[2], LC.PARK - 4, 0, WALK_Y, L.walk)
+	-- the south end: until the Linear Park's path joins here, a kerb ramp down to the Loop (1 in 10)
+	WB.rect(m, "RampBase", A[1], LC.PARK - 4, A[2], LC.PARK, 0, Y, L.walk)
+	wedge(m, "KerbRamp", V(A[1], 0, LC.PARK - 2), V(1, 0, 0), 4, A[2] - A[1], Y, WALK_Y, L.walk)
+	print(string.format("[ResidentialStreets] AskA: the strip x %d..%d z %d..%d, 0.8 high, a kerb ramp to the Loop at the south end", A[1], A[2], LC.MARKET.back, LC.PARK))
+	return m
+end
+
+function RS.courtyard()
+	local m = section("LindenCourtyard", { Area = "Linden Court courtyard", Plan = "Sheet 35" })
+	-- 1. the greybox courtyard lot set aside
+	local lot = site27("Townhome courtyard")
+	if lot then
+		lot:SetAttribute("From", "Sites/27 Townhomes/Townhome courtyard")
+		WB.setAside(lot, KEY)
+	end
+
+	-- 2. the walks along the garden walls, each end rising to the sidewalks' 0.8 (no step), the lawn
+	-- and the path across it
+	local walks, lawn = WB.model(m, "Walks"), WB.model(m, "Lawn")
+	local planting, furniture = WB.model(m, "Planting"), WB.model(m, "Furniture")
+	local PY = CY.PAVERS
+	for _, wz in { { CY.z0, CY.l0 }, { CY.l1, CY.z1 } } do
+		WB.rect(walks, "Walk", CY.x0, wz[1], CY.x1, wz[2], 0, PY, L.pavers)
+		local zm = (wz[1] + wz[2]) / 2
+		wedge(walks, "WalkRamp", V(CY.x0 + CY.RAMP, 0, zm), V(-1, 0, 0), CY.WALK, CY.RAMP, PY, WALK_Y, L.pavers)
+		wedge(walks, "WalkRamp", V(CY.x1 - CY.RAMP, 0, zm), V(1, 0, 0), CY.WALK, CY.RAMP, PY, WALK_Y, L.pavers)
+	end
+	WB.rect(lawn, "Lawn", CY.x0, CY.l0, CY.x1, CY.l1, 0, CY.LAWN, L.lawn)
+	WB.rect(walks, "CrossPath", CY.CROSS[1], CY.l0, CY.CROSS[2], CY.l1, 0, PY, L.pavers)
+
+	-- 3. the beds at the lawn's ends: boxwood, grasses and salvia on mulch
+	local plants = 0
+	for k, b in CY.BEDS do
+		WB.rect(planting, "Mulch", b[1], CY.l0 + 0.6, b[2], CY.l1 - 0.6, CY.LAWN, CY.LAWN + 0.06, L.mulch)
+		local cx = (b[1] + b[2]) / 2
+		for j, p in { { "Boxwood", -1.2, 2.2 }, { "ParkGrassLow", 1.0, 4.1 }, { "ParkSalvia", -0.8, 6.0 }, { "ParkGrassLow", 1.1, 7.9 }, { "Boxwood", -1.1, 9.8 } } do
+			if Scene.place(planting, p[1], CFrame.new(cx + p[2], CY.LAWN + 0.06, CY.l0 + p[3]) * CFrame.Angles(0, (k * 5 + j) * 1.7, 0), 1.0) then plants += 1 end
+		end
+	end
+
+	-- 4. the birches on the lawn's centre line, each in a mulch ring
+	local trees = 0
+	for k, x in CY.TREES do
+		WB.disc(planting, "TreePit", V(x, 0, CY.mid), 1.6, CY.LAWN - 0.05, CY.LAWN + 0.04, L.mulch)
+		if WB.tree(planting, "StoreBirch", x, CY.mid, if k % 2 == 0 then 1.04 else 0.96, 7300 + k, CY.LAWN) then trees += 1 end
+	end
+
+	-- 5. benches on paver pads at the lawn's edges, facing in; the low lamps (no shadows) across from them
+	for _, b in CY.BENCHES do
+		local z = if b[2] > 0 then CY.l0 + 1.3 else CY.l1 - 1.3
+		WB.rect(furniture, "BenchPad", b[1] - 3, z - 1.2, b[1] + 3, z + 1.2, 0, PY, L.pavers)
+		WB.bench(furniture, V(b[1], PY, z), V(b[1], 0, z + b[2] * 5))
+	end
+	for _, l in CY.LAMPS do
+		WB.lamp(furniture, V(l[1], CY.LAWN, if l[2] > 0 then CY.l0 + 0.7 else CY.l1 - 0.7), 0.75)
+	end
+	print(string.format("[ResidentialStreets] Courtyard: x %d..%d z %d..%d (lawn %d deep), %d birches, %d bed plants, %d benches, %d lamps; the greybox lot %s",
+		CY.x0, CY.x1, CY.z0, CY.z1, CY.l1 - CY.l0, trees, plants, #CY.BENCHES, #CY.LAMPS, lot and "set aside" or "already set aside"))
+	return m
+end
+
+-- The south row's planning block (greybox site 27's Volume and Roof), sized to the row of 7; its
+-- label to match. Returns nothing (WB.finish isn't run on the greybox).
+function RS.southBlock()
+	local vol, roof = site27("Volume"), site27("Roof")
+	assert(vol and roof, "SouthBlock: the greybox south block (site 27's Volume and Roof) not found")
+	local B = SOUTH_BLOCK
+	original(vol)
+	local rs = original(roof)
+	vol.Size = V(B.x1 - B.x0, B.top, B.z1 - B.z0)
+	vol.Position = V((B.x0 + B.x1) / 2, B.top / 2, (B.z0 + B.z1) / 2)
+	roof.Size = V(B.x1 - B.x0, rs.Y, B.z1 - B.z0)
+	roof.Position = V((B.x0 + B.x1) / 2, B.top + rs.Y / 2, (B.z0 + B.z1) / 2)
+	local relabelled = 0
+	for _, t in vol:GetDescendants() do
+		if t:IsA("TextLabel") and string.find(t.Text, "%d+ homes") then -- the plan line, not the "27  Townhomes" title
+			if t:GetAttribute(KEY .. "Text") == nil then t:SetAttribute(KEY .. "Text", t.Text) end
+			t.Text = "deeper townhome, 38 deep · 7 homes"
+			relabelled += 1
+		end
+	end
+	print(string.format("[ResidentialStreets] SouthBlock: x %d..%d z %d..%d, %.1f high; %d label(s)", B.x0, B.x1, B.z0, B.z1, B.top, relabelled))
+	return nil
+end
+
+----------------------------------------------------------------------------------------------------
 -- The report (read-only): the parts, and where each driveway now meets the kerb and the back edge
 ----------------------------------------------------------------------------------------------------
 function RS.report()
 	local out = {}
+	for _, name in { "LindenCourt", "LoopStrip", "LindenCourtyard" } do
+		local s = streets():FindFirstChild(name)
+		if s then
+			local lights, shadows = 0, 0
+			for _, d in s:GetDescendants() do
+				if d:IsA("Light") then lights += 1; if d.Shadows then shadows += 1 end end
+			end
+			table.insert(out, string.format("%s: %d parts, %d lights (%d with shadows)", name, WB.countParts(s), lights, shadows))
+		else
+			table.insert(out, name .. " isn't built")
+		end
+	end
 	local m = streets():FindFirstChild("WillowCrescent")
 	if not m then
 		table.insert(out, "WillowCrescent isn't built")
@@ -298,6 +574,10 @@ end
 
 local SECTIONS = {
 	Crescent = RS.crescent,
+	Linden = RS.linden,
+	AskA = RS.askA,
+	Courtyard = RS.courtyard,
+	SouthBlock = RS.southBlock,
 }
 
 function RS.build(name)
