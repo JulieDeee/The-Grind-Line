@@ -726,7 +726,7 @@ the office windows (they're architecture).
   - **Garage** holds what the player drives; Business holds the company's vehicles.
   - **Calendar** (new): contracts, appointments and events in one schedule.
   - Investments get no app: stocks in Wallet, buying companies in Business.
-- **Optional, not yet decided:** a Camera app.
+- **Camera** (new), confirmed the same day: asked "Include the Camera app in the plan?", Julie answered "Yes, add it". Players photograph their home, car, outfit or friends and keep an album. **Proposed, not approved:** it opens at about Level 13.
 - **Proposed detail, not approved:** Business's sections at about Levels 15 (overview), 16 (team), 17 (contracts), 18 (my companies), 21 (properties) and 31 (fleet), and four looks for the app: Startup (15), Growing Company (21), Corporation (31) and Empire (41 to 60). Levels, prices and mechanics each need their own approval; Levels 31 to 60 are concepts.
 - **Nothing is built.** Business comes first, because business ownership is a Level 30 launch requirement.
 
