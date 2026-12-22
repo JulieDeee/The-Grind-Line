@@ -683,7 +683,7 @@ s2.lines(476, 1226, {
 	"• T&L's tracked lift (3 to 5 storeys) isn't needed here; room for its stands is kept on the plan anyway.",
 	"• Regular panes everywhere (5-stud bays, two panes each) so a task spot fits any of them.",
 	"#The towers and the campus: in their plans",
-	"• Towers (Downtown's 19 and 20, and the Enterprise Center): T&L's roof unit on rails with a 16-wide cradle;",
+	"• Towers (Downtown's 19 and 20, and the Enterprise Center): T&L's roof unit on rails with an 8-wide cradle, one bay a drop;",
 	"  a roof rail round each roof edge, a roof bay to park it, a landing pad at each drop's foot on flat paving,",
 	"  fins and ledges no deeper than the cradle's 2.5 stand-off, podium roofs clear for the cradle to pass.",
 	"• The campus (26, up to about 50 high): T&L's tracked lift, with room for its 12 × 12 stands at every face.",

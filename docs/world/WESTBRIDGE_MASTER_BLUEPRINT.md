@@ -117,7 +117,7 @@ Numbers match picture 4. The sizes are planning figures; each one is settled whe
 | 16 | Westbridge Enterprise Center | Downtown | −110, −960 | Career guidance and training (14) |
 | 17 | Restaurant row | Downtown | 110, −880 | Restaurants and cafés: deliveries, cleaning |
 | 18 | Shops and the bank branch | Downtown | −110, −760 | Retail and Bank |
-| 19 | Office towers (west) | Downtown | −110, −1,190 | Part of the new skyline. **Window washing later (Julie, 2026-12-22; T&L's equipment awaits her decision):** a roof rail round the roof's edge for T&L's roof unit and its 16-wide cradle, and a roof bay to park it; a landing pad at each drop's foot on flat street paving clear of beds and benches; fins and ledges no deeper than the cradle's 2.5 stand-off; a podium roof clear for the cradle to pass; regular panes on every face. No change to the skyline |
+| 19 | Office towers (west) | Downtown | −110, −1,190 | Part of the new skyline. **Window washing later (Julie, 2026-12-22; T&L's equipment awaits her decision):** a roof rail round the roof's edge for T&L's roof unit and its 8-wide cradle (one bay a drop, so bays about 10 wide), and a roof bay to park it; a landing pad at each drop's foot on flat street paving clear of beds and benches; fins and ledges no deeper than the cradle's 2.5 stand-off; a podium roof clear for the cradle to pass; regular panes on every face. No change to the skyline |
 | 20 | Office towers (east) | Downtown | 110, −1,190 | Part of the new skyline. **Window washing later:** as site 19 |
 | 21 | Hotel and event venue | Downtown | 110, −1,290 | Event setup work |
 | 22 | Small business premises | Business District | 300, −860 | Where a player starts a business (15) |

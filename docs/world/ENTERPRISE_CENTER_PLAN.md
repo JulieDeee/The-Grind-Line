@@ -317,7 +317,7 @@ Small changes made while writing the builder, so the rules in section 4 hold and
 
 Julie (2026-12-22): "as we level up i want to be able to wash all the windows 2 stories to sky
 scrapers". T&L's proposal for her decision (tl-window-access-equipment-2026-12-22): the tower's
-glass is washed from a cradle 16 wide, hung from a roof unit on rails round the roof's edge, stopping
+glass is washed from a cradle 8 wide, hung from a roof unit on rails round the roof's edge, stopping
 2.5 off the glass. The podium (36 high) is washed from the cradle or from T&L's tracked lift. Nothing
 is built until Julie decides. Measured from the builder (`tools/westbridge-build/EnterpriseCenter.luau`):
 
@@ -329,16 +329,15 @@ is built until Julie decides. Measured from the builder (`tools/westbridge-build
 - **The tower roof:** the ring round the crown (at 132.5) is 7 to 10 wide. There's room for the roof
   rail, and for the roof bay at an end (10 wide).
 
-**What doesn't match T&L's proposal as written:**
-- The fins are 10 apart: 8.4 clear between them. The bays between fins and corner piers are 7 to
-  11.25 wide.
-- So a 16-wide cradle can't run between two fins as its guide.
-- The choice is T&L's and Gameplay's:
-  - drops one bay wide, with the 16-wide cradle overlapping its neighbours (it stands clear of the
-    fins);
-  - or a cradle sized to the bays, about 8 wide.
+**Settled with T&L (2026-12-23):**
+- The fins are 10 apart, 8.4 clear between them, and the bays are 7 to 11.25 wide. So T&L took an
+  8-wide cradle, one bay a drop: 7 drops on each long face and 4 on each short one, 22 in all.
+- The ropes keep the cradle in line, not the fins.
+- The jib runs out up to 25 to clear the podium's edge.
+- **The crown is left out at first.** Washing it would need a small second unit on its roof and a
+  parapet round the 132.5 ring, where the worker would step out. That's an option for Julie, not
+  planned.
 
 **Still to add once Julie decides:**
 - the roof rail and the roof bay;
-- a landing pad at each drop's foot on the forecourt, clear of the beds and benches;
-- for the crown (132.5 to 148), its own rail on the crown's roof, or the crown left out of the job.
+- a landing pad at each drop's foot on the forecourt, clear of the beds and benches.
