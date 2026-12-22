@@ -38,6 +38,10 @@ export type Route = {
 	-- route of at least this many packages.
 	singlesNeeded: number?,
 	routeNeeded: number?,
+	-- (Level 12) Where its packages go, if not to houses: business counters, package i to drops[i]
+	-- (repeating from the first), each a counter's purchase point under Workspace or a spot on the
+	-- floor in front of it { x, y, z } (as Config/Groceries.ORDERS' drops).
+	drops: { { name: string, counter: { string }?, at: { number }? } }?,
 }
 
 -- Route slots at each shop: how many routes starting there can be out at once (only that slot is
@@ -47,7 +51,17 @@ Deliveries.ROUTE_SLOTS = 6
 -- What each package is worth in a route's base pay, by category: a route's pay is shared out in
 -- these proportions (exactly, Util/DeliveryRoute.shares), and a partial route pays the delivered
 -- packages' shares only.
-Deliveries.WEIGHT = { Grocery = 45, Retail = 45, Hardware = 50 } :: { [string]: number }
+Deliveries.WEIGHT = {
+	Grocery = 45,
+	Retail = 45,
+	Hardware = 50,
+	-- (Level 12) Westbridge's rounds and Mrs. Chen's collection route: each package alike
+	Produce = 45,
+	Parcel = 45,
+	Linen = 45,
+	Garments = 45,
+	Towels = 45,
+} :: { [string]: number }
 
 -- Timing: the bike's speed for the target time, the slack on it, and the time allowed at each stop
 -- (off the bike, to the door, hand over, back on) and at each pickup after the first.
@@ -164,6 +178,123 @@ Deliveries.LIST = {
 				xp = 100,
 				skills = { Logistics = 90, CustomerService = 25 },
 				estimatedSeconds = 130,
+			},
+		},
+	},
+	-- (Level 12, Julie's decision 6, 2026-12-21: "the produce, parcel and linen rounds") Westbridge's
+	-- rounds: three packages from a business's counter to three other businesses' counters (`drops`),
+	-- carried on the bike's cargo and handed over inside, in the best order. Priced by the pay and XP
+	-- framework from the time measured in Studio (docs/gameplay/PAY_XP_FRAMEWORK.md).
+	{
+		-- Mr. Ortiz's produce to The Copper Spoon's kitchen, Maple Market and the Community Center
+		id = "ProduceRound",
+		caller = "Ortiz",
+		pickups = { "MarketRestock" },
+		categories = { "Produce" },
+		pickupFor = { Produce = "MarketRestock" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{ name = "The Copper Spoon's receiving door", at = { -460.5, 0.8, -687.5 } },
+			{
+				name = "Maple Market's counter",
+				counter = { "MainStreet", "Grocery", "Counter", "PurchasePoint" },
+			},
+			{
+				name = "the Community Center's lobby",
+				counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+			},
+		},
+		sizes = {
+			{
+				level = 12,
+				packages = 3,
+				pay = 220,
+				xp = 180,
+				skills = { Logistics = 90, CustomerService = 10 },
+				estimatedSeconds = 105,
+			},
+		},
+	},
+	{
+		-- Mr. Hayes's parcels to three Main Street shops
+		id = "ParcelRound",
+		caller = "Hayes",
+		pickups = { "ShopParcels" },
+		categories = { "Parcel" },
+		pickupFor = { Parcel = "ShopParcels" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{
+				name = "Spoke & Pedal's counter",
+				counter = { "MainStreet", "BikeShop", "Counter", "PurchasePoint" },
+			},
+			{ name = "Threads' counter", counter = { "MainStreet", "Clothing", "Counter", "PurchasePoint" } },
+			{
+				name = "Hartwell Hardware's counter",
+				counter = { "MainStreet", "Hardware", "Counter", "PurchasePoint" },
+			},
+		},
+		sizes = {
+			{
+				level = 12,
+				packages = 3,
+				pay = 220,
+				xp = 180,
+				skills = { Logistics = 90, CustomerService = 10 },
+				estimatedSeconds = 105,
+			},
+		},
+	},
+	{
+		-- Ms. Vasquez's linen: tablecloths to The Copper Spoon, then Town Hall and the Community Center
+		id = "LinenRound",
+		caller = "Vasquez",
+		pickups = { "LinenDelivery" },
+		categories = { "Linen" },
+		pickupFor = { Linen = "LinenDelivery" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{ name = "The Copper Spoon's receiving door", at = { -460.5, 0.8, -687.5 } },
+			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
+			{
+				name = "the Community Center's lobby",
+				counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+			},
+		},
+		sizes = {
+			{
+				level = 12,
+				packages = 3,
+				pay = 190,
+				xp = 160,
+				skills = { Logistics = 75, CustomerService = 10 },
+				estimatedSeconds = 90,
+			},
+		},
+	},
+	{
+		-- (Julie, 2026-12-21: "Star Laundry's collection route approved") Mrs. Chen's collection: garments
+		-- from Threads, towels from the Community Center and soiled linen from Brightwater Linen, all
+		-- to Star Laundry's counter (the Main Street route's several pickups, one drop)
+		id = "CollectionRoute",
+		caller = "Chen",
+		pickups = { "GarmentCollection", "CollectionTowels", "LinenDelivery" },
+		categories = { "Garments", "Towels", "Linen" },
+		pickupFor = { Garments = "GarmentCollection", Towels = "CollectionTowels", Linen = "LinenDelivery" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = { { name = "Star Laundry's counter", at = { -258, 0.8, -485 } } },
+		sizes = {
+			{
+				level = 12,
+				packages = 3,
+				pay = 190,
+				xp = 160,
+				skills = { Logistics = 75, CustomerService = 10 },
+				estimatedSeconds = 90,
 			},
 		},
 	},

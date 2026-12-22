@@ -51,8 +51,13 @@ local function factors(j)
 	local stops = 0
 	for _, s in j.steps do
 		if s.kind == "Drop" or s.kind == "Stop" then
-			stops += s.count or 1
+			stops += s.count or (if s.stops then #s.stops else 1)
 		end
+	end
+	-- (Level 12) a delivery route: a stop for each package (its one step counts the first)
+	local route = j.routeSizes and j.routeSizes[1]
+	if j.cargoRoute and route then
+		stops += route.packages - 1
 	end
 	if #j.steps >= 2 or stops >= 3 then
 		table.insert(out, "steps")

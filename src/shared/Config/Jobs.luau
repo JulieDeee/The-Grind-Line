@@ -70,6 +70,9 @@ export type Kind =
 	| "Paint"
 	| "Stain"
 	| "Setup" -- (Level 11) a chair or table set down on its mark (event setup)
+	-- (Level 12) a piece standing on its mark, folded and stacked away (event tear-down), or a plate
+	-- cleared (event serving)
+	| "Stack"
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -119,6 +122,10 @@ export type Step = {
 	-- (Level 11) "Layout": the marks of the site's layout (Config/WorkSites), each step its own.
 	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving" | "Layout")?,
 	route: ("Collect" | "Out" | "Extras" | "Back" | "Delivery")?,
+	-- (Level 12) A job's own stops for a "Route" step, in order (world studs; y: a floor's height,
+	-- else the ground's): event serving's trays, taken from the kitchen to the event. The step is
+	-- ridden (JobService.isRidden) and each stop handed over on foot.
+	stops: { { name: string, x: number, z: number, y: number? } }?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
@@ -204,6 +211,7 @@ local function routeJob(
 		order: number,
 		pickupName: string,
 		tool: Tool,
+		pending: boolean?,
 	}
 ): JobDef
 	local route = Deliveries.byId[id]
@@ -216,6 +224,7 @@ local function routeJob(
 		done = t.done,
 		order = t.order,
 		unlockLevel = first.level,
+		pending = t.pending,
 		pay = first.pay,
 		xp = first.xp,
 		skills = first.skills,
@@ -1348,6 +1357,158 @@ Jobs.EventSetup = {
 			ahead = 0,
 			pace = 0.25, -- a table every 4 seconds
 			maxPerSecond = 0.4,
+		},
+	},
+} :: JobDef
+
+-- (Level 12, Julie's decision 6 and 2026-12-21) Westbridge's rounds and Mrs. Chen's collection route
+-- (Config/Deliveries): three packages on the bike's cargo, handed over inside at business counters.
+Jobs.ProduceRound = routeJob("ProduceRound", {
+	displayName = "Produce Round",
+	work = "a produce round",
+	done = "the round",
+	order = 73,
+	pickupName = "Westbridge Produce's counter",
+	tool = "Box",
+	pending = true,
+})
+Jobs.ParcelRound = routeJob("ParcelRound", {
+	displayName = "Parcel Round",
+	work = "a parcel round",
+	done = "the round",
+	order = 74,
+	pickupName = "Junction's pickup window",
+	tool = "Box",
+	pending = true,
+})
+Jobs.LinenRound = routeJob("LinenRound", {
+	displayName = "Linen Round",
+	work = "a linen round",
+	done = "the round",
+	order = 75,
+	pickupName = "Brightwater Linen's counter",
+	tool = "ShoppingBag",
+	pending = true,
+})
+Jobs.CollectionRoute = routeJob("CollectionRoute", {
+	displayName = "Laundry Collection",
+	work = "a laundry collection",
+	done = "the collection",
+	order = 76,
+	pickupName = "Threads counter",
+	tool = "ShoppingBag",
+	pending = true,
+})
+
+-- (Level 12, Julie's decision 6) Event tear-down (Ms. Parker): after an event on the Commons, every
+-- chair and table stands on its mark when the work starts (Event Setup's marks, JobService); each
+-- one is folded and stacked away, the chairs first, at Event Setup's pace. The lawn is clear after.
+Jobs.EventTearDown = {
+	id = "EventTearDown",
+	displayName = "Event Tear-Down",
+	work = "an event tear-down",
+	done = "the tear-down",
+	order = 77,
+	unlockLevel = 12,
+	pending = true,
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+	completionThreshold = 0.85,
+	lasting = false,
+	steps = {
+		{
+			label = "Fold and stack the chairs",
+			kind = "Stack",
+			tool = "Hands",
+			surface = "Layout",
+			cellSize = 2.5,
+			coverage = 1,
+			reach = 2.5,
+			ahead = 0,
+			pace = 0.5, -- a chair every 2 seconds
+			maxPerSecond = 0.75,
+			hint = "Every chair stacked earns a bigger tip",
+		},
+		{
+			label = "Fold and stack the tables",
+			kind = "Stack",
+			tool = "Hands",
+			surface = "Layout",
+			cellSize = 5,
+			coverage = 1,
+			reach = 3,
+			ahead = 0,
+			pace = 0.25, -- a table every 4 seconds
+			maxPerSecond = 0.4,
+		},
+	},
+} :: JobDef
+
+-- (Level 12, Julie 2026-12-21: "serving at an event ... approved") Event serving (Ms. Moretti): the
+-- trays from The Copper Spoon's kitchen door to the event on the Commons (its chairs and tables are
+-- out while it's on), a plate set at each place on the cocktail tables, then the plates cleared.
+-- It holds the event lawn (Config/WorkSites), so it never runs alongside the setup or tear-down.
+Jobs.EventServing = {
+	id = "EventServing",
+	displayName = "Event Serving",
+	work = "serving at an event",
+	done = "the plates",
+	order = 78,
+	unlockLevel = 12,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { CustomerService = 100, Logistics = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+	completionThreshold = 0.85,
+	lasting = false,
+	pickupName = "The Copper Spoon's kitchen door",
+	steps = {
+		{
+			label = "Take the trays to the event",
+			kind = "Drop",
+			tool = "Box",
+			surface = "Route",
+			route = "Out",
+			inOrder = true,
+			stops = { { name = "the event's serving table", x = 126, z = -594 } },
+			hint = "Get off your bike to set the trays down",
+			cellSize = 0,
+			coverage = 0,
+			reach = 5,
+			ahead = 0,
+			maxPerSecond = 1,
+		},
+		{
+			label = "Set a plate at each place",
+			kind = "Setup",
+			tool = "Hands",
+			surface = "Layout",
+			cellSize = 1,
+			coverage = 1,
+			reach = 2.5,
+			ahead = 0,
+			pace = 0.75,
+			maxPerSecond = 1,
+			threshold = 1, -- every place gets its plate (the next step clears them)
+		},
+		{
+			label = "Clear the plates",
+			kind = "Stack",
+			tool = "Hands",
+			surface = "Layout",
+			sameSpotsAs = 2,
+			cellSize = 1,
+			coverage = 1,
+			reach = 2.5,
+			ahead = 0,
+			pace = 0.75,
+			maxPerSecond = 1,
+			hint = "Every plate cleared earns a bigger tip",
 		},
 	},
 } :: JobDef

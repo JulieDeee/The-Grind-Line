@@ -787,7 +787,15 @@ local function leaveBag(w: Work, index: number)
 	if w.owner == 0 then
 		return -- a finished job replayed for a player who joined later
 	end
-	local order = Groceries.ORDERS[w.def.id] or Groceries.ORDERS.GroceryDelivery
+	local order = Groceries.ORDERS[w.def.id]
+		or (
+			if w.def.steps[1] and w.def.steps[1].route == "Delivery"
+				then Groceries.ORDERS.GroceryDelivery
+				else nil
+		)
+	if not order then
+		return -- (Level 12) a job's own stop (event serving's trays): the next step sets the plates out
+	end
 	local template = meshTemplate(order.carry)
 	if not template then
 		return
@@ -1084,14 +1092,19 @@ local function unpaint(w: Work)
 end
 
 -- (Level 11) An event setup's mark on the lawn: a white chalk cross where a chair or table goes
--- (the server sets the piece down; everyone sees it).
+-- (the server sets the piece down; everyone sees it). (Level 12) A plate's place on a white table
+-- cover: a smaller grey cross, so it shows.
 local CHALK = Color3.fromRGB(246, 246, 240)
+local ON_TABLE = Color3.fromRGB(176, 176, 170)
 local function makeMark(w: Work, spot: Vector3): Model
 	local mark = Instance.new("Model")
 	mark.Name = "SetupMark"
+	local raised = spot.Y > 1
+	local size = if raised then 0.5 else 1.1
+	local colour = if raised then ON_TABLE else CHALK
 	local turn = CFrame.new(spot + Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, math.rad(45), 0)
-	part(mark, Vector3.new(1.1, 0.02, 0.16), turn, CHALK, Enum.Material.SmoothPlastic)
-	part(mark, Vector3.new(0.16, 0.02, 1.1), turn, CHALK, Enum.Material.SmoothPlastic)
+	part(mark, Vector3.new(size, 0.02, 0.16 * size / 1.1 + 0.02), turn, colour, Enum.Material.SmoothPlastic)
+	part(mark, Vector3.new(0.16 * size / 1.1 + 0.02, 0.02, size), turn, colour, Enum.Material.SmoothPlastic)
 	mark.Parent = w.folder
 	return mark
 end

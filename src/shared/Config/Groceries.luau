@@ -41,6 +41,9 @@ export type Order = {
 	slots: number,
 	slotName: string?,
 	drops: { Point }?, -- (Level 11) delivered to one of these, at random (nil: a house in Maplewood)
+	-- (Level 12) a counter that's only a route's pickup on the way (no job of its own): its name on
+	-- the pin
+	pickupName: string?,
 }
 Groceries.ORDERS = {
 	GroceryDelivery = { counter = Groceries.COUNTER, carry = "GroceryBag", scale = 1.2, slots = 1 },
@@ -174,6 +177,46 @@ Groceries.ORDERS = {
 		scale = 1,
 		slots = 3,
 		drops = { { name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } } },
+	},
+	-- (Level 12) Westbridge's rounds and Mrs. Chen's collection route (Config/Deliveries): each
+	-- starts at a business's counter, up to 6 out at once, each holding only its own route slot.
+	ProduceRound = {
+		at = { -511, 0.8, -475.5 }, -- Westbridge Produce's order pickup
+		shelf = { -511, 4.25, -480.4 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 6,
+		slotName = "route",
+	},
+	ParcelRound = {
+		at = { -224.5, 0.8, -811.2 }, -- Junction Freight & Parcel's pickup window
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 6,
+		slotName = "route",
+	},
+	LinenRound = {
+		at = { -261.1, 0.8, -603 }, -- Brightwater Linen's counter
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 6,
+		slotName = "route",
+	},
+	CollectionRoute = {
+		counter = { "MainStreet", "Clothing", "Counter", "PurchasePoint" }, -- Threads' counter
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 6,
+		slotName = "route",
+	},
+	-- the collection route's towels, waiting at the Community Center's lobby (a pickup on the way)
+	CollectionTowels = {
+		counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 1,
+		slotName = "route",
+		pickupName = "the Community Center's lobby",
 	},
 } :: { [string]: Order }
 

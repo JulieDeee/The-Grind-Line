@@ -156,7 +156,7 @@ type Parcel = {
 	stop: number, -- its stop on the route (0 until the route is laid out at the pickup)
 	category: string,
 	pickup: string, -- the counter it comes from (a Config/Groceries.ORDERS job id)
-	drop: string?, -- the house it goes to
+	drop: string?, -- the house it goes to ((Level 12) or a business counter's name)
 }
 
 type Job = {
@@ -196,6 +196,10 @@ type Job = {
 	boards: { Instance }?,
 	-- (Level 11) event setup: the piece for each mark (spot index) and the way its front faces
 	setupItems: { [number]: { item: string, facing: Vector3 } }?,
+	-- (Level 12) the pieces standing for its spots (a tear-down's chairs and tables, serving's plates),
+	-- by spot index, and whether it takes pieces away (a "Stack" step): they go when it ends
+	pieces: { [number]: Model }?,
+	stacking: boolean?,
 	-- Grocery deliveries: where the bags go (the name on the job card), the time to beat for the tip and the shortest
 	-- possible trip (seconds from the pickup).
 	dropOff: string?,
@@ -1279,7 +1283,7 @@ local function addWorkSites(markers: Folder)
 			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(c.X, ground, c.Z))
 		end
 		local layout = entry.layout
-		if layout and #layout.marks > 0 then
+		if layout and #layout.marks > 0 and not entry.at then -- ((Level 12) serving starts at `at`)
 			local x, z = 0, 0
 			for _, mark in layout.marks do
 				x += mark.x / #layout.marks
@@ -1310,13 +1314,21 @@ end
 -- them), kept once the job is finished until the next setup there, taken away if it isn't. The
 -- event kit's pieces (ServerStorage.GrindLineAssets, tools/westbridge-build/EventKit.luau: each
 -- one's front is -Z of its pivot), else a plain white folding chair.
+-- (Level 12) By the place they stand on (the site's property: the event lawn), so the setup, the
+-- tear-down and serving there share them.
 local setOut: { [string]: Folder } = {}
 
+local function setOutKey(siteId: string): string
+	local site = sites[siteId]
+	return if site then site.property else siteId
+end
+
 local function clearSetOut(siteId: string)
-	local folder = setOut[siteId]
+	local key = setOutKey(siteId)
+	local folder = setOut[key]
 	if folder then
 		folder:Destroy()
-		setOut[siteId] = nil
+		setOut[key] = nil
 	end
 end
 
@@ -1339,23 +1351,64 @@ local function plainChair(): Model
 	return chair
 end
 
-local function setOutPiece(job: Job, index: number)
-	local spec = job.setupItems and job.setupItems[index]
-	local spot = job.spots[index]
-	if not (spec and spot) then
-		return
+-- (Level 12) Event serving's small plate: white china with one of The Copper Spoon's plated dishes
+-- on it (GrindLineAssets' catering dishes, as on its tasting tables), the four in turn.
+local SERVING_DISHES = { "CateringDishChicken", "CateringDishSalad", "CateringDishTart", "CateringDishMacarons" }
+local platesMade = 0
+local function servingPlate(assets: Instance?): Model
+	local plate = Instance.new("Model")
+	local china = Instance.new("Part")
+	china.Name = "Plate"
+	china.Shape = Enum.PartType.Cylinder
+	china.Size = Vector3.new(0.06, 0.7, 0.7)
+	china.CFrame = CFrame.new(0, 0.03, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	china.Color = Color3.fromRGB(250, 249, 246)
+	china.Material = Enum.Material.SmoothPlastic
+	china.Parent = plate
+	platesMade += 1
+	local name = SERVING_DISHES[(platesMade - 1) % #SERVING_DISHES + 1]
+	local source = assets and assets:FindFirstChild(name, true)
+	local dish: Model? = nil
+	if source and source:IsA("Model") then
+		dish = source:Clone()
+	elseif source and source:IsA("BasePart") then
+		dish = Instance.new("Model")
+		source:Clone().Parent = dish
 	end
-	local folder = setOut[job.siteId]
+	if dish then
+		local _, size = dish:GetBoundingBox()
+		local widest = math.max(size.X, size.Z)
+		if widest > 0 then
+			dish:ScaleTo(dish:GetScale() * 0.42 / widest)
+		end
+		local cf, fitted = dish:GetBoundingBox()
+		dish:PivotTo(
+			dish:GetPivot()
+				+ (Vector3.new(0, 0.06, 0) - Vector3.new(cf.Position.X, cf.Position.Y - fitted.Y / 2, cf.Position.Z))
+		)
+		dish.Parent = plate
+	end
+	plate.WorldPivot = CFrame.new()
+	return plate
+end
+
+-- A piece set down on the place's lawn (everyone sees it), its front facing `facing`, its base at
+-- the spot's height.
+local function placePiece(siteId: string, item: string, facing: Vector3, spot: Vector3): Model
+	local key = setOutKey(siteId)
+	local folder = setOut[key]
 	if not folder then
 		folder = Instance.new("Folder")
-		folder.Name = `EventSetup {job.siteId}`
+		folder.Name = `EventSetup {key}`
 		folder.Parent = Workspace
-		setOut[job.siteId] = folder
+		setOut[key] = folder
 	end
 	local assets = ServerStorage:FindFirstChild("GrindLineAssets")
-	local source = assets and assets:FindFirstChild(spec.item)
+	local source = assets and assets:FindFirstChild(item)
 	local model: Model
-	if source and source:IsA("Model") then
+	if item == "ServingPlate" then
+		model = servingPlate(assets)
+	elseif source and source:IsA("Model") then
 		model = source:Clone()
 	elseif source and source:IsA("BasePart") then
 		model = Instance.new("Model")
@@ -1373,11 +1426,40 @@ local function setOutPiece(job: Job, index: number)
 			d:Destroy()
 		end
 	end
-	model.Name = spec.item
-	model:PivotTo(CFrame.lookAt(spot, spot + spec.facing))
+	model.Name = item
+	model:PivotTo(CFrame.lookAt(spot, spot + facing))
 	local cf, size = model:GetBoundingBox()
 	model:PivotTo(model:GetPivot() + Vector3.new(0, spot.Y - (cf.Position.Y - size.Y / 2), 0))
 	model.Parent = folder
+	return model
+end
+
+local function setOutPiece(job: Job, index: number)
+	local spec = job.setupItems and job.setupItems[index]
+	local spot = job.spots[index]
+	if not (spec and spot) then
+		return
+	end
+	local model = placePiece(job.siteId, spec.item, spec.facing, spot)
+	if job.pieces then
+		job.pieces[index] = model
+	end
+end
+
+-- (Level 12) A piece folded and stacked away, or a plate cleared: it goes from the lawn. A step on
+-- an earlier step's spots (serving's plates) takes that step's piece.
+local function takePiece(job: Job, index: number)
+	local s = Steps.of(job.steps, index)
+	local step = s and Jobs[job.jobId].steps[s]
+	local key = index
+	if s and step and step.sameSpotsAs then
+		key = Steps.matching(job.steps, index, s, step.sameSpotsAs) or index
+	end
+	local piece = job.pieces and job.pieces[key]
+	if job.pieces and piece then
+		job.pieces[key] = nil
+		piece:Destroy()
+	end
 end
 
 -- Paper lawn bags where the piles were, once the leaves are done: everyone sees them, and they
@@ -2252,15 +2334,25 @@ local function routeLegs(job: Job, site: Site): { [string]: { DogWalks.Stop } }
 			table.insert(stops, { kind = "Pickup", at = { x = marker.Position.X, z = marker.Position.Z } })
 			local n = #stops
 			pickupOf[n], stopOfPickup[pickup] = pickup, n
-			names[n] = Jobs[pickup] and Jobs[pickup].pickupName or "the counter"
+			names[n] = Jobs[pickup] and Jobs[pickup].pickupName
+				or Groceries.ORDERS[pickup] and Groceries.ORDERS[pickup].pickupName
+				or "the counter"
 			places[n] = names[n]
 			heights[n] = marker.Position.Y
 		end
 	end
 	local parcelOf: { [number]: number } = {} -- stop index -> package index
 	for i, parcel in parcels do
-		parcel.drop = houses[(i - 1) % math.max(#houses, 1) + 1]
-		local at, name = doorstep(parcel.drop or "")
+		-- (Level 12) a business's counter (Westbridge's rounds): inside, on its floor
+		local counter = route.drops and route.drops[(i - 1) % #route.drops + 1]
+		local at: Vector3?, name: string
+		if counter then
+			parcel.drop = counter.name
+			at, name = counterPoint(counter), counter.name
+		else
+			parcel.drop = houses[(i - 1) % math.max(#houses, 1) + 1]
+			at, name = doorstep(parcel.drop or "")
+		end
 		local point = at or from
 		-- a package from a later counter is delivered after it's picked up there
 		table.insert(
@@ -2271,6 +2363,9 @@ local function routeLegs(job: Job, site: Site): { [string]: { DogWalks.Stop } }
 		parcelOf[n] = i
 		names[n] = name
 		places[n] = parcel.drop or name
+		if counter and at then
+			heights[n] = at.Y
+		end
 	end
 	local order = DeliveryRoute.bestOrder(start, stops)
 	local lengths = DeliveryRoute.legs(start, stops, order)
@@ -2318,6 +2413,19 @@ local function startWork(job: Job, site: Site)
 	if site.layout then
 		clearSetOut(site.id) -- (Level 11) a new event: the last one's pieces go
 		job.setupItems = {}
+		job.pieces = {}
+		-- (Level 12) the scenery (serving's chairs and tables), out from the start
+		for _, mark in site.layout.marks do
+			if mark.step == 0 then
+				local a = math.rad(mark.facing)
+				placePiece(
+					site.id,
+					mark.item,
+					Vector3.new(math.sin(a), 0, -math.cos(a)),
+					Vector3.new(mark.x, mark.y or site.layout.y, mark.z)
+				)
+			end
+		end
 	end
 	job.startedAt = os.clock()
 	job.stepStartedAt = os.clock()
@@ -2379,6 +2487,14 @@ local function startWork(job: Job, site: Site)
 		end
 		job.stopNames = {}
 		removeExtras(job) -- the bags on the counter are in the player's hands now
+	elseif def.steps[1] and def.steps[1].stops then
+		-- (Level 12) the job's own stops (event serving's trays, to the event)
+		local own = {}
+		for _, stop in def.steps[1].stops do
+			table.insert(own, { name = stop.name, x = stop.x, z = stop.z, y = stop.y } :: any)
+		end
+		legs = { [def.steps[1].route or "Out"] = own }
+		job.stopNames = {}
 	elseif def.steps[1] and def.steps[1].surface == "Route" then
 		if job.pack and #job.pack > 0 then
 			-- A group walk: collect the other dogs, walk a park loop, take each one home.
@@ -2439,7 +2555,7 @@ local function startWork(job: Job, site: Site)
 						item = mark.item,
 						facing = Vector3.new(math.sin(a), 0, -math.cos(a)),
 					}
-					table.insert(positions, Vector3.new(mark.x, (site.layout :: any).y, mark.z))
+					table.insert(positions, Vector3.new(mark.x, mark.y or (site.layout :: any).y, mark.z))
 				end
 			end
 			faces = table.create(#positions, Vector3.yAxis)
@@ -2496,6 +2612,19 @@ local function startWork(job: Job, site: Site)
 	job.step = Steps.current(job.steps, job.counts)
 	if def.steps[1] and def.steps[1].surface == "Car" then
 		setOutBucket(job, site)
+	end
+	-- (Level 12) a tear-down: every piece stands on its mark from the start (serving's plates go
+	-- down in a step of their own, and its last step takes them away)
+	for s, step in def.steps do
+		if step.kind == "Stack" then
+			job.stacking = true
+			local range = job.steps[s]
+			if range and not step.sameSpotsAs then
+				for index = range.first, range.last do
+					setOutPiece(job, index)
+				end
+			end
+		end
 	end
 end
 
@@ -2829,7 +2958,14 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
 	removeExtras(job)
-	if job.setupItems and not finished then
+	if job.stacking then
+		-- (Level 12) a tear-down's or serving's pieces still out go with it (serving's chairs and
+		-- tables stay, as a setup's do, until the next job on the lawn)
+		for _, piece in job.pieces or {} do
+			piece:Destroy()
+		end
+		job.pieces = {}
+	elseif job.setupItems and not finished then
 		clearSetOut(job.siteId) -- (Level 11) an event setup left unfinished: nothing stays
 	end
 	if job.phase == "Working" and finished and Jobs[job.jobId].lasting ~= false then
@@ -3148,6 +3284,17 @@ end
 function JobService.isDelivery(job: Job): boolean
 	local first = Jobs[job.jobId] and Jobs[job.jobId].steps[1]
 	return first ~= nil and first.route == "Delivery"
+end
+
+-- (Level 12) May the player ride now: a delivery, all the way, or the step of the job's own stops
+-- while it's being worked (event serving's trays, to the event; the rest of it is on foot).
+function JobService.isRidden(job: Job): boolean
+	if JobService.isDelivery(job) then
+		return true
+	end
+	local def = Jobs[job.jobId]
+	local step = def and def.steps[job.step or 1]
+	return step ~= nil and step.stops ~= nil
 end
 
 -- The player accepted a call: the job starts with the walk there. The site must already be
@@ -3547,6 +3694,8 @@ local function clearSpots(player: Player, indices: unknown)
 			table.insert(accepted, index)
 			if step.kind == "Setup" then
 				setOutPiece(job, index) -- (Level 11) the chair or table, on its mark
+			elseif step.kind == "Stack" then
+				takePiece(job, index) -- (Level 12) folded and stacked away, or the plate cleared
 			end
 			if job.handOver and job.handOver[index] then
 				handDog(player, job, job.handOver[index])
@@ -3615,7 +3764,7 @@ end
 -- rides in the bike's basket if one is fitted (otherwise it stays in hand), and comes back into
 -- hand when the player gets off. It's handed over on foot, as a route's packages are.
 local function moveBag(player: Player, job: Job)
-	if job.parcels or job.phase ~= "Working" or not JobService.isDelivery(job) then
+	if job.parcels or job.phase ~= "Working" or not JobService.isRidden(job) then
 		return
 	end
 	local riding = vehicleCheck(player)
@@ -3625,7 +3774,11 @@ local function moveBag(player: Player, job: Job)
 			job.holding = false
 		end
 		local order = Groceries.ORDERS[job.jobId]
-		showOnBike(player, { if order then order.carry else "ShoppingBag" })
+		local tool = Jobs[job.jobId].steps[1].tool
+		showOnBike(
+			player,
+			{ if order then order.carry elseif tool == "Box" then "HartwellBox" else "ShoppingBag" }
+		)
 	else
 		if job.holding == false then
 			EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0, job.jobId)

@@ -91,6 +91,13 @@ MessageTexts.FAMILY = {
 	JunctionOfficeWindows = "Windows",
 	TownHallPorticoWash = "Washing",
 	EventSetup = "Event",
+	-- (Level 12, Julie's decision 6 and 2026-12-21)
+	ProduceRound = "Delivery",
+	ParcelRound = "Delivery",
+	LinenRound = "Delivery",
+	CollectionRoute = "Delivery",
+	EventTearDown = "TearDown",
+	EventServing = "Serving",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -234,6 +241,27 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for setting everything out for the event.",
 			"Thanks for helping us get ready on time.",
+		},
+	},
+	-- (Level 12) event tear-down and serving
+	TearDown = {
+		great = {
+			"Every chair and table is folded and stacked. The lawn looks like nothing happened!",
+			"All packed away and ready for the next event. Thank you!",
+		},
+		good = {
+			"Thanks for packing up after the event.",
+			"Thanks for clearing the lawn for us.",
+		},
+	},
+	Serving = {
+		great = {
+			"The guests loved it, and every table was cleared in no time. Thank you!",
+			"Beautifully served. That's exactly how I like it done.",
+		},
+		good = {
+			"Thanks for serving at the reception.",
+			"Thanks for your help with the plates.",
 		},
 	},
 } :: { [string]: { great: { string }, good: { string } } }

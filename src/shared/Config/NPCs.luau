@@ -832,6 +832,7 @@ local NPCs: { [string]: NPCDef } = {
 			"ProduceStagingSweep",
 			"ProduceWindows",
 			"ProduceLotCleanup",
+			"ProduceRound", -- (Level 12, Julie's decision 6)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -868,6 +869,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			ProduceWindows = { "The front windows are filmed with dust from the trucks. Buyers notice." },
 			ProduceLotCleanup = { "The west lot is full of litter, and the buyers park there." },
+			-- (Level 12, Julie's decision 6)
+			ProduceRound = {
+				"Three orders are packed at our counter: The Copper Spoon, Maple Market and the Community Center.",
+			},
 		},
 	},
 	Becker = {
@@ -938,7 +943,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "The Copper Spoon, Commerce Park",
 		personality = "Head chef at The Copper Spoon; warm, particular about presentation, always busy.",
-		jobs = { "CateringDrop" },
+		jobs = { "CateringDrop", "EventServing" }, -- (EventServing: Level 12, Julie 2026-12-21)
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -959,6 +964,9 @@ local NPCs: { [string]: NPCDef } = {
 			CateringDrop = {
 				"The trays for today's event are covered and ready at our kitchen door.",
 				"An afternoon reception needs its trays. Carry them level, please!",
+			},
+			EventServing = {
+				"There's a reception on the Commons. The trays are at our kitchen door, and every table needs plates.",
 			},
 		},
 	},
@@ -1006,10 +1014,14 @@ local NPCs: { [string]: NPCDef } = {
 				"The forecourt out front is buried in leaves, and contractors are pulling in.",
 			},
 			-- (Wave A, checkpoint 2)
-			SawyerCarParkWashNorth = { "Oil and mud all over the north half of the car park. It needs washing." },
+			SawyerCarParkWashNorth = {
+				"Oil and mud all over the north half of the car park. It needs washing.",
+			},
 			SawyerCarParkWashSouth = { "The south half of the car park is stained from the trucks." },
 			SawyerCarParkCleanup = { "Customers drop wrappers and cups all over the car park." },
-			SawyerStaffLotCleanup = { "The outdoor yard and the staff lot are littered with strapping and cups." },
+			SawyerStaffLotCleanup = {
+				"The outdoor yard and the staff lot are littered with strapping and cups.",
+			},
 		},
 	},
 	Chen = {
@@ -1022,7 +1034,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Star Laundry, Commerce Park",
 		personality = "Manager at Star Laundry; calm and precise, nothing leaves the plant creased.",
-		jobs = { "GarmentCollection" },
+		jobs = { "GarmentCollection", "CollectionRoute" }, -- (CollectionRoute: Level 12, Julie 2026-12-21)
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1043,6 +1055,9 @@ local NPCs: { [string]: NPCDef } = {
 			GarmentCollection = {
 				"Threads has garments bagged for pressing. Please bring them to our counter.",
 			},
+			CollectionRoute = {
+				"Threads, the Community Center and Brightwater Linen each have a bag for us. Please collect them all.",
+			},
 		},
 	},
 	Vasquez = { -- (was Ms. Sullivan until 2026-12-19: one of Julie's existing characters)
@@ -1055,7 +1070,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Brightwater Linen, Commerce Park",
 		personality = "Dispatch lead at Brightwater Linen; friendly and quick, always on the move.",
-		jobs = { "LinenDelivery" },
+		jobs = { "LinenDelivery", "LinenRound" }, -- (LinenRound: Level 12, Julie's decision 6)
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1077,6 +1092,9 @@ local NPCs: { [string]: NPCDef } = {
 				"Fresh tablecloths and towels are folded at our counter for an event today.",
 				"A linen order is waiting at our counter, clean and pressed.",
 			},
+			LinenRound = {
+				"Three linen orders are bagged at our counter: The Copper Spoon, Town Hall and the Community Center.",
+			},
 		},
 	},
 	Parker = {
@@ -1089,7 +1107,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Lakeside Event Rentals, Commerce Park",
 		personality = "Event planner at Lakeside Event Rentals; cheerful and energetic, full of ideas.",
-		jobs = { "EventSetup" },
+		jobs = { "EventSetup", "EventTearDown" }, -- (EventTearDown: Level 12, Julie's decision 6)
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1110,6 +1128,9 @@ local NPCs: { [string]: NPCDef } = {
 			EventSetup = {
 				"There's an event on the Commons. The chairs and tables need setting out on the lawn.",
 			},
+			EventTearDown = {
+				"The event on the Commons is over. Every chair and table needs folding and stacking.",
+			},
 		},
 	},
 	Hayes = {
@@ -1127,6 +1148,7 @@ local NPCs: { [string]: NPCDef } = {
 			"ShopParcels",
 			"JunctionForecourtLeaves",
 			"JunctionOfficeWindows", -- (Wave A, checkpoint 2)
+			"ParcelRound", -- (Level 12, Julie's decision 6)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1151,6 +1173,10 @@ local NPCs: { [string]: NPCDef } = {
 			JunctionForecourtLeaves = { "The forecourt by the parcel lockers is full of leaves again." },
 			-- (Wave A, checkpoint 2)
 			JunctionOfficeWindows = { "The office's front glass is grimy, and the drivers' window too." },
+			-- (Level 12, Julie's decision 6)
+			ParcelRound = {
+				"Three Main Street shops have parcels at our pickup window. They go out together.",
+			},
 		},
 	},
 	Bennett = {

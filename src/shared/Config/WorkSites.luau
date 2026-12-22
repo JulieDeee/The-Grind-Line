@@ -14,15 +14,18 @@ export type Area = { x0: number, x1: number, z0: number, z1: number, y: number }
 
 -- (Level 11) One mark of a layout: where a piece goes, which piece (a ServerStorage.GrindLineAssets
 -- model, tools/westbridge-build/EventKit.luau), the way its front faces (degrees from north, -Z,
--- turning toward east, +X) and the job step it belongs to.
-export type Mark = { x: number, z: number, item: string, facing: number, step: number }
+-- turning toward east, +X) and the job step it belongs to. (Level 12) Step 0: set out when the work
+-- starts, as the scenery (event serving's chairs and tables). `y`: its own height (a plate on a
+-- table), else the layout's.
+export type Mark = { x: number, z: number, item: string, facing: number, step: number, y: number? }
 
 export type Site = {
 	address: string, -- the customer's (Config/NPCs)
 	jobId: string,
 	-- Invisible markers over these areas, the work on their tops (a lawn's grass).
 	areas: { Area }?,
-	-- Or one marker here { x, y, z }: the pin and where the player arrives (a car's bay).
+	-- Or one marker here { x, y, z }: the pin and where the player arrives (a car's bay). (Level 12)
+	-- With a layout too, only here: the work starts here and goes on to the layout (event serving).
 	at: { number }?,
 	-- A car washed where it stands: the vehicle model under this folder of Workspace nearest the
 	-- point { x, z } (the library's cars are all named Sedan or SUV, so a path can't pick one).
@@ -59,6 +62,31 @@ local function commonsEvent(): { y: number, marks: { Mark } }
 	return { y = 0.12, marks = marks }
 end
 
+-- (Level 12) Serving at that event (Ms. Moretti): its chairs and tables are out (step 0), and four
+-- small plates go on each cocktail table (step 2), round its top, each facing out.
+WorkSites.COCKTAIL_TOP = 3.42 -- the cocktail table's top on the lawn (EventCocktailTable is 3.3 tall)
+local function commonsServing(): { y: number, marks: { Mark } }
+	local marks = {}
+	for _, mark in commonsEvent().marks do
+		table.insert(marks, { x = mark.x, z = mark.z, item = mark.item, facing = mark.facing, step = 0 })
+	end
+	for t = 0, 4 do
+		for k = 0, 3 do
+			local facing = 45 + k * 90
+			local a = math.rad(facing)
+			table.insert(marks, {
+				x = 100 + t * 5 + math.sin(a) * 0.58,
+				z = -594 - math.cos(a) * 0.58,
+				y = WorkSites.COCKTAIL_TOP,
+				item = "ServingPlate",
+				facing = facing,
+				step = 2,
+			})
+		end
+	end
+	return { y = 0.12, marks = marks }
+end
+
 WorkSites.LIST = {
 	-- Mrs. Bennett (Town Hall): the whole lawn east of the forecourt, the TownHallLawn part (60 by
 	-- 49). Lawn top y 0.12. (Julie, 2026-12-21: "for some reason the grass is in strips. its not the
@@ -79,6 +107,23 @@ WorkSites.LIST = {
 		address = "Lakeside Event Rentals",
 		jobId = "EventSetup",
 		layout = commonsEvent(),
+		property = "Westbridge Commons event lawn",
+	},
+	-- (Level 12) Ms. Parker's tear-down of that event, on the same marks and the same lawn (one job
+	-- there at a time)
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "EventTearDown",
+		layout = commonsEvent(),
+		property = "Westbridge Commons event lawn",
+	},
+	-- (Level 12) Ms. Moretti's serving at that event: it starts at The Copper Spoon's kitchen door
+	-- (the trays) and holds the event lawn
+	{
+		address = "The Copper Spoon",
+		jobId = "EventServing",
+		at = { -460.5, 0.8, -687.5 },
+		layout = commonsServing(),
 		property = "Westbridge Commons event lawn",
 	},
 	-- Mr. Delgado (Precision Auto Spa): the Spa's customers' cars, from the SUV backed into

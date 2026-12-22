@@ -134,7 +134,7 @@ local function situation(player: Player, vehicle: Vehicles.Vehicle): VehicleRule
 					then nil
 					elseif job.phase == "Travel" then nil
 					else Vehicles.ON_FOOT[job.jobId],
-				rides = JobService.isDelivery(job),
+				rides = JobService.isRidden(job), -- ((Level 12) or event serving's trays)
 			}
 			else nil,
 		onEvent = EventService.isTakingPart(player),

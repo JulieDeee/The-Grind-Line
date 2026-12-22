@@ -701,8 +701,11 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			elseif Calls.isDelivery(job) then
 				local order = Groceries.ORDERS[jobId]
 				eq(order ~= nil and (order.at ~= nil or order.counter ~= nil), true, `{jobId} has a pickup`)
-				eq(order.drops ~= nil and #order.drops > 0, true, `{jobId} goes to a counter`)
-				for _, drop in order.drops or {} do
+				-- (Level 12) a route's counters are its own (Config/Deliveries)
+				local route = job.cargoRoute and Deliveries.byId[job.cargoRoute]
+				local drops = if route then route.drops else order.drops
+				eq(drops ~= nil and #drops > 0, true, `{jobId} goes to a counter`)
+				for _, drop in drops or {} do
 					eq(#drop.name > 0 and (drop.at ~= nil or drop.counter ~= nil), true, `{jobId} to {drop.name}`)
 				end
 				eq(order.slots >= 3, true, `{jobId}: several out at once`)
@@ -849,6 +852,9 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	local PENDING = {
 		-- (Wave A, checkpoint 2) all their glass is under the framework's 70 s: exceptions for Julie
 		ProduceWindows = 11, JunctionOfficeWindows = 11,
+		-- (Level 12, Julie's decision 6 and 2026-12-21) built; measured in Studio before they're offered
+		ProduceRound = 12, ParcelRound = 12, LinenRound = 12, CollectionRoute = 12, EventTearDown = 12,
+		EventServing = 12,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -865,7 +871,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		41,
 		"41 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details and checkpoint 2's 10"
 	)
-	eq(nPending, 2, "checkpoint 2's two window jobs, exceptions for Julie")
+	eq(nPending, 8, "checkpoint 2's two window jobs, exceptions for Julie, and Level 12's six to measure")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -5660,7 +5666,8 @@ test("every job but the deliveries has a free Standard tool", function()
 		end
 		if Jobs[jobId].steps[1].route == "Delivery" then
 			eq(any, false, "no tools for deliveries")
-		elseif Jobs[jobId].steps[1].tool == "Hands" then
+		elseif Jobs[jobId].steps[1].tool == "Hands" or Jobs[jobId].steps[1].stops then
+			-- (Level 12) event serving: the trays carried, then the plates by hand
 			eq(any, false, `{jobId}: carried by hand (Level 11 event setup)`) -- no tool to buy
 		else
 			assert(any, `{jobId} has a Standard tool`)
@@ -7663,7 +7670,15 @@ test("vehicles: who can ride, and when", function()
 		true,
 		"VehicleService: no on-foot rule on the way to any job, nor for any delivery"
 	)
-	eq(vs:find("rides = JobService%.isDelivery%(job%)") ~= nil, true, "VehicleService: every delivery rides")
+	eq(vs:find("rides = JobService%.isRidden%(job%)") ~= nil, true, "VehicleService: every delivery rides")
+	-- (Level 12) isRidden: every delivery, or the step of a job's own stops (event serving's trays)
+	local ridden = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(
+		ridden:find("function JobService%.isRidden%(job: Job%): boolean%s+if JobService%.isDelivery%(job%) then%s+return true") ~= nil,
+		true,
+		"JobService.isRidden: every delivery rides"
+	)
+	eq(ridden:find("return step ~= nil and step%.stops ~= nil") ~= nil, true, "isRidden: a step of the job's own stops")
 	-- the bag is handed over on foot (the server refuses it from the bike), and its minimum time is
 	-- at the fastest vehicle's limit
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
@@ -10190,9 +10205,10 @@ test("7A: routes have the approved levels, sizes and pay", function()
 	eq(size("MixedRoute", 4).level, 10, "level 10")
 	for _, r in Deliveries.LIST do
 		for _, s in r.sizes do
-			-- XP keeps the existing ratio to pay (about 0.44, as every job)
+			-- XP keeps the existing ratio to pay (about 0.44, as every job); (Level 12) Westbridge's
+			-- rounds go by the pay and XP framework (their own test)
 			local ratio = s.xp / s.pay
-			assert(ratio > 0.4 and ratio < 0.48, `{r.id} {s.packages}: XP ratio {ratio}`)
+			assert(s.level >= 11 or (ratio > 0.4 and ratio < 0.48), `{r.id} {s.packages}: XP ratio {ratio}`)
 			eq(s.skills.Logistics ~= nil, true, `{r.id}: Logistics`)
 		end
 	end
