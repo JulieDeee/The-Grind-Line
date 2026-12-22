@@ -7,7 +7,8 @@ Development wrote it with World Development, Transportation & Logistics (T&L) an
 - **"Built":** in `Config/Jobs` on main (98891fd), or on Wave A's branch, `gameplay/wave-a-cp1`
   (31006c7).
 
-**Where it stands (2026-12-22):** counted from `Config/Jobs` and `Config/NPCs` on main (e539a85).
+**Where it stands (2026-12-22):** counted from `Config/Jobs` and `Config/NPCs` on main (e539a85;
+Level 12 on 0af431d).
 It's a count only: this block changes no figures.
 
 **Level 11: 32 jobs are built and offered.** A customer offers every one, and none is pending.
@@ -15,8 +16,8 @@ It's a count only: this block changes no figures.
 - Checkpoint 1's 8.
 - Motor Row's 6 details (slots 12u and 12v).
 - **Checkpoint 2's 10** (2026-12-22, e539a85): measured in Studio and priced by the framework.
-  They're in Studio, not saved yet: live after QA's check and Executive Development's save.
-  The other 22 are live in version 118.
+  QA passed them and they're saved in version 119, for Julie's publication. The other 22 are live
+  in version 118.
 
 **The rows the six details cover:**
 - **Ms. Young's `LotDetail`** replaces Economy MR①'s 7 rows: pairs 1 to 6 and the single.
@@ -50,12 +51,16 @@ It's a count only: this block changes no figures.
 - **The Enterprise Center's 6 (A4):** Julie deferred them until the building opens (decision 2).
   They're not counted.
 
-**Level 12: 9 jobs are live:** the 8 deliveries and Event Setup.
-- **Approved, not built: 7.**
-  - Decision 6's 4: the produce, parcel and linen rounds and the event tear-down.
-  - The 3 of section 4's ideas Julie approved on 2026-12-21: car-trunk orders, serving at an
-    event, and Star Laundry's collection route.
-  - Each one's design goes to Executive Development before it's built.
+**Level 12: 15 jobs are built and offered.**
+- The 8 deliveries and Event Setup, live in version 118.
+- **The six of 2026-12-22 (5c3bca0, 0af431d):** measured in Studio and priced by the framework.
+  - Decision 6's 4: the produce, parcel and linen rounds, and the event tear-down.
+  - 2 of section 4's ideas, which Julie approved on 2026-12-21: serving at an event, and Star
+    Laundry's collection route.
+  - They're on main, not in Studio yet. They go live after the sync, QA's check and Executive
+    Development's save.
+- **Approved, not built: 1, car-trunk orders.** It's held until Julie answers Executive
+  Development's A-or-B question.
 - **The 4 indoor tasks** still have no level.
 - **To evaluate** (her directive, sections 4 and 5): 15 courier rounds and 32 commercial operations
   jobs. Duplicates are still to be removed. Her planning total for Level 12 is 60.
@@ -581,11 +586,13 @@ marker height is set at its release, in the rule's Studio walk.
 | Enterprise ⑥ | Building manager, Westbridge Enterprise Center | forecourt, x −60..60, z −1240..−1215; outdoor | Cleanup · 11 | Trash bag | Existing | Not set · 150 s (~34) | **Prop. (A4)** | Beside the drop-off bays |
 | Enterprise ⑦ | Building manager, Westbridge Enterprise Center | both side walks and the back walks; outdoor | Cleanup · 11 | Trash bag | Existing | Not set · 150 s (~34) | **Prop. (A4)** | The back doors |
 
-### Level 12: built and playable (9)
+### Level 12: built and playable (15)
 
-All are deliveries on foot or by bike, except event setup. Each is one Standard package
-(`Config/Jobs`: "one Standard package from a counter to another counter"). Mrs. Chen, Ms. Vasquez,
-Ms. Parker and Ms. Moretti call only from Level 12.
+The 8 deliveries are on foot or by bike. Each is one Standard package (`Config/Jobs`: "one
+Standard package from a counter to another counter"). The four rounds take three packages on a
+cargo bike, to business counters. Event setup, tear-down and serving are worked by hand on the
+Commons event lawn. Mrs. Chen, Ms. Vasquez, Ms. Parker and Ms. Moretti call only from Level 12.
+The six added on 2026-12-22 show pay · main skill XP (time; XP).
 
 | ID | Customer, business | Work location | Mechanic · level | Equip. | Existing / new | Pay · XP | Status | Dependencies, safety |
 |---|---|---|---|---|---|---|---|---|
@@ -598,22 +605,25 @@ Ms. Parker and Ms. Moretti call only from Level 12.
 | `LinenDelivery` | Ms. Vasquez, Brightwater Linen | Brightwater Linen's counter → the Community Center (or Town Hall) | Delivery · 12 | Bag | Existing | $315 · 125 (150 s) | Playable at 12 · no end-to-end run recorded | — |
 | `ShopParcels` | Mr. Hayes, Junction Freight & Parcel | Junction Freight's pickup window → Spoke & Pedal | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 · no end-to-end run recorded | — |
 | `EventSetup` | Ms. Parker, Lakeside Event Rentals | chairs and tables set out on marks on the Commons event lawn (chairs x 97..123, z −612..−599; tables at z −594); outdoor | Setup · 12 | Hands | Existing (its own Setup steps) | $500 · 200 (240 s) | Playable at 12 · end to end: Studio (v91, before the reconciliation); none since | During an event, its layout holds the 2 event-lawn mowing sections and the gravel ring |
+| `ProduceRound` | Mr. Ortiz, Westbridge Produce | Westbridge Produce's counter → The Copper Spoon's receiving door, Maple Market's counter and the Community Center's lobby, in the best order | Delivery route · 12 | Box, 3 on a cargo bike | Existing (a route; drops at business counters) | $155 · 65 (75 s; 140 XP) | Playable at 12 · measured end to end in Studio, 77.0 s (2026-12-22); QA's check to come | Needs a basket or panniers |
+| `ParcelRound` | Mr. Hayes, Junction Freight & Parcel | Junction's pickup window → Spoke & Pedal's, Threads' and Hartwell Hardware's counters | Delivery route · 12 | Box, 3 on a cargo bike | Existing (as above) | $155 · 65 (75 s; 140 XP) | Playable at 12 · measured end to end in Studio, 68.3 s; QA's check to come | As above |
+| `LinenRound` | Ms. Vasquez, Brightwater Linen | Brightwater Linen's counter → The Copper Spoon's receiving door, Town Hall's reception and the Community Center's lobby | Delivery route · 12 | Bag, 3 on a cargo bike | Existing (as above) | $155 · 65 (75 s; 140 XP) | Playable at 12 · measured end to end in Studio, 69.4 s; QA's check to come | As above |
+| `CollectionRoute` | Mrs. Chen, Star Laundry | Threads' garments, the Community Center's towels and Brightwater's linen → Star Laundry's counter | Delivery route · 12 (three pickups, one drop) | Bag, 3 on a cargo bike | Existing (the route's several pickups) | $155 · 65 (75 s; 140 XP) | Playable at 12 · measured end to end in Studio, 69.3 s; QA's check to come | As above |
+| `EventTearDown` | Ms. Parker, Lakeside Event Rentals | Event Setup's 40 chairs, then its 5 tables, folded and stacked on the Commons event lawn; outdoor | Stack · 12 | Hands | Existing (Event Setup's marks and pace) | $220 · 90 (105 s; 165 XP) | Playable at 12 · measured in Studio, 100.0 s; QA's check to come | Holds the event lawn: one of setup, tear-down and serving at a time |
+| `EventServing` | Ms. Moretti, The Copper Spoon | the trays from The Copper Spoon's kitchen door to the event's serving table, then 20 plates set on the 5 cocktail tables and cleared; outdoor | Route stop, Setup, Stack · 12 | Box, Hands | Existing | $190 · 75 (90 s; 150 XP) | Playable at 12 · measured in Studio, 85.1 s (a 32 s ride, then the plates); QA's check to come | Holds the event lawn; its chairs and tables are out while it's on |
 
 ---
 
 ## 4. Not counted at either level
 
-### Proposals (11)
+### Proposals (5)
+
+The produce, parcel and linen rounds, the event tear-down, serving at an event and Star Laundry's
+route of small collections were built on 2026-12-22. They're in Level 12's built table (section 3).
 
 | Proposal | Customer (as written) | Source | Level | Mechanic | Pay · XP | Status, dependencies |
 |---|---|---|---|---|---|---|
-| Produce round (Maple Market and The Copper Spoon; about 3.5 min) | Westbridge Produce | the 2026-12-18 record §6 | 12 (idea) | multi-stop, like Maplewood's delivery routes | Not set (the old "about $440 + travel" is superseded) | An idea for later; not approved |
-| Parcel round (three Maplewood shops; 4.5 min) | Junction Freight & Parcel | §6; the 12.3 plan's "parcel rounds" | 12 (idea) | as above | Not set | As above |
-| Linen round (the Community Center and Town Hall; 3.5 min) | Brightwater Linen | §6 | 12 (idea) | as above | Not set | As above |
-| Event tear-down (chairs and tables back from the event lawn; 4 min) | Lakeside Event Rentals | §6; the 12.3 plan | 12 (idea) | not described | Not set | As above |
-| Car-trunk orders | Westbridge Produce | the 12.3 plan, site 5 | 12 (idea) | needs a car | Not set | Needs cars players can buy (`Config/Economy` lists a compact car opening at 12, Proposed) |
-| Serve at an event (customer service) | The Copper Spoon | the 12.3 plan, site 7 | 12 (idea) | not described | Not set | Not designed |
-| A route of small collections | Star Laundry | the 12.3 plan, site 6 | 12 (idea) | a delivery route | Not set | Not designed |
+| Car-trunk orders | Westbridge Produce | the 12.3 plan, site 5 | 12 (approved 2026-12-21) | needs a car | Not set | Needs cars players can buy (`Config/Economy` lists a compact car opening at 12, Proposed). Held until Julie answers Executive Development's A-or-B question |
 | Cold-room sort (stack incoming crates by type) | Westbridge Produce | the 12.3 plan; record §3 | none (was 11) | **new:** a sorting task (about 1–2 days) | Not set (the old $375 is superseded) | Deferred |
 | Parcel sort (parcels into the right zone lanes) | Junction Freight & Parcel | as above | none (was 11) | **new:** the same sorting task | Not set | Deferred |
 | Fold and sort (towels and linens at the tables) | Star Laundry | as above | none (was 11) | **new:** the machine cycles, a bigger design | Not set | Deferred, for its own approval |
