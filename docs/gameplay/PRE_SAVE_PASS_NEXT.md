@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) and section 9 (12ad, with 12ae and 12ac) are in version 116, published to Grind Line Test. Sections 10 (the "Neighbors" rename) and 11 (Residential's re-planned homes) pass for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) and section 9 (12ad, with 12ae and 12ac) are in version 116, published to Grind Line Test. Sections 10 (the "Neighbors" rename) and 11 (Residential's re-planned homes) are in version 118. Section 12 (Gameplay's Wave A checkpoint 2 and World's 12ag) passes for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -639,3 +639,96 @@ In Studio as Residential reported:
 - **For information:** Roblox's pathfinding finds no path through some 2.8-stud doorways: townhome 1's main bedroom on floor 2, and flat A2's bathroom passage and Bedroom 1. A player walks through them. It would matter only if characters were ever led through homes by pathfinding.
 
 **From QA, the re-planned homes can go in the next save.**
+
+## 12. Gameplay's Wave A checkpoint 2 (main e539a85) and World's 12ag (main 50b38ad): both PASS
+
+**What they are:**
+- **Checkpoint 2:** Level 11's next 10 Westbridge jobs, each with its own area and lock from World's audit, priced by the approved pay and XP framework. The two window jobs (Mr. Ortiz's front windows, Mr. Hayes's office windows) are pending, as exceptions for Julie.
+- **12ag:** Linden Court's lane and sidewalks, ask A's strip along the Loop, the townhomes' courtyard and the south row's planning block, to sheet 35 (Julie: "floor plans are approved").
+
+Neither is saved yet.
+
+**Verified in code** (main e539a85; the only src change since ec826af):
+- **Tests:** `lune run tests/run.luau`: 405 passed, 0 failed.
+- **Lint:** `selene src`: 0 errors. Its 2 warnings are old, in files e539a85 doesn't touch: `name` shadowed in src/kit/Apartment.luau, `level` in src/server/Services/ProfessionalService.luau.
+- **The 9 modules** (Jobs, Floors, Grounds, Items, Leaves, MessageTexts, NPCs, Windows, JobService) are Gameplay's bytes and sha1s.
+- **The prices follow the framework** ($125 a minute of the time; XP 70 a minute of the time plus 25 s, times 1.1 for the sweeps' factor; rounded to 5):
+  - 75 s: $155 and 115 XP.
+  - 90 s: $190 and 135 XP.
+  - 105 s: $220 and 165 XP.
+  - 135 s: $280 and 205 XP.
+  - The two pending window jobs are $125 and 110 XP, and $65 and 70 XP.
+- **QA's call simulator on e539a85: 16 of 19 pass** ([call-sim/RESULTS_E539A85.md](call-sim/RESULTS_E539A85.md); CALL_SELECTION_SIMULATION.md section 2).
+  - W1 passes: 0 offers of a pending job in 847,250 picks.
+  - R1, R3 and R12 fail only for the count: 28 Westbridge job types now share about 35 calls a session, and five managers share the dealer details. Each job type rings in at least 72% of fifty-call sessions. QA's new figures are with Executive Development; they don't hold up the save.
+
+**Verified in Studio** (Studio = main e539a85's src, digest 189 / 12430 / 500052027, with World's 12ag build: ResidentialStreets 28,719 bytes, sum 2454498025, the same as main 50b38ad. One Play on a new Studio save (API access is off), nothing saved, nothing of QA's left, edit mode unchanged afterwards):
+- **How:** Level 11 and 5 stars by the dev panel.
+  - Each job was rung by the dev panel for its customer and accepted on the phone's call.
+  - QA's walker then went to the site and worked it to the reward. It takes the nearest spot each time, at the tool's reach and at 90% of the rate the server allows. The game's own client clears what the player passes over, as for any player.
+  - Times are game time, with the Play camera pointed up from high above the player (game time ran at 1.00 of real time).
+- **The 10 jobs ring, arrive and finish end to end.** Each call names the work. Each pays the framework's price, plus the 20% tip for 100% quality.
+
+| Customer | Job (the call's words) | Spots (by step) | Paid | QA's time (Gameplay's) |
+|---|---|---|---|---|
+| Mr. Ortiz | a sweep of the staging and the pickup hall | litter 63, then sweep 53 | $220 + $44, 165 XP | litter 43 s; the sweep wasn't timed cleanly (103.9 s) |
+| Mr. Ortiz | a cleanup of the west lot | 104 | $155 + $31, 115 XP | 41.5 s (77.2 s) |
+| Mrs. Becker | a cleanup of the west lot | 116 | $155 + $31, 115 XP | 47.2 s (78.6 s) |
+| Mrs. Becker | pressure washing the service strip | 227 | $155, 115 XP (finished at 92%: no tip) | not timed cleanly (72.2 s) |
+| Mrs. Becker | a sweep of the cross aisle and the front office | litter 122, then sweep 102 | $280 + $56, 205 XP | 95.8 s (140.1 s) |
+| Mr. Sawyer | pressure washing the car park's north half | 248 | $155 + $31, 115 XP | 48.3 s (79.6 s) |
+| Mr. Sawyer | pressure washing the car park's south half | 241 | $155 + $31, 115 XP | 47.0 s (78.2 s) |
+| Mr. Sawyer | a cleanup of the car park | 126 | $190 + $38, 135 XP | 45.9 s (84.0 s) |
+| Mr. Sawyer | a cleanup of the outdoor yard and the staff lot | 115 (yard 12, staff lot 103) | $190 + $38, 135 XP | 62.5 s (89.1 s) |
+| Mrs. Bennett | pressure washing the portico and forecourt | 135 (deck 19, ramp 13, landing 10, forecourt 93) | $190 + $38, 135 XP | 67.9 s (92.5 s) |
+
+- **Both sweeps do the litter first** ("Pick up the packing litter"), then "Sweep the floor".
+- **Each finish counts once,** read from the server's own save after each job: Stats.ByJob +1 for the job, and +1 in the customer's contact byJob. After the first five, the Wallet held $977, the sum of the five.
+- **The service wash's 16 missed spots were the walker's, not the job's.** The walker reached 211 of 227, then boxed itself in behind the dumpster and pallets at the bin pad's east end. A scan at waist height shows the walk open, 4 studs wide between the fence and the wall, and the character walked out freely. Move On then finished the job at 92%, as the 85% minimum allows.
+- **Each job stays inside its area.** Every spot was checked against Config's areas and keep-outs:
+  - **The staging strip and the pickup hall:** nothing in the dock lanes (x −466 and east; the easternmost spot is at −467.2) or under the pickup counter's ServicePoint.
+  - **The cross aisle and the front of house:** nothing in the dock or fleet lanes, at the will-call or reception ServicePoints, or behind the reception desk.
+  - **The two west lots:** inside their stalls (and Produce's walkway), never on the Loop.
+  - **The service strip:** the raised walk and the bin pad only. Nothing in the refrigeration yard.
+  - **The car park's halves:** they meet at z −823 (north −843.2 to −823.8, south −822.2 to −802.8).
+  - **The yard and the staff lot:** their two areas only.
+  - **The portico:** the deck at 2.6, the ramp following its slope from 2.5 down to 0.9, the landing, and the forecourt at 0.8.
+- **The two window jobs never ring.** Both are marked pending.
+  - With Mr. Ortiz and Mr. Hayes both known, neither job is in CallService.callableJobs or offersFor. Mr. Ortiz's five other jobs and Mr. Hayes's warehouse sweep and forecourt leaves are offered, as are all 10 new jobs.
+  - QA's call simulator (W1): 0 offers of either in 847,250 picks.
+- **The shared locks hold, as another player sees them** (read from the server's JobService while each ran):
+  - **During the north wash:** "Sawyer Lumber car park" is reserved, so the north wash, the south wash and the car park cleanup have no free site. The staff lot and yard stays free.
+  - **During the portico wash:** "Westbridge Town Hall forecourt" is reserved, so the forecourt leaves has no free site either.
+  - **Released at a finish:** nothing is reserved afterwards.
+  - **Released at a quit:** the car park cleanup was quit at 31 of 126 ("Assignment abandoned · −1 ★"), which freed the car park. Rung again, it started at 0 cleared, with 126 spots.
+- **The console:** nothing from the jobs. The rest is all known:
+  - Studio's TexturePack lines;
+  - the asset-hash lines;
+  - the 203785492 warning;
+  - the data store lines with API access off;
+  - ResidentService's and PedestrianService's "plan ran out" notes.
+- **12ag in edit mode:**
+  - Linden Court has 19 parts, ask A's strip 3, and the courtyard 282, with 4 lamps, none casting a shadow.
+  - Market's south sidewalk is cut at the mouth: 5 clones marked with the builder's ResidentialStreetsLindenCut attribute.
+  - Site 27's planning block is resized, and the greybox pieces are set aside in ServerStorage.
+- **12ag walked in the Play** at walking pace, with no stop anywhere:
+  - **Linden Court:** both sidewalks and the end walk, level at 0.8.
+  - **Block A's wall:** walked along at x −389; its window sills never caught the character.
+  - **The mouth:** Market's cut sidewalk, both kerb ramps and the zebra (down to 0.2), both ways.
+  - **The courtyard:** both walks (0.32), their four ramps up to Linden's sidewalk and ask A's strip, and the cross path.
+  - **Ask A's strip:** its whole length, and its kerb ramp down to the Loop.
+
+**For Gameplay's information** (not faults):
+- **A fast player beats the measured times.** QA's walker took 54–73% of Gameplay's times. It takes the nearest spot every time, so its times are a fast player's, not the steady player's the framework prices by. No change asked.
+- **Pathfinding can't get from the pickup hall into the staging strip.**
+  - The sorting table and conveyor close the strip's north end, and the 3-stud gaps between the racks are too narrow for Roblox's pathfinding grid.
+  - A player gets in round the dock side (QA's walker went that way, at x −462).
+  - It would matter only if characters were ever led there by pathfinding.
+
+**For World Development's information:**
+- **The walker wedged itself in Westbridge Produce's van bay pickup cage** (about x −479, z −489) while walking from the pickup hall toward the staging strip.
+  - It couldn't walk out: its move direction stayed at zero.
+  - Moved 4 studs, it walked normally.
+  - Worth a look, in case a player can get caught there too.
+
+**From QA, checkpoint 2 and 12ag can go in the next save.**

@@ -37,6 +37,13 @@ local Deliveries = L.shared("src/shared/Config/Deliveries.luau")
 local DogWalks = L.shared("src/shared/Config/DogWalks.luau")
 local QualConfig = L.shared("src/shared/Config/Qualifications.luau")
 local Levels = L.shared("src/shared/Config/Levels.luau")
+-- (QA, 2026-12-22) A job type is what the game's pick weighs: a family (Calls.FAMILIES, the
+-- delivery routes or the Motor Row managers' details) is one job type. R1, R3 and the balance count
+-- job types, as Gameplay's unit test does; before this they counted job ids, so the five dealer
+-- details (one job type shared by five customers) could never all ring.
+local typeOf: (string) -> string = if type(Calls.familyOf) == "function" then Calls.familyOf else function(jobId)
+	return jobId
+end
 
 local LEVEL = 11
 local EPOCH = 1_800_000_000
@@ -522,6 +529,7 @@ local function stats(log)
 		wb = 0,
 		jobs = {},
 		wbJobs = {},
+		wbTypes = {},
 		mwJobs = {},
 		customers = {},
 		places = {},
@@ -548,6 +556,7 @@ local function stats(log)
 		if e.wb then
 			s.wb += 1
 			s.wbJobs[e.jobId] = (s.wbJobs[e.jobId] or 0) + 1
+			s.wbTypes[typeOf(e.jobId)] = (s.wbTypes[typeOf(e.jobId)] or 0) + 1
 			s.wbCustomers[e.npcId] = true
 			noWB = 0
 		else
@@ -627,6 +636,10 @@ local function stats(log)
 	s.wbMaxSame = 0
 	for _, c in s.wbJobs do
 		s.wbMaxSame = math.max(s.wbMaxSame, c)
+	end
+	s.wbMaxSameType = 0
+	for _, c in s.wbTypes do
+		s.wbMaxSameType = math.max(s.wbMaxSameType, c)
 	end
 	return s
 end
@@ -1802,6 +1815,37 @@ local function sessions(o, n)
 			canCall[jobOwner[j]] = true
 		end
 	end
+	-- the job types the session lets ring, and each type's customers; a type with more than one
+	-- built job (the dealer details) is shared, and a customer whose built jobs are all of shared
+	-- types has no job of their own
+	local types, nTypes, jobsOfType = {}, 0, {}
+	for _, j in wbJobIds do
+		if not (o.noSite and o.noSite[`{jobOwner[j]}|{j}`]) then
+			local t = typeOf(j)
+			if not types[t] then
+				types[t] = {}
+				nTypes += 1
+			end
+			types[t][jobOwner[j]] = true
+			jobsOfType[t] = (jobsOfType[t] or 0) + 1
+		end
+	end
+	local ownJob, sharedOnly = {}, {}
+	for t, owners in types do
+		for npcId in owners do
+			if jobsOfType[t] == 1 then
+				ownJob[npcId] = true
+			end
+		end
+	end
+	for t, owners in types do
+		for npcId in owners do
+			if jobsOfType[t] > 1 and not ownJob[npcId] then
+				sharedOnly[npcId] = true
+			end
+		end
+	end
+	local typeRang, custRang, maxSameType = {}, {}, {}
 	local wbCounts = {}
 	local c = {
 		uniq = {},
@@ -1816,7 +1860,7 @@ local function sessions(o, n)
 		bennettAt = {},
 		delgadoAt = {},
 	}
-	local k = { three = 0, allRang = 0, balanced = 0, noBennett = 0, noDelgado = 0, neither = 0, hers = 0, metN = 0, everyone = 0, in10 = 0 }
+	local k = { three = 0, allRang = 0, balanced = 0, noBennett = 0, noDelgado = 0, neither = 0, hers = 0, metN = 0, everyone = 0, ownAll = 0, atMost3 = 0, in10 = 0 }
 	local nCanCall = 0
 	for _ in canCall do
 		nCanCall += 1
@@ -1844,10 +1888,33 @@ local function sessions(o, n)
 		if s.nWBCustomers >= nCanCall then
 			k.everyone += 1
 		end
-		if s.nWBJobs >= buildable then
+		local typesRang, ownCalled, ownN = 0, 0, 0
+		for t in types do
+			if s.wbTypes[t] then
+				typesRang += 1
+				typeRang[t] = (typeRang[t] or 0) + 1
+			end
+		end
+		for npcId in s.wbCustomers do
+			custRang[npcId] = (custRang[npcId] or 0) + 1
+		end
+		for npcId in ownJob do
+			ownN += 1
+			if s.wbCustomers[npcId] then
+				ownCalled += 1
+			end
+		end
+		if ownCalled >= ownN then
+			k.ownAll += 1
+		end
+		table.insert(maxSameType, s.wbMaxSameType)
+		if s.wbMaxSameType <= 3 then
+			k.atMost3 += 1
+		end
+		if typesRang >= nTypes then
 			k.allRang += 1
 		end
-		if s.wb == 0 or s.wbMaxSame <= 2 * s.wb / buildable then
+		if s.wb == 0 or s.wbMaxSameType <= 2 * s.wb / nTypes then
 			k.balanced += 1
 		end
 		for _, e in r.log do
@@ -1893,7 +1960,30 @@ local function sessions(o, n)
 		end
 	end
 	table.sort(wbCounts)
+	table.sort(maxSameType)
+	local typeShares = {}
+	for t in types do
+		table.insert(typeShares, { id = t, share = (typeRang[t] or 0) / n, jobs = jobsOfType[t] })
+	end
+	table.sort(typeShares, function(a, b)
+		return if a.share == b.share then a.id < b.id else a.share < b.share
+	end)
+	local sharedShares = {}
+	for npcId in sharedOnly do
+		table.insert(sharedShares, { id = npcId, share = (custRang[npcId] or 0) / n })
+	end
+	table.sort(sharedShares, function(a, b)
+		return if a.share == b.share then a.id < b.id else a.share < b.share
+	end)
 	return {
+		nTypes = nTypes,
+		typeShares = typeShares,
+		sharedShares = sharedShares,
+		ownAll = k.ownAll / n,
+		atMost3 = k.atMost3 / n,
+		maxSameTypeP50 = maxSameType[math.max(1, math.ceil(n * 0.5))],
+		maxSameTypeP90 = maxSameType[math.max(1, math.ceil(n * 0.9))],
+		maxSameTypeMax = maxSameType[n],
 		wbMean = mean(wbCounts),
 		wbP10 = wbCounts[math.max(1, math.floor(n * 0.1))],
 		wbP90 = wbCounts[math.max(1, math.floor(n * 0.9))],
@@ -1963,15 +2053,54 @@ for _, v in results do
 	out(`| {v.label} | {p1(r.noBennett)} | {string.format("%.0f", r.bennettAfter)} | {p1(r.noDelgado)} | {string.format("%.0f", r.delgadoAfter)} | {p1(r.neither)} | {p1(r.hers)} | {p1(r.everyone)} |`)
 end
 out()
-out("**Variety, customers and timing:** (\"built\": the Level 11 Westbridge jobs the session lets ring)")
+out("**Variety, customers and timing:** (\"built\": the Level 11 Westbridge job types the session lets ring; a family, like the five dealer details, is one job type, as in the game's pick)")
 out()
-out("| Session | Every built Westbridge job rang | The busiest Westbridge job at most twice the average | Busiest customer's share (mean) | Mr. Collins and Mrs. Foster together (mean) | Most calls from one customer in any 10 in a row (mean) | First Westbridge call (minutes, mean) | Every Level 11 Westbridge customer met (minutes, mean; sessions where all were) |")
+out("| Session | Every built Westbridge job type rang | The busiest Westbridge job type at most twice the average | Busiest customer's share (mean) | Mr. Collins and Mrs. Foster together (mean) | Most calls from one customer in any 10 in a row (mean) | First Westbridge call (minutes, mean) | Every Level 11 Westbridge customer met (minutes, mean; sessions where all were) |")
 out("|---|---|---|---|---|---|---|---|")
 for _, v in results do
 	local r = v.r
 	out(
 		`| {v.label} | {p1(r.allRang)} | {p1(r.balanced)} | {p1(r.busiest)} | {p1(r.collinsFoster)} | {string.format("%.1f", r.maxIn10)} | {string.format("%.0f", r.firstWB)} | {if r.metShare == 0 then "– (already met)" else `{string.format("%.0f", r.metAll)} ({p1(r.metShare)})`} |`
 	)
+end
+out()
+-- (QA, 2026-12-22) each job type on its own, for R3's figure once Westbridge has more job types
+-- than one session's calls can hold together
+out(`**Each Westbridge job type in 50 calls:** the share of sessions it rang in ({results[1].r.nTypes} built job types in S1), the most calls of one job type in a session, and the customers whose jobs are all of a shared type (the dealer details), each on their own.`)
+out()
+out("| Session | Job types | Lowest job type (rang in) | Second lowest | Job types under 65% / 70% / 80% | Most calls of one job type (median; 90th percentile; most) | At most 3 calls of one job type | Every customer with a job of their own called | Shared-type customers (lowest–highest) |")
+out("|---|---|---|---|---|---|---|---|---|")
+for _, v in results do
+	local r = v.r
+	local ts = r.typeShares
+	local u65, u70, u80 = 0, 0, 0
+	for _, x in ts do
+		u65 += if x.share < 0.65 then 1 else 0
+		u70 += if x.share < 0.7 then 1 else 0
+		u80 += if x.share < 0.8 then 1 else 0
+	end
+	local sh = r.sharedShares
+	local shText = if #sh == 0 then "none" else `{#sh}: {sh[1].id} {p1(sh[1].share)} – {sh[#sh].id} {p1(sh[#sh].share)}`
+	out(
+		`| {v.label} | {r.nTypes} | {if ts[1] then `{ts[1].id} {p1(ts[1].share)}` else "–"} | {if ts[2] then `{ts[2].id} {p1(ts[2].share)}` else "–"} | {u65} / {u70} / {u80} | {r.maxSameTypeP50}; {r.maxSameTypeP90}; {r.maxSameTypeMax} | {p1(r.atMost3)} | {p1(r.ownAll)} | {shText} |`
+	)
+end
+out()
+out("**S1, job type by job type** (the share of 50-call sessions each rang in, lowest first; S4 and S5 beside it):")
+out()
+out("| Job type | Jobs | S1 | S4 | S5 |")
+out("|---|---|---|---|---|")
+do
+	local byId4, byId5 = {}, {}
+	for _, x in results[4].r.typeShares do
+		byId4[x.id] = x.share
+	end
+	for _, x in results[5].r.typeShares do
+		byId5[x.id] = x.share
+	end
+	for _, x in results[1].r.typeShares do
+		out(`| {x.id} | {x.jobs} | {p1(x.share)} | {if byId4[x.id] then p1(byId4[x.id]) else "–"} | {if byId5[x.id] then p1(byId5[x.id]) else "–"} |`)
+	end
 end
 out()
 
@@ -2225,22 +2354,42 @@ do
 
 	-- R1: every built Westbridge job rings at least 20 times in each 1,000-call profile
 	do
+		-- by job type (a family together, as the game's pick weighs it); the fewest single job of a
+		-- shared type is shown beside it
 		local worst, where, ok = math.huge, "", true
+		local worstJob, whereJob = math.huge, ""
 		for _, d in detail do
 			if (d.p.level or LEVEL) ~= LEVEL then
 				continue -- Level 11's jobs; P13 (Level 12) is shown in section 2
 			end
+			local seen = {}
 			for jobId in canRing[d.p.key].wb do
-				local c = d.s.wbJobs[jobId] or 0
+				local t = typeOf(jobId)
+				if t ~= jobId then
+					local cj = d.s.wbJobs[jobId] or 0
+					if cj < worstJob then
+						worstJob, whereJob = cj, `{jobId} in {d.p.key}`
+					end
+				end
+				if seen[t] then
+					continue
+				end
+				seen[t] = true
+				local c = d.s.wbTypes[t] or 0
 				if c < worst then
-					worst, where = c, `{jobId} in {d.p.key}`
+					worst, where = c, `{t} in {d.p.key}`
 				end
 				if c < 20 then
 					ok = false
 				end
 			end
 		end
-		check("R1", "Every built Westbridge job rings (at least 20 times in each Level 11 1,000-call profile)", ok, `fewest: {worst} ({where})`)
+		check(
+			"R1",
+			"Every built Westbridge job type rings (at least 20 times in each Level 11 1,000-call profile; a family is one job type)",
+			ok,
+			`fewest: {worst} ({where})` .. (if worstJob < math.huge then `; the fewest one job of a shared type: {worstJob} ({whereJob})` else "")
+		)
 	end
 	-- R2: Westbridge within 5 points of 70% in every profile but the course and Preferred Work ones
 	do
@@ -2271,7 +2420,7 @@ do
 			end
 			table.insert(parts, string.format("S%d: %.0f%% and %.0f%%", idx, 100 * r.allRang, 100 * r.balanced))
 		end
-		check("R3", "In 9 of 10 fifty-call sessions (S1, S4, S5): every built Westbridge job rings, and the busiest gets at most twice the average", ok, table.concat(parts, "; "))
+		check("R3", "In 9 of 10 fifty-call sessions (S1, S4, S5): every built Westbridge job type rings, and the busiest gets at most twice the average", ok, table.concat(parts, "; ") .. string.format("; the lowest job type rings in %.0f%% (S1), %.0f%% (S4), %.0f%% (S5) of sessions", 100 * (results[1].r.typeShares[1] and results[1].r.typeShares[1].share or 0), 100 * (results[4].r.typeShares[1] and results[4].r.typeShares[1].share or 0), 100 * (results[5].r.typeShares[1] and results[5].r.typeShares[1].share or 0)))
 	end
 	-- R4: no back-to-back repeats
 	do
@@ -2431,7 +2580,7 @@ do
 	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5)
 	do
 		local a, b = results[1].r.everyone, results[5].r.everyone
-		check("R12", "Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5)", a >= 0.9 and b >= 0.9, string.format("S1 %.0f%%, S5 %.0f%%", 100 * a, 100 * b))
+		check("R12", "Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5)", a >= 0.9 and b >= 0.9, string.format("S1 %.0f%%, S5 %.0f%%; every customer with a job of their own: S1 %.0f%%, S5 %.0f%%", 100 * a, 100 * b, 100 * results[1].r.ownAll, 100 * results[5].r.ownAll))
 	end
 	-- the "3 in 10" check: no customer more than 3 times in any 10 calls in a row, in 9 of 10 sessions
 	do
