@@ -73,4 +73,73 @@ Grounds.PLACES = {
 	},
 } :: { [string]: { Place } }
 
+-- (Wave A, checkpoint 2) A job's own litter place, by job id, so a business can have several
+-- cleanups (Mr. Sawyer's yard lane, his car park and his staff lot) and today's yard job keeps its
+-- lane. `name` is the work area (what gets reserved): Sawyer's car park cleanup is named for the
+-- car park's ground, which its two washes share (Config/Leaves WASH_BY_JOB), so only one runs at
+-- a time. From World's audit (docs/world/LEVEL_11_WORK_AREAS.md, by its row numbers). The lots are
+-- the stalls and their walkways, never the Loop (World's rule 2). `coverage` is the share of open
+-- spots with litter on them: these jobs' spots are 3 apart (the staff lot's 2.5: the yard stock
+-- leaves few; Config/Jobs), and each lot's share is sized in Studio to the framework's 70 seconds
+-- and more (at 4 apart and 0.7, each took 46 to 57 s).
+Grounds.BY_JOB = {
+	-- Westbridge Produce ⑦: the west lot's head-in stalls and the walkway along the building.
+	ProduceLotCleanup = {
+		{
+			name = "Westbridge Produce west lot",
+			coverage = 0.6,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -556, z0 = -550, z1 = -456, y = 0.2 }, -- the stalls
+				{ x0 = -556, x1 = -552, z0 = -550, z1 = -456, y = 0.8 }, -- the walkway
+			},
+		},
+	},
+	-- Harvest Foods ⑦: the west lot's stalls.
+	HarvestLotCleanup = {
+		{
+			name = "Harvest Foods west lot",
+			coverage = 0.75,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -556, z0 = -656, z1 = -556, y = 0.2 },
+			},
+		},
+	},
+	-- Sawyer Lumber ⑧: the car park (8 stalls, the aisle and the crossing), the washes' ground.
+	SawyerCarParkCleanup = {
+		{
+			name = "Sawyer Lumber car park",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -528, z0 = -844, z1 = -802, y = 0.2 },
+			},
+		},
+	},
+	-- Sawyer Lumber ⑨: the outdoor yard north of the lane (round the yard stock) and the staff lot
+	-- by the staff door (round the bins' cedar screen).
+	SawyerStaffLotCleanup = {
+		{
+			name = "Sawyer Lumber staff lot and yard",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -520, x1 = -432, z0 = -880, z1 = -870, y = 0.2 }, -- the outdoor yard
+				{ x0 = -452, x1 = -412, z0 = -816, z1 = -791, y = 0.2 }, -- the staff lot
+			},
+		},
+	},
+} :: { [string]: { Place } }
+
+-- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),
+-- as before. The second result says they're the job's own.
+function Grounds.placesFor(jobId: string, address: string): ({ Place }?, boolean)
+	local own = Grounds.BY_JOB[jobId]
+	if own then
+		return own, true
+	end
+	return Grounds.PLACES[address], false
+end
+
 return Grounds

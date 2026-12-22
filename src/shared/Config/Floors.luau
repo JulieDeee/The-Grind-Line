@@ -120,6 +120,41 @@ Floors.BY_JOB = {
 			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 }, -- its ServicePoint
 		},
 	},
+	-- (Wave A, checkpoint 2) Westbridge Produce ② with ③: the staging strip the racked aisles
+	-- (ProduceRackSweep) leave, west of the dock lanes, and the order-pickup hall. The dock lanes
+	-- (x -466..-453: the Deliveries ServicePoint, where trucks and forklifts work, World's rule 1)
+	-- stay out; the sorting tables, conveyor, scale, forklift and pallet jack leave no dust under
+	-- them on their own. In the hall the pickup counter's ServicePoint is kept out, and behind the
+	-- counter (staff) and the offices west of the partition at x -528 aren't in the area. Alone,
+	-- the staging strip is under a minute's work (World's ②), so the hall (③) comes with it, and the
+	-- litter goes first (Config/Jobs).
+	ProduceStagingSweep = {
+		y = 0.8,
+		areas = {
+			{ x0 = -481, x1 = -466, z0 = -544, z1 = -490 }, -- the staging strip
+			{ x0 = -527.4, x1 = -491, z0 = -479.4, z1 = -469 }, -- the order-pickup hall
+		},
+		keepOut = {
+			{ x0 = -525, x1 = -497, z0 = -479, z1 = -472 }, -- the pickup counter's ServicePoint
+		},
+	},
+	-- (Wave A, checkpoint 2) Harvest Foods ② with ③: the cross aisle west of the dock lanes and the
+	-- front of house's tile floor. The dock lanes and the fleet bay (x -466..-454: the Deliveries,
+	-- ForkliftBay and Fleet ServicePoints) stay out, and so do behind the will-call counter (z -596
+	-- to -590, its shelving), its ServicePoint, the reception's ServicePoint and behind the
+	-- reception desk, where staff sit. The cold store isn't in World's audit, so it stays out.
+	HarvestCrossAisleSweep = {
+		y = 0.8,
+		areas = {
+			{ x0 = -480, x1 = -466, z0 = -641, z1 = -567 }, -- the cross aisle
+			{ x0 = -551, x1 = -521, z0 = -589.4, z1 = -567 }, -- the front of house
+		},
+		keepOut = {
+			{ x0 = -549, x1 = -533, z0 = -589.6, z1 = -583 }, -- the will-call ServicePoint
+			{ x0 = -534, x1 = -527.4, z0 = -580, z1 = -572 }, -- reception's ServicePoint
+			{ x0 = -525.6, x1 = -521, z0 = -581, z1 = -571.5 }, -- behind the reception desk
+		},
+	},
 } :: { [string]: Place }
 
 -- (Wave A) The floor a job sweeps: its own (BY_JOB), or its customer's address's (PLACES), as

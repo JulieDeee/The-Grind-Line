@@ -122,6 +122,7 @@ type Site = {
 	parts: { BasePart },
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
+	maxSpots: number?, -- (Wave A, checkpoint 2) a window job's own spot limit (Config/Windows BY_JOB)
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
 	floorY: number?, -- an apartment or a floor to sweep: its height (arriving means being on it)
@@ -299,8 +300,9 @@ end
 -- Window cleaning --------------------------------------------------------------------------------
 
 -- The building a customer's windows are on: a house (by its Address) or one in Config/Windows.
-local function buildingFor(address: string): Instance?
-	local path = Windows.BUILDINGS[address]
+local function buildingFor(address: string, jobId: string?): Instance?
+	-- (Wave A, checkpoint 2) a window job's own building first (Config/Windows BY_JOB)
+	local path = if jobId then (Windows.buildingFor(jobId, address)) else Windows.BUILDINGS[address]
 	if path then
 		local at: Instance? = Workspace
 		for _, name in path do
@@ -552,11 +554,20 @@ local function addWindowSites(markers: Folder)
 	for _, entry in customersFor("WindowCleaning") do
 		local npc, jobId = entry.npc, entry.jobId
 		local key = `{npc.address}|{jobId}`
-		local building = buildingFor(npc.address)
+		local building = buildingFor(npc.address, jobId)
 		if siteByAddress[key] or not building then
 			continue
 		end
+		local _, own = Windows.buildingFor(jobId, npc.address)
 		local panes = windowPanes(building)
+		if own then
+			-- (Wave A, checkpoint 2) only the panes stood at outside the job's keep-outs
+			for i = #panes, 1, -1 do
+				if Windows.keptOut(own, panes[i].stand.X, panes[i].stand.Z) then
+					table.remove(panes, i)
+				end
+			end
+		end
 		if #panes == 0 then
 			continue
 		end
@@ -579,10 +590,13 @@ local function addWindowSites(markers: Folder)
 			id = id,
 			jobType = jobId,
 			address = npc.address,
-			property = npc.address,
+			-- (Wave A, checkpoint 2) a job's own glass locks the forecourt it's stood on
+			property = if own then own.ground else npc.address,
+			around = if own then npc.address else nil,
 			parts = { marker },
 			target = Vector3.zero,
 			panes = panes,
+			maxSpots = if own then own.maxSpots else nil,
 		}
 		siteByAddress[key] = id
 	end
@@ -878,7 +892,8 @@ end
 local function addGroundsSites(markers: Folder)
 	for _, entry in customersFor("GroundsCleanup") do
 		local npc, jobId = entry.npc, entry.jobId
-		local places = Grounds.PLACES[npc.address]
+		-- (Wave A, checkpoint 2) the job's own litter place first, then the address's, as before
+		local places, own = Grounds.placesFor(jobId, npc.address)
 		local key = `{npc.address}|{jobId}`
 		if not places or siteByAddress[key] then
 			continue
@@ -905,6 +920,7 @@ local function addGroundsSites(markers: Folder)
 				jobType = jobId,
 				address = npc.address,
 				property = place.name,
+				around = if own then npc.address else nil,
 				coverage = place.coverage,
 				minSeconds = place.minSeconds,
 				parts = parts,
@@ -2030,7 +2046,7 @@ local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { V
 	-- of panes in turn, the front's first
 	local groups = Windows.groups(counts, distances, function(a: number, b: number): number
 		return (panes[a].stand - panes[b].stand).Magnitude
-	end, Windows.MAX_SPOTS)
+	end, site.maxSpots or Windows.MAX_SPOTS)
 	site.turn = (site.turn or 0) + 1
 	local chosen = groups[(site.turn - 1) % math.max(1, #groups) + 1] or {}
 	for _, i in chosen do

@@ -110,17 +110,21 @@ Leaves.BY_JOB = {
 		minSeconds = 48,
 	},
 	-- Junction Freight & Parcel ③: the forecourt pavers along the hub's south face, clear of the
-	-- staff entrance's walkway (World).
+	-- staff entrance's walkway (World). (checkpoint 2) Its ground is the forecourt, which the office
+	-- windows' standing spots are on (Config/Windows BY_JOB).
 	JunctionForecourtLeaves = {
 		areas = { { x = -259, z = -795.5, w = 66, d = 9, y = 0.8 } },
 		piles = { { -289, -794 }, { -229, -794 } },
 		minSeconds = 20,
+		ground = "Junction Freight & Parcel forecourt",
 	},
 	-- Town Hall ④: the brick forecourt. At y 0.8, so the portico deck (2.6) stays out.
+	-- (checkpoint 2) Its ground is the forecourt, which the portico and forecourt wash shares.
 	TownHallForecourtLeaves = {
 		areas = { { x = -142.5, z = -463, w = 88, d = 14, y = 0.8 } },
 		piles = { { -183.5, -459 }, { -101.5, -459 } },
 		minSeconds = 44,
+		ground = "Westbridge Town Hall forecourt",
 	},
 } :: { [string]: Place }
 
@@ -134,6 +138,50 @@ Leaves.WASH_BY_JOB = {
 		piles = {},
 		minSeconds = 150,
 		ground = "Westbridge Produce",
+	},
+	-- (Wave A, checkpoint 2) Harvest Foods ⑤: the back service strip: the raised walk along the
+	-- rear wall and the bin pad (round the dumpster and the pallets). The refrigeration yard's pad
+	-- is fenced and its gate is shut (no way in, in Studio), so it stays out.
+	HarvestServiceWash = {
+		areas = {
+			{ x = -502, z = -644, w = 100, d = 4, y = 0.8 }, -- the service walk
+			{ x = -461, z = -648, w = 18, d = 4, y = 0.8 }, -- the bin pad
+		},
+		piles = {},
+		minSeconds = 45,
+	},
+	-- (Wave A, checkpoint 2) Sawyer Lumber ⑤, in two halves at z -823 (the parking aisle's middle;
+	-- World): the same ground as each other and as the car park's cleanup (Config/Grounds BY_JOB),
+	-- so only one runs at a time.
+	SawyerCarParkWashNorth = {
+		areas = { { x = -550, z = -833.5, w = 44, d = 21, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Sawyer Lumber car park",
+	},
+	SawyerCarParkWashSouth = {
+		areas = { { x = -550, z = -812.5, w = 44, d = 21, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Sawyer Lumber car park",
+	},
+	-- (Wave A, checkpoint 2) Town Hall ⑤ with the forecourt: the portico deck, the ramp's landing
+	-- and the ramp (TownHall.luau: the deck x -157.9..-127.1, z -470..-463; the landing to x
+	-- -119.1, z -460; the ramp down to x -101.1, z -465.4..-460), at the deck's 2.6, where the wash
+	-- finds the ramp's slope below; and the brick forecourt below them (its leaves' own area, at 0.8:
+	-- the deck, the steps, the ramp and the beds stand over it, so no grime goes there). Alone, the
+	-- portico is well under a minute's work. The forecourt is Mrs. Bennett's forecourt leaves' ground
+	-- too, so the two never run at once.
+	TownHallPorticoWash = {
+		areas = {
+			{ x = -142.5, z = -466.6, w = 30.4, d = 6.6, y = 2.6 }, -- the portico deck
+			{ x = -123.1, z = -465.1, w = 7.6, d = 9.4, y = 2.6 }, -- the ramp's landing
+			{ x = -110.1, z = -462.7, w = 17.6, d = 4.6, y = 2.6 }, -- the ramp
+			{ x = -142.5, z = -463, w = 88, d = 14, y = 0.8 }, -- the brick forecourt
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "Westbridge Town Hall forecourt",
 	},
 } :: { [string]: Place }
 

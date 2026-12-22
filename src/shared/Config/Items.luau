@@ -155,7 +155,7 @@ local CAR_JOBS = {
 	"FleetDetail",
 	"ContractDetail",
 }
-local WINDOW_JOBS = { "WindowCleaning", "StorefrontWindows" }
+local WINDOW_JOBS = { "WindowCleaning", "StorefrontWindows", "ProduceWindows", "JunctionOfficeWindows" }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
 	"LeafBlowing",
@@ -165,9 +165,35 @@ local BLOWER_JOBS = {
 	"JunctionForecourtLeaves",
 	"TownHallForecourtLeaves",
 }
-local WASHER_JOBS = { "PressureWashing", "ForecourtWash", "ProduceForecourtWash" }
-local BROOM_JOBS =
-	{ "FloorSweeping", "WarehouseSweep", "ProduceRackSweep", "HarvestAisleSweep", "TownHallSweep" }
+local WASHER_JOBS = {
+	"PressureWashing",
+	"ForecourtWash",
+	"ProduceForecourtWash",
+	-- (Wave A, checkpoint 2)
+	"HarvestServiceWash",
+	"SawyerCarParkWashNorth",
+	"SawyerCarParkWashSouth",
+	"TownHallPorticoWash",
+}
+local BROOM_JOBS = {
+	"FloorSweeping",
+	"WarehouseSweep",
+	"ProduceRackSweep",
+	"HarvestAisleSweep",
+	"TownHallSweep",
+	-- (Wave A, checkpoint 2)
+	"ProduceStagingSweep",
+	"HarvestCrossAisleSweep",
+}
+-- (Wave A, checkpoint 2) and the lots' litter jobs
+local TRASH_JOBS = {
+	"GroundsCleanup",
+	"YardCleanup",
+	"ProduceLotCleanup",
+	"HarvestLotCleanup",
+	"SawyerCarParkCleanup",
+	"SawyerStaffLotCleanup",
+}
 
 local function standard(
 	slot: string,
@@ -224,7 +250,7 @@ local LIST: { ItemDef } = {
 		{ "WasherGunStd", "WasherMachineStd" }
 	),
 	standard("Broom", "Standard Push Broom", BROOM_JOBS, "BroomStd"),
-	standard("TrashBag", "Standard Trash Bags", { "GroundsCleanup", "YardCleanup" }, "TrashBag"),
+	standard("TrashBag", "Standard Trash Bags", TRASH_JOBS, "TrashBag"),
 
 	-- Professional (approved catalog, 2026-12-11) ------------------------------------------------
 	{

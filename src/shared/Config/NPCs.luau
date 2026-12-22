@@ -823,7 +823,16 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Westbridge Produce, Commerce Park",
 		personality = "Warehouse manager at Westbridge Produce; an early riser, brisk and fair, proud of fresh produce.",
-		jobs = { "FrontageLeaves", "MarketRestock", "ProduceRackSweep", "ProduceForecourtWash" },
+		jobs = {
+			"FrontageLeaves",
+			"MarketRestock",
+			"ProduceRackSweep",
+			"ProduceForecourtWash",
+			-- (Wave A, checkpoint 2)
+			"ProduceStagingSweep",
+			"ProduceWindows",
+			"ProduceLotCleanup",
+		},
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -853,6 +862,12 @@ local NPCs: { [string]: NPCDef } = {
 			ProduceForecourtWash = {
 				"The forecourt pavers are stained from the delivery carts. They need a proper wash.",
 			},
+			-- (Wave A, checkpoint 2)
+			ProduceStagingSweep = {
+				"Staging and the pickup hall are a mess of wrap and dust after the morning loads.",
+			},
+			ProduceWindows = { "The front windows are filmed with dust from the trucks. Buyers notice." },
+			ProduceLotCleanup = { "The west lot is full of litter, and the buyers park there." },
 		},
 	},
 	Becker = {
@@ -871,6 +886,10 @@ local NPCs: { [string]: NPCDef } = {
 			"KitchenSupply",
 			"HarvestAisleSweep",
 			"HarvestStripLeaves",
+			-- (Wave A, checkpoint 2)
+			"HarvestCrossAisleSweep",
+			"HarvestServiceWash",
+			"HarvestLotCleanup",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -901,6 +920,12 @@ local NPCs: { [string]: NPCDef } = {
 			StorefrontWindows = {
 				"The office windows out front are streaked, and we have buyers visiting today.",
 			},
+			-- (Wave A, checkpoint 2)
+			HarvestCrossAisleSweep = {
+				"The cross aisle and the front office are covered in wrap and grit. Inspectors come today.",
+			},
+			HarvestServiceWash = { "The service strip out back is grimy round the bins and the condensers." },
+			HarvestLotCleanup = { "Our west lot has litter in every stall again." },
 		},
 	},
 	Moretti = { -- (was Ms. Laurent until 2026-12-19: one of Julie's existing characters)
@@ -947,7 +972,16 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Sawyer Lumber & Building Supply, Commerce Park",
 		personality = "Owner of Sawyer Lumber & Building Supply; a straight-talking tradesman, generous with advice.",
-		jobs = { "YardCleanup", "HartwellRestock", "SawyerForecourtLeaves" },
+		jobs = {
+			"YardCleanup",
+			"HartwellRestock",
+			"SawyerForecourtLeaves",
+			-- (Wave A, checkpoint 2)
+			"SawyerCarParkWashNorth",
+			"SawyerCarParkWashSouth",
+			"SawyerCarParkCleanup",
+			"SawyerStaffLotCleanup",
+		},
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -971,6 +1005,11 @@ local NPCs: { [string]: NPCDef } = {
 			SawyerForecourtLeaves = {
 				"The forecourt out front is buried in leaves, and contractors are pulling in.",
 			},
+			-- (Wave A, checkpoint 2)
+			SawyerCarParkWashNorth = { "Oil and mud all over the north half of the car park. It needs washing." },
+			SawyerCarParkWashSouth = { "The south half of the car park is stained from the trucks." },
+			SawyerCarParkCleanup = { "Customers drop wrappers and cups all over the car park." },
+			SawyerStaffLotCleanup = { "The outdoor yard and the staff lot are littered with strapping and cups." },
 		},
 	},
 	Chen = {
@@ -1083,7 +1122,12 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Junction Freight & Parcel, Commerce Park",
 		personality = "Hub supervisor at Junction Freight & Parcel; steady and practical, runs to the minute.",
-		jobs = { "WarehouseSweep", "ShopParcels", "JunctionForecourtLeaves" },
+		jobs = {
+			"WarehouseSweep",
+			"ShopParcels",
+			"JunctionForecourtLeaves",
+			"JunctionOfficeWindows", -- (Wave A, checkpoint 2)
+		},
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1105,6 +1149,8 @@ local NPCs: { [string]: NPCDef } = {
 			WarehouseSweep = { "The sort floor's walkways are dusty and covered in packing scraps." },
 			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			JunctionForecourtLeaves = { "The forecourt by the parcel lockers is full of leaves again." },
+			-- (Wave A, checkpoint 2)
+			JunctionOfficeWindows = { "The office's front glass is grimy, and the drivers' window too." },
 		},
 	},
 	Bennett = {
@@ -1117,7 +1163,13 @@ local NPCs: { [string]: NPCDef } = {
 		area = "Commons",
 		place = "Westbridge Town Hall, the Commons",
 		personality = "The town clerk at Westbridge Town Hall; courteous and careful, knows everyone in town.",
-		jobs = { "TownHallDocuments", "TownHallLawn", "TownHallSweep", "TownHallForecourtLeaves" },
+		jobs = {
+			"TownHallDocuments",
+			"TownHallLawn",
+			"TownHallSweep",
+			"TownHallForecourtLeaves",
+			"TownHallPorticoWash", -- (Wave A, checkpoint 2)
+		},
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1143,6 +1195,10 @@ local NPCs: { [string]: NPCDef } = {
 			TownHallSweep = { "The lobby and the municipal hall need a sweep before the doors open." },
 			TownHallForecourtLeaves = {
 				"Leaves have blown all over the brick forecourt, and visitors are due.",
+			},
+			-- (Wave A, checkpoint 2)
+			TownHallPorticoWash = {
+				"The portico, the ramp and the forecourt bricks are grimy, and there's a ceremony soon.",
 			},
 		},
 	},

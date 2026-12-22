@@ -1601,4 +1601,186 @@ Jobs.TownHallForecourtLeaves = commercial("LeafBlowing", {
 	minSeconds = 44,
 })
 
+-- E. (Wave A, checkpoint 2: Julie 2026-12-21, "lets get the next 12 jobs finished for level 11";
+-- docs/gameplay/LEVEL_11_12_JOB_INVENTORY.md's WA-CP2 rows) More of today's Westbridge customers'
+-- work, each in its own area (Config/Floors, Leaves WASH_BY_JOB, Grounds and Windows BY_JOB).
+-- Priced at the pay and XP framework (approved 2026-12-20: $125 and 70 XP a minute, 25 s counted
+-- for the call in XP, 10% more XP for each factor) from each one's time in Studio: game time, a
+-- steady player from arrival to the reward (Julie's "Yes, add work", 2026-12-20: each job takes the
+-- time on its call). Sized to the framework's 70 s to 5 minutes of real work: the washes' and the
+-- cleanups' spots are denser than Maplewood's, and the two warehouse sweeps pick up the litter
+-- first, the way an apartment cleaning does. Measured 2026-12-22 at full speed, to the nearest 15 s
+-- (the framework's rule): the sweeps 104 and 140 s, the lots 77 to 89 s, the washes 72 to 93 s.
+-- The two window jobs stay `pending`: all the glass in reach takes 57 s (Produce's upper panes are
+-- out of reach) and 26 s (Junction's, without the courier lane's east face), under the
+-- framework's 70 s, so they're exceptions for Julie, priced here at their times.
+Jobs.ProduceStagingSweep = commercial("FloorSweeping", {
+	id = "ProduceStagingSweep",
+	displayName = "Warehouse Sweep: Staging and Pickup Hall",
+	work = "a sweep of the staging and the pickup hall",
+	done = "the staging and the pickup hall",
+	order = 61,
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 50, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.ProduceWindows = commercial("WindowCleaning", {
+	id = "ProduceWindows",
+	displayName = "Warehouse Front Windows",
+	work = "window cleaning on the warehouse front",
+	done = "the front windows",
+	order = 62,
+	pending = true,
+	pay = 125,
+	xp = 110,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 60,
+	minSeconds = 45,
+})
+Jobs.ProduceLotCleanup = commercial("GroundsCleanup", {
+	id = "ProduceLotCleanup",
+	displayName = "West Lot Cleanup",
+	work = "a cleanup of the west lot",
+	done = "the west lot",
+	order = 63,
+	pay = 155,
+	xp = 115,
+	skills = { Cleaning = 60, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 30, -- its place's (Config/Grounds)
+})
+Jobs.HarvestCrossAisleSweep = commercial("FloorSweeping", {
+	id = "HarvestCrossAisleSweep",
+	displayName = "Warehouse Sweep: Cross Aisle and Front Office",
+	work = "a sweep of the cross aisle and the front office",
+	done = "the cross aisle and the front office",
+	order = 64,
+	pay = 280,
+	xp = 205,
+	skills = { Cleaning = 60, CustomerService = 10 },
+	estimatedSeconds = 135,
+	minSeconds = 50,
+})
+Jobs.HarvestServiceWash = commercial("PressureWashing", {
+	id = "HarvestServiceWash",
+	displayName = "Service Strip Wash",
+	work = "pressure washing the service strip",
+	done = "the service strip",
+	order = 65,
+	pay = 155,
+	xp = 115,
+	skills = { PropertyMaintenance = 65, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+Jobs.HarvestLotCleanup = commercial("GroundsCleanup", {
+	id = "HarvestLotCleanup",
+	displayName = "West Lot Cleanup",
+	work = "a cleanup of the west lot",
+	done = "the west lot",
+	order = 66,
+	pay = 155,
+	xp = 115,
+	skills = { Cleaning = 60, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 30, -- its place's (Config/Grounds)
+})
+Jobs.SawyerCarParkWashNorth = commercial("PressureWashing", {
+	id = "SawyerCarParkWashNorth",
+	displayName = "Car Park Wash: North Half",
+	work = "pressure washing the car park's north half",
+	done = "the north half of the car park",
+	order = 67,
+	pay = 155,
+	xp = 115,
+	skills = { PropertyMaintenance = 65, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+Jobs.SawyerCarParkWashSouth = commercial("PressureWashing", {
+	id = "SawyerCarParkWashSouth",
+	displayName = "Car Park Wash: South Half",
+	work = "pressure washing the car park's south half",
+	done = "the south half of the car park",
+	order = 68,
+	pay = 155,
+	xp = 115,
+	skills = { PropertyMaintenance = 65, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+Jobs.SawyerCarParkCleanup = commercial("GroundsCleanup", {
+	id = "SawyerCarParkCleanup",
+	displayName = "Car Park Cleanup",
+	work = "a cleanup of the car park",
+	done = "the car park",
+	order = 69,
+	pay = 190,
+	xp = 135,
+	skills = { Cleaning = 60, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 30, -- its place's (Config/Grounds)
+})
+Jobs.SawyerStaffLotCleanup = commercial("GroundsCleanup", {
+	id = "SawyerStaffLotCleanup",
+	displayName = "Yard and Staff Lot Cleanup",
+	work = "a cleanup of the outdoor yard and the staff lot",
+	done = "the yard and the staff lot",
+	order = 70,
+	pay = 190,
+	xp = 135,
+	skills = { Cleaning = 60, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 30, -- its place's (Config/Grounds)
+})
+Jobs.JunctionOfficeWindows = commercial("WindowCleaning", {
+	id = "JunctionOfficeWindows",
+	displayName = "Office Windows",
+	work = "window cleaning on the office front",
+	done = "the office windows",
+	order = 71,
+	pending = true,
+	pay = 65,
+	xp = 70,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 30,
+	minSeconds = 20,
+})
+Jobs.TownHallPorticoWash = commercial("PressureWashing", {
+	id = "TownHallPorticoWash",
+	displayName = "Portico and Forecourt Wash",
+	work = "pressure washing the portico and forecourt",
+	done = "the portico and forecourt",
+	order = 72,
+	pay = 190,
+	xp = 135,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+-- The two warehouse sweeps: the packing litter first (an apartment cleaning's step, its pieces on
+-- the warehouse floor), then the sweep.
+for _, id in { "ProduceStagingSweep", "HarvestCrossAisleSweep" } do
+	local litter = table.clone(Jobs.HouseCleaning.steps[1])
+	litter.label = "Pick up the packing litter"
+	litter.coverage = 0.5
+	table.insert(Jobs[id].steps, 1, litter)
+end
+-- Denser grime than a driveway's (0.45): the service strip round the bins is washed all over, its
+-- grime 1.4 apart, not 1.6 (every spot of the strip at 1.6 took 66 s, and there's no more ground
+-- outside the dock lanes);
+-- the car park's halves (the stalls and the aisle) sized in Studio to the framework's 70 s and more
+-- (at 0.6 they took 59 and 67 s; the north half has fewer open spots).
+Jobs.HarvestServiceWash.steps[1].coverage = 1
+Jobs.HarvestServiceWash.steps[1].cellSize = 1.4
+Jobs.SawyerCarParkWashNorth.steps[1].coverage = 0.8
+Jobs.SawyerCarParkWashSouth.steps[1].coverage = 0.7
+-- The lots' litter 3 apart, not 4: a lot is a few minutes' work, not a front yard's one.
+for _, id in { "ProduceLotCleanup", "HarvestLotCleanup", "SawyerCarParkCleanup" } do
+	Jobs[id].steps[1].cellSize = 3
+end
+Jobs.SawyerStaffLotCleanup.steps[1].cellSize = 2.5 -- the yard stock and the cars leave few open spots
+
 return Jobs

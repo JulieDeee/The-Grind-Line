@@ -55,6 +55,58 @@ Windows.STAND = { 2.5, 3.5, 4.5, 5 }
 -- Most spots one job cleans.
 Windows.MAX_SPOTS = 90
 
+-- (Wave A, checkpoint 2) A window job's own building, by job id, so a business can have a window
+-- job of its own beside its other work. `building` is the path under Workspace; panes whose
+-- standing spot falls in `keepOut` are left out (Junction's east face stands in the courier lane,
+-- held with the vehicle rule); `maxSpots` is how many one job cleans (the whole building's glass
+-- at once, not in turns: no other window job shares it). `ground` is the work area it locks: the
+-- forecourt its standing spots are on, which that forecourt's leaves and wash share.
+export type Place = {
+	building: { string },
+	keepOut: { { x0: number, x1: number, z0: number, z1: number } },
+	maxSpots: number,
+	ground: string,
+}
+Windows.BY_JOB = {
+	-- Westbridge Produce ④: the south front's glass and the corner, and the west return (World's
+	-- pane check: 8 panes, 161 spots). The door leaves aren't panes. Stood on the forecourt pavers.
+	ProduceWindows = {
+		building = { "Westbridge", "CommercePark", "Produce" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "Westbridge Produce",
+	},
+	-- Junction Freight & Parcel ②: the office's south curtain wall and the drivers' window (World's
+	-- pane check: 6 panes, 68 spots). The east face's 6 stand in the courier lane, x -226..-207,
+	-- held with the vehicle rule, so it's left out until the lane's release.
+	JunctionOfficeWindows = {
+		building = { "Westbridge", "CommercePark", "JunctionFreight" },
+		keepOut = { { x0 = -226, x1 = -207, z0 = -860, z1 = -791 } },
+		maxSpots = 200,
+		ground = "Junction Freight & Parcel forecourt",
+	},
+} :: { [string]: Place }
+
+-- (Wave A) A window job's building path: its own (BY_JOB), or its customer's address's
+-- (BUILDINGS), as before. The second result is the job's own place, if it has one.
+function Windows.buildingFor(jobId: string, address: string): ({ string }?, Place?)
+	local own = Windows.BY_JOB[jobId]
+	if own then
+		return own.building, own
+	end
+	return Windows.BUILDINGS[address], nil
+end
+
+-- Whether a standing spot is in one of a place's keep-outs.
+function Windows.keptOut(place: Place?, x: number, z: number): boolean
+	for _, box in if place then place.keepOut else {} do
+		if x >= box.x0 and x <= box.x1 and z >= box.z0 and z <= box.z1 then
+			return true
+		end
+	end
+	return false
+end
+
 -- (Level 11) Finding a pane's outdoor side: the looks start PROBE_OUT studs out from the glass on
 -- each side. Three go level, out across the ground, to at most REACH, at the pane's height, and
 -- three more at CHEST above the ground (under an awning that hangs right in front of a transom).

@@ -77,6 +77,19 @@ MessageTexts.FAMILY = {
 	ContractDetail = "Car",
 	YardCleanup = "Cleanup",
 	TownHallLawn = "Lawn",
+	-- (Wave A, checkpoint 2)
+	ProduceStagingSweep = "Sweeping",
+	ProduceWindows = "Windows",
+	ProduceLotCleanup = "Cleanup",
+	HarvestCrossAisleSweep = "Sweeping",
+	HarvestServiceWash = "Washing",
+	HarvestLotCleanup = "Cleanup",
+	SawyerCarParkWashNorth = "Washing",
+	SawyerCarParkWashSouth = "Washing",
+	SawyerCarParkCleanup = "Cleanup",
+	SawyerStaffLotCleanup = "Cleanup",
+	JunctionOfficeWindows = "Windows",
+	TownHallPorticoWash = "Washing",
 	EventSetup = "Event",
 } :: { [string]: string }
 

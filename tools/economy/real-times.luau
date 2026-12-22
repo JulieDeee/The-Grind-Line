@@ -50,4 +50,15 @@ return {
 	LinenDelivery = { work = 22.5, min = 5 },
 	MarketRestock = { work = 35.5, min = 5 },
 	ShopParcels = { work = 42.4, min = 5 },
+	-- (Wave A, checkpoint 2) measured in Studio 2026-12-22 at full speed, arrival to the reward
+	ProduceStagingSweep = { work = 103.9, min = 45 },
+	HarvestCrossAisleSweep = { work = 139.7, min = 50 },
+	ProduceLotCleanup = { work = 77.2, min = 30 },
+	HarvestLotCleanup = { work = 78.6, min = 30 },
+	SawyerCarParkCleanup = { work = 84.0, min = 30 },
+	SawyerStaffLotCleanup = { work = 89.1, min = 30 },
+	HarvestServiceWash = { work = 72.2, min = 45 },
+	SawyerCarParkWashNorth = { work = 79.6, min = 45 },
+	SawyerCarParkWashSouth = { work = 78.2, min = 45 },
+	TownHallPorticoWash = { work = 92.5, min = 45 },
 }
