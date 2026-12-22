@@ -629,7 +629,12 @@ metre). Sizes are width along the front × height × depth; spots are width × d
   a side table, and planters at the ends, either side of the balcony door's area. The bistro set
   fits only tightly, with about 2 in front.
 
-### Catalog additions (proposed, 2026-12-21)
+### Catalog additions (approved, 2026-12-21)
+
+**Julie approved the four pieces, their looks and prices** (2026-12-21, to Interior Design
+directly: "i like it"). One sample of each still goes to her before the rest are made. In the
+same message she asked to be able to change the colour of the sofa's pillows (see "Pillow
+colours" below).
 
 Julie's approved floor plans give every master bedroom spots for two wardrobes, a chest of drawers
 and a dressing table, and every kitchen or dining end a spot for a table for four. The catalog has
@@ -682,9 +687,34 @@ item is Julie's to decide separately. Levels are Gameplay's to set.
   - One sample of each piece goes to Julie first.
   - Then the rest are generated in the three looks and measured to their spots, in Interior
     Design's claimed Studio turns.
-  - Nothing is on sale until Julie approves the samples and the prices.
+  - Nothing is on sale until Julie approves the samples. The prices are approved.
 - **Who changes what:** the catalog's values live in `Config/Lifestyle` and `Config/Props`, which
   Gameplay keeps. Interior Design gives Gameplay the models, sizes and spots.
+
+### Pillow colours (Julie's question, 2026-12-21; her choice to come)
+
+Julie: "i would like to be able to change the color of the pillows on the couch. Is this considered
+a skin or will these be sold separately?"
+
+**What it takes either way:**
+- Today's three sofas are each one generated model, with their throw pillows part of it. The
+  pillows can't change colour on their own, and a script can't recolour part of a generated model.
+- So the three sofas are remade without throw pillows. Julie sees samples first, and their looks
+  otherwise stay as approved.
+- The pillows become one plain pair that takes any colour, the way walls take Roblox materials in
+  custom colours (decision 3). They sit on the sofa's seat back.
+
+**Two ways to sell it:**
+- **A, a colour choice that comes with the sofa** (Interior Design's recommendation). Every sofa
+  comes with its pair of pillows in the collection's colour. The owner picks another colour from a
+  palette, free and as often as they like, the way switching between owned kits is free. Nothing
+  more to buy, and nothing to keep track of.
+- **B, sold separately.** "Throw pillows", a pair, is a small decoration like the wall print and the
+  desk piece (about $30), bought in the colour you pick. It goes on the sofa, the armchair or the
+  bed, and the sofas come without pillows.
+
+Either way, special patterned sets could later be sold as extras, in cash or Robux, if Julie
+wants. That's a separate decision.
 
 ### Julie's scale review (2026-12-20)
 
