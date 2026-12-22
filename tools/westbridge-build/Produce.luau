@@ -805,7 +805,9 @@ function Produce.interior()
 	WB.rect(vb, "PackingBench", -482, -471.6, -466, -469.2, 3.4, 3.6, WOOD)
 	for _, x in { -481.6, -466.4 } do WB.rect(vb, "BenchLegs", x - 0.2, -471.4, x + 0.2, -469.4, FLOOR, 3.4, DARK) end
 	for x = -480.5, -468, 3.1 do crate(vb, r, V(x, 3.6, -470.4)) end
-	-- the pickup cage: a mesh-sided cage of picked courier orders, its gate open to the bay
+	-- the pickup cage: a mesh-sided cage of picked courier orders, its gate to the bay shut and latched
+	-- (2026-12-22: left open, the gate made a dead-end pocket on the line from the van door to the
+	-- sorting hall, where QA's walker stalled; Executive Development's routine fix)
 	local cage = WB.model(vb, "PickupCage")
 	local MESH = { color = rgb(70, 74, 78), finish = Build.Finish.Metal, transparency = 0.7 }
 	for _, p in { { -487, -489.6 }, { -478, -489.6 }, { -487, -486.4 }, { -478, -486.4 } } do
@@ -815,6 +817,10 @@ function Produce.interior()
 	WB.rect(cage, "Mesh", -487.05, -489.6, -486.95, -486.4, FLOOR + 0.3, 8.0, MESH)
 	WB.rect(cage, "Mesh", -478.05, -489.6, -477.95, -486.4, FLOOR + 0.3, 8.0, MESH)
 	WB.rect(cage, "Mesh", -487, -486.45, -481, -486.35, FLOOR + 0.3, 8.0, MESH)
+	-- the gate: a mesh panel hung from the corner post, a stile at its closing edge, a latch on the bay side
+	WB.rect(cage, "Gate", -481, -486.45, -478, -486.35, FLOOR + 0.3, 8.0, MESH)
+	WB.rect(cage, "GateStile", -481.1, -486.5, -480.9, -486.3, FLOOR + 0.3, 7.9, DARK)
+	WB.rect(cage, "GateLatch", -480.85, -486.3, -480.45, -486.15, 4.0, 4.3, DARK)
 	WB.rect(cage, "TopRail", -487, -489.65, -478, -486.35, 7.9, 8.1, DARK)
 	for x = -485.8, -482, 2.4 do crate(cage, r, V(x, FLOOR, -488)) end
 	local tag = WB.rect(cage, "Sign", -486.5, -486.3, -481.5, -486.25, 6.2, 7.4, GREEN)
