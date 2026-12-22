@@ -2,8 +2,9 @@
 
 Prepared by Quality Assurance, 2026-12-19, for your direction: reliable phone performance figures
 before large numbers of new homes are copied (Executive Development's message, 2026-12-19
-evening). **Not run yet.** Nothing is built: the builder is written and waits for Residential's
-Studio turns.
+evening). **Partly run:** Residential's first checkpoint of the re-planned homes, with QA's check of
+it, is in the results (2026-12-21). The baseline, frame time, the copy test and the phone readings
+are still to come.
 
 ## What's measured, and when
 
@@ -149,33 +150,81 @@ type is copied.
 
 ## Results
 
-**Studio counts** (`Residential.measure()`):
+**Residential's first checkpoint: the re-planned homes** (2026-12-21, 12ac, main 4d3ea93, not
+saved). Residential read it in two playtests of one Studio turn: the old prototypes, then townhomes
+1–4, house 1 and block A rebuilt to Julie's approved plans. QA read the counts again in edit mode,
+and the 17 residential views again in a fresh playtest of its own: the same views, in the same
+order, each settled 2.5 seconds of game time. The whole checkpoint is in the performance guide
+(WESTBRIDGE_PERFORMANCE_GUIDE.md, "Residential: the re-planned homes rebuilt").
+
+**Not read yet,** so the decision in "What decides whether to copy" isn't due:
+- **The baseline** (the greybox, before any prototype) was never read: the prototypes were built
+  before measuring began. The old prototypes' reading stands in for it below, so each difference is
+  the re-plan's, not a home's whole cost.
+- **Frame time** wasn't read: Studio behind other windows runs slowly, so its frame time means
+  nothing here.
+- **The copy test, and the projection by views,** weren't run. They come with townhomes 5–7. The
+  projection below is by parts only.
+- **Planting triangles** weren't read (it takes a triangle reading lot by lot).
+- **The phone:** nothing yet. The readings come after Julie publishes the re-planned homes.
+
+**Studio counts** (`Residential.measure()`; Residential's and QA's the same):
 
 | Prototype | Parts (merged, meshes) | Casting shadows | Lights (with shadows) | Unique meshes | Textures | Planting triangles | Within budget? |
 |---|---|---|---|---|---|---|---|
-| Townhome 1 | | | | | | | |
-| Small home 1 | | | | | | | |
-| Block A | | | | | | | |
+| Townhome 1 | 580 (9, 26) | 520 | 14 (0): 13 room lights and the lantern | 7 | 7 | Not read | **No:** about 572 a townhome against about 250 (its stair is 139 parts, its shell 269) |
+| Small home 1 | 604 (42, 56) | 493 | 12 (0): 11 room lights and the porch's | 10 | 16, and 39 SurfaceAppearances | Not read | Yes: 604 against about 700 |
+| Block A | 1,494 (36, 64) | 1,270 | 49 (0): 8 room lights a flat | 13 | 16, and 2 SurfaceAppearances | Not read | Yes: 1,494 against about 1,800 |
 
-**Studio views** (triangles / draw calls, shadows apart):
+- **Townhomes 2–4:** 568, 568 and 573 parts (8 merged and 23 meshes each), 508, 508 and 513
+  casting shadows, 14 lights each, none casting a shadow. All four use the same 7 meshes, so the
+  copies share them.
+- **Residential in all:** 4,387 parts (4,532 before), 3,812 casting shadows, 117 lights, none
+  casting a shadow.
+- **The projection by parts** (Residential's): about 16,400 against the plan's 13,900. The
+  townhomes make the difference: 14 at about 572 come to 8,000, against 4,000 for 16. The houses
+  (5,400 against 6,300) and the blocks (3,000 against 3,600) are within theirs.
 
-| View | Baseline | Prototype | Plus one copy | What a copy adds | Projected, all copies |
+**Studio views** (triangles / draw calls; shadows aren't compared, because the sun's shadow map isn't
+redrawn at every reading):
+
+| View | Baseline (the old prototypes) | Prototype (Residential's; QA's repeat) | Plus one copy | What a copy adds | Projected, all copies |
 |---|---|---|---|---|---|
-| H1 Townhome 1 from the courtyard | | | | | |
-| H2 Townhome 1 from Market Street | | | | | |
-| H3 Small home 1 from the crescent | | | | | |
-| H4 Apartments A from the courtyard | | | | | |
-| H5 Apartments A from Market Street | | | | | |
-| H6 The district from the Loop | | | | | |
+| H1 Townhome 1 from the courtyard | 85,568 / 42 | 47,358 / 29 (47,358 / 29) | Not run | Not run | Not run |
+| H2 Townhome 1 from Market Street | 119,466 / 223 | 117,555 / 223 (117,452 / 220) | Not run | Not run | Not run |
+| H3 Small home 1 from the crescent | 145,527 / 95 | 141,931 / 98 (141,931 / 98) | Not run | Not run | Not run |
+| H4 Apartments A from the courtyard | 282,310 / 128 | 280,660 / 128 (280,660 / 128) | Not run | Not run | Not run |
+| H5 Apartments A from Market Street | 41,795 / 189 | 41,790 / 188 (41,786 / 188) | Not run | Not run | Not run |
+| H6 The district from the Loop | 301,814 / 213 | 303,880 / 213 (303,989 / 214) | Not run | Not run | Not run |
+
+- **The interior views** match too (Residential's, where it differs, in brackets):
+  - townhome 1: living room 6,656 / 27; hall and stair 16,363 / 79 (16,362 / 78); kitchen 3,488 /
+    25; main bedroom 1,574 / 22 (1,575 / 23);
+  - small home 1: porch 42,868 / 91; living room 6,420 / 31; hall and stair 4,648 / 35; back garden
+    49,298 / 107;
+  - block A: entrance 111,982 / 83; lobby 18,767 / 56 (18,768 / 57); flat A2's living room 32,455
+    / 121 (32,456 / 122).
+- **Complete and comparable** for what was read: the same views, the same order and the same
+  settling. QA's repeat is within 0.1% of Residential's at every view. The largest differences are
+  at H2 (103 triangles and 3 draw calls fewer) and H6 (109 triangles and 1 draw call more), well
+  inside the tenth this plan allows.
+- **Every view is far under the guide's reference** (about 800,000 triangles and 600 draw calls). The
+  heaviest is H6.
 
 **Studio memory and frame time** (comparison only):
 
-| | Baseline | Townhome 1 | Small home 1 | Block A | Plus one copy each |
+| | Baseline (the old prototypes) | Townhome 1 | Small home 1 | Block A | Plus one copy each |
 |---|---|---|---|---|---|
-| Memory: total, textures, meshes | | | | | |
-| Frame time at H6 (ms) | | | | | |
+| Memory, MB: textures, mesh parts, physics parts | 261, 45, 440 | All three, read together: 255, 44, 448 (QA's repeat: 256, 46, 447) | Read together | Read together | Not run |
+| Frame time at H6 (ms) | Not read | Not read | Not read | Not read | Not run |
 
-**Phone** (Mem MB / CPU ms / GPU ms / FPS / Ping):
+- **Studio's total memory isn't compared:** it includes the editor and changes from one playtest to
+  the next (Residential's 2,594 and 3,005 in one turn, QA's 948 in a fresh one).
+- **Lights streamed in:** 696, 43 of them casting shadows, none residential. QA's repeat matches
+  Residential's.
+
+**Phone** (Mem MB / CPU ms / GPU ms / FPS / Ping). Nothing yet: the readings come after Julie
+publishes the re-planned homes.
 
 | Spot | Baseline (build …) | After townhome 1 (build …) | After small home 1 (build …) | After block A (build …) |
 |---|---|---|---|---|

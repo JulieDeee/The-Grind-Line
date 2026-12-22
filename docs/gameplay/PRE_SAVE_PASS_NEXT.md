@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) and section 9 (12ad, with 12ae and 12ac) are in version 116, published to Grind Line Test. Section 10 (the "Neighbors" rename) passes for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) and section 9 (12ad, with 12ae and 12ac) are in version 116, published to Grind Line Test. Sections 10 (the "Neighbors" rename) and 11 (Residential's re-planned homes) pass for the next save.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -595,3 +595,47 @@ In Studio as Residential reported:
 - **The console:** no script error, only Studio's TexturePack lines and the known 203785492 warning.
 
 **From QA, the rename can go in the next save.**
+
+## 11. Residential's re-planned homes (12ac, main 4d3ea93): PASS, with one note for Residential
+
+**What it is:** townhomes 1–4, house 1 and block A rebuilt to Julie's approved plans ("floor plans are approved"), with the room lights that 12ae switches on. Not saved yet.
+
+**Verified in Studio** (Studio = main 4d3ea93: src is unchanged since ec826af, QA's digest 189 / 12428 / 15347660 before and after; the kit's Residential is the same as the one on disk, 128,264 bytes; one Play, nothing saved, nothing of QA's left, and edit mode unchanged afterwards):
+- **The builder's own checks** (`Residential.check()` and `measure()`, read in edit mode from a detached copy of the kit):
+  - Every flight's rise is 0.58 (at most 0.6) and its going 1.00 (at least 1.0). The headroom is 9.8 and up in the townhome and block A.
+  - The house's two headroom readings (0.4 and 0.5) are the checker's known fault on turned homes. QA walked both of the house's flights, up and down, without the character catching.
+  - Every route is 2.8 clear or more.
+  - The parts are 580, 568, 568 and 573, then 604 and 1,494, as Residential's. The room lights are 13 in each townhome, 11 in the house and 40 in the block (8 a flat), none casting a shadow.
+- **The five Test entry doors,** opened with their prompts as a player would: townhome 1's front and back, block A's entrance, flat A2's front door and house 1's front.
+  - Each one opened.
+  - The entrance's glass clears, and its prompt closes it again: solid, with its own transparency back.
+- **Walked as a player, tread by tread, up and down:**
+  - townhome 1's four flights, floor 0 to floor 2;
+  - house 1's two flights and their landing;
+  - block A's four flights, floor 0 to floor 2, to A4's and A5's doors.
+- **Every room reached:**
+  - townhome 1: all 13 light spots;
+  - house 1: all 11;
+  - flat A2: all 8, the bathroom by its passage, and the laundry closet's door.
+- **The lights and blinds, inside:** only the home the player is in.
+  - Townhome 1: 13 of 13 lights lit, 10 of 10 blinds up.
+  - House 1: 11 of 11 lights lit.
+  - Flat A2: 8 of 8 lights lit, 7 of 7 blinds up.
+  - Every other home stays dark, with its blinds drawn. The core and the lobby count as no home.
+- **On leaving** (townhome 1's back garden, the edge of house 1's porch, A2 out to its landing): every home dark, every blind drawn.
+- **Performance:** QA's repeat of the 17 residential views is within 0.1% of Residential's, recorded with the counts in HOME_PROTOTYPES_MEASURING.md's results. The townhome is over its share of the parts budget (about 572 against about 250), as Residential's checkpoint says. The copy test, frame time and the phone readings are still to come.
+- **The console:** no script error. The rest is all known:
+  - Studio's TexturePack lines;
+  - the three asset-hash lines;
+  - the 203785492 warning;
+  - ResidentService's own "plan ran out" notes.
+
+**A note for Residential** (not a fault of the re-plan; the terrace was the same before this rebuild):
+- **The townhomes' back terraces can be entered from Market Street.**
+  - Walking into the terrace's street edge climbs it. The edge is 0 to 5.99 (wall, parapet, coping and railing), and the sidewalk is at 0.8.
+  - The character's Humanoid goes into Climbing and lands on the terrace. It did so twice in two tries: on the back door's line and in the middle.
+  - A jump clears the edge too: 6.4 studs at JumpPower 50.
+  - If the terraces should be the owner's only, the edge needs to stand higher than a jump, or carry an invisible guard. That's Residential's and Julie's call.
+- **For information:** Roblox's pathfinding finds no path through some 2.8-stud doorways: townhome 1's main bedroom on floor 2, and flat A2's bathroom passage and Bedroom 1. A player walks through them. It would matter only if characters were ever led through homes by pathfinding.
+
+**From QA, the re-planned homes can go in the next save.**
