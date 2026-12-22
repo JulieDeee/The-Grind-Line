@@ -11,13 +11,18 @@ Development wrote it with World Development, Transportation & Logistics (T&L) an
 Level 12 on 0af431d).
 It's a count only: this block changes no figures.
 
-**Level 11: 32 jobs are built and offered.** A customer offers every one, and none is pending.
+**Level 11: 34 jobs are built and offered.** A customer offers every one, and none is pending.
 - The first 8.
 - Checkpoint 1's 8.
 - Motor Row's 6 details (slots 12u and 12v).
 - **Checkpoint 2's 10** (2026-12-22, e539a85): measured in Studio and priced by the framework.
   QA passed them and they're saved in version 119, for Julie's publication. The other 22 are live
   in version 118.
+- **Checkpoint 2's 2 window jobs:** Mr. Ortiz's warehouse front windows (60 s, $125, 110 XP) and
+  Mr. Hayes's office windows (30 s, $65, 70 XP). All the glass in reach is under the framework's
+  70 s; Julie approved both (2026-12-22: "approve the two short window jobs"). They're on main, not
+  in Studio yet. Junction's keeps to the panes outside the courier lane and is measured again
+  when the lane is released.
 
 **The rows the six details cover:**
 - **Ms. Young's `LotDetail`** replaces Economy MR①'s 7 rows: pairs 1 to 6 and the single.
@@ -28,23 +33,22 @@ It's a count only: this block changes no figures.
 - **Four have no row here.** Mr. Ellis's `ServiceDetail`, Ms. Jensen's `CollectionDetail`,
   Mr. Turner's `FleetDetail` and Mr. Delgado's `ContractDetail` are 4 jobs on top of the 162.
 
-**Level 11: 126 of the 162 aren't built and offered yet.** By what each waits on:
+**Level 11: 124 of the 162 aren't built and offered yet.** By what each waits on:
 
 | Waits on | Jobs |
 |---|---:|
-| Wave A, checkpoint 2: Mr. Ortiz's windows and Junction's south windows. Built and pending: all the glass in reach takes 57 s and 26 s, under the framework's 70 s, so they're exceptions for Julie | 2 |
 | Wave A, checkpoint 3: 8, plus the Travel Center's store windows | 9 |
-| Wave A #10, Sawyer's sweep: in no checkpoint yet. Julie's decision 3 shortened the counter (in the place since version 99) | 1 |
+| Wave A #10, Sawyer's sweep: in no checkpoint yet. Julie's decision 3 shortened the counter (in the place since version 99). Its Floors area keeps the pickup cage out (x −481.5..−477.6, z −846..−834): its gate is solid since main 842ef48, so the inside can't be reached (World, 2026-12-22) | 1 |
 | Wave B: the seven new customers' 51, and the four Level 12 customers' 20 (decision 1 brought them in at Level 11) | 71 |
 | A Studio check (C): Trail ⑤, Academy ⑧ and Academy ⑯ | 3 |
 | The vehicle rule (V) | 40 |
-| **In all** | **126** |
+| **In all** | **124** |
 
 - **Decision 5 holds the five Motor Row washes** until the vehicle safety system is built and
   tested. They're still counted where they were:
   - 4 of Wave B's 71: Commercial Motors MR④, Collision MR③, Auto Service MR③ and Economy MR④;
   - the Spa's #25, A and B, in checkpoint 3.
-- **Not in the 162** (17 more, so 143 Level 11 jobs aren't built and offered yet):
+- **Not in the 162** (17 more, so 141 Level 11 jobs aren't built and offered yet):
   - the 15 bicycle deliveries (section 9). They're built, all pending, on
     `gameplay/bike-deliveries` (f5b3670), not on main;
   - decision 8's 2 window jobs, Town Hall's and the Spa's. Not built.

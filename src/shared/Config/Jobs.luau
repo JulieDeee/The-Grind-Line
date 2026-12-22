@@ -1787,7 +1787,7 @@ Jobs.ProduceWindows = commercial("WindowCleaning", {
 	work = "window cleaning on the warehouse front",
 	done = "the front windows",
 	order = 62,
-	pending = true,
+	-- (Julie 2026-12-22: "approve the two short window jobs") all its glass in reach: 56.7 s
 	pay = 125,
 	xp = 110,
 	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
@@ -1896,7 +1896,8 @@ Jobs.JunctionOfficeWindows = commercial("WindowCleaning", {
 	work = "window cleaning on the office front",
 	done = "the office windows",
 	order = 71,
-	pending = true,
+	-- (Julie 2026-12-22: "approve the two short window jobs") the panes outside the courier lane,
+	-- 26.3 s: measured again when the lane is released
 	pay = 65,
 	xp = 70,
 	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },

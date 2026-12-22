@@ -847,16 +847,16 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		HarvestServiceWash = 11, HarvestLotCleanup = 11, SawyerCarParkWashNorth = 11,
 		SawyerCarParkWashSouth = 11, SawyerCarParkCleanup = 11, SawyerStaffLotCleanup = 11,
 		TownHallPorticoWash = 11,
+		-- (Julie 2026-12-22: "approve the two short window jobs") under the framework's 70 s, approved
+		ProduceWindows = 11, JunctionOfficeWindows = 11,
 		-- (Level 12, Julie's decision 6 and 2026-12-21) measured in Studio and priced by the framework
 		-- (2026-12-22)
 		ProduceRound = 12, ParcelRound = 12, LinenRound = 12, CollectionRoute = 12, EventTearDown = 12,
 		EventServing = 12,
 	}
-	-- Jobs built but pending Julie's approval of their pay and XP: none offered yet.
-	local PENDING = {
-		-- (Wave A, checkpoint 2) all their glass is under the framework's 70 s: exceptions for Julie
-		ProduceWindows = 11, JunctionOfficeWindows = 11,
-	}
+	-- Jobs built but pending Julie's approval of their pay and XP: none offered yet. (2026-12-22)
+	-- None waits.
+	local PENDING: { [string]: number } = {}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
 		if job.unlockLevel >= 11 and job.pending then
@@ -869,10 +869,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	end
 	eq(
 		n,
-		47,
-		"47 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 10 and Level 12's six"
+		49,
+		"49 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12 and Level 12's six"
 	)
-	eq(nPending, 2, "checkpoint 2's two window jobs, exceptions for Julie")
+	eq(nPending, 0, "nothing pending")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1227,7 +1227,8 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		SawyerCarParkWashNorth = 75, -- 79.6 s
 		SawyerCarParkWashSouth = 75, -- 78.2 s
 		TownHallPorticoWash = 90, -- 92.5 s
-		-- all the glass in reach: under the framework's 70 s, so pending, priced at its time for Julie
+		-- all the glass in reach: under the framework's 70 s, priced at its time; Julie approved both
+		-- (2026-12-22: "approve the two short window jobs")
 		ProduceWindows = 60, -- 56.7 s
 		JunctionOfficeWindows = 30, -- 26.3 s (31.3 s once)
 	}
@@ -1245,12 +1246,10 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		-- with 25 s for the call, 10% more XP for several steps
 		local s = job.estimatedSeconds
 		eq(s, MEASURED[jobId], `{jobId}: its measured {MEASURED[jobId]} s`)
-		if EXCEPTION[jobId] then
-			eq(job.pending, true, `{jobId}: under 70 s, pending Julie's answer`)
-		else
+		if not EXCEPTION[jobId] then
 			eq(s >= 70 and s <= 300, true, `{jobId}: {s} s is within the framework's 70 s to 5 minutes`)
-			eq(job.pending, nil, `{jobId}: priced by the framework, offered`)
 		end
+		eq(job.pending, nil, `{jobId}: priced by the framework, offered`)
 		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
 		local m = if #job.steps >= 2 then 1.1 else 1
@@ -1896,8 +1895,8 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	end
 	-- today's 8, checkpoint 1's 8 (approved by Julie, 2026-12-20), the five managers' lot details
 	-- and Mr. Delgado's contract details (her playtest, 2026-12-20), and checkpoint 2's 10 (priced by
-	-- the framework, 2026-12-22)
-	eq(nWB, 32, "32 Westbridge assignments at Level 11 today")
+	-- the framework, 2026-12-22), and its two window jobs (Julie, 2026-12-22)
+	eq(nWB, 34, "34 Westbridge assignments at Level 11 today")
 	math.randomseed(11)
 	local rand = math.random
 	local sessions, calls = 300, 50
