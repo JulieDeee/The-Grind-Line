@@ -184,7 +184,8 @@ Deliveries.LIST = {
 	-- (Level 12, Julie's decision 6, 2026-12-21: "the produce, parcel and linen rounds") Westbridge's
 	-- rounds: three packages from a business's counter to three other businesses' counters (`drops`),
 	-- carried on the bike's cargo and handed over inside, in the best order. Priced by the pay and XP
-	-- framework from the time measured in Studio (docs/gameplay/PAY_XP_FRAMEWORK.md).
+	-- framework from the time measured in Studio (docs/gameplay/PAY_XP_FRAMEWORK.md): each round
+	-- 68 to 77 s of riding and handing over, 2026-12-22, so 75 s.
 	{
 		-- Mr. Ortiz's produce to The Copper Spoon's kitchen, Maple Market and the Community Center
 		id = "ProduceRound",
@@ -209,10 +210,10 @@ Deliveries.LIST = {
 			{
 				level = 12,
 				packages = 3,
-				pay = 220,
-				xp = 180,
-				skills = { Logistics = 90, CustomerService = 10 },
-				estimatedSeconds = 105,
+				pay = 155,
+				xp = 140,
+				skills = { Logistics = 65, CustomerService = 10 },
+				estimatedSeconds = 75, -- measured in Studio 2026-12-22
 			},
 		},
 	},
@@ -240,10 +241,10 @@ Deliveries.LIST = {
 			{
 				level = 12,
 				packages = 3,
-				pay = 220,
-				xp = 180,
-				skills = { Logistics = 90, CustomerService = 10 },
-				estimatedSeconds = 105,
+				pay = 155,
+				xp = 140,
+				skills = { Logistics = 65, CustomerService = 10 },
+				estimatedSeconds = 75, -- measured in Studio 2026-12-22
 			},
 		},
 	},
@@ -268,10 +269,10 @@ Deliveries.LIST = {
 			{
 				level = 12,
 				packages = 3,
-				pay = 190,
-				xp = 160,
-				skills = { Logistics = 75, CustomerService = 10 },
-				estimatedSeconds = 90,
+				pay = 155,
+				xp = 140,
+				skills = { Logistics = 65, CustomerService = 10 },
+				estimatedSeconds = 75, -- measured in Studio 2026-12-22
 			},
 		},
 	},
@@ -291,10 +292,10 @@ Deliveries.LIST = {
 			{
 				level = 12,
 				packages = 3,
-				pay = 190,
-				xp = 160,
-				skills = { Logistics = 75, CustomerService = 10 },
-				estimatedSeconds = 90,
+				pay = 155,
+				xp = 140,
+				skills = { Logistics = 65, CustomerService = 10 },
+				estimatedSeconds = 75, -- measured in Studio 2026-12-22
 			},
 		},
 	},

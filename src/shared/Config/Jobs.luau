@@ -1370,7 +1370,6 @@ Jobs.ProduceRound = routeJob("ProduceRound", {
 	order = 73,
 	pickupName = "Westbridge Produce's counter",
 	tool = "Box",
-	pending = true,
 })
 Jobs.ParcelRound = routeJob("ParcelRound", {
 	displayName = "Parcel Round",
@@ -1379,7 +1378,6 @@ Jobs.ParcelRound = routeJob("ParcelRound", {
 	order = 74,
 	pickupName = "Junction's pickup window",
 	tool = "Box",
-	pending = true,
 })
 Jobs.LinenRound = routeJob("LinenRound", {
 	displayName = "Linen Round",
@@ -1388,7 +1386,6 @@ Jobs.LinenRound = routeJob("LinenRound", {
 	order = 75,
 	pickupName = "Brightwater Linen's counter",
 	tool = "ShoppingBag",
-	pending = true,
 })
 Jobs.CollectionRoute = routeJob("CollectionRoute", {
 	displayName = "Laundry Collection",
@@ -1397,7 +1394,6 @@ Jobs.CollectionRoute = routeJob("CollectionRoute", {
 	order = 76,
 	pickupName = "Threads counter",
 	tool = "ShoppingBag",
-	pending = true,
 })
 
 -- (Level 12, Julie's decision 6) Event tear-down (Ms. Parker): after an event on the Commons, every
@@ -1410,11 +1406,10 @@ Jobs.EventTearDown = {
 	done = "the tear-down",
 	order = 77,
 	unlockLevel = 12,
-	pending = true,
-	pay = 190,
-	xp = 150,
-	skills = { PropertyMaintenance = 75, CustomerService = 10 },
-	estimatedSeconds = 90,
+	pay = 220,
+	xp = 165,
+	skills = { PropertyMaintenance = 90, CustomerService = 10 },
+	estimatedSeconds = 105, -- measured in Studio 2026-12-22: 100 s (40 chairs, then 5 tables)
 	minSeconds = 45,
 	completionThreshold = 0.85,
 	lasting = false,
@@ -1458,11 +1453,10 @@ Jobs.EventServing = {
 	done = "the plates",
 	order = 78,
 	unlockLevel = 12,
-	pending = true,
-	pay = 250,
-	xp = 185,
-	skills = { CustomerService = 100, Logistics = 10 },
-	estimatedSeconds = 120,
+	pay = 190,
+	xp = 150,
+	skills = { CustomerService = 75, Logistics = 10 },
+	estimatedSeconds = 90, -- measured in Studio 2026-12-22: 85 s (the ride 32 s, the plates 53 s)
 	minSeconds = 50,
 	completionThreshold = 0.85,
 	lasting = false,

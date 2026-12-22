@@ -847,14 +847,15 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		HarvestServiceWash = 11, HarvestLotCleanup = 11, SawyerCarParkWashNorth = 11,
 		SawyerCarParkWashSouth = 11, SawyerCarParkCleanup = 11, SawyerStaffLotCleanup = 11,
 		TownHallPorticoWash = 11,
+		-- (Level 12, Julie's decision 6 and 2026-12-21) measured in Studio and priced by the framework
+		-- (2026-12-22)
+		ProduceRound = 12, ParcelRound = 12, LinenRound = 12, CollectionRoute = 12, EventTearDown = 12,
+		EventServing = 12,
 	}
 	-- Jobs built but pending Julie's approval of their pay and XP: none offered yet.
 	local PENDING = {
 		-- (Wave A, checkpoint 2) all their glass is under the framework's 70 s: exceptions for Julie
 		ProduceWindows = 11, JunctionOfficeWindows = 11,
-		-- (Level 12, Julie's decision 6 and 2026-12-21) built; measured in Studio before they're offered
-		ProduceRound = 12, ParcelRound = 12, LinenRound = 12, CollectionRoute = 12, EventTearDown = 12,
-		EventServing = 12,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -868,10 +869,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	end
 	eq(
 		n,
-		41,
-		"41 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details and checkpoint 2's 10"
+		47,
+		"47 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 10 and Level 12's six"
 	)
-	eq(nPending, 8, "checkpoint 2's two window jobs, exceptions for Julie, and Level 12's six to measure")
+	eq(nPending, 2, "checkpoint 2's two window jobs, exceptions for Julie")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1357,6 +1358,77 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		"windows: today's lock otherwise"
 	)
 	eq(js:find("site.maxSpots or Windows.MAX_SPOTS", 1, true) ~= nil, true, "windows: the job's own spot limit")
+end)
+test("Level 12's six: measured in Studio and priced by the framework, offered at Level 12", function()
+	-- (Julie's decision 6 and 2026-12-21; Executive Development 2026-12-22: "Build 1 to 6 now") each
+	-- one's time in Studio (2026-12-22, game time at full speed, arrival to the reward; a round's
+	-- ride along the guide's paths at the bike's speed, with each counter's hand-over), to the
+	-- nearest 15 s, the framework's rule
+	local MEASURED = {
+		ProduceRound = 75, -- 77.0 s
+		ParcelRound = 75, -- 68.3 s
+		LinenRound = 75, -- 69.4 s
+		CollectionRoute = 75, -- 69.3 s (Star Laundry's three bags handed over together)
+		EventTearDown = 105, -- 100.0 s (40 chairs, then 5 tables, at Event Setup's pace)
+		EventServing = 90, -- 85.1 s (the trays' ride 32 s, then the 20 plates set and cleared)
+	}
+	-- the main skill: 50 XP a minute of the job, as Level 12's other jobs; 10 of the other
+	local MAIN = {
+		ProduceRound = "Logistics",
+		ParcelRound = "Logistics",
+		LinenRound = "Logistics",
+		CollectionRoute = "Logistics",
+		EventTearDown = "PropertyMaintenance",
+		EventServing = "CustomerService",
+	}
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local n = 0
+	for jobId, s in MEASURED do
+		n += 1
+		local job = Jobs[jobId]
+		eq(job ~= nil, true, `{jobId} is a job`)
+		eq(job.unlockLevel, 12, `{jobId}: Level 12`)
+		eq(job.pending, nil, `{jobId}: priced by the framework, offered`)
+		eq(job.estimatedSeconds, s, `{jobId}: its measured {s} s`)
+		eq(s >= 70 and s <= 300, true, `{jobId}: {s} s is within the framework's 70 s to 5 minutes`)
+		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
+		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
+		-- the factors: several steps or stops (a round's three packages), gear (the bike's cargo)
+		local several = #job.steps >= 2 or (job.routeSizes ~= nil and job.routeSizes[1].packages >= 3)
+		local gear = job.cargoRoute ~= nil or job.requiredItem ~= nil
+		local m = 1 + 0.1 * ((if several then 1 else 0) + (if gear then 1 else 0))
+		eq(job.xp, r5(70 * (s + 25) / 60 * m), `{jobId}: XP by the framework`)
+		eq(job.skills[MAIN[jobId]], r5(50 * s / 60), `{jobId}: {MAIN[jobId]} for its time`)
+		local other = if MAIN[jobId] == "CustomerService" then "Logistics" else "CustomerService"
+		eq(job.skills[other], 10, `{jobId}: {other} 10`)
+		local count = 0
+		for _ in job.skills do
+			count += 1
+		end
+		eq(count, 2, `{jobId}: two skills`)
+		if job.cargoRoute then
+			-- the route's own size is the job's (the phone's offer and the reward agree)
+			local size = Deliveries.byId[jobId].sizes[1]
+			eq(#Deliveries.byId[jobId].sizes, 1, `{jobId}: one size`)
+			eq(size.pay, job.pay, `{jobId}: its size's pay`)
+			eq(size.xp, job.xp, `{jobId}: its size's XP`)
+			eq(size.estimatedSeconds, s, `{jobId}: its size's time`)
+			eq(size.packages, 3, `{jobId}: three packages`)
+		end
+	end
+	eq(n, 6, "Level 12's six")
+	-- the guide (seen in Studio 2026-12-22): serving's ride leads to the stop, then its plates lead to
+	-- the lawn's middle, never back to the kitchen door where the job starts
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(
+		js:find('and stepDef.surface == "Route"\n\t\t\tthen nextStop(job)', 1, true) ~= nil,
+		true,
+		"stops only on a ride"
+	)
+	eq(js:find("then site.layoutAt", 1, true) ~= nil, true, "then the lawn")
+	eq(js:find("layoutAt = Vector3.new(x, layout.y, z)", 1, true) ~= nil, true, "the lawn's middle")
 end)
 test("Level 11: Westbridge's welcome, then one introduction at a time; a missed call blocks none", function()
 	local f = MessagesConfig.FREQUENCY

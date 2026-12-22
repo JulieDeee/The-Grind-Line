@@ -61,4 +61,12 @@ return {
 	SawyerCarParkWashNorth = { work = 79.6, min = 45 },
 	SawyerCarParkWashSouth = { work = 78.2, min = 45 },
 	TownHallPorticoWash = { work = 92.5, min = 45 },
+	-- (Level 12) measured in Studio 2026-12-22 at full speed, arrival to the reward (a round: its ride
+	-- along the guide's paths at the bike's speed, with each counter's hand-over)
+	ProduceRound = { work = 77.0, min = 5 },
+	ParcelRound = { work = 68.3, min = 5 },
+	LinenRound = { work = 69.4, min = 5 },
+	CollectionRoute = { work = 69.3, min = 5 },
+	EventTearDown = { work = 100.0, min = 45 },
+	EventServing = { work = 85.1, min = 50 },
 }

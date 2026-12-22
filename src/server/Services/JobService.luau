@@ -141,6 +141,9 @@ type Site = {
 	cars: { Model }?,
 	lastCars: { Model }?,
 	layout: { y: number, marks: { WorkSites.Mark } }?, -- (Level 11) event setup's marks
+	-- (Level 12) a layout's middle when the job starts elsewhere (event serving): the guide's place
+	-- once its steps there begin
+	layoutAt: Vector3?,
 	turn: number?, -- (section 3) jobs begun here, for targets that take turns (groups of panes)
 }
 
@@ -1283,13 +1286,18 @@ local function addWorkSites(markers: Folder)
 			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(c.X, ground, c.Z))
 		end
 		local layout = entry.layout
-		if layout and #layout.marks > 0 and not entry.at then -- ((Level 12) serving starts at `at`)
+		local layoutAt: Vector3? = nil
+		if layout and #layout.marks > 0 then
 			local x, z = 0, 0
 			for _, mark in layout.marks do
 				x += mark.x / #layout.marks
 				z += mark.z / #layout.marks
 			end
-			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(x, layout.y, z))
+			if entry.at then
+				layoutAt = Vector3.new(x, layout.y, z) -- ((Level 12) serving starts at `at`)
+			else
+				marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(x, layout.y, z))
+			end
 		end
 		if #parts == 0 then
 			continue
@@ -1305,6 +1313,7 @@ local function addWorkSites(markers: Folder)
 			car = if cars then cars[1] else car,
 			cars = cars,
 			layout = entry.layout,
+			layoutAt = layoutAt,
 		}
 		siteByAddress[key] = id
 	end
@@ -1353,7 +1362,8 @@ end
 
 -- (Level 12) Event serving's small plate: white china with one of The Copper Spoon's plated dishes
 -- on it (GrindLineAssets' catering dishes, as on its tasting tables), the four in turn.
-local SERVING_DISHES = { "CateringDishChicken", "CateringDishSalad", "CateringDishTart", "CateringDishMacarons" }
+local SERVING_DISHES =
+	{ "CateringDishChicken", "CateringDishSalad", "CateringDishTart", "CateringDishMacarons" }
 local platesMade = 0
 local function servingPlate(assets: Instance?): Model
 	local plate = Instance.new("Model")
@@ -1384,7 +1394,10 @@ local function servingPlate(assets: Instance?): Model
 		local cf, fitted = dish:GetBoundingBox()
 		dish:PivotTo(
 			dish:GetPivot()
-				+ (Vector3.new(0, 0.06, 0) - Vector3.new(cf.Position.X, cf.Position.Y - fitted.Y / 2, cf.Position.Z))
+				+ (
+					Vector3.new(0, 0.06, 0)
+					- Vector3.new(cf.Position.X, cf.Position.Y - fitted.Y / 2, cf.Position.Z)
+				)
 		)
 		dish.Parent = plate
 	end
@@ -2806,7 +2819,14 @@ local function send(player: Player, message: string?)
 		local unitLabel, unitHint, door, doorModel = unitInfo(site)
 		-- On a walk the guide leads to the next stop, named on its pin. On the way to a grocery
 		-- order the pin names the counter.
-		local stop = if job.phase == "Working" and isWalk(job) then nextStop(job) else nil
+		-- ((Level 12) only on a step of stops: event serving's plates are worked like a setup)
+		local stepDef = Jobs[job.jobId].steps[job.step or 1]
+		local stop = if job.phase == "Working"
+				and isWalk(job)
+				and stepDef
+				and stepDef.surface == "Route"
+			then nextStop(job)
+			else nil
 		local missed = if stop then nil else missedGlass(player, job)
 		-- (Level 11, L6) a floor: the dust the guide leads to (farDirt), if any
 		local dirt = if stop or missed then nil else job.dirtLead
@@ -2828,6 +2848,12 @@ local function send(player: Player, message: string?)
 				then job.spots[stop]
 				elseif missed then standingPlace(job, missed)
 				elseif dirt then job.spots[dirt]
+				elseif
+					job.phase == "Working"
+					and stepDef
+					and stepDef.surface == "Layout"
+					and site.layoutAt
+				then site.layoutAt -- ((Level 12) serving's plates: the lawn, not the kitchen door)
 				else site.target,
 			leading = stop ~= nil or missed ~= nil or dirt ~= nil,
 			stopName = if stop and job.stopNames
