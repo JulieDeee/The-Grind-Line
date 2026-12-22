@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) and section 9 (12ad, with 12ae and 12ac) are in version 116, published to Grind Line Test. Sections 10 (the "Neighbors" rename) and 11 (Residential's re-planned homes) are in version 118. Section 12 (Gameplay's Wave A checkpoint 2 and World's 12ag) passes for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, and section 7 (12ab) in version 113, both published to Grind Line Test. Section 8 (12ab2 + 12q4) and section 9 (12ad, with 12ae and 12ac) are in version 116, published to Grind Line Test. Sections 10 (the "Neighbors" rename) and 11 (Residential's re-planned homes) are in version 118. Section 12 (Gameplay's Wave A checkpoint 2 and World's 12ag) is in version 119.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -717,6 +717,19 @@ Neither is saved yet.
   - **The mouth:** Market's cut sidewalk, both kerb ramps and the zebra (down to 0.2), both ways.
   - **The courtyard:** both walks (0.32), their four ramps up to Linden's sidewalk and ask A's strip, and the cross path.
   - **Ask A's strip:** its whole length, and its kerb ramp down to the Loop.
+- **12ag: the homes' doors and the overlaps** (Executive Development's ask; read-only in edit mode after the save of version 119, Studio = main 81458f5: pathfinding, rays and overlap queries, nothing changed):
+  - **The townhomes' front doors face the courtyard.** Each one opens onto its front garden, then through its gate (5.6 clear between the piers) onto the courtyard walk. That walk is their way in.
+  - **From each of the four front doors,** pathfinding goes out through the home's own gate and on to:
+    - Linden Court's west sidewalk (96–161 studs);
+    - the mouth on Market Street (103–169);
+    - ask A's strip (35–99).
+  - **Block A's entrance** (its paving at z −982.5) connects to Linden Court's east sidewalk (52 studs), the mouth (108) and the courtyard walk (139). The flats' own doors are inside, off the core. In edit mode the entrance glass is shut; in the game its prompt opens it (section 11).
+  - **House 1's front door** (Willow Crescent) connects to the mouth (135 studs).
+  - **Overlaps,** for all 304 of 12ag's parts against everything else:
+    - the 8 gate piers, 0.15 into the courtyard walk (and one into its ramp), as planned;
+    - the 6 birches' trunks, set 2 into the ground, as planted;
+    - townhome 1's three boxwoods, which reach about 0.4 over the east edge of ask A's strip at z −981 to −978. They don't collide, so this is a look only: Residential's or World's call.
+  - Nothing else overlaps.
 
 **For Gameplay's information** (not faults):
 - **A fast player beats the measured times.** QA's walker took 54–73% of Gameplay's times. It takes the nearest spot every time, so its times are a fast player's, not the steady player's the framework prices by. No change asked.
