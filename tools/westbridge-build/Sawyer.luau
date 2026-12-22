@@ -1491,7 +1491,10 @@ function SW.warehouse()
 	for _, s in { { SPLIT + 0.5, -846, CX, -845.8 }, { SPLIT + 0.5, -834.2, CX, -834 } } do WB.rect(cg, "Mesh", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 8, MESH) end
 	WB.rect(cg, "Mesh", CX - 0.2, -846, CX, -841, FLOOR, FLOOR + 8, MESH)
 	WB.rect(cg, "Mesh", CX - 0.2, -837.4, CX, -834, FLOOR, FLOOR + 8, MESH)
-	WB.rect(cg, "Gate", CX - 0.15, -841, CX - 0.05, -837.4, FLOOR, FLOOR + 7.6, { color = rgb(70, 74, 78), finish = Build.Finish.Metal, transparency = 0.6, collide = false })
+	-- (2026-12-22) the gate is solid: it let anyone walk through into the 2.2-wide aisle between it
+	-- and the shelving, a dead-end pocket (as Westbridge Produce's open gate was for QA's walker). The
+	-- cage is a keep-out of the warehouse sweep (LEVEL_11_WORK_AREAS ①); Executive Development's routine fix
+	WB.rect(cg, "Gate", CX - 0.15, -841, CX - 0.05, -837.4, FLOOR, FLOOR + 7.6, { color = rgb(70, 74, 78), finish = Build.Finish.Metal, transparency = 0.6 })
 	for _, x in { SPLIT + 0.5, CX - 0.1 } do
 		for _, z in { -846, -834 } do WB.rect(cg, "Post", x - 0.1, z - 0.1, x + 0.1, z + 0.1, FLOOR, FLOOR + 8.2, SLATEM) end
 	end
