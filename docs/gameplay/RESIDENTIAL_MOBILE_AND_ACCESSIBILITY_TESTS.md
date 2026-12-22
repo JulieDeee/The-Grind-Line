@@ -105,7 +105,9 @@ measured cumulatively as buildings are added, not one prototype at a time.**
 
 ## 2. Accessibility (Julie's list)
 
-**The routes** are Residential's 6.9-tall test of slot 12g:
+**The routes** are Residential's 6.9-tall test of slot 12g. The homes were re-planned in 12ac
+(approved by Julie, 2026-12-21), so some of the rooms below have changed. Today's rooms are in
+section 4, part B, and the routes here are read again against them before this matrix runs.
 - **Townhome 1:** in at the front door, along the hall, into the living room and the WC, up and down
   both stairs on every floor, into Bedroom 2, the main bedroom and the en-suite, then out at the
   glazed back door onto the terrace.
@@ -251,25 +253,42 @@ For Executive Development to give Julie once.
 >
 > **Send back:** the seven readings, plus anything that went wrong. Nothing else is needed.
 
-**Part B: walking inside (once the owner-only test entry is published).**
+**Part B: walking inside (the test entry is in version 119).**
 - **Why it's separate:** the outside doors are shut for everyone in this build (section 2). So
   Julie's own walk inside, the "Physical mobile device navigation" on her list, needs a way in.
 - **Decided (Executive Development, 2026-12-20):** Residential builds an owner-only test entry in
   its 12t turn. It's on the pre-launch removal list (roadmap 8d27bf1). QA checks it before the save
-  (section 5).
-- **When she gets it:** Executive Development holds part A, so Julie gets one checklist, parts A and
-  B together, once that build is published.
-- **Getting in:** at each of the four doors, she taps **Open** on the "Test entry" prompt. The door
-  opens on her screen only. She taps **Close** on the way out.
-- **Then she walks, with the thumbstick:**
-  - **townhome 1:** in at the front door, the living room, the WC, up both stairs to every floor,
-    Bedroom 2, the main bedroom, the en-suite, and out through the back door to the terrace;
-  - **flat A2:** in at block A's glass entrance, through the lobby, up the stairs to flat A2, and
-    each room and the bathroom.
+  (section 5; the fifth door and the live server in PRE_SAVE_PASS_NEXT 12z, the listed tester in
+  12z2).
+- **When she gets it:** version 119 is published (Julie, 2026-12-22), so parts A and B can be done
+  now. Residential gives Julie the steps in chat (2026-12-22).
+- **Getting in:** at each of the five doors, she taps **Open** on the "Test entry" prompt. It shows
+  for her as a listed tester. The door opens on her screen only. She taps **Close** on the way out.
+  The five doors:
+  - townhome 1's front door and its glazed back door;
+  - block A's glass entrance and flat A2's front door;
+  - the detached house's front door, 1 Willow Crescent (the crescent's first house, off Market
+    Street).
+- **Then she walks, with the thumbstick** (the rooms as re-planned in 12ac, approved by Julie on
+  2026-12-21; corrected here 2026-12-22, as this list first named the rooms from before it):
+  - **townhome 1:**
+    - in at the front door to the living room at the front, the hall and the WC under the stair,
+      and the garden room at the back (a spare room);
+    - up both stairs: on the first floor the kitchen at the front and a spare room at the back; on
+      the second the main bedroom at the front and the bathroom (with the laundry) at the back;
+    - then out through the garden room's glazed back door to the terrace;
+    - there's no Bedroom 2 or en-suite now.
+  - **flat A2:** in at block A's glass entrance, through the lobby, up the stairs to flat A2's door.
+    Inside: the living room and kitchen across the front with the dining end, the hall, the
+    bedroom, the bathroom and the laundry closet. The balcony door stays shut.
+  - **1 Willow Crescent:** in at the front door, then:
+    - the living room and kitchen across the front, and a spare room and the stair at the back;
+    - upstairs, the bathroom and the bedroom, and a spare room;
+    - back out at the front door (the back door stays shut).
 - **Good:**
   - she never catches or gets stuck;
-  - on the stairs and in the WC, the en-suite and the bathroom, the camera never stops inside a
-    wall or shows the home next door;
+  - on the stairs and in the WC and the bathrooms, the camera never stops inside a wall or shows
+    the home next door;
   - the phone opens and closes inside.
 - **What she sends:** problems only.
 
