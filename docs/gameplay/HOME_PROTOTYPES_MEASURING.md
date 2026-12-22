@@ -226,8 +226,9 @@ redrawn at every reading):
 - **Lights streamed in:** 696, 43 of them casting shadows, none residential. QA's repeat matches
   Residential's.
 
-**Phone** (Mem MB / CPU ms / GPU ms / FPS / Ping). Nothing yet: the readings come after Julie
-publishes the re-planned homes.
+**Phone** (Mem MB / CPU ms / GPU ms / FPS / Ping). No figures. Julie's phone check on version 119
+passed on her word (2026-12-22, relayed by Residential): completed and approved, with no readings
+or problems sent (RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md, section 4).
 
 | Spot | Baseline (build …) | After townhome 1 (build …) | After small home 1 (build …) | After block A (build …) |
 |---|---|---|---|---|

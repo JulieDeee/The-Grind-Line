@@ -195,6 +195,33 @@ Each is a short claim on the IN STUDIO NOW line, a Play only, freed straight aft
   100–105).
 - **Part B** (walking inside) needs a way in for testers, published to Grind Line Test (section 4).
 
+**Where the turns stand (2026-12-22).** Julie's condition for townhomes 5–14 is that the mobile
+performance and accessibility tests pass. Her phone check has passed (section 4); none of QA's four
+turns has run as planned:
+- **R-QA1 (S0 and S1):** not run.
+  - QA's 12ac repeat read the counts and the 17 views of the re-planned homes
+    (HOME_PROTOTYPES_MEASURING.md, Results). Those agree with Residential's within 0.1%.
+  - Still to come: S0, the copy test, the projection by views, and the phone-size framing.
+- **R-QA2 (accessibility 2.1–2.4 and 2.6):** not run.
+- **R-QA3 (S2, the lighter flowers):** not run. Julie chose those flowers (2026-12-22).
+- **R-QA4 (2.5, furnished):** not run. No furniture is in townhome 1 or flat A2 yet.
+
+**Changed with Residential (2026-12-22):**
+- **R-QA1 and R-QA3:** Residential reads them in its next Studio turn, QA's way, in its one Play,
+  and QA checks the figures add up. The Play reads:
+  - S0: the residential buildings taken out, in that Play only;
+  - the homes with the lighter flowers: the views and H6, the counts, memory by category, lights
+    casting shadows, and planting triangles lot by lot;
+  - the copy test and the projection.
+  - As the lighter flowers go in first, that one reading stands for S1 and S2.
+  - If townhomes 1 to 4 are rebuilt with the combined stairs, the readings are taken on that build,
+    the one that gets copied.
+- **R-QA2:** QA's turn, after Residential's, so it walks the stairs that get copied. The routes are
+  read again against today's rooms (section 4, part B) first. The views' phone-size framing joins
+  it, on the same two emulators.
+- **R-QA4:** waits for the furniture in townhome 1 and flat A2, final pieces or same-size stand-ins
+  (2.5). It goes to Executive Development, as it can hold the townhomes.
+
 **Reported:**
 - each turn's results go to Executive Development and Residential, in QA's notes and here;
 - Julie hears only a failed test or a real blocker.
@@ -202,6 +229,11 @@ Each is a short claim on the IN STUDIO NOW line, a Play only, freed straight aft
 ## 4. Julie's phone check (as she reads it)
 
 For Executive Development to give Julie once.
+
+**PASSED on Julie's word (2026-12-22, version 119; she told Residential, which relayed it):** parts
+A and B are completed and approved. She sent no readings and no problems, so there are no figures
+to record, and the phone columns in HOME_PROTOTYPES_MEASURING.md stay empty. She also chose World's
+lighter window-box flowers.
 
 > **The Linden Court homes on your phone: about 10 minutes**
 >
