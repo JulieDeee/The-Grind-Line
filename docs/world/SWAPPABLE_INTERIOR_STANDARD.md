@@ -10,11 +10,14 @@ follow her review. The same day she approved the 19 × 32 townhome with its revi
 the detached house at 32 × 26
 ([APPROVALS_2026-12-20_RESIDENTIAL.md](APPROVALS_2026-12-20_RESIDENTIAL.md)). Her rule for the
 interior: "Furniture placement must not compromise the approved circulation routes."
-On 2026-12-21 Julie approved three things:
+On 2026-12-21 Julie approved four things:
 - the room lights and raised blinds for the player inside (section 2);
 - four roomy rooms in every home, a master bedroom, living room, kitchen and bathroom;
 - "Re-plan them": TH-1 and SH-1 are re-planned for those rooms, and the flats keep their outsides
-  (section 5, "Four rooms").
+  (section 5, "Four rooms");
+- "floor plans are approved": Residential's re-plans as drawn on its sheets 27, 31 and 32, with
+  Interior Design's checked spots (section 5, "The re-plans' spots"). Residential rebuilds the five
+  built homes and builds the rest to them.
 
 **Written for:** Residential Development and Interior Design, who agree it before any interior is
 built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Cedarbrook
@@ -578,6 +581,8 @@ as the studio's does.
   - **Waiting for Julie's review of the catalog expansion:** nightstand, chest of drawers, wardrobe,
     desk and chair (the studio's desk is part of the map), dining table for four, bar stools,
     curtains and other window treatments. The three collections and their prices stay as they are.
+    The approved plans need four of them first: the wardrobe, the chest of drawers, the dressing
+    table and the table for four. They're proposed below, under "Catalog additions".
   - **Asked for by Julie (2026-12-20), with the pieces, looks and prices for her to approve:** the
     outdoor pieces below.
 
@@ -623,6 +628,63 @@ metre). Sizes are width along the front × height × depth; spots are width × d
 - **The upper flats' balconies** (22 × 6 outside, about 5.6 clear) take a bench or lounge chair with
   a side table, and planters at the ends, either side of the balcony door's area. The bistro set
   fits only tightly, with about 2 in front.
+
+### Catalog additions (proposed, 2026-12-21)
+
+Julie's approved floor plans give every master bedroom spots for two wardrobes, a chest of drawers
+and a dressing table, and every kitchen or dining end a spot for a table for four. The catalog has
+none of these yet, so Residential's pictures show those spots empty or with the table for two.
+These four pieces close the gap.
+
+Like today's pieces, each comes in all three collections at one price. Sizes are at the catalog's
+scale, about 5 studs a metre: width along the front × height × depth. Each piece fits its spot
+with at least 0.1 to spare all round. Prices are in cash, like the rest of the catalog; any Robux
+item is Julie's to decide separately. Levels are Gameplay's to set.
+
+| Piece | Size | Spot | Proposed price |
+|---|---|---|---|
+| Wardrobe, one door | 2.0 × 8.4 × 1.9 | 2.1 × 2.0, two to a bedroom, side by side | $150 each |
+| Chest of drawers, three wide drawers | 3.4 × 4.0 × 1.9 | 3.6 × 2.0 | $110 |
+| Dressing table and stool, the stool tucked under | 2.9 × 3.6 × 1.9, its round mirror 1.2 high at one end | 3.0 × 2.0 | $130 |
+| Dining table for four, two chairs on each long side, tucked in | 6.6 × 3.4 × 5.0 | 6.8 × 5.2, with 4.5 to the kitchen run | $260 |
+
+**Looks**, matching each collection's own pieces:
+
+| Piece | Modern Comfort | Urban Living | Natural Retreat |
+|---|---|---|---|
+| Wardrobe | oak frame, cream panel door, brass knob | walnut door, black metal handle and legs | light wood, woven cane door panel |
+| Chest of drawers | oak, cream drawer fronts, rounded edges | walnut, black metal handles and legs | light wood, woven cane drawer fronts |
+| Dressing table and stool | oak table, cream drawer, oak-framed mirror, cream bouclé stool | walnut top on a black metal frame, black-framed mirror, caramel leather stool | light wood, cane drawer, rattan-framed mirror, sage cushion stool |
+| Dining table for four | oak table, four cream-seat chairs | walnut table, four caramel leather chairs | wood table, four rattan chairs with sage seats |
+
+**Why these prices:**
+- the wardrobe matches the bookshelf ($150), the other tall storage piece;
+- the chest sits between the side table ($70) and the armchair ($120);
+- the dressing table is a desk with its stool;
+- the table for four is the table for two ($180) plus about a coffee table's worth ($80) for the
+  bigger top and two more chairs.
+
+**What a home costs with them:**
+- One collection's four new pieces come to $650. A master bedroom's full set of two wardrobes, the
+  chest and the dressing table is $540, on top of the bed ($250) and its bedside tables.
+- The table for two stays in the catalog for anyone who wants the smaller set.
+
+**Notes:**
+- **Heights:**
+  - The wardrobe, at 8.4, is under the bookshelf's 8.6, so the 9.5 clear ceiling (Julie's scale review, below) still holds.
+    All the approved plans have 9.8 to 11.
+  - No wardrobe or chest spot stands in front of a window.
+  - The dressing table stands under a window in the townhome (sill 2.6), as the house's old
+    dressing room had. Its mirror is at one end, so it doesn't stand across the glass.
+- **The house's desk spot** (its spare corner upstairs) takes the dressing table and stool as a
+  desk. A desk of its own can come later, if Julie wants one.
+- **How they're made:** as today's 36 pieces were, with Studio's AI generator.
+  - One sample of each piece goes to Julie first.
+  - Then the rest are generated in the three looks and measured to their spots, in Interior
+    Design's claimed Studio turns.
+  - Nothing is on sale until Julie approves the samples and the prices.
+- **Who changes what:** the catalog's values live in `Config/Lifestyle` and `Config/Props`, which
+  Gameplay keeps. Interior Design gives Gameplay the models, sizes and spots.
 
 ### Julie's scale review (2026-12-20)
 
@@ -1034,8 +1096,8 @@ What the plans need for them first:
 
 **TH-1 is re-planned deeper** (Julie, 2026-12-21: "Make them deeper"). It's about 21.7 wide and
 38 deep, 7 a row and 14 townhomes. The stair takes about 9 of the depth on every floor. The turned
-bedroom would allow 37.5, but Residential keeps 38 because the back room needs 10.1. The depth is
-listed among Julie's choices. Interior Design takes the **turned master bedroom**, at either depth:
+bedroom would allow 37.5, but Residential keeps 38 because the back room needs 10.1. Julie
+approved the plan at 38 with the floor plans. Interior Design takes the **turned master bedroom**:
 - the headboard goes on the neighbour's wall, solid and without a window, the best wall for it;
 - its door goes in a corner at the bed's foot.
 
@@ -1057,7 +1119,14 @@ Two more things the plan needs:
 - **At a row's open end,** the end home's bed still goes on a neighbour's wall, with that home's
   plan flipped if needed. If not, the end wall stays windowless behind the bed.
 
-### The re-plans' spots, checked (Interior Design, 2026-12-21)
+### The re-plans' spots (approved, 2026-12-21)
+
+**Julie approved the floor plans** (2026-12-21, through Executive Development: "floor plans are
+approved"). The plans approved are Residential's sheets as drawn, with the spots below; the
+townhome is 38 deep. Residential's furnished pictures 35–53 were taken on these spots. The
+spots stand empty where the catalog has no piece yet: the wardrobes, the chest of drawers, the
+dressing table and the table for four (section 5, "Catalog additions"). Until then, the dining
+spots take the table for two.
 
 Residential's three re-plans of 2026-12-21 are its sheets 27 (the house), 31 (the flats) and 32
 (the townhome). Its write-up is `residential-12ac-replans-2026-12-21.md` in the shared notes.
