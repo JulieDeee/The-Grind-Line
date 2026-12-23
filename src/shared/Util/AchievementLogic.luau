@@ -184,13 +184,12 @@ function AchievementLogic.summary(
 	return unlocked, total, percent
 end
 
--- What the client gets: owned achievements ({ at, backfilled }) and the statistics, copied so the
--- save itself never leaves the server.
-function AchievementLogic.view(
+-- The achievements in `list` the save holds: id -> { at, backfilled } (the shape Util/MedalView
+-- takes). Ids no longer in the list are left out.
+function AchievementLogic.owned(
 	data: any,
-	list: { AchievementLike },
-	extra: { [string]: number }?
-): { [string]: any }
+	list: { AchievementLike }
+): { [string]: { at: number, backfilled: boolean } }
 	local owned = {}
 	local saved = if type(data) == "table" and type(data.Achievements) == "table"
 		then data.Achievements
@@ -201,7 +200,21 @@ function AchievementLogic.view(
 			owned[a.id] = { at = count(o.At), backfilled = o.Backfilled == true }
 		end
 	end
-	return { loaded = type(data) == "table", owned = owned, stats = AchievementLogic.stats(data, extra) }
+	return owned
+end
+
+-- What the client gets: owned achievements ({ at, backfilled }) and the statistics, copied so the
+-- save itself never leaves the server.
+function AchievementLogic.view(
+	data: any,
+	list: { AchievementLike },
+	extra: { [string]: number }?
+): { [string]: any }
+	return {
+		loaded = type(data) == "table",
+		owned = AchievementLogic.owned(data, list),
+		stats = AchievementLogic.stats(data, extra),
+	}
 end
 
 -- The single notice for achievements credited on joining (never one per achievement).

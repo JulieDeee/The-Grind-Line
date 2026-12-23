@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
 local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local MedalView = require(ReplicatedStorage.Shared.Util.MedalView)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
@@ -52,7 +53,11 @@ local function stateFor(player: Player): { [string]: any }
 	if not data then
 		return { loaded = false, owned = {}, stats = {} }
 	end
-	return AchievementLogic.view(data, Achievements.LIST, extraOf(data))
+	local view = AchievementLogic.view(data, Achievements.LIST, extraOf(data))
+	-- (Phone, Julie 2026-12-22) the medals picked for the player's card that they still own; the
+	-- phone shows its "Show on my card" switch once this is here
+	view.card = MedalView.cleanPicks((data :: any).CardMedals, Achievements.LIST, view.owned)
+	return view
 end
 
 -- Sends the player their achievements and statistics (the Community app shows them).
@@ -122,6 +127,23 @@ function AchievementService.Start()
 			return nil
 		end
 		return stateFor(player)
+	end
+	-- (Phone, Julie 2026-12-22) the medals on the player's card: saved as data.CardMedals, only
+	-- known ids they own, each once, three at most, in their order. An empty list goes back to their
+	-- three best (the save holds nothing then). Answers with what was kept; nil if not saved.
+	local cardLimiter = RateLimiter.new(4, 1)
+	Net.func("SetCardMedals").OnServerInvoke = function(player: Player, ids: unknown)
+		if not cardLimiter:allow(player) or not PlayerDataService.get(player) then
+			return nil
+		end
+		local kept: { string } = {}
+		PlayerDataService.update(player, function(data: any)
+			local owned = AchievementLogic.owned(data, Achievements.LIST)
+			kept = MedalView.cleanPicks(ids, Achievements.LIST, owned)
+			data.CardMedals = if #kept > 0 then kept else nil
+		end)
+		AchievementService.send(player)
+		return kept
 	end
 	PlayerDataService.onLoaded(function(player)
 		run(player, true)

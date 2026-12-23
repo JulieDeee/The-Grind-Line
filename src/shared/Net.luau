@@ -112,12 +112,17 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- switch that event's reminder on or off (saved).
 	EventAction = "RemoteEvent",
 	-- Server -> client: achievements (Milestone 5A.5, AchievementService). ("State", { loaded, owned
-	-- = { [id] = { at, backfilled } }, stats = { [statId] = number } }) after every check;
+	-- = { [id] = { at, backfilled } }, stats = { [statId] = number }, card = { id } }) after every
+	-- check (`card`: the medals the player picked for their card, still owned; empty until they pick);
 	-- ("Unlocked", { id }) newly earned; ("Backfilled", { id }) credited on joining for earlier
 	-- progress (one quiet notice).
 	AchievementUpdate = "RemoteEvent",
 	-- Client asks once on join: the same state.
 	GetAchievements = "RemoteFunction",
+	-- (Phone, Julie 2026-12-22: three medals on a player's card) Client -> server: ({ id }) the medals
+	-- to show on their card, in their order -> the list the server kept (Util/MedalView.cleanPicks:
+	-- known ids they own, each once, three at most; empty: their three best), or nil if not saved.
+	SetCardMedals = "RemoteFunction",
 	-- Client -> server: vehicles (Milestone 6, VehicleService). (action, vehicleId?): "Ride" (get
 	-- on, bringing it over first if it's away), "Bring" (park it beside you), "GetOff" (park it
 	-- here), "PutAway". The server checks ownership, level, jobs, events and the spot; the client
