@@ -30,6 +30,7 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Props = require(ReplicatedStorage.Shared.Config.Props).Props
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
+local BroomPose = require(ReplicatedStorage.Shared.Util.BroomPose)
 local MovementService = require(script.Parent.MovementService)
 local PropService = require(script.Parent.PropService)
 
@@ -899,53 +900,77 @@ local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: num
 	armTo(character, humanoid, "Left", gripPoint(head, "LeftGrip", grip:Lerp(neck, 0.35)))
 end
 
--- A push broom (floor sweeping): the head flat on the floor `ahead` in front, the handle leaning
--- back to the hands. A realistic mesh (Config/Props), or a plain broom if it won't load.
-local BROOM_SCALE = 1.4
-local BROOM_SIZE = Vector3.new(1.5, 2.972, 0.328) * BROOM_SCALE
-local BROOM_TILT = math.rad(35) -- the handle leans back toward the player
+-- A push broom (floor sweeping): the head flat on the floor in front, the handle leaning back to
+-- the hands. A realistic mesh (Config/Props), or a plain broom if it won't load.
+-- (Executive Development, 2026-12-23) Both hands on the handle on every body, the right near its
+-- top and the left lower, each fist round it (Util/BroomPose): the lean, the broom's size, its head
+-- (at most 1.2 nearer than `ahead`, inside the circle the sweeping clears) and the fists' places
+-- are worked out from this body's arms, so both hands reach. Before, the hands were sent to fixed
+-- places out of their reach and hung in the air above the handle's end.
+local function vec(p: Vector3): BroomPose.Vec
+	return BroomPose.v(p.X, p.Y, p.Z)
+end
+local function world(p: BroomPose.Vec): Vector3
+	return Vector3.new(p.x, p.y, p.z)
+end
 
 local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+	local character = humanoid.Parent :: Model
 	local feet = humanoid.HipHeight + root.Size.Y / 2
+	local body = math.clamp(feet / 3, 0.75, 1.4)
+	local function arm(side: string): BroomPose.Arm
+		local shoulder, length = armOf(character, root, side)
+		local _, palm = handOf(character, side)
+		return { shoulder = vec(shoulder), length = length, palm = vec(palm) }
+	end
+	local chest = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local depth = if chest and chest:IsA("BasePart") then chest.Size.Z else 1
+	local pose =
+		BroomPose.solve(arm("Right"), arm("Left"), -feet + 0.03, -(depth / 2 + 0.2 * body), ahead, body)
+	local size = BroomPose.MESH_Y * pose.scale
 	-- the middle of the bristles' bottom edge, on the floor in front; the handle rises from it
-	local foot = root.CFrame * CFrame.new(0.15, -feet + 0.03, -ahead) * CFrame.Angles(BROOM_TILT, 0, 0)
-	local at = foot * CFrame.new(0, BROOM_SIZE.Y / 2, 0)
+	local foot = root.CFrame * CFrame.new(world(pose.foot)) * CFrame.Angles(pose.lean, 0, 0)
+	local at = foot * CFrame.new(0, size / 2, 0)
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
 	holder.Transparency = 1
-	if not heldMesh(model, "Broom", BROOM_SCALE, at) then
+	-- (for the check in Studio: each hand's distance from its shoulder, as a share of the arm)
+	model:SetAttribute("Reach", string.format("%.2f %.2f", pose.right.reach, pose.left.reach))
+	if not heldMesh(model, "Broom", pose.scale, at) then
+		local k = pose.scale / 1.4 -- (the plain broom's parts were sized at scale 1.4)
 		part(
 			model,
 			"Head",
-			Vector3.new(2.1, 0.35, 0.45),
-			foot * CFrame.new(0, 0.5, 0),
+			Vector3.new(2.1, 0.35, 0.45) * k,
+			foot * CFrame.new(0, 0.5 * k, 0),
 			WOOD,
 			Enum.Material.Wood
 		)
 		part(
 			model,
 			"Bristles",
-			Vector3.new(2, 0.4, 0.4),
-			foot * CFrame.new(0, 0.2, 0),
+			Vector3.new(2, 0.4, 0.4) * k,
+			foot * CFrame.new(0, 0.2 * k, 0),
 			Color3.fromRGB(30, 30, 30),
 			Enum.Material.Fabric
 		)
 		part(
 			model,
 			"Handle",
-			Vector3.new(0.14, BROOM_SIZE.Y - 0.6, 0.14),
-			foot * CFrame.new(0, 0.6 + (BROOM_SIZE.Y - 0.6) / 2, 0),
+			Vector3.new(0.14 * k, size - 0.6 * k, 0.14 * k),
+			foot * CFrame.new(0, 0.6 * k + (size - 0.6 * k) / 2, 0),
 			WOOD,
 			Enum.Material.Wood
 		)
 	end
 	weldAll(model, holder, root, true)
-	-- Right hand near the top of the handle, left hand lower down it.
-	local character = humanoid.Parent :: Model
-	local function onHandle(share: number): Vector3
-		return (foot * CFrame.new(0, BROOM_SIZE.Y * share, 0)).Position
+	-- Each fist round the handle (its turn too), on the holder, so the strokes move the hands with it.
+	for _, side in { "Right", "Left" } do
+		local fist = if side == "Right" then pose.right else pose.left
+		local target = gripPoint(holder, `{side}Grip`, root.Position)
+		target.WorldCFrame = root.CFrame
+			* CFrame.fromMatrix(world(fist.at), world(fist.right), world(fist.up), world(fist.back))
+		armTo(character, humanoid, side, target, true)
 	end
-	armTo(character, humanoid, "Right", gripPoint(holder, "RightGrip", onHandle(0.9)))
-	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", onHandle(0.7)))
 end
 
 -- Something held in the right hand, pointing forward.
