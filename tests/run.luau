@@ -18734,8 +18734,12 @@ do
 		is(p.find("ProGardeningKit").BackgroundColor3, C.CardDark, "a dark card")
 		p.app.show(nil, "ProGardeningKit")
 		is(p.find("Card").BackgroundColor3, C.CardDark, "and on the product's page")
+		eq(p.find("Band").Position.X.Offset, 12, "the picture's stripe stops where the round corners start")
+		eq(p.find("Band").Size.X.Offset, -24, "at both ends")
 		local holder = roblox.Instance.new("Frame")
-		is(p.app.picture(holder, Items.get("ProGardeningKit"), roblox.UDim2.fromOffset(60, 60)).BackgroundColor3, { 233, 237, 242 }, "a light picture for the light apps")
+		local light = p.app.picture(holder, Items.get("ProGardeningKit"), roblox.UDim2.fromOffset(60, 60))
+		is(light.BackgroundColor3, { 233, 237, 242 }, "a light picture for the light apps")
+		eq(light.Band.Size, roblox.UDim2.new(1, 0, 0, 5), "with its stripe as it was")
 		p.appId = "Inventory"
 		p.own("ProGardeningKit")
 		p.render()

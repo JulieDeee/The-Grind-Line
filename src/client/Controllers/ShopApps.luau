@@ -732,16 +732,18 @@ local function picture(
 	if o.bare then
 		return tile
 	end
-	-- The tier's band along the bottom: its color over black.
+	-- The tier's band along the bottom: its color over black. (In Shopping it stops where the round
+	-- corners start, so its ends don't stick out past them.)
+	local ends = if look.dark then 12 else 0
 	make("Frame", {
 		Name = "Band",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 5),
+		Position = UDim2.new(0, ends, 1, 0),
+		Size = UDim2.new(1, -ends * 2, 0, 5),
 		BackgroundColor3 = rgb(tier.colors.primary),
 		BorderSizePixel = 0,
 		Parent = tile,
-	})
+	}, if look.dark then { corner(3) } else nil)
 	if o.badge ~= false then
 		hartwellBadge(tile, item, size.Y.Offset < 120)
 	end
