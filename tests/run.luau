@@ -19325,6 +19325,108 @@ test("grind line: the empty screen names the player's district and the levels th
 	assert(phone:find("math.max(16, math.ceil(placeHeight) - 16)", 1, true), "room for the lines it takes")
 end)
 
+-- (QA, 2026-12-23) The phone's own code for raising it, answering and declining, with the rest left
+-- out: a missed or declined call used to leave it up on the app it was last left on.
+test("phone: a call it was raised for puts it away again, whatever app it was left on", function()
+	local source = require("@lune/fs").readFile("src/client/Controllers/PhoneController.luau"):gsub("\r\n", "\n")
+	local function part(from: string, to: string): string
+		local a = source:find(from, 1, true)
+		local b = a and source:find(to, a, true)
+		assert(a and b, `PhoneController has "{from}"`)
+		return source:sub(a, b - 1)
+	end
+	local flags = part("	if open and not state.open then\n", "	applyScreen()\n")
+	local calling = part("-- After a missed or declined call", "-- (Vehicle Gameplay, 2026-12-18) While the player drives")
+	local rangOut = part("		-- Rang out before the player answered", "	end\n	if state.open and state.appId")
+	local function phone(appId: string?)
+		local state = { open = false, auto = false, appId = appId }
+		local ring, calls = { id = nil :: string? }, { ringing = nil :: any }
+		local sent = {}
+		local raise, respond, missed = require("@lune/luau").load(
+			"local state, ring, calls, Net, openApp = ...\n"
+				.. "local function hideCall() ring.id = nil end\n"
+				.. "local function setOpen(open: boolean, auto: boolean?)\n"
+				.. flags
+				.. "end\n"
+				.. calling
+				.. "return setOpen, respond, function()\n"
+				.. rangOut
+				.. "end\n"
+		)(state, ring, calls, {
+			event = function()
+				return {
+					FireServer = function(_, action)
+						table.insert(sent, action)
+					end,
+				}
+			end,
+		}, function(id)
+			state.appId = id
+		end)
+		return {
+			state = state,
+			sent = sent,
+			raise = raise,
+			ring = function()
+				ring.id, calls.ringing = "call", { id = "call" }
+				if not state.open then
+					raise(true, true) -- (as showCall does)
+				end
+			end,
+			decline = function()
+				respond("Decline")
+			end,
+			accept = function()
+				respond("Accept")
+			end,
+			missed = missed,
+		}
+	end
+	for _, app in { "home", "Shopping", "GrindLine", "Maps" } do
+		local left = if app == "home" then nil else app
+		for _, ending in { "missed", "decline" } do
+			local p = phone(left)
+			p.ring()
+			eq(p.state.open, true, "the call raises it")
+			p[ending]()
+			eq(p.state.open, false, `{app}, {ending}: away again`)
+			eq(p.state.appId, left, "and it still remembers the app")
+			-- open before the call: it stays up on what the player was doing
+			p = phone(left)
+			p.raise(true)
+			p.ring()
+			p[ending]()
+			eq(p.state.open, true, `{app}, {ending}: the player had it open`)
+			-- pulled down and raised by the player while it rings: theirs, so it stays
+			p = phone(left)
+			p.ring()
+			p.raise(false)
+			p.raise(true)
+			p[ending]()
+			eq(p.state.open, true, `{app}, {ending}: the player raised it`)
+			-- put away while it rings: nothing brings it back
+			p = phone(left)
+			p.ring()
+			p.raise(false)
+			p[ending]()
+			eq(p.state.open, false, `{app}, {ending}: still away`)
+			-- a pull on the handle too short to close it changes nothing
+			p = phone(left)
+			p.ring()
+			p.raise(true, p.state.auto)
+			p[ending]()
+			eq(p.state.open, false, `{app}, {ending}: after a short pull`)
+		end
+	end
+	local p = phone("Shopping")
+	p.ring()
+	p.accept()
+	eq(p.state.open, false, "answered: away, for the pin and the trail")
+	eq(p.state.appId, "GrindLine")
+	eq(table.concat(p.sent, " "), "Accept")
+	assert(source:find("setOpen(dy < DISMISS_DRAG * state.scale, state.auto)", 1, true), "a short pull keeps the flag")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

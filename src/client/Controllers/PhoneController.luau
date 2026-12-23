@@ -1098,6 +1098,14 @@ local function hideCall()
 	end
 end
 
+-- After a missed or declined call: the phone goes away again if the call raised it, whatever app it
+-- was left on. One the player raised themselves (before the call or while it rang) stays up.
+local function lowerAfterCall()
+	if state.open and state.auto then
+		setOpen(false)
+	end
+end
+
 -- The player tapped Answer/Accept or Decline.
 local function respond(action: "Accept" | "Decline")
 	local call = calls.ringing
@@ -1105,15 +1113,14 @@ local function respond(action: "Accept" | "Decline")
 		return
 	end
 	Net.event("CallAction"):FireServer(action, call.id)
-	local autoOpened = ring.autoOpened
 	hideCall()
 	if action == "Accept" then
 		-- Put the phone away so the trail and pin to the job are in view. Opening it again shows
 		-- the Grind Line app with the current job at the top.
 		openApp("GrindLine")
 		setOpen(false)
-	elseif autoOpened and state.appId == nil then
-		setOpen(false)
+	else
+		lowerAfterCall()
 	end
 end
 
@@ -1398,11 +1405,8 @@ local function setCalls(newState: unknown)
 		showCall(ringing)
 	elseif not ringing and ring.id ~= nil then
 		-- Rang out before the player answered: a missed call.
-		local autoOpened = ring.autoOpened
 		hideCall()
-		if autoOpened and state.appId == nil then
-			setOpen(false)
-		end
+		lowerAfterCall()
 	end
 	if state.open and state.appId == "GrindLine" then
 		markCallsSeen()
@@ -2120,7 +2124,7 @@ local function build()
 		then
 			local dy = input.Position.Y - dragStart.Y
 			dragStart = nil
-			setOpen(dy < DISMISS_DRAG * state.scale)
+			setOpen(dy < DISMISS_DRAG * state.scale, state.auto) -- (too short a pull changes nothing)
 		end
 	end)
 
