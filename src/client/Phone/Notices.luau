@@ -28,6 +28,11 @@ Notices.CAP = 4 -- the most notices kept waiting
 
 export type Rect = { x: number, y: number, w: number, h: number }
 
+-- Whether two boxes on the screen overlap.
+function Notices.meets(a: Rect, b: Rect): boolean
+	return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+end
+
 -- Where a new medal's notice goes: under the HUD's top-left column (its pills). Driving on a small
 -- phone, the steering control is there (its top is `steerTop`), so the notice goes beside the lowest
 -- pills, above the control. Everything in screen pixels; the notice is `tall` high.

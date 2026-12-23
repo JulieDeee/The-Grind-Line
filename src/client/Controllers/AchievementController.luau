@@ -47,6 +47,7 @@ local openMedal: ((id: string?) -> ())? = nil
 local canOpen: (() -> boolean)? = nil
 
 local SHOW_SECONDS = 4.5
+local WIDEST = 330 -- about the widest notice, in design px: a long medal name and "See it"
 local RARITY_RANK = { Bronze = 1, Silver = 2, Gold = 3, Elite = 4 }
 
 function AchievementController.getState(): State
@@ -256,8 +257,8 @@ function AchievementController.Start()
 			openMedal(n.opens)
 		end
 	end)
-	-- Under the HUD's column (its last pill), at the HUD's size on this screen. Gives that size.
-	local function place(): number
+	-- Where the notice goes, under the HUD's column (its last pill), and the HUD's size on this screen.
+	local function spot(): (number, number, number)
 		local camera = Workspace.CurrentCamera
 		local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
 		local size = math.clamp(math.min(view.X / 1280, view.Y / 720) * 1.1, 0.72, 1.15)
@@ -282,8 +283,13 @@ function AchievementController.Start()
 				card.Size.Y.Offset * size,
 				if steer then (steer :: any).AbsolutePosition.Y else nil
 			)
-			card.Position = UDim2.fromOffset(x, y)
+			return size, x, y
 		end
+		return size, card.Position.X.Offset, card.Position.Y.Offset
+	end
+	local function place(): number
+		local size, x, y = spot()
+		card.Position = UDim2.fromOffset(x, y)
 		return size
 	end
 	-- they got in, or on the bike, while it was up (or out again)
@@ -299,17 +305,35 @@ function AchievementController.Start()
 	end
 
 	-- (Milestone 7B) While the full-screen phone is up a notice would show behind it, so it waits.
-	-- The phone's ScreenGui says so (requiring PhoneController here would be a require loop).
-	local function phoneFullScreen(): boolean
+	-- The phone's ScreenGui says so (requiring PhoneController here would be a require loop). It waits
+	-- too while the buttons beside a small sideways phone ("Bigger phone") are where it goes.
+	local function phoneInTheWay(): boolean
 		local phone = player.PlayerGui:FindFirstChild("Phone")
-		return phone ~= nil and phone:GetAttribute("FullScreen") == true
+		if not phone or phone:GetAttribute("FullScreen") == true then
+			return phone ~= nil
+		end
+		local chips = phone:FindFirstChild("PhoneChips")
+		if not chips or not (chips :: any).Visible then
+			return false
+		end
+		local size, x, y = spot()
+		local notice = { x = x, y = y, w = WIDEST * size, h = card.Size.Y.Offset * size }
+		for _, chip in chips:GetChildren() do
+			if chip:IsA("GuiButton") then
+				local at, across = chip.AbsolutePosition, chip.AbsoluteSize
+				if Notices.meets(notice, { x = at.X, y = at.Y, w = across.X, h = across.Y }) then
+					return true
+				end
+			end
+		end
+		return false
 	end
 
 	showNext = function()
 		if showing then
 			return
 		end
-		if phoneFullScreen() and #queue > 0 then
+		if #queue > 0 and phoneInTheWay() then
 			task.delay(1, showNext)
 			return
 		end

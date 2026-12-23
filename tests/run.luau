@@ -14196,6 +14196,14 @@ do
 		eq(`{x},{y}`, "12,132", "no bike yet: there's room under the stars")
 		x, y = Notices.medalSpot(12, 9, pills, 48, 500)
 		eq(`{x},{y}`, "12,132", "a bigger screen: as before")
+		-- with the small phone up, "Bigger phone" is under Ride: the notice waits for it to go
+		local bigger = { x = 88, y = 212, w = 138, h = 44 }
+		eq(Notices.meets({ x = 12, y = 182, w = 238, h = 48 }, bigger), true, "covered with a bike")
+		eq(Notices.meets({ x = 12, y = 132, w = 238, h = 48 }, bigger), false, "clear without one")
+		eq(Notices.meets({ x = 12, y = 164, w = 238, h = 48 }, bigger), false, "touching isn't covering")
+		local src = require("@lune/fs").readFile("src/client/Controllers/AchievementController.luau")
+		eq(src:find("if #queue > 0 and phoneInTheWay() then", 1, true) ~= nil, true, "asked before each notice")
+		eq(src:find('phone:GetAttribute("FullScreen") == true', 1, true) ~= nil, true, "the full-screen phone as before")
 	end)
 
 	test("no text uses a character the game's font hasn't got (it shows a crooked square)", function()
@@ -18669,6 +18677,28 @@ do
 		eq(#p.sent, 0, "looking buys nothing")
 	end)
 
+	test("shopping: drawn again when the phone grows with it open (2026-12-23)", function()
+		local p = shopPhone(12)
+		p.appId = "Shopping"
+		local function rowOf(n: number): number
+			local count = 0
+			for _, d in p.blocks()[n].Parent:GetChildren() do
+				count += if d:IsA("TextButton") then 1 else 0
+			end
+			return count
+		end
+		eq(rowOf(1), 2, "two across")
+		p.app.refit()
+		eq(rowOf(1), 2, "the same width: nothing changes")
+		p.width = 500
+		p.app.refit()
+		eq(rowOf(1), 3, "three across on the bigger phone")
+		p.width = 248
+		p.appId = "Wallet"
+		p.app.refit()
+		eq(rowOf(1), 3, "another app is on: left alone")
+	end)
+
 	test("shopping: a lighter shelf behind clothes and accessories only (Fashion, 2026-12-23)", function()
 		local p = shopPhone(12)
 		local C = ShopTokens.COLORS
@@ -18678,6 +18708,14 @@ do
 		end
 		p.app.show("Clothing")
 		eq(shelf("ThreadsHoodie"), table.concat(C.WearLight, ","), "a hoodie")
+		-- no line across the picture: its straight foot goes on from the shelf's own light there
+		local whole = p.find("ThreadsHoodie").Shelf
+		local top, foot = whole:FindFirstChildOfClass("UIGradient").Color.Keypoints, whole.Foot
+		local at = 1 - foot.Size.Y.Offset / whole.Size.Y.Offset
+		local want = top[1].Value:Lerp(top[#top].Value, at)
+		local got = foot:FindFirstChildOfClass("UIGradient").Color.Keypoints
+		assert(math.abs(got[1].Value.R - want.R) < 0.01 and math.abs(got[1].Value.B - want.B) < 0.01, "the same light")
+		eq(got[#got].Value, top[#top].Value, "to the same dark")
 		p.app.show("Accessory")
 		eq(shelf("ThreadsBaseballCap"), table.concat(C.WearLight, ","), "a cap")
 		p.app.show("Equipment")

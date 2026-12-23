@@ -2421,8 +2421,25 @@ end
 -- Connections to PhoneController
 ----------------------------------------------------------------------------------------------------
 
+-- The width the page on now was laid out for, and the body it's watched on.
+local drawnWidth = 0
+local watched: Instance? = nil
+
+-- Shopping is drawn again when the phone turns or grows with it open: its columns, and the lines a
+-- name takes, are counted for one width. (The phone keeps the place in the list.)
+function ShopApps.refit()
+	if ctx.appId() == "Shopping" and ctx.width() ~= drawnWidth then
+		ctx.renderApp()
+	end
+end
+
 ShopApps.screens = {
 	Shopping = function(body: Instance)
+		if watched ~= body then
+			watched = body
+			body:GetPropertyChangedSignal("AbsoluteSize"):Connect(ShopApps.refit)
+		end
+		drawnWidth = ctx.width()
 		look = DARK
 		findNew()
 		if shop.view == "product" then

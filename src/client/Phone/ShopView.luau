@@ -44,7 +44,7 @@ local ShopView = {}
 ShopView.THREE_FROM = 340 -- a page at least this wide has the blocks three across
 local BLOCK = { gap = 12, row = 10, height = 88, short = 80, wide = 150 }
 local BANNER = { height = 78, art = 64, side = 14 }
-local CARD = { gap = 10, narrowest = 112, picture = 82, side = 10, line = 17, foot = 24 }
+local CARD = { gap = 10, narrowest = 112, picture = 82, straight = 12, side = 10, line = 17, foot = 24 }
 local LETTER = 6.9 -- a letter's usual width in a card's name (a little over, so none is cut off)
 local WIDE_EM = 0.525 -- the same for a category's bold name, as a share of its text size
 local APART = 6 -- at least this much between a price and its "Owned"
@@ -519,16 +519,22 @@ function ShopView.cards(
 			Size = E.UDim2.new(1, 0, 0, CARD.picture),
 			Parent = card,
 		}, { kit.corner(Tokens.CORNER.Card) })
+		local light = if m.light then C.WearLight else C.ShelfLight
 		local deep = if m.light then C.WearDeep else C.ShelfDeep
-		shaded(kit, shelf, if m.light then C.WearLight else C.ShelfLight, deep)
-		kit.make("Frame", {
+		shaded(kit, shelf, light, deep)
+		local join = kit.make("Frame", {
 			Name = "Foot",
 			AnchorPoint = E.Vector2.new(0, 1),
-			BackgroundColor3 = kit.color(deep),
 			Position = E.UDim2.fromScale(0, 1),
-			Size = E.UDim2.new(1, 0, 0, 12),
+			Size = E.UDim2.new(1, 0, 0, CARD.straight),
 			Parent = shelf,
 		})
+		-- its light goes on from the shelf's at that height, so no line shows across the picture
+		local down = 1 - CARD.straight / CARD.picture
+		local function part(k: number): number
+			return light[k] + (deep[k] - light[k]) * down
+		end
+		shaded(kit, join, { part(1), part(2), part(3) }, deep)
 		local holder = kit.make("Frame", {
 			Name = "Holder",
 			BackgroundTransparency = 1,
