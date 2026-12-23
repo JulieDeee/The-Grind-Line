@@ -918,3 +918,63 @@ QA's proposed figures for these three are still with Executive Development.
 - Market Restock rang in 32–42% of sessions, and Kitchen Supply in 29–34%.
 
 **At Level 11, before the bigger jobs unlock:** Produce Order rings in 63–73% of sessions, and Kitchen Ingredients in 61–65%. So the smaller job is there until its bigger version can ring, then gives way. PASS.
+
+## 16. QA's Studio turn, step (5) (Studio = main 31ebd31's src): the phone and 15 jobs PASS, with one phone fault sent to Department 12
+
+These were Plays only: nothing was saved and nothing changed in Edit. The Edit digest was 199 / 13185 / 1631071950 before and after. The device emulator is back to default, and the quality levels were only read. The test save was realistic: Level 12, cash, the Cruiser bicycle with its basket and panniers, all 16 Westbridge customers introduced, and a varied avatar.
+
+**The phone, on the iPhone 7 and the iPhone 17 Pro, upright and sideways, all 12 apps: PASS**
+- Nothing is cut off or off screen, and no "R$" anywhere.
+- The only small buttons are the ones the small sideways phone is designed with (22–28 px Back, tabs and filter chips).
+- The medal page: 16 medals, drawn, with the "Show on my card" switch.
+- Shopping:
+  - Bigger and Smaller re-arrange at once: Clothing went from 2 columns to 3, and back.
+  - No join line on the shelves; the stripe sits inside the round corners.
+  - The Confirm sheet fits.
+  - A double tap on Confirm charged $75 once.
+  - The Wallet row reads "Clothing purchase · 2:11 PM" on one line.
+- The Pro Push Broom and the Pro Litter Picker: $700, "✓ Level 11", "Coming soon". Each is shown on the jobs it is used for: the picker for Grounds and Yard Cleanup, the broom for Floor Sweeping.
+- The job card on the iPhone 7 sideways: "Step 2 of 3 · Set a plate at each place", and "Finish job ✓" fits (148 × 23 px).
+- The medal notice with the small phone up and a bike owned: First Steps was earned while the phone was open. The notice waited, then showed 1.2 s after the phone closed, at the bottom left, with nothing cut off. PASS.
+- **Fault, sent to Department 12:** a missed or declined call leaves the phone open on the last app.
+  - To reproduce: close the phone while it remembers an app (Shopping › Pro Litter Picker), and a call rings, so the phone opens itself.
+  - The call rings out after about 13 s, and the phone stays up on that app.
+  - Cause: PhoneController's rang-out and Decline branches put the phone away only when `state.appId == nil`.
+  - Accepting through the phone is fine.
+- **Look item, not sent:** the Home app's floor plan has very small tap targets on both phones (Bookshelf 18 × 4 px, TV 34 × 5, Floor lamp 10 × 6), and some labels overlap ("Bed"/"Bed", "Rug"/"Coffee table").
+- **Not measured:** each app's frame rate at 60 fps. Studio stayed behind other windows: the access request to bring it forward got no answer, so the readings are background ones (13–30 fps) and aren't a measurement.
+- **Still to check after the uploads:** the medals' pictures, Julie's six Shopping photos, the event photos and the broom's picture. None is uploaded yet, so the tiles show emoji and the medals are drawn. This is as expected, not a fault.
+
+**One full run of each measured job: 15 of 15 PASS, end to end**
+Each job: ring, accept, work, reward, then the Wallet rows (job pay and tip). Every reward was Perfect, quality 100.
+- These runs placed the player beside each spot, so they check the flow, the steps, the pay and the XP. They are not timing runs.
+- The times stay Gameplay's, measured walking at 57–60 fps. None of the offered jobs' measured times equals its minSeconds: Windows 120 against 50, the lawn 75/60, the Sawyer sweep 75/50, the Spa windows 75/30, Setup 240/90, Tear-Down 100/45 and Serving 85/50.
+- The server times the minimum on the wall clock (os.clock), so with Studio in the background a reward can come sooner in game time than the minimum. That isn't a fault.
+
+| Job | Customer | Steps | Paid, XP |
+|---|---|---|---|
+| Store Front Windows (MR④) | Mr. Dawson | 2 | $250, 185 |
+| Corner lawn (#22) | Mr. Dawson | 1 | $155, 115 |
+| Sawyer store and warehouse sweep (#10) | Mr. Sawyer | 1 | $155, 115 |
+| Spa windows | Ms. Delgado | 2 | $155, 130 |
+| Market Restock | Mr. Ortiz | 5 | $315, 205 |
+| Dry Goods Run | Mrs. Becker | 5 | $315, 225 |
+| Shop Parcels | Mr. Hayes | 5 | $315, 225 |
+| Hartwell Restock | Mr. Sawyer | 3 | $250, 185 |
+| Event Catering Drop | Ms. Moretti | 6 | $250, 185 |
+| Garment Collection | Mrs. Chen | 3 | $155, 130 |
+| Fresh Linen Delivery | Ms. Vasquez | 3 | $125, 110 |
+| Kitchen Supply Run | Mrs. Becker | 5 | $125, 110 |
+| Event Setup (100 chairs) | Ms. Parker | 3 | $500, 340 |
+| Event Tear-Down | Ms. Parker | 2 | $220, 165 |
+| Event Serving | Ms. Moretti | 3 | $190, 150 |
+
+- **Serving's plate marks (350dde1):** at y 3.45, on the cocktail tables' tops (seen in a capture), not on the grass. PASS.
+- **Event Setup's frame rate at iPhone 7 size (666 × 374):** a background reading, not a 60 fps one.
+  - 13 fps on the lawn before the job;
+  - 7–19 fps during the job;
+  - 7–19 during Tear-Down;
+  - 7.5–9.5 after the clean-up.
+  - The job doesn't drop the rate below the lawn's own background reading. A 60 fps reading needs Studio in front.
+- **The walking driver and Store Front Windows:** the walking driver couldn't clear one window spot (229) from where it stood. Gameplay's own walk finished both steps at 119.7 s, so this isn't sent as a fault.
+- **R3, for Executive Development:** Mr. Sawyer's seven jobs each ring in 61–70% of sessions, and the test floor moved to 0.6. QA proposes **60%** as R3's figure: the rarest job type rings in at least 60% of sessions. The last run's rarest was 61%.
