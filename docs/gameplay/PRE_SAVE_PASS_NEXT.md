@@ -978,3 +978,39 @@ Each job: ring, accept, work, reward, then the Wallet rows (job pay and tip). Ev
   - The job doesn't drop the rate below the lawn's own background reading. A 60 fps reading needs Studio in front.
 - **The walking driver and Store Front Windows:** the walking driver couldn't clear one window spot (229) from where it stood. Gameplay's own walk finished both steps at 119.7 s, so this isn't sent as a fault.
 - **R3, for Executive Development:** Mr. Sawyer's seven jobs each ring in 61–70% of sessions, and the test floor moved to 0.6. QA proposes **60%** as R3's figure: the rarest job type rings in at least 60% of sessions. The last run's rarest was 61%.
+
+## 17. QA's short Play after Department 12's turn (Studio = main 31ebd31's src plus Department 12's 8 files): PASS
+
+These were Plays only: nothing was saved and nothing changed in Edit. The Edit digest was 199 / 13184 / 4205981332 before and after. No probe is left, the device emulator is at default, and the quality levels were only read. Department 12's 8 files are ShopArt, ShopView, Events, Hartwell, MedalArt, PhoneController, ShopApps and EquipmentService; 18aca62 is not in Studio.
+
+**On the iPhone 7 and the iPhone 17 Pro:**
+- **The medals in colour and grey:** the Achievements tab ("2 of 16"), the grid by group, and First Steps' page. Earned medals are in colour, the others grey with a lock. Nothing is cut off. PASS.
+- **Shopping's front page at Level 1 and Level 12, upright and sideways:**
+  - All six category photos load: Equipment, Vehicles, Clothing, Accessories, Home & Furnishings and Phone Studio.
+  - At Level 1, only Phone Studio shows, with "The next opens at Level 2".
+  - At Level 1 on the bigger Pro held sideways, "Phone Studio" stands beside its picture.
+  - Nothing is cut off and there's no "R$". PASS.
+- **The event cards and pages:**
+  - Westbridge Running Club and Evening Social appear under Coming up with their pictures, and Maplewood Running Club under Up next.
+  - Both event pages were checked upright on the iPhone 7 (one of Department 12's gaps): picture, time, Get Directions and meeting point all fit. PASS.
+- **The two tools in the hand:**
+  - The Pro Litter Picker, on a real Grounds Cleanup: texture 138577732251557, with its bag.
+  - The Pro Push Broom, while walking on Floor Sweeping (another of Department 12's gaps): texture 79171161996338.
+  - PASS.
+- **Calls, with Department 12's fix:**
+  - A missed call: a phone that was closed but remembered Shopping › Equipment rose for the call and went away when it rang out.
+  - A call declined with the phone's Decline button: the phone went away and no job started.
+  - A phone the player opened before the call (Wallet) stayed on Wallet after a missed call.
+  - PASS: section 16's fault is fixed.
+- **The 16 pending Level 11 jobs:** AcademyDocuments, AcademySupplies, CommunityNotices, EventSupplies, HardwareAutoService, KitchenIngredients, OfficeParcel, ParcelEconomy, ParcelPremier, ProduceOrder, SpaBaySweep, SpaBirchLeaves, TownHallWindows, TravelCenterCornerLeaves, TravelCenterShopSweep and TravelCenterWalkLeaves.
+  - None is in CallService.offersFor (30 samples of 32 offers).
+  - None is in callableJobs, the list the job board uses.
+  - None rang in 40 calls rung one after another.
+  - PASS.
+
+**Not covered:**
+- a real phone;
+- the litter picker as another player sees it (needs two clients);
+- frame rates at 60 fps.
+
+Gameplay's sky-camera method times job length but hides the world's drawing cost, so Event Setup's true frame rate needs Studio in front. That's Executive Development's or Julie's call.
