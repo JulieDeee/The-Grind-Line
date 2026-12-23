@@ -8076,8 +8076,8 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 9,
-		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3), Known Around Westbridge (Level 11)"
+		#expected + 15,
+		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3), Known Around Westbridge (Level 11), the six work medals"
 	)
 	local categories = {}
 	for _, c in Achievements.CATEGORIES do
@@ -8237,13 +8237,13 @@ test("achievements: progress, completion and the client's view", function()
 		local _, _, percent = AchievementLogic.summary(Achievements.LIST, owned)
 		return percent
 	end
-	-- 16 achievements since Level 11's Known Around Westbridge
-	eq(#Achievements.LIST, 16, "how many")
-	eq(pct(0), 0, "0 of 16")
-	eq(pct(1), 6, "1 of 16")
-	eq(pct(4), 25, "4 of 16")
-	eq(pct(15), 94, "15 of 16")
-	eq(pct(16), 100, "all")
+	-- 22 achievements since the six work medals (2026-12-23)
+	eq(#Achievements.LIST, 22, "how many")
+	eq(pct(0), 0, "0 of 22")
+	eq(pct(1), 5, "1 of 22")
+	eq(pct(11), 50, "11 of 22")
+	eq(pct(21), 95, "21 of 22")
+	eq(pct(22), 100, "all")
 	local data = saveWithRuns(6)
 	AchievementLogic.unlock(data, Achievements.LIST, 123, false)
 	local view = AchievementLogic.view(data, Achievements.LIST)
@@ -10581,6 +10581,119 @@ test("Known Around Westbridge: a job for each of Level 11's 12 customers, past j
 	local career = fs.readFile("src/server/Services/CareerService.luau")
 	local checked = career:find("AchievementService.jobFinished(player, info.npcId)", 1, true)
 	eq(checked ~= nil, true, "checked after a job")
+end)
+test("work medals (Julie, 2026-12-23): six on saved counts, past work counted, recognition only", function()
+	local MedalArt = require("../src/shared/Config/MedalArt")
+	local expected = {
+		{ "WorkHardWorker", "Hard Worker", "Finish 100 jobs.", "JobsFinished", 100, "Silver" },
+		{ "WorkGrindVeteran", "Grind Veteran", "Finish 500 jobs.", "JobsFinished", 500, "Gold" },
+		{ "WorkGrindLegend", "Grind Legend", "Finish 1,000 jobs.", "JobsFinished", 1000, "Elite" },
+		{ "WorkPerfectionist", "Perfectionist", "Earn Perfect on 100 jobs.", "PerfectJobs", 100, "Gold" },
+		{
+			"WorkSpecialDelivery",
+			"Special Delivery",
+			"Deliver 500 packages.",
+			"PackagesDelivered",
+			500,
+			"Silver",
+		},
+		{
+			"WorkGoalGetter",
+			"Goal Getter",
+			"Finish all of a week's goals in 10 different weeks.",
+			"GoalWeeks",
+			10,
+			"Gold",
+		},
+	}
+	local work = {}
+	for _, a in Achievements.LIST do
+		if a.group == "Work" then
+			table.insert(work, a)
+		end
+	end
+	eq(#work, #expected, "six")
+	for i, row in expected do
+		local a = work[i]
+		eq(a.id, row[1], `{i}: its id is its picture's file name`)
+		eq(a.name, row[2], `{a.id} name`)
+		eq(a.description, row[3], `{a.id} wording`)
+		eq(a.requirement.stat, row[4], `{a.id} count`)
+		eq(a.requirement.count, row[5], `{a.id} target`)
+		eq(a.rarity, row[6], `{a.id} metal`)
+		eq(a.category, "Career", `{a.id} under Career`)
+		eq(a.rewards == nil and a.announcedBy == nil and a.customers == nil, true, `{a.id}: recognition only`)
+		eq(AchievementLogic.STATS[a.requirement.stat] ~= nil, true, `{a.id}: read from the save`)
+		-- (Executive Development) the pictures wait for Julie's yes: the drawn medal until then
+		eq(MedalArt[a.id], nil, `{a.id}: no picture yet`)
+	end
+	-- each count is one saved number; a save from before it, or a damaged one, reads 0
+	local blank = AchievementLogic.stats({})
+	for _, stat in { "JobsFinished", "PerfectJobs", "PackagesDelivered", "GoalWeeks" } do
+		eq(blank[stat], 0, `{stat}: a blank save`)
+	end
+	eq(AchievementLogic.stats({ Stats = "x", Goals = 5 }).GoalWeeks, 0, "a damaged save")
+	local function save(jobs: number, perfect: number, packages: number, weeks: number): any
+		return {
+			Stats = { JobsCompleted = jobs, PerfectJobs = perfect, PackagesDelivered = packages },
+			Goals = { Weeks = weeks },
+			Achievements = {},
+		}
+	end
+	local function earned(data: any, backfilled: boolean): string
+		local out = {}
+		for _, id in AchievementLogic.unlock(data, Achievements.LIST, 50, backfilled) do
+			if Achievements.byId[id].group == "Work" then
+				table.insert(out, id)
+			end
+		end
+		table.sort(out)
+		return table.concat(out, ",")
+	end
+	eq(earned(save(99, 99, 499, 9), false), "", "one short of each")
+	eq(
+		earned(save(100, 100, 500, 10), false),
+		"WorkGoalGetter,WorkHardWorker,WorkPerfectionist,WorkSpecialDelivery",
+		"each exactly at its count"
+	)
+	eq(earned(save(1000, 0, 0, 0), false), "WorkGrindLegend,WorkGrindVeteran,WorkHardWorker", "1,000 jobs")
+	-- past work, on joining: saved as backfilled, once, and announced in one notice for all
+	local d = save(1200, 150, 800, 12)
+	eq(#string.split(earned(d, true), ","), 6, "all six for past work")
+	for _, a in work do
+		eq(d.Achievements[a.id].Backfilled, true, `{a.id}: past progress`)
+	end
+	eq(
+		AchievementLogic.backfillText({ "a", "b", "c", "d", "e", "f" }),
+		"6 achievements unlocked for your past progress"
+	)
+	eq(earned(d, false), "", "never twice")
+	-- the save itself: only the medals are written, never the counts
+	eq(
+		d.Stats.JobsCompleted + d.Stats.PerfectJobs + d.Stats.PackagesDelivered + d.Goals.Weeks,
+		2162,
+		"counts kept"
+	)
+	local stats = AchievementLogic.stats(save(37, 12, 140, 3))
+	eq(AchievementLogic.progress(Achievements.byId.WorkHardWorker, stats).text, "37 / 100 jobs", "jobs")
+	eq(AchievementLogic.progress(Achievements.byId.WorkPerfectionist, stats).text, "12 / 100 Perfect jobs")
+	eq(AchievementLogic.progress(Achievements.byId.WorkSpecialDelivery, stats).text, "140 / 500 packages")
+	eq(AchievementLogic.progress(Achievements.byId.WorkGoalGetter, stats).text, "3 / 10 weeks", "weeks")
+	-- the server: after a job, after a finished week, and on joining with one notice
+	local service = fs.readFile("src/server/Services/AchievementService.luau")
+	local afterJob = service:find("local read = AchievementLogic.STATS[a.requirement.stat]", 1, true)
+	eq(afterJob ~= nil, true, "a job that reaches a count")
+	local retention = fs.readFile("src/server/Services/RetentionService.luau")
+	eq(
+		retention:find("AchievementService.check(player) -- (work medals)", 1, true) ~= nil,
+		true,
+		"a finished week"
+	)
+	eq(
+		service:find([[if backfilled then "Backfilled" else "Unlocked"]], 1, true) ~= nil,
+		true,
+		"one notice on joining"
+	)
 end)
 test("level 10 7.5: the Career achievement by level only, once, with no notice of its own", function()
 	local a = Achievements.byId.MaplewoodProfessional

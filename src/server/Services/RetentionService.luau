@@ -21,6 +21,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Inventory = require(script.Parent.Parent.Data.Inventory)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local AchievementService = require(script.Parent.AchievementService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
 local MetricsService = require(script.Parent.MetricsService)
@@ -91,6 +92,7 @@ function RetentionService.record(player: Player, kinds: { string }, key: string?
 		if reward then
 			InventoryService.refresh(player)
 		end
+		AchievementService.check(player) -- (work medals) Goal Getter: 10 weeks
 	end
 	send(player)
 end
