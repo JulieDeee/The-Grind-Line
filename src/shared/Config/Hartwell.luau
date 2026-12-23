@@ -64,7 +64,7 @@ Hartwell.LOOKS = {
 	BroomStd = { base = "Broom", tier = 1, texture = id(131326418493346) },
 	BroomPro = { base = "Broom", tier = 2, texture = id(79171161996338), stretch = V(1.35, 1, 1) }, -- + two braces
 	-- (Level 11) The Pro Litter Picker's two, made in Hartwell's colors (their own textures).
-	LitterPickerPro = { base = "LitterPicker", tier = 2, texture = id(100365161999683) }, -- + its rod
+	LitterPickerPro = { base = "LitterPicker", tier = 2, texture = id(138577732251557) }, -- + its rod
 	HoopBagPro = { base = "HoopBag", tier = 2, texture = id(91234981365098), stretch = V(1.2, 1.2, 1.2) },
 } :: { [string]: Look }
 
