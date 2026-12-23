@@ -1678,10 +1678,37 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 		end
 		eq(on, true, `the bandstand's place at {m.z}: on a buffet table's top`)
 	end
-	-- the four keep their approved pay and XP
+	-- the four keep their approved pay; (Executive Development, 2026-12-23) their XP is the
+	-- framework's for their measured times, 10% more for the added work's steps
 	for _, id in { "MarketRestock", "DryGoodsRun", "ShopParcels" } do
-		eq(Jobs[id].pay == 315 and Jobs[id].xp == 205, true, `{id}: $315 and 205 XP, as approved`)
+		local t = Jobs[id].estimatedSeconds
+		eq(Jobs[id].pay, 315, `{id}: $315, as approved`)
+		local xp = math.floor(70 * (t + 25) / 60 * 1.1 / 5 + 0.5) * 5
+		eq(Jobs[id].xp, xp, `{id}: the framework's XP for {t} s`)
 	end
+	eq(Jobs.DryGoodsRun.xp == 225 and Jobs.ShopParcels.xp == 225, true, "Dry Goods and Shop Parcels: 225 XP")
+	-- (Executive Development, 2026-12-23) never both versions of one route: once the bigger Level 12
+	-- job can ring for a player, its Level 11 version stops ringing for them
+	eq(Jobs.ProduceOrder.outgrownBy, "MarketRestock", "Fresh Produce Order grows into Market Restock")
+	eq(Jobs.KitchenIngredients.outgrownBy, "KitchenSupply", "Kitchen Ingredients grows into Kitchen Supply")
+	for id, job in Jobs do
+		if type(job) == "table" and job.outgrownBy then
+			local bigger = Jobs[job.outgrownBy]
+			local later = bigger ~= nil and bigger.unlockLevel > job.unlockLevel
+			eq(later, true, `{id}: its bigger version comes later`)
+			eq(bigger and bigger.outgrownBy, nil, `{id}: its bigger version isn't outgrown itself`)
+		end
+	end
+	local produce = Jobs.ProduceOrder
+	eq(Calls.outgrown(produce, { MarketRestock = true }), true, "Market Restock rings: no Produce Order")
+	eq(Calls.outgrown(produce, { KitchenSupply = true }), false, "only its own bigger version counts")
+	eq(Calls.outgrown(produce, {}), false, "with no Market Restock, Produce Order rings")
+	eq(Calls.outgrown(Jobs.MarketRestock, { MarketRestock = true }), false, "the bigger job itself rings")
+	local css = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	local leftOut = css:find("and not Calls.outgrown(job, open)", 1, true) ~= nil
+	eq(leftOut, true, "offersFor leaves an outgrown job out")
+	leftOut = css:find("if Calls.outgrown(Jobs[jobId], out) then", 1, true) ~= nil
+	eq(leftOut, true, "so does callableJobs")
 	eq(Jobs.MarketRestock.estimatedSeconds, 135, "Market Restock: its measured 135 s (nine places cap it)")
 	-- (2026-12-23) the five at the framework's pay for their measured times: $125 a minute; XP 70 a
 	-- minute counting 25 s for the call, 10% more for their steps; the main skill 50 a minute

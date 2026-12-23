@@ -177,6 +177,10 @@ export type JobDef = {
 	-- Studio dev panel's RingJob still rings it, to time it). Its pay and XP below are estimates
 	-- at Level 11's approved rate until then.
 	pending: boolean?,
+	-- (Executive Development, 2026-12-23) The bigger version of this job at a later level, on the
+	-- same route with added work. Once that one can ring for a player, this one stops ringing for them
+	-- (Config/Calls.outgrown): a player is never offered both.
+	outgrownBy: string?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
 	xp: number,
 	-- Professional skill experience for finishing it (Config/Skills): skill id -> amount. Separate
@@ -1292,7 +1296,7 @@ Jobs.DryGoodsRun = addWork(
 		done = "the delivery",
 		order = 31,
 		pay = 315,
-		xp = 205,
+		xp = 225, -- (2026-12-23) the framework's for 150 s with its steps; the $315 stays
 		skills = { Logistics = 125, CustomerService = 10 },
 		estimatedSeconds = 150,
 		pickupName = "Harvest Foods' counter",
@@ -1419,7 +1423,7 @@ Jobs.ShopParcels = addWork(
 		done = "the parcels",
 		order = 37,
 		pay = 315,
-		xp = 205,
+		xp = 225, -- (2026-12-23) the framework's for 150 s with its steps; the $315 stays
 		skills = { Logistics = 125, CustomerService = 10 },
 		estimatedSeconds = 150,
 		pickupName = "Junction Freight's pickup window",
@@ -1469,6 +1473,7 @@ Jobs.ProduceOrder = bikeDelivery({
 	skills = { Logistics = 125, CustomerService = 10 },
 	estimatedSeconds = 150,
 	pickupName = "Westbridge Produce's order pickup",
+	outgrownBy = "MarketRestock",
 })
 Jobs.KitchenIngredients = bikeDelivery({
 	id = "KitchenIngredients",
@@ -1481,6 +1486,7 @@ Jobs.KitchenIngredients = bikeDelivery({
 	skills = { Logistics = 40, CustomerService = 10 },
 	estimatedSeconds = 45,
 	pickupName = "Harvest Foods' will-call counter",
+	outgrownBy = "KitchenSupply",
 })
 Jobs.HardwareAutoService = bikeDelivery({
 	id = "HardwareAutoService",
