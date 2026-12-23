@@ -16846,7 +16846,6 @@ test("Closed work areas: every job's boxes sound, and its area opens on every en
 			end
 		end
 	end
-	local fs = require("@lune/fs")
 	local src = fs.readFile("src/server/Services/JobService.luau")
 	-- finish (finished, quit, timed out, cancelled) and dropFor (the worker leaving) open it first
 	local finish = string.match(src, "local function finish%(.-\nend\n") or ""
