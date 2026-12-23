@@ -34,6 +34,13 @@ local SIGN_LEAN = math.rad(14) -- each board from upright
 local CONE_HEIGHT = 2.3 -- studs (the Academy's cone, scaled to it if it's far off)
 local DOT_SIZE = 0.8
 local TAPE_WORDS_SEEN = 60 -- studs: the tape's lettering is drawn only this close
+-- (T&L's review, 2026-12-23) The markers stand on the ground under them: the dock aprons are
+-- sunken truck wells, their floor 3.2 below the boxes' y. A ray from just above the box's y (so it
+-- starts under the Spa's canopy) down past a well's floor, through nothing that moves or is drawn
+-- for a job; the box's y where it hits nothing.
+local GROUND_ABOVE = 1
+local GROUND_DOWN = 6
+local GROUND_SKIP = { "WorkZones", "WorkBarriers", "Vehicles", "DrivenVehicles", "JobMarkers" }
 
 local drawn: { [string]: Model } = {}
 local closed: { [string]: WorkBarriers.Area } = {}
@@ -93,6 +100,46 @@ local function cone(): Model
 	end
 	model.Name = "Cone"
 	return model
+end
+
+local function groundParams(): RaycastParams
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local skip: { Instance } = {}
+	for _, name in GROUND_SKIP do
+		local f = Workspace:FindFirstChild(name)
+		if f then
+			table.insert(skip, f)
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(skip, p.Character)
+		end
+	end
+	params.FilterDescendantsInstances = skip
+	return params
+end
+
+-- The ground under a marker's spot, and which way it faces (up where nothing is hit).
+type Ground = (p: { x: number, y: number, z: number }) -> (Vector3, Vector3)
+local function groundFinder(): Ground
+	local params = groundParams()
+	local seen: { [string]: { Vector3 } } = {}
+	return function(p)
+		local key = `{math.floor(p.x * 100 + 0.5)},{math.floor(p.z * 100 + 0.5)}`
+		local known = seen[key]
+		if not known then
+			local from = Vector3.new(p.x, p.y + GROUND_ABOVE, p.z)
+			local hit = Workspace:Raycast(from, Vector3.new(0, -GROUND_DOWN, 0), params)
+			known = if hit
+				then { Vector3.new(p.x, hit.Position.Y, p.z), hit.Normal }
+				else { Vector3.new(p.x, p.y, p.z), Vector3.yAxis }
+			seen[key] = known
+		end
+		return known[1], known[2]
+	end
 end
 
 -- The model standing on the ground at `at`, facing `facing`.
@@ -192,37 +239,49 @@ local function draw(key: string, area: WorkBarriers.Area)
 	model.Name = key
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local cones, tape = WorkZone.layout(area.boxes, WorkArea.MARKERS_IN)
-	-- the tape runs between the cones' tops
+	local ground = groundFinder()
+	-- the tape runs between the cones' tops, each cone on the ground under it
 	local sample = cone()
 	local _, size = sample:GetBoundingBox()
-	local top = math.max(1, size.Y * 0.85)
+	local up = Vector3.new(0, math.max(1, size.Y * 0.85), 0)
 	sample:Destroy()
 	for i, p in cones do
 		local c = cone()
 		c.Name = `Cone{i}`
-		stand(c, Vector3.new(p.x, p.y, p.z), Vector3.new(0, 0, -1))
+		stand(c, (ground(p)), Vector3.new(0, 0, -1))
 		c.Parent = model
 	end
 	for _, t in tape do
-		tapeStrip(model, Vector3.new(t.a.x, t.a.y + top, t.a.z), Vector3.new(t.b.x, t.b.y + top, t.b.z))
+		tapeStrip(model, ground(t.a) + up, ground(t.b) + up)
 	end
 	for i, p in WorkZone.dots(tape) do
+		local at, normal = ground(p)
+		-- flat on the ground, a ramp's too: the disc's axis (its X) along the ground's normal
+		local side = if math.abs(normal.Z) < 0.9 then Vector3.zAxis else Vector3.xAxis
+		local across = (side - normal * normal:Dot(side)).Unit
 		local dot = Instance.new("Part")
 		dot.Name = `Dot{i}`
 		dot.Shape = Enum.PartType.Cylinder
 		dot.Size = Vector3.new(0.06, DOT_SIZE, DOT_SIZE)
-		dot.CFrame = CFrame.new(p.x, p.y + 0.04, p.z) * CFrame.Angles(0, 0, math.rad(90))
+		dot.CFrame = CFrame.fromMatrix(at + normal * 0.04, normal, across)
 		dot.Color = TAPE_YELLOW
 		dot.Material = Enum.Material.SmoothPlastic
 		dot.CastShadow = false
 		still(dot)
 		dot.Parent = model
 	end
-	local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, area.sign)
-	if sign then
-		local out = Vector3.new(sign.facing.x, 0, sign.facing.z)
-		-- a stud inside the tape, so the tape runs in front of it
-		signBoard(model, Vector3.new(sign.at.x, sign.at.y, sign.at.z) - out, out)
+	local signs = { { side = area.sign or "S" } :: WorkBarriers.SignAt }
+	for _, more in area.moreSigns or {} do
+		table.insert(signs, more)
+	end
+	for _, s in signs do
+		local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, s.side, s.along)
+		if sign then
+			local out = Vector3.new(sign.facing.x, 0, sign.facing.z)
+			-- a stud inside the tape, so the tape runs in front of it
+			local at = Vector3.new(sign.at.x, sign.at.y, sign.at.z) - out
+			signBoard(model, (ground({ x = at.X, y = at.Y, z = at.Z })), out)
+		end
 	end
 	model.Parent = zoneFolder()
 	drawn[key] = model

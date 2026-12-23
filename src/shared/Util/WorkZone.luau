@@ -166,9 +166,10 @@ local FACING = {
 	W = { x = -1, z = 0 },
 } :: { [Side]: { x: number, z: number } }
 
--- The sign: on the tape line in the middle of the first box's `side`, facing out that way (where
--- the vehicles come from).
-function WorkZone.sign(boxes: { Box }, by: number, side: Side?): Sign?
+-- The sign: on the tape line of the first box's `side`, facing out that way (where the vehicles
+-- come from). In the middle of that side, or at `along` on it (its x for N and S, its z for E and W),
+-- kept on the tape line.
+function WorkZone.sign(boxes: { Box }, by: number, side: Side?, along: number?): Sign?
 	local box = boxes[1]
 	if not box then
 		return nil
@@ -176,6 +177,13 @@ function WorkZone.sign(boxes: { Box }, by: number, side: Side?): Sign?
 	local s: Side = side or "S"
 	local r = WorkZone.inset(box, by)
 	local mx, mz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
+	if along then
+		if s == "N" or s == "S" then
+			mx = math.clamp(along, r.x0, r.x1)
+		else
+			mz = math.clamp(along, r.z0, r.z1)
+		end
+	end
 	local at = if s == "N"
 		then { x = mx, y = box.y, z = r.z0 }
 		elseif s == "S" then { x = mx, y = box.y, z = r.z1 }

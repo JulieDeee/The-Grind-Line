@@ -16097,6 +16097,9 @@ test("Closed work areas: cones, tape, dots and sign stand 3 in, round the outsid
 	local sign = WorkZone.sign(one, WorkArea.MARKERS_IN, "E") :: any
 	eq(`{sign.at.x} {sign.at.z} {sign.facing.x} {sign.facing.z}`, "37 15 1 0", "the east side, facing out")
 	eq((WorkZone.sign(one, WorkArea.MARKERS_IN) :: any).at.z, 27, "the south side if not given")
+	local placed = WorkZone.sign(one, WorkArea.MARKERS_IN, "S", 30) :: any
+	eq(`{placed.at.x} {placed.at.z}`, "30 27", "at a given place on its side")
+	eq((WorkZone.sign(one, WorkArea.MARKERS_IN, "S", 90) :: any).at.x, 37, "kept on the tape line")
 	-- two boxes side by side (an L): no tape across where the work goes on, none inside either
 	local two = { one[1], { x0 = 40, x1 = 60, z0 = 0, z1 = 10, y = 0.2 } }
 	local _, joined = WorkZone.layout(two, WorkArea.MARKERS_IN)
@@ -16161,6 +16164,11 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 	eq(#(WorkBarriers.BY_JOB.JunctionTruckCourtCleanup.behind :: any), 2, "the well and the south strip")
 	eq((WorkBarriers.BY_JOB.SpaPayLaneWash.refuses :: any)[1], "SpaCars", "the Spa takes no cars")
 	eq((WorkBarriers.BY_JOB.JunctionRearLaneCleanup.refuses :: any)[1], "CourierLane")
+	-- (T&L) a second sign on the rear lane, facing the courier lane where vans come in
+	local rear = WorkBarriers.BY_JOB.JunctionRearLaneCleanup
+	local more = (rear.moreSigns :: any)[1]
+	local seen = WorkZone.sign(rear.boxes, WorkArea.MARKERS_IN, more.side, more.along) :: any
+	eq(`{seen.at.x} {seen.at.z} {seen.facing.z}`, "-216.5 -863 1", "the rear lane's sign to the courier lane")
 end)
 
 test("Closed work areas: every job's boxes sound, and its area opens on every end", function()
@@ -16184,6 +16192,9 @@ test("Closed work areas: every job's boxes sound, and its area opens on every en
 	eq(string.find(src, "closeArea(player, job, site)", 1, true) ~= nil, true, "closed as the work starts")
 	local zone = fs.readFile("src/server/Services/WorkZoneService.luau")
 	eq(string.find(zone, "PlayerRemoving", 1, true) ~= nil, true, "and if the owner leaves, as a backstop")
+	-- (T&L's review) the markers stand on the ground under them, the truck wells' floor too
+	eq(string.find(zone, "Workspace:Raycast(from", 1, true) ~= nil, true, "each marker finds its ground")
+	eq(string.find(zone, "stand(c, (ground(p))", 1, true) ~= nil, true, "the cones on it")
 end)
 
 -- The Achievements tab, a medal's page and a player's card (Julie approved the look, 2026-12-22) --

@@ -19,10 +19,18 @@
 --     open, and whoever is on it as the area closes may drive out through.
 --   sign: the side the sign stands on, where vehicles come from (N: -Z, S: +Z, E: +X, W: -X;
 --     the south side if not given).
+--   moreSigns: other signs, each on a `side`, at `along` on it (its x for N and S, its z for E and
+--     W), where vehicles also come in (T&L, 2026-12-23: Junction's rear lane, from the courier lane).
 --   refuses: the bookings turned away while it's closed (WorkZoneService.refuses): "Docks" (a truck
 --     at a dock it cuts off), "CourierLane" (Junction's one-way courier lane, out only along the rear
 --     lane) and "SpaCars" (the pay lanes are the Spa's only way in). Nothing books yet: truck
---     deliveries and the academy's courses will.
+--     deliveries and the academy's courses will. When they do (T&L, 2026-12-23), both ways round:
+--     don't offer a wash or cleanup while anyone's running or ringing job has a stop, counter or
+--     work site in its boxes or behind; don't offer a job needing vehicle access there while the
+--     area is closed or its wash is ringing or accepted; and if two still cross, the delivery keeps
+--     its job and the closed time is added to its targetSeconds, so it never fails for a closure.
+--     Today no stop is in any area; the one behind one (Junction's pickup window, in the courier
+--     lane) stays reachable from Commerce Way.
 -- Never closed together (one lock each: the jobs' shared ground): D1 with D2, the two truck-parking
 -- halves, any two of Junction's three.
 --
@@ -32,7 +40,14 @@ local WorkBarriers = {}
 
 export type Box = { x0: number, x1: number, z0: number, z1: number, y: number }
 export type Side = "N" | "S" | "E" | "W"
-export type Area = { boxes: { Box }, behind: { Box }?, sign: Side?, refuses: { string }? }
+export type SignAt = { side: Side, along: number? }
+export type Area = {
+	boxes: { Box },
+	behind: { Box }?,
+	sign: Side?,
+	moreSigns: { SignAt }?,
+	refuses: { string }?,
+}
 
 local function box(x0: number, x1: number, z0: number, z1: number): Box
 	return { x0 = x0, x1 = x1, z0 = z0, z1 = z1, y = 0.2 }
@@ -61,6 +76,8 @@ WorkBarriers.BY_JOB = {
 		boxes = { box(-388, -207, -878, -860) },
 		behind = { box(-226, -207, -860, -791) }, -- the courier lane
 		sign = "W",
+		-- and facing the courier lane, where vans come in (T&L, 2026-12-23)
+		moreSigns = { { side = "S", along = -216.5 } },
 		refuses = { "CourierLane" },
 	},
 	-- The Travel Center: trucks in from Gateway Drive, to the south
