@@ -872,7 +872,7 @@ function AchievementsView.page(
 		progressBar(kit, card, 2, p.fraction, 8)
 		kit.text("Min", {
 			Name = "Left",
-			Text = `{p.left} more to go`,
+			Text = `{MedalView.number(p.left)} more to go`,
 			TextColor3 = kit.color(kit.surface.inkMuted),
 			LayoutOrder = 3,
 			Parent = card,

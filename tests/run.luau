@@ -10694,6 +10694,10 @@ test("work medals (Julie, 2026-12-23): six on saved counts, past work counted, r
 	local view = fs.readFile("src/client/Phone/AchievementsView.luau")
 	eq(view:find("<b>{p.current} of {p.target}", 1, true), nil, "the tab's lines use them too")
 	eq(view:find("tostring(p.current)", 1, true), nil, "and the medal's page")
+	eq(view:find("{p.left} more to go", 1, true), nil, 'and "1,000 more to go"')
+	-- the drawn medal (until the pictures are in): "1000" smaller, so it stays inside the ring
+	local medal = fs.readFile("src/client/Controllers/Medal.luau")
+	eq(medal:find("if #a.emblem >= 4 then 0.23", 1, true) ~= nil, true, "four figures fit")
 	-- the server: after a job, after a finished week, and on joining with one notice
 	local service = fs.readFile("src/server/Services/AchievementService.luau")
 	local afterJob = service:find("local read = AchievementLogic.STATS[a.requirement.stat]", 1, true)
