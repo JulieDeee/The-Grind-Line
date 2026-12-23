@@ -186,8 +186,28 @@ function WorkBarrierService.close(key: string, boxes: { Box }, owner: Player?, b
 			part.CustomPhysicalProperties = PhysicalProperties.new(1, 0, 0, 100, 100) -- no grip, no bounce
 			part.Size = Vector3.new(p.sx, p.sy, p.sz)
 			part.CFrame = CFrame.new(p.x, p.y, p.z)
+			-- people on foot walk through, so their job's trail may too (as through a closed door)
+			local through = Instance.new("PathfindingModifier")
+			through.PassThrough = true
+			through.Parent = part
 			part.Parent = model
 		end
+		-- the ground inside costs the trail more (NavigationController), so anyone else's goes round
+		local ground = Instance.new("Part")
+		ground.Name = "Ground"
+		ground.Anchored = true
+		ground.CanCollide = false
+		ground.CanQuery = false
+		ground.CanTouch = false
+		ground.CastShadow = false
+		ground.Transparency = 1
+		ground.Size = Vector3.new(b.x1 - b.x0, WorkArea.HEIGHT + WorkArea.BELOW, b.z1 - b.z0)
+		ground.CFrame =
+			CFrame.new((b.x0 + b.x1) / 2, b.y + (WorkArea.HEIGHT - WorkArea.BELOW) / 2, (b.z0 + b.z1) / 2)
+		local cost = Instance.new("PathfindingModifier")
+		cost.Label = "WorkArea"
+		cost.Parent = ground
+		ground.Parent = model
 	end
 	local area: Area = {
 		boxes = table.clone(boxes),
