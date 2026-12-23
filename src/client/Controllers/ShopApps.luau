@@ -447,8 +447,27 @@ local VIEW_FROM = {
 	LitterPicker = Vector3.new(1, 0.35, 0.3),
 	HoopBag = Vector3.new(0.5, 0.35, 1),
 }
--- A long tool pictured standing up, its grip at the top, and longer than what's beside it.
-local STANDING = { LitterPicker = { turn = CFrame.Angles(math.rad(-65), 0, 0), grow = 1.5 } }
+-- A long tool in a kit, pictured standing up with its grip at the top: longer than what's beside it
+-- (`grow`), moved by `at` and closer to the next tool by `overlap`, so the kit fills its picture.
+-- The camera stands `near` (0.85 for other kits) and looks `drop` below the middle.
+type Standing = {
+	turn: CFrame,
+	grow: number,
+	at: Vector3,
+	overlap: number,
+	near: number,
+	drop: number,
+}
+local STANDING: { [string]: Standing } = {
+	LitterPicker = {
+		turn = CFrame.Angles(0, math.pi, 0) * CFrame.Angles(math.rad(-75), 0, 0),
+		grow = 1.25,
+		at = Vector3.new(0, 0.2, 0.6),
+		overlap = 1.05,
+		near = 0.72,
+		drop = 0.1,
+	},
+}
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
 
 local function viewFrom(name: string): Vector3
@@ -456,7 +475,7 @@ local function viewFrom(name: string): Vector3
 	return (VIEW_FROM[if tool then tool.base else name] or Vector3.new(1, 0.6, 1)).Unit
 end
 
-local function standing(name: string): { turn: CFrame, grow: number }?
+local function standing(name: string): Standing?
 	local tool = Hartwell.LOOKS[name]
 	return tool and STANDING[tool.base]
 end
@@ -677,6 +696,7 @@ local function picture(
 		else
 			-- A kit: its tools in a row, each turned so its good side faces the camera.
 			local x = 0
+			local near, drop = 0.85, 0
 			local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
 			for _, entry in found do
 				local copy = toolCopy(entry.name, entry.prop)
@@ -686,16 +706,21 @@ local function picture(
 				local pose = CFrame.Angles(0, turn, 0) * (if up then up.turn else CFrame.identity)
 				copy:PivotTo(pose)
 				local a, b = worldBox(copy)
-				copy:PivotTo(CFrame.new(x - a.X + 0.15, -(a.Y + b.Y) / 2, -(a.Z + b.Z) / 2) * pose)
+				local at = Vector3.new(x - a.X + 0.15, -(a.Y + b.Y) / 2, -(a.Z + b.Z) / 2)
+				copy:PivotTo(CFrame.new(if up then at + up.at else at) * pose)
 				x += (b.X - a.X) + 0.3
+				if up then
+					x -= up.overlap
+					near, drop = up.near, up.drop
+				end
 				copy.Parent = view
 				local a2, b2 = worldBox(copy)
 				low, high = low:Min(a2), high:Max(b2)
 			end
-			local middle = (low + high) / 2
+			local middle = (low + high) / 2 - Vector3.new(0, drop, 0)
 			local radius = (high - low).Magnitude / 2
 			camera.CFrame =
-				CFrame.lookAt(middle + KIT_VIEW * (radius / math.sin(math.rad(15)) * 0.85), middle)
+				CFrame.lookAt(middle + KIT_VIEW * (radius / math.sin(math.rad(15)) * near), middle)
 		end
 		camera.Parent = view
 		view.CurrentCamera = camera

@@ -182,67 +182,34 @@ Groceries.ORDERS = {
 	-- each (T&L: one a stop, at most 4 units on a bike), from a Westbridge counter to another
 	-- business's front counter. World's spots; T&L checked every ride (2026-12-20). Junction's leave from
 	-- the parcel counter's COLLECT station, as T&L asked for new pickups there.
-	ProduceOrder = { -- Mr. Ortiz: Fresh Produce Order
-		at = { -511, 0.8, -475.5 },
-		shelf = { -511, 4.25, -480.4 },
+	-- (Julie, "yes use the plan", 2026-12-23) Fresh Produce Order and Kitchen Ingredients are
+	-- retired: their routes stay with Level 12's Produce Round and Kitchen Supply. Six of the others
+	-- go out on Mr. Hayes's two rounds (Config/Deliveries), from the parcel counter's COLLECT station,
+	-- picking up Mr. Sawyer's boxes at his checkout on the way.
+	MotorRowParcelRound = {
+		at = { -235.25, 0.8, -804.5 },
+		shelf = { -235.25, 4.6, -806.75 },
 		carry = "HartwellBox",
 		scale = 1.3,
-		slots = 3,
-		drops = { { name = "Maple Market's counter", counter = Groceries.COUNTER } },
+		slots = 6,
+		slotName = "route",
 	},
-	KitchenIngredients = { -- Mrs. Becker: Kitchen Ingredients
-		at = { -541, 0.8, -586.3 },
-		shelf = { -541, 4, -590.8 },
+	WestParcelRound = {
+		at = { -235.25, 0.8, -804.5 },
+		shelf = { -235.25, 4.6, -806.75 },
 		carry = "HartwellBox",
 		scale = 1.3,
-		slots = 3,
-		drops = { { name = "The Copper Spoon's lobby desk", at = { -523.5, 0.8, -704 } } },
+		slots = 6,
+		slotName = "route",
 	},
-	HardwareAutoService = { -- Mr. Sawyer: Hardware Order: Auto Service
+	-- Mr. Sawyer's boxed orders, waiting at Sawyer Lumber's checkout (a pickup on the way)
+	SawyerCheckout = {
 		at = { -497, 0.8, -817 },
 		carry = "HartwellBox",
 		scale = 1.3,
-		slots = 3,
-		drops = { { name = "Westbridge Auto Service's check-in", at = { 279, 0.8, -685.8 } } },
-	},
-	AcademySupplies = { -- Mr. Sawyer: Maintenance Supplies: Academy
-		at = { -497, 0.8, -817 },
-		carry = "HartwellBox",
-		scale = 1.3,
-		slots = 3,
-		drops = { { name = "the T&L Academy's enrollment counter", at = { -658.25, 0.8, -860.25 } } },
-	},
-	ParcelEconomy = { -- Mr. Hayes: Parcel: Economy Motors
-		at = { -235.25, 0.8, -804.5 },
-		shelf = { -235.25, 4.6, -806.75 },
-		carry = "HartwellBox",
-		scale = 1.3,
-		slots = 3,
-		drops = { { name = "Economy Motors' welcome desk", at = { 347.4, 0.8, -576 } } },
-	},
-	ParcelPremier = { -- Mr. Hayes: Parcel: Premier Automotive
-		at = { -235.25, 0.8, -804.5 },
-		shelf = { -235.25, 4.6, -806.75 },
-		carry = "HartwellBox",
-		scale = 1.3,
-		slots = 3,
-		drops = { { name = "Premier Automotive's reception", at = { 269.3, 0.8, -556.5 } } },
-	},
-	OfficeParcel = { -- Mr. Hayes: Office Parcel: Town Hall
-		at = { -235.25, 0.8, -804.5 },
-		shelf = { -235.25, 4.6, -806.75 },
-		carry = "HartwellBox",
-		scale = 1.3,
-		slots = 3,
-		drops = { { name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } } },
-	},
-	EventSupplies = { -- Mr. Hayes: Event Supplies: Lakeside
-		at = { -235.25, 0.8, -804.5 },
-		shelf = { -235.25, 4.6, -806.75 },
-		carry = "HartwellBox",
-		scale = 1.3,
-		slots = 3,
-		drops = { { name = "Lakeside Event Rentals' reception", at = { -271, 0.8, -697.7 } } },
+		slots = 1,
+		slotName = "route",
+		pickupName = "Sawyer Lumber's checkout",
 	},
 	AcademyDocuments = { -- Mrs. Bennett: Documents: T&L Academy
 		at = { -142.5, 2.6, -478.15 },

@@ -299,6 +299,68 @@ Deliveries.LIST = {
 			},
 		},
 	},
+	-- (Level 11, combined jobs: Executive Development 2026-12-23, "the ten bicycle deliveries as a
+	-- few rounds, each with three or four stops, at least 70 s of real work, and fixed pay so riding
+	-- further never pays more"; Julie, "yes use the plan") Six of the ten bicycle deliveries, on two
+	-- rounds of three packages, each package from its own counter to its approved destination, in
+	-- the best order.
+	-- Priced by the pay and XP framework (docs/gameplay/PAY_XP_FRAMEWORK.md) from the path sums: the
+	-- straight line × 1.15 at the bike's 26 studs a second, 3 s at the start, 8 s at each counter
+	-- after (the model that gives Level 12's rounds 72 and 74 s, measured at 68 to 77). Three or more
+	-- stops and a cargo route: +20% XP. All `pending` until measured in Studio.
+	{
+		-- Mr. Hayes's parcels for Economy Motors and Premier Automotive, and Mr. Sawyer's fittings for
+		-- Westbridge Auto Service, collected at his checkout on the way: about 91 s, so 90
+		id = "MotorRowParcelRound",
+		caller = "Hayes",
+		pickups = { "MotorRowParcelRound", "SawyerCheckout" },
+		categories = { "Hardware", "Parcel" },
+		pickupFor = { Hardware = "SawyerCheckout", Parcel = "MotorRowParcelRound" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{ name = "Westbridge Auto Service's check-in", at = { 279, 0.8, -685.8 } },
+			{ name = "Economy Motors' welcome desk", at = { 347.4, 0.8, -576 } },
+			{ name = "Premier Automotive's reception", at = { 269.3, 0.8, -556.5 } },
+		},
+		sizes = {
+			{
+				level = 11,
+				packages = 3,
+				pay = 190,
+				xp = 160,
+				skills = { Logistics = 75, CustomerService = 10 },
+				estimatedSeconds = 90,
+			},
+		},
+	},
+	{
+		-- Mr. Hayes's office parcel for Town Hall and event supplies for Lakeside, and Mr. Sawyer's
+		-- maintenance supplies for the T&L Academy, collected at his checkout on the way: about 80 s,
+		-- so 75
+		id = "WestParcelRound",
+		caller = "Hayes",
+		pickups = { "WestParcelRound", "SawyerCheckout" },
+		categories = { "Parcel", "Parcel", "Hardware" },
+		pickupFor = { Parcel = "WestParcelRound", Hardware = "SawyerCheckout" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
+			{ name = "Lakeside Event Rentals' reception", at = { -271, 0.8, -697.7 } },
+			{ name = "the T&L Academy's enrollment counter", at = { -658.25, 0.8, -860.25 } },
+		},
+		sizes = {
+			{
+				level = 11,
+				packages = 3,
+				pay = 155,
+				xp = 140,
+				skills = { Logistics = 65, CustomerService = 10 },
+				estimatedSeconds = 75,
+			},
+		},
+	},
 } :: { Route }
 
 Deliveries.byId = {} :: { [string]: Route }

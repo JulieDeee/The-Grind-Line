@@ -139,9 +139,9 @@ function Calls.belowWindow(offerLevel: number, playerLevel: number): boolean
 end
 
 -- (Executive Development, 2026-12-23) A job with a bigger version at a later level (Jobs'
--- `outgrownBy`: Fresh Produce Order and Market Restock, Kitchen Ingredients and Kitchen Supply) stops
--- ringing once the bigger one can ring for the player, so nobody is offered both versions of one
--- route. `open`: the jobs a customer would call this player about now (CallService.callableJobs).
+-- `outgrownBy`) stops ringing once the bigger one can ring for the player, so nobody is offered both
+-- versions of one route. (Its first two, Fresh Produce Order and Kitchen Ingredients, are retired:
+-- Julie, "yes use the plan", 2026-12-23.) `open`: the jobs a customer would call this player about now (CallService.callableJobs).
 function Calls.outgrown(job: any, open: { [string]: boolean }): boolean
 	return type(job) == "table" and job.outgrownBy ~= nil and open[job.outgrownBy] == true
 end

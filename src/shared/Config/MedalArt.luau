@@ -15,11 +15,77 @@
 -- sunburst, scalloped). A locked medal shows its grey copy with the lock on top; without a grey
 -- copy it shows the drawn locked medal.
 --
--- Nothing goes in here until Julie has chosen the final pictures and they are uploaded.
+-- Uploaded 2026-12-23: the 16 medals in the game. Julie's other 27 wait in assets/Medals until their
+-- achievements are built.
 -- No requires and no Roblox APIs (Lune tests check every id is a real achievement).
 
 export type Art = { image: string, locked: string? }
 
-local MedalArt: { [string]: Art } = {}
+local MedalArt: { [string]: Art } = {
+	RunFirstSteps = {
+		image = "rbxassetid://97190046886218",
+		locked = "rbxassetid://120206064477037",
+	},
+	RunNeighborhoodRunner = {
+		image = "rbxassetid://103789674457025",
+		locked = "rbxassetid://70761992791378",
+	},
+	RunDedicatedRunner = {
+		image = "rbxassetid://76205708320376",
+		locked = "rbxassetid://124588179383407",
+	},
+	RunMaplewoodAthlete = {
+		image = "rbxassetid://73391224044858",
+		locked = "rbxassetid://126095338528774",
+	},
+	RunClubChampion = {
+		image = "rbxassetid://124801336965770",
+		locked = "rbxassetid://99567585225268",
+	},
+	RunMaplewoodLegend = {
+		image = "rbxassetid://82918429273844",
+		locked = "rbxassetid://135994246550145",
+	},
+	RunEliteAthlete = {
+		image = "rbxassetid://111922279855143",
+		locked = "rbxassetid://133309771741386",
+	},
+	CareerSkilled = {
+		image = "rbxassetid://98493350221690",
+		locked = "rbxassetid://78207228058582",
+	},
+	CareerExpert = {
+		image = "rbxassetid://86540014134782",
+		locked = "rbxassetid://138155027340067",
+	},
+	CareerCertified = {
+		image = "rbxassetid://105971502429932",
+		locked = "rbxassetid://127656608130707",
+	},
+	CareerMasterOfAll = {
+		image = "rbxassetid://139962857896272",
+		locked = "rbxassetid://131043088113724",
+	},
+	CommunityRunningMates = {
+		image = "rbxassetid://76389842489728",
+		locked = "rbxassetid://107548743229722",
+	},
+	CommunityRegular = {
+		image = "rbxassetid://74428946113856",
+		locked = "rbxassetid://104147182317791",
+	},
+	CommunityGoodNeighbor = {
+		image = "rbxassetid://138621441830053",
+		locked = "rbxassetid://89319455208403",
+	},
+	MaplewoodProfessional = {
+		image = "rbxassetid://86576523634426",
+		locked = "rbxassetid://119304052876080",
+	},
+	KnownAroundWestbridge = {
+		image = "rbxassetid://137279904989473",
+		locked = "rbxassetid://80637086325482",
+	},
+}
 
 return MedalArt

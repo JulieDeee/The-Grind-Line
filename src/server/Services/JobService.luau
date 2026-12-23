@@ -293,21 +293,43 @@ local function groundAt(x: number, z: number): number
 	return if hit then hit.Position.Y else 0
 end
 
+-- (Level 11, combined jobs) A step worked at a neighbouring place (Config/Jobs Step `from`): the
+-- kind of site that place is, by the step's tool. Each place seen is remembered with its kind.
+local FROM_KIND: { [string]: string } = {
+	Blower = "LeafBlowing",
+	Broom = "FloorSweeping",
+	Washer = "WindowCleaning",
+	Squeegee = "WindowCleaning",
+	PressureWasher = "PressureWashing",
+}
+local fromKind: { [string]: string } = {}
+
 -- (Level 11) The job a job works like (Config/Jobs `like`): how its sites are found and its
--- special rules. Maplewood's jobs work like themselves.
+-- special rules. Maplewood's jobs work like themselves; a step's place, like its kind.
 local function worksLike(jobId: string): string
 	local def = Jobs[jobId]
-	return if def and def.like then def.like else jobId
+	return if def and def.like then def.like else fromKind[jobId] or jobId
 end
 
 -- Every customer and job of theirs that works like `base`: Maplewood's own job, and Westbridge's
--- commercial versions of it.
+-- commercial versions of it. (Level 11) Also the places their jobs' steps are worked at (`from`),
+-- each a site of its own kind, which the step lays its spots out at.
 local function customersFor(base: string): { { npc: NPCs.NPCDef, jobId: string } }
 	local out = {}
 	for _, npc in NPCs do
+		local seen = {}
 		for _, jobId in npc.jobs do
 			if worksLike(jobId) == base then
 				table.insert(out, { npc = npc, jobId = jobId })
+			end
+			local def = Jobs[jobId]
+			for _, step in if def then def.steps else {} do
+				local place = step.from
+				if place and FROM_KIND[step.tool] == base and not seen[place] then
+					seen[place] = true
+					fromKind[place] = base
+					table.insert(out, { npc = npc, jobId = place })
+				end
 			end
 		end
 	end
@@ -1659,11 +1681,38 @@ local function takePiece(job: Job, index: number)
 	end
 end
 
+-- (Level 11, combined jobs) The site a job's step is worked at: the neighbouring place the step
+-- names (Config/Jobs `from`), else the job's own. The job holds only its own site's work area: a
+-- step's place is the same ground, or one no other job uses (a test checks).
+local function stepSite(job: Job, s: number): Site?
+	local own = sites[job.siteId]
+	local def = Jobs[job.jobId]
+	local step = def and def.steps[s]
+	if own and step and step.from then
+		return sites[siteByAddress[`{own.address}|{step.from}`] or ""] or own
+	end
+	return own
+end
+
+-- The piles a job's leaves are blown into: its own site's, or those of the place a step of it is
+-- worked at.
+local function pilesOf(job: Job): { Vector3 }?
+	local def = Jobs[job.jobId]
+	for s in if def then def.steps else {} do
+		local at = stepSite(job, s)
+		if at and at.piles and #at.piles > 0 then
+			return at.piles
+		end
+	end
+	local own = sites[job.siteId]
+	return own and own.piles
+end
+
 -- Paper lawn bags where the piles were, once the leaves are done: everyone sees them, and they
 -- go after a while.
 local BAGS_STAY = 90
-local function bagLeaves(site: Site)
-	for i, pile in site.piles or {} do
+local function bagLeaves(piles: { Vector3 }?)
+	for i, pile in piles or {} do
 		for n = 1, 2 do
 			local side = Vector3.new(if n == 1 then -0.9 else 0.9, 0, (i % 2) * 0.4 - 0.2)
 			local at = CFrame.new(pile + side) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
@@ -2748,13 +2797,14 @@ local function startWork(job: Job, site: Site)
 	for s, step in def.steps do
 		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
 		local positions: { Vector3 }, faces: { Vector3 }
+		local at = stepSite(job, s) or site -- (Level 11) a step worked at a neighbouring place
 		if same then
 			positions = table.move(job.spots, same.first, same.last, 1, {})
 			faces = table.move(job.normals, same.first, same.last, 1, {})
 		elseif step.surface == "Car" then
 			positions, faces = layoutCarSpots(site, step, job.carModels)
 		elseif step.surface == "Window" then
-			positions, faces = layoutWindowSpots(site, step)
+			positions, faces = layoutWindowSpots(at, step)
 		elseif step.surface == "Fence" then
 			local pieces
 			positions, faces, pieces = layoutFenceSpots(site)
@@ -2794,11 +2844,11 @@ local function startWork(job: Job, site: Site)
 			end
 			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Furniture" then
-			positions = layoutFurnitureSpots(site, step)
+			positions = layoutFurnitureSpots(at, step)
 			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Yard" or step.surface == "Room" or step.surface == "Paving" then
 			-- on the ground (a room: on the floor), not under what stands there
-			positions = layoutYardSpots(site, step)
+			positions = layoutYardSpots(at, step)
 			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Route" then
 			positions = {}
@@ -2820,7 +2870,7 @@ local function startWork(job: Job, site: Site)
 			end
 			faces = table.create(#positions, Vector3.yAxis)
 		else
-			positions = layoutSpots(site, step)
+			positions = layoutSpots(at, step)
 			faces = table.create(#positions, Vector3.yAxis)
 		end
 		local first = #job.spots + 1
@@ -2961,7 +3011,7 @@ end
 -- DIRT_NEAR), so a big floor like Junction's hall never leaves the player looking for the work.
 local DIRT_FAR, DIRT_NEAR = 24, 16
 local function farDirt(player: Player, job: Job): number?
-	local site = sites[job.siteId]
+	local site = stepSite(job, job.step) -- (Level 11) the floor of the step being worked
 	local range = job.steps[job.step]
 	-- (2026-12-20) and a detail's next car, once the cars near the player are done
 	local detail = job.carModels ~= nil and #job.carModels > 1
@@ -3173,7 +3223,7 @@ local function workInfo(job: Job)
 		normals = job.normals,
 		steps = job.steps,
 		cleared = cleared,
-		piles = sites[job.siteId] and sites[job.siteId].piles,
+		piles = pilesOf(job),
 		boards = job.boards,
 		-- (Milestone 7A) a route's counter stops (spot indices): nothing is left there
 		pickups = if job.pickupAt then pickupList(job) else nil,
@@ -3270,8 +3320,8 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 		end
 		kept[job.siteId] = done
 	end
-	if job.phase == "Working" and finished and sites[job.siteId] and sites[job.siteId].piles then
-		bagLeaves(sites[job.siteId])
+	if job.phase == "Working" and finished then
+		bagLeaves(pilesOf(job))
 	end
 	if job.phase == "Working" then
 		Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, finished)

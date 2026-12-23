@@ -255,6 +255,67 @@ in the device emulator, upright and turned where the phone allows it.
 - Text is legible on charcoal.
 - The phone's first open on a new save, and on an existing save at Level 11.
 
+**Department 12's own Play (main e9c3613, 475 tests; 2026-12-23), so QA's time goes where it
+didn't look:**
+- **Checked by Department 12, re-checked by QA with the fit check:** every app held sideways; upright
+  the home screen, Shopping, product pages, Phone Studio, Community's three tabs, a medal's page and
+  incoming calls; five cash purchases, each charged once; calls while driving, on the bicycle,
+  declined and answered.
+- **Not checked yet, QA's first:**
+  - Skills, Maps, Contacts, Garage and Messages, upright, at both sizes;
+  - a medal's page on the iPhone 7;
+  - speed: the frame rate opening and closing each app, timed with Studio in front at 60 fps
+    (Department 12's Play ran at about 5 fps in the background).
+- **New behaviour:**
+  - the medal notice moves beside Ride while driving;
+  - it waits while the full-screen phone, or a small phone's side buttons, are in its place, and
+    shows when the phone goes down;
+  - Shopping redraws when Bigger phone or Smaller is tapped with it open.
+- **Fixed after Department 12's iPhone 7 pass, so QA looks at them again:**
+  - On both sizes (each seen only on the iPhone 17 Pro, or only in part):
+    1. Shopping's Clothing and Accessories cards: the lighter shelf has no join line.
+    2. A product's page and its confirm sheet: the stripe under the picture stays inside the
+       round corners.
+    3. With Shopping's card list open, Bigger phone and then Smaller: the cards re-arrange at once,
+       both ways.
+    4. With the small phone up and a bike owned, the medal notice waits, then shows when the phone
+       goes down.
+  - On the iPhone 7: the Wallet's rows (the time and AM/PM on one line) and "Next step ›" on the
+    job card.
+  - Already seen on the iPhone 7 after their fixes, so they're covered by the fit check only:
+    clothing outlines, wallpaper names on two lines, Fitness rows, the "Show: All" and Skills
+    arrows, and the medal notice beside Ride.
+- **Julie's pictures and the new items (Executive Development, 2026-12-23), on both sizes, as each
+  reaches Studio:**
+  - **The 16 medals, in colour and in grey** (Config/MedalArt):
+    - each earned medal in colour and each locked one in grey with the lock on top, in the tab,
+      on its page, in the notice and on a player's card;
+    - none cut to a circle;
+    - none with a white or dark box around it;
+    - a medal without a picture still shows the drawn one.
+  - **Julie's six Shopping pictures** (Shop/ShopArt: Equipment, Vehicle, Clothing, Accessory,
+    Furniture, Phone Studio):
+    - all six in together, with no category left on its emoji;
+    - each tile shows its products in view, wide or narrow, upright and sideways;
+    - the tile's colours fill it while the picture loads.
+  - **The event cards and their pages** (Config/Events: Maplewood Running Club, Westbridge Running
+    Club, Evening Social):
+    - the card's picture or icon, the name, the time, and the countdown;
+    - the page's text fits, and its buttons are at least 44 px;
+    - the Westbridge run's banner at the Commons arch.
+  - **The Pro Push Broom and the Pro Litter Picker** ($700 each; Config/Items):
+    - Shopping's picture, the price with the cash icon, and "Coming soon" while not on sale;
+    - when on sale, a cash test buy is charged once;
+    - the held look in the hand on foot, and none while riding or driving;
+    - the reach in a job: the broom 2.3 on Dust, the picker 3.2 on Trash.
+- **Expected, not faults:** medals and category pictures are drawn; events have no photo; the two
+  Level 11 pro tools say "Coming soon". The pictures wait on two shared folders.
+- **Studio can't cover, so they're Julie's check on Grind Line Test:**
+  - an existing player's save: every Studio Play starts a new one;
+  - a real phone.
+- **A second player's view of the medals on a player card:** a two-client item, with the trial in
+  section 3. If the tools can't drive two clients, it's reported as unchecked.
+
 **Needs first or together:** Gameplay's a11333a set with Util/MedalView, and Config/Items at main's
 version. If they aren't in Studio when the phone is, the phone's check waits for them.
 

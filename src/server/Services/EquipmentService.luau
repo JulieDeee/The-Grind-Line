@@ -113,6 +113,16 @@ local function weldAll(model: Model, base: BasePart, to: BasePart, movable: bool
 	weld.Parent = base
 end
 
+-- Welds one part to another where it is.
+local function weldTo(p: BasePart, to: BasePart, name: string?)
+	local weld = Instance.new("Weld")
+	weld.Name = name or "Weld"
+	weld.Part0 = to
+	weld.Part1 = p
+	weld.C0 = to.CFrame:ToObjectSpace(p.CFrame)
+	weld.Parent = p
+end
+
 -- A point on `holder` at the world position `at`, for a hand to hold.
 local function gripPoint(holder: BasePart, name: string, at: Vector3): Attachment
 	local attachment = Instance.new("Attachment")
@@ -698,41 +708,130 @@ local function trashBag(model: Model, root: BasePart, humanoid: Humanoid)
 	)
 end
 
--- The Pro Litter Picker: the hoop bag in the left hand, held open at the side, and the grabber in
--- the right, reaching down and forward to the ground. False if its meshes won't load (the plain bag
--- is carried instead).
+-- The Pro Litter Picker: the hoop bag hanging open from the left hand, and the grabber in the right,
+-- reaching down and forward to the ground. False if its meshes won't load (the plain bag is carried
+-- instead).
+-- Both are fixed to the hands themselves, their handles through the fists, so they stay in the hands
+-- on every body, standing and walking; the arms are then posed so the grabber's jaws meet the ground
+-- and the bag hangs level, clear of the leg.
+local HOOP_SCALE = 1.25 -- (on a body whose middle is 3 studs up; bigger on a taller one, as below)
+local HOOP_SIZE = Vector3.new(1.25, 1.4651, 0.9036) -- the bag at scale 1, its handle along X
+local HOOP_HANDLE = 0.47 -- the handle's bar, this much of its height above its middle
+local HOOP_CLEAR = 0.35 -- the bag's underside at least this far off the ground
 local PICKER_SCALE = 1.45
-local PICKER_LENGTH = 2.2734 * PICKER_SCALE
-local PICKER_DOWN = math.rad(-38) -- the jaws point down at the ground ahead
-local HOOP_SCALE = 1.25
-local HOOP_HEIGHT = 1.4651 * HOOP_SCALE
+-- On the mesh at scale 1: the middle of its handle, which leans back from straight down, and from
+-- there to the jaws (forward, up).
+local PICKER_HANDLE = Vector3.new(0, -0.07, 1.02)
+local PICKER_RAKE = math.rad(-19)
+local PICKER_REACH = Vector2.new(2.1, 0.15)
+local PICKER_CLEAR = 0.2 -- the jaws' middle this far off the ground (so their underside just clears it)
+
+-- One arm as this body has it: its shoulder (from the root) and its length to the fist.
+local function armOf(character: Model, root: BasePart, side: string): (Vector3, number)
+	local function joint(limb: string, name: string): Attachment?
+		local p = character:FindFirstChild(limb)
+		local a = p and p:FindFirstChild(name)
+		return if a and a:IsA("Attachment") then a else nil
+	end
+	local shoulder = joint(`{side}UpperArm`, `{side}ShoulderRigAttachment`)
+	local elbowA = joint(`{side}UpperArm`, `{side}ElbowRigAttachment`)
+	local elbowB = joint(`{side}LowerArm`, `{side}ElbowRigAttachment`)
+	local wristA = joint(`{side}LowerArm`, `{side}WristRigAttachment`)
+	local wristB = joint(`{side}Hand`, `{side}WristRigAttachment`)
+	if not (shoulder and elbowA and elbowB and wristA and wristB) then
+		return Vector3.new(if side == "Left" then -1 else 1, 0.75, 0), 1.6
+	end
+	return root.CFrame:PointToObjectSpace(shoulder.WorldPosition),
+		(shoulder.Position - elbowA.Position).Magnitude
+			+ (elbowB.Position - wristA.Position).Magnitude
+			+ wristB.Position.Magnitude
+end
+
+-- A hand (R6: the end of the arm), and where its palm is on it.
+local function handOf(character: Model, side: string): (BasePart?, Vector3)
+	local hand = character:FindFirstChild(`{side}Hand`) or character:FindFirstChild(`{side} Arm`)
+	if not (hand and hand:IsA("BasePart")) then
+		return nil, Vector3.zero
+	end
+	local grip = hand:FindFirstChild(`{side}GripAttachment`)
+	return hand,
+		if grip and grip:IsA("Attachment") then grip.Position else Vector3.new(0, -hand.Size.Y / 2, 0)
+end
 
 local function litterPicker(model: Model, root: BasePart, humanoid: Humanoid): boolean
-	local at = root.CFrame * CFrame.new(-1.45, -1.3, -0.25) * CFrame.Angles(0, math.rad(90), 0)
-	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
-	holder.Transparency = 1
-	local grip = root.CFrame * CFrame.new(1.25, -0.55, -0.85) * CFrame.Angles(PICKER_DOWN, 0, 0)
-	local bag = heldMesh(model, "HoopBag", HOOP_SCALE, at)
-	local grabber =
-		heldMesh(model, "LitterPicker", PICKER_SCALE, grip * CFrame.new(0, 0, -PICKER_LENGTH * 0.4))
+	local character = humanoid.Parent :: Model
+	local hand, palm = handOf(character, "Right")
+	local left, leftPalm = handOf(character, "Left")
+	if not (hand and left) then
+		return false
+	end
+	local feet = humanoid.HipHeight + root.Size.Y / 2
+	local body = math.clamp(feet / 3, 0.75, 1.4)
+	local scale = PICKER_SCALE * body
+
+	-- The grabber: its handle along the fist (front to back), its rod on past the knuckles.
+	local handle = CFrame.new(PICKER_HANDLE * scale) * CFrame.Angles(PICKER_RAKE, 0, 0)
+	local held = Instance.new("Model")
+	held.Name = "Grabber"
+	local grabber = heldMesh(
+		held,
+		"LitterPicker",
+		scale,
+		hand.CFrame * CFrame.new(palm) * CFrame.Angles(-math.pi / 2, 0, 0) * handle:Inverse()
+	)
+
+	-- The bag: its handle's bar through the other fist, front to back, the bag hanging below.
+	local bagSize = HOOP_SIZE * HOOP_SCALE * body
+	local bag = heldMesh(
+		model,
+		"HoopBag",
+		HOOP_SCALE * body,
+		left.CFrame
+			* CFrame.new(leftPalm - Vector3.new(0, bagSize.Y * HOOP_HANDLE, 0))
+			* CFrame.Angles(0, math.rad(90), 0)
+	)
 	if not bag or not grabber then
-		for _, p in model:GetChildren() do
-			p:Destroy()
-		end
+		held:Destroy()
+		model:ClearAllChildren()
 		return false
 	end
 	bag.Name = "Bag"
-	weldAll(model, holder, root, true)
-	local character = humanoid.Parent :: Model
-	local handle = (at * CFrame.new(0, HOOP_HEIGHT * 0.47, 0)).Position
-	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", handle))
-	-- (the hand settles a little above its target)
-	armTo(
-		character,
-		humanoid,
-		"Right",
-		gripPoint(holder, "RightGrip", grip.Position - Vector3.new(0, 0.2, 0))
-	)
+	weldAll(held, grabber, hand)
+	weldTo(bag, left)
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), root.CFrame, STEEL)
+	holder.Transparency = 1
+	weldTo(holder, root, "Attach")
+	held.Parent = model
+
+	-- The left arm: down at the side, out just enough for the bag to clear the leg, and no lower than
+	-- keeps the bag off the ground.
+	local shoulder, length = armOf(character, root, "Left")
+	local leg = character:FindFirstChild("LeftUpperLeg") or character:FindFirstChild("Left Leg")
+	local side = if leg and leg:IsA("BasePart")
+		then root.CFrame:PointToObjectSpace(leg.Position).X - leg.Size.X / 2
+		else shoulder.X
+	local lowest = bagSize.Y * (0.5 + HOOP_HANDLE) + HOOP_CLEAR * body - feet - leftPalm.Y
+	local hang = gripPoint(holder, "LeftGrip", root.Position)
+	hang.WorldCFrame = root.CFrame
+		* CFrame.new(
+			math.min(side - bagSize.Z / 2, shoulder.X),
+			math.max(shoulder.Y - 0.82 * length, lowest),
+			shoulder.Z - 0.12 * length
+		)
+	armTo(character, humanoid, "Left", hang, true)
+
+	-- The right arm: a little bent, down and forward, turned so the jaws just clear the ground.
+	shoulder, length = armOf(character, root, "Right")
+	local fist = shoulder + Vector3.new(0.05, -0.73, -0.53) * length
+	local reach = PICKER_REACH * scale
+	local drop = (feet + fist.Y + palm.Y - PICKER_CLEAR * scale) / reach.Magnitude
+	local down = math.asin(math.clamp(drop, 0.3, 0.97)) + math.atan2(reach.Y, reach.X)
+	local target = gripPoint(holder, "RightGrip", root.Position)
+	-- (the rod runs on 19 degrees above the line of the hand)
+	target.WorldCFrame = root.CFrame
+		* CFrame.new(fist)
+		* CFrame.Angles(math.pi / 2 - down + PICKER_RAKE, 0, 0)
+	armTo(character, humanoid, "Right", target, true)
 	return true
 end
 
