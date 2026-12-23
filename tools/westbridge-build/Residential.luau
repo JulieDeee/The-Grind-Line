@@ -756,7 +756,9 @@ local function townhome(parent, row, i, n)
 			Scene.place(yard, "Boxwood", CFrame.new(h.P(lx, 0.3, lz)) * CFrame.Angles(0, number + lz, 0), 1.0)
 		end
 	end
-	-- window boxes under the upper front windows, on two iron brackets each
+	-- window boxes under the upper front windows, on two iron brackets each. The phlox and catmint are
+	-- World's lighter look-alikes (Julie, 2026-12-22: "go with the lighter boxes"): the same heights and
+	-- places, about 27,800 triangles a home in all (47,800 with the park's own)
 	for s = 2, 3 do
 		for k, o in ipairs(TH.FRONT[s]) do
 			local f = h.face((o[1] + o[2]) / 2, 0, h.front, F[s] + o[3])
@@ -768,7 +770,7 @@ local function townhome(parent, row, i, n)
 			end
 			local r = Random.new(number * 31 + s * 7 + k)
 			for p = 0, 2 do
-				local kind = ({ "ParkAlyssum", "ParkPhlox", "ParkCatmint" })[(p + s + k) % 3 + 1]
+				local kind = ({ "ParkAlyssum", "ParkPhloxLow", "ParkCatmintLow" })[(p + s + k) % 3 + 1]
 				local cf = f * CFrame.new(-w / 2 + 0.8 + p * (w - 1.6) / 2, -0.47, 1.08)
 				Scene.place(yard, kind, CFrame.new(cf.Position) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 else 0.85)
 			end
