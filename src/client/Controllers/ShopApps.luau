@@ -197,6 +197,12 @@ local function isClothing(item: Items.ItemDef): boolean
 	return (item :: any).wear ~= nil
 end
 
+-- Clothes and accessories stand on a lighter shelf: most are dark, and lost their outline on the dark
+-- one (Fashion's request, seen in Studio 2026-12-23).
+local function onLightShelf(item: Items.ItemDef): boolean
+	return item.category == "Clothing" or item.category == "Accessory"
+end
+
 local function isWorn(item: Items.ItemDef): boolean
 	local wear = (item :: any).wear
 	return wear ~= nil and inv.worn[wear] == item.id
@@ -438,12 +444,21 @@ local VIEW_FROM = {
 	Rake = Vector3.new(1, 0.6, 0.4),
 	WateringCan = Vector3.new(0.4, 0.4, 1),
 	Nozzle = Vector3.new(1, 0.4, 0.4),
+	LitterPicker = Vector3.new(1, 0.35, 0.3),
+	HoopBag = Vector3.new(0.5, 0.35, 1),
 }
+-- A long tool pictured standing up, its grip at the top, and longer than what's beside it.
+local STANDING = { LitterPicker = { turn = CFrame.Angles(math.rad(-65), 0, 0), grow = 1.5 } }
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
 
 local function viewFrom(name: string): Vector3
 	local tool = Hartwell.LOOKS[name]
 	return (VIEW_FROM[if tool then tool.base else name] or Vector3.new(1, 0.6, 1)).Unit
+end
+
+local function standing(name: string): { turn: CFrame, grow: number }?
+	local tool = Hartwell.LOOKS[name]
+	return tool and STANDING[tool.base]
 end
 
 -- A copy of a tool's prop as it is used: stretched and with its add-ons (Config/Hartwell).
@@ -461,7 +476,9 @@ local function toolCopy(name: string, prop: Instance): Model
 	local _, extents = copy:GetBoundingBox()
 	local biggest = math.max(extents.X, extents.Y, extents.Z)
 	if biggest > 0 then
-		copy:ScaleTo(copy:GetScale() * 2 / biggest) -- the same size on screen, whatever the tool
+		-- the same size on screen, whatever the tool
+		local up = standing(name)
+		copy:ScaleTo(copy:GetScale() * 2 / biggest * (if up then up.grow else 1))
 	end
 	return copy
 end
@@ -616,9 +633,13 @@ local function picture(
 	}, { corner(12) })
 	if look.dark and not o.bare then
 		-- the same soft light as behind the cards' pictures
+		local light = onLightShelf(item)
 		make("UIGradient", {
 			Rotation = 90,
-			Color = ColorSequence.new(rgb(T.ShelfLight), rgb(T.ShelfDeep)),
+			Color = ColorSequence.new(
+				rgb(if light then T.WearLight else T.ShelfLight),
+				rgb(if light then T.WearDeep else T.ShelfDeep)
+			),
 			Parent = tile,
 		})
 	end
@@ -661,11 +682,11 @@ local function picture(
 				local copy = toolCopy(entry.name, entry.prop)
 				local from = viewFrom(entry.name)
 				local turn = math.atan2(KIT_VIEW.X, KIT_VIEW.Z) - math.atan2(from.X, from.Z)
-				copy:PivotTo(CFrame.Angles(0, turn, 0))
+				local up = standing(entry.name)
+				local pose = CFrame.Angles(0, turn, 0) * (if up then up.turn else CFrame.identity)
+				copy:PivotTo(pose)
 				local a, b = worldBox(copy)
-				copy:PivotTo(
-					CFrame.new(x - a.X + 0.15, -(a.Y + b.Y) / 2, -(a.Z + b.Z) / 2) * CFrame.Angles(0, turn, 0)
-				)
+				copy:PivotTo(CFrame.new(x - a.X + 0.15, -(a.Y + b.Y) / 2, -(a.Z + b.Z) / 2) * pose)
 				x += (b.X - a.X) + 0.3
 				copy.Parent = view
 				local a2, b2 = worldBox(copy)
@@ -722,16 +743,18 @@ local function picture(
 	if o.bare then
 		return tile
 	end
-	-- The tier's band along the bottom: its color over black.
+	-- The tier's band along the bottom: its color over black. (In Shopping it stops where the round
+	-- corners start, so its ends don't stick out past them.)
+	local ends = if look.dark then 12 else 0
 	make("Frame", {
 		Name = "Band",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 5),
+		Position = UDim2.new(0, ends, 1, 0),
+		Size = UDim2.new(1, -ends * 2, 0, 5),
 		BackgroundColor3 = rgb(tier.colors.primary),
 		BorderSizePixel = 0,
 		Parent = tile,
-	})
+	}, if look.dark then { corner(3) } else nil)
 	if o.badge ~= false then
 		hartwellBadge(tile, item, size.Y.Offset < 120)
 	end
@@ -1189,6 +1212,7 @@ local function cardOf(item: Items.ItemDef): ShopView.CardModel
 			then "Coming soon"
 			elseif status == "Locked" or status == "Unfit" then (string.gsub(label, "^🔒 ", ""))
 			else nil,
+		light = onLightShelf(item),
 	}
 end
 
@@ -2410,8 +2434,25 @@ end
 -- Connections to PhoneController
 ----------------------------------------------------------------------------------------------------
 
+-- The width the page on now was laid out for, and the body it's watched on.
+local drawnWidth = 0
+local watched: Instance? = nil
+
+-- Shopping is drawn again when the phone turns or grows with it open: its columns, and the lines a
+-- name takes, are counted for one width. (The phone keeps the place in the list.)
+function ShopApps.refit()
+	if ctx.appId() == "Shopping" and ctx.width() ~= drawnWidth then
+		ctx.renderApp()
+	end
+end
+
 ShopApps.screens = {
 	Shopping = function(body: Instance)
+		if watched ~= body then
+			watched = body
+			body:GetPropertyChangedSignal("AbsoluteSize"):Connect(ShopApps.refit)
+		end
+		drawnWidth = ctx.width()
 		look = DARK
 		findNew()
 		if shop.view == "product" then

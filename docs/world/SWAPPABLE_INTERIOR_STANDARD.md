@@ -1233,6 +1233,14 @@ as Residential drew it.
     all on the front wall, lz 16–18, clear of the door's area (from lx 9).
   - The chest of drawers on the side wall, lx 1–3 × lz 18.4–22.0, before the window.
 - The kitchen run, the table for four in the dining end, and the lights stand as drawn.
+- **Bathroom** (added 2026-12-23, for QA's furnished walk; sheet 31 drew none). The room is lx
+  14.4–23.2 × lz 26.4–36, reached by its way in, lx 18.8–23.2 × lz 21.8–26.4:
+  - the bath across the back wall, lx 14.5–23.0 × lz 32.4–36.0, under the high frosted window;
+  - the basin, lx 14.4–16.5 × lz 26.4–29.4, and the toilet, lx 14.4–17.8 × lz 29.9–31.9, on the
+    bedroom's wall, each facing the room, 0.5 apart and 0.5 from the bath;
+  - the way in leads straight into 5.4 × 6.0 of clear floor, lx 17.8–23.2 × lz 26.4–32.4, under
+    the bathroom's light, and the door's area is clear.
+  - The washer and dryer stay in the laundry closet.
 
 **The townhome (sheet 32)**
 - **Living room:**

@@ -403,11 +403,12 @@ end
 -- the first. World Development's survey (2026-12-22, world-put-away-marks-survey.md): each checked in
 -- Studio for the piece's fit, 1.8 apart, free floor to stand on within 2.5, and off the customer
 -- side, the doors and the walkways.
-export type StoreMark = { x: number, y: number, z: number, facing: number }
-local function marks(list: { { number } }): { StoreMark }
+-- `hang`: a hook or rail's top, not a floor: the piece hangs with its top there (Star Laundry's rail).
+export type StoreMark = { x: number, y: number, z: number, facing: number, hang: boolean? }
+local function marks(list: { { number } }, hang: boolean?): { StoreMark }
 	local out = {}
 	for _, m in list do
-		table.insert(out, { x = m[1], z = m[2], y = m[3], facing = m[4] })
+		table.insert(out, { x = m[1], z = m[2], y = m[3], facing = m[4], hang = hang })
 	end
 	return out
 end
@@ -461,14 +462,14 @@ Groceries.STORES = {
 		{ 212.6, -62.1, 0.85, 180 },
 		{ 214.4, -62.1, 0.85, 180 },
 	}),
-	-- the staff side, along the west partition between its two doors (floor marks: the garment rail
-	-- is full; a second rail is Executive Development's call)
+	-- the staff side, along the west partition between its two doors: the bags hang on the second
+	-- garment rail (STORE_PROPS), from its four hang points (World, 2026-12-23: Hang1..Hang4 in place)
 	["Star Laundry's counter"] = marks({
-		{ -267.0, -507.2, 0.84, 90 },
-		{ -267.0, -505.4, 0.84, 90 },
-		{ -267.0, -503.6, 0.84, 90 },
-		{ -267.0, -501.8, 0.84, 90 },
-	}),
+		{ -267.0, -507.7, 8.15, 90 },
+		{ -267.0, -505.9, 8.15, 90 },
+		{ -267.0, -504.1, 8.15, 90 },
+		{ -267.0, -502.3, 8.15, 90 },
+	}, true),
 	-- the staff side, east of the desk, under the back windows
 	["the Community Center's lobby"] = marks({
 		{ 84.0, -120.7, 1.45, 270 },
@@ -491,13 +492,16 @@ Groceries.STORES = {
 -- GrindLineAssets' models, each centred on { x, z } with its feet at y, its front toward `facing`
 -- (degrees, as STORES). The bandstand's two buffet tables (World's spots, 2026-12-22): against the
 -- west and east railings, long side along z, clear of the steps, the Events point and the middle.
--- (Star Laundry's second rail joins when World's LaundryGarmentRail is in GrindLineAssets: until
--- then its marks are on the floor.)
+-- Star Laundry's second garment rail (World, 2026-12-23): along the west partition, its front east to
+-- the stand lane, its ends at z -509 and -501, its feet 0.05 into the tile floor (0.85) like the other.
 export type StoreProp = { asset: string, x: number, y: number, z: number, facing: number }
 Groceries.STORE_PROPS = {
 	["the bandstand"] = {
 		{ asset = "EventBanquetTable", x = 100.15, y = 2.6, z = -634, facing = 90 },
 		{ asset = "EventBanquetTable", x = 119.85, y = 2.6, z = -634, facing = 270 },
+	},
+	["Star Laundry's counter"] = {
+		{ asset = "LaundryGarmentRail", x = -267, y = 0.8, z = -505, facing = 90 },
 	},
 } :: { [string]: { StoreProp } }
 -- A box put away, in the delivery's time target (its tip): set down at the step's pace

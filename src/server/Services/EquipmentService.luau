@@ -698,6 +698,44 @@ local function trashBag(model: Model, root: BasePart, humanoid: Humanoid)
 	)
 end
 
+-- The Pro Litter Picker: the hoop bag in the left hand, held open at the side, and the grabber in
+-- the right, reaching down and forward to the ground. False if its meshes won't load (the plain bag
+-- is carried instead).
+local PICKER_SCALE = 1.45
+local PICKER_LENGTH = 2.2734 * PICKER_SCALE
+local PICKER_DOWN = math.rad(-38) -- the jaws point down at the ground ahead
+local HOOP_SCALE = 1.25
+local HOOP_HEIGHT = 1.4651 * HOOP_SCALE
+
+local function litterPicker(model: Model, root: BasePart, humanoid: Humanoid): boolean
+	local at = root.CFrame * CFrame.new(-1.45, -1.3, -0.25) * CFrame.Angles(0, math.rad(90), 0)
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
+	holder.Transparency = 1
+	local grip = root.CFrame * CFrame.new(1.25, -0.55, -0.85) * CFrame.Angles(PICKER_DOWN, 0, 0)
+	local bag = heldMesh(model, "HoopBag", HOOP_SCALE, at)
+	local grabber =
+		heldMesh(model, "LitterPicker", PICKER_SCALE, grip * CFrame.new(0, 0, -PICKER_LENGTH * 0.4))
+	if not bag or not grabber then
+		for _, p in model:GetChildren() do
+			p:Destroy()
+		end
+		return false
+	end
+	bag.Name = "Bag"
+	weldAll(model, holder, root, true)
+	local character = humanoid.Parent :: Model
+	local handle = (at * CFrame.new(0, HOOP_HEIGHT * 0.47, 0)).Position
+	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", handle))
+	-- (the hand settles a little above its target)
+	armTo(
+		character,
+		humanoid,
+		"Right",
+		gripPoint(holder, "RightGrip", grip.Position - Vector3.new(0, 0.2, 0))
+	)
+	return true
+end
+
 local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
 	local feet = humanoid.HipHeight + root.Size.Y / 2
 	local at = root.CFrame
@@ -1188,7 +1226,9 @@ local function build(player: Player)
 	elseif holding.tool == "PressureWasher" then
 		pressureWasher(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "TrashBag" then
-		trashBag(model, root, humanoid)
+		if building < 2 or not litterPicker(model, root, humanoid) then
+			trashBag(model, root, humanoid)
+		end
 	elseif holding.tool ~= "Hands" then -- (Level 11) event setup: nothing held
 		inHand(model, character, holding.tool)
 		if holding.tool == "Brush" then

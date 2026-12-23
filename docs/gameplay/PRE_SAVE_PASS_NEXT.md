@@ -814,3 +814,107 @@ The three rounds without a tip came in over the target time (85% quality) becaus
 **Still to see:** serving's plate marks after Gameplay's 350dde1 (WorkController). It puts the marks on the table tops (3.42), not the grass. It isn't in Studio yet. QA sees it in one short Play once Gameplay has applied it. The server's plate spots are already at 3.42, so only the marks drawn on screen change.
 
 **From QA, Level 12's six, the two window jobs and the two cage gates can go in the next save.** Serving's marks wait for that short Play.
+
+## 14. The next Studio turn's code checks (main 81a31c7, after version 121): PASS, with one XP question for Gameplay
+
+**What's in it since b4e0e00:**
+- the new phone (372503a) with the card medals' server side (a11333a) and MedalView (9b6a075);
+- the run notices and the Westbridge banner (53a40aa, 9ecc71b);
+- serving's plate marks on the table tops (350dde1);
+- Level 12's nine with their added work (2590422);
+- Level 11's ready ten, the two $700 tools and the ten bicycle deliveries, all pending (d3f854c, f8cf221, e65fda9);
+- the Known Around Westbridge medal (59433b2).
+
+None of it is in Studio yet. Its Studio checks are in [QA_CHECKLISTS_LEVEL11_AND_PHONE.md](QA_CHECKLISTS_LEVEL11_AND_PHONE.md).
+
+**Verified in code**, on a clean checkout of 81a31c7, so no uncommitted work in the shared folder is mixed in:
+- **Tests:** `lune run tests/run.luau`: 471 passed, 0 failed.
+- **Lint:** `selene src`: 0 errors. The 2 warnings are the old ones in Apartment and ProfessionalService.
+- **The framework tool** (`tools/pay-xp/framework.luau`):
+  - Every pay matches the framework.
+  - Every pending job is priced by the framework at its estimate. Its measured time sets the final price.
+  - The Maplewood check passes: Westbridge's lowest is 70.0 XP a minute against Maplewood's best of 61.3 (+14%).
+- **QA's call simulator on 81a31c7: 16 of 19 pass** ([call-sim/RESULTS_81A31C7.md](call-sim/RESULTS_81A31C7.md)).
+  - **W1 passes** with all 20 new jobs pending: 0 offers of one in 847,250 picks, and 0 rung.
+  - **R1, R3 and R12:** the same figures as on b4e0e00. They fail only for the count, as in sections 12 and 13, and QA's proposed figures are still with Executive Development.
+  - **Nothing live changed:** the 20 new jobs don't ring until they're measured and released.
+
+**For Gameplay: the added work's XP.** Pay is right, and nothing is wrong in the code. With their added steps, eight of Level 12's live jobs now take the framework's +10% for steps. Their XP stays at Julie's approved figures:
+
+| Jobs | XP now | The framework |
+|---|---|---|
+| Market Restock, Dry Goods Run, Shop Parcels, Hartwell Restock, Event Catering Drop, Garment Collection, Fresh Linen Delivery | 205 | 225 |
+| Kitchen Supply Run | 135 | 150 |
+
+Whether the steps factor applies to added work is Gameplay's call, at its measuring turn. The five below their call times wait for Julie's answer on pay in any case.
+
+**Prepared for the Studio turn** (QA's scratch, Play only, nothing left in Edit):
+- **The round driver**, now with:
+  - shop doors opened by their prompt;
+  - a stop command, so a cancelled job's driver doesn't keep walking;
+  - window panes worked from a stand point 2.5–5 out, not the glass.
+- **The server probe:** commands through a StringValue, since attributes refuse strings over 50 characters. It can ring, cancel, list the job's spots and read the locks for others.
+- **A frame-rate and memory reader** for Event Setup's 100 chairs at iPhone 7 size.
+- **A fit check for the phone's screens:** text that doesn't fit, buttons off screen or under 44 px, overlapping labels, any "R$".
+- **The furnished walk's stand-ins:** Residential's script plus Interior Design's flat A2 bath, toilet and basin (3b8ef52), 37 pieces.
+
+**Added: Studio holds main 3b8ef52's src** (Gameplay, from 11:08). Two src commits come after 81a31c7: Level 12's five at the framework's pay for their measured times (c7f8841) and a phone fix (6cf26fd). Re-checked on a clean checkout of 3b8ef52:
+- **Tests and lint:** 471 passed, 0 failed; selene gives 0 errors.
+- **The five match the framework:**
+
+  | Job | Pay and XP |
+  |---|---|
+  | Event Catering Drop | $250, 185 |
+  | Hartwell Restock | $250, 185 |
+  | Garment Collection | $155, 130 |
+  | Kitchen Supply Run | $125, 110 |
+  | Fresh Linen Delivery | $125, 110 |
+
+- **Three keep Julie's approved figures by Executive Development's decisions (2026-12-23),** written beside them in Config/Jobs. They're decisions, not faults:
+  - Market Restock keeps $315 and 205 XP at its measured 135 s; the framework would give $280.
+  - Dry Goods Run and Shop Parcels keep 205 XP; the steps factor would give 225.
+
+  That answers section 14's XP question for these three. The other five no longer differ.
+- **The simulator** is unaffected: these are Level 12 jobs, and it runs Level 11's calls.
+
+**Corrected by Executive Development's answers (2026-12-23), sent to Gameplay:**
+- The framework's +10% XP for steps applies to added work.
+- Market Restock, Dry Goods Run and Shop Parcels follow their measured times. So the three "keep Julie's figures" above stand only until Gameplay sets them, and QA checks the figures Gameplay sets in the Studio turn.
+- Both jobs of each shared route stay, and a player offered one of a pair isn't offered the other.
+- A bicycle delivery still under 70 s after its added work stays pending for Julie. That's not a failure.
+
+QA_CHECKLISTS_LEVEL11_AND_PHONE.md is updated to match.
+
+## 15. The ten bicycle deliveries switched on, and the shared-route rule (main 1bd90b9): PASS
+
+On Executive Development's order (2026-12-23). The run used a clean checkout of 1bd90b9, with one change in QA's scratch copy only: the ten not pending. Nothing in the game was changed.
+
+**Code on 1bd90b9:**
+- 471 tests pass; selene gives 0 errors.
+- Dry Goods Run and Shop Parcels are at $315 / 225; Market Restock is at $315 / 205.
+- The shared-route rule: Produce Order is `outgrownBy` Market Restock, and Kitchen Ingredients is outgrownBy Kitchen Supply. `Calls.outgrown` leaves the smaller job out of CallService.offersFor and callableJobs once the bigger one can ring for that player.
+
+**Level 11, with the ten on** ([call-sim/RESULTS_1BD90B9_BIKES_ON.md](call-sim/RESULTS_1BD90B9_BIKES_ON.md)), 1,000 calls a profile and 2,000 sessions of 50 calls:
+
+| Check | Result |
+|---|---|
+| Deliveries' share of calls (Calls.isDelivery, the cap's own test) | **12.2% to 23.5%** in the 13 profiles: under Julie's 30% in every one |
+| Westbridge's share (R2) | 68% to 72%: passes |
+| Repeats (R4) | the same job twice in a row at most 0.5%; the same customer never |
+| A new Level 11 player (R9) | every customer met by 34 minutes; the first Westbridge call at 1 minute |
+| The customer balance (R11) | at most 2.00× in the pick |
+| Pending work (W1) | none of the 10 still pending is ever offered or rung |
+| Overall | **16 of 19 pass**, the same three as before |
+
+**R1, R3 and R12 still fail, only on the counts, as in sections 12 to 14.** With ten more jobs sharing the calls, each rings less often:
+- R1: the fewest calls for one job type are 6, Parcel Economy on the Cleaning course; on 81a31c7 the fewest were 9.
+- R3: the rarest job type rings in 61% of fifty-call sessions; on 81a31c7 it was 75%.
+- R12: sessions where every customer with a job of their own calls: 95%, from 98%.
+
+QA's proposed figures for these three are still with Executive Development.
+
+**Level 12, the shared-route rule** ([call-sim/RESULTS_1BD90B9_L12_QUICK.md](call-sim/RESULTS_1BD90B9_L12_QUICK.md), a quick run):
+- Produce Order and Kitchen Ingredients rang in **0%** of sessions, in all seven session types.
+- Market Restock rang in 32–42% of sessions, and Kitchen Supply in 29–34%.
+
+**At Level 11, before the bigger jobs unlock:** Produce Order rings in 63–73% of sessions, and Kitchen Ingredients in 61–65%. So the smaller job is there until its bigger version can ring, then gives way. PASS.

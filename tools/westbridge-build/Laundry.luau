@@ -1072,6 +1072,44 @@ function SL.clearance()
 	return report
 end
 
+-- (2026-12-22, Level 12's put-away at Star Laundry; Executive Development) An empty garment rail for
+-- the library, the twin of the front office's rail: stainless, 8 long between its two posts, the
+-- rail's top 7.35 above the posts' feet (the rail there stands from FLOOR to 8.15). Gameplay puts it
+-- out as a step 0 piece while the job is on, along the front office's west partition, and hangs the
+-- delivered pieces on it; it is not scenery. Built at the origin, long along X, its base centred on
+-- its pivot and its front to -Z like the library's other pieces. Four attachments on the rail's
+-- top, Hang1..Hang4 (x -2.7, -0.9, 0.9, 2.7: 1.8 apart), are where the pieces hang. Replaces an
+-- earlier copy of itself, never another model of that name. Returns the model.
+local RAIL_SOURCE = "Laundry.luau saveRail (2026-12-22)"
+local RAIL_LEN, RAIL_TOP = 8, 8.15 - FLOOR
+function SL.saveRail(assets)
+	assets = assets or game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	assert(assets, "saveRail: ServerStorage.GrindLineAssets is missing")
+	local old = assets:FindFirstChild("LaundryGarmentRail")
+	if old then
+		assert(old:GetAttribute("Source") == RAIL_SOURCE, "saveRail: another LaundryGarmentRail is in the library")
+		old:Destroy()
+	end
+	local m = Instance.new("Model")
+	m.Name = "LaundryGarmentRail"
+	local h = RAIL_LEN / 2
+	local rail = WB.rect(m, "Rail", -h, -0.06, h, 0.06, RAIL_TOP - 0.15, RAIL_TOP, STEEL)
+	for _, x in { -h, h } do WB.rect(m, "RailPost", x - 0.1, -0.1, x + 0.1, 0.1, 0, RAIL_TOP, STEEL) end
+	for i, x in { -2.7, -0.9, 0.9, 2.7 } do
+		local a = Instance.new("Attachment")
+		a.Name = "Hang" .. i
+		a.CFrame = rail.CFrame:Inverse() * CFrame.new(x, RAIL_TOP, 0) -- on the rail's top
+		a.Parent = rail
+	end
+	m.WorldPivot = CFrame.new()
+	m:SetAttribute("Item", "Garment rail, 8 long, stainless, empty")
+	m:SetAttribute("HangPoints", 4)
+	m:SetAttribute("FirstUsed", "Star Laundry put-away (Level 12)")
+	m:SetAttribute("Source", RAIL_SOURCE)
+	m.Parent = assets
+	return m
+end
+
 local SECTIONS = {
 	Site = SL.site,
 	Shell = SL.shell,

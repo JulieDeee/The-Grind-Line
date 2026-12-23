@@ -62,6 +62,9 @@ Hartwell.LOOKS = {
 	NozzleStd = { base = "Nozzle", tier = 1, texture = id(100854558349061) },
 	NozzlePro = { base = "Nozzle", tier = 2, texture = id(94675443710031), stretch = V(1.15, 1.15, 1.15) },
 	BroomStd = { base = "Broom", tier = 1, texture = id(131326418493346) },
+	-- (Level 11) The Pro Litter Picker's two, made in Hartwell's colors (their own textures).
+	LitterPickerPro = { base = "LitterPicker", tier = 2, texture = id(100365161999683) }, -- + its rod
+	HoopBagPro = { base = "HoopBag", tier = 2, texture = id(91234981365098), stretch = V(1.2, 1.2, 1.2) },
 } :: { [string]: Look }
 
 -- The tier colors (the same as Items.TIERS), for plates, the leash and the gloves.
@@ -113,7 +116,14 @@ Hartwell.TOOL_SLOT = {
 -- size, so they fit at any scale; parented under the mesh (EquipmentService welds them to it).
 ----------------------------------------------------------------------------------------------------
 
-type Piece = { at: Vector3, size: Vector3, color: Color3, material: Enum.Material?, tilt: number? }
+type Piece = {
+	at: Vector3,
+	size: Vector3,
+	color: Color3,
+	material: Enum.Material?,
+	tilt: number?,
+	round: boolean?, -- a round rod along its length (Z)
+}
 
 -- Positions and sizes are fractions of the mesh's own size (before any stretch).
 local ADDONS: { [string]: { Piece } } = {
@@ -135,6 +145,17 @@ local ADDONS: { [string]: { Piece } } = {
 			size = V(1.4, 0.07, 0.03),
 			color = Color3.fromRGB(28, 28, 30),
 			tilt = 25,
+		},
+	},
+	-- The grabber's aluminium rod, from the grip down to the jaws.
+	LitterPickerPro = {
+		{
+			at = V(-0.005, 0.3117, -0.0183),
+			size = V(0.2114, 0.1626, 0.5816),
+			color = Color3.fromRGB(196, 199, 204),
+			material = Enum.Material.Metal,
+			tilt = -3.38,
+			round = true,
 		},
 	},
 }
@@ -215,7 +236,15 @@ function Hartwell.dress(mesh: BasePart, name: string, scale: number, noPlate: bo
 	local size = mesh.Size / (look.stretch or Vector3.one)
 	for n, a in ADDONS[name] or {} do
 		local cf = mesh.CFrame * CFrame.new(a.at * size) * CFrame.Angles(math.rad(a.tilt or 0), 0, 0)
-		local p = piece(mesh, `ProPart{n}`, a.size * size, cf, a.color)
+		local s = a.size * size
+		if a.round then
+			cf *= CFrame.Angles(0, math.rad(90), 0) -- (a cylinder lies along its X)
+			s = V(s.Z, s.Y, s.X)
+		end
+		local p = piece(mesh, `ProPart{n}`, s, cf, a.color)
+		if a.round then
+			p.Shape = Enum.PartType.Cylinder
+		end
 		p.Material = a.material or Enum.Material.SmoothPlastic
 	end
 	if not noPlate then

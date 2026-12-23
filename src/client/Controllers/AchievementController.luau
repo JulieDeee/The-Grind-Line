@@ -4,7 +4,8 @@
 --   * keeps the latest state (owned achievements, statistics) for the Community app
 --     (AchievementController.getState, .onChanged);
 --   * a newly earned achievement: a small card with its medal and name and a quiet chime, for a
---     few seconds, under the HUD's cash, level and stars (top left). It stays clear of the job
+--     few seconds, under the HUD's cash, level and stars (top left; beside them while the steering
+--     control is there: Notices.medalSpot). It stays clear of the job
 --     card, the navigation, an event's banner and the run's own card, and it waits its turn if
 --     several come at once. "See it" (Julie, 2026-12-22) opens the medal in the Community app. It
 --     isn't there while the player drives, rides or gets a call: the card alone takes no input;
@@ -24,6 +25,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Medal = require(script.Parent.Medal)
+local Notices = require(script.Parent.Parent.Phone.Notices)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -45,6 +47,7 @@ local openMedal: ((id: string?) -> ())? = nil
 local canOpen: (() -> boolean)? = nil
 
 local SHOW_SECONDS = 4.5
+local WIDEST = 330 -- about the widest notice, in design px: a long medal name and "See it"
 local RARITY_RANK = { Bronze = 1, Silver = 2, Gold = 3, Elite = 4 }
 
 function AchievementController.getState(): State
@@ -254,23 +257,83 @@ function AchievementController.Start()
 			openMedal(n.opens)
 		end
 	end)
+	-- Where the notice goes, under the HUD's column (its last pill), and the HUD's size on this screen.
+	local function spot(): (number, number, number)
+		local camera = Workspace.CurrentCamera
+		local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+		local size = math.clamp(math.min(view.X / 1280, view.Y / 720) * 1.1, 0.72, 1.15)
+		local hud = player.PlayerGui:FindFirstChild("Hud")
+		local column = hud and hud:FindFirstChild("TopLeft")
+		if hud and hud:IsA("ScreenGui") and column and column:IsA("GuiObject") then
+			gui.IgnoreGuiInset = hud.IgnoreGuiInset
+			local pills: { Notices.Rect } = {}
+			for _, child in column:GetChildren() do
+				if child:IsA("GuiObject") and child.Visible then
+					local at, across = child.AbsolutePosition, child.AbsoluteSize
+					table.insert(pills, { x = at.X, y = at.Y, w = across.X, h = across.Y })
+				end
+			end
+			local drive = player.PlayerGui:FindFirstChild("DriveControls")
+			local touch = drive and (drive :: any).Enabled and drive:FindFirstChild("Touch")
+			local steer = touch and (touch :: any).Visible and touch:FindFirstChild("Steer")
+			local x, y = Notices.medalSpot(
+				column.AbsolutePosition.X,
+				column.AbsolutePosition.Y,
+				pills,
+				card.Size.Y.Offset * size,
+				if steer then (steer :: any).AbsolutePosition.Y else nil
+			)
+			return size, x, y
+		end
+		return size, card.Position.X.Offset, card.Position.Y.Offset
+	end
+	local function place(): number
+		local size, x, y = spot()
+		card.Position = UDim2.fromOffset(x, y)
+		return size
+	end
 	-- they got in, or on the bike, while it was up (or out again)
 	for _, attribute in { "DrivingRole", "Riding" } do
-		player:GetAttributeChangedSignal(attribute):Connect(offer)
+		player:GetAttributeChangedSignal(attribute):Connect(function()
+			offer()
+			task.delay(0.2, function() -- (once the driving controls are there, or gone)
+				if current then
+					place()
+				end
+			end)
+		end)
 	end
 
 	-- (Milestone 7B) While the full-screen phone is up a notice would show behind it, so it waits.
-	-- The phone's ScreenGui says so (requiring PhoneController here would be a require loop).
-	local function phoneFullScreen(): boolean
+	-- The phone's ScreenGui says so (requiring PhoneController here would be a require loop). It waits
+	-- too while the buttons beside a small sideways phone ("Bigger phone") are where it goes.
+	local function phoneInTheWay(): boolean
 		local phone = player.PlayerGui:FindFirstChild("Phone")
-		return phone ~= nil and phone:GetAttribute("FullScreen") == true
+		if not phone or phone:GetAttribute("FullScreen") == true then
+			return phone ~= nil
+		end
+		local chips = phone:FindFirstChild("PhoneChips")
+		if not chips or not (chips :: any).Visible then
+			return false
+		end
+		local size, x, y = spot()
+		local notice = { x = x, y = y, w = WIDEST * size, h = card.Size.Y.Offset * size }
+		for _, chip in chips:GetChildren() do
+			if chip:IsA("GuiButton") then
+				local at, across = chip.AbsolutePosition, chip.AbsoluteSize
+				if Notices.meets(notice, { x = at.X, y = at.Y, w = across.X, h = across.Y }) then
+					return true
+				end
+			end
+		end
+		return false
 	end
 
 	showNext = function()
 		if showing then
 			return
 		end
-		if phoneFullScreen() and #queue > 0 then
+		if #queue > 0 and phoneInTheWay() then
 			task.delay(1, showNext)
 			return
 		end
@@ -291,22 +354,7 @@ function AchievementController.Start()
 		sub.Text = n.sub
 		current = n
 		offer()
-		-- Under the HUD's column (its last pill), at the HUD's size on this screen.
-		local hud = player.PlayerGui:FindFirstChild("Hud")
-		local column = hud and hud:FindFirstChild("TopLeft")
-		if hud and hud:IsA("ScreenGui") and column and column:IsA("GuiObject") then
-			gui.IgnoreGuiInset = hud.IgnoreGuiInset
-			local bottom = column.AbsolutePosition.Y
-			for _, child in column:GetChildren() do
-				if child:IsA("GuiObject") and child.Visible then
-					bottom = math.max(bottom, child.AbsolutePosition.Y + child.AbsoluteSize.Y)
-				end
-			end
-			card.Position = UDim2.fromOffset(column.AbsolutePosition.X, bottom + 12)
-		end
-		local camera = Workspace.CurrentCamera
-		local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-		local size = math.clamp(math.min(view.X / 1280, view.Y / 720) * 1.1, 0.72, 1.15)
+		local size = place()
 		scale.Scale = size * 0.85
 		card.Visible = true
 		TweenService
