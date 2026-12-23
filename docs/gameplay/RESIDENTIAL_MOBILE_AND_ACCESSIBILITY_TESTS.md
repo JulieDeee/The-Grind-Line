@@ -229,16 +229,15 @@ turns has run as planned:
     stair;
   - the results say plainly that it was done with stand-ins. Interior Design repeats the walk with
     the real furniture later.
-- **2.6 needs no two-player session:**
-  - The players pass through each other (Julie's decision of 2026-12-12), so another real player
-    blocks nobody.
-  - A second character in the players' collision group, in the Play, gives the same collisions and
-    the same camera near a character.
-  - The test entry changes only the screen of the player who taps it. That was checked in 12t and
-    12z: nothing replicates.
-  - So Studio covers 2.6, and Julie isn't needed for it.
-- **Nothing in sections 2 and 3 is left for Julie.** Her phone check (section 4) has passed, and the
-  rest runs in Studio.
+- **2.6, two players:**
+  - **In Studio (R-QA2's Play):** a second character in the players' collision group passes on the
+    stairs, in the halls and in the doorways. The players pass through each other (Julie's decision
+    of 2026-12-12), and the test entry changes only the tapper's screen (12t and 12z).
+  - **With two real players (Executive Development, 2026-12-23):** Executive Development gives the
+    two-player test to Julie with the build that has the new stairs. Townhomes 5 to 14 wait for it
+    as well as for QA's Studio checks, unless Julie says otherwise. Houses 2 and 3 don't wait for it.
+    (QA had proposed that Studio's second character covers it; Executive Development kept Julie's
+    test.)
 
 **Reported:**
 - each turn's results go to Executive Development and Residential, in QA's notes and here;
