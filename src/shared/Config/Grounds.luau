@@ -130,6 +130,53 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (The last 14 of Level 11, 2026-12-23) Each closes its area while it's worked (Config/WorkBarriers):
+	-- its litter is in the closed box 3 in, inside the tape. Junction's two share the truck well's lock
+	-- (never two of Junction's three at once), the truck parking's halves one lock.
+	-- Junction ⑤, the rear lane: the vans' way round
+	JunctionRearLaneCleanup = {
+		{
+			name = "Junction Freight & Parcel truck ground",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -385, x1 = -210, z0 = -875, z1 = -863, y = 0.2 },
+			},
+		},
+	},
+	-- Junction ⑦, the truck court
+	JunctionTruckCourtCleanup = {
+		{
+			name = "Junction Freight & Parcel truck ground",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -385, x1 = -335, z0 = -857, z1 = -809, y = 0.2 },
+			},
+		},
+	},
+	-- The Travel Center's #24 A, bays P1 to P4, round the two parked rigs
+	TruckParkingCleanupA = {
+		{
+			name = "Westbridge Travel Center truck parking",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = 369, x1 = 421, z0 = -661, z1 = -583, y = 0.2 },
+			},
+		},
+	},
+	-- #24 B, bays P5 to P7, round the parked rig
+	TruckParkingCleanupB = {
+		{
+			name = "Westbridge Travel Center truck parking",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = 427, x1 = 463, z0 = -661, z1 = -583, y = 0.2 },
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 -- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),

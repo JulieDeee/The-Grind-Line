@@ -36,6 +36,7 @@ local DOT_SIZE = 0.8
 local TAPE_WORDS_SEEN = 60 -- studs: the tape's lettering is drawn only this close
 
 local drawn: { [string]: Model } = {}
+local closed: { [string]: WorkBarriers.Area } = {}
 local owners: { [string]: Player } = {}
 local folder: Folder? = nil
 local watching = false
@@ -234,6 +235,7 @@ function WorkZoneService.close(key: string, area: WorkBarriers.Area, owner: Play
 	if not WorkBarrierService.close(key, area.boxes, owner, area.behind) then
 		return false
 	end
+	closed[key] = area
 	if owner then
 		owners[key] = owner
 	end
@@ -257,6 +259,7 @@ end
 -- Opens the area and takes its markers away (nothing happens if it isn't closed).
 function WorkZoneService.open(key: string)
 	WorkBarrierService.open(key)
+	closed[key] = nil
 	owners[key] = nil
 	local model = drawn[key]
 	drawn[key] = nil
@@ -273,6 +276,18 @@ end
 -- it? A call for it isn't offered while one is.
 function WorkZoneService.occupied(area: WorkBarriers.Area): boolean
 	return WorkBarrierService.occupied(area.boxes, area.behind)
+end
+
+-- (For truck deliveries and the courier vans, once they book: VehicleSafetyService) Does a closed
+-- area turn this kind of booking away now (Config/WorkBarriers `refuses`: "Docks", "CourierLane",
+-- "SpaCars")?
+function WorkZoneService.refuses(kind: string): boolean
+	for _, area in closed do
+		if area.refuses and table.find(area.refuses, kind) then
+			return true
+		end
+	end
+	return false
 end
 
 -- (For truck deliveries and the academy's courses, once they book their ground: VehicleSafetyService)

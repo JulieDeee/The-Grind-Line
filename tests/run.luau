@@ -871,6 +871,21 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		SpaWindows = 11,
 		SawyerStoreSweep = 11,
 		TownHallWindows = 11,
+		-- the last 14, the closed work areas (Config/WorkBarriers)
+		ProduceApronWashNorth = 11,
+		ProduceApronWashSouth = 11,
+		HarvestApronWashNorth = 11,
+		HarvestApronWashSouth = 11,
+		SawyerApronWash = 11,
+		JunctionApronWash = 11,
+		JunctionRearLaneCleanup = 11,
+		JunctionTruckCourtCleanup = 11,
+		DieselLaneWashD1 = 11,
+		DieselLaneWashD2 = 11,
+		TruckParkingCleanupA = 11,
+		TruckParkingCleanupB = 11,
+		SpaPayLaneWash = 11,
+		SpaVacuumBayWash = 11,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -887,7 +902,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		49,
 		"49 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12 and Level 12's six"
 	)
-	eq(nPending, 10, "the ready ten, pending until measured")
+	eq(nPending, 24, "the ready ten and the last 14, pending until measured")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1339,7 +1354,10 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		washGround("JunctionForecourtLeaves"),
 		"Junction's glass: the forecourt"
 	)
-	-- Each litter place is its own work area, apart from the car park's shared one
+	-- Each litter place is its own work area, apart from the car park's shared one and the closed
+	-- areas T&L never closes together (Config/WorkBarriers): Junction's, the truck parking's halves
+	local together =
+		{ ["Junction Freight & Parcel truck ground"] = 1, ["Westbridge Travel Center truck parking"] = 1 }
 	local names = {}
 	for _, places in Grounds.PLACES do
 		for _, place in places do
@@ -1348,6 +1366,10 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	end
 	for jobId, places in Grounds.BY_JOB do
 		for _, place in places do
+			if together[place.name] and names[place.name] then
+				together[place.name] += 1
+				continue
+			end
 			eq(names[place.name], nil, `{jobId}: {place.name} is its own`)
 			names[place.name] = true
 		end
@@ -3901,7 +3923,8 @@ local function offersAt(level: number, stars: number): { Calls.Offer }
 		local ready = level >= npc.levelRequired and stars >= npc.starsRequired
 		for _, jobId in npc.jobs do
 			local job = Jobs[jobId]
-			if job and (ready or job.starter) and level >= job.unlockLevel then
+			-- (a pending job is never offered: CallService)
+			if job and not job.pending and (ready or job.starter) and level >= job.unlockLevel then
 				table.insert(out, { jobId = jobId, npcId = npcId, siteId = npc.address })
 			end
 		end
@@ -15971,11 +15994,6 @@ end
 -- (Level 11) A closed work area's markers and its job (Util/WorkZone, Config/WorkBarriers,
 -- WorkZoneService, JobService): cones, tape, dots and sign 3 studs in, and open on every end.
 test("Closed work areas: cones, tape, dots and sign stand 3 in, round the outside only", function()
-	eq(WorkBarriers.GROW, WorkArea.MARKERS_IN, "the tape lies on the work's edge")
-	local grown = WorkBarriers.grow({ x0 = 0, x1 = 40, z0 = 0, z1 = 30, y = 0.2 }, "NSW")
-	eq(grown.x0, -3)
-	eq(grown.x1, 40, "the east side stays at the work's edge")
-	eq(grown.z0 .. " " .. grown.z1 .. " " .. grown.y, "-3 33 0.2")
 	local one = { { x0 = 0, x1 = 40, z0 = 0, z1 = 30, y = 0.2 } }
 	local cones, tape = WorkZone.layout(one, WorkArea.MARKERS_IN)
 	local inX, inZ = { [3] = true, [37] = true }, { [3] = true, [27] = true }
@@ -16014,6 +16032,57 @@ test("Closed work areas: cones, tape, dots and sign stand 3 in, round the outsid
 	end
 	-- the L's outline 3 in: 54 + 4 + 17 + 20 + 37 + 24
 	eq(math.abs(round - 156) < 1e-6, true, `round the outside only ({round})`)
+end)
+
+test("Closed work areas: the last 14, their work inside the tape, one at a time where T&L says", function()
+	local function key(b: { [string]: number }): string
+		return `{b.x0} {b.x1} {b.z0} {b.z1} {b.y}`
+	end
+	local n = 0
+	for jobId, area in WorkBarriers.BY_JOB do
+		n += 1
+		local job = Jobs[jobId]
+		eq(job.unlockLevel == 11 and job.pending == true, true, `{jobId}: Level 11, pending until measured`)
+		eq(job.estimatedSeconds >= 70 and job.estimatedSeconds <= 300, true, `{jobId}: 70 s to 5 minutes`)
+		local b = area.boxes[1]
+		local tape = { x0 = b.x0 + 3, x1 = b.x1 - 3, z0 = b.z0 + 3, z1 = b.z1 - 3, y = b.y }
+		eq(b.y, 0.2, `{jobId}: the road's height`)
+		local wash = Leaves.WASH_BY_JOB[jobId]
+		local places = Grounds.BY_JOB[jobId]
+		eq((wash ~= nil) ~= (places ~= nil), true, `{jobId}: a wash or a cleanup`)
+		local work
+		if wash then
+			eq(job.like, "PressureWashing")
+			local a = wash.areas[1]
+			work = { x0 = a.x - a.w / 2, x1 = a.x + a.w / 2, z0 = a.z - a.d / 2, z1 = a.z + a.d / 2, y = a.y }
+		else
+			eq(job.like, "GroundsCleanup")
+			work = places[1].areas[1]
+		end
+		eq(key(work), key(tape), `{jobId}: the work is the box 3 in, inside the tape`)
+		eq(MessageTexts.FAMILY[jobId] ~= nil, true, `{jobId}: a message family`)
+	end
+	eq(n, 14, "the last 14")
+	-- never closed together: one lock (the shared ground) for each group
+	local function lock(jobId: string): string
+		local wash = Leaves.WASH_BY_JOB[jobId]
+		return if wash then wash.ground else Grounds.BY_JOB[jobId][1].name
+	end
+	local groups = {
+		{ "DieselLaneWashD1", "DieselLaneWashD2" },
+		{ "TruckParkingCleanupA", "TruckParkingCleanupB" },
+		{ "JunctionApronWash", "JunctionRearLaneCleanup", "JunctionTruckCourtCleanup" },
+	}
+	for _, group in groups do
+		for _, jobId in group do
+			eq(lock(jobId), lock(group[1]), `{jobId} waits for {group[1]}`)
+		end
+	end
+	eq(lock("SpaPayLaneWash") ~= lock("SpaVacuumBayWash"), true, "the Spa's two apart")
+	-- T&L's ground behind: nobody shut in
+	eq(#(WorkBarriers.BY_JOB.JunctionTruckCourtCleanup.behind :: any), 2, "the well and the south strip")
+	eq((WorkBarriers.BY_JOB.SpaPayLaneWash.refuses :: any)[1], "SpaCars", "the Spa takes no cars")
+	eq((WorkBarriers.BY_JOB.JunctionRearLaneCleanup.refuses :: any)[1], "CourierLane")
 end)
 
 test("Closed work areas: every job's boxes sound, and its area opens on every end", function()

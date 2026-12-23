@@ -2212,4 +2212,223 @@ Jobs.SpaWindows = commercial("WindowCleaning", {
 	minSeconds = 30,
 })
 
+-- G. (The last 14 of Level 11: Julie 2026-12-23, "i want to finish all level 11 jobs today marking
+-- level 11 completed"; the Spa's two released: "you can release the 2 jobs being held up for the
+-- autospa, if a wash takes more than 5 min dont split in two build it and move to level 12 or 13
+-- job") The jobs on ground vehicles use: Commerce Park's dock aprons, Junction's truck well, rear
+-- lane and truck court, the Travel Center's diesel lanes and truck parking, and the Spa's pay lanes
+-- and vacuum bays. Each closes its area while it's worked (Config/WorkBarriers: T&L's boxes, checked
+-- against the roads, walks and drop points), its work 3 studs inside the box, inside the tape.
+-- `pending`, at estimates, until each is measured in Studio and priced by the pay and XP framework
+-- (approved 2026-12-20). A wash measuring over 5 minutes stays whole and moves to Level 12.
+Jobs.ProduceApronWashNorth = commercial("PressureWashing", {
+	id = "ProduceApronWashNorth",
+	displayName = "Dock Apron Wash: North Half",
+	work = "pressure washing the dock apron's north half",
+	done = "the north half of the dock apron",
+	order = 89,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.ProduceApronWashSouth = commercial("PressureWashing", {
+	id = "ProduceApronWashSouth",
+	displayName = "Dock Apron Wash: South Half",
+	work = "pressure washing the dock apron's south half",
+	done = "the south half of the dock apron",
+	order = 90,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.HarvestApronWashNorth = commercial("PressureWashing", {
+	id = "HarvestApronWashNorth",
+	displayName = "Dock Apron Wash: North Half",
+	work = "pressure washing the dock apron's north half",
+	done = "the north half of the dock apron",
+	order = 91,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.HarvestApronWashSouth = commercial("PressureWashing", {
+	id = "HarvestApronWashSouth",
+	displayName = "Dock Apron Wash: South Half",
+	work = "pressure washing the dock apron's south half",
+	done = "the south half of the dock apron",
+	order = 92,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.SawyerApronWash = commercial("PressureWashing", {
+	id = "SawyerApronWash",
+	displayName = "Dock Apron Wash",
+	work = "pressure washing the dock apron",
+	done = "the dock apron",
+	order = 93,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.JunctionApronWash = commercial("PressureWashing", {
+	id = "JunctionApronWash",
+	displayName = "Truck Well Wash",
+	work = "pressure washing the truck well",
+	done = "the truck well",
+	order = 94,
+	pending = true,
+	pay = 375,
+	xp = 240,
+	skills = { PropertyMaintenance = 105, Cleaning = 45, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 90,
+})
+Jobs.JunctionRearLaneCleanup = commercial("GroundsCleanup", {
+	id = "JunctionRearLaneCleanup",
+	displayName = "Rear Lane Cleanup",
+	work = "a cleanup of the rear lane",
+	done = "the rear lane",
+	order = 95,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { Cleaning = 80, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.JunctionTruckCourtCleanup = commercial("GroundsCleanup", {
+	id = "JunctionTruckCourtCleanup",
+	displayName = "Truck Court Cleanup",
+	work = "a cleanup of the truck court",
+	done = "the truck court",
+	order = 96,
+	pending = true,
+	pay = 250,
+	xp = 170,
+	skills = { Cleaning = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.DieselLaneWashD1 = commercial("PressureWashing", {
+	id = "DieselLaneWashD1",
+	displayName = "Diesel Lane Wash: Lane D1",
+	work = "pressure washing diesel lane D1",
+	done = "diesel lane D1",
+	order = 97,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.DieselLaneWashD2 = commercial("PressureWashing", {
+	id = "DieselLaneWashD2",
+	displayName = "Diesel Lane Wash: Lane D2",
+	work = "pressure washing diesel lane D2",
+	done = "diesel lane D2",
+	order = 98,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.TruckParkingCleanupA = commercial("GroundsCleanup", {
+	id = "TruckParkingCleanupA",
+	displayName = "Truck Parking Cleanup: West Half",
+	work = "a cleanup of the truck parking's west half",
+	done = "the west half of the truck parking",
+	order = 99,
+	pending = true,
+	pay = 280,
+	xp = 185,
+	skills = { Cleaning = 120, CustomerService = 10 },
+	estimatedSeconds = 135,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.TruckParkingCleanupB = commercial("GroundsCleanup", {
+	id = "TruckParkingCleanupB",
+	displayName = "Truck Parking Cleanup: East Half",
+	work = "a cleanup of the truck parking's east half",
+	done = "the east half of the truck parking",
+	order = 100,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { Cleaning = 80, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.SpaPayLaneWash = commercial("PressureWashing", {
+	id = "SpaPayLaneWash",
+	displayName = "Pay Lanes Wash",
+	work = "pressure washing the pay lanes",
+	done = "the pay-lane paving",
+	order = 101,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.SpaVacuumBayWash = commercial("PressureWashing", {
+	id = "SpaVacuumBayWash",
+	displayName = "Vacuum Bays Wash",
+	work = "pressure washing the vacuum bays",
+	done = "the vacuum-bay paving",
+	order = 102,
+	pending = true,
+	pay = 155,
+	xp = 115,
+	skills = { PropertyMaintenance = 65, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+-- The washes' grime: the dock aprons, the diesel lanes and the pay lanes washed all over at 1.4
+-- apart, as Harvest's service strip (inside the tape they're narrow: a lane is 8 wide between the
+-- dots); the vacuum bays at 1.2, round the parked car and the pads. The truck well at the car
+-- park halves' 0.8. All to be sized in Studio to the 70 s floor and under 5 minutes.
+local ALL_OVER = {
+	"ProduceApronWashNorth",
+	"ProduceApronWashSouth",
+	"HarvestApronWashNorth",
+	"HarvestApronWashSouth",
+	"SawyerApronWash",
+	"DieselLaneWashD1",
+	"DieselLaneWashD2",
+	"SpaPayLaneWash",
+}
+for _, id in ALL_OVER do
+	Jobs[id].steps[1].coverage = 1
+	Jobs[id].steps[1].cellSize = 1.4
+end
+Jobs.SpaVacuumBayWash.steps[1].coverage = 1
+Jobs.SpaVacuumBayWash.steps[1].cellSize = 1.2
+Jobs.JunctionApronWash.steps[1].coverage = 0.8
+-- The cleanups' litter 3 apart, as the lots'.
+local LANE_LITTER =
+	{ "JunctionRearLaneCleanup", "JunctionTruckCourtCleanup", "TruckParkingCleanupA", "TruckParkingCleanupB" }
+for _, id in LANE_LITTER do
+	Jobs[id].steps[1].cellSize = 3
+end
+
 return Jobs

@@ -187,6 +187,17 @@ local WASHER_JOBS = {
 	"SawyerCarParkWashNorth",
 	"SawyerCarParkWashSouth",
 	"TownHallPorticoWash",
+	-- (the last 14 of Level 11)
+	"ProduceApronWashNorth",
+	"ProduceApronWashSouth",
+	"HarvestApronWashNorth",
+	"HarvestApronWashSouth",
+	"SawyerApronWash",
+	"JunctionApronWash",
+	"DieselLaneWashD1",
+	"DieselLaneWashD2",
+	"SpaPayLaneWash",
+	"SpaVacuumBayWash",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -210,6 +221,11 @@ local TRASH_JOBS = {
 	"HarvestLotCleanup",
 	"SawyerCarParkCleanup",
 	"SawyerStaffLotCleanup",
+	-- (the last 14 of Level 11)
+	"JunctionRearLaneCleanup",
+	"JunctionTruckCourtCleanup",
+	"TruckParkingCleanupA",
+	"TruckParkingCleanupB",
 }
 
 local function standard(
