@@ -6897,6 +6897,102 @@ test("Level 11's pro broom and litter picker: every sweep, every outdoor litter 
 	eq(table.find(picker.jobs, "ProduceStagingSweep"), nil, "a warehouse's packing litter is by hand")
 end)
 
+test("the push broom's pose (2026-12-23): both fists round the handle, in reach, on every body", function()
+	local BroomPose = require("../src/shared/Util/BroomPose")
+	local V = BroomPose.v
+	-- An R15 body's arms as Studio reports them (EquipmentService armOf, handOf), scaled with it:
+	-- shoulders 1 stud either side and 1.25 above the root's middle, 1.67 from there to the hand's
+	-- middle, the palm 0.15 below it. Small, standard and tall (the root's middle 2.25, 3 and 4 up).
+	local AHEAD = 3.2 -- the floor sweeping's (Config/Jobs)
+	local SWEEP = 1.7 -- and the circle it clears
+	for _, body in { 0.75, 1, 4 / 3 } do
+		local function arm(x: number): any
+			return {
+				shoulder = V(x * body, 1.25 * body, 0),
+				length = 1.67 * body,
+				palm = V(0, -0.15 * body, 0),
+			}
+		end
+		local right, left = arm(1), arm(-1)
+		local floor, front = -3 * body + 0.03, -0.7 * body
+		local pose = BroomPose.solve(right, left, floor, front, AHEAD, body)
+		local name = `a body {body}`
+		eq(pose.fits, true, `{name}: both hands reach`)
+		eq(
+			pose.right.reach <= BroomPose.REACH[1] and pose.left.reach <= BroomPose.REACH[2],
+			true,
+			`{name}: in reach`
+		)
+		-- the head on the floor, inside the circle the sweeping clears (the work doesn't change)
+		eq(math.abs(pose.foot.y - floor) < 1e-9, true, `{name}: on the floor`)
+		local off = math.sqrt(pose.foot.x ^ 2 + (pose.foot.z + AHEAD) ^ 2)
+		eq(
+			off <= BroomPose.NEARER + BroomPose.SIDE * body and off < SWEEP,
+			true,
+			`{name}: the head where it sweeps`
+		)
+		-- both fists on the handle: the upper one at its top (the end above it), the lower one below
+		local u = BroomPose.up(pose.lean)
+		for _, f in { pose.right, pose.left } do
+			local along = BroomPose.dot(BroomPose.sub(f.grip, pose.foot), u)
+			local miss =
+				BroomPose.len(BroomPose.sub(BroomPose.sub(f.grip, pose.foot), BroomPose.mul(u, along)))
+			eq(miss < 1e-6, true, `{name}: a fist round the handle`)
+			-- the hand's own axes: square, the handle through it front to back, the thumb up the handle
+			eq(
+				math.abs(BroomPose.dot(f.right, f.up)) + math.abs(BroomPose.dot(f.up, f.back)) < 1e-6,
+				true,
+				`{name}: square`
+			)
+			eq(BroomPose.dot(f.back, u) < -0.999, true, `{name}: the thumb up the handle`)
+			eq(f.at.z <= front, true, `{name}: in front of the chest`)
+		end
+		local length = BroomPose.MESH_Y * pose.scale
+		eq(math.abs(pose.top / length - BroomPose.TOP) < 1e-9, true, `{name}: the upper fist near the top`)
+		eq(
+			pose.top - pose.low >= BroomPose.GAP[1] * body - 1e-9,
+			true,
+			`{name}: the lower fist apart from it`
+		)
+		eq(
+			pose.right.at.y <= right.shoulder.y - BroomPose.BELOW * right.length,
+			true,
+			`{name}: below the shoulder`
+		)
+		eq(pose.right.at.y > pose.left.at.y, true, `{name}: right above left`)
+		-- the strokes (Config/ToolMotion's "Push", along the broom's own z) never ask a hand to go
+		-- farther than its arm, by more than a fist's grip
+		local stroke = ToolMotion.TOOLS.Broom.size
+		local z = V(0, -math.sin(pose.lean), math.cos(pose.lean))
+		for _, k in { -stroke, stroke } do
+			for _, pair in { { pose.right, right }, { pose.left, left } } do
+				local at = BroomPose.add(pair[1].at, BroomPose.mul(z, k))
+				local reach = BroomPose.len(BroomPose.sub(at, pair[2].shoulder)) / pair[2].length
+				eq(reach <= 1.05, true, `{name}: a stroke in reach ({reach})`)
+			end
+		end
+	end
+	-- an unusual body that can't reach: the closest pose, never nothing
+	local wide = function(x: number): any
+		return { shoulder = V(x * 1.6, 1.25, 0), length = 1.3, palm = V(0, -0.15, 0) }
+	end
+	local pose = BroomPose.solve(wide(1), wide(-1), -2.97, -0.7, AHEAD, 1)
+	eq(pose.fits, false, "out of reach")
+	eq(pose.scale > 0 and pose.right ~= nil and pose.left ~= nil, true, "still a pose")
+	-- the server builds it from this body's arms, each fist on IK by its place and turn
+	local src = require("@lune/fs").readFile("src/server/Services/EquipmentService.luau")
+	local b = src:sub(
+		(src:find("local function broom(", 1, true)),
+		(src:find("-- Something held in the right hand", 1, true))
+	)
+	eq(b:find('BroomPose.solve(arm("Right"), arm("Left")', 1, true) ~= nil, true, "from the body's arms")
+	eq(
+		b:find("armTo(character, humanoid, side, target, true)", 1, true) ~= nil,
+		true,
+		"each fist by its turn too"
+	)
+end)
+
 test("the server's checks grow with a pro tool, so its work is never refused", function()
 	for _, id in PRO_TOOLS do
 		local item = Items.get(id) :: any
