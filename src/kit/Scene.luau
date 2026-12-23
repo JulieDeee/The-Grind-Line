@@ -82,6 +82,8 @@ local ASSETS: { [string]: AssetInfo } = {
 	ParkAlyssum = { height = 0.8 },
 	ParkCatmint = { height = 1.5 },
 	ParkPhlox = { height = 1.8 },
+	ParkPhloxLow = { height = 1.8 }, -- its lighter look-alike (1,466 triangles), approved 2026-12-22 for the townhomes' window boxes only
+	ParkCatmintLow = { height = 1.5 }, -- ParkCatmint's lighter look-alike (1,493 triangles), the same approval
 	ParkSalvia = { height = 2.0 },
 	ParkGrass = { height = 2.6 },
 	ParkGrassLow = { height = 2.6 }, -- its lighter look-alike (1,494 triangles), approved 2026-12-18 for Motor Row

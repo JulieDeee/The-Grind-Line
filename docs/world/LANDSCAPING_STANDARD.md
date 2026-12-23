@@ -163,6 +163,36 @@ texture starts to smear, so 1,500 is the floor.
 store front 54,000 of its 108,000 (with Collision & Recovery's beyond it), the Academy yard 75,000
 of 150,000 and the town line 0.31M of 0.62M, with the boxwoods' shadows halved too.
 
+## The lighter phlox and catmint: approved for the townhomes' window boxes only (2026-12-22)
+
+**The candidates** were made on 2026-12-20 for Julie's lighter window boxes (via Residential), the
+way `ParkGrassLow1500` was: generated with a 1,500-triangle limit at today's size, some from a
+picture of today's plant. They're kept in `ServerStorage.LandscapingCandidates`. Pictures are in
+`captures/landscaping/flowers-phlox.jpg`, `flowers-catmint.jpg` and `flowers-alyssum.jpg` (not
+committed).
+
+| Candidate | Triangles | Against today's | Looks |
+|---|---|---|---|
+| `ParkPhloxLowHint` | 1,466 | 63% fewer than `ParkPhlox`'s 4,000 | **A close match**; 1.79 × 1.66 × 1.76 against 1.79 × 1.80 × 1.83 |
+| `ParkCatmintLowHint2` | 1,493 | 62% fewer than `ParkCatmint`'s 3,944 | **The closest**: the same habit, a little warmer and pinker; 2.07 × 1.60 × 2.06 against 2.26 × 1.60 × 2.26 |
+| `ParkPhloxLow1500`, `ParkCatmintLow1500`, `ParkCatmintLowHint` | 1,336, 1,450, 1,500 | | Not a match: too short (0.94), a solid cartoon mound, browner |
+| `ParkAlyssumLow1500`, `ParkAlyssumLowHint`, `…Hint2`, `…Hint3` | 1,500 each | against 3,998 | Not a match: flatter or smaller, the flowers round the rim and a green top. Today's `ParkAlyssum` stays |
+
+**Approved** by Julie (2026-12-22, to Residential: "go with the lighter boxes") **for the
+townhomes' window boxes only**. In the library they're `GrindLineAssets.ParkPhloxLow` (from
+`ParkPhloxLowHint`) and `GrindLineAssets.ParkCatmintLow` (from `ParkCatmintLowHint2`). `Scene.luau`
+places them at the same heights as today's, 1.8 and 1.5. Residential's builder puts them in the
+window boxes with today's `ParkAlyssum`.
+
+They went into Studio's library on 2026-12-23 as copies, so the candidates stay where they were.
+Each copy keeps `Triangles` and `Match`. `Candidate` is dropped and two attributes are added:
+`LookAlikeOf` (`ParkPhlox` or `ParkCatmint`, as on `ParkGrassLow`) and
+`UseOnly` = "townhomes' window boxes (2026-12-22)". `Scene.place` gives them heights of 1.80 and
+1.50, the same as today's.
+
+**Not swapped:** every other bed in the town keeps `ParkPhlox` and `ParkCatmint`. Nothing else
+changes over to them until Julie asks.
+
 ## Backlog: other repeated plants worth lightening (recorded 2026-12-18)
 
 The user's direction (2026-12-18): apply the same approach to other frequently repeated
