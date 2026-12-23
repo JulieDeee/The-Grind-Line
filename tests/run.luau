@@ -10706,8 +10706,8 @@ test("work medals (Julie, 2026-12-23): six on saved counts, past work counted, r
 		eq(a.category, "Career", `{a.id} under Career`)
 		eq(a.rewards == nil and a.announcedBy == nil and a.customers == nil, true, `{a.id}: recognition only`)
 		eq(AchievementLogic.STATS[a.requirement.stat] ~= nil, true, `{a.id}: read from the save`)
-		-- (Executive Development) the pictures wait for Julie's yes: the drawn medal until then
-		eq(MedalArt[a.id], nil, `{a.id}: no picture yet`)
+		-- Julie's pictures (uploaded with her yes, 2026-12-23): in colour, and grey until it's earned
+		eq(MedalArt[a.id] ~= nil and MedalArt[a.id].locked ~= nil, true, `{a.id}: both pictures`)
 	end
 	-- each count is one saved number; a save from before it, or a damaged one, reads 0
 	local blank = AchievementLogic.stats({})
@@ -16964,8 +16964,13 @@ do
 	end)
 
 	test("medal pictures: only real medals, each with an asset; a round cut never", function()
+		local used = {}
 		for id, art in MedalArt do
 			assert(Achievements.byId[id], `{id} isn't an achievement`)
+			for _, asset in { art.image, art.locked or `{id} has no grey copy` } do
+				eq(used[asset], nil, `{id}: a picture of its own`)
+				used[asset] = id
+			end
 			assert(string.find(art.image, "^rbxassetid://%d+$"), `{id}: {art.image}`)
 			assert(art.locked == nil or string.find(art.locked, "^rbxassetid://%d+$"), `{id}: locked`)
 		end

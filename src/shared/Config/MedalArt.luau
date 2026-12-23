@@ -15,8 +15,8 @@
 -- sunburst, scalloped). A locked medal shows its grey copy with the lock on top; without a grey
 -- copy it shows the drawn locked medal.
 --
--- Uploaded 2026-12-23: the 16 medals in the game. Julie's other 27 wait in assets/Medals until their
--- achievements are built.
+-- Uploaded 2026-12-23: the 22 medals in the game (the six work medals last). Julie's other 21 wait in
+-- assets/Medals until their achievements are built.
 -- No requires and no Roblox APIs (Lune tests check every id is a real achievement).
 
 export type Art = { image: string, locked: string? }
@@ -85,6 +85,30 @@ local MedalArt: { [string]: Art } = {
 	KnownAroundWestbridge = {
 		image = "rbxassetid://137279904989473",
 		locked = "rbxassetid://80637086325482",
+	},
+	WorkHardWorker = {
+		image = "rbxassetid://104343364206051",
+		locked = "rbxassetid://117281072185172",
+	},
+	WorkGrindVeteran = {
+		image = "rbxassetid://102931364379162",
+		locked = "rbxassetid://133245472287776",
+	},
+	WorkGrindLegend = {
+		image = "rbxassetid://110408690212412",
+		locked = "rbxassetid://109899292572739",
+	},
+	WorkPerfectionist = {
+		image = "rbxassetid://133786770257440",
+		locked = "rbxassetid://123192005356386",
+	},
+	WorkSpecialDelivery = {
+		image = "rbxassetid://112539755480736",
+		locked = "rbxassetid://124999056326938",
+	},
+	WorkGoalGetter = {
+		image = "rbxassetid://134097971957756",
+		locked = "rbxassetid://118957145672218",
 	},
 }
 
