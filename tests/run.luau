@@ -16481,6 +16481,20 @@ do
 		eq(WorkArea.passes(AREA, { beyond }, false, true), false, "only where the ground is named")
 	end)
 
+	-- (Studio, 2026-12-23) with CanTouch off too, the path map left the ground out, and trails crossed
+	test("Closed work areas: the ground that costs the trail more is one the path map sees", function()
+		local source = require("@lune/fs").readFile("src/server/Services/WorkBarrierService.luau")
+		assert(source:find("ground.CanTouch = true", 1, true), "touch on, so it's in the path map")
+		assert(source:find("ground.CanQuery = false", 1, true), "and still out of every ground and parking check")
+		assert(source:find("ground.CanCollide = false", 1, true), "and solid to nobody")
+		-- 25 still sent a trail across the rear lane, whose way round is 180 studs longer
+		local navigation = require("@lune/fs").readFile("src/client/Controllers/NavigationController.luau")
+		local cost = tonumber(navigation:match("WorkArea = (%d+)"))
+		assert(cost and cost >= 100, "dear enough to go round, but still a way in")
+		-- and a trail already drawn is drawn again as an area closes or opens
+		assert(navigation:find("areas.ChildAdded:Connect(changed)", 1, true), "closing")
+		assert(navigation:find("areas.ChildRemoved:Connect(changed)", 1, true), "opening")
+	end)
 	test("Closed work areas: the panels close every side and stand on nothing outside", function()
 		local b = AREA[1]
 		local panels = WorkArea.panels(b)

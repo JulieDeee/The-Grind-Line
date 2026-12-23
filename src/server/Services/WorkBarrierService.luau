@@ -198,7 +198,7 @@ function WorkBarrierService.close(key: string, boxes: { Box }, owner: Player?, b
 		ground.Anchored = true
 		ground.CanCollide = false
 		ground.CanQuery = false
-		ground.CanTouch = false
+		ground.CanTouch = true -- (the path map leaves out a part that is not solid, queried or touched; nothing listens for touches)
 		ground.CastShadow = false
 		ground.Transparency = 1
 		ground.Size = Vector3.new(b.x1 - b.x0, WorkArea.HEIGHT + WorkArea.BELOW, b.z1 - b.z0)

@@ -42,7 +42,7 @@ local TAG_TEXT = 15 -- the pin label's text size at the HUD's full scale (shrink
 -- PathfindingService costs per material (1 = normal): see computeRoute.
 -- `WorkArea`: a closed work area's ground (WorkBarrierService): the trail goes round, never through
 -- where a rider would be stopped, unless the job itself is in there.
-local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5, WorkArea = 25 }
+local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5, WorkArea = 100 }
 
 -- `leading`: on a dog walk the guide leads from stop to stop (`target`, named `stopName`).
 type JobInfo = {
@@ -685,6 +685,17 @@ function NavigationController.Start()
 	-- (2026-12-14) Also every 150 studs along the way: on a phone that has let far streets go, the
 	-- route is planned through what's loaded, and the streets ahead load as the player goes.
 	local REPLAN_TRAVELLED = 150
+	-- And at once when a work area closes or opens (WorkBarrierService): a trail drawn before would
+	-- lead a rider into the barrier.
+	local areasChanged = false
+	task.spawn(function()
+		local areas = Workspace:WaitForChild("WorkBarriers")
+		local function changed()
+			areasChanged = true
+		end
+		areas.ChildAdded:Connect(changed)
+		areas.ChildRemoved:Connect(changed)
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(REPATH_SECONDS)
@@ -694,11 +705,13 @@ function NavigationController.Start()
 				local pos = root.Position
 				local moved = if routeFrom then (pos - routeFrom).Magnitude else math.huge
 				if
-					routeFrom == nil
+					areasChanged
+					or routeFrom == nil
 					or (#route == 0 and moved > REPATH_MOVED)
 					or offRoute > OFF_ROUTE
 					or moved > REPLAN_TRAVELLED
 				then
+					areasChanged = false
 					computeRoute(pos, current.target)
 				end
 			end
