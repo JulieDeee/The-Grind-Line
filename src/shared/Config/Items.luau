@@ -143,7 +143,7 @@ Items.SHOP_CATEGORIES = {
 local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
-local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn" }
+local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn", "TravelCenterLawn" }
 local CAR_JOBS = {
 	"CarWash",
 	"ExteriorDetail",
@@ -155,7 +155,16 @@ local CAR_JOBS = {
 	"FleetDetail",
 	"ContractDetail",
 }
-local WINDOW_JOBS = { "WindowCleaning", "StorefrontWindows", "ProduceWindows", "JunctionOfficeWindows" }
+local WINDOW_JOBS = {
+	"WindowCleaning",
+	"StorefrontWindows",
+	"ProduceWindows",
+	"JunctionOfficeWindows",
+	-- (checkpoint 3)
+	"TravelCenterWindows",
+	"TownHallWindows",
+	"SpaWindows",
+}
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
 	"LeafBlowing",
@@ -164,6 +173,10 @@ local BLOWER_JOBS = {
 	"SawyerForecourtLeaves",
 	"JunctionForecourtLeaves",
 	"TownHallForecourtLeaves",
+	-- (checkpoint 3)
+	"TravelCenterCornerLeaves",
+	"TravelCenterWalkLeaves",
+	"SpaBirchLeaves",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -184,6 +197,10 @@ local BROOM_JOBS = {
 	-- (Wave A, checkpoint 2)
 	"ProduceStagingSweep",
 	"HarvestCrossAisleSweep",
+	-- (checkpoint 3)
+	"TravelCenterShopSweep",
+	"SpaBaySweep",
+	"SawyerStoreSweep",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {

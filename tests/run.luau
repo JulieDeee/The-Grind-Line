@@ -854,9 +854,20 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		ProduceRound = 12, ParcelRound = 12, LinenRound = 12, CollectionRoute = 12, EventTearDown = 12,
 		EventServing = 12,
 	}
-	-- Jobs built but pending Julie's approval of their pay and XP: none offered yet. (2026-12-22)
-	-- None waits.
-	local PENDING: { [string]: number } = {}
+	-- Jobs built but pending: none offered until each is measured in Studio and priced by the
+	-- framework. (2026-12-23) Checkpoint 3's and the rest of Level 11's ready ten.
+	local PENDING: { [string]: number } = {
+		TravelCenterShopSweep = 11,
+		TravelCenterWindows = 11,
+		TravelCenterLawn = 11,
+		TravelCenterCornerLeaves = 11,
+		TravelCenterWalkLeaves = 11,
+		SpaBaySweep = 11,
+		SpaBirchLeaves = 11,
+		SpaWindows = 11,
+		SawyerStoreSweep = 11,
+		TownHallWindows = 11,
+	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
 		if job.unlockLevel >= 11 and job.pending then
@@ -872,7 +883,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		49,
 		"49 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12 and Level 12's six"
 	)
-	eq(nPending, 0, "nothing pending")
+	eq(nPending, 10, "the ready ten, pending until measured")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1357,6 +1368,119 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		"windows: today's lock otherwise"
 	)
 	eq(js:find("site.maxSpots or Windows.MAX_SPOTS", 1, true) ~= nil, true, "windows: the job's own spot limit")
+end)
+test("Level 11's ready ten: own areas and locks, shared grounds, pending until measured (2026-12-23)", function()
+	-- (Julie 2026-12-23: "i want to finish all level 11 jobs today marking level 11 completed")
+	-- Checkpoint 3 from Executive Development's Motor Row areas (c4a7960), Sawyer's #10 (decision
+	-- 3) and decision 8's two window jobs
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local TEN = {
+		TravelCenterShopSweep = { npc = "Dawson", like = "FloorSweeping", own = Floors.BY_JOB },
+		TravelCenterWindows = { npc = "Dawson", like = "WindowCleaning", own = Windows.BY_JOB },
+		TravelCenterLawn = { npc = "Dawson", like = "GroundsMowing" },
+		TravelCenterCornerLeaves = { npc = "Dawson", like = "LeafBlowing", own = Leaves.BY_JOB },
+		TravelCenterWalkLeaves = { npc = "Dawson", like = "LeafBlowing", own = Leaves.BY_JOB },
+		SpaBaySweep = { npc = "Delgado", like = "FloorSweeping", own = Floors.BY_JOB },
+		SpaBirchLeaves = { npc = "Delgado", like = "LeafBlowing", own = Leaves.BY_JOB },
+		SpaWindows = { npc = "Delgado", like = "WindowCleaning", own = Windows.BY_JOB },
+		SawyerStoreSweep = { npc = "Sawyer", like = "FloorSweeping", own = Floors.BY_JOB },
+		TownHallWindows = { npc = "Bennett", like = "WindowCleaning", own = Windows.BY_JOB },
+	}
+	local function owners(jobId: string): { string }
+		local out = {}
+		for id, npc in NPCs do
+			if type(npc) == "table" and npc.id == id and table.find(npc.jobs, jobId) then
+				table.insert(out, id)
+			end
+		end
+		return out
+	end
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local lawn
+	for _, site in WorkSites.LIST do
+		if site.jobId == "TravelCenterLawn" then
+			lawn = site
+		end
+	end
+	local n = 0
+	for jobId, want in TEN do
+		n += 1
+		local job = Jobs[jobId]
+		eq(job ~= nil and job.like, want.like, `{jobId} works like {want.like}`)
+		eq(job.unlockLevel, 11, `{jobId}: Level 11`)
+		eq(job.pending, true, `{jobId}: pending until it's measured, so no call offers it`)
+		eq(table.concat(owners(jobId), ","), want.npc, `{jobId}: only {want.npc} wants it`)
+		eq(if want.own then want.own[jobId] ~= nil else lawn ~= nil, true, `{jobId} has its own area`)
+		-- priced by the framework at its estimate, to the nearest 15 s, until it's measured
+		local s = job.estimatedSeconds
+		eq(s % 15, 0, `{jobId}: {s} s, to the nearest 15 s`)
+		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
+		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
+		local m = if #job.steps >= 2 then 1.1 else 1
+		eq(job.xp, r5(70 * (s + 25) / 60 * m), `{jobId}: XP by the framework`)
+		eq(job.work ~= Jobs[want.like].work, true, `{jobId}: the call names its area ("{job.work}")`)
+		eq(MessageTexts.FAMILY[jobId], MessageTexts.FAMILY[want.like], `{jobId}: {want.like}'s thank-you`)
+		local npc = NPCs[want.npc]
+		eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{want.npc} says what {jobId} they need`)
+		for _, item in Items.LIST do
+			if table.find(item.jobs, want.like) then
+				eq(table.find(item.jobs, jobId) ~= nil, true, `{item.id} helps {jobId} as it helps {want.like}`)
+			end
+		end
+		for i, step in job.steps do
+			for _, other in Jobs[want.like].steps do
+				eq(step ~= other, true, `{jobId} step {i}: its own copy`)
+			end
+		end
+	end
+	eq(n, 10, "the ten")
+	-- Each floor's keep-outs are on its floor, and some of the floor is left to sweep
+	for _, jobId in { "TravelCenterShopSweep", "SpaBaySweep", "SawyerStoreSweep" } do
+		local place = Floors.BY_JOB[jobId]
+		for _, box in place.keepOut do
+			local on = false
+			for _, a in place.areas do
+				on = on or (box.x0 < a.x1 and box.x1 > a.x0 and box.z0 < a.z1 and box.z1 > a.z0)
+			end
+			eq(on, true, `{jobId}: its keep-out at x {box.x0} is on its floor`)
+		end
+	end
+	eq(Floors.BY_JOB.SpaBaySweep.y, 0.25, "the bays' floor is 0.25, below the reception's step")
+	-- Sawyer's #10: the warehouse and the showroom, the pickup cage kept out
+	eq(#Floors.BY_JOB.SawyerStoreSweep.areas, 2, "Sawyer: the warehouse and the showroom")
+	eq(Floors.BY_JOB.SawyerStoreSweep.keepOut[1].z0, -846, "Sawyer: the pickup cage kept out")
+	-- Each leaf area's piles are on it
+	for _, jobId in { "TravelCenterCornerLeaves", "TravelCenterWalkLeaves", "SpaBirchLeaves" } do
+		local place = Leaves.BY_JOB[jobId]
+		eq(place.minSeconds, Jobs[jobId].minSeconds, `{jobId}: its area's minimum is the job's`)
+		for _, pile in place.piles do
+			local on = false
+			for _, a in place.areas do
+				on = on or (math.abs(pile[1] - a.x) <= a.w / 2 and math.abs(pile[2] - a.z) <= a.d / 2)
+			end
+			eq(on, true, `{jobId}: its pile at {pile[1]}, {pile[2]} is on it`)
+		end
+	end
+	-- The corner lawn: its mowing and its leaves are one ground, kept south of z -514 (the cars
+	-- leaving east), inside the Travel Center's lot (x 364..567, z -749..-456)
+	eq(Leaves.BY_JOB.TravelCenterCornerLeaves.ground, lawn.property, "the corner lawn: one lock")
+	for _, a in lawn.areas do
+		eq(a.z0 >= -514 and a.z1 <= -456 and a.x0 >= 364 and a.x1 <= 567, true, `the lawn at x {a.x0}: on the lot`)
+	end
+	for _, a in Leaves.BY_JOB.TravelCenterCornerLeaves.areas do
+		eq(a.z - a.d / 2 >= -514, true, `the corner leaves at z {a.z}: south of the exit`)
+	end
+	-- Town Hall's glass is stood on the forecourt, its leaves' and its wash's ground
+	eq(
+		Windows.BY_JOB.TownHallWindows.ground,
+		Leaves.BY_JOB.TownHallForecourtLeaves.ground,
+		"Town Hall's glass: the forecourt"
+	)
+	eq(Windows.buildingFor("TownHallWindows", "Westbridge Town Hall")[3], "TownHall", "Town Hall's own model")
+	eq(Windows.buildingFor("SpaWindows", "Precision Auto Spa")[3], "AutoSpa", "the Spa's own model")
+	eq(Windows.buildingFor("TravelCenterWindows", "Westbridge Travel Center")[4], "Store", "the Travel Center's store")
 end)
 test("Level 12's six: measured in Studio and priced by the framework, offered at Level 12", function()
 	-- (Julie's decision 6 and 2026-12-21; Executive Development 2026-12-22: "Build 1 to 6 now") each

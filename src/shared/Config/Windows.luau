@@ -85,6 +85,31 @@ Windows.BY_JOB = {
 		maxSpots = 200,
 		ground = "Junction Freight & Parcel forecourt",
 	},
+	-- (checkpoint 3) Westbridge Travel Center MR④: the store's front windows (World's pane check: 10
+	-- panes, 251 spots in reach), stood on the porch and the forecourt; the coolers' glass is inside
+	-- and doesn't count.
+	TravelCenterWindows = {
+		building = { "Westbridge", "MotorRow", "TravelCenter", "Store" },
+		keepOut = {},
+		maxSpots = 260,
+		ground = "Westbridge Travel Center store front",
+	},
+	-- (decision 8) Westbridge Town Hall: the 3 panes in reach (the rest are above the 12-stud
+	-- limit, World's check: 54 spots), stood on the portico and the forecourt. The whole model, as
+	-- that check was.
+	TownHallWindows = {
+		building = { "Westbridge", "Commons", "TownHall" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "Westbridge Town Hall forecourt", -- the forecourt leaves' and the portico wash's
+	},
+	-- (decision 8) Precision Auto Spa: its 13 panes in reach (171 spots), the whole model's.
+	SpaWindows = {
+		building = { "Westbridge", "MotorRow", "AutoSpa" },
+		keepOut = {},
+		maxSpots = 260,
+		ground = "Precision Auto Spa windows",
+	},
 } :: { [string]: Place }
 
 -- (Wave A) A window job's building path: its own (BY_JOB), or its customer's address's

@@ -90,6 +90,17 @@ MessageTexts.FAMILY = {
 	SawyerStaffLotCleanup = "Cleanup",
 	JunctionOfficeWindows = "Windows",
 	TownHallPorticoWash = "Washing",
+	-- (checkpoint 3)
+	TravelCenterShopSweep = "Sweeping",
+	TravelCenterWindows = "Windows",
+	TravelCenterLawn = "Lawn",
+	TravelCenterCornerLeaves = "Leaves",
+	TravelCenterWalkLeaves = "Leaves",
+	SpaBaySweep = "Sweeping",
+	SpaBirchLeaves = "Leaves",
+	SawyerStoreSweep = "Sweeping",
+	TownHallWindows = "Windows",
+	SpaWindows = "Windows",
 	EventSetup = "Event",
 	-- (Level 12, Julie's decision 6 and 2026-12-21)
 	ProduceRound = "Delivery",

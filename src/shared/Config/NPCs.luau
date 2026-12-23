@@ -989,6 +989,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SawyerCarParkWashSouth",
 			"SawyerCarParkCleanup",
 			"SawyerStaffLotCleanup",
+			"SawyerStoreSweep", -- (checkpoint 3, Wave A #10)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1019,6 +1020,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			SawyerCarParkWashSouth = { "The south half of the car park is stained from the trucks." },
 			SawyerCarParkCleanup = { "Customers drop wrappers and cups all over the car park." },
+			SawyerStoreSweep = {
+				"Sawdust and grit are all through the store and the warehouse. It needs a sweep.",
+			},
 			SawyerStaffLotCleanup = {
 				"The outdoor yard and the staff lot are littered with strapping and cups.",
 			},
@@ -1195,6 +1199,7 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallSweep",
 			"TownHallForecourtLeaves",
 			"TownHallPorticoWash", -- (Wave A, checkpoint 2)
+			"TownHallWindows", -- (decision 8)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1226,6 +1231,9 @@ local NPCs: { [string]: NPCDef } = {
 			TownHallPorticoWash = {
 				"The portico, the ramp and the forecourt bricks are grimy, and there's a ceremony soon.",
 			},
+			TownHallWindows = {
+				"The front windows by the portico are streaked, and the council meets today.",
+			}, -- (decision 8)
 		},
 	},
 	Dawson = {
@@ -1238,7 +1246,15 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Travel Center, Motor Row",
 		personality = "Manager of the Westbridge Travel Center; easygoing, a former long-haul driver.",
-		jobs = { "ForecourtWash" },
+		jobs = {
+			"ForecourtWash",
+			-- (checkpoint 3)
+			"TravelCenterShopSweep",
+			"TravelCenterWindows",
+			"TravelCenterLawn",
+			"TravelCenterCornerLeaves",
+			"TravelCenterWalkLeaves",
+		},
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1257,6 +1273,14 @@ local NPCs: { [string]: NPCDef } = {
 		},
 		needs = {
 			ForecourtWash = { "The forecourt by the pumps is stained with oil and tyre marks." },
+			-- (checkpoint 3)
+			TravelCenterShopSweep = { "The shop floor is tracked with grit from every driver who stops in." },
+			TravelCenterWindows = { "The store windows are filmed with road haze, and drivers can't see in." },
+			TravelCenterLawn = {
+				"The corner lawn by Gateway Drive is overgrown, and it's the first thing drivers see.",
+			},
+			TravelCenterCornerLeaves = { "Pine needles and leaves are all over the corner lawn again." },
+			TravelCenterWalkLeaves = { "Leaves are piling up on the drivers' walk and the kerb strip." },
 		},
 	},
 	Delgado = {
@@ -1270,7 +1294,14 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Precision Auto Spa, Motor Row",
 		personality = "Owner of Precision Auto Spa; a perfectionist about cars, quick to praise good work.",
 		-- (Julie's playtest, 2026-12-20, 8d27bf1) and the companies' cars the Spa was hired for
-		jobs = { "ExteriorDetail", "ContractDetail" },
+		jobs = {
+			"ExteriorDetail",
+			"ContractDetail",
+			-- (checkpoint 3)
+			"SpaBaySweep",
+			"SpaBirchLeaves",
+			"SpaWindows", -- (decision 8)
+		},
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1297,6 +1328,10 @@ local NPCs: { [string]: NPCDef } = {
 				"The companies on Motor Row hired the Spa, and their cars need detailing on their lots.",
 				"A contract job: cars on the other lots need a wash, rinse and polish.",
 			},
+			-- (checkpoint 3)
+			SpaBaySweep = { "The detailing bays need a sweep. Grit on the floor ends up on the paint." },
+			SpaBirchLeaves = { "The birch bed by the vacuums is covered in leaves." },
+			SpaWindows = { "The Spa's windows have to shine the way the cars do." },
 		},
 	},
 	-- (Julie's playtest, 2026-12-20, 494d71c) The Motor Row managers: each has the cars on their own

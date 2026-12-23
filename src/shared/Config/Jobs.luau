@@ -1939,4 +1939,145 @@ for _, id in { "ProduceLotCleanup", "HarvestLotCleanup", "SawyerCarParkCleanup" 
 end
 Jobs.SawyerStaffLotCleanup.steps[1].cellSize = 2.5 -- the yard stock and the cars leave few open spots
 
+-- F. (Wave A, checkpoint 3, and the rest of Level 11's ready jobs: Julie 2026-12-23, "i want to
+-- finish all level 11 jobs today marking level 11 completed") Mr. Dawson's Travel Center and Mr.
+-- Delgado's Spa (Executive Development's areas from the builders, MOTOR_ROW_LEVEL11_JOB_AUDIT.md,
+-- c4a7960), Mr. Sawyer's store and warehouse sweep (Julie's decision 3 shortened the counter), and
+-- decision 8's two window jobs, Town Hall's and the Spa's. Each in its own area and lock (Config/
+-- Floors, Leaves, Windows BY_JOB and Config/WorkSites). `pending`, at estimates, until each is
+-- measured in Studio and priced by the pay and XP framework (approved 2026-12-20).
+Jobs.TravelCenterShopSweep = commercial("FloorSweeping", {
+	id = "TravelCenterShopSweep",
+	displayName = "Store Sweep",
+	work = "a sweep of the store",
+	done = "the store",
+	order = 79,
+	pending = true,
+	pay = 155,
+	xp = 115,
+	skills = { Cleaning = 50, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+Jobs.TravelCenterWindows = commercial("WindowCleaning", {
+	id = "TravelCenterWindows",
+	displayName = "Store Front Windows",
+	work = "window cleaning on the store front",
+	done = "the store windows",
+	order = 80,
+	pending = true,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 50,
+})
+Jobs.TravelCenterLawn = commercial("GroundsMowing", {
+	id = "TravelCenterLawn",
+	displayName = "Corner Lawn Mowing",
+	work = "mowing the corner lawn",
+	done = "the corner lawn",
+	order = 81,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { Landscaping = 65, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 60,
+})
+Jobs.TravelCenterCornerLeaves = commercial("LeafBlowing", {
+	id = "TravelCenterCornerLeaves",
+	displayName = "Pines' Corner Leaf Clearing",
+	work = "leaf clearing in the pines' corner",
+	done = "the pines' corner",
+	order = 82,
+	pending = true,
+	pay = 375,
+	xp = 240,
+	skills = { Landscaping = 50, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 90,
+})
+Jobs.TravelCenterWalkLeaves = commercial("LeafBlowing", {
+	id = "TravelCenterWalkLeaves",
+	displayName = "Drivers' Walk Leaf Clearing",
+	work = "leaf clearing on the drivers' walk",
+	done = "the drivers' walk",
+	order = 83,
+	pending = true,
+	pay = 250,
+	xp = 170,
+	skills = { Landscaping = 50, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 60,
+})
+Jobs.SpaBaySweep = commercial("FloorSweeping", {
+	id = "SpaBaySweep",
+	displayName = "Detailing Bays Sweep",
+	work = "a sweep of the detailing bays",
+	done = "the bay floor",
+	order = 84,
+	pending = true,
+	pay = 155,
+	xp = 115,
+	skills = { Cleaning = 50, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+Jobs.SpaBirchLeaves = commercial("LeafBlowing", {
+	id = "SpaBirchLeaves",
+	displayName = "Birch Bed Leaf Clearing",
+	work = "leaf clearing in the birch bed",
+	done = "the birch bed",
+	order = 85,
+	pending = true,
+	-- small: checked against the framework's 70 s in Studio
+	pay = 125,
+	xp = 100,
+	skills = { Landscaping = 50, CustomerService = 10 },
+	estimatedSeconds = 60,
+	minSeconds = 30,
+})
+Jobs.SawyerStoreSweep = commercial("FloorSweeping", {
+	id = "SawyerStoreSweep",
+	displayName = "Store and Warehouse Sweep",
+	work = "a sweep of the store and the warehouse",
+	done = "the store and warehouse sweep",
+	order = 86,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { Cleaning = 50, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 50,
+})
+Jobs.TownHallWindows = commercial("WindowCleaning", {
+	id = "TownHallWindows",
+	displayName = "Front Windows",
+	work = "window cleaning on the front",
+	done = "the front windows",
+	order = 87,
+	pending = true,
+	-- decision 8: the 3 panes in reach (the rest are above the 12-stud limit)
+	pay = 65,
+	xp = 70,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 30,
+	minSeconds = 15,
+})
+Jobs.SpaWindows = commercial("WindowCleaning", {
+	id = "SpaWindows",
+	displayName = "Spa Windows",
+	work = "window cleaning at the Spa",
+	done = "the Spa's glass",
+	order = 88,
+	pending = true,
+	-- decision 8: the 13 panes in reach
+	pay = 125,
+	xp = 110,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 60,
+	minSeconds = 30,
+})
+
 return Jobs

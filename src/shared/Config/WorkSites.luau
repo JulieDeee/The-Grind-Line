@@ -88,6 +88,21 @@ local function commonsServing(): { y: number, marks: { Mark } }
 end
 
 WorkSites.LIST = {
+	-- (checkpoint 3) Mr. Dawson (Westbridge Travel Center #22): the Gateway corner lawn in three
+	-- steps and the car-exit lawn (lawn top 0.1; Executive Development's audit). The pines, the
+	-- boulders, the price sign's footings and the TRUCKS ENTERING post keep the grass off them. The
+	-- same ground as the pines' corner leaves (Config/Leaves), so the two never run at once.
+	{
+		address = "Westbridge Travel Center",
+		jobId = "TravelCenterLawn",
+		areas = {
+			{ x0 = 540, x1 = 567, z0 = -510, z1 = -491, y = 0.1 },
+			{ x0 = 540, x1 = 560, z0 = -491, z1 = -470, y = 0.1 },
+			{ x0 = 540, x1 = 550, z0 = -470, z1 = -461, y = 0.1 },
+			{ x0 = 512, x1 = 567, z0 = -514, z1 = -510, y = 0.1 },
+		},
+		property = "Westbridge Travel Center corner lawn",
+	},
 	-- Mrs. Bennett (Town Hall): the whole lawn east of the forecourt, the TownHallLawn part (60 by
 	-- 49). Lawn top y 0.12. (Julie, 2026-12-21: "for some reason the grass is in strips. its not the
 	-- whole lawn") It was three strips with bare lanes along its two lines of trees (x -79..-73 and
