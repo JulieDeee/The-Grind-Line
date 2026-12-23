@@ -44,9 +44,10 @@ local ShopView = {}
 ShopView.THREE_FROM = 340 -- a page at least this wide has the blocks three across
 local BLOCK = { gap = 12, row = 10, height = 88, short = 80, wide = 150 }
 -- The full-width block's photo is at most this wide for its height (3:2 photos lose their top and
--- bottom in a wider one): it grows a little taller, or on a page with room to spare keeps its height
--- and has its name beside it.
-local WIDEST, BESIDE = 2.3, 140
+-- bottom in a wider one): it grows a little taller, or on a wide page keeps its height and has its
+-- name beside it, so a sideways phone shows both without scrolling (the photo then at least
+-- NARROWEST for its height).
+local WIDEST, NARROWEST, BESIDE = 2.3, 1.7, 140
 local WIDEST_OF_THREE = 2.12 -- the same for three across, on the largest phones
 local BANNER = { height = 78, art = 64, side = 14 }
 local CARD = { gap = 10, narrowest = 112, picture = 82, straight = 12, side = 10, line = 17, foot = 24 }
@@ -71,8 +72,8 @@ end
 
 -- The width of the full-width block's photo when its name goes beside it (nil: underneath).
 function ShopView.photoBeside(width: number): number?
-	local photo = math.floor(BLOCK.wide * WIDEST)
-	return if width >= photo + BLOCK.gap + BESIDE then photo else nil
+	local photo = math.min(math.floor(BLOCK.wide * WIDEST), math.floor(width) - BLOCK.gap - BESIDE)
+	return if photo >= BLOCK.wide * NARROWEST then photo else nil
 end
 
 -- Its height, on a page `width` px wide.

@@ -18703,6 +18703,17 @@ do
 		art = big.blocks()[1].Art.Size
 		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "0 345 150", "at most 2.3 times its height")
 		eq(big.blocks()[1].Names.Size.X.Offset, -357, "the name has the rest")
+		-- (an iPhone 17 Pro sideways, seen in Studio: under the photo, its name was below the fold)
+		art = shopPhone(1, { width = 438 }).blocks()[1].Art.Size
+		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "0 286 150", "a narrower photo, the name's 140 beside it")
+		-- every page: the photo keeps its shape, and a name beside it has its room
+		for width = 280, 640, 2 do
+			local photo, height = ShopView.photoBeside(width), ShopView.photoHeight(width)
+			local shape = (photo or width) / height
+			assert(shape >= 1.7 and shape <= 2.3, `{width}: {shape}`)
+			assert(not photo or width - photo >= 152, `{width}: the name's room`)
+			assert(height <= 178, `{width}: not much taller`)
+		end
 		-- a small phone sideways keeps the full width, a little taller
 		art = shopPhone(1, { width = 376 }).blocks()[1].Art.Size
 		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "1 0 164")
