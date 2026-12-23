@@ -196,7 +196,9 @@ function Medal.new(
 	emblem.Font = Theme.Fonts.Heavy
 	emblem.Text = a.emblem
 	emblem.TextColor3 = rgb(style.ink)
-	emblem.TextSize = math.floor(size * (if #a.emblem >= 3 then 0.3 else 0.38))
+	-- (work medals) four figures ("1000") smaller, as wide as three: inside the struck ring (0.7)
+	emblem.TextSize =
+		math.floor(size * (if #a.emblem >= 4 then 0.23 elseif #a.emblem >= 3 then 0.3 else 0.38))
 	emblem.Parent = face
 
 	-- Elite: a small star over the number.

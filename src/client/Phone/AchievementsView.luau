@@ -207,10 +207,11 @@ end
 local function progressText(kit: any, parent: any, order: number, a: any, p: any, short: boolean): any
 	local gold = goldInk(kit)
 	local units = if p.target == 1 then a.requirement.unit else a.requirement.units
+	local shown = `{MedalView.number(p.current)} of {MedalView.number(p.target)}` -- "37 of 1,000"
 	return kit.text("Min", {
 		Name = "Progress",
 		RichText = true,
-		Text = `<font color="rgb({gold[1]},{gold[2]},{gold[3]})"><b>{p.current} of {p.target}</b></font>`
+		Text = `<font color="rgb({gold[1]},{gold[2]},{gold[3]})"><b>{shown}</b></font>`
 			.. (if short then "" else ` {units}`),
 		TextColor3 = kit.color(kit.surface.inkMuted),
 		LayoutOrder = order,
@@ -850,7 +851,7 @@ function AchievementsView.page(
 		local number = box(kit, card, "Number", 1, { kit.list(Tokens.SPACE.XS, true) })
 		kit.text("Hero", {
 			Name = "Current",
-			Text = tostring(p.current),
+			Text = MedalView.number(p.current),
 			TextWrapped = false,
 			Size = E.UDim2.fromOffset(0, 0),
 			AutomaticSize = E.Enum.AutomaticSize.XY,
@@ -859,7 +860,7 @@ function AchievementsView.page(
 		})
 		local target = kit.text("Title", {
 			Name = "Target",
-			Text = `of {p.target} {units}`,
+			Text = `of {MedalView.number(p.target)} {units}`,
 			TextWrapped = false,
 			TextColor3 = kit.color(kit.surface.inkMuted),
 			Size = E.UDim2.fromOffset(0, 0),
@@ -871,7 +872,7 @@ function AchievementsView.page(
 		progressBar(kit, card, 2, p.fraction, 8)
 		kit.text("Min", {
 			Name = "Left",
-			Text = `{p.left} more to go`,
+			Text = `{MedalView.number(p.left)} more to go`,
 			TextColor3 = kit.color(kit.surface.inkMuted),
 			LayoutOrder = 3,
 			Parent = card,

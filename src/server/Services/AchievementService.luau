@@ -101,16 +101,23 @@ end
 
 -- (Level 11) A finished job (CareerService, after it's counted in Stats.ByJob): checked only
 -- when its customer is one an unowned achievement names, so most jobs cost nothing here.
+-- (Work medals, 2026-12-23) or when an unowned achievement on a saved count (AchievementLogic
+-- STATS: jobs, Perfect jobs, packages) has reached it. The job's counts are saved before this runs
+-- (JobService), so the 100th job earns Hard Worker at once.
 function AchievementService.jobFinished(player: Player, npcId: string?)
 	local data = PlayerDataService.get(player)
-	if not data or type(npcId) ~= "string" then
+	if not data then
 		return
 	end
 	local owned = if type((data :: any).Achievements) == "table" then (data :: any).Achievements else {}
 	for _, a in Achievements.LIST do
-		if a.customers and owned[a.id] == nil and table.find(a.customers, npcId) then
-			run(player, false)
-			return
+		if owned[a.id] == nil then
+			local served = a.customers and type(npcId) == "string" and table.find(a.customers, npcId)
+			local read = AchievementLogic.STATS[a.requirement.stat]
+			if served or (read and read(data) >= a.requirement.count) then
+				run(player, false)
+				return
+			end
 		end
 	end
 end

@@ -280,6 +280,78 @@ Achievements.LIST = {
 		rarity = "Elite",
 		requirement = { stat = "Certifications", count = 7, unit = "certificate", units = "certificates" },
 	},
+	-- (Julie, 2026-12-23: "yes add all five but we should also have a 500 jobs completed") The six
+	-- work medals, under their own "Work" heading. Each reads a count the save already keeps
+	-- (Util/AchievementLogic STATS), so past work counts and the save doesn't change. Recognition
+	-- only. Pictures: assets/Medals/<id>.png, uploaded only with Julie's yes (Config/MedalArt);
+	-- until then they show the drawn medal. Grind Veteran's name and metal are Executive
+	-- Development's proposal.
+	{
+		id = "WorkHardWorker",
+		name = "Hard Worker",
+		description = "Finish 100 jobs.",
+		category = "Career",
+		group = "Work",
+		icon = "🧰",
+		emblem = "100",
+		rarity = "Silver",
+		requirement = { stat = "JobsFinished", count = 100, unit = "job", units = "jobs" },
+	},
+	{
+		id = "WorkGrindVeteran",
+		name = "Grind Veteran",
+		description = "Finish 500 jobs.",
+		category = "Career",
+		group = "Work",
+		icon = "🧰",
+		emblem = "500",
+		rarity = "Gold",
+		requirement = { stat = "JobsFinished", count = 500, unit = "job", units = "jobs" },
+	},
+	{
+		id = "WorkGrindLegend",
+		name = "Grind Legend",
+		description = "Finish 1,000 jobs.",
+		category = "Career",
+		group = "Work",
+		icon = "🧰",
+		emblem = "1000",
+		rarity = "Elite",
+		requirement = { stat = "JobsFinished", count = 1000, unit = "job", units = "jobs" },
+	},
+	{
+		id = "WorkPerfectionist",
+		name = "Perfectionist",
+		description = "Earn Perfect on 100 jobs.",
+		category = "Career",
+		group = "Work",
+		icon = "🧰",
+		emblem = "100",
+		rarity = "Gold",
+		requirement = { stat = "PerfectJobs", count = 100, unit = "Perfect job", units = "Perfect jobs" },
+	},
+	{
+		id = "WorkSpecialDelivery",
+		name = "Special Delivery",
+		description = "Deliver 500 packages.",
+		category = "Career",
+		group = "Work",
+		icon = "🧰",
+		emblem = "500",
+		rarity = "Silver",
+		requirement = { stat = "PackagesDelivered", count = 500, unit = "package", units = "packages" },
+	},
+	{
+		id = "WorkGoalGetter",
+		name = "Goal Getter",
+		description = "Finish all of a week's goals in 10 different weeks.",
+		category = "Career",
+		group = "Work",
+		icon = "🧰",
+		emblem = "10",
+		rarity = "Gold",
+		requirement = { stat = "GoalWeeks", count = 10, unit = "week", units = "weeks" },
+	},
 	-- Community (Milestone 8.2; docs/gameplay/MILESTONE_8_PLAN.md, section 6). Recognition only.
 	-- (12ad, Julie, 2026-12-21) The group is "Neighbors", no longer "Maplewood community": both
 	-- Running Clubs' runs count towards Running Mates and Community Regular. Shown only, never saved.

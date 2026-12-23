@@ -44,10 +44,22 @@ end
 --   EveningSocials: Evening Socials stayed at to the end (Events.EveningSocial.Completed).
 --   CommunityActivities: how many of the two scheduled activities (a Running Club run, either
 --     club; an Evening Social) the player has finished at least once (0, 1 or 2).
+-- (Work medals, Julie 2026-12-23) counts the save has kept since long before these medals, so
+-- past work counts:
+--   JobsFinished: jobs finished and paid (Stats.JobsCompleted, ReputationService), any job.
+--   PerfectJobs: jobs finished at 100% quality, "Perfect" (Stats.PerfectJobs).
+--   PackagesDelivered: packages delivered on routes, finished or not (Stats.PackagesDelivered).
+--   GoalWeeks: weeks with all of that week's goals done (Goals.Weeks, Milestone 10.4 on).
 local function eventCount(data: any, eventId: string, field: string): number
 	local events = if type(data) == "table" then data.Events else nil
 	local record = if type(events) == "table" then events[eventId] else nil
 	return count(if type(record) == "table" then record[field] else nil)
+end
+
+-- One saved number (data[record][field]); 0 if it isn't there (a save from before it).
+local function savedCount(data: any, record: string, field: string): number
+	local r = if type(data) == "table" then data[record] else nil
+	return count(if type(r) == "table" then r[field] else nil)
 end
 
 -- (12ad) The Running Clubs' saved records (Config/Events ids; a Lune test keeps this the same as
@@ -75,6 +87,18 @@ AchievementLogic.STATS = {
 	CommunityActivities = function(data: any): number
 		return math.min(clubCount(data, "Completed"), 1)
 			+ math.min(eventCount(data, "EveningSocial", "Completed"), 1)
+	end,
+	JobsFinished = function(data: any): number
+		return savedCount(data, "Stats", "JobsCompleted")
+	end,
+	PerfectJobs = function(data: any): number
+		return savedCount(data, "Stats", "PerfectJobs")
+	end,
+	PackagesDelivered = function(data: any): number
+		return savedCount(data, "Stats", "PackagesDelivered")
+	end,
+	GoalWeeks = function(data: any): number
+		return savedCount(data, "Goals", "Weeks")
 	end,
 } :: { [string]: (data: any) -> number }
 
@@ -147,6 +171,12 @@ function AchievementLogic.unlock(
 	return new
 end
 
+-- A count with commas: "1,000" (the medals' descriptions write it so).
+local function commas(n: number): string
+	local s = string.reverse((string.gsub(string.reverse(tostring(count(n))), "(%d%d%d)", "%1,")))
+	return if string.sub(s, 1, 1) == "," then string.sub(s, 2) else s
+end
+
 -- Progress toward one achievement.
 function AchievementLogic.progress(a: AchievementLike, stats: { [string]: number }): Progress
 	local target = a.requirement.count
@@ -156,7 +186,7 @@ function AchievementLogic.progress(a: AchievementLike, stats: { [string]: number
 		current = current,
 		target = target,
 		fraction = if target > 0 then current / target else 1,
-		text = `{current} / {target} {units}`,
+		text = `{commas(current)} / {commas(target)} {units}`,
 		left = target - current,
 	}
 end

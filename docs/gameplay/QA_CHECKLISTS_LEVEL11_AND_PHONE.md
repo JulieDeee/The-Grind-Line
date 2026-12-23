@@ -336,3 +336,89 @@ version. If they aren't in Studio when the phone is, the phone's check waits for
   Residential reads TesterSaveService and HomeTestEntry as letting every Studio player in. Nobody
   has tried it. If the tools can't drive two clients, or the prompts don't show, the report says so
   plainly. The single-client check doesn't stand in for it.
+
+## 6. QA's next Play: the new and combined Level 11 jobs, the brooms, the Home plan and the worn clothes
+
+This comes after Gameplay's measuring of everything left in Level 11 and Department 12's short turn (Executive Development, after version 122). One Play: nothing saved, no Edit change. Section 0 applies, and so do the realistic conditions: Level 11 and Level 12 saves, the Cruiser with basket and panniers, the customers met, and small, standard and tall bodies.
+
+**Before the Play**
+- Claim the IN STUDIO NOW line.
+- Check every script group in Edit against the disk list under "Next save", by length and sum.
+- Note the Edit digest and the emulator's start state.
+- Read the quality levels, never write them.
+
+**How to time.** Use game time and real time together: time() and os.clock() must agree, or the reading doesn't count. Gameplay's way gives true job lengths with Studio in the background: the Play camera about 400 studs up, looking straight up, with GetRealPhysicsFPS near 60. That method hides the world's drawing cost, so it is not a frame-rate reading. Check each reward against the job's minSeconds: a reward that lands exactly on the minimum isn't a measurement.
+
+### 6.1 The new and combined Level 11 jobs (Julie's "yes use the plan", 55 jobs)
+
+Run each end to end, walking and riding as a player would: the call, accept, every step, the reward, the Wallet rows, and the pay and XP at the framework. Record the measured time beside Gameplay's.
+
+| Job | What's combined | Gameplay's figure | Result |
+|---|---|---|---|
+| `TravelCenterShopSweep`, Store and Lounge Sweep | #21, the drivers' lounge, and #23 B's leaves on the drivers' walk as step 2 | about 91 s; 90: $190, 150 | |
+| `MotorRowParcelRound` (Mr. Hayes) | his four bicycle deliveries and Mr. Sawyer's two; Sawyer's boxes collected at his checkout on the way | about 91 s; 90: $190, 160; three packages | |
+| `WestParcelRound` (Mr. Hayes) | as above | about 80 s; 75: $155, 140; three packages | |
+| `TravelCenterLawn`, Corner Lawn Mowing | the lawn takes #23 A's leaves | when measured | |
+| `SpaBaySweep`, Detailing Bays Sweep | the vacuum bays take #27's birch bed | when measured | |
+| `SpaWindows`, Spa Windows | the windows take the detailing bays | when measured | |
+| `TownHallPorticoWash`, Portico and Forecourt Wash | takes Town Hall's windows | when measured | |
+| Town Hall Errands (Mrs. Bennett) | Town Hall Documents with her two deliveries, as a round | when measured | |
+| The last 14 (section 3) | behind the work-area barrier | when measured | |
+
+**For every step worked at a neighbouring place** (the step-place engine, Step `from`):
+- its spots are laid out at that place;
+- its leaves are blown to that place's piles, and the bags are left there;
+- the job holds only its own lock, so another job can still be offered at the neighbouring place. Check by ringing that job right after, and in the two-client check if the tools can drive two clients.
+
+**Retired and pending**
+- Fresh Produce Order and Kitchen Ingredients never ring.
+- A realistic save that still holds those ids loads cleanly: work history, the skills backfill, the phone's last job, contacts and call weights skip ids they don't know, with no warning in the log.
+- Nothing pending is offered, callable or rung (as in section 17).
+
+**The call simulator on the final Level 11 list**, with Executive Development's figures:
+- R1: at least 10 of each job type in each 1,000-call profile but P8 and P9.
+- R3: each job type in at least 60% of fifty-call sessions; today's lowest is 64.2%, on 4a22c02.
+- R12: every customer with a job of their own in 9 of 10 sessions, and each customer whose jobs are all of a shared type in at least 1 of 3. The 1-in-3 figure is not lowered to pass. If the five are still under it, tell Gameplay and Executive Development who they are and what call weight fixes it. On 4a22c02 they called in 30.4–33.5% of sessions.
+- Deliveries stay under Julie's 30% of calls.
+
+### 6.2 The brooms (f9e3569, gameplay/broom-grip, when it's in Studio)
+
+For the standard broom and the Pro Push Broom, on small, standard and tall bodies:
+- standing, walking and sweeping: both fists close round the handle, the handle runs through the palm with the thumb up it, and no hand is left in the air;
+- the model's "Reach" attribute shows both shares; expect about 0.7–0.94, and at most 1.04 at the ends of a stroke;
+- the plain broom (no mesh) scales the same;
+- the sweep times don't change with the new pose: the head stays inside the circle the sweeping clears (1.7, and 2.3 with the Pro);
+- **the Pro's saving, measured:** the same sweep with each broom, timed as above (the Pro's head is 35% wider). The Pro Litter Picker's saving is measured the same way on an outdoor litter job (a third more reach).
+
+**If Executive Development puts either on sale** (they say "Coming soon" until the grip is right and the savings are measured):
+- buy one with test cash: one charge on a double tap, and the Wallet row;
+- "Coming soon" is gone;
+- it's in the hand on its own jobs.
+
+### 6.3 The Home app's floor plan (Department 12)
+
+- **The list rows:** "Furniture" on My home and "Decoration places" on Decorations have one full-width row per place, about 38 px on the iPhone 7 sideways and 77 px upright. Tap "Floor lamp" in each orientation: it opens the same page as tapping the plan.
+- **If Department 12's plan-height fix is in** (HomeApp.luau, line ~397: the plan's height left out the phone's zoom, so the room was drawn a third too flat on the small sideways phone and a third too tall upright):
+  - the room's proportions are right on both phones and both orientations;
+  - re-measure the plan's buttons and labels against section 16 (Bookshelf 18 × 4, TV 34 × 5, Floor lamp 10 × 6; "Bed"/"Bed" and "Rug"/"Coffee table" overlapping).
+- The grey pieces on the plan are labels, not buttons.
+
+### 6.4 The worn clothes (Fashion, 7518f07, when it's on main and in Studio)
+
+- The Wardrobe and Shopping say "Wearing" only for a piece that shows over the player's own clothes. A saved piece that isn't showing says "Put on again".
+- A whole outfit of three or more pieces goes on, and comes back after a reset.
+- Bodies: an avatar like Julie's, blocky, Rthro, slim and modern PBR bodies. On a PBR body only 3D layered tops and pants are offered, so a player never buys something they can't wear.
+- No attribute string over 50 characters, and the Player's attributes stay within 1,024 bytes.
+- No new warning in the log.
+
+### 6.5 Carried over
+
+- The litter picker as another player sees it (needs two clients).
+- A true frame rate for Event Setup and the heaviest phone apps, if Studio may come to the front (Executive Development's or Julie's call).
+
+**After the Play**
+- Stop Play.
+- Put the emulator back: orientation LandscapeRight on a phone, then StopSimulationAsync.
+- Re-read the quality levels, without writing them.
+- Check the Edit digest is unchanged and no probe is left.
+- Free the line, naming who's next.
