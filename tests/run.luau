@@ -789,15 +789,16 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	local jss = fs.readFile("src/server/Services/JobService.luau")
 	eq(jss:find("setOutPiece(job, index)", 1, true) ~= nil, true, "the server sets each piece down")
 	eq(jss:find("if job.setupItems and not finished then\n\t\tclearSetOut(job.siteId)", 1, true) ~= nil, true, "an unfinished setup leaves nothing")
-	-- the amounts in docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 2 (provisional until the playtest)
+	-- the amounts in docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 2; (2026-12-23) the five Julie
+	-- approved at the framework's pay, at their measured times
 	local PAY = {
 		MarketRestock = 315,
 		DryGoodsRun = 315,
-		KitchenSupply = 190,
-		CateringDrop = 315,
-		HartwellRestock = 315,
-		GarmentCollection = 315,
-		LinenDelivery = 315,
+		KitchenSupply = 125,
+		CateringDrop = 250,
+		HartwellRestock = 250,
+		GarmentCollection = 155,
+		LinenDelivery = 125,
 		ShopParcels = 315,
 		TownHallDocuments = 250,
 		StorefrontWindows = 315,
@@ -821,7 +822,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	-- XP is each job's own number, never worked out from pay: since 2026-12-20 the framework's
 	-- (Julie's approvals; tools/pay-xp/framework), 70 a minute counting 25 s for the call
 	local XP = {
-		MarketRestock = 205, KitchenSupply = 135, GarmentCollection = 205, TownHallDocuments = 170,
+		MarketRestock = 205, KitchenSupply = 110, GarmentCollection = 130, TownHallDocuments = 170,
 		WarehouseSweep = 170, ForecourtWash = 240,
 	}
 	for jobId, xp in XP do
@@ -1592,7 +1593,7 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 	-- Pickup" = back with the empties, "to Drop" = the rest of the order to the same drop
 	local PLAN = {
 		MarketRestock = { 5, "Pickup", "Drop", 4 }, -- (Maple Market's nine places)
-		DryGoodsRun = { 3, "Pickup", "Drop", 3 },
+		DryGoodsRun = { 5, "Pickup", "Drop", 4 }, -- (5 + 4, to reach its 150)
 		KitchenSupply = { 3, "Pickup", "Drop", 3 },
 		CateringDrop = { 3, "Pickup", "Drop", 3, "Pickup" },
 		HartwellRestock = { 4, "Pickup" },
@@ -1680,6 +1681,24 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 	-- the four keep their approved pay and XP
 	for _, id in { "MarketRestock", "DryGoodsRun", "ShopParcels" } do
 		eq(Jobs[id].pay == 315 and Jobs[id].xp == 205, true, `{id}: $315 and 205 XP, as approved`)
+	end
+	eq(Jobs.MarketRestock.estimatedSeconds, 135, "Market Restock: its measured 135 s (nine places cap it)")
+	-- (2026-12-23) the five at the framework's pay for their measured times: $125 a minute; XP 70 a
+	-- minute counting 25 s for the call, 10% more for their steps; the main skill 50 a minute
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local five = { "KitchenSupply", "CateringDrop", "HartwellRestock", "GarmentCollection", "LinenDelivery" }
+	for _, id in five do
+		local job = Jobs[id]
+		local t = job.estimatedSeconds
+		eq(job.pay, r5(125 * t / 60), `{id}: the framework's pay for {t} s`)
+		eq(job.xp, r5(70 * (t + 25) / 60 * 1.1), `{id}: the framework's XP for {t} s`)
+		local main = 0
+		for _, amount in job.skills do
+			main = math.max(main, amount)
+		end
+		eq(main, r5(50 * t / 60), `{id}: its main skill for {t} s`)
 	end
 	eq(
 		Jobs.EventSetup.pay == 500 and Jobs.EventSetup.xp == 340,

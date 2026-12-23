@@ -1272,7 +1272,9 @@ Jobs.MarketRestock = addWork(
 		pay = 315,
 		xp = 205,
 		skills = { Logistics = 125, CustomerService = 10 },
-		estimatedSeconds = 150,
+		-- measured 135 s (Studio, 2026-12-22): Maple Market's nine places cap it at 5 + 4 boxes, so it
+		-- keeps Julie's approved $315 and 205 XP at its measured time (Executive Development, 2026-12-23)
+		estimatedSeconds = 135,
 		pickupName = "Westbridge Produce's counter",
 	}),
 	{
@@ -1296,10 +1298,12 @@ Jobs.DryGoodsRun = addWork(
 		pickupName = "Harvest Foods' counter",
 	}),
 	{
-		putAway("Shelve the dry goods", 3),
+		-- 5 + 4, Maple Market's nine places: 136.6 s measured with 3 + 3, about 147 with these, so it
+		-- reaches its 150 and keeps Julie's $315 (Executive Development, 2026-12-23)
+		putAway("Shelve the dry goods", 5),
 		tripTo("Pickup", "Take the empty cases back to {place}", "Box"),
 		tripTo("Drop", "Bring the rest to {place}", "Box"),
-		putAway("Shelve the rest", 3),
+		putAway("Shelve the rest", 4),
 	}
 )
 Jobs.KitchenSupply = addWork(
@@ -1309,10 +1313,12 @@ Jobs.KitchenSupply = addWork(
 		work = "a kitchen supply run",
 		done = "the delivery",
 		order = 32,
-		pay = 190,
-		xp = 135,
-		skills = { Logistics = 75, CustomerService = 10 },
-		estimatedSeconds = 90,
+		-- (measured in Studio, 2026-12-22; the framework, as Julie approved the five)
+		-- 55.6 s, at 60 (under 70 s: Executive Development's yes, 2026-12-23)
+		pay = 125,
+		xp = 110,
+		skills = { Logistics = 50, CustomerService = 10 },
+		estimatedSeconds = 60,
 		pickupName = "Harvest Foods' counter",
 	}),
 	{
@@ -1329,10 +1335,12 @@ Jobs.CateringDrop = addWork(
 		work = "a catering drop",
 		done = "the trays",
 		order = 33,
-		pay = 315,
-		xp = 205,
-		skills = { CustomerService = 125, Logistics = 10 },
-		estimatedSeconds = 150,
+		-- (measured in Studio, 2026-12-22; the framework, as Julie approved the five)
+		-- Town Hall's 103 s and the bandstand's 131 s, at 120
+		pay = 250,
+		xp = 185,
+		skills = { CustomerService = 100, Logistics = 10 },
+		estimatedSeconds = 120,
 		pickupName = "The Copper Spoon's kitchen",
 	}),
 	{
@@ -1350,10 +1358,12 @@ Jobs.HartwellRestock = addWork(
 		work = "a hardware restock",
 		done = "the delivery",
 		order = 34,
-		pay = 315,
-		xp = 205,
-		skills = { Logistics = 125, CustomerService = 10 },
-		estimatedSeconds = 150,
+		-- (measured in Studio, 2026-12-22; the framework, as Julie approved the five)
+		-- 116.7 s, at 120
+		pay = 250,
+		xp = 185,
+		skills = { Logistics = 100, CustomerService = 10 },
+		estimatedSeconds = 120,
 		pickupName = "Sawyer Lumber's checkout",
 	}),
 	{
@@ -1368,10 +1378,12 @@ Jobs.GarmentCollection = addWork(
 		work = "a garment collection",
 		done = "the garments",
 		order = 35,
-		pay = 315,
-		xp = 205,
-		skills = { Cleaning = 125, CustomerService = 10 },
-		estimatedSeconds = 150,
+		-- (measured in Studio, 2026-12-22; the framework, as Julie approved the five)
+		-- 76.0 s, at 75
+		pay = 155,
+		xp = 130,
+		skills = { Cleaning = 65, CustomerService = 10 },
+		estimatedSeconds = 75,
 		pickupName = "Threads' counter",
 	}, true),
 	{
@@ -1386,10 +1398,12 @@ Jobs.LinenDelivery = addWork(
 		work = "a linen delivery",
 		done = "the linen",
 		order = 36,
-		pay = 315,
-		xp = 205,
-		skills = { Logistics = 125, CustomerService = 10 },
-		estimatedSeconds = 150,
+		-- (measured in Studio, 2026-12-22; the framework, as Julie approved the five)
+		-- 55.9 s, at 60 (Julie approved it under 70 s)
+		pay = 125,
+		xp = 110,
+		skills = { Logistics = 50, CustomerService = 10 },
+		estimatedSeconds = 60,
 		pickupName = "Brightwater Linen's counter",
 	}, true),
 	{
