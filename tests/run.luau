@@ -14228,6 +14228,7 @@ do
 			end
 		end
 		look("src/client")
+		look("src/shared") -- (Gameplay, 2026-12-23) Config/Jobs' step labels show in the HUD too
 		eq(table.concat(found, "\n"), "", "use a drawn icon, or › and ×")
 	end)
 
