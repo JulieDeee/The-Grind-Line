@@ -79,6 +79,7 @@ local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Windows = require(ReplicatedStorage.Shared.Config.Windows)
 local WorkSites = require(ReplicatedStorage.Shared.Config.WorkSites)
+local WorkBarriers = require(ReplicatedStorage.Shared.Config.WorkBarriers)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -91,6 +92,7 @@ local ProgressionService = require(script.Parent.ProgressionService)
 local PropService = require(script.Parent.PropService)
 local ReputationService = require(script.Parent.ReputationService)
 local CargoService = require(script.Parent.CargoService)
+local WorkZoneService = require(script.Parent.WorkZoneService)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
 local ARRIVE_DISTANCE = 6
@@ -171,6 +173,8 @@ type Job = {
 	acceptedAt: number,
 	-- Set when the player arrives (Working):
 	startedAt: number?,
+	-- (Level 11) the closed work area it shut (Config/WorkBarriers), opened again when it ends
+	closedArea: string?,
 	-- (Milestone 10.1) os.clock() when the last step was done (MetricsService: any wait after it)
 	workDoneAt: number?,
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
@@ -3211,11 +3215,30 @@ local function showOnBike(player: Player, props: { string })
 	end
 end
 
+-- (Level 11) A closed work area (Config/WorkBarriers, WorkZoneService): shut to ridden bikes and
+-- driven vehicles, and marked, from the moment the work starts at it, keyed by the job's own work
+-- area. It always opens again: every way a job ends (finish, dropFor) calls openArea.
+local function closeArea(player: Player, job: Job, site: Site)
+	local area = WorkBarriers.forJob(job.jobId)
+	if area and WorkZoneService.close(site.property, area, player) then
+		job.closedArea = site.property
+	end
+end
+
+local function openArea(job: Job)
+	local key = job.closedArea
+	if key then
+		job.closedArea = nil
+		WorkZoneService.open(key)
+	end
+end
+
 local function finish(player: Player, finished: boolean, message: string?, reason: EndReason?)
 	local job = jobs[player]
 	if not job then
 		return
 	end
+	openArea(job) -- (Level 11) first, whatever else goes wrong
 	local paid = if finished then nil else settlePartial(player, job)
 	if paid then
 		message = if message then `{message}  ·  {paid}` else `Route ended  ·  {paid}`
@@ -3402,7 +3425,15 @@ function JobService.isFree(siteId: string, player: Player?): boolean
 		return false
 	end
 	local holder = reservedBy[site.property]
-	return holder == nil or holder == player
+	if holder == player then
+		return true
+	elseif holder ~= nil then
+		return false
+	end
+	-- (Level 11) a closed work area's call isn't offered, or taken, while a ridden bike or a vehicle
+	-- that's out is in it (WorkZoneService)
+	local area = WorkBarriers.forJob(site.jobType)
+	return not (area and WorkZoneService.occupied(area))
 end
 
 function JobService.reserve(player: Player, siteId: string, alsoHold: { string }?): boolean
@@ -4118,6 +4149,7 @@ function JobService.dropFor(player: Player)
 	local job = jobs[player]
 	jobs[player] = nil
 	if job then
+		openArea(job) -- (Level 11) the worker left: their closed work area opens
 		settlePartial(player, job) -- (a route: the delivered packages' shares, once)
 		if job.parcels or job.holding == false then
 			showOnBike(player, {}) -- (a single delivery's bag too, 2026-12-14)
@@ -4262,6 +4294,7 @@ function JobService.Start()
 					local site = sites[job.siteId]
 					if job.phase == "Travel" and site and hasArrived(player, site) then
 						startWork(job, site)
+						closeArea(player, job, site) -- (Level 11) a closed work area, from now until it ends
 						kept[job.siteId] = nil -- clients take the old finished work away when this starts
 						local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
 						EquipmentService.give(

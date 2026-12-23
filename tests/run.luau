@@ -50,6 +50,8 @@ local Vehicles = require("../src/shared/Config/Vehicles")
 local Chassis = require("../src/shared/Util/Chassis")
 local VehicleRules = require("../src/shared/Util/VehicleRules")
 local WorkArea = require("../src/shared/Util/WorkArea")
+local WorkZone = require("../src/shared/Util/WorkZone")
+local WorkBarriers = require("../src/shared/Config/WorkBarriers")
 local Unlocks = require("../src/shared/Util/Unlocks")
 local Lifestyle = require("../src/shared/Config/Lifestyle")
 local MessagesConfig = require("../src/shared/Config/Messages")
@@ -15965,6 +15967,77 @@ do
 		eq(VehicleRules.message("WorkArea") ~= "Not right now", true, "a reason to show")
 	end)
 end
+
+-- (Level 11) A closed work area's markers and its job (Util/WorkZone, Config/WorkBarriers,
+-- WorkZoneService, JobService): cones, tape, dots and sign 3 studs in, and open on every end.
+test("Closed work areas: cones, tape, dots and sign stand 3 in, round the outside only", function()
+	eq(WorkBarriers.GROW, WorkArea.MARKERS_IN, "the tape lies on the work's edge")
+	local grown = WorkBarriers.grow({ x0 = 0, x1 = 40, z0 = 0, z1 = 30, y = 0.2 }, "NSW")
+	eq(grown.x0, -3)
+	eq(grown.x1, 40, "the east side stays at the work's edge")
+	eq(grown.z0 .. " " .. grown.z1 .. " " .. grown.y, "-3 33 0.2")
+	local one = { { x0 = 0, x1 = 40, z0 = 0, z1 = 30, y = 0.2 } }
+	local cones, tape = WorkZone.layout(one, WorkArea.MARKERS_IN)
+	local inX, inZ = { [3] = true, [37] = true }, { [3] = true, [27] = true }
+	local length = 0
+	for _, t in tape do
+		local d = math.sqrt((t.b.x - t.a.x) ^ 2 + (t.b.z - t.a.z) ^ 2)
+		eq(d <= WorkZone.SPACING + 1e-6, true, "cones at most 8 apart")
+		length += d
+		local onLine = (inX[t.a.x] and inX[t.b.x]) or (inZ[t.a.z] and inZ[t.b.z])
+		eq(onLine == true, true, "on the line 3 in")
+	end
+	eq(math.abs(length - 2 * (34 + 24)) < 1e-6, true, "all the way round")
+	eq(#cones, #tape, "a closed ring: one cone a strip")
+	for _, c in cones do
+		eq(c.y, 0.2, "on the ground")
+	end
+	local dots = WorkZone.dots(tape)
+	eq(#dots > #cones, true, "dots between the cones")
+	for _, d in dots do
+		local onLine = inX[math.floor(d.x * 1000 + 0.5) / 1000] or inZ[math.floor(d.z * 1000 + 0.5) / 1000]
+		eq(onLine == true, true, "a dot on the tape line")
+	end
+	local sign = WorkZone.sign(one, WorkArea.MARKERS_IN, "E") :: any
+	eq(`{sign.at.x} {sign.at.z} {sign.facing.x} {sign.facing.z}`, "37 15 1 0", "the east side, facing out")
+	eq((WorkZone.sign(one, WorkArea.MARKERS_IN) :: any).at.z, 27, "the south side if not given")
+	-- two boxes side by side (an L): no tape across where the work goes on, none inside either
+	local two = { one[1], { x0 = 40, x1 = 60, z0 = 0, z1 = 10, y = 0.2 } }
+	local _, joined = WorkZone.layout(two, WorkArea.MARKERS_IN)
+	local round = 0
+	for _, t in joined do
+		local mx, mz = (t.a.x + t.b.x) / 2, (t.a.z + t.b.z) / 2
+		local across = math.abs(mx - 40) < 0.01 and mz > 3 and mz < 7
+		eq(across, false, "no tape between the two boxes")
+		eq(WorkArea.contains(two, mx, 0.2, mz, 0), true, "inside the area")
+		round += math.sqrt((t.b.x - t.a.x) ^ 2 + (t.b.z - t.a.z) ^ 2)
+	end
+	-- the L's outline 3 in: 54 + 4 + 17 + 20 + 37 + 24
+	eq(math.abs(round - 156) < 1e-6, true, `round the outside only ({round})`)
+end)
+
+test("Closed work areas: every job's boxes sound, and its area opens on every end", function()
+	for jobId, area in WorkBarriers.BY_JOB do
+		eq(Jobs[jobId] ~= nil, true, `{jobId}: a job`)
+		eq(#area.boxes >= 1, true, `{jobId}: a box`)
+		for _, list in { area.boxes, area.behind or {} } do
+			for _, b in list do
+				eq(WorkArea.boxOk(b), true, `{jobId}: a sound box`)
+			end
+		end
+	end
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/server/Services/JobService.luau")
+	-- finish (finished, quit, timed out, cancelled) and dropFor (the worker leaving) open it first
+	local finish = string.match(src, "local function finish%(.-\nend\n") or ""
+	eq(string.find(finish, "openArea(job)", 1, true) ~= nil, true, "finish opens it")
+	local drop = string.match(src, "function JobService%.dropFor%(.-\nend\n") or ""
+	eq(string.find(drop, "openArea(job)", 1, true) ~= nil, true, "leaving opens it")
+	eq(select(2, string.gsub(src, "\n%s*finish%(player", "")) >= 3, true, "every end goes through finish")
+	eq(string.find(src, "closeArea(player, job, site)", 1, true) ~= nil, true, "closed as the work starts")
+	local zone = fs.readFile("src/server/Services/WorkZoneService.luau")
+	eq(string.find(zone, "PlayerRemoving", 1, true) ~= nil, true, "and if the owner leaves, as a backstop")
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
