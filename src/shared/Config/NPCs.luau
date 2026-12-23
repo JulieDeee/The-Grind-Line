@@ -828,7 +828,6 @@ local NPCs: { [string]: NPCDef } = {
 			"MarketRestock",
 			"ProduceRackSweep",
 			"ProduceForecourtWash",
-			"ProduceOrder", -- (Level 11 bicycle deliveries)
 			-- (Wave A, checkpoint 2)
 			"ProduceStagingSweep",
 			"ProduceWindows",
@@ -866,10 +865,6 @@ local NPCs: { [string]: NPCDef } = {
 			ProduceForecourtWash = {
 				"The forecourt pavers are stained from the delivery carts. They need a proper wash.",
 			},
-			-- (Level 11 bicycle deliveries)
-			ProduceOrder = {
-				"Mr. Russo ordered a box of fresh berries and herbs. It's at our pickup counter.",
-			},
 			-- (Wave A, checkpoint 2)
 			ProduceStagingSweep = {
 				"Staging and the pickup hall are a mess of wrap and dust after the morning loads.",
@@ -903,7 +898,6 @@ local NPCs: { [string]: NPCDef } = {
 			"KitchenSupply",
 			"HarvestAisleSweep",
 			"HarvestStripLeaves",
-			"KitchenIngredients", -- (Level 11 bicycle deliveries)
 			-- (Wave A, checkpoint 2)
 			"HarvestCrossAisleSweep",
 			"HarvestServiceWash",
@@ -939,10 +933,6 @@ local NPCs: { [string]: NPCDef } = {
 			HarvestStripLeaves = { "The side strip by the bike pad is covered in maple leaves again." },
 			StorefrontWindows = {
 				"The office windows out front are streaked, and we have buyers visiting today.",
-			},
-			-- (Level 11 bicycle deliveries)
-			KitchenIngredients = {
-				"The Copper Spoon's chef needs fresh ingredients at their front desk before lunch.",
 			},
 			-- (Wave A, checkpoint 2)
 			HarvestCrossAisleSweep = {
@@ -1008,8 +998,6 @@ local NPCs: { [string]: NPCDef } = {
 			"YardCleanup",
 			"HartwellRestock",
 			"SawyerForecourtLeaves",
-			"HardwareAutoService", -- (Level 11 bicycle deliveries)
-			"AcademySupplies",
 			-- (Wave A, checkpoint 2)
 			"SawyerCarParkWashNorth",
 			"SawyerCarParkWashSouth",
@@ -1041,11 +1029,6 @@ local NPCs: { [string]: NPCDef } = {
 			SawyerForecourtLeaves = {
 				"The forecourt out front is buried in leaves, and contractors are pulling in.",
 			},
-			-- (Level 11 bicycle deliveries)
-			HardwareAutoService = {
-				"Westbridge Auto Service needs a small box of fittings from our checkout.",
-			},
-			AcademySupplies = { "The T&L Academy's maintenance supplies are boxed at our checkout." },
 			-- (Wave A, checkpoint 2)
 			SawyerCarParkWashNorth = {
 				"Oil and mud all over the north half of the car park. It needs washing.",
@@ -1184,10 +1167,8 @@ local NPCs: { [string]: NPCDef } = {
 			"WarehouseSweep",
 			"ShopParcels",
 			"JunctionForecourtLeaves",
-			"ParcelEconomy", -- (Level 11 bicycle deliveries)
-			"ParcelPremier",
-			"OfficeParcel",
-			"EventSupplies",
+			"MotorRowParcelRound", -- (Level 11, combined jobs: the bicycle deliveries' rounds)
+			"WestParcelRound",
 			"JunctionOfficeWindows", -- (Wave A, checkpoint 2)
 			"ParcelRound", -- (Level 12, Julie's decision 6)
 			"JunctionApronWash", -- (the last 14 of Level 11)
@@ -1215,12 +1196,12 @@ local NPCs: { [string]: NPCDef } = {
 			WarehouseSweep = { "The sort floor's walkways are dusty and covered in packing scraps." },
 			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			JunctionForecourtLeaves = { "The forecourt by the parcel lockers is full of leaves again." },
-			-- (Level 11 bicycle deliveries)
-			ParcelEconomy = { "A parcel for Economy Motors is at our parcel counter, due this hour." },
-			ParcelPremier = { "Premier Automotive has a small parcel waiting at our parcel counter." },
-			OfficeParcel = { "Town Hall's office parcel is at our parcel counter. They're expecting it." },
-			EventSupplies = {
-				"Lakeside Event Rentals' supplies came in. The box is at our parcel counter.",
+			-- (Level 11, combined jobs: the bicycle deliveries' rounds)
+			MotorRowParcelRound = {
+				"Parcels for Economy Motors and Premier are at our parcel counter, and Sawyer Lumber has a box for Westbridge Auto Service.",
+			},
+			WestParcelRound = {
+				"Town Hall's parcel and Lakeside's supplies are at our parcel counter, and Sawyer Lumber has the Academy's box.",
 			},
 			-- (Wave A, checkpoint 2)
 			JunctionOfficeWindows = { "The office's front glass is grimy, and the drivers' window too." },
@@ -1315,7 +1296,6 @@ local NPCs: { [string]: NPCDef } = {
 			"TravelCenterWindows",
 			"TravelCenterLawn",
 			"TravelCenterCornerLeaves",
-			"TravelCenterWalkLeaves",
 			"DieselLaneWashD1", -- (the last 14 of Level 11)
 			"DieselLaneWashD2",
 			"TruckParkingCleanupA",
@@ -1340,13 +1320,14 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			ForecourtWash = { "The forecourt by the pumps is stained with oil and tyre marks." },
 			-- (checkpoint 3)
-			TravelCenterShopSweep = { "The shop floor is tracked with grit from every driver who stops in." },
+			TravelCenterShopSweep = {
+				"The shop floor is tracked with grit from every driver who stops in, and leaves are piling up on the drivers' walk.",
+			},
 			TravelCenterWindows = { "The store windows are filmed with road haze, and drivers can't see in." },
 			TravelCenterLawn = {
 				"The corner lawn by Gateway Drive is overgrown, and it's the first thing drivers see.",
 			},
 			TravelCenterCornerLeaves = { "Pine needles and leaves are all over the corner lawn again." },
-			TravelCenterWalkLeaves = { "Leaves are piling up on the drivers' walk and the kerb strip." },
 			-- (the last 14 of Level 11)
 			DieselLaneWashD1 = {
 				"Fuel spills have stained diesel lane D1. The other lane stays open for the trucks.",

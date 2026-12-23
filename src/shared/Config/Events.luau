@@ -519,6 +519,7 @@ Events.LIST = {
 	{
 		id = "WestbridgeRunningClub",
 		displayName = "Westbridge Running Club",
+		image = "rbxassetid://98036991062078",
 		icon = "🏃",
 		blurb = "Westbridge's own group run from the running arch on the Commons, every hour at half past: five routes round the Commons and the lake and over the bridge, taken in turn. No pacers yet, so go at your own pace.",
 		kind = "Route",
@@ -557,6 +558,7 @@ Events.LIST = {
 	{
 		id = "EveningSocial",
 		displayName = "Evening Social",
+		image = "rbxassetid://113374064310764",
 		icon = "🎶",
 		blurb = "Meet the neighbors at the park gazebo for a few minutes, every hour at a quarter to. Say hello, chat and dance with Roblox's emotes.",
 		kind = "Gathering",

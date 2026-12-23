@@ -62,8 +62,9 @@ Hartwell.LOOKS = {
 	NozzleStd = { base = "Nozzle", tier = 1, texture = id(100854558349061) },
 	NozzlePro = { base = "Nozzle", tier = 2, texture = id(94675443710031), stretch = V(1.15, 1.15, 1.15) },
 	BroomStd = { base = "Broom", tier = 1, texture = id(131326418493346) },
+	BroomPro = { base = "Broom", tier = 2, texture = id(79171161996338), stretch = V(1.35, 1, 1) }, -- + two braces
 	-- (Level 11) The Pro Litter Picker's two, made in Hartwell's colors (their own textures).
-	LitterPickerPro = { base = "LitterPicker", tier = 2, texture = id(100365161999683) }, -- + its rod
+	LitterPickerPro = { base = "LitterPicker", tier = 2, texture = id(138577732251557) }, -- + its rod
 	HoopBagPro = { base = "HoopBag", tier = 2, texture = id(91234981365098), stretch = V(1.2, 1.2, 1.2) },
 } :: { [string]: Look }
 
@@ -122,6 +123,7 @@ type Piece = {
 	color: Color3,
 	material: Enum.Material?,
 	tilt: number?,
+	roll: number?,
 	round: boolean?, -- a round rod along its length (Z)
 }
 
@@ -156,6 +158,23 @@ local ADDONS: { [string]: { Piece } } = {
 			material = Enum.Material.Metal,
 			tilt = -3.38,
 			round = true,
+		},
+	},
+	-- Two steel braces from the wide head up to the handle.
+	BroomPro = {
+		{
+			at = V(0.21, -0.258, 0),
+			size = V(0.03, 0.26, 0.137),
+			color = Color3.fromRGB(150, 153, 158),
+			material = Enum.Material.Metal,
+			roll = 41,
+		},
+		{
+			at = V(-0.21, -0.258, 0),
+			size = V(0.03, 0.26, 0.137),
+			color = Color3.fromRGB(150, 153, 158),
+			material = Enum.Material.Metal,
+			roll = -41,
 		},
 	},
 }
@@ -235,7 +254,9 @@ function Hartwell.dress(mesh: BasePart, name: string, scale: number, noPlate: bo
 	end
 	local size = mesh.Size / (look.stretch or Vector3.one)
 	for n, a in ADDONS[name] or {} do
-		local cf = mesh.CFrame * CFrame.new(a.at * size) * CFrame.Angles(math.rad(a.tilt or 0), 0, 0)
+		local cf = mesh.CFrame
+			* CFrame.new(a.at * size)
+			* CFrame.Angles(math.rad(a.tilt or 0), 0, math.rad(a.roll or 0))
 		local s = a.size * size
 		if a.round then
 			cf *= CFrame.Angles(0, math.rad(90), 0) -- (a cylinder lies along its X)

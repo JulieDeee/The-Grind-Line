@@ -865,9 +865,9 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	-- Jobs built but pending: none offered until each is measured in Studio and priced by the
 	-- framework. (2026-12-23) Checkpoint 3's and the rest of Level 11's ready ten.
 	local PENDING: { [string]: number } = {
+		-- (combined jobs, 2026-12-23) with #23 B, the drivers' walk's leaves, as its second step
 		TravelCenterShopSweep = 11,
 		TravelCenterCornerLeaves = 11,
-		TravelCenterWalkLeaves = 11,
 		SpaBaySweep = 11,
 		SpaBirchLeaves = 11,
 		TownHallWindows = 11,
@@ -886,15 +886,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		TruckParkingCleanupB = 11,
 		SpaPayLaneWash = 11,
 		SpaVacuumBayWash = 11,
-		-- the ten bicycle deliveries (Julie's directive 2026-12-20, section 3)
-		ProduceOrder = 11,
-		KitchenIngredients = 11,
-		HardwareAutoService = 11,
-		AcademySupplies = 11,
-		ParcelEconomy = 11,
-		ParcelPremier = 11,
-		OfficeParcel = 11,
-		EventSupplies = 11,
+		-- the bicycle deliveries (Julie's directive 2026-12-20, section 3): (combined jobs) six on Mr.
+		-- Hayes's two rounds; Mrs. Bennett's two, until Town Hall Documents is a round
+		MotorRowParcelRound = 11,
+		WestParcelRound = 11,
 		AcademyDocuments = 11,
 		CommunityNotices = 11,
 	}
@@ -915,8 +910,8 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	)
 	eq(
 		nPending,
-		30,
-		"six of the ready ten (short), the ten bicycle deliveries (short) and the last 14 (until measured), pending"
+		23,
+		"five of the ready ten (short or combined), the last 14 (until measured), Mr. Hayes's two rounds and two bicycle deliveries, pending"
 	)
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
@@ -974,6 +969,16 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	)
 end)
 
+-- (Combined jobs, 2026-12-23) The places a neighbouring job's step is worked at (Config/Jobs Step
+-- `from`), each with the job it's a step of: no job of their own.
+local STEP_PLACE: { [string]: string } = {}
+for id, job in Jobs do
+	for _, step in job.steps do
+		if step.from then
+			STEP_PLACE[step.from] = id
+		end
+	end
+end
 test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pending offered", function()
 	-- (Julie 2026-12-19 late, L4: Wave A) the first eight, from docs/gameplay/WAVE_A_PLAN.md
 	local CP1 = {
@@ -1051,17 +1056,26 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 			end
 		end
 	end
-	-- Every job with its own area is a job of that kind, wanted by one customer
+	-- Every job with its own area is a job of that kind, wanted by one customer ((combined jobs) or
+	-- a place a neighbouring job's step is worked at)
 	for kind, byJob in TABLE do
 		for jobId, place in byJob do
-			eq(Jobs[jobId] ~= nil and Jobs[jobId].like, kind, `{jobId}'s own area is for {kind}`)
-			eq(#owners(jobId), 1, `{jobId}: one customer`)
+			local host = STEP_PLACE[jobId]
+			if host then
+				eq(Jobs[jobId], nil, `{jobId}: a step of {host} now, no job of its own`)
+				eq(#owners(host), 1, `{jobId}: {host} has one customer`)
+			else
+				eq(Jobs[jobId] ~= nil and Jobs[jobId].like, kind, `{jobId}'s own area is for {kind}`)
+				eq(#owners(jobId), 1, `{jobId}: one customer`)
+			end
 			eq(#place.areas > 0, true, `{jobId}: an area`)
 		end
 	end
 	for jobId, place in Leaves.BY_JOB do
 		eq(#place.piles >= 1, true, `{jobId}: somewhere to pile the leaves`)
-		eq(place.minSeconds, Jobs[jobId].minSeconds, `{jobId}: its area's minimum is the job's`)
+		if not STEP_PLACE[jobId] then
+			eq(place.minSeconds, Jobs[jobId].minSeconds, `{jobId}: its area's minimum is the job's`)
+		end
 		for _, area in place.areas do
 			eq(area.y ~= nil, true, `{jobId}: its own y (World's Studio check 3)`)
 		end
@@ -1094,7 +1108,7 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 	local grounds: { [string]: string } = {}
 	for kind, byJob in TABLE do
 		for jobId, place in byJob do
-			local npc = NPCs[owners(jobId)[1]]
+			local npc = NPCs[owners(STEP_PLACE[jobId] or jobId)[1]]
 			local ground = if kind == "FloorSweeping"
 				then Floors.jobProperty(jobId, npc.address, place)
 				else Leaves.jobProperty(jobId, npc.address, place)
@@ -1415,12 +1429,12 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	-- Checkpoint 3 from Executive Development's Motor Row areas (c4a7960), Sawyer's #10 (decision
 	-- 3) and decision 8's two window jobs
 	local WorkSites = require("../src/shared/Config/WorkSites")
+	-- (Combined jobs, 2026-12-23) #23 B is a step of #21 now, worked at its own place (their test)
 	local TEN = {
 		TravelCenterShopSweep = { npc = "Dawson", like = "FloorSweeping", own = Floors.BY_JOB },
 		TravelCenterWindows = { npc = "Dawson", like = "WindowCleaning", own = Windows.BY_JOB },
 		TravelCenterLawn = { npc = "Dawson", like = "GroundsMowing" },
 		TravelCenterCornerLeaves = { npc = "Dawson", like = "LeafBlowing", own = Leaves.BY_JOB },
-		TravelCenterWalkLeaves = { npc = "Dawson", like = "LeafBlowing", own = Leaves.BY_JOB },
 		SpaBaySweep = { npc = "Delgado", like = "FloorSweeping", own = Floors.BY_JOB },
 		SpaBirchLeaves = { npc = "Delgado", like = "LeafBlowing", own = Leaves.BY_JOB },
 		SpaWindows = { npc = "Delgado", like = "WindowCleaning", own = Windows.BY_JOB },
@@ -1441,6 +1455,8 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	end
 	-- (2026-12-23) measured in Studio at 70 s or more; the other six are short and stay pending
 	local MEASURED = { TravelCenterWindows = true, TravelCenterLawn = true, SawyerStoreSweep = true, SpaWindows = true }
+	-- (combined jobs) pending until measured whole
+	local COMBINED = { TravelCenterShopSweep = true }
 	local lawn
 	for _, site in WorkSites.LIST do
 		if site.jobId == "TravelCenterLawn" then
@@ -1453,7 +1469,7 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 		local job = Jobs[jobId]
 		eq(job ~= nil and job.like, want.like, `{jobId} works like {want.like}`)
 		eq(job.unlockLevel, 11, `{jobId}: Level 11`)
-		local measured = MEASURED[jobId] == true
+		local measured = MEASURED[jobId] == true and not COMBINED[jobId]
 		eq(job.pending, if measured then nil else true, `{jobId}: pending unless measured at 70 s or more`)
 		eq(table.concat(owners(jobId), ","), want.npc, `{jobId}: only {want.npc} wants it`)
 		eq(if want.own then want.own[jobId] ~= nil else lawn ~= nil, true, `{jobId} has its own area`)
@@ -1479,7 +1495,7 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 			end
 		end
 	end
-	eq(n, 10, "the ten")
+	eq(n, 9, "the nine left of the ten")
 	-- Each floor's keep-outs are on its floor, and some of the floor is left to sweep
 	for _, jobId in { "TravelCenterShopSweep", "SpaBaySweep", "SawyerStoreSweep" } do
 		local place = Floors.BY_JOB[jobId]
@@ -1495,10 +1511,14 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	-- Sawyer's #10: the warehouse and the showroom, the pickup cage kept out
 	eq(#Floors.BY_JOB.SawyerStoreSweep.areas, 2, "Sawyer: the warehouse and the showroom")
 	eq(Floors.BY_JOB.SawyerStoreSweep.keepOut[1].z0, -846, "Sawyer: the pickup cage kept out")
-	-- Each leaf area's piles are on it
+	-- Each leaf area's piles are on it ((combined jobs) #23 B a step of a neighbouring job now)
 	for _, jobId in { "TravelCenterCornerLeaves", "TravelCenterWalkLeaves", "SpaBirchLeaves" } do
 		local place = Leaves.BY_JOB[jobId]
-		eq(place.minSeconds, Jobs[jobId].minSeconds, `{jobId}: its area's minimum is the job's`)
+		if STEP_PLACE[jobId] then
+			eq(Jobs[jobId], nil, `{jobId}: a neighbouring job's step is worked there`)
+		else
+			eq(place.minSeconds, Jobs[jobId].minSeconds, `{jobId}: its area's minimum is the job's`)
+		end
 		for _, pile in place.piles do
 			local on = false
 			for _, a in place.areas do
@@ -1525,6 +1545,173 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	eq(Windows.BY_JOB.TownHallWindows.building[3], "TownHall", "Town Hall's own model")
 	eq(Windows.BY_JOB.SpaWindows.building[3], "AutoSpa", "the Spa's own model")
 	eq(Windows.BY_JOB.TravelCenterWindows.building[4], "Store", "the Travel Center's store")
+end)
+test("Combined jobs: a short neighbour as a step at its own place, one lock, pending", function()
+	-- (Executive Development, 2026-12-23: "combine them, not price them short"; Julie, "yes use the
+	-- plan") each job, the place its added steps are worked at, which steps those are, the measured
+	-- parts (s) and what's priced. The jobs that ring today follow when they're measured whole.
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local COMBINED = {
+		-- 62.8 + 27.8, and the walk out of the drivers' door
+		TravelCenterShopSweep = {
+			place = "TravelCenterWalkLeaves",
+			steps = { 2 },
+			parts = 62.8 + 27.8 + 3,
+			s = 90,
+		},
+	}
+	-- a step's tool: the kind of place it's worked at (JobService's FROM_KIND)
+	local KIND =
+		{ Blower = Leaves.BY_JOB, Broom = Floors.BY_JOB, Washer = Windows.BY_JOB, Squeegee = Windows.BY_JOB }
+	local BASE = {
+		Blower = "LeafBlowing",
+		Broom = "FloorSweeping",
+		Washer = "WindowCleaning",
+		Squeegee = "WindowCleaning",
+	}
+	local function owner(jobId: string): any
+		for id, npc in NPCs do
+			if type(npc) == "table" and npc.id == id and table.find(npc.jobs, jobId) then
+				return npc
+			end
+		end
+		return nil
+	end
+	-- the work areas (locks) a job's own places hold
+	local function groundsOf(jobId: string, address: string): { string }
+		local out = {}
+		if Leaves.BY_JOB[jobId] then
+			table.insert(out, Leaves.jobProperty(jobId, address, Leaves.BY_JOB[jobId]))
+		end
+		if Leaves.WASH_BY_JOB[jobId] then
+			table.insert(out, Leaves.jobProperty(jobId, address, Leaves.WASH_BY_JOB[jobId]))
+		end
+		if Floors.BY_JOB[jobId] then
+			table.insert(out, Floors.jobProperty(jobId, address, Floors.BY_JOB[jobId]))
+		end
+		if Windows.BY_JOB[jobId] then
+			table.insert(out, Windows.BY_JOB[jobId].ground)
+		end
+		for _, place in Grounds.BY_JOB[jobId] or {} do
+			table.insert(out, place.name)
+		end
+		for _, site in WorkSites.LIST do
+			if site.jobId == jobId then
+				table.insert(out, site.property or site.address)
+			end
+		end
+		return out
+	end
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local n = 0
+	for jobId, want in COMBINED do
+		n += 1
+		local job, npc = Jobs[jobId], owner(jobId)
+		eq(job ~= nil and npc ~= nil, true, `{jobId}: a customer's job`)
+		eq(
+			job.unlockLevel == 11 and job.pending == true,
+			true,
+			`{jobId}: Level 11, pending until measured whole`
+		)
+		-- priced by the framework at the sum of its parts, to the nearest 15 s
+		local s = job.estimatedSeconds
+		eq(s, want.s, `{jobId}: {want.s} s`)
+		eq(math.abs(want.parts - s) <= 7.5, true, `{jobId}: its parts' {want.parts} s round to {s}`)
+		eq(s >= 70 and s <= 300, true, `{jobId}: within the framework's 70 s to 5 minutes`)
+		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
+		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
+		eq(job.xp, r5(70 * (s + 25) / 60 * 1.1), `{jobId}: XP by the framework (two steps: +10%)`)
+		local main = 0
+		for skill, amount in job.skills do
+			main += if skill == "CustomerService" then 0 else amount
+		end
+		eq(
+			main == r5(50 * s / 60) and job.skills.CustomerService == 10,
+			true,
+			`{jobId}: its skills for its time`
+		)
+		-- the added steps: worked at the place, which has no job of its own
+		eq(
+			Jobs[want.place] == nil and MessageTexts.FAMILY[want.place] == nil,
+			true,
+			`{want.place}: no job of its own`
+		)
+		eq(STEP_PLACE[want.place], jobId, `{want.place}: {jobId}'s step`)
+		local tools = {}
+		for i, step in job.steps do
+			local added = table.find(want.steps, i) ~= nil
+			eq(
+				step.from,
+				if added then want.place else nil,
+				`{jobId} step {i}: {if added then want.place else "its own site"}`
+			)
+			if added then
+				eq(
+					KIND[step.tool] and KIND[step.tool][want.place] ~= nil,
+					true,
+					`{jobId} step {i}: a {step.tool} place`
+				)
+				tools[BASE[step.tool]] = true
+			end
+			if step.sameSpotsAs then
+				local same = job.steps[step.sameSpotsAs]
+				eq(
+					step.sameSpotsAs < i and same.from == step.from,
+					true,
+					`{jobId} step {i}: an earlier step's spots`
+				)
+			end
+		end
+		-- the job's tools cover its added steps
+		local slots = {}
+		for slot in Items.forJob(jobId) do
+			slots[slot] = true
+		end
+		for base in tools do
+			for slot in Items.forJob(base) do
+				eq(slots[slot], true, `{jobId}: {base}'s {slot}`)
+			end
+		end
+		-- one lock: the place's work area is the job's own, or one no other job holds
+		local place = KIND[job.steps[want.steps[1]].tool][want.place]
+		local ground = if place.y and place.areas[1].x0
+			then Floors.jobProperty(want.place, npc.address, place)
+			elseif place.building then place.ground
+			else Leaves.jobProperty(want.place, npc.address, place)
+		local own = table.find(groundsOf(jobId, npc.address), ground) ~= nil
+		if not own then
+			for otherId, other in NPCs do
+				if type(other) == "table" and other.id == otherId then
+					for _, j in other.jobs do
+						eq(
+							table.find(groundsOf(j, other.address), ground),
+							nil,
+							`{want.place}'s {ground}: not {j}'s`
+						)
+					end
+				end
+			end
+		end
+	end
+	eq(n, 1, "one combined so far")
+	-- the server lays a step's spots out at its place, blows its leaves to that place's piles and
+	-- leaves the bags there; the job holds only its own site
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	for _, needle in
+		{
+			"local at = stepSite(job, s) or site",
+			"positions = layoutYardSpots(at, step)",
+			"positions, faces = layoutWindowSpots(at, step)",
+			"piles = pilesOf(job),",
+			"bagLeaves(pilesOf(job))",
+			"local site = stepSite(job, job.step)",
+			"if place and FROM_KIND[step.tool] == base and not seen[place] then",
+		}
+	do
+		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
+	end
 end)
 test("Level 12's six: measured in Studio and priced by the framework, offered at Level 12", function()
 	-- (Julie's decision 6 and 2026-12-21; Executive Development 2026-12-22: "Build 1 to 6 now") each
@@ -1743,8 +1930,9 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 	eq(Jobs.DryGoodsRun.xp == 225 and Jobs.ShopParcels.xp == 225, true, "Dry Goods and Shop Parcels: 225 XP")
 	-- (Executive Development, 2026-12-23) never both versions of one route: once the bigger Level 12
 	-- job can ring for a player, its Level 11 version stops ringing for them
-	eq(Jobs.ProduceOrder.outgrownBy, "MarketRestock", "Fresh Produce Order grows into Market Restock")
-	eq(Jobs.KitchenIngredients.outgrownBy, "KitchenSupply", "Kitchen Ingredients grows into Kitchen Supply")
+	-- (Julie, "yes use the plan", 2026-12-23) its first two, Fresh Produce Order and Kitchen
+	-- Ingredients, are retired: their routes are Market Restock's and Kitchen Supply's alone
+	eq(Jobs.ProduceOrder == nil and Jobs.KitchenIngredients == nil, true, "both retired")
 	for id, job in Jobs do
 		if type(job) == "table" and job.outgrownBy then
 			local bigger = Jobs[job.outgrownBy]
@@ -1753,7 +1941,7 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 			eq(bigger and bigger.outgrownBy, nil, `{id}: its bigger version isn't outgrown itself`)
 		end
 	end
-	local produce = Jobs.ProduceOrder
+	local produce = { outgrownBy = "MarketRestock" } -- a job Market Restock outgrows
 	eq(Calls.outgrown(produce, { MarketRestock = true }), true, "Market Restock rings: no Produce Order")
 	eq(Calls.outgrown(produce, { KitchenSupply = true }), false, "only its own bigger version counts")
 	eq(Calls.outgrown(produce, {}), false, "with no Market Restock, Produce Order rings")
@@ -6097,7 +6285,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		looks[name] = { base = base, tier = tonumber(tier) :: number }
 		count += 1
 	end
-	eq(count, 31, "15 Standard looks and 16 Pro looks")
+	eq(count, 32, "15 Standard looks and 17 Pro looks")
 	for name, look in looks do
 		local suffix = if look.tier == 1 then "Std" else "Pro"
 		eq(name, look.base .. suffix, `{name} is named for its tool and tier`)
@@ -9630,8 +9818,9 @@ local function validButton(b: any): boolean
 	return false
 end
 
-test("Level 11's ten bicycle deliveries: one package, counter to counter, priced at the estimate", function()
-	-- each assignment's pickup and destination, as in Julie's table (2026-12-20, section 3)
+test("Level 11's two bicycle deliveries: one package, counter to counter, priced at the estimate", function()
+	-- each assignment's pickup and destination, as in Julie's table (2026-12-20, section 3);
+	-- (combined jobs, 2026-12-23) six are on Mr. Hayes's two rounds (their test) and two retired
 	local AT = {
 		Produce = { -511, -475.5 },
 		Harvest = { -541, -586.3 },
@@ -9646,14 +9835,6 @@ test("Level 11's ten bicycle deliveries: one package, counter to counter, priced
 		Lakeside = { -271, -697.7 },
 	}
 	local TABLE = {
-		{ "ProduceOrder", "Ortiz", "Produce", "MapleMarket" },
-		{ "KitchenIngredients", "Becker", "Harvest", "Spoon" },
-		{ "HardwareAutoService", "Sawyer", "Sawyer", "AutoService" },
-		{ "AcademySupplies", "Sawyer", "Sawyer", "Academy" },
-		{ "ParcelEconomy", "Hayes", "Junction", "Economy" },
-		{ "ParcelPremier", "Hayes", "Junction", "Premier" },
-		{ "OfficeParcel", "Hayes", "Junction", "TownHall" },
-		{ "EventSupplies", "Hayes", "Junction", "Lakeside" },
 		{ "AcademyDocuments", "Bennett", "TownHall", "Academy" },
 		{ "CommunityNotices", "Bennett", "TownHall", "CommunityCenter" },
 	}
@@ -9695,6 +9876,163 @@ test("Level 11's ten bicycle deliveries: one package, counter to counter, priced
 			eq(drop.at[1] == AT[to][1] and drop.at[3] == AT[to][2], true, `{id}: delivered to {to}`)
 		end
 	end
+	-- (Julie, "yes use the plan", 2026-12-23) Fresh Produce Order and Kitchen Ingredients are
+	-- retired: their routes are Level 12's Produce Round's and Kitchen Supply's
+	for _, id in { "ProduceOrder", "KitchenIngredients" } do
+		eq(
+			Jobs[id] == nil and Groceries.ORDERS[id] == nil and MessageTexts.FAMILY[id] == nil,
+			true,
+			`{id}: retired`
+		)
+		for npcId, npc in NPCs do
+			if type(npc) == "table" and npc.id == npcId then
+				eq(table.find(npc.jobs, id) == nil and npc.needs[id] == nil, true, `{id}: not {npcId}'s`)
+			end
+		end
+	end
+end)
+test("Level 11's bicycle rounds: six deliveries on two rounds, fixed pay, pending", function()
+	-- (Executive Development, 2026-12-23: "the ten bicycle deliveries as a few rounds, each with three
+	-- or four stops, at least 70 s of real work, and fixed pay so riding further never pays more")
+	-- each round's packages: its approved destinations and who calls, by the eight they replace
+	local ROUNDS = {
+		MotorRowParcelRound = {
+			caller = "Hayes",
+			s = 90,
+			drops = {
+				{ "Westbridge Auto Service's check-in", 279, -685.8 }, -- Hardware Order: Auto Service
+				{ "Economy Motors' welcome desk", 347.4, -576 }, -- Parcel: Economy Motors
+				{ "Premier Automotive's reception", 269.3, -556.5 }, -- Parcel: Premier Automotive
+			},
+		},
+		WestParcelRound = {
+			caller = "Hayes",
+			s = 75,
+			drops = {
+				{ "Town Hall's reception", -142.5, -478.15 }, -- Office Parcel: Town Hall
+				{ "Lakeside Event Rentals' reception", -271, -697.7 }, -- Event Supplies: Lakeside
+				{ "the T&L Academy's enrollment counter", -658.25, -860.25 }, -- Maintenance Supplies
+			},
+		},
+	}
+	-- the six they replace: no job, order, customer or thank-you left
+	for _, id in
+		{
+			"HardwareAutoService",
+			"AcademySupplies",
+			"ParcelEconomy",
+			"ParcelPremier",
+			"OfficeParcel",
+			"EventSupplies",
+		}
+	do
+		eq(
+			Jobs[id] == nil and Groceries.ORDERS[id] == nil and MessageTexts.FAMILY[id] == nil,
+			true,
+			`{id}: on a round`
+		)
+		for npcId, npc in NPCs do
+			if type(npc) == "table" and npc.id == npcId then
+				eq(
+					table.find(npc.jobs, id) == nil and npc.needs[id] == nil,
+					true,
+					`{id}: not {npcId}'s alone`
+				)
+			end
+		end
+	end
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	-- the path sums: the straight line × 1.15 at the bike's 26 studs a second, 3 s at the start and
+	-- 8 s at each counter after, the model that gives Level 12's rounds 72 and 74 s (68 to 77 measured)
+	local COUNTER = { CommunityCenter = { 52, -118 } } -- the lobby's service point
+	local function point(p: any): { x: number, z: number }
+		if p.at then
+			return { x = p.at[1], z = p.at[3] }
+		end
+		local c = COUNTER[p.counter[1]]
+		return { x = c[1], z = c[2] }
+	end
+	local n = 0
+	for id, want in ROUNDS do
+		n += 1
+		local job, route = Jobs[id], Deliveries.byId[id]
+		eq(job ~= nil and job.cargoRoute == id and route ~= nil, true, `{id}: a round`)
+		eq(job.unlockLevel == 11 and job.pending == true, true, `{id}: Level 11, pending until measured`)
+		eq(Calls.isDelivery(job), true, `{id}: the delivery mechanic`)
+		eq(route.caller, want.caller, `{id}: {want.caller}'s`)
+		eq(
+			table.find(NPCs[want.caller].jobs, id) ~= nil and #NPCs[want.caller].needs[id] > 0,
+			true,
+			`{id}: {want.caller} asks for it`
+		)
+		eq(MessageTexts.FAMILY[id], "Delivery", `{id}: a delivery's thank-you`)
+		-- one size: fixed pay, whatever the ride (riding further never pays more)
+		eq(#route.sizes, 1, `{id}: one size, one pay`)
+		local size = route.sizes[1]
+		eq(size.level == 11 and size.packages == 3, true, `{id}: three packages from Level 11`)
+		eq(size.packages <= 4, true, `{id}: within the bike's 4 units (T&L)`)
+		eq(table.concat(route.transport, ","), "Bicycle", `{id}: on the bike`)
+		local s = size.estimatedSeconds
+		eq(s, want.s, `{id}: {want.s} s`)
+		eq(s % 15 == 0 and s >= 70 and s <= 300, true, `{id}: {s} s, within 70 s to 5 minutes`)
+		eq(size.pay == job.pay and job.pay == r5(125 * s / 60), true, `{id}: pay by the framework`)
+		-- three or more stops and a cargo route: +20%
+		eq(size.xp == job.xp and job.xp == r5(70 * (s + 25) / 60 * 1.2), true, `{id}: XP by the framework`)
+		eq(
+			size.skills.Logistics == r5(50 * s / 60) and size.skills.CustomerService == 10,
+			true,
+			`{id}: skills`
+		)
+		-- each package to its approved destination
+		eq(#route.drops, #want.drops, `{id}: {#want.drops} destinations`)
+		for i, d in want.drops do
+			local drop = route.drops[i]
+			eq(drop.name, d[1], `{id}: package {i} to {d[1]}`)
+			if d[2] then
+				eq(drop.at[1] == d[2] and drop.at[3] == d[3], true, `{id}: {d[1]}'s spot`)
+			else
+				eq(drop.counter and drop.counter[1], "CommunityCenter", `{id}: the lobby's counter`)
+			end
+		end
+		-- its start holds a route slot; each later pickup is a counter on the way
+		local start = Groceries.ORDERS[route.pickups[1]]
+		eq(route.pickups[1], id, `{id}: starts at its own counter`)
+		eq(start.slotName == "route" and start.slots == Deliveries.ROUTE_SLOTS, true, `{id}: a route slot`)
+		local stops, pickupStop = {}, {}
+		for k = 2, #route.pickups do
+			local order = Groceries.ORDERS[route.pickups[k]]
+			eq(
+				order ~= nil and order.pickupName ~= nil and order.drops == nil,
+				true,
+				`{id}: pickup {k} on the way`
+			)
+			table.insert(stops, { kind = "Pickup", at = point(order) })
+			pickupStop[route.pickups[k]] = #stops
+		end
+		local categories = Deliveries.categoriesFor(route, size.packages)
+		for i, category in categories do
+			local from = route.pickupFor[category]
+			eq(from ~= nil and table.find(route.pickups, from) ~= nil, true, `{id}: package {i}'s counter`)
+			eq(Deliveries.WEIGHT[category] ~= nil, true, `{id}: {category} has its share`)
+			local drop = route.drops[(i - 1) % #route.drops + 1]
+			table.insert(stops, { kind = "Drop", at = point(drop), needs = pickupStop[from] })
+		end
+		local order, length = DeliveryRoute.bestOrder(point(start), stops)
+		local seen = {}
+		for _, k in order do
+			local need = stops[k].needs
+			eq(need == nil or seen[need] == true, true, `{id}: each package after its pickup`)
+			seen[k] = true
+		end
+		local seconds = length * 1.15 / 26 + 3 + 8 * #stops
+		eq(seconds >= 70, true, `{id}: {math.floor(seconds)} s of riding and handing over, at least 70`)
+		eq(math.abs(seconds - s) <= 7.5, true, `{id}: {math.floor(seconds)} s rounds to its {s} s`)
+	end
+	eq(n, 2, "two rounds")
+	-- Town Hall Documents is still Level 11's first call, and its saved counts are its own
+	eq(Calls.FIRST_CALL.jobId, "TownHallDocuments", "the first Level 11 call")
 end)
 
 test("messages 7.4: every job can be thanked, every customer introduces themselves", function()

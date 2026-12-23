@@ -175,8 +175,9 @@ local BLOWER_JOBS = {
 	"TownHallForecourtLeaves",
 	-- (checkpoint 3)
 	"TravelCenterCornerLeaves",
-	"TravelCenterWalkLeaves",
 	"SpaBirchLeaves",
+	-- (combined jobs) the drivers' walk's leaves, the store and lounge sweep's first step
+	"TravelCenterShopSweep",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
