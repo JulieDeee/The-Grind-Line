@@ -126,6 +126,16 @@ export type Step = {
 	-- else the ground's): event serving's trays, taken from the kitchen to the event. The step is
 	-- ridden (JobService.isRidden) and each stop handed over on foot.
 	stops: { { name: string, x: number, z: number, y: number? } }?,
+	-- (Level 12, "Yes, add work") A "Route" step's one stop, worked out when the job starts: the
+	-- job's own pickup (the empties taken back) or the drop its first step went to (the rest of
+	-- the order).
+	to: ("Pickup" | "Drop")?,
+	-- (Level 12) A "Layout" step of a delivery: this many boxes put away on their marks at the
+	-- business it delivered to (Config/Groceries.STORES, by the drop's name), the next ones in
+	-- order (a second load takes the marks after the first's).
+	putAway: number?,
+	-- (Level 12) small grey marks (a box on a shelf, a plate on a table), not chalk crosses
+	smallMarks: boolean?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
@@ -1204,103 +1214,209 @@ local function delivery(def: { [string]: any }, bag: boolean?): JobDef
 	return out :: JobDef
 end
 
+-- (Level 12, Julie's "Yes, add work", 2026-12-21; the nine's added work approved 2026-12-22) The
+-- rest of a real delivery after the hand-over, with Event Setup's mechanic and serving's own stops:
+-- the boxes put away on their marks at the business (`putAway`), a trip back to the pickup with the
+-- empties (`tripTo("Pickup", …)`) and the rest of the order to the same drop (`tripTo("Drop", …)`).
+local function putAway(label: string, count: number): Step
+	return {
+		label = label,
+		kind = "Setup",
+		tool = "Hands",
+		surface = "Layout",
+		putAway = count,
+		smallMarks = true,
+		cellSize = 1.8,
+		coverage = 1,
+		-- (Studio, 2026-12-22) 3, not 2.5: Maple Market's sixth mark is 2.16 from the nearest place
+		-- to stand, so 2.5 left a player 0.3 to spare. The pace still sets the time.
+		reach = 3,
+		ahead = 0,
+		pace = 1 / 3, -- a box every 3 seconds
+		maxPerSecond = 0.5,
+		threshold = 1,
+		hint = "Every box in its place",
+	}
+end
+local function tripTo(to: "Pickup" | "Drop", label: string, tool: Tool): Step
+	return {
+		label = label,
+		kind = "Drop",
+		tool = tool,
+		surface = "Route",
+		to = to,
+		inOrder = true,
+		hint = "Get off your bike to hand it over",
+		cellSize = 0,
+		coverage = 0,
+		reach = 5,
+		ahead = 0,
+		maxPerSecond = 1,
+	}
+end
+local function addWork(job: JobDef, steps: { Step }): JobDef
+	for _, step in steps do
+		table.insert(job.steps, step)
+	end
+	return job
+end
+
 -- A. Deliveries and event setup
-Jobs.MarketRestock = delivery({
-	id = "MarketRestock",
-	displayName = "Market Restock",
-	work = "a produce delivery",
-	done = "the delivery",
-	order = 30,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Westbridge Produce's counter",
-})
-Jobs.DryGoodsRun = delivery({
-	id = "DryGoodsRun",
-	displayName = "Dry Goods Run",
-	work = "a dry goods delivery",
-	done = "the delivery",
-	order = 31,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Harvest Foods' counter",
-})
-Jobs.KitchenSupply = delivery({
-	id = "KitchenSupply",
-	displayName = "Kitchen Supply Run",
-	work = "a kitchen supply run",
-	done = "the delivery",
-	order = 32,
-	pay = 190,
-	xp = 135,
-	skills = { Logistics = 75, CustomerService = 10 },
-	estimatedSeconds = 90,
-	pickupName = "Harvest Foods' counter",
-})
-Jobs.CateringDrop = delivery({
-	id = "CateringDrop",
-	displayName = "Event Catering Drop",
-	work = "a catering drop",
-	done = "the trays",
-	order = 33,
-	pay = 315,
-	xp = 205,
-	skills = { CustomerService = 125, Logistics = 10 },
-	estimatedSeconds = 150,
-	pickupName = "The Copper Spoon's kitchen",
-})
-Jobs.HartwellRestock = delivery({
-	id = "HartwellRestock",
-	displayName = "Hartwell Restock",
-	work = "a hardware restock",
-	done = "the delivery",
-	order = 34,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Sawyer Lumber's checkout",
-})
-Jobs.GarmentCollection = delivery({
-	id = "GarmentCollection",
-	displayName = "Garment Collection",
-	work = "a garment collection",
-	done = "the garments",
-	order = 35,
-	pay = 315,
-	xp = 205,
-	skills = { Cleaning = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Threads' counter",
-}, true)
-Jobs.LinenDelivery = delivery({
-	id = "LinenDelivery",
-	displayName = "Fresh Linen Delivery",
-	work = "a linen delivery",
-	done = "the linen",
-	order = 36,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Brightwater Linen's counter",
-}, true)
-Jobs.ShopParcels = delivery({
-	id = "ShopParcels",
-	displayName = "Shop Parcels",
-	work = "a parcel delivery",
-	done = "the parcels",
-	order = 37,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Junction Freight's pickup window",
-})
+Jobs.MarketRestock = addWork(
+	delivery({
+		id = "MarketRestock",
+		displayName = "Market Restock",
+		work = "a produce delivery",
+		done = "the delivery",
+		order = 30,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Westbridge Produce's counter",
+	}),
+	{
+		putAway("Stock the produce stand", 5),
+		tripTo("Pickup", "Take the empty crates back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Stock the rest", 4), -- (Maple Market's nine marks: Executive Development, 2026-12-22)
+	}
+)
+Jobs.DryGoodsRun = addWork(
+	delivery({
+		id = "DryGoodsRun",
+		displayName = "Dry Goods Run",
+		work = "a dry goods delivery",
+		done = "the delivery",
+		order = 31,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Harvest Foods' counter",
+	}),
+	{
+		putAway("Shelve the dry goods", 3),
+		tripTo("Pickup", "Take the empty cases back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Shelve the rest", 3),
+	}
+)
+Jobs.KitchenSupply = addWork(
+	delivery({
+		id = "KitchenSupply",
+		displayName = "Kitchen Supply Run",
+		work = "a kitchen supply run",
+		done = "the delivery",
+		order = 32,
+		pay = 190,
+		xp = 135,
+		skills = { Logistics = 75, CustomerService = 10 },
+		estimatedSeconds = 90,
+		pickupName = "Harvest Foods' counter",
+	}),
+	{
+		putAway("Put it away in the store room", 3),
+		tripTo("Pickup", "Take the empties back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Put the rest away", 3),
+	}
+)
+Jobs.CateringDrop = addWork(
+	delivery({
+		id = "CateringDrop",
+		displayName = "Event Catering Drop",
+		work = "a catering drop",
+		done = "the trays",
+		order = 33,
+		pay = 315,
+		xp = 205,
+		skills = { CustomerService = 125, Logistics = 10 },
+		estimatedSeconds = 150,
+		pickupName = "The Copper Spoon's kitchen",
+	}),
+	{
+		putAway("Set the trays out on the buffet", 3),
+		tripTo("Pickup", "Back to {place} for the second load", "Box"),
+		tripTo("Drop", "Bring the second load to {place}", "Box"),
+		putAway("Set those trays out", 3),
+		tripTo("Pickup", "Take the empty trays back to {place}", "Box"),
+	}
+)
+Jobs.HartwellRestock = addWork(
+	delivery({
+		id = "HartwellRestock",
+		displayName = "Hartwell Restock",
+		work = "a hardware restock",
+		done = "the delivery",
+		order = 34,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Sawyer Lumber's checkout",
+	}),
+	{
+		putAway("Shelve the hardware", 4),
+		tripTo("Pickup", "Take the pallet wrap back to {place}", "Box"),
+	}
+)
+Jobs.GarmentCollection = addWork(
+	delivery({
+		id = "GarmentCollection",
+		displayName = "Garment Collection",
+		work = "a garment collection",
+		done = "the garments",
+		order = 35,
+		pay = 315,
+		xp = 205,
+		skills = { Cleaning = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Threads' counter",
+	}, true),
+	{
+		putAway("Hang the garments on the rail", 4),
+		tripTo("Pickup", "Take the clean garments back to {place}", "ShoppingBag"),
+	}
+)
+Jobs.LinenDelivery = addWork(
+	delivery({
+		id = "LinenDelivery",
+		displayName = "Fresh Linen Delivery",
+		work = "a linen delivery",
+		done = "the linen",
+		order = 36,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Brightwater Linen's counter",
+	}, true),
+	{
+		putAway("Put the linen away", 4),
+		tripTo("Pickup", "Take the soiled linen back to {place}", "ShoppingBag"),
+	}
+)
+Jobs.ShopParcels = addWork(
+	delivery({
+		id = "ShopParcels",
+		displayName = "Shop Parcels",
+		work = "a parcel delivery",
+		done = "the parcels",
+		order = 37,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Junction Freight's pickup window",
+	}),
+	{
+		putAway("Shelve the parcels", 3),
+		tripTo("Pickup", "Take the returns back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Shelve the rest", 3),
+	}
+)
 Jobs.TownHallDocuments = delivery({
 	id = "TownHallDocuments",
 	displayName = "Town Hall Documents",
@@ -1316,6 +1432,8 @@ Jobs.TownHallDocuments = delivery({
 })
 
 -- 10. Event setup (Ms. Parker): the chairs and tables for an event on the Commons, set down on
+-- marks ((Level 12, 2026-12-22) 100 chairs in ten rows, then five banquet tables, each dressed with
+-- its cloth), set down on
 -- marks on the event lawn, as flowers are planted on a garden job. They stay set out until the
 -- next event setup (JobService). No tool: carried by hand. Each piece takes a moment to set
 -- down (`pace`), so the time is the setting out, not the walking.
@@ -1357,6 +1475,20 @@ Jobs.EventSetup = {
 			ahead = 0,
 			pace = 0.25, -- a table every 4 seconds
 			maxPerSecond = 0.4,
+		},
+		-- (Level 12, "Yes, add work", 2026-12-22) a cloth on each table
+		{
+			label = "Dress the tables",
+			kind = "Setup",
+			tool = "Hands",
+			surface = "Layout",
+			cellSize = 5,
+			coverage = 1,
+			reach = 3,
+			ahead = 0,
+			pace = 1 / 3, -- a cloth every 3 seconds
+			maxPerSecond = 0.4,
+			hint = "Every table dressed earns a bigger tip",
 		},
 	},
 } :: JobDef

@@ -45,10 +45,13 @@ local WorkSites = {}
 
 -- (Level 11) An event on the Commons (Ms. Parker): four rows of ten chairs on the event lawn
 -- facing the bandstand (at x 110, z -634, its steps and their flower beds to z -615.5), and five
--- cocktail tables behind them. Lawn top y 0.12 (tools/westbridge-build/Commons.luau).
-local function commonsEvent(): { y: number, marks: { Mark } }
+-- cocktail tables behind them. Lawn top y 0.12 (tools/westbridge-build/Commons.luau). (Level 12,
+-- "Yes, add work", 2026-12-22) Ms. Parker's own setup is a bigger event: ten rows of ten (`rows`),
+-- then five banquet tables behind them, set out bare (step 2) and each dressed with its cloth (step
+-- 3). Her tear-down and Ms. Moretti's serving keep the four rows and the cocktail tables.
+local function commonsEvent(rows: number?, banquet: boolean?): { y: number, marks: { Mark } }
 	local marks = {}
-	for row = 0, 3 do
+	for row = 0, (rows or 4) - 1 do
 		for seat = 0, 9 do
 			table.insert(
 				marks,
@@ -57,7 +60,21 @@ local function commonsEvent(): { y: number, marks: { Mark } }
 		end
 	end
 	for t = 0, 4 do
-		table.insert(marks, { x = 100 + t * 5, z = -594, item = "EventCocktailTable", facing = 0, step = 2 })
+		if banquet then
+			-- 7.5 apart (each is 6 long), 3.5 behind the last row
+			local x, z = 95 + t * 7.5, -611 + (rows or 4) * 3.5 + 3
+			table.insert(marks, { x = x, z = z, item = "EventBanquetTableBare", facing = 0, step = 2 })
+			-- the cloth's mark on the bare table's top (2.5 above the lawn: JobService's TABLE_TOP)
+			table.insert(
+				marks,
+				{ x = x, y = 0.12 + 2.5, z = z, item = "EventTableCloth", facing = 0, step = 3 }
+			)
+		else
+			table.insert(
+				marks,
+				{ x = 100 + t * 5, z = -594, item = "EventCocktailTable", facing = 0, step = 2 }
+			)
+		end
 	end
 	return { y = 0.12, marks = marks }
 end
@@ -106,11 +123,11 @@ WorkSites.LIST = {
 	{
 		address = "Lakeside Event Rentals",
 		jobId = "EventSetup",
-		layout = commonsEvent(),
+		layout = commonsEvent(10, true), -- (Level 12) 100 chairs, the tables dressed
 		property = "Westbridge Commons event lawn",
 	},
-	-- (Level 12) Ms. Parker's tear-down of that event, on the same marks and the same lawn (one job
-	-- there at a time)
+	-- (Level 12) Ms. Parker's tear-down of an event on the same lawn, the four rows and the cocktail
+	-- tables (one job there at a time)
 	{
 		address = "Lakeside Event Rentals",
 		jobId = "EventTearDown",

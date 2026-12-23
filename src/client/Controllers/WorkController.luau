@@ -796,6 +796,10 @@ local function leaveBag(w: Work, index: number)
 	if not order then
 		return -- (Level 12) a job's own stop (event serving's trays): the next step sets the plates out
 	end
+	local after = w.def.steps[w.stepOf[index] + 1]
+	if after and after.putAway then
+		return -- (Level 12) the boxes are put away in their places next (the server sets them down)
+	end
 	local template = meshTemplate(order.carry)
 	if not template then
 		return
@@ -1093,13 +1097,14 @@ end
 
 -- (Level 11) An event setup's mark on the lawn: a white chalk cross where a chair or table goes
 -- (the server sets the piece down; everyone sees it). (Level 12) A plate's place on a white table
--- cover: a smaller grey cross, so it shows.
+-- cover: a smaller grey cross, so it shows. (Level 12) A delivery's box put away: the small one too.
 local CHALK = Color3.fromRGB(246, 246, 240)
 local ON_TABLE = Color3.fromRGB(176, 176, 170)
-local function makeMark(w: Work, spot: Vector3): Model
+local function makeMark(w: Work, index: number, spot: Vector3): Model
 	local mark = Instance.new("Model")
 	mark.Name = "SetupMark"
-	local raised = spot.Y > 1
+	local step = w.def.steps[w.stepOf[index]]
+	local raised = spot.Y > 1 or (step ~= nil and step.smallMarks == true)
 	local size = if raised then 0.5 else 1.1
 	local colour = if raised then ON_TABLE else CHALK
 	local turn = CFrame.new(spot + Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, math.rad(45), 0)
@@ -1113,7 +1118,7 @@ local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
 	if kind == "Setup" then
-		return makeMark(w, spot)
+		return makeMark(w, index, spot)
 	elseif kind == "Grass" then
 		return makeTuft(w, index)
 	elseif kind == "Weed" then
@@ -1542,12 +1547,15 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		local step = w.stepOf[i] and def.steps[w.stepOf[i]]
 		if typeof(spot) == "Vector3" and step then
 			-- Spots on the car's paint or a window's glass stay where they are; the rest sit on the
-			-- ground.
+			-- ground. (Level 12, 2026-12-23) So do a layout's marks: each has its own height (the
+			-- lawn, or event serving's plates on the cocktail tables' tops, which don't collide, so the
+			-- ground below them is the grass).
 			w.spots[i] = if step.surface == "Car"
 					or step.surface == "Window"
 					or step.surface == "Room"
 					or step.surface == "Furniture"
 					or step.surface == "Fence"
+					or step.surface == "Layout"
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]
