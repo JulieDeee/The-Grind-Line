@@ -15,8 +15,8 @@
 --                                  -- 3 the first cottage), each lot's greybox set aside as it's built
 --   Residential.build("Apartments") -- Linden Court Apartments block A: five AP-1 flats, the core, the
 --                                     bike room and the grounds round it
---   Residential.build("ApartmentsB") -- block B: five AP-2 flats, the core and the bike room, its greybox
---                                     set aside (its grounds come with the residents' parking)
+--   Residential.build("ApartmentsB") -- block B: five AP-2 flats, the core, the bike room, the grounds
+--                                     and the residents' parking, their greybox set aside
 --   Residential.measure()          -- counts for each built home (read-only)
 --   Residential.check()            -- the stairs against Stairs.STD and the walking room on each floor
 --   Residential.VIEWS              -- the camera views for PerfViews (triangles, draw calls)
@@ -1585,7 +1585,7 @@ local APB = setmetatable({
 	ENTRY = { 18.6, 22.8 },
 	STAIR = { B = { 39.8, 44.2 }, SPINE = { 44.2, 44.6 }, A = { 44.6, 49 } },
 	BALCONY = { 7, 29, 6 }, TERRACE = { 2, 29, 6 },
-	ORIGIN = { x0 = -300, z0 = -960, sx = 1, sz = 1 },
+	ORIGIN = { x0 = -300, z0 = -956, sx = 1, sz = 1 }, -- 4 further back than the greybox (Julie, 2026-12-23, picture 61)
 	FRONT = {
 		{ 2.0, 11.4, 2.6, 9.4, "Living", 1 },
 		{ 12.8, 16.4, 0, 8.0, "Living", 2, door = true },
@@ -2136,6 +2136,116 @@ local function apGrounds(parent, hb)
 	return g
 end
 
+-- Block B's grounds and the residents' parking (approved by Julie, 2026-12-23, "Approve the move"; picture
+-- 61). Between the block and the parking, 9 deep: a walk along the parking's edge; steps up to the
+-- entrance's forecourt and, beside them, a ramp (0.88 over 12, about 1 in 13.6) with a landing at its
+-- foot; planting either side; and west, the walk that joins block A's in the courtyard.
+--   The parking (x -295..-215, z -1022..-965): 14 spaces of 9 x 17 in two rows with a two-way aisle of
+--   21 between, two fewer than first drawn, because they stood in the way in from Market Street
+--   (World's, x -262..-248). The accessible space is in front of the entrance with a 5-wide clear
+--   strip beside it; the walk is flush with the parking, so there's no kerb to climb.
+local PARK = {
+	x0 = -295, x1 = -215, z0 = -1022, z1 = -965, Y = 0.2,
+	WAYIN = { -262, -248 },
+	NORTH = { -291, -282, -273, -246, -237, -228 }, -- each space's west side
+	SOUTH = { -293, -284, -275, -266, -252, -243, -234, -225 },
+	ACCESS = -266, WIDE = 9,
+	ROWS = { { -1021, -1004 }, { -983, -966 } },
+}
+local function apParking(parent)
+	local m = WB.model(parent, "ResidentsParking", { Spaces = #PARK.NORTH + #PARK.SOUTH })
+	local Y, L = PARK.Y, WB.Look
+	local BLUE = { color = rgb(40, 92, 168), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+	WB.rect(m, "Asphalt", PARK.x0, PARK.z0, PARK.x1, PARK.z1, 0, Y, L.asphalt)
+	-- the kerb round three sides, open at the way in
+	local k = 0.5
+	WB.rect(m, "Kerb", PARK.x0, PARK.z0, PARK.x0 + k, PARK.z1, 0, 0.7, L.walk)
+	WB.rect(m, "Kerb", PARK.x1 - k, PARK.z0, PARK.x1, PARK.z1, 0, 0.7, L.walk)
+	WB.rect(m, "Kerb", PARK.x0 + k, PARK.z0, PARK.WAYIN[1], PARK.z0 + k, 0, 0.7, L.walk)
+	WB.rect(m, "Kerb", PARK.WAYIN[2], PARK.z0, PARK.x1 - k, PARK.z0 + k, 0, 0.7, L.walk)
+	-- the spaces' lines (one between neighbours) and a wheel stop at each head
+	local mk = WB.model(m, "Markings")
+	for r, row in { PARK.NORTH, PARK.SOUTH } do
+		local a, b = PARK.ROWS[r][1], PARK.ROWS[r][2]
+		local done = {}
+		for _, x in row do
+			for _, lx in { x, x + PARK.WIDE } do
+				if not done[lx] then
+					done[lx] = true
+					WB.strip(mk, "Line", V(lx, 0, a), V(lx, 0, b), 0.35, Y, Y + 0.03, L.paint)
+				end
+			end
+			local c, z = x + PARK.WIDE / 2, if r == 1 then a + 1.3 else b - 1.3
+			WB.rect(m, "WheelStop", c - 2.6, z - 0.3, c + 2.6, z + 0.3, Y, Y + 0.45, L.walk)
+		end
+	end
+	-- the accessible space: blue, the symbol, its hatched strip and a sign at its head
+	local a, b = PARK.ROWS[2][1], PARK.ROWS[2][2]
+	local x0 = PARK.ACCESS
+	local x1, xm = x0 + PARK.WIDE, x0 + PARK.WIDE / 2
+	WB.rect(mk, "AccessibleSpace", x0 + 0.3, a, x1 - 0.3, b - 1.8, Y, Y + 0.02, BLUE)
+	for k2 = 0, 5 do WB.strip(mk, "Hatch", V(x1 + 0.4, 0, a + 2.8 + k2 * 2.6), V(x1 + 4.6, 0, a + 0.6 + k2 * 2.6), 0.3, Y, Y + 0.03, L.paint) end
+	do
+		local s, z = 1.2, (a + b) / 2 - 1
+		local function at(u, v) return V(xm - v * s, 0, z + u * s) end -- its top towards the block
+		WB.disc(mk, "Wheel", at(-0.9, -0.1), 1.75 * s, Y + 0.02, Y + 0.06, L.paint)
+		WB.disc(mk, "WheelHole", at(-0.9, -0.1), 1.3 * s, Y + 0.02, Y + 0.08, BLUE)
+		WB.disc(mk, "Head", at(2.6, -0.5), 0.5 * s, Y + 0.02, Y + 0.1, L.paint)
+		for _, q in { { 1.8, -0.75, -0.5, -0.45, 0.55 }, { -0.5, -0.7, -0.5, 1.2, 0.55 }, { -0.5, 1.0, -2.2, 1.7, 0.5 }, { 1.1, -0.6, 1.1, 0.8, 0.45 } } do
+			WB.strip(mk, "Symbol", at(q[1], q[2]), at(q[3], q[4]), q[5] * s, Y + 0.02, Y + 0.1, L.paint)
+		end
+	end
+	local sx, sz = x0 + 0.4, PARK.z1 + 0.5 -- at the walk's edge, clear of the way to the ramp
+	WB.rect(m, "SignPost", sx - 0.12, sz, sx + 0.12, sz + 0.24, 0.32, 6.6, APLook.steel)
+	local sign = WB.rect(m, "AccessibleSign", sx - 0.9, sz - 0.1, sx + 0.9, sz, 4.4, 6.8, { color = rgb(40, 92, 168), finish = Build.Finish.Metal })
+	WB.signText(sign, Enum.NormalId.Front, "ACCESSIBLE\nPARKING", Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold), rgb(255, 255, 255), 40)
+	return m
+end
+
+local function apGroundsB(parent, hb)
+	local g = WB.model(parent, "Grounds")
+	local y, w = AP.F[1], 0.32 -- the entrance's floor, the walks' top
+	local pave, B = WB.Look.pavers, brick(AP.GROUND)
+	hb.rect(g, "Lawn", -5, -9, 0, AP.D + 2, 0, 0.25, WB.Look.lawn)
+	hb.rect(g, "Lawn", 0, -6, 1.95, 0, 0, 0.25, WB.Look.lawn)
+	-- the walk along the parking: 3 wide past the terrace, 4.5 from there east
+	hb.rect(g, "Walk", -4, -9, 29.05, -6.05, 0, w, pave)
+	hb.rect(g, "Walk", 29.05, -9, AP.W, -4.5, 0, w, pave)
+	-- west, round the courtyard's oak, to block A's walk (x -342)
+	hb.rect(g, "Walk", -4, -6.05, -1, -2.5, 0, w, pave)
+	hb.rect(g, "Walk", -5, -5.5, -4, -2.5, 0, w, pave)
+	hb.rect(g, "Walk", -42, -5.5, -5, -2.5, 0.25, w, pave)
+	-- the forecourt, level with the lobby; two steps and the forecourt's edge, 0.29 each
+	hb.rect(g, "Forecourt", 34, -4.5, 52, 0, 0, y - AP.BOARD, B)
+	hb.rect(g, "Paving", 34, -4.5, 52, 0, y - AP.BOARD, y, pave)
+	local r = (y - w) / 3
+	hb.rect(g, "Step", 38, -6.5, 47, -4.5, w, w + r, Look.stone)
+	hb.rect(g, "Step", 38, -5.5, 47, -4.5, w + r, w + 2 * r, Look.stone)
+	-- the ramp, down along the bike room's front, and the landing at its foot
+	hb.rect(g, "RampBase", 52, -4.5, 64, 0, 0, w, pave)
+	local up = -hb.right
+	Build.part(g, "Ramp", V(4.5, y - w, 12), CFrame.fromMatrix(hb.P(58, (y + w) / 2, -2.25), Vector3.yAxis:Cross(up), Vector3.yAxis, up), { class = "WedgePart", color = pave.color, finish = pave.finish })
+	hb.rect(g, "Landing", 64, -4.5, 68, 0, 0, w, pave)
+	-- planting (about 60,000 triangles; block A's is 121,270): between the terrace and the forecourt,
+	-- before the bike room's end, and a strip along the back
+	hb.rect(g, "Mulch", 29.05, -4.5, 34, 0, 0, 0.3, WB.Look.mulch)
+	hb.rect(g, "Mulch", 68, -4.5, AP.W, 0, 0, 0.3, WB.Look.mulch)
+	hb.rect(g, "Mulch", 0, AP.D, AP.W, AP.D + 2, 0, 0.2, WB.Look.mulch)
+	for i, q in {
+		{ "Boxwood", 30.8, -2.9, 1.0 }, { "Boxwood", 32.6, -1.6, 0.9 },
+		{ "Boxwood", 69.8, -2.2, 1.0 }, { "ParkGrassLow", 72.0, -1.6, 1.0 }, { "ParkAlyssum", 73.2, -3.4, 1.4 },
+		{ "ParkGrassLow", 74.8, -1.8, 1.0 }, { "ParkSalvia", 76.6, -2.6, 1.1 }, { "ParkGrassLow", 78.6, -1.6, 1.0 },
+		{ "ParkAlyssum", 80.0, -3.4, 1.4 }, { "ParkGrassLow", 81.4, -1.8, 1.0 }, { "ParkGrassLow", 83.4, -2.8, 1.0 },
+	} do
+		Scene.place(g, q[1], CFrame.new(hb.P(q[2], 0.3, q[3])) * CFrame.Angles(0, i * 1.7, 0), q[4])
+	end
+	for i = 0, 10 do
+		Scene.place(g, "Boxwood", CFrame.new(hb.P(4 + i * 7.7, 0.2, AP.D + 1)) * CFrame.Angles(0, i * 1.3, 0), 0.9)
+	end
+	apParking(g)
+	return g
+end
+
 local function apartmentBlock(parent)
 	local hb = frameOf(AP.ORIGIN)
 	local m = WB.model(parent, "LindenCourtApartments" .. AP.LETTER, { Block = AP.LETTER, Plan = AP.PLAN })
@@ -2144,7 +2254,7 @@ local function apartmentBlock(parent)
 	apCore(m, hb)
 	apBikeRoom(m)
 	for _, f in AP.FLATS do apFlat(m, f[1], f[2], f[3]) end
-	if AP.LETTER == "A" then apGrounds(m, hb) end -- (block B's come with the residents' parking)
+	if AP.LETTER == "A" then apGrounds(m, hb) else apGroundsB(m, hb) end
 	return m
 end
 
@@ -2252,11 +2362,12 @@ function Residential.build(section, only)
 		return WB.finish(apartmentBlock(ap))
 	elseif section == "ApartmentsB" then
 		local o = APB.ORIGIN
-		for _, f in workspace:GetDescendants() do -- its greybox: a volume and a roof
+		for _, f in workspace:GetDescendants() do -- its greybox: a volume, a roof and the parking's lot
 			if f.Name == "28 Apartments" and (f:IsA("Folder") or f:IsA("Model")) then
 				for _, c in f:GetChildren() do
 					local q = c:IsA("BasePart") and c.Position
-					if q and (c.Name == "Volume" or c.Name == "Roof") and math.abs(q.X - (o.x0 + APB.W / 2)) < 20 and math.abs(q.Z - (o.z0 + APB.D / 2)) < 20 then WB.setAside(c, "Residential") end
+					local block = q and (c.Name == "Volume" or c.Name == "Roof") and math.abs(q.X - (o.x0 + APB.W / 2)) < 20 and math.abs(q.Z - (o.z0 + APB.D / 2)) < 20
+					if block or c.Name == "Residents' parking" then WB.setAside(c, "Residential") end
 				end
 			end
 		end
