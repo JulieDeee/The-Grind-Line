@@ -13,7 +13,7 @@ export type Point = { x: number, y: number, z: number }
 export type Body = { corners: { Point }, axes: { { x: number, z: number } } }
 
 WorkArea.HEIGHT = 8 -- studs the barrier stands above the ground
-WorkArea.BELOW = 2 -- and goes below it (a slope, a curb)
+WorkArea.BELOW = 5 -- and goes below it (a slope, or a truck well: its floor is 3.2 under the road)
 WorkArea.THICK = 0.5 -- the barrier's panels, just inside the box's edge
 -- The tape, the dots and the sign stand this far inside the box: a bike's front wheel reaches about
 -- 2.5 past its rider, who is what the barrier stops.
