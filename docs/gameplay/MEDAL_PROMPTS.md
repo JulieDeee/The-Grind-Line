@@ -382,28 +382,28 @@ A single premium award medal for a video game achievement, realistic 3D render. 
 
 ## Later levels (planned, not built)
 
-Julie, 2026-12-23: "what about level 40, 50 and 60 professional?" These districts don't have names yet, so the pictures show what each place is about, and the medals take the district's name once it has one.
+Julie, 2026-12-23: "what about level 40, 50 and 60 professional?" The names come from Julie's district list of the same day. Ironwood waits for her final yes.
 
-### 41. Level 40 Professional (industrial district)
+### 41. Ironwood Professional
 
-Reach Level 40. **Platinum.** File name: `ProfessionalLevel40.png`
+Reach Level 40. **Platinum.** File name: `IronwoodProfessional.png`
 
 ```text
 A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal set on a sixteen-point sunburst. Metal: cool white platinum with a deep molten orange enamel ring around the edge. In the center, in bold raised relief: a large factory with tall chimneys and a crane, with the number 40 beneath. Small amber gems are set around the ring. It hangs from a short, wide folded ribbon in charcoal grey with two molten orange stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
 ```
 
-### 42. Level 50 Professional (metropolitan district)
+### 42. Wellington Professional
 
-Reach Level 50. **Platinum.** File name: `ProfessionalLevel50.png`
+Reach Level 50. **Platinum.** File name: `WellingtonProfessional.png`
 
 ```text
-A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal set on a twenty-point sunburst. Metal: cool white platinum with a deep sapphire blue enamel ring around the edge. In the center, in bold raised relief: a dense skyline of tall skyscrapers with an elevated train crossing in front, with the number 50 beneath. Small sapphires are set around the ring. It hangs from a short, wide folded ribbon in sapphire blue with two silver stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal set on a twenty-point sunburst. Metal: cool white platinum with a deep sapphire blue enamel ring around the edge. In the center, in bold raised relief: a grand European manor house with tall windows above a formal garden with clipped hedges and a fountain, with the number 50 beneath. Small sapphires are set around the ring. It hangs from a short, wide folded ribbon in sapphire blue with two silver stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
 ```
 
-### 43. Level 60 Professional (financial district)
+### 43. Crownridge Professional
 
-Reach Level 60. **Platinum.** File name: `ProfessionalLevel60.png`
+Reach Level 60. **Platinum.** File name: `CrownridgeProfessional.png`
 
 ```text
-A single premium award medal for a video game achievement, realistic 3D render. Shape: a grand round medal set on a twenty-four-point sunburst with a gold crown on top. Metal: cool white platinum and rich polished gold together, with a glossy black enamel ring around the edge. In the center, in bold raised relief: a grand columned building with a rising arrow above it, with the number 60 beneath. Bright diamonds are set around the ring. This is the finest medal in the whole set. It hangs from a short, wide folded ribbon in glossy black with two wide gold stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a grand round medal set on a twenty-four-point sunburst with a gold crown on top. Metal: cool white platinum and rich polished gold together, with a glossy black enamel ring around the edge. In the center, in bold raised relief: a royal crown above a skyline of tall towers with a grand columned building in front, with the number 60 beneath. Bright diamonds are set around the ring. This is the finest medal in the whole set. It hangs from a short, wide folded ribbon in glossy black with two wide gold stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
 ```
