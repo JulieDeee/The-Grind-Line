@@ -1431,6 +1431,140 @@ Jobs.TownHallDocuments = delivery({
 	pickupName = "the Community Center's lobby",
 })
 
+-- (Julie's directive, 2026-12-20, section 3) Level 11's bicycle deliveries (Config/Groceries
+-- ORDERS): one Standard package each (T&L: one a stop, at most 4 units on a bike), from a
+-- Westbridge counter to another business's front counter, at World's spots, every ride checked by
+-- T&L. Executive Development's ten of her fifteen (2026-12-23); the other five go to Level 12 with
+-- their customers. All `pending`: nothing rings until each is measured in Studio and priced by the
+-- pay and XP framework (approved 2026-12-20). Until then the seconds are estimates from the
+-- distances (the ride at 26 studs a second, plus the two counters), priced by the framework's rule:
+-- a single delivery has no factors. Logistics r5(50 × s / 60), as ShopParcels'.
+local function bikeDelivery(def: { [string]: any }, bag: boolean?): JobDef
+	def.unlockLevel = 11
+	def.pending = true
+	return delivery(def, bag)
+end
+Jobs.ProduceOrder = bikeDelivery({
+	id = "ProduceOrder",
+	displayName = "Fresh Produce Order",
+	work = "a fresh produce order",
+	done = "the produce order",
+	order = 103,
+	pay = 315,
+	xp = 205,
+	skills = { Logistics = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Westbridge Produce's order pickup",
+})
+Jobs.KitchenIngredients = bikeDelivery({
+	id = "KitchenIngredients",
+	displayName = "Kitchen Ingredients",
+	work = "a kitchen ingredients order",
+	done = "the ingredients order",
+	order = 104,
+	pay = 95,
+	xp = 80,
+	skills = { Logistics = 40, CustomerService = 10 },
+	estimatedSeconds = 45,
+	pickupName = "Harvest Foods' will-call counter",
+})
+Jobs.HardwareAutoService = bikeDelivery({
+	id = "HardwareAutoService",
+	displayName = "Hardware Order: Auto Service",
+	work = "a small hardware order",
+	done = "the hardware order",
+	order = 105,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Sawyer Lumber's checkout",
+})
+Jobs.AcademySupplies = bikeDelivery({
+	id = "AcademySupplies",
+	displayName = "Maintenance Supplies: Academy",
+	work = "a supplies run",
+	done = "the supplies run",
+	order = 106,
+	pay = 95,
+	xp = 80,
+	skills = { Logistics = 40, CustomerService = 10 },
+	estimatedSeconds = 45,
+	pickupName = "Sawyer Lumber's checkout",
+})
+Jobs.ParcelEconomy = bikeDelivery({
+	id = "ParcelEconomy",
+	displayName = "Parcel: Economy Motors",
+	work = "a parcel delivery",
+	done = "the parcel delivery",
+	order = 107,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.ParcelPremier = bikeDelivery({
+	id = "ParcelPremier",
+	displayName = "Parcel: Premier Automotive",
+	work = "a parcel delivery",
+	done = "the parcel delivery",
+	order = 108,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.OfficeParcel = bikeDelivery({
+	id = "OfficeParcel",
+	displayName = "Office Parcel: Town Hall",
+	work = "an office parcel delivery",
+	done = "the office parcel",
+	order = 109,
+	pay = 125,
+	xp = 100,
+	skills = { Logistics = 50, CustomerService = 10 },
+	estimatedSeconds = 60,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.EventSupplies = bikeDelivery({
+	id = "EventSupplies",
+	displayName = "Event Supplies: Lakeside",
+	work = "an event supplies run",
+	done = "the supplies run",
+	order = 110,
+	pay = 95,
+	xp = 80,
+	skills = { Logistics = 40, CustomerService = 10 },
+	estimatedSeconds = 45,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.AcademyDocuments = bikeDelivery({
+	id = "AcademyDocuments",
+	displayName = "Documents: T&L Academy",
+	work = "a document run",
+	done = "the document run",
+	order = 111,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Town Hall's reception",
+})
+Jobs.CommunityNotices = bikeDelivery({
+	id = "CommunityNotices",
+	displayName = "Community Notices",
+	work = "a community notices run",
+	done = "the notices run",
+	order = 112,
+	pay = 250,
+	xp = 170,
+	skills = { Logistics = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	pickupName = "Town Hall's reception",
+})
+
 -- 10. Event setup (Ms. Parker): the chairs and tables for an event on the Commons, set down on
 -- marks ((Level 12, 2026-12-22) 100 chairs in ten rows, then five banquet tables, each dressed with
 -- its cloth), set down on

@@ -868,6 +868,17 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		SpaWindows = 11,
 		SawyerStoreSweep = 11,
 		TownHallWindows = 11,
+		-- the ten bicycle deliveries (Julie's directive 2026-12-20, section 3)
+		ProduceOrder = 11,
+		KitchenIngredients = 11,
+		HardwareAutoService = 11,
+		AcademySupplies = 11,
+		ParcelEconomy = 11,
+		ParcelPremier = 11,
+		OfficeParcel = 11,
+		EventSupplies = 11,
+		AcademyDocuments = 11,
+		CommunityNotices = 11,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -884,7 +895,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		49,
 		"49 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12 and Level 12's six"
 	)
-	eq(nPending, 10, "the ready ten, pending until measured")
+	eq(nPending, 20, "the ready ten and the ten bicycle deliveries, pending until measured")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -9513,6 +9524,73 @@ local function validButton(b: any): boolean
 	end
 	return false
 end
+
+test("Level 11's ten bicycle deliveries: one package, counter to counter, priced at the estimate", function()
+	-- each assignment's pickup and destination, as in Julie's table (2026-12-20, section 3)
+	local AT = {
+		Produce = { -511, -475.5 },
+		Harvest = { -541, -586.3 },
+		Spoon = { -523.5, -704 },
+		Sawyer = { -497, -817 },
+		Junction = { -235.25, -804.5 },
+		TownHall = { -142.5, -478.15 },
+		AutoService = { 279, -685.8 },
+		Premier = { 269.3, -556.5 },
+		Academy = { -658.25, -860.25 },
+		Economy = { 347.4, -576 },
+		Lakeside = { -271, -697.7 },
+	}
+	local TABLE = {
+		{ "ProduceOrder", "Ortiz", "Produce", "MapleMarket" },
+		{ "KitchenIngredients", "Becker", "Harvest", "Spoon" },
+		{ "HardwareAutoService", "Sawyer", "Sawyer", "AutoService" },
+		{ "AcademySupplies", "Sawyer", "Sawyer", "Academy" },
+		{ "ParcelEconomy", "Hayes", "Junction", "Economy" },
+		{ "ParcelPremier", "Hayes", "Junction", "Premier" },
+		{ "OfficeParcel", "Hayes", "Junction", "TownHall" },
+		{ "EventSupplies", "Hayes", "Junction", "Lakeside" },
+		{ "AcademyDocuments", "Bennett", "TownHall", "Academy" },
+		{ "CommunityNotices", "Bennett", "TownHall", "CommunityCenter" },
+	}
+	local function r5(x)
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	for _, row in TABLE do
+		local id, npcId, from, to = row[1], row[2], row[3], row[4]
+		local job, order = Jobs[id], Groceries.ORDERS[id]
+		eq(job ~= nil and order ~= nil, true, `{id}: a job and its order`)
+		eq(job.unlockLevel == 11 and job.pending == true, true, `{id}: Level 11, pending until measured`)
+		eq(Calls.isDelivery(job), true, `{id}: the existing delivery mechanic`)
+		eq(job.cargoRoute == nil and job.requiredItem == nil, true, `{id}: no cargo or item needed`)
+		-- the framework's rule from its estimated time; a single delivery has no factors
+		local s = job.estimatedSeconds
+		eq(job.pay, r5(125 * s / 60), `{id}: pay from its time`)
+		eq(job.xp, r5(70 * (s + 25) / 60), `{id}: XP from its time`)
+		eq(job.skills.Logistics, r5(50 * s / 60), `{id}: Logistics from its time`)
+		eq(MessageTexts.FAMILY[id], "Delivery", `{id}: a delivery's messages`)
+		local owners = 0
+		for _, npc in NPCs do
+			if table.find(npc.jobs, id) then
+				owners += 1
+			end
+		end
+		eq(owners, 1, `{id}: one customer`)
+		eq(table.find(NPCs[npcId].jobs, id) ~= nil and NPCs[npcId].needs[id] ~= nil, true, `{id}: {npcId}'s`)
+		-- one Standard package, three out at once
+		eq(order.carry == "HartwellBox" or order.carry == "DocumentBox", true, `{id}: a box`)
+		eq(order.slots, 3, `{id}: three orders out at once`)
+		eq(order.at[1] == AT[from][1] and order.at[3] == AT[from][2], true, `{id}: picked up at {from}`)
+		eq(#order.drops, 1, `{id}: one destination`)
+		local drop = order.drops[1]
+		if to == "MapleMarket" then
+			eq(drop.counter, Groceries.COUNTER, `{id}: Maple Market's counter`)
+		elseif to == "CommunityCenter" then
+			eq(drop.counter and drop.counter[1], "CommunityCenter", `{id}: the Community Center's lobby`)
+		else
+			eq(drop.at[1] == AT[to][1] and drop.at[3] == AT[to][2], true, `{id}: delivered to {to}`)
+		end
+	end
+end)
 
 test("messages 7.4: every job can be thanked, every customer introduces themselves", function()
 	for id, job in Jobs do

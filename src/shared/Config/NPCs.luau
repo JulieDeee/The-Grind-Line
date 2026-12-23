@@ -828,6 +828,7 @@ local NPCs: { [string]: NPCDef } = {
 			"MarketRestock",
 			"ProduceRackSweep",
 			"ProduceForecourtWash",
+			"ProduceOrder", -- (Level 11 bicycle deliveries)
 			-- (Wave A, checkpoint 2)
 			"ProduceStagingSweep",
 			"ProduceWindows",
@@ -863,6 +864,10 @@ local NPCs: { [string]: NPCDef } = {
 			ProduceForecourtWash = {
 				"The forecourt pavers are stained from the delivery carts. They need a proper wash.",
 			},
+			-- (Level 11 bicycle deliveries)
+			ProduceOrder = {
+				"Mr. Russo ordered a box of fresh berries and herbs. It's at our pickup counter.",
+			},
 			-- (Wave A, checkpoint 2)
 			ProduceStagingSweep = {
 				"Staging and the pickup hall are a mess of wrap and dust after the morning loads.",
@@ -891,6 +896,7 @@ local NPCs: { [string]: NPCDef } = {
 			"KitchenSupply",
 			"HarvestAisleSweep",
 			"HarvestStripLeaves",
+			"KitchenIngredients", -- (Level 11 bicycle deliveries)
 			-- (Wave A, checkpoint 2)
 			"HarvestCrossAisleSweep",
 			"HarvestServiceWash",
@@ -924,6 +930,10 @@ local NPCs: { [string]: NPCDef } = {
 			HarvestStripLeaves = { "The side strip by the bike pad is covered in maple leaves again." },
 			StorefrontWindows = {
 				"The office windows out front are streaked, and we have buyers visiting today.",
+			},
+			-- (Level 11 bicycle deliveries)
+			KitchenIngredients = {
+				"The Copper Spoon's chef needs fresh ingredients at their front desk before lunch.",
 			},
 			-- (Wave A, checkpoint 2)
 			HarvestCrossAisleSweep = {
@@ -984,6 +994,8 @@ local NPCs: { [string]: NPCDef } = {
 			"YardCleanup",
 			"HartwellRestock",
 			"SawyerForecourtLeaves",
+			"HardwareAutoService", -- (Level 11 bicycle deliveries)
+			"AcademySupplies",
 			-- (Wave A, checkpoint 2)
 			"SawyerCarParkWashNorth",
 			"SawyerCarParkWashSouth",
@@ -1014,6 +1026,11 @@ local NPCs: { [string]: NPCDef } = {
 			SawyerForecourtLeaves = {
 				"The forecourt out front is buried in leaves, and contractors are pulling in.",
 			},
+			-- (Level 11 bicycle deliveries)
+			HardwareAutoService = {
+				"Westbridge Auto Service needs a small box of fittings from our checkout.",
+			},
+			AcademySupplies = { "The T&L Academy's maintenance supplies are boxed at our checkout." },
 			-- (Wave A, checkpoint 2)
 			SawyerCarParkWashNorth = {
 				"Oil and mud all over the north half of the car park. It needs washing.",
@@ -1151,6 +1168,10 @@ local NPCs: { [string]: NPCDef } = {
 			"WarehouseSweep",
 			"ShopParcels",
 			"JunctionForecourtLeaves",
+			"ParcelEconomy", -- (Level 11 bicycle deliveries)
+			"ParcelPremier",
+			"OfficeParcel",
+			"EventSupplies",
 			"JunctionOfficeWindows", -- (Wave A, checkpoint 2)
 			"ParcelRound", -- (Level 12, Julie's decision 6)
 		},
@@ -1175,6 +1196,13 @@ local NPCs: { [string]: NPCDef } = {
 			WarehouseSweep = { "The sort floor's walkways are dusty and covered in packing scraps." },
 			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			JunctionForecourtLeaves = { "The forecourt by the parcel lockers is full of leaves again." },
+			-- (Level 11 bicycle deliveries)
+			ParcelEconomy = { "A parcel for Economy Motors is at our parcel counter, due this hour." },
+			ParcelPremier = { "Premier Automotive has a small parcel waiting at our parcel counter." },
+			OfficeParcel = { "Town Hall's office parcel is at our parcel counter. They're expecting it." },
+			EventSupplies = {
+				"Lakeside Event Rentals' supplies came in. The box is at our parcel counter.",
+			},
 			-- (Wave A, checkpoint 2)
 			JunctionOfficeWindows = { "The office's front glass is grimy, and the drivers' window too." },
 			-- (Level 12, Julie's decision 6)
@@ -1200,6 +1228,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallForecourtLeaves",
 			"TownHallPorticoWash", -- (Wave A, checkpoint 2)
 			"TownHallWindows", -- (decision 8)
+			"AcademyDocuments", -- (Level 11 bicycle deliveries)
+			"CommunityNotices",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1234,6 +1264,13 @@ local NPCs: { [string]: NPCDef } = {
 			TownHallWindows = {
 				"The front windows by the portico are streaked, and the council meets today.",
 			}, -- (decision 8)
+			-- (Level 11 bicycle deliveries)
+			AcademyDocuments = {
+				"The T&L Academy needs these administrative papers today. They're at our reception.",
+			},
+			CommunityNotices = {
+				"The new community notices are printed. Please take them to the Community Center's lobby.",
+			},
 		},
 	},
 	Dawson = {
