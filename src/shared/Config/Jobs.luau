@@ -1457,6 +1457,10 @@ Jobs.TownHallDocuments = delivery({
 -- pay and XP framework (approved 2026-12-20). Until then the seconds are estimates from the
 -- distances (the ride at 26 studs a second, plus the two counters), priced by the framework's rule:
 -- a single delivery has no factors. Logistics r5(50 × s / 60), as ShopParcels'.
+-- (2026-12-23) Measured in Studio (each ride's path at 26 studs a second, plus 5 s; every pickup
+-- and hand-over played): 10 to 37 s, all under the framework's 70 s, so all ten stay pending
+-- (Executive Development): Produce 36, Kitchen Ingredients 11, Hardware 37, Academy Supplies
+-- 12, Economy 33, Premier 30, Office 19, Event Supplies 10, Academy Documents 34, Notices 23.
 local function bikeDelivery(def: { [string]: any }, bag: boolean?): JobDef
 	def.unlockLevel = 11
 	def.pending = true
@@ -2234,11 +2238,14 @@ Jobs.SawyerStaffLotCleanup.steps[1].cellSize = 2.5 -- the yard stock and the car
 -- measured in Studio and priced by the pay and XP framework (approved 2026-12-20).
 Jobs.TravelCenterShopSweep = commercial("FloorSweeping", {
 	id = "TravelCenterShopSweep",
-	displayName = "Store Sweep",
-	work = "a sweep of the store",
-	done = "the store",
+	displayName = "Store and Lounge Sweep",
+	work = "a sweep of the store and the drivers' lounge",
+	done = "the store and the lounge",
 	order = 79,
 	pending = true,
+	-- (2026-12-23) Measured in Studio at 60 fps: the last of the dust swept at 62.8 s with the drivers' lounge
+	-- added (the shop alone, under 45 s). Under the framework's 70 s, so it stays
+	-- pending (Executive Development)
 	pay = 155,
 	xp = 115,
 	skills = { Cleaning = 50, CustomerService = 10 },
@@ -2251,11 +2258,12 @@ Jobs.TravelCenterWindows = commercial("WindowCleaning", {
 	work = "window cleaning on the store front",
 	done = "the store windows",
 	order = 80,
-	pending = true,
-	pay = 190,
-	xp = 150,
-	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 90,
+	-- (2026-12-23) measured in Studio at 60 fps: both steps done at 119.7 s, at 120 (its two steps:
+	-- +10% XP); priced by the framework
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 50, PropertyMaintenance = 50, CustomerService = 10 },
+	estimatedSeconds = 120,
 	minSeconds = 50,
 })
 Jobs.TravelCenterLawn = commercial("GroundsMowing", {
@@ -2264,11 +2272,11 @@ Jobs.TravelCenterLawn = commercial("GroundsMowing", {
 	work = "mowing the corner lawn",
 	done = "the corner lawn",
 	order = 81,
-	pending = true,
-	pay = 190,
-	xp = 135,
+	-- (2026-12-23) measured in Studio at 59 fps: 72.7 s, at 75; priced by the framework
+	pay = 155,
+	xp = 115,
 	skills = { Landscaping = 65, CustomerService = 10 },
-	estimatedSeconds = 90,
+	estimatedSeconds = 75,
 	minSeconds = 60,
 })
 Jobs.TravelCenterCornerLeaves = commercial("LeafBlowing", {
@@ -2278,6 +2286,9 @@ Jobs.TravelCenterCornerLeaves = commercial("LeafBlowing", {
 	done = "the pines' corner",
 	order = 82,
 	pending = true,
+	-- (2026-12-23) Measured in Studio at 60 fps: every leaf blown at 28.2 s (the reward waits for
+	-- its 90 s minimum). Under the framework's 70 s, so it stays
+	-- pending (Executive Development)
 	pay = 375,
 	xp = 240,
 	skills = { Landscaping = 50, CustomerService = 10 },
@@ -2291,6 +2302,9 @@ Jobs.TravelCenterWalkLeaves = commercial("LeafBlowing", {
 	done = "the drivers' walk",
 	order = 83,
 	pending = true,
+	-- (2026-12-23) Measured in Studio at 60 fps: every leaf blown at 27.8 s (the reward waits for
+	-- its 60 s minimum). Under the framework's 70 s, so it stays
+	-- pending (Executive Development)
 	pay = 250,
 	xp = 170,
 	skills = { Landscaping = 50, CustomerService = 10 },
@@ -2304,6 +2318,9 @@ Jobs.SpaBaySweep = commercial("FloorSweeping", {
 	done = "the bay floor",
 	order = 84,
 	pending = true,
+	-- (2026-12-23) Measured in Studio at 60 fps: the bays swept at 30 s (the reward waits for its
+	-- 45 s minimum). Under the framework's 70 s, so it stays
+	-- pending (Executive Development)
 	pay = 155,
 	xp = 115,
 	skills = { Cleaning = 50, CustomerService = 10 },
@@ -2317,7 +2334,9 @@ Jobs.SpaBirchLeaves = commercial("LeafBlowing", {
 	done = "the birch bed",
 	order = 85,
 	pending = true,
-	-- small: checked against the framework's 70 s in Studio
+	-- (2026-12-23) Measured in Studio at 60 fps: every leaf blown at 5.9 s (the reward waits for
+	-- its 30 s minimum). Under the framework's 70 s, so it stays
+	-- pending (Executive Development). The vacuum island strip is in #25 B's area, so it isn't added
 	pay = 125,
 	xp = 100,
 	skills = { Landscaping = 50, CustomerService = 10 },
@@ -2330,11 +2349,11 @@ Jobs.SawyerStoreSweep = commercial("FloorSweeping", {
 	work = "a sweep of the store and the warehouse",
 	done = "the store and warehouse sweep",
 	order = 86,
-	pending = true,
-	pay = 190,
-	xp = 135,
-	skills = { Cleaning = 50, CustomerService = 10 },
-	estimatedSeconds = 90,
+	-- (2026-12-23) measured in Studio at 57 fps: 76.7 s, at 75; priced by the framework
+	pay = 155,
+	xp = 115,
+	skills = { Cleaning = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
 	minSeconds = 50,
 })
 Jobs.TownHallWindows = commercial("WindowCleaning", {
@@ -2344,6 +2363,9 @@ Jobs.TownHallWindows = commercial("WindowCleaning", {
 	done = "the front windows",
 	order = 87,
 	pending = true,
+	-- (2026-12-23) Measured in Studio at 60 fps: 22.8 s of work (the east pane is reached from the
+	-- planting bed by the ramp). Under the framework's 70 s, so it stays
+	-- pending (Executive Development). Nothing is left in reach to add
 	-- decision 8: the 3 panes in reach (the rest are above the 12-stud limit)
 	pay = 65,
 	xp = 70,
@@ -2357,12 +2379,13 @@ Jobs.SpaWindows = commercial("WindowCleaning", {
 	work = "window cleaning at the Spa",
 	done = "the Spa's glass",
 	order = 88,
-	pending = true,
 	-- decision 8: the 13 panes in reach
-	pay = 125,
-	xp = 110,
-	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 60,
+	-- (2026-12-23) measured in Studio at 58 fps: both steps done at 80.1 s, at 75 (its two steps:
+	-- +10% XP); priced by the framework
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 35, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 75,
 	minSeconds = 30,
 })
 

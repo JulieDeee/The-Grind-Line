@@ -855,19 +855,18 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		-- (2026-12-22)
 		ProduceRound = 12, ParcelRound = 12, LinenRound = 12, CollectionRoute = 12, EventTearDown = 12,
 		EventServing = 12,
+		-- (2026-12-23) four of Level 11's ready ten, measured in Studio at 70 s or more and priced by
+		-- the framework
+		TravelCenterWindows = 11, TravelCenterLawn = 11, SawyerStoreSweep = 11, SpaWindows = 11,
 	}
 	-- Jobs built but pending: none offered until each is measured in Studio and priced by the
 	-- framework. (2026-12-23) Checkpoint 3's and the rest of Level 11's ready ten.
 	local PENDING: { [string]: number } = {
 		TravelCenterShopSweep = 11,
-		TravelCenterWindows = 11,
-		TravelCenterLawn = 11,
 		TravelCenterCornerLeaves = 11,
 		TravelCenterWalkLeaves = 11,
 		SpaBaySweep = 11,
 		SpaBirchLeaves = 11,
-		SpaWindows = 11,
-		SawyerStoreSweep = 11,
 		TownHallWindows = 11,
 		-- the ten bicycle deliveries (Julie's directive 2026-12-20, section 3)
 		ProduceOrder = 11,
@@ -893,10 +892,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	end
 	eq(
 		n,
-		49,
-		"49 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12 and Level 12's six"
+		53,
+		"53 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12, Level 12's six and four of the ready ten"
 	)
-	eq(nPending, 20, "the ready ten and the ten bicycle deliveries, pending until measured")
+	eq(nPending, 16, "six of the ready ten (short) and the ten bicycle deliveries (short), pending")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1411,6 +1410,8 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	local function r5(x: number): number
 		return math.floor(x / 5 + 0.5) * 5
 	end
+	-- (2026-12-23) measured in Studio at 70 s or more; the other six are short and stay pending
+	local MEASURED = { TravelCenterWindows = true, TravelCenterLawn = true, SawyerStoreSweep = true, SpaWindows = true }
 	local lawn
 	for _, site in WorkSites.LIST do
 		if site.jobId == "TravelCenterLawn" then
@@ -1423,7 +1424,8 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 		local job = Jobs[jobId]
 		eq(job ~= nil and job.like, want.like, `{jobId} works like {want.like}`)
 		eq(job.unlockLevel, 11, `{jobId}: Level 11`)
-		eq(job.pending, true, `{jobId}: pending until it's measured, so no call offers it`)
+		local measured = MEASURED[jobId] == true
+		eq(job.pending, if measured then nil else true, `{jobId}: pending unless measured at 70 s or more`)
 		eq(table.concat(owners(jobId), ","), want.npc, `{jobId}: only {want.npc} wants it`)
 		eq(if want.own then want.own[jobId] ~= nil else lawn ~= nil, true, `{jobId} has its own area`)
 		-- priced by the framework at its estimate, to the nearest 15 s, until it's measured
@@ -2292,7 +2294,8 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	-- today's 8, checkpoint 1's 8 (approved by Julie, 2026-12-20), the five managers' lot details
 	-- and Mr. Delgado's contract details (her playtest, 2026-12-20), and checkpoint 2's 10 (priced by
 	-- the framework, 2026-12-22), and its two window jobs (Julie, 2026-12-22)
-	eq(nWB, 34, "34 Westbridge assignments at Level 11 today")
+	-- and four of the ready ten, measured in Studio (2026-12-23)
+	eq(nWB, 38, "38 Westbridge assignments at Level 11 today")
 	math.randomseed(11)
 	local rand = math.random
 	local sessions, calls = 300, 50
@@ -2395,12 +2398,13 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	-- so all together is 2 sessions in 300, and each job rings in 69% to 99% of them: Mr. Sawyer's
 	-- six share his calls (69% to 77% each). R3's figure (QA's call simulator) was set for 8 jobs; QA
 	-- proposes the new one to Executive Development (docs/gameplay/LEVEL_11_12_JOB_INVENTORY.md).
-	-- Until then the checks hold what today's inventory gives.
+	-- Until then the checks hold what today's inventory gives. (2026-12-23) With four of the ready
+	-- ten, 32 jobs: Mr. Sawyer's seven share his calls (61% to 70% each).
 	if nJobIds <= 18 then
 		eq(allEight / sessions >= 0.45, true, `all {nJobIds} jobs ring in a 50-call session: {allEight} of {sessions}`)
 	end
 	-- and each on its own
-	local floor = if nJobIds <= 18 then 0.85 else 0.65
+	local floor = if nJobIds <= 18 then 0.85 else 0.6
 	for jobId in wbJobIds do
 		local share = (jobRingsIn[jobId] or 0) / sessions
 		eq(share >= floor, true, `{jobId} rings in {math.floor(share * 1000) / 10}% of 50-call sessions`)

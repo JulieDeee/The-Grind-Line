@@ -91,11 +91,15 @@ Floors.BY_JOB = {
 	-- (checkpoint 3) Westbridge Travel Center #21: the shop, in by the front doors (a WorkEntrance at
 	-- (539.5, 0.8, -605.5)). Kept out: the coffee bar's staff side, the west-wall shelves, the
 	-- restroom shelf, the coolers, the checkout and its aisle, and the doors' service point; the
-	-- gondolas take no dust under them. If it measures under 70 s, the drivers' lounge next door
-	-- (x 515..535.9, z -653..-629.25, at 0.8) can join it (Executive Development's audit).
+	-- gondolas take no dust under them. (2026-12-23) The shop alone measured 44.5 s in Studio, so
+	-- the drivers' lounge next door joins it (Executive Development's audit and "Yes, add work"), in
+	-- by the doorway at x 518..523; its furniture takes no dust under it.
 	TravelCenterShopSweep = {
 		y = 0.8,
-		areas = { { x0 = 515, x1 = 564, z0 = -628.75, z1 = -607 } },
+		areas = {
+			{ x0 = 515, x1 = 564, z0 = -628.75, z1 = -607 }, -- the shop
+			{ x0 = 515, x1 = 535.9, z0 = -653, z1 = -629.25 }, -- the drivers' lounge
+		},
 		keepOut = {
 			{ x0 = 524, x1 = 535.5, z0 = -628.75, z1 = -626.4 }, -- the coffee bar
 			{ x0 = 515, x1 = 517, z0 = -628.75, z1 = -607 }, -- the west-wall shelves
