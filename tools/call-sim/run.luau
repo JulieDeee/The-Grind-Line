@@ -2357,6 +2357,7 @@ do
 		-- by job type (a family together, as the game's pick weighs it); the fewest single job of a
 		-- shared type is shown beside it
 		local worst, where, ok = math.huge, "", true
+		local worstOut, whereOut = math.huge, ""
 		local worstJob, whereJob = math.huge, ""
 		for _, d in detail do
 			if (d.p.level or LEVEL) ~= LEVEL then
@@ -2376,19 +2377,24 @@ do
 				end
 				seen[t] = true
 				local c = d.s.wbTypes[t] or 0
-				if c < worst then
+				-- (Executive Development, 2026-12-23: QA's proposed figure, used from now on) at least 10,
+				-- in every profile but the course and Preferred Work ones (P8, P9), shown apart
+				local judged = d.p.key ~= "P8" and d.p.key ~= "P9"
+				if judged and c < worst then
 					worst, where = c, `{t} in {d.p.key}`
+				elseif not judged and c < worstOut then
+					worstOut, whereOut = c, `{t} in {d.p.key}`
 				end
-				if c < 20 then
+				if c < 10 and judged then
 					ok = false
 				end
 			end
 		end
 		check(
 			"R1",
-			"Every built Westbridge job type rings (at least 20 times in each Level 11 1,000-call profile; a family is one job type)",
+			"Every built Westbridge job type rings (at least 10 times in each Level 11 1,000-call profile but P8, P9; a family is one job type)",
 			ok,
-			`fewest: {worst} ({where})` .. (if worstJob < math.huge then `; the fewest one job of a shared type: {worstJob} ({whereJob})` else "")
+			`fewest: {worst} ({where}); in P8, P9: {worstOut} ({whereOut})` .. (if worstJob < math.huge then `; the fewest one job of a shared type: {worstJob} ({whereJob})` else "")
 		)
 	end
 	-- R2: Westbridge within 5 points of 70% in every profile but the course and Preferred Work ones
@@ -2415,12 +2421,16 @@ do
 		local ok, parts = true, {}
 		for _, idx in { 1, 4, 5 } do
 			local r = results[idx].r
-			if r.allRang < 0.9 or r.balanced < 0.9 then
+			-- (Executive Development, 2026-12-23: 60%, a test figure, with Julie's "about 60 jobs to
+			-- choose from at any level") each job type rings in at least 60% of fifty-call sessions,
+			-- and no job type gets more than 4 calls in 9 of 10
+			local lowest = if r.typeShares[1] then r.typeShares[1].share else 0
+			if lowest < 0.6 or r.maxSameTypeP90 > 4 then
 				ok = false
 			end
-			table.insert(parts, string.format("S%d: %.0f%% and %.0f%%", idx, 100 * r.allRang, 100 * r.balanced))
+			table.insert(parts, string.format("S%d: lowest %.1f%%, most of one type %d (90th percentile)", idx, 100 * lowest, r.maxSameTypeP90))
 		end
-		check("R3", "In 9 of 10 fifty-call sessions (S1, S4, S5): every built Westbridge job type rings, and the busiest gets at most twice the average", ok, table.concat(parts, "; ") .. string.format("; the lowest job type rings in %.0f%% (S1), %.0f%% (S4), %.0f%% (S5) of sessions", 100 * (results[1].r.typeShares[1] and results[1].r.typeShares[1].share or 0), 100 * (results[4].r.typeShares[1] and results[4].r.typeShares[1].share or 0), 100 * (results[5].r.typeShares[1] and results[5].r.typeShares[1].share or 0)))
+		check("R3", "Each built Westbridge job type rings in at least 60% of fifty-call sessions, and none gets more than 4 calls in 9 of 10 (S1, S4, S5)", ok, table.concat(parts, "; ") .. string.format("; every job type together: %.0f%% (S1), %.0f%% (S4), %.0f%% (S5) of sessions", 100 * results[1].r.allRang, 100 * results[4].r.allRang, 100 * results[5].r.allRang))
 	end
 	-- R4: no back-to-back repeats
 	do
@@ -2579,8 +2589,19 @@ do
 	end
 	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5)
 	do
-		local a, b = results[1].r.everyone, results[5].r.everyone
-		check("R12", "Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5)", a >= 0.9 and b >= 0.9, string.format("S1 %.0f%%, S5 %.0f%%; every customer with a job of their own: S1 %.0f%%, S5 %.0f%%", 100 * a, 100 * b, 100 * results[1].r.ownAll, 100 * results[5].r.ownAll))
+		-- (Executive Development, 2026-12-23: QA's proposed figure, used from now on) every customer
+		-- with a job of their own calls in 9 of 10 sessions; each customer whose jobs are all of a
+		-- shared type (the dealer details) calls in at least 1 of 3
+		local a, b = results[1].r.ownAll, results[5].r.ownAll
+		local function lowestShared(r)
+			local lo = 1
+			for _, x in r.sharedShares do
+				lo = math.min(lo, x.share)
+			end
+			return lo
+		end
+		local sa, sb = lowestShared(results[1].r), lowestShared(results[5].r)
+		check("R12", "Every Level 11 Westbridge customer with a job of their own calls in 9 of 10 fifty-call sessions, and each customer sharing a job type in at least 1 of 3 (S1, S5)", a >= 0.9 and b >= 0.9 and sa >= 1 / 3 and sb >= 1 / 3, string.format("own job: S1 %.1f%%, S5 %.1f%%; shared type, lowest: S1 %.1f%%, S5 %.1f%%; everyone together: S1 %.0f%%, S5 %.0f%%", 100 * a, 100 * b, 100 * sa, 100 * sb, 100 * results[1].r.everyone, 100 * results[5].r.everyone))
 	end
 	-- the "3 in 10" check: no customer more than 3 times in any 10 calls in a row, in 9 of 10 sessions
 	do
