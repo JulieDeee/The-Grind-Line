@@ -88,9 +88,9 @@ notice 1 min before the run starts"):
 
 | Job | Added work | Pay and XP | Result |
 |---|---|---|---|
-| Market Restock | stock the produce stand, the empties back, a second load | by its measured time (Gameplay) | |
-| Dry Goods Run | the same at Maple Market (5 + 4 boxes) | by its measured time (Gameplay) | |
-| Shop Parcels | shelve at Spoke & Pedal, the returns back, a second load | by its measured time (Gameplay) | |
+| Market Restock | stock the produce stand, the empties back, a second load | $315 (Julie's approved pay), 205 (the framework at 135 s) | |
+| Dry Goods Run | the same at Maple Market (5 + 4 boxes) | $315, 225 (Gameplay's next commit) | |
+| Shop Parcels | shelve at Spoke & Pedal, the returns back, a second load | $315, 225 (Gameplay's next commit) | |
 | Event Setup | 100 chairs (ten rows), a cloth on each table | $500, 340 (240 s) | |
 | Hartwell Restock | shelve at Hartwell, the pallets' wrap back | $250, 185 (c7f8841) | |
 | Event Catering Drop | trays on the buffet, a second load, the empties back | $250, 185 (c7f8841) | |
@@ -106,8 +106,8 @@ For each:
   - all nine by the framework at their measured times;
   - the +10% XP for steps applies to added work;
   - the five short ones have their final figures on main (c7f8841);
-  - Market Restock, Dry Goods Run and Shop Parcels follow their measured times once Gameplay sets
-    them.
+  - Market Restock keeps Julie's $315 with the framework's 205 XP at 135 s; Dry Goods Run and Shop
+    Parcels keep $315 and go to 225 XP (Gameplay, 2026-12-23).
 - **Shared routes:** both jobs of each pair stay. A player offered Market Restock isn't offered
   Produce Order, and one offered Kitchen Supply isn't offered Kitchen Ingredients (Executive
   Development, 2026-12-23).
