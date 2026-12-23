@@ -410,6 +410,25 @@ Your refinements, built with the same pieces and materials:
 - **Not done yet:** the phone emulator, a backpack, and the window boxes' lighter clumps in place
   (only compared side by side on home 2, then put back).
 
+### Your bigger rooms (2026-12-23)
+
+You looked at houses 2 and 3 and at the second apartment block with their floor plans: "detached
+homes: remove the wall highlighted in yellow. we do not need spare corners we need more space in the
+rooms. The flats: remove the dining room. we can put a kitchenette near the kitchen. make the bedroom
+and bathroom bigger to take up that whole side". Then, on the redrawn plans: "Approve the plans".
+
+- **The detached houses** ([38](westbridge/38-houses-2-and-3.svg)), all nine: the living room is
+  18.5 × 24.6 and the master bedroom 17.5 × 24.6, less the landing's corner. The landing keeps one
+  side wall, so the bedroom still closes. House 1 is rebuilt to match.
+- **Block B's flats** ([39](westbridge/39-block-b-floor-plans.svg)): the living room and kitchen are
+  34 × 16.6, open to the way in from the front door, with the table for four by the kitchen. The
+  master bedroom is 20.4 × 17.2 with a dressing end of 13 × 5.8, and the bathroom 13.2 × 17.2 with
+  the washer and dryer in it. The old dining room's back window is the bathroom's now (frosted), and
+  the old bathroom's is the bedroom's (clear).
+- **Block A's flats** keep their dining end, as built.
+- **Not settled:** block B's grounds. The entrance's ramp, the walk and B1's terrace need more than the 5
+  between the block and the residents' parking.
+
 ## 5. The budget (measured at each checkpoint)
 
 | Item | Plan |
