@@ -19,6 +19,9 @@ On 2026-12-21 Julie approved four things:
   Interior Design's checked spots (section 5, "The re-plans' spots"). Residential rebuilds the five
   built homes and builds the rest to them.
 
+On 2026-12-23 Julie made the houses' living room and bedroom bigger, with no spare corners, and
+approved block B's flats without a dining room (section 5, "Bigger rooms").
+
 **Written for:** Residential Development and Interior Design, who agree it before any interior is
 built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Cedarbrook
 home, and the studio when it gets a Design Kit.
@@ -681,8 +684,8 @@ item is Julie's to decide separately. Levels are Gameplay's to set.
   - No wardrobe or chest spot stands in front of a window.
   - The dressing table stands under a window in the townhome (sill 2.6), as the house's old
     dressing room had. Its mirror is at one end, so it doesn't stand across the glass.
-- **The house's desk spot** (its spare corner upstairs) takes the dressing table and stool as a
-  desk. A desk of its own can come later, if Julie wants one.
+- **The house's desk spot** (under the bedroom's back window, since 2026-12-23) takes the dressing
+  table and stool as a desk. A desk of its own can come later, if Julie wants one.
 - **How they're made:** as today's 36 pieces were, with Studio's AI generator.
   - One sample of each piece goes to Julie first.
   - Then the rest are generated in the three looks and measured to their spots, in Interior
@@ -1256,6 +1259,79 @@ as Residential drew it.
   door's area. The bath, the washer and dryer, and the basin stand as drawn. (This takes the
   bathroom door to be at lx 1.4–5.0, as on the first floor.)
 - **The garden room and the second bedroom or study** have no spots. They stay open floor.
+
+### Bigger rooms: the houses and block B's flats (Julie, 2026-12-23)
+
+Julie, 2026-12-23: "detached homes: remove the wall highlighted in yellow. we do not need spare
+corners we need more space in the rooms. The flats: remove the dining room. we can put a
+kitchenette near the kitchen. make the bedroom and bathroom bigger to take up that whole side".
+She approved block B's plans the same day ("Approve the plans", to Residential). Residential's
+drawings are 59 (the houses) and 60 (block B), and the house walls are on main (0e0c9ac).
+Interior Design checked every spot with a script: no overlaps, nothing in a door's area or a walk,
+nothing tall at a window, and the widest walk from the front door to each place.
+
+**The detached houses (all nine; drawing 59).** The living room's TV wall and the bedroom's back
+wall are gone, and so are the spare corners. The Den's and Study's windows and lights are now the
+living room's and the bedroom's (Living 3 and 4, Bedroom1 3 and 4; lights Living 3, Bedroom1 3).
+These spots replace the house's living room spots above (the floor lamp at the sofa's end and the
+rug), its desk in the spare corner and the note on the spare corners.
+- **Living room**, lx 12.8–31.3 × lz 0.7–25.3 (18.5 × 24.6), the walk lx 13.3–18.3 kept clear:
+  - **The TV** goes on the right wall, lx 29.2–31.3 × lz 1.5–9.5. It's the only stretch of wall
+    long enough without a window.
+  - **The sofa** faces it, lx 18.3–23.5 × lz 0.8–11.4, its back to the walk. The 5.7 between them
+    meets the roomy lighter set's 5. A coffee table can't go between them: it needs 8.9.
+  - **The side table** stands at the sofa's end, lx 18.3–20.9 × lz 11.5–14.1.
+  - **A reading corner at the back:** the armchair in the back-right corner, lx 26.1–31.3 ×
+    lz 20.1–25.3, facing the front of the room, and the coffee table 2.9 in front of it, lx
+    26.2–31.2 × lz 14.2–17.2. The armchair is low, so it can stand in front of the back and side
+    windows.
+  - **The bookshelf** goes on the back wall, left of its window, lx 18.5–22.9 × lz 23.7–25.3.
+  - **Walks:** 4 or more to the bookshelf and the armchair. The narrowest point is 3.8, corner to
+    corner between the sofa's end and the coffee table, on the way into the sofa and TV's gap.
+  - **No floor lamp or rug spot for now.** The TV stands where the floor lamp was. A rug would fit
+    under the TV group, lx 19.0–31.0 × lz 0.8–11.8, if Julie wants one there.
+- **Master bedroom**, lx 13.8–31.3 × lz 0.7–17.2, plus its back half, lx 18.7–31.3 × lz 17.2–25.3:
+  - The bed, bedside tables, wardrobes and chest stand as before.
+  - The desk (the dressing table and stool) goes under the back window (Bedroom1 3), lx 24–27 ×
+    lz 23.3–25.3. Its mirror is at one end, as in the townhome.
+  - The rest of the back half stays open floor.
+- The kitchen and dining, the bathroom and the landing are unchanged.
+
+**Block B's flats (AP-2, 36 × 42; drawing 60; approved).** The dining room is gone. The table for
+four stands by the kitchen, and the bedroom and the bathroom take the whole back.
+Residential's earlier block B plan (sheet 56, with a dining room) was never approved, and this one
+replaces it.
+- **Rooms:**
+  - The living room and kitchen, lx 1–35 × lz 1–17.6, open to the old hall, lx 14.4–35 × lz
+    17.6–23.4.
+  - The master bedroom, lx 1–21.4 × lz 23.8–41, with a dressing end, lx 1–14 × lz 18–23.8. Its
+    door is in the dressing end's wall to the hall.
+  - The bathroom and laundry, lx 21.8–35 × lz 23.8–41 (13.2 × 17.2), with its door at lx 25–28.6.
+- **Living room:**
+  - sofa lx 1.6–12.2 × lz 1.2–6.4; coffee table 4.4–9.4 × 9.3–12.3; TV 2.9–10.9 × 15.5–17.6;
+    armchair 10.1–15.3 × 10.1–15.3.
+  - No side table, because of the balcony door, as in block A.
+  - The kitchen run, lx 31.8–35 × lz 2–15.
+  - The table for four, turned, lx 21.4–26.6 × lz 6–12.8: 5.2 from the run, and 3 clear behind
+    the chairs on the sofa side.
+  - The bookshelf in the old hall, lx 19.6–24 × lz 21.8–23.4.
+- **Master bedroom:**
+  - The bed, lx 5.2–13.4 × lz 29.5–41, with a bedside table each side, lx 2.6–5.2 and 13.4–16 ×
+    lz 38.4–41.
+  - Wardrobes lx 1.2–3.3 and 3.4–5.5 and the dressing table 5.7–8.7, all at lz 18–20, and the chest
+    lx 1–3 × lz 20.4–24, in the dressing end.
+- **Bathroom and laundry:** the bath lx 31.4–35 × lz 32.3–40.8, the washer-dryer 31–35 × 23.8–27,
+  the basin 21.8–23.9 × 29–32 and the toilet 21.8–25.2 × 34–36.
+- **Checks:**
+  - Walks of 4 or more from the front door to every door, the kitchen, the bookshelf and both
+    sides of the table.
+  - 4.2 and 8.0 beside the bed.
+  - Well over 5 × 5 clear in front of the bathroom's fittings.
+  - The space in front of the TV is reached through the 2.9 between the sofa and the coffee table,
+    as in block A.
+- **Windows (Residential's):** the back window at lx 16.5–20.4, once the bathroom's, is now the
+  bedroom's and has clear glass. The old dining room's, at lx 25–33, is now the bathroom's and is
+  frosted.
 
 ## 6. The checks
 
