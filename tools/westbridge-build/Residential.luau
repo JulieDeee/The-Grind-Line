@@ -852,11 +852,14 @@ local SH = {
 	-- downstairs the kitchen (lx 0.7-12.8) and the living room with the hall's walk (lx 12.8-31.3) open
 	-- across the front, the walk 5 wide from the front door straight to the back door; the U stair at
 	-- the back-left, off the back hall; upstairs the bathroom and the master bedroom across the front
-	-- and a landing at the back. Behind the living room and over it, a spare corner each.
+	-- and a landing at the back. The living room and the bedroom run the whole depth (Julie,
+	-- 2026-12-23: "remove the wall ... we do not need spare corners we need more space in the
+	-- rooms"; picture 59): the landing keeps a side wall, so the bedroom still closes.
 	WALK = { 13.3, 18.3 }, -- the hall's walk (lx), front door to back door: 5 clear past the stair's
-	-- foot (its stringer reaches lx 13.3) and the TV wall's end
+	-- foot (its stringer reaches lx 13.3)
 	KBACK = { 16.7, 17.1 }, -- the kitchen's back partition (its run's wall), upstairs the bathroom's
-	TVWALL = { 17.2, 17.6 }, -- the living room's back partition (the TV's), upstairs the bedroom's
+	BEDBACK = { 17.2, 17.6 }, -- upstairs, the bedroom's wall to the landing, with its door
+	LANDSIDE = { 18.3, 18.7 }, -- upstairs, between the landing and the bedroom's back half
 	BATHSIDE = { 13.4, 13.8 }, -- upstairs, between the bathroom and the bedroom
 	FL1 = { 17.1, 21.1 }, FL2 = { 21.3, 25.3 }, -- the two flights' widths (lz); the spine between
 	STAIRFOOT = 12.8, HALF = 4.8, -- flight 1's foot and flight 2's head (lx); the half landing's edge
@@ -914,23 +917,23 @@ SH.WINDOWS = {
 	{ "front", 14.5, 17.5, 3.0, 4.4, 2, "Bedroom1", 1 },
 	{ "front", 22.5, 28.5, 2.4, 5.6, 2, "Bedroom1", 2, front = true },
 	{ "back", 9.4, 12.2, 3.6, 3.8, 1, "Hall", 1 }, -- the alcove under the stair
-	{ "back", 23.0, 28.0, 2.4, 5.0, 1, "Den", 1 },
+	{ "back", 23.0, 28.0, 2.4, 5.0, 1, "Living", 3 },
 	{ "back", 3.0, 10.0, 2.4, 5.6, 2, "Landing", 1, lights = 2 }, -- over the stair
 	{ "back", 14.5, 17.5, 3.0, 4.4, 2, "Landing", 2 },
-	{ "back", 22.0, 29.0, 2.4, 5.6, 2, "Study", 1, lights = 2 },
+	{ "back", 22.0, 29.0, 2.4, 5.6, 2, "Bedroom1", 3, lights = 2 },
 	{ "left", 3.0, 9.0, 2.0, 5.4, 1, "Kitchen", 2 },
 	{ "left", 19.0, 23.0, 5.6, 3.8, 1, "Hall", 2 }, -- at the half landing
 	{ "left", 4.0, 10.0, 3.6, 4.0, 2, "Bathroom", 2, frosted = true },
 	{ "left", 18.0, 23.0, 2.4, 5.6, 2, "Landing", 3 },
 	{ "right", 10.0, 16.0, 2.0, 5.4, 1, "Living", 2 },
-	{ "right", 19.0, 24.0, 2.0, 5.4, 1, "Den", 2 },
-	{ "right", 19.0, 24.0, 2.4, 5.6, 2, "Study", 2 }, -- (none behind the bed's head)
+	{ "right", 19.0, 24.0, 2.0, 5.4, 1, "Living", 4 },
+	{ "right", 19.0, 24.0, 2.4, 5.6, 2, "Bedroom1", 4 }, -- (none behind the bed's head)
 }
 -- The room lights' points (12ac): { room, lx, lz, storey, range }
 SH.LIGHTS = {
 	{ "Living", 23.1, 10.3, 1, 18 }, { "Living", 15.3, 6.0, 1, 16 }, { "Kitchen", 6.4, 6.3, 1, 14 }, { "Kitchen", 6.8, 12.0, 1, 14 },
-	{ "Hall", 15.8, 21.3, 1, 14 }, { "Den", 24.8, 21.4, 1, 14 },
-	{ "Bedroom1", 17.5, 8.95, 2, 16 }, { "Bedroom1", 25.5, 8.95, 2, 16 }, { "Bathroom", 7.0, 8.7, 2, 16 }, { "Landing", 15.3, 21.4, 2, 14 }, { "Study", 24.5, 21.4, 2, 14 },
+	{ "Hall", 15.8, 21.3, 1, 14 }, { "Living", 24.8, 21.4, 1, 14 },
+	{ "Bedroom1", 17.5, 8.95, 2, 16 }, { "Bedroom1", 25.5, 8.95, 2, 16 }, { "Bathroom", 7.0, 8.7, 2, 16 }, { "Landing", 15.3, 21.4, 2, 14 }, { "Bedroom1", 24.5, 21.4, 2, 14 },
 }
 -- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
 -- kept 1.5 inside the fence)
@@ -1287,25 +1290,25 @@ local function smallHome(parent, n)
 	Scene.place(shell, "Lantern", fd * CFrame.new(lanternX, 6.4, 0.5))
 
 	-- the partitions (a slab's thickness short of the floor above, or up to the top floor's ceiling):
-	-- downstairs the kitchen's back wall and the living room's TV wall, the hall's walk open between
-	-- them; upstairs the bathroom's back and side walls and the bedroom's back wall, each with its door
+	-- downstairs the kitchen's back wall only, the living room open to the back wall; upstairs the
+	-- bathroom's back and side walls and the landing's two walls to the bedroom, which wraps round it
 	local inner = WB.model(m, "Partitions")
 	local RD = SH.ROOMDOOR
 	local low = F1 - SH.SLAB
-	local KB, TV, BS, FL1, FL2 = SH.KBACK, SH.TVWALL, SH.BATHSIDE, SH.FL1, SH.FL2
+	local KB, BB, BS, LS, FL1, FL2 = SH.KBACK, SH.BEDBACK, SH.BATHSIDE, SH.LANDSIDE, SH.FL1, SH.FL2
 	local SF, HF, LB = SH.STAIRFOOT, SH.HALF, SH.LANDB
 	h.rect(inner, "Partition", WL, KB[1], SF, KB[2], F0, low, Look.plaster)
-	h.rect(inner, "Partition", SH.WALK[2], TV[1], W - WL, TV[2], F0, low, Look.plaster)
 	wall(h, inner, "Partition", "x", WL, BS[1], KB[1], KB[2], F1, CEIL, { { SH.BATHDOOR[1], SH.BATHDOOR[2], F1, F1 + RD.h } }, Look.plaster)
-	h.rect(inner, "Partition", BS[1], WL, BS[2], TV[2], F1, CEIL, Look.plaster)
-	wall(h, inner, "Partition", "x", BS[2], W - WL, TV[1], TV[2], F1, CEIL, { { SH.BEDDOOR[1], SH.BEDDOOR[2], F1, F1 + RD.h } }, Look.plaster)
+	h.rect(inner, "Partition", BS[1], WL, BS[2], BB[2], F1, CEIL, Look.plaster)
+	wall(h, inner, "Partition", "x", BS[2], LS[2], BB[1], BB[2], F1, CEIL, { { SH.BEDDOOR[1], SH.BEDDOOR[2], F1, F1 + RD.h } }, Look.plaster)
+	h.rect(inner, "Partition", LS[1], BB[2], LS[2], D - WL, F1, CEIL, Look.plaster)
 	-- the doors open into their rooms: the bathroom's hinged on its side wall's side, the bedroom's
 	-- at the foot wall's corner (Interior Design's door at the bed's foot), each leaf folding back
 	-- against that wall
 	local fb = h.face((SH.BATHDOOR[1] + SH.BATHDOOR[2]) / 2, KB[1], h.front, F1)
 	roomDoor(inner, fb, RD.w, RD.h, KB[2] - KB[1], hingeTowards(fb, h.right))
-	local fr = h.face((SH.BEDDOOR[1] + SH.BEDDOOR[2]) / 2, TV[1], h.front, F1)
-	roomDoor(inner, fr, RD.w, RD.h, TV[2] - TV[1], hingeTowards(fr, -h.right))
+	local fr = h.face((SH.BEDDOOR[1] + SH.BEDDOOR[2]) / 2, BB[1], h.front, F1)
+	roomDoor(inner, fr, RD.w, RD.h, BB[2] - BB[1], hingeTowards(fr, -h.right))
 
 	-- the stair, a U at the back-left off the back hall: flight 1 rises from the back hall (its foot
 	-- at lx 12.8) towards the left wall, between the kitchen's back wall and the spine, filled below;
@@ -2252,12 +2255,12 @@ local function checkSmallHome(out, n)
 			{ "walk to the sofa's side", P(15.8, 8), P(25, 8) },
 			{ "back hall to the foot of the stair", P(15.8, 20), P(14.3, 19.1) },
 			{ "back hall to the alcove", P(15.8, 23.3), P(10.4, 23.3) },
-			{ "back hall to the den", P(15.8, 22), P(25, 21.5) },
+			{ "back hall to the living room's back half", P(15.8, 22), P(25, 21.5) },
 		},
 		{
 			{ "landing to the bedroom", P(15.3, 22), P(20, 10) },
 			{ "landing to the bathroom", P(15.3, 22), P(7, 10) },
-			{ "landing to the study", P(15.3, 22), P(25, 21.5) },
+			{ "landing to the bedroom's back half", P(15.3, 22), P(25, 21.5) },
 			{ "landing to the head of the stair", P(15.3, 23.3), P(13.4, 23.3) },
 		},
 	}
