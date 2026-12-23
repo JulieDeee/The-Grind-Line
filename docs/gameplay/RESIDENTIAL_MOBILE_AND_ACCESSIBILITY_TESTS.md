@@ -105,7 +105,9 @@ measured cumulatively as buildings are added, not one prototype at a time.**
 
 ## 2. Accessibility (Julie's list)
 
-**The routes** are Residential's 6.9-tall test of slot 12g:
+**The routes** are Residential's 6.9-tall test of slot 12g. The homes were re-planned in 12ac
+(approved by Julie, 2026-12-21), so some of the rooms below have changed. Today's rooms are in
+section 4, part B, and the routes here are read again against them before this matrix runs.
 - **Townhome 1:** in at the front door, along the hall, into the living room and the WC, up and down
   both stairs on every floor, into Bedroom 2, the main bedroom and the en-suite, then out at the
   glazed back door onto the terrace.
@@ -193,6 +195,50 @@ Each is a short claim on the IN STUDIO NOW line, a Play only, freed straight aft
   100–105).
 - **Part B** (walking inside) needs a way in for testers, published to Grind Line Test (section 4).
 
+**Where the turns stand (2026-12-22).** Julie's condition for townhomes 5–14 is that the mobile
+performance and accessibility tests pass. Her phone check has passed (section 4); none of QA's four
+turns has run as planned:
+- **R-QA1 (S0 and S1):** not run.
+  - QA's 12ac repeat read the counts and the 17 views of the re-planned homes
+    (HOME_PROTOTYPES_MEASURING.md, Results). Those agree with Residential's within 0.1%.
+  - Still to come: S0, the copy test, the projection by views, and the phone-size framing.
+- **R-QA2 (accessibility 2.1–2.4 and 2.6):** not run.
+- **R-QA3 (S2, the lighter flowers):** not run. Julie chose those flowers (2026-12-22).
+- **R-QA4 (2.5, furnished):** not run. No furniture is in townhome 1 or flat A2 yet.
+
+**Changed with Residential (2026-12-22):**
+- **R-QA1 and R-QA3:** Residential reads them in its next Studio turn, QA's way, in its one Play,
+  and QA checks the figures add up. The Play reads:
+  - S0: the residential buildings taken out, in that Play only;
+  - the homes with the lighter flowers: the views and H6, the counts, memory by category, lights
+    casting shadows, and planting triangles lot by lot;
+  - the copy test and the projection.
+  - As the lighter flowers go in first, that one reading stands for S1 and S2.
+  - If townhomes 1 to 4 are rebuilt with the combined stairs, the readings are taken on that build,
+    the one that gets copied.
+- **R-QA2:** QA's turn, after Residential's, so it walks the stairs that get copied. The routes are
+  read again against today's rooms (section 4, part B) first. The views' phone-size framing joins
+  it, on the same two emulators.
+- **R-QA4 (2.5) joins R-QA2's Play** (approved by Executive Development, 2026-12-23), so it doesn't
+  wait for the interior to be built:
+  - stand-ins the same size and height as the real pieces go on Interior Design's approved spots in
+    townhome 1 and flat A2, in the Play only, with nothing left in Edit. The spots are in
+    Residential's 12ac plan sheets, with Interior Design's corrections in
+    SWAPPABLE_INTERIOR_STANDARD.md, "The re-plans' spots"; the sizes are in the standard's section 5;
+  - the walk uses the widest avatar with a backpack on, and checks the doors and both ends of each
+    stair;
+  - the results say plainly that it was done with stand-ins. Interior Design repeats the walk with
+    the real furniture later.
+- **2.6, two players:**
+  - **In Studio (R-QA2's Play):** a second character in the players' collision group passes on the
+    stairs, in the halls and in the doorways. The players pass through each other (Julie's decision
+    of 2026-12-12), and the test entry changes only the tapper's screen (12t and 12z).
+  - **With two real players (Executive Development, 2026-12-23):** Executive Development gives the
+    two-player test to Julie with the build that has the new stairs. Townhomes 5 to 14 wait for it
+    as well as for QA's Studio checks, unless Julie says otherwise. Houses 2 and 3 don't wait for it.
+    (QA had proposed that Studio's second character covers it; Executive Development kept Julie's
+    test.)
+
 **Reported:**
 - each turn's results go to Executive Development and Residential, in QA's notes and here;
 - Julie hears only a failed test or a real blocker.
@@ -200,6 +246,11 @@ Each is a short claim on the IN STUDIO NOW line, a Play only, freed straight aft
 ## 4. Julie's phone check (as she reads it)
 
 For Executive Development to give Julie once.
+
+**PASSED on Julie's word (2026-12-22, version 119; she told Residential, which relayed it):** parts
+A and B are completed and approved. She sent no readings and no problems, so there are no figures
+to record, and the phone columns in HOME_PROTOTYPES_MEASURING.md stay empty. She also chose World's
+lighter window-box flowers.
 
 > **The Linden Court homes on your phone: about 10 minutes**
 >
@@ -251,25 +302,42 @@ For Executive Development to give Julie once.
 >
 > **Send back:** the seven readings, plus anything that went wrong. Nothing else is needed.
 
-**Part B: walking inside (once the owner-only test entry is published).**
+**Part B: walking inside (the test entry is in version 119).**
 - **Why it's separate:** the outside doors are shut for everyone in this build (section 2). So
   Julie's own walk inside, the "Physical mobile device navigation" on her list, needs a way in.
 - **Decided (Executive Development, 2026-12-20):** Residential builds an owner-only test entry in
   its 12t turn. It's on the pre-launch removal list (roadmap 8d27bf1). QA checks it before the save
-  (section 5).
-- **When she gets it:** Executive Development holds part A, so Julie gets one checklist, parts A and
-  B together, once that build is published.
-- **Getting in:** at each of the four doors, she taps **Open** on the "Test entry" prompt. The door
-  opens on her screen only. She taps **Close** on the way out.
-- **Then she walks, with the thumbstick:**
-  - **townhome 1:** in at the front door, the living room, the WC, up both stairs to every floor,
-    Bedroom 2, the main bedroom, the en-suite, and out through the back door to the terrace;
-  - **flat A2:** in at block A's glass entrance, through the lobby, up the stairs to flat A2, and
-    each room and the bathroom.
+  (section 5; the fifth door and the live server in PRE_SAVE_PASS_NEXT 12z, the listed tester in
+  12z2).
+- **When she gets it:** version 119 is published (Julie, 2026-12-22), so parts A and B can be done
+  now. Residential gives Julie the steps in chat (2026-12-22).
+- **Getting in:** at each of the five doors, she taps **Open** on the "Test entry" prompt. It shows
+  for her as a listed tester. The door opens on her screen only. She taps **Close** on the way out.
+  The five doors:
+  - townhome 1's front door and its glazed back door;
+  - block A's glass entrance and flat A2's front door;
+  - the detached house's front door, 1 Willow Crescent (the crescent's first house, off Market
+    Street).
+- **Then she walks, with the thumbstick** (the rooms as re-planned in 12ac, approved by Julie on
+  2026-12-21; corrected here 2026-12-22, as this list first named the rooms from before it):
+  - **townhome 1:**
+    - in at the front door to the living room at the front, the hall and the WC under the stair,
+      and the garden room at the back (a spare room);
+    - up both stairs: on the first floor the kitchen at the front and a spare room at the back; on
+      the second the main bedroom at the front and the bathroom (with the laundry) at the back;
+    - then out through the garden room's glazed back door to the terrace;
+    - there's no Bedroom 2 or en-suite now.
+  - **flat A2:** in at block A's glass entrance, through the lobby, up the stairs to flat A2's door.
+    Inside: the living room and kitchen across the front with the dining end, the hall, the
+    bedroom, the bathroom and the laundry closet. The balcony door stays shut.
+  - **1 Willow Crescent:** in at the front door, then:
+    - the living room and kitchen across the front, and a spare room and the stair at the back;
+    - upstairs, the bathroom and the bedroom, and a spare room;
+    - back out at the front door (the back door stays shut).
 - **Good:**
   - she never catches or gets stuck;
-  - on the stairs and in the WC, the en-suite and the bathroom, the camera never stops inside a
-    wall or shows the home next door;
+  - on the stairs and in the WC and the bathrooms, the camera never stops inside a wall or shows
+    the home next door;
   - the phone opens and closes inside.
 - **What she sends:** problems only.
 

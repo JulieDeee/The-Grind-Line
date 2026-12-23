@@ -141,13 +141,26 @@ The room lights are off until the player whose character is inside switches them
   after, none of them residential.
 - **Frame time** wasn't read: Studio behind other windows runs slowly, so its frame time means
   nothing here. The phone readings come after Julie publishes.
-- **The projection, by parts** (the plan's budget in brackets): 14 townhomes at about 572, 8,000
-  (4,000 for 16); 9 houses at about 604, 5,400 (6,300); 2 blocks at 1,494, 3,000 (3,600). About
-  16,400 in all (13,900). The townhome is over its share (about 570 against about 250: its stair
-  is 139 parts and its shell 264). The house and the block are within theirs.
+- **The projection, by parts** (corrected 2026-12-22: it was first compared with 13,900, the plan's
+  budget without its gardens, though our counts include them). The plan's budget is about 16,000 in
+  all, 2,000 of it gardens. Ours, gardens included: 14 townhomes at about 572, 8,000; 9 houses at
+  about 604, 5,400; 2 blocks at 1,494, 3,000. **About 16,400, some 3% over.** Block B is counted as
+  a copy of block A, though its flats are bigger and its plan isn't drawn yet. Without the gardens
+  (garden and terrace, lot, grounds):
+
+  | | Ours | The plan |
+  |---|---|---|
+  | Townhomes | 6,900 (14, about 494 each) | 4,000 (16, about 250 each) |
+  | Houses | 4,100 (9, 460 each) | 6,300 |
+  | Blocks | 2,700 (2, 1,355 each) | 3,600 |
+  | **The buildings** | **13,800** | **13,900** |
+  | Gardens | 2,700 | 2,000 |
+
+  The townhome alone is over its share, about double (its stair is 139 parts and its shell 264). The
+  houses and the blocks make up for it.
 - **The rebuild itself costs little to draw:** the district view changed by 2,066 triangles and no
   draw calls. The copy test (the measuring plan's step 5: what one more copy adds) wasn't run in
-  this turn. It comes with the next batch, townhomes 5–7, which adds copies to the row.
+  this turn. It comes before any more townhomes are built, in a measuring playtest.
 - **Nothing was changed** to make these readings. The tree lines stay on.
 
 ### Repeat-route test, Studio run 1 (2026-12-19, version 91; roadmap Q-T11)

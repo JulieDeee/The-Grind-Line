@@ -11,6 +11,8 @@
 --                                  -- waits for Julie's answer on its size)
 --   Residential.build("Townhome")  -- LindenCourt01 (TH-1), the north row's west end
 --   Residential.build("SmallHome") -- WillowCrescent1 (SH-1, the craftsman), the crescent's first
+--   Residential.build("SmallHomes", { 2, 3 }) -- the crescent's homes by number (2 the first colonial,
+--                                  -- 3 the first cottage), each lot's greybox set aside as it's built
 --   Residential.build("Apartments") -- Linden Court Apartments block A: five AP-1 flats, the core, the
 --                                     bike room and the grounds round it
 --   Residential.measure()          -- counts for each built home (read-only)
@@ -474,6 +476,38 @@ local function openingsOf(list, y)
 	return ops
 end
 
+-- The townhome's stair, combined (2026-12-22): a flight is about 33 parts, 131 of a home's 572, and
+-- most of them are never told apart. So each flight keeps its treads (they're walked on, and
+-- Stairs.check reads them) and the rest becomes two solids of the same look and shape: its painted
+-- body (risers, filled steps, soffit, stringers) and its rails (handrails with their brackets).
+-- Every townhome has the same flights, so each solid is made once a run and copied, and the copies
+-- share one mesh. at: the flight's frame, the same place on it in every home.
+local flightSolids = {}
+local FLIGHT_SOLIDS = {
+	Body = { Riser = true, Step = true, Soffit = true, Stringer = true },
+	Rails = { Handrail = true, Bracket = true },
+}
+local function combineFlight(flight, kind, at)
+	for name, of in FLIGHT_SOLIDS do
+		local list = {}
+		for _, c in flight:GetChildren() do
+			if of[c.Name] then table.insert(list, c) end
+		end
+		local made = flightSolids[kind .. name]
+		if made then
+			for _, c in list do c:Destroy() end
+			local copy = made.solid:Clone()
+			copy.CFrame = at * made.offset
+			copy.Parent = flight
+		else
+			local solid = Build.merge(flight, name, list, true)
+			if solid:IsA("BasePart") then -- (a merge that fails leaves its parts in a model)
+				flightSolids[kind .. name] = { solid = solid:Clone(), offset = at:ToObjectSpace(solid.CFrame) }
+			end
+		end
+	end
+end
+
 local function townhome(parent, row, i, n)
 	local number = if row == "north" then i else 7 + i
 	local id = string.format("LindenCourt%02d", number)
@@ -638,18 +672,21 @@ local function townhome(parent, row, i, n)
 	local zB = { h.Z(FP[2]), h.Z(SP[1]) }
 	table.sort(zA)
 	table.sort(zB)
+	local function flightFrame(lx, y) return CFrame.fromMatrix(h.P(lx, y, SP[1]), h.right, Vector3.yAxis) end
 	for s = 1, 2 do
 		local y = F[s]
-		local _, A = Stairs.flight(stair, "FlightA" .. s, {
+		local fa, A = Stairs.flight(stair, "FlightA" .. s, {
 			axis = "X", dir = h.sx, at = h.X(TH.HALL), from = zA[1], to = zA[2], y = y,
 			risers = 10, rise = TH.RISE, going = 1.0, sides = { "wall", "wall" },
 			under = if s == 1 then "closed" else "open",
 		})
 		Stairs.landing(stair, "Landing" .. s, h.X(TH.LANDING), h.Z(FP[2]), h.X(W - IN), h.Z(BP[1]), A.top)
-		local _, Bf = Stairs.flight(stair, "FlightB" .. s, {
+		local fb, Bf = Stairs.flight(stair, "FlightB" .. s, {
 			axis = "X", dir = -h.sx, at = h.X(TH.LANDING), from = zB[1], to = zB[2], y = A.top,
 			risers = 9, rise = TH.RISE, going = 1.0, sides = { "wall", "wall" }, under = "open",
 		})
+		combineFlight(fa, "A" .. s, flightFrame(TH.HALL, y)) -- (A1 is filled below, A2 is open)
+		combineFlight(fb, "B", flightFrame(TH.LANDING, A.top))
 		if s == 1 then -- the WC's end wall, up to the flight's underside
 			wcFlight = Bf
 			h.rect(stair, "WCEndWall", TH.WCEND, FP[2], TH.WCEND + 0.2, SP[1], F[1], Bf.underside(h.X(TH.WCEND + 0.1)), Look.plaster)
@@ -719,7 +756,9 @@ local function townhome(parent, row, i, n)
 			Scene.place(yard, "Boxwood", CFrame.new(h.P(lx, 0.3, lz)) * CFrame.Angles(0, number + lz, 0), 1.0)
 		end
 	end
-	-- window boxes under the upper front windows, on two iron brackets each
+	-- window boxes under the upper front windows, on two iron brackets each. The phlox and catmint are
+	-- World's lighter look-alikes (Julie, 2026-12-22: "go with the lighter boxes"): the same heights and
+	-- places, about 27,800 triangles a home in all (47,800 with the park's own)
 	for s = 2, 3 do
 		for k, o in ipairs(TH.FRONT[s]) do
 			local f = h.face((o[1] + o[2]) / 2, 0, h.front, F[s] + o[3])
@@ -731,7 +770,7 @@ local function townhome(parent, row, i, n)
 			end
 			local r = Random.new(number * 31 + s * 7 + k)
 			for p = 0, 2 do
-				local kind = ({ "ParkAlyssum", "ParkPhlox", "ParkCatmint" })[(p + s + k) % 3 + 1]
+				local kind = ({ "ParkAlyssum", "ParkPhloxLow", "ParkCatmintLow" })[(p + s + k) % 3 + 1]
 				local cf = f * CFrame.new(-w / 2 + 0.8 + p * (w - 1.6) / 2, -0.47, 1.08)
 				Scene.place(yard, kind, CFrame.new(cf.Position) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 else 0.85)
 			end
@@ -1024,6 +1063,23 @@ local function gableWindow(parent, f, w, hh, trim)
 	return m
 end
 
+-- The colonial's round vent in the front gable (picture 31), f at its middle on the gable's face: a
+-- trim ring round a dark opening, crossed by louvres
+local function roundVent(parent, f, r, trim)
+	local m = WB.model(parent, "RoundVent")
+	local disc = f * CFrame.Angles(0, math.rad(90), 0) -- a cylinder's axis is its X: out of the wall
+	Build.part(m, "Ring", V(0.3, 2 * r + 0.7, 2 * r + 0.7), disc * CFrame.new(-0.15, 0, 0), { color = trim, shape = Enum.PartType.Cylinder })
+	Build.part(m, "Opening", V(0.32, 2 * r, 2 * r), disc * CFrame.new(-0.16, 0, 0), { color = rgb(70, 74, 80), shape = Enum.PartType.Cylinder })
+	local slats = {}
+	for k = -2, 2 do
+		local y = k * r * 0.36
+		local half = math.sqrt(r * r - (math.abs(y) + 0.1) ^ 2)
+		table.insert(slats, Build.box(nil, "Louvre", f, V(-half, y - 0.1, 0.2), V(half, y + 0.1, 0.4), { color = trim }))
+	end
+	Build.merge(m, "Louvres", slats, false)
+	return m
+end
+
 -- A planted window box under a window (the cottage's), f at the window's bottom middle
 local function windowBox(parent, f, w, seed)
 	Build.box(parent, "WindowBox", f, V(-w / 2 - 0.2, -1.8, 0), V(w / 2 + 0.2, -0.85, 0.95), { color = rgb(90, 59, 42), finish = Build.Finish.Wood })
@@ -1155,7 +1211,7 @@ local function smallHome(parent, n)
 	})
 	local gableFront = h.face(W / 2, 0, h.front, TOP)
 	if style == "colonial" then
-		Pieces.gableVent(m, gableFront * CFrame.new(0, ridge * 0.42, 0), 2.4, 3.0, trim)
+		roundVent(m, gableFront * CFrame.new(0, ridge * 0.42, 0), 1.7, trim)
 	else
 		gableWindow(m, gableFront * CFrame.new(0, 2.4, 0), 4.4, 3.4, trim)
 		if style == "cottage" then
@@ -1198,19 +1254,24 @@ local function smallHome(parent, n)
 	if front then front:AddTag("HomeDoor") end
 	-- the back door glazed, its glass frosted, as the townhomes' (Julie's privacy rule)
 	backDoor(shell, h.face(SH.BACK, D, h.back, F0), SH.BACKDOOR.w, SH.BACKDOOR.h, WL, accent)
-	Home.number(shell, fd, if style == "colonial" then 4.6 else 4.3, 6.4, tostring(n), 0.02)
+	-- the number and the lantern, one each side of the door, clear of its casing (2.65 out) and of the
+	-- kitchen window's (4.65 out). The colonial's kitchen shutter fills that side, so both go on the
+	-- living room's: the lantern with the number under it
+	local toLiving = if home.mirrored then -1 else 1 -- along fd's X (which runs against lx on a mirrored home)
+	local beside = 3.76 -- the middle of the 2.2 between the casing and the living room's shutter
+	if style == "colonial" then
+		Home.number(shell, fd, toLiving * beside, 5.2, tostring(n), 0.02)
+	else
+		Home.number(shell, fd, 3.65, 6.4, tostring(n), 0.02)
+	end
 	local doorGlass = { color = rgb(40, 48, 56), finish = Build.Finish.Glass, reflectance = 0.3, shadow = false }
-	if style == "colonial" then -- pilasters, a transom over the door's head, a cornice (under the porch ceiling, 9.4)
-		local S = WB.model(shell, "DoorSurround")
-		for _, x in { -3.35, 3.35 } do
-			Build.box(S, "Pilaster", fd, V(x - 0.35, 0, 0), V(x + 0.35, 8.6, 0.3), T)
+	if style == "colonial" then -- a transom between the door's head cap (8.77) and the porch ceiling (9.4), as picture 31
+		local S = WB.model(shell, "Transom")
+		Build.box(S, "Frame", fd, V(-2.65, 8.77, 0), V(2.65, 9.38, 0.22), T)
+		Build.box(S, "Glass", fd, V(-2.1, 8.85, 0.22), V(2.1, 9.28, 0.26), doorGlass)
+		for _, x in { -0.7, 0.7 } do
+			Build.box(S, "Bar", fd, V(x - 0.06, 8.85, 0.26), V(x + 0.06, 9.28, 0.32), T)
 		end
-		Build.box(S, "Frieze", fd, V(-3.8, 8.6, 0), V(3.8, 9.1, 0.1), T)
-		Build.box(S, "Transom", fd, V(-2.5, 8.65, 0.1), V(2.5, 9.05, 0.14), doorGlass)
-		for _, x in { -0.8, 0.8 } do
-			Build.box(S, "TransomBar", fd, V(x - 0.06, 8.65, 0.14), V(x + 0.06, 9.05, 0.2), T)
-		end
-		Build.box(S, "Cornice", fd, V(-4.0, 9.1, 0), V(4.0, 9.35, 0.55), T)
 	elseif style == "craftsman" and front then -- three lights in the door's top
 		for k = -1, 1 do
 			Build.box(front, "Light", fd, V(k * 1.12 - 0.44, 5.9, -0.31), V(k * 1.12 + 0.44, 7.15, -0.16), doorGlass)
@@ -1222,7 +1283,7 @@ local function smallHome(parent, n)
 		Build.part(front, "Porthole", V(0.12, 1.7, 1.7), disc * CFrame.new(0.22, 0, 0), glass)
 		Build.part(front, "PortholeRing", V(0.08, 2.0, 2.0), disc * CFrame.new(0.25, 0, 0), { color = Look.brass.color, finish = Look.brass.finish, shape = Enum.PartType.Cylinder })
 	end
-	local lanternX = if style == "colonial" then -4.5 else -3.8
+	local lanternX = if style == "colonial" then toLiving * beside else -3.8
 	Scene.place(shell, "Lantern", fd * CFrame.new(lanternX, 6.4, 0.5))
 
 	-- the partitions (a slab's thickness short of the floor above, or up to the top floor's ceiling):
@@ -2032,6 +2093,23 @@ local function residentialRoot()
 	return root:FindFirstChild("Residential") or WB.model(root, "Residential")
 end
 
+-- Sets small home n's greybox (its volume and roof) aside. The greybox stands up to 17 off the
+-- approved lots, and the lots are at least 58 apart
+local function setHomeAside(n)
+	local c, count = SH.HOMES[n].c, 0
+	for _, f in workspace:GetDescendants() do
+		if f.Name == "29 Small homes" and (f:IsA("Folder") or f:IsA("Model")) then
+			for _, p in f:GetChildren() do
+				if p:IsA("BasePart") and (p.Name == "Home SH-1" or p.Name == "Roof") and math.abs(p.Position.X - c[1]) < 20 and math.abs(p.Position.Z - c[2]) < 20 then
+					WB.setAside(p, "Residential")
+					count += 1
+				end
+			end
+		end
+	end
+	return count
+end
+
 function Residential.build(section, only)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
 	local res = residentialRoot()
@@ -2093,6 +2171,16 @@ function Residential.build(section, only)
 		local old = sh:FindFirstChild("WillowCrescent1")
 		if old then old:Destroy() end
 		return WB.finish(smallHome(sh, 1))
+	elseif section == "SmallHomes" then
+		local sh = res:FindFirstChild("SmallHomes") or WB.model(res, "SmallHomes")
+		local built = {}
+		for _, n in only do
+			setHomeAside(n)
+			local old = sh:FindFirstChild("WillowCrescent" .. n)
+			if old then old:Destroy() end
+			table.insert(built, WB.finish(smallHome(sh, n)))
+		end
+		return built
 	elseif section == "Apartments" then
 		local ap = res:FindFirstChild("Apartments") or WB.model(res, "Apartments")
 		local old = ap:FindFirstChild("LindenCourtApartmentsA")
@@ -2145,15 +2233,16 @@ local function stairLines(home, out)
 	end
 end
 
-local function checkSmallHome(out)
-	local home = residentialRoot():FindFirstChild("WillowCrescent1", true)
-	if not home then
-		table.insert(out, "WillowCrescent1 isn't built")
+local function checkSmallHome(out, n)
+	local home = residentialRoot():FindFirstChild("WillowCrescent" .. n, true)
+	if not home then return end
+	table.insert(out, "WillowCrescent" .. n .. ":")
+	stairLines(home, out)
+	local sh = shHome(n)
+	if sh.d.a then -- homes 4 and 7 stand at an angle, and the survey's grid is square to the world
+		table.insert(out, "  (turned to its corner: walk it instead)")
 		return
 	end
-	table.insert(out, "WillowCrescent1:")
-	stairLines(home, out)
-	local sh = shHome(1) -- turned a quarter, so square to the world
 	local function P(lx, lz) return shWorld(sh, lx, 0, lz) end
 	local a, b = P(0, 0), P(SH.W, SH.D)
 	local routes = {
@@ -2234,7 +2323,7 @@ end
 function Residential.check()
 	local out = {}
 	checkApartments(out)
-	checkSmallHome(out)
+	for n = 1, #SH.HOMES do checkSmallHome(out, n) end
 	local home = residentialRoot():FindFirstChild("LindenCourt01", true)
 	if not home then
 		table.insert(out, "LindenCourt01 isn't built")
@@ -2301,5 +2390,13 @@ end
 -- H6: the district from the Loop at Market Street (12ac), from just west of the Loop West's lanes
 -- (their middle is x -583), looking east along Market Street with the three prototypes in view
 table.insert(Residential.VIEWS, { "The district from the Loop at Market Street", V(-600, 12, -1040), V(-420, 8, -1040) })
+
+do -- small homes 2 and 3 (the first colonial and cottage) from the crescent, as home 1's; the west side
+	for _, n in { 2, 3 } do
+		local sh = shHome(n)
+		table.insert(Residential.VIEWS, { "Small home " .. n .. " from the crescent", shWorld(sh, 4, 7, -34), shWorld(sh, 16, 12, 6) })
+	end
+	table.insert(Residential.VIEWS, { "The crescent's west side", V(-492, 8, -1096), V(-540, 11, -1172) })
+end
 
 return Residential
