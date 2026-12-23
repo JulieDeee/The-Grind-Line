@@ -105,9 +105,21 @@ function WorkArea.contains(boxes: { Box }, x: number, y: number, z: number, marg
 end
 
 -- May this one pass now? `had`: it had a pass; `closing`: the area is closing this moment, when
--- anything over the line at all is let out rather than have a barrier appear in it.
-function WorkArea.passes(boxes: { Box }, bodies: { Body }, had: boolean, closing: boolean): boolean
-	return WorkArea.anyOver(boxes, bodies, if had or closing then 0 else -WorkArea.DEEP)
+-- anything over the line at all is let out rather than have a barrier appear in it. `behind`: ground
+-- whose only way out is through the area (a truck well behind its court). Whoever is there as it
+-- closes, or drives on into it from inside, keeps the pass until they're clear of both; anyone who
+-- comes there later came another way, and leaves by it.
+function WorkArea.passes(
+	boxes: { Box },
+	bodies: { Body },
+	had: boolean,
+	closing: boolean,
+	behind: { Box }?
+): boolean
+	if had or closing then
+		return WorkArea.anyOver(boxes, bodies, 0) or (behind ~= nil and WorkArea.anyOver(behind, bodies, 0))
+	end
+	return WorkArea.anyOver(boxes, bodies, -WorkArea.DEEP)
 end
 
 -- The four panels along a box's edges, all inside it, so nothing stands on the road or walk beside.

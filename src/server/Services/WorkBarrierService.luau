@@ -36,7 +36,14 @@ local NEAR = 1 -- studs from the edge that counts as stopped at it
 WorkBarrierService.STOPPED = "Workers present: no entry until the work is done"
 WorkBarrierService.INSIDE = "Workers present: please leave this area"
 
-type Area = { boxes: { Box }, model: Model, owner: Player? }
+-- `out`: who this area is letting out now
+type Area = {
+	boxes: { Box },
+	behind: { Box },
+	model: Model,
+	owner: Player?,
+	out: { [Instance]: boolean },
+}
 
 local areas: { [string]: Area } = {}
 local sources: { () -> { Mover } } = {}
@@ -91,10 +98,14 @@ local function look(closing: Area?)
 		local had = passing[m.key] ~= nil
 		local pass, near = false, false
 		for _, area in areas do
-			if WorkArea.passes(area.boxes, m.bodies, had, area == closing) then
+			if
+				WorkArea.passes(area.boxes, m.bodies, area.out[m.key] == true, area == closing, area.behind)
+			then
 				pass = true
-			elseif not near and WorkArea.anyOver(area.boxes, m.bodies, NEAR) then
-				near = true
+				area.out[m.key] = true
+			else
+				area.out[m.key] = nil
+				near = near or WorkArea.anyOver(area.boxes, m.bodies, NEAR)
 			end
 		end
 		if pass then
@@ -114,6 +125,13 @@ local function look(closing: Area?)
 	for key in passing do
 		if not seen[key] then
 			passing[key] = nil
+		end
+	end
+	for _, area in areas do
+		for key in area.out do
+			if not seen[key] then
+				area.out[key] = nil
+			end
 		end
 	end
 end
@@ -136,15 +154,18 @@ local function run()
 end
 
 -- Closes an area until open(key). `owner`: whose job it is; the area also opens if they leave the
--- game. False (and nothing closes) if a box isn't sound.
-function WorkBarrierService.close(key: string, boxes: { Box }, owner: Player?): boolean
+-- game. `behind`: ground whose only way out is through the area; it stays open, and whoever is on it
+-- as the area closes may drive out through. False (and nothing closes) if a box isn't sound.
+function WorkBarrierService.close(key: string, boxes: { Box }, owner: Player?, behind: { Box }?): boolean
 	if #boxes == 0 then
 		return false
 	end
-	for _, b in boxes do
-		if not WorkArea.boxOk(b) then
-			warn(`[WorkBarrier] {key}: a box isn't sound, so it stays open`)
-			return false
+	for _, list in { boxes, behind or {} } do
+		for _, b in list do
+			if not WorkArea.boxOk(b) then
+				warn(`[WorkBarrier] {key}: a box isn't sound, so it stays open`)
+				return false
+			end
 		end
 	end
 	WorkBarrierService.open(key)
@@ -168,7 +189,13 @@ function WorkBarrierService.close(key: string, boxes: { Box }, owner: Player?): 
 			part.Parent = model
 		end
 	end
-	local area: Area = { boxes = table.clone(boxes), model = model, owner = owner }
+	local area: Area = {
+		boxes = table.clone(boxes),
+		behind = table.clone(behind or {}),
+		model = model,
+		owner = owner,
+		out = {},
+	}
 	areas[key] = area
 	-- whoever is over the line is let out first, then the barrier goes up
 	local ok, problem = pcall(look, area)
@@ -220,10 +247,10 @@ function WorkBarrierService.blocks(bodies: { WorkArea.Body }): boolean
 end
 
 -- Is a ridden bike or any vehicle that's out (parked or driven) in these boxes now? A call whose area
--- is occupied isn't offered.
-function WorkBarrierService.occupied(boxes: { Box }): boolean
+-- is occupied isn't offered. `behind`, as in close: a truck in the well would be shut in.
+function WorkBarrierService.occupied(boxes: { Box }, behind: { Box }?): boolean
 	for _, m in movers() do
-		if WorkArea.anyOver(boxes, m.bodies, 0) then
+		if WorkArea.anyOver(boxes, m.bodies, 0) or (behind and WorkArea.anyOver(behind, m.bodies, 0)) then
 			return true
 		end
 	end

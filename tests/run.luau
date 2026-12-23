@@ -15519,6 +15519,17 @@ do
 		eq(WorkArea.passes(narrow, { body(1, 15, 2, 2, 0) }, false, false), true, "in a narrow area")
 	end)
 
+	test("Closed work areas: nobody is shut in behind one (the Spa's turn, Junction's well)", function()
+		local behind = { { x0 = 40, x1 = 80, z0 = 0, z1 = 30, y = 0 } } -- a dead end past AREA
+		local beyond = body(60, 15, 8, 20, 90)
+		eq(WorkArea.passes(AREA, { beyond }, false, true, behind), true, "there as it closes")
+		eq(WorkArea.passes(AREA, { beyond }, true, false, behind), true, "or drove on into it, let out")
+		eq(WorkArea.passes(AREA, { body(20, 15, 8, 20, 90) }, true, false, behind), true, "back through")
+		eq(WorkArea.passes(AREA, { body(-12, 15, 8, 20, 90) }, true, false, behind), false, "out: it ends")
+		eq(WorkArea.passes(AREA, { beyond }, false, false, behind), false, "there later, by another way")
+		eq(WorkArea.passes(AREA, { beyond }, false, true), false, "only where the ground is named")
+	end)
+
 	test("Closed work areas: the panels close every side and stand on nothing outside", function()
 		local b = AREA[1]
 		local panels = WorkArea.panels(b)
