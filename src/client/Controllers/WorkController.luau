@@ -1743,6 +1743,8 @@ function WorkController.Start()
 				below, above = 1.5, 7
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
+			elseif step.putAway then
+				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
 			end
 			local reach2 = tool.reach * tool.reach
 			local function canReach(i: number): boolean

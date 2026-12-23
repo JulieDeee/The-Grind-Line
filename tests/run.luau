@@ -1678,6 +1678,29 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 		end
 		eq(on, true, `the bandstand's place at {m.z}: on a buffet table's top`)
 	end
+	-- (World, 2026-12-23) Star Laundry's four bags hang on its second garment rail, set out while the
+	-- job is on: World's hang points (Hang1..Hang4, 1.8 apart on the rail's top at 8.15)
+	local rail = Groceries.STORE_PROPS["Star Laundry's counter"]
+	eq(#rail == 1 and rail[1].asset == "LaundryGarmentRail", true, "Star Laundry: the garment rail")
+	local r = rail[1]
+	eq(r.x == -267 and r.y == 0.8 and r.z == -505 and r.facing == 90, true, "on World's spot")
+	local hangs = Groceries.STORES["Star Laundry's counter"]
+	local bags = 0
+	for _, step in Jobs.GarmentCollection.steps do
+		bags += step.putAway or 0
+	end
+	eq(#hangs, bags, "a hang point for every bag")
+	for k, m in hangs do
+		local z = -507.7 + 1.8 * (k - 1)
+		local at = m.x == -267 and m.y == 8.15 and math.abs(m.z - z) < 1e-6
+		eq(m.hang == true and at, true, `hang point {k}`)
+	end
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	local hung = js:find("if hang then 0.03 - half else half", 1, true) ~= nil
+	eq(hung, true, "a bag on the rail hangs from its handles")
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	local reach = wc:find("elseif step.putAway then\n\t\t\t\tbelow, above = 4, 8", 1, true) ~= nil
+	eq(reach and 8.15 - 0.85 < 8, true, "the client reaches the rail's top from the floor")
 	-- the four keep their approved pay; (Executive Development, 2026-12-23) their XP is the
 	-- framework's for their measured times, 10% more for the added work's steps
 	for _, id in { "MarketRestock", "DryGoodsRun", "ShopParcels" } do
