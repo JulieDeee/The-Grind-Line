@@ -542,6 +542,7 @@ local LIST: { ItemDef } = {
 			steps = { Trash = { reach = 3.2 } },
 		},
 		model = "LitterPickerPro",
+		preview = { "LitterPickerPro", "HoopBagPro" },
 		available = false,
 		availableNote = "Coming soon",
 	},

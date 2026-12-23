@@ -180,6 +180,10 @@ local Props: { [string]: Prop } = {
 	-- A shop push broom (2026-12-11, floor sweeping), standing up: the block head and its black
 	-- bristles at the bottom, the wooden handle straight up the middle (+Y).
 	Broom = single("Broom", 134363068506362, 87387429912233, Vector3.new(1.5, 2.972, 0.328)),
+	-- The Pro Litter Picker (Level 11, 2026-12-23): a long-reach grabber (its grip at +Z, its jaws at
+	-- -Z) and a bag held open by an orange hoop with a handle on top. Made in Hartwell's colors.
+	LitterPicker = single("LitterPicker", 107394622108320, 100365161999683, Vector3.new(0.35, 0.455, 2.2734)),
+	HoopBag = single("HoopBag", 90962013165173, 91234981365098, Vector3.new(1.0417, 1.2209, 0.753)),
 	-- Shop deliveries (2026-12-11): a taped cardboard box for Hartwell Hardware's orders and a
 	-- boutique shopping bag (handles up, +Y) for Threads'. Carried in both hands, left on the doorstep.
 	HartwellBox = single("HartwellBox", 118764021968948, 75279987229671, Vector3.new(1.2017, 0.8089, 1.2)),

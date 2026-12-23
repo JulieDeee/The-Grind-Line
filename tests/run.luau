@@ -6040,7 +6040,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		looks[name] = { base = base, tier = tonumber(tier) :: number }
 		count += 1
 	end
-	eq(count, 29, "15 Standard looks and 14 Pro looks")
+	eq(count, 31, "15 Standard looks and 16 Pro looks")
 	for name, look in looks do
 		local suffix = if look.tier == 1 then "Std" else "Pro"
 		eq(name, look.base .. suffix, `{name} is named for its tool and tier`)

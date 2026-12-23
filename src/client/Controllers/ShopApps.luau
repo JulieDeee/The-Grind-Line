@@ -444,12 +444,21 @@ local VIEW_FROM = {
 	Rake = Vector3.new(1, 0.6, 0.4),
 	WateringCan = Vector3.new(0.4, 0.4, 1),
 	Nozzle = Vector3.new(1, 0.4, 0.4),
+	LitterPicker = Vector3.new(1, 0.35, 0.3),
+	HoopBag = Vector3.new(0.5, 0.35, 1),
 }
+-- A long tool pictured standing up, its grip at the top, and longer than what's beside it.
+local STANDING = { LitterPicker = { turn = CFrame.Angles(math.rad(-65), 0, 0), grow = 1.5 } }
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
 
 local function viewFrom(name: string): Vector3
 	local tool = Hartwell.LOOKS[name]
 	return (VIEW_FROM[if tool then tool.base else name] or Vector3.new(1, 0.6, 1)).Unit
+end
+
+local function standing(name: string): { turn: CFrame, grow: number }?
+	local tool = Hartwell.LOOKS[name]
+	return tool and STANDING[tool.base]
 end
 
 -- A copy of a tool's prop as it is used: stretched and with its add-ons (Config/Hartwell).
@@ -467,7 +476,9 @@ local function toolCopy(name: string, prop: Instance): Model
 	local _, extents = copy:GetBoundingBox()
 	local biggest = math.max(extents.X, extents.Y, extents.Z)
 	if biggest > 0 then
-		copy:ScaleTo(copy:GetScale() * 2 / biggest) -- the same size on screen, whatever the tool
+		-- the same size on screen, whatever the tool
+		local up = standing(name)
+		copy:ScaleTo(copy:GetScale() * 2 / biggest * (if up then up.grow else 1))
 	end
 	return copy
 end
@@ -671,11 +682,11 @@ local function picture(
 				local copy = toolCopy(entry.name, entry.prop)
 				local from = viewFrom(entry.name)
 				local turn = math.atan2(KIT_VIEW.X, KIT_VIEW.Z) - math.atan2(from.X, from.Z)
-				copy:PivotTo(CFrame.Angles(0, turn, 0))
+				local up = standing(entry.name)
+				local pose = CFrame.Angles(0, turn, 0) * (if up then up.turn else CFrame.identity)
+				copy:PivotTo(pose)
 				local a, b = worldBox(copy)
-				copy:PivotTo(
-					CFrame.new(x - a.X + 0.15, -(a.Y + b.Y) / 2, -(a.Z + b.Z) / 2) * CFrame.Angles(0, turn, 0)
-				)
+				copy:PivotTo(CFrame.new(x - a.X + 0.15, -(a.Y + b.Y) / 2, -(a.Z + b.Z) / 2) * pose)
 				x += (b.X - a.X) + 0.3
 				copy.Parent = view
 				local a2, b2 = worldBox(copy)
