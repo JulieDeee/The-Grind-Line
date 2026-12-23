@@ -1,6 +1,6 @@
 --!strict
 -- What the phone's Community app shows (Milestone 5A.4, docs/gameplay/MILESTONE_5A_PLAN.md): an
--- event's live status and countdown, and the numbers on My Fitness. Pure Luau with no requires
+-- event's live status and countdown, what's coming up, the week's board and the numbers on Fitness. Pure Luau with no requires
 -- (Lune tests): the caller passes in the Fitness level info (Config/Fitness.fromXp) and the times.
 
 local Community = {}
@@ -137,6 +137,162 @@ function Community.minutes(seconds: number): string
 		return `{seconds // 60} min`
 	end
 	return `{math.floor(seconds)} s`
+end
+
+-- When an event's reminders come, before it starts: "5 min", or "5 min and 1 min" for an event with
+-- a second one (Config/Events notifyBefore and notifyAgain).
+function Community.reminderTimes(first: number?, again: number?): string
+	local text = Community.minutes(first or 0)
+	return if again then `{text} and {Community.minutes(again)}` else text
+end
+
+-- How long until something, in words: 900 -> "in 15 min", 40 -> "in 1 min", 4500 -> "in 1 h 15 min".
+-- Minutes round up, so it never says 0.
+function Community.inWords(seconds: number): string
+	local minutes = math.max(1, math.ceil((if seconds == seconds then seconds else 0) / 60))
+	local hours, rest = minutes // 60, minutes % 60
+	if hours == 0 then
+		return `in {rest} min`
+	end
+	return if rest == 0 then `in {hours} h` else `in {hours} h {rest} min`
+end
+
+-- One coming start of an event, for any screen that lists what's on (the Community app's Coming up;
+-- the Calendar later). Worked out from Config/Events, never saved.
+export type Coming = {
+	id: string,
+	name: string,
+	startsAt: number, -- server time (UTC seconds)
+	meeting: string, -- the meeting point's name
+	level: number, -- the level it opens at
+	image: string?,
+}
+
+-- What Community.upcoming reads of an event (Config/Events.Event).
+export type EventLike = {
+	id: string,
+	displayName: string,
+	image: string?,
+	requires: { level: number },
+	schedule: { period: number, offset: number },
+	meetingPoint: { name: string },
+}
+
+-- The events' coming starts, soonest first (events that start together keep the list's order).
+-- `nextStart` gives an event's next start after `now` (Util/EventClock). Each event comes once, or
+-- with `horizon` every start in that many seconds from `now`.
+function Community.upcoming(
+	events: { EventLike },
+	now: number,
+	nextStart: (event: any, now: number) -> number,
+	horizon: number?
+): { Coming }
+	local out: { Coming } = {}
+	local place: { [Coming]: number } = {}
+	for i, event in events do
+		local at = nextStart(event, now)
+		repeat
+			local entry: Coming = {
+				id = event.id,
+				name = event.displayName,
+				startsAt = at,
+				meeting = event.meetingPoint.name,
+				level = event.requires.level,
+				image = event.image,
+			}
+			if horizon == nil or at <= now + horizon then
+				table.insert(out, entry)
+				place[entry] = i
+			end
+			at += math.max(1, event.schedule.period)
+		until horizon == nil or at > now + horizon
+	end
+	table.sort(out, function(a, b)
+		if a.startsAt ~= b.startsAt then
+			return a.startsAt < b.startsAt
+		end
+		return place[a] < place[b]
+	end)
+	return out
+end
+
+-- The Fitness XP an event gives: "+65 to 110 XP" when its routes differ, "+65 XP" when they don't,
+-- nil for one that gives none.
+function Community.fitnessXpText(event: any): string?
+	local low, high = math.huge, 0
+	local routes: { any } = event.routes or {}
+	for _, r in routes do
+		local xp = r.rewards.fitnessXp or 0
+		low, high = math.min(low, xp), math.max(high, xp)
+	end
+	if low == math.huge then
+		low, high = event.rewards.fitnessXp or 0, event.rewards.fitnessXp or 0
+	end
+	if high <= 0 then
+		return nil
+	end
+	return if low == high then `+{high} XP` else `+{low} to {high} XP`
+end
+
+-- "3 days left", "1 day left": whole days, never below 1.
+function Community.daysLeft(seconds: number): string
+	local days = math.max(1, math.ceil((tonumber(seconds) or 0) / 86400))
+	return `{days} {if days == 1 then "day" else "days"} left`
+end
+
+-- Who else is there, in the event's words: "Maya, Theo and you", "Maya and 2 more". `others`: up to
+-- three names the server sends; `count`: everyone, `me` among them if they're there.
+function Community.whoText(others: { string }, count: number, me: boolean): string
+	local names = table.clone(others)
+	local more = math.max(0, count - #names - (if me then 1 else 0))
+	if more > 0 then
+		table.insert(names, `{more} more`)
+	end
+	if me then
+		table.insert(names, if #names == 0 then "just you so far" else "you")
+	end
+	if #names <= 1 then
+		return names[1] or ""
+	end
+	local last = table.remove(names) :: string
+	return `{table.concat(names, ", ")} and {last}`
+end
+
+-- The Community Board's lines: the top three and the player (under them if they're lower), or
+-- everyone the server sent with `all`. `weekly` is LeaderboardService's view.
+export type BoardRow = { rank: number, name: string, jobs: number, me: boolean }
+function Community.boardRows(weekly: { [string]: any }, all: boolean): { BoardRow }
+	local out: { BoardRow } = {}
+	local mine = false
+	for i, row in weekly.top or {} do
+		local me = row.me == true
+		if all or i <= 3 or me then
+			mine = mine or me
+			table.insert(out, {
+				rank = tonumber(row.rank) or i,
+				name = if me then "You" else tostring(row.name),
+				jobs = tonumber(row.jobs) or 0,
+				me = me,
+			})
+		end
+	end
+	local me = weekly.me or {}
+	local rank, jobs = tonumber(me.rank), tonumber(me.jobs) or 0
+	if not mine and rank and jobs > 0 then
+		table.insert(out, { rank = rank, name = "You", jobs = jobs, me = true })
+	end
+	return out
+end
+
+-- Where the player is on the board: "You're #4".
+function Community.boardPlace(me: { [string]: any }?): string
+	local jobs = tonumber(me and me.jobs) or 0
+	if me and jobs > 0 and me.rank then
+		return `You're #{me.rank}`
+	elseif me and jobs > 0 and me.beyond then
+		return "Outside the top 100"
+	end
+	return "Not on the board yet"
 end
 
 -- Community runs finished and the distance they covered (studs), over every "Route" event's

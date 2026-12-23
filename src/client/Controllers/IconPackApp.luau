@@ -26,16 +26,25 @@ local IconPacks = require(ReplicatedStorage.Shared.Config.IconPacks)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local PackView = require(script.Parent.Parent.Phone.PackView)
+local Tokens = require(script.Parent.Parent.Phone.Tokens)
 
-local C = Theme.Colors
 local F = Theme.Fonts
 
-local INK_MUTED = Color3.fromRGB(81, 98, 122)
-local ROBUX_GOLD = Color3.fromRGB(217, 154, 28)
+-- Shopping's charcoal page (P12.2 step 3)
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+local T = Tokens.COLORS
+local WHITE = rgb(T.White)
+local BLUE = rgb(T.RoyalBlue)
+local INK = rgb(T.InkOnDark)
+local INK_MUTED = rgb(T.InkOnDarkMuted)
+local CARD = rgb(T.CardDark)
+local RAISED = rgb(T.RaisedDark)
 local TOUCH = 44 -- smallest touch target, in phone points
 local ROW_ICON = 36 -- the small icons on a pack's row
 local PAGE_COLUMNS = 4 -- the icons on a pack's own page, four across
-local PLACEHOLDER = Color3.fromRGB(226, 232, 240) -- the soft tile under an icon still loading
+local PLACEHOLDER = RAISED -- the soft tile under an icon still loading
 
 -- The background fetch: it starts this long after the packs arrive (the world loads first), a few
 -- pictures at a time.
@@ -99,8 +108,18 @@ local function watchLoading()
 	end)
 end
 
--- One app's icon in a pack: the pack's picture, or (Standard, until its pictures come with the new
--- home screen) the phone's built-in icon in the app's colour.
+-- Shows `picture`'s soft tile until it has loaded (already fetched: none at all). The home screen's
+-- icons use it too.
+function IconPackApp.watch(picture: ImageLabel)
+	picture.BackgroundTransparency = if picture.IsLoaded then 1 else 0
+	if not picture.IsLoaded then
+		table.insert(loading, picture)
+		watchLoading()
+	end
+end
+
+-- One app's icon in a pack: the pack's picture, or the phone's built-in icon in the app's colour
+-- (an app with no picture yet).
 local function appTile(parent: Instance, order: number, packId: string, appId: string, size: number)
 	local app = Apps.get(appId)
 	local image = view:picture(packId, appId, PackView.SMALL)
@@ -111,25 +130,20 @@ local function appTile(parent: Instance, order: number, packId: string, appId: s
 		BackgroundColor3 = if image
 			then PLACEHOLDER
 			elseif app then Color3.fromRGB(app.color[1], app.color[2], app.color[3])
-			else C.Navy2,
+			else RAISED,
 		Parent = parent,
 	}, { corner(math.floor(size * 0.24)) })
 	if image then
 		local picture = tile :: ImageLabel
 		picture.Image = image
 		picture.ScaleType = Enum.ScaleType.Crop
-		-- the soft tile until the picture is in (already fetched: none at all)
-		picture.BackgroundTransparency = if picture.IsLoaded then 1 else 0
-		if not picture.IsLoaded then
-			table.insert(loading, picture)
-			watchLoading()
-		end
+		IconPackApp.watch(picture)
 	else
 		local label = tile :: TextLabel
 		label.Text = if app then app.icon else "?"
 		label.TextSize = math.floor(size * 0.5)
 		label.Font = F.Bold
-		label.TextColor3 = C.White
+		label.TextColor3 = WHITE
 	end
 	return tile
 end
@@ -138,13 +152,17 @@ end
 
 local function tagPill(parent: Instance, p: IconPacks.Pack)
 	local s = view:state(p)
-	local bg, fg = C.OffWhite, C.Navy
+	local bg, fg = RAISED, WHITE
 	if s == "InUse" then
-		bg, fg = C.Emerald, C.White
-	elseif s == "Free" or s == "Owned" then
-		bg, fg = C.OffWhite, C.Emerald
+		bg, fg = BLUE, WHITE
+	elseif s == "Free" then
+		fg = rgb(T.MoneyOnDark)
+	elseif s == "Owned" then
+		fg = rgb(T.OwnedInk)
+	elseif s == "Soon" then
+		fg = INK_MUTED
 	elseif p.kind == "Robux" then
-		bg, fg = C.Navy, ROBUX_GOLD
+		bg, fg = INK, rgb(T.Charcoal)
 	end
 	make("TextLabel", {
 		Name = "Tag",
@@ -169,7 +187,7 @@ local function packRow(parent: Instance, order: number, p: IconPacks.Pack)
 		Name = p.id,
 		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 22 + 8 + ROW_ICON + 24),
-		BackgroundColor3 = C.White,
+		BackgroundColor3 = CARD,
 		AutoButtonColor = true,
 		Text = "",
 		Parent = parent,
@@ -184,7 +202,7 @@ local function packRow(parent: Instance, order: number, p: IconPacks.Pack)
 	})
 	if p.id == view.current then
 		make("UIStroke", {
-			Color = C.Emerald,
+			Color = rgb(T.NewDot),
 			Thickness = 2,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			Parent = row,
@@ -194,7 +212,7 @@ local function packRow(parent: Instance, order: number, p: IconPacks.Pack)
 		Name = "Name",
 		Size = UDim2.new(1, -96, 0, 22),
 		Text = p.name,
-		TextColor3 = C.Navy,
+		TextColor3 = INK,
 		Font = F.Bold,
 		TextSize = 15,
 		TextWrapped = true,
@@ -255,7 +273,7 @@ local function list(body: Instance, order: number): number
 	for _, section in SECTIONS do
 		local packs = IconPacks.ofKind(section.kind :: IconPacks.Kind)
 		if #packs > 0 then
-			ctx.sectionTitle(body, order, `{section.title} ({#packs})`)
+			ctx.sectionTitle(body, order, `{section.title} · {#packs}`)
 			order += 1
 			if section.kind == "Cash" then
 				note(body, order, "Buy once from your Wallet, and keep it.")
@@ -297,21 +315,7 @@ local function act(action: string, p: IconPacks.Pack)
 end
 
 local function page(body: Instance, order: number, p: IconPacks.Pack): number
-	local back = make("TextButton", {
-		Name = "Back",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, TOUCH),
-		BackgroundColor3 = C.White,
-		Text = "‹  All icon packs",
-		TextColor3 = C.Navy,
-		Font = F.Bold,
-		TextSize = 14,
-		Parent = body,
-	}, { corner(22) })
-	back.Activated:Connect(function()
-		IconPackApp.back(false)
-	end)
-	order += 1
+	-- ("‹ Icon packs" in the header goes back)
 	local info = ctx.card(body, order, p.name, nil)
 	text({
 		LayoutOrder = 2,
@@ -332,7 +336,7 @@ local function page(body: Instance, order: number, p: IconPacks.Pack): number
 		LayoutOrder = order,
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = C.White,
+		BackgroundColor3 = CARD,
 		Parent = body,
 	}, {
 		corner(14),
@@ -360,12 +364,12 @@ local function page(body: Instance, order: number, p: IconPacks.Pack): number
 		tile.Position = UDim2.fromScale(0.5, 0)
 		local app = Apps.get(appId)
 		text({
-			Position = UDim2.fromOffset(-4, 60),
-			Size = UDim2.new(1, 8, 0, 20),
+			Position = UDim2.fromOffset(-5, 60),
+			Size = UDim2.new(1, 10, 0, 20),
 			Text = if app then app.name else appId,
-			TextColor3 = C.Navy,
+			TextColor3 = INK,
 			Font = F.Medium,
-			TextSize = 11,
+			TextSize = 12,
 			TextWrapped = true,
 			Parent = cell,
 		})
@@ -373,13 +377,11 @@ local function page(body: Instance, order: number, p: IconPacks.Pack): number
 	order += 1
 	local label, action = view:button(p)
 	local s = view:state(p)
-	local bg, fg = C.Gold, C.Navy
+	local bg, fg = BLUE, WHITE
 	if s == "InUse" or s == "Soon" then
-		bg, fg = C.OffWhite, INK_MUTED
-	elseif action == "Use" then
-		bg, fg = C.Emerald, C.White
-	elseif p.kind == "Robux" then
-		bg, fg = C.Navy, ROBUX_GOLD
+		bg, fg = RAISED, INK_MUTED
+	elseif action ~= "Use" and p.kind == "Robux" then
+		bg, fg = INK, rgb(T.Charcoal)
 	end
 	local b = make("TextButton", {
 		Name = "Action",
@@ -392,7 +394,7 @@ local function page(body: Instance, order: number, p: IconPacks.Pack): number
 		Font = F.Heavy,
 		TextSize = 15,
 		Parent = body,
-	}, { corner(22) })
+	}, { corner(12) })
 	if action then
 		b.Activated:Connect(function()
 			act(action, p)

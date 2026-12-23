@@ -145,7 +145,7 @@ end
 -- (Julie, 2026-12-21: the packs took a while to load): first the icons the list shows on each
 -- pack's row, pack by pack in the list's order (Free, Buy with cash, Robux), then the rest of each
 -- pack's icons for its own page. The pack in use comes first, since the home screen shows it.
--- Each picture once; packs with no pictures (Standard, for now) are left out.
+-- Each picture once; a pack with no pictures is left out.
 function PackView.preloadList(self: PackView, kinds: { string }): { string }
 	local out, seen = {}, {}
 	local function add(packId: string, appId: string)

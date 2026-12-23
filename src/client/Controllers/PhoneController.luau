@@ -1,4 +1,4 @@
--- The player's in-game smartphone: home screen (clock, bank widget, app grid, dock) and simple app
+-- The player's in-game smartphone: home screen (Phone/HomeScreen) and simple app
 -- screens. Apps come from Config/Apps; locked apps show the level that unlocks them.
 --
 -- Desktop: the phone peeks up at the bottom-right corner. Press P or click it to raise it; P, the
@@ -28,9 +28,11 @@ local Workspace = game:GetService("Workspace")
 local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
@@ -50,8 +52,15 @@ local IconPackApp = require(script.Parent.IconPackApp)
 local GrindLineApp = require(script.Parent.GrindLineApp)
 local HomeController = require(script.Parent.HomeController)
 local Badges = require(script.Parent.Parent.Phone.Badges)
+local Glyphs = require(script.Parent.Parent.Phone.Glyphs)
+local HomeScreen = require(script.Parent.Parent.Phone.HomeScreen)
+local KitModule = require(script.Parent.Parent.Phone.Kit)
 local Notices = require(script.Parent.Parent.Phone.Notices)
+local PhoneTokens = require(script.Parent.Parent.Phone.Tokens)
+local Places = require(script.Parent.Parent.Phone.Places)
 local Shell = require(script.Parent.Parent.Phone.Shell)
+local Shelf = require(script.Parent.Parent.Phone.Shelf)
+local WalletView = require(script.Parent.Parent.Phone.WalletView)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -103,10 +112,14 @@ local badges: { [string]: number } = {}
 -- New things an app holds since the last level-up (UnlockService): a dot on the app's badge (a
 -- number shows only for things waiting; P12.2 decision 5, Phone/Badges), cleared when it's opened.
 local unlockBadges: { [string]: number } = {}
+-- Apps with something new of their own to look at (Community: a medal just earned): the same dot,
+-- cleared by the app once it's been seen.
+local dots: { [string]: boolean? } = {}
 
 -- Bank payments from the server, newest first (see EconomyService).
 type Payment = { amount: number, reason: string, time: number }
 local payments: { Payment } = {}
+local PAYMENTS_KEPT = 25 -- how many the server keeps (EconomyService)
 
 -- Job calls from the server (see CallService): the ringing call, the accepted job, recent calls.
 type CallInfo = Calls.CallInfo
@@ -226,7 +239,7 @@ local function statusBar(parent: Instance, color: Color3): Frame
 		Parent = parent,
 	})
 	table.insert(clockLabels, clock)
-	-- Bell / vibrate icon: tap to switch.
+	-- Bell / vibrate icon (drawn by refreshRingMode in the button's text colour): tap to switch.
 	local mode = make("TextButton", {
 		Name = "RingMode",
 		Position = UDim2.fromOffset(56, 2),
@@ -295,35 +308,6 @@ local function homeBar(parent: Instance, color: Color3, onTap: () -> ()): TextBu
 	return hit
 end
 
--- An app's badge (P12.2 decision 5, Phone/Badges): a number for things waiting ("9+" above nine),
--- a dot for something newly unlocked, nothing otherwise.
-local function badgeDot(parent: Instance, waiting: number, unlocks: number)
-	local kind, label = Badges.look(waiting, unlocks)
-	if kind == "None" then
-		return
-	end
-	local dot = kind == "Dot"
-	make("Frame", {
-		Name = "Badge",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -4, 0, 4),
-		Size = UDim2.fromOffset(if dot then 12 else 20, if dot then 12 else 20),
-		BackgroundColor3 = C.Danger,
-		ZIndex = 4,
-		Parent = parent,
-	}, {
-		corner(if dot then 6 else 10),
-		if dot
-			then nil
-			else text({
-				Size = UDim2.fromScale(1, 1),
-				Text = label,
-				TextSize = 12,
-				ZIndex = 4,
-			}),
-	})
-end
-
 ----------------------------------------------------------------------------------------------------
 -- App screens (light background, header with a back button)
 ----------------------------------------------------------------------------------------------------
@@ -383,60 +367,6 @@ local function sectionTitle(parent: Instance, order: number, title: string)
 		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = parent,
-	})
-end
-
--- One Bank payment: what it was for and when on the left, the amount on the right.
--- Reasons look like "Job: Lawn Mowing"; the part before the colon goes under the name.
-local function paymentRow(parent: Instance, order: number, payment: Payment, now: number)
-	local kind, detail = string.match(payment.reason, "^([^:]+):%s*(.+)$")
-	local when = Format.ago(now - payment.time)
-	local title = detail or payment.reason
-	-- Long names (a purchase: "Hartwell Pro Pressure Washer") get two lines instead of being cut.
-	local twoLines = #title > 20
-	local row = make("Frame", {
-		Name = "Payment",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, if twoLines then 68 else 52),
-		BackgroundColor3 = C.White,
-		Parent = parent,
-	}, {
-		corner(14),
-		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }),
-	})
-	text({
-		Position = UDim2.fromOffset(0, 9),
-		Size = UDim2.new(1, -84, 0, if twoLines then 34 else 18),
-		Text = title,
-		TextColor3 = C.Navy,
-		TextSize = 14,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		TextWrapped = twoLines,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = row,
-	})
-	text({
-		Position = UDim2.fromOffset(0, if twoLines then 44 else 28),
-		Size = UDim2.new(1, -84, 0, 14),
-		Text = if kind then `{kind} · {when}` else when,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = row,
-	})
-	local deposit = payment.amount > 0
-	text({
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.fromScale(1, 0.5),
-		Size = UDim2.fromOffset(80, 20),
-		Text = (if deposit then "+" else "-") .. Format.cash(math.abs(payment.amount)),
-		TextColor3 = if deposit then C.EmeraldDark else C.Navy,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 15,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		Parent = row,
 	})
 end
 
@@ -522,6 +452,7 @@ local function contactRow(
 	order: number,
 	npc: NPCs.NPCDef,
 	record: ContactRecord,
+	district: string,
 	now: number
 )
 	local row = make("Frame", {
@@ -564,7 +495,7 @@ local function contactRow(
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 15),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		Text = npc.place,
+		Text = Places.line(npc.place, district),
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
 		TextSize = 12,
@@ -621,45 +552,77 @@ end
 local showToast: (message: string, now: boolean?) -> ()
 local renderApp: () -> ()
 local customersScreen: (body: Instance) -> ()
+local openApp: (id: string) -> ()
+
+-- The district the player is in (Config/Districts), by where they stand. Between districts, or
+-- inside a home far below the map, it stays the last one.
+local district: string? = nil
+local function here(): string
+	local character = player.Character
+	if character then
+		local at = character:GetPivot().Position
+		district = Places.at(Districts, at.X, at.Z, district)
+	end
+	return district or Districts.HOME
+end
+
+-- Each job's small picture in the Wallet: its main skill's (Config/Skills).
+local function jobIcons(): { [string]: string }
+	local icons = {}
+	for _, skill in Skills.LIST do
+		icons[skill.id] = skill.icon
+	end
+	local out = {}
+	for _, job in Jobs do
+		local best: string?, most: number = nil, 0
+		for id, amount in job.skills or {} do
+			if amount > most or amount == most and best and id < best then
+				best, most = id, amount
+			end
+		end
+		out[job.displayName] = best and icons[best]
+	end
+	return out
+end
+
+local walletKit = KitModule.new(nil, { surface = "Light" })
+local walletIcons: { [string]: string }? = nil
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
+	-- The Wallet (P12.2 step 5; its id is still Bank): Phone/WalletView draws it.
 	Bank = function(body)
-		local balance = card(body, 1, "Balance")
-		text({
-			LayoutOrder = 3,
-			Size = UDim2.new(1, 0, 0, 40),
-			Text = Format.cash(player:GetAttribute("Cash") or 0),
-			TextColor3 = C.EmeraldDark,
-			Font = Theme.Fonts.Heavy,
-			TextSize = 34,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Parent = balance,
+		walletIcons = walletIcons or jobIcons()
+		WalletView.draw(walletKit, body, 1, {
+			balance = Format.cash(player:GetAttribute("Cash") or 0),
+			level = level(),
+			stars = Format.count(stars()),
+			payments = payments,
+			keeps = PAYMENTS_KEPT,
+			now = Workspace:GetServerTimeNow(),
+			dateOf = function(time: number)
+				return os.date("*t", math.floor(time)) :: any
+			end,
+			cash = Format.cash,
+			jobIcons = walletIcons :: { [string]: string },
+		}, {
+			grindLine = function()
+				openApp("GrindLine")
+			end,
 		})
-		sectionTitle(body, 2, "Recent activity")
-		if #payments == 0 then
-			card(body, 3, "No payments yet", "Money you earn from jobs will show up here.")
-			return
-		end
-		local now = Workspace:GetServerTimeNow()
-		for i, payment in payments do
-			paymentRow(body, i + 2, payment, now)
-		end
 	end,
 
+	-- Every district the player has reached and its places (Config/Districts), theirs first.
 	Maps = function(body)
-		sectionTitle(body, 1, "Maplewood")
-		local places = {
-			{ "Maplewood Apartments", "Your studio, unit 1A" },
-			{ "Oak Ln", "Houses 12 to 18" },
-			{ "Birch Ct", "Houses 3 to 9" },
-			{ "Main St", "Shops" },
-			{ "Maplewood Park", "Across from the apartments" },
-		}
-		for i, place in places do
-			card(body, i + 1, place[1], place[2])
+		local order = 1
+		for _, section in Places.sections(Districts, level(), here()) do
+			sectionTitle(body, order, section.name)
+			for i, place in section.places do
+				card(body, order + i, place.name, place.detail)
+			end
+			order += #section.places + 1
 		end
 		card(
 			body,
-			#places + 2,
+			order,
 			"Directions",
 			"When you take a job, the way there shows up here and on your screen."
 		)
@@ -671,33 +634,35 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	end,
 }
 
--- The Contacts app's Customers tab: the customers met so far.
+-- The Contacts app's Customers tab: the customers met so far, by district (Phone/Places).
 function customersScreen(body: Instance)
-	local list = {}
-	for npcId, record in contacts do
-		local npc = NPCs[npcId]
-		if npc then
-			table.insert(list, { npc = npc, record = record })
+	local met, total = 0, 0
+	for npcId in NPCs do
+		total += 1
+		if contacts[npcId] then
+			met += 1
 		end
 	end
-	table.sort(list, function(a, b)
-		return a.npc.displayName < b.npc.displayName
-	end)
-	local total = 0
-	for _ in NPCs do
-		total += 1
-	end
-	sectionTitle(body, 1, `Customers  ·  {#list} of {total} met`)
-	if #list == 0 then
+	sectionTitle(body, 1, `Customers  ·  {met} of {total} met`)
+	if met == 0 then
 		card(body, 2, "No contacts yet", "Customers are added here after their first call.")
 		return
 	end
 	local now = Workspace:GetServerTimeNow()
-	for i, entry in list do
-		contactRow(body, i + 1, entry.npc, entry.record, now)
+	local groups = Places.contacts(Districts, NPCs, level(), function(npcId)
+		return contacts[npcId] ~= nil
+	end)
+	local order = 2
+	for _, group in groups do
+		sectionTitle(body, order, `{group.name}  ·  {#group.met} of {group.total}`)
+		order += 1
+		for _, npc in group.met do
+			contactRow(body, order, npc, contacts[npc.id], group.name, now)
+			order += 1
+		end
 	end
-	if #list < total then
-		card(body, #list + 2, "More customers", "New customers start calling as you level up and earn stars.")
+	if met < total then
+		card(body, order, "More customers", "New customers start calling as you level up and earn stars.")
 	end
 end
 
@@ -776,7 +741,15 @@ end
 -- Shows the ring mode on the bell icons and the side switch.
 local function refreshRingMode()
 	for _, icon in ringModeIcons do
-		icon.Text = if vibrate then "📳" else "🔔"
+		local old = icon:FindFirstChild("Icon")
+		if old then
+			old:Destroy()
+		end
+		local c = icon.TextColor3
+		local ink = { c.R * 255, c.G * 255, c.B * 255 }
+		local glyph = Glyphs.draw(walletKit, icon, if vibrate then "Vibrate" else "Bell", 15, ink)
+		glyph.AnchorPoint = Vector2.new(0.5, 0.5)
+		glyph.Position = UDim2.fromScale(0.5, 0.5)
 	end
 	if ui.switchStripe then
 		ui.switchStripe.Visible = vibrate
@@ -805,6 +778,7 @@ local placeControls: () -> ()
 local setRotate: (on: boolean, upright: boolean) -> ()
 local setExpanded: (on: boolean) -> ()
 local layoutCall: (wide: boolean) -> ()
+local pageLook: () -> ()
 
 -- Raise or lower the phone. `auto`: raised by an incoming call rather than the player.
 local function setOpen(open: boolean, auto: boolean?)
@@ -847,6 +821,7 @@ local function goHome()
 	shell:home() -- (Shopping starts at its catalog next time)
 	local view = ui.appView
 	placeControls()
+	ui.paintControls(false)
 	TweenService:Create(view, SLIDE, { Position = UDim2.fromScale(1, 0) }):Play()
 	task.delay(SLIDE.Time, function()
 		if state.appId == nil then
@@ -855,8 +830,86 @@ local function goHome()
 	end)
 end
 
+-- (Approved by Julie, 2026-12-23) The apps on the charcoal page. Their screens draw their own icon
+-- and name, so an upright header is only "‹ Home" (or the tab a page was opened from); the sideways
+-- rail keeps the icon and name. Every other app keeps the light page.
+-- (P12.2 step 3) Shopping's first screen keeps the icon and name beside "‹", and every page of it
+-- has the cash to spend on the right.
+local DARK_PAGES: { [string]: "Own" | "Shop" } = { Community = "Own", Shopping = "Shop" }
+
+local function onDarkPage(): boolean
+	return state.appId ~= nil and DARK_PAGES[state.appId] ~= nil
+end
+
+local function inShop(): boolean
+	return state.appId ~= nil and DARK_PAGES[state.appId] == "Shop"
+end
+
+-- What "‹" goes back to on a charcoal page. The rail is narrow: "Home" or "Back" there.
+local function setBack(label: string)
+	ui.backTo = label
+	local rail = state.layout ~= nil and state.layout.kind == "Expanded"
+	ui.backLabel.Text = if rail and label ~= "Home" then "Back" else label
+	local named = inShop() and label == "Home" and not rail
+	ui.backLabel.Visible = not named
+	-- (T&L's review) under 226 px tall the rail has no room for Shopping's icon, name and cash
+	ui.appIcon.Visible = named or (rail and not (inShop() and state.h < 226))
+	ui.appTitle.Visible = rail or named
+end
+
+-- The app view's colours and header for the open app's page. Nothing here changes a light page.
+pageLook = function()
+	local dark = onDarkPage()
+	local rail = state.layout ~= nil and state.layout.kind == "Expanded"
+	local T = PhoneTokens.COLORS
+	local ink = if dark then C.White else C.Navy
+	ui.appView.BackgroundColor3 = if dark then C.White else C.OffWhite -- (the gradient's base)
+	ui.pageGradient.Enabled = dark
+	ui.rail.BackgroundColor3 = if dark then rgb(T.Charcoal) else C.White
+	ui.rail.Edge.BackgroundColor3 = if dark then rgb(T.DividerDark) else Color3.fromRGB(226, 231, 238)
+	for _, name in { "Time", "RingMode", "Signal" } do
+		ui.appStatus[name].TextColor3 = ink
+	end
+	refreshRingMode() -- (the bell in the page's ink)
+	ui.homeBarApp:FindFirstChildOfClass("Frame").BackgroundColor3 = ink
+	ui.back.TextColor3 = if dark then rgb(T.AccentOnDark) else C.Navy
+	ui.backLabel.Visible = dark
+	ui.appTitle.TextColor3 = ink
+	ui.appTitle.Visible = true
+	ui.appIcon.Visible = true
+	ui.cashPill.Visible = inShop()
+	if dark then
+		if rail then
+			-- (the cash goes under Shopping's name, above the phone's buttons on the shortest phone)
+			local up = if inShop() then 5 else 0
+			ui.backLabel.Position = UDim2.fromOffset(40, 4)
+			ui.appIcon.Position = UDim2.fromOffset(10, 54 - up)
+			ui.appTitle.Position = UDim2.fromOffset(10, 88 - up)
+			ui.cashPill.AnchorPoint = Vector2.zero
+			ui.cashPill.Position = UDim2.fromOffset(10, 109)
+			-- (T&L's review) under 226 px tall there's no room above "Smaller" for all three: setBack
+			-- leaves the icon out
+			if inShop() and state.h < 226 then
+				ui.appTitle.Position = UDim2.fromOffset(10, 44)
+				ui.cashPill.Position = UDim2.fromOffset(10, 72)
+			end
+		else
+			ui.backLabel.Position = UDim2.fromOffset(40, 37)
+			ui.cashPill.AnchorPoint = Vector2.new(1, 0)
+			ui.cashPill.Position = UDim2.new(1, -12, 0, 46)
+		end
+		setBack(ui.backTo or "Home")
+	elseif rail then
+		-- (T&L's review) a light app opened after a charcoal one: back to fit()'s places
+		ui.appIcon.Position = UDim2.fromOffset(54, 11)
+		ui.appTitle.Position = UDim2.fromOffset(10, 52)
+	end
+	ui.paintControls(dark)
+end
+
 -- (Re)draw the open app's content, e.g. after cash or stars change while it's on screen.
 function renderApp()
+	ui.cashPill.Amount.Text = Shelf.shortCash(player:GetAttribute("Cash") or 0, Format.cash)
 	for _, child in ui.appBody:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -869,8 +922,8 @@ function renderApp()
 end
 
 -- (Icon packs, Julie 2026-12-20) The icon pack in use draws an app's icon: its picture fills the
--- icon (the built-in emoji and colour are hidden under it). With Standard, or a pack with no picture
--- for the app, the built-in icon shows as before (IconPackApp.image is nil).
+-- icon (the built-in emoji and colour are hidden under it). An app
+-- with no picture keeps its built-in icon (IconPackApp.image is nil).
 local function packPicture(icon: GuiObject, image: string?, radius: number)
 	local pic = icon:FindFirstChild("Pack") :: ImageLabel?
 	if image and not pic then
@@ -899,15 +952,17 @@ local function headerIcon(app: Apps.AppDef)
 	packPicture(ui.appIcon, IconPackApp.image(app.id), 9)
 end
 
-local function openApp(id: string)
+-- The home screen (Phone/HomeScreen), made in build().
+local homeScreen: any = nil
+
+function openApp(id: string)
 	local app = Apps.get(id)
 	if not app then
 		return
 	end
 	if not Apps.isUnlocked(app, level()) then
 		showToast(`{app.name} unlocks at Level {app.unlockLevel}`)
-		local tile = ui.grid:FindFirstChild(app.id)
-		local icon = tile and tile:FindFirstChild("Icon")
+		local icon = homeScreen and homeScreen.iconOf(app.id)
 		if icon then
 			task.spawn(shake, icon)
 		end
@@ -933,6 +988,7 @@ local function openApp(id: string)
 	end
 	ui.appTitle.Text = app.name
 	headerIcon(app)
+	pageLook()
 	renderApp()
 	ui.appBody.CanvasPosition = Vector2.zero
 	local view = ui.appView
@@ -946,83 +1002,45 @@ end
 -- Home screen
 ----------------------------------------------------------------------------------------------------
 
--- An app icon. Interactive icons (the dock) are buttons; grid icons are plain labels inside a
--- tile button that also covers the name, so the whole tile is easy to tap.
-local function appIcon(app: Apps.AppDef, size: number, parent: Instance, interactive: boolean): GuiObject
-	local unlocked = Apps.isUnlocked(app, level())
-	local icon = make(if interactive then "TextButton" else "TextLabel", {
-		Name = "Icon",
-		Size = UDim2.fromOffset(size, size),
-		BackgroundColor3 = if unlocked then rgb(app.color) else C.White,
-		BackgroundTransparency = if unlocked then 0 else 0.88,
-		Text = if unlocked then app.icon else "🔒",
-		TextSize = math.floor(size * (if unlocked then 0.48 else 0.36)),
-		TextTransparency = if unlocked then 0 else 0.35,
-		Font = Theme.Fonts.Bold,
-		TextColor3 = C.White,
-		Parent = parent,
-	}, { corner(math.floor(size * 0.29)) })
-	if unlocked then
-		-- a locked app keeps its lock and dim look whatever the pack (ICON_PACKS.md)
-		packPicture(icon, IconPackApp.image(app.id), math.floor(size * 0.29))
+-- What's new by app, for the dots: level unlocks, and an app's own dot once the app is open to them.
+local function newThings(): { [string]: number }
+	local new = table.clone(unlockBadges)
+	for id in dots do
+		local app = Apps.get(id)
+		if app and Apps.isUnlocked(app, level()) then
+			new[id] = (new[id] or 0) + 1
+		end
 	end
-	badgeDot(icon, badges[app.id] or 0, unlockBadges[app.id] or 0)
-	if interactive then
-		(icon :: TextButton).Activated:Connect(function()
-			openApp(app.id)
-		end)
-	end
-	return icon
+	return new
 end
 
+-- Draws the home screen's apps as they are now: open or locked, their pictures (the icon pack in
+-- use), what's waiting and what's new.
 local function refreshHome()
-	if not ui.grid then
+	if not homeScreen then
 		return
 	end
-	for _, child in ui.grid:GetChildren() do
-		if child:IsA("GuiObject") then
-			child:Destroy()
-		end
-	end
-	for _, child in ui.dock:GetChildren() do
-		if child:IsA("GuiObject") then
-			child:Destroy()
-		end
-	end
-	local lv = level()
-	for i, app in Apps.LIST do
-		local cell = make("TextButton", {
-			Name = app.id,
-			LayoutOrder = i,
-			BackgroundTransparency = 1,
-			Text = "",
-			Parent = ui.grid,
+	local lv, new = level(), newThings()
+	local apps = {}
+	for _, app in Apps.LIST do
+		table.insert(apps, {
+			id = app.id,
+			name = app.name,
+			emoji = app.icon,
+			color = app.color,
+			image = IconPackApp.image(app.id),
+			level = app.unlockLevel,
+			unlocked = Apps.isUnlocked(app, lv),
+			dock = app.dock == true,
+			waiting = badges[app.id] or 0,
+			new = new[app.id] or 0,
 		})
-		cell.Activated:Connect(function()
-			openApp(app.id)
-		end)
-		local icon = appIcon(app, 52, cell, false)
-		icon.AnchorPoint = Vector2.new(0.5, 0)
-		icon.Position = UDim2.fromScale(0.5, 0)
-		text({
-			Position = UDim2.fromOffset(-4, 56),
-			Size = UDim2.new(1, 8, 0, 28),
-			Text = Apps.label(app, lv),
-			TextSize = 12,
-			Font = Theme.Fonts.Medium,
-			TextTransparency = if Apps.isUnlocked(app, lv) then 0 else 0.45,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			Parent = cell,
-		})
-		if app.dock then
-			local d = appIcon(app, 46, ui.dock, true)
-			d.LayoutOrder = i
-		end
 	end
+	homeScreen.draw(apps)
 	-- The touch-screen phone button: everything waiting across the apps as one number ("9+" above
 	-- nine), or a dot when only something new is unlocked (P12.2 decision 5, Phone/Badges).
 	if ui.buttonBadge then
-		local kind, label = Badges.total(badges, unlockBadges)
+		local kind, label = Badges.total(badges, newThings())
 		local dot = kind == "Dot"
 		ui.buttonBadge.Visible = kind ~= "None"
 		ui.buttonBadge.Size = UDim2.fromOffset(if dot then 12 else 22, if dot then 12 else 22)
@@ -1031,11 +1049,14 @@ local function refreshHome()
 end
 
 local function refreshWidget()
-	if not ui.widgetCash then
-		return
+	if homeScreen then
+		local cash = player:GetAttribute("Cash") or 0
+		homeScreen.setWallet(
+			Format.cash(cash),
+			`Level {level()} · {Format.count(stars())} ★`,
+			Shelf.shortCash(cash, Format.cash)
+		)
 	end
-	ui.widgetCash.Text = Format.cash(player:GetAttribute("Cash") or 0)
-	ui.widgetInfo.Text = `Level {level()}  ·  {stars()} ★`
 end
 
 local function refreshClock()
@@ -1046,9 +1067,9 @@ local function refreshClock()
 	for _, l in clockLabels do
 		l.Text = t
 	end
-	if ui.bigClock then
-		ui.bigClock.Text = t
-		ui.date.Text = `{WEEKDAYS[now.wday]}  ·  Maplewood  ·  ☀ 72°`
+	if homeScreen then
+		local day = `{WEEKDAYS[now.wday]} · {Places.nameOf(Districts, here())}`
+		homeScreen.setClock(t, `{day} · 72°`, day)
 	end
 end
 
@@ -1271,7 +1292,8 @@ local function showCall(call: CallInfo)
 		photo.Visible = false
 	end
 	ui.callName.Text = npc.displayName
-	ui.callPlace.Text = `📍 {npc.place}`
+	local home = Places.nameOf(Districts, Districts.districtOf(npc.district))
+	ui.callPlace.Text = `📍 {Places.line(npc.place, home)}`
 	ui.callQuote.Text = `“{if type(call.line) == "string" then call.line else ""}”`
 	-- (A group dog walk: how many dogs, and the pay, XP and time for that many.)
 	local dogs = if call.pack then #call.pack else nil
@@ -1625,7 +1647,8 @@ layoutCall = function(wide: boolean)
 		ui.callPlace.Font,
 		Vector2.new(math.max(placeWidth, 40), 1000)
 	).Y
-	local placeExtra = if placeHeight > 20 then 16 else 0
+	-- (T&L, 2026-12-23) with the district, the bigger sideways phone can need a third line
+	local placeExtra = if placeHeight > 20 then math.max(16, math.ceil(placeHeight) - 16) else 0
 	local bottom = if wide then -30 elseif state.h < 560 then -26 else -40
 	if wide then
 		ui.callLabel.Position = UDim2.fromOffset(0, 44)
@@ -1797,118 +1820,10 @@ local function build()
 		}),
 	})
 	ui.homeStatus = statusBar(home, C.White)
-	ui.bigClock = text({
-		Name = "Clock",
-		Position = UDim2.fromOffset(0, 44),
-		Size = UDim2.new(1, 0, 0, 62),
-		Text = "",
-		Font = Theme.Fonts.Regular,
-		TextSize = 56,
-		Parent = home,
-	})
-	ui.date = text({
-		Name = "Date",
-		Position = UDim2.fromOffset(0, 106),
-		Size = UDim2.new(1, 0, 0, 18),
-		Text = "",
-		Font = Theme.Fonts.Medium,
-		TextSize = 13,
-		TextTransparency = 0.15,
-		Parent = home,
-	})
-
-	-- Bank widget
-	local widget = make("TextButton", {
-		Name = "BankWidget",
-		Position = UDim2.fromOffset(18, 140),
-		Size = UDim2.new(1, -36, 0, 76),
-		BackgroundColor3 = C.White,
-		BackgroundTransparency = 0.88,
-		AutoButtonColor = false,
-		Text = "",
-		Parent = home,
-	}, { corner(18) })
-	text({
-		Position = UDim2.fromOffset(14, 9),
-		Size = UDim2.new(1, -28, 0, 14),
-		Text = "WALLET",
-		TextSize = 12,
-		TextTransparency = 0.25,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = widget,
-	})
-	ui.widgetCash = text({
-		Position = UDim2.fromOffset(14, 24),
-		Size = UDim2.new(1, -28, 0, 30),
-		Text = "$0",
-		TextColor3 = C.Gold,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 26,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = widget,
-	})
-	ui.widgetInfo = text({
-		Position = UDim2.fromOffset(14, 54),
-		Size = UDim2.new(1, -28, 0, 14),
-		Text = "",
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		TextTransparency = 0.2,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = widget,
-	})
-	ui.widget = widget
-	widget.Activated:Connect(function()
-		openApp("Bank")
-	end)
-
-	-- App grid: 4 columns (7B: as many as fit across the expanded phone, which scrolls it). Placed
-	-- by fit(); padded so the badges on the edge icons aren't clipped.
-	ui.grid = make("ScrollingFrame", {
-		Name = "Apps",
-		Position = UDim2.fromOffset(8, 226),
-		Size = UDim2.new(1, -16, 0, 288),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = C.White,
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollingDirection = Enum.ScrollingDirection.Y,
-		Parent = home,
-	}, {
-		make("UIPadding", {
-			PaddingTop = UDim.new(0, 8),
-			PaddingLeft = UDim.new(0, 4),
-			PaddingRight = UDim.new(0, 4),
-		}),
-		make("UIGridLayout", {
-			CellSize = UDim2.fromOffset(60, 86),
-			CellPadding = UDim2.fromOffset(4, 6),
-			FillDirectionMaxCells = 4,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
-	})
-
-	-- Dock
-	ui.dock = make("Frame", {
-		Name = "Dock",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -26),
-		Size = UDim2.new(1, -28, 0, 64),
-		BackgroundColor3 = C.White,
-		BackgroundTransparency = 0.86,
-		Parent = home,
-	}, {
-		corner(24),
-		make("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			VerticalAlignment = Enum.VerticalAlignment.Center,
-			Padding = UDim.new(0, 14),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
+	-- The clock, the Wallet card, the apps and the dock.
+	homeScreen = HomeScreen.new(KitModule.new(nil, {}), home, {
+		open = openApp,
+		track = IconPackApp.watch,
 	})
 	ui.homeBarHome = homeBar(home, C.White, function()
 		setOpen(false)
@@ -1925,6 +1840,13 @@ local function build()
 		Parent = screen,
 	})
 	ui.appView = appView
+	ui.pageGradient = make("UIGradient", {
+		Name = "CharcoalPage",
+		Rotation = 90,
+		Color = ColorSequence.new(rgb(PhoneTokens.COLORS.Charcoal), rgb(PhoneTokens.COLORS.CharcoalDeep)),
+		Enabled = false,
+		Parent = appView,
+	})
 	-- (7B) the expanded sideways phone's rail: back, the app, and Smaller, home and close at its foot
 	ui.rail = make("Frame", {
 		Name = "Rail",
@@ -1958,15 +1880,31 @@ local function build()
 		Parent = appView,
 	})
 	ui.back = back
-	back.Activated:Connect(function()
-		-- The open app goes back a screen if it can (Shopping's product to its catalog, a Grind
-		-- Line customer to the list); at its first screen the phone goes home.
-		if shell:back() then
-			renderApp()
-		else
-			goHome()
-		end
-	end)
+	-- (a charcoal page names where "‹" goes, and the name is a button too)
+	ui.backLabel = make("TextButton", {
+		Name = "BackLabel",
+		Position = UDim2.fromOffset(40, 37),
+		Size = UDim2.fromOffset(0, 44),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Text = "Home",
+		TextColor3 = rgb(PhoneTokens.COLORS.AccentOnDark),
+		Font = Theme.Fonts.Bold,
+		TextSize = 15,
+		Visible = false,
+		Parent = appView,
+	})
+	for _, button in { back, ui.backLabel } do
+		button.Activated:Connect(function()
+			-- The open app goes back a screen if it can (Shopping's product to its catalog, a Grind
+			-- Line customer to the list); at its first screen the phone goes home.
+			if shell:back() then
+				renderApp()
+			else
+				goHome()
+			end
+		end)
+	end
 	ui.appIcon = text({
 		Name = "AppIcon",
 		Position = UDim2.fromOffset(44, 44),
@@ -1987,6 +1925,34 @@ local function build()
 		TextSize = 22,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = appView,
+	})
+	ui.cashPill = make("Frame", {
+		Name = "Cash",
+		Size = UDim2.fromOffset(0, 26),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = rgb(PhoneTokens.COLORS.CardDark),
+		Visible = false,
+		Parent = appView,
+	}, {
+		corner(13),
+		make("UIStroke", { Color = rgb(PhoneTokens.COLORS.DividerDark) }),
+		make("UIPadding", { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 10) }),
+		make("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 5),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	Glyphs.draw(walletKit, ui.cashPill, "Wallet", 14, PhoneTokens.COLORS.AccentOnDark)
+	text({
+		Name = "Amount",
+		LayoutOrder = 2,
+		Size = UDim2.fromOffset(0, 26),
+		AutomaticSize = Enum.AutomaticSize.X,
+		TextColor3 = rgb(PhoneTokens.COLORS.InkOnDark),
+		TextSize = 13,
+		Parent = ui.cashPill,
 	})
 	ui.appBody = make("ScrollingFrame", {
 		Name = "Body",
@@ -2048,9 +2014,13 @@ local function build()
 			Parent = ui.closeButton,
 		}, { corner(2) })
 	end
-	ui.rotateButton = controlButton("Rotate", 40, "🔄", function()
+	ui.rotateButton = controlButton("Rotate", 40, "", function()
 		setRotate(not state.rotate, true)
 	end)
+	local turn = Glyphs.draw(KitModule.new(nil, {}), ui.rotateButton, "Rotate", 18, PhoneTokens.COLORS.White)
+	turn.AnchorPoint = Vector2.new(0.5, 0.5)
+	turn.Position = UDim2.fromScale(0.5, 0.5)
+	turn.ZIndex = 3
 	ui.rotateSlash = make("Frame", { -- crossed out while rotation is off
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -2072,6 +2042,13 @@ local function build()
 			ZIndex = 3,
 			Parent = ui.homeButton,
 		}, { corner(2) })
+	end
+
+	-- (on a charcoal page the navy ones would be lost: a lighter grey, as in the approved picture)
+	ui.paintControls = function(dark: boolean)
+		for _, button in { ui.closeButton, ui.rotateButton, ui.sizeButton, ui.homeButton } do
+			button.BackgroundColor3 = if dark then rgb(PhoneTokens.COLORS.RaisedDark) else C.Navy
+		end
 	end
 
 	-- Toast for messages like "Messages unlocks at Level 5"
@@ -2352,17 +2329,18 @@ end
 
 -- (7B) The full-screen phone's buttons (close, rotation, Smaller, home) and, beside the sideways
 -- phone, its "Bigger phone" and rotation chips. Where they go depends on the layout and on whether
--- an app is open (the expanded phone's rail, or under its Bank widget).
+-- an app is open (the expanded phone's rail, or under its Wallet card).
 placeControls = function()
 	if not ui.closeButton then
 		return
 	end
 	local L = state.layout
 	local w, h = L.w, L.h
-	local function put(button: GuiObject, x: number?, y: number?)
+	local function put(button: GuiObject, x: number?, y: number?, width: number?)
 		button.Visible = x ~= nil
 		if x and y then
 			button.Position = UDim2.fromOffset(x, y)
+			button.Size = UDim2.fromOffset(width or 40, 40)
 		end
 	end
 	if L.kind == "Portrait" then
@@ -2373,15 +2351,18 @@ placeControls = function()
 		put(ui.homeButton)
 	elseif L.kind == "Expanded" and state.appId then
 		-- the foot of the rail
-		put(ui.sizeButton, 6, h - 90)
+		put(ui.sizeButton, 6, h - 90, 84)
 		put(ui.homeButton, 6, h - 46)
 		put(ui.closeButton, 50, h - 46)
 		put(ui.rotateButton)
 	elseif L.kind == "Expanded" then
-		-- under the Bank widget
-		put(ui.sizeButton, 12, h - 90)
-		put(ui.rotateButton, 12, h - 46)
-		put(ui.closeButton, 56, h - 46)
+		-- under the Wallet card, as wide as it is
+		local left = HomeScreen.INSET
+		local across = HomeScreen.RAIL - left * 2
+		local half = (across - 8) // 2
+		put(ui.sizeButton, left, h - 90, across)
+		put(ui.rotateButton, left, h - 46, half)
+		put(ui.closeButton, left + half + 8, h - 46, half)
 		put(ui.homeButton)
 	else
 		put(ui.rotateButton)
@@ -2472,36 +2453,14 @@ local function fit()
 	end
 	local sw, sh = L.w - bezel * 2, L.h - bezel * 2
 
-	-- Home screen. The short phones (sideways, or a short upright one) drop the big clock and date
-	-- (the time stays in the status bar) and move up. The expanded phone puts the Bank widget on
-	-- the left and the apps beside it, as many across as fit, scrolling.
-	ui.bigClock.Visible = not L.compact
-	ui.date.Visible = not L.compact
-	local gridLayout = ui.grid:FindFirstChildOfClass("UIGridLayout") :: UIGridLayout
-	if expanded then
-		ui.widget.Position = UDim2.fromOffset(12, 44)
-		ui.widget.Size = UDim2.fromOffset(130, 66)
-		ui.widgetCash.TextSize = 22
-		ui.grid.Position = UDim2.fromOffset(146, 32)
-		ui.grid.Size = UDim2.new(1, -154, 1, -38)
-		gridLayout.FillDirectionMaxCells = PhoneLayout.columns(sw - 162, 58, 2)
-		gridLayout.CellSize = UDim2.fromOffset(58, 80)
-		gridLayout.CellPadding = UDim2.fromOffset(2, 4)
-	else
-		local top = if L.compact then 128 else 234
-		ui.widget.Position = UDim2.fromOffset(18, if L.compact then 44 else 140)
-		ui.widget.Size = UDim2.new(1, -36, 0, 76)
-		ui.widgetCash.TextSize = 26
-		-- (an upright phone's grid fills down to the dock; the others keep today's 280)
-		local height = if L.kind == "Portrait" then sh - top - 92 else 280
-		ui.grid.Position = UDim2.fromOffset(8, top - 8)
-		ui.grid.Size = UDim2.new(1, -16, 0, height + 8)
-		gridLayout.FillDirectionMaxCells = 4
-		gridLayout.CellSize =
-			UDim2.fromOffset(math.min(60, math.floor((sw - 36) / 4)), if L.compact then 80 else 86)
-		gridLayout.CellPadding = UDim2.fromOffset(4, if L.compact then 2 else 6)
-	end
-	ui.dock.Visible = not expanded
+	-- Home screen (Phone/HomeScreen). The short phones (sideways, or a short upright one) drop the big
+	-- clock and date; the time stays in the status bar. The expanded phone has a rail with the clock and
+	-- the Wallet card on the left, all the apps beside it and no dock.
+	homeScreen.place({ expanded = expanded, compact = L.compact, width = sw, height = sh })
+	ui.homeStatus.Time.Visible = not expanded -- (the rail has the clock)
+	ui.homeStatus.RingMode.Position = if expanded
+		then UDim2.fromOffset(HomeScreen.RAIL, -1)
+		else UDim2.fromOffset(56, 2)
 	ui.homeBarHome.Visible = not expanded
 
 	-- App screens: a header on top, or the expanded phone's rail down the left.
@@ -2525,6 +2484,7 @@ local function fit()
 		ui.appBody.Position = UDim2.fromOffset(0, 86)
 		ui.appBody.Size = UDim2.new(1, 0, 1, -112)
 	end
+	pageLook()
 	layoutCall(expanded)
 
 	-- Where the phone sits, and its scale.
@@ -2675,13 +2635,13 @@ function PhoneController.SetUnlockBadges(counts: { [string]: number })
 			unlockBadges[appId] = n
 		end
 	end
+	ShopApps.setUnseen(unlockBadges.Shopping or 0, unlockBadges.Home or 0)
 	refreshHome()
 end
 
 function PhoneController.Start()
 	build()
-	-- (P12.2 step 1) The apps PhoneController still draws itself: the Wallet (until step 5), Maps
-	-- and Contacts.
+	-- (P12.2 step 1) The apps PhoneController still draws itself: the Wallet, Maps and Contacts.
 	for appId, screen in APP_SCREENS do
 		shell:add({ id = appId, draw = screen })
 	end
@@ -2696,6 +2656,10 @@ function PhoneController.Start()
 		showToast = showToast,
 		renderApp = renderApp,
 		stars = stars,
+		level = level,
+		districtName = function(): string
+			return Places.nameOf(Districts, here())
+		end,
 		markCallsSeen = markCallsSeen,
 		calls = function()
 			return calls
@@ -2708,8 +2672,15 @@ function PhoneController.Start()
 		end,
 	})
 	shell:add(GrindLineApp.app)
+	-- The open app's width in design px.
+	local function appWidth(): number
+		local L = state.layout
+		return L.w - (if L.full then 0 else BEZEL * 2) - (if L.kind == "Expanded" then RAIL else 0) - 28
+	end
 	-- Shopping and Inventory (Milestone 5.2) live in their own module and draw with these helpers.
 	ShopApps.init({
+		width = appWidth,
+		setBack = setBack,
 		make = make,
 		text = text,
 		corner = corner,
@@ -2776,6 +2747,63 @@ function PhoneController.Start()
 			openApp("Contacts")
 			PeopleApp.showPeople()
 			renderApp()
+		end,
+		-- (Medals, approved by Julie 2026-12-22) the open app's width in design px; is the phone up,
+		-- and a redraw that waits until it is; the dot on the app's icon; and the medal notice's
+		-- "See it", which isn't offered while the player drives, rides or gets a call
+		width = appWidth,
+		-- (the charcoal page, 2026-12-23) the app's icon for the page's own header, as the home screen
+		-- draws it; what "‹" goes back to; and is this the sideways rail, which has the icon and name
+		drawIcon = function(parent: Instance, size: number): GuiObject
+			local app = Apps.get("Community") :: Apps.AppDef
+			local radius = math.floor(size * 0.29)
+			local icon = text({
+				Name = "AppIcon",
+				Size = UDim2.fromOffset(size, size),
+				BackgroundTransparency = 0,
+				BackgroundColor3 = rgb(app.color),
+				Text = app.icon,
+				TextSize = math.floor(size * 0.48),
+				Parent = parent,
+			})
+			corner(radius).Parent = icon
+			packPicture(icon, IconPackApp.image(app.id), radius)
+			return icon
+		end,
+		setBack = setBack,
+		hasRail = function(): boolean
+			return state.layout.kind == "Expanded"
+		end,
+		isUp = function(): boolean
+			return state.open
+		end,
+		renderWhenUp = function()
+			if state.open then
+				renderApp()
+			else
+				state.stale = true
+			end
+		end,
+		setDot = function(on: boolean)
+			dots.Community = if on then true else nil
+			refreshHome()
+		end,
+		openMedal = function(id: string?)
+			setOpen(true)
+			openApp("Community")
+			if state.appId == "Community" then
+				CommunityApp.showMedal(id)
+				renderApp()
+			end
+		end,
+		canOpenMedal = function(): boolean
+			local app = Apps.get("Community")
+			return app ~= nil
+				and Apps.isUnlocked(app, level())
+				and not driving()
+				and player:GetAttribute("Riding") ~= true -- (on a bike; driving() is vehicles)
+				and ring.id == nil
+				and calls.ringing == nil
 		end,
 	})
 	for appId in CommunityApp.screens do
@@ -2908,8 +2936,8 @@ function PhoneController.Start()
 		make = make,
 		text = text,
 		corner = corner,
-		card = card,
-		sectionTitle = sectionTitle,
+		card = ShopApps.studioCard,
+		sectionTitle = ShopApps.studioTitle,
 		showToast = showToast,
 		renderApp = renderApp,
 		appId = function()
@@ -2936,6 +2964,9 @@ function PhoneController.Start()
 		local open = if state.appId then Apps.get(state.appId) else nil
 		if open then
 			headerIcon(open)
+			if onDarkPage() then
+				renderApp() -- (its page draws the icon itself)
+			end
 		end
 	end)
 	refreshHome()
@@ -3122,15 +3153,8 @@ function PhoneController.Start()
 		while true do
 			refreshClock()
 			ticks += 1
-			-- Keep "5 min ago" on Bank payments and recent calls current while the app is on screen.
-			if
-				ticks % 30 == 0
-				and state.open
-				and (
-					state.appId == "Bank" and #payments > 0
-					or state.appId == "GrindLine" and #calls.recent > 0
-				)
-			then
+			-- Keep "5 min ago" on recent calls current while the app is on screen.
+			if ticks % 30 == 0 and state.open and state.appId == "GrindLine" and #calls.recent > 0 then
 				renderApp()
 			end
 			task.wait(1)

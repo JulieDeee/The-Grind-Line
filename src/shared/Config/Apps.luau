@@ -40,8 +40,10 @@ local LIST: { AppDef } = {
 		dock = true,
 	},
 	-- Unlock levels approved 2026-12-11 (docs/gameplay/MILESTONE_5_PLAN.md). Shopping and Inventory
-	-- get their screens in Milestone 5.2, Community in 5A, the Garage in Milestone 6.3.
-	{ id = "Shopping", name = "Shopping", icon = "🛒", color = { 236, 72, 153 }, unlockLevel = 2 },
+	-- get their screens in Milestone 5.2, Community in 5A, the Garage in Milestone 6.3. Shopping is
+	-- open from Level 1 since P12.2 (approved 2026-12-18): Phone Studio's icon packs first, and each
+	-- category once one of its products is reached.
+	{ id = "Shopping", name = "Shopping", icon = "🛒", color = { 47, 99, 240 }, unlockLevel = 1 },
 	{ id = "Inventory", name = "Inventory", icon = "🧰", color = { 217, 119, 6 }, unlockLevel = 2 },
 	-- Home (Milestone 7.2): your home, its furniture and decorations, your properties. Warm brown.
 	{ id = "Home", name = "Home", icon = "🏠", color = { 146, 64, 14 }, unlockLevel = 2 },
@@ -75,7 +77,7 @@ local LIST: { AppDef } = {
 -- level-up card. The id, its saves and every link to it stay: opening one opens its host there.
 local HOSTED: { AppDef } = {
 	-- Wallpapers (2026-12-13, Config/Wallpapers): pick, buy and use phone wallpapers. Since
-	-- 2026-12-21 in Shopping › Phone Studio, from the same level as Shopping (Julie: "start
+	-- 2026-12-21 in Shopping › Phone Studio, from Level 2 (Julie: "start
 	-- wallpaper at level 2 so we can get rid of the app and move it all over to shopping"). Every
 	-- phone shows the default wallpaper before then, and a wallpaper already picked stays on.
 	{

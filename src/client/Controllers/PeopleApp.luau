@@ -14,20 +14,26 @@ local StarterGui = game:GetService("StarterGui")
 local Workspace = game:GetService("Workspace")
 
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Qualifications = require(ReplicatedStorage.Shared.Config.Qualifications)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Invites = require(ReplicatedStorage.Shared.Util.Invites)
+local MedalView = require(ReplicatedStorage.Shared.Util.MedalView)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local EventController = require(script.Parent.EventController)
+local Medal = require(script.Parent.Medal)
 local SocialController = require(script.Parent.SocialController)
+local AchievementsView = require(script.Parent.Parent.Phone.AchievementsView)
+local KitModule = require(script.Parent.Parent.Phone.Kit)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
 
-local VIOLET = Color3.fromRGB(109, 40, 217) -- the Contacts app's own colour
+local VIOLET_RGB = { 109, 40, 217 } -- the Contacts app's own colour
+local VIOLET = Color3.fromRGB(VIOLET_RGB[1], VIOLET_RGB[2], VIOLET_RGB[3])
 local VIOLET_LIGHT = Color3.fromRGB(237, 233, 254)
 local INK_MUTED = Color3.fromRGB(81, 98, 122)
 local TOUCH = 44
@@ -38,6 +44,9 @@ type Tab = "Customers" | "People"
 local ctx: { [string]: any } = {}
 local tab: Tab = "Customers"
 local viewing: number? = nil -- the user id whose profile is open
+-- On that profile: the medal looked at, and whether all their medals are listed.
+local medal: string? = nil
+local allMedals = false
 local people: { { [string]: any } }? = nil -- the server's list (nil: not asked yet)
 local loadingPeople = false
 local profiles: { [number]: any } = {} -- user id -> card (false: couldn't be shown)
@@ -212,6 +221,7 @@ end
 
 local function openProfile(userId: number)
 	viewing = userId
+	medal, allMedals = nil, false
 	profiles[userId] = nil -- always fresh
 	loadProfile(userId)
 	ctx.renderApp()
@@ -459,8 +469,91 @@ local function sinceText(since: number): string
 	return `{months[d.month]} {d.year}`
 end
 
+-- Their medals: the three on the card, "See all" and a medal's own page (Julie, 2026-12-22). Only
+-- what the server puts on the card is here: which medals, never their dates or progress.
+local medalDeps: AchievementsView.Deps? = nil
+local function depsOf(): AchievementsView.Deps
+	if not medalDeps then
+		medalDeps = {
+			kit = KitModule.new(nil, { accent = VIOLET_RGB }),
+			achievements = Achievements,
+			districts = MedalView.districtNames(Districts :: any),
+			medal = Medal.new,
+			date = function()
+				return ""
+			end,
+		}
+	end
+	return medalDeps :: AchievementsView.Deps
+end
+
+local function look(id: string?, all: boolean)
+	medal, allMedals = id, all
+	ctx.renderApp()
+	ctx.scrollTop()
+end
+
+-- The three medals they picked, or their three rarest (an older server's card has no picks).
+local function shownMedals(achievements: { [string]: any }): { string }
+	if type(achievements.shown) == "table" then
+		return achievements.shown
+	end
+	local owned = {}
+	for _, id in achievements.earned do
+		owned[id] = { at = 0 }
+	end
+	return MedalView.best(Achievements.LIST :: any, owned, MedalView.CARD_MAX)
+end
+
+local function medalCase(body: Instance, order: number, achievements: { [string]: any })
+	AchievementsView.case(body, order, depsOf(), {
+		shown = shownMedals(achievements),
+		earned = #achievements.earned,
+		total = achievements.total,
+	}, {
+		open = function(id: string)
+			look(id, false)
+		end,
+		seeAll = function()
+			look(nil, true)
+		end,
+	})
+end
+
+-- A medal's page, or the list of all of them, in place of the profile.
+local function medalPages(body: Instance, card: { [string]: any }, mine: boolean)
+	local id, all = medal, allMedals
+	if id then
+		button(body, 1, if all then "‹  All medals" else `‹  {card.displayName}`, "quiet", function()
+			look(nil, all)
+		end)
+		AchievementsView.publicPage(
+			body,
+			2,
+			depsOf(),
+			id,
+			if mine
+				then "Other players don't see your dates or progress."
+				else "Their dates and progress are private."
+		)
+		return
+	end
+	button(body, 1, `‹  {card.displayName}`, "quiet", function()
+		look(nil, false)
+	end)
+	ctx.sectionTitle(body, 2, `Medals  ·  {#card.achievements.earned} of {card.achievements.total}`)
+	AchievementsView.earnedList(body, 3, depsOf(), card.achievements.earned, nil, function(pick: string)
+		look(pick, true)
+	end)
+end
+
 local function profilePage(body: Instance, userId: number)
 	local mine = userId == player.UserId
+	local open = profiles[userId]
+	if open and (medal or allMedals) then
+		medalPages(body, open, mine)
+		return
+	end
 	button(body, 1, if mine then "‹  Back" else "‹  People", "quiet", function()
 		viewing = nil
 		PeopleApp.refresh()
@@ -524,6 +617,8 @@ local function profilePage(body: Instance, userId: number)
 		end
 	end
 
+	medalCase(body, 9, card.achievements)
+
 	-- the career
 	ctx.sectionTitle(body, 10, "Career")
 	local career = column(body, 11, 6)
@@ -575,26 +670,9 @@ local function profilePage(body: Instance, userId: number)
 	local community = column(body, 21, 6)
 	stat(community, 1, "Fitness level", tostring(card.fitness.level))
 	stat(community, 2, "Running Club runs", tostring(card.fitness.runs))
-	stat(community, 3, "Achievements", `{#card.achievements.earned} of {card.achievements.total}`)
 	local weeks = tonumber(card.career.weeklyGoals) or 0
 	if weeks > 0 then
 		stat(community, 5, "Weekly goals", `🎯 {weeks} {if weeks == 1 then "week" else "weeks"} completed`)
-	end
-	local medals = {}
-	for _, id in card.achievements.earned do
-		local a = Achievements.byId[id]
-		if a and #medals < 6 then
-			table.insert(medals, `{a.icon or "🏅"} {a.name}`)
-		end
-	end
-	if #medals > 0 then
-		label({
-			LayoutOrder = 4,
-			Text = table.concat(medals, "\n"),
-			Font = Theme.Fonts.Medium,
-			TextSize = 13,
-			Parent = community,
-		})
 	end
 
 	ctx.sectionTitle(body, 30, "Lifestyle")

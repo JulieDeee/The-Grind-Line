@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<!-- One Standard app icon at 512 x 512 on a transparent page, for Render-StandardIcons.ps1.
+     The app's name comes after the # in the address (standard-icon.html#Wallet). -->
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}svg{display:block}</style>
+<script src="standard-icons.js"></script></head>
+<body><div id="icon"></div>
+<script>document.getElementById('icon').innerHTML = window.icon(decodeURIComponent(location.hash.slice(1)), 512);</script>
+</body></html>

@@ -26,7 +26,7 @@ Tokens.COLORS = {
 	Gold = { 245, 184, 61 }, -- level, XP, premium tags
 	Danger = { 239, 68, 68 }, -- Decline, errors, Quit
 	White = { 255, 255, 255 },
-	-- The charcoal pages (Shopping and Phone Studio), from the approved Shopping design (2026-12-18).
+	-- The charcoal pages (Community, Shopping and Phone Studio), from the approved Shopping design (2026-12-18).
 	Charcoal = { 27, 28, 33 }, -- #1B1C21
 	CharcoalDeep = { 18, 19, 22 }, -- #121316, the bottom of the page
 	CardDark = { 31, 33, 38 },
@@ -35,9 +35,26 @@ Tokens.COLORS = {
 	DividerDark = { 46, 48, 55 },
 	AccentOnDark = { 122, 162, 255 }, -- #7AA2FF, links and selected tabs on charcoal
 	NewDot = { 59, 116, 255 }, -- #3B74FF
+	-- (Community on charcoal, approved by Julie 2026-12-23)
+	RoyalBlue = { 47, 99, 240 }, -- #2F63F0, buttons and switches on charcoal
+	RaisedDark = { 51, 54, 62 }, -- #33363E, the selected tab and a bar's empty part
+	MoneyOnDark = { 111, 227, 169 }, -- #6FE3A9, "Done" on charcoal
+	-- (The home screen and the Wallet, approved by Julie 2026-12-20)
+	MoneyInk = { 5, 150, 105 }, -- #059669, money in on a light card
+	LockedIcon = { 200, 200, 206 }, -- greys a locked app's picture a little
+	-- (Shopping on charcoal, approved by Julie 2026-12-18 and 2026-12-19)
+	BannerLight = { 74, 134, 247 }, -- #4A86F7 to #2457D6 to #1A3AA6, the new-products banner
+	BannerMid = { 36, 87, 214 },
+	BannerDeep = { 26, 58, 166 },
+	BannerInk = { 219, 231, 255 }, -- #DBE7FF, its small print
+	ShelfLight = { 59, 62, 71 }, -- #3B3E47 to #24262B, behind a product's picture
+	ShelfDeep = { 36, 38, 43 },
+	PriceOwned = { 111, 117, 130 }, -- #6F7582, the price of something already owned
+	OwnedInk = { 155, 184, 255 }, -- #9BB8FF, "Owned" on charcoal
+	Shade = { 12, 13, 16 }, -- words over a picture sit on this, see-through
 }
 
--- A page's colours. "Light" is every app; "Dark" is Shopping and Phone Studio.
+-- A page's colours. "Light" is most apps; "Dark" is Community, Shopping and Phone Studio.
 export type Surface = {
 	page: RGB,
 	pageBottom: RGB,
@@ -101,7 +118,11 @@ end
 export type TextStyle = { size: number, font: string }
 
 Tokens.TEXT = {
-	Hero = { size = 34, font = "BuilderSansExtraBold" } :: TextStyle, -- home clock, Wallet balance
+	Clock = { size = 44, font = "BuilderSansBold" } :: TextStyle, -- the home screen's clock
+	Balance = { size = 40, font = "BuilderSansExtraBold" } :: TextStyle, -- the Wallet's balance
+	Hero = { size = 34, font = "BuilderSansExtraBold" } :: TextStyle, -- the biggest number on a card
+	Cash = { size = 28, font = "BuilderSansBold" } :: TextStyle, -- the home screen's Wallet card
+	Page = { size = 26, font = "BuilderSansBold" } :: TextStyle, -- a Shopping category's name
 	Display = { size = 22, font = "BuilderSansBold" } :: TextStyle, -- an app's name in its header
 	Heading = { size = 18, font = "BuilderSansBold" } :: TextStyle, -- section titles
 	Title = { size = 15, font = "BuilderSansBold" } :: TextStyle, -- card and row titles
@@ -109,7 +130,17 @@ Tokens.TEXT = {
 	Min = { size = 12, font = "BuilderSansMedium" } :: TextStyle, -- captions, tags, small print
 }
 
-export type TextName = "Hero" | "Display" | "Heading" | "Title" | "Body" | "Min"
+export type TextName =
+	"Clock"
+	| "Balance"
+	| "Hero"
+	| "Cash"
+	| "Page"
+	| "Display"
+	| "Heading"
+	| "Title"
+	| "Body"
+	| "Min"
 
 -- Gaps in design px.
 Tokens.SPACE = { XS = 4, S = 8, M = 12, L = 16, XL = 24 }
@@ -118,7 +149,7 @@ Tokens.BETWEEN_CARDS = 12
 Tokens.INSIDE_CARD = 14
 
 -- Corner radii in design px (a pill is fully round).
-Tokens.CORNER = { Button = 12, Tile = 12, Card = 16, Sheet = 16 }
+Tokens.CORNER = { Button = 12, Tile = 12, Card = 16, Sheet = 16, Dock = 26 }
 
 -- Touch: every tap target is at least this big, with this much between targets; an icon button
 -- keeps the full target around a smaller icon.
