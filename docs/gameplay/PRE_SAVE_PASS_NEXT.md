@@ -814,3 +814,46 @@ The three rounds without a tip came in over the target time (85% quality) becaus
 **Still to see:** serving's plate marks after Gameplay's 350dde1 (WorkController). It puts the marks on the table tops (3.42), not the grass. It isn't in Studio yet. QA sees it in one short Play once Gameplay has applied it. The server's plate spots are already at 3.42, so only the marks drawn on screen change.
 
 **From QA, Level 12's six, the two window jobs and the two cage gates can go in the next save.** Serving's marks wait for that short Play.
+
+## 14. The next Studio turn's code checks (main 81a31c7, after version 121): PASS, with one XP question for Gameplay
+
+**What's in it since b4e0e00:**
+- the new phone (372503a) with the card medals' server side (a11333a) and MedalView (9b6a075);
+- the run notices and the Westbridge banner (53a40aa, 9ecc71b);
+- serving's plate marks on the table tops (350dde1);
+- Level 12's nine with their added work (2590422);
+- Level 11's ready ten, the two $700 tools and the ten bicycle deliveries, all pending (d3f854c, f8cf221, e65fda9);
+- the Known Around Westbridge medal (59433b2).
+
+None of it is in Studio yet. Its Studio checks are in [QA_CHECKLISTS_LEVEL11_AND_PHONE.md](QA_CHECKLISTS_LEVEL11_AND_PHONE.md).
+
+**Verified in code**, on a clean checkout of 81a31c7, so no uncommitted work in the shared folder is mixed in:
+- **Tests:** `lune run tests/run.luau`: 471 passed, 0 failed.
+- **Lint:** `selene src`: 0 errors. The 2 warnings are the old ones in Apartment and ProfessionalService.
+- **The framework tool** (`tools/pay-xp/framework.luau`):
+  - Every pay matches the framework.
+  - Every pending job is priced by the framework at its estimate. Its measured time sets the final price.
+  - The Maplewood check passes: Westbridge's lowest is 70.0 XP a minute against Maplewood's best of 61.3 (+14%).
+- **QA's call simulator on 81a31c7: 16 of 19 pass** ([call-sim/RESULTS_81A31C7.md](call-sim/RESULTS_81A31C7.md)).
+  - **W1 passes** with all 20 new jobs pending: 0 offers of one in 847,250 picks, and 0 rung.
+  - **R1, R3 and R12:** the same figures as on b4e0e00. They fail only for the count, as in sections 12 and 13, and QA's proposed figures are still with Executive Development.
+  - **Nothing live changed:** the 20 new jobs don't ring until they're measured and released.
+
+**For Gameplay: the added work's XP.** Pay is right, and nothing is wrong in the code. With their added steps, eight of Level 12's live jobs now take the framework's +10% for steps. Their XP stays at Julie's approved figures:
+
+| Jobs | XP now | The framework |
+|---|---|---|
+| Market Restock, Dry Goods Run, Shop Parcels, Hartwell Restock, Event Catering Drop, Garment Collection, Fresh Linen Delivery | 205 | 225 |
+| Kitchen Supply Run | 135 | 150 |
+
+Whether the steps factor applies to added work is Gameplay's call, at its measuring turn. The five below their call times wait for Julie's answer on pay in any case.
+
+**Prepared for the Studio turn** (QA's scratch, Play only, nothing left in Edit):
+- **The round driver**, now with:
+  - shop doors opened by their prompt;
+  - a stop command, so a cancelled job's driver doesn't keep walking;
+  - window panes worked from a stand point 2.5–5 out, not the glass.
+- **The server probe:** commands through a StringValue, since attributes refuse strings over 50 characters. It can ring, cancel, list the job's spots and read the locks for others.
+- **A frame-rate and memory reader** for Event Setup's 100 chairs at iPhone 7 size.
+- **A fit check for the phone's screens:** text that doesn't fit, buttons off screen or under 44 px, overlapping labels, any "R$".
+- **The furnished walk's stand-ins:** Residential's script plus Interior Design's flat A2 bath, toilet and basin (3b8ef52), 37 pieces.

@@ -43,20 +43,21 @@ checkpoint.
 
 ## 1. Checkpoint 1: the ready ten, the tools, the run notices, the banner, and Level 12's added work
 
-**The ten jobs** (main 25151bf; ids to be filled from Gameplay's entry when it arrives):
+**The ten jobs** (on main 81a31c7, built and pending until Gameplay measures them; pay and XP are
+the framework's at the estimates, so they change with the measured times):
 
-| # | Job | Customer and place | Pay, XP, time | Result |
+| # | Job | Estimate | Pay, XP now | Result |
 |---|---|---|---|---|
-| 1 | Travel Center #21 | Mr. Dawson | | |
-| 2 | Travel Center MR④, `TravelCenterWindows` | Mr. Dawson, the store's front | | |
-| 3 | Travel Center #22, `TravelCenterLawn` | Mr. Dawson, the Gateway corner and car-exit lawns | | |
-| 4 | Travel Center #23 A | Mr. Dawson | | |
-| 5 | Travel Center #23 B | Mr. Dawson | | |
-| 6 | Spa #26 | | | |
-| 7 | Spa #27 | | | |
-| 8 | The Spa's windows (decision 8) | | | |
-| 9 | Sawyer #10, `SawyerStoreSweep` | Mr. Sawyer, the warehouse and showroom | | |
-| 10 | Town Hall's windows, `TownHallWindows` | Mrs. Bennett, the 3 panes in reach | | |
+| 1 | `TravelCenterShopSweep`, #21 store sweep | 75 s | $155, 115 | |
+| 2 | `TravelCenterWindows`, MR④ store windows | 90 s | $190, 150 | |
+| 3 | `TravelCenterLawn`, #22 corner lawn | 90 s | $190, 135 | |
+| 4 | `TravelCenterCornerLeaves`, #23 A | 180 s | $375, 240 | |
+| 5 | `TravelCenterWalkLeaves`, #23 B | 120 s | $250, 170 | |
+| 6 | `SpaBaySweep`, #26 bay sweep | 75 s | $155, 115 | |
+| 7 | `SpaBirchLeaves`, #27 birch bed | 60 s | $125, 100 | |
+| 8 | `SpaWindows`, decision 8 | 60 s | $125, 110 | |
+| 9 | `SawyerStoreSweep`, #10 store and warehouse | 90 s | $190, 135 | |
+| 10 | `TownHallWindows`, decision 8 | 30 s | $65, 70 | |
 
 Besides section 0, for each:
 - **Lawns and sweeps:** the keep-out areas stay clean: the pickup cage, rack 1 and the drywall
@@ -124,8 +125,11 @@ For each:
 
 ## 2. Checkpoint 2: the ten bicycle deliveries
 
-From the inventory's section 9 (`gameplay/bike-deliveries`, f5b3670). Which ten are in this
-checkpoint comes from Gameplay's entry.
+The ten on main 81a31c7 (e65fda9), built and pending until measured: `ProduceOrder`,
+`KitchenIngredients`, `HardwareAutoService`, `AcademySupplies`, `ParcelEconomy`, `ParcelPremier`,
+`OfficeParcel`, `EventSupplies`, `AcademyDocuments` and `CommunityNotices`. The other five (Ms.
+Moretti's, Mrs. Chen's and Ms. Vasquez's) aren't built on main. The table keeps all 15 from the
+inventory's section 9.
 
 | # | Job | Customer | Pickup → destination | Carried as | Result |
 |---|---|---|---|---|---|
@@ -158,6 +162,12 @@ Besides section 0, for each:
 - **The customers:** Ms. Moretti, Mrs. Chen and Ms. Vasquez, at Level 11 once approved, have work
   that rings after their introduction.
 - **T&L's limit:** one Standard package a stop, at most 4 units on the bike.
+- **Julie's two questions from the inventory, still open on 81a31c7:**
+  - three rides are estimated at 45 s, under the 70 s floor (`KitchenIngredients`,
+    `AcademySupplies`, `EventSupplies`, $95 each);
+  - `ProduceOrder` (Level 11) is the same route as Level 12's `MarketRestock`.
+
+  QA checks whatever she decides. Until then, both stay as built and are reported, not failed.
 
 ## 3. Checkpoint 3: the 14 jobs behind the work-area barrier
 
