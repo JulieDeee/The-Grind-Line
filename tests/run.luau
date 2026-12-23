@@ -16288,6 +16288,73 @@ do
 	end)
 end
 
+-- Three medals on a player's card (Phone, Julie 2026-12-22): Gameplay's server side.
+test("Card medals: the picks are saved clean, the card shows them or the three best", function()
+	local MedalView = require("../src/shared/Util/MedalView")
+	local LIST = Achievements.LIST
+	-- three medals of different metals, earned at different times
+	local byRarity = {}
+	for _, a in LIST do
+		byRarity[a.rarity] = byRarity[a.rarity] or a.id
+	end
+	local ids = {}
+	for _, r in { "Bronze", "Silver", "Gold" } do
+		eq(byRarity[r] ~= nil, true, `a {r} medal to test with`)
+		table.insert(ids, byRarity[r])
+	end
+	local save = {
+		Achievements = {
+			[ids[1]] = { At = 300 },
+			[ids[2]] = { At = 200, Backfilled = true },
+			[ids[3]] = { At = 100 },
+			Gone = { At = 400 }, -- a medal since removed
+		},
+	}
+	local owned = AchievementLogic.owned(save, LIST)
+	eq(owned[ids[1]].at, 300, "owned: when")
+	eq(owned[ids[2]].backfilled, true, "owned: backfilled")
+	eq(owned.Gone, nil, "owned: only medals that still exist")
+	eq(AchievementLogic.view(save, LIST).owned[ids[3]].at, 100, "the view's owned is the same")
+	-- what SetCardMedals keeps: owned, known, once, three at most, in the player's order
+	local kept = MedalView.cleanPicks({ ids[3], "Gone", ids[3], 7, ids[1] }, LIST, owned)
+	eq(#kept == 2 and kept[1] == ids[3] and kept[2] == ids[1], true, "kept: theirs, in order")
+	eq(#MedalView.cleanPicks("everything", LIST, owned), 0, "a bad request keeps nothing")
+	-- the card: the picks, never padded; with none, the three best (rarest first)
+	save.CardMedals = { ids[1] }
+	local shown = MedalView.shown(save.CardMedals, LIST, AchievementLogic.owned(save, LIST))
+	eq(#shown == 1 and shown[1] == ids[1], true, "a player who picks one shows one")
+	save.CardMedals = nil
+	shown = MedalView.shown(save.CardMedals, LIST, AchievementLogic.owned(save, LIST))
+	eq(#shown == 3 and shown[1] == ids[3] and shown[3] == ids[1], true, "no picks: Gold, Silver, Bronze")
+	-- the public card carries the ids the server worked out, and no dates
+	local card = PublicProfile.build(save, {
+		userId = 1,
+		name = "player1",
+		displayName = "Player One",
+		level = 11,
+		fitnessLevel = 1,
+		skills = {},
+		jobs = {},
+		achievementIds = {},
+		achievementsTotal = #LIST,
+		homeName = "Maplewood",
+		summary = WorkHistory.summary,
+		shown = shown,
+	})
+	eq(card.achievements.shown, shown, "the card's three")
+	-- the server: the remote, rate-limited, saving only cleanPicks; the state's card; the public card
+	local src = fs.readFile("src/server/Services/AchievementService.luau")
+	eq(src:find('Net.func("SetCardMedals")', 1, true) ~= nil, true, "SetCardMedals answers")
+	eq(src:find("RateLimiter.new(4, 1)", 1, true) ~= nil, true, "rate-limited like GetProfile")
+	eq(src:find("data.CardMedals = if #kept > 0 then kept else nil", 1, true) ~= nil, true, "saved clean")
+	eq(src:find("view.card = MedalView.cleanPicks(", 1, true) ~= nil, true, "the state says what's picked")
+	local net = fs.readFile("src/shared/Net.luau")
+	eq(net:find('SetCardMedals = "RemoteFunction"', 1, true) ~= nil, true, "the remote exists")
+	local cards = fs.readFile("src/server/Services/PlayerCardService.luau")
+	local three = "MedalView.shown(d.CardMedals, Achievements.LIST, owned)"
+	eq(cards:find(three, 1, true) ~= nil, true, "the public card's three")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
