@@ -1,8 +1,8 @@
 --!strict
--- Shopping's category drawings (P12.2, approved by Julie 2026-12-19): studio still lifes made for the
--- game, one for each block on the landing page, and a wide one for Phone Studio while it's the only
--- block. `top` and `bottom` are the drawing's own backdrop: they fill the block until it has loaded.
--- A drawing not uploaded yet ("") shows its emoji on that backdrop.
+-- Shopping's category photos (docs/gameplay/SHOP_PICTURE_PROMPTS.md), one for each block on the
+-- landing page. Phone Studio's is also its extra-wide block's at Level 1. `top` and `bottom` fill the
+-- block until its photo has loaded. Without a photo ("") a block shows its emoji on those colors.
+-- The six go in together, so the page never mixes photos and emoji (a test checks it).
 
 type RGB = { number }
 export type Art = { image: string, emoji: string, top: RGB, bottom: RGB }
@@ -14,7 +14,6 @@ local ShopArt: { [string]: Art } = {
 	Accessory = { image = "", emoji = "🧢", top = { 214, 195, 162 }, bottom = { 141, 118, 86 } },
 	Furniture = { image = "", emoji = "🛋️", top = { 203, 163, 142 }, bottom = { 128, 89, 74 } },
 	PhoneStudio = { image = "", emoji = "📱", top = { 130, 133, 224 }, bottom = { 47, 48, 128 } },
-	PhoneStudioWide = { image = "", emoji = "📱", top = { 130, 133, 224 }, bottom = { 47, 48, 128 } },
 }
 
 return ShopArt

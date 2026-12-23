@@ -18350,6 +18350,16 @@ do
 		eq(names(p), "PhoneStudio")
 		eq(p.blocks()[1].Size.X.Scale, 1, "full width")
 		eq(p.blocks()[1].Art.Size.Y.Offset, 150, "and taller")
+		local art = p.blocks()[1].Art.Size
+		eq(`{art.X.Scale} {art.X.Offset}`, "1 0", "its photo as wide as the page")
+		-- on the biggest sideways phones it would be a thin strip: a shorter photo, its name beside it
+		local big = shopPhone(1, { width = 532 })
+		art = big.blocks()[1].Art.Size
+		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "0 345 150", "at most 2.3 times its height")
+		eq(big.blocks()[1].Names.Size.X.Offset, -357, "the name has the rest")
+		-- a small phone sideways keeps the full width, a little taller
+		art = shopPhone(1, { width = 376 }).blocks()[1].Art.Size
+		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "1 0 164")
 		eq(p.shown("Banner"), false, "nothing new to buy yet")
 		eq(p.find("More").Text.Text, "More categories appear here as you level up. The next opens at Level 2.")
 		eq(p.find("Note").Text, "Icon packs", "what's inside at this level (the wallpapers open at Level 2)")
@@ -18877,15 +18887,19 @@ do
 		end
 	end)
 
-	test("shopping: every category has its drawing's place, and new means what the player hasn't seen", function()
+	test("shopping: every category has its photo's place, and new means what the player hasn't seen", function()
 		local ShopArt = require("../src/client/Phone/ShopArt")
 		for _, category in Items.SHOP_CATEGORIES do
 			assert(ShopArt[category.id], category.id)
 		end
-		assert(ShopArt.PhoneStudio and ShopArt.PhoneStudioWide, "Phone Studio's two")
+		assert(ShopArt.PhoneStudio, "and Phone Studio")
+		local photos, places = 0, 0
 		for id, art in ShopArt do
 			assert(art.image == "" or art.image:find("^rbxassetid://%d+$"), id)
+			places += 1
+			photos += if art.image == "" then 0 else 1
 		end
+		assert(photos == 0 or photos == places, "all the photos or none: the page never mixes them with emoji")
 		local all = {}
 		for _, category in Items.SHOP_CATEGORIES do
 			for _, item in Items.shopList(category.id, 6) do
