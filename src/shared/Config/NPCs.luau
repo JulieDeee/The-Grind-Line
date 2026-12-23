@@ -833,6 +833,8 @@ local NPCs: { [string]: NPCDef } = {
 			"ProduceWindows",
 			"ProduceLotCleanup",
 			"ProduceRound", -- (Level 12, Julie's decision 6)
+			"ProduceApronWashNorth", -- (the last 14 of Level 11)
+			"ProduceApronWashSouth",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -873,6 +875,11 @@ local NPCs: { [string]: NPCDef } = {
 			ProduceRound = {
 				"Three orders are packed at our counter: The Copper Spoon, Maple Market and the Community Center.",
 			},
+			-- (the last 14 of Level 11)
+			ProduceApronWashNorth = {
+				"The north half of the dock apron is slick with crate water and diesel.",
+			},
+			ProduceApronWashSouth = { "The dock apron's south half is stained from the reefer trucks." },
 		},
 	},
 	Becker = {
@@ -895,6 +902,8 @@ local NPCs: { [string]: NPCDef } = {
 			"HarvestCrossAisleSweep",
 			"HarvestServiceWash",
 			"HarvestLotCleanup",
+			"HarvestApronWashNorth", -- (the last 14 of Level 11)
+			"HarvestApronWashSouth",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -931,6 +940,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			HarvestServiceWash = { "The service strip out back is grimy round the bins and the condensers." },
 			HarvestLotCleanup = { "Our west lot has litter in every stall again." },
+			-- (the last 14 of Level 11)
+			HarvestApronWashNorth = { "Our dock apron's north half is filthy from the delivery trucks." },
+			HarvestApronWashSouth = {
+				"The south half of the dock apron needs a wash before the next delivery.",
+			},
 		},
 	},
 	Moretti = { -- (was Ms. Laurent until 2026-12-19: one of Julie's existing characters)
@@ -990,6 +1004,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SawyerCarParkCleanup",
 			"SawyerStaffLotCleanup",
 			"SawyerStoreSweep", -- (checkpoint 3, Wave A #10)
+			"SawyerApronWash", -- (the last 14 of Level 11)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1026,6 +1041,7 @@ local NPCs: { [string]: NPCDef } = {
 			SawyerStaffLotCleanup = {
 				"The outdoor yard and the staff lot are littered with strapping and cups.",
 			},
+			SawyerApronWash = { "The dock apron is caked in mud and sawdust from the trucks." }, -- (the last 14 of Level 11)
 		},
 	},
 	Chen = {
@@ -1155,6 +1171,9 @@ local NPCs: { [string]: NPCDef } = {
 			"WestParcelRound",
 			"JunctionOfficeWindows", -- (Wave A, checkpoint 2)
 			"ParcelRound", -- (Level 12, Julie's decision 6)
+			"JunctionApronWash", -- (the last 14 of Level 11)
+			"JunctionRearLaneCleanup",
+			"JunctionTruckCourtCleanup",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1190,6 +1209,12 @@ local NPCs: { [string]: NPCDef } = {
 			ParcelRound = {
 				"Three Main Street shops have parcels at our pickup window. They go out together.",
 			},
+			-- (the last 14 of Level 11)
+			JunctionApronWash = { "The truck well at the docks is black with oil and tyre marks." },
+			JunctionRearLaneCleanup = { "The rear lane is strewn with strapping and cups from the drivers." },
+			JunctionTruckCourtCleanup = {
+				"The truck court is littered with wrap and cups. It needs clearing.",
+			},
 		},
 	},
 	Bennett = {
@@ -1207,10 +1232,7 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallLawn",
 			"TownHallSweep",
 			"TownHallForecourtLeaves",
-			"TownHallPorticoWash", -- (Wave A, checkpoint 2)
-			"TownHallWindows", -- (decision 8)
-			"AcademyDocuments", -- (Level 11 bicycle deliveries)
-			"CommunityNotices",
+			"TownHallPorticoWash", -- (Wave A, checkpoint 2; its front windows, decision 8)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1229,8 +1251,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			-- (combined jobs) her notices and the Academy's documents on the same round
 			TownHallDocuments = {
-				"The Community Center has papers for the council meeting. Please bring them to our reception.",
+				"The new notices go to the Community Center, its papers for the council come back to our reception, and the Academy's documents go out too.",
 			},
 			TownHallLawn = { "The Town Hall lawn needs mowing before the weekend ceremony." },
 			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
@@ -1240,17 +1263,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Wave A, checkpoint 2)
 			TownHallPorticoWash = {
-				"The portico, the ramp and the forecourt bricks are grimy, and there's a ceremony soon.",
-			},
-			TownHallWindows = {
-				"The front windows by the portico are streaked, and the council meets today.",
-			}, -- (decision 8)
-			-- (Level 11 bicycle deliveries)
-			AcademyDocuments = {
-				"The T&L Academy needs these administrative papers today. They're at our reception.",
-			},
-			CommunityNotices = {
-				"The new community notices are printed. Please take them to the Community Center's lobby.",
+				"The portico, the ramp and the forecourt bricks are grimy, and the front windows are streaked. There's a ceremony soon.",
 			},
 		},
 	},
@@ -1270,7 +1283,10 @@ local NPCs: { [string]: NPCDef } = {
 			"TravelCenterShopSweep",
 			"TravelCenterWindows",
 			"TravelCenterLawn",
-			"TravelCenterCornerLeaves",
+			"DieselLaneWashD1", -- (the last 14 of Level 11)
+			"DieselLaneWashD2",
+			"TruckParkingCleanupA",
+			"TruckParkingCleanupB",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1296,9 +1312,15 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TravelCenterWindows = { "The store windows are filmed with road haze, and drivers can't see in." },
 			TravelCenterLawn = {
-				"The corner lawn by Gateway Drive is overgrown, and it's the first thing drivers see.",
+				"The corner lawn by Gateway Drive is overgrown and covered in pine needles, and it's the first thing drivers see.",
 			},
-			TravelCenterCornerLeaves = { "Pine needles and leaves are all over the corner lawn again." },
+			-- (the last 14 of Level 11)
+			DieselLaneWashD1 = {
+				"Fuel spills have stained diesel lane D1. The other lane stays open for the trucks.",
+			},
+			DieselLaneWashD2 = { "Diesel lane D2 is slick with spilled fuel. The other lane stays open." },
+			TruckParkingCleanupA = { "The truck parking's west bays are littered with cups and wrappers." },
+			TruckParkingCleanupB = { "Drivers have left litter all over the truck parking's east bays." },
 		},
 	},
 	Delgado = {
@@ -1315,10 +1337,9 @@ local NPCs: { [string]: NPCDef } = {
 		jobs = {
 			"ExteriorDetail",
 			"ContractDetail",
-			-- (checkpoint 3)
-			"SpaBaySweep",
-			"SpaBirchLeaves",
-			"SpaWindows", -- (decision 8)
+			"SpaWindows", -- (decision 8; checkpoint 3's bays sweep its last step)
+			"SpaPayLaneWash", -- (the last 14 of Level 11, released 2026-12-23)
+			"SpaVacuumBayWash",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1346,10 +1367,17 @@ local NPCs: { [string]: NPCDef } = {
 				"The companies on Motor Row hired the Spa, and their cars need detailing on their lots.",
 				"A contract job: cars on the other lots need a wash, rinse and polish.",
 			},
-			-- (checkpoint 3)
-			SpaBaySweep = { "The detailing bays need a sweep. Grit on the floor ends up on the paint." },
-			SpaBirchLeaves = { "The birch bed by the vacuums is covered in leaves." },
-			SpaWindows = { "The Spa's windows have to shine the way the cars do." },
+			-- (checkpoint 3, combined jobs)
+			SpaWindows = {
+				"The Spa's windows have to shine the way the cars do, and the detailing bays need a sweep.",
+			},
+			-- (the last 14 of Level 11)
+			SpaPayLaneWash = {
+				"The pay lanes are streaked with grime, and every customer drives through them.",
+			},
+			SpaVacuumBayWash = {
+				"The vacuum bays are covered in tyre marks and grit, and the birch bed by them is full of leaves.",
+			},
 		},
 	},
 	-- (Julie's playtest, 2026-12-20, 494d71c) The Motor Row managers: each has the cars on their own

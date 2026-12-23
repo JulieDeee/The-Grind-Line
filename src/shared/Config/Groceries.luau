@@ -171,21 +171,25 @@ Groceries.ORDERS = {
 			},
 		},
 	},
-	TownHallDocuments = { -- Mrs. Bennett: papers from the Community Center to Town Hall
-		counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+	-- (Combined jobs, 2026-12-23) Mrs. Bennett's Town Hall Documents, a round from Town Hall's
+	-- reception now (Config/Deliveries), where her notices and the Academy's documents wait
+	TownHallDocuments = {
+		at = { -142.5, 2.6, -478.15 },
+		shelf = { -142.5, 6.6, -481 },
 		carry = "DocumentBox", -- (Julie, 2026-12-19 late, L3) papers in a document box
 		scale = 1,
-		slots = 3,
-		drops = { { name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } } },
+		slots = 6,
+		slotName = "route",
 	},
 	-- (Julie's directive, 2026-12-20, section 3) Level 11's bicycle deliveries: one Standard package
 	-- each (T&L: one a stop, at most 4 units on a bike), from a Westbridge counter to another
 	-- business's front counter. World's spots; T&L checked every ride (2026-12-20). Junction's leave from
 	-- the parcel counter's COLLECT station, as T&L asked for new pickups there.
 	-- (Julie, "yes use the plan", 2026-12-23) Fresh Produce Order and Kitchen Ingredients are
-	-- retired: their routes stay with Level 12's Produce Round and Kitchen Supply. Six of the others
-	-- go out on Mr. Hayes's two rounds (Config/Deliveries), from the parcel counter's COLLECT station,
-	-- picking up Mr. Sawyer's boxes at his checkout on the way.
+	-- retired: their routes stay with Level 12's Produce Round and Kitchen Supply. The other eight go
+	-- out on rounds (Config/Deliveries): Mr. Hayes's two from the parcel counter's COLLECT station,
+	-- picking up Mr. Sawyer's boxes at his checkout on the way, and Mrs. Bennett's Town Hall Documents
+	-- (above).
 	MotorRowParcelRound = {
 		at = { -235.25, 0.8, -804.5 },
 		shelf = { -235.25, 4.6, -806.75 },
@@ -211,26 +215,14 @@ Groceries.ORDERS = {
 		slotName = "route",
 		pickupName = "Sawyer Lumber's checkout",
 	},
-	AcademyDocuments = { -- Mrs. Bennett: Documents: T&L Academy
-		at = { -142.5, 2.6, -478.15 },
-		shelf = { -142.5, 6.6, -481 },
+	-- the council's papers, waiting at the Community Center's lobby (a pickup on the way)
+	TownHallPapers = {
+		counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
 		carry = "DocumentBox",
 		scale = 1,
-		slots = 3,
-		drops = { { name = "the T&L Academy's enrollment counter", at = { -658.25, 0.8, -860.25 } } },
-	},
-	CommunityNotices = { -- Mrs. Bennett: Community Notices
-		at = { -142.5, 2.6, -478.15 },
-		shelf = { -142.5, 6.6, -481 },
-		carry = "DocumentBox",
-		scale = 1,
-		slots = 3,
-		drops = {
-			{
-				name = "the Community Center's lobby",
-				counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
-			},
-		},
+		slots = 1,
+		slotName = "route",
+		pickupName = "the Community Center's lobby",
 	},
 	-- (Level 12) Westbridge's rounds and Mrs. Chen's collection route (Config/Deliveries): each
 	-- starts at a business's counter, up to 6 out at once, each holding only its own route slot.

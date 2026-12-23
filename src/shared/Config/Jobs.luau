@@ -1440,18 +1440,20 @@ Jobs.ShopParcels = addWork(
 		putAway("Shelve the rest", 3),
 	}
 )
-Jobs.TownHallDocuments = delivery({
-	id = "TownHallDocuments",
+-- (Combined jobs, Executive Development 2026-12-23) Mrs. Bennett's round from Town Hall's reception
+-- (Config/Deliveries): the new notices to the Community Center, its papers for the council back to
+-- reception, and the T&L Academy's documents. It takes in her Community Notices and Documents: T&L
+-- Academy, and keeps its id: it's still Level 11's first call (Config/Calls FIRST_CALL), and the
+-- saved counts of it stay its. It was one trip, the Community Center's papers to reception, at
+-- $250 and 170 XP for 120 s on a 23 s ride. `pending` until measured in Studio.
+Jobs.TownHallDocuments = routeJob("TownHallDocuments", {
 	displayName = "Town Hall Documents",
-	work = "a document run",
+	work = "a document round",
 	done = "the papers",
 	order = 38,
-	unlockLevel = 11, -- Town Hall's own papers, not a business delivery: Level 11's delivery
-	pay = 250,
-	xp = 170,
-	skills = { Logistics = 100, CustomerService = 10 },
-	estimatedSeconds = 120,
-	pickupName = "the Community Center's lobby",
+	pickupName = "Town Hall's reception",
+	tool = "Box",
+	pending = true,
 })
 
 -- (Julie's directive, 2026-12-20, section 3) Level 11's bicycle deliveries (Config/Groceries
@@ -1466,40 +1468,11 @@ Jobs.TownHallDocuments = delivery({
 -- and hand-over played): 10 to 37 s, all under the framework's 70 s, so all ten stay pending
 -- (Executive Development): Produce 36, Kitchen Ingredients 11, Hardware 37, Academy Supplies
 -- 12, Economy 33, Premier 30, Office 19, Event Supplies 10, Academy Documents 34, Notices 23.
--- (Combined jobs, Julie's "yes use the plan", 2026-12-23) Mr. Hayes's four and Mr. Sawyer's two
--- are packages on Mr. Hayes's Motor Row and West Parcel Rounds now (Config/Deliveries; Sawyer's
--- collected at his checkout on the way). Mrs. Bennett's two go on her Town Hall Documents when it
--- becomes a round, measured with it. Fresh Produce Order and Kitchen Ingredients are retired: their
--- routes stay with Level 12's Produce Round and Kitchen Supply.
-local function bikeDelivery(def: { [string]: any }, bag: boolean?): JobDef
-	def.unlockLevel = 11
-	def.pending = true
-	return delivery(def, bag)
-end
-Jobs.AcademyDocuments = bikeDelivery({
-	id = "AcademyDocuments",
-	displayName = "Documents: T&L Academy",
-	work = "a document run",
-	done = "the document run",
-	order = 111,
-	pay = 155,
-	xp = 115,
-	skills = { Logistics = 65, CustomerService = 10 },
-	estimatedSeconds = 75,
-	pickupName = "Town Hall's reception",
-})
-Jobs.CommunityNotices = bikeDelivery({
-	id = "CommunityNotices",
-	displayName = "Community Notices",
-	work = "a community notices run",
-	done = "the notices run",
-	order = 112,
-	pay = 250,
-	xp = 170,
-	skills = { Logistics = 100, CustomerService = 10 },
-	estimatedSeconds = 120,
-	pickupName = "Town Hall's reception",
-})
+-- (Combined jobs, Julie's "yes use the plan", 2026-12-23) All ten are gone as single deliveries: eight
+-- are packages on rounds (Config/Deliveries), Mr. Hayes's four and Mr. Sawyer's two on Mr. Hayes's
+-- Motor Row and West Parcel Rounds (Sawyer's collected at his checkout on the way), Mrs. Bennett's
+-- two on her Town Hall Documents; Fresh Produce Order and Kitchen Ingredients are retired, their
+-- routes staying with Level 12's Produce Round and Kitchen Supply.
 
 -- 10. Event setup (Ms. Parker): the chairs and tables for an event on the Commons, set down on
 -- marks ((Level 12, 2026-12-22) 100 chairs in ten rows, then five banquet tables, each dressed with
@@ -2133,11 +2106,16 @@ Jobs.TownHallPorticoWash = commercial("PressureWashing", {
 	work = "pressure washing the portico and forecourt",
 	done = "the portico and forecourt",
 	order = 72,
-	pay = 190,
-	xp = 135,
+	-- (Wave A, checkpoint 2) measured in Studio and priced by the framework: $190, 135 XP at 90 s
+	-- (Combined jobs) with Town Hall's 3 front panes (22.8 s alone) as its second and third steps
+	-- (H), on the same forecourt lock: about 113 s, at 120 (+10% XP), by the framework. `pending`
+	-- until it's measured whole
+	pending = true,
+	pay = 250,
+	xp = 185,
 	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
-	estimatedSeconds = 90,
-	minSeconds = 45,
+	estimatedSeconds = 120,
+	minSeconds = 60,
 })
 -- The two warehouse sweeps: the packing litter first (an apartment cleaning's step, its pieces on
 -- the warehouse floor), then the sweep.
@@ -2208,64 +2186,22 @@ Jobs.TravelCenterLawn = commercial("GroundsMowing", {
 	work = "mowing the corner lawn",
 	done = "the corner lawn",
 	order = 81,
-	-- (2026-12-23) measured in Studio at 59 fps: 72.7 s, at 75; priced by the framework
-	pay = 155,
-	xp = 115,
-	skills = { Landscaping = 65, CustomerService = 10 },
-	estimatedSeconds = 75,
-	minSeconds = 60,
-})
-Jobs.TravelCenterCornerLeaves = commercial("LeafBlowing", {
-	id = "TravelCenterCornerLeaves",
-	displayName = "Pines' Corner Leaf Clearing",
-	work = "leaf clearing in the pines' corner",
-	done = "the pines' corner",
-	order = 82,
+	-- (2026-12-23) measured in Studio at 59 fps: 72.7 s, at 75; priced by the framework ($155, 115 XP)
+	-- (Combined jobs) with #23 A, the pines' corner leaves (28.2 s alone, the same four boxes and
+	-- lock), as its first step (H): about 101 s, at 105 (two steps: +10% XP), by the framework.
+	-- `pending` until it's measured whole
 	pending = true,
-	-- (2026-12-23) Measured in Studio at 60 fps: every leaf blown at 28.2 s (the reward waits for
-	-- its 90 s minimum). Under the framework's 70 s, so it stays
-	-- pending (Executive Development)
-	pay = 375,
-	xp = 240,
-	skills = { Landscaping = 50, CustomerService = 10 },
-	estimatedSeconds = 180,
-	minSeconds = 90,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 90, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 70,
 })
--- (Combined jobs, Julie's "yes use the plan", 2026-12-23) #23 B, the drivers' walk's leaves (27.8 s
--- measured alone, 60 fps), is the store and lounge sweep's second step now (H, below); its place
--- stays in Config/Leaves BY_JOB.
-Jobs.SpaBaySweep = commercial("FloorSweeping", {
-	id = "SpaBaySweep",
-	displayName = "Detailing Bays Sweep",
-	work = "a sweep of the detailing bays",
-	done = "the bay floor",
-	order = 84,
-	pending = true,
-	-- (2026-12-23) Measured in Studio at 60 fps: the bays swept at 30 s (the reward waits for its
-	-- 45 s minimum). Under the framework's 70 s, so it stays
-	-- pending (Executive Development)
-	pay = 155,
-	xp = 115,
-	skills = { Cleaning = 50, CustomerService = 10 },
-	estimatedSeconds = 75,
-	minSeconds = 45,
-})
-Jobs.SpaBirchLeaves = commercial("LeafBlowing", {
-	id = "SpaBirchLeaves",
-	displayName = "Birch Bed Leaf Clearing",
-	work = "leaf clearing in the birch bed",
-	done = "the birch bed",
-	order = 85,
-	pending = true,
-	-- (2026-12-23) Measured in Studio at 60 fps: every leaf blown at 5.9 s (the reward waits for
-	-- its 30 s minimum). Under the framework's 70 s, so it stays
-	-- pending (Executive Development). The vacuum island strip is in #25 B's area, so it isn't added
-	pay = 125,
-	xp = 100,
-	skills = { Landscaping = 50, CustomerService = 10 },
-	estimatedSeconds = 60,
-	minSeconds = 30,
-})
+-- (Combined jobs, Executive Development 2026-12-23; Julie, "yes use the plan") #23 A, #23 B, #26 and
+-- #27 are steps of #22, #21, the Spa's windows and #25 B now (H, below); their places stay in
+-- Config/Leaves and Floors BY_JOB.
+-- Measured alone in Studio (2026-12-23, 60 fps): the pines' corner leaves 28.2 s, the drivers' walk
+-- 27.8 s, the detailing bays' sweep 30 s and the birch bed 5.9 s, all under the framework's 70 s.
 Jobs.SawyerStoreSweep = commercial("FloorSweeping", {
 	id = "SawyerStoreSweep",
 	displayName = "Store and Warehouse Sweep",
@@ -2279,23 +2215,9 @@ Jobs.SawyerStoreSweep = commercial("FloorSweeping", {
 	estimatedSeconds = 75,
 	minSeconds = 50,
 })
-Jobs.TownHallWindows = commercial("WindowCleaning", {
-	id = "TownHallWindows",
-	displayName = "Front Windows",
-	work = "window cleaning on the front",
-	done = "the front windows",
-	order = 87,
-	pending = true,
-	-- (2026-12-23) Measured in Studio at 60 fps: 22.8 s of work (the east pane is reached from the
-	-- planting bed by the ramp). Under the framework's 70 s, so it stays
-	-- pending (Executive Development). Nothing is left in reach to add
-	-- decision 8: the 3 panes in reach (the rest are above the 12-stud limit)
-	pay = 65,
-	xp = 70,
-	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 30,
-	minSeconds = 15,
-})
+-- (Combined jobs) Town Hall's 3 front panes (decision 8; 22.8 s measured alone, the east pane from
+-- the planting bed by the ramp) are the portico wash's second and third steps now (H, below); the
+-- place stays in Config/Windows BY_JOB.
 Jobs.SpaWindows = commercial("WindowCleaning", {
 	id = "SpaWindows",
 	displayName = "Spa Windows",
@@ -2304,21 +2226,246 @@ Jobs.SpaWindows = commercial("WindowCleaning", {
 	order = 88,
 	-- decision 8: the 13 panes in reach
 	-- (2026-12-23) measured in Studio at 58 fps: both steps done at 80.1 s, at 75 (its two steps:
-	-- +10% XP); priced by the framework
-	pay = 155,
-	xp = 130,
-	skills = { Cleaning = 35, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 75,
-	minSeconds = 30,
+	-- +10% XP); priced by the framework ($155, 130 XP)
+	-- (Combined jobs) with #26, the detailing bays' sweep (30 s alone), as its third step (H): in
+	-- through the reception, about 118 s, at 120, by the framework. `pending` until it's measured
+	-- whole
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 70, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 60,
 })
 
+-- G. (The last 14 of Level 11: Julie 2026-12-23, "i want to finish all level 11 jobs today marking
+-- level 11 completed"; the Spa's two released: "you can release the 2 jobs being held up for the
+-- autospa, if a wash takes more than 5 min dont split in two build it and move to level 12 or 13
+-- job") The jobs on ground vehicles use: Commerce Park's dock aprons, Junction's truck well, rear
+-- lane and truck court, the Travel Center's diesel lanes and truck parking, and the Spa's pay lanes
+-- and vacuum bays. Each closes its area while it's worked (Config/WorkBarriers: T&L's boxes, checked
+-- against the roads, walks and drop points), its work 3 studs inside the box, inside the tape.
+-- `pending`, at estimates, until each is measured in Studio and priced by the pay and XP framework
+-- (approved 2026-12-20). A wash measuring over 5 minutes stays whole and moves to Level 12.
+Jobs.ProduceApronWashNorth = commercial("PressureWashing", {
+	id = "ProduceApronWashNorth",
+	displayName = "Dock Apron Wash: North Half",
+	work = "pressure washing the dock apron's north half",
+	done = "the north half of the dock apron",
+	order = 89,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.ProduceApronWashSouth = commercial("PressureWashing", {
+	id = "ProduceApronWashSouth",
+	displayName = "Dock Apron Wash: South Half",
+	work = "pressure washing the dock apron's south half",
+	done = "the south half of the dock apron",
+	order = 90,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.HarvestApronWashNorth = commercial("PressureWashing", {
+	id = "HarvestApronWashNorth",
+	displayName = "Dock Apron Wash: North Half",
+	work = "pressure washing the dock apron's north half",
+	done = "the north half of the dock apron",
+	order = 91,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.HarvestApronWashSouth = commercial("PressureWashing", {
+	id = "HarvestApronWashSouth",
+	displayName = "Dock Apron Wash: South Half",
+	work = "pressure washing the dock apron's south half",
+	done = "the south half of the dock apron",
+	order = 92,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.SawyerApronWash = commercial("PressureWashing", {
+	id = "SawyerApronWash",
+	displayName = "Dock Apron Wash",
+	work = "pressure washing the dock apron",
+	done = "the dock apron",
+	order = 93,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
+})
+Jobs.JunctionApronWash = commercial("PressureWashing", {
+	id = "JunctionApronWash",
+	displayName = "Truck Well Wash",
+	work = "pressure washing the truck well",
+	done = "the truck well",
+	order = 94,
+	pending = true,
+	pay = 375,
+	xp = 240,
+	skills = { PropertyMaintenance = 105, Cleaning = 45, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 90,
+})
+Jobs.JunctionRearLaneCleanup = commercial("GroundsCleanup", {
+	id = "JunctionRearLaneCleanup",
+	displayName = "Rear Lane Cleanup",
+	work = "a cleanup of the rear lane",
+	done = "the rear lane",
+	order = 95,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { Cleaning = 80, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.JunctionTruckCourtCleanup = commercial("GroundsCleanup", {
+	id = "JunctionTruckCourtCleanup",
+	displayName = "Truck Court Cleanup",
+	work = "a cleanup of the truck court",
+	done = "the truck court",
+	order = 96,
+	pending = true,
+	pay = 250,
+	xp = 170,
+	skills = { Cleaning = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.DieselLaneWashD1 = commercial("PressureWashing", {
+	id = "DieselLaneWashD1",
+	displayName = "Diesel Lane Wash: Lane D1",
+	work = "pressure washing diesel lane D1",
+	done = "diesel lane D1",
+	order = 97,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.DieselLaneWashD2 = commercial("PressureWashing", {
+	id = "DieselLaneWashD2",
+	displayName = "Diesel Lane Wash: Lane D2",
+	work = "pressure washing diesel lane D2",
+	done = "diesel lane D2",
+	order = 98,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.TruckParkingCleanupA = commercial("GroundsCleanup", {
+	id = "TruckParkingCleanupA",
+	displayName = "Truck Parking Cleanup: West Half",
+	work = "a cleanup of the truck parking's west half",
+	done = "the west half of the truck parking",
+	order = 99,
+	pending = true,
+	pay = 280,
+	xp = 185,
+	skills = { Cleaning = 120, CustomerService = 10 },
+	estimatedSeconds = 135,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.TruckParkingCleanupB = commercial("GroundsCleanup", {
+	id = "TruckParkingCleanupB",
+	displayName = "Truck Parking Cleanup: East Half",
+	work = "a cleanup of the truck parking's east half",
+	done = "the east half of the truck parking",
+	order = 100,
+	pending = true,
+	pay = 220,
+	xp = 150,
+	skills = { Cleaning = 80, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 30, -- its place's (Config/Grounds),
+})
+Jobs.SpaPayLaneWash = commercial("PressureWashing", {
+	id = "SpaPayLaneWash",
+	displayName = "Pay Lanes Wash",
+	work = "pressure washing the pay lanes",
+	done = "the pay-lane paving",
+	order = 101,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.SpaVacuumBayWash = commercial("PressureWashing", {
+	id = "SpaVacuumBayWash",
+	displayName = "Vacuum Bays Wash",
+	work = "pressure washing the vacuum bays",
+	done = "the vacuum-bay paving",
+	order = 102,
+	pending = true,
+	-- (Combined jobs) with #27, the birch bed's leaves (5.9 s alone, just north of the tape), as its
+	-- first step (H): about 110 s on the estimate, at 105 (+10% XP), by the framework, until it's
+	-- measured
+	pay = 220,
+	xp = 165,
+	skills = { PropertyMaintenance = 60, Cleaning = 20, Landscaping = 10, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 50,
+})
+-- The washes' grime: the dock aprons, the diesel lanes and the pay lanes washed all over at 1.4
+-- apart, as Harvest's service strip (inside the tape they're narrow: a lane is 8 wide between the
+-- dots); the vacuum bays at 1.2, round the parked car and the pads. The truck well at the car
+-- park halves' 0.8. All to be sized in Studio to the 70 s floor and under 5 minutes.
+local ALL_OVER = {
+	"ProduceApronWashNorth",
+	"ProduceApronWashSouth",
+	"HarvestApronWashNorth",
+	"HarvestApronWashSouth",
+	"SawyerApronWash",
+	"DieselLaneWashD1",
+	"DieselLaneWashD2",
+	"SpaPayLaneWash",
+}
+for _, id in ALL_OVER do
+	Jobs[id].steps[1].coverage = 1
+	Jobs[id].steps[1].cellSize = 1.4
+end
+Jobs.SpaVacuumBayWash.steps[1].coverage = 1
+Jobs.SpaVacuumBayWash.steps[1].cellSize = 1.2
+Jobs.JunctionApronWash.steps[1].coverage = 0.8
+-- The cleanups' litter 3 apart, as the lots'.
+local LANE_LITTER =
+	{ "JunctionRearLaneCleanup", "JunctionTruckCourtCleanup", "TruckParkingCleanupA", "TruckParkingCleanupB" }
+for _, id in LANE_LITTER do
+	Jobs[id].steps[1].cellSize = 3
+end
+
 -- H. (Combined jobs: Executive Development 2026-12-23, "combine them, not price them short"; Julie,
--- "yes use the plan") A short job is a step of a neighbouring job of the same customer, worked at
--- its own place (Step `from`: its Config/Leaves, Floors or Windows BY_JOB area, piles and panes)
--- while the job holds only its own lock: the same ground, or ground no other job uses (tests). The
--- time is the measured parts added together; the job is `pending` until it's measured whole in
--- Studio. The rest of the plan follows each job that rings today when it's measured, so a build
--- saved before then keeps today's version.
+-- "yes use the plan") Five short jobs are a step of a neighbouring job of the same customer now,
+-- each worked at its own place (Step `from`: its Config/Leaves, Floors or Windows BY_JOB area,
+-- piles and panes) while the job holds only its own lock: the same ground, or ground no other job
+-- uses (tests). Their times are the measured parts added together; each is `pending` until it's
+-- measured whole in Studio.
 local function addSteps(host: string, base: string, place: string, label: string, first: boolean?)
 	local steps = Jobs[host].steps
 	local added = copySteps(Jobs[base].steps)
@@ -2339,6 +2486,14 @@ local function addSteps(host: string, base: string, place: string, label: string
 	end
 	Jobs[host].steps = table.move(after, 1, #after, #before + 1, table.move(before, 1, #before, 1, {}))
 end
+-- #22 with #23 A: the pines' corner leaves blown first (the same four boxes), then the lawn mowed
+addSteps(
+	"TravelCenterLawn",
+	"LeafBlowing",
+	"TravelCenterCornerLeaves",
+	"Blow the leaves into the piles",
+	true
+)
 -- #21 with #23 B: then out of the drivers' door, onto the drivers' walk and the kerb strip
 addSteps(
 	"TravelCenterShopSweep",
@@ -2346,5 +2501,17 @@ addSteps(
 	"TravelCenterWalkLeaves",
 	"Blow the drivers' walk's leaves into the piles"
 )
+-- #25 B with #27: the birch bed's leaves first (north of the bays, outside the tape), then the wash
+addSteps(
+	"SpaVacuumBayWash",
+	"LeafBlowing",
+	"SpaBirchLeaves",
+	"Blow the birch bed's leaves into the piles",
+	true
+)
+-- The Spa's windows with #26: then in through the reception to sweep the detailing bays
+addSteps("SpaWindows", "FloorSweeping", "SpaBaySweep", "Sweep the detailing bays")
+-- The portico wash with Town Hall's 3 front panes, stood on the same forecourt
+addSteps("TownHallPorticoWash", "WindowCleaning", "TownHallWindows", "Wash the front windows")
 
 return Jobs

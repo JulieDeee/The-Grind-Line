@@ -61,6 +61,9 @@ Deliveries.WEIGHT = {
 	Linen = 45,
 	Garments = 45,
 	Towels = 45,
+	-- (Level 11, combined jobs) Mrs. Bennett's round
+	Documents = 45,
+	Papers = 45,
 } :: { [string]: number }
 
 -- Timing: the bike's speed for the target time, the slack on it, and the time allowed at each stop
@@ -301,9 +304,9 @@ Deliveries.LIST = {
 	},
 	-- (Level 11, combined jobs: Executive Development 2026-12-23, "the ten bicycle deliveries as a
 	-- few rounds, each with three or four stops, at least 70 s of real work, and fixed pay so riding
-	-- further never pays more"; Julie, "yes use the plan") Six of the ten bicycle deliveries, on two
-	-- rounds of three packages, each package from its own counter to its approved destination, in
-	-- the best order.
+	-- further never pays more"; Julie, "yes use the plan") Eight of the ten bicycle deliveries, on
+	-- three rounds of three packages, each package from its own counter to its approved destination,
+	-- in the best order.
 	-- Priced by the pay and XP framework (docs/gameplay/PAY_XP_FRAMEWORK.md) from the path sums: the
 	-- straight line × 1.15 at the bike's 26 studs a second, 3 s at the start, 8 s at each counter
 	-- after (the model that gives Level 12's rounds 72 and 74 s, measured at 68 to 77). Three or more
@@ -358,6 +361,36 @@ Deliveries.LIST = {
 				xp = 140,
 				skills = { Logistics = 65, CustomerService = 10 },
 				estimatedSeconds = 75,
+			},
+		},
+	},
+	{
+		-- Mrs. Bennett's Town Hall Documents: the new notices to the Community Center, its papers for
+		-- the council collected there and brought back to reception, and the T&L Academy's documents:
+		-- about 100 s, so 105. (It was the papers alone, $250 for 120 s on a 23 s ride.)
+		id = "TownHallDocuments",
+		caller = "Bennett",
+		pickups = { "TownHallDocuments", "TownHallPapers" },
+		categories = { "Documents", "Papers", "Documents" },
+		pickupFor = { Documents = "TownHallDocuments", Papers = "TownHallPapers" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{
+				name = "the Community Center's lobby",
+				counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+			},
+			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
+			{ name = "the T&L Academy's enrollment counter", at = { -658.25, 0.8, -860.25 } },
+		},
+		sizes = {
+			{
+				level = 11,
+				packages = 3,
+				pay = 220,
+				xp = 180,
+				skills = { Logistics = 90, CustomerService = 10 },
+				estimatedSeconds = 105,
 			},
 		},
 	},

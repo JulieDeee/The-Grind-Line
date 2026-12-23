@@ -109,6 +109,7 @@ Floors.BY_JOB = {
 			{ x0 = 536.5, x1 = 542.5, z0 = -609, z1 = -606 }, -- the doors' service point
 		},
 	},
+	-- (Combined jobs, 2026-12-23: the Spa windows' last step, worked here, Config/Jobs `from`)
 	-- (checkpoint 3) Precision Auto Spa #26: the three detailing bays (floor 0.25), in by the
 	-- reception door (a WorkEntrance at (638.3, 0.8, -531.9)) and the staff side's bay door. Kept out:
 	-- bay 1's work zone (ExteriorDetail's car), bay 3's sedan and the detailing carts.

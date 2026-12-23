@@ -85,9 +85,10 @@ Leaves.PLACES = {
 -- several, each its own work area. From World's audit (docs/world/LEVEL_11_WORK_AREAS.md, by its
 -- row numbers), each at its own `y` (World's Studio check 3). The piles are 3 in from each end;
 -- `minSeconds` is about a quarter of the job's estimated time, as at Westbridge Produce.
--- (Combined jobs, Julie's "yes use the plan", 2026-12-23) #23 B is a step of a neighbouring job
--- now, worked here (Config/Jobs Step `from`): the store and lounge sweep's first. Its `minSeconds`
--- is the step's floor, no job's own.
+-- (Combined jobs, Julie's "yes use the plan", 2026-12-23) Three are a step of a neighbouring job
+-- now, worked here (Config/Jobs Step `from`): #23 A the corner lawn's first, #23 B the store and
+-- lounge sweep's second, #27 the vacuum bays wash's first. Their `minSeconds` are the steps'
+-- floors, no job's own.
 Leaves.BY_JOB = {
 	-- (checkpoint 3) Westbridge Travel Center #23 A: leaves and pine needles over the Gateway corner
 	-- lawn and the car-exit lawn (lawn top 0.1), south of z -514 where cars leave east. The same
@@ -220,6 +221,76 @@ Leaves.WASH_BY_JOB = {
 		piles = {},
 		minSeconds = 45,
 		ground = "Westbridge Town Hall forecourt",
+	},
+	-- (The last 14 of Level 11, 2026-12-23) Each closes its area while it's worked (Config/WorkBarriers):
+	-- its paving is the closed box 3 in, inside the tape. y 0.2, the road's height (T&L): the truck
+	-- wells' floors are below it, and the wash's marks find the paving under them.
+	-- Westbridge Produce ⑥, the dock apron in halves at z -516.5 (one at a time)
+	ProduceApronWashNorth = {
+		areas = { { x = -432, z = -530.25, w = 34, d = 21.5, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Westbridge Produce dock apron",
+	},
+	ProduceApronWashSouth = {
+		areas = { { x = -432, z = -502.75, w = 34, d = 21.5, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Westbridge Produce dock apron",
+	},
+	-- Harvest Foods ⑥, the dock apron in halves at z -614.5
+	HarvestApronWashNorth = {
+		areas = { { x = -432, z = -628.25, w = 34, d = 21.5, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Harvest Foods dock apron",
+	},
+	HarvestApronWashSouth = {
+		areas = { { x = -432, z = -600.75, w = 34, d = 21.5, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Harvest Foods dock apron",
+	},
+	-- Sawyer Lumber ⑥, the dock apron
+	SawyerApronWash = {
+		areas = { { x = -432, z = -830, w = 34, d = 22, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Sawyer Lumber dock apron",
+	},
+	-- Junction ④, the whole truck well to z -795 (its floor at -3): one of Junction's three, never two
+	JunctionApronWash = {
+		areas = { { x = -312, z = -827.5, w = 34, d = 59, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Junction Freight & Parcel truck ground",
+	},
+	-- The Travel Center's #20, one diesel lane at a time: the other stays open for fuel
+	DieselLaneWashD1 = {
+		areas = { { x = 476, z = -622, w = 8, d = 78, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Westbridge Travel Center diesel lanes",
+	},
+	DieselLaneWashD2 = {
+		areas = { { x = 493, z = -622, w = 8, d = 78, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Westbridge Travel Center diesel lanes",
+	},
+	-- Precision Auto Spa #25 A, the pay lanes round the islands and the paying car
+	SpaPayLaneWash = {
+		areas = { { x = 627, z = -548.25, w = 44, d = 17.5, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Precision Auto Spa pay lanes",
+	},
+	-- #25 B, the vacuum bays round the parked car, the pads and the sign's post
+	SpaVacuumBayWash = {
+		areas = { { x = 609.25, z = -495, w = 14.5, d = 42, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Precision Auto Spa vacuum bays",
 	},
 } :: { [string]: Place }
 

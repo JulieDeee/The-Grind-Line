@@ -94,6 +94,8 @@ Windows.BY_JOB = {
 		maxSpots = 260,
 		ground = "Westbridge Travel Center store front",
 	},
+	-- (Combined jobs, 2026-12-23: the portico wash's second and third steps, worked here, Config/Jobs
+	-- `from`)
 	-- (decision 8) Westbridge Town Hall: the 3 panes in reach (the rest are above the 12-stud
 	-- limit, World's check: 54 spots), stood on the portico and the forecourt. The whole model, as
 	-- that check was.

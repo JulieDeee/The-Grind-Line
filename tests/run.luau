@@ -50,6 +50,8 @@ local Vehicles = require("../src/shared/Config/Vehicles")
 local Chassis = require("../src/shared/Util/Chassis")
 local VehicleRules = require("../src/shared/Util/VehicleRules")
 local WorkArea = require("../src/shared/Util/WorkArea")
+local WorkZone = require("../src/shared/Util/WorkZone")
+local WorkBarriers = require("../src/shared/Config/WorkBarriers")
 local Unlocks = require("../src/shared/Util/Unlocks")
 local Lifestyle = require("../src/shared/Config/Lifestyle")
 local MessagesConfig = require("../src/shared/Config/Messages")
@@ -801,7 +803,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		GarmentCollection = 155,
 		LinenDelivery = 125,
 		ShopParcels = 315,
-		TownHallDocuments = 250,
+		-- (combined jobs, 2026-12-23) TownHallDocuments is a round now, pending until measured
 		StorefrontWindows = 315,
 		FrontageLeaves = 315,
 		WarehouseSweep = 250,
@@ -823,7 +825,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	-- XP is each job's own number, never worked out from pay: since 2026-12-20 the framework's
 	-- (Julie's approvals; tools/pay-xp/framework), 70 a minute counting 25 s for the call
 	local XP = {
-		MarketRestock = 205, KitchenSupply = 110, GarmentCollection = 130, TownHallDocuments = 170,
+		MarketRestock = 205, KitchenSupply = 110, GarmentCollection = 130,
 		WarehouseSweep = 170, ForecourtWash = 240,
 	}
 	for jobId, xp in XP do
@@ -833,7 +835,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	-- the commercial supplier, catering, event and business delivery jobs
 	local LEVEL = {
 		StorefrontWindows = 11, FrontageLeaves = 11, WarehouseSweep = 11, ForecourtWash = 11,
-		ExteriorDetail = 11, YardCleanup = 11, TownHallLawn = 11, TownHallDocuments = 11,
+		ExteriorDetail = 11, YardCleanup = 11, TownHallLawn = 11,
 		MarketRestock = 12, DryGoodsRun = 12, KitchenSupply = 12, CateringDrop = 12,
 		HartwellRestock = 12, GarmentCollection = 12, LinenDelivery = 12, ShopParcels = 12,
 		EventSetup = 12,
@@ -849,7 +851,6 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		ProduceStagingSweep = 11, ProduceLotCleanup = 11, HarvestCrossAisleSweep = 11,
 		HarvestServiceWash = 11, HarvestLotCleanup = 11, SawyerCarParkWashNorth = 11,
 		SawyerCarParkWashSouth = 11, SawyerCarParkCleanup = 11, SawyerStaffLotCleanup = 11,
-		TownHallPorticoWash = 11,
 		-- (Julie 2026-12-22: "approve the two short window jobs") under the framework's 70 s, approved
 		ProduceWindows = 11, JunctionOfficeWindows = 11,
 		-- (Level 12, Julie's decision 6 and 2026-12-21) measured in Studio and priced by the framework
@@ -858,23 +859,38 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		EventServing = 12,
 		-- (2026-12-23) four of Level 11's ready ten, measured in Studio at 70 s or more and priced by
 		-- the framework
-		TravelCenterWindows = 11, TravelCenterLawn = 11, SawyerStoreSweep = 11, SpaWindows = 11,
+		TravelCenterWindows = 11, SawyerStoreSweep = 11,
 	}
 	-- Jobs built but pending: none offered until each is measured in Studio and priced by the
 	-- framework. (2026-12-23) Checkpoint 3's and the rest of Level 11's ready ten.
 	local PENDING: { [string]: number } = {
-		-- (combined jobs, 2026-12-23) with #23 B, the drivers' walk's leaves, as its second step
+		-- (combined jobs, 2026-12-23) each with a short neighbour as a step, until measured whole:
+		-- #21 with #23 B, and three that ring today (#22 with #23 A, the Spa's windows with #26, the
+		-- portico wash with Town Hall's windows)
 		TravelCenterShopSweep = 11,
-		TravelCenterCornerLeaves = 11,
-		SpaBaySweep = 11,
-		SpaBirchLeaves = 11,
-		TownHallWindows = 11,
-		-- the bicycle deliveries (Julie's directive 2026-12-20, section 3): (combined jobs) six on Mr.
-		-- Hayes's two rounds; Mrs. Bennett's two, until Town Hall Documents is a round
+		TravelCenterLawn = 11,
+		SpaWindows = 11,
+		TownHallPorticoWash = 11,
+		-- the last 14, the closed work areas (Config/WorkBarriers)
+		ProduceApronWashNorth = 11,
+		ProduceApronWashSouth = 11,
+		HarvestApronWashNorth = 11,
+		HarvestApronWashSouth = 11,
+		SawyerApronWash = 11,
+		JunctionApronWash = 11,
+		JunctionRearLaneCleanup = 11,
+		JunctionTruckCourtCleanup = 11,
+		DieselLaneWashD1 = 11,
+		DieselLaneWashD2 = 11,
+		TruckParkingCleanupA = 11,
+		TruckParkingCleanupB = 11,
+		SpaPayLaneWash = 11,
+		SpaVacuumBayWash = 11, -- (combined jobs) with #27, the birch bed, as its first step
+		-- the bicycle deliveries (Julie's directive 2026-12-20, section 3): (combined jobs) eight of
+		-- them on three rounds; Fresh Produce Order and Kitchen Ingredients retired
+		TownHallDocuments = 11,
 		MotorRowParcelRound = 11,
 		WestParcelRound = 11,
-		AcademyDocuments = 11,
-		CommunityNotices = 11,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -888,14 +904,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	end
 	eq(
 		n,
-		53,
-		"53 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12, Level 12's six and four of the ready ten"
+		49,
+		"49 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six and two of the ready ten"
 	)
-	eq(
-		nPending,
-		9,
-		"five of the ready ten (short or combined), Mr. Hayes's two rounds and two bicycle deliveries, pending"
-	)
+	eq(nPending, 21, "the combined jobs' four, the last 14 (until measured) and the three rounds, pending")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1275,6 +1287,9 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		JunctionOfficeWindows = 30, -- 26.3 s (31.3 s once)
 	}
 	local EXCEPTION = { ProduceWindows = true, JunctionOfficeWindows = true }
+	-- (combined jobs, 2026-12-23) the portico wash with Town Hall's front windows as its second and
+	-- third steps: pending at the sum of its measured parts until it's measured whole (their test)
+	local COMBINED = { TownHallPorticoWash = 120 }
 	local n = 0
 	for jobId, want in CP2 do
 		n += 1
@@ -1287,11 +1302,11 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		-- the framework (approved 2026-12-20): 70 s to 5 minutes, $125 a minute, 70 XP a minute
 		-- with 25 s for the call, 10% more XP for several steps
 		local s = job.estimatedSeconds
-		eq(s, MEASURED[jobId], `{jobId}: its measured {MEASURED[jobId]} s`)
+		eq(s, COMBINED[jobId] or MEASURED[jobId], `{jobId}: its measured {MEASURED[jobId]} s`)
 		if not EXCEPTION[jobId] then
 			eq(s >= 70 and s <= 300, true, `{jobId}: {s} s is within the framework's 70 s to 5 minutes`)
 		end
-		eq(job.pending, nil, `{jobId}: priced by the framework, offered`)
+		eq(job.pending, if COMBINED[jobId] then true else nil, `{jobId}: priced by the framework, offered`)
 		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
 		local m = if #job.steps >= 2 then 1.1 else 1
@@ -1309,7 +1324,9 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		end
 		table.sort(slots)
 		table.sort(baseSlots)
-		eq(table.concat(slots, ","), table.concat(baseSlots, ","), `{jobId}: {want.like}'s tools`)
+		if not COMBINED[jobId] then -- (a combined job has its added steps' tools too: their test)
+			eq(table.concat(slots, ","), table.concat(baseSlots, ","), `{jobId}: {want.like}'s tools`)
+		end
 		for _, item in Items.LIST do
 			if table.find(item.jobs, want.like) then
 				eq(table.find(item.jobs, jobId) ~= nil, true, `{item.id} helps {jobId} as it helps {want.like}`)
@@ -1343,8 +1360,13 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		end
 	end
 	for jobId, place in Windows.BY_JOB do
-		eq(Jobs[jobId] ~= nil and Jobs[jobId].like, "WindowCleaning", `{jobId}'s glass is for windows`)
-		eq(#owners(jobId), 1, `{jobId}: one customer`)
+		local host = STEP_PLACE[jobId] -- (combined jobs) a neighbouring job's steps' glass
+		if host then
+			eq(Jobs[jobId], nil, `{jobId}: a step of {host} now, no job of its own`)
+		else
+			eq(Jobs[jobId] ~= nil and Jobs[jobId].like, "WindowCleaning", `{jobId}'s glass is for windows`)
+		end
+		eq(#owners(host or jobId), 1, `{jobId}: one customer`)
 		eq(Windows.buildingFor(jobId, "nowhere"), place.building, `{jobId}: its own building`)
 		eq(place.maxSpots >= Windows.MAX_SPOTS, true, `{jobId}: the whole building's glass at once`)
 	end
@@ -1366,7 +1388,10 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		washGround("JunctionForecourtLeaves"),
 		"Junction's glass: the forecourt"
 	)
-	-- Each litter place is its own work area, apart from the car park's shared one
+	-- Each litter place is its own work area, apart from the car park's shared one and the closed
+	-- areas T&L never closes together (Config/WorkBarriers): Junction's, the truck parking's halves
+	local together =
+		{ ["Junction Freight & Parcel truck ground"] = 1, ["Westbridge Travel Center truck parking"] = 1 }
 	local names = {}
 	for _, places in Grounds.PLACES do
 		for _, place in places do
@@ -1375,6 +1400,10 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	end
 	for jobId, places in Grounds.BY_JOB do
 		for _, place in places do
+			if together[place.name] and names[place.name] then
+				together[place.name] += 1
+				continue
+			end
 			eq(names[place.name], nil, `{jobId}: {place.name} is its own`)
 			names[place.name] = true
 		end
@@ -1405,17 +1434,14 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	-- Checkpoint 3 from Executive Development's Motor Row areas (c4a7960), Sawyer's #10 (decision
 	-- 3) and decision 8's two window jobs
 	local WorkSites = require("../src/shared/Config/WorkSites")
-	-- (Combined jobs, 2026-12-23) #23 B is a step of #21 now, worked at its own place (their test)
+	-- (Combined jobs, 2026-12-23) the other five (#23 A, #23 B, #26, #27 and Town Hall's windows)
+	-- are steps of a neighbouring job now, worked at their own places (their test)
 	local TEN = {
 		TravelCenterShopSweep = { npc = "Dawson", like = "FloorSweeping", own = Floors.BY_JOB },
 		TravelCenterWindows = { npc = "Dawson", like = "WindowCleaning", own = Windows.BY_JOB },
 		TravelCenterLawn = { npc = "Dawson", like = "GroundsMowing" },
-		TravelCenterCornerLeaves = { npc = "Dawson", like = "LeafBlowing", own = Leaves.BY_JOB },
-		SpaBaySweep = { npc = "Delgado", like = "FloorSweeping", own = Floors.BY_JOB },
-		SpaBirchLeaves = { npc = "Delgado", like = "LeafBlowing", own = Leaves.BY_JOB },
 		SpaWindows = { npc = "Delgado", like = "WindowCleaning", own = Windows.BY_JOB },
 		SawyerStoreSweep = { npc = "Sawyer", like = "FloorSweeping", own = Floors.BY_JOB },
-		TownHallWindows = { npc = "Bennett", like = "WindowCleaning", own = Windows.BY_JOB },
 	}
 	local function owners(jobId: string): { string }
 		local out = {}
@@ -1431,8 +1457,8 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	end
 	-- (2026-12-23) measured in Studio at 70 s or more; the other six are short and stay pending
 	local MEASURED = { TravelCenterWindows = true, TravelCenterLawn = true, SawyerStoreSweep = true, SpaWindows = true }
-	-- (combined jobs) pending until measured whole
-	local COMBINED = { TravelCenterShopSweep = true }
+	-- (combined jobs) pending again until each is measured whole
+	local COMBINED = { TravelCenterShopSweep = true, TravelCenterLawn = true, SpaWindows = true }
 	local lawn
 	for _, site in WorkSites.LIST do
 		if site.jobId == "TravelCenterLawn" then
@@ -1471,7 +1497,7 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 			end
 		end
 	end
-	eq(n, 9, "the nine left of the ten")
+	eq(n, 5, "the five left of the ten")
 	-- Each floor's keep-outs are on its floor, and some of the floor is left to sweep
 	for _, jobId in { "TravelCenterShopSweep", "SpaBaySweep", "SawyerStoreSweep" } do
 		local place = Floors.BY_JOB[jobId]
@@ -1487,14 +1513,10 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 	-- Sawyer's #10: the warehouse and the showroom, the pickup cage kept out
 	eq(#Floors.BY_JOB.SawyerStoreSweep.areas, 2, "Sawyer: the warehouse and the showroom")
 	eq(Floors.BY_JOB.SawyerStoreSweep.keepOut[1].z0, -846, "Sawyer: the pickup cage kept out")
-	-- Each leaf area's piles are on it ((combined jobs) #23 B a step of a neighbouring job now)
+	-- Each leaf area's piles are on it ((combined jobs) each a step of a neighbouring job now)
 	for _, jobId in { "TravelCenterCornerLeaves", "TravelCenterWalkLeaves", "SpaBirchLeaves" } do
 		local place = Leaves.BY_JOB[jobId]
-		if STEP_PLACE[jobId] then
-			eq(Jobs[jobId], nil, `{jobId}: a neighbouring job's step is worked there`)
-		else
-			eq(place.minSeconds, Jobs[jobId].minSeconds, `{jobId}: its area's minimum is the job's`)
-		end
+		eq(STEP_PLACE[jobId] ~= nil, true, `{jobId}: a neighbouring job's step is worked there`)
 		for _, pile in place.piles do
 			local on = false
 			for _, a in place.areas do
@@ -1525,9 +1547,15 @@ end)
 test("Combined jobs: a short neighbour as a step at its own place, one lock, pending", function()
 	-- (Executive Development, 2026-12-23: "combine them, not price them short"; Julie, "yes use the
 	-- plan") each job, the place its added steps are worked at, which steps those are, the measured
-	-- parts (s) and what's priced. The jobs that ring today follow when they're measured whole.
+	-- parts (s) and what's priced
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local COMBINED = {
+		TravelCenterLawn = {
+			place = "TravelCenterCornerLeaves",
+			steps = { 1 },
+			parts = 28.2 + 72.7,
+			s = 105,
+		},
 		-- 62.8 + 27.8, and the walk out of the drivers' door
 		TravelCenterShopSweep = {
 			place = "TravelCenterWalkLeaves",
@@ -1535,6 +1563,11 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, pen
 			parts = 62.8 + 27.8 + 3,
 			s = 90,
 		},
+		-- the bays' wash at its estimate until it's measured (#25 B), the birch bed and the walk round
+		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, parts = 5.9 + 100 + 4, s = 105 },
+		-- 80.1 + 30, and in through the reception
+		SpaWindows = { place = "SpaBaySweep", steps = { 3 }, parts = 80.1 + 30 + 8, s = 120 },
+		TownHallPorticoWash = { place = "TownHallWindows", steps = { 2, 3 }, parts = 92.5 + 22.8, s = 120 },
 	}
 	-- a step's tool: the kind of place it's worked at (JobService's FROM_KIND)
 	local KIND =
@@ -1671,7 +1704,15 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, pen
 			end
 		end
 	end
-	eq(n, 1, "one combined so far")
+	eq(n, 5, "five combined")
+	-- the corner lawn and the portico wash share their places' grounds; the walk, the birch bed and
+	-- the bays are their own
+	eq(
+		Leaves.BY_JOB.TravelCenterCornerLeaves.ground,
+		"Westbridge Travel Center corner lawn",
+		"the corner lawn"
+	)
+	eq(Windows.BY_JOB.TownHallWindows.ground, Leaves.WASH_BY_JOB.TownHallPorticoWash.ground, "the forecourt")
 	-- the server lays a step's spots out at its place, blows its leaves to that place's piles and
 	-- leaves the bags there; the job holds only its own site
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
@@ -2487,8 +2528,10 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	-- today's 8, checkpoint 1's 8 (approved by Julie, 2026-12-20), the five managers' lot details
 	-- and Mr. Delgado's contract details (her playtest, 2026-12-20), and checkpoint 2's 10 (priced by
 	-- the framework, 2026-12-22), and its two window jobs (Julie, 2026-12-22)
-	-- and four of the ready ten, measured in Studio (2026-12-23)
-	eq(nWB, 38, "38 Westbridge assignments at Level 11 today")
+	-- and four of the ready ten, measured in Studio (2026-12-23); (combined jobs, 2026-12-23) less
+	-- Town Hall Documents (a round now), the portico wash, the corner lawn and the Spa's windows
+	-- (each with a short neighbour as a step), pending until measured
+	eq(nWB, 34, "34 Westbridge assignments at Level 11 today")
 	math.randomseed(11)
 	local rand = math.random
 	local sessions, calls = 300, 50
@@ -4175,7 +4218,8 @@ local function offersAt(level: number, stars: number): { Calls.Offer }
 		local ready = level >= npc.levelRequired and stars >= npc.starsRequired
 		for _, jobId in npc.jobs do
 			local job = Jobs[jobId]
-			if job and (ready or job.starter) and level >= job.unlockLevel then
+			-- (a pending job is never offered: CallService)
+			if job and not job.pending and (ready or job.starter) and level >= job.unlockLevel then
 				table.insert(out, { jobId = jobId, npcId = npcId, siteId = npc.address })
 			end
 		end
@@ -9793,80 +9837,7 @@ local function validButton(b: any): boolean
 	return false
 end
 
-test("Level 11's two bicycle deliveries: one package, counter to counter, priced at the estimate", function()
-	-- each assignment's pickup and destination, as in Julie's table (2026-12-20, section 3);
-	-- (combined jobs, 2026-12-23) six are on Mr. Hayes's two rounds (their test) and two retired
-	local AT = {
-		Produce = { -511, -475.5 },
-		Harvest = { -541, -586.3 },
-		Spoon = { -523.5, -704 },
-		Sawyer = { -497, -817 },
-		Junction = { -235.25, -804.5 },
-		TownHall = { -142.5, -478.15 },
-		AutoService = { 279, -685.8 },
-		Premier = { 269.3, -556.5 },
-		Academy = { -658.25, -860.25 },
-		Economy = { 347.4, -576 },
-		Lakeside = { -271, -697.7 },
-	}
-	local TABLE = {
-		{ "AcademyDocuments", "Bennett", "TownHall", "Academy" },
-		{ "CommunityNotices", "Bennett", "TownHall", "CommunityCenter" },
-	}
-	local function r5(x)
-		return math.floor(x / 5 + 0.5) * 5
-	end
-	for _, row in TABLE do
-		local id, npcId, from, to = row[1], row[2], row[3], row[4]
-		local job, order = Jobs[id], Groceries.ORDERS[id]
-		eq(job ~= nil and order ~= nil, true, `{id}: a job and its order`)
-		eq(job.unlockLevel == 11 and job.pending == true, true, `{id}: Level 11, pending until measured`)
-		eq(Calls.isDelivery(job), true, `{id}: the existing delivery mechanic`)
-		eq(job.cargoRoute == nil and job.requiredItem == nil, true, `{id}: no cargo or item needed`)
-		-- the framework's rule from its estimated time; a single delivery has no factors
-		local s = job.estimatedSeconds
-		eq(job.pay, r5(125 * s / 60), `{id}: pay from its time`)
-		eq(job.xp, r5(70 * (s + 25) / 60), `{id}: XP from its time`)
-		eq(job.skills.Logistics, r5(50 * s / 60), `{id}: Logistics from its time`)
-		eq(MessageTexts.FAMILY[id], "Delivery", `{id}: a delivery's messages`)
-		local owners = 0
-		for _, npc in NPCs do
-			if table.find(npc.jobs, id) then
-				owners += 1
-			end
-		end
-		eq(owners, 1, `{id}: one customer`)
-		eq(table.find(NPCs[npcId].jobs, id) ~= nil and NPCs[npcId].needs[id] ~= nil, true, `{id}: {npcId}'s`)
-		-- one Standard package, three out at once
-		eq(order.carry == "HartwellBox" or order.carry == "DocumentBox", true, `{id}: a box`)
-		eq(order.slots, 3, `{id}: three orders out at once`)
-		eq(order.at[1] == AT[from][1] and order.at[3] == AT[from][2], true, `{id}: picked up at {from}`)
-		eq(#order.drops, 1, `{id}: one destination`)
-		local drop = order.drops[1]
-		if to == "MapleMarket" then
-			eq(drop.counter, Groceries.COUNTER, `{id}: Maple Market's counter`)
-		elseif to == "CommunityCenter" then
-			eq(drop.counter and drop.counter[1], "CommunityCenter", `{id}: the Community Center's lobby`)
-		else
-			eq(drop.at[1] == AT[to][1] and drop.at[3] == AT[to][2], true, `{id}: delivered to {to}`)
-		end
-	end
-	-- (Julie, "yes use the plan", 2026-12-23) Fresh Produce Order and Kitchen Ingredients are
-	-- retired: their routes are Level 12's Produce Round's and Kitchen Supply's
-	for _, id in { "ProduceOrder", "KitchenIngredients" } do
-		eq(
-			Jobs[id] == nil and Groceries.ORDERS[id] == nil and MessageTexts.FAMILY[id] == nil,
-			true,
-			`{id}: retired`
-		)
-		for npcId, npc in NPCs do
-			if type(npc) == "table" and npc.id == npcId then
-				eq(table.find(npc.jobs, id) == nil and npc.needs[id] == nil, true, `{id}: not {npcId}'s`)
-			end
-		end
-	end
-end)
-test("Level 11's bicycle rounds: six deliveries on two rounds, fixed pay, pending", function()
+test("Level 11's bicycle rounds: eight deliveries on three rounds, fixed pay, pending", function()
 	-- (Executive Development, 2026-12-23: "the ten bicycle deliveries as a few rounds, each with three
 	-- or four stops, at least 70 s of real work, and fixed pay so riding further never pays more")
 	-- each round's packages: its approved destinations and who calls, by the eight they replace
@@ -9889,8 +9860,18 @@ test("Level 11's bicycle rounds: six deliveries on two rounds, fixed pay, pendin
 				{ "the T&L Academy's enrollment counter", -658.25, -860.25 }, -- Maintenance Supplies
 			},
 		},
+		TownHallDocuments = {
+			caller = "Bennett",
+			s = 105,
+			drops = {
+				{ "the Community Center's lobby" }, -- Community Notices (its counter)
+				{ "Town Hall's reception", -142.5, -478.15 }, -- the papers it was (approved)
+				{ "the T&L Academy's enrollment counter", -658.25, -860.25 }, -- Documents: T&L Academy
+			},
+		},
 	}
-	-- the six they replace: no job, order, customer or thank-you left
+	-- the eight they replace, and the two retired (Julie, "yes use the plan"): no job, order,
+	-- customer or thank-you left
 	for _, id in
 		{
 			"HardwareAutoService",
@@ -9899,6 +9880,10 @@ test("Level 11's bicycle rounds: six deliveries on two rounds, fixed pay, pendin
 			"ParcelPremier",
 			"OfficeParcel",
 			"EventSupplies",
+			"AcademyDocuments",
+			"CommunityNotices",
+			"ProduceOrder",
+			"KitchenIngredients",
 		}
 	do
 		eq(
@@ -10005,7 +9990,7 @@ test("Level 11's bicycle rounds: six deliveries on two rounds, fixed pay, pendin
 		eq(seconds >= 70, true, `{id}: {math.floor(seconds)} s of riding and handing over, at least 70`)
 		eq(math.abs(seconds - s) <= 7.5, true, `{id}: {math.floor(seconds)} s rounds to its {s} s`)
 	end
-	eq(n, 2, "two rounds")
+	eq(n, 3, "three rounds")
 	-- Town Hall Documents is still Level 11's first call, and its saved counts are its own
 	eq(Calls.FIRST_CALL.jobId, "TownHallDocuments", "the first Level 11 call")
 end)
@@ -16652,6 +16637,134 @@ do
 		eq(VehicleRules.message("WorkArea") ~= "Not right now", true, "a reason to show")
 	end)
 end
+
+-- (Level 11) A closed work area's markers and its job (Util/WorkZone, Config/WorkBarriers,
+-- WorkZoneService, JobService): cones, tape, dots and sign 3 studs in, and open on every end.
+test("Closed work areas: cones, tape, dots and sign stand 3 in, round the outside only", function()
+	local one = { { x0 = 0, x1 = 40, z0 = 0, z1 = 30, y = 0.2 } }
+	local cones, tape = WorkZone.layout(one, WorkArea.MARKERS_IN)
+	local inX, inZ = { [3] = true, [37] = true }, { [3] = true, [27] = true }
+	local length = 0
+	for _, t in tape do
+		local d = math.sqrt((t.b.x - t.a.x) ^ 2 + (t.b.z - t.a.z) ^ 2)
+		eq(d <= WorkZone.SPACING + 1e-6, true, "cones at most 8 apart")
+		length += d
+		local onLine = (inX[t.a.x] and inX[t.b.x]) or (inZ[t.a.z] and inZ[t.b.z])
+		eq(onLine == true, true, "on the line 3 in")
+	end
+	eq(math.abs(length - 2 * (34 + 24)) < 1e-6, true, "all the way round")
+	eq(#cones, #tape, "a closed ring: one cone a strip")
+	for _, c in cones do
+		eq(c.y, 0.2, "on the ground")
+	end
+	local dots = WorkZone.dots(tape)
+	eq(#dots > #cones, true, "dots between the cones")
+	for _, d in dots do
+		local onLine = inX[math.floor(d.x * 1000 + 0.5) / 1000] or inZ[math.floor(d.z * 1000 + 0.5) / 1000]
+		eq(onLine == true, true, "a dot on the tape line")
+	end
+	local sign = WorkZone.sign(one, WorkArea.MARKERS_IN, "E") :: any
+	eq(`{sign.at.x} {sign.at.z} {sign.facing.x} {sign.facing.z}`, "37 15 1 0", "the east side, facing out")
+	eq((WorkZone.sign(one, WorkArea.MARKERS_IN) :: any).at.z, 27, "the south side if not given")
+	local placed = WorkZone.sign(one, WorkArea.MARKERS_IN, "S", 30) :: any
+	eq(`{placed.at.x} {placed.at.z}`, "30 27", "at a given place on its side")
+	eq((WorkZone.sign(one, WorkArea.MARKERS_IN, "S", 90) :: any).at.x, 37, "kept on the tape line")
+	-- two boxes side by side (an L): no tape across where the work goes on, none inside either
+	local two = { one[1], { x0 = 40, x1 = 60, z0 = 0, z1 = 10, y = 0.2 } }
+	local _, joined = WorkZone.layout(two, WorkArea.MARKERS_IN)
+	local round = 0
+	for _, t in joined do
+		local mx, mz = (t.a.x + t.b.x) / 2, (t.a.z + t.b.z) / 2
+		local across = math.abs(mx - 40) < 0.01 and mz > 3 and mz < 7
+		eq(across, false, "no tape between the two boxes")
+		eq(WorkArea.contains(two, mx, 0.2, mz, 0), true, "inside the area")
+		round += math.sqrt((t.b.x - t.a.x) ^ 2 + (t.b.z - t.a.z) ^ 2)
+	end
+	-- the L's outline 3 in: 54 + 4 + 17 + 20 + 37 + 24
+	eq(math.abs(round - 156) < 1e-6, true, `round the outside only ({round})`)
+end)
+
+test("Closed work areas: the last 14, their work inside the tape, one at a time where T&L says", function()
+	local function key(b: { [string]: number }): string
+		return `{b.x0} {b.x1} {b.z0} {b.z1} {b.y}`
+	end
+	local n = 0
+	for jobId, area in WorkBarriers.BY_JOB do
+		n += 1
+		local job = Jobs[jobId]
+		eq(job.unlockLevel == 11 and job.pending == true, true, `{jobId}: Level 11, pending until measured`)
+		eq(job.estimatedSeconds >= 70 and job.estimatedSeconds <= 300, true, `{jobId}: 70 s to 5 minutes`)
+		local b = area.boxes[1]
+		local tape = { x0 = b.x0 + 3, x1 = b.x1 - 3, z0 = b.z0 + 3, z1 = b.z1 - 3, y = b.y }
+		eq(b.y, 0.2, `{jobId}: the road's height`)
+		local wash = Leaves.WASH_BY_JOB[jobId]
+		local places = Grounds.BY_JOB[jobId]
+		eq((wash ~= nil) ~= (places ~= nil), true, `{jobId}: a wash or a cleanup`)
+		local work
+		if wash then
+			eq(job.like, "PressureWashing")
+			local a = wash.areas[1]
+			work = { x0 = a.x - a.w / 2, x1 = a.x + a.w / 2, z0 = a.z - a.d / 2, z1 = a.z + a.d / 2, y = a.y }
+		else
+			eq(job.like, "GroundsCleanup")
+			work = places[1].areas[1]
+		end
+		eq(key(work), key(tape), `{jobId}: the work is the box 3 in, inside the tape`)
+		eq(MessageTexts.FAMILY[jobId] ~= nil, true, `{jobId}: a message family`)
+	end
+	eq(n, 14, "the last 14")
+	-- never closed together: one lock (the shared ground) for each group
+	local function lock(jobId: string): string
+		local wash = Leaves.WASH_BY_JOB[jobId]
+		return if wash then wash.ground else Grounds.BY_JOB[jobId][1].name
+	end
+	local groups = {
+		{ "DieselLaneWashD1", "DieselLaneWashD2" },
+		{ "TruckParkingCleanupA", "TruckParkingCleanupB" },
+		{ "JunctionApronWash", "JunctionRearLaneCleanup", "JunctionTruckCourtCleanup" },
+	}
+	for _, group in groups do
+		for _, jobId in group do
+			eq(lock(jobId), lock(group[1]), `{jobId} waits for {group[1]}`)
+		end
+	end
+	eq(lock("SpaPayLaneWash") ~= lock("SpaVacuumBayWash"), true, "the Spa's two apart")
+	-- T&L's ground behind: nobody shut in
+	eq(#(WorkBarriers.BY_JOB.JunctionTruckCourtCleanup.behind :: any), 2, "the well and the south strip")
+	eq((WorkBarriers.BY_JOB.SpaPayLaneWash.refuses :: any)[1], "SpaCars", "the Spa takes no cars")
+	eq((WorkBarriers.BY_JOB.JunctionRearLaneCleanup.refuses :: any)[1], "CourierLane")
+	-- (T&L) a second sign on the rear lane, facing the courier lane where vans come in
+	local rear = WorkBarriers.BY_JOB.JunctionRearLaneCleanup
+	local more = (rear.moreSigns :: any)[1]
+	local seen = WorkZone.sign(rear.boxes, WorkArea.MARKERS_IN, more.side, more.along) :: any
+	eq(`{seen.at.x} {seen.at.z} {seen.facing.z}`, "-216.5 -863 1", "the rear lane's sign to the courier lane")
+end)
+
+test("Closed work areas: every job's boxes sound, and its area opens on every end", function()
+	for jobId, area in WorkBarriers.BY_JOB do
+		eq(Jobs[jobId] ~= nil, true, `{jobId}: a job`)
+		eq(#area.boxes >= 1, true, `{jobId}: a box`)
+		for _, list in { area.boxes, area.behind or {} } do
+			for _, b in list do
+				eq(WorkArea.boxOk(b), true, `{jobId}: a sound box`)
+			end
+		end
+	end
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/server/Services/JobService.luau")
+	-- finish (finished, quit, timed out, cancelled) and dropFor (the worker leaving) open it first
+	local finish = string.match(src, "local function finish%(.-\nend\n") or ""
+	eq(string.find(finish, "openArea(job)", 1, true) ~= nil, true, "finish opens it")
+	local drop = string.match(src, "function JobService%.dropFor%(.-\nend\n") or ""
+	eq(string.find(drop, "openArea(job)", 1, true) ~= nil, true, "leaving opens it")
+	eq(select(2, string.gsub(src, "\n%s*finish%(player", "")) >= 3, true, "every end goes through finish")
+	eq(string.find(src, "closeArea(player, job, site)", 1, true) ~= nil, true, "closed as the work starts")
+	local zone = fs.readFile("src/server/Services/WorkZoneService.luau")
+	eq(string.find(zone, "PlayerRemoving", 1, true) ~= nil, true, "and if the owner leaves, as a backstop")
+	-- (T&L's review) the markers stand on the ground under them, the truck wells' floor too
+	eq(string.find(zone, "Workspace:Raycast(from", 1, true) ~= nil, true, "each marker finds its ground")
+	eq(string.find(zone, "stand(c, (ground(p))", 1, true) ~= nil, true, "the cones on it")
+end)
 
 -- The Achievements tab, a medal's page and a player's card (Julie approved the look, 2026-12-22) --
 do
