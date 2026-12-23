@@ -1,0 +1,328 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1500" viewBox="0 0 1640 1500" font-family="Segoe UI, Arial, sans-serif"><rect width="1640" height="1500" fill="#ffffff"/><text x="24" y="34" font-size="22" font-weight="800" fill="#1d1d1d">The second apartment block: no dining room, a bigger bedroom and bathroom</text><text x="24" y="56" font-size="13" fill="#555">Block B, 85 × 42, three storeys, five flats. The entrance and balconies, facing the residents' parking, are at the top. Blue: the biggest furniture. Yellow dots: ceiling lights. Sizes in studs.</text><text x="40.0" y="105.0" font-size="15" font-weight="700" fill="#1d1d1d">First and second floors: two flats on each (B2 and B3, with B4 and B5 the same above)</text>
+<rect x="526.0" y="200.0" width="175.5" height="567.0" fill="#3a3a3a" />
+<rect x="526.0" y="213.5" width="175.5" height="229.5" fill="#e8ecee" />
+<rect x="559.8" y="197.3" width="108.0" height="16.2" fill="#8fb3c9" />
+<text x="613.8" y="328.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">open to the lobby</text>
+<rect x="526.0" y="443.0" width="175.5" height="94.5" fill="#f4efe4" />
+<rect x="526.0" y="443.0" width="175.5" height="2.7" fill="#5f8589" />
+<text x="613.8" y="483.5" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Landing</text>
+<text x="613.8" y="505.1" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">13 × 7</text>
+<rect x="526.0" y="542.9" width="45.9" height="210.6" fill="#b9b4aa" />
+<text x="549.0" y="650.9" font-size="7" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#4a4c50">service</text>
+<rect x="577.3" y="659.0" width="124.2" height="94.5" fill="#d9d3c4" />
+<rect x="577.3" y="537.5" width="59.4" height="121.5" fill="#d9d3c4" />
+<polyline points="580.0,551.0 634.0,551.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="580.0,564.5 634.0,564.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="580.0,578.0 634.0,578.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="580.0,591.5 634.0,591.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="580.0,605.0 634.0,605.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="580.0,618.5 634.0,618.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="580.0,632.0 634.0,632.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="580.0,645.5 634.0,645.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="642.1" y="537.5" width="59.4" height="121.5" fill="#d9d3c4" />
+<polyline points="644.8,551.0 698.8,551.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,564.5 698.8,564.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,578.0 698.8,578.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,591.5 698.8,591.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,605.0 698.8,605.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,618.5 698.8,618.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,632.0 698.8,632.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,645.5 698.8,645.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="671.8" y="599.6" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#6b6457" font-weight="700">up</text>
+<text x="607.0" y="599.6" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#6b6457" font-weight="700">down</text>
+<text x="639.4" y="707.6" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#6b6457">half landing</text>
+<rect x="597.5" y="753.5" width="83.7" height="16.2" fill="#8fb3c9" />
+<text x="40.0" y="110.0" font-size="12" font-weight="700" fill="#1d1d1d"></text>
+<rect x="134.5" y="119.0" width="297.0" height="81.0" fill="#e6edf0" stroke="#777" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="283.0" y="171.7" font-size="7.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">balcony</text>
+<rect x="40.0" y="200.0" width="486.0" height="567.0" fill="#3a3a3a" />
+<rect x="56.9" y="216.9" width="452.2" height="217.4" fill="#f4efe4" />
+<rect x="237.8" y="432.9" width="271.4" height="79.6" fill="#f4efe4" />
+<rect x="56.9" y="524.7" width="268.6" height="225.5" fill="#f4efe4" />
+<rect x="56.9" y="446.4" width="168.8" height="82.4" fill="#f4efe4" />
+<rect x="337.7" y="524.7" width="171.4" height="225.5" fill="#f4efe4" />
+<rect x="377.5" y="514.5" width="48.6" height="8.1" fill="#c9a27a" />
+<rect x="227.6" y="455.1" width="8.1" height="48.6" fill="#c9a27a" />
+<rect x="67.0" y="197.3" width="126.9" height="16.2" fill="#8fb3c9" />
+<rect x="280.3" y="197.3" width="151.2" height="16.2" fill="#8fb3c9" />
+<rect x="262.8" y="753.5" width="54.0" height="16.2" fill="#8fb3c9" />
+<rect x="377.5" y="753.5" width="108.0" height="16.2" fill="#8fb3c9" />
+<rect x="37.3" y="254.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="37.3" y="578.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="512.5" y="451.1" width="16.2" height="56.7" fill="#a0522d" />
+<rect x="212.8" y="197.3" width="48.6" height="16.2" fill="#a0522d" />
+<rect x="61.6" y="216.2" width="143.1" height="70.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="133.1" y="251.3" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">sofa</text>
+<rect x="99.4" y="325.6" width="67.5" height="40.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="133.2" y="345.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">coffee table</text>
+<rect x="79.2" y="409.2" width="108.0" height="28.4" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="133.2" y="423.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">TV</text>
+<rect x="176.3" y="336.4" width="70.2" height="70.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="211.4" y="371.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">armchair</text>
+<rect x="469.3" y="227.0" width="43.2" height="175.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="490.9" y="314.8" font-size="7.012987012987011" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">kitchen run</text>
+<rect x="328.9" y="281.0" width="70.2" height="91.8" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="364.0" y="326.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0"> </text>
+<rect x="304.6" y="494.3" width="59.4" height="21.6" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="334.3" y="505.1" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bookshelf</text>
+<rect x="110.2" y="598.2" width="110.7" height="155.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="165.6" y="675.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">double bed</text>
+<rect x="75.1" y="718.4" width="35.1" height="35.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="92.7" y="736.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">side</text>
+<rect x="220.9" y="718.4" width="35.1" height="35.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="238.4" y="736.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">side</text>
+<rect x="56.2" y="443.0" width="28.3" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="70.4" y="456.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W</text>
+<rect x="85.9" y="443.0" width="28.3" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="100.1" y="456.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W</text>
+<rect x="117.0" y="443.0" width="40.5" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="137.2" y="456.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">dresser</text>
+<rect x="53.5" y="475.4" width="27.0" height="48.6" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="67.0" y="499.7" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">chest</text>
+<rect x="463.9" y="636.0" width="48.6" height="114.8" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="488.2" y="693.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bath</text>
+<rect x="458.5" y="521.3" width="54.0" height="43.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="485.5" y="542.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W/D</text>
+<rect x="334.3" y="591.5" width="28.3" height="40.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="348.5" y="611.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">basin</text>
+<rect x="334.3" y="659.0" width="45.9" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="357.2" y="672.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">toilet</text>
+<circle cx="131.8" cy="308.0" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="262.8" cy="297.2" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="364.0" cy="326.9" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="320.8" cy="474.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="141.2" cy="505.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="264.1" cy="645.5" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="420.7" cy="667.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<text x="331.6" y="410.6" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Living room and kitchen</text>
+<text x="388.3" y="443.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">34 × 16.6, and 20.6 × 5.8 by the front door</text>
+<text x="250.6" y="570.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Master bedroom</text>
+<text x="250.6" y="594.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">20.4 × 17.2</text>
+<text x="420.7" y="619.4" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Bathroom and laundry</text>
+<text x="420.7" y="642.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">13.2 × 17.2</text>
+<text x="364.0" y="343.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">table for 4</text>
+<text x="343.8" y="245.9" font-size="11" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#E07B00" font-weight="800">FLAT B2 (B4 above)</text>
+<text x="701.5" y="110.0" font-size="12" font-weight="700" fill="#1d1d1d"></text>
+<rect x="796.0" y="119.0" width="297.0" height="81.0" fill="#e6edf0" stroke="#777" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="944.5" y="171.7" font-size="7.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">balcony</text>
+<rect x="701.5" y="200.0" width="486.0" height="567.0" fill="#3a3a3a" />
+<rect x="718.4" y="216.9" width="452.2" height="217.4" fill="#f4efe4" />
+<rect x="718.4" y="432.9" width="271.4" height="79.6" fill="#f4efe4" />
+<rect x="902.0" y="524.7" width="268.6" height="225.5" fill="#f4efe4" />
+<rect x="1001.9" y="446.4" width="168.8" height="82.4" fill="#f4efe4" />
+<rect x="718.4" y="524.7" width="171.5" height="225.5" fill="#f4efe4" />
+<rect x="801.4" y="514.5" width="48.6" height="8.1" fill="#c9a27a" />
+<rect x="991.8" y="455.1" width="8.1" height="48.6" fill="#c9a27a" />
+<rect x="1033.6" y="197.3" width="126.9" height="16.2" fill="#8fb3c9" />
+<rect x="796.0" y="197.3" width="151.2" height="16.2" fill="#8fb3c9" />
+<rect x="910.8" y="753.5" width="54.0" height="16.2" fill="#8fb3c9" />
+<rect x="742.0" y="753.5" width="108.0" height="16.2" fill="#8fb3c9" />
+<rect x="1174.0" y="254.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="1174.0" y="578.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="698.8" y="451.1" width="16.2" height="56.7" fill="#a0522d" />
+<rect x="966.1" y="197.3" width="48.6" height="16.2" fill="#a0522d" />
+<rect x="1022.8" y="216.2" width="143.1" height="70.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1094.3" y="251.3" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">sofa</text>
+<rect x="1060.6" y="325.6" width="67.5" height="40.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1094.3" y="345.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">coffee table</text>
+<rect x="1040.3" y="409.2" width="108.0" height="28.4" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1094.3" y="423.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">TV</text>
+<rect x="981.0" y="336.4" width="70.2" height="70.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1016.0" y="371.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">armchair</text>
+<rect x="715.0" y="227.0" width="43.2" height="175.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="736.6" y="314.8" font-size="7.012987012987011" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">kitchen run</text>
+<rect x="828.4" y="281.0" width="70.2" height="91.8" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="863.5" y="326.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0"> </text>
+<rect x="863.5" y="494.3" width="59.4" height="21.6" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="893.2" y="505.1" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bookshelf</text>
+<rect x="1006.6" y="598.2" width="110.7" height="155.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1062.0" y="675.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">double bed</text>
+<rect x="1117.3" y="718.4" width="35.1" height="35.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1134.8" y="736.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">side</text>
+<rect x="971.5" y="718.4" width="35.1" height="35.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="989.0" y="736.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">side</text>
+<rect x="1143.0" y="443.0" width="28.3" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1157.1" y="456.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W</text>
+<rect x="1113.2" y="443.0" width="28.3" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1127.4" y="456.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W</text>
+<rect x="1070.0" y="443.0" width="40.5" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1090.3" y="456.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">dresser</text>
+<rect x="1147.0" y="475.4" width="27.0" height="48.6" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1160.5" y="499.7" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">chest</text>
+<rect x="715.0" y="636.0" width="48.6" height="114.8" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="739.3" y="693.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bath</text>
+<rect x="715.0" y="521.3" width="54.0" height="43.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="742.0" y="542.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W/D</text>
+<rect x="864.9" y="591.5" width="28.4" height="40.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="879.0" y="611.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">basin</text>
+<rect x="847.3" y="659.0" width="45.9" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="870.2" y="672.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">toilet</text>
+<circle cx="1095.7" cy="308.0" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="964.8" cy="297.2" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="863.5" cy="326.9" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="906.7" cy="474.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="1086.2" cy="505.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="963.4" cy="645.5" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="806.8" cy="667.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<text x="895.9" y="410.6" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Living room and kitchen</text>
+<text x="839.2" y="443.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">34 × 16.6, and 20.6 × 5.8 by the front door</text>
+<text x="976.9" y="570.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Master bedroom</text>
+<text x="976.9" y="594.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">20.4 × 17.2</text>
+<text x="806.8" y="619.4" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Bathroom and laundry</text>
+<text x="806.8" y="642.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">13.2 × 17.2</text>
+<text x="863.5" y="343.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">table for 4</text>
+<text x="883.8" y="245.9" font-size="11" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#E07B00" font-weight="800">FLAT B3 (B5 above)</text>
+<text x="40.0" y="805.0" font-size="15" font-weight="700" fill="#1d1d1d">Ground floor: flat B1 with its terrace, the lobby and the bike room</text>
+<rect x="526.0" y="900.0" width="175.5" height="567.0" fill="#3a3a3a" />
+<rect x="546.2" y="832.5" width="135.0" height="67.5" fill="#d9dbd8" stroke="#777" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="613.8" y="869.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">canopy</text>
+<rect x="526.0" y="913.5" width="175.5" height="324.0" fill="#f4efe4" />
+<rect x="546.2" y="897.3" width="135.0" height="16.2" fill="#8fb3c9" />
+<rect x="526.0" y="954.0" width="10.8" height="81.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="566.5" y="997.2" font-size="7.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">post boxes</text>
+<circle cx="544.9" cy="935.1" r="10.8" fill="#3f6b32" stroke="#2f5226" stroke-width="1"/>
+<circle cx="682.6" cy="935.1" r="10.8" fill="#3f6b32" stroke="#2f5226" stroke-width="1"/>
+<text x="613.8" y="925.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">glass entrance</text>
+<text x="613.8" y="1082.2" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Lobby</text>
+<text x="613.8" y="1105.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">13 × 24</text>
+<rect x="526.0" y="1242.9" width="45.9" height="210.6" fill="#b9b4aa" />
+<text x="549.0" y="1350.9" font-size="7" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#4a4c50">service</text>
+<rect x="577.3" y="1359.0" width="124.2" height="94.5" fill="#d9d3c4" />
+<rect x="577.3" y="1237.5" width="59.4" height="121.5" fill="#b9b4aa" />
+<rect x="642.1" y="1237.5" width="59.4" height="121.5" fill="#d9d3c4" />
+<polyline points="644.8,1251.0 698.8,1251.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,1264.5 698.8,1264.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,1278.0 698.8,1278.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,1291.5 698.8,1291.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,1305.0 698.8,1305.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,1318.5 698.8,1318.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,1332.0 698.8,1332.0" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="644.8,1345.5 698.8,1345.5" fill="none" stroke="#8f877a" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="671.8" y="1299.6" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#6b6457" font-weight="700">up</text>
+<text x="639.4" y="1407.6" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#6b6457">half landing</text>
+<rect x="597.5" y="1453.5" width="83.7" height="16.2" fill="#8fb3c9" />
+<text x="40.0" y="810.0" font-size="12" font-weight="700" fill="#1d1d1d"></text>
+<rect x="67.0" y="819.0" width="364.5" height="81.0" fill="#e3dccb" stroke="#777" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="249.2" y="871.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">terrace</text>
+<rect x="40.0" y="900.0" width="486.0" height="567.0" fill="#3a3a3a" />
+<rect x="56.9" y="916.9" width="452.2" height="217.3" fill="#f4efe4" />
+<rect x="237.8" y="1132.9" width="271.4" height="79.7" fill="#f4efe4" />
+<rect x="56.9" y="1224.7" width="268.6" height="225.5" fill="#f4efe4" />
+<rect x="56.9" y="1146.4" width="168.8" height="82.3" fill="#f4efe4" />
+<rect x="337.7" y="1224.7" width="171.4" height="225.5" fill="#f4efe4" />
+<rect x="377.5" y="1214.5" width="48.6" height="8.1" fill="#c9a27a" />
+<rect x="227.6" y="1155.2" width="8.1" height="48.6" fill="#c9a27a" />
+<rect x="67.0" y="897.3" width="126.9" height="16.2" fill="#8fb3c9" />
+<rect x="280.3" y="897.3" width="151.2" height="16.2" fill="#8fb3c9" />
+<rect x="262.8" y="1453.5" width="54.0" height="16.2" fill="#8fb3c9" />
+<rect x="377.5" y="1453.5" width="108.0" height="16.2" fill="#8fb3c9" />
+<rect x="37.3" y="954.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="37.3" y="1278.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="512.5" y="1151.1" width="16.2" height="56.7" fill="#a0522d" />
+<rect x="212.8" y="897.3" width="48.6" height="16.2" fill="#a0522d" />
+<rect x="61.6" y="916.2" width="143.1" height="70.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="133.1" y="951.3" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">sofa</text>
+<rect x="99.4" y="1025.5" width="67.5" height="40.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="133.2" y="1045.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">coffee table</text>
+<rect x="79.2" y="1109.2" width="108.0" height="28.3" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="133.2" y="1123.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">TV</text>
+<rect x="176.3" y="1036.3" width="70.2" height="70.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="211.4" y="1071.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">armchair</text>
+<rect x="469.3" y="927.0" width="43.2" height="175.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="490.9" y="1014.8" font-size="7.012987012987011" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">kitchen run</text>
+<rect x="328.9" y="981.0" width="70.2" height="91.8" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="364.0" y="1026.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0"> </text>
+<rect x="304.6" y="1194.3" width="59.4" height="21.6" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="334.3" y="1205.1" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bookshelf</text>
+<rect x="110.2" y="1298.2" width="110.7" height="155.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="165.6" y="1375.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">double bed</text>
+<rect x="75.1" y="1418.4" width="35.1" height="35.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="92.7" y="1436.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">side</text>
+<rect x="220.9" y="1418.4" width="35.1" height="35.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="238.4" y="1436.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">side</text>
+<rect x="56.2" y="1143.0" width="28.3" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="70.4" y="1156.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W</text>
+<rect x="85.9" y="1143.0" width="28.3" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="100.1" y="1156.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W</text>
+<rect x="117.0" y="1143.0" width="40.5" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="137.2" y="1156.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">dresser</text>
+<rect x="53.5" y="1175.4" width="27.0" height="48.6" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="67.0" y="1199.7" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">chest</text>
+<rect x="463.9" y="1336.0" width="48.6" height="114.8" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="488.2" y="1393.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bath</text>
+<rect x="458.5" y="1221.3" width="54.0" height="43.2" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="485.5" y="1242.9" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">W/D</text>
+<rect x="334.3" y="1291.5" width="28.3" height="40.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="348.5" y="1311.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">basin</text>
+<rect x="334.3" y="1359.0" width="45.9" height="27.0" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="357.2" y="1372.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">toilet</text>
+<circle cx="131.8" cy="1008.0" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="262.8" cy="997.2" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="364.0" cy="1026.9" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="320.8" cy="1174.0" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="141.2" cy="1205.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="264.1" cy="1345.5" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<circle cx="420.7" cy="1367.1" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<text x="331.6" y="1110.6" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Living room and kitchen</text>
+<text x="388.3" y="1143.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">34 × 16.6, and 20.6 × 5.8 by the front door</text>
+<text x="250.6" y="1270.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Master bedroom</text>
+<text x="250.6" y="1294.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">20.4 × 17.2</text>
+<text x="420.7" y="1319.4" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Bathroom and laundry</text>
+<text x="420.7" y="1342.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">13.2 × 17.2</text>
+<text x="364.0" y="1043.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">table for 4</text>
+<text x="343.8" y="945.9" font-size="11" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#E07B00" font-weight="800">FLAT B1</text>
+<text x="701.5" y="891.0" font-size="12" font-weight="700" fill="#1d1d1d"></text>
+<rect x="701.5" y="900.0" width="486.0" height="567.0" fill="#3a3a3a" />
+<rect x="718.4" y="916.9" width="452.2" height="533.2" fill="#f4efe4" />
+<rect x="755.5" y="897.3" width="378.0" height="16.2" fill="#8fb3c9" />
+<rect x="910.8" y="1453.5" width="54.0" height="16.2" fill="#8fb3c9" />
+<rect x="742.0" y="1453.5" width="108.0" height="16.2" fill="#8fb3c9" />
+<rect x="1174.0" y="954.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="1174.0" y="1278.0" width="16.2" height="108.0" fill="#8fb3c9" />
+<rect x="698.8" y="1151.1" width="16.2" height="56.7" fill="#a0522d" />
+<rect x="1095.7" y="1386.0" width="21.6" height="67.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1106.5" y="1419.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bike</text>
+<rect x="1033.6" y="1386.0" width="21.6" height="67.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="1044.4" y="1419.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bike</text>
+<rect x="971.5" y="1386.0" width="21.6" height="67.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="982.3" y="1419.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bike</text>
+<rect x="909.4" y="1386.0" width="21.6" height="67.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="920.2" y="1419.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bike</text>
+<rect x="847.3" y="1386.0" width="21.6" height="67.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="858.1" y="1419.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bike</text>
+<rect x="785.2" y="1386.0" width="21.6" height="67.5" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="796.0" y="1419.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bike</text>
+<circle cx="944.5" cy="1116.0" r="6.1" fill="#f6e3a8" stroke="#b8872e" stroke-width="1"/>
+<text x="944.5" y="1170.9" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Bike room (shared)</text>
+<text x="944.5" y="1194.3" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">34 × 40</text>
+<text x="1223.5" y="200.0" font-size="13" fill="#1d1d1d">What changed</text>
+<text x="1223.5" y="220.0" font-size="13" fill="#1d1d1d">• The dining room is gone. The table for</text>
+<text x="1223.5" y="240.0" font-size="13" fill="#1d1d1d">   four stands by the kitchen instead.</text>
+<text x="1223.5" y="260.0" font-size="13" fill="#1d1d1d">• The wall by the bookshelf is out, so the</text>
+<text x="1223.5" y="280.0" font-size="13" fill="#1d1d1d">   hall is part of the living room.</text>
+<text x="1223.5" y="300.0" font-size="13" fill="#1d1d1d">• Master bedroom: 20.4 × 17.2, and a</text>
+<text x="1223.5" y="320.0" font-size="13" fill="#1d1d1d">   dressing end 13 × 5.8 (was 13 × 23).</text>
+<text x="1223.5" y="340.0" font-size="13" fill="#1d1d1d">• Bathroom: 13.2 × 17.2 (was 8.8 × 12.6),</text>
+<text x="1223.5" y="360.0" font-size="13" fill="#1d1d1d">   with the washer and dryer in it.</text>
+<text x="1223.5" y="380.0" font-size="13" fill="#1d1d1d"></text>
+<text x="1223.5" y="400.0" font-size="13" fill="#1d1d1d">The two flats on a floor</text>
+<text x="1223.5" y="420.0" font-size="13" fill="#1d1d1d">• The same plan, mirrored, one each side</text>
+<text x="1223.5" y="440.0" font-size="13" fill="#1d1d1d">   of the landing.</text>
+<text x="1223.5" y="460.0" font-size="13" fill="#1d1d1d"></text>
+<text x="1223.5" y="480.0" font-size="13" fill="#1d1d1d">The stairs</text>
+<text x="1223.5" y="500.0" font-size="13" fill="#1d1d1d">• Each flight is 4.4 wide, as in the first</text>
+<text x="1223.5" y="520.0" font-size="13" fill="#1d1d1d">   block. No lift, as you decided.</text>
+<text x="1223.5" y="900.0" font-size="13" fill="#1d1d1d">Flat B1</text>
+<text x="1223.5" y="920.0" font-size="13" fill="#1d1d1d">• Step-free from the entrance, with a</text>
+<text x="1223.5" y="940.0" font-size="13" fill="#1d1d1d">   terrace in place of a balcony.</text>
+<text x="1223.5" y="960.0" font-size="13" fill="#1d1d1d"></text>
+<text x="1223.5" y="980.0" font-size="13" fill="#1d1d1d">The lobby</text>
+<text x="1223.5" y="1000.0" font-size="13" fill="#1d1d1d">• Glass entrance, post boxes, two plants</text>
+<text x="1223.5" y="1020.0" font-size="13" fill="#1d1d1d">   and the stairs.</text>
+<text x="1223.5" y="1040.0" font-size="13" fill="#1d1d1d"></text>
+<text x="1223.5" y="1060.0" font-size="13" fill="#1d1d1d">The bike room</text>
+<text x="1223.5" y="1080.0" font-size="13" fill="#1d1d1d">• It takes the sixth flat's place, as in the</text>
+<text x="1223.5" y="1100.0" font-size="13" fill="#1d1d1d">   first block.</text>
+<text x="1223.5" y="1120.0" font-size="13" fill="#1d1d1d"></text>
+<text x="1223.5" y="1140.0" font-size="13" fill="#1d1d1d">The outside</text>
+<text x="1223.5" y="1160.0" font-size="13" fill="#1d1d1d">• The same look as the first block.</text></svg>

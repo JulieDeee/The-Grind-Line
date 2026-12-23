@@ -178,6 +178,93 @@ Groceries.ORDERS = {
 		slots = 3,
 		drops = { { name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } } },
 	},
+	-- (Julie's directive, 2026-12-20, section 3) Level 11's bicycle deliveries: one Standard package
+	-- each (T&L: one a stop, at most 4 units on a bike), from a Westbridge counter to another
+	-- business's front counter. World's spots; T&L checked every ride (2026-12-20). Junction's leave from
+	-- the parcel counter's COLLECT station, as T&L asked for new pickups there.
+	ProduceOrder = { -- Mr. Ortiz: Fresh Produce Order
+		at = { -511, 0.8, -475.5 },
+		shelf = { -511, 4.25, -480.4 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Maple Market's counter", counter = Groceries.COUNTER } },
+	},
+	KitchenIngredients = { -- Mrs. Becker: Kitchen Ingredients
+		at = { -541, 0.8, -586.3 },
+		shelf = { -541, 4, -590.8 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "The Copper Spoon's lobby desk", at = { -523.5, 0.8, -704 } } },
+	},
+	HardwareAutoService = { -- Mr. Sawyer: Hardware Order: Auto Service
+		at = { -497, 0.8, -817 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Westbridge Auto Service's check-in", at = { 279, 0.8, -685.8 } } },
+	},
+	AcademySupplies = { -- Mr. Sawyer: Maintenance Supplies: Academy
+		at = { -497, 0.8, -817 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "the T&L Academy's enrollment counter", at = { -658.25, 0.8, -860.25 } } },
+	},
+	ParcelEconomy = { -- Mr. Hayes: Parcel: Economy Motors
+		at = { -235.25, 0.8, -804.5 },
+		shelf = { -235.25, 4.6, -806.75 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Economy Motors' welcome desk", at = { 347.4, 0.8, -576 } } },
+	},
+	ParcelPremier = { -- Mr. Hayes: Parcel: Premier Automotive
+		at = { -235.25, 0.8, -804.5 },
+		shelf = { -235.25, 4.6, -806.75 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Premier Automotive's reception", at = { 269.3, 0.8, -556.5 } } },
+	},
+	OfficeParcel = { -- Mr. Hayes: Office Parcel: Town Hall
+		at = { -235.25, 0.8, -804.5 },
+		shelf = { -235.25, 4.6, -806.75 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } } },
+	},
+	EventSupplies = { -- Mr. Hayes: Event Supplies: Lakeside
+		at = { -235.25, 0.8, -804.5 },
+		shelf = { -235.25, 4.6, -806.75 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Lakeside Event Rentals' reception", at = { -271, 0.8, -697.7 } } },
+	},
+	AcademyDocuments = { -- Mrs. Bennett: Documents: T&L Academy
+		at = { -142.5, 2.6, -478.15 },
+		shelf = { -142.5, 6.6, -481 },
+		carry = "DocumentBox",
+		scale = 1,
+		slots = 3,
+		drops = { { name = "the T&L Academy's enrollment counter", at = { -658.25, 0.8, -860.25 } } },
+	},
+	CommunityNotices = { -- Mrs. Bennett: Community Notices
+		at = { -142.5, 2.6, -478.15 },
+		shelf = { -142.5, 6.6, -481 },
+		carry = "DocumentBox",
+		scale = 1,
+		slots = 3,
+		drops = {
+			{
+				name = "the Community Center's lobby",
+				counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+			},
+		},
+	},
 	-- (Level 12) Westbridge's rounds and Mrs. Chen's collection route (Config/Deliveries): each
 	-- starts at a business's counter, up to 6 out at once, each holding only its own route slot.
 	ProduceRound = {
@@ -307,5 +394,113 @@ function Groceries.pickHouse(busy: { [string]: boolean }, random: (n: number) ->
 	local from = if #free > 0 then free else Groceries.MARKET_ORDERS
 	return from[random(#from)]
 end
+
+-- (Level 12, Julie's "Yes, add work", the nine's added work approved 2026-12-22) Where a delivery's
+-- boxes are put away at the business it went to, by the drop's name (ORDERS' `drops`): marks in
+-- order, each { x, z, y, facing } (y: the top of what the box rests on, the floor, a counter or a
+-- desk; facing: degrees from north (-Z) toward east (+X), as WorkSites' marks, the box's front to the
+-- open floor). A step takes the next of them (Config/Jobs `putAway`), so a second load goes beside
+-- the first. World Development's survey (2026-12-22, world-put-away-marks-survey.md): each checked in
+-- Studio for the piece's fit, 1.8 apart, free floor to stand on within 2.5, and off the customer
+-- side, the doors and the walkways.
+export type StoreMark = { x: number, y: number, z: number, facing: number }
+local function marks(list: { { number } }): { StoreMark }
+	local out = {}
+	for _, m in list do
+		table.insert(out, { x = m[1], z = m[2], y = m[3], facing = m[4] })
+	end
+	return out
+end
+Groceries.STORES = {
+	-- the staff side, west of the counter: the west wall and the counter's top. (Executive
+	-- Development, 2026-12-22) Nine: World's tenth, at the canned goods' aisle end, keeps the aisle
+	-- clear.
+	["Maple Market's counter"] = marks({
+		{ 28.2, -47.4, 0.85, 90 },
+		{ 28.2, -45.6, 0.85, 90 },
+		{ 28.2, -43.8, 0.85, 90 },
+		{ 28.2, -42.0, 0.85, 90 },
+		{ 28.2, -40.2, 0.85, 90 },
+		{ 28.2, -38.4, 0.85, 90 },
+		{ 33.2, -46.4, 4.5, 270 },
+		{ 33.2, -44.6, 4.5, 270 },
+		{ 33.2, -42.8, 4.5, 270 },
+	}),
+	-- the store room (Kitchen.Receiving): the north wall, beside the scale, the desk's top
+	["The Copper Spoon's receiving door"] = marks({
+		{ -462.6, -694.8, 0.8, 180 },
+		{ -460.8, -694.8, 0.8, 180 },
+		{ -459.0, -694.8, 0.8, 180 },
+		{ -456.8, -680.4, 0.8, 0 },
+		{ -465.6, -681.4, 3.5, 0 },
+		{ -462.6, -681.4, 3.5, 0 },
+	}),
+	-- behind the reception counter, at its two ends (the receptionist's place and the back door clear)
+	["Town Hall's reception"] = marks({
+		{ -147.6, -483.4, 2.65, 90 },
+		{ -147.6, -485.2, 2.65, 90 },
+		{ -147.6, -487.0, 2.65, 90 },
+		{ -137.4, -483.4, 2.65, 270 },
+		{ -137.4, -485.2, 2.65, 270 },
+		{ -137.4, -487.0, 2.65, 270 },
+	}),
+	-- the catering buffet, along the west and east railings: on the two buffet tables' top (2.6 + the
+	-- table's 2.5), set out while the job is on (STORE_PROPS)
+	["the bandstand"] = marks({
+		{ 100.15, -636.2, 5.1, 90 },
+		{ 100.15, -634.0, 5.1, 90 },
+		{ 100.15, -631.8, 5.1, 90 },
+		{ 119.85, -636.2, 5.1, 270 },
+		{ 119.85, -634.0, 5.1, 270 },
+		{ 119.85, -631.8, 5.1, 270 },
+	}),
+	-- the staff side, along the back wall east of the wall shelves
+	["Hartwell Hardware's counter"] = marks({
+		{ 209.0, -62.1, 0.85, 180 },
+		{ 210.8, -62.1, 0.85, 180 },
+		{ 212.6, -62.1, 0.85, 180 },
+		{ 214.4, -62.1, 0.85, 180 },
+	}),
+	-- the staff side, along the west partition between its two doors (floor marks: the garment rail
+	-- is full; a second rail is Executive Development's call)
+	["Star Laundry's counter"] = marks({
+		{ -267.0, -507.2, 0.84, 90 },
+		{ -267.0, -505.4, 0.84, 90 },
+		{ -267.0, -503.6, 0.84, 90 },
+		{ -267.0, -501.8, 0.84, 90 },
+	}),
+	-- the staff side, east of the desk, under the back windows
+	["the Community Center's lobby"] = marks({
+		{ 84.0, -120.7, 1.45, 270 },
+		{ 84.0, -118.9, 1.45, 270 },
+		{ 84.0, -117.1, 1.45, 270 },
+		{ 84.0, -115.3, 1.45, 270 },
+	}),
+	-- the staff side, under the slat wall
+	["Spoke & Pedal's counter"] = marks({
+		{ 106.6, -62.0, 0.85, 180 },
+		{ 108.4, -62.0, 0.85, 180 },
+		{ 110.2, -62.0, 0.85, 180 },
+		{ 112.0, -62.0, 0.85, 180 },
+		{ 113.8, -62.0, 0.85, 180 },
+		{ 115.6, -62.0, 0.85, 180 },
+	}),
+} :: { [string]: { StoreMark } }
+-- (Level 12, Executive Development 2026-12-22) What a business sets out for the boxes while a
+-- delivery's job is on, and only then (JobService puts them in the job's folder, with its boxes):
+-- GrindLineAssets' models, each centred on { x, z } with its feet at y, its front toward `facing`
+-- (degrees, as STORES). The bandstand's two buffet tables (World's spots, 2026-12-22): against the
+-- west and east railings, long side along z, clear of the steps, the Events point and the middle.
+-- (Star Laundry's second rail joins when World's LaundryGarmentRail is in GrindLineAssets: until
+-- then its marks are on the floor.)
+export type StoreProp = { asset: string, x: number, y: number, z: number, facing: number }
+Groceries.STORE_PROPS = {
+	["the bandstand"] = {
+		{ asset = "EventBanquetTable", x = 100.15, y = 2.6, z = -634, facing = 90 },
+		{ asset = "EventBanquetTable", x = 119.85, y = 2.6, z = -634, facing = 270 },
+	},
+} :: { [string]: { StoreProp } }
+-- A box put away, in the delivery's time target (its tip): set down at the step's pace
+Groceries.PUT_AWAY_SECONDS = 3
 
 return Groceries

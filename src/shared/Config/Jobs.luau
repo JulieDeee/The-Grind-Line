@@ -126,6 +126,16 @@ export type Step = {
 	-- else the ground's): event serving's trays, taken from the kitchen to the event. The step is
 	-- ridden (JobService.isRidden) and each stop handed over on foot.
 	stops: { { name: string, x: number, z: number, y: number? } }?,
+	-- (Level 12, "Yes, add work") A "Route" step's one stop, worked out when the job starts: the
+	-- job's own pickup (the empties taken back) or the drop its first step went to (the rest of
+	-- the order).
+	to: ("Pickup" | "Drop")?,
+	-- (Level 12) A "Layout" step of a delivery: this many boxes put away on their marks at the
+	-- business it delivered to (Config/Groceries.STORES, by the drop's name), the next ones in
+	-- order (a second load takes the marks after the first's).
+	putAway: number?,
+	-- (Level 12) small grey marks (a box on a shelf, a plate on a table), not chalk crosses
+	smallMarks: boolean?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
@@ -1204,103 +1214,209 @@ local function delivery(def: { [string]: any }, bag: boolean?): JobDef
 	return out :: JobDef
 end
 
+-- (Level 12, Julie's "Yes, add work", 2026-12-21; the nine's added work approved 2026-12-22) The
+-- rest of a real delivery after the hand-over, with Event Setup's mechanic and serving's own stops:
+-- the boxes put away on their marks at the business (`putAway`), a trip back to the pickup with the
+-- empties (`tripTo("Pickup", …)`) and the rest of the order to the same drop (`tripTo("Drop", …)`).
+local function putAway(label: string, count: number): Step
+	return {
+		label = label,
+		kind = "Setup",
+		tool = "Hands",
+		surface = "Layout",
+		putAway = count,
+		smallMarks = true,
+		cellSize = 1.8,
+		coverage = 1,
+		-- (Studio, 2026-12-22) 3, not 2.5: Maple Market's sixth mark is 2.16 from the nearest place
+		-- to stand, so 2.5 left a player 0.3 to spare. The pace still sets the time.
+		reach = 3,
+		ahead = 0,
+		pace = 1 / 3, -- a box every 3 seconds
+		maxPerSecond = 0.5,
+		threshold = 1,
+		hint = "Every box in its place",
+	}
+end
+local function tripTo(to: "Pickup" | "Drop", label: string, tool: Tool): Step
+	return {
+		label = label,
+		kind = "Drop",
+		tool = tool,
+		surface = "Route",
+		to = to,
+		inOrder = true,
+		hint = "Get off your bike to hand it over",
+		cellSize = 0,
+		coverage = 0,
+		reach = 5,
+		ahead = 0,
+		maxPerSecond = 1,
+	}
+end
+local function addWork(job: JobDef, steps: { Step }): JobDef
+	for _, step in steps do
+		table.insert(job.steps, step)
+	end
+	return job
+end
+
 -- A. Deliveries and event setup
-Jobs.MarketRestock = delivery({
-	id = "MarketRestock",
-	displayName = "Market Restock",
-	work = "a produce delivery",
-	done = "the delivery",
-	order = 30,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Westbridge Produce's counter",
-})
-Jobs.DryGoodsRun = delivery({
-	id = "DryGoodsRun",
-	displayName = "Dry Goods Run",
-	work = "a dry goods delivery",
-	done = "the delivery",
-	order = 31,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Harvest Foods' counter",
-})
-Jobs.KitchenSupply = delivery({
-	id = "KitchenSupply",
-	displayName = "Kitchen Supply Run",
-	work = "a kitchen supply run",
-	done = "the delivery",
-	order = 32,
-	pay = 190,
-	xp = 135,
-	skills = { Logistics = 75, CustomerService = 10 },
-	estimatedSeconds = 90,
-	pickupName = "Harvest Foods' counter",
-})
-Jobs.CateringDrop = delivery({
-	id = "CateringDrop",
-	displayName = "Event Catering Drop",
-	work = "a catering drop",
-	done = "the trays",
-	order = 33,
-	pay = 315,
-	xp = 205,
-	skills = { CustomerService = 125, Logistics = 10 },
-	estimatedSeconds = 150,
-	pickupName = "The Copper Spoon's kitchen",
-})
-Jobs.HartwellRestock = delivery({
-	id = "HartwellRestock",
-	displayName = "Hartwell Restock",
-	work = "a hardware restock",
-	done = "the delivery",
-	order = 34,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Sawyer Lumber's checkout",
-})
-Jobs.GarmentCollection = delivery({
-	id = "GarmentCollection",
-	displayName = "Garment Collection",
-	work = "a garment collection",
-	done = "the garments",
-	order = 35,
-	pay = 315,
-	xp = 205,
-	skills = { Cleaning = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Threads' counter",
-}, true)
-Jobs.LinenDelivery = delivery({
-	id = "LinenDelivery",
-	displayName = "Fresh Linen Delivery",
-	work = "a linen delivery",
-	done = "the linen",
-	order = 36,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Brightwater Linen's counter",
-}, true)
-Jobs.ShopParcels = delivery({
-	id = "ShopParcels",
-	displayName = "Shop Parcels",
-	work = "a parcel delivery",
-	done = "the parcels",
-	order = 37,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Junction Freight's pickup window",
-})
+Jobs.MarketRestock = addWork(
+	delivery({
+		id = "MarketRestock",
+		displayName = "Market Restock",
+		work = "a produce delivery",
+		done = "the delivery",
+		order = 30,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Westbridge Produce's counter",
+	}),
+	{
+		putAway("Stock the produce stand", 5),
+		tripTo("Pickup", "Take the empty crates back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Stock the rest", 4), -- (Maple Market's nine marks: Executive Development, 2026-12-22)
+	}
+)
+Jobs.DryGoodsRun = addWork(
+	delivery({
+		id = "DryGoodsRun",
+		displayName = "Dry Goods Run",
+		work = "a dry goods delivery",
+		done = "the delivery",
+		order = 31,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Harvest Foods' counter",
+	}),
+	{
+		putAway("Shelve the dry goods", 3),
+		tripTo("Pickup", "Take the empty cases back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Shelve the rest", 3),
+	}
+)
+Jobs.KitchenSupply = addWork(
+	delivery({
+		id = "KitchenSupply",
+		displayName = "Kitchen Supply Run",
+		work = "a kitchen supply run",
+		done = "the delivery",
+		order = 32,
+		pay = 190,
+		xp = 135,
+		skills = { Logistics = 75, CustomerService = 10 },
+		estimatedSeconds = 90,
+		pickupName = "Harvest Foods' counter",
+	}),
+	{
+		putAway("Put it away in the store room", 3),
+		tripTo("Pickup", "Take the empties back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Put the rest away", 3),
+	}
+)
+Jobs.CateringDrop = addWork(
+	delivery({
+		id = "CateringDrop",
+		displayName = "Event Catering Drop",
+		work = "a catering drop",
+		done = "the trays",
+		order = 33,
+		pay = 315,
+		xp = 205,
+		skills = { CustomerService = 125, Logistics = 10 },
+		estimatedSeconds = 150,
+		pickupName = "The Copper Spoon's kitchen",
+	}),
+	{
+		putAway("Set the trays out on the buffet", 3),
+		tripTo("Pickup", "Back to {place} for the second load", "Box"),
+		tripTo("Drop", "Bring the second load to {place}", "Box"),
+		putAway("Set those trays out", 3),
+		tripTo("Pickup", "Take the empty trays back to {place}", "Box"),
+	}
+)
+Jobs.HartwellRestock = addWork(
+	delivery({
+		id = "HartwellRestock",
+		displayName = "Hartwell Restock",
+		work = "a hardware restock",
+		done = "the delivery",
+		order = 34,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Sawyer Lumber's checkout",
+	}),
+	{
+		putAway("Shelve the hardware", 4),
+		tripTo("Pickup", "Take the pallet wrap back to {place}", "Box"),
+	}
+)
+Jobs.GarmentCollection = addWork(
+	delivery({
+		id = "GarmentCollection",
+		displayName = "Garment Collection",
+		work = "a garment collection",
+		done = "the garments",
+		order = 35,
+		pay = 315,
+		xp = 205,
+		skills = { Cleaning = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Threads' counter",
+	}, true),
+	{
+		putAway("Hang the garments on the rail", 4),
+		tripTo("Pickup", "Take the clean garments back to {place}", "ShoppingBag"),
+	}
+)
+Jobs.LinenDelivery = addWork(
+	delivery({
+		id = "LinenDelivery",
+		displayName = "Fresh Linen Delivery",
+		work = "a linen delivery",
+		done = "the linen",
+		order = 36,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Brightwater Linen's counter",
+	}, true),
+	{
+		putAway("Put the linen away", 4),
+		tripTo("Pickup", "Take the soiled linen back to {place}", "ShoppingBag"),
+	}
+)
+Jobs.ShopParcels = addWork(
+	delivery({
+		id = "ShopParcels",
+		displayName = "Shop Parcels",
+		work = "a parcel delivery",
+		done = "the parcels",
+		order = 37,
+		pay = 315,
+		xp = 205,
+		skills = { Logistics = 125, CustomerService = 10 },
+		estimatedSeconds = 150,
+		pickupName = "Junction Freight's pickup window",
+	}),
+	{
+		putAway("Shelve the parcels", 3),
+		tripTo("Pickup", "Take the returns back to {place}", "Box"),
+		tripTo("Drop", "Bring the rest to {place}", "Box"),
+		putAway("Shelve the rest", 3),
+	}
+)
 Jobs.TownHallDocuments = delivery({
 	id = "TownHallDocuments",
 	displayName = "Town Hall Documents",
@@ -1315,7 +1431,143 @@ Jobs.TownHallDocuments = delivery({
 	pickupName = "the Community Center's lobby",
 })
 
+-- (Julie's directive, 2026-12-20, section 3) Level 11's bicycle deliveries (Config/Groceries
+-- ORDERS): one Standard package each (T&L: one a stop, at most 4 units on a bike), from a
+-- Westbridge counter to another business's front counter, at World's spots, every ride checked by
+-- T&L. Executive Development's ten of her fifteen (2026-12-23); the other five go to Level 12 with
+-- their customers. All `pending`: nothing rings until each is measured in Studio and priced by the
+-- pay and XP framework (approved 2026-12-20). Until then the seconds are estimates from the
+-- distances (the ride at 26 studs a second, plus the two counters), priced by the framework's rule:
+-- a single delivery has no factors. Logistics r5(50 × s / 60), as ShopParcels'.
+local function bikeDelivery(def: { [string]: any }, bag: boolean?): JobDef
+	def.unlockLevel = 11
+	def.pending = true
+	return delivery(def, bag)
+end
+Jobs.ProduceOrder = bikeDelivery({
+	id = "ProduceOrder",
+	displayName = "Fresh Produce Order",
+	work = "a fresh produce order",
+	done = "the produce order",
+	order = 103,
+	pay = 315,
+	xp = 205,
+	skills = { Logistics = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Westbridge Produce's order pickup",
+})
+Jobs.KitchenIngredients = bikeDelivery({
+	id = "KitchenIngredients",
+	displayName = "Kitchen Ingredients",
+	work = "a kitchen ingredients order",
+	done = "the ingredients order",
+	order = 104,
+	pay = 95,
+	xp = 80,
+	skills = { Logistics = 40, CustomerService = 10 },
+	estimatedSeconds = 45,
+	pickupName = "Harvest Foods' will-call counter",
+})
+Jobs.HardwareAutoService = bikeDelivery({
+	id = "HardwareAutoService",
+	displayName = "Hardware Order: Auto Service",
+	work = "a small hardware order",
+	done = "the hardware order",
+	order = 105,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Sawyer Lumber's checkout",
+})
+Jobs.AcademySupplies = bikeDelivery({
+	id = "AcademySupplies",
+	displayName = "Maintenance Supplies: Academy",
+	work = "a supplies run",
+	done = "the supplies run",
+	order = 106,
+	pay = 95,
+	xp = 80,
+	skills = { Logistics = 40, CustomerService = 10 },
+	estimatedSeconds = 45,
+	pickupName = "Sawyer Lumber's checkout",
+})
+Jobs.ParcelEconomy = bikeDelivery({
+	id = "ParcelEconomy",
+	displayName = "Parcel: Economy Motors",
+	work = "a parcel delivery",
+	done = "the parcel delivery",
+	order = 107,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.ParcelPremier = bikeDelivery({
+	id = "ParcelPremier",
+	displayName = "Parcel: Premier Automotive",
+	work = "a parcel delivery",
+	done = "the parcel delivery",
+	order = 108,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.OfficeParcel = bikeDelivery({
+	id = "OfficeParcel",
+	displayName = "Office Parcel: Town Hall",
+	work = "an office parcel delivery",
+	done = "the office parcel",
+	order = 109,
+	pay = 125,
+	xp = 100,
+	skills = { Logistics = 50, CustomerService = 10 },
+	estimatedSeconds = 60,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.EventSupplies = bikeDelivery({
+	id = "EventSupplies",
+	displayName = "Event Supplies: Lakeside",
+	work = "an event supplies run",
+	done = "the supplies run",
+	order = 110,
+	pay = 95,
+	xp = 80,
+	skills = { Logistics = 40, CustomerService = 10 },
+	estimatedSeconds = 45,
+	pickupName = "Junction Freight's parcel counter",
+})
+Jobs.AcademyDocuments = bikeDelivery({
+	id = "AcademyDocuments",
+	displayName = "Documents: T&L Academy",
+	work = "a document run",
+	done = "the document run",
+	order = 111,
+	pay = 155,
+	xp = 115,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	pickupName = "Town Hall's reception",
+})
+Jobs.CommunityNotices = bikeDelivery({
+	id = "CommunityNotices",
+	displayName = "Community Notices",
+	work = "a community notices run",
+	done = "the notices run",
+	order = 112,
+	pay = 250,
+	xp = 170,
+	skills = { Logistics = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	pickupName = "Town Hall's reception",
+})
+
 -- 10. Event setup (Ms. Parker): the chairs and tables for an event on the Commons, set down on
+-- marks ((Level 12, 2026-12-22) 100 chairs in ten rows, then five banquet tables, each dressed with
+-- its cloth), set down on
 -- marks on the event lawn, as flowers are planted on a garden job. They stay set out until the
 -- next event setup (JobService). No tool: carried by hand. Each piece takes a moment to set
 -- down (`pace`), so the time is the setting out, not the walking.
@@ -1357,6 +1609,20 @@ Jobs.EventSetup = {
 			ahead = 0,
 			pace = 0.25, -- a table every 4 seconds
 			maxPerSecond = 0.4,
+		},
+		-- (Level 12, "Yes, add work", 2026-12-22) a cloth on each table
+		{
+			label = "Dress the tables",
+			kind = "Setup",
+			tool = "Hands",
+			surface = "Layout",
+			cellSize = 5,
+			coverage = 1,
+			reach = 3,
+			ahead = 0,
+			pace = 1 / 3, -- a cloth every 3 seconds
+			maxPerSecond = 0.4,
+			hint = "Every table dressed earns a bigger tip",
 		},
 	},
 } :: JobDef
@@ -1938,5 +2204,146 @@ for _, id in { "ProduceLotCleanup", "HarvestLotCleanup", "SawyerCarParkCleanup" 
 	Jobs[id].steps[1].cellSize = 3
 end
 Jobs.SawyerStaffLotCleanup.steps[1].cellSize = 2.5 -- the yard stock and the cars leave few open spots
+
+-- F. (Wave A, checkpoint 3, and the rest of Level 11's ready jobs: Julie 2026-12-23, "i want to
+-- finish all level 11 jobs today marking level 11 completed") Mr. Dawson's Travel Center and Mr.
+-- Delgado's Spa (Executive Development's areas from the builders, MOTOR_ROW_LEVEL11_JOB_AUDIT.md,
+-- c4a7960), Mr. Sawyer's store and warehouse sweep (Julie's decision 3 shortened the counter), and
+-- decision 8's two window jobs, Town Hall's and the Spa's. Each in its own area and lock (Config/
+-- Floors, Leaves, Windows BY_JOB and Config/WorkSites). `pending`, at estimates, until each is
+-- measured in Studio and priced by the pay and XP framework (approved 2026-12-20).
+Jobs.TravelCenterShopSweep = commercial("FloorSweeping", {
+	id = "TravelCenterShopSweep",
+	displayName = "Store Sweep",
+	work = "a sweep of the store",
+	done = "the store",
+	order = 79,
+	pending = true,
+	pay = 155,
+	xp = 115,
+	skills = { Cleaning = 50, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+Jobs.TravelCenterWindows = commercial("WindowCleaning", {
+	id = "TravelCenterWindows",
+	displayName = "Store Front Windows",
+	work = "window cleaning on the store front",
+	done = "the store windows",
+	order = 80,
+	pending = true,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 50,
+})
+Jobs.TravelCenterLawn = commercial("GroundsMowing", {
+	id = "TravelCenterLawn",
+	displayName = "Corner Lawn Mowing",
+	work = "mowing the corner lawn",
+	done = "the corner lawn",
+	order = 81,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { Landscaping = 65, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 60,
+})
+Jobs.TravelCenterCornerLeaves = commercial("LeafBlowing", {
+	id = "TravelCenterCornerLeaves",
+	displayName = "Pines' Corner Leaf Clearing",
+	work = "leaf clearing in the pines' corner",
+	done = "the pines' corner",
+	order = 82,
+	pending = true,
+	pay = 375,
+	xp = 240,
+	skills = { Landscaping = 50, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 90,
+})
+Jobs.TravelCenterWalkLeaves = commercial("LeafBlowing", {
+	id = "TravelCenterWalkLeaves",
+	displayName = "Drivers' Walk Leaf Clearing",
+	work = "leaf clearing on the drivers' walk",
+	done = "the drivers' walk",
+	order = 83,
+	pending = true,
+	pay = 250,
+	xp = 170,
+	skills = { Landscaping = 50, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 60,
+})
+Jobs.SpaBaySweep = commercial("FloorSweeping", {
+	id = "SpaBaySweep",
+	displayName = "Detailing Bays Sweep",
+	work = "a sweep of the detailing bays",
+	done = "the bay floor",
+	order = 84,
+	pending = true,
+	pay = 155,
+	xp = 115,
+	skills = { Cleaning = 50, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
+})
+Jobs.SpaBirchLeaves = commercial("LeafBlowing", {
+	id = "SpaBirchLeaves",
+	displayName = "Birch Bed Leaf Clearing",
+	work = "leaf clearing in the birch bed",
+	done = "the birch bed",
+	order = 85,
+	pending = true,
+	-- small: checked against the framework's 70 s in Studio
+	pay = 125,
+	xp = 100,
+	skills = { Landscaping = 50, CustomerService = 10 },
+	estimatedSeconds = 60,
+	minSeconds = 30,
+})
+Jobs.SawyerStoreSweep = commercial("FloorSweeping", {
+	id = "SawyerStoreSweep",
+	displayName = "Store and Warehouse Sweep",
+	work = "a sweep of the store and the warehouse",
+	done = "the store and warehouse sweep",
+	order = 86,
+	pending = true,
+	pay = 190,
+	xp = 135,
+	skills = { Cleaning = 50, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 50,
+})
+Jobs.TownHallWindows = commercial("WindowCleaning", {
+	id = "TownHallWindows",
+	displayName = "Front Windows",
+	work = "window cleaning on the front",
+	done = "the front windows",
+	order = 87,
+	pending = true,
+	-- decision 8: the 3 panes in reach (the rest are above the 12-stud limit)
+	pay = 65,
+	xp = 70,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 30,
+	minSeconds = 15,
+})
+Jobs.SpaWindows = commercial("WindowCleaning", {
+	id = "SpaWindows",
+	displayName = "Spa Windows",
+	work = "window cleaning at the Spa",
+	done = "the Spa's glass",
+	order = 88,
+	pending = true,
+	-- decision 8: the 13 panes in reach
+	pay = 125,
+	xp = 110,
+	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 60,
+	minSeconds = 30,
+})
 
 return Jobs

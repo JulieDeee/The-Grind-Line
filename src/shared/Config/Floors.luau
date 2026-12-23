@@ -88,6 +88,51 @@ Floors.PLACES = {
 -- counters and benches leave no dust under them on their own; `keepOut` is for the staff sides
 -- and the invisible ServicePoint boxes, which don't (World's rule 3).
 Floors.BY_JOB = {
+	-- (checkpoint 3) Westbridge Travel Center #21: the shop, in by the front doors (a WorkEntrance at
+	-- (539.5, 0.8, -605.5)). Kept out: the coffee bar's staff side, the west-wall shelves, the
+	-- restroom shelf, the coolers, the checkout and its aisle, and the doors' service point; the
+	-- gondolas take no dust under them. If it measures under 70 s, the drivers' lounge next door
+	-- (x 515..535.9, z -653..-629.25, at 0.8) can join it (Executive Development's audit).
+	TravelCenterShopSweep = {
+		y = 0.8,
+		areas = { { x0 = 515, x1 = 564, z0 = -628.75, z1 = -607 } },
+		keepOut = {
+			{ x0 = 524, x1 = 535.5, z0 = -628.75, z1 = -626.4 }, -- the coffee bar
+			{ x0 = 515, x1 = 517, z0 = -628.75, z1 = -607 }, -- the west-wall shelves
+			{ x0 = 543.2, x1 = 547.8, z0 = -628.75, z1 = -626.75 }, -- the restroom shelf
+			{ x0 = 561.3, x1 = 564, z0 = -627.5, z1 = -609.5 }, -- the coolers
+			{ x0 = 545, x1 = 556, z0 = -620, z1 = -609 }, -- the checkout and its aisle
+			{ x0 = 536.5, x1 = 542.5, z0 = -609, z1 = -606 }, -- the doors' service point
+		},
+	},
+	-- (checkpoint 3) Precision Auto Spa #26: the three detailing bays (floor 0.25), in by the
+	-- reception door (a WorkEntrance at (638.3, 0.8, -531.9)) and the staff side's bay door. Kept out:
+	-- bay 1's work zone (ExteriorDetail's car), bay 3's sedan and the detailing carts.
+	SpaBaySweep = {
+		y = 0.25,
+		areas = { { x0 = 639.6, x1 = 665.875, z0 = -523.375, z1 = -479.1 } },
+		keepOut = {
+			{ x0 = 642.7, x1 = 665.5, z0 = -522.8, z1 = -509.2 }, -- bay 1's work zone
+			{ x0 = 645.7, x1 = 662.5, z0 = -489.8, z1 = -482.2 }, -- bay 3's sedan
+			{ x0 = 638.75, x1 = 641.25, z0 = -523.375, z1 = -479.1 }, -- the detailing carts
+		},
+	},
+	-- (checkpoint 3, Wave A #10) Sawyer Lumber ① and ②: the warehouse and the showroom, one job
+	-- (Julie's decision 3 shortened the contractor counter, so the doorway between them is open).
+	-- In by the store entrance. Kept out: the pickup cage (its gate is solid, so its inside can't be
+	-- reached), rack 1 and the drywall stack.
+	SawyerStoreSweep = {
+		y = 0.8,
+		areas = {
+			{ x0 = -481.5, x1 = -453, z0 = -853, z1 = -811 }, -- the warehouse
+			{ x0 = -515, x1 = -482.5, z0 = -848, z1 = -811 }, -- the showroom
+		},
+		keepOut = {
+			{ x0 = -481.5, x1 = -477.6, z0 = -846, z1 = -834 }, -- the pickup cage
+			{ x0 = -481.5, x1 = -477.5, z0 = -829, z1 = -811 }, -- rack 1
+			{ x0 = -476.9, x1 = -473.6, z0 = -850.6, z1 = -842.4 }, -- the drywall stack
+		},
+	},
 	-- Westbridge Produce ①: the racked half of the warehouse, between the three rack runs. In by
 	-- the main entrance and the order-pickup hall.
 	ProduceRackSweep = {

@@ -1,57 +1,54 @@
 -- The phone's Community app (Milestone 5A.4; docs/gameplay/MILESTONE_5A_PLAN.md): the hub for
--- community events, Fitness and (from Phase 5A.5) achievements. Three tabs:
---   * Events: every event in Config/Events, each with its picture, live status and countdown,
---     meeting point, level, how long it lasts, rewards, a reminder switch and Get Directions;
---   * My Fitness: Fitness level, Fitness XP and the bar to the next level, walking speed, the
---     next speed, community runs finished and the distance they covered;
---   * Achievements (Milestone 5A.5): the collection, earned medals with their dates and locked
---     ones with their progress (AchievementController's state from the server).
--- PhoneController draws it inside its app view (CommunityApp.screens). Nothing is decided here:
--- the events and statistics are the server's (EventService's views through EventController, the
--- FitnessXP and WalkSpeed attributes), and the reminder switch goes to the server, which saves it.
+-- community events, Fitness and achievements. Its look was approved by Julie (Achievements on
+-- 2026-12-22, Events and Fitness on 2026-12-23), on the charcoal page. Three tabs:
+--   * Events: the event that's on now (or the next one), what's coming up, the week's goals and the
+--     Community Board. Each event has its own page;
+--   * Fitness: the level, walking speed, runs, the events that give Fitness XP and the Running
+--     Club's medals;
+--   * Achievements (Milestone 5A.5): every medal, and each medal's own page.
+-- Phone/CommunityView and Phone/AchievementsView draw the screens; this file holds what's open and
+-- turns the server's views into what they show. PhoneController draws it inside its app view
+-- (CommunityApp.screens). Nothing is decided here: the events and statistics are the server's
+-- (EventService's views through EventController, the FitnessXP and WalkSpeed attributes), and the
+-- reminder switch goes to the server, which saves it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
-local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Community = require(ReplicatedStorage.Shared.Util.Community)
 local EventClock = require(ReplicatedStorage.Shared.Util.EventClock)
 local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
+local MedalView = require(ReplicatedStorage.Shared.Util.MedalView)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Theme = require(ReplicatedStorage.Shared.Theme)
 local AchievementController = require(script.Parent.AchievementController)
 local EventController = require(script.Parent.EventController)
 local Medal = require(script.Parent.Medal)
 local NavigationController = require(script.Parent.NavigationController)
+local AchievementsView = require(script.Parent.Parent.Phone.AchievementsView)
+local CommunityView = require(script.Parent.Parent.Phone.CommunityView)
+local KitModule = require(script.Parent.Parent.Phone.Kit)
+local Tokens = require(script.Parent.Parent.Phone.Tokens)
 
 local player = Players.LocalPlayer
-local C = Theme.Colors
-
--- Forest green: the Community app's own accent (the rest of the phone is emerald and navy).
-local FOREST = Color3.fromRGB(22, 101, 52)
-local FOREST_DARK = Color3.fromRGB(20, 83, 45)
-local FOREST_LIGHT = Color3.fromRGB(220, 252, 231)
-local MINT = Color3.fromRGB(187, 247, 208)
-local INK_MUTED = Color3.fromRGB(81, 98, 122)
-local GOLD_BG = Color3.fromRGB(254, 243, 199)
-local GOLD_INK = Color3.fromRGB(146, 64, 14)
-local TOUCH = 44 -- smallest touch target, in phone points
 
 local CommunityApp = {}
 
 type Tab = "Events" | "Fitness" | "Achievements"
-local TABS: { { id: Tab, label: string } } = {
-	{ id = "Events", label = "Events" },
-	{ id = "Fitness", label = "My Fitness" },
-	{ id = "Achievements", label = "Achievements" },
-}
+
+-- A page opened from a tab: an event's, a medal's, the whole board or every Fitness level.
+-- `scroll` is where the tab's list was.
+type Page = { kind: "Event" | "Medal" | "Board" | "Levels", id: string?, scroll: number }
 
 local ctx: { [string]: any } = {}
 local tab: Tab = "Events"
+local page: Page? = nil
 -- (8.3) This week's Community Board from LeaderboardService (LeaderboardUpdate), or nil.
 local weekly: { [string]: any }? = nil
 -- (Milestone 10.4) This week's goals from RetentionService (GoalsUpdate), or nil.
@@ -59,8 +56,16 @@ local goals: { [string]: any }? = nil
 local onJob = false
 -- Reminder switches pressed but not yet confirmed by the server (event id -> the new value).
 local pendingReminder: { [string]: boolean } = {}
+-- The Achievements tab: the kind shown, whether its menu is down, and the medals outlined as new
+-- this visit.
+local medals: { show: string, menu: boolean, fresh: { [string]: boolean } } =
+	{ show = MedalView.ALL, menu = false, fresh = {} }
+local savingCard = false
+local dotted = false
+local screen: ScrollingFrame? = nil -- the phone's app body, once the app has been drawn
+local drawnShape = "" -- how the screen on now was laid out (shapeOf)
 -- The countdowns on screen, updated in place every half second (no redraw).
-type Live = { eventId: string, label: string, countdown: TextLabel }
+type Live = { eventId: string, kind: "Clock" | "When", label: TextLabel, state: string }
 local live: { Live } = {}
 
 local function now(): number
@@ -76,6 +81,10 @@ local function viewOf(eventId: string): { [string]: any }?
 	return nil
 end
 
+----------------------------------------------------------------------------------------------------
+-- One event, in the screens' words
+----------------------------------------------------------------------------------------------------
+
 -- When the run after this one gathers (for "Upcoming" once a run is over).
 local function nextStart(event: Events.Event, t: number): number
 	local at = EventClock.at(event, t)
@@ -83,6 +92,13 @@ local function nextStart(event: Events.Event, t: number): number
 		return at.run.start
 	end
 	return at.run.start + event.schedule.period
+end
+
+-- The event's next start after `t`: the server's, or the timetable's once that one has begun.
+local function startsAt(event: Events.Event, t: number): number
+	local view = viewOf(event.id)
+	local start = view and tonumber(view.start)
+	return if start and start > t then start else nextStart(event, t)
 end
 
 -- (12ad) The route of the run on now, or of the next run: the view's, except once a run is over,
@@ -108,405 +124,103 @@ local function statusOf(event: Events.Event, view: { [string]: any }): Community
 		endsAt = tonumber(view.endsAt) or 0,
 		doneAt = tonumber(view.doneAt) or 0,
 	}
-	return Community.status(run, t, nextStart(event, t), if event.kind == "Gathering" then "Social" else nil)
+	return Community.status(run, t, nextStart(event, t))
+end
+
+-- (8.2) Invitations can be sent from the event's reminder time until its gathering ends.
+local function canInvite(event: Events.Event, status: Community.Status): boolean
+	return status.label == "Gathering"
+		or (status.label == "Upcoming" and status.seconds <= (event.notifyBefore or 0))
+end
+
+-- What a countdown can't show by itself: when this changes, the screen is drawn again.
+local function stateOf(event: Events.Event, status: Community.Status): string
+	return `{status.label}/{canInvite(event, status)}`
+end
+
+local function reminderTimes(event: Events.Event): string
+	return Community.reminderTimes(event.notifyBefore, event.notifyAgain)
 end
 
 local function capitalized(s: string): string
 	return string.upper(string.sub(s, 1, 1)) .. string.sub(s, 2)
 end
 
-----------------------------------------------------------------------------------------------------
--- Pieces
-----------------------------------------------------------------------------------------------------
-
-local function label(props: { [string]: any }): TextLabel
-	local base: { [string]: any } = {
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		TextColor3 = C.Navy,
-		TextSize = 13,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}
-	for k, v in props do
-		base[k] = v
-	end
-	return ctx.text(base)
+-- A server time on the player's own clock, as the phone's status bar shows it: "4:00".
+local function clockTime(at: number): string
+	local t = os.date("*t", math.floor(at + 0.5))
+	return Format.clock(t.hour * 60 + t.min)
 end
-
-local function list(parent: Instance, padding: number)
-	ctx.make("UIListLayout", {
-		Padding = UDim.new(0, padding),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Parent = parent,
-	})
-end
-
-local function pad(parent: Instance, x: number, y: number)
-	ctx.make("UIPadding", {
-		PaddingLeft = UDim.new(0, x),
-		PaddingRight = UDim.new(0, x),
-		PaddingTop = UDim.new(0, y),
-		PaddingBottom = UDim.new(0, y),
-		Parent = parent,
-	})
-end
-
--- A white rounded panel that grows with what's in it.
-local function panel(parent: Instance, order: number, color: Color3?): Frame
-	local f = ctx.make("Frame", {
-		LayoutOrder = order,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = color or C.White,
-		Parent = parent,
-	}, { ctx.corner(16) })
-	return f
-end
-
--- The three tabs along the top.
-local function tabBar(body: Instance)
-	local bar = ctx.make("Frame", {
-		Name = "Tabs",
-		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, TOUCH + 6),
-		BackgroundColor3 = C.White,
-		Parent = body,
-	}, { ctx.corner(14) })
-	pad(bar, 3, 3)
-	ctx.make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Parent = bar,
-	})
-	for i, t in TABS do
-		local selected = t.id == tab
-		local b = ctx.make("TextButton", {
-			Name = t.id,
-			LayoutOrder = i,
-			Size = UDim2.fromScale(1 / #TABS, 1),
-			BackgroundColor3 = FOREST,
-			BackgroundTransparency = if selected then 0 else 1,
-			AutoButtonColor = not selected,
-			Text = t.label,
-			TextColor3 = if selected then C.White else INK_MUTED,
-			Font = Theme.Fonts.Bold,
-			TextSize = 13,
-			Parent = bar,
-		}, { ctx.corner(11) })
-		b.Activated:Connect(function()
-			if tab ~= t.id then
-				tab = t.id
-				ctx.renderApp()
-				ctx.scrollTop()
-			end
-		end)
-	end
-end
-
--- A small rounded tag: the event's status.
-local function statusPill(parent: Instance, status: string): Frame
-	local bg, ink = FOREST_LIGHT, FOREST
-	if status == "Gathering" then
-		bg, ink = GOLD_BG, GOLD_INK
-	elseif status == "In Progress" then
-		bg, ink = FOREST, C.White
-	end
-	local pill = ctx.make("Frame", {
-		Name = "Status",
-		Size = UDim2.fromOffset(0, 24),
-		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = bg,
-		Parent = parent,
-	}, { ctx.corner(12) })
-	pad(pill, 10, 0)
-	ctx.text({
-		Size = UDim2.fromScale(0, 1),
-		AutomaticSize = Enum.AutomaticSize.X,
-		Text = if status == "Upcoming" then "Upcoming" else `● {status}`,
-		TextColor3 = ink,
-		TextSize = 12,
-		Parent = pill,
-	})
-	return pill
-end
-
--- One line of an event's details: an emoji, what it is, and the value under it.
-local function detailRow(parent: Instance, order: number, icon: string, title: string, value: string)
-	local row = ctx.make("Frame", {
-		LayoutOrder = order,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = parent,
-	})
-	ctx.text({
-		Size = UDim2.fromOffset(26, 32),
-		Text = icon,
-		TextSize = 16,
-		Parent = row,
-	})
-	local words = ctx.make("Frame", {
-		Position = UDim2.fromOffset(32, 0),
-		Size = UDim2.new(1, -32, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = row,
-	})
-	list(words, 0)
-	label({
-		LayoutOrder = 1,
-		Text = string.upper(title),
-		TextColor3 = INK_MUTED,
-		TextSize = 12,
-		Parent = words,
-	})
-	label({ LayoutOrder = 2, Text = value, Font = Theme.Fonts.Bold, TextSize = 13, Parent = words })
-end
-
--- A full-width button, TOUCH high. `style`: "primary" (forest green) or "quiet" (outlined).
-local function wideButton(
-	parent: Instance,
-	order: number,
-	caption: string,
-	style: "primary" | "quiet",
-	onPress: () -> ()
-): TextButton
-	local primary = style == "primary"
-	local b = ctx.make("TextButton", {
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, TOUCH),
-		BackgroundColor3 = if primary then FOREST else C.White,
-		Text = caption,
-		TextColor3 = if primary then C.White else FOREST,
-		Font = Theme.Fonts.Bold,
-		TextSize = 15,
-		Parent = parent,
-	}, { ctx.corner(12) })
-	if not primary then
-		ctx.make("UIStroke", {
-			Color = FOREST,
-			Thickness = 1.5,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			Parent = b,
-		})
-	end
-	b.Activated:Connect(onPress)
-	return b
-end
-
--- The reminder switch: the whole row is the button (TOUCH high).
-local function reminderRow(parent: Instance, order: number, event: Events.Event, on: boolean)
-	local row = ctx.make("TextButton", {
-		Name = "Reminder",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, TOUCH + 6),
-		BackgroundColor3 = C.OffWhite,
-		AutoButtonColor = true,
-		Text = "",
-		Parent = parent,
-	}, { ctx.corner(12) })
-	ctx.text({
-		Position = UDim2.fromOffset(12, 7),
-		Size = UDim2.new(1, -80, 0, 18),
-		Text = "⏰  Reminder",
-		TextColor3 = C.Navy,
-		TextSize = 14,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = row,
-	})
-	ctx.text({
-		Position = UDim2.fromOffset(12, 26),
-		Size = UDim2.new(1, -80, 0, 16),
-		Text = `{Community.minutes(event.notifyBefore or 0)} before it starts`,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = row,
-	})
-	local track = ctx.make("Frame", {
-		Name = "Switch",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -12, 0.5, 0),
-		Size = UDim2.fromOffset(50, 30),
-		BackgroundColor3 = if on then FOREST else Color3.fromRGB(203, 213, 225),
-		Parent = row,
-	}, { ctx.corner(15) })
-	ctx.make("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = if on then UDim2.new(1, -27, 0.5, 0) else UDim2.new(0, 3, 0.5, 0),
-		Size = UDim2.fromOffset(24, 24),
-		BackgroundColor3 = C.White,
-		Parent = track,
-	}, { ctx.corner(12) })
-	row.Activated:Connect(function()
-		local turnOn = not on
-		pendingReminder[event.id] = turnOn
-		Net.event("EventAction"):FireServer("Remind", event.id, turnOn)
-		ctx.showToast(
-			if turnOn
-				then `⏰  We'll remind you {Community.minutes(event.notifyBefore or 0)} before the {event.displayName}`
-				else "Reminder off"
-		)
-		ctx.renderApp()
-	end)
-end
-
-----------------------------------------------------------------------------------------------------
--- Events tab
-----------------------------------------------------------------------------------------------------
 
 local function directionsName(event: Events.Event): string
 	return `{event.displayName} · {capitalized(event.meetingPoint.name)}`
 end
 
-local function eventCard(body: Instance, order: number, event: Events.Event, view: { [string]: any })
-	local card = panel(body, order)
-	card.Name = event.id
-	pad(card, 8, 8)
-	list(card, 8)
-
-	-- The picture, with the live status on it.
-	local picture = ctx.make("ImageLabel", {
-		Name = "Picture",
-		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, 128),
-		BackgroundColor3 = FOREST_DARK,
-		Image = event.image or "",
-		ScaleType = Enum.ScaleType.Crop,
-		Parent = card,
-	}, { ctx.corner(12) })
-	if not event.image then
-		ctx.text({ Size = UDim2.fromScale(1, 1), Text = event.icon, TextSize = 48, Parent = picture })
-	end
-	local status = statusOf(event, view)
-	local pill = statusPill(picture, status.label)
-	pill.Position = UDim2.fromOffset(8, 8)
-
-	local words = ctx.make("Frame", {
-		LayoutOrder = 2,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = card,
-	})
-	pad(words, 6, 0)
-	list(words, 8)
-	label({
-		LayoutOrder = 1,
-		Text = event.displayName,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 18,
-		Parent = words,
-	})
-	label({
-		LayoutOrder = 2,
-		Text = event.blurb,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		Parent = words,
-	})
-
-	-- The countdown, ticking in place.
-	local countdown = label({
-		Name = "Countdown",
-		LayoutOrder = 3,
-		Text = status.detail,
-		TextColor3 = FOREST,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 22,
-		Parent = words,
-	})
-	table.insert(live, { eventId = event.id, label = status.label, countdown = countdown })
-
-	-- This player's part in the run on now.
-	local me = view.me
-	local part: string? = nil
+-- This player's part in the run on now, or why they can't join it yet.
+local function partOf(event: Events.Event, view: { [string]: any }, status: Community.Status): string?
 	local social = event.kind == "Gathering" -- (8.2) the Evening Social
+	local me = view.me
 	if type(me) == "table" then
 		if me.status == "Gathered" then
-			part = if social
-				then "✅  You're at the gazebo: you'll be signed in when it starts."
-				else "✅  You're at the meeting point: you'll be signed in when the run starts."
+			return if social
+				then "You're at the gazebo: you'll be signed in when it starts."
+				else "You're at the meeting point: you'll be signed in when the run starts."
 		elseif me.status == "Running" then
-			part = if social
-				then "🎶  You're at the Social: stay by the gazebo until the end."
-				else `🏃  You're running: {me.done or 0} of {me.total or 0} checkpoints.`
+			return if social
+				then "You're at the Social: stay by the gazebo until the end."
+				else `You're running: {me.done or 0} of {me.total or 0} checkpoints.`
 		elseif me.status == "Finished" then
-			part = if social
-				then "🏅  You stayed to the end. See you at the next one!"
-				else "🏅  You finished this run. See you at the next one!"
+			return if social
+				then "You stayed to the end. See you at the next one!"
+				else "You finished this run. See you at the next one!"
 		end
 	end
-	if not part and onJob and status.label ~= "Upcoming" then
-		part = if social
+	if onJob and status.label ~= "Upcoming" then
+		return if social
 			then "Your job comes first: you can join once it's done."
 			else "Your job comes first: you can join a run once it's done."
 	end
-	-- (8.2) who else is coming
-	local together = view.together
-	if type(together) == "table" and (together.count or 0) > 0 and status.label ~= "Upcoming" then
-		local names = table.clone(together.others or {})
-		local more = math.max(0, together.count - #names - (if type(me) == "table" then 1 else 0))
-		if more > 0 then
-			table.insert(names, `{more} more`)
-		end
-		local who = if #names > 0 then table.concat(names, ", ") else "just you so far"
-		local noun = if social then "here" else (if together.count == 1 then "runner" else "runners")
-		local line = if social
-			then `👋  {together.count} {noun}: {who}`
-			else `👟  {together.count} {noun}: {who}`
-		part = if part then `{part}\n{line}` else line
-	end
-	if part then
-		label({
-			LayoutOrder = 4,
-			Text = part,
-			TextColor3 = FOREST_DARK,
-			Font = Theme.Fonts.Bold,
-			TextSize = 12,
-			Parent = words,
-		})
-	end
+	return nil
+end
 
-	local m = event.meetingPoint
-	local req = event.requires.level
-	local eligible = ctx.level() >= req
-	detailRow(words, 5, "📍", "Meeting point", capitalized(m.name))
-	-- (12ad) the route this run takes, in turn: "The Park Loop · 177 m · 1:15 to finish"
-	local route, routeNumber = routeOf(event, view)
-	if route then
-		local when = if status.label == "Upcoming" then "Next run" else "This run"
-		local count = #(event.routes or {})
-		local length = Community.distance(EventRoute.length(route :: any, m.x, m.z))
-		local finish = Community.clock(route.durationSeconds)
-		detailRow(
-			words,
-			6,
-			"🗺️",
-			`{when}  ·  route {routeNumber} of {count}`,
-			`{route.name}  ·  {length}  ·  {finish} to finish`
-		)
+-- (8.2) Who else is there: "3 here", "Maya, Theo and you".
+local function hereOf(
+	event: Events.Event,
+	view: { [string]: any },
+	status: Community.Status
+): { count: string, who: string }?
+	local together = view.together
+	if type(together) ~= "table" or (together.count or 0) <= 0 or status.label == "Upcoming" then
+		return nil
 	end
-	detailRow(
-		words,
-		7,
-		"⭐",
-		"Level",
-		if eligible
-			then `Level {req} and up  ·  you can join`
-			else `Level {req} and up  ·  reach Level {req} to join`
-	)
-	local limit = if route then route.durationSeconds else event.durationSeconds
-	detailRow(
-		words,
-		8,
-		"⏱️",
-		"How long",
-		`Up to {Community.minutes(limit)}, after {Community.minutes(event.gatherSeconds)} to gather`
-	)
+	local n: number = together.count
+	local running = event.kind == "Route" and status.label == "In Progress"
+	return {
+		count = `{n} {if running then (if n == 1 then "runner" else "runners") else "here"}`,
+		who = Community.whoText(
+			together.others or {},
+			n,
+			type(view.me) == "table" and view.me.status ~= "Left"
+		),
+	}
+end
+
+local function modelOf(event: Events.Event, view: { [string]: any }): CommunityView.EventModel
+	local status = statusOf(event, view)
+	local social = event.kind == "Gathering"
+	local m = event.meetingPoint
+	local locked = ctx.level() < event.requires.level
+	local start = startsAt(event, now())
+	-- (12ad) the route this run takes, in turn: "The Park Loop · 177 m · 1:15"
+	local route, number = routeOf(event, view)
+	local routeLine = nil
+	if route then
+		local length = Community.distance(EventRoute.length(route :: any, m.x, m.z))
+		routeLine = {
+			title = `{if status.label == "Upcoming" then "Next run" else "This run"} · route {number} of {#(event.routes or {})}`,
+			text = `{route.name} · {length} · {Community.clock(route.durationSeconds)}`,
+		}
+	end
 	local given = if route then route.rewards else event.rewards
 	local rewards = {}
 	if (given.fitnessXp or 0) > 0 then
@@ -515,784 +229,559 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 	if (given.playerXp or 0) > 0 then
 		table.insert(rewards, `+{given.playerXp} XP`)
 	end
-	detailRow(
-		words,
-		9,
-		"🏅",
-		if social then "For staying to the end" else "Rewards for finishing",
-		if #rewards > 0 then table.concat(rewards, "  ·  ") else "Community achievements (no XP)"
-	)
-
+	local reminder: boolean? = nil
 	if event.notifyBefore then
-		local on = pendingReminder[event.id]
-		if on == nil then
-			on = view.reminder ~= false
-		end
-		reminderRow(words, 10, event, on)
-	end
-
-	-- Directions to the meeting point (not while running: the run's own guide leads).
-	local running = type(me) == "table" and me.status == "Running"
-	if not running then
-		local name = directionsName(event)
-		if NavigationController.directionsTo() == name then
-			wideButton(words, 11, "Stop directions", "quiet", function()
-				NavigationController.setDirections(nil)
-				ctx.showToast("Directions off")
-			end)
-		else
-			wideButton(words, 11, "📍  Get Directions", "primary", function()
-				local character = player.Character
-				local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if root then
-					local dx, dz = root.Position.X - m.x, root.Position.Z - m.z
-					if dx * dx + dz * dz <= m.radius * m.radius then
-						ctx.showToast(`You're already at {m.name}`)
-						return
-					end
-				end
-				NavigationController.setDirections(Vector3.new(m.x, m.y, m.z), name, m.radius)
-				ctx.showToast(
-					if onJob
-						then "Directions show once your job is done"
-						else `Follow the gold trail to {m.name}`
-				)
-				if not onJob then
-					task.delay(0.6, ctx.close)
-				end
-			end)
+		reminder = pendingReminder[event.id]
+		if reminder == nil then
+			reminder = view.reminder ~= false
 		end
 	end
-
-	-- (8.2) Invite players here: while invitations to it can be sent (its reminder time until the
-	-- gathering ends); the People tab picks who.
-	local soon = status.label == "Upcoming" and status.seconds <= (event.notifyBefore or 0)
-	if (status.label == "Gathering" or soon) and ctx.openPeople then
-		wideButton(words, 12, "👋  Invite players here", "quiet", function()
-			ctx.openPeople()
-		end)
-	end
+	-- (not while running: the run's own guide leads)
+	local running = type(view.me) == "table" and view.me.status == "Running"
+	local limit = if route then route.durationSeconds else event.durationSeconds
+	return {
+		id = event.id,
+		name = event.displayName,
+		image = event.image,
+		glyph = if social then "Note" else "Runner",
+		phase = status.label,
+		clock = Community.clock(status.seconds),
+		starts = clockTime(start),
+		away = Community.inWords(start - now()),
+		level = event.requires.level,
+		locked = locked,
+		reminder = reminder,
+		reminderTimes = reminderTimes(event),
+		directions = if running
+			then "None"
+			elseif NavigationController.directionsTo() == directionsName(event) then "Stop"
+			else "Go",
+		canInvite = canInvite(event, status) and not locked and ctx.openPeople ~= nil,
+		here = hereOf(event, view, status),
+		part = partOf(event, view, status),
+		meeting = capitalized(m.name),
+		route = routeLine,
+		gives = {
+			title = if social then "For staying to the end" else "For finishing",
+			text = if #rewards > 0 then table.concat(rewards, " · ") else "Community achievements (no XP)",
+		},
+		howLong = `Up to {Community.minutes(limit)}, after {Community.minutes(event.gatherSeconds)} to gather`,
+		blurb = event.blurb,
+		xp = Community.fitnessXpText(event),
+	}
 end
 
--- (8.3) This week's Community Board: your own place (even outside the top 10) and the top 10.
--- Recognition only: jobs finished this week, no rewards, no money.
-local function weeklyBoard(body: Instance, order: number): number
-	ctx.sectionTitle(body, order, "Community Board · this week")
-	order += 1
-	local w = weekly
-	if not w then
-		ctx.card(body, order, "Community Board", "Checking this week's board…")
-		return order + 1
-	end
-	local p = panel(body, order, FOREST_LIGHT)
-	pad(p, 14, 12)
-	list(p, 6)
-	local me = w.me or {}
-	local jobs = tonumber(me.jobs) or 0
-	local place = if me.rank
-		then `#{me.rank}`
-		elseif me.beyond then "Outside the top 100"
-		else "Not on the board yet"
-	label({
-		LayoutOrder = 1,
-		Text = if jobs > 0 then `You: {place}` else "You: not on the board yet",
-		TextColor3 = FOREST_DARK,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 18,
-		Parent = p,
-	})
-	label({
-		LayoutOrder = 2,
-		Text = if jobs > 0
-			then `{jobs} {if jobs == 1 then "job" else "jobs"} finished this week`
-			else "Finish a job this week to join the board",
-		TextColor3 = C.Navy,
-		Font = Theme.Fonts.Medium,
-		TextSize = 13,
-		Parent = p,
-	})
-	-- the top 10, one line each
-	local top = w.top or {}
-	if #top == 0 then
-		label({
-			LayoutOrder = 3,
-			Text = "Nobody has finished a job yet this week.",
-			TextColor3 = INK_MUTED,
-			TextSize = 13,
-			Parent = p,
-		})
-	end
-	for i, row in top do
-		local line = ctx.make("Frame", {
-			LayoutOrder = 2 + i,
-			Size = UDim2.new(1, 0, 0, 26),
-			BackgroundColor3 = if row.me then MINT else C.White,
-			Parent = p,
-		}, { ctx.corner(8) })
-		pad(line, 10, 0)
-		label({
-			Size = UDim2.new(0, 34, 1, 0),
-			AutomaticSize = Enum.AutomaticSize.None,
-			Text = `{row.rank}`,
-			TextColor3 = if (tonumber(row.rank) or 99) <= 3 then GOLD_INK else FOREST,
-			Font = Theme.Fonts.Heavy,
-			TextSize = 13,
-			TextYAlignment = Enum.TextYAlignment.Center,
-			Parent = line,
-		})
-		label({
-			Position = UDim2.fromOffset(34, 0),
-			Size = UDim2.new(1, -84, 1, 0),
-			AutomaticSize = Enum.AutomaticSize.None,
-			Text = if row.me then `{row.name} (you)` else tostring(row.name),
-			TextWrapped = false,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Font = if row.me then Theme.Fonts.Bold else Theme.Fonts.Medium,
-			TextSize = 13,
-			TextYAlignment = Enum.TextYAlignment.Center,
-			Parent = line,
-		})
-		label({
-			Position = UDim2.new(1, -50, 0, 0),
-			Size = UDim2.new(0, 50, 1, 0),
-			AutomaticSize = Enum.AutomaticSize.None,
-			Text = tostring(row.jobs),
-			TextColor3 = FOREST,
-			Font = Theme.Fonts.Heavy,
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Right,
-			TextYAlignment = Enum.TextYAlignment.Center,
-			Parent = line,
-		})
-	end
-	local foot = `{w.resets or ""} (Monday 00:00 UTC) · on the board in the Community Center`
-	if w.preview then
-		foot ..= " · Studio preview: this server only"
-	end
-	label({
-		LayoutOrder = 20,
-		Text = foot,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		Parent = p,
-	})
-	return order + 1
-end
-
--- (Milestone 10.4) This week's optional goals: progress, and what finishing all three gives.
-local function weeklyGoals(body: Instance, order: number): number
-	ctx.sectionTitle(body, order, "Weekly goals · optional")
-	order += 1
-	local g = goals
-	if not g or type(g.goals) ~= "table" then
-		ctx.card(body, order, "Weekly goals", "Checking this week's goals…")
-		return order + 1
-	end
-	local p = panel(body, order, if g.completed then FOREST_LIGHT else C.White)
-	pad(p, 14, 12)
-	list(p, 6)
-	for i, row in g.goals do
-		local done = row.done == true
-		label({
-			LayoutOrder = i,
-			Text = `{if done then "✅" else "▫️"} {row.text}  ·  {math.min(
-				tonumber(row.progress) or 0,
-				tonumber(row.target) or 1
-			)}/{row.target}`,
-			TextColor3 = if done then FOREST_DARK else C.Navy,
-			Font = if done then Theme.Fonts.Bold else Theme.Fonts.Medium,
-			TextSize = 13,
-			Parent = p,
-		})
-	end
-	local days = math.max(1, math.ceil((tonumber(g.endsIn) or 0) / 86400))
-	label({
-		LayoutOrder = 10,
-		Text = if g.completed
-			then "All three done this week. Your gift is in your things, and the week is on your profile."
-			else `Finish all three for a gift (clothing, an accessory or decor) and a week on your profile. `
-				.. `New goals in {days} {if days == 1 then "day" else "days"}; nothing is lost if a week ends unfinished.`,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		Parent = p,
-	})
-	local weeks = tonumber(g.weeks) or 0
-	if weeks > 0 then
-		label({
-			LayoutOrder = 11,
-			Text = `🎯 {weeks} {if weeks == 1 then "week" else "weeks"} completed`,
-			TextColor3 = FOREST,
-			Font = Theme.Fonts.Bold,
-			TextSize = 13,
-			Parent = p,
-		})
-	end
-	return order + 1
-end
-
-local function eventsTab(body: Instance)
-	live = {}
-	ctx.sectionTitle(body, 2, "Community events")
-	local order = 3
-	for _, event in Events.LIST do
-		local view = viewOf(event.id)
-		if view then
-			eventCard(body, order, event, view)
-		else
-			ctx.card(body, order, event.displayName, "Checking the schedule…")
+-- Every event the server has sent, soonest first, with the ones above the player's level last (in
+-- the order they open).
+local function eventModels(): { CommunityView.EventModel }
+	local open, locked = {}, {}
+	for _, coming in Community.upcoming(Events.LIST :: any, now(), startsAt) do
+		local event = Events.byId[coming.id]
+		local view = event and viewOf(coming.id)
+		if event and view then
+			local m = modelOf(event, view)
+			table.insert(if m.locked then locked else open, m)
 		end
-		order += 1
 	end
-	order = weeklyGoals(body, order)
-	order = weeklyBoard(body, order)
-	label({
-		LayoutOrder = order,
-		Text = "New community events will be listed here as they open.",
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Parent = body,
-	})
+	table.sort(locked, function(a, b)
+		return a.level < b.level
+	end)
+	return table.move(locked, 1, #locked, #open + 1, open)
 end
 
 ----------------------------------------------------------------------------------------------------
--- My Fitness tab
+-- Drawing
 ----------------------------------------------------------------------------------------------------
 
-local function statTile(parent: Instance, order: number, title: string, value: string, sub: string)
-	local tile = ctx.make("Frame", {
-		LayoutOrder = order,
-		BackgroundColor3 = C.White,
-		Parent = parent,
-	}, { ctx.corner(14) })
-	pad(tile, 12, 10)
-	list(tile, 1)
-	label({
-		LayoutOrder = 1,
-		Text = string.upper(title),
-		TextColor3 = INK_MUTED,
-		TextSize = 12,
-		Parent = tile,
-	})
-	label({
-		LayoutOrder = 2,
-		Text = value,
-		TextColor3 = FOREST,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 22,
-		TextWrapped = false,
-		Parent = tile,
-	})
-	label({
-		LayoutOrder = 3,
-		Text = sub,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		Parent = tile,
-	})
-end
-
-local function fitnessTab(body: Instance)
-	local xp = tonumber(player:GetAttribute("FitnessXP")) or 0
-	local info = Fitness.fromXp(xp)
-	local f = Community.fitness(xp, info, Fitness.LEVELS, Fitness.DEFAULT_SPEED)
-
-	-- The level, Fitness XP and the bar to the next level.
-	local hero = panel(body, 2, FOREST)
-	hero.Name = "FitnessLevel"
-	pad(hero, 16, 14)
-	list(hero, 4)
-	label({ LayoutOrder = 1, Text = "FITNESS LEVEL", TextColor3 = MINT, TextSize = 12, Parent = hero })
-	local top = ctx.make("Frame", {
-		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, 42),
-		BackgroundTransparency = 1,
-		Parent = hero,
-	})
-	ctx.text({
-		Name = "Level",
-		Size = UDim2.fromScale(0, 1),
-		AutomaticSize = Enum.AutomaticSize.X,
-		Text = `Level {f.level}`,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 34,
-		Parent = top,
-	})
-	local badge = ctx.text({
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.fromScale(1, 0.5),
-		Size = UDim2.fromOffset(0, 26),
-		AutomaticSize = Enum.AutomaticSize.X,
-		Text = if f.isMax then "  MAX  " else `of {Fitness.MAX_LEVEL}`,
-		BackgroundColor3 = C.Gold,
-		BackgroundTransparency = if f.isMax then 0 else 1,
-		TextColor3 = if f.isMax then C.Navy else MINT,
-		TextSize = if f.isMax then 13 else 14,
-		Parent = top,
-	})
-	if f.isMax then
-		ctx.corner(13).Parent = badge
-	end
-	label({
-		Name = "TotalXp",
-		LayoutOrder = 3,
-		Text = `{f.totalXp} Fitness XP`,
-		TextColor3 = C.White,
-		Font = Theme.Fonts.Bold,
-		TextSize = 15,
-		Parent = hero,
-	})
-	local track = ctx.make("Frame", {
-		Name = "Bar",
-		LayoutOrder = 4,
-		Size = UDim2.new(1, 0, 0, 10),
-		BackgroundColor3 = FOREST_DARK,
-		Parent = hero,
-	}, { ctx.corner(5) })
-	ctx.make("Frame", {
-		Name = "Fill",
-		Size = UDim2.fromScale(f.fraction, 1),
-		BackgroundColor3 = if f.isMax then C.Gold else MINT,
-		Visible = f.fraction > 0,
-		Parent = track,
-	}, { ctx.corner(5) })
-	label({
-		Name = "Progress",
-		LayoutOrder = 5,
-		Text = f.progress,
-		TextColor3 = MINT,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		Parent = hero,
-	})
-
-	-- Four numbers.
-	local runs, distance = Community.runTotals(EventController.getViews())
-	local grid = ctx.make("Frame", {
-		Name = "Stats",
-		LayoutOrder = 3,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = body,
-	})
-	ctx.make("UIGridLayout", {
-		CellSize = UDim2.new(0.5, -5, 0, 80),
-		CellPadding = UDim2.fromOffset(10, 10),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Parent = grid,
-	})
-	statTile(grid, 1, "Walking speed", f.speed, `{f.faster} over {Fitness.DEFAULT_SPEED}`)
-	if f.isMax then
-		statTile(grid, 2, "Next speed", "—", "Top speed reached")
-	else
-		local nextSpeed = Fitness.LEVELS[f.level + 1].speed
-		statTile(grid, 2, "Next speed", Community.speed(nextSpeed), `at Level {f.level + 1}`)
-	end
-	statTile(grid, 3, "Runs finished", Community.number(runs), "community runs")
-	statTile(grid, 4, "Distance", Community.distance(distance), "on community runs")
-
-	local order = 4
-	if f.isMax then
-		local done = panel(body, order, GOLD_BG)
-		done.Name = "MaxLevel"
-		pad(done, 14, 12)
-		list(done, 2)
-		label({
-			LayoutOrder = 1,
-			Text = "🏆  Maximum Fitness level",
-			TextColor3 = GOLD_INK,
-			Font = Theme.Fonts.Heavy,
-			TextSize = 14,
-			Parent = done,
-		})
-		label({
-			LayoutOrder = 2,
-			Text = `You walk at the top speed of {Community.speed(Fitness.MAX_SPEED)}. Your Fitness XP keeps adding up.`,
-			TextColor3 = GOLD_INK,
-			Font = Theme.Fonts.Medium,
-			TextSize = 12,
-			Parent = done,
-		})
-		order += 1
-	end
-	-- A job with its own pace (a dog walk) sets the speed while it lasts (MovementService).
-	if player:GetAttribute("WalkSpeedFrom") == "Job" then
-		local paceNow = tonumber(player:GetAttribute("WalkSpeed")) or 0
-		ctx.card(
-			body,
-			order,
-			`On this job you walk at {Community.speed(paceNow)}`,
-			"That's the job's own pace. Your Fitness speed comes back when it's done."
-		)
-		order += 1
-	end
-
-	-- Every level's speed, this level marked.
-	ctx.sectionTitle(body, order, "Speed by Fitness level")
-	order += 1
-	local ladder = panel(body, order)
-	ladder.Name = "Levels"
-	pad(ladder, 6, 6)
-	list(ladder, 0)
-	for i, step in Fitness.LEVELS do
-		local here = i == f.level
-		local reached = i <= f.level
-		local row = ctx.make("Frame", {
-			LayoutOrder = i,
-			Size = UDim2.new(1, 0, 0, 28),
-			BackgroundColor3 = FOREST_LIGHT,
-			BackgroundTransparency = if here then 0 else 1,
-			Parent = ladder,
-		}, { ctx.corner(8) })
-		local ink = if reached then FOREST_DARK else INK_MUTED
-		ctx.text({
-			Position = UDim2.fromOffset(10, 0),
-			Size = UDim2.fromScale(0.4, 1),
-			Text = `{if reached then "✓" else "  "}  Level {i}`,
-			TextColor3 = ink,
-			Font = if here then Theme.Fonts.Heavy else Theme.Fonts.Bold,
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Parent = row,
-		})
-		ctx.text({
-			Position = UDim2.fromScale(0.4, 0),
-			Size = UDim2.fromScale(0.33, 1),
-			Text = `{Community.number(step.xp)} XP`,
-			TextColor3 = INK_MUTED,
-			Font = Theme.Fonts.Medium,
-			TextSize = 12,
-			TextXAlignment = Enum.TextXAlignment.Right,
-			Parent = row,
-		})
-		ctx.text({
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, -10, 0, 0),
-			Size = UDim2.fromScale(0.25, 1),
-			Text = `speed {Community.speed(step.speed)}`,
-			TextColor3 = ink,
-			TextSize = 12,
-			TextXAlignment = Enum.TextXAlignment.Right,
-			Parent = row,
-		})
-	end
-	order += 1
-
-	-- How to earn it: the events that give Fitness XP ((12ad) a club's routes give more the longer
-	-- they are).
-	local ways = {}
-	for _, event in Events.LIST do
-		local amounts = {}
-		for _, r in event.routes or {} do
-			table.insert(amounts, r.rewards.fitnessXp or 0)
-		end
-		if #amounts == 0 then
-			table.insert(amounts, event.rewards.fitnessXp or 0)
-		end
-		local low, high = math.min(table.unpack(amounts)), math.max(table.unpack(amounts))
-		if high > 0 then
-			local amount = if low == high then `+{high}` else `+{low} to +{high}`
-			local note = if low == high then "" else " (longer routes give more)"
-			table.insert(ways, `Finish a {event.displayName} run: {amount} Fitness XP{note}.`)
-		end
-	end
-	ctx.card(
-		body,
-		order,
-		"Earning Fitness XP",
-		`{table.concat(ways, "\n")}\nFitness never goes down, and a higher level means a faster walk everywhere except on jobs with their own pace.`
-	)
-end
-
-----------------------------------------------------------------------------------------------------
--- Achievements tab (Milestone 5A.5)
-----------------------------------------------------------------------------------------------------
-
--- "Dec 12, 2026" in the player's own time zone.
-local function dateOf(at: number): string
+-- "Dec 17", or "December 17, 2026" when `long`, in the player's own time zone.
+local function dateOf(at: number, long: boolean): string
 	if at <= 0 then
 		return ""
 	end
 	local ok, text = pcall(function()
-		return DateTime.fromUnixTimestamp(at):FormatLocalTime("ll", "en-us")
+		return DateTime.fromUnixTimestamp(at):FormatLocalTime(if long then "LL" else "MMM D", "en-us")
 	end)
 	return if ok then text else ""
 end
 
-local function rarityInk(a: Achievements.Achievement): Color3
-	local ink = Achievements.RARITIES[a.rarity].ink
-	return Color3.fromRGB(ink[1], ink[2], ink[3])
+-- Both views draw with the same kit: charcoal, with royal blue buttons.
+local kit: any = nil
+local function kitOf(): any
+	kit = kit or KitModule.new(nil, { surface = "Dark", accent = Tokens.COLORS.RoyalBlue })
+	return kit
 end
 
--- A thin progress bar.
-local function bar(
+-- A medal on the charcoal page: the locked ones are dimmer.
+local function medalOnDark(
 	parent: Instance,
-	order: number,
-	fraction: number,
-	track: Color3,
-	fill: Color3,
-	height: number
-)
-	local t = ctx.make("Frame", {
-		Name = "Bar",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, height),
-		BackgroundColor3 = track,
-		Parent = parent,
-	}, { ctx.corner(height // 2) })
-	ctx.make("Frame", {
-		Name = "Fill",
-		Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1),
-		BackgroundColor3 = fill,
-		Visible = fraction > 0,
-		Parent = t,
-	}, { ctx.corner(height // 2) })
-end
-
--- One achievement: its medal, name, rarity and requirement, what it asks, and either when it was
--- earned or the progress toward it.
-local function achievementRow(
-	parent: Instance,
-	order: number,
 	a: Achievements.Achievement,
-	owned: { at: number, backfilled: boolean }?,
-	stats: { [string]: number }
-)
-	local earned = owned ~= nil
-	local row = ctx.make("Frame", {
-		Name = a.id,
-		LayoutOrder = order,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = parent,
-	})
-	pad(row, 12, 10)
-	local medal = Medal.new(row, a, 46, not earned)
-	medal.Position = UDim2.fromOffset(0, 0)
-	local words = ctx.make("Frame", {
-		Name = "Words",
-		Position = UDim2.fromOffset(58, 0),
-		Size = UDim2.new(1, -58, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = row,
-	})
-	list(words, 3)
-	local req = a.requirement
-	label({
-		Name = "Rarity",
-		LayoutOrder = 1,
-		Text = string.upper(
-			`{Achievements.RARITIES[a.rarity].name}  ·  {req.count} {if req.count == 1
-				then req.unit
-				else req.units}`
-		),
-		TextColor3 = if earned then rarityInk(a) else INK_MUTED,
-		Font = Theme.Fonts.Bold,
-		TextSize = 12,
-		Parent = words,
-	})
-	label({
-		Name = "Name",
-		LayoutOrder = 2,
-		Text = a.name,
-		TextColor3 = if earned then C.Navy else INK_MUTED,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 15,
-		Parent = words,
-	})
-	label({
-		Name = "Description",
-		LayoutOrder = 3,
-		Text = a.description,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		Parent = words,
-	})
-	if owned then
-		local when = dateOf(owned.at)
-		label({
-			Name = "Earned",
-			LayoutOrder = 4,
-			Text = `✓  Earned {when}{if owned.backfilled then "  ·  past progress" else ""}`,
-			TextColor3 = FOREST,
-			Font = Theme.Fonts.Bold,
-			TextSize = 12,
-			Parent = words,
-		})
-	else
-		local p = AchievementLogic.progress(a, stats)
-		bar(words, 4, p.fraction, Color3.fromRGB(226, 232, 240), FOREST, 8)
-		label({
-			Name = "Progress",
-			LayoutOrder = 5,
-			Text = `{p.text}  ·  {p.left} to go`,
-			TextColor3 = INK_MUTED,
-			Font = Theme.Fonts.Bold,
-			TextSize = 12,
-			Parent = words,
-		})
-	end
+	size: number,
+	locked: boolean
+): Frame
+	return Medal.new(parent, a, size, locked, true)
 end
 
-local function achievementsTab(body: Instance)
-	local st = AchievementController.getState()
-	if not st.loaded then
-		ctx.card(body, 2, "Loading your achievements…", "They'll show here in a moment.")
+local viewDeps: CommunityView.Deps? = nil
+local function depsOf(): CommunityView.Deps
+	if not viewDeps then
+		viewDeps = { kit = kitOf(), icon = ctx.drawIcon, medal = medalOnDark }
+	end
+	return viewDeps :: CommunityView.Deps
+end
+
+local medalDeps: AchievementsView.Deps? = nil
+local function medalDepsOf(): AchievementsView.Deps
+	if not medalDeps then
+		medalDeps = {
+			kit = kitOf(),
+			achievements = Achievements,
+			districts = MedalView.districtNames(Districts :: any),
+			medal = medalOnDark,
+			date = dateOf,
+		}
+	end
+	return medalDeps :: AchievementsView.Deps
+end
+
+-- How a width lays the screens out: they're drawn again when the phone turns to another one.
+local function shapeOf(width: number): string
+	return `{ctx.hasRail()}/{width >= CommunityView.SIDE_BY_SIDE}/{AchievementsView.columns(width)}`
+end
+
+-- Runs `fn` once the screen has been laid out again (until then it's too short to scroll far).
+local function afterLayout(fn: () -> ())
+	task.spawn(function()
+		RunService.Heartbeat:Wait()
+		fn()
+	end)
+end
+
+-- The dot on the app's icon while a new medal hasn't been looked at. Returns true if it changed.
+local function showDots(): boolean
+	local on = next(AchievementController.getUnseen()) ~= nil
+	if on == dotted then
+		return false
+	end
+	dotted = on
+	ctx.setDot(on)
+	return true
+end
+
+-- Back to how the Achievements tab opens: every medal shown, none outlined.
+local function leaveMedals()
+	medals.show, medals.menu, medals.fresh = MedalView.ALL, false, {}
+end
+
+local function openPage(kind: any, id: string?)
+	-- (a medal opened from another medal's page keeps the list's place)
+	local scroll = if page then page.scroll elseif screen then screen.CanvasPosition.Y else 0
+	page = { kind = kind, id = id, scroll = scroll }
+	medals.menu = false
+	ctx.renderApp()
+	ctx.scrollTop()
+end
+
+local function openTab(id: Tab)
+	tab, page = id, nil
+	leaveMedals()
+	ctx.renderApp()
+	ctx.scrollTop()
+end
+
+----------------------------------------------------------------------------------------------------
+-- What the buttons do
+----------------------------------------------------------------------------------------------------
+
+local function toggleDirections(id: string)
+	local event = Events.byId[id]
+	local name = directionsName(event)
+	local m = event.meetingPoint
+	if NavigationController.directionsTo() == name then
+		NavigationController.setDirections(nil)
+		ctx.showToast("Directions off")
 		return
 	end
-	local owned = st.owned
-	local unlocked, total, percent = AchievementLogic.summary(Achievements.LIST, owned)
-
-	-- The collection: how many, the medals in a row, the completion bar and the next goal.
-	local hero = panel(body, 2, FOREST)
-	hero.Name = "Collection"
-	pad(hero, 16, 14)
-	list(hero, 6)
-	label({ LayoutOrder = 1, Text = "YOUR COLLECTION", TextColor3 = MINT, TextSize = 12, Parent = hero })
-	label({
-		Name = "Count",
-		LayoutOrder = 2,
-		Text = `{unlocked} of {total} unlocked`,
-		TextColor3 = C.White,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 24,
-		Parent = hero,
-	})
-	local strip = ctx.make("Frame", {
-		Name = "Medals",
-		LayoutOrder = 3,
-		Size = UDim2.new(1, 0, 0, 33),
-		BackgroundTransparency = 1,
-		Parent = hero,
-	})
-	ctx.make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Parent = strip,
-	})
-	for i, a in Achievements.LIST do
-		local m = Medal.new(strip, a, 26, owned[a.id] == nil)
-		m.LayoutOrder = i
-	end
-	bar(hero, 4, if total > 0 then unlocked / total else 0, FOREST_DARK, MINT, 10)
-	local nextGoal = ""
-	for _, a in Achievements.LIST do
-		if owned[a.id] == nil then
-			local p = AchievementLogic.progress(a, st.stats)
-			local units = if p.left == 1 then a.requirement.unit else a.requirement.units
-			nextGoal = `Next: {a.name}  ·  {p.left} more {units}`
-			break
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		local dx, dz = root.Position.X - m.x, root.Position.Z - m.z
+		if dx * dx + dz * dz <= m.radius * m.radius then
+			ctx.showToast(`You're already at {m.name}`)
+			return
 		end
 	end
-	label({
-		Name = "Percent",
-		LayoutOrder = 5,
-		Text = `{percent}% complete`,
-		TextColor3 = MINT,
-		Font = Theme.Fonts.Bold,
-		TextSize = 12,
-		Parent = hero,
-	})
-	if nextGoal ~= "" then
-		label({
-			Name = "Next",
-			LayoutOrder = 6,
-			Text = nextGoal,
-			TextColor3 = MINT,
-			Font = Theme.Fonts.Medium,
-			TextSize = 12,
-			Parent = hero,
+	NavigationController.setDirections(Vector3.new(m.x, m.y, m.z), name, m.radius)
+	ctx.showToast(
+		if onJob then "Directions show once your job is done" else `Follow the gold trail to {m.name}`
+	)
+	if not onJob then
+		task.delay(0.6, ctx.close)
+	end
+end
+
+local function setReminder(id: string, on: boolean)
+	local event = Events.byId[id]
+	pendingReminder[id] = on
+	Net.event("EventAction"):FireServer("Remind", id, on)
+	ctx.showToast(
+		if on
+			then `⏰  We'll remind you {reminderTimes(event)} before the {event.displayName}`
+			else "Reminder off"
+	)
+	ctx.renderApp()
+end
+
+-- "Running Club medals 3 of 7": every medal of the club's, opened at the club.
+local function clubMedals(): { MedalView.MedalLike }
+	local set = {}
+	for _, a in Achievements.LIST do
+		if a.requirement.stat == "RunningClubRuns" then
+			table.insert(set, a)
+		end
+	end
+	return set
+end
+
+local function openClubMedals(group: string)
+	openTab("Achievements")
+	afterLayout(function()
+		if not screen or tab ~= "Achievements" or page then
+			return
+		end
+		for _, child in screen:GetChildren() do
+			if child:IsA("GuiObject") and child:GetAttribute("Section") == group then
+				local y = child.AbsolutePosition.Y - screen.AbsolutePosition.Y
+				screen.CanvasPosition = Vector2.new(0, math.max(0, screen.CanvasPosition.Y + y))
+				return
+			end
+		end
+	end)
+end
+
+local eventActions = {
+	open = function(id: string)
+		openPage("Event", id)
+	end,
+	directions = toggleDirections,
+	invite = function()
+		ctx.openPeople() -- (8.2) the People tab picks who
+	end,
+	remind = setReminder,
+	seeBoard = function()
+		openPage("Board")
+	end,
+	seeLevels = function()
+		openPage("Levels")
+	end,
+	seeMedals = function()
+		openClubMedals(clubMedals()[1].group)
+	end,
+	live = function(id: string, kind: any, label: TextLabel)
+		local event = Events.byId[id]
+		local view = viewOf(id)
+		if event and view then
+			table.insert(
+				live,
+				{ eventId = id, kind = kind, label = label, state = stateOf(event, statusOf(event, view)) }
+			)
+		end
+	end,
+}
+
+----------------------------------------------------------------------------------------------------
+-- The tabs and pages
+----------------------------------------------------------------------------------------------------
+
+local function boardModel(w: { [string]: any }, all: boolean): { [string]: any }
+	local me = w.me or {}
+	return {
+		place = Community.boardPlace(me),
+		jobs = tonumber(me.jobs) or 0,
+		rows = Community.boardRows(w, all),
+		more = not all and #(w.top or {}) > 3,
+	}
+end
+
+local function goalsModel(g: { [string]: any }): { [string]: any }
+	local rows = {}
+	for _, row in g.goals do
+		local target = math.max(1, tonumber(row.target) or 1)
+		table.insert(rows, {
+			text = tostring(row.text),
+			progress = math.min(tonumber(row.progress) or 0, target),
+			target = target,
+			done = row.done == true,
 		})
 	end
+	return { rows = rows, completed = g.completed == true, weeks = g.weeks }
+end
 
-	-- Every achievement, by category and group, earned or not (locked ones are goals).
-	local order = 3
-	for _, category in Achievements.CATEGORIES do
-		local groups: { string } = {}
-		local byGroup: { [string]: { Achievements.Achievement } } = {}
-		for _, a in Achievements.LIST do
-			if a.category == category.id then
-				if not byGroup[a.group] then
-					byGroup[a.group] = {}
-					table.insert(groups, a.group)
-				end
-				table.insert(byGroup[a.group], a)
-			end
-		end
-		for _, group in groups do
-			local entries = byGroup[group]
-			local got = 0
-			for _, a in entries do
-				if owned[a.id] then
-					got += 1
-				end
-			end
-			ctx.sectionTitle(body, order, `{entries[1].icon}  {category.name} · {group}  ({got}/{#entries})`)
-			order += 1
-			local box = panel(body, order)
-			box.Name = `{category.id}{(string.gsub(group, "%s", ""))}`
-			ctx.make("UIListLayout", {
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Parent = box,
-			})
-			for i, a in entries do
-				if i > 1 then
-					ctx.make("Frame", {
-						Name = "Divider",
-						LayoutOrder = i * 2 - 1,
-						Size = UDim2.new(1, -24, 0, 1),
-						BorderSizePixel = 0,
-						BackgroundColor3 = Color3.fromRGB(230, 235, 241),
-						Parent = box,
-					})
-				end
-				achievementRow(box, i * 2, a, owned[a.id], st.stats)
-			end
-			order += 1
+local function eventsTab(body: Instance, order: number)
+	local lead, coming = {}, {}
+	for _, m in eventModels() do
+		table.insert(if m.phase ~= "Upcoming" and not m.locked then lead else coming, m)
+	end
+	local on = #lead > 0
+	if not on and coming[1] and not coming[1].locked then
+		lead = { table.remove(coming, 1) }
+	end
+	local g = if goals and type(goals.goals) == "table" then goals else nil
+	CommunityView.events(body, order, depsOf(), {
+		width = ctx.width(),
+		lead = lead,
+		leadNow = on,
+		coming = coming,
+		goals = if g then goalsModel(g) else nil,
+		daysLeft = if g then Community.daysLeft(tonumber(g.endsIn) or 0) else nil,
+		board = if weekly then boardModel(weekly, false) else nil,
+	}, eventActions)
+end
+
+local function fitnessTab(body: Instance, order: number)
+	local xp = tonumber(player:GetAttribute("FitnessXP")) or 0
+	local info = Fitness.fromXp(xp)
+	local f = Community.fitness(xp, info, Fitness.LEVELS, Fitness.DEFAULT_SPEED)
+	local runs, distance = Community.runTotals(EventController.getViews())
+	-- how to earn more: the events that give Fitness XP
+	local clubs = {}
+	for _, m in eventModels() do
+		if m.xp then
+			table.insert(clubs, m)
 		end
 	end
-	label({
-		LayoutOrder = order,
-		Text = "Achievements are recognition for what you've done. Once earned, they're yours for good.",
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Parent = body,
+	local st = AchievementController.getState()
+	local club = nil
+	if st.loaded then
+		local list, got = {}, 0
+		for _, a in clubMedals() do
+			local owned = st.owned[a.id] ~= nil
+			got += if owned then 1 else 0
+			table.insert(list, { medal = a, owned = owned })
+		end
+		if #list > 0 then
+			club = { title = `{list[1].medal.group} medals`, got = got, medals = list }
+		end
+	end
+	CommunityView.fitness(body, order, depsOf(), {
+		fitness = {
+			level = f.level,
+			maxLevel = Fitness.MAX_LEVEL,
+			totalXp = f.totalXp,
+			fraction = f.fraction,
+			xpLeft = Community.number(info.xpForNext - info.xpIntoLevel),
+			xpInto = Community.number(info.xpIntoLevel),
+			xpFor = Community.number(info.xpForNext),
+			isMax = f.isMax,
+			speed = f.speed,
+			nextUnlock = f.nextUnlock,
+			slowest = Community.speed(Fitness.LEVELS[1].speed),
+			fastest = Community.speed(Fitness.MAX_SPEED),
+		},
+		-- A job with its own pace (a dog walk) sets the speed while it lasts (MovementService).
+		jobPace = if player:GetAttribute("WalkSpeedFrom") == "Job"
+			then Community.speed(tonumber(player:GetAttribute("WalkSpeed")) or 0)
+			else nil,
+		stats = {
+			{ title = "Runs finished", value = Community.number(runs), note = "club runs" },
+			{ title = "Distance", value = Community.distance(distance), note = "on those runs" },
+		},
+		clubs = clubs,
+		medals = club,
+	}, eventActions)
+end
+
+local function levelsPage(body: Instance, order: number)
+	local rows = {}
+	for i, step in Fitness.LEVELS do
+		rows[i] = { xp = Community.number(step.xp), speed = Community.speed(step.speed) }
+	end
+	local info = Fitness.fromXp(tonumber(player:GetAttribute("FitnessXP")) or 0)
+	CommunityView.levels(body, order, depsOf(), { level = info.level, rows = rows })
+end
+
+local function boardPage(body: Instance, order: number, w: { [string]: any })
+	local foot = `{w.resets or ""} (Monday 00:00 UTC) · on the board in the Community Center`
+	if w.preview then
+		foot ..= " · Studio preview: this server only"
+	end
+	CommunityView.board(body, order, depsOf(), { board = boardModel(w, true), foot = foot })
+end
+
+-- "Show on my card": asks the server to save the medals picked, which sends the new state back.
+local function setCard(id: string, on: boolean)
+	local st = AchievementController.getState()
+	local ids = {}
+	for _, pick in st.card or {} do
+		if pick ~= id then
+			table.insert(ids, pick)
+		end
+	end
+	if on then
+		table.insert(ids, id)
+	end
+	if savingCard then
+		return
+	end
+	savingCard = true
+	task.spawn(function()
+		local ok = AchievementController.setCard(ids)
+		savingCard = false
+		if not ok then
+			ctx.showToast("That didn't save. Try again.")
+		end
+	end)
+end
+
+local function openMedal(id: string)
+	openPage("Medal", id)
+end
+
+local function achievementsTab(body: Instance, order: number, id: string?)
+	local st = AchievementController.getState()
+	if not st.loaded then
+		kitOf().card(body, {
+			name = "Loading",
+			title = "Loading your achievements…",
+			subtitle = "They'll show here in a moment.",
+			order = order,
+		})
+		return
+	end
+	-- new medals keep their gold outline for this visit; their dots go once they're on screen
+	for new in AchievementController.getUnseen() do
+		medals.fresh[new] = true
+	end
+	if ctx.isUp() then
+		AchievementController.markSeen()
+		showDots()
+	end
+	if id then
+		local card = st.card or {}
+		AchievementsView.page(body, order, medalDepsOf(), {
+			id = id,
+			state = st,
+			canPick = st.card ~= nil,
+			picked = table.find(card, id) ~= nil,
+			pickedCount = #card,
+		}, { open = openMedal, setCard = setCard })
+		return
+	end
+	AchievementsView.tab(body, order, medalDepsOf(), {
+		state = st,
+		show = medals.show,
+		menuOpen = medals.menu,
+		unseen = medals.fresh,
+		width = ctx.width(),
+	}, {
+		open = openMedal,
+		setShow = function(kind: string)
+			medals.show, medals.menu = kind, false
+			ctx.renderApp()
+		end,
+		toggleMenu = function()
+			medals.menu = not medals.menu
+			ctx.renderApp()
+		end,
 	})
 end
 
-----------------------------------------------------------------------------------------------------
--- The app
-----------------------------------------------------------------------------------------------------
+-- Draws the page that's open. False if what it shows isn't there (any more).
+local function drawPage(body: Instance, p: Page): boolean
+	if p.kind == "Event" and p.id then
+		local event, view = Events.byId[p.id], viewOf(p.id)
+		if event and view then
+			CommunityView.eventPage(body, 1, depsOf(), modelOf(event, view), eventActions)
+			return true
+		end
+	elseif p.kind == "Board" and weekly then
+		boardPage(body, 1, weekly)
+		return true
+	elseif p.kind == "Levels" then
+		levelsPage(body, 1)
+		return true
+	elseif p.kind == "Medal" and p.id and Achievements.byId[p.id] then
+		achievementsTab(body, 1, p.id)
+		return true
+	end
+	return false
+end
+
+-- Remembers the app's body, and draws the screen again when the phone turns to a width that lays it
+-- out another way (the rest re-flows by itself).
+local function watchWidth(body: Instance)
+	if screen or not body:IsA("ScrollingFrame") then
+		return
+	end
+	screen = body
+	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if ctx.appId() == "Community" and shapeOf(ctx.width()) ~= drawnShape then
+			ctx.renderApp()
+		end
+	end)
+end
 
 CommunityApp.screens = {
 	Community = function(body: Instance)
 		live = {}
-		tabBar(body)
+		watchWidth(body)
+		drawnShape = shapeOf(ctx.width())
+		if page and drawPage(body, page) then
+			ctx.setBack(tab)
+			return
+		end
+		page = nil
+		ctx.setBack("Home")
+		local order = 1
+		-- (sideways, the rail already has the app's icon and name)
+		if not ctx.hasRail() then
+			CommunityView.header(body, order, depsOf(), "Community")
+			order += 1
+		end
+		CommunityView.tabs(
+			body,
+			order,
+			depsOf(),
+			{ selected = tab, dot = tab ~= "Achievements" and next(AchievementController.getUnseen()) ~= nil },
+			openTab :: any
+		)
+		order += 1
 		if tab == "Events" then
-			eventsTab(body)
+			eventsTab(body, order)
 		elseif tab == "Fitness" then
-			fitnessTab(body)
+			fitnessTab(body, order)
 		else
-			achievementsTab(body)
+			achievementsTab(body, order)
 		end
 	end,
 }
 
 -- The app was opened: it starts on Events.
 function CommunityApp.reset()
-	tab = "Events"
+	tab, page = "Events", nil
+	leaveMedals()
+end
+
+-- The header's Back: from a page to its tab, where the list was. False: the app closes.
+function CommunityApp.back(): boolean
+	local from = page
+	if not from then
+		return false
+	end
+	page = nil
+	local on = tab
+	afterLayout(function()
+		if screen and tab == on and not page then
+			screen.CanvasPosition = Vector2.new(0, from.scroll)
+		end
+	end)
+	return true
+end
+
+-- Opens the Achievements tab, at one medal's page if `id` is given (the notice's "See it").
+function CommunityApp.showMedal(id: string?)
+	tab = "Achievements"
+	leaveMedals()
+	page = if id then { kind = "Medal", id = id, scroll = 0 } else nil
 end
 
 local function isOpen(): boolean
@@ -1302,6 +791,13 @@ end
 local function redrawIfOpen()
 	if isOpen() then
 		ctx.renderApp()
+	end
+end
+
+-- Draws again unless the medals are on screen (events, goals and the board don't show there).
+local function redrawEvents()
+	if tab ~= "Achievements" then
+		redrawIfOpen()
 	end
 end
 
@@ -1316,7 +812,7 @@ function CommunityApp.init(context: { [string]: any })
 				pendingReminder[id] = nil
 			end
 		end
-		redrawIfOpen()
+		redrawEvents()
 	end)
 	-- (2026-12-17) A reminder that arrives while the full-screen phone is up shows on the phone, since
 	-- the phone covers the game screen's banner (which waits until the phone goes down).
@@ -1328,17 +824,15 @@ function CommunityApp.init(context: { [string]: any })
 			ctx.showToast(`⏰ {v.name} starts soon at {v.meeting.name}`)
 		end
 	end)
-	-- Achievements: a new state from the server (an unlock, or the save loading).
+	-- Achievements: a new state from the server (an unlock, or the save loading), or a new medal the
+	-- player hasn't looked at (a dot on the app and on the tab).
 	AchievementController.onChanged(function()
-		if tab == "Achievements" then
-			redrawIfOpen()
+		if (showDots() or tab ~= "Events") and isOpen() then
+			ctx.renderWhenUp()
 		end
 	end)
-	NavigationController.onDirectionsChanged(function()
-		if tab == "Events" then
-			redrawIfOpen()
-		end
-	end)
+	AchievementController.setOpener(ctx.openMedal, ctx.canOpenMedal)
+	NavigationController.onDirectionsChanged(redrawEvents)
 	-- (10.4) weekly goals: asked for once, then pushed after every change
 	Net.event("GoalsUpdate").OnClientEvent:Connect(function(view: any)
 		if type(view) == "table" then
@@ -1354,7 +848,9 @@ function CommunityApp.init(context: { [string]: any })
 		end)
 		if ok and type(view) == "table" and not goals then
 			goals = view
-			redrawIfOpen()
+			if tab == "Events" then
+				redrawIfOpen()
+			end
 		end
 	end)
 	Net.event("LeaderboardUpdate").OnClientEvent:Connect(function(view: any)
@@ -1369,7 +865,7 @@ function CommunityApp.init(context: { [string]: any })
 		local busy = type(info) == "table"
 		if busy ~= onJob then
 			onJob = busy
-			redrawIfOpen()
+			redrawEvents()
 		end
 	end)
 	for _, attribute in { "FitnessXP", "WalkSpeedFrom" } do
@@ -1379,22 +875,31 @@ function CommunityApp.init(context: { [string]: any })
 			end
 		end)
 	end
-	-- The countdowns tick in place; a status that changes (Upcoming → Gathering → In Progress)
-	-- redraws the tab.
+	-- The countdowns tick in place; a status that changes (Upcoming → Gathering → In Progress), or
+	-- invitations opening, draws the screen again.
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			if isOpen() and tab == "Events" and #live > 0 then
+			if isOpen() and #live > 0 then
 				for _, entry in live do
 					local event = Events.byId[entry.eventId]
 					local view = event and viewOf(entry.eventId)
 					if event and view then
 						local status = statusOf(event, view)
-						if status.label ~= entry.label then
+						if stateOf(event, status) ~= entry.state then
 							ctx.renderApp()
 							break
 						end
-						entry.countdown.Text = status.detail
+						if entry.kind == "Clock" then
+							entry.label.Text = Community.clock(status.seconds)
+						else
+							local start = startsAt(event, now())
+							entry.label.Text = CommunityView.whenText(
+								kitOf(),
+								clockTime(start),
+								Community.inWords(start - now())
+							)
+						end
 					end
 				end
 			end

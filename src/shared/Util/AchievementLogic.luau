@@ -78,6 +78,32 @@ AchievementLogic.STATS = {
 	end,
 } :: { [string]: (data: any) -> number }
 
+-- (Level 11) How many of `customers` (Config/NPCs ids) the player has finished a job for: any of
+-- the customer's jobs (`npcs[id].jobs`) finished at least once in the saved jobs by job
+-- (Stats.ByJob). The NPCs come in as an argument, as the achievement list does.
+function AchievementLogic.customersServed(
+	data: any,
+	customers: { string },
+	npcs: { [string]: { jobs: { string } } }
+): number
+	local stats = if type(data) == "table" then data.Stats else nil
+	local byJob = if type(stats) == "table" then stats.ByJob else nil
+	if type(byJob) ~= "table" then
+		return 0
+	end
+	local served = 0
+	for _, id in customers do
+		local npc = npcs[id]
+		for _, jobId in if npc then npc.jobs else {} do
+			if count(byJob[jobId]) > 0 then
+				served += 1
+				break
+			end
+		end
+	end
+	return served
+end
+
 -- Every statistic's current value. `extra`: statistics the server works out from other configs
 -- (PlayerLevel, from TotalXP and Config/Levels), which this module can't require.
 function AchievementLogic.stats(data: any, extra: { [string]: number }?): { [string]: number }
@@ -158,13 +184,12 @@ function AchievementLogic.summary(
 	return unlocked, total, percent
 end
 
--- What the client gets: owned achievements ({ at, backfilled }) and the statistics, copied so the
--- save itself never leaves the server.
-function AchievementLogic.view(
+-- The achievements in `list` the save holds: id -> { at, backfilled } (the shape Util/MedalView
+-- takes). Ids no longer in the list are left out.
+function AchievementLogic.owned(
 	data: any,
-	list: { AchievementLike },
-	extra: { [string]: number }?
-): { [string]: any }
+	list: { AchievementLike }
+): { [string]: { at: number, backfilled: boolean } }
 	local owned = {}
 	local saved = if type(data) == "table" and type(data.Achievements) == "table"
 		then data.Achievements
@@ -175,7 +200,21 @@ function AchievementLogic.view(
 			owned[a.id] = { at = count(o.At), backfilled = o.Backfilled == true }
 		end
 	end
-	return { loaded = type(data) == "table", owned = owned, stats = AchievementLogic.stats(data, extra) }
+	return owned
+end
+
+-- What the client gets: owned achievements ({ at, backfilled }) and the statistics, copied so the
+-- save itself never leaves the server.
+function AchievementLogic.view(
+	data: any,
+	list: { AchievementLike },
+	extra: { [string]: number }?
+): { [string]: any }
+	return {
+		loaded = type(data) == "table",
+		owned = AchievementLogic.owned(data, list),
+		stats = AchievementLogic.stats(data, extra),
+	}
 end
 
 -- The single notice for achievements credited on joining (never one per achievement).

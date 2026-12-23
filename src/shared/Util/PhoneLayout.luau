@@ -112,11 +112,6 @@ function PhoneLayout.wantsSensor(
 	return touch and open and rotate and not auto and PhoneLayout.isPhone(x, y)
 end
 
--- How many app icons fit across the home screen grid (each `cell` wide, `pad` apart), at least 4.
-function PhoneLayout.columns(width: number, cell: number, pad: number): number
-	return math.max(4, math.floor((width + pad) / (cell + pad)))
-end
-
 -- The UI pixels design text of `size` shows at.
 function PhoneLayout.shown(size: number, layout: Layout): number
 	return size * layout.scale

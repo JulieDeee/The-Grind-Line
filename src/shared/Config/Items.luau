@@ -137,13 +137,13 @@ Items.SHOP_CATEGORIES = {
 	{ id = "Vehicle", name = "Vehicles" },
 	{ id = "Clothing", name = "Clothing" },
 	{ id = "Accessory", name = "Accessories" },
-	{ id = "Furniture", name = "Home" },
+	{ id = "Furniture", name = "Home & Furnishings" }, -- (P12.2) "Home" is the app
 } :: { { id: Category, name: string } }
 
 local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
-local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn" }
+local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn", "TravelCenterLawn" }
 local CAR_JOBS = {
 	"CarWash",
 	"ExteriorDetail",
@@ -155,7 +155,16 @@ local CAR_JOBS = {
 	"FleetDetail",
 	"ContractDetail",
 }
-local WINDOW_JOBS = { "WindowCleaning", "StorefrontWindows", "ProduceWindows", "JunctionOfficeWindows" }
+local WINDOW_JOBS = {
+	"WindowCleaning",
+	"StorefrontWindows",
+	"ProduceWindows",
+	"JunctionOfficeWindows",
+	-- (checkpoint 3)
+	"TravelCenterWindows",
+	"TownHallWindows",
+	"SpaWindows",
+}
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
 	"LeafBlowing",
@@ -164,6 +173,10 @@ local BLOWER_JOBS = {
 	"SawyerForecourtLeaves",
 	"JunctionForecourtLeaves",
 	"TownHallForecourtLeaves",
+	-- (checkpoint 3)
+	"TravelCenterCornerLeaves",
+	"TravelCenterWalkLeaves",
+	"SpaBirchLeaves",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -184,6 +197,10 @@ local BROOM_JOBS = {
 	-- (Wave A, checkpoint 2)
 	"ProduceStagingSweep",
 	"HarvestCrossAisleSweep",
+	-- (checkpoint 3)
+	"TravelCenterShopSweep",
+	"SpaBaySweep",
+	"SawyerStoreSweep",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -483,6 +500,51 @@ local LIST: { ItemDef } = {
 		preview = { "WasherGunPro", "WasherMachinePro" },
 		available = true,
 	},
+	-- (Julie 2026-12-22: "we should add the broom and picker to the to buy list") Level 11's two:
+	-- sweeping and litter pickup had no upgraded tool at any level. About $700 each (put to Julie
+	-- with the approval); pay and XP stay the same, as with every tool. On sale once each one's
+	-- realistic held model and Shopping picture are in (`available`); until then the Shopping card
+	-- says when.
+	{
+		id = "ProPushBroom",
+		name = "Pro Push Broom",
+		description = "A wide commercial broom head on a braced handle.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "Broom",
+		price = 700,
+		requires = { level = 11 },
+		jobs = BROOM_JOBS,
+		benefits = {
+			summary = "Sweeps a wider strip on every pass.",
+			-- 1.7 to 2.3: a 35% wider head, as the Pro Vacuum's 40% (the head stays as far ahead)
+			steps = { Dust = { reach = 2.3 } },
+		},
+		model = "BroomPro",
+		available = false,
+		availableNote = "Coming soon",
+	},
+	{
+		id = "ProLitterPicker",
+		name = "Pro Litter Picker",
+		description = "A long-reach grabber and a sturdy hoop bag.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "TrashBag",
+		price = 700,
+		requires = { level = 11 },
+		jobs = TRASH_JOBS,
+		benefits = {
+			summary = "Picks up litter from farther away, so fewer steps between pieces.",
+			-- 2.4 to 3.2: a third farther, as the Pro Leaf Blower's stream (2.6 to 3.4)
+			steps = { Trash = { reach = 3.2 } },
+		},
+		model = "LitterPickerPro",
+		available = false,
+		availableNote = "Coming soon",
+	},
 }
 
 -- Lifestyle pieces on sale (Milestone 7, Config/Lifestyle): furniture and clothing once made. A
@@ -612,13 +674,15 @@ function Items.requirementsMet(item: ItemDef, standing: Standing): (boolean, str
 end
 
 -- What Shopping lists in a category: everything with a price (free Standard tools aren't sold),
--- by level, then price.
-function Items.shopList(category: Category): { ItemDef }
+-- by level, then price. With the player's `level` (Shopping): only what that level has reached, so
+-- nothing shows before it opens (approved 2026-12-18). Without it: the whole category.
+function Items.shopList(category: Category, level: number?): { ItemDef }
 	local list = {}
 	for _, item in LIST do
 		-- a given piece (the level 10 cap) is never in Shopping
 		local tab = Items.TAB[item.category] or item.category
-		if tab == category and not Items.isStandard(item) and (item :: any).grant == nil then
+		local reached = level == nil or (item.requires.level or 0) <= level
+		if tab == category and reached and not Items.isStandard(item) and (item :: any).grant == nil then
 			table.insert(list, item)
 		end
 	end

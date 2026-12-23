@@ -11,11 +11,13 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
+local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
+local MedalView = require(ReplicatedStorage.Shared.Util.MedalView)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -72,6 +74,9 @@ function PlayerCardService.cardFor(target: Player): PublicProfile.Card?
 	local level = Levels.ofData(d).level
 	-- the home's address (its `name` is written for its owner: "Your studio")
 	local home = Lifestyle.HOMES[d.Homes and d.Homes.Current] or Lifestyle.HOMES[Lifestyle.FIRST_HOME]
+	-- (Phone, Julie 2026-12-22) the three medals on the card: their picks, or their three best
+	local owned = AchievementLogic.owned(d, Achievements.LIST)
+	local shown = MedalView.shown(d.CardMedals, Achievements.LIST, owned)
 	return PublicProfile.build(d, {
 		userId = target.UserId,
 		name = target.Name,
@@ -83,6 +88,7 @@ function PlayerCardService.cardFor(target: Player): PublicProfile.Card?
 		jobs = Jobs :: any,
 		achievementIds = achievementIds,
 		achievementsTotal = #Achievements.LIST,
+		shown = shown,
 		homeName = if home then (home :: any).address else "Maplewood",
 		vehicle = vehicleOf(d),
 		summary = WorkHistory.summary,

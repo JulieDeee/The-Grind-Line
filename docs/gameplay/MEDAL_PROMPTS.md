@@ -9,7 +9,7 @@ herself. Copy one box at a time; each is complete on its own.
 - Shrink each one down to the size of a phone icon. If you can't tell what it is, ask for a simpler center.
 - Check the number. Art tools sometimes draw numbers wrong.
 - Only the full-color version is needed. The phone makes the grey, locked version.
-- Save each picture with the **file name** shown, in a folder called `medals` in the project.
+- Save each picture with the **file name** shown, in the `assets/Medals` folder of the project.
 
 
 ## Running Club
@@ -292,8 +292,118 @@ For players who try everything.
 
 ### 31. All-Around Athlete
 
-Finish 10 runs, 10 rides and 10 rows. **Gold.** File name: `AllAroundAthlete.png`
+Finish 50 runs, 50 rides and 50 rows. **Gold.** File name: `AllAroundAthlete.png`
 
 ```text
 A single premium award medal for a video game achievement, realistic 3D render. Shape: a rounded triangle medal with a laurel wreath rim. Metal: rich polished gold with deep amber shadows in the recesses. In the center, in bold raised relief: a running shoe, a bicycle wheel and a crossed pair of oars arranged in a triangle. A small star sits in the middle of the three. It hangs from a short, wide folded ribbon in three equal stripes of forest green, sky blue and aqua, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Transparent background. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+## Work
+
+Approved by Julie (2026-12-23). The game already counts all of these, so past work counts.
+
+### 32. Hard Worker
+
+Finish 100 jobs. **Silver.** File name: `WorkHardWorker.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a rim of small gear teeth. Metal: bright polished silver with soft blue-grey shadows in the recesses. In the center, in bold raised relief: a sturdy work glove closed in a fist, with the number 100 beneath. Short rays fan out behind the glove. It hangs from a short, wide folded ribbon in safety orange with one silver stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 33. Grind Veteran
+
+Finish 500 jobs. **Gold.** File name: `WorkGrindVeteran.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a rim of small gear teeth. Metal: rich polished gold with deep amber shadows in the recesses. In the center, in bold raised relief: a hard hat above a crossed wrench and broom, with the number 500 beneath. Two small stars sit either side of the number. It hangs from a short, wide folded ribbon in safety orange with two gold stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 34. Grind Legend
+
+Finish 1,000 jobs. **Platinum.** File name: `WorkGrindLegend.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a rim of small gear teeth and a small crown on top. Metal: cool white platinum with a deep purple enamel ring around the edge. In the center, in bold raised relief: a crowned hard hat between two wings, with the number 1000 beneath. Small orange gems are set around the rim. It hangs from a short, wide folded ribbon in royal purple with safety orange edges, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 35. Perfectionist
+
+Finish 100 jobs with a Perfect rating. **Gold.** File name: `WorkPerfectionist.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a rim of tiny stars. Metal: rich polished gold with deep amber shadows in the recesses. In the center, in bold raised relief: one large faceted star with a check mark on it, with the number 100 beneath. The star is bright sapphire blue enamel. It hangs from a short, wide folded ribbon in royal blue with one gold stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 36. Special Delivery
+
+Deliver 500 packages. **Silver.** File name: `WorkSpecialDelivery.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a rim of small gear teeth. Metal: bright polished silver with soft blue-grey shadows in the recesses. In the center, in bold raised relief: a taped parcel with a small wing on each side, with the number 500 beneath. The parcel is warm brown enamel. It hangs from a short, wide folded ribbon in warm cardboard brown with one white stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 37. Goal Getter
+
+Complete all the weekly goals in 10 different weeks. **Gold.** File name: `WorkGoalGetter.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal with a plain polished rim cut by seven small notches. Metal: rich polished gold with deep amber shadows in the recesses. In the center, in bold raised relief: a target with an arrow in its center, with the number 10 beneath. The target rings are emerald green and cream enamel. It hangs from a short, wide folded ribbon in bright emerald green with one gold stripe, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+
+## More all three sports (planned, not built)
+
+Julie, 2026-12-23: "what about 25, 50 and 100?" The set is Bronze 10, Silver 25, Gold 50 and Platinum 100. **Her finished All-Around Athlete picture is the Gold one, for 50**, so only these three are new.
+
+### 38. Triple Threat
+
+Finish 10 runs, 10 rides and 10 rows. **Bronze.** File name: `AllAroundTripleThreat.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a rounded triangle medal with a laurel wreath rim. Metal: warm polished bronze with darker antique bronze in the recesses. In the center, in bold raised relief: a running shoe, a bicycle wheel and a crossed pair of oars arranged in a triangle around the number 10. The rest of the face is plain and simple. It hangs from a short, wide folded ribbon in three equal stripes of forest green, sky blue and aqua, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 39. All-Around Competitor
+
+Finish 25 runs, 25 rides and 25 rows. **Silver.** File name: `AllAroundCompetitor.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a rounded triangle medal with a laurel wreath rim. Metal: bright polished silver with soft blue-grey shadows in the recesses. In the center, in bold raised relief: a running shoe, a bicycle wheel and a crossed pair of oars arranged in a triangle around the number 25. A thin ring joins the three. It hangs from a short, wide folded ribbon in three equal stripes of forest green, sky blue and aqua with thin silver edges, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 40. All-Around Legend
+
+Finish 100 runs, 100 rides and 100 rows. **Platinum.** File name: `AllAroundLegend.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a rounded triangle medal with a laurel wreath rim and a small crown on top. Metal: cool white platinum with a deep purple enamel ring around the edge. In the center, in bold raised relief: a running shoe, a bicycle wheel and a crossed pair of oars arranged in a triangle around the number 100. One green, one blue and one aqua gem are set in the three corners. It hangs from a short, wide folded ribbon in royal purple with thin stripes of forest green, sky blue and aqua, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+
+## Later levels (planned, not built)
+
+Julie, 2026-12-23: "what about level 40, 50 and 60 professional?" The names come from Julie's district list of the same day. Ironwood waits for her final yes.
+
+### 41. Ironwood Professional
+
+Reach Level 40. **Platinum.** File name: `IronwoodProfessional.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal set on a sixteen-point sunburst. Metal: cool white platinum with a deep molten orange enamel ring around the edge. In the center, in bold raised relief: a large factory with tall chimneys and a crane, with the number 40 beneath. Small amber gems are set around the ring. It hangs from a short, wide folded ribbon in charcoal grey with two molten orange stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 42. Wellington Professional
+
+Reach Level 50. **Platinum.** File name: `WellingtonProfessional.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a round medal set on a twenty-point sunburst. Metal: cool white platinum with a deep sapphire blue enamel ring around the edge. In the center, in bold raised relief: a grand European manor house with tall windows above a formal garden with clipped hedges and a fountain, with the number 50 beneath. Small sapphires are set around the ring. It hangs from a short, wide folded ribbon in sapphire blue with two silver stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
+```
+
+### 43. Crownridge Professional
+
+Reach Level 60. **Platinum.** File name: `CrownridgeProfessional.png`
+
+```text
+A single premium award medal for a video game achievement, realistic 3D render. Shape: a grand round medal set on a twenty-four-point sunburst with a gold crown on top. Metal: cool white platinum and rich polished gold together, with a glossy black enamel ring around the edge. In the center, in bold raised relief: a royal crown above a skyline of tall towers with a grand columned building in front, with the number 60 beneath. Bright diamonds are set around the ring. This is the finest medal in the whole set. It hangs from a short, wide folded ribbon in glossy black with two wide gold stripes, joined by a small metal ring. Straight front view, perfectly centered, ribbon at the top, the whole medal in frame with a small even margin. Soft studio light from the upper left, crisp clean edges, one strong simple center design that is easy to recognize when shown very small. Real transparent background, not a drawn checkerboard pattern. Square image. No words, no letters, no logos, no people's faces, no hand holding the medal, no box, no shadow on the ground.
 ```

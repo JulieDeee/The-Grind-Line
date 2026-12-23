@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
+local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
@@ -19,6 +20,7 @@ local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local CallHistory = require(script.Parent.Parent.Phone.CallHistory)
 local KitModule = require(script.Parent.Parent.Phone.Kit)
+local Places = require(script.Parent.Parent.Phone.Places)
 
 local C = Theme.Colors
 local INK_MUTED = Color3.fromRGB(81, 98, 122)
@@ -245,7 +247,7 @@ local function draw(body: Instance)
 			end),
 			busy = state.ringing ~= nil or state.active ~= nil,
 			now = Workspace:GetServerTimeNow(),
-			emptyLine = "Customers will call you here when they need a hand. Keep your phone handy.",
+			emptyLine = Places.waiting(ctx.districtName(), ctx.level(), Calls.inWindow, state.fallback),
 		},
 		LOOK,
 		{
@@ -267,7 +269,7 @@ local function draw(body: Instance)
 		ctx.darkCard(
 			body,
 			nextOrder(),
-			`Reputation  {ctx.stars()} ★`,
+			`Reputation  {Format.count(ctx.stars())} ★`,
 			"Finish jobs to earn stars. Quitting a job costs one."
 		)
 	end
@@ -294,7 +296,8 @@ GrindLineApp.app = {
 }
 
 -- ctx: make, text, corner, card, sectionTitle, darkCard, showToast, renderApp, scrollTop, stars,
--- calls (the CallState), payments (the Wallet's), markCallsSeen.
+-- calls (the CallState), payments (the Wallet's), markCallsSeen, level, districtName (where the
+-- player is).
 function GrindLineApp.init(context: { [string]: any })
 	ctx = context
 	local app = Apps.get("GrindLine")

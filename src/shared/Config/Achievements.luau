@@ -48,6 +48,9 @@ export type Achievement = {
 	-- "LevelCard": announced by the level-up card (a milestone), never by its own notice, so the
 	-- player gets one celebration. It still shows in the collection.
 	announcedBy: string?,
+	-- (Level 11) The customers (Config/NPCs ids) a job must be finished for, one each: its statistic
+	-- counts those served (AchievementLogic.customersServed, from the saved Stats.ByJob).
+	customers: { string }?,
 }
 
 local Achievements = {}
@@ -201,6 +204,35 @@ Achievements.LIST = {
 		rarity = "Gold",
 		requirement = { stat = "PlayerLevel", count = 10, unit = "level", units = "levels" },
 		announcedBy = "LevelCard",
+	},
+	-- (Julie, 2026-12-22: "i do like the known around westbridge medal") A job finished for each of
+	-- Level 11's 12 customers, past jobs counted: worked out from the saved jobs by job
+	-- (Stats.ByJob) and each customer's jobs in Config/NPCs, so the save doesn't change. No job is
+	-- shared between two customers (a Lune test keeps it so). Recognition only.
+	{
+		id = "KnownAroundWestbridge",
+		name = "Known Around Westbridge",
+		description = "Finish a job for each of Westbridge's 12 Level 11 customers.",
+		category = "Career",
+		group = "Westbridge",
+		icon = "🌉",
+		emblem = "12",
+		rarity = "Gold",
+		requirement = { stat = "WestbridgeCustomers", count = 12, unit = "customer", units = "customers" },
+		customers = {
+			"Bennett",
+			"Ortiz",
+			"Becker",
+			"Sawyer",
+			"Hayes",
+			"Dawson",
+			"Delgado",
+			"Young",
+			"Quinn",
+			"Ellis",
+			"Jensen",
+			"Turner",
+		},
 	},
 	-- Skill levels (Milestone 9.1; docs/gameplay/MILESTONE_9_PLAN.md, section 2). Recognition only.
 	{

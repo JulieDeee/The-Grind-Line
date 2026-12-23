@@ -86,6 +86,41 @@ Leaves.PLACES = {
 -- row numbers), each at its own `y` (World's Studio check 3). The piles are 3 in from each end;
 -- `minSeconds` is about a quarter of the job's estimated time, as at Westbridge Produce.
 Leaves.BY_JOB = {
+	-- (checkpoint 3) Westbridge Travel Center #23 A: leaves and pine needles over the Gateway corner
+	-- lawn and the car-exit lawn (lawn top 0.1), south of z -514 where cars leave east. The same
+	-- ground as the corner lawn's mowing (Config/WorkSites), so the two never run at once.
+	TravelCenterCornerLeaves = {
+		areas = {
+			{ x = 553.5, z = -500.5, w = 27, d = 19, y = 0.1 }, -- x 540..567, z -510..-491
+			{ x = 550, z = -480.5, w = 20, d = 21, y = 0.1 }, -- x 540..560, z -491..-470
+			{ x = 545, z = -465.5, w = 10, d = 9, y = 0.1 }, -- x 540..550, z -470..-461
+			{ x = 539.5, z = -512, w = 55, d = 4, y = 0.1 }, -- the car-exit lawn, x 512..567
+		},
+		piles = { { 543, -507 }, { 543, -466 } },
+		minSeconds = 90,
+		ground = "Westbridge Travel Center corner lawn",
+	},
+	-- (checkpoint 3) Westbridge Travel Center #23 B: the drivers' walk (0.8), the walk to the
+	-- drivers' door (0.8) and the kerb strip's top (0.72), each at its own height. The flood pole and
+	-- the lane board's legs stand on them.
+	TravelCenterWalkLeaves = {
+		areas = {
+			{ x = 507.5, z = -622, w = 9, d = 84, y = 0.8 }, -- the drivers' walk, x 503..512, z -664..-580
+			{ x = 513, z = -627, w = 2, d = 54, y = 0.8 }, -- to the drivers' door, x 512..514, z -654..-600
+			{ x = 511, z = -545, w = 2, d = 70, y = 0.72 }, -- the kerb strip, x 510..512, z -580..-510
+		},
+		piles = { { 507.5, -584 }, { 507.5, -660 } },
+		minSeconds = 60,
+		ground = "Westbridge Travel Center drivers' walk",
+	},
+	-- (checkpoint 3) Precision Auto Spa #27: the birch grove's gravel bed (0.65), 5 birches, clear
+	-- of the exit lane (x 619.5 and beyond) and of vacuum space 3's cars backing out (z -477..-471).
+	SpaBirchLeaves = {
+		areas = { { x = 609.25, z = -463.5, w = 20.5, d = 15, y = 0.65 } },
+		piles = { { 602, -459 }, { 616, -459 } },
+		minSeconds = 30,
+		ground = "Precision Auto Spa birch bed",
+	},
 	-- Harvest Foods ④: the side strip between the store and Westbridge Produce: the bike pad and the
 	-- staff walk. Piles at the walkway (x -552) and at x -455. (2026-12-20, World, from Gameplay's
 	-- timing on version 105: 7 of 132 leaves never cleared) The two planted beds against the office

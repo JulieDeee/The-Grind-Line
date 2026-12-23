@@ -259,6 +259,8 @@ local function onJob(player: Player, info: { [string]: any })
 	end
 	if #raised > 0 or result == "Finished" then
 		AchievementService.check(player) -- Skilled, Expert
+	else
+		AchievementService.jobFinished(player, info.npcId) -- (Level 11) Known Around Westbridge
 	end
 	if result then
 		refresh(player)

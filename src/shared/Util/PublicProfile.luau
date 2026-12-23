@@ -38,7 +38,9 @@ export type Card = {
 		weeklyGoals: number?,
 	},
 	fitness: { level: number, runs: number },
-	achievements: { earned: { string }, total: number },
+	-- (Phone, Julie 2026-12-22) `shown`: the up to three medals on the card, the ones they picked or
+	-- their three best (Util/MedalView.shown, worked out by the server; no dates)
+	achievements: { earned: { string }, total: number, shown: { string }? },
 	lifestyle: { home: string, pieces: number, vehicle: string? },
 }
 
@@ -58,6 +60,7 @@ export type Context = {
 	summary: (data: any, skills: { any }, jobs: { [string]: any }) -> any, -- WorkHistory.summary
 	levelOf: ((xp: number) -> number)?, -- (9) SkillLevels.levelFor
 	qualifications: ((data: any) -> { trained: { string }, certified: { string } })?, -- (9)
+	shown: { string }?, -- (Phone, 2026-12-22) the card's medals (MedalView.shown)
 }
 
 PublicProfile.TOP_SKILLS = 3
@@ -167,7 +170,11 @@ function PublicProfile.build(data: any, ctx: Context): Card
 			weeklyGoals = count(type(d.Goals) == "table" and d.Goals.Weeks or 0),
 		},
 		fitness = { level = ctx.fitnessLevel, runs = runs },
-		achievements = { earned = PublicProfile.earned(d, ctx.achievementIds), total = ctx.achievementsTotal },
+		achievements = {
+			earned = PublicProfile.earned(d, ctx.achievementIds),
+			total = ctx.achievementsTotal,
+			shown = ctx.shown,
+		},
 		lifestyle = { home = ctx.homeName, pieces = PublicProfile.pieces(d), vehicle = ctx.vehicle },
 	}
 end

@@ -1,8 +1,10 @@
 -- The phone's Shopping and Inventory apps (Milestone 5.2; docs/gameplay/MILESTONE_5_PLAN.md).
 --
--- Shopping: a catalog by category, a product screen, and a confirm sheet. Inventory: the
--- equipment the player owns and which tool each job uses. PhoneController draws these inside its
--- app view (ShopApps.screens) and asks ShopApps.back() when its back button is pressed.
+-- Shopping (on charcoal since P12.2 step 3): the category blocks, a catalog for each, a product
+-- screen, and a confirm sheet. Phone/Shelf decides what shows at the player's level and what's new,
+-- and Phone/ShopView draws the blocks and cards. Inventory: the equipment the player owns and which
+-- tool each job uses. PhoneController draws these inside its app view (ShopApps.screens) and asks
+-- ShopApps.back() when its back button is pressed.
 --
 -- Nothing is decided here: buying and choosing tools go to the server (InventoryService, through
 -- the BuyItem and SelectItem remotes), which checks everything again. This only shows the catalog
@@ -26,6 +28,10 @@ local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local ClothingLoader = require(script.Parent.ClothingLoader)
+local KitModule = require(script.Parent.Parent.Phone.Kit)
+local Shelf = require(script.Parent.Parent.Phone.Shelf)
+local ShopView = require(script.Parent.Parent.Phone.ShopView)
+local Tokens = require(script.Parent.Parent.Phone.Tokens)
 local IconPackApp = require(script.Parent.IconPackApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -54,7 +60,8 @@ local ShopApps = {}
 -- Set by ShopApps.init (PhoneController's helpers and the pieces of its app view).
 local ctx: { [string]: any } = {}
 
--- What Shopping shows: the catalog or one product, and the confirm sheet when it's up.
+-- What Shopping shows: the category blocks, one category or one product, and the confirm sheet when
+-- it's up.
 -- doneAt: when the success screen came up (a fast double tap on Confirm must not also press Done).
 type Sheet = {
 	itemId: string,
@@ -64,12 +71,19 @@ type Sheet = {
 	bundle: Items.ItemDef?, -- (Milestone 7A) buying a bundle (the delivery kit): its card's item
 }
 local shop = {
-	view = "catalog" :: "catalog" | "product",
+	view = "landing" :: "landing" | "catalog" | "product",
 	category = "Equipment",
 	itemId = nil :: string?,
 	sheet = nil :: Sheet?,
 }
 local sheetFrame: GuiObject? = nil
+
+-- What's new in Shopping (Phone/Shelf): the unlocks the player hasn't seen, by app, as the server
+-- last counted them; the products those are; and the ones seen since, once their category has been
+-- left (its cards keep their "New" while it's open).
+local unseen: { shopping: number, home: number }? = nil
+local fresh: { [string]: boolean } = {}
+local looked: { [string]: boolean } = {}
 
 -- The player's inventory as the server last sent it (InventoryService.snapshot).
 local inv = {
@@ -106,8 +120,6 @@ local SLOT_ICON = {
 	Broom = "🧹",
 	TrashBag = "🗑️",
 }
-local CATEGORY_ICON =
-	{ Clothing = "👕", Accessory = "🧢", Furniture = "🛋️", Vehicle = "🚲", Equipment = "🧰" }
 -- Short tier names for the small Hartwell badge on pictures.
 local TIER_SHORT = { "STANDARD", "PRO", "COMMERCIAL", "INDUSTRIAL", "ELITE" }
 
@@ -169,6 +181,11 @@ end
 
 local function isVehicle(item: Items.ItemDef): boolean
 	return item.category == "Vehicle"
+end
+
+-- A vehicle, or something that goes on one (the rack, the basket).
+local function isRide(item: Items.ItemDef): boolean
+	return item.category == "Vehicle" or item.category == "VehicleAccessory"
 end
 
 -- "Hartwell · Professional", or the shop for a vehicle ("Spoke & Pedal").
@@ -241,7 +258,7 @@ local function maker(item: Items.ItemDef): string
 	if isFurniture(item) then
 		return `{item.brand} collection` -- (Milestone 7.2) furniture has no Hartwell tier
 	end
-	return if isVehicle(item) then item.brand else `{item.brand} · {Items.tier(item).name}`
+	return if isRide(item) then item.brand else `{item.brand} · {Items.tier(item).name}`
 end
 
 local function jobName(jobId: string): string
@@ -301,15 +318,73 @@ local function statusOf(item: Items.ItemDef): (Status, string)
 	return "Available", "Available"
 end
 
-local STATUS_COLORS: { [Status]: { Color3 } } = {
-	Owned = { C.Navy, C.White },
-	Equipped = { C.Emerald, C.White },
-	ComingSoon = { LINE, INK_MUTED },
-	Locked = { LINE, INK_MUTED },
-	Funds = { AMBER_BG, AMBER_INK },
-	Available = { C.EmeraldLight, C.EmeraldDark },
-	Unfit = { LINE, INK_MUTED },
+-- A page's colours. Shopping is on charcoal and Inventory on the light page, and the same pieces
+-- draw both: `look` is the page being drawn.
+type Pair = { Color3 } -- the background, the words
+type Look = {
+	dark: boolean,
+	ink: Color3,
+	muted: Color3,
+	card: Color3,
+	line: Color3,
+	good: Color3, -- "✓ Level 5", what's left after buying
+	warn: Color3,
+	edge: Color3, -- around a second button
+	main: Pair, -- buttons: the main one, a second one, one that can't be pressed
+	quiet: Pair,
+	off: Pair,
+	status: { [Status]: Pair },
 }
+local LIGHT: Look = {
+	dark = false,
+	ink = C.Navy,
+	muted = INK_MUTED,
+	card = C.White,
+	line = LINE,
+	good = C.EmeraldDark,
+	warn = AMBER_INK,
+	edge = C.Navy,
+	main = { C.Emerald, C.White },
+	quiet = { C.White, C.Navy },
+	off = { LINE, INK_MUTED },
+	status = {
+		Owned = { C.Navy, C.White },
+		Equipped = { C.Emerald, C.White },
+		ComingSoon = { LINE, INK_MUTED },
+		Locked = { LINE, INK_MUTED },
+		Funds = { AMBER_BG, AMBER_INK },
+		Available = { C.EmeraldLight, C.EmeraldDark },
+		Unfit = { LINE, INK_MUTED },
+	},
+}
+local T = Tokens.COLORS
+local function onCharcoal(c: { number }): Color3
+	return rgb(Tokens.tint(c, Tokens.SURFACES.Dark))
+end
+local DARK: Look = {
+	dark = true,
+	ink = rgb(T.InkOnDark),
+	muted = rgb(T.InkOnDarkMuted),
+	card = rgb(T.CardDark),
+	line = rgb(T.DividerDark),
+	good = rgb(T.MoneyOnDark),
+	warn = rgb(T.Gold),
+	edge = rgb(T.PriceOwned),
+	main = { rgb(T.RoyalBlue), C.White },
+	quiet = { rgb(T.CardDark), rgb(T.InkOnDark) },
+	off = { rgb(T.RaisedDark), rgb(T.InkOnDarkMuted) },
+	status = {
+		Owned = { onCharcoal(T.NewDot), rgb(T.OwnedInk) },
+		Equipped = { rgb(T.RoyalBlue), C.White },
+		ComingSoon = { rgb(T.RaisedDark), rgb(T.InkOnDarkMuted) },
+		Locked = { rgb(T.RaisedDark), rgb(T.InkOnDarkMuted) },
+		Funds = { onCharcoal(T.Gold), rgb(T.Gold) },
+		Available = { onCharcoal(T.MoneyOnDark), rgb(T.MoneyOnDark) },
+		Unfit = { rgb(T.RaisedDark), rgb(T.InkOnDarkMuted) },
+	},
+}
+local look = LIGHT
+local shopKit = KitModule.new(nil, { surface = "Dark", accent = T.RoyalBlue })
 
 -- The tool a job uses in a slot: the job's own choice, else the slot's, else Standard.
 local function inUse(slot: string, jobId: string): string?
@@ -367,8 +442,8 @@ local VIEW_FROM = {
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
 
 local function viewFrom(name: string): Vector3
-	local look = Hartwell.LOOKS[name]
-	return (VIEW_FROM[if look then look.base else name] or Vector3.new(1, 0.6, 1)).Unit
+	local tool = Hartwell.LOOKS[name]
+	return (VIEW_FROM[if tool then tool.base else name] or Vector3.new(1, 0.6, 1)).Unit
 end
 
 -- A copy of a tool's prop as it is used: stretched and with its add-ons (Config/Hartwell).
@@ -442,7 +517,7 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Text = TIER_SHORT[item.tier] or tier.name,
-		Visible = not isVehicle(item) and not isFurniture(item) and not isClothing(item), -- brand only
+		Visible = not isRide(item) and not isFurniture(item) and not isClothing(item), -- brand only
 		TextColor3 = rgb(tier.colors.primary),
 		Font = Theme.Fonts.Heavy,
 		TextSize = 12,
@@ -526,7 +601,7 @@ local function picture(
 	parent: Instance,
 	item: Items.ItemDef,
 	size: UDim2,
-	opts: { badge: boolean?, order: number? }?
+	opts: { badge: boolean?, order: number?, bare: boolean? }? -- bare: the product alone (a card)
 )
 	local o = opts or {}
 	local tier = Items.tier(item)
@@ -534,10 +609,19 @@ local function picture(
 		Name = "Picture",
 		LayoutOrder = o.order or 0,
 		Size = size,
-		BackgroundColor3 = TILE,
+		BackgroundColor3 = if look.dark then C.White else TILE,
+		BackgroundTransparency = if o.bare then 1 else 0,
 		ClipsDescendants = true,
 		Parent = parent,
 	}, { corner(12) })
+	if look.dark and not o.bare then
+		-- the same soft light as behind the cards' pictures
+		make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(rgb(T.ShelfLight), rgb(T.ShelfDeep)),
+			Parent = tile,
+		})
+	end
 	local shared = ReplicatedStorage:FindFirstChild("PropMeshes")
 	local names = item.preview or (if item.model then { item.model } else {})
 	local found: { { name: string, prop: Instance } } = {}
@@ -635,6 +719,9 @@ local function picture(
 			end)
 		end
 	end
+	if o.bare then
+		return tile
+	end
 	-- The tier's band along the bottom: its color over black.
 	make("Frame", {
 		Name = "Band",
@@ -651,6 +738,15 @@ local function picture(
 	return tile
 end
 
+-- The same for the light apps (the Garage), whatever page was drawn last.
+local function lightPicture(...)
+	local page = look
+	look = LIGHT
+	local tile = picture(...)
+	look = page
+	return tile
+end
+
 -- A full-width button. Disabled buttons are gray and can't be pressed.
 local function bigButton(
 	parent: Instance,
@@ -659,11 +755,7 @@ local function bigButton(
 	style: "primary" | "outline" | "disabled",
 	onTap: (() -> ())?
 )
-	local colors = {
-		primary = { C.Emerald, C.White },
-		outline = { C.White, C.Navy },
-		disabled = { LINE, INK_MUTED },
-	}
+	local colors = { primary = look.main, outline = look.quiet, disabled = look.off }
 	local b = make("TextButton", {
 		Name = "Button",
 		LayoutOrder = order,
@@ -680,7 +772,7 @@ local function bigButton(
 	if style == "outline" then
 		make(
 			"UIStroke",
-			{ Color = C.Navy, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b }
+			{ Color = look.edge, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b }
 		)
 	end
 	if onTap and style ~= "disabled" then
@@ -690,7 +782,7 @@ local function bigButton(
 end
 
 local function pill(parent: Instance, order: number, label: string, status: Status, height: number)
-	local colors = STATUS_COLORS[status]
+	local colors = look.status[status]
 	return make("Frame", {
 		Name = "Status",
 		LayoutOrder = order,
@@ -710,16 +802,25 @@ local function pill(parent: Instance, order: number, label: string, status: Stat
 	})
 end
 
--- A white card that stacks what's put in it.
+-- On charcoal a card has a thin edge, since it's close to the page's colour.
+local function edge(root: Instance)
+	if look.dark then
+		make("UIStroke", { Name = "Edge", Color = look.line, Thickness = 1, Parent = root })
+	end
+end
+
+-- A card that stacks what's put in it.
 local function stack(parent: Instance, order: number, gap: number?)
-	return make("Frame", {
+	local card = make("Frame", {
 		Name = "Card",
 		LayoutOrder = order,
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = C.White,
+		BackgroundColor3 = look.card,
 		Parent = parent,
 	}, { corner(14), padding(12, 12), list(gap or 6) })
+	edge(card)
+	return card
 end
 
 local function line(parent: Instance, order: number, label: string, props: { [string]: any }?)
@@ -728,7 +829,7 @@ local function line(parent: Instance, order: number, label: string, props: { [st
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = label,
-		TextColor3 = C.Navy,
+		TextColor3 = look.ink,
 		Font = Theme.Fonts.Medium,
 		TextSize = 13,
 		TextWrapped = true,
@@ -793,7 +894,6 @@ end
 
 local drawSheet: () -> ()
 local bundleNote: (bundleId: string) -> string
-local kitCard: (parent: Instance, order: number, bundleId: string) -> ()
 
 local function buy()
 	local sheet = shop.sheet
@@ -849,7 +949,7 @@ local function sheetRow(parent: Instance, order: number, label: string, value: s
 	text({
 		Size = UDim2.fromScale(0.6, 1),
 		Text = label,
-		TextColor3 = if strong then C.Navy else INK_MUTED,
+		TextColor3 = if strong then look.ink else look.muted,
 		Font = if strong then Theme.Fonts.Bold else Theme.Fonts.Medium,
 		TextSize = 14,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -860,7 +960,7 @@ local function sheetRow(parent: Instance, order: number, label: string, value: s
 		Position = UDim2.fromScale(1, 0),
 		Size = UDim2.fromScale(0.4, 1),
 		Text = value,
-		TextColor3 = if strong then C.EmeraldDark else C.Navy,
+		TextColor3 = if strong then look.good else look.ink,
 		Font = if strong then Theme.Fonts.Heavy else Theme.Fonts.Bold,
 		TextSize = if strong then 16 else 14,
 		TextXAlignment = Enum.TextXAlignment.Right,
@@ -879,11 +979,12 @@ drawSheet = function()
 		shop.sheet = nil
 		return
 	end
+	look = DARK -- (Shopping's page)
 	local busy = sheet.stage == "busy"
 	local overlay = make("TextButton", {
 		Name = "PurchaseSheet",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = C.Navy,
+		BackgroundColor3 = rgb(T.Shade),
 		BackgroundTransparency = 0.45,
 		AutoButtonColor = false,
 		Text = "",
@@ -900,23 +1001,24 @@ drawSheet = function()
 		Position = UDim2.new(0.5, 0, 1, -30),
 		Size = UDim2.new(1, -20, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = C.White,
+		BackgroundColor3 = look.card,
 		AutoButtonColor = false,
 		Text = "",
 		Parent = overlay,
 	}, { corner(18), padding(16, 16), list(8) })
+	edge(panel)
 
 	if sheet.stage == "done" then
 		local mark = make("Frame", {
 			LayoutOrder = 1,
 			Size = UDim2.fromOffset(52, 52),
-			BackgroundColor3 = C.EmeraldLight,
+			BackgroundColor3 = look.status.Available[1],
 			Parent = panel,
 		}, { corner(26) })
 		text({
 			Size = UDim2.fromScale(1, 1),
 			Text = "✓",
-			TextColor3 = C.EmeraldDark,
+			TextColor3 = look.good,
 			Font = Theme.Fonts.Heavy,
 			TextSize = 28,
 			Parent = mark,
@@ -938,9 +1040,9 @@ drawSheet = function()
 					names
 				)}.`
 				else `{Items.fullName(item)} is yours.`,
-			{ TextColor3 = INK_MUTED }
+			{ TextColor3 = look.muted }
 		)
-		line(panel, 4, "Your Wallet shows the payment.", { TextColor3 = INK_MUTED, TextSize = 12 })
+		line(panel, 4, "Your Wallet shows the payment.", { TextColor3 = look.muted, TextSize = 12 })
 		local buttons = make("Frame", {
 			LayoutOrder = 5,
 			Size = UDim2.new(1, 0, 0, 46),
@@ -993,7 +1095,7 @@ drawSheet = function()
 			Position = UDim2.fromOffset(72, 0),
 			Size = UDim2.new(1, -72, 0, 38),
 			Text = item.name,
-			TextColor3 = C.Navy,
+			TextColor3 = look.ink,
 			TextSize = 16,
 			TextWrapped = true, -- (7B) two lines rather than being cut off
 			TextXAlignment = Enum.TextXAlignment.Left,
@@ -1004,7 +1106,7 @@ drawSheet = function()
 			Position = UDim2.fromOffset(72, 40),
 			Size = UDim2.new(1, -72, 0, 18),
 			Text = maker(item),
-			TextColor3 = INK_MUTED,
+			TextColor3 = look.muted,
 			Font = Theme.Fonts.Medium,
 			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
@@ -1013,12 +1115,12 @@ drawSheet = function()
 		make("Frame", {
 			LayoutOrder = 3,
 			Size = UDim2.new(1, 0, 0, 1),
-			BackgroundColor3 = LINE,
+			BackgroundColor3 = look.line,
 			BorderSizePixel = 0,
 			Parent = panel,
 		})
 		if sheet.bundle then
-			line(panel, 4, bundleNote(sheet.itemId), { TextColor3 = INK_MUTED, TextSize = 12 })
+			line(panel, 4, bundleNote(sheet.itemId), { TextColor3 = look.muted, TextSize = 12 })
 		end
 		sheetRow(panel, 4, "Price", Items.priceText(item))
 		sheetRow(panel, 5, "Your balance", Format.cash(sheet.balance))
@@ -1065,61 +1167,29 @@ local function openProduct(item: Items.ItemDef)
 	ctx.scrollTop()
 end
 
-local function productCard(parent: Instance, order: number, item: Items.ItemDef)
+-- New: unlocked since the player last looked, and not theirs yet.
+local function isNew(item: Items.ItemDef): boolean
+	return fresh[item.id] == true and not owns(item)
+end
+
+-- One product's card. Why it can't be bought yet goes over the foot of its picture; the product
+-- screen says it in full.
+local function cardOf(item: Items.ItemDef): ShopView.CardModel
 	local status, label = statusOf(item)
-	local b = make("TextButton", {
-		Name = item.id,
-		LayoutOrder = order,
-		BackgroundColor3 = C.White,
-		AutoButtonColor = false,
-		Text = "",
-		Parent = parent,
-	}, { corner(14), padding(6, 6), list(4) })
-	picture(b, item, UDim2.new(1, 0, 0, 100), { order = 1 })
-	text({
-		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, 34),
-		Text = item.name,
-		TextColor3 = C.Navy,
-		TextSize = 14,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Parent = b,
-	})
-	local row = make("Frame", {
-		LayoutOrder = 3,
-		Size = UDim2.new(1, 0, 0, 20),
-		BackgroundTransparency = 1,
-		Parent = b,
-	})
-	text({
-		Size = UDim2.fromScale(0.6, 1),
-		Text = Items.priceText(item),
-		TextColor3 = C.Navy,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 16,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = row,
-	})
-	local need = item.requires.level
-	text({
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromScale(0.4, 1),
-		Text = if need then `Lv {need}` else "",
-		TextColor3 = if need and ctx.level() >= need then C.EmeraldDark else INK_MUTED,
-		Font = Theme.Fonts.Bold,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		Parent = row,
-	})
-	-- A coming-soon note is too long for a card ("Coming with the Garage (level 5)"): the product
-	-- screen shows it in full.
-	pill(b, 4, if status == "ComingSoon" then "Coming soon" else label, status, 26)
-	b.Activated:Connect(function()
-		openProduct(item)
-	end)
+	return {
+		id = item.id,
+		name = item.name,
+		price = Items.priceText(item),
+		owned = if status == "Owned"
+			then "Owned"
+			elseif status == "Equipped" then (if showing(item) then "Wearing" else "Saved")
+			else nil,
+		new = isNew(item),
+		remark = if status == "ComingSoon"
+			then "Coming soon"
+			elseif status == "Locked" or status == "Unfit" then (string.gsub(label, "^🔒 ", ""))
+			else nil,
+	}
 end
 
 -- (Milestone 7A) A bundle shown as one product: the parts you don't own yet, at their total
@@ -1197,133 +1267,88 @@ local function askToBuyBundle(bundleId: string)
 	drawSheet()
 end
 
-kitCard = function(parent: Instance, order: number, bundleId: string)
+-- The kit's card, and what a tap on it does: its Buy sheet, the Garage once it's owned, or what it
+-- still needs. Nil until its level is reached.
+local function kitCard(bundleId: string): (ShopView.CardModel?, () -> ())
 	local item = bundleItem(bundleId)
-	if not item then
-		return
+	if not item or not Shelf.reached(item, ctx.level()) then
+		return nil, function() end
 	end
-	local status: Status, label: string = "Owned", "✓ Owned"
-	if not bundleOwned(bundleId) then
-		status, label = statusOf(item)
-	end
-	local b = make("TextButton", {
-		Name = bundleId,
-		LayoutOrder = order,
-		BackgroundColor3 = C.White,
-		AutoButtonColor = false,
-		Text = "",
-		Parent = parent,
-	}, { corner(14), padding(6, 6), list(4) })
-	picture(b, item, UDim2.new(1, 0, 0, 100), { order = 1 })
-	text({
-		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, 34),
-		Text = item.name,
-		TextColor3 = C.Navy,
-		TextSize = 14,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Parent = b,
-	})
-	local row = make("Frame", {
-		LayoutOrder = 3,
-		Size = UDim2.new(1, 0, 0, 20),
-		BackgroundTransparency = 1,
-		Parent = b,
-	})
-	text({
-		Size = UDim2.fromScale(0.6, 1),
-		Text = if status == "Owned" then "Kit" else Items.priceText(item),
-		TextColor3 = C.Navy,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 16,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = row,
-	})
-	local need = item.requires.level
-	text({
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromScale(0.4, 1),
-		Text = if need then `Lv {need}` else "",
-		TextColor3 = if need and ctx.level() >= need then C.EmeraldDark else INK_MUTED,
-		Font = Theme.Fonts.Bold,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		Parent = row,
-	})
-	pill(b, 4, label, status, 26)
-	b.Activated:Connect(function()
-		if status == "Available" then
-			askToBuyBundle(bundleId)
-		elseif status == "Owned" then
-			ctx.openApp("Garage")
-		else
-			ctx.showToast(bundleNote(bundleId) .. ". " .. label)
+	local card = cardOf(item)
+	local owned = bundleOwned(bundleId)
+	local status, label = statusOf(item)
+	card.owned = if owned then "Owned" else nil
+	card.price = if owned then "Kit" else card.price
+	card.remark = if owned then nil else card.remark
+	return card,
+		function()
+			if owned then
+				ctx.openApp("Garage")
+			elseif status == "Available" then
+				askToBuyBundle(bundleId)
+			else
+				ctx.showToast(bundleNote(bundleId) .. ". " .. label)
+			end
 		end
-	end)
 end
 
-local function categoryTabs(parent: Instance, order: number)
-	local bar = make("ScrollingFrame", {
-		Name = "Categories",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 46),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 0,
-		ScrollingDirection = Enum.ScrollingDirection.X,
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.X,
-		Parent = parent,
-	}, { list(6, true) })
-	for i, category in Items.SHOP_CATEGORIES do
-		local on = shop.category == category.id
-		local count = #Items.shopList(category.id)
-		local b = make("TextButton", {
-			Name = category.id,
-			LayoutOrder = i,
-			Size = UDim2.fromOffset(0, 44),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = if on then C.Navy else C.White,
-			AutoButtonColor = not on,
-			Text = if count > 0 then `{category.name}  {count}` else category.name,
-			TextColor3 = if on then C.White else C.Navy,
-			Font = Theme.Fonts.Bold,
-			TextSize = 13,
-			Parent = bar,
-		}, { corner(22), padding(14, 0) })
-		b.Activated:Connect(function()
-			if shop.category ~= category.id then
-				shop.category = category.id
-				ctx.renderApp()
+-- What a category shows at the player's level, in the catalog's order. (Milestone 7.3) Threads pieces
+-- not made yet come after the ones on sale, as Coming soon.
+local function productsIn(category: string): { Items.ItemDef }
+	local items = Items.shopList(category :: any, ctx.level())
+	if category == "Clothing" or category == "Accessory" then
+		for _, piece in Lifestyle.ITEMS do
+			if
+				piece.category == category
+				and not piece.listed
+				and not piece.grant
+				and Shelf.reached(piece, ctx.level())
+			then
+				table.insert(items, piece :: any)
 			end
-		end)
-	end
-	-- Phone Studio, last: the wallpapers and the icon packs
-	local on = shop.category == PHONE_STUDIO
-	local studio = make("TextButton", {
-		Name = PHONE_STUDIO,
-		LayoutOrder = #Items.SHOP_CATEGORIES + 1,
-		Size = UDim2.fromOffset(0, 44),
-		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = if on then C.Navy else C.White,
-		AutoButtonColor = not on,
-		Text = "Phone Studio",
-		TextColor3 = if on then C.White else C.Navy,
-		Font = Theme.Fonts.Bold,
-		TextSize = 13,
-		Parent = bar,
-	}, { corner(22), padding(14, 0) })
-	studio.Activated:Connect(function()
-		if shop.category ~= PHONE_STUDIO then
-			shop.category = PHONE_STUDIO :: any
-			WallpaperApp.reset()
-			IconPackApp.reset()
-			ctx.renderApp()
 		end
-	end)
+	end
+	return items
+end
+
+-- Works out what's new, once the server has said how much is (ShopApps.setUnseen).
+local function findNew()
+	local count = unseen
+	if not count then
+		return
+	end
+	unseen = nil
+	local all = {}
+	for _, category in Items.SHOP_CATEGORIES do
+		for _, item in Items.shopList(category.id, ctx.level()) do
+			table.insert(all, item)
+		end
+	end
+	for id in Shelf.unseen(all, ctx.level(), count.shopping, count.home) do
+		if not looked[id] then
+			fresh[id] = true
+		end
+	end
+end
+
+-- The category on view has been looked through: nothing in it is new any more.
+local function leaveCategory()
+	if shop.view == "landing" or shop.category == PHONE_STUDIO then
+		return
+	end
+	for _, item in productsIn(shop.category) do
+		fresh[item.id] = nil
+		looked[item.id] = true
+	end
+end
+
+local function categoryName(id: string): string
+	for _, category in Items.SHOP_CATEGORIES do
+		if category.id == id then
+			return category.name
+		end
+	end
+	return "Phone Studio"
 end
 
 -- Phone Studio's tabs open at the player's level: the Wallpapers tab at the Wallpapers id's level
@@ -1355,24 +1380,25 @@ local function phoneStudio(body: Instance, order: number)
 		Name = "StudioTabs",
 		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 48),
-		BackgroundColor3 = C.White,
+		BackgroundColor3 = look.card,
 		Visible = #tabs > 1,
 		Parent = body,
-	}, { corner(24), padding(2), list(4, true) })
+	}, { corner(14), padding(2), list(4, true) })
+	edge(bar)
 	for i, tab in tabs do
 		local on = studioTab == tab.id
 		local b = make("TextButton", {
 			Name = tab.id,
 			LayoutOrder = i,
 			Size = UDim2.new(1 / #tabs, -2, 1, 0),
-			BackgroundColor3 = if on then C.Navy else C.White,
+			BackgroundColor3 = if on then look.off[1] else look.card,
 			AutoButtonColor = not on,
 			Text = tab.name,
-			TextColor3 = if on then C.White else C.Navy,
+			TextColor3 = if on then look.ink else look.muted,
 			Font = Theme.Fonts.Bold,
 			TextSize = 14,
 			Parent = bar,
-		}, { corner(22) })
+		}, { corner(12) })
 		b.Activated:Connect(function()
 			if studioTab ~= tab.id then
 				studioTab = tab.id
@@ -1396,134 +1422,144 @@ local function studioOnPage(): boolean
 	return if studioTab == "Wallpapers" then WallpaperApp.isOnPage() else IconPackApp.isOnPage()
 end
 
-local function balanceCard(parent: Instance, order: number)
-	local f = make("Frame", {
-		Name = "Balance",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 66),
-		BackgroundColor3 = C.Navy,
-		Parent = parent,
-	}, { corner(14), padding(14, 10) })
-	text({
-		Size = UDim2.new(1, -90, 0, 16),
-		Text = "Available cash",
-		TextColor3 = C.Muted,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = f,
+local function openCategory(id: string)
+	shop.view = "catalog"
+	shop.category = id
+	shop.itemId = nil
+	if id == PHONE_STUDIO then
+		WallpaperApp.reset()
+		IconPackApp.reset()
+	end
+	ctx.renderApp()
+	ctx.scrollTop()
+end
+
+-- The category blocks, with a banner for what the latest level opened. Phone Studio is always last.
+local function landing(body: Instance)
+	ctx.setBack("Home")
+	local new, onSale = {}, {}
+	local freshNow: { [string]: boolean } = {}
+	for _, category in Items.SHOP_CATEGORIES do
+		for _, item in Items.shopList(category.id) do
+			table.insert(onSale, item)
+			if isNew(item) then
+				freshNow[item.id] = true
+				-- (the banner lists only what can be bought now)
+				local status = statusOf(item)
+				if status == "Available" or status == "Funds" then
+					table.insert(new, item)
+				end
+			end
+		end
+	end
+	local blocks: { ShopView.BlockModel } = {}
+	for _, b in Shelf.blocks(Items.SHOP_CATEGORIES :: any, productsIn, freshNow) do
+		table.insert(blocks, { id = b.id, name = b.name, count = b.count, new = b.new })
+	end
+	local tabs = {}
+	for i, tab in openTabs() do
+		table.insert(tabs, if i == 1 then tab.name else string.lower(tab.name))
+	end
+	local only = #blocks == 0
+	table.insert(blocks, {
+		id = PHONE_STUDIO,
+		name = "Phone Studio",
+		new = false,
+		note = if only then table.concat(tabs, " and ") else nil,
 	})
-	text({
-		Name = "Cash",
-		Position = UDim2.fromOffset(0, 16),
-		Size = UDim2.new(1, -90, 0, 30),
-		Text = Format.cash(cash()),
-		TextColor3 = C.White,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 26,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = f,
-	})
-	make("Frame", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.fromScale(1, 0.5),
-		Size = UDim2.fromOffset(76, 28),
-		BackgroundColor3 = C.Navy3,
-		Parent = f,
+	local first = if only then Shelf.firstLevel(onSale, ctx.level()) else nil
+	local banner = Shelf.banner(new)
+	ShopView.landing(shopKit, body, 1, {
+		banner = if banner
+			then { caption = `NEW AT LEVEL {banner.level}`, title = banner.title, text = banner.text }
+			else nil,
+		blocks = blocks,
+		note = if first
+			then `More categories appear here as you level up. The next opens at Level {first}.`
+			else nil,
+		width = ctx.width(),
 	}, {
-		corner(14),
-		text({
-			Size = UDim2.fromScale(1, 1),
-			Text = `Level {ctx.level()}`,
-			TextColor3 = C.White,
-			TextSize = 13,
-		}),
+		open = openCategory,
+		banner = function()
+			if banner then
+				openCategory(banner.category)
+			end
+		end,
+		bannerPicture = function(plate: Instance)
+			if banner then
+				picture(plate, banner.item, UDim2.fromScale(1, 1), { bare = true })
+			end
+		end,
 	})
 end
 
 local function catalog(body: Instance)
-	balanceCard(body, 1)
-	if shop.category == PHONE_STUDIO and studioOnPage() then
-		-- one wallpaper large, or one pack's own page, each with its own Back
-		if studioTab == "Wallpapers" then
-			WallpaperApp.render(body, 2)
-		else
-			IconPackApp.render(body, 2)
-		end
-		return
-	end
-	categoryTabs(body, 2)
 	if shop.category == PHONE_STUDIO then
+		if studioOnPage() then
+			-- one wallpaper large, or one pack's own page: "‹" goes back to its list
+			ctx.setBack(if studioTab == "Wallpapers" then "Wallpapers" else "Icon packs")
+			if studioTab == "Wallpapers" then
+				WallpaperApp.render(body, 2)
+			else
+				IconPackApp.render(body, 2)
+			end
+			return
+		end
+		ctx.setBack("Shopping")
+		ShopView.heading(shopKit, body, 1, "Phone Studio", nil, PHONE_STUDIO)
 		phoneStudio(body, 3)
 		return
 	end
-	local items = Items.shopList(shop.category :: any)
-	-- (Milestone 7.3) Threads pieces not made yet show as Coming soon after the ones on sale
-	if shop.category == "Clothing" or shop.category == "Accessory" then
-		for _, piece in Lifestyle.ITEMS do
-			if piece.category == shop.category and not piece.listed and not piece.grant then
-				table.insert(items, piece :: any)
-			end
-		end
-	end
+	local items = productsIn(shop.category)
 	if #items == 0 then
-		local name = shop.category
-		for _, c in Items.SHOP_CATEGORIES do
-			if c.id == shop.category then
-				name = c.name
-			end
-		end
-		local f = stack(body, 3, 4)
-		text({
-			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, 40),
-			Text = CATEGORY_ICON[shop.category] or "🛍️",
-			TextSize = 30,
-			Parent = f,
-		})
-		line(
-			f,
-			2,
-			`{name} is coming soon`,
-			{ Font = Theme.Fonts.Heavy, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center }
-		)
-		line(
-			f,
-			3,
-			"New things to buy arrive in later updates. Check back as Maplewood grows.",
-			{ TextColor3 = INK_MUTED, TextXAlignment = Enum.TextXAlignment.Center }
-		)
+		shop.view = "landing" -- (nothing reached here yet)
+		landing(body)
 		return
 	end
-	local grid = make("Frame", {
-		Name = "Products",
-		LayoutOrder = 3,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = body,
-	}, {
-		make("UIGridLayout", {
-			CellSize = UDim2.new(0.5, -5, 0, 204),
-			CellPadding = UDim2.fromOffset(10, 10),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
-	})
-	for i, item in items do
-		productCard(grid, i, item)
-	end
-	-- (Milestone 7A) the bike's delivery kit, after the bike and its two parts
-	if shop.category == "Vehicle" then
-		for i, bundle in Items.BUNDLES do
-			kitCard(grid, #items + i, bundle.id)
+	ctx.setBack("Shopping")
+	local cards, taps = {}, {}
+	local new = 0
+	for _, item in items do
+		local card = cardOf(item)
+		new += if card.new then 1 else 0
+		table.insert(cards, card)
+		taps[item.id] = function()
+			openProduct(item)
 		end
 	end
+	local note = if #items == 1 then "1 product" else `{#items} products`
+	-- (Milestone 7A) the bike's delivery kit, after the bike and its two parts
+	if shop.category == "Vehicle" then
+		for _, bundle in Items.BUNDLES do
+			local card, tap = kitCard(bundle.id)
+			if card then
+				table.insert(cards, card)
+				taps[card.id] = tap
+				note ..= " · 1 kit"
+			end
+		end
+	end
+	if new > 0 then
+		note ..= ` · {new} new`
+	end
+	ShopView.heading(shopKit, body, 1, categoryName(shop.category), note)
+	ShopView.cards(shopKit, body, 2, cards, ctx.width(), {
+		open = function(id: string)
+			taps[id]()
+		end,
+		picture = function(holder: Instance, id: string)
+			local item = findItem(id) or bundleItem(id)
+			if item then
+				picture(holder, item, UDim2.fromScale(1, 1), { bare = true })
+			end
+		end,
+	})
 	if shop.category == "Equipment" then
 		line(
 			body,
 			4,
 			"Standard Hartwell tools are free on every job, so you never have to buy anything to work.",
-			{ TextColor3 = INK_MUTED, TextSize = 12 }
+			{ TextColor3 = look.muted, TextSize = 12 }
 		)
 	end
 end
@@ -1657,7 +1693,7 @@ local function hairChoice(parent: Instance, order: number)
 			then "Hidden while you wear a Threads cap or beanie, and back exactly as it was when the hat comes off."
 			elseif covers then "Kept: your hair is covering your hat right now. Hide it to see the hat."
 			else "Kept: your hair shows with the hat. Big hairstyles can cover it.",
-		{ TextColor3 = if covers then AMBER_INK else INK_MUTED, TextSize = 12 }
+		{ TextColor3 = if covers then look.warn else look.muted, TextSize = 12 }
 	)
 	local buttons = make("Frame", {
 		LayoutOrder = 3,
@@ -1697,6 +1733,7 @@ local function product(body: Instance)
 		catalog(body)
 		return
 	end
+	ctx.setBack(if isFurniture(item) then "Furnishings" else categoryName(shop.category)) -- (fits beside the cash)
 	local status, label = statusOf(item)
 	local tier = Items.tier(item)
 	if (item :: any).wear then
@@ -1712,12 +1749,15 @@ local function product(body: Instance)
 		Parent = body,
 	}, { list(2) })
 	line(head, 1, maker(item), {
-		TextColor3 = if item.tier == 1 then INK_MUTED else rgb(tier.colors.primary),
+		-- (a little lighter, to read on charcoal)
+		TextColor3 = if item.tier == 1 or isRide(item)
+			then look.muted
+			else rgb(Tokens.mix(tier.colors.primary, T.White, 0.35)),
 		Font = Theme.Fonts.Heavy,
 		TextSize = 12,
 	})
 	line(head, 2, item.name, { Font = Theme.Fonts.Heavy, TextSize = 22 })
-	line(head, 3, item.description, { TextColor3 = INK_MUTED })
+	line(head, 3, item.description, { TextColor3 = look.muted })
 
 	-- Price and level, then the one thing to do.
 	local priceCard = stack(body, 3, 10)
@@ -1730,7 +1770,7 @@ local function product(body: Instance)
 	text({
 		Size = UDim2.fromScale(0.5, 1),
 		Text = Items.priceText(item),
-		TextColor3 = C.Navy,
+		TextColor3 = look.ink,
 		Font = Theme.Fonts.Heavy,
 		TextSize = 26,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -1746,7 +1786,7 @@ local function product(body: Instance)
 			then ""
 			elseif levelOk then `✓ Level {need}`
 			else `🔒 Level {need}  (you're {ctx.level()})`,
-		TextColor3 = if levelOk then C.EmeraldDark else INK_MUTED,
+		TextColor3 = if levelOk then look.good else look.muted,
 		Font = Theme.Fonts.Bold,
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Right,
@@ -1768,7 +1808,7 @@ local function product(body: Instance)
 					then "In use on every job it fits."
 					elseif using == 0 then "Not in use: you chose Standard tools."
 					else `In use on {using} of {#item.jobs} jobs.`,
-				{ TextColor3 = INK_MUTED }
+				{ TextColor3 = look.muted }
 			)
 		end
 		if isClothing(item) then
@@ -1828,7 +1868,7 @@ local function product(body: Instance)
 	-- Clothing: try it on first (Milestone 7.3). Not saved, gone after a minute.
 	if isClothing(item) and unfitHere(item) then
 		-- (F07.3) said before anyone pays; nothing to try on
-		line(priceCard, 5, unfitMessage(item), { TextColor3 = INK_MUTED, TextSize = 12 })
+		line(priceCard, 5, unfitMessage(item), { TextColor3 = look.muted, TextSize = 12 })
 	elseif isClothing(item) and item.listed and status ~= "Owned" and status ~= "Equipped" then
 		local working = busyText(item.id)
 		bigButton(priceCard, 5, working or "Try on for a minute", if working then "disabled" else "outline", function()
@@ -1842,13 +1882,14 @@ local function product(body: Instance)
 
 	-- What it's for.
 	local uses = stack(body, 4, 4)
-	line(uses, 1, "USED ON", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
+	line(uses, 1, "USED ON", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
 	if #item.jobs == 0 then
 		line(
 			uses,
 			2,
 			if item.category == "Vehicle"
-				then "Getting around Maplewood"
+				then "Getting around town"
+				elseif isRide(item) then "Your bike"
 				elseif isFurniture(item) then "Your home"
 				elseif isClothing(item) then "Your look"
 				else "Everyday use"
@@ -1864,7 +1905,7 @@ local function product(body: Instance)
 		gains,
 		1,
 		if item.category == "Vehicle" then "WHAT IT WILL DO" else "WHAT IT DOES",
-		{ TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 }
+		{ TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 }
 	)
 	line(gains, 2, item.benefits.summary, { Font = Theme.Fonts.Bold })
 	line(
@@ -1872,6 +1913,7 @@ local function product(body: Instance)
 		3,
 		if item.category == "Vehicle"
 			then "Yours for good once bought. Ride, park and put it away from the Garage app."
+			elseif isRide(item) then "Yours for good once bought. Choose what's fitted in the Garage app."
 			elseif
 				isFurniture(item)
 			then "For your home only: no effect on jobs. Yours for good, with no upkeep. Swap it any time in the Home app."
@@ -1879,8 +1921,26 @@ local function product(body: Instance)
 				isClothing(item)
 			then "For your look only: no effect on jobs, pay or speed. Yours for good. Everyone sees what you wear; change it any time in Inventory's Wardrobe."
 			else "It works from your next job on. Switch between Standard and Pro any time in Inventory.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
+		{ TextColor3 = look.muted, TextSize = 12 }
 	)
+end
+
+-- The card and the small heading Phone Studio's screens draw with, in the page's colours.
+function ShopApps.studioCard(parent: Instance, order: number, title: string, note: string?): Frame
+	local card = stack(parent, order, 2)
+	line(card, 1, title, { Font = Theme.Fonts.Bold, TextSize = 15 })
+	if note then
+		line(card, 2, note, { TextColor3 = look.muted, TextSize = 12 })
+	end
+	return card
+end
+
+function ShopApps.studioTitle(parent: Instance, order: number, title: string)
+	line(parent, order, string.upper(title), {
+		TextColor3 = look.muted,
+		Font = Theme.Fonts.Bold,
+		TextSize = 12,
+	})
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -1951,19 +2011,19 @@ local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
 			elseif using == 0 then "Not in use"
 			else `In use on {using} of {#item.jobs} jobs`,
 		{
-			TextColor3 = if using > 0 then C.EmeraldDark else INK_MUTED,
+			TextColor3 = if using > 0 then look.good else look.muted,
 			Font = Theme.Fonts.Bold,
 			TextSize = 12,
 		}
 	)
-	line(f, 2, `Used on {joinNames(jobNames(item))}.`, { TextColor3 = INK_MUTED, TextSize = 12 })
+	line(f, 2, `Used on {joinNames(jobNames(item))}.`, { TextColor3 = look.muted, TextSize = 12 })
 
-	line(f, 3, "EVERY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
+	line(f, 3, "EVERY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
 	segmented(f, 4, inv.equipped[item.slot] == item.id, function(pro)
 		choose(item, pro, nil)
 	end)
 	if #item.jobs > 1 then
-		line(f, 5, "BY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
+		line(f, 5, "BY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
 		for i, jobId in item.jobs do
 			local row = make("Frame", {
 				LayoutOrder = 5 + i,
@@ -1974,7 +2034,7 @@ local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
 			text({
 				Size = UDim2.new(1, -136, 1, 0),
 				Text = jobName(jobId),
-				TextColor3 = C.Navy,
+				TextColor3 = look.ink,
 				Font = Theme.Fonts.Bold,
 				TextSize = 13,
 				TextWrapped = true,
@@ -2057,7 +2117,7 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 			elseif status == "Owned" then "In your wardrobe"
 			else label,
 		{
-			TextColor3 = if missing then AMBER_INK elseif wearing or trying then C.EmeraldDark else INK_MUTED,
+			TextColor3 = if missing then look.warn elseif wearing or trying then look.good else look.muted,
 			Font = Theme.Fonts.Bold,
 			TextSize = 12,
 		}
@@ -2076,10 +2136,10 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 			info,
 			3,
 			if classicHere(item) then "Classic tops and pants can't show on your avatar" else OwnClothes.SHORT,
-			{ TextColor3 = AMBER_INK, TextSize = 12 }
+			{ TextColor3 = look.warn, TextSize = 12 }
 		)
 	elseif otherItem and (status == "Owned" or status == "Available" or status == "Funds") then
-		line(info, 3, `Replaces your {otherItem.name}`, { TextColor3 = INK_MUTED, TextSize = 12 })
+		line(info, 3, `Replaces your {otherItem.name}`, { TextColor3 = look.muted, TextSize = 12 })
 	end
 	local buttons = make("Frame", {
 		LayoutOrder = 2,
@@ -2157,7 +2217,7 @@ local function wardrobePage(body: Instance)
 			missing += 1
 		end
 	end
-	line(top, 1, "WEARING", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
+	line(top, 1, "WEARING", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
 	line(
 		top,
 		2,
@@ -2183,7 +2243,7 @@ local function wardrobePage(body: Instance)
 		if hiddenSaved > 0 then
 			table.insert(notes, OwnClothes.MESSAGE)
 		end
-		line(top, 3, "⚠ " .. table.concat(notes, " "), { TextColor3 = AMBER_INK, TextSize = 12 })
+		line(top, 3, "⚠ " .. table.concat(notes, " "), { TextColor3 = look.warn, TextSize = 12 })
 	end
 	local restoring = busyText("Restore")
 	bigButton(
@@ -2199,7 +2259,7 @@ local function wardrobePage(body: Instance)
 		top,
 		5,
 		"Threads pieces go over your own avatar. Your face, body, hair and accessories never change.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
+		{ TextColor3 = look.muted, TextSize = 12 }
 	)
 	-- (F07.3) "Your hair under hats": Hide (unless chosen) or Keep, saved, and hair shows again
 	-- exactly as it was when the hat comes off. (7.3's "Hide my hair under hats" switch was off by
@@ -2214,7 +2274,7 @@ local function wardrobePage(body: Instance)
 			`👀  Trying on the {item and item.name or "piece"}`,
 			{ Font = Theme.Fonts.Heavy, TextSize = 14 }
 		)
-		line(f, 2, "Only for a minute, and it isn't saved.", { TextColor3 = INK_MUTED, TextSize = 12 })
+		line(f, 2, "Only for a minute, and it isn't saved.", { TextColor3 = look.muted, TextSize = 12 })
 		bigButton(f, 3, "Stop trying on", "outline", function()
 			wardrobe("EndPreview", nil, nil)
 		end)
@@ -2252,7 +2312,7 @@ local function wardrobePage(body: Instance)
 				body,
 				order,
 				if coming > 0 then `{coming} more coming soon to Threads.` else "Nothing here yet.",
-				{ TextColor3 = INK_MUTED, TextSize = 12 }
+				{ TextColor3 = look.muted, TextSize = 12 }
 			)
 		end
 	end
@@ -2260,7 +2320,7 @@ local function wardrobePage(body: Instance)
 		body,
 		200,
 		"Clothing is for your look only: no effect on jobs, pay, XP or speed. Everyone sees what you wear.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
+		{ TextColor3 = look.muted, TextSize = 12 }
 	)
 end
 
@@ -2327,7 +2387,7 @@ local function inventory(body: Instance)
 			f,
 			3,
 			"Buy professional Hartwell equipment in Shopping and it shows up here, ready for your jobs.",
-			{ TextColor3 = INK_MUTED, TextXAlignment = Enum.TextXAlignment.Center }
+			{ TextColor3 = look.muted, TextXAlignment = Enum.TextXAlignment.Center }
 		)
 		bigButton(f, 4, "Browse Shopping", "primary", function()
 			ctx.openApp("Shopping")
@@ -2342,7 +2402,7 @@ local function inventory(body: Instance)
 		body,
 		100,
 		"Standard Hartwell tools are provided free on every job by the customer. You don't need to buy anything to work.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
+		{ TextColor3 = look.muted, TextSize = 12 }
 	)
 end
 
@@ -2352,14 +2412,21 @@ end
 
 ShopApps.screens = {
 	Shopping = function(body: Instance)
+		look = DARK
+		findNew()
 		if shop.view == "product" then
 			product(body)
-		else
+		elseif shop.view == "catalog" then
 			catalog(body)
+		else
+			landing(body)
 		end
 		drawSheet() -- redrawn with the rest (the cash may have changed), at the stage it's at
 	end,
-	Inventory = inventory,
+	Inventory = function(body: Instance)
+		look = LIGHT
+		inventory(body)
+	end,
 }
 
 -- Opens Inventory on its Wardrobe tab next time (the level-up card, Threads).
@@ -2367,9 +2434,10 @@ function ShopApps.showWardrobe()
 	invTab = "Wardrobe"
 end
 
--- The app was opened (or the phone went home): start Shopping at its catalog.
+-- The app was opened (or the phone went home): start Shopping at its category blocks.
 function ShopApps.reset()
-	shop.view = "catalog"
+	leaveCategory()
+	shop.view = "landing"
 	shop.itemId = nil
 	closeSheet()
 	studioTab = "Wallpapers" -- Phone Studio opens on its first tab
@@ -2377,7 +2445,16 @@ function ShopApps.reset()
 	IconPackApp.reset()
 end
 
--- The back button: true if it was handled here (product → catalog), false to go home.
+-- What the player has been told is unlocked and hasn't looked at yet, by app (PhoneController's
+-- unlock badges): Shopping's products, and the Home app's for furniture. Furniture seen here stays
+-- seen, though the Home app keeps its own dot until it's opened.
+function ShopApps.setUnseen(shopping: number, home: number)
+	if shopping > 0 or home > 0 then
+		unseen = { shopping = shopping, home = home }
+	end
+end
+
+-- The back button: true if it was handled here (product → category → blocks), false to go home.
 function ShopApps.back(appId: string?): boolean
 	if appId == "Shopping" then
 		if shop.sheet then
@@ -2399,6 +2476,11 @@ function ShopApps.back(appId: string?): boolean
 			if backed then
 				return true
 			end
+		end
+		if shop.view == "catalog" then
+			leaveCategory()
+			shop.view = "landing"
+			return true
 		end
 	end
 	return false
@@ -2452,7 +2534,7 @@ function ShopApps.setInventory(snapshot: unknown): boolean
 end
 
 -- For the Garage (GarageApp), the Spoke & Pedal counter and the level-up card (Milestone 6.3).
-ShopApps.picture = picture
+ShopApps.picture = lightPicture
 
 function ShopApps.ownsItem(itemId: string): boolean
 	local item = Items.get(itemId)
@@ -2466,11 +2548,16 @@ function ShopApps.owned(): ({ [string]: { boughtAt: number?, price: number? } },
 end
 
 -- Call right after Shopping opens: show a category, or one product (and its Buy sheet if `buy`
--- and it can be bought now).
+-- and it can be bought now). A product the player hasn't reached opens its category instead.
 function ShopApps.show(category: string?, itemId: string?, withSheet: boolean?)
 	local item = findItem(itemId)
+	if item and not owns(item) and not Shelf.reached(item, ctx.level()) then
+		ctx.showToast(`{item.name} unlocks at Level {Shelf.levelOf(item)}`)
+		category = Items.TAB[item.category] or item.category
+		item = nil
+	end
 	if item then
-		shop.category = item.category
+		shop.category = Items.TAB[item.category] or item.category
 		shop.view = "product"
 		shop.itemId = item.id
 		if withSheet and statusOf(item) == "Available" then
@@ -2514,8 +2601,8 @@ function ShopApps.init(context: { [string]: any })
 		make = ctx.make,
 		text = ctx.text,
 		corner = ctx.corner,
-		card = ctx.card,
-		sectionTitle = ctx.sectionTitle,
+		card = ShopApps.studioCard,
+		sectionTitle = ShopApps.studioTitle,
 		showToast = ctx.showToast,
 		renderApp = ctx.renderApp,
 		scrollTop = ctx.scrollTop,

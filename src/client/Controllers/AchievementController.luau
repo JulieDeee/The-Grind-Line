@@ -4,10 +4,13 @@
 --   * keeps the latest state (owned achievements, statistics) for the Community app
 --     (AchievementController.getState, .onChanged);
 --   * a newly earned achievement: a small card with its medal and name and a quiet chime, for a
---     few seconds, under the HUD's cash, level and stars (top left). It takes no input and stays
---     clear of the job card, the navigation, an event's banner and the run's own card, and it
---     waits its turn if several come at once;
+--     few seconds, under the HUD's cash, level and stars (top left). It stays clear of the job
+--     card, the navigation, an event's banner and the run's own card, and it waits its turn if
+--     several come at once. "See it" (Julie, 2026-12-22) opens the medal in the Community app. It
+--     isn't there while the player drives, rides or gets a call: the card alone takes no input;
 --   * achievements credited on joining for past progress: one quiet card for all of them, no sound.
+--     Its "See it" opens the Achievements tab;
+--   * which new medals the player hasn't looked at yet this session (the dots in the phone).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,10 +34,15 @@ export type State = {
 	loaded: boolean,
 	owned: { [string]: { at: number, backfilled: boolean } },
 	stats: { [string]: number },
+	card: { string }?, -- the medals picked for the player's card (nil: the server doesn't keep them)
 }
 
 local state: State = { loaded = false, owned = {}, stats = {} }
 local listeners: { () -> () } = {}
+local unseen: { [string]: boolean } = {} -- medals earned this session and not looked at yet
+-- Opens a medal (or, without an id, the Achievements tab) in the phone, and whether it can now.
+local openMedal: ((id: string?) -> ())? = nil
+local canOpen: (() -> boolean)? = nil
 
 local SHOW_SECONDS = 4.5
 local RARITY_RANK = { Bronze = 1, Silver = 2, Gold = 3, Elite = 4 }
@@ -43,19 +51,56 @@ function AchievementController.getState(): State
 	return state
 end
 
--- Called each time the server sends a new state (the Community app redraws).
+-- The medals earned this session that the player hasn't looked at, and "they've looked".
+function AchievementController.getUnseen(): { [string]: boolean }
+	return unseen
+end
+
+function AchievementController.markSeen()
+	unseen = {}
+end
+
+-- What the notice's "See it" does (CommunityApp sets it; requiring the phone here would be a loop).
+function AchievementController.setOpener(open: (id: string?) -> (), can: () -> boolean)
+	openMedal, canOpen = open, can
+end
+
+-- Called each time the server sends a new state (the Community app redraws), or a medal is new.
 function AchievementController.onChanged(listener: () -> ())
 	table.insert(listeners, listener)
+end
+
+local function changed()
+	for _, listener in listeners do
+		task.spawn(listener)
+	end
 end
 
 local function setState(v: any)
 	if type(v) ~= "table" or type(v.owned) ~= "table" or type(v.stats) ~= "table" then
 		return
 	end
-	state = { loaded = v.loaded == true, owned = v.owned, stats = v.stats }
-	for _, listener in listeners do
-		task.spawn(listener)
+	state = {
+		loaded = v.loaded == true,
+		owned = v.owned,
+		stats = v.stats,
+		card = if type(v.card) == "table" then v.card else nil,
+	}
+	changed()
+end
+
+-- Saves the medals picked for the player's card (up to three). The server answers with the list it
+-- kept. Yields; false if it didn't save.
+function AchievementController.setCard(ids: { string }): boolean
+	local ok, kept = pcall(function()
+		return Net.func("SetCardMedals"):InvokeServer(ids)
+	end)
+	if not ok or type(kept) ~= "table" then
+		return false
 	end
+	state.card = kept
+	changed()
+	return true
 end
 
 type Notice = {
@@ -64,6 +109,7 @@ type Notice = {
 	name: string,
 	sub: string,
 	sound: boolean,
+	opens: string?, -- the medal "See it" opens; nil: the Achievements tab
 }
 
 function AchievementController.Start()
@@ -77,7 +123,6 @@ function AchievementController.Start()
 	-- The card: placed under the HUD's top-left column each time it shows.
 	local card = Instance.new("Frame")
 	card.Name = "Unlocked"
-	card.Active = false
 	card.Position = UDim2.fromOffset(16, 220)
 	card.Size = UDim2.fromOffset(0, 66)
 	card.AutomaticSize = Enum.AutomaticSize.X
@@ -91,28 +136,34 @@ function AchievementController.Start()
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 2
 	stroke.Parent = card
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.Size = UDim2.fromScale(0, 1)
+	content.AutomaticSize = Enum.AutomaticSize.X
+	content.Parent = card
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 10), UDim.new(0, 18)
-	pad.Parent = card
+	pad.Parent = content
 	local row = Instance.new("UIListLayout")
 	row.FillDirection = Enum.FillDirection.Horizontal
 	row.VerticalAlignment = Enum.VerticalAlignment.Center
 	row.Padding = UDim.new(0, 10)
 	row.SortOrder = Enum.SortOrder.LayoutOrder
-	row.Parent = card
+	row.Parent = content
 	local medalSlot = Instance.new("Frame")
 	medalSlot.Name = "MedalSlot"
 	medalSlot.LayoutOrder = 1
 	medalSlot.BackgroundTransparency = 1
 	medalSlot.Size = UDim2.fromOffset(40, 50)
-	medalSlot.Parent = card
+	medalSlot.Parent = content
 	local words = Instance.new("Frame")
 	words.Name = "Words"
 	words.LayoutOrder = 2
 	words.BackgroundTransparency = 1
 	words.Size = UDim2.fromOffset(0, 52)
 	words.AutomaticSize = Enum.AutomaticSize.X
-	words.Parent = card
+	words.Parent = content
 	local wordList = Instance.new("UIListLayout")
 	wordList.VerticalAlignment = Enum.VerticalAlignment.Center
 	wordList.SortOrder = Enum.SortOrder.LayoutOrder
@@ -133,6 +184,33 @@ function AchievementController.Start()
 	local title = line(1, 11, C.Gold, Theme.Fonts.Bold)
 	local name = line(2, 17, C.White, Theme.Fonts.Heavy)
 	local sub = line(3, 12, C.Muted, Theme.Fonts.Medium)
+	-- "See it": the pill shows it, and the button over the whole card is easy to hit on a small phone.
+	-- Both are there only while it can be used (Transportation's review: a button could swallow a
+	-- driver's touches even when it does nothing).
+	local see = Instance.new("TextLabel")
+	see.Name = "SeeIt"
+	see.LayoutOrder = 3
+	see.BackgroundColor3 = C.White
+	see.BackgroundTransparency = 0.88
+	see.Size = UDim2.fromOffset(62, 32)
+	see.Font = Theme.Fonts.Bold
+	see.TextSize = 13
+	see.TextColor3 = C.Gold
+	see.Text = "See it ›"
+	see.Parent = content
+	local seeCorner = Instance.new("UICorner")
+	seeCorner.CornerRadius = UDim.new(1, 0)
+	seeCorner.Parent = see
+	local tap = Instance.new("TextButton")
+	tap.Name = "Tap"
+	tap.Text = ""
+	tap.BackgroundTransparency = 1
+	tap.AutoButtonColor = false
+	tap.Selectable = false -- (a gamepad's selection stays where it is)
+	tap.Size = UDim2.fromScale(1, 1)
+	tap.ZIndex = 10
+	tap.Visible = false
+	tap.Parent = card
 	local scale = Instance.new("UIScale")
 	scale.Parent = card
 
@@ -144,6 +222,42 @@ function AchievementController.Start()
 
 	local queue: { Notice } = {}
 	local showing = false
+	local current: Notice? = nil -- the notice on screen
+	local showNext: () -> ()
+
+	-- Takes `n` down (once: its time is up, or it was tapped), then the next one.
+	local function hide(n: Notice)
+		if current ~= n then
+			return
+		end
+		current = nil
+		card.Visible = false
+		tap.Visible = false
+		task.delay(0.3, function()
+			showing = false
+			showNext()
+		end)
+	end
+	local function openable(): boolean
+		return openMedal ~= nil and canOpen ~= nil and canOpen()
+	end
+	local function offer()
+		local can = current ~= nil and openable()
+		tap.Visible = can
+		see.Visible = can
+		pad.PaddingRight = UDim.new(0, if can then 10 else 18)
+	end
+	tap.Activated:Connect(function()
+		local n = current
+		if n and openMedal and openable() then
+			hide(n)
+			openMedal(n.opens)
+		end
+	end)
+	-- they got in, or on the bike, while it was up (or out again)
+	for _, attribute in { "DrivingRole", "Riding" } do
+		player:GetAttributeChangedSignal(attribute):Connect(offer)
+	end
 
 	-- (Milestone 7B) While the full-screen phone is up a notice would show behind it, so it waits.
 	-- The phone's ScreenGui says so (requiring PhoneController here would be a require loop).
@@ -152,7 +266,7 @@ function AchievementController.Start()
 		return phone ~= nil and phone:GetAttribute("FullScreen") == true
 	end
 
-	local function showNext()
+	showNext = function()
 		if showing then
 			return
 		end
@@ -175,6 +289,8 @@ function AchievementController.Start()
 		title.Text = n.title
 		name.Text = n.name
 		sub.Text = n.sub
+		current = n
+		offer()
 		-- Under the HUD's column (its last pill), at the HUD's size on this screen.
 		local hud = player.PlayerGui:FindFirstChild("Hud")
 		local column = hud and hud:FindFirstChild("TopLeft")
@@ -203,12 +319,7 @@ function AchievementController.Start()
 		if n.sound and chime.SoundId ~= "" then
 			chime:Play()
 		end
-		task.delay(SHOW_SECONDS, function()
-			card.Visible = false
-			showing = false
-			task.wait(0.3)
-			showNext()
-		end)
+		task.delay(SHOW_SECONDS, hide, n)
 	end
 
 	local function sorted(ids: any): { Achievements.Achievement }
@@ -232,16 +343,21 @@ function AchievementController.Start()
 			if #list == 0 then
 				return
 			end
+			for _, a in list do
+				unseen[a.id] = true
+			end
+			changed()
 			-- After the run's own card has had a moment.
 			task.delay(1.5, function()
 				for _, a in list do
 					local style = Achievements.RARITIES[a.rarity]
 					table.insert(queue, {
 						achievement = a,
-						title = "ACHIEVEMENT UNLOCKED",
+						title = "NEW ACHIEVEMENT",
 						name = a.name,
 						sub = `{style.name}  ·  {a.group}`,
 						sound = true,
+						opens = a.id,
 					})
 				end
 				showNext()
@@ -251,6 +367,10 @@ function AchievementController.Start()
 			if #list == 0 then
 				return
 			end
+			for _, a in list do
+				unseen[a.id] = true
+			end
+			changed()
 			-- One card for all of them, showing the best medal.
 			local best = list[1]
 			local names = {}

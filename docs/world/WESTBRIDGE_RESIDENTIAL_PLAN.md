@@ -103,8 +103,8 @@ Market Street south to the Linear Park buffer, between the townhomes and the apa
 
 **The apartments (site 28).** Block A sits between Linden Court and the parking, beside Market
 Street. Block B sits south of the parking, beside the Linear Park. Between them is the apartment
-courtyard, with lawn, five trees and walks to both entrances. The residents' parking has 16
-spaces, one of them accessible, and is reached from Market Street (ask D).
+courtyard, with lawn, five trees and walks to both entrances. The residents' parking has 14
+spaces (16 until 2026-12-23), one of them accessible, and is reached from Market Street (ask D).
 
 **The small homes (site 29).** Nine homes round the outside of Willow Crescent, each facing the
 crescent. Homes 1–3 are on the west side, 4–7 on the north side (4 and 7 turned to face the
@@ -409,6 +409,28 @@ Your refinements, built with the same pieces and materials:
   added to the world until the interiors are built.
 - **Not done yet:** the phone emulator, a backpack, and the window boxes' lighter clumps in place
   (only compared side by side on home 2, then put back).
+
+### Your bigger rooms (2026-12-23)
+
+You looked at houses 2 and 3 and at the second apartment block with their floor plans: "detached
+homes: remove the wall highlighted in yellow. we do not need spare corners we need more space in the
+rooms. The flats: remove the dining room. we can put a kitchenette near the kitchen. make the bedroom
+and bathroom bigger to take up that whole side". Then, on the redrawn plans: "Approve the plans".
+
+- **The detached houses** ([38](westbridge/38-houses-2-and-3.svg)), all nine: the living room is
+  18.5 × 24.6 and the master bedroom 17.5 × 24.6, less the landing's corner. The landing keeps one
+  side wall, so the bedroom still closes. House 1 is rebuilt to match.
+- **Block B's flats** ([39](westbridge/39-block-b-floor-plans.svg)): the living room and kitchen are
+  34 × 16.6, open to the way in from the front door, with the table for four by the kitchen. The
+  master bedroom is 20.4 × 17.2 with a dressing end of 13 × 5.8, and the bathroom 13.2 × 17.2 with
+  the washer and dryer in it. The old dining room's back window is the bathroom's now (frosted), and
+  the old bathroom's is the bedroom's (clear).
+- **Block A's flats** keep their dining end, as built.
+- **Block B's front and the parking** ([40](westbridge/40-block-b-front-and-parking.svg); "Approve the
+  move"): the block stands 4 further back (front z −956, back z −914), so there are 9 between it and
+  the parking for a walk, B1's terrace, steps and a ramp. The parking has 14 spaces, because two of
+  the 16 stood in the way in from Market Street. The accessible one is in front of the entrance.
+  Residential builds the parking with the block; the way in (ask D) stays World Development's.
 
 ## 5. The budget (measured at each checkpoint)
 

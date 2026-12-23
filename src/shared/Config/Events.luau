@@ -513,8 +513,9 @@ Events.LIST = {
 	},
 	-- (12ad, Julie's approval of 2026-12-21) Westbridge's own club, every hour at half past (the
 	-- Maplewood club's 30-minute mark), from Level 11 (Westbridge's level). Its own statistics in
-	-- the save; its runs count towards the Running Club achievements too. No pacers and no banner
-	-- yet: the running arch on the Commons plaza is its start and finish.
+	-- the save; its runs count towards the Running Club achievements too. No pacers yet: the running
+	-- arch on the Commons plaza is its start and finish. (2026-12-23, Julie: "are you going to put up
+	-- the same sign you have for the maplewood run with the countdown?") Its own banner.
 	{
 		id = "WestbridgeRunningClub",
 		displayName = "Westbridge Running Club",
@@ -545,6 +546,10 @@ Events.LIST = {
 			route("CommonsWest", "Commons West", WB_WEST_ROUTE, 105, 85, 22),
 			route("Lake", "Town Hall and the Lake", WB_LAKE_ROUTE, 90, 80, 19),
 		},
+		-- (World, 2026-12-23) at the club plaza's north edge, over the way up from the running arch
+		-- (the walk x 58..66), 7 studs from the arch's south post, both feet on the plaza's pavers
+		-- (ground 0.8), inside the meeting circle; no tree, lamp or sign within reach
+		banner = { x = 62, z = -502.5, yaw = 0, width = 15 },
 	},
 	-- (Milestone 8.2; docs/gameplay/MILESTONE_8_PLAN.md, section 5C) Maplewood's second scheduled
 	-- community activity: a few minutes with the neighbors at the park gazebo. Stay to the end and it
