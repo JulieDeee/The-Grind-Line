@@ -15,7 +15,7 @@ local PHOTO = { 1024, 683 }
 
 local ShopArt: { [string]: Art } = {
 	Equipment = {
-		image = "",
+		image = "rbxassetid://107813594097097",
 		size = PHOTO,
 		reach = 0.86,
 		emoji = "🧰",
@@ -23,7 +23,7 @@ local ShopArt: { [string]: Art } = {
 		bottom = { 229, 167, 111 },
 	},
 	Vehicle = {
-		image = "",
+		image = "rbxassetid://119318565423690",
 		size = PHOTO,
 		reach = 0.89,
 		emoji = "🚲",
@@ -31,7 +31,7 @@ local ShopArt: { [string]: Art } = {
 		bottom = { 145, 107, 85 },
 	},
 	Clothing = {
-		image = "",
+		image = "rbxassetid://113608842266378",
 		size = PHOTO,
 		reach = 0.94,
 		emoji = "👕",
@@ -39,7 +39,7 @@ local ShopArt: { [string]: Art } = {
 		bottom = { 165, 115, 76 },
 	},
 	Accessory = {
-		image = "",
+		image = "rbxassetid://101122111764121",
 		size = PHOTO,
 		reach = 0.87,
 		emoji = "🧢",
@@ -47,7 +47,7 @@ local ShopArt: { [string]: Art } = {
 		bottom = { 182, 120, 80 },
 	},
 	Furniture = {
-		image = "",
+		image = "rbxassetid://107661225255271",
 		size = PHOTO,
 		reach = 0.82,
 		emoji = "🛋️",
@@ -55,7 +55,7 @@ local ShopArt: { [string]: Art } = {
 		bottom = { 173, 117, 80 },
 	},
 	PhoneStudio = {
-		image = "",
+		image = "rbxassetid://75029251139911",
 		size = PHOTO,
 		reach = 0.88,
 		emoji = "📱",
