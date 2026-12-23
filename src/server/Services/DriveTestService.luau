@@ -21,6 +21,7 @@ local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local DrivingService = require(script.Parent.DrivingService)
+local WorkBarrierService = require(script.Parent.WorkBarrierService)
 
 local DriveTestService = {}
 
@@ -191,6 +192,9 @@ local ACTIONS: { [string]: (player: Player, t: Tester, arg: unknown) -> string? 
 		local yaw = math.rad(site.yaw)
 		local look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 		local at = Vector3.new(site.x, 0.2, site.z)
+		if WorkBarrierService.contains(at) then
+			return `Workers present at {site.name}: pick another site`
+		end
 		pcall(function()
 			player:RequestStreamAroundAsync(at, 5)
 		end)

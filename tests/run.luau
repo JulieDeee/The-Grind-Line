@@ -49,6 +49,7 @@ local AchievementLogic = require("../src/shared/Util/AchievementLogic")
 local Vehicles = require("../src/shared/Config/Vehicles")
 local Chassis = require("../src/shared/Util/Chassis")
 local VehicleRules = require("../src/shared/Util/VehicleRules")
+local WorkArea = require("../src/shared/Util/WorkArea")
 local Unlocks = require("../src/shared/Util/Unlocks")
 local Lifestyle = require("../src/shared/Config/Lifestyle")
 local MessagesConfig = require("../src/shared/Config/Messages")
@@ -15880,6 +15881,90 @@ test("playtest 2026-12-20, section 4: nothing laid out under a vehicle or up on 
 	eq(js:find("and not underHidden(top.Position, near)", 1, true) ~= nil, true, "colliders that take no queries")
 	eq(js:find("down.RespectCanCollide = true", 1, true) ~= nil, true, "a piece goes down onto what a player walks on")
 end)
+
+-- Closed work areas (Julie, 2026-12-21): a bike or a vehicle stops at the edge, people walk through,
+-- and nobody is ever shut in.
+do
+	local AREA = { { x0 = 0, x1 = 40, z0 = 0, z1 = 30, y = 0 } }
+	-- a solid box `w` wide, `l` long, turned `deg`, its middle at x, z
+	local function body(x: number, z: number, w: number, l: number, deg: number, y: number?)
+		local a = math.rad(deg)
+		local ax, az, bx, bz = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+		local corners = {}
+		for _, i in { -0.5, 0.5 } do
+			for _, j in { -0.5, 0.5 } do
+				for _, h in { 0.5, 6 } do
+					table.insert(corners, {
+						x = x + ax * w * i + bx * l * j,
+						y = (y or 0) + h,
+						z = z + az * w * i + bz * l * j,
+					})
+				end
+			end
+		end
+		return { corners = corners, axes = { { x = ax, z = az }, { x = bx, z = bz } } }
+	end
+
+	test("Closed work areas: a vehicle against the barrier isn't let in, at any angle", function()
+		eq(WorkArea.passes(AREA, { body(-4, 15, 8, 20, 0) }, false, false), false, "side on, touching")
+		eq(WorkArea.passes(AREA, { body(-3.5, 15, 8, 20, 0) }, false, false), false, "pressed half a stud in")
+		-- parked at 45 degrees off the corner: the square round it is well inside, the truck isn't
+		eq(WorkArea.passes(AREA, { body(-8, -8, 8, 30, 45) }, false, false), false, "across the corner")
+		eq(WorkArea.over(AREA[1], body(-8, -8, 8, 30, 45), 0), false, "not over it at all")
+		eq(WorkArea.passes(AREA, { body(60, 15, 8, 20, 30) }, false, false), false, "well away")
+		-- a rider's body pressed against it
+		eq(WorkArea.passes(AREA, { body(-0.5, 15, 2, 2, 20) }, false, false), false, "a rider at the dots")
+	end)
+
+	test("Closed work areas: whatever is inside is let out, once", function()
+		local inside, halfOut, out =
+			body(20, 15, 8, 20, 10), body(-3.5, 15, 8, 20, 0), body(-4.1, 15, 8, 20, 0)
+		eq(WorkArea.passes(AREA, { inside }, false, false), true, "found inside")
+		eq(WorkArea.passes(AREA, { halfOut }, false, true), true, "over the line as it closes")
+		eq(WorkArea.passes(AREA, { halfOut }, true, false), true, "still on its way out")
+		eq(WorkArea.passes(AREA, { out }, true, false), false, "out: the pass ends")
+		eq(WorkArea.passes(AREA, { out }, false, false), false, "and it's stopped again")
+		eq(WorkArea.passes(AREA, { body(20, 15, 8, 20, 0, 30) }, false, false), false, "on a bridge above")
+		local narrow = { { x0 = 0, x1 = 2, z0 = 0, z1 = 30, y = 0 } }
+		eq(WorkArea.passes(narrow, { body(1, 15, 2, 2, 0) }, false, false), true, "in a narrow area")
+	end)
+
+	test("Closed work areas: nobody is shut in behind one (the Spa's turn, Junction's well)", function()
+		local behind = { { x0 = 40, x1 = 80, z0 = 0, z1 = 30, y = 0 } } -- a dead end past AREA
+		local beyond = body(60, 15, 8, 20, 90)
+		eq(WorkArea.passes(AREA, { beyond }, false, true, behind), true, "there as it closes")
+		eq(WorkArea.passes(AREA, { beyond }, true, false, behind), true, "or drove on into it, let out")
+		eq(WorkArea.passes(AREA, { body(20, 15, 8, 20, 90) }, true, false, behind), true, "back through")
+		eq(WorkArea.passes(AREA, { body(-12, 15, 8, 20, 90) }, true, false, behind), false, "out: it ends")
+		eq(WorkArea.passes(AREA, { beyond }, false, false, behind), false, "there later, by another way")
+		eq(WorkArea.passes(AREA, { beyond }, false, true), false, "only where the ground is named")
+	end)
+
+	test("Closed work areas: the panels close every side and stand on nothing outside", function()
+		local b = AREA[1]
+		local panels = WorkArea.panels(b)
+		eq(#panels, 4)
+		local west, east, north, south = false, false, false, false
+		for _, p in panels do
+			local x0, x1, z0, z1 = p.x - p.sx / 2, p.x + p.sx / 2, p.z - p.sz / 2, p.z + p.sz / 2
+			eq(x0 >= b.x0 and x1 <= b.x1 and z0 >= b.z0 and z1 <= b.z1, true, "inside the box")
+			eq(p.y + p.sy / 2, b.y + WorkArea.HEIGHT, "its top")
+			eq(p.y - p.sy / 2, b.y - WorkArea.BELOW, "its foot")
+			west = west or (x0 == b.x0 and p.sz == 30)
+			east = east or (x1 == b.x1 and p.sz == 30)
+			north = north or (z0 == b.z0 and p.sx == 40)
+			south = south or (z1 == b.z1 and p.sx == 40)
+		end
+		eq(west and east and north and south, true, "all four")
+		eq(WorkArea.boxOk(b), true)
+		eq(WorkArea.boxOk({ x0 = 5, x1 = 0, z0 = 0, z1 = 9, y = 0 }), false, "back to front")
+		eq(WorkArea.boxOk({ x0 = 0, x1 = 9, z0 = 0, z1 = 9 }), false, "no ground")
+		eq(WorkArea.contains(AREA, 20, 3, 15, 0), true)
+		eq(WorkArea.contains(AREA, -1, 3, 15, 0), false)
+		eq(WorkArea.contains(AREA, -1, 3, 15, 2), true, "within the margin")
+		eq(VehicleRules.message("WorkArea") ~= "Not right now", true, "a reason to show")
+	end)
+end
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

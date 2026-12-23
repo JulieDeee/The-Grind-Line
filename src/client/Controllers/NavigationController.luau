@@ -40,7 +40,9 @@ local PIN_HEIGHT = 9
 local LABEL_FADE = 8 -- (Level 11 fix 7) how fast the pin's label fades out over the HUD, and back
 local TAG_TEXT = 15 -- the pin label's text size at the HUD's full scale (shrinks with it on phones)
 -- PathfindingService costs per material (1 = normal): see computeRoute.
-local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5 }
+-- `WorkArea`: a closed work area's ground (WorkBarrierService): the trail goes round, never through
+-- where a rider would be stopped, unless the job itself is in there.
+local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5, WorkArea = 25 }
 
 -- `leading`: on a dog walk the guide leads from stop to stop (`target`, named `stopName`).
 type JobInfo = {
