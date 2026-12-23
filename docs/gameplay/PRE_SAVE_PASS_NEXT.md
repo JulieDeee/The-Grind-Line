@@ -745,3 +745,72 @@ Neither is saved yet.
   - Worth a look, in case a player can get caught there too.
 
 **From QA, checkpoint 2 and 12ag can go in the next save.**
+
+## 13. Gameplay's Level 12 six (main 5c3bca0 + 0af431d), the two window jobs (main b4e0e00) and World's two cage gates: PASS, with serving's marks still to see
+
+**What they are:**
+- **Level 12's six:** the produce, parcel and linen rounds, the laundry collection, the event tear-down and serving at an event. Each is priced by the framework.
+- **The two short window jobs, now offered:** Mr. Ortiz's Warehouse Front Windows (60 s) and Mr. Hayes's Office Windows (30 s).
+- **World's two cage gates:** Westbridge Produce's van bay pickup cage and Sawyer Lumber's warehouse pickup cage, both made solid.
+
+None of it is saved yet.
+
+**Verified in code** (main b4e0e00):
+- **Tests:** 406 of 406 pass. **Lint:** `selene src` gives 0 errors.
+- **The framework tool** agrees with all six and both window jobs. Nothing is pending.
+- **QA's call simulator on b4e0e00:** 15 of 18 pass ([call-sim/RESULTS_B4E0E00.md](call-sim/RESULTS_B4E0E00.md)).
+  - The window jobs ring in 85.5% and 95.5% of fifty-call sessions.
+  - R1, R3 and R12 fail only for the count, as in section 12. They pass on QA's proposed figures, which are with Executive Development and don't hold up the save.
+
+**Verified in Studio:**
+- **Studio = main b4e0e00:** all 9 modules equal the disk by bytes and sum. The digest is 187 / 12332 / 2247037004.
+- **The Play:** one Play on a new Studio save (API access is off). Nothing was saved, nothing of QA's was left, and Edit was unchanged afterwards (the same digest).
+- **The test character:** Level 12, the Cruiser bicycle with its basket and panniers (4 places), all six customers introduced.
+- **How each job ran:** rung from the server's call (CallService.ringJob) and accepted on the phone's call. QA's driver then went to each spot and worked it to the reward.
+
+**Each job rings, is accepted, arrives and pays its price:**
+
+| Job | Pay and XP | Tip at 100% |
+|---|---|---|
+| Produce Round | $155, 140 XP | |
+| Parcel Round | $155, 140 XP | |
+| Linen Round | $155, 140 XP | |
+| Laundry Collection | $155, 140 XP | +$31 |
+| Event Tear-Down | $220, 165 XP | +$44 |
+| Event Serving | $190, 150 XP | +$38 |
+| Warehouse Front Windows | $125, 110 XP | +$25 |
+| Office Windows | $65, 70 XP | +$13 |
+
+The three rounds without a tip came in over the target time (85% quality) because QA's driver stalled at doors and rode slow legs. The job didn't cause it. The times are Gameplay's measured ones: QA's driver isn't a player.
+
+**The six jobs:**
+- **The rounds:**
+  - Every package went to its counter inside the business: The Copper Spoon's receiving door, Maple Market, the Community Center's lobby, Spoke & Pedal, Threads, Hartwell Hardware, Town Hall's reception, Brightwater Linen and Star Laundry.
+  - The shop front doors are shut until opened by their prompt, as for any player.
+- **The event lawn's lock:** during the tear-down, setup, tear-down and serving are all closed to every other player. JobService.isFree is false for anyone but the holder.
+- **Tear-down:**
+  - All 45 pieces (40 chairs, 5 cocktail tables) are out at the start.
+  - The lawn is empty at the end.
+- **Serving:**
+  - The 40 chairs and 5 tables stay out throughout.
+  - The 20 plates go onto the cocktail tables at the 3.42 top and come off again.
+  - Step 2's guide points to the lawn (110, 0.1, −601.2).
+
+**The two window jobs:**
+- **Warehouse Front Windows:** all 161 marks in each of its two steps can be reached on foot, from the forecourt and the west walk.
+- **Office Windows:**
+  - All 136 marks (68 a step) can be reached on foot.
+  - They are all on the office's south curtain wall and the drivers' window: x −285.5..−226.9, z −800.5.
+  - None stands in the courier lane (x −226..−207). The east-most column stands 0.9 studs west of the lane's edge.
+
+**World's two cage gates:**
+- **Produce:** walking from the van door to the sorting hall along the cage's gate face (1.5 studs off it), and again angled into the face, the character slides past without stopping. No pocket.
+- **Sawyer:**
+  - Up the warehouse walkway to the gate, then pushed into it at z −837.8, −839.2 and −840.6.
+  - The character stops at x −476.9, 0.7 studs short of the gate, each time.
+  - It walks away freely.
+- The walker that wedged itself in the produce cage in section 12 can't get in now.
+
+**Still to see:** serving's plate marks after Gameplay's 350dde1 (WorkController). It puts the marks on the table tops (3.42), not the grass. It isn't in Studio yet. QA sees it in one short Play once Gameplay has applied it. The server's plate spots are already at 3.42, so only the marks drawn on screen change.
+
+**From QA, Level 12's six, the two window jobs and the two cage gates can go in the next save.** Serving's marks wait for that short Play.
