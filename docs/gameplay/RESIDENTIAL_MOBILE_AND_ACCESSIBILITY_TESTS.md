@@ -219,16 +219,16 @@ turns has run as planned:
 - **R-QA2:** QA's turn, after Residential's, so it walks the stairs that get copied. The routes are
   read again against today's rooms (section 4, part B) first. The views' phone-size framing joins
   it, on the same two emulators.
-- **R-QA4 (2.5) joins R-QA2's Play** (agreed with Residential, 2026-12-23), so it doesn't wait for
-  the interior to be built:
-  - the approved Modern Comfort pieces go on Interior Design's checked spots, in the Play only, as
-    in Residential's furnished pictures 35–52 (the spots: Residential's 12ac plan sheets, with
-    Interior Design's corrections in SWAPPABLE_INTERIOR_STANDARD.md, "The re-plans' spots");
-  - same-size blocks stand in for the four approved catalog additions not built yet: the wardrobes,
-    the chest of drawers, the dressing table and the table for four (sizes in the standard's
-    section 5);
-  - once Interior Design's interior is drawn on the owner's screen, QA walks 2.5 again in a short
-    Play.
+- **R-QA4 (2.5) joins R-QA2's Play** (approved by Executive Development, 2026-12-23), so it doesn't
+  wait for the interior to be built:
+  - stand-ins the same size and height as the real pieces go on Interior Design's approved spots in
+    townhome 1 and flat A2, in the Play only, with nothing left in Edit. The spots are in
+    Residential's 12ac plan sheets, with Interior Design's corrections in
+    SWAPPABLE_INTERIOR_STANDARD.md, "The re-plans' spots"; the sizes are in the standard's section 5;
+  - the walk uses the widest avatar with a backpack on, and checks the doors and both ends of each
+    stair;
+  - the results say plainly that it was done with stand-ins. Interior Design repeats the walk with
+    the real furniture later.
 - **2.6 needs no two-player session:**
   - The players pass through each other (Julie's decision of 2026-12-12), so another real player
     blocks nobody.
