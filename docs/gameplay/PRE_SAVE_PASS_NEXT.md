@@ -884,3 +884,37 @@ Whether the steps factor applies to added work is Gameplay's call, at its measur
 - A bicycle delivery still under 70 s after its added work stays pending for Julie. That's not a failure.
 
 QA_CHECKLISTS_LEVEL11_AND_PHONE.md is updated to match.
+
+## 15. The ten bicycle deliveries switched on, and the shared-route rule (main 1bd90b9): PASS
+
+On Executive Development's order (2026-12-23). The run used a clean checkout of 1bd90b9, with one change in QA's scratch copy only: the ten not pending. Nothing in the game was changed.
+
+**Code on 1bd90b9:**
+- 471 tests pass; selene gives 0 errors.
+- Dry Goods Run and Shop Parcels are at $315 / 225; Market Restock is at $315 / 205.
+- The shared-route rule: Produce Order is `outgrownBy` Market Restock, and Kitchen Ingredients is outgrownBy Kitchen Supply. `Calls.outgrown` leaves the smaller job out of CallService.offersFor and callableJobs once the bigger one can ring for that player.
+
+**Level 11, with the ten on** ([call-sim/RESULTS_1BD90B9_BIKES_ON.md](call-sim/RESULTS_1BD90B9_BIKES_ON.md)), 1,000 calls a profile and 2,000 sessions of 50 calls:
+
+| Check | Result |
+|---|---|
+| Deliveries' share of calls (Calls.isDelivery, the cap's own test) | **12.2% to 23.5%** in the 13 profiles: under Julie's 30% in every one |
+| Westbridge's share (R2) | 68% to 72%: passes |
+| Repeats (R4) | the same job twice in a row at most 0.5%; the same customer never |
+| A new Level 11 player (R9) | every customer met by 34 minutes; the first Westbridge call at 1 minute |
+| The customer balance (R11) | at most 2.00× in the pick |
+| Pending work (W1) | none of the 10 still pending is ever offered or rung |
+| Overall | **16 of 19 pass**, the same three as before |
+
+**R1, R3 and R12 still fail, only on the counts, as in sections 12 to 14.** With ten more jobs sharing the calls, each rings less often:
+- R1: the fewest calls for one job type are 6, Parcel Economy on the Cleaning course; on 81a31c7 the fewest were 9.
+- R3: the rarest job type rings in 61% of fifty-call sessions; on 81a31c7 it was 75%.
+- R12: sessions where every customer with a job of their own calls: 95%, from 98%.
+
+QA's proposed figures for these three are still with Executive Development.
+
+**Level 12, the shared-route rule** ([call-sim/RESULTS_1BD90B9_L12_QUICK.md](call-sim/RESULTS_1BD90B9_L12_QUICK.md), a quick run):
+- Produce Order and Kitchen Ingredients rang in **0%** of sessions, in all seven session types.
+- Market Restock rang in 32–42% of sessions, and Kitchen Supply in 29–34%.
+
+**At Level 11, before the bigger jobs unlock:** Produce Order rings in 63–73% of sessions, and Kitchen Ingredients in 61–65%. So the smaller job is there until its bigger version can ring, then gives way. PASS.
