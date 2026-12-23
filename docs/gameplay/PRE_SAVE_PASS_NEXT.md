@@ -857,3 +857,22 @@ Whether the steps factor applies to added work is Gameplay's call, at its measur
 - **A frame-rate and memory reader** for Event Setup's 100 chairs at iPhone 7 size.
 - **A fit check for the phone's screens:** text that doesn't fit, buttons off screen or under 44 px, overlapping labels, any "R$".
 - **The furnished walk's stand-ins:** Residential's script plus Interior Design's flat A2 bath, toilet and basin (3b8ef52), 37 pieces.
+
+**Added: Studio holds main 3b8ef52's src** (Gameplay, from 11:08). Two src commits come after 81a31c7: Level 12's five at the framework's pay for their measured times (c7f8841) and a phone fix (6cf26fd). Re-checked on a clean checkout of 3b8ef52:
+- **Tests and lint:** 471 passed, 0 failed; selene gives 0 errors.
+- **The five match the framework:**
+
+  | Job | Pay and XP |
+  |---|---|
+  | Event Catering Drop | $250, 185 |
+  | Hartwell Restock | $250, 185 |
+  | Garment Collection | $155, 130 |
+  | Kitchen Supply Run | $125, 110 |
+  | Fresh Linen Delivery | $125, 110 |
+
+- **Three keep Julie's approved figures by Executive Development's decisions (2026-12-23),** written beside them in Config/Jobs. They're decisions, not faults:
+  - Market Restock keeps $315 and 205 XP at its measured 135 s; the framework would give $280.
+  - Dry Goods Run and Shop Parcels keep 205 XP; the steps factor would give 225.
+
+  That answers section 14's XP question for these three. The other five no longer differ.
+- **The simulator** is unaffected: these are Level 12 jobs, and it runs Level 11's calls.
