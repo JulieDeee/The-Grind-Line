@@ -47,6 +47,7 @@ local BLOCK = { gap = 12, row = 10, height = 88, short = 80, wide = 150 }
 -- bottom in a wider one): it grows a little taller, or on a page with room to spare keeps its height
 -- and has its name beside it.
 local WIDEST, BESIDE = 2.3, 140
+local WIDEST_OF_THREE = 2.12 -- the same for three across, on the largest phones
 local BANNER = { height = 78, art = 64, side = 14 }
 local CARD = { gap = 10, narrowest = 112, picture = 82, straight = 12, side = 10, line = 17, foot = 24 }
 local LETTER = 6.9 -- a letter's usual width in a card's name (a little over, so none is cut off)
@@ -153,17 +154,34 @@ local function chip(kit: any, parent: any, name: string, label: string, fill: RG
 	})
 end
 
--- A category's photo in `parent` (the middle of it), over colors that show until it has loaded.
-function ShopView.art(kit: any, parent: any, id: string, radius: number)
+-- The part of a photo a block shows when it is wider for its height (`shape`) than the photo: the
+-- row it starts at and how many rows, in the photo's pixels. nil: the whole height. It is the
+-- middle, or lower when that would cut the products off (their `reach`).
+function ShopView.rows(size: { number }, reach: number, shape: number): (number?, number?)
+	local width, height = size[1], size[2]
+	if shape <= width / height then
+		return nil, nil
+	end
+	local rows = math.floor(width / shape)
+	local top = math.max((height - rows) / 2, math.min(reach, 1) * height - rows)
+	return math.floor(top), rows
+end
+
+-- A category's photo in `parent`, over colors that show until it has loaded. `shape`: the block's
+-- width for its height (nil: about square).
+function ShopView.art(kit: any, parent: any, id: string, radius: number, shape: number?)
 	local E = kit.env
 	local art = ShopArt[id]
 	shaded(kit, parent, art.top, art.bottom)
 	if art.image ~= "" then
+		local top, rows = ShopView.rows(art.size, art.reach, shape or 1)
 		kit.make("ImageLabel", {
 			Name = "Photo",
 			BackgroundTransparency = 1,
 			Size = E.UDim2.fromScale(1, 1),
 			Image = art.image,
+			ImageRectOffset = E.Vector2.new(0, top or 0),
+			ImageRectSize = if rows then E.Vector2.new(art.size[1], rows) else E.Vector2.new(0, 0),
 			ScaleType = E.Enum.ScaleType.Crop,
 			Parent = parent,
 		}, { kit.corner(radius) })
@@ -289,7 +307,8 @@ local function block(
 	across: number,
 	nameSize: number,
 	beside: number?, -- its photo's width, with the name beside it
-	height: number, -- its photo's
+	width: number, -- its photo's
+	height: number,
 	onTap: () -> ()
 )
 	local E, C = kit.env, Tokens.COLORS
@@ -310,7 +329,7 @@ local function block(
 		LayoutOrder = 1,
 		Parent = root,
 	}, { kit.corner(Tokens.CORNER.Card) })
-	ShopView.art(kit, art, m.id, Tokens.CORNER.Card)
+	ShopView.art(kit, art, m.id, Tokens.CORNER.Card, width / height)
 	if m.count then
 		chip(kit, art, "Count", tostring(m.count), C.Shade, 0.12) -- (dark enough over a white photo)
 	end
@@ -376,7 +395,7 @@ function ShopView.landing(kit: any, body: any, order: number, m: Landing, on: { 
 	local beside = if only then ShopView.photoBeside(m.width) else nil
 	local height = if only
 		then ShopView.photoHeight(m.width)
-		elseif across >= 3 then BLOCK.short
+		elseif across >= 3 then math.max(BLOCK.short, math.ceil(each / WIDEST_OF_THREE))
 		else BLOCK.height
 	local row: any = nil
 	for i, b in m.blocks do
@@ -386,7 +405,7 @@ function ShopView.landing(kit: any, body: any, order: number, m: Landing, on: { 
 			line.VerticalAlignment = E.Enum.VerticalAlignment.Top
 			line.Parent = row
 		end
-		block(kit, row, i, b, across, nameSize, beside, height, function()
+		block(kit, row, i, b, across, nameSize, beside, beside or each, height, function()
 			on.open(b.id)
 		end)
 	end

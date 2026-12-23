@@ -18360,6 +18360,10 @@ do
 		-- a small phone sideways keeps the full width, a little taller
 		art = shopPhone(1, { width = 376 }).blocks()[1].Art.Size
 		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "1 0 164")
+		-- three across: a little taller only on the largest phones
+		for width, height in { [376] = 80, [532] = 80, [595] = 90 } do
+			eq(shopPhone(10, { width = width }).blocks()[1].Art.Size.Y.Offset, height, `{width}`)
+		end
 		eq(p.shown("Banner"), false, "nothing new to buy yet")
 		eq(p.find("More").Text.Text, "More categories appear here as you level up. The next opens at Level 2.")
 		eq(p.find("Note").Text, "Icon packs", "what's inside at this level (the wallpapers open at Level 2)")
@@ -18887,7 +18891,7 @@ do
 		end
 	end)
 
-	test("shopping: every category has its photo's place, and new means what the player hasn't seen", function()
+	test("shopping: every category has its photo's place, all of them or none", function()
 		local ShopArt = require("../src/client/Phone/ShopArt")
 		for _, category in Items.SHOP_CATEGORIES do
 			assert(ShopArt[category.id], category.id)
@@ -18900,6 +18904,31 @@ do
 			photos += if art.image == "" then 0 else 1
 		end
 		assert(photos == 0 or photos == places, "all the photos or none: the page never mixes them with emoji")
+	end)
+
+	test("shopping: a wide block shows its photo's middle, or lower when that would cut the products off", function()
+		local ShopArt = require("../src/client/Phone/ShopArt")
+		eq(ShopView.rows({ 1024, 683 }, 0.9, 130 / 88), nil, "upright: the whole height")
+		local top, rows = ShopView.rows({ 1000, 600 }, 0.7, 2)
+		eq(`{top} {rows}`, "50 500", "the middle")
+		top, rows = ShopView.rows({ 1000, 600 }, 0.95, 2)
+		eq(`{top} {rows}`, "70 500", "lower")
+		top, rows = ShopView.rows({ 1000, 600 }, 1, 2)
+		eq(`{top} {rows}`, "100 500", "never past the bottom")
+		-- three across on every sideways phone, and Phone Studio alone
+		for id, art in ShopArt do
+			for shape = 1.5, 2.4, 0.05 do
+				local from, tall = ShopView.rows(art.size, art.reach, shape)
+				if from and tall then
+					local height = art.size[2]
+					assert(from >= 0 and from + tall <= height, `{id} {shape}: inside the photo`)
+					assert(from + tall >= art.reach * height - 2, `{id} {shape}: its products are in it`)
+				end
+			end
+		end
+	end)
+
+	test("shopping: new means what the player hasn't seen", function()
 		local all = {}
 		for _, category in Items.SHOP_CATEGORIES do
 			for _, item in Items.shopList(category.id, 6) do
