@@ -777,13 +777,14 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		onLawn = onLawn and mark.x > 42 and mark.x < 178 and mark.z > -615.5 and mark.z < -526
 	end
 	eq(onLawn, true, "every mark on the open lawn")
-	eq(#setup.steps, 2, "chairs, then tables")
-	eq(perStep[1] == 40 and perStep[2] == 5, true, "40 chairs and 5 tables")
+	-- (Level 12, "Yes, add work", 2026-12-22) 100 chairs, then five banquet tables, then their cloths
+	eq(#setup.steps, 3, "chairs, then tables, then cloths")
+	eq(perStep[1] == 100 and perStep[2] == 5 and perStep[3] == 5, true, "100 chairs, 5 tables and 5 cloths")
 	for s, step in setup.steps do
 		eq(step.kind == "Setup" and step.surface == "Layout" and step.tool == "Hands", true, `setup step {s}`)
 		eq(step.pace ~= nil and step.maxPerSecond > step.pace, true, `setup step {s}: paced, and the server allows it`)
 	end
-	local seconds = perStep[1] / setup.steps[1].pace + perStep[2] / setup.steps[2].pace
+	local seconds = perStep[1] / setup.steps[1].pace + perStep[2] / setup.steps[2].pace + perStep[3] / setup.steps[3].pace
 	eq(seconds >= setup.minSeconds and seconds <= setup.estimatedSeconds, true, `setting out takes {seconds} s`)
 	local jss = fs.readFile("src/server/Services/JobService.luau")
 	eq(jss:find("setOutPiece(job, index)", 1, true) ~= nil, true, "the server sets each piece down")
@@ -1573,6 +1574,176 @@ test("Level 12's six: measured in Studio and priced by the framework, offered at
 		end
 	end
 	eq(plates, 20, "serving's 20 plates")
+end)
+test("Level 12's nine: the added work, the boxes put away and the trips back", function()
+	-- (Julie, 2026-12-21: "Yes, add work"; 2026-12-22: the five's added work approved, and the four
+	-- keep their pay) each delivery's steps after the hand-over, in order: P = boxes put away, "to
+	-- Pickup" = back with the empties, "to Drop" = the rest of the order to the same drop
+	local PLAN = {
+		MarketRestock = { 5, "Pickup", "Drop", 4 }, -- (Maple Market's nine places)
+		DryGoodsRun = { 3, "Pickup", "Drop", 3 },
+		KitchenSupply = { 3, "Pickup", "Drop", 3 },
+		CateringDrop = { 3, "Pickup", "Drop", 3, "Pickup" },
+		HartwellRestock = { 4, "Pickup" },
+		GarmentCollection = { 4, "Pickup" },
+		LinenDelivery = { 4, "Pickup" },
+		ShopParcels = { 3, "Pickup", "Drop", 3 },
+	}
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	for id, plan in PLAN do
+		local def = Jobs[id]
+		eq(#def.steps, 1 + #plan, `{id}: the hand-over, then {#plan} more`)
+		eq(def.steps[1].route == "Delivery" and def.steps[1].kind == "Drop", true, `{id}: delivered first`)
+		local boxes = 0
+		for k, want in plan do
+			local step = def.steps[k + 1]
+			if type(want) == "number" then
+				eq(
+					step.putAway == want and step.kind == "Setup" and step.surface == "Layout",
+					true,
+					`{id} step {k + 1}: {want} put away`
+				)
+				eq(
+					step.tool == "Hands" and step.threshold == 1 and step.smallMarks == true,
+					true,
+					`{id} step {k + 1}: by hand, every one`
+				)
+				eq(step.maxPerSecond > step.pace, true, `{id} step {k + 1}: paced, and the server allows it`)
+				eq(step.reach, 3, `{id} step {k + 1}: reached from the floor beside its place`)
+				boxes += want
+			else
+				eq(
+					step.to == want
+						and step.kind == "Drop"
+						and step.surface == "Route"
+						and step.inOrder == true,
+					true,
+					`{id} step {k + 1}: to the {want}`
+				)
+				eq(step.tool, def.steps[1].tool, `{id} step {k + 1}: carried as the order is`)
+				eq(
+					string.find(step.label, "{place}", 1, true) ~= nil,
+					true,
+					`{id} step {k + 1}: names where it goes`
+				)
+			end
+		end
+		-- every drop the order can go to has a place for every box
+		for _, drop in Groceries.ORDERS[id].drops do
+			local marks = Groceries.STORES[drop.name]
+			eq(marks ~= nil and #marks >= boxes, true, `{id}: {boxes} places at {drop.name}`)
+		end
+	end
+	-- the places at each business: apart, on its floor
+	for name, marks in Groceries.STORES do
+		for i, m in marks do
+			for j = i + 1, #marks do
+				local o = marks[j]
+				eq(
+					math.sqrt((m.x - o.x) ^ 2 + (m.z - o.z) ^ 2) >= 1.79,
+					true,
+					`{name}: places {i} and {j} apart`
+				)
+			end
+		end
+	end
+	-- Maple Market's nine (the aisle end kept clear); the bandstand's on its two buffet tables, set
+	-- out while the job is on
+	eq(#Groceries.STORES["Maple Market's counter"], 9, "Maple Market: nine places")
+	local props = Groceries.STORE_PROPS["the bandstand"]
+	eq(#props, 2, "the bandstand: two buffet tables")
+	for _, m in Groceries.STORES["the bandstand"] do
+		local on = false
+		for _, prop in props do
+			-- each table 6 long along z and 2.5 across, 2.5 high
+			on = on
+				or (
+					prop.asset == "EventBanquetTable"
+					and math.abs(m.x - prop.x) < 1.25
+					and math.abs(m.z - prop.z) <= 3
+					and math.abs(m.y - (prop.y + 2.5)) < 0.01
+				)
+		end
+		eq(on, true, `the bandstand's place at {m.z}: on a buffet table's top`)
+	end
+	-- the four keep their approved pay and XP
+	for _, id in { "MarketRestock", "DryGoodsRun", "ShopParcels" } do
+		eq(Jobs[id].pay == 315 and Jobs[id].xp == 205, true, `{id}: $315 and 205 XP, as approved`)
+	end
+	eq(
+		Jobs.EventSetup.pay == 500 and Jobs.EventSetup.xp == 340,
+		true,
+		"Event Setup: $500 and 340 XP, as approved"
+	)
+	-- Event Setup's bigger event: a cloth on each banquet table's top; the tear-down and serving
+	-- keep the four rows and the cocktail tables (their prices were measured on them)
+	local layouts = {}
+	for _, site in WorkSites.LIST do
+		if site.layout then
+			layouts[site.jobId] = site.layout
+		end
+	end
+	local tables, cloths = {}, {}
+	for _, mark in layouts.EventSetup.marks do
+		if mark.step == 2 then
+			eq(mark.item, "EventBanquetTableBare", "a bare banquet table first")
+			tables[`{mark.x},{mark.z}`] = true
+		elseif mark.step == 3 then
+			eq(
+				mark.item == "EventTableCloth" and math.abs((mark.y or 0) - 2.62) < 0.01,
+				true,
+				"the cloth's mark on the top"
+			)
+			cloths[`{mark.x},{mark.z}`] = true
+		end
+	end
+	for at in cloths do
+		eq(tables[at], true, `a cloth on the table at {at}`)
+	end
+	eq(Jobs.EventSetup.steps[3].label, "Dress the tables", "then the tables dressed")
+	for _, id in { "EventTearDown", "EventServing" } do
+		local chairs, cocktail = 0, 0
+		for _, mark in layouts[id].marks do
+			chairs += if mark.item == "EventChiavari" then 1 else 0
+			cocktail += if mark.item == "EventCocktailTable" then 1 else 0
+		end
+		eq(chairs == 40 and cocktail == 5, true, `{id}: still 40 chairs and 5 cocktail tables`)
+	end
+	-- the engine (JobService): stops named by spot index (marks come between the trips), the
+	-- trips' stops, the boxes' places, the whole job's time to beat, and the current step's load
+	local files = require("@lune/fs")
+	local js = files.readFile("src/server/Services/JobService.luau")
+	for _, piece in
+		{
+			"names[#job.spots + #positions] = stop.name",
+			'local stops = if step.to == "Pickup" and job.pickupStop',
+			'elseif step.to == "Drop" then legs.Delivery',
+			'local marks = Groceries.STORES[job.dropOff or ""] or {}',
+			"job.storeUsed = used + step.putAway",
+			"job.targetSeconds = (job.targetSeconds :: number) * (1 + trips) + boxes * Groceries.PUT_AWAY_SECONDS",
+			"job.minSeconds = (job.minSeconds or 0) * (1 + trips)",
+			'if step.kind == "Setup" and step.putAway then\n\t\t\t\tputAwayPiece(job, index)',
+			'if stepDef and stepDef.kind ~= "Drop" then',
+			"EquipmentService.give(player, tool, 0, job.jobId)",
+			"then Jobs[job.jobId].pickupName -- ((Level 12) the empties go back)",
+			"stored:Destroy()",
+			"propsOut[drop] = job",
+			"if not propsOut[p.name] then",
+			"setOutStoreProps(job, drop) -- ((Level 12) set out while the job is on)",
+			"propsOut[at] = nil",
+			'local drape = source and source:FindFirstChild("Cloth", true)',
+		}
+	do
+		eq(js:find(piece, 1, true) ~= nil, true, `JobService: {piece:sub(1, 60)}`)
+	end
+	eq(js:find("table.insert(job.stopNames", 1, true), nil, "no stop name by position in the list")
+	local wc = files.readFile("src/client/Controllers/WorkController.luau")
+	eq(
+		wc:find("if after and after.putAway then", 1, true) ~= nil,
+		true,
+		"no doorstep bag when the boxes are put away"
+	)
+	eq(wc:find("step.smallMarks == true", 1, true) ~= nil, true, "a box's place: the small grey cross")
 end)
 test("Level 11: Westbridge's welcome, then one introduction at a time; a missed call blocks none", function()
 	local f = MessagesConfig.FREQUENCY

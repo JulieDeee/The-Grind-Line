@@ -203,6 +203,15 @@ type Job = {
 	-- by spot index, and whether it takes pieces away (a "Stack" step): they go when it ends
 	pieces: { [number]: Model }?,
 	stacking: boolean?,
+	-- (Level 12) a delivery's added work: the way each box put away faces (spot index), the
+	-- boxes standing at the business, the drop's point (the guide while they're put away), the
+	-- marks already taken there, and the pickup (a trip back with the empties)
+	storeFacing: { [number]: Vector3 }?,
+	stored: Folder?,
+	dropAt: Vector3?,
+	storeUsed: number?,
+	propsAt: string?, -- (Level 12) the place whose props (Config/Groceries.STORE_PROPS) are out for it
+	pickupStop: { name: string, x: number, z: number, y: number? }?,
 	-- Grocery deliveries: where the bags go (the name on the job card), the time to beat for the tip and the shortest
 	-- possible trip (seconds from the pickup).
 	dropOff: string?,
@@ -1407,6 +1416,85 @@ end
 
 -- A piece set down on the place's lawn (everyone sees it), its front facing `facing`, its base at
 -- the spot's height.
+-- (Level 12, 2026-12-22) Ms. Parker's banquet tables: GrindLineAssets' EventBanquetTable is its top
+-- and its cloth (to the ground), so a bare one is the top on folding legs, and the cloth goes on
+-- in a step of its own (a sheet over the top and the drape, in the asset's own cloth). Built on
+-- the lawn point under the table's middle (the pivot). (2026-12-23) The asset's parts are inside
+-- it, not at its top level; in Fabric the cloth looked dark grey and woven in Studio, so it's the
+-- asset's own SmoothPlastic and colour.
+local TABLE_TOP = 2.5
+local function banquetPiece(assets: Instance?, cloth: boolean): Model
+	local model = Instance.new("Model")
+	local source = assets and assets:FindFirstChild("EventBanquetTable")
+	local top = source and source:FindFirstChild("Top", true)
+	local drape = source and source:FindFirstChild("Cloth", true)
+	local size = if top and top:IsA("BasePart") then top.Size else Vector3.new(6, 0.1, 2.5)
+	local function add(name: string, partSize: Vector3, at: Vector3, color: Color3, material: Enum.Material)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = partSize
+		p.CFrame = CFrame.new(at)
+		p.Color = color
+		p.Material = material
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = model
+		return p
+	end
+	if cloth then
+		local white = if drape and drape:IsA("BasePart") then drape.Color else Color3.fromRGB(238, 230, 214)
+		add(
+			"Sheet",
+			Vector3.new(size.X + 0.12, 0.04, size.Z + 0.12),
+			Vector3.new(0, TABLE_TOP + 0.02, 0),
+			white,
+			Enum.Material.SmoothPlastic
+		)
+		add(
+			"Drape",
+			Vector3.new(size.X + 0.08, TABLE_TOP - 0.04, size.Z + 0.08),
+			Vector3.new(0, (TABLE_TOP - 0.04) / 2 + 0.02, 0),
+			white,
+			Enum.Material.SmoothPlastic
+		)
+	else
+		local board = if top and top:IsA("BasePart") then top:Clone() else nil
+		if board then
+			board.CFrame = CFrame.new(0, TABLE_TOP - size.Y / 2, 0)
+			board.Parent = model
+		else
+			add(
+				"Top",
+				size,
+				Vector3.new(0, TABLE_TOP - size.Y / 2, 0),
+				Color3.fromRGB(232, 230, 224),
+				Enum.Material.Plastic
+			)
+		end
+		local steel = Color3.fromRGB(70, 72, 76)
+		for _, x in { -1, 1 } do
+			for _, z in { -1, 1 } do
+				add(
+					"Leg",
+					Vector3.new(0.12, TABLE_TOP - size.Y, 0.12),
+					Vector3.new(x * (size.X / 2 - 0.35), (TABLE_TOP - size.Y) / 2, z * (size.Z / 2 - 0.3)),
+					steel,
+					Enum.Material.Metal
+				)
+			end
+			add(
+				"Brace",
+				Vector3.new(0.08, 0.08, size.Z - 0.6),
+				Vector3.new(x * (size.X / 2 - 0.35), 0.5, 0),
+				steel,
+				Enum.Material.Metal
+			)
+		end
+	end
+	model.WorldPivot = CFrame.new()
+	return model
+end
+
 local function placePiece(siteId: string, item: string, facing: Vector3, spot: Vector3): Model
 	local key = setOutKey(siteId)
 	local folder = setOut[key]
@@ -1421,6 +1509,8 @@ local function placePiece(siteId: string, item: string, facing: Vector3, spot: V
 	local model: Model
 	if item == "ServingPlate" then
 		model = servingPlate(assets)
+	elseif item == "EventBanquetTableBare" or item == "EventTableCloth" then
+		model = banquetPiece(assets, item == "EventTableCloth")
 	elseif source and source:IsA("Model") then
 		model = source:Clone()
 	elseif source and source:IsA("BasePart") then
@@ -1440,6 +1530,13 @@ local function placePiece(siteId: string, item: string, facing: Vector3, spot: V
 		end
 	end
 	model.Name = item
+	if item == "EventTableCloth" then
+		-- its mark is on the table's top (where the player sees it): the cloth hangs from there
+		local ground = spot - Vector3.new(0, TABLE_TOP, 0)
+		model:PivotTo(CFrame.lookAt(ground, ground + facing))
+		model.Parent = folder
+		return model
+	end
 	model:PivotTo(CFrame.lookAt(spot, spot + facing))
 	local cf, size = model:GetBoundingBox()
 	model:PivotTo(model:GetPivot() + Vector3.new(0, spot.Y - (cf.Position.Y - size.Y / 2), 0))
@@ -1456,6 +1553,89 @@ local function setOutPiece(job: Job, index: number)
 	local model = placePiece(job.siteId, spec.item, spec.facing, spot)
 	if job.pieces then
 		job.pieces[index] = model
+	end
+end
+
+-- (Level 12) A delivery's box put away on its mark at the business (Config/Groceries.STORES): the
+-- order's own box or bag (Config/Props). They're the job's: they go a while after it ends, as the
+-- doorstep bag does, and at once if it's given up.
+local STORED_SECONDS = 40
+local function putAwayPiece(job: Job, index: number)
+	local facing = job.storeFacing and job.storeFacing[index]
+	local spot = job.spots[index]
+	local order = Groceries.ORDERS[job.jobId]
+	if not (facing and spot and order) then
+		return
+	end
+	local folder = job.stored
+	if not folder then
+		local made = Instance.new("Folder")
+		made.Name = `Put away {job.jobId}`
+		made.Parent = Workspace
+		job.stored = made
+		folder = made
+	end
+	local box = PropService.build(order.carry, CFrame.lookAt(spot, spot + facing), order.scale, nil)
+	if box then
+		for _, d in box:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.CanCollide = false
+				d.CanQuery = false
+			end
+		end
+		box:PivotTo(box:GetPivot() + Vector3.new(0, box:GetExtentsSize().Y / 2, 0))
+		box.Parent = folder
+	end
+end
+
+-- (Level 12, Executive Development 2026-12-22) What a business sets out for a delivery's boxes while
+-- the job is on, and only then (Config/Groceries.STORE_PROPS: the bandstand's two buffet tables), in
+-- the job's own folder, so they go with its boxes. One job's at a place at a time: while they're
+-- out, a delivery that could go there goes to its other place (the catering to Town Hall).
+local propsOut: { [string]: Job } = {}
+local function setOutStoreProps(job: Job, drop: string)
+	local list = Groceries.STORE_PROPS[drop]
+	local assets = ServerStorage:FindFirstChild("GrindLineAssets")
+	if not (list and assets) then
+		return
+	end
+	local folder = job.stored
+	if not folder then
+		local made = Instance.new("Folder")
+		made.Name = `Put away {job.jobId}`
+		made.Parent = Workspace
+		job.stored = made
+		folder = made
+	end
+	propsOut[drop] = job
+	job.propsAt = drop
+	for _, prop in list do
+		local source = assets:FindFirstChild(prop.asset)
+		if source and source:IsA("Model") then
+			local model = source:Clone()
+			for _, d in model:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CanTouch = false
+				elseif d:IsA("LuaSourceContainer") then
+					d:Destroy()
+				end
+			end
+			-- its long side across `facing`, its middle on the point, its feet on the floor
+			local a = math.rad(prop.facing)
+			local at = Vector3.new(prop.x, prop.y, prop.z)
+			model:PivotTo(CFrame.lookAt(at, at + Vector3.new(math.sin(a), 0, -math.cos(a))))
+			local cf, size = model:GetBoundingBox()
+			model:PivotTo(
+				model:GetPivot()
+					+ Vector3.new(
+						prop.x - cf.Position.X,
+						prop.y - (cf.Position.Y - size.Y / 2),
+						prop.z - cf.Position.Z
+					)
+			)
+			model.Parent = folder
+		end
 	end
 end
 
@@ -2470,7 +2650,15 @@ local function startWork(job: Job, site: Site)
 		local at: Vector3?, name: string, drop: string
 		if order and order.drops and #order.drops > 0 then
 			-- (Level 11) a business's package, to another business's counter (inside, on its floor)
-			local point = order.drops[random:NextInteger(1, #order.drops)]
+			-- ((Level 12) not one whose buffet tables are out for another job's boxes)
+			local free = {}
+			for _, p in order.drops do
+				if not propsOut[p.name] then
+					table.insert(free, p)
+				end
+			end
+			local choices = if #free > 0 then free else order.drops
+			local point = choices[random:NextInteger(1, #choices)]
 			at, name, drop = counterPoint(point), point.name, point.name
 		else
 			drop = npc and Groceries.dropOffKind(npc.kind, npc.address)
@@ -2486,7 +2674,18 @@ local function startWork(job: Job, site: Site)
 			end
 			legs = { Delivery = { stop } }
 			local from = site.parts[1].Position
+			-- (Level 12) a trip back with the empties ends at the pickup counter, on its floor
+			job.dropAt = at
+			local pickupAt = (order and (order.at or order.counter)) and counterPoint(order :: any) or nil
+			local back = pickupAt or from
+			job.pickupStop = { name = def.pickupName or "the pickup", x = back.X, z = back.Z, y = back.Y }
 			job.dropOff = if drop == "Apartment" then Groceries.APARTMENT_NAME else drop
+			for _, step in def.steps do
+				if step.putAway then
+					setOutStoreProps(job, drop) -- ((Level 12) set out while the job is on)
+					break
+				end
+			end
 			job.targetSeconds = deliveryTargets[`{job.jobId}|{drop}`]
 				or Groceries.targetSeconds(
 					(Vector3.new(at.X, 0, at.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude * 1.4
@@ -2556,6 +2755,21 @@ local function startWork(job: Job, site: Site)
 			local pieces
 			positions, faces, pieces = layoutFenceSpots(site)
 			job.boards = pieces -- (the fence is the only step: spot i paints pieces[i])
+		elseif step.surface == "Layout" and step.putAway then
+			-- (Level 12) a delivery's boxes, put away on the next marks at the business it went to
+			positions = {}
+			local marks = Groceries.STORES[job.dropOff or ""] or {}
+			local used = job.storeUsed or 0
+			local facings: { [number]: Vector3 } = job.storeFacing or {}
+			job.storeFacing = facings
+			for k = used + 1, math.min(used + step.putAway, #marks) do
+				local mark = marks[k]
+				local a = math.rad(mark.facing)
+				facings[#job.spots + #positions + 1] = Vector3.new(math.sin(a), 0, -math.cos(a))
+				table.insert(positions, Vector3.new(mark.x, mark.y, mark.z))
+			end
+			job.storeUsed = used + step.putAway
+			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Layout" then
 			-- (Level 11) this step's marks, each with its piece
 			positions = {}
@@ -2581,14 +2795,21 @@ local function startWork(job: Job, site: Site)
 			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Route" then
 			positions = {}
-			for _, stop in legs[step.route or "Out"] or {} do
+			-- (Level 12) a delivery's trip back to the pickup, or with the rest to the same drop
+			local stops = if step.to == "Pickup" and job.pickupStop
+				then { job.pickupStop :: any }
+				elseif step.to == "Drop" then legs.Delivery
+				else legs[step.route or "Out"]
+			local names = job.stopNames :: { string }
+			for _, stop in stops or {} do
 				-- (a counter inside a shop gives its own floor height)
 				local y = (stop :: any).y
 				table.insert(
 					positions,
 					Vector3.new(stop.x, if type(y) == "number" then y else groundAt(stop.x, stop.z), stop.z)
 				)
-				table.insert(job.stopNames :: { string }, stop.name)
+				-- by spot index ((Level 12) a delivery's marks come between its trips)
+				names[#job.spots + #positions] = stop.name
 			end
 			faces = table.create(#positions, Vector3.yAxis)
 		else
@@ -2621,6 +2842,17 @@ local function startWork(job: Job, site: Site)
 		job.counts[s] = 0
 		job.earned[s] = 0
 		job.measured[s] = Quality.isMeasured(step.threshold, def.completionThreshold)
+	end
+	-- (Level 12) a delivery with added work: the tip's time and the minimum cover every trip (each
+	-- the first one's), and every box put away
+	local trips, boxes = 0, 0
+	for _, step in def.steps do
+		trips += if step.to then 1 else 0
+		boxes += step.putAway or 0
+	end
+	if (trips > 0 or boxes > 0) and job.targetSeconds then
+		job.targetSeconds = (job.targetSeconds :: number) * (1 + trips) + boxes * Groceries.PUT_AWAY_SECONDS
+		job.minSeconds = (job.minSeconds or 0) * (1 + trips)
 	end
 	job.step = Steps.current(job.steps, job.counts)
 	if def.steps[1] and def.steps[1].surface == "Car" then
@@ -2854,6 +3086,12 @@ local function send(player: Player, message: string?)
 					and stepDef.surface == "Layout"
 					and site.layoutAt
 				then site.layoutAt -- ((Level 12) serving's plates: the lawn, not the kitchen door)
+				elseif
+					job.phase == "Working"
+					and stepDef
+					and stepDef.putAway
+					and job.dropAt
+				then job.dropAt -- ((Level 12) the boxes go in their places by the counter)
 				else site.target,
 			leading = stop ~= nil or missed ~= nil or dirt ~= nil,
 			stopName = if stop and job.stopNames
@@ -2870,7 +3108,12 @@ local function send(player: Player, message: string?)
 			entranceName = entranceName,
 			-- A grocery order: where it goes, and the seconds left for the full tip (the job card
 			-- counts down).
-			place = if job.phase == "Working" then job.dropOff else nil,
+			place = if job.phase == "Working"
+					and stepDef
+					and stepDef.to == "Pickup"
+				then Jobs[job.jobId].pickupName -- ((Level 12) the empties go back)
+				elseif job.phase == "Working" then job.dropOff
+				else nil,
 			targetSeconds = job.targetSeconds,
 			dueIn = if job.phase == "Working"
 					and job.targetSeconds
@@ -2993,6 +3236,23 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 		job.pieces = {}
 	elseif job.setupItems and not finished then
 		clearSetOut(job.siteId) -- (Level 11) an event setup left unfinished: nothing stays
+	end
+	local stored = job.stored
+	if stored then
+		job.stored = nil
+		local at = job.propsAt
+		job.propsAt = nil
+		local function gone()
+			stored:Destroy()
+			if at and propsOut[at] == job then
+				propsOut[at] = nil -- (the place's props are free for the next job)
+			end
+		end
+		if finished then
+			task.delay(STORED_SECONDS, gone)
+		else
+			gone()
+		end
 	end
 	if job.phase == "Working" and finished and Jobs[job.jobId].lasting ~= false then
 		-- The finished work stays done (everyone sees it) until the next job of this type here.
@@ -3718,7 +3978,9 @@ local function clearSpots(player: Player, indices: unknown)
 			job.counts[s] += 1
 			job.earned[s] += 1
 			table.insert(accepted, index)
-			if step.kind == "Setup" then
+			if step.kind == "Setup" and step.putAway then
+				putAwayPiece(job, index) -- (Level 12) a delivery's box, in its place at the business
+			elseif step.kind == "Setup" then
 				setOutPiece(job, index) -- (Level 11) the chair or table, on its mark
 			elseif step.kind == "Stack" then
 				takePiece(job, index) -- (Level 12) folded and stacked away, or the plate cleared
@@ -3793,6 +4055,17 @@ local function moveBag(player: Player, job: Job)
 	if job.parcels or job.phase ~= "Working" or not JobService.isRidden(job) then
 		return
 	end
+	-- (Level 12) putting boxes away: nothing in the basket, and the hands stay free
+	local stepDef = Jobs[job.jobId].steps[job.step or 1]
+	if stepDef and stepDef.kind ~= "Drop" then
+		if job.holding == false then
+			EquipmentService.give(player, stepDef.tool, 0, job.jobId)
+			job.holding = true
+		end
+		showOnBike(player, {})
+		return
+	end
+	local tool = if stepDef then stepDef.tool else Jobs[job.jobId].steps[1].tool
 	local riding = vehicleCheck(player)
 	if riding and CargoService.bestCapacity(player) > 0 then
 		if job.holding ~= false then
@@ -3800,14 +4073,13 @@ local function moveBag(player: Player, job: Job)
 			job.holding = false
 		end
 		local order = Groceries.ORDERS[job.jobId]
-		local tool = Jobs[job.jobId].steps[1].tool
 		showOnBike(
 			player,
 			{ if order then order.carry elseif tool == "Box" then "HartwellBox" else "ShoppingBag" }
 		)
 	else
 		if job.holding == false then
-			EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0, job.jobId)
+			EquipmentService.give(player, tool, 0, job.jobId)
 			job.holding = true
 		end
 		showOnBike(player, {})
