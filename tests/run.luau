@@ -18662,6 +18662,31 @@ do
 		local look = phone:match("\npageLook = function%(%)(.-)\nend\n") or ""
 		assert(look:find("elseif rail then", 1, true) and look:find("ui.appIcon.Position = UDim2.fromOffset(54, 11)", 1, true), "a light app after a charcoal one gets its header back")
 		assert(look:find("if inShop() and state.h < 226 then", 1, true), "the shortest phone: the cash clears Smaller")
+		-- the icon's rule, worked through (setBack runs last, so it decides)
+		assert(not look:find("appIcon.Visible = false", 1, true), "one rule for the icon")
+		local rule = phone:match("\nlocal function setBack%(.-\n\tui%.appIcon%.Visible = ([^\n]+)\n") or ""
+		for _, case in
+			{
+				-- rail, named, in Shopping, phone's height, shown
+				{ true, false, true, 225, false },
+				{ true, false, true, 226, true },
+				{ true, false, false, 200, true },
+				{ false, true, true, 200, true },
+				{ false, false, true, 700, false },
+			}
+		do
+			local shown = require("@lune/luau").load("return " .. rule, {
+				environment = {
+					rail = case[1],
+					named = case[2],
+					inShop = function()
+						return case[3]
+					end,
+					state = { h = case[4] },
+				},
+			})()
+			eq(shown, case[5], `the header's icon: rail {case[1]}, Shopping {case[3]}, {case[4]} px tall`)
+		end
 		assert(not phone:find("icon.Text = if vibrate", 1, true), "the bell is drawn")
 		assert(phone:find("Glyphs.draw(walletKit, icon, if vibrate then \"Vibrate\" else \"Bell\", 15, ink)", 1, true), "bell or vibrate")
 		eq(Format.count(1204), "1,204")
