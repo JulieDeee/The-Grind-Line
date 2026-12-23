@@ -86,27 +86,31 @@ notice 1 min before the run starts"):
 
 **Level 12's added work for the nine live jobs** (gameplay-level12-add-work-2026-12-22.md):
 
-| Job | Added work | Call time | Result |
+| Job | Added work | Pay and XP | Result |
 |---|---|---|---|
-| Market Restock | stock the produce stand, the empties back, a second load | 150 s ($315) | |
-| Dry Goods Run | the same at Maple Market | 150 s ($315) | |
-| Shop Parcels | shelve at Spoke & Pedal, the returns back, a second load | 150 s ($315) | |
-| Event Setup | 100 chairs (ten rows), a cloth on each table | 240 s ($500) | |
-| Hartwell Restock | shelve at Hartwell, the pallets' wrap back | Julie's answer | |
-| Event Catering Drop | trays on the buffet, a second load, the empties back | Julie's answer | |
-| Garment Collection | hang on Star Laundry's rail, the clean ones back to Threads | Julie's answer | |
-| Fresh Linen Delivery | lay the tablecloths, the soiled linen back | Julie's answer | |
-| Kitchen Supply Run | put away in the store room, the empties back, a second load | Julie's answer | |
+| Market Restock | stock the produce stand, the empties back, a second load | by its measured time (Gameplay) | |
+| Dry Goods Run | the same at Maple Market (5 + 4 boxes) | by its measured time (Gameplay) | |
+| Shop Parcels | shelve at Spoke & Pedal, the returns back, a second load | by its measured time (Gameplay) | |
+| Event Setup | 100 chairs (ten rows), a cloth on each table | $500, 340 (240 s) | |
+| Hartwell Restock | shelve at Hartwell, the pallets' wrap back | $250, 185 (c7f8841) | |
+| Event Catering Drop | trays on the buffet, a second load, the empties back | $250, 185 (c7f8841) | |
+| Garment Collection | hang on Star Laundry's rail, the clean ones back to Threads | $155, 130 (c7f8841) | |
+| Fresh Linen Delivery | lay the tablecloths, the soiled linen back | $125, 110 (c7f8841) | |
+| Kitchen Supply Run | put away in the store room, the empties back, a second load | $125, 110 (c7f8841) | |
 
 For each:
 - **Put away:** each box goes on its mark inside the receiving business, at its pace, and stays put.
 - **Bring back:** it goes to where the order came from. The guide leads there.
 - **Second load:** only where the order is bigger than the bike carries (4 places).
-- **Pay:**
-  - The four that reach their call time keep Julie's approved pay and XP.
-  - The other five pay what Julie decided.
-- **Repeats:** a route offered at two levels isn't offered twice (MarketRestock against Produce →
-  Maple Market, KitchenSupply against Harvest → The Copper Spoon).
+- **Pay and XP** (Executive Development, 2026-12-23):
+  - all nine by the framework at their measured times;
+  - the +10% XP for steps applies to added work;
+  - the five short ones have their final figures on main (c7f8841);
+  - Market Restock, Dry Goods Run and Shop Parcels follow their measured times once Gameplay sets
+    them.
+- **Shared routes:** both jobs of each pair stay. A player offered Market Restock isn't offered
+  Produce Order, and one offered Kitchen Supply isn't offered Kitchen Ingredients (Executive
+  Development, 2026-12-23).
 
 **Event Setup's 100 chairs: the frame rate at iPhone 7 size** (Executive Development, 2026-12-23):
 - **How:** the device emulator at iPhone 7 (375 × 667), the Play camera behind the player at the
@@ -157,17 +161,20 @@ Besides section 0, for each:
   is opened by its prompt.
 - **The pickups:** Junction's parcels are collected at the parcel counter's COLLECT station, not
   the old pickup window (in the courier lane's vehicle zone).
-- **The price:** Gameplay's measured time by the framework. Under the 70 s floor, Julie's answer
-  on the three short rides is followed.
+- **The price:** Gameplay's measured time by the framework.
+- **Under 70 s:** Gameplay adds real work. One still short stays pending, and Executive
+  Development takes it to Julie, so a pending one is reported, not failed (2026-12-23).
 - **The customers:** Ms. Moretti, Mrs. Chen and Ms. Vasquez, at Level 11 once approved, have work
   that rings after their introduction.
 - **T&L's limit:** one Standard package a stop, at most 4 units on the bike.
-- **Julie's two questions from the inventory, still open on 81a31c7:**
-  - three rides are estimated at 45 s, under the 70 s floor (`KitchenIngredients`,
-    `AcademySupplies`, `EventSupplies`, $95 each);
-  - `ProduceOrder` (Level 11) is the same route as Level 12's `MarketRestock`.
-
-  QA checks whatever she decides. Until then, both stay as built and are reported, not failed.
+- **The shared routes, once Gameplay has built the rule:**
+  - in Play and in the simulator, `ProduceOrder` is never offered alongside `MarketRestock`, and
+    `KitchenIngredients` never alongside `KitchenSupply`;
+  - both jobs of each pair still ring.
+- **The simulator with the ten switched on:** deliveries stay under Julie's 30% of Level 11 calls,
+  Westbridge keeps about 70%, and no job or customer repeats more than before.
+- **The three estimated at 45 s** (`KitchenIngredients`, `AcademySupplies`, `EventSupplies`): by
+  the rule above.
 
 ## 3. Checkpoint 3: the 14 jobs behind the work-area barrier
 

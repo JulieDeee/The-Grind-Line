@@ -876,3 +876,11 @@ Whether the steps factor applies to added work is Gameplay's call, at its measur
 
   That answers section 14's XP question for these three. The other five no longer differ.
 - **The simulator** is unaffected: these are Level 12 jobs, and it runs Level 11's calls.
+
+**Corrected by Executive Development's answers (2026-12-23), sent to Gameplay:**
+- The framework's +10% XP for steps applies to added work.
+- Market Restock, Dry Goods Run and Shop Parcels follow their measured times. So the three "keep Julie's figures" above stand only until Gameplay sets them, and QA checks the figures Gameplay sets in the Studio turn.
+- Both jobs of each shared route stay, and a player offered one of a pair isn't offered the other.
+- A bicycle delivery still under 70 s after its added work stays pending for Julie. That's not a failure.
+
+QA_CHECKLISTS_LEVEL11_AND_PHONE.md is updated to match.
