@@ -117,6 +117,17 @@ MessageTexts.FAMILY = {
 	SpaPayLaneWash = "Washing",
 	SpaVacuumBayWash = "Washing",
 	EventSetup = "Event",
+	-- (Level 11) the bicycle deliveries
+	ProduceOrder = "Delivery",
+	KitchenIngredients = "Delivery",
+	HardwareAutoService = "Delivery",
+	AcademySupplies = "Delivery",
+	ParcelEconomy = "Delivery",
+	ParcelPremier = "Delivery",
+	OfficeParcel = "Delivery",
+	EventSupplies = "Delivery",
+	AcademyDocuments = "Delivery",
+	CommunityNotices = "Delivery",
 	-- (Level 12, Julie's decision 6 and 2026-12-21)
 	ProduceRound = "Delivery",
 	ParcelRound = "Delivery",

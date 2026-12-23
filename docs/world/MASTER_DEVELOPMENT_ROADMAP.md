@@ -721,6 +721,21 @@ the office windows (they're architecture).
 
 **Julie: rowing and cycling for Fitness (2026-12-22).** Julie, verbatim: "im going to add rowing and cycling for fitness". **Confirmed:** both join running as Fitness activities. **Proposed, not approved:** a Westbridge Cycling Club on the Commons Loop at :15 (the hour's free quarter, beside the runs at :00 and :30 and the Social at :45), on the player's own bicycle; rowing boats on Commons Lake from the timber deck, a lap round the buoys at any time; both give the same Fitness XP as running, at the runs' rate for the measured time, with no new speed limit. Medals: five each and one for all three sports (prompts 21 to 31 in MEDAL_PROMPTS.md). This takes up the Bicycle Club from the Westbridge backlog. **Approved for planning (2026-12-23):** asked "Plan rowing and cycling the way I've described?", Julie answered "Yes, plan both". Gameplay writes the plan (cycling first, then rowing) with World and T&L, after the Level 11 jobs; it goes to Julie before anything is built.
 
+**Julie's six districts to Level 60 (2026-12-23).** Julie sent a picture of her district list, in answer to the question of names for Levels 40, 50 and 60:
+
+| Levels | District | Identity | Status |
+|---|---|---|---|
+| 1–10 | Maplewood | Traditional residential neighborhood | Built |
+| 11–20 | Westbridge | Commercial, industrial and agricultural | Being built |
+| 21–30 | Cedarbrook | Contemporary lakeside living, rowing and recreation | Name confirmed earlier |
+| 31–40 | Ironwood | Advanced industry and business expansion | **Waiting for Julie's yes:** her list says it was proposed and not formally approved |
+| 41–50 | Wellington | European-inspired architecture, luxury boutiques, grand estates and formal gardens | Julie's choice |
+| 51–60 | Crownridge | Elite metropolitan living, corporate headquarters, finance, investments and Wall Street-inspired careers | Julie's choice |
+
+**What it changes:** (1) six districts of ten levels each replace the unnamed concepts for 31 to 60; the reserved names Belmont and Rosewood Hills aren't on her list, so they stay unused. (2) **Rowing moves to Cedarbrook.** Her seven Rowing Club pictures are signed Cedarbrook Rowing Club (boathouse, docks, rowing machines, gym, locker rooms, café, reception), so Executive Development's proposal of boats on Westbridge's Commons Lake is withdrawn; the plan Gameplay writes covers cycling for Westbridge now and rowing with Cedarbrook. **Read as (Julie told, to correct if not).** (3) Cedarbrook's look is contemporary and lakeside, in the style of those pictures; European-inspired architecture is kept for Wellington.
+
+**Julie: work medals, and more steps for the others (2026-12-23).** Julie, verbatim: "yes add all five but we should also have a 500 jobs completed. the all three sports only gives you a medal for 10 runs . rows and rides... what about 25, 50 and  100? what about  level 40, 50 and 60 professional?" **Confirmed:** six work medals: Hard Worker (100 jobs, Silver), a 500-job medal, Grind Legend (1,000, Platinum), Perfectionist (100 Perfect jobs, Gold), Special Delivery (500 packages, Silver), Goal Getter (all weekly goals in 10 weeks, Gold). Recognition only, past work counted. All-three-sports medals at 10, 25, 50 and 100 of each; professional medals at Levels 40, 50 and 60. **Proposed details:** the 500-job medal is Grind Veteran, Gold; the sports set is Bronze, Silver, Gold (her finished picture), Platinum; the Level 40 to 60 medals take their districts' names (Ironwood, Wellington, Crownridge; see the entry above). Prompts 32 to 43 in MEDAL_PROMPTS.md. Gameplay adds the six work medals after Level 11's jobs; the others come with their features.
+
 **Julie approved the second apartment block's floor plans (2026-12-23).** Reported by Residential, from its session: "Approve the plans" (drawing captures/residential-12ac/60-block-b-no-dining-room.png). **Confirmed:** no dining room; the table for four by the kitchen; a bigger bedroom; a bigger bathroom with the washer and dryer in it. Interior Design passed the furniture spots. **Next:** Residential writes its builder on disk; block B still builds last, after houses 1 to 3, townhomes 1 to 4's changes, houses 4 to 9 and townhomes 5 to 14.
 
 **Julie: the Auto Spa's two washes, and washes over 5 minutes (2026-12-23).** Julie, verbatim: "you can release the 2 jobs being held up for the autospa, if a wash takes more than 5 min dont split in two build it and move to level 12 or 13 job." **Confirmed:** (1) Spa #25 A and B (the pay lanes and the vacuum bays) are released from the 2026-12-20 hold; as asked, they're offered once the work-area barrier passes Transportation's and QA's Studio tests. (2) A wash that measures over 5 minutes stays whole, is still built, and becomes a Level 12 or 13 job. **Read as (Julie told, to correct if not):** Level 12, which players can reach today, unless it's much longer than 5 minutes, then Level 13; areas that were already separate jobs in the plan stay as they are. Each move lowers Level 11's count by one. The other three of the five held Motor Row washes are Levels 13 to 15 and stay held.
@@ -1323,7 +1338,7 @@ has built it (version 87). **Also approved:** Sedan A and SUV B as the library's
 | Belmont | not set | possibly corporate wealth and sophisticated business | **Confirmed** reserved name; identity **Documentation only** |
 | Rosewood Hills | not set | possibly exclusive estates and elite wealth | **Confirmed** reserved name; identity **Documentation only** |
 
-Don't give Belmont or Rosewood Hills level ranges yet.
+Don't give Belmont or Rosewood Hills level ranges yet. (2026-12-23: Julie's six-district list in section 0 covers Levels 1 to 60 without them.)
 
 **Maple Creek Valley** (recorded 2026-12-17; a planning consideration only): a future agricultural
 district between Westbridge and Cedarbrook, with farms, a dairy, plant nurseries, greenhouses,

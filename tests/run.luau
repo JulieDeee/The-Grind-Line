@@ -886,6 +886,17 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		TruckParkingCleanupB = 11,
 		SpaPayLaneWash = 11,
 		SpaVacuumBayWash = 11,
+		-- the ten bicycle deliveries (Julie's directive 2026-12-20, section 3)
+		ProduceOrder = 11,
+		KitchenIngredients = 11,
+		HardwareAutoService = 11,
+		AcademySupplies = 11,
+		ParcelEconomy = 11,
+		ParcelPremier = 11,
+		OfficeParcel = 11,
+		EventSupplies = 11,
+		AcademyDocuments = 11,
+		CommunityNotices = 11,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -902,7 +913,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		49,
 		"49 Westbridge jobs: the inventory's 15, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 12 and Level 12's six"
 	)
-	eq(nPending, 24, "the ready ten and the last 14, pending until measured")
+	eq(nPending, 34, "the ready ten, the ten bicycle deliveries and the last 14, pending until measured")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -9540,6 +9551,73 @@ local function validButton(b: any): boolean
 	return false
 end
 
+test("Level 11's ten bicycle deliveries: one package, counter to counter, priced at the estimate", function()
+	-- each assignment's pickup and destination, as in Julie's table (2026-12-20, section 3)
+	local AT = {
+		Produce = { -511, -475.5 },
+		Harvest = { -541, -586.3 },
+		Spoon = { -523.5, -704 },
+		Sawyer = { -497, -817 },
+		Junction = { -235.25, -804.5 },
+		TownHall = { -142.5, -478.15 },
+		AutoService = { 279, -685.8 },
+		Premier = { 269.3, -556.5 },
+		Academy = { -658.25, -860.25 },
+		Economy = { 347.4, -576 },
+		Lakeside = { -271, -697.7 },
+	}
+	local TABLE = {
+		{ "ProduceOrder", "Ortiz", "Produce", "MapleMarket" },
+		{ "KitchenIngredients", "Becker", "Harvest", "Spoon" },
+		{ "HardwareAutoService", "Sawyer", "Sawyer", "AutoService" },
+		{ "AcademySupplies", "Sawyer", "Sawyer", "Academy" },
+		{ "ParcelEconomy", "Hayes", "Junction", "Economy" },
+		{ "ParcelPremier", "Hayes", "Junction", "Premier" },
+		{ "OfficeParcel", "Hayes", "Junction", "TownHall" },
+		{ "EventSupplies", "Hayes", "Junction", "Lakeside" },
+		{ "AcademyDocuments", "Bennett", "TownHall", "Academy" },
+		{ "CommunityNotices", "Bennett", "TownHall", "CommunityCenter" },
+	}
+	local function r5(x)
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	for _, row in TABLE do
+		local id, npcId, from, to = row[1], row[2], row[3], row[4]
+		local job, order = Jobs[id], Groceries.ORDERS[id]
+		eq(job ~= nil and order ~= nil, true, `{id}: a job and its order`)
+		eq(job.unlockLevel == 11 and job.pending == true, true, `{id}: Level 11, pending until measured`)
+		eq(Calls.isDelivery(job), true, `{id}: the existing delivery mechanic`)
+		eq(job.cargoRoute == nil and job.requiredItem == nil, true, `{id}: no cargo or item needed`)
+		-- the framework's rule from its estimated time; a single delivery has no factors
+		local s = job.estimatedSeconds
+		eq(job.pay, r5(125 * s / 60), `{id}: pay from its time`)
+		eq(job.xp, r5(70 * (s + 25) / 60), `{id}: XP from its time`)
+		eq(job.skills.Logistics, r5(50 * s / 60), `{id}: Logistics from its time`)
+		eq(MessageTexts.FAMILY[id], "Delivery", `{id}: a delivery's messages`)
+		local owners = 0
+		for _, npc in NPCs do
+			if table.find(npc.jobs, id) then
+				owners += 1
+			end
+		end
+		eq(owners, 1, `{id}: one customer`)
+		eq(table.find(NPCs[npcId].jobs, id) ~= nil and NPCs[npcId].needs[id] ~= nil, true, `{id}: {npcId}'s`)
+		-- one Standard package, three out at once
+		eq(order.carry == "HartwellBox" or order.carry == "DocumentBox", true, `{id}: a box`)
+		eq(order.slots, 3, `{id}: three orders out at once`)
+		eq(order.at[1] == AT[from][1] and order.at[3] == AT[from][2], true, `{id}: picked up at {from}`)
+		eq(#order.drops, 1, `{id}: one destination`)
+		local drop = order.drops[1]
+		if to == "MapleMarket" then
+			eq(drop.counter, Groceries.COUNTER, `{id}: Maple Market's counter`)
+		elseif to == "CommunityCenter" then
+			eq(drop.counter and drop.counter[1], "CommunityCenter", `{id}: the Community Center's lobby`)
+		else
+			eq(drop.at[1] == AT[to][1] and drop.at[3] == AT[to][2], true, `{id}: delivered to {to}`)
+		end
+	end
+end)
+
 test("messages 7.4: every job can be thanked, every customer introduces themselves", function()
 	for id, job in Jobs do
 		if type(job) == "table" and job.id == id then
@@ -16107,6 +16185,108 @@ test("Closed work areas: every job's boxes sound, and its area opens on every en
 	local zone = fs.readFile("src/server/Services/WorkZoneService.luau")
 	eq(string.find(zone, "PlayerRemoving", 1, true) ~= nil, true, "and if the owner leaves, as a backstop")
 end)
+
+-- The Achievements tab, a medal's page and a player's card (Julie approved the look, 2026-12-22) --
+do
+	local MedalView = require("../src/shared/Util/MedalView")
+	local DISTRICTS = MedalView.districtNames(Districts)
+	local LIST, CATEGORIES = Achievements.LIST, Achievements.CATEGORIES
+	-- 8 medals earned December 12 to 18; the example player of the approved pictures
+	local function day(n)
+		return 1765500000 + n * 86400
+	end
+	local OWNED = {
+		RunFirstSteps = { at = day(0) },
+		CommunityRunningMates = { at = day(1) },
+		CommunityRegular = { at = day(1) },
+		RunNeighborhoodRunner = { at = day(2) },
+		CareerSkilled = { at = day(3) },
+		MaplewoodProfessional = { at = day(4), backfilled = true },
+		RunDedicatedRunner = { at = day(5) },
+		CareerCertified = { at = day(6) },
+	}
+	local STATS = { RunningClubRuns = 21, EveningSocials = 4 }
+	local function ids(list)
+		local out = {}
+		for _, a in list do
+			table.insert(out, a.id)
+		end
+		return table.concat(out, ",")
+	end
+
+	test("achievements tab: the count, metals, newest and closest medals", function()
+		local m = MedalView.metals(LIST, OWNED)
+		eq(m.Bronze + m.Silver + m.Gold + m.Elite, 8, "all eight counted")
+		eq(MedalView.newest(LIST, OWNED).id, "CareerCertified", "the latest date")
+		eq(MedalView.newest(LIST, {}), nil, "none yet")
+		local close = MedalView.closest(LIST, OWNED, STATS)
+		eq(close[1].id, "CommunityGoodNeighbor", "4 of 5 comes before 21 of 30")
+		eq(close[2].id, "RunMaplewoodAthlete", "then 21 of 30")
+		eq(close[3].id, "RunClubChampion", "then 21 of 50")
+		eq(#close, 3, "at most three")
+		eq(#MedalView.closest(LIST, {}, {}), 0, "only medals already started")
+		local p = MedalView.progress(Achievements.byId.CommunityGoodNeighbor, STATS)
+		eq(p.current, 4)
+		eq(p.left, 1)
+		eq(MedalView.progress(Achievements.byId.RunFirstSteps, { RunningClubRuns = 9 }).text, "1 of 1 run", "capped, one of it")
+		eq(MedalView.moreText(Achievements.byId.RunMaplewoodAthlete, MedalView.progress(Achievements.byId.RunMaplewoodAthlete, STATS)), "9 more runs")
+	end)
+
+	test("achievements tab: every medal shows once, under its heading, whatever Show picks", function()
+		local seen, total = {}, 0
+		for _, s in MedalView.sections(LIST, OWNED, CATEGORIES, "All", DISTRICTS) do
+			eq(#s.medals, s.count, `{s.title}: all of them`)
+			for _, a in s.medals do
+				assert(not seen[a.id], `{a.id} twice`)
+				seen[a.id] = true
+				total += 1
+			end
+		end
+		eq(total, #LIST, "none left out")
+		eq(MedalView.sections(LIST, OWNED, CATEGORIES, nil, DISTRICTS)[1].title, "Districts", "a district's medal")
+		-- the menu's numbers are what each choice shows; no empty kind
+		for _, k in MedalView.kinds(LIST, OWNED, CATEGORIES) do
+			local n = 0
+			for _, s in MedalView.sections(LIST, OWNED, CATEGORIES, k.id, DISTRICTS) do
+				n += #s.medals
+			end
+			eq(n, k.count, `Show: {k.name}`)
+			assert(n > 0, `{k.name} is empty`)
+		end
+		local all = {}
+		for _, a in LIST do
+			all[a.id] = { at = 1 }
+		end
+		for _, k in MedalView.kinds(LIST, all, CATEGORIES) do
+			assert(k.id ~= "NotEarned", "nothing left to earn: no such choice")
+		end
+		eq(MedalView.kindName(MedalView.kinds(LIST, OWNED, CATEGORIES), "Gone"), "All", "an unknown choice")
+	end)
+
+	test("achievements: a medal's kind, set and next one", function()
+		local runner = Achievements.byId.RunDedicatedRunner
+		eq(MedalView.kindLine(runner, CATEGORIES, DISTRICTS), "Running Club · Fitness")
+		eq(MedalView.kindLine(Achievements.byId.MaplewoodProfessional, CATEGORIES, DISTRICTS), `{Achievements.byId.MaplewoodProfessional.group} · Districts`)
+		local set = MedalView.setOf(runner, LIST, DISTRICTS)
+		eq(#set, 7, "the seven Running Club medals")
+		eq(MedalView.nextIn(set, OWNED).id, "RunMaplewoodAthlete")
+		eq(MedalView.metalName(Achievements.byId.RunEliteAthlete, Achievements.RARITIES), "PLATINUM")
+	end)
+
+	test("achievements: a player's card shows their picks, or their three best", function()
+		-- until they pick: rarest first, then newest
+		eq(table.concat(MedalView.shown(nil, LIST, OWNED), ","), "CareerCertified,MaplewoodProfessional,RunDedicatedRunner")
+		eq(table.concat(MedalView.shown({}, LIST, OWNED), ","), "CareerCertified,MaplewoodProfessional,RunDedicatedRunner")
+		eq(table.concat(MedalView.shown({ "RunFirstSteps" }, LIST, OWNED), ","), "RunFirstSteps", "one pick isn't padded")
+		-- the server keeps only medals they own, each once, three at most
+		eq(
+			table.concat(MedalView.cleanPicks({ "RunFirstSteps", "Nope", 7, "RunFirstSteps", "RunEliteAthlete", "CareerSkilled", "CommunityRegular", "CareerCertified" }, LIST, OWNED), ","),
+			"RunFirstSteps,CareerSkilled,CommunityRegular"
+		)
+		eq(#MedalView.cleanPicks("x", LIST, OWNED), 0, "not a list")
+		eq(#MedalView.shown({ "RunEliteAthlete" }, LIST, {}), 0, "no medals, nothing to show")
+	end)
+end
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
