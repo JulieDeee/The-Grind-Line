@@ -1542,12 +1542,15 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		local step = w.stepOf[i] and def.steps[w.stepOf[i]]
 		if typeof(spot) == "Vector3" and step then
 			-- Spots on the car's paint or a window's glass stay where they are; the rest sit on the
-			-- ground.
+			-- ground. (Level 12, 2026-12-23) So do a layout's marks: each has its own height (the
+			-- lawn, or event serving's plates on the cocktail tables' tops, which don't collide, so the
+			-- ground below them is the grass).
 			w.spots[i] = if step.surface == "Car"
 					or step.surface == "Window"
 					or step.surface == "Room"
 					or step.surface == "Furniture"
 					or step.surface == "Fence"
+					or step.surface == "Layout"
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]

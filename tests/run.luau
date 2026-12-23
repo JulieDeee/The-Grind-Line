@@ -1428,6 +1428,27 @@ test("Level 12's six: measured in Studio and priced by the framework, offered at
 	)
 	eq(js:find("then site.layoutAt", 1, true) ~= nil, true, "then the lawn")
 	eq(js:find("layoutAt = Vector3.new(x, layout.y, z)", 1, true) ~= nil, true, "the lawn's middle")
+	-- (2026-12-23) the plates' marks show on the cocktail tables' tops, not on the grass under them:
+	-- the client keeps a layout mark's own height (the tables don't collide, so the ground below is
+	-- the lawn)
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	local keeps = 'or step.surface == "Fence"\n\t\t\t\t\tor step.surface == "Layout"\n\t\t\t\tthen spot'
+	eq(wc:find(keeps, 1, true) ~= nil, true, "a layout's marks keep their height")
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local serving
+	for _, site in WorkSites.LIST do
+		if site.jobId == "EventServing" then
+			serving = site
+		end
+	end
+	local plates = 0
+	for _, mark in serving.layout.marks do
+		if mark.item == "ServingPlate" then
+			plates += 1
+			eq(mark.y, WorkSites.COCKTAIL_TOP, "a plate's mark is on its table's top")
+		end
+	end
+	eq(plates, 20, "serving's 20 plates")
 end)
 test("Level 11: Westbridge's welcome, then one introduction at a time; a missed call blocks none", function()
 	local f = MessagesConfig.FREQUENCY
