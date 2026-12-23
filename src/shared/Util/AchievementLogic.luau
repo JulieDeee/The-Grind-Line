@@ -171,6 +171,12 @@ function AchievementLogic.unlock(
 	return new
 end
 
+-- A count with commas: "1,000" (the medals' descriptions write it so).
+local function commas(n: number): string
+	local s = string.reverse((string.gsub(string.reverse(tostring(count(n))), "(%d%d%d)", "%1,")))
+	return if string.sub(s, 1, 1) == "," then string.sub(s, 2) else s
+end
+
 -- Progress toward one achievement.
 function AchievementLogic.progress(a: AchievementLike, stats: { [string]: number }): Progress
 	local target = a.requirement.count
@@ -180,7 +186,7 @@ function AchievementLogic.progress(a: AchievementLike, stats: { [string]: number
 		current = current,
 		target = target,
 		fraction = if target > 0 then current / target else 1,
-		text = `{current} / {target} {units}`,
+		text = `{commas(current)} / {commas(target)} {units}`,
 		left = target - current,
 	}
 end

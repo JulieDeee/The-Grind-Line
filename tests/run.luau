@@ -10679,6 +10679,21 @@ test("work medals (Julie, 2026-12-23): six on saved counts, past work counted, r
 	eq(AchievementLogic.progress(Achievements.byId.WorkPerfectionist, stats).text, "12 / 100 Perfect jobs")
 	eq(AchievementLogic.progress(Achievements.byId.WorkSpecialDelivery, stats).text, "140 / 500 packages")
 	eq(AchievementLogic.progress(Achievements.byId.WorkGoalGetter, stats).text, "3 / 10 weeks", "weeks")
+	-- (Executive Development) "1,000" with its comma, as the description writes it
+	local legend = Achievements.byId.WorkGrindLegend
+	eq(AchievementLogic.progress(legend, stats).text, "37 / 1,000 jobs", "the server's line")
+	local MedalView = require("../src/shared/Util/MedalView")
+	eq(MedalView.progress(legend, stats).text, "37 of 1,000 jobs", "the phone's line")
+	eq(MedalView.moreText(legend, MedalView.progress(legend, stats)), "963 more jobs", "what's left")
+	eq(MedalView.moreText(legend, MedalView.progress(legend, {})), "1,000 more jobs", "none yet")
+	eq(MedalView.progress(legend, { JobsFinished = 1200 }).text, "1,000 of 1,000 jobs", "capped")
+	local rows = { { 0, "0" }, { 999, "999" }, { 1000, "1,000" }, { 1234567, "1,234,567" } }
+	for _, row in rows do
+		eq(MedalView.number(row[1]), row[2], `{row[1]}`)
+	end
+	local view = fs.readFile("src/client/Phone/AchievementsView.luau")
+	eq(view:find("<b>{p.current} of {p.target}", 1, true), nil, "the tab's lines use them too")
+	eq(view:find("tostring(p.current)", 1, true), nil, "and the medal's page")
 	-- the server: after a job, after a finished week, and on joining with one notice
 	local service = fs.readFile("src/server/Services/AchievementService.luau")
 	local afterJob = service:find("local read = AchievementLogic.STATS[a.requirement.stat]", 1, true)

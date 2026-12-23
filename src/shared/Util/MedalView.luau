@@ -67,6 +67,12 @@ local function whole(n: unknown): number
 	return math.max(0, math.floor(n))
 end
 
+-- (Work medals, Executive Development 2026-12-23) A count as the medals write it: "1,000".
+function MedalView.number(n: unknown): string
+	local s = string.reverse((string.gsub(string.reverse(tostring(whole(n))), "(%d%d%d)", "%1,")))
+	return if string.sub(s, 1, 1) == "," then string.sub(s, 2) else s
+end
+
 local function isOwned(owned: { [string]: any }?, id: string): boolean
 	return owned ~= nil and owned[id] ~= nil
 end
@@ -95,14 +101,14 @@ function MedalView.progress(a: MedalLike, stats: { [string]: number }?): Progres
 		target = target,
 		fraction = if target > 0 then current / target else 1,
 		left = target - current,
-		text = `{current} of {target} {units}`,
+		text = `{MedalView.number(current)} of {MedalView.number(target)} {units}`,
 	}
 end
 
 -- "9 more runs", "1 more Social".
 function MedalView.moreText(a: MedalLike, p: Progress): string
 	local units = if p.left == 1 then a.requirement.unit else a.requirement.units
-	return `{p.left} more {units}`
+	return `{MedalView.number(p.left)} more {units}`
 end
 
 -- The medals not yet earned that the player is closest to: the biggest share done first, then the
