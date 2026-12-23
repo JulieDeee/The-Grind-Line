@@ -219,8 +219,26 @@ turns has run as planned:
 - **R-QA2:** QA's turn, after Residential's, so it walks the stairs that get copied. The routes are
   read again against today's rooms (section 4, part B) first. The views' phone-size framing joins
   it, on the same two emulators.
-- **R-QA4:** waits for the furniture in townhome 1 and flat A2, final pieces or same-size stand-ins
-  (2.5). It goes to Executive Development, as it can hold the townhomes.
+- **R-QA4 (2.5) joins R-QA2's Play** (agreed with Residential, 2026-12-23), so it doesn't wait for
+  the interior to be built:
+  - the approved Modern Comfort pieces go on Interior Design's checked spots, in the Play only, as
+    in Residential's furnished pictures 35–52 (the spots: Residential's 12ac plan sheets, with
+    Interior Design's corrections in SWAPPABLE_INTERIOR_STANDARD.md, "The re-plans' spots");
+  - same-size blocks stand in for the four approved catalog additions not built yet: the wardrobes,
+    the chest of drawers, the dressing table and the table for four (sizes in the standard's
+    section 5);
+  - once Interior Design's interior is drawn on the owner's screen, QA walks 2.5 again in a short
+    Play.
+- **2.6 needs no two-player session:**
+  - The players pass through each other (Julie's decision of 2026-12-12), so another real player
+    blocks nobody.
+  - A second character in the players' collision group, in the Play, gives the same collisions and
+    the same camera near a character.
+  - The test entry changes only the screen of the player who taps it. That was checked in 12t and
+    12z: nothing replicates.
+  - So Studio covers 2.6, and Julie isn't needed for it.
+- **Nothing in sections 2 and 3 is left for Julie.** Her phone check (section 4) has passed, and the
+  rest runs in Studio.
 
 **Reported:**
 - each turn's results go to Executive Development and Residential, in QA's notes and here;
