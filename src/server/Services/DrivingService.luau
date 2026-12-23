@@ -34,6 +34,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local CollisionService = require(script.Parent.CollisionService)
 local MovementService = require(script.Parent.MovementService)
 local VehicleService = require(script.Parent.VehicleService)
+local WorkBarrierService = require(script.Parent.WorkBarrierService)
 
 local DrivingService = {}
 
@@ -117,8 +118,23 @@ local function flatLook(cf: CFrame): Vector3
 	return if look.Magnitude > 1e-3 then look.Unit else Vector3.new(0, 0, -1)
 end
 
--- Would the vehicle's collision boxes fit at `pivot` without touching anything solid?
-local function fits(ride: Ride, pivot: CFrame): boolean
+-- The vehicle's solid boxes, standing at `pivot` (where it is, without one).
+local function bodies(ride: Ride, pivot: CFrame?)
+	local current = ride.model:GetPivot()
+	local list = {}
+	for _, box in ride.colliders do
+		local cf = if pivot then pivot * current:ToObjectSpace(box.CFrame) else box.CFrame
+		table.insert(list, WorkBarrierService.body(cf, box.Size))
+	end
+	return list
+end
+
+-- Would the vehicle's collision boxes fit at `pivot` without touching anything solid? Never in a
+-- closed work area, unless `closed` says that's allowed (it was in there already).
+local function fits(ride: Ride, pivot: CFrame, closed: boolean?): boolean
+	if not closed and WorkBarrierService.blocks(bodies(ride, pivot)) then
+		return false
+	end
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignoring(ride.model)
@@ -415,6 +431,16 @@ function DrivingService.reset(ride: Ride, why: string?): boolean
 		place(ride, ride.safe)
 		print(`[Driving] {ride.owner.Name}'s {ride.id} back to its last safe spot ({why or "asked"})`)
 		return true
+	end
+	-- in the middle of a work area that closed round it: upright where it is, and it drives out
+	if WorkBarrierService.blocks(bodies(ride)) then
+		local hit = groundAt(ride.model, here, 10, 30)
+		local cf, step = levelAt(ride, if hit then hit.Position else here, look)
+		if hit and step <= MAX_STEP and fits(ride, cf, true) then
+			place(ride, cf)
+			print(`[Driving] {ride.owner.Name}'s {ride.id} reset inside a closed work area ({why or "asked"})`)
+			return true
+		end
 	end
 	return false
 end
@@ -887,6 +913,32 @@ function DrivingService.Init()
 end
 
 function DrivingService.Start()
+	-- (closed work areas) every vehicle out, parked or driven
+	WorkBarrierService.addSource(function()
+		local list = {}
+		for model, ride in rides do
+			if model.Parent then
+				local driver = ride.driver
+				table.insert(list, {
+					key = model :: Instance,
+					bodies = bodies(ride),
+					setPass = function(passing: boolean)
+						for _, box in ride.colliders do
+							box.CollisionGroup = if passing
+								then CollisionService.VEHICLES_LEAVING
+								else CollisionService.VEHICLES
+						end
+					end,
+					tell = if driver
+						then function(text: string)
+							notice(driver, text)
+						end
+						else nil,
+				})
+			end
+		end
+		return list
+	end)
 	-- lamps and the horn change often; getting out, resetting and answering have their own allowance
 	local looks = RateLimiter.new(24, 12)
 	local asks = RateLimiter.new(6, 2)

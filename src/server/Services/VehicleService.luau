@@ -37,6 +37,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local VehicleRules = require(ReplicatedStorage.Shared.Util.VehicleRules)
 local CargoService = require(script.Parent.CargoService)
+local CollisionService = require(script.Parent.CollisionService)
 local EventService = require(script.Parent.EventService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
@@ -44,6 +45,7 @@ local MovementService = require(script.Parent.MovementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local PropService = require(script.Parent.PropService)
 local ProgressionService = require(script.Parent.ProgressionService)
+local WorkBarrierService = require(script.Parent.WorkBarrierService)
 
 local VehicleService = {}
 
@@ -310,6 +312,7 @@ local function probe(
 		~= nil
 	spot.doorDistance = nearestDoor(ground)
 	spot.inWorkArea = JobService.inWorkArea(ground, PARK.workClearance)
+		or WorkBarrierService.contains(ground, PARK.workClearance)
 	if feet then
 		spot.step = ground.Y - feet
 	end
@@ -538,6 +541,9 @@ local function release(player: Player, s: State)
 	s.jump = nil
 	s.hip = nil
 	s.riding = false
+	if player.Character then
+		CollisionService.setRiding(player.Character, false)
+	end
 	player:SetAttribute("Riding", nil) -- (the client holds back a route's hand-over while riding)
 	MovementService.setVehicleSpeed(player, nil)
 end
@@ -738,6 +744,9 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	s.model = body
 	s.vehicleId = vehicle.id
 	s.riding = true
+	if player.Character then
+		CollisionService.setRiding(player.Character, true) -- (a closed work area stops a rider)
+	end
 	s.jump = { usePower = humanoid.UseJumpPower, power = humanoid.JumpPower, height = humanoid.JumpHeight }
 	if not vehicle.canJump then
 		humanoid.JumpPower = 0
@@ -778,6 +787,11 @@ function VehicleService.ride(player: Player, asked: unknown): (boolean, string?)
 		and (centerOf(s.model) - root.Position).Magnitude <= PARK.reach
 	if not near and not outdoors(player) then
 		return false, VehicleRules.message("Indoors")
+	end
+	-- (closed work areas) walked in on foot: no getting on in there. A rider caught inside as it
+	-- closed keeps riding, and is let out (WorkBarrierService).
+	if root and WorkBarrierService.contains(root.Position) then
+		return false, VehicleRules.message("WorkArea")
 	end
 	if not mount(player, s, vehicle) then
 		return false, VehicleRules.message("NoSpot")
@@ -896,6 +910,27 @@ function VehicleService.Start()
 	JobService.setVehicleCheck(function(player: Player)
 		local s = states[player]
 		return s ~= nil and s.riding, s ~= nil and s.model ~= nil
+	end)
+	-- (closed work areas) every rider: their own body is what the barrier stops
+	WorkBarrierService.addSource(function()
+		local list = {}
+		for player, s in states do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if s.riding and character and root and root:IsA("BasePart") then
+				table.insert(list, {
+					key = character :: Instance,
+					bodies = { WorkBarrierService.body(root.CFrame, root.Size) },
+					setPass = function(passing: boolean)
+						CollisionService.setRiding(character, not passing and stateOf(player).riding)
+					end,
+					tell = function(text: string)
+						send(player, text)
+					end,
+				})
+			end
+		end
+		return list
 	end)
 	JobService.onLoad(function(player: Player, props: { string })
 		loads[player] = if #props > 0 then props else nil

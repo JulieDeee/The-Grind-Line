@@ -150,6 +150,7 @@ local MESSAGES: { [string]: string } = {
 	Loaded = "Deliver your packages first",
 	NoSpot = "No room here: try a more open spot",
 	Seated = "Get out of the vehicle first",
+	WorkArea = "Workers present: get on outside the work area",
 }
 
 function VehicleRules.message(reason: string?): string

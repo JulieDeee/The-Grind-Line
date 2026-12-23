@@ -7,6 +7,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 
 local SERVICE_ORDER = {
 	"CollisionService", -- (first: ResidentService turns its group off against every group made before it)
+	"WorkBarrierService", -- (closed work areas: requires only CollisionService; VehicleService and DrivingService tell it who's out)
 	"GrassService",
 	"PropService",
 	"PlayerDataService",
