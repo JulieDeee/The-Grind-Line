@@ -790,15 +790,16 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	local jss = fs.readFile("src/server/Services/JobService.luau")
 	eq(jss:find("setOutPiece(job, index)", 1, true) ~= nil, true, "the server sets each piece down")
 	eq(jss:find("if job.setupItems and not finished then\n\t\tclearSetOut(job.siteId)", 1, true) ~= nil, true, "an unfinished setup leaves nothing")
-	-- the amounts in docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 2 (provisional until the playtest)
+	-- the amounts in docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 2; (2026-12-23) the five Julie
+	-- approved at the framework's pay, at their measured times
 	local PAY = {
 		MarketRestock = 315,
 		DryGoodsRun = 315,
-		KitchenSupply = 190,
-		CateringDrop = 315,
-		HartwellRestock = 315,
-		GarmentCollection = 315,
-		LinenDelivery = 315,
+		KitchenSupply = 125,
+		CateringDrop = 250,
+		HartwellRestock = 250,
+		GarmentCollection = 155,
+		LinenDelivery = 125,
 		ShopParcels = 315,
 		TownHallDocuments = 250,
 		StorefrontWindows = 315,
@@ -822,7 +823,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	-- XP is each job's own number, never worked out from pay: since 2026-12-20 the framework's
 	-- (Julie's approvals; tools/pay-xp/framework), 70 a minute counting 25 s for the call
 	local XP = {
-		MarketRestock = 205, KitchenSupply = 135, GarmentCollection = 205, TownHallDocuments = 170,
+		MarketRestock = 205, KitchenSupply = 110, GarmentCollection = 130, TownHallDocuments = 170,
 		WarehouseSweep = 170, ForecourtWash = 240,
 	}
 	for jobId, xp in XP do
@@ -1593,7 +1594,7 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 	-- Pickup" = back with the empties, "to Drop" = the rest of the order to the same drop
 	local PLAN = {
 		MarketRestock = { 5, "Pickup", "Drop", 4 }, -- (Maple Market's nine places)
-		DryGoodsRun = { 3, "Pickup", "Drop", 3 },
+		DryGoodsRun = { 5, "Pickup", "Drop", 4 }, -- (5 + 4, to reach its 150)
 		KitchenSupply = { 3, "Pickup", "Drop", 3 },
 		CateringDrop = { 3, "Pickup", "Drop", 3, "Pickup" },
 		HartwellRestock = { 4, "Pickup" },
@@ -1678,9 +1679,77 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 		end
 		eq(on, true, `the bandstand's place at {m.z}: on a buffet table's top`)
 	end
-	-- the four keep their approved pay and XP
+	-- (World, 2026-12-23) Star Laundry's four bags hang on its second garment rail, set out while the
+	-- job is on: World's hang points (Hang1..Hang4, 1.8 apart on the rail's top at 8.15)
+	local rail = Groceries.STORE_PROPS["Star Laundry's counter"]
+	eq(#rail == 1 and rail[1].asset == "LaundryGarmentRail", true, "Star Laundry: the garment rail")
+	local r = rail[1]
+	eq(r.x == -267 and r.y == 0.8 and r.z == -505 and r.facing == 90, true, "on World's spot")
+	local hangs = Groceries.STORES["Star Laundry's counter"]
+	local bags = 0
+	for _, step in Jobs.GarmentCollection.steps do
+		bags += step.putAway or 0
+	end
+	eq(#hangs, bags, "a hang point for every bag")
+	for k, m in hangs do
+		local z = -507.7 + 1.8 * (k - 1)
+		local at = m.x == -267 and m.y == 8.15 and math.abs(m.z - z) < 1e-6
+		eq(m.hang == true and at, true, `hang point {k}`)
+	end
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	local hung = js:find("if hang then 0.03 - half else half", 1, true) ~= nil
+	eq(hung, true, "a bag on the rail hangs from its handles")
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	local reach = wc:find("elseif step.putAway then\n\t\t\t\tbelow, above = 4, 8", 1, true) ~= nil
+	eq(reach and 8.15 - 0.85 < 8, true, "the client reaches the rail's top from the floor")
+	-- the four keep their approved pay; (Executive Development, 2026-12-23) their XP is the
+	-- framework's for their measured times, 10% more for the added work's steps
 	for _, id in { "MarketRestock", "DryGoodsRun", "ShopParcels" } do
-		eq(Jobs[id].pay == 315 and Jobs[id].xp == 205, true, `{id}: $315 and 205 XP, as approved`)
+		local t = Jobs[id].estimatedSeconds
+		eq(Jobs[id].pay, 315, `{id}: $315, as approved`)
+		local xp = math.floor(70 * (t + 25) / 60 * 1.1 / 5 + 0.5) * 5
+		eq(Jobs[id].xp, xp, `{id}: the framework's XP for {t} s`)
+	end
+	eq(Jobs.DryGoodsRun.xp == 225 and Jobs.ShopParcels.xp == 225, true, "Dry Goods and Shop Parcels: 225 XP")
+	-- (Executive Development, 2026-12-23) never both versions of one route: once the bigger Level 12
+	-- job can ring for a player, its Level 11 version stops ringing for them
+	eq(Jobs.ProduceOrder.outgrownBy, "MarketRestock", "Fresh Produce Order grows into Market Restock")
+	eq(Jobs.KitchenIngredients.outgrownBy, "KitchenSupply", "Kitchen Ingredients grows into Kitchen Supply")
+	for id, job in Jobs do
+		if type(job) == "table" and job.outgrownBy then
+			local bigger = Jobs[job.outgrownBy]
+			local later = bigger ~= nil and bigger.unlockLevel > job.unlockLevel
+			eq(later, true, `{id}: its bigger version comes later`)
+			eq(bigger and bigger.outgrownBy, nil, `{id}: its bigger version isn't outgrown itself`)
+		end
+	end
+	local produce = Jobs.ProduceOrder
+	eq(Calls.outgrown(produce, { MarketRestock = true }), true, "Market Restock rings: no Produce Order")
+	eq(Calls.outgrown(produce, { KitchenSupply = true }), false, "only its own bigger version counts")
+	eq(Calls.outgrown(produce, {}), false, "with no Market Restock, Produce Order rings")
+	eq(Calls.outgrown(Jobs.MarketRestock, { MarketRestock = true }), false, "the bigger job itself rings")
+	local css = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	local leftOut = css:find("and not Calls.outgrown(job, open)", 1, true) ~= nil
+	eq(leftOut, true, "offersFor leaves an outgrown job out")
+	leftOut = css:find("if Calls.outgrown(Jobs[jobId], out) then", 1, true) ~= nil
+	eq(leftOut, true, "so does callableJobs")
+	eq(Jobs.MarketRestock.estimatedSeconds, 135, "Market Restock: its measured 135 s (nine places cap it)")
+	-- (2026-12-23) the five at the framework's pay for their measured times: $125 a minute; XP 70 a
+	-- minute counting 25 s for the call, 10% more for their steps; the main skill 50 a minute
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local five = { "KitchenSupply", "CateringDrop", "HartwellRestock", "GarmentCollection", "LinenDelivery" }
+	for _, id in five do
+		local job = Jobs[id]
+		local t = job.estimatedSeconds
+		eq(job.pay, r5(125 * t / 60), `{id}: the framework's pay for {t} s`)
+		eq(job.xp, r5(70 * (t + 25) / 60 * 1.1), `{id}: the framework's XP for {t} s`)
+		local main = 0
+		for _, amount in job.skills do
+			main = math.max(main, amount)
+		end
+		eq(main, r5(50 * t / 60), `{id}: its main skill for {t} s`)
 	end
 	eq(
 		Jobs.EventSetup.pay == 500 and Jobs.EventSetup.xp == 340,
@@ -5995,7 +6064,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		looks[name] = { base = base, tier = tonumber(tier) :: number }
 		count += 1
 	end
-	eq(count, 29, "15 Standard looks and 14 Pro looks")
+	eq(count, 31, "15 Standard looks and 16 Pro looks")
 	for name, look in looks do
 		local suffix = if look.tier == 1 then "Std" else "Pro"
 		eq(name, look.base .. suffix, `{name} is named for its tool and tier`)
@@ -14134,6 +14203,59 @@ do
 	local Store = require("../src/client/Phone/Store")
 	local Notices = require("../src/client/Phone/Notices")
 
+	test("a new medal's notice: under the HUD's column, beside it while the steering is there", function()
+		-- the iPhone 7 held sideways, in Studio (2026-12-23): cash, level, stars, Ride
+		local pills = {
+			{ x = 12, y = 9, w = 96, h = 31 },
+			{ x = 12, y = 46, w = 172, h = 36 },
+			{ x = 12, y = 88, w = 61, h = 32 },
+			{ x = 12, y = 125, w = 69, h = 45 },
+		}
+		local x, y = Notices.medalSpot(12, 9, pills, 48, nil)
+		eq(`{x},{y}`, "12,182", "on foot: under Ride")
+		x, y = Notices.medalSpot(12, 9, pills, 48, 196)
+		eq(`{x},{y}`, "89,122", "at the wheel: beside Ride, above the steering")
+		table.remove(pills)
+		x, y = Notices.medalSpot(12, 9, pills, 48, 196)
+		eq(`{x},{y}`, "12,132", "no bike yet: there's room under the stars")
+		x, y = Notices.medalSpot(12, 9, pills, 48, 500)
+		eq(`{x},{y}`, "12,132", "a bigger screen: as before")
+		-- with the small phone up, "Bigger phone" is under Ride: the notice waits for it to go
+		local bigger = { x = 88, y = 212, w = 138, h = 44 }
+		eq(Notices.meets({ x = 12, y = 182, w = 238, h = 48 }, bigger), true, "covered with a bike")
+		eq(Notices.meets({ x = 12, y = 132, w = 238, h = 48 }, bigger), false, "clear without one")
+		eq(Notices.meets({ x = 12, y = 164, w = 238, h = 48 }, bigger), false, "touching isn't covering")
+		local src = require("@lune/fs").readFile("src/client/Controllers/AchievementController.luau")
+		eq(src:find("if #queue > 0 and phoneInTheWay() then", 1, true) ~= nil, true, "asked before each notice")
+		eq(src:find('phone:GetAttribute("FullScreen") == true', 1, true) ~= nil, true, "the full-screen phone as before")
+	end)
+
+	test("no text uses a character the game's font hasn't got (it shows a crooked square)", function()
+		-- (seen in Studio in Builder Sans, 2026-12-23)
+		local fs = require("@lune/fs")
+		local found = {}
+		local function look(dir)
+			for _, name in fs.readDir(dir) do
+				local path = `{dir}/{name}`
+				if fs.isDir(path) then
+					look(path)
+				else
+					for i, line in fs.readFile(path):split("\n") do
+						local code = line:match("^(.-)%s*%-%-[^\"]*$") or line
+						for _, bad in { "▾", "▴", "▸", "✕" } do
+							if code:find(bad, 1, true) then
+								table.insert(found, `{path}:{i} {bad}`)
+							end
+						end
+					end
+				end
+			end
+		end
+		look("src/client")
+		look("src/shared") -- (Gameplay, 2026-12-23) Config/Jobs' step labels show in the HUD too
+		eq(table.concat(found, "\n"), "", "use a drawn icon, or › and ×")
+	end)
+
 	test("phone kit: text sizes match PhoneLayout, Hero is 34, nothing under Min", function()
 		for name, size in PhoneLayout.TEXT do
 			eq(Tokens.TEXT[name].size, size, `{name} size`)
@@ -16297,7 +16419,8 @@ do
 		eq(find(menu, "All"):GetAttribute("Selected"), false)
 		tap(find(menu, "NotEarned"))
 		eq(shown, "NotEarned", "a choice")
-		eq(find(find(body, "Show"), "Label").Text:find("Show: Fitness", 1, true), 1, "the button says it")
+		eq(find(find(body, "Show"), "Label").Text, "Show: Fitness", "the button says it")
+		eq(find(find(body, "Show"), "Icon"):GetAttribute("Glyph"), "Up", "its arrow: open")
 		eq(#find(body, "Row"):GetChildren() - 1, 3, "three across (and the row's layout)")
 		eq(body:FindFirstChild("CareerSkilled", true), nil, "only that kind")
 		-- a new player: no newest, nothing close, every medal locked
@@ -16835,6 +16958,8 @@ do
 			eq(#find(body, "Steps"):GetChildren(), Fitness.MAX_LEVEL)
 			eq(body:FindFirstChild("JobPace") ~= nil, xp == 0, "a job with its own pace says so")
 			eq(find(find(body, MAPLE.id), "Xp").Text, Community.fitnessXpText(MAPLE), "what a run gives")
+			eq(find(body, MAPLE.id).AutomaticSize, roblox.Enum.AutomaticSize.Y, "a club's row is as tall as its words")
+			eq(find(body, WEST.id).Size.Y.Offset, 64, "one not open yet is a short line")
 			eq(find(find(body, "Medals"), "Got").Text, `3 of {#set} ›`)
 			tap(find(body, "SeeLevels"))
 			tap(find(body, MAPLE.id))
@@ -17264,9 +17389,9 @@ do
 			return a.LayoutOrder < b.LayoutOrder
 		end)
 		eq(today[1].Words:FindFirstChild("Name").Text, "Lawn Mowing", "what it was for")
-		eq(today[1].Words.Kind.Text, "Job · 2:16 PM", "its kind and the time")
+		eq(today[1].Words.Kind.Text, "Job · 2:16\u{00A0}PM", "its kind and the time (PM stays with it)")
 		eq(today[1].Amount.Text, "+$85", "money in has a plus")
-		eq(today[3].Words.Kind.Text, "Equipment purchase · 1:26 PM")
+		eq(today[3].Words.Kind.Text, "Equipment purchase · 1:26\u{00A0}PM")
 		eq(today[3].Amount.Text, "−$350", "money out has a minus")
 		assert(today[1].Amount.TextColor3 ~= today[3].Amount.TextColor3, "and only money in is green")
 		eq(today[1].Tile.Icon.Text, "🌿", "the job's own picture")
@@ -17313,8 +17438,8 @@ do
 		eq(WalletView.iconOf("Tip", "Mrs. Henderson", true, icons), "💵")
 		eq(WalletView.iconOf("Wallpaper Purchase", "Neon Skyline", false, icons), "🖼️")
 		eq(WalletView.iconOf("Furniture Purchase", "Sofa", false, icons), "🛒")
-		eq(WalletView.timeText(utc(1766448000)), "12:00 AM", "midnight")
-		eq(WalletView.timeText(utc(1766448000 + 12 * HOUR + 300)), "12:05 PM", "noon")
+		eq(WalletView.timeText(utc(1766448000)), "12:00\u{00A0}AM", "midnight")
+		eq(WalletView.timeText(utc(1766448000 + 12 * HOUR + 300)), "12:05\u{00A0}PM", "noon")
 		assert(WalletView.amountWidth("−$12,500") > WalletView.amountWidth("+$85"), "bigger amounts get more room")
 	end)
 
@@ -18310,6 +18435,20 @@ do
 		eq(names(p), "PhoneStudio")
 		eq(p.blocks()[1].Size.X.Scale, 1, "full width")
 		eq(p.blocks()[1].Art.Size.Y.Offset, 150, "and taller")
+		local art = p.blocks()[1].Art.Size
+		eq(`{art.X.Scale} {art.X.Offset}`, "1 0", "its photo as wide as the page")
+		-- on the biggest sideways phones it would be a thin strip: a shorter photo, its name beside it
+		local big = shopPhone(1, { width = 532 })
+		art = big.blocks()[1].Art.Size
+		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "0 345 150", "at most 2.3 times its height")
+		eq(big.blocks()[1].Names.Size.X.Offset, -357, "the name has the rest")
+		-- a small phone sideways keeps the full width, a little taller
+		art = shopPhone(1, { width = 376 }).blocks()[1].Art.Size
+		eq(`{art.X.Scale} {art.X.Offset} {art.Y.Offset}`, "1 0 164")
+		-- three across: a little taller only on the largest phones
+		for width, height in { [376] = 80, [532] = 80, [595] = 90 } do
+			eq(shopPhone(10, { width = width }).blocks()[1].Art.Size.Y.Offset, height, `{width}`)
+		end
 		eq(p.shown("Banner"), false, "nothing new to buy yet")
 		eq(p.find("More").Text.Text, "More categories appear here as you level up. The next opens at Level 2.")
 		eq(p.find("Note").Text, "Icon packs", "what's inside at this level (the wallpapers open at Level 2)")
@@ -18661,6 +18800,53 @@ do
 		eq(#p.sent, 0, "looking buys nothing")
 	end)
 
+	test("shopping: drawn again when the phone grows with it open (2026-12-23)", function()
+		local p = shopPhone(12)
+		p.appId = "Shopping"
+		local function rowOf(n: number): number
+			local count = 0
+			for _, d in p.blocks()[n].Parent:GetChildren() do
+				count += if d:IsA("TextButton") then 1 else 0
+			end
+			return count
+		end
+		eq(rowOf(1), 2, "two across")
+		p.app.refit()
+		eq(rowOf(1), 2, "the same width: nothing changes")
+		p.width = 500
+		p.app.refit()
+		eq(rowOf(1), 3, "three across on the bigger phone")
+		p.width = 248
+		p.appId = "Wallet"
+		p.app.refit()
+		eq(rowOf(1), 3, "another app is on: left alone")
+	end)
+
+	test("shopping: a lighter shelf behind clothes and accessories only (Fashion, 2026-12-23)", function()
+		local p = shopPhone(12)
+		local C = ShopTokens.COLORS
+		local function shelf(id)
+			local top = p.find(id).Shelf:FindFirstChildOfClass("UIGradient").Color.Keypoints[1].Value
+			return `{math.round(top.R * 255)},{math.round(top.G * 255)},{math.round(top.B * 255)}`
+		end
+		p.app.show("Clothing")
+		eq(shelf("ThreadsHoodie"), table.concat(C.WearLight, ","), "a hoodie")
+		-- no line across the picture: its straight foot goes on from the shelf's own light there
+		local whole = p.find("ThreadsHoodie").Shelf
+		local top, foot = whole:FindFirstChildOfClass("UIGradient").Color.Keypoints, whole.Foot
+		local at = 1 - foot.Size.Y.Offset / whole.Size.Y.Offset
+		local want = top[1].Value:Lerp(top[#top].Value, at)
+		local got = foot:FindFirstChildOfClass("UIGradient").Color.Keypoints
+		assert(math.abs(got[1].Value.R - want.R) < 0.01 and math.abs(got[1].Value.B - want.B) < 0.01, "the same light")
+		eq(got[#got].Value, top[#top].Value, "to the same dark")
+		p.app.show("Accessory")
+		eq(shelf("ThreadsBaseballCap"), table.concat(C.WearLight, ","), "a cap")
+		p.app.show("Equipment")
+		eq(shelf("ProGardeningKit"), table.concat(C.ShelfLight, ","), "a tool as before")
+		p.app.show("Vehicle")
+		eq(shelf("CruiserBicycle"), table.concat(C.ShelfLight, ","), "the bicycle as before")
+	end)
+
 	test("shopping: on charcoal, with Inventory and the Garage's pictures as they were", function()
 		local p = shopPhone(10)
 		local C = ShopTokens.COLORS
@@ -18671,8 +18857,12 @@ do
 		is(p.find("ProGardeningKit").BackgroundColor3, C.CardDark, "a dark card")
 		p.app.show(nil, "ProGardeningKit")
 		is(p.find("Card").BackgroundColor3, C.CardDark, "and on the product's page")
+		eq(p.find("Band").Position.X.Offset, 12, "the picture's stripe stops where the round corners start")
+		eq(p.find("Band").Size.X.Offset, -24, "at both ends")
 		local holder = roblox.Instance.new("Frame")
-		is(p.app.picture(holder, Items.get("ProGardeningKit"), roblox.UDim2.fromOffset(60, 60)).BackgroundColor3, { 233, 237, 242 }, "a light picture for the light apps")
+		local light = p.app.picture(holder, Items.get("ProGardeningKit"), roblox.UDim2.fromOffset(60, 60))
+		is(light.BackgroundColor3, { 233, 237, 242 }, "a light picture for the light apps")
+		eq(light.Band.Size, roblox.UDim2.new(1, 0, 0, 5), "with its stripe as it was")
 		p.appId = "Inventory"
 		p.own("ProGardeningKit")
 		p.render()
@@ -18747,6 +18937,31 @@ do
 		local look = phone:match("\npageLook = function%(%)(.-)\nend\n") or ""
 		assert(look:find("elseif rail then", 1, true) and look:find("ui.appIcon.Position = UDim2.fromOffset(54, 11)", 1, true), "a light app after a charcoal one gets its header back")
 		assert(look:find("if inShop() and state.h < 226 then", 1, true), "the shortest phone: the cash clears Smaller")
+		-- the icon's rule, worked through (setBack runs last, so it decides)
+		assert(not look:find("appIcon.Visible = false", 1, true), "one rule for the icon")
+		local rule = phone:match("\nlocal function setBack%(.-\n\tui%.appIcon%.Visible = ([^\n]+)\n") or ""
+		for _, case in
+			{
+				-- rail, named, in Shopping, phone's height, shown
+				{ true, false, true, 225, false },
+				{ true, false, true, 226, true },
+				{ true, false, false, 200, true },
+				{ false, true, true, 200, true },
+				{ false, false, true, 700, false },
+			}
+		do
+			local shown = require("@lune/luau").load("return " .. rule, {
+				environment = {
+					rail = case[1],
+					named = case[2],
+					inShop = function()
+						return case[3]
+					end,
+					state = { h = case[4] },
+				},
+			})()
+			eq(shown, case[5], `the header's icon: rail {case[1]}, Shopping {case[3]}, {case[4]} px tall`)
+		end
 		assert(not phone:find("icon.Text = if vibrate", 1, true), "the bell is drawn")
 		assert(phone:find("Glyphs.draw(walletKit, icon, if vibrate then \"Vibrate\" else \"Bell\", 15, ink)", 1, true), "bell or vibrate")
 		eq(Format.count(1204), "1,204")
@@ -18761,15 +18976,44 @@ do
 		end
 	end)
 
-	test("shopping: every category has its drawing's place, and new means what the player hasn't seen", function()
+	test("shopping: every category has its photo's place, all of them or none", function()
 		local ShopArt = require("../src/client/Phone/ShopArt")
 		for _, category in Items.SHOP_CATEGORIES do
 			assert(ShopArt[category.id], category.id)
 		end
-		assert(ShopArt.PhoneStudio and ShopArt.PhoneStudioWide, "Phone Studio's two")
+		assert(ShopArt.PhoneStudio, "and Phone Studio")
+		local photos, places = 0, 0
 		for id, art in ShopArt do
 			assert(art.image == "" or art.image:find("^rbxassetid://%d+$"), id)
+			places += 1
+			photos += if art.image == "" then 0 else 1
 		end
+		assert(photos == 0 or photos == places, "all the photos or none: the page never mixes them with emoji")
+	end)
+
+	test("shopping: a wide block shows its photo's middle, or lower when that would cut the products off", function()
+		local ShopArt = require("../src/client/Phone/ShopArt")
+		eq(ShopView.rows({ 1024, 683 }, 0.9, 130 / 88), nil, "upright: the whole height")
+		local top, rows = ShopView.rows({ 1000, 600 }, 0.7, 2)
+		eq(`{top} {rows}`, "50 500", "the middle")
+		top, rows = ShopView.rows({ 1000, 600 }, 0.95, 2)
+		eq(`{top} {rows}`, "70 500", "lower")
+		top, rows = ShopView.rows({ 1000, 600 }, 1, 2)
+		eq(`{top} {rows}`, "100 500", "never past the bottom")
+		-- three across on every sideways phone, and Phone Studio alone
+		for id, art in ShopArt do
+			for shape = 1.5, 2.4, 0.05 do
+				local from, tall = ShopView.rows(art.size, art.reach, shape)
+				if from and tall then
+					local height = art.size[2]
+					assert(from >= 0 and from + tall <= height, `{id} {shape}: inside the photo`)
+					assert(from + tall >= art.reach * height - 2, `{id} {shape}: its products are in it`)
+				end
+			end
+		end
+	end)
+
+	test("shopping: new means what the player hasn't seen", function()
 		local all = {}
 		for _, category in Items.SHOP_CATEGORIES do
 			for _, item in Items.shopList(category.id, 6) do

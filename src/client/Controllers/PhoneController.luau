@@ -852,7 +852,8 @@ local function setBack(label: string)
 	ui.backLabel.Text = if rail and label ~= "Home" then "Back" else label
 	local named = inShop() and label == "Home" and not rail
 	ui.backLabel.Visible = not named
-	ui.appIcon.Visible = rail or named
+	-- (T&L's review) under 226 px tall the rail has no room for Shopping's icon, name and cash
+	ui.appIcon.Visible = named or (rail and not (inShop() and state.h < 226))
 	ui.appTitle.Visible = rail or named
 end
 
@@ -886,9 +887,9 @@ pageLook = function()
 			ui.appTitle.Position = UDim2.fromOffset(10, 88 - up)
 			ui.cashPill.AnchorPoint = Vector2.zero
 			ui.cashPill.Position = UDim2.fromOffset(10, 109)
-			-- (T&L's review) under 226 px tall there's no room above "Smaller" for all three
+			-- (T&L's review) under 226 px tall there's no room above "Smaller" for all three: setBack
+			-- leaves the icon out
 			if inShop() and state.h < 226 then
-				ui.appIcon.Visible = false
 				ui.appTitle.Position = UDim2.fromOffset(10, 44)
 				ui.cashPill.Position = UDim2.fromOffset(10, 72)
 			end

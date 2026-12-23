@@ -490,12 +490,15 @@ local function eventRow(
 	kind: "Bell" | "Xp" | "Plain"
 ): any
 	local kit, E = deps.kit, deps.kit.env
-	local height = if m.locked then 64 elseif kind == "Xp" then 94 else 76
+	-- (with its XP it has three lines or, where a long name wraps, four: as tall as its words)
+	local grows = kind == "Xp" and not m.locked
+	local height = if grows then 0 elseif m.locked then 64 else 76
 	local row = kit.make("TextButton", {
 		Name = m.id,
 		AutoButtonColor = false,
 		BackgroundTransparency = 1,
 		Size = E.UDim2.new(1, 0, 0, height),
+		AutomaticSize = if grows then E.Enum.AutomaticSize.Y else E.Enum.AutomaticSize.None,
 		Text = "",
 		LayoutOrder = order,
 		Parent = parent,
@@ -510,12 +513,12 @@ local function eventRow(
 	local text = kit.make("Frame", {
 		Name = "Words",
 		BackgroundTransparency = 1,
-		AnchorPoint = E.Vector2.new(0, 0.5),
-		Position = E.UDim2.new(0, left, 0.5, 0),
+		AnchorPoint = E.Vector2.new(0, if grows then 0 else 0.5),
+		Position = if grows then E.UDim2.fromOffset(left, 0) else E.UDim2.new(0, left, 0.5, 0),
 		Size = E.UDim2.new(1, -left - right, 0, 0),
 		AutomaticSize = E.Enum.AutomaticSize.Y,
 		Parent = row,
-	}, { kit.list(2) })
+	}, { kit.list(2), if grows then kit.padding(10, 0) else nil })
 	kit.text("Title", {
 		Name = "Name",
 		Text = m.name,

@@ -138,6 +138,14 @@ function Calls.belowWindow(offerLevel: number, playerLevel: number): boolean
 	return Calls.WINDOW and offerLevel < playerLevel - Calls.LEVELS_BELOW
 end
 
+-- (Executive Development, 2026-12-23) A job with a bigger version at a later level (Jobs'
+-- `outgrownBy`: Fresh Produce Order and Market Restock, Kitchen Ingredients and Kitchen Supply) stops
+-- ringing once the bigger one can ring for the player, so nobody is offered both versions of one
+-- route. `open`: the jobs a customer would call this player about now (CallService.callableJobs).
+function Calls.outgrown(job: any, open: { [string]: boolean }): boolean
+	return type(job) == "table" and job.outgrownBy ~= nil and open[job.outgrownBy] == true
+end
+
 -- (Julie, 2026-12-19 late: "Provide a fallback when there are insufficient available assignments
 -- within the current six-level window" and "Preserve preferred-work functionality") The fallback:
 --   * too few: when the window has fewer than FALLBACK_MIN_JOBS different jobs free right now

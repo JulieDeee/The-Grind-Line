@@ -745,3 +745,142 @@ Neither is saved yet.
   - Worth a look, in case a player can get caught there too.
 
 **From QA, checkpoint 2 and 12ag can go in the next save.**
+
+## 13. Gameplay's Level 12 six (main 5c3bca0 + 0af431d), the two window jobs (main b4e0e00) and World's two cage gates: PASS, with serving's marks still to see
+
+**What they are:**
+- **Level 12's six:** the produce, parcel and linen rounds, the laundry collection, the event tear-down and serving at an event. Each is priced by the framework.
+- **The two short window jobs, now offered:** Mr. Ortiz's Warehouse Front Windows (60 s) and Mr. Hayes's Office Windows (30 s).
+- **World's two cage gates:** Westbridge Produce's van bay pickup cage and Sawyer Lumber's warehouse pickup cage, both made solid.
+
+None of it is saved yet.
+
+**Verified in code** (main b4e0e00):
+- **Tests:** 406 of 406 pass. **Lint:** `selene src` gives 0 errors.
+- **The framework tool** agrees with all six and both window jobs. Nothing is pending.
+- **QA's call simulator on b4e0e00:** 15 of 18 pass ([call-sim/RESULTS_B4E0E00.md](call-sim/RESULTS_B4E0E00.md)).
+  - The window jobs ring in 85.5% and 95.5% of fifty-call sessions.
+  - R1, R3 and R12 fail only for the count, as in section 12. They pass on QA's proposed figures, which are with Executive Development and don't hold up the save.
+
+**Verified in Studio:**
+- **Studio = main b4e0e00:** all 9 modules equal the disk by bytes and sum. The digest is 187 / 12332 / 2247037004.
+- **The Play:** one Play on a new Studio save (API access is off). Nothing was saved, nothing of QA's was left, and Edit was unchanged afterwards (the same digest).
+- **The test character:** Level 12, the Cruiser bicycle with its basket and panniers (4 places), all six customers introduced.
+- **How each job ran:** rung from the server's call (CallService.ringJob) and accepted on the phone's call. QA's driver then went to each spot and worked it to the reward.
+
+**Each job rings, is accepted, arrives and pays its price:**
+
+| Job | Pay and XP | Tip at 100% |
+|---|---|---|
+| Produce Round | $155, 140 XP | |
+| Parcel Round | $155, 140 XP | |
+| Linen Round | $155, 140 XP | |
+| Laundry Collection | $155, 140 XP | +$31 |
+| Event Tear-Down | $220, 165 XP | +$44 |
+| Event Serving | $190, 150 XP | +$38 |
+| Warehouse Front Windows | $125, 110 XP | +$25 |
+| Office Windows | $65, 70 XP | +$13 |
+
+The three rounds without a tip came in over the target time (85% quality) because QA's driver stalled at doors and rode slow legs. The job didn't cause it. The times are Gameplay's measured ones: QA's driver isn't a player.
+
+**The six jobs:**
+- **The rounds:**
+  - Every package went to its counter inside the business: The Copper Spoon's receiving door, Maple Market, the Community Center's lobby, Spoke & Pedal, Threads, Hartwell Hardware, Town Hall's reception, Brightwater Linen and Star Laundry.
+  - The shop front doors are shut until opened by their prompt, as for any player.
+- **The event lawn's lock:** during the tear-down, setup, tear-down and serving are all closed to every other player. JobService.isFree is false for anyone but the holder.
+- **Tear-down:**
+  - All 45 pieces (40 chairs, 5 cocktail tables) are out at the start.
+  - The lawn is empty at the end.
+- **Serving:**
+  - The 40 chairs and 5 tables stay out throughout.
+  - The 20 plates go onto the cocktail tables at the 3.42 top and come off again.
+  - Step 2's guide points to the lawn (110, 0.1, −601.2).
+
+**The two window jobs:**
+- **Warehouse Front Windows:** all 161 marks in each of its two steps can be reached on foot, from the forecourt and the west walk.
+- **Office Windows:**
+  - All 136 marks (68 a step) can be reached on foot.
+  - They are all on the office's south curtain wall and the drivers' window: x −285.5..−226.9, z −800.5.
+  - None stands in the courier lane (x −226..−207). The east-most column stands 0.9 studs west of the lane's edge.
+
+**World's two cage gates:**
+- **Produce:** walking from the van door to the sorting hall along the cage's gate face (1.5 studs off it), and again angled into the face, the character slides past without stopping. No pocket.
+- **Sawyer:**
+  - Up the warehouse walkway to the gate, then pushed into it at z −837.8, −839.2 and −840.6.
+  - The character stops at x −476.9, 0.7 studs short of the gate, each time.
+  - It walks away freely.
+- The walker that wedged itself in the produce cage in section 12 can't get in now.
+
+**Still to see:** serving's plate marks after Gameplay's 350dde1 (WorkController). It puts the marks on the table tops (3.42), not the grass. It isn't in Studio yet. QA sees it in one short Play once Gameplay has applied it. The server's plate spots are already at 3.42, so only the marks drawn on screen change.
+
+**From QA, Level 12's six, the two window jobs and the two cage gates can go in the next save.** Serving's marks wait for that short Play.
+
+## 14. The next Studio turn's code checks (main 81a31c7, after version 121): PASS, with one XP question for Gameplay
+
+**What's in it since b4e0e00:**
+- the new phone (372503a) with the card medals' server side (a11333a) and MedalView (9b6a075);
+- the run notices and the Westbridge banner (53a40aa, 9ecc71b);
+- serving's plate marks on the table tops (350dde1);
+- Level 12's nine with their added work (2590422);
+- Level 11's ready ten, the two $700 tools and the ten bicycle deliveries, all pending (d3f854c, f8cf221, e65fda9);
+- the Known Around Westbridge medal (59433b2).
+
+None of it is in Studio yet. Its Studio checks are in [QA_CHECKLISTS_LEVEL11_AND_PHONE.md](QA_CHECKLISTS_LEVEL11_AND_PHONE.md).
+
+**Verified in code**, on a clean checkout of 81a31c7, so no uncommitted work in the shared folder is mixed in:
+- **Tests:** `lune run tests/run.luau`: 471 passed, 0 failed.
+- **Lint:** `selene src`: 0 errors. The 2 warnings are the old ones in Apartment and ProfessionalService.
+- **The framework tool** (`tools/pay-xp/framework.luau`):
+  - Every pay matches the framework.
+  - Every pending job is priced by the framework at its estimate. Its measured time sets the final price.
+  - The Maplewood check passes: Westbridge's lowest is 70.0 XP a minute against Maplewood's best of 61.3 (+14%).
+- **QA's call simulator on 81a31c7: 16 of 19 pass** ([call-sim/RESULTS_81A31C7.md](call-sim/RESULTS_81A31C7.md)).
+  - **W1 passes** with all 20 new jobs pending: 0 offers of one in 847,250 picks, and 0 rung.
+  - **R1, R3 and R12:** the same figures as on b4e0e00. They fail only for the count, as in sections 12 and 13, and QA's proposed figures are still with Executive Development.
+  - **Nothing live changed:** the 20 new jobs don't ring until they're measured and released.
+
+**For Gameplay: the added work's XP.** Pay is right, and nothing is wrong in the code. With their added steps, eight of Level 12's live jobs now take the framework's +10% for steps. Their XP stays at Julie's approved figures:
+
+| Jobs | XP now | The framework |
+|---|---|---|
+| Market Restock, Dry Goods Run, Shop Parcels, Hartwell Restock, Event Catering Drop, Garment Collection, Fresh Linen Delivery | 205 | 225 |
+| Kitchen Supply Run | 135 | 150 |
+
+Whether the steps factor applies to added work is Gameplay's call, at its measuring turn. The five below their call times wait for Julie's answer on pay in any case.
+
+**Prepared for the Studio turn** (QA's scratch, Play only, nothing left in Edit):
+- **The round driver**, now with:
+  - shop doors opened by their prompt;
+  - a stop command, so a cancelled job's driver doesn't keep walking;
+  - window panes worked from a stand point 2.5–5 out, not the glass.
+- **The server probe:** commands through a StringValue, since attributes refuse strings over 50 characters. It can ring, cancel, list the job's spots and read the locks for others.
+- **A frame-rate and memory reader** for Event Setup's 100 chairs at iPhone 7 size.
+- **A fit check for the phone's screens:** text that doesn't fit, buttons off screen or under 44 px, overlapping labels, any "R$".
+- **The furnished walk's stand-ins:** Residential's script plus Interior Design's flat A2 bath, toilet and basin (3b8ef52), 37 pieces.
+
+**Added: Studio holds main 3b8ef52's src** (Gameplay, from 11:08). Two src commits come after 81a31c7: Level 12's five at the framework's pay for their measured times (c7f8841) and a phone fix (6cf26fd). Re-checked on a clean checkout of 3b8ef52:
+- **Tests and lint:** 471 passed, 0 failed; selene gives 0 errors.
+- **The five match the framework:**
+
+  | Job | Pay and XP |
+  |---|---|
+  | Event Catering Drop | $250, 185 |
+  | Hartwell Restock | $250, 185 |
+  | Garment Collection | $155, 130 |
+  | Kitchen Supply Run | $125, 110 |
+  | Fresh Linen Delivery | $125, 110 |
+
+- **Three keep Julie's approved figures by Executive Development's decisions (2026-12-23),** written beside them in Config/Jobs. They're decisions, not faults:
+  - Market Restock keeps $315 and 205 XP at its measured 135 s; the framework would give $280.
+  - Dry Goods Run and Shop Parcels keep 205 XP; the steps factor would give 225.
+
+  That answers section 14's XP question for these three. The other five no longer differ.
+- **The simulator** is unaffected: these are Level 12 jobs, and it runs Level 11's calls.
+
+**Corrected by Executive Development's answers (2026-12-23), sent to Gameplay:**
+- The framework's +10% XP for steps applies to added work.
+- Market Restock, Dry Goods Run and Shop Parcels follow their measured times. So the three "keep Julie's figures" above stand only until Gameplay sets them, and QA checks the figures Gameplay sets in the Studio turn.
+- Both jobs of each shared route stay, and a player offered one of a pair isn't offered the other.
+- A bicycle delivery still under 70 s after its added work stays pending for Julie. That's not a failure.
+
+QA_CHECKLISTS_LEVEL11_AND_PHONE.md is updated to match.

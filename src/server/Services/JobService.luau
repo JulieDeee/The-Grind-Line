@@ -207,6 +207,7 @@ type Job = {
 	-- boxes standing at the business, the drop's point (the guide while they're put away), the
 	-- marks already taken there, and the pickup (a trip back with the empties)
 	storeFacing: { [number]: Vector3 }?,
+	storeHang: { [number]: boolean }?, -- (Level 12) a put-away mark on a rail: its piece hangs there
 	stored: Folder?,
 	dropAt: Vector3?,
 	storeUsed: number?,
@@ -1583,7 +1584,10 @@ local function putAwayPiece(job: Job, index: number)
 				d.CanQuery = false
 			end
 		end
-		box:PivotTo(box:GetPivot() + Vector3.new(0, box:GetExtentsSize().Y / 2, 0))
+		-- on its floor or shelf; or (a rail's mark) hung from it, its handles' top just over the rail
+		local half = box:GetExtentsSize().Y / 2
+		local hang = job.storeHang and job.storeHang[index]
+		box:PivotTo(box:GetPivot() + Vector3.new(0, if hang then 0.03 - half else half, 0))
 		box.Parent = folder
 	end
 end
@@ -2762,10 +2766,13 @@ local function startWork(job: Job, site: Site)
 			local used = job.storeUsed or 0
 			local facings: { [number]: Vector3 } = job.storeFacing or {}
 			job.storeFacing = facings
+			local hangs: { [number]: boolean } = job.storeHang or {}
+			job.storeHang = hangs
 			for k = used + 1, math.min(used + step.putAway, #marks) do
 				local mark = marks[k]
 				local a = math.rad(mark.facing)
 				facings[#job.spots + #positions + 1] = Vector3.new(math.sin(a), 0, -math.cos(a))
+				hangs[#job.spots + #positions + 1] = mark.hang == true
 				table.insert(positions, Vector3.new(mark.x, mark.y, mark.z))
 			end
 			job.storeUsed = used + step.putAway

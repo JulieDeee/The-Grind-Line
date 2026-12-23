@@ -86,9 +86,10 @@ public static class MedalPicture {
 		return mn >= 172 && mx - mn <= 12;
 	}
 
+	// (some pictures have one faint pixel left in the last corner)
 	public static bool SeeThrough(Bitmap b) {
-		return b.GetPixel(0, 0).A < 9 && b.GetPixel(b.Width - 1, 0).A < 9
-			&& b.GetPixel(0, b.Height - 1).A < 9 && b.GetPixel(b.Width - 1, b.Height - 1).A < 9;
+		return b.GetPixel(0, 0).A <= 40 && b.GetPixel(b.Width - 1, 0).A <= 40
+			&& b.GetPixel(0, b.Height - 1).A <= 40 && b.GetPixel(b.Width - 1, b.Height - 1).A <= 40;
 	}
 
 	// The thin strips above the ribbon and below the medal, where there's too little checkerboard to

@@ -463,7 +463,7 @@ local function buildHud()
 		corner(b, Theme.CornerPill)
 		return b
 	end
-	local moveOnButton = button("MoveOn", "Next step  ▸", C.Emerald)
+	local moveOnButton = button("MoveOn", "Next step  ›", C.Emerald)
 	moveOnButton.AnchorPoint = Vector2.new(0, 0.5)
 	moveOnButton.Position = UDim2.fromScale(0, 0.5)
 	moveOnButton.Size = UDim2.new(1, -86, 0, 32)
@@ -965,7 +965,7 @@ function HudController.Start()
 		hud.moveOnButton.Text = if stepDef and stepDef.moveOnLabel
 			then stepDef.moveOnLabel
 			elseif step >= #steps then "Finish job  ✓"
-			else "Next step  ▸"
+			else "Next step  ›"
 		if canMoveOn and not wasShown then
 			popAnim(hud.tracker :: any, C.EmeraldDark)
 		end

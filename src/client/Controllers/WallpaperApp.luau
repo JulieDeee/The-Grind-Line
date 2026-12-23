@@ -208,12 +208,12 @@ local function tile(parent: Instance, order: number, w: Wallpapers.Wallpaper)
 			Parent = button,
 		})
 	end
-	-- the name along the bottom, over a soft shadow; a long one is cut short (its page has it all)
+	-- the name along the bottom, over a soft shadow; a long one takes two lines
 	make("Frame", {
 		Name = "Shadow",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 44),
+		Size = UDim2.new(1, 0, 0, 52),
 		BackgroundColor3 = Color3.new(0, 0, 0),
 		ZIndex = 2,
 		Parent = button,
@@ -228,12 +228,14 @@ local function tile(parent: Instance, order: number, w: Wallpapers.Wallpaper)
 		Name = "Name",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 7, 1, -5),
-		Size = UDim2.new(1, -10, 0, 16),
+		Size = UDim2.new(1, -10, 0, 30),
 		Text = w.name,
 		TextColor3 = WHITE,
 		Font = F.Bold,
 		TextSize = 12,
+		TextWrapped = true,
 		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextYAlignment = Enum.TextYAlignment.Bottom,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 		Parent = button,

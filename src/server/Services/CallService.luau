@@ -309,6 +309,7 @@ end
 function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }, boolean)
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
+	local open = CallService.callableJobs(player) -- (2026-12-23) for Calls.outgrown
 	local out = {}
 	local older: { Calls.Older } = {}
 	for npcId, npc in NPCs do
@@ -318,6 +319,7 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 				job
 				and not job.pending -- (Wave A) nothing rings before Julie approves its pay and XP
 				and level >= job.unlockLevel
+				and not Calls.outgrown(job, open) -- never both versions of one route
 				and customerCalls(player, npcId, jobId, level, stars)
 			then
 				local offerLevel = offerLevelOf(npc, job)
@@ -358,6 +360,12 @@ function CallService.callableJobs(player: Player): { [string]: boolean }
 			then
 				out[jobId] = true
 			end
+		end
+	end
+	-- (2026-12-23) a job whose bigger version can ring isn't called about any more (Calls.outgrown)
+	for jobId in out do
+		if Calls.outgrown(Jobs[jobId], out) then
+			out[jobId] = nil
 		end
 	end
 	return out

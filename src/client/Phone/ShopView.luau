@@ -1,7 +1,7 @@
 --!strict
 -- Shopping's pages on charcoal (P12.2 step 3; approved by Julie 2026-12-18 and 2026-12-19):
 --   * landing: the new-products banner, then the category blocks, two across (three on a wide
---     screen), each with its drawing, its name underneath, how many products it has and a blue dot
+--     screen), each with its photo, its name underneath, how many products it has and a blue dot
 --     for something new. With one block it runs the full width, with a note on what comes next;
 --   * heading: a category's name and "10 products · 2 new";
 --   * cards: the products, with their picture, name, price and "Owned" or "New".
@@ -35,6 +35,7 @@ export type CardModel = {
 	owned: string?, -- "Owned", "Wearing": its pill, and the price greys out
 	new: boolean,
 	remark: string?, -- why it can't be bought yet ("Coming soon"), across the foot of the picture
+	light: boolean?, -- a lighter shelf (clothes and accessories), so dark pieces keep their outline
 }
 
 local ShopView = {}
@@ -42,8 +43,13 @@ local ShopView = {}
 -- Sizes in design px, from the approved drawings.
 ShopView.THREE_FROM = 340 -- a page at least this wide has the blocks three across
 local BLOCK = { gap = 12, row = 10, height = 88, short = 80, wide = 150 }
+-- The full-width block's photo is at most this wide for its height (3:2 photos lose their top and
+-- bottom in a wider one): it grows a little taller, or on a page with room to spare keeps its height
+-- and has its name beside it.
+local WIDEST, BESIDE = 2.3, 140
+local WIDEST_OF_THREE = 2.12 -- the same for three across, on the largest phones
 local BANNER = { height = 78, art = 64, side = 14 }
-local CARD = { gap = 10, narrowest = 112, picture = 82, side = 10, line = 17, foot = 24 }
+local CARD = { gap = 10, narrowest = 112, picture = 82, straight = 12, side = 10, line = 17, foot = 24 }
 local LETTER = 6.9 -- a letter's usual width in a card's name (a little over, so none is cut off)
 local WIDE_EM = 0.525 -- the same for a category's bold name, as a share of its text size
 local APART = 6 -- at least this much between a price and its "Owned"
@@ -61,6 +67,17 @@ end
 
 function ShopView.across(width: number): number
 	return if width >= ShopView.THREE_FROM then 3 else 2
+end
+
+-- The width of the full-width block's photo when its name goes beside it (nil: underneath).
+function ShopView.photoBeside(width: number): number?
+	local photo = math.floor(BLOCK.wide * WIDEST)
+	return if width >= photo + BLOCK.gap + BESIDE then photo else nil
+end
+
+-- Its height, on a page `width` px wide.
+function ShopView.photoHeight(width: number): number
+	return if ShopView.photoBeside(width) then BLOCK.wide else math.max(BLOCK.wide, math.ceil(width / WIDEST))
 end
 
 -- Product cards in a row, two at least.
@@ -137,17 +154,34 @@ local function chip(kit: any, parent: any, name: string, label: string, fill: RG
 	})
 end
 
--- A category's drawing in `parent`, over its own backdrop (which shows until it has loaded).
-function ShopView.art(kit: any, parent: any, id: string, radius: number)
+-- The part of a photo a block shows when it is wider for its height (`shape`) than the photo: the
+-- row it starts at and how many rows, in the photo's pixels. nil: the whole height. It is the
+-- middle, or lower when that would cut the products off (their `reach`).
+function ShopView.rows(size: { number }, reach: number, shape: number): (number?, number?)
+	local width, height = size[1], size[2]
+	if shape <= width / height then
+		return nil, nil
+	end
+	local rows = math.floor(width / shape)
+	local top = math.max((height - rows) / 2, math.min(reach, 1) * height - rows)
+	return math.floor(top), rows
+end
+
+-- A category's photo in `parent`, over colors that show until it has loaded. `shape`: the block's
+-- width for its height (nil: about square).
+function ShopView.art(kit: any, parent: any, id: string, radius: number, shape: number?)
 	local E = kit.env
 	local art = ShopArt[id]
 	shaded(kit, parent, art.top, art.bottom)
 	if art.image ~= "" then
+		local top, rows = ShopView.rows(art.size, art.reach, shape or 1)
 		kit.make("ImageLabel", {
-			Name = "Drawing",
+			Name = "Photo",
 			BackgroundTransparency = 1,
 			Size = E.UDim2.fromScale(1, 1),
 			Image = art.image,
+			ImageRectOffset = E.Vector2.new(0, top or 0),
+			ImageRectSize = if rows then E.Vector2.new(art.size[1], rows) else E.Vector2.new(0, 0),
 			ScaleType = E.Enum.ScaleType.Crop,
 			Parent = parent,
 		}, { kit.corner(radius) })
@@ -272,10 +306,12 @@ local function block(
 	m: BlockModel,
 	across: number,
 	nameSize: number,
+	beside: number?, -- its photo's width, with the name beside it
+	width: number, -- its photo's
+	height: number,
 	onTap: () -> ()
 )
 	local E, C = kit.env, Tokens.COLORS
-	local wide = across == 1
 	local gap = BLOCK.gap * (across - 1)
 	local root = kit.make("TextButton", {
 		Name = m.id,
@@ -286,21 +322,16 @@ local function block(
 		AutomaticSize = E.Enum.AutomaticSize.Y,
 		LayoutOrder = order,
 		Parent = parent,
-	}, { kit.list(5) })
+	}, { if beside then kit.list(BLOCK.gap, true) else kit.list(5) })
 	local art = kit.make("Frame", {
 		Name = "Art",
-		Size = E.UDim2.new(
-			1,
-			0,
-			0,
-			if wide then BLOCK.wide elseif across >= 3 then BLOCK.short else BLOCK.height
-		),
+		Size = E.UDim2.new(if beside then 0 else 1, beside or 0, 0, height),
 		LayoutOrder = 1,
 		Parent = root,
 	}, { kit.corner(Tokens.CORNER.Card) })
-	ShopView.art(kit, art, if wide and ShopArt[`{m.id}Wide`] then `{m.id}Wide` else m.id, Tokens.CORNER.Card)
+	ShopView.art(kit, art, m.id, Tokens.CORNER.Card, width / height)
 	if m.count then
-		chip(kit, art, "Count", tostring(m.count), C.Shade, 0.12) -- (dark enough over any drawing)
+		chip(kit, art, "Count", tostring(m.count), C.Shade, 0.12) -- (dark enough over a white photo)
 	end
 	if m.new then
 		kit.make("Frame", {
@@ -319,7 +350,7 @@ local function block(
 	local names = kit.make("Frame", {
 		Name = "Names",
 		BackgroundTransparency = 1,
-		Size = E.UDim2.fromScale(1, 0),
+		Size = E.UDim2.new(1, if beside then -(beside + BLOCK.gap) else 0, 0, 0),
 		AutomaticSize = E.Enum.AutomaticSize.Y,
 		LayoutOrder = 2,
 		Parent = root,
@@ -361,6 +392,11 @@ function ShopView.landing(kit: any, body: any, order: number, m: Landing, on: { 
 	end
 	local each = (m.width - BLOCK.gap * (across - 1)) / across
 	local nameSize = ShopView.nameSize(names, each - 2)
+	local beside = if only then ShopView.photoBeside(m.width) else nil
+	local height = if only
+		then ShopView.photoHeight(m.width)
+		elseif across >= 3 then math.max(BLOCK.short, math.ceil(each / WIDEST_OF_THREE))
+		else BLOCK.height
 	local row: any = nil
 	for i, b in m.blocks do
 		if (i - 1) % across == 0 then
@@ -369,7 +405,7 @@ function ShopView.landing(kit: any, body: any, order: number, m: Landing, on: { 
 			line.VerticalAlignment = E.Enum.VerticalAlignment.Top
 			line.Parent = row
 		end
-		block(kit, row, i, b, across, nameSize, function()
+		block(kit, row, i, b, across, nameSize, beside, beside or each, height, function()
 			on.open(b.id)
 		end)
 	end
@@ -406,7 +442,7 @@ end
 -- A category
 ----------------------------------------------------------------------------------------------------
 
--- The category's name (with its own small drawing, for Phone Studio) and a line under it.
+-- The category's name (with its own small photo, for Phone Studio) and a line under it.
 function ShopView.heading(kit: any, body: any, order: number, name: string, note: string?, art: string?)
 	local E = kit.env
 	local root = Parts.box(kit, body, "CategoryHeading", order, { kit.padding(0, 2, 2, 2), kit.list(2) })
@@ -518,15 +554,22 @@ function ShopView.cards(
 			Size = E.UDim2.new(1, 0, 0, CARD.picture),
 			Parent = card,
 		}, { kit.corner(Tokens.CORNER.Card) })
-		shaded(kit, shelf, C.ShelfLight, C.ShelfDeep)
-		kit.make("Frame", {
+		local light = if m.light then C.WearLight else C.ShelfLight
+		local deep = if m.light then C.WearDeep else C.ShelfDeep
+		shaded(kit, shelf, light, deep)
+		local join = kit.make("Frame", {
 			Name = "Foot",
 			AnchorPoint = E.Vector2.new(0, 1),
-			BackgroundColor3 = kit.color(C.ShelfDeep),
 			Position = E.UDim2.fromScale(0, 1),
-			Size = E.UDim2.new(1, 0, 0, 12),
+			Size = E.UDim2.new(1, 0, 0, CARD.straight),
 			Parent = shelf,
 		})
+		-- its light goes on from the shelf's at that height, so no line shows across the picture
+		local down = 1 - CARD.straight / CARD.picture
+		local function part(k: number): number
+			return light[k] + (deep[k] - light[k]) * down
+		end
+		shaded(kit, join, { part(1), part(2), part(3) }, deep)
 		local holder = kit.make("Frame", {
 			Name = "Holder",
 			BackgroundTransparency = 1,
