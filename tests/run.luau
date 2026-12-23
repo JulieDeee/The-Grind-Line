@@ -15881,6 +15881,108 @@ test("playtest 2026-12-20, section 4: nothing laid out under a vehicle or up on 
 	eq(js:find("down.RespectCanCollide = true", 1, true) ~= nil, true, "a piece goes down onto what a player walks on")
 end)
 
+-- The Achievements tab, a medal's page and a player's card (Julie approved the look, 2026-12-22) --
+do
+	local MedalView = require("../src/shared/Util/MedalView")
+	local DISTRICTS = MedalView.districtNames(Districts)
+	local LIST, CATEGORIES = Achievements.LIST, Achievements.CATEGORIES
+	-- 8 medals earned December 12 to 18; the example player of the approved pictures
+	local function day(n)
+		return 1765500000 + n * 86400
+	end
+	local OWNED = {
+		RunFirstSteps = { at = day(0) },
+		CommunityRunningMates = { at = day(1) },
+		CommunityRegular = { at = day(1) },
+		RunNeighborhoodRunner = { at = day(2) },
+		CareerSkilled = { at = day(3) },
+		MaplewoodProfessional = { at = day(4), backfilled = true },
+		RunDedicatedRunner = { at = day(5) },
+		CareerCertified = { at = day(6) },
+	}
+	local STATS = { RunningClubRuns = 21, EveningSocials = 4 }
+	local function ids(list)
+		local out = {}
+		for _, a in list do
+			table.insert(out, a.id)
+		end
+		return table.concat(out, ",")
+	end
+
+	test("achievements tab: the count, metals, newest and closest medals", function()
+		local m = MedalView.metals(LIST, OWNED)
+		eq(m.Bronze + m.Silver + m.Gold + m.Elite, 8, "all eight counted")
+		eq(MedalView.newest(LIST, OWNED).id, "CareerCertified", "the latest date")
+		eq(MedalView.newest(LIST, {}), nil, "none yet")
+		local close = MedalView.closest(LIST, OWNED, STATS)
+		eq(close[1].id, "CommunityGoodNeighbor", "4 of 5 comes before 21 of 30")
+		eq(close[2].id, "RunMaplewoodAthlete", "then 21 of 30")
+		eq(close[3].id, "RunClubChampion", "then 21 of 50")
+		eq(#close, 3, "at most three")
+		eq(#MedalView.closest(LIST, {}, {}), 0, "only medals already started")
+		local p = MedalView.progress(Achievements.byId.CommunityGoodNeighbor, STATS)
+		eq(p.current, 4)
+		eq(p.left, 1)
+		eq(MedalView.progress(Achievements.byId.RunFirstSteps, { RunningClubRuns = 9 }).text, "1 of 1 run", "capped, one of it")
+		eq(MedalView.moreText(Achievements.byId.RunMaplewoodAthlete, MedalView.progress(Achievements.byId.RunMaplewoodAthlete, STATS)), "9 more runs")
+	end)
+
+	test("achievements tab: every medal shows once, under its heading, whatever Show picks", function()
+		local seen, total = {}, 0
+		for _, s in MedalView.sections(LIST, OWNED, CATEGORIES, "All", DISTRICTS) do
+			eq(#s.medals, s.count, `{s.title}: all of them`)
+			for _, a in s.medals do
+				assert(not seen[a.id], `{a.id} twice`)
+				seen[a.id] = true
+				total += 1
+			end
+		end
+		eq(total, #LIST, "none left out")
+		eq(MedalView.sections(LIST, OWNED, CATEGORIES, nil, DISTRICTS)[1].title, "Districts", "a district's medal")
+		-- the menu's numbers are what each choice shows; no empty kind
+		for _, k in MedalView.kinds(LIST, OWNED, CATEGORIES) do
+			local n = 0
+			for _, s in MedalView.sections(LIST, OWNED, CATEGORIES, k.id, DISTRICTS) do
+				n += #s.medals
+			end
+			eq(n, k.count, `Show: {k.name}`)
+			assert(n > 0, `{k.name} is empty`)
+		end
+		local all = {}
+		for _, a in LIST do
+			all[a.id] = { at = 1 }
+		end
+		for _, k in MedalView.kinds(LIST, all, CATEGORIES) do
+			assert(k.id ~= "NotEarned", "nothing left to earn: no such choice")
+		end
+		eq(MedalView.kindName(MedalView.kinds(LIST, OWNED, CATEGORIES), "Gone"), "All", "an unknown choice")
+	end)
+
+	test("achievements: a medal's kind, set and next one", function()
+		local runner = Achievements.byId.RunDedicatedRunner
+		eq(MedalView.kindLine(runner, CATEGORIES, DISTRICTS), "Running Club · Fitness")
+		eq(MedalView.kindLine(Achievements.byId.MaplewoodProfessional, CATEGORIES, DISTRICTS), `{Achievements.byId.MaplewoodProfessional.group} · Districts`)
+		local set = MedalView.setOf(runner, LIST, DISTRICTS)
+		eq(#set, 7, "the seven Running Club medals")
+		eq(MedalView.nextIn(set, OWNED).id, "RunMaplewoodAthlete")
+		eq(MedalView.metalName(Achievements.byId.RunEliteAthlete, Achievements.RARITIES), "PLATINUM")
+	end)
+
+	test("achievements: a player's card shows their picks, or their three best", function()
+		-- until they pick: rarest first, then newest
+		eq(table.concat(MedalView.shown(nil, LIST, OWNED), ","), "CareerCertified,MaplewoodProfessional,RunDedicatedRunner")
+		eq(table.concat(MedalView.shown({}, LIST, OWNED), ","), "CareerCertified,MaplewoodProfessional,RunDedicatedRunner")
+		eq(table.concat(MedalView.shown({ "RunFirstSteps" }, LIST, OWNED), ","), "RunFirstSteps", "one pick isn't padded")
+		-- the server keeps only medals they own, each once, three at most
+		eq(
+			table.concat(MedalView.cleanPicks({ "RunFirstSteps", "Nope", 7, "RunFirstSteps", "RunEliteAthlete", "CareerSkilled", "CommunityRegular", "CareerCertified" }, LIST, OWNED), ","),
+			"RunFirstSteps,CareerSkilled,CommunityRegular"
+		)
+		eq(#MedalView.cleanPicks("x", LIST, OWNED), 0, "not a list")
+		eq(#MedalView.shown({ "RunEliteAthlete" }, LIST, {}), 0, "no medals, nothing to show")
+	end)
+end
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
