@@ -35,7 +35,15 @@ function WorkArea.boxOk(b: any): boolean
 	return b.x1 - b.x0 >= 2 and b.z1 - b.z0 >= 2
 end
 
-local function apart(body: Body, ax: number, az: number, x0: number, x1: number, z0: number, z1: number): boolean
+local function apart(
+	body: Body,
+	ax: number,
+	az: number,
+	x0: number,
+	x1: number,
+	z0: number,
+	z1: number
+): boolean
 	local lo, hi = math.huge, -math.huge
 	for _, c in body.corners do
 		local d = c.x * ax + c.z * az
