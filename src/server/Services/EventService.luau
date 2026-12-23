@@ -2,7 +2,9 @@
 -- Community events (Milestone 5A.1, docs/gameplay/MILESTONE_5A_PLAN.md). Runs every event in
 -- Config/Events on the real-world schedule (Util/EventClock), the same on every server:
 --   * Upcoming: an optional reminder notifyBefore seconds ahead, only to players who can join and
---     aren't on a call or job.
+--     aren't on a call or job. (2026-12-23, Julie) Two small notices instead, notifyBefore and
+--     notifyAgain seconds ahead, to players who can take part, on a job or not: the screen shows
+--     each beside the job (EventController) and says so, and only then is it counted as sent.
 --   * Gathering: an eligible player standing at the meeting point is gathered; their job calls
 --     pause (CallService.setPaused), and stepping away undoes it.
 --   * Active: everyone gathered is signed in. The activity (a plug-in by `kind`; "Route" today)
@@ -74,7 +76,10 @@ type RunState = {
 	rewarded: { [number]: boolean }, -- user ids rewarded this run
 	-- Pressed Leave during the gathering: not gathered again until they step out and back in.
 	left: { [Player]: boolean },
-	reminded: { [number]: boolean }, -- user ids reminded this run (each once, as soon as they're free)
+	-- (2026-12-23) user id -> the latest notice (1 or 2) their screen says it showed this run, and
+	-- the last time one was offered (EventClock.toRemind)
+	shown: { [number]: number },
+	offered: { [number]: EventClock.Offer },
 	remindAt: number?, -- the next reminder check (once a second while the window is open)
 	started: boolean,
 	ended: boolean,
@@ -520,24 +525,31 @@ local function finishRun(rs: RunState)
 	end
 end
 
--- (2026-12-17) Checked every second while the reminder window is open, not only as it opens: a
--- player on a job or with a call ringing is never interrupted, and is reminded once they're free.
-local function remind(rs: RunState)
+-- (2026-12-17) Checked every second while the reminder window is open, not only as it opens.
+-- (2026-12-23, Julie: "i was on a job") A job or a call no longer holds it back: it went out only
+-- once the player was free, and showed for 8 seconds as the job's reward card came up, so a player
+-- on jobs could miss it. Now the screen gets it whenever the player can take part (a loaded save,
+-- the level), shows it beside the job once a ringing call or the reward card has gone, and says
+-- so ("Shown"). Until then it's offered again every NOTICE_RESEND seconds: a notice that arrived
+-- before the screen had the events, or was dropped, isn't lost. The second notice replaces a first
+-- one still waiting. ("Reminder", event id, notice 1 or 2, the run's start.)
+local function remind(rs: RunState, due: number, t: number)
 	local candidates: { EventClock.ReminderCandidate } = {}
 	local byId: { [number]: Player } = {}
 	for _, player in Players:GetPlayers() do
 		local data = PlayerDataService.get(player)
-		if data and not rs.reminded[player.UserId] and remindersOn(data, rs.event.id) then
+		if data and remindersOn(data, rs.event.id) then
 			byId[player.UserId] = player
 			table.insert(candidates, {
 				id = player.UserId,
 				on = true,
-				free = canJoin(player, rs.event) and not CallService.isBusy(player),
+				free = PlayerDataService.isLoaded(player)
+					and ProgressionService.getLevel(player) >= rs.event.requires.level,
 			})
 		end
 	end
-	for _, id in EventClock.toRemind(candidates, rs.reminded) do
-		Net.event("EventUpdate"):FireClient(byId[id], "Reminder", rs.event.id)
+	for _, id in EventClock.toRemind(candidates, rs.shown, rs.offered, due, t, Events.NOTICE_RESEND) do
+		Net.event("EventUpdate"):FireClient(byId[id], "Reminder", rs.event.id, due, rs.run.start)
 	end
 end
 
@@ -570,7 +582,8 @@ local function tickEvent(event: Event, t: number)
 			left = {},
 			-- (2026-12-17) Nobody reminded yet; a server that first sees the run partway through its
 			-- reminder window still reminds the players who haven't had it.
-			reminded = {},
+			shown = {},
+			offered = {},
 			started = false,
 			ended = false,
 		}
@@ -585,7 +598,7 @@ local function tickEvent(event: Event, t: number)
 	if at.phase == "Upcoming" then
 		if EventClock.reminderOpen(event.notifyBefore, at.run, t) and t >= (rs.remindAt or 0) then
 			rs.remindAt = t + 1
-			remind(rs)
+			remind(rs, EventClock.noticeDue(event.notifyBefore, event.notifyAgain, at.run, t), t)
 		end
 	elseif at.phase == "Gathering" then
 		local gatherHook = activities[event.kind].gather
@@ -902,8 +915,19 @@ function EventService.Start()
 	end
 	local limiter = RateLimiter.new(4, 1)
 	Net.event("EventAction").OnServerEvent
-		:Connect(function(player: Player, action: unknown, eventId: unknown, on: unknown)
+		:Connect(function(player: Player, action: unknown, eventId: unknown, on: unknown, start: unknown)
 			if type(eventId) ~= "string" or not limiter:allow(player) then
+				return
+			end
+			-- (2026-12-23) The screen showed a notice (1 or 2) for the run starting at `start`: it
+			-- counts as sent only now, and only for the notice due now in that run.
+			if action == "Shown" then
+				local rs = runs[eventId]
+				if rs and type(on) == "number" and type(start) == "number" and start == rs.run.start then
+					local event = rs.event
+					local due = EventClock.noticeDue(event.notifyBefore, event.notifyAgain, rs.run, now())
+					EventClock.noticeShown(rs.shown, player.UserId, on, due)
+				end
 				return
 			end
 			-- The Community app's reminder switch (Milestone 5A.4): saved per event.

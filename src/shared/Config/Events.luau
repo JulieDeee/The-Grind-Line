@@ -77,6 +77,8 @@ export type Event = {
 	-- Real-world (UTC) seconds: a run starts at every multiple of `period` after `offset`.
 	schedule: { period: number, offset: number },
 	notifyBefore: number?, -- optional reminder this many seconds before the gathering
+	-- (2026-12-23) a second, shorter notice this many seconds before it (with notifyBefore)
+	notifyAgain: number?,
 	gatherSeconds: number,
 	-- time allowed for the activity once it starts (kind "Route": each route has its own; this is
 	-- the longest of them)
@@ -90,7 +92,8 @@ export type Event = {
 	pacers: Pacers?, -- (they run whichever route the run takes)
 	guests: Guests?, -- kind "Gathering": residents who come along
 	-- A temporary banner over the way in to the meeting point while the event is on (the screens
-	-- build it): its middle on the ground, and the yaw it faces (0 faces -Z).
+	-- build it): its middle on the ground, and the yaw it faces (0 faces -Z). (2026-12-23) Its title
+	-- is the event's name in capitals.
 	banner: { x: number, z: number, yaw: number, width: number }?,
 }
 
@@ -101,6 +104,14 @@ Events.MAX_SPEED = 24
 Events.WANDER_STUDS = 150
 -- How long that is. Generous: a player who respawns at the apartment has time to get back.
 Events.WANDER_SECONDS = 30
+
+-- (Julie, 2026-12-22: "i was on a job. i like the idea of a small notice for 10 sec or so and then
+-- maybe another notice 1 min before the run starts") A small notice on the game screen, shown for
+-- this long: notifyBefore seconds before the start, and again notifyAgain seconds before it. It
+-- shows during a job too, and never pauses, covers or cancels it.
+Events.NOTICE_SECONDS = 10
+-- How often the server offers a notice again until the player's screen says it has shown it.
+Events.NOTICE_RESEND = 10
 
 -- The Maplewood Running Club's routes (12ad: four, in turn), on the paths and sidewalks, using the
 -- crosswalks. Main Street runs east-west along z = 0, Maple Ave north-south along x = 0, north is
@@ -473,6 +484,7 @@ Events.LIST = {
 		requires = { level = 3 },
 		schedule = { period = 3600, offset = 0 }, -- every hour, on the hour
 		notifyBefore = 300, -- at :55
+		notifyAgain = 60, -- and at :59
 		gatherSeconds = 60,
 		-- Time allowed: each route's own, 2 minutes at most (your call, 2026-12-12). Nobody fails for
 		-- not keeping up with the pacers.
@@ -512,6 +524,7 @@ Events.LIST = {
 		requires = { level = 11 },
 		schedule = { period = 3600, offset = 1800 }, -- every hour at :30
 		notifyBefore = 300, -- at :25
+		notifyAgain = 60, -- and at :29
 		gatherSeconds = 60,
 		durationSeconds = 120, -- (each route's own; 2 minutes at most)
 		completedSeconds = 30,
@@ -545,6 +558,7 @@ Events.LIST = {
 		requires = { level = 2 },
 		schedule = { period = 3600, offset = 2700 }, -- every hour at :45 (the Running Club is at :00)
 		notifyBefore = 300, -- at :40
+		notifyAgain = 60, -- and at :44
 		gatherSeconds = 60,
 		durationSeconds = 180, -- 3 minutes
 		completedSeconds = 30,
