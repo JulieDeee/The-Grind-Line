@@ -2124,7 +2124,8 @@ local function build()
 		then
 			local dy = input.Position.Y - dragStart.Y
 			dragStart = nil
-			setOpen(dy < DISMISS_DRAG * state.scale, state.auto) -- (too short a pull changes nothing)
+			-- (too short a pull changes nothing; if the call ended during the pull, the phone stays away)
+			setOpen(state.open and dy < DISMISS_DRAG * state.scale, state.auto)
 		end
 	end)
 

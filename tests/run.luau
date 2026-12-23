@@ -19338,12 +19338,13 @@ test("phone: a call it was raised for puts it away again, whatever app it was le
 	local flags = part("	if open and not state.open then\n", "	applyScreen()\n")
 	local calling = part("-- After a missed or declined call", "-- (Vehicle Gameplay, 2026-12-18) While the player drives")
 	local rangOut = part("		-- Rang out before the player answered", "	end\n	if state.open and state.appId")
+	local lift = part("			setOpen(state.open and dy", "\n		end\n") -- the finger leaves the handle
 	local function phone(appId: string?)
-		local state = { open = false, auto = false, appId = appId }
+		local state = { open = false, auto = false, appId = appId, scale = 1 }
 		local ring, calls = { id = nil :: string? }, { ringing = nil :: any }
 		local sent = {}
-		local raise, respond, missed = require("@lune/luau").load(
-			"local state, ring, calls, Net, openApp = ...\n"
+		local raise, respond, missed, lifted = require("@lune/luau").load(
+			"local state, ring, calls, Net, openApp = ...\nlocal DISMISS_DRAG = 60\n"
 				.. "local function hideCall() ring.id = nil end\n"
 				.. "local function setOpen(open: boolean, auto: boolean?)\n"
 				.. flags
@@ -19351,7 +19352,9 @@ test("phone: a call it was raised for puts it away again, whatever app it was le
 				.. calling
 				.. "return setOpen, respond, function()\n"
 				.. rangOut
-				.. "end\n"
+				.. "end, function(dy: number)\n"
+				.. lift
+				.. "\nend\n"
 		)(state, ring, calls, {
 			event = function()
 				return {
@@ -19380,6 +19383,7 @@ test("phone: a call it was raised for puts it away again, whatever app it was le
 				respond("Accept")
 			end,
 			missed = missed,
+			lift = lifted, -- (how far down the handle was pulled)
 		}
 	end
 	for _, app in { "home", "Shopping", "GrindLine", "Maps" } do
@@ -19413,9 +19417,24 @@ test("phone: a call it was raised for puts it away again, whatever app it was le
 			-- a pull on the handle too short to close it changes nothing
 			p = phone(left)
 			p.ring()
-			p.raise(true, p.state.auto)
+			p.lift(10)
+			eq(p.state.open, true, "still up")
 			p[ending]()
 			eq(p.state.open, false, `{app}, {ending}: after a short pull`)
+			-- the call ends with a finger still on the handle: lifting it doesn't bring the phone back
+			p = phone(left)
+			p.ring()
+			p[ending]()
+			p.lift(10)
+			eq(p.state.open, false, `{app}, {ending}: the call ended during the pull`)
+			-- the player's own phone, a short pull and a long one, with no call
+			p = phone(left)
+			p.raise(true)
+			p.lift(10)
+			eq(p.state.open, true)
+			eq(p.state.auto, false, "still the player's")
+			p.lift(100)
+			eq(p.state.open, false)
 		end
 	end
 	local p = phone("Shopping")
@@ -19424,7 +19443,6 @@ test("phone: a call it was raised for puts it away again, whatever app it was le
 	eq(p.state.open, false, "answered: away, for the pin and the trail")
 	eq(p.state.appId, "GrindLine")
 	eq(table.concat(p.sent, " "), "Accept")
-	assert(source:find("setOpen(dy < DISMISS_DRAG * state.scale, state.auto)", 1, true), "a short pull keeps the flag")
 end)
 
 print(`\n{passed} passed, {failed} failed`)
