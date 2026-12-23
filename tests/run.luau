@@ -6544,7 +6544,10 @@ test("the Westbridge Running Club is the approved one (12ad)", function()
 	eq(wb.gatherSeconds, 60, "60 s gathering")
 	eq(wb.minPlayers, 1, "one real player is enough")
 	eq(wb.pacers, nil, "no pacers yet")
-	eq(wb.banner, nil, "no banner")
+	-- (2026-12-23) its own countdown banner, on World's spot by the running arch
+	local wbb = wb.banner :: any
+	eq(wbb ~= nil and wbb.x == 62 and wbb.z == -502.5 and wbb.width == 15, true, "its banner by the arch")
+	eq(math.abs(wbb.z - -509.5) >= 5, true, "clear of the arch's south post")
 	eq(wb.meetingPoint.x == 62 and wb.meetingPoint.z == -500, true, "the plaza by the running arch")
 	local ids = {}
 	for _, r in wb.routes :: { Events.Route } do
