@@ -1,7 +1,8 @@
 --!strict
 -- Community events on screen (Milestones 5A.1 and 5A.2; the server's EventService decides
 -- everything):
---   * a reminder before an event, if the player has reminders on;
+--   * a reminder before an event, if the player has reminders on: (2026-12-23, Julie) a small
+--     notice under the HUD's left column, 5 minutes and again 1 minute before, on a job too;
 --   * a temporary banner over the way in to the meeting point (Config/Events `banner`), from the
 --     reminder time until the run is over, with the countdown on it;
 --   * while one gathers: the HUD banner with the countdown, and a circle where to stand;
@@ -9,7 +10,7 @@
 --     left, with a Leave button (no penalty) and a progress bar under it. The navigation guide
 --     (NavigationController) leads to the next checkpoint; the two after it show as faint rings;
 --   * a confirmed completion: confetti and a summary card.
--- Everything drawn here is only on this player's screen. Nothing shows during a job. The phone's
+-- Everything drawn here is only on this player's screen. Only the notice shows during a job. The phone's
 -- Community app (Milestone 5A.4, CommunityApp) shows the schedule and Fitness, from the same views
 -- (EventController.getViews, .onChanged).
 
@@ -26,6 +27,20 @@ local NavigationController = require(script.Parent.NavigationController)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
+
+-- (2026-12-23) PhoneController requires the Community app, which requires this module, so it's
+-- looked up when it's needed rather than at the top.
+local function phone(): any
+	local ok, found = pcall(function()
+		return require(script.Parent.PhoneController) :: any
+	end)
+	return if ok then found else nil
+end
+
+-- (2026-12-23) The notice's width before the HUD's scale (the HUD's left column is 260 wide).
+local NOTICE_WIDTH = 260
+-- One of a run's notices: 1 (notifyBefore seconds before its start) or 2 (notifyAgain).
+type Notice = { id: string, stage: number, start: number }
 
 local EventController = {}
 
@@ -130,10 +145,12 @@ end
 
 -- The start and finish banner: two poles on weighted feet, a top bar and a printed vinyl banner,
 -- readable from both sides. Its second line is set every render.
+-- (2026-12-23) Its title is the event's name in capitals ("WESTBRIDGE RUNNING CLUB").
 local function buildArch(
 	parent: Instance,
 	cfg: { x: number, z: number, yaw: number, width: number },
-	groundY: number
+	groundY: number,
+	heading: string
 ): (Model, { TextLabel })
 	local model = Instance.new("Model")
 	model.Name = "RunningClubBanner"
@@ -199,7 +216,7 @@ local function buildArch(
 		title.Font = Theme.Fonts.Bold
 		title.TextScaled = true
 		title.TextColor3 = C.White
-		title.Text = "MAPLEWOOD RUNNING CLUB"
+		title.Text = heading
 		title.Parent = gui
 		local pad = Instance.new("UIPadding")
 		pad.PaddingTop = UDim.new(0.12, 0)
@@ -389,6 +406,71 @@ function EventController.Start()
 		card.Visible = false
 	end)
 
+	-- (2026-12-23, Julie: "a small notice for 10 sec or so and then maybe another notice 1 min
+	-- before the run starts") The notice: under the HUD's left column (cash, level, bike), at the
+	-- HUD's scale, so it's clear of the job's tracker and progress bar (top middle), the reward card
+	-- (the middle) and the touch buttons and driving controls (the bottom corners). It never takes
+	-- the job's place: nothing on it but a Directions button, and none while driving or riding.
+	local notice = Instance.new("Frame")
+	notice.Name = "EventNotice"
+	notice.Size = UDim2.fromOffset(NOTICE_WIDTH, 0)
+	notice.AutomaticSize = Enum.AutomaticSize.Y
+	notice.BackgroundColor3 = C.Navy
+	notice.BackgroundTransparency = Theme.PanelTransparency
+	notice.Visible = false
+	notice.Parent = gui
+	local noticeCorner = Instance.new("UICorner")
+	noticeCorner.CornerRadius = Theme.CornerCard
+	noticeCorner.Parent = notice
+	local noticeStroke = Instance.new("UIStroke")
+	noticeStroke.Color = C.Gold
+	noticeStroke.Thickness = 1.5
+	noticeStroke.Transparency = 0.35
+	noticeStroke.Parent = notice
+	local noticePad = Instance.new("UIPadding")
+	noticePad.PaddingTop, noticePad.PaddingBottom = UDim.new(0, 8), UDim.new(0, 9)
+	noticePad.PaddingLeft, noticePad.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+	noticePad.Parent = notice
+	local noticeList = Instance.new("UIListLayout")
+	noticeList.Padding = UDim.new(0, 3)
+	noticeList.SortOrder = Enum.SortOrder.LayoutOrder
+	noticeList.Parent = notice
+	local noticeScale = Instance.new("UIScale")
+	noticeScale.Parent = notice
+	local function noticeLine(order: number, size: number, color: Color3, bold: boolean): TextLabel
+		local l = Instance.new("TextLabel")
+		l.LayoutOrder = order
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.fromScale(1, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.Font = if bold then Theme.Fonts.Bold else Theme.Fonts.Medium
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextWrapped = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.Text = ""
+		l.Parent = notice
+		return l
+	end
+	local noticeTitle = noticeLine(1, 15, C.White, true)
+	local noticeWhere = noticeLine(2, 13, C.OffWhite, false)
+	local noticeButton = Instance.new("TextButton")
+	noticeButton.Name = "Directions"
+	noticeButton.LayoutOrder = 3
+	noticeButton.Size = UDim2.fromOffset(0, 30)
+	noticeButton.AutomaticSize = Enum.AutomaticSize.X
+	noticeButton.BackgroundColor3 = C.EmeraldDark
+	noticeButton.Font = Theme.Fonts.Bold
+	noticeButton.TextSize = 14
+	noticeButton.TextColor3 = C.White
+	noticeButton.Text = "📍  Directions"
+	noticeButton.Parent = notice
+	local buttonPad = Instance.new("UIPadding")
+	buttonPad.PaddingLeft, buttonPad.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+	buttonPad.Parent = noticeButton
+	local buttonCorner = corner:Clone()
+	buttonCorner.Parent = noticeButton
+
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- Markers in the world (this player's screen only).
@@ -397,8 +479,8 @@ function EventController.Start()
 	folder.Parent = Workspace
 	local meetingRing: Model? = nil
 	local aheadRings: { Model } = {}
-	local arch: Model? = nil
-	local archSubs: { TextLabel } = {}
+	-- (2026-12-23) each event's banner (Config/Events `banner`): both Running Clubs have one
+	local arches: { [string]: { model: Model, subs: { TextLabel } } } = {}
 
 	local function setMeetingRing(view: { [string]: any }?)
 		if view then
@@ -426,22 +508,170 @@ function EventController.Start()
 		end
 	end
 
-	local function setArch(view: { [string]: any }?, sub: string?)
-		local cfg = if view then Events.byId[view.id] else nil
-		local bannerCfg = cfg and cfg.banner
-		if view and bannerCfg then
-			if not arch then
-				local g = groundAt(bannerCfg.x, bannerCfg.z, view.meeting.y, { folder })
-				arch, archSubs = buildArch(folder, bannerCfg, g.Y)
+	-- `want`: event id -> the banner's second line, for each event whose banner is up now
+	local function setArches(want: { [string]: string })
+		for id, a in arches do
+			if not want[id] then
+				a.model:Destroy()
+				arches[id] = nil
 			end
-			for _, l in archSubs do
-				l.Text = sub or ""
-			end
-		elseif arch then
-			arch:Destroy()
-			arch = nil
-			archSubs = {}
 		end
+		for id, sub in want do
+			local cfg = Events.byId[id]
+			local bannerCfg = cfg and cfg.banner
+			if cfg and bannerCfg then
+				local a = arches[id]
+				if not a then
+					local g = groundAt(bannerCfg.x, bannerCfg.z, cfg.meetingPoint.y, { folder })
+					local model, subs = buildArch(folder, bannerCfg, g.Y, string.upper(cfg.displayName))
+					a = { model = model, subs = subs }
+					arches[id] = a
+				end
+				for _, l in (a :: any).subs do
+					if l.Text ~= sub then
+						l.Text = sub
+					end
+				end
+			end
+		end
+	end
+
+	-- (2026-12-23) The notices: the one waiting to show for each event, the one on screen, and per
+	-- run the latest notice received and shown (`{id}:{start}` -> 1 or 2).
+	local waiting: { [string]: Notice } = {}
+	local showing: Notice? = nil
+	local showingUntil = 0
+	local received: { [string]: number } = {}
+	local shown: { [string]: number } = {}
+	local rewardUntil = 0 -- the job's reward card is on its way
+	local directionsAsked = false
+
+	local function viewOf(id: string): { [string]: any }?
+		for _, v in views do
+			if v.id == id then
+				return v
+			end
+		end
+		return nil
+	end
+
+	-- Driving or riding: the notice is the same line, with no button.
+	local function atTheWheel(): boolean
+		if player:GetAttribute("Riding") == true or player:GetAttribute("DrivingRole") == "Driver" then
+			return true
+		end
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		return humanoid ~= nil and humanoid.SeatPart ~= nil and humanoid.SeatPart:IsA("VehicleSeat")
+	end
+
+	-- A notice waits for a ringing call, the job's reward card, this run's completion card and the
+	-- full-screen phone (it covers the game screen: the phone shows its own toast meanwhile).
+	local function noticeClear(): boolean
+		local p = phone()
+		if p and ((p.IsRinging and p.IsRinging()) or (p.IsFullScreen and p.IsFullScreen())) then
+			return false
+		end
+		if os.clock() < rewardUntil or card.Visible then
+			return false
+		end
+		local hud = player:FindFirstChild("PlayerGui")
+		hud = hud and hud:FindFirstChild("Hud")
+		local reward = hud and hud:FindFirstChild("JobReward", true)
+		return not (reward and reward:IsA("GuiObject") and reward.Visible)
+	end
+
+	-- Under the HUD's left column, at its scale.
+	local function placeNotice()
+		local x, y, scale = 16, 200, 1
+		local pg = player:FindFirstChild("PlayerGui")
+		local hud = pg and pg:FindFirstChild("Hud")
+		local column = hud and hud:FindFirstChild("TopLeft")
+		if hud and hud:IsA("ScreenGui") and hud.Enabled and column and column:IsA("GuiObject") then
+			local bottom = column.AbsolutePosition.Y
+			for _, c in column:GetChildren() do
+				if c:IsA("GuiObject") and c.Visible then
+					bottom = math.max(bottom, c.AbsolutePosition.Y + c.AbsoluteSize.Y)
+				end
+			end
+			x, y = column.AbsolutePosition.X, bottom + 8
+			local s = hud:FindFirstChildOfClass("UIScale")
+			scale = if s then s.Scale else 1
+		end
+		notice.Position = UDim2.fromOffset(x, y)
+		noticeScale.Scale = scale
+	end
+
+	local function directionsName(cfg: Events.Event): string
+		local m = cfg.meetingPoint.name
+		return `{cfg.displayName} · {string.upper(m:sub(1, 1))}{m:sub(2)}`
+	end
+
+	noticeButton.Activated:Connect(function()
+		local n = showing
+		local cfg = n and Events.byId[n.id]
+		if not cfg then
+			return
+		end
+		local m = cfg.meetingPoint
+		NavigationController.setDirections(Vector3.new(m.x, m.y, m.z), directionsName(cfg), m.radius)
+		directionsAsked = true
+	end)
+
+	-- Each tick: the notice on screen, or the next one once nothing it waits for is up.
+	local function tickNotice(t: number)
+		for id, n in waiting do
+			if t >= n.start then
+				waiting[id] = nil -- it has started: a notice now would be late
+			end
+		end
+		-- the second notice for the run on screen takes its place at once
+		if showing and waiting[showing.id] and t < showingUntil then
+			showing = waiting[showing.id]
+			waiting[(showing :: Notice).id] = nil
+			showingUntil = t + Events.NOTICE_SECONDS
+			local n = showing :: Notice
+			shown[`{n.id}:{n.start}`] = n.stage
+			Net.event("EventAction"):FireServer("Shown", n.id, n.stage, n.start)
+		end
+		if showing and (t >= showingUntil or t >= showing.start) then
+			showing = nil
+		end
+		if not showing and next(waiting) ~= nil and noticeClear() then
+			local first: Notice? = nil
+			for _, n in waiting do
+				if viewOf(n.id) and (first == nil or n.start < first.start) then
+					first = n
+				end
+			end
+			if first then
+				waiting[first.id] = nil
+				showing = first
+				showingUntil = t + Events.NOTICE_SECONDS
+				directionsAsked = false
+				shown[`{first.id}:{first.start}`] = first.stage
+				Net.event("EventAction"):FireServer("Shown", first.id, first.stage, first.start)
+			end
+		end
+		local n = showing
+		local v = n and viewOf(n.id)
+		local cfg = n and Events.byId[n.id]
+		if not (n and v and cfg) then
+			notice.Visible = false
+			return
+		end
+		-- the time left, as it is now
+		noticeTitle.Text = `{cfg.icon} {v.name} starts in {clock(n.start - t)}`
+		local which = if type(v.route) == "table" and v.route.name then `  ·  {v.route.name}` else ""
+		local named = NavigationController.directionsTo() == directionsName(cfg)
+		noticeWhere.Text = if directionsAsked
+				and named
+				and onJob
+			then "Directions show once your job is done"
+			elseif directionsAsked and named then `Follow the gold trail to {v.meeting.name}`
+			else `At {v.meeting.name}{which}`
+		noticeButton.Visible = not atTheWheel() and not named
+		placeNotice()
+		notice.Visible = true
 	end
 
 	local leaveId: string? = nil
@@ -475,7 +705,7 @@ function EventController.Start()
 		local text: string? = nil
 		local showLeave = false
 		local ringView = nil
-		local archView, archSub = nil, nil
+		local archWant: { [string]: string } = {}
 		local navTarget: Vector3?, navName: string? = nil, nil
 		local ahead: { Vector3 } = {}
 		local percent: number? = nil
@@ -483,16 +713,16 @@ function EventController.Start()
 		for _, v in views do
 			local cfg = Events.byId[v.id]
 			-- the banner over the way in: from the reminder time until the run is over
-			if cfg and cfg.banner and not archView then
+			if cfg and cfg.banner then
 				local from = v.start - (cfg.notifyBefore or 0)
 				if v.phase == "Upcoming" and t >= from then
-					archView, archSub = v, `Next run in {clock(v.start - t)}  ·  Level {v.level}+`
+					archWant[v.id] = `Next run in {clock(v.start - t)}  ·  Level {v.level}+`
 				elseif v.phase == "Gathering" then
-					archView, archSub = v, `Gather here  ·  starts in {clock(v.activeAt - t)}`
+					archWant[v.id] = `Gather here  ·  starts in {clock(v.activeAt - t)}`
 				elseif v.phase == "Active" then
-					archView, archSub = v, "Run in progress  ·  Finish here"
+					archWant[v.id] = "Run in progress  ·  Finish here"
 				elseif v.phase == "Completed" then
-					archView, archSub = v, "Thanks for running!"
+					archWant[v.id] = "Thanks for running!"
 				end
 			end
 			if text then
@@ -552,7 +782,8 @@ function EventController.Start()
 			text = flash.text
 		end
 		setMeetingRing(ringView)
-		setArch(archView, archSub)
+		setArches(archWant)
+		tickNotice(t)
 		setAhead(if onJob then {} else ahead)
 		NavigationController.setEventTarget(if onJob then nil else navTarget, navName)
 		banner.Visible = text ~= nil and not onJob
@@ -646,45 +877,25 @@ function EventController.Start()
 		end)
 	end
 
-	Net.event("EventUpdate").OnClientEvent:Connect(function(kind: any, arg: any)
-		if kind == "Reminder" then
-			for _, listener in reminderListeners do
-				task.spawn(listener, arg)
-			end
-			-- (2026-12-17) The full-screen phone covers this banner: it waits until the phone goes
-			-- down (and is dropped if the event has started by then).
-			task.spawn(function()
-				local backdrop = player:WaitForChild("PlayerGui"):FindFirstChild("PhoneBackdrop")
-				local function startOf(): number?
-					for _, v in views do
-						if v.id == arg then
-							return v.start
-						end
-					end
-					return nil
-				end
-				while
-					backdrop
-					and backdrop:IsA("ScreenGui")
-					and backdrop.Enabled
-					and (startOf() or 0) > Workspace:GetServerTimeNow()
-				do
-					task.wait(0.25)
-				end
-				for _, v in views do
-					if v.id == arg and v.start > Workspace:GetServerTimeNow() then
-						-- (12ad) and which route it takes
-						local which = if type(v.route) == "table" and v.route.name
-							then `: {v.route.name}`
-							else ""
-						flash = {
-							text = `⏰ {v.name} starts in {clock(v.start - Workspace:GetServerTimeNow())} at {v.meeting.name}{which}`,
-							untilAt = Workspace:GetServerTimeNow() + 8,
-						}
-					end
+	Net.event("EventUpdate").OnClientEvent:Connect(function(kind: any, arg: any, notice2: any, runStart: any)
+		if kind == "Reminder" and type(arg) == "string" then
+			-- (2026-12-23) notice 1 (5 minutes before) or 2 (1 minute before) of the run starting at
+			-- `start`: it waits its turn (tickNotice). Offered again until this screen says it showed
+			-- it; one already shown is said again (the server may not have heard).
+			local stage = if notice2 == 2 then 2 else 1
+			local view = viewOf(arg)
+			local start = if type(runStart) == "number" then runStart elseif view then view.start else 0
+			local key = `{arg}:{start}`
+			if (shown[key] or 0) >= stage then
+				Net.event("EventAction"):FireServer("Shown", arg, shown[key], start)
+			elseif (received[key] or 0) < stage then
+				received[key] = stage
+				waiting[arg] = { id = arg, stage = stage, start = start }
+				for _, listener in reminderListeners do
+					task.spawn(listener, arg)
 				end
 				render()
-			end)
+			end
 		elseif kind == "Reward" and type(arg) == "table" then
 			local parts = rewardParts(arg)
 			if arg.leveledUp then
@@ -705,6 +916,10 @@ function EventController.Start()
 		else
 			setViews(kind)
 		end
+	end)
+	-- (2026-12-23) the job's reward card is coming: a notice waits for it
+	Net.event("JobReward").OnClientEvent:Connect(function()
+		rewardUntil = os.clock() + 1
 	end)
 	Net.event("JobUpdate").OnClientEvent:Connect(function(info: any)
 		onJob = type(info) == "table"

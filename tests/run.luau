@@ -6688,7 +6688,7 @@ test("event clock: a club's routes in turn, one a run, each with its own time (1
 	eq(Events.routeFor(Events.byId.EveningSocial, 1), nil, "no route")
 end)
 
-test("event reminders: the whole window, each player once, as soon as they're free (2026-12-17)", function()
+test("event notices: 5 and 1 minute before, on a job too, counted once shown (2026-12-23)", function()
 	local rc = Events.byId.RunningClub
 	local hour = 1797048000
 	local run = EventClock.at(rc, hour - 600).run
@@ -6702,26 +6702,105 @@ test("event reminders: the whole window, each player once, as soon as they're fr
 	eq(EventClock.reminderOpen(before, run, hour - 0.1), true, "until the start")
 	eq(EventClock.reminderOpen(before, run, hour), false, "not once it has started")
 	eq(EventClock.reminderOpen(nil, run, hour - 120), false, "an event without reminders")
-	-- busy at :55 (a job, a call ringing), free at :57: reminded then, and only once
-	local sent = {}
-	eq(#EventClock.toRemind({ { id = 1, on = true, free = false } }, sent), 0, "busy: not yet")
-	eq(sent[1], nil, "not marked while busy")
-	local got = EventClock.toRemind({ { id = 1, on = true, free = true } }, sent)
-	eq(#got == 1 and got[1] == 1, true, "free: reminded")
-	eq(#EventClock.toRemind({ { id = 1, on = true, free = true } }, sent), 0, "never twice in a run")
+	-- (2026-12-23, Julie: "a small notice for 10 sec or so and then maybe another notice 1 min
+	-- before the run starts") two notices: 1 from :55, 2 from :59, none before or once it starts
+	local again = rc.notifyAgain
+	eq(again, 60, "and again a minute before")
+	eq(EventClock.noticeDue(before, again, run, hour - 301), 0, "none before :55")
+	eq(EventClock.noticeDue(before, again, run, hour - 300), 1, "the first at :55")
+	eq(EventClock.noticeDue(before, again, run, hour - 61), 1, "still the first at :58:59")
+	eq(EventClock.noticeDue(before, again, run, hour - 60), 2, "the second at :59")
+	eq(EventClock.noticeDue(before, again, run, hour), 0, "none once it has started")
+	eq(EventClock.noticeDue(before, nil, run, hour - 30), 1, "an event with one notice")
+	eq(EventClock.noticeDue(nil, again, run, hour - 30), 0, "an event without reminders")
+	for _, id in { "RunningClub", "WestbridgeRunningClub", "EveningSocial" } do
+		local e = Events.byId[id]
+		eq(e.notifyBefore == 300 and e.notifyAgain == 60, true, `{id}: 5 minutes and 1 minute before`)
+	end
+	eq(Events.NOTICE_SECONDS, 10, "each shows for 10 seconds")
+	-- offered to everyone who can take part, on a job or not; again every NOTICE_RESEND seconds
+	-- until the screen says it showed it; then never again in the run
+	local R = Events.NOTICE_RESEND
+	local t0 = hour - 300
+	local shown, offered = {}, {}
+	local function offer(players, due, t)
+		return EventClock.toRemind(players, shown, offered, due, t, R)
+	end
+	local me = { { id = 1, on = true, free = true } }
+	eq(#offer({ { id = 1, on = true, free = false } }, 1, t0), 0, "below the event's level: none")
+	eq(#offer(me, 1, t0), 1, "offered at :55")
+	eq(#offer(me, 1, t0 + 1), 0, "not every second")
+	eq(#offer(me, 1, t0 + R), 1, "again until it's shown")
+	EventClock.noticeShown(shown, 1, 1, 1)
+	eq(shown[1], 1, "the screen showed the first")
+	eq(#offer(me, 1, t0 + 3 * R), 0, "shown: never again")
+	-- a screen can't claim a notice that isn't due, or one after the start
+	EventClock.noticeShown(shown, 1, 2, 1)
+	eq(shown[1], 1, "not the second before :59")
+	local late = {}
+	EventClock.noticeShown(late, 9, 1, 0)
+	eq(late[9], nil, "nothing after the start")
+	EventClock.noticeShown(late, 9, 3, 2)
+	eq(late[9], nil, "no third notice")
+	-- the second at :59, at once, though the first was offered moments ago
+	offered[1] = { stage = 1, at = hour - 61 }
+	eq(#offer(me, 2, hour - 60), 1, "the second, at once")
+	EventClock.noticeShown(shown, 1, 2, 2)
+	eq(#offer(me, 2, hour - 30), 0, "shown: done for the run")
+	-- the first never shown when the second comes: only the second (the screen drops the first)
+	local s2, o2 = {}, {}
+	eq(#EventClock.toRemind(me, s2, o2, 2, hour - 50, R), 1, "the second offered")
+	EventClock.noticeShown(s2, 1, 2, 2)
+	eq(s2[1], 2, "and it counts for both")
+	eq(#EventClock.toRemind(me, s2, o2, 2, hour - 20, R), 0, "nothing more")
 	-- several players: each one separately; a switched-off one never
-	local many = EventClock.toRemind({
+	local many = offer({
 		{ id = 2, on = true, free = true },
 		{ id = 3, on = false, free = true },
 		{ id = 4, on = true, free = true },
-		{ id = 5, on = true, free = false },
-	}, sent)
-	eq(#many == 2 and many[1] == 2 and many[2] == 4, true, "both free players with it on")
-	eq(sent[3] == nil and sent[5] == nil, true, "off and busy players not marked")
-	-- a player who joins (or whose save loads) at :58 is reminded too
-	eq(#EventClock.toRemind({ { id = 6, on = true, free = true } }, sent), 1, "late joiner reminded")
-	-- the next run starts with a fresh record: everyone is reminded again
-	eq(#EventClock.toRemind({ { id = 1, on = true, free = true } }, {}), 1, "next run: again")
+	}, 1, t0)
+	eq(#many == 2 and many[1] == 2 and many[2] == 4, true, "both players with it on")
+	eq(offered[3], nil, "the switched-off player never")
+	-- nothing due, nothing offered
+	eq(#EventClock.toRemind(me, {}, {}, 0, hour + 5, R), 0, "after the start")
+	-- the next run starts with a fresh record: everyone gets both again
+	eq(#EventClock.toRemind(me, {}, {}, 1, t0 + 3600, R), 1, "next run: again")
+	-- the server: on a job too, counted once the screen says so, for that run only
+	local files = require("@lune/fs")
+	local es = files.readFile("src/server/Services/EventService.luau")
+	for _, piece in
+		{
+			"free = PlayerDataService.isLoaded(player)\n\t\t\t\t\tand ProgressionService.getLevel(player) >= rs.event.requires.level,",
+			'FireClient(byId[id], "Reminder", rs.event.id, due, rs.run.start)',
+			'if action == "Shown" then',
+			"start == rs.run.start",
+			"EventClock.noticeShown(rs.shown, player.UserId, on, due)",
+		}
+	do
+		eq(es:find(piece, 1, true) ~= nil, true, `EventService: {piece:sub(1, 50)}`)
+	end
+	eq(es:find("not CallService.isBusy(player),", 1, true), nil, "a call or a job no longer holds it back")
+	-- the screen: beside the job, after a ringing call or the reward card, said once shown
+	local ec = files.readFile("src/client/Controllers/EventController.luau")
+	for _, piece in
+		{
+			"p.IsRinging()",
+			'hud:FindFirstChild("JobReward", true)',
+			'Net.event("EventAction"):FireServer("Shown", first.id, first.stage, first.start)',
+			"noticeButton.Visible = not atTheWheel() and not named",
+			"showingUntil = t + Events.NOTICE_SECONDS",
+			"string.upper(cfg.displayName)",
+			"title.Text = heading",
+		}
+	do
+		eq(ec:find(piece, 1, true) ~= nil, true, `EventController: {piece:sub(1, 50)}`)
+	end
+	eq(ec:find("MAPLEWOOD RUNNING CLUB", 1, true), nil, "no club's name written into the banner")
+	eq(
+		ec:find("banner.Visible = text ~= nil and not onJob", 1, true) ~= nil,
+		true,
+		"the run's banner: not on a job"
+	)
 end)
 
 test("route check: in order, at a real speed, never twice", function()
