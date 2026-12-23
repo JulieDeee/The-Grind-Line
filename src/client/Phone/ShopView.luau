@@ -35,6 +35,7 @@ export type CardModel = {
 	owned: string?, -- "Owned", "Wearing": its pill, and the price greys out
 	new: boolean,
 	remark: string?, -- why it can't be bought yet ("Coming soon"), across the foot of the picture
+	light: boolean?, -- a lighter shelf (clothes and accessories), so dark pieces keep their outline
 }
 
 local ShopView = {}
@@ -518,11 +519,12 @@ function ShopView.cards(
 			Size = E.UDim2.new(1, 0, 0, CARD.picture),
 			Parent = card,
 		}, { kit.corner(Tokens.CORNER.Card) })
-		shaded(kit, shelf, C.ShelfLight, C.ShelfDeep)
+		local deep = if m.light then C.WearDeep else C.ShelfDeep
+		shaded(kit, shelf, if m.light then C.WearLight else C.ShelfLight, deep)
 		kit.make("Frame", {
 			Name = "Foot",
 			AnchorPoint = E.Vector2.new(0, 1),
-			BackgroundColor3 = kit.color(C.ShelfDeep),
+			BackgroundColor3 = kit.color(deep),
 			Position = E.UDim2.fromScale(0, 1),
 			Size = E.UDim2.new(1, 0, 0, 12),
 			Parent = shelf,

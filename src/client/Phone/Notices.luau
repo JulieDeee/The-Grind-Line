@@ -26,6 +26,35 @@ local Notices = {}
 
 Notices.CAP = 4 -- the most notices kept waiting
 
+export type Rect = { x: number, y: number, w: number, h: number }
+
+-- Where a new medal's notice goes: under the HUD's top-left column (its pills). Driving on a small
+-- phone, the steering control is there (its top is `steerTop`), so the notice goes beside the lowest
+-- pills, above the control. Everything in screen pixels; the notice is `tall` high.
+function Notices.medalSpot(
+	left: number,
+	top: number,
+	pills: { Rect },
+	tall: number,
+	steerTop: number?
+): (number, number)
+	local bottom = top
+	for _, p in pills do
+		bottom = math.max(bottom, p.y + p.h)
+	end
+	if not steerTop or bottom + 12 + tall <= steerTop then
+		return left, bottom + 12
+	end
+	local y = math.min(bottom, steerTop - 8) - tall
+	local x = left
+	for _, p in pills do
+		if p.y < y + tall and p.y + p.h > y then
+			x = math.max(x, p.x + p.w + 8)
+		end
+	end
+	return x, y
+end
+
 local Queue = {}
 Queue.__index = Queue
 

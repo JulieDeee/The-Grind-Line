@@ -132,6 +132,9 @@ Glyphs.SHAPES = {
 		},
 	},
 	Check = { lines = { { 4.5, 12.5, 9.8, 17.8, 19.5, 6.8 } } },
+	-- (a menu opens or closes: the game's font has no ▾ or ▴)
+	Down = { lines = { { 5, 8.5, 12, 15.5, 19, 8.5 } } },
+	Up = { lines = { { 5, 15.5, 12, 8.5, 19, 15.5 } } },
 	-- (something new)
 	Spark = {
 		lines = {

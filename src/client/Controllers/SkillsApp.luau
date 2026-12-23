@@ -398,12 +398,16 @@ local function skillCard(body: Instance, order: number, sk: any)
 	})
 	corner(13).Parent = pill
 	text({
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(18, TOUCH),
-		Text = if open then "▴" else "▾",
+		-- (a turned ›: the game's font has no ▾ or ▴)
+		Name = "Arrow",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromScale(1, 0.5),
+		Size = UDim2.fromOffset(18, 18),
+		Rotation = if open then -90 else 90,
+		Text = "›",
 		TextColor3 = INK_MUTED,
-		TextSize = 14,
+		Font = F.Heavy,
+		TextSize = 20,
 		Parent = head,
 	})
 	head.Activated:Connect(function()

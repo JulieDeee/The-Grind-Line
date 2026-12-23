@@ -4,7 +4,8 @@
 --   * keeps the latest state (owned achievements, statistics) for the Community app
 --     (AchievementController.getState, .onChanged);
 --   * a newly earned achievement: a small card with its medal and name and a quiet chime, for a
---     few seconds, under the HUD's cash, level and stars (top left). It stays clear of the job
+--     few seconds, under the HUD's cash, level and stars (top left; beside them while the steering
+--     control is there: Notices.medalSpot). It stays clear of the job
 --     card, the navigation, an event's banner and the run's own card, and it waits its turn if
 --     several come at once. "See it" (Julie, 2026-12-22) opens the medal in the Community app. It
 --     isn't there while the player drives, rides or gets a call: the card alone takes no input;
@@ -24,6 +25,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Medal = require(script.Parent.Medal)
+local Notices = require(script.Parent.Parent.Phone.Notices)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -254,9 +256,46 @@ function AchievementController.Start()
 			openMedal(n.opens)
 		end
 	end)
+	-- Under the HUD's column (its last pill), at the HUD's size on this screen. Gives that size.
+	local function place(): number
+		local camera = Workspace.CurrentCamera
+		local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+		local size = math.clamp(math.min(view.X / 1280, view.Y / 720) * 1.1, 0.72, 1.15)
+		local hud = player.PlayerGui:FindFirstChild("Hud")
+		local column = hud and hud:FindFirstChild("TopLeft")
+		if hud and hud:IsA("ScreenGui") and column and column:IsA("GuiObject") then
+			gui.IgnoreGuiInset = hud.IgnoreGuiInset
+			local pills: { Notices.Rect } = {}
+			for _, child in column:GetChildren() do
+				if child:IsA("GuiObject") and child.Visible then
+					local at, across = child.AbsolutePosition, child.AbsoluteSize
+					table.insert(pills, { x = at.X, y = at.Y, w = across.X, h = across.Y })
+				end
+			end
+			local drive = player.PlayerGui:FindFirstChild("DriveControls")
+			local touch = drive and (drive :: any).Enabled and drive:FindFirstChild("Touch")
+			local steer = touch and (touch :: any).Visible and touch:FindFirstChild("Steer")
+			local x, y = Notices.medalSpot(
+				column.AbsolutePosition.X,
+				column.AbsolutePosition.Y,
+				pills,
+				card.Size.Y.Offset * size,
+				if steer then (steer :: any).AbsolutePosition.Y else nil
+			)
+			card.Position = UDim2.fromOffset(x, y)
+		end
+		return size
+	end
 	-- they got in, or on the bike, while it was up (or out again)
 	for _, attribute in { "DrivingRole", "Riding" } do
-		player:GetAttributeChangedSignal(attribute):Connect(offer)
+		player:GetAttributeChangedSignal(attribute):Connect(function()
+			offer()
+			task.delay(0.2, function() -- (once the driving controls are there, or gone)
+				if current then
+					place()
+				end
+			end)
+		end)
 	end
 
 	-- (Milestone 7B) While the full-screen phone is up a notice would show behind it, so it waits.
@@ -291,22 +330,7 @@ function AchievementController.Start()
 		sub.Text = n.sub
 		current = n
 		offer()
-		-- Under the HUD's column (its last pill), at the HUD's size on this screen.
-		local hud = player.PlayerGui:FindFirstChild("Hud")
-		local column = hud and hud:FindFirstChild("TopLeft")
-		if hud and hud:IsA("ScreenGui") and column and column:IsA("GuiObject") then
-			gui.IgnoreGuiInset = hud.IgnoreGuiInset
-			local bottom = column.AbsolutePosition.Y
-			for _, child in column:GetChildren() do
-				if child:IsA("GuiObject") and child.Visible then
-					bottom = math.max(bottom, child.AbsolutePosition.Y + child.AbsoluteSize.Y)
-				end
-			end
-			card.Position = UDim2.fromOffset(column.AbsolutePosition.X, bottom + 12)
-		end
-		local camera = Workspace.CurrentCamera
-		local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-		local size = math.clamp(math.min(view.X / 1280, view.Y / 720) * 1.1, 0.72, 1.15)
+		local size = place()
 		scale.Scale = size * 0.85
 		card.Visible = true
 		TweenService

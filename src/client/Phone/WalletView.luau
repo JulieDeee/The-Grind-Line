@@ -53,7 +53,8 @@ end
 
 function WalletView.timeText(d: Date): string
 	local hour = if d.hour % 12 == 0 then 12 else d.hour % 12
-	return string.format("%d:%02d %s", hour, d.min, if d.hour < 12 then "AM" else "PM")
+	-- (a no-break space: "AM" never goes to the next line alone)
+	return string.format("%d:%02d\u{00A0}%s", hour, d.min, if d.hour < 12 then "AM" else "PM")
 end
 
 -- A payment's small picture: a job's own (`jobIcons`, by the job's name), or its kind's.

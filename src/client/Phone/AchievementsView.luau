@@ -16,6 +16,7 @@
 
 local Tokens = if script then require(script.Parent.Tokens) else (require :: any)("./Tokens")
 local Parts = if script then require(script.Parent.Parts) else (require :: any)("./Parts")
+local Glyphs = if script then require(script.Parent.Glyphs) else (require :: any)("./Glyphs")
 local MedalView = if script
 	then require((game :: any):GetService("ReplicatedStorage").Shared.Util.MedalView)
 	else (require :: any)("../../shared/Util/MedalView")
@@ -283,7 +284,7 @@ local function closeRows(
 	end
 end
 
--- "ALL MEDALS  8 of 16" with "Show: All ▾", and the menu under it while it's open.
+-- "ALL MEDALS  8 of 16" with "Show: All" and its arrow, and the menu under it while it's open.
 local function allHeading(
 	body: any,
 	order: number,
@@ -323,14 +324,17 @@ local function allHeading(
 	kit.text("Body", {
 		Name = "Label",
 		Font = E.Enum.Font[Tokens.TEXT.Title.font],
-		Text = `Show: {MedalView.kindName(kinds, model.show)}  {if model.menuOpen then "▴" else "▾"}`,
+		Text = `Show: {MedalView.kindName(kinds, model.show)}`,
 		TextColor3 = kit.color(linkInk(kit)),
 		TextXAlignment = E.Enum.TextXAlignment.Right,
 		TextWrapped = false,
 		AutomaticSize = E.Enum.AutomaticSize.None,
-		Size = E.UDim2.fromScale(1, 1),
+		Size = E.UDim2.new(1, -18, 1, 0),
 		Parent = show,
 	})
+	local arrow = Glyphs.draw(kit, show, if model.menuOpen then "Up" else "Down", 13, linkInk(kit))
+	arrow.AnchorPoint = E.Vector2.new(1, 0.5)
+	arrow.Position = E.UDim2.fromScale(1, 0.5)
 	onTap(kit, show, actions.toggleMenu)
 	if not model.menuOpen then
 		return

@@ -14179,6 +14179,50 @@ do
 	local Store = require("../src/client/Phone/Store")
 	local Notices = require("../src/client/Phone/Notices")
 
+	test("a new medal's notice: under the HUD's column, beside it while the steering is there", function()
+		-- the iPhone 7 held sideways, in Studio (2026-12-23): cash, level, stars, Ride
+		local pills = {
+			{ x = 12, y = 9, w = 96, h = 31 },
+			{ x = 12, y = 46, w = 172, h = 36 },
+			{ x = 12, y = 88, w = 61, h = 32 },
+			{ x = 12, y = 125, w = 69, h = 45 },
+		}
+		local x, y = Notices.medalSpot(12, 9, pills, 48, nil)
+		eq(`{x},{y}`, "12,182", "on foot: under Ride")
+		x, y = Notices.medalSpot(12, 9, pills, 48, 196)
+		eq(`{x},{y}`, "89,122", "at the wheel: beside Ride, above the steering")
+		table.remove(pills)
+		x, y = Notices.medalSpot(12, 9, pills, 48, 196)
+		eq(`{x},{y}`, "12,132", "no bike yet: there's room under the stars")
+		x, y = Notices.medalSpot(12, 9, pills, 48, 500)
+		eq(`{x},{y}`, "12,132", "a bigger screen: as before")
+	end)
+
+	test("no text uses a character the game's font hasn't got (it shows a crooked square)", function()
+		-- (seen in Studio in Builder Sans, 2026-12-23)
+		local fs = require("@lune/fs")
+		local found = {}
+		local function look(dir)
+			for _, name in fs.readDir(dir) do
+				local path = `{dir}/{name}`
+				if fs.isDir(path) then
+					look(path)
+				else
+					for i, line in fs.readFile(path):split("\n") do
+						local code = line:match("^(.-)%s*%-%-[^\"]*$") or line
+						for _, bad in { "▾", "▴", "▸", "✕" } do
+							if code:find(bad, 1, true) then
+								table.insert(found, `{path}:{i} {bad}`)
+							end
+						end
+					end
+				end
+			end
+		end
+		look("src/client")
+		eq(table.concat(found, "\n"), "", "use a drawn icon, or › and ×")
+	end)
+
 	test("phone kit: text sizes match PhoneLayout, Hero is 34, nothing under Min", function()
 		for name, size in PhoneLayout.TEXT do
 			eq(Tokens.TEXT[name].size, size, `{name} size`)
@@ -16258,7 +16302,8 @@ do
 		eq(find(menu, "All"):GetAttribute("Selected"), false)
 		tap(find(menu, "NotEarned"))
 		eq(shown, "NotEarned", "a choice")
-		eq(find(find(body, "Show"), "Label").Text:find("Show: Fitness", 1, true), 1, "the button says it")
+		eq(find(find(body, "Show"), "Label").Text, "Show: Fitness", "the button says it")
+		eq(find(find(body, "Show"), "Icon"):GetAttribute("Glyph"), "Up", "its arrow: open")
 		eq(#find(body, "Row"):GetChildren() - 1, 3, "three across (and the row's layout)")
 		eq(body:FindFirstChild("CareerSkilled", true), nil, "only that kind")
 		-- a new player: no newest, nothing close, every medal locked
@@ -16796,6 +16841,8 @@ do
 			eq(#find(body, "Steps"):GetChildren(), Fitness.MAX_LEVEL)
 			eq(body:FindFirstChild("JobPace") ~= nil, xp == 0, "a job with its own pace says so")
 			eq(find(find(body, MAPLE.id), "Xp").Text, Community.fitnessXpText(MAPLE), "what a run gives")
+			eq(find(body, MAPLE.id).AutomaticSize, roblox.Enum.AutomaticSize.Y, "a club's row is as tall as its words")
+			eq(find(body, WEST.id).Size.Y.Offset, 64, "one not open yet is a short line")
 			eq(find(find(body, "Medals"), "Got").Text, `3 of {#set} ›`)
 			tap(find(body, "SeeLevels"))
 			tap(find(body, MAPLE.id))
@@ -17225,9 +17272,9 @@ do
 			return a.LayoutOrder < b.LayoutOrder
 		end)
 		eq(today[1].Words:FindFirstChild("Name").Text, "Lawn Mowing", "what it was for")
-		eq(today[1].Words.Kind.Text, "Job · 2:16 PM", "its kind and the time")
+		eq(today[1].Words.Kind.Text, "Job · 2:16\u{00A0}PM", "its kind and the time (PM stays with it)")
 		eq(today[1].Amount.Text, "+$85", "money in has a plus")
-		eq(today[3].Words.Kind.Text, "Equipment purchase · 1:26 PM")
+		eq(today[3].Words.Kind.Text, "Equipment purchase · 1:26\u{00A0}PM")
 		eq(today[3].Amount.Text, "−$350", "money out has a minus")
 		assert(today[1].Amount.TextColor3 ~= today[3].Amount.TextColor3, "and only money in is green")
 		eq(today[1].Tile.Icon.Text, "🌿", "the job's own picture")
@@ -17274,8 +17321,8 @@ do
 		eq(WalletView.iconOf("Tip", "Mrs. Henderson", true, icons), "💵")
 		eq(WalletView.iconOf("Wallpaper Purchase", "Neon Skyline", false, icons), "🖼️")
 		eq(WalletView.iconOf("Furniture Purchase", "Sofa", false, icons), "🛒")
-		eq(WalletView.timeText(utc(1766448000)), "12:00 AM", "midnight")
-		eq(WalletView.timeText(utc(1766448000 + 12 * HOUR + 300)), "12:05 PM", "noon")
+		eq(WalletView.timeText(utc(1766448000)), "12:00\u{00A0}AM", "midnight")
+		eq(WalletView.timeText(utc(1766448000 + 12 * HOUR + 300)), "12:05\u{00A0}PM", "noon")
 		assert(WalletView.amountWidth("−$12,500") > WalletView.amountWidth("+$85"), "bigger amounts get more room")
 	end)
 
@@ -18620,6 +18667,23 @@ do
 		eq(p.goBack(), true)
 		eq(p.shown("Standard"), true, "the list")
 		eq(#p.sent, 0, "looking buys nothing")
+	end)
+
+	test("shopping: a lighter shelf behind clothes and accessories only (Fashion, 2026-12-23)", function()
+		local p = shopPhone(12)
+		local C = ShopTokens.COLORS
+		local function shelf(id)
+			local top = p.find(id).Shelf:FindFirstChildOfClass("UIGradient").Color.Keypoints[1].Value
+			return `{math.round(top.R * 255)},{math.round(top.G * 255)},{math.round(top.B * 255)}`
+		end
+		p.app.show("Clothing")
+		eq(shelf("ThreadsHoodie"), table.concat(C.WearLight, ","), "a hoodie")
+		p.app.show("Accessory")
+		eq(shelf("ThreadsBaseballCap"), table.concat(C.WearLight, ","), "a cap")
+		p.app.show("Equipment")
+		eq(shelf("ProGardeningKit"), table.concat(C.ShelfLight, ","), "a tool as before")
+		p.app.show("Vehicle")
+		eq(shelf("CruiserBicycle"), table.concat(C.ShelfLight, ","), "the bicycle as before")
 	end)
 
 	test("shopping: on charcoal, with Inventory and the Garage's pictures as they were", function()

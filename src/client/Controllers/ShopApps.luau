@@ -197,6 +197,12 @@ local function isClothing(item: Items.ItemDef): boolean
 	return (item :: any).wear ~= nil
 end
 
+-- Clothes and accessories stand on a lighter shelf: most are dark, and lost their outline on the dark
+-- one (Fashion's request, seen in Studio 2026-12-23).
+local function onLightShelf(item: Items.ItemDef): boolean
+	return item.category == "Clothing" or item.category == "Accessory"
+end
+
 local function isWorn(item: Items.ItemDef): boolean
 	local wear = (item :: any).wear
 	return wear ~= nil and inv.worn[wear] == item.id
@@ -616,9 +622,13 @@ local function picture(
 	}, { corner(12) })
 	if look.dark and not o.bare then
 		-- the same soft light as behind the cards' pictures
+		local light = onLightShelf(item)
 		make("UIGradient", {
 			Rotation = 90,
-			Color = ColorSequence.new(rgb(T.ShelfLight), rgb(T.ShelfDeep)),
+			Color = ColorSequence.new(
+				rgb(if light then T.WearLight else T.ShelfLight),
+				rgb(if light then T.WearDeep else T.ShelfDeep)
+			),
 			Parent = tile,
 		})
 	end
@@ -1189,6 +1199,7 @@ local function cardOf(item: Items.ItemDef): ShopView.CardModel
 			then "Coming soon"
 			elseif status == "Locked" or status == "Unfit" then (string.gsub(label, "^🔒 ", ""))
 			else nil,
+		light = onLightShelf(item),
 	}
 end
 
