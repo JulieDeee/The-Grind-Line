@@ -14,6 +14,11 @@ function Format.cash(amount: number): string
 	return (if amount < 0 and whole > 0 then "-$" else "$") .. withCommas
 end
 
+-- A whole number: 1204 -> "1,204".
+function Format.count(n: number): string
+	return Format.cash(math.abs(n)):sub(2)
+end
+
 -- Roblox's own Robux icon. It is a character (U+E002) that Roblox's fonts draw, Builder Sans
 -- included. Julie chose it over "R$" for every Robux price on 2026-12-18.
 Format.ROBUX_ICON = utf8.char(0xE002)

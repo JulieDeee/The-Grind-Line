@@ -6150,14 +6150,14 @@ end)
 
 test("phone apps unlock at the approved levels", function()
 	local want = {
-		Shopping = 2,
+		Shopping = 1, -- (P12.2, approved 2026-12-18) with Phone Studio in it from the start
 		Inventory = 2,
 		Home = 2,
 		Community = 3,
 		Messages = 5,
 		Garage = 5,
 		Skills = 10,
-		Wallpapers = 2, -- (Julie, 2026-12-21) with Shopping, where they now are
+		Wallpapers = 2, -- (Julie, 2026-12-21) in Shopping's Phone Studio
 	}
 	for id, lv in want do
 		local app = Apps.get(id)
@@ -6167,13 +6167,13 @@ test("phone apps unlock at the approved levels", function()
 	eq(#Apps.LIST, 11, "11 on the home screen (Home joined in Milestone 7.2; Wallpapers left on 2026-12-21)")
 end)
 
-test("wallpapers: no app of their own, in Shopping › Phone Studio from Shopping's level", function()
+test("wallpapers: no app of their own, in Shopping › Phone Studio from Level 2", function()
 	-- Julie, 2026-12-21: "start wallpaper at level 2 so we can get rid of the app and move it all
 	-- over to shopping". The id stays (saves, unlock records, links); it is only off the home screen.
 	local w = Apps.get("Wallpapers") :: any
 	eq(w ~= nil, true, "the id is still found")
 	eq(w.host, "Shopping", "it lives in Shopping")
-	eq(w.unlockLevel, (Apps.get("Shopping") :: any).unlockLevel, "from Shopping's level, not before")
+	eq(w.unlockLevel, 2, "from Level 2, though Shopping opens at Level 1 (P12.2)")
 	for _, app in Apps.LIST do
 		eq(app.id ~= "Wallpapers", true, "not on the home screen")
 		eq(app.host, nil, `{app.id}: a home-screen app has no host`)
@@ -7750,6 +7750,8 @@ test("community app: runs and distance come from the saved event statistics", fu
 	eq(Community.minutes(300), "5 min", "reminder time")
 	eq(Community.minutes(120), "2 min", "run time")
 	eq(Community.minutes(90), "90 s", "odd seconds")
+	eq(Community.reminderTimes(300, nil), "5 min", "one reminder")
+	eq(Community.reminderTimes(300, 60), "5 min and 1 min", "two reminders")
 end)
 
 test("community app: every event has its listing, and reminders are saved per event", function()
@@ -8390,14 +8392,14 @@ test("unlocks: only what's really in the game is announced", function()
 	end
 end)
 
-test("unlocks: level 2 opens Shopping, Inventory, level-2 equipment and jobs", function()
+test("unlocks: level 2 opens Inventory, level-2 equipment and jobs", function()
 	local entries = unlockEntries()
 	local known = {}
 	for _, e in Unlocks.openAt(entries, 1) do
 		known[e.key] = true
 	end
 	local fresh = keysOf(Unlocks.fresh(entries, 2, known))
-	eq(fresh["App:Shopping"] ~= nil, true, "Shopping")
+	eq(fresh["App:Shopping"], nil, "Shopping is open from Level 1 (P12.2)")
 	eq(fresh["App:Inventory"] ~= nil, true, "Inventory")
 	eq(fresh["App:GrindLine"], nil, "nothing from level 1 again")
 	for _, item in Items.LIST do
@@ -11346,12 +11348,6 @@ test("phone 7B: no text in the phone or its apps is below the minimum size", fun
 	assert(found > 200, `checked {found} sizes`)
 end)
 
-test("phone 7B: the home grid fits at least today's four across", function()
-	eq(PhoneLayout.columns(100, 58, 2), 4, "never fewer than 4")
-	eq(PhoneLayout.columns(367, 58, 2), 6, "the A06 expanded phone: 6")
-	-- every app on today's level-10 phone fits in two rows on the A06 expanded phone
-	assert(#Apps.LIST <= 2 * PhoneLayout.columns(367, 58, 2), "two rows")
-end)
 
 -- Milestone 8: invitations and public profiles ---------------------------------------------------
 
@@ -13110,10 +13106,11 @@ test("wallpapers: the same screen, hosted by Shopping › Phone Studio", functio
 	for _, n in { "LayoutOrder = 1,", "filters(body, 2)", "ctx.card(body, 3,", "bigButton(body, 4," } do
 		eq(src:find(n, 1, true), nil, `nothing at a fixed order: {n}`)
 	end
-	eq(src:find("WallpaperApp.back(false)", 1, true) ~= nil, true, "its Back button")
+	-- (P12.2 step 3) "‹ Wallpapers" in the phone's header goes back to the list
+	eq(src:find("function WallpaperApp.back(", 1, true) ~= nil, true, "its Back")
 	-- the phone: the old id opens Phone Studio's Wallpapers; no app screen; updates redraw the tab
 	local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
-	local open = phone:match("local function openApp%(.-\nend\n") or ""
+	local open = phone:match("\nl?o?c?a?l? ?function openApp%(.-\nend\n") or ""
 	local locked = open:find("if not Apps.isUnlocked(app, level()) then", 1, true)
 	local hosted = open:find("if app.host then\n\t\topenApp(app.host)", 1, true)
 	eq(locked ~= nil and hosted ~= nil and locked < hosted, true, "locked first, then the host")
@@ -13560,13 +13557,15 @@ test("phone studio: each icon pack's tag, status and button, from the server's v
 	local have, total = v:count()
 	eq(have, #IconPacks.ofKind("Free") + 1, "the free ones and the bought one")
 	eq(total, #IconPacks.LIST)
-	-- pictures: Roblox's smaller copy of each uploaded picture; none for Standard until step 2
+	-- pictures: Roblox's smaller copy of each uploaded picture, Standard's too (P12.2 step 2)
 	local n = sugar.icons.GrindLine:match("%d+")
 	eq(v:picture("SugarPop", "GrindLine", PackView.SMALL), `rbxthumb://type=Asset&id={n}&w=150&h=150`)
 	eq((PackView :: any).LARGE, nil, "one size everywhere: each icon fetched once (Julie, 2026-12-21)")
-	eq(v:picture("Standard", "GrindLine", PackView.SMALL), nil, "Standard: the built-in icon")
+	local standard = IconPacks.get("Standard").icons.GrindLine:match("%d+")
+	eq(v:picture("Standard", "GrindLine", PackView.SMALL), `rbxthumb://type=Asset&id={standard}&w=150&h=150`)
 	eq(v:picture("SugarPop", "NotAnApp", PackView.SMALL), nil, "an app the pack has no icon for")
-	eq(v:image("GrindLine"), nil, "Standard in use: built-in icons")
+	eq(v:image("GrindLine"), v:picture("Standard", "GrindLine", PackView.SMALL), "Standard in use: its own pictures")
+	eq(v:image("NotAnApp"), nil, "an app with no picture: the built-in icon")
 	v:setView({ current = "SugarPop" })
 	eq(v:image("Bank"), PackView.picture(v, "SugarPop", "Bank", PackView.SMALL), "the pack in use draws the icons")
 	for _, app in PackView.ROW_APPS do
@@ -13629,8 +13628,7 @@ test("phone studio: in Shopping, its Back, the phone's icons, and nothing bought
 	-- Shopping's Phone Studio category: after the others, the wallpapers and the icon packs
 	for _, line in {
 		'local PHONE_STUDIO = "PhoneStudio"',
-		'Text = "Phone Studio",',
-		"LayoutOrder = #Items.SHOP_CATEGORIES + 1,",
+		"id = PHONE_STUDIO,\n\t\tname = \"Phone Studio\",", -- (its block, after the others)
 		"IconPackApp.render(body, order + 1)",
 		"IconPackApp.back(true)",
 		"IconPackApp.init({",
@@ -13667,11 +13665,8 @@ test("phone studio: in Shopping, its Back, the phone's icons, and nothing bought
 	for _, kind in { '{ kind = "Free", title = "Free" }', '{ kind = "Cash", title = "Buy with cash" }', '{ kind = "Robux", title = "Robux" }' } do
 		eq(app:find(kind, 1, true) ~= nil, true, `the section {kind}`)
 	end
-	-- the phone: the pack in use draws unlocked apps' icons and the header; a locked app keeps its lock
-	local icon = phone:match("local function appIcon%(.-\nend\n") or ""
-	local guard = icon:find("if unlocked then", 1, true)
-	local draw = icon:find("packPicture(icon, IconPackApp.image(app.id), math.floor(size * 0.29))", 1, true)
-	eq(guard ~= nil and draw ~= nil and guard < draw, true, "only an unlocked app takes the pack's picture")
+	-- the phone: the pack in use draws the apps' icons (Phone/HomeScreen dims a locked one) and the header
+	eq(phone:find("image = IconPackApp.image(app.id),", 1, true) ~= nil, true, "the home screen's icons")
 	eq(phone:find("packPicture(ui.appIcon, IconPackApp.image(app.id), 9)", 1, true) ~= nil, true, "the header too")
 	eq(phone:find("IconPackApp.onChange(function()\n\t\trefreshHome()", 1, true) ~= nil, true, "redrawn when the pack changes")
 	-- phone files: no district names or level numbers typed in (Department 12's rule)
@@ -14599,7 +14594,7 @@ do
 	-- Apps join this list as they move onto the kit.
 	test("phone kit: tokens only, no file sets its own colours, text sizes or corners", function()
 		local fs = require("@lune/fs")
-		for _, file in { "Kit", "Nav", "Store", "Notices", "Badges", "Shell", "CallHistory" } do
+		for _, file in { "Kit", "Nav", "Store", "Notices", "Badges", "Shell", "CallHistory", "AchievementsView", "CommunityView", "Parts", "Glyphs" } do
 			local source = fs.readFile(`src/client/Phone/{file}.luau`)
 			for line in source:gmatch("[^\n]+") do
 				local code = line:gsub("%-%-.*$", "")
@@ -15962,6 +15957,7 @@ end)
 -- The Achievements tab, a medal's page and a player's card (Julie approved the look, 2026-12-22) --
 do
 	local MedalView = require("../src/shared/Util/MedalView")
+	local MedalArt = require("../src/shared/Config/MedalArt")
 	local DISTRICTS = MedalView.districtNames(Districts)
 	local LIST, CATEGORIES = Achievements.LIST, Achievements.CATEGORIES
 	-- 8 medals earned December 12 to 18; the example player of the approved pictures
@@ -16059,6 +16055,755 @@ do
 		eq(#MedalView.cleanPicks("x", LIST, OWNED), 0, "not a list")
 		eq(#MedalView.shown({ "RunEliteAthlete" }, LIST, {}), 0, "no medals, nothing to show")
 	end)
+
+	test("medal pictures: only real medals, each with an asset; a round cut never", function()
+		for id, art in MedalArt do
+			assert(Achievements.byId[id], `{id} isn't an achievement`)
+			assert(string.find(art.image, "^rbxassetid://%d+$"), `{id}: {art.image}`)
+			assert(art.locked == nil or string.find(art.locked, "^rbxassetid://%d+$"), `{id}: locked`)
+		end
+		local src = require("@lune/fs").readFile("src/client/Controllers/Medal.luau")
+		local pic = src:sub((src:find("local function picture", 1, true)), (src:find("function Medal.new", 1, true)))
+		eq(pic:find("UICorner", 1, true), nil, "Julie's outlines aren't cut to a circle")
+		eq(src:find("🔒", 1, true), nil, "the lock is drawn, not an emoji")
+	end)
+
+	test("achievements: the notice opens its medal, and takes no input while driving or in a call", function()
+		local src = require("@lune/fs").readFile("src/client/Controllers/AchievementController.luau")
+		for what, line in
+			{
+				["the title"] = "title = \"NEW ACHIEVEMENT\"",
+				["it opens its own medal"] = "opens = a.id,",
+				["a plain notice unless it can open"] = "tap.Visible = can",
+				["no \"See it\" on a plain one"] = "see.Visible = can",
+				["asked again when it's tapped"] = "if n and openMedal and openable() then",
+				["and when driving or riding starts or ends"] = "{ \"DrivingRole\", \"Riding\" }",
+			}
+		do
+			eq(src:find(line, 1, true) ~= nil, true, what)
+		end
+	end)
+
+	-- The screens, built off Studio with Lune's Roblox classes and a stand-in medal.
+	local roblox = require("@lune/roblox")
+	local handlers = {}
+	local env = {
+		Instance = roblox.Instance,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		UDim2 = roblox.UDim2,
+		Vector2 = roblox.Vector2,
+		Enum = roblox.Enum,
+		ColorSequence = roblox.ColorSequence,
+		connect = function(inst, event, fn)
+			handlers[inst] = handlers[inst] or {}
+			handlers[inst][event] = fn
+		end,
+	}
+	local Kit = require("../src/client/Phone/Kit")
+	local View = require("../src/client/Phone/AchievementsView")
+	local function depsFor(surface)
+		return {
+			kit = Kit.new(env, { surface = surface, accent = { 22, 101, 52 } }),
+			achievements = Achievements,
+			districts = DISTRICTS,
+			medal = function(parent, a, size, locked)
+				local f = roblox.Instance.new("Frame")
+				f.Name = "Medal"
+				f:SetAttribute("Id", a.id)
+				f:SetAttribute("Size", size)
+				f:SetAttribute("Locked", locked)
+				f.Parent = parent
+				return f
+			end,
+			date = function(at, long)
+				return if long then `long {at}` else `short {at}`
+			end,
+		}
+	end
+	local function tap(inst)
+		local h = handlers[inst]
+		assert(h and h.Activated, `{inst.Name} isn't tappable`)
+		h.Activated()
+	end
+	local function find(root, name)
+		local d = root:FindFirstChild(name, true)
+		assert(d, `no {name}`)
+		return d
+	end
+	-- every tap target is at least 44 px where its size is fixed, and no text is under 12
+	local function sound(root)
+		for _, d in root:GetDescendants() do
+			if d:IsA("GuiButton") and handlers[d] then
+				if d.Size.Y.Scale == 0 and d.AutomaticSize ~= roblox.Enum.AutomaticSize.Y then
+					assert(d.Size.Y.Offset >= 44, `{d.Name} is {d.Size.Y.Offset} px tall`)
+				end
+				if d.Size.X.Scale == 0 then
+					assert(d.Size.X.Offset >= 44, `{d.Name} is {d.Size.X.Offset} px wide`)
+				end
+			end
+			if d:IsA("TextLabel") and d.Text ~= "" then
+				assert(d.TextSize >= 12, `{d.Name}: {d.TextSize}`)
+			end
+		end
+	end
+	local STATE = { owned = OWNED, stats = STATS }
+	local NONE = { owned = {}, stats = {} }
+
+	test("achievements tab: builds on the light and the charcoal page, and every medal opens", function()
+		for _, surface in { "Light", "Dark" } do
+			local body = roblox.Instance.new("Frame")
+			local opened, toggled = nil, 0
+			local actions = {
+				open = function(id)
+					opened = id
+				end,
+				setShow = function() end,
+				toggleMenu = function()
+					toggled += 1
+				end,
+			}
+			View.tab(body, 2, depsFor(surface), { state = STATE, show = "All", unseen = { CareerCertified = true } }, actions)
+			sound(body)
+			eq(find(find(body, "Summary"), "Earned").Text, "8", "the count")
+			eq(find(find(body, "Summary"), "Total").Text, `of {#LIST}`)
+			tap(find(body, "Newest"))
+			eq(opened, "CareerCertified", "the newest opens")
+			tap(find(find(body, "Close"), "CommunityGoodNeighbor"))
+			eq(opened, "CommunityGoodNeighbor", "a close one opens")
+			tap(find(body, "Show"))
+			eq(toggled, 1, "Show opens the menu")
+			eq(body:FindFirstChild("Menu", true), nil, "closed until then")
+			-- each medal is in the list once, locked if it isn't earned
+			local n = 0
+			for _, d in body:GetDescendants() do
+				local size = d:GetAttribute("Size")
+				if d.Name == "Medal" and d.Parent.Name ~= "Newest" and size ~= View.SIZE.Close then
+					n += 1
+					eq(d:GetAttribute("Locked"), OWNED[d:GetAttribute("Id")] == nil, d:GetAttribute("Id"))
+				end
+			end
+			eq(n, #LIST, "every medal")
+			local certified
+			for _, d in body:GetDescendants() do
+				if d.Name == "CareerCertified" and d:FindFirstChild("Outline") then
+					certified = d
+				end
+			end
+			assert(certified, "a medal not looked at yet is outlined")
+			eq(find(certified, "Earned").Text, `Earned short {OWNED.CareerCertified.at}`, "its date")
+		end
+	end)
+
+	test("achievements tab: the Show menu, a new player, and three across when wide", function()
+		local body = roblox.Instance.new("Frame")
+		local shown
+		local actions = {
+			open = function() end,
+			toggleMenu = function() end,
+			setShow = function(id)
+				shown = id
+			end,
+		}
+		View.tab(body, 2, depsFor("Light"), { state = STATE, show = "Fitness", menuOpen = true, width = 500 }, actions)
+		sound(body)
+		local menu = find(body, "Menu")
+		eq(find(menu, "Fitness"):GetAttribute("Selected"), true, "ticked")
+		eq(find(menu, "All"):GetAttribute("Selected"), false)
+		tap(find(menu, "NotEarned"))
+		eq(shown, "NotEarned", "a choice")
+		eq(find(find(body, "Show"), "Label").Text:find("Show: Fitness", 1, true), 1, "the button says it")
+		eq(#find(body, "Row"):GetChildren() - 1, 3, "three across (and the row's layout)")
+		eq(body:FindFirstChild("CareerSkilled", true), nil, "only that kind")
+		-- a new player: no newest, nothing close, every medal locked
+		local empty = roblox.Instance.new("Frame")
+		View.tab(empty, 2, depsFor("Light"), { state = NONE, show = "All" }, actions)
+		sound(empty)
+		eq(find(find(empty, "Summary"), "Earned").Text, "0")
+		eq(empty:FindFirstChild("Newest", true), nil)
+		eq(empty:FindFirstChild("Close"), nil)
+	end)
+
+	test("achievements: a medal's own page, earned and not", function()
+		local set, opened
+		local actions = {
+			open = function(id)
+				opened = id
+			end,
+			setCard = function(id, on)
+				set = `{id} {on}`
+			end,
+		}
+		local body = roblox.Instance.new("Frame")
+		View.page(body, 1, depsFor("Dark"), { id = "RunDedicatedRunner", state = STATE, canPick = true, picked = false, pickedCount = 2 }, actions)
+		sound(body)
+		eq(find(find(body, "Metal"), "Label").Text, "SILVER")
+		eq(find(find(body, "Earned"), "When").Text, `✓  Earned long {OWNED.RunDedicatedRunner.at}`)
+		tap(find(body, "ShowOnCard"))
+		eq(set, "RunDedicatedRunner true", "onto the card")
+		eq(find(find(body, "Set"), "Next").Text, "Next: Maplewood Athlete · 9 more runs")
+		tap(find(find(body, "Set"), "RunEliteAthlete"))
+		eq(opened, "RunEliteAthlete", "another of the set")
+		eq(body:FindFirstChild("Progress"), nil, "earned: no progress")
+		-- three already on the card: this one can't go on until one comes off, but a shown one can
+		local full = roblox.Instance.new("Frame")
+		View.page(full, 1, depsFor("Light"), { id = "RunDedicatedRunner", state = STATE, canPick = true, picked = false, pickedCount = 3 }, actions)
+		eq(handlers[find(full, "ShowOnCard")], nil, "not tappable")
+		eq(find(find(full, "ShowOnCard"), "Note").Text, "You're showing 3. Turn one off first.")
+		local on = roblox.Instance.new("Frame")
+		View.page(on, 1, depsFor("Light"), { id = "RunDedicatedRunner", state = STATE, canPick = true, picked = true, pickedCount = 3 }, actions)
+		tap(find(on, "ShowOnCard"))
+		eq(set, "RunDedicatedRunner false", "off the card")
+		-- a server without the saved picks: no switch
+		local old = roblox.Instance.new("Frame")
+		View.page(old, 1, depsFor("Light"), { id = "RunDedicatedRunner", state = STATE }, actions)
+		eq(old:FindFirstChild("ShowOnCard"), nil)
+		-- not earned
+		local locked = roblox.Instance.new("Frame")
+		View.page(locked, 1, depsFor("Dark"), { id = "RunMaplewoodAthlete", state = STATE, canPick = true }, actions)
+		sound(locked)
+		eq(find(find(locked, "Progress"), "Current").Text, "21")
+		eq(find(find(locked, "Progress"), "Target").Text, "of 30 runs")
+		eq(find(find(locked, "Progress"), "Left").Text, "9 more to go")
+		eq(locked:FindFirstChild("ShowOnCard"), nil, "nothing to show yet")
+		eq(find(find(locked, "Hero"), "Medal"):GetAttribute("Locked"), true)
+		eq(View.page(roblox.Instance.new("Frame"), 1, depsFor("Light"), { id = "Gone", state = STATE }, actions), 1, "an unknown medal draws nothing")
+	end)
+
+	test("achievements: another player's card, their list and a medal of theirs keep dates private", function()
+		local opened, all
+		local actions = {
+			open = function(id)
+				opened = id
+			end,
+			seeAll = function()
+				all = true
+			end,
+		}
+		local holder = roblox.Instance.new("Frame")
+		View.case(holder, 1, depsFor("Light"), { shown = { "CareerCertified", "Gone", "RunDedicatedRunner" }, earned = 8, total = #LIST }, actions)
+		sound(holder)
+		tap(find(holder, "RunDedicatedRunner"))
+		eq(opened, "RunDedicatedRunner")
+		eq(holder:FindFirstChild("Gone", true), nil, "an unknown medal is left out")
+		eq(find(holder, "SeeAll").Text, "See all 8 medals ›")
+		tap(find(holder, "SeeAll"))
+		eq(all, true)
+		local none = roblox.Instance.new("Frame")
+		View.case(none, 1, depsFor("Light"), { shown = {}, earned = 0, total = #LIST }, actions)
+		eq(find(none, "Empty").Text, "No medals yet.")
+		local list = roblox.Instance.new("Frame")
+		View.earnedList(list, 1, depsFor("Light"), { "CareerCertified", "RunFirstSteps" }, nil, actions.open)
+		sound(list)
+		eq(#find(list, "Row"):GetChildren() - 1, 2, "both")
+		local page = roblox.Instance.new("Frame")
+		View.publicPage(page, 1, depsFor("Light"), "CareerCertified", "Their dates and progress are private.")
+		for _, root in { holder, list, page } do
+			for _, d in root:GetDescendants() do
+				if d:IsA("TextLabel") then
+					eq(d.Text:find("short ", 1, true) or d.Text:find("long ", 1, true), nil, `a date on {d.Name}`)
+				end
+			end
+		end
+	end)
+end
+
+-- Community's Events and Fitness tabs (approved by Julie, 2026-12-23: pictures D and E) -------
+do
+	local Community = require("../src/shared/Util/Community")
+	local EventClock = require("../src/shared/Util/EventClock")
+	local Events = require("../src/shared/Config/Events")
+	local Fitness = require("../src/shared/Config/Fitness")
+	local Achievements = require("../src/shared/Config/Achievements")
+	local Tokens = require("../src/client/Phone/Tokens")
+	local Glyphs = require("../src/client/Phone/Glyphs")
+	local View = require("../src/client/Phone/CommunityView")
+	local Kit = require("../src/client/Phone/Kit")
+
+	local function nextStart(event, t)
+		local at = EventClock.at(event, t)
+		return if at.phase == "Upcoming" then at.run.start else at.run.start + event.schedule.period
+	end
+
+	test("community: what's coming up, soonest first, from Config/Events only", function()
+		local hour = 3600 * 495000
+		-- every minute of an hour: each event once, in time order, at its own next start
+		for minute = 0, 59 do
+			local now = hour + minute * 60 + 7
+			local list = Community.upcoming(Events.LIST, now, nextStart)
+			eq(#list, #Events.LIST, "each event once")
+			for i, e in list do
+				assert(e.startsAt > now, `{e.id} at :{minute} has already started`)
+				assert(e.startsAt - now <= Events.byId[e.id].schedule.period, `{e.id}: not its next start`)
+				eq(EventClock.lastStart(Events.byId[e.id], e.startsAt), e.startsAt, `{e.id}: on its timetable`)
+				eq(e.level, Events.byId[e.id].requires.level)
+				eq(e.meeting, Events.byId[e.id].meetingPoint.name)
+				assert(i == 1 or list[i - 1].startsAt <= e.startsAt, "in time order")
+			end
+		end
+		-- a day ahead (the Calendar later): every start, still in order, and nothing past the end
+		local day = Community.upcoming(Events.LIST, hour, nextStart, 86400)
+		local expected = 0
+		for _, e in Events.LIST do
+			expected += 86400 // e.schedule.period
+		end
+		eq(#day, expected, "every start of the day")
+		for i, e in day do
+			assert(e.startsAt <= hour + 86400 and (i == 1 or day[i - 1].startsAt <= e.startsAt), "in order")
+		end
+		eq(#Community.upcoming({}, hour, nextStart), 0)
+	end)
+
+	test("community: the words for times, XP, days and who's there", function()
+		eq(Community.inWords(900), "in 15 min")
+		eq(Community.inWords(841), "in 15 min", "minutes round up")
+		eq(Community.inWords(20), "in 1 min", "never 0")
+		eq(Community.inWords(-5), "in 1 min")
+		eq(Community.inWords(3600), "in 1 h")
+		eq(Community.inWords(4500), "in 1 h 15 min")
+		eq(Community.daysLeft(0), "1 day left")
+		eq(Community.daysLeft(86400), "1 day left")
+		eq(Community.daysLeft(86401 * 2), "3 days left")
+		eq(Community.whoText({ "Maya", "Theo" }, 3, true), "Maya, Theo and you")
+		eq(Community.whoText({ "Maya" }, 1, false), "Maya")
+		eq(Community.whoText({}, 1, true), "just you so far")
+		eq(Community.whoText({ "A", "B", "C" }, 7, true), "A, B, C, 3 more and you", "names, then the rest")
+		eq(Community.whoText({}, 0, false), "")
+		-- the XP is each route's own, read from Config/Events
+		for _, e in Events.LIST do
+			local text = Community.fitnessXpText(e)
+			local low, high = math.huge, 0
+			for _, r in e.routes or {} do
+				low, high = math.min(low, r.rewards.fitnessXp or 0), math.max(high, r.rewards.fitnessXp or 0)
+			end
+			if e.kind == "Route" then
+				eq(text, if low == high then `+{high} XP` else `+{low} to {high} XP`, e.id)
+			else
+				eq(text, nil, `{e.id} gives no Fitness XP`)
+			end
+		end
+	end)
+
+	test("community board: the top three and you, or everyone", function()
+		local function board(mine, rank, jobs)
+			local top = {}
+			for i = 1, 10 do
+				top[i] = { rank = i, name = `P{i}`, jobs = 30 - i, me = i == mine }
+			end
+			return { top = top, me = { rank = rank, jobs = jobs } }
+		end
+		local function ranks(rows)
+			local out = {}
+			for _, r in rows do
+				table.insert(out, `{r.rank}{if r.me then "*" else ""}`)
+			end
+			return table.concat(out, " ")
+		end
+		eq(ranks(Community.boardRows(board(4, 4, 26), false)), "1 2 3 4*")
+		eq(ranks(Community.boardRows(board(2, 2, 28), false)), "1 2* 3", "already in the three")
+		eq(ranks(Community.boardRows(board(nil, 57, 2), false)), "1 2 3 57*", "outside the ten")
+		eq(ranks(Community.boardRows(board(nil, 57, 2), true)), "1 2 3 4 5 6 7 8 9 10 57*")
+		eq(ranks(Community.boardRows(board(nil, nil, 0), false)), "1 2 3", "no jobs yet")
+		eq(#Community.boardRows({}, false), 0)
+		eq(Community.boardRows(board(4, 4, 26), false)[4].name, "You")
+		eq(Community.boardPlace({ rank = 4, jobs = 12 }), "You're #4")
+		eq(Community.boardPlace({ jobs = 1, beyond = true }), "Outside the top 100")
+		eq(Community.boardPlace({ jobs = 0 }), "Not on the board yet")
+		eq(Community.boardPlace(nil), "Not on the board yet")
+	end)
+
+	local roblox = require("@lune/roblox")
+	local handlers = {}
+	local env = {
+		Instance = roblox.Instance,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		UDim2 = roblox.UDim2,
+		Vector2 = roblox.Vector2,
+		Enum = roblox.Enum,
+		ColorSequence = roblox.ColorSequence,
+		NumberSequence = roblox.NumberSequence,
+		NumberSequenceKeypoint = roblox.NumberSequenceKeypoint,
+		connect = function(inst, event, fn)
+			handlers[inst] = handlers[inst] or {}
+			handlers[inst][event] = fn
+		end,
+	}
+	local deps = {
+		kit = Kit.new(env, { surface = "Dark", accent = Tokens.COLORS.RoyalBlue }),
+		icon = function(parent, size)
+			local f = roblox.Instance.new("Frame")
+			f.Name = "AppIcon"
+			f.Size = roblox.UDim2.fromOffset(size, size)
+			f.Parent = parent
+			return f
+		end,
+		medal = function(parent, a, size, locked)
+			local f = roblox.Instance.new("Frame")
+			f.Name = "Medal"
+			f:SetAttribute("Size", size)
+			f:SetAttribute("Locked", locked)
+			f.Parent = parent
+			return f
+		end,
+	}
+	local function frame()
+		return roblox.Instance.new("Frame")
+	end
+	local function find(root, name)
+		local d = root:FindFirstChild(name, true)
+		assert(d, `no {name}`)
+		return d
+	end
+	local function tap(inst)
+		local h = handlers[inst]
+		assert(h and h.Activated, `{inst.Name} isn't tappable`)
+		h.Activated()
+	end
+	-- Everything a finger can hit is 44 px or more where its size is fixed (or fills its row), no text
+	-- is under 12, and no emoji is drawn (they look different on every device).
+	local function sound(root)
+		for _, d in root:GetDescendants() do
+			if d:IsA("GuiButton") and handlers[d] then
+				if d.Size.Y.Scale == 0 and d.AutomaticSize ~= roblox.Enum.AutomaticSize.Y then
+					assert(d.Size.Y.Offset >= 44, `{d.Name} is {d.Size.Y.Offset} px tall`)
+				end
+				if d.Size.X.Scale == 0 then
+					assert(d.Size.X.Offset >= 44, `{d.Name} is {d.Size.X.Offset} px wide`)
+				end
+			end
+			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+				assert(d.TextSize >= 12, `{d.Name}: {d.TextSize}`)
+				for _, code in utf8.codes(d.Text) do
+					assert(code < 0x2600 or code == 0x2713, `{d.Name} has an emoji: {d.Text}`)
+				end
+			end
+		end
+	end
+
+	test("phone icons: every one draws inside its square", function()
+		local n = 0
+		for name in Glyphs.SHAPES do
+			n += 1
+			local icon = Glyphs.draw(deps.kit, frame(), name, 24, { 255, 255, 255 })
+			assert(#icon:GetChildren() > 0, `{name} is empty`)
+			for _, d in icon:GetChildren() do
+				local x, y = d.Position.X.Scale, d.Position.Y.Scale
+				local turn = math.rad(d.Rotation)
+				local w, h = d.Size.X.Scale, d.Size.Y.Scale
+				-- the ends of a stroke, or a circle's edge
+				local half = if d.Name == "Line" then math.abs(math.cos(turn)) * w / 2 else w / 2
+				local tall = if d.Name == "Line" then math.abs(math.sin(turn)) * w / 2 else h / 2
+				assert(x - half >= -0.01 and x + half <= 1.01, `{name} sticks out sideways`)
+				assert(y - tall >= -0.01 and y + tall <= 1.01, `{name} sticks out up or down`)
+			end
+		end
+		assert(n >= 12)
+		eq(pcall(Glyphs.draw, deps.kit, frame(), "Nope", 24, { 0, 0, 0 }), false, "an unknown name is an error")
+	end)
+
+	local MAPLE, WEST, SOCIAL
+	for _, e in Events.LIST do
+		if e.kind == "Gathering" then
+			SOCIAL = e
+		elseif MAPLE then
+			WEST = e
+		else
+			MAPLE = e
+		end
+	end
+	local function model(e, over)
+		local m = {
+			id = e.id,
+			name = e.displayName,
+			image = e.image,
+			glyph = if e.kind == "Route" then "Runner" else "Note",
+			phase = "Upcoming",
+			clock = "14:40",
+			starts = "4:00",
+			away = "in 15 min",
+			level = e.requires.level,
+			locked = false,
+			reminder = true,
+			reminderTimes = "5 min and 1 min",
+			directions = "Go",
+			canInvite = false,
+			meeting = e.meetingPoint.name,
+			route = if e.routes then { title = "Next run", text = e.routes[1].name } else nil,
+			gives = { title = "For finishing", text = "+65 Fitness XP" },
+			howLong = "Up to 75 s",
+			blurb = e.blurb,
+			xp = Community.fitnessXpText(e),
+		}
+		for k, v in over or {} do
+			m[k] = v
+		end
+		return m
+	end
+	local function recorder()
+		local log = {}
+		local live = {}
+		local actions = {
+			live = function(id, kind, label)
+				live[`{id}/{kind}`] = label
+			end,
+		}
+		for _, name in { "open", "directions", "invite", "remind", "seeBoard", "seeLevels", "seeMedals" } do
+			actions[name] = function(...)
+				local said = { name }
+				for _, v in { ... } do
+					table.insert(said, tostring(v))
+				end
+				table.insert(log, table.concat(said, " "))
+			end
+		end
+		return actions, log, live
+	end
+	local GOALS = {
+		rows = {
+			{ text = "Finish 8 assignments", progress = 8, target = 8, done = true },
+			{ text = "Take part in a community event", progress = 0, target = 1, done = false },
+		},
+		completed = false,
+		weeks = 2,
+	}
+	local BOARD = {
+		place = "You're #4",
+		jobs = 12,
+		rows = { { rank = 1, name = "A", jobs = 30, me = false }, { rank = 4, name = "You", jobs = 12, me = true } },
+		more = true,
+	}
+
+	test("community events: the one on now leads, then what's coming, the goals and the board", function()
+		for _, width in { 232, 248, 376, 531 } do
+			local actions, log, live = recorder()
+			local body = frame()
+			View.header(body, 1, deps, "Community")
+			local lead = model(SOCIAL, {
+				phase = "Gathering",
+				clock = "0:40",
+				canInvite = true,
+				here = { count = "3 here", who = "Maya, Theo and you" },
+			})
+			View.events(body, 2, deps, {
+				width = width,
+				lead = { lead },
+				leadNow = true,
+				coming = { model(MAPLE), model(WEST, { locked = true }) },
+				goals = GOALS,
+				daysLeft = "3 days left",
+				board = BOARD,
+			}, actions)
+			sound(body)
+			local card = find(body, SOCIAL.id)
+			eq(find(card, "Status"):GetAttribute("Phase"), "Gathering", `{width}: its status`)
+			eq(live[`{SOCIAL.id}/Clock`].Text, "0:40", "the countdown is handed over to tick")
+			tap(find(card, "Directions"))
+			tap(card)
+			eq(table.concat(log, ","), `directions {SOCIAL.id},open {SOCIAL.id}`, `{width}: directions, and its page`)
+			table.clear(log)
+			-- a sideways card too narrow for both buttons keeps Directions (Invite is on its page)
+			local wide = width < View.SIDE_BY_SIDE or (width - Tokens.BETWEEN_CARDS) / 2 >= View.TWO_BUTTONS
+			eq(card:FindFirstChild("Invite", true) ~= nil, wide, `{width}: Invite`)
+			eq(body:FindFirstChild("SideBySide") ~= nil, width >= View.SIDE_BY_SIDE, `{width}: side by side`)
+			local list = find(body, "List")
+			local run = find(list, MAPLE.id)
+			assert(live[`{MAPLE.id}/When`], "its time ticks too")
+			assert(find(run, "When").Text:find("4:00", 1, true) and find(run, "When").Text:find("in 15 min", 1, true))
+			if wide then
+				tap(find(run, "Bell"))
+				eq(log[1], `remind {MAPLE.id} false`, "the bell turns its reminder off")
+			end
+			-- an event above the player's level: one grey line, no time and no bell
+			local far = find(list, WEST.id)
+			eq(find(far, "Opens").Text, `Opens at Level {WEST.requires.level}`)
+			eq(far:FindFirstChild("When", true), nil)
+			eq(far:FindFirstChild("Bell", true), nil)
+			eq(live[`{WEST.id}/When`], nil)
+			-- the goals and the board
+			local got = {}
+			for _, d in find(body, "Goals"):GetDescendants() do
+				if d.Name == "Got" then
+					got[d.Text] = true
+				end
+			end
+			assert(got["Done"] and got["0 of 1"], "each goal's progress")
+			eq(find(find(body, "Board"), "You").Text, "You're #4")
+			table.clear(log)
+			tap(find(body, "SeeAll"))
+			eq(log[1], "seeBoard", "the whole ten")
+		end
+	end)
+
+	test("community events: nothing on, nothing sent yet, and a player not on the board", function()
+		local actions = recorder()
+		local body = frame()
+		View.events(body, 1, deps, { width = 248, lead = { model(SOCIAL) }, leadNow = false, coming = {} }, actions)
+		sound(body)
+		eq(find(body, "Caption").Text, "UP NEXT", "the next one leads when nothing is on")
+		eq(find(find(body, SOCIAL.id), "Status"):GetAttribute("Phase"), "Upcoming")
+		eq(find(body, SOCIAL.id):FindFirstChild("Invite", true), nil, "no invitations yet")
+		eq(body:FindFirstChild("List"), nil, "nothing else coming")
+		local empty = frame()
+		View.events(empty, 1, deps, {
+			width = 376,
+			lead = {},
+			leadNow = false,
+			coming = {},
+			board = { place = "Not on the board yet", jobs = 0, rows = {}, more = false },
+		}, actions)
+		sound(empty)
+		eq(find(empty, "Waiting").Text.Text, "Checking the schedule…")
+		eq(find(empty, "Join").Text, "Finish a job this week to join it.")
+		eq(find(empty, "Empty").Text.Text, "Nobody has finished a job yet this week.")
+		eq(empty:FindFirstChild("SeeAll", true), nil)
+	end)
+
+	test("community: an event's own page has everything its old card had", function()
+		local actions, log = recorder()
+		local page = frame()
+		View.eventPage(page, 1, deps, model(MAPLE), actions)
+		sound(page)
+		local said = {}
+		for _, d in page:GetDescendants() do
+			if d:IsA("TextLabel") then
+				said[d.Text] = true
+			end
+		end
+		for _, line in
+			{
+				MAPLE.displayName,
+				"until it starts, at 4:00",
+				MAPLE.meetingPoint.name,
+				MAPLE.routes[1].name,
+				"+65 Fitness XP",
+				"Up to 75 s",
+				`Level {MAPLE.requires.level} and up · you can join`,
+				"5 min and 1 min before it starts",
+				MAPLE.blurb,
+				"Get Directions",
+			}
+		do
+			assert(said[line], `missing: {line}`)
+		end
+		tap(find(page, "Directions"))
+		tap(find(page, "Tap"))
+		eq(table.concat(log, ","), `directions {MAPLE.id},remind {MAPLE.id} false`)
+		-- while running, the run's own guide leads: no directions; and what they're doing shows
+		local running = frame()
+		View.eventPage(running, 1, deps, model(MAPLE, { phase = "In Progress", directions = "None", part = "You're running: 2 of 8 checkpoints." }), actions)
+		sound(running)
+		eq(running:FindFirstChild("Directions", true), nil)
+		eq(find(running, "Part").Text, "You're running: 2 of 8 checkpoints.")
+		eq(find(running, "Until").Text, "left")
+		-- directions on: the button stops them; above the player's level: what it takes
+		local stop = frame()
+		View.eventPage(stop, 1, deps, model(WEST, { directions = "Stop", locked = true, reminder = false }), actions)
+		eq(find(find(stop, "Directions"), "Label").Text, "Stop")
+		local seen = false
+		for _, d in stop:GetDescendants() do
+			seen = seen or (d:IsA("TextLabel") and d.Text == `Level {WEST.requires.level} and up · reach Level {WEST.requires.level} to join`)
+		end
+		eq(seen, true, "the level it takes")
+	end)
+
+	test("community fitness: the level, ten speeds, the runs that give XP and the club's medals", function()
+		local set = {}
+		for _, a in Achievements.LIST do
+			if a.requirement.stat == "RunningClubRuns" then
+				table.insert(set, { medal = a, owned = a.requirement.count <= 15 })
+			end
+		end
+		assert(#set >= 7, "the Running Club's medals")
+		for _, xp in { 0, 1350, Fitness.LEVELS[Fitness.MAX_LEVEL].xp + 500 } do
+			local info = Fitness.fromXp(xp)
+			local f = Community.fitness(xp, info, Fitness.LEVELS, Fitness.DEFAULT_SPEED)
+			local actions, log = recorder()
+			local body = frame()
+			View.fitness(body, 1, deps, {
+				fitness = {
+					level = f.level,
+					maxLevel = Fitness.MAX_LEVEL,
+					totalXp = f.totalXp,
+					fraction = f.fraction,
+					xpLeft = Community.number(info.xpForNext - info.xpIntoLevel),
+					xpInto = Community.number(info.xpIntoLevel),
+					xpFor = Community.number(info.xpForNext),
+					isMax = f.isMax,
+					speed = f.speed,
+					nextUnlock = f.nextUnlock,
+					slowest = "16",
+					fastest = "21",
+				},
+				jobPace = if xp == 0 then "12" else nil,
+				stats = { { title = "Runs finished", value = "21", note = "club runs" }, { title = "Distance", value = "6.2 km", note = "on those runs" } },
+				clubs = { model(MAPLE), model(WEST, { locked = true }) },
+				medals = { title = "Running Club medals", got = 3, medals = set },
+			}, actions)
+			sound(body)
+			eq(find(find(body, "FitnessLevel"), "TotalXp").Text, `{Community.number(xp)} XP`)
+			local lit = 0
+			for _, d in find(body, "Steps"):GetChildren() do
+				lit += if d:GetAttribute("Lit") then 1 else 0
+			end
+			eq(lit, info.level, "a step lit for each level reached")
+			eq(#find(body, "Steps"):GetChildren(), Fitness.MAX_LEVEL)
+			eq(body:FindFirstChild("JobPace") ~= nil, xp == 0, "a job with its own pace says so")
+			eq(find(find(body, MAPLE.id), "Xp").Text, Community.fitnessXpText(MAPLE), "what a run gives")
+			eq(find(find(body, "Medals"), "Got").Text, `3 of {#set} ›`)
+			tap(find(body, "SeeLevels"))
+			tap(find(body, MAPLE.id))
+			tap(find(body, "Medals"))
+			eq(table.concat(log, ","), `seeLevels,open {MAPLE.id},seeMedals`)
+			local n = 0
+			for _, d in find(body, "Medals"):GetDescendants() do
+				n += if d.Name == "Medal" then 1 else 0
+			end
+			eq(n, #set, "every medal in the row")
+		end
+		-- the whole table: every level, this one marked
+		local rows = {}
+		for i, step in Fitness.LEVELS do
+			rows[i] = { xp = Community.number(step.xp), speed = Community.speed(step.speed) }
+		end
+		local levels = frame()
+		View.levels(levels, 1, deps, { level = 4, rows = rows })
+		sound(levels)
+		local here = {}
+		for _, d in find(levels, "Levels"):GetChildren() do
+			if d:GetAttribute("Here") then
+				table.insert(here, d.LayoutOrder)
+			end
+		end
+		eq(table.concat(here, ","), "4")
+	end)
+
+	test("community tabs: one selected, a dot for a new medal, and the others switch", function()
+		local went
+		local body = frame()
+		View.tabs(body, 1, deps, { selected = "Events", dot = true }, function(id)
+			went = id
+		end)
+		sound(body)
+		local total = 0
+		for _, t in View.TABS do
+			total += t.share
+			eq(find(body, t.id):GetAttribute("Selected"), t.id == "Events", t.id)
+		end
+		assert(math.abs(total - 1) < 0.001, "the tabs fill the bar")
+		eq(handlers[find(body, "Events")], nil, "the open tab does nothing")
+		tap(find(body, "Fitness"))
+		eq(went, "Fitness")
+		assert(find(body, "Achievements"):FindFirstChild("NewDot"), "the dot")
+	end)
+
+	test("community board page: everyone, and when it starts again", function()
+		local page = frame()
+		View.board(page, 1, deps, { board = BOARD, foot = "Starts again Monday" })
+		sound(page)
+		eq(find(page, "Foot").Text, "Starts again Monday")
+		eq(page:FindFirstChild("SeeAll", true), nil)
+	end)
 end
 
 -- Three medals on a player's card (Phone, Julie 2026-12-22): Gameplay's server side.
@@ -16126,6 +16871,1868 @@ test("Card medals: the picks are saved clean, the card shows them or the three b
 	local cards = fs.readFile("src/server/Services/PlayerCardService.luau")
 	local three = "MedalView.shown(d.CardMedals, Achievements.LIST, owned)"
 	eq(cards:find(three, 1, true) ~= nil, true, "the public card's three")
+end)
+
+-- The home screen, the Wallet, Maps and Contacts (P12.2 steps 2 and 5, L1 and L3) ----------------
+do
+	local roblox = require("@lune/roblox")
+	local Districts = require("../src/shared/Config/Districts")
+	local PhoneTokens = require("../src/client/Phone/Tokens")
+	local KitModule = require("../src/client/Phone/Kit")
+	local HomeScreen = require("../src/client/Phone/HomeScreen")
+	local WalletView = require("../src/client/Phone/WalletView")
+	local Places = require("../src/client/Phone/Places")
+	local handlers = {}
+	local env = {
+		Instance = roblox.Instance,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		UDim2 = roblox.UDim2,
+		Vector2 = roblox.Vector2,
+		Enum = roblox.Enum,
+		ColorSequence = roblox.ColorSequence,
+		ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
+		connect = function(inst, event, fn)
+			handlers[inst] = handlers[inst] or {}
+			handlers[inst][event] = fn
+		end,
+	}
+	local kit = KitModule.new(env, {})
+	local function tap(inst)
+		local h = handlers[inst]
+		assert(h and h.Activated, `{inst.Name} isn't tappable`)
+		h.Activated()
+	end
+	local function appsAt(lv: number, waiting: any?, new: any?, noPictures: boolean?)
+		local out = {}
+		for _, a in Apps.LIST do
+			table.insert(out, {
+				id = a.id,
+				name = a.name,
+				emoji = a.icon,
+				color = a.color,
+				image = if noPictures then nil else IconPacks.icon("Standard", a.id),
+				level = a.unlockLevel,
+				unlocked = Apps.isUnlocked(a, lv),
+				dock = a.dock == true,
+				waiting = (waiting or {})[a.id] or 0,
+				new = (new or {})[a.id] or 0,
+			})
+		end
+		return out
+	end
+	local STANDARD = { expanded = false, compact = false, width = 276, height = 596 }
+	local function build(shape: any, apps: any)
+		local parent, opened, tracked = roblox.Instance.new("Frame"), {}, {}
+		local screen = HomeScreen.new(kit, parent, {
+			open = function(id)
+				table.insert(opened, id)
+			end,
+			track = function(p)
+				table.insert(tracked, p)
+			end,
+		})
+		screen.place(shape)
+		screen.draw(apps)
+		return screen, opened, tracked, parent
+	end
+	local function names(holder): { string }
+		local list = {}
+		for _, c in holder:GetChildren() do
+			if c:IsA("GuiObject") then
+				table.insert(list, c)
+			end
+		end
+		table.sort(list, function(a, b)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		for i, c in list do
+			list[i] = c.Name
+		end
+		return list
+	end
+
+	test("home screen: the four core apps are in the dock and only there; the bigger phone shows all 11", function()
+		local screen = build(STANDARD, appsAt(11))
+		eq(table.concat(names(screen.dock), " "), "GrindLine Bank Maps Contacts", "the dock")
+		eq(
+			table.concat(names(screen.grid), " "),
+			"Shopping Inventory Home Community Messages Garage Skills",
+			"the grid holds the other seven"
+		)
+		eq(screen.dock.Visible, true, "a dock")
+		screen.place({ expanded = true, compact = true, width = 562, height = 274 })
+		eq(#names(screen.grid), #Apps.LIST, "turned bigger: every app in the grid")
+		eq(#names(screen.dock), 0, "none left in the dock")
+		eq(screen.dock.Visible, false, "and no dock")
+		screen.place(STANDARD)
+		eq(#names(screen.grid) + #names(screen.dock), #Apps.LIST, "turned back: each app once")
+	end)
+
+	test("home screen: a locked app shows its own icon dimmed, a lock and its level", function()
+		local screen, opened, tracked = build(STANDARD, appsAt(1, { Messages = 4 }, { Skills = 1 }))
+		local tile = screen.grid.Garage
+		eq(tile.Icon.Picture.Image, IconPacks.icon("Standard", "Garage"), "its own picture")
+		assert(tile.Icon.Picture.ImageTransparency > 0.3, "dimmed")
+		eq(tile.Icon:FindFirstChild("Lock") ~= nil, true, "a lock")
+		eq(tile.Label.Text, "Garage", "its name")
+		eq(tile:FindFirstChild("Level").Text, `Lv {Apps.get("Garage").unlockLevel}`, "its level, in gold")
+		eq(screen.grid.Messages.Icon:FindFirstChild("Badge"), nil, "no badge on a locked app")
+		tap(tile)
+		eq(opened[1], "Garage", "a tap still reaches the phone (which shakes it and says when)")
+		eq(screen.iconOf("Garage"), tile.Icon, "the icon to shake")
+		eq(screen.iconOf("Bank"), screen.dock.Bank.Icon, "in the dock too")
+		eq(screen.iconOf("Nope"), nil, "an app that isn't there")
+		local unlocked = 0
+		for _, a in Apps.LIST do
+			unlocked += if Apps.isUnlocked(a, 1) then 1 else 0
+		end
+		eq(#tracked, unlocked, "open apps' pictures show their tile until they load")
+	end)
+
+	test("home screen: numbers for things waiting, a dot for something new", function()
+		local screen = build(STANDARD, appsAt(60, { GrindLine = 2, Messages = 12 }, { Shopping = 1, Messages = 1 }))
+		eq(screen.dock.GrindLine.Icon.Badge.Count.Text, "2", "missed calls")
+		eq(screen.grid.Messages.Icon.Badge.Count.Text, "9+", "more than nine; a number wins over a dot")
+		eq(screen.grid.Shopping.Icon.Badge:FindFirstChild("Count"), nil, "a dot has no number")
+		eq(screen.grid.Garage.Icon:FindFirstChild("Badge"), nil, "nothing new: nothing")
+		eq(screen.grid.Garage:FindFirstChild("Level"), nil, "an open app has no level under it")
+	end)
+
+	test("home screen: an app without a picture keeps its built-in icon", function()
+		local screen = build(STANDARD, appsAt(1, nil, nil, true))
+		eq(screen.dock.Maps.Icon.Emoji.Text, Apps.get("Maps").icon, "the emoji")
+		eq(screen.grid.Skills.Icon:FindFirstChild("Lock") ~= nil, true, "locked the same way")
+	end)
+
+	test("home screen: the Wallet card, the clock and the date line in every shape", function()
+		local screen, opened = build(STANDARD, appsAt(11))
+		screen.setWallet("$1,250,000", "Level 11 · 1,204 ★", "$1.2M")
+		screen.setClock("3:36", "Friday · Westbridge · 72°", "Friday · Westbridge")
+		eq(screen.widget.Cash.Text, "$1,250,000")
+		eq(screen.widget.Info.Text, "Level 11 · 1,204 ★")
+		eq(screen.widget.Label.Text, "WALLET", "never Bank")
+		tap(screen.widget)
+		eq(opened[1], "Bank", "opens the Wallet (its id is still Bank)")
+		eq(screen.date.Text, "Friday · Westbridge · 72°")
+		screen.place({ expanded = true, compact = true, width = 562, height = 274 })
+		eq(screen.date.Text, "Friday · Westbridge", "beside the bigger phone's apps: the short line")
+		eq(screen.widget.Info.Visible, false, "and a smaller card")
+		eq(screen.widget.Cash.Text, "$1.2M", "a big balance short, so it stays inside the card")
+		eq(screen.clock.Visible and screen.date.Visible, true)
+		screen.place({ expanded = true, compact = true, width = 433, height = 200 })
+		eq(screen.date.Visible, false, "the shortest screens: no date, so nothing overlaps")
+		screen.place({ expanded = false, compact = true, width = 276, height = 446 })
+		eq(screen.clock.Visible or screen.date.Visible, false, "a short phone: the status bar's time only")
+		eq(screen.widget.Cash.Text, "$1,250,000", "whole again")
+		eq(screen.grid.ScrollingEnabled, true, "more rows than fit: the apps scroll")
+		eq(screen.grid.AutomaticCanvasSize.Name, "Y")
+	end)
+
+	-- A child's top and bottom in design px, inside `height`.
+	local function span(inst, height: number): (number, number)
+		local top = inst.Position.Y.Scale * height + inst.Position.Y.Offset
+		local tall = inst.Size.Y.Scale * height + inst.Size.Y.Offset
+		top -= inst.AnchorPoint.Y * tall
+		return top, top + tall
+	end
+
+	test("home screen: nothing overlaps on any phone, and two rows of apps fit", function()
+		-- UI px of real screens inside Roblox's safe insets, both ways up, and a desktop
+		local shapes = { PhoneLayout.choose(false, 1920, 1080, false), PhoneLayout.choose(true, 1180, 760, false) }
+		for _, s in { { 568, 262 }, { 667, 317 }, { 667, 339 }, { 705, 324 }, { 750, 344 }, { 852, 335 }, { 932, 372 } } do
+			table.insert(shapes, PhoneLayout.choose(true, s[1], s[2], false))
+			table.insert(shapes, PhoneLayout.choose(true, s[1], s[2], true))
+			table.insert(shapes, PhoneLayout.choose(true, s[2], s[1], false))
+		end
+		for _, L in shapes do
+			local bezel = if L.full then 0 else 12
+			local w, h = L.w - bezel * 2, L.h - bezel * 2
+			local what = `{L.kind} {math.floor(w)} x {math.floor(h)}`
+			local screen = build({ expanded = L.kind == "Expanded", compact = L.compact, width = w, height = h }, appsAt(1))
+			local layout = screen.grid:FindFirstChildOfClass("UIGridLayout")
+			local cell = layout.CellSize
+			local across = layout.FillDirectionMaxCells
+			local _, widgetEnd = span(screen.widget, h)
+			local gridTop, gridEnd = span(screen.grid, h)
+			local gridWidth = w * screen.grid.Size.X.Scale + screen.grid.Size.X.Offset
+			assert(cell.X.Offset * across <= gridWidth, `{what}: {across} apps fit across`)
+			assert(cell.X.Offset >= HomeScreen.ICON + 4, `{what}: room between icons`)
+			if L.kind == "Expanded" then
+				eq(across, if w >= 490 then 6 else 5, `{what}: apps across`)
+				assert(widgetEnd <= h - 90, `{what}: the card clears the phone's buttons`)
+				assert(gridEnd <= h, `{what}: the grid ends on the screen`)
+			else
+				eq(across, 4, `{what}: four across`)
+				if screen.date.Visible then
+					local _, dateEnd = span(screen.date, h)
+					local cardTop = span(screen.widget, h)
+					assert(dateEnd <= cardTop, `{what}: the date clears the card`)
+				end
+				assert(widgetEnd <= gridTop, `{what}: the card clears the apps`)
+				local dockTop = span(screen.dock, h)
+				assert(gridEnd <= dockTop, `{what}: the apps clear the dock`)
+				local rows = math.ceil(#names(screen.grid) / across)
+				local need = 8 + rows * cell.Y.Offset + (rows - 1) * layout.CellPadding.Y.Offset
+				if h >= 440 then
+					assert(need <= gridEnd - gridTop, `{what}: every app shows without scrolling`)
+				end
+			end
+		end
+	end)
+
+	test("home screen: its text is never too small and its tap targets are 44 px", function()
+		local _, _, _, parent = build(STANDARD, appsAt(1, { GrindLine = 3 }))
+		local checked = 0
+		for _, d in parent:GetDescendants() do
+			if d:IsA("TextLabel") and d.Text ~= "" then
+				local limit = d:FindFirstChildOfClass("UITextSizeConstraint")
+				assert((if limit then limit.MinTextSize else d.TextSize) >= PhoneTokens.TEXT.Min.size, d.Name)
+				checked += 1
+			elseif d:IsA("TextButton") and d.Size.Y.Offset > 0 then
+				assert(d.Size.Y.Offset >= 44, `{d.Name} is {d.Size.Y.Offset} px tall`)
+			end
+		end
+		assert(checked >= 15, `checked {checked}`)
+	end)
+
+	test("icon packs: Standard has a picture for every app, and a pack without one falls back to it", function()
+		for _, a in Apps.LIST do
+			local image = IconPacks.icon("Standard", a.id)
+			assert(image and image:find("^rbxassetid://%d+$"), a.id)
+			for _, b in Apps.LIST do
+				eq(a.id == b.id or image ~= IconPacks.icon("Standard", b.id), true, `{a.id} and {b.id} differ`)
+			end
+		end
+	end)
+
+	-- The Wallet
+	local NOW = 1766500000 -- a Tuesday, 14:26 UTC
+	local HOUR, DAY = 3600, 86400
+	local function utc(t: number)
+		return os.date("!*t", math.floor(t)) :: any
+	end
+	local PAYMENTS = {
+		{ amount = 85, reason = "Job: Lawn Mowing", time = NOW - 600 },
+		{ amount = 15, reason = "Tip: Mrs. Henderson", time = NOW - 600 },
+		{ amount = -350, reason = "Equipment Purchase: Hartwell Pro Leaf Blower", time = NOW - HOUR },
+		{ amount = -300, reason = "Wallpaper Purchase: Neon Skyline", time = NOW - DAY },
+		{ amount = 40, reason = "Job: Package Delivery (2 of 3)", time = NOW - 4 * DAY },
+		{ amount = 5, reason = "Welcome bonus", time = NOW - 40 * DAY },
+	}
+	local function wallet(list): (any, { string }, number)
+		local body, went = roblox.Instance.new("Frame"), {}
+		local nextOrder = WalletView.draw(kit, body, 1, {
+			balance = "$1,250",
+			level = 11,
+			stars = "1,204",
+			payments = list,
+			keeps = 25,
+			now = NOW,
+			dateOf = utc,
+			cash = Format.cash,
+			jobIcons = { ["Lawn Mowing"] = "🌿", ["Package Delivery"] = "📦" },
+		}, {
+			grindLine = function()
+				table.insert(went, "GrindLine")
+			end,
+		})
+		return body, went, nextOrder
+	end
+	local function ordered(body)
+		local list = body:GetChildren()
+		table.sort(list, function(a, b)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		return list
+	end
+
+	test("Wallet: the balance first, then every payment by day, money in green", function()
+		local body, _, nextOrder = wallet(PAYMENTS)
+		local list = ordered(body)
+		eq(list[1].Name, "Balance", "first")
+		eq(list[1].Inside.Amount.Text, "$1,250")
+		eq(list[1].Inside.Pills.Level.Label.Text, "Level 11")
+		eq(list[1].Inside.Pills.Stars.Label.Text, "1,204 ★ reputation")
+		eq(list[2].Caption.Text, "RECENT ACTIVITY")
+		eq(list[2].Note.Text, "your last 25 payments", "as many as the server keeps")
+		local days, rows = {}, 0
+		for _, c in list do
+			if c.Name == "Day" then
+				table.insert(days, c.Text)
+			elseif c.Name == "Payments" then
+				for _, r in c:GetChildren() do
+					rows += if r.Name == "Payment" then 1 else 0
+				end
+			end
+		end
+		eq(table.concat(days, " | "), "TODAY | YESTERDAY | FRIDAY | NOV 13")
+		eq(rows, #PAYMENTS, "every payment")
+		eq(nextOrder, #list + 1, "what follows goes after it")
+		local today = {}
+		for _, r in list[4]:GetChildren() do
+			if r.Name == "Payment" then
+				table.insert(today, r)
+			end
+		end
+		table.sort(today, function(a, b)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		eq(today[1].Words:FindFirstChild("Name").Text, "Lawn Mowing", "what it was for")
+		eq(today[1].Words.Kind.Text, "Job · 2:16 PM", "its kind and the time")
+		eq(today[1].Amount.Text, "+$85", "money in has a plus")
+		eq(today[3].Words.Kind.Text, "Equipment purchase · 1:26 PM")
+		eq(today[3].Amount.Text, "−$350", "money out has a minus")
+		assert(today[1].Amount.TextColor3 ~= today[3].Amount.TextColor3, "and only money in is green")
+		eq(today[1].Tile.Icon.Text, "🌿", "the job's own picture")
+	end)
+
+	test("Wallet: a first day says what fills it and opens the Grind Line", function()
+		local body, went = wallet({})
+		local empty = body.Empty
+		eq(empty.Title.Text, "No payments yet")
+		eq(empty.Line.Text, "Take a job from the Grind Line. Your pay and tips will show up here.")
+		tap(empty.GrindLine)
+		eq(went[1], "GrindLine", "the button")
+		eq(body.Balance.Inside.Amount.Text, "$1,250", "the balance still shows")
+	end)
+
+	test("Wallet: days turn at the player's own midnight, whatever their time zone", function()
+		local label = WalletView.dayLabel
+		eq(label(NOW, NOW, utc), "Today")
+		eq(label(NOW + 5, NOW, utc), "Today", "a server clock a moment ahead")
+		eq(label(NOW - 14 * HOUR, NOW, utc), "Today", "00:26 the same day")
+		eq(label(NOW - 15 * HOUR, NOW, utc), "Yesterday", "23:26 the day before")
+		eq(label(NOW - 6 * DAY, NOW, utc), "Wednesday", "within the week")
+		eq(label(NOW - 7 * DAY, NOW, utc), "Dec 16", "a week ago: its date")
+		eq(label(NOW - 400 * DAY, NOW, utc), "Nov 18, 2024", "another year")
+		local function tokyo(t: number)
+			return utc(t + 9 * HOUR)
+		end
+		eq(label(NOW - 15 * HOUR, NOW, tokyo), "Today", "the same payment, nine hours east")
+		eq(label(NOW - 24 * HOUR, NOW, tokyo), "Yesterday")
+		-- New Year's Eve and Day share neither year nor yearday
+		local newYear = 1767225600 + HOUR -- 2026-01-01 01:00 UTC
+		eq(label(newYear - 2 * HOUR, newYear, utc), "Yesterday", "over New Year")
+	end)
+
+	test("Wallet: a payment's kind, name, picture and time", function()
+		local kind, name = WalletView.split("Vehicle Purchase: Ridgeback 1500: Work Truck")
+		eq(kind, "Vehicle Purchase")
+		eq(name, "Ridgeback 1500: Work Truck", "only the first colon splits")
+		eq(WalletView.split("Welcome bonus"), nil, "no kind")
+		eq(select(2, WalletView.split("Welcome bonus")), "Welcome bonus")
+		local icons = { ["Package Delivery"] = "📦" }
+		eq(WalletView.iconOf("Job", "Package Delivery (2 of 3)", true, icons), "📦", "a route cut short")
+		eq(WalletView.iconOf("Job", "Something New", true, icons), "💼", "a job with no picture yet")
+		eq(WalletView.iconOf("Tip", "Mrs. Henderson", true, icons), "💵")
+		eq(WalletView.iconOf("Wallpaper Purchase", "Neon Skyline", false, icons), "🖼️")
+		eq(WalletView.iconOf("Furniture Purchase", "Sofa", false, icons), "🛒")
+		eq(WalletView.timeText(utc(1766448000)), "12:00 AM", "midnight")
+		eq(WalletView.timeText(utc(1766448000 + 12 * HOUR + 300)), "12:05 PM", "noon")
+		assert(WalletView.amountWidth("−$12,500") > WalletView.amountWidth("+$85"), "bigger amounts get more room")
+	end)
+
+	-- Maps and Contacts
+	test("Maps: the districts reached, the player's first, each with the places open to them", function()
+		local one = Places.sections(Districts, 1, "Maplewood")
+		eq(#one, 1, "Level 1: only the first district")
+		eq(one[1].name, "Maplewood")
+		eq(#one[1].places, 5, "its five places, as before")
+		eq(one[1].places[1].name, "Maplewood Apartments")
+		local eleven = Places.sections(Districts, 11, "Maplewood")
+		eq(#eleven, 2, "Level 11: Westbridge too")
+		eq(eleven[2].name, "Westbridge")
+		eq(#eleven[2].places, 4, "its four approved places")
+		eq(Places.sections(Districts, 11, "Westbridge")[1].name, "Westbridge", "standing there: first")
+		eq(Places.sections(Districts, 10, "Westbridge")[1].name, "Maplewood", "not before its level")
+	end)
+
+	-- (P12.2 section 7: tested with sample levels up to 60 and more districts)
+	local SAMPLE: any = {
+		A = { name = "Maple", unlockLevel = 1, order = 1, places = { { name = "Park", detail = "x" } } },
+		B = { name = "Harbor", unlockLevel = 30, places = { { name = "Pier", detail = "x" }, { name = "Yacht Club", detail = "x", level = 45 } } },
+		C = { name = "Summit", unlockLevel = 60, places = { { name = "Tower", detail = "x" } } },
+		D = { name = "Later", unlockLevel = 1 },
+		HOME = "A",
+		districtOf = function(d)
+			return d or "A"
+		end,
+		at = function(x)
+			return if x < 0 then "A" elseif x > 100 then "B" else nil
+		end,
+	}
+	test("Maps and the date line: new districts come in from config alone, up to Level 60", function()
+		local function list(lv, here)
+			local out = {}
+			for _, s in Places.sections(SAMPLE, lv, here) do
+				table.insert(out, `{s.name} {#s.places}`)
+			end
+			return table.concat(out, ", ")
+		end
+		eq(list(29, "A"), "Maple 1")
+		eq(list(30, "A"), "Maple 1, Harbor 1", "a place can open later than its district")
+		eq(list(45, "B"), "Harbor 2, Maple 1", "the player's district first")
+		eq(list(60, "A"), "Maple 1, Harbor 2, Summit 1", "a district with no places isn't listed")
+		eq(Places.at(SAMPLE, -5, 0, "B"), "A", "where they stand")
+		eq(Places.at(SAMPLE, 50, 0, "B"), "B", "between districts: the last one")
+		eq(Places.at(SAMPLE, 50, 0, nil), "A", "nowhere yet: the first")
+		eq(Places.nameOf(Districts, "Westbridge"), "Westbridge")
+		eq(Places.nameOf(Districts, "Nope"), "Nope", "never an error")
+	end)
+
+	test("Contacts: customers met, grouped by district", function()
+		local customers = {
+			zoe = { id = "zoe", displayName = "Zoe" },
+			adam = { id = "adam", displayName = "Adam" },
+			kim = { id = "kim", displayName = "Kim", district = "B" },
+			lee = { id = "lee", displayName = "Lee", district = "C" },
+		}
+		local function groups(lv, met)
+			local out = {}
+			for _, g in Places.contacts(SAMPLE, customers, lv, function(id)
+				return met[id] == true
+			end) do
+				local list = {}
+				for _, npc in g.met do
+					table.insert(list, npc.displayName)
+				end
+				table.insert(out, `{g.name} {#g.met}/{g.total} {table.concat(list, "+")}`)
+			end
+			return table.concat(out, " | ")
+		end
+		eq(groups(5, { zoe = true, adam = true }), "Maple 2/2 Adam+Zoe", "by name; districts not reached aren't named")
+		eq(groups(30, { zoe = true }), "Maple 1/2 Zoe | Harbor 0/1 ", "reached, nobody met yet")
+		eq(groups(5, { kim = true }), "Maple 0/2  | Harbor 1/1 Kim", "someone met always shows")
+		eq(Places.line("3 Birch Ct", "Maplewood"), "3 Birch Ct · Maplewood", "each row names its district")
+		eq(Places.line("Maplewood Park", "Maplewood"), "Maplewood Park", "once")
+		-- the real customers all fall in a real district
+		local total = 0
+		for _, g in Places.contacts(Districts, NPCs, 60, function()
+			return true
+		end) do
+			total += g.total
+		end
+		local all = 0
+		for _ in NPCs do
+			all += 1
+		end
+		eq(total, all, "everyone is in one")
+	end)
+end
+
+
+-- The Community app itself, run off Studio with stand-in services (2026-12-23): what's open, Back,
+-- the buttons, the ticking countdowns and turning the phone.
+do
+	local fs = require("@lune/fs")
+	local luau = require("@lune/luau")
+	local roblox = require("@lune/roblox")
+	local Community = require("../src/shared/Util/Community")
+	local EventClock = require("../src/shared/Util/EventClock")
+	local Events = require("../src/shared/Config/Events")
+	local RealKit = require("../src/client/Phone/Kit")
+	local modules = {
+		Achievements = require("../src/shared/Config/Achievements"),
+		Districts = require("../src/shared/Config/Districts"),
+		Events = Events,
+		Fitness = require("../src/shared/Config/Fitness"),
+		Community = Community,
+		EventClock = EventClock,
+		EventRoute = require("../src/shared/Util/EventRoute"),
+		Format = require("../src/shared/Util/Format"),
+		MedalView = require("../src/shared/Util/MedalView"),
+		AchievementsView = require("../src/client/Phone/AchievementsView"),
+		CommunityView = require("../src/client/Phone/CommunityView"),
+		Tokens = require("../src/client/Phone/Tokens"),
+	}
+	roblox.implementMethod("Instance", "GetPropertyChangedSignal", function(inst, name)
+		return {
+			Connect = function(_, fn)
+				inst:SetAttribute("Watches", name)
+				modules.onSize = fn
+				return { Disconnect = function() end }
+			end,
+		}
+	end)
+
+	-- a phone with the app in it. `at`: the server's clock (UTC seconds)
+	local function phone(at: number, level: number)
+		local p: any = { now = at, level = level, open = true, up = true, width = 248, rail = false, sent = {}, toasts = {}, draws = 0, unseen = {} }
+		local handlers = {}
+		local waiting, later = {}, {}
+		local signals = {}
+		local attributes = { FitnessXP = 1350, WalkSpeed = 17.5, WalkSpeedFrom = "Fitness" }
+		local function view(e)
+			local on = EventClock.at(e, p.now)
+			local run = on.run
+			return {
+				id = e.id,
+				kind = e.kind,
+				name = e.displayName,
+				phase = on.phase,
+				start = run.start,
+				activeAt = run.activeAt,
+				endsAt = run.endsAt,
+				doneAt = run.doneAt,
+				reminder = true,
+				stats = { completed = 21, distance = 22142 },
+				route = if run.route then { index = run.route } else nil,
+				meeting = { name = e.meetingPoint.name },
+				together = p.together,
+				me = p.me,
+			}
+		end
+		local medalState = { loaded = true, owned = { RunFirstSteps = { at = 1 } }, stats = { RunningClubRuns = 21 }, card = {} }
+		local controllers = {
+			AchievementController = {
+				getState = function()
+					return medalState
+				end,
+				getUnseen = function()
+					return p.unseen
+				end,
+				markSeen = function()
+					p.unseen = {}
+				end,
+				onChanged = function(fn)
+					p.medalsChanged = fn
+				end,
+				setOpener = function() end,
+				setCard = function(ids)
+					p.card = ids
+					return true
+				end,
+			},
+			EventController = {
+				getViews = function()
+					local out = {}
+					for _, e in Events.LIST do
+						table.insert(out, view(e))
+					end
+					return if p.noViews then {} else out
+				end,
+				onChanged = function(fn)
+					p.eventsChanged = fn
+				end,
+				onReminder = function() end,
+			},
+			Medal = {
+				new = function(parent, a, size, locked, onDark)
+					local f = roblox.Instance.new("Frame")
+					f.Name = "Medal"
+					f:SetAttribute("Id", a.id)
+					f:SetAttribute("OnDark", onDark == true)
+					f.Parent = parent
+					return f
+				end,
+			},
+			NavigationController = {
+				directionsTo = function()
+					return p.going
+				end,
+				setDirections = function(_, name)
+					p.going = name
+				end,
+				onDirectionsChanged = function() end,
+			},
+			Net = {
+				event = function(name)
+					return {
+						FireServer = function(_, ...)
+							table.insert(p.sent, table.concat({ name, tostring((...)), tostring((select(2, ...))), tostring((select(3, ...))) }, " "))
+						end,
+						OnClientEvent = {
+							Connect = function(_, fn)
+								signals[name] = fn
+							end,
+						},
+					}
+				end,
+				func = function()
+					return {
+						InvokeServer = function()
+							return { goals = { { text = "Finish 8 assignments", progress = 9, target = 8, done = true } }, endsIn = 200000, weeks = 1 }
+						end,
+					}
+				end,
+			},
+		}
+		local kitEnv = {
+			Instance = roblox.Instance,
+			Color3 = roblox.Color3,
+			UDim = roblox.UDim,
+			UDim2 = roblox.UDim2,
+			Vector2 = roblox.Vector2,
+			Enum = roblox.Enum,
+			ColorSequence = roblox.ColorSequence,
+			connect = function(inst, _, fn)
+				handlers[inst] = fn
+			end,
+		}
+		controllers.Kit = {
+			new = function(_, options)
+				p.surface = options.surface
+				return RealKit.new(kitEnv, options)
+			end,
+		}
+		-- `a.b.c` in a require is just the last name here
+		local function path(name: string): any
+			return setmetatable({ name = name }, {
+				__index = function(_, key)
+					return path(key)
+				end,
+			})
+		end
+		local player = {
+			GetAttribute = function(_, name)
+				return attributes[name]
+			end,
+			GetAttributeChangedSignal = function(_, name)
+				return {
+					Connect = function(_, fn)
+						signals[name] = fn
+					end,
+				}
+			end,
+			FindFirstChild = function()
+				return nil
+			end,
+		}
+		local services = {
+			Players = { LocalPlayer = player },
+			ReplicatedStorage = path("ReplicatedStorage"),
+			RunService = {
+				Heartbeat = {
+					Wait = function()
+						table.insert(later, coroutine.running())
+						coroutine.yield()
+					end,
+				},
+			},
+			Workspace = {
+				GetServerTimeNow = function()
+					return p.now
+				end,
+			},
+		}
+		local app = luau.load(fs.readFile("src/client/Controllers/CommunityApp.luau"), {
+			debugName = "CommunityApp",
+			environment = {
+				game = {
+					GetService = function(_, name)
+						return services[name]
+					end,
+				},
+				script = path("CommunityApp"),
+				require = function(at_)
+					local found = controllers[at_.name] or modules[at_.name]
+					assert(found, `no stand-in for {at_.name}`)
+					return found
+				end,
+				Vector2 = roblox.Vector2,
+				Vector3 = roblox.Vector3,
+				DateTime = {
+					fromUnixTimestamp = function()
+						return {
+							FormatLocalTime = function()
+								return "Dec 1"
+							end,
+						}
+					end,
+				},
+				task = {
+					spawn = function(fn)
+						coroutine.wrap(fn)()
+					end,
+					delay = function(_, fn)
+						p.delayed = fn
+					end,
+					wait = function()
+						table.insert(waiting, coroutine.running())
+						coroutine.yield()
+					end,
+				},
+			},
+		})()
+		local body = roblox.Instance.new("ScrollingFrame")
+		p.body, p.app = body, app
+		function p.render()
+			p.draws += 1
+			for _, child in body:GetChildren() do
+				child:Destroy()
+			end
+			app.screens.Community(body)
+		end
+		app.init({
+			renderApp = p.render,
+			renderWhenUp = p.render,
+			showToast = function(text)
+				table.insert(p.toasts, text)
+			end,
+			level = function()
+				return p.level
+			end,
+			close = function()
+				p.closed = true
+			end,
+			appId = function()
+				return if p.open then "Community" else nil
+			end,
+			scrollTop = function()
+				body.CanvasPosition = roblox.Vector2.new(0, 0)
+			end,
+			openPeople = function()
+				p.people = true
+			end,
+			width = function()
+				return p.width
+			end,
+			hasRail = function()
+				return p.rail
+			end,
+			isUp = function()
+				return p.up
+			end,
+			setDot = function(on)
+				p.dot = on
+			end,
+			setBack = function(label)
+				p.back = label
+			end,
+			drawIcon = function(parent, size)
+				local f = roblox.Instance.new("Frame")
+				f.Name = "AppIcon"
+				f.Size = roblox.UDim2.fromOffset(size, size)
+				f.Parent = parent
+				return f
+			end,
+		})
+		local function resume(list)
+			local run = table.clone(list)
+			table.clear(list)
+			for _, thread in run do
+				local ok, err = coroutine.resume(thread)
+				assert(ok, err)
+			end
+		end
+		function p.tick(seconds)
+			p.now += seconds
+			resume(waiting)
+		end
+		function p.frame()
+			resume(later)
+		end
+		function p.fire(name, ...)
+			signals[name](...)
+		end
+		function p.set(name, value)
+			attributes[name] = value
+			signals[name]()
+		end
+		function p.find(name, root)
+			local d = (root or body):FindFirstChild(name, true)
+			assert(d, `no {name} on screen`)
+			return d
+		end
+		function p.shown(name)
+			return body:FindFirstChild(name, true) ~= nil
+		end
+		function p.tap(inst)
+			assert(handlers[inst], `{inst.Name} isn't tappable`)
+			handlers[inst]()
+		end
+		function p.turned()
+			modules.onSize()
+		end
+		app.reset()
+		p.render()
+		return p
+	end
+
+	local HOUR = 3600 * 495000
+	local function eventOf(kind, n)
+		for _, e in Events.LIST do
+			if e.kind == kind then
+				n -= 1
+				if n == 0 then
+					return e
+				end
+			end
+		end
+		error("no such event")
+	end
+	local MAPLE, WEST, SOCIAL = eventOf("Route", 1), eventOf("Route", 2), eventOf("Gathering", 1)
+
+	test("community app: opens on Events, in time order, and every page goes Back to its tab", function()
+		-- ten seconds into the Social's gathering
+		local p = phone(HOUR + SOCIAL.schedule.offset + 10, 12)
+		eq(p.surface, "Dark", "the charcoal page")
+		eq(p.back, "Home")
+		eq(p.find("Status", p.find(SOCIAL.id)):GetAttribute("Phase"), "Gathering", "the Social leads")
+		eq(p.shown("AppHeader"), true, "its icon and name")
+		local list = p.find("List")
+		assert(p.find(MAPLE.id, list).LayoutOrder < p.find(WEST.id, list).LayoutOrder, "Maplewood's run comes first")
+		-- an event's page, and back to where the list was
+		p.body.CanvasPosition = roblox.Vector2.new(0, 140)
+		p.tap(p.find(MAPLE.id, list))
+		eq(p.back, "Events", "Back says where it goes")
+		eq(p.shown("Tabs"), false, "a page, not the tab")
+		eq(p.body.CanvasPosition.Y, 0, "from its top")
+		eq(p.app.back(), true)
+		p.render()
+		p.frame()
+		eq(p.back, "Home")
+		eq(p.body.CanvasPosition.Y, 140, "where the list was")
+		eq(p.app.back(), false, "at a tab, Back closes the app")
+		-- the board
+		p.fire("LeaderboardUpdate", { top = { { rank = 1, name = "A", jobs = 9 }, { rank = 2, name = "B", jobs = 8 }, { rank = 3, name = "C", jobs = 7 }, { rank = 4, name = "D", jobs = 6, me = true } }, me = { rank = 4, jobs = 6 }, resets = "Starts again soon" })
+		p.tap(p.find("SeeAll"))
+		assert(p.find("Foot").Text:find("Starts again soon", 1, true), "the whole board")
+		eq(p.app.back(), true)
+		-- fitness: every level, and a club's page goes back to Fitness
+		p.render()
+		p.tap(p.find("Fitness"))
+		p.tap(p.find("SeeLevels"))
+		eq(p.back, "Fitness")
+		eq(p.shown("Levels"), true)
+		eq(p.app.back(), true)
+		p.render()
+		p.tap(p.find(MAPLE.id))
+		eq(p.back, "Fitness", "opened from Fitness")
+		-- opening the app again starts over
+		p.app.reset()
+		p.render()
+		eq(p.find("Events", p.find("Tabs")):GetAttribute("Selected"), true)
+	end)
+
+	test("community app: the countdowns tick without drawing again, and a change of status draws once", function()
+		local start = HOUR + SOCIAL.schedule.offset
+		local p = phone(start - 400, 12)
+		local before = p.draws
+		eq(p.find("Clock").Text, "6:40")
+		eq(p.shown("Invite"), false, "too early to invite")
+		p.tick(60)
+		eq(p.find("Clock").Text, "5:40", "ticked")
+		eq(p.draws, before, "in place")
+		p.tick(41)
+		eq(p.draws, before + 1, "invitations opened: drawn again")
+		p.tap(p.find("Invite"))
+		eq(p.people, true, "the People tab")
+		p.tick(start + 1 - p.now)
+		eq(p.draws, before + 2, "it started gathering")
+		eq(p.find("Status"):GetAttribute("Phase"), "Gathering")
+		p.tick(start + SOCIAL.gatherSeconds + 1 - p.now)
+		eq(p.find("Status"):GetAttribute("Phase"), "In Progress")
+		-- over: the next one leads instead, and nothing is on
+		p.tick(start + SOCIAL.gatherSeconds + SOCIAL.durationSeconds + 1 - p.now)
+		eq(p.find("Caption").Text, "UP NEXT")
+		eq(p.shown(MAPLE.id), true)
+		-- closed or on the medals, nothing ticks
+		p.open = false
+		local n = p.draws
+		p.tick(3600)
+		eq(p.draws, n, "a closed app isn't drawn")
+	end)
+
+	test("community app: reminders, directions and a job", function()
+		local p = phone(HOUR + 120, 12)
+		p.tap(p.find("Bell"))
+		eq(p.sent[1]:find("EventAction Remind", 1, true), 1, "to the server")
+		eq(p.sent[1]:sub(-5), "false", "off")
+		eq(p.find("Bell"):GetAttribute("On"), false, "shown straight away")
+		p.tap(p.find("Directions"))
+		assert(p.going, "directions on")
+		eq(p.delayed ~= nil, true, "the phone goes down")
+		p.render()
+		eq(p.find("Label", p.find("Directions")).Text, "Stop")
+		p.tap(p.find("Directions"))
+		eq(p.going, nil, "off again")
+		-- on a job, directions wait and the phone stays up; the event says the job comes first
+		local q = phone(HOUR + SOCIAL.schedule.offset + 10, 12)
+		q.fire("JobUpdate", { id = "x" })
+		eq(q.find("Part").Text, "Your job comes first: you can join once it's done.")
+		q.tap(q.find("Directions"))
+		eq(q.toasts[#q.toasts], "Directions show once your job is done")
+		eq(q.delayed, nil, "the phone stays up")
+		-- running: no directions, and the checkpoints
+		local r = phone(HOUR + MAPLE.schedule.offset + 70, 12)
+		r.me = { status = "Running", done = 2, total = 8 }
+		r.together = { count = 3, others = { "Maya", "Theo" } }
+		r.eventsChanged()
+		eq(r.find("Part").Text, "You're running: 2 of 8 checkpoints.")
+		assert(r.find("Who").Text:find("3 runners", 1, true), r.find("Who").Text)
+		eq(r.shown("Directions"), false, "the run's own guide leads")
+	end)
+
+	test("community app: a locked club, turning the phone, and before anything has loaded", function()
+		local p = phone(HOUR + 120, 5)
+		eq(p.find("Opens", p.find(WEST.id)).Text, `Opens at Level {WEST.requires.level}`)
+		-- turned sideways and made bigger: the rail has the header, the two cards sit side by side
+		local n = p.draws
+		p.turned()
+		eq(p.draws, n, "the same width: nothing to do")
+		p.width, p.rail = 531, true
+		p.turned()
+		eq(p.draws, n + 1)
+		eq(p.shown("SideBySide"), true)
+		eq(p.shown("AppHeader"), false)
+		local q = phone(HOUR + 120, 5)
+		q.noViews = true
+		q.eventsChanged()
+		eq(q.find("Text", q.find("Waiting")).Text, "Checking the schedule…")
+	end)
+
+	test("community app: medals open from Achievements, Fitness and the notice", function()
+		local p = phone(HOUR + 120, 12)
+		p.unseen = { RunFirstSteps = true }
+		p.medalsChanged()
+		eq(p.dot, true, "a dot on the app")
+		eq(p.shown("NewDot"), true, "and on the tab")
+		p.tap(p.find("Achievements"))
+		eq(p.dot, false, "seen")
+		eq(p.shown("Outline"), true, "outlined this visit")
+		p.tap(p.find("RunDedicatedRunner"))
+		eq(p.back, "Achievements")
+		for _, d in p.body:GetDescendants() do
+			if d.Name == "Medal" then
+				eq(d:GetAttribute("OnDark"), true, "drawn for the charcoal page")
+			end
+		end
+		p.app.back()
+		p.render()
+		p.tap(p.find("Fitness"))
+		p.tap(p.find("Medals"))
+		eq(p.find("Achievements", p.find("Tabs")):GetAttribute("Selected"), true, "the club's medals")
+		-- the notice opens one medal, and Back goes to all of them
+		p.app.reset()
+		p.app.showMedal("RunFirstSteps")
+		p.render()
+		eq(p.back, "Achievements")
+		p.tap(p.find("ShowOnCard"))
+		eq(p.card[1], "RunFirstSteps", "onto the card")
+		eq(p.app.back(), true)
+		p.render()
+		eq(p.shown("AllMedals"), true)
+	end)
+end
+
+
+test("the phone draws the new home screen, the Wallet, Maps and Contacts from config (P12.2)", function()
+	local phone = require("@lune/fs").readFile("src/client/Controllers/PhoneController.luau")
+	for what, line in
+		{
+			["the grid and dock"] = "homeScreen.draw(apps)",
+			["the pack in use, Standard or another, on every app"] = "image = IconPackApp.image(app.id),",
+			["pictures keep a tile until they load"] = "track = IconPackApp.watch,",
+			["laid out with the phone"] = "homeScreen.place({ expanded = expanded, compact = L.compact, width = sw, height = sh })",
+			["the player's own district in the date line"] = "Places.nameOf(Districts, here())",
+			["Maps from the districts"] = "Places.sections(Districts, level(), here())",
+			["Contacts by district"] = "Places.contacts(Districts, NPCs, level(),",
+			["the Wallet"] = "WalletView.draw(walletKit, body, 1, {",
+			["a locked app's own shake"] = "homeScreen.iconOf(app.id)",
+		}
+	do
+		eq(phone:find(line, 1, true) ~= nil, true, what)
+	end
+	-- the 25 it says is the 25 the server keeps
+	local economy = require("@lune/fs").readFile("src/server/Services/EconomyService.luau")
+	eq(phone:match("PAYMENTS_KEPT = (%d+)"), economy:match("MAX_TRANSACTIONS = (%d+)"), "as many payments as the server keeps")
+	-- phone files: no district names typed in (Department 12's rule)
+	for line in phone:gmatch("[^\n]+") do
+		if not line:match("^%s*%-%-") then
+			for _, word in { "Maplewood", "Westbridge", "Cedarbrook" } do
+				eq(line:find(word, 1, true), nil, `no "{word}": {line}`)
+			end
+		end
+	end
+	-- and the phone writes no Player attributes
+	eq(phone:find("player:SetAttribute", 1, true), nil, "no attributes")
+end)
+
+
+-- Shopping itself, run off Studio with stand-in services (P12.2 step 3): what shows at each level,
+-- what's new, going in and Back, and buying.
+do
+	local fs = require("@lune/fs")
+	local luau = require("@lune/luau")
+	local roblox = require("@lune/roblox")
+	local RealKit = require("../src/client/Phone/Kit")
+	local Shelf = require("../src/client/Phone/Shelf")
+	local ShopView = require("../src/client/Phone/ShopView")
+	local ShopTokens = require("../src/client/Phone/Tokens")
+	local E = roblox.Enum
+	local modules = {
+		Apps = Apps,
+		Hartwell = { LOOKS = {} },
+		Items = Items,
+		Jobs = Jobs,
+		Lifestyle = Lifestyle,
+		Format = Format,
+		Tokens = ShopTokens,
+		Shelf = Shelf,
+		ShopView = ShopView,
+		ClothingPlan = require("../src/shared/Util/ClothingPlan"),
+		IconPacks = IconPacks,
+		PackView = require("../src/client/Phone/PackView"),
+		Wallpapers = Wallpapers,
+		Theme = {
+			Colors = setmetatable({}, {
+				__index = function(_, name)
+					return if name == "White" then roblox.Color3.new(1, 1, 1) else roblox.Color3.fromRGB(15, 27, 45)
+				end,
+			}),
+			Fonts = { Heavy = E.Font.BuilderSansExtraBold, Bold = E.Font.BuilderSansBold, Medium = E.Font.BuilderSansMedium },
+		},
+	}
+	local taps = {}
+	local function signal(inst)
+		return {
+			Connect = function(_, fn)
+				taps[inst] = fn
+				return { Disconnect = function() end }
+			end,
+		}
+	end
+	roblox.implementProperty("GuiButton", "Activated", signal, function() end)
+	pcall(function() -- (the Community test may have done it already)
+		roblox.implementMethod("Instance", "GetPropertyChangedSignal", function()
+			return {
+				Connect = function()
+					return { Disconnect = function() end }
+				end,
+			}
+		end)
+	end)
+
+	-- a phone with Shopping in it
+	local function shopPhone(level: number, options: { [string]: any }?)
+		local o = options or {}
+		local p: any = { level = level, width = o.width or 248, toasts = {}, sent = {}, opened = {}, cash = o.cash or 100000 }
+		local waiting = {}
+		local signals = {}
+		local kitEnv = {
+			Instance = roblox.Instance,
+			Color3 = roblox.Color3,
+			UDim = roblox.UDim,
+			UDim2 = roblox.UDim2,
+			Vector2 = roblox.Vector2,
+			Enum = E,
+			ColorSequence = roblox.ColorSequence,
+			ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
+			connect = function(inst, _, fn)
+				taps[inst] = fn
+			end,
+		}
+		p.env = kitEnv
+		local plain = RealKit.new(kitEnv, {})
+		local function path(name: string): any
+			return setmetatable({ name = name }, {
+				__index = function(_, key)
+					if key == "FindFirstChild" or key == "WaitForChild" then
+						return function() end
+					end
+					return path(key)
+				end,
+			})
+		end
+		local character = {
+			GetAttribute = function(_, name)
+				return if name == "ThreadsOn" then p.on else nil
+			end,
+			GetAttributeChangedSignal = function()
+				return { Connect = function() end }
+			end,
+		}
+		local player = {
+			Character = character,
+			CharacterAdded = { Connect = function() end },
+			GetAttribute = function(_, name)
+				return if name == "Cash" then p.cash else nil
+			end,
+		}
+		local function screen(name)
+			return {
+				init = function(given)
+					p[name .. "Context"] = given
+				end,
+				reset = function() end,
+				isOnPage = function()
+					return p[name .. "Page"] == true
+				end,
+				back = function()
+					local was = p[name .. "Page"] == true
+					p[name .. "Page"] = false
+					return was
+				end,
+				render = function(body, order)
+					local f = roblox.Instance.new("Frame")
+					f.Name = name .. "Screen"
+					f.LayoutOrder = order
+					f.Size = roblox.UDim2.new(1, 0, 0, 40)
+					f.Parent = body
+				end,
+			}
+		end
+		local controllers = {
+			Kit = {
+				new = function(_, opts)
+					p.kit = RealKit.new(kitEnv, opts)
+					return p.kit
+				end,
+			},
+			Pieces = { get = function() end },
+			ClassicFit = {
+				MESSAGE = "Classic clothing can't show on your avatar.",
+				blocks = function(_, item)
+					return p.unfit == item.id
+				end,
+			},
+			OwnClothes = {
+				MESSAGE = "Your own clothes would hide it.",
+				hides = function()
+					return false
+				end,
+			},
+			ClothingLoader = {
+				prefetch = function(item)
+					p.prefetched = item.id
+				end,
+				state = function()
+					return "ready"
+				end,
+				isReady = function()
+					return true
+				end,
+				ensure = function()
+					return "ready"
+				end,
+			},
+			WallpaperApp = screen("Wallpaper"),
+			IconPackApp = screen("IconPack"),
+			Net = {
+				func = function(name)
+					return {
+						InvokeServer = function(_, ...)
+							if name == "GetWallpapers" then
+								return { current = o.wallpaper, owned = o.wallpapers or {} }
+							elseif name == "GetIconPacks" then
+								return { current = o.pack, owned = o.packs or {} }
+							end
+							table.insert(p.sent, table.concat({ name, tostring((...)) }, " "))
+							return p.answer or { ok = true }
+						end,
+					}
+				end,
+				event = function()
+					return { FireServer = function() end, OnClientEvent = { Connect = function() end } }
+				end,
+			},
+		}
+		local services = {
+			ReplicatedStorage = path("ReplicatedStorage"),
+			ContentProvider = {},
+			SoundService = { FindFirstChild = function() end },
+		}
+		local function load(name: string): any
+			return luau.load(fs.readFile(`src/client/Controllers/{name}.luau`), {
+			debugName = name,
+			environment = {
+				game = {
+					GetService = function(_, name)
+						return services[name]
+					end,
+				},
+				script = path(name),
+				require = function(at)
+					local found = controllers[at.name] or modules[at.name]
+					assert(found, `no stand-in for {at.name}`)
+					return found
+				end,
+				Instance = roblox.Instance,
+				Vector2 = roblox.Vector2,
+				Vector3 = roblox.Vector3,
+				CFrame = roblox.CFrame,
+				UDim = roblox.UDim,
+				UDim2 = roblox.UDim2,
+				Color3 = roblox.Color3,
+				ColorSequence = roblox.ColorSequence,
+				NumberSequence = roblox.NumberSequence,
+				Enum = E,
+				task = {
+					spawn = function(fn)
+						coroutine.wrap(fn)()
+					end,
+					defer = function() end,
+					delay = function() end,
+					wait = function()
+						table.insert(waiting, coroutine.running())
+						return coroutine.yield()
+					end,
+				},
+			},
+			})()
+		end
+		if o.real then -- (Phone Studio's own two screens, instead of the stand-ins)
+			controllers.WallpaperApp = load("WallpaperApp")
+			controllers.IconPackApp = load("IconPackApp")
+		end
+		local app = load("ShopApps")
+		local view = roblox.Instance.new("Frame")
+		view.Size = roblox.UDim2.fromOffset(p.width + 28, 560)
+		local body = roblox.Instance.new("ScrollingFrame")
+		body.Parent = view
+		p.view, p.body, p.app = view, body, app
+		function p.render()
+			for _, child in body:GetChildren() do
+				child:Destroy()
+			end
+			app.screens[p.appId or "Shopping"](body)
+		end
+		local context = {
+			-- (with what the engine would measure: the page's width, and pictures there at once)
+			make = function(class, props, children)
+				local inst = plain.make(class, props, children)
+				if inst:IsA("GuiObject") then
+					inst.AbsoluteSize = roblox.Vector2.new(p.width, 100)
+				end
+				if inst:IsA("ImageLabel") then
+					inst.IsLoaded = true
+				end
+				return inst
+			end,
+			corner = plain.corner,
+			text = function(props)
+				local base = { BackgroundTransparency = 1, TextSize = 14, Font = E.Font.BuilderSansBold }
+				for k, v in props do
+					base[k] = v
+				end
+				return plain.make("TextLabel", base)
+			end,
+			card = function() end,
+			sectionTitle = function(parent, order, title)
+				return plain.text("Min", { Text = title, LayoutOrder = order, Parent = parent })
+			end,
+			showToast = function(text)
+				table.insert(p.toasts, text)
+			end,
+			renderApp = p.render,
+			openApp = function(id)
+				table.insert(p.opened, id)
+			end,
+			level = function()
+				return p.level
+			end,
+			player = player,
+			appView = view,
+			appId = function()
+				return p.appId or "Shopping"
+			end,
+			scrollTop = function() end,
+			closePhone = function() end,
+			width = function()
+				return p.width
+			end,
+			setBack = function(label)
+				p.back = label
+			end,
+		}
+		app.init(context)
+		if o.real then
+			local own = table.clone(context) :: any
+			own.card, own.sectionTitle = app.studioCard, app.studioTitle
+			own.setWallpaper = function(image)
+				p.wallpaper = image
+			end
+			own.isShowing = app.showingWallpapers
+			controllers.WallpaperApp.init(own)
+		end
+		function p.own(...)
+			local owned = {}
+			for _, id in { ... } do
+				owned[id] = {}
+			end
+			app.setInventory({ owned = owned, worn = o.worn or {} })
+		end
+		p.own()
+		function p.shown(name)
+			return body:FindFirstChild(name, true) ~= nil
+		end
+		function p.find(name, root)
+			local d = (root or body):FindFirstChild(name, true)
+			assert(d, `no {name} on screen`)
+			return d
+		end
+		function p.tap(inst)
+			assert(taps[inst], `{inst.Name} isn't tappable`)
+			taps[inst]()
+		end
+		-- the phone's Back button (PhoneController): draws again when the app went back a screen
+		function p.goBack()
+			local went = app.back("Shopping")
+			if went then
+				p.render()
+			end
+			return went
+		end
+		function p.cards()
+			local out = {}
+			for _, d in p.find("Products"):GetChildren() do
+				if d:IsA("TextButton") then
+					out[d.LayoutOrder] = d.Name
+				end
+			end
+			return out
+		end
+		function p.blocks()
+			local out = {}
+			for _, d in p.find("Categories"):GetDescendants() do
+				if d:IsA("TextButton") then
+					table.insert(out, d)
+				end
+			end
+			table.sort(out, function(a, b)
+				return a.LayoutOrder < b.LayoutOrder
+			end)
+			return out
+		end
+		function p.words(root)
+			local out = {}
+			for _, d in (root or body):GetDescendants() do
+				if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+					table.insert(out, d.Text)
+				end
+			end
+			return table.concat(out, " | ")
+		end
+		app.reset()
+		p.render()
+		return p
+	end
+	--PREVIEW
+
+	local function names(p): string
+		local out = {}
+		for _, b in p.blocks() do
+			local count = b:FindFirstChild("Count", true)
+			table.insert(out, b.Name .. (if count then " " .. count.Label.Text else ""))
+		end
+		return table.concat(out, ", ")
+	end
+
+	test("shopping: at Level 1 only Phone Studio, full width, and when the next opens (P12.2 step 3)", function()
+		local p = shopPhone(1)
+		eq(names(p), "PhoneStudio")
+		eq(p.blocks()[1].Size.X.Scale, 1, "full width")
+		eq(p.blocks()[1].Art.Size.Y.Offset, 150, "and taller")
+		eq(p.shown("Banner"), false, "nothing new to buy yet")
+		eq(p.find("More").Text.Text, "More categories appear here as you level up. The next opens at Level 2.")
+		eq(p.find("Note").Text, "Icon packs", "what's inside at this level (the wallpapers open at Level 2)")
+		eq(p.back, "Home")
+		eq(p.goBack(), false, "Back goes home")
+		-- inside: no tab bar for one tab
+		p.tap(p.blocks()[1])
+		eq(p.back, "Shopping")
+		eq(p.find("StudioTabs").Visible, false)
+		eq(p.shown("IconPackScreen"), true, "the icon packs")
+		eq(p.goBack(), true)
+		eq(names(p), "PhoneStudio", "back at the blocks")
+	end)
+
+	test("shopping: the categories and counts of the approved pictures (Levels 2 and 10)", function()
+		eq(names(shopPhone(2)), "Equipment 1, Clothing 2, Accessory 2, Furniture 6, PhoneStudio")
+		local p = shopPhone(10)
+		eq(names(p), "Equipment 9, Vehicle 3, Clothing 10, Accessory 5, Furniture 36, PhoneStudio")
+		local labels = {}
+		for _, b in p.blocks() do
+			table.insert(labels, b.Names.Label.Text)
+		end
+		eq(table.concat(labels, ", "), "Equipment, Vehicles, Clothing, Accessories, Home & Furnishings, Phone Studio")
+		eq(p.shown("More"), false, "no note once there's more than one")
+		eq(p.shown("New"), false, "nothing new: no dots")
+		eq(p.shown("Banner"), false, "and no banner")
+		-- two across, or three on a wide page
+		eq(#p.find("Row"):GetChildren() - 1, 2, "two across")
+		eq(#shopPhone(10, { width = 531 }).find("Row"):GetChildren() - 1, 3, "three on the bigger sideways phone")
+		eq(#shopPhone(10, { width = 376 }).find("Row"):GetChildren() - 1, 3, "and on a small sideways one")
+	end)
+
+	test("shopping: nothing shows before its level, and everything after it, at every level", function()
+		for level = 1, 30 do
+			local p = shopPhone(level)
+			local seen = {}
+			local counts = {}
+			for _, b in p.blocks() do
+				if b.Name ~= "PhoneStudio" then
+					counts[b.Name] = tonumber(b:FindFirstChild("Count", true).Label.Text)
+				end
+			end
+			do
+				for id, count in counts do
+					p.app.show(id)
+					local cards = p.cards()
+					local products = 0
+					for _, card in cards do
+						local item = Items.get(card) or Lifestyle.get(card)
+						if item then
+							products += 1
+							seen[card] = true
+							assert((item.requires.level or 0) <= level, `{card} at Level {level}`)
+						else
+							assert(Items.bundle(card), card)
+						end
+					end
+					eq(products, count, `{id} at Level {level}: the block's number is its products`)
+				end
+			end
+			for _, category in Items.SHOP_CATEGORIES do
+				for _, item in Items.shopList(category.id) do
+					eq(seen[item.id] == true, (item.requires.level or 0) <= level, `{item.id} at Level {level}`)
+				end
+			end
+		end
+	end)
+
+	test("shopping: the same products, prices and order as before, and a product's own page", function()
+		local p = shopPhone(10)
+		p.app.show("Clothing")
+		local want = {}
+		for i, item in Items.shopList("Clothing") do
+			want[i] = item.id
+			local card = p.find(item.id)
+			eq(card.Price.Amount.Text, Format.cash(item.price), item.id)
+		end
+		eq(table.concat(p.cards(), " "), table.concat(want, " "))
+		eq(p.find("CategoryHeading").Line.Heading.Text, "Clothing")
+		eq(p.find("CategoryHeading").Note.Text, "10 products")
+		p.tap(p.find("ThreadsLeatherJacket"))
+		eq(p.back, "Clothing", "‹ Clothing")
+		eq(p.prefetched, "ThreadsLeatherJacket", "clothing starts loading (F07.3)")
+		assert(p.words():find("Buy for $200", 1, true), "its Buy button")
+		eq(p.goBack(), true)
+		eq(p.back, "Shopping")
+		eq(p.shown("Products"), true, "back in the category")
+		eq(p.goBack(), true)
+		eq(p.shown("Categories"), true, "then the blocks")
+		eq(p.goBack(), false, "then home")
+	end)
+
+	test("shopping: what's new, in the approved words, until it's been looked at", function()
+		-- Level 2, all of it unseen (furniture is counted under the Home app)
+		local p = shopPhone(2)
+		p.app.setUnseen(6, 7)
+		p.render()
+		eq(p.find("Banner").Words.Caption.Level.Text, "NEW AT LEVEL 2")
+		eq(p.find("Banner").Words.Title.Text, "11 new products")
+		eq(p.find("Banner").Words.Text.Text, "Clothes, tools and home decor")
+		for _, b in p.blocks() do
+			eq(b:FindFirstChild("New", true) ~= nil, b.Name ~= "PhoneStudio", b.Name)
+		end
+		-- Level 10: the two pieces of clothing and the three rugs
+		p = shopPhone(10)
+		p.app.setUnseen(2, 3)
+		p.render()
+		eq(p.find("Banner").Words.Title.Text, "5 new products")
+		eq(p.find("Banner").Words.Text.Text, "Including the Leather Jacket")
+		p.tap(p.find("Banner"))
+		eq(p.find("CategoryHeading").Note.Text, "10 products · 2 new", "the banner opens its category")
+		eq(p.find("ThreadsLeatherJacket"):FindFirstChild("NewTag", true) ~= nil, true)
+		eq(p.find("ThreadsClassicTShirt"):FindFirstChild("NewTag", true), nil)
+		-- looking at one and coming back keeps its tag; leaving the category clears it
+		p.tap(p.find("ThreadsLeatherJacket"))
+		p.goBack()
+		eq(p.find("ThreadsLeatherJacket"):FindFirstChild("NewTag", true) ~= nil, true, "still New while the category is open")
+		p.goBack()
+		eq(p.find("Banner").Words.Title.Text, "3 new products", "the rugs are left")
+		assert(p.find("Banner").Words.Text.Text:find("^Including the "), "one of them named")
+		eq(p.find("Clothing"):FindFirstChild("New", true), nil, "seen")
+		eq(p.find("Furniture"):FindFirstChild("New", true) ~= nil, true)
+		-- the Home app still counts its three, but these have been seen here
+		p.app.show("Furniture")
+		p.goBack()
+		p.app.setUnseen(0, 3)
+		p.render()
+		eq(p.shown("Banner"), false, "hides when nothing is new")
+		eq(p.shown("New"), false)
+	end)
+
+	test("shopping: the banner lists only what can be bought now", function()
+		-- Level 5: the bicycle leads; its basket needs it first
+		local p = shopPhone(5)
+		p.app.setUnseen(6, 3)
+		p.render()
+		eq(p.find("Banner").Words.Text.Text, "Including the Cruiser Bicycle")
+		local before = tonumber(p.find("Banner").Words.Title.Text:match("%d+"))
+		p.own("CruiserBicycle")
+		p.render()
+		eq(tonumber(p.find("Banner").Words.Title.Text:match("%d+")), before, "the bicycle is owned, and its basket can be bought")
+		-- Level 11's two tools are still "Coming soon": never new
+		p = shopPhone(11)
+		p.app.setUnseen(2, 0)
+		p.render()
+		for _, b in p.blocks() do
+			if b.Name == "Equipment" then
+				eq(b:FindFirstChild("New", true), nil, "nothing on sale there is new")
+			end
+		end
+		for _, item in Items.LIST do
+			if item.requires.level == 11 and not item.available then
+				p.app.show("Equipment")
+				eq(p.find(item.id):FindFirstChild("Remark", true).Text, "Coming soon")
+			end
+		end
+	end)
+
+	test("shopping: owned, worn, and why something can't be bought yet, on the cards", function()
+		local p = shopPhone(10, { worn = { Shirt = "ThreadsHoodie" } })
+		p.own("ThreadsClassicTShirt", "ThreadsHoodie")
+		p.unfit = "ThreadsLeatherJacket"
+		p.app.show("Clothing")
+		eq(p.find("ThreadsClassicTShirt").Price.Owned.Label.Text, "Owned")
+		eq(p.find("ThreadsClassicTShirt").Price.Amount.Visible, true, "with what it cost")
+		eq(p.find("ThreadsHoodie").Price.Owned.Label.Text, "Saved", "worn, but not on the body: never 'Wearing' (Part R)")
+		eq(p.find("ThreadsWorkShirt").Price:FindFirstChild("Owned"), nil)
+		eq(p.find("ThreadsLeatherJacket"):FindFirstChild("Remark", true).Text, "Not for your avatar", "said before anyone pays")
+		-- the bicycle's parts, and the kit after them
+		p.app.show("Vehicle")
+		eq(table.concat(p.cards(), " "), "CruiserBicycle FrontCargoBasket RearRackPanniers ProDeliveryKit")
+		eq(p.find("CategoryHeading").Note.Text, "3 products · 1 kit")
+		eq(p.find("FrontCargoBasket"):FindFirstChild("Remark", true).Text, "Needs the Cruiser Bicycle")
+		p.tap(p.find("ProDeliveryKit"))
+		eq(p.toasts[1], "Includes the Front Cargo Basket and the Rear Rack and Panniers. 🔒 Needs the Cruiser Bicycle")
+		p.own("CruiserBicycle", "FrontCargoBasket")
+		p.render()
+		eq(p.find("ProDeliveryKit").Price.Amount.Text, "$100", "only the part that's missing")
+		p.own("CruiserBicycle", "FrontCargoBasket", "RearRackPanniers")
+		p.render()
+		eq(p.find("ProDeliveryKit").Price.Owned.Label.Text, "Owned")
+		p.tap(p.find("ProDeliveryKit"))
+		eq(p.opened[1], "Garage")
+		-- the kit waits for its last part's level
+		local five = shopPhone(5)
+		five.app.show("Vehicle")
+		eq(table.concat(five.cards(), " "), "CruiserBicycle FrontCargoBasket")
+	end)
+
+	test("shopping: buying is still one confirm sheet, and never wears a garment (F07.3)", function()
+		local p = shopPhone(10, { cash = 500 })
+		p.app.show(nil, "ThreadsLeatherJacket", true)
+		local sheet = p.find("PurchaseSheet", p.view)
+		local words = p.words(sheet)
+		for _, w in { "Confirm purchase", "Leather Jacket", "Price", "$200", "Your balance", "$500", "After purchase", "$300", "Cancel", "Confirm" } do
+			assert(words:find(w, 1, true), `the sheet says {w}`)
+		end
+		eq(#p.sent, 0, "nothing sent yet")
+		local function button(label)
+			for _, d in p.find("PurchaseSheet", p.view):GetDescendants() do
+				if d:IsA("TextButton") and d.Text == label then
+					return d
+				end
+			end
+			error(`no {label} button`)
+		end
+		p.tap(button("Confirm"))
+		eq(table.concat(p.sent, ", "), "BuyItem ThreadsLeatherJacket", "one purchase, and nothing put on")
+		words = p.words(p.find("PurchaseSheet", p.view))
+		for _, w in { "Purchase complete", "Wear it now", "Done", "Your Wallet shows the payment." } do
+			assert(words:find(w, 1, true), `then {w}`)
+		end
+		-- a refusal closes the sheet and says why
+		p = shopPhone(10)
+		p.answer = { ok = false, message = "Not enough cash" }
+		p.app.show(nil, "CruiserBicycle", true)
+		p.tap(button("Confirm"))
+		eq(p.toasts[1], "Not enough cash")
+		eq(p.view:FindFirstChild("PurchaseSheet", true), nil)
+		-- Cancel buys nothing
+		p.app.show(nil, "CruiserBicycle", true)
+		local sent = #p.sent
+		p.tap(button("Cancel"))
+		eq(#p.sent, sent)
+	end)
+
+	test("shopping: a link to something not reached yet opens its category, never the product", function()
+		local p = shopPhone(3)
+		p.app.show(nil, "ThreadsHoodie")
+		eq(p.toasts[1], "Casual Hoodie unlocks at Level 5")
+		eq(p.shown("Products"), true)
+		eq(p.find("CategoryHeading").Line.Heading.Text, "Clothing")
+		-- a category with nothing reached: the blocks
+		p.app.show(nil, "FrontCargoBasket", true)
+		eq(p.shown("Categories"), true)
+		eq(p.view:FindFirstChild("PurchaseSheet", true), nil, "and no sheet")
+		-- a bike part opens in Vehicles, and says it's the shop's, not a Pro tool
+		p = shopPhone(7)
+		p.app.show(nil, "RearRackPanniers")
+		eq(p.back, "Vehicles")
+		local words = p.words()
+		eq(words:find("Professional", 1, true), nil, "no tool tier")
+		assert(words:find("Spoke & Pedal", 1, true), "its shop")
+		assert(words:find("Choose what's fitted in the Garage app.", 1, true), "vehicle wording")
+		p.goBack()
+		eq(p.find("CategoryHeading").Line.Heading.Text, "Vehicles", "no dead end")
+	end)
+
+	test("shopping: Phone Studio inside, and links to it", function()
+		local p = shopPhone(2)
+		eq(p.WallpaperContext, nil, "the phone sets the wallpapers up")
+		eq(p.IconPackContext.card, p.app.studioCard, "drawn with the page's own card")
+		p.app.showStudio("Wallpapers")
+		eq(p.back, "Shopping")
+		eq(p.find("CategoryHeading").Line.Heading.Text, "Phone Studio")
+		eq(p.find("StudioTabs").Visible, true)
+		eq(p.shown("WallpaperScreen"), true)
+		eq(p.app.showingWallpapers(), true, "updates redraw it")
+		p.tap(p.find("IconPacks"))
+		eq(p.shown("IconPackScreen"), true)
+		eq(p.app.showingWallpapers(), false)
+		-- one pack's page: Back names the list, and goes there first
+		p.IconPackPage = true
+		p.render()
+		eq(p.back, "Icon packs")
+		eq(p.shown("StudioTabs"), false)
+		eq(p.goBack(), true)
+		eq(p.back, "Shopping")
+		eq(p.goBack(), true)
+		eq(p.back, "Home")
+	end)
+
+	test("phone studio: the wallpapers as approved, in three groups with their prices, on charcoal", function()
+		local C = ShopTokens.COLORS
+		local cash, free = Wallpapers.ofKind("Cash"), Wallpapers.ofKind("Free")
+		local p = shopPhone(10, { real = true, wallpaper = "BlueHour", wallpapers = { [cash[2].id] = true } })
+		p.app.showStudio("Wallpapers")
+		local words = p.words()
+		for _, w in {
+			`FREE · {#free}`,
+			`{Format.cash(Wallpapers.CASH_PRICE)} EACH · {#cash}`,
+			`PREMIUM · {Format.robux(Wallpapers.ROBUX_PRICE)} EACH · {#Wallpapers.ofKind("Robux")}`,
+			"All",
+			"Owned",
+		} do
+			assert(words:find(w, 1, true), `says {w}`)
+		end
+		eq(words:find("R$", 1, true), nil, "the Robux icon")
+		local tiles = 0
+		for _, d in p.body:GetDescendants() do
+			if d:IsA("ImageButton") then
+				tiles += 1
+				local w = Wallpapers.get(d.Name)
+				local want = if d.Name == "BlueHour"
+					then "✓ In use"
+					elseif w.kind == "Free" then "Free"
+					elseif d.Name == cash[2].id then "✓ Owned"
+					else Wallpapers.priceText(w)
+				eq(d.Tag.Text, want, d.Name)
+				eq(d:FindFirstChildOfClass("UIStroke") ~= nil, d.Name == "BlueHour", "the one in use has the ring")
+			end
+		end
+		eq(tiles, #Wallpapers.LIST, "all of them")
+		local grid = p.find("Grid"):FindFirstChildOfClass("UIGridLayout")
+		assert(grid.CellSize.X.Offset * 3 + 16 <= 248, "three across")
+		-- a filter, a picture large, Back to the list, and one purchase asked of the server
+		p.tap(p.find("Owned"))
+		local shown = 0
+		for _, d in p.body:GetDescendants() do
+			shown += if d:IsA("ImageButton") then 1 else 0
+		end
+		eq(shown, #free + 1, "the free ones and the one bought")
+		p.tap(p.find(cash[2].id))
+		eq(p.back, "Wallpapers")
+		eq(p.shown("StudioTabs"), false)
+		assert(p.words():find("Use this wallpaper", 1, true), "Use, never Buy, for an owned one")
+		eq(p.goBack(), true)
+		eq(p.back, "Shopping")
+		p.tap(p.find("All"))
+		p.tap(p.find(cash[1].id))
+		for _, d in p.body:GetDescendants() do
+			if d:IsA("TextButton") and d.Text == `Buy for {Format.cash(Wallpapers.CASH_PRICE)}` then
+				local c = d.BackgroundColor3
+				eq(math.round(c.B * 255), C.RoyalBlue[3], "a royal-blue button")
+				p.tap(d)
+				break
+			end
+		end
+		eq(#p.sent, 1, "asked once")
+	end)
+
+	test("phone studio: the icon packs on charcoal, a pack's page and Back", function()
+		local p = shopPhone(1, { real = true })
+		p.tap(p.blocks()[1])
+		eq(p.back, "Shopping")
+		for _, pack in IconPacks.LIST do
+			eq(p.shown(pack.id), true, pack.id)
+		end
+		eq(p.find("Standard").Tag.Text, "In use")
+		p.tap(p.find("Standard"))
+		eq(p.back, "Icon packs")
+		for _, d in p.body:GetDescendants() do
+			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+				assert(d.TextSize >= ShopTokens.TEXT.Min.size, `{d.Text}: {d.TextSize}`)
+			end
+		end
+		eq(p.goBack(), true)
+		eq(p.shown("Standard"), true, "the list")
+		eq(#p.sent, 0, "looking buys nothing")
+	end)
+
+	test("shopping: on charcoal, with Inventory and the Garage's pictures as they were", function()
+		local p = shopPhone(10)
+		local C = ShopTokens.COLORS
+		local function is(color, c, what)
+			eq(`{math.round(color.R * 255)},{math.round(color.G * 255)},{math.round(color.B * 255)}`, table.concat(c, ","), what)
+		end
+		p.app.show("Equipment")
+		is(p.find("ProGardeningKit").BackgroundColor3, C.CardDark, "a dark card")
+		p.app.show(nil, "ProGardeningKit")
+		is(p.find("Card").BackgroundColor3, C.CardDark, "and on the product's page")
+		local holder = roblox.Instance.new("Frame")
+		is(p.app.picture(holder, Items.get("ProGardeningKit"), roblox.UDim2.fromOffset(60, 60)).BackgroundColor3, { 233, 237, 242 }, "a light picture for the light apps")
+		p.appId = "Inventory"
+		p.own("ProGardeningKit")
+		p.render()
+		is(p.find("Card").BackgroundColor3, C.White, "Inventory stays light")
+		p.appId = nil
+		p.render()
+		is(p.find("Card").BackgroundColor3, C.CardDark, "and Shopping dark again")
+	end)
+
+	test("shopping: words are never too small or cut off, and nothing overlaps, on every phone", function()
+		for _, width in { 232, 248, 376, 531 } do
+			local across = ShopView.cardsAcross(width)
+			local each = (width - 10 * (across - 1)) / across
+			assert(each >= 111, `cards {each} wide at {width}`)
+			for _, level in { 1, 2, 10, 12 } do
+				local p = shopPhone(level, { width = width })
+				p.app.setUnseen(3, 3)
+				p.render()
+				local pages = { "" }
+				for _, b in p.blocks() do
+					table.insert(pages, b.Name)
+				end
+				for _, page in pages do
+					if page ~= "" and page ~= "PhoneStudio" then
+						p.app.show(page)
+						for _, card in p.find("Products"):GetChildren() do
+							if card:IsA("TextButton") then
+								local lines = ShopView.lines(card.Label.Text, each - 20)
+								assert(lines * 17 <= card.Label.Size.Y.Offset, `{card.Label.Text} needs {lines} lines`)
+								assert(card.Label.Position.Y.Offset + card.Label.Size.Y.Offset <= card.Price.Position.Y.Offset, "the name ends above the price")
+								local grid = p.find("Products"):FindFirstChildOfClass("UIGridLayout")
+								assert(card.Price.Position.Y.Offset + 24 < grid.CellSize.Y.Offset, "the price is inside the card")
+							end
+						end
+					end
+					for _, d in p.body:GetDescendants() do
+						if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+							assert(d.TextSize >= ShopTokens.TEXT.Min.size, `{d.Name}: {d.TextSize}`)
+						end
+					end
+				end
+			end
+		end
+		-- an owned product's pill never covers its price
+		local function fits(price, label, width)
+			local priced, check = ShopView.ownedFits(price, label, width)
+			return `{priced} {check}`
+		end
+		eq(fits("$35", "Owned", 99), "true false", "never touching")
+		eq(fits("$35", "Owned", 110), "true true")
+		eq(fits("$300", "Owned", 99), "true false", "the check mark goes first")
+		eq(fits("$1,250", "Wearing", 99), "false false", "then the price")
+		eq(fits("$1,250", "Wearing", 150), "true true")
+		eq(ShopView.lines("Hartwell Work Shirt", 98), 2)
+		eq(ShopView.lines("Beanie", 98), 1)
+		eq(ShopView.lines("Professional Bicycle Delivery Kit", 98), 3)
+	end)
+
+	test("shopping: category names are all one size, and the longest stays inside its tile", function()
+		local names = {}
+		for _, category in Items.SHOP_CATEGORIES do
+			table.insert(names, category.name)
+		end
+		eq(ShopView.nameSize(names, 116), 12, "two across")
+		eq(ShopView.nameSize({ "Clothing" }, 116), 13, "never bigger than usual")
+		eq(ShopView.nameSize(names, 60), 12, "never smaller than the phone's smallest text (it wraps)")
+	end)
+
+	test("phone: what Transportation's and Executive Development's reviews asked for", function()
+		local fs = require("@lune/fs")
+		local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
+		local look = phone:match("\npageLook = function%(%)(.-)\nend\n") or ""
+		assert(look:find("elseif rail then", 1, true) and look:find("ui.appIcon.Position = UDim2.fromOffset(54, 11)", 1, true), "a light app after a charcoal one gets its header back")
+		assert(look:find("if inShop() and state.h < 226 then", 1, true), "the shortest phone: the cash clears Smaller")
+		assert(not phone:find("icon.Text = if vibrate", 1, true), "the bell is drawn")
+		assert(phone:find("Glyphs.draw(walletKit, icon, if vibrate then \"Vibrate\" else \"Bell\", 15, ink)", 1, true), "bell or vibrate")
+		eq(Format.count(1204), "1,204")
+		eq(Format.count(0), "0")
+	end)
+
+	test("shopping: the cash beside the name is short, whatever the balance", function()
+		for amount, want in
+			{ [0] = "$0", [1250] = "$1,250", [999999] = "$999,999", [1000000] = "$1M", [12345678] = "$12.3M", [999999999] = "$999M", [2500000000] = "$2.5B" }
+		do
+			eq(Shelf.shortCash(amount, Format.cash), want)
+		end
+	end)
+
+	test("shopping: every category has its drawing's place, and new means what the player hasn't seen", function()
+		local ShopArt = require("../src/client/Phone/ShopArt")
+		for _, category in Items.SHOP_CATEGORIES do
+			assert(ShopArt[category.id], category.id)
+		end
+		assert(ShopArt.PhoneStudio and ShopArt.PhoneStudioWide, "Phone Studio's two")
+		for id, art in ShopArt do
+			assert(art.image == "" or art.image:find("^rbxassetid://%d+$"), id)
+		end
+		local all = {}
+		for _, category in Items.SHOP_CATEGORIES do
+			for _, item in Items.shopList(category.id, 6) do
+				table.insert(all, item)
+			end
+		end
+		local function count(set)
+			local n = 0
+			for _ in set do
+				n += 1
+			end
+			return n
+		end
+		eq(count(Shelf.unseen(all, 6, 0, 0)), 0, "all seen")
+		local latest = Shelf.unseen(all, 6, 1, 0)
+		for id in latest do
+			eq(Items.get(id).requires.level, 6, `{id}: the latest level only`)
+		end
+		eq(count(Shelf.unseen(all, 6, 999, 999)), #all, "never opened: everything reached")
+	end)
+end
+
+test("grind line: the empty screen names the player's district and the levels that can call (P12.2 L2)", function()
+	local Places = require("../src/client/Phone/Places")
+	local function line(name, level)
+		return Places.waiting(name, level, Calls.inWindow)
+	end
+	eq(line("Here", 1), "You're in Here. Customers can call you with Level 1 jobs. Keep your phone handy.")
+	for level = 2, 60 do
+		local from = level
+		while from > 1 and Calls.inWindow(from - 1, level) do
+			from -= 1
+		end
+		eq(line("Here", level), `You're in Here. Customers can call you with jobs from Levels {from} to {level}. Keep your phone handy.`)
+	end
+	local fs = require("@lune/fs")
+	local app = fs.readFile("src/client/Controllers/GrindLineApp.luau")
+	assert(app:find("Places.waiting(ctx.districtName(), ctx.level(), Calls.inWindow, state.fallback)", 1, true), "in the app")
+	local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
+	assert(phone:find("districtName = function(): string", 1, true), "where the player stands")
+	eq(
+		Places.waiting("Here", 11, Calls.inWindow, true),
+		"Customers will call you here when they need a hand. Keep your phone handy.",
+		"calls coming from below the window: no levels promised (T&L)"
+	)
+	-- the caller's district on the call card, with room for a third line on the bigger sideways phone
+	assert(phone:find("ui.callPlace.Text = `📍 {Places.line(npc.place, home)}`", 1, true), "the caller's district")
+	assert(phone:find("math.max(16, math.ceil(placeHeight) - 16)", 1, true), "room for the lines it takes")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

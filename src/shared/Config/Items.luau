@@ -137,7 +137,7 @@ Items.SHOP_CATEGORIES = {
 	{ id = "Vehicle", name = "Vehicles" },
 	{ id = "Clothing", name = "Clothing" },
 	{ id = "Accessory", name = "Accessories" },
-	{ id = "Furniture", name = "Home" },
+	{ id = "Furniture", name = "Home & Furnishings" }, -- (P12.2) "Home" is the app
 } :: { { id: Category, name: string } }
 
 local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
@@ -674,13 +674,15 @@ function Items.requirementsMet(item: ItemDef, standing: Standing): (boolean, str
 end
 
 -- What Shopping lists in a category: everything with a price (free Standard tools aren't sold),
--- by level, then price.
-function Items.shopList(category: Category): { ItemDef }
+-- by level, then price. With the player's `level` (Shopping): only what that level has reached, so
+-- nothing shows before it opens (approved 2026-12-18). Without it: the whole category.
+function Items.shopList(category: Category, level: number?): { ItemDef }
 	local list = {}
 	for _, item in LIST do
 		-- a given piece (the level 10 cap) is never in Shopping
 		local tab = Items.TAB[item.category] or item.category
-		if tab == category and not Items.isStandard(item) and (item :: any).grant == nil then
+		local reached = level == nil or (item.requires.level or 0) <= level
+		if tab == category and reached and not Items.isStandard(item) and (item :: any).grant == nil then
 			table.insert(list, item)
 		end
 	end

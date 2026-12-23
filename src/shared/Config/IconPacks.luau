@@ -90,9 +90,21 @@ end
 -- Society was named Champagne Society until 2026-12-20 (Roblox's filter hid "Champagne"); its
 -- pictures were uploaded under the old name.
 local LIST: { Pack } = {
-	-- Standard's own pictures come with the new home screen (P12.2 step 2); until then the phone
-	-- draws its built-in icons for it.
-	pack("Standard", "Standard", "Free", 0, {}),
+	-- Standard's own pictures (approved by Julie 2026-12-18, uploaded 2026-12-20): the phone's icons
+	-- since the new home screen (P12.2 step 2).
+	pack("Standard", "Standard", "Free", 0, {
+		GrindLine = 136981978853556,
+		Bank = 102217446772101,
+		Maps = 90923495367236,
+		Contacts = 97408585288429,
+		Shopping = 94911313841092,
+		Inventory = 116458525510924,
+		Home = 121043484350385,
+		Community = 136460172666528,
+		Messages = 92368208224827,
+		Garage = 133183515732881,
+		Skills = 95496196884562,
+	}),
 	pack("SugarPop", "Sugar Pop", "Free", 0, {
 		GrindLine = 119065269432647,
 		Bank = 103051933664312,

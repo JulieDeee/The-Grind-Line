@@ -31,17 +31,25 @@ local Wallpapers = require(ReplicatedStorage.Shared.Config.Wallpapers)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local Tokens = require(script.Parent.Parent.Phone.Tokens)
 
-local C = Theme.Colors
 local F = Theme.Fonts
 
-local GREEN = Color3.fromRGB(14, 122, 91) -- the app's color (Config/Apps)
-local GREEN_LIGHT = Color3.fromRGB(209, 250, 229)
-local INK = C.Navy
-local INK_MUTED = Color3.fromRGB(81, 98, 122)
-local ROBUX_GOLD = Color3.fromRGB(217, 154, 28)
+-- Shopping's charcoal page (P12.2 step 3)
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+local T = Tokens.COLORS
+local WHITE = rgb(T.White)
+local BLUE = rgb(T.RoyalBlue)
+local INK = rgb(T.InkOnDark)
+local INK_MUTED = rgb(T.InkOnDarkMuted)
+local CARD = rgb(T.CardDark)
+local RAISED = rgb(T.RaisedDark)
+local SHADE = rgb(T.Shade)
 local TOUCH = 44 -- smallest touch target, in phone points
 local ASPECT = 9 / 16 -- the pictures are portrait 9:16
+local TILE_ASPECT = 0.81 -- in the list, a shorter cut of each (P12.2); a tap shows all of it
 local GAP = 8 -- between pictures in the grid
 local OWNED = "Owned" -- the filter for the player's own (not a theme name)
 
@@ -148,13 +156,16 @@ end
 local function tag(parent: Instance, w: Wallpapers.Wallpaper)
 	local label, bg, fg
 	if w.id == current then
-		label, bg, fg = "In use", C.Emerald, C.White
+		label, bg, fg = "✓ In use", BLUE, WHITE
 	elseif owns(w) then
-		label, bg, fg = if w.kind == "Free" then "Free" else "Owned", C.White, GREEN
+		label, bg, fg = "✓ Owned", SHADE, rgb(T.OwnedInk)
+		if w.kind == "Free" then
+			label, fg = "Free", rgb(T.MoneyOnDark)
+		end
 	elseif w.kind == "Robux" then
-		label, bg, fg = Wallpapers.priceText(w), C.Navy, C.Gold
+		label, bg, fg = Wallpapers.priceText(w), INK, rgb(T.Charcoal)
 	else
-		label, bg, fg = Wallpapers.priceText(w), C.White, INK
+		label, bg, fg = Wallpapers.priceText(w), SHADE, WHITE
 	end
 	make("TextLabel", {
 		Name = "Tag",
@@ -163,7 +174,7 @@ local function tag(parent: Instance, w: Wallpapers.Wallpaper)
 		Size = UDim2.fromOffset(0, 18),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundColor3 = bg,
-		BackgroundTransparency = 0.05,
+		BackgroundTransparency = if bg == SHADE then 0.18 else 0,
 		Text = label,
 		TextColor3 = fg,
 		Font = F.Heavy,
@@ -180,7 +191,7 @@ local function tile(parent: Instance, order: number, w: Wallpapers.Wallpaper)
 	local button = make("ImageButton", {
 		Name = w.id,
 		LayoutOrder = order,
-		BackgroundColor3 = C.Navy2, -- shown until the thumbnail loads
+		BackgroundColor3 = RAISED, -- shown until the thumbnail loads
 		Image = "", -- set by loadNear
 		ScaleType = Enum.ScaleType.Crop,
 		AutoButtonColor = true,
@@ -191,26 +202,40 @@ local function tile(parent: Instance, order: number, w: Wallpapers.Wallpaper)
 	table.insert(waiting, { button = button, image = w.thumb })
 	if w.id == current then
 		make("UIStroke", {
-			Color = C.Emerald,
+			Color = rgb(T.NewDot),
 			Thickness = 3,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			Parent = button,
 		})
 	end
-	-- the name, on a dark band along the bottom
+	-- the name along the bottom, over a soft shadow; a long one is cut short (its page has it all)
+	make("Frame", {
+		Name = "Shadow",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 44),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		ZIndex = 2,
+		Parent = button,
+	}, {
+		corner(10),
+		make("UIGradient", {
+			Rotation = 90,
+			Transparency = NumberSequence.new(1, 0.25),
+		}),
+	})
 	text({
 		Name = "Name",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 30),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.4,
+		Position = UDim2.new(0, 7, 1, -5),
+		Size = UDim2.new(1, -10, 0, 16),
 		Text = w.name,
-		TextColor3 = C.White,
+		TextColor3 = WHITE,
 		Font = F.Bold,
 		TextSize = 12,
-		TextWrapped = true,
-		ZIndex = 2,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 3,
 		Parent = button,
 	})
 	tag(button, w)
@@ -232,10 +257,10 @@ local function grid(body: Instance, order: number, list: { Wallpapers.Wallpaper 
 		BackgroundTransparency = 1,
 		Parent = body,
 	})
-	-- Three across; each cell as tall as a 9:16 picture of its width (set from the real width, and
-	-- again whenever the phone changes size).
+	-- Three across; each cell's height follows its width (set from the real width, and again whenever
+	-- the phone changes size).
 	local layout = make("UIGridLayout", {
-		CellSize = UDim2.fromOffset(80, 142),
+		CellSize = UDim2.fromOffset(77, 95),
 		CellPadding = UDim2.fromOffset(GAP, GAP),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Parent = holder,
@@ -243,7 +268,7 @@ local function grid(body: Instance, order: number, list: { Wallpapers.Wallpaper 
 	local function fit()
 		local inner = holder.AbsoluteSize.X / zoom(holder)
 		local width = math.max(60, math.floor((inner - GAP * 2) / 3))
-		layout.CellSize = UDim2.fromOffset(width, math.floor(width / ASPECT))
+		layout.CellSize = UDim2.fromOffset(width, math.floor(width / TILE_ASPECT))
 	end
 	holder:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
@@ -302,9 +327,9 @@ local function filters(body: Instance, order: number)
 			LayoutOrder = i,
 			Size = UDim2.fromOffset(0, TOUCH - 8),
 			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = if on then GREEN else GREEN_LIGHT,
+			BackgroundColor3 = if on then BLUE else CARD,
 			Text = choice.label,
-			TextColor3 = if on then C.White else GREEN,
+			TextColor3 = if on then WHITE else INK_MUTED,
 			Font = F.Bold,
 			TextSize = 13,
 			Parent = row,
@@ -345,47 +370,26 @@ local function shown(kind: Wallpapers.Kind): { Wallpapers.Wallpaper }
 	return Wallpapers.withTheme(list, filter)
 end
 
-local function list(body: Instance, base: number)
-	local now = Wallpapers.get(current)
-	local have = 0
-	for _, w in Wallpapers.LIST do
-		if owns(w) then
-			have += 1
-		end
+-- A section's heading: "Free · 10", "$300 each · 10".
+local function heading(kind: Wallpapers.Kind, title: string, count: number): string
+	if kind == "Cash" then
+		return `{Wallpapers.priceText(Wallpapers.ofKind("Cash")[1])} each · {count}`
+	elseif kind == "Robux" then
+		return `Premium · {Format.robux(Wallpapers.ROBUX_PRICE)} each · {count}`
 	end
-	local yours = `You have {have} of {#Wallpapers.LIST}.`
-	ctx.card(
-		body,
-		base,
-		"Your phone's wallpaper",
-		if now
-			then `In use: {now.name}. {yours} Tap a picture to see it large.`
-			else `{yours} Tap a picture to see it large.`
-	)
-	filters(body, base + 1)
-	local order = base + 2
+	return `{title} · {count}`
+end
+
+local function list(body: Instance, base: number)
+	filters(body, base)
+	local order = base + 1
 	local any = false
 	for _, section in Wallpapers.SECTIONS do
 		local items = shown(section.kind)
 		if #items > 0 then
 			any = true
-			ctx.sectionTitle(body, order, `{section.title} ({#items})`)
+			ctx.sectionTitle(body, order, heading(section.kind, section.title, #items))
 			order += 1
-			if section.kind == "Cash" then
-				sectionNote(
-					body,
-					order,
-					`{Wallpapers.priceText(Wallpapers.ofKind("Cash")[1])} each, from your Wallet.`
-				)
-				order += 1
-			elseif section.kind == "Robux" then
-				sectionNote(
-					body,
-					order,
-					`{Format.robux(Wallpapers.ROBUX_PRICE)} each, through Roblox. Buy once, keep it.`
-				)
-				order += 1
-			end
 			grid(body, order, items)
 			order += 1
 		end
@@ -439,28 +443,14 @@ local function bigButton(
 		TextSize = 15,
 		AutoButtonColor = onTap ~= nil,
 		Parent = parent,
-	}, { corner(22) })
+	}, { corner(12) })
 	if onTap then
 		b.Activated:Connect(onTap)
 	end
 end
 
 local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number)
-	local back = make("TextButton", {
-		Name = "Back",
-		LayoutOrder = base,
-		Size = UDim2.new(1, 0, 0, TOUCH),
-		BackgroundColor3 = GREEN_LIGHT,
-		Text = "‹  All wallpapers",
-		TextColor3 = GREEN,
-		Font = F.Bold,
-		TextSize = 14,
-		Parent = body,
-	}, { corner(22) })
-	back.Activated:Connect(function()
-		WallpaperApp.back(false)
-	end)
-	-- the picture, large, in a phone-shaped frame
+	-- the picture, large, in a phone-shaped frame ("‹ Wallpapers" in the header goes back)
 	local frame = make("Frame", {
 		Name = "Preview",
 		LayoutOrder = base + 1,
@@ -477,13 +467,13 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number)
 	local picture = make("ImageLabel", {
 		Name = "Picture",
 		Size = UDim2.fromOffset(150, 267),
-		BackgroundColor3 = C.Navy2,
+		BackgroundColor3 = RAISED,
 		Image = w.thumb,
 		ScaleType = Enum.ScaleType.Crop,
 		Parent = frame,
 	}, {
 		corner(16),
-		make("UIStroke", { Color = C.Navy, Thickness = 3 }),
+		make("UIStroke", { Color = RAISED, Thickness = 3 }),
 	})
 	make("ImageLabel", {
 		Name = "Full",
@@ -526,17 +516,17 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number)
 		Parent = info,
 	})
 	if w.id == current then
-		bigButton(body, base + 3, "In use", C.OffWhite, INK_MUTED, nil)
+		bigButton(body, base + 3, "In use", RAISED, INK_MUTED, nil)
 	elseif owns(w) then
-		bigButton(body, base + 3, "Use this wallpaper", C.Emerald, C.White, function()
+		bigButton(body, base + 3, "Use this wallpaper", BLUE, WHITE, function()
 			act("Use", w)
 		end)
 	elseif w.kind == "Robux" then
-		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, C.Navy, ROBUX_GOLD, function()
+		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, INK, rgb(T.Charcoal), function()
 			act("Buy", w)
 		end)
 	else
-		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, C.Gold, INK, function()
+		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, BLUE, WHITE, function()
 			act("Buy", w)
 		end)
 	end

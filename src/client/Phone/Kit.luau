@@ -26,6 +26,9 @@ export type Env = {
 	Vector2: any,
 	Enum: any,
 	ColorSequence: any,
+	ColorSequenceKeypoint: any?, -- (a glow in three colours)
+	NumberSequence: any?, -- (with its keypoint: a picture's shade)
+	NumberSequenceKeypoint: any?,
 	-- Connects `fn` to `event` on `inst` (in the game, inst[event]:Connect).
 	connect: (inst: any, event: string, fn: (...any) -> ()) -> (),
 	-- Eases `inst` to `props` over `seconds` (in the game, TweenService); nil sets them at once.
@@ -53,6 +56,9 @@ function KitModule.gameEnv(): Env
 		Vector2 = Vector2,
 		Enum = Enum,
 		ColorSequence = ColorSequence,
+		ColorSequenceKeypoint = ColorSequenceKeypoint,
+		NumberSequence = NumberSequence,
+		NumberSequenceKeypoint = NumberSequenceKeypoint,
 		connect = function(inst: any, event: string, fn: (...any) -> ())
 			inst[event]:Connect(fn)
 		end,
@@ -584,6 +590,9 @@ function KitModule.new(env: Env?, options: Options?): any
 			Parent = parent,
 		}, { corner(Tokens.CORNER.Card), padding(Tokens.INSIDE_CARD), list(Tokens.SPACE.S) })
 		root:SetAttribute("Kind", kind)
+		if kind ~= "Hero" then
+			kit.edge(root)
+		end
 		local onDark = kind == "Hero" or dark
 		if props.title then
 			text("Title", {
@@ -604,6 +613,20 @@ function KitModule.new(env: Env?, options: Options?): any
 			})
 		end
 		return root
+	end
+
+	-- On charcoal, a card has a thin edge, since it's close to the page's colour. `ink`: another edge
+	-- (the gold one on the Fitness level). Nothing on a light page.
+	function kit.edge(root: any, ink: RGB?)
+		if dark then
+			make("UIStroke", {
+				Name = "Edge",
+				ApplyStrokeMode = E.Enum.ApplyStrokeMode.Border,
+				Color = color(ink or surface.divider),
+				Thickness = 1,
+				Parent = root,
+			})
+		end
 	end
 
 	-- A section heading between cards. props: text, order
