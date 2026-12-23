@@ -1478,9 +1478,9 @@ test("Level 11's ready ten: own areas and locks, shared grounds, pending until m
 		Leaves.BY_JOB.TownHallForecourtLeaves.ground,
 		"Town Hall's glass: the forecourt"
 	)
-	eq(Windows.buildingFor("TownHallWindows", "Westbridge Town Hall")[3], "TownHall", "Town Hall's own model")
-	eq(Windows.buildingFor("SpaWindows", "Precision Auto Spa")[3], "AutoSpa", "the Spa's own model")
-	eq(Windows.buildingFor("TravelCenterWindows", "Westbridge Travel Center")[4], "Store", "the Travel Center's store")
+	eq(Windows.BY_JOB.TownHallWindows.building[3], "TownHall", "Town Hall's own model")
+	eq(Windows.BY_JOB.SpaWindows.building[3], "AutoSpa", "the Spa's own model")
+	eq(Windows.BY_JOB.TravelCenterWindows.building[4], "Store", "the Travel Center's store")
 end)
 test("Level 12's six: measured in Studio and priced by the framework, offered at Level 12", function()
 	-- (Julie's decision 6 and 2026-12-21; Executive Development 2026-12-22: "Build 1 to 6 now") each
@@ -7627,8 +7627,8 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 8,
-		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3)"
+		#expected + 9,
+		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3), Known Around Westbridge (Level 11)"
 	)
 	local categories = {}
 	for _, c in Achievements.CATEGORIES do
@@ -7788,13 +7788,13 @@ test("achievements: progress, completion and the client's view", function()
 		local _, _, percent = AchievementLogic.summary(Achievements.LIST, owned)
 		return percent
 	end
-	-- 15 achievements since Milestone 9.3
-	eq(#Achievements.LIST, 15, "how many")
-	eq(pct(0), 0, "0 of 15")
-	eq(pct(1), 7, "1 of 15")
-	eq(pct(4), 27, "4 of 15")
-	eq(pct(14), 93, "14 of 15")
-	eq(pct(15), 100, "all")
+	-- 16 achievements since Level 11's Known Around Westbridge
+	eq(#Achievements.LIST, 16, "how many")
+	eq(pct(0), 0, "0 of 16")
+	eq(pct(1), 6, "1 of 16")
+	eq(pct(4), 25, "4 of 16")
+	eq(pct(15), 94, "15 of 16")
+	eq(pct(16), 100, "all")
 	local data = saveWithRuns(6)
 	AchievementLogic.unlock(data, Achievements.LIST, 123, false)
 	local view = AchievementLogic.view(data, Achievements.LIST)
@@ -9852,6 +9852,70 @@ test("level 10 7.5: the milestone, configured, and announced once through the le
 	eq(nextLevel, 10, "level 9's card points to level 10")
 end)
 
+test("Known Around Westbridge: a job for each of Level 11's 12 customers, past jobs counted", function()
+	local a = Achievements.byId.KnownAroundWestbridge
+	local twelve = a.customers :: { string }
+	eq(a.category, "Career", "Career")
+	eq(a.group, "Westbridge", "under Westbridge")
+	eq(a.rarity, "Gold", "gold")
+	eq(a.emblem, "12", "12 on its face")
+	eq(a.rewards == nil or #a.rewards == 0, true, "recognition only")
+	eq(a.requirement.count, 12, "all 12")
+	eq(
+		table.concat(twelve, ","),
+		"Bennett,Ortiz,Becker,Sawyer,Hayes,Dawson,Delgado,Young,Quinn,Ellis,Jensen,Turner",
+		"Level 11's 12 customers"
+	)
+	-- each is a Level 11 customer with work a call offers, and no job is another customer's too, so
+	-- the saved jobs by job tell whose each one was
+	local owner = {}
+	for id, npc in NPCs do
+		if type(npc) == "table" and npc.jobs then
+			for _, jobId in npc.jobs do
+				if table.find(twelve, id) or table.find(twelve, owner[jobId]) then
+					eq(owner[jobId], nil, `{jobId}: one customer's`)
+				end
+				owner[jobId] = id
+			end
+		end
+	end
+	for _, id in twelve do
+		local npc = NPCs[id]
+		eq(npc ~= nil and npc.levelRequired, 11, `{id}: a Level 11 customer`)
+		local offered = false
+		for _, jobId in npc.jobs do
+			local job = Jobs[jobId]
+			offered = offered or (job ~= nil and not job.pending and job.unlockLevel <= 11)
+		end
+		eq(offered, true, `{id}: a call offers their work at Level 11`)
+	end
+	-- the statistic, from the save's jobs by job
+	local byJob = { TownHallLawn = 2, ForecourtWash = 1, LawnMowing = 9, LotDetail = 0 }
+	local data = { Stats = { ByJob = byJob }, Achievements = {} }
+	eq(AchievementLogic.customersServed(data, twelve, NPCs :: any), 2, "two served")
+	eq(AchievementLogic.customersServed({}, twelve, NPCs :: any), 0, "a blank save")
+	local function served(): { [string]: number }
+		return { WestbridgeCustomers = AchievementLogic.customersServed(data, twelve, NPCs :: any) }
+	end
+	for _, id in twelve do
+		if id ~= "Turner" then
+			byJob[NPCs[id].jobs[1]] = 1
+		end
+	end
+	local new = AchievementLogic.unlock(data, Achievements.LIST, 100, true, served())
+	eq(table.find(new, a.id), nil, "11 of 12: not yet")
+	eq(AchievementLogic.progress(a, served()).text, "11 / 12 customers", "the progress")
+	byJob.FleetDetail = 1
+	eq(AchievementLogic.unlock(data, Achievements.LIST, 200, true, served())[1], a.id, "all 12: earned")
+	eq(data.Achievements.KnownAroundWestbridge.Backfilled, true, "past jobs counted on joining")
+	-- the server: its statistic, and a check after a job for one of them
+	local service = fs.readFile("src/server/Services/AchievementService.luau")
+	local worked = service:find("AchievementLogic.customersServed(data, a.customers, NPCs :: any)", 1, true)
+	eq(worked ~= nil, true, "worked out from the save")
+	local career = fs.readFile("src/server/Services/CareerService.luau")
+	local checked = career:find("AchievementService.jobFinished(player, info.npcId)", 1, true)
+	eq(checked ~= nil, true, "checked after a job")
+end)
 test("level 10 7.5: the Career achievement by level only, once, with no notice of its own", function()
 	local a = Achievements.byId.MaplewoodProfessional
 	eq(a.requirement.stat, "PlayerLevel", "earned by the level")

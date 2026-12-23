@@ -19,6 +19,7 @@ local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
 local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
 local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
@@ -30,13 +31,20 @@ local AchievementService = {}
 
 -- Statistics worked out from other configs (AchievementLogic can't require them).
 local function extraOf(data: any): { [string]: number }
-	return {
+	local extra = {
 		PlayerLevel = Levels.ofData(data).level,
 		-- (Milestone 9.1) the highest level among the professional skills
 		TopSkillLevel = SkillLevels.highest(data, Skills.LIST),
 		-- (Milestone 9.3) certificates held
 		Certifications = #Qualifications.held(data, "Certified", QualConfig.certificationById),
 	}
+	-- (Level 11) the customers served, for an achievement that names them (Known Around Westbridge)
+	for _, a in Achievements.LIST do
+		if a.customers then
+			extra[a.requirement.stat] = AchievementLogic.customersServed(data, a.customers, NPCs :: any)
+		end
+	end
+	return extra
 end
 
 local function stateFor(player: Player): { [string]: any }
@@ -84,6 +92,22 @@ end
 -- A statistic changed: unlock and announce anything newly earned.
 function AchievementService.check(player: Player): { string }
 	return run(player, false)
+end
+
+-- (Level 11) A finished job (CareerService, after it's counted in Stats.ByJob): checked only
+-- when its customer is one an unowned achievement names, so most jobs cost nothing here.
+function AchievementService.jobFinished(player: Player, npcId: string?)
+	local data = PlayerDataService.get(player)
+	if not data or type(npcId) ~= "string" then
+		return
+	end
+	local owned = if type((data :: any).Achievements) == "table" then (data :: any).Achievements else {}
+	for _, a in Achievements.LIST do
+		if a.customers and owned[a.id] == nil and table.find(a.customers, npcId) then
+			run(player, false)
+			return
+		end
+	end
 end
 
 -- Studio testing (DevService): the check a player gets on joining.
