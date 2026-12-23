@@ -109,6 +109,11 @@ export type Step = {
 	maxPerSecond: number, -- the server refuses spots cleared faster than this
 	threshold: number?, -- fraction of this step's spots to clear (default: the job's)
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
+	-- (Level 11, combined jobs) Worked at a neighbouring place, not the job's own site: a Config/
+	-- Leaves, Floors or Windows BY_JOB key, made into a site of its tool's kind (the leaves' piles
+	-- too). The job holds only its own site's work area, so the place is the same ground or one no
+	-- other job uses.
+	from: string?,
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
 	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door; "Collect" is
@@ -1461,109 +1466,16 @@ Jobs.TownHallDocuments = delivery({
 -- and hand-over played): 10 to 37 s, all under the framework's 70 s, so all ten stay pending
 -- (Executive Development): Produce 36, Kitchen Ingredients 11, Hardware 37, Academy Supplies
 -- 12, Economy 33, Premier 30, Office 19, Event Supplies 10, Academy Documents 34, Notices 23.
+-- (Combined jobs, Julie's "yes use the plan", 2026-12-23) Mr. Hayes's four and Mr. Sawyer's two
+-- are packages on Mr. Hayes's Motor Row and West Parcel Rounds now (Config/Deliveries; Sawyer's
+-- collected at his checkout on the way). Mrs. Bennett's two go on her Town Hall Documents when it
+-- becomes a round, measured with it. Fresh Produce Order and Kitchen Ingredients are retired: their
+-- routes stay with Level 12's Produce Round and Kitchen Supply.
 local function bikeDelivery(def: { [string]: any }, bag: boolean?): JobDef
 	def.unlockLevel = 11
 	def.pending = true
 	return delivery(def, bag)
 end
-Jobs.ProduceOrder = bikeDelivery({
-	id = "ProduceOrder",
-	displayName = "Fresh Produce Order",
-	work = "a fresh produce order",
-	done = "the produce order",
-	order = 103,
-	pay = 315,
-	xp = 205,
-	skills = { Logistics = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	pickupName = "Westbridge Produce's order pickup",
-	outgrownBy = "MarketRestock",
-})
-Jobs.KitchenIngredients = bikeDelivery({
-	id = "KitchenIngredients",
-	displayName = "Kitchen Ingredients",
-	work = "a kitchen ingredients order",
-	done = "the ingredients order",
-	order = 104,
-	pay = 95,
-	xp = 80,
-	skills = { Logistics = 40, CustomerService = 10 },
-	estimatedSeconds = 45,
-	pickupName = "Harvest Foods' will-call counter",
-	outgrownBy = "KitchenSupply",
-})
-Jobs.HardwareAutoService = bikeDelivery({
-	id = "HardwareAutoService",
-	displayName = "Hardware Order: Auto Service",
-	work = "a small hardware order",
-	done = "the hardware order",
-	order = 105,
-	pay = 155,
-	xp = 115,
-	skills = { Logistics = 65, CustomerService = 10 },
-	estimatedSeconds = 75,
-	pickupName = "Sawyer Lumber's checkout",
-})
-Jobs.AcademySupplies = bikeDelivery({
-	id = "AcademySupplies",
-	displayName = "Maintenance Supplies: Academy",
-	work = "a supplies run",
-	done = "the supplies run",
-	order = 106,
-	pay = 95,
-	xp = 80,
-	skills = { Logistics = 40, CustomerService = 10 },
-	estimatedSeconds = 45,
-	pickupName = "Sawyer Lumber's checkout",
-})
-Jobs.ParcelEconomy = bikeDelivery({
-	id = "ParcelEconomy",
-	displayName = "Parcel: Economy Motors",
-	work = "a parcel delivery",
-	done = "the parcel delivery",
-	order = 107,
-	pay = 155,
-	xp = 115,
-	skills = { Logistics = 65, CustomerService = 10 },
-	estimatedSeconds = 75,
-	pickupName = "Junction Freight's parcel counter",
-})
-Jobs.ParcelPremier = bikeDelivery({
-	id = "ParcelPremier",
-	displayName = "Parcel: Premier Automotive",
-	work = "a parcel delivery",
-	done = "the parcel delivery",
-	order = 108,
-	pay = 155,
-	xp = 115,
-	skills = { Logistics = 65, CustomerService = 10 },
-	estimatedSeconds = 75,
-	pickupName = "Junction Freight's parcel counter",
-})
-Jobs.OfficeParcel = bikeDelivery({
-	id = "OfficeParcel",
-	displayName = "Office Parcel: Town Hall",
-	work = "an office parcel delivery",
-	done = "the office parcel",
-	order = 109,
-	pay = 125,
-	xp = 100,
-	skills = { Logistics = 50, CustomerService = 10 },
-	estimatedSeconds = 60,
-	pickupName = "Junction Freight's parcel counter",
-})
-Jobs.EventSupplies = bikeDelivery({
-	id = "EventSupplies",
-	displayName = "Event Supplies: Lakeside",
-	work = "an event supplies run",
-	done = "the supplies run",
-	order = 110,
-	pay = 95,
-	xp = 80,
-	skills = { Logistics = 40, CustomerService = 10 },
-	estimatedSeconds = 45,
-	pickupName = "Junction Freight's parcel counter",
-})
 Jobs.AcademyDocuments = bikeDelivery({
 	id = "AcademyDocuments",
 	displayName = "Documents: T&L Academy",
@@ -1684,6 +1596,27 @@ Jobs.CollectionRoute = routeJob("CollectionRoute", {
 	order = 76,
 	pickupName = "Threads counter",
 	tool = "ShoppingBag",
+})
+-- (Combined jobs, Julie's "yes use the plan", 2026-12-23) Mr. Hayes's two Level 11 rounds from
+-- Junction's parcel counter (Config/Deliveries): his four bicycle deliveries, and Mr. Sawyer's two
+-- collected at Sawyer Lumber's checkout on the way. `pending` until each is measured in Studio.
+Jobs.MotorRowParcelRound = routeJob("MotorRowParcelRound", {
+	displayName = "Motor Row Parcel Round",
+	work = "a parcel round on Motor Row",
+	done = "the round",
+	order = 105,
+	pickupName = "Junction Freight's parcel counter",
+	tool = "Box",
+	pending = true,
+})
+Jobs.WestParcelRound = routeJob("WestParcelRound", {
+	displayName = "West Parcel Round",
+	work = "a parcel round to Town Hall, Lakeside and the Academy",
+	done = "the round",
+	order = 107,
+	pickupName = "Junction Freight's parcel counter",
+	tool = "Box",
+	pending = true,
 })
 
 -- (Level 12, Julie's decision 6) Event tear-down (Ms. Parker): after an event on the Commons, every
@@ -2246,11 +2179,14 @@ Jobs.TravelCenterShopSweep = commercial("FloorSweeping", {
 	-- (2026-12-23) Measured in Studio at 60 fps: the last of the dust swept at 62.8 s with the drivers' lounge
 	-- added (the shop alone, under 45 s). Under the framework's 70 s, so it stays
 	-- pending (Executive Development)
-	pay = 155,
-	xp = 115,
-	skills = { Cleaning = 50, CustomerService = 10 },
-	estimatedSeconds = 75,
-	minSeconds = 45,
+	-- (Combined jobs) with #23 B, the drivers' walk's leaves (27.8 s alone), as its second step (H):
+	-- about 91 s with the walk out of the drivers' door, at 90 (two steps: +10% XP), by the
+	-- framework, until it's measured whole
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 50, Landscaping = 25, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 60,
 })
 Jobs.TravelCenterWindows = commercial("WindowCleaning", {
 	id = "TravelCenterWindows",
@@ -2295,22 +2231,9 @@ Jobs.TravelCenterCornerLeaves = commercial("LeafBlowing", {
 	estimatedSeconds = 180,
 	minSeconds = 90,
 })
-Jobs.TravelCenterWalkLeaves = commercial("LeafBlowing", {
-	id = "TravelCenterWalkLeaves",
-	displayName = "Drivers' Walk Leaf Clearing",
-	work = "leaf clearing on the drivers' walk",
-	done = "the drivers' walk",
-	order = 83,
-	pending = true,
-	-- (2026-12-23) Measured in Studio at 60 fps: every leaf blown at 27.8 s (the reward waits for
-	-- its 60 s minimum). Under the framework's 70 s, so it stays
-	-- pending (Executive Development)
-	pay = 250,
-	xp = 170,
-	skills = { Landscaping = 50, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 60,
-})
+-- (Combined jobs, Julie's "yes use the plan", 2026-12-23) #23 B, the drivers' walk's leaves (27.8 s
+-- measured alone, 60 fps), is the store and lounge sweep's second step now (H, below); its place
+-- stays in Config/Leaves BY_JOB.
 Jobs.SpaBaySweep = commercial("FloorSweeping", {
 	id = "SpaBaySweep",
 	displayName = "Detailing Bays Sweep",
@@ -2388,5 +2311,40 @@ Jobs.SpaWindows = commercial("WindowCleaning", {
 	estimatedSeconds = 75,
 	minSeconds = 30,
 })
+
+-- H. (Combined jobs: Executive Development 2026-12-23, "combine them, not price them short"; Julie,
+-- "yes use the plan") A short job is a step of a neighbouring job of the same customer, worked at
+-- its own place (Step `from`: its Config/Leaves, Floors or Windows BY_JOB area, piles and panes)
+-- while the job holds only its own lock: the same ground, or ground no other job uses (tests). The
+-- time is the measured parts added together; the job is `pending` until it's measured whole in
+-- Studio. The rest of the plan follows each job that rings today when it's measured, so a build
+-- saved before then keeps today's version.
+local function addSteps(host: string, base: string, place: string, label: string, first: boolean?)
+	local steps = Jobs[host].steps
+	local added = copySteps(Jobs[base].steps)
+	added[1].label = label
+	for _, step in added do
+		step.from = place
+	end
+	-- an earlier step's spots (`sameSpotsAs`) keep pointing at the same step
+	local before: { Step }, after: { Step } = steps, added
+	if first then
+		before, after = added, steps
+	end
+	for _, step in after do
+		local same = step.sameSpotsAs
+		if same then
+			step.sameSpotsAs = same + #before
+		end
+	end
+	Jobs[host].steps = table.move(after, 1, #after, #before + 1, table.move(before, 1, #before, 1, {}))
+end
+-- #21 with #23 B: then out of the drivers' door, onto the drivers' walk and the kerb strip
+addSteps(
+	"TravelCenterShopSweep",
+	"LeafBlowing",
+	"TravelCenterWalkLeaves",
+	"Blow the drivers' walk's leaves into the piles"
+)
 
 return Jobs
