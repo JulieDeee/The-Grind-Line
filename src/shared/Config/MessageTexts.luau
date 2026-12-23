@@ -94,11 +94,7 @@ MessageTexts.FAMILY = {
 	TravelCenterShopSweep = "Sweeping",
 	TravelCenterWindows = "Windows",
 	TravelCenterLawn = "Lawn",
-	TravelCenterCornerLeaves = "Leaves",
-	SpaBaySweep = "Sweeping",
-	SpaBirchLeaves = "Leaves",
 	SawyerStoreSweep = "Sweeping",
-	TownHallWindows = "Windows",
 	SpaWindows = "Windows",
 	-- (the last 14 of Level 11)
 	ProduceApronWashNorth = "Washing",
@@ -116,10 +112,8 @@ MessageTexts.FAMILY = {
 	SpaPayLaneWash = "Washing",
 	SpaVacuumBayWash = "Washing",
 	EventSetup = "Event",
-	-- (Level 11) the bicycle deliveries
-	AcademyDocuments = "Delivery",
-	CommunityNotices = "Delivery",
-	-- (combined jobs) and Mr. Hayes's two rounds of them
+	-- (Level 11, combined jobs) the bicycle deliveries' rounds: Mr. Hayes's two (Town Hall
+	-- Documents, Mrs. Bennett's, above)
 	MotorRowParcelRound = "Delivery",
 	WestParcelRound = "Delivery",
 	-- (Level 12, Julie's decision 6 and 2026-12-21)

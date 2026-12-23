@@ -162,8 +162,9 @@ local WINDOW_JOBS = {
 	"JunctionOfficeWindows",
 	-- (checkpoint 3)
 	"TravelCenterWindows",
-	"TownHallWindows",
 	"SpaWindows",
+	-- (combined jobs) Town Hall's front windows, the portico wash's second step
+	"TownHallPorticoWash",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -173,11 +174,10 @@ local BLOWER_JOBS = {
 	"SawyerForecourtLeaves",
 	"JunctionForecourtLeaves",
 	"TownHallForecourtLeaves",
-	-- (checkpoint 3)
-	"TravelCenterCornerLeaves",
-	"SpaBirchLeaves",
-	-- (combined jobs) the drivers' walk's leaves, the store and lounge sweep's first step
+	-- (checkpoint 3, combined jobs) the leaves that are a step of a neighbouring job
+	"TravelCenterLawn",
 	"TravelCenterShopSweep",
+	"SpaVacuumBayWash",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -211,8 +211,9 @@ local BROOM_JOBS = {
 	"HarvestCrossAisleSweep",
 	-- (checkpoint 3)
 	"TravelCenterShopSweep",
-	"SpaBaySweep",
 	"SawyerStoreSweep",
+	-- (combined jobs) the detailing bays, the Spa windows' last step
+	"SpaWindows",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {

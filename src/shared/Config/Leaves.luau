@@ -85,9 +85,10 @@ Leaves.PLACES = {
 -- several, each its own work area. From World's audit (docs/world/LEVEL_11_WORK_AREAS.md, by its
 -- row numbers), each at its own `y` (World's Studio check 3). The piles are 3 in from each end;
 -- `minSeconds` is about a quarter of the job's estimated time, as at Westbridge Produce.
--- (Combined jobs, Julie's "yes use the plan", 2026-12-23) #23 B is a step of a neighbouring job
--- now, worked here (Config/Jobs Step `from`): the store and lounge sweep's first. Its `minSeconds`
--- is the step's floor, no job's own.
+-- (Combined jobs, Julie's "yes use the plan", 2026-12-23) Three are a step of a neighbouring job
+-- now, worked here (Config/Jobs Step `from`): #23 A the corner lawn's first, #23 B the store and
+-- lounge sweep's second, #27 the vacuum bays wash's first. Their `minSeconds` are the steps'
+-- floors, no job's own.
 Leaves.BY_JOB = {
 	-- (checkpoint 3) Westbridge Travel Center #23 A: leaves and pine needles over the Gateway corner
 	-- lawn and the car-exit lawn (lawn top 0.1), south of z -514 where cars leave east. The same
