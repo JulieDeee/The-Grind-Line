@@ -5749,9 +5749,15 @@ local APPROVED_ITEMS = {
 	{ "ProVacuum", "Pro Vacuum", 400, 7 },
 	{ "ProPaintbrush", "Pro Paintbrush", 450, 8 },
 	{ "ProPressureWasher", "Pro Pressure Washer", 600, 9 },
+	-- (Julie 2026-12-22: "we should add the broom and picker to the to buy list")
+	{ "ProPushBroom", "Pro Push Broom", 700, 11 },
+	{ "ProLitterPicker", "Pro Litter Picker", 700, 11 },
 }
+-- (2026-12-23) On sale once their held models and Shopping pictures are in: until then their
+-- cards say "Coming soon".
+local WAITING_FOR_ART = { ProPushBroom = true, ProLitterPicker = true }
 
-test("the approved catalog: names, prices and levels, $3,200 in all", function()
+test("the approved catalog: names, prices and levels, $4,600 in all", function()
 	local total, paid = 0, 0
 	for _, row in APPROVED_ITEMS do
 		local item = Items.get(row[1])
@@ -5763,7 +5769,7 @@ test("the approved catalog: names, prices and levels, $3,200 in all", function()
 		eq(item.tier, 2, `{row[1]} is Professional`)
 		total += item.price
 	end
-	eq(total, 3200, "catalog total")
+	eq(total, 4600, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
 		-- (and the bike's cargo accessories in Milestone 7A, tested below)
@@ -5812,6 +5818,10 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		eq(name, look.base .. suffix, `{name} is named for its tool and tier`)
 	end
 	for _, item in Items.LIST do
+		if WAITING_FOR_ART[item.id] then
+			eq(item.available, false, `{item.id}: not on sale before its look is made`)
+			continue
+		end
 		for _, name in item.preview or { item.model } do
 			local look = looks[name]
 			if look then
@@ -5847,7 +5857,11 @@ test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 	eq(Items.PURCHASE_LABEL[bike.category], "Vehicle Purchase", "the Bank's label")
 	eq(bike.benefits.travelSpeed, 26, "speed")
 	for _, item in Items.LIST do
-		eq(item.available, (item :: any).grant == nil, `{item.id} on sale (a given piece never is)`)
+		eq(
+			item.available,
+			(item :: any).grant == nil and not WAITING_FOR_ART[item.id],
+			`{item.id} on sale (a given piece never is)`
+		)
 	end
 end)
 
@@ -6186,9 +6200,11 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, 9, "9 pro tools")
+	eq(#equipment, 11, "11 pro tools")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
-	eq(equipment[#equipment].id, "ProPressureWasher", "level 9 last")
+	eq(equipment[#equipment - 2].id, "ProPressureWasher", "then level 9")
+	eq(equipment[#equipment].id, "ProPushBroom", "Level 11's two last")
+	eq(equipment[#equipment].availableNote, "Coming soon", "said when it's coming")
 	for i = 2, #equipment do
 		assert((equipment[i - 1].requires.level or 0) <= (equipment[i].requires.level or 0), "by level")
 	end
@@ -6354,6 +6370,8 @@ local PRO_TOOLS = {
 	"ProVacuum",
 	"ProPaintbrush",
 	"ProPressureWasher",
+	"ProPushBroom",
+	"ProLitterPicker",
 }
 
 test("Standard tools leave every job exactly as it was", function()
@@ -6375,11 +6393,14 @@ test("Standard tools leave every job exactly as it was", function()
 	eq(Gear.BASE_WALK_SPEED, DogWalks.WALK_SPEED, "Gear's walk speed is the dog walks' one")
 end)
 
-test("the nine pro tools each improve every job they're sold for", function()
-	eq(#PRO_TOOLS, 9, "nine tools")
+test("the 11 pro tools each improve every job they're sold for", function()
+	eq(#PRO_TOOLS, 11, "11 tools")
 	for _, id in PRO_TOOLS do
 		local item = Items.get(id) :: any
-		assert(item and item.tier == 2 and item.available, `{id} is a pro tool on sale`)
+		assert(
+			item and item.tier == 2 and (item.available or WAITING_FOR_ART[id]),
+			`{id} is a pro tool on sale`
+		)
 		for _, jobId in item.jobs do
 			local def = Jobs[jobId]
 			local tuned = Gear.tune(def, gearFor(jobId, { [item.slot] = id }))
@@ -6405,6 +6426,28 @@ test("the nine pro tools each improve every job they're sold for", function()
 			assert(better, `{id} does something on {jobId}`)
 		end
 	end
+end)
+
+test("Level 11's pro broom and litter picker: every sweep, every outdoor litter job", function()
+	local broom, picker = Items.get("ProPushBroom") :: any, Items.get("ProLitterPicker") :: any
+	for _, item in { broom, picker } do
+		eq(item.requires.level, 11, `{item.id}: Level 11`)
+		eq(item.price, 700, `{item.id}: $700`)
+		eq(item.availableNote, "Coming soon", `{item.id}: its card says it's coming until its art is in`)
+	end
+	eq(broom.slot, "Broom", "the broom takes the standard broom's place")
+	eq(picker.slot, "TrashBag", "the picker takes the standard bags' place")
+	for jobId, job in Jobs do
+		for _, step in job.steps do
+			if step.tool == "Broom" then
+				eq(table.find(broom.jobs, jobId) ~= nil, true, `the Pro Push Broom sweeps {jobId}`)
+			elseif step.tool == "TrashBag" and step.surface == "Yard" then
+				eq(table.find(picker.jobs, jobId) ~= nil, true, `the Pro Litter Picker picks up at {jobId}`)
+			end
+		end
+	end
+	-- indoors the litter is picked up by hand (an apartment's, a warehouse's): not the picker's
+	eq(table.find(picker.jobs, "ProduceStagingSweep"), nil, "a warehouse's packing litter is by hand")
 end)
 
 test("the server's checks grow with a pro tool, so its work is never refused", function()
@@ -10041,11 +10084,16 @@ local function plannedPacing(policy: string, overhead: number, seconds: number?)
 	})
 end
 
--- When a run has bought every tool in the game (nil if it never did).
+-- When a run has bought every tool up to Level 10 (nil if it never did): the model's levels.
 local function allToolsAt(r: any): number?
 	local tools = {}
 	for _, item in Items.LIST do
-		if item.price > 0 and item.available and not Lifestyle.get(item.id) then
+		if
+			item.price > 0
+			and item.available
+			and (item.requires.level or 1) <= 10
+			and not Lifestyle.get(item.id)
+		then
 			tools[item.name] = true
 		end
 	end

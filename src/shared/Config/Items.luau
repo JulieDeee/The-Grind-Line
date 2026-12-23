@@ -500,6 +500,51 @@ local LIST: { ItemDef } = {
 		preview = { "WasherGunPro", "WasherMachinePro" },
 		available = true,
 	},
+	-- (Julie 2026-12-22: "we should add the broom and picker to the to buy list") Level 11's two:
+	-- sweeping and litter pickup had no upgraded tool at any level. About $700 each (put to Julie
+	-- with the approval); pay and XP stay the same, as with every tool. On sale once each one's
+	-- realistic held model and Shopping picture are in (`available`); until then the Shopping card
+	-- says when.
+	{
+		id = "ProPushBroom",
+		name = "Pro Push Broom",
+		description = "A wide commercial broom head on a braced handle.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "Broom",
+		price = 700,
+		requires = { level = 11 },
+		jobs = BROOM_JOBS,
+		benefits = {
+			summary = "Sweeps a wider strip on every pass.",
+			-- 1.7 to 2.3: a 35% wider head, as the Pro Vacuum's 40% (the head stays as far ahead)
+			steps = { Dust = { reach = 2.3 } },
+		},
+		model = "BroomPro",
+		available = false,
+		availableNote = "Coming soon",
+	},
+	{
+		id = "ProLitterPicker",
+		name = "Pro Litter Picker",
+		description = "A long-reach grabber and a sturdy hoop bag.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "TrashBag",
+		price = 700,
+		requires = { level = 11 },
+		jobs = TRASH_JOBS,
+		benefits = {
+			summary = "Picks up litter from farther away, so fewer steps between pieces.",
+			-- 2.4 to 3.2: a third farther, as the Pro Leaf Blower's stream (2.6 to 3.4)
+			steps = { Trash = { reach = 3.2 } },
+		},
+		model = "LitterPickerPro",
+		available = false,
+		availableNote = "Coming soon",
+	},
 }
 
 -- Lifestyle pieces on sale (Milestone 7, Config/Lifestyle): furniture and clothing once made. A
