@@ -511,6 +511,17 @@ The other four skills (Landscaping, Property Maintenance, Cleaning and Logistics
   - Turner (FleetDetail) 18.5% and Young (LotDetail) 21.6% in S1;
   - Young 18.6% and Ellis (ServiceDetail) 20.3% in S5;
   - Jensen (CollectionDetail) and Quinn (ShowroomDetail) between those.
-  - **The call weight that would fix it (an estimate, not yet a run):** about **2** on the shared dealer-detail type in the job pick, so each of the five calls about twice as often. A customer's chance of at least one call in 50 is about 1 − e^(−m), where m is their calls per session: 18.5% means m ≈ 0.20, and 1 in 3 needs m ≈ 0.41. S3's lowest (17.3%) needs about 2.1. Young is the least likely customer in a single pick (0.05× the district's average), so a weight of 2 keeps every customer far below R11's 2× cap.
+  - **The call weight that fixes it: 5** on the shared dealer-detail type, measured by Gameplay over 2,000 sessions on this simulator, both answer profiles (the least-heard of the five):
+
+    | Weight | Level 11 |
+    |---|---|
+    | 1 (today) | 18.2–18.4% |
+    | 2 | 26.4–26.6% |
+    | 3 | 31.1–32.1% |
+    | 4 | 34.0–34.8% |
+    | 5 | **36.7–37.6%** |
+    | 8 | 41.0–42.1% |
+
+    At Level 12 with the ladder, weight 5 gives 36.7–37.5%. QA's first estimate, 2, came from 1 − e^(−m) and fell short: the session rotation is keyed by family, which damps the weight. Gameplay's proposal says 5; Julie decides.
 - **The others:** R2 69–72%; R4 same job twice in a row at most 1.0%, same customer never; R5 Maplewood at least 28%; R6 P2 69%, P3 71%, the Cleaning course 48% of P8's calls, Landscaping 50% of P9's; R7 −0.1 and +1.3 points; R9 everyone met by 33 minutes; R10 0 warnings; R11 highest 2.00× (Dawson in P13); "3 in 10" 100%; FC1–FC5 pass.
 - Executive Development's ruling: this doesn't block the save. The 60-jobs ladder (Gameplay's proposal) is the fix, and it's Julie's decision.
