@@ -1150,7 +1150,7 @@ end
 -- A toilet paper holder on a wall face at x, standing out along `dir` (1 east, -1 west): a steel
 -- plate, two arms, the roll on its spindle and a loose sheet (Level 12's Truck Stop Cleaning,
 -- 2026-12-24: one in each of the four stalls, always there; the job's own mess is Gameplay's).
-local PAPER = { color = rgb(246, 245, 240), finish = { material = Enum.Material.Fabric }, collide = false }
+local PAPER = { color = rgb(246, 245, 240), finish = { material = Enum.Material.SmoothPlastic }, collide = false } -- (Fabric turned it dark)
 local HOLDER_Z, HOLDER_Y = -636.9, 3.0
 local function paperHolder(rm, x, dir)
 	local h = WB.model(rm, "PaperHolder")
