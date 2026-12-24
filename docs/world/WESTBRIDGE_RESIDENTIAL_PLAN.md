@@ -481,6 +481,25 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   and when we open this kind of painting we can also upgrade the paint brush to a sprayer"), so the
   painting job works on the panels, with a paint sprayer as the brush's upgrade when it opens.
 
+### QA's walks through the homes (2026-12-24)
+
+R-QA2 and R-QA4 passed: five body sizes, both phones' controls, and townhome 1 and flat A2 furnished
+(docs/gameplay/RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md, section 3). No wall or stair changes
+come from them. What's left from QA's points:
+
+- **Two furniture spots to move, proposed to Interior Design:**
+  - townhome WC: the toilet 0.8 towards the stair's spine, to lx 10.7–14.1 × lz 20.1–22.1. The way to the
+    basin goes from 1.4 to 2.2 wide (the widest body is 1.9);
+  - flat A2: the chest of drawers to lx 1–3 × lz 20.4–24.0, up to the side window. That leaves 2.4 in
+    front of wardrobe 1, where there was 0.4.
+- **The camera** jumps in and back out a few times on block A's half-landing and house 1's stair, mostly
+  fully zoomed out. Nothing is built for it; to look at again on a phone.
+- **The townhomes' planting is over 30,000 triangles a lot, for Julie to decide:** 60,270 at a row's end
+  home, 51,282 at the others, with the lighter window boxes in. The approved lighter boxwood, once it's
+  imported, would make them 49,798 and 45,298. No swap to approved plants alone reaches 30,000. The
+  views are well inside the reference: the north row reads 466,610 triangles with four homes, and
+  about 530,000 to 690,000 is expected with all seven, against 800,000.
+
 ## 5. The budget (measured at each checkpoint)
 
 | Item | Plan |
