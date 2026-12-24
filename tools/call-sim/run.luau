@@ -1997,7 +1997,9 @@ local function sessions(o, n)
 				break
 			end
 		end
-		if #r.world.intros >= #westbridgeAt(LEVEL) - (if LEVEL > 11 then #westbridgeAt(LEVEL - 1) else 0) then
+		-- (QA, 2026-12-24) a level with no new Westbridge customers (Level 13) has nobody to meet
+		local toMeet = #westbridgeAt(LEVEL) - (if LEVEL > 11 then #westbridgeAt(LEVEL - 1) else 0)
+		if toMeet > 0 and #r.world.intros >= toMeet then
 			table.insert(c.metAll, r.world.intros[#r.world.intros].at / 60)
 			k.metN += 1
 		end
