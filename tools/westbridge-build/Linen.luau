@@ -671,17 +671,25 @@ local function clothRail(parent, r, x0, x1, z)
 	return m
 end
 
--- Steel shelving along Z against a wall, with stacks of folded linen.
-local function linenShelves(parent, r, x0, x1, z0, z1)
+-- Steel shelving along Z against a wall, with stacks of folded linen. `gap` { z0, z1 }, if given,
+-- leaves a way through (a post either side, no shelf or stack in it); the random stacks draw the
+-- same numbers either way, so the rest of the building's linen is unchanged.
+local function linenShelves(parent, r, x0, x1, z0, z1, gap)
 	local m = WB.model(parent, "Shelving")
+	local runs = gap and { { z0, gap[1] }, { gap[2], z1 } } or { { z0, z1 } }
 	for _, x in { x0, x1 - 0.2 } do
-		for _, z in { z0, z1 - 0.2 } do WB.rect(m, "Post", x, z, x + 0.2, z + 0.2, FLOOR, FLOOR + 8.4, METAL) end
+		for _, run in runs do
+			for _, z in { run[1], run[2] - 0.2 } do WB.rect(m, "Post", x, z, x + 0.2, z + 0.2, FLOOR, FLOOR + 8.4, METAL) end
+		end
 	end
 	for _, y in { 1.0, 3.2, 5.4, 7.6 } do
-		WB.rect(m, "Shelf", x0, z0, x1, z1, FLOOR + y - 0.1, FLOOR + y, METAL)
+		for _, run in runs do WB.rect(m, "Shelf", x0, run[1], x1, run[2], FLOOR + y - 0.1, FLOOR + y, METAL) end
 		for z = z0 + 0.3, z1 - 2.2, 2.4 do
 			if r:NextNumber() < 0.9 then
-				WB.rect(m, "Stack", x0 + 0.2, z, x1 - 0.2, z + 2.0, FLOOR + y, FLOOR + y + r:NextNumber(1.0, 1.8), STACKS[r:NextInteger(1, #STACKS)])
+				local h, look = r:NextNumber(1.0, 1.8), STACKS[r:NextInteger(1, #STACKS)]
+				if not (gap and z < gap[2] and z + 2.0 > gap[1]) then
+					WB.rect(m, "Stack", x0 + 0.2, z, x1 - 0.2, z + 2.0, FLOOR + y, FLOOR + y + h, look)
+				end
 			end
 		end
 	end
@@ -847,13 +855,18 @@ function LN.interior()
 	padded(WB.signText(hs, Enum.NormalId.Right, "LINEN SERVICE\nPICKUP & RETURNS", SANS, WHITE_TEXT, 40))
 	WB.signText(hs, Enum.NormalId.Left, "brightwater", SANS, WHITE_TEXT, 40)
 	for _, z in { -606, -600 } do WB.rect(lc, "SignRod", -265.55, z - 0.05, -265.45, z + 0.05, 9.0, 10.32, DARK) end
-	linenShelves(lc, r, fx0 + 0.1, fx0 + 2.6, -610.5, -595.5)
+	-- (Level 12, 2026-12-24, with Gameplay) a way through the shelves to the back door (z -606 to
+	-- -602), so staff and the Hall Sweep job get from the front doors to the hall: behind the
+	-- counter, then west through the gap
+	linenShelves(lc, r, fx0 + 0.1, fx0 + 2.6, -610.5, -595.5, { -607.6, -600.8 })
 	-- the customer side: a table dressed in the linen, waiting chairs, the brand on the wall, plants
 	Build.part(lc, "TableCloth", V(2.7, 4.0, 4.0), CFrame.new(-260.5, FLOOR + 1.35, -609.0) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(250, 250, 248), finish = CLOTH, shape = Enum.PartType.Cylinder })
 	Build.part(lc, "Runner", V(0.06, 1.0, 4.1), CFrame.new(-260.5, FLOOR + 2.73, -609.0) * CFrame.Angles(0, 0, math.pi / 2), { color = SEA.color, finish = CLOTH })
 	for _, x in { -261.4, -259.6 } do WB.rect(lc, "Napkin", x - 0.35, -609.35, x + 0.35, -608.65, FLOOR + 2.7, FLOOR + 3.0, { color = SEA.color, finish = CLOTH }) end
+	-- (Level 12, 2026-12-24) two waiting chairs, not three: the west one stood 1.0 from the counter's
+	-- corner and closed the way round its south end, the only way behind it (the table closes the north)
 	for _, z in { -595.2 } do
-		for _, x in { -262.6, -260.4, -258.2 } do K.chair(lc, V(x, FLOOR, z), V(0, 0, -1), FABRIC, DARK) end
+		for _, x in { -260.4, -258.2 } do K.chair(lc, V(x, FLOOR, z), V(0, 0, -1), FABRIC, DARK) end
 	end
 	letters(lc, -263.6, ENTRY.z0 + 0.16, -258.4, ENTRY.z0 + 0.18, 6.6, 8.2, Enum.NormalId.Back, "brightwater")
 	badge(lc, V(-265.2, 7.4, ENTRY.z0 + 0.15), V(0, 0, 1), 1.6)
