@@ -35,8 +35,10 @@ export type Plan = {
 }
 
 GuideRoute.RINGS = { 3.5, 7, 11, 16 } -- studs round the job
-GuideRoute.BACK = { 24, 36, 56, 90, 150, 250, 400 } -- studs back from the job toward the player
-GuideRoute.FAR_SEARCHES = 3 -- at most, after the first
+-- studs back from the job toward the player: a place whose ground isn't loaded costs no search
+GuideRoute.BACK = { 24, 36, 56, 90, 150, 250, 350, 450, 550, 650, 750, 850, 950, 1050, 1150 }
+GuideRoute.BACK_KEEP = 40 -- and at least this far from the player
+GuideRoute.FAR_SEARCHES = 3 -- at most, after the first, round the job; and as many again further back
 GuideRoute.NEAR_CHECKS = 30 -- at most: the short ones, from the job's side
 GuideRoute.TIGHT = { 45, 100 } -- studs before the job where the usual route hands over to the tight one
 GuideRoute.STEP = { 2.5, 4 } -- studs round a boxed-in player: places to search from instead
@@ -88,7 +90,7 @@ function GuideRoute.fill(points: { Point }): { Point }
 end
 
 -- The places to try instead of `target`, closest first: eight ways round it in rings, the player's
--- side first, then back along the line to the player (never past halfway).
+-- side first, then back along the line to the player.
 function GuideRoute.places(from: Point, target: Point, rings: { number }?): { Point }
 	local d = apart(from, target)
 	local ux, uz = 1, 0
@@ -104,7 +106,7 @@ function GuideRoute.places(from: Point, target: Point, rings: { number }?): { Po
 		end
 	end
 	for _, r in if rings then {} else GuideRoute.BACK do
-		if r <= d / 2 then
+		if r <= d - GuideRoute.BACK_KEEP then
 			local t = r / d
 			table.insert(out, {
 				x = target.x + ux * r,
@@ -235,15 +237,15 @@ function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?):
 	-- the last place that couldn't be walked to (the job's own, if a person can stand there)
 	local shut: Point? = world.stand(target)
 	for i, place in GuideRoute.places(from, target) do
-		if far >= GuideRoute.FAR_SEARCHES then
-			break
+		local back = i > 8 * #GuideRoute.RINGS
+		if far >= GuideRoute.FAR_SEARCHES * (if back then 2 else 1) then
+			continue
 		end
 		local ground = if apart(place, target) < apart(from, target) then world.stand(place) else nil
 		if not ground then
 			continue
 		end
 		-- in the same shut-off place as the last one? (short: it's asked from in there)
-		local back = i > 8 * #GuideRoute.RINGS
 		if not back then
 			if near >= GuideRoute.NEAR_CHECKS then
 				continue

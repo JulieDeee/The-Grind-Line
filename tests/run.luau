@@ -21468,7 +21468,14 @@ do
 		local plan = GuideRoute.plan(w, at(0, 0), at(1000, 0), nil)
 		eq(plan.straight, false)
 		eq(plan.via.x < 800, true)
-		eq(plan.via.x >= 500, true, "at least halfway")
+		eq(plan.via.x >= 700, true, "nearly as far as they're loaded")
+		-- only the first 200 studs loaded: still along the streets as far as they go
+		w = flatWorld(function(x)
+			return if x < 200 then "open" else nil
+		end)
+		plan = GuideRoute.plan(w, at(0, 0), at(1000, 0), nil)
+		eq(plan.straight, false)
+		eq(plan.via.x >= 100, true)
 	end)
 	test("guide: a player squeezed against a rack still gets the whole route", function()
 		local w = flatWorld(function(x, z)
@@ -21522,21 +21529,21 @@ do
 		eq(plan.straight, true)
 		eq(#plan.points > 60, true, "enough dots for the trail")
 		eq(#plan.points <= GuideRoute.STRAIGHT_POINTS, true)
-		eq(w.slow <= 2 + GuideRoute.FAR_SEARCHES, true, `{w.slow} slow searches`)
+		eq(w.slow <= 2 + 2 * GuideRoute.FAR_SEARCHES, true, `{w.slow} slow searches`)
 		eq(w.quick <= GuideRoute.NEAR_CHECKS, true)
 		eq(#GuideRoute.places(at(0, 0), at(300, 0), GuideRoute.STEP), 16, "rings of its own: nothing further back")
 		-- the job ends while it's looking: it stops
 		w.on = false
 		eq(GuideRoute.plan(w, at(0, 0), at(1000, 0), nil), nil)
 	end)
-	test("guide: the places tried are closest first and never past halfway", function()
+	test("guide: the places tried are closest first and never beside the player", function()
 		local places = GuideRoute.places(at(0, 0), at(300, 0))
 		eq(places[1].x, 296.5, "the player's side first")
 		local last = 0
 		for i, p in places do
 			local d = close(p, at(300, 0))
 			eq(d >= last - 0.01, true, `place {i} in order`)
-			eq(d <= 150.01, true)
+			eq(d <= 260.01, true)
 			last = d
 		end
 		eq(#GuideRoute.line(at(0, 0), at(0, 0)), 0)
