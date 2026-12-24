@@ -6677,8 +6677,8 @@ local APPROVED_ITEMS = {
 }
 -- (2026-12-23) Level 11's broom and picker waited here for their held models and pictures; both on
 -- sale since (Executive Development, on Julie's approval).
--- (2026-12-24) The Commercial Pressure Washer waits for Julie to see its picture, and for QA.
-local WAITING_FOR_ART: { [string]: boolean } = { CommercialPressureWasher = true }
+-- (2026-12-24) So is the Commercial Pressure Washer: Julie approved its picture.
+local WAITING_FOR_ART: { [string]: boolean } = {}
 
 test("the approved catalog: names, prices and levels, $5,800 in all", function()
 	local total, paid = 0, 0
@@ -7187,15 +7187,16 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, 11, "11 pro tools")
+	eq(#equipment, 12, "11 pro tools and the Commercial washer")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
-	eq(equipment[#equipment - 2].id, "ProPressureWasher", "then level 9")
-	eq(equipment[#equipment].id, "ProPushBroom", "Level 11's two last")
+	eq(equipment[#equipment - 3].id, "ProPressureWasher", "then level 9")
+	eq(equipment[#equipment - 1].id, "ProPushBroom", "Level 11's two")
+	eq(equipment[#equipment].id, "CommercialPressureWasher", "and the dearest last")
 	eq(equipment[#equipment].available and equipment[#equipment].availableNote == nil, true, "on sale")
-	-- (2026-12-24) the Commercial washer isn't shown at all, not even as "Coming soon", before Julie
-	-- has approved its picture; and nothing on sale is ever left out
+	-- (2026-12-24) the Commercial washer's picture is approved: it's shown and on sale (hidden, it would
+	-- be both unlisted and off sale); and nothing on sale is ever left out
 	local washer = Items.get("CommercialPressureWasher") :: any
-	eq(washer.unlisted, true, "not in Shopping yet")
+	eq(washer.available == true and washer.unlisted == nil, true, "in Shopping, on sale")
 	for _, item in Items.LIST do
 		eq(item.unlisted == true and item.available, false, `{item.id}: on sale, so shown`)
 	end
@@ -7659,13 +7660,13 @@ test("the Commercial Pressure Washer: every washing job, by itself, no range (20
 	for _, e in unlockEntriesFor({ item }) do
 		entry = e
 	end
-	eq(entry.available, false, "no unlock card before it's on sale")
-	local sold = table.clone(item)
-	sold.available = true
-	for _, e in unlockEntriesFor({ sold }) do
+	eq(`{entry.name} {entry.level} {entry.available}`, "Commercial Pressure Washer 11 true", "its own unlock card")
+	local hidden = table.clone(item)
+	hidden.available = false
+	for _, e in unlockEntriesFor({ hidden }) do
 		entry = e
 	end
-	eq(`{entry.name} {entry.level} {entry.available}`, "Commercial Pressure Washer 11 true", "its own card then")
+	eq(entry.available, false, "no unlock card while it's off sale")
 end)
 
 test("the surface cleaner's pose (2026-12-24): both fists on the bar, its head out of the walls", function()
@@ -11166,9 +11167,11 @@ test("messages: the first Commercial tool is never announced as a range (2026-12
 		a.state.ShopBy = {}
 	end
 	local asIs = shopArgs({ level = 12 })
-	asIs.items = { Items.get("CommercialPressureWasher") }
+	local hidden = table.clone(Items.get("CommercialPressureWasher") :: any)
+	hidden.available = false
+	asIs.items = { hidden }
 	local quiet = MessageRules.shopNews(asIs)
-	eq(quiet == nil or quiet.key ~= "CommercialPressureWasher", true, "silent before it's on sale")
+	eq(quiet == nil or quiet.key ~= "CommercialPressureWasher", true, "silent while it's off sale")
 end)
 
 test("messages 7.4: shop news is about real products the player can buy and doesn't own", function()

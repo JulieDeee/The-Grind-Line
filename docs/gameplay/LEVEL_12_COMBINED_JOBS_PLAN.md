@@ -1,6 +1,8 @@
 # Level 12's new jobs: the design (Gameplay, 2026-12-24)
 
-**Status: on paper only.** Nothing here is built, and Level 11 comes first. Julie approved the ten new
+**Status (2026-12-24): all eight jobs are written and switched off,** on the branch gameplay/level12-jobs.
+Nothing is in Studio or on main yet, and no job has been timed or seen in the game. Next comes Gameplay's
+Level 12 turn in Studio, after Level 11 is signed off and saved. Julie approved the ten new
 jobs ("1. yes", 2026-12-24), then added house work: "lets add some gardening to level 12 we could do a
 couple houses and we could push some level 12 jobs to 13", and "i think that it should be gardening and
 mowing if it is a level 12 job". So this plan has **eight** new jobs for Level 12, and the four outside
@@ -14,8 +16,8 @@ on in the same save as the new jobs, never before.
   car-trunk orders.
 - A Level 12 player then has **64 jobs to choose from**, the same number as today. Two older jobs stop,
   because new ones take their place, and six deliveries move up to Level 13.
-- All eight use work the game already has. One needs a small addition: carrying one order at a time to
-  several parked cars.
+- All eight use work the game already has, with two small additions: scrubbing a restroom's toilets and
+  sinks, and carrying one order at a time to several parked cars.
 - Every time and price below is an estimate. Each job is timed in Studio before it gets its price.
 
 | New job | Customer | Estimate | Pay and XP at the estimate |
@@ -24,8 +26,8 @@ on in the same save as the new jobs, never before.
 | Hall Sweep and Windows | Ms. Vasquez, Brightwater Linen | 105 s | $220, 165 XP |
 | Warehouse Sweep and Windows | Ms. Parker, Lakeside Event Rentals | 105 s | $220, 165 XP |
 | Kitchen Sweep and Windows | Ms. Moretti, The Copper Spoon | 120 s | $250, 185 XP |
-| Yard Care, 1 Willow Crescent | proposed: Mrs. Chen | 135 s | $280, 205 XP |
-| Yard Care, 2 Willow Crescent | proposed: Ms. Vasquez | 105 s | $220, 165 XP |
+| Yard Care, 1 Willow Crescent | Mrs. Chen, at home | 135 s | $280, 205 XP |
+| Yard Care, 2 Willow Crescent | Ms. Vasquez, at home | 105 s | $220, 165 XP |
 | Truck Stop Cleaning | Mr. Dawson, Travel Center | 120 s | $250, 185 XP |
 | Car-Trunk Orders | Mr. Ortiz, Westbridge Produce | 90 s | $190, 150 XP |
 
@@ -49,6 +51,14 @@ a spot for both steps. World already checked these floors and windows.
 - The places where deliveries put their boxes: The Copper Spoon's receiving room and Star Laundry's
   garment rail. A sweep never puts dust there, so both jobs can run at once.
 
+**The calls, checked 2026-12-24** with the eight on: about 250 sessions of 50 calls. All 64 jobs rang, Westbridge
+had 70% of the calls, and no job rang more than about 4 times in a session.
+
+**The ways in** (World's marks, main 5340e47): the front doors at Star Laundry, Brightwater Linen and Lakeside,
+and The Copper Spoon's staff entrance. At Brightwater the linen counter's shelving stood across the only door
+to the hall. Julie, 2026-12-24: "front doors. remove what you need to make it work". So one waiting chair and a
+section of that shelving come out, and World keeps them in storage (main e32dc5b). World walks it in Studio.
+
 ## 2. The two houses: mowing and gardening
 
 **One job a house, with both tasks:** mow the front lawn, then in the two front beds pull the weeds, rake
@@ -69,9 +79,9 @@ the leaves, plant the flowers and water them. The steps are the ones Maplewood's
 - **One marker from Residential:** an invisible part named `FrontLawn` in each house's lot, from the front
   wall to the sidewalk, so every house works the same way at any angle. It's in the houses' builder (main
   f315441), not in Studio yet. Their count of mowing marks: 293 at house 1 and 197 at house 2.
-- **A guard to build with it:** the marker runs over the street, and only the asphalt's solid top keeps marks
-  off the road, by 0.05 studs. So the job also leaves out any spot past the sidewalk's edge, and a test
-  checks it.
+- **A guard, built:** the marker runs over the street, and only the asphalt's solid top keeps marks off the
+  road, by 0.05 studs. So a mark is only placed where the player would stand on that house's own lawn, and
+  never within 4 studs of a pine's trunk.
 - **The two tools:** each step brings its own tool, as the Travel Center's leaves-and-mowing job does today.
   Both are in the free kit, so the call says "No gear". The Wide-Deck Mower and the Pro Gardening Kit each
   speed up their own step.
@@ -80,9 +90,9 @@ the leaves, plant the flowers and water them. The steps are the ones Maplewood's
 - **Houses 3 to 9:** the job finds a house by its `FrontLawn`, beds and address, so each one only needs a
   customer.
 
-**Who calls (for Julie).** Nobody lives at these houses in the game yet. The proposal: Mrs. Chen lives at
-number 1 and Ms. Vasquez at number 2. That needs no new customers or portraits, and those two have the
-fewest jobs. The other way is two new homeowners, with new portraits.
+**Who calls** (approved by Julie, 2026-12-24: "Yes, use them"): Mrs. Chen lives at number 1 and Ms. Vasquez
+at number 2. There are no new customers or portraits. The call and the job card show the house's address, not
+the customer's business.
 
 **For later:** the houses are meant to go on sale to players. Before 1 and 2 do, Julie decides whether
 they stay customers' homes.
@@ -98,7 +108,7 @@ they stay customers' homes.
 | 3 | Sweep the store and the drivers' lounge, as in today's sweep | broom, or the Pro Push Broom |
 
 - **No poop is shown**, as Julie decided: brown-grey grime on the toilets, and toilet paper.
-- **Humour for Julie's yes:** a cartoon stink cloud over the worst stall that clears when it's scrubbed,
+- **Built without the humour, which waits for Julie's yes:** a cartoon stink cloud over the worst stall that clears when it's scrubbed,
   a plunger beside the toilet, and an "Out of order" sign on that stall's door until the job is done.
 - It replaces today's Store and Lounge Sweep at Level 12. That job stays at Level 11.
 - The three shower rooms aren't in it. If the job measures short, their toilets and sinks join step 2.
@@ -115,7 +125,8 @@ every stall, a sink, a mirror, a hand dryer and working doors. So no toilets or 
 | "Out of order" sign | the outside of the men's second stall door, about (543.0, 5.0, -634.1) | only during the job: Gameplay shows it |
 | "Wet floor" sign | the store side, on the floor at (542.2, 0.8, -627.3), between the men's door and the shelf | only during the job: Gameplay shows it |
 
-Gameplay makes the toilet paper, the grime and the stink cloud. Two checks for Studio: a player at the
+The four paper holders are built. The toilet paper and the wet-floor sign are simple shapes made in code for
+now, because the game has no models of them. Two checks for Studio: a player at the
 largest body size fits in the narrower stalls, and no door shuts a player in.
 
 ### Mr. Ortiz's Car-Trunk Orders (way B)
@@ -128,14 +139,15 @@ card says what's next: "Order 2 of 5 · Load it into the blue sedan".
 
 - **The one new piece of work:** the counter and the cars take turns as stops, and the box shows in the
   player's hands only on the way out. Routes with several pickups already do most of this.
-- **It isn't counted as a delivery** in the 30% delivery limit, because nobody leaves the site.
-  Executive Development can overrule this.
+- **It isn't counted as a delivery** in the 30% delivery limit, because nobody leaves the site (agreed with
+  Executive Development).
 - The trunk lids don't open: the cars' bodies are one piece. The box goes to the back of the car and
   fades as it's loaded. An opening trunk would be a new model from Transportation & Logistics.
 
-**It needs five parked cars.** The west lot has none today. For Transportation & Logistics:
-- three `ParkedSedan` and two `ParkedSUV` from the vehicle library, in five colors a player can tell
-  apart (the card names the color);
+**It needs five parked cars,** and Julie's yes to how they look. Transportation & Logistics has written them
+(main 0dfa031); they aren't in Studio yet:
+- a blue sedan, a green SUV, a white sedan, a black SUV and a red sedan (the card names the color, and the
+  order of the cars changes from job to job);
 - in the five stalls north of the accessible one: centers at x -564 and z -469.5, -478.5, -487.5, -496.5
   and -505.5;
 - **backed in**, trunk toward the walkway (east), so nobody loads a car while standing in the Westbridge
@@ -175,7 +187,8 @@ getting them until Level 13.
 Ortiz's Warehouse Front Windows, and Mrs. Bennett's Forecourt Leaf Clearing.
 
 **It all switches on in the same save as the eight new jobs.** If a new job isn't ready, the job it replaces
-stays.
+stays. In the code it's one switch, `Calls.LEVEL_12_SETTLED`, off today. The two that stop need no switch: each
+stops by itself once the job that replaces it can ring.
 
 **What this keeps, checked by a script:**
 - Every customer who can call at Level 12 today still can, and every Westbridge customer has at least
@@ -285,18 +298,25 @@ unless something takes its place. Any exception goes to Julie. **Not built:** th
 
 | Who | What |
 |---|---|
-| Julie | who lives at 1 and 2 Willow Crescent; the truck stop's humour |
-| Executive Development | the four toilet paper holders and the plunger; whether the trunk orders count as deliveries |
-| World | a marked way in (`WorkEntrance`) at Star Laundry, Brightwater Linen, Lakeside and The Copper Spoon, so the guide leads through the door |
-| Transportation & Logistics | the five parked cars, backed in |
+| Julie | the parked cars' look, for the trunk orders; the truck stop's humour, which can come later |
+| World | the four ways in (`WorkEntrance`) put into Studio, with Brightwater's opening behind the counter |
+| Transportation & Logistics | the five parked cars put into Studio, once Julie approves them |
 | Residential | houses 1 and 2 with their new front beds and `FrontLawn` markers, and house 1's pictures for Julie |
 | Department 12 | the job pictures and the look of the new steps on the job card |
 | QA | the end-to-end run of each job, and the call rules at Level 12 |
 
-**Order of work, once Level 11 is saved:**
-1. the four inside jobs, which need no new parts except the ways in;
-2. the two houses, once the beds are approved;
+**Order of work in Studio, once Level 11 is saved:**
+1. the four inside jobs, which need only the ways in;
+2. the two houses;
 3. the truck stop;
 4. the trunk orders, after the cars are in;
-5. all eight timed in Studio and priced by the framework, and only then the changes in section 4 switched
-   on, in the same save.
+5. all eight timed and priced by the framework, and only then the changes in section 4 switched on, in the
+   same save.
+
+**To look at in Studio, besides the times:**
+- the marks: grime the right size on the toilets and sinks, and mowing marks off the street and clear of the
+  pine;
+- the beds: flowers before the yard job, bare soil during it, flowers after;
+- the guide: through each way in, then out again to the windows;
+- the truck stop: the wet-floor sign and the toilet paper up close;
+- the trunk orders: the boxes on the counter, one in the player's hands, and the box going into the trunk.
