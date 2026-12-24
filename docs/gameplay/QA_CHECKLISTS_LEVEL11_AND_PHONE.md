@@ -595,8 +595,21 @@ Copper Spoon):
 - **The card** names the order and the car's colour ("Order 2 of 5 · Load it into the blue
   sedan"), and every colour can be told apart on both phones.
 - Each car can be reached from the walkway without standing in the Westbridge Loop.
-- No car sits over the Loop's edge (x -572) or the walkway's kerb (x -556). The cars are 15.6 and
-  15.8 long, against World's new 15.8 lines (856ab0e).
+- **The cars** (Transportation & Logistics, main 0dfa031): today's sedan and SUV, not the new
+  library ones (Julie's choice). The card's colours must match the cars. From the south:
+  - blue sedan at z -469.5;
+  - green SUV at -478.5;
+  - white sedan at -487.5;
+  - black SUV at -496.5;
+  - red sedan at -505.5.
+  - Each car has its nose to the Loop and its trunk to the walkway.
+- **The fit:** the sedan is 15.65 long and the SUV 15.87, in a lot 16 deep (x -572 to -556). So the
+  SUVs clear the Loop's edge and the walkway's kerb by only about 0.07 at each end.
+  - Every wheel is on the ground.
+  - Nothing sits over the Loop or the kerb.
+  - The 4-wide walkway stays clear.
+  - World's lines are 15.8 (856ab0e).
+  - Transportation & Logistics checks these first, in its own turn.
 - Each car's `LoadAt` and `TrunkAt` are at its trunk, and the guide leads along the walkway.
 - The box fades at the back of the car. A wrong car doesn't take it.
 - Not counted as a delivery: Gameplay's flag reads the way Executive Development settled it.
