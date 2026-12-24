@@ -234,12 +234,11 @@ stops by itself once the job that replaces it can ring.
   Preferred Work.
 - **In 50 calls,** the rarest job with its own customer rings in 36% of sessions; the check asks for one in three.
   Every customer with a job of their own calls in at least 95%.
-- **The report says 14 of 18 pass, but two of the four failures are the simulator's, not the game's.** It still
-  waits for the Store and Lounge Sweep and the West Lot Cleanup, which stop once the truck stop and the trunk orders
-  ring. With that taught to a copy of it, its reasons and the game's agree completely. QA has the details.
+- **16 of 18 checks pass,** in QA's own run too (call-sim/RESULTS_AD83D63_L12_SETTLED.md). QA's simulator now knows
+  that the Store and Lounge Sweep and the West Lot Cleanup stop once the truck stop and the trunk orders ring.
 - **The other two are near misses, the same two as before:** for some kinds of player a few jobs rang 7 to 9 times in
   1,000 calls instead of 10, and Mr. Ellis called in 27 to 29% of sessions instead of one in three (with today's
-  jobs, about 35%). I'd still change nothing.
+  jobs, about 35%). Gameplay and QA would both change nothing. QA reports them to Julie as near misses.
 
 ## 5. Home jobs: how they find the homes
 
