@@ -2417,7 +2417,8 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 	local found: { { model: Model, look: { facing: number, from: number }, x: number } } = {}
 	for _, model in if under then under:GetDescendants() else {} do
 		local look = (place :: Floors.Fixtures).names[model.Name]
-		if look and model:IsA("Model") then
+		local room = model.Parent
+		if look and model:IsA("Model") and room and (place :: Floors.Fixtures).rooms[room.Name] then
 			table.insert(found, { model = model, look = look, x = model:GetPivot().Position.X })
 		end
 	end
@@ -4414,7 +4415,16 @@ local function clearSpots(player: Player, indices: unknown)
 		local reach = tool.reach + tool.ahead + REACH_SLACK
 		local near = root ~= nil
 			and Vector3.new(spot.X - root.Position.X, 0, spot.Z - root.Position.Z).Magnitude <= reach
-			and (not sites[job.siteId].floorY or math.abs(root.Position.Y - spot.Y) < 8) -- same floor
+			-- the same floor; (2026-12-24) glass as high as the pole reaches: a tall window's top
+			-- row was refused for ever, and the washer, top first, never got to the rest
+			and (
+				not sites[job.siteId].floorY
+				or (
+					if step.surface == "Window"
+						then Windows.inPole(spot.Y - (root.Position.Y - 3))
+						else math.abs(root.Position.Y - spot.Y) < 8
+				)
+			)
 		local elapsed = os.clock() - job.stepStartedAt
 		if
 			near

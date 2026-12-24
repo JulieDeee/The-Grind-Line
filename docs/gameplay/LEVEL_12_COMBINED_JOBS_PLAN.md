@@ -20,18 +20,29 @@ new jobs, in the same save.
   because new ones take their place, and six deliveries move up to Level 13.
 - All eight use work the game already has, with two small additions: scrubbing a restroom's toilets and
   sinks, and carrying one order at a time to several parked cars.
-- Every time and price below is an estimate. Each job is timed in Studio before it gets its price.
+- **All eight were played, timed and priced in Studio on 2026-12-24.** They're quicker than the plan's
+  estimates, so they pay less, at the same rate a minute.
 
-| New job | Customer | Estimate | Pay and XP at the estimate |
-|---|---|---|---|
-| Plant Sweep and Windows | Mrs. Chen, Star Laundry | 105 s | $220, 165 XP |
-| Hall Sweep and Windows | Ms. Vasquez, Brightwater Linen | 105 s | $220, 165 XP |
-| Warehouse Sweep and Windows | Ms. Parker, Lakeside Event Rentals | 105 s | $220, 165 XP |
-| Kitchen Sweep and Windows | Ms. Moretti, The Copper Spoon | 120 s | $250, 185 XP |
-| Yard Care, 1 Willow Crescent | Mrs. Chen, at home | 135 s | $280, 205 XP |
-| Yard Care, 2 Willow Crescent | Ms. Vasquez, at home | 105 s | $220, 165 XP |
-| Truck Stop Cleaning | Mr. Dawson, Travel Center | 120 s | $250, 185 XP |
-| Car-Trunk Orders | Mr. Ortiz, Westbridge Produce | 90 s | $190, 150 XP |
+| New job | Customer | Measured | Counts as | Pay and XP | The estimate was |
+|---|---|---|---|---|---|
+| Plant Sweep and Windows | Mrs. Chen, Star Laundry | 91.7 s | 90 s | $190, 150 XP | $220, 165 XP |
+| Hall Sweep and Windows | Ms. Vasquez, Brightwater Linen | 71.6 s | 75 s | $155, 130 XP | $220, 165 XP |
+| Warehouse Sweep and Windows | Ms. Parker, Lakeside Event Rentals | 78.4 s | 75 s | $155, 130 XP | $220, 165 XP |
+| Kitchen Sweep and Windows | Ms. Moretti, The Copper Spoon | 80.2 s | 75 s | $155, 130 XP | $250, 185 XP |
+| Yard Care, 1 Willow Crescent | Mrs. Chen, at home | 82.8 s | 90 s | $190, 150 XP | $280, 205 XP |
+| Yard Care, 2 Willow Crescent | Ms. Vasquez, at home | 72.9 s | 75 s | $155, 130 XP | $220, 165 XP |
+| Truck Stop Cleaning | Mr. Dawson, Travel Center | 89.0 s | 90 s | $190, 150 XP | $250, 185 XP |
+| Car-Trunk Orders | Mr. Ortiz, Westbridge Produce | 73.0 s | 75 s | $155, 130 XP | $190, 150 XP |
+
+**Four jobs were under the framework's 70 seconds at first,** so they got more work, not less time:
+- Brightwater's floor goes on to the van door and along the docks (it was 66 s).
+- The two yards' beds are worked by hand, plant by plant (they were 60 and 50 s). Maplewood's gardening
+  hasn't changed.
+- The trunk orders are eight boxes for the five cars (five boxes took 45 s).
+
+**Two mistakes found and fixed while playing them:**
+- The Copper Spoon's top window row could never be cleaned: the server took it for another floor.
+- The truck stop also laid grime in the three shower rooms. Now it's only the two restrooms.
 
 ## 1. The four inside cleaning jobs
 
@@ -41,12 +52,12 @@ outside at the same business.
 | Business | Swept | Windows |
 |---|---|---|
 | Star Laundry | the clean and soiled sides | 6: south, north and east |
-| Brightwater Linen | the rack aisles and the cross aisle | 5: the east front |
+| Brightwater Linen | the rack aisles, the cross aisle to the van door, and the walk along the docks | 5: the east front |
 | Lakeside Event Rentals | the main aisle and the staging lanes | 9: north, east and south |
 | The Copper Spoon | the main kitchen, storage and dispatch | 9: north and west |
 
-**Where the estimates come from.** Level 11's measured jobs: sweeping 0.67 s a spot, windows about 0.4 s
-a spot for both steps. World already checked these floors and windows.
+**World already checked these floors and windows.** The estimates came from Level 11's older times, 0.67 s for a
+spot of sweeping; a player who never stands still sweeps one in about 0.4 s.
 
 **Kept clear, as World's survey says**
 - Machines, tables, carts, forklifts, the boiler room, the cold rooms and the dock doors.
@@ -66,16 +77,16 @@ section of that shelving come out, and World keeps them in storage (main e32dc5b
 **One job a house, with both tasks:** mow the front lawn, then in the two front beds pull the weeds, rake
 the leaves, plant the flowers and water them. The steps are the ones Maplewood's jobs use.
 
-| | Front lawn (Residential's figures) | Mowing | Gardening | Whole job |
+| Measured | Front lawn (Residential's figures) | Mowing | Gardening | Whole job |
 |---|---|---|---|---|
-| 1 Willow Crescent | 1,285 square studs | 76 to 92 s | 40 to 50 s | about 135 s |
-| 2 Willow Crescent | 884 square studs | 52 to 63 s | 40 to 50 s | about 105 s |
+| 1 Willow Crescent | 1,285 square studs | 30 s | 52 s | 83 s |
+| 2 Willow Crescent | 884 square studs | 21 s | 52 s | 73 s |
 
 - **The front lawn only,** though the whole lot would fit in 5 minutes. The back garden has only about 250
   square studs of grass, in pieces as narrow as 1.9, and the later steps in section 5 need the time. For
   comparison, Maplewood's lawn marker is 824.
-- **Where the times come from:** mowing at 14 to 17 square studs a second, and a garden of this size at 40
-  to 50 s, both timed in Studio.
+- **Where the times come from:** a player who never stands still mows about 42 square studs a second, and the
+  two beds, worked by hand, take 52 s at either house. Both timed in Studio.
 - **The mower keeps off** the beds, porch, walk, driveway, trees and sidewalk by itself: the game never puts
   a mowing mark where something solid stands. To check in Studio: how low house 2's pine hangs.
 - **One marker from Residential:** an invisible part named `FrontLawn` in each house's lot, from the front
@@ -136,8 +147,8 @@ largest body size fits in the narrower stalls, and no door shuts a player in.
 The player needs no car.
 
 **How it plays:** the player takes an order at the order pickup counter, walks out to the customer's
-parked car and loads it into the trunk. Then back for the next: five customers, five orders. The job
-card says what's next: "Order 2 of 5 · Load it into the blue sedan".
+parked car and loads it into the trunk. Then back for the next: five customers and eight boxes, because
+three of the orders are two boxes. The job card says what's next: "Box 2 of 8 · Load it into the blue sedan".
 
 - **The one new piece of work:** the counter and the cars take turns as stops, and the box shows in the
   player's hands only on the way out. Routes with several pickups already do most of this.
@@ -157,8 +168,8 @@ card says what's next: "Order 2 of 5 · Load it into the blue sedan".
   the walkway.
 
 **One effect on Level 11:** Mr. Ortiz's West Lot Cleanup uses the same stalls. With five cars parked
-there it still lays out 59 pieces and needs 51. Its guide now leads to the walkway, because its old point was
-under the red sedan. It's timed again in Gameplay's turn.
+there it lays out about 78 pieces, picked up by hand. Its guide now leads to the walkway, because its old
+point was under the red sedan. Timed again on 2026-12-24: 75.7 s, so its $155 and 115 XP stay.
 
 ## 4. What happens to the older jobs (settled by Julie)
 
@@ -253,13 +264,13 @@ in 5 minutes (300 s). Designed properly after Level 12.
 
 | Level | Adds | 1 Willow Crescent | 2 Willow Crescent |
 |---|---|---|---|
-| 12 | mowing and gardening | 135 s | 105 s |
-| 13 | washing the driveway and front walk, about 50 s | 185 s | 155 s |
-| 14 | painting the back fence, about 45 s | 230 s | 200 s |
-| 15 | cleaning inside, about 90 s, in a furnished home | **320 s: too long** | 290 s: only just |
+| 12 | mowing and gardening (measured) | 83 s | 73 s |
+| 13 | washing the driveway and front walk, about 50 s | 133 s | 123 s |
+| 14 | painting the back fence, about 45 s | 178 s | 168 s |
+| 15 | cleaning inside, about 90 s, in a furnished home | 268 s | 258 s |
 
-- **Level 15's full set won't fit at every house.** House 1 goes over, and so would any house with a front
-  lawn that big. The likely answer is to leave one outside task out of the Level 15 job there.
+- **Level 15's full set now fits at both houses,** because the yards measured quicker than the estimate. House
+  4's lawn is a third bigger than house 1's, so it would be close to the 300 s there.
 - **Every house gets its own time, and so its own pay.** The mowing marks run from 98 at house 6 to 406 at
   house 4, and the washing follows each house's own driveway and walk.
 - **Some lots overlap a little in front** (3 and 4, 4 and 5, 6 and 7, 7 and 8), so those neighbors need one
@@ -318,14 +329,14 @@ unless something takes its place. Any exception goes to Julie. **Not built:** th
 | Department 12 | the job pictures and the look of the new steps on the job card |
 | QA | the end-to-end run of each job, and the call rules at Level 12 |
 
-**Order of work in Studio, once the safety copy is saved:**
+**All done in Studio on 2026-12-24.** The order of work was:
 1. the four inside jobs, which need only the ways in;
 2. the two houses;
 3. the truck stop;
 4. the trunk orders, after the cars are in;
 5. all eight timed and priced by the framework, before the save.
 
-**To look at in Studio, besides the times:**
+**Looked at in Studio, besides the times, and all right:**
 - the marks: grime the right size on the toilets and sinks, and mowing marks off the street and clear of the
   pine;
 - the beds: flowers before the yard job, bare soil during it, flowers after;

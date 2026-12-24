@@ -46,6 +46,16 @@ Windows.NOT_WINDOW = "NotWindow"
 -- this low above the ground (not a basement light).
 Windows.MAX_TOP = 12
 Windows.MIN_MIDDLE = 2
+-- (2026-12-24, The Copper Spoon) How high over the player's feet the pole wipes (WorkController),
+-- and the slack JobService adds before it refuses a mark. Glass is outdoors work at any height the
+-- pole reaches, also when it's a step of a job inside the building.
+Windows.POLE = 13
+Windows.POLE_SLACK = 2
+
+-- Whether a mark this far over the player's feet can be wiped from the ground.
+function Windows.inPole(overFeet: number): boolean
+	return overFeet > -Windows.POLE_SLACK and overFeet < Windows.POLE + Windows.POLE_SLACK
+end
 
 -- Where the player stands to clean a pane: this far out from the glass (tried in order). The far
 -- ones reach over a shop's produce stand or bench with the pole (Config/Jobs WindowCleaning

@@ -52,7 +52,7 @@ return {
 	-- (Wave A, checkpoint 2) measured in Studio 2026-12-22 at full speed, arrival to the reward
 	ProduceStagingSweep = { work = 103.9, min = 45 },
 	HarvestCrossAisleSweep = { work = 139.7, min = 50 },
-	ProduceLotCleanup = { work = 77.2, min = 30 },
+	ProduceLotCleanup = { work = 75.7, min = 30 }, -- (2026-12-24) round the customers' five cars, by hand
 	HarvestLotCleanup = { work = 78.6, min = 30 },
 	SawyerCarParkCleanup = { work = 84.0, min = 30 },
 	SawyerStaffLotCleanup = { work = 89.1, min = 30 },
@@ -92,4 +92,14 @@ return {
 	TownHallDocuments = { work = 91.6, min = 5 },
 	MotorRowParcelRound = { work = 87.4, min = 5 },
 	WestParcelRound = { work = 84.8, min = 5 },
+	-- (Level 12's eight new jobs) measured in Studio 2026-12-24 at 50 to 58 fps, from the building's door or
+	-- the work's place to the reward, a player who never stands still
+	StarLaundrySweep = { work = 91.7, min = 50 },
+	BrightwaterSweep = { work = 71.6, min = 45 },
+	LakesideSweep = { work = 78.4, min = 45 },
+	CopperSpoonSweep = { work = 80.2, min = 45 },
+	WillowYardOne = { work = 82.8, min = 50 },
+	WillowYardTwo = { work = 72.9, min = 45 },
+	TruckStopCleaning = { work = 89.0, min = 50 },
+	CarTrunkOrders = { work = 73.0, min = 45 },
 }

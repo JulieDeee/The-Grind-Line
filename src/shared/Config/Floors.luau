@@ -24,7 +24,12 @@ export type Area = { x0: number, x1: number, z0: number, z1: number }
 -- north, -Z, toward east); `from`: how far up its front the grime starts (0: from the floor; 0.5: from
 -- halfway up). `sign`: where a "Wet floor" sign stands
 -- while the job is on { x, z, the way it faces in degrees from north toward east }.
-export type Fixtures = { under: { string }, names: { [string]: { facing: number, from: number } } }
+-- (`rooms`: the rooms under it that count)
+export type Fixtures = {
+	under: { string },
+	rooms: { [string]: boolean },
+	names: { [string]: { facing: number, from: number } },
+}
 export type Place = {
 	y: number,
 	areas: { Area },
@@ -125,14 +130,19 @@ Floors.BY_JOB = {
 			{ x0 = -333, x1 = -323, z0 = -529, z1 = -524 }, -- the transfer door's landing
 		},
 	},
-	-- Brightwater Linen: the hall's two rack aisles and the cross aisle. The soiled room, the clean
-	-- lanes at the docks, the forklift bay and the pack tables aren't in it.
+	-- Brightwater Linen: the hall's two rack aisles, the cross aisle down to the van door, and the
+	-- walk along the docks, behind the staged lanes (2026-12-24: the aisles alone measured 66 s, under
+	-- the framework's 70). The soiled room, the lanes themselves, the dock levellers, the forklift bay
+	-- and the pack tables aren't in it.
 	BrightwaterSweep = {
 		y = 0.8,
 		areas = {
 			{ x0 = -309, x1 = -282, z0 = -624.6, z1 = -612.4 }, -- the south aisle
 			{ x0 = -309, x1 = -282, z0 = -603.6, z1 = -591.4 }, -- the north aisle
 			{ x0 = -320.6, x1 = -309.3, z0 = -624, z1 = -587.5 }, -- the cross aisle
+			{ x0 = -325.8, x1 = -309.3, z0 = -587.5, z1 = -577.8 }, -- on to the van door
+			{ x0 = -330.8, x1 = -320.6, z0 = -598.6, z1 = -594.4 }, -- between the staged lanes
+			{ x0 = -336.4, x1 = -330.8, z0 = -607.4, z1 = -586 }, -- along the docks
 		},
 		keepOut = {},
 	},
@@ -199,6 +209,8 @@ Floors.BY_JOB = {
 		},
 		fixtures = {
 			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Washrooms" },
+			-- not the three shower rooms behind them, which have a toilet and a sink each
+			rooms = { MenRestroom = true, WomenRestroom = true },
 			-- the whole toilet; a sink's top and the upper half of its cabinet
 			names = {
 				SawyerToilet = { facing = 180, from = 0 },

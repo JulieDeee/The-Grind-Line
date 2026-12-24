@@ -113,8 +113,9 @@ end
 -- (Residential's figure, for the trunk at about (-529, -1123)).
 WorkSites.PINE_CLEAR = 4
 
--- (Level 12) Mr. Ortiz's Car-Trunk Orders: five customers parked in the west lot, five orders on the
--- pickup counter. The cars are tools/westbridge-build/Produce.luau's (customerCars), backed in with
+-- (Level 12) Mr. Ortiz's Car-Trunk Orders: five customers parked in the west lot, eight boxes on the
+-- pickup counter: three of the orders are two boxes (2026-12-24: five trips measured 45 s, under the
+-- framework's 70). `trips` is the car of each box. The cars are tools/westbridge-build/Produce.luau's (customerCars), backed in with
 -- their trunks to the walkway: `x`, `z` is each one's LoadAt, `load` its TrunkAt, `name` its CardName.
 -- The stall at z -469.5 is the accessible one: no car there.
 -- The boxes are stacked on the counter's west end, clear of the crates (x -520 on) and of where Market
@@ -125,9 +126,13 @@ WorkSites.TRUNK_ORDERS = {
 		{ -524.2, 4.25, -480.4 },
 		{ -522.5, 4.25, -480.4 },
 		{ -520.8, 4.25, -480.4 },
-		{ -523.35, 5.3, -480.4 },
-		{ -521.65, 5.3, -480.4 },
+		{ -524.2, 5.3, -480.4 },
+		{ -522.5, 5.3, -480.4 },
+		{ -520.8, 5.3, -480.4 },
+		{ -523.35, 6.35, -480.4 },
+		{ -521.65, 6.35, -480.4 },
 	},
+	trips = { 1, 2, 3, 4, 5, 1, 3, 5 },
 	cars = {
 		{ name = "the green SUV", x = -554.2, z = -478.5, y = 0.8, load = { -557, 3.4, -478.5 } },
 		{ name = "the white sedan", x = -554.2, z = -487.5, y = 0.8, load = { -557, 3.2, -487.5 } },

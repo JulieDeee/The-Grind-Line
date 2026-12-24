@@ -1096,7 +1096,7 @@ local function makeDust(w: Work, index: number, image: string, spread: number, t
 end
 
 -- (Level 12) Toilet paper on a restroom floor: a crumpled ball, a strip of sheets lying in a loose
--- curve, or a roll on its side with a tail.
+-- curve, or a roll on its side with a tail. (Smooth: the fabric material turns white paper dark.)
 local PAPER = Color3.fromRGB(245, 244, 240)
 local function makePaper(w: Work, index: number): Instance
 	local paper = Instance.new("Model")
@@ -1114,7 +1114,7 @@ local function makePaper(w: Work, index: number): Instance
 			Vector3.new(0.36, 0.44, 0.44),
 			at * CFrame.new(0, 0.22, 0),
 			PAPER,
-			Enum.Material.Fabric
+			Enum.Material.SmoothPlastic
 		)
 		roll.Shape = Enum.PartType.Cylinder
 		for _, side in { -1, 1 } do
@@ -1138,7 +1138,7 @@ local function makePaper(w: Work, index: number): Instance
 				* CFrame.new(0, 0.012 + 0.004 * k, 0)
 				* CFrame.Angles(math.rad(random:NextNumber(-3, 3)), 0, math.rad(random:NextNumber(-4, 4))),
 			PAPER,
-			Enum.Material.Fabric
+			Enum.Material.SmoothPlastic
 		)
 		sheets *= CFrame.new(0, 0, -0.17)
 	end

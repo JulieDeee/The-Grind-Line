@@ -151,7 +151,7 @@ export type Step = {
 	smallMarks: boolean?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	-- (Level 12) A "Route" step of orders carried one at a time: its stops take turns, the counter
-	-- then a car, and the job card counts orders, not stops (Util/JobCard.order).
+	-- then a car, and the job card counts boxes, not stops (Util/JobCard.order).
 	-- The box shows in the player's hands only from the counter to the car, on foot, and the cars come
 	-- in a new order each time.
 	orders: boolean?,
@@ -2156,6 +2156,9 @@ for _, id in { "ProduceLotCleanup", "HarvestLotCleanup", "SawyerCarParkCleanup" 
 	Jobs[id].steps[1].cellSize = 3
 end
 Jobs.SawyerStaffLotCleanup.steps[1].cellSize = 2.5 -- the yard stock and the cars leave few open spots
+-- (2026-12-24, timed again round the customers' cars) Each piece is picked up by hand, about one a
+-- second: cleared at walking speed the lot took 30 s, not its 75.
+Jobs.ProduceLotCleanup.steps[1].pace = 1.05
 
 -- F. (Wave A, checkpoint 3, and the rest of Level 11's ready jobs: Julie 2026-12-23, "i want to
 -- finish all level 11 jobs today marking level 11 completed") Mr. Dawson's Travel Center and Mr.
@@ -2529,9 +2532,9 @@ addSteps("TownHallPorticoWash", "WindowCleaning", "TownHallWindows", "Wash the f
 -- I. (Level 12, Julie 2026-12-24: "1. yes", then "lets add some gardening to level 12"; the plan is
 -- docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md) Eight new jobs, each with two or three kinds of
 -- work the game already has. (Julie, 2026-12-24: "go ahead and switch the level 12 jobs on") On, with
--- Calls.LEVEL_12_SETTLED. The pay and XP below are the framework's at the plan's estimates until each
--- is timed in Studio, before the save. One that isn't ready then gets `pending = true` back, and what
--- it replaces keeps ringing (`outgrownBy`).
+-- Calls.LEVEL_12_SETTLED. The pay and XP below are the framework's at each one's time, measured in Studio
+-- on 2026-12-24 (tools/economy/real-times), to the nearest 15 s. One that's ever taken out gets
+-- `pending = true` back, and what it replaces keeps ringing (`outgrownBy`).
 
 -- I1. The four inside cleaning jobs: sweep the floor (its own work area, Config/Floors BY_JOB), then
 -- wash the building's windows from outside (Config/Windows BY_JOB).
@@ -2542,10 +2545,10 @@ Jobs.StarLaundrySweep = commercial("FloorSweeping", {
 	done = "the plant floor and the windows",
 	order = 108,
 	unlockLevel = 12,
-	pay = 220,
-	xp = 165,
-	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
-	estimatedSeconds = 105,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 55, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 90,
 	minSeconds = 50,
 })
 Jobs.BrightwaterSweep = commercial("FloorSweeping", {
@@ -2555,11 +2558,11 @@ Jobs.BrightwaterSweep = commercial("FloorSweeping", {
 	done = "the hall floor and the windows",
 	order = 109,
 	unlockLevel = 12,
-	pay = 220,
-	xp = 165,
-	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
-	estimatedSeconds = 105,
-	minSeconds = 50,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 45, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
 })
 Jobs.LakesideSweep = commercial("FloorSweeping", {
 	id = "LakesideSweep",
@@ -2568,11 +2571,11 @@ Jobs.LakesideSweep = commercial("FloorSweeping", {
 	done = "the warehouse floor and the windows",
 	order = 110,
 	unlockLevel = 12,
-	pay = 220,
-	xp = 165,
-	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
-	estimatedSeconds = 105,
-	minSeconds = 50,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 45, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
 })
 Jobs.CopperSpoonSweep = commercial("FloorSweeping", {
 	id = "CopperSpoonSweep",
@@ -2581,11 +2584,11 @@ Jobs.CopperSpoonSweep = commercial("FloorSweeping", {
 	done = "the kitchen floor and the windows",
 	order = 111,
 	unlockLevel = 12,
-	pay = 250,
-	xp = 185,
-	skills = { Cleaning = 75, PropertyMaintenance = 25, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 50,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 45, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
 })
 -- I2. The two houses' yard care (Julie: "gardening and mowing"; "Yes, use them": Mrs. Chen lives at
 -- 1 Willow Crescent and Ms. Vasquez at 2): mow the front lawn, then weed, rake, plant and water the
@@ -2599,11 +2602,11 @@ Jobs.WillowYardOne = commercial("GroundsMowing", {
 	place = "1 Willow Crescent, Westbridge",
 	order = 112,
 	unlockLevel = 12,
-	pay = 280,
-	xp = 205,
-	skills = { Landscaping = 115, CustomerService = 10 },
-	estimatedSeconds = 135,
-	minSeconds = 60,
+	pay = 190,
+	xp = 150,
+	skills = { Landscaping = 75, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 50,
 })
 Jobs.WillowYardTwo = commercial("GroundsMowing", {
 	id = "WillowYardTwo",
@@ -2613,15 +2616,21 @@ Jobs.WillowYardTwo = commercial("GroundsMowing", {
 	place = "2 Willow Crescent, Westbridge",
 	order = 113,
 	unlockLevel = 12,
-	pay = 220,
-	xp = 165,
-	skills = { Landscaping = 90, CustomerService = 10 },
-	estimatedSeconds = 105,
-	minSeconds = 50,
+	pay = 155,
+	xp = 130,
+	skills = { Landscaping = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 45,
 })
+-- (2026-12-24, timed in Studio) The beds are worked by hand, plant by plant: how many a second. At
+-- walking speed both beds were done in ten seconds, before a player could see the work.
+local BY_HAND = { Weed = 0.95, Leaves = 2, Plant = 1.05, Water = 1.2 }
 for id, beds in { WillowYardOne = "WillowBedsOne", WillowYardTwo = "WillowBedsTwo" } do
 	Jobs[id].steps[1].label = "Mow the front lawn"
 	addSteps(id, "GroundsGardening", beds, "Pull the weeds")
+	for _, step in Jobs[id].steps do
+		step.pace = BY_HAND[step.kind]
+	end
 end
 
 addSteps("StarLaundrySweep", "WindowCleaning", "StarLaundryWindows", "Wash the windows")
@@ -2640,10 +2649,10 @@ Jobs.TruckStopCleaning = commercial("FloorSweeping", {
 	done = "the truck stop",
 	order = 114,
 	unlockLevel = 12,
-	pay = 250,
-	xp = 185,
-	skills = { Cleaning = 100, CustomerService = 10 },
-	estimatedSeconds = 120,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 75, CustomerService = 10 },
+	estimatedSeconds = 90,
 	minSeconds = 50,
 })
 do
@@ -2689,7 +2698,7 @@ end
 Jobs.TravelCenterShopSweep.outgrownBy = "TruckStopCleaning"
 
 -- I4. Car-Trunk Orders (Mr. Ortiz; approved by Julie, 2026-12-24): an order from the pickup
--- counter, out to the customer's parked car and into its trunk, five times (Config/WorkSites
+-- counter, out to the customer's parked car and into its trunk, eight times (Config/WorkSites
 -- TRUNK_ORDERS). Nobody leaves the site, so it isn't a delivery for the 30% limit (its route isn't
 -- "Delivery"), and it's all on foot. It takes the West Lot Cleanup's place (`outgrownBy`).
 Jobs.CarTrunkOrders = {
@@ -2699,10 +2708,10 @@ Jobs.CarTrunkOrders = {
 	done = "the orders",
 	order = 115,
 	unlockLevel = 12,
-	pay = 190,
-	xp = 150,
-	skills = { Logistics = 75, CustomerService = 10 },
-	estimatedSeconds = 90,
+	pay = 155,
+	xp = 130,
+	skills = { Logistics = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
 	minSeconds = 45,
 	completionThreshold = 1,
 	tipFrom = "Time",
@@ -2716,7 +2725,7 @@ Jobs.CarTrunkOrders = {
 			route = "Out",
 			inOrder = true,
 			orders = true,
-			orderSeconds = 22,
+			orderSeconds = 13,
 			stops = {},
 			cellSize = 0,
 			coverage = 0,
@@ -2726,10 +2735,10 @@ Jobs.CarTrunkOrders = {
 		},
 	},
 } :: JobDef
-for _, car in WorkSites.TRUNK_ORDERS.cars do
+for _, car in WorkSites.TRUNK_ORDERS.trips do
 	local stops = Jobs.CarTrunkOrders.steps[1].stops :: { any }
 	table.insert(stops, WorkSites.TRUNK_ORDERS.counter)
-	table.insert(stops, car)
+	table.insert(stops, WorkSites.TRUNK_ORDERS.cars[car])
 end
 Jobs.ProduceLotCleanup.outgrownBy = "CarTrunkOrders"
 

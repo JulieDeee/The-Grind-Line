@@ -64,14 +64,14 @@ function JobCard.delivery(d: Delivery): string
 	return if d.steps > 1 then `Step {d.step} of {d.steps}{DOT}{what}` else what
 end
 
--- (Level 12) Orders taken from a counter to parked cars, one at a time. The step's stops take turns,
--- counter then car, so two stops are one order; `stop` is the next one's name:
---   "Order 2 of 5 · Pick it up at the order counter"
---   "Order 2 of 5 · Load it into the blue sedan"
+-- (Level 12) Orders taken from a counter to parked cars, a box at a time (some orders are two boxes).
+-- The step's stops take turns, counter then car, so two stops are one box; `stop` is the next one's name:
+--   "Box 2 of 8 · Pick it up at the order counter"
+--   "Box 2 of 8 · Load it into the blue sedan"
 function JobCard.order(cleared: number, needed: number, stop: string?): string
-	local orders = math.max(1, needed // 2)
+	local boxes = math.max(1, needed // 2)
 	local loading = cleared % 2 == 1
-	return `Order {math.min(cleared // 2 + 1, orders)} of {orders}{DOT}{if loading
+	return `Box {math.min(cleared // 2 + 1, boxes)} of {boxes}{DOT}{if loading
 		then `Load it into {stop or "the car"}`
 		else `Pick it up at {stop or "the counter"}`}`
 end

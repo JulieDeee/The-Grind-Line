@@ -87,7 +87,8 @@ Grounds.BY_JOB = {
 	ProduceLotCleanup = {
 		{
 			name = "Westbridge Produce west lot",
-			coverage = 0.6,
+			-- 0.6 until five customers' cars took much of the lot (2026-12-24)
+			coverage = 0.8,
 			minSeconds = 30,
 			areas = {
 				-- The walkway first: the guide leads to the first area's middle, and the stalls' middle is

@@ -1691,7 +1691,8 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	local MEASURED = {
 		ProduceStagingSweep = 105, -- 103.9 s
 		HarvestCrossAisleSweep = 135, -- 140.1 and 139.3 s
-		ProduceLotCleanup = 75, -- 77.2 s
+		-- 77.2 s; (2026-12-24) round the customers' cars, each piece by hand, 75.7 s
+		ProduceLotCleanup = 75,
 		HarvestLotCleanup = 75, -- 78.6 s
 		SawyerCarParkCleanup = 90, -- 84.0 s
 		SawyerStaffLotCleanup = 90, -- 89.1 s
@@ -2173,7 +2174,8 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 	end
 end)
 -- (2026-12-24, docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md) Level 12's eight new jobs, each with who
--- calls about it, its estimate and its thank-you family; and the deliveries that move up for them.
+-- calls about it, its time in Studio to the nearest 15 s and its thank-you family; and the deliveries
+-- that move up for them.
 local LEVEL_12_MOVES = {
 	KitchenSupply = true,
 	LinenDelivery = true,
@@ -2183,14 +2185,14 @@ local LEVEL_12_MOVES = {
 	HartwellRestock = true,
 }
 local EIGHT = {
-	StarLaundrySweep = { npc = "Chen", s = 105, family = "Sweeping" },
-	BrightwaterSweep = { npc = "Vasquez", s = 105, family = "Sweeping" },
-	LakesideSweep = { npc = "Parker", s = 105, family = "Sweeping" },
-	CopperSpoonSweep = { npc = "Moretti", s = 120, family = "Sweeping" },
-	WillowYardOne = { npc = "Chen", s = 135, family = "Garden" },
-	WillowYardTwo = { npc = "Vasquez", s = 105, family = "Garden" },
-	TruckStopCleaning = { npc = "Dawson", s = 120, family = "Restrooms" },
-	CarTrunkOrders = { npc = "Ortiz", s = 90, family = "Orders" },
+	StarLaundrySweep = { npc = "Chen", s = 90, family = "Sweeping" }, -- 91.7 s
+	BrightwaterSweep = { npc = "Vasquez", s = 75, family = "Sweeping" }, -- 71.2 and 71.6 s
+	LakesideSweep = { npc = "Parker", s = 75, family = "Sweeping" }, -- 78.4 s
+	CopperSpoonSweep = { npc = "Moretti", s = 75, family = "Sweeping" }, -- 80.2 s
+	WillowYardOne = { npc = "Chen", s = 90, family = "Garden" }, -- 82.8 s
+	WillowYardTwo = { npc = "Vasquez", s = 75, family = "Garden" }, -- 72.9 s
+	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 89.0 s
+	CarTrunkOrders = { npc = "Ortiz", s = 75, family = "Orders" }, -- 73.0 s
 }
 test("Level 12's eight new jobs: on, each priced by the framework", function()
 	local function r5(x: number): number
@@ -2215,6 +2217,8 @@ test("Level 12's eight new jobs: on, each priced by the framework", function()
 		local s = job.estimatedSeconds
 		eq(s, want.s, `{jobId}: {want.s} s`)
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
+		local work = require("../tools/economy/real-times")[jobId].work
+		eq(math.floor(work / 15 + 0.5) * 15, s, `{jobId}: its time is the measured one, {work} s`)
 		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
 		eq(job.xp, r5(70 * (s + 25) / 60 * 1.1), `{jobId}: XP by the framework, one factor`)
@@ -2345,8 +2349,20 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 			end
 		end
 	end
+	-- (2026-12-24) glass is wiped from the ground at any height the pole reaches, by the screen's
+	-- rule and the server's, also in a job inside a building: The Copper Spoon's top row, 8.4 over
+	-- the ground, was refused for ever
+	eq(Windows.inPole(8.4) and Windows.inPole(Windows.POLE), true, "the top of a tall window")
+	eq(Windows.inPole(Windows.POLE + 3) or Windows.inPole(-3), false, "never the next storey's or the cellar's")
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find(`below, above = 0, {Windows.POLE} -- from the feet up`, 1, true) ~= nil, true, "the screen's reach")
 	-- from inside, glass on the far side of its wall counts as far, so the guide leads out to it
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(js:find("then Windows.inPole(spot.Y - (root.Position.Y - 3))", 1, true) ~= nil, true, "the server's reach")
+	-- Brightwater's floor goes on to the van door and along the docks, round the staged lanes
+	local hall = Floors.BY_JOB.BrightwaterSweep.areas
+	eq(Floors.within(hall, -318, -580) and Floors.within(hall, -333.5, -590), true, "Brightwater: the van door, the docks")
+	eq(Floors.within(hall, -326, -590) or Floors.within(hall, -326, -603), false, "Brightwater: no staged lane")
 	eq(js:find("if glass and job.normals[i] and (at - spot):Dot(job.normals[i]) <= 0 then", 1, true) ~= nil, true, "the guide")
 end)
 test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
@@ -2377,6 +2393,13 @@ test("Level 12's yard jobs: the customer's home, its own lawn, then its front be
 		eq(entry ~= nil and entry.address, npc.address, `{jobId}: {npc.displayName}'s`)
 		eq(entry.home, want.home, `{jobId}: their home`)
 		eq(entry.beds, want.beds, `{jobId}: its beds`)
+		-- (2026-12-24) the beds are worked by hand, plant by plant; Maplewood's own beds are as they were
+		for s = 1, #job.steps do
+			eq(job.steps[s].pace ~= nil, s > 1, `{jobId} step {s}: by hand`)
+		end
+	end
+	for _, step in Jobs.GroundsGardening.steps do
+		eq(step.pace, nil, "Maplewood's gardening: unchanged")
 	end
 	eq(WorkSites.PINE_CLEAR, 4, "no mowing within 4 studs of a pine")
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
@@ -2417,6 +2440,14 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 	for name in rooms.fixtures.names do
 		eq(builder:find(`EK.prop(rm, "{name}"`, 1, true) ~= nil, true, `{name}: in the restrooms`)
 	end
+	-- only the two restrooms': the shower rooms behind them have a toilet and a sink each
+	local counted = 0
+	for name in rooms.fixtures.rooms do
+		counted += 1
+		eq(builder:find(`wr.{name}`, 1, true) ~= nil, true, `{name}: a room there`)
+		eq(name:find("Shower", 1, true), nil, `{name}: not a shower room`)
+	end
+	eq(counted, 2, "two restrooms")
 	for _, box in rooms.keepOut do
 		local on = false
 		for _, a in rooms.areas do
@@ -2445,19 +2476,31 @@ test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at
 	eq(step.orders and step.inOrder and step.surface == "Route", true, "stops in order, counted as orders")
 	eq(step.route ~= "Delivery", true, "not a delivery")
 	eq(#orders.cars, 5, "five cars")
-	eq(#orders.boxes, 5, "a box each")
-	eq(#step.stops, 10, "ten stops")
-	local names = {}
+	-- (2026-12-24) three of the orders are two boxes: five trips measured 45 s, eight 73
+	eq(#orders.trips == 8 and #orders.boxes == 8, true, "eight boxes, a trip each")
+	eq(#step.stops, 16, "sixteen stops")
+	local names, loads = {}, {}
+	for _, car in orders.trips do
+		loads[car] = (loads[car] or 0) + 1
+	end
+	for car = 1, 5 do
+		eq(loads[car] == 1 or loads[car] == 2, true, `car {car}: one box or two`)
+	end
+	for a, one in orders.boxes do
+		for b = 1, a - 1 do
+			local two = orders.boxes[b]
+			eq(math.abs(one[1] - two[1]) >= 1.6 or math.abs(one[2] - two[2]) >= 1, true, `boxes {b} and {a}: apart`)
+		end
+	end
 	for k, stop in step.stops do
 		if k % 2 == 1 then
 			eq(stop, orders.counter, `stop {k}: the counter`)
 			eq(stop.load, nil, "nothing's loaded there")
-			eq(JobCard.order(k - 1, 10, stop.name):find(`Order {(k + 1) // 2} of 5`, 1, true), 1, `stop {k}: its order`)
-			eq(JobCard.order(k - 1, 10, stop.name):find("Pick it up at the order counter", 1, true) ~= nil, true, "pick up")
+			eq(JobCard.order(k - 1, 16, stop.name):find(`Box {(k + 1) // 2} of 8`, 1, true), 1, `stop {k}: its box`)
+			eq(JobCard.order(k - 1, 16, stop.name):find("Pick it up at the order counter", 1, true) ~= nil, true, "pick up")
 		else
-			eq(names[stop.name], nil, `{stop.name}: one car`)
-			names[stop.name] = true
-			eq(JobCard.order(k - 1, 10, stop.name):find(`Load it into {stop.name}`, 1, true) ~= nil, true, "load")
+			names[stop.name] = (names[stop.name] or 0) + 1
+			eq(JobCard.order(k - 1, 16, stop.name):find(`Load it into {stop.name}`, 1, true) ~= nil, true, "load")
 			eq(math.abs(stop.load[1] - stop.x) > 1.5 and stop.load[3] == stop.z, true, `{stop.name}: its trunk`)
 		end
 	end
@@ -2483,8 +2526,11 @@ test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at
 		eq(math.abs(car.z + 469.5) > 8, true, `{car.name}: not in the accessible stall`)
 		eq(car.x, -554.2, `{car.name}: loaded from the walkway`)
 	end
-	-- the tip: its own time for five orders, a little over the estimate
-	local target = step.orderSeconds * #orders.cars
+	for n, car in orders.cars do
+		eq(names[car.name], loads[n], `{car.name}: its boxes`)
+	end
+	-- the tip: its own time for eight boxes, a little over the estimate
+	local target = step.orderSeconds * #orders.trips
 	eq(target >= job.estimatedSeconds and target <= job.estimatedSeconds * 1.5, true, "the full tip can be earned")
 	-- on foot, with the box in hand only from the counter to the car
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
@@ -7947,8 +7993,8 @@ test("minimum times: a player who doesn't stop never waits", function()
 	eq(src:find("needed[s] = range.minimum or range.needed", 1, true) ~= nil, true, "what the player may finish with")
 end)
 
--- (Level 12) the car-trunk orders: five orders are ten stops, counter and car in turn -----------
-test("job card: car-trunk orders are counted as orders, and say what to do with this one", function()
+-- (Level 12) the car-trunk orders: five boxes are ten stops, counter and car in turn -------------
+test("job card: car-trunk orders are counted by the box, and say what to do with this one", function()
 	local JobCard = require("../src/shared/Util/JobCard")
 	local cars = { "the blue sedan", "the red SUV", "the white sedan", "the green SUV", "the silver sedan" }
 	for stop = 0, 9 do
@@ -7956,13 +8002,13 @@ test("job card: car-trunk orders are counted as orders, and say what to do with 
 		local car = stop % 2 == 1
 		eq(
 			JobCard.order(stop, 10, if car then cars[n] else "the order counter"),
-			`Order {n} of 5  ·  {if car then `Load it into {cars[n]}` else "Pick it up at the order counter"}`,
+			`Box {n} of 5  ·  {if car then `Load it into {cars[n]}` else "Pick it up at the order counter"}`,
 			`stop {stop + 1}`
 		)
 	end
-	eq(JobCard.order(10, 10, nil):sub(1, 12), "Order 5 of 5", "never a sixth")
-	eq(JobCard.order(1, 2, nil), "Order 1 of 1  ·  Load it into the car", "a stop with no name")
-	eq(JobCard.order(0, 0, nil), "Order 1 of 1  ·  Pick it up at the counter", "before the count arrives")
+	eq(JobCard.order(10, 10, nil):sub(1, 10), "Box 5 of 5", "never a sixth")
+	eq(JobCard.order(1, 2, nil), "Box 1 of 1  ·  Load it into the car", "a stop with no name")
+	eq(JobCard.order(0, 0, nil), "Box 1 of 1  ·  Pick it up at the counter", "before the count arrives")
 	-- the card: "Finishing up…" first, and no clock without a time for the tip
 	local hud = require("@lune/fs").readFile("src/client/Controllers/HudController.luau")
 	local finishing = hud:find('setStatus("Finishing up…")', 1, true) :: number
