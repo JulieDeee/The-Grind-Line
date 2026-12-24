@@ -337,9 +337,9 @@ version. If they aren't in Studio when the phone is, the phone's check waits for
   has tried it. If the tools can't drive two clients, or the prompts don't show, the report says so
   plainly. The single-client check doesn't stand in for it.
 
-## 6. QA's next Play: the new and combined Level 11 jobs, the brooms, the Home plan and the worn clothes
+## 6. QA's next Play: Level 11's 21 newly offered jobs, the two pro tools on sale, the brooms, the Home plan and the worn clothes
 
-This comes after Gameplay's measuring of everything left in Level 11 and Department 12's short turn (Executive Development, after version 122). One Play: nothing saved, no Edit change. Section 0 applies, and so do the realistic conditions: Level 11 and Level 12 saves, the Cruiser with basket and panniers, the customers met, and small, standard and tall bodies.
+This comes after Department 12's current turn and a one-file change by Gameplay, when the IN STUDIO NOW line names QA (Executive Development, after main 667d0b0: Level 11 fully measured, all 55 jobs offered). One Play: nothing saved, no Edit change. Section 0 applies, and so do the realistic conditions: Level 11 and Level 12 saves, the Cruiser with basket and panniers, the customers met, and small, standard and tall bodies.
 
 **Before the Play**
 - Claim the IN STUDIO NOW line.
@@ -349,51 +349,88 @@ This comes after Gameplay's measuring of everything left in Level 11 and Departm
 
 **How to time.** Use game time and real time together: time() and os.clock() must agree, or the reading doesn't count. Gameplay's way gives true job lengths with Studio in the background: the Play camera about 400 studs up, looking straight up, with GetRealPhysicsFPS near 60. That method hides the world's drawing cost, so it is not a frame-rate reading. Check each reward against the job's minSeconds: a reward that lands exactly on the minimum isn't a measurement.
 
-### 6.1 The new and combined Level 11 jobs (Julie's "yes use the plan", 55 jobs)
+### 6.1 Level 11's 21 newly offered jobs (main 667d0b0: all 55 offered, none pending)
 
-Run each end to end, walking and riding as a player would: the call, accept, every step, the reward, the Wallet rows, and the pay and XP at the framework. Record the measured time beside Gameplay's.
+Gameplay's figures were measured at 60 fps, from arrival to the reward, and priced by the framework (gameplay-level11-measured-2026-12-23.md). Every job below gets the call, accept, its marks, finish, the reward and the Wallet row.
 
-| Job | What's combined | Gameplay's figure | Result |
-|---|---|---|---|
-| `TravelCenterShopSweep`, Store and Lounge Sweep | #21, the drivers' lounge, and #23 B's leaves on the drivers' walk as step 2 | about 91 s; 90: $190, 150 | |
-| `MotorRowParcelRound` (Mr. Hayes) | his four bicycle deliveries and Mr. Sawyer's two; Sawyer's boxes collected at his checkout on the way | about 91 s; 90: $190, 160; three packages | |
-| `WestParcelRound` (Mr. Hayes) | as above | about 80 s; 75: $155, 140; three packages | |
-| `TravelCenterLawn`, Corner Lawn Mowing | the lawn takes #23 A's leaves | when measured | |
-| `SpaBaySweep`, Detailing Bays Sweep | the vacuum bays take #27's birch bed | when measured | |
-| `SpaWindows`, Spa Windows | the windows take the detailing bays | when measured | |
-| `TownHallPorticoWash`, Portico and Forecourt Wash | takes Town Hall's windows | when measured | |
-| Town Hall Errands (Mrs. Bennett) | Town Hall Documents with her two deliveries, as a round | when measured | |
-| The last 14 (section 3) | behind the work-area barrier | when measured | |
+**End to end, at least one of each kind.** Time each with time() and os.clock() together, and record it beside Gameplay's figure.
+
+| Kind | Job to play end to end | Gameplay | Pay, XP | Result |
+|---|---|---|---|---|
+| Combined | `TravelCenterShopSweep`, Store and Lounge Sweep (the drivers' walk's leaves as step 2) | 77.1 s | $155, 130 | |
+| Combined | `TravelCenterLawn`, Corner Lawn Mowing (with the corner's leaves) | 113.6 s | $250, 185 | |
+| Combined | `SpaWindows` (with the detailing bays) | 111.7 s | $220, 165 | |
+| Combined | `TownHallPorticoWash` (with Town Hall's windows): **time it once** | 128.9 s, and 149.8 s once; priced for 135 s | $280, 205 | |
+| Combined | `SpaVacuumBayWash` (with the birch bed). The way in is outside, through the staff room's side door and the supplies door, not the reception's bay door | 114.0 s | $250, 185 | |
+| Bicycle round | `MotorRowParcelRound` (Mr. Hayes; Sawyer's boxes on the way) | 87.4 s | $190, 160 | |
+| Bicycle round | `WestParcelRound` (includes Lakeside's 49-stud walk to the bike) | 84.8 s | $190, 160 | |
+| Bicycle round | `TownHallDocuments` (the Community Center's drop and pickup count as one visit) | 91.6 s | $190, 160 | |
+| Closed work area at a dock | `ProduceApronWashNorth` | 102.4 s | $220, 150 | |
+| Closed work area at the Travel Center | `DieselLaneWashD1` | 107.8 s | $220, 150 | |
+| Truck well, washed down its ramp | `JunctionApronWash`: the floor at -3 from the drain to the ramp, then the ramp's upper 12 studs; the ramp's 5-stud foot isn't washed (e3946b8) | 135.9 s | $280, 185 | |
+| Lot cleanup in a closed area | `JunctionTruckCourtCleanup` | 115.5 s | $250, 170 | |
+
+For a closed area, section 3's one-client checks apply. The barrier stands inside the box, and pairs that must never close together don't. The guide trail goes into the area, and the area opens again on finish, quit, time-out and leaving.
+
+**The rest: each starts, marks and can be finished** (no timing):
+- ProduceApronWashSouth, HarvestApronWashNorth, HarvestApronWashSouth, SawyerApronWash;
+- JunctionRearLaneCleanup;
+- DieselLaneWashD2, TruckParkingCleanupA, TruckParkingCleanupB;
+- SpaPayLaneWash.
+
+For each: the call, its marks in the right place (on the ground, not in the air), finish, and the reward at its price.
 
 **For every step worked at a neighbouring place** (the step-place engine, Step `from`):
 - its spots are laid out at that place;
 - its leaves are blown to that place's piles, and the bags are left there;
 - the job holds only its own lock, so another job can still be offered at the neighbouring place. Check by ringing that job right after, and in the two-client check if the tools can drive two clients.
 
+**The gap between tractor and trailer** at the Travel Center, by SleeperRig6 (440, -633) and SleeperRig2. Walk and jump into each gap: can a player get in and then not get out by walking or jumping? If one gets stuck, record where and tell Executive Development (the builder is theirs).
+
 **Retired and pending**
 - Fresh Produce Order and Kitchen Ingredients never ring.
 - A realistic save that still holds those ids loads cleanly: work history, the skills backfill, the phone's last job, contacts and call weights skip ids they don't know, with no warning in the log.
-- Nothing pending is offered, callable or rung (as in section 17).
+- Nothing is pending at Level 11 now. Check that the job board and offersFor list all 55 Level 11 jobs.
 
-**The call simulator on the final Level 11 list**, with Executive Development's figures:
+**The call simulator on main, once Gameplay's Items change is in**, with Executive Development's figures. With 78 jobs open at Level 11, R3 and R12 will probably miss their bars. Report the figures; it doesn't block the save, because the 60-jobs ladder is the fix and Julie decides it.
 - R1: at least 10 of each job type in each 1,000-call profile but P8 and P9.
-- R3: each job type in at least 60% of fifty-call sessions; today's lowest is 64.2%, on 4a22c02.
-- R12: every customer with a job of their own in 9 of 10 sessions, and each customer whose jobs are all of a shared type in at least 1 of 3. The 1-in-3 figure is not lowered to pass. If the five are still under it, tell Gameplay and Executive Development who they are and what call weight fixes it. On 4a22c02 they called in 30.4–33.5% of sessions.
+- R3: each job type in at least 60% of fifty-call sessions; on 4a22c02 the lowest was 64.2%. Gameplay's own count on 667d0b0: 52–62%.
+- R12: every customer with a job of their own in 9 of 10 sessions, and each customer whose jobs are all of a shared type in at least 1 of 3. The 1-in-3 figure is not lowered. On 4a22c02 the five (Jensen, Turner, Young, Quinn, Ellis) called in 30.4–33.5%; Gameplay counts 16–24% on 667d0b0. Name them and the call weight that would fix it for Gameplay and Executive Development.
 - Deliveries stay under Julie's 30% of calls.
 
-### 6.2 The brooms (f9e3569, gameplay/broom-grip, when it's in Studio)
+### 6.2 The brooms and the two pro tools (f9e3569 grip; both on sale at $700, Level 11)
 
-For the standard broom and the Pro Push Broom, on small, standard and tall bodies:
+**The grip.** For the standard broom and the Pro Push Broom, on bodies at 0.8, 1.0 and 1.25:
 - standing, walking and sweeping: both fists close round the handle, the handle runs through the palm with the thumb up it, and no hand is left in the air;
-- the model's "Reach" attribute shows both shares; expect about 0.7–0.94, and at most 1.04 at the ends of a stroke;
-- the plain broom (no mesh) scales the same;
-- the sweep times don't change with the new pose: the head stays inside the circle the sweeping clears (1.7, and 2.3 with the Pro);
-- **the Pro's saving, measured:** the same sweep with each broom, timed as above (the Pro's head is 35% wider). The Pro Litter Picker's saving is measured the same way on an outdoor litter job (a third more reach).
+- the head rests on the floor in front;
+- the model's "Reach" attribute shows both shares, about 0.7–0.94 and at most 1.04 at the ends of a stroke;
+- the broom is built for the body when the job starts, so take the job again at each scale;
+- Gameplay's largest gap from hand to handle was 0.34 studs, the tall body's left hand on the Pro. Check it doesn't show from the normal camera.
 
-**If Executive Development puts either on sale** (they say "Coming soon" until the grip is right and the savings are measured):
-- buy one with test cash: one charge on a double tap, and the Wallet row;
-- "Coming soon" is gone;
-- it's in the hand on its own jobs.
+**The sale.** These are in-game cash purchases on the Studio test save; nobody taps Buy on a Robux item.
+- **Refusals:**
+  - with less than $700, Buy is refused and no money moves;
+  - below Level 11, the sale is refused (set the level below 11 with enough cash).
+- **Buying:** at Level 11 with enough cash, buy the Pro Push Broom and then the Pro Litter Picker. For each:
+  - exactly one $700 charge, even on a double tap;
+  - its Wallet row;
+  - "Coming soon" is gone;
+  - it shows as owned;
+  - Shopping's picture is the uploaded one.
+- **Equipping and using:** equip each, then play one job with it:
+  - the broom on Floor Sweeping (Mr. Collins) or Harvest Aisle Sweep;
+  - the picker on Grounds Cleanup (Mr. Collins) or Harvest Lot Cleanup.
+  The pro tool is in the hand, with its texture, and its reach is the Pro's: the broom's 2.3 against 1.7, the picker's 3.2 against 2.4.
+- **The savings**, if time allows: time one job with the standard tool and one with the Pro. Gameplay's figures:
+
+  | Job | Standard | Pro | Saved |
+  |---|---|---|---|
+  | Floor Sweeping | 39.2 s | 21.4 s | 45% |
+  | Harvest Aisle Sweep | 62.7 s | 47.4 s | 24% |
+  | Grounds Cleanup | 17.8 s | 13.2 s | 26% |
+  | Harvest Lot Cleanup | 75.2 s | 44.2 s | 41% |
+
+  The pay is the same with either tool.
 
 ### 6.3 The Home app's floor plan (Department 12)
 
