@@ -331,6 +331,45 @@ turns has run as planned:
   - **Not covered:** flat A2's bath, toilet and basin (no spots on sheet 31), and the real
     furniture (Interior Design walks that later).
 
+**Residential's answers (2026-12-24), and what QA still has to do.** None of the answers changes a
+wall or a stair.
+- **The camera on the landings:**
+  - Residential keeps the building as it is.
+  - Its reading, not tested: Roblox's camera ignores see-through parts, so on block A's half-landing
+    it can go through the stair window's glass.
+  - **QA:** look again on a phone emulator at a normal frame rate (the run was at 13 to 21 fps),
+    at default zoom. If the jumps are still noticeable, Residential asks Gameplay about a closer
+    camera limit inside the homes.
+- **The WC basin and wardrobe 1:** Residential has proposed two moves to Interior Design, which owns
+  the spots:
+  - the toilet 0.8 towards the back wall, which leaves 2.2 beside it;
+  - A2's chest to lz 20.4–24.0, which leaves 2.4 in front of the wardrobe.
+  - **QA:** walk both with the widest body once Interior Design agrees.
+- **The north row's 155 to 100 draw calls:**
+  - Residential can't prove the cause. The likeliest reason is that the fifth home hides part of the
+    town behind the row. Its 2026-12-19 readings did the same: 103 with the buildings in, 193 with
+    them hidden.
+  - Residential repeats the pair on its next turn. The figure that matters for copying is the
+    district's: 3 more draw calls.
+- **The framing:**
+  - The views stay as fixed measuring views, so the readings stay comparable. They aren't meant as
+    pictures. Since the fronts moved 6 into the courtyard, the townhome views stand only 10 and 14
+    from the walls.
+  - **QA:** frame the houses' views at phone size. Residential gave their positions (camera, then
+    target):
+    - house 1, crescent: (-500, 7, -1104) to (-540, 12, -1092);
+    - house 1, porch: (-522, 7.5, -1082) to (-534, 8, -1092);
+    - house 1, living room: (-537, 7.5, -1097.5) to (-554, 6, -1105);
+    - house 1, hall and stair: (-536.5, 7.5, -1090.5) to (-550, 10, -1094);
+    - house 1, back garden: (-567, 6, -1074) to (-556, 6, -1100);
+    - house 2, crescent: (-500, 7, -1162) to (-540, 12, -1150);
+    - house 3, crescent: (-500, 7, -1196) to (-540, 12, -1208).
+- **Planting:**
+  - The townhomes stay over the 30,000 line: no swap to plants already approved gets them under it.
+    Residential puts this to Julie through Executive Development.
+  - The houses are under the line in the builder (bb7a613: 10,982, and about 26,360 for the
+    cottages), but not in Studio yet. House 3 is re-measured on Residential's next turn.
+
 **R-QA1 and R-QA3, Residential's readings checked by QA (2026-12-24).**
 - **Views: passed.** Every view with homes in it is under 800,000 triangles and 600 draw calls.
   - S0's Market Street view at block A reads 1,060,226 triangles. That's the city behind, with no
