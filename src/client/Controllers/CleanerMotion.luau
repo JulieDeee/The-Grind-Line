@@ -98,14 +98,27 @@ function CleanerMotion.step(
 	room.left, room.right = beside(-1), beside(1)
 	local swing = ToolMotion.offset(ToolMotion.TOOLS.SurfaceCleaner, t)
 	local want = CleanerPose.place(ahead, body, room, swing)
-	-- The ground under it.
-	local under = Workspace:Raycast(
-		(at * CFrame.new(want.x, -feet + STEP, want.z)).Position,
-		Vector3.new(0, -2 * STEP, 0),
-		params
-	)
-	local ground = if under then under.Position.Y - (at.Position.Y - feet) else 0
-	local slope = if under and under.Normal.Y > 0.8 then under.Normal else Vector3.yAxis
+	-- The ground under it. From a kerb or a step down to lower ground, it rests on the edge while its
+	-- near side is still over it.
+	local function groundAt(z: number): (number?, Vector3)
+		local under = Workspace:Raycast(
+			(at * CFrame.new(want.x, -feet + STEP, z)).Position,
+			Vector3.new(0, -2 * STEP, 0),
+			params
+		)
+		if not under then
+			return nil, Vector3.yAxis
+		end
+		return under.Position.Y - (at.Position.Y - feet),
+			if under.Normal.Y > 0.8 then under.Normal else Vector3.yAxis
+	end
+	local depth = r * math.cos(want.tilt)
+	local below, slope = groundAt(want.z)
+	local near, nearSlope = groundAt(want.z + depth)
+	local ground = below or 0
+	if near and near + rise * depth - ground > LOW then
+		ground, slope = near + rise * depth, nearSlope
+	end
 
 	-- It gives way to a wall at once, and eases back out.
 	local s = state or { x = want.x, z = want.z, tilt = want.tilt, ground = ground }
