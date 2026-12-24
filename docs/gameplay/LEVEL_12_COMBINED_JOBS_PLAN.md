@@ -51,6 +51,9 @@ a spot for both steps. World already checked these floors and windows.
 - The places where deliveries put their boxes: The Copper Spoon's receiving room and Star Laundry's
   garment rail. A sweep never puts dust there, so both jobs can run at once.
 
+**The calls, checked 2026-12-24** with the eight on: about 250 sessions of 50 calls. All 64 jobs rang, Westbridge
+had 70% of the calls, and no job rang more than about 4 times in a session.
+
 **The ways in** (World's marks, main 5340e47): the front doors at Star Laundry, Brightwater Linen and Lakeside,
 and The Copper Spoon's staff entrance. At Brightwater the linen counter's shelving stood across the only door
 to the hall. Julie, 2026-12-24: "front doors. remove what you need to make it work". So one waiting chair and a

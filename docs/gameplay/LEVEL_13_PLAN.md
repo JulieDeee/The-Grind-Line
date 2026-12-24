@@ -4,7 +4,8 @@
 and checked. It turns Executive Development's draft of the same day into a job list.
 
 **In short**
-- **65 jobs to choose from** at Level 13, against 64 at Level 12. 16 of them are deliveries, the same as today.
+- **65 jobs to choose from** at Level 13, against 64 at Level 12. 16 of them are deliveries: a quarter,
+  under the 30% limit.
 - **One inside job and one outside job a business.** The separate sweep, window, litter, leaf and washing jobs
   join up. That's 32 new jobs in place of 35 older ones, and the older ones still ring at Levels 11 and 12.
 - **Nobody loses work.** Every customer keeps at least one job, and Ms. Tran and Mrs. Ingram join.
@@ -143,15 +144,18 @@ lawns), the Academy's upstairs, warehouse and yard, and the dealers' yards and a
 | The outside jobs "keep the leaves or the mowing" | Leaves alone are over in 10 to 30 seconds, well under the shortest job allowed, 70. So each outside job also takes the dock wash. |
 | Nothing about who gets the calls | Westbridge's 70% share of calls is written for Levels 11 and 12 only. Level 13 needs its own (question 1). |
 | Nothing about Maplewood | Fence Painting and Grounds Mowing drop out of the five-level window, which leaves four Maplewood jobs. **The Pro Paintbrush then has no job until Level 14's fences** (question 2). |
+| Nothing about jobs that are replaced twice | The game checks only one step up. The store sweep stops for Level 12's truck stop job; once that job stops too, the sweep would start ringing again. The rule has to follow the chain. A test blocks this today, so nothing is wrong at Levels 11 and 12. |
 | "Old saves kept safe" | A Level 12 player's extra XP is already being saved up. Without a rule, 4,000 of it lifts them to Level 13 the moment it opens (question 3). |
 | Ms. Tran and Mrs. Ingram | Julie has approved both and their portraits are uploaded, but neither is in the game's customer list yet. Their records go in with their first jobs. |
 
 ## 6. Questions for Julie
 
 1. **How should calls split between Westbridge and Maplewood at Level 13?** Maplewood is down to four jobs.
-   I recommend 85% Westbridge. Section 7 has the comparison.
+   I recommend 85% Westbridge. At today's 70%, the same Maplewood job would ring 8 times in 50 calls instead of 4
+   (section 7).
 2. **Should Fence Painting keep ringing at Level 13?** I recommend yes, for that one level, so the Pro Paintbrush
-   always has work. That makes 66 jobs. It would be an exception to the five-level rule.
+   always has work and Maplewood repeats less. That makes 66 jobs. It would be an exception to the five-level
+   rule.
 3. **What happens to XP saved up at Level 12?** I recommend the rule Level 11 had: it counts toward the next
    level, up to the full 4,000, and anything over that is set aside. A player with enough would start at
    Level 13 with nothing toward Level 14.
@@ -163,7 +167,21 @@ has just moved both to Level 13.
 
 ## 7. What the call check says
 
-RESULTS_GO_HERE
+The game's own call picker, run on stand-ins for the 32 new jobs: about 260 sessions of 50 calls each, every call
+accepted. All the jobs on the list rang.
+
+| | Westbridge's share | The most often one job rang in 50 calls | Different jobs in a session |
+|---|---|---|---|
+| Level 12, today's rule (70%) | 70% | 4 times, a Maplewood job | 37 |
+| Level 13 at 70% | 70% | 8 times, a Maplewood job | 36 |
+| **Level 13 at 85%** | 85% | 4 times, a Maplewood job | 40 |
+| **Level 13 at 85%, with Fence Painting** | 85% | 3 times | 41 |
+| Level 13 with no rule | 97% | twice | 42 |
+
+- **70% is too much for four jobs:** the same Maplewood job would ring twice as often as today.
+- **With no rule, Maplewood nearly goes quiet:** one or two of its calls in a session.
+- **85% with Fence Painting repeats least** while Maplewood still rings about once in seven calls.
+- A session of 50 calls takes about 3 hours, rides included, against 2 hours 40 minutes at Level 12.
 
 ## 8. Tools and the bike
 
@@ -181,9 +199,9 @@ work starts I propose a plain name, the time each saves and its picture.
 | Who | What |
 |---|---|
 | Julie | the four questions above; the new items' pictures |
-| Gameplay | the level cap and the saved-XP rule; the 32 jobs; Ms. Tran's and Mrs. Ingram's records; the cargo on the Road Bike; timing and pricing |
+| Gameplay | the level cap and the saved-XP rule; the rule for jobs replaced twice; the 32 jobs; Ms. Tran's and Mrs. Ingram's records; the cargo on the Road Bike; timing and pricing |
 | World | ways in at the five dealers and the Academy where they have none; the records room's floor; Ms. Tran's lawn and path areas |
-| Transportation & Logistics | the barrier at the four new aprons and the van court; a fourth car for the Auto Spa's and Collision & Recovery's details, which have only 3; the Road Bike's speed and pictures |
+| Transportation & Logistics | the barrier at the three new dock aprons and The Copper Spoon's van court; a fourth car for the Auto Spa's and Collision & Recovery's details, which have only 3; the Road Bike's speed and pictures |
 | Residential | the driveways and walks at houses 1 and 2, as built |
 | Department 12 | Level 13 on the phone: the level screen, the job pictures and the new shop items |
 | QA | every new job end to end, the call rules at Level 13, and an old save at Level 12 moving on |
