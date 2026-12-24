@@ -9,7 +9,12 @@
 -- both floors open to players: an inside stair, hard floors to sweep on each floor, the windows as
 -- before (the ground storey by pole, the upper by ladder later), the shared lot, the trees and the
 -- green kept, at most 16 lights a building and none casting shadows.
--- Planning only: nothing in the game reads this, and nothing is built.
+-- Julie approved the offices on 2026-12-24 ("i approve the office buildings"). The sheets were then
+-- brought in line with the builder (tools/westbridge-build/OfficePark.luau): the whole site 5
+-- further north (Commerce Way was built 32 wide, its north sidewalk at z -791 to -786), the floors
+-- at 0.8 and 13.2 (level with the sidewalks), the stair in 22 risers of 0.564 (the shared Stairs
+-- builder allows 0.6 at most).
+-- Planning only: nothing in the game reads this.
 --   lune run tools/westbridge-plan/office-park
 -- Writes docs/world/westbridge/36-office-park-plan.svg, 37-office-park-concept.svg and
 -- 41-office-park-floor-plans.svg. Coordinates are studs, as in the greybox
@@ -45,7 +50,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Streets (the greybox's and what's built): Commerce Way's north sidewalk and Market Street's south
 -- sidewalk, the Loop (east)'s asphalt (CommercePark.luau's LOOP_E, x 572 to 594)
-local COMMERCE = { walk = { -786, -781 }, road = { -781, -759 } }
+local COMMERCE = { walk = { -791, -786 }, road = { -786, -754 }, south = { -754, -749 } } -- as built, 32 wide
 local MARKET = { road = { -1051, -1029 }, walk = { -1029, -1024 } }
 local LOOP = { 572, 594 }
 local LOOP_WALK = { 566, 572 } -- new: a 6-wide sidewalk on the Loop's west side, as ask A's strip
@@ -59,8 +64,8 @@ local OFFICES = {
 	{ name = "B", x0 = 495, x1 = 565, side = 1, accent = "#8f6a3f" }, -- u runs east from x 495
 }
 local GAP = { 480, 495 }
-local ZFRONT, ZBACK = -800, -850 -- the Commerce Way face (south) and the lot face (north)
-local H = { floor1 = 0.6, floor2 = 13, coping = 26, glass1 = { 1, 10 }, glass2 = { 15, 23 }, landing = 6.8 }
+local ZFRONT, ZBACK = -805, -855 -- the Commerce Way face (south) and the lot face (north)
+local H = { floor1 = 0.8, floor2 = 13.2, coping = 26, glass1 = { 1, 10 }, glass2 = { 15, 23 }, landing = 7.0 }
 local BAY = 5 -- piers every 5: 14 bays on the long faces, 10 on the ends
 local function ox(o, u) return if o.side == -1 then o.x1 - u else o.x0 + u end
 local function oz(v) return ZFRONT - v end
@@ -71,33 +76,33 @@ end
 local SECTION_U = 27 -- sheet 36's section: through office A's upper flight
 
 -- Walks round every face (also the standing for a ladder or a lift, at least 6 wide)
-local FRONT_WALK = { -800, -794 } -- z
-local LAWN = { -794, -786 } -- the front lawn to Commerce Way's sidewalk
-local BACK_WALK = { -858, -850 } -- z, the entrances' side
+local FRONT_WALK = { -805, -799 } -- z
+local LAWN = { -799, -791 } -- the front lawn to Commerce Way's sidewalk
+local BACK_WALK = { -863, -855 } -- z, the entrances' side
 local WEST_WALK = { 404, 410 } -- x
 local LAWN_PATH = { 485.5, 489.5 } -- x: Commerce Way's sidewalk to the walk between the offices
 
--- The lot: as drawn on 2026-12-22, moved 15 north for the deeper offices. Rows of 9 x 15 stalls
+-- The lot: as drawn on 2026-12-22, moved 15 north for the deeper offices and 5 more with them. Rows of 9 x 15 stalls
 -- either side of 13-wide aisles, an island with trees between the two halves, a drive at each end; a
 -- marked walkway across it to the walk between the offices
-local LOT = { x0 = 410, x1 = 566, z0 = -952, z1 = -858 }
+local LOT = { x0 = 410, x1 = 566, z0 = -957, z1 = -863 }
 local DRIVE_W, DRIVE_E = { 410, 423 }, { 553, 566 }
-local ROWS = { { -873, -858 }, { -901, -886 }, { -924, -909 }, { -952, -937 } } -- A, B, C, D (z)
-local AISLES = { { -886, -873 }, { -937, -924 } }
-local ISLAND = { -909, -901 }
+local ROWS = { { -878, -863 }, { -906, -891 }, { -929, -914 }, { -957, -942 } } -- A, B, C, D (z)
+local AISLES = { { -891, -878 }, { -942, -929 } }
+local ISLAND = { -914, -906 }
 local STALL0, STALLW, STALLS = 423, 9, 13 -- 13 a row from x 423; the 8th is the walkway
 local WALKWAY = 8
 local ROW_END = { 540, 553 } -- each row's planted end island
 local ACCESSIBLE = { 7, 9 } -- in row A, either side of the walkway
 -- The green between the lot and Market Street, its walk, the trees (the same 17)
-local GREEN = { x0 = 404, x1 = 566, z0 = -1024, z1 = -952 }
+local GREEN = { x0 = 404, x1 = 566, z0 = -1024, z1 = -957 }
 local TREES = {
-	front = { { 418, -790 }, { 460, -790 }, { 515, -790 }, { 558, -790 } },
-	island = { { 436, -905 }, { 458, -905 }, { 478, -905 }, { 503, -905 }, { 525, -905 } },
-	rowEnds = { { 546.5, -865.5 }, { 546.5, -893.5 }, { 546.5, -916.5 }, { 546.5, -944.5 } },
+	front = { { 418, -795 }, { 460, -795 }, { 515, -795 }, { 558, -795 } },
+	island = { { 436, -910 }, { 458, -910 }, { 478, -910 }, { 503, -910 }, { 525, -910 } },
+	rowEnds = { { 546.5, -870.5 }, { 546.5, -898.5 }, { 546.5, -921.5 }, { 546.5, -949.5 } },
 	green = { { 440, -982 }, { 470, -1004 }, { 520, -990 }, { 550, -1008 } },
 }
-local LAMPS = { { 427, -905 }, { 447, -905 }, { 514, -905 }, { 549, -905 }, { 455, -856 }, { 520, -856 } }
+local LAMPS = { { 427, -910 }, { 447, -910 }, { 514, -910 }, { 549, -910 }, { 455, -861 }, { 520, -861 } }
 
 -- the elevation looks south from the lot, so east is on the left
 local function MX(x) return 400 + 572 - x end
@@ -108,12 +113,12 @@ local function stallX(i) return STALL0 + (i - 1) * STALLW end
 -- Inside (office A's terms; office B is its mirror image)
 ----------------------------------------------------------------------------------------------------
 -- The stair: a half-landing stair. The lower flight climbs from the ground corridor to a landing
--- across the stair's whole width at 6.8; the upper flight climbs back beside it to the upper
--- corridor. 10 steps a flight, 0.62 high and 1.16 deep, as the Academy's (0.625), which an R15
--- player walks up without jumping.
+-- across the stair's whole width at 7.0; the upper flight climbs back beside it to the upper
+-- corridor. 11 steps a flight, 0.564 high and 1.16 deep (drawn first as 10 of 0.62, the Academy's
+-- 0.625; the shared Stairs builder allows 0.6 at most).
 local STAIR = {
 	u0 = 15.4, u1 = 30.6, mid = { 22.8, 23.2 }, foot = 30.8, top = 42.4, back = 49.4,
-	risers = 10, rise = 0.62, going = 1.16,
+	risers = 11, rise = (13.2 - 0.8) / 22, going = 1.16,
 }
 -- the walls are 0.6 outside, 0.4 inside (0.2 between the restrooms); rooms are inside sizes.
 -- Agreed with Interior Design (2026-12-24): corridors 6; main aisles 6; 4 everywhere else a player
@@ -132,7 +137,7 @@ local GROUND = {
 		{ "Restroom", 40.7, 30.8, 50.2, 49.4, C.fWet, "tiles" },
 		{ "Break room", 50.6, 30.8, 69.4, 49.4, C.fWet, "tiles" },
 	},
-	-- the cleaning store: under the landing and the upper flight (6.2 high or more)
+	-- the cleaning store: under the landing and the upper flight (5.8 high or more)
 	store = { { STAIR.u0, STAIR.top, STAIR.u1, STAIR.back }, { STAIR.mid[2], STAIR.foot, STAIR.u1, STAIR.top } },
 	walls = {
 		-- the open office's glass partition to the corridor, two 6-wide openings
@@ -359,7 +364,7 @@ end
 -- Sheet 36: the plan and the section
 ----------------------------------------------------------------------------------------------------
 local function plan(s, ox_, oy_, k)
-	local x0, z0, x1, z1 = 392, -1052, 600, -754
+	local x0, z0, x1, z1 = 392, -1052, 600, -749
 	local v = view(s, ox_, oy_, x0, z0, k, false)
 	v.rect(x0, z0, x1, z1, C.ground)
 	-- streets
@@ -369,7 +374,7 @@ local function plan(s, ox_, oy_, k)
 	v.rect(x0, COMMERCE.road[1], x1, z1, C.asphalt)
 	v.label(470, (COMMERCE.road[1] + z1) / 2, "Commerce Way", 11, 'fill="#ffffff" stroke="' .. C.asphalt .. '"')
 	v.rect(x0, COMMERCE.walk[1], LOOP[1], COMMERCE.walk[2], C.walk)
-	v.rect(x0, -759, x1, z1, C.walk)
+	v.rect(x0, COMMERCE.south[1], x1, COMMERCE.south[2], C.walk)
 	v.rect(LOOP[1], MARKET.road[2], LOOP[2], COMMERCE.road[1], C.asphalt)
 	v.label((LOOP[1] + LOOP[2]) / 2, -960, "Westbridge Loop", 11, 'fill="#ffffff" stroke="' .. C.asphalt .. '" transform="rotate(-90 ' .. f1(v.px((LOOP[1] + LOOP[2]) / 2)) .. " " .. f1(v.py(-960)) .. ')"')
 	v.rect(LOOP_WALK[1], MARKET.walk[2], LOOP_WALK[2], COMMERCE.walk[1], C.walk, 'stroke="' .. C.reach .. '" stroke-width="1.2" stroke-dasharray="5 3"')
@@ -466,10 +471,10 @@ local function plan(s, ox_, oy_, k)
 
 	-- labels and dimensions
 	v.label(470, -1012, "the green: kept, with its 4 trees", 10, 'fill="#ffffff" stroke="#3d5f2c"')
-	v.dim(LOT.x0, LOT.z0 - 4, LOT.x1, LOT.z0 - 4, "the lot: 48 spaces (2 accessible), moved 15 north", 10, { 0, -2.2 })
+	v.dim(LOT.x0, LOT.z0 - 4, LOT.x1, LOT.z0 - 4, "the lot: 48 spaces (2 accessible), moved 20 north", 10, { 0, -2.2 })
 	v.label((LOOP_WALK[1] + LOOP_WALK[2]) / 2, -1000, "new sidewalk", 8, 'fill="' .. C.reach .. '" font-weight="700" transform="rotate(-90 ' .. f1(v.px((LOOP_WALK[1] + LOOP_WALK[2]) / 2)) .. " " .. f1(v.py(-1000)) .. ')"')
 	v.label(440, (LAWN[1] + LAWN[2]) / 2, "front lawn: 4 trees", 8, 'fill="#ffffff" stroke="#3d5f2c"')
-	v.label((GAP[1] + GAP[2]) / 2, -825, "walk 15", 8, 'fill="#ffffff" stroke="#6b5a3a" transform="rotate(-90 ' .. f1(v.px((GAP[1] + GAP[2]) / 2)) .. " " .. f1(v.py(-825)) .. ')"')
+	v.label((GAP[1] + GAP[2]) / 2, -830, "walk 15", 8, 'fill="#ffffff" stroke="#6b5a3a" transform="rotate(-90 ' .. f1(v.px((GAP[1] + GAP[2]) / 2)) .. " " .. f1(v.py(-830)) .. ')"')
 	-- north arrow, scale bar
 	s.add(string.format('<g transform="translate(%s,%s)"><circle r="22" cy="2" fill="#ffffff" fill-opacity="0.85"/><polygon points="0,-16 7,5 0,0 -7,5" fill="#222"/><text y="18" font-size="12" font-weight="700" text-anchor="middle">N</text></g>', f1(v.px(x1) - 22), f1(v.py(z0) + 46)))
 	s.add(string.format('<g transform="translate(%s,%s)"><rect x="-6" y="-18" width="%s" height="30" fill="#ffffff" fill-opacity="0.85" rx="4"/><rect width="%s" height="6" fill="#fff" stroke="#222"/><rect width="%s" height="6" fill="#222"/><text x="%s" y="-4" font-size="11" text-anchor="end">20 studs</text></g>', f1(v.px(x0) + 12), f1(v.py(z1) - 16), f1(20 * k + 12), f1(20 * k), f1(10 * k), f1(20 * k)))
@@ -526,7 +531,7 @@ end
 -- The section through office A's upper flight (u 27), looking east: the lot's row A to Commerce Way's
 -- sidewalk. Drawn with z running left (north) to right (south).
 local function section(s, ox_, oy_, k)
-	local z0, z1 = -876, -782
+	local z0, z1 = -881, -787
 	local v = view(s, ox_, oy_, z0, 0, k, true)
 	local function Z(vv) return ZFRONT - vv end
 	v.rect(z0, 0, z1, 32, C.sky)
@@ -548,13 +553,13 @@ local function section(s, ox_, oy_, k)
 	v.rect(Z(24) + 0.01, H.floor2, Z(24.4) - 0.01, H.floor2 + 8, "#f6f3ec")
 	v.rect(Z(30.4), H.floor1, Z(30.8), H.floor2 - 0.6, C.wall)
 	-- the stair: the store under the landing and the upper flight, the landing, the upper flight (cut)
-	v.poly({ { Z(30.8), H.floor1 }, { Z(30.8), H.floor2 - 0.6 }, { Z(STAIR.top), H.landing - 0.6 }, { Z(STAIR.back), H.landing - 0.6 }, { Z(STAIR.back), H.floor1 } }, C.fStore)
+	v.poly({ { Z(30.8), H.floor1 }, { Z(30.8), H.floor2 - 0.6 }, { Z(STAIR.top), H.landing - 0.4 }, { Z(STAIR.back), H.landing - 0.4 }, { Z(STAIR.back), H.floor1 } }, C.fStore)
 	v.label(Z(40.5), 3.6, "cleaning store", 8, 'fill="' .. C.grey .. '"')
-	v.rect(Z(STAIR.top), H.landing - 0.6, Z(STAIR.back), H.landing, C.fOak, 'stroke="#8a6a3a" stroke-width="0.8"')
+	v.rect(Z(STAIR.top), H.landing - 0.4, Z(STAIR.back), H.landing, C.fOak, 'stroke="#8a6a3a" stroke-width="0.8"')
 	local pts = {}
 	for _, p in flightProfile() do table.insert(pts, { Z(p[1]), p[2] }) end
 	table.insert(pts, { Z(30.8), H.floor2 - 0.6 })
-	table.insert(pts, { Z(STAIR.top), H.landing - 0.6 })
+	table.insert(pts, { Z(STAIR.top), H.landing - 0.4 })
 	v.poly(pts, C.fOak, 'stroke="#8a6a3a" stroke-width="0.8"')
 	-- its glass guard, 3.5 above the pitch
 	v.poly({ { Z(STAIR.top), H.landing + 3.5 }, { Z(30.8), H.floor2 + 3.5 }, { Z(30.8), H.floor2 }, { Z(STAIR.top), H.landing } }, C.glassWall, 'fill-opacity="0.45"')
@@ -574,7 +579,7 @@ local function section(s, ox_, oy_, k)
 	-- walk at the upper glass (two bays from the entrance, so no canopy is in the way)
 	sweeper(v, Z(12), H.floor1, 1)
 	sweeper(v, Z(14), H.floor2, 1)
-	sweeper(v, Z(36.6), H.landing + 0.62 * 5, -1)
+	sweeper(v, Z(36.6), H.landing + STAIR.rise * 5, -1)
 	person(v, ZFRONT + 1.6, 0.32, 9.6, -1)
 	local foot, top = ZBACK - 5, ZBACK - 0.3
 	for _, dz in { 0, 1.0 } do v.line({ { foot + dz, 0.32 }, { top + dz * 0.2, 23.5 } }, "#9a9a9a", 2) end
@@ -586,24 +591,24 @@ local function section(s, ox_, oy_, k)
 	person(v, fz - 0.9, 13, 21.5, 1)
 	-- dimensions, on the lot side
 	local function hdim(y0, y1, str)
-		local z = -872
+		local z = -877
 		v.line({ { z, y0 }, { z, y1 } }, C.reach, 1.4)
 		for _, y in { y0, y1 } do v.line({ { z - 0.6, y }, { BACK_WALK[1] - 0.5, y } }, C.reach, 0.8, 'stroke-dasharray="3 3" stroke-opacity="0.7"') end
 		s.text(v.px(z) + 6, v.py((y0 + y1) / 2) + 4, str, 10, 'fill="' .. C.reach .. '" font-weight="700"')
 	end
 	hdim(H.glass1[1], H.glass1[2], "ground glass 1–10: the pole, from the walk")
 	hdim(H.glass2[1], H.glass2[2], "upper glass 15–23: from a ladder")
-	v.dim(ZBACK, 28.5, ZFRONT, 28.5, "50 deep · 26 high to the coping · floors at 0.6 and 13", 9, { 0, 1.2 })
+	v.dim(ZBACK, 28.5, ZFRONT, 28.5, "50 deep · 26 high to the coping · floors at 0.8 and 13.2", 9, { 0, 1.2 })
 	v.label((BACK_WALK[1] + BACK_WALK[2]) / 2, -2.6, "back walk 8", 9, 'fill="' .. C.grey .. '"')
 	v.label((FRONT_WALK[1] + FRONT_WALK[2]) / 2, -2.6, "front walk 6", 9, 'fill="' .. C.grey .. '"')
 	v.label((LAWN[1] + LAWN[2]) / 2, -2.6, "lawn", 9, 'fill="' .. C.grey .. '"')
 	v.label((ROWS[1][1] + ROWS[1][2]) / 2 - 3, -2.6, "the lot", 9, 'fill="' .. C.grey .. '"')
-	v.label(-862, 30.4, "north (the lot)", 9, 'fill="' .. C.grey .. '"')
-	v.label(-790, 30.4, "south (Commerce Way)", 9, 'fill="' .. C.grey .. '"')
+	v.label(-867, 30.4, "north (the lot)", 9, 'fill="' .. C.grey .. '"')
+	v.label(-795, 30.4, "south (Commerce Way)", 9, 'fill="' .. C.grey .. '"')
 end
 
-local s = sheet(1640, 1200, "36 · The offices on site 23: the plan (for your approval)",
-	"Redrawn 2026-12-24 as Julie suggested: two larger two-storey offices round the same shared lot, both floors open to players for cleaning jobs. World Development's drawing; nothing is built.")
+local s = sheet(1640, 1200, "36 · The offices on site 23: the plan (approved 2026-12-24)",
+	"Two larger two-storey offices round the same shared lot, both floors open to players for cleaning jobs. Approved by Julie; drawn as the builder places them (5 further north, floors at 0.8 and 13.2). Not built yet.")
 panel(s, 24, 72, 790, 1112, "The plan")
 local cars = plan(s, 40, 108, 3.55)
 panel(s, 830, 72, 786, 430, "Section through office A's stair, looking east")
@@ -611,7 +616,7 @@ section(s, 846, 446, 8.0)
 panel(s, 830, 518, 786, 666, "What each office has")
 s.lines(846, 562, {
 	"#Two offices, both floors open to players (Julie, 2026-12-24)",
-	"• Each 70 × 50 (was 45 × 35), two storeys, floors at 0.6 and 13, 26 high to the coping; mirror images",
+	"• Each 70 × 50 (was 45 × 35), two storeys, floors at 0.8 and 13.2, 26 high to the coping; mirror images",
 	"  either side of a 15-wide walk. They take the room the third office freed, and 15 more in depth.",
 	string.format("• About %d square studs of hard floor to sweep downstairs and %d upstairs (sheet 41).", math.floor(area(GROUND.rooms) / 10 + 0.5) * 10, math.floor(area(UPPER.rooms) / 10 + 0.5) * 10),
 	"• Ground: lobby, open office, corridor, break room, two restrooms, a cleaning store under the stair.",
@@ -624,10 +629,10 @@ s.lines(846, 562, {
 	"  15, the west walk 6, the Loop's new sidewalk on the east. T&L's 12 × 12 lift stands still fit.",
 	"• A roof hatch with a fixed ladder in each copy and supply room.",
 	"#The parking lot, the trees and the green: kept",
-	string.format("• The same 48 spaces, 2 accessible by the walkway (drawn with %d cars), moved 15 north.", cars),
+	string.format("• The same 48 spaces, 2 accessible by the walkway (drawn with %d cars), moved 20 north.", cars),
 	"• In from Market Street (through the green) and from the Loop; 6 lot lamps, no shadows.",
 	"• The same 17 library trees: 5 on the island, 4 at the rows' ends, 4 on the front lawn, 4 on the green.",
-	"• The green keeps 72 of its 87 depth, its walk and its 4 trees.",
+	"• The green keeps 67 of its 87 depth, its walk and its 4 trees.",
 	"#Inside: walking room agreed with Interior Design; 16 lights a building, none casting shadows",
 	"#Gameplay places the task spots; T&L the equipment; Interior Design furnishes.",
 }, 12, 20, 'fill="' .. C.ink .. '"')
@@ -719,7 +724,7 @@ local function proj(x, y, z) return (-x - z) * R2, y * CP + (z - x) * R2 * SP en
 local function depth(x, y, z) return (z - x) * R2 * CP - y * SP end
 
 local function axon(s, ox_, oy_, w, h)
-	local REGION = { x0 = 398, x1 = 596, z0 = -962, z1 = -768 }
+	local REGION = { x0 = 398, x1 = 596, z0 = -967, z1 = -768 }
 	local sx0, sx1, sy0, sy1 = math.huge, -math.huge, math.huge, -math.huge
 	for _, c in { { REGION.x0, REGION.z0 }, { REGION.x1, REGION.z0 }, { REGION.x1, REGION.z1 }, { REGION.x0, REGION.z1 } } do
 		for _, y in { 0, 30 } do
@@ -938,10 +943,10 @@ local function axon(s, ox_, oy_, w, h)
 		local a, b = pt(x, y, z)
 		s.add(string.format('<text x="%s" y="%s" font-size="%s" text-anchor="middle" font-weight="700" fill="#ffffff" stroke="#333" stroke-width="3" paint-order="stroke">%s</text>', f1(a), f1(b), tostring(size or 13), esc(str)))
 	end
-	for _, o in OFFICES do tag((o.x0 + o.x1) / 2, H.coping + 4, -825, "Office " .. o.name) end
+	for _, o in OFFICES do tag((o.x0 + o.x1) / 2, H.coping + 4, -830, "Office " .. o.name) end
 	tag(600, 0.3, -768, "Commerce Way", 12)
 	tag(583, 0.3, -935, "Westbridge Loop", 12)
-	tag(470, 0.4, -958, "the green", 12)
+	tag(470, 0.4, -963, "the green", 12)
 	s.add("</g>")
 end
 
@@ -967,8 +972,8 @@ local function bay(s, ox_, oy_, k)
 	s.text(v.px(-2), oy_ + 22, "Two bays: stone piers 5 apart, the glass in two panes", 11, 'fill="' .. C.grey .. '"')
 end
 
-local s2 = sheet(1640, 1520, "37 · The offices on site 23: the concept (for your approval)",
-	"From above the lot, and the lot side: two two-storey offices in light stone with dark bronze frames and blue-grey glass, each with its own colour at the door. World Development's drawing; nothing is built.")
+local s2 = sheet(1640, 1520, "37 · The offices on site 23: the concept (approved 2026-12-24)",
+	"From above the lot, and the lot side: two two-storey offices in light stone with dark bronze frames and blue-grey glass, each with its own colour at the door. Approved by Julie; not built yet.")
 panel(s2, 24, 72, 1592, 660, "From above the lot (looking south-west)")
 axon(s2, 40, 108, 1560, 610)
 panel(s2, 24, 748, 1592, 420, "The lot side (looking south)")
@@ -1000,8 +1005,8 @@ s2.write("docs/world/westbridge/37-office-park-concept.svg")
 local A = OFFICES[1]
 local function floorPlan(s, ox_, oy_, k, storey)
 	local F = if storey == 1 then GROUND else UPPER
-	-- north up: x 407 to 483 across, z -853 to -797 down the page
-	local v = view(s, ox_, oy_, 407, -853, k, false)
+	-- north up: x 407 to 483 across, z -858 to -802 down the page
+	local v = view(s, ox_, oy_, 407, -858, k, false)
 	local function R(u0, v0, u1, v1, fill, extra)
 		local a, b, c, d = W4(A, u0, v0, u1, v1)
 		v.rect(a, b, c, d, fill, extra)
@@ -1009,13 +1014,13 @@ local function floorPlan(s, ox_, oy_, k, storey)
 	local function P(u, vv) return { ox(A, u), oz(vv) } end
 	local function L(u, vv, str, size, extra) v.label(ox(A, u), oz(vv), str, size, extra) end
 	-- outside: the walks
-	v.rect(407, -853, 483, -797, C.pavers)
+	v.rect(407, -858, 483, -802, C.pavers)
 	-- the floors
 	for _, r in F.rooms do R(r[2], r[3], r[4], r[5], r[6]) end
 	if storey == 1 then
 		for _, r in GROUND.store do R(r[1], r[2], r[3], r[4], C.fStore) end
 	else
-		-- the void over the lower flight and the landing (the landing at 6.8 below)
+		-- the void over the lower flight and the landing (the landing at 7.0 below)
 		R(STAIR.u0, STAIR.foot, STAIR.mid[1], STAIR.top, "#f3efe6")
 		R(STAIR.u0, STAIR.top, STAIR.u1, STAIR.back, "#efe6d3")
 		for i = 1, STAIR.risers - 1 do
@@ -1039,12 +1044,12 @@ local function floorPlan(s, ox_, oy_, k, storey)
 	end
 	if storey == 1 then
 		treads(STAIR.u0, STAIR.mid[1])
-		arrow((STAIR.u0 + STAIR.mid[1]) / 2, STAIR.foot + 0.6, STAIR.top - 0.4, "up 10")
+		arrow((STAIR.u0 + STAIR.mid[1]) / 2, STAIR.foot + 0.6, STAIR.top - 0.4, "up " .. STAIR.risers)
 		R(STAIR.u0, STAIR.top, STAIR.u1, STAIR.back, "none", 'stroke="#8a6a3a" stroke-width="1" stroke-dasharray="5 3"')
 			else
 		treads(STAIR.mid[2], STAIR.u1)
-		arrow((STAIR.mid[2] + STAIR.u1) / 2, STAIR.foot + 0.6, STAIR.top - 0.4, "down 10")
-		L((STAIR.u0 + STAIR.u1) / 2, 45.6, "landing 6.8", 9, 'fill="#6b5440"')
+		arrow((STAIR.mid[2] + STAIR.u1) / 2, STAIR.foot + 0.6, STAIR.top - 0.4, "down " .. STAIR.risers)
+		L((STAIR.u0 + STAIR.u1) / 2, 45.6, "landing 7.0", 9, 'fill="#6b5440"')
 		L((STAIR.u0 + STAIR.mid[1]) / 2, 38, "open to", 8, 'fill="' .. C.grey .. '"')
 		L((STAIR.u0 + STAIR.mid[1]) / 2, 36.6, "below", 8, 'fill="' .. C.grey .. '"')
 	end
@@ -1139,13 +1144,13 @@ local function floorPlan(s, ox_, oy_, k, storey)
 	end
 	if storey == 1 then
 		L(22.4, 47.9, "Cleaning store (under the stair)", 8, 'fill="' .. C.ink .. '" font-weight="700"')
-		L(22.4, 46.6, "6.2 high or more · sealed concrete", 7, 'fill="' .. C.grey .. '"')
+		L(22.4, 46.6, "5.8 high or more · sealed concrete", 7, 'fill="' .. C.grey .. '"')
 		L(11.5, 31.8, "reception", 8, 'fill="' .. C.grey .. '"')
 	else
 		L(14, 43.2, "seats", 8, 'fill="' .. C.grey .. '"')
 	end
 	-- dimensions outside: the length across the lot face, the depth along the far end
-	v.dim(ox(A, 0), -852, ox(A, W), -852, "70", 10, { 0, -0.9 })
+	v.dim(ox(A, 0), -857, ox(A, W), -857, "70", 10, { 0, -0.9 })
 	v.dim(408.2, oz(0), 408.2, oz(D), "50", 10, { -0.9, 0 })
 	-- the walking room's key numbers
 	if storey == 1 then
@@ -1185,8 +1190,8 @@ local function stairSection(s, ox_, oy_, k)
 	local pts = {}
 	for _, p in flightProfile() do table.insert(pts, p) end
 	table.insert(pts, { 30.8, H.floor2 - 0.6 })
-	table.insert(pts, { STAIR.top, H.landing - 0.6 })
-	v.poly({ { 30.8, H.floor1 }, { 30.8, H.floor2 - 0.6 }, { STAIR.top, H.landing - 0.6 }, { STAIR.top, H.floor1 } }, "#e2ded6")
+	table.insert(pts, { STAIR.top, H.landing - 0.4 })
+	v.poly({ { 30.8, H.floor1 }, { 30.8, H.floor2 - 0.6 }, { STAIR.top, H.landing - 0.4 }, { STAIR.top, H.floor1 } }, "#e2ded6")
 		v.poly(pts, "#eadcc2", 'stroke="#b89c6e" stroke-width="1"')
 	v.poly({ { STAIR.top, H.landing + 3.5 }, { 30.8, H.floor2 + 3.5 }, { 30.8, H.floor2 }, { STAIR.top, H.landing } }, C.glassWall, 'fill-opacity="0.4"')
 	v.line({ { STAIR.top, H.landing + 3.5 }, { 30.8, H.floor2 + 3.5 } }, C.frame, 1.4)
@@ -1198,10 +1203,10 @@ local function stairSection(s, ox_, oy_, k)
 	local lp = lowerProfile()
 	table.insert(lp, { STAIR.top, H.floor1 })
 	v.poly(lp, C.fOak, 'stroke="#8a6a3a" stroke-width="1"')
-	v.rect(STAIR.top, H.landing - 0.6, STAIR.back, H.landing, C.fOak, 'stroke="#8a6a3a" stroke-width="1"')
-	v.rect(STAIR.top, H.floor1, STAIR.back, H.landing - 0.6, C.fStore, 'stroke="#9a9a96" stroke-width="0.8"')
+	v.rect(STAIR.top, H.landing - 0.4, STAIR.back, H.landing, C.fOak, 'stroke="#8a6a3a" stroke-width="1"')
+	v.rect(STAIR.top, H.floor1, STAIR.back, H.landing - 0.4, C.fStore, 'stroke="#9a9a96" stroke-width="0.8"')
 	v.label((STAIR.top + STAIR.back) / 2, 3.9, "cleaning store", 9, 'fill="' .. C.ink .. '" font-weight="700"')
-	v.label((STAIR.top + STAIR.back) / 2, 2.8, "6.2 high", 8, 'fill="' .. C.grey .. '"')
+	v.label((STAIR.top + STAIR.back) / 2, 2.8, "5.8 high", 8, 'fill="' .. C.grey .. '"')
 	-- the corridor at both floors; nothing within 5 of the foot or the head
 	v.rect(25.8, H.floor1, 30.8, H.floor1 + 0.15, C.reach, 'fill-opacity="0.5"')
 	v.rect(25.8, H.floor2, 30.8, H.floor2 + 0.15, C.reach, 'fill-opacity="0.5"')
@@ -1219,19 +1224,19 @@ local function stairSection(s, ox_, oy_, k)
 		v.line({ { 50.4, y }, { 51.2, y } }, C.reach, 1.4)
 		s.text(v.px(50.4) - 4, v.py(y) - 4, str, 10, 'fill="' .. C.reach .. '" font-weight="700" text-anchor="end"')
 	end
-	hmark(H.floor1, "0.6")
-	hmark(H.landing, "landing 6.8")
-	hmark(H.floor2, "13.0")
-	v.dim(STAIR.foot, -1.0, STAIR.top, -1.0, "10 steps · 0.62 high · 1.16 deep", 9, { 0, -0.9 })
+	hmark(H.floor1, "0.8")
+	hmark(H.landing, "landing 7.0")
+	hmark(H.floor2, "13.2")
+	v.dim(STAIR.foot, -1.0, STAIR.top, -1.0, string.format("%d steps · %.2f high · %.2f deep", STAIR.risers, STAIR.rise, STAIR.going), 9, { 0, -0.9 })
 	v.dim(STAIR.top, -1.0, STAIR.back, -1.0, "landing 7", 9, { 0, -0.9 })
 	s.text(v.px(v0), oy_ + 58, "Each flight is 7.4 wide between its walls and guards (the plans); glass guards 3.5 high with handrails on every open side.", 10, 'fill="' .. C.grey .. '"')
 end
 
-local s3 = sheet(1640, 1240, "41 · The offices on site 23: the floor plans (for your approval)",
-	"Office A's two storeys; office B is its mirror image across the walk between them. Sizes in studs, inside the walls. The furniture only shows the walking room: Interior Design furnishes. Nothing is built.")
-panel(s3, 24, 72, 790, 640, "Ground floor (floor at 0.6)")
+local s3 = sheet(1640, 1240, "41 · The offices on site 23: the floor plans (approved 2026-12-24)",
+	"Office A's two storeys; office B is its mirror image across the walk between them. Sizes in studs, inside the walls. The furniture only shows the walking room: Interior Design furnishes. Approved by Julie; not built yet.")
+panel(s3, 24, 72, 790, 640, "Ground floor (floor at 0.8)")
 floorPlan(s3, 46, 112, 9.6, 1)
-panel(s3, 830, 72, 786, 640, "Upper floor (floor at 13.0)")
+panel(s3, 830, 72, 786, 640, "Upper floor (floor at 13.2)")
 floorPlan(s3, 850, 112, 9.6, 2)
 panel(s3, 24, 728, 790, 496, "The stair: a section through the lower flight")
 stairSection(s3, 48, 1150, 19.5)

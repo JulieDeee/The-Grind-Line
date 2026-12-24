@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1240" viewBox="0 0 1640 1240" font-family="Segoe UI, Arial, sans-serif"><rect width="1640" height="1240" fill="#ffffff"/><text x="24" y="34" font-size="22" font-weight="800" fill="#1d1d1d">41 · The offices on site 23: the floor plans (for your approval)</text><text x="24" y="56" font-size="13" fill="#555">Office A's two storeys; office B is its mirror image across the walk between them. Sizes in studs, inside the walls. The furniture only shows the walking room: Interior Design furnishes. Nothing is built.</text><rect x="24" y="72" width="790" height="640" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
-<text x="38.0" y="96.0" font-size="15" font-weight="700" fill="#1d1d1d">Ground floor (floor at 0.6)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1240" viewBox="0 0 1640 1240" font-family="Segoe UI, Arial, sans-serif"><rect width="1640" height="1240" fill="#ffffff"/><text x="24" y="34" font-size="22" font-weight="800" fill="#1d1d1d">41 · The offices on site 23: the floor plans (approved 2026-12-24)</text><text x="24" y="56" font-size="13" fill="#555">Office A's two storeys; office B is its mirror image across the walk between them. Sizes in studs, inside the walls. The furniture only shows the walking room: Interior Design furnishes. Approved by Julie; not built yet.</text><rect x="24" y="72" width="790" height="640" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+<text x="38.0" y="96.0" font-size="15" font-weight="700" fill="#1d1d1d">Ground floor (floor at 0.8)</text>
 <rect x="46.0" y="112.0" width="729.6" height="537.6" fill="#d8cdb4" />
 <rect x="80.6" y="390.4" width="660.5" height="224.6" fill="#e4e1da" />
 <rect x="80.6" y="329.0" width="660.5" height="57.6" fill="#ece6d8" />
@@ -19,9 +19,10 @@
 <polyline points="599.0,247.2 527.9,247.2" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="599.0,236.0 527.9,236.0" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="599.0,224.9 527.9,224.9" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="599.0,213.8 527.9,213.8" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="563.4,319.4 563.4,217.6" fill="none" stroke="#1d1d1d" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
 <polygon points="563.4,217.6 570.2,226.2 556.7,226.2" fill="#1d1d1d" />
-<text x="563.4" y="268.5" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">up 10</text>
+<text x="563.4" y="268.5" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">up 11</text>
 <rect x="453.0" y="146.6" width="145.9" height="67.2" fill="none" stroke="#8a6a3a" stroke-width="1" stroke-dasharray="5 3"/>
 <rect x="602.8" y="390.4" width="76.8" height="48.0" fill="#E07B00" fill-opacity="0.10" stroke="#E07B00" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="161.2" y="390.4" width="76.8" height="48.0" fill="#E07B00" fill-opacity="0.10" stroke="#E07B00" stroke-width="1" stroke-dasharray="4 3"/>
@@ -180,7 +181,7 @@
 <text x="335.0" y="228.2" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">9.5 × 18.6</text>
 <text x="151.6" y="293.4" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">Break room 18.8 × 18.6</text>
 <text x="531.8" y="161.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">Cleaning store (under the stair)</text>
-<text x="531.8" y="173.4" font-size="7" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">6.2 high or more · sealed concrete</text>
+<text x="531.8" y="173.4" font-size="7" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">5.8 high or more · sealed concrete</text>
 <text x="636.4" y="315.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">reception</text>
 <polyline points="746.8,121.6 74.8,121.6" fill="none" stroke="#555" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
 <circle cx="746.8" cy="121.6" r="1.2" fill="#555" />
@@ -216,7 +217,7 @@
 <text x="650.8" y="131.7" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">entrance</text>
 <text x="766.0" y="212.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700" transform="rotate(90 766.0 212.8)">side door</text>
 <rect x="830" y="72" width="786" height="640" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
-<text x="844.0" y="96.0" font-size="15" font-weight="700" fill="#1d1d1d">Upper floor (floor at 13.0)</text>
+<text x="844.0" y="96.0" font-size="15" font-weight="700" fill="#1d1d1d">Upper floor (floor at 13.2)</text>
 <rect x="850.0" y="112.0" width="729.6" height="537.6" fill="#d8cdb4" />
 <rect x="1382.8" y="390.4" width="162.2" height="224.6" fill="#e9dcc2" />
 <rect x="1216.7" y="390.4" width="162.2" height="224.6" fill="#e9dcc2" />
@@ -238,6 +239,7 @@
 <polyline points="1403.0,247.2 1331.9,247.2" fill="none" stroke="#cbbd9f" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
 <polyline points="1403.0,236.0 1331.9,236.0" fill="none" stroke="#cbbd9f" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
 <polyline points="1403.0,224.9 1331.9,224.9" fill="none" stroke="#cbbd9f" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
+<polyline points="1403.0,213.8 1331.9,213.8" fill="none" stroke="#cbbd9f" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
 <polyline points="1328.1,314.0 1257.0,314.0" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="1328.1,302.8 1257.0,302.8" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="1328.1,291.7 1257.0,291.7" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
@@ -247,10 +249,11 @@
 <polyline points="1328.1,247.2 1257.0,247.2" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="1328.1,236.0 1257.0,236.0" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="1328.1,224.9 1257.0,224.9" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1328.1,213.8 1257.0,213.8" fill="none" stroke="#8a6a3a" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <polyline points="1292.6,319.4 1292.6,217.6" fill="none" stroke="#1d1d1d" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
 <polygon points="1292.6,217.6 1299.3,226.2 1285.8,226.2" fill="#1d1d1d" />
-<text x="1292.6" y="268.5" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">down 10</text>
-<text x="1330.0" y="183.0" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#6b5440">landing 6.8</text>
+<text x="1292.6" y="268.5" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">down 11</text>
+<text x="1330.0" y="183.0" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#6b5440">landing 7.0</text>
 <text x="1367.4" y="256.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">open to</text>
 <text x="1367.4" y="269.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">below</text>
 <rect x="1435.1" y="390.4" width="57.6" height="48.0" fill="#E07B00" fill-opacity="0.10" stroke="#E07B00" stroke-width="1" stroke-dasharray="4 3"/>
@@ -416,52 +419,52 @@
 <rect x="24" y="728" width="790" height="496" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
 <text x="38.0" y="752.0" font-size="15" font-weight="700" fill="#1d1d1d">The stair: a section through the lower flight</text>
 <rect x="48.0" y="799.0" width="643.5" height="351.0" fill="#fbfaf7" />
-<rect x="48.0" y="1138.3" width="604.5" height="11.7" fill="#b9b09e" />
+<rect x="48.0" y="1134.4" width="604.5" height="15.6" fill="#b9b09e" />
 <rect x="640.8" y="799.0" width="11.7" height="351.0" fill="#ddd5c4" />
 <rect x="640.8" y="955.0" width="11.7" height="175.5" fill="#d3e0e8" />
 <rect x="640.8" y="799.0" width="11.7" height="58.5" fill="#8fb3cc" />
 <rect x="652.5" y="1143.8" width="39.0" height="6.2" fill="#d8cdb4" />
-<rect x="48.0" y="896.5" width="230.1" height="11.7" fill="#b9b09e" />
-<polygon points="278.1,1138.3 278.1,908.2 504.3,1029.1 504.3,1138.3" fill="#e2ded6" />
-<polygon points="504.3,1017.4 504.3,1005.3 481.7,1005.3 481.7,993.2 459.1,993.2 459.1,981.1 436.4,981.1 436.4,969.0 413.8,969.0 413.8,957.0 391.2,957.0 391.2,944.9 368.6,944.9 368.6,932.8 346.0,932.8 346.0,920.7 323.3,920.7 323.3,908.6 300.7,908.6 300.7,896.5 278.1,896.5 278.1,908.2 504.3,1029.1" fill="#eadcc2" stroke="#b89c6e" stroke-width="1"/>
-<polygon points="504.3,949.1 278.1,828.2 278.1,896.5 504.3,1017.4" fill="#a9c8db" fill-opacity="0.4"/>
-<polyline points="504.3,949.1 278.1,828.2" fill="none" stroke="#3a3d42" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="48.0" y="892.6" width="230.1" height="11.7" fill="#b9b09e" />
+<polygon points="278.1,1134.4 278.1,904.3 504.3,1021.3 504.3,1134.4" fill="#e2ded6" />
+<polygon points="504.3,1013.5 504.3,1002.5 481.7,1002.5 481.7,991.5 459.1,991.5 459.1,980.5 436.4,980.5 436.4,969.5 413.8,969.5 413.8,958.5 391.2,958.5 391.2,947.6 368.6,947.6 368.6,936.6 346.0,936.6 346.0,925.6 323.3,925.6 323.3,914.6 300.7,914.6 300.7,903.6 278.1,903.6 278.1,892.6 255.5,892.6 278.1,904.3 504.3,1021.3" fill="#eadcc2" stroke="#b89c6e" stroke-width="1"/>
+<polygon points="504.3,945.2 278.1,824.4 278.1,892.6 504.3,1013.5" fill="#a9c8db" fill-opacity="0.4"/>
+<polyline points="504.3,945.2 278.1,824.4" fill="none" stroke="#3a3d42" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
 <text x="410.7" y="927.7" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">the upper flight, beyond (its glass guard)</text>
-<rect x="270.3" y="828.2" width="7.8" height="68.2" fill="#a9c8db" fill-opacity="0.6"/>
-<polyline points="270.3,828.2 278.1,828.2" fill="none" stroke="#3a3d42" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<polygon points="278.1,1138.3 278.1,1126.2 300.7,1126.2 300.7,1114.1 323.3,1114.1 323.3,1102.0 346.0,1102.0 346.0,1089.9 368.6,1089.9 368.6,1077.8 391.2,1077.8 391.2,1065.8 413.8,1065.8 413.8,1053.7 436.4,1053.7 436.4,1041.6 459.1,1041.6 459.1,1029.5 481.7,1029.5 481.7,1017.4 504.3,1017.4 504.3,1138.3" fill="#dcc7a3" stroke="#8a6a3a" stroke-width="1"/>
-<rect x="504.3" y="1017.4" width="136.5" height="11.7" fill="#dcc7a3" stroke="#8a6a3a" stroke-width="1"/>
-<rect x="504.3" y="1029.1" width="136.5" height="109.2" fill="#d6d6d1" stroke="#9a9a96" stroke-width="0.8"/>
+<rect x="270.3" y="824.4" width="7.8" height="68.2" fill="#a9c8db" fill-opacity="0.6"/>
+<polyline points="270.3,824.4 278.1,824.4" fill="none" stroke="#3a3d42" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="278.1,1134.4 278.1,1123.4 300.7,1123.4 300.7,1112.4 323.3,1112.4 323.3,1101.4 346.0,1101.4 346.0,1090.4 368.6,1090.4 368.6,1079.4 391.2,1079.4 391.2,1068.5 413.8,1068.5 413.8,1057.5 436.4,1057.5 436.4,1046.5 459.1,1046.5 459.1,1035.5 481.7,1035.5 481.7,1024.5 504.3,1024.5 504.3,1013.5 526.9,1013.5 504.3,1134.4" fill="#dcc7a3" stroke="#8a6a3a" stroke-width="1"/>
+<rect x="504.3" y="1013.5" width="136.5" height="7.8" fill="#dcc7a3" stroke="#8a6a3a" stroke-width="1"/>
+<rect x="504.3" y="1021.3" width="136.5" height="113.1" fill="#d6d6d1" stroke="#9a9a96" stroke-width="0.8"/>
 <text x="572.5" y="1074.0" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="700">cleaning store</text>
-<text x="572.5" y="1095.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">6.2 high</text>
-<rect x="180.6" y="1135.4" width="97.5" height="2.9" fill="#E07B00" fill-opacity="0.5"/>
-<rect x="180.6" y="893.6" width="97.5" height="2.9" fill="#E07B00" fill-opacity="0.5"/>
-<text x="229.4" y="1120.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#E07B00" font-weight="700">kept clear 5</text>
-<text x="229.4" y="879.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#E07B00" font-weight="700">kept clear 5</text>
-<text x="126.0" y="970.6" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">ground corridor</text>
-<text x="98.7" y="801.0" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">upper corridor</text>
-<rect x="357.1" y="1013.9" width="21.4" height="76.1" fill="#2f5f8f" />
-<circle cx="367.8" cy="1002.2" r="10.7" fill="#c58c6c" />
-<polyline points="363.9,1027.5 324.9,1082.1" fill="none" stroke="#8a6a3a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
-<rect x="313.2" y="1080.2" width="23.4" height="9.8" fill="#c9a060" />
-<rect x="567.7" y="941.4" width="21.4" height="76.0" fill="#2f5f8f" />
-<circle cx="578.4" cy="929.6" r="10.7" fill="#c58c6c" />
-<rect x="59.7" y="830.2" width="78.0" height="54.6" fill="#3f7f9f" stroke="#22323c" stroke-width="0.8"/>
-<rect x="67.5" y="814.6" width="62.4" height="15.6" fill="#e0c040" />
-<circle cx="71.4" cy="889.7" r="6.8" fill="#222" />
-<circle cx="126.0" cy="889.7" r="6.8" fill="#222" />
-<rect x="146.5" y="820.5" width="21.5" height="76.0" fill="#2f5f8f" />
-<circle cx="157.2" cy="808.8" r="10.7" fill="#c58c6c" />
-<polyline points="660.3,1138.3 675.9,1138.3" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<text x="656.3" y="1134.3" font-size="10" fill="#E07B00" font-weight="700" text-anchor="end">0.6</text>
-<polyline points="660.3,1017.4 675.9,1017.4" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<text x="656.3" y="1013.4" font-size="10" fill="#E07B00" font-weight="700" text-anchor="end">landing 6.8</text>
-<polyline points="660.3,896.5 675.9,896.5" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-<text x="656.3" y="892.5" font-size="10" fill="#E07B00" font-weight="700" text-anchor="end">13.0</text>
+<text x="572.5" y="1095.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">5.8 high</text>
+<rect x="180.6" y="1131.5" width="97.5" height="2.9" fill="#E07B00" fill-opacity="0.5"/>
+<rect x="180.6" y="889.7" width="97.5" height="2.9" fill="#E07B00" fill-opacity="0.5"/>
+<text x="229.4" y="1116.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#E07B00" font-weight="700">kept clear 5</text>
+<text x="229.4" y="875.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#E07B00" font-weight="700">kept clear 5</text>
+<text x="126.0" y="966.7" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">ground corridor</text>
+<text x="98.7" y="797.0" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">upper corridor</text>
+<rect x="357.1" y="1014.4" width="21.4" height="76.1" fill="#2f5f8f" />
+<circle cx="367.8" cy="1002.7" r="10.7" fill="#c58c6c" />
+<polyline points="363.9,1028.0 324.9,1082.6" fill="none" stroke="#8a6a3a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="313.2" y="1080.7" width="23.4" height="9.8" fill="#c9a060" />
+<rect x="567.7" y="937.5" width="21.4" height="76.0" fill="#2f5f8f" />
+<circle cx="578.4" cy="925.8" r="10.7" fill="#c58c6c" />
+<rect x="59.7" y="826.3" width="78.0" height="54.6" fill="#3f7f9f" stroke="#22323c" stroke-width="0.8"/>
+<rect x="67.5" y="810.7" width="62.4" height="15.6" fill="#e0c040" />
+<circle cx="71.4" cy="885.8" r="6.8" fill="#222" />
+<circle cx="126.0" cy="885.8" r="6.8" fill="#222" />
+<rect x="146.5" y="816.6" width="21.5" height="76.0" fill="#2f5f8f" />
+<circle cx="157.2" cy="804.9" r="10.7" fill="#c58c6c" />
+<polyline points="660.3,1134.4 675.9,1134.4" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="656.3" y="1130.4" font-size="10" fill="#E07B00" font-weight="700" text-anchor="end">0.8</text>
+<polyline points="660.3,1013.5 675.9,1013.5" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="656.3" y="1009.5" font-size="10" fill="#E07B00" font-weight="700" text-anchor="end">landing 7.0</text>
+<polyline points="660.3,892.6 675.9,892.6" fill="none" stroke="#E07B00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="656.3" y="888.6" font-size="10" fill="#E07B00" font-weight="700" text-anchor="end">13.2</text>
 <polyline points="278.1,1169.5 504.3,1169.5" fill="none" stroke="#555" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
 <circle cx="278.1" cy="1169.5" r="1.2" fill="#555" />
 <circle cx="504.3" cy="1169.5" r="1.2" fill="#555" />
-<text x="391.2" y="1187.0" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555" font-weight="700">10 steps · 0.62 high · 1.16 deep</text>
+<text x="391.2" y="1187.0" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555" font-weight="700">11 steps · 0.56 high · 1.16 deep</text>
 <polyline points="504.3,1169.5 640.8,1169.5" fill="none" stroke="#555" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
 <circle cx="504.3" cy="1169.5" r="1.2" fill="#555" />
 <circle cx="640.8" cy="1169.5" r="1.2" fill="#555" />
