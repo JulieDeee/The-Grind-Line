@@ -589,7 +589,9 @@ local LIST: { ItemDef } = {
 		requires = { level = 11 },
 		jobs = WASHER_JOBS,
 		benefits = {
-			summary = "Cleans a much wider strip, for big washes in far less time.",
+			-- (measured in Studio, 2026-12-24: two aprons of 315 marks each, 99 s with the Standard, 80 s
+			-- with the Pro and 54 s with this; a small driveway 44 s with the Standard and 39 s with this)
+			summary = "A wide floor head: big washes take a third less time than with the Pro.",
 			-- The wash rate sets a wash's time (a player has to wait for the marks under the jet), so it
 			-- goes up with the width: 3.2 marks a second to 6, 1.6 to 2.8 wide.
 			steps = { Stain = { reach = 2.8, ahead = 3.6, pace = 6 } },
