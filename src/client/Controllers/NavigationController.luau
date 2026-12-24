@@ -2,7 +2,7 @@
 --   * a dotted gold trail on the ground along the walking route (PathfindingService), redrawn as
 --     the player moves. Where no route reaches the job, the dots go to the closest place that can be
 --     walked to, then straight on to it (Util/GuideRoute): always dots, never a solid line (Julie,
---     2026-12-24);
+--     2026-12-24). A door too tight for the usual search gets a second, tighter one;
 --   * a gold pin over the job site with the customer's name and the distance, and a ring on the
 --     ground where the job is.
 -- Everything here is local to this player. The server decides when they have arrived.
@@ -81,6 +81,7 @@ local route: { Vector3 } = {}
 local routeFrom: Vector3? = nil
 local routeStart = 1 -- first route point still ahead of the player
 local routeVia: any = nil -- the place near the job the route walks to, when the job itself can't be
+local routeWhole = false -- it's walked all the way
 local routeStraight = false -- no walking route at all: the dots point straight at the job
 local offRoute = 0 -- how far the player is from the nearest trail point
 
@@ -117,6 +118,7 @@ local function clearGuide()
 	route = {}
 	routeFrom = nil
 	routeVia = nil
+	routeWhole = false
 	routeStraight = false
 end
 
@@ -346,7 +348,7 @@ end
 
 -- Works out the walking route from the player to the job and turns it into trail points.
 local function computeRoute(from: Vector3, target: Vector3)
-	local path = PathfindingService:CreatePath({
+	local agent = {
 		-- 1.75, not 2: the apartment's back stair is 3.7 studs wide, and a 4-stud figure only
 		-- squeezes up it on short searches (routes from the street to 1B and 2B failed)
 		AgentRadius = 1.75,
@@ -357,7 +359,13 @@ local function computeRoute(from: Vector3, target: Vector3)
 		-- or a street where it has to (the job is on the lawn, the crossing at a corner), the way a
 		-- person walks, not a straight line through the flower beds and past tree trunks.
 		Costs = PATH_COSTS,
-	})
+	}
+	local path = PathfindingService:CreatePath(agent)
+	local tightAgent = table.clone(agent)
+	tightAgent.AgentRadius = 1 -- a person's own width: doors under 3.5 studs, a gap beside a car
+	tightAgent.Costs = table.clone(PATH_COSTS)
+	tightAgent.Costs.Jump = 10 -- (else over a tow truck's deck, or through Junction's conveyor)
+	local tightPath = PathfindingService:CreatePath(tightAgent)
 	local mine = guide
 	local ignore: { Instance } = { mine and mine.folder }
 	for _, other in Players:GetPlayers() do
@@ -376,15 +384,16 @@ local function computeRoute(from: Vector3, target: Vector3)
 	down.RespectCanCollide = true
 
 	local world: GuideRoute.World = {
-		path = function(a, b)
+		path = function(a, b, tight)
+			local search = if tight then tightPath else path
 			local ok = pcall(function()
-				path:ComputeAsync(Vector3.new(a.x, a.y, a.z), Vector3.new(b.x, b.y, b.z))
+				search:ComputeAsync(Vector3.new(a.x, a.y, a.z), Vector3.new(b.x, b.y, b.z))
 			end)
-			if not ok or path.Status ~= Enum.PathStatus.Success then
+			if not ok or search.Status ~= Enum.PathStatus.Success then
 				return nil
 			end
 			local points = {}
-			for i, waypoint in path:GetWaypoints() do
+			for i, waypoint in search:GetWaypoints() do
 				if i > 1 then -- the first waypoint is where the search began
 					local p = waypoint.Position
 					table.insert(points, { x = p.X, y = p.Y, z = p.Z })
@@ -392,22 +401,26 @@ local function computeRoute(from: Vector3, target: Vector3)
 			end
 			return points
 		end,
-		stand = function(at)
+		stand = function(at, tight)
 			local hit = Workspace:Raycast(Vector3.new(at.x, at.y + 3, at.z), Vector3.new(0, -9, 0), down)
 			if not hit then
 				return nil
 			end
 			-- room for a person above the ground (a step or a kerb is fine)
 			local body = CFrame.new(hit.Position + Vector3.new(0, 3.2, 0))
-			if #Workspace:GetPartBoundsInBox(body, Vector3.new(3, 3.6, 3), overlap) > 0 then
+			local room = if tight then Vector3.new(2, 3.6, 2) else Vector3.new(3, 3.6, 3)
+			if #Workspace:GetPartBoundsInBox(body, room, overlap) > 0 then
 				return nil
 			end
 			return { x = hit.Position.X, y = hit.Position.Y + 1, z = hit.Position.Z }
 		end,
+		clear = function(a, b)
+			local start = Vector3.new(a.x, a.y, a.z)
+			return Workspace:Raycast(start, Vector3.new(b.x, b.y + 2, b.z) - start, down) == nil
+		end,
 		wanted = function()
 			return guide ~= nil and guide == mine and job ~= nil
 		end,
-		clock = os.clock,
 	}
 	local plan = GuideRoute.plan(
 		world,
@@ -421,6 +434,7 @@ local function computeRoute(from: Vector3, target: Vector3)
 	routeFrom = from
 	routeStart = 1
 	routeVia = plan.via
+	routeWhole = plan.whole
 	routeStraight = plan.straight
 	route = {}
 	for _, p in plan.points do
@@ -701,6 +715,7 @@ function NavigationController.Start()
 				local moved = if routeFrom then (pos - routeFrom).Magnitude else math.huge
 				local via = routeVia
 				local short = via ~= nil
+					and not routeWhole
 					and Vector3.new(via.x - current.target.X, 0, via.z - current.target.Z).Magnitude
 						> VIA_FAR
 				local atVia = short

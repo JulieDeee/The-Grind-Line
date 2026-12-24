@@ -550,3 +550,29 @@ The other four skills (Landscaping, Property Maintenance, Cleaning and Logistics
   2. **The sample:** 200 sessions put a figure near 90% within about ±4 points (95%). 2,000 sessions narrow that to about ±1.3.
   3. **The weight:** those rows used the dealer weight of 8. That gives the dealers more of the calls, and everyone else a little less.
 - **Not judged by R12, for information:** on the Cleaning course (S2), Ms. Vasquez calls in only 63.4% of sessions and Ms. Moretti in 86.8%, because the course leans calls toward Cleaning work. R6 judges the course's lean.
+
+**Preview: the settled 64 at Level 12, on gameplay/level12-jobs ad83d63 (QA, 2026-12-24). 16 of 18
+pass, and R1 and R12 miss narrowly** ([call-sim/RESULTS_AD83D63_L12_SETTLED.md](call-sim/RESULTS_AD83D63_L12_SETTLED.md)).
+This is a preview, not step 10's run, which comes on the commit that switches the jobs on.
+- **Two additions to the simulator:**
+  - **Outgrown jobs** (Gameplay's request): a job whose bigger job can ring for this player
+    (`outgrownBy` in Config/Jobs, the game's Calls.outgrown) gets its own reason, and the per-job
+    tables leave it out. Before this, the simulator waited for Store and Lounge Sweep and West Lot
+    Cleanup, which are meant to stop. That made R3 and R10 fail and showed both at 0 in R1.
+  - **`--settled`:** the run loads Config/Calls with LEVEL_12_SETTLED on, and switches on the
+    pending jobs (the eight new ones) for that run only. The files don't change.
+- **What can ring:** 64 jobs, 6 in Maplewood and 58 in Westbridge. offersFor gives 82 offers, and
+  QA's reasons agree with it.
+  - The two older jobs show as outgrown.
+  - The six deliveries show as above the player's level (Level 13).
+- **The eight new jobs:** each rang 12 to 15 times in P1's 1,000 calls.
+- **R3 passes:** the lowest job type rang in 36.0% of sessions, against 1 in 3.
+- **R1 misses:** the fewest calls of one job type was 8 (WarehouseSweep in P1) against 10. Some
+  others rang 8 to 9 times.
+- **R12 misses on the shared job type only.** Every customer with a job of their own called in 95%
+  or more of sessions. Mr. Ellis, who shares the dealers' type, called in 29.0% (S1) and 26.5% (S5),
+  against 1 in 3.
+- **Gameplay's reading agrees:** both misses are near misses and real, and it recommends changing
+  nothing. They are left for Julie's decision with step 10's report, and the bars aren't moved to
+  pass.
+- **The sample:** 200 sessions of 50 calls, 1,000 calls a profile.
