@@ -21367,8 +21367,8 @@ do
 		w.wanted = function()
 			return w.on
 		end
-		w.clock = function()
-			return w.time
+		w.clear = function()
+			return true
 		end
 		return w
 	end
@@ -21398,7 +21398,7 @@ do
 		eq(plan.straight, false)
 		eq(close(plan.via, at(300, 0)) <= 7.01, true, "right beside it")
 		eq(ends(plan, at(300, 0)), true, "and on to the job")
-		eq(w.slow, 1, "one slow search, the first")
+		eq(w.slow, 2, "two slow searches, the usual and the tight")
 	end)
 	test("guide: a job in a shut-off room is led to the closest place outside it", function()
 		local function where(x, z)
@@ -21414,7 +21414,7 @@ do
 		eq(where(plan.via.x, plan.via.z), "open")
 		eq(close(plan.via, at(300, 0)) <= 16.01, true, "just outside")
 		eq(ends(plan, at(300, 0)), true)
-		eq(w.slow, 1, "one slow search: the rest are asked from inside the room")
+		eq(w.slow, 2, "two slow searches: the rest are asked from inside the room")
 		-- the next time for the same job: one search
 		local before = w.slow + w.quick
 		local again = GuideRoute.plan(w, at(100, 0), at(300, 0), plan.via)
@@ -21423,6 +21423,43 @@ do
 		-- inside at last: never led back out
 		local inside = GuideRoute.plan(w, at(306, 0), at(300, 0), plan.via)
 		eq(inside.whole, true)
+	end)
+	test("guide: through a door too tight for the usual search (the Auto Spa's bays)", function()
+		-- a room at x 195 to 205 whose one door only the tight search fits
+		local w = flatWorld(function(x)
+			return if x > 195 then "room" else "open"
+		end)
+		local usual, searches = w.path, 0
+		local tight = 0
+		w.path = function(a, b, narrow)
+			searches += 1
+			if narrow then
+				tight += 1
+				return GuideRoute.line(a, b)
+			end
+			return usual(a, b)
+		end
+		local plan = GuideRoute.plan(w, at(0, 0), at(200, 0), nil)
+		eq(plan.whole, true)
+		eq(plan.straight, false)
+		eq(plan.via.tight, true)
+		eq(math.abs(close(plan.via, at(200, 0)) - 45) <= 3.5, true, "the tight stretch is the last 45 studs")
+		eq(ends(plan, at(200, 0)), true)
+		eq(searches, 3)
+		for i = 2, #plan.points do
+			eq(close(plan.points[i], plan.points[i - 1]) <= GuideRoute.SPACING + 0.01, true, "no gap in the dots")
+		end
+		-- the next time: the usual route to there, then the tight stretch, and no slow search
+		local before = w.slow
+		local again = GuideRoute.plan(w, at(100, 0), at(200, 0), plan.via)
+		eq(again.whole, true)
+		eq(again.via, plan.via)
+		eq(ends(again, at(200, 0)), true)
+		eq(w.slow, before)
+		-- and out again, from inside
+		local out = GuideRoute.plan(w, at(200, 0), at(0, 0), nil)
+		eq(out.whole, true)
+		eq(ends(out, at(0, 0)), true)
 	end)
 	test("guide: a job whose streets aren't loaded yet is led part of the way", function()
 		local w = flatWorld(function(x)
@@ -21441,6 +21478,42 @@ do
 		eq(plan.whole, true)
 		eq(w.slow, 0)
 	end)
+	test("guide: boxed in at a counter, the trail starts in view, not through the window", function()
+		-- the player's own spot is shut in; the job's side of them (x over 2) is behind glass
+		local w = flatWorld(function(x, z)
+			return if math.abs(x) < 2 and math.abs(z) < 2 then nil else "open"
+		end)
+		w.clear = function(_, b)
+			return b.x < 2
+		end
+		local plan = GuideRoute.plan(w, at(0, 0), at(200, 0), nil)
+		eq(plan.whole, true)
+		eq(plan.points[1].x < 2, true)
+		eq(close(plan.points[1], at(0, 0)) <= 4.1, true, "a step away")
+	end)
+	test("guide: boxed in on a strip (Junction's, between the window and the rope)", function()
+		-- the strip is z -1 to 1, x -10 to 10; the way out is across the rope, z over 1
+		local w = flatWorld(function(x, z)
+			if math.abs(x) < 10 and math.abs(z) <= 1 then
+				return "strip"
+			end
+			return if z < -1 and math.abs(x) < 10 then nil else "open"
+		end)
+		local plan = GuideRoute.plan(w, at(0, 0), at(200, 0), nil)
+		eq(plan.whole, true)
+		eq(plan.points[1].z > 1, true)
+		eq(w.slow, 0)
+	end)
+	test("guide: no holes in the dots where the search leaves points out", function()
+		local filled = GuideRoute.fill({ at(0, 0), at(3, 0), at(160, 0), at(163, 0) })
+		for i = 2, #filled do
+			eq(close(filled[i], filled[i - 1]) <= 4.5, true, `point {i}`)
+		end
+		eq(filled[1].x, 0)
+		eq(filled[#filled].x, 163)
+		eq(#GuideRoute.fill({ at(0, 0), at(3, 0), at(6, 0) }), 3, "nothing added to a good one")
+		eq(#GuideRoute.fill({}), 0)
+	end)
 	test("guide: with no route at all, dots straight toward the job, and few searches", function()
 		local w = flatWorld(function(x)
 			return if x < 100 then "open" else "far"
@@ -21449,8 +21522,9 @@ do
 		eq(plan.straight, true)
 		eq(#plan.points > 60, true, "enough dots for the trail")
 		eq(#plan.points <= GuideRoute.STRAIGHT_POINTS, true)
-		eq(w.slow <= 1 + GuideRoute.FAR_SEARCHES, true, `{w.slow} slow searches`)
+		eq(w.slow <= 2 + GuideRoute.FAR_SEARCHES, true, `{w.slow} slow searches`)
 		eq(w.quick <= GuideRoute.NEAR_CHECKS, true)
+		eq(#GuideRoute.places(at(0, 0), at(300, 0), GuideRoute.STEP), 16, "rings of its own: nothing further back")
 		-- the job ends while it's looking: it stops
 		w.on = false
 		eq(GuideRoute.plan(w, at(0, 0), at(1000, 0), nil), nil)
