@@ -13,11 +13,11 @@ local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
 
 local CleanerMotion = {}
 
--- Things between these heights above the ground are in the head's way: walls and rails, and kerbs,
--- steps and low walls too (measured in Studio: from 0.7 up, its rim went into a truck well's wall).
-local LOW, HIGH = 0.3, 1.3
+-- Things between these heights above the ground are in the head's way: from kerbs, steps and low walls
+-- (measured in Studio: from 0.7 up, its rim went into a truck well's wall) to a handrail's top bar (up
+-- to 1.3, it went under the rail between two posts).
+local LOW, HIGH = 0.3, 3.2
 local ABOVE = 0.7 -- and where the ground itself rises ahead (a ramp's foot), only what's this far up
-local BESIDE = { 0.45, 1 } -- how far up it looks for what's beside it
 local SLOPE = 0.5 -- a surface facing up at least this much is ground, not something in the way
 local STEP = 1.4 -- the ground at most this much higher or lower than the feet; more is an edge
 
@@ -64,6 +64,7 @@ function CleanerMotion.step(
 	)
 	local lean = if here and here.Normal.Y > 0.8 then at:VectorToObjectSpace(here.Normal) else Vector3.yAxis
 	local rise = lean.Z / lean.Y -- (studs up for each stud forward)
+	local across = -lean.X / lean.Y -- (and to the right)
 
 	-- What's ahead, as wide as the head, from the body's middle out (so a rail's posts are found too).
 	local far = ahead + r + gap
@@ -84,18 +85,17 @@ function CleanerMotion.step(
 	local room: CleanerPose.Room = { ahead = inFront(LOW) }
 	-- What's beside it, where it would lie.
 	local lies = CleanerPose.place(ahead, body, room, 0)
-	local side = at.RightVector * (r + gap + CleanerPose.SHIFT)
-	for _, up in BESIDE do
-		local middle = (at * CFrame.new(0, -feet - lies.z * rise + up, lies.z)).Position
-		local onLeft = Workspace:Raycast(middle, -side, params)
-		local onRight = Workspace:Raycast(middle, side, params)
-		if onLeft and onLeft.Normal.Y < SLOPE then
-			room.left = math.min(room.left or math.huge, onLeft.Distance)
-		end
-		if onRight and onRight.Normal.Y < SLOPE then
-			room.right = math.min(room.right or math.huge, onRight.Distance)
-		end
+	local wide = r + gap + CleanerPose.SHIFT
+	local function beside(way: number): number?
+		local hit = Workspace:Blockcast(
+			at * CFrame.new(0, -feet - lies.z * rise + (LOW + HIGH) / 2, lies.z),
+			Vector3.new(0.1, HIGH - LOW, r),
+			at:VectorToWorldSpace(Vector3.new(way * wide, way * wide * across, 0)),
+			params
+		)
+		return if hit and hit.Normal.Y <= SLOPE then hit.Distance / math.sqrt(1 + across * across) else nil
 	end
+	room.left, room.right = beside(-1), beside(1)
 	local swing = ToolMotion.offset(ToolMotion.TOOLS.SurfaceCleaner, t)
 	local want = CleanerPose.place(ahead, body, room, swing)
 	-- The ground under it.
