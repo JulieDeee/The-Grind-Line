@@ -1599,6 +1599,8 @@ function EquipmentService.Start()
 				"PaintCan",
 				"WasherGun",
 				"WasherMachine",
+				"WasherTrolley",
+				"SurfaceCleaner",
 			}
 		do
 			local warm = PropService.build(name, CFrame.new(), 1, nil)

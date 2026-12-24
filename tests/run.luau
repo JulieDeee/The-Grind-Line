@@ -6736,15 +6736,19 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		looks[name] = { base = base, tier = tonumber(tier) :: number }
 		count += 1
 	end
-	eq(count, 32, "15 Standard looks and 17 Pro looks")
+	eq(count, 34, "15 Standard looks, 17 Pro looks and the Commercial washer's two")
+	local SUFFIX = { "Std", "Pro", "Com" }
+	-- (2026-12-24) a tier's own machine: what the job sets out by its name, a mesh of its own
+	local OWN = { WasherMachineCom = "WasherTrolley" }
+	local props = fs.readFile("src/shared/Config/Props.luau")
 	for name, look in looks do
-		local suffix = if look.tier == 1 then "Std" else "Pro"
-		eq(name, look.base .. suffix, `{name} is named for its tool and tier`)
+		eq(look.base, OWN[name] or name:sub(1, -4), `{name}'s mesh`)
+		eq(name:sub(-3), SUFFIX[look.tier], `{name} is named for its tier`)
+		assert(props:find("\n\t" .. look.base .. " = ", 1, true), `{look.base} is in Config/Props`)
 	end
 	for _, item in Items.LIST do
 		if WAITING_FOR_ART[item.id] then
-			eq(item.available, false, `{item.id}: not on sale before its look is made`)
-			continue
+			eq(item.available, false, `{item.id}: not on sale before its look is approved`)
 		end
 		for _, name in item.preview or { item.model } do
 			local look = looks[name]
@@ -6761,7 +6765,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 	-- Every Pro tool is physically different: built bigger (a stretch) or with add-ons. (The
 	-- pressure washer's machine, left beside the job, is the same size; its gun is longer.)
 	for name, look in looks do
-		if look.tier >= 2 and name ~= "WasherMachinePro" then
+		if look.tier >= 2 and name ~= "WasherMachinePro" and not OWN[name] then
 			local from = source:find("\n\t" .. name .. " = {", 1, true) :: number
 			local entry = source:sub(from, source:find("}", from + #name + 6, true) :: number)
 			local stretched = entry:find("stretch = V", 1, true) ~= nil

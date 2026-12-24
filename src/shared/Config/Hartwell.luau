@@ -1,12 +1,13 @@
 --!strict
 -- Hartwell equipment looks (Milestone 5, Phase 5.4). Every tool comes in two looks:
 --   * Standard: gray and black.
+--   * Commercial: Hartwell blue and black, a different machine (so far the pressure washer's).
 --   * Professional: Hartwell orange and black, built bigger where its benefit is (a wider mower
 --     deck, squeegee blade, brush, trowel and rake; a longer pressure-washer lance; a bigger
 --     sponge, cloth, hose nozzle and watering can; a wide vacuum floor head; a wide blower nozzle).
 -- Each look is the tool's own realistic mesh (Config/Props) with its texture recolored
 -- (tools/textures/make-hartwell.luau, 512 x 512 for phones), a prop of its own named
--- "<Tool>Std" or "<Tool>Pro" (Config/Props adds them). The bigger tools carry a HARTWELL plate.
+-- "<Tool>Std", "<Tool>Pro" or "<Tool>Com" (Config/Props adds them). The bigger tools carry a HARTWELL plate.
 -- EquipmentService builds the look of the item in use, so everyone sees which tier a player has;
 -- Shopping and Inventory show the same props.
 
@@ -14,7 +15,7 @@ local Hartwell = {}
 
 export type Look = {
 	base: string, -- the Config/Props prop it recolors
-	tier: number, -- Items tier: 1 Standard, 2 Professional
+	tier: number, -- Items tier: 1 Standard, 2 Professional, 3 Commercial
 	texture: string,
 	stretch: Vector3?, -- the mesh's size times this (a Pro tool's wider part)
 }
@@ -66,6 +67,9 @@ Hartwell.LOOKS = {
 	-- (Level 11) The Pro Litter Picker's two, made in Hartwell's colors (their own textures).
 	LitterPickerPro = { base = "LitterPicker", tier = 2, texture = id(138577732251557) }, -- + its rod
 	HoopBagPro = { base = "HoopBag", tier = 2, texture = id(91234981365098), stretch = V(1.2, 1.2, 1.2) },
+	-- (Level 11) The Commercial Pressure Washer's two, made in its blue (their own meshes and textures).
+	WasherMachineCom = { base = "WasherTrolley", tier = 3, texture = id(119761258657371) },
+	SurfaceCleanerCom = { base = "SurfaceCleaner", tier = 3, texture = id(76016645445252) },
 } :: { [string]: Look }
 
 -- The tier colors (the same as Items.TIERS), for plates, the leash and the gloves.
@@ -128,6 +132,7 @@ type Piece = {
 	tilt: number?,
 	roll: number?,
 	round: boolean?, -- a round rod along its length (Z)
+	across: boolean?, -- a round rod along its width (X)
 	picture: boolean?, -- only in a picture: in use, EquipmentService builds it to fit the body
 }
 
@@ -181,6 +186,47 @@ local ADDONS: { [string]: { Piece } } = {
 			roll = -41,
 		},
 	},
+	-- In a picture: the wand up from the swivel, and the handlebar with its two grips and its valve.
+	SurfaceCleanerCom = {
+		{
+			at = V(0, 1.528, 0.442),
+			size = V(0.0433, 0.1806, 1.047),
+			color = Color3.fromRGB(150, 153, 158),
+			material = Enum.Material.Metal,
+			tilt = -32.4,
+			round = true,
+			picture = true,
+		},
+		{
+			at = V(0, 2.694, 0.883),
+			size = V(0.62, 0.2083, 0.05),
+			color = Color3.fromRGB(150, 153, 158),
+			material = Enum.Material.Metal,
+			across = true,
+			picture = true,
+		},
+		{
+			at = V(0.207, 2.694, 0.883),
+			size = V(0.187, 0.3056, 0.0733),
+			color = Color3.fromRGB(26, 26, 28),
+			across = true,
+			picture = true,
+		},
+		{
+			at = V(-0.207, 2.694, 0.883),
+			size = V(0.187, 0.3056, 0.0733),
+			color = Color3.fromRGB(26, 26, 28),
+			across = true,
+			picture = true,
+		},
+		{
+			at = V(0, 2.694, 0.883),
+			size = V(0.14, 0.4167, 0.1),
+			color = Color3.fromRGB(40, 80, 200),
+			across = true,
+			picture = true,
+		},
+	},
 }
 
 -- Where the HARTWELL plate goes: a point on the mesh (fractions of its size), the way that side
@@ -190,6 +236,7 @@ local PLATES: { [string]: { at: Vector3, normal: Vector3, width: number, height:
 	Vacuum = { at = V(0, -0.15, 0.31), normal = V(0, 0.1, 1), width = 0.34, height = 0.085 },
 	Blower = { at = V(-0.47, -0.05, 0.05), normal = V(-1, 0.25, 0), width = 0.5, height = 0.12 },
 	WasherMachine = { at = V(0, -0.2, -0.422), normal = V(0, 0.11, -0.99), width = 0.5, height = 0.13 },
+	WasherTrolley = { at = V(0, -0.234, 0.497), normal = V(0, 0, 1), width = 1.1, height = 0.15 },
 }
 
 local function piece(parent: BasePart, name: string, size: Vector3, cf: CFrame, color: Color3): Part
@@ -209,7 +256,7 @@ local function piece(parent: BasePart, name: string, size: Vector3, cf: CFrame, 
 	return p
 end
 
--- A small black plate with HARTWELL on it (and PRO in orange on a Pro tool).
+-- A small black plate with HARTWELL on it (and PRO in orange on a Pro tool, COMMERCIAL in blue).
 local function plate(mesh: BasePart, base: string, tier: number, scale: number)
 	local spot = PLATES[base]
 	if not spot then
@@ -273,7 +320,7 @@ function Hartwell.dress(mesh: BasePart, name: string, scale: number, noPlate: bo
 			s = V(s.Z, s.Y, s.X)
 		end
 		local p = piece(mesh, `ProPart{n}`, s, cf, a.color)
-		if a.round then
+		if a.round or a.across then
 			p.Shape = Enum.PartType.Cylinder
 		end
 		p.Material = a.material or Enum.Material.SmoothPlastic

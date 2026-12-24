@@ -945,6 +945,32 @@ local Props: { [string]: Prop } = {
 			},
 		},
 	},
+	-- (2026-12-24) The Commercial Pressure Washer: an engine and a pump on a four-wheeled cart (its
+	-- pump end toward the player, like the machine above), and the round floor head.
+	WasherTrolley = {
+		size = Vector3.new(1.8, 2.228, 2.915),
+		pieces = {
+			{
+				name = "WasherTrolley",
+				mesh = "rbxassetid://89854245314185",
+				texture = "rbxassetid://119761258657371",
+				size = Vector3.new(1.8, 2.228, 2.915),
+				offset = CFrame.Angles(0, math.pi, 0),
+			},
+		},
+	},
+	SurfaceCleaner = {
+		size = Vector3.new(3, 0.72, 3),
+		pieces = {
+			{
+				name = "SurfaceCleaner",
+				mesh = "rbxassetid://114493366945360",
+				texture = "rbxassetid://76016645445252",
+				size = Vector3.new(3, 0.72, 3),
+				offset = CFrame.new(),
+			},
+		},
+	},
 }
 
 -- Hartwell equipment looks (Config/Hartwell): a tool's own mesh again with its Standard or
