@@ -163,7 +163,7 @@ texture starts to smear, so 1,500 is the floor.
 store front 54,000 of its 108,000 (with Collision & Recovery's beyond it), the Academy yard 75,000
 of 150,000 and the town line 0.31M of 0.62M, with the boxwoods' shadows halved too.
 
-## The lighter phlox and catmint: approved for the townhomes' window boxes only (2026-12-22)
+## The lighter phlox and catmint: approved for the homes' window boxes and the houses' back beds (2026-12-22, 2026-12-24)
 
 **The candidates** were made on 2026-12-20 for Julie's lighter window boxes (via Residential), the
 way `ParkGrassLow1500` was: generated with a 1,500-triangle limit at today's size, some from a
@@ -189,6 +189,14 @@ Each copy keeps `Triangles` and `Match`. `Candidate` is dropped and two attribut
 `LookAlikeOf` (`ParkPhlox` or `ParkCatmint`, as on `ParkGrassLow`) and
 `UseOnly` = "townhomes' window boxes (2026-12-22)". `Scene.place` gives them heights of 1.80 and
 1.50, the same as today's.
+
+**Also approved for the detached houses** by Julie (2026-12-24, via Residential, with the lighter
+window boxes on houses 3, 6 and 9 and evenly spaced back beds on all nine houses): `ParkPhloxLow` and
+`ParkCatmintLow` in the window boxes of houses 3, 6 and 9, and `ParkCatmintLow` in all nine houses'
+back beds. Residential's builder places them. `UseOnly` changes in the next World Studio turn (at
+most 50 characters):
+- `ParkPhloxLow`: "window boxes: townhomes, houses 3, 6, 9 (12-24)";
+- `ParkCatmintLow`: "boxes: townhomes, houses 3, 6, 9; house back beds".
 
 **Not swapped:** every other bed in the town keeps `ParkPhlox` and `ParkCatmint`. Nothing else
 changes over to them until Julie asks.
