@@ -46,10 +46,7 @@ local CHECK_SECONDS = 1
 local entries = Unlocks.build({
 	apps = Apps.LIST,
 	items = Items.LIST,
-	isItemTierActive = function(item)
-		local tier = Items.tier(item)
-		return tier ~= nil and tier.active
-	end,
+	isItemTierActive = Items.tierOpen,
 	jobs = Jobs,
 	npcs = NPCs,
 	events = Events.LIST,

@@ -131,8 +131,10 @@ local function dueArgs(
 			texts = MessageTexts,
 			items = Items.LIST,
 			tierName = function(item: any): string?
+				-- (2026-12-24) only a range that's on sale is announced as one: the first Commercial
+				-- tool is sold by itself
 				local tier = Items.tier(item)
-				return tier and tier.name
+				return if tier and tier.active then tier.name else nil
 			end,
 			level = level,
 			owns = function(id: string): boolean

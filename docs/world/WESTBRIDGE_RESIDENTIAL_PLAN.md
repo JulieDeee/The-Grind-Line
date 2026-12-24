@@ -445,8 +445,33 @@ to 3 with the bigger rooms.
   the back corner. A maple goes only in the front's first spot, and an oak only in front.
 - **The curved sidewalk:** the lawns run on under it, and a sill fills the corner where the front walk
   or the driveway ends square.
-- **Flower beds:** the three houses' flowers are 47,814, 67,750 and 83,856 triangles, over the 30,000
-  a lot below. Julie decides before houses 4 to 9.
+### Your garden beds (2026-12-24)
+
+"yes we can make them like maplewood". Every house gets two raised, stone-edged beds of soil against
+its porch, one each side of the steps, in place of the round front patches (`SH.BEDS`; Maplewood's
+are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the others change.
+- **Size:** 9.8 and 10.6 wide, 4 deep, soil 0.85 high, sandstone edging 0.55 wide and 1.1 high. The
+  front walk keeps 1.05 clear of the stone, and the front of each bed is open to the lawn.
+- **The flowers are the garden job's own**, drawn by JobService's `plantGardens`, so none are placed.
+  Each bed carries `StartsPlanted` = "Gardening", `Address` and `SitePart`, and no `JobType`, so
+  Maplewood's garden calls can't go there. (Proposed to Gameplay Development 2026-12-24; its answer
+  settles the names.)
+- **The planting placed by the builder**, with only the front beds changed (triangles; the limit is
+  30,000 a lot, and trees and the job's drawn flowers aren't counted):
+
+  | House | Back bed | Window boxes | In all |
+  |---|---|---|---|
+  | 1 | 19,936 | | 19,936 |
+  | 2 | 23,934 | | 23,934 |
+  | 3 | 31,984 | 27,884 | **59,868** |
+  | 4 | 11,994 | | 11,994 |
+  | 5 | 23,880 | | 23,880 |
+  | 6 | 35,874 | 27,940 | **63,814** |
+  | 7 | 23,826 | | 23,826 |
+  | 8 | 3,998 | | 3,998 |
+  | 9 | 23,934 | 27,884 | **51,818** |
+
+  The three over the limit are the cottages: they alone have window boxes on the porch.
 
 ## 5. The budget (measured at each checkpoint)
 
