@@ -390,7 +390,13 @@ draw calls. Every view is under 800,000 / 600.
 - **The crescent's west side:** 280,753 / 193.
 - **Lights:** 724, of which 43 cast shadows, as before.
 - **Residential parts:** 5,767.
-- **Still to walk:** Interior Design's two moved spots, the toilet and A2's chest (main bb985c5).
+- **Still to walk:** Interior Design's two moved spots, the toilet and A2's chest (main bb985c5,
+  agreed). The stand-ins' new boxes from Residential, as x1, z1, x2, z2:
+  - townhome WC toilet: 10.7, 20.1, 14.1, 22.1 (was 10.7, 19.3, 14.1, 21.3);
+  - flat A2 chest: 1, 20.4, 3, 24.0 (was 1, 18.4, 3, 22.0).
+  - The tightest place in A2 is now the way in beside the bed: 2.8 between the chest's end and the
+    bed's foot corner.
+  - Block B's chest also moves (1, 22.4, 3, 26.0). Block B isn't built yet.
 
 **R-QA1 and R-QA3, Residential's readings checked by QA (2026-12-24).**
 - **Views: passed.** Every view with homes in it is under 800,000 triangles and 600 draw calls.
