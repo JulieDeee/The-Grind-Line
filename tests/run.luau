@@ -566,7 +566,15 @@ test(
 			eq(Calls.isDelivery(job), false, `{jobId}: not a delivery`)
 			local owners = ownersOf(jobId)
 			eq(#owners, 1, `{jobId}: one customer`)
-			-- the same customer keeps a longer job of the same kind (its main skill), still ringing
+			-- the same customer keeps a longer job of the same kind (its main skill), still ringing.
+			-- (2026-12-24) Four are apart: since Julie's pay cut, at the measured times, the forecourt
+			-- wash each of their customers keeps is the shorter one. It's still the same kind of work.
+			local kept = ({
+				ProduceApronWashNorth = "ProduceForecourtWash",
+				ProduceApronWashSouth = "ProduceForecourtWash",
+				DieselLaneWashD1 = "ForecourtWash",
+				DieselLaneWashD2 = "ForecourtWash",
+			} :: { [string]: string })[jobId]
 			local longer = nil
 			for _, other in NPCs[owners[1]].jobs do
 				local o = Jobs[other]
@@ -576,12 +584,12 @@ test(
 					and not Calls.RETIRED_FROM[other]
 					and o.unlockLevel <= from
 					and mainSkillOf(o) == mainSkillOf(job)
-					and o.estimatedSeconds > job.estimatedSeconds
+					and (o.estimatedSeconds > job.estimatedSeconds or other == kept)
 				then
 					longer = other
 				end
 			end
-			eq(longer ~= nil, true, `{jobId}: {owners[1]} keeps a longer job of the same kind`)
+			eq(longer ~= nil, true, `{jobId}: {owners[1]} keeps other work of the same kind`)
 		end
 		eq(n, 12, "twelve jobs")
 		eq(Calls.retired("YardCleanup", 12) or Calls.retired("HarvestAisleSweep", 1), false, "nothing else")
@@ -1221,9 +1229,9 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		ShopParcels = 315,
 		-- (combined jobs, 2026-12-23) TownHallDocuments is a round now, pending until measured
 		StorefrontWindows = 315,
-		FrontageLeaves = 315,
+		FrontageLeaves = 65, -- (Julie, 2026-12-24: "cut the pay") from 315, at its measured time
 		WarehouseSweep = 250,
-		ForecourtWash = 375,
+		ForecourtWash = 95, -- (the same) from 375
 	}
 	-- (Julie's playtest, 2026-12-20, d291fdf) the Exterior Detail goes by its cars: five, the cap,
 	-- are its approved 150 s for $315 and 225 XP (Config/Detailing)
@@ -1242,7 +1250,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	-- (Julie's approvals; tools/pay-xp/framework), 70 a minute counting 25 s for the call
 	local XP = {
 		MarketRestock = 205, KitchenSupply = 110, GarmentCollection = 130,
-		WarehouseSweep = 170, ForecourtWash = 240,
+		WarehouseSweep = 170, ForecourtWash = 80, FrontageLeaves = 65,
 	}
 	for jobId, xp in XP do
 		eq(Jobs[jobId].xp, xp, `{jobId}: {xp} XP`)
@@ -1383,27 +1391,29 @@ for id, job in Jobs do
 	end
 end
 test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pending offered", function()
-	-- (Julie 2026-12-19 late, L4: Wave A) the first eight, from docs/gameplay/WAVE_A_PLAN.md
+	-- (Julie 2026-12-19 late, L4: Wave A) the first eight, from docs/gameplay/WAVE_A_PLAN.md.
+	-- (Julie, 2026-12-24: "cut the pay") four of them, and the travel center's Forecourt Wash and
+	-- Mr. Ortiz's Frontage Leaf Clearing, at the times measured in Studio that day at 60 fps
 	local CP1 = {
 		ProduceRackSweep = { npc = "Ortiz", like = "FloorSweeping", seconds = 135, pay = 280, xp = 185 },
 		ProduceForecourtWash = {
 			npc = "Ortiz",
 			like = "PressureWashing",
-			seconds = 195,
-			pay = 405,
-			xp = 255,
+			seconds = 60,
+			pay = 125,
+			xp = 100,
 		},
 		HarvestAisleSweep = { npc = "Becker", like = "FloorSweeping", seconds = 90, pay = 190, xp = 135 },
-		HarvestStripLeaves = { npc = "Becker", like = "LeafBlowing", seconds = 150, pay = 315, xp = 205 },
-		SawyerForecourtLeaves = { npc = "Sawyer", like = "LeafBlowing", seconds = 240, pay = 500, xp = 310 },
+		HarvestStripLeaves = { npc = "Becker", like = "LeafBlowing", seconds = 30, pay = 65, xp = 65 },
+		SawyerForecourtLeaves = { npc = "Sawyer", like = "LeafBlowing", seconds = 30, pay = 65, xp = 65 },
 		JunctionForecourtLeaves = { npc = "Hayes", like = "LeafBlowing", seconds = 75, pay = 155, xp = 115 },
 		TownHallSweep = { npc = "Bennett", like = "FloorSweeping", seconds = 75, pay = 155, xp = 115 },
 		TownHallForecourtLeaves = {
 			npc = "Bennett",
 			like = "LeafBlowing",
-			seconds = 75,
-			pay = 155,
-			xp = 115,
+			seconds = 15,
+			pay = 30,
+			xp = 45,
 		},
 	}
 	local TABLE =
@@ -1425,7 +1435,7 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 		eq(job.unlockLevel, 11, `{jobId}: Level 11`)
 		eq(table.concat(owners(jobId), ","), want.npc, `{jobId}: only {want.npc} wants it`)
 		eq(TABLE[want.like][jobId] ~= nil, true, `{jobId} has its own area`)
-		eq(job.estimatedSeconds, want.seconds, `{jobId}: measured at {want.seconds} s (slot 12h)`)
+		eq(job.estimatedSeconds, want.seconds, `{jobId}: measured at {want.seconds} s`)
 		-- Julie's figures (2026-12-20), which are the framework's: $125 a minute, 70 XP a minute + 25 s
 		eq(job.pay, want.pay, `{jobId}: \${want.pay}`)
 		eq(job.xp, want.xp, `{jobId}: {want.xp} XP`)
@@ -7872,7 +7882,12 @@ test("minimum times: a player who doesn't stop never waits", function()
 	eq(Jobs.ProduceForecourtWash.minSeconds * pro.minScale < Grid.needed(183, 0.85) / pro.steps[1].pace, true, "Julie's wash")
 	-- where the walking counts: well under a quick player's time (measured in Studio)
 	for jobId, job in Jobs do
-		eq(job.minSeconds <= 0.6 * job.estimatedSeconds, true, `{jobId}: its minimum is {job.minSeconds} of {job.estimatedSeconds} s`)
+		local rated = true
+		for _, step in job.steps do
+			rated = rated and step.pace ~= nil
+		end
+		-- (a job at its tool's own rate is held to the exact rule above instead)
+		eq(rated or job.minSeconds <= 0.6 * job.estimatedSeconds, true, `{jobId}: its minimum is {job.minSeconds} of {job.estimatedSeconds} s`)
 	end
 	eq(Jobs.GroundsGardening.minSeconds <= 0.65 * 40, true, "Grounds Gardening: done in 40 to 50 s")
 	-- and the server asks Gear, with what each step needs

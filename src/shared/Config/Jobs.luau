@@ -1739,10 +1739,10 @@ Jobs.FrontageLeaves = commercial("LeafBlowing", {
 	work = "leaf clearing",
 	done = "the frontage",
 	order = 41,
-	pay = 315,
-	xp = 205,
+	pay = 65,
+	xp = 65,
 	skills = { Landscaping = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
+	estimatedSeconds = 30, -- measured 2026-12-24 (pay and XP by it)
 	minSeconds = 10, -- its place's (Config/Leaves)
 })
 Jobs.WarehouseSweep = commercial("FloorSweeping", {
@@ -1763,10 +1763,10 @@ Jobs.ForecourtWash = commercial("PressureWashing", {
 	work = "pressure washing",
 	done = "the forecourt",
 	order = 43,
-	pay = 375,
-	xp = 240,
+	pay = 95,
+	xp = 80,
 	skills = { PropertyMaintenance = 105, Cleaning = 45, CustomerService = 10 },
-	estimatedSeconds = 180,
+	estimatedSeconds = 45, -- measured 2026-12-24 (pay and XP by it)
 	minSeconds = 30,
 })
 -- (Julie's Level 11 and 12 playtest, 2026-12-20, d291fdf) Detailing details several cars, more
@@ -1890,10 +1890,10 @@ Jobs.ProduceForecourtWash = commercial("PressureWashing", {
 	work = "pressure washing the forecourt",
 	done = "the forecourt",
 	order = 48,
-	pay = 405,
-	xp = 255,
+	pay = 125,
+	xp = 100,
 	skills = { PropertyMaintenance = 175, Cleaning = 75, CustomerService = 10 },
-	estimatedSeconds = 195,
+	estimatedSeconds = 60, -- measured 2026-12-24 (pay and XP by it)
 	minSeconds = 45,
 })
 Jobs.HarvestAisleSweep = commercial("FloorSweeping", {
@@ -1914,10 +1914,10 @@ Jobs.HarvestStripLeaves = commercial("LeafBlowing", {
 	work = "leaf clearing on the side strip",
 	done = "the side strip",
 	order = 50,
-	pay = 315,
-	xp = 205,
+	pay = 65,
+	xp = 65,
 	skills = { Landscaping = 100, CustomerService = 10 },
-	estimatedSeconds = 150,
+	estimatedSeconds = 30, -- measured 2026-12-24 (pay and XP by it)
 	minSeconds = 10, -- its area's (Config/Leaves BY_JOB)
 })
 Jobs.SawyerForecourtLeaves = commercial("LeafBlowing", {
@@ -1926,10 +1926,10 @@ Jobs.SawyerForecourtLeaves = commercial("LeafBlowing", {
 	work = "leaf clearing on the forecourt",
 	done = "the forecourt",
 	order = 51,
-	pay = 500,
-	xp = 310,
+	pay = 65,
+	xp = 65,
 	skills = { Landscaping = 150, CustomerService = 10 },
-	estimatedSeconds = 240,
+	estimatedSeconds = 30, -- measured 2026-12-24 (pay and XP by it)
 	minSeconds = 12,
 })
 Jobs.JunctionForecourtLeaves = commercial("LeafBlowing", {
@@ -1962,10 +1962,10 @@ Jobs.TownHallForecourtLeaves = commercial("LeafBlowing", {
 	work = "leaf clearing on the forecourt",
 	done = "the forecourt",
 	order = 54,
-	pay = 155,
-	xp = 115,
+	pay = 30,
+	xp = 45,
 	skills = { Landscaping = 140, CustomerService = 10 },
-	estimatedSeconds = 75,
+	estimatedSeconds = 15, -- measured 2026-12-24 (pay and XP by it)
 	minSeconds = 10,
 })
 
