@@ -1445,7 +1445,8 @@ Jobs.ShopParcels = addWork(
 -- reception, and the T&L Academy's documents. It takes in her Community Notices and Documents: T&L
 -- Academy, and keeps its id: it's still Level 11's first call (Config/Calls FIRST_CALL), and the
 -- saved counts of it stay its. It was one trip, the Community Center's papers to reception, at
--- $250 and 170 XP for 120 s on a 23 s ride. `pending` until measured in Studio.
+-- $250 and 170 XP for 120 s on a 23 s ride. Measured in Studio (2026-12-23) and priced by the
+-- framework (Config/Deliveries).
 Jobs.TownHallDocuments = routeJob("TownHallDocuments", {
 	displayName = "Town Hall Documents",
 	work = "a document round",
@@ -1453,7 +1454,6 @@ Jobs.TownHallDocuments = routeJob("TownHallDocuments", {
 	order = 38,
 	pickupName = "Town Hall's reception",
 	tool = "Box",
-	pending = true,
 })
 
 -- (Julie's directive, 2026-12-20, section 3) Level 11's bicycle deliveries (Config/Groceries
@@ -1572,7 +1572,8 @@ Jobs.CollectionRoute = routeJob("CollectionRoute", {
 })
 -- (Combined jobs, Julie's "yes use the plan", 2026-12-23) Mr. Hayes's two Level 11 rounds from
 -- Junction's parcel counter (Config/Deliveries): his four bicycle deliveries, and Mr. Sawyer's two
--- collected at Sawyer Lumber's checkout on the way. `pending` until each is measured in Studio.
+-- collected at Sawyer Lumber's checkout on the way. Each measured in Studio (2026-12-23) and priced
+-- by the framework (Config/Deliveries).
 Jobs.MotorRowParcelRound = routeJob("MotorRowParcelRound", {
 	displayName = "Motor Row Parcel Round",
 	work = "a parcel round on Motor Row",
@@ -1580,7 +1581,6 @@ Jobs.MotorRowParcelRound = routeJob("MotorRowParcelRound", {
 	order = 105,
 	pickupName = "Junction Freight's parcel counter",
 	tool = "Box",
-	pending = true,
 })
 Jobs.WestParcelRound = routeJob("WestParcelRound", {
 	displayName = "West Parcel Round",
@@ -1589,7 +1589,6 @@ Jobs.WestParcelRound = routeJob("WestParcelRound", {
 	order = 107,
 	pickupName = "Junction Freight's parcel counter",
 	tool = "Box",
-	pending = true,
 })
 
 -- (Level 12, Julie's decision 6) Event tear-down (Ms. Parker): after an event on the Commons, every
@@ -2108,13 +2107,12 @@ Jobs.TownHallPorticoWash = commercial("PressureWashing", {
 	order = 72,
 	-- (Wave A, checkpoint 2) measured in Studio and priced by the framework: $190, 135 XP at 90 s
 	-- (Combined jobs) with Town Hall's 3 front panes (22.8 s alone) as its second and third steps
-	-- (H), on the same forecourt lock: about 113 s, at 120 (+10% XP), by the framework. `pending`
-	-- until it's measured whole
-	pending = true,
-	pay = 250,
-	xp = 185,
-	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
-	estimatedSeconds = 120,
+	-- (H), on the same forecourt lock. Measured whole in Studio (2026-12-23, 60 fps): 128.9 s (a
+	-- second run 149.8 s, slow on the ramp's marks), at 135 (+10% XP); priced by the framework
+	pay = 280,
+	xp = 205,
+	skills = { PropertyMaintenance = 80, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 135,
 	minSeconds = 60,
 })
 -- The two warehouse sweeps: the packing litter first (an apartment cleaning's step, its pieces on
@@ -2153,17 +2151,16 @@ Jobs.TravelCenterShopSweep = commercial("FloorSweeping", {
 	work = "a sweep of the store and the drivers' lounge",
 	done = "the store and the lounge",
 	order = 79,
-	pending = true,
 	-- (2026-12-23) Measured in Studio at 60 fps: the last of the dust swept at 62.8 s with the drivers' lounge
-	-- added (the shop alone, under 45 s). Under the framework's 70 s, so it stays
+	-- added (the shop alone, under 45 s). Under the framework's 70 s, so it stayed
 	-- pending (Executive Development)
 	-- (Combined jobs) with #23 B, the drivers' walk's leaves (27.8 s alone), as its second step (H):
-	-- about 91 s with the walk out of the drivers' door, at 90 (two steps: +10% XP), by the
-	-- framework, until it's measured whole
-	pay = 190,
-	xp = 150,
-	skills = { Cleaning = 50, Landscaping = 25, CustomerService = 10 },
-	estimatedSeconds = 90,
+	-- measured whole in Studio (2026-12-23, 60 fps): 77.1 s, at 75 (two steps: +10% XP); priced by
+	-- the framework
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 45, Landscaping = 20, CustomerService = 10 },
+	estimatedSeconds = 75,
 	minSeconds = 60,
 })
 Jobs.TravelCenterWindows = commercial("WindowCleaning", {
@@ -2188,13 +2185,12 @@ Jobs.TravelCenterLawn = commercial("GroundsMowing", {
 	order = 81,
 	-- (2026-12-23) measured in Studio at 59 fps: 72.7 s, at 75; priced by the framework ($155, 115 XP)
 	-- (Combined jobs) with #23 A, the pines' corner leaves (28.2 s alone, the same four boxes and
-	-- lock), as its first step (H): about 101 s, at 105 (two steps: +10% XP), by the framework.
-	-- `pending` until it's measured whole
-	pending = true,
-	pay = 220,
-	xp = 165,
-	skills = { Landscaping = 90, CustomerService = 10 },
-	estimatedSeconds = 105,
+	-- lock), as its first step (H): measured whole in Studio (2026-12-23, 60 fps) at 113.6 s, at
+	-- 120 (two steps: +10% XP); priced by the framework
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
 	minSeconds = 70,
 })
 -- (Combined jobs, Executive Development 2026-12-23; Julie, "yes use the plan") #23 A, #23 B, #26 and
@@ -2227,14 +2223,13 @@ Jobs.SpaWindows = commercial("WindowCleaning", {
 	-- decision 8: the 13 panes in reach
 	-- (2026-12-23) measured in Studio at 58 fps: both steps done at 80.1 s, at 75 (its two steps:
 	-- +10% XP); priced by the framework ($155, 130 XP)
-	-- (Combined jobs) with #26, the detailing bays' sweep (30 s alone), as its third step (H): in
-	-- through the reception, about 118 s, at 120, by the framework. `pending` until it's measured
-	-- whole
-	pending = true,
-	pay = 250,
-	xp = 185,
-	skills = { Cleaning = 70, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 120,
+	-- (Combined jobs) with #26, the detailing bays' sweep (30 s alone), as its third step (H).
+	-- Measured whole in Studio (2026-12-23, 60 fps): 111.7 s with the walk into the bays (100 studs
+	-- on the path, by the staff room's side door), at 105 (+10% XP); priced by the framework
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 105,
 	minSeconds = 60,
 })
 
@@ -2245,18 +2240,18 @@ Jobs.SpaWindows = commercial("WindowCleaning", {
 -- lane and truck court, the Travel Center's diesel lanes and truck parking, and the Spa's pay lanes
 -- and vacuum bays. Each closes its area while it's worked (Config/WorkBarriers: T&L's boxes, checked
 -- against the roads, walks and drop points), its work 3 studs inside the box, inside the tape.
--- `pending`, at estimates, until each is measured in Studio and priced by the pay and XP framework
--- (approved 2026-12-20). A wash measuring over 5 minutes stays whole and moves to Level 12.
+-- Each measured in Studio (2026-12-23, 78.6 to 135.9 s; the truck wells as the floor and the ramp)
+-- and priced by the pay and XP framework (approved 2026-12-20).
 Jobs.ProduceApronWashNorth = commercial("PressureWashing", {
 	id = "ProduceApronWashNorth",
 	displayName = "Dock Apron Wash: North Half",
 	work = "pressure washing the dock apron's north half",
 	done = "the north half of the dock apron",
 	order = 89,
-	pending = true,
+	-- (2026-12-23) measured in Studio at 60 fps: 102.4 s, at 105; priced by the framework
 	pay = 220,
 	xp = 150,
-	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	skills = { PropertyMaintenance = 60, Cleaning = 30, CustomerService = 10 },
 	estimatedSeconds = 105,
 	minSeconds = 45,
 })
@@ -2266,10 +2261,10 @@ Jobs.ProduceApronWashSouth = commercial("PressureWashing", {
 	work = "pressure washing the dock apron's south half",
 	done = "the south half of the dock apron",
 	order = 90,
-	pending = true,
+	-- (2026-12-23) measured in Studio at 60 fps: 100.3 s, at 105; priced by the framework
 	pay = 220,
 	xp = 150,
-	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	skills = { PropertyMaintenance = 60, Cleaning = 30, CustomerService = 10 },
 	estimatedSeconds = 105,
 	minSeconds = 45,
 })
@@ -2279,10 +2274,10 @@ Jobs.HarvestApronWashNorth = commercial("PressureWashing", {
 	work = "pressure washing the dock apron's north half",
 	done = "the north half of the dock apron",
 	order = 91,
-	pending = true,
+	-- (2026-12-23) measured in Studio at 60 fps: 101.1 s, at 105; priced by the framework
 	pay = 220,
 	xp = 150,
-	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	skills = { PropertyMaintenance = 60, Cleaning = 30, CustomerService = 10 },
 	estimatedSeconds = 105,
 	minSeconds = 45,
 })
@@ -2292,10 +2287,10 @@ Jobs.HarvestApronWashSouth = commercial("PressureWashing", {
 	work = "pressure washing the dock apron's south half",
 	done = "the south half of the dock apron",
 	order = 92,
-	pending = true,
+	-- (2026-12-23) measured in Studio at 60 fps: 101.1 s, at 105; priced by the framework
 	pay = 220,
 	xp = 150,
-	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
+	skills = { PropertyMaintenance = 60, Cleaning = 30, CustomerService = 10 },
 	estimatedSeconds = 105,
 	minSeconds = 45,
 })
@@ -2305,11 +2300,11 @@ Jobs.SawyerApronWash = commercial("PressureWashing", {
 	work = "pressure washing the dock apron",
 	done = "the dock apron",
 	order = 93,
-	pending = true,
-	pay = 220,
-	xp = 150,
-	skills = { PropertyMaintenance = 75, Cleaning = 35, CustomerService = 10 },
-	estimatedSeconds = 105,
+	-- (2026-12-23) measured in Studio at 60 fps: 78.6 s, at 75; priced by the framework
+	pay = 155,
+	xp = 115,
+	skills = { PropertyMaintenance = 45, Cleaning = 20, CustomerService = 10 },
+	estimatedSeconds = 75,
 	minSeconds = 45,
 })
 Jobs.JunctionApronWash = commercial("PressureWashing", {
@@ -2318,11 +2313,11 @@ Jobs.JunctionApronWash = commercial("PressureWashing", {
 	work = "pressure washing the truck well",
 	done = "the truck well",
 	order = 94,
-	pending = true,
-	pay = 375,
-	xp = 240,
-	skills = { PropertyMaintenance = 105, Cleaning = 45, CustomerService = 10 },
-	estimatedSeconds = 180,
+	-- (2026-12-23) measured in Studio at 60 fps: 135.9 s, at 135; priced by the framework
+	pay = 280,
+	xp = 185,
+	skills = { PropertyMaintenance = 80, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 135,
 	minSeconds = 90,
 })
 Jobs.JunctionRearLaneCleanup = commercial("GroundsCleanup", {
@@ -2331,10 +2326,10 @@ Jobs.JunctionRearLaneCleanup = commercial("GroundsCleanup", {
 	work = "a cleanup of the rear lane",
 	done = "the rear lane",
 	order = 95,
-	pending = true,
+	-- (2026-12-23) measured in Studio at 60 fps: 98.8 s, at 105; priced by the framework
 	pay = 220,
 	xp = 150,
-	skills = { Cleaning = 80, CustomerService = 10 },
+	skills = { Cleaning = 90, CustomerService = 10 },
 	estimatedSeconds = 105,
 	minSeconds = 30, -- its place's (Config/Grounds),
 })
@@ -2344,7 +2339,7 @@ Jobs.JunctionTruckCourtCleanup = commercial("GroundsCleanup", {
 	work = "a cleanup of the truck court",
 	done = "the truck court",
 	order = 96,
-	pending = true,
+	-- (2026-12-23) measured in Studio at 60 fps: 115.5 s, at 120; priced by the framework
 	pay = 250,
 	xp = 170,
 	skills = { Cleaning = 100, CustomerService = 10 },
@@ -2357,11 +2352,11 @@ Jobs.DieselLaneWashD1 = commercial("PressureWashing", {
 	work = "pressure washing diesel lane D1",
 	done = "diesel lane D1",
 	order = 97,
-	pending = true,
-	pay = 190,
-	xp = 135,
-	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
-	estimatedSeconds = 90,
+	-- (2026-12-23) measured in Studio at 60 fps: 107.8 s, at 105; priced by the framework
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 65, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 105,
 	minSeconds = 45,
 })
 Jobs.DieselLaneWashD2 = commercial("PressureWashing", {
@@ -2370,11 +2365,11 @@ Jobs.DieselLaneWashD2 = commercial("PressureWashing", {
 	work = "pressure washing diesel lane D2",
 	done = "diesel lane D2",
 	order = 98,
-	pending = true,
-	pay = 190,
-	xp = 135,
-	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
-	estimatedSeconds = 90,
+	-- (2026-12-23) measured in Studio at 60 fps: 107.9 s, at 105; priced by the framework
+	pay = 220,
+	xp = 150,
+	skills = { PropertyMaintenance = 65, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 105,
 	minSeconds = 45,
 })
 Jobs.TruckParkingCleanupA = commercial("GroundsCleanup", {
@@ -2383,11 +2378,11 @@ Jobs.TruckParkingCleanupA = commercial("GroundsCleanup", {
 	work = "a cleanup of the truck parking's west half",
 	done = "the west half of the truck parking",
 	order = 99,
-	pending = true,
-	pay = 280,
-	xp = 185,
-	skills = { Cleaning = 120, CustomerService = 10 },
-	estimatedSeconds = 135,
+	-- (2026-12-23) measured in Studio at 60 fps: 118.6 s, at 120; priced by the framework
+	pay = 250,
+	xp = 170,
+	skills = { Cleaning = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
 	minSeconds = 30, -- its place's (Config/Grounds),
 })
 Jobs.TruckParkingCleanupB = commercial("GroundsCleanup", {
@@ -2396,11 +2391,11 @@ Jobs.TruckParkingCleanupB = commercial("GroundsCleanup", {
 	work = "a cleanup of the truck parking's east half",
 	done = "the east half of the truck parking",
 	order = 100,
-	pending = true,
-	pay = 220,
-	xp = 150,
-	skills = { Cleaning = 80, CustomerService = 10 },
-	estimatedSeconds = 105,
+	-- (2026-12-23) measured in Studio at 60 fps: 93.3 s, at 90; priced by the framework
+	pay = 190,
+	xp = 135,
+	skills = { Cleaning = 75, CustomerService = 10 },
+	estimatedSeconds = 90,
 	minSeconds = 30, -- its place's (Config/Grounds),
 })
 Jobs.SpaPayLaneWash = commercial("PressureWashing", {
@@ -2409,10 +2404,10 @@ Jobs.SpaPayLaneWash = commercial("PressureWashing", {
 	work = "pressure washing the pay lanes",
 	done = "the pay-lane paving",
 	order = 101,
-	pending = true,
+	-- (2026-12-23) measured in Studio at 60 fps: 97.1 s, at 90; priced by the framework
 	pay = 190,
 	xp = 135,
-	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	skills = { PropertyMaintenance = 50, Cleaning = 25, CustomerService = 10 },
 	estimatedSeconds = 90,
 	minSeconds = 45,
 })
@@ -2422,20 +2417,19 @@ Jobs.SpaVacuumBayWash = commercial("PressureWashing", {
 	work = "pressure washing the vacuum bays",
 	done = "the vacuum-bay paving",
 	order = 102,
-	pending = true,
 	-- (Combined jobs) with #27, the birch bed's leaves (5.9 s alone, just north of the tape), as its
-	-- first step (H): about 110 s on the estimate, at 105 (+10% XP), by the framework, until it's
-	-- measured
-	pay = 220,
-	xp = 165,
-	skills = { PropertyMaintenance = 60, Cleaning = 20, Landscaping = 10, CustomerService = 10 },
-	estimatedSeconds = 105,
+	-- first step (H): measured whole in Studio (2026-12-23, 60 fps) at 114.0 s, at 120 (+10% XP);
+	-- priced by the framework
+	pay = 250,
+	xp = 185,
+	skills = { PropertyMaintenance = 70, Cleaning = 20, Landscaping = 10, CustomerService = 10 },
+	estimatedSeconds = 120,
 	minSeconds = 50,
 })
 -- The washes' grime: the dock aprons, the diesel lanes and the pay lanes washed all over at 1.4
 -- apart, as Harvest's service strip (inside the tape they're narrow: a lane is 8 wide between the
 -- dots); the vacuum bays at 1.2, round the parked car and the pads. The truck well at the car
--- park halves' 0.8. All to be sized in Studio to the 70 s floor and under 5 minutes.
+-- park halves' 0.8. All measured in Studio between the 70 s floor and 5 minutes (2026-12-23).
 local ALL_OVER = {
 	"ProduceApronWashNorth",
 	"ProduceApronWashSouth",
@@ -2464,8 +2458,7 @@ end
 -- "yes use the plan") Five short jobs are a step of a neighbouring job of the same customer now,
 -- each worked at its own place (Step `from`: its Config/Leaves, Floors or Windows BY_JOB area,
 -- piles and panes) while the job holds only its own lock: the same ground, or ground no other job
--- uses (tests). Their times are the measured parts added together; each is `pending` until it's
--- measured whole in Studio.
+-- uses (tests). Each measured whole in Studio (2026-12-23) and priced by the framework.
 local function addSteps(host: string, base: string, place: string, label: string, first: boolean?)
 	local steps = Jobs[host].steps
 	local added = copySteps(Jobs[base].steps)

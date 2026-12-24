@@ -310,10 +310,12 @@ Deliveries.LIST = {
 	-- Priced by the pay and XP framework (docs/gameplay/PAY_XP_FRAMEWORK.md) from the path sums: the
 	-- straight line × 1.15 at the bike's 26 studs a second, 3 s at the start, 8 s at each counter
 	-- after (the model that gives Level 12's rounds 72 and 74 s, measured at 68 to 77). Three or more
-	-- stops and a cargo route: +20% XP. All `pending` until measured in Studio.
+	-- stops and a cargo route: +20% XP. (2026-12-23) Measured in Studio: the ride along the paths at
+	-- 26 studs a second, 8 s a hand-over and 10 s a pickup after the first (68.4 s for Level 12's
+	-- ParcelRound, measured at 68.3), every pickup and hand-over played; priced by the framework.
 	{
 		-- Mr. Hayes's parcels for Economy Motors and Premier Automotive, and Mr. Sawyer's fittings for
-		-- Westbridge Auto Service, collected at his checkout on the way: about 91 s, so 90
+		-- Westbridge Auto Service, collected at his checkout on the way: 87.4 s measured, so 90
 		id = "MotorRowParcelRound",
 		caller = "Hayes",
 		pickups = { "MotorRowParcelRound", "SawyerCheckout" },
@@ -339,8 +341,8 @@ Deliveries.LIST = {
 	},
 	{
 		-- Mr. Hayes's office parcel for Town Hall and event supplies for Lakeside, and Mr. Sawyer's
-		-- maintenance supplies for the T&L Academy, collected at his checkout on the way: about 80 s,
-		-- so 75
+		-- maintenance supplies for the T&L Academy, collected at his checkout on the way: 84.8 s
+		-- measured (with the walk to the bike at Lakeside: it can't be fetched under the roof), so 90
 		id = "WestParcelRound",
 		caller = "Hayes",
 		pickups = { "WestParcelRound", "SawyerCheckout" },
@@ -357,17 +359,18 @@ Deliveries.LIST = {
 			{
 				level = 11,
 				packages = 3,
-				pay = 155,
-				xp = 140,
-				skills = { Logistics = 65, CustomerService = 10 },
-				estimatedSeconds = 75,
+				pay = 190,
+				xp = 160,
+				skills = { Logistics = 75, CustomerService = 10 },
+				estimatedSeconds = 90,
 			},
 		},
 	},
 	{
 		-- Mrs. Bennett's Town Hall Documents: the new notices to the Community Center, its papers for
 		-- the council collected there and brought back to reception, and the T&L Academy's documents:
-		-- about 100 s, so 105. (It was the papers alone, $250 for 120 s on a 23 s ride.)
+		-- 91.6 s measured (the lobby's hand-over and pickup one visit), so 90. (It was the papers
+		-- alone, $250 for 120 s on a 23 s ride.)
 		id = "TownHallDocuments",
 		caller = "Bennett",
 		pickups = { "TownHallDocuments", "TownHallPapers" },
@@ -387,10 +390,10 @@ Deliveries.LIST = {
 			{
 				level = 11,
 				packages = 3,
-				pay = 220,
-				xp = 180,
-				skills = { Logistics = 90, CustomerService = 10 },
-				estimatedSeconds = 105,
+				pay = 190,
+				xp = 160,
+				skills = { Logistics = 75, CustomerService = 10 },
+				estimatedSeconds = 90,
 			},
 		},
 	},
