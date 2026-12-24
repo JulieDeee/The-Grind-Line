@@ -2684,7 +2684,7 @@ do
 			from = "TruckStopRestrooms",
 			cellSize = 0.8,
 			coverage = 1,
-			reach = 2.2,
+			reach = 2.8, -- from in front of a toilet to its tank, never the next stall's
 			ahead = 1.2,
 			pace = 2.5,
 			maxPerSecond = 4,

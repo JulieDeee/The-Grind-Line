@@ -20,10 +20,11 @@ export type Area = { x0: number, x1: number, z0: number, z1: number }
 -- (Wave A) `ground`: a job's own floor (BY_JOB) is its own work area. Jobs that name the same
 -- ground share it, so they never run at once.
 -- (Level 12) `fixtures`: what's scrubbed there (a restroom's toilets and sinks), every model with one
--- of these `names` in the `under` folder of Workspace; each name's number is how far up its front the
--- grime starts (0: from the floor; 0.5: from halfway up). `sign`: where a "Wet floor" sign stands
+-- of these `names` in the `under` folder of Workspace; `facing`: the way its front faces (degrees from
+-- north, -Z, toward east); `from`: how far up its front the grime starts (0: from the floor; 0.5: from
+-- halfway up). `sign`: where a "Wet floor" sign stands
 -- while the job is on { x, z, the way it faces in degrees from north toward east }.
-export type Fixtures = { under: { string }, names: { [string]: number } }
+export type Fixtures = { under: { string }, names: { [string]: { facing: number, from: number } } }
 export type Place = {
 	y: number,
 	areas: { Area },
@@ -199,7 +200,10 @@ Floors.BY_JOB = {
 		fixtures = {
 			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Washrooms" },
 			-- the whole toilet; a sink's top and the upper half of its cabinet
-			names = { SawyerToilet = 0, SawyerVanity = 0.5 },
+			names = {
+				SawyerToilet = { facing = 180, from = 0 },
+				SawyerVanity = { facing = 0, from = 0.5 },
+			},
 		},
 	},
 	-- (Combined jobs, 2026-12-23: the Spa windows' last step, worked here, Config/Jobs `from`)

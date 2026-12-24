@@ -2414,11 +2414,11 @@ end
 local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { Vector3 })
 	local place = site.fixtures
 	local under = if place then findPath(place.under) else nil
-	local found: { { model: Model, from: number, x: number } } = {}
+	local found: { { model: Model, look: { facing: number, from: number }, x: number } } = {}
 	for _, model in if under then under:GetDescendants() else {} do
-		local from = (place :: Floors.Fixtures).names[model.Name]
-		if from and model:IsA("Model") then
-			table.insert(found, { model = model, from = from, x = model:GetPivot().Position.X })
+		local look = (place :: Floors.Fixtures).names[model.Name]
+		if look and model:IsA("Model") then
+			table.insert(found, { model = model, look = look, x = model:GetPivot().Position.X })
 		end
 	end
 	table.sort(found, function(a, b)
@@ -2427,7 +2427,13 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 	local spots, faces = {}, {}
 	local gap = work.cellSize
 	for _, fixture in found do
-		local cf, size = fixture.model:GetBoundingBox() -- its front is -Z (Hospitality.prop)
+		-- its box, turned so that its front is -Z (the model's own box may be turned any way)
+		local a = math.rad(fixture.look.facing)
+		local boxCF, size = fixture.model:GetBoundingBox()
+		local cf = CFrame.lookAlong(boxCF.Position, Vector3.new(math.sin(a), 0, -math.cos(a)))
+		if math.abs(cf.LookVector:Dot(boxCF.LookVector)) < 0.7 then
+			size = Vector3.new(size.Z, size.Y, size.X)
+		end
 		local body, queried = {}, {}
 		for _, p in fixture.model:GetDescendants() do
 			if p:IsA("BasePart") and p.Transparency < 0.99 then
@@ -2463,7 +2469,7 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 				cast(Vector3.new(x, hy + 1, z), Vector3.new(0, -(size.Y + 1), 0))
 			end
 		end
-		local tall = size.Y * (1 - fixture.from)
+		local tall = size.Y * (1 - fixture.look.from)
 		local across, up = Grid.layout(size.X, tall, gap)
 		for row = 1, up do
 			for col = 1, across do
