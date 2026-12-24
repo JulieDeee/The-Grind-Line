@@ -457,6 +457,20 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   Each bed carries `StartsPlanted` = "Gardening", `Address` and `SitePart`, and no `JobType`, so
   Maplewood's garden calls can't go there. (Agreed with Gameplay Development 2026-12-24; its
   planting is main 1db44e6.)
+- **Built at house 1, 2026-12-24** (pictures 72 to 76 in captures/residential-12ac, for Julie). In
+  Play, all 20 flowers show, the tall row along the porch. A player steps up onto each bed without
+  jumping and reaches every plant. The edging is three separate stones a bed: merged into one piece,
+  its box covered the whole bed and the garden job planted nothing.
+- **What the flowers cost to draw** (house 1, triangles / draw calls, with → without them): close up
+  165,125 / 61 → 94,604 / 54; from the crescent 256,997 / 112 → 176,100 / 92 (the draw calls read 100
+  and 112 with them); from across the street 319,324 / 144 → 245,732 / 139. About 73,600 triangles a
+  house at any distance.
+- **House 3 read again:** 134,648 / 108. The crescent's west side, with house 1's flowers: 280,753 /
+  193. With flowers at all three houses, about 428,000 triangles is expected there. No old ground shows
+  between the lawns and the sidewalk at houses 1 to 3.
+- **`FrontLawn` in Studio:** 286 mowing marks at house 1, all on the lawn.
+- **House 2's pine:** its branches reach the ground within about 3 of the trunk. Only the trunk is solid,
+  so a player can pass, but not walk under it.
 - **The rest of the planting** (Julie's yes, 2026-12-24): the cottages' window boxes take the lighter
   phlox and catmint, with phlox for the salvia, and every house's back bed has four plants evenly
   spaced, two alyssum and two of the lighter catmint. In triangles, against 30,000 a lot (trees and
@@ -499,6 +513,9 @@ come from them. What's left from QA's points:
   imported, would make them 49,798 and 45,298. No swap to approved plants alone reaches 30,000. The
   views are well inside the reference: the north row reads 466,610 triangles with four homes, and
   about 530,000 to 690,000 is expected with all seven, against 800,000.
+
+- **The copy test's draw calls, read again three times (2026-12-24):** the north row reads 155 to 156
+  with four homes and 100 to 101 with five. The fifth home hides part of the town behind the row.
 
 ## 5. The budget (measured at each checkpoint)
 
