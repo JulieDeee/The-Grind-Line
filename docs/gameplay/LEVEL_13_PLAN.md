@@ -18,6 +18,10 @@ here is built, and nothing starts before Level 12 is saved, published and checke
 - **Work vehicles wait** for Levels 14 and 15, so Level 13 needs no driving.
 - **Phones ring for the level and the five below it.** No job stops early unless a new one takes its place.
 - **About 60 jobs** to choose from.
+- **XP from Level 12 to 13: 4,000** (10 to 11 is 1,500 and 11 to 12 is 3,000).
+- **Better window tools and better car wash equipment,** both.
+- **A faster bike,** with the Cycling Club; a moped after it (about Level 14), and the compact car after that.
+- **Rowing starts on Westbridge's lake** and earns rowing points. Cedarbrook's rowing needs them.
 
 ## The count
 
@@ -47,7 +51,7 @@ Gameplay works out the list and the real count, and Julie approves it before any
 
 | Who | What |
 |---|---|
-| Julie | the XP from Level 12 to 13; the job list; anything new to buy at Level 13 |
+| Julie | the job list; the new items' prices and pictures; the cycling and rowing plans |
 | Gameplay | the level cap from 12 to 13, with old saves kept safe; the job list; the jobs; timing and pricing |
 | World | the marked ways in, and any work areas the new jobs need |
 | Transportation & Logistics | a second spot of cars where a business has only 3 (the Auto Spa, Collision & Recovery) |
@@ -55,9 +59,13 @@ Gameplay works out the list and the real count, and Julie approves it before any
 | Department 12 | Level 13 on the phone: the level screen, job pictures and any new shop item |
 | QA | every new job end to end, the call rules at Level 13, and an old save at Level 12 MAX moving on |
 
-## Proposed for Julie, with the job list
+## Prices proposed to Julie (2026-12-24)
 
-- **XP from Level 12 to 13: 4,000** (10 to 11 is 1,500 and 11 to 12 is 3,000). At the framework's 70 XP a
-  minute that is about an hour of work.
-- **One new tool,** since Level 13 is mostly sweeping, windows and litter, and the broom and picker already
-  have Pro versions at Level 11: a better window tool. Price and level with its picture.
+| Item | Level | Price |
+|---|---|---|
+| Better window tool | 13 | $800 |
+| Better car wash kit | 13 | $800 |
+| Road Bike | 13 | $2,000 |
+| Moped | 14 | $7,500 |
+
+Each one's picture goes to Julie before it goes on sale.
