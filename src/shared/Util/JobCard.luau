@@ -40,7 +40,7 @@ end
 
 -- What to do now:
 --   "Deliver to 16 Oak Ln"
---   "Step 2 of 5 · Shelve the dry goods · 3 of 5"
+--   "Step 2 of 5 · Shelve the dry goods (3/5)"
 --   "Stop 2 of 4 · Pick up at Sawyer Lumber's checkout"
 --   "Stop 3 of 4 · Deliver to Town Hall's reception · 2 packages left"
 function JobCard.delivery(d: Delivery): string
@@ -59,7 +59,7 @@ function JobCard.delivery(d: Delivery): string
 		then string.sub(d.label, 1, at - 1) .. place .. string.sub(d.label, last :: number + 1)
 		else d.label
 	if d.putAway then
-		what ..= `{DOT}{d.cleared} of {d.needed}`
+		what ..= ` ({d.cleared}/{d.needed})`
 	end
 	return if d.steps > 1 then `Step {d.step} of {d.steps}{DOT}{what}` else what
 end

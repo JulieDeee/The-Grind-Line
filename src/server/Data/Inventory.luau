@@ -98,8 +98,8 @@ end
 
 -- Buys: takes the price, records the item and starts using it for its slot on every job it helps.
 -- (Executive Development, 2026-12-24) Unless a better tool of the slot is in use: that one stays (the
--- Commercial washer, when the Pro is bought after it). `lookup` finds the tool in use. Changes
--- nothing if refused.
+-- Commercial washer, when the Pro is bought after it). Tools only: a vehicle bought is used, as
+-- before. `lookup` finds the tool in use. Changes nothing if refused.
 function Inventory.buy(
 	data: any,
 	item: ItemLike?,
@@ -117,7 +117,8 @@ function Inventory.buy(
 	if Inventory.isCosmetic(item) or Inventory.isFitted(item) then
 		return true, nil
 	end
-	local using = lookup and Inventory.equipped(data, item.slot, lookup, nil)
+	local isTool = item.category == nil or item.category == "Equipment"
+	local using = isTool and lookup and Inventory.equipped(data, item.slot, lookup, nil)
 	local current = lookup and using and lookup(using)
 	if not (current and (current.tier or 0) > (item.tier or 0)) then
 		inventory.Equipped[item.slot] = item.id
@@ -211,6 +212,9 @@ function Inventory.settle(data: any, lookup: Lookup): boolean
 	local any = false
 	for _, choice in inventory.JobEquipped do
 		any = true
+		if type(choice) ~= "table" then
+			continue
+		end
 		for slot, id in choice do
 			local item = if type(id) == "string" then lookup(id) else nil
 			if item and item.slot == slot and Inventory.owns(data, item) then

@@ -7092,7 +7092,15 @@ test("one on/off a tool, for every job; an old save's by-job choices become the 
 	-- a tool never bought, one that no longer exists and one in the wrong place count for nothing
 	data.Inventory.JobEquipped.CenterGardening = { GardenHands = "ProGardeningKit" }
 	data.Inventory.JobEquipped.WindowCleaning = { WindowTools = "Nope", Blower = "WideDeckMower" }
+	data.Inventory.JobEquipped.LawnMowing = "damaged"
+	local before = {}
+	for id in data.Inventory.Items do
+		before[id] = true
+	end
 	eq(Inventory.settle(data, lookupItem), true, "settled once, when the save loads")
+	for id in before do
+		eq(data.Inventory.Items[id] ~= nil, true, `{id}: still owned`)
+	end
 	local function using(slot: string): string?
 		return Inventory.equipped(data, slot, lookupItem, `Standard{slot}`)
 	end
@@ -7129,6 +7137,33 @@ test("one on/off a tool, for every job; an old save's by-job choices become the 
 	Inventory.select(data, Items.get("StandardPressureWasher"))
 	eq((Inventory.buy(data, pro, true, 1, lookupItem)), true, "with the Commercial switched off")
 	eq(washer(), "ProPressureWasher", "the new one is used: only a better tool in use stays")
+	-- an old save that used all three, each on its own jobs
+	for _, order in { { "ProPressureWasher", "CommercialPressureWasher", "StandardPressureWasher" }, { "CommercialPressureWasher", "StandardPressureWasher", "ProPressureWasher" } } do
+		data.Inventory.Equipped.PressureWasher = order[1]
+		data.Inventory.JobEquipped = {
+			PressureWashing = { PressureWasher = order[2] },
+			ProduceApronWashNorth = { PressureWasher = order[3] },
+		}
+		for _ = 1, 2 do -- and safe to run twice
+			Inventory.settle(data, lookupItem)
+			eq(washer(), "CommercialPressureWasher", `mixed choices, {order[1]} on every job: the best of them`)
+			eq(next(data.Inventory.JobEquipped), nil, "cleared")
+		end
+	end
+	-- and one whose best washer is owned but used nowhere: the best it uses, not the best it owns
+	data.Inventory.Equipped.PressureWasher = "StandardPressureWasher"
+	data.Inventory.JobEquipped = { PressureWashing = { PressureWasher = "ProPressureWasher" } }
+	Inventory.settle(data, lookupItem)
+	eq(washer(), "ProPressureWasher", "the Commercial was off everywhere, so it stays off")
+	-- never two tools of one kind and one tier, so "better" always has an answer
+	local tiers = {}
+	for _, item in Items.LIST do
+		if item.category == "Equipment" then
+			local key = `{item.slot} {item.tier}`
+			eq(tiers[key], nil, `{item.id}: another {key}`)
+			tiers[key] = item.id
+		end
+	end
 	for _, id in { "ProPressureWasher", "StandardPressureWasher", "CommercialPressureWasher" } do
 		eq((Inventory.select(data, Items.get(id))), true, id)
 		eq(washer(), id, "one at a time, on every job")
@@ -7136,7 +7171,7 @@ test("one on/off a tool, for every job; an old save's by-job choices become the 
 	-- the server takes no job with the choice
 	local service = require("@lune/fs").readFile("src/server/Services/InventoryService.luau")
 	eq(service:find('Net.func("SelectItem").OnServerInvoke = function(player: Player, itemId: unknown)', 1, true) ~= nil, true, "SelectItem")
-	eq(service:find("jobEquipped", 1, true), nil, "nor sends the old ones")
+	eq(service:find("jobEquipped = data.Inventory.JobEquipped,", 1, true) ~= nil, true, "the phone sees whether anything is left to settle")
 	eq(service:find("Inventory.settle(data, lookup)", 1, true) ~= nil, true, "settled when the save loads")
 	eq(service:find("Inventory.buy(data, item, met, os.time(), lookup)", 1, true) ~= nil, true, "a purchase knows what's in use")
 end)
@@ -7538,7 +7573,7 @@ test("job card: a delivery always says what to do now, and what happened to the 
 			eq(lines[line], nil, `{jobId}: every step reads differently`)
 			lines[line] = true
 			if step.putAway then
-				eq(line:find(step.label, 1, true) ~= nil and line:sub(-#`0 of {step.putAway}`) == `0 of {step.putAway}`, true, line)
+				eq(line:find(step.label, 1, true) ~= nil and line:sub(-#` (0/{step.putAway})`) == ` (0/{step.putAway})`, true, line)
 			end
 		end
 	end
@@ -7548,7 +7583,7 @@ test("job card: a delivery always says what to do now, and what happened to the 
 		return JobCard.delivery({ step = step, steps = 5, label = s.label, place = if s.to == "Pickup" then "Harvest Foods' counter" else "Maple Market's counter", cleared = cleared, needed = s.putAway or 1, putAway = s.putAway ~= nil })
 	end
 	eq(dry(1, 0), "Step 1 of 5  ·  Deliver to Maple Market's counter")
-	eq(dry(2, 3), "Step 2 of 5  ·  Shelve the dry goods  ·  3 of 5")
+	eq(dry(2, 3), "Step 2 of 5  ·  Shelve the dry goods (3/5)")
 	eq(dry(3, 0), "Step 3 of 5  ·  Take the empty cases back to Harvest Foods' counter")
 	eq(dry(4, 0), "Step 4 of 5  ·  Bring the rest to Maple Market's counter")
 	-- one trip, and the routes
@@ -7565,6 +7600,12 @@ test("job card: a delivery always says what to do now, and what happened to the 
 	local hud = fs.readFile("src/client/Controllers/HudController.luau")
 	eq(hud:find("setStatus(`Deliver to", 1, true), nil, "no line of its own over the step's")
 	eq(hud:find("setStatus(deliveryLine, JobCard.tip(", 1, true) ~= nil, true, "the step's line stays")
+	-- (Department 12) the tip's line comes with every box, so the card never jumps; and "Finishing up"
+	-- wins at the end: the clock has no line to write then
+	eq(hud:find("setStatus(line, JobCard.tip(", 1, true) ~= nil, true, "both lines at once")
+	local cleared = assert(hud:find("\t\tdeliveryLine = nil\n\t\tif fraction >= 1 and step >= #steps then\n\t\t\tsetStatus(\"Finishing up…\")", 1, true), "Finishing up")
+	eq(cleared < (hud:find("deliveryLine = line", 1, true) :: number), true, "first")
+	eq(hud:find("if current.phase == \"Working\" and deliveryLine then", 1, true) ~= nil, true, "no line, no clock")
 	local src = fs.readFile("src/server/Services/JobService.luau")
 	eq(src:find("pickingUp = if stop and job.pickupAt then job.pickupAt[stop] ~= nil else nil,", 1, true) ~= nil, true, "the server says which stops are pickups")
 end)

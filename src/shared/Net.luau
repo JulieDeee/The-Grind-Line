@@ -77,7 +77,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- { ok, reason?, message? }.
 	SelectItem = "RemoteFunction",
 	-- Client asks once on join: { owned = { [itemId] = { boughtAt, price } }, equipped = { [slot] =
-	-- itemId } }.
+	-- itemId }, jobEquipped = {} (an old save's by-job choices; empty once the server has settled them) }.
 	GetInventory = "RemoteFunction",
 	-- Server -> client: the same, after every change.
 	InventoryUpdate = "RemoteEvent",

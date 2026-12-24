@@ -70,7 +70,14 @@ function InventoryService.snapshot(player: Player)
 		else {}
 	-- (7.3, F07.3) "Your hair under hats": Hide unless the player chose Keep (Data HatHair)
 	local hideHair = not (data.Wardrobe ~= nil and data.Wardrobe.HatHair == "Keep")
-	return { owned = owned, equipped = equipped, worn = worn, hideHair = hideHair }
+	return {
+		owned = owned,
+		equipped = equipped,
+		-- an old save's by-job choices: empty once settled (Start), which the phone reads as one choice
+		jobEquipped = data.Inventory.JobEquipped,
+		worn = worn,
+		hideHair = hideHair,
+	}
 end
 
 -- Called after a purchase lands (WardrobeService dresses the player in new clothing).
