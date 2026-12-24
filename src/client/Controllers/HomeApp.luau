@@ -1,8 +1,8 @@
 -- The phone's Home app (Milestone 7.2; docs/gameplay/MILESTONE_7_PLAN.md), from level 2.
 --
 -- Three tabs:
---   * My home: where you live (your studio), a floor plan with each furniture spot, and the spots
---     in a list. Tap one to see every piece for it.
+--   * My home: where you live (your studio), a floor plan with a number on each furniture spot, and
+--     the spots in a list with the same numbers. Tap one to see every piece for it.
 --   * Decorations: the wall and desk places, the same way.
 --   * Properties: your homes. The studio now; later homes are listed here when they exist.
 --
@@ -46,6 +46,7 @@ local FLOOR = Color3.fromRGB(237, 224, 205)
 local KEPT = Color3.fromRGB(203, 213, 225)
 local AMBER_BG = Color3.fromRGB(255, 237, 213)
 local AMBER_INK = Color3.fromRGB(194, 65, 12)
+local PAGE = Color3.fromRGB(241, 245, 249) -- a name beside the floor plan
 local TOUCH = 44
 
 type Tab = "MyHome" | "Decorations" | "Properties"
@@ -368,8 +369,56 @@ local function residence(body: Instance, order: number)
 	end
 end
 
+-- The phone is drawn at a design size and zoomed to the screen (a UIScale), so a measured size has
+-- this zoom in it (as in WallpaperApp).
+local function zoom(inst: Instance): number
+	local z = 1
+	local node: Instance? = inst
+	while node do
+		local s = node:FindFirstChildOfClass("UIScale")
+		if s then
+			z *= s.Scale
+		end
+		node = node.Parent
+	end
+	return if z > 0 then z else 1
+end
+
+-- A place's number, on the plan and on its row of the list: brown when something of yours is there.
+local function number(
+	class: string,
+	parent: Instance,
+	n: number,
+	filled: boolean,
+	size: number,
+	props: { [string]: any }
+)
+	local p: { [string]: any } = {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(size, size),
+		BackgroundColor3 = if filled then BROWN else C.White,
+		Text = tostring(n),
+		TextColor3 = if filled then C.White else BROWN_DARK,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 14,
+		Parent = parent,
+	}
+	for k, v in props do
+		p[k] = v
+	end
+	return make(class, p, {
+		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }),
+		make("UIStroke", {
+			Color = if filled then C.White else BROWN,
+			Thickness = 1.5,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		}),
+	})
+end
+
 -- A floor plan of the home: the pieces that are always there in grey, each spot (or decoration
--- place) as a box you can tap, brown when something of yours is in it.
+-- place) as a box with its number (its row in the list below has the same one), brown when
+-- something of yours is in it. Both open the place.
 local function floorPlan(body: Instance, order: number, decorations: boolean)
 	local h = home()
 	local b = h.bounds
@@ -381,50 +430,116 @@ local function floorPlan(body: Instance, order: number, decorations: boolean)
 		if decorations then "WHERE DECORATIONS GO" else "YOUR FLOOR PLAN",
 		{ TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 }
 	)
+	local holder = make("Frame", {
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 160),
+		BackgroundTransparency = 1,
+		Parent = card,
+	})
 	-- the long side across: left is the front wall (the door), top the side wall
 	local plan = make("Frame", {
-		LayoutOrder = 2,
-		Size = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = FLOOR,
 		ClipsDescendants = true,
-		Parent = card,
+		Parent = holder,
 	}, {
 		corner(8),
 	})
+	-- the same names as the list below, where the plan alone would be taller than the screen
+	local beside = make("Frame", {
+		Name = "Names",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.new(0, HomeView.NAMES, 1, 0),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = holder,
+	})
 	-- as tall as the room is deep for its width (an aspect constraint can't size inside an
 	-- automatically sized card)
+	local boxes: { HomeView.Box } = {} -- each place's, in the list's order
+	local numbers: { GuiObject } = {}
+	local names: { { label: TextLabel, box: HomeView.Box } } = {} -- the home's own pieces' names
 	local function fit()
-		local w = plan.AbsoluteSize.X
-		if w > 0 then
-			local tall = math.floor(w * width / depth + 0.5)
-			if plan.Size.Y.Offset ~= tall then
-				plan.Size = UDim2.new(1, 0, 0, tall)
+		local across = holder.AbsoluteSize.X
+		if across > 0 then
+			local z = zoom(holder)
+			local page = holder:FindFirstAncestorWhichIsA("ScrollingFrame")
+			local shape = HomeView.planLayout(
+				width,
+				depth,
+				across / z,
+				if page then page.AbsoluteSize.Y / z else 0,
+				#boxes
+			)
+			local w, tall = shape.wide, shape.tall
+			if holder.Size.Y.Offset ~= shape.high then
+				holder.Size = UDim2.new(1, 0, 0, shape.high)
+			end
+			plan.Size = UDim2.fromOffset(w, tall)
+			beside.Visible = shape.beside
+			beside.Size = UDim2.new(1, -w - 10, 1, 0)
+			local function area(q: HomeView.Box): HomeView.Area
+				return { x = q.u * w, y = q.v * tall, w = q.su * w, h = q.sv * tall }
+			end
+			-- what stands on the home's own pieces: each place, and its number
+			local covers: { HomeView.Area } = {}
+			for _, q in boxes do
+				table.insert(covers, area(q))
+			end
+			for i, at in HomeView.planNumbers(boxes, w, tall) do
+				numbers[i].Position = UDim2.fromOffset(at.x, at.y)
+				numbers[i].Visible = true
+				table.insert(covers, {
+					x = at.x - HomeView.NUMBER / 2,
+					y = at.y - HomeView.NUMBER / 2,
+					w = HomeView.NUMBER,
+					h = HomeView.NUMBER,
+				})
+			end
+			for _, n in names do
+				local at = HomeView.planLabel(area(n.box), utf8.len(n.label.Text) or 1, covers)
+				n.label.Visible = at ~= nil
+				if at then
+					n.label.Position = UDim2.fromOffset(at.x, at.y)
+					n.label.Size = UDim2.fromOffset(at.w, at.h)
+				end
 			end
 		end
 	end
-	plan:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	plan.Size = UDim2.new(1, 0, 0, 160)
+	holder:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	task.defer(fit)
 	local function box(x: number, z: number, w: number, d: number): (UDim2, UDim2)
-		-- kept inside the plan (a wall decoration sits on the wall itself)
-		local su, sv = math.min(1, d / depth), math.min(1, w / width)
-		local u = math.clamp((b.maxZ - (z + d / 2)) / depth, 0, 1 - su)
-		local v = math.clamp((x - w / 2 - b.minX) / width, 0, 1 - sv)
-		return UDim2.fromScale(u, v), UDim2.fromScale(su, sv)
+		local at = HomeView.planBox(b, x, z, w, d)
+		return UDim2.fromScale(at.u, at.v), UDim2.fromScale(at.su, at.sv)
+	end
+	local replaced: { [string]: boolean } = {} -- the home's own pieces a spot on this plan stands in for
+	for _, s in if decorations then {} else h.spots do
+		if s.replaces then
+			replaced[s.replaces] = true
+		end
 	end
 	for _, k in h.keep do
 		local pos, size = box(k.x, k.z, k.w, k.d)
-		make("TextLabel", {
+		make("Frame", {
 			Position = pos,
 			Size = size,
 			BackgroundColor3 = KEPT,
 			BorderSizePixel = 0,
-			Text = k.name,
-			TextColor3 = INK_MUTED,
-			Font = Theme.Fonts.Medium,
-			TextScaled = true,
 			Parent = plan,
-		}, { make("UITextSizeConstraint", { MaxTextSize = 10 }) })
+		})
+		if not replaced[k.name] then
+			local label = make("TextLabel", {
+				BackgroundTransparency = 1,
+				Text = k.name,
+				TextColor3 = INK_MUTED,
+				Font = Theme.Fonts.Medium,
+				TextScaled = true,
+				Visible = false, -- until the plan's size is known
+				Parent = plan,
+			}, { make("UITextSizeConstraint", { MaxTextSize = 12 }) })
+			table.insert(names, { label = label, box = HomeView.planBox(b, k.x, k.z, k.w, k.d) })
+		end
 	end
 	local door = h.clear[2]
 	if door then
@@ -439,13 +554,52 @@ local function floorPlan(body: Instance, order: number, decorations: boolean)
 	end
 	local places = {}
 	if decorations then
-		for _, d in h.decor do
-			table.insert(places, { place = d, x = d.x, z = d.z, w = 3.5, d = 6 })
+		for n, d in h.decor do
+			table.insert(places, { n = n, place = d, x = d.x, z = d.z, w = 3.5, d = 6 })
 		end
 	else
-		for _, s in h.spots do
-			table.insert(places, { place = s, x = s.x, z = s.z, w = s.w, d = s.d })
+		for n, s in h.spots do
+			table.insert(places, { n = n, place = s, x = s.x, z = s.z, w = s.w, d = s.d })
 		end
+	end
+	for _, p in places do
+		boxes[p.n] = HomeView.planBox(b, p.x, p.z, p.w, p.d)
+	end
+	local function open(place: any)
+		state.place = place.id
+		ctx.renderApp()
+		ctx.scrollTop()
+	end
+	local down = HomeView.planLayout(width, depth, 0, 0, #places).down
+	local columns = math.ceil(#places / down)
+	for _, p in places do
+		local column, row = (p.n - 1) // down, (p.n - 1) % down
+		local name = make("TextButton", {
+			Position = UDim2.new(column / columns, column * 2, 0, row * (HomeView.NAME + 2)),
+			Size = UDim2.new(1 / columns, if columns > 1 then -2 else 0, 0, HomeView.NAME),
+			BackgroundColor3 = PAGE,
+			AutoButtonColor = true,
+			Text = "",
+			Parent = beside,
+		}, { corner(8) })
+		number("TextLabel", name, p.n, standing(p.place.id) ~= nil, 19, {
+			Position = UDim2.new(0, 12, 0.5, 0),
+			TextSize = 12,
+		})
+		text({
+			Position = UDim2.fromOffset(25, 0),
+			Size = UDim2.new(1, -26, 1, 0),
+			Text = p.place.name,
+			TextColor3 = C.Navy,
+			Font = Theme.Fonts.Bold,
+			TextSize = 12,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Parent = name,
+		})
+		name.Activated:Connect(function()
+			open(p.place)
+		end)
 	end
 	-- the rug spot under the rest
 	table.sort(places, function(p, q)
@@ -460,33 +614,35 @@ local function floorPlan(body: Instance, order: number, decorations: boolean)
 			Size = size,
 			BackgroundColor3 = if filled then BROWN else C.White,
 			BackgroundTransparency = if p.place.id == "Rug" then 0.6 else 0.1,
-			Text = p.place.name,
-			TextColor3 = if filled then C.White else BROWN_DARK,
-			Font = Theme.Fonts.Bold,
-			TextScaled = true,
-			TextWrapped = true,
+			Text = "",
 			AutoButtonColor = true,
 			Parent = plan,
 		}, {
 			corner(4),
-			make("UITextSizeConstraint", { MaxTextSize = 10 }),
 			make("UIStroke", {
 				Color = BROWN,
 				Thickness = 1,
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			}),
 		})
-		t.Activated:Connect(function()
-			state.place = p.place.id
-			ctx.renderApp()
-			ctx.scrollTop()
-		end)
+		local num = number("TextButton", plan, p.n, filled, HomeView.NUMBER, {
+			ZIndex = 3 + #places,
+			Visible = false, -- until the plan's size is known
+			AutoButtonColor = true,
+		})
+		numbers[p.n] = num
+		for _, target in { t, num } do
+			target.Activated:Connect(function()
+				open(p.place)
+			end)
+		end
 	end
 	line(card, 3, HomeView.planKey(h), { TextColor3 = INK_MUTED, TextSize = 12 })
 end
 
--- One row per place: its name, what's in it, and how many pieces you own for it.
-local function placeRow(parent: Instance, order: number, place: any, isSpot: boolean)
+-- One row per place: its number on the floor plan, its name, what's in it, and how many pieces you
+-- own for it. Tall enough for a finger on the smallest phone held sideways (44 of its points).
+local function placeRow(parent: Instance, order: number, n: number, place: any, isSpot: boolean)
 	local current = standing(place.id)
 	local item = current and Lifestyle.get(current)
 	local owned = 0
@@ -497,15 +653,17 @@ local function placeRow(parent: Instance, order: number, place: any, isSpot: boo
 	end
 	local row = make("TextButton", {
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 58),
+		Size = UDim2.new(1, 0, 0, 67),
 		AutomaticSize = Enum.AutomaticSize.Y, -- (7B) taller when the piece's name wraps
 		BackgroundColor3 = C.White,
 		AutoButtonColor = true,
 		Text = "",
 		Parent = parent,
-	}, { corner(12), padding(12, 8) })
+	}, { corner(12), padding(12, 13) })
+	number("TextLabel", row, n, item ~= nil, 26, { Position = UDim2.new(0, 13, 0.5, 0) })
 	text({
-		Size = UDim2.new(1, -24, 0, 22),
+		Position = UDim2.fromOffset(38, 0),
+		Size = UDim2.new(1, -62, 0, 22),
 		Text = place.name,
 		TextColor3 = C.Navy,
 		Font = Theme.Fonts.Heavy,
@@ -514,8 +672,8 @@ local function placeRow(parent: Instance, order: number, place: any, isSpot: boo
 		Parent = row,
 	})
 	text({
-		Position = UDim2.fromOffset(0, 22),
-		Size = UDim2.new(1, -24, 0, 18),
+		Position = UDim2.fromOffset(38, 22),
+		Size = UDim2.new(1, -62, 0, 18),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = (if item then fullName(item) elseif isSpot then Lifestyle.starterName(place) else "Empty")
 			.. (if owned > 0 then `  ·  {owned} owned` else ""),
@@ -555,7 +713,7 @@ local function myHome(body: Instance)
 	end
 	ctx.sectionTitle(body, 3, `Furniture  ·  {furnished} of {#h.spots} spots`)
 	for i, s in h.spots do
-		placeRow(body, 3 + i, s, true)
+		placeRow(body, 3 + i, i, s, true)
 	end
 	local f = whiteCard(body, 50, 6)
 	line(f, 1, "Restore the original furniture", { Font = Theme.Fonts.Heavy })
@@ -589,7 +747,7 @@ local function decorations(body: Instance)
 	local h = home()
 	ctx.sectionTitle(body, 3, "Decoration places")
 	for i, d in h.decor do
-		placeRow(body, 3 + i, d, false)
+		placeRow(body, 3 + i, i, d, false)
 	end
 end
 

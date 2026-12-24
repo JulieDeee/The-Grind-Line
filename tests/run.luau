@@ -16285,7 +16285,7 @@ do
 		)
 		eq(
 			HomeView.planKey(studio),
-			"Gold: the front door. Grey: the studio's own furniture. Tap a place to furnish it.",
+			"Gold: the front door. Grey: the studio's own furniture. Tap a number to furnish it.",
 			"the floor plan's key"
 		)
 		eq(HomeView.previewAway(studio), "Previewing in your studio for a minute: head home to see it", "preview")
@@ -16303,6 +16303,171 @@ do
 			src:find("New places to live will be listed here in a future update. Everything you own moves with you.", 1, true) ~= nil,
 			"More homes keeps its words"
 		)
+	end)
+
+	-- (2026-12-23, found with QA's measurements) the plan's height left the phone's zoom in, so the
+	-- room was drawn too flat on a small phone and too tall on one held upright
+	test("phone Home: the floor plan keeps the room's true shape at every zoom", function()
+		local studio = Lifestyle.HOMES[Lifestyle.FIRST_HOME] :: any
+		local b = studio.bounds
+		local width, depth = b.maxX - b.minX, b.maxZ - b.minZ
+		local design = 212 -- the plan's width in design points
+		for _, zoom in { 0.55, 0.665, 1, 1.05, 4 / 3, 1.6 } do
+			local tall = HomeView.planHeight(width, depth, design * zoom, zoom)
+			eq(tall, 166, `the same height before a zoom of {zoom}`)
+			local shape = (tall * zoom) / (design * zoom)
+			ok(math.abs(shape - width / depth) < 0.005, `the room's own shape at {zoom}`)
+		end
+		eq(HomeView.planHeight(width, depth, 0, 1), 0, "nothing measured yet")
+		eq(HomeView.planHeight(width, 0, 100, 1), 0, "no room, no height")
+		eq(HomeView.planHeight(width, depth, 100, 0), 0, "no zoom, no height")
+		local src = require("@lune/fs").readFile("src/client/Controllers/HomeApp.luau")
+		ok(src:find("local z = zoom(holder)", 1, true) ~= nil, "the app takes the zoom out")
+		ok(src:find("page.AbsoluteSize.Y / z", 1, true) ~= nil, "of the page's height too")
+	end)
+
+	-- (2026-12-23, seen on the iPhone 17 Pro) in its true shape the plan was taller than the bigger
+	-- sideways phone's screen
+	test("phone Home: the whole plan fits the bigger sideways phone, with its names beside it", function()
+		for id, h in Lifestyle.HOMES :: any do
+			local b = h.bounds
+			local width, depth = b.maxX - b.minX, b.maxZ - b.minZ
+			for _, places in { #h.spots, #h.decor } do
+				-- held upright and the small sideways phone: right across, the list below
+				for _, at in { { 212, 470 }, { 228, 440 }, { 330, 700 } } do
+					local up = HomeView.planLayout(width, depth, at[1], at[2], places)
+					eq(up.beside, false, `{id}: across at {at[1]}`)
+					eq(up.wide, at[1], `{id}: the card's width at {at[1]}`)
+					eq(up.tall, HomeView.planHeight(width, depth, at[1], 1), `{id}: the room's shape at {at[1]}`)
+				end
+				-- iPhone 7 and iPhone 17 Pro, the bigger sideways phone
+				for _, at in { { 351, 231 }, { 375, 231 }, { 413, 236 } } do
+					local L = HomeView.planLayout(width, depth, at[1], at[2], places)
+					eq(L.beside, true, `{id}: names beside at {at[1]}`)
+					ok(L.tall <= at[2] - 48, `{id}: all of it on the screen at {at[1]} ({L.tall})`)
+					ok(L.wide + 10 + HomeView.NAMES <= at[1], `{id}: room for the names at {at[1]}`)
+					ok(math.abs(L.tall / L.wide - width / depth) < 0.01, `{id}: still the room's shape`)
+					ok(L.high >= L.down * HomeView.NAME, `{id}: room for {L.down} names down`)
+					ok(L.down * 2 >= places, `{id}: in at most two columns`)
+				end
+			end
+		end
+		eq(HomeView.planLayout(26, 33, 375, 0, 10).beside, false, "nothing known of the screen yet")
+		-- a finger's height on the phone's zoom of 4/3 there
+		ok(HomeView.NAME * 4 / 3 >= 44, "each name is big enough to tap")
+	end)
+
+	-- (2026-12-23, seen in Studio) number 2 stood on "Bed" and number 3 touched "Desk"
+	test("phone Home: the home's own pieces keep their names clear of the places and numbers", function()
+		local function over(p: any, o: any): boolean
+			return math.min(p.x + p.w, o.x + o.w) - math.max(p.x, o.x) > 1.01
+				and math.min(p.y + p.h, o.y + o.h) - math.max(p.y, o.y) > 1.01
+		end
+		for id, h in Lifestyle.HOMES :: any do
+			local b = h.bounds
+			local width, depth = b.maxX - b.minX, b.maxZ - b.minZ
+			for _, wide in { 185, 212, 234, 260, 330 } do
+				local tall = HomeView.planHeight(width, depth, wide, 1)
+				local function area(q: any): any
+					return { x = q.u * wide, y = q.v * tall, w = q.su * wide, h = q.sv * tall }
+				end
+				for _, decorations in { false, true } do
+					local boxes, replaced = {}, {}
+					for i, s in if decorations then h.decor else h.spots do
+						boxes[i] = HomeView.planBox(b, s.x, s.z, if decorations then 3.5 else s.w, if decorations then 6 else s.d)
+						if not decorations and s.replaces then
+							replaced[s.replaces] = true
+						end
+					end
+					local covers = {}
+					for _, q in boxes do
+						table.insert(covers, area(q))
+					end
+					for _, p in HomeView.planNumbers(boxes, wide, tall) do
+						table.insert(covers, { x = p.x - 12, y = p.y - 12, w = 24, h = 24 })
+					end
+					for _, k in h.keep do
+						if not replaced[k.name] then
+							local piece = area(HomeView.planBox(b, k.x, k.z, k.w, k.d))
+							local at = HomeView.planLabel(piece, #k.name, covers)
+							local what = `{id} {k.name} at {wide}, decorations {decorations}`
+							ok(at ~= nil, `{what}: has a name`)
+							if at then
+								for _, o in covers do
+									ok(not over(at, o), `{what}: nothing on it`)
+								end
+								ok(at.x >= piece.x - 0.01 and at.x + at.w <= piece.x + piece.w + 0.01, `{what}: on the piece across`)
+								ok(at.y >= piece.y - 0.01 and at.y + at.h <= piece.y + piece.h + 0.01, `{what}: on the piece down`)
+								ok(math.min(at.h, at.w / (#k.name * 0.6)) >= 7, `{what}: readable ({at.w} by {at.h})`)
+							end
+						end
+					end
+				end
+			end
+		end
+		eq(HomeView.planLabel({ x = 0, y = 0, w = 10, h = 10 }, 3, { { x = -1, y = -1, w = 20, h = 20 } }), nil, "all covered")
+		local bed = HomeView.planLabel({ x = 0, y = 0, w = 100, h = 60 }, 3, { { x = 60, y = 20, w = 40, h = 24 } })
+		eq(bed and bed.w, 60, "of two that fit the name, the roomier")
+	end)
+
+	test("phone Home: a number on every place of the plan, none touching, the same as its row (Julie, 2026-12-23)", function()
+		local size = HomeView.NUMBER
+		local function check(what: string, boxes: { any }, wide: number, tall: number)
+			local at = HomeView.planNumbers(boxes, wide, tall)
+			eq(#at, #boxes, `{what}: one each`)
+			for i, p in at do
+				ok(p.x >= size / 2 and p.x <= wide - size / 2, `{what} {i}: inside across`)
+				ok(p.y >= size / 2 and p.y <= tall - size / 2, `{what} {i}: inside down`)
+				for j = i + 1, #at do
+					local apart = math.sqrt((p.x - at[j].x) ^ 2 + (p.y - at[j].y) ^ 2)
+					ok(apart >= size, `{what}: {i} and {j} don't touch ({apart})`)
+				end
+			end
+			return at
+		end
+		for id, h in Lifestyle.HOMES :: any do
+			local b = h.bounds
+			local width, depth = b.maxX - b.minX, b.maxZ - b.minZ
+			for _, wide in { 185, 212, 234, 260, 330 } do
+				local tall = HomeView.planHeight(width, depth, wide, 1)
+				local spots, decor = {}, {}
+				for i, s in h.spots do
+					spots[i] = HomeView.planBox(b, s.x, s.z, s.w, s.d)
+				end
+				for i, d in h.decor do
+					decor[i] = HomeView.planBox(b, d.x, d.z, 3.5, 6)
+				end
+				local at = check(`{id} furniture at {wide}`, spots, wide, tall)
+				check(`{id} decorations at {wide}`, decor, wide, tall)
+				-- each number is on its own place, or reaches it
+				for i, p in at do
+					local q = spots[i]
+					local dx = math.max(q.u * wide - p.x, 0, p.x - (q.u + q.su) * wide)
+					local dy = math.max(q.v * tall - p.y, 0, p.y - (q.v + q.sv) * tall)
+					ok(math.sqrt(dx * dx + dy * dy) < size / 2, `{id}: {h.spots[i].name}'s number is on it`)
+				end
+			end
+		end
+		-- places on top of each other still get a number each
+		local same = {}
+		for i = 1, 6 do
+			same[i] = { u = 0.4, v = 0.4, su = 0.1, sv = 0.1 }
+		end
+		check("six in one place", same, 212, 166)
+		eq(#HomeView.planNumbers({}, 212, 166), 0, "no places")
+		-- the plan and the list number a place the same way, and a row is 44 points on the small phone
+		local src = require("@lune/fs").readFile("src/client/Controllers/HomeApp.luau")
+		ok(src:find("for n, s in h.spots do", 1, true) ~= nil, "the plan counts the spots in order")
+		ok(src:find("placeRow(body, 3 + i, i, s, true)", 1, true) ~= nil, "and so does the list")
+		ok(src:find("for n, d in h.decor do", 1, true) ~= nil, "decorations: the plan")
+		ok(src:find("placeRow(body, 3 + i, i, d, false)", 1, true) ~= nil, "decorations: the list")
+		-- no names on the plan's places: only in the list beside it
+		local _, named = src:gsub("Text = p%.place%.name", "")
+		eq(named, 1, "one place writes them")
+		ok(src:find("Text = p%.place%.name,[^}]-Parent = name,") ~= nil, "in the names beside the plan")
+		ok(src:find("local name = make%(\"TextButton\", {[^}]-Parent = beside,") ~= nil, "which stand beside it")
+		local row = tonumber(src:match("local function placeRow.-Size = UDim2%.new%(1, 0, 0, (%d+)%)"))
+		ok(row ~= nil and row * 0.665 >= 44, `a row for a finger ({row})`)
 	end)
 
 	test("phone L6 Home: only the player's homes are theirs; homes with a level show locked", function()
@@ -16341,7 +16506,7 @@ do
 		eq(HomeView.restoreText(fx.home.homes.FixtureHouse :: any), "Puts every piece away (you keep them all).", "none")
 		eq(
 			HomeView.planKey(fx.home.homes.FixtureHouse :: any),
-			"Gold: the front door. Grey: the house's own furniture. Tap a place to furnish it.",
+			"Gold: the front door. Grey: the house's own furniture. Tap a number to furnish it.",
 			"a house's key"
 		)
 		local bare = fx.home.homes.FixtureBare :: any
