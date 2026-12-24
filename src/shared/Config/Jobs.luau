@@ -142,6 +142,9 @@ export type Step = {
 	-- (Level 12) small grey marks (a box on a shelf, a plate on a table), not chalk crosses
 	smallMarks: boolean?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
+	-- (Level 12) A "Route" step of orders carried one at a time: its stops take turns, the counter
+	-- then a car, and the job card counts orders, not stops (Util/JobCard.order).
+	orders: boolean?,
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
 	-- Spots a second the tool works through what it reaches (window strokes, top to bottom), so
