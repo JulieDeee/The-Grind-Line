@@ -20455,9 +20455,9 @@ do
 		return out
 	end
 
-	test("inventory: three washers share one card, and each switch shows the one in use", function()
+	test("inventory: three washers share one card and one switch, for every job", function()
 		withCommercial(function(sample)
-			local washes = #sample.jobs
+			local jobs = #sample.jobs
 			local p = shopPhone(12)
 			p.appId = "Inventory"
 			local function own(inUse, byJob)
@@ -20468,28 +20468,34 @@ do
 				})
 				p.render()
 			end
-			own("SampleWasher", { PressureWashing = { PressureWasher = "ProPressureWasher" } })
+			own("SampleWasher")
 			local all = switches(p)
-			eq(#all, (washes + 1) + (#Items.get("ProPushBroom").jobs + 1), "one set for the washers, one for the broom")
+			eq(#all, 2, "one for the washers and one for the broom; none by job")
 			eq(table.concat(all[1].labels, " "), "Standard Pro Commercial")
-			eq(all[1].on, "Commercial", "every job")
-			eq(all[2].on, "Pro", "the one job with its own choice")
-			for i = 3, washes + 1 do
-				eq(all[i].on, "Commercial", `job {i - 1}`)
-			end
-			eq(table.concat(all[washes + 2].labels, " "), "Standard Pro", "a tool alone keeps its two halves")
-			eq(all[washes + 2].on, "Pro")
-			local words = p.words()
-			ok(words:find(`In use on {washes - 1} of {washes} jobs`, 1, true) ~= nil, "the Commercial washer's count")
-			ok(words:find(`In use on 1 of {washes} jobs`, 1, true) ~= nil, "and the Pro's")
-			-- a tap asks the server for that very tool
+			eq(all[1].on, "Commercial")
+			eq(table.concat(all[2].labels, " "), "Standard Pro", "a tool alone keeps its two halves")
+			eq(all[2].on, "Pro")
+			eq(p.words():find("BY JOB", 1, true), nil, "(Julie, 2026-12-24) no switches by job")
+			ok(p.words():find("✓ In use on every job", 1, true) ~= nil, "the Commercial washer")
+			ok(p.words():find("Not in use", 1, true) ~= nil, "and the Pro")
+			-- a tap asks the server for that very tool, on every job
 			p.tap(all[1].buttons.Pro)
 			eq(p.sent[#p.sent], "SelectItem ProPressureWasher")
 			eq(p.toasts[#p.toasts], "Pro Pressure Washer on every job")
-			p.tap(all[3].buttons.Standard)
+			p.tap(all[1].buttons.Standard)
 			eq(p.sent[#p.sent], `SelectItem {(Items.standardFor("PressureWasher") :: any).id}`)
-			-- Standard in use, and nothing owned but the Commercial one
-			own("StandardPressureWasher")
+			eq(p.toasts[#p.toasts], "Standard tools on every job")
+			-- an old save with a job of its own choice: nothing shows as on, and any tap puts it right
+			own("SampleWasher", { PressureWashing = { PressureWasher = "ProPressureWasher" } })
+			all = switches(p)
+			eq(all[1].on, nil, "not one tool for every job")
+			eq(all[2].on, "Pro", "the broom isn't touched by it")
+			ok(p.words():find(`In use on {jobs - 1} of {jobs} jobs`, 1, true) ~= nil, "it says so")
+			p.tap(all[1].buttons.Commercial)
+			eq(p.sent[#p.sent], "SelectItem SampleWasher", "every one can be tapped")
+			own("SampleWasher", { PressureWashing = { PressureWasher = "SampleWasher" } })
+			eq(switches(p)[1].on, "Commercial", "the same choice twice is one")
+			-- nothing owned but the Commercial one
 			p.app.setInventory({ owned = { SampleWasher = {} }, equipped = {} })
 			p.render()
 			eq(table.concat(switches(p)[1].labels, " "), "Standard Commercial", "never called Pro")
@@ -20575,7 +20581,7 @@ do
 				`Hartwell X is yours. It's now selected for all {#sample.jobs} jobs it fits.`
 			)
 			eq(ToolChoice.bought("X", { "A", "B" }), "X is yours. It's now selected for A and B.")
-			eq(ToolChoice.usedOn(names), `Used on {#sample.jobs} jobs.`)
+			eq(ToolChoice.usedOn(names), `Used on {#sample.jobs} jobs. Shopping lists them on the tool's page.`)
 			eq(ToolChoice.usedOn({ "A", "B", "C" }), "Used on A, B and C.")
 			eq(ToolChoice.bought("X", { "A" }, "Y"), "X is yours. Your Y stays in use. Switch any time in Inventory.")
 			for _, case in {

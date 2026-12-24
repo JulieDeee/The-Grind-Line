@@ -911,23 +911,21 @@ local function line(parent: Instance, order: number, label: string, props: { [st
 	return text(base)
 end
 
--- A switch: Standard | Pro, or Standard | Pro | Commercial once both are owned. Used on every job, or
--- on one job. Each choice is a 44 px target. `width`: the room it has, in px.
+-- A switch: Standard | Pro, or Standard | Pro | Commercial once both are owned. Each choice is a 44 px
+-- target. `width`: the room it has, in px.
 local function segmented(
 	parent: Instance,
 	order: number,
 	choices: { ToolChoice.Choice },
 	chosen: string?,
 	onPick: (id: string) -> (),
-	width: number,
-	narrow: boolean?
+	width: number
 )
 	local rows = ToolChoice.rows(choices, width - 6)
-	local high = #rows * 47 + 3
 	local holder = make("Frame", {
 		Name = "Switch",
 		LayoutOrder = order,
-		Size = if narrow then UDim2.fromOffset(width, high) else UDim2.new(1, 0, 0, high),
+		Size = UDim2.new(1, 0, 0, #rows * 47 + 3),
 		BackgroundColor3 = C.OffWhite,
 		Parent = parent,
 	}, { corner(12), padding(3, 3), list(3) })
@@ -2117,7 +2115,8 @@ end
 -- Inventory
 ----------------------------------------------------------------------------------------------------
 
-local function choose(id: string, jobId: string?)
+-- One tool for every job it fits.
+local function choose(id: string)
 	local pick = Items.get(id)
 	if selecting or not pick then
 		return
@@ -2125,12 +2124,11 @@ local function choose(id: string, jobId: string?)
 	selecting = true
 	task.spawn(function()
 		local ok, result = pcall(function()
-			return Net.func("SelectItem"):InvokeServer(pick.id, jobId)
+			return Net.func("SelectItem"):InvokeServer(pick.id)
 		end)
 		selecting = false
 		if ok and type(result) == "table" and result.ok == true then
-			local where = if jobId then jobName(jobId) else "every job"
-			ctx.showToast(if pick.tier > 1 then `{pick.name} on {where}` else `Standard tools on {where}`)
+			ctx.showToast(`{if pick.tier > 1 then pick.name else "Standard tools"} on every job`)
 		else
 			ctx.showToast(
 				if ok
@@ -2185,8 +2183,7 @@ local function ownedHead(f: Instance, order: number, item: Items.ItemDef, room: 
 	)
 end
 
--- The owned tools of one kind and the switches they share: one card, so the Pro and the Commercial
--- washer can't each say something different about the same jobs.
+-- The owned tools of one kind and the one switch they share, for every job.
 local function ownedCard(parent: Instance, order: number, tools: { Items.ItemDef })
 	local f = stack(parent, order, 8)
 	local room = ctx.width() - 24
@@ -2206,51 +2203,16 @@ local function ownedCard(parent: Instance, order: number, tools: { Items.ItemDef
 	local at = #tools
 	line(f, at + 1, ToolChoice.usedOn(names), { TextColor3 = look.muted, TextSize = 12 })
 
-	line(f, at + 2, "EVERY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
+	line(f, at + 2, "USE ON EVERY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
 	local standard = Items.standardFor(slot)
 	segmented(
 		f,
 		at + 3,
 		ToolChoice.choices(standard, tools),
-		inv.equipped[slot] or (standard and standard.id),
-		function(id)
-			choose(id, nil)
-		end,
+		ToolChoice.chosen(slot, inv.equipped[slot], standard and standard.id, inv.jobEquipped),
+		choose,
 		room
 	)
-	if #jobs > 1 then
-		line(f, at + 4, "BY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
-		for i, jobId in jobs do
-			local choices = ToolChoice.choices(standard, tools, jobId)
-			local beside = #choices <= 2 -- the job's name beside its switch; three or more go under it
-			local row = make("Frame", {
-				LayoutOrder = at + 4 + i,
-				Size = if beside then UDim2.new(1, 0, 0, 52) else UDim2.fromScale(1, 0),
-				AutomaticSize = if beside then Enum.AutomaticSize.None else Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				Parent = f,
-			}, if beside then nil else { list(3) })
-			text({
-				LayoutOrder = 1,
-				Size = if beside then UDim2.new(1, -136, 1, 0) else UDim2.fromScale(1, 0),
-				AutomaticSize = if beside then Enum.AutomaticSize.None else Enum.AutomaticSize.Y,
-				Text = names[i],
-				TextColor3 = look.ink,
-				Font = Theme.Fonts.Bold,
-				TextSize = 13,
-				TextWrapped = true,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				Parent = row,
-			})
-			local switch = segmented(row, 2, choices, inUse(slot, jobId), function(id)
-				choose(id, jobId)
-			end, if beside then 132 else room, beside)
-			if beside then
-				switch.AnchorPoint = Vector2.new(1, 0.5)
-				switch.Position = UDim2.fromScale(1, 0.5)
-			end
-		end
-	end
 end
 
 -- Inventory's two tabs (Milestone 7.3): Equipment (tools) and Wardrobe (clothing). Each half is a

@@ -1,7 +1,8 @@
 --!strict
 -- Which tool a job uses, when a player owns more than one for the same work (the Pro and the Commercial
 -- Pressure Washer, 2026-12-24): how Inventory groups them, what its switches offer, and the words about
--- them in Shopping and Inventory. One switch had only ever been Standard or Pro.
+-- them in Shopping and Inventory. One choice counts for every job (Julie, 2026-12-24: no more switches
+-- by job).
 -- Pure Luau: everything comes in, so Lune tests it. The server decides what's in use
 -- (InventoryService); this only shows it.
 
@@ -41,20 +42,12 @@ function ToolChoice.groups(tools: { any }): { { any } }
 	return groups
 end
 
--- What a switch offers: the free Standard tool, then the owned ones; with `jobId`, only those that
--- job can use. Two of the same tier go by their own names.
-function ToolChoice.choices(standard: any?, tools: { any }, jobId: string?): { Choice }
-	local all = {}
-	local function add(tool: any)
-		if jobId == nil or table.find(tool.jobs, jobId) ~= nil then
-			table.insert(all, tool)
-		end
-	end
+-- What a switch offers: the free Standard tool, then the owned ones. Two of the same tier go by their
+-- own names.
+function ToolChoice.choices(standard: any?, tools: { any }): { Choice }
+	local all = table.clone(tools)
 	if standard then
-		add(standard)
-	end
-	for _, tool in tools do
-		add(tool)
+		table.insert(all, 1, standard)
 	end
 	local perTier: { [number]: number } = {}
 	for _, tool in all do
@@ -69,6 +62,23 @@ function ToolChoice.choices(standard: any?, tools: { any }, jobId: string?): { C
 		)
 	end
 	return out
+end
+
+-- The choice a switch shows as on: what every job uses. None while an old save still has a job with its
+-- own choice (`byJob`: job -> slot -> tool id), so any tap sets every job alike.
+function ToolChoice.chosen(
+	slot: string,
+	equipped: string?,
+	standardId: string?,
+	byJob: { [string]: { [string]: string } }
+): string?
+	local id = equipped or standardId
+	for _, choice in byJob do
+		if choice[slot] ~= nil and choice[slot] ~= id then
+			return nil
+		end
+	end
+	return id
 end
 
 -- How a switch's choices stand in `width` px: two are halves; more share a row by their words'
@@ -134,7 +144,9 @@ end
 local MOST = 4
 
 function ToolChoice.usedOn(names: { string }): string
-	return `Used on {if #names > MOST then `{#names} jobs` else ToolChoice.join(names)}.`
+	return if #names > MOST
+		then `Used on {#names} jobs. Shopping lists them on the tool's page.`
+		else `Used on {ToolChoice.join(names)}.`
 end
 
 -- What a finished purchase says about using the tool. `better`: the better tool of the same kind
