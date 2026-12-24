@@ -7689,6 +7689,9 @@ test("the surface cleaner's pose (2026-12-24): both fists on the bar, its head o
 			eq(math.abs(BroomPose.dot(f.up, V(1, 0, 0))) < 1e-9, true, `{name}: the fist square across it`)
 			eq(f.up.y > 0, true, `{name}: the wrist above it`)
 			eq(f.at.x * side > 0, true, `{name}: the hands apart`)
+			-- (measured in Studio) a wrist only turns so far: straight arms, outside the shoulders
+			eq(f.grip.x * side > body, true, `{name}: outside its shoulder`)
+			eq(f.reach > 0.9 and f.reach <= CleanerPose.REACH, true, `{name}: the arm nearly straight ({f.reach})`)
 		end
 		-- clear ground: flat, where it washes
 		local lies = CleanerPose.place(AHEAD, body, {}, 0)

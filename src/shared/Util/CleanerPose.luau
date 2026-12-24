@@ -44,9 +44,11 @@ CleanerPose.HUB = 0.62 -- the swivel, above the head's underside
 CleanerPose.GAP = 0.12 -- kept between the head and what's in its way
 CleanerPose.TOES = 0.55 -- the head's back edge at least this far in front of the body's middle
 CleanerPose.SHIFT = 0.8 -- sideways at most
-CleanerPose.REACH = 0.88 -- each hand at most this share of its arm from its shoulder
-CleanerPose.GRIP = 0.62 -- each fist this far from the bar's middle (times the body's size)
-CleanerPose.FRONT = 0.35 -- the bar this far in front of the chest (times the body's size)
+-- The arms nearly straight, as one is pushed (measured in Studio, 2026-12-24): a hand can't turn far at
+-- its wrist, so with bent arms or the hands closer than the shoulders it stops 0.2 to 0.3 off the bar.
+CleanerPose.REACH = 0.97 -- each hand at most this share of its arm from its shoulder
+CleanerPose.GRIP = 0.13 -- each fist this far outside its shoulder (times the body's size)
+CleanerPose.FRONT = 0.45 -- the bar this far in front of the chest (times the body's size)
 CleanerPose.LOWEST = 2.0 -- and at least this far above the floor (times the body's size): the hips
 
 local v = BroomPose.v
@@ -55,7 +57,7 @@ local v = BroomPose.v
 -- size (1 for a body whose middle is 3 studs up). The bar as low as both hands reach, from the hips up.
 function CleanerPose.solve(right: Arm, left: Arm, floor: number, front: number, body: number): Pose
 	local z = front - CleanerPose.FRONT * body
-	local wide = CleanerPose.GRIP * body
+	local wide = math.abs(right.shoulder.x - left.shoulder.x) / 2 + CleanerPose.GRIP * body
 	local best: Pose? = nil
 	local bestReach = math.huge
 	local y = floor + CleanerPose.LOWEST * body

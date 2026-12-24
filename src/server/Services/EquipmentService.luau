@@ -1022,7 +1022,7 @@ local function surfaceCleaner(model: Model, root: BasePart, humanoid: Humanoid, 
 		weldTo(p, holder, "Joint")
 		return p
 	end
-	local wide = CleanerPose.GRIP * body
+	local wide = pose.right.grip.x
 	tube("Bar", 2 * wide + 0.62 * body, BAR, 0, STEEL, Enum.Material.Metal)
 	for _, x in { -wide, wide } do
 		tube("Grip", 0.56 * body, BAR + 0.07, x, RUBBER, Enum.Material.Rubber)
