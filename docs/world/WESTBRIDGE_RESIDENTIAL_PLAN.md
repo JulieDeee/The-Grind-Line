@@ -432,6 +432,22 @@ and bathroom bigger to take up that whole side". Then, on the redrawn plans: "Ap
   the 16 stood in the way in from Market Street. The accessible one is in front of the entrance.
   Residential builds the parking with the block; the way in (ask D) stays World Development's.
 
+**Built in Studio 2026-12-24:** townhomes 1 to 4 again, with the lighter window boxes, and houses 1
+to 3 with the bigger rooms.
+- **The stairs stay as approved.** Combining each flight into fewer pieces was tried and taken out:
+  it looked and walked the same but cost more to draw (the hall and stair view 96 → 102 draw calls,
+  the district's shadows 763 → 787). So a townhome's stair stays 139 parts, and the parts forecast
+  stays about 16,400.
+- **The window boxes** take about 20,000 triangles off each townhome (homes 2 to 4: 71,222 →
+  51,282 of planting).
+- **The houses' trees** are listed for each house now (`SH.HOMES`). House 3's maple and dogwood
+  reached through its walls, so the maple stands at the front corner and the dogwood is a small one at
+  the back corner. A maple goes only in the front's first spot, and an oak only in front.
+- **The curved sidewalk:** the lawns run on under it, and a sill fills the corner where the front walk
+  or the driveway ends square.
+- **Flower beds:** the three houses' flowers are 47,814, 67,750 and 83,856 triangles, over the 30,000
+  a lot below. Julie decides before houses 4 to 9.
+
 ## 5. The budget (measured at each checkpoint)
 
 | Item | Plan |

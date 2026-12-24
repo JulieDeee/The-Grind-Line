@@ -478,38 +478,6 @@ local function openingsOf(list, y)
 	return ops
 end
 
--- The townhome's stair, combined (2026-12-22): a flight is about 33 parts, 131 of a home's 572, and
--- most of them are never told apart. So each flight keeps its treads (they're walked on, and
--- Stairs.check reads them) and the rest becomes two solids of the same look and shape: its painted
--- body (risers, filled steps, soffit, stringers) and its rails (handrails with their brackets).
--- Every townhome has the same flights, so each solid is made once a run and copied, and the copies
--- share one mesh. at: the flight's frame, the same place on it in every home.
-local flightSolids = {}
-local FLIGHT_SOLIDS = {
-	Body = { Riser = true, Step = true, Soffit = true, Stringer = true },
-	Rails = { Handrail = true, Bracket = true },
-}
-local function combineFlight(flight, kind, at)
-	for name, of in FLIGHT_SOLIDS do
-		local list = {}
-		for _, c in flight:GetChildren() do
-			if of[c.Name] then table.insert(list, c) end
-		end
-		local made = flightSolids[kind .. name]
-		if made then
-			for _, c in list do c:Destroy() end
-			local copy = made.solid:Clone()
-			copy.CFrame = at * made.offset
-			copy.Parent = flight
-		else
-			local solid = Build.merge(flight, name, list, true)
-			if solid:IsA("BasePart") then -- (a merge that fails leaves its parts in a model)
-				flightSolids[kind .. name] = { solid = solid:Clone(), offset = at:ToObjectSpace(solid.CFrame) }
-			end
-		end
-	end
-end
-
 local function townhome(parent, row, i, n)
 	local number = if row == "north" then i else 7 + i
 	local id = string.format("LindenCourt%02d", number)
@@ -674,21 +642,18 @@ local function townhome(parent, row, i, n)
 	local zB = { h.Z(FP[2]), h.Z(SP[1]) }
 	table.sort(zA)
 	table.sort(zB)
-	local function flightFrame(lx, y) return CFrame.fromMatrix(h.P(lx, y, SP[1]), h.right, Vector3.yAxis) end
 	for s = 1, 2 do
 		local y = F[s]
-		local fa, A = Stairs.flight(stair, "FlightA" .. s, {
+		local _, A = Stairs.flight(stair, "FlightA" .. s, {
 			axis = "X", dir = h.sx, at = h.X(TH.HALL), from = zA[1], to = zA[2], y = y,
 			risers = 10, rise = TH.RISE, going = 1.0, sides = { "wall", "wall" },
 			under = if s == 1 then "closed" else "open",
 		})
 		Stairs.landing(stair, "Landing" .. s, h.X(TH.LANDING), h.Z(FP[2]), h.X(W - IN), h.Z(BP[1]), A.top)
-		local fb, Bf = Stairs.flight(stair, "FlightB" .. s, {
+		local _, Bf = Stairs.flight(stair, "FlightB" .. s, {
 			axis = "X", dir = -h.sx, at = h.X(TH.LANDING), from = zB[1], to = zB[2], y = A.top,
 			risers = 9, rise = TH.RISE, going = 1.0, sides = { "wall", "wall" }, under = "open",
 		})
-		combineFlight(fa, "A" .. s, flightFrame(TH.HALL, y)) -- (A1 is filled below, A2 is open)
-		combineFlight(fb, "B", flightFrame(TH.LANDING, A.top))
 		if s == 1 then -- the WC's end wall, up to the flight's underside
 			wcFlight = Bf
 			h.rect(stair, "WCEndWall", TH.WCEND, FP[2], TH.WCEND + 0.2, SP[1], F[1], Bf.underside(h.X(TH.WCEND + 0.1)), Look.plaster)
@@ -887,20 +852,21 @@ SH.DOORS = { -- by design: its first, second and third home
 SH.ROOFS = { craftsman = rgb(84, 70, 60), colonial = rgb(58, 60, 66), cottage = rgb(86, 92, 84) }
 -- c: the approved body's middle (32 x 24); f the way the front faces (or a, its angle from +X towards
 -- +Z); s: the driveway's side as tools/westbridge-plan/residential.luau settles it (1: the viewer's
--- left); trees: 2 to 5 a lot, front and back together. fwd: how far the front wall stands forward of
+-- left); trees: 2 to 5 a lot, one for each of SH.TREE_SPOTS in turn (the front's two, then the back
+-- garden's; a maple only in the first and an oak only in front, so no crown reaches into a home). fwd: how far the front wall stands forward of
 -- the approved one, so every back fence stays inside the street behind (Julie's 5B, 2026-12-20, with
 -- the 32 x 26 house; plan section 3); garden: the back garden's depth to the fence (10 unless given).
 -- The driveways stay on their lines, so World's kerb cuts don't move.
 SH.HOMES = {
-	{ c = { -548, -1092 }, f = { 1, 0 }, s = -1, trees = 3, fwd = 2 },
-	{ c = { -548, -1150 }, f = { 1, 0 }, s = -1, trees = 2, fwd = 2 },
-	{ c = { -548, -1208 }, f = { 1, 0 }, s = 1, trees = 4, fwd = 2 },
-	{ c = { -505, -1272 }, a = 29.5, s = 1, trees = 5 },
-	{ c = { -420, -1296 }, f = { 0, 1 }, s = -1, trees = 3, fwd = 5, garden = 8 },
-	{ c = { -340, -1294 }, f = { 0, 1 }, s = 1, trees = 4, fwd = 3, garden = 8 },
-	{ c = { -262, -1284 }, a = 127.8, s = -1, trees = 2, fwd = 4.5 },
-	{ c = { -218, -1215 }, f = { -1, 0 }, s = -1, trees = 3 },
-	{ c = { -218, -1150 }, f = { -1, 0 }, s = -1, trees = 5 },
+	{ c = { -548, -1092 }, f = { 1, 0 }, s = -1, trees = { "Birch", "Oak", "Pine" }, fwd = 2 },
+	{ c = { -548, -1150 }, f = { 1, 0 }, s = -1, trees = { "Oak", "Pine" }, fwd = 2 },
+	{ c = { -548, -1208 }, f = { 1, 0 }, s = 1, trees = { "Maple", "Pine", "Dogwood", "Birch" }, fwd = 2 },
+	{ c = { -505, -1272 }, a = 29.5, s = 1, trees = { "Maple", "Pine", "Dogwood", "Birch", "Birch" } },
+	{ c = { -420, -1296 }, f = { 0, 1 }, s = -1, trees = { "Oak", "Birch", "Dogwood" }, fwd = 5, garden = 8 },
+	{ c = { -340, -1294 }, f = { 0, 1 }, s = 1, trees = { "Maple", "Birch", "Pine", "Birch" }, fwd = 3, garden = 8 },
+	{ c = { -262, -1284 }, a = 127.8, s = -1, trees = { "Oak", "Pine" }, fwd = 4.5 },
+	{ c = { -218, -1215 }, f = { -1, 0 }, s = -1, trees = { "Maple", "Pine", "Dogwood" } },
+	{ c = { -218, -1150 }, f = { -1, 0 }, s = -1, trees = { "Oak", "Birch", "Dogwood", "Pine", "Birch" } },
 }
 -- Willow Crescent's middle line: as World builds it (WestbridgeKit.WillowCrescent, WC.LINE: the plan's
 -- straight runs joined by bends of radius 60), or the plan's points until that module is in the kit.
@@ -939,8 +905,8 @@ SH.LIGHTS = {
 }
 -- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
 -- kept 1.5 inside the fence)
-SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 35, 4.5 }, { 22, 4 }, { 33, 8.5 } }
-SH.TREE_KINDS = { "StoreMaple", "StoreDogwood", "StoreBirch", "StoreOak", "StorePine" }
+SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 29.5, 8.5 } }
+SH.TREE_SCALE = { front = { Maple = 0.9 }, back = { Dogwood = 0.6 } } -- (else 1.0 in front, 0.85 behind)
 
 local function shHome(n)
 	local d = SH.HOMES[n]
@@ -1093,7 +1059,7 @@ local function windowBox(parent, f, w, seed)
 	for p = 0, count - 1 do
 		local kind = ({ "ParkAlyssum", "ParkPhlox", "ParkCatmint", "ParkSalvia" })[(p + seed) % 4 + 1]
 		local at = f * V(-w / 2 + 0.6 + p * (w - 1.2) / (count - 1), -0.85, 0.5)
-		Scene.place(parent, kind, CFrame.new(at) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 else 0.85)
+		Scene.place(parent, kind, CFrame.new(at) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 elseif kind == "ParkSalvia" then 0.55 else 0.85) -- (wider salvia comes through the wall)
 	end
 end
 
@@ -1437,8 +1403,8 @@ local function smallHome(parent, n)
 		edges[k] = toSidewalk(home, lx)
 	end
 	local fenceZ = D + home.garden -- the back fence
-	for k = 1, 6 do -- in strips, each to the sidewalk (which curves in front of some homes), and 1 past the back fence
-		h.rect(lot, "Lawn", -13 + 58 * (k - 1) / 6, math.max(edges[k - 1], edges[k]), -13 + 58 * k / 6, fenceZ + 1, G - 0.1, G + 0.1, WB.Look.lawn)
+	for k = 1, 6 do -- in strips, each on under the sidewalk (which curves in front of some homes), and 1 past the back fence
+		h.rect(lot, "Lawn", -13 + 58 * (k - 1) / 6, math.min(edges[k - 1], edges[k]), -13 + 58 * k / 6, fenceZ + 1, G - 0.1, G + 0.1, WB.Look.lawn)
 	end
 	-- the front walk and the driveway run to the sidewalk's back edge, their last 6 rising to its top
 	-- (0.8, World's: level across the driveway's kerb cut), so neither ends in a step
@@ -1455,6 +1421,10 @@ local function smallHome(parent, n)
 	rampUp("WalkRamp", SH.FRONT - 2, SH.FRONT + 2, walkEdge, G + 0.2, WB.Look.pavers)
 	h.rect(lot, "Driveway", -12, driveEdge, -2, 16, G + 0.1, G + 0.22, concrete)
 	rampUp("DrivewayRamp", -12, -2, driveEdge, G + 0.22, concrete)
+	-- the sidewalk's edge curves and the ramps end square: under it, a sill fills the corner between
+	for _, r in { { "WalkSill", SH.FRONT - 2, SH.FRONT + 2, walkEdge, WB.Look.pavers }, { "DrivewaySill", -12, -2, driveEdge, concrete } } do
+		h.rect(lot, r[1], r[2], math.min(toSidewalk(home, r[2]), toSidewalk(home, r[3])) - 0.4, r[3], r[4], G, SH.WALKTOP - 0.05, r[5])
+	end
 	h.rect(lot, "GatePath", -5.6, 16, -2.4, D, G + 0.1, G + 0.2, WB.Look.pavers)
 	for _, bx in { 7.2, 24.8 } do
 		WB.bed(lot, h.P(bx, 0, -6.6), { { -3, 0, 1.3 }, { 0, 0, 1.5 }, { 3, 0, 1.3 } }, n * 19 + math.floor(bx), true, nil, G + 0.1)
@@ -1493,10 +1463,10 @@ local function smallHome(parent, n)
 		end
 	end
 	WB.bed(lot, h.P(24, 0, fenceZ - 2.4), { { -5, 0, 1.3 }, { -1.5, 0, 1.5 }, { 2, 0, 1.4 }, { 5.5, 0, 1.3 } }, n * 23, true, nil, G + 0.1)
-	for k = 1, home.d.trees do
-		local s = SH.TREE_SPOTS[k]
-		local lz = if k <= 2 then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else D + math.min(s[2], home.garden - 1.5)
-		WB.tree(lot, SH.TREE_KINDS[(n + k) % #SH.TREE_KINDS + 1], h.X(s[1]), h.Z(lz), if k <= 2 then 1.0 else 0.85, n * 37 + k, G + 0.1)
+	for k, kind in home.d.trees do
+		local s, front = SH.TREE_SPOTS[k], k <= 2
+		local lz = if front then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else D + math.min(s[2], home.garden - 1.5)
+		WB.tree(lot, "Store" .. kind, h.X(s[1]), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1)
 	end
 
 	-- turn the home to face the crescent
