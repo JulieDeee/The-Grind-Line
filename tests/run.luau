@@ -20593,7 +20593,6 @@ do
 
 	test("inventory: three washers share one card and one switch, for every job", function()
 		withCommercial(function(sample)
-			local jobs = #sample.jobs
 			local p = shopPhone(12)
 			p.appId = "Inventory"
 			local function own(inUse, byJob)
@@ -20621,16 +20620,10 @@ do
 			p.tap(all[1].buttons.Standard)
 			eq(p.sent[#p.sent], `SelectItem {(Items.standardFor("PressureWasher") :: any).id}`)
 			eq(p.toasts[#p.toasts], "Standard tools on every job")
-			-- an old save with a job of its own choice: nothing shows as on, and any tap puts it right
+			-- an old save with a job of its own choice: the server ignores it, and so does the phone
 			own("SampleWasher", { PressureWashing = { PressureWasher = "ProPressureWasher" } })
-			all = switches(p)
-			eq(all[1].on, nil, "not one tool for every job")
-			eq(all[2].on, "Pro", "the broom isn't touched by it")
-			ok(p.words():find(`In use on {jobs - 1} of {jobs} jobs`, 1, true) ~= nil, "it says so")
-			p.tap(all[1].buttons.Commercial)
-			eq(p.sent[#p.sent], "SelectItem SampleWasher", "every one can be tapped")
-			own("SampleWasher", { PressureWashing = { PressureWasher = "SampleWasher" } })
-			eq(switches(p)[1].on, "Commercial", "the same choice twice is one")
+			eq(switches(p)[1].on, "Commercial")
+			eq(p.words():find(" of ", 1, true), nil, "no \"9 of 10 jobs\"")
 			-- nothing owned but the Commercial one
 			p.app.setInventory({ owned = { SampleWasher = {} }, equipped = {} })
 			p.render()

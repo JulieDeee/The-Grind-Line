@@ -64,23 +64,6 @@ function ToolChoice.choices(standard: any?, tools: { any }): { Choice }
 	return out
 end
 
--- The choice a switch shows as on: what every job uses. None while an old save still has a job with its
--- own choice (`byJob`: job -> slot -> tool id), so any tap sets every job alike.
-function ToolChoice.chosen(
-	slot: string,
-	equipped: string?,
-	standardId: string?,
-	byJob: { [string]: { [string]: string } }
-): string?
-	local id = equipped or standardId
-	for _, choice in byJob do
-		if choice[slot] ~= nil and choice[slot] ~= id then
-			return nil
-		end
-	end
-	return id
-end
-
 -- How a switch's choices stand in `width` px: two are halves; more share a row by their words'
 -- lengths, on as many rows as they need.
 function ToolChoice.rows(choices: { Choice }, width: number): { Row }
@@ -159,14 +142,9 @@ function ToolChoice.bought(fullName: string, names: { string }, better: string?)
 	return `{fullName} is yours. It's now selected for {jobs}.`
 end
 
--- What a product's page says when no job uses the tool; `inUse`: the bought tools used instead.
-function ToolChoice.notInUse(inUse: { any }): string
-	if #inUse == 0 then
-		return "Not in use: you chose Standard tools."
-	elseif #inUse == 1 then
-		return `Not in use: you chose your {inUse[1].name}.`
-	end
-	return "Not in use: you chose your other tools."
+-- What a product's page says when the tool isn't in use; `other`: the bought tool used instead.
+function ToolChoice.notInUse(other: any?): string
+	return `Not in use: you chose {if other then `your {other.name}` else "Standard tools"}.`
 end
 
 -- Does "HARTWELL COMMERCIAL" fit in `width` px, or only the tier? (`sides`: the badge's own room.)

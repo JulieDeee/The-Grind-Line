@@ -93,7 +93,6 @@ local inv = {
 	loaded = false,
 	owned = {} :: { [string]: { boughtAt: number?, price: number? } },
 	equipped = {} :: { [string]: string },
-	jobEquipped = {} :: { [string]: { [string]: string } },
 	worn = {} :: { [string]: string }, -- (Milestone 7.3) clothing worn, slot -> item id
 	hideHair = true, -- (F07.3) "Your hair under hats": hidden unless the player keeps it
 }
@@ -393,39 +392,17 @@ local DARK: Look = {
 local look = LIGHT
 local shopKit = KitModule.new(nil, { surface = "Dark", accent = T.RoyalBlue })
 
--- The tool a job uses in a slot: the job's own choice, else the slot's, else Standard.
-local function inUse(slot: string, jobId: string): string?
-	local choice = inv.jobEquipped[jobId]
-	local id = choice and choice[slot]
-	local item = id and Items.get(id)
-	if item and item.slot == slot and owns(item) then
-		return id
-	end
+-- The tool in use for a slot, on every job it fits: the player's choice, else Standard. (Julie,
+-- 2026-12-24: no more choices by job; the server ignores the ones in old saves.)
+local function inUse(slot: string): string?
 	local standard = Items.standardFor(slot)
 	return inv.equipped[slot] or (standard and standard.id)
 end
 
--- The bought tools an item's jobs use instead of it.
-local function usedInstead(item: Items.ItemDef): { Items.ItemDef }
-	local out: { Items.ItemDef } = {}
-	for _, jobId in item.jobs do
-		local other = Items.get(inUse(item.slot, jobId))
-		if other and other.id ~= item.id and other.tier > 1 and not table.find(out, other) then
-			table.insert(out, other)
-		end
-	end
-	return out
-end
-
--- How many of an item's jobs use it.
-local function jobsUsing(item: Items.ItemDef): number
-	local n = 0
-	for _, jobId in item.jobs do
-		if inUse(item.slot, jobId) == item.id then
-			n += 1
-		end
-	end
-	return n
+-- The bought tool used instead of an item, if any.
+local function usedInstead(item: Items.ItemDef): Items.ItemDef?
+	local other = Items.get(inUse(item.slot))
+	return if other and other.id ~= item.id and other.tier > 1 then other else nil
 end
 
 local function playCash()
@@ -1083,8 +1060,8 @@ end
 -- The better tool of its kind that every job of `item` keeps using, if there is one (the server
 -- decides; its list may come a moment after the purchase's answer).
 local function betterInUse(item: Items.ItemDef): string?
-	local others = usedInstead(item)
-	return if jobsUsing(item) == 0 and others[1] and others[1].tier > item.tier then others[1].name else nil
+	local other = usedInstead(item)
+	return if other and other.tier > item.tier then other.name else nil
 end
 
 drawSheet = function()
@@ -1966,16 +1943,14 @@ local function product(body: Instance)
 			askToBuy(item)
 		end)
 	elseif status == "Owned" or status == "Equipped" then
-		local using = jobsUsing(item)
 		pill(priceCard, 2, label, status, 32)
 		if #item.jobs > 0 then
 			line(
 				priceCard,
 				3,
-				if using == #item.jobs
+				if inUse(item.slot) == item.id
 					then "In use on every job it fits."
-					elseif using == 0 then ToolChoice.notInUse(usedInstead(item))
-					else `In use on {using} of {#item.jobs} jobs.`,
+					else ToolChoice.notInUse(usedInstead(item)),
 				{ TextColor3 = look.muted }
 			)
 		end
@@ -2167,20 +2142,12 @@ local function ownedHead(f: Instance, order: number, item: Items.ItemDef, room: 
 	hartwellBadge(badgeRow, item, true, room - 82)
 	local badge = badgeRow:FindFirstChild("Hartwell") :: Frame
 	badge.Position = UDim2.fromOffset(0, 1)
-	local using = jobsUsing(item)
-	line(
-		info,
-		3,
-		if using == #item.jobs
-			then "✓ In use on every job"
-			elseif using == 0 then "Not in use"
-			else `In use on {using} of {#item.jobs} jobs`,
-		{
-			TextColor3 = if using > 0 then look.good else look.muted,
-			Font = Theme.Fonts.Bold,
-			TextSize = 12,
-		}
-	)
+	local using = inUse(item.slot) == item.id
+	line(info, 3, if using then "✓ In use on every job" else "Not in use", {
+		TextColor3 = if using then look.good else look.muted,
+		Font = Theme.Fonts.Bold,
+		TextSize = 12,
+	})
 end
 
 -- The owned tools of one kind and the one switch they share, for every job.
@@ -2209,7 +2176,7 @@ local function ownedCard(parent: Instance, order: number, tools: { Items.ItemDef
 		f,
 		at + 3,
 		ToolChoice.choices(standard, tools),
-		ToolChoice.chosen(slot, inv.equipped[slot], standard and standard.id, inv.jobEquipped),
+		inUse(slot),
 		choose,
 		room
 	)
@@ -2674,7 +2641,7 @@ function ShopApps.setInventory(snapshot: unknown): boolean
 		return false
 	end
 	local s = snapshot :: { [string]: any }
-	local owned, equipped, jobEquipped = {}, {}, {}
+	local owned, equipped = {}, {}
 	if type(s.owned) == "table" then
 		for id, record in s.owned do
 			if type(id) == "string" and Items.get(id) then
@@ -2689,19 +2656,6 @@ function ShopApps.setInventory(snapshot: unknown): boolean
 			end
 		end
 	end
-	if type(s.jobEquipped) == "table" then
-		for jobId, choice in s.jobEquipped do
-			if type(jobId) == "string" and type(choice) == "table" then
-				local clean = {}
-				for slot, id in choice do
-					if type(slot) == "string" and type(id) == "string" then
-						clean[slot] = id
-					end
-				end
-				jobEquipped[jobId] = clean
-			end
-		end
-	end
 	local worn = {}
 	if type(s.worn) == "table" then
 		for slot, id in s.worn do
@@ -2710,7 +2664,7 @@ function ShopApps.setInventory(snapshot: unknown): boolean
 			end
 		end
 	end
-	inv.owned, inv.equipped, inv.jobEquipped, inv.worn, inv.loaded = owned, equipped, jobEquipped, worn, true
+	inv.owned, inv.equipped, inv.worn, inv.loaded = owned, equipped, worn, true
 	inv.hideHair = s.hideHair == true
 	return true
 end
