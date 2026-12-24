@@ -3894,25 +3894,49 @@ test("Level 11: the testers' shortcut opens a Level 10 or 11 test save, never th
 	eq(pds:find("IS_STUDIO and tester == nil and not fillStudioCopy", 1, true) ~= nil, true, "a Studio test save is never a copy")
 end)
 
-test("the planted beds are drawn once the realistic plants are here (2026-12-24, block flowers in 2 Plays of 3)", function()
+test("the planted beds are realistic (2026-12-24, block flowers in 2 Plays of 3): drawn once the plants are here", function()
 	local src = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
 	local fn = src:match("local function waitForPlants%(%)(.-)\nend\n")
 	eq(fn ~= nil, true, "waitForPlants")
-	eq(fn:find('WaitForChild("PropMeshes", 60)', 1, true) ~= nil, true, "the folder first, and never for ever")
+	eq(fn:find("os.clock() + PLANTS_WAIT", 1, true) ~= nil, true, "never for ever")
 	eq(fn:find("{ TALL_FLOWERS, LOW_FLOWERS }", 1, true) ~= nil, true, "every plant a bed has")
 	-- asked for after the wait, so a bed somebody started weeding meanwhile isn't drawn in flower
 	local waited = src:find("\t\twaitForPlants()\n", 1, true)
 	local asked = src:find('Net.func("GetWork"):InvokeServer()', 1, true)
 	eq(waited ~= nil and asked ~= nil and waited < asked, true, "then what's planted")
 	eq(src:find('Net.func("GetWork"):InvokeServer()', asked + 1, true), nil, "asked for in one place")
-	local props = require("@lune/fs").readFile("src/shared/Config/Props.luau")
 	-- (Config/Props `single` marks a plant forClients: PropService puts it in PropMeshes)
+	local props = require("@lune/fs").readFile("src/shared/Config/Props.luau")
 	for _, list in { "TALL_FLOWERS", "LOW_FLOWERS" } do
 		for name in src:match("local " .. list .. " = (%b{})"):gmatch('"(%w+)"') do
 			eq(props:find(`\t{name} = single("{name}"`, 1, true) ~= nil, true, `{name}: sent to every player`)
 		end
 	end
 end)
+
+test("the planted beds are realistic: a flower drawn too early changes to its plant when that comes", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	local make = src:match("local function makeFlower%(.-\nend\n")
+	eq(make ~= nil, true, "makeFlower")
+	local noted = make:find("early[flower] = { kind = kind, tall = tall }", 1, true)
+	local blocks = make:find("FLOWER_MIDDLE", 1, true)
+	eq(noted ~= nil and blocks ~= nil and noted > blocks, true, "every block flower is noted")
+	eq(make:find("correctEarly()", noted, true) ~= nil, true, "and watched for")
+	local fn = src:match("local function correctEarly%(%)(.-)\nend\n")
+	eq(fn ~= nil, true, "correctEarly")
+	eq(fn:find("while next(early) do", 1, true) ~= nil, true, "until every one is realistic")
+	eq(fn:find("os.clock", 1, true), nil, "however late the plants are")
+	eq(fn:find("if not flower.Parent then", 1, true) ~= nil, true, "a flower that's gone is forgotten")
+	eq(fn:find("blocks:Destroy()", 1, true) ~= nil, true, "the blocks go")
+	-- as grown and as watered as it was
+	for _, name in { "Bloom", "Grown" } do
+		eq(fn:find(`flower:GetAttribute("{name}")`, 1, true) ~= nil, true, `{name} put back`)
+		local set = src:match("local function setBloom%(.-\nend\n")
+		local at = set:find(`flower:SetAttribute("{name}"`, 1, true)
+		eq(at ~= nil and at < set:find('if plant:GetAttribute("Mesh")', 1, true), true, `{name} kept for both looks`)
+	end
+end)
+
 test("Q-T8: every server starts with the garden beds planted, and Gardening is unchanged", function()
 	local fs = require("@lune/fs")
 	local src = fs.readFile("src/server/Services/JobService.luau")
