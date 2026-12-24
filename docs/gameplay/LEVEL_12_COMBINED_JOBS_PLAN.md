@@ -145,7 +145,8 @@ there it has fewer pieces to pick up, so it's timed again when the cars go in.
 Today a Level 12 player can get **64 jobs**. Eight more makes 72. These **12** would step aside, which
 leaves **60**.
 
-**Six deliveries move up to Level 13.** They first open at Level 12 today, so nothing is lost.
+**Six deliveries move up to Level 13.** They first open at Level 12 today. A player already at Level 12 stops
+getting them until Level 13.
 
 | Job | Customer | Why, and what stays at Level 12 |
 |---|---|---|
@@ -203,12 +204,12 @@ Office Windows and Warehouse Front Windows are two of the short jobs Julie appro
 
 ## 5. Home jobs: how they find the homes
 
-Except for the two houses in section 2, nothing goes live until Julie decides whether home jobs open at
-the houses first or when every home is built. The jobs find a home by its parts, never by a list of house
+Except for the two houses in section 2, nothing goes live yet. Still open: which houses, customers and pay
+for Levels 13 to 15, and when those jobs open against the rest of the homes. The jobs find a home by its parts, never by a list of house
 numbers, so houses 4 to 9 can get their jobs as they're built.
 
-**One more task a level (Executive Development's proposal, not settled):** the driveway and front walk wash
-at Level 13, the back fence at 14, cleaning inside at 15.
+**One more task a level (approved by Julie, 2026-12-24):** the driveway and front walk wash at Level 13,
+painting the back fence at 14, cleaning inside at 15, in a furnished home.
 
 | Job | The parts it looks for | Ready? |
 |---|---|---|
