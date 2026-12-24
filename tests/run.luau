@@ -2475,6 +2475,14 @@ test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at
 	end
 	eq(n, 5, "the builder's five")
 	eq(builder:find("local LOAD_X = -554.2", 1, true) ~= nil and orders.cars[1].x == -554.2, true, "on the walkway")
+	-- the accessible stall stays empty, and the West Lot Cleanup's guide leads clear of every car
+	local lot = require("../src/shared/Config/Grounds").BY_JOB.ProduceLotCleanup[1].areas
+	eq(#lot, 2, "the walkway and the stalls")
+	eq((lot[1].x0 + lot[1].x1) / 2 == -554 and lot[1].y == 0.8, true, "to the walkway's middle")
+	for _, car in orders.cars do
+		eq(math.abs(car.z + 469.5) > 8, true, `{car.name}: not in the accessible stall`)
+		eq(car.x, -554.2, `{car.name}: loaded from the walkway`)
+	end
 	-- the tip: its own time for five orders, a little over the estimate
 	local target = step.orderSeconds * #orders.cars
 	eq(target >= job.estimatedSeconds and target <= job.estimatedSeconds * 1.5, true, "the full tip can be earned")

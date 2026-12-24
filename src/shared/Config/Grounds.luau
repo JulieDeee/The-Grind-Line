@@ -90,8 +90,10 @@ Grounds.BY_JOB = {
 			coverage = 0.6,
 			minSeconds = 30,
 			areas = {
-				{ x0 = -572, x1 = -556, z0 = -550, z1 = -456, y = 0.2 }, -- the stalls
+				-- The walkway first: the guide leads to the first area's middle, and the stalls' middle is
+				-- under a parked car (Mr. Ortiz's five customers' cars, 2026-12-24).
 				{ x0 = -556, x1 = -552, z0 = -550, z1 = -456, y = 0.8 }, -- the walkway
+				{ x0 = -572, x1 = -556, z0 = -550, z1 = -456, y = 0.2 }, -- the stalls
 			},
 		},
 	},

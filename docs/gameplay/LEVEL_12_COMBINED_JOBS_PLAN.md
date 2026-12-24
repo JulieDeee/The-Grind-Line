@@ -146,19 +146,19 @@ card says what's next: "Order 2 of 5 · Load it into the blue sedan".
 - The trunk lids don't open: the cars' bodies are one piece. The box goes to the back of the car and
   fades as it's loaded. An opening trunk would be a new model from Transportation & Logistics.
 
-**It needs five parked cars,** and Julie's yes to how they look. Transportation & Logistics has written them
-(main 0dfa031); they aren't in Studio yet:
-- a blue sedan, a green SUV, a white sedan, a black SUV and a red sedan (the card names the color, and the
+**The five parked cars are in Studio,** not saved yet (Transportation & Logistics, main 8a27bf5):
+- a green SUV, a white sedan, a black SUV, a red sedan and a blue sedan (the card names the color, and the
   order of the cars changes from job to job);
-- in the five stalls north of the accessible one: centers at x -564 and z -469.5, -478.5, -487.5, -496.5
-  and -505.5;
+- in the five stalls north of the accessible one, which stays empty (z -469.5): centers at x -564 and z -478.5,
+  -487.5, -496.5, -505.5 and -514.5. The blue sedan is the farthest from the counter, about 99 studs;
 - **backed in**, trunk toward the walkway (east), so nobody loads a car while standing in the Westbridge
   Loop;
-- **a tight fit:** a sedan is 15.65 long, the painted stalls are 14, and the lot is 16 from the Loop to
-  the walkway. The bumpers reach both edges. If that looks wrong, World can move the lines.
+- **a tight fit:** a sedan is 15.65 long, the painted stalls are 15.8, and the lot is 16 from the Loop to
+  the walkway.
 
 **One effect on Level 11:** Mr. Ortiz's West Lot Cleanup uses the same stalls. With five cars parked
-there it has fewer pieces to pick up, so it's timed again when the cars go in.
+there it still lays out 59 pieces and needs 51. Its guide now leads to the walkway, because its old point was
+under the red sedan. It's timed again in Gameplay's turn.
 
 ## 4. What happens to the older jobs (settled by Julie)
 

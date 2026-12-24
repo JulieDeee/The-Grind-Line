@@ -116,6 +116,7 @@ WorkSites.PINE_CLEAR = 4
 -- (Level 12) Mr. Ortiz's Car-Trunk Orders: five customers parked in the west lot, five orders on the
 -- pickup counter. The cars are tools/westbridge-build/Produce.luau's (customerCars), backed in with
 -- their trunks to the walkway: `x`, `z` is each one's LoadAt, `load` its TrunkAt, `name` its CardName.
+-- The stall at z -469.5 is the accessible one: no car there.
 -- The boxes are stacked on the counter's west end, clear of the crates (x -520 on) and of where Market
 -- Restock's order stands; the last in the list is taken first.
 WorkSites.TRUNK_ORDERS = {
@@ -128,11 +129,11 @@ WorkSites.TRUNK_ORDERS = {
 		{ -521.65, 5.3, -480.4 },
 	},
 	cars = {
-		{ name = "the blue sedan", x = -554.2, z = -469.5, y = 0.8, load = { -557, 3.2, -469.5 } },
 		{ name = "the green SUV", x = -554.2, z = -478.5, y = 0.8, load = { -557, 3.4, -478.5 } },
 		{ name = "the white sedan", x = -554.2, z = -487.5, y = 0.8, load = { -557, 3.2, -487.5 } },
 		{ name = "the black SUV", x = -554.2, z = -496.5, y = 0.8, load = { -557, 3.4, -496.5 } },
 		{ name = "the red sedan", x = -554.2, z = -505.5, y = 0.8, load = { -557, 3.2, -505.5 } },
+		{ name = "the blue sedan", x = -554.2, z = -514.5, y = 0.8, load = { -557, 3.2, -514.5 } },
 	},
 }
 
