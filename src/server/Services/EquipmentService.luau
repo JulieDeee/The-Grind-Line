@@ -1274,12 +1274,13 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 		grip.Name = "LeashGrip"
 		grip.Position = Vector3.new(0, -0.3, 0)
 		grip.Parent = base
-	elseif tool == "Sponge" or tool == "Cloth" or tool == "DustCloth" then
+	elseif tool == "Sponge" or tool == "ScrubSponge" or tool == "Cloth" or tool == "DustCloth" then
 		-- Realistic meshes (Config/Props), held flat under the hand.
-		-- (The dust cloth is the polishing cloth, held low over tabletops.)
+		-- (The dust cloth is the polishing cloth, held low over tabletops; (Level 12) the scrubbing
+		-- sponge is the car's sponge, held low over a toilet or a sink.)
 		local held = heldMesh(
 			model,
-			if tool == "DustCloth" then "Cloth" else tool,
+			if tool == "DustCloth" then "Cloth" elseif tool == "ScrubSponge" then "Sponge" else tool,
 			1.15,
 			at * CFrame.new(0, -0.15, -0.15)
 		)
@@ -1287,7 +1288,7 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 			return
 		end
 		base = held
-		if tool == "Sponge" then
+		if tool == "Sponge" or tool == "ScrubSponge" then
 			-- Soapy water dripping off it.
 			local drips = Instance.new("ParticleEmitter")
 			drips.Name = "Suds"

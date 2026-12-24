@@ -135,7 +135,8 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 			level = job.unlockLevel,
 			app = Unlocks.JOB_APP,
 			badge = false,
-			available = npcs == nil or offered[id] == true,
+			-- (Level 12, 2026-12-24) a job still being timed (`pending`) isn't announced
+			available = not job.pending and (npcs == nil or offered[id] == true),
 			detail = if job.routeSizes
 				then `New calls: {job.routeSizes[1].packages} packages for about ${job.pay}`
 				else `New calls: about ${job.pay} a job`,

@@ -49,6 +49,8 @@
 --   Stain = grime on paving, washed off with a pressure washer
 local Deliveries = if script then require(script.Parent.Deliveries) else (require :: any)("./Deliveries")
 local Detailing = if script then require(script.Parent.Detailing) else (require :: any)("./Detailing")
+local WorkSites = if script then require(script.Parent.WorkSites) else (require :: any)("./WorkSites")
+local Calls = if script then require(script.Parent.Calls) else (require :: any)("./Calls")
 
 export type Kind =
 	"Grass"
@@ -73,6 +75,7 @@ export type Kind =
 	-- (Level 12) a piece standing on its mark, folded and stacked away (event tear-down), or a plate
 	-- cleared (event serving)
 	| "Stack"
+	| "Scrub" -- (Level 12) grime scrubbed off a restroom's toilets and sinks
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -82,6 +85,7 @@ export type Tool =
 	| "WateringCan"
 	| "Hose"
 	| "Sponge"
+	| "ScrubSponge" -- (Level 12) the same sponge held low: a restroom's toilets and sinks
 	| "Cloth"
 	| "Leash"
 	| "Washer"
@@ -125,12 +129,16 @@ export type Step = {
 	-- "Fence": the pickets and posts of the lot's picket fence (src/kit/Fences.luau), one spot each.
 	-- "Paving": a house's driveway and front walk, or the leaf blowing places (Config/Leaves).
 	-- (Level 11) "Layout": the marks of the site's layout (Config/WorkSites), each step its own.
-	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving" | "Layout")?,
+	-- (Level 12) "Fixture": what shows of a place's toilets and sinks (Config/Floors `fixtures`).
+	surface: (
+		"Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving" | "Layout" | "Fixture"
+	)?,
 	route: ("Collect" | "Out" | "Extras" | "Back" | "Delivery")?,
 	-- (Level 12) A job's own stops for a "Route" step, in order (world studs; y: a floor's height,
 	-- else the ground's): event serving's trays, taken from the kitchen to the event. The step is
 	-- ridden (JobService.isRidden) and each stop handed over on foot.
-	stops: { { name: string, x: number, z: number, y: number? } }?,
+	-- `load`: where a parked car's trunk is, for an order loaded into it (`orders`).
+	stops: { { name: string, x: number, z: number, y: number?, load: { number }? } }?,
 	-- (Level 12, "Yes, add work") A "Route" step's one stop, worked out when the job starts: the
 	-- job's own pickup (the empties taken back) or the drop its first step went to (the rest of
 	-- the order).
@@ -144,7 +152,10 @@ export type Step = {
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	-- (Level 12) A "Route" step of orders carried one at a time: its stops take turns, the counter
 	-- then a car, and the job card counts orders, not stops (Util/JobCard.order).
+	-- The box shows in the player's hands only from the counter to the car, on foot, and the cars come
+	-- in a new order each time.
 	orders: boolean?,
+	orderSeconds: number?, -- (`orders`) the full tip's time for each order
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
 	-- Spots a second the tool works through what it reaches (window strokes, top to bottom), so
@@ -154,6 +165,7 @@ export type Step = {
 	-- Trash: how big the pieces are (1 = as on an apartment floor; outdoors they're a little bigger,
 	-- so they can be seen across a lawn).
 	itemScale: number?,
+	litter: "ToiletPaper"?, -- (Level 12) loose sheets and rolls, not boxes and cans
 }
 
 export type PackSize = {
@@ -207,6 +219,9 @@ export type JobDef = {
 	-- Shown on the pin on the way to the site, instead of the customer (a grocery order is picked
 	-- up at the market first).
 	pickupName: string?,
+	-- (Level 12) Where the work is, when it isn't at the caller's own business (a customer's home):
+	-- shown on the call and The Grind Line instead of the customer's place.
+	place: string?,
 	lasting: boolean?, -- false: nothing stays at the site when the job ends (default true)
 	-- A group dog walk: how many dogs from which player level, and the pay, XP and time for each
 	-- size (Config/DogWalks.terms). The job's own pay, XP and time are the smallest size's.
@@ -1202,7 +1217,7 @@ local function commercial(base: string, def: { [string]: any }): JobDef
 	local from = Jobs[base]
 	local out = table.clone(def) :: any
 	out.like = base
-	out.unlockLevel = 11
+	out.unlockLevel = def.unlockLevel or 11
 	out.steps = copySteps(from.steps)
 	out.completionThreshold = from.completionThreshold
 	out.tipFrom = from.tipFrom
@@ -2510,5 +2525,226 @@ addSteps(
 addSteps("SpaWindows", "FloorSweeping", "SpaBaySweep", "Sweep the detailing bays")
 -- The portico wash with Town Hall's front panes (2 since 2026-12-24, Config/Windows)
 addSteps("TownHallPorticoWash", "WindowCleaning", "TownHallWindows", "Wash the front windows")
+
+-- I. (Level 12, Julie 2026-12-24: "1. yes", then "lets add some gardening to level 12"; the plan is
+-- docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md) Eight new jobs, each with two or three kinds of
+-- work the game already has. All `pending` until each is timed in Studio and priced by the
+-- framework; the pay and XP below are the framework's at the plan's estimates. A job that isn't
+-- ready stays pending, and what it replaces keeps ringing (`outgrownBy`).
+
+-- I1. The four inside cleaning jobs: sweep the floor (its own work area, Config/Floors BY_JOB), then
+-- wash the building's windows from outside (Config/Windows BY_JOB).
+Jobs.StarLaundrySweep = commercial("FloorSweeping", {
+	id = "StarLaundrySweep",
+	displayName = "Plant Sweep and Windows",
+	work = "plant sweeping and window cleaning",
+	done = "the plant floor and the windows",
+	order = 108,
+	unlockLevel = 12,
+	pending = true,
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 50,
+})
+Jobs.BrightwaterSweep = commercial("FloorSweeping", {
+	id = "BrightwaterSweep",
+	displayName = "Hall Sweep and Windows",
+	work = "hall sweeping and window cleaning",
+	done = "the hall floor and the windows",
+	order = 109,
+	unlockLevel = 12,
+	pending = true,
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 50,
+})
+Jobs.LakesideSweep = commercial("FloorSweeping", {
+	id = "LakesideSweep",
+	displayName = "Warehouse Sweep and Windows",
+	work = "warehouse sweeping and window cleaning",
+	done = "the warehouse floor and the windows",
+	order = 110,
+	unlockLevel = 12,
+	pending = true,
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 50,
+})
+Jobs.CopperSpoonSweep = commercial("FloorSweeping", {
+	id = "CopperSpoonSweep",
+	displayName = "Kitchen Sweep and Windows",
+	work = "kitchen sweeping and window cleaning",
+	done = "the kitchen floor and the windows",
+	order = 111,
+	unlockLevel = 12,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 75, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+})
+-- I2. The two houses' yard care (Julie: "gardening and mowing"; "Yes, use them": Mrs. Chen lives at
+-- 1 Willow Crescent and Ms. Vasquez at 2): mow the front lawn, then weed, rake, plant and water the
+-- two front beds. JobService finds a home by its Address and its lot's parts (Config/WorkSites
+-- `home`), so houses 3 to 9 each only need a customer.
+Jobs.WillowYardOne = commercial("GroundsMowing", {
+	id = "WillowYardOne",
+	displayName = "Yard Care: 1 Willow Crescent",
+	work = "yard care at 1 Willow Crescent",
+	done = "the yard",
+	place = "1 Willow Crescent, Westbridge",
+	order = 112,
+	unlockLevel = 12,
+	pending = true,
+	pay = 280,
+	xp = 205,
+	skills = { Landscaping = 115, CustomerService = 10 },
+	estimatedSeconds = 135,
+	minSeconds = 60,
+})
+Jobs.WillowYardTwo = commercial("GroundsMowing", {
+	id = "WillowYardTwo",
+	displayName = "Yard Care: 2 Willow Crescent",
+	work = "yard care at 2 Willow Crescent",
+	done = "the yard",
+	place = "2 Willow Crescent, Westbridge",
+	order = 113,
+	unlockLevel = 12,
+	pending = true,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 90, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 50,
+})
+for id, beds in { WillowYardOne = "WillowBedsOne", WillowYardTwo = "WillowBedsTwo" } do
+	Jobs[id].steps[1].label = "Mow the front lawn"
+	addSteps(id, "GroundsGardening", beds, "Pull the weeds")
+end
+
+addSteps("StarLaundrySweep", "WindowCleaning", "StarLaundryWindows", "Wash the windows")
+addSteps("BrightwaterSweep", "WindowCleaning", "BrightwaterWindows", "Wash the windows")
+addSteps("LakesideSweep", "WindowCleaning", "LakesideWindows", "Wash the windows")
+addSteps("CopperSpoonSweep", "WindowCleaning", "CopperSpoonWindows", "Wash the windows")
+
+-- I3. Truck Stop Cleaning (Mr. Dawson; approved by Julie, 2026-12-24): the toilet paper off both
+-- restroom floors, the toilets and sinks scrubbed, then the store and the drivers' lounge swept
+-- as in today's sweep, which stops ringing once this one can (`outgrownBy`). No poop is shown
+-- (Julie). It works without the cartoon touches, which wait for Julie's yes.
+Jobs.TruckStopCleaning = commercial("FloorSweeping", {
+	id = "TruckStopCleaning",
+	displayName = "Truck Stop Cleaning",
+	work = "truck stop cleaning",
+	done = "the truck stop",
+	order = 114,
+	unlockLevel = 12,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+})
+do
+	local steps = Jobs.TruckStopCleaning.steps
+	steps[1].label = "Sweep the store and the lounge"
+	table.insert(
+		steps,
+		1,
+		{
+			label = "Pick up the paper in both restrooms",
+			kind = "Trash",
+			tool = "TrashBag",
+			surface = "Room",
+			from = "TruckStopRestrooms",
+			litter = "ToiletPaper",
+			cellSize = 1.6,
+			coverage = 0.5,
+			reach = 2.4,
+			ahead = 0,
+			maxPerSecond = 3,
+			threshold = 1, -- every piece goes in the bag
+		} :: Step
+	)
+	table.insert(
+		steps,
+		2,
+		{
+			label = "Scrub the toilets and sinks",
+			kind = "Scrub",
+			tool = "ScrubSponge",
+			surface = "Fixture",
+			from = "TruckStopRestrooms",
+			cellSize = 0.8,
+			coverage = 1,
+			reach = 2.2,
+			ahead = 1.2,
+			pace = 2.5,
+			maxPerSecond = 4,
+			hint = "Spotless restrooms earn a bigger tip",
+		} :: Step
+	)
+end
+Jobs.TravelCenterShopSweep.outgrownBy = "TruckStopCleaning"
+
+-- I4. Car-Trunk Orders (Mr. Ortiz; approved by Julie, 2026-12-24): an order from the pickup
+-- counter, out to the customer's parked car and into its trunk, five times (Config/WorkSites
+-- TRUNK_ORDERS). Nobody leaves the site, so it isn't a delivery for the 30% limit (its route isn't
+-- "Delivery"), and it's all on foot. It takes the West Lot Cleanup's place (`outgrownBy`).
+Jobs.CarTrunkOrders = {
+	id = "CarTrunkOrders",
+	displayName = "Car-Trunk Orders",
+	work = "loading customers' orders",
+	done = "the orders",
+	order = 115,
+	unlockLevel = 12,
+	pending = true,
+	pay = 190,
+	xp = 150,
+	skills = { Logistics = 75, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+	completionThreshold = 1,
+	tipFrom = "Time",
+	lasting = false,
+	steps = {
+		{
+			label = "Load the customers' orders into their cars",
+			kind = "Drop",
+			tool = "Hands",
+			surface = "Route",
+			route = "Out",
+			inOrder = true,
+			orders = true,
+			orderSeconds = 22,
+			stops = {},
+			cellSize = 0,
+			coverage = 0,
+			reach = 3.2,
+			ahead = 0,
+			maxPerSecond = 1,
+		},
+	},
+} :: JobDef
+for _, car in WorkSites.TRUNK_ORDERS.cars do
+	local stops = Jobs.CarTrunkOrders.steps[1].stops :: { any }
+	table.insert(stops, WorkSites.TRUNK_ORDERS.counter)
+	table.insert(stops, car)
+end
+Jobs.ProduceLotCleanup.outgrownBy = "CarTrunkOrders"
+
+-- I5. The settled list (Config/Calls MOVED_UP): six deliveries open at Level 13 once it's on.
+if Calls.LEVEL_12_SETTLED then
+	for id, level in Calls.MOVED_UP do
+		Jobs[id].unlockLevel = level
+	end
+end
 
 return Jobs

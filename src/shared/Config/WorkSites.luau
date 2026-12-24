@@ -37,7 +37,12 @@ export type Site = {
 	-- (Level 11) Marks where pieces are set out (event setup), on the ground (top `y`): the marker
 	-- goes at their middle.
 	layout: { y: number, marks: { Mark } }?,
-	-- The work area it holds while someone works there (default: the address).
+	-- (Level 12) The yard of a Westbridge home, by its Address: its lot's `FrontLawn` marker is the
+	-- job's site, and its `GardenBed`s are the place `beds` (Config/Jobs `from`). Both come from the
+	-- houses' builder (tools/westbridge-build/Residential.luau).
+	home: string?,
+	beds: string?,
+	-- The work area it holds while someone works there (default: the home, else the address).
 	property: string?,
 }
 
@@ -104,7 +109,50 @@ local function commonsServing(): { y: number, marks: { Mark } }
 	return { y = 0.12, marks = marks }
 end
 
+-- (Level 12) A yard's mowing keeps this far from a pine's trunk: house 2's hangs low over the lawn
+-- (Residential's figure, for the trunk at about (-529, -1123)).
+WorkSites.PINE_CLEAR = 4
+
+-- (Level 12) Mr. Ortiz's Car-Trunk Orders: five customers parked in the west lot, five orders on the
+-- pickup counter. The cars are tools/westbridge-build/Produce.luau's (customerCars), backed in with
+-- their trunks to the walkway: `x`, `z` is each one's LoadAt, `load` its TrunkAt, `name` its CardName.
+-- The boxes are stacked on the counter's west end, clear of the crates (x -520 on) and of where Market
+-- Restock's order stands; the last in the list is taken first.
+WorkSites.TRUNK_ORDERS = {
+	counter = { name = "the order counter", x = -521.5, z = -475.5, y = 0.8 },
+	boxes = {
+		{ -524.2, 4.25, -480.4 },
+		{ -522.5, 4.25, -480.4 },
+		{ -520.8, 4.25, -480.4 },
+		{ -523.35, 5.3, -480.4 },
+		{ -521.65, 5.3, -480.4 },
+	},
+	cars = {
+		{ name = "the blue sedan", x = -554.2, z = -469.5, y = 0.8, load = { -557, 3.2, -469.5 } },
+		{ name = "the green SUV", x = -554.2, z = -478.5, y = 0.8, load = { -557, 3.4, -478.5 } },
+		{ name = "the white sedan", x = -554.2, z = -487.5, y = 0.8, load = { -557, 3.2, -487.5 } },
+		{ name = "the black SUV", x = -554.2, z = -496.5, y = 0.8, load = { -557, 3.4, -496.5 } },
+		{ name = "the red sedan", x = -554.2, z = -505.5, y = 0.8, load = { -557, 3.2, -505.5 } },
+	},
+}
+
 WorkSites.LIST = {
+	-- (Level 12) Mr. Ortiz's trunk orders start at the pickup counter. A work area of its own: the
+	-- hall's deliveries and the west lot's litter don't touch it.
+	{
+		address = "Westbridge Produce",
+		jobId = "CarTrunkOrders",
+		at = { -521.5, 0.8, -475.5 },
+		property = "Westbridge Produce trunk orders",
+	},
+	-- (Level 12, Julie 2026-12-24) The two customers' homes.
+	{ address = "Star Laundry", jobId = "WillowYardOne", home = "1 Willow Crescent", beds = "WillowBedsOne" },
+	{
+		address = "Brightwater Linen",
+		jobId = "WillowYardTwo",
+		home = "2 Willow Crescent",
+		beds = "WillowBedsTwo",
+	},
 	-- (checkpoint 3) Mr. Dawson (Westbridge Travel Center #22): the Gateway corner lawn in three
 	-- steps and the car-exit lawn (lawn top 0.1; Executive Development's audit). The pines, the
 	-- boulders, the price sign's footings and the TRUCKS ENTERING post keep the grass off them. The

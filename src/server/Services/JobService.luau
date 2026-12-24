@@ -137,6 +137,7 @@ type Site = {
 	-- of while it's worked, as if the job were at their property.
 	around: string?,
 	keepOut: { Floors.Area }?, -- a floor: where no dust goes (behind the counter, where the owner works)
+	fixtures: Floors.Fixtures?, -- (Level 12) a restroom's toilets and sinks, to scrub
 	coverage: number?, -- litter (Config/Grounds): how much of the place gets a spot, instead of the step's
 	minSeconds: number?, -- litter (Config/Grounds): the place's own minimum time
 	car: Model?, -- (Level 11) a car washed where it stands, not a lot's "Car" (Config/WorkSites)
@@ -147,6 +148,11 @@ type Site = {
 	-- (Level 12) a layout's middle when the job starts elsewhere (event serving): the guide's place
 	-- once its steps there begin
 	layoutAt: Vector3?,
+	-- (Level 12) a customer's home: its address (shown instead of the customer's business), its lot,
+	-- whose own Lawn alone is mowed, and the way to the back of its beds (their tall flowers)
+	home: string?,
+	lot: Instance?,
+	back: Vector3?,
 	turn: number?, -- (section 3) jobs begun here, for targets that take turns (groups of panes)
 }
 
@@ -185,6 +191,8 @@ type Job = {
 	dirtLead: number?,
 	-- (2026-12-20) a detail: the cars it details (its pay goes by how many, Config/Detailing)
 	carModels: { Model }?,
+	back: Vector3?, -- (Level 12) a home's beds: the way to their back, as a marked bed's
+	waiting: { Model }?, -- (Level 12) trunk orders: the boxes left on the counter
 	extras: { Instance }, -- things set out for the job (the soap bucket), removed when it ends
 	steps: { Steps.Range }, -- which spots belong to each step, and how many each step needs
 	counts: { number }, -- spots cleared in each step (with leftovers tidied away when moving on)
@@ -330,7 +338,9 @@ local function customersFor(base: string): { { npc: NPCs.NPCDef, jobId: string }
 			local def = Jobs[jobId]
 			for _, step in if def then def.steps else {} do
 				local place = step.from
-				if place and FROM_KIND[step.tool] == base and not seen[place] then
+				-- (Level 12) a floor's own place is a floor, whatever's done there (a restroom's paper)
+				local kind = if place and Floors.BY_JOB[place] then "FloorSweeping" else FROM_KIND[step.tool]
+				if place and kind == base and not seen[place] then
 					seen[place] = true
 					fromKind[place] = base
 					table.insert(out, { npc = npc, jobId = place })
@@ -923,6 +933,7 @@ local function addFloorSites(markers: Folder)
 			parts = parts,
 			target = Vector3.zero,
 			floorY = place.y,
+			fixtures = place.fixtures,
 			keepOut = place.keepOut,
 			indoor = true,
 		}
@@ -1266,6 +1277,68 @@ end
 
 -- The cars chosen for a ringing detail, until it starts (JobService.chooseCars).
 local pendingCars: { [Player]: { siteId: string, cars: { Model } } } = {}
+-- (Level 12) A Westbridge home's lot, by its address (the houses' builder: the home's model has
+-- HomeId and Address, its Lot the lawn's marker and the beds).
+local function homeLot(address: string): Instance?
+	local westbridge = Workspace:FindFirstChild("Westbridge")
+	for _, d in if westbridge then westbridge:GetDescendants() else {} do
+		if
+			d:IsA("Model")
+			and d:GetAttribute("HomeId") ~= nil
+			and d:GetAttribute("Address") == address
+			and d:FindFirstChild("Lot")
+		then
+			return d:FindFirstChild("Lot")
+		end
+	end
+	return nil
+end
+
+-- (Level 12) A customer's own yard: the front lawn is the job's site, the front beds the place its
+-- gardening steps are worked at. The site has the marked beds' id, so the flowers they start with
+-- make way when the work begins, and the new ones stay when it's finished.
+local function addYardSite(entry: WorkSites.Site, home: string)
+	local lot = homeLot(home)
+	local lawn = lot and lot:FindFirstChild("FrontLawn")
+	local beds: { BasePart } = {}
+	for _, part in if lot then lot:GetChildren() else {} do
+		if part:IsA("BasePart") and part.Name == "GardenBed" then
+			table.insert(beds, part)
+		end
+	end
+	if not (lot and lawn and lawn:IsA("BasePart")) or #beds == 0 then
+		warn(`[JobService] {entry.jobId}: {home} has no front lawn or beds yet`)
+		return
+	end
+	local property = entry.property or home
+	local id = `{home}:Gardening`
+	sites[id] = {
+		id = id,
+		jobType = entry.jobId,
+		address = entry.address,
+		property = property,
+		parts = { lawn },
+		target = Vector3.zero,
+		home = home,
+		lot = lot,
+		back = -beds[1].CFrame.LookVector, -- (its front faces the street, however the house is turned)
+	}
+	siteByAddress[`{entry.address}|{entry.jobId}`] = id
+	if entry.beds then
+		local bedsId = `{home}:{entry.beds}`
+		sites[bedsId] = {
+			id = bedsId,
+			jobType = entry.beds,
+			address = entry.address,
+			property = property,
+			parts = beds,
+			target = Vector3.zero,
+			home = home,
+		}
+		siteByAddress[`{entry.address}|{entry.beds}`] = bedsId
+	end
+end
+
 local function addWorkSites(markers: Folder)
 	for _, entry in WorkSites.LIST do
 		local key = `{entry.address}|{entry.jobId}`
@@ -1274,6 +1347,10 @@ local function addWorkSites(markers: Folder)
 			wanted = wanted or (npc.address == entry.address and table.find(npc.jobs, entry.jobId) ~= nil)
 		end
 		if siteByAddress[key] or not wanted or not Jobs[entry.jobId] then
+			continue
+		end
+		if entry.home then
+			addYardSite(entry, entry.home)
 			continue
 		end
 		local car = if entry.car then workCar(entry.car) else nil
@@ -1973,9 +2050,9 @@ local function hasArrived(player: Player, site: Site): boolean
 	end
 	for _, p in site.parts do
 		local half = p.Size / 2
-		local c = p.Position
-		local d =
-			Geometry.distanceToRect(pos.X, pos.Z, c.X - half.X, c.Z - half.Z, c.X + half.X, c.Z + half.Z)
+		-- (Level 12) in the part's own frame: a home's lawn is turned with its house
+		local at = p.CFrame:PointToObjectSpace(Vector3.new(pos.X, p.Position.Y, pos.Z))
+		local d = Geometry.distanceToRect(at.X, at.Z, -half.X, -half.Z, half.X, half.Z)
 		-- (in an apartment: in the living room itself, not the hall outside its wall; (Level 11, L6)
 		-- a floor to sweep: on the floor, so the guide carries the player in through the door)
 		if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then
@@ -2158,6 +2235,41 @@ local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 	return spots
 end
 
+-- (Level 12) A home's mowing: only where the lot's own Lawn is what a player stands on. The marker
+-- runs over the sidewalk to the street, and the asphalt's top is only 0.05 above it. And nothing
+-- close round a pine's trunk, whose branches hang low.
+local function onOwnLawn(lot: Instance, spots: { Vector3 }): { Vector3 }
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local ignore: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local pines = {}
+	for _, tree in lot:GetChildren() do
+		if tree:IsA("Model") and string.find(tree.Name, "Pine", 1, true) then
+			table.insert(pines, tree:GetPivot().Position)
+		end
+	end
+	local out = {}
+	for _, spot in spots do
+		local hit = Workspace:Raycast(spot + Vector3.new(0, 1.5, 0), Vector3.new(0, -3, 0), params)
+		local grass = hit ~= nil and hit.Instance.Name == "Lawn" and hit.Instance:IsDescendantOf(lot)
+		for _, pine in pines do
+			local away = Vector3.new(spot.X - pine.X, 0, spot.Z - pine.Z).Magnitude
+			grass = grass and away >= WorkSites.PINE_CLEAR
+		end
+		if grass then
+			table.insert(out, spot)
+		end
+	end
+	return out
+end
+
 -- The car parked at a car-wash site (PropService puts it in the lot when the server starts).
 local function carAt(site: Site): Model?
 	if site.car then
@@ -2294,6 +2406,159 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 		table.insert(faces, normals[index])
 	end
 	return spots, faces
+end
+
+-- (Level 12) Scrubbing a restroom's toilets and sinks (Config/Floors `fixtures`): spots over what a
+-- player sees standing in front of each one, its top and its front, fixture by fixture. Like the
+-- library's cars, a model that takes no queries takes them while the rays are cast.
+local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { Vector3 })
+	local place = site.fixtures
+	local under = if place then findPath(place.under) else nil
+	local found: { { model: Model, from: number, x: number } } = {}
+	for _, model in if under then under:GetDescendants() else {} do
+		local from = (place :: Floors.Fixtures).names[model.Name]
+		if from and model:IsA("Model") then
+			table.insert(found, { model = model, from = from, x = model:GetPivot().Position.X })
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.x < b.x
+	end)
+	local spots, faces = {}, {}
+	local gap = work.cellSize
+	for _, fixture in found do
+		local cf, size = fixture.model:GetBoundingBox() -- its front is -Z (Hospitality.prop)
+		local body, queried = {}, {}
+		for _, p in fixture.model:GetDescendants() do
+			if p:IsA("BasePart") and p.Transparency < 0.99 then
+				table.insert(body, p)
+				if not p.CanQuery then
+					p.CanQuery = true
+					table.insert(queried, p)
+				end
+			end
+		end
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = body
+		local first = #spots + 1
+		local function cast(from: Vector3, direction: Vector3)
+			local hit =
+				Workspace:Raycast((cf * CFrame.new(from)).Position, cf:VectorToWorldSpace(direction), params)
+			for i = first, if hit then #spots else 0 do
+				if (spots[i] - (hit :: RaycastResult).Position).Magnitude < gap * 0.6 then
+					return -- a top ray and a front ray that land together on a curved edge
+				end
+			end
+			if hit and hit.Normal.Y > -0.3 then
+				table.insert(spots, hit.Position)
+				table.insert(faces, hit.Normal)
+			end
+		end
+		local hy, hz = size.Y / 2, size.Z / 2
+		local cols, rows = Grid.layout(size.X, size.Z, gap)
+		for row = 1, rows do
+			for col = 1, cols do
+				local x, z = Grid.cellOffset(col, row, cols, rows, size.X, size.Z)
+				cast(Vector3.new(x, hy + 1, z), Vector3.new(0, -(size.Y + 1), 0))
+			end
+		end
+		local tall = size.Y * (1 - fixture.from)
+		local across, up = Grid.layout(size.X, tall, gap)
+		for row = 1, up do
+			for col = 1, across do
+				local x, y = Grid.cellOffset(col, row, across, up, size.X, tall)
+				cast(Vector3.new(x, hy - tall / 2 + y, -hz - 1), Vector3.new(0, 0, size.Z + 1))
+			end
+		end
+		for _, p in queried do
+			p.CanQuery = false
+		end
+	end
+	if #spots == 0 then
+		warn(`[JobService] no toilets or sinks to scrub at {site.address}`)
+	end
+	return spots, faces
+end
+
+-- (Level 12) A yellow "Wet floor" sign, two panels leaning on each other, where the job's floor says
+-- (Config/Floors `sign`), until the job ends.
+local function setOutSign(job: Job, sign: { number }, floorY: number)
+	local model = Instance.new("Model")
+	model.Name = "WetFloorSign"
+	local at = CFrame.new(sign[1], floorY, sign[2]) * CFrame.Angles(0, -math.rad(sign[3]), 0)
+	for _, side in { 0, math.pi } do
+		local panel = Instance.new("Part")
+		panel.Name = "Panel"
+		panel.Anchored = true
+		panel.CanCollide = false
+		panel.CanQuery = false
+		panel.CanTouch = false
+		panel.Size = Vector3.new(1, 2.1, 0.06)
+		panel.Color = Color3.fromRGB(246, 201, 20)
+		panel.Material = Enum.Material.SmoothPlastic
+		-- its foot forward, its top on the other panel's
+		panel.CFrame = at
+			* CFrame.Angles(0, side, 0)
+			* CFrame.new(0, 1.03, -0.21)
+			* CFrame.Angles(math.rad(11), 0, 0)
+		panel.Parent = model
+		local face = Instance.new("SurfaceGui")
+		face.Face = Enum.NormalId.Front
+		face.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		face.PixelsPerStud = 60
+		face.LightInfluence = 1
+		face.Parent = panel
+		for _, row in { { "CAUTION", 0.14, 0.32 }, { "WET", 0.4, 0.62 }, { "FLOOR", 0.62, 0.84 } } do
+			local words = Instance.new("TextLabel")
+			words.BackgroundTransparency = 1
+			words.Position = UDim2.fromScale(0.1, row[2] :: number)
+			words.Size = UDim2.fromScale(0.8, (row[3] :: number) - (row[2] :: number))
+			words.FontFace = Font.fromEnum(Enum.Font.GothamBold)
+			words.TextScaled = true
+			words.TextColor3 = Color3.fromRGB(28, 28, 28)
+			words.Text = row[1] :: string
+			words.Parent = face
+		end
+	end
+	model.Parent = Workspace
+	table.insert(job.extras, model)
+end
+
+-- (Level 12) Trunk orders: the boxes waiting on the pickup counter from the accept on
+-- (Config/WorkSites TRUNK_ORDERS), the same boxes Market Restock's order is.
+local function setOutTrunkOrders(player: Player, job: Job)
+	local order = Groceries.ORDERS.MarketRestock
+	job.waiting = {}
+	for _, at in WorkSites.TRUNK_ORDERS.boxes do
+		local box = PropService.build(order.carry, CFrame.new(at[1], at[2], at[3]), order.scale, nil)
+		if box and jobs[player] == job and job.phase == "Travel" then
+			box.Name = "TrunkOrder"
+			box:PivotTo(box:GetPivot() + Vector3.new(0, box:GetExtentsSize().Y / 2, 0))
+			box.Parent = Workspace
+			table.insert(job.extras, box)
+			table.insert(job.waiting :: { Model }, box)
+		elseif box then
+			box:Destroy()
+		end
+	end
+end
+
+-- (Level 12) Trunk orders, after a stop: at the counter the next box comes into the player's hands,
+-- at a car their hands are empty again (each screen shows the box go into the trunk).
+local function carryNext(player: Player, job: Job)
+	local step = Jobs[job.jobId].steps[1]
+	if not step.orders then
+		return
+	elseif job.counts[1] % 2 == 1 then
+		local taken = job.waiting and table.remove(job.waiting)
+		if taken then
+			taken:Destroy()
+		end
+		EquipmentService.give(player, "Box", 0, "MarketRestock")
+	else
+		EquipmentService.give(player, step.tool, 0)
+	end
 end
 
 -- A soap bucket set down on the driveway beside the car (gone when the job ends).
@@ -2716,6 +2981,7 @@ local function startWork(job: Job, site: Site)
 			end
 		end
 	end
+	job.back = site.back
 	job.startedAt = os.clock()
 	job.stepStartedAt = os.clock()
 	job.spots, job.normals, job.steps, job.counts = {}, {}, {}, {}
@@ -2799,7 +3065,18 @@ local function startWork(job: Job, site: Site)
 		-- (Level 12) the job's own stops (event serving's trays, to the event)
 		local own = {}
 		for _, stop in def.steps[1].stops do
-			table.insert(own, { name = stop.name, x = stop.x, z = stop.z, y = stop.y } :: any)
+			table.insert(
+				own,
+				{ name = stop.name, x = stop.x, z = stop.z, y = stop.y, load = stop.load } :: any
+			)
+		end
+		if def.steps[1].orders then
+			-- (trunk orders) the cars in a new order each time, each after its stop at the counter
+			for k = #own // 2, 2, -1 do
+				local other = random:NextInteger(1, k)
+				own[k * 2], own[other * 2] = own[other * 2], own[k * 2]
+			end
+			job.targetSeconds = (def.steps[1].orderSeconds or 25) * (#own // 2)
 		end
 		legs = { [def.steps[1].route or "Out"] = own }
 		job.stopNames = {}
@@ -2889,6 +3166,8 @@ local function startWork(job: Job, site: Site)
 		elseif step.surface == "Furniture" then
 			positions = layoutFurnitureSpots(at, step)
 			faces = table.create(#positions, Vector3.yAxis)
+		elseif step.surface == "Fixture" then
+			positions, faces = layoutFixtureSpots(at, step)
 		elseif step.surface == "Yard" or step.surface == "Room" or step.surface == "Paving" then
 			-- on the ground (a room: on the floor), not under what stands there
 			positions = layoutYardSpots(at, step)
@@ -2912,8 +3191,17 @@ local function startWork(job: Job, site: Site)
 				names[#job.spots + #positions] = stop.name
 			end
 			faces = table.create(#positions, Vector3.yAxis)
+			for k, stop in stops or {} do
+				local load = (stop :: any).load -- (trunk orders) the way from the stop to the trunk
+				if load then
+					faces[k] = Vector3.new(load[1], load[2], load[3]) - positions[k]
+				end
+			end
 		else
 			positions = layoutSpots(at, step)
+			if at.lot then
+				positions = onOwnLawn(at.lot, positions)
+			end
 			faces = table.create(#positions, Vector3.yAxis)
 		end
 		local first = #job.spots + 1
@@ -2957,6 +3245,10 @@ local function startWork(job: Job, site: Site)
 	job.step = Steps.current(job.steps, job.counts)
 	if def.steps[1] and def.steps[1].surface == "Car" then
 		setOutBucket(job, site)
+	end
+	local floor = Floors.BY_JOB[job.jobId]
+	if floor and floor.sign then
+		setOutSign(job, floor.sign, floor.y) -- (Level 12) the truck stop's "Wet floor"
 	end
 	-- (Level 12) a tear-down: every piece stands on its mark from the start (serving's plates go
 	-- down in a step of their own, and its last step takes them away)
@@ -3062,7 +3354,11 @@ local function farDirt(player: Player, job: Job): number?
 	local range = job.steps[job.step]
 	-- (2026-12-20) and a detail's next car, once the cars near the player are done
 	local detail = job.carModels ~= nil and #job.carModels > 1
-	if job.phase ~= "Working" or not site or not (site.indoor or detail) or not range then
+	-- (Level 12) and glass washed as a later step (an inside job's windows, outside the building):
+	-- from the far side of its wall it counts as far, however close
+	local stepDef = Jobs[job.jobId].steps[job.step]
+	local glass = stepDef ~= nil and stepDef.surface == "Window" and stepDef.from ~= nil
+	if job.phase ~= "Working" or not site or not (site.indoor or detail or glass) or not range then
 		return nil
 	end
 	local character = player.Character
@@ -3076,6 +3372,9 @@ local function farDirt(player: Player, job: Job): number?
 		if not job.cleared[i] then
 			local spot = job.spots[i]
 			local distance = Vector3.new(spot.X - at.X, 0, spot.Z - at.Z).Magnitude
+			if glass and job.normals[i] and (at - spot):Dot(job.normals[i]) <= 0 then
+				distance += DIRT_FAR
+			end
 			if distance < bestDistance then
 				best, bestDistance = i, distance
 			end
@@ -3179,10 +3478,11 @@ local function send(player: Player, message: string?)
 			callId = job.callId,
 			npcId = job.npcId,
 			jobId = job.jobId,
-			address = site.address,
+			address = site.home or site.address, -- (Level 12) a customer's own home
 			target = if stop
 				then job.spots[stop]
 				elseif missed then standingPlace(job, missed)
+				elseif dirt and stepDef and stepDef.surface == "Window" then standingPlace(job, dirt)
 				elseif dirt then job.spots[dirt]
 				elseif
 					job.phase == "Working"
@@ -3202,6 +3502,9 @@ local function send(player: Player, message: string?)
 				then job.stopNames[stop]
 				elseif missed then "Dirty glass"
 				elseif dirt and job.carModels then "Next car"
+				elseif dirt and stepDef and stepDef.surface == "Window" then "Dirty glass"
+				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
+				elseif dirt and stepDef and stepDef.litter then "Restroom"
 				elseif dirt then "Dusty floor"
 				else pickupName,
 			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and
@@ -3278,7 +3581,7 @@ local function workInfo(job: Job)
 		pickups = if job.pickupAt then pickupList(job) else nil,
 		-- Each step's tool values (Util/Gear), so screens clear what the server will accept.
 		tools = job.gear.steps,
-		back = nil :: Vector3?, -- only a marked bed's flowers (plantGardens)
+		back = job.back, -- only a home's beds (a yard job, and plantGardens)
 	}
 end
 
@@ -3714,7 +4017,7 @@ function JobService.isRidden(job: Job): boolean
 	end
 	local def = Jobs[job.jobId]
 	local step = def and def.steps[job.step or 1]
-	return step ~= nil and step.stops ~= nil
+	return step ~= nil and step.stops ~= nil and not step.orders -- (trunk orders: all on foot)
 end
 
 -- The player accepted a call: the job starts with the walk there. The site must already be
@@ -3800,6 +4103,9 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 	end
 	if Jobs[call.jobId].pickupName then
 		task.spawn(setOutOrder, player, jobs[player])
+	end
+	if def.steps[1] and def.steps[1].orders then
+		task.spawn(setOutTrunkOrders, player, jobs[player])
 	end
 	send(player)
 end
@@ -4141,6 +4447,7 @@ local function clearSpots(player: Player, indices: unknown)
 					else job.dropOff
 			end
 			advance(player, job, accepted)
+			carryNext(player, job)
 		else
 			table.insert(refused, index)
 		end
@@ -4289,7 +4596,8 @@ end
 -- (Julie, 2026-12-24: Maplewood's beds at the Westbridge houses, planted from the start) So do the beds
 -- in Westbridge marked StartsPlanted = "Gardening" with their Address and SitePart (Residential's
 -- SH.BEDS). They have no JobType, so they are never a job site: Maplewood's garden calls can't go
--- there. A Westbridge garden job at the same beds later takes over their id, as Maplewood's does.
+-- there. (Level 12) A customer's yard job there has their id (addYardSite): they start in flower all
+-- the same, make way when it begins, and its own flowers stay.
 local function markedBeds(): { [string]: Site }
 	local beds: { [string]: Site } = {}
 	local westbridge = Workspace:FindFirstChild("Westbridge")
@@ -4326,7 +4634,9 @@ local function plantGardens()
 	local gear = Gear.tune(Jobs.Gardening, {})
 	local beds = markedBeds()
 	for id, site in sites do
-		beds[id] = site
+		if site.jobType == "Gardening" then
+			beds[id] = site
+		end
 	end
 	for id, site in beds do
 		if site.jobType ~= "Gardening" or kept[id] then
@@ -4336,7 +4646,7 @@ local function plantGardens()
 			callId = "",
 			npcId = "",
 			jobId = "Gardening",
-			siteId = id,
+			siteId = if sites[id] == site then id else "", -- (a marked bed: laid out on its own parts)
 			phase = "Travel",
 			acceptedAt = 0,
 			spots = {},
@@ -4353,11 +4663,12 @@ local function plantGardens()
 		} :: any
 		startWork(job, site)
 		local done = workInfo(job)
+		done.siteId = id
 		done.cleared = {}
 		for index in job.spots do
 			table.insert(done.cleared, index)
 		end
-		if not sites[id] then
+		if sites[id] ~= site then
 			-- (Residential) a marked bed's front faces the street, whichever way its house is turned:
 			-- the tall flowers go along its back edge, by the porch (WorkController's backRow)
 			done.back = -site.parts[1].CFrame.LookVector

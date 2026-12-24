@@ -50,6 +50,14 @@ local TOOLS: { [string]: Motion } = {
 	},
 	-- Scrubbing in small circles.
 	Sponge = { hand = { 0.55, 0.1, -1.75 }, wave = "Circle", size = 0.3, rate = 1.3, turn = 70 },
+	-- (Level 12) The same, reaching down to a toilet's bowl or a sink.
+	ScrubSponge = {
+		hand = { 0.5, -0.95, -1.7 },
+		wave = "Circle",
+		size = 0.28,
+		rate = 1.5,
+		turn = 60,
+	},
 	-- Wiping side to side.
 	Cloth = { hand = { 0.45, 0.2, -1.75 }, wave = "Wipe", size = 0.45, rate = 1, turn = 70 },
 	-- Aiming the spray back and forth.

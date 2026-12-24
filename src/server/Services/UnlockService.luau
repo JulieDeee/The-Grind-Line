@@ -150,6 +150,9 @@ local function cardFor(player: Player, pending: any)
 		end
 	end
 	local nextLevel, nextEntry = Unlocks.nextAfter(entries, pending.To)
+	if nextLevel and nextLevel > Levels.MAX_LEVEL then
+		nextLevel, nextEntry = nil, nil -- (Level 12) work waiting for a level that isn't open yet
+	end
 	local milestoneId = Unlocks.milestoneOf(list)
 	local milestone = if milestoneId then ProfessionalService.cardFor(player, milestoneId) else nil
 	return {

@@ -113,6 +113,21 @@ Calls.RETIRED_FROM = {
 	SpaPayLaneWash = 12, -- Mr. Delgado: Vacuum Bays Wash stays
 } :: { [string]: number }
 
+-- (Julie, 2026-12-24: "stay at 5 and retire the two you mention"; docs/gameplay/
+-- LEVEL_12_COMBINED_JOBS_PLAN.md section 4) Level 12's eight new jobs bring its list to 72, so six
+-- deliveries first open at Level 13 instead, and each of their customers keeps other work. (The two
+-- that stop are `outgrownBy` their bigger job in Config/Jobs, so each stays until that one rings.)
+-- LEVEL_12_SETTLED is turned on in the same save that turns the eight on, never before.
+Calls.LEVEL_12_SETTLED = false
+Calls.MOVED_UP = {
+	KitchenSupply = 13, -- Mrs. Becker: her Dry Goods Run stays
+	LinenDelivery = 13, -- Ms. Vasquez: her Linen Round goes to Town Hall too
+	GarmentCollection = 13, -- Mrs. Chen: her Laundry Collection stops at Threads too
+	ParcelRound = 13, -- Mr. Hayes: his Shop Parcels and two longer parcel rounds stay
+	ProduceRound = 13, -- Mr. Ortiz: his Market Restock stays
+	HartwellRestock = 13, -- Mr. Sawyer: his only delivery
+} :: { [string]: number }
+
 -- True if this job no longer rings at this level (Calls.RETIRED_FROM).
 function Calls.retired(jobId: string, level: number): boolean
 	local from = Calls.RETIRED_FROM[jobId]

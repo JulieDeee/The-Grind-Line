@@ -82,6 +82,7 @@ local SHOWN_FROM_START = {
 	Weed = true,
 	Leaves = true,
 	Mud = true,
+	Scrub = true,
 	Grime = true,
 	Blow = true,
 	Trash = true,
@@ -845,6 +846,33 @@ local function leaveBag(w: Work, index: number)
 	end)
 end
 
+-- (Level 12) An order loaded into a parked car: the box goes from the worker's hands into the trunk
+-- (the stop's `normal` is the way there) and is gone. The counter's stops, every other one, are
+-- pickups: nothing to show.
+local function loadTrunk(w: Work, index: number)
+	local range = w.ranges[w.stepOf[index]]
+	local template = meshTemplate(Groceries.ORDERS.MarketRestock.carry)
+	if w.owner == 0 or w.loading or not range or not template or (index - range.first) % 2 == 0 then
+		return
+	end
+	local spot, way = w.spots[index], w.normals[index]
+	local out = Vector3.new(way.X, 0, way.Z).Unit
+	local box = template:Clone()
+	box.Anchored = true
+	box.CanCollide = false
+	box.CanQuery = false
+	box.CanTouch = false
+	box.Size *= Groceries.ORDERS.MarketRestock.scale
+	box.CFrame = CFrame.lookAlong(spot + out * 1.2 + Vector3.new(0, 3, 0), out)
+	box.Parent = Workspace
+	TweenService:Create(box, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Position = spot + way }):Play()
+	task.delay(0.35, function()
+		TweenService:Create(box, TweenInfo.new(0.35), { Transparency = 1 }):Play()
+		task.wait(0.4)
+		box:Destroy()
+	end)
+end
+
 local function sharedSpot(w: Work, index: number): number?
 	local s = w.stepOf[index]
 	local from = w.def.steps[s].sameSpotsAs
@@ -1000,7 +1028,61 @@ local function makeDust(w: Work, index: number, image: string, spread: number, t
 	return holder
 end
 
+-- (Level 12) Toilet paper on a restroom floor: a crumpled ball, a strip of sheets lying in a loose
+-- curve, or a roll on its side with a tail.
+local PAPER = Color3.fromRGB(245, 244, 240)
+local function makePaper(w: Work, index: number): Instance
+	local paper = Instance.new("Model")
+	paper.Name = "ToiletPaper"
+	local at = CFrame.new(w.spots[index]) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	local look = index % 3
+	if look == 0 and meshAt(paper, "PaperBall", random:NextNumber(0.4, 0.55), at) then
+		paper.Parent = w.folder
+		return paper
+	end
+	local sheets = at
+	if look == 1 then
+		local roll = part(
+			paper,
+			Vector3.new(0.36, 0.44, 0.44),
+			at * CFrame.new(0, 0.22, 0),
+			PAPER,
+			Enum.Material.Fabric
+		)
+		roll.Shape = Enum.PartType.Cylinder
+		for _, side in { -1, 1 } do
+			local core = part(
+				paper,
+				Vector3.new(0.01, 0.15, 0.15),
+				at * CFrame.new(side * 0.181, 0.22, 0),
+				Color3.fromRGB(150, 118, 84)
+			)
+			core.Shape = Enum.PartType.Cylinder
+		end
+		sheets = at * CFrame.new(0, 0, -0.1)
+	end
+	-- each sheet turns a little from the last, and lifts at its edge
+	for k = 1, if look == 1 then 3 else random:NextInteger(4, 6) do
+		sheets *= CFrame.new(0, 0, -0.17) * CFrame.Angles(0, math.rad(random:NextNumber(-22, 22)), 0)
+		part(
+			paper,
+			Vector3.new(0.36, 0.012, 0.36),
+			sheets
+				* CFrame.new(0, 0.012 + 0.004 * k, 0)
+				* CFrame.Angles(math.rad(random:NextNumber(-3, 3)), 0, math.rad(random:NextNumber(-4, 4))),
+			PAPER,
+			Enum.Material.Fabric
+		)
+		sheets *= CFrame.new(0, 0, -0.17)
+	end
+	paper.Parent = w.folder
+	return paper
+end
+
 local function makeTrash(w: Work, index: number): Instance
+	if w.def.steps[w.stepOf[index]].litter == "ToiletPaper" then
+		return makePaper(w, index)
+	end
 	local pick = TRASH[(index % #TRASH) + 1]
 	local scale = w.def.steps[w.stepOf[index]].itemScale or 1
 	local at = CFrame.new(w.spots[index]) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
@@ -1020,7 +1102,21 @@ end
 -- Picked up: the piece of trash flies into the worker's bag (or just goes, if they have none).
 local function intoBag(w: Work, visual: Instance)
 	local bag = equipmentPart(w.owner, "Bag")
-	if not (bag and visual:IsA("BasePart")) then
+	if bag and visual:IsA("Model") then
+		-- (Level 12) toilet paper: a few pieces, kept together
+		local from = visual:GetPivot()
+		animate(0.35, Enum.EasingStyle.Quad, function(t)
+			if visual.Parent then
+				local lift = Vector3.new(0, 0.6 * t + math.sin(t * math.pi) * 1.2, 0)
+				visual:ScaleTo(1 - t * 0.7)
+				visual:PivotTo(from.Rotation + from.Position:Lerp(bag.Position, t) + lift)
+			end
+		end)
+		task.delay(0.36, function()
+			visual:Destroy()
+		end)
+		return
+	elseif not (bag and visual:IsA("BasePart")) then
 		visual:Destroy()
 		return
 	end
@@ -1174,6 +1270,9 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeDust(w, index, Images.SurfaceDust, 1.6)
 	elseif kind == "Stain" then
 		return makeDust(w, index, Images.DriveGrime, 2.1)
+	elseif kind == "Scrub" then
+		-- (Level 12) brown-grey grime, small enough to sit on a toilet's curves
+		return makeDust(w, index, Images.DriveGrime, 0.95, Color3.fromRGB(128, 112, 88))
 	elseif kind == "Paint" then
 		paintBoard(w, index, false, 0)
 		return nil
@@ -1225,7 +1324,9 @@ local function showCleared(w: Work, index: number)
 	local kind = kindOf(w, index)
 	local visual = w.visuals[index]
 	local spot = w.spots[index]
-	if kind == "Drop" then
+	if kind == "Drop" and w.def.steps[w.stepOf[index]].orders then
+		loadTrunk(w, index)
+	elseif kind == "Drop" then
 		-- Delivered: the bag is left on the doorstep for a while (everyone sees it). (A route's
 		-- counter stop is a pickup: nothing is left there.)
 		if not (w.pickups and w.pickups[index]) then
@@ -1287,6 +1388,26 @@ local function showCleared(w: Work, index: number)
 		TweenService:Create(foam, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = full }):Play()
 		w.visuals[index] = foam
 		emit(w.owner, "Sponge", "Suds", 6)
+	elseif kind == "Scrub" then
+		-- (Level 12) Scrubbed: the grime goes under a dab of suds, which is wiped off with it.
+		w.visuals[index] = nil
+		if visual then
+			fadePatch(visual, 0.35)
+		end
+		if w.owner ~= 0 and not w.loading then
+			local foam = makeFoam(w, index)
+			local full = foam.Size * 0.45
+			foam.Size = full * 0.2
+			TweenService:Create(foam, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = full }):Play()
+			task.delay(0.7, function()
+				fadeAway(foam, -0.1, 0.4)
+			end)
+			emit(w.owner, "Sponge", "Suds", 5)
+			stroke(w, index, Sounds.Brush, 0.12)
+			if index % 4 == 0 then
+				burst(w, index, "Sparkle")
+			end
+		end
 	elseif kind == "Rinse" then
 		-- Rinsed: the suds wash away, leaving wet, shiny paint to polish.
 		local at = sharedSpot(w, index)
@@ -1581,6 +1702,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 					or step.surface == "Window"
 					or step.surface == "Room"
 					or step.surface == "Furniture"
+					or step.surface == "Fixture"
 					or step.surface == "Fence"
 					or step.surface == "Layout"
 				then spot
@@ -1770,6 +1892,8 @@ function WorkController.Start()
 				below, above = 1.5, 7
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
+			elseif step.surface == "Fixture" then
+				below, above = 1, 6 -- (Level 12) a toilet from the floor up, a sink's top
 			elseif step.putAway then
 				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
 			end

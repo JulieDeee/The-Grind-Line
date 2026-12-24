@@ -835,6 +835,7 @@ local NPCs: { [string]: NPCDef } = {
 			"ProduceRound", -- (Level 12, Julie's decision 6)
 			"ProduceApronWashNorth", -- (the last 14 of Level 11)
 			"ProduceApronWashSouth",
+			"CarTrunkOrders", -- (Level 12, Julie 2026-12-24)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -880,6 +881,10 @@ local NPCs: { [string]: NPCDef } = {
 				"The north half of the dock apron is slick with crate water and diesel.",
 			},
 			ProduceApronWashSouth = { "The dock apron's south half is stained from the reefer trucks." },
+			CarTrunkOrders = {
+				"Five customers are parked in our west lot, and their orders are packed at the counter.",
+				"The west lot is full of customers waiting for their boxes. Each order goes in its own car.",
+			},
 		},
 	},
 	Becker = {
@@ -957,7 +962,11 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "The Copper Spoon, Commerce Park",
 		personality = "Head chef at The Copper Spoon; warm, particular about presentation, always busy.",
-		jobs = { "CateringDrop", "EventServing" }, -- (EventServing: Level 12, Julie 2026-12-21)
+		jobs = {
+			"CateringDrop",
+			"EventServing", -- (Level 12, Julie 2026-12-21)
+			"CopperSpoonSweep", -- (Level 12's inside jobs, 2026-12-24)
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -966,7 +975,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Hi, this is Ms. Moretti at The Copper Spoon. I need help with {work}. {need}",
 			},
 			returning = {
-				"Ms. Moretti again! {last} arrived looking perfect. {need}",
+				"Ms. Moretti again! I was delighted with {last}. {need}",
 				"It's me again. After {last}, you're the only one I trust around my kitchen. {need}",
 			},
 			regular = {
@@ -981,6 +990,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			EventServing = {
 				"There's a reception on the Commons. The trays are at our kitchen door, and every table needs plates.",
+			},
+			CopperSpoonSweep = {
+				"The kitchen floor is covered in flour and peelings, and the windows are steamed and streaky.",
 			},
 		},
 	},
@@ -1054,7 +1066,12 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Star Laundry, Commerce Park",
 		personality = "Manager at Star Laundry; calm and precise, nothing leaves the plant creased.",
-		jobs = { "GarmentCollection", "CollectionRoute" }, -- (CollectionRoute: Level 12, Julie 2026-12-21)
+		jobs = {
+			"GarmentCollection",
+			"CollectionRoute", -- (Level 12, Julie 2026-12-21)
+			"StarLaundrySweep", -- (Level 12's inside jobs, 2026-12-24)
+			"WillowYardOne", -- (Julie, 2026-12-24: "Yes, use them") Mrs. Chen's own home
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1063,7 +1080,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Mrs. Chen, Star Laundry. I have {work} for you. {need}",
 			},
 			returning = {
-				"Mrs. Chen again. {last} came in without a crease. {need}",
+				"Mrs. Chen again. I was very pleased with {last}. {need}",
 				"Hello again. You handled {last} with care. {need}",
 			},
 			regular = {
@@ -1078,6 +1095,12 @@ local NPCs: { [string]: NPCDef } = {
 			CollectionRoute = {
 				"Threads, the Community Center and Brightwater Linen each have a bag for us. Please collect them all.",
 			},
+			StarLaundrySweep = {
+				"The plant floor is covered in lint, and the windows are cloudy from the steam.",
+			},
+			WillowYardOne = {
+				"This one is at my own home. The front lawn has grown out, and the flower beds are full of weeds.",
+			},
 		},
 	},
 	Vasquez = { -- (was Ms. Sullivan until 2026-12-19: one of Julie's existing characters)
@@ -1090,7 +1113,12 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Brightwater Linen, Commerce Park",
 		personality = "Dispatch lead at Brightwater Linen; friendly and quick, always on the move.",
-		jobs = { "LinenDelivery", "LinenRound" }, -- (LinenRound: Level 12, Julie's decision 6)
+		jobs = {
+			"LinenDelivery",
+			"LinenRound", -- (Level 12, Julie's decision 6)
+			"BrightwaterSweep", -- (Level 12's inside jobs, 2026-12-24)
+			"WillowYardTwo", -- (Julie, 2026-12-24: "Yes, use them") Ms. Vasquez's own home
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1099,7 +1127,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Hey there, Ms. Vasquez from Brightwater Linen! We need help with {work}. {need}",
 			},
 			returning = {
-				"Ms. Vasquez again! {last} got there in no time. {need}",
+				"Ms. Vasquez again! You were so quick with {last}. {need}",
 				"Hi again! After {last}, you're officially on my dispatch board. {need}",
 			},
 			regular = {
@@ -1115,6 +1143,12 @@ local NPCs: { [string]: NPCDef } = {
 			LinenRound = {
 				"Three linen orders are bagged at our counter: The Copper Spoon, Town Hall and the Community Center.",
 			},
+			BrightwaterSweep = {
+				"There's lint all down the rack aisles, and you can hardly see through the front windows.",
+			},
+			WillowYardTwo = {
+				"I'm never home long enough to look after my yard! The lawn needs mowing, and the front beds need new flowers.",
+			},
 		},
 	},
 	Parker = {
@@ -1127,7 +1161,11 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Lakeside Event Rentals, Commerce Park",
 		personality = "Event planner at Lakeside Event Rentals; cheerful and energetic, full of ideas.",
-		jobs = { "EventSetup", "EventTearDown" }, -- (EventTearDown: Level 12, Julie's decision 6)
+		jobs = {
+			"EventSetup",
+			"EventTearDown", -- (Level 12, Julie's decision 6)
+			"LakesideSweep", -- (Level 12's inside jobs, 2026-12-24)
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1150,6 +1188,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			EventTearDown = {
 				"The event on the Commons is over. Every chair and table needs folding and stacking.",
+			},
+			LakesideSweep = {
+				"We're loading for a big party, and the warehouse floor and the showroom windows are a mess!",
 			},
 		},
 	},
@@ -1287,6 +1328,7 @@ local NPCs: { [string]: NPCDef } = {
 			"DieselLaneWashD2",
 			"TruckParkingCleanupA",
 			"TruckParkingCleanupB",
+			"TruckStopCleaning", -- (Level 12, Julie 2026-12-24)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1321,6 +1363,10 @@ local NPCs: { [string]: NPCDef } = {
 			DieselLaneWashD2 = { "Diesel lane D2 is slick with spilled fuel. The other lane stays open." },
 			TruckParkingCleanupA = { "The truck parking's west bays are littered with cups and wrappers." },
 			TruckParkingCleanupB = { "Drivers have left litter all over the truck parking's east bays." },
+			TruckStopCleaning = {
+				"There's toilet paper all over both restrooms and the sinks are filthy. The store and the lounge need a sweep too.",
+				"A bus came through this morning, and you should see the restrooms. The store floor's no better.",
+			},
 		},
 	},
 	Delgado = {

@@ -219,7 +219,7 @@ local function draw(body: Instance)
 				body,
 				nextOrder(),
 				`{activeJob.displayName}  ·  {Format.cash(basePay(active))}`,
-				`{activeNpc.displayName} is expecting you at {activeNpc.place}.`
+				`{activeNpc.displayName} is expecting you at {activeJob.place or activeNpc.place}.`
 			)
 		end
 	end

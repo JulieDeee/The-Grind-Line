@@ -144,10 +144,25 @@ Items.SHOP_CATEGORIES = {
 	{ id = "Furniture", name = "Home & Furnishings" }, -- (P12.2) "Home" is the app
 } :: { { id: Category, name: string } }
 
-local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
+local GARDEN_JOBS = {
+	"Gardening",
+	"GroundsGardening",
+	"CenterGardening",
+	-- (Level 12) the two homes' beds
+	"WillowYardOne",
+	"WillowYardTwo",
+}
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
-local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn", "TravelCenterLawn" }
+local MOW_JOBS = {
+	"LawnMowing",
+	"GroundsMowing",
+	"TownHallLawn",
+	"TravelCenterLawn",
+	-- (Level 12) the two homes' front lawns
+	"WillowYardOne",
+	"WillowYardTwo",
+}
 local CAR_JOBS = {
 	"CarWash",
 	"ExteriorDetail",
@@ -169,6 +184,11 @@ local WINDOW_JOBS = {
 	"SpaWindows",
 	-- (combined jobs) Town Hall's front windows, the portico wash's second step
 	"TownHallPorticoWash",
+	-- (Level 12) the inside jobs' windows
+	"StarLaundrySweep",
+	"BrightwaterSweep",
+	"LakesideSweep",
+	"CopperSpoonSweep",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -218,6 +238,12 @@ local BROOM_JOBS = {
 	"SawyerStoreSweep",
 	-- (combined jobs) the detailing bays, the Spa windows' last step
 	"SpaWindows",
+	-- (Level 12) the inside jobs
+	"StarLaundrySweep",
+	"BrightwaterSweep",
+	"LakesideSweep",
+	"CopperSpoonSweep",
+	"TruckStopCleaning",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -235,6 +261,7 @@ local TRASH_JOBS = {
 	-- (Julie, 2026-12-24) the jobs whose first step is the litter
 	"ProduceStagingSweep",
 	"HarvestCrossAisleSweep",
+	"TruckStopCleaning", -- (Level 12) the restrooms' paper
 	"HouseCleaning",
 	"HomeCleaning",
 }

@@ -116,6 +116,33 @@ Windows.BY_JOB = {
 		maxSpots = 260,
 		ground = "Precision Auto Spa windows",
 	},
+	-- (Level 12's inside jobs, 2026-12-24: each one's second and third steps, worked here, Config/Jobs
+	-- `from`) World's pane checks (docs/gameplay/LEVEL_11_12_JOB_INVENTORY.md): Star Laundry 6 panes,
+	-- 104 spots; Brightwater Linen 5 and 119; Lakeside 9 and 128; The Copper Spoon 9 and 128.
+	StarLaundryWindows = {
+		building = { "Westbridge", "CommercePark", "StarLaundry" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "Star Laundry windows",
+	},
+	BrightwaterWindows = {
+		building = { "Westbridge", "CommercePark", "BrightwaterLinen" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "Brightwater Linen windows",
+	},
+	LakesideWindows = {
+		building = { "Westbridge", "CommercePark", "LakesideEventRentals" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "Lakeside Event Rentals windows",
+	},
+	CopperSpoonWindows = {
+		building = { "Westbridge", "CommercePark", "CopperSpoon" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "The Copper Spoon windows",
+	},
 } :: { [string]: Place }
 
 -- (Wave A) A window job's building path: its own (BY_JOB), or its customer's address's

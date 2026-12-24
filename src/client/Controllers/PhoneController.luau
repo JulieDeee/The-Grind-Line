@@ -1300,7 +1300,7 @@ local function showCall(call: CallInfo)
 	end
 	ui.callName.Text = npc.displayName
 	local home = Places.nameOf(Districts, Districts.districtOf(npc.district))
-	ui.callPlace.Text = `📍 {Places.line(npc.place, home)}`
+	ui.callPlace.Text = `📍 {Places.line(job.place or npc.place, home)}` -- (Level 12) or a customer's home
 	ui.callQuote.Text = `“{if type(call.line) == "string" then call.line else ""}”`
 	-- (A group dog walk: how many dogs, and the pay, XP and time for that many.)
 	local dogs = if call.pack then #call.pack else nil

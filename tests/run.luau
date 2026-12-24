@@ -1138,7 +1138,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	eq(count, 16, "16 Westbridge customers (the five Motor Row managers since 2026-12-20)")
 	for _, site in WorkSites.LIST do
 		eq(
-			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil),
+			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil),
 			true,
 			`{site.jobId} site`
 		)
@@ -1285,7 +1285,11 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	}
 	-- Jobs built but pending: none offered until each is measured in Studio and priced by the
 	-- framework. (2026-12-23) None left: the last 21 of Level 11 were measured and priced.
-	local PENDING: { [string]: number } = {}
+	-- (2026-12-24) Level 12's eight new jobs, until each is timed in Studio
+	local PENDING: { [string]: number } = {
+		StarLaundrySweep = 12, BrightwaterSweep = 12, LakesideSweep = 12, CopperSpoonSweep = 12,
+		WillowYardOne = 12, WillowYardTwo = 12, TruckStopCleaning = 12, CarTrunkOrders = 12,
+	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
 		if job.unlockLevel >= 11 and job.pending then
@@ -1301,7 +1305,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 0, "none pending: all measured and priced (2026-12-23)")
+	eq(nPending, 8, "Level 12's eight new jobs wait; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2141,10 +2145,321 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 			"piles = pilesOf(job),",
 			"bagLeaves(pilesOf(job))",
 			"local site = stepSite(job, job.step)",
-			"if place and FROM_KIND[step.tool] == base and not seen[place] then",
+			"else FROM_KIND[step.tool]",
+			"if place and kind == base and not seen[place] then",
 		}
 	do
 		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
+	end
+end)
+-- (2026-12-24, docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md) Level 12's eight new jobs, each with who
+-- calls about it, its estimate and its thank-you family.
+local EIGHT = {
+	StarLaundrySweep = { npc = "Chen", s = 105, family = "Sweeping" },
+	BrightwaterSweep = { npc = "Vasquez", s = 105, family = "Sweeping" },
+	LakesideSweep = { npc = "Parker", s = 105, family = "Sweeping" },
+	CopperSpoonSweep = { npc = "Moretti", s = 120, family = "Sweeping" },
+	WillowYardOne = { npc = "Chen", s = 135, family = "Garden" },
+	WillowYardTwo = { npc = "Vasquez", s = 105, family = "Garden" },
+	TruckStopCleaning = { npc = "Dawson", s = 120, family = "Restrooms" },
+	CarTrunkOrders = { npc = "Ortiz", s = 90, family = "Orders" },
+}
+test("Level 12's eight new jobs: built, not ringing yet, each priced by the framework", function()
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local on = 0
+	for jobId, want in EIGHT do
+		local job = Jobs[jobId]
+		eq(job ~= nil and job.unlockLevel, 12, `{jobId}: Level 12`)
+		on += if job.pending then 0 else 1
+		local owners = {}
+		for id, npc in NPCs do
+			if type(npc) == "table" and npc.id == id and table.find(npc.jobs, jobId) then
+				table.insert(owners, id)
+			end
+		end
+		eq(table.concat(owners, ","), want.npc, `{jobId}: only {want.npc} wants it`)
+		local needs = NPCs[want.npc].needs[jobId]
+		eq(needs ~= nil and #needs > 0, true, `{want.npc} says what {jobId} they need`)
+		eq(MessageTexts.FAMILY[jobId], want.family, `{jobId}: its thank-you`)
+		eq(MessageTexts.THANKS[want.family] ~= nil, true, `{want.family}: thank-yous`)
+		local s = job.estimatedSeconds
+		eq(s, want.s, `{jobId}: {want.s} s`)
+		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
+		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
+		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
+		eq(job.xp, r5(70 * (s + 25) / 60 * 1.1), `{jobId}: XP by the framework, one factor`)
+		local main = 0
+		for skill, amount in job.skills do
+			main += if skill == "CustomerService" then 0 else amount
+		end
+		eq(main, r5(50 * s / 60), `{jobId}: its skills by the framework`)
+		eq(job.skills.CustomerService, 10, `{jobId}: Customer Service 10`)
+		eq(Calls.isDelivery(job), false, `{jobId}: not a delivery`)
+	end
+	-- the settled list is on exactly when they are
+	eq(Calls.LEVEL_12_SETTLED, on > 0, "the older jobs change in the same save as the new ones")
+	-- a job still being timed isn't announced in a level's news
+	local Unlocks = require("../src/shared/Util/Unlocks")
+	for _, e in Unlocks.build({ jobs = Jobs, npcs = NPCs }) do
+		local id = string.match(e.key, "^Job:(.+)$")
+		if id and Jobs[id].pending then
+			eq(e.available, false, `{id}: no news before it rings`)
+		end
+	end
+end)
+test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open at Level 13, 64 left", function()
+	eq(Jobs.TravelCenterShopSweep.outgrownBy, "TruckStopCleaning", "the store sweep stops for the truck stop")
+	eq(Jobs.ProduceLotCleanup.outgrownBy, "CarTrunkOrders", "the west lot stops for the trunk orders")
+	local n = 0
+	for jobId, level in Calls.MOVED_UP do
+		n += 1
+		eq(level, 13, `{jobId}: Level 13`)
+		eq(Calls.isDelivery(Jobs[jobId]), true, `{jobId}: a delivery`)
+		eq(Jobs[jobId].unlockLevel, if Calls.LEVEL_12_SETTLED then 13 else 12, `{jobId}: Level 12 until then`)
+	end
+	eq(n, 6, "six deliveries")
+	-- what can ring at Level 12: today, and once the eight and the list are on
+	local function count(settled: boolean): (number, number, { [string]: number })
+		local open = {}
+		local who = {}
+		for npcId, npc in NPCs do
+			if type(npc) ~= "table" or npc.id ~= npcId then
+				continue
+			end
+			local calls, starterOk = Districts.calls(npc.district, 12)
+			for _, jobId in npc.jobs do
+				local job = Jobs[jobId]
+				local starter = starterOk and job.starter == true
+				local new = EIGHT[jobId] ~= nil
+				local level = if settled and Calls.MOVED_UP[jobId] then 13 else job.unlockLevel
+				if
+					calls
+					and (12 >= npc.levelRequired or starter)
+					and (if new then settled else true)
+					and level <= 12
+					and Calls.inWindow(Calls.offerLevel(level, npc.levelRequired, starter), 12)
+					and not Calls.retired(jobId, 12)
+				then
+					open[jobId] = npcId
+				end
+			end
+		end
+		local jobs, deliveries = 0, 0
+		for jobId, npcId in open do
+			local bigger = Jobs[jobId].outgrownBy
+			if not (bigger and open[bigger]) then
+				jobs += 1
+				deliveries += if Calls.isDelivery(Jobs[jobId]) then 1 else 0
+				who[npcId] = (who[npcId] or 0) + 1
+			end
+		end
+		return jobs, deliveries, who
+	end
+	local now, nowDeliveries, nowWho = count(false)
+	eq(now, 64, "64 today")
+	eq(nowDeliveries, 16, "16 of them deliveries")
+	local after, deliveries, who = count(true)
+	eq(after, 64, "64 with the new eight")
+	eq(deliveries, 10, "10 of them deliveries")
+	for npcId in nowWho do
+		eq((who[npcId] or 0) > 0, true, `{npcId} still has a job`)
+	end
+	for npcId, jobs in { Becker = 7, Bennett = 5, Chen = 3, Dawson = 5, Delgado = 4, Hayes = 8, Moretti = 3, Ortiz = 6, Parker = 3, Sawyer = 6, Vasquez = 3 } do
+		eq(who[npcId], jobs, `{npcId}: {jobs} jobs`)
+	end
+	-- the news card at Level 12 never points to a level that isn't open
+	local us = require("@lune/fs").readFile("src/server/Services/UnlockService.luau")
+	eq(us:find("if nextLevel and nextLevel > Levels.MAX_LEVEL then", 1, true) ~= nil, true, "no Level 13 yet")
+end)
+test("Level 12's inside jobs: each building's own floor, then its windows from outside", function()
+	local grounds = {}
+	for jobId, building in
+		{
+			StarLaundrySweep = { "StarLaundry", "StarLaundryWindows" },
+			BrightwaterSweep = { "BrightwaterLinen", "BrightwaterWindows" },
+			LakesideSweep = { "LakesideEventRentals", "LakesideWindows" },
+			CopperSpoonSweep = { "CopperSpoon", "CopperSpoonWindows" },
+		}
+	do
+		local job = Jobs[jobId]
+		local npc = NPCs[EIGHT[jobId].npc]
+		eq(job.like, "FloorSweeping", `{jobId}: found as a floor sweep`)
+		eq(#job.steps, 3, `{jobId}: the sweep, the wash, the squeegee`)
+		eq(job.steps[1].from, nil, `{jobId}: its own floor first`)
+		eq(job.steps[2].from == building[2] and job.steps[3].from == building[2], true, `{jobId}: its windows`)
+		eq(job.steps[3].sameSpotsAs, 2, `{jobId}: the squeegee dries what was washed`)
+		eq(STEP_PLACE[building[2]], jobId, `{building[2]}: only its step`)
+		local place, own = Floors.placeFor(jobId, npc.address)
+		eq(own and place ~= nil, true, `{jobId}: its own floor`)
+		for _, box in (place :: any).keepOut do
+			local on = false
+			for _, a in (place :: any).areas do
+				on = on or (box.x0 < a.x1 and box.x1 > a.x0 and box.z0 < a.z1 and box.z1 > a.z0)
+			end
+			eq(on, true, `{jobId}: its keep-out at x {box.x0} is on its floor`)
+		end
+		local glass = Windows.BY_JOB[building[2]]
+		eq(glass.building[3], building[1], `{jobId}: its own building's glass`)
+		eq(grounds[glass.ground], nil, `{glass.ground}: one job's`)
+		grounds[glass.ground] = jobId
+		-- the tools that help today's sweeps and window jobs help it
+		local slots = {}
+		for slot in Items.forJob(jobId) do
+			slots[slot] = true
+		end
+		for _, base in { "FloorSweeping", "WindowCleaning" } do
+			for slot in Items.forJob(base) do
+				eq(slots[slot], true, `{jobId}: {base}'s {slot}`)
+			end
+		end
+	end
+	-- from inside, glass on the far side of its wall counts as far, so the guide leads out to it
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(js:find("if glass and job.normals[i] and (at - spot):Dot(job.normals[i]) <= 0 then", 1, true) ~= nil, true, "the guide")
+end)
+test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	for jobId, want in
+		{
+			WillowYardOne = { home = "1 Willow Crescent", beds = "WillowBedsOne" },
+			WillowYardTwo = { home = "2 Willow Crescent", beds = "WillowBedsTwo" },
+		}
+	do
+		local job = Jobs[jobId]
+		local npc = NPCs[EIGHT[jobId].npc]
+		eq(job.place, `{want.home}, Westbridge`, `{jobId}: the call names the house`)
+		eq(#job.steps, 1 + #Jobs.GroundsGardening.steps, `{jobId}: the mowing, then the beds`)
+		eq(job.steps[1].kind == "Grass" and job.steps[1].from == nil, true, `{jobId}: the front lawn first`)
+		for s = 2, #job.steps do
+			eq(job.steps[s].from, want.beds, `{jobId} step {s}: at the beds`)
+			local same = Jobs.GroundsGardening.steps[s - 1].sameSpotsAs
+			eq(job.steps[s].sameSpotsAs, if same then same + 1 else nil, `{jobId} step {s}: its own step's spots`)
+		end
+		local entry = nil
+		for _, site in WorkSites.LIST do
+			if site.jobId == jobId then
+				eq(entry, nil, `{jobId}: one place`)
+				entry = site
+			end
+		end
+		eq(entry ~= nil and entry.address, npc.address, `{jobId}: {npc.displayName}'s`)
+		eq(entry.home, want.home, `{jobId}: their home`)
+		eq(entry.beds, want.beds, `{jobId}: its beds`)
+	end
+	eq(WorkSites.PINE_CLEAR, 4, "no mowing within 4 studs of a pine")
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	for _, needle in
+		{
+			"positions = onOwnLawn(at.lot, positions)", -- never a neighbour's lawn
+			"p.CFrame:PointToObjectSpace(", -- arriving at a turned house
+			"site.home or site.address", -- the job card's address
+		}
+	do
+		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
+	end
+end)
+test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store and lounge floor", function()
+	local job = Jobs.TruckStopCleaning
+	eq(#job.steps, 3, "three steps")
+	local paper, scrub, sweep = job.steps[1], job.steps[2], job.steps[3]
+	eq(paper.kind == "Trash" and paper.litter, "ToiletPaper", "1: toilet paper")
+	eq(paper.threshold, 1, "every piece goes in the bag")
+	eq(scrub.kind == "Scrub" and scrub.surface, "Fixture", "2: the toilets and sinks")
+	eq(sweep.kind == "Dust" and sweep.from == nil, true, "3: the store and the lounge, its own floor")
+	eq(paper.from == "TruckStopRestrooms" and scrub.from == paper.from, true, "both at the restrooms")
+	eq(STEP_PLACE.TruckStopRestrooms, "TruckStopCleaning", "only this job's")
+	local store, today = Floors.BY_JOB.TruckStopCleaning, Floors.BY_JOB.TravelCenterShopSweep
+	eq(store.areas == today.areas and store.keepOut == today.keepOut, true, "the same floor as today's sweep")
+	eq(store.ground ~= nil and store.ground == today.ground, true, "never both at once")
+	eq(today.sign, nil, "the sign is only the truck stop's")
+	-- the sign stands in the store, on no dust and out of the doors to the restrooms
+	local sign = store.sign
+	eq(Floors.within(store.areas, sign[1], sign[2]), true, "the sign: in the store")
+	eq(sign[1] > 541 and sign[1] < 550, true, "between the two restroom doors")
+	-- the restrooms: on the floor's height, the fixtures the builder puts there
+	local rooms = Floors.BY_JOB.TruckStopRestrooms
+	eq(rooms.y, today.y, "one floor")
+	local fs = require("@lune/fs")
+	local builder = fs.readFile("tools/westbridge-build/TravelCenter.luau")
+	eq(table.concat(rooms.fixtures.under, "."), "Westbridge.MotorRow.TravelCenter.Interior.Washrooms", "where they are")
+	for name in rooms.fixtures.names do
+		eq(builder:find(`EK.prop(rm, "{name}"`, 1, true) ~= nil, true, `{name}: in the restrooms`)
+	end
+	for _, box in rooms.keepOut do
+		local on = false
+		for _, a in rooms.areas do
+			on = on or (box.x0 < a.x1 and box.x1 > a.x0 and box.z0 < a.z1 and box.z1 > a.z0)
+		end
+		eq(on, true, `the restrooms: the keep-out at x {box.x0} is on their floor`)
+	end
+	-- the screens keep the grime on the fixtures and draw it
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find('or step.surface == "Fixture"', 1, true) ~= nil, true, "grime stays where it is")
+	eq(wc:find('kind == "Scrub"', 1, true) ~= nil and wc:find("Scrub = true,", 1, true) ~= nil, true, "drawn from the start")
+	-- nothing Julie hasn't approved is in it
+	for _, path in { "src/server/Services/JobService.luau", "src/client/Controllers/WorkController.luau" } do
+		local src = string.lower(fs.readFile(path))
+		for _, word in { "stink", "plunger", "out of order", "poop" } do
+			eq(src:find(word, 1, true), nil, `{path}: no {word}`)
+		end
+	end
+end)
+test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at a time", function()
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local JobCard = require("../src/shared/Util/JobCard")
+	local job, orders = Jobs.CarTrunkOrders, WorkSites.TRUNK_ORDERS
+	eq(#job.steps, 1, "one step")
+	local step = job.steps[1]
+	eq(step.orders and step.inOrder and step.surface == "Route", true, "stops in order, counted as orders")
+	eq(step.route ~= "Delivery", true, "not a delivery")
+	eq(#orders.cars, 5, "five cars")
+	eq(#orders.boxes, 5, "a box each")
+	eq(#step.stops, 10, "ten stops")
+	local names = {}
+	for k, stop in step.stops do
+		if k % 2 == 1 then
+			eq(stop, orders.counter, `stop {k}: the counter`)
+			eq(stop.load, nil, "nothing's loaded there")
+			eq(JobCard.order(k - 1, 10, stop.name):find(`Order {(k + 1) // 2} of 5`, 1, true), 1, `stop {k}: its order`)
+			eq(JobCard.order(k - 1, 10, stop.name):find("Pick it up at the order counter", 1, true) ~= nil, true, "pick up")
+		else
+			eq(names[stop.name], nil, `{stop.name}: one car`)
+			names[stop.name] = true
+			eq(JobCard.order(k - 1, 10, stop.name):find(`Load it into {stop.name}`, 1, true) ~= nil, true, "load")
+			eq(math.abs(stop.load[1] - stop.x) > 1.5 and stop.load[3] == stop.z, true, `{stop.name}: its trunk`)
+		end
+	end
+	-- the cars are the builder's: the same colours, kinds, places and trunk heights
+	local builder = require("@lune/fs").readFile("tools/westbridge-build/Produce.luau")
+	local tall = { sedan = 3.2, SUV = 3.4 }
+	local n = 0
+	for kind, colour, z in builder:gmatch('{ kind = "(%a+)", paint = "%a+", color = "(%a+)", z = (%-[%d%.]+) }') do
+		n += 1
+		local car = orders.cars[n]
+		local kindName = if kind == "SUV" then "SUV" else "sedan"
+		eq(car.name, `the {colour} {kindName}`, `car {n}: its name`)
+		eq(car.z, tonumber(z), `car {n}: its place`)
+		eq(car.load[2], tall[kindName], `car {n}: its trunk's height`)
+	end
+	eq(n, 5, "the builder's five")
+	eq(builder:find("local LOAD_X = -554.2", 1, true) ~= nil and orders.cars[1].x == -554.2, true, "on the walkway")
+	-- the tip: its own time for five orders, a little over the estimate
+	local target = step.orderSeconds * #orders.cars
+	eq(target >= job.estimatedSeconds and target <= job.estimatedSeconds * 1.5, true, "the full tip can be earned")
+	-- on foot, with the box in hand only from the counter to the car
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(js:find("step.stops ~= nil and not step.orders", 1, true) ~= nil, true, "never ridden")
+	eq(js:find("elseif job.counts[1] % 2 == 1 then", 1, true) ~= nil, true, "a box after each counter stop")
+	-- the stop is on the pickup counter's own floor, clear of Market Restock's order on the counter
+	local site = nil
+	for _, entry in WorkSites.LIST do
+		site = if entry.jobId == "CarTrunkOrders" then entry else site
+	end
+	eq(site.at[1] == orders.counter.x and site.at[3] == orders.counter.z, true, "starts at the counter")
+	for _, box in orders.boxes do
+		eq(math.abs(box[1] - Groceries.ORDERS.MarketRestock.shelf[1]) > 4, true, "not where Market Restock's stands")
 	end
 end)
 test("Level 12's six: measured in Studio and priced by the framework, offered at Level 12", function()
@@ -5195,6 +5510,7 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		WateringCan = true,
 		Hose = true,
 		Sponge = true,
+		ScrubSponge = true, -- (Level 12) the truck stop's restrooms
 		Cloth = true,
 		Leash = true,
 		Washer = true,
@@ -21245,7 +21561,12 @@ test("grind line: the empty screen names the player's district and the levels th
 		"calls coming from below the window: no levels promised (T&L)"
 	)
 	-- the caller's district on the call card, with room for a third line on the bigger sideways phone
-	assert(phone:find("ui.callPlace.Text = `📍 {Places.line(npc.place, home)}`", 1, true), "the caller's district")
+	-- ((Level 12) a yard job names the customer's home instead of their business)
+	assert(
+		phone:find("ui.callPlace.Text = `📍 {Places.line(job.place or npc.place, home)}`", 1, true),
+		"the caller's district"
+	)
+	assert(app:find("is expecting you at {activeJob.place or activeNpc.place}.", 1, true), "the job's own place")
 	assert(phone:find("math.max(16, math.ceil(placeHeight) - 16)", 1, true), "room for the lines it takes")
 end)
 

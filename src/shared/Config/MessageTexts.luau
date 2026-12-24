@@ -123,6 +123,16 @@ MessageTexts.FAMILY = {
 	CollectionRoute = "Delivery",
 	EventTearDown = "TearDown",
 	EventServing = "Serving",
+	-- (Level 12's inside jobs, 2026-12-24)
+	StarLaundrySweep = "Sweeping",
+	BrightwaterSweep = "Sweeping",
+	LakesideSweep = "Sweeping",
+	CopperSpoonSweep = "Sweeping",
+	TruckStopCleaning = "Restrooms",
+	CarTrunkOrders = "Orders",
+	-- (Level 12) the two homes' yards
+	WillowYardOne = "Garden",
+	WillowYardTwo = "Garden",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -287,6 +297,26 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for serving at the reception.",
 			"Thanks for your help with the plates.",
+		},
+	},
+	Restrooms = {
+		great = {
+			"The restrooms sparkle and the floor is spotless. Thank you!",
+			"I've never seen those restrooms so clean. Thanks!",
+		},
+		good = {
+			"Thanks for cleaning the restrooms and the floors today.",
+			"Thanks for taking care of the place.",
+		},
+	},
+	Orders = {
+		great = {
+			"Every order in the right car, and nobody kept waiting. Thank you!",
+			"All loaded and on the road in no time. Thanks!",
+		},
+		good = {
+			"Thanks for loading my customers' cars today.",
+			"Thanks for getting those orders out to the cars.",
 		},
 	},
 } :: { [string]: { great: { string }, good: { string } } }
