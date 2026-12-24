@@ -7538,6 +7538,40 @@ test("minimum times: a player who doesn't stop never waits", function()
 	eq(src:find("needed[s] = range.minimum or range.needed", 1, true) ~= nil, true, "what the player may finish with")
 end)
 
+-- (Level 12) the car-trunk orders: five orders are ten stops, counter and car in turn -----------
+test("job card: car-trunk orders are counted as orders, and say what to do with this one", function()
+	local JobCard = require("../src/shared/Util/JobCard")
+	local cars = { "the blue sedan", "the red SUV", "the white sedan", "the green SUV", "the silver sedan" }
+	for stop = 0, 9 do
+		local n = stop // 2 + 1
+		local car = stop % 2 == 1
+		eq(
+			JobCard.order(stop, 10, if car then cars[n] else "the order counter"),
+			`Order {n} of 5  ·  {if car then `Load it into {cars[n]}` else "Pick it up at the order counter"}`,
+			`stop {stop + 1}`
+		)
+	end
+	eq(JobCard.order(10, 10, nil):sub(1, 12), "Order 5 of 5", "never a sixth")
+	eq(JobCard.order(1, 2, nil), "Order 1 of 1  ·  Load it into the car", "a stop with no name")
+	eq(JobCard.order(0, 0, nil), "Order 1 of 1  ·  Pick it up at the counter", "before the count arrives")
+	-- the card: "Finishing up…" first, and no clock without a time for the tip
+	local hud = require("@lune/fs").readFile("src/client/Controllers/HudController.luau")
+	local finishing = hud:find('setStatus("Finishing up…")', 1, true) :: number
+	local orders = hud:find("elseif current and stepDef and stepDef.orders then", 1, true) :: number
+	local delivery = hud:find("elseif current and stepDef and current.dueAt and current.place then", 1, true) :: number
+	eq(finishing < orders and orders < delivery, true, "in that order")
+	eq(hud:sub(orders, delivery):find("if current.dueAt then\n\t\t\t\tdeliveryLine = line", 1, true) ~= nil, true, "the clock")
+	-- no job is marked before its stops take turns: an odd count would leave an order half done
+	for jobId, job in Jobs do
+		for _, step in job.steps do
+			if step.orders then
+				eq(step.surface, "Route", jobId)
+				eq(step.inOrder, true, jobId)
+			end
+		end
+	end
+end)
+
 -- (Julie, 2026-12-24, on the Dry Goods Run: "the first stop was 4 min timer and then there was a 2nd
 -- timer for 2 min im not sure what the issue is") ----------------------------------------------
 test("job card: a delivery always says what to do now, and what happened to the tip", function()

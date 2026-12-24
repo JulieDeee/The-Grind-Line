@@ -1003,6 +1003,15 @@ function HudController.Start()
 		deliveryLine = nil
 		if fraction >= 1 and step >= #steps then
 			setStatus("Finishing up…")
+		elseif current and stepDef and stepDef.orders then
+			-- (Level 12) orders loaded into parked cars; the tip's line only if they're timed
+			local line = JobCard.order(cleared, needed, current.stopName)
+			if current.dueAt then
+				deliveryLine = line
+				setStatus(line, JobCard.tip(current.dueAt - os.clock(), current.lateAt - os.clock()))
+			else
+				setStatus(line)
+			end
 		elseif current and stepDef and current.dueAt and current.place then
 			-- (Julie, 2026-12-24) a delivery: what to do now, on every step (Util/JobCard)
 			local line = JobCard.delivery({
