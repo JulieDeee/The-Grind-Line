@@ -1300,7 +1300,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	end
 	-- Jobs built but pending: none offered until each is measured in Studio and priced by the
 	-- framework. (2026-12-23) None left: the last 21 of Level 11 were measured and priced.
-	-- (2026-12-24) Level 12's eight new jobs, until each is timed in Studio
+	-- (2026-12-24) Level 12's eight new jobs, on (one not ready at the save goes back to pending)
 	local PENDING: { [string]: number } = {
 		StarLaundrySweep = 12, BrightwaterSweep = 12, LakesideSweep = 12, CopperSpoonSweep = 12,
 		WillowYardOne = 12, WillowYardTwo = 12, TruckStopCleaning = 12, CarTrunkOrders = 12,
@@ -2192,7 +2192,7 @@ local EIGHT = {
 	TruckStopCleaning = { npc = "Dawson", s = 120, family = "Restrooms" },
 	CarTrunkOrders = { npc = "Ortiz", s = 90, family = "Orders" },
 }
-test("Level 12's eight new jobs: built, not ringing yet, each priced by the framework", function()
+test("Level 12's eight new jobs: on, each priced by the framework", function()
 	local function r5(x: number): number
 		return math.floor(x / 5 + 0.5) * 5
 	end

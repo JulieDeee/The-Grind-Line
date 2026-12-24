@@ -2528,9 +2528,10 @@ addSteps("TownHallPorticoWash", "WindowCleaning", "TownHallWindows", "Wash the f
 
 -- I. (Level 12, Julie 2026-12-24: "1. yes", then "lets add some gardening to level 12"; the plan is
 -- docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md) Eight new jobs, each with two or three kinds of
--- work the game already has. All `pending` until each is timed in Studio and priced by the
--- framework; the pay and XP below are the framework's at the plan's estimates. A job that isn't
--- ready stays pending, and what it replaces keeps ringing (`outgrownBy`).
+-- work the game already has. (Julie, 2026-12-24: "go ahead and switch the level 12 jobs on") On, with
+-- Calls.LEVEL_12_SETTLED. The pay and XP below are the framework's at the plan's estimates until each
+-- is timed in Studio, before the save. One that isn't ready then gets `pending = true` back, and what
+-- it replaces keeps ringing (`outgrownBy`).
 
 -- I1. The four inside cleaning jobs: sweep the floor (its own work area, Config/Floors BY_JOB), then
 -- wash the building's windows from outside (Config/Windows BY_JOB).
@@ -2541,7 +2542,6 @@ Jobs.StarLaundrySweep = commercial("FloorSweeping", {
 	done = "the plant floor and the windows",
 	order = 108,
 	unlockLevel = 12,
-	pending = true,
 	pay = 220,
 	xp = 165,
 	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
@@ -2555,7 +2555,6 @@ Jobs.BrightwaterSweep = commercial("FloorSweeping", {
 	done = "the hall floor and the windows",
 	order = 109,
 	unlockLevel = 12,
-	pending = true,
 	pay = 220,
 	xp = 165,
 	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
@@ -2569,7 +2568,6 @@ Jobs.LakesideSweep = commercial("FloorSweeping", {
 	done = "the warehouse floor and the windows",
 	order = 110,
 	unlockLevel = 12,
-	pending = true,
 	pay = 220,
 	xp = 165,
 	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
@@ -2583,7 +2581,6 @@ Jobs.CopperSpoonSweep = commercial("FloorSweeping", {
 	done = "the kitchen floor and the windows",
 	order = 111,
 	unlockLevel = 12,
-	pending = true,
 	pay = 250,
 	xp = 185,
 	skills = { Cleaning = 75, PropertyMaintenance = 25, CustomerService = 10 },
@@ -2602,7 +2599,6 @@ Jobs.WillowYardOne = commercial("GroundsMowing", {
 	place = "1 Willow Crescent, Westbridge",
 	order = 112,
 	unlockLevel = 12,
-	pending = true,
 	pay = 280,
 	xp = 205,
 	skills = { Landscaping = 115, CustomerService = 10 },
@@ -2617,7 +2613,6 @@ Jobs.WillowYardTwo = commercial("GroundsMowing", {
 	place = "2 Willow Crescent, Westbridge",
 	order = 113,
 	unlockLevel = 12,
-	pending = true,
 	pay = 220,
 	xp = 165,
 	skills = { Landscaping = 90, CustomerService = 10 },
@@ -2645,7 +2640,6 @@ Jobs.TruckStopCleaning = commercial("FloorSweeping", {
 	done = "the truck stop",
 	order = 114,
 	unlockLevel = 12,
-	pending = true,
 	pay = 250,
 	xp = 185,
 	skills = { Cleaning = 100, CustomerService = 10 },
@@ -2705,7 +2699,6 @@ Jobs.CarTrunkOrders = {
 	done = "the orders",
 	order = 115,
 	unlockLevel = 12,
-	pending = true,
 	pay = 190,
 	xp = 150,
 	skills = { Logistics = 75, CustomerService = 10 },

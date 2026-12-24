@@ -117,8 +117,9 @@ Calls.RETIRED_FROM = {
 -- LEVEL_12_COMBINED_JOBS_PLAN.md section 4) Level 12's eight new jobs bring its list to 72, so six
 -- deliveries first open at Level 13 instead, and each of their customers keeps other work. (The two
 -- that stop are `outgrownBy` their bigger job in Config/Jobs, so each stays until that one rings.)
--- LEVEL_12_SETTLED is turned on in the same save that turns the eight on, never before.
-Calls.LEVEL_12_SETTLED = false
+-- LEVEL_12_SETTLED goes with the eight, in the same save: on since 2026-12-24 (Julie: "go ahead and
+-- switch the level 12 jobs on").
+Calls.LEVEL_12_SETTLED = true
 Calls.MOVED_UP = {
 	KitchenSupply = 13, -- Mrs. Becker: her Dry Goods Run stays
 	LinenDelivery = 13, -- Ms. Vasquez: her Linen Round goes to Town Hall too
