@@ -29,7 +29,7 @@ local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 local Scene = require(script.Parent.Scene)
 local CPKit = require(script.Parent.CPKit) -- the shared forklift, pallet jack and pallets
-local VK = require(script.Parent.VehicleKit) -- the vehicle library's paints
+local VK = require(script.Parent.VehicleKit) -- the vehicles' paints
 
 local Produce = {}
 local V, rgb, L = WB.V, WB.rgb, WB.Look
@@ -907,10 +907,13 @@ end
 
 ----------------------------------------------------------------------------------------------------
 -- The customers' cars (Level 12: Mr. Ortiz's Car-Trunk Orders, docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md
--- section 3): three ParkedSedan and two ParkedSUV from the vehicle library, in the five stalls north of
--- the accessible one. Backed in, trunk to the walkway, so nobody loads a car standing in the Loop. The
--- lot is 16 from the Loop to the walkway and the SUV 15.8 long, so each is centred between the two: the
--- walkway is 4 wide and stays clear (the route guide needs 3.5 of it).
+-- section 3): three of today's sedans and two of today's SUVs (ReplicatedStorage.Vehicles, as Premier's
+-- lot; Julie, 2026-12-24: "why not use the same cars we already ahve?"), in the five stalls north of the
+-- accessible one. Backed in, trunk to the walkway, so nobody loads a car standing in the Loop. The lot is
+-- 16 from the Loop to the walkway; the sedan is 15.65 long and the SUV 15.87, so each is centred between
+-- the two: the walkway is 4 wide and stays clear (the route guide needs 3.5 of it).
+-- Their pivot is on the ground between the wheels. They are placed by it, not by the model's box: the
+-- invisible Root reaches 0.5 below the tyres, so a car put down by its box floats by that much.
 -- The five colours are the ones that can't be mixed up: no silver (too near white), no burgundy (too near
 -- red); green and red, the pair a colour-blind player may mix up, are never the same kind of car, and
 -- the job card names both ("the green SUV").
@@ -929,34 +932,45 @@ local CARS = {
 local TRUNK = { Sedan = 3.0, SUV = 3.2 } -- the box's height above the lot as it goes in
 
 function Produce.customerCars()
-	local library = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	local library = game:GetService("ReplicatedStorage"):FindFirstChild("Vehicles")
 	local found = {}
 	for _, kind in { "Sedan", "SUV" } do
-		local src = library and library:FindFirstChild("Parked" .. kind)
-		assert(src, "Produce CustomerCars: the library has no Parked" .. kind) -- (before the old ones go)
+		local src = library and library:FindFirstChild(kind)
+		assert(src, "Produce CustomerCars: ReplicatedStorage.Vehicles has no " .. kind) -- (before the old ones go)
 		found[kind] = src
 	end
 	local m = section("CustomerCars")
 	for i, c in CARS do
 		local car = found[c.kind]:Clone()
 		car.Name = "OrderCar" .. i
-		-- nose to the Loop (west); its middle on the stall's, its wheels on the asphalt
-		local at = V((LOT.x0 + LOT.x1) / 2, LOT.y, c.z)
-		car:PivotTo(CFrame.lookAt(at, at + V(-1, 0, 0)))
-		local cf, size = car:GetBoundingBox() -- (turned with the car: Z is its length)
-		car:PivotTo(car:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
-		assert(size.Z <= LOT.x1 - LOT.x0, car.Name .. " is longer than the lot")
 		for _, d in car:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.Anchored = true
 				d.CanTouch = false
+				d.CanCollide = false -- (one Collider stands for the body, as on Premier's lot)
+			elseif d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("LuaSourceContainer") then
+				d:Destroy() -- (a parked car is anchored: about 50 welds each it doesn't need)
 			end
 		end
+		-- nose to the Loop (west); its middle on the stall's, its wheels on the asphalt
+		local at = V((LOT.x0 + LOT.x1) / 2, LOT.y, c.z)
+		car:PivotTo(CFrame.lookAt(at, at + V(-1, 0, 0)))
+		local cf, size = car:GetBoundingBox() -- (turned with the car: Z is its length)
+		assert(math.abs(cf.Position.X - at.X) + size.Z / 2 <= (LOT.x1 - LOT.x0) / 2, car.Name .. " is longer than the lot")
+		local top = cf.Position.Y + size.Y / 2
+		local body = Build.part(
+			car,
+			"Collider",
+			V(size.X - 1.3, top - at.Y - 0.8, size.Z - 0.6),
+			CFrame.lookAt(V(cf.Position.X, (top + at.Y) / 2, cf.Position.Z), V(cf.Position.X - 1, (top + at.Y) / 2, cf.Position.Z)),
+			{ transparency = 1, collide = true, shadow = false }
+		)
+		body.CanQuery = false
 		VK.paint(car, c.paint)
 		local kindName = if c.kind == "SUV" then "SUV" else "sedan"
 		for k, v in {
 			Vehicle = c.kind,
-			LibraryModel = "Parked" .. c.kind,
+			LibraryModel = c.kind,
 			Parked = true,
 			Operational = false,
 			Role = "A customer's car (Car-Trunk Orders)",

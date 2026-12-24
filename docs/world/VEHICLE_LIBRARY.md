@@ -1378,6 +1378,17 @@ uses them yet:** Motor Row and Maplewood still have today's cars until you appro
 - **Fit:** both are within today's cars' sizes, so they fit every space today's cars use (parking
   spaces, service bays, car washes, dealer displays).
 
+**Not approved yet (Julie, 2026-12-24):** "we do need to fix the bumpers especially the red one. why
+not use the same cars we already ahve?" The new sedan and SUV stay out of the game; every placement
+uses today's cars (`ReplicatedStorage.Vehicles`). After Levels 11 and 12, and after the Road Bike
+proposal: their front bumpers and grilles are cleaned up, the red SUV first, and new close-ups go to
+Julie.
+
+**Placing today's cars: by their pivot, never by `GetBoundingBox`.** The pivot is on the ground between
+the wheels, but the invisible `Root` reaches 0.5 below it, so a car put down by its box floats by 0.5.
+(Found 2026-12-24: the cars parked at Motor Row's businesses and four of Commerce Park's vans stand
+that way in the place today.)
+
 **Pictures:** `captures/vehicle-library/car-build/`, and all fourteen on one sheet,
 `Sedan-and-SUV-for-approval.jpg`:
 - each car in the seven paints (White, Silver, Charcoal, Red, Blue, Green, Burgundy), from the
