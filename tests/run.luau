@@ -7148,12 +7148,18 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, 12, "11 pro tools and the Commercial washer")
+	eq(#equipment, 11, "11 pro tools")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
-	eq(equipment[#equipment - 3].id, "ProPressureWasher", "then level 9")
-	eq(equipment[#equipment - 1].id, "ProPushBroom", "then Level 11's two")
-	eq(equipment[#equipment - 1].available and equipment[#equipment - 1].availableNote == nil, true, "on sale")
-	eq(equipment[#equipment].id, "CommercialPressureWasher", "the dearest last")
+	eq(equipment[#equipment - 2].id, "ProPressureWasher", "then level 9")
+	eq(equipment[#equipment].id, "ProPushBroom", "Level 11's two last")
+	eq(equipment[#equipment].available and equipment[#equipment].availableNote == nil, true, "on sale")
+	-- (2026-12-24) the Commercial washer isn't shown at all, not even as "Coming soon", before Julie
+	-- has approved its picture; and nothing on sale is ever left out
+	local washer = Items.get("CommercialPressureWasher") :: any
+	eq(washer.unlisted, true, "not in Shopping yet")
+	for _, item in Items.LIST do
+		eq(item.unlisted == true and item.available, false, `{item.id}: on sale, so shown`)
+	end
 	for i = 2, #equipment do
 		assert((equipment[i - 1].requires.level or 0) <= (equipment[i].requires.level or 0), "by level")
 	end
