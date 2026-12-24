@@ -1,0 +1,224 @@
+# Site 23's offices: the furnishing (Interior Design, 2026-12-24)
+
+Julie approved the two offices on site 23 on 2026-12-24 ("i approve the office buildings"), from
+World Development's sheets 36, 37 and 41. This plan furnishes both floors on paper. Executive
+Development asked for it 2026-12-24.
+
+- **The drawing:** [sheet 42](westbridge/42-office-park-furnishing.svg).
+- **The script that makes the drawing and checks it:**
+  [office-park-furnishing.luau](../../tools/westbridge-plan/office-park-furnishing.luau). Run it with
+  `lune run tools/westbridge-plan/office-park-furnishing`.
+- **It uses:**
+  - the walking room agreed with World (2026-12-24);
+  - the floor finishes on sheet 41, which Interior Design adopted as its proposal.
+- **Building it:** World Development is writing the builder on disk. It goes into Studio after
+  Level 12 is saved.
+- **The order:** office A is built and furnished first, and **Julie sees pictures of it before
+  office B is built**. Office B is office A's mirror image, so its furniture is the same.
+
+Everything comes from the asset library or the home catalog except **one new piece, an office
+copier**.
+
+## 1. The walking room, checked
+
+These are the rules agreed with World:
+
+- **Corridors** are 6 wide, and so are **main aisles**.
+- **Everywhere else** a player sweeps has 4, and so do the walks **along the window walls**.
+- Walks are measured from where the chairs go: **each desk and table keeps 3 for its chairs**.
+- **Doors:** entrances are 6 wide and room doors 4. Inside each door, an area 5 deep and as wide as
+  the door plus 1 each side stays clear. The cleaning store's clear area is outside it, in the lobby.
+- **Glass:** nothing tall stands in front of glass.
+- **The stair:** nothing on it, or within 5 of its foot or head.
+- **Floors** are hard. Rugs go only under the meeting table or a sofa group.
+- **Lights:** at most 16 a building, none casting shadows.
+
+The script checks both floors on a 0.1 grid, as the homes' walks were checked:
+
+| Check | Ground floor | Upper floor |
+|---|---|---|
+| Pieces overlapping each other, a wall, the stair, a door's clear area or the 4 along the glass | none | none |
+| Every bit of free floor reached by a 4-wide walk from the door or stair | yes | yes |
+| 6-wide walks | entrance to both ends of the corridor; the open office's back aisle at both openings; the three aisles between the desk groups | both ends of the corridor; the upper hall |
+| A 5 × 5 clear square in each restroom (a wheelchair turning) | yes: the door's clear area, in both | — |
+
+**The narrowest walks** (the orange numbers on sheet 42):
+
+- **Open office:**
+  - 4 along the Commerce Way glass;
+  - 6 between the desk groups;
+  - 8.2 in the back aisle.
+- **Lobby:** 9.4 from the glass to the reception counter.
+- **Restrooms:** 4.5 in front of the stalls.
+- **Break room:**
+  - 4 in front of the kitchenette;
+  - 4.2 from the table to the far end's glass.
+- **Cleaning store:** 4 past the mop sink, and 4.4 past the cart.
+- **Offices:** 5.9 beside each desk, and 5.6 from the visitors' chairs to the door.
+- **Upper hall:** 9.2 from the glass to the chairs.
+- **Meeting room:**
+  - 4.3 from the table's chairs to the corridor wall;
+  - 4.5 to the screen wall;
+  - 5.5 to the partition.
+- **Copy room:** 4 between the shelving and the cart.
+
+**Tall pieces** are those over 4.5 high. Each stands with its back to a solid wall, and none stands
+between a window and the room:
+
+- **The bookshelves (8.6 high)** stand on the offices' partitions.
+- **The copy room's shelving (7)** stands on its partition.
+- **The restroom stalls (6.4)** run along the side walls and meet the frosted glass side-on.
+- **The store's shelving (5.4)** stands against the stair's closed end, across the store from its
+  frosted glass.
+
+## 2. Floors, walls and windows
+
+The floors are sheet 41's finishes, made with materials already in Westbridge. Julie approves the
+look from the pictures.
+
+| Floor | Rooms | Material (as the builders write it) |
+|---|---|---|
+| Polished concrete | Open office | Sawyer's polished floor: Concrete, a little reflective (0.05), tinted lighter: 200, 198, 192 |
+| Stone tiles | Lobby, both corridors, upper hall | Premier Automotive's hall floor: Marble, 230, 225, 216 |
+| Tiles | Restrooms, break room | CeramicTiles, light warm grey: 196, 194, 188 |
+| Wood-look vinyl | Offices 1 to 4, meeting room | WoodPlanks, light oak: 196, 160, 116 (the Academy's oak) |
+| Sealed concrete | Copy and supply room, cleaning store | Concrete, no shine: 168, 168, 164 |
+| Oak treads | The stair | World's (sheet 41) |
+
+- **Walls:** World's warm white paint. Two places are tiled:
+  - the restrooms' walls, 4.4 high, in the Travel Center's white tile;
+  - the break room's splashback over the counter.
+- **The lobby's name board** is in the office's own colour, the colour at its door on sheet 37.
+- **No blinds.** The panes stay clear to wash, and the glass shows the furnished offices from the
+  lot and Commerce Way, as World's concept draws it.
+- **No new lights.** World's 16 stay where sheet 41 puts them, and none casts a shadow:
+  - **the fittings** are flat ceiling panels, as in the Travel Center and Collision & Recovery;
+  - **lamps** don't light: the side table's lamp is unlit, and screens glow by their material.
+- **One suggestion for World:** the meeting room's light could hang over the table at u 43.5,
+  v 40.1, as Enterprise Center's pendant. Sheet 41 puts it by the glass at v 47.4.
+
+## 3. Room by room (office A; office B mirrors it)
+
+Rects are in World's terms for each office, as on sheet 41:
+
+- **u** runs along the building from the walk between the offices (u 0) to the far end (u 70).
+- **v** runs from the Commerce Way glass (v 0) to the lot side (v 50).
+- **Facing** is the way a sitter or user looks: +u is toward the far end, +v toward the lot side.
+- **Spot** is a desk or table with its 3 for chairs.
+
+Office B has the same numbers in its own terms, so its facings mirror on their own.
+
+### Ground floor
+
+| Room | Piece | Where (u0–u1 × v0–v1) | Faces, high | Library piece |
+|---|---|---|---|---|
+| Open office | 4 desk groups, each four desks back to back with a low screen between | tops pu–pu+10 × 7.6–12.8, spots pu–pu+10 × 4.6–15.8, for pu = 5, 21, 37, 53 | front row +v, back row −v; 3.0 high, screen 1.2 above | Enterprise Center's desk (oak top on dark panel ends): two 10 × 2.6 tops on three ends |
+| | 16 chairs | v 6.4 and 14.0, at pu+2.5 and pu+7.5 | to the desk | CateringConferenceChair |
+| | 16 computers | on each desk, facing its sitter | | DeskComputer |
+| Lobby | Reception counter, with a lowered end toward the entrance | counter 10–12 × 33–40 (lowered 38.6–40, 2.8 high); spot 10–15 × 33–40 | the receptionist −u, toward the side door and lobby; 3.6 high | Collision & Recovery's counter (walnut body, quartz top), DeskComputer, CateringConferenceChair |
+| | Name board | the stair's wall behind the counter, 33–40, 5.0–8.0 high | −u | a board in the office's colour, its name in letters (parts) |
+| | Plant | 13–15 × 30.8–33 | | HousePlant |
+| Restrooms | Two stalls on the side wall, the accessible one toward the lot side (v 40.1–45.4), the second toward the door (36.8–40.1) | 31–36 × 36.8–45.4 (the second restroom: 45.2–50.2) | toilets against the wall, facing +u (the second restroom −u); 6.4 high | Travel Center's stalls (partitions, fronts, doors, rail), 5 deep here; SawyerToilet ×2, GrabBar, paper holders |
+| | Vanity, mirror, hand dryer | 37.5–40.5 × 30.8–32.8 (the second: 40.7–43.7) | the user −v, to the mirror on the corridor wall | SawyerVanity; Travel Center's mirror and dryer |
+| Break room | Kitchenette | 50.6–53.2 × 33–45.4: the fridge under its 33 end, the sink at 37.6–40, the microwave and brewer toward the 45 end | +u; 3.3 high, wall cabinets above at 6.2–8.6 | the Academy's counter; CateringMiniFridge, TradeFaucet, CateringMicrowave, TCCoffeeBrewer |
+| | Table for eight | top 57.2–65.2 × 39.4–42.4; spot 57.2–65.2 × 36.4–45.4 | 2.5 high | BreakroomTable's design, 8 long (three bases) |
+| | 8 chairs | v 38.4 and 43.4, at u 58.2, 60.2, 62.2, 64.2 | to the table | EventBanquetChair |
+| | Plant | 50.6–53.2 × 30.8–33, at the counter's end | | HousePlant |
+| | Notice board | the corridor wall, 61.6–65.4, 4.5–7.5 high | +v | TP.whiteboard |
+| Cleaning store | Shelving | 15.4–22.8 × 42.4–43.6, under the landing | +v; 5.4 high | Collision & Recovery's shelving |
+| | Mop sink and bucket | 27.2–30.6 × 30.8–32.8, by the restroom wall | | Copper Spoon's mop sink and bucket |
+| | Gameplay's cart, its place | 27.6–30.6 × 32.8–36.8, where the headroom is 9 or more | | Gameplay's |
+
+### Upper floor
+
+| Room | Piece | Where (u0–u1 × v0–v1) | Faces, high | Library piece |
+|---|---|---|---|---|
+| Offices 1–4 (c = 9.05, 26.35, 43.65, 60.95) | Desk facing the door | top c−2.5–c+2.5 × 7.6–10.4; spot × 4.6–13.4 | 3.0 high | Enterprise Center's desk, DeskComputer, UrbanLivingTableClock |
+| | 3 chairs | the sitter at c, v 6.2; two visitors at c ± 1.5, v 11.8 | +v; −v | CateringConferenceChair |
+| | Bookshelf on the partition | 15.9–17.5, 17.9–19.5, 35.2–36.8, 52.5–54.1 × 14.4–18.8 | into the office; 8.6 high | UrbanLivingBookshelf |
+| | Armchair in the corner by the door, away from the glass | 12.3–17.5, 29.6–34.8, 46.9–52.1, 52.5–57.7 × 18.8–24 | turned to the room | UrbanLivingArmchair |
+| | Print | the corridor wall over the armchair | −v | UrbanLivingSkylinePrint |
+| Upper hall | Two armchairs and a side table by the stair's glass | chairs 9.8–15 × 32.2–37.4 and 40–45.2; table 12.4–15 × 37.4–40 | −u, looking out over the walk | UrbanLivingArmchair ×2, UrbanLivingSideTable (its lamp unlit) |
+| Meeting room | Table for ten | top 38.5–48.5 × 38.1–42.1; spot 35.5–51.5 × 35.1–45.1 | 3.0 high | Enterprise Center's meeting table (oak top on two dark bases) |
+| | 10 chairs | v 37.0 and 43.2, at u 39.5 to 47.5 every 2 | to the table | CateringConferenceChair |
+| | Rug under the table | 37.5–49.5 × 34.4–45.4 | | UrbanLivingRug (charcoal wool) |
+| | Screen | the stair's wall, 37–43, 3.6–8.6 high | +u | the builders' wall screen (dark glass, lettering) |
+| | Whiteboard | the partition, 37–43, 4–8 high | −u | TP.whiteboard |
+| | Plant | 31–33 × 30.8–32.8 | | HousePlant |
+| Copy and supply | Copier in the inside corner | 57.4–60.4 × 30.8–33.8; its user's 3 to v 36.8 | +v; about 4 high | **NEW** (section 4) |
+| | Shelving on the partition | 57.4–59.4 × 36.8–44.2 | +u; 7 high | TCStockShelving |
+| | The upstairs cart's place | 63.4–65.4 × 38–42 | | Gameplay's |
+| | World's roof hatch and its fixed ladder | 66.5–69.4 × 30.8–33.8 | | World's |
+
+**In each building:**
+
+- 47 chairs: 39 CateringConferenceChair and 8 EventBanquetChair;
+- 21 DeskComputer;
+- 3 HousePlant, 4 SawyerToilet and 2 SawyerVanity;
+- 20 Urban Living pieces (bookshelves, armchairs, a side table, a rug, prints and desk clocks);
+- the copier.
+
+## 4. What's new: one office copier
+
+| Piece | Size | Triangles | Texture | Copies |
+|---|---|---|---|---|
+| Office copier: a floor-standing copier in light grey with a dark grey control panel and touch screen, a stack of paper drawers and an output tray | 3.0 wide × 4.0 high × 2.6 deep | at most 2,500 (the standard's limit for a small piece is 4,000) | 512 | 2, one in each office's copy room, the same mesh |
+
+- **How it's made:** with Studio's AI generator, as every home piece is, in a claimed Studio turn
+  after Level 12 is saved. Julie sees a sample picture first, with the first office's pictures.
+- **Why it's new:** nothing in the library is a copier. Sawyer's printer is a small desk printer
+  built from parts.
+
+## 5. Triangles and parts
+
+- **Shared meshes:** every reused piece is a mesh already in the place. A repeated piece is the same
+  mesh: the 39 chairs are one mesh, drawn in batches, as the performance guide found for planting.
+- **Urban Living pieces:** each is 4,000 triangles or fewer, by the interior standard's limit. The
+  20 in a building come to at most 80,000.
+- **The library's chairs, plants and fittings:** their counts aren't written anywhere. The builder's
+  first Studio turn reads each of the 16 different meshes once (the library's 9, the Urban Living 6
+  and the copier). Then it measures the furnished
+  office A from fixed views, as the performance guide measures every Westbridge building, before
+  Julie's pictures.
+- **Built from parts:** about 250 parts a building. A block is 12 triangles, so about 3,000
+  triangles:
+  - desks and screens, counters and boards;
+  - the stalls, the shelving and the computers.
+- **Collisions:**
+  - chairs are walk-through ("soft");
+  - computers, clocks, prints and other small pieces don't collide;
+  - desks, counters, tables, stalls, shelving and the bigger pieces do.
+- **The rule that decides** is the interior standard's: a view inside the office must read no more
+  than the busiest outdoor view World measures beside it. If it reads more, the furniture is cut
+  down, never the shell, the town or the trees' shadows. The first cuts would be:
+  - the visitors' chairs;
+  - the desk clocks and prints;
+  - half the open office's computers.
+
+## 6. For World's builder
+
+- **Where to build:** office A's rects are in its own (u, v) terms, as sheet 41 and office-park.luau.
+  Office B uses the same numbers in its own terms.
+- **The data:** the script's `GF` and `UF` lists hold every piece, and `CHAIRS` holds every chair
+  with its facing.
+- **The Urban Living pieces:**
+  - they are home catalog meshes (`Props.luau`'s `furniture(...)` entries);
+  - players' homes load them on demand;
+  - in the offices they stand as ordinary map pieces made from the same mesh and texture ids;
+  - nothing in `Props.luau` changes.
+- **Gameplay's two carts:** the plan keeps their places clear. The carts and every task spot
+  (sweep areas, the panes, the bins) are Gameplay's.
+- **Attributes:** any text on a piece stays 50 characters or fewer, and nothing goes on Player.
+
+## 7. What changed from sheet 41's stand-ins
+
+World drew its furniture only to show the walking room. Where this plan moves a piece:
+
+| Piece | Sheet 41 | Here | Why |
+|---|---|---|---|
+| Reception | counter u 9–11 | 10–12, its chair space reaching the stair's wall | no 1-wide strip behind the chair |
+| Break room table | 8 × 3.6 at 57.4–65.4 | 8 × 3 at 57.2–65.2 | the kitchen walk exactly 4, and 4.2 to the glass |
+| Cleaning store | the cart in the middle of the store's narrow end; shelves along the restroom wall; the mop sink in the far corner | the cart and mop sink along the restroom wall; the shelving under the landing | the store's narrow end is 7.4 wide: with the cart in the middle, only 1.4 and 1.8 were left beside it |
+| Offices' cabinet | a cabinet 6 long on the partition | an Urban Living bookshelf 4.4 long, touching the armchair's place | a real piece, and no narrow strip between them |
+| Upper hall's seats | low seats by the stair's glass | two armchairs and a side table | as drawn, with real pieces |
+| Copy room shelving | 38–45.4 | 36.8–44.2, from the copier's user space | no 1.2 gap behind the copier |
