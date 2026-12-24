@@ -911,7 +911,7 @@ SH.LIGHTS = {
 }
 -- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
 -- kept 1.5 inside the fence)
-SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 29.5, 8.5 } }
+SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 13, 8.5 } }
 SH.TREE_SCALE = { front = { Maple = 0.9 }, back = { Dogwood = 0.6 } } -- (else 1.0 in front, 0.85 behind)
 
 local function shHome(n)
@@ -1057,15 +1057,16 @@ local function roundVent(parent, f, r, trim)
 	return m
 end
 
--- A planted window box under a window (the cottage's), f at the window's bottom middle
+-- A planted window box under a window (the cottage's), f at the window's bottom middle, with the lighter
+-- phlox and catmint (Julie, 2026-12-24)
 local function windowBox(parent, f, w, seed)
 	Build.box(parent, "WindowBox", f, V(-w / 2 - 0.2, -1.8, 0), V(w / 2 + 0.2, -0.85, 0.95), { color = rgb(90, 59, 42), finish = Build.Finish.Wood })
 	local r = Random.new(seed)
 	local count = math.max(2, math.floor(w / 1.7))
 	for p = 0, count - 1 do
-		local kind = ({ "ParkAlyssum", "ParkPhlox", "ParkCatmint", "ParkSalvia" })[(p + seed) % 4 + 1]
+		local kind = ({ "ParkAlyssum", "ParkPhloxLow", "ParkCatmintLow", "ParkPhloxLow" })[(p + seed) % 4 + 1]
 		local at = f * V(-w / 2 + 0.6 + p * (w - 1.2) / (count - 1), -0.85, 0.5)
-		Scene.place(parent, kind, CFrame.new(at) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 elseif kind == "ParkSalvia" then 0.55 else 0.85) -- (wider salvia comes through the wall)
+		Scene.place(parent, kind, CFrame.new(at) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 else 0.85)
 	end
 end
 
@@ -1479,11 +1480,22 @@ local function smallHome(parent, n)
 			h.rect(fence, "Cap", b[1] - 0.14, b[2] + 0.2, b[1] + 0.14, b[4] - 0.2, G + 5.6, G + 5.8, cedar)
 		end
 	end
-	WB.bed(lot, h.P(24, 0, fenceZ - 2.4), { { -5, 0, 1.3 }, { -1.5, 0, 1.5 }, { 2, 0, 1.4 }, { 5.5, 0, 1.3 } }, n * 23, true, nil, G + 0.1)
+	-- the back bed: four patches with a plant in the middle of each, two alyssum and two of the lighter
+	-- catmint, the same at every house (Julie, 2026-12-24)
+	local back, turnBy = WB.model(lot, "Bed"), Random.new(n * 23)
+	for i, p in { { 19, 1.3 }, { 22.5, 1.5 }, { 26, 1.4 }, { 29.5, 1.3 } } do
+		local at = h.P(p[1], G + 0.4, fenceZ - 2.4)
+		WB.disc(back, "Mulch", V(at.X, 0, at.Z), p[2], G + 0.1, G + 0.4, WB.Look.mulch)
+		local alyssum = i % 2 == 1
+		Scene.place(back, if alyssum then "ParkAlyssum" else "ParkCatmintLow", CFrame.new(at) * CFrame.Angles(0, turnBy:NextNumber(0, 6.28), 0), if alyssum then 1.65 else 1.15)
+	end
+	local g0, g1 = h.X(17.2), h.X(31.3)
+	WB.noGrass(back, math.min(g0, g1), h.Z(fenceZ - 4.4), math.max(g0, g1), h.Z(fenceZ - 0.4))
 	for k, kind in home.d.trees do
 		local s, front = SH.TREE_SPOTS[k], k <= 2
+		local lx = if k == 4 and home.garden < 10 then 24.2 else s[1] -- (between the back bed's patches)
 		local lz = if front then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else D + math.min(s[2], home.garden - 1.5)
-		WB.tree(lot, "Store" .. kind, h.X(s[1]), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1)
+		WB.tree(lot, "Store" .. kind, h.X(lx), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1)
 	end
 
 	-- turn the home to face the crescent
