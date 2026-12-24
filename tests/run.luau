@@ -21468,6 +21468,24 @@ do
 	end)
 end
 
+-- Mr. Ortiz's Car-Trunk Orders (Level 12): the five customers' cars, as the builder sets them out.
+test("trunk orders: five cars, each its own color, backed into the stalls with the walkway clear", function()
+	local src = require("@lune/fs").readFile("tools/westbridge-build/Produce.luau")
+	local kinds, colors, last = { Sedan = 0, SUV = 0 }, {}, -460.5 -- (the accessible stall's middle)
+	for kind, color, z in src:gmatch('kind = "(%a+)", paint = "%a+", color = "(%a+)", z = (%-[%d%.]+)') do
+		kinds[kind] += 1
+		eq(colors[color], nil, `{color} once only: the job card names the car by it`)
+		colors[color] = kind
+		eq(tonumber(z), last - 9, "the next stall north")
+		last = tonumber(z)
+	end
+	eq(kinds.Sedan, 3)
+	eq(kinds.SUV, 2)
+	eq(colors.red ~= colors.green, true, "red and green, easily mixed up, are different kinds of car")
+	eq(colors.silver or colors.burgundy, nil, "nor silver beside white, nor burgundy beside red")
+	eq(src:find("at + V(-1, 0, 0)", 1, true) ~= nil, true, "nose to the Loop, trunk to the walkway")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
