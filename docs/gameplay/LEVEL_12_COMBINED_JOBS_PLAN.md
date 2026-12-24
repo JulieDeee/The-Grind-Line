@@ -1,15 +1,17 @@
 # Level 12's new jobs: the design (Gameplay, 2026-12-24)
 
-**Status (2026-12-24): all eight jobs are written and switched off,** on the branch gameplay/level12-jobs.
+**Status (2026-12-24): all eight jobs are switched on,** on the branch gameplay/level12-jobs. Julie: "go ahead and
+switch the level 12 jobs on so they can go through with the latest publish ( since im already level 12)".
 Nothing is in Studio or on main yet, and no job has been timed or seen in the game. Next comes Gameplay's
-Level 12 turn in Studio, after Level 11 is signed off and saved. Julie approved the ten new
+Level 12 turn in Studio, after a safety copy is saved. A job that isn't ready by the save goes back to switched
+off, and what it replaces keeps ringing. Julie approved the ten new
 jobs ("1. yes", 2026-12-24), then added house work: "lets add some gardening to level 12 we could do a
 couple houses and we could push some level 12 jobs to 13", and "i think that it should be gardening and
 mowing if it is a level 12 job". So this plan has **eight** new jobs for Level 12, and the four outside
 cleaning jobs move to Level 13 (section 6).
 
-**Julie settled the list in section 4** (2026-12-24: "stay at 5 and retire the two you mention"). It switches
-on in the same save as the new jobs, never before.
+**Julie settled the list in section 4** (2026-12-24: "stay at 5 and retire the two you mention"). It's on with the
+new jobs, in the same save.
 
 **In short**
 - Eight new jobs: four inside cleaning jobs, two houses' mowing and gardening, the truck stop and the
@@ -316,13 +318,12 @@ unless something takes its place. Any exception goes to Julie. **Not built:** th
 | Department 12 | the job pictures and the look of the new steps on the job card |
 | QA | the end-to-end run of each job, and the call rules at Level 12 |
 
-**Order of work in Studio, once Level 11 is saved:**
+**Order of work in Studio, once the safety copy is saved:**
 1. the four inside jobs, which need only the ways in;
 2. the two houses;
 3. the truck stop;
 4. the trunk orders, after the cars are in;
-5. all eight timed and priced by the framework, and only then the changes in section 4 switched on, in the
-   same save.
+5. all eight timed and priced by the framework, before the save.
 
 **To look at in Studio, besides the times:**
 - the marks: grime the right size on the toilets and sinks, and mowing marks off the street and clear of the
