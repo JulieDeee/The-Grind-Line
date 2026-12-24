@@ -19543,8 +19543,11 @@ do
 	local Shelf = require("../src/client/Phone/Shelf")
 	local ShopView = require("../src/client/Phone/ShopView")
 	local ShopTokens = require("../src/client/Phone/Tokens")
+	local ToolChoice = require("../src/client/Phone/ToolChoice")
 	local E = roblox.Enum
 	local modules = {
+		NPCs = NPCs,
+		ToolChoice = ToolChoice,
 		Apps = Apps,
 		Hartwell = { LOOKS = {} },
 		Items = Items,
@@ -20405,6 +20408,230 @@ do
 		p.appId = nil
 		p.render()
 		is(p.find("Card").BackgroundColor3, C.CardDark, "and Shopping dark again")
+	end)
+
+	-- (Executive Development, 2026-12-24) the first Commercial tool: three washers for the same jobs.
+	-- A made-up one, so this doesn't wait for the real one or change with it.
+	local function withCommercial(fn: (any) -> ())
+		local get = Items.get
+		local sample = table.clone(get("ProPressureWasher") :: any)
+		sample.id, sample.name, sample.tier, sample.price = "SampleWasher", "Commercial Pressure Washer", 3, 1200
+		sample.requires = { level = 11 }
+		table.insert(Items.LIST, sample)
+		Items.get = function(id)
+			return if id == sample.id then sample else get(id)
+		end
+		local ok, err = pcall(fn, sample)
+		Items.get = get
+		table.remove(Items.LIST, table.find(Items.LIST, sample))
+		if not ok then
+			error(err, 0)
+		end
+	end
+	-- the choice each switch shows as on, by its buttons
+	local function switches(p): { any }
+		local out = {}
+		local function look(root)
+			for _, d in root:GetChildren() do
+				if d.Name == "Switch" then
+					local row = { labels = {}, on = nil, buttons = {} }
+					for _, b in d:GetDescendants() do
+						if b:IsA("TextButton") then
+							row.labels[b.LayoutOrder] = b.Text
+							row.buttons[b.Text] = b
+							if b.BackgroundTransparency == 0 then
+								assert(row.on == nil, "one choice is on")
+								row.on = b.Text
+							end
+						end
+					end
+					table.insert(out, row)
+				else
+					look(d)
+				end
+			end
+		end
+		look(p.body)
+		return out
+	end
+
+	test("inventory: three washers share one card, and each switch shows the one in use", function()
+		withCommercial(function(sample)
+			local washes = #sample.jobs
+			local p = shopPhone(12)
+			p.appId = "Inventory"
+			local function own(inUse, byJob)
+				p.app.setInventory({
+					owned = { ProPressureWasher = {}, SampleWasher = {}, ProPushBroom = {} },
+					equipped = { PressureWasher = inUse, Broom = "ProPushBroom" },
+					jobEquipped = byJob or {},
+				})
+				p.render()
+			end
+			own("SampleWasher", { PressureWashing = { PressureWasher = "ProPressureWasher" } })
+			local all = switches(p)
+			eq(#all, (washes + 1) + (#Items.get("ProPushBroom").jobs + 1), "one set for the washers, one for the broom")
+			eq(table.concat(all[1].labels, " "), "Standard Pro Commercial")
+			eq(all[1].on, "Commercial", "every job")
+			eq(all[2].on, "Pro", "the one job with its own choice")
+			for i = 3, washes + 1 do
+				eq(all[i].on, "Commercial", `job {i - 1}`)
+			end
+			eq(table.concat(all[washes + 2].labels, " "), "Standard Pro", "a tool alone keeps its two halves")
+			eq(all[washes + 2].on, "Pro")
+			local words = p.words()
+			ok(words:find(`In use on {washes - 1} of {washes} jobs`, 1, true) ~= nil, "the Commercial washer's count")
+			ok(words:find(`In use on 1 of {washes} jobs`, 1, true) ~= nil, "and the Pro's")
+			-- a tap asks the server for that very tool
+			p.tap(all[1].buttons.Pro)
+			eq(p.sent[#p.sent], "SelectItem ProPressureWasher")
+			eq(p.toasts[#p.toasts], "Pro Pressure Washer on every job")
+			p.tap(all[3].buttons.Standard)
+			eq(p.sent[#p.sent], `SelectItem {(Items.standardFor("PressureWasher") :: any).id}`)
+			-- Standard in use, and nothing owned but the Commercial one
+			own("StandardPressureWasher")
+			p.app.setInventory({ owned = { SampleWasher = {} }, equipped = {} })
+			p.render()
+			eq(table.concat(switches(p)[1].labels, " "), "Standard Commercial", "never called Pro")
+			eq(switches(p)[1].on, "Standard")
+		end)
+	end)
+
+	test("inventory: the switches fit every phone, 44 px high and wide", function()
+		local three = {}
+		for i = 1, 3 do
+			three[i] = { id = `{i}`, label = ToolChoice.SHORT[i] }
+		end
+		local five = table.clone(three)
+		for i = 4, 5 do
+			five[i] = { id = `{i}`, label = ToolChoice.SHORT[i] }
+		end
+		for _, page in { 232, 248, 376, 531, 595 } do
+			local width = page - 24 - 6
+			eq(#ToolChoice.rows(three, width), 1, `three beside each other at {page}`)
+			for _, choices in { three, five } do
+				local seen = 0
+				for _, row in ToolChoice.rows(choices, width) do
+					local whole = 0
+					for _, cell in row do
+						seen += 1
+						whole += cell.share
+						local px = cell.share * width - 2
+						ok(px >= 44 - 2, `{choices[cell.index].label}: {px} px at {page}`)
+						ok(#choices[cell.index].label * 7 <= px, `{choices[cell.index].label} has its room at {page}`)
+					end
+					ok(math.abs(whole - 1) < 0.001, "the row is filled")
+				end
+				eq(seen, #choices, "every choice is there")
+			end
+		end
+		local halves = ToolChoice.rows({ three[1], three[2] }, 126)
+		eq(`{#halves} {halves[1][1].share} {halves[1][2].share}`, "1 0.5 0.5", "two are halves, as before")
+		withCommercial(function()
+			for _, page in { 232, 248, 376, 595 } do
+				local p = shopPhone(12, { width = page })
+				p.appId = "Inventory"
+				p.app.setInventory({ owned = { ProPressureWasher = {}, SampleWasher = {} }, equipped = {} })
+				p.render()
+				for _, badge in { p.find("Hartwell", p.find("ProPressureWasher")), p.find("Hartwell", p.find("SampleWasher")) } do
+					local letters = 0
+					for _, label in badge:GetChildren() do
+						if label:IsA("TextLabel") and label.Visible then
+							letters += #label.Text
+						end
+					end
+					ok(letters > 0 and letters * 8.2 + 18 <= page - 24 - 82, `the badge fits at {page}`)
+				end
+			end
+		end)
+	end)
+
+	test("shopping: a tool's words fit three tiers", function()
+		withCommercial(function(sample)
+			local p = shopPhone(12)
+			local function page(id, equipped)
+				p.app.setInventory({
+					owned = { ProPressureWasher = {}, SampleWasher = {} },
+					equipped = { PressureWasher = equipped },
+				})
+				p.app.show(nil, id)
+				return p.words()
+			end
+			ok(page("ProPressureWasher", "SampleWasher"):find("Not in use: you chose your Commercial Pressure Washer.", 1, true) ~= nil)
+			ok(page("SampleWasher", nil):find("Not in use: you chose Standard tools.", 1, true) ~= nil)
+			ok(page("SampleWasher", "SampleWasher"):find("In use on every job it fits.", 1, true) ~= nil)
+			ok(p.words():find("Standard and Pro", 1, true) == nil, "not just the two")
+			local badge = {}
+			for _, label in p.find("Hartwell"):GetChildren() do
+				if label:IsA("TextLabel") and label.Visible then
+					badge[label.LayoutOrder] = label.Text
+				end
+			end
+			eq(table.concat(badge, " "), "HARTWELL COMMERCIAL", "its badge, on its page")
+			-- bought: used at once, in few words; or a better one stays in use
+			local names = ToolChoice.jobNames(sample.jobs, tostring, function() end)
+			eq(
+				ToolChoice.bought("Hartwell X", names),
+				`Hartwell X is yours. It's now selected for all {#sample.jobs} jobs it fits.`
+			)
+			eq(ToolChoice.bought("X", { "A", "B" }), "X is yours. It's now selected for A and B.")
+			eq(ToolChoice.usedOn(names), `Used on {#sample.jobs} jobs.`)
+			eq(ToolChoice.usedOn({ "A", "B", "C" }), "Used on A, B and C.")
+			eq(ToolChoice.bought("X", { "A" }, "Y"), "X is yours. Your Y stays in use. Switch any time in Inventory.")
+			for _, case in {
+				{ inUse = "SampleWasher", says = "Your Commercial Pressure Washer stays in use." },
+				{ inUse = "ProPressureWasher", says = "It's now selected for all" },
+				{ says = "It's now selected for all" }, -- the server's list isn't here yet
+			} do
+				p = shopPhone(12)
+				p.app.setInventory({ owned = { SampleWasher = {} }, equipped = {} })
+				p.app.show(nil, "ProPressureWasher", true)
+				local function button(label)
+					for _, d in p.view.PurchaseSheet:GetDescendants() do
+						if d:IsA("TextButton") and d.Text == label then
+							return d
+						end
+					end
+					error(`no {label}`)
+				end
+				p.app.setInventory({ owned = { SampleWasher = {} }, equipped = { PressureWasher = case.inUse } })
+				p.tap(button("Confirm"))
+				ok(p.words(p.view.PurchaseSheet):find(case.says, 1, true) ~= nil, case.says)
+			end
+		end)
+	end)
+
+	test("shopping: every tier's name can be read on its badge", function()
+		for _, tier in Items.TIERS do
+			local on = tier.colors.secondary
+			ok(ShopTokens.contrast(ShopTokens.legible(tier.colors.primary, on), on) >= 4.5, tier.name)
+		end
+		local function same(tier)
+			local c = Items.TIERS[tier].colors
+			return table.concat(ShopTokens.legible(c.primary, c.secondary), ",") == table.concat(c.primary, ",")
+		end
+		ok(same(1) and same(2), "Standard and Pro keep their colours")
+	end)
+
+	test("shopping: two customers' jobs of one name say whose they are", function()
+		local names = ToolChoice.jobNames({ "a", "b", "c" }, function(id)
+			return if id == "c" then "Aisle Sweep" else "Dock Wash"
+		end, function(id)
+			return if id == "a" then "Mrs. Becker" else nil
+		end)
+		eq(table.concat(names, " | "), "Dock Wash (Mrs. Becker) | Dock Wash | Aisle Sweep")
+		-- the real ones: no tool's list has the same line twice
+		local p = shopPhone(12)
+		for _, item in Items.shopList("Equipment", 12) do
+			p.app.show(nil, item.id)
+			local seen = {}
+			for _, d in p.body:GetDescendants() do
+				if d:IsA("TextLabel") and d.Text:sub(1, #"• ") == "• " then
+					ok(not seen[d.Text], `{item.id}: {d.Text} once`)
+					seen[d.Text] = true
+				end
+			end
+		end
 	end)
 
 	test("shopping: words are never too small or cut off, and nothing overlaps, on every phone", function()

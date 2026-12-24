@@ -107,6 +107,30 @@ function Tokens.tint(c: RGB, surface: Surface?): RGB
 	return Tokens.mix(c, base, if dark then 0.78 else 0.86)
 end
 
+-- How bright a colour looks, 0 to 1, and how clearly one stands out on another (the web's measure:
+-- 4.5 or more for small words).
+local function luminance(c: RGB): number
+	local function part(v: number): number
+		local x = v / 255
+		return if x <= 0.04045 then x / 12.92 else ((x + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * part(c[1]) + 0.7152 * part(c[2]) + 0.0722 * part(c[3])
+end
+
+function Tokens.contrast(a: RGB, b: RGB): number
+	local x, y = luminance(a), luminance(b)
+	return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05)
+end
+
+-- `c` as words on the dark colour `on`: itself if it can be read there, else just lighter enough.
+function Tokens.legible(c: RGB, on: RGB): RGB
+	local t = 0
+	while t < 1 and Tokens.contrast(Tokens.mix(c, { 255, 255, 255 }, t), on) < 4.5 do
+		t += 0.05
+	end
+	return Tokens.mix(c, { 255, 255, 255 }, math.min(t, 1))
+end
+
 -- The pressed look: a little darker.
 function Tokens.pressed(c: RGB): RGB
 	return Tokens.mix(c, { 0, 0, 0 }, 0.12)
