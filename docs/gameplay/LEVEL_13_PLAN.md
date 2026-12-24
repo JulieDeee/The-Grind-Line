@@ -20,8 +20,8 @@ here is built, and nothing starts before Level 12 is saved, published and checke
 - **About 60 jobs** to choose from.
 - **XP from Level 12 to 13: 4,000** (10 to 11 is 1,500 and 11 to 12 is 3,000).
 - **Better window tools and better car wash equipment,** both.
-- **A faster bike,** with the Cycling Club; a moped after it (about Level 14), and the compact car after that.
-- **Rowing starts on Westbridge's lake** and earns rowing points. Cedarbrook's rowing needs them.
+- **A faster bike,** then a moped (about Level 14), then the compact car.
+- **Not at Level 13:** rowing on Westbridge's lake opens at Level 15 and the Cycling Club at Level 21.
 
 ## The count
 
@@ -51,7 +51,7 @@ Gameplay works out the list and the real count, and Julie approves it before any
 
 | Who | What |
 |---|---|
-| Julie | the job list; the new items' prices and pictures; the cycling and rowing plans |
+| Julie | the job list; the new items' prices and pictures |
 | Gameplay | the level cap from 12 to 13, with old saves kept safe; the job list; the jobs; timing and pricing |
 | World | the marked ways in, and any work areas the new jobs need |
 | Transportation & Logistics | a second spot of cars where a business has only 3 (the Auto Spa, Collision & Recovery) |
