@@ -73,10 +73,13 @@ Hartwell.ORANGE = Color3.fromRGB(240, 120, 24)
 Hartwell.GRAY = Color3.fromRGB(128, 132, 138)
 Hartwell.BLACK = Color3.fromRGB(24, 24, 24)
 
-local SUFFIX = { "Std", "Pro" }
+-- The Commercial blue, and a lighter one that can be read on a black plate.
+Hartwell.BLUE = Color3.fromRGB(40, 80, 200)
 
--- The prop for a tool in this tier ("Mower", 2 -> "MowerPro"). A tier above Professional uses the
--- Professional look until it has its own; a tool with no Hartwell look keeps its own prop.
+local SUFFIX = { "Std", "Pro", "Com" }
+
+-- The prop for a tool in this tier ("Mower", 2 -> "MowerPro"). A tool with no look in its tier uses
+-- the tier below's (the Commercial washer has its own); one with no Hartwell look keeps its own prop.
 function Hartwell.prop(base: string, tier: number): string
 	for t = math.clamp(tier, 1, #SUFFIX), 1, -1 do
 		local name = base .. SUFFIX[t]
@@ -125,6 +128,7 @@ type Piece = {
 	tilt: number?,
 	roll: number?,
 	round: boolean?, -- a round rod along its length (Z)
+	picture: boolean?, -- only in a picture: in use, EquipmentService builds it to fit the body
 }
 
 -- Positions and sizes are fractions of the mesh's own size (before any stretch).
@@ -237,7 +241,10 @@ local function plate(mesh: BasePart, base: string, tier: number, scale: number)
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.RichText = true
-	label.Text = if tier >= 2 then `HARTWELL <font color="#F07818">PRO</font>` else "HARTWELL"
+	label.Text = if tier >= 3
+		then `HARTWELL <font color="#78A5FF">COMMERCIAL</font>`
+		elseif tier == 2 then `HARTWELL <font color="#F07818">PRO</font>`
+		else "HARTWELL"
 	label.TextColor3 = Color3.fromRGB(236, 236, 236)
 	label.TextScaled = true
 	label.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
@@ -254,6 +261,9 @@ function Hartwell.dress(mesh: BasePart, name: string, scale: number, noPlate: bo
 	end
 	local size = mesh.Size / (look.stretch or Vector3.one)
 	for n, a in ADDONS[name] or {} do
+		if a.picture and not noPlate then
+			continue
+		end
 		local cf = mesh.CFrame
 			* CFrame.new(a.at * size)
 			* CFrame.Angles(math.rad(a.tilt or 0), 0, math.rad(a.roll or 0))

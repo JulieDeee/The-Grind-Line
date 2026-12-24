@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
+local CleanerMotion = require(script.Parent.CleanerMotion)
 
 local ToolMotionController = {}
 
@@ -21,7 +22,13 @@ local WALL_GAP = 0.15
 local MAX_PULL = 1.7
 
 -- Per character: the rake's resting joint, and how strongly the motion plays (eases in and out).
-type State = { restC0: CFrame?, weld: Weld?, strength: number, pull: number }
+type State = {
+	restC0: CFrame?,
+	weld: Weld?,
+	strength: number,
+	pull: number,
+	cleaner: CleanerMotion.State?,
+}
 local states: { [Model]: State } = {}
 
 -- The wall check's ray settings, shared (its list of characters is refreshed once a frame).
@@ -29,6 +36,21 @@ local wallParams = RaycastParams.new()
 wallParams.FilterType = Enum.RaycastFilterType.Exclude
 wallParams.RespectCanCollide = true
 local wallListAt = -1
+
+local function wallSettings(now: number): RaycastParams
+	-- (2026-12-14) one set of ray settings, its list of characters made once a frame
+	if wallListAt ~= now then
+		wallListAt = now
+		local ignore = {}
+		for _, other in Players:GetPlayers() do
+			if other.Character then
+				table.insert(ignore, other.Character)
+			end
+		end
+		wallParams.FilterDescendantsInstances = ignore
+	end
+	return wallParams
+end
 
 local function step(dt: number)
 	local now = os.clock()
@@ -57,6 +79,15 @@ local function step(dt: number)
 		state.strength += (want - state.strength) * math.min(1, dt * 6)
 		-- Each player's rhythm is a little different.
 		local t = now + (player.UserId % 97) * 0.13
+		-- (2026-12-24) the Commercial washer's floor head: only the head and its wand move
+		if equipment:GetAttribute("Motion") == "SurfaceCleaner" then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			state.cleaner = if humanoid
+				then CleanerMotion.step(equipment, root, humanoid, wallSettings(now), state.cleaner, t, dt)
+				else nil
+			continue
+		end
+		state.cleaner = nil
 		if motion.hand then
 			local target = root:FindFirstChild(HAND_TARGET)
 			if target and target:IsA("Attachment") then
@@ -73,18 +104,7 @@ local function step(dt: number)
 			-- Slide a long tool back from a wall in front, so it rests on it instead of going in.
 			local pullTo = 0
 			if motion.wall then
-				-- (2026-12-14) one set of ray settings, its list of characters made once a frame
-				local params = wallParams
-				if wallListAt ~= now then
-					wallListAt = now
-					local ignore = {}
-					for _, other in Players:GetPlayers() do
-						if other.Character then
-							table.insert(ignore, other.Character)
-						end
-					end
-					params.FilterDescendantsInstances = ignore
-				end
+				local params = wallSettings(now)
 				local ahead = root.CFrame.LookVector
 				for _, point in motion.wall do
 					local from = root.Position + Vector3.new(0, point[1], 0)

@@ -3555,6 +3555,12 @@ test("Q-T8: every server starts with the garden beds planted, and Gardening is u
 	local fn = src:match("local function plantGardens%(%)(.-)\nend\n")
 	eq(fn ~= nil, true, "plantGardens")
 	eq(fn:find("site.jobType ~= \"Gardening\" or kept[id]", 1, true) ~= nil, true, "Gardening sites only, never over kept work")
+	-- (Julie, 2026-12-24) and the marked beds at the Westbridge houses, which are never a job site
+	eq(fn:find("local beds = markedBeds()", 1, true) ~= nil, true, "the marked beds too")
+	local marked = src:match("local function markedBeds%(%)(.-)\nend\n")
+	eq(marked:find('GetAttribute("StartsPlanted") == "Gardening"', 1, true) ~= nil, true, "Residential's marker")
+	eq(marked:find("sites[", 1, true) == nil and marked:find("siteByAddress", 1, true) == nil, true, "never a place a call can go")
+	eq(fn:find("sites[id] = ", 1, true), nil, "nor made one here")
 	eq(fn:find("startWork(job, site)", 1, true) ~= nil, true, "laid out as the job lays it out")
 	eq(fn:find("kept[id] = done", 1, true) ~= nil, true, "kept like a finished job's work")
 	eq(fn:find("Instance.new", 1, true), nil, "nothing placed in the world")
@@ -6661,12 +6667,15 @@ local APPROVED_ITEMS = {
 	-- (Julie 2026-12-22: "we should add the broom and picker to the to buy list")
 	{ "ProPushBroom", "Pro Push Broom", 700, 11 },
 	{ "ProLitterPicker", "Pro Litter Picker", 700, 11 },
+	-- (Julie 2026-12-24: "approve level 11 commercial pressure washer for $1200")
+	{ "CommercialPressureWasher", "Commercial Pressure Washer", 1200, 11 },
 }
 -- (2026-12-23) Level 11's broom and picker waited here for their held models and pictures; both on
--- sale since (Executive Development, on Julie's approval). None waits now.
-local WAITING_FOR_ART: { [string]: boolean } = {}
+-- sale since (Executive Development, on Julie's approval).
+-- (2026-12-24) The Commercial Pressure Washer waits for Julie to see its picture, and for QA.
+local WAITING_FOR_ART: { [string]: boolean } = { CommercialPressureWasher = true }
 
-test("the approved catalog: names, prices and levels, $4,600 in all", function()
+test("the approved catalog: names, prices and levels, $5,800 in all", function()
 	local total, paid = 0, 0
 	for _, row in APPROVED_ITEMS do
 		local item = Items.get(row[1])
@@ -6675,10 +6684,10 @@ test("the approved catalog: names, prices and levels, $4,600 in all", function()
 		eq(item.price, row[3], `{row[1]} price`)
 		eq(item.requires.level, row[4], `{row[1]} level`)
 		eq(item.brand, if item.category == "Vehicle" then "Spoke & Pedal" else "Hartwell", `{row[1]} brand`)
-		eq(item.tier, 2, `{row[1]} is Professional`)
+		eq(item.tier, if row[1] == "CommercialPressureWasher" then 3 else 2, `{row[1]}'s tier`)
 		total += item.price
 	end
-	eq(total, 4600, "catalog total")
+	eq(total, 5800, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
 		-- (and the bike's cargo accessories in Milestone 7A, tested below)
@@ -6698,7 +6707,8 @@ test("item ids are unique and every item has what the shop needs", function()
 		eq(Items.get(item.id), item, item.id)
 		assert(#item.name > 0 and #item.description > 0 and #item.benefits.summary > 0, item.id)
 		assert(Items.PURCHASE_LABEL[item.category], `{item.id} category label`)
-		assert(Items.TIERS[item.tier] and Items.TIERS[item.tier].active, `{item.id} tier is active`)
+		assert(Items.tierOpen(item), `{item.id}: its tier is on sale, or it's sold by itself`)
+		eq(item.soldAlone == true, item.id == "CommercialPressureWasher", `{item.id}: sold by itself`)
 		assert(item.price >= 0 and item.price == math.floor(item.price), `{item.id} whole price`)
 		for _, jobId in item.jobs do
 			assert(Jobs[jobId], `{item.id}: unknown job {jobId}`)
@@ -7109,11 +7119,12 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, 11, "11 pro tools")
+	eq(#equipment, 12, "11 pro tools and the Commercial washer")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
-	eq(equipment[#equipment - 2].id, "ProPressureWasher", "then level 9")
-	eq(equipment[#equipment].id, "ProPushBroom", "Level 11's two last")
-	eq(equipment[#equipment].available and equipment[#equipment].availableNote == nil, true, "on sale")
+	eq(equipment[#equipment - 3].id, "ProPressureWasher", "then level 9")
+	eq(equipment[#equipment - 1].id, "ProPushBroom", "then Level 11's two")
+	eq(equipment[#equipment - 1].available and equipment[#equipment - 1].availableNote == nil, true, "on sale")
+	eq(equipment[#equipment].id, "CommercialPressureWasher", "the dearest last")
 	for i = 2, #equipment do
 		assert((equipment[i - 1].requires.level or 0) <= (equipment[i].requires.level or 0), "by level")
 	end
@@ -7259,6 +7270,9 @@ test("the Pro Garden Gloves become the Pro Gardening Kit, keeping purchases and 
 end)
 
 -- Equipment benefits (Milestone 5.3, Util/Gear) -----------------------------------------------
+local function unlockEntriesFor(items: { any }): { any }
+	return Unlocks.build({ items = items, isItemTierActive = Items.tierOpen })
+end
 -- The items a player uses on a job: their choice by slot, else the free Standard one.
 local function gearFor(jobId: string, chosen: { [string]: string }?): { [string]: any }
 	local items = {}
@@ -7357,6 +7371,106 @@ test("Level 11's pro broom and litter picker: every sweep, every outdoor litter 
 	end
 	-- indoors the litter is picked up by hand (an apartment's, a warehouse's): not the picker's
 	eq(table.find(picker.jobs, "ProduceStagingSweep"), nil, "a warehouse's packing litter is by hand")
+end)
+
+test("the Commercial Pressure Washer: every washing job, by itself, no range (2026-12-24)", function()
+	local item = Items.get("CommercialPressureWasher") :: any
+	local pro = Items.get("ProPressureWasher") :: any
+	eq(item.slot, "PressureWasher", "the pressure washer's place")
+	eq(pro.available, true, "the Pro stays on sale")
+	eq(table.concat(item.jobs, ","), table.concat(pro.jobs, ","), "the same jobs as the Pro")
+	for jobId, job in Jobs do
+		for _, step in job.steps do
+			if step.tool == "PressureWasher" then
+				eq(table.find(item.jobs, jobId) ~= nil, true, `it washes {jobId}`)
+			end
+		end
+	end
+	for _, jobId in item.jobs do
+		local def = Jobs[jobId]
+		local mine = Gear.tune(def, gearFor(jobId, { PressureWasher = "CommercialPressureWasher" }))
+		local pros = Gear.tune(def, gearFor(jobId, { PressureWasher = "ProPressureWasher" }))
+		for s, step in def.steps do
+			local t, p = mine.steps[s], pros.steps[s]
+			if step.kind ~= "Stain" then
+				eq(t.maxPerSecond, step.maxPerSecond, `{jobId} step {s}: only the washing changes`)
+				continue
+			end
+			eq(t.reach > p.reach and (t.pace :: number) > (p.pace :: number), true, `{jobId}: wider and faster than the Pro`)
+			-- (Executive Development) an honest player is never refused: the server allows as much more
+			-- than the tool's own rate as it does for the Standard washer, now and with the pre-launch
+			-- limits (1.25 times a player's rate: gameplay-job-speed-limits-prelaunch-2026-12-24.md)
+			eq(math.abs(t.maxPerSecond / (t.pace :: number) - step.maxPerSecond / step.pace) < 1e-9, true, `{jobId}: the same margin`)
+			for second = 0, 120, 0.5 do
+				local count = math.floor((t.pace :: number) * second) + 1
+				eq(Grid.fastEnough(count, second, t.maxPerSecond, Grid.BURST * t.burstScale), true, `{jobId}: {count} marks in {second} s`)
+				eq(count <= second * 1.25 * (t.pace :: number) + Grid.BURST * t.burstScale, true, `{jobId}: and before launch`)
+			end
+			-- and its earliest finish is well under the time of a job done twice as fast
+			eq(def.minSeconds * mine.minScale <= 0.5 * def.estimatedSeconds, true, `{jobId}: the minimum time never holds it back`)
+		end
+	end
+	-- the Commercial range isn't on sale: this one item is announced as itself, once it's sold
+	eq(Items.tier(item).active, false, "the tier stays inactive")
+	eq(Items.tierOpen(item), true, "but this one can be sold")
+	eq(Items.tierOpen({ tier = 3 } :: any), false, "and no other Commercial tool")
+	local entry
+	for _, e in unlockEntriesFor({ item }) do
+		entry = e
+	end
+	eq(entry.available, false, "no unlock card before it's on sale")
+	local sold = table.clone(item)
+	sold.available = true
+	for _, e in unlockEntriesFor({ sold }) do
+		entry = e
+	end
+	eq(`{entry.name} {entry.level} {entry.available}`, "Commercial Pressure Washer 11 true", "its own card then")
+end)
+
+test("the surface cleaner's pose (2026-12-24): both fists on the bar, its head out of the walls", function()
+	local CleanerPose = require("../src/shared/Util/CleanerPose")
+	local BroomPose = require("../src/shared/Util/BroomPose")
+	local V = BroomPose.v
+	local r, gap = CleanerPose.RADIUS, CleanerPose.GAP
+	local AHEAD = (Items.get("CommercialPressureWasher") :: any).benefits.steps.Stain.ahead
+	for _, body in { 0.8, 1, 1.25 } do
+		local name = `a body {body}`
+		local function arm(x: number): any
+			return { shoulder = V(x * body, 1.25 * body, 0), length = 1.67 * body, palm = V(0, -0.15 * body, 0) }
+		end
+		local floor, front = -3 * body, -0.6 * body
+		local pose = CleanerPose.solve(arm(1), arm(-1), floor, front, body)
+		eq(pose.fits, true, `{name}: both hands reach`)
+		eq(pose.bar.z < front, true, `{name}: the bar in front of the chest`)
+		eq(pose.bar.y - floor >= CleanerPose.LOWEST * body - 1e-6, true, `{name}: no lower than the hips`)
+		for side, f in { [1] = pose.right, [-1] = pose.left } do
+			eq(f.grip.x * side > 0 and f.grip.y == pose.bar.y and f.grip.z == pose.bar.z, true, `{name}: on the bar`)
+			eq(math.abs(BroomPose.dot(f.up, V(1, 0, 0))) < 1e-9, true, `{name}: the fist square across it`)
+			eq(f.up.y > 0, true, `{name}: the wrist above it`)
+			eq(f.at.x * side > 0, true, `{name}: the hands apart`)
+		end
+		-- clear ground: flat, where it washes
+		local lies = CleanerPose.place(AHEAD, body, {}, 0)
+		eq(`{lies.x} {lies.y} {lies.z} {lies.tilt}`, `0 0 {-AHEAD} 0`, `{name}: flat, {AHEAD} in front`)
+		-- a wall anywhere in front: no part of the head past it, nor behind the toes
+		for away = 1.15 * body, AHEAD + r + 1, 0.05 do
+			local p = CleanerPose.place(AHEAD, body, { ahead = away }, 0)
+			local depth = r * math.cos(p.tilt)
+			eq(-p.z + depth <= away + 1e-6, true, `{name}: a wall at {away}`)
+			eq(-p.z - depth >= CleanerPose.TOES * body - 1e-6, true, `{name}: in front of the toes, a wall at {away}`)
+			eq(p.y >= 0 and p.tilt >= 0 and p.tilt < math.pi / 2, true, `{name}: on the ground`)
+		end
+		-- something beside it: it moves over, whichever way it was swinging
+		for _, sway in { -0.35, 0, 0.35 } do
+			for near = 1, r + gap, 0.1 do
+				local a = CleanerPose.place(AHEAD, body, { left = near }, sway)
+				eq(a.x - r >= -near + gap - 1e-9, true, `{name}: {near} on the left`)
+				local b = CleanerPose.place(AHEAD, body, { right = near }, sway)
+				eq(b.x + r <= near - gap + 1e-9, true, `{name}: {near} on the right`)
+			end
+		end
+		eq(CleanerPose.place(AHEAD, body, { left = 1.2, right = 1.4 }, 0.3).x - 0.1 < 1e-9, true, `{name}: a gap narrower than it: down its middle`)
+	end
 end)
 
 test("the push broom's pose (2026-12-23): both fists round the handle, in reach, on every body", function()
@@ -9160,10 +9274,7 @@ local function unlockEntries()
 	return Unlocks.build({
 		apps = Apps.LIST,
 		items = Items.LIST,
-		isItemTierActive = function(item)
-			local tier = Items.tier(item)
-			return tier ~= nil and tier.active
-		end,
+		isItemTierActive = Items.tierOpen,
 		jobs = Jobs,
 		npcs = NPCs,
 		events = Events.LIST,
@@ -10753,8 +10864,9 @@ local function shopArgs(over: { [string]: any }): any
 		texts = MessageTexts,
 		items = Items.LIST,
 		tierName = function(item)
+			-- (as MessageService's) only a range that's on sale is announced as one
 			local t = Items.tier(item)
-			return t and t.name
+			return if t and t.active then t.name else nil
 		end,
 		level = 5,
 		owns = function(id)
@@ -10790,6 +10902,30 @@ local function shopArgs(over: { [string]: any }): any
 	end
 	return a
 end
+
+test("messages: the first Commercial tool is never announced as a range (2026-12-24)", function()
+	local sold = table.clone(Items.get("CommercialPressureWasher") :: any)
+	sold.available = true
+	local a = shopArgs({ level = 12, owned = { ProPressureWasher = true } })
+	a.items = { sold }
+	for _ = 1, 8 do
+		local news = MessageRules.shopNews(a)
+		if not news then
+			break
+		end
+		if news.key:sub(1, 5) == "info:" then
+			break -- (a store's own news: the washer has been announced)
+		end
+		eq(news.text:find("equipment range", 1, true), nil, news.text)
+		eq(news.key, "CommercialPressureWasher", "about the washer itself")
+		MessageRules.remember(a.state, news, 100000)
+		a.state.ShopBy = {}
+	end
+	local asIs = shopArgs({ level = 12 })
+	asIs.items = { Items.get("CommercialPressureWasher") }
+	local quiet = MessageRules.shopNews(asIs)
+	eq(quiet == nil or quiet.key ~= "CommercialPressureWasher", true, "silent before it's on sale")
+end)
 
 test("messages 7.4: shop news is about real products the player can buy and doesn't own", function()
 	local m = MessageRules.shopNews(shopArgs({}))

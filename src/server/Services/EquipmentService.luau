@@ -31,6 +31,7 @@ local Props = require(ReplicatedStorage.Shared.Config.Props).Props
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
 local BroomPose = require(ReplicatedStorage.Shared.Util.BroomPose)
+local CleanerPose = require(ReplicatedStorage.Shared.Util.CleanerPose)
 local MovementService = require(script.Parent.MovementService)
 local PropService = require(script.Parent.PropService)
 
@@ -593,6 +594,23 @@ local function vacuum(model: Model, root: BasePart, humanoid: Humanoid, ahead: n
 	)
 end
 
+-- The pressure washer's motor, heard from the tool.
+local function washerSound(holder: BasePart)
+	if Sounds.PressureWasher == "" then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "Engine"
+	sound.SoundId = Sounds.PressureWasher
+	sound.Looped = true
+	sound.Volume = 0.35
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = 8
+	sound.RollOffMaxDistance = 70
+	sound.Parent = holder
+	sound:Play()
+end
+
 -- A pressure washer's spray gun held low in both hands, the lance angled down so the jet hits the
 -- ground `ahead` studs in front, where a cloud of spray rises. Swept side to side (ToolMotion).
 local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
@@ -658,18 +676,7 @@ local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, 
 	mist.EmissionDirection = Enum.NormalId.Top
 	mist.Parent = ground
 	spraySound(ground, 0.25)
-	if Sounds.PressureWasher ~= "" then
-		local sound = Instance.new("Sound")
-		sound.Name = "Engine"
-		sound.SoundId = Sounds.PressureWasher
-		sound.Looped = true
-		sound.Volume = 0.35
-		sound.RollOffMode = Enum.RollOffMode.InverseTapered
-		sound.RollOffMinDistance = 8
-		sound.RollOffMaxDistance = 70
-		sound.Parent = holder
-		sound:Play()
-	end
+	washerSound(holder)
 	weldAll(model, holder, root, true)
 	local character = humanoid.Parent :: Model
 	armTo(
@@ -964,6 +971,131 @@ local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 	end
 	weldAll(model, holder, root, true)
 	-- Each fist round the handle (its turn too), on the holder, so the strokes move the hands with it.
+	for _, side in { "Right", "Left" } do
+		local fist = if side == "Right" then pose.right else pose.left
+		local target = gripPoint(holder, `{side}Grip`, root.Position)
+		target.WorldCFrame = root.CFrame
+			* CFrame.fromMatrix(world(fist.at), world(fist.right), world(fist.up), world(fist.back))
+		armTo(character, humanoid, side, target, true)
+	end
+end
+
+-- (2026-12-24) The Commercial Pressure Washer's surface cleaner: a round floor head pushed along in
+-- front, a wand up from its swivel and a handlebar held in both fists (Util/CleanerPose, from this
+-- body's own arms). The head and the wand are each on a joint of their own, which every screen moves
+-- (CleanerMotion): it lies on the ground, keeps out of walls and rails, and the hands stay on the bar.
+local RUBBER = Color3.fromRGB(26, 26, 28)
+local BAR = 0.15 -- the tubes' thickness
+local function surfaceCleaner(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+	local character = humanoid.Parent :: Model
+	local feet = humanoid.HipHeight + root.Size.Y / 2
+	local body = math.clamp(feet / 3, 0.75, 1.4)
+	local function arm(side: string): BroomPose.Arm
+		local shoulder, length = armOf(character, root, side)
+		local _, palm = handOf(character, side)
+		return { shoulder = vec(shoulder), length = length, palm = vec(palm) }
+	end
+	local chest = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local depth = if chest and chest:IsA("BasePart") then chest.Size.Z else 1
+	local pose = CleanerPose.solve(arm("Right"), arm("Left"), -feet, -(depth / 2 + 0.1 * body), body)
+	local bar = root.CFrame * CFrame.new(world(pose.bar))
+	model:SetAttribute("Motion", "SurfaceCleaner")
+	model:SetAttribute("Ahead", ahead)
+	-- (for the check in Studio: each hand's distance from its shoulder, as a share of the arm)
+	model:SetAttribute("Reach", string.format("%.2f %.2f", pose.right.reach, pose.left.reach))
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), bar, STEEL)
+	holder.Transparency = 1
+	weldTo(holder, root, "Attach")
+
+	-- A round tube along the holder's X, `x` from the bar's middle.
+	local function tube(
+		name: string,
+		length: number,
+		thick: number,
+		x: number,
+		color: Color3,
+		material: Enum.Material
+	)
+		local p =
+			part(model, name, Vector3.new(length, thick, thick), bar * CFrame.new(x, 0, 0), color, material)
+		p.Shape = Enum.PartType.Cylinder
+		weldTo(p, holder, "Joint")
+		return p
+	end
+	local wide = CleanerPose.GRIP * body
+	tube("Bar", 2 * wide + 0.62 * body, BAR, 0, STEEL, Enum.Material.Metal)
+	for _, x in { -wide, wide } do
+		tube("Grip", 0.56 * body, BAR + 0.07, x, RUBBER, Enum.Material.Rubber)
+	end
+	-- the valve where the wand meets the bar, in the Commercial blue
+	tube("Valve", 0.42, BAR + 0.15, 0, Hartwell.BLUE, Enum.Material.Metal)
+
+	-- The head flat on the ground, and the wand from the bar to its swivel.
+	local place = CleanerPose.place(ahead, body, {}, 0)
+	local headAt = root.CFrame * CFrame.new(place.x, -feet, place.z)
+	local held = Instance.new("Model")
+	local head = heldMesh(held, "SurfaceCleaner", 1, headAt)
+	if head then
+		head.CFrame = headAt * CFrame.new(0, head.Size.Y / 2, 0)
+	else
+		-- A plain round cover if the mesh won't load.
+		head = part(
+			held,
+			"Cover",
+			Vector3.new(2 * CleanerPose.RADIUS, 0.4, 2 * CleanerPose.RADIUS),
+			headAt * CFrame.new(0, 0.2, 0),
+			Hartwell.BLUE
+		)
+		local round = Instance.new("SpecialMesh")
+		round.MeshType = Enum.MeshType.Sphere
+		round.Parent = head
+	end
+	local cover = head :: BasePart
+	cover.Name = "Head"
+	cover.Parent = model
+	held:Destroy()
+	for _, p in cover:GetDescendants() do -- (its plate and add-ons)
+		if p:IsA("BasePart") then
+			p.Anchored = false
+			weldTo(p, cover)
+		end
+	end
+	weldTo(cover, holder, "Joint")
+	local top = bar.Position
+	local foot = (root.CFrame * CFrame.new(world(CleanerPose.hub(place, -feet, 0)))).Position
+	local wand = tube("Wand", (foot - top).Magnitude, BAR - 0.02, 0, STEEL, Enum.Material.Metal)
+	wand.CFrame = CFrame.lookAt((top + foot) / 2, foot) * CFrame.Angles(0, math.rad(90), 0)
+	local joint = wand:FindFirstChild("Joint") :: Weld
+	joint.C0 = holder.CFrame:ToObjectSpace(wand.CFrame)
+
+	-- Spray from under the head's skirt, all round it.
+	local r = CleanerPose.RADIUS
+	local ring = part(model, "Spray", Vector3.new(2 * r, 0.1, 2 * r), headAt * CFrame.new(0, 0.08, 0), STEEL)
+	ring.Transparency = 1
+	weldTo(ring, cover)
+	local mist = Instance.new("ParticleEmitter")
+	mist.Name = "Mist"
+	mist.Shape = Enum.ParticleEmitterShape.Cylinder
+	mist.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	mist.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	mist.EmissionDirection = Enum.NormalId.Top
+	mist.Rate = 60
+	mist.Lifetime = NumberRange.new(0.25, 0.5)
+	mist.Speed = NumberRange.new(1, 2.5)
+	mist.Acceleration = Vector3.new(0, -5, 0)
+	mist.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.2),
+		NumberSequenceKeypoint.new(1, 0.7),
+	})
+	mist.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.6),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	mist.Color = ColorSequence.new(Color3.fromRGB(225, 238, 250))
+	mist.Parent = ring
+	spraySound(ring, 0.25)
+	washerSound(holder)
+
 	for _, side in { "Right", "Left" } do
 		local fist = if side == "Right" then pose.right else pose.left
 		local target = gripPoint(holder, `{side}Grip`, root.Position)
@@ -1348,7 +1480,11 @@ local function build(player: Player)
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "PressureWasher" then
-		pressureWasher(model, root, humanoid, holding.ahead)
+		if building >= 3 then
+			surfaceCleaner(model, root, humanoid, holding.ahead)
+		else
+			pressureWasher(model, root, humanoid, holding.ahead)
+		end
 	elseif holding.tool == "TrashBag" then
 		if building < 2 or not litterPicker(model, root, humanoid) then
 			trashBag(model, root, humanoid)

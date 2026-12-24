@@ -68,6 +68,8 @@ export type ItemDef = {
 	-- and panniers need the basket).
 	needs: string?,
 	availableNote: string?, -- why not yet, shown instead of Buy
+	-- Sold by itself before its tier's range is (the tier stays inactive): the first Commercial tool.
+	soldAlone: boolean?,
 }
 
 export type Tier = {
@@ -562,6 +564,34 @@ local LIST: { ItemDef } = {
 		preview = { "LitterPickerPro", "HoopBagPro" },
 		available = true,
 	},
+
+	-- Commercial ---------------------------------------------------------------------------------
+	-- (Julie 2026-12-24: "approve level 11 commercial pressure washer for $1200") The first Commercial
+	-- tool, sold by itself: the rest of the range isn't built, so the tier stays inactive. Pay and XP
+	-- stay the same, and the Pro stays on sale. Not on sale until Julie has seen its picture and QA
+	-- has passed it.
+	{
+		id = "CommercialPressureWasher",
+		name = "Commercial Pressure Washer",
+		description = "A big machine on wheels with a round floor-cleaning head.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "PressureWasher",
+		price = 1200,
+		requires = { level = 11 },
+		jobs = WASHER_JOBS,
+		benefits = {
+			summary = "Cleans a much wider strip, for big washes in far less time.",
+			-- The wash rate sets a wash's time (a player has to wait for the marks under the jet), so it
+			-- goes up with the width: 3.2 marks a second to 6, 1.6 to 2.8 wide.
+			steps = { Stain = { reach = 2.8, ahead = 3.6, pace = 6 } },
+		},
+		model = "SurfaceCleanerCom",
+		preview = { "SurfaceCleanerCom", "WasherMachineCom" },
+		soldAlone = true,
+		available = false,
+	},
 }
 
 -- Lifestyle pieces on sale (Milestone 7, Config/Lifestyle): furniture and clothing once made. A
@@ -616,6 +646,12 @@ end
 
 function Items.tier(item: ItemDef): Tier
 	return Items.TIERS[item.tier]
+end
+
+-- Whether this item can be announced and sold: its tier's range is, or it's sold by itself.
+function Items.tierOpen(item: ItemDef): boolean
+	local tier = Items.tier(item)
+	return tier ~= nil and (tier.active or item.soldAlone == true)
 end
 
 -- "Hartwell Pro Gardening Kit"

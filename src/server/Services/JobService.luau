@@ -77,6 +77,7 @@ local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
+local Props = require(ReplicatedStorage.Shared.Config.Props).Props
 local Windows = require(ReplicatedStorage.Shared.Config.Windows)
 local WorkSites = require(ReplicatedStorage.Shared.Config.WorkSites)
 local WorkBarriers = require(ReplicatedStorage.Shared.Config.WorkBarriers)
@@ -2317,6 +2318,31 @@ local function setOutBucket(job: Job, site: Site)
 	end
 end
 
+-- Where the machine may stand, from the player: left, right, behind left, behind right, behind.
+local WASHER_SPOTS = {
+	Vector3.new(-1, 0, 0),
+	Vector3.new(1, 0, 0),
+	Vector3.new(-0.75, 0, 0.75),
+	Vector3.new(0.75, 0, 0.75),
+	Vector3.new(0, 0, 1),
+}
+-- Whether nothing solid stands where the machine would (players don't count).
+local function washerFits(at: Vector3, size: Vector3): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local ignore: { Instance } = { Workspace.Terrain }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local wide = math.max(size.X, size.Z)
+	local box = Vector3.new(wide, size.Y - 0.6, wide)
+	return #Workspace:GetPartBoundsInBox(CFrame.new(at + Vector3.new(0, 0.3, 0)), box, params) == 0
+end
+
 -- The pressure washer machine, set down beside the player where they start (gone when the job
 -- ends). Loads in the background; dropped if the job has ended by then.
 local function setOutWasher(player: Player, job: Job)
@@ -2325,14 +2351,27 @@ local function setOutWasher(player: Player, job: Job)
 	if not root then
 		return
 	end
-	local beside = (root.CFrame * CFrame.new(-2.5, 0, 0.5)).Position
-	local ground = groundAt(beside.X, beside.Z)
-	local scale = 1.15
-	local at = Vector3.new(beside.X, ground + 2.4 * scale / 2, beside.Z)
-	local face = Vector3.new(root.Position.X, at.Y, root.Position.Z)
-	-- In the Hartwell look of the pressure washer the player chose (Standard or Pro, with its plate).
+	-- In the Hartwell look of the pressure washer the player chose (with its plate).
 	local look = Hartwell.prop("WasherMachine", EquipmentService.tierFor(player, "PressureWasher"))
-	local machine = PropService.build(look, CFrame.lookAt(at, face), scale, nil)
+	local scale = 1.15
+	local size = Props[look].size * scale
+	-- On the player's left, or (2026-12-24: the Commercial machine is bigger) where there's room for
+	-- it: not in a wall or a rail, nor over a dock's edge. Nowhere clear: on the left as before.
+	local out = 2 + size.Z / 2 -- (2.6 for the Standard machine)
+	local at: Vector3?
+	for _, side in WASHER_SPOTS do
+		local beside = (root.CFrame * CFrame.new(side.X * out, 0, side.Z * out + 0.5)).Position
+		local ground = groundAt(beside.X, beside.Z)
+		local place = Vector3.new(beside.X, ground + size.Y / 2, beside.Z)
+		at = at or place
+		if math.abs(ground - groundAt(root.Position.X, root.Position.Z)) < 1 and washerFits(place, size) then
+			at = place
+			break
+		end
+	end
+	local place = at :: Vector3
+	local face = Vector3.new(root.Position.X, place.Y, root.Position.Z)
+	local machine = PropService.build(look, CFrame.lookAt(place, face), scale, nil)
 	if not machine then
 		return
 	elseif jobs[player] ~= job then
@@ -4240,9 +4279,49 @@ end
 -- Gardening job there clears and replants them as before: its spots are laid out afresh when the
 -- player arrives, so the job's pay, work and cells don't change. Nothing is placed in the world
 -- (the flowers are drawn on each screen, as for a finished job).
+-- (Julie, 2026-12-24: Maplewood's beds at the Westbridge houses, planted from the start) So do the beds
+-- in Westbridge marked StartsPlanted = "Gardening" with their Address and SitePart (Residential's
+-- SH.BEDS). They have no JobType, so they are never a job site: Maplewood's garden calls can't go
+-- there. A Westbridge garden job at the same beds later takes over their id, as Maplewood's does.
+local function markedBeds(): { [string]: Site }
+	local beds: { [string]: Site } = {}
+	local westbridge = Workspace:FindFirstChild("Westbridge")
+	for _, part in if westbridge then westbridge:GetDescendants() else {} do
+		local address = part:IsA("BasePart")
+			and part:GetAttribute("StartsPlanted") == "Gardening"
+			and part:GetAttribute("Address")
+		if type(address) == "string" then
+			local id = `{address}:Gardening`
+			local site = beds[id]
+			if not site then
+				site = {
+					id = id,
+					jobType = "Gardening",
+					address = address,
+					property = address,
+					parts = {},
+					target = part.Position,
+				}
+				beds[id] = site
+			end
+			table.insert(site.parts, part)
+		end
+	end
+	for _, site in beds do
+		table.sort(site.parts, function(a, b)
+			return (a:GetAttribute("SitePart") or 1) < (b:GetAttribute("SitePart") or 1)
+		end)
+	end
+	return beds
+end
+
 local function plantGardens()
 	local gear = Gear.tune(Jobs.Gardening, {})
+	local beds = markedBeds()
 	for id, site in sites do
+		beds[id] = site
+	end
+	for id, site in beds do
 		if site.jobType ~= "Gardening" or kept[id] then
 			continue
 		end
