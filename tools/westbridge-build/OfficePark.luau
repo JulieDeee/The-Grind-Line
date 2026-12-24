@@ -1,0 +1,882 @@
+--!nocheck
+-- (World Development, 2026-12-24) Site 23, the Business District's two offices: the home of Julie's
+-- office cleaning gig (sweep both floors, the lot's litter, windows, pressure-wash the lot, leaves).
+-- Julie approved them on 2026-12-24 ("i approve the office buildings") from sheets 36, 37 and 41
+-- (tools/westbridge-plan/office-park.luau, the floor plans as agreed with Interior Design). Grind Line
+-- Test ONLY; see README.md to run, in this order:
+--   OfficePark.build("Site")    -- the greybox block set aside; the lot, walks, lawns, green, drives,
+--                                  the Loop's new sidewalk, Market Street's kerb cut, 17 trees, 6 lamps
+--   OfficePark.build("OfficeA") -- the west office: its shell, floors, inside walls, stair, lights, roof
+--   OfficePark.build("OfficeB") -- the east office, its mirror image (a turn of its own, after A's
+--                                  pictures)
+--   OfficePark.report()         -- parts, lights (none may cast shadows), windows, the stairs measured
+--
+-- Two offices 70 x 50, two storeys, 26 high to the coping, mirror images either side of a 15-wide
+-- walk. Limestone piers every 5 with the glass between them (two panes a bay, a mullion between), a
+-- precast spandrel band over the ground storey, a frieze and coping; 93 windows a building (7 frosted,
+-- behind the cleaning store and the restrooms), named Glass so the window jobs find them; the entrance
+-- on the lot side under a canopy with the office's letter on its fascia (the accent pier beside it),
+-- a side door onto the walk between the offices. Inside, every floor hard for sweeping: ground, the
+-- open office (polished concrete), the lobby and corridor (stone tiles), two restrooms and the break
+-- room (tiles), the cleaning store under the stair (sealed concrete); upper, four offices and the
+-- meeting room (wood-look vinyl), the corridor and hall (stone tiles), the copy and supply room
+-- (sealed concrete). A half-landing stair built with Stairs.luau (flights 7.4 wide, 11 risers of
+-- 0.56 by 1.16 each). 16 lights a building, none casting shadows: one in every room with a door.
+-- Interior Design furnishes both floors afterwards; Gameplay places the task spots.
+--
+-- Three things differ from the sheets, on purpose (World Development, 2026-12-24):
+-- 1. The whole site stands 5 further north (NORTH below). The sheets took Commerce Way's north
+--    sidewalk from the greybox (z -786 to -781), but CommercePark.luau built Commerce Way 32 wide, so
+--    the sidewalk is z -791 to -786. Moved, the front lawn keeps its 8 and its 4 trees; the green, held
+--    by Market Street's sidewalk, keeps 67 of its depth (72 drawn).
+-- 2. The floors stand at 0.8 and 13.2 (the sheets' 0.6 and 13, plus 0.2): level with every Westbridge
+--    sidewalk, so nothing steps between the streets, the walks round the offices and both doors.
+-- 3. The stair climbs in 22 risers of 0.564, 11 a flight (the sheets: 20 of 0.62): Stairs.flight
+--    allows a rise of 0.6 at most. The plan is the sheets': the lower flight from v 30.8 to the
+--    landing at v 42.4, the upper flight back from it to the corridor at v 30.8; the landing at 7.0.
+-- Every window is two panes (sheet 37), each a part named Glass: 186 panes a building, 14 frosted.
+-- Market Street's south sidewalk is cut by ResidentialStreets.linden too; after Linden Court is
+-- rebuilt, run Site again (it starts again from the sidewalk it finds).
+--
+-- Set aside to ServerStorage.GreyboxReplaced/OfficePark, never deleted: the greybox's site 23 block.
+-- Market Street's south sidewalk (the greybox's) is cut at the drive: the west piece keeps the
+-- greybox part, the east one is a clone tagged OfficeParkCut, and the first size is kept in
+-- OfficeParkSize and OfficeParkPosition attributes, so a rerun starts again from it.
+-- Coordinates in studs; north is -Z; Commerce Way is south of the offices, the lot north of them.
+
+local WB = require(script.Parent.WB)
+local Build = require(script.Parent.Build)
+local Stairs = require(script.Parent.Stairs)
+local K = require(script.Parent.CPKit)
+
+local OP = {}
+local V, rgb, L = WB.V, WB.rgb, WB.Look
+local F = Build.Finish
+
+----------------------------------------------------------------------------------------------------
+-- The plan's numbers (sheets 36 and 41; z moved NORTH)
+----------------------------------------------------------------------------------------------------
+local NORTH = 5
+local function N(z) return z - NORTH end -- a z on the sheets to the place
+
+local LOT_Y, WALK_Y = 0.2, 0.8 -- the lot's asphalt (as the roads), the walks (as the sidewalks)
+local LAWN_Y = 0.3 -- lawn parts, as Lakeside's
+local FLOOR1, FLOOR2 = 0.8, 13.2 -- the floors' tops
+local SKIN = 0.02 -- the floor finishes over the slabs
+local CEIL1, CEIL2 = 12.6, 24.4 -- the slabs' undersides: the ceilings
+local ROOF_Y = 25.0 -- the roof deck's top
+local COPING = 26 -- the parapet's coping, 25.6 to 26
+local GLASS1, GLASS2 = { 1, 10 }, { 15, 23 } -- the two storeys of glass
+local DOOR_H = 8.2 -- the doors' heads above their floor
+local DOOR_TOP = FLOOR1 + DOOR_H
+local RISERS = 11 -- a flight
+local RISE, GOING = (FLOOR2 - FLOOR1) / (2 * RISERS), 1.16
+local LANDING = FLOOR1 + RISERS * RISE
+
+local W, D, BAY = 70, 50, 5
+local ZFRONT, ZBACK = N(-800), N(-850) -- the Commerce Way face (south) and the lot face (north)
+local OFFICES = {
+	A = { name = "A", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
+	B = { name = "B", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
+}
+local GAP = { 480, 495 }
+
+-- the streets as built
+local COMMERCE_WALK = { -791, -786 } -- Commerce Way's north sidewalk (CommercePark.luau)
+local MARKET_WALK = { -1029, -1024 } -- Market Street's south sidewalk (the greybox's)
+local LOOP_X = 572 -- the Loop's west edge (CommercePark.luau's LOOP_E)
+local LOOP_WALK = { 566, 572 } -- new: the Loop's sidewalk on its west side, as ask A's strip
+
+-- walks round every face (the standing for a pole, a ladder or a lift, 6 wide or more)
+local FRONT_WALK = { N(-800), N(-794) }
+local LAWN = { N(-794), COMMERCE_WALK[1] } -- the front lawn, to Commerce Way's sidewalk
+local BACK_WALK = { N(-858), N(-850) }
+local WEST_WALK = { 404, 410 }
+local LAWN_PATH = { 485.5, 489.5 }
+
+-- the lot: 48 spaces in four rows of 9 x 15 stalls, two 13-wide aisles, a planted island
+local LOT = { x0 = 410, x1 = 566, z0 = N(-952), z1 = N(-858) }
+local DRIVE_W = { 410, 423 } -- in and out from Market Street, through the green
+local ROWS = { { N(-873), N(-858) }, { N(-901), N(-886) }, { N(-924), N(-909) }, { N(-952), N(-937) } }
+local AISLES = { { N(-886), N(-873) }, { N(-937), N(-924) } } -- the second runs on to the Loop
+local ISLAND = { N(-909), N(-901) }
+local STALL0, STALLW, STALLS = 423, 9, 13
+local WALKWAY = 8 -- the 8th stall's width in every row is the marked walkway (x 486 to 495)
+local ROW_END = { 540, 553 }
+local ACCESSIBLE = { 7, 9 } -- row A, either side of the walkway
+local GREEN = { x0 = 404, x1 = 566, z0 = MARKET_WALK[2], z1 = LOT.z0 }
+local GREEN_WALK = { 486, 495 }
+local TREES = {
+	front = { { 418, N(-790) }, { 460, N(-790) }, { 515, N(-790) }, { 558, N(-790) } },
+	island = { { 436, N(-905) }, { 458, N(-905) }, { 478, N(-905) }, { 503, N(-905) }, { 525, N(-905) } },
+	rowEnds = { { 546.5, N(-865.5) }, { 546.5, N(-893.5) }, { 546.5, N(-916.5) }, { 546.5, N(-944.5) } },
+	green = { { 440, -982 }, { 470, -1004 }, { 520, -990 }, { 550, -1008 } }, -- held by Market Street
+}
+local LAMPS = { { 427, N(-905) }, { 447, N(-905) }, { 514, N(-905) }, { 549, N(-905) }, { 455, N(-856) }, { 520, N(-856) } }
+
+-- Inside, in each office's own terms (sheet 41): u along it from the walk between the offices (u 0)
+-- to its far end (u 70), v from the Commerce Way face (v 0) to the lot face (v 50). The walls are 0.6
+-- outside and 0.4 inside (0.2 between the restrooms).
+local STAIR = { u0 = 15.4, u1 = 30.6, mid = { 22.8, 23.2 }, foot = 30.8, back = 49.4 }
+STAIR.top = STAIR.foot + (RISERS - 1) * GOING -- the lower flight's top riser: the landing from here (42.4)
+STAIR.upFoot = STAIR.top -- the upper flight's first riser, on the landing's edge
+STAIR.head = STAIR.upFoot - (RISERS - 1) * GOING -- its top riser: the corridor from here (30.8)
+
+----------------------------------------------------------------------------------------------------
+-- Looks
+----------------------------------------------------------------------------------------------------
+local STONE = { color = rgb(221, 213, 196), finish = { material = Enum.Material.Limestone } }
+local PRECAST = { color = rgb(207, 198, 179), finish = { material = Enum.Material.Limestone } } -- the spandrel band
+local COPE = { color = rgb(185, 176, 158), finish = { material = Enum.Material.Limestone } }
+local BASE = { color = rgb(118, 116, 110), finish = { material = Enum.Material.Slate } }
+local FRAME = { color = rgb(58, 61, 66), finish = F.Metal } -- dark anodised aluminium
+local GLASS = { color = rgb(143, 179, 204), finish = F.Glass, transparency = 0.55, reflectance = 0.1 }
+local FROSTED = { color = rgb(211, 224, 232), finish = F.Glass, transparency = 0.2 }
+local LEAF = { color = rgb(143, 179, 204), finish = F.Glass, transparency = 0.6, reflectance = 0.1, collide = false }
+local CANOPY = { color = rgb(46, 49, 53), finish = F.Metal }
+local SOFFIT = { color = rgb(238, 236, 230), shadow = false }
+local ACCENT = {
+	A = { color = rgb(63, 111, 143), finish = F.Metal },
+	B = { color = rgb(143, 106, 63), finish = F.Metal },
+}
+local MEMBRANE = { color = rgb(141, 143, 147), finish = { material = Enum.Material.Rubber }, shadow = false }
+local PLANT = { color = rgb(154, 156, 160), finish = F.Metal }
+local PLASTER = { color = rgb(242, 238, 230), finish = F.Plaster }
+local CEILING = { color = rgb(246, 244, 238), finish = F.Plaster }
+local PART_GLASS = { color = rgb(169, 200, 219), finish = F.Glass, transparency = 0.7 }
+local DOOR_LEAF = { color = rgb(214, 204, 186), finish = F.Wood, collide = false } -- open, against the wall
+local HANDLE = { color = rgb(170, 174, 178), finish = F.Metal, collide = false, shadow = false }
+local LIGHT_PANEL = { color = rgb(255, 246, 228), finish = { material = Enum.Material.Neon }, collide = false, shadow = false }
+-- the floors (all hard)
+local FLOORS = {
+	concrete = { color = rgb(196, 194, 188), finish = { material = Enum.Material.Concrete }, reflectance = 0.06 }, -- polished
+	stoneTile = { color = rgb(214, 206, 190), finish = { material = Enum.Material.Limestone } },
+	tile = { color = rgb(222, 226, 228), finish = { material = Enum.Material.CeramicTiles } },
+	sealed = { color = rgb(178, 178, 174), finish = { material = Enum.Material.Concrete } },
+	vinyl = { color = rgb(186, 152, 112), finish = F.Hardwood }, -- wood-look
+	slab = { color = rgb(168, 168, 164), finish = { material = Enum.Material.Concrete } },
+}
+local SL = { tread = { color = rgb(200, 164, 116), finish = F.Wood } } -- the stair: oak, the rest Stairs' own
+local KERB = { color = rgb(186, 188, 190), finish = { material = Enum.Material.Concrete } }
+local PAVERS = L.pavers
+local BLUE = { color = rgb(40, 92, 168), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+local PAINT = L.paint
+local SANS = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+local WHITE_TEXT = rgb(252, 250, 244)
+
+----------------------------------------------------------------------------------------------------
+-- Helpers
+----------------------------------------------------------------------------------------------------
+local LIGHTS = 0
+
+local function R(parent, name, x0, z0, x1, z1, y0, y1, look)
+	return WB.rect(parent, name, math.min(x0, x1), math.min(z0, z1), math.max(x0, x1), math.max(z0, z1), y0, y1, look)
+end
+
+-- an office's terms to the place
+local function X(o, u) return if o.side < 0 then o.x1 - u else o.x0 + u end
+local function Z(v) return ZFRONT - v end
+local function RU(parent, name, o, u0, v0, u1, v1, y0, y1, look)
+	return R(parent, name, X(o, u0), Z(v0), X(o, u1), Z(v1), y0, y1, look)
+end
+local function xs(o, u0, u1)
+	local a, b = X(o, u0), X(o, u1)
+	return math.min(a, b), math.max(a, b)
+end
+
+-- The four outer faces: a along the face (0 to len), d out from its outer plane (negative is in).
+local FACES = {
+	front = { len = W, box = function(a0, a1, d0, d1) return a0, -d1, a1, -d0 end },
+	back = { len = W, box = function(a0, a1, d0, d1) return a0, D + d0, a1, D + d1 end },
+	walk = { len = D, box = function(a0, a1, d0, d1) return -d1, a0, -d0, a1 end },
+	["end"] = { len = D, box = function(a0, a1, d0, d1) return W + d0, a0, W + d1, a1 end },
+}
+local FACE_ORDER = { "front", "back", "walk", "end" }
+local function onFace(parent, name, o, face, a0, a1, y0, y1, d0, d1, look)
+	local u0, v0, u1, v1 = FACES[face].box(a0, a1, d0, d1)
+	return RU(parent, name, o, u0, v0, u1, v1, y0, y1, look)
+end
+-- the part face that looks out of an office face
+local function outNormal(o, face)
+	if face == "front" then return Enum.NormalId.Back end
+	if face == "back" then return Enum.NormalId.Front end
+	return if (face == "walk") == (o.side < 0) then Enum.NormalId.Right else Enum.NormalId.Left
+end
+
+-- Every bay of an office (sheet 41): glass, frosted or a door.
+local function bayKind(face, mid, storey)
+	if storey == 1 then
+		if face == "back" and mid > 5 and mid < 15 then return "door" end -- the entrance, two bays
+		if face == "back" and mid > 15 and mid < 50 then return "frosted" end -- the store and the restrooms
+		if face == "walk" and mid > 40 and mid < 45 then return "door" end -- the side door
+	end
+	return "glass"
+end
+local ENTRANCE = { 5.5, 14.5, door = { 7, 13 } } -- the back face, u
+local SIDE_DOOR = { 40.5, 44.5 } -- the walk face, v
+
+-- the pieces of a0..a1 between the gaps { { g0, g1 } }
+local function spans(a0, a1, gaps)
+	local out, a = {}, a0
+	local sorted = table.clone(gaps or {})
+	table.sort(sorted, function(p, q) return p[1] < q[1] end)
+	for _, g in sorted do
+		if g[1] > a then table.insert(out, { a, g[1] }) end
+		a = math.max(a, g[2])
+	end
+	if a1 > a then table.insert(out, { a, a1 }) end
+	return out
+end
+
+-- a ramp from (x0, z0) to (x1, z1), y0 at its foot to y1 at its head, rising towards `up` (a unit
+-- vector along X or Z)
+local function ramp(parent, name, x0, z0, x1, z1, y0, y1, up, look)
+	local c = V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+	local along = if math.abs(up.X) > 0.5 then x1 - x0 else z1 - z0
+	local across = if math.abs(up.X) > 0.5 then z1 - z0 else x1 - x0
+	local p = table.clone(look)
+	p.class = "WedgePart"
+	-- the ramp's bed down to the ground, so no gap shows under its foot
+	if y0 > 0.01 then R(parent, name .. "Bed", x0, z0, x1, z1, 0, y0, look) end
+	-- a WedgePart is full height at its back (+Z): face its front away from the head
+	return Build.part(parent, name, V(math.abs(across), y1 - y0, math.abs(along)), CFrame.lookAt(c, c - up), p)
+end
+
+local function rod(parent, name, a, b, s, look)
+	return Build.part(parent, name, V(s, s, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), look)
+end
+
+-- A ceiling light: a panel under the ceiling at (u, v) with its light, no shadows.
+local function ceilingLight(parent, o, u, v, ceiling)
+	local p = RU(parent, "LightPanel", o, u - 1.2, v - 1.2, u + 1.2, v + 1.2, ceiling - 0.08, ceiling, LIGHT_PANEL)
+	K.light(p, nil, 0.8, 22, rgb(255, 238, 214))
+	LIGHTS += 1
+	return p
+end
+
+-- A wall in an office's terms: along u at v0..v1 (runsU) or along v at u0..u1, a0..a1 along it, with
+-- openings { a0, a1, y0, y1 } (K.wall cuts it round them).
+local function wallU(parent, name, o, v0, v1, a0, a1, y0, y1, holes, look)
+	local m = WB.model(parent, name)
+	local h = {}
+	for _, hole in holes or {} do
+		local p, q = X(o, hole[1]), X(o, hole[2])
+		table.insert(h, { math.min(p, q), math.max(p, q), hole[3], hole[4] })
+	end
+	local x0, x1 = xs(o, a0, a1)
+	K.wall(m, name, true, x0, x1, math.min(Z(v0), Z(v1)), math.max(Z(v0), Z(v1)), y0, y1, h, look)
+	return m
+end
+local function wallV(parent, name, o, u0, u1, a0, a1, y0, y1, holes, look)
+	local m = WB.model(parent, name)
+	local h = {}
+	for _, hole in holes or {} do
+		local p, q = Z(hole[1]), Z(hole[2])
+		table.insert(h, { math.min(p, q), math.max(p, q), hole[3], hole[4] })
+	end
+	local x0, x1 = xs(o, u0, u1)
+	K.wall(m, name, false, math.min(Z(a0), Z(a1)), math.max(Z(a0), Z(a1)), x0, x1, y0, y1, h, look)
+	return m
+end
+
+-- An open door in a wall's opening: its head trim, and the leaf at its hinge, square to the wall,
+-- swung into the room (never colliding), with a handle. The wall runs along u (alongU) or v; the
+-- opening is a0..a1 along it, the wall's faces t0..t1 across; the leaf goes towards `into` (+1: the
+-- larger u or v) from the hinge at `hinge` (a0 or a1).
+local function openDoor(parent, o, alongU, a0, a1, t0, t1, y0, hinge, into)
+	local m = WB.model(parent, "Door")
+	local head = y0 + DOOR_H
+	local function box(name, p0, p1, q0, q1, ya, yb, look) -- p along the wall, q across it
+		if alongU then return RU(m, name, o, p0, q0, p1, q1, ya, yb, look) end
+		return RU(m, name, o, q0, p0, q1, p1, ya, yb, look)
+	end
+	box("DoorHead", a0, a1, t0 - 0.05, t1 + 0.05, head - 0.15, head, FRAME)
+	box("DoorFrame", a0, a0 + 0.1, t0 - 0.05, t1 + 0.05, y0, head, FRAME)
+	box("DoorFrame", a1 - 0.1, a1, t0 - 0.05, t1 + 0.05, y0, head, FRAME)
+	local width = a1 - a0 - 0.2
+	local face = if into > 0 then t1 else t0
+	local h0 = if hinge == a0 then a0 + 0.1 else a1 - 0.25
+	box("DoorLeaf", h0, h0 + 0.15, math.min(face, face + into * width), math.max(face, face + into * width), y0 + 0.05, head - 0.2, DOOR_LEAF)
+	local q = face + into * (width - 0.35)
+	box("Handle", h0 - 0.08, h0 + 0.23, math.min(q, q + 0.12), math.max(q, q + 0.12), y0 + 3.2, y0 + 3.36, HANDLE)
+	return m
+end
+
+local function greybox(path)
+	local node = workspace:FindFirstChild("WestbridgeGreybox")
+	for part in string.gmatch(path, "[^/]+") do node = node and node:FindFirstChild(part) end
+	return node
+end
+local function business()
+	local wb = workspace:FindFirstChild("Westbridge") or Build.model(workspace, "Westbridge")
+	return wb:FindFirstChild("Business") or Build.model(wb, "Business", { Area = "Westbridge Business District" })
+end
+local function park()
+	local b = business()
+	return b:FindFirstChild("OfficePark") or Build.model(b, "OfficePark", { Site = 23, SiteName = "Office buildings" })
+end
+local function section(name, attrs)
+	local root = park()
+	local old = root:FindFirstChild(name)
+	if old then old:Destroy() end
+	return WB.model(root, name, attrs)
+end
+
+----------------------------------------------------------------------------------------------------
+-- The site
+----------------------------------------------------------------------------------------------------
+-- Market Street's south sidewalk (the greybox's), cut at the drive: the west piece keeps the part,
+-- the east piece is a clone tagged OfficeParkCut; a rerun starts again from the first size.
+local MARKET_RAMP = 3
+local function cutMarket()
+	local market = greybox("Roads/Market Street")
+	assert(market, "OfficePark: the greybox's Market Street not found")
+	for _, d in market:GetChildren() do
+		if d:GetAttribute("OfficeParkCut") then d:Destroy() end
+	end
+	local zc = (MARKET_WALK[1] + MARKET_WALK[2]) / 2
+	local walk
+	for _, p in market:GetChildren() do
+		if p.Name == "Sidewalk" and p:IsA("BasePart") then
+			local s = p:GetAttribute("OfficeParkSize") or p.Size
+			local c = p:GetAttribute("OfficeParkPosition") or p.Position
+			if math.abs(c.Z - zc) < 0.2 and c.X - s.X / 2 < DRIVE_W[1] and c.X + s.X / 2 > DRIVE_W[2] then walk = p end
+		end
+	end
+	assert(walk, "OfficePark: Market Street's south sidewalk at x 410 to 423 not found")
+	local s = walk:GetAttribute("OfficeParkSize") or walk.Size
+	local c = walk:GetAttribute("OfficeParkPosition") or walk.Position
+	walk:SetAttribute("OfficeParkSize", s)
+	walk:SetAttribute("OfficeParkPosition", c)
+	local a0, a1 = c.X - s.X / 2, c.X + s.X / 2
+	-- the drive and a kerb ramp's width either side of it
+	for k, span in { { a0, DRIVE_W[1] - MARKET_RAMP }, { DRIVE_W[2] + MARKET_RAMP, a1 } } do
+		local p = walk
+		if k > 1 then
+			p = walk:Clone()
+			for name in p:GetAttributes() do p:SetAttribute(name, nil) end
+			p:SetAttribute("OfficeParkCut", true)
+			p.Parent = market
+		end
+		p.Size = V(span[2] - span[1], s.Y, s.Z)
+		p.Position = V((span[1] + span[2]) / 2, c.Y, c.Z)
+	end
+	return c.Y + s.Y / 2
+end
+
+-- The white wheelchair symbol in an accessible stall, centred at (x, z), its top towards `up`
+-- (CommercePark.luau's, at the lot's height).
+local function wheelchairSymbol(parent, x, z, up)
+	local m = WB.model(parent, "WheelchairSymbol")
+	local s, Y = 1.2, LOT_Y
+	local right = V(-up.Z, 0, up.X)
+	local function at(u, v) return V(x, 0, z) + up * (u * s) + right * (v * s) end
+	WB.disc(m, "Wheel", at(-0.9, -0.1), 1.75 * s, Y, Y + 0.04, PAINT)
+	WB.disc(m, "WheelHole", at(-0.9, -0.1), 1.3 * s, Y, Y + 0.06, BLUE)
+	WB.disc(m, "Head", at(2.6, -0.5), 0.5 * s, Y, Y + 0.08, PAINT)
+	WB.strip(m, "Back", at(1.8, -0.75), at(-0.5, -0.45), 0.55 * s, Y, Y + 0.08, PAINT)
+	WB.strip(m, "Seat", at(-0.5, -0.7), at(-0.5, 1.2), 0.55 * s, Y, Y + 0.08, PAINT)
+	WB.strip(m, "Leg", at(-0.5, 1.0), at(-2.2, 1.7), 0.5 * s, Y, Y + 0.08, PAINT)
+	WB.strip(m, "Arm", at(1.1, -0.6), at(1.1, 0.8), 0.45 * s, Y, Y + 0.08, PAINT)
+	return m
+end
+
+local function accessibleSign(parent, x, z)
+	WB.rect(parent, "SignPost", x - 0.12, z - 0.12, x + 0.12, z + 0.12, WALK_Y, 5.9, L.metal)
+	local b = WB.rect(parent, "AccessibleSign", x - 0.9, z - 0.15, x + 0.9, z + 0.15, 4.0, 6.0, { color = rgb(40, 92, 168) })
+	for _, f in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		WB.signText(b, f, "ACCESSIBLE\nPARKING", SANS, WHITE_TEXT, 40)
+	end
+end
+
+-- a raised planted island: a concrete kerb, the lawn set in it
+local function island(parent, x0, z0, x1, z1)
+	local m = WB.model(parent, "Island")
+	WB.rect(m, "Kerb", x0, z0, x1, z1, 0, 0.6, KERB)
+	WB.rect(m, "Lawn", x0 + 0.5, z0 + 0.5, x1 - 0.5, z1 - 0.5, 0.6, 0.62, L.lawn)
+	return m
+end
+
+local function site()
+	local m = section("Site")
+	-- the greybox block: set aside, never deleted
+	WB.setAside(greybox("Sites/23 Office buildings"), "OfficePark")
+	local marketTop = cutMarket()
+
+	-- the walks round the offices, level with the sidewalks (and the ground floors)
+	local wk = WB.model(m, "Walks")
+	local walks = {
+		{ "FrontWalk", WEST_WALK[1], FRONT_WALK[1], LOOP_WALK[1], FRONT_WALK[2] },
+		{ "BackWalk", WEST_WALK[1], BACK_WALK[1], LOOP_WALK[1], BACK_WALK[2] },
+		{ "WestWalk", WEST_WALK[1], ZBACK, WEST_WALK[2], ZFRONT },
+		{ "WalkBetween", GAP[1], ZBACK, GAP[2], ZFRONT },
+		{ "EastWalk", OFFICES.B.x1, ZBACK, LOOP_WALK[1], ZFRONT },
+		{ "LawnPath", LAWN_PATH[1], LAWN[1], LAWN_PATH[2], LAWN[2] },
+	}
+	for _, w in walks do
+		WB.rect(wk, w[1], w[2], w[3], w[4], w[5], 0, WALK_Y, PAVERS)
+		WB.noGrass(wk, w[2], w[3], w[4], w[5])
+	end
+	-- the Loop's new sidewalk, from Market Street's to Commerce Way's, broken at the drive from the
+	-- lot's second aisle, with a kerb ramp down to the drive either side
+	local a2 = AISLES[2]
+	WB.rect(wk, "LoopSidewalk", LOOP_WALK[1], MARKET_WALK[2], LOOP_WALK[2], a2[1] - 3, 0, WALK_Y, L.walk)
+	WB.rect(wk, "LoopSidewalk", LOOP_WALK[1], a2[2] + 3, LOOP_WALK[2], COMMERCE_WALK[1], 0, WALK_Y, L.walk)
+	ramp(wk, "KerbRamp", LOOP_WALK[1], a2[1] - 3, LOOP_WALK[2], a2[1], LOT_Y, WALK_Y, V(0, 0, -1), L.walk)
+	ramp(wk, "KerbRamp", LOOP_WALK[1], a2[2], LOOP_WALK[2], a2[2] + 3, LOT_Y, WALK_Y, V(0, 0, 1), L.walk)
+	WB.noGrass(wk, LOOP_WALK[1], MARKET_WALK[2], LOOP_WALK[2], COMMERCE_WALK[1])
+	-- the green's walk, from Market Street's sidewalk to the lot's walkway, a ramp down into the lot
+	WB.rect(wk, "GreenWalk", GREEN_WALK[1], GREEN.z0, GREEN_WALK[2], GREEN.z1 - 4, 0, WALK_Y, PAVERS)
+	ramp(wk, "KerbRamp", GREEN_WALK[1], GREEN.z1 - 4, GREEN_WALK[2], GREEN.z1, LOT_Y, WALK_Y, V(0, 0, -1), PAVERS)
+	WB.noGrass(wk, GREEN_WALK[1], GREEN.z0, GREEN_WALK[2], GREEN.z1)
+
+	-- the lawns: the front lawn (its path through it), the green (its walk and the drive through it),
+	-- the west strip beside the lot
+	local lw = WB.model(m, "Lawns")
+	for _, p in spans(WEST_WALK[1], LOOP_WALK[1], { LAWN_PATH }) do
+		WB.rect(lw, "FrontLawn", p[1], LAWN[1], p[2], LAWN[2], 0, LAWN_Y, L.lawn)
+	end
+	for _, p in spans(GREEN.x0, GREEN.x1, { DRIVE_W, GREEN_WALK }) do
+		WB.rect(lw, "Green", p[1], GREEN.z0, p[2], GREEN.z1 - 1, 0, LAWN_Y, L.lawn)
+	end
+	WB.rect(lw, "Lawn", WEST_WALK[1], LOT.z0, LOT.x0 - 0.5, BACK_WALK[1], 0, LAWN_Y, L.lawn)
+
+	-- the lot: asphalt to the walks' kerbs, the drives, kerbs on its open sides
+	local lot = WB.model(m, "Lot")
+	WB.rect(lot, "Asphalt", LOT.x0, LOT.z0, LOT.x1, LOT.z1, 0, LOT_Y, L.asphalt)
+	WB.rect(lot, "Asphalt", DRIVE_W[1], MARKET_WALK[1], DRIVE_W[2], LOT.z0, 0, LOT_Y, L.asphalt) -- to Market Street
+	WB.rect(lot, "Asphalt", LOT.x1, a2[1], LOOP_X, a2[2], 0, LOT_Y, L.asphalt) -- to the Loop
+	WB.noGrass(lot, LOT.x0, LOT.z0, LOT.x1, LOT.z1)
+	WB.noGrass(lot, DRIVE_W[1], MARKET_WALK[1], DRIVE_W[2], LOT.z0)
+	for _, p in spans(DRIVE_W[2], LOT.x1, { GREEN_WALK }) do
+		WB.rect(lot, "Kerb", p[1], GREEN.z1 - 1, p[2], GREEN.z1, 0, 0.6, KERB)
+	end
+	WB.rect(lot, "Kerb", LOT.x0 - 0.5, LOT.z0, LOT.x0, BACK_WALK[1], 0, 0.6, KERB)
+	WB.rect(lot, "Kerb", DRIVE_W[1] - 0.5, GREEN.z0, DRIVE_W[1], LOT.z0, 0, 0.6, KERB)
+	WB.rect(lot, "Kerb", DRIVE_W[2], GREEN.z0, DRIVE_W[2] + 0.5, GREEN.z1 - 1, 0, 0.6, KERB)
+	-- Market Street's kerb cut: the sidewalk cut back a ramp's width either side of the drive, the
+	-- ramps down to it in those gaps
+	ramp(lot, "KerbRamp", DRIVE_W[1] - MARKET_RAMP, MARKET_WALK[1], DRIVE_W[1], MARKET_WALK[2], LOT_Y, marketTop, V(-1, 0, 0), L.walk)
+	ramp(lot, "KerbRamp", DRIVE_W[2], MARKET_WALK[1], DRIVE_W[2] + MARKET_RAMP, MARKET_WALK[2], LOT_Y, marketTop, V(1, 0, 0), L.walk)
+	WB.noGrass(lot, DRIVE_W[1] - MARKET_RAMP, MARKET_WALK[1], DRIVE_W[2] + MARKET_RAMP, MARKET_WALK[2])
+
+	-- the paint: stall lines, the marked walkway across every row and aisle, the accessible stalls,
+	-- stop lines on the way out
+	local pt = WB.model(m, "Paint")
+	local function paint(name, x0, z0, x1, z1, look) return WB.rect(pt, name, x0, z0, x1, z1, LOT_Y, LOT_Y + 0.03, look or PAINT) end
+	local wx0 = STALL0 + (WALKWAY - 1) * STALLW
+	local wx1 = wx0 + STALLW
+	for r, row in ROWS do
+		for k = 0, STALLS do
+			local x = STALL0 + k * STALLW
+			paint("StallLine", x - 0.15, row[1], x + 0.15, row[2])
+		end
+		for zz = row[1] + 1, row[2] - 2.4, 3 do paint("Walkway", wx0 + 1, zz, wx1 - 1, zz + 1.4) end
+		if r == 1 then
+			for _, i in ACCESSIBLE do
+				local x0 = STALL0 + (i - 1) * STALLW
+				WB.rect(pt, "AccessibleStall", x0 + 0.15, row[1] + 0.15, x0 + STALLW - 0.15, row[2], LOT_Y, LOT_Y + 0.02, BLUE)
+				wheelchairSymbol(pt, x0 + STALLW / 2, (row[1] + row[2]) / 2, V(0, 0, 1))
+				accessibleSign(pt, x0 + STALLW / 2, BACK_WALK[1] + 0.6)
+			end
+		end
+	end
+	for _, a in AISLES do
+		for xx = wx0 + 1, wx1 - 2, 2.2 do paint("Walkway", xx, a[1] + 0.5, xx + 1.1, a[2] - 0.5) end
+	end
+	paint("StopLine", (DRIVE_W[1] + DRIVE_W[2]) / 2, GREEN.z0 + 1.5, DRIVE_W[2], GREEN.z0 + 2.1) -- out to Market Street
+	paint("StopLine", LOT.x1 - 2.1, (a2[1] + a2[2]) / 2, LOT.x1 - 1.5, a2[2]) -- out to the Loop
+	paint("CenterLine", (DRIVE_W[1] + DRIVE_W[2]) / 2 - 0.15, GREEN.z0 + 3, (DRIVE_W[1] + DRIVE_W[2]) / 2 + 0.15, LOT.z0 - 2, L.yellow)
+	-- the curb ramp from the walkway between the accessible stalls up to the back walk
+	ramp(pt, "CurbRamp", wx0 + 0.5, ROWS[1][2] - 4, wx1 - 0.5, ROWS[1][2], LOT_Y, WALK_Y, V(0, 0, 1), KERB)
+
+	-- the islands: the long one between the two halves (the walkway across it at the lot's level),
+	-- one at each row's end
+	local isl = WB.model(m, "Islands")
+	for _, p in spans(STALL0, ROW_END[2], { { wx0, wx1 } }) do island(isl, p[1], ISLAND[1], p[2], ISLAND[2]) end
+	for _, row in ROWS do island(isl, ROW_END[1], row[1], ROW_END[2], row[2]) end
+	WB.rect(isl, "Crossing", wx0, ISLAND[1], wx1, ISLAND[2], 0, LOT_Y + 0.02, PAVERS)
+
+	-- the 17 trees and the 6 lamps (no shadows)
+	local tr = WB.model(m, "Trees")
+	local seed = 2300
+	local function plant(list, kind, scale, y)
+		for _, t in list do
+			seed += 1
+			WB.tree(tr, kind, t[1], t[2], scale, seed, y)
+		end
+	end
+	plant(TREES.front, "StoreBirch", 0.8, LAWN_Y) -- narrow, so the glass behind stays clear to wash
+	plant(TREES.island, "StoreMaple", 0.85, 0.6)
+	plant(TREES.rowEnds, "StoreMaple", 0.75, 0.6)
+	plant({ TREES.green[1], TREES.green[3] }, "StoreOak", 0.9, LAWN_Y)
+	plant({ TREES.green[2], TREES.green[4] }, "StoreMaple", 0.9, LAWN_Y)
+	local lp = WB.model(m, "Lamps")
+	for _, l in LAMPS do
+		local onIsland = l[2] > ISLAND[1] and l[2] < ISLAND[2]
+		WB.lamp(lp, V(l[1], if onIsland then 0.6 else WALK_Y, l[2]))
+	end
+	return m
+end
+
+----------------------------------------------------------------------------------------------------
+-- An office
+----------------------------------------------------------------------------------------------------
+local function shellOf(m, o)
+	local sh = WB.model(m, "Shell")
+	local top = COPING - 0.4 -- the piers stop under the coping
+	-- the four corner piers, square
+	for _, c in { { 0, 0 }, { W, 0 }, { 0, D }, { W, D } } do
+		local u0 = if c[1] == 0 then -0.3 else W - 0.6
+		local v0 = if c[2] == 0 then -0.3 else D - 0.6
+		RU(sh, "Pier", o, u0, v0, u0 + 0.9, v0 + 0.9, 0, top, STONE)
+	end
+	for _, face in FACE_ORDER do
+		local len = FACES[face].len
+		local doors = {}
+		if face == "back" then doors = { { ENTRANCE[1], ENTRANCE[2] } } end
+		if face == "walk" then doors = { SIDE_DOOR } end
+		-- the piers between the bays; over the entrance the middle one starts at the spandrel
+		for a = BAY, len - BAY, BAY do
+			local look = if face == "back" and a == 15 then ACCENT[o.name] else STONE
+			local y0 = if face == "back" and a == 10 then GLASS1[2] else 0
+			onFace(sh, "Pier", o, face, a - 0.5, a + 0.5, y0, top, -0.6, 0.3, look)
+		end
+		-- the bands: the base course (broken at the doors), the spandrel, the frieze, the coping
+		for _, p in spans(0.6, len - 0.6, doors) do
+			onFace(sh, "BaseCourse", o, face, p[1], p[2], 0, GLASS1[1], -0.6, 0.15, BASE)
+		end
+		onFace(sh, "Spandrel", o, face, 0.6, len - 0.6, GLASS1[2], GLASS2[1], -0.6, 0.12, PRECAST)
+		onFace(sh, "Frieze", o, face, 0.6, len - 0.6, GLASS2[2], top, -0.6, 0.12, STONE)
+		local long = face == "front" or face == "back"
+		onFace(sh, "Coping", o, face, if long then -0.45 else 0.8, if long then len + 0.45 else len - 0.8, top, COPING, -0.8, 0.45, COPE)
+		-- the glass: two panes a bay and a mullion, the frames' sill and head along each storey
+		for storey, gl in { GLASS1, GLASS2 } do
+			for b = 0, len / BAY - 1 do
+				local a0 = math.max(b * BAY + 0.5, 0.6)
+				local a1 = math.min((b + 1) * BAY - 0.5, len - 0.6)
+				local mid = (b + 0.5) * BAY
+				local kind = bayKind(face, mid, storey)
+				if kind ~= "door" then
+					local look = if kind == "frosted" then FROSTED else GLASS
+					for _, pane in { { a0, mid - 0.06 }, { mid + 0.06, a1 } } do
+						local g = onFace(sh, "Glass", o, face, pane[1], pane[2], gl[1], gl[2], -0.5, -0.4, look)
+						g:SetAttribute("Storey", storey)
+						g:SetAttribute("Face", face)
+					end
+					onFace(sh, "Mullion", o, face, mid - 0.08, mid + 0.08, gl[1], gl[2], -0.58, -0.3, FRAME)
+				end
+			end
+			for _, p in spans(0.6, len - 0.6, if storey == 1 then doors else {}) do
+				onFace(sh, "Sill", o, face, p[1], p[2], gl[1], gl[1] + 0.15, -0.58, -0.3, FRAME)
+				onFace(sh, "Head", o, face, p[1], p[2], gl[2] - 0.15, gl[2], -0.58, -0.3, FRAME)
+			end
+		end
+	end
+
+	-- the entrance: two bays of storefront on the lot side, the double door in the middle, a
+	-- transom over it, glazed sidelights; walk-through glass leaves, as Star Laundry's
+	local en = WB.model(sh, "Entrance")
+	local e0, e1, d0, d1 = ENTRANCE[1], ENTRANCE[2], ENTRANCE.door[1], ENTRANCE.door[2]
+	onFace(en, "Threshold", o, "back", e0, e1, 0, FLOOR1, -0.6, 0.3, BASE)
+	for _, s in { { e0, d0 }, { d1, e1 } } do
+		onFace(en, "Sidelight", o, "back", s[1], s[2], FLOOR1, GLASS1[2], -0.5, -0.4, GLASS)
+	end
+	for _, a in { e0, d0, (d0 + d1) / 2, d1, e1 } do
+		onFace(en, "DoorFrame", o, "back", a - 0.1, a + 0.1, FLOOR1, GLASS1[2], -0.6, -0.3, FRAME)
+	end
+	onFace(en, "DoorHead", o, "back", e0, e1, DOOR_TOP, DOOR_TOP + 0.2, -0.6, -0.3, FRAME)
+	onFace(en, "Transom", o, "back", d0, d1, DOOR_TOP + 0.2, GLASS1[2], -0.5, -0.4, GLASS)
+	local mid = (d0 + d1) / 2
+	for _, l in { { d0 + 0.1, mid - 0.1 }, { mid + 0.1, d1 - 0.1 } } do
+		onFace(en, "DoorLeaf", o, "back", l[1], l[2], FLOOR1 + 0.05, DOOR_TOP, -0.48, -0.42, LEAF)
+	end
+	for _, a in { mid - 0.5, mid + 0.4 } do
+		onFace(en, "Pull", o, "back", a, a + 0.1, FLOOR1 + 2.8, FLOOR1 + 5.4, -0.42, -0.2, HANDLE)
+	end
+	-- the side door onto the walk between the offices
+	local sd = WB.model(sh, "SideDoor")
+	local s0, s1 = SIDE_DOOR[1], SIDE_DOOR[2]
+	onFace(sd, "Threshold", o, "walk", s0, s1, 0, FLOOR1, -0.6, 0.3, BASE)
+	for _, a in { s0, s1 } do onFace(sd, "DoorFrame", o, "walk", a, a + (if a == s0 then 0.2 else -0.2), FLOOR1, GLASS1[2], -0.6, -0.3, FRAME) end
+	onFace(sd, "DoorHead", o, "walk", s0, s1, DOOR_TOP, DOOR_TOP + 0.2, -0.6, -0.3, FRAME)
+	onFace(sd, "Transom", o, "walk", s0 + 0.2, s1 - 0.2, DOOR_TOP + 0.2, GLASS1[2], -0.5, -0.4, GLASS)
+	onFace(sd, "DoorLeaf", o, "walk", s0 + 0.2, s1 - 0.2, FLOOR1 + 0.05, DOOR_TOP, -0.48, -0.42, LEAF)
+	onFace(sd, "Pull", o, "walk", s1 - 0.7, s1 - 0.6, FLOOR1 + 2.8, FLOOR1 + 5.4, -0.42, -0.2, HANDLE)
+
+	-- the canopies: over the entrance (4 out, the office's letter on its fascia, two tie rods back to
+	-- the wall) and over the side door (1.5 out)
+	local cn = WB.model(sh, "Canopies")
+	onFace(cn, "Canopy", o, "back", 4, 16, 10.4, 11.2, 0.12, 4, CANOPY)
+	onFace(cn, "Soffit", o, "back", 4.1, 15.9, 10.36, 10.4, 0.2, 3.7, SOFFIT)
+	local fascia = onFace(cn, "Fascia", o, "back", 4, 16, 11.2, 12.4, 3.7, 4, ACCENT[o.name])
+	WB.signText(fascia, outNormal(o, "back"), "OFFICE " .. o.name, SANS, WHITE_TEXT, 50)
+	for _, a in { 5, 15 } do -- back to the piers either side of the entrance
+		rod(cn, "TieRod", V(X(o, a), 12.3, Z(D + 3.6)), V(X(o, a), 16.5, Z(D + 0.3)), 0.12, FRAME)
+	end
+	onFace(cn, "Canopy", o, "walk", s0 - 1, s1 + 1, 10.4, 11.2, 0.12, 1.5, CANOPY)
+	return sh
+end
+
+local function floorsOf(m, o)
+	local fl = WB.model(m, "Floors")
+	-- the ground slab, and each room's finish (its top the floor, 0.8)
+	RU(fl, "Slab", o, 0.6, 0.6, W - 0.6, D - 0.6, 0, FLOOR1 - SKIN, FLOORS.slab)
+	local y0, y1 = FLOOR1 - SKIN, FLOOR1
+	for _, r in {
+		{ "OpenOffice", 0.6, 0.6, 69.4, 24.2, FLOORS.concrete },
+		{ "Corridor", 0.6, 24.2, 69.4, 30.6, FLOORS.stoneTile },
+		{ "Lobby", 0.6, 30.6, 15.2, 49.4, FLOORS.stoneTile },
+		{ "StairFoot", 15.2, 30.6, 23, STAIR.top, FLOORS.stoneTile }, -- under the lower flight
+		{ "Restroom", 30.8, 30.6, 40.6, 49.4, FLOORS.tile },
+		{ "Restroom", 40.6, 30.6, 50.4, 49.4, FLOORS.tile },
+		{ "BreakRoom", 50.4, 30.6, 69.4, 49.4, FLOORS.tile },
+		{ "Store", 15.2, STAIR.top, 30.8, 49.4, FLOORS.sealed }, -- the cleaning store, under the landing
+		{ "Store", 23, 30.6, 30.8, STAIR.top, FLOORS.sealed }, -- and under the upper flight
+	} do
+		RU(fl, r[1], o, r[2], r[3], r[4], r[5], y0, y1, r[6])
+	end
+	-- the upper floor: its slab round the stair (the ground floor's ceiling underneath), the finishes
+	y0, y1 = FLOOR2 - SKIN, FLOOR2
+	-- (the upper flight's top riser stands on the corridor's edge, v 30.8, so the opening is the
+	-- stair's whole plan)
+	for _, s in {
+		{ 0.6, 0.6, 69.4, STAIR.head }, { 0.6, STAIR.head, STAIR.u0, 49.4 }, { STAIR.u1, STAIR.head, 69.4, 49.4 },
+	} do
+		RU(fl, "UpperSlab", o, s[1], s[2], s[3], s[4], CEIL1, y0, CEILING)
+	end
+	for _, r in {
+		{ "Office1", 0.6, 0.6, 17.7, 24.2, FLOORS.vinyl },
+		{ "Office2", 17.7, 0.6, 35.0, 24.2, FLOORS.vinyl },
+		{ "Office3", 35.0, 0.6, 52.3, 24.2, FLOORS.vinyl },
+		{ "Office4", 52.3, 0.6, 69.4, 24.2, FLOORS.vinyl },
+		{ "Corridor", 0.6, 24.2, 69.4, 30.6, FLOORS.stoneTile },
+		{ "Corridor", STAIR.u0, 30.6, STAIR.u1, STAIR.head, FLOORS.stoneTile }, -- to the stair's edge
+		{ "UpperHall", 0.6, 30.6, STAIR.u0, 49.4, FLOORS.stoneTile },
+		{ "MeetingRoom", 30.8, 30.6, 57.2, 49.4, FLOORS.vinyl },
+		{ "CopyRoom", 57.2, 30.6, 69.4, 49.4, FLOORS.sealed },
+	} do
+		RU(fl, r[1], o, r[2], r[3], r[4], r[5], y0, y1, r[6])
+	end
+	-- the roof: its deck (the upper ceiling underneath) and the membrane on it
+	RU(fl, "RoofDeck", o, 0.6, 0.6, W - 0.6, D - 0.6, CEIL2, ROOF_Y, CEILING)
+	RU(fl, "Membrane", o, 0.6, 0.6, W - 0.6, D - 0.6, ROOF_Y, ROOF_Y + 0.04, MEMBRANE)
+	return fl
+end
+
+-- A glass partition along u at v0..v1 (or a guard, `height` high): a shoe, the glass, a head rail
+-- (or a handrail), posts every 4.5 or so; openings { a0, a1 } with a head over them and glass above.
+local function glassU(parent, name, o, v0, v1, a0, a1, y0, y1, openings, height)
+	local m = WB.model(parent, name)
+	local top = if height then y0 + height else y1
+	for _, p in spans(a0, a1, openings) do
+		RU(m, "Shoe", o, p[1], v0, p[2], v1, y0, y0 + 0.2, FRAME)
+		local g = RU(m, "PartitionGlass", o, p[1], v0 + 0.15, p[2], v1 - 0.15, y0 + 0.2, top - 0.12, PART_GLASS)
+		g:SetAttribute("NotWindow", true)
+		if height then RU(m, "Handrail", o, p[1], v0 - 0.02, p[2], v1 + 0.02, top - 0.12, top, FRAME) end
+		local n = math.max(1, math.floor((p[2] - p[1]) / 4.5 + 0.5))
+		for k = 0, n do
+			local a = p[1] + (p[2] - p[1]) * k / n
+			RU(m, "Post", o, math.max(p[1], a - 0.06), v0 + 0.1, math.min(p[2], a + 0.06), v1 - 0.1, y0 + 0.2, top - 0.12, FRAME)
+		end
+	end
+	local head = y0 + DOOR_H
+	for _, op in openings or {} do
+		RU(m, "DoorHead", o, op[1], v0, op[2], v1, head, head + 0.2, FRAME)
+		local g = RU(m, "PartitionGlass", o, op[1], v0 + 0.15, op[2], v1 - 0.15, head + 0.2, y1 - 0.12, PART_GLASS)
+		g:SetAttribute("NotWindow", true)
+	end
+	if not height then RU(m, "HeadRail", o, a0, v0 - 0.02, a1, v1 + 0.02, y1 - 0.12, y1, FRAME) end -- along the ceiling
+	return m
+end
+local function glassV(parent, name, o, u0, u1, a0, a1, y0, y1, height)
+	local m = WB.model(parent, name)
+	local top = if height then y0 + height else y1
+	RU(m, "Shoe", o, u0, a0, u1, a1, y0, y0 + 0.2, FRAME)
+	local g = RU(m, "PartitionGlass", o, u0 + 0.15, a0, u1 - 0.15, a1, y0 + 0.2, top - 0.12, PART_GLASS)
+	g:SetAttribute("NotWindow", true)
+	RU(m, if height then "Handrail" else "HeadRail", o, u0 - 0.02, a0, u1 + 0.02, a1, top - 0.12, top, FRAME)
+	local n = math.max(1, math.floor((a1 - a0) / 4.5 + 0.5))
+	for k = 0, n do
+		local a = a0 + (a1 - a0) * k / n
+		RU(m, "Post", o, u0 + 0.1, math.max(a0, a - 0.06), u1 - 0.1, math.min(a1, a + 0.06), y0 + 0.2, top - 0.12, FRAME)
+	end
+	return m
+end
+
+local function insideOf(m, o)
+	local wl = WB.model(m, "Walls")
+	local g0, g1 = FLOOR1 - SKIN, CEIL1
+	local door = function(a0, a1) return { a0, a1, g0, DOOR_TOP } end
+	-- the ground floor (sheet 41): the open office's glass partition with its two openings
+	glassU(wl, "OpenOfficeGlass", o, 24, 24.4, 0.6, 69.4, g0, g1, { { 8, 14 }, { 54, 60 } })
+	-- the corridor's north wall: the store's side under the upper flight, the restrooms' and the break
+	-- room's doors (the lobby and the lower flight open onto the corridor)
+	wallU(wl, "CorridorWall", o, 30.4, 30.8, STAIR.mid[1], 69.4, g0, g1, { door(31.2, 35.2), door(45.5, 49.5), door(56.5, 60.5) }, PLASTER)
+	openDoor(wl, o, true, 31.2, 35.2, 30.4, 30.8, FLOOR1, 31.2, 1)
+	openDoor(wl, o, true, 45.5, 49.5, 30.4, 30.8, FLOOR1, 49.5, 1)
+	openDoor(wl, o, true, 56.5, 60.5, 30.4, 30.8, FLOOR1, 56.5, 1)
+	-- the lobby | the stair, with the cleaning store's door (under the landing: its head 6)
+	wallV(wl, "LobbyWall", o, 15, STAIR.u0, 30.4, 49.4, g0, g1, { { 44, 48, g0, FLOOR1 + 5.2 } }, PLASTER)
+	local st = WB.model(wl, "StoreDoor")
+	RU(st, "DoorHead", o, 14.95, 44, 15.45, 48, FLOOR1 + 5.05, FLOOR1 + 5.2, FRAME)
+	RU(st, "DoorLeaf", o, STAIR.u0, 47.75, STAIR.u0 + 3.6, 47.9, FLOOR1 + 0.05, FLOOR1 + 5.0, DOOR_LEAF)
+	-- the stair | the restrooms, between the restrooms, the restrooms | the break room
+	-- (the cross walls start behind the corridor wall, so no two walls overlap)
+	wallV(wl, "StairWall", o, STAIR.u1, 31, 30.8, 49.4, g0, g1, {}, PLASTER)
+	wallV(wl, "RestroomWall", o, 40.5, 40.7, 30.8, 49.4, g0, g1, {}, PLASTER)
+	wallV(wl, "BreakRoomWall", o, 50.2, 50.6, 30.8, 49.4, g0, g1, {}, PLASTER)
+
+	-- the upper floor: the offices' wall onto the corridor (a door each) and the partitions between them
+	local u0, u1 = FLOOR2 - SKIN, CEIL2
+	local udoor = function(a0, a1) return { a0, a1, u0, FLOOR2 + DOOR_H } end
+	local function openUp(alongU, a0, a1, t0, t1, hinge, into)
+		return openDoor(wl, o, alongU, a0, a1, t0, t1, FLOOR2, hinge, into)
+	end
+	wallU(wl, "OfficesWall", o, 24, 24.4, 0.6, 69.4, u0, u1, { udoor(7.05, 11.05), udoor(24.35, 28.35), udoor(41.65, 45.65), udoor(58.95, 62.95) }, PLASTER)
+	for _, d in { { 7.05, 11.05 }, { 24.35, 28.35 }, { 41.65, 45.65 }, { 58.95, 62.95 } } do
+		openUp(true, d[1], d[2], 24, 24.4, d[1], -1)
+	end
+	for _, u in { 17.5, 34.8, 52.1 } do wallV(wl, "OfficePartition", o, u, u + 0.4, 0.6, 24, u0, u1, {}, PLASTER) end
+	-- round the stair: a glass guard along the corridor over the lower flight (the upper flight's own
+	-- guard carries on along its open side); the hall's glass wall onto the stair; the stair | the
+	-- meeting room
+	glassU(wl, "StairGuard", o, 30.4, 30.8, STAIR.u0, STAIR.mid[2], FLOOR2, CEIL2, {}, 3.5)
+	glassV(wl, "HallGlass", o, 15, STAIR.u0, 30.4, 49.4, FLOOR2, CEIL2)
+	wallV(wl, "StairWall", o, STAIR.u1, 31, 30.8, 49.4, u0, u1, {}, PLASTER)
+	-- the corridor's north wall: the meeting room's and the copy room's doors; the wall between them
+	wallU(wl, "CorridorWall", o, 30.4, 30.8, STAIR.u1, 69.4, u0, u1, { udoor(52.5, 56.5), udoor(61.5, 65.5) }, PLASTER)
+	openUp(true, 52.5, 56.5, 30.4, 30.8, 56.5, 1)
+	openUp(true, 61.5, 65.5, 30.4, 30.8, 61.5, 1)
+	wallV(wl, "CopyRoomWall", o, 57, 57.4, 30.8, 49.4, u0, u1, {}, PLASTER)
+	-- the roof hatch in the copy room's corner by the corridor wall, its fixed ladder on that wall
+	-- (scenery: the rungs never collide)
+	local hatch = WB.model(wl, "RoofHatch")
+	RU(hatch, "HatchFrame", o, 66.5, 30.8, 69.4, 33.8, CEIL2 - 0.1, CEIL2, FRAME)
+	RU(hatch, "HatchLid", o, 66.7, 31.0, 69.2, 33.6, CEIL2 - 0.06, CEIL2, CANOPY)
+	for _, u in { 67.1, 68.8 } do RU(hatch, "LadderRail", o, u - 0.06, 30.8, u + 0.06, 31.3, FLOOR2, CEIL2, { color = FRAME.color, finish = F.Metal, collide = false }) end
+	for y = FLOOR2 + 1, CEIL2 - 0.6, 1 do RU(hatch, "Rung", o, 67.1, 31.0, 68.8, 31.12, y, y + 0.1, { color = FRAME.color, finish = F.Metal, collide = false }) end
+	return wl
+end
+
+local function stairOf(m, o)
+	local st = WB.model(m, "Stair")
+	-- Stairs wants its sides { the lower x side, the higher x side }; u falls with x in office A
+	local function sides(atU0, atU1) return if o.side < 0 then { atU1, atU0 } else { atU0, atU1 } end
+	local a0, a1 = xs(o, STAIR.u0, STAIR.mid[1])
+	-- the lower flight climbs from the corridor north to the landing: the lobby wall on one side, the
+	-- spine on the other, a handrail on each (Lakeside's dog-leg); filled under it
+	Stairs.flight(st, "LowerFlight", { axis = "Z", dir = -1, at = Z(STAIR.foot), from = a0, to = a1, y = FLOOR1, risers = RISERS, rise = RISE, going = GOING, sides = sides("wall", "wall"), under = "closed", look = SL })
+	-- the landing, from just short of both flights' end risers (as Lakeside's) to the back wall
+	local l0, l1 = xs(o, STAIR.u0, STAIR.u1)
+	Stairs.landing(st, "Landing", l0, Z(STAIR.back), l1, Z(STAIR.top - 0.1), LANDING, SL, 0.4)
+	-- the upper flight climbs back south beside it to the corridor, a glass guard on its open side,
+	-- the wall on the other; its underside is the cleaning store's ceiling
+	local b0, b1 = xs(o, STAIR.mid[2], STAIR.u1)
+	local _, up = Stairs.flight(st, "UpperFlight", { axis = "Z", dir = 1, at = Z(STAIR.upFoot), from = b0, to = b1, y = LANDING, risers = RISERS, rise = RISE, going = GOING, sides = sides("guard", "wall"), under = "open", look = SL })
+	-- the spine between the flights, up to the upper flight's underside (the ceiling at its head)
+	local s0, s1 = xs(o, STAIR.mid[1], STAIR.mid[2])
+	local zA, zB = Z(STAIR.foot), Z(STAIR.top)
+	Stairs.spandrel(st, "Spine", "Z", zA, math.min(CEIL1, up.underside(zA)), zB, math.min(CEIL1, up.underside(zB)), s0, s1, FLOOR1 - SKIN, Stairs.Look.soffit)
+	return st, up
+end
+
+local function lightsOf(m, o)
+	local lt = WB.model(m, "Lights")
+	-- sheet 41: ground, the open office 3, the lobby, a restroom each, the break room, the store (under
+	-- the landing); upper, an office each, the corridor, the meeting room, the copy room, the hall
+	for _, p in { { 13, 14 }, { 35, 14 }, { 57, 14 }, { 4.8, 34 }, { 38.3, 47 }, { 42.9, 47 }, { 61.4, 47.2 } } do
+		ceilingLight(lt, o, p[1], p[2], CEIL1)
+	end
+	ceilingLight(lt, o, 19, 44, LANDING - 0.4) -- the cleaning store, under the landing's slab
+	for _, p in { { 9.05, 21.3 }, { 26.35, 21.3 }, { 43.65, 21.3 }, { 60.95, 21.3 }, { 35, 27.4 }, { 43.5, 47.4 }, { 63.4, 36.6 }, { 12.4, 46 } } do
+		ceilingLight(lt, o, p[1], p[2], CEIL2)
+	end
+	return lt
+end
+
+local function roofOf(m, o)
+	local rf = WB.model(m, "Roof")
+	-- the rooftop unit (sheet 36), its louvres and fan; the hatch's curb and lid over the copy room
+	RU(rf, "RooftopUnit", o, 30, 8, 42, 16, ROOF_Y, ROOF_Y + 3.2, PLANT)
+	for k = 0, 4 do
+		local u = 31 + k * 2.2
+		RU(rf, "Louvre", o, u, 7.9, u + 1.4, 8, ROOF_Y + 0.6, ROOF_Y + 2.6, FRAME)
+	end
+	local c = V(X(o, 38.5), ROOF_Y + 3.2, Z(12))
+	WB.disc(rf, "FanGuard", c, 2.2, c.Y, c.Y + 0.25, FRAME)
+	RU(rf, "HatchCurb", o, 66.3, 30.6, 69.4, 34.0, ROOF_Y, ROOF_Y + 0.7, PLANT)
+	RU(rf, "HatchLid", o, 66.2, 30.5, 69.4, 34.1, ROOF_Y + 0.7, ROOF_Y + 0.85, CANOPY)
+	return rf
+end
+
+local function office(key)
+	local o = OFFICES[key]
+	local m = section("Office" .. key, { Office = key, NoGrass = true })
+	shellOf(m, o)
+	floorsOf(m, o)
+	insideOf(m, o)
+	stairOf(m, o)
+	lightsOf(m, o)
+	roofOf(m, o)
+	return m
+end
+
+----------------------------------------------------------------------------------------------------
+-- Run
+----------------------------------------------------------------------------------------------------
+local SECTIONS = {
+	Site = site,
+	OfficeA = function() return office("A") end,
+	OfficeB = function() return office("B") end,
+}
+
+function OP.build(name)
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local fn = SECTIONS[name]
+	assert(fn, "unknown section " .. tostring(name))
+	LIGHTS = 0
+	local m = fn()
+	return m, m and WB.finish(m) or 0, LIGHTS
+end
+
+-- The counts: parts, lights and any casting shadows, the windows (a pane each, as the window jobs
+-- count them), and each office's two flights measured.
+function OP.report()
+	local lines = {}
+	local root = park()
+	for _, name in { "Site", "OfficeA", "OfficeB" } do
+		local m = root:FindFirstChild(name)
+		if m then
+			local parts, lights, shadows, panes, frosted = 0, 0, 0, 0, 0
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					parts += 1
+					if d.Name == "Glass" then
+						panes += 1
+						if d.Transparency < 0.4 then frosted += 1 end
+					end
+				elseif d:IsA("Light") then
+					lights += 1
+					if d.Shadows then shadows += 1 end
+				end
+			end
+			table.insert(lines, string.format("%s: %d parts, %d lights (%d with shadows), %d panes (%d frosted)", name, parts, lights, shadows, panes, frosted))
+			local st = m:FindFirstChild("Stair")
+			if st then
+				for _, f in { "LowerFlight", "UpperFlight" } do
+					local fl = st:FindFirstChild(f)
+					if fl then
+						local _, line = Stairs.check(fl)
+						table.insert(lines, "  " .. line)
+					end
+				end
+			end
+		end
+	end
+	return lines
+end
+
+OP.OFFICES = OFFICES
+OP.NORTH = NORTH
+return OP
