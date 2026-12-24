@@ -1252,7 +1252,7 @@ s3.lines(846, 800, {
 	string.format("• Ground: about %d square studs (polished concrete in the open office; stone tiles in the lobby", math.floor(area(GROUND.rooms) / 10 + 0.5) * 10),
 	"  and corridor; tiles in the restrooms and the break room; oak treads on the stair).",
 	string.format("• Upper: about %d (wood-look vinyl in the offices and the meeting room, stone tiles in the corridor", math.floor(area(UPPER.rooms) / 10 + 0.5) * 10),
-	"  and hall, sealed concrete in the copy and supply room). Interior Design proposes the finishes.",
+	"  and hall, sealed concrete in the copy and supply room). Finishes proposed by Interior Design.",
 	string.format("• A cart on each floor: in the cleaning store under the stair (%d square studs, its door 4 from", math.floor(STORE_AREA + 0.5)),
 	"  the lobby) and in the copy and supply room upstairs. A player carries the broom up the stair.",
 	"#Walking room round the furniture (agreed with Interior Design, 2026-12-24)",
