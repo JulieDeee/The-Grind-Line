@@ -23,8 +23,8 @@ cleaning jobs move to Level 13 (section 6).
 | Hall Sweep and Windows | Ms. Vasquez, Brightwater Linen | 105 s | $220, 165 XP |
 | Warehouse Sweep and Windows | Ms. Parker, Lakeside Event Rentals | 105 s | $220, 165 XP |
 | Kitchen Sweep and Windows | Ms. Moretti, The Copper Spoon | 120 s | $250, 185 XP |
-| Yard Care, 1 Willow Crescent | proposed: Mrs. Chen | 180 s | $375, 265 XP |
-| Yard Care, 2 Willow Crescent | proposed: Ms. Vasquez | 150 s | $315, 225 XP |
+| Yard Care, 1 Willow Crescent | proposed: Mrs. Chen | 135 s | $280, 205 XP |
+| Yard Care, 2 Willow Crescent | proposed: Ms. Vasquez | 105 s | $220, 165 XP |
 | Truck Stop Cleaning | Mr. Dawson, Travel Center | 120 s | $250, 185 XP |
 | Car-Trunk Orders | Mr. Ortiz, Westbridge Produce | 90 s | $190, 150 XP |
 
@@ -50,29 +50,30 @@ a spot for both steps. World already checked these floors and windows.
 
 ## 2. The two houses: mowing and gardening
 
-**One job a house, with both tasks:** mow the lawn, then in the two front beds pull the weeds, rake the
-leaves, plant the flowers and water them. The steps are the ones Maplewood's jobs use.
+**One job a house, with both tasks:** mow the front lawn, then in the two front beds pull the weeds, rake
+the leaves, plant the flowers and water them. The steps are the ones Maplewood's jobs use.
 
-| | Lawn | Mowing | Gardening | Whole job |
+| | Front lawn (Residential's figures) | Mowing | Gardening | Whole job |
 |---|---|---|---|---|
-| 1 Willow Crescent | about 1,900 square studs | 113 to 137 s | 40 to 50 s | about 180 s |
-| 2 Willow Crescent | about 1,500 square studs | 89 to 109 s | 40 to 50 s | about 150 s |
+| 1 Willow Crescent | 1,285 square studs | 76 to 92 s | 40 to 50 s | about 135 s |
+| 2 Willow Crescent | 884 square studs | 52 to 63 s | 40 to 50 s | about 105 s |
 
-- **The whole lot fits** in Julie's 5 minutes, so the plan is the front, both sides and the back garden,
-  whose gate stands open. If a house measures longer, or the back garden is awkward with a mower, the job
-  keeps to the front lawn.
-- **Where the figures come from:** the lawn's size from the houses' builder; mowing at 14 to 17 square
-  studs a second and a garden of this size at 40 to 50 s, both timed in Studio.
-- **The mower keeps off** the beds, porch, walk, driveway, trees and patio by itself: the game never puts a
-  mowing mark where something solid stands. To check in Studio: the low plants in the back bed, and the
-  strip of lawn behind the back fence, where no mark may land.
+- **The front lawn only,** though the whole lot would fit in 5 minutes. The back garden has only about 250
+  square studs of grass, in pieces as narrow as 1.9, and the later steps in section 5 need the time. For
+  comparison, Maplewood's lawn marker is 824.
+- **Where the times come from:** mowing at 14 to 17 square studs a second, and a garden of this size at 40
+  to 50 s, both timed in Studio.
+- **The mower keeps off** the beds, porch, walk, driveway, trees and sidewalk by itself: the game never puts
+  a mowing mark where something solid stands. To check in Studio: how low house 2's pine hangs.
+- **One marker from Residential:** an invisible part named `FrontLawn` in each house's lot, from the front
+  wall to the sidewalk, so every house works the same way at any angle.
 - **The two tools:** each step brings its own tool, as the Travel Center's leaves-and-mowing job does today.
   Both are in the free kit, so the call says "No gear". The Wide-Deck Mower and the Pro Gardening Kit each
   speed up their own step.
 - **Between jobs the beds are in flower.** Gameplay has already written that code; it isn't in Studio yet.
 - **They open** once the new front beds are built and Julie has approved house 1's pictures.
-- **Houses 3 to 9:** the job finds a house by its lawn, beds and address, and works at any angle, so each
-  one only needs a customer.
+- **Houses 3 to 9:** the job finds a house by its `FrontLawn`, beds and address, so each one only needs a
+  customer.
 
 **Who calls (for Julie).** Nobody lives at these houses in the game yet. The proposal: Mrs. Chen lives at
 number 1 and Ms. Vasquez at number 2. That needs no new customers or portraits, and those two have the
@@ -205,16 +206,33 @@ Office Windows and Warehouse Front Windows are two of the short jobs Julie appro
 ## 5. Home jobs: how they find the homes
 
 Except for the two houses in section 2, nothing goes live yet. Still open: which houses, customers and pay
-for Levels 13 to 15, and when those jobs open against the rest of the homes. The jobs find a home by its parts, never by a list of house
-numbers, so houses 4 to 9 can get their jobs as they're built.
+for Levels 13 to 15, and when those jobs open against the rest of the homes. The jobs find a home by its
+parts, never by a list of house numbers, so houses 4 to 9 can get their jobs as they're built.
 
-**One more task a level (approved by Julie, 2026-12-24):** the driveway and front walk wash at Level 13,
-painting the back fence at 14, cleaning inside at 15, in a furnished home.
+**One more task a level (approved by Julie, 2026-12-24).** Rough times with the free tools, to see what fits
+in 5 minutes (300 s). Designed properly after Level 12.
+
+| Level | Adds | 1 Willow Crescent | 2 Willow Crescent |
+|---|---|---|---|
+| 12 | mowing and gardening | 135 s | 105 s |
+| 13 | washing the driveway and front walk, about 50 s | 185 s | 155 s |
+| 14 | painting the back fence, about 45 s | 230 s | 200 s |
+| 15 | cleaning inside, about 90 s, in a furnished home | **320 s: too long** | 290 s: only just |
+
+- **Level 15's full set won't fit at every house.** House 1 goes over, and so would any house with a front
+  lawn that big. The likely answer is to leave one outside task out of the Level 15 job there.
+- **The washing** follows each house's own driveway and walk, so its time differs from house to house.
+- **The Paint Sprayer** (approved by Julie, 2026-12-24: "Yes, $900"): Level 14, in the Pro Paintbrush's slot,
+  for every fence job, Maplewood's included. The aim is about 40% less time on a house's back fence; pay and
+  XP don't change. Two things to settle then:
+  - Maplewood's Fence Painting can't finish in under 30 s, and nonstop painting there already takes about
+    28 s. So that limit has to come down, or the sprayer saves nothing there.
+  - It stays out of Shopping until Julie approves its picture and Level 14's fence jobs are ready.
 
 | Job | The parts it looks for | Ready? |
 |---|---|---|
 | any | a home's model under Westbridge with `HomeId` and `Address` | yes, on every home |
-| Mowing and gardening | `Lawn`, and `GardenBed` with its `Address` | yes |
+| Mowing and gardening | `FrontLawn`, and `GardenBed` with its `Address` | the beds yes; `FrontLawn` is still to be added |
 | Driveway wash | `Driveway` and `FrontWalk`, the level part of both; the time follows each house's own size | yes in the houses' builder |
 | Fence painting | `Fence`, its 12 `Boards` panels as built | yes in the houses' builder. Julie, 2026-12-24: "do not rebuild the fence"; a paint sprayer upgrades the brush when this job opens |
 | House cleaning | `LivingArea`, and `Dusty` on each surface to dust | the living room's floor is marked in the houses' builder; the rest waits for furnished homes |
@@ -241,8 +259,9 @@ no code does it. Joining a run still pauses new calls, as today.
 
 **The Level 13 count.** Today's game gives a Level 13 player 62 jobs. With this plan it's 64, the six
 deliveries included. The four outside jobs and the 15 dock and van-area jobs at these businesses make it
-**83**. So Level 13 needs its own list, about 23 jobs, to come near 60. **Not built:** the 5 single
-bicycle deliveries.
+**83**. The two house jobs don't change that: at Level 13 they grow into the version with the washing, one for
+one. Each further house that opens adds one job. So Level 13 needs its own list, about 23 jobs, to come near
+60. **Not built:** the 5 single bicycle deliveries.
 
 ## 7. What it needs, and from whom
 
@@ -252,7 +271,7 @@ bicycle deliveries.
 | Executive Development | the four toilet paper holders and the plunger; whether the trunk orders count as deliveries |
 | World | a marked way in (`WorkEntrance`) at Star Laundry, Brightwater Linen, Lakeside and The Copper Spoon, so the guide leads through the door |
 | Transportation & Logistics | the five parked cars, backed in |
-| Residential | houses 1 and 2 with their new front beds, and house 1's pictures for Julie |
+| Residential | houses 1 and 2 with their new front beds, house 1's pictures for Julie, and the `FrontLawn` marker |
 | Department 12 | the job pictures and the look of the new steps on the job card |
 | QA | the end-to-end run of each job, and the call rules at Level 12 |
 
