@@ -99,9 +99,13 @@ Windows.BY_JOB = {
 	-- (decision 8) Westbridge Town Hall: the 3 panes in reach (the rest are above the 12-stud
 	-- limit, World's check: 54 spots), stood on the portico and the forecourt. The whole model, as
 	-- that check was.
+	-- (2026-12-24, Executive Development: out of the step, the hedge stays) The east pane, the front's
+	-- easternmost low window (x -107.7..-103.3), can be stood at only in the boxwood bed in front of
+	-- it: the bed runs from the wall to z -465.6, and the ramp beyond is out of the pole's reach. Its
+	-- standing spot falls in the box, so it never starts dirty or holds marks: the step is 2 panes.
 	TownHallWindows = {
 		building = { "Westbridge", "Commons", "TownHall" },
-		keepOut = {},
+		keepOut = { { x0 = -108.5, x1 = -102.5, z0 = -470, z1 = -464.5 } },
 		maxSpots = 200,
 		ground = "Westbridge Town Hall forecourt", -- the forecourt leaves' and the portico wash's
 	},

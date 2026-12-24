@@ -1353,6 +1353,20 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	-- Junction's east face stands in the courier lane (the vehicle rule): left out
 	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -224, -810), true, "the courier lane is kept out")
 	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -240, -797), false, "the south face is in")
+	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in
+	-- the bed (2.5 to 5 studs from the glass at z -470.5) or either side of its middle (x -105.5)
+	local townHall = Windows.BY_JOB.TownHallWindows
+	for _, at in { { -105.5, -468 }, { -106.7, -467 }, { -104.3, -466 }, { -105.5, -465.5 } } do
+		eq(
+			Windows.keptOut(townHall, at[1], at[2]),
+			true,
+			`Town Hall's east pane, stood at {at[1]}, {at[2]}: out`
+		)
+	end
+	-- the portico's panes and the next window west (x -114.5) stay
+	for _, x in { -152.5, -142.5, -132.5, -114.5 } do
+		eq(Windows.keptOut(townHall, x, -468), false, `Town Hall, stood at {x}: in`)
+	end
 	-- Shared grounds: one lock where the work is on the same paving
 	local function washGround(jobId: string): string
 		local npc = NPCs[owners(jobId)[1]]
