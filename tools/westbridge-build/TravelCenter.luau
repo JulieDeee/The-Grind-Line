@@ -1147,6 +1147,43 @@ local function lounge(m)
 	servicePoint(lo, IX0 + 1, CZ0, LX - 1, CZ1, "DriversLounge")
 end
 
+-- A toilet paper holder on a wall face at x, standing out along `dir` (1 east, -1 west): a steel
+-- plate, two arms, the roll on its spindle and a loose sheet (Level 12's Truck Stop Cleaning,
+-- 2026-12-24: one in each of the four stalls, always there; the job's own mess is Gameplay's).
+local PAPER = { color = rgb(246, 245, 240), finish = { material = Enum.Material.Fabric }, collide = false }
+local HOLDER_Z, HOLDER_Y = -636.9, 3.0
+local function paperHolder(rm, x, dir)
+	local h = WB.model(rm, "PaperHolder")
+	local z, y = HOLDER_Z, HOLDER_Y
+	R(h, "Plate", x, z - 0.32, x + dir * 0.05, z + 0.32, y - 0.12, y + 0.12, STEEL)
+	for _, s in { -1, 1 } do R(h, "Arm", x, z + s * 0.27 - 0.03, x + dir * 0.36, z + s * 0.27 + 0.03, y - 0.04, y + 0.04, STEEL) end
+	local axis = CFrame.new(x + dir * 0.32, y, z) * CFrame.Angles(0, math.pi / 2, 0) -- a cylinder's length is its X
+	local steel, paper = table.clone(STEEL), table.clone(PAPER)
+	steel.shape, paper.shape = Enum.PartType.Cylinder, Enum.PartType.Cylinder
+	Build.part(h, "Spindle", V(0.52, 0.1, 0.1), axis, steel)
+	Build.part(h, "Roll", V(0.4, 0.42, 0.42), axis, paper)
+	R(h, "Sheet", x + dir * 0.51, z - 0.19, x + dir * 0.53, z + 0.19, y - 0.55, y, PAPER)
+	return h
+end
+
+-- Both holders of a restroom, if it has none yet: on the wall in the accessible stall, and on the
+-- partition in the second.
+local function paperHolders(rm, men)
+	if rm:FindFirstChild("PaperHolder") then return end
+	local wall, dir = if men then LX + 0.125 else SX - 0.125, if men then 1 else -1
+	paperHolder(rm, wall, dir)
+	paperHolder(rm, wall + dir * 5.425, dir)
+end
+
+-- Adds the holders to the restrooms already standing in Studio, without fitting out the inside again.
+function TC.paperHolders()
+	local wr = root():FindFirstChild("Interior") and root().Interior:FindFirstChild("Washrooms")
+	assert(wr, "paperHolders: build the Interior first")
+	paperHolders(wr.MenRestroom, true)
+	paperHolders(wr.WomenRestroom, false)
+	return wr
+end
+
 -- The corridor, the three private shower rooms (a shower, a toilet, a vanity, a working door each)
 -- and the two restrooms (an accessible stall and a second stall in each, a vanity).
 local function washrooms(m)
@@ -1194,6 +1231,7 @@ local function washrooms(m)
 		for _, u in { 1.475, 7.0875 } do EK.prop(rm, "SawyerToilet", V(ux(u), FLOOR, ZN + 1.45), V(0, 0, 1), nil, "solid") end
 		U(rm, "GrabBar", 0, -639.2, 0.15, -635.8, FLOOR + 2.8, FLOOR + 3.0, STEEL)
 		U(rm, "GrabBar", 0.4, ZN, 3.4, ZN + 0.15, FLOOR + 2.8, FLOOR + 3.0, STEEL)
+		paperHolders(rm, s > 0)
 		EK.prop(rm, "SawyerVanity", V(ux(7.3), FLOOR, BK - 1.05), V(0, 0, -1), nil, "solid")
 		U(rm, "Mirror", 5.95, BK - 0.06, 8.65, BK, 5.0, 8.0, MIRROR)
 		U(rm, "HandDryer", 8.55, -633.4, 8.75, -632.7, 4.4, 5.4, STEEL)
