@@ -79,6 +79,46 @@ function Calls.familyOf(jobId: string): string
 	return Calls.FAMILIES[jobId] or jobId
 end
 
+-- (Julie, 2026-12-24: "Yes, use the plan") A family's chance in the job-first pick, in job types
+-- (default 1). The five dealer details together count as five job types, so each Motor Row manager
+-- calls in about 1 in 3 sessions (37% at Levels 11 and 12, over 2,000 sessions) instead of about 1
+-- in 5. In the session rotation (`rung`) the family still counts as one, so a session doesn't fill
+-- up with details.
+Calls.FAMILY_WEIGHTS = {
+	DealerDetails = 5,
+} :: { [string]: number }
+
+function Calls.familyWeight(jobId: string): number
+	return Calls.FAMILY_WEIGHTS[Calls.familyOf(jobId)] or 1
+end
+
+-- (Julie, 2026-12-24: "Yes, use the plan", the Level 12 ladder) Job id -> the level from which it
+-- stops ringing. Each is a shorter Westbridge job whose customer keeps a longer job of the same
+-- kind, so Level 12 has about 60 jobs to choose from (64 with the bike's basket and panniers,
+-- instead of 76). Only what rings changes (CallService.offersFor and callableJobs): a call that
+-- rang before the player reached the level, an accepted job and one half done all carry on and pay
+-- as before, a missed call can still be called back, and nothing in the save changes.
+Calls.RETIRED_FROM = {
+	HarvestAisleSweep = 12, -- Mrs. Becker: Warehouse Sweep: Cross Aisle and Front Office stays
+	HarvestServiceWash = 12, -- her Dock Apron Wash halves stay
+	ProduceStagingSweep = 12, -- Mr. Ortiz: Warehouse Sweep: Racked Aisles stays
+	ProduceApronWashNorth = 12, -- his Produce Forecourt Wash stays
+	ProduceApronWashSouth = 12,
+	SawyerCarParkCleanup = 12, -- Mr. Sawyer: Yard Cleanup stays
+	SawyerStaffLotCleanup = 12,
+	DieselLaneWashD1 = 12, -- Mr. Dawson: Forecourt Pressure Wash stays
+	DieselLaneWashD2 = 12,
+	TruckParkingCleanupB = 12, -- his Truck Parking Cleanup: West Half stays
+	JunctionRearLaneCleanup = 12, -- Mr. Hayes: Truck Court Cleanup stays
+	SpaPayLaneWash = 12, -- Mr. Delgado: Vacuum Bays Wash stays
+} :: { [string]: number }
+
+-- True if this job no longer rings at this level (Calls.RETIRED_FROM).
+function Calls.retired(jobId: string, level: number): boolean
+	local from = Calls.RETIRED_FROM[jobId]
+	return from ~= nil and level >= from
+end
+
 -- (Level 11, Julie 2026-12-19: Westbridge must not feel like a delivery simulator) From this
 -- level on, while other work is on offer, every delivery together (single orders and routes,
 -- Maplewood's and Westbridge's) gets at most this share of the job-first pick. Each delivery job
@@ -591,7 +631,9 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 	local weights, soft, bases = {}, {}, {}
 	local total = 0
 	for i, offer in list do
-		local w = 1 / familySize[Calls.familyOf(offer.jobId)] / perJob[offer.jobId]
+		local family = Calls.familyOf(offer.jobId)
+		-- (2026-12-24) a family's own share (Calls.FAMILY_WEIGHTS), split among its jobs
+		local w = Calls.familyWeight(offer.jobId) / familySize[family] / perJob[offer.jobId]
 		bases[i] = w
 		if ctx.done(offer.jobId) < 1 then
 			w *= Calls.NEVER_DONE_WEIGHT

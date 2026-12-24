@@ -463,7 +463,13 @@ test("the six-level window: calls only for work from the player's level and the 
 				local starter = starterOk and job.starter == true
 				local ready = level >= npc.levelRequired or starter
 				local offerLevel = Calls.offerLevel(job.unlockLevel, npc.levelRequired, starter)
-				if open and ready and level >= job.unlockLevel and Calls.inWindow(offerLevel, level) then
+				if
+					open
+					and ready
+					and level >= job.unlockLevel
+					and Calls.inWindow(offerLevel, level)
+					and not Calls.retired(jobId, level)
+				then
 					all += 1
 					if Calls.isDelivery(job) then
 						deliveries += 1
@@ -492,6 +498,414 @@ test("the six-level window: calls only for work from the player's level and the 
 	end
 end)
 
+-- (Julie, 2026-12-24: "Yes, use the plan") The Level 12 ladder and the dealer details' weight.
+local function mainSkillOf(job: any): string?
+	local main, best = nil, 0
+	for skill, amount in job.skills or {} do
+		if skill ~= "CustomerService" and amount > best then
+			main, best = skill, amount
+		end
+	end
+	return main
+end
+local function ownersOf(jobId: string): { string }
+	local ids = {}
+	for npcId, npc in NPCs do
+		if type(npc) == "table" and npc.id == npcId and table.find(npc.jobs, jobId) then
+			table.insert(ids, npcId)
+		end
+	end
+	table.sort(ids)
+	return ids
+end
+-- What can ring at a level by the roster (every customer met, every property free), with the
+-- ladder or without it: job id -> true, and customer -> how many of their jobs.
+local function ringable(level: number, ladder: boolean): ({ [string]: boolean }, { [string]: number })
+	local jobs, customers = {}, {}
+	for npcId, npc in NPCs do
+		if type(npc) ~= "table" or npc.id ~= npcId then
+			continue
+		end
+		local open, starterOk = Districts.calls(npc.district, level)
+		for _, jobId in npc.jobs do
+			local job = Jobs[jobId]
+			local starter = starterOk and job.starter == true
+			local ready = level >= npc.levelRequired or starter
+			local offerLevel = Calls.offerLevel(job.unlockLevel, npc.levelRequired, starter)
+			if
+				open
+				and ready
+				and not job.pending
+				and level >= job.unlockLevel
+				and Calls.inWindow(offerLevel, level)
+				and not (ladder and Calls.retired(jobId, level))
+			then
+				jobs[jobId] = true
+				customers[npcId] = (customers[npcId] or 0) + 1
+			end
+		end
+	end
+	return jobs, customers
+end
+
+test(
+	"the Level 12 ladder (Julie, 2026-12-24): twelve shorter jobs stop ringing, each customer's longer one stays",
+	function()
+		local n = 0
+		for jobId, from in Calls.RETIRED_FROM do
+			n += 1
+			local job = Jobs[jobId]
+			eq(
+				job ~= nil and not job.pending and job.unlockLevel == 11,
+				true,
+				`{jobId}: an approved Level 11 job`
+			)
+			eq(from, 12, `{jobId}: from Level 12`)
+			eq(Calls.retired(jobId, 11), false, `{jobId}: rings at Level 11 as before`)
+			eq(Calls.retired(jobId, 12) and Calls.retired(jobId, 13), true, `{jobId}: not from Level 12`)
+			eq(Calls.isDelivery(job), false, `{jobId}: not a delivery`)
+			local owners = ownersOf(jobId)
+			eq(#owners, 1, `{jobId}: one customer`)
+			-- the same customer keeps a longer job of the same kind (its main skill), still ringing
+			local longer = nil
+			for _, other in NPCs[owners[1]].jobs do
+				local o = Jobs[other]
+				if
+					o
+					and not o.pending
+					and not Calls.RETIRED_FROM[other]
+					and o.unlockLevel <= from
+					and mainSkillOf(o) == mainSkillOf(job)
+					and o.estimatedSeconds > job.estimatedSeconds
+				then
+					longer = other
+				end
+			end
+			eq(longer ~= nil, true, `{jobId}: {owners[1]} keeps a longer job of the same kind`)
+		end
+		eq(n, 12, "twelve jobs")
+		eq(Calls.retired("YardCleanup", 12) or Calls.retired("HarvestAisleSweep", 1), false, "nothing else")
+		-- the rules at every level: no customer, pro tool or skill loses its last job there; Event
+		-- Serving and every delivery stay; Level 11 as it is, and Level 12 twelve fewer
+		for level = 1, Levels.MAX_LEVEL do
+			local before, hadCustomers = ringable(level, false)
+			local after, hasCustomers = ringable(level, true)
+			for npcId in hadCustomers do
+				eq(hasCustomers[npcId] ~= nil, true, `Level {level}: {npcId} keeps a job`)
+			end
+			for _, item in Items.LIST do
+				if item.tier == 2 and item.category == "Equipment" then
+					local had, has = false, false
+					for _, j in item.jobs or {} do
+						had = had or before[j] == true
+						has = has or after[j] == true
+					end
+					eq(has or not had, true, `Level {level}: the {item.id} keeps a job`)
+				end
+			end
+			local skillsAfter = {}
+			for j in after do
+				skillsAfter[mainSkillOf(Jobs[j]) or ""] = true
+			end
+			for j in before do
+				local skill = mainSkillOf(Jobs[j])
+				if skill then
+					eq(skillsAfter[skill], true, `Level {level}: {skill} keeps a job`)
+				end
+			end
+			local nBefore, nAfter, dBefore, dAfter = 0, 0, 0, 0
+			for j in before do
+				nBefore += 1
+				dBefore += if Calls.isDelivery(Jobs[j]) then 1 else 0
+			end
+			for j in after do
+				nAfter += 1
+				dAfter += if Calls.isDelivery(Jobs[j]) then 1 else 0
+			end
+			eq(dAfter, dBefore, `Level {level}: every delivery stays`)
+			eq(after.EventServing == before.EventServing, true, `Level {level}: Event Serving as before`)
+			if level <= 11 then
+				eq(nAfter, nBefore, `Level {level}: every job as before`)
+			else
+				eq(nBefore - nAfter, 12, `Level {level}: {nBefore} jobs, {nAfter} with the ladder`)
+			end
+		end
+		-- Only what rings reads the list (CallService.offersFor and callableJobs). A call that already
+		-- rang, an accepted job, its pay and XP, and the save never see it.
+		local fs = require("@lune/fs")
+		local cs = fs.readFile("src/server/Services/CallService.luau")
+		local offers = cs:match("function CallService%.offersFor(.-)\nend\n") or ""
+		local callable = cs:match("function CallService%.callableJobs(.-)\nend\n") or ""
+		eq(
+			offers:find("and not Calls.retired(jobId, level)", 1, true) ~= nil,
+			true,
+			"offersFor leaves them out"
+		)
+		eq(callable:find("and not Calls.retired(jobId, level)", 1, true) ~= nil, true, "so does callableJobs")
+		eq(select(2, cs:gsub("Calls%.retired%(", "")), 2, "and nothing else in CallService reads it")
+		local readers = {}
+		local function walk(dir: string)
+			for _, name in fs.readDir(dir) do
+				local path = `{dir}/{name}`
+				if fs.isDir(path) then
+					walk(path)
+				elseif string.find(name, "%.luau$") then
+					local src = fs.readFile(path)
+					if
+						string.find(src, "Calls.retired", 1, true)
+						or string.find(src, "RETIRED_FROM", 1, true)
+					then
+						table.insert(readers, path)
+					end
+				end
+			end
+		end
+		walk("src")
+		table.sort(readers)
+		eq(
+			table.concat(readers, ", "),
+			"src/server/Services/CallService.luau, src/shared/Config/Calls.luau",
+			"nothing else in the game reads the list"
+		)
+	end
+)
+
+test(
+	"the dealer details' weight (Julie, 2026-12-24): the five count as five job types in the pick",
+	function()
+		eq(Calls.FAMILY_WEIGHTS.DealerDetails, 5, "five")
+		for family in Calls.FAMILY_WEIGHTS do
+			local used = false
+			for _, f in Calls.FAMILIES do
+				used = used or f == family
+			end
+			eq(used, true, `{family} is a family`)
+		end
+		eq(Calls.familyWeight("FleetDetail"), 5, "a dealer detail")
+		eq(Calls.familyWeight("GroceryRoute"), 1, "the delivery routes as before")
+		eq(Calls.familyWeight("YardCleanup"), 1, "any other job as before")
+		-- the pick itself: the five managers' details and one other job, nothing else in the way. Every
+		-- roll is tried, so the shares are exact: 5 in 6 for the five together. It was 2 in 3 (in a pick
+		-- this small the customer balance holds the other job to twice the average customer's chance).
+		local list = {}
+		for _, jobId in
+			{
+				"CollectionDetail",
+				"FleetDetail",
+				"LotDetail",
+				"ServiceDetail",
+				"ShowroomDetail",
+				"YardCleanup",
+			}
+		do
+			table.insert(list, { jobId = jobId, npcId = ownersOf(jobId)[1], siteId = jobId })
+		end
+		local function share(): number
+			local dealers, rolls = 0, 600
+			for k = 0, rolls - 1 do
+				local picked = Calls.pickCall(list, {
+					level = 11,
+					recent = {},
+					finished = {},
+					rung = {},
+					done = function()
+						return 1
+					end,
+					districtOf = function(npcId: string): string
+						return Districts.districtOf(NPCs[npcId].district)
+					end,
+					mechanicOf = function(jobId: string): string
+						return Calls.mechanic(jobId, Jobs[jobId])
+					end,
+					random = function()
+						return (k + 0.5) / rolls
+					end,
+				})
+				if picked and Calls.familyOf(picked.jobId) == "DealerDetails" then
+					dealers += 1
+				end
+			end
+			return dealers / rolls
+		end
+		eq(math.abs(share() - 5 / 6) < 0.01, true, `the five together: {share()}`)
+		local saved = Calls.FAMILY_WEIGHTS.DealerDetails
+		Calls.FAMILY_WEIGHTS.DealerDetails = nil
+		local before = share()
+		Calls.FAMILY_WEIGHTS.DealerDetails = saved
+		eq(math.abs(before - 2 / 3) < 0.01, true, `as it was: {before}`)
+		-- the session rotation still counts the family as one: what has rung is kept by family
+		local calls = require("@lune/fs").readFile("src/shared/Config/Calls.luau")
+		local pick = calls:match("function Calls%.pickCall(.-)\nend\n") or ""
+		eq(pick:find("ctx.rung[Calls.familyOf(offer.jobId)]", 1, true) ~= nil, true, "the rotation by family")
+	end
+)
+
+test(
+	"the Level 12 ladder: reaching Level 12 with one of the twelve ringing, accepted or half done",
+	function()
+		-- QA's harness runs the game's own CallService, ContactService and MessageService (tools/call-sim)
+		local Harness = require("../tools/call-sim/harness")
+		local L = Harness.loader(nil)
+		local EPOCH = 1_800_000_000
+		-- a settled Level 11 save: every customer met with two of each of their jobs done, the bike with
+		-- its basket and panniers
+		local function settled()
+			local welcome = MessageTexts.WESTBRIDGE_WELCOME.id
+			local data = {
+				Contacts = {},
+				MessageState = {
+					Started = EPOCH - 86400 * 7,
+					Intros = {},
+					Milestones = { [welcome] = EPOCH - 86400 },
+					LastIntro = EPOCH - 86400,
+					LastAny = EPOCH - 3600,
+				},
+				Stats = { ByJob = {}, LargestRoute = 4 },
+				Inventory = {
+					Items = { CruiserBicycle = 1, FrontCargoBasket = 1, RearRackPanniers = 1 },
+					VehicleFit = {
+						CruiserBicycle = { FrontCargo = "FrontCargoBasket", RearCargo = "RearRackPanniers" },
+					},
+				},
+				Settings = { PreferredWork = "" },
+				Training = { Course = "", Jobs = {} },
+			}
+			for id, npc in NPCs do
+				if type(npc) == "table" and npc.id == id and npc.levelRequired <= 11 then
+					local byJob, done = {}, 0
+					for _, jobId in npc.jobs do
+						if Jobs[jobId] and not Jobs[jobId].pending and Jobs[jobId].unlockLevel <= 11 then
+							byJob[jobId] = 2
+							done += 2
+							data.Stats.ByJob[jobId] = (data.Stats.ByJob[jobId] or 0) + 2
+						end
+					end
+					data.Contacts[id] =
+						{ unlocked = true, jobsDone = done, byJob = byJob, metAt = EPOCH - 86400 }
+					local home = Districts.districtOf(npc.district) == Districts.HOME
+					data.MessageState.Intros[id] = if home then 0 else EPOCH - 86400
+				end
+			end
+			return data
+		end
+		local function world(seed: number)
+			local rings = {}
+			local w = Harness.newWorld(L, {
+				seed = seed,
+				level = 11,
+				stars = 3,
+				data = settled(),
+				joinedAgo = 1800,
+				onRing = function(_, call)
+					table.insert(rings, call)
+				end,
+			})
+			w.at = "Westbridge"
+			w.rings = rings
+			return w
+		end
+		local function offered(w): { [string]: boolean }
+			local set = {}
+			for _, offer in (w.CallService.offersFor(w.player)) do
+				set[offer.jobId] = true
+			end
+			return set
+		end
+		local function counts(w, jobId: string, owner: string): (number, number)
+			return w.data.Stats.ByJob[jobId] or 0, w.data.Contacts[owner].byJob[jobId] or 0
+		end
+
+		-- 1. Ringing when the player reaches Level 12: answered at Level 12, done and counted
+		do
+			local w = world(1)
+			local jobId = "HarvestAisleSweep"
+			local owner = ownersOf(jobId)[1]
+			eq(offered(w)[jobId], true, "it rings at Level 11")
+			local stats, contact = counts(w, jobId, owner)
+			eq(w.CallService.ringJob(w.player, jobId, owner), true, "ringing")
+			local id = w.lastRingId
+			w.level = 12
+			eq(offered(w)[jobId], nil, "at Level 12 it rings no more")
+			w.answer("Accept", id, 2)
+			w.advance(3)
+			eq(w.job and w.job.call.jobId, jobId, "answered at Level 12: the job starts")
+			w.advance(45) -- half done
+			w.finishJob()
+			local stats2, contact2 = counts(w, jobId, owner)
+			eq(
+				stats2 == stats + 1 and contact2 == contact + 1,
+				true,
+				"finished: counted, on the customer's record"
+			)
+			eq(w.CallService.getActive(w.player), nil, "the call is over")
+		end
+		-- 2. Accepted at Level 11 and half done when the player reaches Level 12: finished and counted
+		do
+			local w = world(2)
+			local jobId = "DieselLaneWashD1"
+			local owner = ownersOf(jobId)[1]
+			local stats, contact = counts(w, jobId, owner)
+			eq(w.CallService.ringJob(w.player, jobId, owner), true, "ringing")
+			w.answer("Accept", w.lastRingId, 2)
+			w.advance(3)
+			eq(w.job and w.job.call.jobId, jobId, "accepted at Level 11")
+			w.advance(50)
+			w.level = 12 -- half done
+			w.advance(50)
+			eq(w.job and w.job.call.jobId, jobId, "still under way at Level 12")
+			w.finishJob()
+			local stats2, contact2 = counts(w, jobId, owner)
+			eq(
+				stats2 == stats + 1 and contact2 == contact + 1,
+				true,
+				"finished: counted, on the customer's record"
+			)
+		end
+		-- 3. Missed at Level 11: it can still be called back at Level 12 (a missed call never blocks)
+		do
+			local w = world(3)
+			local jobId = "SpaPayLaneWash"
+			local owner = ownersOf(jobId)[1]
+			eq(w.CallService.ringJob(w.player, jobId, owner), true, "ringing")
+			local id = w.lastRingId
+			w.advance(Calls.RING_SECONDS + 1) -- missed
+			w.level = 12
+			eq(w.CallService.isBusy(w.player), false, "nothing ringing")
+			w.handlers.CallAction(w.player, "CallBack", id)
+			local last = w.rings[#w.rings]
+			eq(last and last.jobId == jobId and last.npcId == owner, true, "called back at Level 12")
+		end
+		-- 4. At Level 12 none of the twelve rings again, over 60 calls all taken; what was earned and
+		-- counted before stays
+		do
+			local w = world(4)
+			w.level = 12
+			local before = table.clone(w.data.Stats.ByJob)
+			w.onJobStart = function(wd)
+				wd.job.endsAt = wd.clock + 5
+			end
+			local answered = 0
+			local guard = 0
+			while #w.rings < 60 and guard < 400000 do
+				if #w.rings > answered then
+					answered = #w.rings
+					w.answer("Accept", w.rings[answered].id, 1)
+				end
+				w.advance(0.25)
+				guard += 1
+			end
+			eq(#w.rings, 60, "60 calls")
+			local retired = 0
+			for _, call in w.rings do
+				retired += if Calls.retired(call.jobId, 12) then 1 else 0
+			end
+			eq(retired, 0, "none of the twelve")
+			for jobId in Calls.RETIRED_FROM do
+				eq(w.data.Stats.ByJob[jobId], before[jobId], `{jobId}: the two done before are kept`)
+			end
+		end
+	end
+)
 -- (Julie, 2026-12-19 late) The window is approved, Maplewood included, with: a fallback when the
 -- window has too little; Preferred Work kept; nothing under way interrupted by a level-up;
 -- customers kept in Contacts; relationships, stars, skills and history kept.
@@ -2635,8 +3049,9 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	-- Until then the checks hold what today's inventory gives. (2026-12-23) With four of the ready
 	-- ten, 32 jobs: Mr. Sawyer's seven share his calls (61% to 70% each). (The measuring turn,
 	-- 2026-12-23) With the last 21 priced, 51 jobs share those calls: each rings in 52% to 62% of
-	-- sessions, and a lot detail five customers share in 16% to 24% (the 60-jobs ladder, which older
-	-- jobs stop ringing at which level, comes to Executive Development next).
+	-- sessions, and a lot detail five customers share in 16% to 24%. (2026-12-24, Julie's yes) The
+	-- dealer details now count as five job types in the pick (Calls.FAMILY_WEIGHTS), and twelve
+	-- shorter jobs stop ringing at Level 12 (Calls.RETIRED_FROM): the tests above them.
 	if nJobIds <= 18 then
 		eq(allEight / sessions >= 0.45, true, `all {nJobIds} jobs ring in a 50-call session: {allEight} of {sessions}`)
 	end

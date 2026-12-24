@@ -306,6 +306,7 @@ end
 -- who wants it and will call them, at a property nobody else has, within the six-level window.
 -- When the window has too little free, or nothing for `focus` (the course or preferred skill),
 -- the nearest work below it comes back (Calls.widen); the second result says so.
+-- (2026-12-24) A job retired at this level (Calls.retired) doesn't ring, nor come back that way.
 function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }, boolean)
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
@@ -320,6 +321,7 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 				and not job.pending -- (Wave A) nothing rings before Julie approves its pay and XP
 				and level >= job.unlockLevel
 				and not Calls.outgrown(job, open) -- never both versions of one route
+				and not Calls.retired(jobId, level) -- (2026-12-24) the Level 12 ladder (Calls.RETIRED_FROM)
 				and customerCalls(player, npcId, jobId, level, stars)
 			then
 				local offerLevel = offerLevelOf(npc, job)
@@ -344,7 +346,8 @@ end
 -- their own level and stars), whether or not the property is free this minute: job id -> true.
 -- Skills → Career's "Your next steps" names one of these first (Util/WorkHistory.openJobsFor).
 -- The six-level window isn't checked here: it only chooses what rings (offersFor), and older work
--- still rings when the window is short (Calls.widen).
+-- still rings when the window is short (Calls.widen). A job retired at this level (Calls.retired)
+-- isn't called about any more, so it isn't named either.
 function CallService.callableJobs(player: Player): { [string]: boolean }
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
@@ -356,6 +359,7 @@ function CallService.callableJobs(player: Player): { [string]: boolean }
 				job
 				and not job.pending
 				and level >= job.unlockLevel
+				and not Calls.retired(jobId, level) -- (2026-12-24) the Level 12 ladder
 				and customerCalls(player, npcId, jobId, level, stars)
 			then
 				out[jobId] = true
