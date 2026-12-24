@@ -874,6 +874,12 @@ SH.HOMES = {
 local crescent = script.Parent and script.Parent:FindFirstChild("WillowCrescent")
 SH.CRES = if crescent then require(crescent).LINE else { { -470, -1051 }, { -495, -1110 }, { -495, -1185 }, { -462, -1230 }, { -400, -1256 }, { -325, -1250 }, { -272, -1211 }, { -258, -1155 }, { -275, -1095 }, { -310, -1051 } }
 SH.CRES_EDGE = 13
+-- The garden beds (Julie, 2026-12-24: "yes we can make them like maplewood"): raised, stone-edged beds of
+-- soil against the porch, one each side of its steps, as Maplewood's are (src/kit/Lot.luau, Lot.Beds): lx
+-- from and to, 4 deep. The garden job's own flowers are drawn in them (JobService's plantGardens), so
+-- nothing is planted here. No JobType: Maplewood's garden calls must not come here.
+SH.BEDS = { { 2.2, 12.0 }, { 19.2, 29.8 } }
+SH.BED = { deep = 4, soil = 0.85, edge = 1.1, stone = 0.55 }
 SH.WALKTOP = 0.8 -- the sidewalks' top (World, 2026-12-19: 0.8 on every Westbridge street)
 -- The windows, as picture 32 places them: { wall, a0, a1 (lx on the front and back, lz on the
 -- sides), sill and height above the floor, storey, room, n }; lights: a pair or a triple. The
@@ -1426,8 +1432,19 @@ local function smallHome(parent, n)
 		h.rect(lot, r[1], r[2], math.min(toSidewalk(home, r[2]), toSidewalk(home, r[3])) - 0.4, r[3], r[4], G, SH.WALKTOP - 0.05, r[5])
 	end
 	h.rect(lot, "GatePath", -5.6, 16, -2.4, D, G + 0.1, G + 0.2, WB.Look.pavers)
-	for _, bx in { 7.2, 24.8 } do
-		WB.bed(lot, h.P(bx, 0, -6.6), { { -3, 0, 1.3 }, { 0, 0, 1.5 }, { 3, 0, 1.3 } }, n * 19 + math.floor(bx), true, nil, G + 0.1)
+	for i, b in SH.BEDS do
+		local x0, x1, z0, z1, e = b[1], b[2], -PD - SH.BED.deep, -PD, SH.BED.stone
+		local bed = h.rect(lot, "GardenBed", x0, z0, x1, z1, G, G + SH.BED.soil, { color = rgb(120, 80, 54), finish = { material = Enum.Material.Ground } })
+		bed:SetAttribute("StartsPlanted", "Gardening")
+		bed:SetAttribute("Address", n .. " Willow Crescent")
+		bed:SetAttribute("SitePart", i)
+		local stones = {}
+		for _, r in { { x0 - e, z0 - e, x1 + e, z0 }, { x0 - e, z0, x0, z1 }, { x1, z0, x1 + e, z1 } } do
+			table.insert(stones, h.rect(nil, "Edging", r[1], r[2], r[3], r[4], G, G + SH.BED.edge, { color = rgb(198, 164, 124), finish = { material = Enum.Material.Cobblestone } }))
+		end
+		Build.merge(lot, "BedEdging", stones, true)
+		local a, c = h.X(x0 - e), h.X(x1 + e)
+		WB.noGrass(lot, math.min(a, c), h.Z(z0 - e), math.max(a, c), h.Z(z1))
 	end
 	-- the back step: a deck at the floor's height under the back door (in the back wall's middle) with
 	-- a railing, three steps down on its left onto the patio, towards the gate
