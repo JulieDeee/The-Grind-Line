@@ -911,7 +911,7 @@ SH.LIGHTS = {
 }
 -- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
 -- kept 1.5 inside the fence)
-SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 29.5, 8.5 } }
+SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 13, 8.5 } }
 SH.TREE_SCALE = { front = { Maple = 0.9 }, back = { Dogwood = 0.6 } } -- (else 1.0 in front, 0.85 behind)
 
 local function shHome(n)
@@ -1057,15 +1057,16 @@ local function roundVent(parent, f, r, trim)
 	return m
 end
 
--- A planted window box under a window (the cottage's), f at the window's bottom middle
+-- A planted window box under a window (the cottage's), f at the window's bottom middle, with the lighter
+-- phlox and catmint (Julie, 2026-12-24)
 local function windowBox(parent, f, w, seed)
 	Build.box(parent, "WindowBox", f, V(-w / 2 - 0.2, -1.8, 0), V(w / 2 + 0.2, -0.85, 0.95), { color = rgb(90, 59, 42), finish = Build.Finish.Wood })
 	local r = Random.new(seed)
 	local count = math.max(2, math.floor(w / 1.7))
 	for p = 0, count - 1 do
-		local kind = ({ "ParkAlyssum", "ParkPhlox", "ParkCatmint", "ParkSalvia" })[(p + seed) % 4 + 1]
+		local kind = ({ "ParkAlyssum", "ParkPhloxLow", "ParkCatmintLow", "ParkPhloxLow" })[(p + seed) % 4 + 1]
 		local at = f * V(-w / 2 + 0.6 + p * (w - 1.2) / (count - 1), -0.85, 0.5)
-		Scene.place(parent, kind, CFrame.new(at) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 elseif kind == "ParkSalvia" then 0.55 else 0.85) -- (wider salvia comes through the wall)
+		Scene.place(parent, kind, CFrame.new(at) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 else 0.85)
 	end
 end
 
@@ -1124,6 +1125,10 @@ local function smallHome(parent, n)
 		p:AddTag("HomeFloor")
 		p:SetAttribute("Storey", s - 1)
 	end
+	-- the living room's floor, marked as Maplewood's homes mark theirs (src/kit/Colonial.luau), for the home
+	-- jobs once their hold ends (Gameplay, 2026-12-24); it does nothing by itself
+	local area = h.rect(m, "LivingArea", 12.8, 0.7, W - 0.7, D - 0.7, F0, F0 + 0.2, { transparency = 1, collide = false, shadow = false })
+	area.CanQuery, area.CanTouch = false, false
 
 	local shell = WB.model(m, "Shell")
 	-- a stone foundation (a little proud), the oak floors on their slab round the stairwell, the
@@ -1412,6 +1417,25 @@ local function smallHome(parent, n)
 	for k = 1, 6 do -- in strips, each on under the sidewalk (which curves in front of some homes), and 1 past the back fence
 		h.rect(lot, "Lawn", -13 + 58 * (k - 1) / 6, math.min(edges[k - 1], edges[k]), -13 + 58 * k / 6, fenceZ + 1, G - 0.1, G + 0.1, WB.Look.lawn)
 	end
+	-- the front lawn's marker for the mowing job (Gameplay, 2026-12-24): the lot's width, from the front
+	-- wall to the sidewalk's farthest point, but never past the street to the park across it. What is
+	-- solid on it (porch, beds, walks, trees, the street) gets no mowing mark, so it isn't cut out here
+	local reach = 0
+	for lx = -13, 45, 0.5 do
+		reach = math.min(reach, toSidewalk(home, lx))
+	end
+	for lx = -13, 45, 0.5 do
+		local lz = toSidewalk(home, lx)
+		while lz > reach do
+			lz -= 0.25
+			local p = shWorld(home, lx, 0, lz)
+			if distToLine(p.X, p.Z, SH.CRES) > SH.CRES_EDGE then
+				reach = lz + 0.25
+			end
+		end
+	end
+	local front = h.rect(lot, "FrontLawn", -13, reach, 45, 0, G, G + 0.1, { transparency = 1, collide = false, shadow = false })
+	front.CanQuery, front.CanTouch = false, false
 	-- the front walk and the driveway run to the sidewalk's back edge, their last 6 rising to its top
 	-- (0.8, World's: level across the driveway's kerb cut), so neither ends in a step
 	local function rampUp(name, lx0, lx1, edge, top, look)
@@ -1423,7 +1447,7 @@ local function smallHome(parent, n)
 	end
 	local concrete = { color = rgb(176, 172, 164), finish = Build.Finish.Concrete }
 	local walkEdge, driveEdge = toSidewalk(home, SH.FRONT), toSidewalk(home, -7)
-	h.rect(lot, "Walk", SH.FRONT - 2, walkEdge, SH.FRONT + 2, -(PD + 3), G + 0.1, G + 0.2, WB.Look.pavers)
+	h.rect(lot, "FrontWalk", SH.FRONT - 2, walkEdge, SH.FRONT + 2, -(PD + 3), G + 0.1, G + 0.2, WB.Look.pavers)
 	rampUp("WalkRamp", SH.FRONT - 2, SH.FRONT + 2, walkEdge, G + 0.2, WB.Look.pavers)
 	h.rect(lot, "Driveway", -12, driveEdge, -2, 16, G + 0.1, G + 0.22, concrete)
 	rampUp("DrivewayRamp", -12, -2, driveEdge, G + 0.22, concrete)
@@ -1479,11 +1503,22 @@ local function smallHome(parent, n)
 			h.rect(fence, "Cap", b[1] - 0.14, b[2] + 0.2, b[1] + 0.14, b[4] - 0.2, G + 5.6, G + 5.8, cedar)
 		end
 	end
-	WB.bed(lot, h.P(24, 0, fenceZ - 2.4), { { -5, 0, 1.3 }, { -1.5, 0, 1.5 }, { 2, 0, 1.4 }, { 5.5, 0, 1.3 } }, n * 23, true, nil, G + 0.1)
+	-- the back bed: four patches with a plant in the middle of each, two alyssum and two of the lighter
+	-- catmint, the same at every house (Julie, 2026-12-24)
+	local back, turnBy = WB.model(lot, "Bed"), Random.new(n * 23)
+	for i, p in { { 19, 1.3 }, { 22.5, 1.5 }, { 26, 1.4 }, { 29.5, 1.3 } } do
+		local at = h.P(p[1], G + 0.4, fenceZ - 2.4)
+		WB.disc(back, "Mulch", V(at.X, 0, at.Z), p[2], G + 0.1, G + 0.4, WB.Look.mulch)
+		local alyssum = i % 2 == 1
+		Scene.place(back, if alyssum then "ParkAlyssum" else "ParkCatmintLow", CFrame.new(at) * CFrame.Angles(0, turnBy:NextNumber(0, 6.28), 0), if alyssum then 1.65 else 1.15)
+	end
+	local g0, g1 = h.X(17.2), h.X(31.3)
+	WB.noGrass(back, math.min(g0, g1), h.Z(fenceZ - 4.4), math.max(g0, g1), h.Z(fenceZ - 0.4))
 	for k, kind in home.d.trees do
 		local s, front = SH.TREE_SPOTS[k], k <= 2
+		local lx = if k == 4 and home.garden < 10 then 24.2 else s[1] -- (between the back bed's patches)
 		local lz = if front then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else D + math.min(s[2], home.garden - 1.5)
-		WB.tree(lot, "Store" .. kind, h.X(s[1]), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1)
+		WB.tree(lot, "Store" .. kind, h.X(lx), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1)
 	end
 
 	-- turn the home to face the crescent

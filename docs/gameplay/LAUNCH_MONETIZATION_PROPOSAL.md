@@ -21,9 +21,8 @@ calendar day; launch-day items count from the launch.
 ## In short
 
 - **Today:** 27 wallpapers at 5 Robux each. That's **135 Robux at most per player**, once.
-- **Proposed for launch:** 11 product lines.
-  - Launch priority 1 is clothing, a furniture collection, wallpaper packs and a Welcome Pack,
-    plus the Robux price on throw pillows if they ship (15 a pair, product 11).
+- **Proposed for launch:** 10 product lines.
+  - Launch priority 1 is clothing, a furniture collection, wallpaper packs and a Welcome Pack.
   - Priority 2 adds the two career prestige sets, ringtones, outfit slots, phone frames, profile
     frames, a studio Design Kit and car paint finishes.
   - Together they raise what one player could spend on everything to **about 4,150 Robux**. This
@@ -114,7 +113,6 @@ calendar day; launch-day items count from the launch.
 | 10e | Business branding: logo, van livery, sign style | 199 | When you own a business | One-time product | Business Development, T&L | Not estimated (business design not settled) | High for owners | **P3** |
 | 10f | Notification sounds | 15 each | 1 | One-time product | Dept 12 | With ringtones | Low | **P3** |
 | 10g | Animated wallpapers | 25 each | 1 | One-time product | Dept 12 | 2, then ½ each | Medium | **P3** |
-| 11 | Throw pillows: a pair in the colour you pick. **The same pair is $30 in cash** (Julie, 2026-12-22) | **15 a pair**; no bundle at launch | The same as the cash pair | One-time product, one per colour | Gameplay (the catalog and receipt), Interior Design (the model) | ¼ for the Robux route, once F1 and F2 exist | Low–Medium | **P1** if the cash pillows ship at launch |
 
 **Not proposed:**
 - **architectural styles** (with property ownership, after launch);
@@ -287,43 +285,6 @@ calendar day; launch-day items count from the launch.
 
 **10e. Business branding:** after launch, once business ownership is designed.
 
-**11. Throw pillows (cash or Robux)** (Executive Development's request, 2026-12-22)
-- **What:** Julie's decision of 2026-12-22, in Interior Design's standard
-  (`SWAPPABLE_INTERIOR_STANDARD.md`, "Pillow colours"):
-  - throw pillows are their own piece, a pair in the colour the player picks;
-  - $30 in cash, and the same pair can be bought with Robux;
-  - each colour is its own pair, from the wall-paint palette;
-  - owned pairs swap free on the sofa, armchair or bed.
-- **Proposed price: 15 Robux a pair.**
-  - It follows product 5's rule: about half the cash price, in Robux ($30 → 15).
-  - It sits with the smallest products: above a 5-Robux wallpaper, because it's a 3D piece placed
-    in the home, and below a 25-Robux ringtone.
-  - $30 is less than one early job ($45–75), so cash stays the easy way to buy it. The Robux price
-    is a small choice for players who'd rather keep their cash.
-- **No bundle at launch** (recommended):
-  - the paint palette isn't set yet, so a bundle can't be priced;
-  - each player picks the colours they want, at 15 each. A bundle of every colour asks them to buy
-    colours they don't want;
-  - a Robux-only discount on pairs that cash players buy one at a time would make Robux the better
-    deal for the same item, close to rule 2's line.
-  - **If Julie wants one later:** "Every colour", at about 60% of the pairs' total, using the same
-    partly-owned rule as the wallpaper packs (decision 9).
-- **The framework:** this is the first cash item that's also sold for Robux. The Robux framework
-  (section 2) defers "convenience products" until each is reviewed. Julie's decision covers the
-  pillows, and they pass:
-  - rule 1: no pay, XP or level changes;
-  - rule 2: the same pair for cash, nothing better for Robux.
-
-  Any further cash item with a Robux price gets the same check first.
-- **Build:**
-  - Gameplay's catalog entry in `Config/Lifestyle` already has a Robux price field planned. The
-    shop shows both prices: $30, or 15 with the Robux icon;
-  - **one developer product per colour.** Roblox can deliver a receipt after the player has left
-    and rejoined, so the product itself must say which colour it grants. That adds one product per
-    palette colour to F6.
-- **Ceiling:** 15 per colour. It's added to section 4 once the palette is set; a 12-colour palette
-  would add 180.
-
 ---
 
 ## 3. What everything shares: build once (about 5 working days)
@@ -396,5 +357,3 @@ The questionnaires are in the shared notes: `marketing-monetization-questionnair
    (Department 12's question).
 10. **Who makes the ringtones:** original tones uploaded by the game's owner. Department 12 can't
     make the sounds.
-11. **Throw pillows' Robux price** (product 11): 15 a pair, and no bundle at launch. Executive
-    Development puts this to Julie on its own, ahead of the rest of the proposal.

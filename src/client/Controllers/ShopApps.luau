@@ -23,6 +23,7 @@ local Pieces = require(script.Parent.Pieces)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
@@ -32,6 +33,7 @@ local KitModule = require(script.Parent.Parent.Phone.Kit)
 local Shelf = require(script.Parent.Parent.Phone.Shelf)
 local ShopView = require(script.Parent.Parent.Phone.ShopView)
 local Tokens = require(script.Parent.Parent.Phone.Tokens)
+local ToolChoice = require(script.Parent.Parent.Phone.ToolChoice)
 local WornView = require(script.Parent.Parent.Phone.WornView)
 local IconPackApp = require(script.Parent.IconPackApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
@@ -273,20 +275,18 @@ local function jobName(jobId: string): string
 	return if job then job.displayName else jobId
 end
 
--- "Garden Cleanup, Grounds Gardening and Center Gardening"
-local function joinNames(names: { string }): string
-	if #names <= 1 then
-		return names[1] or ""
+-- Whose job it is, for two customers' jobs of one name.
+local function customerOf(jobId: string): string?
+	for _, npc in NPCs :: { [string]: any } do
+		if type(npc) == "table" and npc.jobs and table.find(npc.jobs, jobId) then
+			return npc.displayName
+		end
 	end
-	return table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names]
+	return nil
 end
 
 local function jobNames(item: Items.ItemDef): { string }
-	local names = {}
-	for _, jobId in item.jobs do
-		table.insert(names, jobName(jobId))
-	end
-	return names
+	return ToolChoice.jobNames(item.jobs, jobName, customerOf)
 end
 
 -- Where a product stands for this player, and the words for it.
@@ -403,6 +403,18 @@ local function inUse(slot: string, jobId: string): string?
 	end
 	local standard = Items.standardFor(slot)
 	return inv.equipped[slot] or (standard and standard.id)
+end
+
+-- The bought tools an item's jobs use instead of it.
+local function usedInstead(item: Items.ItemDef): { Items.ItemDef }
+	local out: { Items.ItemDef } = {}
+	for _, jobId in item.jobs do
+		local other = Items.get(inUse(item.slot, jobId))
+		if other and other.id ~= item.id and other.tier > 1 and not table.find(out, other) then
+			table.insert(out, other)
+		end
+	end
+	return out
 end
 
 -- How many of an item's jobs use it.
@@ -529,8 +541,10 @@ local function worldBox(model: Model): (Vector3, Vector3)
 	return low, high
 end
 
-local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boolean)
+local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boolean, room: number?)
 	local tier = Items.tier(item)
+	local tierName = TIER_SHORT[item.tier] or tier.name
+	local tool = not isRide(item) and not isFurniture(item) and not isClothing(item) -- else: brand only
 	local badge = make("Frame", {
 		Name = "Hartwell",
 		Position = UDim2.fromOffset(6, 6),
@@ -544,6 +558,8 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Text = string.upper(item.brand),
+		-- (the tier alone where both don't fit: "HARTWELL COMMERCIAL" in Inventory on a small phone)
+		Visible = not (tool and room) or ToolChoice.badgeFits(item.brand, tierName, room, 14),
 		TextColor3 = C.White,
 		Font = Theme.Fonts.Heavy,
 		TextSize = 12,
@@ -553,9 +569,9 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		LayoutOrder = 2,
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
-		Text = TIER_SHORT[item.tier] or tier.name,
-		Visible = not isRide(item) and not isFurniture(item) and not isClothing(item), -- brand only
-		TextColor3 = rgb(tier.colors.primary),
+		Text = tierName,
+		Visible = tool,
+		TextColor3 = rgb(Tokens.legible(tier.colors.primary, tier.colors.secondary)),
 		Font = Theme.Fonts.Heavy,
 		TextSize = 12,
 		Parent = badge,
@@ -895,39 +911,53 @@ local function line(parent: Instance, order: number, label: string, props: { [st
 	return text(base)
 end
 
--- Two-way switch: Standard | Pro. Used on every job, or on one job. Each half is a 44 px target.
+-- A switch: Standard | Pro, or Standard | Pro | Commercial once both are owned. Each choice is a 44 px
+-- target. `width`: the room it has, in px.
 local function segmented(
 	parent: Instance,
 	order: number,
-	proOn: boolean,
-	onPick: (pro: boolean) -> (),
-	widthPx: number?
+	choices: { ToolChoice.Choice },
+	chosen: string?,
+	onPick: (id: string) -> (),
+	width: number
 )
+	local rows = ToolChoice.rows(choices, width - 6)
 	local holder = make("Frame", {
 		Name = "Switch",
 		LayoutOrder = order,
-		Size = if widthPx then UDim2.fromOffset(widthPx, 50) else UDim2.new(1, 0, 0, 50),
+		Size = UDim2.new(1, 0, 0, #rows * 47 + 3),
 		BackgroundColor3 = C.OffWhite,
 		Parent = parent,
-	}, { corner(12), padding(3, 3), list(3, true) })
-	for i, choice in { { false, "Standard" }, { true, "Pro" } } do
-		local on = choice[1] == proOn
-		local b = make("TextButton", {
-			LayoutOrder = i,
-			Size = UDim2.new(0.5, -2, 1, 0),
-			BackgroundColor3 = if on then C.Navy else C.OffWhite,
-			BackgroundTransparency = if on then 0 else 1,
-			AutoButtonColor = not on,
-			Text = choice[2],
-			TextColor3 = if on then C.White else C.Navy,
-			Font = Theme.Fonts.Bold,
-			TextSize = 13,
+	}, { corner(12), padding(3, 3), list(3) })
+	for r, row in rows do
+		local strip = make("Frame", {
+			Name = "Row",
+			LayoutOrder = r,
+			Size = UDim2.new(1, 0, 0, 44),
+			BackgroundTransparency = 1,
 			Parent = holder,
-		}, { corner(10) })
-		if not on then
-			b.Activated:Connect(function()
-				onPick(choice[1])
-			end)
+		}, { list(3, true) })
+		for _, cell in row do
+			local choice = choices[cell.index]
+			local on = choice.id == chosen
+			local b = make("TextButton", {
+				Name = choice.id,
+				LayoutOrder = cell.index,
+				Size = UDim2.new(cell.share, -2, 1, 0),
+				BackgroundColor3 = if on then C.Navy else C.OffWhite,
+				BackgroundTransparency = if on then 0 else 1,
+				AutoButtonColor = not on,
+				Text = choice.label,
+				TextColor3 = if on then C.White else C.Navy,
+				Font = Theme.Fonts.Bold,
+				TextSize = 13,
+				Parent = strip,
+			}, { corner(10) })
+			if not on then
+				b.Activated:Connect(function()
+					onPick(choice.id)
+				end)
+			end
 		end
 	end
 	return holder
@@ -1050,6 +1080,13 @@ local function sheetCell(parent: Instance, order: number, label: string, value: 
 	})
 end
 
+-- The better tool of its kind that every job of `item` keeps using, if there is one (the server
+-- decides; its list may come a moment after the purchase's answer).
+local function betterInUse(item: Items.ItemDef): string?
+	local others = usedInstead(item)
+	return if jobsUsing(item) == 0 and others[1] and others[1].tier > item.tier then others[1].name else nil
+end
+
 drawSheet = function()
 	if sheetFrame then
 		sheetFrame:Destroy()
@@ -1142,9 +1179,7 @@ drawSheet = function()
 				elseif
 					isFurniture(item)
 				then `{Items.fullName(item)} is yours for good. It's in your home now.`
-				elseif #names > 0 then `{Items.fullName(item)} is yours. It's now selected for {joinNames(
-					names
-				)}.`
+				elseif #names > 0 then ToolChoice.bought(Items.fullName(item), names, betterInUse(item))
 				else `{Items.fullName(item)} is yours.`,
 			{ TextColor3 = look.muted }
 		)
@@ -1939,7 +1974,7 @@ local function product(body: Instance)
 				3,
 				if using == #item.jobs
 					then "In use on every job it fits."
-					elseif using == 0 then "Not in use: you chose Standard tools."
+					elseif using == 0 then ToolChoice.notInUse(usedInstead(item))
 					else `In use on {using} of {#item.jobs} jobs.`,
 				{ TextColor3 = look.muted }
 			)
@@ -2028,8 +2063,8 @@ local function product(body: Instance)
 				else "Everyday use"
 		)
 	else
-		for i, jobId in item.jobs do
-			line(uses, i + 1, `• {jobName(jobId)}`, { Font = Theme.Fonts.Bold })
+		for i, name in jobNames(item) do
+			line(uses, i + 1, `• {name}`, { Font = Theme.Fonts.Bold })
 		end
 	end
 
@@ -2053,7 +2088,7 @@ local function product(body: Instance)
 			elseif
 				isClothing(item)
 			then "For your look only: no effect on jobs, pay or speed. Yours for good. Everyone sees what you wear; change it any time in Inventory's Wardrobe."
-			else "It works from your next job on. Switch between Standard and Pro any time in Inventory.",
+			else "It works from your next job on. Switch tools any time in Inventory.",
 		{ TextColor3 = look.muted, TextSize = 12 }
 	)
 end
@@ -2080,24 +2115,20 @@ end
 -- Inventory
 ----------------------------------------------------------------------------------------------------
 
-local function choose(item: Items.ItemDef, pro: boolean, jobId: string?)
-	if selecting then
-		return
-	end
-	local standard = Items.standardFor(item.slot)
-	local pick = if pro then item else standard
-	if not pick then
+-- One tool for every job it fits.
+local function choose(id: string)
+	local pick = Items.get(id)
+	if selecting or not pick then
 		return
 	end
 	selecting = true
 	task.spawn(function()
 		local ok, result = pcall(function()
-			return Net.func("SelectItem"):InvokeServer(pick.id, jobId)
+			return Net.func("SelectItem"):InvokeServer(pick.id)
 		end)
 		selecting = false
 		if ok and type(result) == "table" and result.ok == true then
-			local where = if jobId then jobName(jobId) else "every job"
-			ctx.showToast(if pro then `{item.name} on {where}` else `Standard tools on {where}`)
+			ctx.showToast(`{if pick.tier > 1 then pick.name else "Standard tools"} on every job`)
 		else
 			ctx.showToast(
 				if ok
@@ -2110,10 +2141,11 @@ local function choose(item: Items.ItemDef, pro: boolean, jobId: string?)
 	end)
 end
 
-local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
-	local f = stack(parent, order, 8)
+-- One owned tool: its picture, name, maker and how many jobs use it. `room`: the card's width inside.
+local function ownedHead(f: Instance, order: number, item: Items.ItemDef, room: number)
 	local head = make("Frame", {
-		LayoutOrder = 1,
+		Name = item.id,
+		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 72),
 		BackgroundTransparency = 1,
 		Parent = f,
@@ -2132,7 +2164,7 @@ local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
 		BackgroundTransparency = 1,
 		Parent = info,
 	})
-	hartwellBadge(badgeRow, item, true)
+	hartwellBadge(badgeRow, item, true, room - 82)
 	local badge = badgeRow:FindFirstChild("Hartwell") :: Frame
 	badge.Position = UDim2.fromOffset(0, 1)
 	local using = jobsUsing(item)
@@ -2149,38 +2181,38 @@ local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
 			TextSize = 12,
 		}
 	)
-	line(f, 2, `Used on {joinNames(jobNames(item))}.`, { TextColor3 = look.muted, TextSize = 12 })
+end
 
-	line(f, 3, "EVERY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
-	segmented(f, 4, inv.equipped[item.slot] == item.id, function(pro)
-		choose(item, pro, nil)
-	end)
-	if #item.jobs > 1 then
-		line(f, 5, "BY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
-		for i, jobId in item.jobs do
-			local row = make("Frame", {
-				LayoutOrder = 5 + i,
-				Size = UDim2.new(1, 0, 0, 52),
-				BackgroundTransparency = 1,
-				Parent = f,
-			})
-			text({
-				Size = UDim2.new(1, -136, 1, 0),
-				Text = jobName(jobId),
-				TextColor3 = look.ink,
-				Font = Theme.Fonts.Bold,
-				TextSize = 13,
-				TextWrapped = true,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				Parent = row,
-			})
-			local switch = segmented(row, 0, inUse(item.slot, jobId) == item.id, function(pro)
-				choose(item, pro, jobId)
-			end, 132)
-			switch.AnchorPoint = Vector2.new(1, 0.5)
-			switch.Position = UDim2.fromScale(1, 0.5)
+-- The owned tools of one kind and the one switch they share, for every job.
+local function ownedCard(parent: Instance, order: number, tools: { Items.ItemDef })
+	local f = stack(parent, order, 8)
+	local room = ctx.width() - 24
+	local slot = tools[1].slot
+	for i, item in tools do
+		ownedHead(f, i, item, room)
+	end
+	local jobs = {} -- every job one of them fits
+	for _, item in tools do
+		for _, jobId in item.jobs do
+			if not table.find(jobs, jobId) then
+				table.insert(jobs, jobId)
+			end
 		end
 	end
+	local names = ToolChoice.jobNames(jobs, jobName, customerOf)
+	local at = #tools
+	line(f, at + 1, ToolChoice.usedOn(names), { TextColor3 = look.muted, TextSize = 12 })
+
+	line(f, at + 2, "USE ON EVERY JOB", { TextColor3 = look.muted, Font = Theme.Fonts.Bold, TextSize = 12 })
+	local standard = Items.standardFor(slot)
+	segmented(
+		f,
+		at + 3,
+		ToolChoice.choices(standard, tools),
+		ToolChoice.chosen(slot, inv.equipped[slot], standard and standard.id, inv.jobEquipped),
+		choose,
+		room
+	)
 end
 
 -- Inventory's two tabs (Milestone 7.3): Equipment (tools) and Wardrobe (clothing). Each half is a
@@ -2354,7 +2386,7 @@ local function wardrobePage(body: Instance)
 	line(
 		top,
 		2,
-		if #worn == 0 then "Your own avatar" else joinNames(worn),
+		if #worn == 0 then "Your own avatar" else ToolChoice.join(worn),
 		{ Font = Theme.Fonts.Heavy, TextSize = 15 }
 	)
 	if missing > 0 or unfitSaved > 0 or hiddenSaved > 0 then
@@ -2527,8 +2559,8 @@ local function inventory(body: Instance)
 		end)
 	else
 		ctx.sectionTitle(body, 1, `My equipment  ·  {#owned}`)
-		for i, item in owned do
-			ownedCard(body, i + 1, item)
+		for i, tools in ToolChoice.groups(owned) do
+			ownedCard(body, i + 1, tools)
 		end
 	end
 	line(

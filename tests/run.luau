@@ -1718,6 +1718,10 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		end
 		table.sort(slots)
 		table.sort(baseSlots)
+		-- (Julie, 2026-12-24) a sweep whose first step is the litter has the litter picker's place too
+		if job.steps[1].tool == "TrashBag" and job.steps[2] and not baseSlots[2] then
+			table.insert(baseSlots, "TrashBag")
+		end
 		if not COMBINED[jobId] then -- (a combined job has its added steps' tools too: their test)
 			eq(table.concat(slots, ","), table.concat(baseSlots, ","), `{jobId}: {want.like}'s tools`)
 		end
@@ -5066,10 +5070,11 @@ test("the approved job table", function()
 		-- (Config/Groceries), so the job-wide floor is small.
 		GroceryDelivery = { 1, 45, 20, 5 },
 		-- The park and the Community Center (2026-12-09): bigger beds and lawns, levels 6 and 7.
-		GroundsGardening = { 6, 175, 75, 60 },
+		-- (2026-12-24) Minimum 25 s (was 60), and 45 (was 100): the two beds take 40 to 50 s.
+		GroundsGardening = { 6, 175, 75, 25 },
 		GroundsMowing = { 7, 225, 95, 70 },
 		-- The Community Center's whole garden (2026-12-10): four beds, level 9.
-		CenterGardening = { 9, 400, 160, 100 },
+		CenterGardening = { 9, 400, 160, 45 },
 	}
 	for id, w in want do
 		local job = Jobs[id]
@@ -6977,14 +6982,9 @@ test("buying with enough cash: paid once, owned and used straight away", functio
 	eq(data.Inventory.Items.ProGardeningKit.boughtAt, 1000, "time kept")
 	eq(Inventory.owns(data, gloves), true, "owned")
 	eq(
-		Inventory.equipped(data, "GardenHands", "Gardening", lookupItem, "StandardGardenHands"),
+		Inventory.equipped(data, "GardenHands", lookupItem, "StandardGardenHands"),
 		"ProGardeningKit",
 		"in use"
-	)
-	eq(
-		Inventory.equipped(data, "GardenHands", "CenterGardening", lookupItem, "StandardGardenHands"),
-		"ProGardeningKit",
-		"every garden job"
 	)
 end)
 
@@ -7049,67 +7049,131 @@ test("cash never goes below zero", function()
 	eq((Inventory.buy(odd, Items.get("ProGardeningKit"), true, 1)), false, "bad cash")
 end)
 
-test("switching between pro and standard tools, and per-job choices", function()
+test("switching between pro and standard tools", function()
 	local data = newSave(1000)
 	local gloves = Items.get("ProGardeningKit") :: any
 	local std = Items.get("StandardGardenHands") :: any
-	local function using(jobId)
-		return Inventory.equipped(data, "GardenHands", jobId, lookupItem, "StandardGardenHands")
+	local function using()
+		return Inventory.equipped(data, "GardenHands", lookupItem, "StandardGardenHands")
 	end
-	eq(using("Gardening"), "StandardGardenHands", "standard before buying")
-	eq((Inventory.select(data, gloves, nil)), false, "can't use what you don't own")
-	local _, reason = Inventory.select(data, gloves, nil)
+	eq(using(), "StandardGardenHands", "standard before buying")
+	eq((Inventory.select(data, gloves)), false, "can't use what you don't own")
+	local _, reason = Inventory.select(data, gloves)
 	eq(reason, "NotOwned")
 	Inventory.buy(data, gloves, true, 1)
-	eq((Inventory.select(data, std, nil)), true, "back to standard")
-	eq(using("Gardening"), "StandardGardenHands", "standard everywhere")
-	eq((Inventory.select(data, gloves, "CenterGardening")), true, "pro on one job")
-	eq(using("CenterGardening"), "ProGardeningKit", "that job")
-	eq(using("Gardening"), "StandardGardenHands", "other jobs keep standard")
-	eq((Inventory.select(data, gloves, "LawnMowing")), false, "gloves don't fit mowing")
-	eq((Inventory.select(data, nil, nil)), false, "unknown item")
+	eq(using(), "ProGardeningKit", "in use once bought")
+	eq((Inventory.select(data, std)), true, "back to standard")
+	eq(using(), "StandardGardenHands", "standard everywhere")
+	eq((Inventory.select(data, gloves)), true, "on again")
+	eq(using(), "ProGardeningKit", "everywhere")
+	eq((Inventory.select(data, nil)), false, "unknown item")
 	-- A choice pointing at something not owned (or unknown) falls back to Standard.
 	data.Inventory.Equipped.Mower = "WideDeckMower"
-	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "not owned")
+	eq(Inventory.equipped(data, "Mower", lookupItem, "StandardMower"), "StandardMower", "not owned")
 	data.Inventory.Equipped.Mower = "Nope"
-	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "unknown")
+	eq(Inventory.equipped(data, "Mower", lookupItem, "StandardMower"), "StandardMower", "unknown")
 	data.Inventory.Equipped.Mower = "ProGardeningKit"
-	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "wrong slot")
+	eq(Inventory.equipped(data, "Mower", lookupItem, "StandardMower"), "StandardMower", "wrong slot")
 end)
 
-test("a new purchase replaces older per-job choices of that slot", function()
-	local data = newSave(1000)
-	Inventory.select(data, Items.get("StandardLeash"), "GroupDogWalk")
-	Inventory.select(data, Items.get("StandardMower"), "GroundsMowing")
+-- (Julie, 2026-12-24: "could we get rid of this and just on / off for all jobs")
+test("one on/off a tool, for every job; an old save's by-job choices become the best tool in use", function()
+	local data = newSave(3000)
+	-- as a save from before: the leash bought, then Standard on one job; a mower on one job only
 	Inventory.buy(data, Items.get("MultiDogLeash"), true, 1)
-	eq(
-		Inventory.equipped(data, "Leash", "GroupDogWalk", lookupItem, "StandardLeash"),
-		"MultiDogLeash",
-		"new leash used"
-	)
-	eq(data.Inventory.JobEquipped.GroupDogWalk, nil, "old choice cleared")
-	eq(data.Inventory.JobEquipped.GroundsMowing.Mower, "StandardMower", "other slots kept")
-end)
-
-test("choosing a tool for every job drops the one-job choices for it", function()
-	-- Phase 5.2: the Inventory app's "Every job" switch really means every job.
-	local data = newSave(1000)
-	local gloves = Items.get("ProGardeningKit") :: any
-	Inventory.buy(data, gloves, true, 1)
-	Inventory.select(data, Items.get("StandardGardenHands"), "CenterGardening")
-	Inventory.select(data, Items.get("StandardMower"), "CenterGardening") -- refused: wrong job
-	Inventory.select(data, Items.get("StandardMower"), "LawnMowing")
-	eq(
-		Inventory.equipped(data, "GardenHands", "CenterGardening", lookupItem, nil),
-		"StandardGardenHands",
-		"one job"
-	)
-	eq((Inventory.select(data, gloves, nil)), true, "every job")
-	for _, jobId in gloves.jobs do
-		eq(Inventory.equipped(data, "GardenHands", jobId, lookupItem, nil), "ProGardeningKit", jobId)
+	Inventory.buy(data, Items.get("WideDeckMower"), true, 1)
+	Inventory.select(data, Items.get("StandardMower"))
+	data.Inventory.JobEquipped = {
+		GroupDogWalk = { Leash = "StandardLeash" },
+		GroundsMowing = { Mower = "WideDeckMower" },
+	}
+	Inventory.buy(data, Items.get("CarDetailingKit"), true, 1)
+	Inventory.select(data, Items.get("StandardCarCare"))
+	-- a tool never bought, one that no longer exists and one in the wrong place count for nothing
+	data.Inventory.JobEquipped.CenterGardening = { GardenHands = "ProGardeningKit" }
+	data.Inventory.JobEquipped.WindowCleaning = { WindowTools = "Nope", Blower = "WideDeckMower" }
+	data.Inventory.JobEquipped.LawnMowing = "damaged"
+	local before = {}
+	for id in data.Inventory.Items do
+		before[id] = true
 	end
-	eq(data.Inventory.JobEquipped.CenterGardening, nil, "empty choice removed")
-	eq(data.Inventory.JobEquipped.LawnMowing.Mower, "StandardMower", "other slots kept")
+	eq(Inventory.settle(data, lookupItem), true, "settled once, when the save loads")
+	for id in before do
+		eq(data.Inventory.Items[id] ~= nil, true, `{id}: still owned`)
+	end
+	local function using(slot: string): string?
+		return Inventory.equipped(data, slot, lookupItem, `Standard{slot}`)
+	end
+	eq(using("Leash"), "MultiDogLeash", "a bought tool isn't off because of an old choice")
+	eq(using("Mower"), "WideDeckMower", "the best tool it was using, on any job")
+	eq(using("CarCare"), "StandardCarCare", "no choice by job: as the player left it")
+	eq(using("GardenHands"), "StandardGardenHands", "not owned")
+	eq(using("WindowTools"), "StandardWindowTools", "unknown")
+	eq(using("Blower"), "StandardBlower", "the wrong place")
+	eq(type(data.Inventory.JobEquipped), "table", "the save keeps its shape")
+	eq(next(data.Inventory.JobEquipped), nil, "nothing left to settle")
+	-- so the player's own choice after that stays, however often the save loads
+	Inventory.select(data, Items.get("StandardMower"))
+	eq(Inventory.settle(data, lookupItem), false, "the next load changes nothing")
+	eq(using("Mower"), "StandardMower", "off, as chosen")
+	-- three washers in one place: Standard, Pro, Commercial
+	local pro, com = Items.get("ProPressureWasher") :: any, table.clone(Items.get("CommercialPressureWasher") :: any)
+	com.available = true
+	local function washer()
+		return Inventory.equipped(data, "PressureWasher", lookupItem, "StandardPressureWasher")
+	end
+	eq(washer(), "StandardPressureWasher", "none bought")
+	data.Cash = 5000
+	eq((Inventory.buy(data, pro, true, 1, lookupItem)), true, "the Pro")
+	eq(washer(), "ProPressureWasher", "in use")
+	eq((Inventory.buy(data, com, true, 1, lookupItem)), true, "the Commercial")
+	eq(washer(), "CommercialPressureWasher", "in use")
+	-- (Executive Development) the other way round: the better one stays in use
+	data.Inventory.Items.ProPressureWasher = nil
+	eq((Inventory.buy(data, pro, true, 1, lookupItem)), true, "the Pro after the Commercial")
+	eq(Inventory.owns(data, pro), true, "owned")
+	eq(washer(), "CommercialPressureWasher", "the better washer stays in use")
+	data.Inventory.Items.ProPressureWasher = nil
+	Inventory.select(data, Items.get("StandardPressureWasher"))
+	eq((Inventory.buy(data, pro, true, 1, lookupItem)), true, "with the Commercial switched off")
+	eq(washer(), "ProPressureWasher", "the new one is used: only a better tool in use stays")
+	-- an old save that used all three, each on its own jobs
+	for _, order in { { "ProPressureWasher", "CommercialPressureWasher", "StandardPressureWasher" }, { "CommercialPressureWasher", "StandardPressureWasher", "ProPressureWasher" } } do
+		data.Inventory.Equipped.PressureWasher = order[1]
+		data.Inventory.JobEquipped = {
+			PressureWashing = { PressureWasher = order[2] },
+			ProduceApronWashNorth = { PressureWasher = order[3] },
+		}
+		for _ = 1, 2 do -- and safe to run twice
+			Inventory.settle(data, lookupItem)
+			eq(washer(), "CommercialPressureWasher", `mixed choices, {order[1]} on every job: the best of them`)
+			eq(next(data.Inventory.JobEquipped), nil, "cleared")
+		end
+	end
+	-- and one whose best washer is owned but used nowhere: the best it uses, not the best it owns
+	data.Inventory.Equipped.PressureWasher = "StandardPressureWasher"
+	data.Inventory.JobEquipped = { PressureWashing = { PressureWasher = "ProPressureWasher" } }
+	Inventory.settle(data, lookupItem)
+	eq(washer(), "ProPressureWasher", "the Commercial was off everywhere, so it stays off")
+	-- never two tools of one kind and one tier, so "better" always has an answer
+	local tiers = {}
+	for _, item in Items.LIST do
+		if item.category == "Equipment" then
+			local key = `{item.slot} {item.tier}`
+			eq(tiers[key], nil, `{item.id}: another {key}`)
+			tiers[key] = item.id
+		end
+	end
+	for _, id in { "ProPressureWasher", "StandardPressureWasher", "CommercialPressureWasher" } do
+		eq((Inventory.select(data, Items.get(id))), true, id)
+		eq(washer(), id, "one at a time, on every job")
+	end
+	-- the server takes no job with the choice
+	local service = require("@lune/fs").readFile("src/server/Services/InventoryService.luau")
+	eq(service:find('Net.func("SelectItem").OnServerInvoke = function(player: Player, itemId: unknown)', 1, true) ~= nil, true, "SelectItem")
+	eq(service:find("jobEquipped = data.Inventory.JobEquipped,", 1, true) ~= nil, true, "the phone sees whether anything is left to settle")
+	eq(service:find("Inventory.settle(data, lookup)", 1, true) ~= nil, true, "settled when the save loads")
+	eq(service:find("Inventory.buy(data, item, met, os.time(), lookup)", 1, true) ~= nil, true, "a purchase knows what's in use")
 end)
 
 test("the Shopping app's tabs and lists", function()
@@ -7119,12 +7183,18 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, 12, "11 pro tools and the Commercial washer")
+	eq(#equipment, 11, "11 pro tools")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
-	eq(equipment[#equipment - 3].id, "ProPressureWasher", "then level 9")
-	eq(equipment[#equipment - 1].id, "ProPushBroom", "then Level 11's two")
-	eq(equipment[#equipment - 1].available and equipment[#equipment - 1].availableNote == nil, true, "on sale")
-	eq(equipment[#equipment].id, "CommercialPressureWasher", "the dearest last")
+	eq(equipment[#equipment - 2].id, "ProPressureWasher", "then level 9")
+	eq(equipment[#equipment].id, "ProPushBroom", "Level 11's two last")
+	eq(equipment[#equipment].available and equipment[#equipment].availableNote == nil, true, "on sale")
+	-- (2026-12-24) the Commercial washer isn't shown at all, not even as "Coming soon", before Julie
+	-- has approved its picture; and nothing on sale is ever left out
+	local washer = Items.get("CommercialPressureWasher") :: any
+	eq(washer.unlisted, true, "not in Shopping yet")
+	for _, item in Items.LIST do
+		eq(item.unlisted == true and item.available, false, `{item.id}: on sale, so shown`)
+	end
 	for i = 2, #equipment do
 		assert((equipment[i - 1].requires.level or 0) <= (equipment[i].requires.level or 0), "by level")
 	end
@@ -7259,7 +7329,7 @@ test("the Pro Garden Gloves become the Pro Gardening Kit, keeping purchases and 
 	eq(kit.slot, "GardenHands", "same slot")
 	eq(Items.get("ProGardenGloves"), nil, "gloves gone from the catalog")
 	eq(
-		Inventory.equipped(data, "GardenHands", "Gardening", lookupItem, nil),
+		Inventory.equipped(data, "GardenHands", lookupItem, nil),
 		"ProGardeningKit",
 		"the kit is used"
 	)
@@ -7351,7 +7421,7 @@ test("the 11 pro tools each improve every job they're sold for", function()
 	end
 end)
 
-test("Level 11's pro broom and litter picker: every sweep, every outdoor litter job", function()
+test("Level 11's pro broom and litter picker: every sweep, every litter job", function()
 	local broom, picker = Items.get("ProPushBroom") :: any, Items.get("ProLitterPicker") :: any
 	for _, item in { broom, picker } do
 		eq(item.requires.level, 11, `{item.id}: Level 11`)
@@ -7364,13 +7434,180 @@ test("Level 11's pro broom and litter picker: every sweep, every outdoor litter 
 		for _, step in job.steps do
 			if step.tool == "Broom" then
 				eq(table.find(broom.jobs, jobId) ~= nil, true, `the Pro Push Broom sweeps {jobId}`)
-			elseif step.tool == "TrashBag" and step.surface == "Yard" then
+			elseif step.tool == "TrashBag" then
 				eq(table.find(picker.jobs, jobId) ~= nil, true, `the Pro Litter Picker picks up at {jobId}`)
 			end
 		end
 	end
-	-- indoors the litter is picked up by hand (an apartment's, a warehouse's): not the picker's
-	eq(table.find(picker.jobs, "ProduceStagingSweep"), nil, "a warehouse's packing litter is by hand")
+end)
+
+-- (Julie, 2026-12-24) The Pro Litter Picker did nothing on the litter in two warehouse sweeps and the
+-- two home cleanings: a job a tool helps with was missing from its list.
+test("a pro tool helps on every job that has its step", function()
+	local checked = 0
+	for _, item in Items.LIST do
+		local steps = item.tier > 1 and item.category == "Equipment" and item.benefits.steps
+		if not steps then
+			continue
+		end
+		-- the job tools of this slot (the vacuum and the broom both sweep up Dust, so by the tool)
+		local tools: { [string]: boolean } = {}
+		for _, jobId in item.jobs do
+			for _, step in Jobs[jobId].steps do
+				if steps[step.kind] and not (item.slot == "Broom" and step.tool ~= "Broom") and not (item.slot == "Vacuum" and step.tool ~= "Vacuum") then
+					tools[step.tool] = true
+				end
+			end
+		end
+		for jobId, job in Jobs do
+			for s, step in job.steps do
+				if steps[step.kind] and tools[step.tool] then
+					eq(table.find(item.jobs, jobId) ~= nil, true, `{item.id}: {jobId}'s step {s} ({step.label})`)
+					local tuned = Gear.tune(job, { [item.slot] = item } :: any)
+					eq(tuned.steps[s].itemId, item.id, `{item.id} is used on {jobId}'s step {s}`)
+					checked += 1
+				end
+			end
+		end
+		-- and never a job it does nothing for
+		for _, jobId in item.jobs do
+			local used = false
+			for _, step in Jobs[jobId].steps do
+				used = used or (steps[step.kind] ~= nil and tools[step.tool] == true)
+			end
+			eq(used, true, `{item.id} has work to do at {jobId}`)
+		end
+	end
+	eq(checked > 90, true, `{checked} steps`)
+	for _, jobId in { "HarvestCrossAisleSweep", "ProduceStagingSweep", "HouseCleaning", "HomeCleaning" } do
+		eq(table.find((Items.get("ProLitterPicker") :: any).jobs, jobId) ~= nil, true, `Julie's: {jobId}`)
+	end
+	-- its longer arm never takes litter through a wall (a room next door)
+	local src = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(src:find("and d2 > step%.reach %* step%.reach\n%s+and wallBetween%(") ~= nil, true, "past the job's own reach: a clear line")
+end)
+
+-- (Julie, 2026-12-24, on the Produce Forecourt Wash: "i finish before the timer") ----------------
+test("minimum times: a player who doesn't stop never waits", function()
+	local function tuned(jobId: string, ids: { [string]: string }): any
+		return Gear.tune(Jobs[jobId], gearFor(jobId, ids))
+	end
+	-- nonstop work: the spots each step needs, at its tool's rate; none for a tool that takes in all it reaches
+	eq(Gear.nonstop(tuned("ProduceForecourtWash", {}), { 160 }), 50, "160 marks at 3.2 a second")
+	eq(Gear.nonstop(tuned("ProduceForecourtWash", { PressureWasher = "ProPressureWasher" }), { 160 }), 40, "the Pro: 4")
+	eq(Gear.nonstop(tuned("ProduceWindows", {}), { 120, 60 }), 30, "two window steps at 6")
+	eq(Gear.nonstop(tuned("GroundsGardening", {}), { 5, 5, 5, 5 }), nil, "a garden: it depends on the walking")
+	-- every job whose steps all work at a rate, at a big place and at a small one, with every tool
+	local sets = {
+		{},
+		{ PressureWasher = "ProPressureWasher", WindowTools = "ProSqueegee", Blower = "ProLeafBlower", Paintbrush = "ProPaintbrush" },
+		{ PressureWasher = "CommercialPressureWasher" },
+	}
+	local jobsChecked = 0
+	for jobId, job in Jobs do
+		local rated = true
+		for _, step in job.steps do
+			rated = rated and step.pace ~= nil
+		end
+		if not rated then
+			continue
+		end
+		jobsChecked += 1
+		for _, set in sets do
+			local tools = tuned(jobId, set)
+			for _, n in { 12, 40, 120, 180, 400 } do
+				local needed = table.create(#job.steps, Grid.needed(n, job.completionThreshold))
+				local least = Gear.minimum(job.minSeconds, tools, needed)
+				eq(least < (Gear.nonstop(tools, needed) :: number), true, `{jobId}, {n} spots: done before its minimum`)
+				eq(least <= job.minSeconds * tools.minScale, true, `{jobId}: never more than its own`)
+			end
+		end
+	end
+	eq(jobsChecked > 30, true, `{jobsChecked} jobs`)
+	-- the marks counted in Studio (Julie's wash: 183), with the job's own minimum
+	local pro = tuned("ProduceForecourtWash", { PressureWasher = "ProPressureWasher" })
+	eq(Jobs.ProduceForecourtWash.minSeconds * pro.minScale < Grid.needed(183, 0.85) / pro.steps[1].pace, true, "Julie's wash")
+	-- where the walking counts: well under a quick player's time (measured in Studio)
+	for jobId, job in Jobs do
+		eq(job.minSeconds <= 0.6 * job.estimatedSeconds, true, `{jobId}: its minimum is {job.minSeconds} of {job.estimatedSeconds} s`)
+	end
+	eq(Jobs.GroundsGardening.minSeconds <= 0.65 * 40, true, "Grounds Gardening: done in 40 to 50 s")
+	-- and the server asks Gear, with what each step needs
+	local src = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(src:find("return Gear.minimum(base, job.gear, needed)", 1, true) ~= nil, true, "JobService")
+	eq(src:find("needed[s] = range.minimum or range.needed", 1, true) ~= nil, true, "what the player may finish with")
+end)
+
+-- (Julie, 2026-12-24, on the Dry Goods Run: "the first stop was 4 min timer and then there was a 2nd
+-- timer for 2 min im not sure what the issue is") ----------------------------------------------
+test("job card: a delivery always says what to do now, and what happened to the tip", function()
+	local JobCard = require("../src/shared/Util/JobCard")
+	eq(JobCard.tip(192, 312), "Full tip: 3:12 left")
+	eq(JobCard.tip(0.2, 60), "Full tip: 0:01 left", "never 0:00 while it can still be earned")
+	eq(JobCard.tip(0, 118), "Full tip missed  ·  smaller tip: 1:58 left", "the second countdown says why")
+	eq(JobCard.tip(-60, 0), "No tip now, but they still need it")
+	-- every delivery with added work, step by step: the step, its own words and where to
+	local seen = 0
+	for jobId, job in Jobs do
+		local added = false
+		for _, step in job.steps do
+			added = added or step.putAway ~= nil
+		end
+		if not added then
+			continue
+		end
+		seen += 1
+		local lines = {}
+		for s, step in job.steps do
+			local line = JobCard.delivery({
+				step = s,
+				steps = #job.steps,
+				label = step.label,
+				place = if step.to == "Pickup" then job.pickupName else "Maple Market's counter",
+				cleared = 0,
+				needed = step.putAway or 1,
+				putAway = step.putAway ~= nil,
+			})
+			eq(line:sub(1, 11), `Step {s} of {#job.steps}`, jobId)
+			eq(line:find("[{}]"), nil, `{jobId}: {line}`)
+			eq(lines[line], nil, `{jobId}: every step reads differently`)
+			lines[line] = true
+			if step.putAway then
+				eq(line:find(step.label, 1, true) ~= nil and line:sub(-#` (0/{step.putAway})`) == ` (0/{step.putAway})`, true, line)
+			end
+		end
+	end
+	eq(seen, 8, "the eight deliveries with added work")
+	local function dry(step: number, cleared: number): string
+		local s = Jobs.DryGoodsRun.steps[step]
+		return JobCard.delivery({ step = step, steps = 5, label = s.label, place = if s.to == "Pickup" then "Harvest Foods' counter" else "Maple Market's counter", cleared = cleared, needed = s.putAway or 1, putAway = s.putAway ~= nil })
+	end
+	eq(dry(1, 0), "Step 1 of 5  ·  Deliver to Maple Market's counter")
+	eq(dry(2, 3), "Step 2 of 5  ·  Shelve the dry goods (3/5)")
+	eq(dry(3, 0), "Step 3 of 5  ·  Take the empty cases back to Harvest Foods' counter")
+	eq(dry(4, 0), "Step 4 of 5  ·  Bring the rest to Maple Market's counter")
+	-- one trip, and the routes
+	eq(JobCard.delivery({ step = 1, steps = 1, label = "Deliver to {place}", place = "16 Oak Ln", cleared = 0, needed = 1 }), "Deliver to 16 Oak Ln")
+	local function stop(n: number, place: string, left: number, pickup: boolean?): string
+		return JobCard.delivery({ step = 1, steps = 1, label = "Deliver to {place}", place = place, cleared = n - 1, needed = 4, packages = 3, delivered = 3 - left, pickup = pickup })
+	end
+	eq(stop(1, "Westbridge Auto Service's check-in", 3), "Stop 1 of 4  ·  Deliver to Westbridge Auto Service's check-in  ·  3 packages left")
+	eq(stop(2, "Sawyer Lumber's checkout", 2, true), "Stop 2 of 4  ·  Pick up at Sawyer Lumber's checkout")
+	eq(stop(4, "Threads' counter", 1), "Stop 4 of 4  ·  Deliver to Threads' counter  ·  1 package left", "a counter it's handed over at")
+	eq(JobCard.delivery({ step = 1, steps = 1, label = "Deliver to {place}", place = "100% Fresh", cleared = 0, needed = 1 }), "Deliver to 100% Fresh", "any name")
+	-- the clock only ever changes the tip's line
+	local fs = require("@lune/fs")
+	local hud = fs.readFile("src/client/Controllers/HudController.luau")
+	eq(hud:find("setStatus(`Deliver to", 1, true), nil, "no line of its own over the step's")
+	eq(hud:find("setStatus(deliveryLine, JobCard.tip(", 1, true) ~= nil, true, "the step's line stays")
+	-- (Department 12) the tip's line comes with every box, so the card never jumps; and "Finishing up"
+	-- wins at the end: the clock has no line to write then
+	eq(hud:find("setStatus(line, JobCard.tip(", 1, true) ~= nil, true, "both lines at once")
+	local cleared = assert(hud:find("\t\tdeliveryLine = nil\n\t\tif fraction >= 1 and step >= #steps then\n\t\t\tsetStatus(\"Finishing up…\")", 1, true), "Finishing up")
+	eq(cleared < (hud:find("deliveryLine = line", 1, true) :: number), true, "first")
+	eq(hud:find("if current.phase == \"Working\" and deliveryLine then", 1, true) ~= nil, true, "no line, no clock")
+	local src = fs.readFile("src/server/Services/JobService.luau")
+	eq(src:find("pickingUp = if stop and job.pickupAt then job.pickupAt[stop] ~= nil else nil,", 1, true) ~= nil, true, "the server says which stops are pickups")
 end)
 
 test("the Commercial Pressure Washer: every washing job, by itself, no range (2026-12-24)", function()
@@ -11700,7 +11937,7 @@ test("home: furniture is bought like any item, kept for good, and never becomes 
 	eq(Inventory.owns(data, sofa), true, "owned for good")
 	eq(next(data.Inventory.Equipped), nil, "no tool slot set")
 	eq(next(data.Inventory.JobEquipped), nil, "no job's tools changed")
-	local chose = Inventory.select(data, sofa, nil)
+	local chose = Inventory.select(data, sofa)
 	eq(chose, false, "not chosen as a tool (its place is in the Home app)")
 	-- the same level and price as the other collections' sofas (equal collection pricing)
 	for _, id in { "ModernComfortSofa", "NaturalRetreatSofa" } do
@@ -11929,7 +12166,7 @@ test("7A: buying the rack needs the basket; nothing is bought twice", function()
 	ok = Inventory.buy(d, rack, true, 2)
 	eq(ok, true, "then the rack")
 	eq(d.Cash, 800, "$200 in all")
-	local okSel, why = Inventory.select(d, basket, nil)
+	local okSel, why = Inventory.select(d, basket)
 	eq(okSel, false, "an accessory isn't chosen like a tool")
 	eq(why, "WrongJob", "fitted in the Garage")
 end)
@@ -19682,8 +19919,11 @@ do
 	local Shelf = require("../src/client/Phone/Shelf")
 	local ShopView = require("../src/client/Phone/ShopView")
 	local ShopTokens = require("../src/client/Phone/Tokens")
+	local ToolChoice = require("../src/client/Phone/ToolChoice")
 	local E = roblox.Enum
 	local modules = {
+		NPCs = NPCs,
+		ToolChoice = ToolChoice,
 		Apps = Apps,
 		Hartwell = { LOOKS = {} },
 		Items = Items,
@@ -20544,6 +20784,236 @@ do
 		p.appId = nil
 		p.render()
 		is(p.find("Card").BackgroundColor3, C.CardDark, "and Shopping dark again")
+	end)
+
+	-- (Executive Development, 2026-12-24) the first Commercial tool: three washers for the same jobs.
+	-- A made-up one, so this doesn't wait for the real one or change with it.
+	local function withCommercial(fn: (any) -> ())
+		local get = Items.get
+		local sample = table.clone(get("ProPressureWasher") :: any)
+		sample.id, sample.name, sample.tier, sample.price = "SampleWasher", "Commercial Pressure Washer", 3, 1200
+		sample.requires = { level = 11 }
+		table.insert(Items.LIST, sample)
+		Items.get = function(id)
+			return if id == sample.id then sample else get(id)
+		end
+		local ok, err = pcall(fn, sample)
+		Items.get = get
+		table.remove(Items.LIST, table.find(Items.LIST, sample))
+		if not ok then
+			error(err, 0)
+		end
+	end
+	-- the choice each switch shows as on, by its buttons
+	local function switches(p): { any }
+		local out = {}
+		local function look(root)
+			for _, d in root:GetChildren() do
+				if d.Name == "Switch" then
+					local row = { labels = {}, on = nil, buttons = {} }
+					for _, b in d:GetDescendants() do
+						if b:IsA("TextButton") then
+							row.labels[b.LayoutOrder] = b.Text
+							row.buttons[b.Text] = b
+							if b.BackgroundTransparency == 0 then
+								assert(row.on == nil, "one choice is on")
+								row.on = b.Text
+							end
+						end
+					end
+					table.insert(out, row)
+				else
+					look(d)
+				end
+			end
+		end
+		look(p.body)
+		return out
+	end
+
+	test("inventory: three washers share one card and one switch, for every job", function()
+		withCommercial(function(sample)
+			local jobs = #sample.jobs
+			local p = shopPhone(12)
+			p.appId = "Inventory"
+			local function own(inUse, byJob)
+				p.app.setInventory({
+					owned = { ProPressureWasher = {}, SampleWasher = {}, ProPushBroom = {} },
+					equipped = { PressureWasher = inUse, Broom = "ProPushBroom" },
+					jobEquipped = byJob or {},
+				})
+				p.render()
+			end
+			own("SampleWasher")
+			local all = switches(p)
+			eq(#all, 2, "one for the washers and one for the broom; none by job")
+			eq(table.concat(all[1].labels, " "), "Standard Pro Commercial")
+			eq(all[1].on, "Commercial")
+			eq(table.concat(all[2].labels, " "), "Standard Pro", "a tool alone keeps its two halves")
+			eq(all[2].on, "Pro")
+			eq(p.words():find("BY JOB", 1, true), nil, "(Julie, 2026-12-24) no switches by job")
+			ok(p.words():find("✓ In use on every job", 1, true) ~= nil, "the Commercial washer")
+			ok(p.words():find("Not in use", 1, true) ~= nil, "and the Pro")
+			-- a tap asks the server for that very tool, on every job
+			p.tap(all[1].buttons.Pro)
+			eq(p.sent[#p.sent], "SelectItem ProPressureWasher")
+			eq(p.toasts[#p.toasts], "Pro Pressure Washer on every job")
+			p.tap(all[1].buttons.Standard)
+			eq(p.sent[#p.sent], `SelectItem {(Items.standardFor("PressureWasher") :: any).id}`)
+			eq(p.toasts[#p.toasts], "Standard tools on every job")
+			-- an old save with a job of its own choice: nothing shows as on, and any tap puts it right
+			own("SampleWasher", { PressureWashing = { PressureWasher = "ProPressureWasher" } })
+			all = switches(p)
+			eq(all[1].on, nil, "not one tool for every job")
+			eq(all[2].on, "Pro", "the broom isn't touched by it")
+			ok(p.words():find(`In use on {jobs - 1} of {jobs} jobs`, 1, true) ~= nil, "it says so")
+			p.tap(all[1].buttons.Commercial)
+			eq(p.sent[#p.sent], "SelectItem SampleWasher", "every one can be tapped")
+			own("SampleWasher", { PressureWashing = { PressureWasher = "SampleWasher" } })
+			eq(switches(p)[1].on, "Commercial", "the same choice twice is one")
+			-- nothing owned but the Commercial one
+			p.app.setInventory({ owned = { SampleWasher = {} }, equipped = {} })
+			p.render()
+			eq(table.concat(switches(p)[1].labels, " "), "Standard Commercial", "never called Pro")
+			eq(switches(p)[1].on, "Standard")
+		end)
+	end)
+
+	test("inventory: the switches fit every phone, 44 px high and wide", function()
+		local three = {}
+		for i = 1, 3 do
+			three[i] = { id = `{i}`, label = ToolChoice.SHORT[i] }
+		end
+		local five = table.clone(three)
+		for i = 4, 5 do
+			five[i] = { id = `{i}`, label = ToolChoice.SHORT[i] }
+		end
+		for _, page in { 232, 248, 376, 531, 595 } do
+			local width = page - 24 - 6
+			eq(#ToolChoice.rows(three, width), 1, `three beside each other at {page}`)
+			for _, choices in { three, five } do
+				local seen = 0
+				for _, row in ToolChoice.rows(choices, width) do
+					local whole = 0
+					for _, cell in row do
+						seen += 1
+						whole += cell.share
+						local px = cell.share * width - 2
+						ok(px >= 44 - 2, `{choices[cell.index].label}: {px} px at {page}`)
+						ok(#choices[cell.index].label * 7 <= px, `{choices[cell.index].label} has its room at {page}`)
+					end
+					ok(math.abs(whole - 1) < 0.001, "the row is filled")
+				end
+				eq(seen, #choices, "every choice is there")
+			end
+		end
+		local halves = ToolChoice.rows({ three[1], three[2] }, 126)
+		eq(`{#halves} {halves[1][1].share} {halves[1][2].share}`, "1 0.5 0.5", "two are halves, as before")
+		withCommercial(function()
+			for _, page in { 232, 248, 376, 595 } do
+				local p = shopPhone(12, { width = page })
+				p.appId = "Inventory"
+				p.app.setInventory({ owned = { ProPressureWasher = {}, SampleWasher = {} }, equipped = {} })
+				p.render()
+				for _, badge in { p.find("Hartwell", p.find("ProPressureWasher")), p.find("Hartwell", p.find("SampleWasher")) } do
+					local letters = 0
+					for _, label in badge:GetChildren() do
+						if label:IsA("TextLabel") and label.Visible then
+							letters += #label.Text
+						end
+					end
+					ok(letters > 0 and letters * 8.2 + 18 <= page - 24 - 82, `the badge fits at {page}`)
+				end
+			end
+		end)
+	end)
+
+	test("shopping: a tool's words fit three tiers", function()
+		withCommercial(function(sample)
+			local p = shopPhone(12)
+			local function page(id, equipped)
+				p.app.setInventory({
+					owned = { ProPressureWasher = {}, SampleWasher = {} },
+					equipped = { PressureWasher = equipped },
+				})
+				p.app.show(nil, id)
+				return p.words()
+			end
+			ok(page("ProPressureWasher", "SampleWasher"):find("Not in use: you chose your Commercial Pressure Washer.", 1, true) ~= nil)
+			ok(page("SampleWasher", nil):find("Not in use: you chose Standard tools.", 1, true) ~= nil)
+			ok(page("SampleWasher", "SampleWasher"):find("In use on every job it fits.", 1, true) ~= nil)
+			ok(p.words():find("Standard and Pro", 1, true) == nil, "not just the two")
+			local badge = {}
+			for _, label in p.find("Hartwell"):GetChildren() do
+				if label:IsA("TextLabel") and label.Visible then
+					badge[label.LayoutOrder] = label.Text
+				end
+			end
+			eq(table.concat(badge, " "), "HARTWELL COMMERCIAL", "its badge, on its page")
+			-- bought: used at once, in few words; or a better one stays in use
+			local names = ToolChoice.jobNames(sample.jobs, tostring, function() end)
+			eq(
+				ToolChoice.bought("Hartwell X", names),
+				`Hartwell X is yours. It's now selected for all {#sample.jobs} jobs it fits.`
+			)
+			eq(ToolChoice.bought("X", { "A", "B" }), "X is yours. It's now selected for A and B.")
+			eq(ToolChoice.usedOn(names), `Used on {#sample.jobs} jobs. Shopping lists them on the tool's page.`)
+			eq(ToolChoice.usedOn({ "A", "B", "C" }), "Used on A, B and C.")
+			eq(ToolChoice.bought("X", { "A" }, "Y"), "X is yours. Your Y stays in use. Switch any time in Inventory.")
+			for _, case in {
+				{ inUse = "SampleWasher", says = "Your Commercial Pressure Washer stays in use." },
+				{ inUse = "ProPressureWasher", says = "It's now selected for all" },
+				{ says = "It's now selected for all" }, -- the server's list isn't here yet
+			} do
+				p = shopPhone(12)
+				p.app.setInventory({ owned = { SampleWasher = {} }, equipped = {} })
+				p.app.show(nil, "ProPressureWasher", true)
+				local function button(label)
+					for _, d in p.view.PurchaseSheet:GetDescendants() do
+						if d:IsA("TextButton") and d.Text == label then
+							return d
+						end
+					end
+					error(`no {label}`)
+				end
+				p.app.setInventory({ owned = { SampleWasher = {} }, equipped = { PressureWasher = case.inUse } })
+				p.tap(button("Confirm"))
+				ok(p.words(p.view.PurchaseSheet):find(case.says, 1, true) ~= nil, case.says)
+			end
+		end)
+	end)
+
+	test("shopping: every tier's name can be read on its badge", function()
+		for _, tier in Items.TIERS do
+			local on = tier.colors.secondary
+			ok(ShopTokens.contrast(ShopTokens.legible(tier.colors.primary, on), on) >= 4.5, tier.name)
+		end
+		local function same(tier)
+			local c = Items.TIERS[tier].colors
+			return table.concat(ShopTokens.legible(c.primary, c.secondary), ",") == table.concat(c.primary, ",")
+		end
+		ok(same(1) and same(2), "Standard and Pro keep their colours")
+	end)
+
+	test("shopping: two customers' jobs of one name say whose they are", function()
+		local names = ToolChoice.jobNames({ "a", "b", "c" }, function(id)
+			return if id == "c" then "Aisle Sweep" else "Dock Wash"
+		end, function(id)
+			return if id == "a" then "Mrs. Becker" else nil
+		end)
+		eq(table.concat(names, " | "), "Dock Wash (Mrs. Becker) | Dock Wash | Aisle Sweep")
+		-- the real ones: no tool's list has the same line twice
+		local p = shopPhone(12)
+		for _, item in Items.shopList("Equipment", 12) do
+			p.app.show(nil, item.id)
+			local seen = {}
+			for _, d in p.body:GetDescendants() do
+				if d:IsA("TextLabel") and d.Text:sub(1, #"• ") == "• " then
+					ok(not seen[d.Text], `{item.id}: {d.Text} once`)
+					seen[d.Text] = true
+				end
+			end
+		end
 	end)
 
 	test("shopping: words are never too small or cut off, and nothing overlaps, on every phone", function()

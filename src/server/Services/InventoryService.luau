@@ -13,7 +13,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
-local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
@@ -63,11 +62,7 @@ function InventoryService.snapshot(player: Player)
 	end
 	local equipped = {}
 	for _, slot in SLOTS do
-		equipped[slot] = Inventory.equipped(data, slot, nil, lookup, standardId(slot))
-	end
-	local jobEquipped = {}
-	for jobId, choice in data.Inventory.JobEquipped do
-		jobEquipped[jobId] = table.clone(choice)
+		equipped[slot] = Inventory.equipped(data, slot, lookup, standardId(slot))
 	end
 	-- (Milestone 7.3) the clothing worn, slot -> item id (Util/Outfit)
 	local worn = if data.Wardrobe and type(data.Wardrobe.Worn) == "table"
@@ -75,7 +70,14 @@ function InventoryService.snapshot(player: Player)
 		else {}
 	-- (7.3, F07.3) "Your hair under hats": Hide unless the player chose Keep (Data HatHair)
 	local hideHair = not (data.Wardrobe ~= nil and data.Wardrobe.HatHair == "Keep")
-	return { owned = owned, equipped = equipped, jobEquipped = jobEquipped, worn = worn, hideHair = hideHair }
+	return {
+		owned = owned,
+		equipped = equipped,
+		-- an old save's by-job choices: empty once settled (Start), which the phone reads as one choice
+		jobEquipped = data.Inventory.JobEquipped,
+		worn = worn,
+		hideHair = hideHair,
+	}
 end
 
 -- Called after a purchase lands (WardrobeService dresses the player in new clothing).
@@ -132,7 +134,7 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 	local ok, reason = false, Inventory.REASONS.Unknown :: string?
 	local updated = PlayerDataService.update(player, function(data)
 		local met = item ~= nil and (Items.requirementsMet(item, standingOf(data)))
-		ok, reason = Inventory.buy(data, item, met, os.time())
+		ok, reason = Inventory.buy(data, item, met, os.time(), lookup)
 		if ok and item then
 			EconomyService.logTransaction(
 				data,
@@ -255,11 +257,11 @@ function InventoryService.buyBundle(player: Player, bundleId: unknown): Result
 end
 
 -- Chooses an owned item for its slot on every job (jobId nil) or one job.
-function InventoryService.select(player: Player, itemId: unknown, jobId: string?): Result
+function InventoryService.select(player: Player, itemId: unknown): Result
 	local item = Items.get(itemId)
 	local ok, reason = false, Inventory.REASONS.Unknown :: string?
 	local updated = PlayerDataService.update(player, function(data)
-		ok, reason = Inventory.select(data, item, jobId)
+		ok, reason = Inventory.select(data, item)
 	end)
 	if not updated then
 		return { ok = false, reason = "NotLoaded", message = "Your save is still loading" }
@@ -282,9 +284,7 @@ function InventoryService.equippedFor(player: Player, jobId: string): { [string]
 	local result = {}
 	local data = PlayerDataService.get(player)
 	for slot in Items.forJob(jobId) do
-		local id = if data
-			then Inventory.equipped(data, slot, jobId, lookup, standardId(slot))
-			else standardId(slot)
+		local id = if data then Inventory.equipped(data, slot, lookup, standardId(slot)) else standardId(slot)
 		local item = id and Items.get(id)
 		if item then
 			result[slot] = item
@@ -317,6 +317,10 @@ function InventoryService.devClear(player: Player)
 end
 
 function InventoryService.Start()
+	-- an old save's by-job choices become one for every job, before any screen asks for the inventory
+	PlayerDataService.onLoaded(function(_player, data)
+		Inventory.settle(data, lookup)
+	end)
 	local buyLimiter = RateLimiter.new(3, 1)
 	local selectLimiter = RateLimiter.new(6, 2)
 	local getLimiter = RateLimiter.new(3, 0.5)
@@ -341,17 +345,14 @@ function InventoryService.Start()
 		return InventoryService.buyBundle(player, bundleId)
 	end
 
-	Net.func("SelectItem").OnServerInvoke = function(player: Player, itemId: unknown, jobId: unknown)
+	Net.func("SelectItem").OnServerInvoke = function(player: Player, itemId: unknown)
 		if type(itemId) ~= "string" or #itemId > 64 then
 			return { ok = false, reason = Inventory.REASONS.Unknown, message = "Unknown item" }
-		end
-		if jobId ~= nil and (type(jobId) ~= "string" or not Jobs[jobId]) then
-			return { ok = false, reason = Inventory.REASONS.WrongJob, message = "Unknown job" }
 		end
 		if not selectLimiter:allow(player) then
 			return { ok = false, reason = "Busy", message = "One moment" }
 		end
-		return InventoryService.select(player, itemId, jobId :: string?)
+		return InventoryService.select(player, itemId)
 	end
 
 	Net.func("GetInventory").OnServerInvoke = function(player: Player)

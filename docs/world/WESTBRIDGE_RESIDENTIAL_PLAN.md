@@ -445,6 +445,7 @@ to 3 with the bigger rooms.
   the back corner. A maple goes only in the front's first spot, and an oak only in front.
 - **The curved sidewalk:** the lawns run on under it, and a sill fills the corner where the front walk
   or the driveway ends square.
+
 ### Your garden beds (2026-12-24)
 
 "yes we can make them like maplewood". Every house gets two raised, stone-edged beds of soil against
@@ -454,24 +455,31 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   front walk keeps 1.05 clear of the stone, and the front of each bed is open to the lawn.
 - **The flowers are the garden job's own**, drawn by JobService's `plantGardens`, so none are placed.
   Each bed carries `StartsPlanted` = "Gardening", `Address` and `SitePart`, and no `JobType`, so
-  Maplewood's garden calls can't go there. (Proposed to Gameplay Development 2026-12-24; its answer
-  settles the names.)
-- **The planting placed by the builder**, with only the front beds changed (triangles; the limit is
-  30,000 a lot, and trees and the job's drawn flowers aren't counted):
+  Maplewood's garden calls can't go there. (Agreed with Gameplay Development 2026-12-24; its
+  planting is main 1db44e6.)
+- **The rest of the planting** (Julie's yes, 2026-12-24): the cottages' window boxes take the lighter
+  phlox and catmint, with phlox for the salvia, and every house's back bed has four plants evenly
+  spaced, two alyssum and two of the lighter catmint. In triangles, against 30,000 a lot (trees and
+  the garden job's drawn flowers aren't counted):
 
-  | House | Back bed | Window boxes | In all |
-  |---|---|---|---|
-  | 1 | 19,936 | | 19,936 |
-  | 2 | 23,934 | | 23,934 |
-  | 3 | 31,984 | 27,884 | **59,868** |
-  | 4 | 11,994 | | 11,994 |
-  | 5 | 23,880 | | 23,880 |
-  | 6 | 35,874 | 27,940 | **63,814** |
-  | 7 | 23,826 | | 23,826 |
-  | 8 | 3,998 | | 3,998 |
-  | 9 | 23,934 | 27,884 | **51,818** |
-
-  The three over the limit are the cottages: they alone have window boxes on the porch.
+  | Houses | Back bed | Window boxes | In all | Before |
+  |---|---|---|---|---|
+  | 1, 2, 4, 5, 7, 8 | 10,982 | | **10,982** | 3,998 to 23,934 |
+  | 3 | 10,982 | 15,380 | **26,362** | 59,868 |
+  | 6 | 10,982 | 15,353 | **26,335** | 63,814 |
+  | 9 | 10,982 | 15,380 | **26,362** | 51,818 |
+- **For the home jobs, when their hold ends** (all the homes built): all nine houses have a driveway
+  (27.5 to 51.2 long, 10 wide), a front walk (6.8 to 33.8 long, 4 wide; the last 6 of each lie
+  under its ramp to the sidewalk, so house 6 has 0.8 of level front walk), a back garden fence
+  (12 bays, 63 to 67 long), two front beds and the same living room. The jobs find a
+  home by its parts, never by a list of numbers (Gameplay Development, 2026-12-24): `HomeId` and
+  `Address` on the home, `Driveway`, `FrontWalk`, `GardenBed`, `Fence` and `FrontLawn` (the mowing) in its `Lot`, and
+  `LivingArea` for the living room's floor. No `JobType` on any of them. `FrontLawn` is
+  invisible: the lot's width, 58, from the front wall to the sidewalk's farthest point; at houses 3, 4 and 8
+  it stops short of the park across the street, which leaves out 24 to 93 square studs of lawn. The back fences stay
+  as built, their bays single panels (Julie, 2026-12-24: "do not rebuild the fence we can keep as is
+  and when we open this kind of painting we can also upgrade the paint brush to a sprayer"), so the
+  painting job works on the panels, with a paint sprayer as the brush's upgrade when it opens.
 
 ## 5. The budget (measured at each checkpoint)
 

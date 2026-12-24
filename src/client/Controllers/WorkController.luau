@@ -126,6 +126,7 @@ type Work = {
 	boards: { [number]: Instance }?,
 	-- (Milestone 7A) A delivery route's counter stops (spot index): picked up there, nothing left.
 	pickups: { [number]: boolean }?,
+	back: Vector3?, -- the way to the back of a marked bed, when the server says (a house at an angle)
 	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
 }
 
@@ -489,9 +490,24 @@ end
 local TALL_FLOWERS = { "Salvia", "Phlox", "Salvia", "Petunia", "Phlox" }
 local LOW_FLOWERS = { "Petunia", "Alyssum", "Pansy", "Catmint", "Marigold", "Alyssum", "Pansy" }
 
--- True if a spot is in the back row of its bed: the house (or the porch) is the nearest thing
--- behind it along Z, and no other spot of the bed sits between it and that wall.
-local function backRow(w: Work, index: number, spot: Vector3): boolean
+-- (2026-12-24) The Pro Litter Picker's longer arm: litter past the job's own reach is only taken with
+-- nothing solid between it and the player, so it never comes through a wall from the next room.
+local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
+	local ignore: { Instance } = { w.folder }
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	params.RespectCanCollide = true
+	return Workspace:Raycast(from, spot + Vector3.new(0, 0.5, 0) - from, params) ~= nil
+end
+
+-- The way to the wall (a house's, or its porch's) nearest a spot along Z, within 7 studs.
+local function wallBehind(w: Work, spot: Vector3): Vector3?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore: { Instance } = { w.folder }
@@ -510,6 +526,14 @@ local function backRow(w: Work, index: number, spot: Vector3): boolean
 			end
 		end
 	end
+	return wall
+end
+
+-- True if a spot is in the back row of its bed: the house (or the porch) is the nearest thing
+-- behind it along Z, and no other spot of the bed sits between it and that wall.
+-- (2026-12-24) Where the server says which way the back is (w.back), that way is used as it is.
+local function backRow(w: Work, index: number, spot: Vector3): boolean
+	local wall = w.back or wallBehind(w, spot)
 	if not wall then
 		return false
 	end
@@ -1525,6 +1549,9 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		end
 		w.pickups = pickups
 	end
+	if typeof(info.back) == "Vector3" then
+		w.back = info.back
+	end
 	if type(info.boards) == "table" then
 		local boards = {}
 		for i, board in info.boards do
@@ -1786,7 +1813,12 @@ function WorkController.Start()
 				local spot = w.spots[i]
 				if spot and not w.cleared[i] and spot.Y - feetY > -below and spot.Y - feetY < above then
 					local dx, dz = spot.X - at.X, spot.Z - at.Z
-					if dx * dx + dz * dz <= reach2 then
+					local d2 = dx * dx + dz * dz
+					local through = step.kind == "Trash"
+						and d2 <= reach2
+						and d2 > step.reach * step.reach
+						and wallBetween(w, Vector3.new(at.X, feetY + 1, at.Z), spot)
+					if d2 <= reach2 and not through then
 						clear(w, i, true)
 					end
 				end

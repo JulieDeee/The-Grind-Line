@@ -376,7 +376,7 @@ local Jobs: { [string]: JobDef } = {
 		-- (2026-12-15) Was 180 ("3 min" on the call card). Your B2 logs show the two beds take about
 		-- 40-50 s of work, so the job ends at its 60 s minimum: "75 s" now.
 		estimatedSeconds = 75,
-		minSeconds = 60,
+		minSeconds = 25,
 		completionThreshold = 0.85,
 		steps = {
 			{
@@ -466,7 +466,7 @@ local Jobs: { [string]: JobDef } = {
 		-- (2026-12-15) Was 300 ("5 min"). Grounds Gardening's two beds take 40-50 s; these four beds
 		-- are 1.85 times the soil plus the walk between the wings: "2 min" now.
 		estimatedSeconds = 150,
-		minSeconds = 100,
+		minSeconds = 45,
 		completionThreshold = 0.85,
 		steps = {
 			{
@@ -900,7 +900,7 @@ local Jobs: { [string]: JobDef } = {
 		xp = 85,
 		skills = { PropertyMaintenance = 85, CustomerService = 5 },
 		estimatedSeconds = 60,
-		minSeconds = 40,
+		minSeconds = 30,
 		completionThreshold = 0.85,
 		steps = {
 			{
@@ -1652,7 +1652,7 @@ Jobs.EventServing = {
 	xp = 150,
 	skills = { CustomerService = 75, Logistics = 10 },
 	estimatedSeconds = 90, -- measured in Studio 2026-12-22: 85 s (the ride 32 s, the plates 53 s)
-	minSeconds = 50,
+	minSeconds = 40,
 	completionThreshold = 0.85,
 	lasting = false,
 	pickupName = "The Copper Spoon's kitchen door",
@@ -1725,7 +1725,7 @@ Jobs.FrontageLeaves = commercial("LeafBlowing", {
 	xp = 205,
 	skills = { Landscaping = 125, CustomerService = 10 },
 	estimatedSeconds = 150,
-	minSeconds = 40, -- its place's (Config/Leaves)
+	minSeconds = 10, -- its place's (Config/Leaves)
 })
 Jobs.WarehouseSweep = commercial("FloorSweeping", {
 	id = "WarehouseSweep",
@@ -1749,7 +1749,7 @@ Jobs.ForecourtWash = commercial("PressureWashing", {
 	xp = 240,
 	skills = { PropertyMaintenance = 105, Cleaning = 45, CustomerService = 10 },
 	estimatedSeconds = 180,
-	minSeconds = 90,
+	minSeconds = 30,
 })
 -- (Julie's Level 11 and 12 playtest, 2026-12-20, d291fdf) Detailing details several cars, more
 -- with each level (Config/Detailing): 2 at Level 11 up to 5, the cap, at Level 14. Five cars take
@@ -1876,7 +1876,7 @@ Jobs.ProduceForecourtWash = commercial("PressureWashing", {
 	xp = 255,
 	skills = { PropertyMaintenance = 175, Cleaning = 75, CustomerService = 10 },
 	estimatedSeconds = 195,
-	minSeconds = 150,
+	minSeconds = 45,
 })
 Jobs.HarvestAisleSweep = commercial("FloorSweeping", {
 	id = "HarvestAisleSweep",
@@ -1900,7 +1900,7 @@ Jobs.HarvestStripLeaves = commercial("LeafBlowing", {
 	xp = 205,
 	skills = { Landscaping = 100, CustomerService = 10 },
 	estimatedSeconds = 150,
-	minSeconds = 32, -- its area's (Config/Leaves BY_JOB)
+	minSeconds = 10, -- its area's (Config/Leaves BY_JOB)
 })
 Jobs.SawyerForecourtLeaves = commercial("LeafBlowing", {
 	id = "SawyerForecourtLeaves",
@@ -1912,7 +1912,7 @@ Jobs.SawyerForecourtLeaves = commercial("LeafBlowing", {
 	xp = 310,
 	skills = { Landscaping = 150, CustomerService = 10 },
 	estimatedSeconds = 240,
-	minSeconds = 48,
+	minSeconds = 12,
 })
 Jobs.JunctionForecourtLeaves = commercial("LeafBlowing", {
 	id = "JunctionForecourtLeaves",
@@ -1924,7 +1924,7 @@ Jobs.JunctionForecourtLeaves = commercial("LeafBlowing", {
 	xp = 115,
 	skills = { Landscaping = 65, CustomerService = 10 },
 	estimatedSeconds = 75,
-	minSeconds = 20,
+	minSeconds = 6,
 })
 Jobs.TownHallSweep = commercial("FloorSweeping", {
 	id = "TownHallSweep",
@@ -1936,7 +1936,7 @@ Jobs.TownHallSweep = commercial("FloorSweeping", {
 	xp = 115,
 	skills = { Cleaning = 90, CustomerService = 10 },
 	estimatedSeconds = 75,
-	minSeconds = 40,
+	minSeconds = 30,
 })
 Jobs.TownHallForecourtLeaves = commercial("LeafBlowing", {
 	id = "TownHallForecourtLeaves",
@@ -1948,7 +1948,7 @@ Jobs.TownHallForecourtLeaves = commercial("LeafBlowing", {
 	xp = 115,
 	skills = { Landscaping = 140, CustomerService = 10 },
 	estimatedSeconds = 75,
-	minSeconds = 44,
+	minSeconds = 10,
 })
 
 -- E. (Wave A, checkpoint 2: Julie 2026-12-21, "lets get the next 12 jobs finished for level 11";
@@ -1987,7 +1987,7 @@ Jobs.ProduceWindows = commercial("WindowCleaning", {
 	xp = 110,
 	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
 	estimatedSeconds = 60,
-	minSeconds = 45,
+	minSeconds = 35,
 })
 Jobs.ProduceLotCleanup = commercial("GroundsCleanup", {
 	id = "ProduceLotCleanup",
@@ -2097,7 +2097,7 @@ Jobs.JunctionOfficeWindows = commercial("WindowCleaning", {
 	xp = 70,
 	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
 	estimatedSeconds = 30,
-	minSeconds = 20,
+	minSeconds = 15,
 })
 Jobs.TownHallPorticoWash = commercial("PressureWashing", {
 	id = "TownHallPorticoWash",
@@ -2114,7 +2114,7 @@ Jobs.TownHallPorticoWash = commercial("PressureWashing", {
 	xp = 130,
 	skills = { PropertyMaintenance = 45, Cleaning = 20, CustomerService = 10 },
 	estimatedSeconds = 75,
-	minSeconds = 60,
+	minSeconds = 35,
 })
 -- The two warehouse sweeps: the packing litter first (an apartment cleaning's step, its pieces on
 -- the warehouse floor), then the sweep.
@@ -2162,7 +2162,7 @@ Jobs.TravelCenterShopSweep = commercial("FloorSweeping", {
 	xp = 130,
 	skills = { Cleaning = 45, Landscaping = 20, CustomerService = 10 },
 	estimatedSeconds = 75,
-	minSeconds = 60,
+	minSeconds = 30,
 })
 Jobs.TravelCenterWindows = commercial("WindowCleaning", {
 	id = "TravelCenterWindows",
@@ -2192,7 +2192,7 @@ Jobs.TravelCenterLawn = commercial("GroundsMowing", {
 	xp = 185,
 	skills = { Landscaping = 100, CustomerService = 10 },
 	estimatedSeconds = 120,
-	minSeconds = 70,
+	minSeconds = 40,
 })
 -- (Combined jobs, Executive Development 2026-12-23; Julie, "yes use the plan") #23 A, #23 B, #26 and
 -- #27 are steps of #22, #21, the Spa's windows and #25 B now (H, below); their places stay in
@@ -2210,7 +2210,7 @@ Jobs.SawyerStoreSweep = commercial("FloorSweeping", {
 	xp = 115,
 	skills = { Cleaning = 65, CustomerService = 10 },
 	estimatedSeconds = 75,
-	minSeconds = 50,
+	minSeconds = 30,
 })
 -- (Combined jobs) Town Hall's 3 front panes (decision 8; 22.8 s measured alone, the east pane from
 -- the planting bed by the ramp) are the portico wash's second and third steps now (H, below); the
@@ -2231,7 +2231,7 @@ Jobs.SpaWindows = commercial("WindowCleaning", {
 	xp = 165,
 	skills = { Cleaning = 65, PropertyMaintenance = 25, CustomerService = 10 },
 	estimatedSeconds = 105,
-	minSeconds = 60,
+	minSeconds = 45,
 })
 
 -- G. (The last 14 of Level 11: Julie 2026-12-23, "i want to finish all level 11 jobs today marking
@@ -2319,7 +2319,7 @@ Jobs.JunctionApronWash = commercial("PressureWashing", {
 	xp = 185,
 	skills = { PropertyMaintenance = 80, Cleaning = 35, CustomerService = 10 },
 	estimatedSeconds = 135,
-	minSeconds = 90,
+	minSeconds = 75,
 })
 Jobs.JunctionRearLaneCleanup = commercial("GroundsCleanup", {
 	id = "JunctionRearLaneCleanup",

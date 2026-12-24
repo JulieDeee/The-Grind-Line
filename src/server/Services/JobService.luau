@@ -2999,14 +2999,18 @@ local function aheadOf(job: Job, s: number): number
 end
 
 -- The soonest the job may finish after the work starts. A pro tool lowers it as much as it speeds
--- the work (Util/Gear), so finishing early with one is never held back; a dog walk by the leash's
--- speed with this walk's dogs.
+-- the work, and nonstop work never waits (Util/Gear.minimum), so finishing early is never held
+-- back; a dog walk by the leash's speed with this walk's dogs.
 local function minimumSeconds(job: Job): number
 	local base = math.max(Jobs[job.jobId].minSeconds, job.minSeconds or 0)
-	local scale = if isWalk(job)
-		then Gear.walkMinScale(job.gear, if job.pack then #job.pack else 1)
-		else job.gear.minScale
-	return base * scale
+	if isWalk(job) then
+		return base * Gear.walkMinScale(job.gear, if job.pack then #job.pack else 1)
+	end
+	local needed = {}
+	for s, range in job.steps do
+		needed[s] = range.minimum or range.needed
+	end
+	return Gear.minimum(base, job.gear, needed)
 end
 
 -- The next stop to reach in the current step (a walk's stops go in order), if any is left.
@@ -3214,6 +3218,8 @@ local function send(player: Player, message: string?)
 				then Jobs[job.jobId].pickupName -- ((Level 12) the empties go back)
 				elseif job.phase == "Working" then job.dropOff
 				else nil,
+			-- (Milestone 7A) a route's next stop is a counter where more is picked up
+			pickingUp = if stop and job.pickupAt then job.pickupAt[stop] ~= nil else nil,
 			targetSeconds = job.targetSeconds,
 			dueIn = if job.phase == "Working"
 					and job.targetSeconds
@@ -3272,6 +3278,7 @@ local function workInfo(job: Job)
 		pickups = if job.pickupAt then pickupList(job) else nil,
 		-- Each step's tool values (Util/Gear), so screens clear what the server will accept.
 		tools = job.gear.steps,
+		back = nil :: Vector3?, -- only a marked bed's flowers (plantGardens)
 	}
 end
 
@@ -4349,6 +4356,11 @@ local function plantGardens()
 		done.cleared = {}
 		for index in job.spots do
 			table.insert(done.cleared, index)
+		end
+		if not sites[id] then
+			-- (Residential) a marked bed's front faces the street, whichever way its house is turned:
+			-- the tall flowers go along its back edge, by the porch (WorkController's backRow)
+			done.back = -site.parts[1].CFrame.LookVector
 		end
 		kept[id] = done
 	end

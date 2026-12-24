@@ -70,6 +70,8 @@ export type ItemDef = {
 	availableNote: string?, -- why not yet, shown instead of Buy
 	-- Sold by itself before its tier's range is (the tier stays inactive): the first Commercial tool.
 	soldAlone: boolean?,
+	-- (2026-12-24) Not in Shopping at all yet, not even as "Coming soon" (until its picture is approved).
+	unlisted: boolean?,
 }
 
 export type Tier = {
@@ -230,6 +232,11 @@ local TRASH_JOBS = {
 	"JunctionTruckCourtCleanup",
 	"TruckParkingCleanupA",
 	"TruckParkingCleanupB",
+	-- (Julie, 2026-12-24) the jobs whose first step is the litter
+	"ProduceStagingSweep",
+	"HarvestCrossAisleSweep",
+	"HouseCleaning",
+	"HomeCleaning",
 }
 
 local function standard(
@@ -590,6 +597,7 @@ local LIST: { ItemDef } = {
 		model = "SurfaceCleanerCom",
 		preview = { "SurfaceCleanerCom", "WasherMachineCom" },
 		soldAlone = true,
+		unlisted = true, -- goes, with available = true, once Julie has approved its picture
 		available = false,
 	},
 }
@@ -735,7 +743,8 @@ function Items.shopList(category: Category, level: number?): { ItemDef }
 		-- a given piece (the level 10 cap) is never in Shopping
 		local tab = Items.TAB[item.category] or item.category
 		local reached = level == nil or (item.requires.level or 0) <= level
-		if tab == category and reached and not Items.isStandard(item) and (item :: any).grant == nil then
+		local shown = not item.unlisted and not Items.isStandard(item) and (item :: any).grant == nil
+		if tab == category and reached and shown then
 			table.insert(list, item)
 		end
 	end
