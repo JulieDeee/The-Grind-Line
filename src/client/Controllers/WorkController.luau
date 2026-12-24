@@ -491,6 +491,24 @@ end
 local TALL_FLOWERS = { "Salvia", "Phlox", "Salvia", "Petunia", "Phlox" }
 local LOW_FLOWERS = { "Petunia", "Alyssum", "Pansy", "Catmint", "Marigold", "Alyssum", "Pansy" }
 
+-- (2026-12-24, found by Residential: in 2 Plays of 3 every planted bed had the old block flowers) The
+-- beds in flower are drawn once, as the player joins, so the realistic plants have to be here first.
+-- On a new server they come a few seconds after the player. If one never loads, its older look is
+-- used, as before.
+local function waitForPlants()
+	if not ReplicatedStorage:WaitForChild("PropMeshes", 60) then
+		return
+	end
+	local giveUp = os.clock() + 5 -- (the folder can arrive a moment before what's in it)
+	for _, kinds in { TALL_FLOWERS, LOW_FLOWERS } do
+		for _, name in kinds do
+			while not meshTemplate(name) and os.clock() < giveUp do
+				task.wait(0.1)
+			end
+		end
+	end
+end
+
 -- (2026-12-24) The Pro Litter Picker's longer arm: litter past the job's own reach is only taken with
 -- nothing solid between it and the player, so it never comes through a wall from the next room.
 local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
@@ -1829,8 +1847,10 @@ function WorkController.Start()
 			end
 		end)
 
-	-- Work already going on when this player joined.
+	-- Work already going on when this player joined. (Asked for once the plants are here, so the answer
+	-- is still true when it's drawn.)
 	task.spawn(function()
+		waitForPlants()
 		local ok, list, done = pcall(function()
 			return Net.func("GetWork"):InvokeServer()
 		end)

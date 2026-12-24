@@ -3894,6 +3894,25 @@ test("Level 11: the testers' shortcut opens a Level 10 or 11 test save, never th
 	eq(pds:find("IS_STUDIO and tester == nil and not fillStudioCopy", 1, true) ~= nil, true, "a Studio test save is never a copy")
 end)
 
+test("the planted beds are drawn once the realistic plants are here (2026-12-24, block flowers in 2 Plays of 3)", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	local fn = src:match("local function waitForPlants%(%)(.-)\nend\n")
+	eq(fn ~= nil, true, "waitForPlants")
+	eq(fn:find('WaitForChild("PropMeshes", 60)', 1, true) ~= nil, true, "the folder first, and never for ever")
+	eq(fn:find("{ TALL_FLOWERS, LOW_FLOWERS }", 1, true) ~= nil, true, "every plant a bed has")
+	-- asked for after the wait, so a bed somebody started weeding meanwhile isn't drawn in flower
+	local waited = src:find("\t\twaitForPlants()\n", 1, true)
+	local asked = src:find('Net.func("GetWork"):InvokeServer()', 1, true)
+	eq(waited ~= nil and asked ~= nil and waited < asked, true, "then what's planted")
+	eq(src:find('Net.func("GetWork"):InvokeServer()', asked + 1, true), nil, "asked for in one place")
+	local props = require("@lune/fs").readFile("src/shared/Config/Props.luau")
+	-- (Config/Props `single` marks a plant forClients: PropService puts it in PropMeshes)
+	for _, list in { "TALL_FLOWERS", "LOW_FLOWERS" } do
+		for name in src:match("local " .. list .. " = (%b{})"):gmatch('"(%w+)"') do
+			eq(props:find(`\t{name} = single("{name}"`, 1, true) ~= nil, true, `{name}: sent to every player`)
+		end
+	end
+end)
 test("Q-T8: every server starts with the garden beds planted, and Gardening is unchanged", function()
 	local fs = require("@lune/fs")
 	local src = fs.readFile("src/server/Services/JobService.luau")
