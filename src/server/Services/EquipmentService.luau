@@ -755,6 +755,25 @@ local function armOf(character: Model, root: BasePart, side: string): (Vector3, 
 			+ wristB.Position.Magnitude
 end
 
+-- A shoulder joint with the body standing at rest (root space), from its joints: a player who comes
+-- running or jumping into the work has it somewhere else for a moment. nil for an R6 body.
+local function restShoulder(character: Model, side: string): Vector3?
+	local function joint(limb: string, name: string): CFrame?
+		local p = character:FindFirstChild(limb)
+		local a = p and p:FindFirstChild(name)
+		return if a and a:IsA("Attachment") then a.CFrame else nil
+	end
+	local hips, hipsOn =
+		joint("HumanoidRootPart", "RootRigAttachment"), joint("LowerTorso", "RootRigAttachment")
+	local waist, waistOn =
+		joint("LowerTorso", "WaistRigAttachment"), joint("UpperTorso", "WaistRigAttachment")
+	local shoulder = joint("UpperTorso", `{side}ShoulderRigAttachment`)
+	if not (hips and hipsOn and waist and waistOn and shoulder) then
+		return nil
+	end
+	return (hips * hipsOn:Inverse() * waist * waistOn:Inverse() * shoulder).Position
+end
+
 -- A hand (R6: the end of the arm), and where its palm is on it.
 local function handOf(character: Model, side: string): (BasePart?, Vector3)
 	local hand = character:FindFirstChild(`{side}Hand`) or character:FindFirstChild(`{side} Arm`)
@@ -993,7 +1012,11 @@ local function surfaceCleaner(model: Model, root: BasePart, humanoid: Humanoid, 
 	local function arm(side: string): BroomPose.Arm
 		local shoulder, length = armOf(character, root, side)
 		local _, palm = handOf(character, side)
-		return { shoulder = vec(shoulder), length = length, palm = vec(palm) }
+		return {
+			shoulder = vec(restShoulder(character, side) or shoulder),
+			length = length,
+			palm = vec(palm),
+		}
 	end
 	local chest = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
 	local depth = if chest and chest:IsA("BasePart") then chest.Size.Z else 1
