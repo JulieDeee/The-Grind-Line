@@ -473,8 +473,10 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   under its ramp to the sidewalk, so house 6 has 0.8 of level front walk), a back garden fence
   (12 bays, 63 to 67 long), two front beds and the same living room. The jobs find a
   home by its parts, never by a list of numbers (Gameplay Development, 2026-12-24): `HomeId` and
-  `Address` on the home, `Driveway`, `FrontWalk`, `GardenBed` and `Fence` in its `Lot`, and
-  `LivingArea` for the living room's floor. No `JobType` on any of them. The back fences stay
+  `Address` on the home, `Driveway`, `FrontWalk`, `GardenBed`, `Fence` and `FrontLawn` (the mowing) in its `Lot`, and
+  `LivingArea` for the living room's floor. No `JobType` on any of them. `FrontLawn` is
+  invisible: the lot's width, 58, from the front wall to the sidewalk's farthest point; at houses 3, 4 and 8
+  it stops short of the park across the street, which leaves out 24 to 93 square studs of lawn. The back fences stay
   as built, their bays single panels (Julie, 2026-12-24: "do not rebuild the fence we can keep as is
   and when we open this kind of painting we can also upgrade the paint brush to a sprayer"), so the
   painting job works on the panels, with a paint sprayer as the brush's upgrade when it opens.

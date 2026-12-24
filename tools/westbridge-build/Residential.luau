@@ -1417,6 +1417,25 @@ local function smallHome(parent, n)
 	for k = 1, 6 do -- in strips, each on under the sidewalk (which curves in front of some homes), and 1 past the back fence
 		h.rect(lot, "Lawn", -13 + 58 * (k - 1) / 6, math.min(edges[k - 1], edges[k]), -13 + 58 * k / 6, fenceZ + 1, G - 0.1, G + 0.1, WB.Look.lawn)
 	end
+	-- the front lawn's marker for the mowing job (Gameplay, 2026-12-24): the lot's width, from the front
+	-- wall to the sidewalk's farthest point, but never past the street to the park across it. What is
+	-- solid on it (porch, beds, walks, trees, the street) gets no mowing mark, so it isn't cut out here
+	local reach = 0
+	for lx = -13, 45, 0.5 do
+		reach = math.min(reach, toSidewalk(home, lx))
+	end
+	for lx = -13, 45, 0.5 do
+		local lz = toSidewalk(home, lx)
+		while lz > reach do
+			lz -= 0.25
+			local p = shWorld(home, lx, 0, lz)
+			if distToLine(p.X, p.Z, SH.CRES) > SH.CRES_EDGE then
+				reach = lz + 0.25
+			end
+		end
+	end
+	local front = h.rect(lot, "FrontLawn", -13, reach, 45, 0, G, G + 0.1, { transparency = 1, collide = false, shadow = false })
+	front.CanQuery, front.CanTouch = false, false
 	-- the front walk and the driveway run to the sidewalk's back edge, their last 6 rising to its top
 	-- (0.8, World's: level across the driveway's kerb cut), so neither ends in a step
 	local function rampUp(name, lx0, lx1, edge, top, look)
