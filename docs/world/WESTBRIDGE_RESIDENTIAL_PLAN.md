@@ -450,7 +450,10 @@ to 3 with the bigger rooms.
 
 "yes we can make them like maplewood". Every house gets two raised, stone-edged beds of soil against
 its porch, one each side of the steps, in place of the round front patches (`SH.BEDS`; Maplewood's
-are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the others change.
+are `Lot.Beds` in src/kit/Lot.luau). House 1 came
+first, with pictures; **Julie approved its beds for all nine houses on 2026-12-24.** Houses 2 and 3
+get theirs next, and houses 4 to 9 are built with them. Before 4 to 9 go in, Gameplay Development
+stops the flowers drawing where they're too far away to notice, and the views are measured again.
 - **Size:** 9.8 and 10.6 wide, 4 deep, soil 0.85 high, sandstone edging 0.55 wide and 1.1 high. The
   front walk keeps 1.05 clear of the stone, and the front of each bed is open to the lawn.
 - **The flowers are the garden job's own**, drawn by JobService's `plantGardens`, so none are placed.
@@ -469,7 +472,7 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   193. With flowers at all three houses, about 428,000 triangles is expected there. No old ground shows
   between the lawns and the sidewalk at houses 1 to 3.
 - **`FrontLawn` in Studio:** 286 mowing marks at house 1, all on the lawn.
-- **House 2 is ready on disk** for its turn after Julie's yes: in a dry run its beds have the same size,
+- **House 2 is ready on disk** for its turn: in a dry run its beds have the same size,
   marks and clear space as house 1's.
 - **House 2's pine:** its branches reach the ground within about 3 of the trunk. Only the trunk is solid,
   so a player can pass, but not walk under it.
