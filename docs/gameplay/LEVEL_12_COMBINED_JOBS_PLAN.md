@@ -6,13 +6,14 @@ couple houses and we could push some level 12 jobs to 13", and "i think that it 
 mowing if it is a level 12 job". So this plan has **eight** new jobs for Level 12, and the four outside
 cleaning jobs move to Level 13 (section 6).
 
-**The list in section 4 waits for Julie's yes.** No job already in the game moves before that.
+**Julie settled the list in section 4** (2026-12-24: "stay at 5 and retire the two you mention"). It switches
+on in the same save as the new jobs, never before.
 
 **In short**
 - Eight new jobs: four inside cleaning jobs, two houses' mowing and gardening, the truck stop and the
   car-trunk orders.
-- With 12 older jobs stepping aside, a Level 12 player has **60 jobs to choose from**. Six of the 12 move
-  up to Level 13, all of them deliveries.
+- A Level 12 player then has **64 jobs to choose from**, the same number as today. Two older jobs stop,
+  because new ones take their place, and six deliveries move up to Level 13.
 - All eight use work the game already has. One needs a small addition: carrying one order at a time to
   several parked cars.
 - Every time and price below is an estimate. Each job is timed in Studio before it gets its price.
@@ -145,65 +146,63 @@ card says what's next: "Order 2 of 5 · Load it into the blue sedan".
 **One effect on Level 11:** Mr. Ortiz's West Lot Cleanup uses the same stalls. With five cars parked
 there it has fewer pieces to pick up, so it's timed again when the cars go in.
 
-## 4. Which older jobs step aside at Level 12 (for Julie)
+## 4. What happens to the older jobs (settled by Julie)
 
-Today a Level 12 player can get **64 jobs**. Eight more makes 72. These **12** would step aside, which
-leaves **60**.
+Today a Level 12 player can get **64 jobs**. Eight more makes 72. Two stop and six move up, which leaves
+**64**. Julie, 2026-12-24: "stay at 5 and retire the two you mention". So phones keep today's rule, the
+player's level and the five below it, and nothing else stops.
+
+**Two stop at Level 12,** because a new job takes their place. Both still ring at Level 11.
+
+| Job | Customer | What takes its place |
+|---|---|---|
+| Store and Lounge Sweep | Mr. Dawson | his Truck Stop Cleaning, which includes it |
+| West Lot Cleanup | Mr. Ortiz | his Car-Trunk Orders: the customers' cars stand in that lot |
 
 **Six deliveries move up to Level 13.** They first open at Level 12 today. A player already at Level 12 stops
 getting them until Level 13.
 
-| Job | Customer | Why, and what stays at Level 12 |
+| Job | Customer | What stays at Level 12 |
 |---|---|---|
-| Kitchen Supply Run | Mrs. Becker | a 60 s trip next door; her Dry Goods Run stays |
-| Fresh Linen Delivery | Ms. Vasquez | a 60 s trip; her Linen Round stays, and it goes to Town Hall too |
-| Garment Collection | Mrs. Chen | her Laundry Collection stays, and it stops at Threads too |
-| Parcel Round | Mr. Hayes | his Shop Parcels and two longer parcel rounds stay |
-| Produce Round | Mr. Ortiz | his Market Restock stays, and he gets the trunk orders |
-| Hartwell Restock | Mr. Sawyer | his only delivery; his other six jobs stay |
+| Kitchen Supply Run | Mrs. Becker | her Dry Goods Run |
+| Fresh Linen Delivery | Ms. Vasquez | her Linen Round, which goes to Town Hall too |
+| Garment Collection | Mrs. Chen | her Laundry Collection, which stops at Threads too |
+| Parcel Round | Mr. Hayes | his Shop Parcels and two longer parcel rounds |
+| Produce Round | Mr. Ortiz | his Market Restock |
+| Hartwell Restock | Mr. Sawyer | his other six jobs; it's his only delivery |
 
-**Six stay Level 11 jobs** and stop ringing at Level 12. Moving them up wouldn't help: each is very short,
-or its place is taken.
+**Four short jobs keep ringing at Level 12:** Mr. Hayes's Office Windows and Forecourt Leaf Clearing, Mr.
+Ortiz's Warehouse Front Windows, and Mrs. Bennett's Forecourt Leaf Clearing.
 
-| Job | Customer | Why, and what stays at Level 12 |
-|---|---|---|
-| Store and Lounge Sweep | Mr. Dawson | it's part of his new Truck Stop Cleaning |
-| West Lot Cleanup | Mr. Ortiz | the customers' cars for the trunk orders stand in that lot |
-| Office Windows | Mr. Hayes | 30 s, the shortest job in Westbridge; four longer window jobs stay and four new ones come |
-| Warehouse Front Windows | Mr. Ortiz | 60 s; as above |
-| Forecourt Leaf Clearing | Mr. Hayes | listed at 75 s, but clearing it took 9 s in Studio; five jobs with leaf blowing stay |
-| Forecourt Leaf Clearing | Mrs. Bennett | as above: 12 s in Studio |
-
-Office Windows and Warehouse Front Windows are two of the short jobs Julie approved "for now".
+**It all switches on in the same save as the eight new jobs.** If a new job isn't ready, the job it replaces
+stays.
 
 **What this keeps, checked by a script:**
 - Every customer who can call at Level 12 today still can, and every Westbridge customer has at least
   three jobs. (The five car dealers keep their one detail each.)
 - Deliveries go from 16 to 10.
-- No mowing or gardening job steps aside. Mowing goes from three jobs to five, and gardening from one to
-  three.
+- No mowing or gardening job stops. Mowing goes from three jobs to five, and gardening from one to three.
 - Every Pro tool that has work at Level 12 today still has some.
-- Every Westbridge job at Level 12 is then listed at 70 s or longer.
 
 | Jobs at Level 12 | Today | With this plan |
 |---|---|---|
 | Mrs. Becker | 8 | 7 |
-| Mrs. Bennett | 5 | 4 |
+| Mrs. Bennett | 5 | 5 |
 | Mrs. Chen | 2 | 3 |
 | Mr. Dawson | 5 | 5 |
 | Mr. Delgado | 4 | 4 |
-| Mr. Hayes | 9 | 6 |
+| Mr. Hayes | 9 | 8 |
 | Ms. Moretti | 2 | 3 |
-| Mr. Ortiz | 7 | 5 |
+| Mr. Ortiz | 7 | 6 |
 | Ms. Parker | 2 | 3 |
 | Mr. Sawyer | 7 | 6 |
 | Ms. Vasquez | 2 | 3 |
 | The five car dealers | 5 | 5 |
 | Maplewood | 6 | 6 |
-| **Total** | **64** | **60** |
+| **Total** | **64** | **64** |
 
 **What the call simulator says** (QA's own, with stand-ins for the eight new jobs):
-- The full run on this 60-job list isn't finished yet. Its figures go here before anything is built.
+- The run on this 64-job list isn't finished yet. Its figures go here before anything is built.
 - For comparison, today's 64 jobs pass 16 of 18 checks (call-sim/RESULTS_100A938_L12.md). The two that fail
   say single jobs ring too rarely, because so many share the calls.
 
@@ -264,17 +263,19 @@ no code does it. Joining a run still pauses new calls, as today.
 - Never the east aisle, and never the Westbridge Loop: only the stalls.
 - If Ms. Parker's measures over 5 minutes, the staff yard comes out of it.
 
-**The Level 13 count.** Today's game gives a Level 13 player 62 jobs. With this plan it's 64, the six
+**The Level 13 count.** Today's game gives a Level 13 player 62 jobs. With this plan it's 68, the six
 deliveries included. The four outside jobs and the 15 dock and van-area jobs at these businesses make it
-**83**. The two house jobs don't change that: at Level 13 they grow into the version with the washing, one for
-one. Each further house that opens adds one job. So Level 13 needs its own list, about 23 jobs, to come near
-60. **Not built:** the 5 single bicycle deliveries.
+**87**. The two house jobs don't change that: at Level 13 they grow into the version with the washing, one for
+one. Each further house that opens adds one job.
+
+**Level 13's own list, later, follows Julie's rule:** move jobs up or replace them, and don't stop one early
+unless something takes its place. Any exception goes to Julie. **Not built:** the 5 single bicycle deliveries.
 
 ## 7. What it needs, and from whom
 
 | Who | What |
 |---|---|
-| Julie | the list in section 4; who lives at 1 and 2 Willow Crescent; the truck stop's humour |
+| Julie | who lives at 1 and 2 Willow Crescent; the truck stop's humour |
 | Executive Development | the four toilet paper holders and the plunger; whether the trunk orders count as deliveries |
 | World | a marked way in (`WorkEntrance`) at Star Laundry, Brightwater Linen, Lakeside and The Copper Spoon, so the guide leads through the door |
 | Transportation & Logistics | the five parked cars, backed in |
@@ -287,5 +288,5 @@ one. Each further house that opens adds one job. So Level 13 needs its own list,
 2. the two houses, once the beds are approved;
 3. the truck stop;
 4. the trunk orders, after the cars are in;
-5. all eight timed in Studio and priced by the framework, and only then the list in section 4 switched on
-   in the same save.
+5. all eight timed in Studio and priced by the framework, and only then the changes in section 4 switched
+   on, in the same save.
