@@ -520,9 +520,9 @@ local LIST: { ItemDef } = {
 	},
 	-- (Julie 2026-12-22: "we should add the broom and picker to the to buy list") Level 11's two:
 	-- sweeping and litter pickup had no upgraded tool at any level. About $700 each (put to Julie
-	-- with the approval); pay and XP stay the same, as with every tool. On sale once each one's
-	-- realistic held model and Shopping picture are in (`available`); until then the Shopping card
-	-- says when.
+	-- with the approval); pay and XP stay the same, as with every tool. (Executive Development
+	-- 2026-12-23, on Julie's approval of the tools and the price) On sale: measured in Studio, the
+	-- broom saves 24% to 45% of a sweep and the picker 26% to 41% of a litter job.
 	{
 		id = "ProPushBroom",
 		name = "Pro Push Broom",
@@ -540,8 +540,7 @@ local LIST: { ItemDef } = {
 			steps = { Dust = { reach = 2.3 } },
 		},
 		model = "BroomPro",
-		available = false,
-		availableNote = "Coming soon",
+		available = true,
 	},
 	{
 		id = "ProLitterPicker",
@@ -561,8 +560,7 @@ local LIST: { ItemDef } = {
 		},
 		model = "LitterPickerPro",
 		preview = { "LitterPickerPro", "HoopBagPro" },
-		available = false,
-		availableNote = "Coming soon",
+		available = true,
 	},
 }
 

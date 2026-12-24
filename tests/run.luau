@@ -6233,9 +6233,9 @@ local APPROVED_ITEMS = {
 	{ "ProPushBroom", "Pro Push Broom", 700, 11 },
 	{ "ProLitterPicker", "Pro Litter Picker", 700, 11 },
 }
--- (2026-12-23) On sale once their held models and Shopping pictures are in: until then their
--- cards say "Coming soon".
-local WAITING_FOR_ART = { ProPushBroom = true, ProLitterPicker = true }
+-- (2026-12-23) Level 11's broom and picker waited here for their held models and pictures; both on
+-- sale since (Executive Development, on Julie's approval). None waits now.
+local WAITING_FOR_ART: { [string]: boolean } = {}
 
 test("the approved catalog: names, prices and levels, $4,600 in all", function()
 	local total, paid = 0, 0
@@ -6684,7 +6684,7 @@ test("the Shopping app's tabs and lists", function()
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
 	eq(equipment[#equipment - 2].id, "ProPressureWasher", "then level 9")
 	eq(equipment[#equipment].id, "ProPushBroom", "Level 11's two last")
-	eq(equipment[#equipment].availableNote, "Coming soon", "said when it's coming")
+	eq(equipment[#equipment].available and equipment[#equipment].availableNote == nil, true, "on sale")
 	for i = 2, #equipment do
 		assert((equipment[i - 1].requires.level or 0) <= (equipment[i].requires.level or 0), "by level")
 	end
@@ -6913,7 +6913,7 @@ test("Level 11's pro broom and litter picker: every sweep, every outdoor litter 
 	for _, item in { broom, picker } do
 		eq(item.requires.level, 11, `{item.id}: Level 11`)
 		eq(item.price, 700, `{item.id}: $700`)
-		eq(item.availableNote, "Coming soon", `{item.id}: its card says it's coming until its art is in`)
+		eq(item.available == true and item.availableNote == nil, true, `{item.id}: on sale (2026-12-23)`)
 	end
 	eq(broom.slot, "Broom", "the broom takes the standard broom's place")
 	eq(picker.slot, "TrashBag", "the picker takes the standard bags' place")
@@ -19363,20 +19363,21 @@ do
 		p.own("CruiserBicycle")
 		p.render()
 		eq(tonumber(p.find("Banner").Words.Title.Text:match("%d+")), before, "the bicycle is owned, and its basket can be bought")
-		-- Level 11's two tools are still "Coming soon": never new
+		-- (2026-12-23) Level 11's two tools are on sale: new at Level 11, never "Coming soon"
 		p = shopPhone(11)
 		p.app.setUnseen(2, 0)
 		p.render()
+		local newThere = false
 		for _, b in p.blocks() do
 			if b.Name == "Equipment" then
-				eq(b:FindFirstChild("New", true), nil, "nothing on sale there is new")
+				newThere = b:FindFirstChild("New", true) ~= nil
 			end
 		end
-		for _, item in Items.LIST do
-			if item.requires.level == 11 and not item.available then
-				p.app.show("Equipment")
-				eq(p.find(item.id):FindFirstChild("Remark", true).Text, "Coming soon")
-			end
+		eq(newThere, true, "Level 11's two on sale there are new")
+		p.app.show("Equipment")
+		for _, id in { "ProPushBroom", "ProLitterPicker" } do
+			local remark = p.find(id):FindFirstChild("Remark", true)
+			eq(remark == nil or remark.Text ~= "Coming soon", true, `{id}: on sale, not "Coming soon"`)
 		end
 	end)
 
