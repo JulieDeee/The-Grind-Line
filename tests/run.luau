@@ -15126,6 +15126,55 @@ test("the route guide leaves nothing on the player, and has no solid line", func
 	assert(nav:find("REPLAN_TRAVELLED", 1, true), "the route is planned again after riding a long way")
 end)
 
+-- (2026-12-24) Finished flower beds from far away (Util/FarFlowers, WorkController, PropService)
+test("far flowers: full up close, a lighter copy farther off, a slow fade before they stop", function()
+	local FarFlowers = require("../src/shared/Util/FarFlowers")
+	local function sees(distance: number, light: boolean, wantLight: boolean, wantFade: number, what: string)
+		local isLight, faded = FarFlowers.look(distance, light)
+		eq(isLight, wantLight, what .. ": which plant")
+		assert(math.abs(faded - wantFade) < 1e-6, `{what}: faded {faded}, not {wantFade}`)
+	end
+	sees(10, false, false, 0, "up close")
+	sees(FarFlowers.LIGHT, false, false, 0, "walking away, still the full one")
+	sees(FarFlowers.LIGHT + 1, false, true, 0, "then the lighter one, solid")
+	sees(FarFlowers.LIGHT - 5, true, true, 0, "between the two distances it stays as it is (light)")
+	sees(FarFlowers.LIGHT - 5, false, false, 0, "between the two distances it stays as it is (full)")
+	sees(FarFlowers.FULL - 1, true, false, 0, "coming back, the full one")
+	sees(FarFlowers.FADE, true, true, 0, "solid until it starts to fade")
+	sees((FarFlowers.FADE + FarFlowers.GONE) / 2, true, true, 0.5, "half faded halfway")
+	sees(FarFlowers.GONE, true, true, 1, "then not drawn")
+	sees(5000, false, true, 1, "nor from anywhere farther")
+	-- from a car (50 studs a second at most, Config/Vehicles) it still comes in gradually
+	local steps = (FarFlowers.GONE - FarFlowers.FADE) / (50 * FarFlowers.CHECK_SECONDS)
+	assert(steps >= 3, `the fade takes {steps} checks`)
+end)
+
+test("far flowers: every plant a bed can have has a lighter copy, and finished beds only are touched", function()
+	local FarFlowers = require("../src/shared/Util/FarFlowers")
+	local work = fs.readFile("src/client/Controllers/WorkController.luau")
+	local known = {}
+	for _, name in FarFlowers.PLANTS do
+		known[name] = true
+	end
+	for _, list in { "TALL_FLOWERS", "LOW_FLOWERS" } do
+		local names = work:match("local " .. list .. " = (%b{})")
+		assert(names, list)
+		for name in names:gmatch('"(%a+)"') do
+			assert(known[name], `{name} has no lighter copy (FarFlowers.PLANTS)`)
+		end
+	end
+	local props = fs.readFile("src/shared/Config/Props.luau")
+	for name in known do
+		-- one mesh, named as the prop: farFlowers finds the copy by the plant's own name
+		assert(props:find(`\t{name} = single("{name}"`, 1, true), `{name} is a one-mesh prop for players' screens`)
+	end
+	local far = work:match("local function farFlowers%(.-\nend") or ""
+	assert(far:find("FarFlowers.REST_SECONDS", 1, true), "a bed just finished is left alone while it grows")
+	assert(work:find("for _, w in kept do\n\t\t\t\t\tcopies = farFlowers(", 1, true), "finished beds only")
+	local server = fs.readFile("src/server/Services/PropService.luau")
+	assert(server:find("then Enum.RenderFidelity.Performance", 1, true), "the lighter copy is the engine's own")
+end)
+
 test("prop meshes come from the saved cache first", function()
 	local props = fs.readFile("src/server/Services/PropService.luau")
 	local cacheAt = props:find('FindFirstChild("PropMeshCache")', 1, true)

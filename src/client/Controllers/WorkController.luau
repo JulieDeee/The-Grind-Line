@@ -38,6 +38,7 @@ local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FarFlowers = require(ReplicatedStorage.Shared.Util.FarFlowers)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 
@@ -92,6 +93,9 @@ local SHOWN_FROM_START = {
 	Setup = true, -- (Level 11) the whole event layout's marks, chairs and tables alike
 }
 
+-- A finished flower, and what of it is drawn now (Util/FarFlowers).
+type Bloom = { plant: BasePart, light: BasePart?, isLight: boolean, faded: number }
+
 -- A tree's canopy, seen from above: an oval round its middle, and its top.
 type Canopy = { x: number, z: number, rx: number, rz: number, top: number }
 
@@ -128,6 +132,8 @@ type Work = {
 	pickups: { [number]: boolean }?,
 	back: Vector3?, -- the way to the back of a marked bed, when the server says (a house at an angle)
 	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
+	keptAt: number?, -- when it became finished work (os.clock)
+	blooms: { Bloom }?, -- finished work's flowers, once they've stopped growing (farFlowers)
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -1644,6 +1650,61 @@ local function keepWork(w: Work)
 		cleanup(older, 0)
 	end
 	kept[siteId] = w
+	w.keptAt = os.clock()
+end
+
+-- (2026-12-24) Finished flowers seen from `from`: far ones are drawn lighter, and the farthest not at all.
+-- copies: how many lighter copies may still be made in this check. Returns how many are left.
+local function farFlowers(w: Work, from: Vector3, copies: number): number
+	if os.clock() - (w.keptAt or 0) < FarFlowers.REST_SECONDS then
+		return copies
+	end
+	local blooms = w.blooms
+	if not blooms then
+		blooms = {}
+		for _, visual in w.visuals do
+			local plant = if visual.Name == "Flower" then visual:FindFirstChild("Plant") else nil
+			local mesh = if plant and plant:GetAttribute("Mesh")
+				then plant:FindFirstChildWhichIsA("BasePart")
+				else nil
+			if mesh then
+				table.insert(blooms, { plant = mesh, light = nil, isLight = false, faded = 0 })
+			end
+		end
+		w.blooms = blooms
+	end
+	for _, bloom in blooms :: { Bloom } do
+		local plant = bloom.plant
+		local isLight, faded = FarFlowers.look((plant.Position - from).Magnitude, bloom.isLight)
+		if isLight and not bloom.light and copies > 0 then
+			local template = meshTemplate(plant.Name .. FarFlowers.ENDING)
+			if template then
+				copies -= 1
+				local light = template:Clone()
+				light.Anchored = true
+				light.CanCollide = false
+				light.CanQuery = false
+				light.CanTouch = false
+				light.CastShadow = plant.CastShadow
+				light.Size = plant.Size
+				light.CFrame = plant.CFrame
+				light.Transparency = 1
+				light.Parent = plant.Parent
+				bloom.light = light
+			end
+		end
+		if isLight ~= bloom.isLight or faded ~= bloom.faded then
+			local light = bloom.light
+			-- (no lighter copy yet, or it didn't load: the full plant stands in and fades the same)
+			plant.Transparency = if isLight and light then 1 else faded
+			if light then
+				light.Transparency = if isLight then faded else 1
+				bloom.isLight = isLight
+			end
+			bloom.faded = faded
+		end
+	end
+	return copies
 end
 
 -- A job's work started (info) or ended (nil) for the player with this user id.
@@ -1731,6 +1792,19 @@ function WorkController.Start()
 				local id = tonumber(owner)
 				if id and not works[id] then
 					onWorkUpdate(id, info, nil)
+				end
+			end
+		end
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(FarFlowers.CHECK_SECONDS)
+			local camera = Workspace.CurrentCamera
+			local copies = FarFlowers.COPIES_A_CHECK
+			if camera then
+				for _, w in kept do
+					copies = farFlowers(w, camera.CFrame.Position, copies)
 				end
 			end
 		end
