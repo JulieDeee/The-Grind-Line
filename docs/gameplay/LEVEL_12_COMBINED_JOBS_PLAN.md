@@ -66,7 +66,11 @@ the leaves, plant the flowers and water them. The steps are the ones Maplewood's
 - **The mower keeps off** the beds, porch, walk, driveway, trees and sidewalk by itself: the game never puts
   a mowing mark where something solid stands. To check in Studio: how low house 2's pine hangs.
 - **One marker from Residential:** an invisible part named `FrontLawn` in each house's lot, from the front
-  wall to the sidewalk, so every house works the same way at any angle.
+  wall to the sidewalk, so every house works the same way at any angle. It's in the houses' builder (main
+  f315441), not in Studio yet. Their count of mowing marks: 293 at house 1 and 197 at house 2.
+- **A guard to build with it:** the marker runs over the street, and only the asphalt's solid top keeps marks
+  off the road, by 0.05 studs. So the job also leaves out any spot past the sidewalk's edge, and a test
+  checks it.
 - **The two tools:** each step brings its own tool, as the Travel Center's leaves-and-mowing job does today.
   Both are in the free kit, so the call says "No gear". The Wide-Deck Mower and the Pro Gardening Kit each
   speed up their own step.
@@ -221,7 +225,10 @@ in 5 minutes (300 s). Designed properly after Level 12.
 
 - **Level 15's full set won't fit at every house.** House 1 goes over, and so would any house with a front
   lawn that big. The likely answer is to leave one outside task out of the Level 15 job there.
-- **The washing** follows each house's own driveway and walk, so its time differs from house to house.
+- **Every house gets its own time, and so its own pay.** The mowing marks run from 98 at house 6 to 406 at
+  house 4, and the washing follows each house's own driveway and walk.
+- **Some lots overlap a little in front** (3 and 4, 4 and 5, 6 and 7, 7 and 8), so those neighbors need one
+  shared lock, or that strip left out. Houses 1 and 2 don't overlap.
 - **The Paint Sprayer** (approved by Julie, 2026-12-24: "Yes, $900"): Level 14, in the Pro Paintbrush's slot,
   for every fence job, Maplewood's included. The aim is about 40% less time on a house's back fence; pay and
   XP don't change. Two things to settle then:
@@ -232,7 +239,7 @@ in 5 minutes (300 s). Designed properly after Level 12.
 | Job | The parts it looks for | Ready? |
 |---|---|---|
 | any | a home's model under Westbridge with `HomeId` and `Address` | yes, on every home |
-| Mowing and gardening | `FrontLawn`, and `GardenBed` with its `Address` | the beds yes; `FrontLawn` is still to be added |
+| Mowing and gardening | `FrontLawn`, and `GardenBed` with its `Address` | yes in the houses' builder |
 | Driveway wash | `Driveway` and `FrontWalk`, the level part of both; the time follows each house's own size | yes in the houses' builder |
 | Fence painting | `Fence`, its 12 `Boards` panels as built | yes in the houses' builder. Julie, 2026-12-24: "do not rebuild the fence"; a paint sprayer upgrades the brush when this job opens |
 | House cleaning | `LivingArea`, and `Dusty` on each surface to dust | the living room's floor is marked in the houses' builder; the rest waits for furnished homes |
@@ -271,7 +278,7 @@ one. Each further house that opens adds one job. So Level 13 needs its own list,
 | Executive Development | the four toilet paper holders and the plunger; whether the trunk orders count as deliveries |
 | World | a marked way in (`WorkEntrance`) at Star Laundry, Brightwater Linen, Lakeside and The Copper Spoon, so the guide leads through the door |
 | Transportation & Logistics | the five parked cars, backed in |
-| Residential | houses 1 and 2 with their new front beds, house 1's pictures for Julie, and the `FrontLawn` marker |
+| Residential | houses 1 and 2 with their new front beds and `FrontLawn` markers, and house 1's pictures for Julie |
 | Department 12 | the job pictures and the look of the new steps on the job card |
 | QA | the end-to-end run of each job, and the call rules at Level 12 |
 
