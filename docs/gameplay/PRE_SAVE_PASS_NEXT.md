@@ -1036,7 +1036,7 @@ These were Plays only: nothing was saved and nothing changed in Edit. The Edit d
   - **The jeans stand in the plain shoes** (the figure's Shoe and Toe parts), upright and on the Pro.
   - **The four 3D pieces show as themselves:** the vest and the three runners.
   - **A fast flick up and down** left no blank card: each settled into its figure within 3 seconds.
-  - **Not caught:** the moment the flat picture gives way to the figure.
+  - **Not caught by QA:** the moment the flat picture gives way to the figure. Department 12 checked it afterwards, with its 2-second wait in (iPhone 7 sideways): three cards kept the flat picture and changed to the figure 2.01 s after each was made, with no script errors.
 - **The purchase sheet on the bigger sideways phone:** PASS. At Confirm, the whole sheet (594×248 in the 750×381 view) shows, and Cancel and Confirm are both uncovered. At Purchase complete (594×279), Open Inventory and Done are both uncovered. On the iPhone 7's small sideways phone (163×177) both buttons are uncovered too.
 
 **Both $700 pro tools (6.2):** PASS.
@@ -1112,4 +1112,5 @@ These were Plays only: nothing was saved and nothing changed in Edit. The Edit d
 - The broom savings timed by QA, and the standard broom's grip.
 - 6.4, the worn clothes: Fashion's OwnClothes is in this Studio, but QA didn't get to it.
 - 6.5: two clients and true frame rates.
-- Home on the Pro's small sideways phone, and a real phone.
+- Home on the Pro's small sideways phone: not by QA. Department 12 looked at it on 2026-12-23 (the plan fits at full width with the list below), without tapping every number.
+- A real phone (QA and Department 12), once this reaches Test.
