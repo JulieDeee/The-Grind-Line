@@ -474,8 +474,10 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   (12 bays, 63 to 67 long), two front beds and the same living room. The jobs find a
   home by its parts, never by a list of numbers (Gameplay Development, 2026-12-24): `HomeId` and
   `Address` on the home, `Driveway`, `FrontWalk`, `GardenBed` and `Fence` in its `Lot`, and
-  `LivingArea` for the living room's floor. No `JobType` on any of them. The fence's bays are single
-  panels; painting them board by board needs Julie's yes.
+  `LivingArea` for the living room's floor. No `JobType` on any of them. The back fences stay
+  as built, their bays single panels (Julie, 2026-12-24: "do not rebuild the fence we can keep as is
+  and when we open this kind of painting we can also upgrade the paint brush to a sprayer"), so the
+  painting job works on the panels, with a paint sprayer as the brush's upgrade when it opens.
 
 ## 5. The budget (measured at each checkpoint)
 
