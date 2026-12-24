@@ -2106,13 +2106,14 @@ Jobs.TownHallPorticoWash = commercial("PressureWashing", {
 	done = "the portico and forecourt",
 	order = 72,
 	-- (Wave A, checkpoint 2) measured in Studio and priced by the framework: $190, 135 XP at 90 s
-	-- (Combined jobs) with Town Hall's 3 front panes (22.8 s alone) as its second and third steps
-	-- (H), on the same forecourt lock. Measured whole in Studio (2026-12-23, 60 fps): 128.9 s (a
-	-- second run 149.8 s, slow on the ramp's marks), at 135 (+10% XP); priced by the framework
-	pay = 280,
-	xp = 205,
-	skills = { PropertyMaintenance = 80, Cleaning = 35, CustomerService = 10 },
-	estimatedSeconds = 135,
+	-- (Combined jobs) with Town Hall's front panes as its second and third steps (H), on the same
+	-- forecourt lock: 2 panes since 2026-12-24 (Config/Windows). Measured whole in Studio
+	-- (2026-12-24), on foot with no hop: 73.6, 74.0, 81.1, 82.3 and 85.2 s, at 75 (+10% XP); priced by
+	-- the framework. (The 128.9 s of 2026-12-23 had the driver held at the ramp's rail.)
+	pay = 155,
+	xp = 130,
+	skills = { PropertyMaintenance = 45, Cleaning = 20, CustomerService = 10 },
+	estimatedSeconds = 75,
 	minSeconds = 60,
 })
 -- The two warehouse sweeps: the packing litter first (an apartment cleaning's step, its pieces on
@@ -2504,7 +2505,7 @@ addSteps(
 )
 -- The Spa's windows with #26: then in through the reception to sweep the detailing bays
 addSteps("SpaWindows", "FloorSweeping", "SpaBaySweep", "Sweep the detailing bays")
--- The portico wash with Town Hall's 3 front panes, stood on the same forecourt
+-- The portico wash with Town Hall's front panes (2 since 2026-12-24, Config/Windows)
 addSteps("TownHallPorticoWash", "WindowCleaning", "TownHallWindows", "Wash the front windows")
 
 return Jobs

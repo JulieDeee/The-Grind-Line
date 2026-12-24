@@ -1682,8 +1682,8 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	}
 	local EXCEPTION = { ProduceWindows = true, JunctionOfficeWindows = true }
 	-- (combined jobs, 2026-12-23) the portico wash with Town Hall's front windows as its second and
-	-- third steps: measured whole at 128.9 s (149.8 once), at 135 (their test)
-	local COMBINED = { TownHallPorticoWash = 135 }
+	-- third steps: measured whole at 81.1 s (2026-12-24, the median of five), at 75 (their test)
+	local COMBINED = { TownHallPorticoWash = 75 }
 	local n = 0
 	for jobId, want in CP2 do
 		n += 1
@@ -1979,8 +1979,8 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, measured = 114.0, s = 120 },
 		-- the glass, then into the bays by the staff room's side door (100 studs on the path)
 		SpaWindows = { place = "SpaBaySweep", steps = { 3 }, measured = 111.7, s = 105 },
-		-- 128.9 s (149.8 once)
-		TownHallPorticoWash = { place = "TownHallWindows", steps = { 2, 3 }, measured = 128.9, s = 135 },
+		-- (2026-12-24, 2 panes) the median of 73.6, 74.0, 81.1, 82.3 and 85.2 s
+		TownHallPorticoWash = { place = "TownHallWindows", steps = { 2, 3 }, measured = 81.1, s = 75 },
 	}
 	-- a step's tool: the kind of place it's worked at (JobService's FROM_KIND)
 	local KIND =
