@@ -596,12 +596,13 @@ Copper Spoon):
   sedan"), and every colour can be told apart on both phones.
 - Each car can be reached from the walkway without standing in the Westbridge Loop.
 - **The cars** (Transportation & Logistics, main 0dfa031): today's sedan and SUV, not the new
-  library ones (Julie's choice). The card's colours must match the cars. From the south:
-  - blue sedan at z -469.5;
-  - green SUV at -478.5;
+  library ones (Julie's choice). The card's colours must match the cars.
+  - green SUV at z -478.5;
   - white sedan at -487.5;
   - black SUV at -496.5;
-  - red sedan at -505.5.
+  - red sedan at -505.5;
+  - blue sedan at -514.5 (Gameplay, gameplay/level12-jobs 9749061).
+  - The stall at -469.5 is the accessible one and stays empty.
   - Each car has its nose to the Loop and its trunk to the walkway.
 - **The fit:** the sedan is 15.65 long and the SUV 15.87, in a lot 16 deep (x -572 to -556). So the
   SUVs clear the Loop's edge and the walkway's kerb by only about 0.07 at each end.
@@ -627,8 +628,11 @@ Copper Spoon):
     Mrs. Bennett's Forecourt Leaf Clearing still do;
   - Maplewood's Levels 7 to 10 work still rings.
 - **At Level 11:** the two retired jobs ring.
-- **West Lot Cleanup with the five cars parked:** it still has pieces to pick up, its new time is
-  Gameplay's, and it pays the price for that time.
+- **West Lot Cleanup with the five cars parked:**
+  - it still has pieces to pick up;
+  - its guide leads to the walkway at (-554, 0.8, -503). The old point was under the red sedan
+    (9749061);
+  - its new time is Gameplay's, and it pays the price for that time.
 
 ### 7.4 An old save at Level 12 keeps working
 
@@ -693,6 +697,11 @@ and switch the level 12 jobs on so they can go through with the latest publish".
 - **The garden beds' flowers, at the start of every Play in the round:**
   - Look at a planted bed in Maplewood and at Willow Crescent houses 1 to 3.
   - Each must show the realistic flowers, never the old block ones.
+  - From gameplay/level12-jobs 9749061, the beds wait up to 15 seconds for the realistic flowers,
+    and a flower drawn as blocks changes by itself when its plant arrives.
+    - On a slow start, blocks that turn realistic are expected: give them the 15 seconds and
+      record that they did.
+    - Blocks that are still there after that are a fail.
   - Residential saw block flowers in every planted bed, Maplewood's included, in 2 of 3 Plays
     (captures/residential-12ac/82-BUG-block-flowers-house-2.jpg). Gameplay fixes it in its Level 12
     turn.
