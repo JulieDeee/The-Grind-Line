@@ -1,7 +1,8 @@
 # Level 13: the job list (Gameplay, 2026-12-24)
 
-**Status: a proposal for Julie.** Nothing here is built, and nothing starts before Level 12 is saved, published
-and checked. It turns Executive Development's draft of the same day into a job list.
+**Status: Julie approved the job list ("yes") and Westbridge's share of the calls ("yes 85%") on 2026-12-24.**
+Nothing here is built, and nothing starts before Level 12 is saved, published and checked. **Still with Julie: the
+painting jobs in section 10.**
 
 **In short**
 - **65 jobs to choose from** at Level 13, against 64 at Level 12. 16 of them are deliveries: a quarter,
@@ -12,7 +13,7 @@ and checked. It turns Executive Development's draft of the same day into a job l
 - **More mowing:** nine jobs mow at Level 13, against five at Level 12.
 - **Longer jobs:** the average goes from 111 seconds to 139. None is planned over 5 minutes.
 - **No new kind of work.** Every task is one the game already has.
-- **Four questions for Julie** are in section 6.
+- **Julie's answers** are in section 6.
 
 Every time below is an estimate until the job is timed in Studio. Then the framework sets its pay and XP, as
 always.
@@ -94,8 +95,8 @@ Counted by a script on the game's own rules, with stand-ins for the 32 new jobs.
 | The Copper Spoon | blow the terrace's leaves; wash the van court and service yard | 150 s | none: new at Level 13 |
 
 - **This settles the overpaid leaf and washing jobs from Level 13 on.** Six Level 11 jobs pay for far more time
-  than they take. All six are inside these new ones, which are timed and priced fresh. What happens to them at
-  Levels 11 and 12 is still Julie's decision.
+  than they take. All six are inside these new ones, which are timed and priced fresh. At Levels 11 and 12 Julie
+  has cut their pay to their measured times ("cut the pay", 2026-12-24).
 - **The dock aprons are working truck ground,** so they use the work-area barrier, as Level 11's do.
 
 ### The rest (12)
@@ -142,24 +143,33 @@ lawns), the Academy's upstairs, warehouse and yard, and the dealers' yards and a
 |---|---|
 | 87 jobs at Level 13 | Right as a sum, but the seven newer customers weren't in it. With their nine it would be 96. |
 | The outside jobs "keep the leaves or the mowing" | Leaves alone are over in 10 to 30 seconds, well under the shortest job allowed, 70. So each outside job also takes the dock wash. |
-| Nothing about who gets the calls | Westbridge's 70% share of calls is written for Levels 11 and 12 only. Level 13 needs its own (question 1). |
-| Nothing about Maplewood | Fence Painting and Grounds Mowing drop out of the five-level window, which leaves four Maplewood jobs. **The Pro Paintbrush then has no job until Level 14's fences** (question 2). |
+| Nothing about who gets the calls | Westbridge's 70% share of calls is written for Levels 11 and 12 only. Level 13 gets its own: 85% (Julie). |
+| Nothing about Maplewood | Fence Painting and Grounds Mowing drop out of the five-level window, which leaves four Maplewood jobs. **The Pro Paintbrush then has no job until Level 14's fences,** unless Level 13 gets painting of its own (section 10). |
 | Nothing about jobs that are replaced twice | The game checks only one step up. The store sweep stops for Level 12's truck stop job; once that job stops too, the sweep would start ringing again. The rule has to follow the chain. A test blocks this today, so nothing is wrong at Levels 11 and 12. |
-| "Old saves kept safe" | A Level 12 player's extra XP is already being saved up. Without a rule, 4,000 of it lifts them to Level 13 the moment it opens (question 3). |
+| "Old saves kept safe" | A Level 12 player's extra XP is already being saved up, and 4,000 of it makes them Level 13 as soon as it opens. Julie wants no special rule (section 6). |
 | Ms. Tran and Mrs. Ingram | Julie has approved both and their portraits are uploaded, but neither is in the game's customer list yet. Their records go in with their first jobs. |
 
-## 6. Questions for Julie
+## 6. Julie's answers (2026-12-24)
 
-1. **How should calls split between Westbridge and Maplewood at Level 13?** Maplewood is down to four jobs.
-   I recommend 85% Westbridge. At today's 70%, the same Maplewood job would ring 8 times in 50 calls instead of 4
-   (section 7).
-2. **Should Fence Painting keep ringing at Level 13?** I recommend yes, for that one level, so the Pro Paintbrush
-   always has work and Maplewood repeats less. That makes 66 jobs. It would be an exception to the five-level
-   rule.
-3. **What happens to XP saved up at Level 12?** I recommend the rule Level 11 had: it counts toward the next
-   level, up to the full 4,000, and anything over that is set aside. A player with enough would start at
-   Level 13 with nothing toward Level 14.
-4. **Is this job list right?** It has one inside and one outside job a business.
+1. **The job list:** "yes".
+2. **Westbridge's share of the calls:** "yes 85%".
+3. **XP saved up at Level 12:** "i dont think anything should happen with the extra xp im hoping they do not fall
+   into that perdicament". So there's no special rule: nobody's XP is changed or set aside.
+4. **Fence Painting:** no yes or no. Julie asked about other painting instead (section 10).
+
+**What the game does with saved-up XP, with no rule.** The level is worked out from a player's total XP each time.
+So on the first join after Level 13 opens:
+
+| Saved past the start of Level 12 | What the player sees |
+|---|---|
+| under 4,000, for example 2,500 | still Level 12, with 2,500 of the 4,000 already done |
+| 4,000 or more, for example 5,000 | Level 13 straight away, and 1,000 already done toward Level 14 |
+| enough for Level 14 too | Level 13 until Level 14 opens, then Level 14 on their next join |
+
+- They get the usual new-level card once, when they're free, with everything Level 13 opens. All its jobs ring.
+- They don't have to earn Level 13. That is the only thing they miss.
+- 4,000 XP is about 25 Level 12 jobs.
+- Nothing has to be built for this.
 
 **If Julie wants fewer than 65:** Fresh Linen Delivery and Garment Collection are each one stop of a longer round
 the same customer already has. If both stopped at Level 13, it would be 63. I don't recommend it, because Julie
@@ -198,8 +208,8 @@ work starts I propose a plain name, the time each saves and its picture.
 
 | Who | What |
 |---|---|
-| Julie | the four questions above; the new items' pictures |
-| Gameplay | the level cap and the saved-XP rule; the rule for jobs replaced twice; the 32 jobs; Ms. Tran's and Mrs. Ingram's records; the cargo on the Road Bike; timing and pricing |
+| Julie | the painting jobs (section 10); the new items' pictures |
+| Gameplay | the level cap and the 85% share; the rule for jobs replaced twice; the 32 jobs; Ms. Tran's and Mrs. Ingram's records; the cargo on the Road Bike; timing and pricing |
 | World | ways in at the five dealers and the Academy where they have none; the records room's floor; Ms. Tran's lawn and path areas |
 | Transportation & Logistics | the barrier at the three new dock aprons and The Copper Spoon's van court; a fourth car for the Auto Spa's and Collision & Recovery's details, which have only 3; the Road Bike's speed and pictures |
 | Residential | the driveways and walks at houses 1 and 2, as built |
@@ -209,3 +219,57 @@ work starts I propose a plain name, the time each saves and its picture.
 **Order of work:** the six Level 11 businesses first, since they only join jobs that already exist. Then the four
 Level 12 businesses, the two houses and Town Hall; then the dealers and the Academy; then Ms. Tran's lawns. As at
 Level 12, an older job stops only in the same save as the one that replaces it.
+
+
+## 10. Painting jobs: a proposal for Julie (2026-12-24)
+
+Julie asked: "is there any painting we could add to level 12 or 13? paint the green bike lane on the roads? paint
+the handicap parking spaces (just a thought)".
+
+**Yes, both, at Level 13.** Level 12 is full at 64 and is being finished now. Both reuse Fence Painting's work on the
+ground instead of on pickets.
+
+| Job | Customer | Where | Size | Steps | Estimate | Pay and XP at that time |
+|---|---|---|---|---|---|---|
+| Bike Lane Painting: Commerce Way | Mrs. Bennett, Town Hall | the green lane west of the Service Road | 4 wide, about 150 long | roll the green; paint the white edge line | 120 s | $250, 185 |
+| Bike Lane Painting: Gateway Drive | Mrs. Bennett | the green lane in front of Town Hall | the same | the same | 120 s | $250, 185 |
+| Accessible Parking Painting: Sawyer Lumber | Mr. Sawyer | the store's two blue spaces | each 9 by 14 | roll the blue; paint the white wheelchair symbols; repaint the striped strips beside them | 75 s | $155, 130 |
+| Accessible Parking Painting: the Academy | Mrs. Ingram, T&L Academy | the two blue spaces by its entrance | each 9 by 15 | the same | 75 s | $155, 130 |
+
+The times are worked out from the pressure washer's measured pace. Each job is timed in Studio before it's priced.
+
+- **Why Mrs. Bennett:** the streets are the town's.
+- **Why these two car parks:** each has two spaces together. One space alone takes about 35 seconds, under the
+  shortest job allowed (70), and most other businesses have only one.
+- **It also evens things out:** Mr. Sawyer has three jobs at Level 13 and Mrs. Ingram has one.
+
+**How it looks.** The old paint shows worn, grey patches when the job starts. The roller covers them, and the finished
+paint is what's there today. Nothing in the town is rebuilt, and between jobs it all looks freshly painted.
+
+**The tool: a roller on a long pole.** The brush is made for pickets at chest height, so on the ground it would wave
+in the air. The roller is held out in front in both hands, like the pressure washer.
+- **Nothing new to buy.** Everyone gets the standard roller. A player who owns the **Pro Paintbrush** gets a wider
+  one with it, faster by the same amount as on a fence, so the $450 still counts.
+- Julie approves the roller's look before it's used.
+
+**Closing off the wet paint**
+- **Nothing drives by itself in Westbridge today.** The moving cars are Maplewood's. The only traffic is players:
+  bicycles now, and work vehicles from Levels 14 and 15.
+- **A bike lane:** cones along the white line, closing in at both ends, with a "Wet paint" sign at each end. Only the
+  painted stretch closes to bikes. Riders pass it in the road, which stays open, and people walk by on the sidewalk.
+- **The parking spaces:** cones and tape round the two spaces. The rest of the car park stays open.
+- **This needs a narrower version of today's closed work area.** Today's cones stand 3 studs inside the edge, and a
+  bike lane is only 4 wide. That's Transportation & Logistics' piece, and so is checking that delivery routes lead
+  round it.
+- World confirms that no driveway crosses either stretch and that no car is parked in the four spaces.
+
+**Is Fence Painting still needed at Level 13? No, if these go in.** The Pro Paintbrush then has work at Level 13,
+and at Level 14 it has the back fences. So no exception to the five-level rule is needed. The one cost is that
+Maplewood keeps four jobs, not five, so its busiest one rings 4 times in 50 calls, not 3.
+
+**The count:** all four make 69 jobs, against 65. One of each kind makes 67. I recommend all four, because the second
+of each kind takes little extra work.
+
+**Two questions for Julie**
+1. **Should Level 13 get these four painting jobs?** I recommend yes.
+2. **Is it all right that Fence Painting stops at Level 13 then?** I recommend yes.
