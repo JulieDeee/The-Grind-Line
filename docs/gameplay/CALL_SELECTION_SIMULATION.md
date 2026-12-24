@@ -576,3 +576,42 @@ This is a preview, not step 10's run, which comes on the commit that switches th
   nothing. They are left for Julie's decision with step 10's report, and the bars aren't moved to
   pass.
 - **The sample:** 200 sessions of 50 calls, 1,000 calls a profile.
+
+**Step 10's call check: Level 12 switched on, gameplay/level12-jobs b3e1283 (QA, 2026-12-24).**
+Gameplay says 9749061 rings the same jobs, so the check stands for it. There are three reports:
+[Level 11](call-sim/RESULTS_B3E1283_L11.md), [Level 12](call-sim/RESULTS_B3E1283_L12.md) and
+[Level 13](call-sim/RESULTS_B3E1283_L13.md). Each ran 1,000 calls a profile and 200 sessions of 50
+calls, without `--settled`, because the eight jobs and LEVEL_12_SETTLED are on in the code.
+- **Level 11: 18 of 18 pass.** The six pay cuts change no call.
+- **Level 12: 16 of 18 pass, with the same two near misses as the preview.** Gameplay and QA
+  recommend changing nothing for either, and the bars aren't moved:
+  - **R1:** the fewest calls of one job type was 8, WestParcelRound in P5, against 10.
+  - **R12:** the shared job type was Mr. Jensen at 30.0% (S1) and Mr. Ellis at 28.0% (S5), against
+    1 in 3. Every customer with a job of their own called in 96.5% of sessions or more.
+- **What can ring at Level 12:** 64 jobs, 6 in Maplewood and 58 in Westbridge. offersFor gives 82
+  offers, and QA's reasons agree with it.
+  - Store and Lounge Sweep and West Lot Cleanup show as outgrown.
+  - The six deliveries show as Level 13.
+  - **Each customer's jobs match the plan's table, customer for customer:** Becker 7, Bennett 5,
+    Chen 3, Dawson 5, Delgado 4, Hayes 8, Moretti 3, Ortiz 6, Parker 3, Sawyer 6, Vasquez 3, the
+    five car dealers 1 each, and Maplewood 6.
+  - **Deliveries:** 10 jobs, by Calls.isDelivery: nine in Westbridge, and Maplewood's Mixed Route.
+    They took 16% of P1's calls, under Julie's 30%. Car-Trunk Orders isn't a delivery; counted in,
+    the share would be about 17%.
+  - **Mowing and gardening:** mowing is on 5 jobs and gardening on 3, as the plan says.
+  - Not checked one by one: that every Pro tool with Level 12 work still has some. The ringing jobs
+    still use the mower, broom, trash bag, pressure washer, trowel, blower and squeegee.
+  - The eight new jobs rang 13 to 14 times each in P1.
+- **Level 13 (information, for Level 13's design):**
+  - The six deliveries ring again, 12 to 18 times each in P1. 68 jobs can ring, 4 in Maplewood and
+    64 in Westbridge, and the reasons agree.
+  - 12 of 18 pass. The rules were set for Levels 11 and 12, and Level 13 has no approved figures
+    yet:
+    - **R2, R5 and R6:** Maplewood keeps only Levels 8 to 10 in the six-level window, so
+      Westbridge gets 71% to 97% of calls, and Maplewood as little as 3% in P3 (no cargo);
+    - **R9:** it has nobody new to meet at Level 13;
+    - **R1:** the fewest calls of one job type was 9, against 10;
+    - **R12:** it fails on the shared type only.
+  - Julie decides the 70/30 split and the Maplewood floor with Level 13's list.
+- **A fix in the simulator:** a level with no new Westbridge customers made it stop with an error,
+  because it looked for the last introduction. It now skips that reading.
