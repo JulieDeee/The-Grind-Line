@@ -668,6 +668,29 @@ with one line: Level 12 passes, or what stops it.
 
 ## 8. Level 11's sign-off (step 8 of the order in force, 2026-12-24)
 
+**Changed (Executive Development, 2026-12-24): one QA round for both levels.** Julie said "go ahead
+and switch the level 12 jobs on so they can go through with the latest publish".
+- The round comes after Gameplay's Level 12 turn. Executive Development saves a safety copy before
+  that turn.
+- **Level 11's part (this section) is done first, in the same Play,** then section 7. So if Level 12
+  slips, what Julie would publish has already passed.
+- **The call check (7.1) runs before the Studio round,** on Gameplay's switch-on commit on
+  gameplay/level12-jobs.
+- **Six Level 11 jobs get lower pay** (Julie: "cut the pay"):
+
+  | Job | New pay |
+  |---|---|
+  | Mr. Sawyer's leaves | $65 |
+  | Produce Forecourt Wash | $125 |
+  | The travel center's Forecourt Wash | $95 |
+  | Westbridge Produce's leaves | $65 |
+  | Harvest Foods' leaves | $65 |
+  | Town Hall's leaves | $30 |
+
+  For each, the call card shows the new pay. The reward pays it, plus the 20% tip at 100%, and the
+  Wallet receives exactly that. These six are Julie's exceptions to the framework.
+- **The Dry Goods Run's tip doesn't change.**
+
 One Play, after steps 1 to 7 are in Studio:
 - Gameplay's washer and four fixes;
 - Department 12's turn;
