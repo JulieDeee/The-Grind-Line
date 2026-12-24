@@ -575,8 +575,9 @@ local LIST: { ItemDef } = {
 	-- Commercial ---------------------------------------------------------------------------------
 	-- (Julie 2026-12-24: "approve level 11 commercial pressure washer for $1200") The first Commercial
 	-- tool, sold by itself: the rest of the range isn't built, so the tier stays inactive. Pay and XP
-	-- stay the same, and the Pro stays on sale. Not on sale until Julie has seen its picture and QA
-	-- has passed it.
+	-- stay the same, and the Pro stays on sale. Julie approved its picture (2026-12-24, "Yes, approve
+	-- it"). If QA doesn't pass it at Level 11's sign-off, it's hidden again before the save:
+	-- unlisted = true, available = false.
 	{
 		id = "CommercialPressureWasher",
 		name = "Commercial Pressure Washer",
@@ -599,8 +600,7 @@ local LIST: { ItemDef } = {
 		model = "SurfaceCleanerCom",
 		preview = { "SurfaceCleanerCom", "WasherMachineCom" },
 		soldAlone = true,
-		unlisted = true, -- goes, with available = true, once Julie has approved its picture
-		available = false,
+		available = true,
 	},
 }
 
