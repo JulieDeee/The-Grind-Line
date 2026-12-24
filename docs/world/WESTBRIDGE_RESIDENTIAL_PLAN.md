@@ -472,8 +472,20 @@ stops the flowers drawing where they're too far away to notice, and the views ar
   193. With flowers at all three houses, about 428,000 triangles is expected there. No old ground shows
   between the lawns and the sidewalk at houses 1 to 3.
 - **`FrontLawn` in Studio:** 286 mowing marks at house 1, all on the lawn.
-- **House 2 is ready on disk** for its turn: in a dry run its beds have the same size,
-  marks and clear space as house 1's.
+- **Houses 2 and 3 have their beds in Studio (2026-12-24)**, with the spaced back beds and house 3's
+  lighter window boxes (pictures 79 to 81). 20 flowers each, the tall row by the porch; a player steps
+  onto every bed without jumping, and both walks to the porch are clear. 5,752 residential parts.
+- **Read with all three houses planted** (triangles / draw calls, flowers as they are now): house 1's beds
+  close up 144,229 / 53; house 2 from the crescent 267,841 / 111; house 3 153,538 / 110; the west side
+  349,730 / 174; across the crescent 465,906 / 151 from about 95 studs, 696,856 / 185 from about 200 and
+  751,246 / 196 from about 235; the district from the Loop 356,082 / 223. The 60 flowers are about 215,000
+  of the across-the-crescent views. **Houses 4 to 9 wait until far-away flowers cost less.**
+- **Gameplay's lighter far-away copies (gameplay/far-flowers 8bc53a2) save nothing:** the engine's
+  Performance version of these plants has the same triangles as the full one (465,138 either way from
+  about 95 studs). Hiding does work: 250,050 with none drawn.
+- **A bug for Gameplay before version 124:** in 2 Plays of 3 every planted bed, Maplewood's too, was drawn
+  with the old block flowers, because the beds are drawn without waiting for the realistic ones to load
+  (picture 82).
 - **House 2's pine:** its branches reach the ground within about 3 of the trunk. Only the trunk is solid,
   so a player can pass, but not walk under it.
 - **The rest of the planting** (Julie's yes, 2026-12-24): the cottages' window boxes take the lighter
