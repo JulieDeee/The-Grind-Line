@@ -1,15 +1,18 @@
 # Level 12's new jobs: the design (Gameplay, 2026-12-24)
 
 **Status: on paper only.** Nothing here is built, and Level 11 comes first. Julie approved the ten new
-jobs ("1. yes", 2026-12-24), then added gardening: "lets add some gardening to level 12 we could do a
-couple houses and we could push some level 12 jobs to 13". So this plan has **eight** new jobs for Level
-12, and the four outside cleaning jobs move to Level 13 (section 6).
+jobs ("1. yes", 2026-12-24), then added house work: "lets add some gardening to level 12 we could do a
+couple houses and we could push some level 12 jobs to 13", and "i think that it should be gardening and
+mowing if it is a level 12 job". So this plan has **eight** new jobs for Level 12, and the four outside
+cleaning jobs move to Level 13 (section 6).
 
 **The list in section 4 waits for Julie's yes.** No job already in the game moves before that.
 
 **In short**
-- Eight new jobs: four inside cleaning jobs, two house gardens, the truck stop and the car-trunk orders.
-- With 12 older jobs stepping aside, a Level 12 player has **60 jobs to choose from**.
+- Eight new jobs: four inside cleaning jobs, two houses' mowing and gardening, the truck stop and the
+  car-trunk orders.
+- With 12 older jobs stepping aside, a Level 12 player has **60 jobs to choose from**. Six of the 12 move
+  up to Level 13, all of them deliveries.
 - All eight use work the game already has. One needs a small addition: carrying one order at a time to
   several parked cars.
 - Every time and price below is an estimate. Each job is timed in Studio before it gets its price.
@@ -20,8 +23,8 @@ couple houses and we could push some level 12 jobs to 13". So this plan has **ei
 | Hall Sweep and Windows | Ms. Vasquez, Brightwater Linen | 105 s | $220, 165 XP |
 | Warehouse Sweep and Windows | Ms. Parker, Lakeside Event Rentals | 105 s | $220, 165 XP |
 | Kitchen Sweep and Windows | Ms. Moretti, The Copper Spoon | 120 s | $250, 185 XP |
-| House Garden, 1 Willow Crescent | proposed: Mrs. Chen | 75 s | $155, 130 XP |
-| House Garden, 2 Willow Crescent | proposed: Ms. Vasquez | 75 s | $155, 130 XP |
+| Yard Care, 1 Willow Crescent | proposed: Mrs. Chen | 180 s | $375, 265 XP |
+| Yard Care, 2 Willow Crescent | proposed: Ms. Vasquez | 150 s | $315, 225 XP |
 | Truck Stop Cleaning | Mr. Dawson, Travel Center | 120 s | $250, 185 XP |
 | Car-Trunk Orders | Mr. Ortiz, Westbridge Produce | 90 s | $190, 150 XP |
 
@@ -45,19 +48,31 @@ a spot for both steps. World already checked these floors and windows.
 - The places where deliveries put their boxes: The Copper Spoon's receiving room and Star Laundry's
   garment rail. A sweep never puts dust there, so both jobs can run at once.
 
-## 2. The two house gardens
+## 2. The two houses: mowing and gardening
 
-**The same four steps as Maplewood's gardens:** pull the weeds, rake the leaves, plant the flowers, water
-them. The Pro Gardening Kit works here too.
+**One job a house, with both tasks:** mow the lawn, then in the two front beds pull the weeds, rake the
+leaves, plant the flowers and water them. The steps are the ones Maplewood's jobs use.
 
-- **Where:** the two front beds at 1 and 2 Willow Crescent. Together a house's beds have 20 spots, about
-  one Maplewood garden.
+| | Lawn | Mowing | Gardening | Whole job |
+|---|---|---|---|---|
+| 1 Willow Crescent | about 1,900 square studs | 113 to 137 s | 40 to 50 s | about 180 s |
+| 2 Willow Crescent | about 1,500 square studs | 89 to 109 s | 40 to 50 s | about 150 s |
+
+- **The whole lot fits** in Julie's 5 minutes, so the plan is the front, both sides and the back garden,
+  whose gate stands open. If a house measures longer, or the back garden is awkward with a mower, the job
+  keeps to the front lawn.
+- **Where the figures come from:** the lawn's size from the houses' builder; mowing at 14 to 17 square
+  studs a second and a garden of this size at 40 to 50 s, both timed in Studio.
+- **The mower keeps off** the beds, porch, walk, driveway, trees and patio by itself: the game never puts a
+  mowing mark where something solid stands. To check in Studio: the low plants in the back bed, and the
+  strip of lawn behind the back fence, where no mark may land.
+- **The two tools:** each step brings its own tool, as the Travel Center's leaves-and-mowing job does today.
+  Both are in the free kit, so the call says "No gear". The Wide-Deck Mower and the Pro Gardening Kit each
+  speed up their own step.
 - **Between jobs the beds are in flower.** Gameplay has already written that code; it isn't in Studio yet.
 - **They open** once the new front beds are built and Julie has approved house 1's pictures.
-- **If one measures under 70 s,** the framework's shortest job, Julie chooses: a yes to a short job, or
-  one job that does both houses.
-- **Houses 3 to 9:** the job finds a house by its garden beds and address, so each one only needs a
-  customer.
+- **Houses 3 to 9:** the job finds a house by its lawn, beds and address, and works at any angle, so each
+  one only needs a customer.
 
 **Who calls (for Julie).** Nobody lives at these houses in the game yet. The proposal: Mrs. Chen lives at
 number 1 and Ms. Vasquez at number 2. That needs no new customers or portraits, and those two have the
@@ -130,7 +145,7 @@ there it has fewer pieces to pick up, so it's timed again when the cars go in.
 Today a Level 12 player can get **64 jobs**. Eight more makes 72. These **12** would step aside, which
 leaves **60**.
 
-**Four move up to Level 13.** They first open at Level 12 today, so nothing is lost.
+**Six deliveries move up to Level 13.** They first open at Level 12 today, so nothing is lost.
 
 | Job | Customer | Why, and what stays at Level 12 |
 |---|---|---|
@@ -138,29 +153,48 @@ leaves **60**.
 | Fresh Linen Delivery | Ms. Vasquez | a 60 s trip; her Linen Round stays, and it goes to Town Hall too |
 | Garment Collection | Mrs. Chen | her Laundry Collection stays, and it stops at Threads too |
 | Parcel Round | Mr. Hayes | his Shop Parcels and two longer parcel rounds stay |
+| Produce Round | Mr. Ortiz | his Market Restock stays, and he gets the trunk orders |
+| Hartwell Restock | Mr. Sawyer | his only delivery; his other six jobs stay |
 
-**Eight stay Level 11 jobs** and stop ringing at Level 12.
+**Six stay Level 11 jobs** and stop ringing at Level 12. Moving them up wouldn't help: each is very short,
+or its place is taken.
 
 | Job | Customer | Why, and what stays at Level 12 |
 |---|---|---|
 | Store and Lounge Sweep | Mr. Dawson | it's part of his new Truck Stop Cleaning |
+| West Lot Cleanup | Mr. Ortiz | the customers' cars for the trunk orders stand in that lot |
 | Office Windows | Mr. Hayes | 30 s, the shortest job in Westbridge; four longer window jobs stay and four new ones come |
 | Warehouse Front Windows | Mr. Ortiz | 60 s; as above |
 | Forecourt Leaf Clearing | Mr. Hayes | listed at 75 s, but clearing it took 9 s in Studio; five jobs with leaf blowing stay |
 | Forecourt Leaf Clearing | Mrs. Bennett | as above: 12 s in Studio |
-| West Lot Cleanup | Mr. Ortiz | the customers' cars for the trunk orders stand in that lot |
-| Car Park Wash: North Half | Mr. Sawyer | his Dock Apron Wash is the same length and stays |
-| Car Park Wash: South Half | Mr. Sawyer | as above |
 
 Office Windows and Warehouse Front Windows are two of the short jobs Julie approved "for now".
 
 **What this keeps, checked by a script:**
 - Every customer who can call at Level 12 today still can, and every Westbridge customer has at least
   three jobs. (The five car dealers keep their one detail each.)
-- No mowing or gardening job steps aside: three mowing jobs stay, and gardening goes from one job to three.
+- Deliveries go from 16 to 10.
+- No mowing or gardening job steps aside. Mowing goes from three jobs to five, and gardening from one to
+  three.
 - Every Pro tool that has work at Level 12 today still has some.
-- Deliveries go from 16 to 12.
 - Every Westbridge job at Level 12 is then listed at 70 s or longer.
+
+| Jobs at Level 12 | Today | With this plan |
+|---|---|---|
+| Mrs. Becker | 8 | 7 |
+| Mrs. Bennett | 5 | 4 |
+| Mrs. Chen | 2 | 3 |
+| Mr. Dawson | 5 | 5 |
+| Mr. Delgado | 4 | 4 |
+| Mr. Hayes | 9 | 6 |
+| Ms. Moretti | 2 | 3 |
+| Mr. Ortiz | 7 | 5 |
+| Ms. Parker | 2 | 3 |
+| Mr. Sawyer | 7 | 6 |
+| Ms. Vasquez | 2 | 3 |
+| The five car dealers | 5 | 5 |
+| Maplewood | 6 | 6 |
+| **Total** | **64** | **60** |
 
 **What the call simulator says** (QA's own, with stand-ins for the eight new jobs):
 - The full run on this 60-job list isn't finished yet. Its figures go here before anything is built.
@@ -169,15 +203,18 @@ Office Windows and Warehouse Front Windows are two of the short jobs Julie appro
 
 ## 5. Home jobs: how they find the homes
 
-Except for the two gardens, nothing goes live until Julie decides whether home jobs open at the houses
-first or when every home is built. The jobs find a home by its parts, never by a list of house numbers,
-so houses 4 to 9 can get their jobs as they're built.
+Except for the two houses in section 2, nothing goes live until Julie decides whether home jobs open at
+the houses first or when every home is built. The jobs find a home by its parts, never by a list of house
+numbers, so houses 4 to 9 can get their jobs as they're built.
+
+**One more task a level (Executive Development's proposal, not settled):** the driveway and front walk wash
+at Level 13, the back fence at 14, cleaning inside at 15.
 
 | Job | The parts it looks for | Ready? |
 |---|---|---|
 | any | a home's model under Westbridge with `HomeId` and `Address` | yes, on every home |
-| Garden care | `GardenBed` with its `Address` | yes |
-| Driveway wash | `Driveway` and `FrontWalk` | yes in the houses' builder |
+| Mowing and gardening | `Lawn`, and `GardenBed` with its `Address` | yes |
+| Driveway wash | `Driveway` and `FrontWalk`, the level part of both; the time follows each house's own size | yes in the houses' builder |
 | Fence painting | `Fence`, its 12 `Boards` panels as built | yes in the houses' builder. Julie, 2026-12-24: "do not rebuild the fence"; a paint sprayer upgrades the brush when this job opens |
 | House cleaning | `LivingArea`, and `Dusty` on each surface to dust | the living room's floor is marked in the houses' builder; the rest waits for furnished homes |
 
@@ -201,8 +238,10 @@ no code does it. Joining a run still pauses new calls, as today.
 - Never the east aisle, and never the Westbridge Loop: only the stalls.
 - If Ms. Parker's measures over 5 minutes, the staff yard comes out of it.
 
-**Also at Level 13:** the 15 dock and van-area jobs at these four businesses, and section 4's four. Level
-13 will need its own list of jobs that step aside. **Not built:** the 5 single bicycle deliveries.
+**The Level 13 count.** Today's game gives a Level 13 player 62 jobs. With this plan it's 64, the six
+deliveries included. The four outside jobs and the 15 dock and van-area jobs at these businesses make it
+**83**. So Level 13 needs its own list, about 23 jobs, to come near 60. **Not built:** the 5 single
+bicycle deliveries.
 
 ## 7. What it needs, and from whom
 
@@ -212,13 +251,13 @@ no code does it. Joining a run still pauses new calls, as today.
 | Executive Development | the four toilet paper holders and the plunger; whether the trunk orders count as deliveries |
 | World | a marked way in (`WorkEntrance`) at Star Laundry, Brightwater Linen, Lakeside and The Copper Spoon, so the guide leads through the door |
 | Transportation & Logistics | the five parked cars, backed in |
-| Residential | houses 1 and 2 with their new front beds |
+| Residential | houses 1 and 2 with their new front beds, and house 1's pictures for Julie |
 | Department 12 | the job pictures and the look of the new steps on the job card |
 | QA | the end-to-end run of each job, and the call rules at Level 12 |
 
 **Order of work, once Level 11 is saved:**
 1. the four inside jobs, which need no new parts except the ways in;
-2. the house gardens, once the beds are approved;
+2. the two houses, once the beds are approved;
 3. the truck stop;
 4. the trunk orders, after the cars are in;
 5. all eight timed in Studio and priced by the framework, and only then the list in section 4 switched on
