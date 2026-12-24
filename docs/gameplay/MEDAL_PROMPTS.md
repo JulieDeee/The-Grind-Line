@@ -382,7 +382,7 @@ A single premium award medal for a video game achievement, realistic 3D render. 
 
 ## Later levels (planned, not built)
 
-Julie, 2026-12-23: "what about level 40, 50 and 60 professional?" The names come from Julie's district list of the same day. Ironwood waits for her final yes.
+Julie, 2026-12-23: "what about level 40, 50 and 60 professional?" The names come from Julie's district list of the same day. Julie approved Ironwood on 2026-12-24.
 
 ### 41. Ironwood Professional
 
