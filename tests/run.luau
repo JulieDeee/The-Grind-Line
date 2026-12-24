@@ -14869,10 +14869,13 @@ end)
 
 -- Performance pass (2026-12-14) ----------------------------------------------------
 
-test("the route guide removes its attachment from the player", function()
+test("the route guide leaves nothing on the player, and has no solid line", function()
 	local nav = fs.readFile("src/client/Controllers/NavigationController.luau")
 	local clear = nav:match("local function clearGuide%(%)(.-)\nend") or ""
-	assert(clear:find("guide.a0:Destroy()", 1, true), "clearGuide destroys the attachment on the player")
+	-- (2026-12-24) there is no beam any more, so nothing of the guide's is on the player
+	assert(clear:find("guide.folder:Destroy()", 1, true), "clearGuide takes the whole guide away")
+	eq(nav:find('Instance.new("Beam")', 1, true), nil, "never a solid line")
+	eq(nav:find('Instance.new("Attachment")', 1, true), nil, "nothing left on the player")
 	assert(nav:find("REPLAN_TRAVELLED", 1, true), "the route is planned again after riding a long way")
 end)
 
@@ -20854,6 +20857,146 @@ test("phone: a call it was raised for puts it away again, whatever app it was le
 	eq(p.state.appId, "GrindLine")
 	eq(table.concat(p.sent, " "), "Accept")
 end)
+
+-- The guide's dots always lead the way (Julie, 2026-12-24: the solid yellow line) --------------
+do
+	local GuideRoute = require("../src/shared/Util/GuideRoute")
+	local function at(x, z)
+		return { x = x, y = 0, z = z }
+	end
+	-- a flat world: `where(x, z)` names the ground a place is on (nil: nobody can stand there). Two places
+	-- on the same ground have a route. A search that fails takes 2 s from the open ground and is short
+	-- from a shut-off place, as in Studio.
+	local function flatWorld(where)
+		local w = { time = 0, slow = 0, quick = 0, on = true }
+		w.path = function(a, b)
+			local from, to = where(a.x, a.z), where(b.x, b.z)
+			if from ~= nil and from == to then
+				w.time += 0.1
+				return GuideRoute.line(a, b)
+			end
+			if from == "open" then
+				w.time += 2
+				w.slow += 1
+			else
+				w.time += 0.01
+				w.quick += 1
+			end
+			return nil
+		end
+		w.stand = function(p)
+			return if where(p.x, p.z) then at(p.x, p.z) else nil
+		end
+		w.wanted = function()
+			return w.on
+		end
+		w.clock = function()
+			return w.time
+		end
+		return w
+	end
+	local function ends(plan, target)
+		local last = plan.points[#plan.points]
+		return math.abs(last.x - target.x) + math.abs(last.z - target.z) < 0.01
+	end
+	local function close(a, b)
+		return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+	end
+
+	test("guide: a route to the job is one search, and nothing changes", function()
+		local w = flatWorld(function()
+			return "open"
+		end)
+		local plan = GuideRoute.plan(w, at(0, 0), at(300, 0), nil)
+		eq(plan.whole, true)
+		eq(plan.via, nil)
+		eq(w.slow + w.quick, 0)
+	end)
+	test("guide: a job under a car (a detail) is led to beside the car, then on", function()
+		local w = flatWorld(function(x, z)
+			return if math.abs(x - 300) < 8 and math.abs(z) < 4 then nil else "open"
+		end)
+		local plan = GuideRoute.plan(w, at(0, 0), at(300, 0), nil)
+		eq(plan.whole, false)
+		eq(plan.straight, false)
+		eq(close(plan.via, at(300, 0)) <= 7.01, true, "right beside it")
+		eq(ends(plan, at(300, 0)), true, "and on to the job")
+		eq(w.slow, 1, "one slow search, the first")
+	end)
+	test("guide: a job in a shut-off room is led to the closest place outside it", function()
+		local function where(x, z)
+			local dx, dz = math.abs(x - 300), math.abs(z)
+			if dx < 10 and dz < 10 then
+				return "room"
+			end
+			return if dx < 11.5 and dz < 11.5 then nil else "open"
+		end
+		local w = flatWorld(where)
+		local plan = GuideRoute.plan(w, at(0, 0), at(300, 0), nil)
+		eq(plan.straight, false)
+		eq(where(plan.via.x, plan.via.z), "open")
+		eq(close(plan.via, at(300, 0)) <= 16.01, true, "just outside")
+		eq(ends(plan, at(300, 0)), true)
+		eq(w.slow, 1, "one slow search: the rest are asked from inside the room")
+		-- the next time for the same job: one search
+		local before = w.slow + w.quick
+		local again = GuideRoute.plan(w, at(100, 0), at(300, 0), plan.via)
+		eq(again.via, plan.via)
+		eq(w.slow + w.quick, before, "no failed search again")
+		-- inside at last: never led back out
+		local inside = GuideRoute.plan(w, at(306, 0), at(300, 0), plan.via)
+		eq(inside.whole, true)
+	end)
+	test("guide: a job whose streets aren't loaded yet is led part of the way", function()
+		local w = flatWorld(function(x)
+			return if x < 800 then "open" else nil
+		end)
+		local plan = GuideRoute.plan(w, at(0, 0), at(1000, 0), nil)
+		eq(plan.straight, false)
+		eq(plan.via.x < 800, true)
+		eq(plan.via.x >= 500, true, "at least halfway")
+	end)
+	test("guide: a player squeezed against a rack still gets the whole route", function()
+		local w = flatWorld(function(x, z)
+			return if math.abs(x) < 2 and math.abs(z) < 2 then nil else "open"
+		end)
+		local plan = GuideRoute.plan(w, at(0, 0), at(300, 0), nil)
+		eq(plan.whole, true)
+		eq(w.slow, 0)
+	end)
+	test("guide: with no route at all, dots straight toward the job, and few searches", function()
+		local w = flatWorld(function(x)
+			return if x < 100 then "open" else "far"
+		end)
+		local plan = GuideRoute.plan(w, at(0, 0), at(1000, 0), nil)
+		eq(plan.straight, true)
+		eq(#plan.points > 60, true, "enough dots for the trail")
+		eq(#plan.points <= GuideRoute.STRAIGHT_POINTS, true)
+		eq(w.slow <= 1 + GuideRoute.FAR_SEARCHES, true, `{w.slow} slow searches`)
+		eq(w.quick <= GuideRoute.NEAR_CHECKS, true)
+		-- the job ends while it's looking: it stops
+		w.on = false
+		eq(GuideRoute.plan(w, at(0, 0), at(1000, 0), nil), nil)
+	end)
+	test("guide: the places tried are closest first and never past halfway", function()
+		local places = GuideRoute.places(at(0, 0), at(300, 0))
+		eq(places[1].x, 296.5, "the player's side first")
+		local last = 0
+		for i, p in places do
+			local d = close(p, at(300, 0))
+			eq(d >= last - 0.01, true, `place {i} in order`)
+			eq(d <= 150.01, true)
+			last = d
+		end
+		eq(#GuideRoute.line(at(0, 0), at(0, 0)), 0)
+	end)
+	test("guide: always dots", function()
+		local nav = require("@lune/fs").readFile("src/client/Controllers/NavigationController.luau")
+		eq(nav:find("GuideRoute.plan(", 1, true) ~= nil, true)
+		eq(nav:find("beam", 1, true), nil, "no beam left")
+		eq(nav:find("(not routeStraight and offRoute > OFF_ROUTE)", 1, true) ~= nil, true, "no search storm")
+	end)
+end
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

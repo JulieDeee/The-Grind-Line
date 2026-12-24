@@ -1,6 +1,8 @@
 -- Guides the player to their accepted job (mockups/index.html section 9):
 --   * a dotted gold trail on the ground along the walking route (PathfindingService), redrawn as
---     the player moves, with a straight beam as a fallback when no route is found;
+--     the player moves. Where no route reaches the job, the dots go to the closest place that can be
+--     walked to, then straight on to it (Util/GuideRoute): always dots, never a solid line (Julie,
+--     2026-12-24);
 --   * a gold pin over the job site with the customer's name and the distance, and a ring on the
 --     ground where the job is.
 -- Everything here is local to this player. The server decides when they have arrived.
@@ -23,6 +25,7 @@ local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local GuideRoute = require(ReplicatedStorage.Shared.Util.GuideRoute)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local player = Players.LocalPlayer
@@ -33,9 +36,8 @@ local NavigationController = {}
 local DOT_SPACING = 3 -- studs between trail dots
 local MAX_DOTS = 70 -- trail shown at most this far ahead (~210 studs)
 local REPATH_SECONDS = 0.6 -- how often to check whether the route needs redrawing
-local REPATH_MOVED = 5 -- with no route: try again once the player has moved this far
+local REPATH_MOVED = 25 -- with no walking route at all: look again once the player has moved this far
 local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
-local NUDGE = 3.5 -- studs: when no route is found, how far out the start and end are tried again
 local PIN_HEIGHT = 9
 local LABEL_FADE = 8 -- (Level 11 fix 7) how fast the pin's label fades out over the HUD, and back
 local TAG_TEXT = 15 -- the pin label's text size at the HUD's full scale (shrinks with it on phones)
@@ -78,6 +80,8 @@ local guide: { [string]: any }? = nil -- the trail, pin and ring while heading t
 local route: { Vector3 } = {}
 local routeFrom: Vector3? = nil
 local routeStart = 1 -- first route point still ahead of the player
+local routeVia: any = nil -- the place near the job the route walks to, when the job itself can't be
+local routeStraight = false -- no walking route at all: the dots point straight at the job
 local offRoute = 0 -- how far the player is from the nearest trail point
 
 local function rootPart(): BasePart?
@@ -108,13 +112,12 @@ end
 local function clearGuide()
 	if guide then
 		guide.folder:Destroy()
-		-- (2026-12-14) the beam's player end lives on the character, outside the folder: one was
-		-- left behind on every new guide
-		guide.a0:Destroy()
 		guide = nil
 	end
 	route = {}
 	routeFrom = nil
+	routeVia = nil
+	routeStraight = false
 end
 
 local doorPassed: string? = nil -- the job (its call id) whose unit door the player has reached
@@ -300,25 +303,6 @@ local function buildGuide(info: JobInfo)
 		dots[i] = d
 	end
 
-	-- Fallback: a straight beam from the player to the site when no walking route is found
-	local endPart =
-		localPart(folder, "BeamEnd", Vector3.one, CFrame.new(target + Vector3.new(0, 1, 0)), C.Gold)
-	endPart.Transparency = 1
-	local a1 = Instance.new("Attachment")
-	a1.Parent = endPart
-	local a0 = Instance.new("Attachment")
-	a0.Name = "JobGuideAttachment"
-	local beam = Instance.new("Beam")
-	beam.Attachment0 = a0
-	beam.Attachment1 = a1
-	beam.Color = ColorSequence.new(C.Gold)
-	beam.Width0, beam.Width1 = 0.5, 0.5
-	beam.FaceCamera = true
-	beam.Transparency = NumberSequence.new(0.35)
-	beam.LightInfluence = 0
-	beam.Enabled = false
-	beam.Parent = endPart
-
 	folder.Parent = Workspace
 	guide = {
 		folder = folder,
@@ -328,8 +312,6 @@ local function buildGuide(info: JobInfo)
 		labelFade = 0, -- 0 shown, 1 faded out (fix 7)
 		dots = dots,
 		at = {}, -- where each shown dot is (nil: hidden)
-		beam = beam,
-		a0 = a0,
 		highlight = highlight,
 	}
 end
@@ -376,59 +358,73 @@ local function computeRoute(from: Vector3, target: Vector3)
 		-- person walks, not a straight line through the flower beds and past tree trunks.
 		Costs = PATH_COSTS,
 	})
-	local function tryPath(a: Vector3, b: Vector3): boolean
-		local ok = pcall(function()
-			path:ComputeAsync(a, b)
-		end)
-		return ok and path.Status == Enum.PathStatus.Success
-	end
-	-- A start or end squeezed against something (a shop counter, a rack, a step) can leave the
-	-- search with no way in or out, and the guide used to fall back to the straight line. Before
-	-- that, try again a few studs out from each (2026-12-12: deliveries showed the line on phones).
-	local found = tryPath(from, target)
-	if not found then
-		local toward = Vector3.new(from.X - target.X, 0, from.Z - target.Z)
-		local away = if toward.Magnitude > 0.1 then toward.Unit else Vector3.xAxis
-		local side = Vector3.new(-away.Z, 0, away.X)
-		for _, pair in
-			{
-				{ from, target + away * NUDGE },
-				{ from - away * NUDGE, target },
-				{ from + side * NUDGE, target + away * NUDGE },
-				{ from - side * NUDGE, target - side * NUDGE },
-			}
-		do
-			if not guide or not job then
-				return
-			end
-			found = tryPath(pair[1], pair[2])
-			if found then
-				break
-			end
+	local mine = guide
+	local ignore: { Instance } = { mine and mine.folder }
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
 		end
 	end
-	if not guide or not job then
+	local overlap = OverlapParams.new()
+	overlap.FilterType = Enum.RaycastFilterType.Exclude
+	overlap.FilterDescendantsInstances = ignore
+	overlap.RespectCanCollide = true
+	overlap.MaxParts = 1
+	local down = RaycastParams.new()
+	down.FilterType = Enum.RaycastFilterType.Exclude
+	down.FilterDescendantsInstances = ignore
+	down.RespectCanCollide = true
+
+	local world: GuideRoute.World = {
+		path = function(a, b)
+			local ok = pcall(function()
+				path:ComputeAsync(Vector3.new(a.x, a.y, a.z), Vector3.new(b.x, b.y, b.z))
+			end)
+			if not ok or path.Status ~= Enum.PathStatus.Success then
+				return nil
+			end
+			local points = {}
+			for i, waypoint in path:GetWaypoints() do
+				if i > 1 then -- the first waypoint is where the search began
+					local p = waypoint.Position
+					table.insert(points, { x = p.X, y = p.Y, z = p.Z })
+				end
+			end
+			return points
+		end,
+		stand = function(at)
+			local hit = Workspace:Raycast(Vector3.new(at.x, at.y + 3, at.z), Vector3.new(0, -9, 0), down)
+			if not hit then
+				return nil
+			end
+			-- room for a person above the ground (a step or a kerb is fine)
+			local body = CFrame.new(hit.Position + Vector3.new(0, 3.2, 0))
+			if #Workspace:GetPartBoundsInBox(body, Vector3.new(3, 3.6, 3), overlap) > 0 then
+				return nil
+			end
+			return { x = hit.Position.X, y = hit.Position.Y + 1, z = hit.Position.Z }
+		end,
+		wanted = function()
+			return guide ~= nil and guide == mine and job ~= nil
+		end,
+		clock = os.clock,
+	}
+	local plan = GuideRoute.plan(
+		world,
+		{ x = from.X, y = from.Y, z = from.Z },
+		{ x = target.X, y = target.Y, z = target.Z },
+		routeVia
+	)
+	if not plan or not guide or guide ~= mine or not job then
 		return
 	end
 	routeFrom = from
 	routeStart = 1
-	if found then
-		route = {}
-		local ignore: { Instance } = { guide.folder }
-		for _, other in Players:GetPlayers() do
-			if other.Character then
-				table.insert(ignore, other.Character)
-			end
-		end
-		for i, waypoint in path:GetWaypoints() do
-			if i > 1 then -- the first waypoint is where the player stands
-				table.insert(route, onGround(waypoint.Position, ignore))
-			end
-		end
-		guide.beam.Enabled = false
-	else
-		route = {}
-		guide.beam.Enabled = true
+	routeVia = plan.via
+	routeStraight = plan.straight
+	route = {}
+	for _, p in plan.points do
+		table.insert(route, onGround(Vector3.new(p.x, p.y, p.z), ignore))
 	end
 end
 
@@ -643,11 +639,6 @@ local function update(dt: number)
 	local pulse = 10 + math.sin(t * 3) * 0.8
 	g.ring.Size = Vector3.new(0.2, pulse, pulse)
 
-	-- Fallback beam follows the player
-	if g.a0.Parent ~= root then
-		g.a0.Parent = root
-	end
-
 	-- Skip route points the player has already passed, then lay the dots on the rest. The dots
 	-- shimmer in a wave that runs toward the job.
 	local best, bestDist = routeStart, math.huge
@@ -685,6 +676,10 @@ function NavigationController.Start()
 	-- (2026-12-14) Also every 150 studs along the way: on a phone that has let far streets go, the
 	-- route is planned through what's loaded, and the streets ahead load as the player goes.
 	local REPLAN_TRAVELLED = 150
+	-- A route that ends well short of the job (its streets weren't loaded) is planned afresh each time,
+	-- and once on getting to its end.
+	local VIA_FAR, VIA_REACHED = 20, 10
+	local viaTried: any = nil
 	-- And at once when a work area closes or opens (WorkBarrierService): a trail drawn before would
 	-- lead a rider into the barrier.
 	local areasChanged = false
@@ -704,15 +699,29 @@ function NavigationController.Start()
 			if guide and current and (current.phase == "Travel" or current.leading == true) and root then
 				local pos = root.Position
 				local moved = if routeFrom then (pos - routeFrom).Magnitude else math.huge
+				local via = routeVia
+				local short = via ~= nil
+					and Vector3.new(via.x - current.target.X, 0, via.z - current.target.Z).Magnitude
+						> VIA_FAR
+				local atVia = short
+					and viaTried ~= via
+					and Vector3.new(via.x - pos.X, 0, via.z - pos.Z).Magnitude < VIA_REACHED
 				if
 					areasChanged
+					or atVia
 					or routeFrom == nil
-					or (#route == 0 and moved > REPATH_MOVED)
-					or offRoute > OFF_ROUTE
+					or (routeStraight and moved > REPATH_MOVED)
+					or (not routeStraight and offRoute > OFF_ROUTE)
 					or moved > REPLAN_TRAVELLED
 				then
+					if areasChanged or short then
+						routeVia = nil -- the way in may have opened, closed or loaded: look afresh
+					end
 					areasChanged = false
 					computeRoute(pos, current.target)
+					if atVia then
+						viaTried = routeVia -- (the same end again: not every time round)
+					end
 				end
 			end
 		end
