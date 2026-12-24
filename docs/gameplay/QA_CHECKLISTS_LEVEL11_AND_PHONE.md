@@ -690,6 +690,14 @@ and switch the level 12 jobs on so they can go through with the latest publish".
   For each, the call card shows the new pay. The reward pays it, plus the 20% tip at 100%, and the
   Wallet receives exactly that. These six are Julie's exceptions to the framework.
 - **The Dry Goods Run's tip doesn't change.**
+- **The garden beds' flowers, at the start of every Play in the round:**
+  - Look at a planted bed in Maplewood and at Willow Crescent houses 1 to 3.
+  - Each must show the realistic flowers, never the old block ones.
+  - Residential saw block flowers in every planted bed, Maplewood's included, in 2 of 3 Plays
+    (captures/residential-12ac/82-BUG-block-flowers-house-2.jpg). Gameplay fixes it in its Level 12
+    turn.
+  - The report counts the Plays that were right, out of all the Plays run. Restarting a Play to get a
+    good one doesn't count.
 
 One Play, after steps 1 to 7 are in Studio:
 - Gameplay's washer and four fixes;
