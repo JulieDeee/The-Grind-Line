@@ -21491,6 +21491,11 @@ test("trunk orders: five cars, each its own color, backed into the stalls with t
 	eq(colors.red ~= colors.green, true, "red and green, easily mixed up, are different kinds of car")
 	eq(colors.silver or colors.burgundy, nil, "nor silver beside white, nor burgundy beside red")
 	eq(src:find("at + V(-1, 0, 0)", 1, true) ~= nil, true, "nose to the Loop, trunk to the walkway")
+	-- (Julie, 2026-12-24) today's cars, not the new library ones, which aren't approved
+	local from = src:find("function Produce.customerCars()", 1, true) :: number
+	local section = src:sub(from, src:find("CustomerCars: 5 in the west lot", from, true))
+	eq(section:find('ReplicatedStorage"):FindFirstChild("Vehicles")', 1, true) ~= nil, true, "today's cars")
+	eq(section:find("GrindLineAssets", 1, true), nil, "none of the new ones")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -447,6 +447,9 @@ function SL.shell()
 	onFace(en, sf, "DoorFrame", ENTRY[1], ENTRY[2], 8.65, 9.0, -0.65, -0.3, COBALT)
 	onFace(en, sf, "DoorMeet", (ENTRY[1] + ENTRY[2]) / 2 - 0.1, (ENTRY[1] + ENTRY[2]) / 2 + 0.1, FLOOR, 8.65, -0.62, -0.38, { color = COBALT.color, finish = COBALT.finish, collide = false })
 	for _, x in { -254.3, -252.7 } do onFace(en, sf, "Pull", x - 0.06, x + 0.06, 3.6, 6.2, 0, 0.25, { color = STEEL.color, finish = STEEL.finish, collide = false }) end
+	-- (Level 12, 2026-12-24) the inside cleaning job's way in, agreed with Gameplay: the front doors, facing
+	-- out south (the WorkEntrance tag the route guide leads to first; an empty model, nothing visible)
+	WB.workEntrance(en, V((ENTRY[1] + ENTRY[2]) / 2, FLOOR, B.z1 - 0.5), V(0, 0, 1), "Star Laundry", "front doors")
 	WB.rect(en, "Canopy", -259.4, B.z1, -249.6, B.z1 + 6.4, 9.7, 10.3, COBALT)
 	WB.rect(en, "Soffit", -259.2, B.z1, -249.8, B.z1 + 6.2, 9.62, 9.7, WHITE)
 	for _, x in { -258.9, -250.1 } do WB.rect(en, "CanopyPost", x - 0.2, B.z1 + 5.6, x + 0.2, B.z1 + 6.0, FLOOR, 9.7, COBALT) end

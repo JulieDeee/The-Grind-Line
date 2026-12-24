@@ -505,6 +505,9 @@ function LN.shell()
 	for _, z in { dz0 - 2.0, dz1 } do
 		WB.rect(cw, "DoorLeaf", B.x1 - 1.0, z, B.x1 - 0.85, z + 2.0, FLOOR, 9.0, { color = GLASS.color, finish = GLASS.finish, transparency = 0.55, collide = false })
 	end
+	-- (Level 12, 2026-12-24) the inside cleaning job's way in, agreed with Gameplay: the curtain wall's doors,
+	-- facing out east onto the plaza (the WorkEntrance tag the route guide leads to; nothing visible)
+	WB.workEntrance(cw, V(B.x1 - 0.5, FLOOR, (dz0 + dz1) / 2), V(1, 0, 0), "Brightwater Linen", "front doors")
 	-- the entrance canopy: a thin white slab with a timber soffit and a teal edge, on tie rods
 	local cn = WB.model(m, "Canopy")
 	WB.rect(cn, "Canopy", B.x1, -611, B.x1 + 8, -595, 9.7, 10.3, SMOOTH)

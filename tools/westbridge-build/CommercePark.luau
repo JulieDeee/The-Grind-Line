@@ -460,7 +460,10 @@ function CP.parking()
 	local west = WB.model(m, "West")
 	for k, p in PLOTS do
 		WB.rect(west, "Lot", LOOP_W[2], p[1], -556, p[2], 0, Y, L.asphalt)
-		stalls(west, LOOP_W[2] + 1, -557, p[1], p[2], 1, ACCESSIBLE_W[k])
+		-- (Level 12, 2026-12-24, agreed with Transportation & Logistics) the lines 15.8 long (they were
+		-- 14), the library cars' length, from just off the Loop's edge to just short of the kerb; the
+		-- symbol stays at the stall's middle (x -564)
+		stalls(west, LOOP_W[2] + 0.1, -556.1, p[1], p[2], 1, ACCESSIBLE_W[k])
 		accessibleSign(west, -555.7, (ACCESSIBLE_W[k] or p[2]) - 4.5)
 	end
 	WB.rect(west, "Walkway", -556, PLOTS[3][1], -552, PLOTS[1][2], 0, 0.8, L.walk)

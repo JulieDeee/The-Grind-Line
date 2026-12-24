@@ -470,9 +470,14 @@ On the iPhone 7 and the iPhone 17 Pro, upright and sideways:
 
 ## 7. Level 12's sign-off (on paper, 2026-12-24)
 
-Executive Development asked for this so Level 12 can be finished. **It runs after Level 12 is timed
-and priced in Studio, and never before Executive Development's version 124 save.** Level 11's
-sign-off Play comes first. The jobs and the settled list are in LEVEL_12_COMBINED_JOBS_PLAN.md.
+Executive Development asked for this so Level 12 can be finished. **Levels 11 and 12 go out in one
+publish** (Julie, 2026-12-24: "you can upload level 12 jobs with level 11 finishing touches"). The
+order in force is at the top of "Next save":
+- QA's Level 11 sign-off (section 8) comes first;
+- then Executive Development's unpublished safety copy;
+- then Gameplay's step 9: the eight jobs, timed and priced, with the settled 64;
+- **then this sign-off (step 10);**
+- then the final save, and Julie publishes once. The jobs and the settled list are in LEVEL_12_COMBINED_JOBS_PLAN.md.
 Section 0 applies in full: the code checks, the Studio check before the Play, one Play with nothing
 saved, realistic conditions and the reward rule.
 
@@ -486,8 +491,11 @@ saved, realistic conditions and the reward rule.
   - Executive Development's four toilet paper holders and the plunger;
   - Residential's beds and `FrontLawn` at houses 1 and 2;
   - Department 12's job pictures and job-card steps.
-- **If one job isn't ready,** the job it replaces must still ring (the plan's rule). The report
-  names that job "not reached", and Level 12 doesn't pass without it.
+- **The rule in force:** a Level 12 job rings only once it passes. A job that isn't ready, or
+  fails, stays switched off, and the job it replaces isn't retired: Store and Lounge Sweep for the
+  truck stop, West Lot Cleanup for the trunk orders. The six deliveries move to Level 13 only with
+  the settled list. QA checks the switched-off job never rings and its older job still does, and the
+  report names it "not reached" or "failed".
 
 ### 7.1 In code, on the commit
 
@@ -578,6 +586,8 @@ Copper Spoon):
 - **The signs:** the "Out of order" and "Wet floor" signs show only during the job and are gone
   afterwards. So are the stink cloud and the plunger, if Julie says yes to them.
 - **The largest body** fits in the narrower stalls, and no door shuts a player in.
+- The four toilet paper holders stand where the plan puts them (Executive Development's turn), and
+  nothing new blocks a stall door or the sink.
 
 **Car-Trunk Orders (Mr. Ortiz):**
 - Five orders: counter, car, counter, and so on. The box is in the player's hands only on the way
@@ -585,6 +595,22 @@ Copper Spoon):
 - **The card** names the order and the car's colour ("Order 2 of 5 · Load it into the blue
   sedan"), and every colour can be told apart on both phones.
 - Each car can be reached from the walkway without standing in the Westbridge Loop.
+- **The cars** (Transportation & Logistics, main 0dfa031): today's sedan and SUV, not the new
+  library ones (Julie's choice). The card's colours must match the cars. From the south:
+  - blue sedan at z -469.5;
+  - green SUV at -478.5;
+  - white sedan at -487.5;
+  - black SUV at -496.5;
+  - red sedan at -505.5.
+  - Each car has its nose to the Loop and its trunk to the walkway.
+- **The fit:** the sedan is 15.65 long and the SUV 15.87, in a lot 16 deep (x -572 to -556). So the
+  SUVs clear the Loop's edge and the walkway's kerb by only about 0.07 at each end.
+  - Every wheel is on the ground.
+  - Nothing sits over the Loop or the kerb.
+  - The 4-wide walkway stays clear.
+  - World's lines are 15.8 (856ab0e).
+  - Transportation & Logistics checks these first, in its own turn.
+- Each car's `LoadAt` and `TrunkAt` are at its trunk, and the guide leads along the walkway.
 - The box fades at the back of the car. A wrong car doesn't take it.
 - Not counted as a delivery: Gameplay's flag reads the way Executive Development settled it.
 
@@ -639,3 +665,57 @@ On load:
 
 **The report** goes in PRE_SAVE_PASS_NEXT.md, one row per item: pass, fail or not reached. It ends
 with one line: Level 12 passes, or what stops it.
+
+## 8. Level 11's sign-off (step 8 of the order in force, 2026-12-24)
+
+One Play, after steps 1 to 7 are in Studio:
+- Gameplay's washer and four fixes;
+- Department 12's turn;
+- Transportation & Logistics' guide;
+- Residential's beds;
+- World's lamps, ways in and lines;
+- the five cars, if Julie has said yes to them;
+- Executive Development's corner and paper holders.
+
+Section 0 applies. Executive Development then saves the unpublished safety copy. Each item below is
+reported as pass, fail or not reached.
+
+1. **The three jobs not finished in section 18,** each from start to finish, with the reward and the
+   Wallet rows:
+   - Spa Windows;
+   - the portico wash: two panes, $155, about 75 s;
+   - Town Hall Documents: all four hand-overs.
+2. **Gameplay's four fixes (main 1db44e6):**
+   - **the Pro Litter Picker** on the two warehouse sweeps, House Cleaning and Home Cleaning;
+   - **Produce Forecourt Wash** with no wait at "Finishing up…", and a sample of the other lowered
+     minimum times. Each reward is read against its minSeconds;
+   - **the Dry Goods Run's delivery card:** the step first, then the full-tip line and the
+     smaller-tip line;
+   - **one setting per tool:**
+     - an old save with by-job choices, made in the Play as in 7.4, keeps its tools with one
+       setting each;
+     - a lesser tool bought after a better one doesn't take its place.
+3. **The guide's dots (main a4bd829):**
+   - no solid line on any Level 11 delivery, pickup or job site;
+   - T&L's list, plus QA's own sample, always including Hartwell Hardware, Motor Row Parcel Round
+     and Exterior Detail.
+4. **The Commercial Pressure Washer, if it's in:**
+   - buying it with test cash;
+   - one wash;
+   - the time it saves against the free tool;
+   - it's off sale and out of Shopping until Julie approves its picture (available = false, unlisted
+     = true).
+5. **The moved furniture spots (main bb985c5):**
+   - Residential's furnish script, with its new stand-in boxes:
+     - the townhome WC toilet at 10.7, 20.1, 14.1, 22.1;
+     - flat A2's chest at 1, 20.4, 3, 24.0.
+   - The widest body with its kit and the rake reaches townhome 1's WC basin and A2's wardrobe 1.
+   - It also gets through the 2.8 between the chest's end and the bed's foot corner.
+6. **The landing camera:**
+   - on a phone emulator at default zoom, as near 60 fps as Studio allows;
+   - block A's half-landing and house 1's stair.
+   - The report gives the frame rate it was read at.
+
+**Not covered:** two players at once.
+
+The report ends with one line: Level 11 passes, or what stops it.

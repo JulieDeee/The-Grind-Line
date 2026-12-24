@@ -450,7 +450,10 @@ to 3 with the bigger rooms.
 
 "yes we can make them like maplewood". Every house gets two raised, stone-edged beds of soil against
 its porch, one each side of the steps, in place of the round front patches (`SH.BEDS`; Maplewood's
-are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the others change.
+are `Lot.Beds` in src/kit/Lot.luau). House 1 came
+first, with pictures; **Julie approved its beds for all nine houses on 2026-12-24.** Houses 2 and 3
+get theirs next, and houses 4 to 9 are built with them. Before 4 to 9 go in, Gameplay Development
+stops the flowers drawing where they're too far away to notice, and the views are measured again.
 - **Size:** 9.8 and 10.6 wide, 4 deep, soil 0.85 high, sandstone edging 0.55 wide and 1.1 high. The
   front walk keeps 1.05 clear of the stone, and the front of each bed is open to the lawn.
 - **The flowers are the garden job's own**, drawn by JobService's `plantGardens`, so none are placed.
@@ -469,6 +472,8 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   193. With flowers at all three houses, about 428,000 triangles is expected there. No old ground shows
   between the lawns and the sidewalk at houses 1 to 3.
 - **`FrontLawn` in Studio:** 286 mowing marks at house 1, all on the lawn.
+- **House 2 is ready on disk** for its turn: in a dry run its beds have the same size,
+  marks and clear space as house 1's.
 - **House 2's pine:** its branches reach the ground within about 3 of the trunk. Only the trunk is solid,
   so a player can pass, but not walk under it.
 - **The rest of the planting** (Julie's yes, 2026-12-24): the cottages' window boxes take the lighter
@@ -501,11 +506,15 @@ R-QA2 and R-QA4 passed: five body sizes, both phones' controls, and townhome 1 a
 (docs/gameplay/RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md, section 3). No wall or stair changes
 come from them. What's left from QA's points:
 
-- **Two furniture spots to move, proposed to Interior Design:**
+- **Furniture spots moved, agreed with Interior Design** (its standard has them, bb985c5; still to be walked
+  by QA with the widest body):
   - townhome WC: the toilet 0.8 towards the stair's spine, to lx 10.7–14.1 × lz 20.1–22.1. The way to the
     basin goes from 1.4 to 2.2 wide (the widest body is 1.9);
   - flat A2: the chest of drawers to lx 1–3 × lz 20.4–24.0, up to the side window. That leaves 2.4 in
-    front of wardrobe 1, where there was 0.4.
+    front of wardrobe 1, where there was 0.4. The way in beside the bed is 2.8 at its narrowest. All five
+    of block A's flats take it;
+  - block B's flat: the same chest at lx 1–3 × lz 22.4–26.0, with 2.4 in front of the wardrobe and 4
+    beside the bed.
 - **The camera** jumps in and back out a few times on block A's half-landing and house 1's stair, mostly
   fully zoomed out. Nothing is built for it; to look at again on a phone.
 - **The townhomes' planting is over 30,000 triangles a lot, for Julie to decide:** 60,270 at a row's end
