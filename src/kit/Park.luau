@@ -439,20 +439,18 @@ local function furnishings(m: Instance)
 		noGrass(pads, p.X - 3.4, p.Z - 3.4, p.X + 3.4, p.Z + 3.4)
 		bench(stuff, p, p - n, PATH_TOP)
 	end
-	-- lamps: the promenade, around the plaza, the loop, the gazebo and the side path
-	for _, z in { -42, -76 } do
-		lamp(stuff, V(C.X - 6.2, 0, z))
-		lamp(stuff, V(C.X + 6.2, 0, z))
-	end
-	for i = 0, 3 do
-		local a = math.rad(i * 90 + 22)
+	-- lamps (fewer, Julie 2026-12-24; docs/world/STREET_LAMPS_PLAN.md section 1): the entrance pair at
+	-- the promenade's start and its east lamp halfway, two of the plaza's four (22 and 202 degrees, by
+	-- the cross paths), the gazebo's west lamp and the side path's. The loop's two, the gazebo's east
+	-- lamp and the other two promenade and plaza lamps were taken out.
+	lamp(stuff, V(C.X - 6.2, 0, -42))
+	lamp(stuff, V(C.X + 6.2, 0, -42))
+	lamp(stuff, V(C.X + 6.2, 0, -76))
+	for _, deg in { 22, 202 } do
+		local a = math.rad(deg)
 		lamp(stuff, C + V(math.cos(a), 0, math.sin(a)) * (PLAZA_R + 2))
 	end
-	for _, deg in { 100, 280 } do
-		lamp(stuff, (loopAt(math.rad(deg), 4)))
-	end
 	lamp(stuff, GAZEBO + V(-6.5, 0, 9.5))
-	lamp(stuff, GAZEBO + V(6.5, 0, 9.5))
 	lamp(stuff, V(-106.6, 0, -46))
 end
 

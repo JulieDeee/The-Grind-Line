@@ -21971,6 +21971,65 @@ do
 		eq(#GuideRoute.fill({ at(0, 0), at(3, 0), at(6, 0) }), 3, "nothing added to a good one")
 		eq(#GuideRoute.fill({}), 0)
 	end)
+
+	test("the guide goes round parked cars where the search left a stretch out", function()
+		-- a row of cars between x 10 and 50, z -1 to 10: the usual search gives only its two ends
+		local tight = 0
+		local w: any = {
+			path = function(a, b, narrow)
+				if narrow then
+					tight += 1
+					local out = GuideRoute.line(a, at(10, -4))
+					for _, stretch in { GuideRoute.line(at(10, -4), at(50, -4)), GuideRoute.line(at(50, -4), b) } do
+						table.move(stretch, 1, #stretch, #out + 1, out)
+					end
+					return out
+				end
+				return { at(3, 0), at(6, 0), at(54, 0), b }
+			end,
+			stand = function(p)
+				return p
+			end,
+			clear = function()
+				return true
+			end,
+			wanted = function()
+				return true
+			end,
+		}
+		local plan = GuideRoute.plan(w, at(0, 0), at(57, 0), nil)
+		eq(plan.whole, true)
+		eq(tight, 1, "one short search, for the stretch left out")
+		for i, p in plan.points do
+			eq(p.x > 12 and p.x < 48 and p.z > -1, false, "no dot on a car")
+			if i > 1 then
+				local last = plan.points[i - 1]
+				eq(math.sqrt((p.x - last.x) ^ 2 + (p.z - last.z) ^ 2) <= GuideRoute.HOLE, true, "no hole")
+			end
+		end
+		-- a stretch the tight search can't walk, or only by a long way round, is joined straight
+		w.path = function(_, b, narrow)
+			return if narrow then { at(30, 300), b } else { at(3, 0), at(30, 0), b }
+		end
+		local far = GuideRoute.mend(w, { at(3, 0), at(30, 0) })
+		eq(#far, 2)
+		w.path = function()
+			return nil
+		end
+		eq(#GuideRoute.mend(w, { at(3, 0), at(30, 0) }), 2)
+		-- and only so many are looked for
+		local many = {}
+		for i = 0, 30 do
+			table.insert(many, at(i * 20, 0))
+		end
+		local n = 0
+		w.path = function()
+			n += 1
+			return nil
+		end
+		GuideRoute.mend(w, many)
+		eq(n, GuideRoute.MENDS)
+	end)
 	test("guide: with no route at all, dots straight toward the job, and few searches", function()
 		local w = flatWorld(function(x)
 			return if x < 100 then "open" else "far"
@@ -22009,7 +22068,7 @@ end
 -- Mr. Ortiz's Car-Trunk Orders (Level 12): the five customers' cars, as the builder sets them out.
 test("trunk orders: five cars, each its own color, backed into the stalls with the walkway clear", function()
 	local src = require("@lune/fs").readFile("tools/westbridge-build/Produce.luau")
-	local kinds, colors, last = { Sedan = 0, SUV = 0 }, {}, -460.5 -- (the accessible stall's middle)
+	local kinds, colors, last = { Sedan = 0, SUV = 0 }, {}, -469.5 -- (the accessible stall's middle, since the academy's corner moved it; no car there)
 	for kind, color, z in src:gmatch('kind = "(%a+)", paint = "%a+", color = "(%a+)", z = (%-[%d%.]+)') do
 		kinds[kind] += 1
 		eq(colors[color], nil, `{color} once only: the job card names the car by it`)

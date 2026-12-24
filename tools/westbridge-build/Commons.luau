@@ -782,9 +782,13 @@ function Commons.clubPlaza()
 	drinkingFountain(m, V(139, y, -463))
 	noticeBoard(m, V(139, y, -497))
 	clubSign(m, V(PAVILION.X, y, -459.5))
-	-- lamps and benches round the edge
+	-- lamps and benches round the edge. (2026-12-24, Julie: "in the westbridge running meeting spot
+	-- there are way too many lights and they need to be thinned out") The meeting spot's ten lamps,
+	-- taken as one group, became five evenly spread: the plaza keeps its south-east corner's; Gateway
+	-- Drive's two (CommercePark's streetscape) and the Commons loop's two light the rest. The five
+	-- taken out are in ServerStorage.GreyboxReplaced.StreetLamps. docs/world/STREET_LAMPS_PLAN.md.
 	local lamps = WB.model(m, "Lamps")
-	for _, p in { V(40, 0, -459), V(96, 0, -459), V(134, 0, -459), V(186, 0, -459), V(96, 0, -502), V(186, 0, -502) } do
+	for _, p in { V(186, 0, -459) } do
 		WB.lamp(lamps, V(p.X, y, p.Z))
 	end
 	for _, b in { V(145, 0, -480), V(186, 0, -480) } do

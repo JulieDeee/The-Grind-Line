@@ -43,8 +43,10 @@ local LABEL_FADE = 8 -- (Level 11 fix 7) how fast the pin's label fades out over
 local TAG_TEXT = 15 -- the pin label's text size at the HUD's full scale (shrinks with it on phones)
 -- PathfindingService costs per material (1 = normal): see computeRoute.
 -- `WorkArea`: a closed work area's ground (WorkBarrierService): the trail goes round, never through
--- where a rider would be stopped, unless the job itself is in there.
-local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5, WorkArea = 100 }
+-- where a rider would be stopped, unless the job itself is in there. `Jump`: round a parked car, a tow
+-- truck's deck or a conveyor, not over it.
+local PATH_COSTS =
+	{ Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5, WorkArea = 100, Jump = 40 }
 
 -- `leading`: on a dog walk the guide leads from stop to stop (`target`, named `stopName`).
 type JobInfo = {
@@ -363,8 +365,6 @@ local function computeRoute(from: Vector3, target: Vector3)
 	local path = PathfindingService:CreatePath(agent)
 	local tightAgent = table.clone(agent)
 	tightAgent.AgentRadius = 1 -- a person's own width: doors under 3.5 studs, a gap beside a car
-	tightAgent.Costs = table.clone(PATH_COSTS)
-	tightAgent.Costs.Jump = 10 -- (else over a tow truck's deck, or through Junction's conveyor)
 	local tightPath = PathfindingService:CreatePath(tightAgent)
 	local mine = guide
 	local ignore: { Instance } = { mine and mine.folder }

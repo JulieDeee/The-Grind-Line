@@ -12,6 +12,9 @@
 -- for a person (found in Studio, 2026-12-24: the Auto Spa's staff door, 3.2 wide, the only way on foot
 -- to its bays; Westbridge Auto Service's office door; the way out of Junction's hall). A second search
 -- fits those; only the last stretch is walked that way.
+--
+-- Beside a row of parked cars the usual search leaves whole stretches out of its route (WB Produce's west
+-- lot, 2026-12-24), and joining the ends would lead over the cars. The same second search fills those in.
 
 local GuideRoute = {}
 
@@ -44,6 +47,8 @@ GuideRoute.TIGHT = { 45, 100 } -- studs before the job where the usual route han
 GuideRoute.STEP = { 2.5, 4 } -- studs round a boxed-in player: places to search from instead
 GuideRoute.BESIDE = 8 -- at most: those places
 GuideRoute.SPACING = 3 -- studs between the points of a straight stretch
+GuideRoute.HOLE = 6 -- studs between two points of a route: more, and a stretch was left out
+GuideRoute.MENDS = 8 -- at most, in one route, the player's end first (short searches)
 GuideRoute.STRAIGHT_POINTS = 80 -- at most, in a straight stretch
 
 local function apart(a: Point, b: Point): number
@@ -82,6 +87,30 @@ function GuideRoute.fill(points: { Point }): { Point }
 					y = last.y + (p.y - last.y) * t,
 					z = last.z + (p.z - last.z) * t,
 				})
+			end
+		end
+		table.insert(out, p)
+	end
+	return out
+end
+
+-- A route's left-out stretches, walked by the tight search from one end to the other. One it can't walk, or
+-- only by a long way round, is left for `fill`.
+function GuideRoute.mend(world: World, points: { Point }): { Point }
+	local out: { Point } = {}
+	local mends = 0
+	for i, p in points do
+		local last = points[i - 1]
+		if last and mends < GuideRoute.MENDS and apart(last, p) > GuideRoute.HOLE then
+			mends += 1
+			local between = world.path(last, p, true)
+			local length, at = 0, last
+			for _, q in between or {} do
+				length += apart(at, q)
+				at = q
+			end
+			if between and length <= 2 * apart(last, p) + 12 then
+				table.move(between, 1, #between, #out + 1, out)
 			end
 		end
 		table.insert(out, p)
@@ -153,6 +182,9 @@ end
 function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?): Plan?
 	local function walk(a: Point, b: Point, tight: boolean?): { Point }?
 		local points = world.path(a, b, tight)
+		if points and not tight then
+			points = GuideRoute.mend(world, points)
+		end
 		return if points then GuideRoute.fill(points) else nil
 	end
 	local function through(points: { Point }, place: Point): Plan
