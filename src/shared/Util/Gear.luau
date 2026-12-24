@@ -99,6 +99,31 @@ function Gear.tune(def: JobLike, items: { [string]: ItemLike }): Tuned
 	return result
 end
 
+-- The least time the job's needed spots take with these tools without a moment's pause, when every
+-- step's tool works at its own rate (`needed`: the spots each step has to have cleared). Nil if any
+-- step's tool takes in all it reaches at once: that time depends on the walking.
+function Gear.nonstop(tuned: Tuned, needed: { number }): number?
+	local total = 0
+	for s, tool in tuned.steps do
+		if not tool.pace then
+			return nil
+		end
+		total += (needed[s] or 0) / (tool.pace :: number)
+	end
+	return total
+end
+
+-- The soonest a job may finish (s): `base`, lowered as much as the tools speed the work. (Julie,
+-- 2026-12-24, on the Produce Forecourt Wash: "i finish before the timer") And never more than the
+-- same work done nonstop at this place, so a player who doesn't stop never waits.
+Gear.NONSTOP = 0.95
+
+function Gear.minimum(base: number, tuned: Tuned, needed: { number }): number
+	local least = base * tuned.minScale
+	local nonstop = Gear.nonstop(tuned, needed)
+	return if nonstop then math.min(least, nonstop * Gear.NONSTOP) else least
+end
+
 -- Walking speed with this many dogs on the leash.
 function Gear.walkSpeed(tuned: Tuned?, dogs: number): number
 	local speeds = tuned and tuned.walkSpeeds

@@ -19,6 +19,7 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local JobCard = require(ReplicatedStorage.Shared.Util.JobCard)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -949,6 +950,7 @@ function HudController.Start()
 	-- Work progress: the bar fills as the current step's spots are cleared (counted by the
 	-- server). Jobs with several steps say which step: "Step 2 of 4 · Rake the leaves · 40%".
 	local lastStep = 0
+	local deliveryLine: string? = nil -- what to do now on a delivery; the tip's time goes under it
 	local function setProgress(step: number, cleared: number, needed: number, minimum: number?)
 		local current = job
 		local def = current and Jobs[current.jobId]
@@ -990,33 +992,33 @@ function HudController.Start()
 		if #steps > 1 then
 			what = `Step {step} of {#steps}  ·  {what}`
 		end
-		-- (Milestone 7A) a delivery route: "Stop 1 of 3  ·  16 Oak Ln  ·  3 packages"
-		local packages = current and tonumber(current.packages)
-		if packages and needed > 0 then
-			local left = packages - (tonumber(current and current.delivered) or cleared)
-			what = `Stop {math.min(cleared + 1, needed)} of {needed}  ·  {if current and current.place
-				then current.place
-				else "the customer"}`
-			hint = `{left} {if left == 1 then "package" else "packages"}`
-		end
-		-- A walk counts stops, not a percentage; a delivery just says where to.
-		local atCounter = current ~= nil
-			and type(current.stopName) == "string"
-			and string.find(current.stopName, "counter") ~= nil
-		local done = if packages and atCounter
-			then "get off your bike and pick them up"
-			elseif packages then "get off your bike and hand it over"
-			elseif stepDef and stepDef.kind == "Drop" then "hand the bag over at the front door, on foot"
+		-- A walk counts stops, not a percentage.
+		local done = if stepDef and stepDef.kind == "Drop"
+			then "hand it over on foot"
 			elseif stepDef and stepDef.kind == "Stop" then (if canMoveOn
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			else `{math.floor(fraction * 100)}%`
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
+		deliveryLine = nil
 		if fraction >= 1 and step >= #steps then
 			setStatus("Finishing up…")
-		elseif packages then
-			-- what to do next is an instruction, not a hint: it stays in the main line (Gameplay's L8 note)
-			setStatus(`{what}  ·  {hint}  ·  {done}`)
+		elseif current and stepDef and current.dueAt and current.place then
+			-- (Julie, 2026-12-24) a delivery: what to do now, on every step (Util/JobCard)
+			local line = JobCard.delivery({
+				step = step,
+				steps = #steps,
+				label = stepDef.label,
+				place = current.place,
+				cleared = cleared,
+				needed = needed,
+				putAway = stepDef.putAway ~= nil,
+				packages = tonumber(current.packages),
+				delivered = tonumber(current.delivered),
+				pickup = current.pickingUp == true,
+			})
+			deliveryLine = line
+			setStatus(line, JobCard.tip(current.dueAt - os.clock(), current.lateAt - os.clock()))
 		elseif canMoveOn then
 			setStatus(`{what}  ·  {done}`, hint)
 		else
@@ -1163,6 +1165,7 @@ function HudController.Start()
 				)
 			else
 				lastStep = 0
+				deliveryLine = nil
 				hud.moveOnButton.Visible = false
 				setStatus(`📍 {headTo(current)}{workWords(current)}`)
 			end
@@ -1173,6 +1176,7 @@ function HudController.Start()
 			end
 		else
 			lastStep = 0
+			deliveryLine = nil
 			hud.tracker.Visible = false
 			hud.confirm.Visible = false
 		end
@@ -1207,34 +1211,10 @@ function HudController.Start()
 			return
 		end
 		elapsed = 0
-		if current.phase == "Working" and current.dueAt and current.place then
+		if current.phase == "Working" and deliveryLine then
+			-- only the tip's line changes with the clock: the instruction stays (Julie, 2026-12-24)
 			local now = os.clock()
-			local left = current.dueAt - now
-			local function clock(seconds: number): string
-				local s = math.max(0, math.ceil(seconds))
-				return string.format("%d:%02d", s // 60, s % 60)
-			end
-			local tip = if left > 0
-				then `{clock(left)} for the full tip`
-				elseif now < current.lateAt then `{clock(current.lateAt - now)} for a small tip`
-				else "no tip now, but they still need it"
-			local packages, done = tonumber(current.packages), tonumber(current.delivered) or 0
-			if packages then
-				-- (Milestone 7A) a delivery route: "Stop 1 of 3 · 16 Oak Ln · 3 packages · 0:46 for the full tip"
-				local remaining = packages - done
-				-- (a counter on the way is a stop too: the Main Street route)
-				local stops = tonumber(current.needed) or packages
-				local reached = tonumber(current.clearedCount) or done
-				setStatus(
-					`Stop {math.min(reached + 1, stops)} of {stops}  ·  {current.place}  ·  {remaining} {if remaining
-							== 1
-						then "package"
-						else "packages"}`,
-					tip
-				)
-			else
-				setStatus(`Deliver to {current.place}`, tip)
-			end
+			setStatus(deliveryLine, JobCard.tip(current.dueAt - now, current.lateAt - now))
 			return
 		elseif current.phase ~= "Travel" then
 			return

@@ -73,11 +73,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client -> server: ("Fit" | "Remove", vehicleId, accessoryId) a cargo accessory on an owned
 	-- vehicle (Milestone 7A, CargoService). Returns { ok, reason?, message? }.
 	CargoAction = "RemoteFunction",
-	-- Client -> server: (itemId: string, jobId: string?) use an owned item for its slot, on every job
-	-- or on one job. Returns { ok, reason?, message? }.
+	-- Client -> server: (itemId: string) use an owned item for its slot, on every job it fits. Returns
+	-- { ok, reason?, message? }.
 	SelectItem = "RemoteFunction",
 	-- Client asks once on join: { owned = { [itemId] = { boughtAt, price } }, equipped = { [slot] =
-	-- itemId }, jobEquipped = { [jobId] = { [slot] = itemId } } }.
+	-- itemId } }.
 	GetInventory = "RemoteFunction",
 	-- Server -> client: the same, after every change.
 	InventoryUpdate = "RemoteEvent",

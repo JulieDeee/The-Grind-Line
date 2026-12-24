@@ -230,6 +230,11 @@ local TRASH_JOBS = {
 	"JunctionTruckCourtCleanup",
 	"TruckParkingCleanupA",
 	"TruckParkingCleanupB",
+	-- (Julie, 2026-12-24) the jobs whose first step is the litter
+	"ProduceStagingSweep",
+	"HarvestCrossAisleSweep",
+	"HouseCleaning",
+	"HomeCleaning",
 }
 
 local function standard(

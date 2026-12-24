@@ -69,7 +69,7 @@ Leaves.PLACES = {
 	["Westbridge Produce"] = {
 		areas = { { x = -502, z = -462, w = 100, d = 12 } },
 		piles = { { -549, -459 }, { -455, -459 } },
-		minSeconds = 40,
+		minSeconds = 10,
 	},
 	-- (Level 11) The Westbridge Travel Center's car fuel forecourt (Mr. Dawson's pressure washing):
 	-- the west lane and the middle lane between the pump islands, clear of the islands (x 527-530,
@@ -77,14 +77,15 @@ Leaves.PLACES = {
 	["Westbridge Travel Center"] = {
 		areas = { { x = 521.5, z = -543, w = 10, d = 26 }, { x = 539.5, z = -543, w = 18, d = 26 } },
 		piles = {},
-		minSeconds = 60,
+		minSeconds = 30,
 	},
 } :: { [string]: Place }
 
 -- (Wave A, Julie 2026-12-19 late, L4) A job's own leaf area, by job id, so a customer can have
 -- several, each its own work area. From World's audit (docs/world/LEVEL_11_WORK_AREAS.md, by its
 -- row numbers), each at its own `y` (World's Studio check 3). The piles are 3 in from each end;
--- `minSeconds` is about a quarter of the job's estimated time, as at Westbridge Produce.
+-- `minSeconds`: (Julie, 2026-12-24, "i finish before the timer") under a quick player's time with the
+-- Pro blower: the area walked end to end twice (three times where it's 19 deep) at 21 studs a second.
 -- (Combined jobs, Julie's "yes use the plan", 2026-12-23) Three are a step of a neighbouring job
 -- now, worked here (Config/Jobs Step `from`): #23 A the corner lawn's first, #23 B the store and
 -- lounge sweep's second, #27 the vacuum bays wash's first. Their `minSeconds` are the steps'
@@ -140,13 +141,13 @@ Leaves.BY_JOB = {
 			{ x = -472, z = -564.7, w = 40, d = 2.6, y = 0.8 }, -- the staff walk's south edge
 		},
 		piles = { { -549, -561 }, { -455, -561 } },
-		minSeconds = 32,
+		minSeconds = 10,
 	},
 	-- Sawyer Lumber ④: the forecourt pavers in front of the store, round the porch planters.
 	SawyerForecourtLeaves = {
 		areas = { { x = -490, z = -800.5, w = 76, d = 19, y = 0.8 } },
 		piles = { { -525, -794 }, { -455, -794 } },
-		minSeconds = 48,
+		minSeconds = 12,
 	},
 	-- Junction Freight & Parcel ③: the forecourt pavers along the hub's south face, clear of the
 	-- staff entrance's walkway (World). (checkpoint 2) Its ground is the forecourt, which the office
@@ -154,7 +155,7 @@ Leaves.BY_JOB = {
 	JunctionForecourtLeaves = {
 		areas = { { x = -259, z = -795.5, w = 66, d = 9, y = 0.8 } },
 		piles = { { -289, -794 }, { -229, -794 } },
-		minSeconds = 20,
+		minSeconds = 6,
 		ground = "Junction Freight & Parcel forecourt",
 	},
 	-- Town Hall ④: the brick forecourt. At y 0.8, so the portico deck (2.6) stays out.
@@ -162,7 +163,7 @@ Leaves.BY_JOB = {
 	TownHallForecourtLeaves = {
 		areas = { { x = -142.5, z = -463, w = 88, d = 14, y = 0.8 } },
 		piles = { { -183.5, -459 }, { -101.5, -459 } },
-		minSeconds = 44,
+		minSeconds = 10,
 		ground = "Westbridge Town Hall forecourt",
 	},
 } :: { [string]: Place }
@@ -175,7 +176,7 @@ Leaves.WASH_BY_JOB = {
 	ProduceForecourtWash = {
 		areas = { { x = -502, z = -462, w = 100, d = 12, y = 0.8 } },
 		piles = {},
-		minSeconds = 150,
+		minSeconds = 45,
 		ground = "Westbridge Produce",
 	},
 	-- (Wave A, checkpoint 2) Harvest Foods ⑤: the back service strip: the raised walk along the

@@ -7,7 +7,9 @@
 -- Saved shape (Template.Inventory):
 --   Items       = { [itemId] = { boughtAt, price } }  owned items (free Standard ones aren't listed)
 --   Equipped    = { [slot] = itemId }                 the tool used for that slot on every job
---   JobEquipped = { [jobId] = { [slot] = itemId } }   a different choice for one job (optional)
+--   JobEquipped = { [jobId] = { [slot] = itemId } }   a different choice for one job, in saves from
+--                 before 2026-12-24 (Julie: "could we get rid of this and just on / off for all
+--                 jobs"). Always there, and empty once `settle` has made one choice of them
 
 export type Owned = { boughtAt: number, price: number, migrated: boolean? }
 
@@ -20,6 +22,7 @@ export type ItemLike = {
 	currency: string?, -- "Robux": bought through Roblox, never with cash
 	category: string?, -- Furniture, Clothing, Accessory: cosmetic, never a tool in use (Milestone 7)
 	needs: string?, -- another item that must be owned first (Milestone 7A)
+	tier: number?, -- 1 Standard, 2 Pro, 3 Commercial (Config/Items)
 }
 
 export type Lookup = (id: string) -> ItemLike?
@@ -93,9 +96,17 @@ function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean):
 	return true, nil
 end
 
--- Buys: takes the price, records the item and starts using it for its slot on every job it helps
--- (clearing any per-job choice of another tool in that slot). Changes nothing if refused.
-function Inventory.buy(data: any, item: ItemLike?, requirementsMet: boolean, now: number): (boolean, string?)
+-- Buys: takes the price, records the item and starts using it for its slot on every job it helps.
+-- (Executive Development, 2026-12-24) Unless a better tool of the slot is in use: that one stays (the
+-- Commercial washer, when the Pro is bought after it). `lookup` finds the tool in use. Changes
+-- nothing if refused.
+function Inventory.buy(
+	data: any,
+	item: ItemLike?,
+	requirementsMet: boolean,
+	now: number,
+	lookup: Lookup?
+): (boolean, string?)
 	local ok, reason = Inventory.canBuy(data, item, requirementsMet)
 	if not ok or not item then
 		return false, reason
@@ -106,15 +117,10 @@ function Inventory.buy(data: any, item: ItemLike?, requirementsMet: boolean, now
 	if Inventory.isCosmetic(item) or Inventory.isFitted(item) then
 		return true, nil
 	end
-	inventory.Equipped[item.slot] = item.id
-	for _, jobId in item.jobs do
-		local choice = inventory.JobEquipped[jobId]
-		if choice then
-			choice[item.slot] = nil
-			if next(choice) == nil then
-				inventory.JobEquipped[jobId] = nil
-			end
-		end
+	local using = lookup and Inventory.equipped(data, item.slot, lookup, nil)
+	local current = lookup and using and lookup(using)
+	if not (current and (current.tier or 0) > (item.tier or 0)) then
+		inventory.Equipped[item.slot] = item.id
 	end
 	return true, nil
 end
@@ -168,9 +174,8 @@ function Inventory.buyBundle(
 	return true, nil, missing, total
 end
 
--- Chooses an owned item for its slot: on every job (jobId nil: any one-job choice for that slot is
--- dropped, so it really is every job), or on one job it helps.
-function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean, string?)
+-- Chooses an owned item for its slot, on every job it helps (Julie, 2026-12-24: one on/off a tool).
+function Inventory.select(data: any, item: ItemLike?): (boolean, string?)
 	if not item then
 		return false, Inventory.REASONS.Unknown
 	end
@@ -180,59 +185,51 @@ function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean,
 	if Inventory.isCosmetic(item) or Inventory.isFitted(item) then
 		return false, Inventory.REASONS.WrongJob -- not a tool (placed in Home, fitted in the Garage)
 	end
-	local inventory = inv(data)
-	if jobId == nil then
-		inventory.Equipped[item.slot] = item.id
-		for jobId2, choice in inventory.JobEquipped do
-			if choice[item.slot] ~= nil then
-				choice[item.slot] = nil
-				if next(choice) == nil then
-					inventory.JobEquipped[jobId2] = nil
-				end
-			end
-		end
-		return true, nil
-	end
-	if not table.find(item.jobs, jobId) then
-		return false, Inventory.REASONS.WrongJob
-	end
-	local choice = inventory.JobEquipped[jobId]
-	if not choice then
-		choice = {}
-		inventory.JobEquipped[jobId] = choice
-	end
-	choice[item.slot] = item.id
+	inv(data).Equipped[item.slot] = item.id
 	return true, nil
 end
 
--- The item id in use for a slot (on a job, if given): the job's own choice, else the slot's,
--- else the free Standard one (standardId; nil when the slot has none). A choice of something no
--- longer owned or unknown is skipped.
-function Inventory.equipped(
-	data: any,
-	slot: string,
-	jobId: string?,
-	lookup: Lookup,
-	standardId: string?
-): string?
-	local inventory = inv(data)
-	local function usable(id: unknown): boolean
-		if type(id) ~= "string" then
-			return false
-		end
-		local item = lookup(id)
-		return item ~= nil and item.slot == slot and Inventory.owns(data, item)
-	end
-	if jobId then
-		local choice = inventory.JobEquipped[jobId]
-		if choice and usable(choice[slot]) then
-			return choice[slot]
-		end
-	end
-	if usable(inventory.Equipped[slot]) then
-		return inventory.Equipped[slot]
+-- The item id in use for a slot, on every job: the player's choice, else the free Standard one
+-- (standardId; nil when the slot has none). A choice of something no longer owned or unknown is
+-- skipped.
+function Inventory.equipped(data: any, slot: string, lookup: Lookup, standardId: string?): string?
+	local id = inv(data).Equipped[slot]
+	local item = if type(id) == "string" then lookup(id) else nil
+	if item and item.slot == slot and Inventory.owns(data, item) then
+		return id
 	end
 	return standardId
+end
+
+-- (Executive Development, 2026-12-24) A save from when a tool could be chosen job by job: a slot's
+-- choices become one, the best tool the player was using on any job. A slot with no by-job choice
+-- stays as it is. Run when the save loads; once done, there's nothing left to settle. True if it
+-- changed anything.
+function Inventory.settle(data: any, lookup: Lookup): boolean
+	local inventory = inv(data)
+	local best: { [string]: ItemLike } = {}
+	local any = false
+	for _, choice in inventory.JobEquipped do
+		any = true
+		for slot, id in choice do
+			local item = if type(id) == "string" then lookup(id) else nil
+			if item and item.slot == slot and Inventory.owns(data, item) then
+				local now = best[slot]
+				if not now or (item.tier or 0) > (now.tier or 0) then
+					best[slot] = item
+				end
+			end
+		end
+	end
+	for slot, item in best do
+		local id = Inventory.equipped(data, slot, lookup, nil)
+		local current = id and lookup(id)
+		if not current or (item.tier or 0) > (current.tier or 0) then
+			inventory.Equipped[slot] = item.id
+		end
+	end
+	table.clear(inventory.JobEquipped)
+	return any
 end
 
 return Inventory
