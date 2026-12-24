@@ -1014,3 +1014,102 @@ These were Plays only: nothing was saved and nothing changed in Edit. The Edit d
 - frame rates at 60 fps.
 
 Gameplay's sky-camera method times job length but hides the world's drawing cost, so Event Setup's true frame rate needs Studio in front. That's Executive Development's or Julie's call.
+
+## 18. QA's section 6 Play (Studio = main 0188eee plus Department 12's two phone changes): the phone changes, both pro tools, the medals, the rig gaps and 18 of the 21 jobs PASS; Spa Windows, the portico wash and Town Hall Documents not finished by QA
+
+These were Plays only: nothing was saved and nothing changed in Edit. The Edit digest was 206 / 13628 / 3144466510 before and after. No probe is left, the device emulator is stopped, and the quality levels were only read (as before: Level01, Level21, QualityLevel10). Every Studio Play is a blank save, so the probes set it up as a player at Level 11 would be: all 33 customers introduced, the Cruiser with both cargo pieces, Level 11 and $2,500. The jobs stat was set to 99 so that one real finished job earns Hard Worker (not SetRuns). Checklist: QA_CHECKLISTS_LEVEL11_AND_PHONE section 6.
+
+**Department 12's phone changes (6.6):**
+- **The Home plan:** every number, name and list row opens the place with the same number. PASS.
+  - **iPhone 7 sideways:** all 10 numbers and all 10 rows of My home (1 TV to 10 Rug), and Decorations' 3 numbers and 3 rows (Front wall, Over the bed, Desk).
+  - **A filled spot:** the $60 Modern Comfort Floor Lamp, bought and arranged in Home. Number 6 and its box turned brown (#92400e) and the header read "Furniture · 1 of 10 spots".
+  - **iPhone 7 upright:** all 10 numbers (32×32), rows 1, 5 and 10, and Decorations' 3 numbers and 3 rows.
+  - **iPhone 17 Pro, the bigger phone held sideways:** all 10 numbers, all 10 names beside the plan (two columns of five), and Decorations' 3 numbers and 3 names.
+  - **iPhone 17 Pro upright:** all 10 numbers, rows 1, 6 and 10, and Decorations' 3 numbers and row 1.
+- **The work medals:** PASS.
+  - Grey with locks at first.
+  - After the 100th job (a real Floor Sweeping), Hard Worker is in colour on the card's row and in Community › Achievements' Work list ("1 of 6", "Earned Dec 23"), and on its own page ("Earned December 23, 2026").
+  - The other five stay grey with locks and their bars: Grind Veteran 100 of 500, Grind Legend 100 of 1,000, Perfectionist 1 of 100.
+  - Seen on the iPhone 7 sideways, the Pro's small and bigger phones held sideways, and the Pro upright.
+- **Shopping › Clothing:** PASS.
+  - **The six flat pieces stand worn on the grey figure,** on the Pro upright and the Pro's bigger phone held sideways: Classic T-Shirt, Hartwell Work Shirt, Casual Hoodie, Classic Denim Jeans, Denim Jacket and Leather Jacket.
+  - **The jeans stand in the plain shoes** (the figure's Shoe and Toe parts), upright and on the Pro.
+  - **The four 3D pieces show as themselves:** the vest and the three runners.
+  - **A fast flick up and down** left no blank card: each settled into its figure within 3 seconds.
+  - **Not caught:** the moment the flat picture gives way to the figure.
+- **The purchase sheet on the bigger sideways phone:** PASS. At Confirm, the whole sheet (594×248 in the 750×381 view) shows, and Cancel and Confirm are both uncovered. At Purchase complete (594×279), Open Inventory and Done are both uncovered. On the iPhone 7's small sideways phone (163×177) both buttons are uncovered too.
+
+**Both $700 pro tools (6.2):** PASS.
+- **Refused with too little cash:** at $650 the button reads "Need $50 more" and the server refuses with the same words.
+- **Refused below Level 11:** at Level 10 neither shows in Equipment, and the server refuses with "Reach level 11".
+- **Bought:** with a double tap on Confirm, each was charged once: $2,440 → $1,740 → $1,040.
+  - The Wallet has two "Equipment purchase" rows of −$700.
+  - Both show "Owned"; "Coming soon" is gone.
+  - Purchase complete lists the jobs each is now selected for.
+- **Used:**
+  - **The broom** on Floor Sweeping: "Using your Hartwell Pro Push Broom", Tier 2 in hand, Perfect, $45 + $9 tip.
+  - **The picker** on Grounds Cleanup: "Using your Hartwell Pro Litter Picker", Tier 2, Perfect, $50 + $10 tip.
+- **The Pro broom's grip:** each palm's distance from the handle's line, with the character standing still.
+
+  | Body scale | Right palm | Left palm | Reach (right, left) |
+  |---|---|---|---|
+  | 0.8 | 0.25 studs | 0.19 studs | 85%, 93% |
+  | 1.0 | 0.01 studs | 0.26 studs | 70%, 94% |
+  | 1.25 | 0.02 studs | 0.37 studs | 70%, 94% |
+
+  At 1.25 the hand is 0.87 studs wide, so 0.37 is within its half-width. Captures from the side show both hands on the handle. (0.57 and 0.47 studs, read just after a teleport mid-move, are not a standing pose.)
+- **Not done:** the standard broom's grip, and the savings timed by QA (Gameplay's figures stand).
+
+**Level 11's 21 jobs (6.1):** 18 finished, 3 not.
+- **The pay and XP:** every finished job paid what Config/Jobs says.
+- **The work barriers:** every work-area job had its 5 barriers up while it was worked, and none after.
+- **The Wallet:** each job has its "Job:" and "Tip:" rows.
+- **The timings below are QA's driver,** with the camera high above (58–61 fps). The driver marks every spot within reach at once, so on area jobs its times are a floor, not a player's.
+
+| Job | Result | QA's work time | Gameplay's |
+|---|---|---|---|
+| TravelCenterShopSweep (Store and Lounge Sweep) | Perfect, $155 / 130 | 76.1 s | 77.1 s |
+| TravelCenterLawn (Corner Lawn Mowing) | Perfect, $250 / 185 | 70.1 s | 113.6 s |
+| ProduceApronWashNorth | Perfect, $220 / 150 | 43.6 s | 102.4 s |
+| DieselLaneWashD1 | Perfect, $220 / 150 | 43.7 s | 107.8 s |
+| JunctionApronWash (Truck Well Wash) | Perfect, $280 / 185 | 86.3 s | 135.9 s |
+| JunctionTruckCourtCleanup | Perfect, $250 / 170 | 37.2 s | 115.5 s |
+| SpaVacuumBayWash | Perfect, $250 / 185 | (49.1 s, not valid) | 114.0 s |
+| MotorRowParcelRound | Perfect, $190 / 160 | (124.2 s, not valid) | 87.4 s |
+| WestParcelRound | quality 85, no tip, $190 / 160 | (280.6 s, not valid) | 84.8 s |
+| ProduceApronWashSouth, HarvestApronWashNorth, HarvestApronWashSouth | Perfect, $220 / 150 each | start, mark, finish | |
+| SawyerApronWash | Perfect, $155 / 115 | start, mark, finish | |
+| JunctionRearLaneCleanup, DieselLaneWashD2 | Perfect, $220 / 150 each | start, mark, finish | |
+| TruckParkingCleanupA (West Half) | Perfect, $250 / 170 | start, mark, finish | |
+| TruckParkingCleanupB (East Half), SpaPayLaneWash | Perfect, $190 / 135 each | start, mark, finish | |
+| **SpaWindows** | **not finished by QA** | | 111.7 s |
+| **TownHallPorticoWash** (to be timed once) | **not finished or timed by QA** | | 128.9 s (149.8 s once) |
+| **TownHallDocuments** | **not finished by QA** (3 of 4 handed over) | | 91.6 s |
+
+- **QA's method faults, found in this Play:**
+  1. Prompts don't show or trigger while the camera is high above, so during the timed runs no door could be opened. The driver now drops back to the normal camera for each door.
+  2. A run that timed out was only told to stop, and the next command woke its thread again. The three "not valid" times ran with an old run's thread still moving the character. The driver is now remade before each job.
+  3. Long legs from indoors are walked, because the bike can't be called inside and the driver doesn't call it again once outside. Town Hall Documents' last hand-over (the T&L Academy, about 650 studs away) wasn't reached in the time.
+- **What QA saw on the two window jobs, for Gameplay:**
+  - **The portico wash's step 2:** the east pane (x −106.8) has a boxwood hedge in front of it. The ground is clear only between the glass and the hedge (1.25 studs out at x −106.8, 2.5 at −104.2) or on the ramp 7 studs out. QA's marks were taken standing on the hedge.
+  - **The portico wash's step 3 (the squeegee):** it took only 1 of 54 marks sent all at once, so it seems to want them in an order the driver doesn't follow.
+  - **Spa Windows:** the panes of the detail studio's DetailDoor3 (x 638.2), marked from the open front walk outside, took only 2 of about 50, so they are probably meant to be worked from inside the studio.
+  - Gameplay walked both whole, so none of this is known to block a player.
+- **For Gameplay to weigh:** the server accepts every spot within the tool's reach in one send. A changed client could finish the area jobs in 37–86 s against the 100–136 s measured. Movement validation before launch (Server Authority is off) is the place for it.
+
+**The tractor-trailer gaps:** nobody gets stuck. PASS.
+- SleeperRig6 and SleeperRig2 each have a pocket between the cab and the trailer (z −645 to −640), floored by the chassis at height 3.6, with walls about 13.7 high on both sides.
+- Dropped into either pocket, the character walks straight out sideways (9–10 studs, both ways) and is blocked only lengthwise.
+- Beside Rig6 at (440, −633), it walks off three ways; only the trailer blocks it.
+- The 5.2-stud gap between SleeperRig1 and SleeperRig2 wasn't stood in.
+
+**The retired jobs:** PASS. Fresh Produce Order and Kitchen Ingredients are no longer jobs. Their routes are Level 12's Produce Round and Kitchen Supply Run, which aren't callable at Level 11, and neither showed in 40 offer samples.
+
+**The simulator on main 6d54aba:** 16 of 18 pass; R3 and R12 fail. It doesn't block the save (Executive Development). See CALL_SELECTION_SIMULATION.md and call-sim/RESULTS_6D54ABA.md.
+
+**Not covered:**
+- Spa Windows, the portico wash and Town Hall Documents (above).
+- The broom savings timed by QA, and the standard broom's grip.
+- 6.4, the worn clothes: Fashion's OwnClothes is in this Studio, but QA didn't get to it.
+- 6.5: two clients and true frame rates.
+- Home on the Pro's small sideways phone, and a real phone.

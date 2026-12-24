@@ -392,7 +392,7 @@ For each: the call, its marks in the right place (on the ground, not in the air)
 - A realistic save that still holds those ids loads cleanly: work history, the skills backfill, the phone's last job, contacts and call weights skip ids they don't know, with no warning in the log.
 - Nothing is pending at Level 11 now. Check that the job board and offersFor list all 55 Level 11 jobs.
 
-**The call simulator on main, once Gameplay's Items change is in**, with Executive Development's figures. With 78 jobs open at Level 11, R3 and R12 will probably miss their bars. Report the figures; it doesn't block the save, because the 60-jobs ladder is the fix and Julie decides it.
+**The call simulator on main, once Gameplay's Items change is in**, with Executive Development's figures. With 66 jobs open at Level 11 (the six-level window already stops Levels 1–5; Gameplay), R3 and R12 will probably miss their bars. Report the figures; it doesn't block the save, because the 60-jobs ladder is the fix and Julie decides it.
 - R1: at least 10 of each job type in each 1,000-call profile but P8 and P9.
 - R3: each job type in at least 60% of fifty-call sessions; on 4a22c02 the lowest was 64.2%. Gameplay's own count on 667d0b0: 52–62%.
 - R12: every customer with a job of their own in 9 of 10 sessions, and each customer whose jobs are all of a shared type in at least 1 of 3. The 1-in-3 figure is not lowered. On 4a22c02 the five (Jensen, Turner, Young, Quinn, Ellis) called in 30.4–33.5%; Gameplay counts 16–24% on 667d0b0. Name them and the call weight that would fix it for Gameplay and Executive Development.
