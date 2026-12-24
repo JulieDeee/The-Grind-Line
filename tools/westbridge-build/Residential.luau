@@ -1462,11 +1462,11 @@ local function smallHome(parent, n)
 		bed:SetAttribute("StartsPlanted", "Gardening")
 		bed:SetAttribute("Address", n .. " Willow Crescent")
 		bed:SetAttribute("SitePart", i)
-		local stones = {}
+		-- (three stones, never merged: a merged piece's box covers the whole bed, and the garden job
+		-- plants nothing where a solid's box stands)
 		for _, r in { { x0 - e, z0 - e, x1 + e, z0 }, { x0 - e, z0, x0, z1 }, { x1, z0, x1 + e, z1 } } do
-			table.insert(stones, h.rect(nil, "Edging", r[1], r[2], r[3], r[4], G, G + SH.BED.edge, { color = rgb(198, 164, 124), finish = { material = Enum.Material.Cobblestone } }))
+			h.rect(lot, "BedEdging", r[1], r[2], r[3], r[4], G, G + SH.BED.edge, { color = rgb(198, 164, 124), finish = { material = Enum.Material.Cobblestone } })
 		end
-		Build.merge(lot, "BedEdging", stones, true)
 		local a, c = h.X(x0 - e), h.X(x1 + e)
 		WB.noGrass(lot, math.min(a, c), h.Z(z0 - e), math.max(a, c), h.Z(z1))
 	end

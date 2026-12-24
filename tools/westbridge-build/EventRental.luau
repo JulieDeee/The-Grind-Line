@@ -785,6 +785,9 @@ function ER.shell()
 	glazing(fb, gN, ENTRY.x0, ENTRY.x1, 9.1, 10, 0)
 	R(fb, "DoorLeaf", -272.2, -727.3, -269.2, -727.2, FLOOR, DOORTOP - 0.3, LEAF)
 	R(fb, "DoorLeaf", -262.8, -727.3, -259.8, -727.2, FLOOR, DOORTOP - 0.3, LEAF)
+	-- (Level 12, 2026-12-24) the inside cleaning job's way in, agreed with Gameplay: the showroom's doors,
+	-- facing out north onto the forecourt (the WorkEntrance tag the route guide leads to; nothing visible)
+	WB.workEntrance(fb, V((ENTRY.x0 + ENTRY.x1) / 2, FLOOR, FB.z0 + 0.5), V(0, 0, -1), "Lakeside Event Rentals", "front doors")
 	for _, u in UPWIN do glazing(fb, gN, u[1], u[2], 12.6, 18.4, 1) end
 	glazing(fb, gE, -727, -724, FLOOR, 10, 0)
 	glazing(fb, gE, SIDEDOOR.z0, SIDEDOOR.z1, FLOOR, DOORTOP, 0, true)

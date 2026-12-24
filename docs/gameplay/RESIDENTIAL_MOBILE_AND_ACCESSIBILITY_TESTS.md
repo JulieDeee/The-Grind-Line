@@ -370,6 +370,34 @@ wall or a stair.
   - The houses are under the line in the builder (bb7a613: 10,982, and about 26,360 for the
     cottages), but not in Studio yet. House 3 is re-measured on Residential's next turn.
 
+**Residential's next turn (2026-12-24, main b71cd9c), checked by QA.** All figures are triangles /
+draw calls. Every view is under 800,000 / 600.
+- **The north row's drop from 155 to 100 is real.** A fifth townhome was put in and taken out three
+  times in one Play:
+  - four homes: 465,545 / 156, then 466,394 / 155 twice;
+  - five homes: 488,104 / 100, then 488,288 / 101 twice.
+  - Triangles go up and draw calls go down every time. That fits the fifth home hiding part of the
+    town behind the row.
+  - The district went from 371,329 / 262 to between 400,215 / 264 and 409,229 / 268.
+  - **Closed.**
+- **House 3, read again:** 134,648 / 108 from the crescent (134,249 / 109 before). No old ground
+  shows between the lawns and the sidewalk at houses 1 to 3.
+- **House 1, rebuilt with its garden beds:**
+  - from the crescent: 249,716 / 100 and 256,997 / 112;
+  - the porch: 266,697 / 128;
+  - the back garden: 225,116 / 117.
+- **House 2** from the crescent: 280,200 / 130.
+- **The crescent's west side:** 280,753 / 193.
+- **Lights:** 724, of which 43 cast shadows, as before.
+- **Residential parts:** 5,767.
+- **Still to walk:** Interior Design's two moved spots, the toilet and A2's chest (main bb985c5,
+  agreed). The stand-ins' new boxes from Residential, as x1, z1, x2, z2:
+  - townhome WC toilet: 10.7, 20.1, 14.1, 22.1 (was 10.7, 19.3, 14.1, 21.3);
+  - flat A2 chest: 1, 20.4, 3, 24.0 (was 1, 18.4, 3, 22.0).
+  - The tightest place in A2 is now the way in beside the bed: 2.8 between the chest's end and the
+    bed's foot corner.
+  - Block B's chest also moves (1, 22.4, 3, 26.0). Block B isn't built yet.
+
 **R-QA1 and R-QA3, Residential's readings checked by QA (2026-12-24).**
 - **Views: passed.** Every view with homes in it is under 800,000 triangles and 600 draw calls.
   - S0's Market Street view at block A reads 1,060,226 triangles. That's the city behind, with no

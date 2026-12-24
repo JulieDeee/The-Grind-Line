@@ -17,6 +17,8 @@
 --   Interior  pallet racking with produce loads, the dock staging and sorting area, a forklift and a
 --             pallet jack, high-bay lights, the van and courier bay, the reception, offices and the
 --             order-pickup hall, and the service points.
+--   CustomerCars  (Level 12, 2026-12-24) five customers' cars in the west lot, for Mr. Ortiz's
+--             Car-Trunk Orders. On its own: it needs none of the others run again.
 -- Step-free throughout: the floor is level with the sidewalks and the walkway (0.8); trucks drop into
 -- the well instead (dock height 3.8). Game safety: no JobType attribute anywhere; the ServicePoints use
 -- the new, inert PlaceId "WBProduce". Grind Line Test ONLY; see README.md:
@@ -27,6 +29,7 @@ local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 local Scene = require(script.Parent.Scene)
 local CPKit = require(script.Parent.CPKit) -- the shared forklift, pallet jack and pallets
+local VK = require(script.Parent.VehicleKit) -- the vehicle library's paints
 
 local Produce = {}
 local V, rgb, L = WB.V, WB.rgb, WB.Look
@@ -902,11 +905,82 @@ function Produce.interior()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- The customers' cars (Level 12: Mr. Ortiz's Car-Trunk Orders, docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md
+-- section 3): three ParkedSedan and two ParkedSUV from the vehicle library, in the five stalls north of
+-- the accessible one. Backed in, trunk to the walkway, so nobody loads a car standing in the Loop. The
+-- lot is 16 from the Loop to the walkway and the SUV 15.8 long, so each is centred between the two: the
+-- walkway is 4 wide and stays clear (the route guide needs 3.5 of it).
+-- The five colours are the ones that can't be mixed up: no silver (too near white), no burgundy (too near
+-- red); green and red, the pair a colour-blind player may mix up, are never the same kind of car, and
+-- the job card names both ("the green SUV").
+-- Each car: OrderCar 1 to 5 from the south, ColorName, KindName, CardName, and two spots for the job:
+-- LoadAt (where the player stands, on the walkway) and TrunkAt (where the box goes in).
+----------------------------------------------------------------------------------------------------
+local LOT = { x0 = -572, x1 = -556, y = 0.2 } -- the Loop's edge to the walkway's kerb
+local LOAD_X = -554.2 -- the walkway's middle (x -556..-552), a little off the building
+local CARS = {
+	{ kind = "Sedan", paint = "Blue", color = "blue", z = -469.5 },
+	{ kind = "SUV", paint = "Green", color = "green", z = -478.5 },
+	{ kind = "Sedan", paint = "White", color = "white", z = -487.5 },
+	{ kind = "SUV", paint = "Charcoal", color = "black", z = -496.5 },
+	{ kind = "Sedan", paint = "Red", color = "red", z = -505.5 },
+}
+local TRUNK = { Sedan = 3.0, SUV = 3.2 } -- the box's height above the lot as it goes in
+
+function Produce.customerCars()
+	local library = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	local found = {}
+	for _, kind in { "Sedan", "SUV" } do
+		local src = library and library:FindFirstChild("Parked" .. kind)
+		assert(src, "Produce CustomerCars: the library has no Parked" .. kind) -- (before the old ones go)
+		found[kind] = src
+	end
+	local m = section("CustomerCars")
+	for i, c in CARS do
+		local car = found[c.kind]:Clone()
+		car.Name = "OrderCar" .. i
+		-- nose to the Loop (west); its middle on the stall's, its wheels on the asphalt
+		local at = V((LOT.x0 + LOT.x1) / 2, LOT.y, c.z)
+		car:PivotTo(CFrame.lookAt(at, at + V(-1, 0, 0)))
+		local cf, size = car:GetBoundingBox() -- (turned with the car: Z is its length)
+		car:PivotTo(car:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
+		assert(size.Z <= LOT.x1 - LOT.x0, car.Name .. " is longer than the lot")
+		for _, d in car:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanTouch = false
+			end
+		end
+		VK.paint(car, c.paint)
+		local kindName = if c.kind == "SUV" then "SUV" else "sedan"
+		for k, v in {
+			Vehicle = c.kind,
+			LibraryModel = "Parked" .. c.kind,
+			Parked = true,
+			Operational = false,
+			Role = "A customer's car (Car-Trunk Orders)",
+			OrderCar = i,
+			ColorName = c.color,
+			KindName = kindName,
+			CardName = "the " .. c.color .. " " .. kindName,
+			LoadAt = V(LOAD_X, FLOOR, c.z),
+			TrunkAt = V(LOT.x1 - 1, LOT.y + TRUNK[c.kind], c.z),
+		} do
+			car:SetAttribute(k, v)
+		end
+		car.Parent = m
+	end
+	print("[Produce] CustomerCars: 5 in the west lot")
+	return m
+end
+
 local SECTIONS = {
 	Site = Produce.site,
 	Shell = Produce.shell,
 	Docks = Produce.docks,
 	Interior = Produce.interior,
+	CustomerCars = Produce.customerCars,
 }
 
 function Produce.build(name)

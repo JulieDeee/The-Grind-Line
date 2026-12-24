@@ -115,7 +115,13 @@ local STAIR = {
 	u0 = 15.4, u1 = 30.6, mid = { 22.8, 23.2 }, foot = 30.8, top = 42.4, back = 49.4,
 	risers = 10, rise = 0.62, going = 1.16,
 }
--- the walls are 0.6 outside, 0.4 inside (0.2 between the restrooms); rooms are inside sizes
+-- the walls are 0.6 outside, 0.4 inside (0.2 between the restrooms); rooms are inside sizes.
+-- Agreed with Interior Design (2026-12-24): corridors 6; main aisles 6; 4 everywhere else a player
+-- sweeps and 4 along the window walls, measured from where the chairs go (each desk and table spot
+-- keeps 3 behind its edge for its chairs); entrances 6, room doors 4, 5 deep x the door's width plus
+-- 1 each side kept clear inside (the store's outside it, in the lobby); nothing tall in front of
+-- glass; nothing on the stair or within 5 of its foot or head; every room with a door has its own
+-- light.
 local GROUND = {
 	rooms = {
 		{ "Open office", 0.6, 0.6, 69.4, 24, C.fConcrete, "polished concrete" },
@@ -124,7 +130,7 @@ local GROUND = {
 		{ "Lower flight", STAIR.u0, STAIR.foot, STAIR.mid[1], STAIR.top, C.fOak, "oak treads" },
 		{ "Restroom", 31, 30.8, 40.5, 49.4, C.fWet, "tiles" },
 		{ "Restroom", 40.7, 30.8, 50.2, 49.4, C.fWet, "tiles" },
-		{ "Break room", 50.6, 30.8, 69.4, 49.4, C.fVinyl, "vinyl" },
+		{ "Break room", 50.6, 30.8, 69.4, 49.4, C.fWet, "tiles" },
 	},
 	-- the cleaning store: under the landing and the upper flight (6.2 high or more)
 	store = { { STAIR.u0, STAIR.top, STAIR.u1, STAIR.back }, { STAIR.mid[2], STAIR.foot, STAIR.u1, STAIR.top } },
@@ -132,7 +138,7 @@ local GROUND = {
 		-- the open office's glass partition to the corridor, two 6-wide openings
 		{ 0.6, 24, 8, 24.4, "glass" }, { 14, 24, 54, 24.4, "glass" }, { 60, 24, 69.4, 24.4, "glass" },
 		-- the corridor's north wall: the lobby and the lower flight open onto it
-		{ STAIR.mid[1], 30.4, 33.5, 30.8 }, { 37.5, 30.4, 44, 30.8 }, { 48, 30.4, 56.5, 30.8 }, { 60.5, 30.4, 69.4, 30.8 },
+		{ STAIR.mid[1], 30.4, 31.2, 30.8 }, { 35.2, 30.4, 45.5, 30.8 }, { 49.5, 30.4, 56.5, 30.8 }, { 60.5, 30.4, 69.4, 30.8 },
 		-- the lobby | the stair (the store's door), the flights, the stair | the restrooms, between the restrooms, the break room
 		{ 15, 30.4, 15.4, 44 }, { 15, 48, 15.4, 49.4 },
 		{ STAIR.mid[1], STAIR.foot, STAIR.mid[2], STAIR.top },
@@ -143,16 +149,14 @@ local GROUND = {
 		{ 7, 19, 15, 24 }, { 53, 19, 61, 24 }, -- the open office's two openings
 		{ 6, 44.4, 14, 49.4 }, -- inside the entrance
 		{ 0.6, 39.5, 5.6, 45.5 }, -- inside the side door
-		{ 10, 43, 15, 49 }, { 15.4, 43, 20.4, 49 }, -- either side of the store's door
-		{ 32.5, 30.8, 38.5, 35.8 }, { 43, 30.8, 49, 35.8 }, { 55.5, 30.8, 61.5, 35.8 }, -- restrooms, break room
+		{ 10, 43, 15, 49 }, -- outside the store's door, in the lobby
+		{ 31, 30.8, 36.2, 35.8 }, { 44.5, 30.8, 50.2, 35.8 }, { 55.5, 30.8, 61.5, 35.8 }, -- restrooms, break room
 		{ STAIR.u0, 25.4, STAIR.mid[1], 30.4 }, -- the stair's foot
 	},
+	-- each desk and table spot with its 3 for chairs (dotted)
+	spots = {},
 	furniture = {},
-	lights = { { 13, 12 }, { 35, 12 }, { 57, 12 }, { 35, 27.4 }, { 5, 35.5 }, { 35.75, 38 }, { 45.45, 38 }, { 60, 40 } },
-	doors = {
-		{ 8, 24.2, "6" }, { 57, 24.2, "6" }, { 10, 49.7, "entrance 6" }, { 0.3, 42.5, "side door 4" },
-		{ 35.5, 30.6, "4" }, { 46, 30.6, "4" }, { 58.5, 30.6, "4" }, { 15.2, 46, "4" },
-	},
+	lights = { { 13, 14 }, { 35, 14 }, { 57, 14 }, { 4.8, 34 }, { 38.3, 47 }, { 42.9, 47 }, { 61.4, 47.2 }, { 19, 44 } },
 }
 local UPPER = {
 	rooms = {
@@ -163,8 +167,8 @@ local UPPER = {
 		{ "Corridor", 0.6, 24.4, 69.4, 30.4, C.fTile, "stone tiles" },
 		{ "Upper hall", 0.6, 30.4, 15, 49.4, C.fTile, "stone tiles" },
 		{ "Upper flight", STAIR.mid[2], STAIR.foot, STAIR.u1, STAIR.top, C.fOak, "oak treads" },
-		{ "Meeting room", 31, 30.8, 50.2, 49.4, C.fWood, "wood-look vinyl" },
-		{ "Copy and supply room", 50.6, 30.8, 69.4, 49.4, C.fStore, "sealed concrete" },
+		{ "Meeting room", 31, 30.8, 57, 49.4, C.fWood, "wood-look vinyl" },
+		{ "Copy and supply room", 57.4, 30.8, 69.4, 49.4, C.fStore, "sealed concrete" },
 	},
 	walls = {
 		-- the offices' front wall to the corridor, a 4-wide door each
@@ -172,70 +176,75 @@ local UPPER = {
 		{ 17.5, 0.6, 17.9, 24 }, { 34.8, 0.6, 35.2, 24 }, { 52.1, 0.6, 52.5, 24 },
 		-- the corridor's north side: the hall open, a glass guard over the lower flight, the upper flight's head
 		{ STAIR.u0, 30.4, STAIR.mid[2], 30.8, "glass" },
-		{ 30.6, 30.4, 45.5, 30.8 }, { 49.5, 30.4, 57, 30.8 }, { 61, 30.4, 69.4, 30.8 },
+		{ 30.6, 30.4, 52.5, 30.8 }, { 56.5, 30.4, 61.5, 30.8 }, { 65.5, 30.4, 69.4, 30.8 },
 		{ 15, 30.4, 15.4, 49.4, "glass" }, -- the hall looks onto the stair
 		{ STAIR.mid[1], STAIR.foot, STAIR.mid[2], STAIR.top, "glass" }, -- the upper flight's guard
-		{ 30.6, 30.4, 31, 49.4 }, { 50.2, 30.4, 50.6, 49.4 },
+		{ 30.6, 30.4, 31, 49.4 }, { 57, 30.4, 57.4, 49.4 },
 	},
 	clear = {
 		{ 6.05, 19, 12.05, 24 }, { 23.35, 19, 29.35, 24 }, { 40.65, 19, 46.65, 24 }, { 57.95, 19, 63.95, 24 },
-		{ 44.5, 30.8, 50.2, 35.8 }, { 56, 30.8, 62, 35.8 },
+		{ 51.5, 30.8, 57, 35.8 }, { 60.5, 30.8, 66.5, 35.8 },
 		{ STAIR.mid[2], 25.4, STAIR.u1, 30.4 }, -- the stair's head
 	},
+	spots = {},
 	furniture = {},
-	lights = { { 9.05, 12 }, { 26.35, 12 }, { 43.65, 12 }, { 60.95, 12 }, { 35, 27.4 }, { 40.6, 40 }, { 60, 38 } },
-	doors = { { 9.05, 24.2, "4" }, { 26.35, 24.2, "4" }, { 43.65, 24.2, "4" }, { 60.95, 24.2, "4" }, { 47.5, 30.6, "4" }, { 59, 30.6, "4" } },
+	lights = { { 9.05, 21.3 }, { 26.35, 21.3 }, { 43.65, 21.3 }, { 60.95, 21.3 }, { 35, 27.4 }, { 43.5, 47.4 }, { 63.4, 36.6 }, { 12.4, 46 } },
 }
-local STAIR_LIGHT = { 23, 40 } -- one light in the well, for both flights, the landing and the upper hall
 
 -- The furniture, only to show the walking room (Interior Design furnishes): { u0, v0, u1, v1, kind }
 do
-	local fg = GROUND.furniture
+	local fg, sg = GROUND.furniture, GROUND.spots
 	for _, pu in { 5, 21, 37, 53 } do
-		-- a group of four desks back to back, a chair at each
-		for _, d in { { pu, 7 }, { pu + 5, 7 }, { pu, 9.6 }, { pu + 5, 9.6 } } do table.insert(fg, { d[1], d[2], d[1] + 5, d[2] + 2.6 }) end
+		-- a group of four desks back to back, a chair at each; the spot keeps 3 for the chairs
+		for _, d in { { pu, 7.6 }, { pu + 5, 7.6 }, { pu, 10.2 }, { pu + 5, 10.2 } } do table.insert(fg, { d[1], d[2], d[1] + 5, d[2] + 2.6 }) end
 		for _, cu in { pu + 1.7, pu + 6.7 } do
-			table.insert(fg, { cu, 5, cu + 1.6, 6.6, "chair" })
-			table.insert(fg, { cu, 12.6, cu + 1.6, 14.2, "chair" })
+			table.insert(fg, { cu, 5.6, cu + 1.6, 7.2, "chair" })
+			table.insert(fg, { cu, 13.2, cu + 1.6, 14.8, "chair" })
 		end
+		table.insert(sg, { pu, 4.6, pu + 10, 15.8 })
 	end
-	table.insert(fg, { 10, 33, 13, 40 }) -- the reception desk, facing both doors
-	table.insert(fg, { 13.2, 35.7, 14.8, 37.3, "chair" })
-	table.insert(fg, { 0.6, 32, 2.6, 38 }) -- a bench
-	table.insert(fg, { 66.8, 32.5, 69.4, 47.5 }) -- the break room's counter: sink, fridge, coffee
-	table.insert(fg, { 57, 36, 61, 45 }) -- its table for eight
-	for _, cv in { 36.5, 38.75, 41, 43.25 } do
-		table.insert(fg, { 55.2, cv, 56.8, cv + 1.6, "chair" })
-		table.insert(fg, { 61.2, cv, 62.8, cv + 1.6, "chair" })
+	table.insert(fg, { 9, 33, 11, 40 }) -- the reception desk, facing both doors
+	table.insert(fg, { 11.6, 35.7, 13.2, 37.3, "chair" })
+	table.insert(sg, { 9, 33, 14, 40 })
+	table.insert(fg, { 50.6, 33, 53.2, 45.4 }) -- the break room's counter on the inside wall: sink, fridge, coffee
+	table.insert(fg, { 57.4, 38.8, 65.4, 42.4 }) -- its table for eight
+	for _, cu in { 57.9, 59.9, 61.9, 63.9 } do
+		table.insert(fg, { cu, 36.6, cu + 1.6, 38.2, "chair" })
+		table.insert(fg, { cu, 43, cu + 1.6, 44.6, "chair" })
 	end
-	table.insert(fg, { 31, 44.4, 35.65, 49.4, "stall" }); table.insert(fg, { 35.85, 44.4, 40.5, 49.4, "stall" })
-	table.insert(fg, { 38.5, 32.5, 40.5, 39 }) -- sinks
-	table.insert(fg, { 40.7, 44.4, 45.35, 49.4, "stall" }); table.insert(fg, { 45.55, 44.4, 50.2, 49.4, "stall" })
-	table.insert(fg, { 40.7, 32.5, 42.7, 39 })
-	table.insert(fg, { 15.4, 48.2, 22.4, 49.4 }) -- the store's shelves
-	table.insert(fg, { 28.6, 47.4, 30.6, 49.4 }) -- its mop sink
-	table.insert(fg, { 25.4, 33, 28.4, 37, "cart" }) -- the cart's place (9 or more of headroom)
+	table.insert(sg, { 57.4, 35.8, 65.4, 45.4 })
+	-- the restrooms: two stalls along the side wall, clear of the frosted glass; the sinks by the door
+	table.insert(fg, { 31, 36.8, 36, 41.1, "stall" }); table.insert(fg, { 31, 41.1, 36, 45.4, "stall" })
+	table.insert(fg, { 37.5, 30.8, 40.5, 32.8 })
+	table.insert(fg, { 45.2, 36.8, 50.2, 41.1, "stall" }); table.insert(fg, { 45.2, 41.1, 50.2, 45.4, "stall" })
+	table.insert(fg, { 40.7, 30.8, 43.7, 32.8 })
+	-- the store: shelves on the inside wall, the mop sink, the cart's place (9 or more of headroom)
+	table.insert(fg, { 29.4, 31, 30.6, 40 })
+	table.insert(fg, { 23.2, 31, 25.2, 33 })
+	table.insert(fg, { 24.6, 35, 27.6, 39, "cart" })
 
-	local fu = UPPER.furniture
+	local fu, su = UPPER.furniture, UPPER.spots
 	for _, c in { 9.05, 26.35, 43.65, 60.95 } do
-		table.insert(fu, { c - 3, 6.4, c + 3, 9.2 }) -- a desk facing the door
-		table.insert(fu, { c - 0.8, 4.6, c + 0.8, 6.2, "chair" })
-		table.insert(fu, { c - 2.8, 10.2, c - 1.2, 11.8, "chair" })
-		table.insert(fu, { c + 1.2, 10.2, c + 2.8, 11.8, "chair" })
+		table.insert(fu, { c - 2.5, 7.6, c + 2.5, 10.4 }) -- a desk facing the door
+		table.insert(fu, { c - 0.8, 5.4, c + 0.8, 7, "chair" })
+		table.insert(fu, { c - 2.3, 11, c - 0.7, 12.6, "chair" })
+		table.insert(fu, { c + 0.7, 11, c + 2.3, 12.6, "chair" })
+		table.insert(su, { c - 2.5, 4.6, c + 2.5, 13.4 })
 	end
-	for _, u0 in { 0.6, 17.9, 35.2, 52.5 } do table.insert(fu, { u0, 12, u0 + 2, 18 }) end -- a cabinet in each
-	table.insert(fu, { 38.6, 35, 42.6, 45 }) -- the meeting table for ten
-	for _, cv in { 35.6, 37.8, 40, 42.2, 44.4 } do
-		table.insert(fu, { 36.8, cv - 0.8, 38.4, cv + 0.8, "chair" })
-		table.insert(fu, { 42.8, cv - 0.8, 44.4, cv + 0.8, "chair" })
+	-- a cabinet in each, on a partition (nothing tall in front of glass)
+	for _, u0 in { 15.9, 17.9, 35.2, 52.5 } do table.insert(fu, { u0, 13, u0 + 1.6, 19 }) end
+	table.insert(fu, { 38.5, 38.1, 48.5, 42.1 }) -- the meeting table for ten
+	for _, cu in { 39.2, 41.2, 43.2, 45.2, 47.2 } do
+		table.insert(fu, { cu - 0.8, 36.2, cu + 0.8, 37.8, "chair" })
+		table.insert(fu, { cu - 0.8, 42.4, cu + 0.8, 44, "chair" })
 	end
-	table.insert(fu, { 37.6, 48.9, 43.6, 49.4 }) -- its screen
-	table.insert(fu, { 52, 46.4, 55, 49.4 }) -- the copier
-	table.insert(fu, { 67.4, 32, 69.4, 44 }) -- shelves
-	table.insert(fu, { 65.4, 45.4, 69.4, 49.4, "hatch" }) -- the roof hatch and its fixed ladder
-	table.insert(fu, { 58, 42.4, 61, 46.4, "cart" }) -- the upstairs cart's place
-	table.insert(fu, { 0.6, 34, 2.6, 44 }) -- seats in the upper hall
-	table.insert(fu, { 12.6, 47.4, 14.6, 49.4 }) -- a water cooler
+	table.insert(su, { 35.5, 35.1, 51.5, 45.1 })
+	table.insert(fu, { 31, 37, 31.4, 43 }) -- its screen, on the stair's wall
+	table.insert(fu, { 57.4, 30.8, 60.4, 33.8 }) -- the copier, in the inside corner
+	table.insert(fu, { 57.4, 38, 59.4, 45.4 }) -- shelves on the partition
+	table.insert(fu, { 66.5, 30.8, 69.4, 33.8, "hatch" }) -- the roof hatch, its fixed ladder on the corridor wall
+	table.insert(fu, { 63.4, 38, 65.4, 42, "cart" }) -- the upstairs cart's place
+	table.insert(fu, { 13, 34, 15, 42 }) -- low seats in the upper hall, by the stair's glass
 end
 
 -- Every bay of an office: glass, frosted or a door
@@ -619,7 +628,7 @@ s.lines(846, 562, {
 	"• In from Market Street (through the green) and from the Loop; 6 lot lamps, no shadows.",
 	"• The same 17 library trees: 5 on the island, 4 at the rows' ends, 4 on the front lawn, 4 on the green.",
 	"• The green keeps 72 of its 87 depth, its walk and its 4 trees.",
-	"#Inside lights: at most 16 a building, none casting shadows",
+	"#Inside: walking room agreed with Interior Design; 16 lights a building, none casting shadows",
 	"#Gameplay places the task spots; T&L the equipment; Interior Design furnishes.",
 }, 12, 20, 'fill="' .. C.ink .. '"')
 s.write("docs/world/westbridge/36-office-park-plan.svg")
@@ -1041,6 +1050,8 @@ local function floorPlan(s, ox_, oy_, k, storey)
 	end
 	-- the kept-clear areas
 	for _, c in F.clear do R(c[1], c[2], c[3], c[4], C.reach, 'fill-opacity="0.10" stroke="' .. C.reach .. '" stroke-width="1" stroke-dasharray="4 3"') end
+	-- each desk and table spot with its room for chairs (dotted)
+	for _, sp in F.spots do R(sp[1], sp[2], sp[3], sp[4], "none", 'stroke="#7d8086" stroke-width="1" stroke-dasharray="1.5 2.5"') end
 	-- the furniture
 	for _, f in F.furniture do
 		local kind = f[5]
@@ -1049,7 +1060,7 @@ local function floorPlan(s, ox_, oy_, k, storey)
 		elseif kind == "stall" then
 			R(f[1], f[2], f[3], f[4], "none", 'stroke="' .. C.furnitureEdge .. '" stroke-width="1"')
 			local a, b, c, d = W4(A, f[1], f[2], f[3], f[4])
-			v.ellipse((a + c) / 2, b + (d - b) * 0.6, 0.8, 1.1, "#ffffff", 'stroke="' .. C.furnitureEdge .. '" stroke-width="0.8"')
+			v.ellipse((a + c) / 2, (b + d) / 2, 1.1, 0.8, "#ffffff", 'stroke="' .. C.furnitureEdge .. '" stroke-width="0.8"')
 		elseif kind == "cart" then
 			R(f[1], f[2], f[3], f[4], "#3f7f9f", 'fill-opacity="0.25" stroke="#3f7f9f" stroke-width="1.2" stroke-dasharray="3 2"')
 			local a, b, c, d = W4(A, f[1], f[2], f[3], f[4])
@@ -1092,8 +1103,6 @@ local function floorPlan(s, ox_, oy_, k, storey)
 	-- the lights
 	local lights = F.lights
 	for _, l in lights do v.circle(ox(A, l[1]), oz(l[2]), 0.75, C.light, 'stroke="#2b2b2b" stroke-width="1.2"') end
-	local sl = STAIR_LIGHT
-	v.circle(ox(A, sl[1]), oz(sl[2]), 0.75, C.light, 'stroke="#2b2b2b" stroke-width="1.2"' .. (if storey == 2 then ' stroke-dasharray="2 2"' else ""))
 	-- the rooms' names, sizes and floors
 	for _, r in F.rooms do
 		local cu, cv = (r[2] + r[4]) / 2, (r[3] + r[5]) / 2
@@ -1109,36 +1118,40 @@ local function floorPlan(s, ox_, oy_, k, storey)
 			L(cu, 17.4, name, 11, 'fill="' .. C.ink .. '" font-weight="700"')
 			L(cu, 15.8, g(wd) .. " × " .. g(dp), 10, 'fill="' .. C.grey .. '"')
 		elseif name == "Restroom" then
-			L(cu, 42.6, name, 9, 'fill="' .. C.ink .. '" font-weight="700"')
-			L(cu, 41.2, g(wd) .. " × " .. g(dp), 8, 'fill="' .. C.grey .. '"')
+			local lu = if cu < 40 then 38.3 else 42.9
+			L(lu, 42.2, name, 8, 'fill="' .. C.ink .. '" font-weight="700"')
+			L(lu, 40.9, g(wd) .. " × " .. g(dp), 8, 'fill="' .. C.grey .. '"')
 		elseif name == "Copy and supply room" then
-			L(cu - 1, 40, "Copy and", 10, 'fill="' .. C.ink .. '" font-weight="700"')
-			L(cu - 1, 38.5, "supply room", 10, 'fill="' .. C.ink .. '" font-weight="700"')
-			L(cu - 1, 37, g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.grey .. '"')
+			L(cu + 1, 48, "Copy and", 9, 'fill="' .. C.ink .. '" font-weight="700"')
+			L(cu + 1, 46.7, "supply room", 9, 'fill="' .. C.ink .. '" font-weight="700"')
+			L(cu + 1, 45.4, g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.grey .. '"')
 		elseif name == "Meeting room" then
-			L(cu, 33.4 + 13.6, name .. " " .. g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.ink .. '" font-weight="700"')
+			L(cu, 47.4 - 13.6, name .. " " .. g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.ink .. '" font-weight="700"')
+		elseif name == "Lobby" then
+			L(4.8, 38.6, name, 10, 'fill="' .. C.ink .. '" font-weight="700"')
+			L(4.8, 37.1, g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.grey .. '"')
 		elseif name == "Break room" then
-			L(cu - 1, 46.8, name .. " " .. g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.ink .. '" font-weight="700"')
+			L(cu + 2, 47.3 - 13.2, name .. " " .. g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.ink .. '" font-weight="700"')
 		else
 			L(cu, cv + 0.8, name, 10, 'fill="' .. C.ink .. '" font-weight="700"')
 			L(cu, cv - 0.7, g(wd) .. " × " .. g(dp), 9, 'fill="' .. C.grey .. '"')
 		end
 	end
 	if storey == 1 then
-		L(22.4, 46.4, "Cleaning store (under the stair)", 8, 'fill="' .. C.ink .. '" font-weight="700"')
-		L(22.4, 45.0, "6.2 high or more · sealed concrete", 7, 'fill="' .. C.grey .. '"')
+		L(22.4, 47.9, "Cleaning store (under the stair)", 8, 'fill="' .. C.ink .. '" font-weight="700"')
+		L(22.4, 46.6, "6.2 high or more · sealed concrete", 7, 'fill="' .. C.grey .. '"')
 		L(11.5, 31.8, "reception", 8, 'fill="' .. C.grey .. '"')
 	else
-		L(7.8, 46.2, "seats · water", 8, 'fill="' .. C.grey .. '"')
+		L(14, 43.2, "seats", 8, 'fill="' .. C.grey .. '"')
 	end
 	-- dimensions outside: the length across the lot face, the depth along the far end
 	v.dim(ox(A, 0), -852, ox(A, W), -852, "70", 10, { 0, -0.9 })
 	v.dim(408.2, oz(0), 408.2, oz(D), "50", 10, { -0.9, 0 })
 	-- the walking room's key numbers
 	if storey == 1 then
-		v.dim(ox(A, 66), oz(0.6), ox(A, 66), oz(5), "4.4", 8, { -1.4, 0 })
-		v.dim(ox(A, 18), oz(14.2), ox(A, 18), oz(24), "9.8", 8, { -1.4, 0 })
-		v.dim(ox(A, 15), oz(9.6), ox(A, 21), oz(9.6), "6", 8, { 0, -0.9 })
+		v.dim(ox(A, 10), oz(0.6), ox(A, 10), oz(4.6), "4", 8, { -1.0, 0 })
+		v.dim(ox(A, 10), oz(15.8), ox(A, 10), oz(24), "8.2", 8, { -1.4, 0 })
+		v.dim(ox(A, 15), oz(10.2), ox(A, 21), oz(10.2), "6", 8, { 0, -0.9 })
 		v.dim(ox(A, 3), oz(24.4), ox(A, 3), oz(30.4), "6", 8, { -1.0, 0 })
 		v.dim(ox(A, STAIR.u0), oz(31.6), ox(A, STAIR.mid[1]), oz(31.6), "7.4", 8, { 0, 0.9 })
 	else
@@ -1232,25 +1245,30 @@ s3.add(string.format('<rect x="1140" y="%d" width="18" height="6" fill="%s" stro
 s3.text(1164, legendY, "glass partition or guard", 11, 'fill="' .. C.ink .. '"')
 s3.add(string.format('<rect x="1330" y="%d" width="18" height="6" fill="%s"/>', legendY - 7, C.frosted))
 s3.text(1354, legendY, "frosted window", 11, 'fill="' .. C.ink .. '"')
+s3.add(string.format('<rect x="1470" y="%d" width="16" height="10" fill="none" stroke="#7d8086" stroke-dasharray="1.5 2.5"/>', legendY - 9))
+s3.text(1492, legendY, "spot + chairs", 11, 'fill="' .. C.ink .. '"')
 s3.lines(846, 800, {
 	"#Hard floors to sweep, on each floor",
 	string.format("• Ground: about %d square studs (polished concrete in the open office; stone tiles in the lobby", math.floor(area(GROUND.rooms) / 10 + 0.5) * 10),
-	"  and corridor; tiles in the restrooms; vinyl in the break room; oak treads on the stair).",
+	"  and corridor; tiles in the restrooms and the break room; oak treads on the stair).",
 	string.format("• Upper: about %d (wood-look vinyl in the offices and the meeting room, stone tiles in the corridor", math.floor(area(UPPER.rooms) / 10 + 0.5) * 10),
-	"  and hall, sealed concrete in the copy and supply room).",
-	string.format("• A cart on each floor: the cleaning store under the stair (%d square studs, door from the lobby)", math.floor(STORE_AREA + 0.5)),
-	"  and the copy and supply room upstairs. A player carries the broom up the stair.",
-	"#Walking room round the furniture (proposed to Interior Design)",
-	"• Corridors 6 clear; the open office's main aisle 9.8, 6 between its desk groups, 4.4 along the glass.",
-	"• At least 4 between pieces of furniture anywhere a player sweeps, and 4 along the window walls.",
-	"• Entrances 6 wide, room doors 4. Kept clear inside every door (dashed): 5 deep, the door's width",
-	"  plus 1 each side. Nothing on the stair, nor within 5 of its foot or head.",
-	"#Lights: 16 a building, none casting shadows",
-	"• Ground 8: open office 3, corridor 1, lobby 1, break room 1, a restroom 1 each. The stair 1.",
-	"• Upper 7: an office 1 each, the meeting room 1, the copy and supply room 1, the corridor 1;",
-	"  the upper hall shares the stair's light through its glass wall.",
+	"  and hall, sealed concrete in the copy and supply room). Finishes proposed by Interior Design.",
+	string.format("• A cart on each floor: in the cleaning store under the stair (%d square studs, its door 4 from", math.floor(STORE_AREA + 0.5)),
+	"  the lobby) and in the copy and supply room upstairs. A player carries the broom up the stair.",
+	"#Walking room round the furniture (agreed with Interior Design, 2026-12-24)",
+	"• Corridors 6; main aisles 6 (the open office's is 8.2); 4 everywhere else a player sweeps, and 4",
+	"  along the window walls. Measured from where the chairs go: each desk and table spot (dotted)",
+	"  keeps 3 behind its edge for its chairs, and the meeting table 3 all round.",
+	"• Entrances 6, room doors 4; kept clear inside every door (dashed): 5 deep, its width plus 1 each",
+	"  side. The store's is outside it, in the lobby. Nothing on the stair, nor within 5 of its foot or head.",
+	"• Nothing tall in front of glass: cabinets, shelves, the copier and the break room's counter stand",
+	"  on inside walls; the restrooms' stalls are 4 from the frosted glass.",
+	"#Lights: 16 a building, none casting shadows; every room with a door has its own",
+	"• Ground 8: open office 3 (it lights the corridor through the glass), lobby 1, a restroom 1 each,",
+	"  break room 1, the store 1. Upper 8: an office 1 each, meeting room 1, copy and supply room 1,",
+	"  corridor 1, the upper hall 1, which lights the stair through its glass wall.",
 	"#Windows as before",
-	string.format("• 48 bays a storey, two panes each, 3 doors: %d windows a building (%d frosted).", WINDOWS, FROSTED),
-	"  The ground storey's by pole from the walks, the upper storey's by ladder later.",
+	string.format("• 48 bays a storey, two panes each, 3 doors: %d windows a building (%d frosted). The ground", WINDOWS, FROSTED),
+	"  storey's by pole from the walks, the upper storey's by ladder later.",
 }, 12, 19, 'fill="' .. C.ink .. '"')
 s3.write("docs/world/westbridge/41-office-park-floor-plans.svg")

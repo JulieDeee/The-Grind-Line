@@ -467,3 +467,175 @@ On the iPhone 7 and the iPhone 17 Pro, upright and sideways:
 - Re-read the quality levels, without writing them.
 - Check the Edit digest is unchanged and no probe is left.
 - Free the line, naming who's next.
+
+## 7. Level 12's sign-off (on paper, 2026-12-24)
+
+Executive Development asked for this so Level 12 can be finished. **It runs after Level 12 is timed
+and priced in Studio, and never before Executive Development's version 124 save.** Level 11's
+sign-off Play comes first. The jobs and the settled list are in LEVEL_12_COMBINED_JOBS_PLAN.md.
+Section 0 applies in full: the code checks, the Studio check before the Play, one Play with nothing
+saved, realistic conditions and the reward rule.
+
+**Ready when:**
+- all eight jobs are on main and in Studio, each with Gameplay's measured time and the framework's
+  price;
+- the settled list (plan section 4) switches on in the same commit;
+- the parts the jobs need are in Studio:
+  - World's four `WorkEntrance` ways in;
+  - Transportation & Logistics' five parked cars, backed in;
+  - Executive Development's four toilet paper holders and the plunger;
+  - Residential's beds and `FrontLawn` at houses 1 and 2;
+  - Department 12's job pictures and job-card steps.
+- **If one job isn't ready,** the job it replaces must still ring (the plan's rule). The report
+  names that job "not reached", and Level 12 doesn't pass without it.
+
+### 7.1 In code, on the commit
+
+- `lune run tests/run.luau` passes, and `selene src` has 0 errors.
+- **The framework tool:** each of the eight is priced at $125 a minute of Gameplay's measured time,
+  with XP by the framework, rounded to 5. Any job off the framework is listed with Julie's answer.
+  The plan's estimates are only for comparison:
+
+  | Job | Estimate | At the estimate |
+  |---|---|---|
+  | Plant, Hall and Warehouse Sweep and Windows | 105 s each | $220, 165 XP |
+  | Kitchen Sweep and Windows | 120 s | $250, 185 XP |
+  | Yard Care, 1 Willow Crescent | 135 s | $280, 205 XP |
+  | Yard Care, 2 Willow Crescent | 105 s | $220, 165 XP |
+  | Truck Stop Cleaning | 120 s | $250, 185 XP |
+  | Car-Trunk Orders | 90 s | $190, 150 XP |
+
+- **The settled list, read from the code:**
+  - `Calls.retired` stops Store and Lounge Sweep and West Lot Cleanup (both of its entries in
+    Config/Jobs) at Level 12, and both still ring at Level 11.
+  - The six deliveries open at Level 13: Kitchen Supply Run, Fresh Linen Delivery, Garment
+    Collection, Parcel Round, Produce Round and Hartwell Restock.
+  - Nothing else stops. Phones keep the player's level and the five below it.
+- **The call simulator** (CALL_SELECTION_SIMULATION.md), run at `--level 11`, `--level 12` and
+  `--level 13`:
+  - **Level 12:** exactly 64 jobs can ring. offersFor and QA's reasons agree.
+  - The rules on their approved bars: R3 at 1 in 3; R12 judged one customer at a time, at 9 in 10.
+    R1's and R3's known misses (Mr. Hayes's two parcel rounds) are reported again, not called new.
+  - **Deliveries:** under Julie's 30%, going from 16 jobs to 10. Read with the trunk orders left
+    out (the plan) and counted in (if Executive Development overrules).
+  - **The plan's script checks:**
+    - every customer who calls at Level 12 today still calls;
+    - every Westbridge customer has at least three jobs, the car dealers one each;
+    - mowing goes from 3 jobs to 5 and gardening from 1 to 3;
+    - every Pro tool with Level 12 work today still has some;
+    - the customer table in plan section 4 matches, job for job.
+  - **The eight new jobs ring.** Each gets its share, Mrs. Chen, Ms. Vasquez, Ms. Parker and Ms.
+    Moretti included, and no job or customer repeats more than before.
+  - **Level 11:** unchanged from the last report (18 of 18). The two retired jobs still ring.
+  - **Level 13:** the six deliveries ring again. If the simulator can't judge Level 13 yet, QA
+    teaches it that level first, and says so in the report.
+  - The report goes in call-sim/ as RESULTS_<commit>_L12.md, with the L11 and L13 runs beside it.
+
+### 7.2 In Studio: one full run of each of the eight
+
+Each job, start to finish:
+- the call rings from the server and names the work;
+- it's accepted on the phone, and the guide leads there in dots, never a solid line;
+- every step is worked to the reward;
+- the reward is the framework's price, plus the 20% tip at 100%, and the reward isn't landing
+  exactly on minSeconds;
+- the Wallet rows show the job pay and the tip, each on one line;
+- the job's area is held while it runs: JobService.isFree is false for it.
+
+Play on the realistic conditions: a Level 12 save, the customers met, the bike with its basket and
+panniers, and the Pro tools bought with test cash. Never Robux. The body is a standard one, and the
+largest body wherever the plan asks for it.
+
+**The four inside cleaning jobs** (Star Laundry, Brightwater Linen, Lakeside Event Rentals, The
+Copper Spoon):
+- The guide leads through each business's `WorkEntrance` door.
+- Sweep first, then the windows: 6, 5, 9 and 9 panes. Every pane's stand point can be reached.
+- No sweep mark lands on the machines, tables, carts, forklifts, the boiler room, the cold rooms or
+  the dock doors. None lands where deliveries drop boxes (The Copper Spoon's receiving room, Star
+  Laundry's garment rail).
+- **The inside is its own work area:** while it runs, the same business's outside jobs show
+  isFree true. Two players working at once is not covered (see the end).
+- Once with the free broom, and once with the Pro Push Broom, to see it save time.
+
+**Yard Care, 1 and 2 Willow Crescent:**
+- Mow the front lawn, then in both front beds pull the weeds, rake the leaves, plant the flowers and
+  water them.
+- The call says "No gear", and each step brings its own tool.
+- **Mowing marks:** about 293 at house 1 and 197 at house 2. None lands on the beds, the porch, the
+  walk, the driveway, the trees or the sidewalk. None lands past the sidewalk's edge or on the
+  street (the plan's guard).
+- How low house 2's pine hangs over the mower.
+- Once more with the Wide-Deck Mower and the Pro Gardening Kit, to see each speed up its own step.
+- After the job, and between jobs, the beds are in flower.
+- The caller is whoever Julie chose (proposed: Mrs. Chen at number 1, Ms. Vasquez at number 2).
+
+**Truck Stop Cleaning (Mr. Dawson):**
+- Pick up the toilet paper in both restrooms: once with the trash bag and once with the Pro Litter
+  Picker.
+- Scrub the four toilets and two sinks with the sponge.
+- Sweep the store and the drivers' lounge: once with the broom and once with the Pro Push Broom.
+- No poop is shown: only grime and toilet paper.
+- **The signs:** the "Out of order" and "Wet floor" signs show only during the job and are gone
+  afterwards. So are the stink cloud and the plunger, if Julie says yes to them.
+- **The largest body** fits in the narrower stalls, and no door shuts a player in.
+
+**Car-Trunk Orders (Mr. Ortiz):**
+- Five orders: counter, car, counter, and so on. The box is in the player's hands only on the way
+  out.
+- **The card** names the order and the car's colour ("Order 2 of 5 · Load it into the blue
+  sedan"), and every colour can be told apart on both phones.
+- Each car can be reached from the walkway without standing in the Westbridge Loop.
+- The box fades at the back of the car. A wrong car doesn't take it.
+- Not counted as a delivery: Gameplay's flag reads the way Executive Development settled it.
+
+**On the phones** (iPhone 7 and iPhone 17 Pro, upright and sideways):
+- Department 12's job pictures for the eight.
+- Each job card's steps are readable, with nothing covered.
+- The Car-Trunk Orders card in full.
+
+### 7.3 In Studio: the settled list in play
+
+- **At Level 12,** over at least 60 rung calls:
+  - Store and Lounge Sweep, West Lot Cleanup and the six deliveries never ring;
+  - Mr. Hayes's Office Windows and Forecourt Leaf Clearing, Mr. Ortiz's Warehouse Front Windows and
+    Mrs. Bennett's Forecourt Leaf Clearing still do;
+  - Maplewood's Levels 7 to 10 work still rings.
+- **At Level 11:** the two retired jobs ring.
+- **West Lot Cleanup with the five cars parked:** it still has pieces to pick up, its new time is
+  Gameplay's, and it pays the price for that time.
+
+### 7.4 An old save at Level 12 keeps working
+
+Studio gives every Play a new save (API access is off). So the old save is made in the Play: a
+server probe writes a Level 12 profile from before this change, then the game's own load path reads
+it. The report says plainly that this is how it was done. Julie's real save is checked in her phone
+check on Grind Line Test.
+
+The old save has:
+- XP partway to Level 13, and the Wallet;
+- every Level 11 and Level 12 customer met;
+- the Pro tools owned, with the by-job tool choices of the old format;
+- a run in progress on one job that is now retired (Store and Lounge Sweep) and on one that moved
+  up (Parcel Round), one save each.
+
+On load:
+- **The level, XP and Wallet are exactly as written.** Never a demotion, and no XP is taken or
+  added.
+- The tools are still owned, with one setting per tool.
+- **The retired or moved job is handled cleanly:** it either finishes and pays, or is cleared with
+  no penalty and no stuck card. Which one is Gameplay's design, and QA checks it does what Gameplay
+  says.
+- The call history shows the old jobs without errors.
+- The new eight ring for this player, and the stopped ones don't.
+- The log has no new warnings.
+- The Player's attributes stay within 1,024 bytes, and no attribute string is over 50 characters.
+
+### 7.5 Not covered by this sign-off
+
+- **Two players at once:** a player outside while another works inside, two players at the
+  restrooms, and the litter picker as another player sees it. That stays a separate check with two
+  clients.
+- **Julie's real old save:** it's read only on Grind Line Test, after she publishes.
+
+**The report** goes in PRE_SAVE_PASS_NEXT.md, one row per item: pass, fail or not reached. It ends
+with one line: Level 12 passes, or what stops it.
