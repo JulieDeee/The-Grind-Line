@@ -453,6 +453,14 @@ For each: the call, its marks in the right place (on the ground, not in the air)
 - The litter picker as another player sees it (needs two clients).
 - A true frame rate for Event Setup and the heaviest phone apps, if Studio may come to the front (Executive Development's or Julie's call).
 
+### 6.6 Department 12's phone changes (in Studio, not on main; a result counts only for the versions under "Next save")
+
+On the iPhone 7 and the iPhone 17 Pro, upright and sideways:
+1. **Community › Achievements:** the six work medals are grey, then in colour once earned, on the card and on the medal's page. Earn one the way a player does (AddRun or a finished job, not SetRuns). Department 12 saw them in colour and upright only on the iPhone 7.
+2. **Home, My home and Decorations (the numbered floor plan):** every number, name and list row opens the place with the same number, and a filled spot turns brown. On the bigger sideways phone the names stand beside the plan. This replaces section 6.3's plan measurements for these versions; tap "Floor lamp" from its row too.
+3. **Shopping › Clothing (clothes shown worn):** on all six, the flat picture first, then the garment worn. Scroll up and down quickly: no picture lands on the wrong card and nothing is left blank.
+4. **The purchase sheet on the bigger sideways phone:** the whole sheet shows and no button is covered, at Confirm and at Purchase complete. In-game cash only.
+
 **After the Play**
 - Stop Play.
 - Put the emulator back: orientation LandscapeRight on a phone, then StopSimulationAsync.
