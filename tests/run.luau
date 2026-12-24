@@ -19449,6 +19449,56 @@ do
 		eq(#p.sent, sent)
 	end)
 
+	-- (2026-12-23, seen on the iPhone 7) the sheet stood under "Smaller", home and close, and its top
+	-- was off the screen
+	test("shopping: on the bigger sideways phone the purchase sheet fits beside the buttons", function()
+		local Layout = require("../src/shared/Util/PhoneLayout")
+		local p = shopPhone(10, { cash = 500 })
+		local rail = roblox.Instance.new("Frame")
+		rail.Name = "Rail"
+		rail.Size = roblox.UDim2.new(0, Layout.RAIL, 1, 0)
+		rail.Visible = false
+		rail.Parent = p.view
+		local function panel()
+			return p.find("Panel", p.find("PurchaseSheet", p.view))
+		end
+		-- what's in it, top to bottom, when every line of text is one line high
+		local function tall(inner)
+			local pad = inner:FindFirstChildWhichIsA("UIPadding")
+			local sum, n = pad.PaddingTop.Offset + pad.PaddingBottom.Offset, 0
+			for _, c in inner:GetChildren() do
+				if c:IsA("GuiObject") then
+					sum += math.max(c.Size.Y.Offset, if c:IsA("TextLabel") then c.TextSize * 1.25 else 0)
+					n += 1
+				end
+			end
+			return sum + (n - 1) * 8
+		end
+		p.app.show(nil, "ThreadsLeatherJacket", true)
+		eq(panel().Size.X.Offset, -20, "no strip: right across")
+		eq(panel().Position.Y.Offset, -30, "above the home bar")
+		rail.Visible = true
+		p.render()
+		eq(panel().Size.X.Offset, -20 - Layout.RAIL, "beside the strip")
+		eq(panel().Position.X.Offset, Layout.RAIL / 2, "in the middle of what's left")
+		ok(tall(panel()) <= 200, `short enough to confirm ({tall(panel())})`)
+		local words = p.words(p.find("PurchaseSheet", p.view))
+		for _, w in { "Confirm purchase", "Leather Jacket", "Price", "$200", "Your balance", "$500", "After purchase", "$300", "Cancel", "Confirm" } do
+			assert(words:find(w, 1, true), `the sheet still says {w}`)
+		end
+		for _, d in panel():GetDescendants() do
+			if d:IsA("TextButton") and d.Text == "Confirm" then
+				p.tap(d)
+				break
+			end
+		end
+		ok(tall(panel()) <= 200, `and when it's bought ({tall(panel())})`)
+		words = p.words(p.find("PurchaseSheet", p.view))
+		for _, w in { "Purchase complete", "Wear it now", "Done", "Your Wallet shows the payment." } do
+			assert(words:find(w, 1, true), `then {w}`)
+		end
+	end)
+
 	test("shopping: a link to something not reached yet opens its category, never the product", function()
 		local p = shopPhone(3)
 		p.app.show(nil, "ThreadsHoodie")

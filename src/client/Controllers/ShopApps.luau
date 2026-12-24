@@ -1016,6 +1016,35 @@ local function sheetRow(parent: Instance, order: number, label: string, value: s
 	})
 end
 
+-- The same on the bigger sideways phone, where the three stand side by side.
+local function sheetCell(parent: Instance, order: number, label: string, value: string, strong: boolean?)
+	local cell = make("Frame", {
+		LayoutOrder = order,
+		Size = UDim2.new(1 / 3, -6, 1, 0),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+	text({
+		Size = UDim2.new(1, 0, 0, 16),
+		Text = label,
+		TextColor3 = if strong then look.ink else look.muted,
+		Font = if strong then Theme.Fonts.Bold else Theme.Fonts.Medium,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = cell,
+	})
+	text({
+		Position = UDim2.fromOffset(0, 17),
+		Size = UDim2.new(1, 0, 0, 22),
+		Text = value,
+		TextColor3 = if strong then look.good else look.ink,
+		Font = if strong then Theme.Fonts.Heavy else Theme.Fonts.Bold,
+		TextSize = 16,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = cell,
+	})
+end
+
 drawSheet = function()
 	if sheetFrame then
 		sheetFrame:Destroy()
@@ -1043,35 +1072,59 @@ drawSheet = function()
 			closeSheet() -- tapping outside cancels; nothing was bought
 		end
 	end)
+	-- (2026-12-23, seen on the iPhone 7) the bigger sideways phone has its buttons on the left and is
+	-- too short for the tall sheet: there it stands beside them, and is laid out flatter
+	local rail = ctx.appView:FindFirstChild("Rail")
+	local side = if rail and rail:IsA("GuiObject") and rail.Visible then rail.Size.X.Offset else 0
+	local flat = side > 0
 	local panel = make("TextButton", { -- a button so taps on it don't fall through to the overlay
 		Name = "Panel",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -30),
-		Size = UDim2.new(1, -20, 0, 0),
+		Position = UDim2.new(0.5, side / 2, 1, if flat then -8 else -30),
+		Size = UDim2.new(1, -20 - side, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = look.card,
 		AutoButtonColor = false,
 		Text = "",
 		Parent = overlay,
-	}, { corner(18), padding(16, 16), list(8) })
+	}, { corner(18), padding(16, if flat then 12 else 16), list(8) })
 	edge(panel)
 
 	if sheet.stage == "done" then
-		local mark = make("Frame", {
+		local size = if flat then 40 else 52
+		local top = make("Frame", {
 			LayoutOrder = 1,
-			Size = UDim2.fromOffset(52, 52),
-			BackgroundColor3 = look.status.Available[1],
+			Size = UDim2.new(1, 0, 0, size),
+			BackgroundTransparency = 1,
 			Parent = panel,
-		}, { corner(26) })
+		})
+		local mark = make("Frame", {
+			Size = UDim2.fromOffset(size, size),
+			BackgroundColor3 = look.status.Available[1],
+			Parent = top,
+		}, { corner(size / 2) })
 		text({
 			Size = UDim2.fromScale(1, 1),
 			Text = "✓",
 			TextColor3 = look.good,
 			Font = Theme.Fonts.Heavy,
-			TextSize = 28,
+			TextSize = if flat then 22 else 28,
 			Parent = mark,
 		})
-		line(panel, 2, "Purchase complete", { Font = Theme.Fonts.Heavy, TextSize = 19 })
+		if flat then
+			text({
+				Position = UDim2.fromOffset(size + 12, 0),
+				Size = UDim2.new(1, -size - 12, 1, 0),
+				Text = "Purchase complete",
+				TextColor3 = look.ink,
+				Font = Theme.Fonts.Heavy,
+				TextSize = 19,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				Parent = top,
+			})
+		else
+			line(panel, 2, "Purchase complete", { Font = Theme.Fonts.Heavy, TextSize = 19 })
+		end
 		local names = jobNames(item)
 		line(
 			panel,
@@ -1131,7 +1184,9 @@ drawSheet = function()
 		end)
 		done.Size = UDim2.new(0.5, -4, 1, 0)
 	else
-		line(panel, 1, "Confirm purchase", { Font = Theme.Fonts.Heavy, TextSize = 19 })
+		if not flat then
+			line(panel, 1, "Confirm purchase", { Font = Theme.Fonts.Heavy, TextSize = 19 })
+		end
 		local head = make("Frame", {
 			LayoutOrder = 2,
 			Size = UDim2.new(1, 0, 0, 60),
@@ -1139,9 +1194,21 @@ drawSheet = function()
 			Parent = panel,
 		})
 		picture(head, item, UDim2.fromOffset(60, 60), { badge = false })
+		if flat then
+			text({
+				Position = UDim2.fromOffset(72, 0),
+				Size = UDim2.new(1, -72, 0, 16),
+				Text = "Confirm purchase",
+				TextColor3 = look.muted,
+				Font = Theme.Fonts.Bold,
+				TextSize = 12,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				Parent = head,
+			})
+		end
 		text({
-			Position = UDim2.fromOffset(72, 0),
-			Size = UDim2.new(1, -72, 0, 38),
+			Position = UDim2.fromOffset(72, if flat then 16 else 0),
+			Size = UDim2.new(1, -72, 0, if flat then 24 else 38),
 			Text = item.name,
 			TextColor3 = look.ink,
 			TextSize = 16,
@@ -1160,19 +1227,31 @@ drawSheet = function()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Parent = head,
 		})
-		make("Frame", {
-			LayoutOrder = 3,
-			Size = UDim2.new(1, 0, 0, 1),
-			BackgroundColor3 = look.line,
-			BorderSizePixel = 0,
-			Parent = panel,
-		})
+		if not flat then
+			make("Frame", {
+				LayoutOrder = 3,
+				Size = UDim2.new(1, 0, 0, 1),
+				BackgroundColor3 = look.line,
+				BorderSizePixel = 0,
+				Parent = panel,
+			})
+		end
 		if sheet.bundle then
 			line(panel, 4, bundleNote(sheet.itemId), { TextColor3 = look.muted, TextSize = 12 })
 		end
-		sheetRow(panel, 4, "Price", Items.priceText(item))
-		sheetRow(panel, 5, "Your balance", Format.cash(sheet.balance))
-		sheetRow(panel, 6, "After purchase", Format.cash(sheet.balance - item.price), true)
+		local figures: Instance = panel
+		if flat then
+			figures = make("Frame", {
+				LayoutOrder = 5,
+				Size = UDim2.new(1, 0, 0, 40),
+				BackgroundTransparency = 1,
+				Parent = panel,
+			}, { list(8, true) })
+		end
+		local figure = if flat then sheetCell else sheetRow
+		figure(figures, 4, "Price", Items.priceText(item))
+		figure(figures, 5, "Your balance", Format.cash(sheet.balance))
+		figure(figures, 6, "After purchase", Format.cash(sheet.balance - item.price), true)
 		local buttons = make("Frame", {
 			LayoutOrder = 7,
 			Size = UDim2.new(1, 0, 0, 46),
