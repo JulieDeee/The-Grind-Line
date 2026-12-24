@@ -223,44 +223,67 @@ Leaves.WASH_BY_JOB = {
 		ground = "Westbridge Town Hall forecourt",
 	},
 	-- (The last 14 of Level 11, 2026-12-23) Each closes its area while it's worked (Config/WorkBarriers):
-	-- its paving is the closed box 3 in, inside the tape. y 0.2, the road's height (T&L): the truck
-	-- wells' floors are below it, and the wash's marks find the paving under them.
+	-- its paving is the closed box 3 in, inside the tape. y 0.2, the road's height (T&L).
+	-- (Measured in Studio 2026-12-23) The five dock aprons are truck wells: a floor 20 wide at -3 by
+	-- the dock face and a ramp 20 wide up to the road. A mark looks for paving only 2.5 studs down
+	-- (JobService), so a box at 0.2 left the floor's marks in the air: each well is two boxes, the
+	-- floor at -3 and the ramp's upper 12 studs at 0.2. The ramp's foot (5 studs) stays out: a mark
+	-- there would sit in the ramp's own box, and the check for room sees the ramp's whole box.
 	-- Westbridge Produce ⑥, the dock apron in halves at z -516.5 (one at a time)
 	ProduceApronWashNorth = {
-		areas = { { x = -432, z = -530.25, w = 34, d = 21.5, y = 0.2 } },
+		areas = {
+			{ x = -440.5, z = -530.25, w = 17, d = 21.5, y = -3 }, -- the floor, from the drain to the ramp
+			{ x = -421, z = -530.25, w = 12, d = 21.5, y = 0.2 }, -- the ramp's upper 12 studs
+		},
 		piles = {},
 		minSeconds = 45,
 		ground = "Westbridge Produce dock apron",
 	},
 	ProduceApronWashSouth = {
-		areas = { { x = -432, z = -502.75, w = 34, d = 21.5, y = 0.2 } },
+		areas = {
+			{ x = -440.5, z = -502.75, w = 17, d = 21.5, y = -3 }, -- the floor, from the drain to the ramp
+			{ x = -421, z = -502.75, w = 12, d = 21.5, y = 0.2 }, -- the ramp's upper 12 studs
+		},
 		piles = {},
 		minSeconds = 45,
 		ground = "Westbridge Produce dock apron",
 	},
 	-- Harvest Foods ⑥, the dock apron in halves at z -614.5
 	HarvestApronWashNorth = {
-		areas = { { x = -432, z = -628.25, w = 34, d = 21.5, y = 0.2 } },
+		areas = {
+			{ x = -440.5, z = -628.25, w = 17, d = 21.5, y = -3 }, -- the floor, from the drain to the ramp
+			{ x = -421, z = -628.25, w = 12, d = 21.5, y = 0.2 }, -- the ramp's upper 12 studs
+		},
 		piles = {},
 		minSeconds = 45,
 		ground = "Harvest Foods dock apron",
 	},
 	HarvestApronWashSouth = {
-		areas = { { x = -432, z = -600.75, w = 34, d = 21.5, y = 0.2 } },
+		areas = {
+			{ x = -440.5, z = -600.75, w = 17, d = 21.5, y = -3 }, -- the floor, from the drain to the ramp
+			{ x = -421, z = -600.75, w = 12, d = 21.5, y = 0.2 }, -- the ramp's upper 12 studs
+		},
 		piles = {},
 		minSeconds = 45,
 		ground = "Harvest Foods dock apron",
 	},
 	-- Sawyer Lumber ⑥, the dock apron
 	SawyerApronWash = {
-		areas = { { x = -432, z = -830, w = 34, d = 22, y = 0.2 } },
+		areas = {
+			{ x = -440.5, z = -830, w = 17, d = 22, y = -3 }, -- the floor, from the drain to the ramp
+			{ x = -421, z = -830, w = 12, d = 22, y = 0.2 }, -- the ramp's upper 12 studs
+		},
 		piles = {},
 		minSeconds = 45,
 		ground = "Sawyer Lumber dock apron",
 	},
-	-- Junction ④, the whole truck well to z -795 (its floor at -3): one of Junction's three, never two
+	-- Junction ④, the whole truck well to z -795, turned the other way (the dock face east, the ramp
+	-- up to the west): one of Junction's three, never two
 	JunctionApronWash = {
-		areas = { { x = -312, z = -827.5, w = 34, d = 59, y = 0.2 } },
+		areas = {
+			{ x = -303.5, z = -827.5, w = 17, d = 59, y = -3 }, -- the floor, from the ramp to the drain
+			{ x = -323, z = -827.5, w = 12, d = 59, y = 0.2 }, -- the ramp's upper 12 studs
+		},
 		piles = {},
 		minSeconds = 45,
 		ground = "Junction Freight & Parcel truck ground",

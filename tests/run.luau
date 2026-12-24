@@ -16799,8 +16799,17 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		local work
 		if wash then
 			eq(job.like, "PressureWashing")
-			local a = wash.areas[1]
-			work = { x0 = a.x - a.w / 2, x1 = a.x + a.w / 2, z0 = a.z - a.d / 2, z1 = a.z + a.d / 2, y = a.y }
+			-- (measured 2026-12-23) a truck well is two boxes, its floor at -3 and its ramp at the
+			-- road's height: together they reach across the box 3 in, each the tape's depth
+			work = { x0 = math.huge, x1 = -math.huge, z0 = tape.z0, z1 = tape.z1, y = 0.2 }
+			for _, a in wash.areas do
+				local well = #wash.areas == 2 and a.y == -3
+				eq(a.y == 0.2 or well, true, `{jobId}: the road's height, or a well's floor`)
+				eq(a.z - a.d / 2, tape.z0, `{jobId}: the tape's depth`)
+				eq(a.z + a.d / 2, tape.z1, `{jobId}: the tape's depth`)
+				work.x0 = math.min(work.x0, a.x - a.w / 2)
+				work.x1 = math.max(work.x1, a.x + a.w / 2)
+			end
 		else
 			eq(job.like, "GroundsCleanup")
 			work = places[1].areas[1]
@@ -16809,6 +16818,22 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		eq(MessageTexts.FAMILY[jobId] ~= nil, true, `{jobId}: a message family`)
 	end
 	eq(n, 14, "the last 14")
+	-- (measured 2026-12-23) the five dock aprons and Junction's are truck wells: the floor and the ramp
+	for _, jobId in
+		{
+			"ProduceApronWashNorth",
+			"ProduceApronWashSouth",
+			"HarvestApronWashNorth",
+			"HarvestApronWashSouth",
+			"SawyerApronWash",
+			"JunctionApronWash",
+		}
+	do
+		local areas = Leaves.WASH_BY_JOB[jobId].areas
+		eq(#areas, 2, `{jobId}: the well's floor and its ramp`)
+		eq(areas[1].y, -3, `{jobId}: the floor first`)
+		eq(areas[2].y, 0.2, `{jobId}: then the ramp, at the road's height`)
+	end
 	-- never closed together: one lock (the shared ground) for each group
 	local function lock(jobId: string): string
 		local wash = Leaves.WASH_BY_JOB[jobId]
