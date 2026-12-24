@@ -644,6 +644,10 @@ function CS.shell()
 	local sd = WB.model(m, "StaffDoor")
 	local ks = FACES.KS
 	onFace(sd, ks, "Door", X(STAFF[1]), X(STAFF[2]), FLOOR, STAFF[3], -0.6, -0.4, { color = CHARP.color, finish = Build.Finish.Metal, collide = false })
+	-- (Level 12, 2026-12-24) the inside cleaning job's way in, agreed with Gameplay: the staff entrance,
+	-- facing out south onto the staff path, into the staff room and on to the kitchen (the WorkEntrance
+	-- tag the route guide leads to; nothing visible)
+	WB.workEntrance(sd, V(X((STAFF[1] + STAFF[2]) / 2), FLOOR, B.z1 - 0.5), V(0, 0, 1), "The Copper Spoon", "staff entrance")
 	onFace(sd, ks, "Handle", X(STAFF[2]) - 0.6, X(STAFF[2]) - 0.45, 4.2, 5.6, -0.4, -0.25, { color = STAIN.color, finish = STAIN.finish, collide = false })
 	onFace(sd, ks, "DoorHood", X(STAFF[1]) - 1, X(STAFF[2]) + 1, 10.2, 10.5, 0, 2.0, COPPER)
 	plate(sd, ks, "Sign", X(STAFF[1]), X(STAFF[2]), 9.25, 9.95, "STAFF ENTRANCE", SANS, WHITE_TEXT, COPPERP)
