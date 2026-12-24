@@ -32,6 +32,7 @@ local KitModule = require(script.Parent.Parent.Phone.Kit)
 local Shelf = require(script.Parent.Parent.Phone.Shelf)
 local ShopView = require(script.Parent.Parent.Phone.ShopView)
 local Tokens = require(script.Parent.Parent.Phone.Tokens)
+local WornView = require(script.Parent.Parent.Phone.WornView)
 local IconPackApp = require(script.Parent.IconPackApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -637,7 +638,8 @@ local function picture(
 	parent: Instance,
 	item: Items.ItemDef,
 	size: UDim2,
-	opts: { badge: boolean?, order: number?, bare: boolean? }? -- bare: the product alone (a card)
+	-- bare: the product alone (a card). worn: flat clothes on a figure (Shopping's cards and pages).
+	opts: { badge: boolean?, order: number?, bare: boolean?, worn: boolean? }?
 )
 	local o = opts or {}
 	local tier = Items.tier(item)
@@ -727,7 +729,7 @@ local function picture(
 	elseif (item :: any).art then
 		-- (Milestone 7.3) a 2D top or pants: the front of its art
 		local pants = (item :: any).look == "Pants2D"
-		make("ImageLabel", {
+		local flat = make("ImageLabel", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.fromScale(0.8, 0.8),
@@ -738,6 +740,9 @@ local function picture(
 			ScaleType = Enum.ScaleType.Fit,
 			Parent = tile,
 		})
+		if o.worn then
+			WornView.attach(tile, item, flat, ClassicFit.blocked)
+		end
 	else
 		local furniture = item.category == "Furniture"
 		local clothing = isClothing(item)
@@ -1615,7 +1620,7 @@ local function landing(body: Instance)
 		end,
 		bannerPicture = function(plate: Instance)
 			if banner then
-				picture(plate, banner.item, UDim2.fromScale(1, 1), { bare = true })
+				picture(plate, banner.item, UDim2.fromScale(1, 1), { bare = true, worn = true })
 			end
 		end,
 	})
@@ -1678,7 +1683,7 @@ local function catalog(body: Instance)
 		picture = function(holder: Instance, id: string)
 			local item = findItem(id) or bundleItem(id)
 			if item then
-				picture(holder, item, UDim2.fromScale(1, 1), { bare = true })
+				picture(holder, item, UDim2.fromScale(1, 1), { bare = true, worn = true })
 			end
 		end,
 	})
@@ -1867,7 +1872,7 @@ local function product(body: Instance)
 	if (item :: any).wear then
 		ClothingLoader.prefetch(item) -- (F07.3) clothing: ready by the time Try on or Wear is tapped
 	end
-	picture(body, item, UDim2.new(1, 0, 0, 180), { order = 1 })
+	picture(body, item, UDim2.new(1, 0, 0, 180), { order = 1, worn = true })
 
 	local head = make("Frame", {
 		LayoutOrder = 2,

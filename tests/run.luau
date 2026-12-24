@@ -18988,6 +18988,122 @@ test("the phone draws the new home screen, the Wallet, Maps and Contacts from co
 end)
 
 
+-- Shopping's flat clothes shown worn (2026-12-23).
+do
+	local WornView = require("../src/client/Phone/WornView")
+
+	test("Shopping: the flat clothes are shown worn, everything else as before", function()
+		local worn = {}
+		for _, item in Lifestyle.ITEMS do
+			if WornView.can(item) then
+				table.insert(worn, item.id)
+			end
+		end
+		table.sort(worn)
+		eq(
+			table.concat(worn, " "),
+			"ThreadsClassicTShirt ThreadsDenimJacket ThreadsDenimJeans ThreadsHoodie ThreadsLeatherJacket ThreadsWorkShirt",
+			"the six flat pieces"
+		)
+		eq(WornView.can(nil), false, "no product")
+		eq(WornView.can({ look = "Shirt2D" }), false, "its art isn't made yet")
+		eq(WornView.can({ look = "Accessory3D", art = "rbxassetid://1" }), false, "a 3D piece keeps its picture")
+		for look, parts in WornView.PARTS do
+			ok(#parts <= 8, `{look}: only the parts it covers`)
+			ok(table.find(parts, "Head") == nil, `{look}: no head`)
+		end
+		local src = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
+		local _, uses = src:gsub("worn = true", "")
+		eq(uses, 3, "the banner, the cards and the product page; not the Wardrobe")
+		-- (Fashion) a plain body, never the player's, and refused where classic clothing can't show
+		ok(src:find("WornView.attach(tile, item, flat, ClassicFit.blocked)", 1, true) ~= nil, "ClassicFit is asked")
+		local own = require("@lune/fs").readFile("src/client/Phone/WornView.luau")
+		ok(own:find("LocalPlayer", 1, true) == nil, "never the player's own body")
+		ok(own:find("FromUserId", 1, true) == nil, "nor anyone else's")
+	end)
+
+	-- (Fashion, 2026-12-23) nothing tells us a figure has been drawn, so the wait leaves room for a slow
+	-- phone; the flat picture is up all that time
+	test("Shopping: the flat picture stays up while a slow phone draws the figure", function()
+		ok(WornView.HOLD >= 2, `long enough ({WornView.HOLD})`)
+		local own = require("@lune/fs").readFile("src/client/Phone/WornView.luau")
+		local wait = own:find("task.wait(WornView.HOLD)", 1, true)
+		local gone = own:find("flat.Visible = false", 1, true)
+		ok(wait ~= nil and gone ~= nil and wait < gone, "it goes only after the wait")
+		ok(own:find("flat.Visible = false", gone + 1, true) == nil, "and nowhere else")
+	end)
+
+	-- (Executive Development, 2026-12-23) legs that just ended at the cuffs read as shorts
+	test("Shopping: worn jeans stand in plain shoes", function()
+		for _, cuff in { { 1, 1 }, { 0.8, 1.1 } } do
+			local width, depth = cuff[1], cuff[2]
+			local s = WornView.shoe(width, depth)
+			ok(s.wide < width and s.wide > width * 0.7, "narrower than the cuff, so the hem stands out")
+			ok(s.tall >= width * 0.3, "tall enough to see on a card")
+			ok(s.heel < depth / 2, "the heel is under the cuff")
+			ok(s.toe + s.wide / 2 >= depth / 2 + 0.2 * width, "the toe shows in front of it")
+			ok(s.toe + s.wide / 2 <= depth, "and isn't a clown's")
+		end
+		local own = require("@lune/fs").readFile("src/client/Phone/WornView.luau")
+		ok(own:find('for _, side in { "Left", "Right" } do\n\t\tlocal cuff = figure:FindFirstChild(side .. "Foot")', 1, true) ~= nil, "one under each cuff; none on a shirt, which has no legs")
+		local a, b = own:find("figure:FindFirstChild(side .. \"Foot\")", 1, true), own:find("figure:GetBoundingBox()", 1, true)
+		ok(a ~= nil and b ~= nil and a < b, "there before the camera is placed, so they're in the picture")
+	end)
+
+	test("Shopping: only the cards on screen have a figure", function()
+		-- a list 200 tall at 100, with cards 80 tall
+		local function near(top: number, has: boolean): boolean
+			return WornView.wanted(top, 80, 100, 200, has)
+		end
+		eq(near(150, false), true, "on screen")
+		eq(near(330, false), true, "just below")
+		eq(near(345, false), false, "further below: not made")
+		eq(near(345, true), true, "but one already there stays")
+		eq(near(425, true), false, "until it's well away")
+		eq(near(-25, false), false, "well above: not made")
+		eq(near(-185, true), false, "gone above")
+		eq(WornView.wanted(150, 0, 100, 200, false), false, "not laid out yet")
+		-- thirty cards in two columns, scrolled down and back up: never more than a few at once
+		local has = {}
+		for step = 0, 800 do
+			local scroll = if step <= 400 then step * 5 else (800 - step) * 5
+			local n = 0
+			for i = 0, 29 do
+				local top = 100 + (i // 2) * 150 - scroll
+				has[i] = WornView.wanted(top, 140, 100, 200, has[i] == true)
+				n += if has[i] then 1 else 0
+			end
+			ok(n <= 8, `a few ({n} at {scroll})`)
+			ok(n >= 2, "the ones on screen are there")
+		end
+		-- the whole figure fits the picture: from the front, and from a little above and to either side
+		-- (each corner's place in the picture worked out here: 1 is the picture's edge)
+		local roblox = require("@lune/roblox")
+		for _, size in { { 4, 3, 1 }, { 2, 4, 1.4 }, { 1, 1, 1 } } do
+			for _, from in { { 0, 0, -1 }, { -0.2, 0.08, -1 }, { -0.42, 0.1, -1 }, { 0.6, 0.3, -1 } } do
+				for _, shape in { 0.8, 1, 1.35, 3 } do
+					local d = WornView.distance(size[1], size[2], size[3], from, shape)
+					local eye = roblox.Vector3.new(from[1], from[2], from[3]).Unit
+					local right = eye:Cross(roblox.Vector3.new(0, 1, 0)).Unit
+					local up = right:Cross(eye).Unit
+					local edge = 0
+					for corner = 0, 7 do
+						local at = roblox.Vector3.new(
+							size[1] * (corner % 2 - 0.5),
+							size[2] * (corner // 2 % 2 - 0.5),
+							size[3] * (corner // 4 - 0.5)
+						)
+						local reach = (d - at:Dot(eye)) * math.tan(math.rad(WornView.FOV / 2))
+						edge = math.max(edge, math.abs(at:Dot(right)) / reach / shape, math.abs(at:Dot(up)) / reach)
+					end
+					ok(edge <= 0.9, `room at the cuffs and the hem ({edge})`)
+					ok(edge >= 0.85, `and not small ({edge})`)
+				end
+			end
+		end
+	end)
+end
+
 -- Shopping itself, run off Studio with stand-in services (P12.2 step 3): what shows at each level,
 -- what's new, going in and Back, and buying.
 do
@@ -19009,6 +19125,7 @@ do
 		Tokens = ShopTokens,
 		Shelf = Shelf,
 		ShopView = ShopView,
+		WornView = { attach = function() end },
 		ClothingPlan = require("../src/shared/Util/ClothingPlan"),
 		IconPacks = IconPacks,
 		PackView = require("../src/client/Phone/PackView"),
