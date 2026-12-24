@@ -202,9 +202,11 @@ turns has run as planned:
   - QA's 12ac repeat read the counts and the 17 views of the re-planned homes
     (HOME_PROTOTYPES_MEASURING.md, Results). Those agree with Residential's within 0.1%.
   - Still to come: S0, the copy test, the projection by views, and the phone-size framing.
-- **R-QA2 (accessibility 2.1–2.4 and 2.6):** not run.
-- **R-QA3 (S2, the lighter flowers):** not run. Julie chose those flowers (2026-12-22).
-- **R-QA4 (2.5, furnished):** not run. No furniture is in townhome 1 or flat A2 yet.
+- **R-QA2 (accessibility 2.1–2.4 and 2.6):** not run. (Run on 2026-12-24: see below.)
+- **R-QA3 (S2, the lighter flowers):** not run. Julie chose those flowers (2026-12-22). (Residential
+  read it, and QA checked it, on 2026-12-24: see below.)
+- **R-QA4 (2.5, furnished):** not run. No furniture is in townhome 1 or flat A2 yet. (Run with
+  stand-ins on 2026-12-24: see below.)
 
 **Changed with Residential (2026-12-22):**
 - **R-QA1 and R-QA3:** Residential reads them in its next Studio turn, QA's way, in its one Play,
@@ -238,6 +240,115 @@ turns has run as planned:
     as well as for QA's Studio checks, unless Julie says otherwise. Houses 2 and 3 don't wait for it.
     (QA had proposed that Studio's second character covers it; Executive Development kept Julie's
     test.)
+
+**R-QA2 and R-QA4, run (QA, 2026-12-24, one Play, Studio 118eb278).**
+- **The build:** townhomes 1 to 4 with separate flights. Residential took the combined stairs out
+  because they cost more draw calls, so these are the stairs that get copied. Houses 1 to 3 had the
+  bigger rooms. Nothing was saved or reverted, and Edit didn't change: the digest was 206 / 13628 /
+  1082114129 before and after, with 5,771 residential parts.
+- **How it was walked:**
+  - A path finder laid out each route for each body. It keeps the torso only just clear of the
+    walls, so the walks hug the walls: the worst case.
+  - The character then walked the path with physics (MoveTo).
+  - Logged each frame: catches, jumps, body parts and accessories inside parts, the camera inside a
+    part or a neighbour's home, and the camera jumping in and back out.
+- **Bodies:** the Studio avatar's scales (standard; tallest Rthro at height 1.05; slender at width
+  0.7 and proportion 1; widest at height 1.05 with width and depth 1), plus default blocky parts.
+  Each body carried a backpack, a coat, a dress, large hair, both shoulders, a waist piece and a
+  held rake. **Stand-ins, said plainly:** the accessories were plain boxes fitted to each body, not
+  catalog items and not real layered clothing. The layered shoes were left out of the accessory
+  checks, because their cages hang below the floor.
+- **Routes:** all of section 2's routes.
+  - Townhome 1: every room on all three floors, both stairs, out to the terrace.
+  - Townhomes 2 to 4: the front door and the first stair. Their doors were opened by a client probe
+    in the Play only.
+  - Flat A2: block A's entrance, the lobby, the core stair, A2's door and every room.
+  - House 1: the hall, the ground-floor rooms, the stair and the upstairs rooms.
+- **2.1 and 2.2, passed.** Every body walked every route with no catch, no jump and no steering.
+  - No torso, head or leg went into a wall.
+  - Arms and hands grazed partitions, handrails and door casings, at most 0.20 studs in (the
+    partitions are 0.4 thick). Never through.
+  - The head touched a stair tread by up to 0.10 a few times. It didn't happen again in a logged
+    rerun.
+  - No accessory showed inside a neighbour's home.
+  - My first coat and dress were too long: their hems went 1.9 below A2's floor into flat A1. That
+    was my stand-in's fault. With body-fitted ones it doesn't happen.
+  - The path finder refused blocky's widest torso on townhome 4's first flight. Walked with
+    physics, it went through fine: the refusal was the finder being strict, not the stair.
+- **2.4, the camera:** the occlusion mode is Zoom and the maximum zoom is 400. It was checked at
+  default zoom and fully zoomed out.
+  - **Walls and neighbours: passed.** The camera never went inside a neighbour's home. It was
+    never inside a wall except for four single frames, each 0.11 to 0.17 studs in: townhome 1's
+    kitchen window lining, townhome 4's partition, house 1's siding and block A's core spine.
+  - **Landings: a finding for Residential.** It's not a steady shake. The camera jumps in and back
+    out:
+    - townhomes' stairs: never. The camera stays close (median 2.7 studs).
+    - block A's half-landing under the stair window: 2 times at default zoom, 7 times fully zoomed
+      out. Fully zoomed out, the camera swings out through the stair window to full distance and
+      back.
+    - house 1's stair: 2 times at default zoom, 6 times fully zoomed out.
+    - These counts came from Studio in the background (13 to 21 fps).
+- **2.6 (the one-Play part): passed.**
+  - The second character was in the Players group, which passes through itself.
+  - It went through the player on townhome 1's first flight (0.43 studs apart), at A2's door
+    (0.33) and at townhome 1's front door (0.21). No catch.
+  - The two-player test stays Julie's.
+- **2.3 on the phones (iPhone 7 and iPhone 17 Pro, sideways): passed.**
+  - The thumbstick walked the widest body, with its kit, from the path up the stoop and through
+    townhome 1's front door into the hall. No jump, and no steering round the frame.
+  - Tapping the phone button inside opens and closes the phone.
+  - Tapping the test-entry prompt works.
+  - The level-up card at Level 11 closes with a tap.
+  - Tap points: GUI coordinates on the iPhone 7; minus (62, 20) on the Pro.
+  - **Not covered:**
+    - the prompt's look: its billboard doesn't show in screen captures;
+    - holding the phones upright;
+    - each body on each phone: the matrix was walked at desktop size, and only the widest body
+      walked on the phones;
+    - a Level 11 save for the matrix walks: the save was Level 1 for those and Level 11, set with
+      the dev panel's SetLevel, for the phone walks.
+- **The views' phone-size framing:** all 12 views of townhome 1, block A and the district, on both
+  phones.
+  - Block A's views and the district fit.
+  - Townhome 1 "from the courtyard" shows only the front door and window. "From Market Street"
+    shows only the back wall.
+  - Flat A2's living room was dark at that game time.
+  - The HUD and the tester buttons sit over the frame's edges.
+  - **Not framed:** house 1's five views and houses 2 and 3's. Their positions come from the build
+    script's turned frames, and I didn't work them out in Play.
+- **R-QA4 (2.5, furnished): passed, with two findings.**
+  - Residential's script placed all 34 stand-ins, with no MISSING and no TOO BIG.
+  - The widest body, with its full kit and the rake, walked townhome 1 and flat A2 furnished: no
+    catch, no jump.
+  - 32 of 34 pieces can be reached. Two can't be used properly:
+    - **Townhome 1's WC basin:** the toilet stand-in (3.4 × 2.0, Residential's estimate) leaves 1.4
+      studs between it and the WC's front wall. The widest body (torso 1.9) gets no closer than 3.2
+      studs to the basin; a slender one (1.3) gets through.
+    - **Flat A2's wardrobe 1:** the chest stands in front of it. It can be reached only from its
+      corner, 1.3 studs away.
+  - The doors', halls' and stairs' clear widths weren't measured again. The walk shows only that
+    they let the widest body through.
+  - **Not covered:** flat A2's bath, toilet and basin (no spots on sheet 31), and the real
+    furniture (Interior Design walks that later).
+
+**R-QA1 and R-QA3, Residential's readings checked by QA (2026-12-24).**
+- **Views: passed.** Every view with homes in it is under 800,000 triangles and 600 draw calls.
+  - S0's Market Street view at block A reads 1,060,226 triangles. That's the city behind, with no
+    homes in front of it: with the homes in, the same view reads 71,578.
+- **Shadows: passed.** 43 lights cast shadows, none of them in the homes.
+- **The copy test: passed.**
+  - Another home adds 22,610 triangles and 3 draw calls to the district, so the pieces are shared.
+  - To ask Residential: the north row's draw calls fell from 155 to 100 with the extra home.
+- **Planting: fails the 30,000-a-lot line.**
+  - Townhome 1: 60,270. Townhomes 2 to 4: 51,282 each.
+  - Houses 1 to 3: 47,814, 67,750 and 83,856. These were already known, and Julie decides before
+    houses 4 to 9.
+- **Parts:** the forecast is about 16,400 against the 16,000 budget, about 2.5% over.
+- **Memory:** it can't be compared. The readings come from two Plays, with the editor's memory
+  included.
+- **Not read again after house 3's changes.**
+- **Headroom:** Residential's check aims wrong on turned homes, where it reads 0.4 and 0.5. Measured
+  separately, it's 7.47.
 
 **Reported:**
 - each turn's results go to Executive Development and Residential, in QA's notes and here;
