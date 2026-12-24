@@ -563,6 +563,8 @@ as the studio's does.
     closed space: 7.4 × 4.2 as built (lx 5.2–12.6 × lz 13.2–17.4). At 5.3 long, a door opening in
     left only 1.3 for the toilet, and a door opening out had nowhere to go in the hall. Its 3.4 door
     opens in, with the door's area at lx 5.2–9.2:
+    - (The deeper townhome's WC replaces this: it runs to lx 14.1, its toilet against the back
+      wall. See section 5, "The re-plans' spots".)
     - `WC.Toilet` at lx 9.2–12.6 × lz 14.6–16.6, facing the door;
     - `WC.Basin`, the cloakroom basin, at lx 11.4–12.6 × lz 13.2–14.4 in the far front corner. It's
       reached along the 1.4 beside the toilet.
@@ -1230,7 +1232,10 @@ as Residential drew it.
   - One bedside table, lx 3.2–5.8 × lz 33.4–36.0, clear of the side window.
   - Wardrobe 1 and Wardrobe 2 at lx 1.2–3.3 and 3.4–5.5, and the dressing table at lx 5.7–8.7,
     all on the front wall, lz 16–18, clear of the door's area (from lx 9).
-  - The chest of drawers on the side wall, lx 1–3 × lz 18.4–22.0, before the window.
+  - The chest of drawers on the side wall, lx 1–3 × lz 20.4–24.0, before the window. That leaves
+    2.4 in front of Wardrobe 1, and 2.8 between the chest's end and the bed's foot, the way into
+    the walk beside the bed. (Moved 2026-12-24: at lz 18.4–22.0, QA's furnished walk found it 0.4
+    in front of Wardrobe 1, which could only be reached from its corner.)
 - The kitchen run, the table for four in the dining end, and the lights stand as drawn.
 - **Bathroom** (added 2026-12-23, for QA's furnished walk; sheet 31 drew none). The room is lx
   14.4–23.2 × lz 26.4–36, reached by its way in, lx 18.8–23.2 × lz 21.8–26.4:
@@ -1253,8 +1258,11 @@ as Residential drew it.
   - The bookshelf goes on the TV's wall, lx 16.3–20.7 × lz 15.9–17.5.
   - The rug goes at lx 7.0–19.0 × lz 5.1–16.1.
   - The lights stand.
-- **WC:** the toilet takes its full 3.4, lx 10.7–14.1 × lz 19.3–21.3. The cloakroom basin is
-  lx 12.9–14.1 × lz 17.9–19.1. Both stay clear of the door's area, which runs to lx 10.6.
+- **WC** (lz 17.9–22.1, to its end wall at lx 14.1): the toilet takes its full 3.4, against the
+  back wall, lx 10.7–14.1 × lz 20.1–22.1. The cloakroom basin is in the front corner, lx 12.9–14.1 ×
+  lz 17.9–18.9. That leaves 2.2 to walk to the basin, and both stay clear of the door's area, which
+  runs to lx 10.6. (Moved 2026-12-24: QA's furnished walk found the toilet at lz 19.3–21.3 left 1.4
+  to the front wall, too narrow for the widest body, 1.9 across, to reach the basin.)
 - **Kitchen:** stands as drawn, with 4.5 between the run and the table.
 - **Master bedroom:**
   - The bed, bedside tables, wardrobes and chest stand as drawn.
@@ -1325,8 +1333,10 @@ replaces it.
 - **Master bedroom:**
   - The bed, lx 5.2–13.4 × lz 29.5–41, with a bedside table each side, lx 2.6–5.2 and 13.4–16 ×
     lz 38.4–41.
-  - Wardrobes lx 1.2–3.3 and 3.4–5.5 and the dressing table 5.7–8.7, all at lz 18–20, and the chest
-    lx 1–3 × lz 20.4–24, in the dressing end.
+  - Wardrobes lx 1.2–3.3 and 3.4–5.5 and the dressing table 5.7–8.7, all at lz 18–20, in the
+    dressing end, and the chest on the side wall, lx 1–3 × lz 22.4–26.0. That leaves 2.4 in front of
+    Wardrobe 1, and the walk beside the bed stays 4. (Moved 2026-12-24 with block A's chest: at
+    lz 20.4–24 it stood 0.4 in front of Wardrobe 1.)
 - **Bathroom and laundry:** the bath lx 31.4–35 × lz 32.3–40.8, the washer-dryer 31–35 × 23.8–27,
   the basin 21.8–23.9 × 29–32 and the toilet 21.8–25.2 × 34–36.
 - **Checks:**
