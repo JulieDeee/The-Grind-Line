@@ -505,21 +505,35 @@ function CP.streetscape()
 	local board = WB.rect(tr, "Board", tx - 2, tz + 0.12, tx + 2, tz + 0.24, 5.8, 8.2, { color = GREEN })
 	WB.rect(tr, "Frame", tx - 2.08, tz + 0.1, tx + 2.08, tz + 0.2, 5.72, 8.28, { color = CREAM })
 	WB.signText(board, Enum.NormalId.Back, "TRUCK ROUTE\nCommerce Park\nnext left", SERIF, CREAM, 40)
-	-- lamps along the sidewalks (curb side), about every 80
+	-- lamps along the sidewalks (curb side), about every 80. (2026-12-24, Julie: "can we move the
+	-- ones that are on the sidewalk but have grass near them into the grass?") The walk's spot still
+	-- decides which lamps there are; where the walk has grass behind it, the lamp stands 1.25 into
+	-- that grass instead (`gz`, the row in one line). `grass` lists those lamps by x: the shift along
+	-- the walk that clears a street tree's low crown, and the grass's height where it isn't 0 (Lakeside
+	-- Event Rentals' front lawn). The rest stay on the walk: paving behind them, a street maple's crown
+	-- over every spot within 8 either way (Gateway -172 and 372, Commerce Way north -532), the Town
+	-- Hall lawn (Mrs. Bennett's mowing, Gateway north -52) or a greybox block still to be built
+	-- (Commerce Way -132 and -52, both sides). docs/world/STREET_LAMPS_PLAN.md.
 	local lamps = WB.model(m, "Lamps")
-	local function lampRow(z, x0, x1)
+	local BACK = 5 + 1.25 -- the walks are 5 deep (WALK_BANDS)
+	local function lampRow(z, x0, x1, gz, grass)
 		for x = x0, x1, 80 do
 			if math.abs(x - sx) > 14 and math.abs(x - (AISLE[1] + AISLE[2]) / 2) > 10 and free(x, z, 1.2, 1.0, 6) then
-				WB.lamp(lamps, V(x, 0.8, z))
+				local g = grass and grass[x]
+				if g then
+					WB.lamp(lamps, V(x + g[1], g[2] or 0, gz))
+				else
+					WB.lamp(lamps, V(x, 0.8, z))
+				end
 			end
 		end
 	end
-	lampRow(GATEWAY[1] - 0.7, -532, -52)
-	lampRow(GATEWAY[1] - 0.7, 52, 172)
-	lampRow(GATEWAY[2] + 0.7, -572, -52)
-	lampRow(GATEWAY[2] + 0.7, 52, 572)
-	lampRow(COMMERCE[2] + 0.7, -532, -52)
-	lampRow(COMMERCE[1] - 0.7, -532, -52)
+	lampRow(GATEWAY[1] - 0.7, -532, -52, GATEWAY[1] - BACK, { [-292] = { 0 } })
+	lampRow(GATEWAY[1] - 0.7, 52, 172) -- the Commons club plaza behind them
+	lampRow(GATEWAY[2] + 0.7, -572, -52, GATEWAY[2] + BACK, { [-572] = { 0 }, [-492] = { -2 }, [-332] = { -4 }, [-252] = { 0 }, [-92] = { 0 } })
+	lampRow(GATEWAY[2] + 0.7, 52, 572, GATEWAY[2] + BACK, { [52] = { 0 }, [132] = { 0 }, [212] = { 0 }, [292] = { -8 }, [452] = { 0 }, [532] = { 0 } })
+	lampRow(COMMERCE[2] + 0.7, -532, -52, COMMERCE[2] + BACK, { [-532] = { -6 }, [-452] = { -4 }, [-292] = { 6, 0.3 } })
+	lampRow(COMMERCE[1] - 0.7, -532, -52, COMMERCE[1] - BACK, { [-372] = { 0 } })
 	for _, g in GAPS do
 		local z = (g[1] + g[2]) / 2
 		WB.lamp(lamps, V(SERVICE.x0 - 2, 0.65, z))

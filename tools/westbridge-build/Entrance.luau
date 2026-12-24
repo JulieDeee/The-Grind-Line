@@ -908,13 +908,30 @@ function Entrance.boulevard()
 	end
 	task.wait()
 	-- lamps on the sidewalks about every 60 (the bridge has its own), then street trees about
-	-- every 30 just outside the sidewalks, each where nothing else stands
+	-- every 30 just outside the sidewalks, each where nothing else stands.
+	-- (2026-12-24, Julie: "can we move the ones that are on the sidewalk but have grass near them
+	-- into the grass?") The walk's spot still decides which lamps there are; TO_GRASS moves a lamp
+	-- 1.25 into the grass outside the walk (x +-31.25, each side's row in one line), at the z given:
+	-- shifted along the walk where a street tree's crown hangs over the spot, the two sides moved
+	-- together so each pair still faces across the boulevard. The rest stay on the walk: a street
+	-- tree's crown over every spot within 8 either way (west -641, -527, -467 and -386), the club
+	-- plaza's paving behind (east -467). The trees' spots (x +-37) are well clear of the lamps'.
+	-- docs/world/STREET_LAMPS_PLAN.md.
+	local TO_GRASS = {
+		[-1] = { [-698] = -698, [-584] = -586, [-308] = -302, [-251] = -243 },
+		[1] = { [-698] = -698, [-641] = -641, [-584] = -586, [-527] = -527, [-386] = -386, [-308] = -302, [-251] = -243 },
+	}
 	local lamps = WB.model(m, "Lamps")
 	for _, s in { -1, 1 } do
 		local last = math.huge
 		for z = LANDSCAPED[2] - 8, LANDSCAPED[1] + 4, -3 do
 			if math.abs(z - last) >= 56 and not within(z, CROSSINGS, 3) and not within(z, { { -384, -330 } }, 0) and free(s * 25.3, z, 1.2, 1.0, 6) then
-				WB.lamp(lamps, V(s * 25.3, 0.8, z))
+				local gz = TO_GRASS[s][z]
+				if gz then
+					WB.lamp(lamps, V(s * (WALK + 1.25), 0, gz))
+				else
+					WB.lamp(lamps, V(s * 25.3, 0.8, z))
+				end
 				last = z
 			end
 		end
