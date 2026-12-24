@@ -1,0 +1,129 @@
+# The next rides: a faster bike, a row boat and a moped
+
+Transportation & Logistics, 2026-12-24. **A proposal on paper: nothing is built, and nothing here is approved.**
+Prices are not in it; Executive Development takes those to Julie.
+
+| Ride | Opens | Recommended | Top speed |
+|---|---|---|---|
+| Faster bike | Level 13 (proposed) | B, the club road bike | 31 studs a second |
+| Row boat | Level 15 (Julie, 2026-12-24) | A, the varnished lake boat | 9 |
+| Moped | Level 20 (Julie, 2026-12-24) | A, the classic step-through | 36 |
+
+For comparison: walking is 16 to 21 with Fitness, the Cruiser Bicycle 26, Maplewood's traffic 26, the work pickup 50.
+
+**Pictures:** three candidates of each, drawn to scale with a rider, are in `captures/ride-candidates/` (`bike.png`,
+`boat.png`, `moped.png`). They are drawings that show shape, size and color, not the finished models. The page that
+draws them is `tools/westbridge-plan/ride-candidates.html`. Once Julie picks one of each, she sees pictures of the
+real model before it goes on sale.
+
+## 1. The faster bike
+
+**Speed: 31**, about a fifth faster than the Cruiser. That is enough to feel, and it leaves room for the moped.
+
+| | Candidate | For | Against |
+|---|---|---|---|
+| A | The black and orange bike in Spoke & Pedal's window | the model exists | one solid piece: no paint choice, and its wheels can't turn |
+| **B** | **The club road bike** (recommended) | clearly an upgrade; the library's paints; suits the Cycling Club later | a new model |
+| C | The fast town bike | the easiest fit for the basket | looks much like the Cruiser |
+
+**Deliveries.** The basket and panniers move to it, with the same four packages. Its owner keeps every delivery job.
+What has to change for that:
+
+- `Config/Cargo`: the bike gets the same two slots, both accessories list it, and each gets its own mounting point,
+  because the frame is a different shape;
+- `Config/Items`: today the basket can only be bought by someone who owns the Cruiser. It should accept either bike;
+- the words "Fits the Cruiser Bicycle" on both accessories.
+
+**What it does to delivery pay:** no pay changes. The tip's target time is worked out at 26 studs a second, so tips
+stay exactly as reachable for a Cruiser owner and become a little easier on the faster bike.
+
+**Riding, parking and work areas** are the Cruiser's, unchanged: the same controls, the same Ride button, no jumping,
+and the closed work areas stop it at the tape.
+
+**The Cycling Club** opens at Level 21 in Cedarbrook. Run checkpoints refuse anyone faster than 24, so the club needs
+its own checkpoint speed. That belongs to its own plan. The Cruiser should be welcome in the club too.
+
+## 2. The row boat, on Westbridge's lake
+
+**Speed: 9**, slower than walking, as rowing a wooden boat should be.
+
+| | Candidate | For | Against |
+|---|---|---|---|
+| **A** | **The varnished lake boat** (recommended) | steady and wide; matches the timber deck | dark wood on dark water |
+| B | The painted club boat | the same hull in white and green; easiest to see from the shore | looks like a club's boat, and the club is Cedarbrook's |
+| C | The training boat | looks fast | best kept for Cedarbrook, which is for experienced rowers |
+
+A and B are 12.5 long and 4.4 wide; with the oars out, about 10.5 across.
+
+**The water allows a lap of about 250 studs.** That is the longest oval that keeps the boat's middle 9 from the
+shore and the deck, worked out from the lake's own building sums. One lap takes about 28 seconds at 9, so three laps
+(about 85 seconds) match a run club's length. Gameplay decides the laps and the rowing points.
+
+**How it moves:**
+
+- Push forward to row, sideways to turn, and let go to glide to a stop. The oars, the arms and the back move with
+  each stroke. The rower faces backward, as in life; the camera looks the way the boat is going.
+- The boat stays level at the water's surface, with a slight rock. It can't sink, tip over or leave the lake, and an
+  invisible edge turns it gently along the shore.
+- Boats pass through one another, as players do, so nobody can block the deck or a lap.
+- The lake is a see-through surface with nothing solid in it, not Roblox's swimming water. So nobody gets out in the
+  middle: getting out always puts the rower back on the deck.
+- A button on the deck starts it. The deck has a railing on both sides and at the end, so the rower is placed in the
+  boat just past the end of the deck. **Nothing on the deck or the shore has to move.** A gap in the railing would
+  look more natural, but that is World's to offer and Julie's to choose.
+- The boat belongs to the deck, not to the player: it appears for the row and goes away after.
+
+This is a new kind of ride, so it needs the most testing of the three, first on Julie's phone.
+
+## 3. The moped
+
+**Speed: 36.** Faster than any bike, and well under the pickup's 50.
+
+| | Candidate | For | Against |
+|---|---|---|---|
+| **A** | **The classic step-through** (recommended) | reads as a moped at once; its rack can take a delivery box later | the most parts to model |
+| B | The modern city moped | simple shapes | the closest in outline to a scooter |
+| C | The delivery moped | made for deliveries | no moped deliveries are planned yet |
+
+**Keeping it apart from the referral scooter:** the moped has a seat, big wheels, an engine sound, a lamp and a full
+helmet, and it is bought with game money. The scooter's own plan stays closed until January 9; nothing here touches it.
+
+- **How it rides:** the bike's way (the same thumbstick, Ride button and parking), not the pickup's pedals and
+  steering slider. That is already proven on Julie's phone. The one doubt is that a bike turns on the spot, which may
+  look wrong at 36. We test that first, and if it does, it moves to the pickup's driving system with its own handling.
+- **Where it may ride:** roads, driveways and parking lots. On sidewalks, lawns and park paths it slows to walking
+  pace instead of stopping, so nobody gets stuck. This slowing doesn't exist yet and is new work.
+- **Parking:** the bike's rules (level ground, off the road, clear of doors and work areas). It is 6.1 long, so it
+  fits wherever a bike does, and a car space too. No new parking is needed.
+- **Traffic:** Maplewood's cars already stop for a player in the road and are never solid, so there are no crashes and
+  no damage. At 36 a moped comes up behind a car doing 26 and passes through it, so it should ease off behind one.
+  The cars' braking distance for a player at 36 needs checking.
+- **Work areas:** the invisible edge that stops bikes and vehicles stops a moped too, with the same message.
+- **A course first?** Yes: one short, free course at the Academy, about three minutes, taken once (start, stop, turn,
+  give way, park). It fits the driving half of each hour, :00 to :40, between 0700 and 1500. If the Academy's courses
+  aren't open by Level 20, the moped goes on sale without it, so the course never holds it up.
+
+## 4. Are the speeds a problem?
+
+**No, on paper. None is tested yet.**
+
+- **Loading the map:** the game keeps 3,000 studs around each player loaded, which is almost the whole map, so nothing
+  has to load faster for a faster ride. The pickup already drives at 50.
+- **The movement checks:** each ride's limit follows its own speed by a fixed margin (31 becomes 35, 36 becomes 40).
+  Nothing else is loosened, except that the shortest time the server accepts for a delivery leg is worked out from the
+  fastest bicycle, so it drops by about a seventh for everyone. That is a small change and safe.
+- **The boat** needs its own check, because no existing one covers something moving on water.
+
+Before each goes on sale: a ride across both districts on Julie's phone, a slow connection, and a second player watching.
+
+## 5. Order of work
+
+1. The faster bike, for Level 13. It reuses almost everything the Cruiser has.
+2. The row boat, for Level 15, with Gameplay's rowing points.
+3. The moped, for Level 20. The compact car follows it; its level isn't set.
+
+## 6. What Julie decides
+
+1. Which bike: A, B or C. This is the only one needed now.
+2. Which boat: A, B or C.
+3. Which moped: A, B or C, and whether it needs the short course first.

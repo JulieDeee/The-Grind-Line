@@ -1,0 +1,95 @@
+<!doctype html><meta charset="utf-8"><title>Ride candidates</title>
+<!-- The candidates for docs/world/NEXT_RIDES_PROPOSAL.md, drawn to scale (Transportation & Logistics, 2026-12-24).
+     One picture each: ride-candidates.html?s=bike, ?s=moped, ?s=boat (1500 x 760), taken with headless Edge into captures/ride-candidates. -->
+<style>
+body{margin:0;background:#eef1ee;font:15px/1.35 "Segoe UI",sans-serif;color:#22302a;width:1500px}
+h1{font-size:25px;margin:20px 28px 2px}p.s{margin:0 28px 12px;color:#52625a}
+.r{display:flex;gap:14px;padding:0 28px}.c{flex:1;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #d6ddd7}
+.c.best{border:3px solid #2f8054}.t{padding:12px 16px 14px;min-height:104px}.t b{font-size:18px}.tag{float:right;background:#2f8054;color:#fff;border-radius:20px;padding:2px 11px;font-size:13px}
+.t ul{margin:7px 0 0;padding-left:18px}svg{display:block;width:100%}
+</style><div id="o"></div><script>
+const S=new URLSearchParams(location.search).get('s')||'bike';let U=62,OX=0,OY=0,G='';
+const X=x=>(OX+x*U).toFixed(1),Y=y=>(OY-y*U).toFixed(1);
+const L=(pts,c,w,o='')=>{G+=`<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w*U}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`};
+const F=(d,c,o='')=>{let i=0;const t=d.replace(/(-?[\d.]+),(-?[\d.]+)/g,(m,a,b)=>X(+a)+','+Y(+b));G+=`<path d="${t}" fill="${c}" ${o}/>`};
+const C=(x,y,r,c,o='')=>{G+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${r*U}" fill="${c}" ${o}/>`};
+const E=(x,y,a,b,c,o='')=>{G+=`<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${a*U}" ry="${b*U}" fill="${c}" ${o}/>`};
+function tube(a,b,c,w){L([a,b],c,w);const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),n=[-dy/l*w*.22,dx/l*w*.22],s=n[1]<0?-1:1;L([[a[0]+n[0]*s,a[1]+n[1]*s],[b[0]+n[0]*s,b[1]+n[1]*s]],'rgba(255,255,255,.38)',w*.2)}
+function wheel(x,y,r,tyre,rim,n,hub=.09){C(x,y,r-tyre/2,'none',`stroke="#1d1f21" stroke-width="${tyre*U}"`);C(x,y,r-tyre-rim/2+.01,'none',`stroke="#aeb6ba" stroke-width="${rim*U}"`);
+ for(let i=0;i<n;i++){const a=i*Math.PI*2/n,b=a+(i%2?.5:-.5);G+=`<line x1="${X(x+hub*Math.cos(b))}" y1="${Y(y+hub*Math.sin(b))}" x2="${X(x+(r-tyre-rim)*Math.cos(a))}" y2="${Y(y+(r-tyre-rim)*Math.sin(a))}" stroke="#8d979c" stroke-width="1.1"/>`}C(x,y,hub,'#767f84')}
+function cast(x,y,r,n,col){C(x,y,r,'#1d1f21');C(x,y,r*.66,'#c3c9cc');C(x,y,r*.58,'#4c5358');for(let i=0;i<n;i++){const a=i*Math.PI*2/n+.3;L([[x,y],[x+r*.6*Math.cos(a),y+r*.6*Math.sin(a)]],col,.13)}C(x,y,r*.2,'#e1e4e6')}
+function ik(a,b,l1,l2,s){const dx=b[0]-a[0],dy=b[1]-a[1];let d=Math.min(Math.hypot(dx,dy),l1+l2-.01);const k=Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d)),t=Math.atan2(dy,dx)+s*k;return[a[0]+l1*Math.cos(t),a[1]+l1*Math.sin(t)]}
+function rider(hip,lean,grip,foot,foot2,back,o={}){const sh=[hip[0]+1.55*Math.sin(lean),hip[1]+1.55*Math.cos(lean)],top=o.top||'#4a90a4',leg='#39424e',skin='#c98f6b';
+ const f=(ft,c,sc)=>{const k=ik(hip,ft,o.th||1.3,o.ca||1.35,1);L([hip,k],c,.46);L([k,ft],c,.36);L([[ft[0]-.12,ft[1]-.05],[ft[0]+.42,ft[1]-.1]],sc,.24)};
+ if(!back){f(foot2,'#2b323b','#555')}
+ else{const hd=[sh[0]+.42*Math.sin(lean)+.1,sh[1]+.62];L([[hip[0],hip[1]+.12],sh],top,.86);L([sh,[hd[0],hd[1]-.2]],skin,.3);C(hd[0],hd[1],.43,skin);
+  if(o.helmet){F(`M${hd[0]-.52},${hd[1]-.02} C${hd[0]-.6},${hd[1]+.72} ${hd[0]+.42},${hd[1]+.78} ${hd[0]+.56},${hd[1]+.12} L${hd[0]+.5},${hd[1]+.02} Z`,o.helmet)}
+  if(o.full){C(hd[0],hd[1]+.02,.54,o.full);F(`M${hd[0]+.08},${hd[1]+.2} L${hd[0]+.53},${hd[1]+.16} L${hd[0]+.5},${hd[1]-.12} L${hd[0]+.1},${hd[1]-.1} Z`,'#22292e')}
+  if(o.hair)F(`M${hd[0]-.46},${hd[1]-.12} C${hd[0]-.6},${hd[1]+.62} ${hd[0]+.36},${hd[1]+.66} ${hd[0]+.4},${hd[1]+.16} C${hd[0]},${hd[1]+.3} ${hd[0]-.2},${hd[1]+.2} ${hd[0]-.46},${hd[1]-.12} Z`,'#3a2a20');
+  f(foot,leg,'#e9ecec');const s2=[sh[0],sh[1]-.12],e=ik(s2,grip,1,1.02,-1);L([s2,e],top,.34);L([e,grip],skin,.24);C(grip[0],grip[1],.15,skin)}}
+const ground=()=>{G+=`<rect x="0" y="${OY}" width="480" height="60" fill="#c9cfca"/><rect x="0" y="${OY}" width="480" height="2" fill="#9aa49d"/>`};
+const dim=(a,b,y,t)=>{G+=`<g stroke="${S==='boat'?'#fff':'#52625a'}" stroke-width="1.3"><line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}"/><line x1="${X(a)}" x2="${X(a)}" y1="${y-5}" y2="${y+5}"/><line x1="${X(b)}" x2="${X(b)}" y1="${y-5}" y2="${y+5}"/></g><text x="${(+X(a)+ +X(b))/2}" y="${y+17}" text-anchor="middle" font-size="13" font-weight="600" fill="${S==='boat'?'#fff':'#3d4b44'}">${t}</text>`};
+function basket(x,y){F(`M${x-.62},${y+.8} L${x+.62},${y+.8} L${x+.48},${y} L${x-.48},${y} Z`,'rgba(90,98,102,.16)','stroke="#50585c" stroke-width="2.2"');for(let i=1;i<6;i++)G+=`<line x1="${X(x-.62+i*.207)}" y1="${Y(y+.8)}" x2="${X(x-.48+i*.16)}" y2="${Y(y)}" stroke="#6b7478" stroke-width="1.2"/>`;for(const k of[.27,.54])G+=`<line x1="${X(x-.48-.17*k)}" x2="${X(x+.48+.17*k)}" y1="${Y(y+k)}" y2="${Y(y+k)}" stroke="#6b7478" stroke-width="1.2"/>`}
+function pannier(x,y){L([[x-.75,y+.12],[x+.6,y+.12]],'#3d4448',.09);F(`M${x-.62},${y} L${x+.46},${y} L${x+.4},${y-1.02} Q${x-.08},${y-1.16} ${x-.55},${y-1.02} Z`,'#8a7448','stroke="#66532f" stroke-width="2"');F(`M${x-.65},${y+.03} L${x+.49},${y+.03} L${x+.45},${y-.42} L${x-.6},${y-.42} Z`,'#9d8555');L([[x-.3,y-.3],[x-.3,y-.62]],'#4d3f24',.07);L([[x+.16,y-.3],[x+.16,y-.62]],'#4d3f24',.07)}
+function bike(k){const R=1.15,r=[0,R],f=[3.18,R],bb=[1.32,.95],st=[.92,2.6],sad=[.8,3.05];
+ const ht=k.flat?[2.6,2.95]:[2.62,2.8],hb=k.flat?[2.78,2.45]:[2.76,2.4],grip=k.flat?[2.72,3.4]:[3.12,3.1];const pd=[bb[0]+.38,bb[1]-.42],p2=[bb[0]-.38,bb[1]+.42],hip=[sad[0]+.02,sad[1]+.2];
+ rider(hip,k.lean,grip,pd,p2,false,k);L([bb,p2],'#555c60',.09);wheel(...r,R,k.ty,.07,28);wheel(...f,R,k.ty,.07,28);
+ if(k.cargo)pannier(-.22,2.42);
+ tube(r,bb,k.c2,.09);tube(r,st,k.c2,.075);tube(bb,st,k.c,.16);tube([st[0]+.03,st[1]-.12],ht,k.c,k.tt||.15);tube(bb,hb,k.c,.21);tube(hb,ht,k.c,.2);
+ L([hb,[2.9,2.02],f],k.fk||k.c2,.12);L([st,sad],'#33383b',.09);F(`M${sad[0]-.5},${sad[1]+.2} Q${sad[0]-.1},${sad[1]+.17} ${sad[0]+.58},${sad[1]+.14} Q${sad[0]+.5},${sad[1]} ${sad[0]+.1},${sad[1]} L${sad[0]-.4},${sad[1]-.03} Z`,k.sd||'#23272a');
+ if(k.flat){L([ht,[2.56,3.3]],'#33383b',.1);L([[2.5,3.33],[2.82,3.4]],'#23272a',.13)}else{L([ht,[2.6,2.98],[2.98,3.08]],'#33383b',.1);L([[2.94,3.08],[3.2,3.08],[3.4,2.92],[3.36,2.62],[3.12,2.56]],k.tape||'#23272a',.1)}
+ if(k.word){const a=Math.atan2(hb[1]-bb[1],hb[0]-bb[0])*-57.3;G+=`<text transform="translate(${X(1.62)},${Y(1.17)}) rotate(${a.toFixed(1)})" font-size="9.5" font-weight="700" letter-spacing="1" fill="${k.wc}">${k.word}</text>`}
+ L([[0,R+.13],[bb[0],bb[1]+.24]],'#4a4f52',.03);L([[0,R-.13],[bb[0],bb[1]-.24]],'#4a4f52',.03);C(bb[0],bb[1],.25,'none','stroke="#5d6569" stroke-width="5"');C(0,R,.17,'#5d6569');L([bb,pd],'#3c4245',.1);L([[pd[0]-.17,pd[1]-.02],[pd[0]+.17,pd[1]-.02]],'#23272a',.09);
+ if(k.fender){for(const w of[r,f]){let q=[];for(let a=20;a<=165;a+=8)q.push([w[0]+(R+.07)*Math.cos(a/57.3),w[1]+(R+.07)*Math.sin(a/57.3)]);L(q,k.c2,.06)}}
+ if(k.cargo){L([[3.18,1.2],[3.42,2.55]],'#50585c',.06);basket(3.42,2.55)}
+ C(3.0,2.62,.1,'#f6e7a0','stroke="#444" stroke-width="1.5"');k.cargo?C(-.92,2.42,.08,'#d23b32'):C(.55,2.62,.07,'#d23b32');
+ rider(hip,k.lean,grip,pd,p2,true,k)}
+function moped(k){const R=k.R,r=[0,R],f=[k.wb,R],grip=[k.wb-.95,3.45],hip=[1.05,k.seat+.28],ft=[2.2,k.floor+.22];
+ k.wheel==='wire'?(wheel(...r,R,.2,.1,24,.17),wheel(...f,R,.2,.1,24,.17)):(cast(...r,R,5,'#b9c0c4'),cast(...f,R,5,'#b9c0c4'));
+ if(k.id==='A'){L([[k.wb,R],[k.wb-.52,2.65],[k.wb-.72,3.3]],'#aeb6ba',.13);
+  F(`M-.95,1.95 Q-.55,2.15 .25,2.05 L1.55,1.85 L1.75,1.0 L1.15,.72 L.35,.85 Q-.1,1.65 -.95,1.95 Z`,k.c);F(`M1.45,1.86 Q2.0,1.28 2.5,1.5 L3.22,2.98 L3.62,2.9 Q3.3,1.62 2.62,1.02 L1.5,.98 Z`,k.c);F(`M2.72,2.9 Q3.05,1.85 2.5,.95 L2.72,.9 Q3.55,1.8 3.3,3.0 Z`,'#f4f1e6','stroke="#d8d3c2" stroke-width="1"');
+  E(1.2,.93,.55,.34,'#a7afb3','stroke="#6b7377" stroke-width="1.5"');for(let i=0;i<4;i++)L([[1.5+i*.12,.72],[1.5+i*.12,1.12]],'#7e878b',.04);L([[.9,.66],[-.85,.72]],'#bfc6c9',.16);
+  F(`M.2,2.2 Q.2,2.62 .75,2.55 L1.75,2.42 Q1.95,2.2 1.7,2.02 L.3,2.1 Z`,'#5a3a28');L([[-.95,2.3],[.15,2.3]],'#8b9498',.07);L([[-.8,2.3],[-.3,1.95]],'#8b9498',.05);L([[-.1,2.3],[-.05,2.05]],'#8b9498',.05);
+  let q=[];for(let a=35;a<=160;a+=8)q.push([k.wb+(R+.12)*Math.cos(a/57.3),R+(R+.12)*Math.sin(a/57.3)]);L(q,k.c,.12);C(k.wb-.45,3.05,.27,'#c7cdd0');C(k.wb-.36,3.05,.2,'#fbf2c0','stroke="#999" stroke-width="1.5"');L([[k.wb-.75,3.3],[k.wb-1.05,3.5]],'#8b9498',.1);L([[k.wb-.95,3.46],[k.wb-1.28,3.45]],'#23272a',.13);L([[2.0,k.floor],[2.55,k.floor]],'#23272a',.1);C(-1.0,1.95,.1,'#d23b32')}
+ else{const b=k.id==='B';L([[k.wb,R],[k.wb-.5,2.3]],'#8f999e',.16);
+  F(b?`M-.75,1.25 L-.7,2.25 Q-.6,2.42 -.2,2.42 L1.65,2.32 L1.9,1.1 L3.05,1.02 L3.42,2.95 L3.72,2.85 L3.6,1.0 Q3.45,.62 2.9,.6 L1.4,.6 Q1.0,.7 .85,1.35 Q.5,1.75 0,1.75 Q-.5,1.7 -.75,1.25 Z`:`M-.8,1.35 L-.95,2.1 Q-.9,2.3 -.5,2.32 L1.55,2.25 L1.95,1.12 L2.95,1.06 L3.15,2.7 L3.5,2.9 L3.72,1.4 Q3.5,.66 2.9,.62 L1.4,.62 Q1.0,.7 .85,1.4 Q.45,1.7 0,1.7 Q-.45,1.7 -.8,1.35 Z`,k.c);
+  F(`M1.85,1.12 L3.05,1.04 L3.1,.86 L1.8,.86 Z`,'#30363a');F(b?`M-.62,1.86 L1.72,1.8 L1.66,2.1 L-.66,2.1 Z`:`M-.9,1.75 L1.72,1.7 L1.65,1.95 L-.95,1.95 Z`,k.c2);
+  F(`M-.55,2.42 Q-.6,2.66 -.2,2.68 L1.35,2.6 Q1.8,2.55 1.72,2.3 Z`,'#2b3033');F(`M${k.wb-.62},${R+.78} Q${k.wb},${R+1.02} ${k.wb+.72},${R+.55} L${k.wb+.6},${R+.42} Q${k.wb},${R+.78} ${k.wb-.6},${R+.6} Z`,k.c);
+  L([[3.42,2.85],[3.08,3.4]],'#4d5559',.13);F(b?`M2.95,3.3 L3.55,3.35 Q3.75,3.1 3.62,2.8 L3.1,2.85 Z`:`M2.95,3.25 L3.5,3.3 L3.68,2.75 L3.1,2.7 Z`,k.c);F(b?`M3.5,3.22 L3.68,3.12 L3.66,2.9 L3.5,2.92 Z`:`M3.42,3.12 L3.62,3.0 L3.62,2.82 L3.42,2.86 Z`,'#fbf2c0');L([[k.wb-.9,3.42],[k.wb-1.25,3.42]],'#23272a',.14);F(`M-.78,2.08 L-.62,2.08 L-.62,1.85 L-.8,1.85 Z`,'#d23b32');
+  E(.35,.95,.55,.24,'#5d666b');}
+ if(k.box){F(`M-1.75,2.62 L.05,2.62 L.05,4.15 Q-.0,4.3 -.2,4.3 L-1.55,4.3 Q-1.75,4.3 -1.75,4.1 Z`,k.bc||'#f3f4f2','stroke="#8d979c" stroke-width="2"');L([[-1.73,3.72],[.03,3.72]],'#8d979c',.04);F(`M-1.75,2.86 L.05,2.86 L.05,3.06 L-1.75,3.06 Z`,k.c2);L([[-1.5,2.52],[.1,2.52]],'#4d5559',.09);L([[-1.3,2.5],[-.75,2.05]],'#4d5559',.08);L([[-.45,2.5],[-.45,2.2]],'#4d5559',.08)}
+ L([[k.wb-.72,3.5],[k.wb-.9,4.0]],'#4d5559',.05);E(k.wb-.95,4.06,.18,.13,'#2b3033');rider(hip,.06,grip,ft,ft,true,k)}
+function water(y){G+=`<rect x="0" y="${y}" width="480" height="300" fill="#5f8c80"/><rect x="0" y="${y}" width="480" height="3" fill="#a9cbbf"/>`;for(let i=0;i<7;i++)G+=`<path d="M${20+i*68},${y+16+(i%3)*9} q14,-5 28,0" fill="none" stroke="#8ab3a6" stroke-width="2"/>`}
+function boat(k){const l=k.len,h=k.h,W=k.wid;OX=240-l/2*U;OY=172;const hip=[l*.5-.1,.95+k.up],foot=[l*.5-2.0,.55],sh=[hip[0]+.35,hip[1]+1.5];
+ // seated facing the stern (left), pulling: drawn mirrored
+ const top='#c0563f',skin='#a87252',kn=[hip[0]-1.15,hip[1]+.62],grip=[hip[0]-.75,hip[1]+.85],hd=[sh[0]+.02,sh[1]+.62],pin=[l*.5-.62,h+.3+k.up*.4];
+ L([hip,kn],'#39424e',.44);L([kn,foot],'#39424e',.34);L([hip,sh],top,.84);C(hd[0],hd[1],.43,skin);F(`M${hd[0]+.46},${hd[1]-.12} C${hd[0]+.6},${hd[1]+.62} ${hd[0]-.36},${hd[1]+.66} ${hd[0]-.4},${hd[1]+.16} C${hd[0]},${hd[1]+.3} ${hd[0]+.2},${hd[1]+.2} ${hd[0]+.46},${hd[1]-.12} Z`,'#241a15');
+ const e=ik([sh[0],sh[1]-.1],grip,1,1.02,1);L([[sh[0],sh[1]-.1],e],top,.33);L([e,grip],skin,.23);C(grip[0],grip[1],.14,skin);
+ F(`M0,${h*.98} Q${l*.5},${h*.72} ${l},${h*1.28} Q${l*.97},${h*.3} ${l*.86},-.32 L${l*.1},-.36 Q${l*.015},0 0,${h*.98} Z`,k.c);
+ if(k.planks)for(const q of[.72,.46,.2])L([[l*.012,h*q],[l*.25,h*q*.86-.03],[l*.5,h*q*.8-.05],[l*.75,h*q*.9],[l*.965,h*(q*1.25)]],k.cd,.035);
+ if(k.band)L([[l*.012,h*.74],[l*.25,h*.6],[l*.5,h*.55],[l*.75,h*.66],[l*.975,h*.98]],k.band,.13);
+ L([[0,h*.98],[l*.25,h*.87],[l*.5,h*.85],[l*.75,h*.97],[l,h*1.28]],k.rail,.12);if(k.rig)L([[pin[0]+.5,h*.8],[pin[0],pin[1]]],'#5b6468',.08);C(pin[0],pin[1],.1,'#5b6468');
+ L([[grip[0]-.05,grip[1]],[pin[0],pin[1]],[pin[0]+3.1,-.12]],k.oar,.085);F(`M${pin[0]+2.75},.02 L${pin[0]+3.75},-.3 L${pin[0]+3.65},-.62 L${pin[0]+2.68},-.2 Z`,k.blade,'stroke="#0003" stroke-width="1"');
+ water(OY);
+ // from above
+ OY=300;const w=W/2;F(`M0,${w*.62} Q${l*.05},${w*.86} ${l*.3},${w} Q${l*.75},${w*1.05} ${l},0 Q${l*.75},${-w*1.05} ${l*.3},${-w} Q${l*.05},${-w*.86} 0,${-w*.62} Z`,k.rail);const i=w-.2;F(`M.2,${i*.6} Q${l*.07},${i*.86} ${l*.3},${i} Q${l*.74},${i*1.02} ${l-.6},0 Q${l*.74},${-i*1.02} ${l*.3},${-i} Q${l*.07},${-i*.86} .2,${-i*.6} Z`,k.in);
+ for(const q of k.seats){const m=q>.7?.52:q<.3?.72:.8;L([[l*q,-i*m],[l*q,i*m]],k.seat,.6)}for(const s of[-1,1]){const px=l*.5-.62,py=s*(w+(k.rig?.7:.05));if(k.rig)L([[px+.4,s*i*.9],[px,py]],'#5b6468',.08);L([[px-.25,s*.35],[px,py],[px+.95,py+s*2.35]],k.oar,.1);L([[px+.95,py+s*2.35],[px+1.25,py+s*3.0]],k.blade,.36);C(px,py,.1,'#5b6468')}
+ E(l*.5+.15,0,.55,.8,'#c0563f');C(l*.5+.15,0,.42,'#241a15');dim(0,l,444,`${l} studs long, ${k.wid} wide`)}
+const D={
+bike:{h:'The faster bike: three candidates',p:'Side views to one scale, each with the rider in place and today\'s basket and panniers fitted.',H:360,cards:[
+ {n:'A · The shop window bike',k:{c:'#24282b',c2:'#e07a26',fk:'#e07a26',ty:.09,lean:.72,tape:'#e07a26',top:'#e07a26',helmet:'#24282b',word:'',cargo:1},t:['Black and orange, drop bars, thin tires','It already stands in Spoke & Pedal\'s window','One solid piece: no color choice, wheels don\'t turn']},
+ {n:'B · The club road bike',best:1,k:{c:'#1f4f8c',c2:'#f2f4f5',fk:'#f2f4f5',ty:.1,lean:.6,tape:'#f2f4f5',top:'#1f4f8c',helmet:'#f2f4f5',word:'SPOKE & PEDAL',wc:'#fff',cargo:1},t:['Drop bars, a comfortable lean, rack points front and rear','The seven library paints; wheels that turn','Looks right in a club line and on a delivery']},
+ {n:'C · The fast town bike',k:{flat:1,c:'#b3262b',c2:'#2c3134',ty:.13,lean:.36,top:'#54616a',helmet:'#b3262b',word:'',cargo:1,fender:1},t:['Flat bars, mudguards, sits nearly upright','The easiest fit for the basket','Closest to the Cruiser, so it looks less like an upgrade']}]},
+moped:{h:'The moped: three candidates',p:'Side views to one scale. All are seated, with a round-the-town engine: nothing like the stand-up electric scooter.',H:360,cards:[
+ {n:'A · The classic step-through',best:1,k:{id:'A',R:1.0,wb:4.1,seat:2.5,floor:.92,wheel:'wire',c:'#2f7f86',full:'#f4f1e6',top:'#6b4a35'},t:['Big wire wheels, round lamp, cream leg shield, rear rack','Reads as a moped at once, and suits the town','The rack can take a delivery box later']},
+ {n:'B · The modern city moped',k:{id:'B',R:.82,wb:3.95,seat:2.6,floor:1.05,c:'#eceeed',c2:'#30363a',full:'#30363a',top:'#30363a'},t:['Flat floor, clean panels, small wheels','Simple shapes, light to draw','The nearest of the three to a scooter in outline']},
+ {n:'C · The delivery moped',k:{id:'C',R:.82,wb:3.95,seat:2.55,floor:1.05,c:'#c23a2e',c2:'#c23a2e',box:1,full:'#c23a2e',top:'#c23a2e'},t:['Low and tough, with a big box behind the seat','Made for delivery jobs, which are not planned for it yet','The box makes it look like work, not a treat']}]},
+boat:{h:'The row boat: three candidates',p:'To one scale, from the side and from above. One rower and two oars; the rower faces backward, as in a real row boat.',H:470,cards:[
+ {n:'A · The varnished lake boat',best:1,k:{len:12.5,h:1.05,wid:4.4,up:0,c:'#a5672f',cd:'#74441b',planks:1,rail:'#6a3d1a',in:'#c4894c',seat:'#8c5526',seats:[.16,.5,.8],oar:'#d8b480',blade:'#d8b480'},t:['Overlapping planks, three benches, wooden oars','Steady and wide: suits first-time rowers','Matches the lake\'s timber deck']},
+ {n:'B · The painted club boat',k:{len:12.5,h:1.05,wid:4.4,up:0,c:'#f1f2ee',cd:'#c9ccc6',band:'#1e382c',rail:'#1e382c',in:'#d9c39a',seat:'#1e382c',seats:[.16,.5,.8],oar:'#e6e2d4',blade:'#1e382c'},t:['The same hull in white with a dark green band','Room for a number on the bow (1 to 4)','Reads best from far off on dark water']},
+ {n:'C · The training boat',k:{len:15.5,h:.72,wid:2.7,up:.1,c:'#1f4f8c',cd:'#143a69',rail:'#f2f4f5',in:'#e4e8ea',seat:'#30363a',seats:[.5],rig:1,oar:'#30363a',blade:'#d8a02a'},t:['Long and narrow, oars on metal arms','Faster looking, and too close to Cedarbrook\'s racing boats','Best kept for Cedarbrook, for experienced rowers']}]}};
+const d=D[S];let h=`<h1>${d.h}</h1><p class="s">${d.p}</p><div class="r">`;
+for(const c of d.cards){G='';if(S==='boat'){U=27;G+=`<rect width="480" height="172" fill="#dbe8ea"/>`;boat(c.k)}else{U=S==='bike'?53:52;OX=S==='bike'?156:158;OY=318;G+=`<rect width="480" height="320" fill="#cddbde"/>`;ground();S==='bike'?(bike(c.k),dim(-1.15,4.33,334,'5.5 studs')):(moped(c.k),dim(-1.05,c.k.wb+c.k.R,334,(c.k.wb+c.k.R+1.05).toFixed(1)+' studs'))}
+ h+=`<div class="c ${c.best?'best':''}"><svg viewBox="0 0 480 ${d.H}">${G}</svg><div class="t">${c.best?'<span class="tag">Recommended</span>':''}<b>${c.n}</b><ul>${c.t.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`}
+document.getElementById('o').innerHTML=h+'</div>';
+</script>
