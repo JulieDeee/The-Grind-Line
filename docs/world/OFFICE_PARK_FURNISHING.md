@@ -69,7 +69,7 @@ between a window and the room:
 - **The copy room's shelving (7)** stands on its partition.
 - **The restroom stalls (6.4)** run along the side walls and meet the frosted glass side-on.
 - **The store's shelving (5.4)** stands against the stair's closed end, across the store from its
-  frosted glass.
+  frosted glass. It sits under the landing, which leaves 5.8 clear, so 0.4 is spare.
 
 ## 2. Floors, walls and windows
 
@@ -108,6 +108,19 @@ Rects are in World's terms for each office, as on sheet 41:
 
 Office B has the same numbers in its own terms, so its facings mirror on their own.
 
+**Heights** are measured from each floor's top. In World's builder (ae98777) the floor tops are
+0.8 and 13.2, and the ceilings 12.6 and 24.4. To place a piece in the town:
+
+- office A: x = 480 − u;
+- office B: x = 495 + u;
+- both: z = −805 − v.
+
+**Under the stair:**
+
+- the landing's underside is at 6.6, so the cleaning store has 5.8 clear below it;
+- under the upper flight, the clear height rises from 5.8 at v 42.4 to 11.8 at the corridor wall
+  (v 30.8).
+
 ### Ground floor
 
 | Room | Piece | Where (u0–u1 × v0–v1) | Faces, high | Library piece |
@@ -126,8 +139,8 @@ Office B has the same numbers in its own terms, so its facings mirror on their o
 | | Plant | 50.6–53.2 × 30.8–33, at the counter's end | | HousePlant |
 | | Notice board | the corridor wall, 61.6–65.4, 4.5–7.5 high | +v | TP.whiteboard |
 | Cleaning store | Shelving | 15.4–22.8 × 42.4–43.6, under the landing | +v; 5.4 high | Collision & Recovery's shelving |
-| | Mop sink and bucket | 27.2–30.6 × 30.8–32.8, by the restroom wall | | Copper Spoon's mop sink and bucket |
-| | Gameplay's cart, its place | 27.6–30.6 × 32.8–36.8, where the headroom is 9 or more | | Gameplay's |
+| | Gameplay's cart, its place | 27.6–30.6 × 30.8–34.8, in the corner by the corridor wall: 9.7 to 11.9 clear above it (World's 9 or more) | | Gameplay's |
+| | Mop sink and bucket | 27.2–30.6 × 34.8–36.8, beside the cart on the restroom wall | 1.6 high, 8.7 to 9.7 clear above it | Copper Spoon's mop sink and bucket |
 
 ### Upper floor
 

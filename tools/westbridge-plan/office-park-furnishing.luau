@@ -9,7 +9,7 @@
 -- Terms, as World's office-park.luau: u along the building from the walk between the offices (u 0)
 -- to its far end (u 70), v from the Commerce Way face (v 0) to the lot face (v 50). Rects are
 -- { u0, v0, u1, v1 }. The rooms, walls, kept-clear areas, stair and lights are copied from
--- office-park.luau (a4ea9b9); if World changes them, copy them again.
+-- office-park.luau (a4ea9b9, unchanged in 5ade088); if World changes them, copy them again.
 --
 -- The walking room (agreed with World): corridors 6; main aisles 6; 4 everywhere else a player
 -- sweeps and 4 along the window walls, measured from where the chairs go (each desk and table spot
@@ -141,11 +141,13 @@ for _, cu in { 58.2, 60.2, 62.2, 64.2 } do
 	chair("ground", cu, 43.4, "-v")
 end
 add(GF, "Plant", { 50.6, 30.8, 53.2, 33 }, "piece", "HousePlant", 4.5) -- in the corner at the counter's end
--- the cleaning store: shelving under the landing, the mop sink by the restroom wall, the cart's place
--- under the upper flight where the headroom is 9 or more
+-- the cleaning store (World's builder, ae98777: the floor top at 0.8, the landing's underside at 6.6,
+-- the upper flight's underside from 6.6 at v 42.4 to 12.6 at v 30.8): the shelving under the landing
+-- (5.4 high in its 5.8 clear), the cart's place in the corner by the corridor wall (9.7 to 11.9
+-- clear: World's 9 or more), the mop sink beside it on the restroom wall, where the ceiling comes down
 add(GF, "Shelving", { 15.4, 42.4, 22.8, 43.6 }, "fitting", "Collision & Recovery's shelving, 5.4 high", 5.4)
-add(GF, "Mop sink", { 27.2, 30.8, 30.6, 32.8 }, "fitting", "Copper Spoon's mop sink and bucket", 1.6)
-add(GF, "Cart", { 27.6, 32.8, 30.6, 36.8 }, "cart", "Gameplay's cart", 4)
+add(GF, "Cart", { 27.6, 30.8, 30.6, 34.8 }, "cart", "Gameplay's cart", 4)
+add(GF, "Mop sink", { 27.2, 34.8, 30.6, 36.8 }, "fitting", "Copper Spoon's mop sink and bucket", 1.6)
 -- on the walls (no footprint)
 add(GF, "Name board", { 14.8, 33, 15, 40 }, "flat", "a board in the office's colour, its name in letters", 0)
 add(GF, "Notice board", { 61.6, 30.8, 65.4, 31 }, "flat", "TP.whiteboard", 0)
@@ -585,7 +587,7 @@ local function plan(ox, oy, F, list, chairs, title, storey)
 		noteAt(51.9, 46.3, "kitchenette", 8)
 		nameAt(22.6, 47.6, "Cleaning store · sealed concrete", 8)
 		label(21.6, 43.0, "shelving", 8, 'fill="#1d1d1d"')
-		noteAt(26.0, 31.8, "mop sink", 8)
+		noteAt(25.2, 37.5, "mop sink", 8)
 		noteAt(26.6, 26.6, "stair's foot", 8)
 	else
 		for i, c in CENTRES do
@@ -620,7 +622,7 @@ local function plan(ox, oy, F, list, chairs, title, storey)
 		dimU(0.6, 10, 38.6, "9.4")
 		dimU(53.2, 57.2, 34.0, "4"); dimU(36, 40.5, 42, "4.5"); dimU(40.7, 45.2, 42, "4.5")
 		dimU(65.2, 69.4, 40.9, "4.2")
-		dimU(23.2, 27.2, 33.8, "4")
+		dimU(23.2, 27.2, 35.8, "4")
 	else
 		dimU(17.9, CENTRES[2] - 2.5, 9.0, "5.9")
 		dimV(CENTRES[3], 13.4, 19, "5.6")
