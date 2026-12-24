@@ -20,7 +20,7 @@ here is built, and nothing starts before Level 12 is saved, published and checke
 - **About 60 jobs** to choose from.
 - **XP from Level 12 to 13: 4,000** (10 to 11 is 1,500 and 11 to 12 is 3,000).
 - **Better window tools and better car wash equipment,** both.
-- **A faster bike** now; the moped opens at Level 20, and the compact car after it.
+- **The Road Bike,** $2,000 at Level 13 (approved); the moped opens at Level 20, and the compact car after it.
 - **Not at Level 13:** rowing on Westbridge's lake opens at Level 15 and the Cycling Club at Level 21.
 
 ## The count
@@ -65,6 +65,5 @@ Gameplay works out the list and the real count, and Julie approves it before any
 |---|---|---|
 | Better window tool | 13 | $800 |
 | Better car wash kit | 13 | $800 |
-| Road Bike | 13 | $2,000 |
 
 Each one's picture goes to Julie before it goes on sale.
