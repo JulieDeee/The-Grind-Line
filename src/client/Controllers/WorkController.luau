@@ -491,14 +491,13 @@ local TALL_FLOWERS = { "Salvia", "Phlox", "Salvia", "Petunia", "Phlox" }
 local LOW_FLOWERS = { "Petunia", "Alyssum", "Pansy", "Catmint", "Marigold", "Alyssum", "Pansy" }
 
 -- (2026-12-24, found by Residential: in 2 Plays of 3 every planted bed had the old block flowers) The
--- beds in flower are drawn once, as the player joins, so the realistic plants have to be here first.
--- On a new server they come a few seconds after the player. If one never loads, its older look is
--- used, as before.
+-- beds in flower are drawn as the player joins, and on a new server the realistic plants come a few
+-- seconds later. So the drawing waits for them, up to 15 seconds. A flower drawn before its plant is
+-- here anyway changes to it as soon as it comes (correctEarly).
+local PLANTS_WAIT = 15
+
 local function waitForPlants()
-	if not ReplicatedStorage:WaitForChild("PropMeshes", 60) then
-		return
-	end
-	local giveUp = os.clock() + 5 -- (the folder can arrive a moment before what's in it)
+	local giveUp = os.clock() + PLANTS_WAIT
 	for _, kinds in { TALL_FLOWERS, LOW_FLOWERS } do
 		for _, name in kinds do
 			while not meshTemplate(name) and os.clock() < giveUp do
@@ -566,6 +565,94 @@ local function backRow(w: Work, index: number, spot: Vector3): boolean
 	return true
 end
 
+-- bloom 0 = thirsty (drooping, faded), 1 = watered (upright, bright). size: how grown it is.
+local function setBloom(flower: Model, bloom: number, size: number?)
+	local plant = flower:FindFirstChild("Plant") :: Model?
+	local base = flower:GetAttribute("Base")
+	if not plant or typeof(base) ~= "CFrame" or not flower.Parent then
+		return
+	end
+	flower:SetAttribute("Bloom", bloom)
+	if size then
+		flower:SetAttribute("Grown", size)
+	end
+	if plant:GetAttribute("Mesh") then
+		-- A realistic plant can't change colour (its picture is baked in): a thirsty one sags a
+		-- little and shrinks back, and perks up and fills out when watered.
+		local grown = flower:GetAttribute("Grown")
+		if type(grown) == "number" then
+			plant:ScaleTo(math.max(0.05, grown * (0.82 + 0.18 * bloom)))
+		end
+		plant:PivotTo(base * CFrame.Angles(0.3 * (1 - bloom), 0, 0.15 * (1 - bloom)))
+	else
+		if size then
+			plant:ScaleTo(math.max(0.05, size))
+		end
+		plant:PivotTo(base * CFrame.Angles(WILT_TILT * (1 - bloom), 0, 0))
+	end
+	for _, p in plant:GetChildren() do
+		local bright = p:GetAttribute("Bright")
+		if p:IsA("BasePart") and typeof(bright) == "Color3" then
+			p.Color = WILTED:Lerp(bright, 0.35 + 0.65 * bloom)
+		end
+	end
+	local soil = flower:FindFirstChild("Soil") :: BasePart?
+	if soil then
+		soil.Color = DUG_SOIL:Lerp(WET_SOIL, bloom)
+	end
+end
+
+-- A flower's realistic plant, standing at `base`. Nil if it hasn't arrived yet.
+local function realPlant(flower: Model, kind: string, tall: boolean, base: CFrame): Model?
+	local plant = Instance.new("Model")
+	plant.Name = "Plant"
+	local width = random:NextNumber(0.85, 1) * (if tall then 1.2 else 1) -- the back row stands a little taller
+	if not meshAt(plant, kind, width, base) then
+		return nil
+	end
+	plant:SetAttribute("Mesh", true)
+	plant.WorldPivot = base
+	plant.Parent = flower
+	return plant
+end
+
+-- (2026-12-24) Flowers drawn with the old block look because their plant hadn't arrived. Each one
+-- changes to its realistic plant when that comes, as grown and as watered as it was.
+local early: { [Model]: { kind: string, tall: boolean } } = {}
+local correcting = false
+
+local function correctEarly()
+	if correcting then
+		return
+	end
+	correcting = true
+	task.spawn(function()
+		while next(early) do
+			task.wait(0.5)
+			for flower, was in early do
+				if not flower.Parent then
+					early[flower] = nil -- gone: weeded, or the bed was drawn again
+				elseif meshTemplate(was.kind) then
+					early[flower] = nil
+					local blocks = flower:FindFirstChild("Plant")
+					local base = flower:GetAttribute("Base") :: CFrame
+					if realPlant(flower, was.kind, was.tall, base) then
+						if blocks then
+							blocks:Destroy()
+						end
+						setBloom(
+							flower,
+							(flower:GetAttribute("Bloom") :: number?) or 0,
+							flower:GetAttribute("Grown") :: number?
+						)
+					end
+				end
+			end
+		end
+		correcting = false
+	end)
+end
+
 -- A flower in a patch of dug soil. Its "Plant" part bends and fades when thirsty (setBloom).
 local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	local flower = Instance.new("Model")
@@ -573,20 +660,17 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	local base = CFrame.new(spot) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
 	local soil = disc(flower, 1.2, spot + Vector3.new(0, 0.04, 0), DUG_SOIL, Enum.Material.Ground)
 	soil.Name = "Soil"
-	local plant = Instance.new("Model")
-	plant.Name = "Plant"
 	-- A realistic flowering plant: tall ones at the back, low ones in front, in turn along the bed.
 	local tall = backRow(w, index, spot)
 	local kinds = if tall then TALL_FLOWERS else LOW_FLOWERS
-	local width = random:NextNumber(0.85, 1) * (if tall then 1.2 else 1) -- the back row stands a little taller
-	if meshAt(plant, kinds[index % #kinds + 1], width, base) then
-		plant:SetAttribute("Mesh", true)
-		plant.WorldPivot = base
-		plant.Parent = flower
-		flower:SetAttribute("Base", base)
+	local kind = kinds[index % #kinds + 1]
+	flower:SetAttribute("Base", base)
+	if realPlant(flower, kind, tall, base) then
 		flower.Parent = w.folder
 		return flower
 	end
+	local plant = Instance.new("Model")
+	plant.Name = "Plant"
 	part(plant, Vector3.new(0.14, 1.3, 0.14), base * CFrame.new(0, 0.65, 0), STEM)
 	for _, side in { -1, 1 } do
 		part(
@@ -616,45 +700,10 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	end
 	plant.WorldPivot = base
 	plant.Parent = flower
-	flower:SetAttribute("Base", base)
 	flower.Parent = w.folder
+	early[flower] = { kind = kind, tall = tall }
+	correctEarly()
 	return flower
-end
-
--- bloom 0 = thirsty (drooping, faded), 1 = watered (upright, bright). size: how grown it is.
-local function setBloom(flower: Model, bloom: number, size: number?)
-	local plant = flower:FindFirstChild("Plant") :: Model?
-	local base = flower:GetAttribute("Base")
-	if not plant or typeof(base) ~= "CFrame" or not flower.Parent then
-		return
-	end
-	if plant:GetAttribute("Mesh") then
-		-- A realistic plant can't change colour (its picture is baked in): a thirsty one sags a
-		-- little and shrinks back, and perks up and fills out when watered.
-		if size then
-			flower:SetAttribute("Grown", size)
-		end
-		local grown = flower:GetAttribute("Grown")
-		if type(grown) == "number" then
-			plant:ScaleTo(math.max(0.05, grown * (0.82 + 0.18 * bloom)))
-		end
-		plant:PivotTo(base * CFrame.Angles(0.3 * (1 - bloom), 0, 0.15 * (1 - bloom)))
-	else
-		if size then
-			plant:ScaleTo(math.max(0.05, size))
-		end
-		plant:PivotTo(base * CFrame.Angles(WILT_TILT * (1 - bloom), 0, 0))
-	end
-	for _, p in plant:GetChildren() do
-		local bright = p:GetAttribute("Bright")
-		if p:IsA("BasePart") and typeof(bright) == "Color3" then
-			p.Color = WILTED:Lerp(bright, 0.35 + 0.65 * bloom)
-		end
-	end
-	local soil = flower:FindFirstChild("Soil") :: BasePart?
-	if soil then
-		soil.Color = DUG_SOIL:Lerp(WET_SOIL, bloom)
-	end
 end
 
 -- The flower planted at the spot this watering spot belongs to.
@@ -1725,8 +1774,8 @@ function WorkController.Start()
 			end
 		end)
 
-	-- Work already going on when this player joined. (Asked for once the plants are here, so the answer
-	-- is still true when it's drawn.)
+	-- Work already going on when this player joined. (Asked for after the wait for the plants, so the
+	-- answer is still true when it's drawn.)
 	task.spawn(function()
 		waitForPlants()
 		local ok, list, done = pcall(function()
