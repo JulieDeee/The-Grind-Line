@@ -1,13 +1,13 @@
 # The next rides: a faster bike, a row boat and a moped
 
 Transportation & Logistics, 2026-12-24. **A proposal on paper: nothing is built.** Julie approved
-the Road Bike at Level 13 for $2,000 the same day; its speed and its look are still hers to approve. The row boat and the
-moped have levels only, and can wait.
+the Road Bike at Level 13 for $2,000 the same day; its speed and its look are still hers to approve. She also chose the row boats (section 2). The moped
+has a level only, and can wait.
 
 | Ride | Opens | Recommended | Top speed |
 |---|---|---|---|
 | Road Bike, the faster bike | Level 13, $2,000 (Julie, 2026-12-24) | B, the club road bike | 31 studs a second |
-| Row boat | Level 15 (Julie, 2026-12-24) | A, the varnished lake boat | 9 |
+| Row boat | Level 15 (Julie, 2026-12-24) | **Chosen:** A for the first 10 finished rows, then B (Julie, 2026-12-24) | 9 |
 | Moped | Level 20 (Julie, 2026-12-24) | A, the classic step-through | 36 |
 
 For comparison: walking is 16 to 21 with Fitness, the Cruiser Bicycle 26, Maplewood's traffic 26, the work pickup 50.
@@ -48,17 +48,26 @@ its own checkpoint speed. That belongs to its own plan. The Cruiser should be we
 
 **Speed: 9**, slower than walking, as rowing a wooden boat should be.
 
+**Julie's choice (2026-12-24): "A until you hit 10 rows then B".** Both boats get built. A player's first 10 finished
+rows are in A, the varnished lake boat; from the 11th on, they row B, the painted club boat. They are the same size
+and the same speed, so B is a reward for the eye and never an advantage. C stays with Cedarbrook.
+
 | | Candidate | For | Against |
 |---|---|---|---|
-| **A** | **The varnished lake boat** (recommended) | steady and wide; matches the timber deck | dark wood on dark water |
-| B | The painted club boat | the same hull in white and green; easiest to see from the shore | looks like a club's boat, and the club is Cedarbrook's |
+| **A** | **The varnished lake boat** (rows 1 to 10) | steady and wide; matches the timber deck | dark wood on dark water |
+| **B** | **The painted club boat** (row 11 on) | the same hull in white and green; easiest to see from the shore | looks like a club's boat, and the club is Cedarbrook's |
 | C | The training boat | looks fast | best kept for Cedarbrook, which is for experienced rowers |
 
 A and B are 12.5 long and 4.4 wide; with the oars out, about 10.5 across.
 
 **The water allows a lap of about 250 studs.** That is the longest oval that keeps the boat's middle 9 from the
 shore and the deck, worked out from the lake's own building sums. One lap takes about 28 seconds at 9, so three laps
-(about 85 seconds) match a run club's length. Gameplay decides the laps and the rowing points.
+(about 85 seconds) match a run club's length.
+
+**Rows will vary: "anywhere from 1 to 2 min", on several courses** (Julie, 2026-12-24). At 9 that is about 540 to
+1,080 studs of rowing, or two to four of these laps. Gameplay decides the courses and the rowing points
+([ROWING_PLAN.md](../gameplay/ROWING_PLAN.md)). Every course has to keep the boat's middle 9 from the shore and the
+deck; Transportation & Logistics checks each one against the lake.
 
 **How it moves:**
 
@@ -120,14 +129,13 @@ Before each goes on sale: a ride across both districts on Julie's phone, a slow 
 ## 5. Order of work
 
 1. The faster bike, for Level 13. It reuses almost everything the Cruiser has.
-2. The row boat, for Level 15, with Gameplay's rowing points.
+2. The two row boats, for Level 15, after Level 13's work, with Gameplay's courses and rowing points.
 3. The moped, for Level 20. The compact car follows it; its level isn't set.
 
 ## 6. What Julie decides
 
 **Now:** which Road Bike (A, B or C), and its speed, 31.
 
-**Later:**
+**Later:** which moped (A, B or C), and whether it needs the short course first.
 
-1. Which boat: A, B or C.
-2. Which moped: A, B or C, and whether it needs the short course first.
+**Decided:** the row boats, A until 10 finished rows and then B (2026-12-24).
