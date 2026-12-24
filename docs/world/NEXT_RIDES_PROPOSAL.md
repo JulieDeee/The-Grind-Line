@@ -1,11 +1,12 @@
 # The next rides: a faster bike, a row boat and a moped
 
-Transportation & Logistics, 2026-12-24. **A proposal on paper: nothing is built, and nothing here is approved.**
-Prices are not in it; Executive Development takes those to Julie.
+Transportation & Logistics, 2026-12-24. **A proposal on paper: nothing is built.** Julie approved
+the Road Bike at Level 13 for $2,000 the same day; its speed and its look are still hers to approve. The row boat and the
+moped have levels only, and can wait.
 
 | Ride | Opens | Recommended | Top speed |
 |---|---|---|---|
-| Faster bike | Level 13 (proposed) | B, the club road bike | 31 studs a second |
+| Road Bike, the faster bike | Level 13, $2,000 (Julie, 2026-12-24) | B, the club road bike | 31 studs a second |
 | Row boat | Level 15 (Julie, 2026-12-24) | A, the varnished lake boat | 9 |
 | Moped | Level 20 (Julie, 2026-12-24) | A, the classic step-through | 36 |
 
@@ -16,7 +17,7 @@ For comparison: walking is 16 to 21 with Fitness, the Cruiser Bicycle 26, Maplew
 draws them is `tools/westbridge-plan/ride-candidates.html`. Once Julie picks one of each, she sees pictures of the
 real model before it goes on sale.
 
-## 1. The faster bike
+## 1. The Road Bike
 
 **Speed: 31**, about a fifth faster than the Cruiser. That is enough to feel, and it leaves room for the moped.
 
@@ -124,6 +125,9 @@ Before each goes on sale: a ride across both districts on Julie's phone, a slow 
 
 ## 6. What Julie decides
 
-1. Which bike: A, B or C. This is the only one needed now.
-2. Which boat: A, B or C.
-3. Which moped: A, B or C, and whether it needs the short course first.
+**Now:** which Road Bike (A, B or C), and its speed, 31.
+
+**Later:**
+
+1. Which boat: A, B or C.
+2. Which moped: A, B or C, and whether it needs the short course first.
