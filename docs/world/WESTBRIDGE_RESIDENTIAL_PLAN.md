@@ -470,8 +470,11 @@ are `Lot.Beds` in src/kit/Lot.luau). One house first, with pictures, before the 
   | 9 | 10,982 | 15,380 | **26,362** | 51,818 |
 - **For the home jobs, when their hold ends** (all the homes built): all nine houses have a driveway
   (27.5 to 51.2 long, 10 wide), a front walk (6.8 to 33.8 long and its ramp), a back garden fence
-  (12 bays, 63 to 67 long), two front beds and the same living room. Only the living room's floor
-  marker isn't there yet; its name and the others are being agreed with Gameplay Development.
+  (12 bays, 63 to 67 long), two front beds and the same living room. The jobs find a
+  home by its parts, never by a list of numbers (Gameplay Development, 2026-12-24): `HomeId` and
+  `Address` on the home, `Driveway`, `FrontWalk`, `GardenBed` and `Fence` in its `Lot`, and
+  `LivingArea` for the living room's floor. No `JobType` on any of them. The fence's bays are single
+  panels; painting them board by board needs Julie's yes.
 
 ## 5. The budget (measured at each checkpoint)
 

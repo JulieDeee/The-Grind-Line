@@ -1125,6 +1125,10 @@ local function smallHome(parent, n)
 		p:AddTag("HomeFloor")
 		p:SetAttribute("Storey", s - 1)
 	end
+	-- the living room's floor, marked as Maplewood's homes mark theirs (src/kit/Colonial.luau), for the home
+	-- jobs once their hold ends (Gameplay, 2026-12-24); it does nothing by itself
+	local area = h.rect(m, "LivingArea", 12.8, 0.7, W - 0.7, D - 0.7, F0, F0 + 0.2, { transparency = 1, collide = false, shadow = false })
+	area.CanQuery, area.CanTouch = false, false
 
 	local shell = WB.model(m, "Shell")
 	-- a stone foundation (a little proud), the oak floors on their slab round the stairwell, the
@@ -1424,7 +1428,7 @@ local function smallHome(parent, n)
 	end
 	local concrete = { color = rgb(176, 172, 164), finish = Build.Finish.Concrete }
 	local walkEdge, driveEdge = toSidewalk(home, SH.FRONT), toSidewalk(home, -7)
-	h.rect(lot, "Walk", SH.FRONT - 2, walkEdge, SH.FRONT + 2, -(PD + 3), G + 0.1, G + 0.2, WB.Look.pavers)
+	h.rect(lot, "FrontWalk", SH.FRONT - 2, walkEdge, SH.FRONT + 2, -(PD + 3), G + 0.1, G + 0.2, WB.Look.pavers)
 	rampUp("WalkRamp", SH.FRONT - 2, SH.FRONT + 2, walkEdge, G + 0.2, WB.Look.pavers)
 	h.rect(lot, "Driveway", -12, driveEdge, -2, 16, G + 0.1, G + 0.22, concrete)
 	rampUp("DrivewayRamp", -12, -2, driveEdge, G + 0.22, concrete)
