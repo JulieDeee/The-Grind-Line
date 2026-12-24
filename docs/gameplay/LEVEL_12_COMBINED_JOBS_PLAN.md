@@ -51,11 +51,10 @@ a spot for both steps. World already checked these floors and windows.
 - The places where deliveries put their boxes: The Copper Spoon's receiving room and Star Laundry's
   garment rail. A sweep never puts dust there, so both jobs can run at once.
 
-**The ways in** (World's marks, main 5340e47): Star Laundry's front doors, Lakeside's front doors and The
-Copper Spoon's staff entrance. **Brightwater's isn't settled.** From its front doors the hall can't be
-reached, because the linen counter's shelving stands across the only door. Gameplay proposes the van door on
-the south side: it already stands open at ground level, and nothing has to be taken out. Until its way in is
-settled and walked in Studio, Brightwater's job stays off, and the delivery Ms. Vasquez would give up stays.
+**The ways in** (World's marks, main 5340e47): the front doors at Star Laundry, Brightwater Linen and Lakeside,
+and The Copper Spoon's staff entrance. At Brightwater the linen counter's shelving stood across the only door
+to the hall. Julie, 2026-12-24: "front doors. remove what you need to make it work". So one waiting chair and a
+section of that shelving come out, and World keeps them in storage (main e32dc5b). World walks it in Studio.
 
 ## 2. The two houses: mowing and gardening
 
@@ -297,7 +296,7 @@ unless something takes its place. Any exception goes to Julie. **Not built:** th
 | Who | What |
 |---|---|
 | Julie | the parked cars' look, for the trunk orders; the truck stop's humour, which can come later |
-| World | the four ways in (`WorkEntrance`) put into Studio, Brightwater's at a door the hall can be reached from |
+| World | the four ways in (`WorkEntrance`) put into Studio, with Brightwater's opening behind the counter |
 | Transportation & Logistics | the five parked cars put into Studio, once Julie approves them |
 | Residential | houses 1 and 2 with their new front beds and `FrontLawn` markers, and house 1's pictures for Julie |
 | Department 12 | the job pictures and the look of the new steps on the job card |

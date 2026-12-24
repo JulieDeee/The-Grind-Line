@@ -1,70 +1,193 @@
-# Level 13: what it needs (Executive Development, draft, 2026-12-24)
+# Level 13: the job list (Gameplay, 2026-12-24)
 
-**Status: a draft.** Julie, 2026-12-24: "start thinking about level 13 and what we need to do". Nothing
-here is built, and nothing starts before Level 12 is saved, published and checked.
+**Status: a proposal for Julie.** Nothing here is built, and nothing starts before Level 12 is saved, published
+and checked. It turns Executive Development's draft of the same day into a job list.
 
-## Already decided by Julie
+**In short**
+- **65 jobs to choose from** at Level 13, against 64 at Level 12. 16 of them are deliveries, the same as today.
+- **One inside job and one outside job a business.** The separate sweep, window, litter, leaf and washing jobs
+  join up. That's 32 new jobs in place of 35 older ones, and the older ones still ring at Levels 11 and 12.
+- **Nobody loses work.** Every customer keeps at least one job, and Ms. Tran and Mrs. Ingram join.
+- **More mowing:** nine jobs mow at Level 13, against five at Level 12.
+- **Longer jobs:** the average goes from 111 seconds to 139. None is planned over 5 minutes.
+- **No new kind of work.** Every task is one the game already has.
+- **Four questions for Julie** are in section 6.
+
+Every time below is an estimate until the job is timed in Studio. Then the framework sets its pay and XP, as
+always.
+
+## 1. What Julie has already decided
 
 - **The ladder:** sweep, windows and parking-lot trash in one job at a business.
-- **Six deliveries** move up from Level 12: Kitchen Supply Run, Fresh Linen Delivery, Garment Collection,
-  Parcel Round, Produce Round and Hartwell Restock.
-- **The four outside jobs** (leaves or mowing, and litter) at Star Laundry, Brightwater Linen, Lakeside and
-  The Copper Spoon.
+- **Six deliveries** move up from Level 12: Kitchen Supply Run, Fresh Linen Delivery, Garment Collection, Parcel
+  Round, Produce Round and Hartwell Restock.
+- **The four outside jobs** at Star Laundry, Brightwater Linen, Lakeside and The Copper Spoon.
 - **The houses:** the yard jobs add washing the driveway and front walk.
 - **Town Hall:** the Lobby and Hall Sweep takes in the records room.
 - **Detailing** cleans 4 cars, up from 3.
-- **The seven newer customers' work,** bunched, across Levels 13 to 15 (Ms. Tran, Mrs. Ingram, Mr. Turner,
-  Ms. Jensen, Mr. Ellis, Mr. Quinn and Ms. Young): the sweeps and windows at Level 13.
+- **The seven newer customers' work,** bunched, across Levels 13 to 15: the sweeps and windows at Level 13.
 - **Work vehicles wait** for Levels 14 and 15, so Level 13 needs no driving.
 - **Phones ring for the level and the five below it.** No job stops early unless a new one takes its place.
 - **About 60 jobs** to choose from.
-- **XP from Level 12 to 13: 4,000** (10 to 11 is 1,500 and 11 to 12 is 3,000).
-- **A better window tool and a better car wash kit,** $800 each at Level 13 (approved).
-- **The Road Bike,** $2,000 at Level 13 (approved); the moped opens at Level 20, and the compact car after it.
-- **Not at Level 13:** rowing on Westbridge's lake opens at Level 15 and the Cycling Club at Level 21.
+- **XP from Level 12 to 13: 4,000.**
+- **On sale at Level 13:** a better window tool and a better car wash kit, $800 each, and the Road Bike, $2,000.
+- **Not at Level 13:** rowing on Westbridge's lake (Level 15), the moped (Level 20) and the Cycling Club
+  (Level 21).
 
-## The count
+## 2. The count
 
 | | Jobs |
 |---|---|
 | Ringing at Level 13 with Level 12 finished, the six deliveries in | 68 |
-| The four outside jobs | 4 |
-| The 15 dock and van-area jobs, as single jobs | 15 |
-| **Total** (Gameplay, LEVEL_12_COMBINED_JOBS_PLAN.md) | **87** |
+| Older jobs that stop, because a new one takes their place | −35 |
+| New jobs | +32 |
+| **Jobs to choose from** | **65** |
 
-The seven newer customers' jobs aren't in that count.
+Counted by a script on the game's own rules, with stand-ins for the 32 new jobs.
 
-## Proposed: how it comes near 60
+| Customer | Level 12 | Level 13 | Customer | Level 12 | Level 13 |
+|---|---|---|---|---|---|
+| Mrs. Becker | 7 | 4 | Mr. Ortiz | 6 | 5 |
+| Mrs. Bennett | 5 | 4 | Ms. Parker | 3 | 4 |
+| Mrs. Chen | 3 | 5 | Mr. Sawyer | 6 | 3 |
+| Mr. Dawson | 5 | 3 | Ms. Vasquez | 3 | 5 |
+| Mr. Delgado | 4 | 4 | The five car dealers | 5 | 10 |
+| Mr. Hayes | 8 | 6 | Mrs. Ingram (new) | – | 1 |
+| Ms. Moretti | 3 | 4 | Ms. Tran (new) | – | 3 |
+| | | | Maplewood | 6 | 4 |
 
-Combining does it, not cutting, which is also Julie's ladder:
-1. **One job a business instead of several singles.** Where a business has its own sweep, window and litter
-   jobs from Level 11, one Level 13 job with all three takes their place. The singles still ring at
-   Levels 11 and 12.
-2. **The four Level 12 inside jobs grow** in the same way, by adding the parking-lot trash. The outside
-   jobs then keep the leaves or the mowing.
-3. **The 15 dock and van-area jobs become about one a business.** Each stays within 5 minutes.
-4. **The Westbridge Commons for Ms. Tran:** its lawns give Level 13 more mowing.
+## 3. The 32 new jobs
 
-Gameplay works out the list and the real count, and Julie approves it before anything is built.
+### Inside: sweep, windows and the parking lot's litter (10)
 
-## What has to be done
+| Business | Inside | Then | Estimate | Takes the place of |
+|---|---|---|---|---|
+| Harvest Foods, Mrs. Becker | the cross aisle and front office | the storefront windows; the west lot | 270 s | Warehouse Sweep, Storefront Windows, West Lot Cleanup |
+| Westbridge Produce, Mr. Ortiz | the racked aisles | the front windows; the west lot, round the customers' cars | 240 s | Warehouse Sweep, Warehouse Front Windows |
+| Junction, Mr. Hayes | the sort floor | the office windows; the truck court | 265 s | Warehouse Floor Sweep, Office Windows, Truck Court Cleanup |
+| Sawyer Lumber, Mr. Sawyer | the store and warehouse | the yard lane's litter (no window in reach) | 195 s | Store and Warehouse Sweep, Yard Cleanup |
+| Travel Center, Mr. Dawson | the restrooms, store and lounge | the store's front windows | 240 s | Truck Stop Cleaning, Store Front Windows |
+| Auto Spa, Mr. Delgado | the detailing bays | the Spa's glass; the pay lanes' litter | 170 s | Spa Windows, which has the bays' sweep already |
+| Star Laundry, Mrs. Chen | the plant | the windows; the east lot | 180 s | her Level 12 inside job |
+| Brightwater Linen, Ms. Vasquez | the hall | the windows; the east lot and rear walk | 195 s | her Level 12 inside job |
+| Lakeside, Ms. Parker | the warehouse | the windows; the staff yard and east lot | 240 s | her Level 12 inside job |
+| The Copper Spoon, Ms. Moretti | the kitchen | the windows; the west lot | 195 s | her Level 12 inside job |
+
+- **Harvest is the one to watch.** Its three jobs are paid for 360 seconds together today. The windows should
+  take far less than their 150. If it still measures over 5 minutes, the front office comes out.
+- **Mr. Dawson's truck parking** goes with his outside job, because the truck stop is already full.
+
+### Outside: what's left of the grounds, in one job (10)
+
+| Business | Tasks | Estimate | Takes the place of |
+|---|---|---|---|
+| Harvest Foods | blow the side strip's leaves; wash the whole dock apron | 230 s | Side Strip Leaf Clearing and both apron halves |
+| Westbridge Produce | blow the forecourt's leaves; wash it | 90 s | Frontage Leaf Clearing, Produce Forecourt Wash |
+| Junction | blow the forecourt's leaves; wash the truck well | 150 to 210 s | Forecourt Leaf Clearing, Truck Well Wash |
+| Sawyer Lumber | blow the forecourt's leaves; wash the car park and the dock apron | 265 s | Forecourt Leaf Clearing, both car park halves, Dock Apron Wash |
+| Travel Center | wash the forecourt; pick up the truck parking's litter | 160 s | Forecourt Pressure Wash, Truck Parking Cleanup |
+| Town Hall, Mrs. Bennett | blow the forecourt's leaves; wash the portico and forecourt, with its panes | 90 s | Forecourt Leaf Clearing, Portico and Forecourt Wash |
+| Star Laundry | mow the front lawn; wash the dock apron | 235 s | none: new at Level 13 |
+| Brightwater Linen | blow the plaza's leaves; wash the dock apron | 170 s | none: new at Level 13 |
+| Lakeside | mow the tent yard and side lawn; wash the dock apron | 260 s | none: new at Level 13 |
+| The Copper Spoon | blow the terrace's leaves; wash the van court and service yard | 150 s | none: new at Level 13 |
+
+- **This settles the overpaid leaf and washing jobs from Level 13 on.** Six Level 11 jobs pay for far more time
+  than they take. All six are inside these new ones, which are timed and priced fresh. What happens to them at
+  Levels 11 and 12 is still Julie's decision.
+- **The dock aprons are working truck ground,** so they use the work-area barrier, as Level 11's do.
+
+### The rest (12)
+
+| Job | Customer | Tasks | Estimate |
+|---|---|---|---|
+| Town Hall sweep | Mrs. Bennett | the lobby, the hall and the records room; replaces today's sweep | 105 s |
+| Yard and Driveway, 1 Willow Crescent | Mrs. Chen | Level 12's yard job, then the driveway and front walk; replaces it | 185 s |
+| Yard and Driveway, 2 Willow Crescent | Ms. Vasquez | the same | 155 s |
+| Showroom and windows | Mr. Turner, Commercial Motors | the showroom, then its corner glass | about 120 s |
+| Body shop and windows | Ms. Jensen, Collision & Recovery | the body shop, never the paint booth, then the reception's glass | about 120 s |
+| Service hall and windows | Mr. Ellis, Auto Service | the service hall, then the bay doors' panes and office windows | about 120 s |
+| Sales floor and windows | Ms. Young, Economy Motors | the sales floor, then the pavilion's windows | about 90 s |
+| Showroom and frontage | Mr. Quinn, Premier | the showroom, then the leaves under the red maple | about 90 s |
+| Academy sweep and windows | Mrs. Ingram, T&L Academy | the ground floor, then the front glass | 210 s |
+| Event Lawn, southwest | Ms. Tran, the Commons | mow; pick up the litter along its path | about 205 s |
+| Event Lawn, southeast | Ms. Tran | the same, on the other half | about 205 s |
+| South Green | Ms. Tran | mow; pick up the litter on the lake path beside it | about 165 s |
+
+- **Mr. Quinn has no windows to wash.** World's check in Studio found no showroom glass in reach at Premier, so
+  the leaves take their place.
+- **Ms. Tran's lawns stay off the middle of the event lawn,** where the event setup, serving and tear-down are.
+- The five dealers' floors have never been counted in Studio, so theirs are the roughest times.
+
+**What stays as it is:** the Town Hall Lawn, the Travel Center's corner lawn, the Vacuum Bays Wash, the seven
+details (now 4 cars), the Car-Trunk Orders, Event Setup, Event Serving, Event Tear-Down, the 16 deliveries, and
+Maplewood's House Cleaning, Full Grounds Gardening and Pressure Washing.
+
+## 4. The 15 dock and van-area jobs
+
+One a business fits, as the draft hoped, but not all 15. Seven join the outside jobs above. **Eight wait:**
+
+| Waits for | What | Why |
+|---|---|---|
+| Level 14 | Star Laundry's transfer yard, Brightwater's van lane (2 halves) and Lakeside's van apron (2 halves) | with the dock apron, each would go over 5 minutes or right up to it |
+| Levels 14 and 15 | Lakeside's box truck and van, and The Copper Spoon's catering van | they're vehicles, and Julie's work vehicles start then |
+
+**Also for Levels 14 and 15:** the rest of Ms. Tran's grounds (the plaza, the trail, the medians and the north
+lawns), the Academy's upstairs, warehouse and yard, and the dealers' yards and aprons.
+
+## 5. What was wrong or missing in the draft
+
+| The draft | What I found |
+|---|---|
+| 87 jobs at Level 13 | Right as a sum, but the seven newer customers weren't in it. With their nine it would be 96. |
+| The outside jobs "keep the leaves or the mowing" | Leaves alone are over in 10 to 30 seconds, well under the shortest job allowed, 70. So each outside job also takes the dock wash. |
+| Nothing about who gets the calls | Westbridge's 70% share of calls is written for Levels 11 and 12 only. Level 13 needs its own (question 1). |
+| Nothing about Maplewood | Fence Painting and Grounds Mowing drop out of the five-level window, which leaves four Maplewood jobs. **The Pro Paintbrush then has no job until Level 14's fences** (question 2). |
+| "Old saves kept safe" | A Level 12 player's extra XP is already being saved up. Without a rule, 4,000 of it lifts them to Level 13 the moment it opens (question 3). |
+| Ms. Tran and Mrs. Ingram | Julie has approved both and their portraits are uploaded, but neither is in the game's customer list yet. Their records go in with their first jobs. |
+
+## 6. Questions for Julie
+
+1. **How should calls split between Westbridge and Maplewood at Level 13?** Maplewood is down to four jobs.
+   I recommend 85% Westbridge. Section 7 has the comparison.
+2. **Should Fence Painting keep ringing at Level 13?** I recommend yes, for that one level, so the Pro Paintbrush
+   always has work. That makes 66 jobs. It would be an exception to the five-level rule.
+3. **What happens to XP saved up at Level 12?** I recommend the rule Level 11 had: it counts toward the next
+   level, up to the full 4,000, and anything over that is set aside. A player with enough would start at
+   Level 13 with nothing toward Level 14.
+4. **Is this job list right?** It has one inside and one outside job a business.
+
+**If Julie wants fewer than 65:** Fresh Linen Delivery and Garment Collection are each one stop of a longer round
+the same customer already has. If both stopped at Level 13, it would be 63. I don't recommend it, because Julie
+has just moved both to Level 13.
+
+## 7. What the call check says
+
+RESULTS_GO_HERE
+
+## 8. Tools and the bike
+
+Pay and XP stay the same with every tool. Each stays hidden until Julie approves its picture. When Level 13's
+work starts I propose a plain name, the time each saves and its picture.
+
+| Item | Price | Jobs it helps at Level 13 |
+|---|---|---|
+| Better window tool | $800 | the nine inside jobs with windows, the four dealers with glass, the Academy, and Town Hall's panes |
+| Better car wash kit | $800 | the seven details, at 4 cars each |
+| Road Bike | $2,000 | every bicycle delivery. The basket and panniers fit only the Cruiser today, so they must be made to fit it too |
+
+## 9. What has to be done, and by whom
 
 | Who | What |
 |---|---|
-| Julie | the job list; the new items' pictures |
-| Gameplay | the level cap from 12 to 13, with old saves kept safe; the job list; the jobs; timing and pricing |
-| World | the marked ways in, and any work areas the new jobs need |
-| Transportation & Logistics | a second spot of cars where a business has only 3 (the Auto Spa, Collision & Recovery) |
-| Residential | the driveways and walks at the houses, as built |
-| Department 12 | Level 13 on the phone: the level screen, job pictures and any new shop item |
-| QA | every new job end to end, the call rules at Level 13, and an old save at Level 12 MAX moving on |
+| Julie | the four questions above; the new items' pictures |
+| Gameplay | the level cap and the saved-XP rule; the 32 jobs; Ms. Tran's and Mrs. Ingram's records; the cargo on the Road Bike; timing and pricing |
+| World | ways in at the five dealers and the Academy where they have none; the records room's floor; Ms. Tran's lawn and path areas |
+| Transportation & Logistics | the barrier at the four new aprons and the van court; a fourth car for the Auto Spa's and Collision & Recovery's details, which have only 3; the Road Bike's speed and pictures |
+| Residential | the driveways and walks at houses 1 and 2, as built |
+| Department 12 | Level 13 on the phone: the level screen, the job pictures and the new shop items |
+| QA | every new job end to end, the call rules at Level 13, and an old save at Level 12 moving on |
 
-## New items at Level 13 (prices approved 2026-12-24)
-
-| Item | Price |
-|---|---|
-| Better window tool | $800 |
-| Better car wash kit | $800 |
-| Road Bike | $2,000 |
-
-Each one's picture goes to Julie before it goes on sale.
+**Order of work:** the six Level 11 businesses first, since they only join jobs that already exist. Then the four
+Level 12 businesses, the two houses and Town Hall; then the dealers and the Academy; then Ms. Tran's lawns. As at
+Level 12, an older job stops only in the same save as the one that replaces it.
