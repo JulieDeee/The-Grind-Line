@@ -699,12 +699,18 @@ reported as pass, fail or not reached.
    - no solid line on any Level 11 delivery, pickup or job site;
    - T&L's list, plus QA's own sample, always including Hartwell Hardware, Motor Row Parcel Round
      and Exterior Detail.
-4. **The Commercial Pressure Washer, if it's in:**
-   - buying it with test cash;
-   - one wash;
-   - the time it saves against the free tool;
-   - it's off sale and out of Shopping until Julie approves its picture (available = false, unlisted
-     = true).
+4. **The Commercial Pressure Washer.** Julie approved its picture on 2026-12-24 ("Yes, approve it"),
+   so it's on sale for this turn. It's released only if QA passes it; otherwise Executive Development
+   hides it again before the save. Test it as a player would, with test cash:
+   - **At Level 10** it can't be bought.
+   - **At Level 11 with $1,200** it can, and the Wallet drops by exactly $1,200, with one Wallet
+     row.
+   - **The Standard / Pro / Commercial switch** works, and the choice holds after a reset.
+   - **One wash with it:** the time it saves against the Pro, and the same pay and XP as with the
+     Pro.
+   - **Its picture:** Department 12 saw it grey for a few seconds the first time it was shown, on
+     the iPhone 7 sideways. Look for that on both phones, upright and sideways, on first showing and
+     after a scroll.
 5. **The moved furniture spots (main bb985c5):**
    - Residential's furnish script, with its new stand-in boxes:
      - the townhome WC toilet at 10.7, 20.1, 14.1, 22.1;

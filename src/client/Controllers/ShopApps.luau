@@ -459,9 +459,12 @@ local VIEW_FROM = {
 	Nozzle = Vector3.new(1, 0.4, 0.4),
 	LitterPicker = Vector3.new(1, 0.35, 0.3),
 	HoopBag = Vector3.new(0.5, 0.35, 1),
+	SurfaceCleaner = Vector3.new(0.6, 0.4, -1), -- the round head in front, its handle rising behind it
+	WasherTrolley = Vector3.new(1, 0.4, 0.4), -- its side, with the pump and both wheels
 }
--- A long tool in a kit, pictured standing up with its grip at the top: longer than what's beside it
--- (`grow`), moved by `at` and closer to the next tool by `overlap`, so the kit fills its picture.
+-- A long tool in a kit, turned (`turn`: a litter picker stands up with its grip at the top), longer
+-- than what's beside it (`grow`), moved by `at` and closer to the next tool by `overlap`, so the kit
+-- fills its picture.
 -- The camera stands `near` (0.85 for other kits) and looks `drop` below the middle.
 type Standing = {
 	turn: CFrame,
@@ -479,6 +482,15 @@ local STANDING: { [string]: Standing } = {
 		overlap = 1.05,
 		near = 0.72,
 		drop = 0.1,
+	},
+	-- in front of its machine and a little lower
+	SurfaceCleaner = {
+		turn = CFrame.identity,
+		grow = 1.15,
+		at = Vector3.new(0, -0.35, 1.4),
+		overlap = 1.5,
+		near = 0.72,
+		drop = 0,
 	},
 }
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
