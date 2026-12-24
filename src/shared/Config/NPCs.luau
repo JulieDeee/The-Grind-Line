@@ -1067,8 +1067,8 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Star Laundry, Commerce Park",
 		personality = "Manager at Star Laundry; calm and precise, nothing leaves the plant creased.",
 		jobs = {
-			"GarmentCollection",
 			"CollectionRoute", -- (Level 12, Julie 2026-12-21)
+			"GarmentCollection", -- (moves to Level 13 with Level 12's new jobs, Config/Calls MOVED_UP)
 			"StarLaundrySweep", -- (Level 12's inside jobs, 2026-12-24)
 			"WillowYardOne", -- (Julie, 2026-12-24: "Yes, use them") Mrs. Chen's own home
 		},
@@ -1114,8 +1114,8 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Brightwater Linen, Commerce Park",
 		personality = "Dispatch lead at Brightwater Linen; friendly and quick, always on the move.",
 		jobs = {
-			"LinenDelivery",
 			"LinenRound", -- (Level 12, Julie's decision 6)
+			"LinenDelivery", -- (moves to Level 13 with Level 12's new jobs, Config/Calls MOVED_UP)
 			"BrightwaterSweep", -- (Level 12's inside jobs, 2026-12-24)
 			"WillowYardTwo", -- (Julie, 2026-12-24: "Yes, use them") Ms. Vasquez's own home
 		},

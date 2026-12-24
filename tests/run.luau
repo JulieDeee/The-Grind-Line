@@ -1102,7 +1102,9 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			local job = Jobs[jobId]
 			eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{id} says what {jobId} they need`)
 			eq(job ~= nil, true, `{id}: {jobId} is a job`)
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12, true, `{jobId}: Level 11 or 12`)
+			-- (or Level 13, for the deliveries that move up with Level 12's new jobs: Calls.MOVED_UP)
+			local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[jobId] == job.unlockLevel
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved, true, `{jobId}: Level 11 or 12`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1283,6 +1285,11 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		DieselLaneWashD2 = 11, TruckParkingCleanupA = 11, TruckParkingCleanupB = 11, SpaPayLaneWash = 11,
 		TownHallDocuments = 11, MotorRowParcelRound = 11, WestParcelRound = 11,
 	}
+	if Calls.LEVEL_12_SETTLED then
+		for jobId, level in Calls.MOVED_UP do
+			LEVEL[jobId] = level -- the six that move up with Level 12's new jobs
+		end
+	end
 	-- Jobs built but pending: none offered until each is measured in Studio and priced by the
 	-- framework. (2026-12-23) None left: the last 21 of Level 11 were measured and priced.
 	-- (2026-12-24) Level 12's eight new jobs, until each is timed in Studio
@@ -1295,6 +1302,9 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		if job.unlockLevel >= 11 and job.pending then
 			nPending += 1
 			eq(job.unlockLevel, PENDING[jobId], `{jobId} (pending): Level {PENDING[jobId]}`)
+		elseif PENDING[jobId] then
+			nPending += 1 -- (Level 12's eight, once they ring: their own test)
+			eq(job.unlockLevel, PENDING[jobId], `{jobId}: Level {PENDING[jobId]}`)
 		elseif job.unlockLevel >= 11 then
 			n += 1
 			eq(job.unlockLevel, LEVEL[jobId], `{jobId}: Level {LEVEL[jobId]}`)
@@ -1305,7 +1315,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 8, "Level 12's eight new jobs wait; every other one is measured and priced")
+	eq(nPending, 8, "and Level 12's eight new jobs; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2153,7 +2163,15 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 	end
 end)
 -- (2026-12-24, docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md) Level 12's eight new jobs, each with who
--- calls about it, its estimate and its thank-you family.
+-- calls about it, its estimate and its thank-you family; and the deliveries that move up for them.
+local LEVEL_12_MOVES = {
+	KitchenSupply = true,
+	LinenDelivery = true,
+	GarmentCollection = true,
+	ParcelRound = true,
+	ProduceRound = true,
+	HartwellRestock = true,
+}
 local EIGHT = {
 	StarLaundrySweep = { npc = "Chen", s = 105, family = "Sweeping" },
 	BrightwaterSweep = { npc = "Vasquez", s = 105, family = "Sweeping" },
@@ -2218,6 +2236,7 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 		eq(level, 13, `{jobId}: Level 13`)
 		eq(Calls.isDelivery(Jobs[jobId]), true, `{jobId}: a delivery`)
 		eq(Jobs[jobId].unlockLevel, if Calls.LEVEL_12_SETTLED then 13 else 12, `{jobId}: Level 12 until then`)
+		eq(LEVEL_12_MOVES[jobId], true, `{jobId}: one of the six`)
 	end
 	eq(n, 6, "six deliveries")
 	-- what can ring at Level 12: today, and once the eight and the list are on
@@ -2233,7 +2252,8 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 				local job = Jobs[jobId]
 				local starter = starterOk and job.starter == true
 				local new = EIGHT[jobId] ~= nil
-				local level = if settled and Calls.MOVED_UP[jobId] then 13 else job.unlockLevel
+				local moves = Calls.MOVED_UP[jobId] -- Level 12 before, Level 13 after
+				local level = if not moves then job.unlockLevel elseif settled then moves else 12
 				if
 					calls
 					and (12 >= npc.levelRequired or starter)
@@ -2492,7 +2512,8 @@ test("Level 12's six: measured in Studio and priced by the framework, offered at
 		n += 1
 		local job = Jobs[jobId]
 		eq(job ~= nil, true, `{jobId} is a job`)
-		eq(job.unlockLevel, 12, `{jobId}: Level 12`)
+		local level = if Calls.LEVEL_12_SETTLED then Calls.MOVED_UP[jobId] or 12 else 12
+		eq(job.unlockLevel, level, `{jobId}: Level {level}`)
 		eq(job.pending, nil, `{jobId}: priced by the framework, offered`)
 		eq(job.estimatedSeconds, s, `{jobId}: its measured {s} s`)
 		eq(s >= 70 and s <= 300, true, `{jobId}: {s} s is within the framework's 70 s to 5 minutes`)
@@ -5198,8 +5219,8 @@ test("calls vary", function()
 	local recentJobs, last = {}, nil
 	local byJob, byNpc, repeats = {}, {}, 0
 	-- (12,000 since Milestone 7A's 20th job type: at 3,000 a job with one customer, who is often
-	-- the last caller, could land just under the bar by chance)
-	local CALLS = 12000
+	-- the last caller, could land just under the bar by chance; 16,000 with Level 12's eight new jobs)
+	local CALLS = 16000
 	-- Enough calls that a customer with only one job (of several kinds) still comes up.
 	for _ = 1, CALLS do
 		local pick = Calls.pickOffer(offers, recentJobs, last, random) :: Calls.Offer
@@ -5403,7 +5424,8 @@ test("the approved job table", function()
 	for id, job in Jobs do
 		eq(orders[job.order], nil, `{id} order is unique`)
 		orders[job.order] = id
-		eq(job.unlockLevel >= 1 and job.unlockLevel <= Levels.MAX_LEVEL, true, `{id} level in range`)
+		local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[id] == job.unlockLevel -- (Level 13)
+		eq(job.unlockLevel >= 1 and (job.unlockLevel <= Levels.MAX_LEVEL or moved), true, `{id} level in range`)
 	end
 	eq(NPCs.Priya.starsRequired, 1, "car wash customers call from 1 star")
 	eq(NPCs.Kim.starsRequired, 1, "car wash customers call from 1 star")
