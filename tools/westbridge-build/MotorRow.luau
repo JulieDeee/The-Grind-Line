@@ -36,6 +36,9 @@
 --            user, 2026-12-18): each line is set aside whole (ServerStorage.GreyboxReplaced.MotorRow)
 --            and put back only where the land beside it is still unbuilt. Add a span to CLEARED as
 --            each business is finished, and run it again.
+--   RoadEnd  the sidewalk carried round Gateway Drive's east end, from the Loop's east walk by the
+--            Auto Spa to Gateway Drive's south walk (Julie, 2026-12-24: "fix the sidwalk and purple
+--            line next to the autospa"). Taken out when the Eastgate Connector is built.
 -- Grind Line Test ONLY (asserts the place id). No JobType anywhere. Run: README.md.
 
 local WB = require(script.Parent.WB)
@@ -427,7 +430,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- { key, the whole line's centre (x, z), runs along X, the spans cleared along it }
 local CLEARED = {
-	{ "Boundary east (x 600)", 599.5, -890, false, { { -754, -566 }, { -566, -456 } } }, -- Commercial Motors' frontage, to the crossing's landing; the Auto Spa's (2026-12-18)
+	{ "Boundary east (x 600)", 599.5, -890, false, { { -754, -566 }, { -566, -414 } } }, -- Commercial Motors' frontage, to the crossing's landing; the Auto Spa's, up to the road's end (2026-12-24)
 	{ "Boundary north (z -414)", 400, -413.5, true, { { 200, 285 }, { 285, 361 }, { 361, 600 } } }, -- Premier Automotive's frontage (from the district's west end, x 200) and Economy Motors' (2026-12-18); the Travel Center and its corner
 }
 
@@ -503,11 +506,28 @@ function MR.boundaries()
 	return nil
 end
 
+----------------------------------------------------------------------------------------------------
+-- RoadEnd: the sidewalk round Gateway Drive's east end, by the Auto Spa
+----------------------------------------------------------------------------------------------------
+-- The road stops at x 594 with the Loop's east sidewalk ending at z -456 and Gateway Drive's south one
+-- at x 572, bare ground between them. The two walks now meet, level, at the same width.
+function MR.roadEnd()
+	local m = section("RoadEnd")
+	local x0, x1 = 594, 594 + SIDE -- the Loop's east walk, carried on
+	local z0, z1 = -419, -419 + SIDE -- Gateway Drive's south walk, carried on
+	R(m, "Sidewalk", x0, -456, x1, z1, 0, WALKY, L.walk)
+	R(m, "Sidewalk", CX, z0, x0, z1, 0, WALKY, L.walk)
+	m:SetAttribute("ReplacedBy", "Eastgate Connector")
+	print("[MotorRow] RoadEnd: the sidewalk carried round Gateway Drive's east end")
+	return m
+end
+
 local SECTIONS = {
 	Greybox = MR.greybox,
 	Streets = MR.streets,
 	CommerceCrossing = MR.commerceCrossing,
 	Boundaries = MR.boundaries,
+	RoadEnd = MR.roadEnd,
 }
 
 function MR.build(name)
