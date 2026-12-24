@@ -202,9 +202,19 @@ stays.
 | **Total** | **64** | **64** |
 
 **What the call simulator says** (QA's own, with stand-ins for the eight new jobs):
-- The run on this 64-job list isn't finished yet. Its figures go here before anything is built.
-- For comparison, today's 64 jobs pass 16 of 18 checks (call-sim/RESULTS_100A938_L12.md). The two that fail
-  say single jobs ring too rarely, because so many share the calls.
+- Run on 2026-12-24: 1,000 calls for each of 13 kinds of player and 200 sessions of 50 calls. This list
+  passes 16 of 18 checks, as many as today's 64 jobs do (call-sim/RESULTS_100A938_L12.md).
+- It rings more evenly than today's: in 50 calls the rarest job rings in 37 to 38% of sessions, against
+  about 31% today.
+- No customer rings too much: nobody calls twice in a row, and nobody more than 3 times in any 10 calls.
+- Every customer with a job of their own, the four with a new third job included, calls in at least 93% of
+  sessions.
+- The two checks that fail are both near misses about ringing too rarely:
+  - Motor Row's parcel round rang 8 times in 1,000 calls for one kind of player; the check asks for 10.
+    For nearly everyone else it rang 10 or 11 times.
+  - The five car dealers share one kind of job, so each calls less often. Ms. Jensen and Mr. Turner called in
+    31% of sessions; the check asks for one in three.
+- I'd change nothing for either. The real jobs replace the stand-ins as they're built, and QA runs it again.
 
 ## 5. Home jobs: how they find the homes
 
