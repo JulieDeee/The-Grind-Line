@@ -4,7 +4,8 @@
 --   lune run tools/call-sim/run                       today's rules (the working tree)
 --   lune run tools/call-sim/run -- --rev <git rev>    the same runs on another revision's rules
 --   options: --calls N (default 1000), --sessions N (50-call sessions, default 2000),
---            --out <file> (also write the report there), --quick (fewer runs, for a check)
+--            --out <file> (also write the report there), --quick (fewer runs, for a check),
+--            --level N (the level the report judges, default 11; 12 for the 60-jobs ladder)
 --
 -- Every call is chosen by the game's own CallService (tools/call-sim/harness.luau says what is
 -- real and what stands in). This file only sets up players, answers their phones, and counts.
@@ -45,7 +46,25 @@ local typeOf: (string) -> string = if type(Calls.familyOf) == "function" then Ca
 	return jobId
 end
 
-local LEVEL = 11
+-- (QA, 2026-12-24) --level 12: the whole report at Level 12. Its "just reached" saves have met
+-- every Level 11 customer and done their jobs, with Level 12's introductions starting now (as
+-- --audit's A6). Section 4 (the first Level 11 call) stays at Level 11 in every report.
+local LEVEL = tonumber(arg("--level") or "") or 11
+-- (Julie, 2026-12-24, "Yes, use the plan": the 60-jobs ladder) Jobs that stop ringing from a level.
+-- QA's reasons read the game's own list, so R5 and R10 judge what the game offers at Level 12.
+local function atLevel(text: string): string
+	if LEVEL == 11 then
+		return text
+	end
+	return (string.gsub(text, "Level 11", `Level {LEVEL}`))
+end
+local function isRetired(jobId: string, level: number): boolean
+	if type(Calls.retired) == "function" then
+		return Calls.retired(jobId, level) == true
+	end
+	local at = type(Calls.RETIRED_FROM) == "table" and Calls.RETIRED_FROM[jobId] or nil
+	return at ~= nil and level >= at
+end
 local EPOCH = 1_800_000_000
 
 local lines: { string } = {}
@@ -383,6 +402,10 @@ o: save options (above), plus
 Returns { log = { ring }, world, minutes }
 ]]
 local function run(o)
+	if (o.level or LEVEL) > 11 and o.westbridge == "new" and not o.metUpTo then
+		o = table.clone(o)
+		o.westbridge, o.metUpTo = "settled", (o.level or LEVEL) - 1
+	end
 	local rand = Harness.xorshift(o.seed * 7919 + 17)
 	local log = {}
 	local policy = POLICIES[o.policy]
@@ -472,6 +495,8 @@ local function eligibility(world)
 			local why
 			if job.pending then
 				why = "pending: its pay and XP wait for Julie"
+			elseif isRetired(jobId, level) then
+				why = "retired at this level (the 60-jobs ladder)"
 			elseif not open then
 				why = "district not open"
 			elseif level < job.unlockLevel then
@@ -667,6 +692,9 @@ local PROFILES = {
 	{ key = "P12", label = "Just reached Level 11, answered as Julie did (Westbridge taken, 9 in 10 Maplewood calls declined)", westbridge = "new", cargo = 4, policy = "julie" },
 	{ key = "P13", label = "Settled at Level 12 (for Gameplay's figure; everyone met)", westbridge = "settled", cargo = 4, policy = "accept", level = 12 },
 }
+for _, p in PROFILES do
+	p.label = atLevel(p.label)
+end
 
 --------------------------------------------------------------------------------------------------
 -- (Julie's Level 11 and 12 live playtest, 2026-12-20, section 3, and her answer: "automotive care
@@ -1629,7 +1657,7 @@ do
 		end
 		return c
 	end
-	out("## 1. What can ring at Level 11 (a settled save, everyone free)")
+	out(`## 1. What can ring at Level {LEVEL} (a settled save, everyone free)`)
 	out()
 	CHECK.agree = agree
 	out(`Customer jobs in Config/NPCs: {#rows}. CallService.offersFor gives {nOffers} offers; QA's reasons below agree with it: {if agree then "yes" else "NO"}.`)
@@ -1735,7 +1763,7 @@ local wbJobIds = {}
 local jobOwner: { [string]: string } = {}
 for _, id in westbridgeAt(LEVEL) do
 	for _, j in NPCs[id].jobs do
-		if Jobs[j].unlockLevel <= LEVEL and not Jobs[j].pending then
+		if Jobs[j].unlockLevel <= LEVEL and not Jobs[j].pending and not isRetired(j, LEVEL) then
 			table.insert(wbJobIds, j)
 			jobOwner[j] = id
 		end
@@ -1793,7 +1821,7 @@ end
 -- 3. 50-call sessions like Julie's
 out(`## 3. {SESSIONS} sessions of 50 calls, like Julie's`)
 out()
-out("An existing player who has just reached Level 11: every Maplewood customer known, Westbridge's welcome and introductions starting now (the real MessageRules.westbridgeDue, every 60 s), the bike with basket and panniers (her routes were on: screenshot 01).")
+out(if LEVEL > 11 then `An existing player who has just reached Level {LEVEL}: every Maplewood customer and every Level {LEVEL - 1} Westbridge customer known, their jobs done, Level {LEVEL}'s introductions starting now; the bike with basket and panniers. (Below, "Julie's session" is her Level 11 report.)` else "An existing player who has just reached Level 11: every Maplewood customer known, Westbridge's welcome and introductions starting now (the real MessageRules.westbridgeDue, every 60 s), the bike with basket and panniers (her routes were on: screenshot 01).")
 out()
 out("**Julie's session** (her report and her 9 screenshots): about 50 calls, 11 of them Westbridge's from 5 jobs (Junction's sweep 3, Sawyer's yard 3, Harvest Foods' windows 2, Mr. Ortiz's leaves 2, the Travel Center's wash 1). None from Mrs. Bennett or Mr. Delgado. Maplewood declined again and again, a few taken.")
 out()
@@ -1923,7 +1951,7 @@ local function sessions(o, n)
 				break
 			end
 		end
-		if #r.world.intros >= #westbridgeAt(LEVEL) then
+		if #r.world.intros >= #westbridgeAt(LEVEL) - (if LEVEL > 11 then #westbridgeAt(LEVEL - 1) else 0) then
 			table.insert(c.metAll, r.world.intros[#r.world.intros].at / 60)
 			k.metN += 1
 		end
@@ -1975,7 +2003,17 @@ local function sessions(o, n)
 	table.sort(sharedShares, function(a, b)
 		return if a.share == b.share then a.id < b.id else a.share < b.share
 	end)
+	-- (QA, 2026-12-24) each customer with a job of their own on their own, beside R12's
+	-- "every one of them called" (ownAll), so a miss names who
+	local ownShares = {}
+	for npcId in ownJob do
+		table.insert(ownShares, { id = npcId, share = (custRang[npcId] or 0) / n })
+	end
+	table.sort(ownShares, function(a, b)
+		return if a.share == b.share then a.id < b.id else a.share < b.share
+	end)
 	return {
+		ownShares = ownShares,
 		nTypes = nTypes,
 		typeShares = typeShares,
 		sharedShares = sharedShares,
@@ -2031,6 +2069,9 @@ local SESSION_KINDS = {
 		},
 	},
 }
+for _, p in SESSION_KINDS do
+	p.label = atLevel(p.label)
+end
 local results = {}
 for _, kind in SESSION_KINDS do
 	table.insert(results, { label = kind.label, r = sessions(kind.o, SESSIONS) })
@@ -2115,15 +2156,15 @@ CHECK.fcWarnings = {}
 local DOCS = "TownHallDocuments"
 local WELCOME_ID = (L.shared("src/shared/Config/MessageTexts.luau")).WESTBRIDGE_WELCOME.id
 local FC_KINDS = {
-	{ key = "FC-A", label = "Just reached Level 11, accepts every call", o = { westbridge = "new", cargo = 4, policy = "accept" } },
-	{ key = "FC-B", label = "Just reached Level 11, declines the documents run the first time", o = { westbridge = "new", cargo = 4, policy = "declineDocs1" } },
-	{ key = "FC-C", label = "Just reached Level 11, misses the documents run the first time", o = { westbridge = "new", cargo = 4, policy = "missDocs1" } },
-	{ key = "FC-D", label = "Just reached Level 11, declines the documents run twice", o = { westbridge = "new", cargo = 4, policy = "declineDocs2" } },
-	{ key = "FC-E", label = "A save like Julie's (everyone met but Mrs. Bennett, never introduced), from the moment she joins, accepts every call", o = { westbridge = "hers", cargo = 4, policy = "accept", joinedAgo = 0 } },
-	{ key = "FC-F", label = "A save like Julie's, from the moment she joins, answered her way", o = { westbridge = "hers", cargo = 4, policy = "julie", joinedAgo = 0 } },
-	{ key = "FC-G", label = "Settled save (the documents run done twice), accepts every call", o = { westbridge = "settled", cargo = 4, policy = "accept" } },
-	{ key = "FC-H", label = "A save like Julie's, from the moment she joins, declines the documents run the first time", o = { westbridge = "hers", cargo = 4, policy = "declineDocs1", joinedAgo = 0 } },
-	{ key = "FC-I", label = "A save like Julie's, from the moment she joins, misses the documents run the first time", o = { westbridge = "hers", cargo = 4, policy = "missDocs1", joinedAgo = 0 } },
+	{ key = "FC-A", label = "Just reached Level 11, accepts every call", o = { level = 11, westbridge = "new", cargo = 4, policy = "accept" } },
+	{ key = "FC-B", label = "Just reached Level 11, declines the documents run the first time", o = { level = 11, westbridge = "new", cargo = 4, policy = "declineDocs1" } },
+	{ key = "FC-C", label = "Just reached Level 11, misses the documents run the first time", o = { level = 11, westbridge = "new", cargo = 4, policy = "missDocs1" } },
+	{ key = "FC-D", label = "Just reached Level 11, declines the documents run twice", o = { level = 11, westbridge = "new", cargo = 4, policy = "declineDocs2" } },
+	{ key = "FC-E", label = "A save like Julie's (everyone met but Mrs. Bennett, never introduced), from the moment she joins, accepts every call", o = { level = 11, westbridge = "hers", cargo = 4, policy = "accept", joinedAgo = 0 } },
+	{ key = "FC-F", label = "A save like Julie's, from the moment she joins, answered her way", o = { level = 11, westbridge = "hers", cargo = 4, policy = "julie", joinedAgo = 0 } },
+	{ key = "FC-G", label = "Settled save (the documents run done twice), accepts every call", o = { level = 11, westbridge = "settled", cargo = 4, policy = "accept" } },
+	{ key = "FC-H", label = "A save like Julie's, from the moment she joins, declines the documents run the first time", o = { level = 11, westbridge = "hers", cargo = 4, policy = "declineDocs1", joinedAgo = 0 } },
+	{ key = "FC-I", label = "A save like Julie's, from the moment she joins, misses the documents run the first time", o = { level = 11, westbridge = "hers", cargo = 4, policy = "missDocs1", joinedAgo = 0 } },
 }
 local fc = {}
 for i, kind in FC_KINDS do
@@ -2322,6 +2363,10 @@ do
 	-- `waits`: who decides whether it applies ("Julie"): not passing, it's shown as their decision
 	-- and left out of the count
 	local function check(id, what, pass, value, waits: string?)
+		-- (--level) the requirement's words name the level judged; FC1 to FC5 stay at Level 11
+		if string.sub(id, 1, 2) ~= "FC" then
+			what = atLevel(what)
+		end
 		table.insert(rows, { id = id, what = what, pass = pass, value = value, waits = waits })
 	end
 	local byKey = {}
@@ -2417,6 +2462,8 @@ do
 		check("R2", `Westbridge's share within 5 points of {TARGET}% (every profile but P8, P9)`, ok, string.format("%.0f%% (%s) to %.0f%% (%s)", lo, loK, hi, hiK))
 	end
 	-- R3: variety in 50 calls
+	local R3_BAR = if LEVEL >= 12 then 1 / 3 else 0.4
+	local R3_TEXT = if LEVEL >= 12 then "1 in 3" else "40%"
 	do
 		local ok, parts = true, {}
 		for _, idx in { 1, 4, 5 } do
@@ -2424,13 +2471,15 @@ do
 			-- (Executive Development, 2026-12-23: 60%, a test figure, with Julie's "about 60 jobs to
 			-- choose from at any level") each job type rings in at least 60% of fifty-call sessions,
 			-- and no job type gets more than 4 calls in 9 of 10
+			-- (Julie, 2026-12-24, "Yes, use the plan": she approved lowering the bar) 40% at Level 11
+			-- and 1 in 3 at Level 12, what about 60 jobs to choose from can give
 			local lowest = if r.typeShares[1] then r.typeShares[1].share else 0
-			if lowest < 0.6 or r.maxSameTypeP90 > 4 then
+			if lowest < R3_BAR or r.maxSameTypeP90 > 4 then
 				ok = false
 			end
 			table.insert(parts, string.format("S%d: lowest %.1f%%, most of one type %d (90th percentile)", idx, 100 * lowest, r.maxSameTypeP90))
 		end
-		check("R3", "Each built Westbridge job type rings in at least 60% of fifty-call sessions, and none gets more than 4 calls in 9 of 10 (S1, S4, S5)", ok, table.concat(parts, "; ") .. string.format("; every job type together: %.0f%% (S1), %.0f%% (S4), %.0f%% (S5) of sessions", 100 * results[1].r.allRang, 100 * results[4].r.allRang, 100 * results[5].r.allRang))
+		check("R3", `Each built Westbridge job type rings in at least {R3_TEXT} of fifty-call sessions (Julie lowered it from 60%, 2026-12-24), and none gets more than 4 calls in 9 of 10 (S1, S4, S5)`, ok, table.concat(parts, "; ") .. string.format("; every job type together: %.0f%% (S1), %.0f%% (S4), %.0f%% (S5) of sessions", 100 * results[1].r.allRang, 100 * results[4].r.allRang, 100 * results[5].r.allRang))
 	end
 	-- R4: no back-to-back repeats
 	do
@@ -2592,16 +2641,43 @@ do
 		-- (Executive Development, 2026-12-23: QA's proposed figure, used from now on) every customer
 		-- with a job of their own calls in 9 of 10 sessions; each customer whose jobs are all of a
 		-- shared type (the dealer details) calls in at least 1 of 3
-		local a, b = results[1].r.ownAll, results[5].r.ownAll
-		local function lowestShared(r)
-			local lo = 1
-			for _, x in r.sharedShares do
-				lo = math.min(lo, x.share)
-			end
-			return lo
+		-- (Executive Development, 2026-12-24) each customer on their own, as the rules table says.
+		-- Before this the check read the sessions in which every one of them called (the joint
+		-- count, still printed); at Level 12 that missed (73%) while no customer was under 9 in 10.
+		local function lowestOf(list)
+			local x = list[1]
+			return if x then x.share else 1, if x then x.id else "–"
 		end
-		local sa, sb = lowestShared(results[1].r), lowestShared(results[5].r)
-		check("R12", "Every Level 11 Westbridge customer with a job of their own calls in 9 of 10 fifty-call sessions, and each customer sharing a job type in at least 1 of 3 (S1, S5)", a >= 0.9 and b >= 0.9 and sa >= 1 / 3 and sb >= 1 / 3, string.format("own job: S1 %.1f%%, S5 %.1f%%; shared type, lowest: S1 %.1f%%, S5 %.1f%%; everyone together: S1 %.0f%%, S5 %.0f%%", 100 * a, 100 * b, 100 * sa, 100 * sb, 100 * results[1].r.everyone, 100 * results[5].r.everyone))
+		local oa, oaId = lowestOf(results[1].r.ownShares)
+		local ob, obId = lowestOf(results[5].r.ownShares)
+		local sa, saId = lowestOf(results[1].r.sharedShares)
+		local sb, sbId = lowestOf(results[5].r.sharedShares)
+		local function under(r)
+			local t = {}
+			for _, x in r.ownShares do
+				if x.share < 0.9 then
+					table.insert(t, string.format("%s %.1f%%", x.id, 100 * x.share))
+				end
+			end
+			return if #t > 0 then table.concat(t, ", ") else "none"
+		end
+		local function nextLowest(r)
+			local t = {}
+			for i = 1, math.min(4, #r.ownShares) do
+				table.insert(t, string.format("%s %.1f%%", r.ownShares[i].id, 100 * r.ownShares[i].share))
+			end
+			return table.concat(t, ", ")
+		end
+		check(
+			"R12",
+			"Every Level 11 Westbridge customer with a job of their own calls in 9 of 10 fifty-call sessions, each on their own, and each customer sharing a job type in at least 1 of 3 (S1, S5)",
+			oa >= 0.9 and ob >= 0.9 and sa >= 1 / 3 and sb >= 1 / 3,
+			string.format(
+				"own job, lowest: S1 %s %.1f%%, S5 %s %.1f%% (under 9 in 10: S1 %s; S5 %s); the four lowest: S1 %s; S5 %s; shared type, lowest: S1 %s %.1f%%, S5 %s %.1f%%; for information, sessions in which every own-job customer called (the reading before 2026-12-24): S1 %.1f%%, S5 %.1f%%",
+				oaId, 100 * oa, obId, 100 * ob, under(results[1].r), under(results[5].r), nextLowest(results[1].r), nextLowest(results[5].r),
+				saId, 100 * sa, sbId, 100 * sb, 100 * results[1].r.ownAll, 100 * results[5].r.ownAll
+			)
+		)
 	end
 	-- the "3 in 10" check: no customer more than 3 times in any 10 calls in a row, in 9 of 10 sessions
 	do
