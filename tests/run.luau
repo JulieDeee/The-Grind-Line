@@ -16995,8 +16995,8 @@ do
 			return ({ foster = "Mrs. Foster", collins = "Mr. Collins", russo = "Mr. Russo", nguyen = "Mr. Nguyen" })[id]
 				or id
 		end,
-		place = function(id)
-			return if id == "foster" then "Oak Ln" else nil
+		place = function(id, jobId)
+			return if jobId == "yard" then "1 Home St" elseif id == "foster" then "Oak Ln" else nil
 		end,
 		portrait = function()
 			return nil
@@ -17079,6 +17079,18 @@ do
 		eq(opened, "collins", "a row opens that customer's calls")
 		local tabs = body:FindFirstChild("HistoryTabs")
 		assert(tabs and tabs:FindFirstChild("Missed (1)"), "the Missed tab counts the waiting customers")
+	end)
+
+	-- (Level 12) Mrs. Chen's yard job is at her home: its row must not name the laundry
+	test("call history screen: a row names the place of its own newest job", function()
+		local yard = table.clone(recent[1])
+		yard.npcId, yard.jobId = "foster", "yard"
+		local body = build({ recent = { yard } })
+		local sub = rows(body, "Customer")[1]:FindFirstChild("Lines"):FindFirstChild("Subtitle")
+		assert(sub.Text:find("yard · 1 Home St", 1, true), sub.Text)
+		assert(not sub.Text:find("Oak Ln", 1, true), sub.Text)
+		local app = require("@lune/fs").readFile("src/client/Controllers/GrindLineApp.luau")
+		assert(app:find("return job and job.place or npc and npc.place or nil", 1, true), "in the app: the job's, then theirs")
 	end)
 
 	test("call history screen: no Call back while a call rings or a job is under way", function()
