@@ -130,8 +130,15 @@ end
 
 -- One loader per source (working tree or revision). Shared modules are kept between runs (they're
 -- data and pure rules); server modules are loaded fresh for every run.
-function Harness.loader(rev: string?)
-	local read = reader(rev)
+-- `patch` (optional): a source file's path -> a function that returns its changed text, for a
+-- preview such as --settled. It changes only what this run loads, never the file.
+function Harness.loader(rev: string?, patch: { [string]: (string) -> string }?)
+	local plain = reader(rev)
+	local function read(path: string): string
+		local text = plain(path)
+		local fix = patch and patch[path]
+		return if fix then fix(text) else text
+	end
 	local shared: { [string]: any } = {}
 	local L = {}
 

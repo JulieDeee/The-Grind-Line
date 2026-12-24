@@ -29,10 +29,50 @@ local CALLS = tonumber(arg("--calls") or "") or (if QUICK then 300 else 1000)
 local SESSIONS = tonumber(arg("--sessions") or "") or (if QUICK then 200 else 2000)
 local OUT = arg("--out")
 
-local L = Harness.loader(REV)
+-- (QA, 2026-12-24) --settled: a preview of Level 12's settled list before it's switched on. This
+-- run loads Config/Calls with LEVEL_12_SETTLED on and every pending job unpending (the eight new
+-- jobs, on gameplay/level12-jobs), as the save that switches them on will. The files don't change.
+local SETTLED = arg("--settled") ~= nil
+local PATCH = if SETTLED
+	then {
+		["src/shared/Config/Calls.luau"] = function(text: string): string
+			local changed, n = string.gsub(text, "Calls%.LEVEL_12_SETTLED = false", "Calls.LEVEL_12_SETTLED = true")
+			if n ~= 1 then
+				error("[call-sim] --settled: no `Calls.LEVEL_12_SETTLED = false` in Config/Calls")
+			end
+			return changed
+		end,
+	}
+	else nil
+local L = Harness.loader(REV, PATCH)
 local NPCs = L.shared("src/shared/Config/NPCs.luau")
 local Jobs = L.shared("src/shared/Config/Jobs.luau")
 local Calls = L.shared("src/shared/Config/Calls.luau")
+local UNPENDED: { string } = {}
+if SETTLED then
+	for id, job in Jobs do
+		if type(job) == "table" and job.pending then
+			job.pending = nil
+			table.insert(UNPENDED, id)
+		end
+	end
+	table.sort(UNPENDED)
+end
+-- (Gameplay, 2026-12-24) A job replaced by a bigger one (`outgrownBy` in Config/Jobs) stops being
+-- offered once that one can ring for this player: the game's own rule, Calls.outgrown.
+local function isOutgrown(world, job): boolean
+	if type(Calls.outgrown) ~= "function" or type(job) ~= "table" or job.outgrownBy == nil then
+		return false
+	end
+	return Calls.outgrown(job, world.CallService.callableJobs(world.player))
+end
+-- For the per-job tables, which aren't one player's: a job whose bigger job is open at this level
+-- (not pending, not retired, unlocked) is left out.
+local function outgrownAt(jobId: string, level: number): boolean
+	local job = Jobs[jobId]
+	local big = job and job.outgrownBy and Jobs[job.outgrownBy]
+	return big ~= nil and not big.pending and big.unlockLevel <= level and not (type(Calls.retired) == "function" and Calls.retired(job.outgrownBy, level))
+end
 local Districts = L.shared("src/shared/Config/Districts.luau")
 local Deliveries = L.shared("src/shared/Config/Deliveries.luau")
 local DogWalks = L.shared("src/shared/Config/DogWalks.luau")
@@ -497,6 +537,8 @@ local function eligibility(world)
 				why = "pending: its pay and XP wait for Julie"
 			elseif isRetired(jobId, level) then
 				why = "retired at this level (the 60-jobs ladder)"
+			elseif isOutgrown(world, job) then
+				why = `outgrown: its bigger job {job.outgrownBy} can ring`
 			elseif not open then
 				why = "district not open"
 			elseif level < job.unlockLevel then
@@ -1628,6 +1670,10 @@ out(`# Call-selection simulation: {header}`)
 out()
 local commit = process.exec("git", { "rev-parse", "--short", REV or "HEAD" })
 out(`Source: {if REV then REV else "working tree"} (HEAD {string.gsub(commit.stdout, "%s+$", "")}). Level {LEVEL}. Version 6 window on: {tostring(Calls.WINDOW)}. {CALLS} calls a profile; {SESSIONS} sessions of 50 calls.`)
+if SETTLED then
+	out()
+	out(`**A preview with --settled:** Config/Calls loaded with LEVEL_12_SETTLED on, and {#UNPENDED} pending jobs switched on for this run only ({table.concat(UNPENDED, ", ")}). The files are unchanged.`)
+end
 out()
 
 -- 1. What can ring at Level 11
@@ -1763,7 +1809,7 @@ local wbJobIds = {}
 local jobOwner: { [string]: string } = {}
 for _, id in westbridgeAt(LEVEL) do
 	for _, j in NPCs[id].jobs do
-		if Jobs[j].unlockLevel <= LEVEL and not Jobs[j].pending and not isRetired(j, LEVEL) then
+		if Jobs[j].unlockLevel <= LEVEL and not Jobs[j].pending and not isRetired(j, LEVEL) and not outgrownAt(j, LEVEL) then
 			table.insert(wbJobIds, j)
 			jobOwner[j] = id
 		end
