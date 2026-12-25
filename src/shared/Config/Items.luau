@@ -735,7 +735,9 @@ local LIST: { ItemDef } = {
 		jobs = WINDOW_JOBS,
 		benefits = {
 			summary = "Washes and squeegees much faster on an extra-wide blade.",
-			-- the washer's step from Pro to Commercial: half as fast again, and wider by a fifth
+			-- the washer's step from Pro to Commercial: half as fast again, and wider by a fifth. In
+			-- Studio (2026-12-25), Commercial Motors' whole job, 173 marks of glass washed and dried:
+			-- 90 s with the standard tools, 76 with the Pro kit, 61 with this
 			steps = { Grime = { reach = 3.6, pace = 12 }, Squeegee = { reach = 3.6, pace = 12 } },
 		},
 		model = "SqueegeeCom",
@@ -757,7 +759,9 @@ local LIST: { ItemDef } = {
 		jobs = CAR_JOBS,
 		benefits = {
 			summary = "Covers much more of the car on every pass.",
-			-- a quarter wider again, as the Pro is on the Standard
+			-- a quarter wider again, as the Pro is on the Standard. A lap round each of three cars at
+			-- Premier and back for what was missed (2026-12-25, five groups of cars, the marks as they
+			-- are in Studio): 41 s with the standard tools, 31 with the Pro kit, 24 with this
 			steps = { Mud = { reach = 5.0 }, Rinse = { reach = 5.8 }, Polish = { reach = 5.0 } },
 		},
 		model = "SpongeCom",

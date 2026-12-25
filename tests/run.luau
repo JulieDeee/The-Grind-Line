@@ -18553,7 +18553,8 @@ test("Level 13's 32 new jobs: off, priced by the framework, each in place of its
 	local function r5(x: number): number
 		return math.floor(x / 5 + 0.5) * 5
 	end
-	-- off: levels stop at 12, and nothing of it is offered
+	local REAL = require("../tools/economy/real-times")
+	-- off: levels stop at 12, and nothing of it is offered. The one switch is in Config/Levels
 	eq(Levels.LEVEL_13, false, "Level 13 is off")
 	eq(Levels.MAX_LEVEL == 12 and #Levels.XP_TO_NEXT == 11, true, "levels stop at 12")
 	local n, replaced = 0, 0
@@ -18573,10 +18574,17 @@ test("Level 13's 32 new jobs: off, priced by the framework, each in place of its
 		eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{want.npc} says what {jobId} they need`)
 		eq(MessageTexts.FAMILY[jobId], want.family, `{jobId}: its thank-you`)
 		eq(MessageTexts.THANKS[want.family] ~= nil, true, `{want.family}: thank-yous`)
-		-- the plan's estimate, priced by the framework (one factor, for its steps), until it's timed
+		-- its time in Studio (2026-12-25), priced by the framework (one factor, for its steps)
 		local s = job.estimatedSeconds
+		local real = REAL[jobId]
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
-		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
+		eq(real ~= nil and math.abs(real.work - s) <= 7.5, true, `{jobId}: {real and real.work} s in Studio, paid for {s}`)
+		eq(job.minSeconds == real.min and job.minSeconds <= real.work * 0.45, true, `{jobId}: its minimum is well under its time`)
+		-- (joined up, it pays more than any one of the jobs it takes the place of)
+		for _, older in want.older do
+			local was = Jobs[older]
+			eq(job.pay > was.pay and job.xp > was.xp, true, `{jobId}: pays more than {older}`)
+		end
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
 		local factor = if #job.steps > 1 then 1.1 else 1 -- (Town Hall's sweep is one step)
 		eq(job.xp, r5(70 * (s + 25) / 60 * factor), `{jobId}: XP by the framework`)

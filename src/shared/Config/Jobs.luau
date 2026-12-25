@@ -48,6 +48,7 @@
 --   Paint = a weathered fence picket (or post), painted white with a brush
 --   Stain = grime on paving, washed off with a pressure washer
 local Deliveries = if script then require(script.Parent.Deliveries) else (require :: any)("./Deliveries")
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 local Detailing = if script then require(script.Parent.Detailing) else (require :: any)("./Detailing")
 local WorkSites = if script then require(script.Parent.WorkSites) else (require :: any)("./WorkSites")
 local Calls = if script then require(script.Parent.Calls) else (require :: any)("./Calls")
@@ -2755,10 +2756,11 @@ end
 -- J. (Level 13: docs/gameplay/LEVEL_13_PLAN.md; Julie, 2026-12-24: "yes" to its job list) One inside
 -- job and one outside job a business, each its older jobs' work in one round, at the places those
 -- jobs already work at (Step `from`: an older job's id, or a place of its own). While one runs, every
--- area on its round is held (JobService stepAreas), so it never meets an older job there. Each is
--- `pending` until it's timed in Studio: the time below is the plan's estimate, and the pay and XP are
--- the framework's for it. What each takes the place of keeps ringing until the new one can
--- (`outgrownBy`). First, the six Level 11 businesses.
+-- area on its round is held (JobService stepAreas), so it never meets an older job there. All 32 were
+-- timed in Studio on 2026-12-25 with the standard tools (beside each time), and paid by the
+-- framework. They're `pending` until Levels.LEVEL_13, the one switch; what each takes the place of
+-- keeps ringing until then (`outgrownBy`). First, the six Level 11 businesses.
+local LEVEL_13_WAITS: boolean? = if Levels.LEVEL_13 then nil else true
 
 -- J1. Inside: the floor swept, the windows washed from outside, then the lot's litter.
 Jobs.HarvestInside = commercial("FloorSweeping", {
@@ -2768,12 +2770,12 @@ Jobs.HarvestInside = commercial("FloorSweeping", {
 	done = "the warehouse sweep and the west lot",
 	order = 116,
 	unlockLevel = 13,
-	pending = true,
-	pay = 565,
-	xp = 380,
-	skills = { Cleaning = 190, PropertyMaintenance = 35, CustomerService = 10 },
-	estimatedSeconds = 270,
-	minSeconds = 110,
+	pending = LEVEL_13_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { Cleaning = 125, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 180, -- 173.4 s
+	minSeconds = 75,
 })
 Jobs.ProduceInside = commercial("FloorSweeping", {
 	id = "ProduceInside",
@@ -2782,12 +2784,12 @@ Jobs.ProduceInside = commercial("FloorSweeping", {
 	done = "the racked aisles and the west lot",
 	order = 117,
 	unlockLevel = 13,
-	pending = true,
-	pay = 500,
-	xp = 340,
-	skills = { Cleaning = 170, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 240,
-	minSeconds = 100,
+	pending = LEVEL_13_WAITS,
+	pay = 405,
+	xp = 280,
+	skills = { Cleaning = 140, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 195, -- 193.4 s
+	minSeconds = 80,
 })
 Jobs.JunctionInside = commercial("FloorSweeping", {
 	id = "JunctionInside",
@@ -2796,12 +2798,12 @@ Jobs.JunctionInside = commercial("FloorSweeping", {
 	done = "the sort floor and the truck court",
 	order = 118,
 	unlockLevel = 13,
-	pending = true,
-	pay = 565,
-	xp = 380,
-	skills = { Cleaning = 210, PropertyMaintenance = 15, CustomerService = 10 },
-	estimatedSeconds = 270,
-	minSeconds = 110,
+	pending = LEVEL_13_WAITS,
+	pay = 280,
+	xp = 205,
+	skills = { Cleaning = 105, PropertyMaintenance = 10, CustomerService = 10 },
+	estimatedSeconds = 135, -- 133.4 s
+	minSeconds = 55,
 })
 Jobs.SawyerInside = commercial("FloorSweeping", {
 	id = "SawyerInside",
@@ -2810,12 +2812,12 @@ Jobs.SawyerInside = commercial("FloorSweeping", {
 	done = "the store, the yard and the dock apron",
 	order = 119,
 	unlockLevel = 13,
-	pending = true,
-	pay = 405,
-	xp = 280,
-	skills = { Cleaning = 165, CustomerService = 10 },
-	estimatedSeconds = 195,
-	minSeconds = 80,
+	pending = LEVEL_13_WAITS,
+	pay = 315,
+	xp = 225,
+	skills = { Cleaning = 85, PropertyMaintenance = 40, CustomerService = 10 },
+	estimatedSeconds = 150, -- 145.9 s
+	minSeconds = 60,
 })
 Jobs.TravelCenterInside = commercial("FloorSweeping", {
 	id = "TravelCenterInside",
@@ -2824,12 +2826,12 @@ Jobs.TravelCenterInside = commercial("FloorSweeping", {
 	done = "the truck stop",
 	order = 120,
 	unlockLevel = 13,
-	pending = true,
-	pay = 500,
-	xp = 340,
-	skills = { Cleaning = 150, PropertyMaintenance = 50, CustomerService = 10 },
-	estimatedSeconds = 240,
-	minSeconds = 100,
+	pending = LEVEL_13_WAITS,
+	pay = 440,
+	xp = 300,
+	skills = { Cleaning = 130, PropertyMaintenance = 45, CustomerService = 10 },
+	estimatedSeconds = 210, -- 206 s
+	minSeconds = 85,
 })
 Jobs.SpaInside = commercial("FloorSweeping", {
 	id = "SpaInside",
@@ -2838,12 +2840,12 @@ Jobs.SpaInside = commercial("FloorSweeping", {
 	done = "the whole Spa",
 	order = 121,
 	unlockLevel = 13,
-	pending = true,
-	pay = 345,
-	xp = 245,
-	skills = { Cleaning = 105, PropertyMaintenance = 35, CustomerService = 10 },
-	estimatedSeconds = 165,
-	minSeconds = 75,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 75, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 120, -- 112.6 s
+	minSeconds = 50,
 })
 -- The older job's own steps, floor by floor (Config/Floors BY_JOB): the cross aisle's packing litter
 -- comes before its sweep, and the truck stop's restrooms before its store.
@@ -2868,8 +2870,8 @@ addSteps(
 addSteps("SawyerInside", "YardCleanup", "SawyerYardLaneCleanup", "Pick up the yard lane's litter")
 Jobs.SawyerInside.steps[1].coverage = 0.6 -- (the older sweep's 0.4)
 Jobs.SawyerInside.steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
--- (timed 2026-12-25) its dock apron goes with the store, not with the car park: 81 s and 267 s before,
--- when the store and the lane alone paid less than the Yard Cleanup they replace
+-- (timed 2026-12-25) its dock apron goes with the store, not with the car park: 81 s and 267 s
+-- before, when the store and the lane alone paid less than the Yard Cleanup they replace
 addSteps("SawyerInside", "SawyerApronWash", "SawyerApronWash", "Wash the dock apron")
 addSteps("TravelCenterInside", "TravelCenterWindows", "TravelCenterWindows", "Wash the store's windows")
 addSteps("SpaInside", "WindowCleaning", "SpaWindows", "Wash the Spa's windows")
@@ -2885,12 +2887,12 @@ Jobs.HarvestGrounds = commercial("LeafBlowing", {
 	done = "the side strip and the dock apron",
 	order = 122,
 	unlockLevel = 13,
-	pending = true,
-	pay = 470,
-	xp = 320,
-	skills = { PropertyMaintenance = 120, Cleaning = 50, Landscaping = 20, CustomerService = 10 },
-	estimatedSeconds = 225,
-	minSeconds = 100,
+	pending = LEVEL_13_WAITS,
+	pay = 440,
+	xp = 300,
+	skills = { PropertyMaintenance = 110, Cleaning = 45, Landscaping = 20, CustomerService = 10 },
+	estimatedSeconds = 210, -- 217.4 s
+	minSeconds = 85,
 })
 Jobs.ProduceGrounds = commercial("LeafBlowing", {
 	id = "ProduceGrounds",
@@ -2899,12 +2901,12 @@ Jobs.ProduceGrounds = commercial("LeafBlowing", {
 	done = "the forecourt",
 	order = 123,
 	unlockLevel = 13,
-	pending = true,
+	pending = LEVEL_13_WAITS,
 	pay = 190,
 	xp = 150,
 	skills = { PropertyMaintenance = 35, Landscaping = 25, Cleaning = 15, CustomerService = 10 },
-	estimatedSeconds = 90,
-	minSeconds = 45,
+	estimatedSeconds = 90, -- 86.9 s
+	minSeconds = 35,
 })
 Jobs.JunctionGrounds = commercial("LeafBlowing", {
 	id = "JunctionGrounds",
@@ -2913,12 +2915,12 @@ Jobs.JunctionGrounds = commercial("LeafBlowing", {
 	done = "the forecourt and the truck well",
 	order = 124,
 	unlockLevel = 13,
-	pending = true,
-	pay = 375,
-	xp = 265,
-	skills = { PropertyMaintenance = 95, Cleaning = 40, Landscaping = 15, CustomerService = 10 },
-	estimatedSeconds = 180,
-	minSeconds = 80,
+	pending = LEVEL_13_WAITS,
+	pay = 345,
+	xp = 245,
+	skills = { PropertyMaintenance = 90, Cleaning = 35, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 165, -- 170.7 s
+	minSeconds = 65,
 })
 Jobs.SawyerGrounds = commercial("LeafBlowing", {
 	id = "SawyerGrounds",
@@ -2927,12 +2929,12 @@ Jobs.SawyerGrounds = commercial("LeafBlowing", {
 	done = "the forecourt and the car park",
 	order = 125,
 	unlockLevel = 13,
-	pending = true,
-	pay = 565,
-	xp = 380,
-	skills = { PropertyMaintenance = 145, Cleaning = 55, Landscaping = 25, CustomerService = 10 },
-	estimatedSeconds = 270,
-	minSeconds = 110,
+	pending = LEVEL_13_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { PropertyMaintenance = 100, Cleaning = 35, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 180, -- 187.3 s
+	minSeconds = 75,
 })
 Jobs.TravelCenterGrounds = commercial("PressureWashing", {
 	id = "TravelCenterGrounds",
@@ -2941,12 +2943,12 @@ Jobs.TravelCenterGrounds = commercial("PressureWashing", {
 	done = "the forecourt and the truck parking",
 	order = 126,
 	unlockLevel = 13,
-	pending = true,
-	pay = 345,
-	xp = 245,
-	skills = { Cleaning = 110, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 165,
-	minSeconds = 70,
+	pending = LEVEL_13_WAITS,
+	pay = 315,
+	xp = 225,
+	skills = { Cleaning = 100, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 150, -- 145.8 s
+	minSeconds = 60,
 })
 Jobs.HarvestGrounds.steps[1].label = "Blow the side strip's leaves into the piles"
 for _, id in { "ProduceGrounds", "JunctionGrounds", "SawyerGrounds" } do
@@ -2984,12 +2986,12 @@ Jobs.StarLaundryInside = commercial("FloorSweeping", {
 	done = "the plant and the east lot",
 	order = 127,
 	unlockLevel = 13,
-	pending = true,
-	pay = 375,
-	xp = 265,
-	skills = { Cleaning = 125, PropertyMaintenance = 25, CustomerService = 10 },
-	estimatedSeconds = 180,
-	minSeconds = 80,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 85, PropertyMaintenance = 15, CustomerService = 10 },
+	estimatedSeconds = 120, -- 124.6 s
+	minSeconds = 50,
 })
 Jobs.BrightwaterInside = commercial("FloorSweeping", {
 	id = "BrightwaterInside",
@@ -2998,12 +3000,12 @@ Jobs.BrightwaterInside = commercial("FloorSweeping", {
 	done = "the linen hall and the east lot",
 	order = 128,
 	unlockLevel = 13,
-	pending = true,
-	pay = 405,
-	xp = 280,
-	skills = { Cleaning = 135, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 195,
-	minSeconds = 80,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 80, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 120, -- 121.6 s
+	minSeconds = 50,
 })
 Jobs.LakesideInside = commercial("FloorSweeping", {
 	id = "LakesideInside",
@@ -3012,12 +3014,12 @@ Jobs.LakesideInside = commercial("FloorSweeping", {
 	done = "the warehouse and the yard",
 	order = 129,
 	unlockLevel = 13,
-	pending = true,
-	pay = 500,
-	xp = 340,
-	skills = { Cleaning = 165, PropertyMaintenance = 35, CustomerService = 10 },
-	estimatedSeconds = 240,
-	minSeconds = 100,
+	pending = LEVEL_13_WAITS,
+	pay = 280,
+	xp = 205,
+	skills = { Cleaning = 95, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 135, -- 130.2 s
+	minSeconds = 55,
 })
 Jobs.CopperSpoonInside = commercial("FloorSweeping", {
 	id = "CopperSpoonInside",
@@ -3026,12 +3028,12 @@ Jobs.CopperSpoonInside = commercial("FloorSweeping", {
 	done = "the kitchen and the west lot",
 	order = 130,
 	unlockLevel = 13,
-	pending = true,
-	pay = 405,
-	xp = 280,
-	skills = { Cleaning = 130, PropertyMaintenance = 35, CustomerService = 10 },
-	estimatedSeconds = 195,
-	minSeconds = 80,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 80, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 120, -- 121.9 s
+	minSeconds = 50,
 })
 for id, want in
 	{
@@ -3062,12 +3064,12 @@ Jobs.TownHallInside = commercial("FloorSweeping", {
 	done = "the ground floor and the forecourt",
 	order = 131,
 	unlockLevel = 13,
-	pending = true,
+	pending = LEVEL_13_WAITS,
 	pay = 190,
 	xp = 150,
 	skills = { Cleaning = 65, PropertyMaintenance = 10, CustomerService = 10 },
-	estimatedSeconds = 90,
-	minSeconds = 45,
+	estimatedSeconds = 90, -- 94.3 s
+	minSeconds = 35,
 })
 
 Jobs.TownHallInside.steps[1].label = "Sweep the ground floor"
@@ -3083,12 +3085,12 @@ Jobs.StarLaundryGrounds = commercial("GroundsMowing", {
 	done = "the front lawn and the dock apron",
 	order = 132,
 	unlockLevel = 13,
-	pending = true,
-	pay = 500,
-	xp = 340,
-	skills = { Landscaping = 85, PropertyMaintenance = 85, Cleaning = 30, CustomerService = 10 },
-	estimatedSeconds = 240,
-	minSeconds = 100,
+	pending = LEVEL_13_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { Landscaping = 60, PropertyMaintenance = 65, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 180, -- 182.6 s
+	minSeconds = 75,
 })
 Jobs.BrightwaterGrounds = commercial("LeafBlowing", {
 	id = "BrightwaterGrounds",
@@ -3097,12 +3099,12 @@ Jobs.BrightwaterGrounds = commercial("LeafBlowing", {
 	done = "the plaza and the dock apron",
 	order = 133,
 	unlockLevel = 13,
-	pending = true,
+	pending = LEVEL_13_WAITS,
 	pay = 345,
 	xp = 245,
 	skills = { PropertyMaintenance = 85, Cleaning = 30, Landscaping = 25, CustomerService = 10 },
-	estimatedSeconds = 165,
-	minSeconds = 70,
+	estimatedSeconds = 165, -- 161.2 s
+	minSeconds = 65,
 })
 Jobs.LakesideGrounds = commercial("GroundsMowing", {
 	id = "LakesideGrounds",
@@ -3111,12 +3113,12 @@ Jobs.LakesideGrounds = commercial("GroundsMowing", {
 	done = "the lawns and the dock apron",
 	order = 134,
 	unlockLevel = 13,
-	pending = true,
-	pay = 530,
-	xp = 360,
-	skills = { Landscaping = 105, PropertyMaintenance = 80, Cleaning = 30, CustomerService = 10 },
-	estimatedSeconds = 255,
-	minSeconds = 100,
+	pending = LEVEL_13_WAITS,
+	pay = 405,
+	xp = 280,
+	skills = { Landscaping = 80, PropertyMaintenance = 60, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 195, -- 200.1 s
+	minSeconds = 80,
 })
 Jobs.CopperSpoonGrounds = commercial("LeafBlowing", {
 	id = "CopperSpoonGrounds",
@@ -3125,12 +3127,12 @@ Jobs.CopperSpoonGrounds = commercial("LeafBlowing", {
 	done = "the terrace and the van court",
 	order = 135,
 	unlockLevel = 13,
-	pending = true,
-	pay = 315,
-	xp = 225,
-	skills = { PropertyMaintenance = 75, Cleaning = 30, Landscaping = 20, CustomerService = 10 },
-	estimatedSeconds = 150,
-	minSeconds = 65,
+	pending = LEVEL_13_WAITS,
+	pay = 220,
+	xp = 165,
+	skills = { PropertyMaintenance = 55, Cleaning = 20, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 105, -- 103.7 s
+	minSeconds = 40,
 })
 Jobs.TownHallGrounds = commercial("LeafBlowing", {
 	id = "TownHallGrounds",
@@ -3139,12 +3141,12 @@ Jobs.TownHallGrounds = commercial("LeafBlowing", {
 	done = "the forecourt and the portico",
 	order = 136,
 	unlockLevel = 13,
-	pending = true,
-	pay = 190,
-	xp = 150,
-	skills = { PropertyMaintenance = 45, Cleaning = 20, Landscaping = 10, CustomerService = 10 },
-	estimatedSeconds = 90,
-	minSeconds = 45,
+	pending = LEVEL_13_WAITS,
+	pay = 220,
+	xp = 165,
+	skills = { PropertyMaintenance = 55, Cleaning = 25, Landscaping = 10, CustomerService = 10 },
+	estimatedSeconds = 105, -- 101.6 s
+	minSeconds = 40,
 })
 Jobs.StarLaundryGrounds.steps[1].label = "Mow the front lawn"
 Jobs.BrightwaterGrounds.steps[1].label = "Blow the plaza's leaves into the piles"
@@ -3176,12 +3178,12 @@ Jobs.WillowYardDriveOne = commercial("GroundsMowing", {
 	place = "1 Willow Crescent, Westbridge",
 	order = 137,
 	unlockLevel = 13,
-	pending = true,
-	pay = 375,
-	xp = 265,
-	skills = { Landscaping = 75, PropertyMaintenance = 60, Cleaning = 15, CustomerService = 10 },
-	estimatedSeconds = 180,
-	minSeconds = 80,
+	pending = LEVEL_13_WAITS,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 45, PropertyMaintenance = 35, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 105, -- 105.4 s
+	minSeconds = 40,
 })
 Jobs.WillowYardDriveTwo = commercial("GroundsMowing", {
 	id = "WillowYardDriveTwo",
@@ -3191,12 +3193,12 @@ Jobs.WillowYardDriveTwo = commercial("GroundsMowing", {
 	place = "2 Willow Crescent, Westbridge",
 	order = 138,
 	unlockLevel = 13,
-	pending = true,
-	pay = 315,
-	xp = 225,
-	skills = { Landscaping = 65, PropertyMaintenance = 50, Cleaning = 10, CustomerService = 10 },
-	estimatedSeconds = 150,
-	minSeconds = 65,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { Landscaping = 40, PropertyMaintenance = 30, Cleaning = 5, CustomerService = 10 },
+	estimatedSeconds = 90, -- 95.4 s
+	minSeconds = 35,
 })
 for id, want in
 	{
@@ -3219,12 +3221,12 @@ Jobs.CommercialMotorsInside = commercial("FloorSweeping", {
 	done = "the truck showroom and the lot",
 	order = 139,
 	unlockLevel = 13,
-	pending = true,
-	pay = 250,
-	xp = 185,
-	skills = { Cleaning = 70, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 50,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 50, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 90, -- 89.6 s
+	minSeconds = 35,
 })
 Jobs.CollisionInside = commercial("FloorSweeping", {
 	id = "CollisionInside",
@@ -3233,12 +3235,12 @@ Jobs.CollisionInside = commercial("FloorSweeping", {
 	done = "the body shop and the lot",
 	order = 140,
 	unlockLevel = 13,
-	pending = true,
-	pay = 250,
-	xp = 185,
-	skills = { Cleaning = 80, PropertyMaintenance = 20, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 50,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 50, PropertyMaintenance = 15, CustomerService = 10 },
+	estimatedSeconds = 75, -- 68.5 s
+	minSeconds = 30,
 })
 Jobs.AutoServiceInside = commercial("FloorSweeping", {
 	id = "AutoServiceInside",
@@ -3247,12 +3249,12 @@ Jobs.AutoServiceInside = commercial("FloorSweeping", {
 	done = "the service hall and the lot",
 	order = 141,
 	unlockLevel = 13,
-	pending = true,
-	pay = 250,
-	xp = 185,
-	skills = { Cleaning = 85, PropertyMaintenance = 15, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 50,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 55, PropertyMaintenance = 10, CustomerService = 10 },
+	estimatedSeconds = 75, -- 71.1 s
+	minSeconds = 30,
 })
 Jobs.EconomyInside = commercial("FloorSweeping", {
 	id = "EconomyInside",
@@ -3261,12 +3263,12 @@ Jobs.EconomyInside = commercial("FloorSweeping", {
 	done = "the sales floor and the lot",
 	order = 142,
 	unlockLevel = 13,
-	pending = true,
-	pay = 190,
-	xp = 150,
-	skills = { Cleaning = 50, PropertyMaintenance = 25, CustomerService = 10 },
-	estimatedSeconds = 90,
-	minSeconds = 45,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 45, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 75, -- 79.9 s
+	minSeconds = 30,
 })
 Jobs.PremierInside = commercial("FloorSweeping", {
 	id = "PremierInside",
@@ -3275,12 +3277,12 @@ Jobs.PremierInside = commercial("FloorSweeping", {
 	done = "the showroom and the lot",
 	order = 143,
 	unlockLevel = 13,
-	pending = true,
-	pay = 190,
-	xp = 150,
-	skills = { Cleaning = 55, Landscaping = 20, CustomerService = 10 },
-	estimatedSeconds = 90,
-	minSeconds = 45,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 50, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 75, -- 73.5 s
+	minSeconds = 30,
 })
 Jobs.AcademyInside = commercial("FloorSweeping", {
 	id = "AcademyInside",
@@ -3289,12 +3291,12 @@ Jobs.AcademyInside = commercial("FloorSweeping", {
 	done = "the ground floor and the car park",
 	order = 144,
 	unlockLevel = 13,
-	pending = true,
-	pay = 440,
-	xp = 300,
-	skills = { Cleaning = 145, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 210,
-	minSeconds = 90,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 55, PropertyMaintenance = 10, CustomerService = 10 },
+	estimatedSeconds = 75, -- 77.3 s
+	minSeconds = 30,
 })
 Jobs.CommercialMotorsInside.steps[1].label = "Sweep the showroom"
 Jobs.CollisionInside.steps[1].label = "Sweep the body shop"
@@ -3335,12 +3337,12 @@ Jobs.EventLawnSouthwest = commercial("GroundsMowing", {
 	done = "the event lawn",
 	order = 145,
 	unlockLevel = 13,
-	pending = true,
-	pay = 440,
-	xp = 300,
-	skills = { Landscaping = 160, Cleaning = 15, CustomerService = 10 },
-	estimatedSeconds = 210,
-	minSeconds = 90,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Landscaping = 60, Cleaning = 5, CustomerService = 10 },
+	estimatedSeconds = 75, -- 79 s
+	minSeconds = 30,
 })
 Jobs.EventLawnSoutheast = commercial("GroundsMowing", {
 	id = "EventLawnSoutheast",
@@ -3349,12 +3351,12 @@ Jobs.EventLawnSoutheast = commercial("GroundsMowing", {
 	done = "the event lawn",
 	order = 146,
 	unlockLevel = 13,
-	pending = true,
-	pay = 440,
-	xp = 300,
-	skills = { Landscaping = 160, Cleaning = 15, CustomerService = 10 },
-	estimatedSeconds = 210,
-	minSeconds = 90,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Landscaping = 60, Cleaning = 5, CustomerService = 10 },
+	estimatedSeconds = 75, -- 73.9 s
+	minSeconds = 30,
 })
 Jobs.SouthGreen = commercial("GroundsMowing", {
 	id = "SouthGreen",
@@ -3363,12 +3365,12 @@ Jobs.SouthGreen = commercial("GroundsMowing", {
 	done = "the south green",
 	order = 147,
 	unlockLevel = 13,
-	pending = true,
-	pay = 345,
-	xp = 245,
-	skills = { Landscaping = 125, Cleaning = 15, CustomerService = 10 },
-	estimatedSeconds = 165,
-	minSeconds = 70,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { Landscaping = 65, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 90, -- 85.7 s
+	minSeconds = 35,
 })
 for id, want in
 	{
