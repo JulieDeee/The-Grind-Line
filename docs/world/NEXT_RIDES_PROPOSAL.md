@@ -130,7 +130,7 @@ helmet, and it is bought with game money. The scooter's own plan stays closed un
 
 - **Loading the map:** the game keeps 3,000 studs around each player loaded, which is almost the whole map, so nothing
   has to load faster for a faster ride. The pickup already drives at 50.
-- **The movement checks:** each ride's limit follows its own speed by a fixed margin (31 becomes 35, 36 becomes 40).
+- **The movement checks:** each ride's limit follows its own speed by a fixed margin (29 becomes 33, 36 becomes 40).
   Nothing else is loosened, except that the shortest time the server accepts for a delivery leg is worked out from the
   fastest bicycle, so it drops by about a seventh for everyone. That is a small change and safe.
 - **The boat** needs its own check, because no existing one covers something moving on water.
