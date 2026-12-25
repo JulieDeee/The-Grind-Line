@@ -22273,9 +22273,7 @@ do
 	-- Shopping sells both: while the Road Bike is hidden, and before its level, it names the Cruiser.
 	test("shopping: the basket asks for either bicycle once both are on sale, and one is enough", function()
 		for _, on in { false, true } do
-			local catalog = itemsWithLevel13(on)
-			local bike = catalog.get("RoadBike")
-			bike.available, bike.unlisted = on, not on -- (its sale follows Level 13's switch)
+			local catalog = itemsWithLevel13(on) -- (the bike's sale follows the switch)
 			for _, level in { 7, 12, 13 } do
 				local case = `Road Bike {if on then "on sale" else "hidden"}, Level {level}`
 				local want = if on and level == 13 then "Needs either bicycle" else "Needs the Cruiser Bicycle"
