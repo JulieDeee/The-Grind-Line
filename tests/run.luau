@@ -2660,12 +2660,11 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	eq(ds:find(quiet, 1, true) ~= nil, true, "no prompt while it's held, and nobody's stopped by it")
 	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
 	eq(ds:find("\n\t\t\tslab.CanCollide = solid\n", 1, true) ~= nil, true, "and solid again")
-	local cz = fs.readFile("src/client/Controllers/CameraZoneController.luau")
-	eq(select(2, cz:gsub("getsUp%(false, zone%)", "")), 1, "none inside")
-	eq(select(2, cz:gsub("getsUp%(true%)", "")), 2, "as before on every way out")
+	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
 	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
 	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
-	eq(cz:find('zone == nil or zone:GetAttribute("NoClimbing") ~= true', 1, true) ~= nil, true, "climbing")
+	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
 	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
 	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
 		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
@@ -24475,6 +24474,90 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	end
 	local fs = require("@lune/fs")
 	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
+end)
+test("Litter never comes back: the screen picks it up only as fast as the server takes it", function()
+	-- (2026-12-25) Truck Court Cleanup: 146 pieces were refused in one job and shown on the ground again.
+	-- The limit stays (Level 13's times were measured with it); the player's screen keeps to it.
+	local Grid = require("../src/shared/Util/Grid")
+	eq(Grid.room(0, 0, 3), 9, "a burst at once")
+	eq(Grid.room(9, 0, 3), 0, "then none")
+	eq(Grid.room(9, 1, 3), 3, "three more a second later")
+	eq(Grid.room(50, 1, 3), 0, "never below none")
+	-- walked through litter that comes at 11 a second (the front of Town Hall), sent every 0.15 s, with
+	-- the server's step starting up to a third of a second after the screen's
+	for _, max in { 3, 3 * (3.2 / 2.4) ^ 2 } do
+		local burst = Grid.BURST * max / 3
+		for _, late in { 0, 0.15, 0.33 } do
+			local picked, taken, refused, queue, sent = 0, 0, 0, 0, 0
+			for frame = 1, 60 * 40 do
+				local t = frame / 60
+				local reach = math.floor(t * 11) - picked
+				local now = math.min(reach, Grid.room(picked, t, max, burst))
+				picked += now
+				queue += now
+				if t - sent >= 0.15 and queue > 0 then
+					sent = t
+					for _ = 1, queue do
+						if Grid.fastEnough(taken + 1, t - late, max, burst) then
+							taken += 1
+						else
+							refused += 1
+						end
+					end
+					queue = 0
+				end
+			end
+			eq(refused, 0, `{max} a second, {late} s late: none refused`)
+			eq(taken >= 40 * max, true, `and no slower than the limit: {taken}`)
+		end
+	end
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find('if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge', 1, true) ~= nil, true, "litter only")
+end)
+test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
+	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
+	-- are trying to clean"; measured the same day: 1.1 to 1.2 studs through a 10-stud ceiling)
+	local Headroom = require("../src/shared/Util/Headroom")
+	local G, NORMAL, HEAD = 196.2, 50, 5.4
+	eq(Headroom.jump(NORMAL, HEAD, nil, G), NORMAL, "outside: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, 16, G), NORMAL, "under a tall ceiling: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, HEAD, G), 0, "no room: no jump")
+	eq(Headroom.jump(NORMAL, HEAD + 1, HEAD, G), 0, "nor when the head is through already")
+	eq(Headroom.jump(0, HEAD, 10, G), 0, "at the wheel there's none, and it stays so")
+	eq(Headroom.jump(NORMAL, HEAD + 3, 10, G), 0, "up on a bed: none, so nobody hops on up its headboard")
+	eq(Headroom.jump(NORMAL, HEAD + 1.8, 10, G) > 0, true, "but on from a coffee table")
+	local last = 0
+	for ceiling = 6, 16 do
+		local power = Headroom.jump(NORMAL, HEAD, ceiling, G)
+		eq(power >= last and power <= NORMAL, true, `a {ceiling}-stud ceiling: {power}`)
+		last = power
+	end
+	-- jumped frame by frame, the way the controller does it, the head never reaches the ceiling
+	for _, fps in { 11, 20, 30, 60 } do
+		for _, ceiling in { 7, 8.8, 10, 12.5 } do
+			local dt = 1 / fps
+			local head, speed, top = HEAD, Headroom.jump(NORMAL, HEAD, ceiling, G) * 1.2, HEAD
+			for _ = 1, fps do
+				speed = Headroom.rise(speed, head, ceiling, dt)
+				head += speed * dt
+				speed -= G * dt
+				top = math.max(top, head)
+				if head <= HEAD then
+					break
+				end
+			end
+			eq(top <= ceiling - Headroom.CLEAR + 1e-6, true, `{fps} frames a second under {ceiling}: {top}`)
+			eq(ceiling < 8.8 or top - HEAD > 1.5, true, `and it's still a jump ({fps}, {ceiling}): {top - HEAD}`)
+		end
+	end
+	eq(Headroom.rise(-30, HEAD, 10, 1 / 60), -30, "falling is left alone")
+	eq(Headroom.rise(30, HEAD, nil, 1 / 60), 30, "and the open air")
+	local hc = require("@lune/fs").readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("if normal > 0 then", 1, true) ~= nil, true, "never gives a rider or a driver a jump")
+	eq(hc:find("local power = math.max(NONE, Headroom.jump(", 1, true) ~= nil, true, "its own 'none' is never the server's 0")
+	eq(hc:find("params.RespectCanCollide = true", 1, true) ~= nil, true, "unseen ceilings count too")
+	eq(hc:find("if not Workspace:Raycast(from, step, params) then", 1, true) ~= nil, true, "what's in front is no ceiling")
+	eq(require("@lune/fs").readFile("src/client/init.client.luau"):find('"HeadroomController"', 1, true) ~= nil, true, "started")
 end)
 
 print(`\n{passed} passed, {failed} failed`)
