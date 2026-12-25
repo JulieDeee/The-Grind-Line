@@ -23206,7 +23206,9 @@ do
 				item = table.clone(item)
 				item.requires = { level = 11 }
 			end
-			add(item)
+			if not table.find(PAINTINGS, item.id) then -- (the catalog's own, once it has them: these stand in)
+				add(item)
+			end
 		end
 		for _, id in PAINTINGS do
 			local item = table.clone(Lifestyle.get(SKYLINE) :: any)
@@ -23261,6 +23263,12 @@ do
 		p.goBack()
 		p.app.show("Furniture")
 		eq(#p.cards(), 33, "opened again: its first tab")
+		-- the level-up card's "11 wall paintings" opens their tab
+		p.app.show("WallArt")
+		eq(#p.cards(), 13, "straight to the wall art")
+		eq(p.find("CategoryHeading").Line.Heading.Text, "Home & Furnishings", "in its own category")
+		p.tap(tab(p, "Furniture"))
+		eq(#p.cards(), 33, "and its other tab is there")
 		-- before Level 11: today's two, and a painting asked for says its level
 		p = phone(10)
 		p.app.show("Furniture")
