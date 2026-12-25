@@ -958,8 +958,9 @@ end
 -- blocks") The stock is real pieces, few and reused, so the draw calls stay low (each kind is one
 -- mesh, drawn in a batch): the supplies generated in Studio for these shelves (GrindLineAssets: front
 -- toward -Z, pivot at the base centre) and the home kit's document box as the archive box. Each is
--- scaled down, never up, to fit its slot, its front 0.15 behind the shelf's edge; false leaves a
--- slot empty. A kind not in the place yet stands as a plain carton, so a run never leaves a gap.
+-- scaled to fill its slot, to at most 1.3 times its size, its front 0.15 behind the shelf's edge;
+-- false leaves a slot empty. A kind not in the place yet stands as a plain carton, so a run never
+-- leaves a gap.
 local CARD = Enum.Material.Cardboard
 local PLAIN = Enum.Material.SmoothPlastic
 local REAMS, BINDERS, ARCHIVE = "OfficeReamStack", "OfficeBinderRow", "DocumentBox"
@@ -999,7 +1000,7 @@ local function stockPiece(parent, kind, o, alongU, a, edge, out, y, w, d, hmax)
 		if alongU then return RU(parent, "Stock", o, p0, q0, p1, q1, y, y + hmax * 0.85, CARTON) end
 		return RU(parent, "Stock", o, q0, p0, q1, p1, y, y + hmax * 0.85, CARTON)
 	end
-	local s = math.min(1, w / size.X, d / size.Z, hmax / size.Y)
+	local s = math.min(1.3, w / size.X, d / size.Z, hmax / size.Y)
 	local across = edge - out * (0.15 + size.Z * s / 2)
 	local u, v = if alongU then a else across, if alongU then across else a
 	if URBAN[kind] then return urban(parent, kind, o, u, v, y, fu, fv, false, s) end
@@ -1178,10 +1179,11 @@ local function groundFurniture(m, o)
 	-- (2026-12-25, a small addition for the bare walls) framed prints from the home catalog: the
 	-- skyline on the corridor's wall between the restroom doors, seen from the open office and the
 	-- lobby; the botanical print over the break room's plant, on its corridor wall, its bottom at 4.6
-	-- so the plant's leaves (4.5 high in Interior Design's plan) stay under it
+	-- so the plant's leaves (4.5 high in Interior Design's plan) stay under it, and toward the corner
+	-- so the open door doesn't hide it from the table (at 53.6 its edge was behind the leaf)
 	local pics = WB.model(g, "Pictures")
 	urban(pics, "UrbanLivingSkylinePrint", o, 40.35, 30.4 - 0.16, y + 4.4, 0, -1)
-	urban(pics, "NaturalRetreatBotanicalPrint", o, 53.6, 30.8 + 0.16, y + 4.6, 0, 1)
+	urban(pics, "NaturalRetreatBotanicalPrint", o, 52.5, 30.8 + 0.16, y + 4.6, 0, 1)
 	return g
 end
 
