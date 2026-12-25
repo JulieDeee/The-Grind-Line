@@ -6,6 +6,7 @@ local Headroom = {}
 
 Headroom.LOOK = 14 -- studs up from the middle of the player: how far a ceiling matters
 Headroom.CLEAR = 0.4 -- studs left between the head and the ceiling
+Headroom.LEAST = 1.5 -- studs: with less room than this (up on a bed), no jump at all
 
 local OVER = 1.25 -- a jump goes this much higher than the sum says (more on a slow phone: rise)
 
@@ -16,7 +17,7 @@ function Headroom.jump(normal: number, head: number, ceiling: number?, gravity: 
 		return normal
 	end
 	local room = math.max(0, ceiling - head - Headroom.CLEAR) / OVER
-	return math.min(normal, math.sqrt(2 * gravity * room))
+	return if room < Headroom.LEAST then 0 else math.min(normal, math.sqrt(2 * gravity * room))
 end
 
 -- The fastest someone in the air may still go up, in the `dt` seconds until the next look.

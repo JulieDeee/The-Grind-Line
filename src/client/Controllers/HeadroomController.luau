@@ -4,7 +4,8 @@
 -- to clean"). Under a low ceiling, anywhere in the game, a jump is only as high as the room
 -- (Util/Headroom), so the head stays under it. On a slow phone the game carries a jump on for longer, so
 -- in the air it's slowed under the ceiling. Outside and in tall rooms everything is as before.
--- The ceiling is looked for over the player and a step ahead, so no room needs anything marked in it.
+-- The ceiling is looked for over the player and a step ahead (over the head only: a dresser or a fence
+-- in front is no ceiling), so no room needs anything marked in it.
 -- It's all on this player's own screen, for their own character; nothing goes to the server.
 --
 -- On a touch screen Roblox jumps for the player at what they walk into. In a home that stays: it's the
@@ -22,8 +23,10 @@ local Headroom = require(ReplicatedStorage.Shared.Util.Headroom)
 
 local HeadroomController = {}
 
-local BODY = Vector3.new(1.6, 0.4, 1.6) -- what goes up: a head and shoulders
+local BODY = Vector3.new(1.2, 0.4, 1.2) -- what goes up: a head
 local AHEAD = 3 -- studs: about how far a player walks while a jump goes up
+
+local NONE = 0.01 -- a JumpPower for no jump: never 0, which is the server's own (a rider, a driver)
 
 local player = Players.LocalPlayer
 local params = RaycastParams.new()
@@ -67,20 +70,23 @@ local function check(dt: number)
 	end
 	local way = humanoid.MoveDirection
 	if way.Magnitude > 0.1 then
-		local next = over(at + way.Unit * AHEAD)
-		if next and (ceiling == nil or next < ceiling) then
-			ceiling = next
+		local from, step = Vector3.new(at.X, top, at.Z), way.Unit * AHEAD
+		if not Workspace:Raycast(from, step, params) then
+			local next = over(from + step)
+			if next and (ceiling == nil or next < ceiling) then
+				ceiling = next
+			end
 		end
 	end
 	if normal > 0 then
-		local power = Headroom.jump(normal, top, ceiling, Workspace.Gravity)
-		if math.abs(power - humanoid.JumpPower) > 0.05 then
+		local power = math.max(NONE, Headroom.jump(normal, top, ceiling, Workspace.Gravity))
+		if math.abs(power - humanoid.JumpPower) > NONE / 2 then
 			humanoid.JumpPower = power
 			set = humanoid.JumpPower -- (as the engine keeps it, to compare with)
 		end
 	end
 	local zone = CameraZoneController.zone()
-	local jumps = player.AutoJumpEnabled and zone == nil
+	local jumps = player.AutoJumpEnabled and zone == nil and (normal == 0 or humanoid.JumpPower > 1)
 	if humanoid.AutoJumpEnabled ~= jumps then
 		humanoid.AutoJumpEnabled = jumps
 	end

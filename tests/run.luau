@@ -2661,7 +2661,7 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
 	eq(ds:find("\n\t\t\tslab.CanCollide = solid\n", 1, true) ~= nil, true, "and solid again")
 	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
-	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil\n", 1, true) ~= nil, true, "none inside, as before outside")
+	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
 	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
 	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
 	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
@@ -23767,6 +23767,8 @@ test("Heads stay under low ceilings: a jump is as high as the room, at a slow ph
 	eq(Headroom.jump(NORMAL, HEAD, HEAD, G), 0, "no room: no jump")
 	eq(Headroom.jump(NORMAL, HEAD + 1, HEAD, G), 0, "nor when the head is through already")
 	eq(Headroom.jump(0, HEAD, 10, G), 0, "at the wheel there's none, and it stays so")
+	eq(Headroom.jump(NORMAL, HEAD + 3, 10, G), 0, "up on a bed: none, so nobody hops on up its headboard")
+	eq(Headroom.jump(NORMAL, HEAD + 1.8, 10, G) > 0, true, "but on from a coffee table")
 	local last = 0
 	for ceiling = 6, 16 do
 		local power = Headroom.jump(NORMAL, HEAD, ceiling, G)
@@ -23795,7 +23797,9 @@ test("Heads stay under low ceilings: a jump is as high as the room, at a slow ph
 	eq(Headroom.rise(30, HEAD, nil, 1 / 60), 30, "and the open air")
 	local hc = require("@lune/fs").readFile("src/client/Controllers/HeadroomController.luau")
 	eq(hc:find("if normal > 0 then", 1, true) ~= nil, true, "never gives a rider or a driver a jump")
+	eq(hc:find("local power = math.max(NONE, Headroom.jump(", 1, true) ~= nil, true, "its own 'none' is never the server's 0")
 	eq(hc:find("params.RespectCanCollide = true", 1, true) ~= nil, true, "unseen ceilings count too")
+	eq(hc:find("if not Workspace:Raycast(from, step, params) then", 1, true) ~= nil, true, "what's in front is no ceiling")
 	eq(require("@lune/fs").readFile("src/client/init.client.luau"):find('"HeadroomController"', 1, true) ~= nil, true, "started")
 end)
 
