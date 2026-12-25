@@ -767,7 +767,9 @@ local function insideOf(m, o)
 	-- the corridor's north wall: the meeting room's and the copy room's doors; the wall between them
 	wallU(wl, "CorridorWall", o, 30.4, 30.8, STAIR.u1, 69.4, u0, u1, { udoor(52.5, 56.5), udoor(61.5, 65.5) }, PLASTER)
 	openUp(true, 52.5, 56.5, 30.4, 30.8, 56.5, 1)
-	openUp(true, 61.5, 65.5, 30.4, 30.8, 61.5, 1)
+	-- (2026-12-25) the copy room's door hangs at its far side, so it stands open away from the copier
+	-- (hung at 61.5 it stood beside the copier and seemed to cross it from the doorway)
+	openUp(true, 61.5, 65.5, 30.4, 30.8, 65.5, 1)
 	wallV(wl, "CopyRoomWall", o, 57, 57.4, 30.8, 49.4, u0, u1, {}, PLASTER)
 	-- the roof hatch in the copy room's corner by the corridor wall, its fixed ladder on that wall
 	-- (scenery: the rungs never collide)
@@ -890,11 +892,27 @@ local URBAN = {
 	UrbanLivingRug = { 104693265358811, 104574320193028, V(12, 11, 0.15), flat = true },
 	UrbanLivingSkylinePrint = { 107705159783566, 89566955216098, V(4.5, 2.73, 0.3) },
 	UrbanLivingTableClock = { 98241967118097, 100583842044750, V(1, 1.1, 0.46) },
+	-- (2026-12-25, for the bare walls) two more of the home catalog's framed prints
+	ModernComfortAbstractPrint = { 90093142369203, 89507527348926, V(4, 4, 0.18) },
+	NaturalRetreatBotanicalPrint = { 110725058576311, 84555191903734, V(3.04, 3.7, 0.3) },
+	-- (2026-12-25) the document box players carry for Town Hall (Props.luau's DocumentBox): the
+	-- copy room's archive boxes
+	DocumentBox = { 76996206326493, 95687281601923, V(1.25, 0.8387, 0.857) },
 }
-local function urban(parent, kind, o, u, v, y, fu, fv, solid)
+local function urban(parent, kind, o, u, v, y, fu, fv, solid, scale)
 	local d = URBAN[kind]
 	local cache = game:GetService("ServerStorage"):FindFirstChild("PropMeshCache")
+	-- the cache names each mesh "<id>|<collision fidelity>": any fidelity will do here
 	local src = cache and cache:FindFirstChild("rbxassetid://" .. d[1] .. "|Box")
+	if not src and cache then
+		local prefix = "rbxassetid://" .. d[1] .. "|"
+		for _, c in cache:GetChildren() do
+			if c:IsA("MeshPart") and string.sub(c.Name, 1, #prefix) == prefix then
+				src = c
+				break
+			end
+		end
+	end
 	if not src then
 		warn("[OfficePark] no cached mesh for " .. kind)
 		return nil
@@ -902,13 +920,13 @@ local function urban(parent, kind, o, u, v, y, fu, fv, solid)
 	local p = src:Clone()
 	p.Name = kind
 	p.TextureID = "rbxassetid://" .. d[2]
-	p.Size = d[3]
+	p.Size = d[3] * (scale or 1)
 	p.Anchored = true
 	p.CanCollide = solid == true
 	p.CanQuery = solid == true
 	p.CanTouch = false
 	p.CastShadow = solid == true
-	local h = if d.flat then d[3].Z else d[3].Y
+	local h = if d.flat then p.Size.Z else p.Size.Y
 	local c = at(o, u, v, y + h / 2)
 	p.CFrame = CFrame.lookAt(c, c + dirOf(o, fu, fv)) * (if d.flat then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.new())
 	p.Parent = parent
@@ -932,21 +950,62 @@ local function counter(parent, name, o, u0, v0, u1, v1, y, h, body, top)
 	return m
 end
 
--- Open shelving (Collision & Recovery's): two ends, n shelves of stock, its length along u or v. The
--- stock is a palette of kinds { colour, material, height }, five to a shelf, set back from the front.
--- Its parts never collide: one invisible box round it does, a plain face a body can't climb (the
--- shelves at their spacing are a ladder to a Humanoid, found in the Play of 2026-12-25).
+-- Open shelving (Collision & Recovery's): two ends, a shelf for each row of `stock` (bottom first),
+-- its length along u or v, the stock toward the room (+1: the larger u or v). Its parts never
+-- collide: one invisible box round it does, a plain face a body can't climb (the shelves at their
+-- spacing are a ladder to a Humanoid, found in the Play of 2026-12-25).
+-- (2026-12-25, Executive Development on office A's pictures: "every prop looks real, not like
+-- blocks") The stock is real pieces, few and reused, so the draw calls stay low (each kind is one
+-- mesh, drawn in a batch): the supplies generated in Studio for these shelves (GrindLineAssets: front
+-- toward -Z, pivot at the base centre) and the home kit's document box as the archive box. Each is
+-- scaled down, never up, to fit its slot, its front 0.15 behind the shelf's edge; false leaves a
+-- slot empty. A kind not in the place yet stands as a plain carton, so a run never leaves a gap.
 local CARD = Enum.Material.Cardboard
 local PLAIN = Enum.Material.SmoothPlastic
-local SUPPLIES = { -- the copy room: reams, copier-paper cases, toner, binders, archive boxes
-	{ rgb(244, 244, 240), PLAIN, 0.55 }, { rgb(190, 156, 110), CARD, 1.0 }, { rgb(60, 64, 70), PLAIN, 0.8 },
-	{ rgb(70, 96, 132), PLAIN, 1.1 }, { rgb(214, 206, 186), CARD, 1.0 },
+local REAMS, BINDERS, ARCHIVE = "OfficeReamStack", "OfficeBinderRow", "DocumentBox"
+local SPRAYS, ROLLS, JUGS = "CleaningSprayBottles", "CleaningRollPack", "CleaningJugs"
+local SUPPLIES = { -- the copy room: copy paper in reams, binders, archive boxes on top
+	{ REAMS, REAMS, ARCHIVE, ARCHIVE },
+	{ REAMS, REAMS, REAMS, false },
+	{ BINDERS, BINDERS, BINDERS, REAMS },
+	{ BINDERS, BINDERS, false, ARCHIVE },
+	{ ARCHIVE, ARCHIVE, ARCHIVE, ARCHIVE },
 }
-local CLEANING = { -- the store: towel cases, toilet rolls, detergent, sprays, bin liners
-	{ rgb(190, 156, 110), CARD, 1.1 }, { rgb(240, 240, 236), PLAIN, 1.0 }, { rgb(70, 120, 170), PLAIN, 0.9 },
-	{ rgb(96, 150, 104), PLAIN, 0.7 }, { rgb(60, 64, 70), PLAIN, 0.6 },
+local CLEANING = { -- the store: floor-cleaner jugs low, toilet-roll packs, spray cleaners at hand
+	{ JUGS, JUGS, ROLLS, ROLLS },
+	{ ROLLS, ROLLS, ROLLS, false },
+	{ SPRAYS, SPRAYS, JUGS, SPRAYS },
+	{ SPRAYS, false, ROLLS, ROLLS },
 }
-local function shelving(parent, name, o, u0, v0, u1, v1, y, h, n, seed, palette)
+local CARTON = { color = rgb(190, 156, 110), finish = { material = CARD }, collide = false, shadow = false }
+local ASSETS = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+-- One piece of stock in a slot: `a` along the run, the shelf's front edge at `edge` across it, the
+-- room toward `out`; w along, d deep, hmax high at most.
+local function stockPiece(parent, kind, o, alongU, a, edge, out, y, w, d, hmax)
+	local src = ASSETS and ASSETS:FindFirstChild(kind)
+	local size
+	if URBAN[kind] then
+		size = URBAN[kind][3]
+	elseif src then
+		size = select(2, src:GetBoundingBox())
+	end
+	local fu, fv = if alongU then 0 else out, if alongU then out else 0
+	if not size then
+		-- not generated yet: a plain carton the slot's size
+		local depth = d * 0.8
+		local across = edge - out * (0.15 + depth / 2)
+		local p0, p1 = a - w / 2, a + w / 2
+		local q0, q1 = across - depth / 2, across + depth / 2
+		if alongU then return RU(parent, "Stock", o, p0, q0, p1, q1, y, y + hmax * 0.85, CARTON) end
+		return RU(parent, "Stock", o, q0, p0, q1, p1, y, y + hmax * 0.85, CARTON)
+	end
+	local s = math.min(1, w / size.X, d / size.Z, hmax / size.Y)
+	local across = edge - out * (0.15 + size.Z * s / 2)
+	local u, v = if alongU then a else across, if alongU then across else a
+	if URBAN[kind] then return urban(parent, kind, o, u, v, y, fu, fv, false, s) end
+	return H.prop(parent, kind, at(o, u, v, y), dirOf(o, fu, fv), s, "tiny")
+end
+local function shelving(parent, name, o, u0, v0, u1, v1, y, h, stock, out)
 	local m = WB.model(parent, name)
 	RU(m, "Bounds", o, u0, v0, u1, v1, y, y + h, { color = SHELF_FRAME.color, finish = { material = PLAIN }, transparency = 1, shadow = false })
 	local alongU = (u1 - u0) >= (v1 - v0)
@@ -957,26 +1016,37 @@ local function shelving(parent, name, o, u0, v0, u1, v1, y, h, n, seed, palette)
 		RU(m, "End", o, u0, v0, u1, v0 + 0.15, y, y + h, SHELF_FRAME)
 		RU(m, "End", o, u0, v1 - 0.15, u1, v1, y, y + h, SHELF_FRAME)
 	end
+	local n = #stock
 	local step = (h - 0.3) / n
+	local a0 = if alongU then u0 + 0.2 else v0 + 0.2
+	local a1 = if alongU then u1 - 0.2 else v1 - 0.2
+	local edge = if alongU then (if out > 0 then v1 else v0) else (if out > 0 then u1 else u0)
+	local deep = (if alongU then v1 - v0 else u1 - u0) - 0.35
+	local items = WB.model(m, "Stock")
 	for i = 0, n - 1 do
 		local sy = y + 0.25 + i * step
 		RU(m, "Shelf", o, u0, v0, u1, v1, sy, sy + 0.1, SHELF_FRAME)
-		local a0 = if alongU then u0 + 0.2 else v0 + 0.2
-		local a1 = if alongU then u1 - 0.2 else v1 - 0.2
-		local seg = (a1 - a0) / 5
-		for j = 1, 5 do
-			local s0, s1 = a0 + (j - 1) * seg + 0.08, a0 + j * seg - 0.08
-			local kind = palette[(seed + i * 2 + j) % #palette + 1]
-			local hh = math.min(kind[3], step - 0.35) * (0.85 + 0.15 * ((seed * 7 + i * 3 + j) % 3) / 2)
-			local lk = { color = kind[1], finish = { material = kind[2] }, collide = false, shadow = false }
-			if alongU then
-				RU(m, "Stock", o, s0, v0 + 0.2, s1, v1 - 0.25, sy + 0.1, sy + 0.1 + hh, lk)
-			else
-				RU(m, "Stock", o, u0 + 0.25, s0, u1 - 0.2, s1, sy + 0.1, sy + 0.1 + hh, lk)
+		local row = stock[i + 1]
+		local seg = (a1 - a0) / #row
+		for j, kind in row do
+			if kind then
+				stockPiece(items, kind, o, alongU, a0 + (j - 0.5) * seg, edge, out, sy + 0.1, seg - 0.15, deep, step - 0.35)
 			end
 		end
 	end
 	return m
+end
+
+-- Lettering on a board with a margin all round: WB.signText's label fills its face (TextScaled), so
+-- it is drawn smaller, mx of the width and my of the height clear at each side (2026-12-25: the name
+-- board's and the meeting room screen's letters touched their edges in office A's pictures).
+local function boardText(part, face, text, color, pps, mx, my)
+	local gui = WB.signText(part, face, text, SANS, color, pps)
+	local label = gui:FindFirstChildOfClass("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(1 - 2 * mx, 1 - 2 * my)
+	return gui
 end
 
 -- A board on a wall: TP.whiteboard, its face at (u, v) on the wall, looking (fu, fv), centred at y.
@@ -1054,7 +1124,7 @@ local function groundFurniture(m, o)
 	lib(lb, "CateringConferenceChair", o, 13.4, 36.5, y, -1, 0, "soft")
 	computer(lb, o, 11.2, 35.2, y + 3.6, 1, 0)
 	local nb = RU(lb, "NameBoard", o, 14.8, 33, 15, 40, y + 5.0, y + 8.0, ACCENT[o.name])
-	WB.signText(nb, faceU(o, -1), "OFFICE " .. o.name, SANS, WHITE_TEXT, 40)
+	boardText(nb, faceU(o, -1), "OFFICE " .. o.name, WHITE_TEXT, 40, 0.12, 0.24)
 	lib(lb, "HousePlant", o, 13.85, 31.9, y, 0, 1, "soft")
 	-- the restrooms: two stalls on each side wall, the vanity by the door, the walls tiled 4.4 high
 	local rr = WB.model(g, "Restrooms")
@@ -1102,9 +1172,16 @@ local function groundFurniture(m, o)
 	-- the cleaning store: the shelving under the landing, the mop sink and bucket beside the cart's
 	-- place (Gameplay's, kept clear: 27.6 to 30.6 x 30.8 to 34.8)
 	local cs = WB.model(g, "CleaningStore")
-	shelving(cs, "Shelving", o, 15.4, 42.4, 22.8, 43.6, y, 5.4, 4, 3, CLEANING)
+	shelving(cs, "Shelving", o, 15.4, 42.4, 22.8, 43.6, y, 5.4, CLEANING, 1)
 	RU(cs, "MopSink", o, 28.6, 34.9, 30.6, 36.7, y, y + 1.6, STEEL)
 	RU(cs, "MopBucket", o, 27.3, 35.2, 28.5, 36.4, y, y + 1.3, BUCKET)
+	-- (2026-12-25, a small addition for the bare walls) framed prints from the home catalog: the
+	-- skyline on the corridor's wall between the restroom doors, seen from the open office and the
+	-- lobby; the botanical print over the break room's plant, on its corridor wall, its bottom at 4.6
+	-- so the plant's leaves (4.5 high in Interior Design's plan) stay under it
+	local pics = WB.model(g, "Pictures")
+	urban(pics, "UrbanLivingSkylinePrint", o, 40.35, 30.4 - 0.16, y + 4.4, 0, -1)
+	urban(pics, "NaturalRetreatBotanicalPrint", o, 53.6, 30.8 + 0.16, y + 4.6, 0, 1)
 	return g
 end
 
@@ -1123,7 +1200,9 @@ local function upperFurniture(m, o)
 		lib(of, "CateringConferenceChair", o, c - 1.5, 11.8, y, 0, -1, "soft")
 		lib(of, "CateringConferenceChair", o, c + 1.5, 11.8, y, 0, -1, "soft")
 		computer(of, o, c - 0.6, 8.7, y + 3.0, 0, -1)
-		urban(of, "UrbanLivingTableClock", o, c + 1.7, 9.6, y + 3.0, 0, -1)
+		-- the desk clock on the front corner at the sitter's left, turned to the sitter, clear of the
+		-- screen (2026-12-25: at the back corner it stood against the screen's side)
+		urban(of, "UrbanLivingTableClock", o, c + 1.9, 8.3, y + 3.0, -1.9, -2.1)
 		urban(of, "UrbanLivingBookshelf", o, SHELF_U[i] + 0.8, 16.6, y, SHELF_FACE[i], 0, true)
 		local au, av = ARM_U[i] + 2.6, 21.4
 		local toward = V(c - au, 0, 12 - av).Unit
@@ -1146,7 +1225,7 @@ local function upperFurniture(m, o)
 		lib(mr, "CateringConferenceChair", o, cu, 43.2, y, 0, -1, "soft")
 	end
 	local scr = RU(mr, "WallScreen", o, 31, 37, 31.2, 43, y + 3.6, y + 8.6, WALL_SCREEN)
-	WB.signText(scr, faceU(o, 1), "QUARTERLY REVIEW", SANS, rgb(214, 226, 238), 24)
+	boardText(scr, faceU(o, 1), "QUARTERLY REVIEW", rgb(214, 226, 238), 24, 0.16, 0.3)
 	board(mr, "Whiteboard", o, 57, 40, y + 6.0, -1, 0, 6, 4, "PROJECT PLAN", {
 		"Scope \u{2014} agreed", "Budget \u{2014} in review", "Launch \u{2014} next quarter",
 	})
@@ -1156,7 +1235,13 @@ local function upperFurniture(m, o)
 	-- place (Gameplay's, kept clear: 63.4 to 65.4 x 38 to 42)
 	local cp = WB.model(up, "CopyRoom")
 	lib(cp, "OfficeCopier", o, 58.9, 32.3, y, 0, 1, "solid")
-	shelving(cp, "Shelving", o, 57.4, 36.8, 59.4, 44.2, y, 7.0, 5, 8, SUPPLIES)
+	shelving(cp, "Shelving", o, 57.4, 36.8, 59.4, 44.2, y, 7.0, SUPPLIES, 1)
+	-- (2026-12-25, a small addition for the bare walls) framed prints from the home catalog: the
+	-- abstract on the meeting room's corridor wall, over the table's middle; the botanical print on
+	-- the corridor's side of the offices' wall, between offices 2 and 3
+	local pics = WB.model(up, "Pictures")
+	urban(pics, "ModernComfortAbstractPrint", o, 43.5, 30.8 + 0.1, y + 3.6, 0, 1)
+	urban(pics, "NaturalRetreatBotanicalPrint", o, 35.0, 24.4 + 0.16, y + 3.9, 0, 1)
 	return up
 end
 

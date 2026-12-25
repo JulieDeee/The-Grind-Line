@@ -689,6 +689,8 @@ function AS.building()
 
 	-- the arches over the doors; the doors (bays 1, 3 and 4 open, 2 and 5 shut)
 	local dr = WB.model(m, "BayDoors")
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(dr, V(BAYS[3], SHOPY, BLD.z0 + 0.5), V(0, 0, -1), "Westbridge Auto Service", "service bay door")
 	for k, bx in BAYS do
 		arch(dr, bx)
 		station(sectionalDoor(dr, k, k == 1 or k == 3 or k == 4), "BayDoor", k, "Shop", { BayKind = ({ "Quick service and oil", "Lift", "Lift", "Wheel alignment", "Tyres" })[k], Fits = BAY_FITS[k], FitNote = BAY_NOTE[k] })

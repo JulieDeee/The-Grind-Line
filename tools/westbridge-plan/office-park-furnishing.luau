@@ -151,6 +151,11 @@ add(GF, "Mop sink", { 27.2, 34.8, 30.6, 36.8 }, "fitting", "Copper Spoon's mop s
 -- on the walls (no footprint)
 add(GF, "Name board", { 14.8, 33, 15, 40 }, "flat", "a board in the office's colour, its name in letters", 0)
 add(GF, "Notice board", { 61.6, 30.8, 65.4, 31 }, "flat", "TP.whiteboard", 0)
+-- (2026-12-25, ED's notes after Julie's look at office A; World's 2570412) two framed prints: the
+-- corridor's, on the wall between the restroom doors; the break room's, over its plant, its bottom at
+-- 4.6, clear of the plant's 4.5 (World's 3.9 if the plant reads lower in Studio)
+add(GF, "Print", { 38.1, 30.1, 42.6, 30.4 }, "flat", "UrbanLivingSkylinePrint, its bottom 4.4 up", 0)
+add(GF, "Print", { 52.08, 30.8, 55.12, 31.1 }, "flat", "NaturalRetreatBotanicalPrint, its bottom 4.6 up", 0)
 
 -- Upper: the four offices, each a desk facing the door (World's), the sitter's chair and two for
 -- visitors, a bookshelf on a partition, an armchair in a corner by the door
@@ -165,7 +170,7 @@ for i, c in CENTRES do
 	chair("upper", c + 1.5, 11.8, "-v")
 	add(UF, "Bookshelf", { SHELF_U[i], 14.4, SHELF_U[i] + 1.6, 18.8 }, "fitting", "UrbanLivingBookshelf", 8.6)
 	add(UF, "Armchair", { ARM_U[i], 18.8, ARM_U[i] + 5.2, 24 }, "piece", "UrbanLivingArmchair", 3.9)
-	add(UF, "Print", { 0, 0, 0, 0 }, "flat", "UrbanLivingSkylinePrint", 0)
+	add(UF, "Print", { ARM_U[i] + 0.35, 23.7, ARM_U[i] + 4.85, 24 }, "flat", "UrbanLivingSkylinePrint, over the armchair", 0)
 end
 -- the upper hall: two armchairs and a side table by the stair's glass, looking out over the walk
 add(UF, "Armchair", { 9.8, 32.2, 15, 37.4 }, "piece", "UrbanLivingArmchair", 3.9)
@@ -183,6 +188,10 @@ add(UF, "Rug", { 37.5, 34.4, 49.5, 45.4 }, "flat", "UrbanLivingRug (charcoal woo
 add(UF, "Screen", { 31, 37, 31.2, 43 }, "flat", "a screen, as the builders' wall screens", 0)
 add(UF, "Whiteboard", { 56.8, 37, 57, 43 }, "flat", "TP.whiteboard", 0)
 add(UF, "Plant", { 31, 30.8, 33, 32.8 }, "piece", "HousePlant", 4.5)
+-- (2026-12-25) two more prints: the meeting room's, on its corridor wall over the table's middle; the
+-- upper corridor's, on the offices' wall between offices 2 and 3
+add(UF, "Print", { 41.5, 30.8, 45.5, 31.0 }, "flat", "ModernComfortAbstractPrint, its bottom 3.6 up", 0)
+add(UF, "Print", { 33.48, 24.4, 36.52, 24.7 }, "flat", "NaturalRetreatBotanicalPrint, its bottom 3.9 up", 0)
 -- the copy and supply room: the copier in the inside corner with 3 in front for its user, shelving
 -- on the partition, the upstairs cart's place (World's)
 add(UF, "Copier", { 57.4, 30.8, 60.4, 36.8 }, "spot", "NEW: an office copier", 4.0, { top = { 57.4, 30.8, 60.4, 33.8 } })
@@ -548,7 +557,7 @@ local function plan(ox, oy, F, list, chairs, title, storey)
 			rect(r, "#6f7277", 'stroke="#333" stroke-width="1"')
 			label((r[1] + r[3]) / 2, (r[2] + r[4]) / 2, "roof", 8, 'fill="#ffffff"')
 		elseif f.kind == "flat" and f.r[3] > f.r[1] and f.name ~= "Rug" then
-			rect(r, "#2b2f33")
+			rect(r, if f.name == "Print" then "#8a4f7d" else "#2b2f33")
 		end
 	end
 	-- chairs
@@ -588,6 +597,7 @@ local function plan(ox, oy, F, list, chairs, title, storey)
 		nameAt(22.6, 47.6, "Cleaning store · sealed concrete", 8)
 		label(21.6, 43.0, "shelving", 8, 'fill="#1d1d1d"')
 		noteAt(25.2, 37.5, "mop sink", 8)
+		noteAt(40.35, 29.4, "print", 8); noteAt(54.4, 31.9, "print", 8)
 		noteAt(26.6, 26.6, "stair's foot", 8)
 	else
 		for i, c in CENTRES do
@@ -601,6 +611,7 @@ local function plan(ox, oy, F, list, chairs, title, storey)
 		noteAt(32.2, 40, "screen", 8)
 		nameAt(63.4, 47.2, "Copy and supply", 9); noteAt(63.4, 45.9, "sealed concrete", 8)
 		noteAt(58.9, 34.9, "copier", 8)
+		noteAt(43.5, 31.9, "print", 8); noteAt(35.0, 25.4, "print", 8)
 		noteAt(26.9, 26.6, "stair's head", 8)
 	end
 	-- the faces
@@ -638,7 +649,7 @@ emit('<defs><marker id="tick" viewBox="0 0 2 10" refX="1" refY="5" markerWidth="
 emit(string.format('<rect width="%d" height="%d" fill="%s"/>', SW, SH, C.paper))
 emit('<text x="40" y="44" font-size="24" font-weight="700" fill="#1d1d1d">Sheet 42 · Site 23\'s offices, furnished (Interior Design, for Julie)</text>')
 emit('<text x="40" y="70" font-size="13" fill="#555">Office A\'s two storeys; office B is its mirror image. The walking room is the one agreed with World Development, and every piece passes it (orange numbers are the narrowest walks).</text>')
-emit('<text x="40" y="90" font-size="13" fill="#555">Orange dashes: kept clear inside doors and at the stair. Blue band: the 4 kept free along the glass. Dotted: each desk and table with its 3 for chairs. Yellow dots: World\'s 16 lights.</text>')
+emit('<text x="40" y="90" font-size="13" fill="#555">Orange dashes: kept clear inside doors and at the stair. Blue band: the 4 kept free along the glass. Dotted: each desk and table with its 3 for chairs. Yellow dots: World\'s 16 lights. Plum bars: framed prints.</text>')
 plan(40, 140, GROUND, GF, CHAIRS.ground, "Ground floor", 1)
 plan(40 + W * K + 60, 140, UPPER, UF, CHAIRS.upper, "Upper floor", 2)
 
@@ -651,13 +662,16 @@ local rows = {
 	{ "Break room", "The Academy's counter: CateringMiniFridge under it, a sink with TradeFaucet, CateringMicrowave and TCCoffeeBrewer on top; a table for eight in BreakroomTable's design (8 x 3); 8 EventBanquetChair; a notice board; HousePlant" },
 	{ "Cleaning store", "Collision & Recovery's shelving under the landing; Copper Spoon's mop sink and bucket by the restroom wall; Gameplay's cart where the headroom is 9 or more" },
 	{ "Upper floor", "" },
-	{ "Offices 1 to 4", "Enterprise Center's desk facing the door, DeskComputer, 3 CateringConferenceChair; UrbanLivingBookshelf on the partition; UrbanLivingArmchair by the door; UrbanLivingSkylinePrint; UrbanLivingTableClock on the desk" },
+	{ "Offices 1 to 4", "Enterprise Center's desk facing the door, DeskComputer, 3 CateringConferenceChair; UrbanLivingBookshelf on the partition; UrbanLivingArmchair by the door; UrbanLivingSkylinePrint; UrbanLivingTableClock on the desk's front corner" },
 	{ "Upper hall", "Two UrbanLivingArmchair and an UrbanLivingSideTable by the stair's glass, looking out over the walk" },
 	{ "Meeting room", "Enterprise Center's meeting table (10 x 4); 10 CateringConferenceChair; UrbanLivingRug under it; a screen on the stair's wall; a whiteboard; HousePlant" },
-	{ "Copy and supply", "NEW: one office copier (the only new piece); TCStockShelving on the partition; the upstairs cart's place" },
+	{ "Copy and supply", "NEW: one office copier; TCStockShelving on the partition; the upstairs cart's place; World's roof hatch" },
+	{ "Both floors", "" },
+	{ "Prints", "UrbanLivingSkylinePrint between the restroom doors; NaturalRetreatBotanicalPrint over the break room's plant and between offices 2 and 3; ModernComfortAbstractPrint in the meeting room" },
+	{ "Shelf stock", "four to a shelf with a few gaps. NEW: copy paper reams and ring binders, with Props' DocumentBox as the archive boxes (copy room); spray cleaners, toilet-roll packs, floor-cleaner jugs (store)" },
 }
 local y = 140 + D * K + 70
-emit(string.format('<text x="40" y="%d" font-size="16" font-weight="700" fill="#1d1d1d">What goes where (all from the library or the home catalog, except the copier)</text>', y))
+emit(string.format('<text x="40" y="%d" font-size="16" font-weight="700" fill="#1d1d1d">What goes where (all from the library or the home catalog, except the copier and the shelf stock)</text>', y))
 y += 26
 for _, r in rows do
 	if r[2] == "" then
