@@ -696,7 +696,7 @@ local function poseRider(
 		"UpperTorso",
 		point("RideLean", 0, saddle[2] + 1, saddle[3], lean),
 		nil,
-		3
+		if rider.leanFirst then 0 else 3 -- (a higher one is applied later)
 	)
 	for side, x in { Left = -1, Right = 1 } do
 		local hand = point(`RideGrip{side}`, grip[1] * x, grip[2], grip[3])
@@ -706,6 +706,12 @@ local function poseRider(
 		local knee = point(`RideKnee{side}`, 0.9 * x, saddle[2], grip[3] - 1.5) -- ahead, over the front wheel
 		control(`RideFoot{side}`, Enum.IKControlType.Position, `{side}UpperLeg`, `{side}Foot`, pedal, knee, 1)
 	end
+end
+
+-- (2026-12-25) From one bicycle to the other with packages on the first: not until they're off it,
+-- as it can't be put away then.
+local function loadedOnOther(player: Player, s: State, vehicle: Vehicles.Vehicle): boolean
+	return s.model ~= nil and s.vehicleId ~= vehicle.id and JobService.loadedCount(player) > 0
 end
 
 -- On the vehicle: fixed under the rider, facing their way, at the vehicle's speed.
@@ -843,6 +849,9 @@ function VehicleService.ride(player: Player, asked: unknown): (boolean, string?)
 	if root and WorkBarrierService.contains(root.Position) then
 		return false, VehicleRules.message("WorkArea")
 	end
+	if loadedOnOther(player, s, vehicle) then
+		return false, VehicleRules.message("Loaded")
+	end
 	if not mount(player, s, vehicle) then
 		return false, VehicleRules.message("NoSpot")
 	end
@@ -871,6 +880,9 @@ function VehicleService.bring(player: Player, asked: unknown): (boolean, string?
 		return false, VehicleRules.message("NoSpot")
 	end
 	local s = stateOf(player)
+	if loadedOnOther(player, s, vehicle) then
+		return false, VehicleRules.message("Loaded")
+	end
 	if s.model and s.vehicleId ~= vehicle.id then
 		putAway(player, s)
 	end

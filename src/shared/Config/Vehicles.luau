@@ -51,6 +51,9 @@ export type Rider = {
 	-- (the Road Bike, 2026-12-25) for a bike whose cranks and wheels are parts of their own and turn
 	-- (VehicleController): the pedals go round the way a bike's do, down at the front
 	forward: boolean?,
+	-- its body leans before its hands are placed, so they land on the bars (the Cruiser's lean comes
+	-- after, and carries them a little off its grips)
+	leanFirst: boolean?,
 	crankTurn: number?, -- radians the cranks turn for each stud ridden, full size (nil: the Cruiser's)
 	wheelRadius: number?, -- studs, full size
 }
@@ -191,12 +194,13 @@ Vehicles.LIST = {
 		-- From the frame's own middle, as make.ps1 prints it (0, 1.9124, -0.0933).
 		rider = {
 			saddle = { 0, 1.3, 1.06 },
-			grip = { 0.7, 1.22, -1.44 }, -- on the brake hoods
+			grip = { 0.7, 1.22, -1.36 }, -- on the brake hoods
 			crank = { 0, -0.9624, 0.3433 },
 			crankRadius = 0.52,
 			pedalX = 0.45,
 			ground = -1.9124,
-			leanDegrees = 34,
+			leanDegrees = 40,
+			leanFirst = true,
 			forward = true,
 			crankTurn = 0.22,
 			wheelRadius = 1.15,

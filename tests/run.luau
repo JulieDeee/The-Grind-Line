@@ -9826,6 +9826,7 @@ test("vehicles: the Road Bike, $2,000 at Level 13, 29 studs/s, hidden until its 
 	end
 	-- the rider: the same reach from saddle to pedal as the Cruiser's, so the same bodies fit it
 	local r, c = bike.rider :: any, Vehicles.byId.CruiserBicycle.rider :: any
+	eq(r.leanFirst == true and c.leanFirst == nil, true, "it leans before its hands are placed; the Cruiser as approved")
 	local function drop(x)
 		return x.saddle[2] - (x.crank[2] - x.crankRadius)
 	end
@@ -9836,7 +9837,7 @@ test("vehicles: the Road Bike, $2,000 at Level 13, 29 studs/s, hidden until its 
 	end
 	eq(r.saddle[2] > r.crank[2] + r.crankRadius and r.grip[3] < r.saddle[3], true, "saddle, cranks and grips")
 	eq(r.ground < r.crank[2] - r.crankRadius, true, "the pedals clear the ground")
-	eq(r.leanDegrees > c.leanDegrees and r.leanDegrees <= 35, true, "leans further than the Cruiser")
+	eq(r.leanDegrees > c.leanDegrees and r.leanDegrees <= 45, true, "leans further than the Cruiser")
 	-- the measurements are the model's own: the frame's middle over the ground, the hubs, the height
 	local fs = require("@lune/fs")
 	local kit = fs.readFile("tools/westbridge-build/VehicleKit.luau")
