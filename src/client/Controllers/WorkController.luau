@@ -526,7 +526,8 @@ local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
 end
 
 -- (2026-12-25) The sponge reaches a whole toilet from its stall's doorway: only what the player has a
--- clear way to, never through a partition or a wall. Another toilet or sink isn't in the way.
+-- clear way to, never through a partition or a wall. Another toilet or sink isn't in the way, nor
+-- what nobody sees (the block that keeps players off the toilet).
 local function inSight(w: Work, from: Vector3, spot: Vector3, names: { [string]: any }): boolean
 	local ignore: { Instance } = { w.folder }
 	for _, other in Players:GetPlayers() do
@@ -539,6 +540,10 @@ local function inSight(w: Work, from: Vector3, spot: Vector3, names: { [string]:
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
 	local hit = Workspace:Raycast(from, spot - from, params)
+	while hit and hit.Instance:IsA("BasePart") and hit.Instance.Transparency >= 1 do
+		params:AddToFilter(hit.Instance)
+		hit = Workspace:Raycast(from, spot - from, params)
+	end
 	local at: Instance? = if hit then hit.Instance else nil
 	while at and at ~= Workspace do
 		if names[at.Name] then
