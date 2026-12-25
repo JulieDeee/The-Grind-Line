@@ -729,6 +729,16 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Julie: five answers (2026-12-25).** Verbatim: "yes, world can build the second office. we should definitely name them.
+yes upload the road bike. yes lower the floating cars, lets add the 2 smallest painting jobs to level 13 and the other 2
+to 14."
+- **Confirmed:** office B is built like office A, and both get real company names. The Road Bike's four model files are
+  uploaded (it stays hidden until she has seen pictures of the real model). Motor Row's parked cars come down 0.5 onto
+  their wheels: 38 of the 39, the one on Economy Motors' lift stays on its pads (builders: a699d60).
+- **Painting:** Accessible Parking Painting at Sawyer Lumber and the T&L Academy at Level 13 ($155 each, about), which
+  makes 67 jobs, and Fence Painting stops at 13. Bike Lane Painting on Commerce Way and Gateway Drive at Level 14.
+- **Still with Julie:** the offices' names, the library SUV's and sedan's clean fronts, the two repaired prints.
+
 **Julie: the level-up card lists no jobs (2026-12-25).** Verbatim: "on the level card we do not need to list the new
 jobs. i think the only thing that should go on the level card is stuff like new upgrades, vehicles, the clubs and if
 there is any new wallpapers/ icon packs, clothes or ringtones". **Confirmed:** jobs, bigger routes and bigger dog walks
