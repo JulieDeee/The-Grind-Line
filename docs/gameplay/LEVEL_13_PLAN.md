@@ -74,9 +74,9 @@ Counted by a script on the game's own rules and the real jobs, with the switch o
 |---|---|---|---|---|
 | Harvest Foods, Mrs. Becker | the cross aisle and front office | the storefront windows; the west lot | 180 s, $375, 265 | Warehouse Sweep, Storefront Windows, West Lot Cleanup |
 | Westbridge Produce, Mr. Ortiz | the racked aisles | the front windows; the west lot, round the customers' cars | 195 s, $405, 280 | Warehouse Sweep, Warehouse Front Windows |
-| Junction, Mr. Hayes | the sort floor | the office windows; the truck court | 135 s, $280, 205 | Warehouse Floor Sweep, Office Windows, Truck Court Cleanup |
+| Junction, Mr. Hayes | the sort floor | all 14 office windows; the truck court | 180 s, $375, 265 | Warehouse Floor Sweep, Office Windows, Truck Court Cleanup |
 | Sawyer Lumber, Mr. Sawyer | the store and warehouse | the yard lane's litter; the dock apron washed (no window in reach) | 150 s, $315, 225 | Store and Warehouse Sweep, Yard Cleanup, Dock Apron Wash |
-| Travel Center, Mr. Dawson | the restrooms, store and lounge | the store's front windows | 210 s, $440, 300 | Truck Stop Cleaning, Store Front Windows |
+| Travel Center, Mr. Dawson | the restrooms, the store's counters, store and lounge | the store's front windows | 225 s, $470, 320 | Truck Stop Cleaning, Store Front Windows |
 | Auto Spa, Mr. Delgado | the detailing bays | the Spa's glass; the pay lanes' litter | 120 s, $250, 185 | Spa Windows, which has the bays' sweep already |
 | Star Laundry, Mrs. Chen | the plant | the windows; the east lot | 120 s, $250, 185 | her Level 12 inside job |
 | Brightwater Linen, Ms. Vasquez | the hall | the windows; the east lot and rear walk | 120 s, $250, 185 | her Level 12 inside job |

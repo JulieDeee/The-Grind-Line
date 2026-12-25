@@ -2131,13 +2131,14 @@ Jobs.JunctionOfficeWindows = commercial("WindowCleaning", {
 	work = "window cleaning on the office front",
 	done = "the office windows",
 	order = 71,
-	-- (Julie 2026-12-22: "approve the two short window jobs") the panes outside the courier lane,
-	-- 26.3 s: measured again when the lane is released
-	pay = 65,
-	xp = 70,
-	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 30,
-	minSeconds = 15,
+	-- (Julie, 2026-12-25: "should actually include all the windows around the left side too to
+	-- increase the time and pay") all 14 panes: 77.1 and 82.9 s. It was $65 for the 26.3 s of those
+	-- outside the courier lane.
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 35, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 35,
 })
 Jobs.TownHallPorticoWash = commercial("PressureWashing", {
 	id = "TownHallPorticoWash",
@@ -2845,11 +2846,11 @@ Jobs.JunctionInside = commercial("FloorSweeping", {
 	order = 118,
 	unlockLevel = 13,
 	pending = LEVEL_13_WAITS,
-	pay = 280,
-	xp = 205,
-	skills = { Cleaning = 105, PropertyMaintenance = 10, CustomerService = 10 },
-	estimatedSeconds = 135, -- 133.4 s
-	minSeconds = 55,
+	pay = 375,
+	xp = 265,
+	skills = { Cleaning = 115, PropertyMaintenance = 35, CustomerService = 10 },
+	estimatedSeconds = 180, -- 178.5 s, with all the office's windows (133.4 s before)
+	minSeconds = 75,
 })
 Jobs.SawyerInside = commercial("FloorSweeping", {
 	id = "SawyerInside",
@@ -2874,11 +2875,11 @@ Jobs.TravelCenterInside = commercial("FloorSweeping", {
 	order = 120,
 	unlockLevel = 13,
 	pending = LEVEL_13_WAITS,
-	pay = 440,
-	xp = 300,
-	skills = { Cleaning = 130, PropertyMaintenance = 45, CustomerService = 10 },
-	estimatedSeconds = 210, -- 206 s
-	minSeconds = 85,
+	pay = 470,
+	xp = 320,
+	skills = { Cleaning = 140, PropertyMaintenance = 50, CustomerService = 10 },
+	estimatedSeconds = 225, -- 223 s, with the restrooms' new layout and the counters (206 s before)
+	minSeconds = 90,
 })
 Jobs.SpaInside = commercial("FloorSweeping", {
 	id = "SpaInside",

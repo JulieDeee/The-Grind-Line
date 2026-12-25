@@ -1727,9 +1727,9 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		-- all the glass in reach: under the framework's 70 s, priced at its time; Julie approved both
 		-- (2026-12-22: "approve the two short window jobs")
 		ProduceWindows = 60, -- 56.7 s
-		JunctionOfficeWindows = 30, -- 26.3 s (31.3 s once)
+		JunctionOfficeWindows = 75, -- (2026-12-25) all 14 panes, 77.1 and 82.9 s; it was 26.3 s
 	}
-	local EXCEPTION = { ProduceWindows = true, JunctionOfficeWindows = true }
+	local EXCEPTION = { ProduceWindows = true }
 	-- (combined jobs, 2026-12-23) the portico wash with Town Hall's front windows as its second and
 	-- third steps: measured whole at 81.1 s (2026-12-24, the median of five), at 75 (their test)
 	local COMBINED = { TownHallPorticoWash = 75 }
@@ -2270,7 +2270,7 @@ local EIGHT = {
 	CopperSpoonSweep = { npc = "Moretti", s = 75, family = "Sweeping" }, -- 80.2 s
 	WillowYardOne = { npc = "Chen", s = 90, family = "Garden" }, -- 82.8 s
 	WillowYardTwo = { npc = "Vasquez", s = 75, family = "Garden" }, -- 72.9 s
-	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 89.0 s
+	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 94.5 s
 	CarTrunkOrders = { npc = "Ortiz", s = 75, family = "Orders" }, -- 73.0 s
 }
 test("Level 12's eight new jobs: on, each priced by the framework", function()

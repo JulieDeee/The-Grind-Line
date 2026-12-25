@@ -84,6 +84,7 @@ return {
 	JunctionApronWash = { work = 135.9, min = 90 },
 	JunctionRearLaneCleanup = { work = 98.8, min = 30 },
 	JunctionTruckCourtCleanup = { work = 115.5, min = 30 },
+	JunctionOfficeWindows = { work = 80.0, min = 35 }, -- all 14 panes (2026-12-25)
 	DieselLaneWashD1 = { work = 107.8, min = 45 },
 	DieselLaneWashD2 = { work = 107.9, min = 45 },
 	TruckParkingCleanupA = { work = 118.6, min = 30 },
@@ -100,7 +101,7 @@ return {
 	CopperSpoonSweep = { work = 80.2, min = 45 },
 	WillowYardOne = { work = 82.8, min = 50 },
 	WillowYardTwo = { work = 72.9, min = 45 },
-	TruckStopCleaning = { work = 89.0, min = 50 },
+	TruckStopCleaning = { work = 94.5, min = 50 }, -- one stall a restroom, the mirrors and the counters (2026-12-25)
 	CarTrunkOrders = { work = 73.0, min = 45 },
 	-- (Level 13's 32 jobs) measured in Studio 2026-12-25 at 50 to 59 fps, the same way, less any time the
 	-- test's walker lost
@@ -119,7 +120,7 @@ return {
 	HarvestGrounds = { work = 217.4, min = 85 },
 	HarvestInside = { work = 173.4, min = 75 },
 	JunctionGrounds = { work = 170.7, min = 65 },
-	JunctionInside = { work = 133.4, min = 55 },
+	JunctionInside = { work = 178.5, min = 75 },
 	LakesideGrounds = { work = 200.1, min = 80 },
 	LakesideInside = { work = 130.2, min = 55 },
 	PremierInside = { work = 73.5, min = 30 },
@@ -135,7 +136,7 @@ return {
 	TownHallGrounds = { work = 101.6, min = 40 },
 	TownHallInside = { work = 94.3, min = 35 },
 	TravelCenterGrounds = { work = 145.8, min = 60 },
-	TravelCenterInside = { work = 206.0, min = 85 },
+	TravelCenterInside = { work = 223.0, min = 90 },
 	WillowYardDriveOne = { work = 105.4, min = 40 },
 	WillowYardDriveTwo = { work = 95.4, min = 35 },
 }
