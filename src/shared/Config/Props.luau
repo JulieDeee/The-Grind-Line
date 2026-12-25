@@ -998,7 +998,10 @@ local Props: { [string]: Prop } = {
 		},
 	},
 	-- (Level 13) The Commercial Car Wash Kit's three: a thick wash pad with a grip, a full-size drying
-	-- towel folded flat, and a nozzle with a wide spray head (grip down, spraying forward).
+	-- towel, and a nozzle with a wide spray head (grip down, spraying forward). The towel hangs over the
+	-- hand in soft folds, a side to the left and one to the right (Executive Development, 2026-12-25:
+	-- folded flat it looked like a metal rod from the side): turned upright from the hand's own angle
+	-- as it's held out (Config/ToolMotion Cloth), its top just over the hand.
 	WashPad = {
 		size = Vector3.new(1.08, 0.4, 0.8),
 		pieces = {
@@ -1012,14 +1015,14 @@ local Props: { [string]: Prop } = {
 		},
 	},
 	DryingTowel = {
-		size = Vector3.new(1.2, 0.134, 1.22),
+		size = Vector3.new(1.2, 1.3, 1),
 		pieces = {
 			{
 				name = "DryingTowel",
-				mesh = "rbxassetid://109053229265112",
-				texture = "rbxassetid://124528173805142",
-				size = Vector3.new(1.2, 0.134, 1.22),
-				offset = CFrame.new(),
+				mesh = "rbxassetid://97369961265623",
+				texture = "rbxassetid://99223318120349",
+				size = Vector3.new(1.2, 1.3, 1),
+				offset = CFrame.new(0, 0.48, 0.67) * CFrame.Angles(math.rad(-70), 0, 0),
 			},
 		},
 	},

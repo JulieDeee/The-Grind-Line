@@ -16,7 +16,7 @@
 -- walk. Limestone piers every 5 with the glass between them (two panes a bay, a mullion between), a
 -- precast spandrel band over the ground storey, a frieze and coping; 93 windows a building (7 frosted,
 -- behind the cleaning store and the restrooms), named Glass so the window jobs find them; the entrance
--- on the lot side under a canopy with the office's letter on its fascia (the accent pier beside it),
+-- on the lot side under a canopy with the office's name on its fascia (the accent pier beside it),
 -- a side door onto the walk between the offices. Inside, every floor hard for sweeping: ground, the
 -- open office (polished concrete), the lobby and corridor (stone tiles), two restrooms and the break
 -- room (tiles), the cleaning store under the stair (sealed concrete); upper, four offices and the
@@ -82,9 +82,14 @@ local LANDING = FLOOR1 + RISERS * RISE
 
 local W, D, BAY = 70, 50, 5
 local ZFRONT, ZBACK = N(-800), N(-850) -- the Commerce Way face (south) and the lot face (north)
+-- `title` is the office's name on its signs, the entrance canopy's fascia and the lobby's board: the
+-- one place to change it (Julie, 2026-12-25: "we should definitely name them"; office A is Lakewalk
+-- Realty, and OFFICE B stands in until she names it; "just over the entrance is ok": no lettering
+-- on the street side). `name` stays the letter: the sections, their Office attribute and the
+-- accent colours are keyed by it.
 local OFFICES = {
-	A = { name = "A", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
-	B = { name = "B", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
+	A = { name = "A", title = "LAKEWALK REALTY", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
+	B = { name = "B", title = "OFFICE B", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
 }
 local GAP = { 480, 495 }
 
@@ -218,6 +223,19 @@ local function outNormal(o, face)
 	if face == "front" then return Enum.NormalId.Back end
 	if face == "back" then return Enum.NormalId.Front end
 	return if (face == "walk") == (o.side < 0) then Enum.NormalId.Right else Enum.NormalId.Left
+end
+
+-- Lettering on a board with a margin all round: WB.signText's label fills its face (TextScaled), so
+-- it is drawn smaller, mx of the width and my of the height clear at each side (2026-12-25: the name
+-- board's and the meeting room screen's letters touched their edges in office A's pictures).
+local FASCIA_MARGIN = { 0.04, 0.16 } -- the entrance canopy's name: of its width, of its height
+local function boardText(part, face, text, color, pps, mx, my)
+	local gui = WB.signText(part, face, text, SANS, color, pps)
+	local label = gui:FindFirstChildOfClass("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(1 - 2 * mx, 1 - 2 * my)
+	return gui
 end
 
 -- Every bay of an office (sheet 41): glass, frosted or a door.
@@ -624,13 +642,15 @@ local function shellOf(m, o)
 	onFace(sd, "DoorLeaf", o, "walk", s0 + 0.2, s1 - 0.2, FLOOR1 + 0.05, DOOR_TOP, -0.48, -0.42, LEAF)
 	onFace(sd, "Pull", o, "walk", s1 - 0.7, s1 - 0.6, FLOOR1 + 2.8, FLOOR1 + 5.4, -0.42, -0.2, HANDLE)
 
-	-- the canopies: over the entrance (4 out, the office's letter on its fascia, two tie rods back to
+	-- the canopies: over the entrance (4 out, the office's name on its fascia, two tie rods back to
 	-- the wall) and over the side door (1.5 out)
 	local cn = WB.model(sh, "Canopies")
 	onFace(cn, "Canopy", o, "back", 4, 16, 10.4, 11.2, 0.12, 4, CANOPY)
 	onFace(cn, "Soffit", o, "back", 4.1, 15.9, 10.36, 10.4, 0.2, 3.7, SOFFIT)
 	local fascia = onFace(cn, "Fascia", o, "back", 4, 16, 11.2, 12.4, 3.7, 4, ACCENT[o.name])
-	WB.signText(fascia, outNormal(o, "back"), "OFFICE " .. o.name, SANS, WHITE_TEXT, 50)
+	-- one line, clear of the fascia's edges (2026-12-25: a company's name is longer than a letter)
+	local lettering = boardText(fascia, outNormal(o, "back"), o.title, WHITE_TEXT, 50, FASCIA_MARGIN[1], FASCIA_MARGIN[2])
+	lettering:FindFirstChildOfClass("TextLabel").TextWrapped = false
 	for _, a in { 5, 15 } do -- back to the piers either side of the entrance
 		rod(cn, "TieRod", V(X(o, a), 12.3, Z(D + 3.6)), V(X(o, a), 16.5, Z(D + 0.3)), 0.12, FRAME)
 	end
@@ -1038,18 +1058,6 @@ local function shelving(parent, name, o, u0, v0, u1, v1, y, h, stock, out)
 	return m
 end
 
--- Lettering on a board with a margin all round: WB.signText's label fills its face (TextScaled), so
--- it is drawn smaller, mx of the width and my of the height clear at each side (2026-12-25: the name
--- board's and the meeting room screen's letters touched their edges in office A's pictures).
-local function boardText(part, face, text, color, pps, mx, my)
-	local gui = WB.signText(part, face, text, SANS, color, pps)
-	local label = gui:FindFirstChildOfClass("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.5)
-	label.Size = UDim2.fromScale(1 - 2 * mx, 1 - 2 * my)
-	return gui
-end
-
 -- A board on a wall: TP.whiteboard, its face at (u, v) on the wall, looking (fu, fv), centred at y.
 local function board(parent, name, o, u, v, y, fu, fv, w, h, title, entries)
 	local c = at(o, u, v, y)
@@ -1125,7 +1133,7 @@ local function groundFurniture(m, o)
 	lib(lb, "CateringConferenceChair", o, 13.4, 36.5, y, -1, 0, "soft")
 	computer(lb, o, 11.2, 35.2, y + 3.6, 1, 0)
 	local nb = RU(lb, "NameBoard", o, 14.8, 33, 15, 40, y + 5.0, y + 8.0, ACCENT[o.name])
-	boardText(nb, faceU(o, -1), "OFFICE " .. o.name, WHITE_TEXT, 40, 0.12, 0.24)
+	boardText(nb, faceU(o, -1), o.title, WHITE_TEXT, 40, 0.12, 0.24)
 	lib(lb, "HousePlant", o, 13.85, 31.9, y, 0, 1, "soft")
 	-- the restrooms: two stalls on each side wall, the vanity by the door, the walls tiled 4.4 high
 	local rr = WB.model(g, "Restrooms")
@@ -1310,6 +1318,39 @@ function OP.report()
 		end
 	end
 	return lines
+end
+
+-- Puts each office's `title` on its signs as built, with no rebuild (the sections hold Gameplay's task
+-- spots): the entrance fascia's lettering in OfficeA/B (on one line within FASCIA_MARGIN, as built
+-- now) and the lobby board's in FurnitureA/B. Returns how many it set; run it after changing a title
+-- above (and syncing the kit's copy).
+function OP.retitle()
+	local root = park()
+	local set = 0
+	for key, o in OFFICES do
+		for _, where in { { "Office" .. key, "Fascia" }, { "Furniture" .. key, "NameBoard" } } do
+			local m = root:FindFirstChild(where[1])
+			if m then
+				for _, d in m:GetDescendants() do
+					if d.Name == where[2] and d:IsA("BasePart") then
+						for _, l in d:GetDescendants() do
+							if l:IsA("TextLabel") then
+								l.Text = o.title
+								if where[2] == "Fascia" then
+									l.TextWrapped = false
+									l.AnchorPoint = Vector2.new(0.5, 0.5)
+									l.Position = UDim2.fromScale(0.5, 0.5)
+									l.Size = UDim2.fromScale(1 - 2 * FASCIA_MARGIN[1], 1 - 2 * FASCIA_MARGIN[2])
+								end
+								set += 1
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return set
 end
 
 OP.OFFICES = OFFICES

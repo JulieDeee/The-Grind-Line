@@ -291,7 +291,7 @@ $800 tools and the Road Bike each go on sale separately, once Julie has seen the
 | Mrs. Ingram and Ms. Tran | in the customer list from Level 13, with their portraits and introductions; the phone's count of customers leaves them out until then |
 | The two $800 tools | built, with their own looks, and timed; hidden until Julie approves each one's name, time saved and picture |
 | The 6 new ways in (the dealers and the Academy) | placed by World and used in the timing |
-| The seven details at 4 cars | waiting for the fourth car at the Auto Spa and at Collision & Recovery to be in Studio |
+| The seven details at 4 cars | played and timed with Transportation & Logistics' two extra cars (table below). Six have their four cars; Westbridge Auto Service has only three a player can walk round. Pay and XP are unchanged until Julie decides |
 | The cargo on the Road Bike | written, with Transportation & Logistics (their `transport/next-rides` and `gameplay/road-bike-cargo`): the same four packages, sold to an owner of either bicycle, and fitted to a new bicycle at once; not tried in Studio yet |
 
 **How they were timed.** Played in Studio at 50 to 59 frames a second by a test player who walks the shortest sensible
@@ -320,3 +320,30 @@ the test player lost against a door or a parked car is taken off. The times are 
 
 The car wash times are worked out on the real marks of five groups of cars at Premier, for a player who laps each car and
 goes back for what was missed. The test player's own runs agree but vary, because it snags on parked cars.
+
+**The seven details at 4 cars, timed (2026-12-25).** The test player walks a lap round each car the way a phone player
+does, facing the way it walks, and goes back for the marks it missed. It never stops or looks for a mark, so it is quicker
+than a person. Standard tools; the pay is today's rule (25 s a car, 6 s between cars: 118 s, priced as 120).
+
+| Detail | Cars | The work took | Pay and XP now |
+|---|---|---|---|
+| Showroom (Mr. Quinn) | 4 | 54 s | $250, 185 |
+| Lot (Ms. Young) | 4 | 58 s | $250, 185 |
+| Collection (Ms. Jensen) | 4 | 51 s | $250, 185 |
+| Contract (Mr. Delgado) | 4 | 56 s | $250, 185 |
+| Exterior (Mr. Delgado) | 4 | 82 s, without 26 s lost at the bay doors | $250, 185 |
+| Fleet (Mr. Turner) | 4 | 122 s (its cars stand further apart, and are bigger) | $250, 185 |
+| Service (Mr. Ellis) | 3 | 53 s, without 12 s lost | $190, 150 for three cars |
+
+- Priced on these times like the other jobs, the five quick ones would pay the 70-second minimum, $145 and 120 XP, the same
+  as two cars at Level 11. That goes against more cars paying more (Julie, 2026-12-20), so nothing is changed.
+- Westbridge Auto Service: three cars stand on open ground. The others there are on a lift or in a bay with no room round them.
+- **Vacuum Bays Wash** (Level 11, live): 93, 90 and 87 s in three runs, against 114 when it was priced ($250 and 185 XP for
+  120 s). It has 247 marks to wash now and had 329; a parked car covers about that many, and the second car at the vacuums
+  is new. At 90 s the framework gives $190 and 150 XP. Not changed.
+- **Auto Spa, inside, from the staff door** (off): about 101 and 105 s without the lost time, against the 112.6 s it was
+  priced on ($250 and 185 XP for 120 s). At 105 s the framework gives $220 and 165 XP. Not changed yet.
+
+**The drying towel** (Executive Development, 2026-12-25) is a new model: a soft cloth hanging from the fingers in folds, with
+a dark blue hem. It was a flat slab that looked like a metal rod from the side. Checked in Studio from the player's own
+camera, in the hand and while drying.

@@ -987,6 +987,9 @@ local function placeVehicle(parent, s)
 	v:PivotTo(CFrame.lookAt(V(at.X, 0, at.Z), V(at.X, 0, at.Z) + s.facing))
 	local cf, size = v:GetBoundingBox()
 	v:PivotTo(v:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
+	-- (Julie, 2026-12-25: "yes lower the floating cars") the game's own cars have an invisible part 0.5
+	-- below their wheels; their pivot is where the wheels meet the ground, so that goes at the height given
+	v:PivotTo(v:GetPivot() + V(0, at.Y - v:GetPivot().Position.Y, 0))
 	-- (VK.paint colours the Sedan's and the SUV's plain untextured panels itself since version 84;
 	-- until then this builder painted them here, as Economy Motors did)
 	VK.paint(v, s.paint)
