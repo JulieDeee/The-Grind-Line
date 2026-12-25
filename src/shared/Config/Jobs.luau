@@ -3426,7 +3426,7 @@ for id, order in { SawyerParkingPainting = 148, AcademyParkingPainting = 149 } d
 	local steps: { Step } = {}
 	for s, coat in
 		{
-			{ label = "Roll the blue", tool = "Roller", cellSize = 1.5 },
+			{ label = "Roll the blue", tool = "Roller", cellSize = 1.3 },
 			{ label = "Paint the white symbols", tool = "WhiteRoller", cellSize = 1.2 },
 			{ label = "Paint the white stripes", tool = "WhiteRoller", cellSize = 2 },
 		}

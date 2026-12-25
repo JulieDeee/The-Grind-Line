@@ -21,6 +21,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
@@ -1595,9 +1596,16 @@ local function applyDog(player: Player)
 	MovementService.setJobSpeed(player, if count > 0 then speed else nil)
 end
 
-local function build(player: Player)
+-- (2026-12-25) Building waits when a tool's mesh hasn't been loaded on this server yet, and the player may
+-- walk on meanwhile (or be handed something else): the pieces would be left where they were. So a build
+-- that waited is thrown away and made again, now without a wait. `frame` counts the server's frames.
+local frame = 0
+local MAX_BUILDS = 4 -- (each new one can only wait for a mesh the ones before it didn't need)
+
+local function build(player: Player, builds: number?)
 	remove(player)
 	local holding = current[player]
+	local started = frame
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -1648,6 +1656,12 @@ local function build(player: Player)
 		gloves(model, character) -- the Pro Gardening Kit's gloves, on both hands
 	end
 	building = 1
+	local made = builds or 1
+	if frame ~= started and made < MAX_BUILDS then
+		model:Destroy()
+		build(player, made + 1)
+		return
+	end
 	model.Parent = character
 	applyDog(player)
 end
@@ -1726,6 +1740,9 @@ function EquipmentService.take(player: Player)
 end
 
 function EquipmentService.Start()
+	RunService.Heartbeat:Connect(function()
+		frame += 1
+	end)
 	local function watch(player: Player)
 		player.CharacterAppearanceLoaded:Connect(function()
 			if current[player] then
@@ -1750,6 +1767,26 @@ function EquipmentService.Start()
 				"WasherMachine",
 				"WasherTrolley",
 				"SurfaceCleaner",
+				"LitterPicker",
+				"HoopBag",
+				"Mower",
+				"Rake",
+				"Trowel",
+				"WateringCan",
+				"Washer",
+				"Squeegee",
+				-- (Level 13)
+				"RollerSleeveBlue",
+				"RollerSleeveWhite",
+				"RollerYoke",
+				"RollerYokePro",
+				"RollerGrip",
+				"RollerGripPro",
+				"SqueegeeWide",
+				"WasherWide",
+				"WashPad",
+				"DryingTowel",
+				"WideNozzle",
 			}
 		do
 			local warm = PropService.build(name, CFrame.new(), 1, nil)
