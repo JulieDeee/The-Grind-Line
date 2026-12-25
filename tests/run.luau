@@ -7319,9 +7319,8 @@ test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 		eq(
 			item.available,
 			(item :: any).grant == nil
-				and item.id ~= "RoadBike" -- (2026-12-25) until Julie approves pictures of the real model
-				and (LEVEL_13_KITS[item.id] == nil or Levels.LEVEL_13),
-			`{item.id} on sale (a given piece never is; Level 13's kits with their level)`
+				and ((LEVEL_13_KITS[item.id] == nil and item.id ~= "RoadBike") or Levels.LEVEL_13),
+			`{item.id} on sale (a given piece never is; Level 13's kits and the Road Bike with their level)`
 		)
 	end
 end)
@@ -7740,7 +7739,7 @@ test("the Shopping app's tabs and lists", function()
 		assert(not Items.isStandard(item), `{item.id} is free`)
 	end
 	local vehicles = Items.shopList("Vehicle")
-	eq(#vehicles, 3, "the bicycle and its two cargo accessories (Milestone 7A)")
+	eq(#vehicles, if Levels.LEVEL_13 then 4 else 3, "the bicycle and its two cargo accessories (Milestone 7A), and the Road Bike with Level 13")
 	eq(vehicles[1].id, "CruiserBicycle", "the bicycle first")
 	eq(vehicles[1].available, true, "on sale (Milestone 6.3)")
 	-- clothing: the Threads pieces whose models or art are made (Milestone 7.3)
@@ -9859,13 +9858,13 @@ test("vehicles: the Cruiser Bicycle, $300 at level 5, 26 studs/s, the Garage at 
 	end
 end)
 
-test("vehicles: the Road Bike, $2,000 at Level 13, 29 studs/s, hidden until its pictures are approved", function()
+test("vehicles: the Road Bike, $2,000 at Level 13, 29 studs/s, on sale with Level 13's switch", function()
 	local bike, item = Vehicles.byId.RoadBike, Items.get("RoadBike") :: any
 	eq(bike.speed, 29, "Julie: 'lets do the speed at 29'")
 	eq(item.benefits.travelSpeed, bike.speed, "the catalog says the same speed")
 	eq(item.price, 2000, "price")
 	eq(item.requires.level, 13, "level")
-	eq(item.available == false and item.unlisted == true, true, "neither on sale nor shown yet")
+	eq(item.available == Levels.LEVEL_13 and item.unlisted == not Levels.LEVEL_13, true, "with Level 13 (Julie, 2026-12-25)")
 	eq(#(bike.paints :: any), 7, "the library's seven paints")
 	for _, name in bike.paints :: any do
 		eq(Vehicles.PAINTS[name] ~= nil, true, `{name} is one of them`)
@@ -12010,7 +12009,7 @@ test("Level 13's two $800 kits follow its switch: hidden and unbuyable off, on s
 		end
 		eq(news, if on then 2 else 0, `{on}: on the level-up card`)
 		local level, nextUp = Unlocks.nextAfter(entries, 12)
-		eq(level == 13 and nextUp ~= nil and nextUp.kind == "Equipment", on, `{on}: Level 12's "Next: Level 13 opens" line`)
+		eq(level == 13 and nextUp ~= nil and nextUp.key == "Item:RoadBike", on, `{on}: Level 12's "Next: Level 13 opens" line (the bike comes first)`)
 		-- the shops' messages, to a player who owns everything else
 		for _, at in { 12, 13 } do
 			local owned = {}
@@ -12030,6 +12029,80 @@ test("Level 13's two $800 kits follow its switch: hidden and unbuyable off, on s
 				a.state.ShopBy = {}
 			end
 			eq(told > 0, on and at == 13, `{on}: a shop message about a kit at Level {at}`)
+		end
+	end
+end)
+
+-- (Julie, 2026-12-25, her pictures of the real model: "yes approve the road bike")
+test("the Road Bike follows Level 13's switch: hidden and unbuyable off, $2,000 from Level 13 on", function()
+	for _, on in { false, true } do
+		local shop = itemsWithLevel13(on)
+		local bike = shop.get("RoadBike")
+		eq(bike.name == "Road Bike" and bike.price == 2000 and bike.requires.level == 13, true, "as approved")
+		eq(bike.available == on and bike.unlisted == not on, true, `{on}: on sale and shown`)
+		for _, at in { 12, 13 } do
+			local shown = false
+			for _, item in shop.shopList("Vehicle", at) do
+				shown = shown or item.id == "RoadBike"
+			end
+			eq(shown, on and at == 13, `{on}: in Shopping's Vehicles at Level {at}`)
+			-- buying, as the server checks it
+			local data = { Cash = 2000, Inventory = { Items = {}, Equipped = {} } }
+			local ok, why = Inventory.buy(data, bike, shop.requirementsMet(bike, { level = at }), 1)
+			eq(ok, on and at == 13, `{on}: buying it at Level {at}`)
+			eq(data.Cash, if ok then 0 else 2000, "its price, or nothing")
+			if not ok then
+				eq(why, if on then Inventory.REASONS.Requirements else Inventory.REASONS.NotForSale, "why not")
+			end
+		end
+		-- Level 13's card
+		local entries = Unlocks.build({
+			apps = Apps.LIST,
+			items = shop.LIST,
+			isItemTierActive = shop.tierOpen,
+			jobs = Jobs,
+			npcs = NPCs,
+			events = Events.LIST,
+			milestones = Milestones.LIST,
+		})
+		local onCard = false
+		for _, e in entries do
+			if e.key == "Item:RoadBike" and e.available then
+				eq(e.level, 13, "Level 13's news")
+				onCard = true
+			end
+		end
+		eq(onCard, on, `{on}: on Level 13's card`)
+		-- the basket and the panniers name both bicycles once both are on sale
+		for id, carries in {
+			FrontCargoBasket = "Carries 2 packages. ",
+			RearRackPanniers = "Carries 2 more packages (4 with the basket). ",
+		} do
+			local fits = if on then "Fits both bicycles." else "Fits the Cruiser Bicycle."
+			eq(shop.get(id).benefits.summary, carries .. fits, `{on}: {id}`)
+		end
+		-- the shops' message, to a player who owns everything else
+		for _, at in { 12, 13 } do
+			local owned = {}
+			for _, item in shop.LIST do
+				owned[item.id] = item.id ~= "RoadBike" or nil
+			end
+			local a = shopArgs({ level = at, owned = owned })
+			a.items = shop.LIST
+			local told = false
+			for _ = 1, 12 do
+				local m = MessageRules.shopNews(a)
+				if not m then
+					break
+				end
+				if m.key:match("([^|]+)$") == "RoadBike" then
+					told = true
+					eq(m.from, "Cooper", "Mr. Cooper writes about it, as about the Cruiser")
+				end
+				MessageRules.remember(a.state, m, 100000)
+				a.state.ShopBy = {}
+			end
+			eq(told, on and at == 13, `{on}: a shop message about it at Level {at}`)
 		end
 	end
 end)
@@ -13001,8 +13074,10 @@ test("7A: cargo accessories are the approved items, prices and levels", function
 	-- the Vehicles tab: the bike first, then its accessories
 	local tab = Items.shopList("Vehicle")
 	eq(tab[1].id, "CruiserBicycle", "bike first")
-	eq(tab[2].id, "FrontCargoBasket", "then the basket")
-	eq(tab[3].id, "RearRackPanniers", "then the rack")
+	local n = if Levels.LEVEL_13 then 1 else 0
+	eq(n == 0 or tab[2].id == "RoadBike", true, "then the Road Bike, with Level 13")
+	eq(tab[2 + n].id, "FrontCargoBasket", "then the basket")
+	eq(tab[3 + n].id, "RearRackPanniers", "then the rack")
 	eq(#Items.shopList("VehicleAccessory"), 0, "no tab of their own")
 end)
 
@@ -21843,6 +21918,9 @@ do
 				end,
 			},
 		}
+		if o.items then -- (another catalog: Level 13's switch on, or off)
+			(controllers :: any).Items = o.items
+		end
 		local services = {
 			ReplicatedStorage = path("ReplicatedStorage"),
 			ContentProvider = {},
@@ -22252,6 +22330,66 @@ do
 		local five = shopPhone(5)
 		five.app.show("Vehicle")
 		eq(table.concat(five.cards(), " "), "CruiserBicycle FrontCargoBasket")
+	end)
+
+	-- (Julie, 2026-12-25: the Road Bike) The basket goes on either bicycle. It says so once this player's
+	-- Shopping sells both: while the Road Bike is hidden, and before its level, it names the Cruiser.
+	test("shopping: the basket asks for either bicycle once both are on sale, and one is enough", function()
+		for _, on in { false, true } do
+			local catalog = itemsWithLevel13(on)
+			local bike = catalog.get("RoadBike")
+			bike.available, bike.unlisted = on, not on -- (its sale follows Level 13's switch)
+			for _, level in { 7, 12, 13 } do
+				local case = `Road Bike {if on then "on sale" else "hidden"}, Level {level}`
+				local want = if on and level == 13 then "Needs either bicycle" else "Needs the Cruiser Bicycle"
+				local p = shopPhone(level, { items = catalog, cash = 500 })
+				local function button(label, root)
+					for _, d in (root or p.body):GetDescendants() do
+						if d:IsA("TextButton") and d.Text == label then
+							return d
+						end
+					end
+					return nil
+				end
+				-- no bicycle: the card, the kit and the page
+				p.app.show("Vehicle")
+				eq(table.find(p.cards(), "RoadBike") ~= nil, on and level == 13, `{case}: the bike itself`)
+				eq(p.find("FrontCargoBasket"):FindFirstChild("Remark", true).Text, want, case)
+				eq(p.find("RearRackPanniers"):FindFirstChild("Remark", true).Text, "Needs the Front Cargo Basket", case)
+				p.tap(p.find("ProDeliveryKit"))
+				eq(p.toasts[1], `Includes the Front Cargo Basket and the Rear Rack and Panniers. 🔒 {want}`, case)
+				p.app.show(nil, "FrontCargoBasket")
+				local locked = button(`🔒 {want}`)
+				eq(locked ~= nil and not locked.Active, true, `{case}: its page says it, and sells nothing`)
+				eq(#want <= #"Needs the Front Cargo Basket", true, "one line on the page's button, as before")
+				-- either bicycle, alone: the basket and the kit can be bought
+				for _, own in { "CruiserBicycle", "RoadBike" } do
+					p = shopPhone(level, { items = catalog, cash = 500 })
+					p.own(own)
+					p.app.show("Vehicle")
+					eq(p.find("FrontCargoBasket"):FindFirstChild("Remark", true), nil, `{case}, with the {own}`)
+					p.app.show(nil, "FrontCargoBasket")
+					p.tap(assert(button("Buy for $100"), `{case}, with the {own}: for sale`))
+					p.tap(assert(button("Confirm", p.view), "the sheet"))
+					eq(p.sent[1], "BuyItem FrontCargoBasket", `{case}, with the {own}`)
+					p = shopPhone(level, { items = catalog, cash = 500 })
+					p.own(own)
+					p.app.show("Vehicle")
+					p.tap(p.find("ProDeliveryKit"))
+					p.tap(assert(button("Confirm", p.view), "the kit's sheet"))
+					eq(p.sent[1], "BuyBundle ProDeliveryKit", `{case}, with the {own}: the kit`)
+				end
+			end
+			-- the server sells it to a player with only the Road Bike, and it goes on that bike
+			local data: any = { Cash = 100, Inventory = { Items = { RoadBike = { boughtAt = 0, price = 2000 } }, Equipped = {} } }
+			eq((Inventory.buy(data, catalog.get("FrontCargoBasket"), true, 1)), true, "bought")
+			eq(data.Cash, 0, "for its price")
+			local function has(id: string): boolean
+				return data.Inventory.Items[id] ~= nil
+			end
+			eq((Cargo.canFit("RoadBike", "FrontCargoBasket", has, false)), true, "and fitted")
+			eq(select(2, Cargo.canFit("CruiserBicycle", "FrontCargoBasket", has, false)), "VehicleNotOwned", "not on one they don't have")
+		end
 	end)
 
 	test("shopping: buying is still one confirm sheet, and never wears a garment (F07.3)", function()
