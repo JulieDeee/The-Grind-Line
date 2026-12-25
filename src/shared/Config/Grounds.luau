@@ -237,6 +237,19 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 13) Town Hall's brick forecourt and the sidewalk along it, TownHallInside's last step (the
+	-- sweep alone is under a minute, in Studio 2026-12-25). The forecourt leaves' and the portico wash's
+	-- ground, so none of them run at once; the deck, the ramp and the beds stand over it.
+	TownHallFrontCleanup = {
+		{
+			name = "Westbridge Town Hall forecourt",
+			coverage = 0.9,
+			minSeconds = 15,
+			areas = {
+				{ x0 = -184, x1 = -100, z0 = -470, z1 = -451, y = 0.8 },
+			},
+		},
+	},
 	-- (Level 13) Westbridge Commons (Ms. Tran), each beside its lawn (Config/WorkSites): the gravel path
 	-- round the event lawn's south corners (Commons.luau: 4 wide, top 0.2), and the lake path along
 	-- the lake's south shore (6 wide, top 0.35). Never the cycling loop.

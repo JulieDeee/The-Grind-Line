@@ -341,6 +341,7 @@ local TRASH_JOBS = {
 	"BrightwaterInside",
 	"LakesideInside",
 	"CopperSpoonInside",
+	"TownHallInside",
 	"EventLawnSouthwest",
 	"EventLawnSoutheast",
 	"SouthGreen",

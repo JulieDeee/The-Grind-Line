@@ -1393,7 +1393,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			TownHallInside = {
-				"The council meets today. The lobby, the municipal hall and the records room all need a sweep.",
+				"The council meets today. The whole ground floor needs a sweep, and there's litter on the forecourt.",
 			},
 			TownHallGrounds = {
 				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico and the front windows washed.",

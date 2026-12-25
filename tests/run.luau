@@ -18469,7 +18469,12 @@ local THIRTEEN = {
 		older = { "CopperSpoonSweep" },
 		round = { "CopperSpoonWindows", "SpoonLotCleanup" },
 	},
-	TownHallInside = { npc = "Bennett", family = "Sweeping", older = { "TownHallSweep" }, round = {} },
+	TownHallInside = {
+		npc = "Bennett",
+		family = "Sweeping",
+		older = { "TownHallSweep" },
+		round = { "TownHallFrontCleanup" },
+	},
 	StarLaundryGrounds = { npc = "Chen", family = "Outside", older = {}, round = { "StarApronWash" } },
 	BrightwaterGrounds = { npc = "Vasquez", family = "Outside", older = {}, round = { "LinenApronWash" } },
 	LakesideGrounds = { npc = "Parker", family = "Outside", older = {}, round = { "LakesideApronWash" } },
@@ -18671,8 +18676,14 @@ test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one
 	for _, place in { "HarvestApronWash", "StarApronWash", "LinenApronWash", "LakesideApronWash", "SpoonCourtWash" } do
 		local closed = WorkBarriers.BY_JOB[place].boxes[1]
 		for i, a in Leaves.WASH_BY_JOB[place].areas do
-			if place == "SpoonCourtWash" and i == 2 then
-				eq(a.x + a.w / 2 <= closed.x0 - 3, true, "the service yard: clear of the court")
+			if place == "SpoonCourtWash" and i > 1 then
+				eq(a.x + a.w / 2 <= closed.x0 and a.z - a.d / 2 >= closed.z1 + 3, true, "the service yard: clear of the court")
+				-- (CopperSpoon.luau: the bins' pen, its walls and its shut gates)
+				local apart = a.x + a.w / 2 <= -470
+					or a.x - a.w / 2 >= -455.1
+					or a.z + a.d / 2 <= -674
+					or a.z - a.d / 2 >= -662
+				eq(apart, true, `the service yard {i}: outside the bins' pen`)
 				continue
 			end
 			eq(a.x - a.w / 2 >= closed.x0 + 3 and a.x + a.w / 2 <= closed.x1 - 3, true, `{place} {i}: 3 in, east and west`)

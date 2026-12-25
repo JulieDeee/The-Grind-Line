@@ -3041,21 +3041,26 @@ do
 	addSteps(id, "GroundsCleanup", want[2], want[3])
 	Jobs[id].steps[#Jobs[id].steps].cellSize = 3 -- (the lots' litter jobs' spacing)
 end
--- Town Hall's: the lobby and the municipal hall, and the records room with them (Config/Floors)
+-- Town Hall's: the lobby and the municipal hall, and the records room with them (Config/Floors), then the
+-- litter on the forecourt and the sidewalk along it (Config/Grounds BY_JOB)
 Jobs.TownHallInside = commercial("FloorSweeping", {
 	id = "TownHallInside",
-	displayName = "Town Hall Sweep",
-	work = "sweeping Town Hall's ground floor",
-	done = "the whole ground floor",
+	displayName = "Town Hall Sweep and Forecourt",
+	work = "sweeping and litter cleanup",
+	done = "the ground floor and the forecourt",
 	order = 131,
 	unlockLevel = 13,
 	pending = true,
-	pay = 220,
+	pay = 190,
 	xp = 150,
-	skills = { Cleaning = 90, CustomerService = 10 },
-	estimatedSeconds = 105,
+	skills = { Cleaning = 75, CustomerService = 10 },
+	estimatedSeconds = 90,
 	minSeconds = 45,
 })
+
+Jobs.TownHallInside.steps[1].label = "Sweep the ground floor"
+addSteps("TownHallInside", "GroundsCleanup", "TownHallFrontCleanup", "Pick up the forecourt's litter")
+Jobs.TownHallInside.steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
 
 -- J4. Outside: the leaves or the front lawn, then the dock apron (or the van court) washed.
 Jobs.StarLaundryGrounds = commercial("GroundsMowing", {

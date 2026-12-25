@@ -374,11 +374,14 @@ Leaves.WASH_BY_JOB = {
 		ground = "Lakeside Event Rentals dock apron",
 	},
 	-- (Level 13) The Copper Spoon's covered van court, round the van in stall 1, and the service yard
-	-- behind the kitchen, round the bins (CopperSpoon.luau). Only the court is closed (T&L).
+	-- behind the kitchen (CopperSpoon.luau): the three strips round the bins' pen, never inside it, as its
+	-- gates are shut (in Studio, 2026-12-25). Only the court is closed (T&L).
 	SpoonCourtWash = {
 		areas = {
 			{ x = -441, z = -718, w = 16, d = 38, y = 0.2 },
-			{ x = -464, z = -669, w = 18, d = 12, y = 0.2 },
+			{ x = -453.5, z = -669, w = 3, d = 17, y = 0.2 }, -- in front of the pen's gates
+			{ x = -463, z = -676, w = 15, d = 3, y = 0.2 }, -- between the pen and the kitchen's wall
+			{ x = -473.5, z = -669, w = 5, d = 17, y = 0.2 }, -- behind the pen
 		},
 		piles = {},
 		minSeconds = 45,
