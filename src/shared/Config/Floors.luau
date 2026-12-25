@@ -31,7 +31,7 @@ export type Area = { x0: number, x1: number, z0: number, z1: number }
 export type Fixtures = {
 	under: { string },
 	rooms: { [string]: boolean },
-	names: { [string]: { facing: number, from: number } },
+	names: { [string]: { facing: number, from: number, clear: boolean? } },
 }
 export type Place = {
 	y: number,
@@ -240,11 +240,29 @@ Floors.BY_JOB = {
 			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Washrooms" },
 			-- not the three shower rooms behind them, which have a toilet and a sink each
 			rooms = { MenRestroom = true, WomenRestroom = true },
-			-- the whole toilet; a sink's top and the upper half of its cabinet
+			-- the whole toilet; a sink's top and the upper half of its cabinet; (2026-12-25) and the
+			-- mirror over it
 			names = {
 				SawyerToilet = { facing = 180, from = 0 },
 				SawyerVanity = { facing = 0, from = 0.5 },
+				Mirror = { facing = 0, from = 0 },
 			},
+		},
+	},
+	-- (2026-12-25) and its third step: with one stall in each restroom it had grown too short for its
+	-- pay. The store's two counters, from the customers' side: their tops, where no machine stands or is
+	-- in the way (`clear`), and a hand's breadth of their fronts. The areas are where a player stands.
+	TravelCenterCounters = {
+		y = 0.8,
+		areas = {
+			{ x0 = 524, x1 = 535.5, z0 = -626.3, z1 = -623 }, -- the coffee bar's
+			{ x0 = 545, x1 = 556, z0 = -612.8, z1 = -609.5 }, -- the checkout's
+		},
+		keepOut = {},
+		fixtures = {
+			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Shop" },
+			rooms = { CoffeeBar = true, Checkout = true },
+			names = { Counter = { facing = 180, from = 0.7, clear = true } },
 		},
 	},
 	-- (Combined jobs, 2026-12-23: the Spa windows' last step, worked here, Config/Jobs `from`)
@@ -429,7 +447,7 @@ Floors.BY_JOB = {
 	},
 } :: { [string]: Place }
 
--- (Level 12) Truck Stop Cleaning's third step sweeps the same floor as today's store and lounge
+-- (Level 12) Truck Stop Cleaning's last step sweeps the same floor as today's store and lounge
 -- sweep. Its "Wet floor" sign stands between the men's door and the restroom shelf (Executive
 -- Development's spot).
 do

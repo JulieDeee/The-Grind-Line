@@ -2506,15 +2506,17 @@ end
 
 -- (Level 12) Scrubbing a restroom's toilets and sinks (Config/Floors `fixtures`): spots over what a
 -- player sees standing in front of each one, its top and its front, fixture by fixture. Like the
--- library's cars, a model that takes no queries takes them while the rays are cast.
+-- library's cars, a model that takes no queries takes them while the rays are cast. (2026-12-25) A
+-- mirror is one part, its glass alone. `clear` (a shop's counter): no spot on top where something
+-- stands, or stands between it and the front, where the cloth couldn't reach.
 local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { Vector3 })
 	local place = site.fixtures
 	local under = if place then findPath(place.under) else nil
-	local found: { { model: Model, look: { facing: number, from: number }, x: number } } = {}
+	local found: { { model: PVInstance, look: any, x: number } } = {}
 	for _, model in if under then under:GetDescendants() else {} do
 		local look = (place :: Floors.Fixtures).names[model.Name]
 		local room = model.Parent
-		if look and model:IsA("Model") and room and (place :: Floors.Fixtures).rooms[room.Name] then
+		if look and model:IsA("PVInstance") and room and (place :: Floors.Fixtures).rooms[room.Name] then
 			table.insert(found, { model = model, look = look, x = model:GetPivot().Position.X })
 		end
 	end
@@ -2526,13 +2528,20 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 	for _, fixture in found do
 		-- its box, turned so that its front is -Z (the model's own box may be turned any way)
 		local a = math.rad(fixture.look.facing)
-		local boxCF, size = fixture.model:GetBoundingBox()
+		local boxCF, size
+		if fixture.model:IsA("Model") then
+			boxCF, size = fixture.model:GetBoundingBox()
+		else
+			boxCF, size = (fixture.model :: BasePart).CFrame, (fixture.model :: BasePart).Size
+		end
 		local cf = CFrame.lookAlong(boxCF.Position, Vector3.new(math.sin(a), 0, -math.cos(a)))
 		if math.abs(cf.LookVector:Dot(boxCF.LookVector)) < 0.7 then
 			size = Vector3.new(size.Z, size.Y, size.X)
 		end
 		local body, queried = {}, {}
-		for _, p in fixture.model:GetDescendants() do
+		local pieces = fixture.model:GetDescendants()
+		table.insert(pieces, fixture.model)
+		for _, p in pieces do
 			if p:IsA("BasePart") and p.Transparency < 0.99 then
 				table.insert(body, p)
 				if not p.CanQuery then
@@ -2544,6 +2553,23 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
 		params.FilterDescendantsInstances = body
+		local hy, hz = size.Y / 2, size.Z / 2
+		-- something else on it at (x, z) in its own box, or between there and its front
+		local function taken(x: number, z: number): boolean
+			local room = CFrame.new(x, hy + 0.45, (z - hz) / 2)
+			for _, solid in { true, false } do
+				local over = OverlapParams.new()
+				over.FilterType = Enum.RaycastFilterType.Exclude
+				over.FilterDescendantsInstances = body
+				over.RespectCanCollide = solid
+				for _, p in Workspace:GetPartBoundsInBox(cf * room, Vector3.new(0.6, 0.6, z + hz + 0.1), over) do
+					if p.Transparency < 0.99 then
+						return true
+					end
+				end
+			end
+			return false
+		end
 		local first = #spots + 1
 		local function cast(from: Vector3, direction: Vector3)
 			local hit =
@@ -2558,12 +2584,13 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 				table.insert(faces, hit.Normal)
 			end
 		end
-		local hy, hz = size.Y / 2, size.Z / 2
 		local cols, rows = Grid.layout(size.X, size.Z, gap)
-		for row = 1, rows do
+		for row = 1, if size.Z < gap / 2 then 0 else rows do -- (not a mirror's edge)
 			for col = 1, cols do
 				local x, z = Grid.cellOffset(col, row, cols, rows, size.X, size.Z)
-				cast(Vector3.new(x, hy + 1, z), Vector3.new(0, -(size.Y + 1), 0))
+				if not (fixture.look.clear and taken(x, z)) then
+					cast(Vector3.new(x, hy + 1, z), Vector3.new(0, -(size.Y + 1), 0))
+				end
 			end
 		end
 		local tall = size.Y * (1 - fixture.look.from)
@@ -2579,7 +2606,7 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 		end
 	end
 	if #spots == 0 then
-		warn(`[JobService] no toilets or sinks to scrub at {site.address}`)
+		warn(`[JobService] no toilets, sinks or counters to clean at {site.address}`)
 	end
 	return spots, faces
 end
@@ -3736,6 +3763,7 @@ local function send(player: Player, message: string?)
 				elseif dirt and stepDef and stepDef.surface == "Window" then "Dirty glass"
 				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
 				elseif dirt and stepDef and stepDef.litter then "Restroom"
+				elseif dirt and stepDef and stepDef.surface == "Fixture" then "Dusty counter"
 				elseif dirt then LEFT_NAMES[if stepDef then stepDef.tool else ""] or "Dusty floor"
 				else pickupName,
 			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and

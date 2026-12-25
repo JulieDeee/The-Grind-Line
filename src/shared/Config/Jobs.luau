@@ -2707,7 +2707,8 @@ do
 		steps,
 		2,
 		{
-			label = "Restrooms: scrub the toilets and sinks",
+			-- (2026-12-25, with one stall in each) and the mirrors over the sinks
+			label = "Restrooms: scrub the toilets, sinks and mirrors",
 			kind = "Scrub",
 			tool = "ScrubSponge",
 			surface = "Fixture",
@@ -2721,6 +2722,25 @@ do
 			pace = 2.5,
 			maxPerSecond = 4,
 			hint = "Spotless restrooms earn a bigger tip",
+		} :: Step
+	)
+	-- (2026-12-25) With one stall in each restroom it took 65 s, no longer more than the sweep it
+	-- replaces: the store's two counters, before its floor.
+	table.insert(
+		steps,
+		3,
+		{
+			label = "Wipe down the coffee bar and the checkout",
+			kind = "Wipe",
+			tool = "DustCloth",
+			surface = "Fixture",
+			from = "TravelCenterCounters",
+			cellSize = 1,
+			coverage = 1,
+			reach = 3,
+			ahead = 1.4,
+			pace = 3,
+			maxPerSecond = 4,
 		} :: Step
 	)
 end
@@ -2875,7 +2895,7 @@ Jobs.SpaInside = commercial("FloorSweeping", {
 	minSeconds = 50,
 })
 -- The older job's own steps, floor by floor (Config/Floors BY_JOB): the cross aisle's packing litter
--- comes before its sweep, and the truck stop's restrooms before its store.
+-- comes before its sweep, and the truck stop's restrooms and counters before its store's floor.
 Jobs.HarvestInside.steps = copySteps(Jobs.HarvestCrossAisleSweep.steps)
 Jobs.TravelCenterInside.steps = copySteps(Jobs.TruckStopCleaning.steps)
 Jobs.HarvestInside.steps[2].label = "Sweep the cross aisle and the front office"
