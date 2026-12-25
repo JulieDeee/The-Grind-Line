@@ -224,7 +224,7 @@ Floors.BY_JOB = {
 	},
 	-- (Combined jobs, 2026-12-23: the Spa windows' last step, worked here, Config/Jobs `from`)
 	-- (checkpoint 3) Precision Auto Spa #26: the three detailing bays (floor 0.25), in by the
-	-- reception door (a WorkEntrance at (638.3, 0.8, -531.9)) and the staff side's bay door. Kept out:
+	-- staff door (a WorkEntrance at (673.7, 0.8, -530.7)) and the staff side's bay door. Kept out:
 	-- bay 1's work zone (ExteriorDetail's car), bay 3's sedan and the detailing carts.
 	SpaBaySweep = {
 		ground = "Precision Auto Spa detailing bays", -- (Level 13) SpaInside's too: never both at once
