@@ -9,8 +9,9 @@
 --   * apps (Config/Apps): an app whose screen is built (`available ~= false`);
 --   * equipment and vehicles (Config/Items): on sale (`available`), with a price, gated by level
 --     only, and from a tier that's built in Maplewood;
---   * opportunities: jobs some customer offers (Config/Jobs + Config/NPCs), bigger group dog walks
---     (a job's `pack` sizes), and community events (Config/Events).
+--   * opportunities: community events (Config/Events), and jobs some customer offers (Config/Jobs +
+--     Config/NPCs) with their bigger routes and walks. Jobs are never on the card (Julie, 2026-12-25:
+--     "we do not need to list the new jobs"): they're kept here so saves know them (`card = false`).
 -- A future config (careers, businesses, properties, districts) adds one source below: its entries
 -- then get the same card, badges and "only once" saving with no other change.
 
@@ -25,14 +26,13 @@ export type Entry = {
 	icon: string?, -- an emoji for the card
 	level: number, -- the player level that unlocks it
 	app: string, -- the phone app where it's seen (its Open button goes there)
-	-- false: on the card only, no badge on its app (new job types: Grind Line's badge is kept for
-	-- missed calls)
+	-- false: no badge on its app (new job types: Grind Line's badge is kept for missed calls)
 	badge: boolean?,
+	card: boolean?, -- false: saved as known, but never on the card nor in "Next: ..." (jobs)
 	available: boolean, -- false: in the configs but not in the game yet (never announced)
 	price: number?, -- equipment and vehicles
 	currency: string?, -- "Cash" (default) or "Robux"
 	detail: string?, -- one short line: a benefit, a pay range, what the app is for
-	pay: number?, -- a job's pay, for a customer's line (Unlocks.byCustomer)
 	-- (Milestone 7.5) never credited quietly: a save that first meets the unlock system already past
 	-- its level still gets its card once (a career milestone)
 	always: boolean?,
@@ -132,16 +132,12 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 			key = `Job:{id}`,
 			kind = "Opportunity",
 			name = job.displayName,
-			icon = "📞",
 			level = job.unlockLevel,
 			app = Unlocks.JOB_APP,
 			badge = false,
-			-- (Level 12, 2026-12-24) a job still being timed (`pending`) isn't announced
+			card = false,
+			-- (Level 12, 2026-12-24) a job still being timed (`pending`) isn't known yet
 			available = not job.pending and (npcs == nil or offered[id] == true),
-			detail = if job.routeSizes
-				then `New calls: {job.routeSizes[1].packages} packages for about ${job.pay}`
-				else `New calls: about ${job.pay} a job`,
-			pay = job.pay,
 		})
 		-- (Milestone 7A) bigger delivery routes at later levels
 		for _, size in job.routeSizes or {} do
@@ -150,12 +146,11 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 					key = `JobRoute:{id}:{size.level}`,
 					kind = "Opportunity",
 					name = `{job.displayName}: {size.packages} packages`,
-					icon = "📦",
 					level = size.level,
 					app = Unlocks.JOB_APP,
 					badge = false,
+					card = false,
 					available = npcs == nil or offered[id] == true,
-					detail = `Bigger routes: about ${size.pay} a route`,
 				})
 			end
 		end
@@ -166,12 +161,11 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 					key = `JobPack:{id}:{size.level}`,
 					kind = "Opportunity",
 					name = `{job.displayName}: {size.dogs} dogs`,
-					icon = "🐕",
 					level = size.level,
 					app = Unlocks.JOB_APP,
 					badge = false,
+					card = false,
 					available = npcs == nil or offered[id] == true,
-					detail = `Bigger walks: about ${size.pay} a walk`,
 				})
 			end
 		end
@@ -289,65 +283,21 @@ function Unlocks.fresh(entries: { Entry }, level: number, known: { [string]: any
 	return out
 end
 
--- The card's lines. (Level 13) A Westbridge level opens dozens of jobs (58 lines at Level 11), so a
--- customer with more than one of them gets one line: how many, and what they pay. A job that several
--- customers call with (Maplewood's), and a customer's only new job, keep their own line.
-function Unlocks.byCustomer(entries: { Entry }, npcs: { [string]: any }): { Entry }
-	local owner: { [string]: string } = {}
-	local shared: { [string]: boolean } = {}
-	for npcId, npc in npcs do
-		for _, jobId in npc.jobs or {} do
-			if owner[jobId] and owner[jobId] ~= npcId then
-				shared[jobId] = true
-			end
-			owner[jobId] = npcId
-		end
-	end
-	local function customerOf(e: Entry): string?
-		local jobId = string.match(e.key, "^Job:(.+)$")
-		return if jobId and not shared[jobId] then owner[jobId] else nil
-	end
-	local theirs: { [string]: { Entry } } = {}
+-- What the card lists: everything but jobs.
+function Unlocks.onCard(entries: { Entry }): { Entry }
+	local out = {}
 	for _, e in entries do
-		local npcId = customerOf(e)
-		if npcId then
-			theirs[npcId] = theirs[npcId] or {}
-			table.insert(theirs[npcId], e)
-		end
-	end
-	local out: { Entry } = {}
-	for _, e in entries do
-		local npcId = customerOf(e)
-		local list = npcId and theirs[npcId]
-		if not npcId or not list or #list < 2 then
+		if e.card ~= false then
 			table.insert(out, e)
-		elseif list[1] == e then -- (where the first of them stood)
-			local low, high = math.huge, 0
-			for _, job in list do
-				low, high = math.min(low, job.pay or 0), math.max(high, job.pay or 0)
-			end
-			local npc = npcs[npcId]
-			local pay = if low == high then `about ${low} each` else `about ${low} to ${high} each`
-			table.insert(out, {
-				key = `Customer:{npcId}`,
-				kind = "Opportunity",
-				name = npc.displayName,
-				icon = e.icon,
-				level = e.level,
-				app = e.app,
-				badge = false,
-				available = true,
-				detail = `{string.match(npc.place, "^[^,]+")}: {#list} new jobs, {pay}`,
-			})
 		end
 	end
 	return out
 end
 
--- The next level that opens something in the game, and its first entry (for "Next: ...").
+-- The next level that opens something the card would list, and its first entry (for "Next: ...").
 function Unlocks.nextAfter(entries: { Entry }, level: number): (number?, Entry?)
 	for _, e in entries do
-		if e.available and e.level > level then
+		if e.available and e.card ~= false and e.level > level then
 			return e.level, e
 		end
 	end

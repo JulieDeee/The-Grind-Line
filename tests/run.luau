@@ -10198,7 +10198,7 @@ test("unlocks: level 2 opens Inventory, level-2 equipment and jobs", function()
 	eq(five["JobPack:GroupDogWalk:5"] ~= nil, true, "3-dog walks at level 5")
 end)
 
-test("unlocks: Grind Line's badge stays for missed calls (job types are card-only)", function()
+test("unlocks: Grind Line's badge stays for missed calls (new jobs give none)", function()
 	local grindLine = 0
 	for _, e in unlockEntries() do
 		if e.app == "GrindLine" and e.kind == "Opportunity" then
@@ -10210,10 +10210,74 @@ test("unlocks: Grind Line's badge stays for missed calls (job types are card-onl
 			eq(e.badge, nil, `{e.key} badges its app`)
 		end
 	end
-	eq(grindLine > 0, true, "job types are still on the card")
+	eq(grindLine > 0, true, "new jobs are still known")
 	local fs = require("@lune/fs")
 	local service = fs.readFile("src/server/Services/UnlockService.luau")
 	eq(service:find("if e.badge ~= false then", 1, true) ~= nil, true, "only badged entries")
+end)
+
+test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to use, buy, wear or join", function()
+	local entries = unlockEntries()
+	local function cardAt(level: number)
+		local now = {}
+		for _, e in entries do
+			if e.available and e.level == level then
+				table.insert(now, e)
+			end
+		end
+		return Unlocks.onCard(now), now
+	end
+	local jobs = 0
+	for _, e in entries do
+		local work = e.key:match("^Job") ~= nil -- Job:, JobRoute:, JobPack:
+		eq(e.card == false, work, `{e.key}: {if work then "off" else "on"} the card`)
+		jobs += if work then 1 else 0
+	end
+	eq(jobs > 100, true, "every job is still known, so it's never announced later")
+	-- every level's own lines, with nothing but jobs left out; no line's name is a job's
+	local jobNames = {}
+	for _, job in Jobs :: any do
+		if type(job) == "table" and job.displayName then
+			jobNames[job.displayName] = true
+		end
+	end
+	for level = 1, 13 do
+		local lines, now = cardAt(level)
+		local shown = keysOf(lines)
+		for _, e in now do
+			eq(shown[e.key] ~= nil, e.key:match("^Job") == nil, `Level {level}: {e.key}`)
+		end
+		local at, following = Unlocks.nextAfter(entries, level)
+		eq(at == nil or (at > level and #cardAt(at) > 0), true, `Level {level}: what's next has a card line`)
+		eq(following == nil or not jobNames[following.name], true, `Level {level}: what's next isn't a job`)
+	end
+	-- the two new levels, as counted for Julie
+	local names = {}
+	for _, e in cardAt(11) do
+		table.insert(names, e.name)
+	end
+	eq(#names, 4, `Level 11: three tools and the club ({table.concat(names, ", ")})`)
+	eq(names[4], "Westbridge Running Club", "the club")
+	eq(#cardAt(12), 0, "Level 12: the short card")
+
+	-- the server: jobs are saved as known, but alone they give no card; one saved with only jobs goes
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/UnlockService.luau")
+	for _, needle in
+		{
+			"local lines = Unlocks.onCard(fresh)",
+			"\t\tfor _, e in fresh do\n\t\t\tun.Known[e.key] = true",
+			"if level > un.Level or #lines > 0 then",
+			"list = Unlocks.onCard(list)",
+			"if #card.entries == 0 and card.to == card.from then\n\t\tshown(player, card.to, card.count)",
+		}
+	do
+		eq(service:find(needle, 1, true) ~= nil, true, needle)
+	end
+	local card = fs.readFile("src/client/Controllers/UnlockController.luau")
+	eq(card:find("OPPORTUNITIES", 1, true), nil, "no heading for jobs")
+	eq(card:find("Nothing new opens", 1, true), nil, "the short card says well done")
+	eq(card:find("Keep working to grow your name.", 1, true) ~= nil, true, "and what to do")
 end)
 
 test("running club: leaving holds until you walk out of the gathering area", function()
@@ -17022,76 +17086,6 @@ test("shopping: the wide kits fit Inventory's small square, and nothing else mov
 		eq((Items.get(id) :: any).preview[1], lead, `{id}: the squeegee leads its picture`)
 		eq(looks:find(`{lead} = \{ base = "Squeegee"`, 1, true) ~= nil, true, `{lead}: a squeegee`)
 	end
-end)
-
--- (Level 13) The level-up card, one line a customer ---------------------------------------------------
-test("level-up card: a customer's new jobs share a line, and Maplewood's levels are as they were", function()
-	local entries = Unlocks.build({ jobs = Jobs, npcs = NPCs, items = Items.LIST, isItemTierActive = Items.tierOpen })
-	local function at(level: number)
-		local now = {}
-		for _, e in entries do
-			if e.level == level and e.available then
-				table.insert(now, e)
-			end
-		end
-		return now, Unlocks.byCustomer(now, NPCs)
-	end
-	for level = 1, 10 do
-		local now, lines = at(level)
-		eq(#lines, #now, `Level {level}: as many lines`)
-		for i, e in now do
-			eq(lines[i], e, `Level {level}: the same line {i}`)
-		end
-	end
-	-- every new job is on a line of its own or counted on its customer's, never both and never lost
-	for _, level in { 11, 12 } do
-		local now, lines = at(level)
-		eq(#lines <= 20, true, `Level {level}: {#lines} lines for {#now}`)
-		local counted, seen = 0, {}
-		for _, line in lines do
-			eq(seen[line.key], nil, `{line.key}: once`)
-			seen[line.key] = true
-			eq(line.available and line.level == level, true, line.key)
-			local npcId = line.key:match("^Customer:(.+)$")
-			if npcId then
-				local n = tonumber((line.detail :: string):match(": (%d+) new jobs, about %$%d+")) :: number
-				eq(n >= 2, true, `{line.key}: more than one`)
-				eq(line.name, NPCs[npcId].displayName, line.key)
-				eq((line.detail :: string):find(",", 1, true) ~= nil and (line.detail :: string):find("Commerce Park", 1, true) == nil, true, "the business, without its street")
-				counted += n
-			else
-				counted += 1
-			end
-		end
-		eq(counted, #now, `Level {level}: every one of them`)
-	end
-	-- the pay: one figure when they're all the same, else the lowest and the highest
-	local npcs = {
-		Chen = { displayName = "Mrs. Chen", place = "Star Laundry, Commerce Park", jobs = { "A", "B", "Both" } },
-		Hayes = { displayName = "Mr. Hayes", place = "Junction", jobs = { "C", "D", "Both", "Alone" } },
-		Dawson = { displayName = "Mr. Dawson", place = "Travel Center", jobs = { "Only" } },
-	}
-	local function job(id: string, pay: number)
-		return { key = `Job:{id}`, kind = "Opportunity", name = id, icon = "📞", level = 13, app = "GrindLine", available = true, pay = pay }
-	end
-	local list = { job("A", 280), job("Both", 90), job("C", 155), job("B", 190), job("D", 155), job("Only", 70) }
-	local lines = Unlocks.byCustomer(list :: any, npcs)
-	local words = {}
-	for _, line in lines do
-		table.insert(words, `{line.name}={line.detail or ""}`)
-	end
-	eq(
-		table.concat(words, "|"),
-		"Mrs. Chen=Star Laundry: 2 new jobs, about $190 to $280 each|Both=|Mr. Hayes=Junction: 2 new jobs, about $155 each|Only=",
-		"in the order their first jobs stood; a shared job and an only one as before"
-	)
-	eq(#Unlocks.byCustomer({}, npcs), 0, "nothing new")
-	-- both cards use it, and what's saved as seen is still each job
-	local fs = require("@lune/fs")
-	local card = fs.readFile("src/client/Controllers/UnlockController.luau")
-	eq(select(2, card:gsub("local lines = Unlocks%.byCustomer%(card%.entries, NPCs%)", "")), 2, "the usual card and the milestone's")
-	eq(card:find("for _, e in card.entries do", 1, true), nil, "no list left out")
-	eq(fs.readFile("src/server/Services/UnlockService.luau"):find("byCustomer", 1, true), nil, "the server saves the jobs themselves")
 end)
 
 -- The phone's app contract and the Grind Line call history (P12.2 step 1; Level 11 fix 4) -------

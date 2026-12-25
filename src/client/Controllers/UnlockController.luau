@@ -1,9 +1,10 @@
 --!strict
 -- Level unlocks on this player's screen (the server's UnlockService decides what and when):
---   * the level-up card: the new level and everything it opens, by kind (apps, vehicles,
---     equipment, opportunities). Equipment and vehicles show their price, a short benefit, and
---     whether the player can afford them now. Each line's Open button goes straight to its phone
---     app. With nothing new, it says what the next level opens.
+--   * the level-up card: the new level and what it opens, by kind (apps, vehicles, equipment,
+--     furniture, clothing, clubs and events). Never jobs (Julie, 2026-12-25). Equipment and
+--     vehicles show their price, a short benefit, and whether the player can afford them now. Each
+--     line's Open button goes straight to its phone app. It ends with what the next level opens;
+--     with nothing to list, it's a short card.
 --   * it never comes during a job or an event (the server holds it), and it waits for the job's or
 --     the run's reward card to go first;
 --   * the phone's badges for apps with new things (PhoneController), cleared when the app is
@@ -23,7 +24,6 @@ local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
-local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -47,7 +47,7 @@ local SECTIONS: { { kind: string, title: string } } = {
 	{ kind = "Equipment", title = "EQUIPMENT" },
 	{ kind = "Home", title = "FOR YOUR HOME" },
 	{ kind = "Clothing", title = "AT THREADS" },
-	{ kind = "Opportunity", title = "NEW OPPORTUNITIES" },
+	{ kind = "Opportunity", title = "CLUBS AND EVENTS" },
 }
 
 type Card = {
@@ -697,10 +697,9 @@ local function renderMilestone(card: Card)
 	end
 
 	-- anything else this level opened (the usual lines)
-	local lines = Unlocks.byCustomer(card.entries, NPCs)
 	for _, section in SECTIONS do
 		local first = true
-		for _, e in lines do
+		for _, e in card.entries do
 			if e.kind ~= section.kind or e.kind == "Milestone" or e.key == `App:{m.app}` then
 				continue
 			end
@@ -834,10 +833,9 @@ local function render(card: Card)
 	})
 	local order = 0
 	local inner = width - 24
-	local lines = Unlocks.byCustomer(card.entries, NPCs)
 	for _, section in SECTIONS do
 		local first = true
-		for _, e in lines do
+		for _, e in card.entries do
 			if e.kind ~= section.kind then
 				continue
 			end
@@ -858,21 +856,33 @@ local function render(card: Card)
 			row(scroll, order, e, inner)
 		end
 	end
-	if #card.entries == 0 or card.nextLevel then
+	local empty = #card.entries == 0
+	if empty then
 		order += 1
-		local nextText = if card.nextLevel and card.nextName
-			then `Next: Level {card.nextLevel} opens {card.nextName}.`
-			else "Keep working to grow your name."
 		text({
+			Name = "WellDone",
 			LayoutOrder = order,
-			Size = UDim2.fromScale(1, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			Text = if #card.entries == 0 then `Nothing new opens at this level. {nextText}` else nextText,
-			TextSize = 14,
-			TextColor3 = C.Muted,
+			Size = UDim2.new(1, 0, 0, 28),
+			Text = "Well done!",
+			Font = F.Heavy,
+			TextSize = 20,
+			TextXAlignment = Enum.TextXAlignment.Center,
 			Parent = scroll,
 		})
 	end
+	text({
+		Name = "Next",
+		LayoutOrder = order + 1,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = if card.nextLevel and card.nextName
+			then `Next: Level {card.nextLevel} opens {card.nextName}.`
+			else "Keep working to grow your name.",
+		TextSize = if empty then 16 else 14,
+		TextColor3 = if empty then C.OffWhite else C.Muted,
+		TextXAlignment = if empty then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
+		Parent = scroll,
+	})
 
 	-- the footer
 	local footer = make("Frame", {

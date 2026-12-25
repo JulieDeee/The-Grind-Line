@@ -4,11 +4,11 @@
 --
 --   * Every second each player's level is compared with what they've been told (saved in
 --     data.Unlocks). Anything open and in the game that they haven't been told about goes on a
---     card, and its phone app gets a badge until the app is opened (not new job types: Grind
---     Line's badge is kept for missed calls).
---   * A level-up with nothing new still gets a card (the level, and what the next one opens).
+--     card, and its phone app gets a badge until the app is opened. New jobs are only saved as
+--     known: no card line (Julie, 2026-12-25) and no badge (Grind Line's is for missed calls).
+--   * A level-up with nothing to list still gets a card (the level, and what comes next).
 --   * Content that comes to the game later (an app's screen, a vehicle going on sale) is announced
---     the same way to players already past its level, as "New in Maplewood".
+--     the same way to players already past its level, as "New for you". New jobs alone give no card.
 --   * The card waits while the player is on a job or in a community event, and is kept in the
 --     save until the player has seen it, so it shows once: never again after respawning,
 --     rejoining or on another server.
@@ -117,18 +117,23 @@ local function check(player: Player)
 	if #fresh == 0 and level <= u.Level then
 		return
 	end
+	local lines = Unlocks.onCard(fresh)
 	PlayerDataService.update(player, function(d: any)
 		local un = d.Unlocks
-		local pending = un.Pending or { From = un.Level, To = level, Keys = {} }
-		pending.To = math.max(pending.To, level)
 		for _, e in fresh do
 			un.Known[e.key] = true
 			if e.badge ~= false then
 				un.Unseen[e.key] = e.app
 			end
-			table.insert(pending.Keys, e.key)
 		end
-		un.Pending = pending
+		if level > un.Level or #lines > 0 then
+			local pending = un.Pending or { From = un.Level, To = level, Keys = {} }
+			pending.To = math.max(pending.To, level)
+			for _, e in lines do
+				table.insert(pending.Keys, e.key)
+			end
+			un.Pending = pending
+		end
 		un.Level = math.max(un.Level, level)
 	end)
 	if #fresh > 0 then
@@ -153,6 +158,7 @@ local function cardFor(player: Player, pending: any)
 	if nextLevel and nextLevel > Levels.MAX_LEVEL then
 		nextLevel, nextEntry = nil, nil -- (Level 12) work waiting for a level that isn't open yet
 	end
+	list = Unlocks.onCard(list) -- (a card saved before 2026-12-25 may still hold jobs)
 	local milestoneId = Unlocks.milestoneOf(list)
 	local milestone = if milestoneId then ProfessionalService.cardFor(player, milestoneId) else nil
 	return {
@@ -164,6 +170,17 @@ local function cardFor(player: Player, pending: any)
 		nextName = nextEntry and nextEntry.name,
 		milestone = milestone,
 	}
+end
+
+-- The player saw the card: it's done (unless more came in since it was sent).
+local function shown(player: Player, to: unknown, count: unknown)
+	PlayerDataService.update(player, function(d: any)
+		local pending = d.Unlocks.Pending
+		if pending and pending.To == to and #pending.Keys == count then
+			d.Unlocks.Pending = nil
+		end
+	end)
+	sent[player] = nil -- (7.5) a later card that happens to match it still goes out
 end
 
 -- Sends the waiting card when the player is free, once per session (the save keeps it until seen).
@@ -179,23 +196,16 @@ local function deliver(player: Player)
 	end
 	sent[player] = signature
 	local card = cardFor(player, pending)
+	if #card.entries == 0 and card.to == card.from then
+		shown(player, card.to, card.count) -- only jobs were on it: nothing to show
+		return
+	end
 	if card.milestone then
 		-- its rewards first, so the card lists only what the player really has
 		ProfessionalService.award(player)
 		card = cardFor(player, pending)
 	end
 	Net.event("UnlockUpdate"):FireClient(player, "Card", card)
-end
-
--- The player saw the card: it's done (unless more came in since it was sent).
-local function shown(player: Player, to: unknown, count: unknown)
-	PlayerDataService.update(player, function(d: any)
-		local pending = d.Unlocks.Pending
-		if pending and pending.To == to and #pending.Keys == count then
-			d.Unlocks.Pending = nil
-		end
-	end)
-	sent[player] = nil -- (7.5) a later card that happens to match it still goes out
 end
 
 -- The player opened an app: its new things have been seen.
