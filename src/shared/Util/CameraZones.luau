@@ -10,7 +10,6 @@ local CameraZones = {}
 CameraZones.TAG = "CameraZone"
 CameraZones.MAX_ZOOM = 5 -- studs, where a zone doesn't say
 CameraZones.OUTSET = 1 -- studs past its edge before a zone lets go, so its edge never flickers
-CameraZones.NEAR = 150 -- studs: farther than this from every zone, nothing is worked out
 
 local EASE = 0.12 -- seconds: how quickly the distance closes in on where it's going
 local DONE = 0.05 -- studs: near enough
@@ -24,16 +23,12 @@ function CameraZones.within(point: Vector3, size: Vector3, inside: boolean): boo
 		and math.abs(point.Z) <= size.Z / 2 + grow
 end
 
--- The distance the player has chosen, from what's on screen. With the space behind the camera clear
--- it's the distance seen; with something behind it (the camera has been pushed in) the last one known
--- stands, unless this one is farther.
-function CameraZones.chosen(before: number, seen: number, clear: boolean): number
-	return if clear then seen else math.max(before, seen)
-end
-
--- The same inside a zone, whose own limit holds the camera in: only closer than the limit is a choice.
-function CameraZones.chosenInside(before: number, seen: number, clear: boolean, limit: number): number
-	return if clear and seen < limit - 0.5 then seen else before
+-- The distance the player has chosen. Roblox doesn't say what it is, and what's on screen is often
+-- less: a wall pushes the camera in, and on the move it comes in before it gets there. But never more,
+-- so it's the farthest seen since the player last zoomed in by hand (`fresh`: they just have, and the
+-- camera has settled).
+function CameraZones.chosen(before: number, seen: number, fresh: boolean): number
+	return if fresh then seen else math.max(before, seen)
 end
 
 -- One step of the way from one distance to another, and whether it's there.

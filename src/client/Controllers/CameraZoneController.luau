@@ -12,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local CameraZones = require(ReplicatedStorage.Shared.Util.CameraZones)
@@ -19,12 +20,13 @@ local CameraZones = require(ReplicatedStorage.Shared.Util.CameraZones)
 local CameraZoneController = {}
 
 local CHECK = 0.1 -- seconds between checks of where the player is
-local BEHIND = 2 -- studs looked at behind the camera, for something it was pushed in by
+local SETTLE = 0.6 -- seconds the camera takes to get where the player's zoom sends it
 
 local player = Players.LocalPlayer
 
 local current: BasePart? = nil -- the zone the player is in
 local chosen = 0 -- the distance the player has chosen (0: not known yet)
+local settled: number? = nil -- when the camera will be where the player's own zooming in sends it
 local moving: RBXScriptConnection? = nil
 
 local function stopMoving()
@@ -47,18 +49,10 @@ local function seen(camera: Camera): number
 	return (camera.CFrame.Position - camera.Focus.Position).Magnitude
 end
 
--- Nothing solid just behind the camera: it's as far out as the player put it.
-local function clearBehind(camera: Camera): boolean
-	local from, at = camera.Focus.Position, camera.CFrame.Position
-	local away = at - from
-	if away.Magnitude < 0.5 then
-		return true
-	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = if player.Character then { player.Character } else {}
-	params.RespectCanCollide = true
-	return Workspace:Raycast(from, away + away.Unit * BEHIND, params) == nil
+-- The player zoomed in by hand, or the camera is just back from somewhere else (a car, a cutscene):
+-- once it has settled, that's their distance.
+local function zoomedIn()
+	settled = os.clock() + SETTLE
 end
 
 local function limitOf(zone: BasePart): number
@@ -107,23 +101,21 @@ local function leave(camera: Camera)
 	end)
 end
 
--- The zone the point is in (the one it's in already, while it is), and whether any is near.
-local function zoneAt(point: Vector3): (BasePart?, boolean)
-	local near = false
+-- The zone the point is in (the one it's in already, while it is).
+local function zoneAt(point: Vector3): BasePart?
 	if current and current.Parent then
 		if CameraZones.within(current.CFrame:PointToObjectSpace(point), current.Size, true) then
-			return current, true
+			return current
 		end
 	end
 	for _, zone in CollectionService:GetTagged(CameraZones.TAG) do
 		if zone:IsA("BasePart") and zone:IsDescendantOf(Workspace) then
-			near = near or (zone.Position - point).Magnitude <= CameraZones.NEAR
 			if CameraZones.within(zone.CFrame:PointToObjectSpace(point), zone.Size, false) then
-				return zone, true
+				return zone
 			end
 		end
 	end
-	return nil, near
+	return nil
 end
 
 local function check()
@@ -135,29 +127,49 @@ local function check()
 			current = nil
 			release()
 		end
+		zoomedIn()
 		return
 	end
-	local zone, near = zoneAt(root.Position)
-	if zone then
-		if current ~= zone then
-			local from = current
-			current = zone
-			if from == nil and chosen == 0 then
-				chosen = seen(camera)
-			end
-			enter(zone, camera, from)
-		elseif not moving then
-			chosen = CameraZones.chosenInside(chosen, seen(camera), clearBehind(camera), limitOf(zone))
-		end
-	elseif current then
+	if settled == nil then
+		chosen = CameraZones.chosen(chosen, seen(camera), false)
+	elseif os.clock() >= settled then
+		settled = nil
+		chosen = CameraZones.chosen(chosen, seen(camera), true)
+	end
+	local zone = zoneAt(root.Position)
+	if zone and current ~= zone then
+		local from = current
+		current = zone
+		enter(zone, camera, from)
+	elseif not zone and current then
 		current = nil
 		leave(camera)
-	elseif near and not moving then
-		chosen = CameraZones.chosen(chosen, seen(camera), clearBehind(camera))
 	end
 end
 
 function CameraZoneController.Start()
+	UserInputService.PointerAction:Connect(
+		function(wheel: number, _pan: Vector2, pinch: number, processed: boolean)
+			if not processed and (wheel > 0 or pinch > 0) then
+				zoomedIn()
+			end
+		end
+	)
+	UserInputService.TouchPinch:Connect(
+		function(_touches, _scale, velocity: number, _state, processed: boolean)
+			if not processed and velocity > 0 then
+				zoomedIn()
+			end
+		end
+	)
+	-- (I zooms in while it's held, so again as it's let go; R3 goes round the controller's distances)
+	local function pressed(input: InputObject, processed: boolean)
+		if not processed and (input.KeyCode == Enum.KeyCode.I or input.KeyCode == Enum.KeyCode.ButtonR3) then
+			zoomedIn()
+		end
+	end
+	UserInputService.InputBegan:Connect(pressed)
+	UserInputService.InputEnded:Connect(pressed)
 	while true do
 		task.wait(CHECK)
 		check()

@@ -22229,16 +22229,17 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	eq(CameraZones.within(at(4.5, 0, 0), size, true), true, "still in")
 	eq(CameraZones.within(at(5.1, 0, 0), size, true), false, "out")
 	eq(CameraZones.within(at(0, 7.1, 0), size, true), false, "a floor up")
-	-- the player's own distance: a wall that pushes the camera in is not a choice
-	local chosen = CameraZones.chosen(0, 20, true)
+	-- the player's own distance: a wall that pushes the camera in is not a choice, nor is the zone
+	local chosen = CameraZones.chosen(0, 20, false)
 	eq(chosen, 20, "out in the open")
 	chosen = CameraZones.chosen(chosen, 6, false)
 	eq(chosen, 20, "pushed in by a wall in the hall")
-	chosen = CameraZones.chosenInside(chosen, 5, true, 5)
+	chosen = CameraZones.chosen(chosen, 5, false)
 	eq(chosen, 20, "held by the zone")
-	eq(CameraZones.chosenInside(chosen, 2, true, 5), 2, "closer still, by the player's own hand, is kept")
-	eq(CameraZones.chosenInside(chosen, 2, false, 5), 20, "but not by a wall")
-	eq(CameraZones.chosen(chosen, 9, true), 9, "zoomed in by hand in an open room")
+	eq(CameraZones.chosen(chosen, 30, false), 30, "zoomed out by hand")
+	chosen = CameraZones.chosen(chosen, 9, true)
+	eq(chosen, 9, "zoomed in by hand")
+	eq(CameraZones.chosen(chosen, 4, false), 9, "and a wall again")
 	-- the way in and back: smooth, and there within half a second to a second at any frame rate
 	for _, fps in { 20, 60 } do
 		for _, way in { { 20, 5 }, { 5, 20 }, { 128, 5 } } do
