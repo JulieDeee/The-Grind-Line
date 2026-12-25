@@ -27,7 +27,7 @@ local CONTROLLER_ORDER = {
 	"HomeTestEntry", -- TEMPORARY (2026-12-20): the owner-only test entry to the shut homes; Grind Line Test only; on the pre-launch removal list
 	"InteriorController", -- (Interior Design, 2026-12-21) inside a home: its blinds raised and room lights on, on your screen only
 	"CameraZoneController", -- (2026-12-25) a closer camera on the few marked stairs where it jumps
-	"HeadroomController", -- (2026-12-25) heads stay under low ceilings: no jumping by itself there, and lower jumps
+	"HeadroomController", -- (2026-12-25) heads stay under low ceilings: a jump is only as high as the room
 	"DevPanelController",
 }
 

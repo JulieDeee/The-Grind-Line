@@ -2660,12 +2660,11 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	eq(ds:find(quiet, 1, true) ~= nil, true, "no prompt while it's held, and nobody's stopped by it")
 	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
 	eq(ds:find("\n\t\t\tslab.CanCollide = solid\n", 1, true) ~= nil, true, "and solid again")
-	local cz = fs.readFile("src/client/Controllers/CameraZoneController.luau")
-	eq(select(2, cz:gsub("getsUp%(false, zone%)", "")), 1, "none inside")
-	eq(select(2, cz:gsub("getsUp%(true%)", "")), 2, "as before on every way out")
+	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil\n", 1, true) ~= nil, true, "none inside, as before outside")
 	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
 	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
-	eq(cz:find('zone == nil or zone:GetAttribute("NoClimbing") ~= true', 1, true) ~= nil, true, "climbing")
+	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
 	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
 	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
 		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
@@ -23757,6 +23756,47 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	end
 	local fs = require("@lune/fs")
 	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
+end)
+test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
+	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
+	-- are trying to clean"; measured the same day: 1.1 to 1.2 studs through a 10-stud ceiling)
+	local Headroom = require("../src/shared/Util/Headroom")
+	local G, NORMAL, HEAD = 196.2, 50, 5.4
+	eq(Headroom.jump(NORMAL, HEAD, nil, G), NORMAL, "outside: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, 16, G), NORMAL, "under a tall ceiling: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, HEAD, G), 0, "no room: no jump")
+	eq(Headroom.jump(NORMAL, HEAD + 1, HEAD, G), 0, "nor when the head is through already")
+	eq(Headroom.jump(0, HEAD, 10, G), 0, "at the wheel there's none, and it stays so")
+	local last = 0
+	for ceiling = 6, 16 do
+		local power = Headroom.jump(NORMAL, HEAD, ceiling, G)
+		eq(power >= last and power <= NORMAL, true, `a {ceiling}-stud ceiling: {power}`)
+		last = power
+	end
+	-- jumped frame by frame, the way the controller does it, the head never reaches the ceiling
+	for _, fps in { 11, 20, 30, 60 } do
+		for _, ceiling in { 7, 8.8, 10, 12.5 } do
+			local dt = 1 / fps
+			local head, speed, top = HEAD, Headroom.jump(NORMAL, HEAD, ceiling, G) * 1.2, HEAD
+			for _ = 1, fps do
+				speed = Headroom.rise(speed, head, ceiling, dt)
+				head += speed * dt
+				speed -= G * dt
+				top = math.max(top, head)
+				if head <= HEAD then
+					break
+				end
+			end
+			eq(top <= ceiling - Headroom.CLEAR + 1e-6, true, `{fps} frames a second under {ceiling}: {top}`)
+			eq(ceiling < 8.8 or top - HEAD > 1.5, true, `and it's still a jump ({fps}, {ceiling}): {top - HEAD}`)
+		end
+	end
+	eq(Headroom.rise(-30, HEAD, 10, 1 / 60), -30, "falling is left alone")
+	eq(Headroom.rise(30, HEAD, nil, 1 / 60), 30, "and the open air")
+	local hc = require("@lune/fs").readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("if normal > 0 then", 1, true) ~= nil, true, "never gives a rider or a driver a jump")
+	eq(hc:find("params.RespectCanCollide = true", 1, true) ~= nil, true, "unseen ceilings count too")
+	eq(require("@lune/fs").readFile("src/client/init.client.luau"):find('"HeadroomController"', 1, true) ~= nil, true, "started")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

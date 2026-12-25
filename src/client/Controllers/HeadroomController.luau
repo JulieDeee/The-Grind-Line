@@ -1,17 +1,16 @@
 --!strict
 -- HeadroomController (2026-12-25; Julie, of the truck stop's restrooms: "i kept getting stuck in
 -- ceiling", and of Maplewood's house cleaning: "your head gets stuck in the ceiling when you are trying
--- to clean"). Under a low ceiling, anywhere in the game:
---   * a phone's player doesn't jump by themself at what they walk into (a sofa, a toilet): Roblox's own
---     help on a touch screen, which is what lifted them while they cleaned;
---   * a jump they do make is only as high as the room (Util/Headroom), so the head stays under it.
---     On a slow phone the game carries a jump on for longer, so in the air it's slowed under the ceiling.
--- Outside and in tall rooms everything is as before. The ceiling is looked for over the player and a
--- step ahead, so no room needs anything marked in it. It's all on this player's own screen, for their
--- own character; nothing goes to the server.
+-- to clean"). Under a low ceiling, anywhere in the game, a jump is only as high as the room
+-- (Util/Headroom), so the head stays under it. On a slow phone the game carries a jump on for longer, so
+-- in the air it's slowed under the ceiling. Outside and in tall rooms everything is as before.
+-- The ceiling is looked for over the player and a step ahead, so no room needs anything marked in it.
+-- It's all on this player's own screen, for their own character; nothing goes to the server.
 --
--- Where a camera zone says NoClimbing (the restrooms, all on one floor), nobody climbs up onto a
--- toilet or a sink by walking at it either. In every camera zone there's no jumping by itself.
+-- On a touch screen Roblox jumps for the player at what they walk into. In a home that stays: it's the
+-- way over the furniture (in Maplewood Apts 2B a piece of trash lies behind a gap too narrow to walk
+-- through). In a camera zone (the restrooms, the narrow stairs) it's off, and where the zone says
+-- NoClimbing (the restrooms, all on one floor) nobody climbs up onto a toilet or a sink by walking at it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -81,8 +80,7 @@ local function check(dt: number)
 		end
 	end
 	local zone = CameraZoneController.zone()
-	local feet = at.Y - root.Size.Y / 2 - humanoid.HipHeight
-	local jumps = player.AutoJumpEnabled and zone == nil and not Headroom.low(feet, ceiling)
+	local jumps = player.AutoJumpEnabled and zone == nil
 	if humanoid.AutoJumpEnabled ~= jumps then
 		humanoid.AutoJumpEnabled = jumps
 	end
