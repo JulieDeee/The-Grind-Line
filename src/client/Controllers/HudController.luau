@@ -129,7 +129,7 @@ end
 -- wider than measured.
 local function barText(text: string, size: number, heavy: boolean): number
 	local font = if heavy then Theme.Fonts.Heavy else Theme.Fonts.Bold
-	return math.ceil(TextService:GetTextSize(text, size, font, Vector2.new(math.huge, math.huge)).X * 1.05)
+	return math.ceil(TextService:GetTextSize(text, size, font, Vector2.new(math.huge, math.huge)).X * 1.02)
 end
 
 -- The bar itself, inside the job card: the card's only part while it's folded. `draw` puts the words
