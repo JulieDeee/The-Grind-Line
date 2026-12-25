@@ -192,6 +192,51 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 13) The four Level 12 businesses' lots, each the last step of its inside job: the stalls and
+	-- the paving behind, never the aisle.
+	StarEastLotCleanup = {
+		{
+			name = "Star Laundry east lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -234, x1 = -218, z0 = -550, z1 = -456, y = 0.2 },
+			},
+		},
+	},
+	BrightwaterLotCleanup = {
+		{
+			name = "Brightwater Linen east lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -234, x1 = -218, z0 = -656, z1 = -556, y = 0.2 }, -- the stalls
+				{ x0 = -344, x1 = -256, z0 = -634, z1 = -630, y = 0.8 }, -- the rear walk
+				{ x0 = -330, x1 = -316, z0 = -640, z1 = -634, y = 0.8 }, -- the bin pad
+			},
+		},
+	},
+	LakesideYardCleanup = {
+		{
+			name = "Lakeside Event Rentals staff yard and east lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -284, x1 = -240, z0 = -676, z1 = -656, y = 0.2 }, -- the staff yard
+				{ x0 = -234, x1 = -218, z0 = -749, z1 = -656, y = 0.2 }, -- the stalls
+			},
+		},
+	},
+	SpoonLotCleanup = {
+		{
+			name = "The Copper Spoon west lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -556, z0 = -749, z1 = -656, y = 0.2 },
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 -- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),

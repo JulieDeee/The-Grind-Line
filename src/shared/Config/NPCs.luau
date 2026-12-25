@@ -986,6 +986,8 @@ local NPCs: { [string]: NPCDef } = {
 			"CateringDrop",
 			"EventServing", -- (Level 12, Julie 2026-12-21)
 			"CopperSpoonSweep", -- (Level 12's inside jobs, 2026-12-24)
+			"CopperSpoonInside", -- (Level 13)
+			"CopperSpoonGrounds",
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1013,6 +1015,13 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			CopperSpoonSweep = {
 				"The kitchen floor is covered in flour and peelings, and the windows are steamed and streaky.",
+			},
+			-- (Level 13)
+			CopperSpoonInside = {
+				"We have a full book tonight. The kitchen floor, the windows and the west lot all have to shine.",
+			},
+			CopperSpoonGrounds = {
+				"Guests dine outside today, and the terrace is under leaves. The van court needs a good wash too.",
 			},
 		},
 	},
@@ -1100,6 +1109,9 @@ local NPCs: { [string]: NPCDef } = {
 			"GarmentCollection", -- (moves to Level 13 with Level 12's new jobs, Config/Calls MOVED_UP)
 			"StarLaundrySweep", -- (Level 12's inside jobs, 2026-12-24)
 			"WillowYardOne", -- (Julie, 2026-12-24: "Yes, use them") Mrs. Chen's own home
+			"StarLaundryInside", -- (Level 13)
+			"StarLaundryGrounds",
+			"WillowYardDriveOne",
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1130,6 +1142,16 @@ local NPCs: { [string]: NPCDef } = {
 			WillowYardOne = {
 				"This one is at my own home. The front lawn has grown out, and the flower beds are full of weeds.",
 			},
+			-- (Level 13)
+			StarLaundryInside = {
+				"Lint all over the plant floor, cloudy windows, and litter in the east lot. Please see to all three.",
+			},
+			StarLaundryGrounds = {
+				"The front lawn needs mowing, and the dock apron is streaked with grease from the trucks.",
+			},
+			WillowYardDriveOne = {
+				"My own home needs you again. The lawn, the flower beds, and the driveway, which is quite stained.",
+			},
 		},
 	},
 	Vasquez = { -- (was Ms. Sullivan until 2026-12-19: one of Julie's existing characters)
@@ -1147,6 +1169,9 @@ local NPCs: { [string]: NPCDef } = {
 			"LinenDelivery", -- (moves to Level 13 with Level 12's new jobs, Config/Calls MOVED_UP)
 			"BrightwaterSweep", -- (Level 12's inside jobs, 2026-12-24)
 			"WillowYardTwo", -- (Julie, 2026-12-24: "Yes, use them") Ms. Vasquez's own home
+			"BrightwaterInside", -- (Level 13)
+			"BrightwaterGrounds",
+			"WillowYardDriveTwo",
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1178,6 +1203,16 @@ local NPCs: { [string]: NPCDef } = {
 			WillowYardTwo = {
 				"I'm never home long enough to look after my yard! The lawn needs mowing, and the front beds need new flowers.",
 			},
+			-- (Level 13)
+			BrightwaterInside = {
+				"The rack aisles are full of lint, the windows are filmy, and there's litter from the east lot round to the back!",
+			},
+			BrightwaterGrounds = {
+				"The front plaza is covered in leaves, and the dock apron is black from the vans!",
+			},
+			WillowYardDriveTwo = {
+				"My yard has got away from me again! The lawn, the front beds and the driveway all need you.",
+			},
 		},
 	},
 	Parker = {
@@ -1194,6 +1229,8 @@ local NPCs: { [string]: NPCDef } = {
 			"EventSetup",
 			"EventTearDown", -- (Level 12, Julie's decision 6)
 			"LakesideSweep", -- (Level 12's inside jobs, 2026-12-24)
+			"LakesideInside", -- (Level 13)
+			"LakesideGrounds",
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1220,6 +1257,13 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			LakesideSweep = {
 				"We're loading for a big party, and the warehouse floor and the showroom windows are a mess!",
+			},
+			-- (Level 13)
+			LakesideInside = {
+				"Three parties went out today! The warehouse, the showroom windows and the yard all need tidying up.",
+			},
+			LakesideGrounds = {
+				"Brides are coming to see the tents! The lawns need mowing, and the dock apron needs a wash.",
 			},
 		},
 	},
@@ -1313,6 +1357,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallSweep",
 			"TownHallForecourtLeaves",
 			"TownHallPorticoWash", -- (Wave A, checkpoint 2; its front windows, decision 8)
+			"TownHallInside", -- (Level 13)
+			"TownHallGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1344,6 +1390,13 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Wave A, checkpoint 2)
 			TownHallPorticoWash = {
 				"The portico, the ramp and the forecourt bricks are grimy, and the front windows are streaked. There's a ceremony soon.",
+			},
+			-- (Level 13)
+			TownHallInside = {
+				"The council meets today. The lobby, the municipal hall and the records room all need a sweep.",
+			},
+			TownHallGrounds = {
+				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico and the front windows washed.",
 			},
 		},
 	},

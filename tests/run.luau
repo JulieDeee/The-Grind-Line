@@ -1309,6 +1309,10 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		HarvestInside = 13, ProduceInside = 13, JunctionInside = 13, SawyerInside = 13,
 		TravelCenterInside = 13, SpaInside = 13, HarvestGrounds = 13, ProduceGrounds = 13,
 		JunctionGrounds = 13, SawyerGrounds = 13, TravelCenterGrounds = 13,
+		-- the four Level 12 businesses', Town Hall's and the two homes'
+		StarLaundryInside = 13, BrightwaterInside = 13, LakesideInside = 13, CopperSpoonInside = 13,
+		StarLaundryGrounds = 13, BrightwaterGrounds = 13, LakesideGrounds = 13, CopperSpoonGrounds = 13,
+		TownHallInside = 13, TownHallGrounds = 13, WillowYardDriveOne = 13, WillowYardDriveTwo = 13,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1328,7 +1332,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 19, "Level 12's eight new jobs and Level 13's first 11; every other one is measured and priced")
+	eq(nPending, 31, "Level 12's eight new jobs and Level 13's first 23; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -18287,7 +18291,8 @@ do
 end
 
 -- (Level 13, docs/gameplay/LEVEL_13_PLAN.md) The six Level 11 businesses' one inside job and one
--- outside job each: who calls, what it takes the place of, and the places on its round after its own.
+-- outside job each, the four Level 12 businesses' and Town Hall's, and the two homes': who calls, what
+-- it takes the place of, and the places on its round after its own.
 local THIRTEEN = {
 	HarvestInside = {
 		npc = "Becker",
@@ -18360,8 +18365,55 @@ local THIRTEEN = {
 		older = { "ForecourtWash", "TruckParkingCleanupA" },
 		round = { "TruckParkingCleanupA" },
 	},
+	StarLaundryInside = {
+		npc = "Chen",
+		family = "Inside",
+		older = { "StarLaundrySweep" },
+		round = { "StarLaundryWindows", "StarEastLotCleanup" },
+	},
+	BrightwaterInside = {
+		npc = "Vasquez",
+		family = "Inside",
+		older = { "BrightwaterSweep" },
+		round = { "BrightwaterWindows", "BrightwaterLotCleanup" },
+	},
+	LakesideInside = {
+		npc = "Parker",
+		family = "Inside",
+		older = { "LakesideSweep" },
+		round = { "LakesideWindows", "LakesideYardCleanup" },
+	},
+	CopperSpoonInside = {
+		npc = "Moretti",
+		family = "Inside",
+		older = { "CopperSpoonSweep" },
+		round = { "CopperSpoonWindows", "SpoonLotCleanup" },
+	},
+	TownHallInside = { npc = "Bennett", family = "Sweeping", older = { "TownHallSweep" }, round = {} },
+	StarLaundryGrounds = { npc = "Chen", family = "Outside", older = {}, round = { "StarApronWash" } },
+	BrightwaterGrounds = { npc = "Vasquez", family = "Outside", older = {}, round = { "LinenApronWash" } },
+	LakesideGrounds = { npc = "Parker", family = "Outside", older = {}, round = { "LakesideApronWash" } },
+	CopperSpoonGrounds = { npc = "Moretti", family = "Outside", older = {}, round = { "SpoonCourtWash" } },
+	TownHallGrounds = {
+		npc = "Bennett",
+		family = "Outside",
+		older = { "TownHallForecourtLeaves", "TownHallPorticoWash" },
+		round = { "TownHallPorticoWash", "TownHallWindows" },
+	},
+	WillowYardDriveOne = {
+		npc = "Chen",
+		family = "Garden",
+		older = { "WillowYardOne" },
+		round = { "WillowBedsOne", "WillowDriveOne" },
+	},
+	WillowYardDriveTwo = {
+		npc = "Vasquez",
+		family = "Garden",
+		older = { "WillowYardTwo" },
+		round = { "WillowBedsTwo", "WillowDriveTwo" },
+	},
 }
-test("Level 13's first 11: off, priced by the framework, each in place of its older jobs", function()
+test("Level 13's first 23: off, priced by the framework, each in place of its older jobs", function()
 	local function r5(x: number): number
 		return math.floor(x / 5 + 0.5) * 5
 	end
@@ -18390,7 +18442,8 @@ test("Level 13's first 11: off, priced by the framework, each in place of its ol
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
 		eq(job.minSeconds < s, true, `{jobId}: its minimum is under its time`)
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
-		eq(job.xp, r5(70 * (s + 25) / 60 * 1.1), `{jobId}: XP by the framework, one factor`)
+		local factor = if #job.steps > 1 then 1.1 else 1 -- (Town Hall's sweep is one step)
+		eq(job.xp, r5(70 * (s + 25) / 60 * factor), `{jobId}: XP by the framework`)
 		local main = 0
 		for skill, amount in job.skills do
 			main += if skill == "CustomerService" then 0 else amount
@@ -18406,8 +18459,8 @@ test("Level 13's first 11: off, priced by the framework, each in place of its ol
 			eq(Calls.outgrown(Jobs[older], {}, Jobs), false, `{older}: rings until then`)
 		end
 	end
-	eq(n, 11, "11 jobs")
-	eq(replaced, 26, "in place of 26 older ones")
+	eq(n, 23, "23 jobs")
+	eq(replaced, 35, "in place of 35 older ones")
 	for id, job in Jobs do
 		local by = job.outgrownBy
 		if by and THIRTEEN[by] then
@@ -18418,8 +18471,14 @@ test("Level 13's first 11: off, priced by the framework, each in place of its ol
 	eq(Calls.splitFor(13) and Calls.splitFor(13).share, 0.85, "85% of calls from Westbridge")
 	eq(Calls.splitFor(12) and Calls.splitFor(12).share, 0.7, "70% before it")
 end)
-test("Level 13's first 11: their older jobs' own places, all held, closed one at a time", function()
+test("Level 13's first 23: their older jobs' own places, all held, closed one at a time", function()
+	local WorkSites = require("../src/shared/Config/WorkSites")
 	local BASE = {
+		Mower = "GroundsMowing",
+		Rake = "GroundsGardening",
+		Trowel = "GroundsGardening",
+		WateringCan = "GroundsGardening",
+		Hands = "GroundsGardening",
 		Blower = "LeafBlowing",
 		Broom = "FloorSweeping",
 		Washer = "WindowCleaning",
@@ -18429,6 +18488,12 @@ test("Level 13's first 11: their older jobs' own places, all held, closed one at
 	}
 	-- a job's or place's work area at an address, as JobService finds it by its kind
 	local function ground(id: string, kind: string, address: string): string?
+		-- a lawn, or a customer's home with its beds and its driveway (Config/WorkSites)
+		for _, entry in WorkSites.LIST do
+			if entry.address == address and (entry.jobId == id or entry.beds == id or entry.drive == id) then
+				return entry.property or entry.home or address
+			end
+		end
 		if kind == "FloorSweeping" then
 			local place, own = Floors.placeFor(id, address)
 			return if own then Floors.jobProperty(id, address, place :: any) else place and Floors.property(address)
@@ -18473,7 +18538,9 @@ test("Level 13's first 11: their older jobs' own places, all held, closed one at
 			end
 			if step.sameSpotsAs then
 				local same = job.steps[step.sameSpotsAs]
-				eq(step.sameSpotsAs < i and same.from == step.from and same.tool == "Washer", true, `{jobId} step {i}: dries what was washed`)
+				eq(step.sameSpotsAs < i and same.from == step.from, true, `{jobId} step {i}: at an earlier step's spots`)
+				-- (the squeegee dries what was washed; the watering can waters what was planted)
+				eq(step.tool ~= "Squeegee" or same.tool == "Washer", true, `{jobId} step {i}: washed first`)
 			end
 			-- its steps are copies, never an older job's own
 			for _, older in want.older do
@@ -18504,6 +18571,36 @@ test("Level 13's first 11: their older jobs' own places, all held, closed one at
 				eq(kept, true, `{jobId}: {older}'s ground still closes while it's worked`)
 			end
 		end
+	end
+	-- Commerce Park's west side: each wash is inside its closed box, 3 in; The Copper Spoon's service
+	-- yard is behind the kitchen, on foot only
+	for _, place in { "HarvestApronWash", "StarApronWash", "LinenApronWash", "LakesideApronWash", "SpoonCourtWash" } do
+		local closed = WorkBarriers.BY_JOB[place].boxes[1]
+		for i, a in Leaves.WASH_BY_JOB[place].areas do
+			if place == "SpoonCourtWash" and i == 2 then
+				eq(a.x + a.w / 2 <= closed.x0 - 3, true, "the service yard: clear of the court")
+				continue
+			end
+			eq(a.x - a.w / 2 >= closed.x0 + 3 and a.x + a.w / 2 <= closed.x1 - 3, true, `{place} {i}: 3 in, east and west`)
+			eq(a.z - a.d / 2 >= closed.z0 + 3 and a.z + a.d / 2 <= closed.z1 - 3, true, `{place} {i}: 3 in, north and south`)
+		end
+	end
+	-- the four lots' litter keeps to its stalls and the paving behind, off the Loop
+	for _, place in { "StarEastLotCleanup", "BrightwaterLotCleanup", "LakesideYardCleanup", "SpoonLotCleanup" } do
+		for _, a in Grounds.BY_JOB[place][1].areas do
+			eq(a.x1 <= -218 and a.x0 >= -572, true, `{place}: between the two lots' aisles`)
+		end
+	end
+	-- the records room joins the older sweep's own two rooms
+	local hall, whole = Floors.BY_JOB.TownHallSweep, Floors.BY_JOB.TownHallInside
+	eq(#whole.areas, #hall.areas + 1, "Town Hall: one more room")
+	for i, a in hall.areas do
+		local b = whole.areas[i]
+		eq(a.x0 == b.x0 and a.x1 == b.x1 and a.z0 == b.z0 and a.z1 == b.z1, true, `Town Hall's room {i}: as before`)
+	end
+	for i, k in hall.keepOut do
+		local b = whole.keepOut[i]
+		eq(k.x0 == b.x0 and k.x1 == b.x1 and k.z0 == b.z0 and k.z1 == b.z1, true, `Town Hall's counter {i}: still kept out`)
 	end
 	-- the two halves put together, no more: the wash, and the closed box
 	for whole, halves in
@@ -18545,6 +18642,8 @@ test("Level 13's first 11: their older jobs' own places, all held, closed one at
 			"area, key = WorkBarriers.forJob(step.from)", -- closeArea
 			"local elsewhere = site ~= nil and job.step > 1 and site ~= stepSite(job, 1)", -- the guide
 			"if washerDue(player, job) then",
+			"sites[id] = sites[id]", -- a home is one site, whichever of its yard jobs is done
+			"placeAt(entry.drive, paving)", -- its driveway and front walk
 		}
 	do
 		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
@@ -18761,12 +18860,9 @@ test("Level 13's closed areas: off the roads, clear of every stop and each other
 		return a.x0 < b.x1 and b.x0 < a.x1 and a.z0 < b.z1 and b.z0 < a.z1
 	end
 	local all: { { name: string, box: any } } = {}
-	local areas = table.clone(WorkBarriers.LEVEL_13)
-	for name in areas do
-		eq(WorkBarriers.BY_JOB[name], nil, `{name}: not a job's yet`)
-	end
-	areas.HarvestApronWash = WorkBarriers.BY_JOB.HarvestApronWash -- (HarvestGrounds' since)
-	for name, area in areas do
+	-- each under its step's place (Gameplay: the businesses' outside jobs)
+	for _, name in { "HarvestApronWash", "StarApronWash", "LinenApronWash", "LakesideApronWash", "SpoonCourtWash" } do
+		local area = WorkBarriers.BY_JOB[name]
 		for _, b in area.boxes do
 			eq(WorkArea.boxOk(b), true, `{name}: a sound box`)
 			eq(b.y, 0.2, `{name}: the road's height`)

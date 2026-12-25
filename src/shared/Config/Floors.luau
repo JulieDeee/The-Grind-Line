@@ -115,6 +115,7 @@ Floors.BY_JOB = {
 	-- room, the office (its garment rail takes deliveries, Config/Groceries) and the staff room
 	-- aren't in it.
 	StarLaundrySweep = {
+		ground = "Star Laundry plant floor", -- (Level 13) StarLaundryInside's too: never both at once
 		y = 0.8,
 		areas = {
 			{ x0 = -300.5, x1 = -269.3, z0 = -500, z1 = -479.5 }, -- folding and packing
@@ -135,6 +136,7 @@ Floors.BY_JOB = {
 	-- the framework's 70). The soiled room, the lanes themselves, the dock levellers, the forklift bay
 	-- and the pack tables aren't in it.
 	BrightwaterSweep = {
+		ground = "Brightwater Linen hall floor", -- (Level 13) BrightwaterInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -309, x1 = -282, z0 = -624.6, z1 = -612.4 }, -- the south aisle
@@ -150,6 +152,7 @@ Floors.BY_JOB = {
 	-- The dock levellers, the van ramp, the wash bay, tent care, the repairs and the forklift bay
 	-- aren't in it.
 	LakesideSweep = {
+		ground = "Lakeside Event Rentals warehouse floor", -- (Level 13) LakesideInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -330, x1 = -317, z0 = -727, z1 = -687 }, -- the main aisle, between the racks
@@ -161,6 +164,7 @@ Floors.BY_JOB = {
 	-- walk-in cooler and freezer, receiving (its deliveries' boxes, Config/Groceries), the dining
 	-- rooms, the pastry kitchen and the plating line aren't in it.
 	CopperSpoonSweep = {
+		ground = "The Copper Spoon kitchen floor", -- (Level 13) CopperSpoonInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -507.6, x1 = -489, z0 = -715.9, z1 = -696.2 }, -- the kitchen's prep side
@@ -281,6 +285,25 @@ Floors.BY_JOB = {
 			{ x0 = -124, x1 = -102, z0 = -505, z1 = -493.2 }, -- behind the municipal counter
 			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 }, -- its ServicePoint
 		},
+		ground = "Westbridge Town Hall ground floor", -- (Level 13) TownHallInside's too
+	},
+	-- (Level 13) the whole ground floor: the lobby and the municipal hall, as above, and the records
+	-- room west of the lobby (TownHall.luau: x -184..-161.5, its shelves along both long walls)
+	TownHallInside = {
+		y = 2.65,
+		areas = {
+			{ x0 = -160, x1 = -125, z0 = -505, z1 = -471 },
+			{ x0 = -125, x1 = -101, z0 = -505, z1 = -471 },
+			{ x0 = -183, x1 = -162, z0 = -502.5, z1 = -473.5 }, -- the records room
+		},
+		keepOut = {
+			{ x0 = -149, x1 = -136, z0 = -486, z1 = -482.2 },
+			{ x0 = -147.5, x1 = -137.5, z0 = -479.8, z1 = -476.5 },
+			{ x0 = -124, x1 = -102, z0 = -505, z1 = -493.2 },
+			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 },
+			{ x0 = -176.5, x1 = -167.5, z0 = -491, z1 = -483.5 }, -- the records desk and its ServicePoint
+		},
+		ground = "Westbridge Town Hall ground floor",
 	},
 	-- (Wave A, checkpoint 2) Westbridge Produce ② with ③: the staging strip the racked aisles
 	-- (ProduceRackSweep) leave, west of the dock lanes, and the order-pickup hall. The dock lanes
@@ -338,6 +361,10 @@ for jobId, older in
 		SawyerInside = "SawyerStoreSweep",
 		TravelCenterInside = "TruckStopCleaning",
 		SpaInside = "SpaBaySweep",
+		StarLaundryInside = "StarLaundrySweep",
+		BrightwaterInside = "BrightwaterSweep",
+		LakesideInside = "LakesideSweep",
+		CopperSpoonInside = "CopperSpoonSweep",
 	}
 do
 	Floors.BY_JOB[jobId] = Floors.BY_JOB[older]

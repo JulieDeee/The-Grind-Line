@@ -151,6 +151,9 @@ local GARDEN_JOBS = {
 	-- (Level 12) the two homes' beds
 	"WillowYardOne",
 	"WillowYardTwo",
+	-- (Level 13)
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
 }
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
@@ -162,6 +165,11 @@ local MOW_JOBS = {
 	-- (Level 12) the two homes' front lawns
 	"WillowYardOne",
 	"WillowYardTwo",
+	-- (Level 13)
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
+	"StarLaundryGrounds",
+	"LakesideGrounds",
 }
 local CAR_JOBS = {
 	"CarWash",
@@ -195,6 +203,11 @@ local WINDOW_JOBS = {
 	"JunctionInside",
 	"TravelCenterInside",
 	"SpaInside",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallGrounds",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -213,6 +226,9 @@ local BLOWER_JOBS = {
 	"ProduceGrounds",
 	"JunctionGrounds",
 	"SawyerGrounds",
+	"BrightwaterGrounds",
+	"CopperSpoonGrounds",
+	"TownHallGrounds",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -240,6 +256,13 @@ local WASHER_JOBS = {
 	"JunctionGrounds",
 	"SawyerGrounds",
 	"TravelCenterGrounds",
+	"StarLaundryGrounds",
+	"BrightwaterGrounds",
+	"LakesideGrounds",
+	"CopperSpoonGrounds",
+	"TownHallGrounds",
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -268,6 +291,11 @@ local BROOM_JOBS = {
 	"SawyerInside",
 	"TravelCenterInside",
 	"SpaInside",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallInside",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -294,6 +322,10 @@ local TRASH_JOBS = {
 	"TravelCenterInside",
 	"SpaInside",
 	"TravelCenterGrounds",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
 	"HouseCleaning",
 	"HomeCleaning",
 }

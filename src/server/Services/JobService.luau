@@ -1316,32 +1316,47 @@ local function addYardSite(entry: WorkSites.Site, home: string)
 		return
 	end
 	local property = entry.property or home
+	-- (Level 13) one site for the home, whichever of its yard jobs is done there
 	local id = `{home}:Gardening`
-	sites[id] = {
-		id = id,
-		jobType = entry.jobId,
-		address = entry.address,
-		property = property,
-		parts = { lawn },
-		target = Vector3.zero,
-		home = home,
-		lot = lot,
-		back = -beds[1].CFrame.LookVector, -- (its front faces the street, however the house is turned)
-	}
-	siteByAddress[`{entry.address}|{entry.jobId}`] = id
-	if entry.beds then
-		local bedsId = `{home}:{entry.beds}`
-		sites[bedsId] = {
-			id = bedsId,
-			jobType = entry.beds,
+	sites[id] = sites[id]
+		or {
+			id = id,
+			jobType = entry.jobId,
 			address = entry.address,
 			property = property,
-			parts = beds,
+			parts = { lawn },
+			target = Vector3.zero,
+			home = home,
+			lot = lot,
+			back = -beds[1].CFrame.LookVector, -- (its front faces the street, however the house is turned)
+		}
+	siteByAddress[`{entry.address}|{entry.jobId}`] = id
+	local function placeAt(place: string?, parts: { BasePart })
+		if not place then
+			return
+		end
+		local placeId = `{home}:{place}`
+		sites[placeId] = {
+			id = placeId,
+			jobType = place,
+			address = entry.address,
+			property = property,
+			parts = parts,
 			target = Vector3.zero,
 			home = home,
 		}
-		siteByAddress[`{entry.address}|{entry.beds}`] = bedsId
+		siteByAddress[`{entry.address}|{place}`] = placeId
 	end
+	placeAt(entry.beds, beds)
+	-- (Level 13) the driveway and the front walk, as Maplewood's washes take them (addWashSites)
+	local paving: { BasePart } = {}
+	for _, name in { "Driveway", "FrontWalk" } do
+		local part = lot:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			table.insert(paving, part)
+		end
+	end
+	placeAt(entry.drive, paving)
 end
 
 local function addWorkSites(markers: Folder)
