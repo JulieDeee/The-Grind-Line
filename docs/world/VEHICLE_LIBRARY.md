@@ -1384,6 +1384,25 @@ uses today's cars (`ReplicatedStorage.Vehicles`). After Levels 11 and 12, and af
 proposal: their front bumpers and grilles are cleaned up, the red SUV first, and new close-ups go to
 Julie.
 
+**The clean fronts (2026-12-25, made on disk; Julie sees close-ups from Studio before any use):**
+- **What was wrong:** the generator put the whole bumper, grille and lamps in a few blurred pixels of the
+  body's picture. The paint mask goes by colour, so it painted the grille's bars and the badge, and left a
+  ragged grey line along every black edge. The separate headlight pieces had jagged edges of their own.
+- **The fix:** the front is cut out of the body as one piece, `<Kind>Front`, with a sharp picture of its own:
+  grille bars, a plain badge (nobody's logo), headlights, side vents, lower intake and trim. Its lumps are
+  smoothed. It takes the old lamps' place, so each car keeps 10 parts and about 5 draw calls.
+- **The rest of the body:** the paint now reaches every dark edge, with no grey line. The white strip over the
+  SUV's windscreen, which never took the paint, is dark glass.
+- **Not changed:** the shape, size, wheels, windows, collision boxes and measurements; the rear lamps, which are
+  still a little rough close up.
+- **Triangles:** the SUV 11,234 and the sedan 10,862 (11,414 and 11,192 before).
+- **The headlights are now drawn on the front,** not separate pieces. Lights that switch on, if these cars are
+  ever driven, need small pieces added over them.
+- **How:** `tools/vehicle-assets/car-fronts/make.ps1` (no Studio needed) writes `<Kind>Meshes.glb`,
+  `Mask<Kind>Front.png`, `Mask<Kind>Body2.png` and `SUVGlass2.png` in `assets/vehicles`, and draws both cars to
+  look at. All are uploaded (2026-12-25; the ids are in `VK.CAR_FRONTS`). Next, in a Studio turn:
+  `VK.carFronts` for each car, the close-ups, and `VK.saveCars`.
+
 **Placing today's cars: by their pivot, never by `GetBoundingBox`.** The pivot is on the ground between
 the wheels, but the invisible `Root` reaches 0.5 below it, so a car put down by its box floats by 0.5.
 (Found 2026-12-24: the cars parked at Motor Row's businesses and four of Commerce Park's vans stand

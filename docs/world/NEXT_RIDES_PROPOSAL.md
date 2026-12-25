@@ -1,12 +1,13 @@
 # The next rides: a faster bike, a row boat and a moped
 
-Transportation & Logistics, 2026-12-24. **A proposal on paper: nothing is built.** Julie approved
-the Road Bike at Level 13 for $2,000 the same day; its speed and its look are still hers to approve. She also chose the row boats (section 2). The moped
-has a level only, and can wait.
+Transportation & Logistics, 2026-12-24. **Decided since:** the Road Bike is B, the club
+road bike, at 29 studs a second, $2,000 from Level 13 (Julie, 2026-12-24 and 25). Its model is made on disk; it stays
+hidden until Julie approves pictures of the real model. The row boats are chosen too (section 2). The moped has a
+level only, and can wait.
 
 | Ride | Opens | Recommended | Top speed |
 |---|---|---|---|
-| Road Bike, the faster bike | Level 13, $2,000 (Julie, 2026-12-24) | B, the club road bike | 31 studs a second |
+| Road Bike, the faster bike | Level 13, $2,000 (Julie, 2026-12-24) | **Chosen:** B, the club road bike (Julie, 2026-12-25) | 29 studs a second (Julie, 2026-12-25) |
 | Row boat | Level 15 (Julie, 2026-12-24) | **Chosen:** A for the first 10 finished rows, then B (Julie, 2026-12-24) | 9 |
 | Moped | Level 20 (Julie, 2026-12-24) | A, the classic step-through | 36 |
 
@@ -19,12 +20,22 @@ real model before it goes on sale.
 
 ## 1. The Road Bike
 
-**Speed: 31**, about a fifth faster than the Cruiser. That is enough to feel, and it leaves room for the moped.
+**Julie's choice (2026-12-25): "B, the club bike"**, and "lets do the speed at 29" (31 was proposed). That is about a
+ninth faster than the Cruiser's 26. The speed is one number, `ROAD_BIKE_SPEED` in `Config/Vehicles`, and the item's own
+line has to say the same.
+
+**The model (2026-12-25, on disk):** drop bars, white fork and rear stays, silver rims, the shop's name on both
+sides, a lamp and a reflector. It comes in the library's seven paints, blue first. The wheels and the cranks turn. The
+basket stands on a small front rack that is only there when the basket is; the panniers go over the back wheel. About
+9,000 triangles with the basket's rack. `tools/vehicle-assets/road-bike/make.ps1` makes it, and `VK.roadBike` puts it
+together in Studio.
+
+**The three candidates Julie saw:**
 
 | | Candidate | For | Against |
 |---|---|---|---|
 | A | The black and orange bike in Spoke & Pedal's window | the model exists | one solid piece: no paint choice, and its wheels can't turn |
-| **B** | **The club road bike** (recommended) | clearly an upgrade; the library's paints; suits the Cycling Club later | a new model |
+| **B** | **The club road bike** (chosen) | clearly an upgrade; the library's paints; suits the Cycling Club later | a new model |
 | C | The fast town bike | the easiest fit for the basket | looks much like the Cruiser |
 
 **Deliveries.** The basket and panniers move to it, with the same four packages. Its owner keeps every delivery job.
@@ -134,7 +145,8 @@ Before each goes on sale: a ride across both districts on Julie's phone, a slow 
 
 ## 6. What Julie decides
 
-**Now:** which Road Bike (A, B or C), and its speed, 31.
+**The Road Bike:** its look and its speed are decided. Still to come: her approval of pictures of the real model, and
+how a player picks one of the seven paints.
 
 **Later:** which moped (A, B or C), and whether it needs the short course first.
 
