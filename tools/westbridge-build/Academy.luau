@@ -780,6 +780,8 @@ function AC.shell()
 	onFace(en, FE, "Leaf", ENTRY[1] + 0.3, mid - 1.0, FLOOR, 9.45, -0.5, -0.45, LEAF)
 	onFace(en, FE, "Leaf", mid + 1.0, ENTRY[2] - 0.3, FLOOR, 9.45, -0.55, -0.5, LEAF)
 	onFace(en, FE, "Mat", ENTRY[1] - 0.5, ENTRY[2] + 0.5, FLOOR, FLOOR + 0.04, -4, 0, { color = rgb(48, 50, 52), finish = { material = Enum.Material.Fabric }, collide = false })
+	-- (Level 13) the jobs' way in: the guide leads to the main entrance before the floor inside
+	WB.workEntrance(en, V(B.x1 - 0.5, FLOOR, mid), V(1, 0, 0), "T&L Academy", "main entrance")
 	-- the canopy: a deep graphite slab over the covered walk, green fascia, the name, a light
 	local cy = 13.4
 	onFace(en, FE, "Canopy", -866, -844, cy, cy + 0.8, 0, CWALK.x1 - B.x1 + 1, GRAPHITED)
