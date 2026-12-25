@@ -3161,6 +3161,7 @@ addSteps("TownHallGrounds", "TownHallPorticoWash", "TownHallPorticoWash", "Wash 
 while #Jobs.TownHallGrounds.steps > 2 do
 	table.remove(Jobs.TownHallGrounds.steps)
 end
+Jobs.TownHallGrounds.steps[2].coverage = 0.6 -- (the older wash's 0.45: about 80 s, no more than it pays for)
 
 -- J5. The two homes: Level 12's yard job, then the driveway and the front walk washed (Julie,
 -- 2026-12-24: "yes use that plan for levels 13 to 15"). The paving is the lot's own (Config/WorkSites
