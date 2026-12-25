@@ -16,8 +16,18 @@ Development asked for it 2026-12-24.
 - **The order:** office A is built and furnished first, and **Julie sees pictures of it before
   office B is built**. Office B is office A's mirror image, so its furniture is the same.
 
-Everything comes from the asset library or the home catalog except **one new piece, an office
-copier**.
+Everything comes from the asset library or the home catalog except **six new pieces: an office
+copier and five kinds of shelf stock**.
+
+**Updated 2026-12-25:** Julie looked at pictures of office A, and Executive Development asked for
+changes. World's builder has them on disk (main 2570412), and they are folded in here:
+
+- real stock on the shelves;
+- the desk clocks moved clear of the screens;
+- four framed prints;
+- the copy room's door hung at its far side.
+
+Section 8 lists them.
 
 ## 1. The walking room, checked
 
@@ -133,12 +143,14 @@ Office B has the same numbers in its own terms, so its facings mirror on their o
 | | Plant | 13–15 × 30.8–33 | | HousePlant |
 | Restrooms | Two stalls on the side wall, the accessible one toward the lot side (v 40.1–45.4), the second toward the door (36.8–40.1) | 31–36 × 36.8–45.4 (the second restroom: 45.2–50.2) | toilets against the wall, facing +u (the second restroom −u); 6.4 high | Travel Center's stalls (partitions, fronts, doors, rail), 5 deep here; SawyerToilet ×2, GrabBar, paper holders |
 | | Vanity, mirror, hand dryer | 37.5–40.5 × 30.8–32.8 (the second: 40.7–43.7) | the user −v, to the mirror on the corridor wall | SawyerVanity; Travel Center's mirror and dryer |
+| Corridor | Print | on the restrooms' wall between their doors, 38.1–42.6, its bottom 4.4 up | −v | UrbanLivingSkylinePrint |
 | Break room | Kitchenette | 50.6–53.2 × 33–45.4: the fridge under its 33 end, the sink at 37.6–40, the microwave and brewer toward the 45 end | +u; 3.3 high, wall cabinets above at 6.2–8.6 | the Academy's counter; CateringMiniFridge, TradeFaucet, CateringMicrowave, TCCoffeeBrewer |
 | | Table for eight | top 57.2–65.2 × 39.4–42.4; spot 57.2–65.2 × 36.4–45.4 | 2.5 high | BreakroomTable's design, 8 long (three bases) |
 | | 8 chairs | v 38.4 and 43.4, at u 58.2, 60.2, 62.2, 64.2 | to the table | EventBanquetChair |
 | | Plant | 50.6–53.2 × 30.8–33, at the counter's end | | HousePlant |
 | | Notice board | the corridor wall, 61.6–65.4, 4.5–7.5 high | +v | TP.whiteboard |
-| Cleaning store | Shelving | 15.4–22.8 × 42.4–43.6, under the landing | +v; 5.4 high | Collision & Recovery's shelving |
+| | Print | the corridor wall over the plant, 52.1–55.1, its bottom 4.6 up, clear of the plant's 4.5 | +v | NaturalRetreatBotanicalPrint |
+| Cleaning store | Shelving, stocked four to a shelf with a few gaps: floor-cleaner jugs low, toilet-roll packs, spray cleaners at hand | 15.4–22.8 × 42.4–43.6, under the landing | +v; 5.4 high | Collision & Recovery's shelving; **NEW** stock (section 4) |
 | | Gameplay's cart, its place | 27.6–30.6 × 30.8–34.8, in the corner by the corridor wall: 9.7 to 11.9 clear above it (World's 9 or more) | | Gameplay's |
 | | Mop sink and bucket | 27.2–30.6 × 34.8–36.8, beside the cart on the restroom wall | 1.6 high, 8.7 to 9.7 clear above it | Copper Spoon's mop sink and bucket |
 
@@ -146,11 +158,13 @@ Office B has the same numbers in its own terms, so its facings mirror on their o
 
 | Room | Piece | Where (u0–u1 × v0–v1) | Faces, high | Library piece |
 |---|---|---|---|---|
-| Offices 1–4 (c = 9.05, 26.35, 43.65, 60.95) | Desk facing the door | top c−2.5–c+2.5 × 7.6–10.4; spot × 4.6–13.4 | 3.0 high | Enterprise Center's desk, DeskComputer, UrbanLivingTableClock |
+| Offices 1–4 (c = 9.05, 26.35, 43.65, 60.95) | Desk facing the door | top c−2.5–c+2.5 × 7.6–10.4; spot × 4.6–13.4 | 3.0 high | Enterprise Center's desk, DeskComputer |
+| | Desk clock | on the desk's front corner, at c + 1.9, v 8.3, clear of the screen. In office A that's the sitter's left; office B's mirror puts it at the right | turned to the sitter | UrbanLivingTableClock |
 | | 3 chairs | the sitter at c, v 6.2; two visitors at c ± 1.5, v 11.8 | +v; −v | CateringConferenceChair |
 | | Bookshelf on the partition | 15.9–17.5, 17.9–19.5, 35.2–36.8, 52.5–54.1 × 14.4–18.8 | into the office; 8.6 high | UrbanLivingBookshelf |
 | | Armchair in the corner by the door, away from the glass | 12.3–17.5, 29.6–34.8, 46.9–52.1, 52.5–57.7 × 18.8–24 | turned to the room | UrbanLivingArmchair |
 | | Print | the corridor wall over the armchair | −v | UrbanLivingSkylinePrint |
+| Upper corridor | Print | on the offices' wall between offices 2 and 3, 33.5–36.5, its bottom 3.9 up | +v | NaturalRetreatBotanicalPrint |
 | Upper hall | Two armchairs and a side table by the stair's glass | chairs 9.8–15 × 32.2–37.4 and 40–45.2; table 12.4–15 × 37.4–40 | −u, looking out over the walk | UrbanLivingArmchair ×2, UrbanLivingSideTable (its lamp unlit) |
 | Meeting room | Table for ten | top 38.5–48.5 × 38.1–42.1; spot 35.5–51.5 × 35.1–45.1 | 3.0 high | Enterprise Center's meeting table (oak top on two dark bases) |
 | | 10 chairs | v 37.0 and 43.2, at u 39.5 to 47.5 every 2 | to the table | CateringConferenceChair |
@@ -158,39 +172,72 @@ Office B has the same numbers in its own terms, so its facings mirror on their o
 | | Screen | the stair's wall, 37–43, 3.6–8.6 high | +u | the builders' wall screen (dark glass, lettering) |
 | | Whiteboard | the partition, 37–43, 4–8 high | −u | TP.whiteboard |
 | | Plant | 31–33 × 30.8–32.8 | | HousePlant |
+| | Print | the corridor wall over the table's middle, 41.5–45.5, its bottom 3.6 up | +v | ModernComfortAbstractPrint |
 | Copy and supply | Copier in the inside corner | 57.4–60.4 × 30.8–33.8; its user's 3 to v 36.8 | +v; about 4 high | **NEW** (section 4) |
-| | Shelving on the partition | 57.4–59.4 × 36.8–44.2 | +u; 7 high | TCStockShelving |
+| | Shelving on the partition, stocked four to a shelf with a few gaps: copy paper reams, ring binders, archive boxes on top | 57.4–59.4 × 36.8–44.2 | +u; 7 high | TCStockShelving; **NEW** stock (section 4), with Props' DocumentBox as the archive boxes |
 | | The upstairs cart's place | 63.4–65.4 × 38–42 | | Gameplay's |
-| | World's roof hatch and its fixed ladder | 66.5–69.4 × 30.8–33.8 | | World's |
+| | World's roof hatch and its fixed ladder | 66.5–69.4 × 30.8–33.8. The room's door now hangs at u 65.5 and stands open beside the hatch. The hatch's front is still reached: there's 4.0 between the open door and the end wall | | World's |
 
 **In each building:**
 
 - 47 chairs: 39 CateringConferenceChair and 8 EventBanquetChair;
 - 21 DeskComputer;
 - 3 HousePlant, 4 SawyerToilet and 2 SawyerVanity;
-- 20 Urban Living pieces (bookshelves, armchairs, a side table, a rug, prints and desk clocks);
+- 24 home catalog pieces:
+  - 21 Urban Living (bookshelves, armchairs, a side table, a rug, five prints and desk clocks);
+  - two Natural Retreat botanical prints;
+  - a Modern Comfort abstract print;
+- 32 pieces of shelf stock:
+  - 18 in the copy room: 6 reams, 5 binders and 7 archive boxes (Props' DocumentBox);
+  - 14 in the store: 3 jug sets, 7 roll packs and 4 spray sets;
 - the copier.
 
-## 4. What's new: one office copier
+## 4. What's new: an office copier and five kinds of shelf stock
 
 | Piece | Size | Triangles | Texture | Copies |
 |---|---|---|---|---|
 | Office copier: a floor-standing copier in light grey with a dark grey control panel and touch screen, a stack of paper drawers and an output tray | 3.0 wide × 4.0 high × 2.6 deep | at most 2,500 (the standard's limit for a small piece is 4,000) | 512 | 2, one in each office's copy room, the same mesh |
+| Copy paper reams (`OfficeReamStack`): a stack of wrapped reams | about 1.2 wide, under 1 high, for 1.3-high shelves | at most 1,000 | 512 at most | 6 a building |
+| Ring binders (`OfficeBinderRow`): a row of binders standing on end | the same | at most 1,000 | 512 at most | 5 a building |
+| Spray cleaners (`CleaningSprayBottles`): a few trigger spray bottles | the same | at most 1,000 | 512 at most | 4 a building |
+| Toilet-roll packs (`CleaningRollPack`): a wrapped pack of rolls | the same | at most 1,000 | 512 at most | 7 a building |
+| Floor-cleaner jugs (`CleaningJugs`): jugs with handles | the same | at most 1,000 | 512 at most | 3 a building |
 
-- **How it's made:** with Studio's AI generator, as every home piece is, in a claimed Studio turn
-  after Level 12 is saved. Julie sees a sample picture first, with the first office's pictures.
-- **Why it's new:** nothing in the library is a copier. Sawyer's printer is a small desk printer
-  built from parts.
+- **How they're made:** with Studio's AI generator, as every home piece is, in a claimed Studio
+  turn.
+  - **The copier:** after Level 12 is saved.
+  - **The stock:** World generates the five kinds in its next Studio turn, to these limits.
+  - **Pictures first:** Julie sees a sample picture of the copier and one of the stock first, with
+    the first office's pictures.
+- **How the stock stands:** World's builder places it (2570412).
+  - Each kind is one mesh, which every copy shares.
+  - Each piece is scaled down, never up, to fit its slot, with its front 0.15 behind the shelf's
+    edge.
+  - Stock doesn't collide.
+  - A kind that isn't generated yet stands as a plain carton, so a shelf never shows a gap that
+    isn't meant.
+- **The archive boxes aren't new.** They are Props' `DocumentBox`, the box players carry for Town
+  Hall.
+- **Why they're new:**
+  - nothing in the library is a copier: Sawyer's printer is a small desk printer built from parts;
+  - shelves stocked with plain coloured boxes read as blocks. Every prop must look real.
 
 ## 5. Triangles and parts
 
 - **Shared meshes:** every reused piece is a mesh already in the place. A repeated piece is the same
   mesh: the 39 chairs are one mesh, drawn in batches, as the performance guide found for planting.
-- **Urban Living pieces:** each is 4,000 triangles or fewer, by the interior standard's limit. The
-  20 in a building come to at most 80,000.
+- **Home catalog pieces:** each is 4,000 triangles or fewer, by the interior standard's limit. The
+  24 in a building come to at most 96,000; the prints and clocks have far fewer.
+- **Shelf stock:** the five new kinds have at most 1,000 triangles each. The 25 of them in a
+  building come to at most 25,000, and the copy room's 11, seen together, to at most 11,000. The
+  7 archive boxes add DocumentBox's own count.
 - **The library's chairs, plants and fittings:** their counts aren't written anywhere. The builder's
-  first Studio turn reads each of the 16 different meshes once (the library's 9, the Urban Living 6
-  and the copier). Then it measures the furnished
+  first Studio turn reads each of the 24 different meshes once:
+  - the library's 10 (with Props' DocumentBox);
+  - the home catalog's 8;
+  - the copier and the five kinds of stock.
+
+  Then it measures the furnished
   office A from fixed views, as the performance guide measures every Westbridge building, before
   Julie's pictures.
 - **Built from parts:** about 250 parts a building. A block is 12 triangles, so about 3,000
@@ -199,14 +246,15 @@ Office B has the same numbers in its own terms, so its facings mirror on their o
   - the stalls, the shelving and the computers.
 - **Collisions:**
   - chairs are walk-through ("soft");
-  - computers, clocks, prints and other small pieces don't collide;
+  - computers, clocks, prints, shelf stock and other small pieces don't collide;
   - desks, counters, tables, stalls, shelving and the bigger pieces do.
 - **The rule that decides** is the interior standard's: a view inside the office must read no more
   than the busiest outdoor view World measures beside it. If it reads more, the furniture is cut
   down, never the shell, the town or the trees' shadows. The first cuts would be:
   - the visitors' chairs;
   - the desk clocks and prints;
-  - half the open office's computers.
+  - half the open office's computers;
+  - fewer pieces of stock on each shelf.
 
 ## 6. For World's builder
 
@@ -214,7 +262,7 @@ Office B has the same numbers in its own terms, so its facings mirror on their o
   Office B uses the same numbers in its own terms.
 - **The data:** the script's `GF` and `UF` lists hold every piece, and `CHAIRS` holds every chair
   with its facing.
-- **The Urban Living pieces:**
+- **The home catalog pieces** (Urban Living, and the Natural Retreat and Modern Comfort prints):
   - they are home catalog meshes (`Props.luau`'s `furniture(...)` entries);
   - players' homes load them on demand;
   - in the offices they stand as ordinary map pieces made from the same mesh and texture ids;
@@ -235,3 +283,18 @@ World drew its furniture only to show the walking room. Where this plan moves a 
 | Offices' cabinet | a cabinet 6 long on the partition | an Urban Living bookshelf 4.4 long, touching the armchair's place | a real piece, and no narrow strip between them |
 | Upper hall's seats | low seats by the stair's glass | two armchairs and a side table | as drawn, with real pieces |
 | Copy room shelving | 38–45.4 | 36.8–44.2, from the copier's user space | no 1.2 gap behind the copier |
+
+## 8. After Julie's look at office A (2026-12-25)
+
+Executive Development asked for these after Julie saw office A's pictures. World's builder has them
+on disk (main 2570412), and office B gets the same. Nothing else moved, and every check still passes
+on both floors.
+
+| Change | Where | Interior Design's note |
+|---|---|---|
+| Real stock on the shelves | the copy room's and the store's shelving | four to a shelf with a few gaps; the five new kinds to section 4's limits; Julie sees a sample first |
+| The desk clocks | each upper office's desk: from the back corner to the front corner, at c + 1.9, v 8.3 | at the back corner it stood against the screen's side |
+| Four framed prints | the ground corridor, the break room, the meeting room and the upper corridor | all from the home catalog, flat on solid walls, none on glass. The break room's sits with its bottom at 4.6, not World's 3.9, to clear the plant's top (4.5 in this plan). If the plant reads lower in Studio, 3.9 is fine. |
+| The copy room's door | hung at u 65.5 (World's shell), so it stands open away from the copier | the door's kept-clear area is unchanged, and the hatch's front is still reached: 4.0 between the open door and the end wall |
+
+World also gave the lobby's name board and the meeting room's screen a margin round their lettering.
