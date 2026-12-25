@@ -20,6 +20,7 @@ local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
+local JobBar = require(ReplicatedStorage.Shared.Util.JobBar)
 local JobCard = require(ReplicatedStorage.Shared.Util.JobCard)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
@@ -116,6 +117,101 @@ local function popAnim(frame: Frame, flashColor: Color3?)
 			BackgroundTransparency = Theme.PanelTransparency,
 		}):Play()
 	end
+end
+
+-- (Julie, 2026-12-25) For a player on a touch screen the job card folds to a slim bar (Util/JobBar).
+-- Roblox's PreferredInput says who that is, whatever the screen's size.
+local function onTouch(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+end
+
+-- A text's width on the bar, with a little to spare: scaled down on phones, small text can come out
+-- wider than measured.
+local function barText(text: string, size: number, heavy: boolean): number
+	local font = if heavy then Theme.Fonts.Heavy else Theme.Fonts.Bold
+	return math.ceil(TextService:GetTextSize(text, size, font, Vector2.new(math.huge, math.huge)).X * 1.05)
+end
+
+-- The bar itself, inside the job card: the card's only part while it's folded. `draw` puts the words
+-- on it and says how wide it is.
+local function buildBar(tracker: Frame)
+	local bar = Instance.new("Frame")
+	bar.Name = "Bar"
+	bar.LayoutOrder = 0
+	bar.BackgroundTransparency = 1
+	bar.Size = UDim2.new(1, 0, 0, HudLayout.BAR)
+	bar.Visible = false
+	bar.Parent = tracker
+	local function part(name: string, color: Color3): TextLabel
+		return label({
+			Name = name,
+			AnchorPoint = Vector2.new(0, 0.5),
+			Text = "",
+			TextColor3 = color,
+			TextSize = JobBar.TEXT,
+			Visible = false,
+			Parent = bar,
+		})
+	end
+	local pin = part("Pin", C.White)
+	pin.Text = "📍"
+	local name = part("Words", C.White)
+	local count = part("Count", C.Emerald)
+	local tip = part("Tip", C.Gold)
+	local moveOn = Instance.new("TextButton")
+	moveOn.Name = "BarMoveOn"
+	moveOn.AnchorPoint = Vector2.new(0, 0.5)
+	moveOn.BackgroundColor3 = C.EmeraldDark
+	moveOn.Font = Theme.Fonts.Heavy
+	moveOn.TextSize = JobBar.BUTTON_TEXT
+	moveOn.TextColor3 = C.White
+	moveOn.Text = ""
+	moveOn.Visible = false
+	corner(moveOn, Theme.CornerPill)
+	moveOn.Parent = bar
+	local line = Instance.new("Frame")
+	line.Name = "Line"
+	line.AnchorPoint = Vector2.new(0.5, 1)
+	line.Position = UDim2.new(0.5, 0, 1, -2)
+	line.Size = UDim2.new(1, -2 * JobBar.PAD, 0, 4)
+	line.BackgroundColor3 = C.White
+	line.BackgroundTransparency = 0.85
+	line.Visible = false
+	corner(line, Theme.CornerPill)
+	line.Parent = bar
+	local done = Instance.new("Frame")
+	done.Name = "Done"
+	done.Size = UDim2.fromScale(0, 1)
+	done.BackgroundColor3 = C.Emerald
+	corner(done, Theme.CornerPill)
+	done.Parent = line
+
+	local function draw(words: JobBar.Words): number
+		local laid = JobBar.lay(words, barText, HudLayout.BAR_WIDEST)
+		-- (the words sit a little high, clear of the line)
+		local up = if words.line then -2 else 0
+		local function place(o: GuiObject, at: { x: number, width: number }?, height: number)
+			o.Visible = at ~= nil
+			if at then
+				o.Position = UDim2.new(0, at.x, 0.5, up)
+				o.Size = UDim2.fromOffset(at.width, height)
+			end
+		end
+		place(pin, if laid.pin then { x = laid.pin, width = JobBar.PIN } else nil, 24)
+		place(name, laid.name, 24)
+		name.Text = if laid.name then laid.name.text else ""
+		name.TextSize = if laid.name then laid.name.size else JobBar.TEXT
+		place(count, laid.count, 24)
+		count.Text = words.count or ""
+		place(tip, laid.tip, 24)
+		tip.Text = words.tip or ""
+		tip.TextColor3 = if words.late then C.OffWhite else C.Gold
+		place(moveOn, laid.button, 28)
+		moveOn.Text = words.button or ""
+		line.Visible = words.line ~= nil
+		return laid.width
+	end
+	return { frame = bar, moveOn = moveOn, done = done, draw = draw }
 end
 
 local function buildHud()
@@ -341,6 +437,18 @@ local function buildHud()
 		askBike()
 	end
 
+	-- A finger's room around the job card or its bar: a tap opens the card, and a second one closes it.
+	-- It's under them, so the card's own buttons take their taps first.
+	local jobTap = Instance.new("TextButton")
+	jobTap.Name = "JobTap"
+	jobTap.AnchorPoint = Vector2.new(0.5, 0)
+	jobTap.BackgroundTransparency = 1
+	jobTap.Text = ""
+	jobTap.AutoButtonColor = false
+	jobTap.ZIndex = 0
+	jobTap.Visible = false
+	jobTap.Parent = gui
+
 	-- Active job tracker (top-center, or under the pills on a narrow screen; hidden with no job)
 	local tracker = Instance.new("Frame")
 	tracker.Name = "JobTracker"
@@ -353,6 +461,8 @@ local function buildHud()
 	tracker.Visible = false
 	corner(tracker, Theme.CornerCard)
 	padding(tracker, TRACKER_PAD, 10)
+	local trackerCorner = tracker:FindFirstChildOfClass("UICorner") :: UICorner
+	local trackerPadding = tracker:FindFirstChildOfClass("UIPadding") :: UIPadding
 	local trackerLayout = Instance.new("UIListLayout")
 	trackerLayout.Padding = UDim.new(0, 3)
 	trackerLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -483,6 +593,24 @@ local function buildHud()
 	quitStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	quitStroke.Parent = quitButton
 
+	local bar = buildBar(tracker)
+	-- Room for a finger over each of the card's small buttons on a touch screen, drawn no bigger.
+	local reaches: { TextButton } = {}
+	local function reach(over: TextButton): TextButton
+		local r = Instance.new("TextButton")
+		r.Name = "Reach"
+		r.AnchorPoint = Vector2.new(0.5, 0.5)
+		r.Position = UDim2.fromScale(0.5, 0.5)
+		r.BackgroundTransparency = 1
+		r.Text = ""
+		r.AutoButtonColor = false
+		r.Visible = false
+		r.Parent = over
+		table.insert(reaches, r)
+		return r
+	end
+	local moveOnReach, quitReach, barReach = reach(moveOnButton), reach(quitButton), reach(bar.moveOn)
+
 	-- "Abandon Assignment?" (middle of the screen), before a quit goes to the server.
 	local confirm = Instance.new("Frame")
 	confirm.Name = "AbandonConfirm"
@@ -577,6 +705,7 @@ local function buildHud()
 	cardSpace.BackgroundTransparency = 1
 	cardSpace.Visible = false
 	cardSpace.Parent = column
+	local folded, barWide = false, 0 -- (the slim bar in the card's place, and its width)
 	local function placeCard()
 		local scale = math.max(uiScale.Scale, 0.1)
 		local heights = {}
@@ -586,15 +715,62 @@ local function buildHud()
 			end
 		end
 		local screen = gui.AbsoluteSize / scale
-		local right, top = HudLayout.card(screen.X, screen.Y, HudLayout.columnBottom(heights))
+		local right, top = HudLayout.card(
+			screen.X,
+			screen.Y,
+			HudLayout.columnBottom(heights),
+			if folded then HudLayout.BAR_WIDEST else HudLayout.CARD
+		)
 		tracker.Position = UDim2.new(0.5, right, 0, top)
 		-- (its own height, whatever its pop is doing)
-		local tall = if tracker.Visible
-			then tracker.AbsoluteSize.Y / scale / math.max(trackerPop.Scale, 0.1)
-			else nil
+		local tall = if not tracker.Visible
+			then nil
+			elseif folded then HudLayout.BAR
+			else tracker.AbsoluteSize.Y / scale / math.max(trackerPop.Scale, 0.1)
 		toast.Position = UDim2.new(0.5, 0, 0, HudLayout.message(top, tall))
 		cardSpace.Size = UDim2.fromOffset(HudLayout.COLUMN, tall or 0)
 		cardSpace.Visible = tall ~= nil and top > HudLayout.TOP
+		-- a finger's room, on a touch screen only
+		local touch = onTouch()
+		jobTap.Visible = touch and tall ~= nil
+		local tapTop, tapTall = HudLayout.reach(top, tall or 0, scale)
+		jobTap.Position = UDim2.new(0.5, right, 0, tapTop)
+		jobTap.Size = UDim2.fromOffset(math.max(if folded then barWide else TRACKER_WIDTH, tapTall), tapTall)
+		for _, r in reaches do
+			r.Visible = touch
+			r.Size = UDim2.new(1, 0, 0, math.ceil(HudLayout.TAP / scale))
+		end
+	end
+	-- Folded, the card is the bar alone; open, it's the whole card. `shows` are the parts of the whole
+	-- card that come and go with the work.
+	local shows = { hint = false, progress = false }
+	local function dressCard()
+		for _, part in { header, trackerName, trackerStatus, actions } :: { GuiObject } do
+			part.Visible = not folded
+		end
+		trackerHint.Visible = shows.hint and not folded
+		progressBack.Visible = shows.progress and not folded
+		bar.frame.Visible = folded
+	end
+	local function fold(on: boolean)
+		folded = on
+		dressCard()
+		local side, ends = if on then 0 else TRACKER_PAD, if on then 0 else 10
+		trackerPadding.PaddingLeft, trackerPadding.PaddingRight = UDim.new(0, side), UDim.new(0, side)
+		trackerPadding.PaddingTop, trackerPadding.PaddingBottom = UDim.new(0, ends), UDim.new(0, ends)
+		trackerCorner.CornerRadius = if on then Theme.CornerPill else Theme.CornerCard
+		tracker.AutomaticSize = if on then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
+		tracker.Size = if on
+			then UDim2.fromOffset(barWide, HudLayout.BAR)
+			else UDim2.fromOffset(TRACKER_WIDTH, 0)
+		placeCard()
+	end
+	local function drawBar(words: JobBar.Words)
+		barWide = bar.draw(words)
+		if folded then
+			tracker.Size = UDim2.fromOffset(barWide, HudLayout.BAR)
+			placeCard()
+		end
 	end
 	for _, watched in
 		{
@@ -772,6 +948,19 @@ local function buildHud()
 		actions = actions,
 		moveOnButton = moveOnButton,
 		quitButton = quitButton,
+		moveOnReach = moveOnReach,
+		quitReach = quitReach,
+		barMoveOn = bar.moveOn,
+		barReach = barReach,
+		barDone = bar.done,
+		jobTap = jobTap,
+		shows = shows,
+		dressCard = dressCard,
+		fold = fold,
+		isFolded = function(): boolean
+			return folded
+		end,
+		drawBar = drawBar,
 		confirm = confirm,
 		keepButton = keepButton,
 		abandonButton = abandonButton,
@@ -880,7 +1069,8 @@ function HudController.Start()
 	local function setStatus(line: string, hint: string?)
 		hud.trackerStatus.Text = line
 		hud.trackerHint.Text = hint or ""
-		hud.trackerHint.Visible = hint ~= nil and hint ~= ""
+		hud.shows.hint = hint ~= nil and hint ~= ""
+		hud.dressCard()
 	end
 
 	-- Cash counts up/down smoothly to the new value.
@@ -990,6 +1180,78 @@ function HudController.Start()
 	toastPop.Name = "Pop"
 	toastPop.Parent = hud.toast
 
+	-- (Julie, 2026-12-25) On a touch screen the card is a slim bar (Util/JobBar). The whole card shows at
+	-- a new job or step, and when the bar is tapped; it folds again by itself.
+	local cardTurn = 0
+	local openedAt = 0
+	local barWords: JobBar.Words? = nil
+	local barDrawn = ""
+	local barLine: number? = nil
+	local barButtonAt = 0 -- when the bar's own button came up
+	local function sayOnBar(words: JobBar.Words?)
+		if words and words.button and not (barWords and barWords.button) then
+			barButtonAt = os.clock()
+		end
+		barWords = words
+		if not words or not onTouch() then
+			barDrawn, barLine = "", nil
+			return
+		end
+		local now =
+			table.concat({ words.forms[1], words.count or "", words.tip or "", words.button or "" }, "\n")
+		if now ~= barDrawn then
+			barDrawn = now
+			hud.drawBar(words)
+		end
+		if words.line ~= barLine then
+			barLine = words.line
+			TweenService:Create(hud.barDone, TweenInfo.new(0.15), {
+				Size = UDim2.fromScale(words.line or 0, 1),
+			}):Play()
+		end
+	end
+	local function closeCard()
+		cardTurn += 1
+		if onTouch() and not hud.isFolded() then
+			barButtonAt = os.clock()
+			hud.fold(true)
+			popAnim(hud.tracker :: any, nil)
+		end
+	end
+	local function openCard(seconds: number)
+		cardTurn += 1
+		local turn = cardTurn
+		openedAt = os.clock()
+		hud.fold(false)
+		if onTouch() then
+			task.delay(seconds, function()
+				if cardTurn == turn then
+					closeCard()
+				end
+			end)
+		end
+	end
+	hud.jobTap.Activated:Connect(function()
+		if not job then
+			return
+		elseif hud.isFolded() then
+			openCard(JobBar.LOOK)
+			popAnim(hud.tracker :: any, nil)
+		elseif os.clock() - openedAt >= JobBar.SETTLE then
+			closeCard()
+		end
+	end)
+	-- A tablet's keyboard, or a finger on a laptop's screen: the card follows what's in use.
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		if onTouch() then
+			sayOnBar(barWords)
+			closeCard()
+		else
+			cardTurn += 1
+			hud.fold(false)
+		end
+	end)
+
 	-- Work progress: the bar fills as the current step's spots are cleared (counted by the
 	-- server). Jobs with several steps say which step: "Step 2 of 4 · Rake the leaves · 40%".
 	local lastStep = 0
@@ -1017,7 +1279,10 @@ function HudController.Start()
 		-- A new step starts the bar from empty instead of sliding back.
 		if step ~= lastStep then
 			hud.progressFill.Size = UDim2.fromScale(0, 1)
+			hud.barDone.Size = UDim2.fromScale(0, 1)
+			barLine = nil
 			if lastStep ~= 0 and hud.tracker.Visible then
+				openCard(JobBar.NEW)
 				popAnim(hud.tracker :: any, C.EmeraldDark)
 			end
 			lastStep = step
@@ -1032,6 +1297,21 @@ function HudController.Start()
 		what =
 			string.gsub(what, "{place}", if current and current.place then current.place else "the customer")
 		local hint = if stepDef and stepDef.hint then stepDef.hint else "100% earns a bigger tip"
+		sayOnBar(JobBar.work({
+			label = what,
+			kind = stepDef and stepDef.kind,
+			place = current and current.place,
+			stop = current and current.stopName,
+			cleared = cleared,
+			needed = needed,
+			putAway = stepDef and stepDef.putAway ~= nil,
+			orders = stepDef and stepDef.orders == true,
+			pickup = current and current.pickingUp == true,
+			finishing = fraction >= 1 and step >= #steps,
+			moveOn = if canMoveOn then hud.moveOnButton.Text else nil,
+			full = if current and current.dueAt then current.dueAt - os.clock() else nil,
+			smaller = if current and current.dueAt then current.lateAt - os.clock() else nil,
+		}))
 		if #steps > 1 then
 			what = `Step {step} of {#steps}  ·  {what}`
 		end
@@ -1071,7 +1351,8 @@ function HudController.Start()
 			})
 			deliveryLine = line
 			setStatus(line, JobCard.tip(current.dueAt - os.clock(), current.lateAt - os.clock()))
-		elseif canMoveOn then
+		elseif canMoveOn or (onTouch() and hud.minTick.Visible) then
+			-- (a phone's card is only opened to look at: the tip's hint is there from the start)
 			setStatus(`{what}  ·  {done}`, hint)
 		else
 			setStatus(`{what}  ·  {done}`)
@@ -1093,19 +1374,36 @@ function HudController.Start()
 		)
 
 	-- Next step / Finish job: the server checks the minimum again.
-	hud.moveOnButton.Activated:Connect(function()
+	local function moveOn()
 		if job and hud.moveOnButton.Visible then
 			hud.moveOnButton.Visible = false
+			if barWords and barWords.button then
+				local words = table.clone(barWords)
+				words.button = nil
+				sayOnBar(words)
+			end
 			Net.event("JobCommand"):FireServer("MoveOn")
 		end
-	end)
+	end
+	hud.moveOnButton.Activated:Connect(moveOn)
+	hud.moveOnReach.Activated:Connect(moveOn)
+	-- the bar's own: not for a finger that was on its way to the bar when the button came up there
+	local function moveOnFromBar()
+		if os.clock() - barButtonAt >= JobBar.SETTLE then
+			moveOn()
+		end
+	end
+	hud.barMoveOn.Activated:Connect(moveOnFromBar)
+	hud.barReach.Activated:Connect(moveOnFromBar)
 	-- Quit: ask first. Only "Abandon Job" sends the quit (the server takes the star once).
-	hud.quitButton.Activated:Connect(function()
+	local function askQuit()
 		if job then
 			hud.confirm.Visible = true
 			popAnim(hud.confirm :: any, nil)
 		end
-	end)
+	end
+	hud.quitButton.Activated:Connect(askQuit)
+	hud.quitReach.Activated:Connect(askQuit)
 	hud.keepButton.Activated:Connect(function()
 		hud.confirm.Visible = false
 	end)
@@ -1206,7 +1504,8 @@ function HudController.Start()
 			hud.trackerName.Text =
 				titleLine(if def then def.displayName else "Job", if npc then npc.displayName else "")
 			local working = current.phase == "Working"
-			hud.progressBack.Visible = working
+			hud.shows.progress = working
+			hud.dressCard()
 			if working then
 				local cleared = tonumber(current.clearedCount) or 0
 				setProgress(
@@ -1220,10 +1519,15 @@ function HudController.Start()
 				deliveryLine = nil
 				hud.moveOnButton.Visible = false
 				setStatus(`📍 {headTo(current)}{workWords(current)}`)
+				sayOnBar(JobBar.travel(current.stopName or current.address))
 			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
-			if not previous or previous.phase ~= current.phase then
+			local started = not previous or previous.phase ~= current.phase
+			if started or (previous :: any).callId ~= current.callId then
+				openCard(JobBar.NEW)
+			end
+			if started then
 				popAnim(hud.tracker :: any, if working then C.EmeraldDark else nil)
 			end
 		else
@@ -1267,6 +1571,11 @@ function HudController.Start()
 			-- only the tip's line changes with the clock: the instruction stays (Julie, 2026-12-24)
 			local now = os.clock()
 			setStatus(deliveryLine, JobCard.tip(current.dueAt - now, current.lateAt - now))
+			if barWords and barWords.tip then
+				local words = table.clone(barWords)
+				words.tip, words.late = JobBar.tip(current.dueAt - now, current.lateAt - now)
+				sayOnBar(words)
+			end
 			return
 		elseif current.phase ~= "Travel" then
 			return

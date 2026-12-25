@@ -92,7 +92,67 @@ File name: `Lemons.png` · Size: 1024 x 1024 (1:1)
 
 > Soft painted still life art print of bright yellow lemons with green leaves in a blue and white ceramic bowl, on a pale linen cloth. Gentle brush strokes, fresh and cheerful colors, plain light background. The whole picture is the painting, edge to edge, bowl in the center. No frame, no border, no people, no text, no signature. 1:1 square.
 
+## The offices' own art (Julie, 2026-12-25: "i could make artwork just for the offices")
+
+Eight pictures that hang only in the two offices on Commerce Way and aren't sold in the shop: four in each office's colors. Same
+look and rules as above, and the same three frame shapes, so no new frame models are needed. Save them in `assets/Office Art`.
+
+### Lakewalk Realty (navy, cool gray and white; black frames)
+
+**A1. Homes by the Lake (wide), the downstairs corridor**
+
+File name: `LakewalkHomes.png` · Size: 1536 x 768 (2:1)
+
+> Soft painted landscape art print of a row of welcoming two-story homes along a calm lake at early evening. Navy blue and cool gray water and sky, white trim, a few warm lit windows reflected in the lake, a walking path and trees along the shore. Gentle brush strokes, calm and elegant. The whole picture is the painting, edge to edge, homes across the center. No frame, no border, no people, no text, no logo, no signature. 2:1 landscape.
+
+**A2. Townhome Row (wide), an upstairs office**
+
+File name: `LakewalkTownhomes.png` · Size: 1536 x 768 (2:1)
+
+> Loose ink and watercolor art print of a row of brick townhomes with front steps, tall windows and small trees, seen straight from the front like an architect's sketch. Navy ink lines with soft gray, white and pale blue washes, plain light background. Simple, clean and elegant. The whole picture is the painting, edge to edge, homes across the center. No frame, no border, no people, no text, no house numbers, no signature. 2:1 landscape.
+
+**A3. The Front Door (tall), an upstairs office**
+
+File name: `LakewalkFrontDoor.png` · Size: 1024 x 1365 (3:4)
+
+> Soft painted art print of a navy blue front door on a white house, with stone steps, a brass door handle, two potted green plants and a warm porch light. Calm morning light, gentle brush strokes, navy, white and soft gray colors. The whole picture is the painting, edge to edge, door in the center. No frame, no border, no people, no text, no house number, no signature. 3:4 portrait.
+
+**A4. The Neighborhood from Above (square), the meeting room**
+
+File name: `LakewalkNeighborhood.png` · Size: 1024 x 1024 (1:1)
+
+> Soft painted art print of a small neighborhood seen from high above: curving streets, rooftops, round trees and a blue lake along one side. Simplified shapes, navy, slate gray, soft green and white colors, fine paint texture, calm and balanced. The whole picture is the painting, edge to edge. No frame, no border, no people, no text, no map labels, no signature. 1:1 square.
+
+### Office B (copper, rust and warm cream; walnut frames)
+
+These suit the office whichever business Julie picks for it.
+
+**B1. The Lake Path in Fall (wide), the downstairs corridor**
+
+File name: `CopperLakePath.png` · Size: 1536 x 768 (2:1)
+
+> Soft painted landscape art print of a quiet path beside a lake in fall, with copper and rust colored trees, golden grass and pale cream sky reflected in still water. Gentle brush strokes, warm copper, rust, cream and soft brown colors, peaceful and simple. The whole picture is the painting, edge to edge, path leading through the center. No frame, no border, no people, no text, no signature. 2:1 landscape.
+
+**B2. Birch Trees in Gold (wide), an upstairs office**
+
+File name: `CopperBirches.png` · Size: 1536 x 768 (2:1)
+
+> Soft painted art print of a stand of slim white birch trees with golden and copper leaves, on a pale warm cream background with light mist. Loose brush strokes, a little textured, calm and elegant. The whole picture is the painting, edge to edge, trees spread evenly across. No frame, no border, no people, no text, no signature. 2:1 landscape.
+
+**B3. Copper Leaves (tall), an upstairs office**
+
+File name: `CopperLeaves.png` · Size: 1024 x 1365 (3:4)
+
+> Soft watercolor art print of three tall leafy branches in copper, rust and muted brown, on a plain warm cream background. Delicate washes with fine leaf veins, lots of empty space, simple and elegant. The whole picture is the painting, edge to edge, branches in the center. No frame, no border, no vase, no text, no signature. 3:4 portrait.
+
+**B4. Copper Shapes (square), the meeting room**
+
+File name: `CopperShapes.png` · Size: 1024 x 1024 (1:1)
+
+> Modern abstract art print for an office wall. Large soft arches and rounded shapes in copper, rust, warm cream and charcoal, with fine painted texture and thin brushed gold lines. Balanced, calm and elegant, not busy. The whole picture is the painting, edge to edge. No frame, no border, no text, no signature. 1:1 square.
+
 ## After they're made
 
 Interior Design fits each one to its frame and shows Julie how it looks on a wall. Nothing is uploaded or put on sale before
-Julie's yes. **Proposed for the shop, still for Julie to decide:** $40 cash each from Level 2, the same as the three wall prints today.
+Julie's yes. **The first 11 (Julie, 2026-12-25: "yes put all 11 in and retire the old skyline. make them available for level 11"):**
+in the shop at $40 each from Level 11, uploaded after Level 13 is published. The offices' own art isn't sold.

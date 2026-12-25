@@ -12,7 +12,8 @@ local DoorService = {}
 local SWING = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local AUTO_CLOSE = 12 -- seconds
 
-local held: { [Instance]: (seconds: number) -> () } = {} -- each working door's hold-open
+-- each working door's hold-open; `quiet`: with no Open/Close prompt meanwhile
+local held: { [Instance]: (seconds: number, quiet: boolean?) -> () } = {}
 
 local function setup(door: Instance)
 	if not door:IsA("Model") then
@@ -48,6 +49,7 @@ local function setup(door: Instance)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = attachment
 
+	local solid = slab.CanCollide
 	local isOpen = false
 	local generation = 0
 	local heldUntil = 0 -- someone walking through keeps it open until then (DoorService.hold)
@@ -56,6 +58,10 @@ local function setup(door: Instance)
 		isOpen = open
 		generation += 1
 		prompt.ActionText = if open then "Close" else "Open"
+		if not open then
+			prompt.Enabled = true -- (hidden while someone works in the room, keepOpen)
+			slab.CanCollide = solid
+		end
 		TweenService:Create(hinge, SWING, { CFrame = if open then opened else closed }):Play()
 		if open then
 			local mine = generation
@@ -78,8 +84,12 @@ local function setup(door: Instance)
 	prompt.Triggered:Connect(function()
 		swing(not isOpen)
 	end)
-	held[door] = function(seconds: number)
+	held[door] = function(seconds: number, quiet: boolean?)
 		heldUntil = math.max(heldUntil, os.clock() + seconds)
+		if quiet then
+			prompt.Enabled = false
+			slab.CanCollide = false
+		end
 		if not isOpen then
 			-- opened for someone passing: it closes soon after they're through
 			swing(true, seconds)
@@ -94,6 +104,18 @@ function DoorService.hold(door: Instance, seconds: number): boolean
 	local f = held[door]
 	if f then
 		f(seconds)
+	end
+	return f ~= nil
+end
+
+-- (2026-12-25) The same for the doors of a room someone's working in (JobService: the truck stop's
+-- restrooms), asked again and again until they've left. No prompt shows meanwhile: in a small room it
+-- would sit in front of the work. And nobody's stopped by the open door: the truck stop's swing out
+-- into the store, right across the way from one restroom to the other.
+function DoorService.keepOpen(door: Instance, seconds: number): boolean
+	local f = held[door]
+	if f then
+		f(seconds, true)
 	end
 	return f ~= nil
 end

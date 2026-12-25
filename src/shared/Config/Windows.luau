@@ -62,20 +62,36 @@ end
 -- `ahead` + `reach` covers up to 5.4 studs out).
 Windows.STAND = { 2.5, 3.5, 4.5, 5 }
 
+-- And straight out from the mark, or this far to either side.
+local SIDES = { 0, -1.2, 1.2 }
+-- (2026-12-25) The farthest a mark may be from a spot found `aside` (a Place's own), under the pole's 5.4
+Windows.ASIDE_REACH = 5.2
+
+-- How far to either side of a mark to look for somewhere to stand, `out` studs from the glass:
+-- `aside` too, if the place gives one and the pole still reaches from there.
+function Windows.sides(out: number, aside: number?): { number }
+	if aside and math.sqrt(aside * aside + out * out) <= Windows.ASIDE_REACH then
+		return { SIDES[1], SIDES[2], SIDES[3], -aside, aside }
+	end
+	return SIDES
+end
+
 -- Most spots one job cleans.
 Windows.MAX_SPOTS = 90
 
 -- (Wave A, checkpoint 2) A window job's own building, by job id, so a business can have a window
 -- job of its own beside its other work. `building` is the path under Workspace; panes whose
--- standing spot falls in `keepOut` are left out (Junction's east face stands in the courier lane,
--- held with the vehicle rule); `maxSpots` is how many one job cleans (the whole building's glass
+-- standing spot falls in `keepOut` are left out; `maxSpots` is how many one job cleans (the whole building's glass
 -- at once, not in turns: no other window job shares it). `ground` is the work area it locks: the
--- forecourt its standing spots are on, which that forecourt's leaves and wash share.
+-- forecourt its standing spots are on, which that forecourt's leaves and wash share. `aside`: how far
+-- to the side of a mark a player may stand for it, where something long is parked at the glass; there
+-- the ground is only what a player can stand on, low enough for the pane (JobService standFor).
 export type Place = {
 	building: { string },
 	keepOut: { { x0: number, x1: number, z0: number, z1: number } },
 	maxSpots: number,
 	ground: string,
+	aside: number?,
 }
 Windows.BY_JOB = {
 	-- Westbridge Produce ④: the south front's glass and the corner, and the west return (World's
@@ -86,12 +102,17 @@ Windows.BY_JOB = {
 		maxSpots = 200,
 		ground = "Westbridge Produce",
 	},
-	-- Junction Freight & Parcel ②: the office's south curtain wall and the drivers' window (World's
-	-- pane check: 6 panes, 68 spots). The east face's 6 stand in the courier lane, x -226..-207,
-	-- held with the vehicle rule, so it's left out until the lane's release.
+	-- Junction Freight & Parcel ②: the office's south curtain wall, the drivers' window and
+	-- (2026-12-25, Julie: "should actually include all the windows around the left side too") the glass
+	-- round the corner, x -226, z -822..-800. That side is stood at on pickup stand C, closed to
+	-- vehicles while the job's on (Config/WorkBarriers). Two cargo bikes 2.6 wide stay parked nose out
+	-- from that glass: the marks over them are washed from beside them. So are those over the bicycles at
+	-- the front's hoops: that pane (x -235.25) and the lift's dark glass (x -255.5) were left out until
+	-- then, their first spot being on top of something (Julie: "is missing a window"; QA's check).
 	JunctionOfficeWindows = {
 		building = { "Westbridge", "CommercePark", "JunctionFreight" },
-		keepOut = { { x0 = -226, x1 = -207, z0 = -860, z1 = -791 } },
+		keepOut = {},
+		aside = 2.4,
 		maxSpots = 200,
 		ground = "Junction Freight & Parcel forecourt",
 	},

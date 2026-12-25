@@ -86,7 +86,7 @@ kinds of work). None needs an exception: all are 70 seconds or more.
 | `CopperSpoonSweep` | 80.2 s | 75 s | $155 | 130 | 65 |
 | `WillowYardOne` | 82.8 s | 90 s | $190 | 150 | 75 |
 | `WillowYardTwo` | 72.9 s | 75 s | $155 | 130 | 65 |
-| `TruckStopCleaning` | 89.0 s | 90 s | $190 | 150 | 75 |
+| `TruckStopCleaning` | 94.5 s | 90 s | $190 | 150 | 75 |
 | `CarTrunkOrders` | 73.0 s | 75 s | $155 | 130 | 65 |
 
 Level 11's West Lot Cleanup was timed again round the customers' five cars: 75.7 s, so its $155 and 115 XP stay.

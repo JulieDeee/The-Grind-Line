@@ -4,6 +4,7 @@
 -- with MaxZoom in studs (Util/CameraZones). Inside one, this player's own farthest zoom
 -- (CameraMaxZoomDistance) eases in to it; on the way out it's as before, and the camera goes back to
 -- the distance the player had chosen. Nothing goes to the server.
+-- (HeadroomController asks which zone the player is in: no jumping by itself there.)
 --
 -- A player who zooms in closer inside the zone keeps that. Someone in first person, or driving,
 -- notices nothing.
@@ -149,6 +150,11 @@ local function check()
 		current = nil
 		leave(camera)
 	end
+end
+
+-- The zone this player is in, if any.
+function CameraZoneController.zone(): BasePart?
+	return current
 end
 
 function CameraZoneController.Start()

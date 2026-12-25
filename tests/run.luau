@@ -568,13 +568,15 @@ test(
 			local owners = ownersOf(jobId)
 			eq(#owners, 1, `{jobId}: one customer`)
 			-- the same customer keeps a longer job of the same kind (its main skill), still ringing.
-			-- (2026-12-24) Four are apart: since Julie's pay cut, at the measured times, the forecourt
-			-- wash each of their customers keeps is the shorter one. It's still the same kind of work.
+			-- (2026-12-24) Five are apart: since Julie's pay cut, at the measured times, the forecourt
+			-- wash four of their customers keep is the shorter one. It's still the same kind of work.
 			local kept = ({
 				ProduceApronWashNorth = "ProduceForecourtWash",
 				ProduceApronWashSouth = "ProduceForecourtWash",
 				DieselLaneWashD1 = "ForecourtWash",
 				DieselLaneWashD2 = "ForecourtWash",
+				-- (2026-12-25) as long and as well paid now, with more XP (its new price)
+				SpaPayLaneWash = "SpaVacuumBayWash",
 			} :: { [string]: string })[jobId]
 			local longer = nil
 			for _, other in NPCs[owners[1]].jobs do
@@ -1725,9 +1727,9 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		-- all the glass in reach: under the framework's 70 s, priced at its time; Julie approved both
 		-- (2026-12-22: "approve the two short window jobs")
 		ProduceWindows = 60, -- 56.7 s
-		JunctionOfficeWindows = 30, -- 26.3 s (31.3 s once)
+		JunctionOfficeWindows = 75, -- (2026-12-25) all 14 panes, 77.1 and 82.9 s; it was 26.3 s
 	}
-	local EXCEPTION = { ProduceWindows = true, JunctionOfficeWindows = true }
+	local EXCEPTION = { ProduceWindows = true }
 	-- (combined jobs, 2026-12-23) the portico wash with Town Hall's front windows as its second and
 	-- third steps: measured whole at 81.1 s (2026-12-24, the median of five), at 75 (their test)
 	local COMBINED = { TownHallPorticoWash = 75 }
@@ -1822,9 +1824,53 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		eq(Windows.buildingFor(jobId, "nowhere"), place.building, `{jobId}: its own building`)
 		eq(place.maxSpots >= Windows.MAX_SPOTS, true, `{jobId}: the whole building's glass at once`)
 	end
-	-- Junction's east face stands in the courier lane (the vehicle rule): left out
-	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -224, -810), true, "the courier lane is kept out")
-	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -240, -797), false, "the south face is in")
+	-- (Julie, 2026-12-25) Junction's glass on both sides of the corner; where the east side is stood at,
+	-- Transportation & Logistics' strip is closed to vehicles (its own test)
+	for _, at in { { -240, -797 }, { -284.8, -797 }, { -223.5, -818.5 }, { -223.5, -801.5 } } do
+		eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, at[1], at[2]), false, `stood at {at[1]}, {at[2]}: in`)
+	end
+	for _, z in { -821, -811, -801 } do
+		for _, x in { -223.5, -221 } do -- 2.5 to 5 out from the glass
+			eq(WorkArea.contains(WorkBarriers.BY_JOB.JunctionOfficeWindows.boxes, x, 0.2, z, 0), true, `{x}, {z}: closed`)
+		end
+	end
+	-- Junction's two cargo bikes, nose out from that glass (z -816.4 and -805.6, 2.6 wide, to x -218.15):
+	-- every mark of the six panes still has somewhere to stand, inside the tape, the pole reaching it
+	local aside = Windows.BY_JOB.JunctionOfficeWindows.aside
+	for _, pane in { { -822, -815 }, { -815, -813 }, { -813, -809.4 }, { -809.4, -806 }, { -806, -803 }, { -803, -800 } } do
+		for _, cell in Windows.cells(pane[2] - pane[1], 9.2, 1.5) do
+			local at = (pane[1] + pane[2]) / 2 + cell[1]
+			local free, plain = false, false
+			for _, out in Windows.STAND do
+				for _, side in Windows.sides(out, aside) do
+					local x, z = -226 + out, at + side
+					local clear = x + 0.8 < -217.5 and z > -823 and z < -799.5
+					for _, bike in { -816.4, -805.6 } do
+						clear = clear and not (x - 0.8 < -218.15 and math.abs(z - bike) < 1.3 + 0.8)
+					end
+					free = free or clear
+					plain = plain or (clear and math.abs(side) <= 1.2)
+					eq(math.sqrt(side * side + out * out) <= 5.4, true, "in the pole's reach")
+				end
+			end
+			eq(free, true, `the mark at z {at}`)
+			eq(plain or math.abs(at + 816.4) < 2.2 or math.abs(at + 805.6) < 2.2, true, `z {at}: from straight in front`)
+		end
+	end
+	for id, place in Windows.BY_JOB do
+		eq(place.aside ~= nil, id == "JunctionOfficeWindows", `{id}: no other glass changes`)
+	end
+	-- (Julie: "the junction glass job is missing a window") a spot on top of a parked bicycle, too high for
+	-- the pane, isn't where a player stands: the next one is tried, on ground that's solid
+	do
+		local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+		local stand = string.match(js, "local function standFor%(.-\nend\n") or ""
+		eq(stand:find("groundAt(at.X, at.Z, aside ~= nil)", 1, true) ~= nil, true, "solid ground")
+		eq(stand:find("face.Position.Y - ground < Windows.MIN_MIDDLE", 1, true) ~= nil, true, "never too high")
+		eq(5.6 - 4.19 < Windows.MIN_MIDDLE and 5.6 - 5.78 < Windows.MIN_MIDDLE, true, "the two panes' old spots: out")
+		eq(5.6 - 0.8 >= Windows.MIN_MIDDLE and 5.4 - 0.8 >= Windows.MIN_MIDDLE, true, "the pavers: in")
+	end
+	eq(#Windows.sides(2.5) == 3 and #Windows.sides(5, 2.4) == 3 and #Windows.sides(2.5, 2.4) == 5, true, "the sides")
 	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in
 	-- the bed (2.5 to 5 studs from the glass at z -470.5) or either side of its middle (x -105.5)
 	local townHall = Windows.BY_JOB.TownHallWindows
@@ -2037,7 +2083,7 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 			s = 75,
 		},
 		-- the birch bed, then the bays' wash
-		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, measured = 114.0, s = 120 },
+		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, measured = 90.0, s = 90 },
 		-- the glass, then into the bays by the staff room's side door (100 studs on the path)
 		SpaWindows = { place = "SpaBaySweep", steps = { 3 }, measured = 111.7, s = 105 },
 		-- (2026-12-24, 2 panes) the median of 73.6, 74.0, 81.1, 82.3 and 85.2 s
@@ -2224,7 +2270,7 @@ local EIGHT = {
 	CopperSpoonSweep = { npc = "Moretti", s = 75, family = "Sweeping" }, -- 80.2 s
 	WillowYardOne = { npc = "Chen", s = 90, family = "Garden" }, -- 82.8 s
 	WillowYardTwo = { npc = "Vasquez", s = 75, family = "Garden" }, -- 72.9 s
-	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 89.0 s
+	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 94.5 s
 	CarTrunkOrders = { npc = "Ortiz", s = 75, family = "Orders" }, -- 73.0 s
 }
 test("Level 12's eight new jobs: on, each priced by the framework", function()
@@ -2448,12 +2494,14 @@ test("Level 12's yard jobs: the customer's home, its own lawn, then its front be
 end)
 test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store and lounge floor", function()
 	local job = Jobs.TruckStopCleaning
-	eq(#job.steps, 3, "three steps")
-	local paper, scrub, sweep = job.steps[1], job.steps[2], job.steps[3]
+	eq(#job.steps, 4, "four steps")
+	local paper, scrub, wipe, sweep = job.steps[1], job.steps[2], job.steps[3], job.steps[4]
 	eq(paper.kind == "Trash" and paper.litter, "ToiletPaper", "1: toilet paper")
 	eq(paper.threshold, 1, "every piece goes in the bag")
 	eq(scrub.kind == "Scrub" and scrub.surface, "Fixture", "2: the toilets and sinks")
-	eq(sweep.kind == "Dust" and sweep.from == nil, true, "3: the store and the lounge, its own floor")
+	eq(wipe.kind == "Wipe" and wipe.surface, "Fixture", "3: the store's counters")
+	eq(wipe.from, "TravelCenterCounters", "in the store")
+	eq(sweep.kind == "Dust" and sweep.from == nil, true, "4: the store and the lounge, its own floor")
 	eq(paper.from == "TruckStopRestrooms" and scrub.from == paper.from, true, "both at the restrooms")
 	eq(STEP_PLACE.TruckStopRestrooms, "TruckStopCleaning", "only this job's")
 	local store, today = Floors.BY_JOB.TruckStopCleaning, Floors.BY_JOB.TravelCenterShopSweep
@@ -2471,8 +2519,25 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 	local builder = fs.readFile("tools/westbridge-build/TravelCenter.luau")
 	eq(table.concat(rooms.fixtures.under, "."), "Westbridge.MotorRow.TravelCenter.Interior.Washrooms", "where they are")
 	for name in rooms.fixtures.names do
-		eq(builder:find(`EK.prop(rm, "{name}"`, 1, true) ~= nil, true, `{name}: in the restrooms`)
+		local prop, part = `EK.prop(rm, "{name}"`, `U(rm, "{name}"`
+		eq((builder:find(prop, 1, true) or builder:find(part, 1, true)) ~= nil, true, `{name}: in the restrooms`)
 	end
+	-- (2026-12-25) the store's two counters, wiped from the customers' side of each
+	local shop = Floors.BY_JOB.TravelCenterCounters
+	eq(shop.ground, today.ground, "the store's own floor, one lock")
+	eq(shop.rooms, nil, "no doors to hold")
+	eq(table.concat(shop.fixtures.under, "."), "Westbridge.MotorRow.TravelCenter.Interior.Shop", "in the shop")
+	for name in shop.fixtures.rooms do
+		eq(builder:find(`WB.model(sh, "{name}")`, 1, true) ~= nil, true, `{name}: there`)
+	end
+	eq(shop.fixtures.names.Counter.clear, true, "nothing to wipe under a machine")
+	eq(#shop.areas, 2, "a place to stand at each")
+	for i, a in shop.areas do
+		-- open floor: wide enough for anyone, and their counter within the cloth's reach
+		eq(a.z1 - a.z0 >= 3 and a.x1 - a.x0 >= 11, true, `counter {i}: room to stand`)
+	end
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find("if not (fixture.look.clear and taken(x, z)) then", 1, true) ~= nil, true, "clear tops only")
 	-- only the two restrooms': the shower rooms behind them have a toilet and a sink each
 	local counted = 0
 	for name in rooms.fixtures.rooms do
@@ -2498,6 +2563,111 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 		for _, word in { "stink", "plunger", "out of order", "poop" } do
 			eq(src:find(word, 1, true), nil, `{path}: no {word}`)
 		end
+	end
+end)
+-- Julie's play of it (2026-12-25): "i havd the garbage picker but only saw a sweeping job but then
+-- realized i had to go in the bathrooms", "it was so tight getting in there".
+test("Truck Stop Cleaning: the restrooms come first in every word, the guide leads there, and there's room", function()
+	local fs = require("@lune/fs")
+	local rooms = Floors.BY_JOB.TruckStopRestrooms
+	for _, id in { "TruckStopCleaning", "TravelCenterInside" } do
+		local job = Jobs[id]
+		eq(string.lower(job.displayName):find("^restroom") ~= nil, true, `{id}: the title`)
+		eq(job.work:find("^restroom") ~= nil, true, `{id}: the call's words`)
+		eq(job.startWords, "restrooms first", `{id}: the card and the pin on the way`)
+		eq(job.steps[1].label:find("^Restrooms first") ~= nil, true, `{id}: the first step`)
+		eq(job.steps[2].label:find("^Restrooms") ~= nil, true, `{id}: the second`)
+	end
+	-- every job that begins at another place than its own says what comes first, and no other does
+	for id, job in Jobs do
+		if type(job) == "table" and job.steps then
+			local first = job.steps[1]
+			eq(job.startWords ~= nil, first ~= nil and first.from ~= nil, `{id}: what comes first, in words`)
+			eq(job.startWords == nil or job.startWords:find("first", 1, true) ~= nil, true, `{id}: says so`)
+		end
+	end
+	-- the guide leads there, and the job begins there
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	for _, needle in
+		{
+			"hasArrived(player, stepSite(job, 1) or site)",
+			'local start = if job.phase == "Travel" then stepSite(job, 1) or site else site',
+			"else start.lead or start.target,",
+			"Floors.roomAt(site.rooms, spot.X, spot.Z) ~= room", -- on to the other restroom
+			"DoorService.keepOpen(door, 2)",
+			"local outside = site.indoor and not glass and job.floorSeen ~= site.id", -- a later step inside
+		}
+	do
+		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
+	end
+	-- where it leads: inside the first room, in the doorway's width (the builder's men's doorway)
+	eq(rooms.rooms, true, "two rooms")
+	eq(Floors.within({ rooms.areas[1] }, rooms.lead[1], rooms.lead[2]), true, "in the men's")
+	eq(rooms.lead[1] > 537.5 and rooms.lead[1] < 541, true, "straight in from its door")
+	-- each room is its own: the middle of one, a sink on its wall, and nowhere near either
+	eq(Floors.roomAt(rooms.areas, 540, -632), 1)
+	eq(Floors.roomAt(rooms.areas, 543.4, -629.3), 1, "the men's sink")
+	eq(Floors.roomAt(rooms.areas, 552.4, -639.7), 2, "the women's toilet")
+	eq(Floors.roomAt(rooms.areas, 540, -620), nil, "the store")
+	eq(Floors.roomAt(rooms.areas, 540, -642), nil, "the corridor behind")
+	-- (Julie, later the same day: "lets make it just one stall each", the doors "should swing out")
+	-- the paper: none beside or behind a toilet (2.4 deep from 0.3 off the back wall), some in front
+	-- of each, and on the open floor beside each stall
+	local builder = fs.readFile("tools/westbridge-build/TravelCenter.luau")
+	eq(builder:find('"StallDoor"', 1, true), nil, "no stall doors")
+	eq(select(2, builder:gsub('EK%.prop%(rm, "SawyerToilet", V%(ux%(1%.475%)', "")), 1, "one toilet a room, 1.475 in")
+	local toilets = { 536.125 + 1.475, 553.875 - 1.475 }
+	local function paper(x, z)
+		return Floors.within(rooms.areas, x, z) and not Floors.within(rooms.keepOut, x, z)
+	end
+	for _, x in toilets do
+		for dx = -1.5, 1.5, 0.1 do
+			for z = -639.6, -637.1, 0.1 do
+				eq(paper(x + dx, z), false, `no paper at {x + dx}, {z}`)
+			end
+		end
+		eq(paper(x, -636), true, "but some in front of it")
+	end
+	eq(paper(543.2, -638) and paper(546.8, -638), true, "and beside the stalls")
+	-- the sponge reaches the far corner of every toilet from its stall's doorway, facing it
+	local scrub = Jobs.TruckStopCleaning.steps[2]
+	for i, x in toilets do
+		local fromWall = if i == 1 then x - 536.125 else 553.875 - x
+		local door = 2.8 -- the stall's opening is 0.9 to 4.7 from that wall
+		local dx, dz = (door - fromWall) + 0.8, 639.6 - 634.2
+		eq(math.sqrt(dx * dx + dz * dz) <= scrub.reach + scrub.ahead, true, `toilet {i}, from its doorway`)
+	end
+	-- the two doors swing out into the store: no dust where a leaf goes, and the sign is out of its way
+	local store = Floors.BY_JOB.TruckStopCleaning
+	for _, hinge in { 537.6, 550.1 } do
+		for turn = 0, 95, 5 do
+			for r = 0.5, 3.4, 0.4 do
+				local x, z = hinge + r * math.cos(math.rad(turn)), -629 + r * math.sin(math.rad(turn))
+				local dust = z >= -628.75 and Floors.within(store.areas, x, z) and not Floors.within(store.keepOut, x, z)
+				eq(dust, false, `no dust under a door at {x}, {z}`)
+			end
+		end
+		local dx, dz = store.sign[1] - hinge, store.sign[2] + 629
+		eq(math.sqrt(dx * dx + dz * dz) > 3.4 + 1, true, "the wet floor sign: clear of the door")
+	end
+	-- never through a partition; the doors open by themselves with nothing to press, and a phone's
+	-- player doesn't jump onto a toilet
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find("and (fixtures == nil or inSight(w, root.Position, spot, fixtures))", 1, true) ~= nil, true, "in sight")
+	eq(wc:find("while hit and hit.Instance:IsA(\"BasePart\") and hit.Instance.Transparency >= 1 do", 1, true) ~= nil, true, "past what nobody sees")
+	local ds = fs.readFile("src/server/Services/DoorService.luau")
+	local quiet = "if quiet then\n\t\t\tprompt.Enabled = false\n\t\t\tslab.CanCollide = false"
+	eq(ds:find(quiet, 1, true) ~= nil, true, "no prompt while it's held, and nobody's stopped by it")
+	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
+	eq(ds:find("\n\t\t\tslab.CanCollide = solid\n", 1, true) ~= nil, true, "and solid again")
+	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
+	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
+	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
+	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
+	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
+	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
+		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
 	end
 end)
 test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at a time", function()
@@ -3744,7 +3914,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	eq((string.gsub(Jobs.EventSetup.work, "^an? ", "")), "event setup", '"an" too')
 	-- the server: a floor is inside; arriving means standing on it; the update names the work and
 	-- the building's way in
-	eq(js:find("keepOut = place.keepOut,\n\t\t\tindoor = true,", 1, true) ~= nil, true, "floors are inside")
+	eq(js:match("fixtures = place%.fixtures,.-\n\t\t}"):find("indoor = true,", 1, true) ~= nil, true, "floors are inside")
 	eq(
 		js:find(
 			"if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then",
@@ -3754,7 +3924,11 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		true,
 		"on the floor"
 	)
-	eq(js:find("work = Jobs[job.jobId].work,", 1, true) ~= nil, true, "the work words go to the guide")
+	eq(
+		js:find("work = Jobs[job.jobId].startWords or Jobs[job.jobId].work,", 1, true) ~= nil,
+		true,
+		"the work words go to the guide, or what comes first there"
+	)
 	eq(
 		js:find('CollectionService:GetTagged("WorkEntrance")', 1, true) ~= nil,
 		true,
@@ -17382,6 +17556,724 @@ test("job card: clear of the cash and level pills on every screen, with the mess
 	eq(tester:find("toggle.Size = UDim2.fromOffset(110, 26)", 1, true) ~= nil, true, "and 26 tall")
 end)
 
+-- (Julie, 2026-12-25: "it blocks your view on the phone when doing your job, riding your bike its
+-- annoying"; the slim bar: "Yes, build it") ------------------------------------------------------------
+do
+	local HudLayout = require("../src/shared/Util/HudLayout")
+	local JobBar = require("../src/shared/Util/JobBar")
+	local JobCard = require("../src/shared/Util/JobCard")
+	-- Builder Sans's own letter widths, " " to "~", in thousandths of the text's size (read from Roblox's
+	-- BuilderSans-Bold.otf and BuilderSans-ExtraBold.otf), and HudController's twentieth to spare
+	-- stylua: ignore
+	local WIDTHS = {
+		Bold = "198 221 363 544 460 710 559 213 290 290 342 411 210 278 210 337 513 323 464 466 486 467 488 419 502 488 232 232 411 411 411 429 729 559 504 537 557 457 456 550 571 222 401 515 449 710 571 591 498 591 509 456 441 548 568 762 522 510 444 299 337 299 378 335 219 449 487 423 487 450 321 489 477 206 202 421 206 698 477 468 487 487 329 383 320 469 456 640 425 456 369 379 233 379 476",
+		Heavy = "198 243 410 564 487 737 569 239 310 310 348 417 225 291 225 355 524 346 477 471 512 484 498 433 517 498 248 248 417 417 417 443 737 571 523 540 560 474 472 557 582 235 427 511 464 726 582 587 510 587 510 473 465 560 571 783 536 535 465 314 355 314 391 344 251 463 502 430 508 461 344 502 492 225 225 453 225 713 492 477 502 502 346 405 335 484 478 679 446 485 393 389 241 389 496",
+	}
+	local letters = {}
+	for font, row in WIDTHS do
+		letters[font] = string.split(row, " ")
+		eq(#letters[font], 95, font)
+	end
+	local function measure(text: string, size: number, heavy: boolean): number
+		local wide = 0
+		for _, code in utf8.codes(text) do
+			local letter = letters[if heavy then "Heavy" else "Bold"][code - 31]
+			wide += if letter then tonumber(letter) :: number else 700
+		end
+		return math.ceil(wide / 1000 * size * 1.05)
+	end
+	local function lay(words)
+		return JobBar.lay(words, measure, HudLayout.BAR_WIDEST)
+	end
+	local function work(o)
+		local w = { label = "Sweep the store", kind = "Trash", cleared = 64, needed = 100 }
+		for key, value in o do
+			(w :: any)[key] = value
+		end
+		return JobBar.work(w :: any)
+	end
+
+	test("job bar: what it says riding, working, ready to move on and on a delivery", function()
+		local ride = JobBar.travel("Junction Freight & Parcel")
+		eq(ride.pin, true, "riding: a pin")
+		eq(ride.forms[1], "Junction Freight & Parcel", "and the place")
+		eq(ride.count == nil and ride.line == nil and ride.button == nil, true, "nothing else")
+
+		local sweep = work({})
+		eq(sweep.forms[1], "Sweep the store", "working: the step")
+		eq(sweep.count, "64%", "and its percent")
+		eq(sweep.line, 0.64, "and the line")
+		eq(sweep.button, nil, "no button before the minimum")
+		eq(work({ cleared = 87, moveOn = "Next step  ›" }).button, "Next step", "85%: next step")
+		eq(work({ cleared = 87, moveOn = "Finish job  ✓" }).button, "Finish job", "or finish the job")
+		eq(work({ moveOn = "Head home  ›" }).button, "Head home", "or a walk's own")
+		eq(work({ finishing = true }).forms[1], "Finishing up…", "all done")
+
+		local trip = { label = "Deliver to 16 Oak Ln", kind = "Drop", place = "16 Oak Ln", cleared = 0, needed = 1 }
+		trip.full, trip.smaller = 134, 200
+		local out = work(trip)
+		eq(out.pin, true, "a delivery: a pin")
+		eq(out.forms[1], "16 Oak Ln", "where to")
+		eq(out.tip, "Tip 2:14", "the time left for the tip")
+		eq(out.late, false)
+		eq(out.line, nil, "one door has no line")
+		trip.full = -1
+		trip.smaller = 65.2
+		eq(work(trip).tip, "Small tip 1:06", "the full tip gone: the bar says so")
+		eq(work(trip).late, true)
+		trip.smaller = -1
+		eq(work(trip).tip, "No tip")
+		trip.cleared, trip.needed, trip.pickup, trip.place = 1, 4, true, "Sawyer Lumber's checkout"
+		eq(work(trip).forms[1], "Pick up at Sawyer Lumber's checkout", "a route's pickup says so")
+		eq(work(trip).line, 0.25, "a route's line is its stops")
+
+		local shelf = work({ label = "Shelve the dry goods", kind = "Setup", putAway = true, cleared = 3, needed = 5, full = 60, smaller = 120 })
+		eq(shelf.count, "3/5", "boxes put away are counted")
+		eq(shelf.tip, "Tip 1:00")
+		eq(work({ label = "Walk Biscuit", kind = "Stop", cleared = 1, needed = 5 }).count, "1/5", "and a walk's stops")
+		local order = { label = "Load the customers' orders into their cars", kind = "Drop", orders = true, cleared = 3, needed = 16, stop = "the blue sedan" }
+		eq(work(order).forms[1], "Load it into the blue sedan", "an order's car")
+		order.cleared, order.stop = 4, "the order counter"
+		eq(work(order).forms[1], "Pick it up at the order counter")
+		eq(work({ label = "Take the trays to the event", kind = "Drop", stop = "the event's serving table", cleared = 0, needed = 1 }).forms[1], "The event's serving table")
+		-- the clock is the card's
+		eq(`Full tip: {string.sub(JobBar.tip(134, 200), 5)} left`, JobCard.tip(134, 200), "the card's own time")
+	end)
+
+	test("job bar: shorter ways to say a step keep their sense", function()
+		eq(table.concat(JobBar.shorter("Pick up the paper in both restrooms"), "|"), "Pick up the paper in both restrooms|Pick up the paper")
+		eq(
+			table.concat(JobBar.shorter("Sweep the cross aisle and the front office"), "|"),
+			"Sweep the cross aisle and the front office|Sweep the cross aisle"
+		)
+		eq(#JobBar.shorter("Fold and stack the chairs"), 1, "\"Fold\" alone says nothing")
+		eq(#JobBar.shorter("Mow the front lawn"), 1)
+		eq(JobBar.shorter("Restrooms first: pick up all the paper")[2], "Restrooms first", "before a colon")
+	end)
+
+	test("job bar: every step and place fits, slim, with its words whole", function()
+		local labels, places = {}, {}
+		for _, def in Jobs :: any do
+			if type(def) == "table" and type(def.steps) == "table" then
+				for _, step in def.steps do
+					if type(step.label) == "string" then
+						labels[(step.label:gsub("{dog}", "Buttercup"))] = step
+					end
+				end
+				if type(def.pickupName) == "string" then
+					places[def.pickupName] = true
+				end
+			end
+		end
+		for _, npc in NPCs :: any do
+			if type(npc) == "table" and type(npc.address) == "string" then
+				places[npc.address] = true
+			end
+		end
+		local steps, unnamed = 0, {}
+		local function sound(name: string, words)
+			local laid = lay(words)
+			eq(laid.width <= HudLayout.BAR_WIDEST, true, `{name}: {laid.width} wide`)
+			-- nothing lies over the next part, or past the end
+			local x = 0
+			for _, part in { laid.name or false, laid.count or false, laid.tip or false, laid.button or false } do
+				if part then
+					eq((part :: any).x >= x + 5, true, `{name}: its parts are apart`)
+					x = (part :: any).x + (part :: any).width
+				end
+			end
+			eq(x < laid.width, true, `{name}: inside the bar`)
+			return laid
+		end
+		for label, step in labels do
+			steps += 1
+			if step.kind ~= "Drop" and not step.putAway then
+				local laid = sound(label, work({ label = label, kind = step.kind }))
+				eq(laid.name ~= nil, true, `{label}: named while working`)
+				eq(label:find((laid.name :: any).text, 1, true), 1, `{label}: in its own words`)
+				local ready = sound(label, work({ label = label, kind = step.kind, cleared = 87, moveOn = "Finish job  ✓" }))
+				eq(ready.button ~= nil and ready.count ~= nil, true, `{label}: its percent and button always show`)
+				if not ready.name then
+					table.insert(unnamed, label)
+				end
+			end
+		end
+		eq(steps > 40, true, "every step was tried")
+		table.sort(unnamed)
+		eq(
+			table.concat(unnamed, ", "),
+			"Mow the event lawn's southeast corner, Mow the event lawn's southwest corner",
+			"every step but the two longest is still named beside the button"
+		)
+		local seen = 0
+		for place in places do
+			seen += 1
+			eq((sound(place, JobBar.travel(place)).name :: any).text:lower(), place:lower(), `{place}: whole, riding there`)
+			local out = sound(place, work({ kind = "Drop", place = place, cleared = 0, needed = 1, full = 134, smaller = 200 }))
+			eq(out.name ~= nil and out.tip ~= nil, true, `{place}: with the tip's time`)
+			eq((out.name :: any).text:find("…", 1, true), nil, `{place}: whole there too`)
+		end
+		eq(seen > 25, true, "every place was tried")
+		-- longer than any: it loses its last words, never the time
+		local long = sound("long", work({ kind = "Drop", place = string.rep("Westbridge ", 6) .. "Motors", cleared = 0, needed = 1, full = 9, smaller = 9 }))
+		eq((long.name :: any).text:find("…", 1, true) ~= nil, true, "an impossible name is cut at a word")
+		-- the usual bar is about what Julie saw: 190 x 30 pixels on a phone
+		eq(lay(work({})).width * 0.72 <= 190, true, "Sweep the store 64%")
+		eq(lay(work({ cleared = 87, moveOn = "Next step  ›" })).width * 0.72 <= 230, true, "and with its button, no wider than the card")
+		eq(math.round(HudLayout.BAR * 0.72), 30, "30 pixels tall")
+	end)
+
+	test("job bar: it doesn't breathe as its numbers count", function()
+		eq(lay(work({ cleared = 11 })).width, lay(work({ cleared = 88 })).width, "a percent")
+		local function tip(seconds: number)
+			return lay(work({ kind = "Drop", place = "16 Oak Ln", cleared = 0, needed = 1, full = seconds, smaller = 300 })).width
+		end
+		eq(tip(71), tip(248), "a clock")
+	end)
+
+	test("job bar: 44 pixels for a finger, clear of the pills, in one place whatever it says", function()
+		for _, scale in { 0.72, 0.88, 1.15 } do
+			local top, tall = HudLayout.reach(HudLayout.TOP, HudLayout.BAR, scale)
+			eq(tall * scale >= 44, true, `{scale}: tall enough`)
+			eq(top >= 0, true, `{scale}: on the screen`)
+			eq(top <= HudLayout.TOP and top + tall >= HudLayout.TOP + HudLayout.BAR, true, `{scale}: over the whole bar`)
+			-- the whole card's buttons come lower than a finger on the bar: 10 + 16 + 3 + 20 + 3 + 18 + 3
+			eq(top + tall <= HudLayout.TOP + 73, true, `{scale}: a second tap can't reach Quit`)
+		end
+		for _, screen in { { 667, 375 }, { 844, 390 }, { 568, 320 }, { 1024, 768 }, { 375, 667 } } do
+			local scale = math.clamp(math.min(screen[1] / 1280, screen[2] / 720) * 1.1, 0.72, 1.15)
+			local w, h = screen[1] / scale, screen[2] / scale
+			local right, top = HudLayout.card(w, h, 166, HudLayout.BAR_WIDEST)
+			local left = w / 2 + right - HudLayout.BAR_WIDEST / 2
+			eq(left >= 0 and left + HudLayout.BAR_WIDEST <= w, true, `{screen[1]}: on the screen`)
+			eq(left >= HudLayout.LEFT + HudLayout.COLUMN + HudLayout.GAP or top >= 166 + HudLayout.GAP, true, `{screen[1]}: clear of the pills`)
+		end
+	end)
+
+	-- The HUD itself, run off Studio: stand-in objects that keep what they're told, and a clock the
+	-- tests turn.
+	local fs = require("@lune/fs")
+	local luau = require("@lune/luau")
+	local roblox = require("@lune/roblox")
+	local function hudOn(touch: boolean)
+		local h: any = { now = 100, sent = {}, taps = {} }
+		local waiting = {}
+		local function signal()
+			local fns = {}
+			return {
+				Connect = function(_, fn)
+					table.insert(fns, fn)
+					return { Disconnect = function() end }
+				end,
+				Wait = function() end,
+				Fire = function(...)
+					for _, fn in fns do
+						fn(...)
+					end
+				end,
+			}
+		end
+		local SCREEN, SCALE = { 844, 390 }, 0.72
+		local SIGNALS = { Activated = true, Changed = true, Completed = true, Heartbeat = true }
+		local KINDS = { Frame = "GuiObject", TextLabel = "GuiObject", TextButton = "GuiObject" }
+		local new
+		local methods: any = {}
+		function methods.GetChildren(o)
+			return table.clone(rawget(o, "kids"))
+		end
+		function methods.IsA(o, class)
+			return o.ClassName == class or KINDS[o.ClassName] == class
+		end
+		function methods.FindFirstChild(o, name)
+			for _, kid in rawget(o, "kids") do
+				if kid.Name == name then
+					return kid
+				end
+			end
+			return nil
+		end
+		methods.WaitForChild = methods.FindFirstChild
+		function methods.FindFirstChildOfClass(o, class)
+			for _, kid in rawget(o, "kids") do
+				if kid.ClassName == class then
+					return kid
+				end
+			end
+			return nil
+		end
+		function methods.GetPropertyChangedSignal(o, name)
+			local changed = rawget(o, "changed")
+			changed[name] = changed[name] or signal()
+			return changed[name]
+		end
+		function methods.GetAttribute(o, name)
+			return rawget(o, "attributes")[name]
+		end
+		function methods.GetAttributeChangedSignal()
+			return signal()
+		end
+		function methods.SetAttribute(o, name, value)
+			rawget(o, "attributes")[name] = value
+		end
+		function methods.AddTag() end
+		function methods.Destroy() end
+		function methods.PlayLocalSound() end
+		function methods.Clone(o)
+			local copy = new(o.ClassName)
+			for key, value in rawget(o, "props") do
+				if key ~= "Parent" then
+					copy[key] = value
+				end
+			end
+			return copy
+		end
+		function new(class: string): any
+			local o = { kids = {}, changed = {}, attributes = {}, signals = {} }
+			o.props = { ClassName = class, Name = class, Visible = true, Text = "", TextSize = 14, Scale = 1 }
+			return setmetatable(o, {
+				__index = function(_, key)
+					if methods[key] then
+						return methods[key]
+					elseif SIGNALS[key] then
+						o.signals[key] = o.signals[key] or signal()
+						return o.signals[key]
+					elseif key == "AbsoluteSize" then
+						if class == "ScreenGui" then
+							return roblox.Vector2.new(SCREEN[1], SCREEN[2])
+						end
+						local size = o.props.Size
+						local tall = if o.props.AutomaticSize == roblox.Enum.AutomaticSize.Y then 150 else size.Y.Offset
+						return roblox.Vector2.new(size.X.Offset * SCALE, tall * SCALE)
+					elseif key == "AbsolutePosition" then
+						return roblox.Vector2.new(0, 0)
+					end
+					return o.props[key]
+				end,
+				__newindex = function(self, key, value)
+					if o.props[key] == value then
+						return
+					end
+					if key == "Parent" and value then
+						table.insert(rawget(value, "kids"), self)
+					end
+					o.props[key] = value
+					if o.changed[key] then
+						o.changed[key].Fire()
+					end
+					if key == "Size" and o.changed.AbsoluteSize then
+						o.changed.AbsoluteSize.Fire()
+					end
+				end,
+			}) :: any
+		end
+		local input = new("UserInputService")
+		local TOUCH, KEYS = "Touch", "KeyboardAndMouse"
+		input.PreferredInput = if touch then TOUCH else KEYS
+		input.TouchEnabled = touch
+		local player = new("Player")
+		player:SetAttribute("DataLoaded", true)
+		local playerGui = new("PlayerGui")
+		playerGui.Name = "PlayerGui"
+		playerGui.Parent = player
+		local run = new("RunService")
+		local events: { [string]: any } = {}
+		local camera = new("Camera")
+		camera.ViewportSize = roblox.Vector2.new(SCREEN[1], SCREEN[2])
+		local services: any = {
+			Players = { LocalPlayer = player },
+			UserInputService = input,
+			RunService = run,
+			SoundService = new("SoundService"),
+			Workspace = { CurrentCamera = camera },
+			TextService = {
+				GetTextSize = function(_, text, size, font)
+					return roblox.Vector2.new(measure(text, size, font == roblox.Enum.Font.BuilderSansExtraBold), size)
+				end,
+			},
+			TweenService = {
+				Create = function(_, o, _, goal)
+					return {
+						Play = function()
+							for key, value in goal do
+								o[key] = value
+							end
+						end,
+						Completed = signal(),
+					}
+				end,
+			},
+		}
+		local modules: any = {
+			Ambience = { KEEP_AUDIBLE_TAG = "Keep" },
+			Items = Items,
+			Jobs = Jobs,
+			NPCs = NPCs,
+			DogWalks = require("../src/shared/Config/DogWalks"),
+			Format = Format,
+			HudLayout = HudLayout,
+			JobBar = JobBar,
+			JobCard = JobCard,
+			Sounds = { Cash = "" },
+			Net = {
+				event = function(name)
+					events[name] = events[name]
+						or {
+							OnClientEvent = signal(),
+							FireServer = function(_, ...)
+								table.insert(h.sent, `{name} {table.concat({ ... }, " ")}`)
+							end,
+						}
+					return events[name]
+				end,
+				func = function()
+					return { InvokeServer = function() end }
+				end,
+			},
+			Theme = {
+				Colors = setmetatable({}, {
+					__index = function(colors, name)
+						local color = roblox.Color3.new(0, 0, 0)
+						rawset(colors, name, color)
+						return color
+					end,
+				}),
+				Fonts = {
+					Heavy = roblox.Enum.Font.BuilderSansExtraBold,
+					Bold = roblox.Enum.Font.BuilderSansBold,
+					Medium = roblox.Enum.Font.BuilderSansMedium,
+				},
+				CornerPill = roblox.UDim.new(1, 0),
+				CornerCard = roblox.UDim.new(0, 14),
+				PanelTransparency = 0.12,
+			},
+		}
+		local function path(name: string): any
+			return setmetatable({ name = name }, {
+				__index = function(_, key)
+					return path(key)
+				end,
+			})
+		end
+		local enum = setmetatable({ PreferredInput = { Touch = TOUCH } }, {
+			__index = function(_, key)
+				return (roblox.Enum :: any)[key]
+			end,
+		})
+		local controller = luau.load(fs.readFile("src/client/Controllers/HudController.luau"), {
+			debugName = "HudController",
+			environment = {
+				game = {
+					GetService = function(_, name)
+						return services[name] or path(name)
+					end,
+				},
+				require = function(at)
+					return modules[at.name] or error(`no {at.name}`)
+				end,
+				Instance = { new = new },
+				Color3 = roblox.Color3,
+				UDim = roblox.UDim,
+				UDim2 = roblox.UDim2,
+				Vector2 = roblox.Vector2,
+				Vector3 = roblox.Vector3,
+				Enum = enum,
+				TweenInfo = { new = function() end },
+				typeof = function(value)
+					return if type(value) == "table" and value.isVector then "Vector3" else type(value)
+				end,
+				os = {
+					clock = function()
+						return h.now
+					end,
+				},
+				task = {
+					delay = function(seconds, fn)
+						table.insert(waiting, { at = h.now + seconds, fn = fn })
+					end,
+					spawn = function(fn)
+						fn()
+					end,
+				},
+			} :: any,
+		})()
+		controller.Start()
+		local gui = playerGui:FindFirstChild("Hud")
+		h.gui = gui
+		h.card = gui:FindFirstChild("JobTracker")
+		h.bar = h.card:FindFirstChild("Bar")
+		h.tapArea = gui:FindFirstChild("JobTap")
+		h.toast = gui:FindFirstChild("Toast")
+		h.confirm = gui:FindFirstChild("AbandonConfirm")
+		h.actions = h.card:FindFirstChild("Actions")
+		function h.pass(seconds: number)
+			local till = h.now + seconds
+			while h.now < till - 1e-6 do
+				h.now += 0.1
+				table.sort(waiting, function(a, b)
+					return a.at < b.at
+				end)
+				while waiting[1] and waiting[1].at <= h.now + 1e-6 do
+					table.remove(waiting, 1).fn()
+				end
+				run.Heartbeat.Fire(0.1)
+			end
+		end
+		function h.update(info, message)
+			if info then
+				local job = {
+					callId = "a",
+					npcId = "henderson",
+					target = { X = 0, Y = 0, Z = 0, isVector = true },
+					phase = "Travel",
+					address = "Junction Freight & Parcel",
+				}
+				for key, value in info do
+					(job :: any)[key] = value
+				end
+				info = job
+			end
+			events.JobUpdate.OnClientEvent.Fire(info, message)
+		end
+		function h.progress(step, cleared, needed, minimum)
+			events.JobProgress.OnClientEvent.Fire(step, cleared, needed, {}, minimum)
+		end
+		function h.reward(info)
+			events.JobReward.OnClientEvent.Fire(info)
+		end
+		function h.press(o)
+			-- (a finger lands on the room around a button; a hidden one takes nothing)
+			assert(o.Visible, `{o.Name} is hidden`)
+			o.Activated.Fire()
+		end
+		function h.use(what)
+			input.PreferredInput = if what == "Touch" then TOUCH else KEYS
+		end
+		function h.folded(): boolean
+			local folded = h.bar.Visible
+			-- one or the other, never both and never neither
+			eq(h.actions.Visible, not folded, "the whole card or the bar")
+			eq(h.card:FindFirstChild("Title").Visible, not folded, "its title with it")
+			eq(h.card.Size.Y.Offset, if folded then HudLayout.BAR else 0, "the card's own size is what shows")
+			return folded
+		end
+		function h.says(): string
+			local out = {}
+			for _, name in { "Pin", "Words", "Count", "Tip", "BarMoveOn" } do
+				local part = h.bar:FindFirstChild(name)
+				if part.Visible then
+					table.insert(out, if name == "BarMoveOn" then `[{part.Text}]` else part.Text)
+				end
+			end
+			return table.concat(out, " ")
+		end
+		return h
+	end
+	-- a job with several swept steps, to work through
+	local function stepped(): (string, any)
+		for id, def in Jobs :: any do
+			if type(def) == "table" and type(def.steps) == "table" and #def.steps >= 3 then
+				local plain = true
+				for _, step in def.steps do
+					plain = plain and step.kind ~= "Drop" and step.kind ~= "Stop" and not step.moveOnLabel
+				end
+				if plain then
+					return id, def
+				end
+			end
+		end
+		error("no such job")
+	end
+
+	test("job bar, played: riding, the whole card shows for 3 seconds, then the bar", function()
+		local id = stepped()
+		local h = hudOn(true)
+		eq(h.card.Visible, false, "no job, no card")
+		eq(h.tapArea.Visible, false, "and nothing to tap")
+		h.update({ jobId = id })
+		eq(h.card.Visible, true)
+		eq(h.folded(), false, "a new job: the whole card")
+		h.pass(2.8)
+		eq(h.folded(), false, "still, just short of 3 seconds")
+		h.pass(0.4)
+		eq(h.folded(), true, "then the bar")
+		eq(h.says(), "📍 Junction Freight & Parcel")
+		eq(h.card.Size.X.Offset <= HudLayout.BAR_WIDEST, true, "slim")
+		eq(h.card.Name, "JobTracker", "the name the destination label looks for, at its true size")
+		eq(h.tapArea.Visible and h.tapArea.Size.Y.Offset * 0.72 >= 44, true, "44 pixels for a finger")
+		eq(h.toast.Position.Y.Offset, HudLayout.TOP + HudLayout.BAR + HudLayout.GAP, "messages come up right under it")
+		h.pass(20)
+		eq(h.folded(), true, "and it stays")
+	end)
+
+	test("job bar, played: a tap opens the card, it closes itself or on a second tap", function()
+		local id = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id })
+		h.pass(4)
+		h.press(h.tapArea)
+		eq(h.folded(), false, "opened")
+		h.pass(4.8)
+		eq(h.folded(), false, "for 5 seconds")
+		h.pass(0.4)
+		eq(h.folded(), true, "then closed by itself")
+		h.press(h.tapArea)
+		h.pass(0.2)
+		h.press(h.tapArea)
+		eq(h.folded(), false, "a double tap doesn't open and close it")
+		h.pass(0.6)
+		h.press(h.tapArea)
+		eq(h.folded(), true, "a second tap closes it")
+		h.pass(4.6)
+		h.press(h.tapArea)
+		h.pass(1)
+		eq(h.folded(), false, "the first look's time doesn't close the next one")
+		eq(#h.sent, 0, "none of it told the server a thing")
+	end)
+
+	test("job bar, played: working, the 85% button, the next step, finishing", function()
+		local id, def = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id })
+		h.pass(4)
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 0, needed = 100, minimum = 85 })
+		eq(h.folded(), false, "the work starts: the whole card")
+		h.pass(3.2)
+		eq(h.folded(), true, "then the bar")
+		h.progress(1, 64, 100, 85)
+		eq(h.says(), `{def.steps[1].label} 64%`)
+		eq(h.bar:FindFirstChild("Line").Visible, true, "with its line")
+		eq(h.bar:FindFirstChild("Line"):FindFirstChild("Done").Size.X.Scale > 0.63, true)
+		h.progress(1, 86, 100, 85)
+		eq(h.folded(), true, "85% doesn't open the card")
+		eq(h.says():match("86%% %[Next step%]$") ~= nil, true, h.says())
+		local button = h.bar:FindFirstChild("BarMoveOn")
+		eq(button:FindFirstChild("Reach").Size.Y.Offset * 0.72 >= 44, true, "44 pixels for a finger")
+		h.press(button:FindFirstChild("Reach"))
+		eq(#h.sent, 0, "a finger already on its way to the bar finishes nothing")
+		h.pass(0.6)
+		h.progress(1, 87, 100, 85)
+		h.press(button:FindFirstChild("Reach"))
+		eq(table.concat(h.sent, ","), "JobCommand MoveOn", "then the button moves on, once")
+		eq(button.Visible, false, "and goes")
+		h.progress(2, 0, 50, 43)
+		eq(h.folded(), false, "a new step: the whole card")
+		eq(h.bar:FindFirstChild("Line"):FindFirstChild("Done").Size.X.Scale, 0, "the line starts again")
+		h.pass(3.2)
+		eq(h.folded(), true)
+		-- the last step: nearly all, then all of it
+		h.progress(#def.steps, 90, 100, 85)
+		h.pass(4)
+		eq(h.says():match("%[Finish job%]$") ~= nil, true, h.says())
+		h.progress(#def.steps, 100, 100, 85)
+		eq(h.says(), "Finishing up…")
+		h.reward({ jobId = id, npcId = "henderson", pay = 10, xp = 5 })
+		h.update(nil)
+		eq(h.card.Visible, false, "done")
+		eq(h.tapArea.Visible, false, "nothing left to tap")
+		h.pass(5)
+		h.update({ callId = "b", jobId = id })
+		eq(h.folded(), false, "the next job starts with the whole card again")
+	end)
+
+	test("job bar, played: closing the card can't land a finger on the bar's button", function()
+		local id = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 90, needed = 100, minimum = 85 })
+		h.pass(3.1)
+		eq(h.folded(), true)
+		h.press(h.bar:FindFirstChild("BarMoveOn"))
+		eq(#h.sent, 0, "just folded: not yet")
+		h.pass(0.6)
+		h.press(h.bar:FindFirstChild("BarMoveOn"))
+		eq(#h.sent, 1, "now it does")
+	end)
+
+	test("job bar, played: Quit is in the opened card, and still asks first", function()
+		local id = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id })
+		h.pass(4)
+		h.press(h.tapArea)
+		local quit = h.actions:FindFirstChild("Quit")
+		eq(quit:FindFirstChild("Reach").Size.Y.Offset * 0.72 >= 44, true, "44 pixels for a finger")
+		h.press(quit:FindFirstChild("Reach"))
+		eq(h.confirm.Visible, true, "\"Abandon Assignment?\"")
+		eq(#h.sent, 0, "nothing sent yet")
+		h.pass(6)
+		eq(h.folded() and h.confirm.Visible, true, "the card folds; the question stays")
+	end)
+
+	test("job bar, played: a delivery's tip counts down on the bar", function()
+		local delivery
+		for id, def in Jobs :: any do
+			if type(def) == "table" and def.steps and #def.steps == 1 and def.steps[1].route == "Delivery" and not def.cargoRoute then
+				delivery = id
+				break
+			end
+		end
+		local h = hudOn(true)
+		h.update({
+			jobId = delivery,
+			phase = "Working",
+			step = 1,
+			clearedCount = 0,
+			needed = 1,
+			place = "16 Oak Ln",
+			dueIn = 99.5,
+			targetSeconds = 120,
+		})
+		h.pass(4)
+		eq(h.folded(), true)
+		eq(h.says(), "📍 16 Oak Ln Tip 1:36")
+		h.pass(36)
+		eq(h.says(), "📍 16 Oak Ln Tip 1:00")
+		h.pass(65)
+		eq(h.says(), "📍 16 Oak Ln Small tip 0:55", "the full tip gone, and it says so")
+		h.pass(56)
+		eq(h.says(), "📍 16 Oak Ln No tip")
+		eq(h.folded(), true, "the clock never opened the card")
+	end)
+
+	test("job bar, played: a computer keeps its card as it was", function()
+		local id, def = stepped()
+		local h = hudOn(false)
+		h.update({ jobId = id })
+		h.pass(10)
+		eq(h.folded(), false, "riding")
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 40, needed = 100, minimum = 85 })
+		h.pass(10)
+		eq(h.folded(), false, "working")
+		eq(h.card.Size.X.Offset, HudLayout.CARD, "its width")
+		eq(h.card:FindFirstChildOfClass("UIPadding").PaddingLeft.Offset, 14, "its padding")
+		eq(h.card:FindFirstChildOfClass("UICorner").CornerRadius.Offset, 14, "its corners")
+		eq(h.card:FindFirstChild("Hint").Visible, false, "the tip's hint waits for 85%, as before")
+		eq(h.tapArea.Visible, false, "a click on it does nothing")
+		eq(h.actions:FindFirstChild("Quit"):FindFirstChild("Reach").Visible, false, "and its buttons are their own size")
+		h.progress(1, 86, 100, 85)
+		eq(h.card:FindFirstChild("Hint").Visible, true)
+		h.press(h.actions:FindFirstChild("MoveOn"))
+		eq(h.sent[1], "JobCommand MoveOn")
+		eq(#def.steps >= 3, true)
+	end)
+
+	test("job bar, played: it follows what the player is using", function()
+		local id = stepped()
+		local h = hudOn(false)
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 40, needed = 100, minimum = 85 })
+		h.pass(5)
+		h.use("Touch")
+		eq(h.folded(), true, "a finger on a laptop's screen: the bar")
+		eq(h.says():match("40%%$") ~= nil, true, "saying what it should")
+		h.press(h.tapArea)
+		h.pass(1)
+		h.use("Keys")
+		eq(h.folded(), false, "a tablet's keyboard: the card")
+		h.pass(10)
+		eq(h.folded(), false, "and it stays")
+		eq(h.tapArea.Visible, false)
+	end)
+end
+
 test("shopping: every vehicle in the shop has its own camera view (the Garage uses the same)", function()
 	local fs = require("@lune/fs")
 	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
@@ -18834,7 +19726,7 @@ local THIRTEEN = {
 		npc = "Dawson",
 		family = "Restrooms",
 		older = { "TruckStopCleaning", "TravelCenterWindows" },
-		round = { "TruckStopRestrooms", "TravelCenterWindows" },
+		round = { "TruckStopRestrooms", "TravelCenterCounters", "TravelCenterWindows" },
 	},
 	SpaInside = {
 		npc = "Delgado",
@@ -19389,7 +20281,9 @@ test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one
 	eq(moves, 2, "a step moved on by the player, and one that's done")
 	-- the screens: a later place's marks one step ahead, never the whole round at once
 	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
-	eq(wc:find("if SHOWN_FROM_START[step.kind] and not step.from then", 1, true) ~= nil, true, "the job's own from the start")
+	eq(wc:find("SHOWN_FROM_START[step.kind]\n\t\t\tand not step.from", 1, true) ~= nil, true, "the job's own from the start")
+	-- (2026-12-25) but a floor's dust waits for its sweep when the job begins in other rooms
+	eq(wc:find('and not (elsewhere and step.surface == "Room")', 1, true) ~= nil, true, "not the store's, from the restrooms")
 	eq(wc:find("if ahead and ahead.from and SHOWN_FROM_START[ahead.kind] then", 1, true) ~= nil, true, "then one ahead")
 end)
 
@@ -19461,7 +20355,7 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		TruckParkingCleanupA = 120, -- 118.6 s
 		TruckParkingCleanupB = 90, -- 93.3 s
 		SpaPayLaneWash = 90, -- 97.1 s
-		SpaVacuumBayWash = 120, -- 114.0 s, the birch bed first
+		SpaVacuumBayWash = 90, -- 90.0 s (2026-12-25), the birch bed first
 	}
 	local n = 0
 	for jobId, area in WorkBarriers.BY_JOB do
@@ -22574,6 +23468,15 @@ do
 					eq(p.sent[1], "BuyBundle ProDeliveryKit", `{case}, with the {own}: the kit`)
 				end
 			end
+			-- the server refuses it in Shopping's words
+			for _, level in { 7, 12, 13 } do
+				eq(
+					Inventory.needsWords(catalog.get("FrontCargoBasket"), level, catalog.get),
+					if on and level == 13 then "Needs either bicycle" else "Needs the Cruiser Bicycle",
+					`the server's words, Road Bike {if on then "on sale" else "hidden"}, Level {level}`
+				)
+				eq(Inventory.needsWords(catalog.get("RearRackPanniers"), level, catalog.get), "Needs the Front Cargo Basket")
+			end
 			-- the server sells it to a player with only the Road Bike, and it goes on that bike
 			local data: any = { Cash = 100, Inventory = { Items = { RoadBike = { boughtAt = 0, price = 2000 } }, Equipped = {} } }
 			eq((Inventory.buy(data, catalog.get("FrontCargoBasket"), true, 1)), true, "bought")
@@ -23764,6 +24667,90 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	end
 	local fs = require("@lune/fs")
 	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
+end)
+test("Litter never comes back: the screen picks it up only as fast as the server takes it", function()
+	-- (2026-12-25) Truck Court Cleanup: 146 pieces were refused in one job and shown on the ground again.
+	-- The limit stays (Level 13's times were measured with it); the player's screen keeps to it.
+	local Grid = require("../src/shared/Util/Grid")
+	eq(Grid.room(0, 0, 3), 9, "a burst at once")
+	eq(Grid.room(9, 0, 3), 0, "then none")
+	eq(Grid.room(9, 1, 3), 3, "three more a second later")
+	eq(Grid.room(50, 1, 3), 0, "never below none")
+	-- walked through litter that comes at 11 a second (the front of Town Hall), sent every 0.15 s, with
+	-- the server's step starting up to a third of a second after the screen's
+	for _, max in { 3, 3 * (3.2 / 2.4) ^ 2 } do
+		local burst = Grid.BURST * max / 3
+		for _, late in { 0, 0.15, 0.33 } do
+			local picked, taken, refused, queue, sent = 0, 0, 0, 0, 0
+			for frame = 1, 60 * 40 do
+				local t = frame / 60
+				local reach = math.floor(t * 11) - picked
+				local now = math.min(reach, Grid.room(picked, t, max, burst))
+				picked += now
+				queue += now
+				if t - sent >= 0.15 and queue > 0 then
+					sent = t
+					for _ = 1, queue do
+						if Grid.fastEnough(taken + 1, t - late, max, burst) then
+							taken += 1
+						else
+							refused += 1
+						end
+					end
+					queue = 0
+				end
+			end
+			eq(refused, 0, `{max} a second, {late} s late: none refused`)
+			eq(taken >= 40 * max, true, `and no slower than the limit: {taken}`)
+		end
+	end
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find('if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge', 1, true) ~= nil, true, "litter only")
+end)
+test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
+	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
+	-- are trying to clean"; measured the same day: 1.1 to 1.2 studs through a 10-stud ceiling)
+	local Headroom = require("../src/shared/Util/Headroom")
+	local G, NORMAL, HEAD = 196.2, 50, 5.4
+	eq(Headroom.jump(NORMAL, HEAD, nil, G), NORMAL, "outside: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, 16, G), NORMAL, "under a tall ceiling: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, HEAD, G), 0, "no room: no jump")
+	eq(Headroom.jump(NORMAL, HEAD + 1, HEAD, G), 0, "nor when the head is through already")
+	eq(Headroom.jump(0, HEAD, 10, G), 0, "at the wheel there's none, and it stays so")
+	eq(Headroom.jump(NORMAL, HEAD + 3, 10, G), 0, "up on a bed: none, so nobody hops on up its headboard")
+	eq(Headroom.jump(NORMAL, HEAD + 1.8, 10, G) > 0, true, "but on from a coffee table")
+	local last = 0
+	for ceiling = 6, 16 do
+		local power = Headroom.jump(NORMAL, HEAD, ceiling, G)
+		eq(power >= last and power <= NORMAL, true, `a {ceiling}-stud ceiling: {power}`)
+		last = power
+	end
+	-- jumped frame by frame, the way the controller does it, the head never reaches the ceiling
+	for _, fps in { 11, 20, 30, 60 } do
+		for _, ceiling in { 7, 8.8, 10, 12.5 } do
+			local dt = 1 / fps
+			local head, speed, top = HEAD, Headroom.jump(NORMAL, HEAD, ceiling, G) * 1.2, HEAD
+			for _ = 1, fps do
+				speed = Headroom.rise(speed, head, ceiling, dt)
+				head += speed * dt
+				speed -= G * dt
+				top = math.max(top, head)
+				if head <= HEAD then
+					break
+				end
+			end
+			eq(top <= ceiling - Headroom.CLEAR + 1e-6, true, `{fps} frames a second under {ceiling}: {top}`)
+			eq(ceiling < 8.8 or top - HEAD > 1.5, true, `and it's still a jump ({fps}, {ceiling}): {top - HEAD}`)
+		end
+	end
+	eq(Headroom.rise(-30, HEAD, 10, 1 / 60), -30, "falling is left alone")
+	eq(Headroom.rise(30, HEAD, nil, 1 / 60), 30, "and the open air")
+	local hc = require("@lune/fs").readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("if normal > 0 then", 1, true) ~= nil, true, "never gives a rider or a driver a jump")
+	eq(hc:find("local power = math.max(NONE, Headroom.jump(", 1, true) ~= nil, true, "its own 'none' is never the server's 0")
+	eq(hc:find("params.RespectCanCollide = true", 1, true) ~= nil, true, "unseen ceilings count too")
+	eq(hc:find("if not Workspace:Raycast(from, step, params) then", 1, true) ~= nil, true, "what's in front is no ceiling")
+	eq(require("@lune/fs").readFile("src/client/init.client.luau"):find('"HeadroomController"', 1, true) ~= nil, true, "started")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

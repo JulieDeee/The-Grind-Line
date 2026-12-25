@@ -1324,7 +1324,9 @@ local NPCs: { [string]: NPCDef } = {
 				"Town Hall's parcel and Lakeside's supplies are at our parcel counter, and Sawyer Lumber has the Academy's box.",
 			},
 			-- (Wave A, checkpoint 2)
-			JunctionOfficeWindows = { "The office's front glass is grimy, and the drivers' window too." },
+			JunctionOfficeWindows = {
+				"The office's glass is grimy all the way round the corner, and the drivers' window too.",
+			},
 			-- (Level 12, Julie's decision 6)
 			ParcelRound = {
 				"Three Main Street shops have parcels at our pickup window. They go out together.",

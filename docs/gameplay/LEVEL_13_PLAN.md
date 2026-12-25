@@ -74,9 +74,9 @@ Counted by a script on the game's own rules and the real jobs, with the switch o
 |---|---|---|---|---|
 | Harvest Foods, Mrs. Becker | the cross aisle and front office | the storefront windows; the west lot | 180 s, $375, 265 | Warehouse Sweep, Storefront Windows, West Lot Cleanup |
 | Westbridge Produce, Mr. Ortiz | the racked aisles | the front windows; the west lot, round the customers' cars | 195 s, $405, 280 | Warehouse Sweep, Warehouse Front Windows |
-| Junction, Mr. Hayes | the sort floor | the office windows; the truck court | 135 s, $280, 205 | Warehouse Floor Sweep, Office Windows, Truck Court Cleanup |
+| Junction, Mr. Hayes | the sort floor | all 14 office windows; the truck court | 180 s, $375, 265 | Warehouse Floor Sweep, Office Windows, Truck Court Cleanup |
 | Sawyer Lumber, Mr. Sawyer | the store and warehouse | the yard lane's litter; the dock apron washed (no window in reach) | 150 s, $315, 225 | Store and Warehouse Sweep, Yard Cleanup, Dock Apron Wash |
-| Travel Center, Mr. Dawson | the restrooms, store and lounge | the store's front windows | 210 s, $440, 300 | Truck Stop Cleaning, Store Front Windows |
+| Travel Center, Mr. Dawson | the restrooms, the store's counters, store and lounge | the store's front windows | 225 s, $470, 320 | Truck Stop Cleaning, Store Front Windows |
 | Auto Spa, Mr. Delgado | the detailing bays | the Spa's glass; the pay lanes' litter | 120 s, $250, 185 | Spa Windows, which has the bays' sweep already |
 | Star Laundry, Mrs. Chen | the plant | the windows; the east lot | 120 s, $250, 185 | her Level 12 inside job |
 | Brightwater Linen, Ms. Vasquez | the hall | the windows; the east lot and rear walk | 120 s, $250, 185 | her Level 12 inside job |
@@ -382,9 +382,11 @@ than a person. Standard tools; the pay is today's rule (25 s a car, 6 s between 
 - Westbridge Auto Service: three cars stand on open ground. The others there are on a lift or in a bay with no room round them.
 - **Vacuum Bays Wash** (Level 11, live): 93, 90 and 87 s in three runs, against 114 when it was priced ($250 and 185 XP for
   120 s). It has 247 marks to wash now and had 329; a parked car covers about that many, and the second car at the vacuums
-  is new. At 90 s the framework gives $190 and 150 XP. It stays at $250 unless Julie says otherwise: it's live.
+  is new. At 90 s the framework gives $190 and 150 XP, and that is its price now (Julie, 2026-12-25: "yes
+  to lowering the vacuum bays"). It replaces no job and no job replaces it.
 - **Auto Spa, inside, from the staff door** (off): about 101 and 105 s without the lost time, against the 112.6 s it was
-  priced on ($250 and 185 XP for 120 s). At 105 s the framework gives $220 and 165 XP. Not changed yet.
+  priced on ($250 and 185 XP for 120 s). At 105 s the framework gives $220 and 165 XP, the same as Spa Windows,
+  which it replaces and adds work to. It keeps $250 and 185 XP (Executive Development, 2026-12-25).
 
 **The drying towel** (Executive Development, 2026-12-25) is a new model: a soft cloth hanging from the fingers in folds, with
 a dark blue hem. It was a flat slab that looked like a metal rod from the side. Checked in Studio from the player's own
