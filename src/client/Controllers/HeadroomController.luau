@@ -5,6 +5,7 @@
 --   * a phone's player doesn't jump by themself at what they walk into (a sofa, a toilet): Roblox's own
 --     help on a touch screen, which is what lifted them while they cleaned;
 --   * a jump they do make is only as high as the room (Util/Headroom), so the head stays under it.
+--     On a slow phone the game carries a jump on for longer, so in the air it's slowed under the ceiling.
 -- Outside and in tall rooms everything is as before. The ceiling is looked for over the player and a
 -- step ahead, so no room needs anything marked in it. It's all on this player's own screen, for their
 -- own character; nothing goes to the server.
@@ -39,7 +40,7 @@ local function over(at: Vector3): number?
 	return if hit then hit.Position.Y else nil
 end
 
-local function check()
+local function check(dt: number)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -55,7 +56,16 @@ local function check()
 		normal, set = humanoid.JumpPower, nil
 	end
 	local at = root.Position
+	local top = head.Position.Y + head.Size.Y / 2
 	local ceiling = over(at)
+	local state = humanoid:GetState()
+	if state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Freefall then
+		local speed = root.AssemblyLinearVelocity
+		local rise = Headroom.rise(speed.Y, top, ceiling, dt)
+		if rise < speed.Y then
+			root.AssemblyLinearVelocity = Vector3.new(speed.X, rise, speed.Z)
+		end
+	end
 	local way = humanoid.MoveDirection
 	if way.Magnitude > 0.1 then
 		local next = over(at + way.Unit * AHEAD)
@@ -64,7 +74,6 @@ local function check()
 		end
 	end
 	if normal > 0 then
-		local top = head.Position.Y + head.Size.Y / 2
 		local power = Headroom.jump(normal, top, ceiling, Workspace.Gravity)
 		if math.abs(power - humanoid.JumpPower) > 0.05 then
 			humanoid.JumpPower = power
