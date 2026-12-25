@@ -423,6 +423,27 @@ local LIST: { ItemDef } = {
 		model = "Bicycle", -- its picture: VehicleService shares the bike in ReplicatedStorage.PropMeshes
 		available = true, -- on sale with the Garage (Milestone 6.3)
 	},
+	-- (Julie, 2026-12-24 and 25: "road bike level 13 for $2,000 is approved", "B, the club bike", "lets
+	-- do the speed at 29") Hidden until she approves pictures of the real model: then `available`.
+	{
+		id = "RoadBike",
+		name = "Road Bike",
+		description = "A light, quick bike with drop bars, for getting across town faster.",
+		brand = "Spoke & Pedal",
+		category = "Vehicle",
+		tier = 2,
+		slot = "Transport",
+		price = 2000,
+		requires = { level = 13 },
+		jobs = {},
+		benefits = {
+			summary = "About 29 studs a second to get around. Takes the cargo basket and the panniers.",
+			travelSpeed = 29,
+		},
+		model = "RoadBike", -- its picture, as the Cruiser's
+		available = false,
+		unlisted = true,
+	},
 	-- Cargo accessories (Milestone 7A, approved 2026-12-12): working equipment for the bike, owned for
 	-- good and fitted in the Garage (Config/Cargo has their capacity). Sold at Spoke & Pedal and in
 	-- Shopping's Vehicles tab. Together they're the Professional Bicycle Delivery Kit (BUNDLES).

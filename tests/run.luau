@@ -7134,13 +7134,16 @@ local APPROVED_ITEMS = {
 	{ "ProLitterPicker", "Pro Litter Picker", 700, 11 },
 	-- (Julie 2026-12-24: "approve level 11 commercial pressure washer for $1200")
 	{ "CommercialPressureWasher", "Commercial Pressure Washer", 1200, 11 },
+	-- (Julie 2026-12-24: "road bike level 13 for $2,000 is approved") hidden until its pictures are
+	{ "RoadBike", "Road Bike", 2000, 13 },
 }
 -- (2026-12-23) Level 11's broom and picker waited here for their held models and pictures; both on
 -- sale since (Executive Development, on Julie's approval).
 -- (2026-12-24) So is the Commercial Pressure Washer: Julie approved its picture.
-local WAITING_FOR_ART: { [string]: boolean } = {}
+-- (2026-12-25) The Road Bike waits for Julie to approve pictures of the real model.
+local WAITING_FOR_ART: { [string]: boolean } = { RoadBike = true }
 
-test("the approved catalog: names, prices and levels, $5,800 in all", function()
+test("the approved catalog: names, prices and levels, $7,800 in all", function()
 	local total, paid = 0, 0
 	for _, row in APPROVED_ITEMS do
 		local item = Items.get(row[1])
@@ -7152,7 +7155,7 @@ test("the approved catalog: names, prices and levels, $5,800 in all", function()
 		eq(item.tier, if row[1] == "CommercialPressureWasher" then 3 else 2, `{row[1]}'s tier`)
 		total += item.price
 	end
-	eq(total, 5800, "catalog total")
+	eq(total, 7800, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
 		-- (and the bike's cargo accessories in Milestone 7A, tested below)
@@ -9721,6 +9724,59 @@ test("vehicles: the Cruiser Bicycle, $300 at level 5, 26 studs/s, the Garage at 
 		eq(v.limit, v.speed + Vehicles.MARGIN, `{v.id} limit`)
 		eq(v.speed > Fitness.MAX_SPEED, true, `{v.id} is faster than top Fitness`)
 	end
+end)
+
+test("vehicles: the Road Bike, $2,000 at Level 13, 29 studs/s, hidden until its pictures are approved", function()
+	local bike, item = Vehicles.byId.RoadBike, Items.get("RoadBike") :: any
+	eq(bike.speed, 29, "Julie: 'lets do the speed at 29'")
+	eq(item.benefits.travelSpeed, bike.speed, "the catalog says the same speed")
+	eq(item.price, 2000, "price")
+	eq(item.requires.level, 13, "level")
+	eq(item.available == false and item.unlisted == true, true, "neither on sale nor shown yet")
+	eq(#(bike.paints :: any), 7, "the library's seven paints")
+	for _, name in bike.paints :: any do
+		eq(Vehicles.PAINTS[name] ~= nil, true, `{name} is one of them`)
+	end
+	-- the rider: the same reach from saddle to pedal as the Cruiser's, so the same bodies fit it
+	local r, c = bike.rider :: any, Vehicles.byId.CruiserBicycle.rider :: any
+	local function drop(x)
+		return x.saddle[2] - (x.crank[2] - x.crankRadius)
+	end
+	eq(math.abs(drop(r) - drop(c)) < 0.05, true, "saddle to pedal")
+	for _, legs in { 1, 1.6, 2, 2.4, 3, 4 } do
+		local a, b = Vehicles.fitScale(bike, legs), Vehicles.fitScale(Vehicles.byId.CruiserBicycle, legs)
+		eq(math.abs(a - b) < 0.02, true, `legs of {legs}: about the Cruiser's size`)
+	end
+	eq(r.saddle[2] > r.crank[2] + r.crankRadius and r.grip[3] < r.saddle[3], true, "saddle, cranks and grips")
+	eq(r.ground < r.crank[2] - r.crankRadius, true, "the pedals clear the ground")
+	eq(r.leanDegrees > c.leanDegrees and r.leanDegrees <= 35, true, "leans further than the Cruiser")
+	-- the measurements are the model's own: the frame's middle over the ground, the hubs, the height
+	local fs = require("@lune/fs")
+	local kit = fs.readFile("tools/westbridge-build/VehicleKit.luau")
+	eq(kit:find("Frame = { mesh = \"Frame\", mid = V(0, 1.9124, -0.0933), size = V(1.4984, 2.6749, 3.8066) }", 1, true) ~= nil, true, "the frame")
+	eq(r.ground, -1.9124, "the ground, from the frame's middle")
+	eq(math.abs(1.9124 + 2.6749 / 2 - bike.footprint.y) < 0.001, true, "its height")
+	eq(math.abs(r.crank[2] - (0.95 - 1.9124)) < 0.001 and math.abs(r.crank[3] - (0.25 + 0.0933)) < 0.001, true, "the cranks")
+	-- its wheels and cranks turn on each screen; the Cruiser is one solid piece and stays as it was
+	eq(r.forward == true and r.wheelRadius == 1.15, true, "the way a bike's do")
+	eq(c.forward == nil and c.crankTurn == nil and Vehicles.byId.CruiserBicycle.paints == nil, true, "the Cruiser unchanged")
+end)
+
+test("vehicles: the basket and the panniers fit both bicycles, each in its own place", function()
+	for _, id in { "FrontCargoBasket", "RearRackPanniers" } do
+		local a = CargoConfig.accessory(id) :: any
+		eq(Cargo.offset(a, "CruiserBicycle"), a.offset, `{id}: the Cruiser's place unchanged`)
+		eq(Cargo.offset(a, "RoadBike") ~= a.offset, true, `{id}: the Road Bike's own`)
+	end
+	eq(table.concat(Cargo.offset(CargoConfig.accessory("FrontCargoBasket") :: any, "CruiserBicycle"), " "), "0 2.7 -2", "basket")
+	eq(table.concat(Cargo.offset(CargoConfig.accessory("RearRackPanniers") :: any, "CruiserBicycle"), " "), "0 2.1 1.7", "panniers")
+	local fit = { FrontCargo = "FrontCargoBasket", RearCargo = "RearRackPanniers" }
+	eq(Cargo.capacity("RoadBike", fit), Cargo.capacity("CruiserBicycle", fit), "the same four packages")
+	-- the basket (0.6854 tall, 1.0625 deep) stands on the front rack, clear of the wheel and the bars
+	local o = Cargo.offset(CargoConfig.accessory("FrontCargoBasket") :: any, "RoadBike")
+	eq(math.abs(o[2] - 0.6854 / 2 - 2.467) < 0.01, true, "on the rack's rails")
+	eq(o[2] - 0.6854 / 2 > 2.3, true, "over the wheel")
+	eq(o[3] + 1.0625 / 2 < 1.57 - 3.01, true, "ahead of the bars")
 end)
 
 test("vehicles: each one says how riding looks and sounds (Phase 6.2)", function()

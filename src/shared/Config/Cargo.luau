@@ -35,6 +35,7 @@ Cargo.LOOKS = {
 -- The cargo slots each vehicle has, by vehicle id (Config/Vehicles). One accessory per slot.
 Cargo.VEHICLE_SLOTS = {
 	CruiserBicycle = { "FrontCargo", "RearCargo" },
+	RoadBike = { "FrontCargo", "RearCargo" }, -- (2026-12-25)
 } :: { [string]: { string } }
 
 -- Cargo built into a vehicle, without accessories (a car's trunk, later). Units by vehicle id.
@@ -52,6 +53,8 @@ export type Accessory = {
 	maxSize: Size,
 	prop: string,
 	offset: { number },
+	-- (2026-12-25) where it goes on a vehicle of another shape, by vehicle id (Util/Cargo.offset)
+	offsets: { [string]: { number } }?,
 	-- Where each package sits on it, in studs from the accessory's own pivot.
 	spots: { { number } },
 }
@@ -59,21 +62,23 @@ Cargo.ACCESSORIES = {
 	{
 		id = "FrontCargoBasket",
 		slot = "FrontCargo",
-		fits = { "CruiserBicycle" },
+		fits = { "CruiserBicycle", "RoadBike" },
 		units = 2,
 		maxSize = "Standard",
 		prop = "CargoBasket",
 		offset = { 0, 2.7, -2 }, -- over the front wheel, just under the handlebars
+		offsets = { RoadBike = { 0, 2.81, -2.03 } }, -- on its front rack, between the drop bars
 		spots = { { -0.27, 0.15, 0 }, { 0.27, 0.15, 0 } },
 	},
 	{
 		id = "RearRackPanniers",
 		slot = "RearCargo",
-		fits = { "CruiserBicycle" },
+		fits = { "CruiserBicycle", "RoadBike" },
 		units = 2,
 		maxSize = "Standard",
 		prop = "CargoPanniers",
 		offset = { 0, 2.1, 1.7 }, -- over the rear wheel, behind the saddle
+		offsets = { RoadBike = { 0, 2.02, 1.8 } },
 		spots = { { -0.3, 0.75, 0 }, { 0.3, 0.75, 0 } }, -- on top of the rack
 	},
 } :: { Accessory }

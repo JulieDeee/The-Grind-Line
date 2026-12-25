@@ -48,6 +48,11 @@ export type Rider = {
 	pedalX: number, -- how far out each pedal is
 	ground: number, -- where the wheels touch the ground (y)
 	leanDegrees: number, -- the rider's body leans forward this much over the bars
+	-- (the Road Bike, 2026-12-25) for a bike whose cranks and wheels are parts of their own and turn
+	-- (VehicleController): the pedals go round the way a bike's do, down at the front
+	forward: boolean?,
+	crankTurn: number?, -- radians the cranks turn for each stud ridden, full size (nil: the Cruiser's)
+	wheelRadius: number?, -- studs, full size
 }
 
 export type Vehicle = {
@@ -67,6 +72,9 @@ export type Vehicle = {
 	-- R15 legs (an R15 rider sits on `rider.saddle` instead)
 	leanDegrees: number, -- the most the rider and bike tilt into a turn (own screen only)
 	rider: Rider?, -- where the rider sits and holds on (see Rider)
+	-- (2026-12-25) The paints it comes in (Vehicles.PAINTS), the first one the shop's own. nil: its
+	-- body has one look.
+	paints: { string }?,
 	-- (Phase 6.2) Generated riding animations. Not played since the playtest of 2026-12-13: under
 	-- Server Authority animations a client plays on its own reach no one else, and the rider's
 	-- pose now comes from IKControls every screen sees.
@@ -83,6 +91,8 @@ export type Vehicle = {
 
 -- Walking's limit (Events.MAX_SPEED and Groceries.MAX_SPEED): above the top Fitness speed (21).
 Vehicles.WALK_LIMIT = 24
+-- (Julie, 2026-12-25) the Road Bike's speed: this one number (and the item's `travelSpeed`)
+local ROAD_BIKE_SPEED = 29
 -- A vehicle's limit is its speed plus this (walking has the same margin over 21, rounded up).
 Vehicles.MARGIN = 4
 
@@ -112,6 +122,18 @@ Vehicles.ON_FOOT = {
 	LawnMowing = "Mowing",
 	GroundsMowing = "Mowing",
 } :: { [string]: string }
+
+-- (2026-12-25) The vehicle library's seven paints (VehicleKit's VK.PAINT, the same numbers), red,
+-- green, blue from 0 to 1.
+Vehicles.PAINTS = {
+	White = { 1, 1, 1 },
+	Silver = { 0.8, 0.82, 0.85 },
+	Charcoal = { 0.3, 0.31, 0.33 },
+	Red = { 0.72, 0.1, 0.09 },
+	Burgundy = { 0.48, 0.08, 0.13 },
+	Blue = { 0.16, 0.3, 0.62 },
+	Green = { 0.12, 0.38, 0.22 },
+} :: { [string]: { number } }
 
 Vehicles.LIST = {
 	{
@@ -147,6 +169,47 @@ Vehicles.LIST = {
 		sounds = {
 			roll = "rbxassetid://9113429966", -- "Bicycle Pedal 1"
 			freewheel = "rbxassetid://9114454282", -- "Fishing Reel 4": soft clicks, like a freewheel
+		},
+	},
+	-- The Road Bike (Julie, 2026-12-25: "B, the club bike", "lets do the speed at 29"): $2,000 from
+	-- Level 13. Hidden (Config/Items) until she approves pictures of the real model. Its body is
+	-- made by tools/vehicle-assets/road-bike and VehicleKit's VK.roadBike.
+	{
+		id = "RoadBike",
+		kind = "Bicycle",
+		mount = "Carried",
+		class = "Personal",
+		seats = 1,
+		speed = ROAD_BIKE_SPEED,
+		limit = ROAD_BIKE_SPEED + Vehicles.MARGIN,
+		prop = "RoadBike",
+		-- (y is the model's own height, so its measurements below are at full size)
+		footprint = { x = 2.2, y = 3.25, z = 6 }, -- the bike is 1.5 x 3.25 x 5.5
+		canJump = false,
+		seatRaise = 1.3,
+		leanDegrees = 8,
+		-- From the frame's own middle, as make.ps1 prints it (0, 1.9124, -0.0933).
+		rider = {
+			saddle = { 0, 1.3, 1.06 },
+			grip = { 0.7, 1.22, -1.44 }, -- on the brake hoods
+			crank = { 0, -0.9624, 0.3433 },
+			crankRadius = 0.52,
+			pedalX = 0.45,
+			ground = -1.9124,
+			leanDegrees = 34,
+			forward = true,
+			crankTurn = 0.22,
+			wheelRadius = 1.15,
+		},
+		paints = { "Blue", "Red", "Green", "Burgundy", "Charcoal", "Silver", "White" },
+		animations = {
+			ride = "rbxassetid://116140935715562",
+			stop = "rbxassetid://137196385544691",
+			paceAt = 20,
+		},
+		sounds = {
+			roll = "rbxassetid://9113429966",
+			freewheel = "rbxassetid://9114454282",
 		},
 	},
 } :: { Vehicle }

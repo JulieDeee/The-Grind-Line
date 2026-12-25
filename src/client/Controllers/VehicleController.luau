@@ -45,6 +45,9 @@ type Rider = {
 	wasMoving: boolean,
 	crank: number, -- the pedals' turn (radians)
 	footDown: number, -- 0 pedaling .. 1 stopped with the right foot on the ground
+	-- (the Road Bike, 2026-12-25) its wheels and cranks, on the server's TurnWelds
+	turning: { { weld: Weld, base: CFrame, wheel: boolean } },
+	wheel: number, -- the wheels' turn (radians)
 	-- own rider only
 	own: boolean,
 	mount: Weld?,
@@ -119,6 +122,8 @@ end
 -- (playtest 2026-12-13) Radians the cranks turn for each stud ridden on a full-size bike (about
 -- 75 turns a minute at the bicycle's speed).
 local CRANK_TURN = 0.31
+-- (2026-12-25) Wheels and cranks turn only on bikes this near the camera (studs).
+local TURN_REACH = 160
 
 -- Moves a rider's pedals (the attachments the server's IKControls aim the feet at): round the
 -- cranks while moving; stopped, the right foot down beside the bike. The sole sits on the pedal.
@@ -135,8 +140,9 @@ local function turnPedals(r: Rider, speed: number, moving: boolean, dt: number, 
 	end
 	local fit = (r.bike:GetAttribute("RiderFit") :: number?) or 1
 	if moving then
-		r.crank = (r.crank + speed * CRANK_TURN / fit * dt) % (2 * math.pi)
+		r.crank = (r.crank + speed * (rider.crankTurn or CRANK_TURN) / fit * dt) % (2 * math.pi)
 	end
+	local turn = if rider.forward then -r.crank else r.crank
 	r.footDown += ((if moving then 0 else 1) - r.footDown) * k
 	local c, radius = rider.crank, rider.crankRadius
 	local function pedal(x: number, angle: number): Vector3
@@ -147,9 +153,27 @@ local function turnPedals(r: Rider, speed: number, moving: boolean, dt: number, 
 		local foot = r.character:FindFirstChild(`{side}Foot`)
 		return Vector3.new(0, if foot and foot:IsA("BasePart") then foot.Size.Y / 2 else 0.3, 0)
 	end
-	left.Position = pedal(-1, r.crank + math.pi) + sole("Left")
+	left.Position = pedal(-1, turn + math.pi) + sole("Left")
 	local ground = Vector3.new(rider.pedalX + 0.5, rider.ground, c[3]) * fit
-	right.Position = pedal(1, r.crank):Lerp(ground, r.footDown) + sole("Right")
+	right.Position = pedal(1, turn):Lerp(ground, r.footDown) + sole("Right")
+end
+
+-- (the Road Bike, 2026-12-25) Turns the wheels by the distance ridden, and the cranks with the
+-- pedals above. Only on this screen, as the lean is.
+local function turnParts(r: Rider, speed: number, moving: boolean, dt: number)
+	local rider = r.vehicle.rider
+	local camera = Workspace.CurrentCamera
+	if not (moving and rider and r.frame and camera) or #r.turning == 0 then
+		return
+	end
+	if (r.frame.Position - camera.CFrame.Position).Magnitude > TURN_REACH then
+		return
+	end
+	local fit = (r.bike:GetAttribute("RiderFit") :: number?) or 1
+	r.wheel = (r.wheel + speed * dt / ((rider.wheelRadius or 1) * fit)) % (2 * math.pi)
+	for _, t in r.turning do
+		t.weld.C0 = t.base * CFrame.Angles(-(if t.wheel then r.wheel else r.crank), 0, 0)
+	end
 end
 
 local function addRider(character: Model, bike: Model)
@@ -178,9 +202,16 @@ local function addRider(character: Model, bike: Model)
 		wasMoving = false,
 		crank = 0,
 		footDown = 1,
+		turning = {},
+		wheel = 0,
 		own = false,
 		lean = 0,
 	}
+	for _, d in bike:GetDescendants() do
+		if d:IsA("Weld") and d.Name == "TurnWeld" and d.Parent then
+			table.insert(r.turning, { weld = d, base = d.C0, wheel = d.Parent:GetAttribute("Turns") == "Wheel" })
+		end
+	end
 	riders[bike] = r
 	audioOn(r)
 	if character == player.Character then
@@ -284,11 +315,22 @@ end
 
 -- The Spoke & Pedal counter: the bicycles on sale there, the next one you don't own first.
 local COUNTER = { "MainStreet", "BikeShop", "Counter", "PurchasePoint" }
+-- the Cruiser's level: it's offered here before you can buy it, as it always was
+local COUNTER_LEVEL = 5
 
 local function counterOffer(): Items.ItemDef?
 	for _, v in Vehicles.LIST do
 		local item = Items.get(v.id)
-		if v.kind == "Bicycle" and item and item.available and not ShopApps.ownsItem(item.id) then
+		-- (2026-12-25: and that your level can buy, so a bike for later never hides the baskets)
+		local need = item and item.requires and item.requires.level or 1
+		local level = tonumber(player:GetAttribute("Level")) or 1
+		if
+			v.kind == "Bicycle"
+			and item
+			and item.available
+			and (level >= need or need <= COUNTER_LEVEL)
+			and not ShopApps.ownsItem(item.id)
+		then
 			return item
 		end
 	end
@@ -375,6 +417,7 @@ local function update(dt: number)
 		r.wasMoving = moving
 
 		turnPedals(r, speed, moving, dt, k)
+		turnParts(r, speed, moving, dt)
 
 		-- your own riding: lean into turns
 		if r.own then
