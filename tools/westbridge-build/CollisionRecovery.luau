@@ -1087,11 +1087,12 @@ local function frameBench(parent, bx, zc)
 	for _, q in { { -2.2, -3.2 }, { 2.2, -3.2 }, { -2.2, 3.2 }, { 2.2, 3.2 } } do
 		R(m, "Clamp", bx + q[1] - 0.4, zc + q[2] - 0.5, bx + q[1] + 0.4, zc + q[2] + 0.5, y + 0.95, y + 1.6, YLIFT)
 	end
-	-- the pulling tower at the bench's front corner, its chain to the clamp
+	-- the pulling tower at the bench's front corner
 	R(m, "TowerBase", bx + 3.0, zc - 8.4, bx + 4.2, zc - 6.4, y, y + 0.9, REDSTEEL)
 	R(m, "Tower", bx + 3.25, zc - 8.0, bx + 3.95, zc - 7.3, y + 0.9, y + 9.0, REDSTEEL)
 	R(m, "TowerHead", bx + 3.1, zc - 8.15, bx + 4.1, zc - 7.15, y + 9.0, y + 9.4, DARK)
-	rod(m, "Chain", V(bx + 3.6, y + 2.2, zc - 7.6), V(bx + 2.2, y + 1.3, zc - 3.4), 0.12, DARK)
+	-- (it hooks on the bench's side rail, outside the car's rear tyre)
+	rod(m, "Chain", V(bx + 3.6, y + 2.2, zc - 7.3), V(bx + 3.12, y + 0.6, zc - 1.2), 0.12, DARK)
 	-- the measuring cart (a screen on a rolling cabinet)
 	local mc = WB.model(m, "MeasuringCart")
 	R(mc, "Cabinet", bx - 4.6, zc - 2.0, bx - 3.6, zc - 0.6, y + 0.3, y + 3.6, BENCHSTEEL)
@@ -1409,7 +1410,7 @@ local PLACED = {
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(YARD_STALLS[3] + 4.5, Y, (YARD_Z[1] + YARD_Z[2]) / 2), facing = V(0, 0, -1), role = "Recovered" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(YARD_STALLS[4] + 4.5, Y, (YARD_Z[1] + YARD_Z[2]) / 2), facing = V(0, 0, -1), role = "Awaiting repair" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(YARD_STALLS[5] + 4.5, Y, (YARD_Z[1] + YARD_Z[2]) / 2), facing = V(0, 0, -1), role = "Awaiting repair" }, -- Level 13 details four cars
-	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAYS[1], SHOPY + 1.6, BAY_Z - 4 - 15.65 / 2), facing = V(0, 0, 1), role = "On the frame bench" },
+	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAYS[1], SHOPY + 0.95, BAY_Z - 4 - 15.65 / 2), facing = V(0, 0, 1), role = "On the frame bench" }, -- its wheels on the deck, its sills just over the clamps
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(BAYS[3], SHOPY, BAY_Z - 4 - 15.87 / 2), facing = V(0, 0, 1), role = "In paint prep" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BOOTH_DOOR, SHOPY, (BOOTH.z0 + BOOTH.z1) / 2 - 0.3), facing = V(0, 0, 1), role = "In the paint booth" },
 }
