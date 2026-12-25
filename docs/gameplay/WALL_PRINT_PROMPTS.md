@@ -15,19 +15,20 @@ not a cartoon.
 - No words, signatures, logos, people or real places.
 - Keep the main subject in the middle. The edges are trimmed a little to fit the frame.
 - Save them in `assets/Wall Prints`, with the file names below.
-- The new prints use the frames the game already has, so the shapes matter: wide, tall or square.
+- The new frame comes in three shapes, so the sizes matter: wide, tall or square. If the tool can't make 2:1, use 16:9: the top and
+  bottom are trimmed a little.
 
 ## 1. Lake at Sunrise (wide)
 
-File name: `LakeSunrise.png` · Size: 1536 x 864 (16:9)
+File name: `LakeSunrise.png` · Size: 1536 x 768 (2:1)
 
-> Soft painted landscape art print of a calm town lake at sunrise. A small white wooden gazebo on the far shore, weeping willow trees, pale pink and gold sky reflected in still blue water, light mist. Loose, gentle brush strokes, muted natural colors, peaceful and simple. The whole picture is the painting, edge to edge, main subject in the center. No frame, no border, no people, no text, no signature. 16:9 landscape.
+> Soft painted landscape art print of a calm town lake at sunrise. A small white wooden gazebo on the far shore, weeping willow trees, pale pink and gold sky reflected in still blue water, light mist. Loose, gentle brush strokes, muted natural colors, peaceful and simple. The whole picture is the painting, edge to edge, main subject in the center. No frame, no border, no people, no text, no signature. 2:1 landscape.
 
 ## 2. Maple Street in Autumn (wide)
 
-File name: `MapleStreet.png` · Size: 1536 x 864 (16:9)
+File name: `MapleStreet.png` · Size: 1536 x 768 (2:1)
 
-> Soft painted landscape art print of a quiet small-town street lined with big maple trees in autumn. Orange, red and gold leaves, a few brick storefronts and black lampposts set back behind the trees, warm late afternoon light. Loose, gentle brush strokes, warm muted colors. The whole picture is the painting, edge to edge, main subject in the center. No frame, no border, no people, no cars, no text, no signs, no signature. 16:9 landscape.
+> Soft painted landscape art print of a quiet small-town street lined with big maple trees in autumn. Orange, red and gold leaves, a few brick storefronts and black lampposts set back behind the trees, warm late afternoon light. Loose, gentle brush strokes, warm muted colors. The whole picture is the painting, edge to edge, main subject in the center. No frame, no border, no people, no cars, no text, no signs, no signature. 2:1 landscape.
 
 ## 3. Wildflowers in a Jar (tall)
 
@@ -52,6 +53,15 @@ File name: `NavyGold.png` · Size: 1024 x 1024 (1:1)
 File name: `MistyMountains.png` · Size: 1024 x 1024 (1:1)
 
 > Soft painted art print of layered mountains fading into morning mist, with a line of dark pine trees along the bottom. Blue-gray and soft green layers, pale sky, very simple and calm. Gentle watercolor texture. The whole picture is the painting, edge to edge, tallest peak near the center. No frame, no border, no people, no text, no signature. 1:1 square.
+
+## 7. City Skyline at Dusk (wide), to replace today's City Skyline Print
+
+File name: `CitySkyline.png` · Size: 1536 x 768 (2:1)
+
+> Soft painted art print of an imaginary city skyline at dusk seen across calm water. Tall buildings of different heights with small warm lit windows, a purple, pink and deep blue sky, soft reflections in the water. Clean straight buildings, gentle brush strokes, calm and elegant. The whole picture is the painting, edge to edge, tallest building in the center. No frame, no border, no real landmarks, no people, no text, no signature. 2:1 landscape.
+
+(Today's print still looks rough up close after its repair, because its frame model is bent. Proposed: this picture in a clean, flat
+frame, for homes, the shop and the offices. It waits for Julie's yes.)
 
 ## After they're made
 
