@@ -153,6 +153,46 @@ Windows.BY_JOB = {
 		maxSpots = 200,
 		ground = "The Copper Spoon windows",
 	},
+	-- (Level 13) Motor Row's dealers and the T&L Academy, each its inside job's second and third steps.
+	-- World's pane checks (docs/world/LEVEL_11_WORK_AREAS.md): Commercial Motors 6 panes, 185 spots;
+	-- Collision & Recovery 5 and 84; Auto Service 5 and 50; Economy Motors 5 and 144. Premier has none
+	-- in reach. One small pane at the back of Commercial Motors (12 spots) and of Economy Motors (6)
+	-- isn't worth the walk round, so each is left out.
+	CommercialMotorsWindows = {
+		building = { "Westbridge", "MotorRow", "CommercialMotors" },
+		keepOut = { { x0 = 618, x1 = 634, z0 = -756, z1 = -746 } },
+		maxSpots = 260,
+		ground = "Westbridge Commercial Motors windows",
+	},
+	CollisionWindows = {
+		building = { "Westbridge", "MotorRow", "CollisionRecovery" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "Motor Row Collision & Recovery windows",
+	},
+	AutoServiceWindows = {
+		building = { "Westbridge", "MotorRow", "AutoService" },
+		keepOut = {},
+		maxSpots = 200,
+		ground = "Westbridge Auto Service windows",
+	},
+	EconomyWindows = {
+		building = { "Westbridge", "MotorRow", "EconomyMotors" },
+		keepOut = { { x0 = 320, x1 = 362, z0 = -606, z1 = -597 } },
+		maxSpots = 200,
+		ground = "Economy Motors windows",
+	},
+	-- The Academy's front: the entrance's two side panes and the break room's window beyond, stood on
+	-- the covered walk. Its north and west faces and the warehouse's staff door aren't in it.
+	AcademyWindows = {
+		building = { "Westbridge", "CommercePark", "TransportAcademy" },
+		keepOut = {
+			{ x0 = -715, x1 = -647.2, z0 = -890, z1 = -770 },
+			{ x0 = -647.2, x1 = -630, z0 = -830, z1 = -770 },
+		},
+		maxSpots = 200,
+		ground = "T&L Academy front windows",
+	},
 } :: { [string]: Place }
 
 -- (Wave A) A window job's building path: its own (BY_JOB), or its customer's address's

@@ -119,6 +119,10 @@ Messages.PLACES = {
 	AutoSpa = { name = "Precision Auto Spa", at = { 654, 0.25, -516 }, radius = 12 },
 	-- (2026-12-20) Motor Row's first lot from Gateway Drive: its drive (tools/westbridge-build/EconomyMotors)
 	EconomyMotors = { name = "Economy Motors", at = { 321, 0.2, -460 }, radius = 14 },
+	-- (Level 13) the event lawn's gravel path, where the walk from the club plaza meets it, and the
+	-- Academy's enrollment counter (Config/Deliveries)
+	WestbridgeCommons = { name = "Westbridge Commons", at = { 62, 0.2, -524 }, radius = 14 },
+	TransportAcademy = { name = "the T&L Academy", at = { -658.25, 0.8, -860.25 }, radius = 10 },
 } :: { [string]: Place }
 
 -- What a message's one button can do:

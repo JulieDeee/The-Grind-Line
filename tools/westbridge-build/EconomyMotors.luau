@@ -716,6 +716,8 @@ function EM.building()
 	local mid = (SALES_DOOR[1] + SALES_DOOR[2]) / 2
 	door(sf, true, SALES_DOOR[1], mid, SALES.z1 - 0.3, FLOOR, 9.0, DOORGLASS, "EntranceDoor")
 	door(sf, true, mid, SALES_DOOR[2], SALES.z1 - 0.3, FLOOR, 9.0, DOORGLASS, "EntranceDoor", true)
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(sf, V(mid, FLOOR, SALES.z1 - 0.5), V(0, 0, 1), "Economy Motors", "front doors")
 	K.onFace(sf, PS, "DoorFrame", SALES_DOOR[1], SALES_DOOR[1] + 0.15, FLOOR, 9.2, -0.6, 0.05, NAVYM)
 	K.onFace(sf, PS, "DoorFrame", SALES_DOOR[2] - 0.15, SALES_DOOR[2], FLOOR, 9.2, -0.6, 0.05, NAVYM)
 	K.onFace(sf, PS, "DoorFrame", SALES_DOOR[1], SALES_DOOR[2], 9.0, 9.2, -0.6, 0.05, NAVYM)

@@ -133,6 +133,39 @@ MessageTexts.FAMILY = {
 	-- (Level 12) the two homes' yards
 	WillowYardOne = "Garden",
 	WillowYardTwo = "Garden",
+	-- (Level 13) one inside and one outside job a business
+	HarvestInside = "Inside",
+	ProduceInside = "Inside",
+	JunctionInside = "Inside",
+	SawyerInside = "Inside",
+	TravelCenterInside = "Restrooms",
+	SpaInside = "Inside",
+	StarLaundryInside = "Inside",
+	BrightwaterInside = "Inside",
+	LakesideInside = "Inside",
+	CopperSpoonInside = "Inside",
+	TownHallInside = "Inside",
+	CommercialMotorsInside = "Inside",
+	CollisionInside = "Inside",
+	AutoServiceInside = "Inside",
+	EconomyInside = "Inside",
+	PremierInside = "Inside",
+	AcademyInside = "Inside",
+	EventLawnSouthwest = "Lawn",
+	EventLawnSoutheast = "Lawn",
+	SouthGreen = "Lawn",
+	WillowYardDriveOne = "Garden",
+	WillowYardDriveTwo = "Garden",
+	StarLaundryGrounds = "Outside",
+	BrightwaterGrounds = "Outside",
+	LakesideGrounds = "Outside",
+	CopperSpoonGrounds = "Outside",
+	TownHallGrounds = "Outside",
+	HarvestGrounds = "Outside",
+	ProduceGrounds = "Outside",
+	JunctionGrounds = "Outside",
+	SawyerGrounds = "Outside",
+	TravelCenterGrounds = "Outside",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -307,6 +340,27 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for cleaning the restrooms and the floors today.",
 			"Thanks for taking care of the place.",
+		},
+	},
+	-- (Level 13) a business's whole inside round, or its outside one
+	Inside = {
+		great = {
+			"The floor, the lot outside, all of it is spotless. Thank you!",
+			"One round and the whole place looks new. Thanks!",
+		},
+		good = {
+			"Thanks for all the work here today.",
+			"The place looks much better. Thanks!",
+		},
+	},
+	Outside = {
+		great = {
+			"Everything outside looks brand new. Thank you!",
+			"I went out to look, and there isn't a mark on the paving. Thanks!",
+		},
+		good = {
+			"Thanks for all the work outside today.",
+			"It looks much cleaner out there. Thanks!",
 		},
 	},
 	Orders = {
@@ -511,6 +565,19 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		after = "Parker",
 		text = "The Copper Spoon caters our events. Ms. Moretti could use a hand in the kitchen.",
 		button = directions("The Copper Spoon", "CopperSpoon"),
+	},
+	-- Level 13
+	{
+		from = "Bennett",
+		about = { "Tran" },
+		text = "Ms. Tran looks after the Commons for the town. The lawns are growing fast, so I passed on your name.",
+		button = directions("the Commons", "WestbridgeCommons"),
+	},
+	{
+		from = "Sawyer",
+		about = { "Ingram" },
+		text = "We supply the driving academy in Commerce Park. Mrs. Ingram runs a tidy ship there and could use your help.",
+		button = directions("the T&L Academy", "TransportAcademy"),
 	},
 } :: { WestbridgeIntro }
 

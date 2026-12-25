@@ -1,8 +1,8 @@
 # Level 13: the job list (Gameplay, 2026-12-24)
 
 **Status: Julie approved the job list ("yes") and Westbridge's share of the calls ("yes 85%") on 2026-12-24.**
-Nothing here is built, and nothing starts before Level 12 is saved, published and checked. **Still with Julie: the
-painting jobs in section 10.**
+**Built and timed on 2026-12-25: all 32 new jobs are in the code with their final pay, XP and times, switched off
+(section 11).** Nobody can reach Level 13 yet. **Still with Julie: the painting jobs in section 10.**
 
 **In short**
 - **65 jobs to choose from** at Level 13, against 64 at Level 12. 16 of them are deliveries: a quarter,
@@ -11,12 +11,14 @@ painting jobs in section 10.**
   join up. That's 32 new jobs in place of 35 older ones, and the older ones still ring at Levels 11 and 12.
 - **Nobody loses work.** Every customer keeps at least one job, and Ms. Tran and Mrs. Ingram join.
 - **More mowing:** nine jobs mow at Level 13, against five at Level 12.
-- **Longer jobs:** the average goes from 111 seconds to 139. None is planned over 5 minutes.
+- **Longer jobs:** the average goes from 95 seconds to 113, over all the jobs to choose from. The 32 new ones take
+  75 to 210 seconds, 126 on average.
 - **No new kind of work.** Every task is one the game already has.
 - **Julie's answers** are in section 6.
 
-Every time below is an estimate until the job is timed in Studio. Then the framework sets its pay and XP, as
-always.
+Every new job was timed in Studio on 2026-12-25, and the framework set its pay and XP from that. The plan's guesses
+were too long: most jobs run shorter, so they pay less than the plan's times would have. Each still pays more than any
+one job it takes the place of.
 
 ## 1. What Julie has already decided
 
@@ -62,37 +64,36 @@ Counted by a script on the game's own rules, with stand-ins for the 32 new jobs.
 
 ### Inside: sweep, windows and the parking lot's litter (10)
 
-| Business | Inside | Then | Estimate | Takes the place of |
+| Business | Inside | Then | Time, pay, XP | Takes the place of |
 |---|---|---|---|---|
-| Harvest Foods, Mrs. Becker | the cross aisle and front office | the storefront windows; the west lot | 270 s | Warehouse Sweep, Storefront Windows, West Lot Cleanup |
-| Westbridge Produce, Mr. Ortiz | the racked aisles | the front windows; the west lot, round the customers' cars | 240 s | Warehouse Sweep, Warehouse Front Windows |
-| Junction, Mr. Hayes | the sort floor | the office windows; the truck court | 265 s | Warehouse Floor Sweep, Office Windows, Truck Court Cleanup |
-| Sawyer Lumber, Mr. Sawyer | the store and warehouse | the yard lane's litter (no window in reach) | 195 s | Store and Warehouse Sweep, Yard Cleanup |
-| Travel Center, Mr. Dawson | the restrooms, store and lounge | the store's front windows | 240 s | Truck Stop Cleaning, Store Front Windows |
-| Auto Spa, Mr. Delgado | the detailing bays | the Spa's glass; the pay lanes' litter | 170 s | Spa Windows, which has the bays' sweep already |
-| Star Laundry, Mrs. Chen | the plant | the windows; the east lot | 180 s | her Level 12 inside job |
-| Brightwater Linen, Ms. Vasquez | the hall | the windows; the east lot and rear walk | 195 s | her Level 12 inside job |
-| Lakeside, Ms. Parker | the warehouse | the windows; the staff yard and east lot | 240 s | her Level 12 inside job |
-| The Copper Spoon, Ms. Moretti | the kitchen | the windows; the west lot | 195 s | her Level 12 inside job |
+| Harvest Foods, Mrs. Becker | the cross aisle and front office | the storefront windows; the west lot | 180 s, $375, 265 | Warehouse Sweep, Storefront Windows, West Lot Cleanup |
+| Westbridge Produce, Mr. Ortiz | the racked aisles | the front windows; the west lot, round the customers' cars | 195 s, $405, 280 | Warehouse Sweep, Warehouse Front Windows |
+| Junction, Mr. Hayes | the sort floor | the office windows; the truck court | 135 s, $280, 205 | Warehouse Floor Sweep, Office Windows, Truck Court Cleanup |
+| Sawyer Lumber, Mr. Sawyer | the store and warehouse | the yard lane's litter; the dock apron washed (no window in reach) | 150 s, $315, 225 | Store and Warehouse Sweep, Yard Cleanup, Dock Apron Wash |
+| Travel Center, Mr. Dawson | the restrooms, store and lounge | the store's front windows | 210 s, $440, 300 | Truck Stop Cleaning, Store Front Windows |
+| Auto Spa, Mr. Delgado | the detailing bays | the Spa's glass; the pay lanes' litter | 120 s, $250, 185 | Spa Windows, which has the bays' sweep already |
+| Star Laundry, Mrs. Chen | the plant | the windows; the east lot | 120 s, $250, 185 | her Level 12 inside job |
+| Brightwater Linen, Ms. Vasquez | the hall | the windows; the east lot and rear walk | 120 s, $250, 185 | her Level 12 inside job |
+| Lakeside, Ms. Parker | the warehouse | the windows; the staff yard and east lot | 135 s, $280, 205 | her Level 12 inside job |
+| The Copper Spoon, Ms. Moretti | the kitchen | the windows; the west lot | 120 s, $250, 185 | her Level 12 inside job |
 
-- **Harvest is the one to watch.** Its three jobs are paid for 360 seconds together today. The windows should
-  take far less than their 150. If it still measures over 5 minutes, the front office comes out.
+- **Harvest was the one to watch,** in case it ran over 5 minutes. It takes 173 seconds, so the front office stays in.
 - **Mr. Dawson's truck parking** goes with his outside job, because the truck stop is already full.
 
 ### Outside: what's left of the grounds, in one job (10)
 
-| Business | Tasks | Estimate | Takes the place of |
+| Business | Tasks | Time, pay, XP | Takes the place of |
 |---|---|---|---|
-| Harvest Foods | blow the side strip's leaves; wash the whole dock apron | 230 s | Side Strip Leaf Clearing and both apron halves |
-| Westbridge Produce | blow the forecourt's leaves; wash it | 90 s | Frontage Leaf Clearing, Produce Forecourt Wash |
-| Junction | blow the forecourt's leaves; wash the truck well | 150 to 210 s | Forecourt Leaf Clearing, Truck Well Wash |
-| Sawyer Lumber | blow the forecourt's leaves; wash the car park and the dock apron | 265 s | Forecourt Leaf Clearing, both car park halves, Dock Apron Wash |
-| Travel Center | wash the forecourt; pick up the truck parking's litter | 160 s | Forecourt Pressure Wash, Truck Parking Cleanup |
-| Town Hall, Mrs. Bennett | blow the forecourt's leaves; wash the portico and forecourt, with its panes | 90 s | Forecourt Leaf Clearing, Portico and Forecourt Wash |
-| Star Laundry | mow the front lawn; wash the dock apron | 235 s | none: new at Level 13 |
-| Brightwater Linen | blow the plaza's leaves; wash the dock apron | 170 s | none: new at Level 13 |
-| Lakeside | mow the tent yard and side lawn; wash the dock apron | 260 s | none: new at Level 13 |
-| The Copper Spoon | blow the terrace's leaves; wash the van court and service yard | 150 s | none: new at Level 13 |
+| Harvest Foods | blow the side strip's leaves; wash the whole dock apron | 210 s, $440, 300 | Side Strip Leaf Clearing and both apron halves |
+| Westbridge Produce | blow the forecourt's leaves; wash it | 90 s, $190, 150 | Frontage Leaf Clearing, Produce Forecourt Wash |
+| Junction | blow the forecourt's leaves; wash the truck well | 165 s, $345, 245 | Forecourt Leaf Clearing, Truck Well Wash |
+| Sawyer Lumber | blow the forecourt's leaves; wash the car park | 180 s, $375, 265 | Forecourt Leaf Clearing, both car park halves |
+| Travel Center | wash the forecourt; pick up the truck parking's litter, both halves | 150 s, $315, 225 | Forecourt Pressure Wash, Truck Parking Cleanup |
+| Town Hall, Mrs. Bennett | blow the forecourt's leaves; wash the portico and forecourt | 105 s, $220, 165 | Forecourt Leaf Clearing, Portico and Forecourt Wash |
+| Star Laundry | mow the front lawn; wash the dock apron | 180 s, $375, 265 | none: new at Level 13 |
+| Brightwater Linen | blow the plaza's leaves; wash the dock apron | 165 s, $345, 245 | none: new at Level 13 |
+| Lakeside | mow the tent yard and side lawn; wash the dock apron | 195 s, $405, 280 | none: new at Level 13 |
+| The Copper Spoon | blow the terrace's leaves; wash the van court and service yard | 105 s, $220, 165 | none: new at Level 13 |
 
 - **This settles the overpaid leaf and washing jobs from Level 13 on.** Six Level 11 jobs pay for far more time
   than they take. All six are inside these new ones, which are timed and priced fresh. At Levels 11 and 12 Julie
@@ -101,25 +102,26 @@ Counted by a script on the game's own rules, with stand-ins for the 32 new jobs.
 
 ### The rest (12)
 
-| Job | Customer | Tasks | Estimate |
+| Job | Customer | Tasks | Time, pay, XP |
 |---|---|---|---|
-| Town Hall sweep | Mrs. Bennett | the lobby, the hall and the records room; replaces today's sweep | 105 s |
-| Yard and Driveway, 1 Willow Crescent | Mrs. Chen | Level 12's yard job, then the driveway and front walk; replaces it | 185 s |
-| Yard and Driveway, 2 Willow Crescent | Ms. Vasquez | the same | 155 s |
-| Showroom and windows | Mr. Turner, Commercial Motors | the showroom, then its corner glass | about 120 s |
-| Body shop and windows | Ms. Jensen, Collision & Recovery | the body shop, never the paint booth, then the reception's glass | about 120 s |
-| Service hall and windows | Mr. Ellis, Auto Service | the service hall, then the bay doors' panes and office windows | about 120 s |
-| Sales floor and windows | Ms. Young, Economy Motors | the sales floor, then the pavilion's windows | about 90 s |
-| Showroom and frontage | Mr. Quinn, Premier | the showroom, then the leaves under the red maple | about 90 s |
-| Academy sweep and windows | Mrs. Ingram, T&L Academy | the ground floor, then the front glass | 210 s |
-| Event Lawn, southwest | Ms. Tran, the Commons | mow; pick up the litter along its path | about 205 s |
-| Event Lawn, southeast | Ms. Tran | the same, on the other half | about 205 s |
-| South Green | Ms. Tran | mow; pick up the litter on the lake path beside it | about 165 s |
+| Town Hall sweep, windows and forecourt | Mrs. Bennett | the lobby, the hall and the records room, the front panes, then the forecourt's litter; replaces today's sweep | 90 s, $190, 150 |
+| Yard and Driveway, 1 Willow Crescent | Mrs. Chen | Level 12's yard job, then the driveway and front walk; replaces it | 105 s, $220, 165 |
+| Yard and Driveway, 2 Willow Crescent | Ms. Vasquez | the same | 90 s, $190, 150 |
+| Showroom, windows and lot | Mr. Turner, Commercial Motors | the showroom, its corner glass, then the lot's litter | 90 s, $190, 150 |
+| Body shop, windows and lot | Ms. Jensen, Collision & Recovery | the body shop, never the paint booth, the reception's glass, then the lot's litter | 75 s, $155, 130 |
+| Service hall, windows and lot | Mr. Ellis, Auto Service | the service hall and its two open bays, the office's and hall's windows, then the rear lot's litter | 75 s, $155, 130 |
+| Sales floor, windows and lot | Ms. Young, Economy Motors | the sales floor, the pavilion's windows, then the west row's litter | 75 s, $155, 130 |
+| Showroom and frontage | Mr. Quinn, Premier | the showroom, the leaves under the red maple, then the lot's litter | 75 s, $155, 130 |
+| Academy sweep, windows and lot | Mrs. Ingram, T&L Academy | the ground floor, the front glass, then the car park's litter | 75 s, $155, 130 |
+| Event Lawn, southwest | Ms. Tran, the Commons | mow; pick up the litter along its path | 75 s, $155, 130 |
+| Event Lawn, southeast | Ms. Tran | the same, on the other half | 75 s, $155, 130 |
+| South Green | Ms. Tran | mow; pick up the litter on the lake path beside it | 90 s, $190, 150 |
 
 - **Mr. Quinn has no windows to wash.** World's check in Studio found no showroom glass in reach at Premier, so
   the leaves take their place.
 - **Ms. Tran's lawns stay off the middle of the event lawn,** where the event setup, serving and tear-down are.
-- The five dealers' floors have never been counted in Studio, so theirs are the roughest times.
+- **The dealers' and the Academy's floors are small.** Sweeping and windows alone were over in under 70 seconds, the
+  shortest job allowed, so all six also pick up their own lot's litter.
 
 **What stays as it is:** the Town Hall Lawn, the Travel Center's corner lawn, the Vacuum Bays Wash, the seven
 details (now 4 cars), the Car-Trunk Orders, Event Setup, Event Serving, Event Tear-Down, the 16 deliveries, and
@@ -220,7 +222,6 @@ work starts I propose a plain name, the time each saves and its picture.
 Level 12 businesses, the two houses and Town Hall; then the dealers and the Academy; then Ms. Tran's lawns. As at
 Level 12, an older job stops only in the same save as the one that replaces it.
 
-
 ## 10. Painting jobs: a proposal for Julie (2026-12-24)
 
 Julie asked: "is there any painting we could add to level 12 or 13? paint the green bike lane on the roads? paint
@@ -273,3 +274,49 @@ of each kind takes little extra work.
 **Two questions for Julie**
 1. **Should Level 13 get these four painting jobs?** I recommend yes.
 2. **Is it all right that Fence Painting stops at Level 13 then?** I recommend yes.
+
+## 11. What's built (2026-12-25)
+
+**The switch is `Levels.LEVEL_13` (Config/Levels), off.** It's the only one: turning it on opens Level 13 with its
+4,000 XP, its 65 jobs, the two new customers and the 85% share. It goes on only after QA's pass and Julie's yes. The two
+$800 tools and the Road Bike each go on sale separately, once Julie has seen them.
+
+| Part | State |
+|---|---|
+| The 32 jobs of section 3 | built, each played from start to finish in Studio, timed, and priced by the framework; none failed |
+| The list with the switch on | 65 jobs, 16 of them deliveries, counted on the real jobs |
+| The calls with the switch on | about 390 sessions of 50 calls, three times: 85% from Westbridge, all 65 jobs ring, about 40 different jobs a session, and no job rings more than 4.2 times a session on average |
+| Jobs that are replaced twice | the rule follows the whole chain |
+| One job at several places | the player holds every place on the round; each closed area closes when its own step begins |
+| Mrs. Ingram and Ms. Tran | in the customer list from Level 13, with their portraits and introductions; the phone's count of customers leaves them out until then |
+| The two $800 tools | built, with their own looks, and timed; hidden until Julie approves each one's name, time saved and picture |
+| The 6 new ways in (the dealers and the Academy) | placed by World and used in the timing |
+| The seven details at 4 cars | waiting for the fourth car at the Auto Spa and at Collision & Recovery to be in Studio |
+| The cargo on the Road Bike | written, with Transportation & Logistics (their `transport/next-rides` and `gameplay/road-bike-cargo`): the same four packages, sold to an owner of either bicycle, and fitted to a new bicycle at once; not tried in Studio yet |
+
+**How they were timed.** Played in Studio at 50 to 59 frames a second by a test player who walks the shortest sensible
+way and never stands still, with the standard tools, from the building's door or the work's place to the reward. Any time
+the test player lost against a door or a parked car is taken off. The times are in `tools/economy/real-times.luau`.
+
+**What changed from the plan while timing** (all inside the 65 jobs and the framework)
+- **Sawyer Lumber's dock apron** goes with the inside job. The store and yard lane alone took 81 seconds, which would have
+  paid less than the Yard Cleanup they replace, and the outside job had 267.
+- **Town Hall's panes** go with the sweep, and so does the forecourt's litter, which is new.
+- **The lot's litter** joins the inside job at all five dealers and the Academy.
+- **Auto Service** sweeps its two open bays too. Its windows are the office's and the hall's side windows: the bay doors'
+  small panes don't count as windows in the game.
+- **The Travel Center** picks up both halves of its truck parking.
+- Commercial Motors and Economy Motors leave out one small window each at the back, so nobody walks round the
+  building for it.
+- Ms. Tran's two event lawns are the corners nearest the club plaza, 10 or more studs from the event setup's last
+  table.
+
+**The two $800 tools, timed**
+
+| Tool | The same work with the standard tools | With the Pro kit | With this one |
+|---|---|---|---|
+| Commercial Window Kit | 90 s (Commercial Motors' whole job) | 76 s | **61 s** |
+| Commercial Car Wash Kit | 41 s (a lap round each of three cars) | 31 s | **24 s** |
+
+The car wash times are worked out on the real marks of five groups of cars at Premier, for a player who laps each car and
+goes back for what was missed. The test player's own runs agree but vary, because it snags on parked cars.

@@ -48,6 +48,7 @@
 --   Paint = a weathered fence picket (or post), painted white with a brush
 --   Stain = grime on paving, washed off with a pressure washer
 local Deliveries = if script then require(script.Parent.Deliveries) else (require :: any)("./Deliveries")
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 local Detailing = if script then require(script.Parent.Detailing) else (require :: any)("./Detailing")
 local WorkSites = if script then require(script.Parent.WorkSites) else (require :: any)("./WorkSites")
 local Calls = if script then require(script.Parent.Calls) else (require :: any)("./Calls")
@@ -115,8 +116,8 @@ export type Step = {
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
 	-- (Level 11, combined jobs) Worked at a neighbouring place, not the job's own site: a Config/
 	-- Leaves, Floors or Windows BY_JOB key, made into a site of its tool's kind (the leaves' piles
-	-- too). The job holds only its own site's work area, so the place is the same ground or one no
-	-- other job uses.
+	-- too). (Level 13) Or an older job's id: the place it works at. The job holds every place on its
+	-- round, from the ring until it ends (JobService stepAreas).
 	from: string?,
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
@@ -2482,8 +2483,7 @@ end
 -- H. (Combined jobs: Executive Development 2026-12-23, "combine them, not price them short"; Julie,
 -- "yes use the plan") Five short jobs are a step of a neighbouring job of the same customer now,
 -- each worked at its own place (Step `from`: its Config/Leaves, Floors or Windows BY_JOB area,
--- piles and panes) while the job holds only its own lock: the same ground, or ground no other job
--- uses (tests). Each measured whole in Studio (2026-12-23) and priced by the framework.
+-- piles and panes). Each measured whole in Studio (2026-12-23) and priced by the framework.
 local function addSteps(host: string, base: string, place: string, label: string, first: boolean?)
 	local steps = Jobs[host].steps
 	local added = copySteps(Jobs[base].steps)
@@ -2751,6 +2751,680 @@ if Calls.LEVEL_12_SETTLED then
 	for id, level in Calls.MOVED_UP do
 		Jobs[id].unlockLevel = level
 	end
+end
+
+-- J. (Level 13: docs/gameplay/LEVEL_13_PLAN.md; Julie, 2026-12-24: "yes" to its job list) One inside
+-- job and one outside job a business, each its older jobs' work in one round, at the places those
+-- jobs already work at (Step `from`: an older job's id, or a place of its own). While one runs, every
+-- area on its round is held (JobService stepAreas), so it never meets an older job there. All 32 were
+-- timed in Studio on 2026-12-25 with the standard tools (beside each time), and paid by the
+-- framework. They're `pending` until Levels.LEVEL_13, the one switch; what each takes the place of
+-- keeps ringing until then (`outgrownBy`). First, the six Level 11 businesses.
+local LEVEL_13_WAITS: boolean? = if Levels.LEVEL_13 then nil else true
+
+-- J1. Inside: the floor swept, the windows washed from outside, then the lot's litter.
+Jobs.HarvestInside = commercial("FloorSweeping", {
+	id = "HarvestInside",
+	displayName = "Sweep, Windows and West Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the warehouse sweep and the west lot",
+	order = 116,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { Cleaning = 125, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 180, -- 173.4 s
+	minSeconds = 75,
+})
+Jobs.ProduceInside = commercial("FloorSweeping", {
+	id = "ProduceInside",
+	displayName = "Sweep, Windows and West Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the racked aisles and the west lot",
+	order = 117,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 405,
+	xp = 280,
+	skills = { Cleaning = 140, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 195, -- 193.4 s
+	minSeconds = 80,
+})
+Jobs.JunctionInside = commercial("FloorSweeping", {
+	id = "JunctionInside",
+	displayName = "Sweep, Windows and Truck Court",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the sort floor and the truck court",
+	order = 118,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 280,
+	xp = 205,
+	skills = { Cleaning = 105, PropertyMaintenance = 10, CustomerService = 10 },
+	estimatedSeconds = 135, -- 133.4 s
+	minSeconds = 55,
+})
+Jobs.SawyerInside = commercial("FloorSweeping", {
+	id = "SawyerInside",
+	displayName = "Store, Yard and Dock Apron",
+	work = "sweeping, litter cleanup and pressure washing",
+	done = "the store, the yard and the dock apron",
+	order = 119,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 315,
+	xp = 225,
+	skills = { Cleaning = 85, PropertyMaintenance = 40, CustomerService = 10 },
+	estimatedSeconds = 150, -- 145.9 s
+	minSeconds = 60,
+})
+Jobs.TravelCenterInside = commercial("FloorSweeping", {
+	id = "TravelCenterInside",
+	displayName = "Truck Stop Cleaning and Windows",
+	work = "truck stop and window cleaning",
+	done = "the truck stop",
+	order = 120,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 440,
+	xp = 300,
+	skills = { Cleaning = 130, PropertyMaintenance = 45, CustomerService = 10 },
+	estimatedSeconds = 210, -- 206 s
+	minSeconds = 85,
+})
+Jobs.SpaInside = commercial("FloorSweeping", {
+	id = "SpaInside",
+	displayName = "Bays, Windows and Pay Lanes",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the whole Spa",
+	order = 121,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 75, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 120, -- 112.6 s
+	minSeconds = 50,
+})
+-- The older job's own steps, floor by floor (Config/Floors BY_JOB): the cross aisle's packing litter
+-- comes before its sweep, and the truck stop's restrooms before its store.
+Jobs.HarvestInside.steps = copySteps(Jobs.HarvestCrossAisleSweep.steps)
+Jobs.TravelCenterInside.steps = copySteps(Jobs.TruckStopCleaning.steps)
+Jobs.HarvestInside.steps[2].label = "Sweep the cross aisle and the front office"
+Jobs.ProduceInside.steps[1].label = "Sweep the racked aisles"
+Jobs.JunctionInside.steps[1].label = "Sweep the sort floor"
+Jobs.SawyerInside.steps[1].label = "Sweep the store and the warehouse"
+Jobs.SpaInside.steps[1].label = "Sweep the detailing bays"
+addSteps("HarvestInside", "StorefrontWindows", "StorefrontWindows", "Wash the office windows")
+addSteps("HarvestInside", "HarvestLotCleanup", "HarvestLotCleanup", "Pick up the west lot's litter")
+addSteps("ProduceInside", "ProduceWindows", "ProduceWindows", "Wash the front windows")
+addSteps("ProduceInside", "ProduceLotCleanup", "ProduceLotCleanup", "Pick up the west lot's litter")
+addSteps("JunctionInside", "JunctionOfficeWindows", "JunctionOfficeWindows", "Wash the office windows")
+addSteps(
+	"JunctionInside",
+	"JunctionTruckCourtCleanup",
+	"JunctionTruckCourtCleanup",
+	"Pick up the truck court's litter"
+)
+addSteps("SawyerInside", "YardCleanup", "SawyerYardLaneCleanup", "Pick up the yard lane's litter")
+Jobs.SawyerInside.steps[1].coverage = 0.6 -- (the older sweep's 0.4)
+Jobs.SawyerInside.steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
+-- (timed 2026-12-25) its dock apron goes with the store, not with the car park: 81 s and 267 s
+-- before, when the store and the lane alone paid less than the Yard Cleanup they replace
+addSteps("SawyerInside", "SawyerApronWash", "SawyerApronWash", "Wash the dock apron")
+addSteps("TravelCenterInside", "TravelCenterWindows", "TravelCenterWindows", "Wash the store's windows")
+addSteps("SpaInside", "WindowCleaning", "SpaWindows", "Wash the Spa's windows")
+addSteps("SpaInside", "GroundsCleanup", "SpaPayLaneCleanup", "Pick up the pay lanes' litter")
+Jobs.SpaInside.steps[#Jobs.SpaInside.steps].cellSize = 3 -- (the lots' litter jobs' spacing)
+
+-- J2. Outside: the leaves, then the paving washed. The Travel Center's: the forecourt washed, then the
+-- truck parking's litter.
+Jobs.HarvestGrounds = commercial("LeafBlowing", {
+	id = "HarvestGrounds",
+	displayName = "Side Strip and Dock Apron",
+	work = "leaf clearing and pressure washing",
+	done = "the side strip and the dock apron",
+	order = 122,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 440,
+	xp = 300,
+	skills = { PropertyMaintenance = 110, Cleaning = 45, Landscaping = 20, CustomerService = 10 },
+	estimatedSeconds = 210, -- 217.4 s
+	minSeconds = 85,
+})
+Jobs.ProduceGrounds = commercial("LeafBlowing", {
+	id = "ProduceGrounds",
+	displayName = "Forecourt Leaves and Wash",
+	work = "leaf clearing and pressure washing",
+	done = "the forecourt",
+	order = 123,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 35, Landscaping = 25, Cleaning = 15, CustomerService = 10 },
+	estimatedSeconds = 90, -- 86.9 s
+	minSeconds = 35,
+})
+Jobs.JunctionGrounds = commercial("LeafBlowing", {
+	id = "JunctionGrounds",
+	displayName = "Forecourt and Truck Well",
+	work = "leaf clearing and pressure washing",
+	done = "the forecourt and the truck well",
+	order = 124,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 345,
+	xp = 245,
+	skills = { PropertyMaintenance = 90, Cleaning = 35, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 165, -- 170.7 s
+	minSeconds = 65,
+})
+Jobs.SawyerGrounds = commercial("LeafBlowing", {
+	id = "SawyerGrounds",
+	displayName = "Forecourt and Car Park",
+	work = "leaf clearing and pressure washing",
+	done = "the forecourt and the car park",
+	order = 125,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { PropertyMaintenance = 100, Cleaning = 35, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 180, -- 187.3 s
+	minSeconds = 75,
+})
+Jobs.TravelCenterGrounds = commercial("PressureWashing", {
+	id = "TravelCenterGrounds",
+	displayName = "Forecourt Wash and Truck Parking",
+	work = "pressure washing and litter cleanup",
+	done = "the forecourt and the truck parking",
+	order = 126,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 315,
+	xp = 225,
+	skills = { Cleaning = 100, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 150, -- 145.8 s
+	minSeconds = 60,
+})
+Jobs.HarvestGrounds.steps[1].label = "Blow the side strip's leaves into the piles"
+for _, id in { "ProduceGrounds", "JunctionGrounds", "SawyerGrounds" } do
+	Jobs[id].steps[1].label = "Blow the forecourt's leaves into the piles"
+end
+Jobs.TravelCenterGrounds.steps[1].label = "Wash the forecourt"
+addSteps("HarvestGrounds", "PressureWashing", "HarvestApronWash", "Wash the dock apron")
+addSteps("ProduceGrounds", "ProduceForecourtWash", "ProduceForecourtWash", "Wash the forecourt")
+addSteps("JunctionGrounds", "JunctionApronWash", "JunctionApronWash", "Wash the truck well")
+addSteps("SawyerGrounds", "PressureWashing", "SawyerCarParkWash", "Wash the car park")
+addSteps(
+	"TravelCenterGrounds",
+	"TruckParkingCleanupA",
+	"TruckParkingCleanupA",
+	"Pick up the west bays' litter"
+)
+-- (Level 13 has no call for the east half on its own: Config/Calls)
+addSteps(
+	"TravelCenterGrounds",
+	"TruckParkingCleanupB",
+	"TruckParkingCleanupB",
+	"Pick up the east bays' litter"
+)
+Jobs.JunctionGrounds.steps[2].coverage = 0.95 -- (the older job's 0.8)
+-- the whole apron at one go: grime on all of it, a little wider apart than the halves' 1.4
+Jobs.HarvestGrounds.steps[2].coverage = 1
+Jobs.SawyerGrounds.steps[2].coverage = 0.75 -- between its two halves' 0.8 and 0.7
+
+-- J3. The four Level 12 businesses, Town Hall and the two homes. Inside: Level 12's own inside job (its
+-- floor, then its windows), then the litter in its lot, a place of its own (Config/Grounds BY_JOB).
+Jobs.StarLaundryInside = commercial("FloorSweeping", {
+	id = "StarLaundryInside",
+	displayName = "Sweep, Windows and East Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the plant and the east lot",
+	order = 127,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 85, PropertyMaintenance = 15, CustomerService = 10 },
+	estimatedSeconds = 120, -- 124.6 s
+	minSeconds = 50,
+})
+Jobs.BrightwaterInside = commercial("FloorSweeping", {
+	id = "BrightwaterInside",
+	displayName = "Sweep, Windows and East Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the linen hall and the east lot",
+	order = 128,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 80, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 120, -- 121.6 s
+	minSeconds = 50,
+})
+Jobs.LakesideInside = commercial("FloorSweeping", {
+	id = "LakesideInside",
+	displayName = "Sweep, Windows and Yard",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the warehouse and the yard",
+	order = 129,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 280,
+	xp = 205,
+	skills = { Cleaning = 95, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 135, -- 130.2 s
+	minSeconds = 55,
+})
+Jobs.CopperSpoonInside = commercial("FloorSweeping", {
+	id = "CopperSpoonInside",
+	displayName = "Sweep, Windows and West Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the kitchen and the west lot",
+	order = 130,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 80, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 120, -- 121.9 s
+	minSeconds = 50,
+})
+for id, want in
+	{
+		StarLaundryInside = { "StarLaundrySweep", "StarEastLotCleanup", "Pick up the east lot's litter" },
+		BrightwaterInside = {
+			"BrightwaterSweep",
+			"BrightwaterLotCleanup",
+			"Pick up the east lot's and rear walk's litter",
+		},
+		LakesideInside = {
+			"LakesideSweep",
+			"LakesideYardCleanup",
+			"Pick up the staff yard's and east lot's litter",
+		},
+		CopperSpoonInside = { "CopperSpoonSweep", "SpoonLotCleanup", "Pick up the west lot's litter" },
+	}
+do
+	Jobs[id].steps = copySteps(Jobs[want[1]].steps)
+	addSteps(id, "GroundsCleanup", want[2], want[3])
+	Jobs[id].steps[#Jobs[id].steps].cellSize = 3 -- (the lots' litter jobs' spacing)
+end
+-- Town Hall's: the lobby and the municipal hall, and the records room with them (Config/Floors), then its
+-- front windows, then the litter on the forecourt and the sidewalk along it (Config/Grounds BY_JOB)
+Jobs.TownHallInside = commercial("FloorSweeping", {
+	id = "TownHallInside",
+	displayName = "Sweep, Windows and Forecourt",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the ground floor and the forecourt",
+	order = 131,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 65, PropertyMaintenance = 10, CustomerService = 10 },
+	estimatedSeconds = 90, -- 94.3 s
+	minSeconds = 35,
+})
+
+Jobs.TownHallInside.steps[1].label = "Sweep the ground floor"
+addSteps("TownHallInside", "WindowCleaning", "TownHallWindows", "Wash the front windows")
+addSteps("TownHallInside", "GroundsCleanup", "TownHallFrontCleanup", "Pick up the forecourt's litter")
+Jobs.TownHallInside.steps[4].cellSize = 2.5 -- (a small place: closer than the lots' 3)
+
+-- J4. Outside: the leaves or the front lawn, then the dock apron (or the van court) washed.
+Jobs.StarLaundryGrounds = commercial("GroundsMowing", {
+	id = "StarLaundryGrounds",
+	displayName = "Front Lawn and Dock Apron",
+	work = "lawn mowing and pressure washing",
+	done = "the front lawn and the dock apron",
+	order = 132,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { Landscaping = 60, PropertyMaintenance = 65, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 180, -- 182.6 s
+	minSeconds = 75,
+})
+Jobs.BrightwaterGrounds = commercial("LeafBlowing", {
+	id = "BrightwaterGrounds",
+	displayName = "Plaza Leaves and Dock Apron",
+	work = "leaf clearing and pressure washing",
+	done = "the plaza and the dock apron",
+	order = 133,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 345,
+	xp = 245,
+	skills = { PropertyMaintenance = 85, Cleaning = 30, Landscaping = 25, CustomerService = 10 },
+	estimatedSeconds = 165, -- 161.2 s
+	minSeconds = 65,
+})
+Jobs.LakesideGrounds = commercial("GroundsMowing", {
+	id = "LakesideGrounds",
+	displayName = "Lawns and Dock Apron",
+	work = "lawn mowing and pressure washing",
+	done = "the lawns and the dock apron",
+	order = 134,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 405,
+	xp = 280,
+	skills = { Landscaping = 80, PropertyMaintenance = 60, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 195, -- 200.1 s
+	minSeconds = 80,
+})
+Jobs.CopperSpoonGrounds = commercial("LeafBlowing", {
+	id = "CopperSpoonGrounds",
+	displayName = "Terrace and Van Court",
+	work = "leaf clearing and pressure washing",
+	done = "the terrace and the van court",
+	order = 135,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 220,
+	xp = 165,
+	skills = { PropertyMaintenance = 55, Cleaning = 20, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 105, -- 103.7 s
+	minSeconds = 40,
+})
+Jobs.TownHallGrounds = commercial("LeafBlowing", {
+	id = "TownHallGrounds",
+	displayName = "Forecourt and Portico",
+	work = "leaf clearing and pressure washing",
+	done = "the forecourt and the portico",
+	order = 136,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 220,
+	xp = 165,
+	skills = { PropertyMaintenance = 55, Cleaning = 25, Landscaping = 10, CustomerService = 10 },
+	estimatedSeconds = 105, -- 101.6 s
+	minSeconds = 40,
+})
+Jobs.StarLaundryGrounds.steps[1].label = "Mow the front lawn"
+Jobs.BrightwaterGrounds.steps[1].label = "Blow the plaza's leaves into the piles"
+Jobs.LakesideGrounds.steps[1].label = "Mow the tent yard and the side lawn"
+Jobs.CopperSpoonGrounds.steps[1].label = "Blow the terrace's leaves into the piles"
+Jobs.TownHallGrounds.steps[1].label = "Blow the forecourt's leaves into the piles"
+addSteps("StarLaundryGrounds", "PressureWashing", "StarApronWash", "Wash the dock apron")
+addSteps("BrightwaterGrounds", "PressureWashing", "LinenApronWash", "Wash the dock apron")
+addSteps("LakesideGrounds", "PressureWashing", "LakesideApronWash", "Wash the dock apron")
+addSteps("CopperSpoonGrounds", "PressureWashing", "SpoonCourtWash", "Wash the van court and the service yard")
+for _, id in { "StarLaundryGrounds", "BrightwaterGrounds", "LakesideGrounds", "CopperSpoonGrounds" } do
+	Jobs[id].steps[2].coverage = 1 -- (as Harvest's whole apron)
+end
+-- (the portico wash's own two window steps go with the inside job, as every business's windows do)
+addSteps("TownHallGrounds", "TownHallPorticoWash", "TownHallPorticoWash", "Wash the portico and forecourt")
+while #Jobs.TownHallGrounds.steps > 2 do
+	table.remove(Jobs.TownHallGrounds.steps)
+end
+Jobs.TownHallGrounds.steps[2].coverage = 0.6 -- (the older wash's 0.45: about 80 s, no more than it pays for)
+
+-- J5. The two homes: Level 12's yard job, then the driveway and the front walk washed (Julie,
+-- 2026-12-24: "yes use that plan for levels 13 to 15"). The paving is the lot's own (Config/WorkSites
+-- `drive`), so it works however a home is turned.
+Jobs.WillowYardDriveOne = commercial("GroundsMowing", {
+	id = "WillowYardDriveOne",
+	displayName = "Yard and Driveway: 1 Willow Crescent",
+	work = "yard care and driveway washing",
+	done = "the yard and the driveway",
+	place = "1 Willow Crescent, Westbridge",
+	order = 137,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 45, PropertyMaintenance = 35, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 105, -- 105.4 s
+	minSeconds = 40,
+})
+Jobs.WillowYardDriveTwo = commercial("GroundsMowing", {
+	id = "WillowYardDriveTwo",
+	displayName = "Yard and Driveway: 2 Willow Crescent",
+	work = "yard care and driveway washing",
+	done = "the yard and the driveway",
+	place = "2 Willow Crescent, Westbridge",
+	order = 138,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { Landscaping = 40, PropertyMaintenance = 30, Cleaning = 5, CustomerService = 10 },
+	estimatedSeconds = 90, -- 95.4 s
+	minSeconds = 35,
+})
+for id, want in
+	{
+		WillowYardDriveOne = { "WillowYardOne", "WillowDriveOne" },
+		WillowYardDriveTwo = { "WillowYardTwo", "WillowDriveTwo" },
+	}
+do
+	Jobs[id].steps = copySteps(Jobs[want[1]].steps)
+	addSteps(id, "PressureWashing", want[2], "Wash the driveway and the front walk")
+end
+
+-- J6. Motor Row's five dealers and the T&L Academy (Mrs. Ingram): the floor swept (Config/Floors), then
+-- the front's glass washed (Config/Windows). Premier has no glass in reach, so its second task is the
+-- leaves under the red maple (Config/Leaves). Then the litter in the lot's stalls (Config/Grounds BY_JOB),
+-- as at every other business.
+Jobs.CommercialMotorsInside = commercial("FloorSweeping", {
+	id = "CommercialMotorsInside",
+	displayName = "Truck Showroom, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the truck showroom and the lot",
+	order = 139,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 50, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 90, -- 89.6 s
+	minSeconds = 35,
+})
+Jobs.CollisionInside = commercial("FloorSweeping", {
+	id = "CollisionInside",
+	displayName = "Body Shop, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the body shop and the lot",
+	order = 140,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 50, PropertyMaintenance = 15, CustomerService = 10 },
+	estimatedSeconds = 75, -- 68.5 s
+	minSeconds = 30,
+})
+Jobs.AutoServiceInside = commercial("FloorSweeping", {
+	id = "AutoServiceInside",
+	displayName = "Service Hall, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the service hall and the lot",
+	order = 141,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 55, PropertyMaintenance = 10, CustomerService = 10 },
+	estimatedSeconds = 75, -- 71.1 s
+	minSeconds = 30,
+})
+Jobs.EconomyInside = commercial("FloorSweeping", {
+	id = "EconomyInside",
+	displayName = "Sales Floor, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the sales floor and the lot",
+	order = 142,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 45, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 75, -- 79.9 s
+	minSeconds = 30,
+})
+Jobs.PremierInside = commercial("FloorSweeping", {
+	id = "PremierInside",
+	displayName = "Showroom, Maple Leaves and Lot",
+	work = "sweeping, leaf clearing and litter cleanup",
+	done = "the showroom and the lot",
+	order = 143,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 50, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 75, -- 73.5 s
+	minSeconds = 30,
+})
+Jobs.AcademyInside = commercial("FloorSweeping", {
+	id = "AcademyInside",
+	displayName = "Sweep, Windows and Car Park",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the ground floor and the car park",
+	order = 144,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 55, PropertyMaintenance = 10, CustomerService = 10 },
+	estimatedSeconds = 75, -- 77.3 s
+	minSeconds = 30,
+})
+Jobs.CommercialMotorsInside.steps[1].label = "Sweep the showroom"
+Jobs.CollisionInside.steps[1].label = "Sweep the body shop"
+Jobs.AutoServiceInside.steps[1].label = "Sweep the service hall"
+Jobs.EconomyInside.steps[1].label = "Sweep the sales floor"
+Jobs.PremierInside.steps[1].label = "Sweep the showroom"
+Jobs.AcademyInside.steps[1].label = "Sweep the ground floor"
+addSteps("CommercialMotorsInside", "WindowCleaning", "CommercialMotorsWindows", "Wash the showroom's windows")
+addSteps("CollisionInside", "WindowCleaning", "CollisionWindows", "Wash the reception's windows")
+addSteps("AutoServiceInside", "WindowCleaning", "AutoServiceWindows", "Wash the windows")
+addSteps("EconomyInside", "WindowCleaning", "EconomyWindows", "Wash the windows")
+addSteps("PremierInside", "LeafBlowing", "PremierMapleLeaves", "Blow the red maple's leaves into the piles")
+addSteps("AcademyInside", "WindowCleaning", "AcademyWindows", "Wash the front windows")
+for id, want in
+	{
+		CommercialMotorsInside = { "CommercialLotCleanup", "Pick up the display row's litter" },
+		CollisionInside = { "CollisionLotCleanup", "Pick up both lots' litter" },
+		AutoServiceInside = { "AutoServiceLotCleanup", "Pick up the rear lot's litter" },
+		EconomyInside = { "EconomyLotCleanup", "Pick up the west row's litter" },
+		PremierInside = { "PremierLotCleanup", "Pick up the lot's litter" },
+		AcademyInside = { "AcademyLotCleanup", "Pick up the car park's litter" },
+	}
+do
+	if id ~= "AcademyInside" then
+		-- (small floors: more of each gets dust than the usual 0.4; Premier's, with no windows, the most)
+		Jobs[id].steps[1].coverage = if id == "PremierInside" then 0.9 else 0.6
+	end
+	addSteps(id, "GroundsCleanup", want[1], want[2])
+	Jobs[id].steps[#Jobs[id].steps].cellSize = 3 -- (the lots' litter jobs' spacing)
+end
+
+-- J7. Westbridge Commons (Ms. Tran, the town's parks supervisor): a lawn mowed (Config/WorkSites), then the
+-- litter on the path beside it picked up (Config/Grounds).
+Jobs.EventLawnSouthwest = commercial("GroundsMowing", {
+	id = "EventLawnSouthwest",
+	displayName = "Event Lawn: Southwest",
+	work = "lawn mowing and litter pickup",
+	done = "the event lawn",
+	order = 145,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Landscaping = 60, Cleaning = 5, CustomerService = 10 },
+	estimatedSeconds = 75, -- 79 s
+	minSeconds = 30,
+})
+Jobs.EventLawnSoutheast = commercial("GroundsMowing", {
+	id = "EventLawnSoutheast",
+	displayName = "Event Lawn: Southeast",
+	work = "lawn mowing and litter pickup",
+	done = "the event lawn",
+	order = 146,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 155,
+	xp = 130,
+	skills = { Landscaping = 60, Cleaning = 5, CustomerService = 10 },
+	estimatedSeconds = 75, -- 73.9 s
+	minSeconds = 30,
+})
+Jobs.SouthGreen = commercial("GroundsMowing", {
+	id = "SouthGreen",
+	displayName = "South Green",
+	work = "lawn mowing and litter pickup",
+	done = "the south green",
+	order = 147,
+	unlockLevel = 13,
+	pending = LEVEL_13_WAITS,
+	pay = 190,
+	xp = 150,
+	skills = { Landscaping = 65, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 90, -- 85.7 s
+	minSeconds = 35,
+})
+for id, want in
+	{
+		EventLawnSouthwest = { "Mow the event lawn's southwest corner", "EventLawnPathWest", "gravel path" },
+		EventLawnSoutheast = { "Mow the event lawn's southeast corner", "EventLawnPathEast", "gravel path" },
+		SouthGreen = { "Mow the south green", "LakePathSouth", "lake path" },
+	}
+do
+	Jobs[id].steps[1].label = want[1]
+	addSteps(id, "GroundsCleanup", want[2], `Pick up the {want[3]}'s litter`)
+	Jobs[id].steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
+end
+
+-- J8. What each takes the place of (the dealers', the Academy's and the Commons' are all new work).
+for id, bigger in
+	{
+		HarvestCrossAisleSweep = "HarvestInside",
+		StorefrontWindows = "HarvestInside",
+		HarvestLotCleanup = "HarvestInside",
+		HarvestStripLeaves = "HarvestGrounds",
+		HarvestApronWashNorth = "HarvestGrounds",
+		HarvestApronWashSouth = "HarvestGrounds",
+		ProduceRackSweep = "ProduceInside",
+		ProduceWindows = "ProduceInside", -- (its West Lot Cleanup went with Car-Trunk Orders, above)
+		FrontageLeaves = "ProduceGrounds",
+		ProduceForecourtWash = "ProduceGrounds",
+		WarehouseSweep = "JunctionInside",
+		JunctionOfficeWindows = "JunctionInside",
+		JunctionTruckCourtCleanup = "JunctionInside",
+		JunctionForecourtLeaves = "JunctionGrounds",
+		JunctionApronWash = "JunctionGrounds",
+		SawyerStoreSweep = "SawyerInside",
+		YardCleanup = "SawyerInside",
+		SawyerForecourtLeaves = "SawyerGrounds",
+		SawyerCarParkWashNorth = "SawyerGrounds",
+		SawyerCarParkWashSouth = "SawyerGrounds",
+		SawyerApronWash = "SawyerInside",
+		TruckStopCleaning = "TravelCenterInside", -- (the store and lounge sweep's bigger job itself)
+		TravelCenterWindows = "TravelCenterInside",
+		ForecourtWash = "TravelCenterGrounds",
+		TruckParkingCleanupA = "TravelCenterGrounds",
+		SpaWindows = "SpaInside",
+		StarLaundrySweep = "StarLaundryInside",
+		BrightwaterSweep = "BrightwaterInside",
+		LakesideSweep = "LakesideInside",
+		CopperSpoonSweep = "CopperSpoonInside",
+		TownHallSweep = "TownHallInside",
+		TownHallForecourtLeaves = "TownHallGrounds",
+		TownHallPorticoWash = "TownHallGrounds",
+		WillowYardOne = "WillowYardDriveOne",
+		WillowYardTwo = "WillowYardDriveTwo",
+	}
+do
+	Jobs[id].outgrownBy = bigger
 end
 
 return Jobs

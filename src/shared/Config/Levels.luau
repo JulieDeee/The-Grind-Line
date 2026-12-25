@@ -29,8 +29,13 @@ local Levels = {}
 Levels.V6_APPROVED = true
 Levels.V6 = Levels.V6_APPROVED or typeof(game) ~= "Instance" or game:GetService("RunService"):IsStudio()
 
+-- (Level 13, being built: docs/gameplay/LEVEL_13_PLAN.md) Off until QA has passed it and Julie says
+-- so. The one switch: off, levels stop at 12 and Level 13's jobs are `pending` (Config/Jobs), so nothing
+-- of it is offered.
+Levels.LEVEL_13 = false
+
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
-Levels.MAX_LEVEL = if Levels.V6 then 12 else 10
+Levels.MAX_LEVEL = if not Levels.V6 then 10 elseif Levels.LEVEL_13 then 13 else 12
 
 -- Maplewood's last level. The Maplewood pacing models stop here.
 Levels.MAPLEWOOD_MAX_LEVEL = 10
@@ -48,6 +53,9 @@ Levels.XP_TO_NEXT = {
 	1500, -- 10 -> 11, Westbridge (was 1,400)
 	3000, -- 11 -> 12
 }
+if Levels.LEVEL_13 then
+	Levels.XP_TO_NEXT[12] = 4000 -- 12 -> 13 (Julie, 2026-12-24)
+end
 
 export type LevelInfo = {
 	level: number,
