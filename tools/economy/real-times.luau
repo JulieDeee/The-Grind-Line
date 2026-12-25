@@ -105,6 +105,7 @@ return {
 	-- (Level 13's 32 jobs) measured in Studio 2026-12-25 at 50 to 59 fps, the same way, less any time the
 	-- test's walker lost
 	AcademyInside = { work = 77.3, min = 30 },
+	AcademyParkingPainting = { work = 75.0, min = 30 },
 	AutoServiceInside = { work = 71.1, min = 30 },
 	BrightwaterGrounds = { work = 161.2, min = 65 },
 	BrightwaterInside = { work = 121.6, min = 50 },
@@ -126,6 +127,7 @@ return {
 	ProduceInside = { work = 193.4, min = 80 },
 	SawyerGrounds = { work = 187.3, min = 75 },
 	SawyerInside = { work = 145.9, min = 60 },
+	SawyerParkingPainting = { work = 76.3, min = 30 },
 	SouthGreen = { work = 85.7, min = 35 },
 	SpaInside = { work = 112.6, min = 50 },
 	StarLaundryGrounds = { work = 182.6, min = 75 },

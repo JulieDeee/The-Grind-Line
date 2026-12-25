@@ -8403,6 +8403,42 @@ test("the push broom's pose (2026-12-23): both fists round the handle, in reach,
 	)
 end)
 
+test("a held tool is never left behind while its model loads", function()
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/server/Services/EquipmentService.luau")
+	-- every model a tool is made of is loaded when the server starts
+	local from = src:find("-- Load the tool meshes now", 1, true) :: number
+	local ahead: { [string]: boolean } = {}
+	for name in src:sub(from, src:find("PropService.build(name, CFrame.new(), 1, nil)", from, true)):gmatch('"(%w+)",') do
+		ahead[name] = true
+	end
+	local n = 0
+	local function loaded(name: string)
+		n += 1
+		eq(ahead[name], true, `{name}: loaded when the server starts`)
+	end
+	for name in src:gmatch('heldMesh%(%s*%w+,%s*"(%w+)"') do
+		loaded(name)
+	end
+	for name in src:gmatch('"(Roller%u%w+)"') do
+		loaded(name)
+	end
+	for base in fs.readFile("src/shared/Config/Hartwell.luau"):gmatch('{ base = "(%w+)", tier') do
+		loaded(base)
+	end
+	assert(n >= 25, `{n} models`)
+	-- and one that still had to wait is made again, so it's never where the player was standing before
+	local build = src:sub(
+		(src:find("local function build(player: Player, builds: number?)", 1, true)),
+		(src:find("-- Hands the player a tool", 1, true))
+	)
+	local waited = build:find("if frame ~= started and made < MAX_BUILDS then", 1, true)
+	local again = build:find("build(player, made + 1)", 1, true)
+	local held = build:find("model.Parent = character", 1, true)
+	eq(waited ~= nil and again ~= nil and held ~= nil, true, "a build that waited is made again")
+	eq((waited :: number) < (again :: number) and (again :: number) < (held :: number), true, "before it's handed over")
+end)
+
 test("the server's checks grow with a pro tool, so its work is never refused", function()
 	for _, id in PRO_TOOLS do
 		local item = Items.get(id) :: any
@@ -18942,7 +18978,7 @@ test("Level 13's two painting jobs: off, on the real paint, inside the closed bo
 				end
 			end
 		end
-		eq(total >= 130 and total <= 170, true, `{jobId}: {total} marks`)
+		eq(total >= 180 and total <= 200, true, `{jobId}: {total} marks`)
 		-- each symbol is on its own blue space, its head the way it's built
 		local blue, symbols = place.coats[1].areas :: any, place.coats[2].symbols :: any
 		eq(#blue == 2 and #symbols == 2, true, `{jobId}: a pair of spaces`)

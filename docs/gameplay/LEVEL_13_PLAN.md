@@ -238,23 +238,25 @@ Level 12, an older job stops only in the same save as the one that replaces it.
 
 | Job | Level | State |
 |---|---|---|
-| Accessible Parking Painting, Sawyer Lumber (Mr. Sawyer) | 13 | built, switched off; to be timed in Studio |
-| Accessible Parking Painting, the T&L Academy (Mrs. Ingram) | 13 | built, switched off; to be timed in Studio |
+| Accessible Parking Painting, Sawyer Lumber (Mr. Sawyer) | 13 | built, timed (76.3 s), switched off |
+| Accessible Parking Painting, the T&L Academy (Mrs. Ingram) | 13 | built, timed (75.0 s), switched off |
 | Bike Lane Painting, Commerce Way (Mrs. Bennett) | 14 | on the list; nothing built |
 | Bike Lane Painting, Gateway Drive (Mrs. Bennett) | 14 | on the list; nothing built |
 
 **How the two are built**
 - **Three steps:** roll the blue, paint the two white wheelchair symbols, paint the white stripes. The worn grey patches of
   all three show from the start. Each goes as the roller passes, and the paint under it is the map's own.
-- **The marks sit on the real paint:** 152 at Sawyer Lumber and 163 at the Academy. A mark is left out wherever something
-  stands on it, such as a parked car.
-- **The same pace as a fence.** Painting them all without a pause takes 58 and 63 seconds, so 75 seconds with the walking
-  is an estimate until they're timed. The pay ($155) and XP (130) follow the time.
-- **The Pro Paintbrush's owner** gets the wider roller. It works faster by as much as on a fence.
+- **The marks sit on the real paint:** about 195 at each, of which 154 are blue. A mark is left out wherever something
+  stands on it: 3 stripe marks under a curb ramp at the Academy and 2 at a bollard at Sawyer Lumber. No parked car hides any.
+- **Timed in Studio (2026-12-25), standard roller:** 76.3 seconds at Sawyer Lumber and 75.0 at the Academy, so 75 seconds,
+  $155 and 130 XP. On the first try they took 59 and 62, under the shortest job allowed (70), so the blue's marks are a
+  little finer now.
+- **The Pro Paintbrush's owner** gets the wider roller: 58.1 and 57.3 seconds, about a quarter quicker, as on a fence.
 - **The spaces close while they're worked,** with Transportation & Logistics' two boxes. No road, walk, parked car or
   delivery stop is inside, and the rest of each car park stays open. No wash or cleanup of the same paving can run at the
   same time.
-- **The roller** is held in both hands, like the push broom, and its sleeve is blue for the first step and white after.
+- **The roller** is made of realistic models: a wound sleeve, a steel yoke, a pole and a grip. It's held in both hands, like
+  the push broom, and its sleeve is blue for the first step and white after.
   Both hands reach on small, standard and tall players. **Julie sees its look before it's used.**
 - **Fence Painting stops by itself at Level 13:** its four customers offer it at Level 7, below the five levels that ring.
 
@@ -316,7 +318,7 @@ goes on only after QA's pass and Julie's yes. The Road Bike goes on sale separat
 | Part | State |
 |---|---|
 | The 32 jobs of section 3 | built, each played from start to finish in Studio, timed, and priced by the framework; none failed |
-| The two painting jobs of section 10 | built; not timed in Studio yet; the roller's look is still Julie's to approve |
+| The two painting jobs of section 10 | built, played from start to finish in Studio, timed, and priced; the roller's look is still Julie's to approve |
 | The list with the switch on | 67 jobs, 16 of them deliveries, counted on the real jobs |
 | The calls with the switch on | about 370 sessions of 50 calls, three times: 85% from Westbridge, all 67 jobs ring, about 40 different jobs a session, and no job rings more than 4.2 times a session on average |
 | Jobs that are replaced twice | the rule follows the whole chain |
@@ -368,6 +370,9 @@ than a person. Standard tools; the pay is today's rule (25 s a car, 6 s between 
 | Fleet (Mr. Turner) | 4 | 122 s (its cars stand further apart, and are bigger) | $250, 185 |
 | Service (Mr. Ellis) | 3 | 53 s, without 12 s lost | $190, 150 for three cars |
 
+- **After the dealers' cars were lowered to the ground (2026-12-25):** the Showroom and the Lot played again with 4 cars.
+  Both finish, with all 68 marks on the paint and every place round the cars free. The Lot took 60 s, and the Showroom 65 s
+  without 12 s lost.
 - Priced on these times like the other jobs, the five quick ones would pay the 70-second minimum, $145 and 120 XP, the same
   as two cars at Level 11. That goes against more cars paying more (Julie, 2026-12-20), so nothing is changed.
 - Westbridge Auto Service: three cars stand on open ground. The others there are on a lift or in a bay with no room round them.

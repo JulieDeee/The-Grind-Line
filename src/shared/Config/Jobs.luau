@@ -3403,7 +3403,7 @@ end
 -- 14."; docs/gameplay/LEVEL_13_PLAN.md section 10): two car parks' accessible spaces, each a pair with
 -- its striped strips, rolled fresh with a roller on a pole (Config/PaintedGround). Fence Painting's
 -- work on the ground: the same rate, and the Pro Paintbrush helps by as much. The spaces are closed
--- while they're worked (Config/WorkBarriers). Their times are estimates until they're played in Studio.
+-- while they're worked (Config/WorkBarriers). Played in Studio: Sawyer Lumber 76.3 s, the Academy 75.0 s.
 for id, order in { SawyerParkingPainting = 148, AcademyParkingPainting = 149 } do
 	Jobs[id] = commercial("FencePainting", {
 		id = id,
@@ -3426,7 +3426,7 @@ for id, order in { SawyerParkingPainting = 148, AcademyParkingPainting = 149 } d
 	local steps: { Step } = {}
 	for s, coat in
 		{
-			{ label = "Roll the blue", tool = "Roller", cellSize = 1.5 },
+			{ label = "Roll the blue", tool = "Roller", cellSize = 1.3 },
 			{ label = "Paint the white symbols", tool = "WhiteRoller", cellSize = 1.2 },
 			{ label = "Paint the white stripes", tool = "WhiteRoller", cellSize = 2 },
 		}
