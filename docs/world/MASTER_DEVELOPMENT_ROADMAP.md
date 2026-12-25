@@ -729,6 +729,19 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**A slim job bar on phones (Julie, 2026-12-25).** Verbatim: "we need to do something about the active assignment pop up. it blocks your
+view on the phone when doing your job, riding your bike its annoying". Asked "Should we replace the big assignment panel with the slim
+bar on phones?", with a drawing: "Yes, build it". On phones and tablets the full panel shows for about 3 seconds at a new job or step, then
+shrinks to one line: the place while riding; the step, the percent and a thin progress line while working; the tip's time on deliveries;
+"Next step" or "Finish job" on the bar at 85%. A tap opens the full panel (pay, step, tip, Quit), and it closes by itself. Computers stay
+as they are. Department 12 builds it, Gameplay reviews it (`HudController` is Gameplay's), QA checks it on a phone. It goes out with Level 13
+if it's ready before QA's last tests, otherwise in the next update.
+
+**Level 13's last times and prices (2026-12-25).** All by the approved framework: Junction's Office Windows $155 and 130 XP; Truck Stop
+Cleaning $190 and 150 XP with its extra cleaning; Level 13's Travel Center inside job $470 and 320 XP; its Junction inside job $375 and
+265 XP. Spa Windows stays at $220. Truck Court Cleanup stays at $250 until it's timed again: picked-up litter can come back there, which
+Gameplay is fixing.
+
 **Heads through ceilings, and the truck stop's extra cleaning (Julie, 2026-12-25).** Verbatim: "yes add the additional jobs to the
 truckstop job. the same thing happens in the house cleaning jobs in maplewood. your head gets stuck in the ceiling when you are
 trying to clean."
