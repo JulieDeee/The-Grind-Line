@@ -3,8 +3,9 @@
 **Status: Julie approved the job list ("yes") and Westbridge's share of the calls ("yes 85%") on 2026-12-24.**
 **Built and timed on 2026-12-25: all 32 new jobs are in the code with their final pay, XP and times, switched off
 (section 11).** Nobody can reach Level 13 yet. **Two painting jobs joined the list on 2026-12-25** (Julie: "lets add the 2
-smallest painting jobs to level 13 and the other 2 to 14."). They're built and switched off too, but not timed in Studio
-yet, and Julie hasn't seen the roller (section 10).
+smallest painting jobs to level 13 and the other 2 to 14."). They're built, timed and switched off too (section 10), and
+Julie approved the roller. **What's left:** QA's test, then Julie's yes to open it. The change that opens it is ready on its
+own branch, `gameplay/level13-on`.
 
 **In short**
 - **67 jobs to choose from** at Level 13, against 64 at Level 12. 16 of them are deliveries: a quarter,
@@ -258,7 +259,8 @@ Level 12, an older job stops only in the same save as the one that replaces it.
   same time.
 - **The roller** is made of realistic models: a wound sleeve, a steel yoke, a pole and a grip. It's held in both hands, like
   the push broom, and its sleeve is blue for the first step and white after.
-  Both hands reach on small, standard and tall players. **Julie sees its look before it's used.**
+  Both hands reach on small, standard and tall players. **Julie approved its look, both widths** (2026-12-25: "yes approve
+  the road bike and the paint roller.")
 - **Fence Painting stops by itself at Level 13:** its four customers offer it at Level 7, below the five levels that ring.
 
 **What was proposed on 2026-12-24.** Julie asked: "is there any painting we could add to level 12 or 13? paint the green bike lane on the roads? paint
@@ -288,7 +290,7 @@ paint is what's there today. Nothing in the town is rebuilt, and between jobs it
 in the air. The roller is held out in front in both hands, like the pressure washer.
 - **Nothing new to buy.** Everyone gets the standard roller. A player who owns the **Pro Paintbrush** gets a wider
   one with it, faster by the same amount as on a fence, so the $450 still counts.
-- Julie approves the roller's look before it's used.
+- Julie approved the roller's look on 2026-12-25.
 
 **Closing off the wet paint**
 - **Nothing drives by itself in Westbridge today.** The moving cars are Maplewood's. The only traffic is players:
@@ -319,7 +321,7 @@ goes on only after QA's pass and Julie's yes. The Road Bike goes on sale with it
 | Part | State |
 |---|---|
 | The 32 jobs of section 3 | built, each played from start to finish in Studio, timed, and priced by the framework; none failed |
-| The two painting jobs of section 10 | built, played from start to finish in Studio, timed, and priced; the roller's look is still Julie's to approve |
+| The two painting jobs of section 10 | built, played from start to finish in Studio, timed, and priced; Julie approved the roller |
 | The list with the switch on | 67 jobs, 16 of them deliveries, counted on the real jobs |
 | The calls with the switch on | about 370 sessions of 50 calls, three times: 85% from Westbridge, all 67 jobs ring, about 40 different jobs a session, and no job rings more than 4.2 times a session on average |
 | Jobs that are replaced twice | the rule follows the whole chain |
@@ -327,7 +329,7 @@ goes on only after QA's pass and Julie's yes. The Road Bike goes on sale with it
 | Mrs. Ingram and Ms. Tran | in the customer list from Level 13, with their portraits and introductions; the phone's count of customers leaves them out until then |
 | The two $800 tools | built, with their own looks, timed, and approved by Julie (2026-12-25, "Yes, both"); they go on sale with Level 13's switch |
 | The 6 new ways in (the dealers and the Academy) | placed by World and used in the timing |
-| The seven details at 4 cars | played and timed with Transportation & Logistics' two extra cars (table below). Six have their four cars; Westbridge Auto Service has only three a player can walk round. Pay and XP are unchanged until Julie decides |
+| The seven details at 4 cars | played and timed with Transportation & Logistics' two extra cars (table below). Six have their four cars; Westbridge Auto Service has only three a player can walk round. They keep $250 and 185 XP |
 | The cargo on the Road Bike | written, with Transportation & Logistics (their `transport/next-rides` and `gameplay/road-bike-cargo`): the same four packages, sold to an owner of either bicycle, and fitted to a new bicycle at once; played in Studio (2026-12-25), on a route and a single delivery |
 
 **How they were timed.** Played in Studio at 50 to 59 frames a second by a test player who walks the shortest sensible
@@ -375,11 +377,12 @@ than a person. Standard tools; the pay is today's rule (25 s a car, 6 s between 
   Both finish, with all 68 marks on the paint and every place round the cars free. The Lot took 60 s, and the Showroom 65 s
   without 12 s lost.
 - Priced on these times like the other jobs, the five quick ones would pay the 70-second minimum, $145 and 120 XP, the same
-  as two cars at Level 11. That goes against more cars paying more (Julie, 2026-12-20), so nothing is changed.
+  as two cars at Level 11. That goes against more cars paying more (Julie, 2026-12-20), so they keep $250 and 185 XP
+  (Executive Development, 2026-12-25).
 - Westbridge Auto Service: three cars stand on open ground. The others there are on a lift or in a bay with no room round them.
 - **Vacuum Bays Wash** (Level 11, live): 93, 90 and 87 s in three runs, against 114 when it was priced ($250 and 185 XP for
   120 s). It has 247 marks to wash now and had 329; a parked car covers about that many, and the second car at the vacuums
-  is new. At 90 s the framework gives $190 and 150 XP. Not changed.
+  is new. At 90 s the framework gives $190 and 150 XP. It stays at $250 unless Julie says otherwise: it's live.
 - **Auto Spa, inside, from the staff door** (off): about 101 and 105 s without the lost time, against the 112.6 s it was
   priced on ($250 and 185 XP for 120 s). At 105 s the framework gives $220 and 165 XP. Not changed yet.
 
