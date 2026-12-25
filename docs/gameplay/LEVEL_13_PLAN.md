@@ -247,13 +247,14 @@ every job here is `pending`, so no call offers it. It goes on only after QA's pa
 |---|---|
 | The 32 jobs of section 3 | on disk, at the plan's times rounded to 15 seconds and priced by the framework; **not timed in Studio yet** |
 | The list with the switch on | 65 jobs, 16 of them deliveries, counted on the real jobs |
+| The calls with the switch on | about 390 sessions of 50 calls, three times: 85% from Westbridge, all 65 jobs ring, about 40 different jobs a session, and no job rings more than 4.2 times a session on average |
 | 4,000 XP from 12 to 13, and 85% of calls from Westbridge | built, both waiting for the switch |
 | Jobs that are replaced twice | the rule follows the whole chain |
 | One job at several places | the player holds every place on the round; each closed area closes when its own step begins |
 | Mrs. Ingram and Ms. Tran | in the customer list from Level 13, with their portraits and introductions; the phone's count of customers leaves them out until then |
 | The two $800 tools | built and hidden: no page shows them until Julie approves each one's name, time saved and picture |
 | The 6 new ways in (the dealers and the Academy) | asked of World; the jobs work without them |
-| The cargo on the Road Bike | not started |
+| The cargo on the Road Bike | written, with Transportation & Logistics (their `transport/next-rides` and `gameplay/road-bike-cargo`): the same four packages, sold to an owner of either bicycle, and fitted to a new bicycle at once; not tried in Studio yet |
 
 **Small differences from section 3**
 - Mr. Ellis's windows are the office's and the hall's side windows. The bay doors' small panes don't count as
