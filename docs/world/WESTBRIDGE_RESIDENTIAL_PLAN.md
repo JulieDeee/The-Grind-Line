@@ -545,9 +545,11 @@ Published by Julie with houses 2 and 3's beds and the townhomes' lighter window 
   with Interior Design (b507ae5), it slides 1.1 along its wall towards the door, to lx 11.8–13.0 × lz
   17.9–18.9. Nothing is removed and no wall changes. Worked out from QA's figures; QA still has to walk it.
 - **The camera on two stairs** (one jump each: 10.2 at block A's upper landing, 9.9 at house 1's half
-  landing). Proposed to Gameplay Development: an invisible `CameraZone` marker with `MaxZoom` = 5 over block
-  A's and B's stairs and landings and each house's stair (Residential), and the player's screen easing the
-  zoom to it inside (Gameplay). None at the townhomes, whose stairs never jump.
+  landing). Agreed with Gameplay Development: an invisible part tagged `CameraZone`, with `MaxZoom` = 5,
+  over block A's and B's stairs and landings (one each) and each house's stair and upstairs landing (two
+  each), in the builder now; the player's screen eases the zoom to it inside (Gameplay's branch
+  gameplay/camera-zones). None at the townhomes, whose stairs never jump. Not in Studio yet: Gameplay
+  tries it first with temporary markers.
 - **Level 13:** the driveways' and front walks' figures at houses 1 and 2 went to Gameplay Development.
 - **Ready on disk, waiting for their go:**
   - houses 4 to 9: in a dry run all six have their beds and markers, and their beds are as clear as houses

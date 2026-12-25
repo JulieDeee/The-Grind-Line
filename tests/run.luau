@@ -16923,6 +16923,80 @@ test("assignment card: the job and the customer wrap, never cut off", function()
 end)
 
 
+-- (QA, 2026-12-24) The job card, the pills and the message never share a place -------------------------
+test("job card: clear of the cash and level pills on every screen, with the message under it", function()
+	local HudLayout = require("../src/shared/Util/HudLayout")
+	local bikeOn = 62 -- the bike button on a touch screen at 0.72 (44 real points)
+	for _, screen in {
+		{ "iPhone 7 upright", 375, 667, true },
+		{ "iPhone 17 Pro upright", 402, 874, true },
+		{ "a big phone upright", 440, 956, true },
+		{ "a narrow window", 600, 700, true },
+		{ "iPhone 7 sideways", 667, 375, false },
+		{ "iPhone 17 Pro sideways, between its insets", 750, 402, false },
+		{ "the smallest phone sideways", 568, 320, false },
+		{ "a tablet", 1024, 768, false },
+		{ "a computer", 1920, 1080, false },
+	} do
+		local name, x, y, under = table.unpack(screen :: { any })
+		local scale = math.clamp(math.min(x / 1280, y / 720) * 1.1, 0.72, 1.15) -- HudController's rescale
+		local w, h = x / scale, y / scale
+		for _, pills in { { 44, 50, 44 }, { 44, 50, 44, bikeOn } } do
+			local bottom = HudLayout.columnBottom(pills)
+			local right, top = HudLayout.card(w, h, bottom)
+			local left = w / 2 + right - HudLayout.CARD / 2
+			eq(left >= 0 and left + HudLayout.CARD <= w, true, `{name}: the whole card on the screen`)
+			eq(
+				left >= HudLayout.LEFT + HudLayout.COLUMN + HudLayout.GAP or top >= bottom + HudLayout.GAP,
+				true,
+				`{name}: clear of the pills`
+			)
+			eq(top > HudLayout.TOP, under, `{name}: {if under then "under the pills" else "at the top"}`)
+			if under then
+				-- the testers' two buttons end 118 px down (TesterController)
+				eq(top * scale >= 118, true, `{name}: and under the testers' buttons`)
+			end
+			-- a tall card (a wrapped title, two lines and the bar), then the message (40)
+			local message = HudLayout.message(top, 160)
+			eq(message, top + 160 + HudLayout.GAP, `{name}: the message under the card`)
+			eq((message + 40) * scale < y, true, `{name}: on the screen`)
+			eq(HudLayout.message(top, nil), top, `{name}: in the card's place with no card`)
+		end
+	end
+	eq(HudLayout.columnBottom({ 44, 50, 44 }), 166, "three pills")
+	eq(select(2, HudLayout.card(1280, 720, 166)), 12, "the card's usual place")
+	eq(HudLayout.card(1280, 720, 166), 0, "in the middle")
+
+	-- the HUD goes by it, with the same sizes
+	local fs = require("@lune/fs")
+	local hud = fs.readFile("src/client/Controllers/HudController.luau")
+	for _, line in {
+		"local TRACKER_WIDTH = HudLayout.CARD",
+		`column.Position = UDim2.fromOffset({HudLayout.LEFT}, {HudLayout.TOP})`,
+		`levelCard.Size = UDim2.fromOffset({HudLayout.COLUMN}, 50)`,
+		`colLayout.Padding = UDim.new(0, {HudLayout.PILL_GAP})`,
+		"tracker.Position = UDim2.new(0.5, right, 0, top)",
+		"toast.Position = UDim2.new(0.5, 0, 0, HudLayout.message(top, tall))",
+		"cardSpace.Parent = column", -- the medal and event notices go under the column's last one
+	} do
+		eq(hud:find(line, 1, true) ~= nil, true, line)
+	end
+	local tester = fs.readFile("src/client/Controllers/TesterController.luau")
+	eq(tester:find("toggle.Position = UDim2.new(1, -12, 0, 92)", 1, true) ~= nil, true, "the testers' last button: 92")
+	eq(tester:find("toggle.Size = UDim2.fromOffset(110, 26)", 1, true) ~= nil, true, "and 26 tall")
+end)
+
+test("shopping: the squeegee kits fit Inventory's small square, and nothing else moves", function()
+	local shop = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
+	eq(shop:find("local SQUARE_NEAR = { Squeegee = 1.05 }\n", 1, true) ~= nil, true, "only the squeegee's")
+	eq(shop:find("if lead and size.X.Scale == 0 then\n\t\t\t\tnear = SQUARE_NEAR[lead.base] or near", 1, true) ~= nil, true, "only in a square")
+	local looks = require("@lune/fs").readFile("src/shared/Config/Hartwell.luau")
+	for id, lead in { StandardWindowTools = "SqueegeeStd", ProSqueegee = "SqueegeePro" } do
+		eq((Items.get(id) :: any).preview[1], lead, `{id}: the squeegee leads its picture`)
+		eq(looks:find(`{lead} = \{ base = "Squeegee"`, 1, true) ~= nil, true, `{lead}: a squeegee`)
+	end
+end)
+
 -- The phone's app contract and the Grind Line call history (P12.2 step 1; Level 11 fix 4) -------
 do
 	local Shell = require("../src/client/Phone/Shell")
