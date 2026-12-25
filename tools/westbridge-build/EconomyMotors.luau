@@ -1122,7 +1122,7 @@ local function placed()
 		table.insert(out, { kind = s[1], model = s[1], traffic = true, paint = s[2], at = V(COL_E.x0 + SHOW_FRONT + len / 2, Y, zc), facing = V(-1, 0, 0), role = "On show", show = #SHOW_W + k })
 	end
 	table.insert(out, { kind = "SUV", model = "SUV", traffic = true, paint = "Burgundy", at = V(CUST_X[2] + 4.5, Y, CUST_Z[1] + 1 + SUV / 2), facing = V(0, 0, -1), role = "A customer's car" })
-	table.insert(out, { kind = "Sedan", model = "Sedan", traffic = true, paint = "White", at = V(PREP_DOORS[1], SHOPY + RAISE, PREP_BACK + 3 + SEDAN / 2), facing = V(0, 0, -1), role = "On the lift" })
+	table.insert(out, { kind = "Sedan", model = "Sedan", traffic = true, paint = "White", at = V(PREP_DOORS[1], SHOPY + RAISE + 0.5, PREP_BACK + 3 + SEDAN / 2), facing = V(0, 0, -1), role = "On the lift" }) -- (0.5: its sills stay on the lift's pads, where they were)
 	return out
 end
 
@@ -1153,6 +1153,9 @@ local function placeVehicle(parent, s)
 	v:PivotTo(CFrame.lookAt(V(at.X, 0, at.Z), V(at.X, 0, at.Z) + s.facing))
 	local cf, size = v:GetBoundingBox()
 	v:PivotTo(v:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
+	-- (Julie, 2026-12-25: "yes lower the floating cars") the game's own cars have an invisible part 0.5
+	-- below their wheels; their pivot is where the wheels meet the ground, so that goes at the height given
+	if s.traffic then v:PivotTo(v:GetPivot() + V(0, at.Y - v:GetPivot().Position.Y, 0)) end
 	-- (VK.paint colours the Sedan's and the SUV's plain untextured panels itself since version 84,
 	-- as Maplewood's traffic paints them; glass, lights, tyres and trim aren't Paint parts, so keep
 	-- their colours. Until then this builder painted those panels here.)
