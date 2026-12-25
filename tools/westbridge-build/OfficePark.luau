@@ -648,9 +648,10 @@ local function shellOf(m, o)
 	onFace(cn, "Canopy", o, "back", 4, 16, 10.4, 11.2, 0.12, 4, CANOPY)
 	onFace(cn, "Soffit", o, "back", 4.1, 15.9, 10.36, 10.4, 0.2, 3.7, SOFFIT)
 	local fascia = onFace(cn, "Fascia", o, "back", 4, 16, 11.2, 12.4, 3.7, 4, ACCENT[o.name])
-	-- one line, clear of the fascia's edges (2026-12-25: a company's name is longer than a letter)
-	local lettering = boardText(fascia, outNormal(o, "back"), o.title, WHITE_TEXT, 50, FASCIA_MARGIN[1], FASCIA_MARGIN[2])
-	lettering:FindFirstChildOfClass("TextLabel").TextWrapped = false
+	-- clear of the fascia's edges (2026-12-25: a company's name is longer than a letter); the label is
+	-- 13 times as wide as it is high, so a name stays on one line (TextWrapped stays on: turning it off
+	-- turns TextScaled off too, and the letters fall to size 8)
+	boardText(fascia, outNormal(o, "back"), o.title, WHITE_TEXT, 50, FASCIA_MARGIN[1], FASCIA_MARGIN[2])
 	for _, a in { 5, 15 } do -- back to the piers either side of the entrance
 		rod(cn, "TieRod", V(X(o, a), 12.3, Z(D + 3.6)), V(X(o, a), 16.5, Z(D + 0.3)), 0.12, FRAME)
 	end
@@ -910,11 +911,13 @@ local URBAN = {
 	UrbanLivingSideTable = { 105383903303692, 78226064763040, V(2.6, 3.72, 2.6) },
 	UrbanLivingBookshelf = { 139956467596534, 125875256403938, V(4.36, 8.6, 1.5) },
 	UrbanLivingRug = { 104693265358811, 104574320193028, V(12, 11, 0.15), flat = true },
-	UrbanLivingSkylinePrint = { 107705159783566, 89566955216098, V(4.5, 2.73, 0.3) },
+	-- (2026-12-25) the two prints' pictures as Interior Design repaired them (Julie's yes; the old
+	-- ones were 89566955216098 and 84555191903734), the same as Props.luau's for homes and the shop
+	UrbanLivingSkylinePrint = { 107705159783566, 126346684181334, V(4.5, 2.73, 0.3) },
 	UrbanLivingTableClock = { 98241967118097, 100583842044750, V(1, 1.1, 0.46) },
 	-- (2026-12-25, for the bare walls) two more of the home catalog's framed prints
 	ModernComfortAbstractPrint = { 90093142369203, 89507527348926, V(4, 4, 0.18) },
-	NaturalRetreatBotanicalPrint = { 110725058576311, 84555191903734, V(3.04, 3.7, 0.3) },
+	NaturalRetreatBotanicalPrint = { 110725058576311, 95165516674222, V(3.04, 3.7, 0.3) },
 	-- (2026-12-25) the document box players carry for Town Hall (Props.luau's DocumentBox): the
 	-- copy room's archive boxes
 	DocumentBox = { 76996206326493, 95687281601923, V(1.25, 0.8387, 0.857) },
@@ -1321,8 +1324,8 @@ function OP.report()
 end
 
 -- Puts each office's `title` on its signs as built, with no rebuild (the sections hold Gameplay's task
--- spots): the entrance fascia's lettering in OfficeA/B (on one line within FASCIA_MARGIN, as built
--- now) and the lobby board's in FurnitureA/B. Returns how many it set; run it after changing a title
+-- spots): the entrance fascia's lettering in OfficeA/B (within FASCIA_MARGIN, as built now) and the
+-- lobby board's in FurnitureA/B. Returns how many it set; run it after changing a title
 -- above (and syncing the kit's copy).
 function OP.retitle()
 	local root = park()
@@ -1337,7 +1340,7 @@ function OP.retitle()
 							if l:IsA("TextLabel") then
 								l.Text = o.title
 								if where[2] == "Fascia" then
-									l.TextWrapped = false
+									l.TextScaled = true -- (and so TextWrapped)
 									l.AnchorPoint = Vector2.new(0.5, 0.5)
 									l.Position = UDim2.fromScale(0.5, 0.5)
 									l.Size = UDim2.fromScale(1 - 2 * FASCIA_MARGIN[1], 1 - 2 * FASCIA_MARGIN[2])
