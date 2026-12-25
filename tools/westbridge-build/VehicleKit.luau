@@ -2146,6 +2146,16 @@ VK.ROAD_BIKE = {
 	Cranks = { mesh = "Cranks", mid = V(0, 0.95, 0.25), size = V(1.14, 0.55, 1.24), turns = "Cranks" },
 	FrontRack = { mesh = "FrontRack", mid = V(0, 1.8164, -1.8801), size = V(0.6381, 1.3012, 1.1798), with = "FrontCargoBasket" },
 }
+-- The uploads (2026-12-25, Julie: "yes upload the road bike")
+VK.ROAD_BIKE_IDS = {
+	Frame = "rbxassetid://130629254777159",
+	Wheel = "rbxassetid://109899511911815",
+	Cranks = "rbxassetid://126247668133280",
+	FrontRack = "rbxassetid://108114549187241",
+	Look = "rbxassetid://79533748239987",
+	Rough = "rbxassetid://92035952282961",
+	Metal = "rbxassetid://138395045459421",
+}
 function VK.roadBike(ids, paint)
 	ids = ids or VK.ROAD_BIKE_IDS
 	assert(ids, "VK.roadBike: upload the meshes and pictures first, and give their ids")
