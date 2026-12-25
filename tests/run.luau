@@ -1824,9 +1824,15 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		eq(Windows.buildingFor(jobId, "nowhere"), place.building, `{jobId}: its own building`)
 		eq(place.maxSpots >= Windows.MAX_SPOTS, true, `{jobId}: the whole building's glass at once`)
 	end
-	-- Junction's east face stands in the courier lane (the vehicle rule): left out
-	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -224, -810), true, "the courier lane is kept out")
-	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -240, -797), false, "the south face is in")
+	-- (Julie, 2026-12-25) Junction's glass on both sides of the corner; where the east side is stood at,
+	-- pickup stand C is closed to vehicles, with the lane beside it (x -216.5 to -207) open
+	for _, at in { { -240, -797 }, { -284.8, -797 }, { -223.5, -818.5 }, { -223.5, -801.5 } } do
+		eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, at[1], at[2]), false, `stood at {at[1]}, {at[2]}: in`)
+	end
+	local stand = WorkBarriers.BY_JOB.JunctionOfficeWindows.boxes
+	eq(#stand, 1, "one box")
+	eq(stand[1].x0 == -226 and stand[1].x1 == -216.5, true, "from the glass to the stand's edge, never the lane")
+	eq(stand[1].z0 == -822 and stand[1].z1 == -800, true, "the glass's own length, never the forecourt")
 	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in
 	-- the bed (2.5 to 5 studs from the glass at z -470.5) or either side of its middle (x -105.5)
 	local townHall = Windows.BY_JOB.TownHallWindows
@@ -19557,6 +19563,9 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		local job = Jobs[jobId]
 		if job.steps[1].surface == "Painted" then
 			continue -- (Level 13) the painted parking spaces: their own test
+		end
+		if job.like == "WindowCleaning" then
+			continue -- (2026-12-25) Junction's glass over pickup stand C: the window jobs' test
 		end
 		n += 1
 		eq(job.unlockLevel == 11 and job.pending == nil, true, `{jobId}: Level 11, measured and offered`)

@@ -67,8 +67,7 @@ Windows.MAX_SPOTS = 90
 
 -- (Wave A, checkpoint 2) A window job's own building, by job id, so a business can have a window
 -- job of its own beside its other work. `building` is the path under Workspace; panes whose
--- standing spot falls in `keepOut` are left out (Junction's east face stands in the courier lane,
--- held with the vehicle rule); `maxSpots` is how many one job cleans (the whole building's glass
+-- standing spot falls in `keepOut` are left out; `maxSpots` is how many one job cleans (the whole building's glass
 -- at once, not in turns: no other window job shares it). `ground` is the work area it locks: the
 -- forecourt its standing spots are on, which that forecourt's leaves and wash share.
 export type Place = {
@@ -86,12 +85,13 @@ Windows.BY_JOB = {
 		maxSpots = 200,
 		ground = "Westbridge Produce",
 	},
-	-- Junction Freight & Parcel ②: the office's south curtain wall and the drivers' window (World's
-	-- pane check: 6 panes, 68 spots). The east face's 6 stand in the courier lane, x -226..-207,
-	-- held with the vehicle rule, so it's left out until the lane's release.
+	-- Junction Freight & Parcel ②: the office's south curtain wall, the drivers' window and
+	-- (2026-12-25, Julie: "should actually include all the windows around the left side too") the glass
+	-- round the corner, x -226, z -822..-800. That side is stood at on pickup stand C, closed to
+	-- vehicles while the job's on (Config/WorkBarriers).
 	JunctionOfficeWindows = {
 		building = { "Westbridge", "CommercePark", "JunctionFreight" },
-		keepOut = { { x0 = -226, x1 = -207, z0 = -860, z1 = -791 } },
+		keepOut = {},
 		maxSpots = 200,
 		ground = "Junction Freight & Parcel forecourt",
 	},

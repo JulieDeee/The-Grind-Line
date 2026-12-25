@@ -85,6 +85,9 @@ WorkBarriers.BY_JOB = {
 		moreSigns = { { side = "S", along = -216.5 } },
 		refuses = { "CourierLane" },
 	},
+	-- (2026-12-25) The office's windows round the corner: pickup stand C only (to x -216.5), so the
+	-- one-way lane beside it stays open past the tape.
+	JunctionOfficeWindows = { boxes = { box(-226, -216.5, -822, -800) }, sign = "S" },
 	-- The Travel Center: trucks in from Gateway Drive, to the south
 	DieselLaneWashD1 = { boxes = { box(469, 483, -664, -580) }, sign = "S" },
 	DieselLaneWashD2 = { boxes = { box(486, 500, -664, -580) }, sign = "S" },
