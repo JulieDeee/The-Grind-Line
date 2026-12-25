@@ -1325,13 +1325,15 @@ end
 
 ----------------------------------------------------------------------------------------------------
 -- Vehicles: from the library only (the builders make no vehicles): a sedan paying at lane 1, an SUV
--- on the conveyor, a sedan at vacuum 2, an SUV and a sedan backed into detailing bays 1 and 3.
+-- on the conveyor, a sedan at vacuum 2 and (Level 13 details four cars) at vacuum 3, an SUV and a
+-- sedan backed into detailing bays 1 and 3.
 ----------------------------------------------------------------------------------------------------
 local SEDAN, SUV = 15.65, 15.87
 local PLACED = {
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(KIOSK_X[1] + 7.5 - SEDAN / 2, Y, LANE_Z[1]), facing = V(1, 0, 0), role = "Paying at lane 1" },
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(TUNNEL_X, Y, -499), facing = V(0, 0, 1), role = "In the wash" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(VAC_X, Y, VAC[2]), facing = VAC_F, role = "At vacuum 2" },
+	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(VAC_X, Y, VAC[3]), facing = VAC_F, role = "At vacuum 3" },
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(BAY_BACK - BAY_REAR - SUV / 2, SHOPY, DOORS[1]), facing = V(-1, 0, 0), role = "Being detailed" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAY_BACK - BAY_REAR - SEDAN / 2, SHOPY, DOORS[3]), facing = V(-1, 0, 0), role = "Being detailed" },
 }
