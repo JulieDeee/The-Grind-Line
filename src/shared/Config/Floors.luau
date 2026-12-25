@@ -25,6 +25,9 @@ export type Area = { x0: number, x1: number, z0: number, z1: number }
 -- halfway up). `sign`: where a "Wet floor" sign stands
 -- while the job is on { x, z, the way it faces in degrees from north toward east }.
 -- (`rooms`: the rooms under it that count)
+-- (2026-12-25, Julie's play of the truck stop) `rooms`: each area is a room of its own. While someone
+-- works there every door in them stands open, and the guide leads from one room to the next; `lead`:
+-- where it leads first { x, z }, just inside the first room's door.
 export type Fixtures = {
 	under: { string },
 	rooms: { [string]: boolean },
@@ -37,6 +40,8 @@ export type Place = {
 	ground: string?,
 	fixtures: Fixtures?,
 	sign: { number }?,
+	rooms: boolean?,
+	lead: { number }?,
 }
 
 -- How a floor's work area is named (what gets reserved).
@@ -48,6 +53,21 @@ end
 -- or its own name.
 function Floors.jobProperty(jobId: string, address: string, place: Place): string
 	return place.ground or `{address} · {jobId}`
+end
+
+-- Which of these areas (rooms side by side) x, z is in: the nearest, up to 1 stud outside it (a sink
+-- on the wall). Nil: none.
+function Floors.roomAt(areas: { Area }, x: number, z: number): number?
+	local best, nearest = nil, 1
+	for i, a in areas do
+		local dx = math.max(a.x0 - x, x - a.x1, 0)
+		local dz = math.max(a.z0 - z, z - a.z1, 0)
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d < nearest then
+			best, nearest = i, d
+		end
+	end
+	return best
 end
 
 -- True if x, z is in one of these areas.
@@ -199,17 +219,23 @@ Floors.BY_JOB = {
 	-- (Level 12) Truck Stop Cleaning's first two steps, worked here (Config/Jobs `from`): both
 	-- restrooms, two stalls and a sink each (tools/westbridge-build/TravelCenter.luau, washrooms).
 	-- The stalls' partitions, the toilets and the sinks keep paper off their own places; kept out:
-	-- behind each toilet, and the doors' swing by the store's back wall.
+	-- (2026-12-25, Julie: "it was so tight getting in there") each stall as far out as the toilet's
+	-- front, so no paper lies beside or behind one, and the doors' swing by the store's back wall with
+	-- the strip behind each open door.
 	TruckStopRestrooms = {
 		y = 0.8,
+		rooms = true,
+		lead = { 539.3, -631 }, -- just inside the men's door
 		areas = {
 			{ x0 = 536.4, x1 = 544.6, z0 = -639.6, z1 = -629.6 }, -- the men's
 			{ x0 = 545.4, x1 = 553.6, z0 = -639.6, z1 = -629.6 }, -- the women's
 		},
 		keepOut = {
-			{ x0 = 536, x1 = 554, z0 = -639.9, z1 = -638.6 }, -- behind the toilets
+			{ x0 = 536, x1 = 554, z0 = -639.9, z1 = -636.8 }, -- beside and behind the toilets
 			{ x0 = 537.3, x1 = 541.2, z0 = -631.2, z1 = -629 }, -- the men's door
+			{ x0 = 536, x1 = 537.7, z0 = -632.8, z1 = -629 }, -- behind it, open
 			{ x0 = 549.8, x1 = 553.7, z0 = -631.2, z1 = -629 }, -- the women's
+			{ x0 = 547.8, x1 = 550.3, z0 = -632.8, z1 = -629 }, -- behind it, open
 		},
 		fixtures = {
 			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Washrooms" },

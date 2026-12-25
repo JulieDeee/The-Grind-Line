@@ -5,6 +5,10 @@
 -- (CameraMaxZoomDistance) eases in to it; on the way out it's as before, and the camera goes back to
 -- the distance the player had chosen. Nothing goes to the server.
 --
+-- (2026-12-25, Julie on a phone in the truck stop's restrooms: "i kept getting stuck in ceiling") It's
+-- a tight place, so inside one a phone's player doesn't jump by themself at what they walk into (a
+-- toilet, a partition). The jump button works as always.
+--
 -- A player who zooms in closer inside the zone keeps that. Someone in first person, or driving,
 -- notices nothing.
 
@@ -103,6 +107,15 @@ local function leave(camera: Camera)
 	end)
 end
 
+-- Whether this player's character jumps by itself at what's in its way (a touch screen's own help).
+local function autoJump(on: boolean)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.AutoJumpEnabled = on and player.AutoJumpEnabled
+	end
+end
+
 -- The zone the point is in (the one it's in already, while it is).
 local function zoneAt(point: Vector3): BasePart?
 	if current and current.Parent then
@@ -128,6 +141,7 @@ local function check()
 		if current then
 			current = nil
 			release()
+			autoJump(true)
 		end
 		table.clear(recent)
 		return
@@ -145,9 +159,11 @@ local function check()
 		local from = current
 		current = zone
 		enter(zone, camera, from)
+		autoJump(false)
 	elseif not zone and current then
 		current = nil
 		leave(camera)
+		autoJump(true)
 	end
 end
 

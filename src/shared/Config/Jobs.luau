@@ -207,6 +207,9 @@ export type JobDef = {
 	-- How customers talk about it (Util/Dialogue): "some {work}", "{done} looked great".
 	work: string,
 	done: string,
+	-- (2026-12-25) What the job card and the pin say on the way instead of `work`, when the job begins
+	-- at another place than its own (its first step's `from`): what comes first, "restrooms first".
+	startWords: string?,
 	order: number, -- where the job comes in the game (1 = the first job), for lists and the dev panel
 	unlockLevel: number, -- customers only offer it from this player level on
 	-- A starter job: every customer who wants it calls for it from level 1 and 0 stars, before their
@@ -2222,6 +2225,7 @@ Jobs.TravelCenterLawn = commercial("GroundsMowing", {
 	id = "TravelCenterLawn",
 	displayName = "Corner Lawn Mowing",
 	work = "mowing the corner lawn",
+	startWords = "leaves first, then mowing",
 	done = "the corner lawn",
 	order = 81,
 	-- (2026-12-23) measured in Studio at 59 fps: 72.7 s, at 75; priced by the framework ($155, 115 XP)
@@ -2456,6 +2460,7 @@ Jobs.SpaVacuumBayWash = commercial("PressureWashing", {
 	id = "SpaVacuumBayWash",
 	displayName = "Vacuum Bays Wash",
 	work = "pressure washing the vacuum bays",
+	startWords = "leaves first, then washing",
 	done = "the vacuum-bay paving",
 	order = 102,
 	-- (Combined jobs) with #27, the birch bed's leaves (5.9 s alone, just north of the tape), as its
@@ -2663,8 +2668,11 @@ addSteps("CopperSpoonSweep", "WindowCleaning", "CopperSpoonWindows", "Wash the w
 -- (Julie). It works without the cartoon touches, which wait for Julie's yes.
 Jobs.TruckStopCleaning = commercial("FloorSweeping", {
 	id = "TruckStopCleaning",
-	displayName = "Truck Stop Cleaning",
-	work = "truck stop cleaning",
+	-- (2026-12-25, Julie took it for a sweeping job) the title, the way there and the steps all name
+	-- the restrooms first
+	displayName = "Restroom and Store Cleaning",
+	work = "restroom and store cleaning",
+	startWords = "restrooms first",
 	done = "the truck stop",
 	order = 114,
 	unlockLevel = 12,
@@ -2681,14 +2689,14 @@ do
 		steps,
 		1,
 		{
-			label = "Pick up the paper in both restrooms",
+			label = "Restrooms first: pick up all the paper",
 			kind = "Trash",
 			tool = "TrashBag",
 			surface = "Room",
 			from = "TruckStopRestrooms",
 			litter = "ToiletPaper",
 			cellSize = 1.6,
-			coverage = 0.5,
+			coverage = 0.6, -- (0.5 when some lay beside and behind the toilets)
 			reach = 2.4,
 			ahead = 0,
 			maxPerSecond = 3,
@@ -2699,14 +2707,16 @@ do
 		steps,
 		2,
 		{
-			label = "Scrub the toilets and sinks",
+			label = "Restrooms: scrub the toilets and sinks",
 			kind = "Scrub",
 			tool = "ScrubSponge",
 			surface = "Fixture",
 			from = "TruckStopRestrooms",
 			cellSize = 0.8,
 			coverage = 1,
-			reach = 2.8, -- from in front of a toilet to its tank, never the next stall's
+			-- (2026-12-25) a whole toilet from its stall's doorway, tank and all; never the next stall's,
+			-- which is out of sight (WorkController inSight)
+			reach = 5.2,
 			ahead = 1.2,
 			pace = 2.5,
 			maxPerSecond = 4,
@@ -2837,8 +2847,9 @@ Jobs.SawyerInside = commercial("FloorSweeping", {
 })
 Jobs.TravelCenterInside = commercial("FloorSweeping", {
 	id = "TravelCenterInside",
-	displayName = "Truck Stop Cleaning and Windows",
-	work = "truck stop and window cleaning",
+	displayName = "Restrooms, Store and Windows",
+	work = "restroom, store and window cleaning",
+	startWords = "restrooms first",
 	done = "the truck stop",
 	order = 120,
 	unlockLevel = 13,

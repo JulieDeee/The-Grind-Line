@@ -2502,6 +2502,84 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 		end
 	end
 end)
+-- Julie's play of it (2026-12-25): "i havd the garbage picker but only saw a sweeping job but then
+-- realized i had to go in the bathrooms", "it was so tight getting in there".
+test("Truck Stop Cleaning: the restrooms come first in every word, the guide leads there, and there's room", function()
+	local fs = require("@lune/fs")
+	local rooms = Floors.BY_JOB.TruckStopRestrooms
+	for _, id in { "TruckStopCleaning", "TravelCenterInside" } do
+		local job = Jobs[id]
+		eq(string.lower(job.displayName):find("^restroom") ~= nil, true, `{id}: the title`)
+		eq(job.work:find("^restroom") ~= nil, true, `{id}: the call's words`)
+		eq(job.startWords, "restrooms first", `{id}: the card and the pin on the way`)
+		eq(job.steps[1].label:find("^Restrooms first") ~= nil, true, `{id}: the first step`)
+		eq(job.steps[2].label:find("^Restrooms") ~= nil, true, `{id}: the second`)
+	end
+	-- every job that begins at another place than its own says what comes first, and no other does
+	for id, job in Jobs do
+		if type(job) == "table" and job.steps then
+			local first = job.steps[1]
+			eq(job.startWords ~= nil, first ~= nil and first.from ~= nil, `{id}: what comes first, in words`)
+			eq(job.startWords == nil or job.startWords:find("first", 1, true) ~= nil, true, `{id}: says so`)
+		end
+	end
+	-- the guide leads there, and the job begins there
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	for _, needle in
+		{
+			"hasArrived(player, stepSite(job, 1) or site)",
+			'local start = if job.phase == "Travel" then stepSite(job, 1) or site else site',
+			"else start.lead or start.target,",
+			"Floors.roomAt(site.rooms, spot.X, spot.Z) ~= room", -- on to the other restroom
+			"DoorService.keepOpen(door, 2)",
+			"local outside = site.indoor and not glass and job.floorSeen ~= site.id", -- a later step inside
+		}
+	do
+		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
+	end
+	-- where it leads: inside the first room, in the doorway's width (the builder's men's doorway)
+	eq(rooms.rooms, true, "two rooms")
+	eq(Floors.within({ rooms.areas[1] }, rooms.lead[1], rooms.lead[2]), true, "in the men's")
+	eq(rooms.lead[1] > 537.5 and rooms.lead[1] < 541, true, "straight in from its door")
+	-- each room is its own: the middle of one, a sink on its wall, and nowhere near either
+	eq(Floors.roomAt(rooms.areas, 540, -632), 1)
+	eq(Floors.roomAt(rooms.areas, 543.4, -629.3), 1, "the men's sink")
+	eq(Floors.roomAt(rooms.areas, 546.7, -639.7), 2, "a women's toilet")
+	eq(Floors.roomAt(rooms.areas, 540, -620), nil, "the store")
+	eq(Floors.roomAt(rooms.areas, 540, -642), nil, "the corridor behind")
+	-- the paper: none beside or behind a toilet (2.4 deep from 0.3 off the back wall), some in front
+	-- of each and in each room
+	local toilets = { 536.125 + 1.475, 536.125 + 7.0875, 553.875 - 1.475, 553.875 - 7.0875 }
+	local function paper(x, z)
+		return Floors.within(rooms.areas, x, z) and not Floors.within(rooms.keepOut, x, z)
+	end
+	for _, x in toilets do
+		for dx = -2, 2, 0.1 do
+			for z = -639.6, -637.1, 0.1 do
+				eq(paper(x + dx, z), false, `no paper at {x + dx}, {z}`)
+			end
+		end
+		eq(paper(x, -636), true, "but some in front of it")
+	end
+	-- the sponge reaches the far corner of every toilet from its stall's doorway, facing it
+	local scrub = Jobs.TruckStopCleaning.steps[2]
+	for i, x in toilets do
+		local fromWall = if i <= 2 then x - 536.125 else 553.875 - x
+		local door = if fromWall < 5 then 3.775 else 7.125 -- the doorways' middles, from that wall
+		local dx, dz = (door - fromWall) + 0.8, 639.6 - 634.2
+		eq(math.sqrt(dx * dx + dz * dz) <= scrub.reach + scrub.ahead, true, `toilet {i}, from its doorway`)
+	end
+	-- never through a partition; the doors open by themselves with nothing to press, and a phone's
+	-- player doesn't jump onto a toilet
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find("and (fixtures == nil or inSight(w, root.Position, spot, fixtures))", 1, true) ~= nil, true, "in sight")
+	local ds = fs.readFile("src/server/Services/DoorService.luau")
+	eq(ds:find("if quiet then\n\t\t\tprompt.Enabled = false", 1, true) ~= nil, true, "no prompt while it's held")
+	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
+	local cz = fs.readFile("src/client/Controllers/CameraZoneController.luau")
+	eq(select(2, cz:gsub("autoJump%(false%)", "")), 1, "none inside")
+	eq(select(2, cz:gsub("autoJump%(true%)", "")), 2, "as before on every way out")
+end)
 test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at a time", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local JobCard = require("../src/shared/Util/JobCard")
@@ -3746,7 +3824,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	eq((string.gsub(Jobs.EventSetup.work, "^an? ", "")), "event setup", '"an" too')
 	-- the server: a floor is inside; arriving means standing on it; the update names the work and
 	-- the building's way in
-	eq(js:find("keepOut = place.keepOut,\n\t\t\tindoor = true,", 1, true) ~= nil, true, "floors are inside")
+	eq(js:match("fixtures = place%.fixtures,.-\n\t\t}"):find("indoor = true,", 1, true) ~= nil, true, "floors are inside")
 	eq(
 		js:find(
 			"if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then",
@@ -3756,7 +3834,11 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		true,
 		"on the floor"
 	)
-	eq(js:find("work = Jobs[job.jobId].work,", 1, true) ~= nil, true, "the work words go to the guide")
+	eq(
+		js:find("work = Jobs[job.jobId].startWords or Jobs[job.jobId].work,", 1, true) ~= nil,
+		true,
+		"the work words go to the guide, or what comes first there"
+	)
 	eq(
 		js:find('CollectionService:GetTagged("WorkEntrance")', 1, true) ~= nil,
 		true,
@@ -19391,7 +19473,9 @@ test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one
 	eq(moves, 2, "a step moved on by the player, and one that's done")
 	-- the screens: a later place's marks one step ahead, never the whole round at once
 	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
-	eq(wc:find("if SHOWN_FROM_START[step.kind] and not step.from then", 1, true) ~= nil, true, "the job's own from the start")
+	eq(wc:find("SHOWN_FROM_START[step.kind]\n\t\t\tand not step.from", 1, true) ~= nil, true, "the job's own from the start")
+	-- (2026-12-25) but a floor's dust waits for its sweep when the job begins in other rooms
+	eq(wc:find('and not (elsewhere and step.surface == "Room")', 1, true) ~= nil, true, "not the store's, from the restrooms")
 	eq(wc:find("if ahead and ahead.from and SHOWN_FROM_START[ahead.kind] then", 1, true) ~= nil, true, "then one ahead")
 end)
 
