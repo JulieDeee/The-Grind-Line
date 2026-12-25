@@ -19,6 +19,7 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
 local JobCard = require(ReplicatedStorage.Shared.Util.JobCard)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
@@ -56,7 +57,7 @@ local function label(props: { [string]: any }): TextLabel
 end
 
 -- The active assignment card: its width, side padding and title size (titleLine measures with them).
-local TRACKER_WIDTH = 320
+local TRACKER_WIDTH = HudLayout.CARD
 local TRACKER_PAD = 14
 local TITLE_SIZE = 16
 -- One line only with a tenth of the width to spare: on phones the HUD is scaled down, and small text
@@ -340,11 +341,11 @@ local function buildHud()
 		askBike()
 	end
 
-	-- Active job tracker (top-center, hidden with no job)
+	-- Active job tracker (top-center, or under the pills on a narrow screen; hidden with no job)
 	local tracker = Instance.new("Frame")
 	tracker.Name = "JobTracker"
 	tracker.AnchorPoint = Vector2.new(0.5, 0)
-	tracker.Position = UDim2.new(0.5, 0, 0, 12)
+	tracker.Position = UDim2.new(0.5, 0, 0, HudLayout.TOP)
 	tracker.Size = UDim2.fromOffset(TRACKER_WIDTH, 0)
 	tracker.AutomaticSize = Enum.AutomaticSize.Y
 	tracker.BackgroundColor3 = C.Navy
@@ -549,11 +550,11 @@ local function buildHud()
 	abandonButton.Parent = confirmButtons
 	confirm.Parent = gui
 
-	-- Short message (top-center), e.g. "+1 ★ · Mrs. Henderson's garden cleanup is done"
+	-- Short message (top-center, under the job card), e.g. "+1 ★ · Mrs. Henderson's garden cleanup is done"
 	local toast = label({
 		Name = "Toast",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12),
+		Position = UDim2.new(0.5, 0, 0, HudLayout.TOP),
 		Size = UDim2.fromOffset(0, 40),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundColor3 = C.Navy,
@@ -566,6 +567,48 @@ local function buildHud()
 	})
 	corner(toast, Theme.CornerPill)
 	padding(toast, 18, 0)
+
+	-- (QA, 2026-12-24) The card keeps clear of the pills, and the message of the card (Util/HudLayout).
+	-- With the card under the pills, `cardSpace` holds its room in their column: the medal and event
+	-- notices go under the column's last one, so they come below the card.
+	local cardSpace = Instance.new("Frame")
+	cardSpace.Name = "CardSpace"
+	cardSpace.LayoutOrder = 5
+	cardSpace.BackgroundTransparency = 1
+	cardSpace.Visible = false
+	cardSpace.Parent = column
+	local function placeCard()
+		local scale = math.max(uiScale.Scale, 0.1)
+		local heights = {}
+		for _, child in column:GetChildren() do
+			if child:IsA("GuiObject") and child.Visible and child ~= cardSpace then
+				table.insert(heights, child.Size.Y.Offset)
+			end
+		end
+		local screen = gui.AbsoluteSize / scale
+		local right, top = HudLayout.card(screen.X, screen.Y, HudLayout.columnBottom(heights))
+		tracker.Position = UDim2.new(0.5, right, 0, top)
+		-- (its own height, whatever its pop is doing)
+		local tall = if tracker.Visible
+			then tracker.AbsoluteSize.Y / scale / math.max(trackerPop.Scale, 0.1)
+			else nil
+		toast.Position = UDim2.new(0.5, 0, 0, HudLayout.message(top, tall))
+		cardSpace.Size = UDim2.fromOffset(HudLayout.COLUMN, tall or 0)
+		cardSpace.Visible = tall ~= nil and top > HudLayout.TOP
+	end
+	for _, watched in
+		{
+			{ gui, "AbsoluteSize" },
+			{ uiScale, "Scale" },
+			{ bike, "Visible" },
+			{ bike, "Size" },
+			{ tracker, "Visible" },
+			{ tracker, "AbsoluteSize" },
+		} :: { { any } }
+	do
+		watched[1]:GetPropertyChangedSignal(watched[2]):Connect(placeCard)
+	end
+	placeCard()
 
 	-- Job finished card (middle of the screen): who it was for, the pay, XP and stars.
 	local reward = Instance.new("Frame")

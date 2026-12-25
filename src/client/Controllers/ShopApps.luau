@@ -493,6 +493,9 @@ local STANDING: { [string]: Standing } = {
 		drop = 0,
 	},
 }
+-- (QA, 2026-12-24) The squeegee and its washer are both wide: in a small square the camera stands
+-- further back, so neither end is cut off. A card or a product page is wide enough as it is.
+local SQUARE_NEAR = { Squeegee = 1.05 }
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
 
 local function viewFrom(name: string): Vector3
@@ -746,6 +749,10 @@ local function picture(
 				copy.Parent = view
 				local a2, b2 = worldBox(copy)
 				low, high = low:Min(a2), high:Max(b2)
+			end
+			local lead = Hartwell.LOOKS[found[1].name]
+			if lead and size.X.Scale == 0 then
+				near = SQUARE_NEAR[lead.base] or near
 			end
 			local middle = (low + high) / 2 - Vector3.new(0, drop, 0)
 			local radius = (high - low).Magnitude / 2
