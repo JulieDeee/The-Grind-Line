@@ -10216,6 +10216,16 @@ test("unlocks: Grind Line's badge stays for missed calls (new jobs give none)", 
 	eq(service:find("if e.badge ~= false then", 1, true) ~= nil, true, "only badged entries")
 end)
 
+test("level-up card: its list is measured at full size, not while the card grows", function()
+	local card = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	local _, measured = card:gsub("AbsoluteContentSize", "")
+	eq(measured, 1, "one place measures a list")
+	eq(card:find("AbsoluteContentSize.Y / scale.Scale", 1, true) ~= nil, true, "the growing taken out")
+	local _, fitted = card:gsub("\n\tfitList%(", "")
+	eq(fitted, 2, "the usual card and the milestone's")
+	eq(card:find("grow.Completed:Once", 1, true) ~= nil, true, "and once more when it has grown")
+end)
+
 test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to use, buy, wear or join", function()
 	local entries = unlockEntries()
 	local function cardAt(level: number)

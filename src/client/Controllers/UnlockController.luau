@@ -73,6 +73,29 @@ local function screenSize(): Vector2
 	local camera = Workspace.CurrentCamera
 	return if camera then camera.ViewportSize else Vector2.new(1280, 720)
 end
+
+-- A card is as tall as its list, up to most of the screen. (2026-12-25) The card opens small and
+-- grows, and a layout measures what is on screen: the growing is taken out here, and the list is
+-- measured once more at full size, where its lines wrap as they will be read.
+local refit: (() -> ())? = nil
+local function fitList(
+	scroll: ScrollingFrame,
+	layout: UIListLayout,
+	width: number,
+	around: number,
+	least: number,
+	maxHeight: number
+)
+	local scale = panel:FindFirstChildOfClass("UIScale") :: UIScale
+	local function fit()
+		local listHeight = math.ceil(layout.AbsoluteContentSize.Y / scale.Scale) + 16
+		local h = math.clamp(listHeight, least, math.max(least, maxHeight - around))
+		scroll.Size = UDim2.new(1, 0, 0, h)
+		panel.Size = UDim2.fromOffset(width, around + h)
+	end
+	refit = fit
+	task.defer(fit)
+end
 local current: Card? = nil
 local waitUntil = 0 -- os.clock(): a reward card is up until then
 local chime: Sound? = nil
@@ -736,13 +759,7 @@ local function renderMilestone(card: Card)
 		close(nil)
 	end)
 
-	task.defer(function()
-		local listHeight = layout.AbsoluteContentSize.Y + 16
-		local available = maxHeight - headerHeight - footerHeight
-		local h = math.clamp(listHeight, 60, math.max(60, available))
-		scroll.Size = UDim2.new(1, 0, 0, h)
-		panel.Size = UDim2.fromOffset(width, headerHeight + h + footerHeight)
-	end)
+	fitList(scroll, layout, width, headerHeight + footerHeight, 60, maxHeight)
 end
 
 local function render(card: Card)
@@ -909,14 +926,7 @@ local function render(card: Card)
 		close(nil)
 	end)
 
-	-- fit the list to its content, up to most of the screen
-	task.defer(function()
-		local listHeight = layout.AbsoluteContentSize.Y + 16
-		local available = maxHeight - 76 - footerHeight
-		local h = math.clamp(listHeight, 40, math.max(40, available))
-		scroll.Size = UDim2.new(1, 0, 0, h)
-		panel.Size = UDim2.fromOffset(width, 76 + h + footerHeight)
-	end)
+	fitList(scroll, layout, width, 76 + footerHeight, 40, maxHeight)
 end
 
 local function show(card: Card)
@@ -933,9 +943,17 @@ local function show(card: Card)
 	gui.Enabled = true
 	local scale = panel:FindFirstChildOfClass("UIScale") :: UIScale
 	scale.Scale = 0.6
-	TweenService
-		:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-		:Play()
+	local grow = TweenService:Create(
+		scale,
+		TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{ Scale = 1 }
+	)
+	grow.Completed:Once(function()
+		if current and refit then
+			refit()
+		end
+	end)
+	grow:Play()
 	if chime then
 		SoundService:PlayLocalSound(chime)
 	end
