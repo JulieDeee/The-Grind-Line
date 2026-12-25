@@ -34,6 +34,7 @@
 --   VK.carPieces, VK.carFronts, VK.carSource, VK.car, VK.saveCars   the chosen ones: pieces,
 --                              clean fronts, original files,
 --                              Sedan / SUV and ParkedSedan / ParkedSUV
+--   VK.roadBike(ids)           the Road Bike players will ride (GrindLineAssets.RoadBike)
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
 --                              UtilityTruck and FlatbedTowTruck
@@ -2128,6 +2129,53 @@ function VK.carFronts(VP, kind, ids)
 		p.Parent = VP
 	end
 	return new
+end
+
+-- The Road Bike (Julie, 2026-12-25: "B, the club bike"). Its meshes and pictures are made by
+-- tools/vehicle-assets/road-bike/make.ps1, which prints each mesh's place in the bike (`mid`, `size`).
+-- Five parts of four meshes, all with one look (a paint mask, and how shiny each part is):
+--   Frame       the biggest part, so VehicleService hangs the bike from it; the rider's places in
+--               Config/Vehicles are measured from its middle
+--   FrontWheel, RearWheel, Cranks    `Turns`: each player's screen turns them (VehicleController)
+--   FrontRack   `WithAccessory`: unseen until the basket is on (VehicleService)
+-- `ids`: { Frame, Wheel, Cranks, FrontRack = meshes, Look, Rough, Metal = images }
+VK.ROAD_BIKE = {
+	Frame = { mesh = "Frame", mid = V(0, 1.9124, -0.0933), size = V(1.4984, 2.6749, 3.8066) },
+	FrontWheel = { mesh = "Wheel", mid = V(0, 1.15, -1.61), size = V(0.18, 2.3, 2.3), turns = "Wheel" },
+	RearWheel = { mesh = "Wheel", mid = V(0, 1.15, 1.61), size = V(0.18, 2.3, 2.3), turns = "Wheel" },
+	Cranks = { mesh = "Cranks", mid = V(0, 0.95, 0.25), size = V(1.14, 0.55, 1.24), turns = "Cranks" },
+	FrontRack = { mesh = "FrontRack", mid = V(0, 1.8164, -1.8801), size = V(0.6381, 1.3012, 1.1798), with = "FrontCargoBasket" },
+}
+function VK.roadBike(ids, paint)
+	ids = ids or VK.ROAD_BIKE_IDS
+	assert(ids, "VK.roadBike: upload the meshes and pictures first, and give their ids")
+	local AS = game:GetService("AssetService")
+	local m = Instance.new("Model")
+	m.Name = "RoadBike"
+	for _, name in { "Frame", "FrontWheel", "RearWheel", "Cranks", "FrontRack" } do
+		local at = VK.ROAD_BIKE[name]
+		local p = prop(AS:CreateMeshPartAsync(Content.fromUri(ids[at.mesh]), { CollisionFidelity = Enum.CollisionFidelity.Box }))
+		p.Name = name
+		p.Size = at.size
+		p.CFrame = CFrame.new(at.mid)
+		p.Material = Enum.Material.SmoothPlastic
+		p.CastShadow = true
+		p.CanCollide = false
+		p.Transparency = if at.with then 1 else 0
+		p:SetAttribute("Paint", true)
+		p:SetAttribute("Turns", at.turns)
+		p:SetAttribute("WithAccessory", at.with)
+		local sa = Instance.new("SurfaceAppearance")
+		sa.AlphaMode = Enum.AlphaMode.TintMask
+		sa.ColorMapContent = Content.fromUri(ids.Look)
+		sa.RoughnessMapContent = Content.fromUri(ids.Rough)
+		sa.MetalnessMapContent = Content.fromUri(ids.Metal)
+		sa.Parent = p
+		p.Parent = m
+	end
+	m.WorldPivot = CFrame.new() -- on the ground, under its middle, its front to -Z
+	VK.paint(m, paint or "Blue")
+	return m
 end
 
 -- The chosen car's original files (see above).
