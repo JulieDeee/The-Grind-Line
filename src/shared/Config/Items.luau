@@ -6,10 +6,11 @@
 -- Every job tool has a free Standard entry (price 0, owned by everyone), so no job ever needs a
 -- purchase. A slot is one kind of tool (Mower, Leash, ...): a player uses one item per slot.
 -- Buying is checked on the server (InventoryService); the client only ever sends an item id.
--- No Roblox APIs (it requires only Config/Lifestyle and Util/Format), so it can be unit-tested with
--- Lune.
+-- No Roblox APIs (it requires only Config/Levels, Config/Lifestyle and Util/Format), so it can be
+-- unit-tested with Lune.
 
 -- (in Roblox by instance; in Lune, which has no `script`, by path)
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 local Lifestyle = if script then require(script.Parent.Lifestyle) else (require :: any)("./Lifestyle")
 local Format = if script
 	then require(script.Parent.Parent.Util.Format)
@@ -725,9 +726,9 @@ local LIST: { ItemDef } = {
 		soldAlone = true,
 		available = true,
 	},
-	-- (Julie 2026-12-24: "Yes, $800 each") Level 13's two. Not in Shopping at all (unlisted, off sale)
-	-- until Julie has seen each one's name, the time it saves and its picture; the names here are
-	-- proposals, and an id is only kept for good once it's sold.
+	-- (Julie 2026-12-24: "Yes, $800 each"; 2026-12-25, their names, pictures and the time they save:
+	-- "Yes, both") Level 13's two. They follow Level 13's one switch (Config/Levels): off, they're not in
+	-- Shopping at all and can't be bought; on, they're on sale from Level 13. Their ids are kept for good.
 	{
 		id = "CommercialWindowKit",
 		name = "Commercial Window Kit",
@@ -749,8 +750,8 @@ local LIST: { ItemDef } = {
 		model = "SqueegeeCom",
 		preview = { "SqueegeeCom", "WasherCom" },
 		soldAlone = true,
-		available = false,
-		unlisted = true,
+		available = Levels.LEVEL_13,
+		unlisted = not Levels.LEVEL_13,
 	},
 	{
 		id = "CommercialCarWashKit",
@@ -773,8 +774,8 @@ local LIST: { ItemDef } = {
 		model = "SpongeCom",
 		preview = { "SpongeCom", "ClothCom", "NozzleCom" },
 		soldAlone = true,
-		available = false,
-		unlisted = true,
+		available = Levels.LEVEL_13,
+		unlisted = not Levels.LEVEL_13,
 	},
 }
 
