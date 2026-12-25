@@ -1,8 +1,8 @@
 # Level 13: the job list (Gameplay, 2026-12-24)
 
 **Status: Julie approved the job list ("yes") and Westbridge's share of the calls ("yes 85%") on 2026-12-24.**
-Nothing here is built, and nothing starts before Level 12 is saved, published and checked. **Still with Julie: the
-painting jobs in section 10.**
+**Being built since version 127 was published (2026-12-25): all 32 new jobs are in the code, switched off
+(section 11).** Nobody can reach Level 13 yet. **Still with Julie: the painting jobs in section 10.**
 
 **In short**
 - **65 jobs to choose from** at Level 13, against 64 at Level 12. 16 of them are deliveries: a quarter,
@@ -15,7 +15,7 @@ painting jobs in section 10.**
 - **No new kind of work.** Every task is one the game already has.
 - **Julie's answers** are in section 6.
 
-Every time below is an estimate until the job is timed in Studio. Then the framework sets its pay and XP, as
+Every time below is an estimate until the job is timed in Studio (section 11 says which are). Then the framework sets its pay and XP, as
 always.
 
 ## 1. What Julie has already decided
@@ -237,6 +237,31 @@ ground instead of on pickets.
 | Accessible Parking Painting: the Academy | Mrs. Ingram, T&L Academy | the two blue spaces by its entrance | each 9 by 15 | the same | 75 s | $155, 130 |
 
 The times are worked out from the pressure washer's measured pace. Each job is timed in Studio before it's priced.
+
+## 11. What's built (2026-12-25)
+
+Branch `gameplay/level13-jobs`. **The switch is `Levels.LEVEL_13` (Config/Levels), off:** levels stop at 12, and
+every job here is `pending`, so no call offers it. It goes on only after QA's pass and Julie's yes.
+
+| Part | State |
+|---|---|
+| The 32 jobs of section 3 | on disk, at the plan's times rounded to 15 seconds and priced by the framework; **not timed in Studio yet** |
+| The list with the switch on | 65 jobs, 16 of them deliveries, counted on the real jobs |
+| 4,000 XP from 12 to 13, and 85% of calls from Westbridge | built, both waiting for the switch |
+| Jobs that are replaced twice | the rule follows the whole chain |
+| One job at several places | the player holds every place on the round; each closed area closes when its own step begins |
+| Mrs. Ingram and Ms. Tran | in the customer list from Level 13, with their portraits and introductions; the phone's count of customers leaves them out until then |
+| The two $800 tools | built and hidden: no page shows them until Julie approves each one's name, time saved and picture |
+| The 6 new ways in (the dealers and the Academy) | asked of World; the jobs work without them |
+| The cargo on the Road Bike | not started |
+
+**Small differences from section 3**
+- Mr. Ellis's windows are the office's and the hall's side windows. The bay doors' small panes don't count as
+  windows in the game.
+- Commercial Motors and Economy Motors leave out one small window each at the back, so nobody walks round the
+  building for it.
+- Ms. Tran's two event lawns are the corners nearest the club plaza, 10 or more studs from the event setup's last
+  table.
 
 - **Why Mrs. Bennett:** the streets are the town's.
 - **Why these two car parks:** each has two spaces together. One space alone takes about 35 seconds, under the
