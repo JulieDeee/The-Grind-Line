@@ -2061,20 +2061,34 @@ end
 -- the grille's bars and the badge for bodywork. tools/vehicle-assets/car-fronts/make.ps1 cuts the front
 -- out of the body as a mesh of its own (<Kind>Front, in the old lamps' place, so the car has as many
 -- parts as before) with a picture drawn for it, and mends the body's own paint edges.
--- `mid` and `size`: each mesh's place in the car, as make.ps1 prints them. `ids`: the uploads',
+-- `mid` and `size`: each mesh's place in the car, as make.ps1 prints them. `ids`: the uploads' (2026-12-25; others can be given),
 --   { Body = mesh, Front = mesh, BodyMask = image, FrontMask = image, Glass = image (the SUV's only) }
 -- The old body and lamps come back with VK.carPieces from the generated original, and removing <Kind>Front.
 VK.CAR_FRONTS = {
 	SUV = {
 		Body = { mid = V(0, 3.6365, 0.2772), size = V(7.3004, 5.6215, 15.1993) },
 		Front = { mid = V(0.0110, 2.5045, -6.5967), size = V(6.2658, 3.3509, 2.6093) },
+		ids = {
+			Body = "rbxassetid://128535862464548",
+			Front = "rbxassetid://82114697375626",
+			BodyMask = "rbxassetid://80486429942197",
+			FrontMask = "rbxassetid://95278704645167",
+			Glass = "rbxassetid://107129512288950",
+		},
 	},
 	Sedan = {
 		Body = { mid = V(0, 2.5206, 0.1546), size = V(6.4003, 4.2948, 15.2907) },
 		Front = { mid = V(0.0083, 1.7461, -6.3495), size = V(5.6532, 2.7441, 2.9010) },
+		ids = {
+			Body = "rbxassetid://138688577565725",
+			Front = "rbxassetid://92032973309660",
+			BodyMask = "rbxassetid://110276923584530",
+			FrontMask = "rbxassetid://91859911049783",
+		},
 	},
 }
 function VK.carFronts(VP, kind, ids)
+	ids = ids or VK.CAR_FRONTS[kind].ids
 	local AS = game:GetService("AssetService")
 	local old = VP[kind .. "Body"]
 	local new = {}

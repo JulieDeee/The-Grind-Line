@@ -1400,7 +1400,8 @@ Julie.
   ever driven, need small pieces added over them.
 - **How:** `tools/vehicle-assets/car-fronts/make.ps1` (no Studio needed) writes `<Kind>Meshes.glb`,
   `Mask<Kind>Front.png`, `Mask<Kind>Body2.png` and `SUVGlass2.png` in `assets/vehicles`, and draws both cars to
-  look at. Then the uploads, `VK.carFronts` and `VK.saveCars`.
+  look at. All are uploaded (2026-12-25; the ids are in `VK.CAR_FRONTS`). Next, in a Studio turn:
+  `VK.carFronts` for each car, the close-ups, and `VK.saveCars`.
 
 **Placing today's cars: by their pivot, never by `GetBoundingBox`.** The pivot is on the ground between
 the wheels, but the invisible `Root` reaches 0.5 below it, so a car put down by its box floats by 0.5.
