@@ -63,6 +63,35 @@ File name: `CitySkyline.png` · Size: 1536 x 768 (2:1)
 (Today's print still looks rough up close after its repair, because its frame model is bent. Proposed: this picture in a clean, flat
 frame, for homes, the shop and the offices. It waits for Julie's yes.)
 
+## The second set (optional; the first seven are made, 2026-12-25)
+
+Four more, chosen for what the first seven don't cover: two tall ones and two for kitchens and dining rooms. Same look, same
+rules, same folder.
+
+### 8. Rowboat at the Dock (tall)
+
+File name: `Rowboat.png` · Size: 1024 x 1365 (3:4)
+
+> Soft painted art print of a small wooden rowboat tied to a wooden dock on a calm lake in the early morning. Two oars resting inside the boat, light mist, soft blue and green water with gentle reflections. Loose, gentle brush strokes, muted natural colors, peaceful and simple. The whole picture is the painting, edge to edge, boat in the center. No frame, no border, no people, no text, no signature. 3:4 portrait.
+
+### 9. Olive Branch (tall)
+
+File name: `OliveBranch.png` · Size: 1024 x 1365 (3:4)
+
+> Soft watercolor art print of one olive branch with slim gray-green leaves and a few dark olives, on a plain warm cream background. Delicate watercolor washes, very simple and elegant, lots of empty space round the branch. The whole picture is the painting, edge to edge, branch in the center. No frame, no border, no text, no signature. 3:4 portrait.
+
+### 10. Morning Coffee (square)
+
+File name: `MorningCoffee.png` · Size: 1024 x 1024 (1:1)
+
+> Soft painted still life art print of a white coffee cup on a saucer beside a small plate with a croissant, on a wooden table in warm morning light. Gentle brush strokes, warm cream, brown and soft blue colors, calm and simple. The whole picture is the painting, edge to edge, cup in the center. No frame, no border, no people, no text, no logo, no signature. 1:1 square.
+
+### 11. Lemons in a Bowl (square)
+
+File name: `Lemons.png` · Size: 1024 x 1024 (1:1)
+
+> Soft painted still life art print of bright yellow lemons with green leaves in a blue and white ceramic bowl, on a pale linen cloth. Gentle brush strokes, fresh and cheerful colors, plain light background. The whole picture is the painting, edge to edge, bowl in the center. No frame, no border, no people, no text, no signature. 1:1 square.
+
 ## After they're made
 
 Interior Design fits each one to its frame and shows Julie how it looks on a wall. Nothing is uploaded or put on sale before
