@@ -22217,6 +22217,46 @@ test("trunk orders: five cars, each its own color, backed into the stalls with t
 	eq(section:find("GrindLineAssets", 1, true), nil, "none of the new ones")
 end)
 
+test("camera zones: closer on a marked stair, and back to the player's own distance after it", function()
+	local CameraZones = require("../src/shared/Util/CameraZones")
+	local function at(x: number, y: number, z: number): any
+		return { X = x, Y = y, Z = z }
+	end
+	-- in at the edge, out only a stud past it
+	local size = at(8, 12, 20)
+	eq(CameraZones.within(at(3.9, 0, 9.9), size, false), true, "inside")
+	eq(CameraZones.within(at(4.5, 0, 0), size, false), false, "not in yet")
+	eq(CameraZones.within(at(4.5, 0, 0), size, true), true, "still in")
+	eq(CameraZones.within(at(5.1, 0, 0), size, true), false, "out")
+	eq(CameraZones.within(at(0, 7.1, 0), size, true), false, "a floor up")
+	-- the player's own distance: a wall that pushes the camera in is not a choice
+	local chosen = CameraZones.chosen(0, 20, true)
+	eq(chosen, 20, "out in the open")
+	chosen = CameraZones.chosen(chosen, 6, false)
+	eq(chosen, 20, "pushed in by a wall in the hall")
+	chosen = CameraZones.chosenInside(chosen, 5, true, 5)
+	eq(chosen, 20, "held by the zone")
+	eq(CameraZones.chosenInside(chosen, 2, true, 5), 2, "closer still, by the player's own hand, is kept")
+	eq(CameraZones.chosenInside(chosen, 2, false, 5), 20, "but not by a wall")
+	eq(CameraZones.chosen(chosen, 9, true), 9, "zoomed in by hand in an open room")
+	-- the way in and back: smooth, and there within half a second to a second at any frame rate
+	for _, fps in { 20, 60 } do
+		for _, way in { { 20, 5 }, { 5, 20 }, { 128, 5 } } do
+			local d, done, t, last = way[1], false, 0, way[1]
+			while not done and t < 3 do
+				d, done = CameraZones.step(d, way[2], 1 / fps)
+				eq(math.abs(d - way[2]) <= math.abs(last - way[2]), true, "never the wrong way")
+				last = d
+				t += 1 / fps
+			end
+			eq(d, way[2], "exactly there")
+			eq(t < 1.1, true, `{way[1]} to {way[2]} at {fps} frames a second: {t} s`)
+		end
+	end
+	local fs = require("@lune/fs")
+	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
