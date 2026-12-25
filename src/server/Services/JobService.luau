@@ -183,6 +183,7 @@ type Job = {
 	startedAt: number?,
 	-- (Level 11) the closed work area it shut (Config/WorkBarriers), opened again when it ends
 	closedArea: string?,
+	closedShape: WorkBarriers.Area?, -- (Level 13) which area it is: two may share one work area's key
 	-- (Level 13) the place its pressure washer machine stands at (a step's `from`, "" the job's own):
 	-- set down as the player gets to each place that's washed
 	washerAt: string?,
@@ -3691,7 +3692,7 @@ end
 local function openArea(job: Job)
 	local key = job.closedArea
 	if key then
-		job.closedArea = nil
+		job.closedArea, job.closedShape = nil, nil
 		WorkZoneService.open(key)
 	end
 end
@@ -3710,12 +3711,12 @@ local function closeArea(player: Player, job: Job, site: Site)
 		local at = stepSite(job, job.step)
 		area, key = WorkBarriers.forJob(step.from), if at then at.property else key
 	end
-	if area and job.closedArea == key then
+	if area and job.closedArea == key and job.closedShape == area then
 		return -- shut already (two steps at one place)
 	end
 	openArea(job)
 	if area and WorkZoneService.close(key, area, player) then
-		job.closedArea = key
+		job.closedArea, job.closedShape = key, area
 	end
 end
 

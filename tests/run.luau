@@ -18690,6 +18690,7 @@ test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one
 			"for _, area in stepAreas(site) do", -- isFree
 			"local hold = stepAreas(sites[siteId])", -- reserve
 			"area, key = WorkBarriers.forJob(step.from)", -- closeArea
+			"job.closedArea == key and job.closedShape == area", -- two areas under one key are two areas
 			"local elsewhere = site ~= nil and job.step > 1 and site ~= stepSite(job, 1)", -- the guide
 			"if washerDue(player, job) then",
 			"sites[id] = sites[id]", -- a home is one site, whichever of its yard jobs is done
