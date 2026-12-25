@@ -1856,7 +1856,8 @@ local function van(parent, x, tailZ, facing, n)
 			d:Destroy()
 		end
 	end
-	local at = V(x, Y + 0.5, tailZ)
+	-- (Julie, 2026-12-25: "yes lower the floating cars") the van's pivot is where its wheels meet the ground
+	local at = V(x, Y, tailZ)
 	v:PivotTo(CFrame.lookAt(at, at + facing))
 	local cf, size = v:GetBoundingBox()
 	local rear = cf.Position.Z - facing.Z * size.Z / 2 -- (the van is square to the axes)
@@ -1867,7 +1868,7 @@ local function van(parent, x, tailZ, facing, n)
 	v.Parent = parent
 	cf, size = v:GetBoundingBox()
 	local c = cf.Position
-	local col = WB.rect(v, "VanCollider", c.X - size.X / 2 + 0.65, c.Z - size.Z / 2 + 0.3, c.X + size.X / 2 - 0.65, c.Z + size.Z / 2 - 0.3, Y + 0.7, Y + size.Y - 0.3, { transparency = 1, collide = true, shadow = false })
+	local col = WB.rect(v, "VanCollider", c.X - size.X / 2 + 0.65, c.Z - size.Z / 2 + 0.3, c.X + size.X / 2 - 0.65, c.Z + size.Z / 2 - 0.3, Y + 0.2, Y + size.Y - 0.8, { transparency = 1, collide = true, shadow = false })
 	col.CanQuery = false
 	return v
 end
