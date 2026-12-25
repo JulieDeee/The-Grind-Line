@@ -209,6 +209,9 @@ If anything has to wait, Junction's job is the one to leave out: it's a second b
 **Where the two meet:**
 - **Before a job's call rings, and at the course's counter,** Gameplay asks whether a forklift is free in that
   building. Once a job is accepted or the course starts, that forklift is held for the player until it ends.
+  T&L also lets go of it by itself if the player leaves the game.
+- **Names of pallets and places are plain** ("Dock 1 north") and never change once in use: the jobs and the course refer
+  to them. The list is made when it's built.
 - **Gameplay asks for the forklift,** naming the pallets and their places. T&L gives it only on Gameplay's say-so.
   Gameplay checks the credential, or that the course is under way.
 - **T&L tells Gameplay,** from the server and never the player's device: got in the first time (this starts the job's
