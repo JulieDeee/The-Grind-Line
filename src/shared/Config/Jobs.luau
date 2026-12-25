@@ -156,6 +156,9 @@ export type Step = {
 	-- in a new order each time.
 	orders: boolean?,
 	orderSeconds: number?, -- (`orders`) the full tip's time for each order
+	-- The server's extra reach for lag at this step's marks, where its usual 6 studs would take in
+	-- the next one along (JobService REACH_SLACK).
+	slack: number?,
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
 	-- Spots a second the tool works through what it reaches (window strokes, top to bottom), so
@@ -2730,6 +2733,7 @@ Jobs.CarTrunkOrders = {
 			cellSize = 0,
 			coverage = 0,
 			reach = 3.2,
+			slack = 2.5, -- the cars are 9 apart: at the next one's spot the box isn't taken
 			ahead = 0,
 			maxPerSecond = 1,
 		},

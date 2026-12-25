@@ -2479,6 +2479,21 @@ test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at
 	-- (2026-12-24) three of the orders are two boxes: five trips measured 45 s, eight 73
 	eq(#orders.trips == 8 and #orders.boxes == 8, true, "eight boxes, a trip each")
 	eq(#step.stops, 16, "sixteen stops")
+	-- (QA, 2026-12-24: the box for one car was taken at the next one's spot, 9.0 studs off against a
+	-- reach of 9.2.) Wherever a player loads one car, the server refuses the box for any other.
+	eq(type(step.slack), "number", "the step has its own room for lag")
+	local furthest = step.reach + step.slack
+	eq(furthest >= step.reach + 2, true, "and still some, for lag")
+	for a, one in orders.cars do
+		for b, two in orders.cars do
+			local apart = math.sqrt((one.x - two.x) ^ 2 + (one.z - two.z) ^ 2)
+			eq(a == b or apart - step.reach > furthest, true, `{two.name}'s box isn't taken at {one.name}`)
+		end
+		local toCounter = math.sqrt((one.x - orders.counter.x) ^ 2 + (one.z - orders.counter.z) ^ 2)
+		eq(toCounter - step.reach > furthest, true, `nor picked up at {one.name}`)
+	end
+	local server = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(server:find("tool.reach + tool.ahead + (step.slack or REACH_SLACK)", 1, true) ~= nil, true, "and the server asks it")
 	local names, loads = {}, {}
 	for _, car in orders.trips do
 		loads[car] = (loads[car] or 0) + 1

@@ -149,6 +149,7 @@ The player needs no car.
 **How it plays:** the player takes an order at the order pickup counter, walks out to the customer's
 parked car and loads it into the trunk. Then back for the next: five customers and eight boxes, because
 three of the orders are two boxes. The job card says what's next: "Box 2 of 8 · Load it into the blue sedan".
+The wrong car doesn't take the box (QA found that the next one did; fixed 2026-12-24).
 
 - **The one new piece of work:** the counter and the cars take turns as stops, and the box shows in the
   player's hands only on the way out. Routes with several pickups already do most of this.

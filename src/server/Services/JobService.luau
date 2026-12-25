@@ -97,7 +97,8 @@ local WorkZoneService = require(script.Parent.WorkZoneService)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
 local ARRIVE_DISTANCE = 6
--- Extra room on the "is the player near that spot" check, for lag between client and server.
+-- Extra room on the "is the player near that spot" check, for lag between client and server (a step
+-- whose stops are close together has its own: Config/Jobs `slack`).
 local REACH_SLACK = 6
 -- Most spots one JobAction message may clear (the client sends a few times a second).
 local MAX_PER_MESSAGE = 40
@@ -4412,7 +4413,7 @@ local function clearSpots(player: Player, indices: unknown)
 		end
 		local spot = job.spots[index]
 		local tool = job.gear.steps[s]
-		local reach = tool.reach + tool.ahead + REACH_SLACK
+		local reach = tool.reach + tool.ahead + (step.slack or REACH_SLACK)
 		local near = root ~= nil
 			and Vector3.new(spot.X - root.Position.X, 0, spot.Z - root.Position.Z).Magnitude <= reach
 			-- the same floor; (2026-12-24) glass as high as the pole reaches: a tall window's top
