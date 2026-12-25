@@ -742,7 +742,9 @@ function CS.service()
 				d:Destroy()
 			end
 		end
-		local c = V(-441.0, APRON_Y + 0.5, VANS[1])
+		-- (2026-12-25, T&L) the game's van has its pivot where the wheels meet the ground: set down on the
+		-- apron, not 0.5 over it (it floated); the livery's and the collider's heights came down with it
+		local c = V(-441.0, APRON_Y, VANS[1])
 		van:PivotTo(CFrame.lookAt(c, c + V(1, 0, 0))) -- its front (the cab) east, toward the road
 		van.Name = "CateringVan"
 		van:SetAttribute("Livery", "The Copper Spoon")
@@ -772,8 +774,8 @@ function CS.service()
 			return hit and hit.Position.Z
 		end
 		local function outer(s, a, b) return (a and b) and (s > 0 and math.max(a, b) or math.min(a, b)) or a or b end
-		local ST = { x0 = -449.9, x1 = -433.4, y0 = 4.15, y1 = 4.65 } -- the stripe
-		local CP = { x0 = -449.7, x1 = -439.0, y0 = 5.15, y1 = 7.5 } -- the cargo panel (flat; the roof is at 7.9)
+		local ST = { x0 = -449.9, x1 = -433.4, y0 = 3.65, y1 = 4.15 } -- the stripe
+		local CP = { x0 = -449.7, x1 = -439.0, y0 = 4.65, y1 = 7.0 } -- the cargo panel (flat; the roof is at 7.4)
 		local LTEXT = rgb(150, 86, 34) -- deep copper, for contrast on white
 		for _, s in { -1, 1 } do
 			-- the stripe: the side sampled every 0.25 along both its edges; one band from just inside the
@@ -854,7 +856,7 @@ function CS.service()
 		for _, d in blind do d.CanQuery = false end
 		-- players walk round the parked van, not through it (an invisible box round its body)
 		local _, bs = van:GetBoundingBox()
-		WB.rect(vc, "VanCollider", c.X - bs.Z / 2 + 0.3, VANS[1] - bs.X / 2 + 0.65, c.X + bs.Z / 2 - 0.3, VANS[1] + bs.X / 2 - 0.65, APRON_Y + 0.7, APRON_Y + bs.Y - 0.3, { transparency = 1, collide = true, shadow = false })
+		WB.rect(vc, "VanCollider", c.X - bs.Z / 2 + 0.3, VANS[1] - bs.X / 2 + 0.65, c.X + bs.Z / 2 - 0.3, VANS[1] + bs.X / 2 - 0.65, APRON_Y + 0.2, APRON_Y + bs.Y - 0.8, { transparency = 1, collide = true, shadow = false })
 	end
 	return m
 end
