@@ -289,8 +289,22 @@ local function jobNames(item: Items.ItemDef): { string }
 	return ToolChoice.jobNames(item.jobs, jobName, customerOf)
 end
 
+-- What a bike accessory goes on, in words. (Julie, 2026-12-25: the Road Bike) The basket goes on either
+-- bicycle, and says so once this player's Shopping sells both; until then it names the one they can
+-- buy. (Short: the page's button is one line.)
+local function needsWords(item: Items.ItemDef): string
+	for _, id in item.orNeeds or {} do
+		local other = Items.get(id)
+		if other and other.available and Shelf.reached(other, ctx.level()) then
+			return "Needs either bicycle"
+		end
+	end
+	local needed = Items.get(item.needs)
+	return `Needs the {if needed then needed.name else item.needs}`
+end
+
 -- Where a product stands for this player, and the words for it.
-type Status = "Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Available" | "Unfit"
+type Status ="Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Available" | "Unfit"
 local function statusOf(item: Items.ItemDef): (Status, string)
 	if owns(item) then
 		if isWorn(item) then
@@ -315,9 +329,8 @@ local function statusOf(item: Items.ItemDef): (Status, string)
 		return "Locked", `🔒 {why or "Not unlocked yet"}`
 	end
 	-- (Milestone 7A) a bike accessory needs the bike (the rack, the basket)
-	local needs = item.needs and Items.get(item.needs)
-	if needs and not Items.needsMet(item, ShopApps.ownsItem) then
-		return "Locked", `🔒 Needs the {needs.name}`
+	if item.needs and not Items.needsMet(item, ShopApps.ownsItem) then
+		return "Locked", `🔒 {needsWords(item)}`
 	end
 	if cash() < item.price then
 		return "Funds", `Need {Format.cash(item.price - cash())} more`

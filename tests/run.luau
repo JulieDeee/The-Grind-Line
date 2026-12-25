@@ -21780,6 +21780,9 @@ do
 				end,
 			},
 		}
+		if o.items then -- (another catalog: Level 13's switch on, or off)
+			(controllers :: any).Items = o.items
+		end
 		local services = {
 			ReplicatedStorage = path("ReplicatedStorage"),
 			ContentProvider = {},
@@ -22189,6 +22192,66 @@ do
 		local five = shopPhone(5)
 		five.app.show("Vehicle")
 		eq(table.concat(five.cards(), " "), "CruiserBicycle FrontCargoBasket")
+	end)
+
+	-- (Julie, 2026-12-25: the Road Bike) The basket goes on either bicycle. It says so once this player's
+	-- Shopping sells both: while the Road Bike is hidden, and before its level, it names the Cruiser.
+	test("shopping: the basket asks for either bicycle once both are on sale, and one is enough", function()
+		for _, on in { false, true } do
+			local catalog = itemsWithLevel13(on)
+			local bike = catalog.get("RoadBike")
+			bike.available, bike.unlisted = on, not on -- (its sale follows Level 13's switch)
+			for _, level in { 7, 12, 13 } do
+				local case = `Road Bike {if on then "on sale" else "hidden"}, Level {level}`
+				local want = if on and level == 13 then "Needs either bicycle" else "Needs the Cruiser Bicycle"
+				local p = shopPhone(level, { items = catalog, cash = 500 })
+				local function button(label, root)
+					for _, d in (root or p.body):GetDescendants() do
+						if d:IsA("TextButton") and d.Text == label then
+							return d
+						end
+					end
+					return nil
+				end
+				-- no bicycle: the card, the kit and the page
+				p.app.show("Vehicle")
+				eq(table.find(p.cards(), "RoadBike") ~= nil, on and level == 13, `{case}: the bike itself`)
+				eq(p.find("FrontCargoBasket"):FindFirstChild("Remark", true).Text, want, case)
+				eq(p.find("RearRackPanniers"):FindFirstChild("Remark", true).Text, "Needs the Front Cargo Basket", case)
+				p.tap(p.find("ProDeliveryKit"))
+				eq(p.toasts[1], `Includes the Front Cargo Basket and the Rear Rack and Panniers. 🔒 {want}`, case)
+				p.app.show(nil, "FrontCargoBasket")
+				local locked = button(`🔒 {want}`)
+				eq(locked ~= nil and not locked.Active, true, `{case}: its page says it, and sells nothing`)
+				eq(#want <= #"Needs the Front Cargo Basket", true, "one line on the page's button, as before")
+				-- either bicycle, alone: the basket and the kit can be bought
+				for _, own in { "CruiserBicycle", "RoadBike" } do
+					p = shopPhone(level, { items = catalog, cash = 500 })
+					p.own(own)
+					p.app.show("Vehicle")
+					eq(p.find("FrontCargoBasket"):FindFirstChild("Remark", true), nil, `{case}, with the {own}`)
+					p.app.show(nil, "FrontCargoBasket")
+					p.tap(assert(button("Buy for $100"), `{case}, with the {own}: for sale`))
+					p.tap(assert(button("Confirm", p.view), "the sheet"))
+					eq(p.sent[1], "BuyItem FrontCargoBasket", `{case}, with the {own}`)
+					p = shopPhone(level, { items = catalog, cash = 500 })
+					p.own(own)
+					p.app.show("Vehicle")
+					p.tap(p.find("ProDeliveryKit"))
+					p.tap(assert(button("Confirm", p.view), "the kit's sheet"))
+					eq(p.sent[1], "BuyBundle ProDeliveryKit", `{case}, with the {own}: the kit`)
+				end
+			end
+			-- the server sells it to a player with only the Road Bike, and it goes on that bike
+			local data: any = { Cash = 100, Inventory = { Items = { RoadBike = { boughtAt = 0, price = 2000 } }, Equipped = {} } }
+			eq((Inventory.buy(data, catalog.get("FrontCargoBasket"), true, 1)), true, "bought")
+			eq(data.Cash, 0, "for its price")
+			local function has(id: string): boolean
+				return data.Inventory.Items[id] ~= nil
+			end
+			eq((Cargo.canFit("RoadBike", "FrontCargoBasket", has, false)), true, "and fitted")
+			eq(select(2, Cargo.canFit("CruiserBicycle", "FrontCargoBasket", has, false)), "VehicleNotOwned", "not on one they don't have")
+		end
 	end)
 
 	test("shopping: buying is still one confirm sheet, and never wears a garment (F07.3)", function()
