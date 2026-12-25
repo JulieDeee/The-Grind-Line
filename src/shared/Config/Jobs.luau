@@ -2805,9 +2805,9 @@ Jobs.JunctionInside = commercial("FloorSweeping", {
 })
 Jobs.SawyerInside = commercial("FloorSweeping", {
 	id = "SawyerInside",
-	displayName = "Store Sweep and Yard Cleanup",
-	work = "sweeping and a yard cleanup",
-	done = "the store and yard cleanup",
+	displayName = "Store, Yard and Dock Apron",
+	work = "sweeping, litter cleanup and pressure washing",
+	done = "the store, the yard and the dock apron",
 	order = 119,
 	unlockLevel = 13,
 	pending = true,
@@ -2868,6 +2868,9 @@ addSteps(
 addSteps("SawyerInside", "YardCleanup", "SawyerYardLaneCleanup", "Pick up the yard lane's litter")
 Jobs.SawyerInside.steps[1].coverage = 0.6 -- (the older sweep's 0.4)
 Jobs.SawyerInside.steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
+-- (timed 2026-12-25) its dock apron goes with the store, not with the car park: 81 s and 267 s before,
+-- when the store and the lane alone paid less than the Yard Cleanup they replace
+addSteps("SawyerInside", "SawyerApronWash", "SawyerApronWash", "Wash the dock apron")
 addSteps("TravelCenterInside", "TravelCenterWindows", "TravelCenterWindows", "Wash the store's windows")
 addSteps("SpaInside", "WindowCleaning", "SpaWindows", "Wash the Spa's windows")
 addSteps("SpaInside", "GroundsCleanup", "SpaPayLaneCleanup", "Pick up the pay lanes' litter")
@@ -2919,9 +2922,9 @@ Jobs.JunctionGrounds = commercial("LeafBlowing", {
 })
 Jobs.SawyerGrounds = commercial("LeafBlowing", {
 	id = "SawyerGrounds",
-	displayName = "Forecourt, Car Park and Dock Apron",
+	displayName = "Forecourt and Car Park",
 	work = "leaf clearing and pressure washing",
-	done = "the outside cleanup",
+	done = "the forecourt and the car park",
 	order = 125,
 	unlockLevel = 13,
 	pending = true,
@@ -2954,7 +2957,6 @@ addSteps("HarvestGrounds", "PressureWashing", "HarvestApronWash", "Wash the dock
 addSteps("ProduceGrounds", "ProduceForecourtWash", "ProduceForecourtWash", "Wash the forecourt")
 addSteps("JunctionGrounds", "JunctionApronWash", "JunctionApronWash", "Wash the truck well")
 addSteps("SawyerGrounds", "PressureWashing", "SawyerCarParkWash", "Wash the car park")
-addSteps("SawyerGrounds", "SawyerApronWash", "SawyerApronWash", "Wash the dock apron")
 addSteps(
 	"TravelCenterGrounds",
 	"TruckParkingCleanupA",
@@ -3403,7 +3405,7 @@ for id, bigger in
 		SawyerForecourtLeaves = "SawyerGrounds",
 		SawyerCarParkWashNorth = "SawyerGrounds",
 		SawyerCarParkWashSouth = "SawyerGrounds",
-		SawyerApronWash = "SawyerGrounds",
+		SawyerApronWash = "SawyerInside",
 		TruckStopCleaning = "TravelCenterInside", -- (the store and lounge sweep's bigger job itself)
 		TravelCenterWindows = "TravelCenterInside",
 		ForecourtWash = "TravelCenterGrounds",

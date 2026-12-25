@@ -1087,10 +1087,10 @@ local NPCs: { [string]: NPCDef } = {
 			SawyerApronWash = { "The dock apron is caked in mud and sawdust from the trucks." }, -- (the last 14 of Level 11)
 			-- (Level 13)
 			SawyerInside = {
-				"Sawdust all through the store and the warehouse, and offcuts the length of the yard lane.",
+				"Sawdust all through the store, offcuts the length of the yard lane, and mud on the dock apron.",
 			},
 			SawyerGrounds = {
-				"The forecourt's buried in leaves, and the car park and the dock apron are caked in mud.",
+				"The forecourt's buried in leaves, and the car park is caked in mud.",
 			},
 		},
 	},

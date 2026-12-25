@@ -18408,8 +18408,8 @@ local THIRTEEN = {
 	SawyerInside = {
 		npc = "Sawyer",
 		family = "Inside",
-		older = { "SawyerStoreSweep", "YardCleanup" },
-		round = { "SawyerYardLaneCleanup" },
+		older = { "SawyerStoreSweep", "YardCleanup", "SawyerApronWash" },
+		round = { "SawyerYardLaneCleanup", "SawyerApronWash" },
 	},
 	TravelCenterInside = {
 		npc = "Dawson",
@@ -18448,9 +18448,8 @@ local THIRTEEN = {
 			"SawyerForecourtLeaves",
 			"SawyerCarParkWashNorth",
 			"SawyerCarParkWashSouth",
-			"SawyerApronWash",
 		},
-		round = { "SawyerCarParkWash", "SawyerApronWash" },
+		round = { "SawyerCarParkWash" },
 	},
 	TravelCenterGrounds = {
 		npc = "Dawson",

@@ -263,6 +263,7 @@ local WASHER_JOBS = {
 	"HarvestGrounds",
 	"ProduceGrounds",
 	"JunctionGrounds",
+	"SawyerInside", -- its dock apron
 	"SawyerGrounds",
 	"TravelCenterGrounds",
 	"StarLaundryGrounds",
