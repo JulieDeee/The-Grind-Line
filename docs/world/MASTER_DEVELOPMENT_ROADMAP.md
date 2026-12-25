@@ -729,6 +729,17 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Julie played the live jobs (2026-12-25).** Verbatim: "yes to lowering the vacuum bays, i was playing and had some issues with
+some of the jobs. the truckstop garbage and sweeping. when ifirst styarted i havd the garbage picker but only saw a sweeping job
+but then realized i had to go in the bathrooms to clean. it was so tight getting in there to get thgarbage and then to clean the
+toilets i had to quit. i kept getting stuck in ceiling. the junction glass job is missing a window and should actually include all
+the windows around the left side too to increase the time and pay."
+- **Confirmed:** Vacuum Bays Wash goes to $190 and 150 XP. Junction's Office Windows gets every window, more time and more pay.
+- **Found:** the restrooms' stall doors swung inward and shut by themselves after 12 seconds, onto the player, and the stalls could
+  be climbed onto. Fixed in the builder (4f331a1), nothing taken out. Junction's glass round the corner was left out because it
+  stands in the courier lane; it gets a closed area.
+- **Before Level 13 opens:** both fixes go in after QA's round, and QA tests those jobs again.
+
 **Julie approved the Road Bike and the paint roller (2026-12-25).** Verbatim: "yes approve the road bike and the paint roller."
 **Confirmed:** the Road Bike sells for $2,000 from Level 13 and both rollers are used as pictured, when Level 13 is switched on.
 **Left before Level 13 opens:** QA's sign-off (running), its fixes with the last small changes, Julie's yes to open it, then the

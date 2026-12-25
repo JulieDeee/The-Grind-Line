@@ -1184,6 +1184,46 @@ function TC.paperHolders()
 	return wr
 end
 
+-- Room to work in a restroom (Julie, 2026-12-25: "it was so tight getting in there ... i kept getting stuck
+-- in ceiling"). The stall doors swung in and shut again after 12 seconds, onto whoever was cleaning, and
+-- the stalls' tops could be climbed onto, under the ceiling. Now the stall doors swing out and nobody is
+-- pushed by them, unseen walls close the gap over the stalls' own walls, and the camera stays near
+-- (Gameplay's CameraZoneController). Nothing is taken out.
+local ZN_R, STALL_Z1 = CZ1 + 0.125, -634.15 -- the restrooms' back wall, the stalls' fronts
+local function restroomRoom(rm, men)
+	for _, d in ipairs(rm:GetChildren()) do
+		if d.Name == "StallDoor" then
+			d:SetAttribute("OpenAngle", -95)
+			for _, p in ipairs(d:GetDescendants()) do
+				if p:IsA("BasePart") then p.CanCollide = false end
+			end
+		end
+	end
+	if rm:FindFirstChild("CameraZone") then return end
+	local x0, x1 = if men then LX + 0.125 else RX + 0.125, if men then RX - 0.125 else SX - 0.125
+	local px = if men then x0 + 5.35 else x1 - 5.35 -- the partition's middle
+	local over = { transparency = 1, collide = true, shadow = false }
+	for _, w in ipairs({
+		R(rm, "OverStalls", x0, STALL_Z1 - 0.15, x1, STALL_Z1, FLOOR + 6.55, CEIL, over),
+		R(rm, "OverStalls", px - 0.075, ZN_R, px + 0.075, STALL_Z1 - 0.15, FLOOR + 6.4, CEIL, over),
+	}) do
+		w.CanQuery, w.CanTouch = false, false
+	end
+	local zone = R(rm, "CameraZone", x0, ZN_R, x1, BK, FLOOR, CEIL, GHOST)
+	zone.CanQuery, zone.CanTouch = false, false
+	zone:SetAttribute("MaxZoom", 5)
+	zone:AddTag("CameraZone")
+end
+
+-- The same for the restrooms already standing in Studio, without fitting out the inside again.
+function TC.restroomRoom()
+	local wr = root():FindFirstChild("Interior") and root().Interior:FindFirstChild("Washrooms")
+	assert(wr, "restroomRoom: build the Interior first")
+	restroomRoom(wr.MenRestroom, true)
+	restroomRoom(wr.WomenRestroom, false)
+	return wr
+end
+
 -- The corridor, the three private shower rooms (a shower, a toilet, a vanity, a working door each)
 -- and the two restrooms (an accessible stall and a second stall in each, a vanity).
 local function washrooms(m)
@@ -1238,6 +1278,7 @@ local function washrooms(m)
 		panel(rm, (x0 + x1) / 2, -632, 2.4, 1.2)
 		door(rm, true, dw[1], dw[2], BACK, FLOOR, dw[4], DOORW, "Door")
 		station(rm, "Restroom", i, "Restrooms")
+		restroomRoom(rm, s > 0)
 	end
 end
 
