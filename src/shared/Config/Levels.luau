@@ -29,10 +29,10 @@ local Levels = {}
 Levels.V6_APPROVED = true
 Levels.V6 = Levels.V6_APPROVED or typeof(game) ~= "Instance" or game:GetService("RunService"):IsStudio()
 
--- (Level 13, being built: docs/gameplay/LEVEL_13_PLAN.md) Off until QA has passed it and Julie says
--- so. The one switch: off, levels stop at 12 and Level 13's jobs are `pending` (Config/Jobs), so nothing
--- of it is offered.
-Levels.LEVEL_13 = false
+-- (Level 13: docs/gameplay/LEVEL_13_PLAN.md) The one switch. On: levels go to 13, and its jobs, customers
+-- and kits open. Off, levels stop at 12 and its jobs are `pending` (Config/Jobs), so nothing of it is
+-- offered.
+Levels.LEVEL_13 = true
 
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
 Levels.MAX_LEVEL = if not Levels.V6 then 10 elseif Levels.LEVEL_13 then 13 else 12
