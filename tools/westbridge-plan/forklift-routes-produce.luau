@@ -1,4 +1,5 @@
 --!strict
+-- (produce: the same search as forklift-routes.luau, with this building's coordinates; planning only)
 -- Academy forklift routes, from the builder's numbers (Academy.luau, CPKit.luau). Hybrid search.
 local process = require("@lune/process")
 local REAR, MAST, FORK, LOAD, W, PIV = 5.55, 1.82, 5.30, 5.85, 3.9, 0.9
@@ -7,6 +8,7 @@ local function rects(names: {string}): {R}
   local all: {[string]: {R}} = {
     shell = {{-560,-440,-550,-543},{-453,-440,-550,-460},{-560,-551,-550,-460},{-560,-490,-490,-460},{-560,-440,-475,-460}},
     docks = {{-690.5,-681.5,-781,-775},{-676.5,-667.5,-781,-775}},
+    s1={{-464,-460,-540.1,-536.7}}, s2={{-464,-460,-535.3,-531.9}}, s3={{-464,-460,-527.1,-523.7}}, s4={{-464,-460,-522.3,-518.9}}, fp={{-465.8,-454.2,-518.45,-514.55}},
     racks = {{-544,-481,-543,-539},{-544,-481,-523.4,-515.4},{-544,-481,-499.8,-495.8},{-479,-467,-498.2,-489.9}},
     rails = {{-667.35,-667.05,-830.65,-808.85},{-660.95,-660.65,-825.65,-805},{-661.35,-661.05,-805.15,-781.25}},
     drop = {{-667.05,-661.35,-831.5,-805}}, -- the ramp itself, closed off
@@ -97,11 +99,21 @@ local function best(name, obsNames, s, goal, loaded)
   if not top then print(string.format("%-62s DOES NOT FIT", name)) end
 end
 local function near(gx,gz,gt,tol,ta) return function(x,z,t) local d=math.abs((t-gt+180)%360-180); return math.abs(x-gx)<=tol and math.abs(z-gz)<=tol and d<=ta end end
-local P = {"shell","racks","staged","jackP","stack"}
-local bay = {-459.15, -516.5, 0}
-best("Produce: bay -> aisle 1", P, bay, function(x,z,t) return x<-484 and math.abs(z+531)<2 and math.abs((t)%360-180)<=6 end, false)
-best("Produce: bay -> aisle 2", P, bay, function(x,z,t) return x<-484 and math.abs(z+507.6)<2 and math.abs((t)%360-180)<=6 end, false)
-for _, x in {-542, -520, -483.5} do
-  best("Produce: aisle 1 -> squared up north rack, x "..x, P, {-478,-531.2,180}, function(xx,z,t) return math.abs(xx-x)<=0.35 and math.abs((t-270+180)%360-180)<=2.6 and z<=-539+LOAD+0.8 end, true)
-end
-best("Produce: aisle 2 -> dock 3's place, loaded", P, {-490,-507.6,0}, function(x,z,t) return x>=-466 and math.abs(z+512.4)<=0.35 and math.abs((t+180)%360-180)<=2.6 end, true)
+local function rackN(gx) return function(x,z,t) return math.abs(x-gx)<=0.35 and math.abs((t-270+180)%360-180)<=2.6 and z<=-539+LOAD+0.8 end end
+local function rack2S(gx) return function(x,z,t) return math.abs(x-gx)<=0.35 and math.abs((t-270+180)%360-180)<=2.6 and z<=-515.4+LOAD+0.8 end end
+local base: {string} = {"shell","racks","jackP","stack","fp"}
+local function w(t) local o = table.clone(base) for _, n in t do table.insert(o, n) end return o end
+best("A: dock 1 north pallet -> aisle 1 rack", w{"s2","s3","s4"}, {-465.9,-538.4,0}, rackN(-500), true)
+best("A: dock 1 south pallet -> aisle 1 rack", w{"s1","s3","s4"}, {-465.9,-533.6,0}, rackN(-500), true)
+best("A: dock 2 north pallet -> aisle 1 rack", w{"s1","s2","s4"}, {-465.9,-525.4,0}, rackN(-500), true)
+best("A: dock 2 south pallet -> aisle 1 rack", w{"s1","s2","s3"}, {-465.9,-520.6,0}, rackN(-500), true)
+best("B: aisle 2 rack -> dock 3 north place", w{}, {-465.9,-512.4,0}, rack2S(-500), true)
+best("B: aisle 2 rack -> dock 3 south place", w{}, {-465.9,-507.6,0}, rack2S(-500), true)
+best("B: aisle 2 rack -> dock 4 north place", w{}, {-465.9,-499.4,0}, rack2S(-500), true)
+best("B: aisle 2 rack -> dock 4 south place", w{}, {-465.9,-494.6,0}, rack2S(-500), true)
+-- (the parked forklift set aside, as it is on the screen of a player working here)
+base = {"shell","racks","jackP","stack"}
+best("no parked one: dock 2 south pallet -> aisle 1 rack", w{"s1","s2","s3"}, {-465.9,-520.6,0}, rackN(-500), true)
+best("no parked one: dock 2 south pallet -> aisle 2 rack", w{"s1","s2","s3"}, {-465.9,-520.6,0}, rack2S(-500), true)
+best("no parked one: aisle 2 rack -> dock 3 north place", w{}, {-465.9,-512.4,0}, rack2S(-500), true)
+best("aisle 2: far west place -542", w{}, {-465.9,-507.6,0}, rack2S(-541), true)

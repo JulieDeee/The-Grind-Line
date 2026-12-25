@@ -4,7 +4,8 @@
 forklift drives and lifts, and where. Gameplay writes the course, the credential, the jobs and the
 saving in docs/gameplay/LEVEL_14_PLAN.md.
 
-**Already approved:** training at Level 14; the course at the Academy (controls, then pallets, then
+**Already approved:** training at Level 14, and the first real jobs at Level 14 too, "right away", for players who
+pass; the course at the Academy (controls, then pallets, then
 loading a trailer at the dock), free and repeatable; the Certified Forklift Operator credential, and only
 its holders drive a forklift; no penalty for failing; tight steering, a slow precise mode, forgiving
 pallet alignment, phone-friendly lift controls and clear markers.
@@ -16,7 +17,8 @@ pallet alignment, phone-friendly lift controls and clear markers.
 - **Every player gets their own forklift and pallets,** so nobody waits for or blocks anyone else.
 - **It can't tip over or hurt anyone, and a load can't fall off.** The skill is in lining up and
   placing neatly.
-- **The first real job goes to Westbridge Produce:** racks and the marked floor places, no trucks yet.
+- **Three small jobs open with it at Level 14:** two at Westbridge Produce and one at Junction Freight & Parcel. They
+  move pallets between the marked floor places and the racks. Loading trucks waits for Level 15.
 - **The forklift should look better up close** than the one parked in the warehouses. Pictures first.
 
 ## 1. How it drives and lifts
@@ -122,50 +124,85 @@ and in the course it fills the screen for minutes. I'd make a **better-looking w
 Studio's realistic generator, in three moving pieces (body, mast, forks), battery powered to match the
 Academy's charger. Julie sees pictures before anything is used. The parked ones stay until she says otherwise.
 
-## 5. The warehouses, for a first real job
+## 5. The first jobs, at Level 14
+
+**Two warehouses are ready first: Westbridge Produce, then Junction Freight & Parcel.** Both have wide aisles, marked
+places and room to turn. Neither needs building work.
+
+| Job | What the forklift does | Pallets |
+|---|---|---|
+| **Westbridge Produce: put the delivery away** | From the marked places at docks 1 and 2 to empty places in the racks: two on the floor level, two on the first shelf | 4 |
+| **Westbridge Produce: bring out the orders** | From the racks to the marked places at docks 2 and 3 | 4 |
+| **Junction: receive and send out** | The pallet waiting in Receiving goes up into the racks. Two come down, one to each outbound lane | 3 |
+
+- **Everything in them is taught in the course's second stage:** pick up, carry, set down on the floor and on the first shelf.
+- **Time:** I'd expect about 2 to 4 minutes each. That's an estimate until they're driven. Gameplay sets the times, pay,
+  names and customers.
+- **No trucks.** The dock doors stay as they are, and nothing goes outside.
+
+**The routes, checked today on the plans, carrying a load:**
+
+| Where | Result |
+|---|---|
+| Produce, docks 1 and 2 to the racks | Fits: 0.50, with one bit of backing up |
+| Produce, the racks to dock 3's two places | Fits: 1.0 |
+| **Produce, dock 4** | **Doesn't fit.** The sorting line is right behind it. Not used |
+| Junction, its bay to the dock aisle | Fits: 0.75 |
+| Junction, Receiving to all eight places on a level | Fits: 0.30, with one bit of backing up. The tightest of the three jobs, so it should come after a Produce job |
+| Junction, the racks to both outbound lanes | Fits: 0.50 and 0.75 |
+
+**What each warehouse needs (T&L's work):**
+- **Produce:** the four waiting pallets become working ones, and a few rack places are kept free. Its parked forklift
+  stands 0.1 into the lanes at docks 2 and 3, so it's set aside on the screen of whoever is working there: it's the one
+  they're driving. In the orders job, dock 2's two waiting pallets are set aside the same way.
+- **Junction:** the same for the pallet in Receiving, the parked forklift and a few rack places.
+- **The forklift, markers and controls** are the Academy's, with nothing new to learn or build.
+
+**The other warehouses:**
 
 | Warehouse | Ready for forklift work? |
 |---|---|
-| **Westbridge Produce** | **Yes, the best first one.** Two 15.5 aisles, 168 shelf places. Turning in has 1.49 of room (measured 2026-12-18). Checked again today: from its bay to both aisles 0.30, to dock 3's marked place 1.0 |
-| **Junction Freight & Parcel** | **Yes, second.** A 16 aisle, with rails that keep people out of the forklift area |
-| Harvest Foods, main racks | Yes, later. 12.9 aisles, 0.44 of room: for players who have had practice |
-| Brightwater Linen | Yes, later. The same as Harvest Foods |
-| Lakeside Event Rentals | Probably, later. A 12.9 aisle, but its shelves hold odd-shaped event gear, not pallets |
+| Harvest Foods, main racks | From Level 15. 12.9 aisles, 0.44 of room: for players who have had practice |
+| Brightwater Linen | From Level 15. The same as Harvest Foods |
+| Lakeside Event Rentals | Later. A 12.9 aisle, but its shelves hold odd-shaped event gear, not pallets |
 | Sawyer Lumber | Later. 9 of 12 places work, and its turns cross a walkway |
 | Harvest Foods' cold store | No. The aisles are too narrow: a pallet jack job |
 | Star Laundry | No. It has no racks, and its docks are for the pallet jack |
 
-**Trucks at the real warehouses wait.** Their trailers need the same doors and insides as the Academy's.
+## 6. What Level 14 needs, and what waits
 
-## 6. The smallest first version
-
+**Level 14, the smallest version:**
 1. One working forklift, for phones, keyboard and controller.
 2. The three-stage course on the Academy's dock floor, using the floor and the first shelf. It ends with two
    pallets loaded into the trailer. The aim is 3 to 5 minutes, to be timed.
-3. One kind of real job, at Westbridge Produce: pallets from the marked places to the racks, and back.
+3. The three small jobs above.
 
-**Order:** the forklift driving at the Academy and passed on Julie's phone, then the course, then the first job.
+**Order:** the driving at the Academy, passed on Julie's phone; then the course; then Produce's two jobs; then Junction's.
+If anything has to wait, Junction's job is the one to leave out: it's a second building to set up.
 
-**Later:** the top shelf; loading trucks at the real warehouses; Junction, then Harvest Foods and Brightwater; the
-pallet jack, with the cold store, Star Laundry and box trucks; Sawyer's timber.
+**Level 15 and later:**
+- **Bigger jobs:** loading and unloading trucks at the real warehouses (their trailers need the same doors and insides
+  as the Academy's), the top shelf, and more pallets a job.
+- **More places:** Harvest Foods and Brightwater, then Sawyer's timber.
+- **The pallet jack,** with the cold store, Star Laundry and box trucks.
 
 ## 7. For Julie
 
 1. **This plan:** may the forklift be built this way? It would be the first motor vehicle every player can drive,
    not only testers, and only indoors and only with the credential (or during the course).
 2. **The better-looking forklift:** may I make one and show you pictures?
-3. **The props at the Academy and Produce:** may the few pallets and the forklift in the aisle listed in section
-   4, and a few of Produce's waiting pallets, be swapped for working ones?
+3. **The props:** may the forklift in the Academy's aisle move, and the few pallets listed for the Academy, Produce and
+   Junction be swapped for working ones that look the same?
 4. **The Academy's hours:** courses run for the first 40 minutes of each hour, then 20 minutes of grounds work.
    I suggest **the forklift course stays open all hour,** since no grounds job uses that warehouse. The truck
    courses keep the hours.
-5. **Whether the first forklift jobs open at 14 or 15** (Gameplay's plan).
+5. **The three small jobs** in section 5: are these the right ones to start with? Gameplay's plan has their pay and names.
 
 ## 8. Who does what
 
 | | |
 |---|---|
-| **T&L** | The forklift, its driving and lifting, camera and controls, the markers, the server checks, clearing up; the Academy's and Produce's working props; where pallets may be picked up and set down (a list per building) |
+| **T&L** | The forklift, its driving and lifting, camera and controls, the markers, the server checks, clearing up; the working props at the Academy, Produce and Junction; where pallets may be picked up and set down (a list per building) |
 | **Gameplay** | The course's three stages and what passes each; the credential and saving it; who may start; the jobs, pay, XP and time; what happens to a course or job when someone leaves |
 | **Department 12** | The credential in Skills, and calls while driving a forklift |
 
@@ -178,7 +215,7 @@ pallet jack, with the cold store, Star Laundry and box trucks; Sawyer's timber.
 - **One note to correct:** PHONE_LEVEL_11_30_DATA.md, D3, says a credential never unlocks driving. That was written
   for trucks. For the forklift, Julie's approved rule stands: only holders drive one.
 
-**How the room was worked out:** `tools/westbridge-plan/forklift-routes.luau` (the Academy) and
-`forklift-routes-produce.luau` drive the forklift's outline through the builders' coordinates, trying set amounts
+**How the room was worked out:** `tools/westbridge-plan/forklift-routes.luau` (the Academy),
+`forklift-routes-produce.luau` and `forklift-routes-junction.luau` drive the forklift's outline through the builders' coordinates, trying set amounts
 of room, so the real room is at least the figure given. It's a flat plan: heights and ramps aren't in it. Dated
 figures were measured in Studio (WAREHOUSE_STANDARD.md, WAREHOUSE_CORRECTIONS.md).
