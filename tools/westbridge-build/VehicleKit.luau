@@ -31,7 +31,8 @@
 --   VK.parkedCar(name, ids)   ParkedSedan / ParkedSUV: the traffic cars merged, in two steps
 --   VK.carStats, VK.lineUp, VK.clearLineUp   our own sedan and SUV: the candidates' measurements
 --                              and pictures (the section "Our own sedan and SUV")
---   VK.carPieces, VK.carSource, VK.car, VK.saveCars   the chosen ones: pieces, original files,
+--   VK.carPieces, VK.carFronts, VK.carSource, VK.car, VK.saveCars   the chosen ones: pieces,
+--                              clean fronts, original files,
 --                              Sedan / SUV and ParkedSedan / ParkedSUV
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
@@ -1649,6 +1650,8 @@ end
 --     <Kind>Wheel         the front left wheel, placed four times (the right side turned half round),
 --                         so the four draw as one; `WheelStyle` "Standard" (another wheel of the same
 --                         size can take its place later: not built)
+--   VK.carFronts(VP, kind, ids)  the body again with its front as a clean piece of its own,
+--                              <Kind>Front (bumper, grille and lamps), in place of <Kind>HeadLamps
 --   VK.carSource(kind, gen)    the original files: assets/vehicles/<Kind>Source.glb and
 --                              <Kind>Texture.png through the helper, and the generated model in
 --                              GrindLineAssets.VehicleSources as <Kind>Generated
@@ -2053,6 +2056,66 @@ function VK.carPieces(VP, kind, gen, mask, boxes)
 	return made
 end
 
+-- The clean fronts (2026-12-25; Julie: "we do need to fix the bumpers especially the red one"). The
+-- generated body carried its bumper, grille and lamps in a few blurred pixels, and the paint mask took
+-- the grille's bars and the badge for bodywork. tools/vehicle-assets/car-fronts/make.ps1 cuts the front
+-- out of the body as a mesh of its own (<Kind>Front, in the old lamps' place, so the car has as many
+-- parts as before) with a picture drawn for it, and mends the body's own paint edges.
+-- `mid` and `size`: each mesh's place in the car, as make.ps1 prints them. `ids`: the uploads',
+--   { Body = mesh, Front = mesh, BodyMask = image, FrontMask = image, Glass = image (the SUV's only) }
+-- The old body and lamps come back with VK.carPieces from the generated original, and removing <Kind>Front.
+VK.CAR_FRONTS = {
+	SUV = {
+		Body = { mid = V(0, 3.6365, 0.2772), size = V(7.3004, 5.6215, 15.1993) },
+		Front = { mid = V(0.0110, 2.5045, -6.5967), size = V(6.2658, 3.3509, 2.6093) },
+	},
+	Sedan = {
+		Body = { mid = V(0, 2.5206, 0.1546), size = V(6.4003, 4.2948, 15.2907) },
+		Front = { mid = V(0.0083, 1.7461, -6.3495), size = V(5.6532, 2.7441, 2.9010) },
+	},
+}
+function VK.carFronts(VP, kind, ids)
+	local AS = game:GetService("AssetService")
+	local old = VP[kind .. "Body"]
+	local new = {}
+	for _, n in { "Body", "Front" } do
+		local at = VK.CAR_FRONTS[kind][n]
+		local p = prop(AS:CreateMeshPartAsync(Content.fromUri(ids[n]), { CollisionFidelity = Enum.CollisionFidelity.Box }))
+		p.Name = kind .. n
+		p.Size = at.size
+		p.CFrame = CFrame.new(at.mid)
+		p.Color = old.Color
+		p.Material = old.Material
+		p.Reflectance = old.Reflectance
+		p.CastShadow = true
+		if n == "Body" then
+			for name, value in old:GetAttributes() do
+				p:SetAttribute(name, value)
+			end
+		end
+		p:SetAttribute("Mount", p.CFrame)
+		p:SetAttribute("Paint", true)
+		p:SetAttribute("Mesh", ids[n])
+		p:SetAttribute("PaintMask", ids[n .. "Mask"])
+		local sa = Instance.new("SurfaceAppearance")
+		sa.AlphaMode = Enum.AlphaMode.TintMask
+		sa.ColorMapContent = Content.fromUri(ids[n .. "Mask"])
+		sa.Parent = p
+		new[n] = p
+	end
+	if ids.Glass then
+		VP[kind .. "Glass"].TextureID = ids.Glass
+	end
+	for n, p in new do
+		local was = VP:FindFirstChild(kind .. n)
+		if was then
+			was:Destroy()
+		end
+		p.Parent = VP
+	end
+	return new
+end
+
 -- The chosen car's original files (see above).
 function VK.carSource(kind, gen)
 	local AS = game:GetService("AssetService")
@@ -2104,7 +2167,9 @@ function VK.car(kind, opts)
 	local m = Instance.new("Model")
 	m.Name = (if opts.parked then "Parked" else "") .. kind
 	local body
-	for _, n in { "Body", "Glass", "HeadLamps", "TailLamps" } do
+	-- (2026-12-25) the clean front has its lamps in it (VK.carFronts)
+	local front = if P:FindFirstChild(kind .. "Front") then "Front" else "HeadLamps"
+	for _, n in { "Body", "Glass", front, "TailLamps" } do
 		local q = prop(P[kind .. n]:Clone())
 		q.Name = n
 		q.CFrame = q:GetAttribute("Mount")

@@ -95,6 +95,25 @@ WorkBarriers.BY_JOB = {
 	SpaVacuumBayWash = { boxes = { box(599, 619.5, -519, -471) }, sign = "E" }, -- the Loop's walk at x 599
 } :: { [string]: Area }
 
+-- (T&L, 2026-12-25) Level 13's areas, waiting for their jobs: Gameplay moves each to BY_JOB under its
+-- job's id. The outside jobs start with leaves or mowing somewhere else, so close the area when the
+-- wash begins, not when the job does. Checked against the builders and the ground in the place: none
+-- reaches a road or a walk, and every delivery stop is outside them.
+--   HarvestApron: today's two halves as one, for the job that washes the whole apron
+--   LaundryApron, LinenApron, LakesideApron: truck wells whose ramps come up to the Service Road
+--     (never past x -388; Brightwater's ends at its own ramp's top, x -376, so vans still pass it to
+--     its van lane). Nothing is behind them.
+--   SpoonVanCourt: the covered court's three stalls. The bay at the receiving door, to the south
+--     (z -692 on), stays open for deliveries.
+-- Junction's well and Sawyer's apron have theirs already (JunctionApronWash, SawyerApronWash).
+WorkBarriers.LEVEL_13 = {
+	HarvestApron = { boxes = { box(-452, -412, -642, -587) }, sign = "E" },
+	LaundryApron = { boxes = { box(-388, -348, -527, -481) }, sign = "W" },
+	LinenApron = { boxes = { box(-376, -337, -626, -580) }, sign = "W" },
+	LakesideApron = { boxes = { box(-388, -348, -709, -663) }, sign = "W" },
+	SpoonVanCourt = { boxes = { box(-452, -430, -740, -696) }, sign = "E" },
+} :: { [string]: Area }
+
 function WorkBarriers.forJob(jobId: string): Area?
 	return WorkBarriers.BY_JOB[jobId]
 end
