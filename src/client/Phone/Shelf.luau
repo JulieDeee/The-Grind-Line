@@ -39,9 +39,10 @@ function Shelf.isWallArt(item: any): boolean
 	return item.category == Shelf.FURNITURE and item.decor == "Wall"
 end
 
+Shelf.WALL_ART = "WallArt"
 Shelf.HOME_TABS = {
 	{ id = "Furniture", name = "Furniture" },
-	{ id = "WallArt", name = "Wall art" },
+	{ id = Shelf.WALL_ART, name = "Wall art" },
 }
 export type HomeTab = { id: string, name: string, items: { any }, new: boolean }
 
@@ -51,7 +52,7 @@ function Shelf.homeTabs(items: { any }, fresh: { [string]: boolean }): { HomeTab
 	for _, tab in Shelf.HOME_TABS do
 		local mine, new = {}, false
 		for _, item in items do
-			if Shelf.isWallArt(item) == (tab.id == "WallArt") then
+			if Shelf.isWallArt(item) == (tab.id == Shelf.WALL_ART) then
 				table.insert(mine, item)
 				new = new or fresh[item.id] == true
 			end

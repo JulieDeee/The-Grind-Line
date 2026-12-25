@@ -10553,6 +10553,79 @@ test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to
 	eq(card:find("Keep working to grow your name.", 1, true) ~= nil, true, "and what to do")
 end)
 
+-- (Julie, 2026-12-25: "yes put all 11 in and retire the old skyline. make them available for level 11")
+test("level-up card: the 11 wall paintings are one line, counting what's new to the player", function()
+	local items: { any } = {
+		{ id = "BotanicalPrint", name = "Botanical Print", brand = "Natural Retreat", collection = "NaturalRetreat", category = "Furniture", decor = "Wall", price = 40, requires = { level = 2 }, available = true },
+		{ id = "Skyline", name = "City Skyline at Dusk", brand = "Urban Living", collection = "UrbanLiving", category = "Furniture", decor = "Wall", cardGroup = "WallArt", price = 40, requires = { level = 11 }, available = true },
+	}
+	for i = 1, 10 do
+		table.insert(items, { id = `Painting{i}`, name = `Painting {i}`, brand = "Wall Art", category = "Furniture", decor = "Wall", cardGroup = "WallArt", price = 40, requires = { level = 11 }, available = true })
+	end
+	table.insert(items, { id = "Lamp", name = "Lamp", brand = "Urban Living", collection = "UrbanLiving", category = "Furniture", price = 60, requires = { level = 11 }, available = true })
+	local entries = Unlocks.build({ items = items })
+	local function cardFor(level: number, known: { [string]: any })
+		local fresh = Unlocks.fresh(entries, level, known)
+		return Unlocks.joined(Unlocks.onCard(fresh)), fresh
+	end
+
+	-- a player who never had any of them
+	local lines, fresh = cardFor(11, { ["Item:BotanicalPrint"] = true })
+	eq(#lines, 2, "the paintings, and the lamp")
+	eq(lines[1].name, "11 wall paintings")
+	eq(lines[1].kind, "Home", "under For your home")
+	eq(lines[1].price == 40 and lines[1].each, true, "$40 each")
+	eq(lines[1].shop, "WallArt", "Open goes to their tab")
+	eq(lines[1].detail, "Framed, for any wall in your home.")
+	eq(lines[2].name, "Urban Living Lamp", "everything else as it was")
+	-- the save still gets every painting's own key, so none is ever announced again
+	eq(#fresh, 12)
+	local known: { [string]: any } = { ["Item:BotanicalPrint"] = true }
+	for _, e in fresh do
+		eq(e.key:match("^Item:") ~= nil, true, e.key)
+		known[e.key] = true
+	end
+	eq(#cardFor(11, known), 0, "once only")
+	-- a player from Level 2 on knew the skyline: ten are new
+	lines = cardFor(11, { ["Item:BotanicalPrint"] = true, ["Item:Skyline"] = true })
+	eq(lines[1].name, "10 wall paintings", "counting this card's")
+	-- one alone is a line like any other, by its own name
+	known["Item:Painting4"] = nil
+	lines = cardFor(11, known)
+	eq(#lines == 1 and lines[1].name, "Painting 4", "no brand in front: it's in no collection")
+	eq(lines[1].key, "Item:Painting4", "and it opens its own page")
+	-- the prints from Level 2 are never in it
+	lines = cardFor(2, {})
+	eq(#lines == 1 and lines[1].name, "Natural Retreat Botanical Print")
+
+	-- "Next: Level 11 opens ...", with no number (the player may have one of them)
+	local level, nextUp = Unlocks.nextAfter(entries, 10)
+	eq(level, 11)
+	eq((nextUp :: any).name, "new wall paintings")
+
+	-- the server joins them only for showing: what it saves is each painting's key
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/UnlockService.luau")
+	local _, joins = service:gsub("Unlocks%.joined%(", "")
+	eq(joins, 1, "once")
+	local cardAt = service:find("local function cardFor", 1, true) :: number
+	eq((service:find("Unlocks.joined(", 1, true) :: number) > cardAt, true, "in the card, not in what's saved")
+	-- Open: the paintings' own tab in Shopping
+	local card = fs.readFile("src/client/Controllers/UnlockController.luau")
+	eq(card:find("PhoneController.OpenShop(e.shop, itemId)", 1, true) ~= nil, true, "its place in Shopping")
+	eq(card:find('price ..= " each"', 1, true) ~= nil, true, "the price of one")
+	local Shelf = require("../src/client/Phone/Shelf")
+	for id, group in Unlocks.GROUPS do
+		eq(group.shop, Shelf.WALL_ART, `{id}: Shopping knows the place`)
+	end
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	eq(shop:find("category, homeTab = Shelf.FURNITURE, Shelf.WALL_ART", 1, true) ~= nil, true, "and opens that tab")
+	-- any group an item names is one the card knows
+	for _, item in Items.LIST :: any do
+		eq(item.cardGroup == nil or Unlocks.GROUPS[item.cardGroup] ~= nil, true, `{item.id}: {tostring(item.cardGroup)}`)
+	end
+end)
+
 test("running club: leaving holds until you walk out of the gathering area", function()
 	local fs = require("@lune/fs")
 	local service = fs.readFile("src/server/Services/EventService.luau")

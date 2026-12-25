@@ -159,6 +159,7 @@ local function cardFor(player: Player, pending: any)
 		nextLevel, nextEntry = nil, nil -- (Level 12) work waiting for a level that isn't open yet
 	end
 	list = Unlocks.onCard(list) -- (a card saved before 2026-12-25 may still hold jobs)
+	list = Unlocks.joined(list) -- (the wall paintings are one line; the save holds each one's key)
 	local milestoneId = Unlocks.milestoneOf(list)
 	local milestone = if milestoneId then ProfessionalService.cardFor(player, milestoneId) else nil
 	return {

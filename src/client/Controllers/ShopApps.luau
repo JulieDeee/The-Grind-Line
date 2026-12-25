@@ -2862,7 +2862,10 @@ end
 -- and it can be bought now). A product the player hasn't reached opens its category instead.
 function ShopApps.show(category: string?, itemId: string?, withSheet: boolean?)
 	local item = findItem(itemId)
-	homeTab = if item and Shelf.isWallArt(item) then "WallArt" else nil -- (where Back goes, too)
+	homeTab = if item and Shelf.isWallArt(item) then Shelf.WALL_ART else nil -- (where Back goes, too)
+	if category == Shelf.WALL_ART then
+		category, homeTab = Shelf.FURNITURE, Shelf.WALL_ART -- (the level-up card's "11 wall paintings")
+	end
 	if item and not owns(item) and not Shelf.reached(item, ctx.level()) then
 		ctx.showToast(`{item.name} unlocks at Level {Shelf.levelOf(item)}`)
 		category = Items.TAB[item.category] or item.category
