@@ -7,22 +7,27 @@
 --   OfficePark.build("Site")    -- the greybox block set aside; the lot, walks, lawns, green, drives,
 --                                  the Loop's new sidewalk, Market Street's kerb cut, 17 trees, 6 lamps
 --   OfficePark.build("OfficeA") -- the west office: its shell, floors, inside walls, stair, lights, roof
+--   OfficePark.build("FurnitureA") -- office A furnished to Interior Design's plan (below)
 --   OfficePark.build("OfficeB") -- the east office, its mirror image (a turn of its own, after A's
---                                  pictures)
+--                                  pictures), then FurnitureB
 --   OfficePark.report()         -- parts, lights (none may cast shadows), windows, the stairs measured
 --
 -- Two offices 70 x 50, two storeys, 26 high to the coping, mirror images either side of a 15-wide
 -- walk. Limestone piers every 5 with the glass between them (two panes a bay, a mullion between), a
 -- precast spandrel band over the ground storey, a frieze and coping; 93 windows a building (7 frosted,
 -- behind the cleaning store and the restrooms), named Glass so the window jobs find them; the entrance
--- on the lot side under a canopy with the office's letter on its fascia (the accent pier beside it),
+-- on the lot side under a canopy with the office's name on its fascia (the accent pier beside it),
 -- a side door onto the walk between the offices. Inside, every floor hard for sweeping: ground, the
 -- open office (polished concrete), the lobby and corridor (stone tiles), two restrooms and the break
 -- room (tiles), the cleaning store under the stair (sealed concrete); upper, four offices and the
 -- meeting room (wood-look vinyl), the corridor and hall (stone tiles), the copy and supply room
 -- (sealed concrete). A half-landing stair built with Stairs.luau (flights 7.4 wide, 11 risers of
 -- 0.56 by 1.16 each). 16 lights a building, none casting shadows: one in every room with a door.
--- Interior Design furnishes both floors afterwards; Gameplay places the task spots.
+-- The furniture is Interior Design's plan (docs/world/OFFICE_PARK_FURNISHING.md, 9e664ef; sheet 42),
+-- built here as its own section, FurnitureA or FurnitureB: library pieces from GrindLineAssets, the
+-- Urban Living pieces as map pieces from the home catalog's cached meshes (ServerStorage
+-- PropMeshCache; Props.luau unchanged), the rest built from parts; and the floor finishes as the
+-- plan writes them (section 2). Gameplay places the task spots and its two carts.
 --
 -- Three things differ from the sheets, on purpose (World Development, 2026-12-24):
 -- 1. The whole site stands 5 further north (NORTH below). The sheets took Commerce Way's north
@@ -48,6 +53,8 @@ local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 local Stairs = require(script.Parent.Stairs)
 local K = require(script.Parent.CPKit)
+local H = require(script.Parent.Hospitality)
+local TP = require(script.Parent.TradeProducts)
 
 local OP = {}
 local V, rgb, L = WB.V, WB.rgb, WB.Look
@@ -75,9 +82,13 @@ local LANDING = FLOOR1 + RISERS * RISE
 
 local W, D, BAY = 70, 50, 5
 local ZFRONT, ZBACK = N(-800), N(-850) -- the Commerce Way face (south) and the lot face (north)
+-- `title` is the office's name on its signs, the entrance canopy's fascia and the lobby's board: the
+-- one place to change it (Julie, 2026-12-25: "we should definitely name them"; the company names
+-- are hers to choose, the letters stand in until then). `name` stays the letter: the sections, their
+-- Office attribute and the accent colours are keyed by it.
 local OFFICES = {
-	A = { name = "A", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
-	B = { name = "B", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
+	A = { name = "A", title = "OFFICE A", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
+	B = { name = "B", title = "OFFICE B", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
 }
 local GAP = { 480, 495 }
 
@@ -130,8 +141,13 @@ local PRECAST = { color = rgb(207, 198, 179), finish = { material = Enum.Materia
 local COPE = { color = rgb(185, 176, 158), finish = { material = Enum.Material.Limestone } }
 local BASE = { color = rgb(118, 116, 110), finish = { material = Enum.Material.Slate } }
 local FRAME = { color = rgb(58, 61, 66), finish = F.Metal } -- dark anodised aluminium
+-- the same for posts, mullions, the meeting stile and rails: walk-through (the glass beside them
+-- is the barrier), as the camera's occlusion pops in on any thin solid part passing between it
+-- and the head (found on the stair in the Play of 2026-12-25)
+local THIN = { color = FRAME.color, finish = FRAME.finish, collide = false }
 local GLASS = { color = rgb(143, 179, 204), finish = F.Glass, transparency = 0.55, reflectance = 0.1 }
-local FROSTED = { color = rgb(211, 224, 232), finish = F.Glass, transparency = 0.2 }
+-- frosted: opal, as the Glass material shows the scene behind it clearly at any transparency
+local FROSTED = { color = rgb(222, 230, 234), finish = { material = Enum.Material.SmoothPlastic }, transparency = 0.12, reflectance = 0.08 }
 local LEAF = { color = rgb(143, 179, 204), finish = F.Glass, transparency = 0.6, reflectance = 0.1, collide = false }
 local CANOPY = { color = rgb(46, 49, 53), finish = F.Metal }
 local SOFFIT = { color = rgb(238, 236, 230), shadow = false }
@@ -147,16 +163,21 @@ local PART_GLASS = { color = rgb(169, 200, 219), finish = F.Glass, transparency 
 local DOOR_LEAF = { color = rgb(214, 204, 186), finish = F.Wood, collide = false } -- open, against the wall
 local HANDLE = { color = rgb(170, 174, 178), finish = F.Metal, collide = false, shadow = false }
 local LIGHT_PANEL = { color = rgb(255, 246, 228), finish = { material = Enum.Material.Neon }, collide = false, shadow = false }
--- the floors (all hard)
+-- the floors (all hard), as Interior Design's plan writes them (section 2)
 local FLOORS = {
-	concrete = { color = rgb(196, 194, 188), finish = { material = Enum.Material.Concrete }, reflectance = 0.06 }, -- polished
-	stoneTile = { color = rgb(214, 206, 190), finish = { material = Enum.Material.Limestone } },
-	tile = { color = rgb(222, 226, 228), finish = { material = Enum.Material.CeramicTiles } },
-	sealed = { color = rgb(178, 178, 174), finish = { material = Enum.Material.Concrete } },
-	vinyl = { color = rgb(186, 152, 112), finish = F.Hardwood }, -- wood-look
+	concrete = { color = rgb(200, 198, 192), finish = { material = Enum.Material.Concrete }, reflectance = 0.05 }, -- polished, Sawyer's
+	stoneTile = { color = rgb(230, 225, 216), finish = { material = Enum.Material.Marble } }, -- Premier Automotive's hall
+	tile = { color = rgb(196, 194, 188), finish = { material = Enum.Material.CeramicTiles } },
+	sealed = { color = rgb(168, 168, 164), finish = { material = Enum.Material.Concrete } },
+	vinyl = { color = rgb(196, 160, 116), finish = F.Hardwood }, -- wood-look, the Academy's oak
 	slab = { color = rgb(168, 168, 164), finish = { material = Enum.Material.Concrete } },
 }
-local SL = { tread = { color = rgb(200, 164, 116), finish = F.Wood } } -- the stair: oak, the rest Stairs' own
+-- the stair: oak, the rest Stairs' own; its handrails, brackets and newel walk-through, as THIN
+local SL = {
+	tread = { color = rgb(200, 164, 116), finish = F.Wood },
+	rail = { color = Stairs.Look.rail.color, finish = Stairs.Look.rail.finish, collide = false },
+	post = { color = Stairs.Look.post.color, finish = Stairs.Look.post.finish, collide = false },
+}
 local KERB = { color = rgb(186, 188, 190), finish = { material = Enum.Material.Concrete } }
 local PAVERS = L.pavers
 local BLUE = { color = rgb(40, 92, 168), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
@@ -564,7 +585,7 @@ local function shellOf(m, o)
 						g:SetAttribute("Storey", storey)
 						g:SetAttribute("Face", face)
 					end
-					onFace(sh, "Mullion", o, face, mid - 0.08, mid + 0.08, gl[1], gl[2], -0.58, -0.3, FRAME)
+					onFace(sh, "Mullion", o, face, mid - 0.08, mid + 0.08, gl[1], gl[2], -0.58, -0.3, THIN)
 				end
 			end
 			for _, p in spans(0.6, len - 0.6, if storey == 1 then doors else {}) do
@@ -582,8 +603,11 @@ local function shellOf(m, o)
 	for _, s in { { e0, d0 }, { d1, e1 } } do
 		onFace(en, "Sidelight", o, "back", s[1], s[2], FLOOR1, GLASS1[2], -0.5, -0.4, GLASS)
 	end
+	-- (the meeting stile between the leaves is walk-through, as they are: one clear way in, not two
+	-- narrow ones with a post to catch on)
 	for _, a in { e0, d0, (d0 + d1) / 2, d1, e1 } do
-		onFace(en, "DoorFrame", o, "back", a - 0.1, a + 0.1, FLOOR1, GLASS1[2], -0.6, -0.3, FRAME)
+		local stile = a == (d0 + d1) / 2
+		onFace(en, "DoorFrame", o, "back", a - 0.1, a + 0.1, FLOOR1, GLASS1[2], -0.6, -0.3, if stile then THIN else FRAME)
 	end
 	onFace(en, "DoorHead", o, "back", e0, e1, DOOR_TOP, DOOR_TOP + 0.2, -0.6, -0.3, FRAME)
 	onFace(en, "Transom", o, "back", d0, d1, DOOR_TOP + 0.2, GLASS1[2], -0.5, -0.4, GLASS)
@@ -604,13 +628,13 @@ local function shellOf(m, o)
 	onFace(sd, "DoorLeaf", o, "walk", s0 + 0.2, s1 - 0.2, FLOOR1 + 0.05, DOOR_TOP, -0.48, -0.42, LEAF)
 	onFace(sd, "Pull", o, "walk", s1 - 0.7, s1 - 0.6, FLOOR1 + 2.8, FLOOR1 + 5.4, -0.42, -0.2, HANDLE)
 
-	-- the canopies: over the entrance (4 out, the office's letter on its fascia, two tie rods back to
+	-- the canopies: over the entrance (4 out, the office's name on its fascia, two tie rods back to
 	-- the wall) and over the side door (1.5 out)
 	local cn = WB.model(sh, "Canopies")
 	onFace(cn, "Canopy", o, "back", 4, 16, 10.4, 11.2, 0.12, 4, CANOPY)
 	onFace(cn, "Soffit", o, "back", 4.1, 15.9, 10.36, 10.4, 0.2, 3.7, SOFFIT)
 	local fascia = onFace(cn, "Fascia", o, "back", 4, 16, 11.2, 12.4, 3.7, 4, ACCENT[o.name])
-	WB.signText(fascia, outNormal(o, "back"), "OFFICE " .. o.name, SANS, WHITE_TEXT, 50)
+	WB.signText(fascia, outNormal(o, "back"), o.title, SANS, WHITE_TEXT, 50)
 	for _, a in { 5, 15 } do -- back to the piers either side of the entrance
 		rod(cn, "TieRod", V(X(o, a), 12.3, Z(D + 3.6)), V(X(o, a), 16.5, Z(D + 0.3)), 0.12, FRAME)
 	end
@@ -673,11 +697,11 @@ local function glassU(parent, name, o, v0, v1, a0, a1, y0, y1, openings, height)
 		RU(m, "Shoe", o, p[1], v0, p[2], v1, y0, y0 + 0.2, FRAME)
 		local g = RU(m, "PartitionGlass", o, p[1], v0 + 0.15, p[2], v1 - 0.15, y0 + 0.2, top - 0.12, PART_GLASS)
 		g:SetAttribute("NotWindow", true)
-		if height then RU(m, "Handrail", o, p[1], v0 - 0.02, p[2], v1 + 0.02, top - 0.12, top, FRAME) end
+		if height then RU(m, "Handrail", o, p[1], v0 - 0.02, p[2], v1 + 0.02, top - 0.12, top, THIN) end
 		local n = math.max(1, math.floor((p[2] - p[1]) / 4.5 + 0.5))
 		for k = 0, n do
 			local a = p[1] + (p[2] - p[1]) * k / n
-			RU(m, "Post", o, math.max(p[1], a - 0.06), v0 + 0.1, math.min(p[2], a + 0.06), v1 - 0.1, y0 + 0.2, top - 0.12, FRAME)
+			RU(m, "Post", o, math.max(p[1], a - 0.06), v0 + 0.1, math.min(p[2], a + 0.06), v1 - 0.1, y0 + 0.2, top - 0.12, THIN)
 		end
 	end
 	local head = y0 + DOOR_H
@@ -695,11 +719,11 @@ local function glassV(parent, name, o, u0, u1, a0, a1, y0, y1, height)
 	RU(m, "Shoe", o, u0, a0, u1, a1, y0, y0 + 0.2, FRAME)
 	local g = RU(m, "PartitionGlass", o, u0 + 0.15, a0, u1 - 0.15, a1, y0 + 0.2, top - 0.12, PART_GLASS)
 	g:SetAttribute("NotWindow", true)
-	RU(m, if height then "Handrail" else "HeadRail", o, u0 - 0.02, a0, u1 + 0.02, a1, top - 0.12, top, FRAME)
+	RU(m, if height then "Handrail" else "HeadRail", o, u0 - 0.02, a0, u1 + 0.02, a1, top - 0.12, top, if height then THIN else FRAME)
 	local n = math.max(1, math.floor((a1 - a0) / 4.5 + 0.5))
 	for k = 0, n do
 		local a = a0 + (a1 - a0) * k / n
-		RU(m, "Post", o, u0 + 0.1, math.max(a0, a - 0.06), u1 - 0.1, math.min(a1, a + 0.06), y0 + 0.2, top - 0.12, FRAME)
+		RU(m, "Post", o, u0 + 0.1, math.max(a0, a - 0.06), u1 - 0.1, math.min(a1, a + 0.06), y0 + 0.2, top - 0.12, THIN)
 	end
 	return m
 end
@@ -747,7 +771,9 @@ local function insideOf(m, o)
 	-- the corridor's north wall: the meeting room's and the copy room's doors; the wall between them
 	wallU(wl, "CorridorWall", o, 30.4, 30.8, STAIR.u1, 69.4, u0, u1, { udoor(52.5, 56.5), udoor(61.5, 65.5) }, PLASTER)
 	openUp(true, 52.5, 56.5, 30.4, 30.8, 56.5, 1)
-	openUp(true, 61.5, 65.5, 30.4, 30.8, 61.5, 1)
+	-- (2026-12-25) the copy room's door hangs at its far side, so it stands open away from the copier
+	-- (hung at 61.5 it stood beside the copier and seemed to cross it from the doorway)
+	openUp(true, 61.5, 65.5, 30.4, 30.8, 65.5, 1)
 	wallV(wl, "CopyRoomWall", o, 57, 57.4, 30.8, 49.4, u0, u1, {}, PLASTER)
 	-- the roof hatch in the copy room's corner by the corridor wall, its fixed ladder on that wall
 	-- (scenery: the rungs never collide)
@@ -823,12 +849,425 @@ local function office(key)
 end
 
 ----------------------------------------------------------------------------------------------------
+-- The furniture (Interior Design, docs/world/OFFICE_PARK_FURNISHING.md section 3, 9e664ef): the
+-- plan's rects in each office's own (u, v), heights from each floor's top. Chairs are walk-through;
+-- computers, clocks, prints and other small pieces don't collide; desks, counters, tables, stalls,
+-- shelving and the bigger pieces do. No lights: the 16 stay as sheet 41 puts them.
+----------------------------------------------------------------------------------------------------
+local OAK = { color = rgb(176, 132, 88), finish = F.Wood } -- the Enterprise Center's desks
+local PANEL = { color = rgb(48, 50, 54), finish = F.Metal } -- their dark panel ends
+local DESK_SCREEN = { color = rgb(118, 128, 138), finish = F.Fabric }
+local WALNUT = { color = rgb(92, 64, 44), finish = F.Wood } -- Collision & Recovery's counter
+local QUARTZ = { color = rgb(234, 232, 226), finish = { material = Enum.Material.Marble } }
+local CABINET = { color = rgb(196, 160, 116), finish = F.Wood } -- the Academy's oak
+local STEEL = { color = rgb(190, 194, 198), finish = F.Metal }
+local WALL_TILE = { color = rgb(242, 242, 238), finish = { material = Enum.Material.CeramicTiles }, collide = false, shadow = false } -- the Travel Center's
+local STALL = { color = rgb(206, 210, 212), finish = F.Metal } -- the Travel Center's partitions
+local STALL_DOOR = { color = rgb(206, 210, 212), finish = F.Metal, collide = false }
+local MIRROR = { color = rgb(196, 206, 212), finish = F.Glass, reflectance = 0.5, collide = false, shadow = false }
+local WALL_SCREEN = { color = rgb(22, 24, 28), finish = F.Glass, reflectance = 0.15, collide = false }
+local BUCKET = { color = rgb(234, 188, 34), finish = { material = Enum.Material.Plastic } }
+local SHELF_FRAME = { color = rgb(70, 76, 82), finish = F.Metal, collide = false } -- the shelving's one solid part is its Bounds
+local function small(c, mat) return { color = c, finish = { material = mat or Enum.Material.SmoothPlastic }, collide = false, shadow = false } end
+
+-- an office's direction (fu along u, fv along v) in the place
+local function dirOf(o, fu, fv) return V(o.side * fu, 0, -fv).Unit end
+local function at(o, u, v, y) return V(X(o, u), y, Z(v)) end
+-- the part face that looks along +u (sign 1) or -u (-1), +v or -v
+local function faceU(o, sign) return if o.side * sign > 0 then Enum.NormalId.Right else Enum.NormalId.Left end
+local function faceV(sign) return if sign > 0 then Enum.NormalId.Front else Enum.NormalId.Back end
+
+-- A library piece (GrindLineAssets), its base centred at (u, v) on y, its front toward (fu, fv).
+local function lib(parent, kind, o, u, v, y, fu, fv, mode)
+	return H.prop(parent, kind, at(o, u, v, y), dirOf(o, fu, fv), nil, mode)
+end
+-- The library's desk computer: its screen toward its user, on the (tu, tv) side.
+local function computer(parent, o, u, v, y, tu, tv)
+	local t = dirOf(o, tu, tv)
+	return H.prop(parent, "DeskComputer", at(o, u, v, y), V(t.Z, 0, -t.X), nil, "tiny")
+end
+
+-- The home catalog's Urban Living pieces (Props.luau's furniture entries: mesh, texture, size), made
+-- here as ordinary map pieces from the cached meshes; fronts face -Z as generated.
+local URBAN = {
+	UrbanLivingArmchair = { 103974803514408, 132498610031819, V(3.43, 3.45, 3.89) },
+	UrbanLivingSideTable = { 105383903303692, 78226064763040, V(2.6, 3.72, 2.6) },
+	UrbanLivingBookshelf = { 139956467596534, 125875256403938, V(4.36, 8.6, 1.5) },
+	UrbanLivingRug = { 104693265358811, 104574320193028, V(12, 11, 0.15), flat = true },
+	UrbanLivingSkylinePrint = { 107705159783566, 89566955216098, V(4.5, 2.73, 0.3) },
+	UrbanLivingTableClock = { 98241967118097, 100583842044750, V(1, 1.1, 0.46) },
+	-- (2026-12-25, for the bare walls) two more of the home catalog's framed prints
+	ModernComfortAbstractPrint = { 90093142369203, 89507527348926, V(4, 4, 0.18) },
+	NaturalRetreatBotanicalPrint = { 110725058576311, 84555191903734, V(3.04, 3.7, 0.3) },
+	-- (2026-12-25) the document box players carry for Town Hall (Props.luau's DocumentBox): the
+	-- copy room's archive boxes
+	DocumentBox = { 76996206326493, 95687281601923, V(1.25, 0.8387, 0.857) },
+}
+local function urban(parent, kind, o, u, v, y, fu, fv, solid, scale)
+	local d = URBAN[kind]
+	local cache = game:GetService("ServerStorage"):FindFirstChild("PropMeshCache")
+	-- the cache names each mesh "<id>|<collision fidelity>": any fidelity will do here
+	local src = cache and cache:FindFirstChild("rbxassetid://" .. d[1] .. "|Box")
+	if not src and cache then
+		local prefix = "rbxassetid://" .. d[1] .. "|"
+		for _, c in cache:GetChildren() do
+			if c:IsA("MeshPart") and string.sub(c.Name, 1, #prefix) == prefix then
+				src = c
+				break
+			end
+		end
+	end
+	if not src then
+		warn("[OfficePark] no cached mesh for " .. kind)
+		return nil
+	end
+	local p = src:Clone()
+	p.Name = kind
+	p.TextureID = "rbxassetid://" .. d[2]
+	p.Size = d[3] * (scale or 1)
+	p.Anchored = true
+	p.CanCollide = solid == true
+	p.CanQuery = solid == true
+	p.CanTouch = false
+	p.CastShadow = solid == true
+	local h = if d.flat then p.Size.Z else p.Size.Y
+	local c = at(o, u, v, y + h / 2)
+	p.CFrame = CFrame.lookAt(c, c + dirOf(o, fu, fv)) * (if d.flat then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.new())
+	p.Parent = parent
+	return p
+end
+
+-- A desk: an oak top on panel ends across it, at a0..a1 along u (the ends at `ends`).
+local function desk(parent, name, o, u0, v0, u1, v1, y, h, ends)
+	local m = WB.model(parent, name)
+	RU(m, "Top", o, u0, v0, u1, v1, y + h - 0.2, y + h, OAK)
+	for _, e in ends do RU(m, "End", o, e - 0.1, v0 + 0.2, e + 0.1, v1 - 0.2, y, y + h - 0.2, PANEL) end
+	return m
+end
+
+-- A counter (Collision & Recovery's): a kick, a body and a stone top, u0..u1 x v0..v1 on y.
+local function counter(parent, name, o, u0, v0, u1, v1, y, h, body, top)
+	local m = WB.model(parent, name)
+	RU(m, "Kick", o, u0 + 0.15, v0 + 0.15, u1 - 0.15, v1 - 0.15, y, y + 0.4, PANEL)
+	RU(m, "Body", o, u0, v0, u1, v1, y + 0.4, y + h - 0.2, body)
+	RU(m, "Top", o, u0 - 0.1, v0 - 0.1, u1 + 0.1, v1 + 0.1, y + h - 0.2, y + h, top or QUARTZ)
+	return m
+end
+
+-- Open shelving (Collision & Recovery's): two ends, a shelf for each row of `stock` (bottom first),
+-- its length along u or v, the stock toward the room (+1: the larger u or v). Its parts never
+-- collide: one invisible box round it does, a plain face a body can't climb (the shelves at their
+-- spacing are a ladder to a Humanoid, found in the Play of 2026-12-25).
+-- (2026-12-25, Executive Development on office A's pictures: "every prop looks real, not like
+-- blocks") The stock is real pieces, few and reused, so the draw calls stay low (each kind is one
+-- mesh, drawn in a batch): the supplies generated in Studio for these shelves (GrindLineAssets: front
+-- toward -Z, pivot at the base centre) and the home kit's document box as the archive box. Each is
+-- scaled to fill its slot, to at most 1.3 times its size, its front 0.15 behind the shelf's edge;
+-- false leaves a slot empty. A kind not in the place yet stands as a plain carton, so a run never
+-- leaves a gap.
+local CARD = Enum.Material.Cardboard
+local PLAIN = Enum.Material.SmoothPlastic
+local REAMS, BINDERS, ARCHIVE = "OfficeReamStack", "OfficeBinderRow", "DocumentBox"
+local SPRAYS, ROLLS, JUGS = "CleaningSprayBottles", "CleaningRollPack", "CleaningJugs"
+local SUPPLIES = { -- the copy room: copy paper in reams, binders, archive boxes on top
+	{ REAMS, REAMS, ARCHIVE, ARCHIVE },
+	{ REAMS, REAMS, REAMS, false },
+	{ BINDERS, BINDERS, BINDERS, REAMS },
+	{ BINDERS, BINDERS, false, ARCHIVE },
+	{ ARCHIVE, ARCHIVE, ARCHIVE, ARCHIVE },
+}
+local CLEANING = { -- the store: floor-cleaner jugs low, toilet-roll packs, spray cleaners at hand
+	{ JUGS, JUGS, ROLLS, ROLLS },
+	{ ROLLS, ROLLS, ROLLS, false },
+	{ SPRAYS, SPRAYS, JUGS, SPRAYS },
+	{ SPRAYS, false, ROLLS, ROLLS },
+}
+local CARTON = { color = rgb(190, 156, 110), finish = { material = CARD }, collide = false, shadow = false }
+local ASSETS = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+-- One piece of stock in a slot: `a` along the run, the shelf's front edge at `edge` across it, the
+-- room toward `out`; w along, d deep, hmax high at most.
+local function stockPiece(parent, kind, o, alongU, a, edge, out, y, w, d, hmax)
+	local src = ASSETS and ASSETS:FindFirstChild(kind)
+	local size
+	if URBAN[kind] then
+		size = URBAN[kind][3]
+	elseif src then
+		size = select(2, src:GetBoundingBox())
+	end
+	local fu, fv = if alongU then 0 else out, if alongU then out else 0
+	if not size then
+		-- not generated yet: a plain carton the slot's size
+		local depth = d * 0.8
+		local across = edge - out * (0.15 + depth / 2)
+		local p0, p1 = a - w / 2, a + w / 2
+		local q0, q1 = across - depth / 2, across + depth / 2
+		if alongU then return RU(parent, "Stock", o, p0, q0, p1, q1, y, y + hmax * 0.85, CARTON) end
+		return RU(parent, "Stock", o, q0, p0, q1, p1, y, y + hmax * 0.85, CARTON)
+	end
+	local s = math.min(1.3, w / size.X, d / size.Z, hmax / size.Y)
+	local across = edge - out * (0.15 + size.Z * s / 2)
+	local u, v = if alongU then a else across, if alongU then across else a
+	if URBAN[kind] then return urban(parent, kind, o, u, v, y, fu, fv, false, s) end
+	return H.prop(parent, kind, at(o, u, v, y), dirOf(o, fu, fv), s, "tiny")
+end
+local function shelving(parent, name, o, u0, v0, u1, v1, y, h, stock, out)
+	local m = WB.model(parent, name)
+	RU(m, "Bounds", o, u0, v0, u1, v1, y, y + h, { color = SHELF_FRAME.color, finish = { material = PLAIN }, transparency = 1, shadow = false })
+	local alongU = (u1 - u0) >= (v1 - v0)
+	if alongU then
+		RU(m, "End", o, u0, v0, u0 + 0.15, v1, y, y + h, SHELF_FRAME)
+		RU(m, "End", o, u1 - 0.15, v0, u1, v1, y, y + h, SHELF_FRAME)
+	else
+		RU(m, "End", o, u0, v0, u1, v0 + 0.15, y, y + h, SHELF_FRAME)
+		RU(m, "End", o, u0, v1 - 0.15, u1, v1, y, y + h, SHELF_FRAME)
+	end
+	local n = #stock
+	local step = (h - 0.3) / n
+	local a0 = if alongU then u0 + 0.2 else v0 + 0.2
+	local a1 = if alongU then u1 - 0.2 else v1 - 0.2
+	local edge = if alongU then (if out > 0 then v1 else v0) else (if out > 0 then u1 else u0)
+	local deep = (if alongU then v1 - v0 else u1 - u0) - 0.35
+	local items = WB.model(m, "Stock")
+	for i = 0, n - 1 do
+		local sy = y + 0.25 + i * step
+		RU(m, "Shelf", o, u0, v0, u1, v1, sy, sy + 0.1, SHELF_FRAME)
+		local row = stock[i + 1]
+		local seg = (a1 - a0) / #row
+		for j, kind in row do
+			if kind then
+				stockPiece(items, kind, o, alongU, a0 + (j - 0.5) * seg, edge, out, sy + 0.1, seg - 0.15, deep, step - 0.35)
+			end
+		end
+	end
+	return m
+end
+
+-- Lettering on a board with a margin all round: WB.signText's label fills its face (TextScaled), so
+-- it is drawn smaller, mx of the width and my of the height clear at each side (2026-12-25: the name
+-- board's and the meeting room screen's letters touched their edges in office A's pictures).
+local function boardText(part, face, text, color, pps, mx, my)
+	local gui = WB.signText(part, face, text, SANS, color, pps)
+	local label = gui:FindFirstChildOfClass("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(1 - 2 * mx, 1 - 2 * my)
+	return gui
+end
+
+-- A board on a wall: TP.whiteboard, its face at (u, v) on the wall, looking (fu, fv), centred at y.
+local function board(parent, name, o, u, v, y, fu, fv, w, h, title, entries)
+	local c = at(o, u, v, y)
+	return TP.whiteboard(parent, name, CFrame.lookAt(c, c + dirOf(o, fu, fv)), w, h, title, entries)
+end
+
+-- A restroom's two stalls (the Travel Center's, 5 deep here) on the side wall at u `wall`, their
+-- fronts at u `front`: partitions 1 off the floor, pilasters, the doors standing open into each
+-- stall (never colliding), a head rail; the toilets against the wall facing out, the accessible
+-- stall's grab bar, a paper holder in each.
+local function stalls(parent, o, wall, front, y)
+	local m = WB.model(parent, "Stalls")
+	local out = if front > wall then 1 else -1
+	local f0 = front - out * 0.1
+	local TOP = y + 6.4
+	for _, v in { 36.8, 40.1, 45.4 } do
+		RU(m, "Partition", o, wall, v - 0.05, front, v + 0.05, y + 1.0, TOP, STALL)
+	end
+	-- the fronts: the accessible stall's door 3.6 wide (41.0 to 44.6), the second's 2.5 (37.2 to 39.7)
+	for _, p in { { 36.8, 37.2 }, { 39.7, 41.0 }, { 44.6, 45.4 } } do
+		RU(m, "Pilaster", o, f0, p[1], front, p[2], y, TOP, STALL)
+	end
+	RU(m, "HeadRail", o, f0, 36.8, front, 45.4, TOP - 0.15, TOP, STALL)
+	for _, d in { { 41.0, 44.6, 44.6 }, { 37.2, 39.7, 39.7 } } do -- opening, hinge
+		local width = d[2] - d[1]
+		local hv = d[3]
+		RU(m, "StallDoor", o, front - out * width, hv - 0.15, front - out * 0.1, hv - 0.05, y + 1.0, y + 6.0, STALL_DOOR)
+	end
+	-- the toilets, their backs to the wall, facing out: the accessible one by its grab bar (the
+	-- partition at 40.1), the second in the middle of its stall
+	local tu = wall + out * (2.87 / 2 + 0.05)
+	for _, tv in { 41.0, 38.45 } do lib(m, "SawyerToilet", o, tu, tv, y, out, 0, "solid") end
+	local gb = lib(m, "GrabBar", o, (wall + front) / 2 - out * 0.3, 40.3, y + 2.7, 0, 1, "tiny")
+	for _, pv in { { 40.15, 1 }, { 36.85, 1 } } do
+		RU(m, "PaperHolder", o, wall + out * 3.0, pv[1], wall + out * 3.5, pv[1] + 0.25, y + 2.4, y + 2.8, small(rgb(60, 62, 66), Enum.Material.Metal))
+	end
+	return m, gb
+end
+
+-- A restroom's vanity (u0..u0+3 on the corridor wall), its mirror over it, the hand dryer beside.
+local function vanity(parent, o, u0, dryerU, y)
+	local m = WB.model(parent, "Vanity")
+	lib(m, "SawyerVanity", o, u0 + 1.5, 30.8 + 1.03, y, 0, 1, "solid")
+	RU(m, "Mirror", o, u0 + 0.2, 30.8, u0 + 2.8, 30.86, y + 4.4, y + 7.4, MIRROR)
+	RU(m, "MirrorFrame", o, u0 + 0.1, 30.8, u0 + 2.9, 30.84, y + 4.3, y + 7.5, small(rgb(58, 61, 66), Enum.Material.Metal))
+	RU(m, "HandDryer", o, dryerU - 0.4, 30.8, dryerU + 0.4, 31.45, y + 3.6, y + 4.6, small(rgb(214, 216, 218), Enum.Material.Metal))
+	return m
+end
+
+local function groundFurniture(m, o)
+	local y = FLOOR1
+	local g = WB.model(m, "Ground")
+	-- the open office: four groups of four desks back to back, a low screen between, a chair and a
+	-- computer at each desk
+	local oo = WB.model(g, "OpenOffice")
+	for i, pu in { 5, 21, 37, 53 } do
+		local grp = WB.model(oo, "DeskGroup" .. i)
+		desk(grp, "FrontRow", o, pu, 7.6, pu + 10, 10.2, y, 3.0, { pu + 0.4, pu + 5, pu + 9.6 })
+		desk(grp, "BackRow", o, pu, 10.2, pu + 10, 12.8, y, 3.0, { pu + 0.4, pu + 5, pu + 9.6 })
+		RU(grp, "Screen", o, pu + 0.2, 10.15, pu + 9.8, 10.25, y + 3.0, y + 4.2, DESK_SCREEN)
+		for _, cu in { pu + 2.5, pu + 7.5 } do
+			lib(grp, "CateringConferenceChair", o, cu, 6.4, y, 0, 1, "soft")
+			lib(grp, "CateringConferenceChair", o, cu, 14.0, y, 0, -1, "soft")
+			computer(grp, o, cu, 9.2, y + 3.0, 0, -1)
+			computer(grp, o, cu, 11.2, y + 3.0, 0, 1)
+		end
+	end
+	-- the lobby: the reception counter with its lowered end toward the entrance, the receptionist's
+	-- chair and computer, the office's name board on the stair's wall behind, a plant
+	local lb = WB.model(g, "Lobby")
+	counter(lb, "Reception", o, 10, 33, 12, 38.6, y, 3.6, WALNUT)
+	counter(lb, "ReceptionLow", o, 10, 38.6, 12, 40, y, 2.8, WALNUT)
+	lib(lb, "CateringConferenceChair", o, 13.4, 36.5, y, -1, 0, "soft")
+	computer(lb, o, 11.2, 35.2, y + 3.6, 1, 0)
+	local nb = RU(lb, "NameBoard", o, 14.8, 33, 15, 40, y + 5.0, y + 8.0, ACCENT[o.name])
+	boardText(nb, faceU(o, -1), o.title, WHITE_TEXT, 40, 0.12, 0.24)
+	lib(lb, "HousePlant", o, 13.85, 31.9, y, 0, 1, "soft")
+	-- the restrooms: two stalls on each side wall, the vanity by the door, the walls tiled 4.4 high
+	local rr = WB.model(g, "Restrooms")
+	for k, r in { { wall = 31, front = 36, van = 37.5, dryer = 36.6, side = { 31, 40.5 }, corridor = { 35.2, 40.5 } }, { wall = 50.2, front = 45.2, van = 40.7, dryer = 44.6, side = { 40.7, 50.2 }, corridor = { 40.7, 45.5 } } } do
+		local room = WB.model(rr, "Restroom" .. k)
+		stalls(room, o, r.wall, r.front, y)
+		vanity(room, o, r.van, r.dryer, y)
+		local tiles = WB.model(room, "WallTile")
+		for _, su in r.side do
+			local inward = if su == r.side[1] then 1 else -1
+			RU(tiles, "Tile", o, su, 30.8, su + inward * 0.03, 49.4, y, y + 4.4, WALL_TILE)
+		end
+		RU(tiles, "Tile", o, r.corridor[1], 30.8, r.corridor[2], 30.83, y, y + 4.4, WALL_TILE)
+	end
+	-- the break room: the kitchenette on the inside wall (the fridge under its 33 end, the sink, the
+	-- brewer and the microwave toward the 45 end, wall cabinets over it, a tiled splashback), the
+	-- table for eight on three bases, eight chairs, a plant, the notice board
+	local br = WB.model(g, "BreakRoom")
+	local kt = WB.model(br, "Kitchenette")
+	RU(kt, "Kick", o, 50.6, 35.0, 53.05, 45.25, y, y + 0.4, PANEL)
+	RU(kt, "Body", o, 50.6, 35.0, 53.2, 45.4, y + 0.4, y + 3.1, CABINET)
+	RU(kt, "Top", o, 50.6, 33.0, 53.3, 45.5, y + 3.1, y + 3.3, QUARTZ)
+	RU(kt, "FridgeBay", o, 50.6, 33.0, 50.8, 35.0, y, y + 3.1, CABINET)
+	lib(kt, "CateringMiniFridge", o, 53.1 - 0.85, 34.0, y, 1, 0, "solid")
+	RU(kt, "Basin", o, 51.3, 37.9, 52.8, 39.7, y + 3.25, y + 3.31, { color = rgb(150, 154, 158), finish = F.Metal, collide = false, shadow = false })
+	lib(kt, "TradeFaucet", o, 51.0, 38.8, y + 3.3, 1, 0, "tiny")
+	lib(kt, "TCCoffeeBrewer", o, 51.6, 41.6, y + 3.3, 1, 0, "tiny")
+	lib(kt, "CateringMicrowave", o, 51.4, 43.9, y + 3.3, 1, 0, "tiny")
+	RU(kt, "WallCabinets", o, 50.6, 33.0, 51.8, 45.4, y + 6.2, y + 8.6, CABINET)
+	RU(kt, "Splashback", o, 50.6, 33.0, 50.63, 45.4, y + 3.3, y + 6.2, WALL_TILE)
+	local tb = WB.model(br, "Table")
+	RU(tb, "Top", o, 57.2, 39.4, 65.2, 42.4, y + 2.35, y + 2.5, OAK)
+	for _, bu in { 58.4, 61.2, 64.0 } do
+		RU(tb, "Column", o, bu - 0.2, 40.7, bu + 0.2, 41.1, y + 0.1, y + 2.35, PANEL)
+		RU(tb, "Foot", o, bu - 0.8, 40.1, bu + 0.8, 41.7, y, y + 0.1, PANEL)
+	end
+	for _, cu in { 58.2, 60.2, 62.2, 64.2 } do
+		lib(br, "EventBanquetChair", o, cu, 38.4, y, 0, 1, "soft")
+		lib(br, "EventBanquetChair", o, cu, 43.4, y, 0, -1, "soft")
+	end
+	lib(br, "HousePlant", o, 51.9, 31.9, y, 1, 0, "soft")
+	board(br, "NoticeBoard", o, 63.5, 30.8, y + 6.0, 0, 1, 3.8, 3.0, "NOTICES", {
+		"Team lunch \u{2014} Thursday", "Fire drill \u{2014} Friday 10:00", "Kitchen rota on the fridge",
+	})
+	-- the cleaning store: the shelving under the landing, the mop sink and bucket beside the cart's
+	-- place (Gameplay's, kept clear: 27.6 to 30.6 x 30.8 to 34.8)
+	local cs = WB.model(g, "CleaningStore")
+	shelving(cs, "Shelving", o, 15.4, 42.4, 22.8, 43.6, y, 5.4, CLEANING, 1)
+	RU(cs, "MopSink", o, 28.6, 34.9, 30.6, 36.7, y, y + 1.6, STEEL)
+	RU(cs, "MopBucket", o, 27.3, 35.2, 28.5, 36.4, y, y + 1.3, BUCKET)
+	-- (2026-12-25, a small addition for the bare walls) framed prints from the home catalog: the
+	-- skyline on the corridor's wall between the restroom doors, seen from the open office and the
+	-- lobby; the botanical print over the break room's plant, on its corridor wall, its bottom at 4.6
+	-- so the plant's leaves (4.5 high in Interior Design's plan) stay under it, and toward the corner
+	-- so the open door doesn't hide it from the table (at 53.6 its edge was behind the leaf)
+	local pics = WB.model(g, "Pictures")
+	urban(pics, "UrbanLivingSkylinePrint", o, 40.35, 30.4 - 0.16, y + 4.4, 0, -1)
+	urban(pics, "NaturalRetreatBotanicalPrint", o, 52.5, 30.8 + 0.16, y + 4.6, 0, 1)
+	return g
+end
+
+local function upperFurniture(m, o)
+	local y = FLOOR2
+	local up = WB.model(m, "Upper")
+	-- the four offices: a desk facing the door, the sitter's chair and two for visitors, a computer and
+	-- a desk clock, a bookshelf on a partition, an armchair in the corner by the door, a print over it
+	local SHELF_U = { 15.9, 17.9, 35.2, 52.5 }
+	local SHELF_FACE = { -1, 1, 1, 1 }
+	local ARM_U = { 12.3, 29.6, 46.9, 52.5 }
+	for i, c in { 9.05, 26.35, 43.65, 60.95 } do
+		local of = WB.model(up, "Office" .. i)
+		desk(of, "Desk", o, c - 2.5, 7.6, c + 2.5, 10.4, y, 3.0, { c - 2.2, c + 2.2 })
+		lib(of, "CateringConferenceChair", o, c, 6.2, y, 0, 1, "soft")
+		lib(of, "CateringConferenceChair", o, c - 1.5, 11.8, y, 0, -1, "soft")
+		lib(of, "CateringConferenceChair", o, c + 1.5, 11.8, y, 0, -1, "soft")
+		computer(of, o, c - 0.6, 8.7, y + 3.0, 0, -1)
+		-- the desk clock on the front corner at the sitter's left, turned to the sitter, clear of the
+		-- screen (2026-12-25: at the back corner it stood against the screen's side)
+		urban(of, "UrbanLivingTableClock", o, c + 1.9, 8.3, y + 3.0, -1.9, -2.1)
+		urban(of, "UrbanLivingBookshelf", o, SHELF_U[i] + 0.8, 16.6, y, SHELF_FACE[i], 0, true)
+		local au, av = ARM_U[i] + 2.6, 21.4
+		local toward = V(c - au, 0, 12 - av).Unit
+		urban(of, "UrbanLivingArmchair", o, au, av, y, toward.X, toward.Z, true)
+		urban(of, "UrbanLivingSkylinePrint", o, au, 24 - 0.16, y + 5.4, 0, -1)
+	end
+	-- the upper hall: two armchairs and a side table by the stair's glass, looking out over the walk
+	local hall = WB.model(up, "UpperHall")
+	urban(hall, "UrbanLivingArmchair", o, 12.4, 34.8, y, -1, 0, true)
+	urban(hall, "UrbanLivingSideTable", o, 13.7, 38.7, y, -1, 0, true)
+	urban(hall, "UrbanLivingArmchair", o, 12.4, 42.6, y, -1, 0, true)
+	-- the meeting room: the table for ten on two dark bases, ten chairs, the rug under them, the
+	-- screen on the stair's wall, the whiteboard on the partition, a plant
+	local mr = WB.model(up, "MeetingRoom")
+	urban(mr, "UrbanLivingRug", o, 43.5, 39.9, y, 0, 1)
+	RU(mr, "TableTop", o, 38.5, 38.1, 48.5, 42.1, y + 2.8, y + 3.0, OAK)
+	for _, bu in { 41, 46 } do RU(mr, "TableBase", o, bu - 0.6, 39.3, bu + 0.6, 40.9, y, y + 2.8, PANEL) end
+	for _, cu in { 39.5, 41.5, 43.5, 45.5, 47.5 } do
+		lib(mr, "CateringConferenceChair", o, cu, 37.0, y, 0, 1, "soft")
+		lib(mr, "CateringConferenceChair", o, cu, 43.2, y, 0, -1, "soft")
+	end
+	local scr = RU(mr, "WallScreen", o, 31, 37, 31.2, 43, y + 3.6, y + 8.6, WALL_SCREEN)
+	boardText(scr, faceU(o, 1), "QUARTERLY REVIEW", rgb(214, 226, 238), 24, 0.16, 0.3)
+	board(mr, "Whiteboard", o, 57, 40, y + 6.0, -1, 0, 6, 4, "PROJECT PLAN", {
+		"Scope \u{2014} agreed", "Budget \u{2014} in review", "Launch \u{2014} next quarter",
+	})
+	lib(mr, "HousePlant", o, 32.15, 31.9, y, 1, 0, "soft")
+	-- the copy and supply room: the copier in the inside corner (its user's 3 in front), the shelving
+	-- on the partition (built: the library's TCStockShelving is 9.2 long, the place 7.4), the cart's
+	-- place (Gameplay's, kept clear: 63.4 to 65.4 x 38 to 42)
+	local cp = WB.model(up, "CopyRoom")
+	lib(cp, "OfficeCopier", o, 58.9, 32.3, y, 0, 1, "solid")
+	shelving(cp, "Shelving", o, 57.4, 36.8, 59.4, 44.2, y, 7.0, SUPPLIES, 1)
+	-- (2026-12-25, a small addition for the bare walls) framed prints from the home catalog: the
+	-- abstract on the meeting room's corridor wall, over the table's middle; the botanical print on
+	-- the corridor's side of the offices' wall, between offices 2 and 3
+	local pics = WB.model(up, "Pictures")
+	urban(pics, "ModernComfortAbstractPrint", o, 43.5, 30.8 + 0.1, y + 3.6, 0, 1)
+	urban(pics, "NaturalRetreatBotanicalPrint", o, 35.0, 24.4 + 0.16, y + 3.9, 0, 1)
+	return up
+end
+
+local function furnish(key)
+	local o = OFFICES[key]
+	local m = section("Furniture" .. key, { Office = key })
+	groundFurniture(m, o)
+	upperFurniture(m, o)
+	return m
+end
+
+----------------------------------------------------------------------------------------------------
 -- Run
 ----------------------------------------------------------------------------------------------------
 local SECTIONS = {
 	Site = site,
 	OfficeA = function() return office("A") end,
 	OfficeB = function() return office("B") end,
+	FurnitureA = function() return furnish("A") end,
+	FurnitureB = function() return furnish("B") end,
 }
 
 function OP.build(name)
@@ -845,7 +1284,7 @@ end
 function OP.report()
 	local lines = {}
 	local root = park()
-	for _, name in { "Site", "OfficeA", "OfficeB" } do
+	for _, name in { "Site", "OfficeA", "FurnitureA", "OfficeB", "FurnitureB" } do
 		local m = root:FindFirstChild(name)
 		if m then
 			local parts, lights, shadows, panes, frosted = 0, 0, 0, 0, 0
@@ -875,6 +1314,29 @@ function OP.report()
 		end
 	end
 	return lines
+end
+
+-- Puts each office's `title` on its signs as built, with no rebuild (the sections hold Gameplay's task
+-- spots): the entrance fascia's lettering in OfficeA/B and the lobby board's in FurnitureA/B. Returns
+-- how many it set; run it after changing a title above (and syncing the kit's copy).
+function OP.retitle()
+	local root = park()
+	local set = 0
+	for key, o in OFFICES do
+		for _, where in { { "Office" .. key, "Fascia" }, { "Furniture" .. key, "NameBoard" } } do
+			local m = root:FindFirstChild(where[1])
+			if m then
+				for _, d in m:GetDescendants() do
+					if d.Name == where[2] and d:IsA("BasePart") then
+						for _, l in d:GetDescendants() do
+							if l:IsA("TextLabel") then l.Text = o.title set += 1 end
+						end
+					end
+				end
+			end
+		end
+	end
+	return set
 end
 
 OP.OFFICES = OFFICES

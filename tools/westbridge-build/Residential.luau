@@ -470,6 +470,18 @@ TH.ROWS = {
 	south = function(i) return { x0 = -566 + i * TH.W, z0 = -952, sx = -1, sz = 1 } end,
 }
 
+-- A marker for the camera on a stair whose landings are open to a much longer view (QA, 2026-12-25: one
+-- jump of about 10 at block A's upper landing and at house 1's half landing): invisible, not solid, seen
+-- by no ray. It does nothing by itself; the player's screen (Gameplay's CameraZoneController) finds it by
+-- its tag and keeps the zoom to MaxZoom while the body's middle is inside
+local function cameraZone(parent, h, x0, z0, x1, z1, y0, y1)
+	local zone = h.rect(parent, "CameraZone", x0, z0, x1, z1, y0, y1, { transparency = 1, collide = false, shadow = false })
+	zone.CanQuery, zone.CanTouch = false, false
+	zone:SetAttribute("MaxZoom", 5)
+	zone:AddTag("CameraZone")
+	return zone
+end
+
 -- the openings of one storey's front or back wall, in the wall's terms ({ lx0, lx1, y0, y1 })
 local function openingsOf(list, y)
 	local ops = {}
@@ -1322,6 +1334,12 @@ local function smallHome(parent, n)
 		Build.part(stair, "Newel", V(0.3, rail + 0.15, 0.3), CFrame.new(gx, F1 + (rail + 0.15) / 2, z), Stairs.Look.post)
 	end
 
+	-- the whole stairwell, from the back hall's floor to the ceiling upstairs, and the landing upstairs to
+	-- its doors. The first reaches 4 into the hall past the stair's foot, so the camera is in before the
+	-- climb starts (Gameplay's Play, 2026-12-25: the jump there fell from 10.3 to between 3.8 and 5.5)
+	cameraZone(stair, h, WL, FL1[1], SF + 4, FL2[2], F0, CEIL)
+	cameraZone(stair, h, SF, BB[2], LS[1], D - WL, F1, CEIL)
+
 	-- the room lights (12ac): a flush fixture at each light point, off until the player inside
 	-- switches it on
 	local lights = WB.model(m, "Lights")
@@ -2085,6 +2103,9 @@ local function apCore(parent, hb)
 	hb.rect(stair, "Spine", ST.SPINE[1], L1, ST.SPINE[2], TOP, F[1], apCeil(3), Look.plaster)
 	hb.rect(stair, "UnderStair", ST.B[1], L1 - 0.2, ST.B[2], L1, F[1], F[1] + 5.8, Look.plaster)
 
+	-- the stair, and the landings in front of it
+	cameraZone(stair, hb, c0, L0, c1, D - 1.0, F[1], apCeil(3))
+
 	-- no lift (Julie, 2026-12-19: stairs only): beside the stair, behind the lobby and the landings,
 	-- a closed service space for the risers and meters, plain walls on every floor
 	local store = WB.model(core, "ServiceSpace")
@@ -2360,6 +2381,27 @@ function Residential.build(section, only)
 			local old = th:FindFirstChild(string.format("LindenCourt%02d", i))
 			if old then old:Destroy() end
 			table.insert(built, WB.finish(townhome(th, "north", i, n)))
+		end
+		return built
+	elseif section == "TownhomeRowSouth" then
+		-- the south row's first `only` homes from its west end (7 if not given): LindenCourt08 on. Its
+		-- greybox (one volume, one roof) goes aside whole
+		for _, f in workspace:GetDescendants() do
+			if f.Name == "27 Townhomes" and (f:IsA("Folder") or f:IsA("Model")) then
+				for _, c in f:GetChildren() do
+					if c:IsA("BasePart") and (c.Name == "Volume" or c.Name == "Roof" or c.Name == "Party wall") and c.Position.Z > -960 then
+						WB.setAside(c, "Residential")
+					end
+				end
+			end
+		end
+		local th = res:FindFirstChild("Townhomes") or WB.model(res, "Townhomes")
+		local n = only or 7
+		local built = {}
+		for i = 1, n do
+			local old = th:FindFirstChild(string.format("LindenCourt%02d", 7 + i))
+			if old then old:Destroy() end
+			table.insert(built, WB.finish(townhome(th, "south", i, n)))
 		end
 		return built
 	elseif section == "SmallHome" then

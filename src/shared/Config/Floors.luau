@@ -115,6 +115,7 @@ Floors.BY_JOB = {
 	-- room, the office (its garment rail takes deliveries, Config/Groceries) and the staff room
 	-- aren't in it.
 	StarLaundrySweep = {
+		ground = "Star Laundry plant floor", -- (Level 13) StarLaundryInside's too: never both at once
 		y = 0.8,
 		areas = {
 			{ x0 = -300.5, x1 = -269.3, z0 = -500, z1 = -479.5 }, -- folding and packing
@@ -135,6 +136,7 @@ Floors.BY_JOB = {
 	-- the framework's 70). The soiled room, the lanes themselves, the dock levellers, the forklift bay
 	-- and the pack tables aren't in it.
 	BrightwaterSweep = {
+		ground = "Brightwater Linen hall floor", -- (Level 13) BrightwaterInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -309, x1 = -282, z0 = -624.6, z1 = -612.4 }, -- the south aisle
@@ -150,6 +152,7 @@ Floors.BY_JOB = {
 	-- The dock levellers, the van ramp, the wash bay, tent care, the repairs and the forklift bay
 	-- aren't in it.
 	LakesideSweep = {
+		ground = "Lakeside Event Rentals warehouse floor", -- (Level 13) LakesideInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -330, x1 = -317, z0 = -727, z1 = -687 }, -- the main aisle, between the racks
@@ -161,6 +164,7 @@ Floors.BY_JOB = {
 	-- walk-in cooler and freezer, receiving (its deliveries' boxes, Config/Groceries), the dining
 	-- rooms, the pastry kitchen and the plating line aren't in it.
 	CopperSpoonSweep = {
+		ground = "The Copper Spoon kitchen floor", -- (Level 13) CopperSpoonInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -507.6, x1 = -489, z0 = -715.9, z1 = -696.2 }, -- the kitchen's prep side
@@ -220,9 +224,10 @@ Floors.BY_JOB = {
 	},
 	-- (Combined jobs, 2026-12-23: the Spa windows' last step, worked here, Config/Jobs `from`)
 	-- (checkpoint 3) Precision Auto Spa #26: the three detailing bays (floor 0.25), in by the
-	-- reception door (a WorkEntrance at (638.3, 0.8, -531.9)) and the staff side's bay door. Kept out:
+	-- staff door (a WorkEntrance at (673.7, 0.8, -530.7)) and the staff side's bay door. Kept out:
 	-- bay 1's work zone (ExteriorDetail's car), bay 3's sedan and the detailing carts.
 	SpaBaySweep = {
+		ground = "Precision Auto Spa detailing bays", -- (Level 13) SpaInside's too: never both at once
 		y = 0.25,
 		areas = { { x0 = 639.6, x1 = 665.875, z0 = -523.375, z1 = -479.1 } },
 		keepOut = {
@@ -236,6 +241,7 @@ Floors.BY_JOB = {
 	-- In by the store entrance. Kept out: the pickup cage (its gate is solid, so its inside can't be
 	-- reached), rack 1 and the drywall stack.
 	SawyerStoreSweep = {
+		ground = "Sawyer Lumber store and warehouse", -- (Level 13) SawyerInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -481.5, x1 = -453, z0 = -853, z1 = -811 }, -- the warehouse
@@ -250,6 +256,7 @@ Floors.BY_JOB = {
 	-- Westbridge Produce ①: the racked half of the warehouse, between the three rack runs. In by
 	-- the main entrance and the order-pickup hall.
 	ProduceRackSweep = {
+		ground = "Westbridge Produce racked aisles", -- (Level 13) ProduceInside's too
 		y = 0.8,
 		areas = { { x0 = -544, x1 = -481, z0 = -544, z1 = -490 } },
 		keepOut = {},
@@ -278,6 +285,86 @@ Floors.BY_JOB = {
 			{ x0 = -124, x1 = -102, z0 = -505, z1 = -493.2 }, -- behind the municipal counter
 			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 }, -- its ServicePoint
 		},
+		ground = "Westbridge Town Hall ground floor", -- (Level 13) TownHallInside's too
+	},
+	-- (Level 13) the whole ground floor: the lobby and the municipal hall, as above, and the records
+	-- room west of the lobby (TownHall.luau: x -184..-161.5, its shelves along both long walls)
+	TownHallInside = {
+		y = 2.65,
+		areas = {
+			{ x0 = -160, x1 = -125, z0 = -505, z1 = -471 },
+			{ x0 = -125, x1 = -101, z0 = -505, z1 = -471 },
+			{ x0 = -183, x1 = -162, z0 = -502.5, z1 = -473.5 }, -- the records room
+		},
+		keepOut = {
+			{ x0 = -149, x1 = -136, z0 = -486, z1 = -482.2 },
+			{ x0 = -147.5, x1 = -137.5, z0 = -479.8, z1 = -476.5 },
+			{ x0 = -124, x1 = -102, z0 = -505, z1 = -493.2 },
+			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 },
+			{ x0 = -176.5, x1 = -167.5, z0 = -491, z1 = -483.5 }, -- the records desk and its ServicePoint
+		},
+		ground = "Westbridge Town Hall ground floor",
+	},
+	-- (Level 13) Motor Row's five dealers and the T&L Academy (tools/westbridge-build). Desks, lifts,
+	-- cars and rugs leave no dust under them; the counters' staff sides are kept out.
+	-- Westbridge Commercial Motors: the showroom, in front of the back rooms (z -737), up to the parts
+	-- and service counter (x 633) and its two ServicePoints.
+	CommercialMotorsInside = {
+		y = 0.8,
+		areas = { { x0 = 601.2, x1 = 631, z0 = -736.6, z1 = -726 } },
+		keepOut = {},
+		ground = "Westbridge Commercial Motors showroom",
+	},
+	-- Motor Row Collision & Recovery: the body shop's three bays, in by the open roll-up doors. The
+	-- paint booth, the mixing and the parts rooms are behind its back wall (z -674).
+	CollisionInside = {
+		y = 0.25,
+		areas = { { x0 = 302.6, x1 = 335, z0 = -697, z1 = -674.8 } },
+		keepOut = {},
+		ground = "Motor Row Collision & Recovery body shop",
+	},
+	-- Westbridge Auto Service: the service hall's two open bays, in by its bay doors. Never beside a car on
+	-- a lift: between it and the wall or the next post there's no room to walk (measured in Studio).
+	AutoServiceInside = {
+		y = 0.25,
+		areas = {
+			{ x0 = 226, x1 = 236.4, z0 = -691, z1 = -669 },
+			{ x0 = 259.8, x1 = 271.6, z0 = -690.4, z1 = -670 },
+		},
+		keepOut = {},
+		ground = "Westbridge Auto Service hall",
+	},
+	-- Economy Motors: the pavilion's sales floor, in front of its back rooms (z -588)
+	EconomyInside = {
+		y = 0.8,
+		areas = { { x0 = 326, x1 = 356, z0 = -587.4, z1 = -574 } },
+		keepOut = {},
+		ground = "Economy Motors sales floor",
+	},
+	-- Premier Automotive: the hall, round the two plinths, the handover bay and reception
+	PremierInside = {
+		y = 0.8,
+		areas = { { x0 = 228.8, x1 = 277.8, z0 = -584.4, z1 = -554.2 } },
+		keepOut = {
+			{ x0 = 274.9, x1 = 278.4, z0 = -583, z1 = -564 }, -- behind the sales desks
+		},
+		ground = "Premier Automotive showroom",
+	},
+	-- The T&L Academy's ground floor (Academy.luau): the lobby, the corridor, the briefing room and the
+	-- break room. The restrooms, the stair and the training warehouse aren't in it.
+	AcademyInside = {
+		y = 0.8,
+		areas = {
+			{ x0 = -666.4, x1 = -648.6, z0 = -865.6, z1 = -833.2 }, -- the lobby
+			{ x0 = -693.6, x1 = -666.4, z0 = -852.8, z1 = -850.2 }, -- the corridor
+			{ x0 = -693.6, x1 = -667.6, z0 = -874.6, z1 = -853.6 }, -- the briefing room
+			{ x0 = -693.6, x1 = -678.6, z0 = -849.4, z1 = -832.9 }, -- the break room
+		},
+		keepOut = {
+			{ x0 = -666.75, x1 = -660.8, z0 = -865.6, z1 = -855.4 }, -- behind the enrollment counter
+			{ x0 = -660.8, x1 = -656, z0 = -864.5, z1 = -856 }, -- its ServicePoint
+		},
+		ground = "T&L Academy ground floor",
 	},
 	-- (Wave A, checkpoint 2) Westbridge Produce ② with ③: the staging strip the racked aisles
 	-- (ProduceRackSweep) leave, west of the dock lanes, and the order-pickup hall. The dock lanes
@@ -303,6 +390,7 @@ Floors.BY_JOB = {
 	-- to -590, its shelving), its ServicePoint, the reception's ServicePoint and behind the
 	-- reception desk, where staff sit. The cold store isn't in World's audit, so it stays out.
 	HarvestCrossAisleSweep = {
+		ground = "Harvest Foods cross aisle and front office", -- (Level 13) HarvestInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -480, x1 = -466, z0 = -641, z1 = -567 }, -- the cross aisle
@@ -323,6 +411,24 @@ do
 	local store = table.clone(Floors.BY_JOB.TravelCenterShopSweep)
 	store.sign = { 542.2, -627.3, 180 }
 	Floors.BY_JOB.TruckStopCleaning = store
+end
+
+-- (Level 13) A business's one inside job sweeps its older job's own floor, the same work area, so the
+-- two never run at once (Config/Jobs J). Junction's sweeps its address's, the sort floor.
+for jobId, older in
+	{
+		HarvestInside = "HarvestCrossAisleSweep",
+		ProduceInside = "ProduceRackSweep",
+		SawyerInside = "SawyerStoreSweep",
+		TravelCenterInside = "TruckStopCleaning",
+		SpaInside = "SpaBaySweep",
+		StarLaundryInside = "StarLaundrySweep",
+		BrightwaterInside = "BrightwaterSweep",
+		LakesideInside = "LakesideSweep",
+		CopperSpoonInside = "CopperSpoonSweep",
+	}
+do
+	Floors.BY_JOB[jobId] = Floors.BY_JOB[older]
 end
 
 -- (Wave A) The floor a job sweeps: its own (BY_JOB), or its customer's address's (PLACES), as

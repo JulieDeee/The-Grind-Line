@@ -42,6 +42,9 @@ export type Site = {
 	-- houses' builder (tools/westbridge-build/Residential.luau).
 	home: string?,
 	beds: string?,
+	-- (Level 13) And its `Driveway` and `FrontWalk`, the place `drive`: washed as Maplewood's are. The
+	-- jobs at one home are one site, so the flowers one leaves make way for the next.
+	drive: string?,
 	-- The work area it holds while someone works there (default: the home, else the address).
 	property: string?,
 }
@@ -159,6 +162,40 @@ WorkSites.LIST = {
 		home = "2 Willow Crescent",
 		beds = "WillowBedsTwo",
 	},
+	-- (Level 13) and their driveways and front walks with them
+	{
+		address = "Star Laundry",
+		jobId = "WillowYardDriveOne",
+		home = "1 Willow Crescent",
+		beds = "WillowBedsOne",
+		drive = "WillowDriveOne",
+	},
+	{
+		address = "Brightwater Linen",
+		jobId = "WillowYardDriveTwo",
+		home = "2 Willow Crescent",
+		beds = "WillowBedsTwo",
+		drive = "WillowDriveTwo",
+	},
+	-- (Level 13) Mrs. Chen's front lawn on Gateway Drive, in front of the counter's windows (Laundry.luau:
+	-- lawn top y 0); its three birches keep the grass off their trunks.
+	{
+		address = "Star Laundry",
+		jobId = "StarLaundryGrounds",
+		areas = { { x0 = -342, x1 = -270, z0 = -473.6, z1 = -456, y = 0 } },
+		property = "Star Laundry front lawn",
+	},
+	-- (Level 13) Ms. Parker's lawns: round the tent yard on Commerce Way, and beside the showroom
+	-- (EventRental.luau: lawn top y 0.3; the tents, the fence and the shrubs keep the grass off them).
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "LakesideGrounds",
+		areas = {
+			{ x0 = -348, x1 = -284, z0 = -749, z1 = -730, y = 0.3 },
+			{ x0 = -246, x1 = -238, z0 = -728, z1 = -676, y = 0.3 },
+		},
+		property = "Lakeside Event Rentals lawns",
+	},
 	-- (checkpoint 3) Mr. Dawson (Westbridge Travel Center #22): the Gateway corner lawn in three
 	-- steps and the car-exit lawn (lawn top 0.1; Executive Development's audit). The pines, the
 	-- boulders, the price sign's footings and the TRUCKS ENTERING post keep the grass off them. The
@@ -186,6 +223,32 @@ WorkSites.LIST = {
 			{ x0 = -97.5, x1 = -38, z0 = -506, z1 = -457, y = 0.12 },
 		},
 		property = "Westbridge Town Hall lawn",
+	},
+	-- (Level 13) Ms. Tran (Westbridge Commons, tools/westbridge-build/Commons.luau): the event lawn's
+	-- two south corners, 68 by 33 each (top y 0.12), clear of the event setup (its last tables at z
+	-- -573), and the south green between the lake path and the cycling loop, either side of the Town
+	-- Hall walk (the green's grass, y 0). Each is its own work area, so an event and both corners can
+	-- be worked at once.
+	{
+		address = "Westbridge Commons",
+		jobId = "EventLawnSouthwest",
+		areas = { { x0 = 42.5, x1 = 110, z0 = -559, z1 = -526.5, y = 0.12 } },
+		property = "Westbridge Commons event lawn, southwest",
+	},
+	{
+		address = "Westbridge Commons",
+		jobId = "EventLawnSoutheast",
+		areas = { { x0 = 110, x1 = 177.5, z0 = -559, z1 = -526.5, y = 0.12 } },
+		property = "Westbridge Commons event lawn, southeast",
+	},
+	{
+		address = "Westbridge Commons",
+		jobId = "SouthGreen",
+		areas = {
+			{ x0 = -175, x1 = -145, z0 = -533, z1 = -519, y = 0 },
+			{ x0 = -140, x1 = -45, z0 = -533, z1 = -519, y = 0 },
+		},
+		property = "Westbridge Commons south green",
 	},
 	-- Ms. Parker (Lakeside Event Rentals): the event lawn on the Commons, a short walk from the
 	-- rental showroom.
