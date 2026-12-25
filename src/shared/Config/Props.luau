@@ -93,6 +93,23 @@ local function furniture(name: string, mesh: number, texture: number, size: Vect
 	return prop
 end
 
+-- (Julie, 2026-12-25) A framed painting (Config/Lifestyle WALL_ART): one frame model a shape, shared by
+-- every painting of that shape, and the painting itself is the model's picture. It faces -Z. An id of 0
+-- isn't uploaded yet: that painting is left out below.
+local FRAMES = {
+	Wide = { mesh = 0, size = Vector3.new(4.5, 2.73, 0.3) },
+	Tall = { mesh = 0, size = Vector3.new(3.04, 3.7, 0.3) },
+	Square = { mesh = 0, size = Vector3.new(4, 4, 0.18) },
+}
+local notUploaded: { string } = {}
+local function painting(name: string, shape: "Wide" | "Tall" | "Square", picture: number): Prop
+	local frame = FRAMES[shape]
+	if frame.mesh == 0 or picture == 0 then
+		table.insert(notUploaded, name)
+	end
+	return furniture(name, frame.mesh, picture, frame.size)
+end
+
 -- A piece whose picture is tinted by a look saved in the place (Piece.surface).
 local function withLook(prop: Prop, look: string): Prop
 	prop.pieces[1].surface = look
@@ -753,6 +770,19 @@ local Props: { [string]: Prop } = {
 		78172090424863,
 		Vector3.new(1.7, 1.6, 1.7)
 	),
+	-- Julie's framed paintings (Config/Lifestyle WALL_ART), each with its uploaded picture. (City Skyline at
+	-- Dusk is UrbanLivingSkylinePrint, above: painting("UrbanLivingSkylinePrint", "Wide", its new picture)
+	-- takes that entry's place in the same change.)
+	LakeSunrisePrint = painting("LakeSunrisePrint", "Wide", 0),
+	MapleStreetPrint = painting("MapleStreetPrint", "Wide", 0),
+	CreamBicyclePrint = painting("CreamBicyclePrint", "Tall", 0),
+	WildflowersPrint = painting("WildflowersPrint", "Tall", 0),
+	RowboatPrint = painting("RowboatPrint", "Tall", 0),
+	OliveBranchPrint = painting("OliveBranchPrint", "Tall", 0),
+	NavyGoldPrint = painting("NavyGoldPrint", "Square", 0),
+	MistyMountainsPrint = painting("MistyMountainsPrint", "Square", 0),
+	MorningCoffeePrint = painting("MorningCoffeePrint", "Square", 0),
+	LemonsPrint = painting("LemonsPrint", "Square", 0),
 	-- Threads clothing (Milestone 7.3, Config/Lifestyle): AI-generated, the front facing -Z. Kept on
 	-- the server like the furniture (on demand). WardrobeService sizes each piece to the wearer's head
 	-- or feet, so these are only the generated sizes. A shoe is one shoe, worn on each foot.
@@ -1113,6 +1143,10 @@ local Props: { [string]: Prop } = {
 		},
 	},
 }
+
+for _, name in notUploaded do
+	Props[name] = nil
+end
 
 -- Hartwell equipment looks (Config/Hartwell): a tool's own mesh again with its Standard or
 -- Professional texture ("MowerStd", "MowerPro"...). Clients get them too, for Shopping and

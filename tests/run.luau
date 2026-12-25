@@ -10527,7 +10527,10 @@ test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to
 	-- the two new levels, as counted for Julie
 	local names = {}
 	for _, e in cardAt(11) do
-		table.insert(names, e.name)
+		local item = Lifestyle.get((e.key:gsub("^Item:", "")))
+		if not (item and item.cardGroup) then -- (Julie's paintings open at Level 11 too)
+			table.insert(names, e.name)
+		end
 	end
 	eq(#names, 4, `Level 11: three tools and the club ({table.concat(names, ", ")})`)
 	eq(names[4], "Westbridge Running Club", "the club")
@@ -10883,7 +10886,8 @@ test(
 		end
 		for _, item in Lifestyle.ITEMS do
 			local lv = item.requires.level or 1
-			eq(lv >= 2 and lv <= 10, true, `{item.id}: levels 2 to 10`)
+			local painting = item.cardGroup == "WallArt" -- (Julie, 2026-12-25: her 11 paintings, at Level 11)
+			eq(if painting then lv == 11 else lv >= 2 and lv <= 10, true, `{item.id}: levels 2 to 10, a painting 11`)
 			if lv == 2 and not item.grant then
 				eq(
 					item.price <= cheapestFirstPay,
@@ -13126,19 +13130,25 @@ test("home: drawn on each player's own screen, out of everyone's way", function(
 	-- every made piece has its prop, sent on demand (not shared with every client)
 	local props = fs.readFile("src/shared/Config/Props.luau")
 	for id in Lifestyle.MADE do
-		local found = props:find(`{id} = furniture%(%s*"{id}"`) or props:find(`{id} = tvSet%(%s*"{id}"`)
+		local found = props:find(`{id} = furniture%(%s*"{id}"`)
+			or props:find(`{id} = tvSet%(%s*"{id}"`)
+			or props:find(`{id} = painting%(%s*"{id}"`)
 		eq(found ~= nil, true, `{id} prop, on demand`)
 	end
 end)
 
 test("home: the whole catalog of 36 is made and on sale, none Coming Soon (7.2)", function()
 	local made, furniture = 0, 0
-	for _ in Lifestyle.MADE do
-		made += 1
+	local isPainting: { [string]: boolean } = {} -- (Julie's ten, in no collection: the test below)
+	for _, painting in Lifestyle.WALL_ART do
+		isPainting[painting.id] = true
+	end
+	for id in Lifestyle.MADE do
+		made += if isPainting[id] then 0 else 1
 	end
 	eq(made, 36, "36 pieces made")
 	for _, item in Lifestyle.ITEMS do
-		if item.category == "Furniture" then
+		if item.category == "Furniture" and not isPainting[item.id] then
 			furniture += 1
 			eq(item.available, true, `{item.id} on sale`)
 			eq(item.listed, true, `{item.id} listed`)
@@ -13146,7 +13156,42 @@ test("home: the whole catalog of 36 is made and on sale, none Coming Soon (7.2)"
 		end
 	end
 	eq(furniture, 36, "3 collections of 10 spot pieces and 2 decorations")
-	eq(#Items.shopList("Furniture"), 36, "all 36 in Shopping")
+	eq(#Items.shopList("Furniture"), if Lifestyle.WALL_ART_UPLOADED then 46 else 36, "all of them in Shopping")
+end)
+
+test("home: Julie's 11 paintings are $40 at Level 11, and in the shop only once they're uploaded", function()
+	-- (Julie, 2026-12-25: "yes put all 11 in and retire the old skyline. make them available for level 11")
+	local fs = require("@lune/fs")
+	local props = fs.readFile("src/shared/Config/Props.luau")
+	local names, paintings = {}, 0
+	for _, item in Lifestyle.ITEMS do
+		if item.cardGroup == "WallArt" then
+			paintings += 1
+			eq(names[item.name], nil, `{item.name} once`)
+			names[item.name] = true
+			eq(`{item.price} {item.currency} at {item.requires.level}`, "40 Cash at 11", item.id)
+			eq(`{item.category} {item.decor} {item.slot}`, `Furniture Wall Decor.{item.id:gsub("^UrbanLiving", "")}`, item.id)
+			eq(#item.id <= 50 and item.spot == nil, true, `{item.id}: for any wall`)
+		end
+	end
+	eq(paintings, 11, "all 11")
+	-- the old skyline is one of them: the same id, so whoever has it keeps it
+	local skyline = Lifestyle.get("UrbanLivingSkylinePrint") :: any
+	eq(`{skyline.name}, {skyline.collection}, {skyline.listed}`, "City Skyline at Dusk, UrbanLiving, true")
+	-- the other ten: in no collection, and out of the shop until every id is in Config/Props
+	local missing = props:find("mesh = 0,", 1, true) ~= nil
+	for _, painting in Lifestyle.WALL_ART do
+		local item = Lifestyle.get(painting.id) :: any
+		eq(item.collection, nil, `{painting.id}: in no collection`)
+		eq(Items.get(painting.id) ~= nil, Lifestyle.WALL_ART_UPLOADED, `{painting.id} in the shop`)
+		local shape, picture = props:match(`{painting.id} = painting%(\"{painting.id}\", \"(%a+)\", (%d+)%)`)
+		eq(shape == "Wide" or shape == "Tall" or shape == "Square", true, `{painting.id}: a frame`)
+		missing = missing or tonumber(picture) == 0
+	end
+	eq(Lifestyle.WALL_ART_UPLOADED, not missing, "on sale exactly when every frame and picture has its id")
+	if Lifestyle.WALL_ART_UPLOADED then
+		eq(props:find("126346684181334", 1, true), nil, "and the old skyline's picture is gone")
+	end
 end)
 
 test("home: furniture loads on demand, never the whole catalog at once (7.2)", function()
@@ -22336,9 +22381,9 @@ do
 	end)
 
 	test("shopping: the categories and counts of the approved pictures (Levels 2 and 10)", function()
-		eq(names(shopPhone(2)), "Equipment 1, Clothing 2, Accessory 2, Furniture 6, PhoneStudio")
+		eq(names(shopPhone(2)), "Equipment 1, Clothing 2, Accessory 2, Furniture 5, PhoneStudio")
 		local p = shopPhone(10)
-		eq(names(p), "Equipment 9, Vehicle 3, Clothing 10, Accessory 5, Furniture 36, PhoneStudio")
+		eq(names(p), "Equipment 9, Vehicle 3, Clothing 10, Accessory 5, Furniture 35, PhoneStudio")
 		local labels = {}
 		for _, b in p.blocks() do
 			table.insert(labels, b.Names.Label.Text)
@@ -22419,7 +22464,7 @@ do
 		p.app.setUnseen(6, 7)
 		p.render()
 		eq(p.find("Banner").Words.Caption.Level.Text, "NEW AT LEVEL 2")
-		eq(p.find("Banner").Words.Title.Text, "11 new products")
+		eq(p.find("Banner").Words.Title.Text, "10 new products")
 		eq(p.find("Banner").Words.Text.Text, "Clothes, tools and home decor")
 		for _, b in p.blocks() do
 			eq(b:FindFirstChild("New", true) ~= nil, b.Name ~= "PhoneStudio", b.Name)

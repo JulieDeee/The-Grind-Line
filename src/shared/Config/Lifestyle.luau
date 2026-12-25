@@ -105,6 +105,7 @@ export type LifestyleItem = {
 	look: WearLook?, -- how it's worn (3D on top, a shoe on each foot, or flat art for the top or pants)
 	art: string?, -- a 2D piece's template image, once made
 	design: ("Proposed" | "Approved")?,
+	cardGroup: string?, -- one line on the level-up card for all of a group's new pieces (the paintings)
 	grant: { level: number }?, -- given, not sold, on reaching this level
 	availableNote: string?, -- why it can't be bought (a given piece)
 }
@@ -331,6 +332,32 @@ Lifestyle.MADE = {
 	NaturalRetreatPottedFern = true,
 } :: { [string]: boolean }
 
+-- (Julie, 2026-12-25: "yes put all 11 in and retire the old skyline. make them available for level 11")
+-- Julie's framed paintings, in no collection. City Skyline at Dusk is the eleventh: it keeps the old
+-- print's id (UrbanLivingSkylinePrint, in DECOR below), so whoever owns that one has the new painting.
+Lifestyle.WALL_ART_LEVEL = 11
+local WALL_ART_PRICE = 40
+Lifestyle.WALL_ART = {
+	{ id = "LakeSunrisePrint", name = "Lake at Sunrise" },
+	{ id = "MapleStreetPrint", name = "Maple Street in Autumn" },
+	{ id = "CreamBicyclePrint", name = "Cream Bicycle" },
+	{ id = "WildflowersPrint", name = "Wildflowers in a Jar" },
+	{ id = "RowboatPrint", name = "Rowboat at the Dock" },
+	{ id = "OliveBranchPrint", name = "Olive Branch" },
+	{ id = "NavyGoldPrint", name = "Navy and Gold Shapes" },
+	{ id = "MistyMountainsPrint", name = "Misty Mountains" },
+	{ id = "MorningCoffeePrint", name = "Morning Coffee" },
+	{ id = "LemonsPrint", name = "Lemons in a Bowl" },
+}
+-- Off until the three frames and the pictures are uploaded and their ids are in Config/Props. Until
+-- then none of the ten is in the shop (a test checks the two agree).
+Lifestyle.WALL_ART_UPLOADED = false
+if Lifestyle.WALL_ART_UPLOADED then
+	for _, painting in Lifestyle.WALL_ART do
+		Lifestyle.MADE[painting.id] = true
+	end
+end
+
 -- What a spot shows with nothing of yours in it: the studio's own piece, or nothing.
 function Lifestyle.starterName(spot: Spot): string
 	return if spot.replaces then `Original {string.lower(spot.replaces)}` else "Empty"
@@ -363,13 +390,30 @@ local SPOT_ORDER = {
 }
 
 -- Each collection's own decorations: one for a wall, one for a tabletop.
-local DECOR = {
+type Decoration = {
+	id: string,
+	name: string,
+	description: string?,
+	kind: "Wall" | "Tabletop",
+	level: number,
+	price: number,
+	cardGroup: string?,
+}
+local DECOR: { [string]: { Decoration } } = {
 	ModernComfort = {
 		{ id = "AbstractPrint", name = "Soft Abstract Print", kind = "Wall", level = 2, price = 40 },
 		{ id = "VaseSet", name = "Ceramic Vase Set", kind = "Tabletop", level = 2, price = 25 },
 	},
 	UrbanLiving = {
-		{ id = "SkylinePrint", name = "City Skyline Print", kind = "Wall", level = 2, price = 40 },
+		{
+			id = "SkylinePrint", -- (one of Julie's 11 paintings, with WALL_ART above)
+			name = "City Skyline at Dusk",
+			description = "City Skyline at Dusk, a framed painting for any wall.",
+			kind = "Wall",
+			level = Lifestyle.WALL_ART_LEVEL,
+			price = WALL_ART_PRICE,
+			cardGroup = "WallArt",
+		},
 		{ id = "TableClock", name = "Industrial Table Clock", kind = "Tabletop", level = 2, price = 25 },
 	},
 	NaturalRetreat = {
@@ -409,7 +453,8 @@ for _, c in Lifestyle.COLLECTIONS do
 		table.insert(ITEMS, {
 			id = id,
 			name = dec.name,
-			description = `A {if dec.kind == "Wall" then "print for a wall" else "piece for a tabletop"} from the {c.name} collection.`,
+			description = dec.description
+				or `A {if dec.kind == "Wall" then "print for a wall" else "piece for a tabletop"} from the {c.name} collection.`,
 			brand = c.name,
 			category = "Furniture",
 			tier = 1,
@@ -424,8 +469,32 @@ for _, c in Lifestyle.COLLECTIONS do
 			model = if Lifestyle.MADE[id] then id else nil,
 			collection = c.id,
 			decor = dec.kind,
+			cardGroup = dec.cardGroup,
 		})
 	end
+end
+
+for _, painting in Lifestyle.WALL_ART do
+	local made = Lifestyle.MADE[painting.id] == true
+	table.insert(ITEMS, {
+		id = painting.id,
+		name = painting.name,
+		description = `{painting.name}, a framed painting for any wall.`,
+		brand = "Wall Art",
+		category = "Furniture",
+		tier = 1,
+		slot = `Decor.{painting.id}`,
+		price = WALL_ART_PRICE,
+		currency = "Cash",
+		requires = { level = Lifestyle.WALL_ART_LEVEL },
+		jobs = {},
+		benefits = { summary = "A decoration: put it on any free wall." },
+		available = made,
+		listed = made,
+		model = if made then painting.id else nil,
+		decor = "Wall",
+		cardGroup = "WallArt",
+	})
 end
 
 -- Threads (Milestone 7.3, docs/gameplay/CLOTHING_DESIGNS.md): the approved catalog (2026-12-12),
