@@ -956,6 +956,41 @@ local function urban(parent, kind, o, u, v, y, fu, fv, solid, scale)
 	return p
 end
 
+-- (2026-12-25) The framed prints on each office's walls, one line a place: { the catalog piece (its
+-- URBAN entry), its bottom above the floor }. Change one here, then rebuild that office's furniture;
+-- the two offices may differ. A print stands half its own depth (and 0.01) off its wall, so a thinner
+-- or deeper frame goes in without moving anything else. Where a print of another shape goes in, give
+-- it the bottom that keeps the old one's middle (the middle is the bottom plus half the height).
+local WALL_ART = {
+	A = {
+		corridor = { "UrbanLivingSkylinePrint", 4.4 }, -- the ground corridor, between the restroom doors
+		breakRoom = { "NaturalRetreatBotanicalPrint", 4.6 }, -- the break room, over the plant
+		office1 = { "UrbanLivingSkylinePrint", 5.4 }, -- each upstairs office, over its armchair
+		office2 = { "UrbanLivingSkylinePrint", 5.4 },
+		office3 = { "UrbanLivingSkylinePrint", 5.4 },
+		office4 = { "UrbanLivingSkylinePrint", 5.4 },
+		meetingRoom = { "ModernComfortAbstractPrint", 3.6 }, -- the meeting room, over the table's middle
+		upperCorridor = { "NaturalRetreatBotanicalPrint", 3.9 }, -- the upstairs corridor, offices 2 to 3
+	},
+	B = {
+		corridor = { "UrbanLivingSkylinePrint", 4.4 },
+		breakRoom = { "NaturalRetreatBotanicalPrint", 4.6 },
+		office1 = { "UrbanLivingSkylinePrint", 5.4 },
+		office2 = { "UrbanLivingSkylinePrint", 5.4 },
+		office3 = { "UrbanLivingSkylinePrint", 5.4 },
+		office4 = { "UrbanLivingSkylinePrint", 5.4 },
+		meetingRoom = { "ModernComfortAbstractPrint", 3.6 },
+		upperCorridor = { "NaturalRetreatBotanicalPrint", 3.9 },
+	},
+}
+-- Hangs office o's print for `place` on the wall at v = wall, at u, facing fv along v, floor y.
+local function hangArt(parent, o, place, u, wall, fv, y)
+	local art = WALL_ART[o.name][place]
+	assert(art and URBAN[art[1]], "[OfficePark] no print for " .. o.name .. " " .. place)
+	local depth = URBAN[art[1]][3].Z
+	return urban(parent, art[1], o, u, wall + fv * (depth / 2 + 0.01), y + art[2], 0, fv)
+end
+
 -- A desk: an oak top on panel ends across it, at a0..a1 along u (the ends at `ends`).
 local function desk(parent, name, o, u0, v0, u1, v1, y, h, ends)
 	local m = WB.model(parent, name)
@@ -1192,9 +1227,10 @@ local function groundFurniture(m, o)
 	-- lobby; the botanical print over the break room's plant, on its corridor wall, its bottom at 4.6
 	-- so the plant's leaves (4.5 high in Interior Design's plan) stay under it, and toward the corner
 	-- so the open door doesn't hide it from the table (at 53.6 its edge was behind the leaf)
+	-- (which print hangs where: WALL_ART)
 	local pics = WB.model(g, "Pictures")
-	urban(pics, "UrbanLivingSkylinePrint", o, 40.35, 30.4 - 0.16, y + 4.4, 0, -1)
-	urban(pics, "NaturalRetreatBotanicalPrint", o, 52.5, 30.8 + 0.16, y + 4.6, 0, 1)
+	hangArt(pics, o, "corridor", 40.35, 30.4, -1, y)
+	hangArt(pics, o, "breakRoom", 52.5, 30.8, 1, y)
 	return g
 end
 
@@ -1220,7 +1256,7 @@ local function upperFurniture(m, o)
 		local au, av = ARM_U[i] + 2.6, 21.4
 		local toward = V(c - au, 0, 12 - av).Unit
 		urban(of, "UrbanLivingArmchair", o, au, av, y, toward.X, toward.Z, true)
-		urban(of, "UrbanLivingSkylinePrint", o, au, 24 - 0.16, y + 5.4, 0, -1)
+		hangArt(of, o, "office" .. i, au, 24, -1, y)
 	end
 	-- the upper hall: two armchairs and a side table by the stair's glass, looking out over the walk
 	local hall = WB.model(up, "UpperHall")
@@ -1252,9 +1288,10 @@ local function upperFurniture(m, o)
 	-- (2026-12-25, a small addition for the bare walls) framed prints from the home catalog: the
 	-- abstract on the meeting room's corridor wall, over the table's middle; the botanical print on
 	-- the corridor's side of the offices' wall, between offices 2 and 3
+	-- (which print hangs where: WALL_ART)
 	local pics = WB.model(up, "Pictures")
-	urban(pics, "ModernComfortAbstractPrint", o, 43.5, 30.8 + 0.1, y + 3.6, 0, 1)
-	urban(pics, "NaturalRetreatBotanicalPrint", o, 35.0, 24.4 + 0.16, y + 3.9, 0, 1)
+	hangArt(pics, o, "meetingRoom", 43.5, 30.8, 1, y)
+	hangArt(pics, o, "upperCorridor", 35.0, 24.4, 1, y)
 	return up
 end
 
