@@ -18761,8 +18761,12 @@ test("Level 13's closed areas: off the roads, clear of every stop and each other
 		return a.x0 < b.x1 and b.x0 < a.x1 and a.z0 < b.z1 and b.z0 < a.z1
 	end
 	local all: { { name: string, box: any } } = {}
-	for name, area in WorkBarriers.LEVEL_13 do
+	local areas = table.clone(WorkBarriers.LEVEL_13)
+	for name in areas do
 		eq(WorkBarriers.BY_JOB[name], nil, `{name}: not a job's yet`)
+	end
+	areas.HarvestApronWash = WorkBarriers.BY_JOB.HarvestApronWash -- (HarvestGrounds' since)
+	for name, area in areas do
 		for _, b in area.boxes do
 			eq(WorkArea.boxOk(b), true, `{name}: a sound box`)
 			eq(b.y, 0.2, `{name}: the road's height`)
@@ -18783,7 +18787,7 @@ test("Level 13's closed areas: off the roads, clear of every stop and each other
 	end
 	-- Harvest's is exactly today's two halves
 	local n, s = WorkBarriers.BY_JOB.HarvestApronWashNorth.boxes[1], WorkBarriers.BY_JOB.HarvestApronWashSouth.boxes[1]
-	local whole = WorkBarriers.LEVEL_13.HarvestApron.boxes[1]
+	local whole = WorkBarriers.BY_JOB.HarvestApronWash.boxes[1]
 	eq(
 		`{whole.x0} {whole.x1} {whole.z0} {whole.z1}`,
 		`{n.x0} {n.x1} {n.z0} {s.z1}`,
