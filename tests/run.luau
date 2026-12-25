@@ -8404,8 +8404,8 @@ test("the push broom's pose (2026-12-23): both fists round the handle, in reach,
 end)
 
 test("a held tool is never left behind while its model loads", function()
-	local src = require("@lune/fs").readFile("src/server/Services/EquipmentService.luau")
-	local Hartwell = require("../src/shared/Config/Hartwell")
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/server/Services/EquipmentService.luau")
 	-- every model a tool is made of is loaded when the server starts
 	local from = src:find("-- Load the tool meshes now", 1, true) :: number
 	local ahead: { [string]: boolean } = {}
@@ -8423,11 +8423,8 @@ test("a held tool is never left behind while its model loads", function()
 	for name in src:gmatch('"(Roller%u%w+)"') do
 		loaded(name)
 	end
-	for id, look in Hartwell.LOOKS do
-		-- (the walking leash's plate and the rest are looks of parts, not of a held model)
-		if src:find(`"{look.base}"`, 1, true) then
-			loaded(look.base)
-		end
+	for base in fs.readFile("src/shared/Config/Hartwell.luau"):gmatch('{ base = "(%w+)", tier') do
+		loaded(base)
 	end
 	assert(n >= 25, `{n} models`)
 	-- and one that still had to wait is made again, so it's never where the player was standing before
