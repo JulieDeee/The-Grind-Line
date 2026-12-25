@@ -1,8 +1,8 @@
 # The next rides: a faster bike, a row boat and a moped
 
 Transportation & Logistics, 2026-12-24. **Decided since:** the Road Bike is B, the club
-road bike, at 29 studs a second, $2,000 from Level 13 (Julie, 2026-12-24 and 25). Its model is made on disk; it stays
-hidden until Julie approves pictures of the real model. The row boats are chosen too (section 2). The moped has a
+road bike, at 29 studs a second, $2,000 from Level 13 (Julie, 2026-12-24 and 25). Julie approved pictures of
+the real model (2026-12-25): it goes on sale with Level 13's switch. The row boats are chosen too (section 2). The moped has a
 level only, and can wait.
 
 | Ride | Opens | Recommended | Top speed |
@@ -145,8 +145,8 @@ Before each goes on sale: a ride across both districts on Julie's phone, a slow 
 
 ## 6. What Julie decides
 
-**The Road Bike:** its look and its speed are decided. Still to come: her approval of pictures of the real model, and
-how a player picks one of the seven paints.
+**The Road Bike:** its look, its speed and the pictures of the real model are approved. Still to come: how a player
+picks one of the seven paints (until then it's Blue).
 
 **Later:** which moped (A, B or C), and whether it needs the short course first.
 

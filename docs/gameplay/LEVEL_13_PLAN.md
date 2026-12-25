@@ -208,19 +208,20 @@ accepted. All the jobs on the list rang.
 
 Pay and XP stay the same with every tool. **Julie approved both $800 kits on 2026-12-25 ("Yes, both"):** their names,
 their shop pictures and the time they save. They follow Level 13's one switch: hidden and not for sale while it's off, on
-sale when it's on. The Road Bike stays hidden until Julie approves its picture.
+sale when it's on. **She approved the Road Bike's pictures the same day ("yes approve the road bike"):** it follows the
+same switch.
 
 | Item | Price | Jobs it helps at Level 13 |
 |---|---|---|
 | Commercial Window Kit | $800 | the nine inside jobs with windows, the four dealers with glass, the Academy, and Town Hall's panes |
 | Commercial Car Wash Kit | $800 | the seven details, at 4 cars each |
-| Road Bike | $2,000 | every bicycle delivery. The basket and panniers fit only the Cruiser today, so they must be made to fit it too |
+| Road Bike | $2,000 | every bicycle delivery. The basket and panniers fit it too |
 
 ## 9. What has to be done, and by whom
 
 | Who | What |
 |---|---|
-| Julie | the paint roller's look (section 10); the Road Bike's picture |
+| Julie | nothing left here: the paint roller and the Road Bike's pictures are approved (2026-12-25) |
 | Gameplay | the level cap and the 85% share; the rule for jobs replaced twice; the 32 jobs; Ms. Tran's and Mrs. Ingram's records; the cargo on the Road Bike; timing and pricing |
 | World | ways in at the five dealers and the Academy where they have none; the records room's floor; Ms. Tran's lawn and path areas |
 | Transportation & Logistics | the barrier at the three new dock aprons and The Copper Spoon's van court; a fourth car for the Auto Spa's and Collision & Recovery's details, which have only 3; the Road Bike's speed and pictures |
@@ -313,7 +314,7 @@ of each kind takes little extra work.
 
 **The switch is `Levels.LEVEL_13` (Config/Levels), off.** It's the only one: turning it on opens Level 13 with its
 4,000 XP, its 67 jobs, the two new customers, the 85% share and the two $800 kits (Julie approved both, 2026-12-25). It
-goes on only after QA's pass and Julie's yes. The Road Bike goes on sale separately, once Julie has seen its picture.
+goes on only after QA's pass and Julie's yes. The Road Bike goes on sale with it too (Julie approved its pictures, 2026-12-25).
 
 | Part | State |
 |---|---|
@@ -327,7 +328,7 @@ goes on only after QA's pass and Julie's yes. The Road Bike goes on sale separat
 | The two $800 tools | built, with their own looks, timed, and approved by Julie (2026-12-25, "Yes, both"); they go on sale with Level 13's switch |
 | The 6 new ways in (the dealers and the Academy) | placed by World and used in the timing |
 | The seven details at 4 cars | played and timed with Transportation & Logistics' two extra cars (table below). Six have their four cars; Westbridge Auto Service has only three a player can walk round. Pay and XP are unchanged until Julie decides |
-| The cargo on the Road Bike | written, with Transportation & Logistics (their `transport/next-rides` and `gameplay/road-bike-cargo`): the same four packages, sold to an owner of either bicycle, and fitted to a new bicycle at once; not tried in Studio yet |
+| The cargo on the Road Bike | written, with Transportation & Logistics (their `transport/next-rides` and `gameplay/road-bike-cargo`): the same four packages, sold to an owner of either bicycle, and fitted to a new bicycle at once; played in Studio (2026-12-25), on a route and a single delivery |
 
 **How they were timed.** Played in Studio at 50 to 59 frames a second by a test player who walks the shortest sensible
 way and never stands still, with the standard tools, from the building's door or the work's place to the reward. Any time

@@ -390,6 +390,9 @@ local function standard(
 	}
 end
 
+-- What the basket and the panniers go on: both bicycles, once the second is on sale (Level 13).
+local FITS = if Levels.LEVEL_13 then "Fits both bicycles." else "Fits the Cruiser Bicycle."
+
 local LIST: { ItemDef } = {
 	-- Standard (free, always owned) ------------------------------------------------------------
 	standard(
@@ -523,7 +526,8 @@ local LIST: { ItemDef } = {
 		available = true, -- on sale with the Garage (Milestone 6.3)
 	},
 	-- (Julie, 2026-12-24 and 25: "road bike level 13 for $2,000 is approved", "B, the club bike", "lets
-	-- do the speed at 29") Hidden until she approves pictures of the real model: then `available`.
+	-- do the speed at 29"; her pictures of the real model: "yes approve the road bike") It follows Level 13's
+	-- one switch, as the two $800 kits do: off, it's not in Shopping at all and can't be bought.
 	{
 		id = "RoadBike",
 		name = "Road Bike",
@@ -540,8 +544,8 @@ local LIST: { ItemDef } = {
 			travelSpeed = 29,
 		},
 		model = "RoadBike", -- its picture, as the Cruiser's
-		available = false,
-		unlisted = true,
+		available = Levels.LEVEL_13,
+		unlisted = not Levels.LEVEL_13,
 	},
 	-- Cargo accessories (Milestone 7A, approved 2026-12-12): working equipment for the bike, owned for
 	-- good and fitted in the Garage (Config/Cargo has their capacity). Sold at Spoke & Pedal and in
@@ -557,7 +561,7 @@ local LIST: { ItemDef } = {
 		price = 100,
 		requires = { level = 5 },
 		jobs = {},
-		benefits = { summary = "Carries 2 packages. Fits the Cruiser Bicycle." },
+		benefits = { summary = `Carries 2 packages. {FITS}` },
 		model = "CargoBasket",
 		available = true,
 		needs = "CruiserBicycle", -- it goes on the bike
@@ -574,7 +578,7 @@ local LIST: { ItemDef } = {
 		price = 100,
 		requires = { level = 7 },
 		jobs = {},
-		benefits = { summary = "Carries 2 more packages (4 with the basket). Fits the Cruiser Bicycle." },
+		benefits = { summary = `Carries 2 more packages (4 with the basket). {FITS}` },
 		model = "CargoPanniers",
 		available = true,
 		needs = "FrontCargoBasket",
