@@ -3298,15 +3298,16 @@ addSteps("AcademyInside", "WindowCleaning", "AcademyWindows", "Wash the front wi
 for id, want in
 	{
 		CommercialMotorsInside = { "CommercialLotCleanup", "Pick up the display row's litter" },
-		CollisionInside = { "CollisionLotCleanup", "Pick up the rear lot's litter" },
+		CollisionInside = { "CollisionLotCleanup", "Pick up both lots' litter" },
 		AutoServiceInside = { "AutoServiceLotCleanup", "Pick up the rear lot's litter" },
 		EconomyInside = { "EconomyLotCleanup", "Pick up the west row's litter" },
-		PremierInside = { "PremierLotCleanup", "Pick up the display row's litter" },
+		PremierInside = { "PremierLotCleanup", "Pick up the lot's litter" },
 		AcademyInside = { "AcademyLotCleanup", "Pick up the car park's litter" },
 	}
 do
 	if id ~= "AcademyInside" then
-		Jobs[id].steps[1].coverage = 0.6 -- (small floors: more of each gets dust than the usual 0.4)
+		-- (small floors: more of each gets dust than the usual 0.4; Premier's, with no windows, the most)
+		Jobs[id].steps[1].coverage = if id == "PremierInside" then 0.9 else 0.6
 	end
 	addSteps(id, "GroundsCleanup", want[1], want[2])
 	Jobs[id].steps[#Jobs[id].steps].cellSize = 3 -- (the lots' litter jobs' spacing)

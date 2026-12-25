@@ -1608,7 +1608,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			PremierInside = {
-				"The showroom floor must be spotless for this afternoon's handover. The red maple is dropping leaves by our sign, and there's litter along the display row.",
+				"The showroom floor must be spotless for this afternoon's handover. The red maple is dropping leaves by our sign, and there's litter between the cars.",
 			},
 		},
 	},
@@ -1684,7 +1684,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			CollisionInside = {
-				"There's sanding dust all over the body shop, the reception's windows need washing, and the rear lot is full of litter. Stay out of the paint booth.",
+				"There's sanding dust all over the body shop, the reception's windows need washing, and both lots are full of litter. Stay out of the paint booth.",
 			},
 		},
 	},

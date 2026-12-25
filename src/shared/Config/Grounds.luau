@@ -265,10 +265,11 @@ Grounds.BY_JOB = {
 	},
 	CollisionLotCleanup = {
 		{
-			name = "Motor Row Collision & Recovery rear lot",
-			coverage = 1,
+			name = "Motor Row Collision & Recovery front and rear lots",
+			coverage = 0.8,
 			minSeconds = 15,
 			areas = {
+				{ x0 = 294, x1 = 330, z0 = -745, z1 = -727, y = 0.2 }, -- the customers' stalls, by the reception
 				{ x0 = 290, x1 = 334, z0 = -628, z1 = -606, y = 0.2 },
 			},
 		},
@@ -276,7 +277,7 @@ Grounds.BY_JOB = {
 	AutoServiceLotCleanup = {
 		{
 			name = "Westbridge Auto Service rear lot",
-			coverage = 0.7,
+			coverage = 1,
 			minSeconds = 15,
 			areas = {
 				{ x0 = 210, x1 = 276, z0 = -628, z1 = -606, y = 0.2 },
@@ -295,10 +296,11 @@ Grounds.BY_JOB = {
 	},
 	PremierLotCleanup = {
 		{
-			name = "Premier Automotive display row",
+			name = "Premier Automotive display row and customer parking",
 			coverage = 1,
 			minSeconds = 15,
 			areas = {
+				{ x0 = 224, x1 = 272, z0 = -522, z1 = -508, y = 0.2 }, -- the customers' stalls, by the plaza
 				{ x0 = 221, x1 = 272, z0 = -482, z1 = -460, y = 0.2 },
 			},
 		},

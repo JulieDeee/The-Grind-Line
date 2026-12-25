@@ -323,10 +323,14 @@ Floors.BY_JOB = {
 		keepOut = {},
 		ground = "Motor Row Collision & Recovery body shop",
 	},
-	-- Westbridge Auto Service: the service hall's five bays, in by the three open doors
+	-- Westbridge Auto Service: the service hall's two open bays, in by its bay doors. Never beside a car on
+	-- a lift: between it and the wall or the next post there's no room to walk (measured in Studio).
 	AutoServiceInside = {
 		y = 0.25,
-		areas = { { x0 = 217, x1 = 272.6, z0 = -691, z1 = -668.6 } },
+		areas = {
+			{ x0 = 226, x1 = 236.4, z0 = -691, z1 = -669 },
+			{ x0 = 259.8, x1 = 271.6, z0 = -690.4, z1 = -670 },
+		},
 		keepOut = {},
 		ground = "Westbridge Auto Service hall",
 	},
