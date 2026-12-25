@@ -2735,7 +2735,7 @@ do
 			tool = "DustCloth",
 			surface = "Fixture",
 			from = "TravelCenterCounters",
-			cellSize = 1,
+			cellSize = 0.8, -- (the restrooms' own)
 			coverage = 1,
 			reach = 3,
 			ahead = 1.4,
