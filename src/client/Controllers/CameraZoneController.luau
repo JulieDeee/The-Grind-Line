@@ -51,8 +51,7 @@ local function seen(camera: Camera): number
 	return (camera.CFrame.Position - camera.Focus.Position).Magnitude
 end
 
--- The player zoomed in by hand, or the camera is just back from somewhere else (a car, a cutscene):
--- once it has settled, that's their distance.
+-- The player zoomed in by hand: once the camera has settled, that's their distance.
 local function zoomedIn()
 	settled = os.clock() + SETTLE
 	table.clear(recent)
@@ -130,13 +129,11 @@ local function check()
 			current = nil
 			release()
 		end
-		zoomedIn()
+		table.clear(recent)
 		return
 	end
-	if (camera.Focus.Position - root.Position).Magnitude > FOLLOWS then
-		zoomedIn() -- (not with them yet: just joined, or just moved)
-	elseif moving then
-		table.clear(recent) -- (on its way in or out: this script's doing)
+	if moving or (camera.Focus.Position - root.Position).Magnitude > FOLLOWS then
+		table.clear(recent) -- (on its way in or out, or not with them yet: just joined, or just moved)
 	elseif settled == nil then
 		chosen = CameraZones.chosen(chosen, CameraZones.steady(recent, seen(camera)), false)
 	elseif os.clock() >= settled then
