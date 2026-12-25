@@ -1172,6 +1172,9 @@ end
 -- bathrom should swing out" and "lets make it just one stall each". The old stall doors shut again after
 -- 12 seconds onto whoever was cleaning. Unseen walls close the gap over the stall's own walls, so nobody
 -- climbs up under the ceiling, and the camera stays near (Gameplay's CameraZoneController).
+-- (Gameplay, played 2026-12-25) Two more, just as unseen: a lower ceiling, since a player's head isn't
+-- solid and a jump put it, and the camera, up through the real one; and one round the toilet, whose
+-- slanted bowl the widest body walked up onto.
 -- u runs from the stall's side (west in the men's, east in the women's).
 local function restroom(wr, i)
 	local men = i == 1
@@ -1198,6 +1201,8 @@ local function restroom(wr, i)
 	for _, p in {
 		U(rm, "OverStall", 0, FRONT - 0.15, 5.425, FRONT, FLOOR + 6.55, CEIL, over),
 		U(rm, "OverStall", 5.275, ZN, 5.425, FRONT - 0.15, FLOOR + 6.4, CEIL, over),
+		U(rm, "OverToilet", 0.6, ZN, 2.35, ZN + 2.95, FLOOR, CEIL, over),
+		R(rm, "OverRoom", x0, ZN, x1, BK, FLOOR + 9.2, CEIL, over),
 		R(rm, "CameraZone", x0, ZN, x1, BK, FLOOR, CEIL, GHOST),
 	} do
 		p.CanQuery, p.CanTouch = false, false
