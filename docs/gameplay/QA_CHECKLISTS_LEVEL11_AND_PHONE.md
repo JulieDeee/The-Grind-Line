@@ -765,3 +765,61 @@ reported as pass, fail or not reached.
 **Not covered:** two players at once.
 
 The report ends with one line: Level 11 passes, or what stops it.
+
+## 9. Level 13's sign-off (Executive Development's order, step i, 2026-12-25)
+
+What QA checks before `Levels.LEVEL_13` goes on (LEVEL_13_PLAN section 9: "every new job end to end, the
+call rules at Level 13, and an old save at Level 12 moving on"). The switch goes on only after QA's pass
+and Julie's yes.
+
+**How the Play is set up.** `Levels.LEVEL_13` is switched on in Studio for each Play only and set back
+right after the Play starts, as Department 12 and Gameplay did, so nothing that could be saved has it on.
+Levels' length and sum are read before and checked after. Nothing is saved. The Road Bike stays hidden.
+
+### 9.1 In code
+
+- `lune run tests/run.luau`: everything passes; `selene src`: 0 errors.
+- **The call check** (`tools/call-sim/run -- --level 13 --level13`): Westbridge's share within 5 points of
+  85%; all 67 jobs ring; none of the 35 older jobs listed in Config/Jobs J9 rings at Level 13; deliveries
+  under 30%. Levels 11 and 12 are unchanged with the switch off.
+- **The ladder:** 4,000 XP from 12 to 13, and Level 13 the top level with the switch on.
+
+### 9.2 In Studio: the 34 jobs, each once to the reward
+
+For each: it rings from the server naming the work, the card's steps match the plan, every step finishes,
+and it pays the config's price plus the 20% tip, with a job row and a tip row in the Wallet.
+- **Ten inside jobs** (Harvest, Produce, Junction, Sawyer, Travel Center, Auto Spa, Star Laundry,
+  Brightwater, Lakeside, The Copper Spoon): through the building's `WorkEntrance`; sweep marks on floors
+  only; window marks on glass and reachable from the ground; litter marks on the lot, none under a parked
+  car. While one runs, its older jobs' areas are held (`isFree` false).
+- **Ten outside jobs:** leaves, wash and mowing marks on their surfaces; the dock aprons and the Copper
+  Spoon's van court close with the work-area barrier while worked and open after.
+- **Town Hall's sweep** reaches the records room; **the two yards** add the driveway and front walk;
+  **the six dealers' and Academy's jobs** enter by World's six new ways in; **Ms. Tran's three lawns** stay
+  off the middle of the event lawn.
+- **The two painting jobs:** the worn grey shows at the start; each coat's marks are on the paint; the
+  spaces close while worked. The roller's look is Julie's to approve, so QA only notes how it looks.
+
+### 9.3 In Studio: what else opens at Level 13
+
+- **The two $800 kits:** not on sale at Level 12; on sale at Level 13; one Wallet row each; in use on a
+  window job and a detail; their small squares in Inventory not cut off.
+- **The level-up card** at 12 to 13 lists the two kits, and no jobs.
+- **Mrs. Ingram and Ms. Tran:** their introductions and portraits; the phone's customer count includes
+  them from Level 13.
+- **The six deliveries moved up** ring at Level 13.
+- **The Road Bike** isn't shown anywhere.
+
+### 9.4 An old save at Level 12 moving on
+
+As in 7.4 (Studio can't re-run the load without a rejoin, so a probe writes the old save and runs the
+load's own steps):
+- 2,500 XP past Level 12: still Level 12, 2,500 of 4,000 done.
+- 5,000 XP past Level 12: Level 13 at once, 1,000 toward the next; the level-up card once.
+- Its tools, Wallet and history unchanged.
+
+### 9.5 Not covered
+
+Two players at once; a real phone (after it reaches Test).
+
+The report ends with one line: Level 13 passes, or what stops it.
