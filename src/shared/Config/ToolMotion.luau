@@ -90,6 +90,10 @@ local TOOLS: { [string]: Motion } = {
 	-- Fence painting: the brush stroked up and down a picket, held out with the fingers forward so
 	-- the bristles meet the wood.
 	Brush = { hand = { 0.5, -1.15, -1.3 }, wave = "Stroke", size = 0.45, rate = 1.4, turn = 80 },
+	-- (Level 13) A paint roller on a pole, rolled out along the ground and back: as far as both arms
+	-- of a small body reach.
+	Roller = { wave = "Push", size = 0.3, rate = 0.9 },
+	WhiteRoller = { wave = "Push", size = 0.3, rate = 0.9 },
 	-- Pressure washing: the gun held low in both hands, the jet swept side to side.
 	PressureWasher = { wave = "Sweep", size = 0.4, rate = 0.7 },
 	-- The Commercial washer's round floor head, swung gently side to side (CleanerMotion moves it).

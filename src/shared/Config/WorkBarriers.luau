@@ -109,6 +109,11 @@ WorkBarriers.BY_JOB = {
 	-- The Copper Spoon's covered court, its three stalls. The bay at the receiving door, to the south
 	-- (z -692 on), stays open for deliveries.
 	SpoonCourtWash = { boxes = { box(-452, -430, -740, -696) }, sign = "E" },
+	-- (Level 13, painting; T&L, 2026-12-25) The two accessible spaces and their striped strips, closed
+	-- for the whole job. No road, walk, parked vehicle or delivery stop is inside, and about 9.5 studs
+	-- of each car park's aisle stay open beside it.
+	SawyerParkingPainting = { boxes = { box(-557, -524.6, -819.5, -798.9) }, sign = "N" },
+	AcademyParkingPainting = { boxes = { box(-644.4, -622.5, -878.5, -848.5) }, sign = "E" },
 } :: { [string]: Area }
 WorkBarriers.BY_JOB.SpaPayLaneCleanup = WorkBarriers.BY_JOB.SpaPayLaneWash -- (Level 13) the same lanes
 

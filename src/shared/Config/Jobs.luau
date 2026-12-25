@@ -45,7 +45,8 @@
 --   Trash = a piece of trash on an apartment floor (or litter in the park), picked up into the bag
 --   Wipe = dust on a tabletop, wiped off with a cloth
 --   Dust = dust and crumbs on the floor, vacuumed up
---   Paint = a weathered fence picket (or post), painted white with a brush
+--   Paint = a weathered fence picket (or post), painted white with a brush; (Level 13) or a worn
+--     patch of the paint on the ground, rolled fresh
 --   Stain = grime on paving, washed off with a pressure washer
 local Deliveries = if script then require(script.Parent.Deliveries) else (require :: any)("./Deliveries")
 local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
@@ -97,6 +98,9 @@ export type Tool =
 	| "DustCloth"
 	| "Vacuum"
 	| "Brush"
+	-- (Level 13) a paint roller on a long pole, its sleeve loaded with the space's blue or with white
+	| "Roller"
+	| "WhiteRoller"
 	| "PressureWasher"
 	| "Broom"
 	| "Box"
@@ -131,8 +135,19 @@ export type Step = {
 	-- "Paving": a house's driveway and front walk, or the leaf blowing places (Config/Leaves).
 	-- (Level 11) "Layout": the marks of the site's layout (Config/WorkSites), each step its own.
 	-- (Level 12) "Fixture": what shows of a place's toilets and sinks (Config/Floors `fixtures`).
+	-- (Level 13) "Painted": the paint on a car park's ground (Config/PaintedGround), each step a coat.
 	surface: (
-		"Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving" | "Layout" | "Fixture"
+		"Car"
+		| "Window"
+		| "Route"
+		| "Yard"
+		| "Room"
+		| "Furniture"
+		| "Fence"
+		| "Paving"
+		| "Layout"
+		| "Fixture"
+		| "Painted"
 	)?,
 	route: ("Collect" | "Out" | "Extras" | "Back" | "Delivery")?,
 	-- (Level 12) A job's own stops for a "Route" step, in order (world studs; y: a floor's height,
@@ -3384,7 +3399,49 @@ do
 	Jobs[id].steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
 end
 
--- J8. What each takes the place of (the dealers', the Academy's and the Commons' are all new work).
+-- J8. Painting (Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13 and the other 2 to
+-- 14."; docs/gameplay/LEVEL_13_PLAN.md section 10): two car parks' accessible spaces, each a pair with
+-- its striped strips, rolled fresh with a roller on a pole (Config/PaintedGround). Fence Painting's
+-- work on the ground: the same rate, and the Pro Paintbrush helps by as much. The spaces are closed
+-- while they're worked (Config/WorkBarriers). Their times are estimates until they're played in Studio.
+for id, order in { SawyerParkingPainting = 148, AcademyParkingPainting = 149 } do
+	Jobs[id] = commercial("FencePainting", {
+		id = id,
+		displayName = "Accessible Parking Painting",
+		work = "parking space painting",
+		done = "the accessible parking",
+		order = order,
+		unlockLevel = 13,
+		pending = LEVEL_13_WAITS,
+		pay = 155,
+		xp = 130,
+		skills = { PropertyMaintenance = 65, CustomerService = 10 },
+		estimatedSeconds = 75,
+		minSeconds = 30,
+	})
+	local rolled = Jobs[id].steps[1]
+	rolled.surface = "Painted"
+	rolled.reach = 1.4 -- (the brush's)
+	rolled.ahead = 3 -- the roller, out at the end of its pole (Util/BroomPose reaches it on every body)
+	local steps: { Step } = {}
+	for s, coat in
+		{
+			{ label = "Roll the blue", tool = "Roller", cellSize = 1.5 },
+			{ label = "Paint the white symbols", tool = "WhiteRoller", cellSize = 1.2 },
+			{ label = "Paint the white stripes", tool = "WhiteRoller", cellSize = 2 },
+		}
+	do
+		local step = table.clone(rolled)
+		step.label = coat.label
+		step.tool = coat.tool :: Tool
+		step.cellSize = coat.cellSize
+		steps[s] = step
+	end
+	Jobs[id].steps = steps
+	Jobs[id].lasting = false -- the few worn patches a player leaves go with the job: the paint is the map's
+end
+
+-- J9. What each takes the place of (the dealers', the Academy's and the Commons' are all new work).
 for id, bigger in
 	{
 		HarvestCrossAisleSweep = "HarvestInside",

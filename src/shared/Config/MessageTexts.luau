@@ -166,6 +166,8 @@ MessageTexts.FAMILY = {
 	JunctionGrounds = "Outside",
 	SawyerGrounds = "Outside",
 	TravelCenterGrounds = "Outside",
+	SawyerParkingPainting = "Paint",
+	AcademyParkingPainting = "Paint",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -268,6 +270,17 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for painting the fence.",
 			"The fence looks much better. Thanks!",
+		},
+	},
+	-- (Level 13) the painted parking spaces
+	Paint = {
+		great = {
+			"The parking spaces look brand new. Thank you!",
+			"The blue and the white are so crisp now. Thank you!",
+		},
+		good = {
+			"Thanks for painting the parking spaces.",
+			"The parking spaces look much better. Thanks!",
 		},
 	},
 	Washing = {

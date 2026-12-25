@@ -940,7 +940,17 @@ local function world(p: BroomPose.Vec): Vector3
 	return Vector3.new(p.x, p.y, p.z)
 end
 
-local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+-- A long-handled tool standing on the ground in front, in both fists: `draw` builds it at `foot`
+-- (the middle of its bottom edge on the ground; the handle runs up its Y axis) for this body's pose.
+-- `level`: its strokes run flat along the ground (a roller), not along the tool's own lean.
+local function longHandled(
+	model: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	ahead: number,
+	level: boolean,
+	draw: (pose: BroomPose.Pose, foot: CFrame, body: number) -> ()
+)
 	local character = humanoid.Parent :: Model
 	local feet = humanoid.HipHeight + root.Size.Y / 2
 	local body = math.clamp(feet / 3, 0.75, 1.4)
@@ -953,15 +963,34 @@ local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 	local depth = if chest and chest:IsA("BasePart") then chest.Size.Z else 1
 	local pose =
 		BroomPose.solve(arm("Right"), arm("Left"), -feet + 0.03, -(depth / 2 + 0.2 * body), ahead, body)
-	local size = BroomPose.MESH_Y * pose.scale
 	-- the middle of the bristles' bottom edge, on the floor in front; the handle rises from it
 	local foot = root.CFrame * CFrame.new(world(pose.foot)) * CFrame.Angles(pose.lean, 0, 0)
-	local at = foot * CFrame.new(0, size / 2, 0)
+	local at = foot * CFrame.new(0, BroomPose.MESH_Y * pose.scale / 2, 0)
+	if level then
+		at = root.CFrame.Rotation + at.Position -- (the holder's own z is what a stroke runs along)
+	end
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
 	holder.Transparency = 1
 	-- (for the check in Studio: each hand's distance from its shoulder, as a share of the arm)
 	model:SetAttribute("Reach", string.format("%.2f %.2f", pose.right.reach, pose.left.reach))
-	if not heldMesh(model, "Broom", pose.scale, at) then
+	draw(pose, foot, body)
+	weldAll(model, holder, root, true)
+	-- Each fist round the handle (its turn too), on the holder, so the strokes move the hands with it.
+	for _, side in { "Right", "Left" } do
+		local fist = if side == "Right" then pose.right else pose.left
+		local target = gripPoint(holder, `{side}Grip`, root.Position)
+		target.WorldCFrame = root.CFrame
+			* CFrame.fromMatrix(world(fist.at), world(fist.right), world(fist.up), world(fist.back))
+		armTo(character, humanoid, side, target, true)
+	end
+end
+
+local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+	longHandled(model, root, humanoid, ahead, false, function(pose, foot)
+		local size = BroomPose.MESH_Y * pose.scale
+		if heldMesh(model, "Broom", pose.scale, foot * CFrame.new(0, size / 2, 0)) then
+			return
+		end
 		local k = pose.scale / 1.4 -- (the plain broom's parts were sized at scale 1.4)
 		part(
 			model,
@@ -987,16 +1016,98 @@ local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 			WOOD,
 			Enum.Material.Wood
 		)
-	end
-	weldAll(model, holder, root, true)
-	-- Each fist round the handle (its turn too), on the holder, so the strokes move the hands with it.
-	for _, side in { "Right", "Left" } do
-		local fist = if side == "Right" then pose.right else pose.left
-		local target = gripPoint(holder, `{side}Grip`, root.Position)
-		target.WorldCFrame = root.CFrame
-			* CFrame.fromMatrix(world(fist.at), world(fist.right), world(fist.up), world(fist.back))
-		armTo(character, humanoid, side, target, true)
-	end
+	end)
+end
+
+-- (Level 13) A paint roller on a long pole, for paint on the ground: a fluffy sleeve full of paint
+-- flat on the paving, the wire frame bent back from one end of it to the grip, and the pole up to both
+-- fists. The sleeve is the color being rolled (Config/Jobs: "Roller" the spaces' blue, "WhiteRoller"
+-- white). An owner of the Pro Paintbrush has the wider one, on a metal pole with an orange grip.
+local SLEEVE = {
+	Roller = Color3.fromRGB(40, 92, 168), -- the accessible spaces' own blue (Sawyer.luau, Academy.luau)
+	WhiteRoller = Color3.fromRGB(240, 240, 235),
+}
+local function roller(model: Model, root: BasePart, humanoid: Humanoid, ahead: number, color: Color3)
+	local pro = building >= 2
+	longHandled(model, root, humanoid, ahead, true, function(pose, foot, body)
+		local wide = (if pro then 2 else 1.5) * body
+		local r = 0.21 * body -- the sleeve's radius: it rests on the ground, on the pole's line
+		local middle = foot * CFrame.new(0, r / math.cos(pose.lean), 0)
+		-- a round rod from one point to another, both from the sleeve's middle (x across, y up the pole)
+		local function rod(
+			name: string,
+			a: Vector3,
+			b: Vector3,
+			thick: number,
+			tint: Color3,
+			material: Enum.Material
+		)
+			local from, to = middle * a, middle * b
+			local p = part(
+				model,
+				name,
+				Vector3.new((to - from).Magnitude, thick, thick),
+				CFrame.lookAt((from + to) / 2, to) * CFrame.Angles(0, math.rad(90), 0),
+				tint,
+				material
+			)
+			p.Shape = Enum.PartType.Cylinder
+			return p
+		end
+		local function across(x: number): Vector3
+			return Vector3.new(x, 0, 0)
+		end
+		rod("Sleeve", across(-wide / 2), across(wide / 2), 2 * r, color, Enum.Material.Fabric)
+		for _, side in { -1, 1 } do -- its end caps
+			rod(
+				"Cap",
+				across(side * wide / 2),
+				across(side * (wide / 2 + 0.03 * body)),
+				1.5 * r,
+				DARK,
+				Enum.Material.SmoothPlastic
+			)
+		end
+		-- the wire frame: out of the sleeve's right end, up beside it and back to the middle
+		local out = wide / 2 + 0.13 * body
+		local wire = 0.075 * body
+		local bends = {
+			across(wide / 2),
+			across(out),
+			Vector3.new(out, 0.42 * body, 0),
+			Vector3.new(0, 0.62 * body, 0),
+			Vector3.new(0, 0.85 * body, 0),
+		}
+		for i = 2, #bends do
+			rod("Frame", bends[i - 1], bends[i], wire, STEEL, Enum.Material.Metal)
+			local bend = part(
+				model,
+				"Bend",
+				Vector3.one * wire,
+				middle * CFrame.new(bends[i]),
+				STEEL,
+				Enum.Material.Metal
+			)
+			bend.Shape = Enum.PartType.Ball
+		end
+		-- the grip the pole screws into, the pole, and the cap on its end
+		local top = BroomPose.MESH_Y * pose.scale - r
+		local function up(y: number): Vector3
+			return Vector3.new(0, y, 0)
+		end
+		local trim = if pro then Hartwell.ORANGE else DARK
+		rod("Grip", up(0.8 * body), up(1.45 * body), 0.21 * body, trim, Enum.Material.SmoothPlastic)
+		rod("Collar", up(1.4 * body), up(1.52 * body), 0.26 * body, DARK, Enum.Material.SmoothPlastic)
+		rod(
+			"Pole",
+			up(1.45 * body),
+			up(top),
+			0.15 * body,
+			if pro then STEEL else WOOD,
+			if pro then Enum.Material.Metal else Enum.Material.Wood
+		)
+		rod("End", up(top - 0.18 * body), up(top + 0.02), 0.18 * body, trim, Enum.Material.SmoothPlastic)
+	end)
 end
 
 -- (2026-12-24) The Commercial Pressure Washer's surface cleaner: a round floor head pushed along in
@@ -1501,6 +1612,8 @@ local function build(player: Player)
 		blower(model, root, humanoid)
 	elseif holding.tool == "Broom" then
 		broom(model, root, humanoid, holding.ahead)
+	elseif SLEEVE[holding.tool] then
+		roller(model, root, humanoid, holding.ahead, SLEEVE[holding.tool])
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "PressureWasher" then

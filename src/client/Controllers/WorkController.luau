@@ -1301,6 +1301,8 @@ local function makeMark(w: Work, index: number, spot: Vector3): Model
 	return mark
 end
 
+local WORN = Color3.fromRGB(168, 168, 170) -- (Level 13) worn paint on a car park's ground
+
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
@@ -1340,6 +1342,9 @@ local function makeSpot(w: Work, index: number): Instance?
 	elseif kind == "Scrub" then
 		-- (Level 12) brown-grey grime, small enough to sit on a toilet's curves
 		return makeDust(w, index, Images.DriveGrime, 0.95, Color3.fromRGB(128, 112, 88))
+	elseif kind == "Paint" and w.def.steps[w.stepOf[index]].surface == "Painted" then
+		-- (Level 13) the paint on the ground worn through to grey: a patch over the map's own paint
+		return makeDust(w, index, Images.DriveGrime, 1.3, WORN)
 	elseif kind == "Paint" then
 		paintBoard(w, index, false, 0)
 		return nil
@@ -1522,6 +1527,13 @@ local function showCleared(w: Work, index: number)
 		if index % 4 == 0 and not w.loading then
 			burst(w, index, "Splash")
 		end
+	elseif kind == "Paint" and w.def.steps[w.stepOf[index]].surface == "Painted" then
+		-- (Level 13) Rolled fresh: the worn patch goes, and the paint under it is the map's own.
+		w.visuals[index] = nil
+		if visual then
+			fadePatch(visual, 0.35)
+		end
+		stroke(w, index, Sounds.Brush, 0.14)
 	elseif kind == "Paint" then
 		paintBoard(w, index, true, if w.loading then 0 else 0.4)
 		stroke(w, index, Sounds.Brush, 0.18)
@@ -1778,6 +1790,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 					or step.surface == "Fixture"
 					or step.surface == "Fence"
 					or step.surface == "Layout"
+					or step.surface == "Painted" -- (each coat at the paint's own height)
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]
