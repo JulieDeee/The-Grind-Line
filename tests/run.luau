@@ -17066,9 +17066,13 @@ end)
 test("shopping: the wide kits fit Inventory's small square, and nothing else moves", function()
 	local shop = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
 	eq(
-		shop:find("local SQUARE_NEAR = { Squeegee = 1.05, SqueegeeWide = 1.05, WashPad = 1.05 }\n", 1, true) ~= nil,
+		shop:find(
+			"local SQUARE_NEAR =\n\t{ Squeegee = 1.05, SqueegeeWide = 1.05, Trowel = 1.05, Sponge = 1.05, WashPad = 1 }\n",
+			1,
+			true
+		) ~= nil,
 		true,
-		"only the squeegees' and Level 13's two"
+		"the window, garden and car kits"
 	)
 	eq(shop:find("if lead and size.X.Scale == 0 then\n\t\t\t\tnear = SQUARE_NEAR[lead.base] or near", 1, true) ~= nil, true, "only in a square")
 	local looks = require("@lune/fs").readFile("src/shared/Config/Hartwell.luau")
@@ -17082,9 +17086,9 @@ test("shopping: the wide kits fit Inventory's small square, and nothing else mov
 			end
 		end
 	end
-	for id, lead in { StandardWindowTools = "SqueegeeStd", ProSqueegee = "SqueegeePro" } do
-		eq((Items.get(id) :: any).preview[1], lead, `{id}: the squeegee leads its picture`)
-		eq(looks:find(`{lead} = \{ base = "Squeegee"`, 1, true) ~= nil, true, `{lead}: a squeegee`)
+	for id, lead in { ProSqueegee = "Squeegee", ProGardeningKit = "Trowel", CarDetailingKit = "Sponge" } do
+		local first = (Items.get(id) :: any).preview[1]
+		eq(looks:find(`{first} = \{ base = "{lead}"`, 1, true) ~= nil, true, `{id}: the {lead} leads its picture`)
 	end
 end)
 
