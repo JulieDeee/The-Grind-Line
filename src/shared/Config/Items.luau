@@ -661,6 +661,53 @@ local LIST: { ItemDef } = {
 		soldAlone = true,
 		available = true,
 	},
+	-- (Julie 2026-12-24: "Yes, $800 each") Level 13's two. Not in Shopping at all (unlisted, off sale)
+	-- until Julie has seen each one's name, the time it saves and its picture; the names here are
+	-- proposals, and an id is only kept for good once it's sold.
+	{
+		id = "CommercialWindowKit",
+		name = "Commercial Window Kit",
+		description = "An extra-wide squeegee and a big scrubber for whole shopfronts.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "WindowTools",
+		price = 800,
+		requires = { level = 13 },
+		jobs = WINDOW_JOBS,
+		benefits = {
+			summary = "Washes and squeegees much faster on an extra-wide blade.",
+			-- the washer's step from Pro to Commercial: half as fast again, and wider by a fifth
+			steps = { Grime = { reach = 3.6, pace = 12 }, Squeegee = { reach = 3.6, pace = 12 } },
+		},
+		model = "SqueegeePro",
+		preview = { "SqueegeePro", "WasherPro" },
+		soldAlone = true,
+		available = false,
+		unlisted = true,
+	},
+	{
+		id = "CommercialCarWashKit",
+		name = "Commercial Car Wash Kit",
+		description = "A big foam mitt, a full-size drying towel and a fan nozzle.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "CarCare",
+		price = 800,
+		requires = { level = 13 },
+		jobs = CAR_JOBS,
+		benefits = {
+			summary = "Covers much more of the car on every pass.",
+			-- a quarter wider again, as the Pro is on the Standard
+			steps = { Mud = { reach = 5.0 }, Rinse = { reach = 5.8 }, Polish = { reach = 5.0 } },
+		},
+		model = "SpongePro",
+		preview = { "SpongePro", "ClothPro", "NozzlePro" },
+		soldAlone = true,
+		available = false,
+		unlisted = true,
+	},
 }
 
 -- Lifestyle pieces on sale (Milestone 7, Config/Lifestyle): furniture and clothing once made. A

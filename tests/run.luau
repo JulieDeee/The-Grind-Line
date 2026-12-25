@@ -7165,8 +7165,15 @@ local APPROVED_ITEMS = {
 }
 -- (2026-12-23) Level 11's broom and picker waited here for their held models and pictures; both on
 -- sale since (Executive Development, on Julie's approval).
--- (2026-12-24) So is the Commercial Pressure Washer: Julie approved its picture.
-local WAITING_FOR_ART: { [string]: boolean } = {}
+-- (2026-12-24) So is the Commercial Pressure Washer: Julie approved its picture. Level 13's two wait
+-- now, on the Pro's look until they have their own.
+local WAITING_FOR_ART: { [string]: boolean } = { CommercialWindowKit = true, CommercialCarWashKit = true }
+-- (Julie 2026-12-24: "Yes, $800 each") Level 13's two tools, hidden until Julie has seen each one's
+-- name, time saved and picture: the slot's Pro, the price, the level.
+local HIDDEN_ITEMS = {
+	CommercialWindowKit = { pro = "ProSqueegee", price = 800, level = 13 },
+	CommercialCarWashKit = { pro = "CarDetailingKit", price = 800, level = 13 },
+}
 
 test("the approved catalog: names, prices and levels, $5,800 in all", function()
 	local total, paid = 0, 0
@@ -7187,7 +7194,7 @@ test("the approved catalog: names, prices and levels, $5,800 in all", function()
 		local other = item.category == "Furniture"
 			or item.category == "VehicleAccessory"
 			or (item :: any).wear
-		paid += if item.price > 0 and not other then 1 else 0
+		paid += if item.price > 0 and not other and not HIDDEN_ITEMS[item.id] then 1 else 0
 	end
 	eq(paid, #APPROVED_ITEMS, "no other tools or vehicles for sale")
 end)
@@ -7201,7 +7208,7 @@ test("item ids are unique and every item has what the shop needs", function()
 		assert(#item.name > 0 and #item.description > 0 and #item.benefits.summary > 0, item.id)
 		assert(Items.PURCHASE_LABEL[item.category], `{item.id} category label`)
 		assert(Items.tierOpen(item), `{item.id}: its tier is on sale, or it's sold by itself`)
-		eq(item.soldAlone == true, item.id == "CommercialPressureWasher", `{item.id}: sold by itself`)
+		eq(item.soldAlone == true, item.id == "CommercialPressureWasher" or HIDDEN_ITEMS[item.id] ~= nil, `{item.id}: sold by itself`)
 		assert(item.price >= 0 and item.price == math.floor(item.price), `{item.id} whole price`)
 		for _, jobId in item.jobs do
 			assert(Jobs[jobId], `{item.id}: unknown job {jobId}`)
@@ -7241,7 +7248,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		for _, name in item.preview or { item.model } do
 			local look = looks[name]
 			if look then
-				eq(look.tier, item.tier, `{item.id}: {name} is its own tier's look`)
+				eq(look.tier, if WAITING_FOR_ART[item.id] then 2 else item.tier, `{item.id}: {name} is its own tier's look`)
 			elseif item.category ~= "Vehicle" and item.category ~= "VehicleAccessory" then -- (a vehicle's picture is the vehicle itself)
 				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
 			end
@@ -7845,6 +7852,40 @@ local function gearFor(jobId: string, chosen: { [string]: string }?): { [string]
 	end
 	return items
 end
+
+test("Level 13's window kit and car wash kit: $800 each, nowhere to be seen or bought yet", function()
+	for id, want in HIDDEN_ITEMS do
+		local item, pro = Items.get(id) :: any, Items.get(want.pro) :: any
+		eq(item.price == want.price and item.requires.level == want.level, true, `{id}: $800 from Level 13`)
+		eq(item.tier == 3 and item.soldAlone == true, true, `{id}: Commercial, sold by itself`)
+		eq(item.unlisted == true and item.available == false, true, `{id}: hidden and off sale`)
+		eq(item.slot == pro.slot and item.jobs == pro.jobs, true, `{id}: the Pro's place and its jobs`)
+		for _, shown in Items.shopList("Equipment") do
+			eq(shown.id == id, false, `{id}: not in Shopping`)
+		end
+		for _, e in unlockEntriesFor({ item }) do
+			eq(e.available, false, `{id}: no news of it`)
+		end
+		-- every job it helps: faster than the Pro in each of its steps, and never refused or held back
+		for _, jobId in item.jobs do
+			local def = Jobs[jobId]
+			local mine = Gear.tune(def, gearFor(jobId, { [item.slot] = id }))
+			local pros = Gear.tune(def, gearFor(jobId, { [item.slot] = want.pro }))
+			for s, step in def.steps do
+				local t, p = mine.steps[s], pros.steps[s]
+				if not item.benefits.steps[step.kind] then
+					eq(t.maxPerSecond, step.maxPerSecond, `{jobId} step {s}: unchanged`)
+					continue
+				end
+				eq(t.reach > p.reach, true, `{jobId} step {s}: wider than the Pro`)
+				if step.pace then
+					eq((t.pace :: number) > (p.pace :: number), true, `{jobId} step {s}: and faster`)
+					eq(math.abs(t.maxPerSecond / (t.pace :: number) - step.maxPerSecond / step.pace) < 1e-9, true, `{jobId} step {s}: the same margin`)
+				end
+			end
+		end
+	end
+end)
 
 local PRO_TOOLS = {
 	"ProGardeningKit",
