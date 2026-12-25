@@ -1395,7 +1395,7 @@ Julie.
   SUV's windscreen, which never took the paint, is dark glass.
 - **Not changed:** the shape, size, wheels, windows, collision boxes and measurements; the rear lamps, which are
   still a little rough close up.
-- **Triangles:** the SUV 11,564 and the sedan 11,192 (11,414 and 11,192 before).
+- **Triangles:** the SUV 11,234 and the sedan 10,862 (11,414 and 11,192 before).
 - **The headlights are now drawn on the front,** not separate pieces. Lights that switch on, if these cars are
   ever driven, need small pieces added over them.
 - **How:** `tools/vehicle-assets/car-fronts/make.ps1` (no Studio needed) writes `<Kind>Meshes.glb`,
