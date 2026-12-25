@@ -782,6 +782,8 @@ function CR.building()
 	local sh = WB.model(m, "Shop")
 	R(sh, "Floor", SI.x0, SI.z0, SI.x1, SI.z1, 0, SHOPY, SEALED)
 	for _, bx in BAYS do R(sh, "DoorSill", bx - DOOR_W / 2, SHOP.z0, bx + DOOR_W / 2, SI.z0, 0, SHOPY, SEALED) end
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(sh, V(BAYS[2], SHOPY, SHOP.z0 + 0.5), V(0, 0, -1), "Motor Row Collision & Recovery", "body shop door")
 	R(sh, "DoorSill", BOOTH_DOOR - DOOR_W / 2, SI.z1, BOOTH_DOOR + DOOR_W / 2, SHOP.z1, 0, SHOPY, SEALED)
 	for _, d in { { 305, 308.5 }, { 316.5, 320 } } do R(sh, "DoorSill", d[1], SI.z1, d[2], SHOP.z1, 0, SHOPY, SEALED) end
 	local sw = WB.model(sh, "Walls")

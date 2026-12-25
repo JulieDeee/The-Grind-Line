@@ -584,6 +584,8 @@ function CM.showroom()
 	glazing(gl, FW, -744.5, -740.5, 4.5, 10.5, 1)
 	glazing(gl, FN, 623.5, 629, 5.5, 10, 1)
 	glassDoors(gl, FS, ENTRY[1], ENTRY[2], ENTRY[3], ENTRY[4])
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(gl, V((ENTRY[1] + ENTRY[2]) / 2, FLOOR, SR.z1 - 0.5), V(0, 0, 1), "Westbridge Commercial Motors", "front doors")
 	door(gl, false, STAFFDOOR[1], STAFFDOOR[2], SR.x1 - 0.35, FLOOR, STAFFDOOR[3], DOORS, "StaffDoor")
 
 	-- the roof behind the fascia, the ceiling inside
