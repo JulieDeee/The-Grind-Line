@@ -590,10 +590,10 @@ Copper Spoon):
   nothing new blocks a stall door or the sink.
 
 **Car-Trunk Orders (Mr. Ortiz):**
-- Five orders: counter, car, counter, and so on. The box is in the player's hands only on the way
-  out.
-- **The card** names the order and the car's colour ("Order 2 of 5 · Load it into the blue
-  sedan"), and every colour can be told apart on both phones.
+- Eight boxes for five cars (three of the orders are two boxes): counter, car, counter, and so on.
+  The box is in the player's hands only on the way out.
+- **The card** names the box and the car's colour ("Box 2 of 8 · Load it into the blue sedan"),
+  and every colour can be told apart on both phones.
 - Each car can be reached from the walkway without standing in the Westbridge Loop.
 - **The cars** (Transportation & Logistics, main 0dfa031): today's sedan and SUV, not the new
   library ones (Julie's choice). The card's colours must match the cars.

@@ -1114,3 +1114,94 @@ These were Plays only: nothing was saved and nothing changed in Edit. The Edit d
 - 6.5: two clients and true frame rates.
 - Home on the Pro's small sideways phone: not by QA. Department 12 looked at it on 2026-12-23 (the plan fits at full width with the list below), without tapping every number.
 - A real phone (QA and Department 12), once this reaches Test.
+
+## 19. QA's one round for Levels 11 and 12 (Studio = main b4e3443): Level 11 PASS with two notes; Level 12 PASS but for one fix in Car-Trunk Orders
+
+Two Plays only: nothing saved, not reverted to the last save, nothing changed in Edit. The Edit digest was 211 / 13958 / 2562993583 before and after, no probe is left, the device emulator is stopped and the quality levels were only read (Level01, Level21, QualityLevel10). Before the Play: 535 tests pass, selene 0 errors, all 213 scripts in Studio equal main. Every Studio Play is a blank save, so probes set it up as a real player: every customer met, the Cruiser with its basket and panniers, the Pro tools bought with test cash (never Robux), a blocky body at the largest scales with seven stand-in accessories where a fit was checked. Checklist: QA_CHECKLISTS_LEVEL11_AND_PHONE sections 8 and 7. Two players at once is not covered (7.5).
+
+**The garden beds:** 252 realistic flowers and 0 blocks at 0, 5 and 16 s in both Plays (192 Maplewood and others, 60 at Willow Crescent), and still 252 / 0 after both yard jobs. PASS.
+
+### 19.1 Level 11 (section 8)
+
+- **The Commercial Pressure Washer:** PASS.
+  - At Level 10 the server refuses it ("Reach level 11"); at Level 11 it's bought for $1,200 with one Wallet row.
+  - Buying the Pro afterwards keeps the Commercial in use. The Standard, Pro and Commercial can each be chosen, and the choice holds over a respawn.
+  - Forecourt Pressure Wash pays $95 + $19, 80 XP with the Pro (21.9 s) and the Commercial (16.2 s).
+  - **Its picture on first showing:** in full colour (blue cart and surface cleaner) on the iPhone 7 sideways (Play 1) and the iPhone 17 Pro sideways (Play 2, a fresh Play: a ViewportFrame of 7 parts the moment the card came on screen). Upright on both phones: not reached.
+- **The six pay cuts:** PASS. Each card's pay is the config's, and each pays it with the 20% tip and a job row and a tip row in the Wallet: Sawyer's forecourt leaves $65 + $13 (65 XP), Produce Forecourt Wash $125 + $25 (100), Forecourt Pressure Wash $95 + $19 (80), Frontage Leaf Clearing $65 + $13 (65), the side strip's leaves $65 + $13 (65), Town Hall's forecourt leaves $30 + $6 (45).
+- **Produce Forecourt Wash's finish:** PASS. 0.0 s from the last mark to the reward (0.9 s with the Commercial): nonstop work doesn't wait for the lowered minimum, by design.
+- **Spa Windows, the portico wash and Town Hall Documents:** PASS. Spa Windows $220 + $44, 165 XP at 100% (162 s walked); the portico $155 + $31, 130 XP (both panes); Town Hall Documents $190 + $38, 160 XP, all four hand-overs (the Community Center's lobby twice, Town Hall's reception, the Academy's counter).
+- **The Dry Goods Run:** PASS. $315 + $63, 225 XP; the card reads "Step 1 of 5 · Deliver to Maple Market's counter", then "Full tip: 4:25 left" and later "Full tip missed · smaller tip: 1:53 left". **Note for Department 12:** the toast "Step outside to get your bike" sits over the card's title line.
+- **The Pro Litter Picker:** PASS. Bought for $700 (one Wallet row); in use on the five trash jobs and the two cleaning jobs (reach 3.2); Staging Sweep $220 + $44 and the cross-aisle sweep $280 + $56.
+- **The guide's dots:** PASS on nine Level 11 jobs. Only the ring, the pin and dots (no beam, no other part), the shown dots 3.0–3.9 apart and reaching the target. One 5.2 gap at Exterior Detail, at the step up to the car; the capture shows dots to the car.
+- **The moved furniture** (Residential bb985c5, the widest body):
+  - **Townhome 1's WC basin: marginal.** The body stops at lx 10.93–11.22 beside the toilet's front, its front about 1.2–1.5 studs from the basin's face (before the move it got no closer than 3.2). Placed in the lane, it stands 0.5 from the basin; walked, it gets only partly in. For Residential and Interior Design.
+  - **A2's wardrobe and the chest–bed gap:** PASS (in front of the wardrobe's right half, 0.95 from its face; past the chest to beside the bed, twice).
+- **The landing camera** (iPhone 7 sideways, default zoom): still one in-and-out jump each, against two before: Block A's storey-2 landing (biggest one-frame move 10.2) and house 1's half-landing (9.9). For Residential and Gameplay (a closer camera limit).
+
+**Level 11 passes.** The two notes (the WC basin and the landing camera) don't stop it.
+
+### 19.2 Level 12 (section 7)
+
+Every one of the eight rang from the server naming the work, was accepted, and was worked to the reward at 100%. Each paid the framework's price plus the 20% tip, with a job row and a tip row in the Wallet. Times are with QA's teleport helper, so they are not a player's times.
+
+| Job | Pay + tip, XP | The job's area held |
+|---|---|---|
+| Plant Sweep and Windows (Mrs. Chen) | $190 + $38, 150 | not read |
+| Hall Sweep and Windows (Ms. Vasquez) | $155 + $31, 130 | isFree false; her Linen Round and Linen Delivery true |
+| Warehouse Sweep and Windows (Ms. Parker) | $155 + $31, 130 | isFree false; her Event Setup and Tear-Down true |
+| Kitchen Sweep and Windows (Ms. Moretti) | $155 + $31, 130 | — |
+| Yard Care: 1 Willow Crescent (Mrs. Chen) | $190 + $38, 150 | — |
+| Yard Care: 2 Willow Crescent (Ms. Vasquez) | $155 + $31, 130 | — |
+| Truck Stop Cleaning (Mr. Dawson) | $190 + $38, 150 | isFree false; the forecourt, windows, lawn and parking jobs true |
+| Car-Trunk Orders (Mr. Ortiz) | $155 + $31, 130 | — |
+
+- **The four inside jobs:** PASS.
+  - Each Travel goes through its `WorkEntrance`: Star Laundry (-253.5, -477), Brightwater (-255, -603), Lakeside (-266, -729), The Copper Spoon (-504, -677).
+  - **Panes: 6, 5, 9 and 9**, exactly the plan's. Every pane was cleaned from the ground in front of it.
+  - **The sweep marks** (104, 89, 45 and 50) all lie on the floors and the painted aisles under the roof: none on a machine, table, cart or forklift, none outside.
+  - **The Copper Spoon's top row:** its 128 marks run y 2.8–12.5 and all were cleaned, so the tall window can be finished. The glass of the floor above (y 17.6 and the dormers) has no marks.
+  - **Free broom and Pro Push Broom:** both worked Brightwater's floor (18 s and 16 s with the helper, which doesn't show the saving).
+  - **Note for World:** walking Lakeside's windows, the character climbed onto the awning ledge over them (y 12.2). From there the marks are out of the pole's reach, so a player who gets up there must step down.
+  - Not checked: Brightwater's floor reaching the van door.
+- **The two yards:** PASS.
+  - "No gear" on the call; each step brings its tool.
+  - **Mowing marks: 286 at number 1 and 187 at number 2** (the plan said about 293 and 197). Every one is on the lawn (the `Lawn` part), none on a bed, the walk, the drive or the street.
+  - Weeds 10, leaves 12, plants 20 and water 20, all on the beds.
+  - **House 2's pine:** the lowest thing over any mowing mark is 6.0 studs above the grass, so the mower passes under it.
+  - **The Wide-Deck Mower and the Pro Gardening Kit:** the mowing step took 29 s and 19 s against 49 s and 32 s with the standard mower (with the helper).
+- **Truck Stop Cleaning:** PASS, with the camera note below.
+  - **The paper:** 12 pieces, 6 in the men's restroom and 6 in the women's, picked up with the trash bag and again with the Pro Litter Picker.
+  - **The scrub:** 84 marks on the fixtures (the toilets and sinks were not counted one by one).
+  - **The sweep:** 60 marks, 40 in the store and 20 in the lounge, with the broom and with the Pro Push Broom.
+  - **The signs:** the "Wet floor" sign is there only during the job and gone after, both times. There is no "Out of order" sign, stink cloud or plunger (they wait for Julie's yes).
+  - **The four paper holders** stand at (536.40, 2.8, -636.9), (541.82), (548.18) and (553.60).
+  - **The largest body in the stalls:** it walks into all four stalls with the door open, turns round and walks out. The doors close by themselves after about 10 s, even with someone inside. From inside, the door's Open prompt works once the camera faces the door. In the narrow stalls the camera sits in the head until the player turns it to the door. No door shuts a player in.
+- **Car-Trunk Orders: one fix needed.**
+  - **The card:** "Box 1 of 8 · Load it into the blue sedan", then "Box 2 of 8 · Pick it up at the order counter", and so on to Box 8. The cars come in a new order each run, and the card's car always matched the stop's car (0 mismatches over 16 stops).
+  - Eight boxes for five cars: two each for the green SUV, the black SUV and the blue sedan, and one each for the white and red sedans.
+  - **The cars:** the five stand at z -478.5 to -514.5 inside the lot (x -571.9 to -556.1), anchored, with all wheels on the ground (Lot at y 0.2). Each car's `LoadAt` and `TrunkAt` are at its trunk. The accessible stall at -469.5 is empty. The captures show the green, red and blue cars told apart; the white and black ones weren't captured.
+  - **FAIL: a box goes into the neighbouring car.** A car two stalls away doesn't take the box. But standing at the next car's loading spot (9.0 studs along the row), the box for the car beside it is taken, three times out of three. The reach for a drop is the step's 3.2 plus the server's slack of 6 (JobService `REACH_SLACK`), 9.2 in all, and the cars are 9 apart. **For Gameplay:** a smaller slack for the trunk orders, below 9 (for example 3.2 + 1.5), would make a wrong car refuse the box.
+  - Not counted as a delivery: its route isn't "Delivery". In the 70 calls of the check below, deliveries were 13 (19%, under the 1 in 3).
+  - The box fading at the back of the car: not watched.
+- **The phones** (iPhone 7 and iPhone 17 Pro, sideways and upright):
+  - **The Car-Trunk card,** "Box 2 of 8 · Load it into the red sedan", fits on all four (every line fits its box, 9 pt).
+  - **Note for Department 12:** upright, on both phones, the card lies over the cash and level pills at the top left. For testers, Drive test and Test saves cover its right side and Quit (players don't see those two buttons).
+  - **The incoming call** for Yard Care on the Pro sideways: Mrs. Chen's portrait, "$190", "150 XP · 90 s · No gear", nothing covered. The other seven call screens were not captured.
+  - **The job pictures:** the eight have no pictures of their own in the code; the Wallet draws each job's main skill's picture (Cleaning for the six cleaning jobs, Landscaping for the yards, Logistics for the trunk orders), and all three exist.
+- **The settled list in play (7.3):** PASS.
+  - **At Level 12, 70 rung calls:** none of Store and Lounge Sweep, West Lot Cleanup, the six deliveries or the ten retired halves. The live offers hold 64 jobs, as planned, the eight new ones among them.
+  - **Still on offer:** Mr. Hayes's Forecourt Leaf Clearing, Mr. Ortiz's Warehouse Front Windows and Mrs. Bennett's Forecourt Leaf Clearing rang. Mr. Hayes's Office Windows is on offer but didn't ring in the 70.
+  - **Maplewood's Levels 7 to 10:** pressure washing, fence painting, mowing and house cleaning all rang.
+  - **At Level 11, 80 rung calls:** Store and Lounge Sweep rang twice, and no Level 12 job rang. West Lot Cleanup is on offer (65 jobs) but didn't ring in the 80 (about a 1 in 65 chance a call).
+  - **West Lot Cleanup with the cars parked** (rung directly): 78 pieces, none under a car. Its guide leads to (-554.0, 0.8, -503.0). It pays $155 + $31 (Gameplay's price for 75 s; 115 XP in the config).
+- **An old save at Level 12 (7.4):** PASS, made as the plan says Studio allows.
+  - **How it was done:** API access is off, so the game's own load path can't be re-run without rejoining. A server probe rewrote the live save as the old one. It had XP 1,234 into Level 12, by-job tool choices in the old format (Pro Push Broom on one job and Standard Broom on the retired sweep, the picker, Commercial and Pro washers, Wide-Deck Mower and Pro kit), and Mr. Dawson's last job the retired Store and Lounge Sweep and Mr. Hayes's the moved Parcel Round. The probe then ran the load's own steps in its order (Migrations.run, then the inventory's load-time settle).
+  - **The level, XP and Wallet are exactly as written:** Level 12, 1,234 into it, the same cash and the same newest Wallet row. Version 6.
+  - **One setting per tool:** each tool slot holds the best tool chosen on any job (Pro Push Broom, Pro Litter Picker, Commercial washer, Wide-Deck Mower, Pro kit). No by-job choice is left. A Truck Stop Cleaning afterwards used them and paid $190 + $38.
+  - **The old jobs in the history** stay as written. Both job ids are still in the config, so the phone has a name for each.
+  - **The retired and moved runs:** a run in progress isn't kept in the save (JobService writes nothing of a run to it; a run ends with the visit), so there is none to restore.
+  - **For this player:** the eight new jobs are on offer and none of the stopped ones.
+  - **The attributes:** about 257 bytes, the longest string 8 characters. No new warning in the log (only the usual Studio DataStore refusals and an avatar's joint note).
+
+**Level 12 passes but for one fix:** Car-Trunk Orders lets the neighbouring car take a box, 9.0 studs against a reach of 9.2 (for Gameplay). Not reached in this round: the washer's picture upright on both phones, seven of the eight call screens, the box fading at the trunk, and Brightwater's floor at the van door.
