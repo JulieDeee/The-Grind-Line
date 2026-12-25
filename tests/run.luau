@@ -16999,11 +16999,25 @@ test("job card: clear of the cash and level pills on every screen, with the mess
 	eq(tester:find("toggle.Size = UDim2.fromOffset(110, 26)", 1, true) ~= nil, true, "and 26 tall")
 end)
 
-test("shopping: the squeegee kits fit Inventory's small square, and nothing else moves", function()
+test("shopping: the wide kits fit Inventory's small square, and nothing else moves", function()
 	local shop = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
-	eq(shop:find("local SQUARE_NEAR = { Squeegee = 1.05 }\n", 1, true) ~= nil, true, "only the squeegee's")
+	eq(
+		shop:find("local SQUARE_NEAR = { Squeegee = 1.05, SqueegeeWide = 1.05, WashPad = 1.05 }\n", 1, true) ~= nil,
+		true,
+		"only the squeegees' and Level 13's two"
+	)
 	eq(shop:find("if lead and size.X.Scale == 0 then\n\t\t\t\tnear = SQUARE_NEAR[lead.base] or near", 1, true) ~= nil, true, "only in a square")
 	local looks = require("@lune/fs").readFile("src/shared/Config/Hartwell.luau")
+	-- (Level 13) every tool of the two $800 kits has its own view, and the first one sets the distance
+	for id, lead in { CommercialWindowKit = "SqueegeeWide", CommercialCarWashKit = "WashPad" } do
+		for n, name in (Items.get(id) :: any).preview do
+			local base = looks:match(`{name} = \{ base = "(%w+)"`)
+			eq(base ~= nil and shop:find(`\t{base} = Vector3.new(`, 1, true) ~= nil, true, `{name}: its own view`)
+			if n == 1 then
+				eq(base, lead, `{id}: its first tool`)
+			end
+		end
+	end
 	for id, lead in { StandardWindowTools = "SqueegeeStd", ProSqueegee = "SqueegeePro" } do
 		eq((Items.get(id) :: any).preview[1], lead, `{id}: the squeegee leads its picture`)
 		eq(looks:find(`{lead} = \{ base = "Squeegee"`, 1, true) ~= nil, true, `{lead}: a squeegee`)
