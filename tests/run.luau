@@ -2494,12 +2494,14 @@ test("Level 12's yard jobs: the customer's home, its own lawn, then its front be
 end)
 test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store and lounge floor", function()
 	local job = Jobs.TruckStopCleaning
-	eq(#job.steps, 3, "three steps")
-	local paper, scrub, sweep = job.steps[1], job.steps[2], job.steps[3]
+	eq(#job.steps, 4, "four steps")
+	local paper, scrub, wipe, sweep = job.steps[1], job.steps[2], job.steps[3], job.steps[4]
 	eq(paper.kind == "Trash" and paper.litter, "ToiletPaper", "1: toilet paper")
 	eq(paper.threshold, 1, "every piece goes in the bag")
 	eq(scrub.kind == "Scrub" and scrub.surface, "Fixture", "2: the toilets and sinks")
-	eq(sweep.kind == "Dust" and sweep.from == nil, true, "3: the store and the lounge, its own floor")
+	eq(wipe.kind == "Wipe" and wipe.surface, "Fixture", "3: the store's counters")
+	eq(wipe.from, "TravelCenterCounters", "in the store")
+	eq(sweep.kind == "Dust" and sweep.from == nil, true, "4: the store and the lounge, its own floor")
 	eq(paper.from == "TruckStopRestrooms" and scrub.from == paper.from, true, "both at the restrooms")
 	eq(STEP_PLACE.TruckStopRestrooms, "TruckStopCleaning", "only this job's")
 	local store, today = Floors.BY_JOB.TruckStopCleaning, Floors.BY_JOB.TravelCenterShopSweep
@@ -2517,8 +2519,25 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 	local builder = fs.readFile("tools/westbridge-build/TravelCenter.luau")
 	eq(table.concat(rooms.fixtures.under, "."), "Westbridge.MotorRow.TravelCenter.Interior.Washrooms", "where they are")
 	for name in rooms.fixtures.names do
-		eq(builder:find(`EK.prop(rm, "{name}"`, 1, true) ~= nil, true, `{name}: in the restrooms`)
+		local prop, part = `EK.prop(rm, "{name}"`, `U(rm, "{name}"`
+		eq((builder:find(prop, 1, true) or builder:find(part, 1, true)) ~= nil, true, `{name}: in the restrooms`)
 	end
+	-- (2026-12-25) the store's two counters, wiped from the customers' side of each
+	local shop = Floors.BY_JOB.TravelCenterCounters
+	eq(shop.ground, today.ground, "the store's own floor, one lock")
+	eq(shop.rooms, nil, "no doors to hold")
+	eq(table.concat(shop.fixtures.under, "."), "Westbridge.MotorRow.TravelCenter.Interior.Shop", "in the shop")
+	for name in shop.fixtures.rooms do
+		eq(builder:find(`WB.model(sh, "{name}")`, 1, true) ~= nil, true, `{name}: there`)
+	end
+	eq(shop.fixtures.names.Counter.clear, true, "nothing to wipe under a machine")
+	eq(#shop.areas, 2, "a place to stand at each")
+	for i, a in shop.areas do
+		-- open floor: wide enough for anyone, and their counter within the cloth's reach
+		eq(a.z1 - a.z0 >= 3 and a.x1 - a.x0 >= 11, true, `counter {i}: room to stand`)
+	end
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find("if not (fixture.look.clear and taken(x, z)) then", 1, true) ~= nil, true, "clear tops only")
 	-- only the two restrooms': the shower rooms behind them have a toilet and a sink each
 	local counted = 0
 	for name in rooms.fixtures.rooms do
@@ -2635,12 +2654,22 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	-- player doesn't jump onto a toilet
 	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
 	eq(wc:find("and (fixtures == nil or inSight(w, root.Position, spot, fixtures))", 1, true) ~= nil, true, "in sight")
+	eq(wc:find("while hit and hit.Instance:IsA(\"BasePart\") and hit.Instance.Transparency >= 1 do", 1, true) ~= nil, true, "past what nobody sees")
 	local ds = fs.readFile("src/server/Services/DoorService.luau")
-	eq(ds:find("if quiet then\n\t\t\tprompt.Enabled = false", 1, true) ~= nil, true, "no prompt while it's held")
+	local quiet = "if quiet then\n\t\t\tprompt.Enabled = false\n\t\t\tslab.CanCollide = false"
+	eq(ds:find(quiet, 1, true) ~= nil, true, "no prompt while it's held, and nobody's stopped by it")
 	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
+	eq(ds:find("\n\t\t\tslab.CanCollide = solid\n", 1, true) ~= nil, true, "and solid again")
 	local cz = fs.readFile("src/client/Controllers/CameraZoneController.luau")
-	eq(select(2, cz:gsub("autoJump%(false%)", "")), 1, "none inside")
-	eq(select(2, cz:gsub("autoJump%(true%)", "")), 2, "as before on every way out")
+	eq(select(2, cz:gsub("getsUp%(false, zone%)", "")), 1, "none inside")
+	eq(select(2, cz:gsub("getsUp%(true%)", "")), 2, "as before on every way out")
+	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
+	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
+	eq(cz:find('zone == nil or zone:GetAttribute("NoClimbing") ~= true', 1, true) ~= nil, true, "climbing")
+	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
+	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
+		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
+	end
 end)
 test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at a time", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
@@ -18980,7 +19009,7 @@ local THIRTEEN = {
 		npc = "Dawson",
 		family = "Restrooms",
 		older = { "TruckStopCleaning", "TravelCenterWindows" },
-		round = { "TruckStopRestrooms", "TravelCenterWindows" },
+		round = { "TruckStopRestrooms", "TravelCenterCounters", "TravelCenterWindows" },
 	},
 	SpaInside = {
 		npc = "Delgado",

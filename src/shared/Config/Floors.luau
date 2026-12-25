@@ -253,6 +253,7 @@ Floors.BY_JOB = {
 	-- pay. The store's two counters, from the customers' side: their tops, where no machine stands or is
 	-- in the way (`clear`), and a hand's breadth of their fronts. The areas are where a player stands.
 	TravelCenterCounters = {
+		ground = "Westbridge Travel Center store", -- (it's on the store's own floor)
 		y = 0.8,
 		areas = {
 			{ x0 = 524, x1 = 535.5, z0 = -626.3, z1 = -623 }, -- the coffee bar's
