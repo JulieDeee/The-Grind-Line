@@ -856,9 +856,10 @@ function SPA.building()
 	-- the reception's glazed corner: its door (glass, onto the landing), the windows
 	R(b, "Threshold", ST.x0, ENTRY[1], ST.x0 + 0.6, ENTRY[2], 0, FLOOR, KERB)
 	door(b, false, ENTRY[1], ENTRY[2], ST.x0 + 0.3, FLOOR, 8.8, DOORGLASS, "EntranceDoor")
-	-- Wave A (Level 11): the detailing building sweep's entrance, the reception's door, facing out
-	-- west onto the landing (the WorkEntrance tag Gameplay's route guide leads to; nothing visible)
-	WB.workEntrance(b, V(ST.x0 + 0.3, FLOOR, (ENTRY[1] + ENTRY[2]) / 2), V(-1, 0, 0), "Precision Auto Spa", "reception door")
+	-- Wave A (Level 11); moved for Level 13 (Gameplay, 2026-12-25): the detailing building's way in is
+	-- the staff door on the east face, onto the service walk, since the SUV in bay 1 fills the door from
+	-- reception into the bays (the WorkEntrance tag Gameplay's route guide leads to; nothing visible)
+	WB.workEntrance(b, V(ST.x1 - 0.3, FLOOR, (-532.4 + -529.0) / 2), V(1, 0, 0), "Precision Auto Spa", "staff door")
 	R(b, "DoorFrame", ST.x0 - 0.05, ENTRY[1], ST.x0 + 0.65, ENTRY[1] + 0.15, FLOOR, 8.8, ALU)
 	R(b, "DoorFrame", ST.x0 - 0.05, ENTRY[2] - 0.15, ST.x0 + 0.65, ENTRY[2], FLOOR, 8.8, ALU)
 	R(b, "DoorFrame", ST.x0 - 0.05, ENTRY[1], ST.x0 + 0.65, ENTRY[2], 8.65, 8.8, ALU)
