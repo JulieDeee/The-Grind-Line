@@ -1203,6 +1203,7 @@ local function restroom(wr, i)
 		p.CanQuery, p.CanTouch = false, false
 		if p.Name == "CameraZone" then
 			p:SetAttribute("MaxZoom", 5)
+			p:SetAttribute("NoClimbing", true) -- (nobody walks up onto the toilet or the sink)
 			p:AddTag("CameraZone")
 		end
 	end
