@@ -13,15 +13,35 @@ export type Point = { x: number, y: number, z: number }
 export type Tape = { a: Point, b: Point }
 export type Side = "N" | "S" | "E" | "W" -- N: -Z, S: +Z, E: +X, W: -X
 export type Sign = { at: Point, facing: { x: number, z: number } }
+-- (2026-12-25, Junction's office windows) How far in the markers stand on one side, where it isn't
+-- the area's usual distance; `wall`: the side against a building, with no tape and no dots (the
+-- strips beside it end at the wall).
+export type Edges = { N: number?, S: number?, E: number?, W: number?, wall: Side? }
 
 WorkZone.SPACING = 8 -- the most studs between two cones
 WorkZone.DOT_SPACING = 2.5 -- the most studs between two of the yellow dots
+WorkZone.WALL_IN = 0.8 -- a strip's last cone stands this far from the wall
+
+-- How far in each side's markers stand: `by`, or the area's own for that side.
+local function sideIn(by: number, edges: Edges?, side: Side): number
+	if not edges then
+		return by
+	elseif edges.wall == side then
+		return WorkZone.WALL_IN
+	end
+	return (edges :: any)[side] or by
+end
 
 -- The rectangle `by` inside the box (a narrow box keeps at least a stud across).
-function WorkZone.inset(b: Box, by: number): Box
-	local ix = math.max(0, math.min(by, (b.x1 - b.x0) / 2 - 0.5))
-	local iz = math.max(0, math.min(by, (b.z1 - b.z0) / 2 - 0.5))
-	return { x0 = b.x0 + ix, x1 = b.x1 - ix, z0 = b.z0 + iz, z1 = b.z1 - iz, y = b.y }
+function WorkZone.inset(b: Box, by: number, edges: Edges?): Box
+	local halfX, halfZ = (b.x1 - b.x0) / 2 - 0.5, (b.z1 - b.z0) / 2 - 0.5
+	return {
+		x0 = b.x0 + math.max(0, math.min(sideIn(by, edges, "W"), halfX)),
+		x1 = b.x1 - math.max(0, math.min(sideIn(by, edges, "E"), halfX)),
+		z0 = b.z0 + math.max(0, math.min(sideIn(by, edges, "N"), halfZ)),
+		z1 = b.z1 - math.max(0, math.min(sideIn(by, edges, "S"), halfZ)),
+		y = b.y,
+	}
 end
 
 local function within(b: Box, x: number, z: number): boolean
@@ -52,16 +72,15 @@ end
 
 -- Each box's tape line: `by` inside its edge, except a side another box carries on from (the tape
 -- runs on to meet that box's).
-local function tapeLines(boxes: { Box }, by: number): { Box }
+local function tapeLines(boxes: { Box }, by: number, edges: Edges?): { Box }
 	local lines = {}
 	for i, box in boxes do
-		local ix = math.max(0, math.min(by, (box.x1 - box.x0) / 2 - 0.5))
-		local iz = math.max(0, math.min(by, (box.z1 - box.z0) / 2 - 0.5))
+		local r = WorkZone.inset(box, by, edges)
 		lines[i] = {
-			x0 = box.x0 + (if joined(boxes, i, -1, 0) then 0 else ix),
-			x1 = box.x1 - (if joined(boxes, i, 1, 0) then 0 else ix),
-			z0 = box.z0 + (if joined(boxes, i, 0, -1) then 0 else iz),
-			z1 = box.z1 - (if joined(boxes, i, 0, 1) then 0 else iz),
+			x0 = if joined(boxes, i, -1, 0) then box.x0 else r.x0,
+			x1 = if joined(boxes, i, 1, 0) then box.x1 else r.x1,
+			z0 = if joined(boxes, i, 0, -1) then box.z0 else r.z0,
+			z1 = if joined(boxes, i, 0, 1) then box.z1 else r.z1,
 			y = box.y,
 		}
 	end
@@ -71,9 +90,15 @@ end
 -- The cones and the tape round the area, `by` inside its outer edge, at most `spacing` apart.
 -- Where two of its boxes meet, the tape goes straight on along the outside and none crosses
 -- between them; a cone stands at each strip's ends.
-function WorkZone.layout(boxes: { Box }, by: number, spacing: number?): ({ Point }, { Tape })
+function WorkZone.layout(
+	boxes: { Box },
+	by: number,
+	spacing: number?,
+	edges: Edges?
+): ({ Point }, { Tape })
 	local step = spacing or WorkZone.SPACING
-	local lines = tapeLines(boxes, by)
+	local wall = edges and edges.wall
+	local lines = tapeLines(boxes, by, edges)
 	local cones: { Point } = {}
 	local tape: { Tape } = {}
 	local seen: { [string]: boolean } = {}
@@ -97,12 +122,15 @@ function WorkZone.layout(boxes: { Box }, by: number, spacing: number?): ({ Point
 		local y = r.y
 		-- each side: where it runs from and to, along x (north, south) or z (east, west)
 		local sides = {
-			{ along = "x", at = r.z0, from = r.x0, to = r.x1, nx = 0, nz = -1 }, -- north
-			{ along = "z", at = r.x1, from = r.z0, to = r.z1, nx = 1, nz = 0 }, -- east
-			{ along = "x", at = r.z1, from = r.x1, to = r.x0, nx = 0, nz = 1 }, -- south
-			{ along = "z", at = r.x0, from = r.z1, to = r.z0, nx = -1, nz = 0 }, -- west
+			{ along = "x", at = r.z0, from = r.x0, to = r.x1, nx = 0, nz = -1, side = "N" },
+			{ along = "z", at = r.x1, from = r.z0, to = r.z1, nx = 1, nz = 0, side = "E" },
+			{ along = "x", at = r.z1, from = r.x1, to = r.x0, nx = 0, nz = 1, side = "S" },
+			{ along = "z", at = r.x0, from = r.z1, to = r.z0, nx = -1, nz = 0, side = "W" },
 		}
 		for _, side in sides do
+			if side.side == wall then
+				continue
+			end
 			-- cut where another box's tape line starts or ends along it, so no strip runs half
 			-- along the outside and half into the work
 			local lo, hi = math.min(side.from, side.to), math.max(side.from, side.to)
@@ -169,13 +197,13 @@ local FACING = {
 -- The sign: on the tape line of the first box's `side`, facing out that way (where the vehicles
 -- come from). In the middle of that side, or at `along` on it (its x for N and S, its z for E and W),
 -- kept on the tape line.
-function WorkZone.sign(boxes: { Box }, by: number, side: Side?, along: number?): Sign?
+function WorkZone.sign(boxes: { Box }, by: number, side: Side?, along: number?, edges: Edges?): Sign?
 	local box = boxes[1]
 	if not box then
 		return nil
 	end
 	local s: Side = side or "S"
-	local r = WorkZone.inset(box, by)
+	local r = WorkZone.inset(box, by, edges)
 	local mx, mz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
 	if along then
 		if s == "N" or s == "S" then

@@ -19472,6 +19472,9 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		if job.steps[1].surface == "Painted" then
 			continue -- (Level 13) the painted parking spaces: their own test
 		end
+		if jobId == "JunctionOfficeWindows" then
+			continue -- (2026-12-25) glass, not ground: its own test
+		end
 		n += 1
 		eq(job.unlockLevel == 11 and job.pending == nil, true, `{jobId}: Level 11, measured and offered`)
 		local s = job.estimatedSeconds
@@ -19564,6 +19567,69 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 	local more = (rear.moreSigns :: any)[1]
 	local seen = WorkZone.sign(rear.boxes, WorkArea.MARKERS_IN, more.side, more.along) :: any
 	eq(`{seen.at.x} {seen.at.z} {seen.facing.z}`, "-216.5 -863 1", "the rear lane's sign to the courier lane")
+end)
+
+-- (Julie, 2026-12-25: "should actually include all the windows around the left side too")
+test("Junction's office windows: a strip of the courier lane, and the lane stays open past it", function()
+	local area = WorkBarriers.forJob("JunctionOfficeWindows") :: any
+	local b = area.boxes[1]
+	eq(#area.boxes == 1 and WorkArea.boxOk(b) and b.y == 0.2, true, "one sound box, at the lane's height")
+	-- the lane is x -226 to -207; the game's van is 8.7 wide, the pickup 6.8
+	eq(b.x0, -226, "from the glass")
+	eq(-207 - b.x1 >= 8.7 + 0.5, true, "a van passes")
+	eq(-207 - b.x1 >= Vehicles.DRIVEN.WorkPickup.sides * 2 + 2, true, "and the pickup, easily")
+	eq(b.z1 <= -791 - 3, true, "off the walk")
+	eq(area.behind == nil and area.refuses == nil, true, "nothing is cut off, so nothing is refused")
+	-- driving or riding past in the open side never touches it; into it, they're stopped
+	local function thing(x: number, z: number, w: number, d: number): any
+		local corners = {}
+		for _, sx in { -0.5, 0.5 } do
+			for _, y in { 0.7, 5 } do
+				for _, sz in { -0.5, 0.5 } do
+					table.insert(corners, { x = x + w * sx, y = y, z = z + d * sz })
+				end
+			end
+		end
+		return { corners = corners, axes = { { x = 1, z = 0 }, { x = 0, z = 1 } } }
+	end
+	for z = -870, -790, 2 do
+		eq(WorkArea.over(b, thing(-211.75, z, 8.7, 20), 0), false, `a van up the lane, at z {z}`)
+	end
+	eq(WorkArea.over(b, thing(-219, -811, 2, 1), 0), true, "a bike at the pickup window")
+	eq(WorkArea.passes(area.boxes, { thing(-219, -811, 2, 1) }, false, true), true, "there as it closes: let out")
+	eq(WorkArea.passes(area.boxes, { thing(-215, -811, 2, 1) }, true, false), false, "and once out, stopped again")
+	-- the tape: outside where the cleaner stands (2.5 to 5 out from the glass) and Junction's two parked
+	-- cargo bikes (to x -218.15), inside the barrier, none along the glass
+	local cones, tape = WorkZone.layout(area.boxes, WorkArea.MARKERS_IN, nil, area.edges)
+	for _, t in tape do
+		eq(t.a.x < -225 and t.b.x < -225, false, "no tape along the glass")
+		for _, p in { t.a, t.b } do
+			eq(WorkArea.contains(area.boxes, p.x, 0.2, p.z, 0), true, "the tape is inside the barrier")
+		end
+	end
+	local east, north, south = -math.huge, math.huge, -math.huge
+	for _, c in cones do
+		east, north, south = math.max(east, c.x), math.min(north, c.z), math.max(south, c.z)
+	end
+	eq(east > -218.15 and east < b.x1, true, "past the cargo bikes")
+	eq(north < -822 and south > -800, true, "past the glass at both ends")
+	local ends = 0
+	for _, c in cones do
+		ends += if c.x < -225 then 1 else 0
+	end
+	eq(ends, 2, "a cone at the wall at each end")
+	local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, area.sign, nil, area.edges) :: any
+	eq(sign.facing.z == 1 and sign.at.z == south, true, "the sign faces Commerce Way")
+	-- Level 13's job shuts it for its windows step only, by the older job's id
+	local found = false
+	for _, step in Jobs.JunctionInside.steps do
+		found = found or step.from == "JunctionOfficeWindows"
+	end
+	eq(found, true, "JunctionInside's windows step")
+	-- without its own edges an area is marked as it always was
+	local plain = WorkZone.layout(area.boxes, 3)
+	local same = WorkZone.layout(area.boxes, 3, nil, {})
+	eq(#plain, #same, "no edges: the same")
 end)
 
 test("Closed work areas: every job's boxes sound, and its area opens on every end", function()
