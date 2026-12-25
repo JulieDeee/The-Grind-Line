@@ -21,6 +21,7 @@ local CameraZoneController = {}
 
 local CHECK = 0.1 -- seconds between checks of where the player is
 local SETTLE = 0.6 -- seconds the camera takes to get where the player's zoom sends it
+local FOLLOWS = 10 -- studs: looking at a spot nearer the player than this, it's following them
 
 local player = Players.LocalPlayer
 
@@ -132,7 +133,9 @@ local function check()
 		zoomedIn()
 		return
 	end
-	if moving then
+	if (camera.Focus.Position - root.Position).Magnitude > FOLLOWS then
+		zoomedIn() -- (not with them yet: just joined, or just moved)
+	elseif moving then
 		table.clear(recent) -- (on its way in or out: this script's doing)
 	elseif settled == nil then
 		chosen = CameraZones.chosen(chosen, CameraZones.steady(recent, seen(camera)), false)
