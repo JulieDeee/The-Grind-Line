@@ -1048,6 +1048,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SawyerApronWash", -- (the last 14 of Level 11)
 			"SawyerInside", -- (Level 13)
 			"SawyerGrounds",
+			"SawyerParkingPainting",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1091,6 +1092,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			SawyerGrounds = {
 				"The forecourt's buried in leaves, and the car park is caked in mud.",
+			},
+			SawyerParkingPainting = {
+				"Our two accessible spaces have worn down to bare grey. They need fresh blue, white symbols and the stripes beside them.",
 			},
 		},
 	},
@@ -1778,7 +1782,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "T&L Academy, Commerce Park",
 		personality = "Facilities manager at the Transportation & Logistics Academy; a former long-haul driver and driving instructor, safety first, encouraging and organized.",
-		jobs = { "AcademyInside" },
+		jobs = { "AcademyInside", "AcademyParkingPainting" },
 		levelRequired = 13,
 		starsRequired = 0,
 		lines = {
@@ -1798,6 +1802,9 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			AcademyInside = {
 				"New drivers start today. The ground floor needs sweeping, the front windows need washing, and there's litter in the visitors' stalls.",
+			},
+			AcademyParkingPainting = {
+				"The two accessible spaces by our entrance have worn grey. They need fresh blue, white symbols and the stripes between them.",
 			},
 		},
 	},
