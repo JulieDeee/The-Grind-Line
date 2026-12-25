@@ -61,10 +61,18 @@ local function clearBehind(camera: Camera): boolean
 	return Workspace:Raycast(from, away + away.Unit * BEHIND, params) == nil
 end
 
--- In: the farthest zoom comes down from where the camera is to the zone's.
-local function enter(zone: BasePart, camera: Camera)
+local function limitOf(zone: BasePart): number
+	return tonumber(zone:GetAttribute("MaxZoom")) or CameraZones.MAX_ZOOM
+end
+
+-- In: the farthest zoom comes down from where the camera is to the zone's. `from`: the zone just
+-- left for this one, if they touch (a stair and its landing): with the same limit nothing changes.
+local function enter(zone: BasePart, camera: Camera, from: BasePart?)
+	local limit = limitOf(zone)
+	if from and limitOf(from) == limit then
+		return
+	end
 	release()
-	local limit = tonumber(zone:GetAttribute("MaxZoom")) or CameraZones.MAX_ZOOM
 	local at = math.min(math.max(seen(camera), limit), widest)
 	if chosen <= limit then
 		player.CameraMaxZoomDistance = limit
@@ -137,10 +145,9 @@ local function check()
 			if from == nil and chosen == 0 then
 				chosen = seen(camera)
 			end
-			enter(zone, camera)
+			enter(zone, camera, from)
 		elseif not moving then
-			local limit = tonumber(zone:GetAttribute("MaxZoom")) or CameraZones.MAX_ZOOM
-			chosen = CameraZones.chosenInside(chosen, seen(camera), clearBehind(camera), limit)
+			chosen = CameraZones.chosenInside(chosen, seen(camera), clearBehind(camera), limitOf(zone))
 		end
 	elseif current then
 		current = nil
