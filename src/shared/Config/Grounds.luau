@@ -322,7 +322,7 @@ Grounds.BY_JOB = {
 	EventLawnPathWest = {
 		{
 			name = "Westbridge Commons gravel path, southwest",
-			coverage = 0.6,
+			coverage = 0.9,
 			minSeconds = 5,
 			areas = {
 				{ x0 = 38, x1 = 42, z0 = -660, z1 = -526, y = 0.2 },
@@ -333,7 +333,7 @@ Grounds.BY_JOB = {
 	EventLawnPathEast = {
 		{
 			name = "Westbridge Commons gravel path, southeast",
-			coverage = 0.6,
+			coverage = 0.9,
 			minSeconds = 5,
 			areas = {
 				{ x0 = 178, x1 = 182, z0 = -660, z1 = -526, y = 0.2 },
