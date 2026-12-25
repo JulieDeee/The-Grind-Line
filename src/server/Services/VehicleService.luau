@@ -959,7 +959,7 @@ function VehicleService.Start()
 	-- bike is out, and says which packages are on it.
 	JobService.setVehicleCheck(function(player: Player)
 		local s = states[player]
-		return s ~= nil and s.riding, s ~= nil and s.model ~= nil
+		return s ~= nil and s.riding, s ~= nil and s.model ~= nil, if s then s.vehicleId else nil
 	end)
 	-- (closed work areas) every rider: their own body is what the barrier stops
 	WorkBarrierService.addSource(function()

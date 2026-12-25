@@ -13063,6 +13063,15 @@ test("cargo: a new bicycle gets the baskets its owner already has (2026-12-25)",
 	end
 end)
 
+test("cargo: packages go on the bicycle being ridden, as many as that one holds (2026-12-25)", function()
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(js:find("bestCapacity", 1, true), nil, "never the best of the bicycles owned")
+	local _, uses = js:gsub("CargoService%.capacity%(player, vehicleId%)", "")
+	eq(uses, 2, "a route's packages, and a single delivery's bag")
+	local vs = require("@lune/fs").readFile("src/server/Services/VehicleService.luau")
+	eq(vs:find("if s then s.vehicleId else nil", 1, true) ~= nil, true, "which one is out comes from VehicleService")
+end)
+
 test("cargo props (Milestone 7A.2): the basket and panniers are realistic props sent to clients", function()
 	local props = fs.readFile("src/shared/Config/Props.luau")
 	for _, a in CargoConfig.ACCESSORIES do

@@ -279,9 +279,10 @@ local completedCallbacks: { (player: Player, info: CompletedInfo) -> () } = {}
 -- name (Config/Props) per loaded package, in stop order (VehicleService draws them).
 local loadCallbacks: { (player: Player, props: { string }) -> () } = {}
 -- (Milestone 7A) Whether the player is riding, and whether their vehicle is out (VehicleService
--- sets it: it requires this service, so this one can't require it).
-local vehicleCheck: (player: Player) -> (boolean, boolean) = function(_player: Player)
-	return false, false
+-- sets it: it requires this service, so this one can't require it). (2026-12-25) And which vehicle
+-- it is: an owner of two bicycles can have the baskets on only one of them.
+local vehicleCheck: (player: Player) -> (boolean, boolean, string?) = function(_player: Player)
+	return false, false, nil
 end
 -- (Milestone 7A) A route's timing (Util/DeliveryRoute.targetSeconds).
 local ROUTE_TIMING: DeliveryRoute.Timing = {
@@ -3722,14 +3723,15 @@ local function moveLoad(player: Player, job: Job)
 	if not parcels or not parcelAt or job.phase ~= "Working" then
 		return
 	end
-	local riding, out = vehicleCheck(player)
+	local riding, out, vehicleId = vehicleCheck(player)
 	local function move(parcel: Parcel, to: DeliveryRoute.State)
 		if DeliveryRoute.canMove(parcel.state, to) then
 			parcel.state = to
 		end
 	end
 	if riding then
-		local room = CargoService.bestCapacity(player)
+		-- what the bicycle being ridden holds; the rest stays in hands
+		local room = if vehicleId then CargoService.capacity(player, vehicleId) else 0
 		for _, parcel in parcels do
 			if parcel.state == "Loaded" then
 				room -= 1
@@ -4524,8 +4526,8 @@ local function moveBag(player: Player, job: Job)
 		return
 	end
 	local tool = if stepDef then stepDef.tool else Jobs[job.jobId].steps[1].tool
-	local riding = vehicleCheck(player)
-	if riding and CargoService.bestCapacity(player) > 0 then
+	local riding, _, vehicleId = vehicleCheck(player)
+	if riding and vehicleId and CargoService.capacity(player, vehicleId) > 0 then
 		if job.holding ~= false then
 			EquipmentService.take(player)
 			job.holding = false
@@ -4554,7 +4556,7 @@ function JobService.rideChanged(player: Player)
 	end
 end
 
-function JobService.setVehicleCheck(fn: (player: Player) -> (boolean, boolean))
+function JobService.setVehicleCheck(fn: (player: Player) -> (boolean, boolean, string?))
 	vehicleCheck = fn
 end
 
