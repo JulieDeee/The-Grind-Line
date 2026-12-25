@@ -17557,6 +17557,724 @@ test("job card: clear of the cash and level pills on every screen, with the mess
 	eq(tester:find("toggle.Size = UDim2.fromOffset(110, 26)", 1, true) ~= nil, true, "and 26 tall")
 end)
 
+-- (Julie, 2026-12-25: "it blocks your view on the phone when doing your job, riding your bike its
+-- annoying"; the slim bar: "Yes, build it") ------------------------------------------------------------
+do
+	local HudLayout = require("../src/shared/Util/HudLayout")
+	local JobBar = require("../src/shared/Util/JobBar")
+	local JobCard = require("../src/shared/Util/JobCard")
+	-- Builder Sans's own letter widths, " " to "~", in thousandths of the text's size (read from Roblox's
+	-- BuilderSans-Bold.otf and BuilderSans-ExtraBold.otf), and HudController's twentieth to spare
+	-- stylua: ignore
+	local WIDTHS = {
+		Bold = "198 221 363 544 460 710 559 213 290 290 342 411 210 278 210 337 513 323 464 466 486 467 488 419 502 488 232 232 411 411 411 429 729 559 504 537 557 457 456 550 571 222 401 515 449 710 571 591 498 591 509 456 441 548 568 762 522 510 444 299 337 299 378 335 219 449 487 423 487 450 321 489 477 206 202 421 206 698 477 468 487 487 329 383 320 469 456 640 425 456 369 379 233 379 476",
+		Heavy = "198 243 410 564 487 737 569 239 310 310 348 417 225 291 225 355 524 346 477 471 512 484 498 433 517 498 248 248 417 417 417 443 737 571 523 540 560 474 472 557 582 235 427 511 464 726 582 587 510 587 510 473 465 560 571 783 536 535 465 314 355 314 391 344 251 463 502 430 508 461 344 502 492 225 225 453 225 713 492 477 502 502 346 405 335 484 478 679 446 485 393 389 241 389 496",
+	}
+	local letters = {}
+	for font, row in WIDTHS do
+		letters[font] = string.split(row, " ")
+		eq(#letters[font], 95, font)
+	end
+	local function measure(text: string, size: number, heavy: boolean): number
+		local wide = 0
+		for _, code in utf8.codes(text) do
+			local letter = letters[if heavy then "Heavy" else "Bold"][code - 31]
+			wide += if letter then tonumber(letter) :: number else 700
+		end
+		return math.ceil(wide / 1000 * size * 1.05)
+	end
+	local function lay(words)
+		return JobBar.lay(words, measure, HudLayout.BAR_WIDEST)
+	end
+	local function work(o)
+		local w = { label = "Sweep the store", kind = "Trash", cleared = 64, needed = 100 }
+		for key, value in o do
+			(w :: any)[key] = value
+		end
+		return JobBar.work(w :: any)
+	end
+
+	test("job bar: what it says riding, working, ready to move on and on a delivery", function()
+		local ride = JobBar.travel("Junction Freight & Parcel")
+		eq(ride.pin, true, "riding: a pin")
+		eq(ride.forms[1], "Junction Freight & Parcel", "and the place")
+		eq(ride.count == nil and ride.line == nil and ride.button == nil, true, "nothing else")
+
+		local sweep = work({})
+		eq(sweep.forms[1], "Sweep the store", "working: the step")
+		eq(sweep.count, "64%", "and its percent")
+		eq(sweep.line, 0.64, "and the line")
+		eq(sweep.button, nil, "no button before the minimum")
+		eq(work({ cleared = 87, moveOn = "Next step  ›" }).button, "Next step", "85%: next step")
+		eq(work({ cleared = 87, moveOn = "Finish job  ✓" }).button, "Finish job", "or finish the job")
+		eq(work({ moveOn = "Head home  ›" }).button, "Head home", "or a walk's own")
+		eq(work({ finishing = true }).forms[1], "Finishing up…", "all done")
+
+		local trip = { label = "Deliver to 16 Oak Ln", kind = "Drop", place = "16 Oak Ln", cleared = 0, needed = 1 }
+		trip.full, trip.smaller = 134, 200
+		local out = work(trip)
+		eq(out.pin, true, "a delivery: a pin")
+		eq(out.forms[1], "16 Oak Ln", "where to")
+		eq(out.tip, "Tip 2:14", "the time left for the tip")
+		eq(out.late, false)
+		eq(out.line, nil, "one door has no line")
+		trip.full = -1
+		trip.smaller = 65.2
+		eq(work(trip).tip, "Small tip 1:06", "the full tip gone: the bar says so")
+		eq(work(trip).late, true)
+		trip.smaller = -1
+		eq(work(trip).tip, "No tip")
+		trip.cleared, trip.needed, trip.pickup, trip.place = 1, 4, true, "Sawyer Lumber's checkout"
+		eq(work(trip).forms[1], "Pick up at Sawyer Lumber's checkout", "a route's pickup says so")
+		eq(work(trip).line, 0.25, "a route's line is its stops")
+
+		local shelf = work({ label = "Shelve the dry goods", kind = "Setup", putAway = true, cleared = 3, needed = 5, full = 60, smaller = 120 })
+		eq(shelf.count, "3/5", "boxes put away are counted")
+		eq(shelf.tip, "Tip 1:00")
+		eq(work({ label = "Walk Biscuit", kind = "Stop", cleared = 1, needed = 5 }).count, "1/5", "and a walk's stops")
+		local order = { label = "Load the customers' orders into their cars", kind = "Drop", orders = true, cleared = 3, needed = 16, stop = "the blue sedan" }
+		eq(work(order).forms[1], "Load it into the blue sedan", "an order's car")
+		order.cleared, order.stop = 4, "the order counter"
+		eq(work(order).forms[1], "Pick it up at the order counter")
+		eq(work({ label = "Take the trays to the event", kind = "Drop", stop = "the event's serving table", cleared = 0, needed = 1 }).forms[1], "The event's serving table")
+		-- the clock is the card's
+		eq(`Full tip: {string.sub(JobBar.tip(134, 200), 5)} left`, JobCard.tip(134, 200), "the card's own time")
+	end)
+
+	test("job bar: shorter ways to say a step keep their sense", function()
+		eq(table.concat(JobBar.shorter("Pick up the paper in both restrooms"), "|"), "Pick up the paper in both restrooms|Pick up the paper")
+		eq(
+			table.concat(JobBar.shorter("Sweep the cross aisle and the front office"), "|"),
+			"Sweep the cross aisle and the front office|Sweep the cross aisle"
+		)
+		eq(#JobBar.shorter("Fold and stack the chairs"), 1, "\"Fold\" alone says nothing")
+		eq(#JobBar.shorter("Mow the front lawn"), 1)
+		eq(JobBar.shorter("Restrooms first: pick up all the paper")[2], "Restrooms first", "before a colon")
+	end)
+
+	test("job bar: every step and place fits, slim, with its words whole", function()
+		local labels, places = {}, {}
+		for _, def in Jobs :: any do
+			if type(def) == "table" and type(def.steps) == "table" then
+				for _, step in def.steps do
+					if type(step.label) == "string" then
+						labels[(step.label:gsub("{dog}", "Buttercup"))] = step
+					end
+				end
+				if type(def.pickupName) == "string" then
+					places[def.pickupName] = true
+				end
+			end
+		end
+		for _, npc in NPCs :: any do
+			if type(npc) == "table" and type(npc.address) == "string" then
+				places[npc.address] = true
+			end
+		end
+		local steps, unnamed = 0, {}
+		local function sound(name: string, words)
+			local laid = lay(words)
+			eq(laid.width <= HudLayout.BAR_WIDEST, true, `{name}: {laid.width} wide`)
+			-- nothing lies over the next part, or past the end
+			local x = 0
+			for _, part in { laid.name or false, laid.count or false, laid.tip or false, laid.button or false } do
+				if part then
+					eq((part :: any).x >= x + 5, true, `{name}: its parts are apart`)
+					x = (part :: any).x + (part :: any).width
+				end
+			end
+			eq(x < laid.width, true, `{name}: inside the bar`)
+			return laid
+		end
+		for label, step in labels do
+			steps += 1
+			if step.kind ~= "Drop" and not step.putAway then
+				local laid = sound(label, work({ label = label, kind = step.kind }))
+				eq(laid.name ~= nil, true, `{label}: named while working`)
+				eq(label:find((laid.name :: any).text, 1, true), 1, `{label}: in its own words`)
+				local ready = sound(label, work({ label = label, kind = step.kind, cleared = 87, moveOn = "Finish job  ✓" }))
+				eq(ready.button ~= nil and ready.count ~= nil, true, `{label}: its percent and button always show`)
+				if not ready.name then
+					table.insert(unnamed, label)
+				end
+			end
+		end
+		eq(steps > 40, true, "every step was tried")
+		table.sort(unnamed)
+		eq(
+			table.concat(unnamed, ", "),
+			"Mow the event lawn's southeast corner, Mow the event lawn's southwest corner",
+			"every step but the two longest is still named beside the button"
+		)
+		local seen = 0
+		for place in places do
+			seen += 1
+			eq((sound(place, JobBar.travel(place)).name :: any).text:lower(), place:lower(), `{place}: whole, riding there`)
+			local out = sound(place, work({ kind = "Drop", place = place, cleared = 0, needed = 1, full = 134, smaller = 200 }))
+			eq(out.name ~= nil and out.tip ~= nil, true, `{place}: with the tip's time`)
+			eq((out.name :: any).text:find("…", 1, true), nil, `{place}: whole there too`)
+		end
+		eq(seen > 25, true, "every place was tried")
+		-- longer than any: it loses its last words, never the time
+		local long = sound("long", work({ kind = "Drop", place = string.rep("Westbridge ", 6) .. "Motors", cleared = 0, needed = 1, full = 9, smaller = 9 }))
+		eq((long.name :: any).text:find("…", 1, true) ~= nil, true, "an impossible name is cut at a word")
+		-- the usual bar is about what Julie saw: 190 x 30 pixels on a phone
+		eq(lay(work({})).width * 0.72 <= 190, true, "Sweep the store 64%")
+		eq(lay(work({ cleared = 87, moveOn = "Next step  ›" })).width * 0.72 <= 230, true, "and with its button, no wider than the card")
+		eq(math.round(HudLayout.BAR * 0.72), 30, "30 pixels tall")
+	end)
+
+	test("job bar: it doesn't breathe as its numbers count", function()
+		eq(lay(work({ cleared = 11 })).width, lay(work({ cleared = 88 })).width, "a percent")
+		local function tip(seconds: number)
+			return lay(work({ kind = "Drop", place = "16 Oak Ln", cleared = 0, needed = 1, full = seconds, smaller = 300 })).width
+		end
+		eq(tip(71), tip(248), "a clock")
+	end)
+
+	test("job bar: 44 pixels for a finger, clear of the pills, in one place whatever it says", function()
+		for _, scale in { 0.72, 0.88, 1.15 } do
+			local top, tall = HudLayout.reach(HudLayout.TOP, HudLayout.BAR, scale)
+			eq(tall * scale >= 44, true, `{scale}: tall enough`)
+			eq(top >= 0, true, `{scale}: on the screen`)
+			eq(top <= HudLayout.TOP and top + tall >= HudLayout.TOP + HudLayout.BAR, true, `{scale}: over the whole bar`)
+			-- the whole card's buttons come lower than a finger on the bar: 10 + 16 + 3 + 20 + 3 + 18 + 3
+			eq(top + tall <= HudLayout.TOP + 73, true, `{scale}: a second tap can't reach Quit`)
+		end
+		for _, screen in { { 667, 375 }, { 844, 390 }, { 568, 320 }, { 1024, 768 }, { 375, 667 } } do
+			local scale = math.clamp(math.min(screen[1] / 1280, screen[2] / 720) * 1.1, 0.72, 1.15)
+			local w, h = screen[1] / scale, screen[2] / scale
+			local right, top = HudLayout.card(w, h, 166, HudLayout.BAR_WIDEST)
+			local left = w / 2 + right - HudLayout.BAR_WIDEST / 2
+			eq(left >= 0 and left + HudLayout.BAR_WIDEST <= w, true, `{screen[1]}: on the screen`)
+			eq(left >= HudLayout.LEFT + HudLayout.COLUMN + HudLayout.GAP or top >= 166 + HudLayout.GAP, true, `{screen[1]}: clear of the pills`)
+		end
+	end)
+
+	-- The HUD itself, run off Studio: stand-in objects that keep what they're told, and a clock the
+	-- tests turn.
+	local fs = require("@lune/fs")
+	local luau = require("@lune/luau")
+	local roblox = require("@lune/roblox")
+	local function hudOn(touch: boolean)
+		local h: any = { now = 100, sent = {}, taps = {} }
+		local waiting = {}
+		local function signal()
+			local fns = {}
+			return {
+				Connect = function(_, fn)
+					table.insert(fns, fn)
+					return { Disconnect = function() end }
+				end,
+				Wait = function() end,
+				Fire = function(...)
+					for _, fn in fns do
+						fn(...)
+					end
+				end,
+			}
+		end
+		local SCREEN, SCALE = { 844, 390 }, 0.72
+		local SIGNALS = { Activated = true, Changed = true, Completed = true, Heartbeat = true }
+		local KINDS = { Frame = "GuiObject", TextLabel = "GuiObject", TextButton = "GuiObject" }
+		local new
+		local methods: any = {}
+		function methods.GetChildren(o)
+			return table.clone(rawget(o, "kids"))
+		end
+		function methods.IsA(o, class)
+			return o.ClassName == class or KINDS[o.ClassName] == class
+		end
+		function methods.FindFirstChild(o, name)
+			for _, kid in rawget(o, "kids") do
+				if kid.Name == name then
+					return kid
+				end
+			end
+			return nil
+		end
+		methods.WaitForChild = methods.FindFirstChild
+		function methods.FindFirstChildOfClass(o, class)
+			for _, kid in rawget(o, "kids") do
+				if kid.ClassName == class then
+					return kid
+				end
+			end
+			return nil
+		end
+		function methods.GetPropertyChangedSignal(o, name)
+			local changed = rawget(o, "changed")
+			changed[name] = changed[name] or signal()
+			return changed[name]
+		end
+		function methods.GetAttribute(o, name)
+			return rawget(o, "attributes")[name]
+		end
+		function methods.GetAttributeChangedSignal()
+			return signal()
+		end
+		function methods.SetAttribute(o, name, value)
+			rawget(o, "attributes")[name] = value
+		end
+		function methods.AddTag() end
+		function methods.Destroy() end
+		function methods.PlayLocalSound() end
+		function methods.Clone(o)
+			local copy = new(o.ClassName)
+			for key, value in rawget(o, "props") do
+				if key ~= "Parent" then
+					copy[key] = value
+				end
+			end
+			return copy
+		end
+		function new(class: string): any
+			local o = { kids = {}, changed = {}, attributes = {}, signals = {} }
+			o.props = { ClassName = class, Name = class, Visible = true, Text = "", TextSize = 14, Scale = 1 }
+			return setmetatable(o, {
+				__index = function(_, key)
+					if methods[key] then
+						return methods[key]
+					elseif SIGNALS[key] then
+						o.signals[key] = o.signals[key] or signal()
+						return o.signals[key]
+					elseif key == "AbsoluteSize" then
+						if class == "ScreenGui" then
+							return roblox.Vector2.new(SCREEN[1], SCREEN[2])
+						end
+						local size = o.props.Size
+						local tall = if o.props.AutomaticSize == roblox.Enum.AutomaticSize.Y then 150 else size.Y.Offset
+						return roblox.Vector2.new(size.X.Offset * SCALE, tall * SCALE)
+					elseif key == "AbsolutePosition" then
+						return roblox.Vector2.new(0, 0)
+					end
+					return o.props[key]
+				end,
+				__newindex = function(self, key, value)
+					if o.props[key] == value then
+						return
+					end
+					if key == "Parent" and value then
+						table.insert(rawget(value, "kids"), self)
+					end
+					o.props[key] = value
+					if o.changed[key] then
+						o.changed[key].Fire()
+					end
+					if key == "Size" and o.changed.AbsoluteSize then
+						o.changed.AbsoluteSize.Fire()
+					end
+				end,
+			}) :: any
+		end
+		local input = new("UserInputService")
+		local TOUCH, KEYS = "Touch", "KeyboardAndMouse"
+		input.PreferredInput = if touch then TOUCH else KEYS
+		input.TouchEnabled = touch
+		local player = new("Player")
+		player:SetAttribute("DataLoaded", true)
+		local playerGui = new("PlayerGui")
+		playerGui.Name = "PlayerGui"
+		playerGui.Parent = player
+		local run = new("RunService")
+		local events: { [string]: any } = {}
+		local camera = new("Camera")
+		camera.ViewportSize = roblox.Vector2.new(SCREEN[1], SCREEN[2])
+		local services: any = {
+			Players = { LocalPlayer = player },
+			UserInputService = input,
+			RunService = run,
+			SoundService = new("SoundService"),
+			Workspace = { CurrentCamera = camera },
+			TextService = {
+				GetTextSize = function(_, text, size, font)
+					return roblox.Vector2.new(measure(text, size, font == roblox.Enum.Font.BuilderSansExtraBold), size)
+				end,
+			},
+			TweenService = {
+				Create = function(_, o, _, goal)
+					return {
+						Play = function()
+							for key, value in goal do
+								o[key] = value
+							end
+						end,
+						Completed = signal(),
+					}
+				end,
+			},
+		}
+		local modules: any = {
+			Ambience = { KEEP_AUDIBLE_TAG = "Keep" },
+			Items = Items,
+			Jobs = Jobs,
+			NPCs = NPCs,
+			DogWalks = require("../src/shared/Config/DogWalks"),
+			Format = Format,
+			HudLayout = HudLayout,
+			JobBar = JobBar,
+			JobCard = JobCard,
+			Sounds = { Cash = "" },
+			Net = {
+				event = function(name)
+					events[name] = events[name]
+						or {
+							OnClientEvent = signal(),
+							FireServer = function(_, ...)
+								table.insert(h.sent, `{name} {table.concat({ ... }, " ")}`)
+							end,
+						}
+					return events[name]
+				end,
+				func = function()
+					return { InvokeServer = function() end }
+				end,
+			},
+			Theme = {
+				Colors = setmetatable({}, {
+					__index = function(colors, name)
+						local color = roblox.Color3.new(0, 0, 0)
+						rawset(colors, name, color)
+						return color
+					end,
+				}),
+				Fonts = {
+					Heavy = roblox.Enum.Font.BuilderSansExtraBold,
+					Bold = roblox.Enum.Font.BuilderSansBold,
+					Medium = roblox.Enum.Font.BuilderSansMedium,
+				},
+				CornerPill = roblox.UDim.new(1, 0),
+				CornerCard = roblox.UDim.new(0, 14),
+				PanelTransparency = 0.12,
+			},
+		}
+		local function path(name: string): any
+			return setmetatable({ name = name }, {
+				__index = function(_, key)
+					return path(key)
+				end,
+			})
+		end
+		local enum = setmetatable({ PreferredInput = { Touch = TOUCH } }, {
+			__index = function(_, key)
+				return (roblox.Enum :: any)[key]
+			end,
+		})
+		local controller = luau.load(fs.readFile("src/client/Controllers/HudController.luau"), {
+			debugName = "HudController",
+			environment = {
+				game = {
+					GetService = function(_, name)
+						return services[name] or path(name)
+					end,
+				},
+				require = function(at)
+					return modules[at.name] or error(`no {at.name}`)
+				end,
+				Instance = { new = new },
+				Color3 = roblox.Color3,
+				UDim = roblox.UDim,
+				UDim2 = roblox.UDim2,
+				Vector2 = roblox.Vector2,
+				Vector3 = roblox.Vector3,
+				Enum = enum,
+				TweenInfo = { new = function() end },
+				typeof = function(value)
+					return if type(value) == "table" and value.isVector then "Vector3" else type(value)
+				end,
+				os = {
+					clock = function()
+						return h.now
+					end,
+				},
+				task = {
+					delay = function(seconds, fn)
+						table.insert(waiting, { at = h.now + seconds, fn = fn })
+					end,
+					spawn = function(fn)
+						fn()
+					end,
+				},
+			} :: any,
+		})()
+		controller.Start()
+		local gui = playerGui:FindFirstChild("Hud")
+		h.gui = gui
+		h.card = gui:FindFirstChild("JobTracker")
+		h.bar = h.card:FindFirstChild("Bar")
+		h.tapArea = gui:FindFirstChild("JobTap")
+		h.toast = gui:FindFirstChild("Toast")
+		h.confirm = gui:FindFirstChild("AbandonConfirm")
+		h.actions = h.card:FindFirstChild("Actions")
+		function h.pass(seconds: number)
+			local till = h.now + seconds
+			while h.now < till - 1e-6 do
+				h.now += 0.1
+				table.sort(waiting, function(a, b)
+					return a.at < b.at
+				end)
+				while waiting[1] and waiting[1].at <= h.now + 1e-6 do
+					table.remove(waiting, 1).fn()
+				end
+				run.Heartbeat.Fire(0.1)
+			end
+		end
+		function h.update(info, message)
+			if info then
+				local job = {
+					callId = "a",
+					npcId = "henderson",
+					target = { X = 0, Y = 0, Z = 0, isVector = true },
+					phase = "Travel",
+					address = "Junction Freight & Parcel",
+				}
+				for key, value in info do
+					(job :: any)[key] = value
+				end
+				info = job
+			end
+			events.JobUpdate.OnClientEvent.Fire(info, message)
+		end
+		function h.progress(step, cleared, needed, minimum)
+			events.JobProgress.OnClientEvent.Fire(step, cleared, needed, {}, minimum)
+		end
+		function h.reward(info)
+			events.JobReward.OnClientEvent.Fire(info)
+		end
+		function h.press(o)
+			-- (a finger lands on the room around a button; a hidden one takes nothing)
+			assert(o.Visible, `{o.Name} is hidden`)
+			o.Activated.Fire()
+		end
+		function h.use(what)
+			input.PreferredInput = if what == "Touch" then TOUCH else KEYS
+		end
+		function h.folded(): boolean
+			local folded = h.bar.Visible
+			-- one or the other, never both and never neither
+			eq(h.actions.Visible, not folded, "the whole card or the bar")
+			eq(h.card:FindFirstChild("Title").Visible, not folded, "its title with it")
+			eq(h.card.Size.Y.Offset, if folded then HudLayout.BAR else 0, "the card's own size is what shows")
+			return folded
+		end
+		function h.says(): string
+			local out = {}
+			for _, name in { "Pin", "Words", "Count", "Tip", "BarMoveOn" } do
+				local part = h.bar:FindFirstChild(name)
+				if part.Visible then
+					table.insert(out, if name == "BarMoveOn" then `[{part.Text}]` else part.Text)
+				end
+			end
+			return table.concat(out, " ")
+		end
+		return h
+	end
+	-- a job with several swept steps, to work through
+	local function stepped(): (string, any)
+		for id, def in Jobs :: any do
+			if type(def) == "table" and type(def.steps) == "table" and #def.steps >= 3 then
+				local plain = true
+				for _, step in def.steps do
+					plain = plain and step.kind ~= "Drop" and step.kind ~= "Stop" and not step.moveOnLabel
+				end
+				if plain then
+					return id, def
+				end
+			end
+		end
+		error("no such job")
+	end
+
+	test("job bar, played: riding, the whole card shows for 3 seconds, then the bar", function()
+		local id = stepped()
+		local h = hudOn(true)
+		eq(h.card.Visible, false, "no job, no card")
+		eq(h.tapArea.Visible, false, "and nothing to tap")
+		h.update({ jobId = id })
+		eq(h.card.Visible, true)
+		eq(h.folded(), false, "a new job: the whole card")
+		h.pass(2.8)
+		eq(h.folded(), false, "still, just short of 3 seconds")
+		h.pass(0.4)
+		eq(h.folded(), true, "then the bar")
+		eq(h.says(), "📍 Junction Freight & Parcel")
+		eq(h.card.Size.X.Offset <= HudLayout.BAR_WIDEST, true, "slim")
+		eq(h.card.Name, "JobTracker", "the name the destination label looks for, at its true size")
+		eq(h.tapArea.Visible and h.tapArea.Size.Y.Offset * 0.72 >= 44, true, "44 pixels for a finger")
+		eq(h.toast.Position.Y.Offset, HudLayout.TOP + HudLayout.BAR + HudLayout.GAP, "messages come up right under it")
+		h.pass(20)
+		eq(h.folded(), true, "and it stays")
+	end)
+
+	test("job bar, played: a tap opens the card, it closes itself or on a second tap", function()
+		local id = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id })
+		h.pass(4)
+		h.press(h.tapArea)
+		eq(h.folded(), false, "opened")
+		h.pass(4.8)
+		eq(h.folded(), false, "for 5 seconds")
+		h.pass(0.4)
+		eq(h.folded(), true, "then closed by itself")
+		h.press(h.tapArea)
+		h.pass(0.2)
+		h.press(h.tapArea)
+		eq(h.folded(), false, "a double tap doesn't open and close it")
+		h.pass(0.6)
+		h.press(h.tapArea)
+		eq(h.folded(), true, "a second tap closes it")
+		h.pass(4.6)
+		h.press(h.tapArea)
+		h.pass(1)
+		eq(h.folded(), false, "the first look's time doesn't close the next one")
+		eq(#h.sent, 0, "none of it told the server a thing")
+	end)
+
+	test("job bar, played: working, the 85% button, the next step, finishing", function()
+		local id, def = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id })
+		h.pass(4)
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 0, needed = 100, minimum = 85 })
+		eq(h.folded(), false, "the work starts: the whole card")
+		h.pass(3.2)
+		eq(h.folded(), true, "then the bar")
+		h.progress(1, 64, 100, 85)
+		eq(h.says(), `{def.steps[1].label} 64%`)
+		eq(h.bar:FindFirstChild("Line").Visible, true, "with its line")
+		eq(h.bar:FindFirstChild("Line"):FindFirstChild("Done").Size.X.Scale > 0.63, true)
+		h.progress(1, 86, 100, 85)
+		eq(h.folded(), true, "85% doesn't open the card")
+		eq(h.says():match("86%% %[Next step%]$") ~= nil, true, h.says())
+		local button = h.bar:FindFirstChild("BarMoveOn")
+		eq(button:FindFirstChild("Reach").Size.Y.Offset * 0.72 >= 44, true, "44 pixels for a finger")
+		h.press(button:FindFirstChild("Reach"))
+		eq(#h.sent, 0, "a finger already on its way to the bar finishes nothing")
+		h.pass(0.6)
+		h.progress(1, 87, 100, 85)
+		h.press(button:FindFirstChild("Reach"))
+		eq(table.concat(h.sent, ","), "JobCommand MoveOn", "then the button moves on, once")
+		eq(button.Visible, false, "and goes")
+		h.progress(2, 0, 50, 43)
+		eq(h.folded(), false, "a new step: the whole card")
+		eq(h.bar:FindFirstChild("Line"):FindFirstChild("Done").Size.X.Scale, 0, "the line starts again")
+		h.pass(3.2)
+		eq(h.folded(), true)
+		-- the last step: nearly all, then all of it
+		h.progress(#def.steps, 90, 100, 85)
+		h.pass(4)
+		eq(h.says():match("%[Finish job%]$") ~= nil, true, h.says())
+		h.progress(#def.steps, 100, 100, 85)
+		eq(h.says(), "Finishing up…")
+		h.reward({ jobId = id, npcId = "henderson", pay = 10, xp = 5 })
+		h.update(nil)
+		eq(h.card.Visible, false, "done")
+		eq(h.tapArea.Visible, false, "nothing left to tap")
+		h.pass(5)
+		h.update({ callId = "b", jobId = id })
+		eq(h.folded(), false, "the next job starts with the whole card again")
+	end)
+
+	test("job bar, played: closing the card can't land a finger on the bar's button", function()
+		local id = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 90, needed = 100, minimum = 85 })
+		h.pass(3.1)
+		eq(h.folded(), true)
+		h.press(h.bar:FindFirstChild("BarMoveOn"))
+		eq(#h.sent, 0, "just folded: not yet")
+		h.pass(0.6)
+		h.press(h.bar:FindFirstChild("BarMoveOn"))
+		eq(#h.sent, 1, "now it does")
+	end)
+
+	test("job bar, played: Quit is in the opened card, and still asks first", function()
+		local id = stepped()
+		local h = hudOn(true)
+		h.update({ jobId = id })
+		h.pass(4)
+		h.press(h.tapArea)
+		local quit = h.actions:FindFirstChild("Quit")
+		eq(quit:FindFirstChild("Reach").Size.Y.Offset * 0.72 >= 44, true, "44 pixels for a finger")
+		h.press(quit:FindFirstChild("Reach"))
+		eq(h.confirm.Visible, true, "\"Abandon Assignment?\"")
+		eq(#h.sent, 0, "nothing sent yet")
+		h.pass(6)
+		eq(h.folded() and h.confirm.Visible, true, "the card folds; the question stays")
+	end)
+
+	test("job bar, played: a delivery's tip counts down on the bar", function()
+		local delivery
+		for id, def in Jobs :: any do
+			if type(def) == "table" and def.steps and #def.steps == 1 and def.steps[1].route == "Delivery" and not def.cargoRoute then
+				delivery = id
+				break
+			end
+		end
+		local h = hudOn(true)
+		h.update({
+			jobId = delivery,
+			phase = "Working",
+			step = 1,
+			clearedCount = 0,
+			needed = 1,
+			place = "16 Oak Ln",
+			dueIn = 99.5,
+			targetSeconds = 120,
+		})
+		h.pass(4)
+		eq(h.folded(), true)
+		eq(h.says(), "📍 16 Oak Ln Tip 1:36")
+		h.pass(36)
+		eq(h.says(), "📍 16 Oak Ln Tip 1:00")
+		h.pass(65)
+		eq(h.says(), "📍 16 Oak Ln Small tip 0:55", "the full tip gone, and it says so")
+		h.pass(56)
+		eq(h.says(), "📍 16 Oak Ln No tip")
+		eq(h.folded(), true, "the clock never opened the card")
+	end)
+
+	test("job bar, played: a computer keeps its card as it was", function()
+		local id, def = stepped()
+		local h = hudOn(false)
+		h.update({ jobId = id })
+		h.pass(10)
+		eq(h.folded(), false, "riding")
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 40, needed = 100, minimum = 85 })
+		h.pass(10)
+		eq(h.folded(), false, "working")
+		eq(h.card.Size.X.Offset, HudLayout.CARD, "its width")
+		eq(h.card:FindFirstChildOfClass("UIPadding").PaddingLeft.Offset, 14, "its padding")
+		eq(h.card:FindFirstChildOfClass("UICorner").CornerRadius.Offset, 14, "its corners")
+		eq(h.card:FindFirstChild("Hint").Visible, false, "the tip's hint waits for 85%, as before")
+		eq(h.tapArea.Visible, false, "a click on it does nothing")
+		eq(h.actions:FindFirstChild("Quit"):FindFirstChild("Reach").Visible, false, "and its buttons are their own size")
+		h.progress(1, 86, 100, 85)
+		eq(h.card:FindFirstChild("Hint").Visible, true)
+		h.press(h.actions:FindFirstChild("MoveOn"))
+		eq(h.sent[1], "JobCommand MoveOn")
+		eq(#def.steps >= 3, true)
+	end)
+
+	test("job bar, played: it follows what the player is using", function()
+		local id = stepped()
+		local h = hudOn(false)
+		h.update({ jobId = id, phase = "Working", step = 1, clearedCount = 40, needed = 100, minimum = 85 })
+		h.pass(5)
+		h.use("Touch")
+		eq(h.folded(), true, "a finger on a laptop's screen: the bar")
+		eq(h.says():match("40%%$") ~= nil, true, "saying what it should")
+		h.press(h.tapArea)
+		h.pass(1)
+		h.use("Keys")
+		eq(h.folded(), false, "a tablet's keyboard: the card")
+		h.pass(10)
+		eq(h.folded(), false, "and it stays")
+		eq(h.tapArea.Visible, false)
+	end)
+end
+
 test("shopping: every vehicle in the shop has its own camera view (the Garage uses the same)", function()
 	local fs = require("@lune/fs")
 	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
