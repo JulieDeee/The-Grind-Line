@@ -11928,14 +11928,14 @@ test("messages: the first Commercial tool is never announced as a range (2026-12
 end)
 
 -- Config/Items as the game loads it with Level 13's switch off, or on.
-local function itemsWithLevel13(on: boolean): any
+local function itemsWithLevel13(on: boolean, lifestyle: any): any
 	local fs, luau = require("@lune/fs"), require("@lune/luau")
 	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_13 = %a+\n", `\nLevels.LEVEL_13 = {on}\n`)
 	eq(n, 1, "one switch")
 	eq(source:find("require(", 1, true), nil, "Config/Levels requires nothing, so Config/Items can require it")
 	local at: { [string]: any } = {
 		["./Levels"] = luau.load(source, { debugName = "Levels" })(),
-		["./Lifestyle"] = Lifestyle,
+		["./Lifestyle"] = lifestyle or Lifestyle,
 		["../Util/Format"] = Format,
 	}
 	eq(at["./Levels"].MAX_LEVEL, if on then 13 else 12, "the last level")
@@ -21924,6 +21924,9 @@ do
 		if o.items then -- (another catalog: Level 13's switch on, or off)
 			(controllers :: any).Items = o.items
 		end
+		if o.lifestyle then
+			(controllers :: any).Lifestyle = o.lifestyle
+		end
 		local services = {
 			ReplicatedStorage = path("ReplicatedStorage"),
 			ContentProvider = {},
@@ -22191,6 +22194,12 @@ do
 				for id, count in counts do
 					p.app.show(id)
 					local cards = p.cards()
+					if p.shown("HomeTabs") then -- (Home & Furnishings: both its tabs)
+						p.tap(p.find("WallArt", p.find("HomeTabs")))
+						for _, card in p.cards() do
+							table.insert(cards, card)
+						end
+					end
 					local products = 0
 					for _, card in cards do
 						local item = Items.get(card) or Lifestyle.get(card)
@@ -22211,6 +22220,190 @@ do
 				end
 			end
 		end
+	end)
+
+	-- (Julie, 2026-12-25: "yes put all 11 in and retire the old skyline. make them available for level
+	-- 11") The catalog as it will be: City Skyline keeps its id, ten new ones in no collection.
+	local PAINTINGS = { "LakeSunrisePrint", "MapleStreetPrint", "CreamBicyclePrint", "WildflowersPrint", "NavyGoldPrint", "MistyMountainsPrint", "RowboatPrint", "OliveBranchPrint", "MorningCoffeePrint", "LemonsPrint" }
+	local SKYLINE = "UrbanLivingSkylinePrint"
+	local function withPaintings(): (any, any)
+		local home: any = table.clone(Lifestyle)
+		local byId = {}
+		home.ITEMS = {}
+		local function add(item)
+			byId[item.id] = item
+			table.insert(home.ITEMS, item)
+		end
+		for _, item in Lifestyle.ITEMS do
+			if item.id == SKYLINE then
+				item = table.clone(item)
+				item.requires = { level = 11 }
+			end
+			add(item)
+		end
+		for _, id in PAINTINGS do
+			local item = table.clone(Lifestyle.get(SKYLINE) :: any)
+			item.id, item.model, item.slot, item.name = id, id, `Decor.{id}`, id:gsub("Print$", "")
+			item.brand, item.collection, item.requires = "Wall Art", nil, { level = 11 }
+			add(item)
+		end
+		home.get = function(id)
+			return byId[id]
+		end
+		return itemsWithLevel13(false, home), home
+	end
+
+	test("shopping: wall art has its own tab in Home & Furnishings, and the paintings open at Level 11", function()
+		local catalog, home = withPaintings()
+		local function phone(level, options)
+			local o = options or {}
+			o.items, o.lifestyle = catalog, home
+			return shopPhone(level, o)
+		end
+		local function tab(p, id)
+			return p.find(id, p.find("HomeTabs"))
+		end
+		local p = phone(11)
+		eq(names(p):match("Furniture %d+"), "Furniture 46", "all of them on the block")
+		p.app.show("Furniture")
+		eq(tab(p, "Furniture").Text .. ", " .. tab(p, "WallArt").Text, "Furniture, Wall art")
+		eq(#p.cards(), 33, "the furniture")
+		eq(p.find("CategoryHeading").Note.Text, "33 products")
+		for _, id in p.cards() do
+			eq(home.get(id).decor ~= "Wall", true, `{id}: nothing for a wall there`)
+		end
+		p.tap(tab(p, "WallArt"))
+		eq(p.find("CategoryHeading").Note.Text, "13 products", "Julie's 11 and the two that were there")
+		local on = {}
+		for _, id in p.cards() do
+			on[id] = true
+		end
+		for _, id in { SKYLINE, "ModernComfortAbstractPrint", "NaturalRetreatBotanicalPrint", table.unpack(PAINTINGS) } do
+			eq(on[id], true, id)
+			eq(p.find(id).Price.Amount.Text, "$40", id)
+		end
+		-- one painting's page, and Back to the wall art
+		p.tap(p.find("LemonsPrint"))
+		eq(p.back, "Wall art")
+		eq(p.words():find("✓ Level 11", 1, true) ~= nil, true, "its level")
+		eq(p.words():find("Wall Art collection", 1, true), nil, "in no collection")
+		eq(p.goBack(), true)
+		eq(#p.cards(), 13, "back to the wall art")
+		p.tap(tab(p, "Furniture"))
+		eq(#p.cards(), 33)
+		p.goBack()
+		p.app.show("Furniture")
+		eq(#p.cards(), 33, "opened again: its first tab")
+		-- before Level 11: today's two, and a painting asked for says its level
+		p = phone(10)
+		p.app.show("Furniture")
+		p.tap(tab(p, "WallArt"))
+		eq(table.concat(p.cards(), " "), "ModernComfortAbstractPrint NaturalRetreatBotanicalPrint")
+		p = phone(10)
+		p.app.show(nil, "LemonsPrint")
+		eq(p.toasts[1], "Lemons unlocks at Level 11")
+		eq(#p.cards(), 2, "and opens the wall art")
+		-- whoever has City Skyline from before still sees it, as theirs
+		p = phone(5)
+		p.own(SKYLINE)
+		p.app.show(nil, SKYLINE)
+		eq(p.words():find("✓ Owned", 1, true) ~= nil, true, "owned")
+		eq(p.words():find("Level 11", 1, true), nil, "with no level to reach")
+		p.goBack()
+		eq(p.find(SKYLINE).Price.Owned.Label.Text, "Owned")
+		eq(#p.cards(), 3, "with the two for sale")
+		-- Level 1 has nothing for the home, and so no tabs
+		eq(names(phone(1)), "PhoneStudio")
+	end)
+
+	test("shopping: a tab with something new has a dot, and is new until it's been looked at", function()
+		local catalog, home = withPaintings()
+		local function tab(p, id)
+			return p.find(id, p.find("HomeTabs"))
+		end
+		local function dots(p): string
+			return `{tab(p, "Furniture"):FindFirstChild("New") ~= nil} {tab(p, "WallArt"):FindFirstChild("New") ~= nil}`
+		end
+		local function blockNew(p): boolean
+			for _, b in p.blocks() do
+				if b.Name == "Furniture" then
+					return b:FindFirstChild("New", true) ~= nil
+				end
+			end
+			return false
+		end
+		-- Level 11: only paintings are new, so it opens on them
+		local p = shopPhone(11, { items = catalog, lifestyle = home })
+		p.app.setUnseen(0, 11)
+		p.render()
+		eq(blockNew(p), true, "the block")
+		p.tap(p.find("Furniture"))
+		eq(p.find("CategoryHeading").Note.Text, "13 products · 11 new", "straight to the paintings")
+		eq(dots(p), "false false", "the open tab needs no dot")
+		p.tap(tab(p, "Furniture"))
+		eq(dots(p), "false false", "looked at")
+		eq(p.find("CategoryHeading").Note.Text, "33 products")
+		p.goBack()
+		eq(blockNew(p), false)
+		-- both new (Level 2): the furniture first, and the wall art keeps its dot until it's opened
+		p = shopPhone(2, { items = catalog, lifestyle = home })
+		p.app.setUnseen(0, 5)
+		p.render()
+		p.tap(p.find("Furniture"))
+		eq(p.find("CategoryHeading").Note.Text, "3 products · 3 new")
+		eq(dots(p), "false true", "more that's new, there")
+		p.goBack()
+		eq(blockNew(p), true, "still something new in it")
+		p.tap(p.find("Furniture"))
+		eq(p.find("CategoryHeading").Note.Text, "2 products · 2 new", "opens on it")
+		p.goBack()
+		eq(blockNew(p), false)
+	end)
+
+	test("shopping: a painting's picture shows all of it, from straight in front", function()
+		-- wide, tall and square, in a card, a product page and the Home app's row (width / height)
+		for _, size in { { 4.5, 2.73, 0.3 }, { 3.04, 3.7, 0.3 }, { 4, 4, 0.18 } } do
+			for _, shape in { 0.8, 1, 1.33, 1.38, 2.1, 4.4 } do
+				local far = ShopView.hungAt(size, 30, shape)
+				local reach = (far - size[3] / 2) * math.tan(math.rad(15)) -- half the picture's height, at its front
+				local fill = math.max(size[2] / 2 / reach, size[1] / 2 / reach / shape)
+				eq(fill < 0.95 and fill > 0.85, true, `as large as fits, with a little wall around it ({fill})`)
+			end
+		end
+	end)
+
+	test("home: every wall piece can be hung, the paintings too, and the player's own come first", function()
+		local HomeView = require("../src/shared/Util/HomeView")
+		local _, home = withPaintings()
+		local studio = Lifestyle.HOMES[Lifestyle.FIRST_HOME] :: any
+		for _, d in studio.decor do
+			local pieces = HomeView.pieces(home.ITEMS, home.COLLECTIONS, d, false)
+			eq(#pieces, if d.kind == "Wall" then 13 else 3, `{d.id}: all of its kind`)
+			local seen = {}
+			for _, item in pieces do
+				eq(item.decor, d.kind, item.id)
+				eq(seen[item.id], nil, "once")
+				seen[item.id] = true
+			end
+			if d.kind == "Wall" then
+				eq(seen.LemonsPrint, true, "one in no collection")
+				local mine = HomeView.ownFirst(pieces, function(id)
+					return id == "LemonsPrint" or id == SKYLINE
+				end)
+				eq(#mine, 13, "all still there")
+				eq(`{mine[1].id} {mine[2].id} {mine[3].id}`, `{SKYLINE} LemonsPrint ModernComfortAbstractPrint`)
+			end
+		end
+		-- a furniture spot lists the same three as before, in the collections' order
+		for _, s in studio.spots do
+			local ids = {}
+			for _, item in HomeView.pieces(home.ITEMS, home.COLLECTIONS, s, true) do
+				table.insert(ids, item.id)
+			end
+			eq(table.concat(ids, " "), `ModernComfort{s.id} UrbanLiving{s.id} NaturalRetreat{s.id}`)
+		end
+		eq(HomeView.pieceName(home.get("UrbanLivingSofa")), "Urban Living Sofa")
+		eq(HomeView.pieceName(home.get("LemonsPrint")), "Lemons", "a painting by its own name")
 	end)
 
 	test("shopping: the same products, prices and order as before, and a product's own page", function()

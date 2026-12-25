@@ -57,6 +57,8 @@ local STUDIO_TABS: { { id: StudioTab, name: string } } = {
 	{ id = "IconPacks", name = "Icon packs" },
 }
 local studioTab: StudioTab = "Wallpapers"
+-- Home & Furnishings' tab (Shelf.HOME_TABS); nil: the one it opens on.
+local homeTab: string? = nil
 
 local ShopApps = {}
 
@@ -201,9 +203,9 @@ local function isClothing(item: Items.ItemDef): boolean
 end
 
 -- Clothes and accessories stand on a lighter shelf: most are dark, and lost their outline on the dark
--- one (Fashion's request, seen in Studio 2026-12-23).
+-- one (Fashion's request, seen in Studio 2026-12-23). So does wall art: some of its frames are black.
 local function onLightShelf(item: Items.ItemDef): boolean
-	return item.category == "Clothing" or item.category == "Accessory"
+	return item.category == "Clothing" or item.category == "Accessory" or Shelf.isWallArt(item)
 end
 
 local function isWorn(item: Items.ItemDef): boolean
@@ -265,7 +267,8 @@ local function maker(item: Items.ItemDef): string
 		return item.brand -- (Milestone 7.3) "Threads", or "Maplewood" for the level 10 cap
 	end
 	if isFurniture(item) then
-		return `{item.brand} collection` -- (Milestone 7.2) furniture has no Hartwell tier
+		-- (Milestone 7.2) furniture has no Hartwell tier; a painting may be in no collection
+		return if (item :: any).collection then `{item.brand} collection` else item.brand
 	end
 	return if isRide(item) then item.brand else `{item.brand} · {Items.tier(item).name}`
 end
@@ -670,14 +673,16 @@ end
 -- Furniture is pictured from its front (generated facing -Z), a little to the right and above.
 local FURNITURE_VIEW = Vector3.new(0.55, 0.42, -1).Unit
 
-local function furnitureView(tile: Instance, prop: Model)
+-- (Julie, 2026-12-25) Something for a wall (`hung`) is pictured from straight in front, as large as the
+-- picture allows and lit from there, so a painting shows whole and in its own colours.
+local function furnitureView(tile: GuiObject, prop: Model, hung: boolean)
 	local view = make("ViewportFrame", {
 		ZIndex = 0, -- under the collection badge and the band
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(165, 168, 175),
-		LightColor = Color3.fromRGB(255, 252, 245),
-		LightDirection = Vector3.new(-0.6, -1, -0.8),
+		Ambient = if hung then Color3.fromRGB(205, 205, 205) else Color3.fromRGB(165, 168, 175),
+		LightColor = if hung then Color3.fromRGB(70, 69, 67) else Color3.fromRGB(255, 252, 245),
+		LightDirection = if hung then Vector3.new(0.35, -0.5, 1) else Vector3.new(-0.6, -1, -0.8),
 		Parent = tile,
 	})
 	local camera = Instance.new("Camera")
@@ -685,12 +690,21 @@ local function furnitureView(tile: Instance, prop: Model)
 	local copy = prop:Clone()
 	copy:PivotTo(CFrame.new())
 	copy.Parent = view
-	local middle, box = copy:GetBoundingBox()
-	local radius = box.Magnitude / 2
-	camera.CFrame = CFrame.lookAt(
-		middle.Position + FURNITURE_VIEW * (radius / math.sin(math.rad(15)) * 0.92),
-		middle.Position
-	)
+	if hung then
+		local low, high = worldBox(copy)
+		local middle, box = (low + high) / 2, high - low
+		local seen = tile.AbsoluteSize
+		local shape = if seen.Y > 0 then seen.X / seen.Y else 1
+		local far = ShopView.hungAt({ box.X, box.Y, box.Z }, camera.FieldOfView, shape)
+		camera.CFrame = CFrame.lookAt(middle - Vector3.zAxis * far, middle)
+	else
+		local middle, box = copy:GetBoundingBox()
+		local radius = box.Magnitude / 2
+		camera.CFrame = CFrame.lookAt(
+			middle.Position + FURNITURE_VIEW * (radius / math.sin(math.rad(15)) * 0.92),
+			middle.Position
+		)
+	end
 	camera.Parent = view
 	view.CurrentCamera = camera
 end
@@ -830,7 +844,7 @@ local function picture(
 				local prop = Pieces.get(model)
 				if prop and tile:IsDescendantOf(game) then
 					icon.Visible = false
-					furnitureView(tile, prop)
+					furnitureView(tile, prop, Shelf.isWallArt(item))
 				end
 			end)
 		end
@@ -850,7 +864,7 @@ local function picture(
 		BorderSizePixel = 0,
 		Parent = tile,
 	}, if look.dark then { corner(3) } else nil)
-	if o.badge ~= false then
+	if o.badge ~= false and not Shelf.isWallArt(item) then -- (it would cover a painting's corner)
 		hartwellBadge(tile, item, size.Y.Offset < 120)
 	end
 	return tile
@@ -1525,8 +1539,36 @@ local function productsIn(category: string): { Items.ItemDef }
 				table.insert(items, piece :: any)
 			end
 		end
+	elseif category == Shelf.FURNITURE then
+		-- (2026-12-25) City Skyline moved up to Level 11: whoever bought it before still sees it here
+		for _, item in Items.shopList(category) do
+			if owns(item) and not Shelf.reached(item, ctx.level()) then
+				table.insert(items, item)
+			end
+		end
 	end
 	return items
+end
+
+-- What the category on view lists, and Home & Furnishings' tabs: the ones it has, and the one open.
+local function openShelf(): ({ Items.ItemDef }, { Shelf.HomeTab }, string?)
+	local items = productsIn(shop.category)
+	if shop.category ~= Shelf.FURNITURE then
+		return items, {}, nil
+	end
+	local tabs = Shelf.homeTabs(items, fresh)
+	for _, tab in tabs do
+		if tab.id == homeTab then
+			return tab.items, tabs, homeTab
+		end
+	end
+	homeTab = Shelf.firstTab(tabs)
+	for _, tab in tabs do
+		if tab.id == homeTab then
+			return tab.items, tabs, homeTab
+		end
+	end
+	return items, tabs, nil
 end
 
 -- Works out what's new, once the server has said how much is (ShopApps.setUnseen).
@@ -1549,12 +1591,12 @@ local function findNew()
 	end
 end
 
--- The category on view has been looked through: nothing in it is new any more.
+-- The category on view (its open tab) has been looked through: nothing in it is new any more.
 local function leaveCategory()
 	if shop.view == "landing" or shop.category == PHONE_STUDIO then
 		return
 	end
-	for _, item in productsIn(shop.category) do
+	for _, item in (openShelf()) do
 		fresh[item.id] = nil
 		looked[item.id] = true
 	end
@@ -1590,12 +1632,17 @@ local function openTabs(): { { id: StudioTab, name: string } }
 	return out
 end
 
--- (Julie, 2026-12-20 and 2026-12-21) Phone Studio: its open tabs, full width (no bar for one), then
--- the tab's screen.
-local function phoneStudio(body: Instance, order: number)
-	local tabs = openTabs()
+-- Two tabs side by side, full width (no bar for one). A dot: something new in a tab not open.
+local function tabBar(
+	body: Instance,
+	order: number,
+	name: string,
+	tabs: { { id: string, name: string, new: boolean? } },
+	open: string?,
+	onTap: (id: string) -> ()
+)
 	local bar = make("Frame", {
-		Name = "StudioTabs",
+		Name = name,
 		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 48),
 		BackgroundColor3 = look.card,
@@ -1604,7 +1651,7 @@ local function phoneStudio(body: Instance, order: number)
 	}, { corner(14), padding(2), list(4, true) })
 	edge(bar)
 	for i, tab in tabs do
-		local on = studioTab == tab.id
+		local on = open == tab.id
 		local b = make("TextButton", {
 			Name = tab.id,
 			LayoutOrder = i,
@@ -1617,16 +1664,34 @@ local function phoneStudio(body: Instance, order: number)
 			TextSize = 14,
 			Parent = bar,
 		}, { corner(12) })
+		if tab.new and not on then
+			make("Frame", {
+				Name = "New",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -12, 0.5, 0),
+				Size = UDim2.fromOffset(9, 9),
+				BackgroundColor3 = rgb(T.NewDot),
+				Parent = b,
+			}, { corner(5) })
+		end
 		b.Activated:Connect(function()
-			if studioTab ~= tab.id then
-				studioTab = tab.id
-				WallpaperApp.reset()
-				IconPackApp.reset()
+			if not on then
+				onTap(tab.id)
 				ctx.renderApp()
 				ctx.scrollTop()
 			end
 		end)
 	end
+end
+
+-- (Julie, 2026-12-20 and 2026-12-21) Phone Studio: its open tabs, then the tab's screen.
+local function phoneStudio(body: Instance, order: number)
+	local tabs = openTabs()
+	tabBar(body, order, "StudioTabs", tabs, studioTab, function(id: string)
+		studioTab = id :: StudioTab
+		WallpaperApp.reset()
+		IconPackApp.reset()
+	end)
 	if studioTab == "Wallpapers" then
 		WallpaperApp.render(body, order + 1)
 	else
@@ -1644,6 +1709,7 @@ local function openCategory(id: string)
 	shop.view = "catalog"
 	shop.category = id
 	shop.itemId = nil
+	homeTab = nil
 	if id == PHONE_STUDIO then
 		WallpaperApp.reset()
 		IconPackApp.reset()
@@ -1728,7 +1794,7 @@ local function catalog(body: Instance)
 		phoneStudio(body, 3)
 		return
 	end
-	local items = productsIn(shop.category)
+	local items, tabs, open = openShelf()
 	if #items == 0 then
 		shop.view = "landing" -- (nothing reached here yet)
 		landing(body)
@@ -1761,7 +1827,13 @@ local function catalog(body: Instance)
 		note ..= ` · {new} new`
 	end
 	ShopView.heading(shopKit, body, 1, categoryName(shop.category), note)
-	ShopView.cards(shopKit, body, 2, cards, ctx.width(), {
+	if #tabs > 1 then
+		tabBar(body, 2, "HomeTabs", tabs, open, function(id: string)
+			leaveCategory() -- (this tab is looked through)
+			homeTab = id
+		end)
+	end
+	ShopView.cards(shopKit, body, 3, cards, ctx.width(), {
 		open = function(id: string)
 			taps[id]()
 		end,
@@ -1951,7 +2023,13 @@ local function product(body: Instance)
 		catalog(body)
 		return
 	end
-	ctx.setBack(if isFurniture(item) then "Furnishings" else categoryName(shop.category)) -- (fits beside the cash)
+	-- (words that fit beside the cash)
+	ctx.setBack(
+		if Shelf.isWallArt(item)
+			then "Wall art"
+			elseif isFurniture(item) then "Furnishings"
+			else categoryName(shop.category)
+	)
 	local status, label = statusOf(item)
 	local tier = Items.tier(item)
 	if (item :: any).wear then
@@ -2000,8 +2078,8 @@ local function product(body: Instance)
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
 		Size = UDim2.fromScale(0.5, 1),
-		Text = if not need
-			then ""
+		Text = if not need or (owns(item) and not levelOk)
+			then "" -- (nothing to reach: it's theirs already)
 			elseif levelOk then `✓ Level {need}`
 			else `🔒 Level {need}  (you're {ctx.level()})`,
 		TextColor3 = if levelOk then look.good else look.muted,
@@ -2673,6 +2751,7 @@ function ShopApps.reset()
 	shop.itemId = nil
 	closeSheet()
 	studioTab = "Wallpapers" -- Phone Studio opens on its first tab
+	homeTab = nil
 	WallpaperApp.reset()
 	IconPackApp.reset()
 end
@@ -2783,6 +2862,7 @@ end
 -- and it can be bought now). A product the player hasn't reached opens its category instead.
 function ShopApps.show(category: string?, itemId: string?, withSheet: boolean?)
 	local item = findItem(itemId)
+	homeTab = if item and Shelf.isWallArt(item) then "WallArt" else nil -- (where Back goes, too)
 	if item and not owns(item) and not Shelf.reached(item, ctx.level()) then
 		ctx.showToast(`{item.name} unlocks at Level {Shelf.levelOf(item)}`)
 		category = Items.TAB[item.category] or item.category

@@ -33,6 +33,52 @@ function HomeView.typeName(home: HomeLike): string
 	return if type(home.homeType) == "string" and home.homeType ~= "" then home.homeType else "Studio"
 end
 
+-- A piece's full name: with its collection's ("Urban Living Sofa": they share piece names), or a
+-- painting's own.
+function HomeView.pieceName(item: { [string]: any }): string
+	return if item.collection then `{item.brand} {item.name}` else item.name
+end
+
+-- Every piece that can go in a place, collection by collection, then the ones in no collection
+-- (Julie's paintings, 2026-12-25). `isSpot`: a furniture spot, else a decoration place.
+function HomeView.pieces(
+	items: { { [string]: any } },
+	collections: { { id: string } },
+	place: { [string]: any },
+	isSpot: boolean
+): { any }
+	local known: { [string]: boolean } = {}
+	local out = {}
+	local function add(wanted: (item: { [string]: any }) -> boolean)
+		for _, item in items do
+			if item.category == "Furniture" and wanted(item) then
+				if (isSpot and item.spot == place.id) or (not isSpot and item.decor == place.kind) then
+					table.insert(out, item)
+				end
+			end
+		end
+	end
+	for _, c in collections do
+		known[c.id] = true
+		add(function(item)
+			return item.collection == c.id
+		end)
+	end
+	add(function(item)
+		return not (item.collection and known[item.collection])
+	end)
+	return out
+end
+
+-- The same pieces, the player's own first.
+function HomeView.ownFirst(pieces: { any }, owns: (id: string) -> boolean): { any }
+	local mine, rest = {}, {}
+	for _, item in pieces do
+		table.insert(if owns(item.id) then mine else rest, item)
+	end
+	return table.move(rest, 1, #rest, #mine + 1, mine)
+end
+
 -- The home's district, or `default` (Districts.HOME, the first district) without one.
 function HomeView.districtName(home: HomeLike, default: string): string
 	return if type(home.district) == "string" and home.district ~= "" then home.district else default

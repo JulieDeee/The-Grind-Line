@@ -205,7 +205,7 @@ local function cash(): number
 end
 
 local function fullName(item: any): string
-	return `{item.brand} {item.name}`
+	return HomeView.pieceName(item)
 end
 
 local function home(): any
@@ -236,19 +236,8 @@ local function findPlace(h: any, placeId: string): (any, boolean)
 	return nil, false
 end
 
--- Every piece that can go in a place, collection by collection.
 local function piecesFor(place: any, isSpot: boolean): { any }
-	local out = {}
-	for _, c in Lifestyle.COLLECTIONS do
-		for _, item in Lifestyle.ITEMS do
-			if item.collection == c.id and item.category == "Furniture" then
-				if (isSpot and item.spot == place.id) or (not isSpot and item.decor == place.kind) then
-					table.insert(out, item)
-				end
-			end
-		end
-	end
-	return out
+	return HomeView.pieces(Lifestyle.ITEMS, Lifestyle.COLLECTIONS, place, isSpot)
 end
 
 local function statusOf(item: any, placeId: string): (Status, string)
@@ -924,7 +913,11 @@ local function placePage(body: Instance, placeId: string)
 		end)
 	end
 	ctx.sectionTitle(body, 3, "Pieces for this place")
-	for i, item in piecesFor(place, isSpot) do
+	local pieces = piecesFor(place, isSpot)
+	if not isSpot then
+		pieces = HomeView.ownFirst(pieces, ShopApps.ownsItem) -- (a wall has a dozen to choose from)
+	end
+	for i, item in pieces do
 		pieceCard(body, 3 + i, item, placeId)
 	end
 end
