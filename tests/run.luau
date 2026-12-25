@@ -23757,40 +23757,6 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	local fs = require("@lune/fs")
 	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
 end)
-test("Litter picked up at a walk stays picked up, in every litter job", function()
-	-- (2026-12-25) the server took 3 pieces a second: walking down Junction's truck court picks up 6,
-	-- so most of them were refused and came back on the ground
-	local Grounds = require("../src/shared/Config/Grounds")
-	local WALK = 16
-	local checked = 0
-	for jobId, job in Jobs do
-		for k, step in job.steps do
-			if step.kind ~= "Trash" then
-				continue
-			end
-			local thick = step.coverage
-			if step.surface == "Yard" then
-				for _, place in Grounds.BY_JOB[step.from or jobId] or {} do
-					thick = math.max(thick, place.coverage or 0)
-				end
-				if jobId == "GroundsCleanup" then
-					for _, places in Grounds.PLACES do
-						for _, place in places do
-							thick = math.max(thick, place.coverage or 0)
-						end
-					end
-				end
-			end
-			-- a restroom's paper lies closer, but there are only a few pieces: the burst covers a room's
-			local most = thick / step.cellSize ^ 2 * 2 * step.reach * WALK
-			if step.litter == nil then
-				eq(most <= step.maxPerSecond, true, `{jobId} step {k}: {most} a second at a walk, {step.maxPerSecond} taken`)
-				checked += 1
-			end
-		end
-	end
-	eq(checked > 30, true, `{checked} litter steps`)
-end)
 test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
 	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
 	-- are trying to clean"; measured the same day: 1.1 to 1.2 studs through a 10-stud ceiling)

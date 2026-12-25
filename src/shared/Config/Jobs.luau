@@ -314,11 +314,6 @@ local function routeJob(
 	}
 end
 
--- Pieces of litter a second the server takes. A player walking straight through the thickest litter
--- (the front of Town Hall) picks up 11: at 3, as it was until 2026-12-25, the pieces past the limit
--- were refused and came back on the ground (Truck Court Cleanup: 146 times in one job of 190).
-local LITTER_PER_SECOND = 12
-
 local Jobs: { [string]: JobDef } = {
 	Gardening = {
 		id = "Gardening",
@@ -906,7 +901,7 @@ local Jobs: { [string]: JobDef } = {
 				coverage = 0.3,
 				reach = 2.4,
 				ahead = 0,
-				maxPerSecond = LITTER_PER_SECOND,
+				maxPerSecond = 3,
 				threshold = 1, -- every piece of trash goes in the bag
 			},
 			{
@@ -1162,7 +1157,7 @@ local Jobs: { [string]: JobDef } = {
 				coverage = 0.2, -- each place sets its own (Config/Grounds)
 				reach = 2.4,
 				ahead = 0,
-				maxPerSecond = LITTER_PER_SECOND,
+				maxPerSecond = 3,
 				itemScale = 1.35, -- easier to see outdoors
 			},
 		},
@@ -1193,7 +1188,7 @@ local Jobs: { [string]: JobDef } = {
 				coverage = 0.3,
 				reach = 2.4,
 				ahead = 0,
-				maxPerSecond = LITTER_PER_SECOND,
+				maxPerSecond = 3,
 				threshold = 1, -- every piece of trash goes in the bag
 			},
 			{
@@ -2705,7 +2700,7 @@ do
 			coverage = 0.6, -- (0.5 when some lay beside and behind the toilets)
 			reach = 2.4,
 			ahead = 0,
-			maxPerSecond = LITTER_PER_SECOND,
+			maxPerSecond = 3,
 			threshold = 1, -- every piece goes in the bag
 		} :: Step
 	)
