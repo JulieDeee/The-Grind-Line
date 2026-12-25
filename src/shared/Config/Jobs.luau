@@ -3189,7 +3189,163 @@ do
 	addSteps(id, "PressureWashing", want[2], "Wash the driveway and the front walk")
 end
 
--- J6. What each takes the place of.
+-- J6. Motor Row's five dealers and the T&L Academy (Mrs. Ingram): the floor swept (Config/Floors), then
+-- the front's glass washed (Config/Windows). Premier has no glass in reach, so its second task is the
+-- leaves under the red maple (Config/Leaves).
+Jobs.CommercialMotorsInside = commercial("FloorSweeping", {
+	id = "CommercialMotorsInside",
+	displayName = "Truck Showroom and Windows",
+	work = "sweeping and window cleaning",
+	done = "the truck showroom",
+	order = 139,
+	unlockLevel = 13,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 70, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+})
+Jobs.CollisionInside = commercial("FloorSweeping", {
+	id = "CollisionInside",
+	displayName = "Body Shop and Windows",
+	work = "sweeping and window cleaning",
+	done = "the body shop",
+	order = 140,
+	unlockLevel = 13,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 80, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+})
+Jobs.AutoServiceInside = commercial("FloorSweeping", {
+	id = "AutoServiceInside",
+	displayName = "Service Hall and Windows",
+	work = "sweeping and window cleaning",
+	done = "the service hall",
+	order = 141,
+	unlockLevel = 13,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 85, PropertyMaintenance = 15, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+})
+Jobs.EconomyInside = commercial("FloorSweeping", {
+	id = "EconomyInside",
+	displayName = "Sales Floor and Windows",
+	work = "sweeping and window cleaning",
+	done = "the sales floor",
+	order = 142,
+	unlockLevel = 13,
+	pending = true,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 50, PropertyMaintenance = 25, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.PremierInside = commercial("FloorSweeping", {
+	id = "PremierInside",
+	displayName = "Showroom and Maple Leaves",
+	work = "sweeping and leaf clearing",
+	done = "the showroom",
+	order = 143,
+	unlockLevel = 13,
+	pending = true,
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 55, Landscaping = 20, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 45,
+})
+Jobs.AcademyInside = commercial("FloorSweeping", {
+	id = "AcademyInside",
+	displayName = "Academy Sweep and Windows",
+	work = "sweeping and window cleaning",
+	done = "the academy's ground floor",
+	order = 144,
+	unlockLevel = 13,
+	pending = true,
+	pay = 440,
+	xp = 300,
+	skills = { Cleaning = 145, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 210,
+	minSeconds = 90,
+})
+Jobs.CommercialMotorsInside.steps[1].label = "Sweep the showroom"
+Jobs.CollisionInside.steps[1].label = "Sweep the body shop"
+Jobs.AutoServiceInside.steps[1].label = "Sweep the service hall"
+Jobs.EconomyInside.steps[1].label = "Sweep the sales floor"
+Jobs.PremierInside.steps[1].label = "Sweep the showroom"
+Jobs.AcademyInside.steps[1].label = "Sweep the ground floor"
+addSteps("CommercialMotorsInside", "WindowCleaning", "CommercialMotorsWindows", "Wash the showroom's windows")
+addSteps("CollisionInside", "WindowCleaning", "CollisionWindows", "Wash the reception's windows")
+addSteps("AutoServiceInside", "WindowCleaning", "AutoServiceWindows", "Wash the windows")
+addSteps("EconomyInside", "WindowCleaning", "EconomyWindows", "Wash the windows")
+addSteps("PremierInside", "LeafBlowing", "PremierMapleLeaves", "Blow the red maple's leaves into the piles")
+addSteps("AcademyInside", "WindowCleaning", "AcademyWindows", "Wash the front windows")
+
+-- J7. Westbridge Commons (Ms. Tran, the town's parks supervisor): a lawn mowed (Config/WorkSites), then the
+-- litter on the path beside it picked up (Config/Grounds).
+Jobs.EventLawnSouthwest = commercial("GroundsMowing", {
+	id = "EventLawnSouthwest",
+	displayName = "Event Lawn: Southwest",
+	work = "lawn mowing and litter pickup",
+	done = "the event lawn",
+	order = 145,
+	unlockLevel = 13,
+	pending = true,
+	pay = 440,
+	xp = 300,
+	skills = { Landscaping = 160, Cleaning = 15, CustomerService = 10 },
+	estimatedSeconds = 210,
+	minSeconds = 90,
+})
+Jobs.EventLawnSoutheast = commercial("GroundsMowing", {
+	id = "EventLawnSoutheast",
+	displayName = "Event Lawn: Southeast",
+	work = "lawn mowing and litter pickup",
+	done = "the event lawn",
+	order = 146,
+	unlockLevel = 13,
+	pending = true,
+	pay = 440,
+	xp = 300,
+	skills = { Landscaping = 160, Cleaning = 15, CustomerService = 10 },
+	estimatedSeconds = 210,
+	minSeconds = 90,
+})
+Jobs.SouthGreen = commercial("GroundsMowing", {
+	id = "SouthGreen",
+	displayName = "South Green",
+	work = "lawn mowing and litter pickup",
+	done = "the south green",
+	order = 147,
+	unlockLevel = 13,
+	pending = true,
+	pay = 345,
+	xp = 245,
+	skills = { Landscaping = 125, Cleaning = 15, CustomerService = 10 },
+	estimatedSeconds = 165,
+	minSeconds = 70,
+})
+for id, want in
+	{
+		EventLawnSouthwest = { "Mow the event lawn's southwest corner", "EventLawnPathWest", "gravel path" },
+		EventLawnSoutheast = { "Mow the event lawn's southeast corner", "EventLawnPathEast", "gravel path" },
+		SouthGreen = { "Mow the south green", "LakePathSouth", "lake path" },
+	}
+do
+	Jobs[id].steps[1].label = want[1]
+	addSteps(id, "GroundsCleanup", want[2], `Pick up the {want[3]}'s litter`)
+	Jobs[id].steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
+end
+
+-- J8. What each takes the place of (the dealers', the Academy's and the Commons' are all new work).
 for id, bigger in
 	{
 		HarvestCrossAisleSweep = "HarvestInside",

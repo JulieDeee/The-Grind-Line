@@ -1546,7 +1546,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Economy Motors, Motor Row",
 		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
-		jobs = { "LotDetail" },
+		jobs = { "LotDetail", "EconomyInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1568,6 +1568,10 @@ local NPCs: { [string]: NPCDef } = {
 				"We've got buyers coming at noon, and the cars on the lot need detailing.",
 				"Some cars on the lot are dusty from the road. They need a wash, rinse and polish.",
 			},
+			-- (Level 13)
+			EconomyInside = {
+				"We've got buyers coming at noon! The sales floor needs a sweep, and the windows are all fingerprints.",
+			},
 		},
 	},
 	Quinn = {
@@ -1580,7 +1584,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Premier Automotive, Motor Row",
 		personality = "General manager of Premier Automotive; polished, courteous and quietly exacting about presentation.",
-		jobs = { "ShowroomDetail" },
+		jobs = { "ShowroomDetail", "PremierInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1602,6 +1606,10 @@ local NPCs: { [string]: NPCDef } = {
 				"Our cars on show must be spotless before this afternoon's handover.",
 				"The display cars need a careful wash, rinse and polish.",
 			},
+			-- (Level 13)
+			PremierInside = {
+				"The showroom floor must be spotless for this afternoon's handover, and the red maple is dropping leaves by our sign.",
+			},
 		},
 	},
 	Ellis = {
@@ -1614,7 +1622,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Auto Service, Motor Row",
 		personality = "Service manager at Westbridge Auto Service; old-school and friendly, knows every regular by their car, chatty and never hurried.",
-		jobs = { "ServiceDetail" },
+		jobs = { "ServiceDetail", "AutoServiceInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1636,6 +1644,10 @@ local NPCs: { [string]: NPCDef } = {
 				"Some customers' cars are ready to go home, and they should go home clean.",
 				"The cars waiting in the yard could use a proper wash before their owners collect them.",
 			},
+			-- (Level 13)
+			AutoServiceInside = {
+				"The service hall could do with a proper sweep, if you've got the time. The windows are due a wash too.",
+			},
 		},
 	},
 	Jensen = {
@@ -1648,7 +1660,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Motor Row Collision & Recovery",
 		personality = "Shop manager at Motor Row Collision & Recovery; calm under pressure, runs the tow dispatch and the paint booth, precise and quick.",
-		jobs = { "CollectionDetail" },
+		jobs = { "CollectionDetail", "CollisionInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1670,6 +1682,10 @@ local NPCs: { [string]: NPCDef } = {
 				"Some repaired cars go home today and need a wash, rinse and polish first.",
 				"The yard's full, and the cars that are done need cleaning before they're collected.",
 			},
+			-- (Level 13)
+			CollisionInside = {
+				"There's sanding dust all over the body shop, and the reception's windows need washing. Stay out of the paint booth.",
+			},
 		},
 	},
 	Turner = {
@@ -1682,7 +1698,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Commercial Motors, Motor Row",
 		personality = "General manager of Westbridge Commercial Motors; a former fleet mechanic who knows trucks inside out, practical and plain-spoken.",
-		jobs = { "FleetDetail" },
+		jobs = { "FleetDetail", "CommercialMotorsInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1703,6 +1719,85 @@ local NPCs: { [string]: NPCDef } = {
 			FleetDetail = {
 				"The vehicles on show are dusty, and a fleet buyer is coming by.",
 				"The vehicles on the lot need a wash, rinse and polish before the weekend.",
+			},
+			-- (Level 13)
+			CommercialMotorsInside = {
+				"The truck showroom's floor is a mess after the week we've had, and the windows on the corner need washing.",
+			},
+		},
+	},
+
+	-- (Level 13) Westbridge's parks and the T&L Academy: Julie approved both and their portraits
+	-- (docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md, 2026-12-19). They call once Level 13 is on.
+	Tran = {
+		id = "Tran",
+		displayName = "Ms. Tran",
+		portrait = "rbxassetid://123314749734912",
+		kind = "Community",
+		address = "Westbridge Commons",
+		district = "Westbridge",
+		area = "Commons",
+		place = "Westbridge Commons",
+		personality = "Westbridge's parks supervisor; cheerful and outdoorsy, proud of the Commons.",
+		jobs = { "EventLawnSouthwest", "EventLawnSoutheast", "SouthGreen" },
+		levelRequired = 13,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi! Ms. Tran, I look after Westbridge's parks. Mrs. Bennett says you're good with {work}. {need}",
+				"Ms. Tran here, from the parks department! Could you help the Commons with {work}? {need}",
+			},
+			returning = {
+				"Ms. Tran again! Everyone's enjoying {last}. {need}",
+				"It's Ms. Tran. {last} looked lovely all week. {need}",
+			},
+			regular = {
+				"Ms. Tran here, out on the Commons! {need}",
+				"It's Ms. Tran. The Commons wouldn't look like this without you. {need}",
+			},
+		},
+		needs = {
+			EventLawnSouthwest = {
+				"The event lawn took a beating at the weekend. The southwest corner needs a mow, and there's litter on its path.",
+			},
+			EventLawnSoutheast = {
+				"The event lawn's southeast corner is getting long, and the picnickers left litter on the path.",
+			},
+			SouthGreen = {
+				"The green between the lake and the bike path needs a mow, and the lake path could use a litter pickup.",
+			},
+		},
+	},
+	Ingram = {
+		id = "Ingram",
+		displayName = "Mrs. Ingram",
+		portrait = "rbxassetid://79794743722778",
+		kind = "Business",
+		address = "T&L Academy",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "T&L Academy, Commerce Park",
+		personality = "Facilities manager at the Transportation & Logistics Academy; a former long-haul driver and driving instructor, safety first, encouraging and organized.",
+		jobs = { "AcademyInside" },
+		levelRequired = 13,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello, Mrs. Ingram at the T&L Academy. Mr. Sawyer says you're reliable with {work}. {need}",
+				"Mrs. Ingram here, the driving academy in Commerce Park. Could you help with {work}? {need}",
+			},
+			returning = {
+				"Mrs. Ingram again. {last} passed my inspection. {need}",
+				"It's Mrs. Ingram. The new drivers noticed {last}. {need}",
+			},
+			regular = {
+				"Mrs. Ingram here. Safety first, and a clean floor is a safe floor. {need}",
+				"It's Mrs. Ingram. You know our routine better than my students do. {need}",
+			},
+		},
+		needs = {
+			AcademyInside = {
+				"New drivers start today. The lobby, the classroom and the break room need sweeping, and the front windows need washing.",
 			},
 		},
 	},

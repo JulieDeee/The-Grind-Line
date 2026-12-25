@@ -224,6 +224,32 @@ WorkSites.LIST = {
 		},
 		property = "Westbridge Town Hall lawn",
 	},
+	-- (Level 13) Ms. Tran (Westbridge Commons, tools/westbridge-build/Commons.luau): the event lawn's
+	-- two south corners, 68 by 33 each (top y 0.12), clear of the event setup (its last tables at z
+	-- -573), and the south green between the lake path and the cycling loop, either side of the Town
+	-- Hall walk (the green's grass, y 0). Each is its own work area, so an event and both corners can
+	-- be worked at once.
+	{
+		address = "Westbridge Commons",
+		jobId = "EventLawnSouthwest",
+		areas = { { x0 = 42.5, x1 = 110, z0 = -559, z1 = -526.5, y = 0.12 } },
+		property = "Westbridge Commons event lawn, southwest",
+	},
+	{
+		address = "Westbridge Commons",
+		jobId = "EventLawnSoutheast",
+		areas = { { x0 = 110, x1 = 177.5, z0 = -559, z1 = -526.5, y = 0.12 } },
+		property = "Westbridge Commons event lawn, southeast",
+	},
+	{
+		address = "Westbridge Commons",
+		jobId = "SouthGreen",
+		areas = {
+			{ x0 = -175, x1 = -145, z0 = -533, z1 = -519, y = 0 },
+			{ x0 = -140, x1 = -45, z0 = -533, z1 = -519, y = 0 },
+		},
+		property = "Westbridge Commons south green",
+	},
 	-- Ms. Parker (Lakeside Event Rentals): the event lawn on the Commons, a short walk from the
 	-- rental showroom.
 	{

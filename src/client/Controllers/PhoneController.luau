@@ -636,8 +636,15 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 
 -- The Contacts app's Customers tab: the customers met so far, by district (Phone/Places).
 function customersScreen(body: Instance)
+	-- (Level 13) Up to the game's last level (Config/Levels): someone who can't call yet isn't counted.
+	local lastLevel = require(ReplicatedStorage.Shared.Config.Levels).MAX_LEVEL
+	local customers: { [string]: NPCs.NPCDef } = {}
 	local met, total = 0, 0
-	for npcId in NPCs do
+	for npcId, npc in NPCs do
+		if npc.levelRequired > lastLevel and not contacts[npcId] then
+			continue
+		end
+		customers[npcId] = npc
 		total += 1
 		if contacts[npcId] then
 			met += 1
@@ -649,7 +656,7 @@ function customersScreen(body: Instance)
 		return
 	end
 	local now = Workspace:GetServerTimeNow()
-	local groups = Places.contacts(Districts, NPCs, level(), function(npcId)
+	local groups = Places.contacts(Districts, customers, level(), function(npcId)
 		return contacts[npcId] ~= nil
 	end)
 	local order = 2

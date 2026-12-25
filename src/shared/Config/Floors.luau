@@ -305,6 +305,63 @@ Floors.BY_JOB = {
 		},
 		ground = "Westbridge Town Hall ground floor",
 	},
+	-- (Level 13) Motor Row's five dealers and the T&L Academy (tools/westbridge-build). Desks, lifts,
+	-- cars and rugs leave no dust under them; the counters' staff sides are kept out.
+	-- Westbridge Commercial Motors: the showroom, in front of the back rooms (z -737), up to the parts
+	-- and service counter (x 633) and its two ServicePoints.
+	CommercialMotorsInside = {
+		y = 0.8,
+		areas = { { x0 = 601.2, x1 = 631, z0 = -736.6, z1 = -726 } },
+		keepOut = {},
+		ground = "Westbridge Commercial Motors showroom",
+	},
+	-- Motor Row Collision & Recovery: the body shop's three bays, in by the open roll-up doors. The
+	-- paint booth, the mixing and the parts rooms are behind its back wall (z -674).
+	CollisionInside = {
+		y = 0.25,
+		areas = { { x0 = 302.6, x1 = 335, z0 = -697, z1 = -674.8 } },
+		keepOut = {},
+		ground = "Motor Row Collision & Recovery body shop",
+	},
+	-- Westbridge Auto Service: the service hall's five bays, in by the three open doors
+	AutoServiceInside = {
+		y = 0.25,
+		areas = { { x0 = 217, x1 = 272.6, z0 = -691, z1 = -668.6 } },
+		keepOut = {},
+		ground = "Westbridge Auto Service hall",
+	},
+	-- Economy Motors: the pavilion's sales floor, in front of its back rooms (z -588)
+	EconomyInside = {
+		y = 0.8,
+		areas = { { x0 = 326, x1 = 356, z0 = -587.4, z1 = -574 } },
+		keepOut = {},
+		ground = "Economy Motors sales floor",
+	},
+	-- Premier Automotive: the hall, round the two plinths, the handover bay and reception
+	PremierInside = {
+		y = 0.8,
+		areas = { { x0 = 228.8, x1 = 277.8, z0 = -584.4, z1 = -554.2 } },
+		keepOut = {
+			{ x0 = 274.9, x1 = 278.4, z0 = -583, z1 = -564 }, -- behind the sales desks
+		},
+		ground = "Premier Automotive showroom",
+	},
+	-- The T&L Academy's ground floor (Academy.luau): the lobby, the corridor, the briefing room and the
+	-- break room. The restrooms, the stair and the training warehouse aren't in it.
+	AcademyInside = {
+		y = 0.8,
+		areas = {
+			{ x0 = -666.4, x1 = -648.6, z0 = -865.6, z1 = -833.2 }, -- the lobby
+			{ x0 = -693.6, x1 = -666.4, z0 = -852.8, z1 = -850.2 }, -- the corridor
+			{ x0 = -693.6, x1 = -667.6, z0 = -874.6, z1 = -853.6 }, -- the briefing room
+			{ x0 = -693.6, x1 = -678.6, z0 = -849.4, z1 = -832.9 }, -- the break room
+		},
+		keepOut = {
+			{ x0 = -666.75, x1 = -660.8, z0 = -865.6, z1 = -855.4 }, -- behind the enrollment counter
+			{ x0 = -660.8, x1 = -656, z0 = -864.5, z1 = -856 }, -- its ServicePoint
+		},
+		ground = "T&L Academy ground floor",
+	},
 	-- (Wave A, checkpoint 2) Westbridge Produce ② with ③: the staging strip the racked aisles
 	-- (ProduceRackSweep) leave, west of the dock lanes, and the order-pickup hall. The dock lanes
 	-- (x -466..-453: the Deliveries ServicePoint, where trucks and forklifts work, World's rule 1)

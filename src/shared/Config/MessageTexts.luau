@@ -145,6 +145,15 @@ MessageTexts.FAMILY = {
 	LakesideInside = "Inside",
 	CopperSpoonInside = "Inside",
 	TownHallInside = "Sweeping",
+	CommercialMotorsInside = "Sweeping",
+	CollisionInside = "Sweeping",
+	AutoServiceInside = "Sweeping",
+	EconomyInside = "Sweeping",
+	PremierInside = "Sweeping",
+	AcademyInside = "Sweeping",
+	EventLawnSouthwest = "Lawn",
+	EventLawnSoutheast = "Lawn",
+	SouthGreen = "Lawn",
 	WillowYardDriveOne = "Garden",
 	WillowYardDriveTwo = "Garden",
 	StarLaundryGrounds = "Outside",
@@ -556,6 +565,19 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		after = "Parker",
 		text = "The Copper Spoon caters our events. Ms. Moretti could use a hand in the kitchen.",
 		button = directions("The Copper Spoon", "CopperSpoon"),
+	},
+	-- Level 13
+	{
+		from = "Bennett",
+		about = { "Tran" },
+		text = "Ms. Tran looks after the Commons for the town. The lawns are growing fast, so I passed on your name.",
+		button = directions("the Commons", "WestbridgeCommons"),
+	},
+	{
+		from = "Sawyer",
+		about = { "Ingram" },
+		text = "We supply the driving academy in Commerce Park. Mrs. Ingram runs a tidy ship there and could use your help.",
+		button = directions("the T&L Academy", "TransportAcademy"),
 	},
 } :: { WestbridgeIntro }
 

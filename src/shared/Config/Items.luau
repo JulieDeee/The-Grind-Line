@@ -170,6 +170,9 @@ local MOW_JOBS = {
 	"WillowYardDriveTwo",
 	"StarLaundryGrounds",
 	"LakesideGrounds",
+	"EventLawnSouthwest",
+	"EventLawnSoutheast",
+	"SouthGreen",
 }
 local CAR_JOBS = {
 	"CarWash",
@@ -208,6 +211,11 @@ local WINDOW_JOBS = {
 	"LakesideInside",
 	"CopperSpoonInside",
 	"TownHallGrounds",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"AcademyInside",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -229,6 +237,7 @@ local BLOWER_JOBS = {
 	"BrightwaterGrounds",
 	"CopperSpoonGrounds",
 	"TownHallGrounds",
+	"PremierInside",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -296,6 +305,12 @@ local BROOM_JOBS = {
 	"LakesideInside",
 	"CopperSpoonInside",
 	"TownHallInside",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"PremierInside",
+	"AcademyInside",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -326,6 +341,9 @@ local TRASH_JOBS = {
 	"BrightwaterInside",
 	"LakesideInside",
 	"CopperSpoonInside",
+	"EventLawnSouthwest",
+	"EventLawnSoutheast",
+	"SouthGreen",
 	"HouseCleaning",
 	"HomeCleaning",
 }

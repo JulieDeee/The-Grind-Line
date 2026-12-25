@@ -187,6 +187,18 @@ Leaves.BY_JOB = {
 		minSeconds = 10,
 		ground = "The Copper Spoon terrace",
 	},
+	-- (Level 13) Premier Automotive: the sign bed's mulch under the red maple (PremierAutomotive.luau: the
+	-- maple at (215, -472), its crown 13 across) and the walk from Gateway Drive beside it, where
+	-- the piles are. The bed's grasses stand along its two ends.
+	PremierMapleLeaves = {
+		areas = {
+			{ x = 215, z = -471.5, w = 12, d = 14, y = 0.55 },
+			{ x = 206, z = -471, w = 3.4, d = 24, y = 0.8 },
+		},
+		piles = { { 206, -480 }, { 206, -462 } },
+		minSeconds = 10,
+		ground = "Premier Automotive maple bed",
+	},
 } :: { [string]: Place }
 
 -- (Level 13) A business's one outside job blows its older job's own leaves, the same work area

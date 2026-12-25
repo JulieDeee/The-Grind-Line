@@ -1082,6 +1082,8 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		-- (Julie's playtest, 2026-12-20, 494d71c) the Motor Row managers
 		Young = "82442032755975", Quinn = "109447044813972", Ellis = "134633640979494",
 		Jensen = "71035559657058", Turner = "90733150110668",
+		-- (Level 13, being built) the parks supervisor and the Academy's facilities manager
+		Tran = "123314749734912", Ingram = "79794743722778",
 	}
 	local register = require("@lune/fs").readFile("docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md")
 	for name, assetId in PORTRAITS do
@@ -1146,7 +1148,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			end
 		end
 	end
-	eq(count, 16, "16 Westbridge customers (the five Motor Row managers since 2026-12-20)")
+	eq(count, 18, "18 Westbridge customers (Level 13's two since 2026-12-25)")
 	for _, site in WorkSites.LIST do
 		eq(
 			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil),
@@ -1313,6 +1315,9 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		StarLaundryInside = 13, BrightwaterInside = 13, LakesideInside = 13, CopperSpoonInside = 13,
 		StarLaundryGrounds = 13, BrightwaterGrounds = 13, LakesideGrounds = 13, CopperSpoonGrounds = 13,
 		TownHallInside = 13, TownHallGrounds = 13, WillowYardDriveOne = 13, WillowYardDriveTwo = 13,
+		-- the five dealers', the Academy's and the Commons'
+		CommercialMotorsInside = 13, CollisionInside = 13, AutoServiceInside = 13, EconomyInside = 13,
+		PremierInside = 13, AcademyInside = 13, EventLawnSouthwest = 13, EventLawnSoutheast = 13, SouthGreen = 13,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1332,7 +1337,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 31, "Level 12's eight new jobs and Level 13's first 23; every other one is measured and priced")
+	eq(nPending, 40, "Level 12's eight new jobs and Level 13's 32; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -5106,7 +5111,7 @@ test("the 17 customers", function()
 		eq(npc.address ~= "Maplewood Apts 1A", true, `{id} isn't in the player's studio`)
 	end
 	eq(count, 17, "17 customers in Maplewood")
-	eq(westbridge, 16, "(Level 11) and 16 in Westbridge (the Motor Row managers since 2026-12-20)")
+	eq(westbridge, 18, "(Level 11) and 18 in Westbridge (Level 13's two since 2026-12-25)")
 	eq(kinds.Homeowner, 8, "8 homeowners")
 	eq(kinds.Apartment, 3, "3 apartment residents")
 	eq(kinds.Business, 4, "4 business owners")
@@ -18291,8 +18296,9 @@ do
 end
 
 -- (Level 13, docs/gameplay/LEVEL_13_PLAN.md) The six Level 11 businesses' one inside job and one
--- outside job each, the four Level 12 businesses' and Town Hall's, and the two homes': who calls, what
--- it takes the place of, and the places on its round after its own.
+-- outside job each, the four Level 12 businesses' and Town Hall's, the two homes', the five dealers' and
+-- the Academy's, and the Commons' lawns: who calls, what it takes the place of, and the places on its
+-- round after its own.
 local THIRTEEN = {
 	HarvestInside = {
 		npc = "Becker",
@@ -18412,8 +18418,22 @@ local THIRTEEN = {
 		older = { "WillowYardTwo" },
 		round = { "WillowBedsTwo", "WillowDriveTwo" },
 	},
+	CommercialMotorsInside = {
+		npc = "Turner",
+		family = "Sweeping",
+		older = {},
+		round = { "CommercialMotorsWindows" },
+	},
+	CollisionInside = { npc = "Jensen", family = "Sweeping", older = {}, round = { "CollisionWindows" } },
+	AutoServiceInside = { npc = "Ellis", family = "Sweeping", older = {}, round = { "AutoServiceWindows" } },
+	EconomyInside = { npc = "Young", family = "Sweeping", older = {}, round = { "EconomyWindows" } },
+	PremierInside = { npc = "Quinn", family = "Sweeping", older = {}, round = { "PremierMapleLeaves" } },
+	AcademyInside = { npc = "Ingram", family = "Sweeping", older = {}, round = { "AcademyWindows" } },
+	EventLawnSouthwest = { npc = "Tran", family = "Lawn", older = {}, round = { "EventLawnPathWest" } },
+	EventLawnSoutheast = { npc = "Tran", family = "Lawn", older = {}, round = { "EventLawnPathEast" } },
+	SouthGreen = { npc = "Tran", family = "Lawn", older = {}, round = { "LakePathSouth" } },
 }
-test("Level 13's first 23: off, priced by the framework, each in place of its older jobs", function()
+test("Level 13's 32 new jobs: off, priced by the framework, each in place of its older jobs", function()
 	local function r5(x: number): number
 		return math.floor(x / 5 + 0.5) * 5
 	end
@@ -18459,7 +18479,7 @@ test("Level 13's first 23: off, priced by the framework, each in place of its ol
 			eq(Calls.outgrown(Jobs[older], {}, Jobs), false, `{older}: rings until then`)
 		end
 	end
-	eq(n, 23, "23 jobs")
+	eq(n, 32, "32 jobs, the plan's list")
 	eq(replaced, 35, "in place of 35 older ones")
 	for id, job in Jobs do
 		local by = job.outgrownBy
@@ -18471,7 +18491,7 @@ test("Level 13's first 23: off, priced by the framework, each in place of its ol
 	eq(Calls.splitFor(13) and Calls.splitFor(13).share, 0.85, "85% of calls from Westbridge")
 	eq(Calls.splitFor(12) and Calls.splitFor(12).share, 0.7, "70% before it")
 end)
-test("Level 13's first 23: their older jobs' own places, all held, closed one at a time", function()
+test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one at a time", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local BASE = {
 		Mower = "GroundsMowing",
@@ -18589,6 +18609,36 @@ test("Level 13's first 23: their older jobs' own places, all held, closed one at
 	for _, place in { "StarEastLotCleanup", "BrightwaterLotCleanup", "LakesideYardCleanup", "SpoonLotCleanup" } do
 		for _, a in Grounds.BY_JOB[place][1].areas do
 			eq(a.x1 <= -218 and a.x0 >= -572, true, `{place}: between the two lots' aisles`)
+		end
+	end
+	-- the Commons' lawns: clear of the event setup's last tables, and apart; their litter keeps off the
+	-- lawns and the cycling loop (z -518 to -512, tools/westbridge-build/Commons.luau)
+	do
+		local south, lawns = -math.huge, {}
+		for _, entry in WorkSites.LIST do
+			if entry.address == "Westbridge Commons" then
+				lawns[entry.jobId] = entry
+			elseif entry.jobId == "EventSetup" then
+				for _, mark in (entry.layout :: any).marks do
+					south = math.max(south, mark.z)
+				end
+			end
+		end
+		local west, east, green = lawns.EventLawnSouthwest, lawns.EventLawnSoutheast, lawns.SouthGreen
+		for _, entry in { west, east } do
+			local a = entry.areas[1]
+			eq(a.z0 >= south + 10, true, `{entry.jobId}: at least 10 from the event's last tables`)
+			eq(a.z1 <= -526, true, `{entry.jobId}: inside the gravel path`)
+		end
+		eq(west.areas[1].x1 <= east.areas[1].x0, true, "the two corners don't meet")
+		eq(west.property ~= east.property and east.property ~= green.property, true, "three work areas")
+		for _, a in green.areas do
+			eq(a.z0 >= -534 and a.z1 <= -518, true, "the south green: between the lake path and the cycling loop")
+		end
+		for _, place in { "EventLawnPathWest", "EventLawnPathEast", "LakePathSouth" } do
+			for _, a in Grounds.BY_JOB[place][1].areas do
+				eq(a.z1 <= -522, true, `{place}: off the cycling loop`)
+			end
 		end
 	end
 	-- the records room joins the older sweep's own two rooms
@@ -20794,7 +20844,7 @@ test("the phone draws the new home screen, the Wallet, Maps and Contacts from co
 			["laid out with the phone"] = "homeScreen.place({ expanded = expanded, compact = L.compact, width = sw, height = sh })",
 			["the player's own district in the date line"] = "Places.nameOf(Districts, here())",
 			["Maps from the districts"] = "Places.sections(Districts, level(), here())",
-			["Contacts by district"] = "Places.contacts(Districts, NPCs, level(),",
+			["Contacts by district"] = "Places.contacts(Districts, customers, level(),",
 			["the Wallet"] = "WalletView.draw(walletKit, body, 1, {",
 			["a locked app's own shake"] = "homeScreen.iconOf(app.id)",
 		}

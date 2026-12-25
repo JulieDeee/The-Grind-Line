@@ -237,6 +237,41 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 13) Westbridge Commons (Ms. Tran), each beside its lawn (Config/WorkSites): the gravel path
+	-- round the event lawn's south corners (Commons.luau: 4 wide, top 0.2), and the lake path along
+	-- the lake's south shore (6 wide, top 0.35). Never the cycling loop.
+	EventLawnPathWest = {
+		{
+			name = "Westbridge Commons gravel path, southwest",
+			coverage = 0.4,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 38, x1 = 42, z0 = -574, z1 = -526, y = 0.2 },
+				{ x0 = 38, x1 = 108, z0 = -526, z1 = -522, y = 0.2 },
+			},
+		},
+	},
+	EventLawnPathEast = {
+		{
+			name = "Westbridge Commons gravel path, southeast",
+			coverage = 0.4,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 178, x1 = 182, z0 = -574, z1 = -526, y = 0.2 },
+				{ x0 = 112, x1 = 182, z0 = -526, z1 = -522, y = 0.2 },
+			},
+		},
+	},
+	LakePathSouth = {
+		{
+			name = "Westbridge Commons lake path, south",
+			coverage = 0.25,
+			minSeconds = 5,
+			areas = {
+				{ x0 = -168, x1 = -52, z0 = -539.6, z1 = -534.4, y = 0.35 },
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 -- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),
