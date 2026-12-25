@@ -445,6 +445,7 @@ end
 -- Which way the camera looks at each tool (from its middle), so it reads well.
 local VIEW_FROM = {
 	Bicycle = Vector3.new(1, 0.3, 0.12), -- from the side, a little above
+	RoadBike = Vector3.new(1, 0.3, 0.12), -- the same: its chain side, facing right
 	Mower = Vector3.new(1.1, 0.9, -1),
 	Blower = Vector3.new(1.3, 0.5, 0.8),
 	Vacuum = Vector3.new(1.3, 0.6, 0.9),

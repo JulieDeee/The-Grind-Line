@@ -17271,6 +17271,24 @@ test("job card: clear of the cash and level pills on every screen, with the mess
 	eq(tester:find("toggle.Size = UDim2.fromOffset(110, 26)", 1, true) ~= nil, true, "and 26 tall")
 end)
 
+test("shopping: every vehicle in the shop has its own camera view (the Garage uses the same)", function()
+	local fs = require("@lune/fs")
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	local views = shop:match("local VIEW_FROM = (%b{})")
+	local seen = 0
+	for _, vehicle in Vehicles.LIST do
+		local item = Items.get(vehicle.id)
+		if item then
+			seen += 1
+			eq(item.model, vehicle.prop, `{vehicle.id}: its picture is the vehicle itself`)
+			eq(views:find(`\n\t{vehicle.prop} = Vector3.new`, 1, true) ~= nil, true, `{vehicle.id}: a view`)
+		end
+	end
+	eq(seen >= 2, true, "both bicycles")
+	local garage = fs.readFile("src/client/Controllers/GarageApp.luau")
+	eq(garage:find("ShopApps.picture(f, item,", 1, true) ~= nil, true, "the Garage's picture")
+end)
+
 test("shopping: the wide kits fit Inventory's small square, and nothing else moves", function()
 	local shop = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
 	eq(
