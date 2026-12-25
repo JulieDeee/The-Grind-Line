@@ -997,6 +997,80 @@ local Props: { [string]: Prop } = {
 			},
 		},
 	},
+	-- (Level 13) The paint roller for the ground (EquipmentService sizes them and puts them on a pole): its
+	-- sleeve in each color, and the steel yoke and grip of the standard one and of the Pro's wider one.
+	RollerSleeveBlue = {
+		size = Vector3.new(1.208, 0.458, 0.45),
+		pieces = {
+			{
+				name = "RollerSleeveBlue",
+				mesh = "rbxassetid://119101111875541",
+				texture = "rbxassetid://139433295128927",
+				size = Vector3.new(1.208, 0.458, 0.45),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerSleeveWhite = {
+		size = Vector3.new(1.105, 0.457, 0.45),
+		pieces = {
+			{
+				name = "RollerSleeveWhite",
+				mesh = "rbxassetid://127716181864383",
+				texture = "rbxassetid://72111042189900",
+				size = Vector3.new(1.105, 0.457, 0.45),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerYoke = {
+		size = Vector3.new(1.205, 0.838, 0.131),
+		pieces = {
+			{
+				name = "RollerYoke",
+				mesh = "rbxassetid://130380474979129",
+				texture = "rbxassetid://102520281663081",
+				size = Vector3.new(1.205, 0.838, 0.131),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerGrip = {
+		size = Vector3.new(0.202, 0.948, 0.196),
+		pieces = {
+			{
+				name = "RollerGrip",
+				mesh = "rbxassetid://118754230898444",
+				texture = "rbxassetid://94816996369204",
+				size = Vector3.new(0.202, 0.948, 0.196),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerYokePro = {
+		size = Vector3.new(1.205, 0.84, 0.125),
+		pieces = {
+			{
+				name = "RollerYokePro",
+				mesh = "rbxassetid://96722543252130",
+				texture = "rbxassetid://88520450683067",
+				size = Vector3.new(1.205, 0.84, 0.125),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerGripPro = {
+		size = Vector3.new(0.247, 0.932, 0.248),
+		pieces = {
+			{
+				name = "RollerGripPro",
+				mesh = "rbxassetid://121605371559551",
+				texture = "rbxassetid://74579619318205",
+				size = Vector3.new(0.247, 0.932, 0.248),
+				offset = CFrame.new(),
+			},
+		},
+	},
 	-- (Level 13) The Commercial Car Wash Kit's three: a thick wash pad with a grip, a full-size drying
 	-- towel, and a nozzle with a wide spray head (grip down, spraying forward). The towel hangs over the
 	-- hand in soft folds, a side to the left and one to the right (Executive Development, 2026-12-25:

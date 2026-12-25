@@ -1019,15 +1019,19 @@ local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 	end)
 end
 
--- (Level 13) A paint roller on a long pole, for paint on the ground: a fluffy sleeve full of paint
--- flat on the paving, the wire frame bent back from one end of it to the grip, and the pole up to both
--- fists. The sleeve is the color being rolled (Config/Jobs: "Roller" the spaces' blue, "WhiteRoller"
--- white). An owner of the Pro Paintbrush has the wider one, on a metal pole with an orange grip.
-local SLEEVE = {
-	Roller = Color3.fromRGB(40, 92, 168), -- the accessible spaces' own blue (Sawyer.luau, Academy.luau)
-	WhiteRoller = Color3.fromRGB(240, 240, 235),
+-- (Level 13) A paint roller on a long pole, for paint on the ground: a wound lambswool sleeve full of
+-- paint lies flat on the paving, a steel yoke holds it at both ends, and the yoke's grip is screwed onto
+-- the pole, up to both fists. Realistic meshes (Config/Props); the pole is a plain round rod. The sleeve
+-- is the color being rolled (Config/Jobs: "Roller" the spaces' blue, "WhiteRoller" white). The standard
+-- one has a black grip and a wooden pole. An owner of the Pro Paintbrush has the wider one: orange
+-- ends and grip, on a metal pole.
+local SLEEVES = {
+	Roller = { prop = "RollerSleeveBlue", color = Color3.fromRGB(40, 92, 168) },
+	WhiteRoller = { prop = "RollerSleeveWhite", color = Color3.fromRGB(240, 240, 235) },
 }
-local function roller(model: Model, root: BasePart, humanoid: Humanoid, ahead: number, color: Color3)
+type Sleeve = typeof(SLEEVES.Roller)
+local TURNED = CFrame.Angles(0, 0, math.pi) -- (the yoke and grip were made with the sleeve at the top)
+local function roller(model: Model, root: BasePart, humanoid: Humanoid, ahead: number, sleeve: Sleeve)
 	local pro = building >= 2
 	longHandled(model, root, humanoid, ahead, true, function(pose, foot, body)
 		local wide = (if pro then 2 else 1.5) * body
@@ -1052,55 +1056,63 @@ local function roller(model: Model, root: BasePart, humanoid: Humanoid, ahead: n
 				material
 			)
 			p.Shape = Enum.PartType.Cylinder
-			return p
 		end
 		local function across(x: number): Vector3
 			return Vector3.new(x, 0, 0)
 		end
-		rod("Sleeve", across(-wide / 2), across(wide / 2), 2 * r, color, Enum.Material.Fabric)
-		for _, side in { -1, 1 } do -- its end caps
-			rod(
-				"Cap",
-				across(side * wide / 2),
-				across(side * (wide / 2 + 0.03 * body)),
-				1.5 * r,
-				DARK,
-				Enum.Material.SmoothPlastic
-			)
-		end
-		-- the wire frame: out of the sleeve's right end, up beside it and back to the middle
-		local out = wide / 2 + 0.13 * body
-		local wire = 0.075 * body
-		local bends = {
-			across(wide / 2),
-			across(out),
-			Vector3.new(out, 0.42 * body, 0),
-			Vector3.new(0, 0.62 * body, 0),
-			Vector3.new(0, 0.85 * body, 0),
-		}
-		for i = 2, #bends do
-			rod("Frame", bends[i - 1], bends[i], wire, STEEL, Enum.Material.Metal)
-			local bend = part(
-				model,
-				"Bend",
-				Vector3.one * wire,
-				middle * CFrame.new(bends[i]),
-				STEEL,
-				Enum.Material.Metal
-			)
-			bend.Shape = Enum.PartType.Ball
-		end
-		-- the grip the pole screws into, the pole, and the cap on its end
-		local top = BroomPose.MESH_Y * pose.scale - r
 		local function up(y: number): Vector3
 			return Vector3.new(0, y, 0)
 		end
+		-- a mesh `size` big at `cf` from the sleeve's middle; false if it won't load
+		local function mesh(prop: string, size: Vector3, cf: CFrame): boolean
+			local p = heldMesh(model, prop, 1, middle * cf)
+			if p then
+				p.Size = size
+			end
+			return p ~= nil
+		end
 		local trim = if pro then Hartwell.ORANGE else DARK
-		rod("Grip", up(0.8 * body), up(1.45 * body), 0.21 * body, trim, Enum.Material.SmoothPlastic)
-		rod("Collar", up(1.4 * body), up(1.52 * body), 0.26 * body, DARK, Enum.Material.SmoothPlastic)
+		if not mesh(sleeve.prop, Vector3.new(wide, 2 * r, 2 * r), CFrame.identity) then
+			rod("Sleeve", across(-wide / 2), across(wide / 2), 2 * r, sleeve.color, Enum.Material.Fabric)
+		end
+		if not pro then -- (the sleeves' own ends are the Pro's orange)
+			for _, side in { -1, 1 } do
+				rod(
+					"Cap",
+					across(side * (wide / 2 - 0.05 * body)),
+					across(side * (wide / 2 + 0.015 * body)),
+					1.72 * r,
+					DARK,
+					Enum.Material.SmoothPlastic
+				)
+			end
+		end
+		local yoke = Vector3.new(wide * 1.09, 0.84 * body, 0.125 * body)
+		if
+			not mesh(
+				if pro then "RollerYokePro" else "RollerYoke",
+				yoke,
+				CFrame.new(0, 0.365 * body, 0) * TURNED
+			)
+		then
+			rod("Frame", up(0), up(0.8 * body), 0.075 * body, STEEL, Enum.Material.Metal)
+		end
+		local grip = Vector3.new(0.25, 0.93, 0.25) * body
+		if
+			not mesh(
+				if pro then "RollerGripPro" else "RollerGrip",
+				grip,
+				CFrame.new(0, 1.2 * body, 0) * TURNED
+			)
+		then
+			rod("Grip", up(0.74 * body), up(1.66 * body), 0.21 * body, trim, Enum.Material.SmoothPlastic)
+		end
+		-- the pole, the collar that holds it in the grip, and the cap on its end
+		local top = BroomPose.MESH_Y * pose.scale - r
+		rod("Collar", up(1.6 * body), up(1.74 * body), 0.21 * body, DARK, Enum.Material.SmoothPlastic)
 		rod(
 			"Pole",
-			up(1.45 * body),
+			up(1.6 * body),
 			up(top),
 			0.15 * body,
 			if pro then STEEL else WOOD,
@@ -1612,8 +1624,8 @@ local function build(player: Player)
 		blower(model, root, humanoid)
 	elseif holding.tool == "Broom" then
 		broom(model, root, humanoid, holding.ahead)
-	elseif SLEEVE[holding.tool] then
-		roller(model, root, humanoid, holding.ahead, SLEEVE[holding.tool])
+	elseif SLEEVES[holding.tool] then
+		roller(model, root, humanoid, holding.ahead, SLEEVES[holding.tool])
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "PressureWasher" then
