@@ -227,6 +227,18 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 13) Sawyer's yard lane, the Yard Cleanup's own ground, littered from end to end: its few
+	-- pieces with the store's sweep were 79 s, less than the cleanup alone pays for (Studio 2026-12-25)
+	SawyerYardLaneCleanup = {
+		{
+			name = "Sawyer Lumber yard",
+			coverage = 0.6,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -417, z0 = -870, z1 = -854, y = 0.2 },
+			},
+		},
+	},
 	SpoonLotCleanup = {
 		{
 			name = "The Copper Spoon west lot",

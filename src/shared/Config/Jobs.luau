@@ -2865,7 +2865,7 @@ addSteps(
 	"JunctionTruckCourtCleanup",
 	"Pick up the truck court's litter"
 )
-addSteps("SawyerInside", "YardCleanup", "YardCleanup", "Pick up the yard lane's litter")
+addSteps("SawyerInside", "YardCleanup", "SawyerYardLaneCleanup", "Pick up the yard lane's litter")
 addSteps("TravelCenterInside", "TravelCenterWindows", "TravelCenterWindows", "Wash the store's windows")
 addSteps("SpaInside", "WindowCleaning", "SpaWindows", "Wash the Spa's windows")
 addSteps("SpaInside", "GroundsCleanup", "SpaPayLaneCleanup", "Pick up the pay lanes' litter")
@@ -2957,8 +2957,16 @@ addSteps(
 	"TravelCenterGrounds",
 	"TruckParkingCleanupA",
 	"TruckParkingCleanupA",
-	"Pick up the truck parking's litter"
+	"Pick up the west bays' litter"
 )
+-- (Level 13 has no call for the east half on its own: Config/Calls)
+addSteps(
+	"TravelCenterGrounds",
+	"TruckParkingCleanupB",
+	"TruckParkingCleanupB",
+	"Pick up the east bays' litter"
+)
+Jobs.JunctionGrounds.steps[2].coverage = 0.95 -- (the older job's 0.8)
 -- the whole apron at one go: grime on all of it, a little wider apart than the halves' 1.4
 Jobs.HarvestGrounds.steps[2].coverage = 1
 Jobs.SawyerGrounds.steps[2].coverage = 0.75 -- between its two halves' 0.8 and 0.7

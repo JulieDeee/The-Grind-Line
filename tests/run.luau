@@ -1851,8 +1851,11 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	)
 	-- Each litter place is its own work area, apart from the car park's shared one and the closed
 	-- areas T&L never closes together (Config/WorkBarriers): Junction's, the truck parking's halves
-	local together =
-		{ ["Junction Freight & Parcel truck ground"] = 1, ["Westbridge Travel Center truck parking"] = 1 }
+	local together = {
+		["Junction Freight & Parcel truck ground"] = 1,
+		["Westbridge Travel Center truck parking"] = 1,
+		["Sawyer Lumber yard"] = 1, -- (Level 13) the same lane, littered end to end (SawyerInside)
+	}
 	local names = {}
 	for _, places in Grounds.PLACES do
 		for _, place in places do
@@ -18398,7 +18401,7 @@ local THIRTEEN = {
 		npc = "Sawyer",
 		family = "Inside",
 		older = { "SawyerStoreSweep", "YardCleanup" },
-		round = { "YardCleanup" },
+		round = { "SawyerYardLaneCleanup" },
 	},
 	TravelCenterInside = {
 		npc = "Dawson",
@@ -18445,7 +18448,7 @@ local THIRTEEN = {
 		npc = "Dawson",
 		family = "Outside",
 		older = { "ForecourtWash", "TruckParkingCleanupA" },
-		round = { "TruckParkingCleanupA" },
+		round = { "TruckParkingCleanupA", "TruckParkingCleanupB" },
 	},
 	StarLaundryInside = {
 		npc = "Chen",
