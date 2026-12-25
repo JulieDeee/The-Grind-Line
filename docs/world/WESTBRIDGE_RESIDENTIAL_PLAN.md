@@ -538,6 +538,24 @@ come from them. What's left from QA's points:
 - **The copy test's draw calls, read again three times (2026-12-24):** the north row reads 155 to 156
   with four homes and 100 to 101 with five. The fifth home hides part of the town behind the row.
 
+### After version 127 (2026-12-25)
+
+Published by Julie with houses 2 and 3's beds and the townhomes' lighter window boxes in it.
+- **The townhome WC's basin** (QA section 19.1: the largest body gets only partly in). Proposed to Interior
+  Design: slide it 1.1 along its wall towards the door, to lx 11.8–13.0 × lz 17.9–18.9. Nothing is
+  removed and no wall changes. Worked out from QA's figures; not walked yet.
+- **The camera on two stairs** (one jump each: 10.2 at block A's upper landing, 9.9 at house 1's half
+  landing). Proposed to Gameplay Development: an invisible `CameraZone` marker with `MaxZoom` = 5 over block
+  A's and B's stairs and landings and each house's stair (Residential), and the player's screen easing the
+  zoom to it inside (Gameplay). None at the townhomes, whose stairs never jump.
+- **Level 13:** the driveways' and front walks' figures at houses 1 and 2 went to Gameplay Development.
+- **Ready on disk, waiting for their go:**
+  - houses 4 to 9: in a dry run all six have their beds and markers, and their beds are as clear as houses
+    1 to 3's. They wait for a real cut in the far-away flowers;
+  - townhomes 5 to 7 and the south row, 8 to 14: in a dry run both rows build whole. They wait for the
+    planting decision and Julie's two-player test. The builder has a section for the south row
+    (`TownhomeRowSouth`), which also sets its greybox aside.
+
 ## 5. The budget (measured at each checkpoint)
 
 | Item | Plan |
