@@ -568,13 +568,15 @@ test(
 			local owners = ownersOf(jobId)
 			eq(#owners, 1, `{jobId}: one customer`)
 			-- the same customer keeps a longer job of the same kind (its main skill), still ringing.
-			-- (2026-12-24) Four are apart: since Julie's pay cut, at the measured times, the forecourt
-			-- wash each of their customers keeps is the shorter one. It's still the same kind of work.
+			-- (2026-12-24) Five are apart: since Julie's pay cut, at the measured times, the forecourt
+			-- wash four of their customers keep is the shorter one. It's still the same kind of work.
 			local kept = ({
 				ProduceApronWashNorth = "ProduceForecourtWash",
 				ProduceApronWashSouth = "ProduceForecourtWash",
 				DieselLaneWashD1 = "ForecourtWash",
 				DieselLaneWashD2 = "ForecourtWash",
+				-- (2026-12-25) as long and as well paid now, with more XP (its new price)
+				SpaPayLaneWash = "SpaVacuumBayWash",
 			} :: { [string]: string })[jobId]
 			local longer = nil
 			for _, other in NPCs[owners[1]].jobs do
@@ -2037,7 +2039,7 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 			s = 75,
 		},
 		-- the birch bed, then the bays' wash
-		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, measured = 114.0, s = 120 },
+		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, measured = 90.0, s = 90 },
 		-- the glass, then into the bays by the staff room's side door (100 studs on the path)
 		SpaWindows = { place = "SpaBaySweep", steps = { 3 }, measured = 111.7, s = 105 },
 		-- (2026-12-24, 2 panes) the median of 73.6, 74.0, 81.1, 82.3 and 85.2 s
@@ -19461,7 +19463,7 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		TruckParkingCleanupA = 120, -- 118.6 s
 		TruckParkingCleanupB = 90, -- 93.3 s
 		SpaPayLaneWash = 90, -- 97.1 s
-		SpaVacuumBayWash = 120, -- 114.0 s, the birch bed first
+		SpaVacuumBayWash = 90, -- 90.0 s (2026-12-25), the birch bed first
 	}
 	local n = 0
 	for jobId, area in WorkBarriers.BY_JOB do
@@ -22314,6 +22316,15 @@ do
 					p.tap(assert(button("Confirm", p.view), "the kit's sheet"))
 					eq(p.sent[1], "BuyBundle ProDeliveryKit", `{case}, with the {own}: the kit`)
 				end
+			end
+			-- the server refuses it in Shopping's words
+			for _, level in { 7, 12, 13 } do
+				eq(
+					Inventory.needsWords(catalog.get("FrontCargoBasket"), level, catalog.get),
+					if on and level == 13 then "Needs either bicycle" else "Needs the Cruiser Bicycle",
+					`the server's words, Road Bike {if on then "on sale" else "hidden"}, Level {level}`
+				)
+				eq(Inventory.needsWords(catalog.get("RearRackPanniers"), level, catalog.get), "Needs the Front Cargo Basket")
 			end
 			-- the server sells it to a player with only the Road Bike, and it goes on that bike
 			local data: any = { Cash = 100, Inventory = { Items = { RoadBike = { boughtAt = 0, price = 2000 } }, Equipped = {} } }

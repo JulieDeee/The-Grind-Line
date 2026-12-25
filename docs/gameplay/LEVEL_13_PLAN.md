@@ -382,9 +382,11 @@ than a person. Standard tools; the pay is today's rule (25 s a car, 6 s between 
 - Westbridge Auto Service: three cars stand on open ground. The others there are on a lift or in a bay with no room round them.
 - **Vacuum Bays Wash** (Level 11, live): 93, 90 and 87 s in three runs, against 114 when it was priced ($250 and 185 XP for
   120 s). It has 247 marks to wash now and had 329; a parked car covers about that many, and the second car at the vacuums
-  is new. At 90 s the framework gives $190 and 150 XP. It stays at $250 unless Julie says otherwise: it's live.
+  is new. At 90 s the framework gives $190 and 150 XP, and that is its price now (Julie, 2026-12-25: "yes
+  to lowering the vacuum bays"). It replaces no job and no job replaces it.
 - **Auto Spa, inside, from the staff door** (off): about 101 and 105 s without the lost time, against the 112.6 s it was
-  priced on ($250 and 185 XP for 120 s). At 105 s the framework gives $220 and 165 XP. Not changed yet.
+  priced on ($250 and 185 XP for 120 s). At 105 s the framework gives $220 and 165 XP, the same as Spa Windows,
+  which it replaces and adds work to. It keeps $250 and 185 XP (Executive Development, 2026-12-25).
 
 **The drying towel** (Executive Development, 2026-12-25) is a new model: a soft cloth hanging from the fingers in folds, with
 a dark blue hem. It was a flat slab that looked like a metal rod from the side. Checked in Studio from the player's own

@@ -2459,13 +2459,14 @@ Jobs.SpaVacuumBayWash = commercial("PressureWashing", {
 	done = "the vacuum-bay paving",
 	order = 102,
 	-- (Combined jobs) with #27, the birch bed's leaves (5.9 s alone, just north of the tape), as its
-	-- first step (H): measured whole in Studio (2026-12-23, 60 fps) at 114.0 s, at 120 (+10% XP);
-	-- priced by the framework
-	pay = 250,
-	xp = 185,
-	skills = { PropertyMaintenance = 70, Cleaning = 20, Landscaping = 10, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 50,
+	-- first step (H). A second car parks at the vacuums now, over about 80 of the marks: measured whole
+	-- again in Studio (2026-12-25, 60 fps) at 93, 90 and 87 s (114 before), at 90 (+10% XP); priced by
+	-- the framework (Julie, 2026-12-25: "yes to lowering the vacuum bays")
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 50, Cleaning = 15, Landscaping = 10, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 40,
 })
 -- The washes' grime: the dock aprons, the diesel lanes and the pay lanes washed all over at 1.4
 -- apart, as Harvest's service strip (inside the tape they're narrow: a lane is 8 wide between the

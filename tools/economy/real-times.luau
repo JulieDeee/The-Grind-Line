@@ -75,7 +75,7 @@ return {
 	TravelCenterLawn = { work = 113.6, min = 70 },
 	SpaWindows = { work = 111.7, min = 60 },
 	TownHallPorticoWash = { work = 81.1, min = 60 }, -- (2026-12-24, 2 panes)
-	SpaVacuumBayWash = { work = 114.0, min = 50 },
+	SpaVacuumBayWash = { work = 90.0, min = 40 }, -- (2026-12-25, a second parked car)
 	ProduceApronWashNorth = { work = 102.4, min = 45 },
 	ProduceApronWashSouth = { work = 100.3, min = 45 },
 	HarvestApronWashNorth = { work = 101.1, min = 45 },

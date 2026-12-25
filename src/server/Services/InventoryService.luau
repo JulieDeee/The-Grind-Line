@@ -113,8 +113,7 @@ local function message(reason: string?, item: Items.ItemDef?, data): string
 	elseif reason == Inventory.REASONS.WrongJob then
 		return "That isn't used on this job"
 	elseif reason == Inventory.REASONS.Needs and item and item.needs then
-		local needed = Items.get(item.needs)
-		return `Needs the {if needed then needed.name else item.needs}`
+		return Inventory.needsWords(item :: any, if data then standingOf(data).level else 1, Items.get)
 	end
 	return "Unknown item"
 end
