@@ -32,12 +32,14 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
+local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 
@@ -129,6 +131,8 @@ type Work = {
 	pickups: { [number]: boolean }?,
 	back: Vector3?, -- the way to the back of a marked bed, when the server says (a house at an angle)
 	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
+	-- Litter: the step being picked up, since when, and how much of it was picked up already (canPick).
+	picking: { step: number, at: number, from: number }?,
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -522,6 +526,35 @@ local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
 	return Workspace:Raycast(from, spot + Vector3.new(0, 0.5, 0) - from, params) ~= nil
+end
+
+-- (2026-12-25) The sponge reaches a whole toilet from its stall's doorway: only what the player has a
+-- clear way to, never through a partition or a wall. Another toilet or sink isn't in the way, nor
+-- what nobody sees (the block that keeps players off the toilet).
+local function inSight(w: Work, from: Vector3, spot: Vector3, names: { [string]: any }): boolean
+	local ignore: { Instance } = { w.folder }
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	params.RespectCanCollide = true
+	local hit = Workspace:Raycast(from, spot - from, params)
+	while hit and hit.Instance:IsA("BasePart") and hit.Instance.Transparency >= 1 do
+		params:AddToFilter(hit.Instance)
+		hit = Workspace:Raycast(from, spot - from, params)
+	end
+	local at: Instance? = if hit then hit.Instance else nil
+	while at and at ~= Workspace do
+		if names[at.Name] then
+			return true
+		end
+		at = at.Parent
+	end
+	return hit == nil
 end
 
 -- The way to the wall (a house's, or its porch's) nearest a spot along Z, within 7 studs.
@@ -1611,6 +1644,25 @@ local function clear(w: Work, index: number, tell: boolean)
 	refreshStep(w)
 end
 
+-- (2026-12-25) How many pieces of litter may be picked up now: only as fast as the server takes them.
+-- The pieces past that were refused, and came back on the ground behind the player. Now they stay where
+-- they are, and are picked up a moment later.
+local function canPick(w: Work): number
+	local s = w.step
+	local picking = w.picking
+	if not picking or picking.step ~= s then
+		picking = { step = s, at = os.clock(), from = w.counts[s] }
+		w.picking = picking
+	end
+	local now, tool = picking :: { step: number, at: number, from: number }, w.tools[s]
+	return Grid.room(
+		w.counts[s] - now.from,
+		os.clock() - now.at,
+		tool.maxPerSecond,
+		Grid.BURST * tool.burstScale
+	)
+end
+
 -- The server refused a spot: put it back.
 local function restore(w: Work, index: number)
 	if not w.cleared[index] then
@@ -1803,8 +1855,15 @@ local function begin(owner: number, info: { [string]: any }): Work?
 			w.spots[i] = nil
 		end
 	end
+	-- (2026-12-25, Julie: "had the garbage picker but only saw a sweeping job") A job that begins in
+	-- other rooms (the truck stop's restrooms) keeps its own floor's dust until the sweep.
+	local elsewhere = def.steps[1] ~= nil and def.steps[1].from ~= nil
 	for s, step in def.steps do
-		if SHOWN_FROM_START[step.kind] and not step.from then -- (those: one step ahead, refreshStep)
+		if
+			SHOWN_FROM_START[step.kind]
+			and not step.from -- (those: one step ahead, refreshStep)
+			and not (elsewhere and step.surface == "Room")
+		then
 			build(w, s)
 		end
 	end
@@ -1981,7 +2040,8 @@ function WorkController.Start()
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
 			elseif step.surface == "Fixture" then
-				below, above = 1, 6 -- (Level 12) a toilet from the floor up, a sink's top
+				-- (Level 12) a toilet from the floor up, a sink's top; (2026-12-25) and its mirror's, 7
+				below, above = 1, 7.5
 			elseif step.putAway then
 				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
 			end
@@ -1999,6 +2059,10 @@ function WorkController.Start()
 				-- The allowance builds up only to one stroke, so arriving at a window wipes nothing
 				-- at once.
 				w.paceBudget += dt * (tool.pace :: number)
+				local rooms = if step.surface == "Fixture" and step.from
+					then Floors.BY_JOB[step.from]
+					else nil
+				local fixtures = if rooms and rooms.fixtures then rooms.fixtures.names else nil
 				while w.paceBudget >= 1 do
 					-- Windows top first; the blower the nearest leaves first.
 					local best, bestScore = nil, -math.huge
@@ -2008,7 +2072,10 @@ function WorkController.Start()
 							local score = if step.surface == "Window"
 								then spot.Y
 								else -((spot.X - at.X) ^ 2 + (spot.Z - at.Z) ^ 2)
-							if score > bestScore then
+							if
+								score > bestScore
+								and (fixtures == nil or inSight(w, root.Position, spot, fixtures))
+							then
 								best, bestScore = i, score
 							end
 						end
@@ -2021,7 +2088,11 @@ function WorkController.Start()
 					clear(w, best, true)
 				end
 			end
+			local room = if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge
 			for i = if tool.pace then range.last + 1 else range.first, range.last do
+				if room < 1 then
+					break
+				end
 				local spot = w.spots[i]
 				if spot and not w.cleared[i] and spot.Y - feetY > -below and spot.Y - feetY < above then
 					local dx, dz = spot.X - at.X, spot.Z - at.Z
@@ -2032,6 +2103,7 @@ function WorkController.Start()
 						and wallBetween(w, Vector3.new(at.X, feetY + 1, at.Z), spot)
 					if d2 <= reach2 and not through then
 						clear(w, i, true)
+						room -= 1
 					end
 				end
 				-- A walk's stops count one at a time, in order.

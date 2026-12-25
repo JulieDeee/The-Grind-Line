@@ -207,6 +207,9 @@ export type JobDef = {
 	-- How customers talk about it (Util/Dialogue): "some {work}", "{done} looked great".
 	work: string,
 	done: string,
+	-- (2026-12-25) What the job card and the pin say on the way instead of `work`, when the job begins
+	-- at another place than its own (its first step's `from`): what comes first, "restrooms first".
+	startWords: string?,
 	order: number, -- where the job comes in the game (1 = the first job), for lists and the dev panel
 	unlockLevel: number, -- customers only offer it from this player level on
 	-- A starter job: every customer who wants it calls for it from level 1 and 0 stars, before their
@@ -2128,13 +2131,14 @@ Jobs.JunctionOfficeWindows = commercial("WindowCleaning", {
 	work = "window cleaning on the office front",
 	done = "the office windows",
 	order = 71,
-	-- (Julie 2026-12-22: "approve the two short window jobs") the panes outside the courier lane,
-	-- 26.3 s: measured again when the lane is released
-	pay = 65,
-	xp = 70,
-	skills = { Cleaning = 30, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 30,
-	minSeconds = 15,
+	-- (Julie, 2026-12-25: "should actually include all the windows around the left side too to
+	-- increase the time and pay") all 14 panes: 77.1 and 82.9 s. It was $65 for the 26.3 s of those
+	-- outside the courier lane.
+	pay = 155,
+	xp = 130,
+	skills = { Cleaning = 35, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 35,
 })
 Jobs.TownHallPorticoWash = commercial("PressureWashing", {
 	id = "TownHallPorticoWash",
@@ -2222,6 +2226,7 @@ Jobs.TravelCenterLawn = commercial("GroundsMowing", {
 	id = "TravelCenterLawn",
 	displayName = "Corner Lawn Mowing",
 	work = "mowing the corner lawn",
+	startWords = "leaves first, then mowing",
 	done = "the corner lawn",
 	order = 81,
 	-- (2026-12-23) measured in Studio at 59 fps: 72.7 s, at 75; priced by the framework ($155, 115 XP)
@@ -2456,16 +2461,18 @@ Jobs.SpaVacuumBayWash = commercial("PressureWashing", {
 	id = "SpaVacuumBayWash",
 	displayName = "Vacuum Bays Wash",
 	work = "pressure washing the vacuum bays",
+	startWords = "leaves first, then washing",
 	done = "the vacuum-bay paving",
 	order = 102,
 	-- (Combined jobs) with #27, the birch bed's leaves (5.9 s alone, just north of the tape), as its
-	-- first step (H): measured whole in Studio (2026-12-23, 60 fps) at 114.0 s, at 120 (+10% XP);
-	-- priced by the framework
-	pay = 250,
-	xp = 185,
-	skills = { PropertyMaintenance = 70, Cleaning = 20, Landscaping = 10, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 50,
+	-- first step (H). A second car parks at the vacuums now, over about 80 of the marks: measured whole
+	-- again in Studio (2026-12-25, 60 fps) at 93, 90 and 87 s (114 before), at 90 (+10% XP); priced by
+	-- the framework (Julie, 2026-12-25: "yes to lowering the vacuum bays")
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 50, Cleaning = 15, Landscaping = 10, CustomerService = 10 },
+	estimatedSeconds = 90,
+	minSeconds = 40,
 })
 -- The washes' grime: the dock aprons, the diesel lanes and the pay lanes washed all over at 1.4
 -- apart, as Harvest's service strip (inside the tape they're narrow: a lane is 8 wide between the
@@ -2662,8 +2669,11 @@ addSteps("CopperSpoonSweep", "WindowCleaning", "CopperSpoonWindows", "Wash the w
 -- (Julie). It works without the cartoon touches, which wait for Julie's yes.
 Jobs.TruckStopCleaning = commercial("FloorSweeping", {
 	id = "TruckStopCleaning",
-	displayName = "Truck Stop Cleaning",
-	work = "truck stop cleaning",
+	-- (2026-12-25, Julie took it for a sweeping job) the title, the way there and the steps all name
+	-- the restrooms first
+	displayName = "Restroom and Store Cleaning",
+	work = "restroom and store cleaning",
+	startWords = "restrooms first",
 	done = "the truck stop",
 	order = 114,
 	unlockLevel = 12,
@@ -2680,14 +2690,14 @@ do
 		steps,
 		1,
 		{
-			label = "Pick up the paper in both restrooms",
+			label = "Restrooms first: pick up all the paper",
 			kind = "Trash",
 			tool = "TrashBag",
 			surface = "Room",
 			from = "TruckStopRestrooms",
 			litter = "ToiletPaper",
 			cellSize = 1.6,
-			coverage = 0.5,
+			coverage = 0.6, -- (0.5 when some lay beside and behind the toilets)
 			reach = 2.4,
 			ahead = 0,
 			maxPerSecond = 3,
@@ -2698,18 +2708,40 @@ do
 		steps,
 		2,
 		{
-			label = "Scrub the toilets and sinks",
+			-- (2026-12-25, with one stall in each) and the mirrors over the sinks
+			label = "Restrooms: scrub the toilets, sinks and mirrors",
 			kind = "Scrub",
 			tool = "ScrubSponge",
 			surface = "Fixture",
 			from = "TruckStopRestrooms",
 			cellSize = 0.8,
 			coverage = 1,
-			reach = 2.8, -- from in front of a toilet to its tank, never the next stall's
+			-- (2026-12-25) a whole toilet from its stall's doorway, tank and all, never through a
+			-- partition (WorkController inSight)
+			reach = 5.2,
 			ahead = 1.2,
 			pace = 2.5,
 			maxPerSecond = 4,
 			hint = "Spotless restrooms earn a bigger tip",
+		} :: Step
+	)
+	-- (2026-12-25) With one stall in each restroom it took 65 s, no longer more than the sweep it
+	-- replaces: the store's two counters, before its floor.
+	table.insert(
+		steps,
+		3,
+		{
+			label = "Wipe down the coffee bar and the checkout",
+			kind = "Wipe",
+			tool = "DustCloth",
+			surface = "Fixture",
+			from = "TravelCenterCounters",
+			cellSize = 0.8, -- (the restrooms' own)
+			coverage = 1,
+			reach = 3,
+			ahead = 1.4,
+			pace = 3,
+			maxPerSecond = 4,
 		} :: Step
 	)
 end
@@ -2814,11 +2846,11 @@ Jobs.JunctionInside = commercial("FloorSweeping", {
 	order = 118,
 	unlockLevel = 13,
 	pending = LEVEL_13_WAITS,
-	pay = 280,
-	xp = 205,
-	skills = { Cleaning = 105, PropertyMaintenance = 10, CustomerService = 10 },
-	estimatedSeconds = 135, -- 133.4 s
-	minSeconds = 55,
+	pay = 375,
+	xp = 265,
+	skills = { Cleaning = 115, PropertyMaintenance = 35, CustomerService = 10 },
+	estimatedSeconds = 180, -- 178.5 s, with all the office's windows (133.4 s before)
+	minSeconds = 75,
 })
 Jobs.SawyerInside = commercial("FloorSweeping", {
 	id = "SawyerInside",
@@ -2836,17 +2868,18 @@ Jobs.SawyerInside = commercial("FloorSweeping", {
 })
 Jobs.TravelCenterInside = commercial("FloorSweeping", {
 	id = "TravelCenterInside",
-	displayName = "Truck Stop Cleaning and Windows",
-	work = "truck stop and window cleaning",
+	displayName = "Restrooms, Store and Windows",
+	work = "restroom, store and window cleaning",
+	startWords = "restrooms first",
 	done = "the truck stop",
 	order = 120,
 	unlockLevel = 13,
 	pending = LEVEL_13_WAITS,
-	pay = 440,
-	xp = 300,
-	skills = { Cleaning = 130, PropertyMaintenance = 45, CustomerService = 10 },
-	estimatedSeconds = 210, -- 206 s
-	minSeconds = 85,
+	pay = 470,
+	xp = 320,
+	skills = { Cleaning = 140, PropertyMaintenance = 50, CustomerService = 10 },
+	estimatedSeconds = 225, -- 223 s, with the restrooms' new layout and the counters (206 s before)
+	minSeconds = 90,
 })
 Jobs.SpaInside = commercial("FloorSweeping", {
 	id = "SpaInside",
@@ -2863,7 +2896,7 @@ Jobs.SpaInside = commercial("FloorSweeping", {
 	minSeconds = 50,
 })
 -- The older job's own steps, floor by floor (Config/Floors BY_JOB): the cross aisle's packing litter
--- comes before its sweep, and the truck stop's restrooms before its store.
+-- comes before its sweep, and the truck stop's restrooms and counters before its store's floor.
 Jobs.HarvestInside.steps = copySteps(Jobs.HarvestCrossAisleSweep.steps)
 Jobs.TravelCenterInside.steps = copySteps(Jobs.TruckStopCleaning.steps)
 Jobs.HarvestInside.steps[2].label = "Sweep the cross aisle and the front office"

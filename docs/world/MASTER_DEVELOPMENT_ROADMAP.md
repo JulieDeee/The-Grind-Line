@@ -729,6 +729,75 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**A slim job bar on phones (Julie, 2026-12-25).** Verbatim: "we need to do something about the active assignment pop up. it blocks your
+view on the phone when doing your job, riding your bike its annoying". Asked "Should we replace the big assignment panel with the slim
+bar on phones?", with a drawing: "Yes, build it". On phones and tablets the full panel shows for about 3 seconds at a new job or step, then
+shrinks to one line: the place while riding; the step, the percent and a thin progress line while working; the tip's time on deliveries;
+"Next step" or "Finish job" on the bar at 85%. A tap opens the full panel (pay, step, tip, Quit), and it closes by itself. Computers stay
+as they are. Department 12 builds it, Gameplay reviews it (`HudController` is Gameplay's), QA checks it on a phone. It goes out with Level 13
+if it's ready before QA's last tests, otherwise in the next update.
+
+**Level 13's last times and prices (2026-12-25).** All by the approved framework: Junction's Office Windows $155 and 130 XP; Truck Stop
+Cleaning $190 and 150 XP with its extra cleaning; Level 13's Travel Center inside job $470 and 320 XP; its Junction inside job $375 and
+265 XP. Spa Windows stays at $220. Truck Court Cleanup stays at $250 until it's timed again: picked-up litter can come back there, which
+Gameplay is fixing.
+
+**Heads through ceilings, and the truck stop's extra cleaning (Julie, 2026-12-25).** Verbatim: "yes add the additional jobs to the
+truckstop job. the same thing happens in the house cleaning jobs in maplewood. your head gets stuck in the ceiling when you are
+trying to clean."
+- **Confirmed:** Truck Stop Cleaning gains the two mirrors, the coffee bar and the checkout counter, and stays at $190 and 150 XP
+  (one stall each had cut it to about 60 s).
+- **Found (measured, not yet reproduced in the houses):** a phone player jumps automatically at furniture, and the head passes
+  through any ceiling under about 13 studs. The two Maplewood living rooms are 10.
+- **Before Level 13's save:** one fix for all low rooms (Gameplay), then QA's test in Maplewood and Westbridge.
+- **Junction's Office Windows** is priced by its measured time, about 80 s with every window: $155 and 130 XP (was $65 and 70).
+
+**Forklift training comes at Level 14 (Julie, 2026-12-25).** Verbatim: "i think forklift training should come at level 14".
+- **Confirmed:** the forklift course opens at Level 14. It is the level's big new thing, in place of the old outline's career
+  guidance, which isn't decided.
+- **Already approved (2026-12-16):** the course at the T&L Academy in three stages, free and repeatable; the permanent Certified
+  Forklift Operator credential; only its holders drive a forklift.
+- **Built:** the Academy, its training warehouse and docks, the forklift classroom, and forklifts standing in the Commerce Park
+  warehouses. **Not built:** driving, lifting, the course and any forklift job.
+- **Being written:** the driving side (Transportation & Logistics) and the course, credential and first jobs (Gameplay, in Level 14's
+  plan). **Julie, the same day: "Level 14, right away"**,
+  to when the first forklift jobs open for players who pass. **For Julie:** the plan itself.
+
+**Level 14's plan is being drafted (2026-12-25).** Verbatim: "Yes, draft it", to "Should Gameplay draft Level 14's full job list for
+you while Level 13 is being tested?" A document only (docs/gameplay/LEVEL_14_PLAN.md), after Gameplay's Level 13 turn.
+- **Confirmed already:** the two Bike Lane Painting jobs, the back fences, the Paint Sprayer ($900, its picture first), 5 cars a
+  detail, work vehicles at 14 and 15, the newer customers' bunched work.
+- **Not approved, for Julie to choose:** career guidance and training at the Enterprise Center as the level's big new thing (an old
+  outline's idea), or another; the job list; the XP from 13 to 14.
+
+**Julie's 11 wall paintings go in (2026-12-25).** Verbatim, after seeing both framed sheets: "yes put all 11 in and retire the old
+skyline. make them available for level 11".
+- **Confirmed:** the 3 frames and 11 pictures may be uploaded; all 11 sell from Level 11; Julie's City Skyline takes the old one's place.
+- **As proposed to Julie:** $40 each; anyone who owns the old skyline gets the new one free; the two offices use some of them too.
+- **When:** after Level 13 is published, so neither holds up the other (queue step k).
+
+**Julie opens Level 13 (2026-12-25).** Verbatim: "yes open level 13 please", to the question "If QA's last tests pass, can we open
+Level 13 and save it for you to publish?"
+- **QA so far:** all 34 new jobs played to the reward. Everything passes but the truck stop's and Junction's jobs, held back for the
+  fixes Julie asked for (PRE_SAVE_PASS_NEXT section 20).
+- **Left:** those fixes, timed and priced; Shopping's basket for either bicycle; QA's last tests; the switch, only on a pass; the
+  save; Julie publishes.
+- **Executive Development's call, not Julie's decision:** the dealers' customers may call in about 8 of 10 long sessions at Level 13
+  (Level 12's target is 9 of 10). Julie was told and has not objected.
+
+**Julie played the live jobs (2026-12-25).** Verbatim: "yes to lowering the vacuum bays, i was playing and had some issues with
+some of the jobs. the truckstop garbage and sweeping. when ifirst styarted i havd the garbage picker but only saw a sweeping job
+but then realized i had to go in the bathrooms to clean. it was so tight getting in there to get thgarbage and then to clean the
+toilets i had to quit. i kept getting stuck in ceiling. the junction glass job is missing a window and should actually include all
+the windows around the left side too to increase the time and pay."
+- **Confirmed:** Vacuum Bays Wash goes to $190 and 150 XP. Junction's Office Windows gets every window, more time and more pay.
+- **Found:** the restrooms' stall doors swung inward and shut by themselves after 12 seconds, onto the player, and the stalls could
+  be climbed onto. **Julie then: "can we remove the doors on the stalls and the doors going into the bathrom should swing out" and
+  "lets make it just one stall each"**: each restroom has one wide open stall, no stall doors, and its own door swings out into the
+  store (ab70d73). The job has two toilets fewer, so it's timed and priced again. Junction's glass round the corner was left out because it
+  stands in the courier lane; it gets a closed area.
+- **Before Level 13 opens:** both fixes go in after QA's round, and QA tests those jobs again.
+
 **Julie approved the Road Bike and the paint roller (2026-12-25).** Verbatim: "yes approve the road bike and the paint roller."
 **Confirmed:** the Road Bike sells for $2,000 from Level 13 and both rollers are used as pictured, when Level 13 is switched on.
 **Left before Level 13 opens:** QA's sign-off (running), its fixes with the last small changes, Julie's yes to open it, then the

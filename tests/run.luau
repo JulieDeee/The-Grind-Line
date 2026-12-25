@@ -577,13 +577,15 @@ test(
 			local owners = ownersOf(jobId)
 			eq(#owners, 1, `{jobId}: one customer`)
 			-- the same customer keeps a longer job of the same kind (its main skill), still ringing.
-			-- (2026-12-24) Four are apart: since Julie's pay cut, at the measured times, the forecourt
-			-- wash each of their customers keeps is the shorter one. It's still the same kind of work.
+			-- (2026-12-24) Five are apart: since Julie's pay cut, at the measured times, the forecourt
+			-- wash four of their customers keep is the shorter one. It's still the same kind of work.
 			local kept = ({
 				ProduceApronWashNorth = "ProduceForecourtWash",
 				ProduceApronWashSouth = "ProduceForecourtWash",
 				DieselLaneWashD1 = "ForecourtWash",
 				DieselLaneWashD2 = "ForecourtWash",
+				-- (2026-12-25) as long and as well paid now, with more XP (its new price)
+				SpaPayLaneWash = "SpaVacuumBayWash",
 			} :: { [string]: string })[jobId]
 			local longer = nil
 			for _, other in NPCs[owners[1]].jobs do
@@ -1735,9 +1737,9 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		-- all the glass in reach: under the framework's 70 s, priced at its time; Julie approved both
 		-- (2026-12-22: "approve the two short window jobs")
 		ProduceWindows = 60, -- 56.7 s
-		JunctionOfficeWindows = 30, -- 26.3 s (31.3 s once)
+		JunctionOfficeWindows = 75, -- (2026-12-25) all 14 panes, 77.1 and 82.9 s; it was 26.3 s
 	}
-	local EXCEPTION = { ProduceWindows = true, JunctionOfficeWindows = true }
+	local EXCEPTION = { ProduceWindows = true }
 	-- (combined jobs, 2026-12-23) the portico wash with Town Hall's front windows as its second and
 	-- third steps: measured whole at 81.1 s (2026-12-24, the median of five), at 75 (their test)
 	local COMBINED = { TownHallPorticoWash = 75 }
@@ -1832,9 +1834,53 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		eq(Windows.buildingFor(jobId, "nowhere"), place.building, `{jobId}: its own building`)
 		eq(place.maxSpots >= Windows.MAX_SPOTS, true, `{jobId}: the whole building's glass at once`)
 	end
-	-- Junction's east face stands in the courier lane (the vehicle rule): left out
-	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -224, -810), true, "the courier lane is kept out")
-	eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, -240, -797), false, "the south face is in")
+	-- (Julie, 2026-12-25) Junction's glass on both sides of the corner; where the east side is stood at,
+	-- Transportation & Logistics' strip is closed to vehicles (its own test)
+	for _, at in { { -240, -797 }, { -284.8, -797 }, { -223.5, -818.5 }, { -223.5, -801.5 } } do
+		eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, at[1], at[2]), false, `stood at {at[1]}, {at[2]}: in`)
+	end
+	for _, z in { -821, -811, -801 } do
+		for _, x in { -223.5, -221 } do -- 2.5 to 5 out from the glass
+			eq(WorkArea.contains(WorkBarriers.BY_JOB.JunctionOfficeWindows.boxes, x, 0.2, z, 0), true, `{x}, {z}: closed`)
+		end
+	end
+	-- Junction's two cargo bikes, nose out from that glass (z -816.4 and -805.6, 2.6 wide, to x -218.15):
+	-- every mark of the six panes still has somewhere to stand, inside the tape, the pole reaching it
+	local aside = Windows.BY_JOB.JunctionOfficeWindows.aside
+	for _, pane in { { -822, -815 }, { -815, -813 }, { -813, -809.4 }, { -809.4, -806 }, { -806, -803 }, { -803, -800 } } do
+		for _, cell in Windows.cells(pane[2] - pane[1], 9.2, 1.5) do
+			local at = (pane[1] + pane[2]) / 2 + cell[1]
+			local free, plain = false, false
+			for _, out in Windows.STAND do
+				for _, side in Windows.sides(out, aside) do
+					local x, z = -226 + out, at + side
+					local clear = x + 0.8 < -217.5 and z > -823 and z < -799.5
+					for _, bike in { -816.4, -805.6 } do
+						clear = clear and not (x - 0.8 < -218.15 and math.abs(z - bike) < 1.3 + 0.8)
+					end
+					free = free or clear
+					plain = plain or (clear and math.abs(side) <= 1.2)
+					eq(math.sqrt(side * side + out * out) <= 5.4, true, "in the pole's reach")
+				end
+			end
+			eq(free, true, `the mark at z {at}`)
+			eq(plain or math.abs(at + 816.4) < 2.2 or math.abs(at + 805.6) < 2.2, true, `z {at}: from straight in front`)
+		end
+	end
+	for id, place in Windows.BY_JOB do
+		eq(place.aside ~= nil, id == "JunctionOfficeWindows", `{id}: no other glass changes`)
+	end
+	-- (Julie: "the junction glass job is missing a window") a spot on top of a parked bicycle, too high for
+	-- the pane, isn't where a player stands: the next one is tried, on ground that's solid
+	do
+		local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+		local stand = string.match(js, "local function standFor%(.-\nend\n") or ""
+		eq(stand:find("groundAt(at.X, at.Z, aside ~= nil)", 1, true) ~= nil, true, "solid ground")
+		eq(stand:find("face.Position.Y - ground < Windows.MIN_MIDDLE", 1, true) ~= nil, true, "never too high")
+		eq(5.6 - 4.19 < Windows.MIN_MIDDLE and 5.6 - 5.78 < Windows.MIN_MIDDLE, true, "the two panes' old spots: out")
+		eq(5.6 - 0.8 >= Windows.MIN_MIDDLE and 5.4 - 0.8 >= Windows.MIN_MIDDLE, true, "the pavers: in")
+	end
+	eq(#Windows.sides(2.5) == 3 and #Windows.sides(5, 2.4) == 3 and #Windows.sides(2.5, 2.4) == 5, true, "the sides")
 	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in
 	-- the bed (2.5 to 5 studs from the glass at z -470.5) or either side of its middle (x -105.5)
 	local townHall = Windows.BY_JOB.TownHallWindows
@@ -2047,7 +2093,7 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 			s = 75,
 		},
 		-- the birch bed, then the bays' wash
-		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, measured = 114.0, s = 120 },
+		SpaVacuumBayWash = { place = "SpaBirchLeaves", steps = { 1 }, measured = 90.0, s = 90 },
 		-- the glass, then into the bays by the staff room's side door (100 studs on the path)
 		SpaWindows = { place = "SpaBaySweep", steps = { 3 }, measured = 111.7, s = 105 },
 		-- (2026-12-24, 2 panes) the median of 73.6, 74.0, 81.1, 82.3 and 85.2 s
@@ -2234,7 +2280,7 @@ local EIGHT = {
 	CopperSpoonSweep = { npc = "Moretti", s = 75, family = "Sweeping" }, -- 80.2 s
 	WillowYardOne = { npc = "Chen", s = 90, family = "Garden" }, -- 82.8 s
 	WillowYardTwo = { npc = "Vasquez", s = 75, family = "Garden" }, -- 72.9 s
-	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 89.0 s
+	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 94.5 s
 	CarTrunkOrders = { npc = "Ortiz", s = 75, family = "Orders" }, -- 73.0 s
 }
 test("Level 12's eight new jobs: on, each priced by the framework", function()
@@ -2458,12 +2504,14 @@ test("Level 12's yard jobs: the customer's home, its own lawn, then its front be
 end)
 test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store and lounge floor", function()
 	local job = Jobs.TruckStopCleaning
-	eq(#job.steps, 3, "three steps")
-	local paper, scrub, sweep = job.steps[1], job.steps[2], job.steps[3]
+	eq(#job.steps, 4, "four steps")
+	local paper, scrub, wipe, sweep = job.steps[1], job.steps[2], job.steps[3], job.steps[4]
 	eq(paper.kind == "Trash" and paper.litter, "ToiletPaper", "1: toilet paper")
 	eq(paper.threshold, 1, "every piece goes in the bag")
 	eq(scrub.kind == "Scrub" and scrub.surface, "Fixture", "2: the toilets and sinks")
-	eq(sweep.kind == "Dust" and sweep.from == nil, true, "3: the store and the lounge, its own floor")
+	eq(wipe.kind == "Wipe" and wipe.surface, "Fixture", "3: the store's counters")
+	eq(wipe.from, "TravelCenterCounters", "in the store")
+	eq(sweep.kind == "Dust" and sweep.from == nil, true, "4: the store and the lounge, its own floor")
 	eq(paper.from == "TruckStopRestrooms" and scrub.from == paper.from, true, "both at the restrooms")
 	eq(STEP_PLACE.TruckStopRestrooms, "TruckStopCleaning", "only this job's")
 	local store, today = Floors.BY_JOB.TruckStopCleaning, Floors.BY_JOB.TravelCenterShopSweep
@@ -2481,8 +2529,25 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 	local builder = fs.readFile("tools/westbridge-build/TravelCenter.luau")
 	eq(table.concat(rooms.fixtures.under, "."), "Westbridge.MotorRow.TravelCenter.Interior.Washrooms", "where they are")
 	for name in rooms.fixtures.names do
-		eq(builder:find(`EK.prop(rm, "{name}"`, 1, true) ~= nil, true, `{name}: in the restrooms`)
+		local prop, part = `EK.prop(rm, "{name}"`, `U(rm, "{name}"`
+		eq((builder:find(prop, 1, true) or builder:find(part, 1, true)) ~= nil, true, `{name}: in the restrooms`)
 	end
+	-- (2026-12-25) the store's two counters, wiped from the customers' side of each
+	local shop = Floors.BY_JOB.TravelCenterCounters
+	eq(shop.ground, today.ground, "the store's own floor, one lock")
+	eq(shop.rooms, nil, "no doors to hold")
+	eq(table.concat(shop.fixtures.under, "."), "Westbridge.MotorRow.TravelCenter.Interior.Shop", "in the shop")
+	for name in shop.fixtures.rooms do
+		eq(builder:find(`WB.model(sh, "{name}")`, 1, true) ~= nil, true, `{name}: there`)
+	end
+	eq(shop.fixtures.names.Counter.clear, true, "nothing to wipe under a machine")
+	eq(#shop.areas, 2, "a place to stand at each")
+	for i, a in shop.areas do
+		-- open floor: wide enough for anyone, and their counter within the cloth's reach
+		eq(a.z1 - a.z0 >= 3 and a.x1 - a.x0 >= 11, true, `counter {i}: room to stand`)
+	end
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find("if not (fixture.look.clear and taken(x, z)) then", 1, true) ~= nil, true, "clear tops only")
 	-- only the two restrooms': the shower rooms behind them have a toilet and a sink each
 	local counted = 0
 	for name in rooms.fixtures.rooms do
@@ -2508,6 +2573,111 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 		for _, word in { "stink", "plunger", "out of order", "poop" } do
 			eq(src:find(word, 1, true), nil, `{path}: no {word}`)
 		end
+	end
+end)
+-- Julie's play of it (2026-12-25): "i havd the garbage picker but only saw a sweeping job but then
+-- realized i had to go in the bathrooms", "it was so tight getting in there".
+test("Truck Stop Cleaning: the restrooms come first in every word, the guide leads there, and there's room", function()
+	local fs = require("@lune/fs")
+	local rooms = Floors.BY_JOB.TruckStopRestrooms
+	for _, id in { "TruckStopCleaning", "TravelCenterInside" } do
+		local job = Jobs[id]
+		eq(string.lower(job.displayName):find("^restroom") ~= nil, true, `{id}: the title`)
+		eq(job.work:find("^restroom") ~= nil, true, `{id}: the call's words`)
+		eq(job.startWords, "restrooms first", `{id}: the card and the pin on the way`)
+		eq(job.steps[1].label:find("^Restrooms first") ~= nil, true, `{id}: the first step`)
+		eq(job.steps[2].label:find("^Restrooms") ~= nil, true, `{id}: the second`)
+	end
+	-- every job that begins at another place than its own says what comes first, and no other does
+	for id, job in Jobs do
+		if type(job) == "table" and job.steps then
+			local first = job.steps[1]
+			eq(job.startWords ~= nil, first ~= nil and first.from ~= nil, `{id}: what comes first, in words`)
+			eq(job.startWords == nil or job.startWords:find("first", 1, true) ~= nil, true, `{id}: says so`)
+		end
+	end
+	-- the guide leads there, and the job begins there
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	for _, needle in
+		{
+			"hasArrived(player, stepSite(job, 1) or site)",
+			'local start = if job.phase == "Travel" then stepSite(job, 1) or site else site',
+			"else start.lead or start.target,",
+			"Floors.roomAt(site.rooms, spot.X, spot.Z) ~= room", -- on to the other restroom
+			"DoorService.keepOpen(door, 2)",
+			"local outside = site.indoor and not glass and job.floorSeen ~= site.id", -- a later step inside
+		}
+	do
+		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
+	end
+	-- where it leads: inside the first room, in the doorway's width (the builder's men's doorway)
+	eq(rooms.rooms, true, "two rooms")
+	eq(Floors.within({ rooms.areas[1] }, rooms.lead[1], rooms.lead[2]), true, "in the men's")
+	eq(rooms.lead[1] > 537.5 and rooms.lead[1] < 541, true, "straight in from its door")
+	-- each room is its own: the middle of one, a sink on its wall, and nowhere near either
+	eq(Floors.roomAt(rooms.areas, 540, -632), 1)
+	eq(Floors.roomAt(rooms.areas, 543.4, -629.3), 1, "the men's sink")
+	eq(Floors.roomAt(rooms.areas, 552.4, -639.7), 2, "the women's toilet")
+	eq(Floors.roomAt(rooms.areas, 540, -620), nil, "the store")
+	eq(Floors.roomAt(rooms.areas, 540, -642), nil, "the corridor behind")
+	-- (Julie, later the same day: "lets make it just one stall each", the doors "should swing out")
+	-- the paper: none beside or behind a toilet (2.4 deep from 0.3 off the back wall), some in front
+	-- of each, and on the open floor beside each stall
+	local builder = fs.readFile("tools/westbridge-build/TravelCenter.luau")
+	eq(builder:find('"StallDoor"', 1, true), nil, "no stall doors")
+	eq(select(2, builder:gsub('EK%.prop%(rm, "SawyerToilet", V%(ux%(1%.475%)', "")), 1, "one toilet a room, 1.475 in")
+	local toilets = { 536.125 + 1.475, 553.875 - 1.475 }
+	local function paper(x, z)
+		return Floors.within(rooms.areas, x, z) and not Floors.within(rooms.keepOut, x, z)
+	end
+	for _, x in toilets do
+		for dx = -1.5, 1.5, 0.1 do
+			for z = -639.6, -637.1, 0.1 do
+				eq(paper(x + dx, z), false, `no paper at {x + dx}, {z}`)
+			end
+		end
+		eq(paper(x, -636), true, "but some in front of it")
+	end
+	eq(paper(543.2, -638) and paper(546.8, -638), true, "and beside the stalls")
+	-- the sponge reaches the far corner of every toilet from its stall's doorway, facing it
+	local scrub = Jobs.TruckStopCleaning.steps[2]
+	for i, x in toilets do
+		local fromWall = if i == 1 then x - 536.125 else 553.875 - x
+		local door = 2.8 -- the stall's opening is 0.9 to 4.7 from that wall
+		local dx, dz = (door - fromWall) + 0.8, 639.6 - 634.2
+		eq(math.sqrt(dx * dx + dz * dz) <= scrub.reach + scrub.ahead, true, `toilet {i}, from its doorway`)
+	end
+	-- the two doors swing out into the store: no dust where a leaf goes, and the sign is out of its way
+	local store = Floors.BY_JOB.TruckStopCleaning
+	for _, hinge in { 537.6, 550.1 } do
+		for turn = 0, 95, 5 do
+			for r = 0.5, 3.4, 0.4 do
+				local x, z = hinge + r * math.cos(math.rad(turn)), -629 + r * math.sin(math.rad(turn))
+				local dust = z >= -628.75 and Floors.within(store.areas, x, z) and not Floors.within(store.keepOut, x, z)
+				eq(dust, false, `no dust under a door at {x}, {z}`)
+			end
+		end
+		local dx, dz = store.sign[1] - hinge, store.sign[2] + 629
+		eq(math.sqrt(dx * dx + dz * dz) > 3.4 + 1, true, "the wet floor sign: clear of the door")
+	end
+	-- never through a partition; the doors open by themselves with nothing to press, and a phone's
+	-- player doesn't jump onto a toilet
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find("and (fixtures == nil or inSight(w, root.Position, spot, fixtures))", 1, true) ~= nil, true, "in sight")
+	eq(wc:find("while hit and hit.Instance:IsA(\"BasePart\") and hit.Instance.Transparency >= 1 do", 1, true) ~= nil, true, "past what nobody sees")
+	local ds = fs.readFile("src/server/Services/DoorService.luau")
+	local quiet = "if quiet then\n\t\t\tprompt.Enabled = false\n\t\t\tslab.CanCollide = false"
+	eq(ds:find(quiet, 1, true) ~= nil, true, "no prompt while it's held, and nobody's stopped by it")
+	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
+	eq(ds:find("\n\t\t\tslab.CanCollide = solid\n", 1, true) ~= nil, true, "and solid again")
+	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
+	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
+	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
+	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
+	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
+	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
+		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
 	end
 end)
 test("Car-Trunk Orders: the counter and the cars take turns, on foot, one box at a time", function()
@@ -3754,7 +3924,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	eq((string.gsub(Jobs.EventSetup.work, "^an? ", "")), "event setup", '"an" too')
 	-- the server: a floor is inside; arriving means standing on it; the update names the work and
 	-- the building's way in
-	eq(js:find("keepOut = place.keepOut,\n\t\t\tindoor = true,", 1, true) ~= nil, true, "floors are inside")
+	eq(js:match("fixtures = place%.fixtures,.-\n\t\t}"):find("indoor = true,", 1, true) ~= nil, true, "floors are inside")
 	eq(
 		js:find(
 			"if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then",
@@ -3764,7 +3934,11 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		true,
 		"on the floor"
 	)
-	eq(js:find("work = Jobs[job.jobId].work,", 1, true) ~= nil, true, "the work words go to the guide")
+	eq(
+		js:find("work = Jobs[job.jobId].startWords or Jobs[job.jobId].work,", 1, true) ~= nil,
+		true,
+		"the work words go to the guide, or what comes first there"
+	)
 	eq(
 		js:find('CollectionService:GetTagged("WorkEntrance")', 1, true) ~= nil,
 		true,
@@ -18844,7 +19018,7 @@ local THIRTEEN = {
 		npc = "Dawson",
 		family = "Restrooms",
 		older = { "TruckStopCleaning", "TravelCenterWindows" },
-		round = { "TruckStopRestrooms", "TravelCenterWindows" },
+		round = { "TruckStopRestrooms", "TravelCenterCounters", "TravelCenterWindows" },
 	},
 	SpaInside = {
 		npc = "Delgado",
@@ -19452,7 +19626,9 @@ test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one
 	eq(moves, 2, "a step moved on by the player, and one that's done")
 	-- the screens: a later place's marks one step ahead, never the whole round at once
 	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
-	eq(wc:find("if SHOWN_FROM_START[step.kind] and not step.from then", 1, true) ~= nil, true, "the job's own from the start")
+	eq(wc:find("SHOWN_FROM_START[step.kind]\n\t\t\tand not step.from", 1, true) ~= nil, true, "the job's own from the start")
+	-- (2026-12-25) but a floor's dust waits for its sweep when the job begins in other rooms
+	eq(wc:find('and not (elsewhere and step.surface == "Room")', 1, true) ~= nil, true, "not the store's, from the restrooms")
 	eq(wc:find("if ahead and ahead.from and SHOWN_FROM_START[ahead.kind] then", 1, true) ~= nil, true, "then one ahead")
 end)
 
@@ -19524,7 +19700,7 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		TruckParkingCleanupA = 120, -- 118.6 s
 		TruckParkingCleanupB = 90, -- 93.3 s
 		SpaPayLaneWash = 90, -- 97.1 s
-		SpaVacuumBayWash = 120, -- 114.0 s, the birch bed first
+		SpaVacuumBayWash = 90, -- 90.0 s (2026-12-25), the birch bed first
 	}
 	local n = 0
 	for jobId, area in WorkBarriers.BY_JOB do
@@ -19534,6 +19710,9 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		local job = Jobs[jobId]
 		if job.steps[1].surface == "Painted" then
 			continue -- (Level 13) the painted parking spaces: their own test
+		end
+		if jobId == "JunctionOfficeWindows" then
+			continue -- (2026-12-25) glass, not ground: its own test
 		end
 		n += 1
 		eq(job.unlockLevel == 11 and job.pending == nil, true, `{jobId}: Level 11, measured and offered`)
@@ -19627,6 +19806,69 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 	local more = (rear.moreSigns :: any)[1]
 	local seen = WorkZone.sign(rear.boxes, WorkArea.MARKERS_IN, more.side, more.along) :: any
 	eq(`{seen.at.x} {seen.at.z} {seen.facing.z}`, "-216.5 -863 1", "the rear lane's sign to the courier lane")
+end)
+
+-- (Julie, 2026-12-25: "should actually include all the windows around the left side too")
+test("Junction's office windows: a strip of the courier lane, and the lane stays open past it", function()
+	local area = WorkBarriers.forJob("JunctionOfficeWindows") :: any
+	local b = area.boxes[1]
+	eq(#area.boxes == 1 and WorkArea.boxOk(b) and b.y == 0.2, true, "one sound box, at the lane's height")
+	-- the lane is x -226 to -207; the game's van is 8.7 wide, the pickup 6.8
+	eq(b.x0, -226, "from the glass")
+	eq(-207 - b.x1 >= 8.7 + 0.5, true, "a van passes")
+	eq(-207 - b.x1 >= Vehicles.DRIVEN.WorkPickup.sides * 2 + 2, true, "and the pickup, easily")
+	eq(b.z1 <= -791 - 3, true, "off the walk")
+	eq(area.behind == nil and area.refuses == nil, true, "nothing is cut off, so nothing is refused")
+	-- driving or riding past in the open side never touches it; into it, they're stopped
+	local function thing(x: number, z: number, w: number, d: number): any
+		local corners = {}
+		for _, sx in { -0.5, 0.5 } do
+			for _, y in { 0.7, 5 } do
+				for _, sz in { -0.5, 0.5 } do
+					table.insert(corners, { x = x + w * sx, y = y, z = z + d * sz })
+				end
+			end
+		end
+		return { corners = corners, axes = { { x = 1, z = 0 }, { x = 0, z = 1 } } }
+	end
+	for z = -870, -790, 2 do
+		eq(WorkArea.over(b, thing(-211.75, z, 8.7, 20), 0), false, `a van up the lane, at z {z}`)
+	end
+	eq(WorkArea.over(b, thing(-219, -811, 2, 1), 0), true, "a bike at the pickup window")
+	eq(WorkArea.passes(area.boxes, { thing(-219, -811, 2, 1) }, false, true), true, "there as it closes: let out")
+	eq(WorkArea.passes(area.boxes, { thing(-215, -811, 2, 1) }, true, false), false, "and once out, stopped again")
+	-- the tape: outside where the cleaner stands (2.5 to 5 out from the glass) and Junction's two parked
+	-- cargo bikes (to x -218.15), inside the barrier, none along the glass
+	local cones, tape = WorkZone.layout(area.boxes, WorkArea.MARKERS_IN, nil, area.edges)
+	for _, t in tape do
+		eq(t.a.x < -225 and t.b.x < -225, false, "no tape along the glass")
+		for _, p in { t.a, t.b } do
+			eq(WorkArea.contains(area.boxes, p.x, 0.2, p.z, 0), true, "the tape is inside the barrier")
+		end
+	end
+	local east, north, south = -math.huge, math.huge, -math.huge
+	for _, c in cones do
+		east, north, south = math.max(east, c.x), math.min(north, c.z), math.max(south, c.z)
+	end
+	eq(east > -218.15 and east < b.x1, true, "past the cargo bikes")
+	eq(north < -822 and south > -800, true, "past the glass at both ends")
+	local ends = 0
+	for _, c in cones do
+		ends += if c.x < -225 then 1 else 0
+	end
+	eq(ends, 2, "a cone at the wall at each end")
+	local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, area.sign, nil, area.edges) :: any
+	eq(sign.facing.z == 1 and sign.at.z == south, true, "the sign faces Commerce Way")
+	-- Level 13's job shuts it for its windows step only, by the older job's id
+	local found = false
+	for _, step in Jobs.JunctionInside.steps do
+		found = found or step.from == "JunctionOfficeWindows"
+	end
+	eq(found, true, "JunctionInside's windows step")
+	-- without its own edges an area is marked as it always was
+	local plain = WorkZone.layout(area.boxes, 3)
+	local same = WorkZone.layout(area.boxes, 3, nil, {})
+	eq(#plain, #same, "no edges: the same")
 end)
 
 test("Closed work areas: every job's boxes sound, and its area opens on every end", function()
@@ -22336,9 +22578,7 @@ do
 	-- Shopping sells both: while the Road Bike is hidden, and before its level, it names the Cruiser.
 	test("shopping: the basket asks for either bicycle once both are on sale, and one is enough", function()
 		for _, on in { false, true } do
-			local catalog = itemsWithLevel13(on)
-			local bike = catalog.get("RoadBike")
-			bike.available, bike.unlisted = on, not on -- (its sale follows Level 13's switch)
+			local catalog = itemsWithLevel13(on) -- (the bike's sale follows the switch)
 			for _, level in { 7, 12, 13 } do
 				local case = `Road Bike {if on then "on sale" else "hidden"}, Level {level}`
 				local want = if on and level == 13 then "Needs either bicycle" else "Needs the Cruiser Bicycle"
@@ -22379,6 +22619,15 @@ do
 					p.tap(assert(button("Confirm", p.view), "the kit's sheet"))
 					eq(p.sent[1], "BuyBundle ProDeliveryKit", `{case}, with the {own}: the kit`)
 				end
+			end
+			-- the server refuses it in Shopping's words
+			for _, level in { 7, 12, 13 } do
+				eq(
+					Inventory.needsWords(catalog.get("FrontCargoBasket"), level, catalog.get),
+					if on and level == 13 then "Needs either bicycle" else "Needs the Cruiser Bicycle",
+					`the server's words, Road Bike {if on then "on sale" else "hidden"}, Level {level}`
+				)
+				eq(Inventory.needsWords(catalog.get("RearRackPanniers"), level, catalog.get), "Needs the Front Cargo Basket")
 			end
 			-- the server sells it to a player with only the Road Bike, and it goes on that bike
 			local data: any = { Cash = 100, Inventory = { Items = { RoadBike = { boughtAt = 0, price = 2000 } }, Equipped = {} } }
@@ -23570,6 +23819,90 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	end
 	local fs = require("@lune/fs")
 	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
+end)
+test("Litter never comes back: the screen picks it up only as fast as the server takes it", function()
+	-- (2026-12-25) Truck Court Cleanup: 146 pieces were refused in one job and shown on the ground again.
+	-- The limit stays (Level 13's times were measured with it); the player's screen keeps to it.
+	local Grid = require("../src/shared/Util/Grid")
+	eq(Grid.room(0, 0, 3), 9, "a burst at once")
+	eq(Grid.room(9, 0, 3), 0, "then none")
+	eq(Grid.room(9, 1, 3), 3, "three more a second later")
+	eq(Grid.room(50, 1, 3), 0, "never below none")
+	-- walked through litter that comes at 11 a second (the front of Town Hall), sent every 0.15 s, with
+	-- the server's step starting up to a third of a second after the screen's
+	for _, max in { 3, 3 * (3.2 / 2.4) ^ 2 } do
+		local burst = Grid.BURST * max / 3
+		for _, late in { 0, 0.15, 0.33 } do
+			local picked, taken, refused, queue, sent = 0, 0, 0, 0, 0
+			for frame = 1, 60 * 40 do
+				local t = frame / 60
+				local reach = math.floor(t * 11) - picked
+				local now = math.min(reach, Grid.room(picked, t, max, burst))
+				picked += now
+				queue += now
+				if t - sent >= 0.15 and queue > 0 then
+					sent = t
+					for _ = 1, queue do
+						if Grid.fastEnough(taken + 1, t - late, max, burst) then
+							taken += 1
+						else
+							refused += 1
+						end
+					end
+					queue = 0
+				end
+			end
+			eq(refused, 0, `{max} a second, {late} s late: none refused`)
+			eq(taken >= 40 * max, true, `and no slower than the limit: {taken}`)
+		end
+	end
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find('if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge', 1, true) ~= nil, true, "litter only")
+end)
+test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
+	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
+	-- are trying to clean"; measured the same day: 1.1 to 1.2 studs through a 10-stud ceiling)
+	local Headroom = require("../src/shared/Util/Headroom")
+	local G, NORMAL, HEAD = 196.2, 50, 5.4
+	eq(Headroom.jump(NORMAL, HEAD, nil, G), NORMAL, "outside: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, 16, G), NORMAL, "under a tall ceiling: a full jump")
+	eq(Headroom.jump(NORMAL, HEAD, HEAD, G), 0, "no room: no jump")
+	eq(Headroom.jump(NORMAL, HEAD + 1, HEAD, G), 0, "nor when the head is through already")
+	eq(Headroom.jump(0, HEAD, 10, G), 0, "at the wheel there's none, and it stays so")
+	eq(Headroom.jump(NORMAL, HEAD + 3, 10, G), 0, "up on a bed: none, so nobody hops on up its headboard")
+	eq(Headroom.jump(NORMAL, HEAD + 1.8, 10, G) > 0, true, "but on from a coffee table")
+	local last = 0
+	for ceiling = 6, 16 do
+		local power = Headroom.jump(NORMAL, HEAD, ceiling, G)
+		eq(power >= last and power <= NORMAL, true, `a {ceiling}-stud ceiling: {power}`)
+		last = power
+	end
+	-- jumped frame by frame, the way the controller does it, the head never reaches the ceiling
+	for _, fps in { 11, 20, 30, 60 } do
+		for _, ceiling in { 7, 8.8, 10, 12.5 } do
+			local dt = 1 / fps
+			local head, speed, top = HEAD, Headroom.jump(NORMAL, HEAD, ceiling, G) * 1.2, HEAD
+			for _ = 1, fps do
+				speed = Headroom.rise(speed, head, ceiling, dt)
+				head += speed * dt
+				speed -= G * dt
+				top = math.max(top, head)
+				if head <= HEAD then
+					break
+				end
+			end
+			eq(top <= ceiling - Headroom.CLEAR + 1e-6, true, `{fps} frames a second under {ceiling}: {top}`)
+			eq(ceiling < 8.8 or top - HEAD > 1.5, true, `and it's still a jump ({fps}, {ceiling}): {top - HEAD}`)
+		end
+	end
+	eq(Headroom.rise(-30, HEAD, 10, 1 / 60), -30, "falling is left alone")
+	eq(Headroom.rise(30, HEAD, nil, 1 / 60), 30, "and the open air")
+	local hc = require("@lune/fs").readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("if normal > 0 then", 1, true) ~= nil, true, "never gives a rider or a driver a jump")
+	eq(hc:find("local power = math.max(NONE, Headroom.jump(", 1, true) ~= nil, true, "its own 'none' is never the server's 0")
+	eq(hc:find("params.RespectCanCollide = true", 1, true) ~= nil, true, "unseen ceilings count too")
+	eq(hc:find("if not Workspace:Raycast(from, step, params) then", 1, true) ~= nil, true, "what's in front is no ceiling")
+	eq(require("@lune/fs").readFile("src/client/init.client.luau"):find('"HeadroomController"', 1, true) ~= nil, true, "started")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

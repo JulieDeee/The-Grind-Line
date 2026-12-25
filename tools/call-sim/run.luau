@@ -33,7 +33,7 @@ local OUT = arg("--out")
 -- run loads Config/Calls with LEVEL_12_SETTLED on and every pending job unpending (the eight new
 -- jobs, on gameplay/level12-jobs), as the save that switches them on will. The files don't change.
 local SETTLED = arg("--settled") ~= nil
-local PATCH = if SETTLED
+local PATCH: { [string]: (string) -> string }? = if SETTLED
 	then {
 		["src/shared/Config/Calls.luau"] = function(text: string): string
 			local changed, n = string.gsub(text, "Calls%.LEVEL_12_SETTLED = false", "Calls.LEVEL_12_SETTLED = true")
@@ -44,6 +44,19 @@ local PATCH = if SETTLED
 		end,
 	}
 	else nil
+-- (QA, 2026-12-25) --level13: Level 13 switched on (Config/Levels LEVEL_13), as the save that opens it
+-- will: its 34 new jobs and two customers unpend, the 85% split and the level cap follow the switch.
+-- Use it with --level 13. The files don't change.
+if arg("--level13") ~= nil then
+	PATCH = PATCH or {}
+	PATCH["src/shared/Config/Levels.luau"] = function(text: string): string
+		local changed, n = string.gsub(text, "Levels%.LEVEL_13 = false", "Levels.LEVEL_13 = true")
+		if n ~= 1 then
+			error("[call-sim] --level13: no `Levels.LEVEL_13 = false` in Config/Levels")
+		end
+		return changed
+	end
+end
 local L = Harness.loader(REV, PATCH)
 local NPCs = L.shared("src/shared/Config/NPCs.luau")
 local Jobs = L.shared("src/shared/Config/Jobs.luau")
@@ -2409,7 +2422,10 @@ end
 -- 5. The requirements (CALL_SELECTION_SIMULATION.md section 3), with Julie's approved figures
 -- (docs/world/LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md, L1 and L2)
 do
-	local TARGET = 70 -- Westbridge's share at Levels 11-12, approved (L1)
+	-- Westbridge's share: 70% at Levels 11-12, approved (L1); 85% at Level 13 (Julie, 2026-12-24: "yes 85%",
+	-- Calls.DISTRICT_SPLIT_13), so Maplewood's floor in R5 moves with it (100 less the target, less 5).
+	local split13 = Calls.DISTRICT_SPLIT_13
+	local TARGET = if LEVEL >= 13 and split13 and Levels.LEVEL_13 then math.floor(split13.share * 100 + 0.5) else 70
 	local BALANCE = 2 -- no customer above twice their district's average chance, approved (L1)
 	local SAMPLING = 1.1 -- 1,000 calls measure a chance to within about 10%
 	out("## 5. The requirements, checked")
@@ -2503,7 +2519,7 @@ do
 	do
 		local ok, lo, hi, loK, hiK = true, math.huge, -math.huge, "", ""
 		for _, d in detail do
-			if d.p.key ~= "P8" and d.p.key ~= "P9" then
+			if d.p.key ~= "P8" and d.p.key ~= "P9" and (d.p.level or LEVEL) == LEVEL then
 				local v = wbShare(d.p.key)
 				if v < lo then
 					lo, loK = v, d.p.key
@@ -2548,7 +2564,7 @@ do
 		ok = worstJob < 0.02 and worstCust == 0
 		check("R4", "The same job twice in a row under 2% of calls; the same customer twice in a row never", ok, string.format("same job at most %.1f%%; same customer %d times", 100 * worstJob, worstCust))
 	end
-	-- R5: Maplewood stays: every Maplewood job that can ring rings at least once, and Maplewood keeps 25% or more
+	-- R5: Maplewood stays: every Maplewood job that can ring rings at least once, and Maplewood keeps 25% or more (10% at Level 13's 85%)
 	do
 		local ok, missing, lowest, lowK = true, {}, math.huge, ""
 		for _, d in detail do
@@ -2558,7 +2574,7 @@ do
 					table.insert(missing, `{jobId} ({d.p.key})`)
 				end
 			end
-			if d.p.key ~= "P8" and d.p.key ~= "P9" then
+			if d.p.key ~= "P8" and d.p.key ~= "P9" and (d.p.level or LEVEL) == LEVEL then
 				local mwShare = 100 - wbShare(d.p.key)
 				if mwShare < lowest then
 					lowest, lowK = mwShare, d.p.key

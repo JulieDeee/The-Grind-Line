@@ -1149,7 +1149,7 @@ end
 
 -- A toilet paper holder on a wall face at x, standing out along `dir` (1 east, -1 west): a steel
 -- plate, two arms, the roll on its spindle and a loose sheet (Level 12's Truck Stop Cleaning,
--- 2026-12-24: one in each of the four stalls, always there; the job's own mess is Gameplay's).
+-- 2026-12-24: one in each stall, always there; the job's own mess is Gameplay's).
 local PAPER = { color = rgb(246, 245, 240), finish = { material = Enum.Material.SmoothPlastic }, collide = false } -- (Fabric turned it dark)
 local HOLDER_Z, HOLDER_Y = -636.9, 3.0
 local function paperHolder(rm, x, dir)
@@ -1166,26 +1166,68 @@ local function paperHolder(rm, x, dir)
 	return h
 end
 
--- Both holders of a restroom, if it has none yet: on the wall in the accessible stall, and on the
--- partition in the second.
-local function paperHolders(rm, men)
-	if rm:FindFirstChild("PaperHolder") then return end
-	local wall, dir = if men then LX + 0.125 else SX - 0.125, if men then 1 else -1
-	paperHolder(rm, wall, dir)
-	paperHolder(rm, wall + dir * 5.425, dir)
+-- A restroom (1 the men's, 2 the women's): one wide open stall, a vanity, open floor beside the stall.
+-- Julie, 2026-12-25, after playing Truck Stop Cleaning ("it was so tight getting in there ... i kept
+-- getting stuck in ceiling"): "can we remove the doors on the stalls and the doors going into the
+-- bathrom should swing out" and "lets make it just one stall each". The old stall doors shut again after
+-- 12 seconds onto whoever was cleaning. Unseen walls close the gap over the stall's own walls, so nobody
+-- climbs up under the ceiling, and the camera stays near (Gameplay's CameraZoneController).
+-- (Gameplay, played 2026-12-25) Two more, just as unseen: a lower ceiling, since a player's head isn't
+-- solid and a jump put it, and the camera, up through the real one; and one round the toilet, whose
+-- slanted bowl the widest body walked up onto.
+-- u runs from the stall's side (west in the men's, east in the women's).
+local function restroom(wr, i)
+	local men = i == 1
+	local x0, x1 = if men then LX + 0.125 else RX + 0.125, if men then RX - 0.125 else SX - 0.125
+	local s, dw = if men then 1 else -1, DOORWAYS[i + 1]
+	local ZN, FRONT = CZ1 + 0.125, -634.15 -- the back wall, the stall's front
+	local function ux(u) return s > 0 and x0 + u or x1 - u end
+	local function U(parent, name, u0, z0, u1, z1, y0, y1, look) return R(parent, name, ux(u0), z0, ux(u1), z1, y0, y1, look) end
+	local rm = WB.model(wr, if men then "MenRestroom" else "WomenRestroom")
+	R(rm, "Floor", x0, ZN, x1, BK, FLOOR - 0.05, FLOOR, TILEF)
+	U(rm, "Partition", 5.275, ZN, 5.425, FRONT - 0.15, FLOOR + 0.6, FLOOR + 6.4, STALL)
+	for _, p in { { 0, 0.9 }, { 4.7, 5.425 } } do U(rm, "StallFront", p[1], FRONT - 0.15, p[2], FRONT, FLOOR + 0.6, FLOOR + 6.4, STALL) end
+	U(rm, "HeaderRail", 0, FRONT - 0.15, 5.425, FRONT, FLOOR + 6.4, FLOOR + 6.55, STEEL)
+	EK.prop(rm, "SawyerToilet", V(ux(1.475), FLOOR, ZN + 1.45), V(0, 0, 1), nil, "solid")
+	U(rm, "GrabBar", 0, -639.2, 0.15, -635.8, FLOOR + 2.8, FLOOR + 3.0, STEEL)
+	U(rm, "GrabBar", 0.4, ZN, 3.4, ZN + 0.15, FLOOR + 2.8, FLOOR + 3.0, STEEL)
+	paperHolder(rm, ux(0), s)
+	EK.prop(rm, "SawyerVanity", V(ux(7.3), FLOOR, BK - 1.05), V(0, 0, -1), nil, "solid")
+	U(rm, "Mirror", 5.95, BK - 0.06, 8.65, BK, 5.0, 8.0, MIRROR)
+	U(rm, "HandDryer", 8.55, -633.4, 8.75, -632.7, 4.4, 5.4, STEEL)
+	panel(rm, (x0 + x1) / 2, -632, 2.4, 1.2)
+	door(rm, true, dw[1], dw[2], BACK, FLOOR, dw[4], DOORW, "Door"):SetAttribute("OpenAngle", -95) -- out, into the store
+	local over = { transparency = 1, collide = true, shadow = false }
+	for _, p in {
+		U(rm, "OverStall", 0, FRONT - 0.15, 5.425, FRONT, FLOOR + 6.55, CEIL, over),
+		U(rm, "OverStall", 5.275, ZN, 5.425, FRONT - 0.15, FLOOR + 6.4, CEIL, over),
+		U(rm, "OverToilet", 0.6, ZN, 2.35, ZN + 2.95, FLOOR, CEIL, over),
+		R(rm, "OverRoom", x0, ZN, x1, BK, FLOOR + 9.2, CEIL, over),
+		R(rm, "CameraZone", x0, ZN, x1, BK, FLOOR, CEIL, GHOST),
+	} do
+		p.CanQuery, p.CanTouch = false, false
+		if p.Name == "CameraZone" then
+			p:SetAttribute("MaxZoom", 5)
+			p:SetAttribute("NoClimbing", true) -- (nobody walks up onto the toilet or the sink)
+			p:AddTag("CameraZone")
+		end
+	end
+	return station(rm, "Restroom", i, "Restrooms")
 end
 
--- Adds the holders to the restrooms already standing in Studio, without fitting out the inside again.
-function TC.paperHolders()
+-- Builds the two restrooms again in Studio, without fitting out the rest of the inside.
+function TC.restrooms()
 	local wr = root():FindFirstChild("Interior") and root().Interior:FindFirstChild("Washrooms")
-	assert(wr, "paperHolders: build the Interior first")
-	paperHolders(wr.MenRestroom, true)
-	paperHolders(wr.WomenRestroom, false)
+	assert(wr, "restrooms: build the Interior first")
+	for i, old in { wr.MenRestroom, wr.WomenRestroom } do
+		old:Destroy()
+		restroom(wr, i)
+	end
 	return wr
 end
 
 -- The corridor, the three private shower rooms (a shower, a toilet, a vanity, a working door each)
--- and the two restrooms (an accessible stall and a second stall in each, a vanity).
+-- and the two restrooms.
 local function washrooms(m)
 	local wr = WB.model(m, "Washrooms")
 	R(wr, "CorridorFloor", LX + 0.125, CZ0 + 0.125, SX - 0.125, CZ1 - 0.125, FLOOR - 0.05, FLOOR, VINYL)
@@ -1213,32 +1255,7 @@ local function washrooms(m)
 		board(sr, "Sign", wx0 + 3.4, CZ0 + 0.125, wx0 + 4.8, CZ0 + 0.2, 6.6, 7.8, "S", { { "SHOWER " .. k, WHITE_T, 0.12, 0.88 } })
 		station(sr, "Shower", k, "Showers")
 	end
-	-- the restrooms: u runs from the accessible stall's side (west in the men's, east in the women's)
-	for i, rr in { { "Men", LX + 0.125, RX - 0.125, 1, DOORWAYS[2] }, { "Women", RX + 0.125, SX - 0.125, -1, DOORWAYS[3] } } do
-		local x0, x1, s, dw = rr[2], rr[3], rr[4], rr[5]
-		local ZN = CZ1 + 0.125
-		local function ux(u) return s > 0 and x0 + u or x1 - u end
-		local function U(parent, name, u0, z0, u1, z1, y0, y1, look) return R(parent, name, ux(u0), z0, ux(u1), z1, y0, y1, look) end
-		local rm = WB.model(wr, rr[1] .. "Restroom")
-		R(rm, "Floor", x0, ZN, x1, BK, FLOOR - 0.05, FLOOR, TILEF)
-		U(rm, "Partition", 5.275, ZN, 5.425, -634.3, FLOOR + 0.6, FLOOR + 6.4, STALL)
-		for _, p in { { 0, 2.425 }, { 5.125, 5.775 }, { 8.475, 8.75 } } do U(rm, "StallFront", p[1], -634.3, p[2], -634.15, FLOOR + 0.6, FLOOR + 6.4, STALL) end
-		U(rm, "HeaderRail", 0, -634.3, 8.75, -634.15, FLOOR + 6.4, FLOOR + 6.55, STEEL)
-		for _, p in { { 2.425, 5.125 }, { 5.775, 8.475 } } do
-			local a0, a1 = math.min(ux(p[1]), ux(p[2])), math.max(ux(p[1]), ux(p[2]))
-			door(rm, true, a0, a1, -634.225, FLOOR + 0.6, FLOOR + 6.3, STALL, "StallDoor")
-		end
-		for _, u in { 1.475, 7.0875 } do EK.prop(rm, "SawyerToilet", V(ux(u), FLOOR, ZN + 1.45), V(0, 0, 1), nil, "solid") end
-		U(rm, "GrabBar", 0, -639.2, 0.15, -635.8, FLOOR + 2.8, FLOOR + 3.0, STEEL)
-		U(rm, "GrabBar", 0.4, ZN, 3.4, ZN + 0.15, FLOOR + 2.8, FLOOR + 3.0, STEEL)
-		paperHolders(rm, s > 0)
-		EK.prop(rm, "SawyerVanity", V(ux(7.3), FLOOR, BK - 1.05), V(0, 0, -1), nil, "solid")
-		U(rm, "Mirror", 5.95, BK - 0.06, 8.65, BK, 5.0, 8.0, MIRROR)
-		U(rm, "HandDryer", 8.55, -633.4, 8.75, -632.7, 4.4, 5.4, STEEL)
-		panel(rm, (x0 + x1) / 2, -632, 2.4, 1.2)
-		door(rm, true, dw[1], dw[2], BACK, FLOOR, dw[4], DOORW, "Door")
-		station(rm, "Restroom", i, "Restrooms")
-	end
+	for i = 1, 2 do restroom(wr, i) end
 end
 
 -- The office (the desk under the window, a safe, the cameras) and the stock room (shelving, a
@@ -1629,7 +1646,7 @@ local LIBRARY = {
 	{ "TCCoffeeBar", { "Interior", "Shop", "CoffeeBar" }, "Store", "Coffee bar: brewers, soda fountain, menu, 11.7" },
 	{ "TCCoolerWall", { "Interior", "Shop", "Coolers" }, "Store", "Drinks cooler wall: three coolers, 18 long" },
 	{ "TCShowerRoom", { "Interior", "Washrooms", "ShowerRoom" }, "Washroom", "Shower room: shower, toilet, vanity, working door" },
-	{ "TCRestroomTwoStall", { "Interior", "Washrooms", "MenRestroom" }, "Washroom", "Two-stall restroom, vanity, dryer, working doors" },
+	{ "TCRestroom", { "Interior", "Washrooms", "MenRestroom" }, "Washroom", "Restroom: one open stall, vanity, dryer, a door that swings out" },
 	{ "TCStockShelving", { "Interior", "BackOffice", "StockShelving" }, "Storage", "Stock room shelving with boxed goods" },
 	{ "TCOfficeDesk", { "Interior", "BackOffice", "Desk" }, "Office", "Office desk" },
 	{ "TCFoldingCounter", { "Interior", "Lounge", "FoldingCounter" }, "Laundry", "Laundry folding counter" },

@@ -25,10 +25,13 @@ export type Area = { x0: number, x1: number, z0: number, z1: number }
 -- halfway up). `sign`: where a "Wet floor" sign stands
 -- while the job is on { x, z, the way it faces in degrees from north toward east }.
 -- (`rooms`: the rooms under it that count)
+-- (2026-12-25, Julie's play of the truck stop) `rooms`: each area is a room of its own. While someone
+-- works there every door in them stands open, and the guide leads from one room to the next; `lead`:
+-- where it leads first { x, z }, just inside the first room's door.
 export type Fixtures = {
 	under: { string },
 	rooms: { [string]: boolean },
-	names: { [string]: { facing: number, from: number } },
+	names: { [string]: { facing: number, from: number, clear: boolean? } },
 }
 export type Place = {
 	y: number,
@@ -37,6 +40,8 @@ export type Place = {
 	ground: string?,
 	fixtures: Fixtures?,
 	sign: { number }?,
+	rooms: boolean?,
+	lead: { number }?,
 }
 
 -- How a floor's work area is named (what gets reserved).
@@ -48,6 +53,21 @@ end
 -- or its own name.
 function Floors.jobProperty(jobId: string, address: string, place: Place): string
 	return place.ground or `{address} · {jobId}`
+end
+
+-- Which of these areas (rooms side by side) x, z is in: the nearest, up to 1 stud outside it (a sink
+-- on the wall). Nil: none.
+function Floors.roomAt(areas: { Area }, x: number, z: number): number?
+	local best, nearest = nil, 1
+	for i, a in areas do
+		local dx = math.max(a.x0 - x, x - a.x1, 0)
+		local dz = math.max(a.z0 - z, z - a.z1, 0)
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d < nearest then
+			best, nearest = i, d
+		end
+	end
+	return best
 end
 
 -- True if x, z is in one of these areas.
@@ -179,7 +199,8 @@ Floors.BY_JOB = {
 	-- restroom shelf, the coolers, the checkout and its aisle, and the doors' service point; the
 	-- gondolas take no dust under them. (2026-12-23) The shop alone measured 44.5 s in Studio, so
 	-- the drivers' lounge next door joins it (Executive Development's audit and "Yes, add work"), in
-	-- by the doorway at x 518..523; its furniture takes no dust under it.
+	-- by the doorway at x 518..523; its furniture takes no dust under it. (2026-12-25) The restroom doors
+	-- swing out into the shop, 3.4 studs from hinges at x 537.6 and 550.1: no dust there.
 	TravelCenterShopSweep = {
 		ground = "Westbridge Travel Center store", -- (Level 12) TruckStopCleaning's too: never both at once
 		y = 0.8,
@@ -191,35 +212,58 @@ Floors.BY_JOB = {
 			{ x0 = 524, x1 = 535.5, z0 = -628.75, z1 = -626.4 }, -- the coffee bar
 			{ x0 = 515, x1 = 517, z0 = -628.75, z1 = -607 }, -- the west-wall shelves
 			{ x0 = 543.2, x1 = 547.8, z0 = -628.75, z1 = -626.75 }, -- the restroom shelf
+			{ x0 = 537.3, x1 = 541.2, z0 = -628.75, z1 = -625.4 }, -- the men's door, open
+			{ x0 = 549.8, x1 = 553.7, z0 = -628.75, z1 = -625.4 }, -- the women's
 			{ x0 = 561.3, x1 = 564, z0 = -627.5, z1 = -609.5 }, -- the coolers
 			{ x0 = 545, x1 = 556, z0 = -620, z1 = -609 }, -- the checkout and its aisle
 			{ x0 = 536.5, x1 = 542.5, z0 = -609, z1 = -606 }, -- the doors' service point
 		},
 	},
 	-- (Level 12) Truck Stop Cleaning's first two steps, worked here (Config/Jobs `from`): both
-	-- restrooms, two stalls and a sink each (tools/westbridge-build/TravelCenter.luau, washrooms).
-	-- The stalls' partitions, the toilets and the sinks keep paper off their own places; kept out:
-	-- behind each toilet, and the doors' swing by the store's back wall.
+	-- restrooms, one wide open stall and a sink each, their doors swinging out into the store
+	-- (tools/westbridge-build/TravelCenter.luau, restroom). The stall's partition, the toilet and the
+	-- sink keep paper off their own places; kept out (2026-12-25, Julie: "it was so tight getting in
+	-- there"): the floor beside and behind each toilet, out to its front.
 	TruckStopRestrooms = {
 		y = 0.8,
+		rooms = true,
+		lead = { 539.3, -631 }, -- just inside the men's door
 		areas = {
 			{ x0 = 536.4, x1 = 544.6, z0 = -639.6, z1 = -629.6 }, -- the men's
 			{ x0 = 545.4, x1 = 553.6, z0 = -639.6, z1 = -629.6 }, -- the women's
 		},
 		keepOut = {
-			{ x0 = 536, x1 = 554, z0 = -639.9, z1 = -638.6 }, -- behind the toilets
-			{ x0 = 537.3, x1 = 541.2, z0 = -631.2, z1 = -629 }, -- the men's door
-			{ x0 = 549.8, x1 = 553.7, z0 = -631.2, z1 = -629 }, -- the women's
+			{ x0 = 536, x1 = 539.2, z0 = -639.9, z1 = -636.8 }, -- round the men's toilet
+			{ x0 = 550.8, x1 = 554, z0 = -639.9, z1 = -636.8 }, -- round the women's
 		},
 		fixtures = {
 			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Washrooms" },
 			-- not the three shower rooms behind them, which have a toilet and a sink each
 			rooms = { MenRestroom = true, WomenRestroom = true },
-			-- the whole toilet; a sink's top and the upper half of its cabinet
+			-- the whole toilet; a sink's top and the upper half of its cabinet; (2026-12-25) and the
+			-- mirror over it
 			names = {
 				SawyerToilet = { facing = 180, from = 0 },
 				SawyerVanity = { facing = 0, from = 0.5 },
+				Mirror = { facing = 0, from = 0 },
 			},
+		},
+	},
+	-- (2026-12-25) and its third step: with one stall in each restroom it had grown too short for its
+	-- pay. The store's two counters, from the customers' side: their tops, where no machine stands or is
+	-- in the way (`clear`), and a hand's breadth of their fronts. The areas are where a player stands.
+	TravelCenterCounters = {
+		ground = "Westbridge Travel Center store", -- (it's on the store's own floor)
+		y = 0.8,
+		areas = {
+			{ x0 = 524, x1 = 535.5, z0 = -626.3, z1 = -623 }, -- the coffee bar's
+			{ x0 = 545, x1 = 556, z0 = -612.8, z1 = -609.5 }, -- the checkout's
+		},
+		keepOut = {},
+		fixtures = {
+			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Shop" },
+			rooms = { CoffeeBar = true, Checkout = true },
+			names = { Counter = { facing = 180, from = 0.7, clear = true } },
 		},
 	},
 	-- (Combined jobs, 2026-12-23: the Spa windows' last step, worked here, Config/Jobs `from`)
@@ -404,7 +448,7 @@ Floors.BY_JOB = {
 	},
 } :: { [string]: Place }
 
--- (Level 12) Truck Stop Cleaning's third step sweeps the same floor as today's store and lounge
+-- (Level 12) Truck Stop Cleaning's last step sweeps the same floor as today's store and lounge
 -- sweep. Its "Wet floor" sign stands between the men's door and the restroom shelf (Executive
 -- Development's spot).
 do

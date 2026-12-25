@@ -84,6 +84,20 @@ function Inventory.hasNeeds(data: any, item: ItemLike, buying: { [string]: boole
 	return false
 end
 
+-- What it goes on, in words: Shopping's own (the client's ShopApps.needsWords). "Needs either bicycle"
+-- once the other one is on sale at the player's `level` (the Road Bike, Level 13), else its first need
+-- by name. `get` is Items.get.
+function Inventory.needsWords(item: ItemLike, level: number, get: (id: unknown) -> any): string
+	for _, id in item.orNeeds or {} do
+		local other = get(id)
+		if other and other.available and ((other.requires and other.requires.level) or 0) <= level then
+			return "Needs either bicycle"
+		end
+	end
+	local needed = get(item.needs)
+	return `Needs the {if needed then needed.name else item.needs}`
+end
+
 -- Checks a purchase without changing anything. requirementsMet comes from Items.requirementsMet.
 function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean): (boolean, string?)
 	if not item then

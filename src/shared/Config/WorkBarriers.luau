@@ -29,8 +29,11 @@
 --     work site in its boxes or behind; don't offer a job needing vehicle access there while the
 --     area is closed or its wash is ringing or accepted; and if two still cross, the delivery keeps
 --     its job and the closed time is added to its targetSeconds, so it never fails for a closure.
---     Today no stop is in any area; the one behind one (Junction's pickup window, in the courier
---     lane) stays reachable from Commerce Way.
+--     One stop is in an area: Junction's pickup window, in the office windows' strip. It's collected
+--     on foot, through the tape; no bike is ever left on the lane (asphalt), and getting on, outside
+--     the strip, loads it. While the rear lane is closed it stays reachable from Commerce Way.
+--   edges: a side whose markers don't stand 3 in: its own distance, or `wall`, the side against a
+--     building (no tape there). Util/WorkZone.
 -- Never closed together (one lock each: the jobs' shared ground): D1 with D2, the two truck-parking
 -- halves, any two of Junction's three.
 -- (Level 13) An area is also closed by a step worked there (Config/Jobs Step `from`, with the older
@@ -45,12 +48,14 @@ local WorkBarriers = {}
 export type Box = { x0: number, x1: number, z0: number, z1: number, y: number }
 export type Side = "N" | "S" | "E" | "W"
 export type SignAt = { side: Side, along: number? }
+export type Edges = { N: number?, S: number?, E: number?, W: number?, wall: Side? }
 export type Area = {
 	boxes: { Box },
 	behind: { Box }?,
 	sign: Side?,
 	moreSigns: { SignAt }?,
 	refuses: { string }?,
+	edges: Edges?,
 }
 
 local function box(x0: number, x1: number, z0: number, z1: number): Box
@@ -84,6 +89,17 @@ WorkBarriers.BY_JOB = {
 		-- and facing the courier lane, where vans come in (T&L, 2026-12-23)
 		moreSigns = { { side = "S", along = -216.5 } },
 		refuses = { "CourierLane" },
+	},
+	-- Junction's office windows, the east face (T&L, 2026-12-25; Julie: "should actually include all the
+	-- windows around the left side too"): the strip of the courier lane under the glass, pickup stand C.
+	-- It ends at the stands' painted line, so the lane's traffic side (x -216.5 to -207, 9.5 wide, a van
+	-- 8.7) stays open past it: nothing has to turn back, nothing is behind it, no booking of the lane is
+	-- refused. Closed with the rear lane too, whoever is in the lane still backs out past it. The tape is
+	-- 1 in on the lane's side, not 3: Junction's two parked cargo bikes reach x -218.15.
+	JunctionOfficeWindows = {
+		boxes = { box(-226, -216.5, -826, -796.5) },
+		sign = "S",
+		edges = { E = 1, wall = "W" },
 	},
 	-- The Travel Center: trucks in from Gateway Drive, to the south
 	DieselLaneWashD1 = { boxes = { box(469, 483, -664, -580) }, sign = "S" },

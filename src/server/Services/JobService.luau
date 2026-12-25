@@ -94,6 +94,7 @@ local ProgressionService = require(script.Parent.ProgressionService)
 local PropService = require(script.Parent.PropService)
 local ReputationService = require(script.Parent.ReputationService)
 local CargoService = require(script.Parent.CargoService)
+local DoorService = require(script.Parent.DoorService)
 local WorkZoneService = require(script.Parent.WorkZoneService)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
@@ -128,6 +129,7 @@ type Site = {
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
 	maxSpots: number?, -- (Wave A, checkpoint 2) a window job's own spot limit (Config/Windows BY_JOB)
+	aside: number?, -- its own farther step to the side of a mark (Config/Windows)
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
 	floorY: number?, -- an apartment or a floor to sweep: its height (arriving means being on it)
@@ -141,6 +143,9 @@ type Site = {
 	around: string?,
 	keepOut: { Floors.Area }?, -- a floor: where no dust goes (behind the counter, where the owner works)
 	fixtures: Floors.Fixtures?, -- (Level 12) a restroom's toilets and sinks, to scrub
+	rooms: { Floors.Area }?, -- (2026-12-25) each area a room of its own (Config/Floors `rooms`)
+	doors: { Instance }?, -- those rooms' doors, once looked up (holdDoors)
+	lead: Vector3?, -- where the guide leads first, if not to the middle (Config/Floors `lead`)
 	coverage: number?, -- litter (Config/Grounds): how much of the place gets a spot, instead of the step's
 	minSeconds: number?, -- litter (Config/Grounds): the place's own minimum time
 	car: Model?, -- (Level 11) a car washed where it stands, not a lot's "Car" (Config/WorkSites)
@@ -194,6 +199,7 @@ type Job = {
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
 	guiding: boolean?, -- the guide is leading to dirty glass left (window cleaning)
+	floorSeen: string?, -- (2026-12-25) the floor (its site) the player last walked in on (farDirt)
 	-- (Level 11, L6) a floor: the dust the guide leads to, while no dust is near (farDirt)
 	dirtLead: number?,
 	-- (2026-12-20) a detail: the cars it details (its pay goes by how many, Config/Detailing)
@@ -299,9 +305,11 @@ local ROUTE_TIMING: DeliveryRoute.Timing = {
 	pickupSeconds = Deliveries.PICKUP_SECONDS,
 }
 
--- The height of the ground (or sidewalk, path) at x, z: below tree tops and porch roofs.
-local function groundAt(x: number, z: number): number
+-- The height of the ground (or sidewalk, path) at x, z: below tree tops and porch roofs. `solid`:
+-- only what a player can stand on, never leaves hanging low.
+local function groundAt(x: number, z: number, solid: boolean?): number
 	local params = RaycastParams.new()
+	params.RespectCanCollide = solid == true
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
 	for _, other in Players:GetPlayers() do
@@ -405,11 +413,16 @@ end
 
 -- Where a player stands to clean the glass `across` studs from a pane's middle: straight out from
 -- it, or a little to either side (a bench or a produce stand may be in the way). nil if blocked.
-local function standFor(face: CFrame, normal: Vector3, across: number): Vector3?
+-- `aside`: a place's own farther step to the side (Config/Windows), where a spot on top of something
+-- in the way (a parked bicycle, too high for the glass) isn't one: the next is tried.
+local function standFor(face: CFrame, normal: Vector3, across: number, aside: number?): Vector3?
 	for _, out in Windows.STAND do
-		for _, side in { 0, -1.2, 1.2 } do
+		for _, side in Windows.sides(out, aside) do
 			local at = (face * Vector3.new(across + side, 0, 0)) + normal * out
-			local ground = groundAt(at.X, at.Z)
+			local ground = groundAt(at.X, at.Z, aside ~= nil)
+			if aside and face.Position.Y - ground < Windows.MIN_MIDDLE then
+				continue
+			end
 			if standable(at.X, ground, at.Z) then
 				return Vector3.new(at.X, ground, at.Z)
 			end
@@ -510,7 +523,7 @@ local function outdoorOf(
 end
 
 -- The building's panes a player can clean from the ground (Config/Windows).
-local function windowPanes(building: Instance): { Pane }
+local function windowPanes(building: Instance, aside: number?): { Pane }
 	local found = {}
 	local westbridge = Workspace:FindFirstChild("Westbridge")
 	local kitBuilt = not (westbridge and building:IsDescendantOf(westbridge))
@@ -567,7 +580,7 @@ local function windowPanes(building: Instance): { Pane }
 		local stand: Vector3? = nil
 		for n = 0, math.ceil(half / 1.5) * 2 do
 			local acrossBy = math.clamp(math.ceil(n / 2) * 1.5 * (if n % 2 == 0 then 1 else -1), -half, half)
-			stand = standFor(face, normal, acrossBy)
+			stand = standFor(face, normal, acrossBy, aside)
 			if stand then
 				break
 			end
@@ -622,7 +635,7 @@ local function addWindowSites(markers: Folder)
 			continue
 		end
 		local _, own = Windows.buildingFor(jobId, npc.address)
-		local panes = windowPanes(building)
+		local panes = windowPanes(building, if own then own.aside else nil)
 		if own then
 			-- (Wave A, checkpoint 2) only the panes stood at outside the job's keep-outs
 			for i = #panes, 1, -1 do
@@ -660,6 +673,7 @@ local function addWindowSites(markers: Folder)
 			target = Vector3.zero,
 			panes = panes,
 			maxSpots = if own then own.maxSpots else nil,
+			aside = if own then own.aside else nil,
 		}
 		siteByAddress[key] = id
 	end
@@ -944,6 +958,8 @@ local function addFloorSites(markers: Folder)
 			floorY = place.y,
 			fixtures = place.fixtures,
 			keepOut = place.keepOut,
+			rooms = if place.rooms then place.areas else nil,
+			lead = if place.lead then Vector3.new(place.lead[1], place.y, place.lead[2]) else nil,
 			indoor = true,
 		}
 		siteByAddress[key] = id
@@ -2490,15 +2506,17 @@ end
 
 -- (Level 12) Scrubbing a restroom's toilets and sinks (Config/Floors `fixtures`): spots over what a
 -- player sees standing in front of each one, its top and its front, fixture by fixture. Like the
--- library's cars, a model that takes no queries takes them while the rays are cast.
+-- library's cars, a model that takes no queries takes them while the rays are cast. (2026-12-25) A
+-- mirror is one part, its glass alone. `clear` (a shop's counter): no spot on top where something
+-- stands, or stands between it and the front, where the cloth couldn't reach.
 local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { Vector3 })
 	local place = site.fixtures
 	local under = if place then findPath(place.under) else nil
-	local found: { { model: Model, look: { facing: number, from: number }, x: number } } = {}
+	local found: { { model: PVInstance, look: any, x: number } } = {}
 	for _, model in if under then under:GetDescendants() else {} do
 		local look = (place :: Floors.Fixtures).names[model.Name]
 		local room = model.Parent
-		if look and model:IsA("Model") and room and (place :: Floors.Fixtures).rooms[room.Name] then
+		if look and model:IsA("PVInstance") and room and (place :: Floors.Fixtures).rooms[room.Name] then
 			table.insert(found, { model = model, look = look, x = model:GetPivot().Position.X })
 		end
 	end
@@ -2510,13 +2528,20 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 	for _, fixture in found do
 		-- its box, turned so that its front is -Z (the model's own box may be turned any way)
 		local a = math.rad(fixture.look.facing)
-		local boxCF, size = fixture.model:GetBoundingBox()
+		local boxCF, size
+		if fixture.model:IsA("Model") then
+			boxCF, size = fixture.model:GetBoundingBox()
+		else
+			boxCF, size = (fixture.model :: BasePart).CFrame, (fixture.model :: BasePart).Size
+		end
 		local cf = CFrame.lookAlong(boxCF.Position, Vector3.new(math.sin(a), 0, -math.cos(a)))
 		if math.abs(cf.LookVector:Dot(boxCF.LookVector)) < 0.7 then
 			size = Vector3.new(size.Z, size.Y, size.X)
 		end
 		local body, queried = {}, {}
-		for _, p in fixture.model:GetDescendants() do
+		local pieces = fixture.model:GetDescendants()
+		table.insert(pieces, fixture.model)
+		for _, p in pieces do
 			if p:IsA("BasePart") and p.Transparency < 0.99 then
 				table.insert(body, p)
 				if not p.CanQuery then
@@ -2528,6 +2553,23 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
 		params.FilterDescendantsInstances = body
+		local hy, hz = size.Y / 2, size.Z / 2
+		-- something else on it at (x, z) in its own box, or between there and its front
+		local function taken(x: number, z: number): boolean
+			local room = CFrame.new(x, hy + 0.45, (z - hz) / 2)
+			for _, solid in { true, false } do
+				local over = OverlapParams.new()
+				over.FilterType = Enum.RaycastFilterType.Exclude
+				over.FilterDescendantsInstances = body
+				over.RespectCanCollide = solid
+				for _, p in Workspace:GetPartBoundsInBox(cf * room, Vector3.new(0.6, 0.6, z + hz + 0.1), over) do
+					if p.Transparency < 0.99 then
+						return true
+					end
+				end
+			end
+			return false
+		end
 		local first = #spots + 1
 		local function cast(from: Vector3, direction: Vector3)
 			local hit =
@@ -2542,12 +2584,13 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 				table.insert(faces, hit.Normal)
 			end
 		end
-		local hy, hz = size.Y / 2, size.Z / 2
 		local cols, rows = Grid.layout(size.X, size.Z, gap)
-		for row = 1, rows do
+		for row = 1, if size.Z < gap / 2 then 0 else rows do -- (not a mirror's edge)
 			for col = 1, cols do
 				local x, z = Grid.cellOffset(col, row, cols, rows, size.X, size.Z)
-				cast(Vector3.new(x, hy + 1, z), Vector3.new(0, -(size.Y + 1), 0))
+				if not (fixture.look.clear and taken(x, z)) then
+					cast(Vector3.new(x, hy + 1, z), Vector3.new(0, -(size.Y + 1), 0))
+				end
 			end
 		end
 		local tall = size.Y * (1 - fixture.look.from)
@@ -2563,7 +2606,7 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 		end
 	end
 	if #spots == 0 then
-		warn(`[JobService] no toilets or sinks to scrub at {site.address}`)
+		warn(`[JobService] no toilets, sinks or counters to clean at {site.address}`)
 	end
 	return spots, faces
 end
@@ -2764,7 +2807,7 @@ local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { V
 		-- Only the patches a player can stand in front of (or close beside).
 		cellsOf[i] = {}
 		for _, cell in Windows.cells(pane.width, pane.height, step.cellSize) do
-			if standFor(pane.face, pane.normal, cell[1]) then
+			if standFor(pane.face, pane.normal, cell[1], site.aside) then
 				table.insert(cellsOf[i], cell)
 			end
 		end
@@ -3518,12 +3561,23 @@ local function farDirt(player: Player, job: Job): number?
 		return job.dirtLead
 	end
 	local at = root.Position
+	-- (2026-12-25) and in another room than the player's (the truck stop's other restroom), through
+	-- the wall between them
+	local room = if site.rooms then Floors.roomAt(site.rooms, at.X, at.Z) else nil
+	-- and a floor the player hasn't walked in on yet (the Spa's bays, after its glass outside)
+	if site.indoor and not glass and job.floorSeen ~= site.id and hasArrived(player, site) then
+		job.floorSeen = site.id
+	end
+	local outside = site.indoor and not glass and job.floorSeen ~= site.id
 	local best, bestDistance = nil, math.huge
 	for i = range.first, range.last do
 		if not job.cleared[i] then
 			local spot = job.spots[i]
 			local distance = Vector3.new(spot.X - at.X, 0, spot.Z - at.Z).Magnitude
 			if glass and job.normals[i] and (at - spot):Dot(job.normals[i]) <= 0 then
+				distance += DIRT_FAR
+			end
+			if outside or (site.rooms and Floors.roomAt(site.rooms, spot.X, spot.Z) ~= room) then
 				distance += DIRT_FAR
 			end
 			if distance < bestDistance then
@@ -3538,6 +3592,47 @@ local function farDirt(player: Player, job: Job): number?
 		return job.dirtLead -- keep leading to the same dust until some is close
 	end
 	return if job.dirtLead or bestDistance > DIRT_FAR then best else nil
+end
+
+-- (2026-12-25, Julie: "it was so tight getting in there") The doors of the rooms a job is worked in
+-- (Config/Floors `rooms`: the truck stop's restrooms) stand open from when the
+-- player comes near until that work is done and they've left the room.
+local ROOMS_NEAR = 30
+local function holdDoors(player: Player, job: Job)
+	local at: Site?, due = nil, false
+	for s, step in Jobs[job.jobId].steps do
+		local place = if step.from then stepSite(job, s) else nil
+		if place and place.rooms then
+			at = place
+			due = due or s >= (job.step or 1)
+		end
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not at or not at.rooms or not at.fixtures or not root then
+		return
+	end
+	local pos = root.Position
+	local near = due and (pos - (at.lead or at.target)).Magnitude <= ROOMS_NEAR
+	if not near and Floors.roomAt(at.rooms, pos.X, pos.Z) == nil then
+		return
+	end
+	if not at.doors then
+		local doors = {}
+		local under = findPath(at.fixtures.under)
+		for name in at.fixtures.rooms do
+			local room = under and under:FindFirstChild(name)
+			for _, piece in if room then room:GetDescendants() else {} do
+				if piece:HasTag("Door") then
+					table.insert(doors, piece)
+				end
+			end
+		end
+		at.doors = doors
+	end
+	for _, door in at.doors :: { Instance } do
+		DoorService.keepOpen(door, 2)
+	end
 end
 
 -- (Level 11, L6) A building's way in for work inside it: a model or part World tags
@@ -3629,9 +3724,12 @@ local function send(player: Player, message: string?)
 			dirt = nil -- just swept: the next is found on the next tick
 		end
 		local pickupName = if job.phase == "Travel" then Jobs[job.jobId].pickupName else nil
+		-- (2026-12-25) heading there: where the job's first step is worked, if that's another place
+		-- than its own (the truck stop's restrooms, the leaves before a wash)
+		local start = if job.phase == "Travel" then stepSite(job, 1) or site else site
 		local entrance, entranceName = nil, nil
-		if job.phase == "Travel" and site.indoor then
-			entrance, entranceName = entranceFor(site.address)
+		if job.phase == "Travel" and start.indoor then
+			entrance, entranceName = entranceFor(start.address)
 		end
 		local step, cleared, total, minimum = progress(job)
 		Net.event("JobUpdate"):FireClient(player, {
@@ -3656,7 +3754,7 @@ local function send(player: Player, message: string?)
 					and stepDef.putAway
 					and job.dropAt
 				then job.dropAt -- ((Level 12) the boxes go in their places by the counter)
-				else site.target,
+				else start.lead or start.target,
 			leading = stop ~= nil or missed ~= nil or dirt ~= nil,
 			stopName = if stop and job.stopNames
 				then job.stopNames[stop]
@@ -3665,12 +3763,14 @@ local function send(player: Player, message: string?)
 				elseif dirt and stepDef and stepDef.surface == "Window" then "Dirty glass"
 				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
 				elseif dirt and stepDef and stepDef.litter then "Restroom"
+				elseif dirt and stepDef and stepDef.surface == "Fixture" then "Dusty counter"
 				elseif dirt then LEFT_NAMES[if stepDef then stepDef.tool else ""] or "Dusty floor"
 				else pickupName,
 			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and
 			-- the building's way in, where the guide leads first
-			work = Jobs[job.jobId].work,
-			inside = site.indoor,
+			-- ((2026-12-25) or what comes first there: "restrooms first")
+			work = Jobs[job.jobId].startWords or Jobs[job.jobId].work,
+			inside = start.indoor,
 			entrance = entrance,
 			entranceName = entranceName,
 			-- A grocery order: where it goes, and the seconds left for the full tip (the job card
@@ -4985,7 +5085,10 @@ function JobService.Start()
 						continue -- ended since this tick began
 					end
 					local site = sites[job.siteId]
-					if job.phase == "Travel" and site and hasArrived(player, site) then
+					holdDoors(player, job)
+					-- (2026-12-25) there: where its first step is. The truck stop's began in the store,
+					-- with the picker in hand and the restrooms' paper behind a closed door.
+					if job.phase == "Travel" and site and hasArrived(player, stepSite(job, 1) or site) then
 						startWork(job, site)
 						closeArea(player, job, site) -- (Level 11) a closed work area, from now until it ends
 						kept[job.siteId] = nil -- clients take the old finished work away when this starts
