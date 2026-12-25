@@ -76,7 +76,8 @@ end
 
 -- A card is as tall as its list, up to most of the screen. (2026-12-25) The card opens small and
 -- grows, and a layout measures what is on screen: the growing is taken out here, and the list is
--- measured once more at full size, where its lines wrap as they will be read.
+-- measured once more at full size, where its lines wrap as they will be read. A card drawn again
+-- while it is up (the screen turns, the cash changes) follows its list as the lines wrap.
 local refit: (() -> ())? = nil
 local function fitList(
 	scroll: ScrollingFrame,
@@ -95,6 +96,11 @@ local function fitList(
 	end
 	refit = fit
 	task.defer(fit)
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		if scale.Scale == 1 then
+			fit()
+		end
+	end)
 end
 local current: Card? = nil
 local waitUntil = 0 -- os.clock(): a reward card is up until then
