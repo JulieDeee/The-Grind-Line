@@ -541,9 +541,9 @@ come from them. What's left from QA's points:
 ### After version 127 (2026-12-25)
 
 Published by Julie with houses 2 and 3's beds and the townhomes' lighter window boxes in it.
-- **The townhome WC's basin** (QA section 19.1: the largest body gets only partly in). Proposed to Interior
-  Design: slide it 1.1 along its wall towards the door, to lx 11.8–13.0 × lz 17.9–18.9. Nothing is
-  removed and no wall changes. Worked out from QA's figures; not walked yet.
+- **The townhome WC's basin** (QA section 19.1: the largest body gets only partly in): agreed
+  with Interior Design (b507ae5), it slides 1.1 along its wall towards the door, to lx 11.8–13.0 × lz
+  17.9–18.9. Nothing is removed and no wall changes. Worked out from QA's figures; QA still has to walk it.
 - **The camera on two stairs** (one jump each: 10.2 at block A's upper landing, 9.9 at house 1's half
   landing). Proposed to Gameplay Development: an invisible `CameraZone` marker with `MaxZoom` = 5 over block
   A's and B's stairs and landings and each house's stair (Residential), and the player's screen easing the
