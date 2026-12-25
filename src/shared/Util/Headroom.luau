@@ -5,8 +5,8 @@
 local Headroom = {}
 
 Headroom.LOOK = 14 -- studs up from the middle of the player: how far a ceiling matters
-Headroom.CLEAR = 0.4 -- studs left between the head and the ceiling
-Headroom.LEAST = 1.5 -- studs: with less room than this (up on a bed), no jump at all
+Headroom.CLEAR = 1.2 -- studs left over the head, for the step up onto what a jump lands on (a chair's back)
+Headroom.LEAST = 1.2 -- studs: with less room than this (up on a bed), no jump at all
 
 local OVER = 1.25 -- a jump goes this much higher than the sum says (more on a slow phone: rise)
 
