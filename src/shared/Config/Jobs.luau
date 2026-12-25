@@ -2866,6 +2866,8 @@ addSteps(
 	"Pick up the truck court's litter"
 )
 addSteps("SawyerInside", "YardCleanup", "SawyerYardLaneCleanup", "Pick up the yard lane's litter")
+Jobs.SawyerInside.steps[1].coverage = 0.6 -- (the older sweep's 0.4)
+Jobs.SawyerInside.steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
 addSteps("TravelCenterInside", "TravelCenterWindows", "TravelCenterWindows", "Wash the store's windows")
 addSteps("SpaInside", "WindowCleaning", "SpaWindows", "Wash the Spa's windows")
 addSteps("SpaInside", "GroundsCleanup", "SpaPayLaneCleanup", "Pick up the pay lanes' litter")

@@ -232,7 +232,7 @@ Grounds.BY_JOB = {
 	SawyerYardLaneCleanup = {
 		{
 			name = "Sawyer Lumber yard",
-			coverage = 0.6,
+			coverage = 0.7,
 			minSeconds = 30,
 			areas = {
 				{ x0 = -572, x1 = -417, z0 = -870, z1 = -854, y = 0.2 },
