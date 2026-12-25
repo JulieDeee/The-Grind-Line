@@ -89,7 +89,7 @@ Nothing here costs money, and none of it fails a job.
 | **A dropped load** | It can't fall off. If a load is knocked against a rack, the forklift just stops |
 | **A pallet in a bad spot** | **Put it back** returns it to where it started |
 | **Stuck** | **Reset** puts the forklift back on its last clear spot, with its load |
-| **Lost connection** | The forklift is cleared away. Gameplay decides where the course or job starts again |
+| **Lost connection** | The forklift is cleared away. The course starts again at the stage they were in; a job ends like any other that's left |
 
 ## 4. The Academy's training warehouse
 
@@ -198,7 +198,7 @@ If anything has to wait, Junction's job is the one to leave out: it's a second b
    courses keep the hours.
 5. **The three small jobs** in section 5: are these the right ones to start with? Gameplay's plan has their pay and names.
 
-## 8. Who does what
+## 8. Who does what (agreed with Gameplay, 2026-12-25)
 
 | | |
 |---|---|
@@ -207,13 +207,24 @@ If anything has to wait, Junction's job is the one to leave out: it's a second b
 | **Department 12** | The credential in Skills, and calls while driving a forklift |
 
 **Where the two meet:**
-- Gameplay asks for a forklift for a player in a building, with the pallets and their places. T&L gives it only
-  on Gameplay's say-so. Gameplay checks the credential, or that the course is under way.
-- T&L tells Gameplay: picked up, set down (where, and how neatly), bumped something, got out, finished. The
-  server decides these, never the player's device.
-- Gameplay ends it, and T&L clears it all away.
-- **One note to correct:** PHONE_LEVEL_11_30_DATA.md, D3, says a credential never unlocks driving. That was written
-  for trucks. For the forklift, Julie's approved rule stands: only holders drive one.
+- **Before a job's call rings, and at the course's counter,** Gameplay asks whether a forklift is free in that
+  building. Once a job is accepted or the course starts, that forklift is held for the player until it ends.
+- **Gameplay asks for the forklift,** naming the pallets and their places. T&L gives it only on Gameplay's say-so.
+  Gameplay checks the credential, or that the course is under way.
+- **T&L tells Gameplay,** from the server and never the player's device: got in the first time (this starts the job's
+  clock, not the walk in); picked up and set down, with which pallet and which place, by the names in T&L's list; a
+  pallet gone back to its start; bumped something; got out. How neatly a pallet sits and any bumps count only toward the
+  rating and the tip, never toward failing.
+- **Gameplay decides when it's finished** and ends it. T&L clears it all away.
+
+**Who may work at once:** the two Produce forklift jobs, yes, for different players. A forklift job and a sweep of the same
+floor, no, at Produce or Junction. Junction's job is offered after a player has finished one at Produce.
+
+**Leaving halfway:** the forklift and pallets go. The course starts again at the stage they were in, since each passed
+stage is saved. A job ends like any other that's left. Getting out for a moment ends nothing.
+
+- **One note to correct, by Gameplay when the credential is built:** PHONE_LEVEL_11_30_DATA.md, D3, says a credential never
+  unlocks driving. That was written for trucks. Julie's approved rule stands: only holders drive a forklift.
 
 **How the room was worked out:** `tools/westbridge-plan/forklift-routes.luau` (the Academy),
 `forklift-routes-produce.luau` and `forklift-routes-junction.luau` drive the forklift's outline through the builders' coordinates, trying set amounts
