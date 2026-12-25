@@ -971,6 +971,70 @@ local Props: { [string]: Prop } = {
 			},
 		},
 	},
+	-- (Level 13) The Commercial Window Kit's two heads, a quarter wider than the Pro's: each one's bar
+	-- is where the plain one's is (the offset), its longer socket down over the pole.
+	SqueegeeWide = {
+		size = Vector3.new(0.8, 0.717, 0.101),
+		pieces = {
+			{
+				name = "SqueegeeWide",
+				mesh = "rbxassetid://74074346221404",
+				texture = "rbxassetid://135395289111726",
+				size = Vector3.new(0.8, 0.717, 0.101),
+				offset = CFrame.new(0, -0.134, 0),
+			},
+		},
+	},
+	WasherWide = {
+		size = Vector3.new(0.8, 0.821, 0.202),
+		pieces = {
+			{
+				name = "WasherWide",
+				mesh = "rbxassetid://107234697789431",
+				texture = "rbxassetid://139933365415200",
+				size = Vector3.new(0.8, 0.821, 0.202),
+				offset = CFrame.new(0, -0.161, 0),
+			},
+		},
+	},
+	-- (Level 13) The Commercial Car Wash Kit's three: a thick wash pad with a grip, a full-size drying
+	-- towel folded flat, and a nozzle with a wide spray head (grip down, spraying forward).
+	WashPad = {
+		size = Vector3.new(1.08, 0.4, 0.8),
+		pieces = {
+			{
+				name = "WashPad",
+				mesh = "rbxassetid://124725412517429",
+				texture = "rbxassetid://136760918467687",
+				size = Vector3.new(1.08, 0.4, 0.8),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	DryingTowel = {
+		size = Vector3.new(1.2, 0.134, 1.22),
+		pieces = {
+			{
+				name = "DryingTowel",
+				mesh = "rbxassetid://109053229265112",
+				texture = "rbxassetid://124528173805142",
+				size = Vector3.new(1.2, 0.134, 1.22),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	WideNozzle = {
+		size = Vector3.new(0.39, 0.84, 0.9),
+		pieces = {
+			{
+				name = "WideNozzle",
+				mesh = "rbxassetid://103514944254518",
+				texture = "rbxassetid://79044327156673",
+				size = Vector3.new(0.39, 0.84, 0.9),
+				offset = CFrame.new(),
+			},
+		},
+	},
 }
 
 -- Hartwell equipment looks (Config/Hartwell): a tool's own mesh again with its Standard or

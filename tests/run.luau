@@ -7245,10 +7245,18 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		looks[name] = { base = base, tier = tonumber(tier) :: number }
 		count += 1
 	end
-	eq(count, 34, "15 Standard looks, 17 Pro looks and the Commercial washer's two")
+	eq(count, 39, "15 Standard looks, 17 Pro looks, the Commercial washer's two and its two kits' five")
 	local SUFFIX = { "Std", "Pro", "Com" }
 	-- (2026-12-24) a tier's own machine: what the job sets out by its name, a mesh of its own
-	local OWN = { WasherMachineCom = "WasherTrolley" }
+	local OWN = {
+		WasherMachineCom = "WasherTrolley",
+		-- (Level 13) the two Commercial kits' own bigger tools
+		SqueegeeCom = "SqueegeeWide",
+		WasherCom = "WasherWide",
+		SpongeCom = "WashPad",
+		ClothCom = "DryingTowel",
+		NozzleCom = "WideNozzle",
+	}
 	local props = fs.readFile("src/shared/Config/Props.luau")
 	for name, look in looks do
 		eq(look.base, OWN[name] or name:sub(1, -4), `{name}'s mesh`)
@@ -7262,7 +7270,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		for _, name in item.preview or { item.model } do
 			local look = looks[name]
 			if look then
-				eq(look.tier, if WAITING_FOR_ART[item.id] then 2 else item.tier, `{item.id}: {name} is its own tier's look`)
+				eq(look.tier, item.tier, `{item.id}: {name} is its own tier's look`)
 			elseif item.category ~= "Vehicle" and item.category ~= "VehicleAccessory" then -- (a vehicle's picture is the vehicle itself)
 				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
 			end

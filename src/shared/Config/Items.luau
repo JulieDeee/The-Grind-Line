@@ -737,8 +737,8 @@ local LIST: { ItemDef } = {
 			-- the washer's step from Pro to Commercial: half as fast again, and wider by a fifth
 			steps = { Grime = { reach = 3.6, pace = 12 }, Squeegee = { reach = 3.6, pace = 12 } },
 		},
-		model = "SqueegeePro",
-		preview = { "SqueegeePro", "WasherPro" },
+		model = "SqueegeeCom",
+		preview = { "SqueegeeCom", "WasherCom" },
 		soldAlone = true,
 		available = false,
 		unlisted = true,
@@ -746,7 +746,7 @@ local LIST: { ItemDef } = {
 	{
 		id = "CommercialCarWashKit",
 		name = "Commercial Car Wash Kit",
-		description = "A big foam mitt, a full-size drying towel and a fan nozzle.",
+		description = "A thick wash pad, a full-size drying towel and a wide spray nozzle.",
 		brand = Items.BRAND,
 		category = "Equipment",
 		tier = 3,
@@ -759,8 +759,8 @@ local LIST: { ItemDef } = {
 			-- a quarter wider again, as the Pro is on the Standard
 			steps = { Mud = { reach = 5.0 }, Rinse = { reach = 5.8 }, Polish = { reach = 5.0 } },
 		},
-		model = "SpongePro",
-		preview = { "SpongePro", "ClothPro", "NozzlePro" },
+		model = "SpongeCom",
+		preview = { "SpongeCom", "ClothCom", "NozzleCom" },
 		soldAlone = true,
 		available = false,
 		unlisted = true,

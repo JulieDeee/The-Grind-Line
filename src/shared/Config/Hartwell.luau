@@ -1,7 +1,8 @@
 --!strict
 -- Hartwell equipment looks (Milestone 5, Phase 5.4). Every tool comes in two looks:
 --   * Standard: gray and black.
---   * Commercial: Hartwell blue and black, a different machine (so far the pressure washer's).
+--   * Commercial: Hartwell blue and black, a different machine (the pressure washer's, and the
+--     window and car wash kits' own bigger tools).
 --   * Professional: Hartwell orange and black, built bigger where its benefit is (a wider mower
 --     deck, squeegee blade, brush, trowel and rake; a longer pressure-washer lance; a bigger
 --     sponge, cloth, hose nozzle and watering can; a wide vacuum floor head; a wide blower nozzle).
@@ -70,6 +71,12 @@ Hartwell.LOOKS = {
 	-- (Level 11) The Commercial Pressure Washer's two, made in its blue (their own meshes and textures).
 	WasherMachineCom = { base = "WasherTrolley", tier = 3, texture = id(119761258657371) },
 	SurfaceCleanerCom = { base = "SurfaceCleaner", tier = 3, texture = id(76016645445252) },
+	-- (Level 13) The two Commercial kits', made in its blue (their own meshes and textures).
+	SqueegeeCom = { base = "SqueegeeWide", tier = 3, texture = id(135395289111726) },
+	WasherCom = { base = "WasherWide", tier = 3, texture = id(139933365415200) },
+	SpongeCom = { base = "WashPad", tier = 3, texture = id(136760918467687) },
+	ClothCom = { base = "DryingTowel", tier = 3, texture = id(124528173805142) },
+	NozzleCom = { base = "WideNozzle", tier = 3, texture = id(79044327156673) },
 } :: { [string]: Look }
 
 -- The tier colors (the same as Items.TIERS), for plates, the leash and the gloves.
