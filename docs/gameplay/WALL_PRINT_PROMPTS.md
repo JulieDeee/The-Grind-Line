@@ -53,6 +53,15 @@ File name: `MistyMountains.png` · Size: 1024 x 1024 (1:1)
 
 > Soft painted art print of layered mountains fading into morning mist, with a line of dark pine trees along the bottom. Blue-gray and soft green layers, pale sky, very simple and calm. Gentle watercolor texture. The whole picture is the painting, edge to edge, tallest peak near the center. No frame, no border, no people, no text, no signature. 1:1 square.
 
+## 7. City Skyline at Dusk (wide), to replace today's City Skyline Print
+
+File name: `CitySkyline.png` · Size: 1536 x 864 (16:9)
+
+> Soft painted art print of an imaginary city skyline at dusk seen across calm water. Tall buildings of different heights with small warm lit windows, a purple, pink and deep blue sky, soft reflections in the water. Clean straight buildings, gentle brush strokes, calm and elegant. The whole picture is the painting, edge to edge, tallest building in the center. No frame, no border, no real landmarks, no people, no text, no signature. 16:9 landscape.
+
+(Today's print still looks rough up close after its repair, because its frame model is bent. Proposed: this picture in a clean, flat
+frame, for homes, the shop and the offices. It waits for Julie's yes.)
+
 ## After they're made
 
 Interior Design fits each one to its frame and shows Julie how it looks on a wall. Nothing is uploaded or put on sale before
