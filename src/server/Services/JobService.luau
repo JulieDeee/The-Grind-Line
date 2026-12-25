@@ -305,9 +305,11 @@ local ROUTE_TIMING: DeliveryRoute.Timing = {
 	pickupSeconds = Deliveries.PICKUP_SECONDS,
 }
 
--- The height of the ground (or sidewalk, path) at x, z: below tree tops and porch roofs.
-local function groundAt(x: number, z: number): number
+-- The height of the ground (or sidewalk, path) at x, z: below tree tops and porch roofs. `solid`:
+-- only what a player can stand on, never leaves hanging low.
+local function groundAt(x: number, z: number, solid: boolean?): number
 	local params = RaycastParams.new()
+	params.RespectCanCollide = solid == true
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
 	for _, other in Players:GetPlayers() do
@@ -411,12 +413,16 @@ end
 
 -- Where a player stands to clean the glass `across` studs from a pane's middle: straight out from
 -- it, or a little to either side (a bench or a produce stand may be in the way). nil if blocked.
--- `aside`: a place's own farther step to the side (Config/Windows).
+-- `aside`: a place's own farther step to the side (Config/Windows), where a spot on top of something
+-- in the way (a parked bicycle, too high for the glass) isn't one: the next is tried.
 local function standFor(face: CFrame, normal: Vector3, across: number, aside: number?): Vector3?
 	for _, out in Windows.STAND do
 		for _, side in Windows.sides(out, aside) do
 			local at = (face * Vector3.new(across + side, 0, 0)) + normal * out
-			local ground = groundAt(at.X, at.Z)
+			local ground = groundAt(at.X, at.Z, aside ~= nil)
+			if aside and face.Position.Y - ground < Windows.MIN_MIDDLE then
+				continue
+			end
 			if standable(at.X, ground, at.Z) then
 				return Vector3.new(at.X, ground, at.Z)
 			end

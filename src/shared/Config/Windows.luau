@@ -84,7 +84,8 @@ Windows.MAX_SPOTS = 90
 -- standing spot falls in `keepOut` are left out; `maxSpots` is how many one job cleans (the whole building's glass
 -- at once, not in turns: no other window job shares it). `ground` is the work area it locks: the
 -- forecourt its standing spots are on, which that forecourt's leaves and wash share. `aside`: how far
--- to the side of a mark a player may stand for it, where something long is parked at the glass.
+-- to the side of a mark a player may stand for it, where something long is parked at the glass; there
+-- the ground is only what a player can stand on, low enough for the pane (JobService standFor).
 export type Place = {
 	building: { string },
 	keepOut: { { x0: number, x1: number, z0: number, z1: number } },
@@ -105,7 +106,9 @@ Windows.BY_JOB = {
 	-- (2026-12-25, Julie: "should actually include all the windows around the left side too") the glass
 	-- round the corner, x -226, z -822..-800. That side is stood at on pickup stand C, closed to
 	-- vehicles while the job's on (Config/WorkBarriers). Two cargo bikes 2.6 wide stay parked nose out
-	-- from that glass: the marks over them are washed from beside them.
+	-- from that glass: the marks over them are washed from beside them. So are those over the bicycles at
+	-- the front's hoops: that pane (x -235.25) and the lift's dark glass (x -255.5) were left out until
+	-- then, their first spot being on top of something (Julie: "is missing a window"; QA's check).
 	JunctionOfficeWindows = {
 		building = { "Westbridge", "CommercePark", "JunctionFreight" },
 		keepOut = {},

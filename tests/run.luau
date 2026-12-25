@@ -1860,6 +1860,16 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	for id, place in Windows.BY_JOB do
 		eq(place.aside ~= nil, id == "JunctionOfficeWindows", `{id}: no other glass changes`)
 	end
+	-- (Julie: "the junction glass job is missing a window") a spot on top of a parked bicycle, too high for
+	-- the pane, isn't where a player stands: the next one is tried, on ground that's solid
+	do
+		local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+		local stand = string.match(js, "local function standFor%(.-\nend\n") or ""
+		eq(stand:find("groundAt(at.X, at.Z, aside ~= nil)", 1, true) ~= nil, true, "solid ground")
+		eq(stand:find("face.Position.Y - ground < Windows.MIN_MIDDLE", 1, true) ~= nil, true, "never too high")
+		eq(5.6 - 4.19 < Windows.MIN_MIDDLE and 5.6 - 5.78 < Windows.MIN_MIDDLE, true, "the two panes' old spots: out")
+		eq(5.6 - 0.8 >= Windows.MIN_MIDDLE and 5.4 - 0.8 >= Windows.MIN_MIDDLE, true, "the pavers: in")
+	end
 	eq(#Windows.sides(2.5) == 3 and #Windows.sides(5, 2.4) == 3 and #Windows.sides(2.5, 2.4) == 5, true, "the sides")
 	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in
 	-- the bed (2.5 to 5 studs from the glass at z -470.5) or either side of its middle (x -105.5)
