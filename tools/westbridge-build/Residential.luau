@@ -1335,8 +1335,9 @@ local function smallHome(parent, n)
 	end
 
 	-- the whole stairwell, from the back hall's floor to the ceiling upstairs, and the landing upstairs to
-	-- its doors
-	cameraZone(stair, h, WL, FL1[1], SF, FL2[2], F0, CEIL)
+	-- its doors. The first reaches 4 into the hall past the stair's foot, so the camera is in before the
+	-- climb starts (Gameplay's Play, 2026-12-25: the jump there fell from 10.3 to between 3.8 and 5.5)
+	cameraZone(stair, h, WL, FL1[1], SF + 4, FL2[2], F0, CEIL)
 	cameraZone(stair, h, SF, BB[2], LS[1], D - WL, F1, CEIL)
 
 	-- the room lights (12ac): a flush fixture at each light point, off until the player inside
