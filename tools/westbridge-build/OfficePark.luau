@@ -1177,10 +1177,11 @@ local function groundFurniture(m, o)
 	RU(cs, "MopBucket", o, 27.3, 35.2, 28.5, 36.4, y, y + 1.3, BUCKET)
 	-- (2026-12-25, a small addition for the bare walls) framed prints from the home catalog: the
 	-- skyline on the corridor's wall between the restroom doors, seen from the open office and the
-	-- lobby; the botanical print over the break room's plant, on its corridor wall
+	-- lobby; the botanical print over the break room's plant, on its corridor wall, its bottom at 4.6
+	-- so the plant's leaves (4.5 high in Interior Design's plan) stay under it
 	local pics = WB.model(g, "Pictures")
 	urban(pics, "UrbanLivingSkylinePrint", o, 40.35, 30.4 - 0.16, y + 4.4, 0, -1)
-	urban(pics, "NaturalRetreatBotanicalPrint", o, 53.6, 30.8 + 0.16, y + 3.9, 0, 1)
+	urban(pics, "NaturalRetreatBotanicalPrint", o, 53.6, 30.8 + 0.16, y + 4.6, 0, 1)
 	return g
 end
 
