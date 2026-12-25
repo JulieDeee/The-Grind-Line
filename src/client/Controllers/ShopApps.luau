@@ -461,6 +461,11 @@ local VIEW_FROM = {
 	HoopBag = Vector3.new(0.5, 0.35, 1),
 	SurfaceCleaner = Vector3.new(0.6, 0.4, -1), -- the round head in front, its handle rising behind it
 	WasherTrolley = Vector3.new(1, 0.4, 0.4), -- its side, with the pump and both wheels
+	SqueegeeWide = Vector3.new(0.3, 0.3, 1),
+	WasherWide = Vector3.new(0.3, 0.3, 1),
+	WashPad = Vector3.new(0.4, 0.5, 1),
+	DryingTowel = Vector3.new(0.3, 0.3, 1),
+	WideNozzle = Vector3.new(1, 0.4, 0.4),
 }
 -- A long tool in a kit, turned (`turn`: a litter picker stands up with its grip at the top), longer
 -- than what's beside it (`grow`), moved by `at` and closer to the next tool by `overlap`, so the kit
@@ -495,7 +500,8 @@ local STANDING: { [string]: Standing } = {
 }
 -- (QA, 2026-12-24) The squeegee and its washer are both wide: in a small square the camera stands
 -- further back, so neither end is cut off. A card or a product page is wide enough as it is.
-local SQUARE_NEAR = { Squeegee = 1.05 }
+-- (By a kit's first tool; the two after it are Level 13's window kit and car wash kit.)
+local SQUARE_NEAR = { Squeegee = 1.05, SqueegeeWide = 1.05, WashPad = 1.05 }
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
 
 local function viewFrom(name: string): Vector3
