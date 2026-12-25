@@ -75,7 +75,7 @@ Hartwell.LOOKS = {
 	SqueegeeCom = { base = "SqueegeeWide", tier = 3, texture = id(135395289111726) },
 	WasherCom = { base = "WasherWide", tier = 3, texture = id(139933365415200) },
 	SpongeCom = { base = "WashPad", tier = 3, texture = id(136760918467687) },
-	ClothCom = { base = "DryingTowel", tier = 3, texture = id(124528173805142) },
+	ClothCom = { base = "DryingTowel", tier = 3, texture = id(99223318120349) },
 	NozzleCom = { base = "WideNozzle", tier = 3, texture = id(79044327156673) },
 } :: { [string]: Look }
 
