@@ -729,6 +729,15 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Julie opens Level 13 (2026-12-25).** Verbatim: "yes open level 13 please", to the question "If QA's last tests pass, can we open
+Level 13 and save it for you to publish?"
+- **QA so far:** all 34 new jobs played to the reward. Everything passes but the truck stop's and Junction's jobs, held back for the
+  fixes Julie asked for (PRE_SAVE_PASS_NEXT section 20).
+- **Left:** those fixes, timed and priced; Shopping's basket for either bicycle; QA's last tests; the switch, only on a pass; the
+  save; Julie publishes.
+- **Executive Development's call, not Julie's decision:** the dealers' customers may call in about 8 of 10 long sessions at Level 13
+  (Level 12's target is 9 of 10). Julie was told and has not objected.
+
 **Julie played the live jobs (2026-12-25).** Verbatim: "yes to lowering the vacuum bays, i was playing and had some issues with
 some of the jobs. the truckstop garbage and sweeping. when ifirst styarted i havd the garbage picker but only saw a sweeping job
 but then realized i had to go in the bathrooms to clean. it was so tight getting in there to get thgarbage and then to clean the
