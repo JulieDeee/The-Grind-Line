@@ -199,7 +199,8 @@ Floors.BY_JOB = {
 	-- restroom shelf, the coolers, the checkout and its aisle, and the doors' service point; the
 	-- gondolas take no dust under them. (2026-12-23) The shop alone measured 44.5 s in Studio, so
 	-- the drivers' lounge next door joins it (Executive Development's audit and "Yes, add work"), in
-	-- by the doorway at x 518..523; its furniture takes no dust under it.
+	-- by the doorway at x 518..523; its furniture takes no dust under it. (2026-12-25) The restroom doors
+	-- swing out into the shop, 3.4 studs from hinges at x 537.6 and 550.1: no dust there.
 	TravelCenterShopSweep = {
 		ground = "Westbridge Travel Center store", -- (Level 12) TruckStopCleaning's too: never both at once
 		y = 0.8,
@@ -211,6 +212,8 @@ Floors.BY_JOB = {
 			{ x0 = 524, x1 = 535.5, z0 = -628.75, z1 = -626.4 }, -- the coffee bar
 			{ x0 = 515, x1 = 517, z0 = -628.75, z1 = -607 }, -- the west-wall shelves
 			{ x0 = 543.2, x1 = 547.8, z0 = -628.75, z1 = -626.75 }, -- the restroom shelf
+			{ x0 = 537.3, x1 = 541.2, z0 = -628.75, z1 = -625.4 }, -- the men's door, open
+			{ x0 = 549.8, x1 = 553.7, z0 = -628.75, z1 = -625.4 }, -- the women's
 			{ x0 = 561.3, x1 = 564, z0 = -627.5, z1 = -609.5 }, -- the coolers
 			{ x0 = 545, x1 = 556, z0 = -620, z1 = -609 }, -- the checkout and its aisle
 			{ x0 = 536.5, x1 = 542.5, z0 = -609, z1 = -606 }, -- the doors' service point

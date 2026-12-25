@@ -1834,6 +1834,33 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 			eq(WorkArea.contains(WorkBarriers.BY_JOB.JunctionOfficeWindows.boxes, x, 0.2, z, 0), true, `{x}, {z}: closed`)
 		end
 	end
+	-- Junction's two cargo bikes, nose out from that glass (z -816.4 and -805.6, 2.6 wide, to x -218.15):
+	-- every mark of the six panes still has somewhere to stand, inside the tape, the pole reaching it
+	local aside = Windows.BY_JOB.JunctionOfficeWindows.aside
+	for _, pane in { { -822, -815 }, { -815, -813 }, { -813, -809.4 }, { -809.4, -806 }, { -806, -803 }, { -803, -800 } } do
+		for _, cell in Windows.cells(pane[2] - pane[1], 9.2, 1.5) do
+			local at = (pane[1] + pane[2]) / 2 + cell[1]
+			local free, plain = false, false
+			for _, out in Windows.STAND do
+				for _, side in Windows.sides(out, aside) do
+					local x, z = -226 + out, at + side
+					local clear = x + 0.8 < -217.5 and z > -823 and z < -799.5
+					for _, bike in { -816.4, -805.6 } do
+						clear = clear and not (x - 0.8 < -218.15 and math.abs(z - bike) < 1.3 + 0.8)
+					end
+					free = free or clear
+					plain = plain or (clear and math.abs(side) <= 1.2)
+					eq(math.sqrt(side * side + out * out) <= 5.4, true, "in the pole's reach")
+				end
+			end
+			eq(free, true, `the mark at z {at}`)
+			eq(plain or math.abs(at + 816.4) < 2.2 or math.abs(at + 805.6) < 2.2, true, `z {at}: from straight in front`)
+		end
+	end
+	for id, place in Windows.BY_JOB do
+		eq(place.aside ~= nil, id == "JunctionOfficeWindows", `{id}: no other glass changes`)
+	end
+	eq(#Windows.sides(2.5) == 3 and #Windows.sides(5, 2.4) == 3 and #Windows.sides(2.5, 2.4) == 5, true, "the sides")
 	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in
 	-- the bed (2.5 to 5 studs from the glass at z -470.5) or either side of its middle (x -105.5)
 	local townHall = Windows.BY_JOB.TownHallWindows
@@ -2580,6 +2607,19 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 		local door = 2.8 -- the stall's opening is 0.9 to 4.7 from that wall
 		local dx, dz = (door - fromWall) + 0.8, 639.6 - 634.2
 		eq(math.sqrt(dx * dx + dz * dz) <= scrub.reach + scrub.ahead, true, `toilet {i}, from its doorway`)
+	end
+	-- the two doors swing out into the store: no dust where a leaf goes, and the sign is out of its way
+	local store = Floors.BY_JOB.TruckStopCleaning
+	for _, hinge in { 537.6, 550.1 } do
+		for turn = 0, 95, 5 do
+			for r = 0.5, 3.4, 0.4 do
+				local x, z = hinge + r * math.cos(math.rad(turn)), -629 + r * math.sin(math.rad(turn))
+				local dust = z >= -628.75 and Floors.within(store.areas, x, z) and not Floors.within(store.keepOut, x, z)
+				eq(dust, false, `no dust under a door at {x}, {z}`)
+			end
+		end
+		local dx, dz = store.sign[1] - hinge, store.sign[2] + 629
+		eq(math.sqrt(dx * dx + dz * dz) > 3.4 + 1, true, "the wet floor sign: clear of the door")
 	end
 	-- never through a partition; the doors open by themselves with nothing to press, and a phone's
 	-- player doesn't jump onto a toilet

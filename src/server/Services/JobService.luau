@@ -129,6 +129,7 @@ type Site = {
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
 	maxSpots: number?, -- (Wave A, checkpoint 2) a window job's own spot limit (Config/Windows BY_JOB)
+	aside: number?, -- its own farther step to the side of a mark (Config/Windows)
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
 	floorY: number?, -- an apartment or a floor to sweep: its height (arriving means being on it)
@@ -410,9 +411,10 @@ end
 
 -- Where a player stands to clean the glass `across` studs from a pane's middle: straight out from
 -- it, or a little to either side (a bench or a produce stand may be in the way). nil if blocked.
-local function standFor(face: CFrame, normal: Vector3, across: number): Vector3?
+-- `aside`: a place's own farther step to the side (Config/Windows).
+local function standFor(face: CFrame, normal: Vector3, across: number, aside: number?): Vector3?
 	for _, out in Windows.STAND do
-		for _, side in { 0, -1.2, 1.2 } do
+		for _, side in Windows.sides(out, aside) do
 			local at = (face * Vector3.new(across + side, 0, 0)) + normal * out
 			local ground = groundAt(at.X, at.Z)
 			if standable(at.X, ground, at.Z) then
@@ -515,7 +517,7 @@ local function outdoorOf(
 end
 
 -- The building's panes a player can clean from the ground (Config/Windows).
-local function windowPanes(building: Instance): { Pane }
+local function windowPanes(building: Instance, aside: number?): { Pane }
 	local found = {}
 	local westbridge = Workspace:FindFirstChild("Westbridge")
 	local kitBuilt = not (westbridge and building:IsDescendantOf(westbridge))
@@ -572,7 +574,7 @@ local function windowPanes(building: Instance): { Pane }
 		local stand: Vector3? = nil
 		for n = 0, math.ceil(half / 1.5) * 2 do
 			local acrossBy = math.clamp(math.ceil(n / 2) * 1.5 * (if n % 2 == 0 then 1 else -1), -half, half)
-			stand = standFor(face, normal, acrossBy)
+			stand = standFor(face, normal, acrossBy, aside)
 			if stand then
 				break
 			end
@@ -627,7 +629,7 @@ local function addWindowSites(markers: Folder)
 			continue
 		end
 		local _, own = Windows.buildingFor(jobId, npc.address)
-		local panes = windowPanes(building)
+		local panes = windowPanes(building, if own then own.aside else nil)
 		if own then
 			-- (Wave A, checkpoint 2) only the panes stood at outside the job's keep-outs
 			for i = #panes, 1, -1 do
@@ -665,6 +667,7 @@ local function addWindowSites(markers: Folder)
 			target = Vector3.zero,
 			panes = panes,
 			maxSpots = if own then own.maxSpots else nil,
+			aside = if own then own.aside else nil,
 		}
 		siteByAddress[key] = id
 	end
@@ -2771,7 +2774,7 @@ local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { V
 		-- Only the patches a player can stand in front of (or close beside).
 		cellsOf[i] = {}
 		for _, cell in Windows.cells(pane.width, pane.height, step.cellSize) do
-			if standFor(pane.face, pane.normal, cell[1]) then
+			if standFor(pane.face, pane.normal, cell[1], site.aside) then
 				table.insert(cellsOf[i], cell)
 			end
 		end
