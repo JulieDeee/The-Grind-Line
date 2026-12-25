@@ -1573,10 +1573,16 @@ local function build(w: Work, s: number)
 	end
 end
 
--- Moves on to whichever step now needs work, putting its spots out.
+-- Moves on to whichever step now needs work, putting its spots out. (Level 13) And the mess at the
+-- next step's place, if that's another one (Step `from`): a business's whole round is up to a thousand
+-- leaves, marks and panes, so each place's is drawn one step ahead, not all as the job starts.
 local function refreshStep(w: Work)
 	w.step = Steps.current(w.ranges, w.counts)
 	build(w, w.step)
+	local ahead = w.def.steps[w.step + 1]
+	if ahead and ahead.from and SHOWN_FROM_START[ahead.kind] then
+		build(w, w.step + 1)
+	end
 end
 
 local function clear(w: Work, index: number, tell: boolean)
@@ -1785,7 +1791,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		end
 	end
 	for s, step in def.steps do
-		if SHOWN_FROM_START[step.kind] then
+		if SHOWN_FROM_START[step.kind] and not step.from then -- (those: one step ahead, refreshStep)
 			build(w, s)
 		end
 	end

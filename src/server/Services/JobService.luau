@@ -183,6 +183,9 @@ type Job = {
 	startedAt: number?,
 	-- (Level 11) the closed work area it shut (Config/WorkBarriers), opened again when it ends
 	closedArea: string?,
+	-- (Level 13) the place its pressure washer machine stands at (a step's `from`, "" the job's own):
+	-- set down as the player gets to each place that's washed
+	washerAt: string?,
 	-- (Milestone 10.1) os.clock() when the last step was done (MetricsService: any wait after it)
 	workDoneAt: number?,
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
@@ -315,6 +318,7 @@ local FROM_KIND: { [string]: string } = {
 	Washer = "WindowCleaning",
 	Squeegee = "WindowCleaning",
 	PressureWasher = "PressureWashing",
+	TrashBag = "GroundsCleanup", -- (Level 13) a lot's litter, a step of the business's inside job
 }
 local fromKind: { [string]: string } = {}
 
@@ -1765,8 +1769,8 @@ local function takePiece(job: Job, index: number)
 end
 
 -- (Level 11, combined jobs) The site a job's step is worked at: the neighbouring place the step
--- names (Config/Jobs `from`), else the job's own. The job holds only its own site's work area: a
--- step's place is the same ground, or one no other job uses (a test checks).
+-- names (Config/Jobs `from`), else the job's own. (Level 13) The job holds every one of them
+-- (stepAreas), so a step's place may be one an older job works at too.
 local function stepSite(job: Job, s: number): Site?
 	local own = sites[job.siteId]
 	local def = Jobs[job.jobId]
@@ -1775,6 +1779,22 @@ local function stepSite(job: Job, s: number): Site?
 		return sites[siteByAddress[`{own.address}|{step.from}`] or ""] or own
 	end
 	return own
+end
+
+-- (Level 13) The other work areas a job at this site needs: those of the places its steps are worked
+-- at (Config/Jobs `from`). A business's one inside job and one outside job work where its older jobs
+-- still do for players at Levels 11 and 12, so each area is held with the site, from the ring until
+-- the job ends (reserve, release).
+local function stepAreas(site: Site): { string }
+	local out = {}
+	local def = Jobs[site.jobType]
+	for _, step in if def then def.steps else {} do
+		local at = if step.from then sites[siteByAddress[`{site.address}|{step.from}`] or ""] else nil
+		if at and at.property ~= site.property and not table.find(out, at.property) then
+			table.insert(out, at.property)
+		end
+	end
+	return out
 end
 
 -- The piles a job's leaves are blown into: its own site's, or those of the place a step of it is
@@ -2652,6 +2672,13 @@ local function setOutWasher(player: Player, job: Job)
 		return
 	end
 	machine.Name = "PressureWasherMachine"
+	-- (Level 13) one machine: the last place washed's goes as this one is set down
+	for i = #job.extras, 1, -1 do
+		if job.extras[i].Name == machine.Name then
+			job.extras[i]:Destroy()
+			table.remove(job.extras, i)
+		end
+	end
 	local body = machine:FindFirstChildWhichIsA("BasePart")
 	if body then
 		Hartwell.dress(body, look, scale)
@@ -3356,6 +3383,8 @@ end
 -- (Level 11, Julie 2026-12-19 late, L6) A floor to sweep: on the floor, when no dust is near,
 -- the guide leads to the nearest left (on once it's more than DIRT_FAR studs away, off again within
 -- DIRT_NEAR), so a big floor like Junction's hall never leaves the player looking for the work.
+-- (Level 13) And a step worked at another place than the job's first (the lot after the windows, the
+-- dock apron after the leaves): the guide leads there, and to what's left of it, the same way.
 local DIRT_FAR, DIRT_NEAR = 24, 16
 local function farDirt(player: Player, job: Job): number?
 	local site = stepSite(job, job.step) -- (Level 11) the floor of the step being worked
@@ -3366,7 +3395,10 @@ local function farDirt(player: Player, job: Job): number?
 	-- from the far side of its wall it counts as far, however close
 	local stepDef = Jobs[job.jobId].steps[job.step]
 	local glass = stepDef ~= nil and stepDef.surface == "Window" and stepDef.from ~= nil
-	if job.phase ~= "Working" or not site or not (site.indoor or detail or glass) or not range then
+	local elsewhere = site ~= nil and job.step > 1 and site ~= stepSite(job, 1)
+	if job.phase ~= "Working" or not site or not range then
+		return nil
+	elseif not (site.indoor or detail or glass or elsewhere) then
 		return nil
 	end
 	local character = player.Character
@@ -3412,6 +3444,15 @@ local function entranceFor(address: string): (Vector3?, string?)
 	end
 	return nil, nil
 end
+
+-- (Level 13) What the guide's pin says over the work it leads to, by the step's tool; a broom's, "Dusty
+-- floor".
+local LEFT_NAMES: { [string]: string } = {
+	TrashBag = "Litter",
+	Blower = "Leaves",
+	PressureWasher = "Grimy paving",
+	Mower = "Uncut grass",
+}
 
 -- Where to stand to clean the glass patch `index`: out from the glass, on the ground.
 local function standingPlace(job: Job, index: number): Vector3
@@ -3513,7 +3554,7 @@ local function send(player: Player, message: string?)
 				elseif dirt and stepDef and stepDef.surface == "Window" then "Dirty glass"
 				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
 				elseif dirt and stepDef and stepDef.litter then "Restroom"
-				elseif dirt then "Dusty floor"
+				elseif dirt then LEFT_NAMES[if stepDef then stepDef.tool else ""] or "Dusty floor"
 				else pickupName,
 			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and
 			-- the building's way in, where the guide leads first
@@ -3632,18 +3673,34 @@ end
 -- (Level 11) A closed work area (Config/WorkBarriers, WorkZoneService): shut to ridden bikes and
 -- driven vehicles, and marked, from the moment the work starts at it, keyed by the job's own work
 -- area. It always opens again: every way a job ends (finish, dropFor) calls openArea.
-local function closeArea(player: Player, job: Job, site: Site)
-	local area = WorkBarriers.forJob(job.jobId)
-	if area and WorkZoneService.close(site.property, area, player) then
-		job.closedArea = site.property
-	end
-end
-
 local function openArea(job: Job)
 	local key = job.closedArea
 	if key then
 		job.closedArea = nil
 		WorkZoneService.open(key)
+	end
+end
+
+-- (Level 13) A job of several places closes only the one it's working: a step's place that closes
+-- (`from`, the same boxes as the older job there) shuts as that step starts and opens as it's done.
+-- Whoever is riding or driving in it as it shuts goes out freely (WorkBarrierService). After the
+-- last step nothing changes until the job ends.
+local function closeArea(player: Player, job: Job, site: Site)
+	local step = Jobs[job.jobId].steps[job.step]
+	if not step then
+		return
+	end
+	local area, key = WorkBarriers.forJob(job.jobId), site.property
+	if not area and step.from then
+		local at = stepSite(job, job.step)
+		area, key = WorkBarriers.forJob(step.from), if at then at.property else key
+	end
+	if area and job.closedArea == key then
+		return -- shut already (two steps at one place)
+	end
+	openArea(job)
+	if area and WorkZoneService.close(key, area, player) then
+		job.closedArea = key
 	end
 end
 
@@ -3832,11 +3889,17 @@ function JobService.siteFor(npcId: string, jobId: string, player: Player?): stri
 	return siteByAddress[key]
 end
 
--- True if nobody else has the site's property reserved (one job per property at a time).
+-- True if nobody else has the site's property reserved (one job per property at a time), or
+-- (Level 13) the area of any place its steps are worked at.
 function JobService.isFree(siteId: string, player: Player?): boolean
 	local site = sites[siteId]
 	if not site then
 		return false
+	end
+	for _, area in stepAreas(site) do
+		if reservedBy[area] ~= nil and reservedBy[area] ~= player then
+			return false
+		end
 	end
 	local holder = reservedBy[site.property]
 	if holder == player then
@@ -3855,19 +3918,27 @@ function JobService.reserve(player: Player, siteId: string, alsoHold: { string }
 		return false
 	end
 	local property = sites[siteId].property
-	-- A group walk: the other dogs' homes are held too, so nobody else walks those dogs.
+	-- (Level 13) the places its steps are worked at are held with it. A group walk: the other dogs'
+	-- homes too, so nobody else walks those dogs.
+	local hold = stepAreas(sites[siteId])
 	for _, other in alsoHold or {} do
+		table.insert(hold, other)
+	end
+	for _, other in hold do
 		if reservedBy[other] ~= nil and reservedBy[other] ~= player then
 			return false
 		end
 	end
+	-- (reserved again as the job starts: what the call held stays held)
+	local held = if reservedBy[property] == player then heldWith[property] or {} else {}
 	reservedBy[property] = player
-	if alsoHold then
-		for _, other in alsoHold do
-			reservedBy[other] = player
+	for _, other in hold do
+		reservedBy[other] = player
+		if not table.find(held, other) then
+			table.insert(held, other)
 		end
-		heldWith[property] = alsoHold
 	end
+	heldWith[property] = if #held > 0 then held else nil
 	return true
 end
 
@@ -4273,6 +4344,38 @@ function JobService.cancel(player: Player, message: string?)
 	end
 end
 
+-- (Level 13) The job is on another step: the area closed for the last one opens, and this one's
+-- closes (closeArea).
+local function stepBegun(player: Player, job: Job)
+	local site = sites[job.siteId]
+	if site then
+		closeArea(player, job, site)
+	end
+end
+
+-- (Level 13) The pressure washer machine is set down as the player gets to the place they wash, at
+-- whichever step that is (on arrival for a wash that comes first, as before).
+local WASHER_NEAR = 10
+local function washerDue(player: Player, job: Job): boolean
+	local step, range = Jobs[job.jobId].steps[job.step], job.steps[job.step]
+	if not step or not range or step.tool ~= "PressureWasher" or job.washerAt == (step.from or "") then
+		return false
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	local at = root.Position
+	for i = range.first, range.last do
+		local spot = job.spots[i]
+		if Vector3.new(spot.X - at.X, 0, spot.Z - at.Z).Magnitude <= WASHER_NEAR then
+			return true
+		end
+	end
+	return false
+end
+
 -- Next step / Finish job: once the current step has its minimum, tidy its leftovers away and move
 -- on (finishing the job after the last step, once its minimum time has passed).
 local function moveOn(player: Player, job: Job)
@@ -4293,6 +4396,7 @@ local function moveOn(player: Player, job: Job)
 	local def = Jobs[job.jobId]
 	job.step = Steps.current(job.steps, job.counts)
 	job.stepStartedAt = os.clock()
+	stepBegun(player, job)
 	local nextStep = def.steps[job.step]
 	if nextStep and nextStep.tool ~= def.steps[before].tool then
 		EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))
@@ -4347,6 +4451,7 @@ local function advance(player: Player, job: Job, tidied: { number })
 		local previous = def.steps[job.step]
 		job.step = Steps.current(job.steps, job.counts)
 		job.stepStartedAt = os.clock()
+		stepBegun(player, job)
 		if job.step > #job.steps and not job.workDoneAt then
 			job.workDoneAt = os.clock() -- (10.1) the work is done; any wait for the minimum time follows
 		end
@@ -4787,6 +4892,7 @@ function JobService.Start()
 							EquipmentService.walkDog(player, npc and npc.dog)
 						end
 						if first.tool == "PressureWasher" then
+							job.washerAt = first.from or ""
 							task.spawn(setOutWasher, player, job)
 						end
 						if job.parcels then
@@ -4803,6 +4909,10 @@ function JobService.Start()
 						if lead ~= job.dirtLead then
 							job.dirtLead = lead
 							send(player)
+						end
+						if washerDue(player, job) then
+							job.washerAt = Jobs[job.jobId].steps[job.step].from or ""
+							task.spawn(setOutWasher, player, job) -- (Level 13)
 						end
 						finishIfDone(player, job)
 					end

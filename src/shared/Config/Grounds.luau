@@ -180,6 +180,18 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 13) Precision Auto Spa's pay lanes, SpaInside's last step (Config/Jobs `from`): the pay
+	-- lanes wash's ground and closed box, so the two never run at once.
+	SpaPayLaneCleanup = {
+		{
+			name = "Precision Auto Spa pay lanes",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = 605, x1 = 649, z0 = -557, z1 = -539.5, y = 0.2 },
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 -- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),

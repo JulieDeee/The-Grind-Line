@@ -836,6 +836,8 @@ local NPCs: { [string]: NPCDef } = {
 			"ProduceApronWashNorth", -- (the last 14 of Level 11)
 			"ProduceApronWashSouth",
 			"CarTrunkOrders", -- (Level 12, Julie 2026-12-24)
+			"ProduceInside", -- (Level 13)
+			"ProduceGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -885,6 +887,14 @@ local NPCs: { [string]: NPCDef } = {
 				"Five customers are parked in our west lot, and their orders are packed at the counter.",
 				"The west lot is full of customers waiting for their boxes. Each order goes in its own car.",
 			},
+			-- (Level 13)
+			ProduceInside = {
+				"The racked aisles are dusty, the front windows are filmed over and there's litter all round the west lot.",
+				"Buyers walk the aisles today. Sweep up, do the front windows, then the west lot's litter.",
+			},
+			ProduceGrounds = {
+				"The forecourt's under leaves, and the pavers are stained underneath.",
+			},
 		},
 	},
 	Becker = {
@@ -909,6 +919,8 @@ local NPCs: { [string]: NPCDef } = {
 			"HarvestLotCleanup",
 			"HarvestApronWashNorth", -- (the last 14 of Level 11)
 			"HarvestApronWashSouth",
+			"HarvestInside", -- (Level 13)
+			"HarvestGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -949,6 +961,14 @@ local NPCs: { [string]: NPCDef } = {
 			HarvestApronWashNorth = { "Our dock apron's north half is filthy from the delivery trucks." },
 			HarvestApronWashSouth = {
 				"The south half of the dock apron needs a wash before the next delivery.",
+			},
+			-- (Level 13)
+			HarvestInside = {
+				"The cross aisle, the front office, its windows and the west lot all need doing before the buyers come.",
+				"Head office visits tomorrow. The floors, the office windows and the west lot have to be right.",
+			},
+			HarvestGrounds = {
+				"Leaves all down the side strip, and the dock apron is black from the trucks.",
 			},
 		},
 	},
@@ -1017,6 +1037,8 @@ local NPCs: { [string]: NPCDef } = {
 			"SawyerStaffLotCleanup",
 			"SawyerStoreSweep", -- (checkpoint 3, Wave A #10)
 			"SawyerApronWash", -- (the last 14 of Level 11)
+			"SawyerInside", -- (Level 13)
+			"SawyerGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1054,6 +1076,13 @@ local NPCs: { [string]: NPCDef } = {
 				"The outdoor yard and the staff lot are littered with strapping and cups.",
 			},
 			SawyerApronWash = { "The dock apron is caked in mud and sawdust from the trucks." }, -- (the last 14 of Level 11)
+			-- (Level 13)
+			SawyerInside = {
+				"Sawdust all through the store and the warehouse, and offcuts the length of the yard lane.",
+			},
+			SawyerGrounds = {
+				"The forecourt's buried in leaves, and the car park and the dock apron are caked in mud.",
+			},
 		},
 	},
 	Chen = {
@@ -1215,6 +1244,8 @@ local NPCs: { [string]: NPCDef } = {
 			"JunctionApronWash", -- (the last 14 of Level 11)
 			"JunctionRearLaneCleanup",
 			"JunctionTruckCourtCleanup",
+			"JunctionInside", -- (Level 13)
+			"JunctionGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1255,6 +1286,14 @@ local NPCs: { [string]: NPCDef } = {
 			JunctionRearLaneCleanup = { "The rear lane is strewn with strapping and cups from the drivers." },
 			JunctionTruckCourtCleanup = {
 				"The truck court is littered with wrap and cups. It needs clearing.",
+			},
+			-- (Level 13)
+			JunctionInside = {
+				"The sort floor needs a sweep, the office glass a wash, and the truck court is littered with wrap.",
+				"One round before the evening trucks: the sort floor, the office windows, then the truck court.",
+			},
+			JunctionGrounds = {
+				"Leaves by the parcel lockers, and the truck well is black with oil and tyre marks.",
 			},
 		},
 	},
@@ -1329,6 +1368,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TruckParkingCleanupA",
 			"TruckParkingCleanupB",
 			"TruckStopCleaning", -- (Level 12, Julie 2026-12-24)
+			"TravelCenterInside", -- (Level 13)
+			"TravelCenterGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1367,6 +1408,14 @@ local NPCs: { [string]: NPCDef } = {
 				"There's toilet paper all over both restrooms and the sinks are filthy. The store and the lounge need a sweep too.",
 				"A bus came through this morning, and you should see the restrooms. The store floor's no better.",
 			},
+			-- (Level 13)
+			TravelCenterInside = {
+				"Two buses came through. The restrooms, the store, the lounge and the front windows all need you.",
+				"Paper all over the restrooms, grit all over the store, and nobody can see in through the windows.",
+			},
+			TravelCenterGrounds = {
+				"The forecourt's stained with oil again, and the west side of the truck parking is full of cups and wrappers.",
+			},
 		},
 	},
 	Delgado = {
@@ -1386,6 +1435,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SpaWindows", -- (decision 8; checkpoint 3's bays sweep its last step)
 			"SpaPayLaneWash", -- (the last 14 of Level 11, released 2026-12-23)
 			"SpaVacuumBayWash",
+			"SpaInside", -- (Level 13)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1423,6 +1473,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			SpaVacuumBayWash = {
 				"The vacuum bays are covered in tyre marks and grit, and the birch bed by them is full of leaves.",
+			},
+			-- (Level 13)
+			SpaInside = {
+				"The detailing bays need a sweep, the windows have to shine, and people drop litter in the pay lanes.",
 			},
 		},
 	},

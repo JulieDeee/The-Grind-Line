@@ -33,6 +33,10 @@
 --     lane) stays reachable from Commerce Way.
 -- Never closed together (one lock each: the jobs' shared ground): D1 with D2, the two truck-parking
 -- halves, any two of Junction's three.
+-- (Level 13) An area is also closed by a step worked there (Config/Jobs Step `from`, with the older
+-- job's id or a place's own): shut as that step starts, open again as it's done (JobService
+-- closeArea). Two places have no job of their own: Harvest's whole apron, its two halves' boxes put
+-- together, and the pay lanes' litter, the pay lanes wash's box.
 --
 -- No requires and no Roblox APIs (Lune tests).
 
@@ -62,6 +66,7 @@ WorkBarriers.BY_JOB = {
 	ProduceApronWashSouth = { boxes = { box(-452, -412, -516.5, -489) }, sign = "E" },
 	HarvestApronWashNorth = { boxes = { box(-452, -412, -642, -614.5) }, sign = "E" },
 	HarvestApronWashSouth = { boxes = { box(-452, -412, -614.5, -587) }, sign = "E" },
+	HarvestApronWash = { boxes = { box(-452, -412, -642, -587) }, sign = "E" }, -- (Level 13) both halves
 	SawyerApronWash = { boxes = { box(-452, -412, -844, -816) }, sign = "E" },
 	-- Junction's three: all four docks shut while the well or the court is closed; while the rear
 	-- lane is, the courier lane has no way out forwards
@@ -94,6 +99,7 @@ WorkBarriers.BY_JOB = {
 	},
 	SpaVacuumBayWash = { boxes = { box(599, 619.5, -519, -471) }, sign = "E" }, -- the Loop's walk at x 599
 } :: { [string]: Area }
+WorkBarriers.BY_JOB.SpaPayLaneCleanup = WorkBarriers.BY_JOB.SpaPayLaneWash -- (Level 13) the same lanes
 
 function WorkBarriers.forJob(jobId: string): Area?
 	return WorkBarriers.BY_JOB[jobId]

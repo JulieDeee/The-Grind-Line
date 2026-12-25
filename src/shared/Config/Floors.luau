@@ -223,6 +223,7 @@ Floors.BY_JOB = {
 	-- reception door (a WorkEntrance at (638.3, 0.8, -531.9)) and the staff side's bay door. Kept out:
 	-- bay 1's work zone (ExteriorDetail's car), bay 3's sedan and the detailing carts.
 	SpaBaySweep = {
+		ground = "Precision Auto Spa detailing bays", -- (Level 13) SpaInside's too: never both at once
 		y = 0.25,
 		areas = { { x0 = 639.6, x1 = 665.875, z0 = -523.375, z1 = -479.1 } },
 		keepOut = {
@@ -236,6 +237,7 @@ Floors.BY_JOB = {
 	-- In by the store entrance. Kept out: the pickup cage (its gate is solid, so its inside can't be
 	-- reached), rack 1 and the drywall stack.
 	SawyerStoreSweep = {
+		ground = "Sawyer Lumber store and warehouse", -- (Level 13) SawyerInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -481.5, x1 = -453, z0 = -853, z1 = -811 }, -- the warehouse
@@ -250,6 +252,7 @@ Floors.BY_JOB = {
 	-- Westbridge Produce ①: the racked half of the warehouse, between the three rack runs. In by
 	-- the main entrance and the order-pickup hall.
 	ProduceRackSweep = {
+		ground = "Westbridge Produce racked aisles", -- (Level 13) ProduceInside's too
 		y = 0.8,
 		areas = { { x0 = -544, x1 = -481, z0 = -544, z1 = -490 } },
 		keepOut = {},
@@ -303,6 +306,7 @@ Floors.BY_JOB = {
 	-- to -590, its shelving), its ServicePoint, the reception's ServicePoint and behind the
 	-- reception desk, where staff sit. The cold store isn't in World's audit, so it stays out.
 	HarvestCrossAisleSweep = {
+		ground = "Harvest Foods cross aisle and front office", -- (Level 13) HarvestInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -480, x1 = -466, z0 = -641, z1 = -567 }, -- the cross aisle
@@ -323,6 +327,20 @@ do
 	local store = table.clone(Floors.BY_JOB.TravelCenterShopSweep)
 	store.sign = { 542.2, -627.3, 180 }
 	Floors.BY_JOB.TruckStopCleaning = store
+end
+
+-- (Level 13) A business's one inside job sweeps its older job's own floor, the same work area, so the
+-- two never run at once (Config/Jobs J). Junction's sweeps its address's, the sort floor.
+for jobId, older in
+	{
+		HarvestInside = "HarvestCrossAisleSweep",
+		ProduceInside = "ProduceRackSweep",
+		SawyerInside = "SawyerStoreSweep",
+		TravelCenterInside = "TruckStopCleaning",
+		SpaInside = "SpaBaySweep",
+	}
+do
+	Floors.BY_JOB[jobId] = Floors.BY_JOB[older]
 end
 
 -- (Wave A) The floor a job sweeps: its own (BY_JOB), or its customer's address's (PLACES), as

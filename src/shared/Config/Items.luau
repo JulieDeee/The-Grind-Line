@@ -189,6 +189,12 @@ local WINDOW_JOBS = {
 	"BrightwaterSweep",
 	"LakesideSweep",
 	"CopperSpoonSweep",
+	-- (Level 13) the businesses' inside jobs (Sawyer Lumber's has no window in reach)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"TravelCenterInside",
+	"SpaInside",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -202,6 +208,11 @@ local BLOWER_JOBS = {
 	"TravelCenterLawn",
 	"TravelCenterShopSweep",
 	"SpaVacuumBayWash",
+	-- (Level 13) the businesses' outside jobs
+	"HarvestGrounds",
+	"ProduceGrounds",
+	"JunctionGrounds",
+	"SawyerGrounds",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -223,6 +234,12 @@ local WASHER_JOBS = {
 	"DieselLaneWashD2",
 	"SpaPayLaneWash",
 	"SpaVacuumBayWash",
+	-- (Level 13)
+	"HarvestGrounds",
+	"ProduceGrounds",
+	"JunctionGrounds",
+	"SawyerGrounds",
+	"TravelCenterGrounds",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -244,6 +261,13 @@ local BROOM_JOBS = {
 	"LakesideSweep",
 	"CopperSpoonSweep",
 	"TruckStopCleaning",
+	-- (Level 13)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"SawyerInside",
+	"TravelCenterInside",
+	"SpaInside",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -262,6 +286,14 @@ local TRASH_JOBS = {
 	"ProduceStagingSweep",
 	"HarvestCrossAisleSweep",
 	"TruckStopCleaning", -- (Level 12) the restrooms' paper
+	-- (Level 13)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"SawyerInside",
+	"TravelCenterInside",
+	"SpaInside",
+	"TravelCenterGrounds",
 	"HouseCleaning",
 	"HomeCleaning",
 }

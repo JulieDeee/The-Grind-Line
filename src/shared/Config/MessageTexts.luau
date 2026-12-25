@@ -133,6 +133,18 @@ MessageTexts.FAMILY = {
 	-- (Level 12) the two homes' yards
 	WillowYardOne = "Garden",
 	WillowYardTwo = "Garden",
+	-- (Level 13) one inside and one outside job a business
+	HarvestInside = "Inside",
+	ProduceInside = "Inside",
+	JunctionInside = "Inside",
+	SawyerInside = "Inside",
+	TravelCenterInside = "Restrooms",
+	SpaInside = "Inside",
+	HarvestGrounds = "Outside",
+	ProduceGrounds = "Outside",
+	JunctionGrounds = "Outside",
+	SawyerGrounds = "Outside",
+	TravelCenterGrounds = "Outside",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -307,6 +319,27 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for cleaning the restrooms and the floors today.",
 			"Thanks for taking care of the place.",
+		},
+	},
+	-- (Level 13) a business's whole inside round, or its outside one
+	Inside = {
+		great = {
+			"The floor, the lot outside, all of it is spotless. Thank you!",
+			"One round and the whole place looks new. Thanks!",
+		},
+		good = {
+			"Thanks for all the work here today.",
+			"The place looks much better. Thanks!",
+		},
+	},
+	Outside = {
+		great = {
+			"Everything outside looks brand new. Thank you!",
+			"I went out to look, and there isn't a mark on the paving. Thanks!",
+		},
+		good = {
+			"Thanks for all the work outside today.",
+			"It looks much cleaner out there. Thanks!",
 		},
 	},
 	Orders = {

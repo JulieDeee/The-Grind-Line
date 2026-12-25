@@ -142,12 +142,14 @@ Leaves.BY_JOB = {
 		},
 		piles = { { -549, -561 }, { -455, -561 } },
 		minSeconds = 10,
+		ground = "Harvest Foods side strip", -- (Level 13) HarvestGrounds' too: never both at once
 	},
 	-- Sawyer Lumber ④: the forecourt pavers in front of the store, round the porch planters.
 	SawyerForecourtLeaves = {
 		areas = { { x = -490, z = -800.5, w = 76, d = 19, y = 0.8 } },
 		piles = { { -525, -794 }, { -455, -794 } },
 		minSeconds = 12,
+		ground = "Sawyer Lumber forecourt", -- (Level 13) SawyerGrounds' too
 	},
 	-- Junction Freight & Parcel ③: the forecourt pavers along the hub's south face, clear of the
 	-- staff entrance's walkway (World). (checkpoint 2) Its ground is the forecourt, which the office
@@ -167,6 +169,19 @@ Leaves.BY_JOB = {
 		ground = "Westbridge Town Hall forecourt",
 	},
 } :: { [string]: Place }
+
+-- (Level 13) A business's one outside job blows its older job's own leaves, the same work area
+-- (Config/Jobs J). Its own minimum time is the longer one of the two. Westbridge Produce's blows its
+-- address's, the forecourt.
+for jobId, older in
+	{
+		HarvestGrounds = "HarvestStripLeaves",
+		JunctionGrounds = "JunctionForecourtLeaves",
+		SawyerGrounds = "SawyerForecourtLeaves",
+	}
+do
+	Leaves.BY_JOB[jobId] = Leaves.BY_JOB[older]
+end
 
 -- (Wave A) A job's own pressure-washing area, by job id, so washing no longer borrows the leaf
 -- place. Piles aren't used.
@@ -201,6 +216,13 @@ Leaves.WASH_BY_JOB = {
 	},
 	SawyerCarParkWashSouth = {
 		areas = { { x = -550, z = -812.5, w = 44, d = 21, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Sawyer Lumber car park",
+	},
+	-- (Level 13) both halves, SawyerGrounds' second step (Config/Jobs `from`)
+	SawyerCarParkWash = {
+		areas = { { x = -550, z = -823, w = 44, d = 42, y = 0.2 } },
 		piles = {},
 		minSeconds = 45,
 		ground = "Sawyer Lumber car park",
@@ -263,6 +285,17 @@ Leaves.WASH_BY_JOB = {
 		areas = {
 			{ x = -440.5, z = -600.75, w = 17, d = 21.5, y = -3 }, -- the floor, from the drain to the ramp
 			{ x = -421, z = -600.75, w = 12, d = 21.5, y = 0.2 }, -- the ramp's upper 12 studs
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "Harvest Foods dock apron",
+	},
+	-- (Level 13) the whole apron, HarvestGrounds' second step (Config/Jobs `from`): the halves' two
+	-- boxes, and the strip between them that the halves' tape kept
+	HarvestApronWash = {
+		areas = {
+			{ x = -440.5, z = -614.5, w = 17, d = 49, y = -3 }, -- the floor, from the drain to the ramp
+			{ x = -421, z = -614.5, w = 12, d = 49, y = 0.2 }, -- the ramp's upper 12 studs
 		},
 		piles = {},
 		minSeconds = 45,

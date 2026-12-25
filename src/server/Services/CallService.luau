@@ -320,7 +320,7 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 				job
 				and not job.pending -- (Wave A) nothing rings before Julie approves its pay and XP
 				and level >= job.unlockLevel
-				and not Calls.outgrown(job, open) -- never both versions of one route
+				and not Calls.outgrown(job, open, Jobs) -- never both versions of one route
 				and not Calls.retired(jobId, level) -- (2026-12-24) the Level 12 ladder (Calls.RETIRED_FROM)
 				and customerCalls(player, npcId, jobId, level, stars)
 			then
@@ -368,7 +368,7 @@ function CallService.callableJobs(player: Player): { [string]: boolean }
 	end
 	-- (2026-12-23) a job whose bigger version can ring isn't called about any more (Calls.outgrown)
 	for jobId in out do
-		if Calls.outgrown(Jobs[jobId], out) then
+		if Calls.outgrown(Jobs[jobId], out, Jobs) then
 			out[jobId] = nil
 		end
 	end
