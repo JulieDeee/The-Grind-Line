@@ -4,11 +4,7 @@
 -- with MaxZoom in studs (Util/CameraZones). Inside one, this player's own farthest zoom
 -- (CameraMaxZoomDistance) eases in to it; on the way out it's as before, and the camera goes back to
 -- the distance the player had chosen. Nothing goes to the server.
---
--- (2026-12-25, Julie on a phone in the truck stop's restrooms: "i kept getting stuck in ceiling") It's
--- a tight place, so inside one a phone's player doesn't jump by themself at what they walk into (a
--- toilet, a partition). The jump button works as always. And where the zone says NoClimbing (the
--- restrooms, all on one floor) nobody climbs up onto a toilet or a sink by walking at it.
+-- (HeadroomController asks which zone the player is in: no jumping by itself there.)
 --
 -- A player who zooms in closer inside the zone keeps that. Someone in first person, or driving,
 -- notices nothing.
@@ -108,18 +104,6 @@ local function leave(camera: Camera)
 	end)
 end
 
--- Whether this player's character gets up onto what's in its way by itself: a jump (a touch screen's
--- own help), and climbing, off only where the zone says so.
-local function getsUp(on: boolean, zone: BasePart?)
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.AutoJumpEnabled = on and player.AutoJumpEnabled
-		local climbs = zone == nil or zone:GetAttribute("NoClimbing") ~= true
-		humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing, climbs)
-	end
-end
-
 -- The zone the point is in (the one it's in already, while it is).
 local function zoneAt(point: Vector3): BasePart?
 	if current and current.Parent then
@@ -145,7 +129,6 @@ local function check()
 		if current then
 			current = nil
 			release()
-			getsUp(true)
 		end
 		table.clear(recent)
 		return
@@ -163,12 +146,15 @@ local function check()
 		local from = current
 		current = zone
 		enter(zone, camera, from)
-		getsUp(false, zone)
 	elseif not zone and current then
 		current = nil
 		leave(camera)
-		getsUp(true)
 	end
+end
+
+-- The zone this player is in, if any.
+function CameraZoneController.zone(): BasePart?
+	return current
 end
 
 function CameraZoneController.Start()
