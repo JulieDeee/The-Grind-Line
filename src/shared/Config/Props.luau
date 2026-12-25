@@ -681,7 +681,7 @@ local Props: { [string]: Prop } = {
 	UrbanLivingSkylinePrint = furniture(
 		"UrbanLivingSkylinePrint",
 		107705159783566,
-		89566955216098,
+		126346684181334, -- (Julie, 2026-12-25) the repaired picture
 		Vector3.new(4.5, 2.73, 0.3)
 	),
 	UrbanLivingTableClock = furniture(
@@ -744,7 +744,7 @@ local Props: { [string]: Prop } = {
 	NaturalRetreatBotanicalPrint = furniture(
 		"NaturalRetreatBotanicalPrint",
 		110725058576311,
-		84555191903734,
+		95165516674222, -- (Julie, 2026-12-25) the repaired picture
 		Vector3.new(3.04, 3.7, 0.3)
 	),
 	NaturalRetreatPottedFern = furniture(

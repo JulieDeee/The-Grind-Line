@@ -7183,24 +7183,20 @@ local APPROVED_ITEMS = {
 	{ "ProLitterPicker", "Pro Litter Picker", 700, 11 },
 	-- (Julie 2026-12-24: "approve level 11 commercial pressure washer for $1200")
 	{ "CommercialPressureWasher", "Commercial Pressure Washer", 1200, 11 },
+	-- (Julie 2026-12-24: "Yes, $800 each"; 2026-12-25, their names, pictures and the time they save: "Yes, both")
+	{ "CommercialWindowKit", "Commercial Window Kit", 800, 13 },
+	{ "CommercialCarWashKit", "Commercial Car Wash Kit", 800, 13 },
 	-- (Julie 2026-12-24: "road bike level 13 for $2,000 is approved") hidden until its pictures are
 	{ "RoadBike", "Road Bike", 2000, 13 },
 }
--- (2026-12-23) Level 11's broom and picker waited here for their held models and pictures; both on
--- sale since (Executive Development, on Julie's approval).
--- (2026-12-24) So is the Commercial Pressure Washer: Julie approved its picture. Level 13's two wait
--- now, on the Pro's look until they have their own.
--- (2026-12-25) The Road Bike waits for Julie to approve pictures of the real model.
-local WAITING_FOR_ART: { [string]: boolean } =
-	{ CommercialWindowKit = true, CommercialCarWashKit = true, RoadBike = true }
--- (Julie 2026-12-24: "Yes, $800 each") Level 13's two tools, hidden until Julie has seen each one's
--- name, time saved and picture: the slot's Pro, the price, the level.
-local HIDDEN_ITEMS = {
+-- Level 13's two kits are approved, and follow Level 13's one switch (Config/Levels): the slot's Pro,
+-- the price, the level.
+local LEVEL_13_KITS = {
 	CommercialWindowKit = { pro = "ProSqueegee", price = 800, level = 13 },
 	CommercialCarWashKit = { pro = "CarDetailingKit", price = 800, level = 13 },
 }
 
-test("the approved catalog: names, prices and levels, $7,800 in all", function()
+test("the approved catalog: names, prices and levels, $9,400 in all", function()
 	local total, paid = 0, 0
 	for _, row in APPROVED_ITEMS do
 		local item = Items.get(row[1])
@@ -7209,17 +7205,17 @@ test("the approved catalog: names, prices and levels, $7,800 in all", function()
 		eq(item.price, row[3], `{row[1]} price`)
 		eq(item.requires.level, row[4], `{row[1]} level`)
 		eq(item.brand, if item.category == "Vehicle" then "Spoke & Pedal" else "Hartwell", `{row[1]} brand`)
-		eq(item.tier, if row[1] == "CommercialPressureWasher" then 3 else 2, `{row[1]}'s tier`)
+		eq(item.tier, if row[1]:sub(1, 10) == "Commercial" then 3 else 2, `{row[1]}'s tier`)
 		total += item.price
 	end
-	eq(total, 7800, "catalog total")
+	eq(total, 9400, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
 		-- (and the bike's cargo accessories in Milestone 7A, tested below)
 		local other = item.category == "Furniture"
 			or item.category == "VehicleAccessory"
 			or (item :: any).wear
-		paid += if item.price > 0 and not other and not HIDDEN_ITEMS[item.id] then 1 else 0
+		paid += if item.price > 0 and not other then 1 else 0
 	end
 	eq(paid, #APPROVED_ITEMS, "no other tools or vehicles for sale")
 end)
@@ -7233,7 +7229,7 @@ test("item ids are unique and every item has what the shop needs", function()
 		assert(#item.name > 0 and #item.description > 0 and #item.benefits.summary > 0, item.id)
 		assert(Items.PURCHASE_LABEL[item.category], `{item.id} category label`)
 		assert(Items.tierOpen(item), `{item.id}: its tier is on sale, or it's sold by itself`)
-		eq(item.soldAlone == true, item.id == "CommercialPressureWasher" or HIDDEN_ITEMS[item.id] ~= nil, `{item.id}: sold by itself`)
+		eq(item.soldAlone == true, item.id == "CommercialPressureWasher" or LEVEL_13_KITS[item.id] ~= nil, `{item.id}: sold by itself`)
 		assert(item.price >= 0 and item.price == math.floor(item.price), `{item.id} whole price`)
 		for _, jobId in item.jobs do
 			assert(Jobs[jobId], `{item.id}: unknown job {jobId}`)
@@ -7275,9 +7271,6 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		assert(props:find("\n\t" .. look.base .. " = ", 1, true), `{look.base} is in Config/Props`)
 	end
 	for _, item in Items.LIST do
-		if WAITING_FOR_ART[item.id] then
-			eq(item.available, false, `{item.id}: not on sale before its look is approved`)
-		end
 		for _, name in item.preview or { item.model } do
 			local look = looks[name]
 			if look then
@@ -7315,8 +7308,10 @@ test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 	for _, item in Items.LIST do
 		eq(
 			item.available,
-			(item :: any).grant == nil and not WAITING_FOR_ART[item.id],
-			`{item.id} on sale (a given piece never is)`
+			(item :: any).grant == nil
+				and item.id ~= "RoadBike" -- (2026-12-25) until Julie approves pictures of the real model
+				and (LEVEL_13_KITS[item.id] == nil or Levels.LEVEL_13),
+			`{item.id} on sale (a given piece never is; Level 13's kits with their level)`
 		)
 	end
 end)
@@ -7715,12 +7710,12 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, 12, "11 pro tools and the Commercial washer")
+	eq(#equipment, if Levels.LEVEL_13 then 14 else 12, "11 pro tools, the Commercial washer, and Level 13's kits with their level")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
-	eq(equipment[#equipment - 3].id, "ProPressureWasher", "then level 9")
-	eq(equipment[#equipment - 1].id, "ProPushBroom", "Level 11's two")
-	eq(equipment[#equipment].id, "CommercialPressureWasher", "and the dearest last")
-	eq(equipment[#equipment].available and equipment[#equipment].availableNote == nil, true, "on sale")
+	eq(equipment[9].id, "ProPressureWasher", "then level 9")
+	eq(equipment[11].id, "ProPushBroom", "Level 11's two")
+	eq(equipment[12].id, "CommercialPressureWasher", "and Level 11's dearest last")
+	eq(equipment[12].available and equipment[12].availableNote == nil, true, "on sale")
 	-- (2026-12-24) the Commercial washer's picture is approved: it's shown and on sale (hidden, it would
 	-- be both unlisted and off sale); and nothing on sale is ever left out
 	local washer = Items.get("CommercialPressureWasher") :: any
@@ -7886,19 +7881,12 @@ local function gearFor(jobId: string, chosen: { [string]: string }?): { [string]
 	return items
 end
 
-test("Level 13's window kit and car wash kit: $800 each, nowhere to be seen or bought yet", function()
-	for id, want in HIDDEN_ITEMS do
+test("Level 13's window kit and car wash kit: the Pro's place and jobs, and faster than it", function()
+	for id, want in LEVEL_13_KITS do
 		local item, pro = Items.get(id) :: any, Items.get(want.pro) :: any
 		eq(item.price == want.price and item.requires.level == want.level, true, `{id}: $800 from Level 13`)
 		eq(item.tier == 3 and item.soldAlone == true, true, `{id}: Commercial, sold by itself`)
-		eq(item.unlisted == true and item.available == false, true, `{id}: hidden and off sale`)
 		eq(item.slot == pro.slot and item.jobs == pro.jobs, true, `{id}: the Pro's place and its jobs`)
-		for _, shown in Items.shopList("Equipment") do
-			eq(shown.id == id, false, `{id}: not in Shopping`)
-		end
-		for _, e in unlockEntriesFor({ item }) do
-			eq(e.available, false, `{id}: no news of it`)
-		end
 		-- every job it helps: faster than the Pro in each of its steps, and never refused or held back
 		for _, jobId in item.jobs do
 			local def = Jobs[jobId]
@@ -7958,7 +7946,7 @@ test("the 11 pro tools each improve every job they're sold for", function()
 	for _, id in PRO_TOOLS do
 		local item = Items.get(id) :: any
 		assert(
-			item and item.tier == 2 and (item.available or WAITING_FOR_ART[id]),
+			item and item.tier == 2 and item.available,
 			`{id} is a pro tool on sale`
 		)
 		for _, jobId in item.jobs do
@@ -11901,6 +11889,102 @@ test("messages: the first Commercial tool is never announced as a range (2026-12
 	asIs.items = { hidden }
 	local quiet = MessageRules.shopNews(asIs)
 	eq(quiet == nil or quiet.key ~= "CommercialPressureWasher", true, "silent while it's off sale")
+end)
+
+-- Config/Items as the game loads it with Level 13's switch off, or on.
+local function itemsWithLevel13(on: boolean): any
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_13 = %a+\n", `\nLevels.LEVEL_13 = {on}\n`)
+	eq(n, 1, "one switch")
+	eq(source:find("require(", 1, true), nil, "Config/Levels requires nothing, so Config/Items can require it")
+	local at: { [string]: any } = {
+		["./Levels"] = luau.load(source, { debugName = "Levels" })(),
+		["./Lifestyle"] = Lifestyle,
+		["../Util/Format"] = Format,
+	}
+	eq(at["./Levels"].MAX_LEVEL, if on then 13 else 12, "the last level")
+	return luau.load(fs.readFile("src/shared/Config/Items.luau"), {
+		debugName = "Items",
+		environment = {
+			require = function(path: string)
+				return at[path] or error(`Config/Items requires {path}`)
+			end,
+		},
+	})()
+end
+
+test("Level 13's two $800 kits follow its switch: hidden and unbuyable off, on sale from Level 13 on", function()
+	for _, on in { false, true } do
+		local shop = itemsWithLevel13(on)
+		local function listed(level: number?): string
+			local ids = {}
+			for _, item in shop.shopList("Equipment", level) do
+				if LEVEL_13_KITS[item.id] then
+					table.insert(ids, item.id)
+				end
+			end
+			return table.concat(ids, ",")
+		end
+		local both = if on then "CommercialCarWashKit,CommercialWindowKit" else ""
+		eq(listed(12), "", `{on}: not in Shopping at Level 12`)
+		eq(listed(13), both, `{on}: in Shopping at Level 13`)
+		eq(listed(nil), both, `{on}: in the whole list`)
+		-- buying, as the server checks it
+		for id, want in LEVEL_13_KITS do
+			local item = shop.get(id)
+			eq(item.available == on and item.unlisted == not on, true, `{on}: {id}`)
+			for level = 11, 13 do
+				local data = { Cash = 100000, Inventory = { Items = {}, Equipped = {} } }
+				local met = shop.requirementsMet(item, { level = level })
+				local ok, why = Inventory.canBuy(data, item, met)
+				eq(ok, on and level >= 13, `{on}: buying {id} at Level {level}`)
+				if not ok then
+					eq(why, if on then Inventory.REASONS.Requirements else Inventory.REASONS.NotForSale, "why not")
+				end
+			end
+			eq(item.price, want.price, `{id}'s price`)
+		end
+		-- the level-up card, built as UnlockService builds it: Level 13's own list, and Level 12's "Next:" line
+		local entries = Unlocks.build({
+			apps = Apps.LIST,
+			items = shop.LIST,
+			isItemTierActive = shop.tierOpen,
+			jobs = Jobs,
+			npcs = NPCs,
+			events = Events.LIST,
+			milestones = Milestones.LIST,
+		})
+		local news = 0
+		for _, e in entries do
+			if e.available and LEVEL_13_KITS[e.key:match("^Item:(.+)$") or ""] then
+				eq(e.level, 13, `{e.key}: Level 13's news`)
+				news += 1
+			end
+		end
+		eq(news, if on then 2 else 0, `{on}: on the level-up card`)
+		local level, nextUp = Unlocks.nextAfter(entries, 12)
+		eq(level == 13 and nextUp ~= nil and nextUp.kind == "Equipment", on, `{on}: Level 12's "Next: Level 13 opens" line`)
+		-- the shops' messages, to a player who owns everything else
+		for _, at in { 12, 13 } do
+			local owned = {}
+			for _, item in shop.LIST do
+				owned[item.id] = LEVEL_13_KITS[item.id] == nil or nil
+			end
+			local a = shopArgs({ level = at, owned = owned })
+			a.items = shop.LIST
+			local told = 0
+			for _ = 1, 12 do
+				local m = MessageRules.shopNews(a)
+				if not m then
+					break
+				end
+				told += if LEVEL_13_KITS[m.key:match("([^|]+)$") or ""] then 1 else 0
+				MessageRules.remember(a.state, m, 100000)
+				a.state.ShopBy = {}
+			end
+			eq(told > 0, on and at == 13, `{on}: a shop message about a kit at Level {at}`)
+		end
+	end
 end)
 
 test("messages 7.4: shop news is about real products the player can buy and doesn't own", function()

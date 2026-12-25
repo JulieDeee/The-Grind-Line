@@ -729,6 +729,16 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Julie approved both $800 kits (2026-12-25).** Verbatim: "Yes, both", to the Commercial Window Kit and the Commercial Car Wash
+Kit, with their names, the time they save and their shop pictures. **Confirmed:** on sale from Level 13 at $800 each, when Level 13
+is switched on; hidden until then.
+
+**The level-up card without jobs is on main, and both $800 kits are ready for Julie (Department 12, c2e1da4, 2026-12-25).**
+No card lists jobs. Level 11 shows its three tools and the running club, Level 13 the two kits; Level 12 has nothing to list, so
+it says "Well done!". Also fixed: the card lost lines when its list was short. 545 tests pass; not yet seen on a real phone, and
+not saved. **For Julie's yes before sale:** the Commercial Window Kit (90 s of window work becomes 61) and the Commercial Car
+Wash Kit (41 s becomes 24), $800 each from Level 13, with their shop pictures.
+
 **Julie: office B is a business the game uses (2026-12-25).** Verbatim: "we need a business that we could use within the game".
 **Confirmed:** office B's company has a use in play, not only a name. **Proposed, for Julie to pick:** a property care company
 (Fernway Property Care) that calls players for work at the homes and offices, up to the office cleaning gig at about Level 16 and
