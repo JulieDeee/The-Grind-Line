@@ -1393,10 +1393,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			TownHallInside = {
-				"The council meets today. The whole ground floor needs a sweep, and there's litter on the forecourt.",
+				"The council meets today. The ground floor needs a sweep, the front windows a wash, and there's litter on the forecourt.",
 			},
 			TownHallGrounds = {
-				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico and the front windows washed.",
+				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico a good wash.",
 			},
 		},
 	},
@@ -1570,7 +1570,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			EconomyInside = {
-				"We've got buyers coming at noon! The sales floor needs a sweep, and the windows are all fingerprints.",
+				"We've got buyers coming at noon! The sales floor needs a sweep, the windows are all fingerprints, and there's litter in the west row.",
 			},
 		},
 	},
@@ -1608,7 +1608,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			PremierInside = {
-				"The showroom floor must be spotless for this afternoon's handover, and the red maple is dropping leaves by our sign.",
+				"The showroom floor must be spotless for this afternoon's handover. The red maple is dropping leaves by our sign, and there's litter along the display row.",
 			},
 		},
 	},
@@ -1646,7 +1646,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			AutoServiceInside = {
-				"The service hall could do with a proper sweep, if you've got the time. The windows are due a wash too.",
+				"The service hall could do with a proper sweep, if you've got the time. The windows are due a wash, and the rear lot needs its litter picked up.",
 			},
 		},
 	},
@@ -1684,7 +1684,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			CollisionInside = {
-				"There's sanding dust all over the body shop, and the reception's windows need washing. Stay out of the paint booth.",
+				"There's sanding dust all over the body shop, the reception's windows need washing, and the rear lot is full of litter. Stay out of the paint booth.",
 			},
 		},
 	},
@@ -1722,7 +1722,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			CommercialMotorsInside = {
-				"The truck showroom's floor is a mess after the week we've had, and the windows on the corner need washing.",
+				"The truck showroom's floor is a mess after the week we've had, the corner windows need washing, and there's litter along the display row.",
 			},
 		},
 	},
@@ -1797,7 +1797,7 @@ local NPCs: { [string]: NPCDef } = {
 		},
 		needs = {
 			AcademyInside = {
-				"New drivers start today. The lobby, the classroom and the break room need sweeping, and the front windows need washing.",
+				"New drivers start today. The ground floor needs sweeping, the front windows need washing, and there's litter in the visitors' stalls.",
 			},
 		},
 	},

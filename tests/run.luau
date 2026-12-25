@@ -1800,7 +1800,9 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 			eq(host ~= nil or place.minSeconds == Jobs[jobId].minSeconds, true, `{jobId}: its place's minimum is the job's`)
 			for _, a in place.areas do
 				-- World's rule 2: the lots are the stalls and walkways, never the Loop (x < -572)
-				eq(a.x0 >= -572 and a.x0 < a.x1 and a.z0 < a.z1, true, `{jobId}: off the Loop`)
+				-- (the T&L Academy's own car park is across it, x -641 to -598)
+				local across = jobId == "AcademyLotCleanup" and a.x0 >= -641 and a.x1 <= -598
+				eq((a.x0 >= -572 or across) and a.x0 < a.x1 and a.z0 < a.z1, true, `{jobId}: off the Loop`)
 			end
 		end
 	end
@@ -18471,9 +18473,9 @@ local THIRTEEN = {
 	},
 	TownHallInside = {
 		npc = "Bennett",
-		family = "Sweeping",
+		family = "Inside",
 		older = { "TownHallSweep" },
-		round = { "TownHallFrontCleanup" },
+		round = { "TownHallWindows", "TownHallFrontCleanup" },
 	},
 	StarLaundryGrounds = { npc = "Chen", family = "Outside", older = {}, round = { "StarApronWash" } },
 	BrightwaterGrounds = { npc = "Vasquez", family = "Outside", older = {}, round = { "LinenApronWash" } },
@@ -18483,7 +18485,7 @@ local THIRTEEN = {
 		npc = "Bennett",
 		family = "Outside",
 		older = { "TownHallForecourtLeaves", "TownHallPorticoWash" },
-		round = { "TownHallPorticoWash", "TownHallWindows" },
+		round = { "TownHallPorticoWash" },
 	},
 	WillowYardDriveOne = {
 		npc = "Chen",
@@ -18499,15 +18501,40 @@ local THIRTEEN = {
 	},
 	CommercialMotorsInside = {
 		npc = "Turner",
-		family = "Sweeping",
+		family = "Inside",
 		older = {},
-		round = { "CommercialMotorsWindows" },
+		round = { "CommercialMotorsWindows", "CommercialLotCleanup" },
 	},
-	CollisionInside = { npc = "Jensen", family = "Sweeping", older = {}, round = { "CollisionWindows" } },
-	AutoServiceInside = { npc = "Ellis", family = "Sweeping", older = {}, round = { "AutoServiceWindows" } },
-	EconomyInside = { npc = "Young", family = "Sweeping", older = {}, round = { "EconomyWindows" } },
-	PremierInside = { npc = "Quinn", family = "Sweeping", older = {}, round = { "PremierMapleLeaves" } },
-	AcademyInside = { npc = "Ingram", family = "Sweeping", older = {}, round = { "AcademyWindows" } },
+	CollisionInside = {
+		npc = "Jensen",
+		family = "Inside",
+		older = {},
+		round = { "CollisionWindows", "CollisionLotCleanup" },
+	},
+	AutoServiceInside = {
+		npc = "Ellis",
+		family = "Inside",
+		older = {},
+		round = { "AutoServiceWindows", "AutoServiceLotCleanup" },
+	},
+	EconomyInside = {
+		npc = "Young",
+		family = "Inside",
+		older = {},
+		round = { "EconomyWindows", "EconomyLotCleanup" },
+	},
+	PremierInside = {
+		npc = "Quinn",
+		family = "Inside",
+		older = {},
+		round = { "PremierMapleLeaves", "PremierLotCleanup" },
+	},
+	AcademyInside = {
+		npc = "Ingram",
+		family = "Inside",
+		older = {},
+		round = { "AcademyWindows", "AcademyLotCleanup" },
+	},
 	EventLawnSouthwest = { npc = "Tran", family = "Lawn", older = {}, round = { "EventLawnPathWest" } },
 	EventLawnSoutheast = { npc = "Tran", family = "Lawn", older = {}, round = { "EventLawnPathEast" } },
 	SouthGreen = { npc = "Tran", family = "Lawn", older = {}, round = { "LakePathSouth" } },

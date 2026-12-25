@@ -250,16 +250,80 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 13) Motor Row's five dealers: the litter round the cars parked on each one's lot, the last
+	-- step of its inside job (sweeping and windows alone were 42 to 69 s, in Studio 2026-12-25): the
+	-- stalls, never the aisle.
+	CommercialLotCleanup = {
+		{
+			name = "Westbridge Commercial Motors display row",
+			coverage = 0.7,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 610, x1 = 692, z0 = -622, z1 = -613, y = 0.2 },
+			},
+		},
+	},
+	CollisionLotCleanup = {
+		{
+			name = "Motor Row Collision & Recovery rear lot",
+			coverage = 1,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 290, x1 = 334, z0 = -628, z1 = -606, y = 0.2 },
+			},
+		},
+	},
+	AutoServiceLotCleanup = {
+		{
+			name = "Westbridge Auto Service rear lot",
+			coverage = 0.7,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 210, x1 = 276, z0 = -628, z1 = -606, y = 0.2 },
+			},
+		},
+	},
+	EconomyLotCleanup = {
+		{
+			name = "Economy Motors west row",
+			coverage = 0.9,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 288, x1 = 312, z0 = -532, z1 = -480, y = 0.2 },
+			},
+		},
+	},
+	PremierLotCleanup = {
+		{
+			name = "Premier Automotive display row",
+			coverage = 1,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 221, x1 = 272, z0 = -482, z1 = -460, y = 0.2 },
+			},
+		},
+	},
+	-- (Level 13) The T&L Academy's car park, the row of stalls along the covered walk (Academy.luau)
+	AcademyLotCleanup = {
+		{
+			name = "T&L Academy west stalls",
+			coverage = 0.6,
+			minSeconds = 15,
+			areas = {
+				{ x0 = -640, x1 = -625, z0 = -875, z1 = -798, y = 0.2 },
+			},
+		},
+	},
 	-- (Level 13) Westbridge Commons (Ms. Tran), each beside its lawn (Config/WorkSites): the gravel path
-	-- round the event lawn's south corners (Commons.luau: 4 wide, top 0.2), and the lake path along
-	-- the lake's south shore (6 wide, top 0.35). Never the cycling loop.
+	-- round the event lawn, up its side and along its south end (Commons.luau: 4 wide, top 0.2), and the
+	-- lake path along the lake's south and west shores (6 wide, top 0.35). Never the cycling loop.
 	EventLawnPathWest = {
 		{
 			name = "Westbridge Commons gravel path, southwest",
-			coverage = 0.4,
+			coverage = 0.6,
 			minSeconds = 5,
 			areas = {
-				{ x0 = 38, x1 = 42, z0 = -574, z1 = -526, y = 0.2 },
+				{ x0 = 38, x1 = 42, z0 = -660, z1 = -526, y = 0.2 },
 				{ x0 = 38, x1 = 108, z0 = -526, z1 = -522, y = 0.2 },
 			},
 		},
@@ -267,10 +331,10 @@ Grounds.BY_JOB = {
 	EventLawnPathEast = {
 		{
 			name = "Westbridge Commons gravel path, southeast",
-			coverage = 0.4,
+			coverage = 0.6,
 			minSeconds = 5,
 			areas = {
-				{ x0 = 178, x1 = 182, z0 = -574, z1 = -526, y = 0.2 },
+				{ x0 = 178, x1 = 182, z0 = -660, z1 = -526, y = 0.2 },
 				{ x0 = 112, x1 = 182, z0 = -526, z1 = -522, y = 0.2 },
 			},
 		},
@@ -278,10 +342,11 @@ Grounds.BY_JOB = {
 	LakePathSouth = {
 		{
 			name = "Westbridge Commons lake path, south",
-			coverage = 0.25,
+			coverage = 0.5,
 			minSeconds = 5,
 			areas = {
 				{ x0 = -168, x1 = -52, z0 = -539.6, z1 = -534.4, y = 0.35 },
+				{ x0 = -180.6, x1 = -175, z0 = -616, z1 = -552, y = 0.35 }, -- the west shore
 			},
 		},
 	},

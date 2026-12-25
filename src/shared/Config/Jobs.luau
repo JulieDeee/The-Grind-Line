@@ -3041,26 +3041,27 @@ do
 	addSteps(id, "GroundsCleanup", want[2], want[3])
 	Jobs[id].steps[#Jobs[id].steps].cellSize = 3 -- (the lots' litter jobs' spacing)
 end
--- Town Hall's: the lobby and the municipal hall, and the records room with them (Config/Floors), then the
--- litter on the forecourt and the sidewalk along it (Config/Grounds BY_JOB)
+-- Town Hall's: the lobby and the municipal hall, and the records room with them (Config/Floors), then its
+-- front windows, then the litter on the forecourt and the sidewalk along it (Config/Grounds BY_JOB)
 Jobs.TownHallInside = commercial("FloorSweeping", {
 	id = "TownHallInside",
-	displayName = "Town Hall Sweep and Forecourt",
-	work = "sweeping and litter cleanup",
+	displayName = "Sweep, Windows and Forecourt",
+	work = "sweeping, window cleaning and litter cleanup",
 	done = "the ground floor and the forecourt",
 	order = 131,
 	unlockLevel = 13,
 	pending = true,
 	pay = 190,
 	xp = 150,
-	skills = { Cleaning = 75, CustomerService = 10 },
+	skills = { Cleaning = 65, PropertyMaintenance = 10, CustomerService = 10 },
 	estimatedSeconds = 90,
 	minSeconds = 45,
 })
 
 Jobs.TownHallInside.steps[1].label = "Sweep the ground floor"
+addSteps("TownHallInside", "WindowCleaning", "TownHallWindows", "Wash the front windows")
 addSteps("TownHallInside", "GroundsCleanup", "TownHallFrontCleanup", "Pick up the forecourt's litter")
-Jobs.TownHallInside.steps[2].cellSize = 3 -- (the lots' litter jobs' spacing)
+Jobs.TownHallInside.steps[4].cellSize = 2.5 -- (a small place: closer than the lots' 3)
 
 -- J4. Outside: the leaves or the front lawn, then the dock apron (or the van court) washed.
 Jobs.StarLaundryGrounds = commercial("GroundsMowing", {
@@ -3122,7 +3123,7 @@ Jobs.CopperSpoonGrounds = commercial("LeafBlowing", {
 Jobs.TownHallGrounds = commercial("LeafBlowing", {
 	id = "TownHallGrounds",
 	displayName = "Forecourt and Portico",
-	work = "leaf clearing, pressure washing and window cleaning",
+	work = "leaf clearing and pressure washing",
 	done = "the forecourt and the portico",
 	order = 136,
 	unlockLevel = 13,
@@ -3145,10 +3146,10 @@ addSteps("CopperSpoonGrounds", "PressureWashing", "SpoonCourtWash", "Wash the va
 for _, id in { "StarLaundryGrounds", "BrightwaterGrounds", "LakesideGrounds", "CopperSpoonGrounds" } do
 	Jobs[id].steps[2].coverage = 1 -- (as Harvest's whole apron)
 end
--- (the portico wash's own two window steps stay at the panes)
+-- (the portico wash's own two window steps go with the inside job, as every business's windows do)
 addSteps("TownHallGrounds", "TownHallPorticoWash", "TownHallPorticoWash", "Wash the portico and forecourt")
-for s = 3, #Jobs.TownHallGrounds.steps do
-	Jobs.TownHallGrounds.steps[s].from = "TownHallWindows"
+while #Jobs.TownHallGrounds.steps > 2 do
+	table.remove(Jobs.TownHallGrounds.steps)
 end
 
 -- J5. The two homes: Level 12's yard job, then the driveway and the front walk washed (Julie,
@@ -3196,12 +3197,13 @@ end
 
 -- J6. Motor Row's five dealers and the T&L Academy (Mrs. Ingram): the floor swept (Config/Floors), then
 -- the front's glass washed (Config/Windows). Premier has no glass in reach, so its second task is the
--- leaves under the red maple (Config/Leaves).
+-- leaves under the red maple (Config/Leaves). Then the litter in the lot's stalls (Config/Grounds BY_JOB),
+-- as at every other business.
 Jobs.CommercialMotorsInside = commercial("FloorSweeping", {
 	id = "CommercialMotorsInside",
-	displayName = "Truck Showroom and Windows",
-	work = "sweeping and window cleaning",
-	done = "the truck showroom",
+	displayName = "Truck Showroom, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the truck showroom and the lot",
 	order = 139,
 	unlockLevel = 13,
 	pending = true,
@@ -3213,9 +3215,9 @@ Jobs.CommercialMotorsInside = commercial("FloorSweeping", {
 })
 Jobs.CollisionInside = commercial("FloorSweeping", {
 	id = "CollisionInside",
-	displayName = "Body Shop and Windows",
-	work = "sweeping and window cleaning",
-	done = "the body shop",
+	displayName = "Body Shop, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the body shop and the lot",
 	order = 140,
 	unlockLevel = 13,
 	pending = true,
@@ -3227,9 +3229,9 @@ Jobs.CollisionInside = commercial("FloorSweeping", {
 })
 Jobs.AutoServiceInside = commercial("FloorSweeping", {
 	id = "AutoServiceInside",
-	displayName = "Service Hall and Windows",
-	work = "sweeping and window cleaning",
-	done = "the service hall",
+	displayName = "Service Hall, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the service hall and the lot",
 	order = 141,
 	unlockLevel = 13,
 	pending = true,
@@ -3241,9 +3243,9 @@ Jobs.AutoServiceInside = commercial("FloorSweeping", {
 })
 Jobs.EconomyInside = commercial("FloorSweeping", {
 	id = "EconomyInside",
-	displayName = "Sales Floor and Windows",
-	work = "sweeping and window cleaning",
-	done = "the sales floor",
+	displayName = "Sales Floor, Windows and Lot",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the sales floor and the lot",
 	order = 142,
 	unlockLevel = 13,
 	pending = true,
@@ -3255,9 +3257,9 @@ Jobs.EconomyInside = commercial("FloorSweeping", {
 })
 Jobs.PremierInside = commercial("FloorSweeping", {
 	id = "PremierInside",
-	displayName = "Showroom and Maple Leaves",
-	work = "sweeping and leaf clearing",
-	done = "the showroom",
+	displayName = "Showroom, Maple Leaves and Lot",
+	work = "sweeping, leaf clearing and litter cleanup",
+	done = "the showroom and the lot",
 	order = 143,
 	unlockLevel = 13,
 	pending = true,
@@ -3269,9 +3271,9 @@ Jobs.PremierInside = commercial("FloorSweeping", {
 })
 Jobs.AcademyInside = commercial("FloorSweeping", {
 	id = "AcademyInside",
-	displayName = "Academy Sweep and Windows",
-	work = "sweeping and window cleaning",
-	done = "the academy's ground floor",
+	displayName = "Sweep, Windows and Car Park",
+	work = "sweeping, window cleaning and litter cleanup",
+	done = "the ground floor and the car park",
 	order = 144,
 	unlockLevel = 13,
 	pending = true,
@@ -3293,6 +3295,22 @@ addSteps("AutoServiceInside", "WindowCleaning", "AutoServiceWindows", "Wash the 
 addSteps("EconomyInside", "WindowCleaning", "EconomyWindows", "Wash the windows")
 addSteps("PremierInside", "LeafBlowing", "PremierMapleLeaves", "Blow the red maple's leaves into the piles")
 addSteps("AcademyInside", "WindowCleaning", "AcademyWindows", "Wash the front windows")
+for id, want in
+	{
+		CommercialMotorsInside = { "CommercialLotCleanup", "Pick up the display row's litter" },
+		CollisionInside = { "CollisionLotCleanup", "Pick up the rear lot's litter" },
+		AutoServiceInside = { "AutoServiceLotCleanup", "Pick up the rear lot's litter" },
+		EconomyInside = { "EconomyLotCleanup", "Pick up the west row's litter" },
+		PremierInside = { "PremierLotCleanup", "Pick up the display row's litter" },
+		AcademyInside = { "AcademyLotCleanup", "Pick up the car park's litter" },
+	}
+do
+	if id ~= "AcademyInside" then
+		Jobs[id].steps[1].coverage = 0.6 -- (small floors: more of each gets dust than the usual 0.4)
+	end
+	addSteps(id, "GroundsCleanup", want[1], want[2])
+	Jobs[id].steps[#Jobs[id].steps].cellSize = 3 -- (the lots' litter jobs' spacing)
+end
 
 -- J7. Westbridge Commons (Ms. Tran, the town's parks supervisor): a lawn mowed (Config/WorkSites), then the
 -- litter on the path beside it picked up (Config/Grounds).
