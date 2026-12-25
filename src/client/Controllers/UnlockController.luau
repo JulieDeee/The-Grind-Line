@@ -23,6 +23,7 @@ local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -696,9 +697,10 @@ local function renderMilestone(card: Card)
 	end
 
 	-- anything else this level opened (the usual lines)
+	local lines = Unlocks.byCustomer(card.entries, NPCs)
 	for _, section in SECTIONS do
 		local first = true
-		for _, e in card.entries do
+		for _, e in lines do
 			if e.kind ~= section.kind or e.kind == "Milestone" or e.key == `App:{m.app}` then
 				continue
 			end
@@ -783,7 +785,7 @@ local function render(card: Card)
 	text({
 		Position = UDim2.fromOffset(0, 10),
 		Size = UDim2.new(1, 0, 0, 20),
-		Text = if leveled then "LEVEL UP!" else "NEW IN MAPLEWOOD",
+		Text = if leveled then "LEVEL UP!" else "NEW FOR YOU",
 		Font = F.Heavy,
 		TextSize = 16,
 		TextColor3 = C.Navy,
@@ -832,9 +834,10 @@ local function render(card: Card)
 	})
 	local order = 0
 	local inner = width - 24
+	local lines = Unlocks.byCustomer(card.entries, NPCs)
 	for _, section in SECTIONS do
 		local first = true
-		for _, e in card.entries do
+		for _, e in lines do
 			if e.kind ~= section.kind then
 				continue
 			end
@@ -859,7 +862,7 @@ local function render(card: Card)
 		order += 1
 		local nextText = if card.nextLevel and card.nextName
 			then `Next: Level {card.nextLevel} opens {card.nextName}.`
-			else "Keep working to grow your name in Maplewood."
+			else "Keep working to grow your name."
 		text({
 			LayoutOrder = order,
 			Size = UDim2.fromScale(1, 0),

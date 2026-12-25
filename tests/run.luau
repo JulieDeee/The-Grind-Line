@@ -16919,6 +16919,76 @@ test("shopping: the squeegee kits fit Inventory's small square, and nothing else
 	end
 end)
 
+-- (Level 13) The level-up card, one line a customer ---------------------------------------------------
+test("level-up card: a customer's new jobs share a line, and Maplewood's levels are as they were", function()
+	local entries = Unlocks.build({ jobs = Jobs, npcs = NPCs, items = Items.LIST, isItemTierActive = Items.tierOpen })
+	local function at(level: number)
+		local now = {}
+		for _, e in entries do
+			if e.level == level and e.available then
+				table.insert(now, e)
+			end
+		end
+		return now, Unlocks.byCustomer(now, NPCs)
+	end
+	for level = 1, 10 do
+		local now, lines = at(level)
+		eq(#lines, #now, `Level {level}: as many lines`)
+		for i, e in now do
+			eq(lines[i], e, `Level {level}: the same line {i}`)
+		end
+	end
+	-- every new job is on a line of its own or counted on its customer's, never both and never lost
+	for _, level in { 11, 12 } do
+		local now, lines = at(level)
+		eq(#lines <= 20, true, `Level {level}: {#lines} lines for {#now}`)
+		local counted, seen = 0, {}
+		for _, line in lines do
+			eq(seen[line.key], nil, `{line.key}: once`)
+			seen[line.key] = true
+			eq(line.available and line.level == level, true, line.key)
+			local npcId = line.key:match("^Customer:(.+)$")
+			if npcId then
+				local n = tonumber((line.detail :: string):match(": (%d+) new jobs, about %$%d+")) :: number
+				eq(n >= 2, true, `{line.key}: more than one`)
+				eq(line.name, NPCs[npcId].displayName, line.key)
+				eq((line.detail :: string):find(",", 1, true) ~= nil and (line.detail :: string):find("Commerce Park", 1, true) == nil, true, "the business, without its street")
+				counted += n
+			else
+				counted += 1
+			end
+		end
+		eq(counted, #now, `Level {level}: every one of them`)
+	end
+	-- the pay: one figure when they're all the same, else the lowest and the highest
+	local npcs = {
+		Chen = { displayName = "Mrs. Chen", place = "Star Laundry, Commerce Park", jobs = { "A", "B", "Both" } },
+		Hayes = { displayName = "Mr. Hayes", place = "Junction", jobs = { "C", "D", "Both", "Alone" } },
+		Dawson = { displayName = "Mr. Dawson", place = "Travel Center", jobs = { "Only" } },
+	}
+	local function job(id: string, pay: number)
+		return { key = `Job:{id}`, kind = "Opportunity", name = id, icon = "📞", level = 13, app = "GrindLine", available = true, pay = pay }
+	end
+	local list = { job("A", 280), job("Both", 90), job("C", 155), job("B", 190), job("D", 155), job("Only", 70) }
+	local lines = Unlocks.byCustomer(list :: any, npcs)
+	local words = {}
+	for _, line in lines do
+		table.insert(words, `{line.name}={line.detail or ""}`)
+	end
+	eq(
+		table.concat(words, "|"),
+		"Mrs. Chen=Star Laundry: 2 new jobs, about $190 to $280 each|Both=|Mr. Hayes=Junction: 2 new jobs, about $155 each|Only=",
+		"in the order their first jobs stood; a shared job and an only one as before"
+	)
+	eq(#Unlocks.byCustomer({}, npcs), 0, "nothing new")
+	-- both cards use it, and what's saved as seen is still each job
+	local fs = require("@lune/fs")
+	local card = fs.readFile("src/client/Controllers/UnlockController.luau")
+	eq(select(2, card:gsub("local lines = Unlocks%.byCustomer%(card%.entries, NPCs%)", "")), 2, "the usual card and the milestone's")
+	eq(card:find("for _, e in card.entries do", 1, true), nil, "no list left out")
+	eq(fs.readFile("src/server/Services/UnlockService.luau"):find("byCustomer", 1, true), nil, "the server saves the jobs themselves")
+end)
+
 -- The phone's app contract and the Grind Line call history (P12.2 step 1; Level 11 fix 4) -------
 do
 	local Shell = require("../src/client/Phone/Shell")

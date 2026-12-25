@@ -32,6 +32,7 @@ export type Entry = {
 	price: number?, -- equipment and vehicles
 	currency: string?, -- "Cash" (default) or "Robux"
 	detail: string?, -- one short line: a benefit, a pay range, what the app is for
+	pay: number?, -- a job's pay, for a customer's line (Unlocks.byCustomer)
 	-- (Milestone 7.5) never credited quietly: a save that first meets the unlock system already past
 	-- its level still gets its card once (a career milestone)
 	always: boolean?,
@@ -140,6 +141,7 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 			detail = if job.routeSizes
 				then `New calls: {job.routeSizes[1].packages} packages for about ${job.pay}`
 				else `New calls: about ${job.pay} a job`,
+			pay = job.pay,
 		})
 		-- (Milestone 7A) bigger delivery routes at later levels
 		for _, size in job.routeSizes or {} do
@@ -282,6 +284,61 @@ function Unlocks.fresh(entries: { Entry }, level: number, known: { [string]: any
 	for _, e in Unlocks.openAt(entries, level) do
 		if not known[e.key] then
 			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+-- The card's lines. (Level 13) A Westbridge level opens dozens of jobs (58 lines at Level 11), so a
+-- customer with more than one of them gets one line: how many, and what they pay. A job that several
+-- customers call with (Maplewood's), and a customer's only new job, keep their own line.
+function Unlocks.byCustomer(entries: { Entry }, npcs: { [string]: any }): { Entry }
+	local owner: { [string]: string } = {}
+	local shared: { [string]: boolean } = {}
+	for npcId, npc in npcs do
+		for _, jobId in npc.jobs or {} do
+			if owner[jobId] and owner[jobId] ~= npcId then
+				shared[jobId] = true
+			end
+			owner[jobId] = npcId
+		end
+	end
+	local function customerOf(e: Entry): string?
+		local jobId = string.match(e.key, "^Job:(.+)$")
+		return if jobId and not shared[jobId] then owner[jobId] else nil
+	end
+	local theirs: { [string]: { Entry } } = {}
+	for _, e in entries do
+		local npcId = customerOf(e)
+		if npcId then
+			theirs[npcId] = theirs[npcId] or {}
+			table.insert(theirs[npcId], e)
+		end
+	end
+	local out: { Entry } = {}
+	for _, e in entries do
+		local npcId = customerOf(e)
+		local list = npcId and theirs[npcId]
+		if not npcId or not list or #list < 2 then
+			table.insert(out, e)
+		elseif list[1] == e then -- (where the first of them stood)
+			local low, high = math.huge, 0
+			for _, job in list do
+				low, high = math.min(low, job.pay or 0), math.max(high, job.pay or 0)
+			end
+			local npc = npcs[npcId]
+			local pay = if low == high then `about ${low} each` else `about ${low} to ${high} each`
+			table.insert(out, {
+				key = `Customer:{npcId}`,
+				kind = "Opportunity",
+				name = npc.displayName,
+				icon = e.icon,
+				level = e.level,
+				app = e.app,
+				badge = false,
+				available = true,
+				detail = `{string.match(npc.place, "^[^,]+")}: {#list} new jobs, {pay}`,
+			})
 		end
 	end
 	return out
