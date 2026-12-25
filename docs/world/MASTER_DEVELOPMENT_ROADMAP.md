@@ -729,6 +729,30 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Final save for Levels 11 and 12: version 127 (2026-12-24). Waiting for Julie to publish.** It holds everything in version 126 plus Level 12's eight new jobs, the six Level 11 pay cuts and the flower bed fix. Every script in Studio equals main 6e7c10b. QA's one round passed both levels (PRE_SAVE_PASS_NEXT, section 19); its one fault, a neighbouring car taking a box in Car-Trunk Orders, is fixed (6e7c10b) and checked by Gameplay. The Commercial Pressure Washer passed, so it is on sale for $1,200.
+
+| Level 12's new job | Customer | Pay | XP | Time |
+|---|---|---|---|---|
+| Plant Sweep and Windows | Mrs. Chen | $190 | 150 | 90 s |
+| Hall Sweep and Windows | Ms. Vasquez | $155 | 130 | 75 s |
+| Warehouse Sweep and Windows | Ms. Parker | $155 | 130 | 75 s |
+| Kitchen Sweep and Windows | Ms. Moretti | $155 | 130 | 75 s |
+| Yard Care: 1 Willow Crescent | Mrs. Chen | $190 | 150 | 90 s |
+| Yard Care: 2 Willow Crescent | Ms. Vasquez | $155 | 130 | 75 s |
+| Truck Stop Cleaning | Mr. Dawson | $190 | 150 | 90 s |
+| Car-Trunk Orders | Mr. Ortiz | $155 | 130 | 75 s |
+
+| Level 11 job with a pay cut | Pay | XP |
+|---|---|---|
+| Sawyer Lumber's leaves | $500 to $65 | 310 to 65 |
+| Produce Forecourt Wash | $405 to $125 | 255 to 100 |
+| Travel center's Forecourt Wash | $375 to $95 | 240 to 80 |
+| WB Produce's leaves | $315 to $65 | 205 to 65 |
+| Harvest Foods' leaves | $315 to $65 | 205 to 65 |
+| Town Hall's leaves | $155 to $30 | 115 to 45 |
+
+Left for later, none of it stops the publish: the job card covers the cash and level pills on an upright phone, and "Step outside to get your bike" covers the card's title (Department 12); one camera jump each on Block A's second-floor landing and house 1's half-landing (Residential and Gameplay); Townhome 1's bathroom basin is hard to reach for the largest body (Residential and Interior Design); a player can climb onto the ledge over Lakeside's windows (World). Not checked: a real phone, and two players at once.
+
 **Safety copy saved: version 126 (2026-12-24, 14:28). Not published.** It holds Level 11's finishing touches: the washer on sale for QA's test, the guide's dots, houses 2 and 3's flower beds, the lamps, Level 12's four ways in with Brightwater Linen's front doors, the west lots' lines, Mr. Ortiz's five customers' cars, the Auto Spa's corner (the last purple line gone, the sidewalk carried round the road's end) and the truck stop's paper holders. Every script in Studio equals main b8640dd. Gameplay's Level 12 turn is next, then one QA round.
 
 Mr. Ortiz's five cars add about 100 draw calls close by. Two busy views were already over the 600 guide and go from 881 to 969 (facing the cars from the Loop) and from 816 to 920 (Commerce Park's busiest); from above nothing changes. The finished library cars would add far less, once their bumpers are fixed and Julie approves them.
