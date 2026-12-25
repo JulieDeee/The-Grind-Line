@@ -737,7 +737,8 @@ the office windows (they're architecture).
 - **Built:** the Academy, its training warehouse and docks, the forklift classroom, and forklifts standing in the Commerce Park
   warehouses. **Not built:** driving, lifting, the course and any forklift job.
 - **Being written:** the driving side (Transportation & Logistics) and the course, credential and first jobs (Gameplay, in Level 14's
-  plan). **For Julie:** whether the first forklift jobs open at 14 or 15; the plan itself.
+  plan). **Julie, the same day: "Level 14, right away"**,
+  to when the first forklift jobs open for players who pass. **For Julie:** the plan itself.
 
 **Level 14's plan is being drafted (2026-12-25).** Verbatim: "Yes, draft it", to "Should Gameplay draft Level 14's full job list for
 you while Level 13 is being tested?" A document only (docs/gameplay/LEVEL_14_PLAN.md), after Gameplay's Level 13 turn.
