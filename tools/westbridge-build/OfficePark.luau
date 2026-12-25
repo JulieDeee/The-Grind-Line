@@ -83,11 +83,12 @@ local LANDING = FLOOR1 + RISERS * RISE
 local W, D, BAY = 70, 50, 5
 local ZFRONT, ZBACK = N(-800), N(-850) -- the Commerce Way face (south) and the lot face (north)
 -- `title` is the office's name on its signs, the entrance canopy's fascia and the lobby's board: the
--- one place to change it (Julie, 2026-12-25: "we should definitely name them"; the company names
--- are hers to choose, the letters stand in until then). `name` stays the letter: the sections, their
--- Office attribute and the accent colours are keyed by it.
+-- one place to change it (Julie, 2026-12-25: "we should definitely name them"; office A is Lakewalk
+-- Realty, and OFFICE B stands in until she names it; "just over the entrance is ok": no lettering
+-- on the street side). `name` stays the letter: the sections, their Office attribute and the
+-- accent colours are keyed by it.
 local OFFICES = {
-	A = { name = "A", title = "OFFICE A", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
+	A = { name = "A", title = "LAKEWALK REALTY", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
 	B = { name = "B", title = "OFFICE B", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
 }
 local GAP = { 480, 495 }
@@ -222,6 +223,19 @@ local function outNormal(o, face)
 	if face == "front" then return Enum.NormalId.Back end
 	if face == "back" then return Enum.NormalId.Front end
 	return if (face == "walk") == (o.side < 0) then Enum.NormalId.Right else Enum.NormalId.Left
+end
+
+-- Lettering on a board with a margin all round: WB.signText's label fills its face (TextScaled), so
+-- it is drawn smaller, mx of the width and my of the height clear at each side (2026-12-25: the name
+-- board's and the meeting room screen's letters touched their edges in office A's pictures).
+local FASCIA_MARGIN = { 0.04, 0.16 } -- the entrance canopy's name: of its width, of its height
+local function boardText(part, face, text, color, pps, mx, my)
+	local gui = WB.signText(part, face, text, SANS, color, pps)
+	local label = gui:FindFirstChildOfClass("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(1 - 2 * mx, 1 - 2 * my)
+	return gui
 end
 
 -- Every bay of an office (sheet 41): glass, frosted or a door.
@@ -634,7 +648,9 @@ local function shellOf(m, o)
 	onFace(cn, "Canopy", o, "back", 4, 16, 10.4, 11.2, 0.12, 4, CANOPY)
 	onFace(cn, "Soffit", o, "back", 4.1, 15.9, 10.36, 10.4, 0.2, 3.7, SOFFIT)
 	local fascia = onFace(cn, "Fascia", o, "back", 4, 16, 11.2, 12.4, 3.7, 4, ACCENT[o.name])
-	WB.signText(fascia, outNormal(o, "back"), o.title, SANS, WHITE_TEXT, 50)
+	-- one line, clear of the fascia's edges (2026-12-25: a company's name is longer than a letter)
+	local lettering = boardText(fascia, outNormal(o, "back"), o.title, WHITE_TEXT, 50, FASCIA_MARGIN[1], FASCIA_MARGIN[2])
+	lettering:FindFirstChildOfClass("TextLabel").TextWrapped = false
 	for _, a in { 5, 15 } do -- back to the piers either side of the entrance
 		rod(cn, "TieRod", V(X(o, a), 12.3, Z(D + 3.6)), V(X(o, a), 16.5, Z(D + 0.3)), 0.12, FRAME)
 	end
@@ -1042,18 +1058,6 @@ local function shelving(parent, name, o, u0, v0, u1, v1, y, h, stock, out)
 	return m
 end
 
--- Lettering on a board with a margin all round: WB.signText's label fills its face (TextScaled), so
--- it is drawn smaller, mx of the width and my of the height clear at each side (2026-12-25: the name
--- board's and the meeting room screen's letters touched their edges in office A's pictures).
-local function boardText(part, face, text, color, pps, mx, my)
-	local gui = WB.signText(part, face, text, SANS, color, pps)
-	local label = gui:FindFirstChildOfClass("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.5)
-	label.Size = UDim2.fromScale(1 - 2 * mx, 1 - 2 * my)
-	return gui
-end
-
 -- A board on a wall: TP.whiteboard, its face at (u, v) on the wall, looking (fu, fv), centred at y.
 local function board(parent, name, o, u, v, y, fu, fv, w, h, title, entries)
 	local c = at(o, u, v, y)
@@ -1317,8 +1321,9 @@ function OP.report()
 end
 
 -- Puts each office's `title` on its signs as built, with no rebuild (the sections hold Gameplay's task
--- spots): the entrance fascia's lettering in OfficeA/B and the lobby board's in FurnitureA/B. Returns
--- how many it set; run it after changing a title above (and syncing the kit's copy).
+-- spots): the entrance fascia's lettering in OfficeA/B (on one line within FASCIA_MARGIN, as built
+-- now) and the lobby board's in FurnitureA/B. Returns how many it set; run it after changing a title
+-- above (and syncing the kit's copy).
 function OP.retitle()
 	local root = park()
 	local set = 0
@@ -1329,7 +1334,16 @@ function OP.retitle()
 				for _, d in m:GetDescendants() do
 					if d.Name == where[2] and d:IsA("BasePart") then
 						for _, l in d:GetDescendants() do
-							if l:IsA("TextLabel") then l.Text = o.title set += 1 end
+							if l:IsA("TextLabel") then
+								l.Text = o.title
+								if where[2] == "Fascia" then
+									l.TextWrapped = false
+									l.AnchorPoint = Vector2.new(0.5, 0.5)
+									l.Position = UDim2.fromScale(0.5, 0.5)
+									l.Size = UDim2.fromScale(1 - 2 * FASCIA_MARGIN[1], 1 - 2 * FASCIA_MARGIN[2])
+								end
+								set += 1
+							end
 						end
 					end
 				end

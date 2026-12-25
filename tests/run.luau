@@ -8,6 +8,7 @@ local Calls = require("../src/shared/Config/Calls")
 local Jobs = require("../src/shared/Config/Jobs")
 local Quality = require("../src/shared/Config/Quality")
 local ToolMotion = require("../src/shared/Config/ToolMotion")
+local PaintedGround = require("../src/shared/Config/PaintedGround")
 local Windows = require("../src/shared/Config/Windows")
 local Groceries = require("../src/shared/Config/Groceries")
 local Leaves = require("../src/shared/Config/Leaves")
@@ -1128,6 +1129,8 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 				eq(Floors.placeFor(jobId, npc.address) ~= nil, true, `{jobId}: {npc.address}'s floor`)
 			elseif base == "GroundsCleanup" then
 				eq(Grounds.placesFor(jobId, npc.address) ~= nil, true, `{jobId}: {npc.address}'s grounds`)
+			elseif base == "FencePainting" then
+				eq(PaintedGround.BY_JOB[jobId] ~= nil, true, `{jobId}: its paint on the ground`)
 			elseif Calls.isDelivery(job) then
 				local order = Groceries.ORDERS[jobId]
 				eq(order ~= nil and (order.at ~= nil or order.counter ~= nil), true, `{jobId} has a pickup`)
@@ -1318,6 +1321,8 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		-- the five dealers', the Academy's and the Commons'
 		CommercialMotorsInside = 13, CollisionInside = 13, AutoServiceInside = 13, EconomyInside = 13,
 		PremierInside = 13, AcademyInside = 13, EventLawnSouthwest = 13, EventLawnSoutheast = 13, SouthGreen = 13,
+		-- and the two car parks' accessible spaces, painted (their own test)
+		SawyerParkingPainting = 13, AcademyParkingPainting = 13,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1337,7 +1342,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 40, "Level 12's eight new jobs and Level 13's 32; every other one is measured and priced")
+	eq(nPending, 42, "Level 12's eight new jobs and Level 13's 34; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2664,7 +2669,7 @@ test("Level 12's six: measured in Studio and priced by the framework, offered at
 	-- the client keeps a layout mark's own height (the tables don't collide, so the ground below is
 	-- the lawn)
 	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
-	local keeps = 'or step.surface == "Fence"\n\t\t\t\t\tor step.surface == "Layout"\n\t\t\t\tthen spot'
+	local keeps = 'or step.surface == "Fence"\n\t\t\t\t\tor step.surface == "Layout"\n'
 	eq(wc:find(keeps, 1, true) ~= nil, true, "a layout's marks keep their height")
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local serving
@@ -5705,6 +5710,8 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Blower = true,
 		TrashBag = true,
 		Brush = true,
+		Roller = true, -- (Level 13) the painted parking spaces
+		WhiteRoller = true,
 		PressureWasher = true,
 		DustCloth = true,
 		Vacuum = true,
@@ -8397,7 +8404,7 @@ test("the push broom's pose (2026-12-23): both fists round the handle, in reach,
 	-- the server builds it from this body's arms, each fist on IK by its place and turn
 	local src = require("@lune/fs").readFile("src/server/Services/EquipmentService.luau")
 	local b = src:sub(
-		(src:find("local function broom(", 1, true)),
+		(src:find("local function longHandled(", 1, true)),
 		(src:find("-- Something held in the right hand", 1, true))
 	)
 	eq(b:find('BroomPose.solve(arm("Right"), arm("Left")', 1, true) ~= nil, true, "from the body's arms")
@@ -10255,7 +10262,7 @@ test("unlocks: level 2 opens Inventory, level-2 equipment and jobs", function()
 	eq(five["JobPack:GroupDogWalk:5"] ~= nil, true, "3-dog walks at level 5")
 end)
 
-test("unlocks: Grind Line's badge stays for missed calls (job types are card-only)", function()
+test("unlocks: Grind Line's badge stays for missed calls (new jobs give none)", function()
 	local grindLine = 0
 	for _, e in unlockEntries() do
 		if e.app == "GrindLine" and e.kind == "Opportunity" then
@@ -10267,10 +10274,85 @@ test("unlocks: Grind Line's badge stays for missed calls (job types are card-onl
 			eq(e.badge, nil, `{e.key} badges its app`)
 		end
 	end
-	eq(grindLine > 0, true, "job types are still on the card")
+	eq(grindLine > 0, true, "new jobs are still known")
 	local fs = require("@lune/fs")
 	local service = fs.readFile("src/server/Services/UnlockService.luau")
 	eq(service:find("if e.badge ~= false then", 1, true) ~= nil, true, "only badged entries")
+end)
+
+test("level-up card: its list is measured at full size, not while the card grows", function()
+	local card = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	local _, measured = card:gsub("AbsoluteContentSize", "")
+	eq(measured, 2, "one place measures a list, and follows it")
+	eq(card:find("if scale.Scale == 1 then\n\t\t\tfit()", 1, true) ~= nil, true, "not while it grows")
+	eq(card:find("AbsoluteContentSize.Y / scale.Scale", 1, true) ~= nil, true, "the growing taken out")
+	local _, fitted = card:gsub("\n\tfitList%(", "")
+	eq(fitted, 2, "the usual card and the milestone's")
+	eq(card:find("grow.Completed:Once", 1, true) ~= nil, true, "and once more when it has grown")
+end)
+
+test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to use, buy, wear or join", function()
+	local entries = unlockEntries()
+	local function cardAt(level: number)
+		local now = {}
+		for _, e in entries do
+			if e.available and e.level == level then
+				table.insert(now, e)
+			end
+		end
+		return Unlocks.onCard(now), now
+	end
+	local jobs = 0
+	for _, e in entries do
+		local work = e.key:match("^Job") ~= nil -- Job:, JobRoute:, JobPack:
+		eq(e.card == false, work, `{e.key}: {if work then "off" else "on"} the card`)
+		jobs += if work then 1 else 0
+	end
+	eq(jobs > 100, true, "every job is still known, so it's never announced later")
+	-- every level's own lines, with nothing but jobs left out; no line's name is a job's
+	local jobNames = {}
+	for _, job in Jobs :: any do
+		if type(job) == "table" and job.displayName then
+			jobNames[job.displayName] = true
+		end
+	end
+	for level = 1, 13 do
+		local lines, now = cardAt(level)
+		local shown = keysOf(lines)
+		for _, e in now do
+			eq(shown[e.key] ~= nil, e.key:match("^Job") == nil, `Level {level}: {e.key}`)
+		end
+		local at, following = Unlocks.nextAfter(entries, level)
+		eq(at == nil or (at > level and #cardAt(at) > 0), true, `Level {level}: what's next has a card line`)
+		eq(following == nil or not jobNames[following.name], true, `Level {level}: what's next isn't a job`)
+	end
+	-- the two new levels, as counted for Julie
+	local names = {}
+	for _, e in cardAt(11) do
+		table.insert(names, e.name)
+	end
+	eq(#names, 4, `Level 11: three tools and the club ({table.concat(names, ", ")})`)
+	eq(names[4], "Westbridge Running Club", "the club")
+	eq(#cardAt(12), 0, "Level 12: the short card")
+
+	-- the server: jobs are saved as known, but alone they give no card; one saved with only jobs goes
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/UnlockService.luau")
+	for _, needle in
+		{
+			"local lines = Unlocks.onCard(fresh)",
+			"\t\tfor _, e in fresh do\n\t\t\tun.Known[e.key] = true",
+			"if level > un.Level or #lines > 0 then",
+			"list = Unlocks.onCard(list)",
+			"if #card.entries == 0 and card.to == card.from then\n\t\tshown(player, card.to, card.count)",
+		}
+	do
+		eq(service:find(needle, 1, true) ~= nil, true, needle)
+	end
+	local card = fs.readFile("src/client/Controllers/UnlockController.luau")
+	eq(card:find("OPPORTUNITIES", 1, true), nil, "no heading for jobs")
+	eq(card:find("Nothing new opens", 1, true), nil, "the short card says well done")
+	eq(card:find("Keep working to grow your name.", 1, true) ~= nil, true, "and what to do")
 end)
 
 test("running club: leaving holds until you walk out of the gathering area", function()
@@ -17104,14 +17186,32 @@ test("job card: clear of the cash and level pills on every screen, with the mess
 	eq(tester:find("toggle.Size = UDim2.fromOffset(110, 26)", 1, true) ~= nil, true, "and 26 tall")
 end)
 
-test("shopping: the squeegee kits fit Inventory's small square, and nothing else moves", function()
+test("shopping: the wide kits fit Inventory's small square, and nothing else moves", function()
 	local shop = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
-	eq(shop:find("local SQUARE_NEAR = { Squeegee = 1.05 }\n", 1, true) ~= nil, true, "only the squeegee's")
+	eq(
+		shop:find(
+			"local SQUARE_NEAR =\n\t{ Squeegee = 1.05, SqueegeeWide = 1.05, Trowel = 1.05, Sponge = 1.05, WashPad = 1 }\n",
+			1,
+			true
+		) ~= nil,
+		true,
+		"the window, garden and car kits"
+	)
 	eq(shop:find("if lead and size.X.Scale == 0 then\n\t\t\t\tnear = SQUARE_NEAR[lead.base] or near", 1, true) ~= nil, true, "only in a square")
 	local looks = require("@lune/fs").readFile("src/shared/Config/Hartwell.luau")
-	for id, lead in { StandardWindowTools = "SqueegeeStd", ProSqueegee = "SqueegeePro" } do
-		eq((Items.get(id) :: any).preview[1], lead, `{id}: the squeegee leads its picture`)
-		eq(looks:find(`{lead} = \{ base = "Squeegee"`, 1, true) ~= nil, true, `{lead}: a squeegee`)
+	-- (Level 13) every tool of the two $800 kits has its own view, and the first one sets the distance
+	for id, lead in { CommercialWindowKit = "SqueegeeWide", CommercialCarWashKit = "WashPad" } do
+		for n, name in (Items.get(id) :: any).preview do
+			local base = looks:match(`{name} = \{ base = "(%w+)"`)
+			eq(base ~= nil and shop:find(`\t{base} = Vector3.new(`, 1, true) ~= nil, true, `{name}: its own view`)
+			if n == 1 then
+				eq(base, lead, `{id}: its first tool`)
+			end
+		end
+	end
+	for id, lead in { ProSqueegee = "Squeegee", ProGardeningKit = "Trowel", CarDetailingKit = "Sponge" } do
+		local first = (Items.get(id) :: any).preview[1]
+		eq(looks:find(`{first} = \{ base = "{lead}"`, 1, true) ~= nil, true, `{id}: the {lead} leads its picture`)
 	end
 end)
 
@@ -18654,6 +18754,143 @@ local THIRTEEN = {
 	EventLawnSoutheast = { npc = "Tran", family = "Lawn", older = {}, round = { "EventLawnPathEast" } },
 	SouthGreen = { npc = "Tran", family = "Lawn", older = {}, round = { "LakePathSouth" } },
 }
+-- (Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13") Two car parks' accessible
+-- spaces, a coat a step: the blue, the symbols, the stripes (Config/PaintedGround).
+test("Level 13's two painting jobs: off, on the real paint, inside the closed box, on every body", function()
+	local BroomPose = require("../src/shared/Util/BroomPose")
+	local REAL = require("../tools/economy/real-times")
+	local fs = require("@lune/fs")
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local PAINTING = {
+		SawyerParkingPainting = { npc = "Sawyer", ground = "Sawyer Lumber car park", head = { 0, 1 } },
+		AcademyParkingPainting = { npc = "Ingram", ground = "T&L Academy west stalls", head = { -1, 0 } },
+	}
+	local n = 0
+	for jobId, place in PaintedGround.BY_JOB do
+		n += 1
+		local want, job = PAINTING[jobId], Jobs[jobId]
+		eq(want ~= nil and job ~= nil, true, `{jobId}: a job`)
+		eq(job.unlockLevel == 13 and job.pending == true and not Levels.LEVEL_13, true, `{jobId}: Level 13, off`)
+		eq(job.like == "FencePainting" and job.outgrownBy == nil, true, `{jobId}: like Fence Painting, new work`)
+		eq(job.lasting, false, `{jobId}: no worn patch stays on the paint afterwards`)
+		-- its pay for its time: an estimate, until it's timed in Studio
+		local s, real = job.estimatedSeconds, REAL[jobId]
+		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: {s} s`)
+		eq(real == nil or math.abs(real.work - s) <= 7.5, true, `{jobId}: paid for its time in Studio`)
+		eq(job.pay == r5(125 * s / 60) and job.xp == r5(70 * (s + 25) / 60 * 1.1), true, `{jobId}: by the framework`)
+		eq(job.skills.PropertyMaintenance == r5(50 * s / 60) and job.skills.CustomerService == 10, true, `{jobId}: skills`)
+		-- one customer, with their own words for it
+		for id, npc in NPCs do
+			if type(npc) == "table" and npc.id == id then
+				eq(table.find(npc.jobs, jobId) ~= nil, id == want.npc, `{jobId}: only {want.npc}'s ({id})`)
+			end
+		end
+		eq(#NPCs[want.npc].needs[jobId] > 0, true, `{want.npc} says what they need`)
+		eq(MessageTexts.FAMILY[jobId] == "Paint" and MessageTexts.THANKS.Paint ~= nil, true, `{jobId}: its thank-you`)
+		-- the paving is one work area with the washes and cleanups there
+		eq(place.ground, want.ground, `{jobId}: its ground`)
+		local shared = false
+		for _, places in { Grounds.BY_JOB.SawyerCarParkCleanup, Grounds.BY_JOB.AcademyLotCleanup } do
+			shared = shared or places[1].name == place.ground
+		end
+		eq(shared, true, `{jobId}: the same work area as the litter there`)
+		-- the same rate as a fence, and the Pro Paintbrush helps by as much
+		local fence = Jobs.FencePainting.steps[1]
+		eq(#place.coats == #job.steps and #job.steps == 3, true, `{jobId}: a coat a step`)
+		for i, step in job.steps do
+			eq(step.kind == "Paint" and step.surface == "Painted" and step.from == nil, true, `{jobId} step {i}: paint`)
+			eq(step.tool, if i == 1 then "Roller" else "WhiteRoller", `{jobId} step {i}: its color`)
+			eq(step.reach == fence.reach and step.pace == fence.pace, true, `{jobId} step {i}: a fence's rate`)
+			eq(step ~= fence and step ~= job.steps[i % 3 + 1], true, `{jobId} step {i}: its own`)
+		end
+		local slots = {}
+		for slot in Items.forJob(jobId) do
+			table.insert(slots, slot)
+		end
+		eq(table.concat(slots, ","), "Paintbrush", `{jobId}: the paintbrush's slot, nothing new to buy`)
+		local pro, onFence = {}, {}
+		for _, item in Items.LIST do
+			if item.id == "ProPaintbrush" then
+				pro = Gear.tune(job, { Paintbrush = item } :: any).steps
+				onFence = Gear.tune(Jobs.FencePainting, { Paintbrush = item } :: any).steps
+			end
+		end
+		for i, tool in pro do
+			eq(tool.reach == onFence[1].reach and tool.pace == onFence[1].pace, true, `{jobId} step {i}: the Pro's gain`)
+			eq(tool.ahead, 3, `{jobId} step {i}: the roller stays where it's held`)
+		end
+		-- every mark 3 in from the closed box's edge, inside the tape, and none on another of its coat
+		local area = WorkBarriers.forJob(jobId)
+		eq(area ~= nil and #area.boxes == 1, true, `{jobId}: its spaces close while it's worked`)
+		local b = (area :: any).boxes[1]
+		local total = 0
+		for i, coat in place.coats do
+			local spots = PaintedGround.spots(coat, job.steps[i].cellSize)
+			total += #spots
+			eq(#spots >= 16, true, `{jobId} coat {i}: {#spots} marks`)
+			for k, at in spots do
+				local inside = at[1] >= b.x0 + 3 and at[1] <= b.x1 - 3 and at[2] >= b.z0 + 3 and at[2] <= b.z1 - 3
+				eq(inside, true, `{jobId} coat {i}, mark {k} ({at[1]}, {at[2]}): inside the tape`)
+				for j = 1, k - 1 do
+					local dx, dz = at[1] - spots[j][1], at[2] - spots[j][2]
+					eq(dx * dx + dz * dz > 0.5 * 0.5, true, `{jobId} coat {i}: marks {j} and {k} apart`)
+				end
+			end
+		end
+		eq(total >= 130 and total <= 170, true, `{jobId}: {total} marks`)
+		-- each symbol is on its own blue space, its head the way it's built
+		local blue, symbols = place.coats[1].areas :: any, place.coats[2].symbols :: any
+		eq(#blue == 2 and #symbols == 2, true, `{jobId}: a pair of spaces`)
+		local on = PaintedGround.spots(place.coats[2], 1)
+		for i, symbol in symbols do
+			local a = blue[i]
+			local first = (i - 1) * #PaintedGround.SYMBOL
+			local head = on[first + 1]
+			local along = (head[1] - symbol.x) * want.head[1] + (head[2] - symbol.z) * want.head[2]
+			eq(math.abs(along - 3.1) < 1e-9, true, `{jobId} symbol {i}: its head toward {symbol.up}`)
+			for k = 1, #PaintedGround.SYMBOL do
+				local at = on[first + k]
+				local inside = at[1] > a.x0 and at[1] < a.x1 and at[2] > a.z0 and at[2] < a.z1
+				eq(inside, true, `{jobId} symbol {i}, mark {k}: on its space`)
+			end
+		end
+	end
+	eq(n, 2, "two car parks")
+	-- where the map's builders put the paint
+	local sawyer = fs.readFile("tools/westbridge-build/Sawyer.luau")
+	eq(sawyer:find("for _, x0 in { -553.6, -541 } do", 1, true) ~= nil, true, "Sawyer Lumber's two spaces")
+	eq(sawyer:find("wheelchairSymbol(pk, x0 + 4.5, -808.5, V(0, 0, 1))", 1, true) ~= nil, true, "and their symbols")
+	local academy = fs.readFile("tools/westbridge-build/Academy.luau")
+	eq(academy:find("for _, s in { { -875, -866 }, { -861, -852 } } do", 1, true) ~= nil, true, "the Academy's two")
+	eq(academy:find("local z = -865.2 + k * 1.1", 1, true) ~= nil, true, "and the strip between them")
+	-- the roller: both fists on its pole on every body, its sleeve just where the paint goes, and a
+	-- stroke along the ground never past an arm
+	local V = BroomPose.v
+	local ahead, stroke = Jobs.SawyerParkingPainting.steps[1].ahead, ToolMotion.TOOLS.Roller.size
+	for _, body in { 0.75, 1, 4 / 3 } do
+		local function arm(x: number): any
+			return { shoulder = V(x * body, 1.25 * body, 0), length = 1.67 * body, palm = V(0, -0.15 * body, 0) }
+		end
+		local right, left = arm(1), arm(-1)
+		local pose = BroomPose.solve(right, left, -3 * body + 0.03, -0.7 * body, ahead, body)
+		eq(pose.fits, true, `a body {body}: both hands on the pole`)
+		eq(math.abs(pose.foot.z + ahead) < 1e-6 and math.abs(pose.foot.x) <= 0.3, true, `a body {body}: the sleeve on the paint`)
+		for _, k in { -stroke, stroke } do
+			for _, pair in { { pose.right, right }, { pose.left, left } } do
+				local at = BroomPose.add(pair[1].at, V(0, 0, k))
+				local reach = BroomPose.len(BroomPose.sub(at, pair[2].shoulder)) / pair[2].length
+				eq(reach <= 1.1, true, `a body {body}: a stroke in reach ({reach})`)
+			end
+		end
+	end
+	-- the worn patches show from the start, and the fence is painted as before
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find("return makeDust(w, index, Images.DriveGrime, 1.3, WORN)", 1, true) ~= nil, true, "worn patches")
+	eq(wc:find("paintBoard(w, index, false, 0)", 1, true) ~= nil, true, "a fence's boards")
+end)
+
 test("Level 13's 32 new jobs: off, priced by the framework, each in place of its older jobs", function()
 	local function r5(x: number): number
 		return math.floor(x / 5 + 0.5) * 5
@@ -19017,8 +19254,11 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		if STEP_PLACE[jobId] then
 			continue -- (Level 13) only a step's place: its own test
 		end
-		n += 1
 		local job = Jobs[jobId]
+		if job.steps[1].surface == "Painted" then
+			continue -- (Level 13) the painted parking spaces: their own test
+		end
+		n += 1
 		eq(job.unlockLevel == 11 and job.pending == nil, true, `{jobId}: Level 11, measured and offered`)
 		local s = job.estimatedSeconds
 		eq(s, MEASURED[jobId], `{jobId}: its measured time`)

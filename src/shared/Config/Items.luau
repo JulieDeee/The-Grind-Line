@@ -315,6 +315,12 @@ local BROOM_JOBS = {
 	"PremierInside",
 	"AcademyInside",
 }
+-- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
+local PAINT_JOBS = {
+	"FencePainting",
+	"SawyerParkingPainting",
+	"AcademyParkingPainting",
+}
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
 	"GroundsCleanup",
@@ -404,7 +410,7 @@ local LIST: { ItemDef } = {
 	standard("WindowTools", "Standard Squeegee", WINDOW_JOBS, "SqueegeeStd", { "SqueegeeStd", "WasherStd" }),
 	standard("Blower", "Standard Leaf Blower", BLOWER_JOBS, "BlowerStd"),
 	standard("Vacuum", "Standard Vacuum", { "HouseCleaning", "HomeCleaning" }, "VacuumStd"),
-	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrushStd"),
+	standard("Paintbrush", "Standard Paintbrush", PAINT_JOBS, "PaintBrushStd"),
 	standard(
 		"PressureWasher",
 		"Standard Pressure Washer",
@@ -641,7 +647,7 @@ local LIST: { ItemDef } = {
 		slot = "Paintbrush",
 		price = 450,
 		requires = { level = 8 },
-		jobs = { "FencePainting" },
+		jobs = PAINT_JOBS,
 		benefits = {
 			summary = "A wider stroke that lays paint faster.",
 			steps = { Paint = { reach = 1.8, pace = 3.4 } },

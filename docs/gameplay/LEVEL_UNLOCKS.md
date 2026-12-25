@@ -32,19 +32,27 @@ achievement chime. The old banner is replaced by the new card (one level-up noti
   from a tier built in Maplewood. Free Standard tools aren't announced. The Cruiser Bicycle is
   announced from 6.3 (level 5, with its price, benefit and whether you can afford it); its Open
   button goes straight to the bike's page in Shopping.
-- **Opportunities:** job types some customer offers, bigger group dog walks (3 dogs at level 5, 4
-  at level 6), and community events (the Running Club at level 3).
+- **Clubs and events:** the running clubs and the Evening Social.
+- **Jobs are never on the card** (Julie, 2026-12-25: "on the level card we do not need to list the
+  new jobs"). New job types, bigger delivery routes and bigger dog walks stay in the list with
+  `card = false`, so a save still records them and no one hears of an old job later.
+- **Wallpapers, icon packs and ringtones** belong on the card too, once one has an unlock level.
+  None has today. The first one that gets a level needs three things together: its source in
+  `Util/Unlocks.build`, Shopping holding it back, and the purchase check on the server.
 - A future config (careers, businesses, properties, districts) adds one small source to
   `Util/Unlocks.build`. Its entries then get the card, the badges and the saving with no other
   change. Vehicles already work: any item in the Vehicle category is listed as a vehicle.
 
 **The card** (`UnlockController`):
-- "LEVEL UP! Level N", then sections: New apps, Vehicles, Equipment, New opportunities.
+- "LEVEL UP! Level N", then sections: New apps, Vehicles, Equipment, For your home, At Threads,
+  Clubs and events. Content that comes later is headed "NEW FOR YOU".
 - Equipment and vehicles show the price, a short benefit, and **"You can afford it"** (green) or
   **"$X more to go"** (gold). It updates if your cash changes while it's up.
 - Each line has an **Open** button that goes straight to its phone app (Shopping, Inventory,
-  Community, Grind Line).
-- A level that opens nothing still gets a card, saying so, with what the next level opens.
+  Community).
+- It ends with the next thing a card would list ("Next: Level 6 opens Pro Leaf Blower."), or "Keep
+  working to grow your name."
+- A level with nothing to list (Level 12 today) gets a short card: "Well done!" and that line.
 - Skipping levels gives one card for all of them.
 - It stays until you tap Continue or Open.
 
@@ -58,13 +66,14 @@ achievement chime. The old banner is replaced by the new card (one level-up noti
 - Players who were already levelled before this was built get no flood of old news: their
   first check credits what's already open, quietly.
 - Content that reaches the game later (the Garage screen, the bike going on sale) is announced
-  the same way to players already past its level, as "New in Maplewood". Since 6.3, a player
+  the same way to players already past its level, as "New for you". New jobs alone give no card.
+  Since 6.3, a player
   already at level 5 or higher gets the Garage and the Cruiser Bicycle once that way (Lune test
   "unlocks: the Garage and the bike open at level 5, and come once to players already past it").
 
 **The badges:** each app with new things gets a red count. It goes when you open the app, from
 the card or the home screen. Saved, so it's still there after rejoining. **Grind Line's badge is
-kept for missed calls:** new job types are on the card (with Open to Grind Line) but add no badge
+kept for missed calls:** new job types add no badge
 (your correction, 2026-12-12).
 
 ## Tested

@@ -9,8 +9,9 @@
 --   * apps (Config/Apps): an app whose screen is built (`available ~= false`);
 --   * equipment and vehicles (Config/Items): on sale (`available`), with a price, gated by level
 --     only, and from a tier that's built in Maplewood;
---   * opportunities: jobs some customer offers (Config/Jobs + Config/NPCs), bigger group dog walks
---     (a job's `pack` sizes), and community events (Config/Events).
+--   * opportunities: community events (Config/Events), and jobs some customer offers (Config/Jobs +
+--     Config/NPCs) with their bigger routes and walks. Jobs are never on the card (Julie, 2026-12-25:
+--     "we do not need to list the new jobs"): they're kept here so saves know them (`card = false`).
 -- A future config (careers, businesses, properties, districts) adds one source below: its entries
 -- then get the same card, badges and "only once" saving with no other change.
 
@@ -25,9 +26,9 @@ export type Entry = {
 	icon: string?, -- an emoji for the card
 	level: number, -- the player level that unlocks it
 	app: string, -- the phone app where it's seen (its Open button goes there)
-	-- false: on the card only, no badge on its app (new job types: Grind Line's badge is kept for
-	-- missed calls)
+	-- false: no badge on its app (new job types: Grind Line's badge is kept for missed calls)
 	badge: boolean?,
+	card: boolean?, -- false: saved as known, but never on the card nor in "Next: ..." (jobs)
 	available: boolean, -- false: in the configs but not in the game yet (never announced)
 	price: number?, -- equipment and vehicles
 	currency: string?, -- "Cash" (default) or "Robux"
@@ -131,15 +132,12 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 			key = `Job:{id}`,
 			kind = "Opportunity",
 			name = job.displayName,
-			icon = "📞",
 			level = job.unlockLevel,
 			app = Unlocks.JOB_APP,
 			badge = false,
-			-- (Level 12, 2026-12-24) a job still being timed (`pending`) isn't announced
+			card = false,
+			-- (Level 12, 2026-12-24) a job still being timed (`pending`) isn't known yet
 			available = not job.pending and (npcs == nil or offered[id] == true),
-			detail = if job.routeSizes
-				then `New calls: {job.routeSizes[1].packages} packages for about ${job.pay}`
-				else `New calls: about ${job.pay} a job`,
 		})
 		-- (Milestone 7A) bigger delivery routes at later levels
 		for _, size in job.routeSizes or {} do
@@ -148,12 +146,11 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 					key = `JobRoute:{id}:{size.level}`,
 					kind = "Opportunity",
 					name = `{job.displayName}: {size.packages} packages`,
-					icon = "📦",
 					level = size.level,
 					app = Unlocks.JOB_APP,
 					badge = false,
+					card = false,
 					available = npcs == nil or offered[id] == true,
-					detail = `Bigger routes: about ${size.pay} a route`,
 				})
 			end
 		end
@@ -164,12 +161,11 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 					key = `JobPack:{id}:{size.level}`,
 					kind = "Opportunity",
 					name = `{job.displayName}: {size.dogs} dogs`,
-					icon = "🐕",
 					level = size.level,
 					app = Unlocks.JOB_APP,
 					badge = false,
+					card = false,
 					available = npcs == nil or offered[id] == true,
-					detail = `Bigger walks: about ${size.pay} a walk`,
 				})
 			end
 		end
@@ -287,10 +283,21 @@ function Unlocks.fresh(entries: { Entry }, level: number, known: { [string]: any
 	return out
 end
 
--- The next level that opens something in the game, and its first entry (for "Next: ...").
+-- What the card lists: everything but jobs.
+function Unlocks.onCard(entries: { Entry }): { Entry }
+	local out = {}
+	for _, e in entries do
+		if e.card ~= false then
+			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+-- The next level that opens something the card would list, and its first entry (for "Next: ...").
 function Unlocks.nextAfter(entries: { Entry }, level: number): (number?, Entry?)
 	for _, e in entries do
-		if e.available and e.level > level then
+		if e.available and e.card ~= false and e.level > level then
 			return e.level, e
 		end
 	end

@@ -1,9 +1,10 @@
 --!strict
 -- Level unlocks on this player's screen (the server's UnlockService decides what and when):
---   * the level-up card: the new level and everything it opens, by kind (apps, vehicles,
---     equipment, opportunities). Equipment and vehicles show their price, a short benefit, and
---     whether the player can afford them now. Each line's Open button goes straight to its phone
---     app. With nothing new, it says what the next level opens.
+--   * the level-up card: the new level and what it opens, by kind (apps, vehicles, equipment,
+--     furniture, clothing, clubs and events). Never jobs (Julie, 2026-12-25). Equipment and
+--     vehicles show their price, a short benefit, and whether the player can afford them now. Each
+--     line's Open button goes straight to its phone app. It ends with what the next level opens;
+--     with nothing to list, it's a short card.
 --   * it never comes during a job or an event (the server holds it), and it waits for the job's or
 --     the run's reward card to go first;
 --   * the phone's badges for apps with new things (PhoneController), cleared when the app is
@@ -46,7 +47,7 @@ local SECTIONS: { { kind: string, title: string } } = {
 	{ kind = "Equipment", title = "EQUIPMENT" },
 	{ kind = "Home", title = "FOR YOUR HOME" },
 	{ kind = "Clothing", title = "AT THREADS" },
-	{ kind = "Opportunity", title = "NEW OPPORTUNITIES" },
+	{ kind = "Opportunity", title = "CLUBS AND EVENTS" },
 }
 
 type Card = {
@@ -71,6 +72,35 @@ local function screenSize(): Vector2
 	end
 	local camera = Workspace.CurrentCamera
 	return if camera then camera.ViewportSize else Vector2.new(1280, 720)
+end
+
+-- A card is as tall as its list, up to most of the screen. (2026-12-25) The card opens small and
+-- grows, and a layout measures what is on screen: the growing is taken out here, and the list is
+-- measured once more at full size, where its lines wrap as they will be read. A card drawn again
+-- while it is up (the screen turns, the cash changes) follows its list as the lines wrap.
+local refit: (() -> ())? = nil
+local function fitList(
+	scroll: ScrollingFrame,
+	layout: UIListLayout,
+	width: number,
+	around: number,
+	least: number,
+	maxHeight: number
+)
+	local scale = panel:FindFirstChildOfClass("UIScale") :: UIScale
+	local function fit()
+		local listHeight = math.ceil(layout.AbsoluteContentSize.Y / scale.Scale) + 16
+		local h = math.clamp(listHeight, least, math.max(least, maxHeight - around))
+		scroll.Size = UDim2.new(1, 0, 0, h)
+		panel.Size = UDim2.fromOffset(width, around + h)
+	end
+	refit = fit
+	task.defer(fit)
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		if scale.Scale == 1 then
+			fit()
+		end
+	end)
 end
 local current: Card? = nil
 local waitUntil = 0 -- os.clock(): a reward card is up until then
@@ -735,13 +765,7 @@ local function renderMilestone(card: Card)
 		close(nil)
 	end)
 
-	task.defer(function()
-		local listHeight = layout.AbsoluteContentSize.Y + 16
-		local available = maxHeight - headerHeight - footerHeight
-		local h = math.clamp(listHeight, 60, math.max(60, available))
-		scroll.Size = UDim2.new(1, 0, 0, h)
-		panel.Size = UDim2.fromOffset(width, headerHeight + h + footerHeight)
-	end)
+	fitList(scroll, layout, width, headerHeight + footerHeight, 60, maxHeight)
 end
 
 local function render(card: Card)
@@ -783,7 +807,7 @@ local function render(card: Card)
 	text({
 		Position = UDim2.fromOffset(0, 10),
 		Size = UDim2.new(1, 0, 0, 20),
-		Text = if leveled then "LEVEL UP!" else "NEW IN MAPLEWOOD",
+		Text = if leveled then "LEVEL UP!" else "NEW FOR YOU",
 		Font = F.Heavy,
 		TextSize = 16,
 		TextColor3 = C.Navy,
@@ -855,21 +879,33 @@ local function render(card: Card)
 			row(scroll, order, e, inner)
 		end
 	end
-	if #card.entries == 0 or card.nextLevel then
+	local empty = #card.entries == 0
+	if empty then
 		order += 1
-		local nextText = if card.nextLevel and card.nextName
-			then `Next: Level {card.nextLevel} opens {card.nextName}.`
-			else "Keep working to grow your name in Maplewood."
 		text({
+			Name = "WellDone",
 			LayoutOrder = order,
-			Size = UDim2.fromScale(1, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			Text = if #card.entries == 0 then `Nothing new opens at this level. {nextText}` else nextText,
-			TextSize = 14,
-			TextColor3 = C.Muted,
+			Size = UDim2.new(1, 0, 0, 28),
+			Text = "Well done!",
+			Font = F.Heavy,
+			TextSize = 20,
+			TextXAlignment = Enum.TextXAlignment.Center,
 			Parent = scroll,
 		})
 	end
+	text({
+		Name = "Next",
+		LayoutOrder = order + 1,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = if card.nextLevel and card.nextName
+			then `Next: Level {card.nextLevel} opens {card.nextName}.`
+			else "Keep working to grow your name.",
+		TextSize = if empty then 16 else 14,
+		TextColor3 = if empty then C.OffWhite else C.Muted,
+		TextXAlignment = if empty then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
+		Parent = scroll,
+	})
 
 	-- the footer
 	local footer = make("Frame", {
@@ -896,14 +932,7 @@ local function render(card: Card)
 		close(nil)
 	end)
 
-	-- fit the list to its content, up to most of the screen
-	task.defer(function()
-		local listHeight = layout.AbsoluteContentSize.Y + 16
-		local available = maxHeight - 76 - footerHeight
-		local h = math.clamp(listHeight, 40, math.max(40, available))
-		scroll.Size = UDim2.new(1, 0, 0, h)
-		panel.Size = UDim2.fromOffset(width, 76 + h + footerHeight)
-	end)
+	fitList(scroll, layout, width, 76 + footerHeight, 40, maxHeight)
 end
 
 local function show(card: Card)
@@ -920,9 +949,17 @@ local function show(card: Card)
 	gui.Enabled = true
 	local scale = panel:FindFirstChildOfClass("UIScale") :: UIScale
 	scale.Scale = 0.6
-	TweenService
-		:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-		:Play()
+	local grow = TweenService:Create(
+		scale,
+		TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{ Scale = 1 }
+	)
+	grow.Completed:Once(function()
+		if current and refit then
+			refit()
+		end
+	end)
+	grow:Play()
 	if chime then
 		SoundService:PlayLocalSound(chime)
 	end

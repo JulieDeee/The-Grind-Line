@@ -78,6 +78,7 @@ local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Props = require(ReplicatedStorage.Shared.Config.Props).Props
+local PaintedGround = require(ReplicatedStorage.Shared.Config.PaintedGround)
 local Windows = require(ReplicatedStorage.Shared.Config.Windows)
 local WorkSites = require(ReplicatedStorage.Shared.Config.WorkSites)
 local WorkBarriers = require(ReplicatedStorage.Shared.Config.WorkBarriers)
@@ -134,6 +135,7 @@ type Site = {
 	-- itself, and the guide leads to the building's way in first (a "WorkEntrance", entranceFor)
 	indoor: boolean?,
 	fence: Instance?, -- fence painting: the lot's picket fence
+	paint: PaintedGround.Place?, -- (Level 13) paint on the ground: its coats, one a step
 	-- A work area inside a customer's place (a shop floor): the property the people there keep clear
 	-- of while it's worked, as if the job were at their property.
 	around: string?,
@@ -1025,6 +1027,45 @@ local function addFenceSites()
 			fence = fence,
 		}
 		siteByAddress[`{address}|FencePainting`] = id
+	end
+end
+
+-- (Level 13) Paint on the ground (Config/PaintedGround): a site is its first coat's areas, as invisible
+-- markers, on the same work area as the washes and cleanups of that paving.
+local function addPaintedSites(markers: Folder)
+	for _, entry in customersFor("FencePainting") do
+		local npc, jobId = entry.npc, entry.jobId
+		local place = PaintedGround.BY_JOB[jobId]
+		local key = `{npc.address}|{jobId}`
+		if not place or siteByAddress[key] then
+			continue
+		end
+		local parts: { BasePart } = {}
+		for i, area in place.coats[1].areas or {} do
+			local marker = Instance.new("Part")
+			marker.Name = `Paint {npc.address} {i}`
+			marker.Anchored = true
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.CanTouch = false
+			marker.Transparency = 1
+			marker.Size = Vector3.new(area.x1 - area.x0, 0.2, area.z1 - area.z0)
+			marker.Position = Vector3.new((area.x0 + area.x1) / 2, place.y - 0.1, (area.z0 + area.z1) / 2)
+			marker.Parent = markers
+			table.insert(parts, marker)
+		end
+		local id = `{npc.address}:{jobId}`
+		sites[id] = {
+			id = id,
+			jobType = jobId,
+			address = npc.address,
+			property = place.ground,
+			around = npc.address,
+			parts = parts,
+			target = Vector3.zero,
+			paint = place,
+		}
+		siteByAddress[key] = id
 	end
 end
 
@@ -2054,6 +2095,7 @@ local function scanSites()
 	addFloorSites(markers)
 	addGroundsSites(markers)
 	addFenceSites()
+	addPaintedSites(markers)
 	addWashSites(markers)
 	addWorkSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
@@ -2794,6 +2836,55 @@ local function layoutYardSpots(site: Site, step: Jobs.Step): { Vector3 }
 	return spots
 end
 
+-- (Level 13) Paint on the ground: step `s`'s coat (Config/PaintedGround), each spot at the paint's own
+-- height, and none where something stands on it (a parked vehicle, a post).
+local function layoutPaintSpots(site: Site, step: Jobs.Step, s: number): { Vector3 }
+	local place = site.paint
+	local coat = place and place.coats[s]
+	local spots = {}
+	if not place or not coat then
+		return spots
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local solids: { Solid } = {}
+	for _, solid in solidsHidden() do
+		if (solid.at - site.target).Magnitude <= 40 + solid.radius then
+			table.insert(solids, solid)
+		end
+	end
+	local size = Vector3.new(0.6, SPOT_HEADROOM - 0.6, 0.6)
+	for _, at in PaintedGround.spots(coat, step.cellSize) do
+		local spot = Vector3.new(at[1], place.y + coat.top, at[2])
+		local blocked = underHidden(spot, solids)
+		if not blocked then
+			for _, hit in
+				Workspace:GetPartBoundsInBox(
+					CFrame.new(spot + Vector3.new(0, 0.3 + size.Y / 2, 0)),
+					size,
+					params
+				)
+			do
+				if hit.CanCollide then
+					blocked = true
+					break
+				end
+			end
+		end
+		if not blocked then
+			table.insert(spots, spot)
+		end
+	end
+	return spots
+end
+
 -- House cleaning: spots of dust on the tops of the unit's dusty furniture (placeholders marked
 -- "Dusty" with the height of the top; PropService put the furniture in them). Nothing where
 -- something stands on the top (the TV on its stand).
@@ -3220,6 +3311,9 @@ local function startWork(job: Job, site: Site)
 			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Fixture" then
 			positions, faces = layoutFixtureSpots(at, step)
+		elseif step.surface == "Painted" then
+			positions = layoutPaintSpots(at, step, s)
+			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Yard" or step.surface == "Room" or step.surface == "Paving" then
 			-- on the ground (a room: on the floor), not under what stands there
 			positions = layoutYardSpots(at, step)
