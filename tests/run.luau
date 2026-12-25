@@ -22864,6 +22864,11 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	chosen = CameraZones.chosen(chosen, 9, true)
 	eq(chosen, 9, "zoomed in by hand")
 	eq(CameraZones.chosen(chosen, 4, false), 9, "and a wall again")
+	-- the camera swinging past its place for a moment is nobody's choice; a distance that lasts is
+	local recent = {}
+	for i, look in { { 12.5, 0 }, { 12.9, 0 }, { 12.5, 12.5 }, { 12.5, 12.5 }, { 60, 12.5 }, { 20, 12.5 }, { 20, 20 } } do
+		eq(CameraZones.steady(recent, look[1]), look[2], `look {i}: {look[1]}`)
+	end
 	-- the way in and back: smooth, and there within half a second to a second at any frame rate
 	for _, fps in { 20, 60 } do
 		for _, way in { { 20, 5 }, { 5, 20 }, { 128, 5 } } do

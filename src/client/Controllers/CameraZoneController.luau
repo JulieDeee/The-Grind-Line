@@ -25,9 +25,10 @@ local SETTLE = 0.6 -- seconds the camera takes to get where the player's zoom se
 local player = Players.LocalPlayer
 
 local current: BasePart? = nil -- the zone the player is in
-local chosen = 0 -- the distance the player has chosen (0: not known yet)
+local chosen = 12.5 -- the distance the player has chosen (Roblox's own, to begin with)
 local settled: number? = nil -- when the camera will be where the player's own zooming in sends it
 local moving: RBXScriptConnection? = nil
+local recent: { number } = {} -- the last few distances seen (Util/CameraZones steady)
 
 local function stopMoving()
 	if moving then
@@ -53,6 +54,7 @@ end
 -- once it has settled, that's their distance.
 local function zoomedIn()
 	settled = os.clock() + SETTLE
+	table.clear(recent)
 end
 
 local function limitOf(zone: BasePart): number
@@ -130,8 +132,10 @@ local function check()
 		zoomedIn()
 		return
 	end
-	if settled == nil then
-		chosen = CameraZones.chosen(chosen, seen(camera), false)
+	if moving then
+		table.clear(recent) -- (on its way in or out: this script's doing)
+	elseif settled == nil then
+		chosen = CameraZones.chosen(chosen, CameraZones.steady(recent, seen(camera)), false)
 	elseif os.clock() >= settled then
 		settled = nil
 		chosen = CameraZones.chosen(chosen, seen(camera), true)

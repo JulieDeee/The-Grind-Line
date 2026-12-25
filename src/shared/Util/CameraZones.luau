@@ -11,6 +11,8 @@ CameraZones.TAG = "CameraZone"
 CameraZones.MAX_ZOOM = 5 -- studs, where a zone doesn't say
 CameraZones.OUTSET = 1 -- studs past its edge before a zone lets go, so its edge never flickers
 
+local STEADY = 3 -- looks in a row that a distance has to last to count
+
 local EASE = 0.12 -- seconds: how quickly the distance closes in on where it's going
 local DONE = 0.05 -- studs: near enough
 
@@ -29,6 +31,16 @@ end
 -- camera has settled).
 function CameraZones.chosen(before: number, seen: number, fresh: boolean): number
 	return if fresh then seen else math.max(before, seen)
+end
+
+-- The distance that has lasted the last few looks (`recent`, which this look joins): the camera swings
+-- a little past where it's going and back, and that is nobody's choice. 0 until there are enough.
+function CameraZones.steady(recent: { number }, seen: number): number
+	table.insert(recent, seen)
+	if #recent > STEADY then
+		table.remove(recent, 1)
+	end
+	return if #recent < STEADY then 0 else math.min(table.unpack(recent))
 end
 
 -- One step of the way from one distance to another, and whether it's there.
