@@ -18752,6 +18752,66 @@ test("Closed work areas: every job's boxes sound, and its area opens on every en
 	eq(string.find(zone, "stand(c, (ground(p))", 1, true) ~= nil, true, "the cones on it")
 end)
 
+test("Level 13's closed areas: off the roads, clear of every stop and each other", function()
+	local ROADS = {
+		{ x0 = -412, x1 = -388, z0 = -878, z1 = -456 }, -- the Service Road
+		{ x0 = -594, x1 = -572, z0 = -900, z1 = -400 }, -- the Loop, west
+	}
+	local function meet(a, b): boolean
+		return a.x0 < b.x1 and b.x0 < a.x1 and a.z0 < b.z1 and b.z0 < a.z1
+	end
+	local all: { { name: string, box: any } } = {}
+	for name, area in WorkBarriers.LEVEL_13 do
+		eq(WorkBarriers.BY_JOB[name], nil, `{name}: not a job's yet`)
+		for _, b in area.boxes do
+			eq(WorkArea.boxOk(b), true, `{name}: a sound box`)
+			eq(b.y, 0.2, `{name}: the road's height`)
+			for _, road in ROADS do
+				eq(meet(b, road), false, `{name}: off the road`)
+			end
+			table.insert(all, { name = name, box = b })
+		end
+		-- its sign, tape and dots stand inside it
+		local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, area.sign) :: any
+		eq(WorkArea.contains(area.boxes, sign.at.x, 0.2, sign.at.z, 0), true, `{name}: its sign inside`)
+	end
+	eq(#all, 5, "Harvest's whole apron, the three new ones and the van court")
+	for i, a in all do
+		for j = i + 1, #all do
+			eq(meet(a.box, all[j].box), false, `{a.name} and {all[j].name} apart`)
+		end
+	end
+	-- Harvest's is exactly today's two halves
+	local n, s = WorkBarriers.BY_JOB.HarvestApronWashNorth.boxes[1], WorkBarriers.BY_JOB.HarvestApronWashSouth.boxes[1]
+	local whole = WorkBarriers.LEVEL_13.HarvestApron.boxes[1]
+	eq(
+		`{whole.x0} {whole.x1} {whole.z0} {whole.z1}`,
+		`{n.x0} {n.x1} {n.z0} {s.z1}`,
+		"the two halves together"
+	)
+	-- every counter and drop-off, wherever it's written in the two configs, is 2 clear of them
+	local stops = 0
+	local function walk(t: any, seen: { [any]: boolean })
+		if type(t) ~= "table" or seen[t] then
+			return
+		end
+		seen[t] = true
+		local at = t.at
+		if type(at) == "table" and type(at[1]) == "number" and type(at[3]) == "number" then
+			stops += 1
+			for _, a in all do
+				eq(WorkArea.contains({ a.box }, at[1], 0.8, at[3], 2), false, `{a.name}: clear of a stop at {at[1]}, {at[3]}`)
+			end
+		end
+		for _, v in t do
+			walk(v, seen)
+		end
+	end
+	walk(Deliveries, {})
+	walk(Groceries, {})
+	eq(stops >= 20, true, `the stops were found ({stops})`)
+end)
+
 -- The Achievements tab, a medal's page and a player's card (Julie approved the look, 2026-12-22) --
 do
 	local MedalView = require("../src/shared/Util/MedalView")

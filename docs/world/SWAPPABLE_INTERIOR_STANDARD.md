@@ -1259,10 +1259,17 @@ as Residential drew it.
   - The rug goes at lx 7.0–19.0 × lz 5.1–16.1.
   - The lights stand.
 - **WC** (lz 17.9–22.1, to its end wall at lx 14.1): the toilet takes its full 3.4, against the
-  back wall, lx 10.7–14.1 × lz 20.1–22.1. The cloakroom basin is in the front corner, lx 12.9–14.1 ×
-  lz 17.9–18.9. That leaves 2.2 to walk to the basin, and both stay clear of the door's area, which
-  runs to lx 10.6. (Moved 2026-12-24: QA's furnished walk found the toilet at lz 19.3–21.3 left 1.4
-  to the front wall, too narrow for the widest body, 1.9 across, to reach the basin.)
+  back wall, lx 10.7–14.1 × lz 20.1–22.1. The cloakroom basin is on the front wall, lx 11.8–13.0 ×
+  lz 17.9–18.9, the same size and way round. That leaves 2.2 to walk to the basin, and both stay
+  clear of the door's area, which runs to lx 10.6 (the basin by 1.2).
+  - **Moved 2026-12-24:** QA's furnished walk found the toilet at lz 19.3–21.3 left 1.4 to the front
+    wall, too narrow for the widest body (1.9 across) to reach the basin.
+  - **Moved 2026-12-25 (Residential's proposal, from QA section 19.1):** the basin came 1.1 toward
+    the door from lx 12.9–14.1. Flight B's underside comes down toward the end wall, so the largest
+    body stops with its front at lx 11.4–11.7, 1.2 to 1.5 short of the old basin. It now stands 0.1
+    to 0.4 from the basin, where the headroom is greater.
+  - **The cost:** the corner behind the basin, lx 13.0–14.1, is empty floor nobody reaches.
+  - **Still to do:** QA walks the stand-in box (11.8, 17.9, 13.0, 18.9) on its next Studio turn.
 - **Kitchen:** stands as drawn, with 4.5 between the run and the table.
 - **Master bedroom:**
   - The bed, bedside tables, wardrobes and chest stand as drawn.
