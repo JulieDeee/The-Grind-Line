@@ -736,7 +736,9 @@ toilets i had to quit. i kept getting stuck in ceiling. the junction glass job i
 the windows around the left side too to increase the time and pay."
 - **Confirmed:** Vacuum Bays Wash goes to $190 and 150 XP. Junction's Office Windows gets every window, more time and more pay.
 - **Found:** the restrooms' stall doors swung inward and shut by themselves after 12 seconds, onto the player, and the stalls could
-  be climbed onto. Fixed in the builder (4f331a1), nothing taken out. Junction's glass round the corner was left out because it
+  be climbed onto. **Julie then: "can we remove the doors on the stalls and the doors going into the bathrom should swing out" and
+  "lets make it just one stall each"**: each restroom has one wide open stall, no stall doors, and its own door swings out into the
+  store (ab70d73). The job has two toilets fewer, so it's timed and priced again. Junction's glass round the corner was left out because it
   stands in the courier lane; it gets a closed area.
 - **Before Level 13 opens:** both fixes go in after QA's round, and QA tests those jobs again.
 

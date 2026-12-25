@@ -217,11 +217,10 @@ Floors.BY_JOB = {
 		},
 	},
 	-- (Level 12) Truck Stop Cleaning's first two steps, worked here (Config/Jobs `from`): both
-	-- restrooms, two stalls and a sink each (tools/westbridge-build/TravelCenter.luau, washrooms).
-	-- The stalls' partitions, the toilets and the sinks keep paper off their own places; kept out:
-	-- (2026-12-25, Julie: "it was so tight getting in there") each stall as far out as the toilet's
-	-- front, so no paper lies beside or behind one, and the doors' swing by the store's back wall with
-	-- the strip behind each open door.
+	-- restrooms, one wide open stall and a sink each, their doors swinging out into the store
+	-- (tools/westbridge-build/TravelCenter.luau, restroom). The stall's partition, the toilet and the
+	-- sink keep paper off their own places; kept out (2026-12-25, Julie: "it was so tight getting in
+	-- there"): the floor beside and behind each toilet, out to its front.
 	TruckStopRestrooms = {
 		y = 0.8,
 		rooms = true,
@@ -231,11 +230,8 @@ Floors.BY_JOB = {
 			{ x0 = 545.4, x1 = 553.6, z0 = -639.6, z1 = -629.6 }, -- the women's
 		},
 		keepOut = {
-			{ x0 = 536, x1 = 554, z0 = -639.9, z1 = -636.8 }, -- beside and behind the toilets
-			{ x0 = 537.3, x1 = 541.2, z0 = -631.2, z1 = -629 }, -- the men's door
-			{ x0 = 536, x1 = 537.7, z0 = -632.8, z1 = -629 }, -- behind it, open
-			{ x0 = 549.8, x1 = 553.7, z0 = -631.2, z1 = -629 }, -- the women's
-			{ x0 = 547.8, x1 = 550.3, z0 = -632.8, z1 = -629 }, -- behind it, open
+			{ x0 = 536, x1 = 539.2, z0 = -639.9, z1 = -636.8 }, -- round the men's toilet
+			{ x0 = 550.8, x1 = 554, z0 = -639.9, z1 = -636.8 }, -- round the women's
 		},
 		fixtures = {
 			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Washrooms" },

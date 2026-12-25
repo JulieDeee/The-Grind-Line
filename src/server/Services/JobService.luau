@@ -3559,7 +3559,7 @@ local function farDirt(player: Player, job: Job): number?
 end
 
 -- (2026-12-25, Julie: "it was so tight getting in there") The doors of the rooms a job is worked in
--- (Config/Floors `rooms`: the truck stop's restrooms, the stalls' doors too) stand open from when the
+-- (Config/Floors `rooms`: the truck stop's restrooms) stand open from when the
 -- player comes near until that work is done and they've left the room.
 local ROOMS_NEAR = 30
 local function holdDoors(player: Player, job: Job)

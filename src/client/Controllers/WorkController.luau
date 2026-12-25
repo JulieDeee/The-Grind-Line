@@ -526,7 +526,7 @@ local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
 end
 
 -- (2026-12-25) The sponge reaches a whole toilet from its stall's doorway: only what the player has a
--- clear way to, never through a partition into the next stall. Another toilet or sink isn't in the way.
+-- clear way to, never through a partition or a wall. Another toilet or sink isn't in the way.
 local function inSight(w: Work, from: Vector3, spot: Vector3, names: { [string]: any }): boolean
 	local ignore: { Instance } = { w.folder }
 	for _, other in Players:GetPlayers() do

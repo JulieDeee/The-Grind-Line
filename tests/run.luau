@@ -1825,14 +1825,15 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		eq(place.maxSpots >= Windows.MAX_SPOTS, true, `{jobId}: the whole building's glass at once`)
 	end
 	-- (Julie, 2026-12-25) Junction's glass on both sides of the corner; where the east side is stood at,
-	-- pickup stand C is closed to vehicles, with the lane beside it (x -216.5 to -207) open
+	-- Transportation & Logistics' strip is closed to vehicles (its own test)
 	for _, at in { { -240, -797 }, { -284.8, -797 }, { -223.5, -818.5 }, { -223.5, -801.5 } } do
 		eq(Windows.keptOut(Windows.BY_JOB.JunctionOfficeWindows, at[1], at[2]), false, `stood at {at[1]}, {at[2]}: in`)
 	end
-	local stand = WorkBarriers.BY_JOB.JunctionOfficeWindows.boxes
-	eq(#stand, 1, "one box")
-	eq(stand[1].x0 == -226 and stand[1].x1 == -216.5, true, "from the glass to the stand's edge, never the lane")
-	eq(stand[1].z0 == -822 and stand[1].z1 == -800, true, "the glass's own length, never the forecourt")
+	for _, z in { -821, -811, -801 } do
+		for _, x in { -223.5, -221 } do -- 2.5 to 5 out from the glass
+			eq(WorkArea.contains(WorkBarriers.BY_JOB.JunctionOfficeWindows.boxes, x, 0.2, z, 0), true, `{x}, {z}: closed`)
+		end
+	end
 	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in
 	-- the bed (2.5 to 5 studs from the glass at z -470.5) or either side of its middle (x -105.5)
 	local townHall = Windows.BY_JOB.TownHallWindows
@@ -2550,28 +2551,33 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	-- each room is its own: the middle of one, a sink on its wall, and nowhere near either
 	eq(Floors.roomAt(rooms.areas, 540, -632), 1)
 	eq(Floors.roomAt(rooms.areas, 543.4, -629.3), 1, "the men's sink")
-	eq(Floors.roomAt(rooms.areas, 546.7, -639.7), 2, "a women's toilet")
+	eq(Floors.roomAt(rooms.areas, 552.4, -639.7), 2, "the women's toilet")
 	eq(Floors.roomAt(rooms.areas, 540, -620), nil, "the store")
 	eq(Floors.roomAt(rooms.areas, 540, -642), nil, "the corridor behind")
+	-- (Julie, later the same day: "lets make it just one stall each", the doors "should swing out")
 	-- the paper: none beside or behind a toilet (2.4 deep from 0.3 off the back wall), some in front
-	-- of each and in each room
-	local toilets = { 536.125 + 1.475, 536.125 + 7.0875, 553.875 - 1.475, 553.875 - 7.0875 }
+	-- of each, and on the open floor beside each stall
+	local builder = fs.readFile("tools/westbridge-build/TravelCenter.luau")
+	eq(builder:find('"StallDoor"', 1, true), nil, "no stall doors")
+	eq(select(2, builder:gsub('EK%.prop%(rm, "SawyerToilet", V%(ux%(1%.475%)', "")), 1, "one toilet a room, 1.475 in")
+	local toilets = { 536.125 + 1.475, 553.875 - 1.475 }
 	local function paper(x, z)
 		return Floors.within(rooms.areas, x, z) and not Floors.within(rooms.keepOut, x, z)
 	end
 	for _, x in toilets do
-		for dx = -2, 2, 0.1 do
+		for dx = -1.5, 1.5, 0.1 do
 			for z = -639.6, -637.1, 0.1 do
 				eq(paper(x + dx, z), false, `no paper at {x + dx}, {z}`)
 			end
 		end
 		eq(paper(x, -636), true, "but some in front of it")
 	end
+	eq(paper(543.2, -638) and paper(546.8, -638), true, "and beside the stalls")
 	-- the sponge reaches the far corner of every toilet from its stall's doorway, facing it
 	local scrub = Jobs.TruckStopCleaning.steps[2]
 	for i, x in toilets do
-		local fromWall = if i <= 2 then x - 536.125 else 553.875 - x
-		local door = if fromWall < 5 then 3.775 else 7.125 -- the doorways' middles, from that wall
+		local fromWall = if i == 1 then x - 536.125 else 553.875 - x
+		local door = 2.8 -- the stall's opening is 0.9 to 4.7 from that wall
 		local dx, dz = (door - fromWall) + 0.8, 639.6 - 634.2
 		eq(math.sqrt(dx * dx + dz * dz) <= scrub.reach + scrub.ahead, true, `toilet {i}, from its doorway`)
 	end
@@ -19564,8 +19570,8 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		if job.steps[1].surface == "Painted" then
 			continue -- (Level 13) the painted parking spaces: their own test
 		end
-		if job.like == "WindowCleaning" then
-			continue -- (2026-12-25) Junction's glass over pickup stand C: the window jobs' test
+		if jobId == "JunctionOfficeWindows" then
+			continue -- (2026-12-25) glass, not ground: its own test
 		end
 		n += 1
 		eq(job.unlockLevel == 11 and job.pending == nil, true, `{jobId}: Level 11, measured and offered`)
@@ -19659,6 +19665,69 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 	local more = (rear.moreSigns :: any)[1]
 	local seen = WorkZone.sign(rear.boxes, WorkArea.MARKERS_IN, more.side, more.along) :: any
 	eq(`{seen.at.x} {seen.at.z} {seen.facing.z}`, "-216.5 -863 1", "the rear lane's sign to the courier lane")
+end)
+
+-- (Julie, 2026-12-25: "should actually include all the windows around the left side too")
+test("Junction's office windows: a strip of the courier lane, and the lane stays open past it", function()
+	local area = WorkBarriers.forJob("JunctionOfficeWindows") :: any
+	local b = area.boxes[1]
+	eq(#area.boxes == 1 and WorkArea.boxOk(b) and b.y == 0.2, true, "one sound box, at the lane's height")
+	-- the lane is x -226 to -207; the game's van is 8.7 wide, the pickup 6.8
+	eq(b.x0, -226, "from the glass")
+	eq(-207 - b.x1 >= 8.7 + 0.5, true, "a van passes")
+	eq(-207 - b.x1 >= Vehicles.DRIVEN.WorkPickup.sides * 2 + 2, true, "and the pickup, easily")
+	eq(b.z1 <= -791 - 3, true, "off the walk")
+	eq(area.behind == nil and area.refuses == nil, true, "nothing is cut off, so nothing is refused")
+	-- driving or riding past in the open side never touches it; into it, they're stopped
+	local function thing(x: number, z: number, w: number, d: number): any
+		local corners = {}
+		for _, sx in { -0.5, 0.5 } do
+			for _, y in { 0.7, 5 } do
+				for _, sz in { -0.5, 0.5 } do
+					table.insert(corners, { x = x + w * sx, y = y, z = z + d * sz })
+				end
+			end
+		end
+		return { corners = corners, axes = { { x = 1, z = 0 }, { x = 0, z = 1 } } }
+	end
+	for z = -870, -790, 2 do
+		eq(WorkArea.over(b, thing(-211.75, z, 8.7, 20), 0), false, `a van up the lane, at z {z}`)
+	end
+	eq(WorkArea.over(b, thing(-219, -811, 2, 1), 0), true, "a bike at the pickup window")
+	eq(WorkArea.passes(area.boxes, { thing(-219, -811, 2, 1) }, false, true), true, "there as it closes: let out")
+	eq(WorkArea.passes(area.boxes, { thing(-215, -811, 2, 1) }, true, false), false, "and once out, stopped again")
+	-- the tape: outside where the cleaner stands (2.5 to 5 out from the glass) and Junction's two parked
+	-- cargo bikes (to x -218.15), inside the barrier, none along the glass
+	local cones, tape = WorkZone.layout(area.boxes, WorkArea.MARKERS_IN, nil, area.edges)
+	for _, t in tape do
+		eq(t.a.x < -225 and t.b.x < -225, false, "no tape along the glass")
+		for _, p in { t.a, t.b } do
+			eq(WorkArea.contains(area.boxes, p.x, 0.2, p.z, 0), true, "the tape is inside the barrier")
+		end
+	end
+	local east, north, south = -math.huge, math.huge, -math.huge
+	for _, c in cones do
+		east, north, south = math.max(east, c.x), math.min(north, c.z), math.max(south, c.z)
+	end
+	eq(east > -218.15 and east < b.x1, true, "past the cargo bikes")
+	eq(north < -822 and south > -800, true, "past the glass at both ends")
+	local ends = 0
+	for _, c in cones do
+		ends += if c.x < -225 then 1 else 0
+	end
+	eq(ends, 2, "a cone at the wall at each end")
+	local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, area.sign, nil, area.edges) :: any
+	eq(sign.facing.z == 1 and sign.at.z == south, true, "the sign faces Commerce Way")
+	-- Level 13's job shuts it for its windows step only, by the older job's id
+	local found = false
+	for _, step in Jobs.JunctionInside.steps do
+		found = found or step.from == "JunctionOfficeWindows"
+	end
+	eq(found, true, "JunctionInside's windows step")
+	-- without its own edges an area is marked as it always was
+	local plain = WorkZone.layout(area.boxes, 3)
+	local same = WorkZone.layout(area.boxes, 3, nil, {})
+	eq(#plain, #same, "no edges: the same")
 end)
 
 test("Closed work areas: every job's boxes sound, and its area opens on every end", function()

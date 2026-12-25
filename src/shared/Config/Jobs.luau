@@ -2714,8 +2714,8 @@ do
 			from = "TruckStopRestrooms",
 			cellSize = 0.8,
 			coverage = 1,
-			-- (2026-12-25) a whole toilet from its stall's doorway, tank and all; never the next stall's,
-			-- which is out of sight (WorkController inSight)
+			-- (2026-12-25) a whole toilet from its stall's doorway, tank and all, never through a
+			-- partition (WorkController inSight)
 			reach = 5.2,
 			ahead = 1.2,
 			pace = 2.5,
