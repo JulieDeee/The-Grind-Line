@@ -251,8 +251,15 @@ local function advertisable(a: ShopArgs, item: any): boolean
 		return false
 	elseif a.owns(item.id) or a.state.Advertised[item.id] ~= nil then
 		return false
-	elseif item.needs and not a.owns(item.needs) then
-		return false -- (Milestone 7A) a basket for a bike they don't have yet: not yet
+	end
+	if item.needs and not a.owns(item.needs) then
+		local other = false -- (2026-12-25) the basket goes on either bicycle
+		for _, id in item.orNeeds or {} do
+			other = other or a.owns(id)
+		end
+		if not other then
+			return false -- (Milestone 7A) a basket for a bike they don't have yet: not yet
+		end
 	end
 	local need = (item.requires and item.requires.level) or item.level or 1
 	if a.level < need then

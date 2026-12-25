@@ -316,7 +316,7 @@ local function statusOf(item: Items.ItemDef): (Status, string)
 	end
 	-- (Milestone 7A) a bike accessory needs the bike (the rack, the basket)
 	local needs = item.needs and Items.get(item.needs)
-	if needs and not owns(needs) then
+	if needs and not Items.needsMet(item, ShopApps.ownsItem) then
 		return "Locked", `🔒 Needs the {needs.name}`
 	end
 	if cash() < item.price then
@@ -1404,6 +1404,7 @@ local function bundleItem(bundleId: string): Items.ItemDef?
 	-- the kit needs what its first part needs (the bike), not the part before it
 	local first = Items.get(bundle.items[1])
 	item.needs = first and first.needs
+	item.orNeeds = first and first.orNeeds
 	return item
 end
 

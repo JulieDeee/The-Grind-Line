@@ -225,8 +225,7 @@ function InventoryService.buyBundle(player: Player, bundleId: unknown): Result
 			for _, item in items do
 				if data and not Inventory.owns(data, item :: any) then
 					local met = Items.requirementsMet(item, standingOf(data))
-					local needsMissing = item.needs ~= nil
-						and data.Inventory.Items[item.needs] == nil
+					local needsMissing = not Inventory.hasNeeds(data, item :: any)
 						and not table.find(bundle.items, item.needs)
 					if not met then
 						text = message(Inventory.REASONS.Requirements, item, data)

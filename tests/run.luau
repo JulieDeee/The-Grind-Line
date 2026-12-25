@@ -12790,6 +12790,27 @@ test("7A: the delivery kit bundle charges only for missing parts, all or nothing
 	eq(d5.Cash, 500, "not charged")
 	ok, reason = Inventory.buy(d5, parts[1], true, 1)
 	eq(reason, "Needs", "the basket alone needs the bike too")
+	-- (2026-12-25) the Road Bike does as well: the basket, the panniers and the whole kit
+	d5.Inventory.Items.RoadBike = { boughtAt = 0, price = 2000 }
+	local owns = function(id: string): boolean
+		return d5.Inventory.Items[id] ~= nil
+	end
+	eq(Items.needsMet(parts[1], owns), true, "the phone agrees")
+	eq(Items.needsMet(parts[2], owns), false, "the panniers still need the basket")
+	ok, reason = Inventory.buy(d5, parts[2], true, 1)
+	eq(reason, "Needs", "and the server agrees")
+	ok = Inventory.buyBundle(d5, parts, metAt(7), 1)
+	eq(ok, true, "the kit for a Road Bike and no Cruiser")
+	eq(d5.Cash, 300, "at the same price")
+	local d6 = cargoSave(7, 500)
+	d6.Inventory.Items = { RoadBike = { boughtAt = 0, price = 2000 } } :: any
+	eq(Inventory.buy(d6, parts[1], true, 1), true, "the basket alone")
+	-- the words on both: they name the Cruiser until the Road Bike is on sale, then both
+	local onSale = (Items.get("RoadBike") :: any).available
+	for _, part in parts do
+		local both = part.benefits.summary:find("Fits both bicycles", 1, true) ~= nil
+		eq(both, onSale, `{part.id}: says which bicycles it fits`)
+	end
 end)
 
 test("7A: capacity comes from fitted accessories; fitting is checked", function()
@@ -13022,6 +13043,24 @@ test("cargo in the Garage (Milestone 7A.2): checked view, its text, and a change
 		nil,
 		"junk"
 	)
+end)
+
+test("cargo: a new bicycle gets the baskets its owner already has (2026-12-25)", function()
+	-- (the rule CargoService's onBought follows, read from its source: a vehicle with slots is given
+	-- every accessory that fits it, through the same check of ownership and a free slot)
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/server/Services/CargoService.luau")
+	eq(src:find("elseif CargoConfig.VEHICLE_SLOTS[item.id] then", 1, true) ~= nil, true, "a vehicle bought")
+	eq(src:find("fitNew(player, item.id, other)", 1, true) ~= nil, true, "is given what fits it")
+	for id, slots in CargoConfig.VEHICLE_SLOTS do
+		for _, slot in slots do
+			local found = false
+			for _, a in CargoConfig.ACCESSORIES do
+				found = found or (a.slot == slot and table.find(a.fits, id) ~= nil)
+			end
+			eq(found, true, `{id}: something goes in {slot}`)
+		end
+	end
 end)
 
 test("cargo props (Milestone 7A.2): the basket and panniers are realistic props sent to clients", function()

@@ -67,6 +67,8 @@ export type ItemDef = {
 	-- Another item that must be owned before this one can be bought (Milestone 7A: the rear rack
 	-- and panniers need the basket).
 	needs: string?,
+	-- (2026-12-25) Items that do instead of `needs`: the basket goes on either bicycle.
+	orNeeds: { string }?,
 	availableNote: string?, -- why not yet, shown instead of Buy
 	-- Sold by itself before its tier's range is (the tier stays inactive): the first Commercial tool.
 	soldAlone: boolean?,
@@ -462,6 +464,7 @@ local LIST: { ItemDef } = {
 		model = "CargoBasket",
 		available = true,
 		needs = "CruiserBicycle", -- it goes on the bike
+		orNeeds = { "RoadBike" }, -- or on the Road Bike (2026-12-25)
 	},
 	{
 		id = "RearRackPanniers",
@@ -782,6 +785,23 @@ function Items.requirementsMet(item: ItemDef, standing: Standing): (boolean, str
 		return false, `Needs a level {req.businessLevel} business`
 	end
 	return true, nil
+end
+
+-- Does the player have what this item goes on (`needs`, or one of `orNeeds`)? The server's own check
+-- is Data/Inventory's.
+function Items.needsMet(
+	item: { needs: string?, orNeeds: { string }? },
+	owns: (id: string) -> boolean
+): boolean
+	if item.needs == nil or owns(item.needs) then
+		return true
+	end
+	for _, id in item.orNeeds or {} do
+		if owns(id) then
+			return true
+		end
+	end
+	return false
 end
 
 -- What Shopping lists in a category: everything with a price (free Standard tools aren't sold),

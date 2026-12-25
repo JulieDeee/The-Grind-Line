@@ -5,7 +5,8 @@
 --     compatibility and the slot come from Config/Items, Config/Cargo and the save (Util/Cargo).
 --   * A vehicle's capacity is the sum of its fitted accessories. Nothing can change during a cargo
 --     route (JobService says when one is under way).
---   * A newly bought accessory is fitted to the vehicle at once if its slot is free.
+--   * A newly bought accessory is fitted to the vehicle at once if its slot is free. A newly bought
+--     bicycle gets the accessories its owner already has (2026-12-25), so it carries as much.
 --   * VehicleService asks for the Garage's cargo view and draws the fitted accessories on the bike
 --     (this service never requires VehicleService; it tells it about changes through onChanged).
 
@@ -174,26 +175,36 @@ function CargoService.viewFor(player: Player, vehicleIds: { string }): { [string
 end
 
 function CargoService.Start()
-	-- A new accessory goes on at once if its slot is free (on every owned vehicle it fits).
+	-- Puts an owned accessory on an owned vehicle, if its slot is free.
+	local function fitNew(player: Player, vehicleId: string, a: CargoConfig.Accessory)
+		local fitted = false
+		PlayerDataService.update(player, function(data)
+			local owns = ownsFn(data)
+			if not (owns(vehicleId) and owns(a.id)) then
+				return
+			end
+			local fit = fitTable(data, vehicleId)
+			if fit[a.slot] == nil and not busyCheck(player) then
+				fit[a.slot] = a.id
+				fitted = true
+			end
+		end)
+		if fitted then
+			notify(player, vehicleId)
+		end
+	end
+	-- A new accessory goes on every vehicle it fits; a new vehicle gets every accessory that fits it.
 	InventoryService.onBought(function(player: Player, item)
 		local a = CargoConfig.accessory(item.id)
-		if not a then
-			return
-		end
-		for _, vehicleId in a.fits do
-			local fitted = false
-			PlayerDataService.update(player, function(data)
-				if data.Inventory.Items[vehicleId] == nil then
-					return
+		if a then
+			for _, vehicleId in a.fits do
+				fitNew(player, vehicleId, a)
+			end
+		elseif CargoConfig.VEHICLE_SLOTS[item.id] then
+			for _, other in CargoConfig.ACCESSORIES do
+				if table.find(other.fits, item.id) then
+					fitNew(player, item.id, other)
 				end
-				local fit = fitTable(data, vehicleId)
-				if fit[a.slot] == nil and not busyCheck(player) then
-					fit[a.slot] = a.id
-					fitted = true
-				end
-			end)
-			if fitted then
-				notify(player, vehicleId)
 			end
 		end
 	end)
