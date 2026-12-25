@@ -39,6 +39,7 @@ local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 
@@ -130,6 +131,8 @@ type Work = {
 	pickups: { [number]: boolean }?,
 	back: Vector3?, -- the way to the back of a marked bed, when the server says (a house at an angle)
 	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
+	-- Litter: the step being picked up, since when, and how much of it was picked up already (canPick).
+	picking: { step: number, at: number, from: number }?,
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -1641,6 +1644,25 @@ local function clear(w: Work, index: number, tell: boolean)
 	refreshStep(w)
 end
 
+-- (2026-12-25) How many pieces of litter may be picked up now: only as fast as the server takes them.
+-- The pieces past that were refused, and came back on the ground behind the player. Now they stay where
+-- they are, and are picked up a moment later.
+local function canPick(w: Work): number
+	local s = w.step
+	local picking = w.picking
+	if not picking or picking.step ~= s then
+		picking = { step = s, at = os.clock(), from = w.counts[s] }
+		w.picking = picking
+	end
+	local now, tool = picking :: { step: number, at: number, from: number }, w.tools[s]
+	return Grid.room(
+		w.counts[s] - now.from,
+		os.clock() - now.at,
+		tool.maxPerSecond,
+		Grid.BURST * tool.burstScale
+	)
+end
+
 -- The server refused a spot: put it back.
 local function restore(w: Work, index: number)
 	if not w.cleared[index] then
@@ -2066,7 +2088,11 @@ function WorkController.Start()
 					clear(w, best, true)
 				end
 			end
+			local room = if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge
 			for i = if tool.pace then range.last + 1 else range.first, range.last do
+				if room < 1 then
+					break
+				end
 				local spot = w.spots[i]
 				if spot and not w.cleared[i] and spot.Y - feetY > -below and spot.Y - feetY < above then
 					local dx, dz = spot.X - at.X, spot.Z - at.Z
@@ -2077,6 +2103,7 @@ function WorkController.Start()
 						and wallBetween(w, Vector3.new(at.X, feetY + 1, at.Z), spot)
 					if d2 <= reach2 and not through then
 						clear(w, i, true)
+						room -= 1
 					end
 				end
 				-- A walk's stops count one at a time, in order.

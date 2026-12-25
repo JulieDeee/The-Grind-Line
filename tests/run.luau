@@ -23757,6 +23757,45 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	local fs = require("@lune/fs")
 	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
 end)
+test("Litter never comes back: the screen picks it up only as fast as the server takes it", function()
+	-- (2026-12-25) Truck Court Cleanup: 146 pieces were refused in one job and shown on the ground again.
+	-- The limit stays (Level 13's times were measured with it); the player's screen keeps to it.
+	local Grid = require("../src/shared/Util/Grid")
+	eq(Grid.room(0, 0, 3), 9, "a burst at once")
+	eq(Grid.room(9, 0, 3), 0, "then none")
+	eq(Grid.room(9, 1, 3), 3, "three more a second later")
+	eq(Grid.room(50, 1, 3), 0, "never below none")
+	-- walked through litter that comes at 11 a second (the front of Town Hall), sent every 0.15 s, with
+	-- the server's step starting up to a third of a second after the screen's
+	for _, max in { 3, 3 * (3.2 / 2.4) ^ 2 } do
+		local burst = Grid.BURST * max / 3
+		for _, late in { 0, 0.15, 0.33 } do
+			local picked, taken, refused, queue, sent = 0, 0, 0, 0, 0
+			for frame = 1, 60 * 40 do
+				local t = frame / 60
+				local reach = math.floor(t * 11) - picked
+				local now = math.min(reach, Grid.room(picked, t, max, burst))
+				picked += now
+				queue += now
+				if t - sent >= 0.15 and queue > 0 then
+					sent = t
+					for _ = 1, queue do
+						if Grid.fastEnough(taken + 1, t - late, max, burst) then
+							taken += 1
+						else
+							refused += 1
+						end
+					end
+					queue = 0
+				end
+			end
+			eq(refused, 0, `{max} a second, {late} s late: none refused`)
+			eq(taken >= 40 * max, true, `and no slower than the limit: {taken}`)
+		end
+	end
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find('if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge', 1, true) ~= nil, true, "litter only")
+end)
 test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
 	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
 	-- are trying to clean"; measured the same day: 1.1 to 1.2 studs through a 10-stud ceiling)
