@@ -344,11 +344,11 @@ Grounds.BY_JOB = {
 	LakePathSouth = {
 		{
 			name = "Westbridge Commons lake path, south",
-			coverage = 0.5,
+			coverage = 0.8,
 			minSeconds = 5,
 			areas = {
 				{ x0 = -168, x1 = -52, z0 = -539.6, z1 = -534.4, y = 0.35 },
-				{ x0 = -180.6, x1 = -175, z0 = -616, z1 = -552, y = 0.35 }, -- the west shore
+				{ x0 = -180.6, x1 = -175, z0 = -640, z1 = -552, y = 0.35 }, -- the west shore
 			},
 		},
 	},
