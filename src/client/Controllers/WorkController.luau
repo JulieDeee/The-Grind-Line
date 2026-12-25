@@ -2018,7 +2018,8 @@ function WorkController.Start()
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
 			elseif step.surface == "Fixture" then
-				below, above = 1, 6 -- (Level 12) a toilet from the floor up, a sink's top
+				-- (Level 12) a toilet from the floor up, a sink's top; (2026-12-25) and its mirror's, 7
+				below, above = 1, 7.5
 			elseif step.putAway then
 				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
 			end
