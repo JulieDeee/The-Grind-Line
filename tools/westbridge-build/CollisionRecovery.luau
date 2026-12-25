@@ -782,6 +782,8 @@ function CR.building()
 	local sh = WB.model(m, "Shop")
 	R(sh, "Floor", SI.x0, SI.z0, SI.x1, SI.z1, 0, SHOPY, SEALED)
 	for _, bx in BAYS do R(sh, "DoorSill", bx - DOOR_W / 2, SHOP.z0, bx + DOOR_W / 2, SI.z0, 0, SHOPY, SEALED) end
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(sh, V(BAYS[2], SHOPY, SHOP.z0 + 0.5), V(0, 0, -1), "Motor Row Collision & Recovery", "body shop door")
 	R(sh, "DoorSill", BOOTH_DOOR - DOOR_W / 2, SI.z1, BOOTH_DOOR + DOOR_W / 2, SHOP.z1, 0, SHOPY, SEALED)
 	for _, d in { { 305, 308.5 }, { 316.5, 320 } } do R(sh, "DoorSill", d[1], SI.z1, d[2], SHOP.z1, 0, SHOPY, SEALED) end
 	local sw = WB.model(sh, "Walls")
@@ -1406,6 +1408,7 @@ local PLACED = {
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(YARD_STALLS[1] + 4.5, Y, (YARD_Z[1] + YARD_Z[2]) / 2), facing = V(0, 0, -1), role = "Awaiting repair" },
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(YARD_STALLS[3] + 4.5, Y, (YARD_Z[1] + YARD_Z[2]) / 2), facing = V(0, 0, -1), role = "Recovered" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(YARD_STALLS[4] + 4.5, Y, (YARD_Z[1] + YARD_Z[2]) / 2), facing = V(0, 0, -1), role = "Awaiting repair" },
+	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(YARD_STALLS[5] + 4.5, Y, (YARD_Z[1] + YARD_Z[2]) / 2), facing = V(0, 0, -1), role = "Awaiting repair" }, -- Level 13 details four cars
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAYS[1], SHOPY + 1.6, BAY_Z - 4 - 15.65 / 2), facing = V(0, 0, 1), role = "On the frame bench" },
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(BAYS[3], SHOPY, BAY_Z - 4 - 15.87 / 2), facing = V(0, 0, 1), role = "In paint prep" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BOOTH_DOOR, SHOPY, (BOOTH.z0 + BOOTH.z1) / 2 - 0.3), facing = V(0, 0, 1), role = "In the paint booth" },

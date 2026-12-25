@@ -547,9 +547,19 @@ Published by Julie with houses 2 and 3's beds and the townhomes' lighter window 
 - **The camera on two stairs** (one jump each: 10.2 at block A's upper landing, 9.9 at house 1's half
   landing). Agreed with Gameplay Development: an invisible part tagged `CameraZone`, with `MaxZoom` = 5,
   over block A's and B's stairs and landings (one each) and each house's stair and upstairs landing (two
-  each), in the builder now; the player's screen eases the zoom to it inside (Gameplay's branch
-  gameplay/camera-zones). None at the townhomes, whose stairs never jump. Not in Studio yet: Gameplay
-  tries it first with temporary markers.
+  each), in the builder now; the player's screen eases the zoom to it inside (Gameplay's code, on main
+  2e132f3). None at the townhomes, whose stairs never jump.
+  - Gameplay's Play with temporary markers: no jump over 3 at block A's storey 2 landing and stair, none at
+    house 1's half landing. At the foot of house 1's stair the biggest fell from 10.3 to between 3.8 and
+    5.5, with the box 4 longer into the hall; every house's box has that length now.
+  - Walk-through handrails, brackets and end posts (what helped in office A) changed nothing here, so the
+    homes' stay solid.
+  - Left: a move in of 3 to 5.5 in house 1's hall by the stair, and jumps at room doorways and at block A's
+    closed flat doors, which the boxes don't cover.
+  - In Studio, not saved: the seven markers at houses 1 to 3 and block A. A Play at houses 2 and 3, from the
+    hall up to the landing and back down with the camera at its usual 12.4, on a computer's screen: with the
+    zones no jump over 3 (the biggest 1.7), without them six, up to 6.2. Back in the hall the camera returns
+    to 12.4. Not tried zoomed farther out, nor on a phone.
 - **Level 13:** the driveways' and front walks' figures at houses 1 and 2 went to Gameplay Development.
 - **Ready on disk, waiting for their go:**
   - houses 4 to 9: in a dry run all six have their beds and markers, and their beds are as clear as houses

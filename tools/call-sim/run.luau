@@ -64,14 +64,23 @@ local function isOutgrown(world, job): boolean
 	if type(Calls.outgrown) ~= "function" or type(job) ~= "table" or job.outgrownBy == nil then
 		return false
 	end
-	return Calls.outgrown(job, world.CallService.callableJobs(world.player))
+	return Calls.outgrown(job, world.CallService.callableJobs(world.player), Jobs)
 end
 -- For the per-job tables, which aren't one player's: a job whose bigger job is open at this level
 -- (not pending, not retired, unlocked) is left out.
 local function outgrownAt(jobId: string, level: number): boolean
-	local job = Jobs[jobId]
-	local big = job and job.outgrownBy and Jobs[job.outgrownBy]
-	return big ~= nil and not big.pending and big.unlockLevel <= level and not (type(Calls.retired) == "function" and Calls.retired(job.outgrownBy, level))
+	-- (Level 13) the whole line of bigger versions, as Calls.outgrown looks along it
+	local id = Jobs[jobId] and Jobs[jobId].outgrownBy
+	for _ = 1, 5 do
+		local big = id and Jobs[id]
+		if not big then
+			return false
+		elseif not big.pending and big.unlockLevel <= level and not (type(Calls.retired) == "function" and Calls.retired(id, level)) then
+			return true
+		end
+		id = big.outgrownBy
+	end
+	return false
 end
 local Districts = L.shared("src/shared/Config/Districts.luau")
 local Deliveries = L.shared("src/shared/Config/Deliveries.luau")

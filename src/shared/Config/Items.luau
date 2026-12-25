@@ -151,6 +151,9 @@ local GARDEN_JOBS = {
 	-- (Level 12) the two homes' beds
 	"WillowYardOne",
 	"WillowYardTwo",
+	-- (Level 13)
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
 }
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
@@ -162,6 +165,14 @@ local MOW_JOBS = {
 	-- (Level 12) the two homes' front lawns
 	"WillowYardOne",
 	"WillowYardTwo",
+	-- (Level 13)
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
+	"StarLaundryGrounds",
+	"LakesideGrounds",
+	"EventLawnSouthwest",
+	"EventLawnSoutheast",
+	"SouthGreen",
 }
 local CAR_JOBS = {
 	"CarWash",
@@ -189,6 +200,22 @@ local WINDOW_JOBS = {
 	"BrightwaterSweep",
 	"LakesideSweep",
 	"CopperSpoonSweep",
+	-- (Level 13) the businesses' inside jobs (Sawyer Lumber's has no window in reach)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"TravelCenterInside",
+	"SpaInside",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallInside",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"AcademyInside",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -202,6 +229,15 @@ local BLOWER_JOBS = {
 	"TravelCenterLawn",
 	"TravelCenterShopSweep",
 	"SpaVacuumBayWash",
+	-- (Level 13) the businesses' outside jobs
+	"HarvestGrounds",
+	"ProduceGrounds",
+	"JunctionGrounds",
+	"SawyerGrounds",
+	"BrightwaterGrounds",
+	"CopperSpoonGrounds",
+	"TownHallGrounds",
+	"PremierInside",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -223,6 +259,20 @@ local WASHER_JOBS = {
 	"DieselLaneWashD2",
 	"SpaPayLaneWash",
 	"SpaVacuumBayWash",
+	-- (Level 13)
+	"HarvestGrounds",
+	"ProduceGrounds",
+	"JunctionGrounds",
+	"SawyerInside", -- its dock apron
+	"SawyerGrounds",
+	"TravelCenterGrounds",
+	"StarLaundryGrounds",
+	"BrightwaterGrounds",
+	"LakesideGrounds",
+	"CopperSpoonGrounds",
+	"TownHallGrounds",
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -244,6 +294,24 @@ local BROOM_JOBS = {
 	"LakesideSweep",
 	"CopperSpoonSweep",
 	"TruckStopCleaning",
+	-- (Level 13)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"SawyerInside",
+	"TravelCenterInside",
+	"SpaInside",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallInside",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"PremierInside",
+	"AcademyInside",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -262,6 +330,28 @@ local TRASH_JOBS = {
 	"ProduceStagingSweep",
 	"HarvestCrossAisleSweep",
 	"TruckStopCleaning", -- (Level 12) the restrooms' paper
+	-- (Level 13)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"SawyerInside",
+	"TravelCenterInside",
+	"SpaInside",
+	"TravelCenterGrounds",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallInside",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"PremierInside",
+	"AcademyInside",
+	"EventLawnSouthwest",
+	"EventLawnSoutheast",
+	"SouthGreen",
 	"HouseCleaning",
 	"HomeCleaning",
 }
@@ -628,6 +718,57 @@ local LIST: { ItemDef } = {
 		preview = { "SurfaceCleanerCom", "WasherMachineCom" },
 		soldAlone = true,
 		available = true,
+	},
+	-- (Julie 2026-12-24: "Yes, $800 each") Level 13's two. Not in Shopping at all (unlisted, off sale)
+	-- until Julie has seen each one's name, the time it saves and its picture; the names here are
+	-- proposals, and an id is only kept for good once it's sold.
+	{
+		id = "CommercialWindowKit",
+		name = "Commercial Window Kit",
+		description = "An extra-wide squeegee and a big scrubber for whole shopfronts.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "WindowTools",
+		price = 800,
+		requires = { level = 13 },
+		jobs = WINDOW_JOBS,
+		benefits = {
+			summary = "Washes and squeegees much faster on an extra-wide blade.",
+			-- the washer's step from Pro to Commercial: half as fast again, and wider by a fifth. In
+			-- Studio (2026-12-25), Commercial Motors' whole job, 173 marks of glass washed and dried:
+			-- 90 s with the standard tools, 76 with the Pro kit, 61 with this
+			steps = { Grime = { reach = 3.6, pace = 12 }, Squeegee = { reach = 3.6, pace = 12 } },
+		},
+		model = "SqueegeeCom",
+		preview = { "SqueegeeCom", "WasherCom" },
+		soldAlone = true,
+		available = false,
+		unlisted = true,
+	},
+	{
+		id = "CommercialCarWashKit",
+		name = "Commercial Car Wash Kit",
+		description = "A thick wash pad, a full-size drying towel and a wide spray nozzle.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "CarCare",
+		price = 800,
+		requires = { level = 13 },
+		jobs = CAR_JOBS,
+		benefits = {
+			summary = "Covers much more of the car on every pass.",
+			-- a quarter wider again, as the Pro is on the Standard. A lap round each of three cars at
+			-- Premier and back for what was missed (2026-12-25, five groups of cars, the marks as they
+			-- are in Studio): 41 s with the standard tools, 31 with the Pro kit, 24 with this
+			steps = { Mud = { reach = 5.0 }, Rinse = { reach = 5.8 }, Polish = { reach = 5.0 } },
+		},
+		model = "SpongeCom",
+		preview = { "SpongeCom", "ClothCom", "NozzleCom" },
+		soldAlone = true,
+		available = false,
+		unlisted = true,
 	},
 }
 

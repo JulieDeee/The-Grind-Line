@@ -142,12 +142,14 @@ Leaves.BY_JOB = {
 		},
 		piles = { { -549, -561 }, { -455, -561 } },
 		minSeconds = 10,
+		ground = "Harvest Foods side strip", -- (Level 13) HarvestGrounds' too: never both at once
 	},
 	-- Sawyer Lumber ④: the forecourt pavers in front of the store, round the porch planters.
 	SawyerForecourtLeaves = {
 		areas = { { x = -490, z = -800.5, w = 76, d = 19, y = 0.8 } },
 		piles = { { -525, -794 }, { -455, -794 } },
 		minSeconds = 12,
+		ground = "Sawyer Lumber forecourt", -- (Level 13) SawyerGrounds' too
 	},
 	-- Junction Freight & Parcel ③: the forecourt pavers along the hub's south face, clear of the
 	-- staff entrance's walkway (World). (checkpoint 2) Its ground is the forecourt, which the office
@@ -166,7 +168,52 @@ Leaves.BY_JOB = {
 		minSeconds = 10,
 		ground = "Westbridge Town Hall forecourt",
 	},
+	-- (Level 13) Brightwater Linen: the entrance plaza's pavers (Linen.luau: x -256..-238, z
+	-- -612..-594) and the mulch strip under the two maples on the south side.
+	BrightwaterGrounds = {
+		areas = {
+			{ x = -247, z = -603, w = 18, d = 18, y = 0.8 },
+			{ x = -279, z = -565, w = 34, d = 10, y = 0.1 },
+		},
+		piles = { { -241, -610 }, { -241, -596 }, { -279, -561 } },
+		minSeconds = 10,
+		ground = "Brightwater Linen plaza",
+	},
+	-- (Level 13) The Copper Spoon's terrace on Commerce Way (CopperSpoon.luau: x -536..-500, z
+	-- -747.5..-732), round the pergola's posts, the three dining sets and the pots.
+	CopperSpoonGrounds = {
+		areas = { { x = -518, z = -739.75, w = 36, d = 15.5, y = 0.8 } },
+		piles = { { -533, -734.5 }, { -503, -734.5 } },
+		minSeconds = 10,
+		ground = "The Copper Spoon terrace",
+	},
+	-- (Level 13) Premier Automotive: the sign bed's mulch under the red maple (PremierAutomotive.luau: the
+	-- maple at (215, -472), its crown 13 across) and the walk from Gateway Drive beside it, where
+	-- the piles are. The bed's grasses stand along its two ends.
+	PremierMapleLeaves = {
+		areas = {
+			{ x = 215, z = -471.5, w = 12, d = 14, y = 0.55 },
+			{ x = 206, z = -471, w = 3.4, d = 24, y = 0.8 },
+		},
+		piles = { { 206, -480 }, { 206, -462 } },
+		minSeconds = 10,
+		ground = "Premier Automotive maple bed",
+	},
 } :: { [string]: Place }
+
+-- (Level 13) A business's one outside job blows its older job's own leaves, the same work area
+-- (Config/Jobs J). Its own minimum time is the longer one of the two. Westbridge Produce's blows its
+-- address's, the forecourt.
+for jobId, older in
+	{
+		HarvestGrounds = "HarvestStripLeaves",
+		JunctionGrounds = "JunctionForecourtLeaves",
+		SawyerGrounds = "SawyerForecourtLeaves",
+		TownHallGrounds = "TownHallForecourtLeaves",
+	}
+do
+	Leaves.BY_JOB[jobId] = Leaves.BY_JOB[older]
+end
 
 -- (Wave A) A job's own pressure-washing area, by job id, so washing no longer borrows the leaf
 -- place. Piles aren't used.
@@ -201,6 +248,13 @@ Leaves.WASH_BY_JOB = {
 	},
 	SawyerCarParkWashSouth = {
 		areas = { { x = -550, z = -812.5, w = 44, d = 21, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Sawyer Lumber car park",
+	},
+	-- (Level 13) both halves, SawyerGrounds' second step (Config/Jobs `from`)
+	SawyerCarParkWash = {
+		areas = { { x = -550, z = -823, w = 44, d = 42, y = 0.2 } },
 		piles = {},
 		minSeconds = 45,
 		ground = "Sawyer Lumber car park",
@@ -268,6 +322,17 @@ Leaves.WASH_BY_JOB = {
 		minSeconds = 45,
 		ground = "Harvest Foods dock apron",
 	},
+	-- (Level 13) the whole apron, HarvestGrounds' second step (Config/Jobs `from`): the halves' two
+	-- boxes, and the strip between them that the halves' tape kept
+	HarvestApronWash = {
+		areas = {
+			{ x = -440.5, z = -614.5, w = 17, d = 49, y = -3 }, -- the floor, from the drain to the ramp
+			{ x = -421, z = -614.5, w = 12, d = 49, y = 0.2 }, -- the ramp's upper 12 studs
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "Harvest Foods dock apron",
+	},
 	-- Sawyer Lumber ⑥, the dock apron
 	SawyerApronWash = {
 		areas = {
@@ -277,6 +342,50 @@ Leaves.WASH_BY_JOB = {
 		piles = {},
 		minSeconds = 45,
 		ground = "Sawyer Lumber dock apron",
+	},
+	-- (Level 13) The three across the Service Road, turned the other way (the dock face east, the ramp
+	-- up to the west), each in its closed box 3 in: Star Laundry's, Brightwater's (its floor runs in
+	-- under the loading court) and Lakeside's, round the box truck at dock 3.
+	StarApronWash = {
+		areas = {
+			{ x = -359, z = -504, w = 16, d = 40, y = -3 }, -- the floor, from the ramp to the drain
+			{ x = -378.5, z = -504, w = 12, d = 40, y = 0.2 }, -- the ramp's upper 12 studs
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "Star Laundry dock apron",
+	},
+	LinenApronWash = {
+		areas = {
+			{ x = -348, z = -603, w = 16, d = 40, y = -3 },
+			{ x = -367, z = -603, w = 12, d = 40, y = 0.2 },
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "Brightwater Linen dock apron",
+	},
+	LakesideApronWash = {
+		areas = {
+			{ x = -359.5, z = -686, w = 17, d = 40, y = -3 },
+			{ x = -379, z = -686, w = 12, d = 40, y = 0.2 },
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "Lakeside Event Rentals dock apron",
+	},
+	-- (Level 13) The Copper Spoon's covered van court, round the van in stall 1, and the service yard
+	-- behind the kitchen (CopperSpoon.luau): the three strips round the bins' pen, never inside it, as its
+	-- gates are shut (in Studio, 2026-12-25). Only the court is closed (T&L).
+	SpoonCourtWash = {
+		areas = {
+			{ x = -441, z = -718, w = 16, d = 38, y = 0.2 },
+			{ x = -453.5, z = -669, w = 3, d = 17, y = 0.2 }, -- in front of the pen's gates
+			{ x = -463, z = -676, w = 15, d = 3, y = 0.2 }, -- between the pen and the kitchen's wall
+			{ x = -473.5, z = -669, w = 5, d = 17, y = 0.2 }, -- behind the pen
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "The Copper Spoon van court",
 	},
 	-- Junction ④, the whole truck well to z -795, turned the other way (the dock face east, the ramp
 	-- up to the west): one of Junction's three, never two

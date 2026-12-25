@@ -8,6 +8,10 @@
 -- 5 currencies, 20 economy transaction types, 100 item SKUs, 3 custom fields per event and 8,000
 -- combinations of their values.
 
+local Levels = if script
+	then require(script.Parent.Parent.Config.Levels)
+	else (require :: any)("../Config/Levels")
+
 local Metrics = {}
 
 Metrics.CURRENCY = "Cash"
@@ -39,11 +43,10 @@ Metrics.EVENTS = {
 	WeeklyGoalDone = "WeeklyGoalDone", -- (10.4) an optional weekly goal finished
 }
 
--- The level funnel: one step per level (1-10 in Maplewood, 11-12 in Westbridge since Level 11).
--- Roblox counts each step once per player, so it shows where players stop. Keep it equal to
--- Config/Levels.MAX_LEVEL: Westbridge's real level times are what its final pay waits on.
+-- The level funnel: one step per level (1-10 in Maplewood, Westbridge from 11), up to the highest
+-- level in the game. Roblox counts each step once per player, so it shows where players stop.
 Metrics.LEVEL_FUNNEL = "Levels"
-Metrics.MAX_FUNNEL_LEVEL = 12
+Metrics.MAX_FUNNEL_LEVEL = Levels.MAX_LEVEL
 
 -- The onboarding funnel (new players only): Roblox's first-time-user chart.
 Metrics.ONBOARDING = {

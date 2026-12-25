@@ -635,6 +635,8 @@ function PA.building()
 	R(md, "Threshold", DOORS[1], SR.z1 - 0.6, DOORS[2], SR.z1, 0, FLOOR, KERB)
 	door(md, true, DOORS[1] + 0.15, mid, zg, FLOOR, 8.8, DOORGLASS, "EntranceDoor")
 	door(md, true, mid, DOORS[2] - 0.15, zg, FLOOR, 8.8, DOORGLASS, "EntranceDoor", true)
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(md, V(mid, FLOOR, SR.z1 - 0.5), V(0, 0, 1), "Premier Automotive", "front doors")
 	for _, x in { DOORS[1], DOORS[2] - 0.15 } do R(md, "DoorFrame", x, SR.z1 - 0.6, x + 0.15, SR.z1, FLOOR, 9.2, CHARM) end
 	R(md, "DoorFrame", DOORS[1], SR.z1 - 0.6, DOORS[2], SR.z1, 8.8, 9.2, CHARM)
 
