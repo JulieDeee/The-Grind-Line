@@ -48,6 +48,7 @@ local BLOCK = { gap = 12, row = 10, height = 88, short = 80, wide = 150 }
 -- name beside it, so a sideways phone shows both without scrolling (the photo then at least
 -- NARROWEST for its height).
 local WIDEST, NARROWEST, BESIDE = 2.3, 1.7, 140
+local WALL_AROUND = 1.12 -- a painting's picture shows this much more than the painting
 local WIDEST_OF_THREE = 2.12 -- the same for three across, on the largest phones
 local BANNER = { height = 78, art = 64, side = 14 }
 local CARD = { gap = 10, narrowest = 112, picture = 82, straight = 12, side = 10, line = 17, foot = 24 }
@@ -79,6 +80,14 @@ end
 -- Its height, on a page `width` px wide.
 function ShopView.photoHeight(width: number): number
 	return if ShopView.photoBeside(width) then BLOCK.wide else math.max(BLOCK.wide, math.ceil(width / WIDEST))
+end
+
+-- How far a camera with this field of view (in degrees) stands in front of something hung on a wall
+-- (`size`: its width, height and depth) to show all of it, with a little wall around it, in a picture
+-- `shape` times as wide as it's tall. From its middle.
+function ShopView.hungAt(size: { number }, fov: number, shape: number): number
+	local half = math.max(size[2], size[1] / shape) / 2
+	return half * WALL_AROUND / math.tan(math.rad(fov / 2)) + size[3] / 2
 end
 
 -- Product cards in a row, two at least.
@@ -636,6 +645,20 @@ function ShopView.cards(
 			on.open(m.id)
 		end)
 	end
+end
+
+-- Where a piece just bought for the home is. `placed` is the server's word on it: false when every
+-- place for it was taken (a home has two walls for pictures and one tabletop, and 13 wall pieces to
+-- buy), so it waits in the Home app; nil from a server that doesn't say.
+function ShopView.inHome(item: any, placed: boolean?): string
+	if placed ~= false then
+		return "It's in your home now."
+	elseif item.decor == "Wall" then
+		return "Your walls are full, so swap it in from the Home app."
+	elseif item.decor == "Tabletop" then
+		return "Your tabletop is taken, so swap it in from the Home app."
+	end
+	return "Put it in place from the Home app."
 end
 
 return ShopView

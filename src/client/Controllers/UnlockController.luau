@@ -171,6 +171,9 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 	if e.price then
 		local note, canAfford = Unlocks.affordText(e, cash())
 		local price = if e.currency == "Robux" then Format.robux(e.price) else Format.cash(e.price)
+		if e.each then
+			price ..= " each"
+		end
 		priceLine = if note then `{price}  ·  {note}` else price
 		priceColor = if canAfford then C.Emerald else C.Gold
 	end
@@ -259,11 +262,12 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 			Parent = holder,
 		}, { corner(16) })
 		open.Activated:Connect(function()
-			-- an item opens on its own product page in Shopping; anything else opens its app
+			-- an item opens on its own product page in Shopping, and a group (the wall paintings) on its
+			-- own list there; anything else opens its app
 			local itemId = string.match(e.key, "^Item:(.+)$")
-			if itemId then
+			if itemId or e.shop then
 				close(nil)
-				PhoneController.OpenShop(nil, itemId)
+				PhoneController.OpenShop(e.shop, itemId)
 			else
 				close(app.id)
 			end

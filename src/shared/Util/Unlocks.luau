@@ -36,6 +36,10 @@ export type Entry = {
 	-- (Milestone 7.5) never credited quietly: a save that first meets the unlock system already past
 	-- its level still gets its card once (a career milestone)
 	always: boolean?,
+	-- (Julie, 2026-12-25: 11 wall paintings) what comes out together is one line on the card (GROUPS)
+	group: string?,
+	each: boolean?, -- a group's line: its price is for each one
+	shop: string?, -- and where in Shopping its Open button goes (ShopApps.show)
 }
 
 export type Sources = {
@@ -58,6 +62,16 @@ Unlocks.APP_DETAIL = {
 	Skills = "Your professional experience and work history",
 	Home = "Your home: furniture, decorations and properties",
 } :: { [string]: string }
+
+-- One line on the card for all of a group's new pieces, by the items' `cardGroup` (Config/Lifestyle).
+Unlocks.GROUPS = {
+	WallArt = {
+		many = "wall paintings",
+		icon = "🖼️",
+		detail = "Framed, for any wall in your home.",
+		shop = "WallArt",
+	},
+} :: { [string]: { many: string, icon: string, detail: string, shop: string } }
 
 -- Where each kind of opportunity is seen.
 Unlocks.JOB_APP = "GrindLine"
@@ -99,7 +113,7 @@ local function fromItems(out: { Entry }, items: { any }, tierActive: ((any) -> b
 				elseif wear then "Clothing"
 				else "Equipment",
 			-- furniture by its full name ("Urban Living Sofa"): the three collections share piece names
-			name = if home then `{item.brand} {item.name}` else item.name,
+			name = if home and item.collection then `{item.brand} {item.name}` else item.name,
 			icon = if item.category == "Vehicle"
 				then "🚲"
 				elseif item.category == "VehicleAccessory" then "🧺"
@@ -112,6 +126,7 @@ local function fromItems(out: { Entry }, items: { any }, tierActive: ((any) -> b
 			price = item.price,
 			currency = item.currency or "Cash",
 			detail = item.benefits and item.benefits.summary or item.description,
+			group = item.cardGroup,
 		})
 	end
 end
@@ -294,10 +309,55 @@ function Unlocks.onCard(entries: { Entry }): { Entry }
 	return out
 end
 
--- The next level that opens something the card would list, and its first entry (for "Next: ...").
+-- A group's line in place of its pieces.
+local function groupLine(e: Entry, name: string): Entry
+	local group = Unlocks.GROUPS[e.group :: string]
+	return {
+		key = `Group:{e.group}`,
+		kind = e.kind,
+		name = name,
+		icon = group.icon,
+		level = e.level,
+		app = e.app,
+		available = true,
+		price = e.price,
+		currency = e.currency,
+		detail = group.detail,
+		each = true,
+		shop = group.shop,
+	}
+end
+
+-- The card's lines: two or more of a group's pieces are one line, where the first of them was ("11 wall
+-- paintings"), counting the ones on this card. Only for showing: the save keeps every piece's own key.
+function Unlocks.joined(entries: { Entry }): { Entry }
+	local counts: { [string]: number } = {}
+	for _, e in entries do
+		if e.group and Unlocks.GROUPS[e.group] then
+			counts[e.group] = (counts[e.group] or 0) + 1
+		end
+	end
+	local out: { Entry }, done: { [string]: boolean } = {}, {}
+	for _, e in entries do
+		local count = if e.group then counts[e.group] or 0 else 0
+		if count < 2 then
+			table.insert(out, e)
+		elseif not done[e.group :: string] then
+			done[e.group :: string] = true
+			table.insert(out, groupLine(e, `{count} {Unlocks.GROUPS[e.group :: string].many}`))
+		end
+	end
+	return out
+end
+
+-- The next level that opens something the card would list, and its first entry (for "Next: ..."). A
+-- group by its own name, with no number: the player may have one of its pieces already.
 function Unlocks.nextAfter(entries: { Entry }, level: number): (number?, Entry?)
 	for _, e in entries do
 		if e.available and e.card ~= false and e.level > level then
+			if e.group and Unlocks.GROUPS[e.group] then
+				return e.level, groupLine(e, `new {Unlocks.GROUPS[e.group].many}`)
+			end
 			return e.level, e
 		end
 	end

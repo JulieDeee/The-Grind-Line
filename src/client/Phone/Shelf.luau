@@ -33,6 +33,47 @@ function Shelf.reached(item: any, level: number): boolean
 	return Shelf.levelOf(item) <= level
 end
 
+-- (Julie, 2026-12-25: 11 wall paintings) What hangs on a wall has its own tab in Home & Furnishings,
+-- so the furniture's list stays short.
+function Shelf.isWallArt(item: any): boolean
+	return item.category == Shelf.FURNITURE and item.decor == "Wall"
+end
+
+Shelf.WALL_ART = "WallArt"
+Shelf.HOME_TABS = {
+	{ id = "Furniture", name = "Furniture" },
+	{ id = Shelf.WALL_ART, name = "Wall art" },
+}
+export type HomeTab = { id: string, name: string, items: { any }, new: boolean }
+
+-- Home & Furnishings' tabs, each with its products; one with nothing in it isn't there.
+function Shelf.homeTabs(items: { any }, fresh: { [string]: boolean }): { HomeTab }
+	local out = {}
+	for _, tab in Shelf.HOME_TABS do
+		local mine, new = {}, false
+		for _, item in items do
+			if Shelf.isWallArt(item) == (tab.id == Shelf.WALL_ART) then
+				table.insert(mine, item)
+				new = new or fresh[item.id] == true
+			end
+		end
+		if #mine > 0 then
+			table.insert(out, { id = tab.id, name = tab.name, items = mine, new = new })
+		end
+	end
+	return out
+end
+
+-- The tab it opens on: the first with something new, else the first.
+function Shelf.firstTab(tabs: { HomeTab }): string?
+	for _, tab in tabs do
+		if tab.new then
+			return tab.id
+		end
+	end
+	return tabs[1] and tabs[1].id
+end
+
 -- One block for each category with a product (`list(category)`: what it shows at this level), in the
 -- catalog's order. `fresh`: the products that are new, by id.
 function Shelf.blocks(
