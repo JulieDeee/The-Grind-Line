@@ -905,44 +905,45 @@ local function computer(parent, o, u, v, y, tu, tv)
 end
 
 -- (2026-12-26) Julie's framed paintings (Interior Design's hand-over, wall-frame-2026-12-25): one frame
--- model for each shape, shared by every painting of that shape. 0 until uploaded; the three .glb wait
--- for Julie to approve their folder.
-local FRAME_WIDE, FRAME_TALL, FRAME_SQUARE = 0, 0, 0
+-- model for each shape, shared by every painting of that shape (uploaded 2026-12-26 as Models
+-- 95604841160787, 103409485245274 and 138068643221324; these are their meshes, in PropMeshCache).
+-- Roblox's importer turned all three round: their pictures face +Z, their flat backs -Z (the .glb
+-- files have the picture on -Z), so each painting on them carries `back`, a half turn
+local FRAME_WIDE, FRAME_TALL, FRAME_SQUARE = 117205779062839, 75381397955683, 101411136241682
 local WIDE, TALL, SQUARE = V(4.5, 2.73, 0.3), V(3.04, 3.7, 0.3), V(4, 4, 0.18)
 
 -- The home catalog's Urban Living pieces (Props.luau's furniture entries: mesh, texture, size), made
--- here as ordinary map pieces from the cached meshes; fronts face -Z as generated.
+-- here as ordinary map pieces from the cached meshes; fronts face -Z as generated (`back`: +Z, so
+-- the piece is turned round).
 local URBAN = {
 	UrbanLivingArmchair = { 103974803514408, 132498610031819, V(3.43, 3.45, 3.89) },
 	UrbanLivingSideTable = { 105383903303692, 78226064763040, V(2.6, 3.72, 2.6) },
 	UrbanLivingBookshelf = { 139956467596534, 125875256403938, V(4.36, 8.6, 1.5) },
 	UrbanLivingRug = { 104693265358811, 104574320193028, V(12, 11, 0.15), flat = true },
-	-- (2026-12-25) the two prints' pictures as Interior Design repaired them (Julie's yes; the old
-	-- ones were 89566955216098 and 84555191903734), the same as Props.luau's for homes and the shop
-	UrbanLivingSkylinePrint = { 107705159783566, 126346684181334, V(4.5, 2.73, 0.3) },
 	UrbanLivingTableClock = { 98241967118097, 100583842044750, V(1, 1.1, 0.46) },
-	-- (2026-12-25, for the bare walls) two more of the home catalog's framed prints
-	ModernComfortAbstractPrint = { 90093142369203, 89507527348926, V(4, 4, 0.18) },
+	-- (2026-12-25, for the bare walls) the home catalog's botanical print (the picture as Interior
+	-- Design repaired it; the old one was 84555191903734), the same as Props.luau's
 	NaturalRetreatBotanicalPrint = { 110725058576311, 95165516674222, V(3.04, 3.7, 0.3) },
-	-- (2026-12-26) Julie's shop paintings that hang in the offices, by Gameplay's Props ids (the
-	-- picture id 0 until uploaded). The old skyline above hangs only until the swap
-	LakeSunrisePrint = { FRAME_WIDE, 0, WIDE },
-	MapleStreetPrint = { FRAME_WIDE, 0, WIDE },
-	CreamBicyclePrint = { FRAME_TALL, 0, TALL },
-	WildflowersPrint = { FRAME_TALL, 0, TALL },
-	MistyMountainsPrint = { FRAME_SQUARE, 0, SQUARE },
-	MorningCoffeePrint = { FRAME_SQUARE, 0, SQUARE },
+	-- (2026-12-26) Julie's shop paintings that hang in the offices, by Gameplay's Props ids, the
+	-- pictures uploaded 2026-12-26. (The old skyline and the soft abstract no longer hang in them:
+	-- the skyline's model 107705159783566 and pictures 126346684181334 and 89566955216098 retired)
+	LakeSunrisePrint = { FRAME_WIDE, 116287063659501, WIDE, back = true },
+	MapleStreetPrint = { FRAME_WIDE, 94684570558116, WIDE, back = true },
+	CreamBicyclePrint = { FRAME_TALL, 92441838020360, TALL, back = true },
+	WildflowersPrint = { FRAME_TALL, 100394869863193, TALL, back = true },
+	MistyMountainsPrint = { FRAME_SQUARE, 106278702254119, SQUARE, back = true },
+	MorningCoffeePrint = { FRAME_SQUARE, 98617225695112, SQUARE, back = true },
 	-- (2026-12-26) Julie's eight pictures made for the offices (her yes: "Yes, upload them"): not sold,
 	-- not in Props. Lakewalk Realty's (office A) in black frames, office B's in walnut, the frame's
 	-- colour drawn in each picture's border
-	LakewalkHomesPrint = { FRAME_WIDE, 0, WIDE },
-	LakewalkTownhomesPrint = { FRAME_WIDE, 0, WIDE },
-	LakewalkFrontDoorPrint = { FRAME_TALL, 0, TALL },
-	LakewalkNeighborhoodPrint = { FRAME_SQUARE, 0, SQUARE },
-	CopperLakePathPrint = { FRAME_WIDE, 0, WIDE },
-	CopperBirchesPrint = { FRAME_WIDE, 0, WIDE },
-	CopperLeavesPrint = { FRAME_TALL, 0, TALL },
-	CopperShapesPrint = { FRAME_SQUARE, 0, SQUARE },
+	LakewalkHomesPrint = { FRAME_WIDE, 113301735373811, WIDE, back = true },
+	LakewalkTownhomesPrint = { FRAME_WIDE, 129746539511753, WIDE, back = true },
+	LakewalkFrontDoorPrint = { FRAME_TALL, 94548683450119, TALL, back = true },
+	LakewalkNeighborhoodPrint = { FRAME_SQUARE, 90613342202909, SQUARE, back = true },
+	CopperLakePathPrint = { FRAME_WIDE, 130608251084899, WIDE, back = true },
+	CopperBirchesPrint = { FRAME_WIDE, 114292490326057, WIDE, back = true },
+	CopperLeavesPrint = { FRAME_TALL, 102460263614605, TALL, back = true },
+	CopperShapesPrint = { FRAME_SQUARE, 110329365795488, SQUARE, back = true },
 	-- (2026-12-25) the document box players carry for Town Hall (Props.luau's DocumentBox): the
 	-- copy room's archive boxes
 	DocumentBox = { 76996206326493, 95687281601923, V(1.25, 0.8387, 0.857) },
@@ -976,7 +977,9 @@ local function urban(parent, kind, o, u, v, y, fu, fv, solid, scale)
 	p.CastShadow = solid == true
 	local h = if d.flat then p.Size.Z else p.Size.Y
 	local c = at(o, u, v, y + h / 2)
-	p.CFrame = CFrame.lookAt(c, c + dirOf(o, fu, fv)) * (if d.flat then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.new())
+	p.CFrame = CFrame.lookAt(c, c + dirOf(o, fu, fv))
+		* (if d.flat then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.new())
+		* (if d.back then CFrame.Angles(0, math.pi, 0) else CFrame.new())
 	p.Parent = parent
 	return p
 end
@@ -988,42 +991,51 @@ end
 -- it the bottom that keeps the old one's middle (the middle is the bottom plus half the height).
 -- (2026-12-26) Interior Design's swaps, approved (hand-over section 3), with Julie's eight office
 -- pictures in the places their prompts named (the ground corridor, two upstairs offices and the
--- meeting room): no picture twice in an office. `now` is the print hanging there before the swap: it
--- stays until the new picture's frame and picture are uploaded (their ids not 0), so a rebuild before
--- then hangs what's there today.
+-- meeting room): no picture twice in an office. (Before the swap the old skyline hung in
+-- the corridor and the four upstairs offices, the botanical in the break room and upstairs corridor,
+-- the soft abstract in the meeting room; OP.rehang() made the swap in the built offices.)
 local WALL_ART = {
 	A = { -- Lakewalk Realty
-		corridor = { "LakewalkHomesPrint", 4.4, now = { "UrbanLivingSkylinePrint", 4.4 } }, -- the ground corridor, between the restroom doors
+		corridor = { "LakewalkHomesPrint", 4.4 }, -- the ground corridor, between the restroom doors
 		breakRoom = { "NaturalRetreatBotanicalPrint", 4.6 }, -- the break room, over the plant
 		-- each upstairs office, over its armchair (a tall bottom at 4.9, a square at 4.8: the wide's middle)
-		office1 = { "LakeSunrisePrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
-		office2 = { "LakewalkTownhomesPrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
-		office3 = { "LakewalkFrontDoorPrint", 4.9, now = { "UrbanLivingSkylinePrint", 5.4 } },
-		office4 = { "MistyMountainsPrint", 4.8, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		office1 = { "LakeSunrisePrint", 5.4 },
+		office2 = { "LakewalkTownhomesPrint", 5.4 },
+		office3 = { "LakewalkFrontDoorPrint", 4.9 },
+		office4 = { "MistyMountainsPrint", 4.8 },
 		-- the meeting room, over the table's middle
-		meetingRoom = { "LakewalkNeighborhoodPrint", 3.6, now = { "ModernComfortAbstractPrint", 3.6 } },
+		meetingRoom = { "LakewalkNeighborhoodPrint", 3.6 },
 		-- the upstairs corridor, offices 2 to 3
-		upperCorridor = { "CreamBicyclePrint", 3.9, now = { "NaturalRetreatBotanicalPrint", 3.9 } },
+		upperCorridor = { "CreamBicyclePrint", 3.9 },
 	},
 	B = {
-		corridor = { "CopperLakePathPrint", 4.4, now = { "UrbanLivingSkylinePrint", 4.4 } },
-		breakRoom = { "WildflowersPrint", 4.6, now = { "NaturalRetreatBotanicalPrint", 4.6 } },
-		office1 = { "CopperBirchesPrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
-		office2 = { "MapleStreetPrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
-		office3 = { "CopperLeavesPrint", 4.9, now = { "UrbanLivingSkylinePrint", 5.4 } },
-		office4 = { "MorningCoffeePrint", 4.8, now = { "UrbanLivingSkylinePrint", 5.4 } },
-		meetingRoom = { "CopperShapesPrint", 3.6, now = { "ModernComfortAbstractPrint", 3.6 } },
+		corridor = { "CopperLakePathPrint", 4.4 },
+		breakRoom = { "WildflowersPrint", 4.6 },
+		office1 = { "CopperBirchesPrint", 5.4 },
+		office2 = { "MapleStreetPrint", 5.4 },
+		office3 = { "CopperLeavesPrint", 4.9 },
+		office4 = { "MorningCoffeePrint", 4.8 },
+		meetingRoom = { "CopperShapesPrint", 3.6 },
 		upperCorridor = { "NaturalRetreatBotanicalPrint", 3.9 },
 	},
 }
--- Hangs office o's print for `place` on the wall at v = wall, at u, facing fv along v, floor y.
-local function hangArt(parent, o, place, u, wall, fv, y)
+-- Where each place's print hangs: the furniture's model it goes in, at u on the wall at v = wall,
+-- facing fv along v, on that floor. (ARM_U: the upstairs offices' armchairs, the print 2.6 past each.)
+local ARM_U = { 12.3, 29.6, 46.9, 52.5 }
+local ART_PLACES = { "corridor", "breakRoom", "office1", "office2", "office3", "office4", "meetingRoom", "upperCorridor" }
+local ART_SPOTS = {
+	corridor = { "Ground", "Pictures", 40.35, 30.4, -1, FLOOR1 },
+	breakRoom = { "Ground", "Pictures", 52.5, 30.8, 1, FLOOR1 },
+	meetingRoom = { "Upper", "Pictures", 43.5, 30.8, 1, FLOOR2 },
+	upperCorridor = { "Upper", "Pictures", 35.0, 24.4, 1, FLOOR2 },
+}
+for i = 1, 4 do ART_SPOTS["office" .. i] = { "Upper", "Office" .. i, ARM_U[i] + 2.6, 24, -1, FLOOR2 } end
+-- Hangs office o's print for `place` in parent.
+local function hangArt(parent, o, place)
+	local spot = ART_SPOTS[place]
+	local u, wall, fv, y = spot[3], spot[4], spot[5], spot[6]
 	local art = WALL_ART[o.name][place]
 	assert(art and URBAN[art[1]], "[OfficePark] no print for " .. o.name .. " " .. place)
-	if art.now and (URBAN[art[1]][1] == 0 or URBAN[art[1]][2] == 0) then
-		art = art.now -- the new painting isn't uploaded yet
-		assert(URBAN[art[1]], "[OfficePark] no print for " .. o.name .. " " .. place)
-	end
 	local depth = URBAN[art[1]][3].Z
 	return urban(parent, art[1], o, u, wall + fv * (depth / 2 + 0.01), y + art[2], 0, fv)
 end
@@ -1266,8 +1278,8 @@ local function groundFurniture(m, o)
 	-- so the open door doesn't hide it from the table (at 53.6 its edge was behind the leaf)
 	-- (which print hangs where: WALL_ART)
 	local pics = WB.model(g, "Pictures")
-	hangArt(pics, o, "corridor", 40.35, 30.4, -1, y)
-	hangArt(pics, o, "breakRoom", 52.5, 30.8, 1, y)
+	hangArt(pics, o, "corridor")
+	hangArt(pics, o, "breakRoom")
 	return g
 end
 
@@ -1278,7 +1290,6 @@ local function upperFurniture(m, o)
 	-- a desk clock, a bookshelf on a partition, an armchair in the corner by the door, a print over it
 	local SHELF_U = { 15.9, 17.9, 35.2, 52.5 }
 	local SHELF_FACE = { -1, 1, 1, 1 }
-	local ARM_U = { 12.3, 29.6, 46.9, 52.5 }
 	for i, c in { 9.05, 26.35, 43.65, 60.95 } do
 		local of = WB.model(up, "Office" .. i)
 		desk(of, "Desk", o, c - 2.5, 7.6, c + 2.5, 10.4, y, 3.0, { c - 2.2, c + 2.2 })
@@ -1293,7 +1304,7 @@ local function upperFurniture(m, o)
 		local au, av = ARM_U[i] + 2.6, 21.4
 		local toward = V(c - au, 0, 12 - av).Unit
 		urban(of, "UrbanLivingArmchair", o, au, av, y, toward.X, toward.Z, true)
-		hangArt(of, o, "office" .. i, au, 24, -1, y)
+		hangArt(of, o, "office" .. i)
 	end
 	-- the upper hall: two armchairs and a side table by the stair's glass, looking out over the walk
 	local hall = WB.model(up, "UpperHall")
@@ -1327,8 +1338,8 @@ local function upperFurniture(m, o)
 	-- the corridor's side of the offices' wall, between offices 2 and 3
 	-- (which print hangs where: WALL_ART)
 	local pics = WB.model(up, "Pictures")
-	hangArt(pics, o, "meetingRoom", 43.5, 30.8, 1, y)
-	hangArt(pics, o, "upperCorridor", 35.0, 24.4, 1, y)
+	hangArt(pics, o, "meetingRoom")
+	hangArt(pics, o, "upperCorridor")
 	return up
 end
 
@@ -1428,6 +1439,53 @@ function OP.retitle()
 		end
 	end
 	return set
+end
+
+-- (2026-12-26) Swaps the built offices' framed prints for WALL_ART's and changes nothing else: in each
+-- place the print hanging there (the BasePart named ...Print nearest the spot, in the place's model)
+-- comes out and WALL_ART's goes into the same model. A print already right stays; a print carrying
+-- tags or attributes (someone else's) is left alone and reported. Returns a line a place.
+function OP.rehang()
+	local root = park()
+	local lines = {}
+	for _, key in { "A", "B" } do
+		local o = OFFICES[key]
+		local f = root:FindFirstChild("Furniture" .. key)
+		for _, place in ART_PLACES do
+			local spot = ART_SPOTS[place]
+			local holder = f and f:FindFirstChild(spot[1])
+			local parent = holder and holder:FindFirstChild(spot[2])
+			if not parent then
+				table.insert(lines, key .. " " .. place .. ": no " .. spot[1] .. "." .. spot[2] .. ", nothing done")
+				continue
+			end
+			local want = at(o, spot[3], spot[4], 0)
+			local old, best = nil, 3
+			for _, c in parent:GetChildren() do
+				if c:IsA("BasePart") and string.sub(c.Name, -5) == "Print" then
+					local d = (V(c.Position.X, 0, c.Position.Z) - want).Magnitude
+					if d < best then old, best = c, d end
+				end
+			end
+			local art = WALL_ART[key][place]
+			local tex = "rbxassetid://" .. URBAN[art[1]][2]
+			if old and (#old:GetTags() > 0 or next(old:GetAttributes()) ~= nil) then
+				table.insert(lines, key .. " " .. place .. ": " .. old.Name .. " has tags or attributes, left alone")
+			elseif old and old.Name == art[1] and old.TextureID == tex then
+				table.insert(lines, key .. " " .. place .. ": " .. old.Name .. " stays")
+			else
+				local was = old and (old.Name .. " " .. old.TextureID:sub(14)) or "nothing"
+				local p = hangArt(parent, o, place)
+				if p then
+					if old then old:Destroy() end
+					table.insert(lines, key .. " " .. place .. ": " .. was .. " -> " .. p.Name .. " " .. p.TextureID:sub(14))
+				else
+					table.insert(lines, key .. " " .. place .. ": " .. art[1] .. " has no cached mesh, " .. was .. " stays")
+				end
+			end
+		end
+	end
+	return lines
 end
 
 OP.OFFICES = OFFICES
