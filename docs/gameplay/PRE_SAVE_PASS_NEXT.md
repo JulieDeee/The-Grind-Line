@@ -1958,7 +1958,7 @@ From the Front wall's list in the Home app, each preview was photographed on the
 - Rowboat at the Dock (tall): the dock on the right, as in the source;
 - Navy and Gold Shapes (square): the navy circle at top left, as in the source.
 
-Each time, Maple Street came back about 60 seconds after the tap (`PREVIEW_SECONDS` 60). One thing noticed: during a preview, the green phone button doesn't open the phone, so a second preview waits for the first to end.
+Each time, Maple Street came back about 60 seconds after the tap (`PREVIEW_SECONDS` 60). One thing noticed: during a preview, the green phone button doesn't open the phone, so a second preview waits for the first to end. *(Department 12 repeated these steps and the phone opened on the first tap; the cause of the lost tap wasn't found.)*
 
 ### 27.4 City Skyline at Dusk, and the old skyline's owner: PASS
 
@@ -2015,11 +2015,11 @@ Restroom and Store Cleaning has the longest step name in the game: "Restrooms: s
 - **Step 2 past 85%:** "Restrooms 90%" beside the green "Next step" button.
 - **Step 3:** a real tap on "Next step" moved to step 3, "Wipe down the coffee bar 0%".
 
-After that tap, the full job card was open ("Step 3 of 4 · Wipe down the coffee bar and the checkout · 0%", with Quit). A tap at the card's top didn't fold it; a second tap lower down did. I saw this once and didn't try it again. The job was then cancelled.
+After that tap, the full job card was open ("Step 3 of 4 · Wipe down the coffee bar and the checkout · 0%", with Quit). A tap at the card's top didn't fold it; a second tap lower down did. I saw this once and didn't try it again. The job was then cancelled. *(Department 12: not a bug. The card had folded itself before my first tap, which opened it again; the second closed it.)*
 
 ### 27.8 Level 12's card: PASS
 
-"LEVEL UP! Level 12", "Well done!", "Next at Level 13: Road Bike", Continue (photographed). The first tap on Continue didn't close it; the second did.
+"LEVEL UP! Level 12", "Well done!", "Next at Level 13: Road Bike", Continue (photographed). The first tap on Continue didn't close it; the second did. *(Department 12: most likely a ringing call raised the phone over the card, so the tap landed between Decline and Answer. The card now steps aside for a call: main 124e4a6, not saved yet.)*
 
 ### 27.9 One leaf job and one mowing job at 100%, with the same pay: PASS
 
