@@ -1576,3 +1576,115 @@ Nobody was stuck in this Play: every try walked back out.
 - **The studio 1A's kitchenette** (and any piece in the own home taller than the counter) has no blocks.
 
 After the Play the simulated device was switched off (ScaleToPhysicalSize, then stopped). The quality settings read as at the start: EditQualityLevel Level01, QualityLevel Level21, SavedQualityLevel QualityLevel10, GraphicsMode Automatic. Nothing was saved or reverted, and no QA or GP_ object is left.
+
+## 23. QA's one full ceiling recheck (Studio = main b3c4476, 220 scripts, digest 2629692974; `Levels.LEVEL_13` off; one Play on Studio's simulated iPhone 17 Pro): FAIL in two places; every home, the cleaning job and outdoors PASS
+
+The rule used is the one given: hair brushing the ceiling for a moment is fine; a head or camera that stays through isn't. A head that came back under within about a third of a second is listed below as a brush. Longer than that is a fail.
+
+**How it was measured:**
+- **Moves:** from the three nearest free floor spots to each piece, walking into it and with jump held, 2.5 s each, then walking back out.
+- **What was read every frame:**
+  - the top of the head and the highest visible part (hair, hat) against the room's real flat ceiling;
+  - the camera against that ceiling;
+  - the head against whatever is directly above it, which matters in stairwells.
+- **Frame rate:**
+  - Studio ran at only about 10 fps in the apartments, about 15 at Birch Court and 29 at Harvest Foods.
+  - Times are therefore good to about a frame: 0.1 s in the apartments, 0.03 s at Harvest.
+  - Studio wasn't the window in front, and I couldn't bring it forward.
+
+### 23.1 Where it fails
+
+1. **The Harvest Foods office upstairs** (Westbridge, CommercePark.KeystoneFoods, OfficeBlock.Upstairs), the room Gameplay named:
+   - **The room:** floor 11.04, ceiling 18.32, so 7.28 studs. It has no NoRoomAbove blocks; the general rule is what acts here.
+   - **Tallest body:**
+     - The head goes up to **+1.01** through at every desk, chair and the table.
+     - The longest unbroken stretch through was **0.69 s**, jump held near −546, −590 (Gameplay's spot, the south desk). Others:
+
+       | Piece | Head over | For |
+       |---|---|---|
+       | North-east chair | +0.97 | 0.45 s |
+       | South desk | +1.00 | 0.41 s |
+       | South desk's chair | +0.96 | 0.38 s |
+       | North desk | +0.99 | 0.36 s |
+       | Table | +1.01 | 0.31 s |
+
+     - The camera went to +1.90 (y 20.2, above the roof's top at 19.2) for 0.16 s.
+     - It also sat at +0.17 (y 18.49, inside the ceiling) for several frames at a time.
+   - **Widest body:**
+     - The head went up to +1.01 for 0.30 s at the north-west chair, from walking alone.
+     - The longest stretch was 0.50 s, jump held at the south desk's chair.
+     - The camera went to +2.98 (y 21.3, above the roof) for up to 0.30 s.
+   - **Default body:**
+     - The head went +0.82 for 0.16 s, walking at the south-east chair.
+     - The camera went to +3.25 (−550.9, 21.6, −569.1, above the roof) for 0.25 s.
+   - **At rest:**
+     - Standing still the head is under: tallest −0.13, widest −0.15, default −1.45.
+     - Legs sink into the chairs and desks, as Gameplay said they would.
+   - The file cabinets, house plant and whiteboard are fine with every body.
+2. **7 Birch Court, tallest body, the window trim in the kitchen's north-east corner, beside the fridge:**
+   - With jump held toward the fridge from the floor at 56, 209, the body gets wedged up on SideWallA.Window.Trim. Its root is at 58.45, 8.16, 213.4, 2 studs up, in the "Jumping" state, rising at 0.0.
+   - The head stays **+0.13 to +0.18** through for **0.59 s and 0.69 s** in one run, then slides back down.
+   - Repeated from the same spot for 6 s with jump held, 4 tries:
+     - Two stayed under (−0.01, −0.85).
+     - Two went over: +0.10 for 0.26 s, and +0.13 for 0.60 s.
+   - Once jump is let go the head is back to −3.2.
+   - It's shallow (the crown only), but at 0.6 s it is longer than the 0.15 s slide-back described for the new rule.
+   - It's on a window trim, not furniture.
+
+### 23.2 What passes
+
+- **The player's own home, studio 1A** (floor 2.4, ceiling 15.6):
+  - All three bodies, at the bed, desk, dresser, plant, fridge, hood, upper cabinets and counter.
+  - Head worst: default −0.93, tallest −0.20, widest −0.61.
+  - Hair up to +1.21 for a moment (tallest at the desk).
+  - The camera stayed under except for one frame at +0.44 and one at +0.28 (each 0.02 s).
+  - Last time's fail at the upper cabinets is gone: no body gets above the counter.
+- **2A**, same pieces, all three bodies: head worst −0.48 (widest, upper cabinets); camera one frame at +0.49.
+- **2B** (floor 16.1, ceiling 26.1), all three bodies, at every piece. The pieces include the dining set's north and west edges and the lounge chair's south edge, where the default body stood last time.
+  - **Default body:** worst −0.80.
+  - **Widest body:** worst −0.30.
+  - **Tallest body:** one brush at the sofa, beside the side table: +0.11 for 0.34 s, root −60.2, 22.2, −28.0. Repeated: +0.07 for 0.17 s, landing on the sofa from the floor at −49, −41. The head came straight back under.
+  - The camera crossed the ceiling only for single frames at the walls, up to +0.61.
+- **1B, tallest body only**, same layout mirrored:
+  - two brushes: +0.13 for one frame at the side table, and +0.09 for 0.16 s at the kitchenette;
+  - camera +0.17 for 0.23 s against the back wall (z −27.0).
+- **12 Oak Lane** (ceiling 12.0):
+  - **Default body:** worst −0.87.
+  - **Widest body:** worst −0.10, on the sofa back; at rest −0.50.
+  - **Tallest body:** one brush at the west side table: +0.19 for 0.28 s, root −144.9, 8.2, 76.1. It stands on that side table with the head 0.28 under. A second run brushed +0.07 for one frame at the lounge chair.
+- **7 Birch Court, default and widest bodies:**
+  - Under anything above them: default −0.79, widest −0.14.
+  - The widest's +0.28 reading was at the edge of the stairwell opening, where nothing is overhead.
+  - **Tallest body,** apart from the window trim:
+    - One brush at the TV stand and bookshelf: +0.23 for 0.21 s, root 58.4, 8.3, 206.9. Repeated: +0.06 for 0.02 s, stepping onto the bookshelf.
+    - At last time's spot (the coffee table's edge by the lounge chair) the head is now under: −0.37 at the coffee table's west edge, and a brush of +0.02 for one frame at the lounge chair's east side.
+- **Cleaning job:**
+  - Apartment Cleaning for Ms. Reed in 2B, with the tallest body, finished on foot at **quality 100**.
+  - The wallet shows "Job: Apartment Cleaning 175" and "Tip: Ms. Reed 35".
+  - Over the whole job the head stayed under (worst −1.31); the camera was +0.23 at most.
+  - Nobody got stuck in any room. Every try that didn't walk straight back could still move 4 to 10 studs.
+  - My first on-foot walkers didn't get there. They went in straight lines, and pathfinding with a body-wide agent found no path. The 2B sofa runs north–south between the lounge chair and the side table, so the room's east part is reached only through a 2.8-stud gap between the dining set and the kitchenette. A path for an agent of radius 1.2 used that gap, and the tallest body walked it.
+- **Outdoors** (Westbridge parking lot, asphalt), all at JumpPower 50:
+  - default 7.27, 7.27, 7.26 (as before);
+  - widest 7.47, 7.49, 7.47;
+  - tallest 7.48, 7.24, 7.25.
+  - The widest and tallest weren't measured outdoors before.
+
+### 23.3 Camera readings that aren't the ceiling
+
+- **Stairwells:** 12 Oak Lane and 7 Birch Court both have a stairwell opening along the west wall, where nothing is above until the upper ceiling at 23.0. The openings are at x < −146, z 78 to 92 at Oak Lane, and x < 34.8, z 200 to 213 at Birch Court.
+  - The camera went into the opening above 12.0, for up to 1.89 s at Oak Lane.
+  - Bodies walking back from the west side tables also climbed the stairs.
+  - At Oak Lane the line from the head to the camera there often crosses the stair treads. The camera sits behind the stairs. That is the stairs, not the ceiling fix.
+- **Oak Lane's east window:** with the widest body jumping at the coffee table, the camera went outside through the east wall's window to x −112, at y 12.5 to 12.8, for 0.20 s.
+
+### 23.4 Not covered
+
+- The Produce office upstairs.
+- Westbridge's homes, including the Linden Court stairs Gameplay mentioned.
+- Other low Westbridge rooms.
+- 1B with the default and widest bodies.
+- A real phone, and the Road Bike.
+- The restroom door, as asked.
+
+After the Play the simulated device was switched off (ScaleToPhysicalSize, then stopped). The quality settings read as at the start: EditQualityLevel Level01, QualityLevel Level21, SavedQualityLevel QualityLevel10, GraphicsMode Automatic. In Edit: 220 scripts, digest 2629692974 (= main b3c4476), `Levels.LEVEL_13` false, and no QA or GP_ object is left.
