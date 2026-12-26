@@ -1,14 +1,17 @@
 # Level 14: the draft plan (Gameplay, 2026-12-25)
 
 **Status: a draft for Julie. Nothing is built, and nothing in Studio or in the game's code has changed.** Julie asked for it
-on 2026-12-25 ("Yes, draft it"). It opens only after Level 13 has been published.
+on 2026-12-25 ("Yes, draft it"). Level 13 is published (2026-12-26), and Level 14 starts once all 33 homes are done.
+
+**Changed on 2026-12-26:** Ms. Tran's Club Plaza Care moves to Level 15 (Julie: "yes lets move ms trans to 15"). The counts and the
+call check below are done again without it. The questions in section 2 are still open.
 
 **In short**
-- **67 jobs to choose from,** the same as Level 13. 14 of them are deliveries, about one in five.
-- **20 new jobs take the place of 19 older ones.** 17 are bigger versions of work the customer already gives. Three are
-  extra: the two bike lanes, and Ms. Tran's club plaza.
+- **66 jobs to choose from,** one fewer than Level 13. 14 of them are deliveries, about one in five.
+- **19 new jobs take the place of 19 older ones.** 17 are bigger versions of work the customer already gives. Two are
+  extra: the two bike lanes.
 - **The big new thing is forklift training** at the T&L Academy: three short stages, free, and nothing lost by failing.
-  Players who pass can take **three small forklift jobs** straight away. They come on top of the 67, so a player who
+  Players who pass can take **three small forklift jobs** straight away. They come on top of the 66, so a player who
   never trains still has a full level.
 - **Details clean 5 cars.** Only two lots have five a player can walk round, so the other details finish on the lot next door.
 - **Work vehicles start:** Mr. Delgado's contract cleaning becomes a route of five vans and trucks.
@@ -36,6 +39,7 @@ before it gets a price, as at Level 13, where most came out shorter than planned
 - **Work vehicles at Levels 14 and 15:** a route of stops, 5 vehicles at 14 and 6 at 15. Box trucks and 18-wheelers may be on it.
 - **The seven newer customers' work** is bunched across Levels 13 to 15, harder and bigger each level.
 - **The ladder:** a business's job gains one more task a level, up to the full job at about Level 16.
+- **Ms. Tran's Club Plaza Care waits for Level 15** (2026-12-26). Her other three jobs stay in Level 14.
 
 ## 2. What Julie needs to answer
 
@@ -55,11 +59,11 @@ before it gets a price, as at Level 13, where most came out shorter than planned
 |---|---|
 | Ringing at Level 14 with Level 13 finished and nothing new | 66 |
 | Older jobs that stop, because a new one takes their place | −19 |
-| New jobs | +20 |
-| **Jobs to choose from** | **67** |
+| New jobs | +19 |
+| **Jobs to choose from** | **66** |
 | Forklift jobs, only for players with the credential | +3 |
 
-The 66 and the calls in section 9 come from the game's own rules and its real jobs, run with stand-ins for the new ones.
+These counts and the calls in section 9 come from the game's own rules and its real jobs, run with stand-ins for the new ones.
 
 | Customer | Level 13 | Level 14 | Customer | Level 13 | Level 14 |
 |---|---|---|---|---|---|
@@ -68,15 +72,13 @@ The 66 and the calls in section 9 come from the game's own rules and its real jo
 | Mrs. Chen | 5 | 4 | Ms. Vasquez | 5 | 4 |
 | Mr. Dawson | 3 | 3 | The five car dealers | 10 | 10 |
 | Mr. Delgado | 4 | 4 | Mrs. Ingram | 2 | 2 |
-| Mr. Hayes | 6 | 6 | Ms. Tran | 3 | **4** |
+| Mr. Hayes | 6 | 6 | Ms. Tran | 3 | 3 |
 | Ms. Moretti | 4 | 4 | Maplewood | 4 | 3 |
 | Mr. Ortiz | 5 | 5 | | | |
 
-With the credential, Mr. Ortiz has 7 and Mr. Hayes 7.
+With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to choose from.
 
-**If Julie wants fewer than 67:** leave Ms. Tran's club plaza for Level 15 (66).
-
-## 4. The 20 new jobs
+## 4. The 19 new jobs
 
 **The car dealers and the Academy: washing joins the sweep, windows and litter (6)**
 
@@ -105,7 +107,7 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7.
   the other halves wait for Level 15.
 - Each takes the place of its Level 13 outside job.
 
-**Mrs. Bennett and Ms. Tran (6)**
+**Mrs. Bennett and Ms. Tran (5)**
 
 | Job | Customer | Tasks | Estimate, pay, XP | Takes the place of |
 |---|---|---|---|---|
@@ -114,7 +116,6 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7.
 | Event Lawn, west side | Ms. Tran | mow about two thirds more of the lawn, up to 10 studs from the event's tables; pick up the litter along its longer path | 105 s, $220, 165 | Event Lawn, southwest |
 | Event Lawn, east side | Ms. Tran | the same on the other side | 105 s, $220, 165 | Event Lawn, southeast |
 | South Green and Lake Path | Ms. Tran | mow; pick up the litter all the way round the lake | 135 s, $280, 205 | South Green |
-| Club Plaza Care | Ms. Tran | blow the plaza's leaves; pick up its litter | 120 s, $250, 185 | nothing: new |
 
 - **The middle of the event lawn stays free** for the event setup, serving and tear-down, so an event never stops these jobs.
   The two lawns by the bandstand wait for Level 15.
@@ -131,7 +132,7 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7.
 - Each takes the place of its Level 13 version.
 - **Which houses are far enough along:** houses 1, 2 and 3 are built, published, and have their fences. Houses 4 to 9 are
   ready on disk, and they wait for garden flowers that cost less when seen from far away. That's my work, after Level 13.
-- **If Julie would rather wait,** the two Level 13 house jobs simply carry on, the count stays at 67, and the Paint Sprayer
+- **If Julie would rather wait,** the two Level 13 house jobs simply carry on, the count stays at 66, and the Paint Sprayer
   still has the bike lanes and the parking spaces.
 
 **Mr. Delgado's work vehicles (1)**
@@ -276,7 +277,8 @@ They ring only for a player who has the credential, from Level 14.
 
 ## 9. What the call check says
 
-The game's own call picker, on this list with stand-ins for the new jobs: about 260 sessions of 50 calls each, run three times.
+The game's own call picker, on this list with stand-ins for the new jobs: 260 sessions of 50 calls each, run three times
+(done again on 2026-12-26, without Club Plaza Care).
 
 | | Westbridge's share | The most often one job rang in 50 calls | Different jobs in a session |
 |---|---|---|---|
@@ -284,12 +286,17 @@ The game's own call picker, on this list with stand-ins for the new jobs: about 
 | **Level 14, this list at 85%** | 85% | 3.6 times, usually House Cleaning | 42 |
 | Level 14, this list at 90% | 90% | 2.7 times | 44 |
 
+- **Nothing repeats too often at 85%.** House Cleaning rings most, 3.3 times in 50 calls, shared by two customers. At Level 13 as
+  built, Pressure Washing rings 4 times. In about one session in five some job rings 5 times or more, against more than one
+  in three at Level 13. No Westbridge job averages more than once a session.
+- **Leaving out the club plaza changes almost nothing.** With it, the busiest job rang 3.5 times instead of 3.6. Ms. Tran calls
+  about twice in 50 calls, as at Level 13, and in 97% of sessions.
 - **85% works without a change,** so I'd keep Julie's figure. The game has it written for Level 13 only, so it has to be
   carried on to 14.
 - **At 90%, Maplewood gets quieter:** three of its four customers call in about three sessions of four, against nine in ten at
   85%.
-- **All 67 jobs ring.** The five dealers each call in 77 to 86% of sessions, much the same as at Level 13. I'd change nothing.
-- **For a player with the credential:** 70 jobs, and nothing else moves.
+- **All 66 jobs ring.** The five dealers each call in 77 to 83% of sessions, much the same as at Level 13. I'd change nothing.
+- **For a player with the credential:** 69 jobs, and nothing else moves.
 - A session of 50 calls takes a bit over 3 hours, rides included, against just under 3 at Level 13.
 
 ## 10. XP from Level 13 to 14: a proposal
@@ -316,7 +323,7 @@ business and customer on this list. No new portrait is needed.
 | Transportation & Logistics | a narrow closed area for the bike lanes; closed areas at the five dealers, the transfer yard, the van lane and the van apron; names on the three work vans that have none | those jobs |
 | World | no driveway crosses the two bike lane stretches; the Academy's upstairs floor marked for sweeping | those jobs |
 | Residential | the back fences at houses 1 and 2, as built | the two house jobs |
-| Gameplay | the 20 jobs; details over two lots; the work-vehicle route; the course, the credential and its saving; the three forklift jobs; the Paint Sprayer; the 85% at Level 14; timing and pricing | |
+| Gameplay | the 19 jobs; details over two lots; the work-vehicle route; the course, the credential and its saving; the three forklift jobs; the Paint Sprayer; the 85% at Level 14; timing and pricing | |
 | Department 12 | the credential in Skills; calls waiting during the course; the counter's card; Level 14 on the phone; the sprayer's shop picture | |
 | QA | every new job end to end; the course on a phone, left halfway in every stage; two players at once; an old save moving on | opening |
 
@@ -328,7 +335,7 @@ business and customer on this list. No new portrait is needed.
 4. Five-car details and the Fleet Wash Route.
 5. The course, then Produce's two forklift jobs, then Junction's.
 
-**One switch opens it all,** as at Level 13, and an older job stops only in the same save as the one that replaces it. The 67
+**One switch opens it all,** as at Level 13, and an older job stops only in the same save as the one that replaces it. The 66
 jobs don't need the forklift. If it takes longer, Julie can choose to open the jobs first, but I'd open them together, since
 training is what makes this level new.
 
@@ -339,8 +346,10 @@ training is what makes this level new.
 - **The houses:** cleaning inside, once they're furnished.
 - **Outside work:** the other halves of Brightwater's van lane and Lakeside's van apron; the Academy's yard, in its 20 grounds
   minutes each hour; Commercial Motors' truck shop, and the dealers' yards.
-- **Ms. Tran:** the lawns by the bandstand, washing the club plaza, the trail and the bridge walks, and the boulevard's medians
-  if nothing drives there.
+- **Ms. Tran's Club Plaza Care** (moved from Level 14; Julie, 2026-12-26: "yes lets move ms trans to 15"): blow the plaza's leaves
+  and pick up its litter. It's a new job and takes no older one's place. Estimate, pay, XP: 120 s, $250, 185.
+- **Ms. Tran's other work:** the lawns by the bandstand, washing the club plaza, the trail and the bridge walks, and the
+  boulevard's medians if nothing drives there.
 - **The ladder's next step** for the six Level 11 businesses, The Copper Spoon and Town Hall.
 - **Also settled for later:** rowing at Level 15, the moped at 20 and the Cycling Club at 21.
 - **Not in this plan:** buying a flat. An older idea puts it at Level 14, but it belongs to the housing plan.
