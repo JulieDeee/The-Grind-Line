@@ -350,7 +350,7 @@ function Unlocks.joined(entries: { Entry }): { Entry }
 	return out
 end
 
--- The next level that opens something the card would list, and its first entry (for "Next: ..."). A
+-- The next level that opens something the card would list, and its first entry (for "Next at Level 13: Road Bike"). A
 -- group by its own name, with no number: the player may have one of its pieces already.
 function Unlocks.nextAfter(entries: { Entry }, level: number): (number?, Entry?)
 	for _, e in entries do
