@@ -38,11 +38,23 @@
 --   SouthBlock The south row's planning block (greybox site 27), sized to the deeper townhomes' row
 --              of 7: x -566 to -414, z -952 to -914, 38.4 high (the parapet), its label to match; its
 --              first size kept in attributes. Residential builds the row itself later.
--- Still to come: the parking's way in (ask D), with the apartments.
+-- (2026-12-26, block B's turn; the edge agreed with Residential: their parking's north edge z -1022,
+-- its top 0.2, its kerb open at x -262..-248, Residential.luau's PARK)
+--   AskD       The residents' parking's way in from Market Street (ask D), in Streets.WayIn: x -262 to
+--              -248, 14 wide (two-way for cars, the van one way at a time). Market's south sidewalk
+--              stays level across it (0.8) behind a 1.5-deep ramp in its kerb side for vehicles (0.2 up
+--              to 0.8), as at the crescent's driveways, so people on foot keep the right of way; behind
+--              the walk the asphalt ramps down to the parking's 0.2 over the last 2 (z -1024 to -1022).
+--              Market's south bike lane is dashed across the mouth in its own green. The greybox south
+--              sidewalk and bike lane are cut there: each keeps its west piece (its size before the cut
+--              kept in ResidentialStreetsWayInSize and ResidentialStreetsWayInPosition, so a rerun starts
+--              again from it), a clone tagged ResidentialStreetsWayInCut the east piece. Linden Court
+--              cuts the same sidewalk first: after a rerun of Linden, run AskD again. No tree or lamp
+--              stands within 10 of it; nothing else on Market Street moves.
 -- tools/westbridge-plan/crescent-checks.luau checks the line, the clearances, the cuts and the
 -- corners before building (lune run tools/westbridge-plan/crescent-checks).
 --   ResidentialStreets.build("Crescent")
---   ResidentialStreets.build("Linden") -- then AskA, Courtyard, SouthBlock
+--   ResidentialStreets.build("Linden") -- then AskA, Courtyard, SouthBlock, AskD
 --   ResidentialStreets.report()   -- counts and the as-built points for Residential (read-only)
 
 local WB = require(script.Parent.WB)
@@ -456,6 +468,77 @@ function RS.askA()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- Ask D: the residents' parking's way in from Market Street
+----------------------------------------------------------------------------------------------------
+local D = {
+	X = { -262, -248 }, -- the way in (x), 14 wide
+	KERB = LC.MARKET.kerb, BACK = LC.MARKET.back, -- Market Street's south sidewalk (z)
+	PARK = -1022, PARK_Y = 0.2, -- the residents' parking's north edge and top (Residential's PARK)
+	RAMP = 1.5, -- the vehicles' ramp in the walk's kerb side, as at the crescent's driveways
+	LANE = -1031, -- the middle of Market Street's south bike lane (z), 4 wide
+}
+
+-- A greybox Market Street part across the way in, cut there (see AskD at the top)
+local function cutForWayIn(market, name, zc)
+	for _, d in market:GetChildren() do
+		if d.Name == name and d:GetAttribute(KEY .. "WayInCut") then d:Destroy() end
+	end
+	local part
+	for _, p in market:GetChildren() do
+		if p.Name == name and p:IsA("BasePart") then
+			local s0 = p:GetAttribute(KEY .. "WayInSize")
+			if s0 then
+				p.Size, p.Position = s0, p:GetAttribute(KEY .. "WayInPosition")
+			end
+			if math.abs(p.Position.Z - zc) < 0.1 and p.Position.X - p.Size.X / 2 < D.X[1] and p.Position.X + p.Size.X / 2 > D.X[2] then
+				part = p
+			end
+		end
+	end
+	assert(part, "AskD: Market Street's " .. name .. " across the way in not found")
+	local s, c = part.Size, part.Position
+	part:SetAttribute(KEY .. "WayInSize", s)
+	part:SetAttribute(KEY .. "WayInPosition", c)
+	local a0, a1 = c.X - s.X / 2, c.X + s.X / 2
+	local east = part:Clone()
+	for k in east:GetAttributes() do east:SetAttribute(k, nil) end
+	east:SetAttribute(KEY .. "WayInCut", true)
+	east.Parent = market
+	part.Size, part.Position = V(D.X[1] - a0, s.Y, s.Z), V((a0 + D.X[1]) / 2, c.Y, c.Z)
+	east.Size, east.Position = V(a1 - D.X[2], s.Y, s.Z), V((D.X[2] + a1) / 2, c.Y, c.Z)
+	return part, a0, a1
+end
+
+function RS.askD()
+	local market = greybox("Roads/Market Street")
+	assert(market, "AskD: the greybox's Market Street not found")
+	local m = section("WayIn", { Street = "Market Street", Ask = "D", Serves = "Residents' parking" })
+	local _, w0, w1 = cutForWayIn(market, "Sidewalk", (D.KERB + D.BACK) / 2)
+	local lane = cutForWayIn(market, "BikeLane", D.LANE)
+	local x0, x1 = D.X[1], D.X[2]
+	local xc, wide = (x0 + x1) / 2, x1 - x0
+	-- the walk across it: level at 0.8 behind the ramp in its kerb side (0.2 up to 0.8 over 1.5)
+	local walk = WB.model(m, "Sidewalk")
+	WB.rect(walk, "RampBase", x0, D.KERB, x1, D.KERB + D.RAMP, 0, Y, L.walk)
+	wedge(walk, "DriveRamp", V(xc, 0, D.KERB), V(0, 0, 1), wide, D.RAMP, Y, WALK_Y, L.walk)
+	WB.rect(walk, "Sidewalk", x0, D.KERB + D.RAMP, x1, D.BACK, 0, WALK_Y, L.walk)
+	-- behind the walk, the asphalt down to the parking's top over the last 2
+	local road = WB.model(m, "Road")
+	WB.rect(road, "AsphaltBase", x0, D.BACK, x1, D.PARK, 0, D.PARK_Y, L.asphalt)
+	wedge(road, "Asphalt", V(xc, 0, D.PARK), V(0, 0, -1), wide, D.PARK - D.BACK, D.PARK_Y, WALK_Y, L.asphalt)
+	-- the bike lane dashed across the mouth in its own green: two dashes of 4, 4 apart, 1 in from each side
+	local bike = { color = lane.Color, finish = { material = lane.Material }, transparency = lane.Transparency, collide = false, shadow = false }
+	local ly0, ly1 = lane.Position.Y - lane.Size.Y / 2, lane.Position.Y + lane.Size.Y / 2
+	local paint = WB.model(m, "Paint")
+	for _, x in { x0 + 1, x0 + 9 } do
+		WB.rect(paint, "BikeLaneDash", x, D.LANE - 2, x + 4, D.LANE + 2, ly0, ly1, bike)
+	end
+	print(string.format("[ResidentialStreets] AskD: the way in x %d..%d from Market's kerb (z %d) to the parking (z %d), the walk level across it; Market's south sidewalk (x %.0f..%.0f) and bike lane cut at it, the lane dashed across",
+		x0, x1, D.KERB, D.PARK, w0, w1))
+	return m
+end
+
 function RS.courtyard()
 	local m = section("LindenCourtyard", { Area = "Linden Court courtyard", Plan = "Sheet 35" })
 	-- 1. the greybox courtyard lot set aside
@@ -539,7 +622,7 @@ end
 ----------------------------------------------------------------------------------------------------
 function RS.report()
 	local out = {}
-	for _, name in { "LindenCourt", "LoopStrip", "LindenCourtyard" } do
+	for _, name in { "LindenCourt", "LoopStrip", "LindenCourtyard", "WayIn" } do
 		local s = streets():FindFirstChild(name)
 		if s then
 			local lights, shadows = 0, 0
@@ -578,6 +661,7 @@ local SECTIONS = {
 	AskA = RS.askA,
 	Courtyard = RS.courtyard,
 	SouthBlock = RS.southBlock,
+	AskD = RS.askD,
 }
 
 function RS.build(name)
