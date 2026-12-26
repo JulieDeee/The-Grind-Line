@@ -247,6 +247,8 @@ They ring only for a player who has the credential, from Level 14.
 - **Two players at Produce** can each do a forklift job at the same time. A forklift job and a sweep of the same floor can't run
   together: the second one waits its turn, as today.
 - **Leaving a job** works as it does for every job today. The forklift and pallets are cleared away.
+- **A forklift is kept for the player** from the moment they accept a job, or start the course, until it ends for any reason.
+  That includes a player who never reaches the building. So nobody arrives to find the last one gone.
 - **The clock starts** when the player gets in, so walking to the warehouse isn't part of it.
 - **Kept for Level 15:** loading real trucks, the top shelf, more pallets a job, Harvest Foods and Brightwater Linen.
 
