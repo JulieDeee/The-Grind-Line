@@ -619,7 +619,12 @@ calls are 55 to 97 throughout, against 600):
 World's rule in `WB.tree` does it: a quarter smaller than the scale given, never under 12 studs, the trunk's
 collider unchanged. The homes' builder keeps its first scales, so it's only to be run for houses 4 to 9 and block B once
 World's `WB` and `Scene` are in the kit. With that rule the dry runs show 12.0 to 21.0 studs. World resizes the ones
-already standing (houses 1 to 3, block A). Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
+already standing (houses 1 to 3, block A).
+**House 2's front oak keeps its full size** (`asGiven` in `SH.HOMES`): smaller, its leaves would hang under 7 studs
+over house 1's driveway (Executive Development's rule 1). Tested the same way on 2026-12-26, no other tree at the
+nine houses or block B brings a new leaf under 7 over a walk or drive. **To decide before they're built,** both at
+either size: house 5's dogwood hangs over North Avenue's sidewalk (lowest 1.5) and house 6's maple over the
+crescent's (lowest 2.1), by their collision shapes. A slimmer tree in each spot would clear both. Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
 
 ## 5. The budget (measured at each checkpoint)
 
