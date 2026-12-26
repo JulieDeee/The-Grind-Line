@@ -615,8 +615,10 @@ calls are 55 to 97 throughout, against 600):
 - The approved lighter boxwood, once it's imported, takes about 93,000 off at most. Not enough alone.
 - Pictures 83 (all) and 84 (none past 80), from the west end. The walk and Julie's pictures wait for the decision.
 
-**Still to come with block B:** the courtyard between the blocks keeps its plain lawn. Picture 30 shows five
-trees on it; block A's grounds have two, and the other three aren't in any builder yet.
+**The trees are a quarter smaller (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller").**
+In the builder for all nine houses and both blocks: 0.75 of the first scales, and the back gardens' dogwoods 12 studs,
+the least allowed. The dry runs show 12.0 to 21.0 studs. World resizes the ones already standing (houses 1 to 3,
+block A). Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
 
 ## 5. The budget (measured at each checkpoint)
 
