@@ -23606,6 +23606,41 @@ do
 		end
 	end)
 
+	-- (Gameplay, 2026-12-26: a painting seen for the first time was a grey square for some seconds)
+	test("shopping: a painting's tile has its icon until the picture has come, never a grey square", function()
+		local catalog, home = withPaintings()
+		local p = shopPhone(11, { items = catalog, lifestyle = home })
+		local function icon(id)
+			for _, d in p.find(id):GetDescendants() do
+				if d:IsA("TextLabel") and (d.Text == "🖼️" or d.Text == "🛋️") then
+					return d.Text
+				end
+			end
+			return nil
+		end
+		p.app.show("WallArt")
+		eq(icon("LemonsPrint"), "🖼️", "a painting")
+		eq(icon("ModernComfortAbstractPrint"), "🖼️", "and the two that were there")
+		p.app.show("Furniture")
+		eq(icon("UrbanLivingSofa"), "🛋️", "furniture as before")
+		-- the order: drawn from its own copy (the piece may be given back meanwhile), out of sight, then shown
+		local src = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
+		local at = 1
+		for _, step in {
+			"local view = furnitureView(tile, prop, hung)",
+			"if hung and not arrived[model] then",
+			"view.Visible = false",
+			"arrived[model] = untilLoaded(view)",
+			"view.Visible = true",
+			"icon.Visible = false",
+		} do
+			local found = src:find(step, at, true)
+			assert(found, step)
+			at = found :: number
+		end
+		eq(src:find("while not loaded and os.clock() - from < PICTURE_WAIT do", 1, true) ~= nil, true, "and never for good")
+	end)
+
 	test("shopping: a painting bought with both walls full isn't said to be hung", function()
 		local catalog, home = withPaintings()
 		local function bought(id, placed)
