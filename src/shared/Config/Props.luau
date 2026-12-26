@@ -94,20 +94,22 @@ local function furniture(name: string, mesh: number, texture: number, size: Vect
 end
 
 -- (Julie, 2026-12-25) A framed painting (Config/Lifestyle WALL_ART): one frame model a shape, shared by
--- every painting of that shape, and the painting itself is the model's picture. It faces -Z. Uploaded by
--- World, 2026-12-26. An id of 0 would mean one that isn't yet: that painting is left out below.
+-- every painting of that shape, and the painting itself is the model's picture. Uploaded by World,
+-- 2026-12-26: Roblox's importer turned all three round (the picture on +Z, a plain back on -Z), so each is
+-- turned back to face -Z like the rest. An id of 0 would mean one that isn't uploaded: left out below.
 local FRAMES = {
 	Wide = { mesh = 117205779062839, size = Vector3.new(4.5, 2.73, 0.3) },
 	Tall = { mesh = 75381397955683, size = Vector3.new(3.04, 3.7, 0.3) },
 	Square = { mesh = 101411136241682, size = Vector3.new(4, 4, 0.18) },
 }
+local FRAME_TURN = CFrame.Angles(0, math.pi, 0)
 local notUploaded: { string } = {}
 local function painting(name: string, shape: "Wide" | "Tall" | "Square", picture: number): Prop
 	local frame = FRAMES[shape]
 	if frame.mesh == 0 or picture == 0 then
 		table.insert(notUploaded, name)
 	end
-	return furniture(name, frame.mesh, picture, frame.size)
+	return furniture(name, frame.mesh, picture, frame.size, FRAME_TURN)
 end
 
 -- A piece whose picture is tinted by a look saved in the place (Piece.surface).
