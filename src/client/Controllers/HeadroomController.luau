@@ -9,8 +9,8 @@
 -- It's all on this player's own screen, for their own character; nothing goes to the server.
 --
 -- On a touch screen Roblox jumps for the player at what they walk into. In a home that stays: it's the
--- way over the furniture (in Maplewood Apts 2B a piece of trash lies behind a gap too narrow to walk
--- through). In a camera zone (the restrooms, the narrow stairs) it's off, and where the zone says
+-- way over a coffee table (in Maplewood Apts 2B a piece of trash lies behind a gap too narrow to walk
+-- through). Nobody gets up on the taller furniture under a low ceiling (PropService.keepOff). In a camera zone (the restrooms, the narrow stairs) it's off, and where the zone says
 -- NoClimbing (the restrooms, all on one floor) nobody climbs up onto a toilet or a sink by walking at it.
 
 local Players = game:GetService("Players")

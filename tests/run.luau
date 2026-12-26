@@ -24559,6 +24559,43 @@ test("Heads stay under low ceilings: a jump is as high as the room, at a slow ph
 	eq(hc:find("if not Workspace:Raycast(from, step, params) then", 1, true) ~= nil, true, "what's in front is no ceiling")
 	eq(require("@lune/fs").readFile("src/client/init.client.luau"):find('"HeadroomController"', 1, true) ~= nil, true, "started")
 end)
+test("Heads stay under low ceilings: nobody gets up on furniture they can't stand on, and a coffee table stays the way over", function()
+	-- (QA, 2026-12-25, PRE_SAVE_PASS_NEXT section 21: on 2B's bed the tallest player's head was 1.1 studs
+	-- through the ceiling for as long as they stood there; a piece is solid to its highest point)
+	local Headroom = require("../src/shared/Util/Headroom")
+	local fs = require("@lune/fs")
+	local props = fs.readFile("src/shared/Config/Props.luau")
+	local function piece(name: string): (number, boolean)
+		local text = props:match("\n\t" .. name .. " = {(.-)\n\t},\n") or ""
+		local tall = text:match("^%s*size = Vector3%.new%([%d%.]+, ([%d%.]+), [%d%.]+%)")
+		return tonumber(tall) or error(`no size for {name}`), text:find('\n\t\tsolid = "Box",', 1, true) ~= nil
+	end
+	local CEILING = 10 -- Maplewood Apts 1B and 2B, 12 Oak Ln, 7 Birch Ct
+	for home, scale in { ["the upstairs apartments"] = 1.5, ["the two houses"] = 1.3 } do
+		for _, name in { "Sofa", "Bed", "LoungeChair", "Armchair", "SideTable", "Bookshelf", "DiningSet" } do
+			local tall, box = piece(name)
+			eq(box, true, `{name}: solid to its highest point`)
+			eq(Headroom.fits(CEILING - tall * scale), false, `{name} in {home}: nobody up there`)
+		end
+		eq(Headroom.fits(CEILING - piece("CoffeeTable") * scale), true, `a coffee table in {home}: still a step over`)
+	end
+	eq(Headroom.fits(13.2 - piece("Bed") * 1.5), true, "2A's high ceiling: as before")
+	eq(Headroom.TALLEST >= 6.9, true, "the tallest body measured, its hair included (6.8), and a little")
+	local ps = fs.readFile("src/server/Services/PropService.luau")
+	local over = ps:match("local function keepOff%(.-\nend\n") or ""
+	eq(over:find("over.CanQuery = false", 1, true) ~= nil, true, "no look for a clean floor, a reach or a ceiling finds it")
+	eq(over:find("over.CanCollide", 1, true), nil, "but it's solid")
+	local laid, open = ps:find("\t\tkeepOffTall(fitted)\n", 1, true), ps:find("\t\tready = true\n\t\treadyEvent:Fire()\n", 1, true)
+	eq(laid ~= nil and open ~= nil and laid < open, true, "there before anyone's let in to work")
+end)
+test("doors: none closes by itself on a player standing where it swings", function()
+	-- (QA, 2026-12-25: a restroom door shut after 12 s and pushed a player 3.7 studs through the doorway)
+	local ds = require("@lune/fs").readFile("src/server/Services/DoorService.luau")
+	local wait = ds:find("elseif inTheWay(closed.Position, reach) then\n\t\t\t\t\t\t\tcloseLater(1)\n", 1, true)
+	local shut = ds:find("\t\t\t\t\t\t\tswing(false)\n", 1, true)
+	eq(wait ~= nil and shut ~= nil and wait < shut, true, "it waits, and looks again each second")
+	eq(ds:find("prompt.Triggered:Connect(function()\n\t\tswing(not isOpen)", 1, true) ~= nil, true, "Close still closes it at once")
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
