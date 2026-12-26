@@ -17830,7 +17830,8 @@ do
 	local JobBar = require("../src/shared/Util/JobBar")
 	local JobCard = require("../src/shared/Util/JobCard")
 	-- Builder Sans's own letter widths, " " to "~", in thousandths of the text's size (read from Roblox's
-	-- BuilderSans-Bold.otf and BuilderSans-ExtraBold.otf), and HudController's twentieth to spare
+	-- BuilderSans-Bold.otf and BuilderSans-ExtraBold.otf). Studio draws them 1.047 times as wide (measured
+	-- there, 2026-12-25); then HudController's fiftieth to spare
 	-- stylua: ignore
 	local WIDTHS = {
 		Bold = "198 221 363 544 460 710 559 213 290 290 342 411 210 278 210 337 513 323 464 466 486 467 488 419 502 488 232 232 411 411 411 429 729 559 504 537 557 457 456 550 571 222 401 515 449 710 571 591 498 591 509 456 441 548 568 762 522 510 444 299 337 299 378 335 219 449 487 423 487 450 321 489 477 206 202 421 206 698 477 468 487 487 329 383 320 469 456 640 425 456 369 379 233 379 476",
@@ -17847,7 +17848,7 @@ do
 			local letter = letters[if heavy then "Heavy" else "Bold"][code - 31]
 			wide += if letter then tonumber(letter) :: number else 700
 		end
-		return math.ceil(wide / 1000 * size * 1.05)
+		return math.ceil(wide / 1000 * size * 1.047 * 1.02)
 	end
 	local function lay(words)
 		return JobBar.lay(words, measure, HudLayout.BAR_WIDEST)

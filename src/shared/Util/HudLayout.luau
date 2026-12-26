@@ -15,7 +15,7 @@ HudLayout.CARD = 320 -- the job card's width
 HudLayout.GAP = 8 -- the least room between the card and what's beside, above or under it
 -- (Julie, 2026-12-25) On a touch screen the card folds to a slim bar (Util/JobBar).
 HudLayout.BAR = 42 -- its height: 30 pixels on a phone
-HudLayout.BAR_WIDEST = 360 -- and the widest it gets: 259 pixels there
+HudLayout.BAR_WIDEST = 366 -- and the widest it gets: 264 pixels there
 HudLayout.TAP = 44 -- the least a finger needs, in the screen's own pixels
 
 -- The bottom edge of the pills, from the heights of the ones showing.
