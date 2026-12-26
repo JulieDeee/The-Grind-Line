@@ -1914,7 +1914,7 @@ From the yard, the pines along the west wall just reach the top of the wall, a f
 
 - In the Front wall's list, Cream Bicycle, which hung over the bed, showed "Owned · In storage", the same words as a piece that isn't hung anywhere. For Department 12.
 - "Arrange in Home" opens the Home app on My home, not on Decorations, so it takes one more tap.
-- The phone's "Rotate" button read "On" at the start and "Off" after the Level 11 card's Open. I never tapped it.
+- The phone's "Rotate" button read "On" at the start and "Off" after the Level 11 card's Open. *(Corrected by Department 12's trace: it was one of my taps, meant for the Level 10 card's Continue. The sideways phone was still open over that card, with Rotate at that spot. Their fixes for this and the two items above are on `phone/paintings-load` 9b9b6ff, for after the save.)*
 
 ### 26.11 Not covered
 
