@@ -5,12 +5,29 @@
 -- Built by the house kit (ServerStorage.GrindLineKit, Pieces.door).
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
 local DoorService = {}
 
 local SWING = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local AUTO_CLOSE = 12 -- seconds
+local BESIDE = 1.5 -- studs past the door's edge that still count as in its way (half a player, and a little)
+
+-- (QA, 2026-12-25) Is a player where the door swings? It pushed them, 3.7 studs through the doorway at
+-- the truck stop's restrooms, when it closed by itself. `reach`: from the hinge to the door's edge.
+local function inTheWay(hinge: Vector3, reach: number): boolean
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			local off = root.Position - hinge
+			if math.abs(off.Y) < 6 and Vector3.new(off.X, 0, off.Z).Magnitude < reach + BESIDE then
+				return true
+			end
+		end
+	end
+	return false
+end
 
 -- each working door's hold-open; `quiet`: with no Open/Close prompt meanwhile
 local held: { [Instance]: (seconds: number, quiet: boolean?) -> () } = {}
@@ -50,6 +67,7 @@ local function setup(door: Instance)
 	prompt.Parent = attachment
 
 	local solid = slab.CanCollide
+	local reach = math.max(slab.Size.X, slab.Size.Z)
 	local isOpen = false
 	local generation = 0
 	local heldUntil = 0 -- someone walking through keeps it open until then (DoorService.hold)
@@ -68,10 +86,12 @@ local function setup(door: Instance)
 			local function closeLater(delay: number)
 				task.delay(delay, function()
 					if isOpen and generation == mine then
-						-- not while someone is still walking through
+						-- not while someone is still walking through, or stands where it swings
 						local left = heldUntil - os.clock()
 						if left > 0 then
 							closeLater(left)
+						elseif inTheWay(closed.Position, reach) then
+							closeLater(1)
 						else
 							swing(false)
 						end
