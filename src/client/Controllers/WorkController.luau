@@ -32,6 +32,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
+local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
@@ -39,6 +40,7 @@ local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FarFlowers = require(ReplicatedStorage.Shared.Util.FarFlowers)
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 
@@ -83,6 +85,7 @@ local SHOWN_FROM_START = {
 	Weed = true,
 	Leaves = true,
 	Mud = true,
+	Scrub = true,
 	Grime = true,
 	Blow = true,
 	Trash = true,
@@ -93,8 +96,8 @@ local SHOWN_FROM_START = {
 	Setup = true, -- (Level 11) the whole event layout's marks, chairs and tables alike
 }
 
--- A finished flower, and what of it is drawn now (Util/FarFlowers).
-type Bloom = { plant: BasePart, light: BasePart?, isLight: boolean, faded: number }
+-- A finished flower: where it stands, its turn to go far away, and how faded it is (Util/FarFlowers).
+type Bloom = { plant: BasePart, at: Vector3, turn: number, faded: number }
 
 -- A tree's canopy, seen from above: an oval round its middle, and its top.
 type Canopy = { x: number, z: number, rx: number, rz: number, top: number }
@@ -134,6 +137,11 @@ type Work = {
 	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
 	keptAt: number?, -- when it became finished work (os.clock)
 	blooms: { Bloom }?, -- finished work's flowers, once they've stopped growing (farFlowers)
+	bedMiddle: Vector3?, -- the middle of them, and how far they reach from it
+	bedReach: number?,
+	bedShown: number?, -- 1: all are drawn; 0: none is; nil: somewhere between
+	-- Litter: the step being picked up, since when, and how much of it was picked up already (canPick).
+	picking: { step: number, at: number, from: number }?,
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -496,6 +504,23 @@ end
 local TALL_FLOWERS = { "Salvia", "Phlox", "Salvia", "Petunia", "Phlox" }
 local LOW_FLOWERS = { "Petunia", "Alyssum", "Pansy", "Catmint", "Marigold", "Alyssum", "Pansy" }
 
+-- (2026-12-24, found by Residential: in 2 Plays of 3 every planted bed had the old block flowers) The
+-- beds in flower are drawn as the player joins, and on a new server the realistic plants come a few
+-- seconds later. So the drawing waits for them, up to 15 seconds. A flower drawn before its plant is
+-- here anyway changes to it as soon as it comes (correctEarly).
+local PLANTS_WAIT = 15
+
+local function waitForPlants()
+	local giveUp = os.clock() + PLANTS_WAIT
+	for _, kinds in { TALL_FLOWERS, LOW_FLOWERS } do
+		for _, name in kinds do
+			while not meshTemplate(name) and os.clock() < giveUp do
+				task.wait(0.1)
+			end
+		end
+	end
+end
+
 -- (2026-12-24) The Pro Litter Picker's longer arm: litter past the job's own reach is only taken with
 -- nothing solid between it and the player, so it never comes through a wall from the next room.
 local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
@@ -510,6 +535,35 @@ local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
 	return Workspace:Raycast(from, spot + Vector3.new(0, 0.5, 0) - from, params) ~= nil
+end
+
+-- (2026-12-25) The sponge reaches a whole toilet from its stall's doorway: only what the player has a
+-- clear way to, never through a partition or a wall. Another toilet or sink isn't in the way, nor
+-- what nobody sees (the block that keeps players off the toilet).
+local function inSight(w: Work, from: Vector3, spot: Vector3, names: { [string]: any }): boolean
+	local ignore: { Instance } = { w.folder }
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	params.RespectCanCollide = true
+	local hit = Workspace:Raycast(from, spot - from, params)
+	while hit and hit.Instance:IsA("BasePart") and hit.Instance.Transparency >= 1 do
+		params:AddToFilter(hit.Instance)
+		hit = Workspace:Raycast(from, spot - from, params)
+	end
+	local at: Instance? = if hit then hit.Instance else nil
+	while at and at ~= Workspace do
+		if names[at.Name] then
+			return true
+		end
+		at = at.Parent
+	end
+	return hit == nil
 end
 
 -- The way to the wall (a house's, or its porch's) nearest a spot along Z, within 7 studs.
@@ -554,6 +608,94 @@ local function backRow(w: Work, index: number, spot: Vector3): boolean
 	return true
 end
 
+-- bloom 0 = thirsty (drooping, faded), 1 = watered (upright, bright). size: how grown it is.
+local function setBloom(flower: Model, bloom: number, size: number?)
+	local plant = flower:FindFirstChild("Plant") :: Model?
+	local base = flower:GetAttribute("Base")
+	if not plant or typeof(base) ~= "CFrame" or not flower.Parent then
+		return
+	end
+	flower:SetAttribute("Bloom", bloom)
+	if size then
+		flower:SetAttribute("Grown", size)
+	end
+	if plant:GetAttribute("Mesh") then
+		-- A realistic plant can't change colour (its picture is baked in): a thirsty one sags a
+		-- little and shrinks back, and perks up and fills out when watered.
+		local grown = flower:GetAttribute("Grown")
+		if type(grown) == "number" then
+			plant:ScaleTo(math.max(0.05, grown * (0.82 + 0.18 * bloom)))
+		end
+		plant:PivotTo(base * CFrame.Angles(0.3 * (1 - bloom), 0, 0.15 * (1 - bloom)))
+	else
+		if size then
+			plant:ScaleTo(math.max(0.05, size))
+		end
+		plant:PivotTo(base * CFrame.Angles(WILT_TILT * (1 - bloom), 0, 0))
+	end
+	for _, p in plant:GetChildren() do
+		local bright = p:GetAttribute("Bright")
+		if p:IsA("BasePart") and typeof(bright) == "Color3" then
+			p.Color = WILTED:Lerp(bright, 0.35 + 0.65 * bloom)
+		end
+	end
+	local soil = flower:FindFirstChild("Soil") :: BasePart?
+	if soil then
+		soil.Color = DUG_SOIL:Lerp(WET_SOIL, bloom)
+	end
+end
+
+-- A flower's realistic plant, standing at `base`. Nil if it hasn't arrived yet.
+local function realPlant(flower: Model, kind: string, tall: boolean, base: CFrame): Model?
+	local plant = Instance.new("Model")
+	plant.Name = "Plant"
+	local width = random:NextNumber(0.85, 1) * (if tall then 1.2 else 1) -- the back row stands a little taller
+	if not meshAt(plant, kind, width, base) then
+		return nil
+	end
+	plant:SetAttribute("Mesh", true)
+	plant.WorldPivot = base
+	plant.Parent = flower
+	return plant
+end
+
+-- (2026-12-24) Flowers drawn with the old block look because their plant hadn't arrived. Each one
+-- changes to its realistic plant when that comes, as grown and as watered as it was.
+local early: { [Model]: { kind: string, tall: boolean } } = {}
+local correcting = false
+
+local function correctEarly()
+	if correcting then
+		return
+	end
+	correcting = true
+	task.spawn(function()
+		while next(early) do
+			task.wait(0.5)
+			for flower, was in early do
+				if not flower.Parent then
+					early[flower] = nil -- gone: weeded, or the bed was drawn again
+				elseif meshTemplate(was.kind) then
+					early[flower] = nil
+					local blocks = flower:FindFirstChild("Plant")
+					local base = flower:GetAttribute("Base") :: CFrame
+					if realPlant(flower, was.kind, was.tall, base) then
+						if blocks then
+							blocks:Destroy()
+						end
+						setBloom(
+							flower,
+							(flower:GetAttribute("Bloom") :: number?) or 0,
+							flower:GetAttribute("Grown") :: number?
+						)
+					end
+				end
+			end
+		end
+		correcting = false
+	end)
+end
+
 -- A flower in a patch of dug soil. Its "Plant" part bends and fades when thirsty (setBloom).
 local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	local flower = Instance.new("Model")
@@ -561,20 +703,18 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	local base = CFrame.new(spot) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
 	local soil = disc(flower, 1.2, spot + Vector3.new(0, 0.04, 0), DUG_SOIL, Enum.Material.Ground)
 	soil.Name = "Soil"
-	local plant = Instance.new("Model")
-	plant.Name = "Plant"
 	-- A realistic flowering plant: tall ones at the back, low ones in front, in turn along the bed.
 	local tall = backRow(w, index, spot)
 	local kinds = if tall then TALL_FLOWERS else LOW_FLOWERS
-	local width = random:NextNumber(0.85, 1) * (if tall then 1.2 else 1) -- the back row stands a little taller
-	if meshAt(plant, kinds[index % #kinds + 1], width, base) then
-		plant:SetAttribute("Mesh", true)
-		plant.WorldPivot = base
-		plant.Parent = flower
-		flower:SetAttribute("Base", base)
+	local kind = kinds[index % #kinds + 1]
+	flower:SetAttribute("Base", base)
+	flower:SetAttribute("Tall", tall)
+	if realPlant(flower, kind, tall, base) then
 		flower.Parent = w.folder
 		return flower
 	end
+	local plant = Instance.new("Model")
+	plant.Name = "Plant"
 	part(plant, Vector3.new(0.14, 1.3, 0.14), base * CFrame.new(0, 0.65, 0), STEM)
 	for _, side in { -1, 1 } do
 		part(
@@ -604,45 +744,10 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	end
 	plant.WorldPivot = base
 	plant.Parent = flower
-	flower:SetAttribute("Base", base)
 	flower.Parent = w.folder
+	early[flower] = { kind = kind, tall = tall }
+	correctEarly()
 	return flower
-end
-
--- bloom 0 = thirsty (drooping, faded), 1 = watered (upright, bright). size: how grown it is.
-local function setBloom(flower: Model, bloom: number, size: number?)
-	local plant = flower:FindFirstChild("Plant") :: Model?
-	local base = flower:GetAttribute("Base")
-	if not plant or typeof(base) ~= "CFrame" or not flower.Parent then
-		return
-	end
-	if plant:GetAttribute("Mesh") then
-		-- A realistic plant can't change colour (its picture is baked in): a thirsty one sags a
-		-- little and shrinks back, and perks up and fills out when watered.
-		if size then
-			flower:SetAttribute("Grown", size)
-		end
-		local grown = flower:GetAttribute("Grown")
-		if type(grown) == "number" then
-			plant:ScaleTo(math.max(0.05, grown * (0.82 + 0.18 * bloom)))
-		end
-		plant:PivotTo(base * CFrame.Angles(0.3 * (1 - bloom), 0, 0.15 * (1 - bloom)))
-	else
-		if size then
-			plant:ScaleTo(math.max(0.05, size))
-		end
-		plant:PivotTo(base * CFrame.Angles(WILT_TILT * (1 - bloom), 0, 0))
-	end
-	for _, p in plant:GetChildren() do
-		local bright = p:GetAttribute("Bright")
-		if p:IsA("BasePart") and typeof(bright) == "Color3" then
-			p.Color = WILTED:Lerp(bright, 0.35 + 0.65 * bloom)
-		end
-	end
-	local soil = flower:FindFirstChild("Soil") :: BasePart?
-	if soil then
-		soil.Color = DUG_SOIL:Lerp(WET_SOIL, bloom)
-	end
 end
 
 -- The flower planted at the spot this watering spot belongs to.
@@ -851,6 +956,33 @@ local function leaveBag(w: Work, index: number)
 	end)
 end
 
+-- (Level 12) An order loaded into a parked car: the box goes from the worker's hands into the trunk
+-- (the stop's `normal` is the way there) and is gone. The counter's stops, every other one, are
+-- pickups: nothing to show.
+local function loadTrunk(w: Work, index: number)
+	local range = w.ranges[w.stepOf[index]]
+	local template = meshTemplate(Groceries.ORDERS.MarketRestock.carry)
+	if w.owner == 0 or w.loading or not range or not template or (index - range.first) % 2 == 0 then
+		return
+	end
+	local spot, way = w.spots[index], w.normals[index]
+	local out = Vector3.new(way.X, 0, way.Z).Unit
+	local box = template:Clone()
+	box.Anchored = true
+	box.CanCollide = false
+	box.CanQuery = false
+	box.CanTouch = false
+	box.Size *= Groceries.ORDERS.MarketRestock.scale
+	box.CFrame = CFrame.lookAlong(spot + out * 1.2 + Vector3.new(0, 3, 0), out)
+	box.Parent = Workspace
+	TweenService:Create(box, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Position = spot + way }):Play()
+	task.delay(0.35, function()
+		TweenService:Create(box, TweenInfo.new(0.35), { Transparency = 1 }):Play()
+		task.wait(0.4)
+		box:Destroy()
+	end)
+end
+
 local function sharedSpot(w: Work, index: number): number?
 	local s = w.stepOf[index]
 	local from = w.def.steps[s].sameSpotsAs
@@ -1006,7 +1138,61 @@ local function makeDust(w: Work, index: number, image: string, spread: number, t
 	return holder
 end
 
+-- (Level 12) Toilet paper on a restroom floor: a crumpled ball, a strip of sheets lying in a loose
+-- curve, or a roll on its side with a tail. (Smooth: the fabric material turns white paper dark.)
+local PAPER = Color3.fromRGB(245, 244, 240)
+local function makePaper(w: Work, index: number): Instance
+	local paper = Instance.new("Model")
+	paper.Name = "ToiletPaper"
+	local at = CFrame.new(w.spots[index]) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	local look = index % 3
+	if look == 0 and meshAt(paper, "PaperBall", random:NextNumber(0.4, 0.55), at) then
+		paper.Parent = w.folder
+		return paper
+	end
+	local sheets = at
+	if look == 1 then
+		local roll = part(
+			paper,
+			Vector3.new(0.36, 0.44, 0.44),
+			at * CFrame.new(0, 0.22, 0),
+			PAPER,
+			Enum.Material.SmoothPlastic
+		)
+		roll.Shape = Enum.PartType.Cylinder
+		for _, side in { -1, 1 } do
+			local core = part(
+				paper,
+				Vector3.new(0.01, 0.15, 0.15),
+				at * CFrame.new(side * 0.181, 0.22, 0),
+				Color3.fromRGB(150, 118, 84)
+			)
+			core.Shape = Enum.PartType.Cylinder
+		end
+		sheets = at * CFrame.new(0, 0, -0.1)
+	end
+	-- each sheet turns a little from the last, and lifts at its edge
+	for k = 1, if look == 1 then 3 else random:NextInteger(4, 6) do
+		sheets *= CFrame.new(0, 0, -0.17) * CFrame.Angles(0, math.rad(random:NextNumber(-22, 22)), 0)
+		part(
+			paper,
+			Vector3.new(0.36, 0.012, 0.36),
+			sheets
+				* CFrame.new(0, 0.012 + 0.004 * k, 0)
+				* CFrame.Angles(math.rad(random:NextNumber(-3, 3)), 0, math.rad(random:NextNumber(-4, 4))),
+			PAPER,
+			Enum.Material.SmoothPlastic
+		)
+		sheets *= CFrame.new(0, 0, -0.17)
+	end
+	paper.Parent = w.folder
+	return paper
+end
+
 local function makeTrash(w: Work, index: number): Instance
+	if w.def.steps[w.stepOf[index]].litter == "ToiletPaper" then
+		return makePaper(w, index)
+	end
 	local pick = TRASH[(index % #TRASH) + 1]
 	local scale = w.def.steps[w.stepOf[index]].itemScale or 1
 	local at = CFrame.new(w.spots[index]) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
@@ -1026,7 +1212,21 @@ end
 -- Picked up: the piece of trash flies into the worker's bag (or just goes, if they have none).
 local function intoBag(w: Work, visual: Instance)
 	local bag = equipmentPart(w.owner, "Bag")
-	if not (bag and visual:IsA("BasePart")) then
+	if bag and visual:IsA("Model") then
+		-- (Level 12) toilet paper: a few pieces, kept together
+		local from = visual:GetPivot()
+		animate(0.35, Enum.EasingStyle.Quad, function(t)
+			if visual.Parent then
+				local lift = Vector3.new(0, 0.6 * t + math.sin(t * math.pi) * 1.2, 0)
+				visual:ScaleTo(1 - t * 0.7)
+				visual:PivotTo(from.Rotation + from.Position:Lerp(bag.Position, t) + lift)
+			end
+		end)
+		task.delay(0.36, function()
+			visual:Destroy()
+		end)
+		return
+	elseif not (bag and visual:IsA("BasePart")) then
 		visual:Destroy()
 		return
 	end
@@ -1144,6 +1344,8 @@ local function makeMark(w: Work, index: number, spot: Vector3): Model
 	return mark
 end
 
+local WORN = Color3.fromRGB(168, 168, 170) -- (Level 13) worn paint on a car park's ground
+
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
@@ -1180,6 +1382,12 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeDust(w, index, Images.SurfaceDust, 1.6)
 	elseif kind == "Stain" then
 		return makeDust(w, index, Images.DriveGrime, 2.1)
+	elseif kind == "Scrub" then
+		-- (Level 12) brown-grey grime, small enough to sit on a toilet's curves
+		return makeDust(w, index, Images.DriveGrime, 0.95, Color3.fromRGB(128, 112, 88))
+	elseif kind == "Paint" and w.def.steps[w.stepOf[index]].surface == "Painted" then
+		-- (Level 13) the paint on the ground worn through to grey: a patch over the map's own paint
+		return makeDust(w, index, Images.DriveGrime, 1.3, WORN)
 	elseif kind == "Paint" then
 		paintBoard(w, index, false, 0)
 		return nil
@@ -1231,7 +1439,9 @@ local function showCleared(w: Work, index: number)
 	local kind = kindOf(w, index)
 	local visual = w.visuals[index]
 	local spot = w.spots[index]
-	if kind == "Drop" then
+	if kind == "Drop" and w.def.steps[w.stepOf[index]].orders then
+		loadTrunk(w, index)
+	elseif kind == "Drop" then
 		-- Delivered: the bag is left on the doorstep for a while (everyone sees it). (A route's
 		-- counter stop is a pickup: nothing is left there.)
 		if not (w.pickups and w.pickups[index]) then
@@ -1293,6 +1503,26 @@ local function showCleared(w: Work, index: number)
 		TweenService:Create(foam, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = full }):Play()
 		w.visuals[index] = foam
 		emit(w.owner, "Sponge", "Suds", 6)
+	elseif kind == "Scrub" then
+		-- (Level 12) Scrubbed: the grime goes under a dab of suds, which is wiped off with it.
+		w.visuals[index] = nil
+		if visual then
+			fadePatch(visual, 0.35)
+		end
+		if w.owner ~= 0 and not w.loading then
+			local foam = makeFoam(w, index)
+			local full = foam.Size * 0.45
+			foam.Size = full * 0.2
+			TweenService:Create(foam, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = full }):Play()
+			task.delay(0.7, function()
+				fadeAway(foam, -0.1, 0.4)
+			end)
+			emit(w.owner, "Sponge", "Suds", 5)
+			stroke(w, index, Sounds.Brush, 0.12)
+			if index % 4 == 0 then
+				burst(w, index, "Sparkle")
+			end
+		end
 	elseif kind == "Rinse" then
 		-- Rinsed: the suds wash away, leaving wet, shiny paint to polish.
 		local at = sharedSpot(w, index)
@@ -1340,6 +1570,13 @@ local function showCleared(w: Work, index: number)
 		if index % 4 == 0 and not w.loading then
 			burst(w, index, "Splash")
 		end
+	elseif kind == "Paint" and w.def.steps[w.stepOf[index]].surface == "Painted" then
+		-- (Level 13) Rolled fresh: the worn patch goes, and the paint under it is the map's own.
+		w.visuals[index] = nil
+		if visual then
+			fadePatch(visual, 0.35)
+		end
+		stroke(w, index, Sounds.Brush, 0.14)
 	elseif kind == "Paint" then
 		paintBoard(w, index, true, if w.loading then 0 else 0.4)
 		stroke(w, index, Sounds.Brush, 0.18)
@@ -1391,10 +1628,16 @@ local function build(w: Work, s: number)
 	end
 end
 
--- Moves on to whichever step now needs work, putting its spots out.
+-- Moves on to whichever step now needs work, putting its spots out. (Level 13) And the mess at the
+-- next step's place, if that's another one (Step `from`): a business's whole round is up to a thousand
+-- leaves, marks and panes, so each place's is drawn one step ahead, not all as the job starts.
 local function refreshStep(w: Work)
 	w.step = Steps.current(w.ranges, w.counts)
 	build(w, w.step)
+	local ahead = w.def.steps[w.step + 1]
+	if ahead and ahead.from and SHOWN_FROM_START[ahead.kind] then
+		build(w, w.step + 1)
+	end
 end
 
 local function clear(w: Work, index: number, tell: boolean)
@@ -1409,6 +1652,25 @@ local function clear(w: Work, index: number, tell: boolean)
 		table.insert(w.queue, index)
 	end
 	refreshStep(w)
+end
+
+-- (2026-12-25) How many pieces of litter may be picked up now: only as fast as the server takes them.
+-- The pieces past that were refused, and came back on the ground behind the player. Now they stay where
+-- they are, and are picked up a moment later.
+local function canPick(w: Work): number
+	local s = w.step
+	local picking = w.picking
+	if not picking or picking.step ~= s then
+		picking = { step = s, at = os.clock(), from = w.counts[s] }
+		w.picking = picking
+	end
+	local now, tool = picking :: { step: number, at: number, from: number }, w.tools[s]
+	return Grid.room(
+		w.counts[s] - now.from,
+		os.clock() - now.at,
+		tool.maxPerSecond,
+		Grid.BURST * tool.burstScale
+	)
 end
 
 -- The server refused a spot: put it back.
@@ -1587,8 +1849,10 @@ local function begin(owner: number, info: { [string]: any }): Work?
 					or step.surface == "Window"
 					or step.surface == "Room"
 					or step.surface == "Furniture"
+					or step.surface == "Fixture"
 					or step.surface == "Fence"
 					or step.surface == "Layout"
+					or step.surface == "Painted" -- (each coat at the paint's own height)
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]
@@ -1601,8 +1865,15 @@ local function begin(owner: number, info: { [string]: any }): Work?
 			w.spots[i] = nil
 		end
 	end
+	-- (2026-12-25, Julie: "had the garbage picker but only saw a sweeping job") A job that begins in
+	-- other rooms (the truck stop's restrooms) keeps its own floor's dust until the sweep.
+	local elsewhere = def.steps[1] ~= nil and def.steps[1].from ~= nil
 	for s, step in def.steps do
-		if SHOWN_FROM_START[step.kind] then
+		if
+			SHOWN_FROM_START[step.kind]
+			and not step.from -- (those: one step ahead, refreshStep)
+			and not (elsewhere and step.surface == "Room")
+		then
 			build(w, s)
 		end
 	end
@@ -1653,58 +1924,65 @@ local function keepWork(w: Work)
 	w.keptAt = os.clock()
 end
 
--- (2026-12-24) Finished flowers seen from `from`: far ones are drawn lighter, and the farthest not at all.
--- copies: how many lighter copies may still be made in this check. Returns how many are left.
-local function farFlowers(w: Work, from: Vector3, copies: number): number
-	if os.clock() - (w.keptAt or 0) < FarFlowers.REST_SECONDS then
-		return copies
+-- (2026-12-25) A finished bed's plants, once they've stopped growing (nil until then).
+local function bloomsOf(w: Work): { Bloom }?
+	if w.blooms or os.clock() - (w.keptAt or 0) < FarFlowers.REST_SECONDS then
+		return w.blooms
 	end
-	local blooms = w.blooms
-	if not blooms then
-		blooms = {}
-		for _, visual in w.visuals do
-			local plant = if visual.Name == "Flower" then visual:FindFirstChild("Plant") else nil
-			local mesh = if plant and plant:GetAttribute("Mesh")
-				then plant:FindFirstChildWhichIsA("BasePart")
-				else nil
-			if mesh then
-				table.insert(blooms, { plant = mesh, light = nil, isLight = false, faded = 0 })
-			end
+	local blooms: { Bloom } = {}
+	local sum = Vector3.zero
+	for index, visual in w.visuals do
+		if not (visual:IsA("Model") and visual.Name == "Flower") then
+			continue
+		elseif early[visual] then
+			return nil -- its realistic plant is still on its way
 		end
-		w.blooms = blooms
+		local plant = visual:FindFirstChild("Plant")
+		local mesh = if plant and plant:GetAttribute("Mesh")
+			then plant:FindFirstChildWhichIsA("BasePart")
+			else nil
+		if mesh then
+			local turn = FarFlowers.turn(visual:GetAttribute("Tall") == true, index)
+			table.insert(blooms, { plant = mesh, at = mesh.Position, turn = turn, faded = 0 })
+			sum += mesh.Position
+		end
 	end
-	for _, bloom in blooms :: { Bloom } do
-		local plant = bloom.plant
-		local isLight, faded = FarFlowers.look((plant.Position - from).Magnitude, bloom.isLight)
-		if isLight and not bloom.light and copies > 0 then
-			local template = meshTemplate(plant.Name .. FarFlowers.ENDING)
-			if template then
-				copies -= 1
-				local light = template:Clone()
-				light.Anchored = true
-				light.CanCollide = false
-				light.CanQuery = false
-				light.CanTouch = false
-				light.CastShadow = plant.CastShadow
-				light.Size = plant.Size
-				light.CFrame = plant.CFrame
-				light.Transparency = 1
-				light.Parent = plant.Parent
-				bloom.light = light
-			end
-		end
-		if isLight ~= bloom.isLight or faded ~= bloom.faded then
-			local light = bloom.light
-			-- (no lighter copy yet, or it didn't load: the full plant stands in and fades the same)
-			plant.Transparency = if isLight and light then 1 else faded
-			if light then
-				light.Transparency = if isLight then faded else 1
-				bloom.isLight = isLight
-			end
+	local middle = if #blooms > 0 then sum / #blooms else Vector3.zero
+	local reach = 0
+	for _, bloom in blooms do
+		reach = math.max(reach, (bloom.at - middle).Magnitude)
+	end
+	w.blooms, w.bedMiddle, w.bedReach, w.bedShown = blooms, middle, reach, 1
+	return blooms
+end
+
+-- Finished flowers seen from `from`: whole near by, thinning out far off, then not drawn (Util/FarFlowers).
+local function farFlowers(w: Work, from: Vector3, seconds: number)
+	local blooms = bloomsOf(w)
+	if not blooms or #blooms == 0 then
+		return
+	end
+	-- nothing to do for a bed that's whole and near, or gone and far
+	local away, reach = ((w.bedMiddle :: Vector3) - from).Magnitude, w.bedReach :: number
+	if
+		(w.bedShown == 1 and away + reach <= FarFlowers.START)
+		or (w.bedShown == 0 and away - reach >= FarFlowers.GONE)
+	then
+		return
+	end
+	local whole, gone = true, true
+	for _, bloom in blooms do
+		local distance = (bloom.at - from).Magnitude
+		local wanted = FarFlowers.wanted(distance, bloom.turn)
+		local faded = FarFlowers.toward(bloom.faded, wanted, distance, seconds)
+		if faded ~= bloom.faded then
 			bloom.faded = faded
+			bloom.plant.Transparency = faded
 		end
+		whole = whole and faded == 0
+		gone = gone and faded == 1
 	end
-	return copies
+	w.bedShown = if whole then 1 elseif gone then 0 else nil
 end
 
 -- A job's work started (info) or ended (nil) for the player with this user id.
@@ -1768,8 +2046,10 @@ function WorkController.Start()
 			end
 		end)
 
-	-- Work already going on when this player joined.
+	-- Work already going on when this player joined. (Asked for after the wait for the plants, so the
+	-- answer is still true when it's drawn.)
 	task.spawn(function()
+		waitForPlants()
 		local ok, list, done = pcall(function()
 			return Net.func("GetWork"):InvokeServer()
 		end)
@@ -1799,12 +2079,11 @@ function WorkController.Start()
 
 	task.spawn(function()
 		while true do
-			task.wait(FarFlowers.CHECK_SECONDS)
+			local seconds = task.wait(FarFlowers.CHECK_SECONDS)
 			local camera = Workspace.CurrentCamera
-			local copies = FarFlowers.COPIES_A_CHECK
 			if camera then
 				for _, w in kept do
-					copies = farFlowers(w, camera.CFrame.Position, copies)
+					farFlowers(w, camera.CFrame.Position, seconds)
 				end
 			end
 		end
@@ -1844,6 +2123,9 @@ function WorkController.Start()
 				below, above = 1.5, 7
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
+			elseif step.surface == "Fixture" then
+				-- (Level 12) a toilet from the floor up, a sink's top; (2026-12-25) and its mirror's, 7
+				below, above = 1, 7.5
 			elseif step.putAway then
 				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
 			end
@@ -1861,6 +2143,10 @@ function WorkController.Start()
 				-- The allowance builds up only to one stroke, so arriving at a window wipes nothing
 				-- at once.
 				w.paceBudget += dt * (tool.pace :: number)
+				local rooms = if step.surface == "Fixture" and step.from
+					then Floors.BY_JOB[step.from]
+					else nil
+				local fixtures = if rooms and rooms.fixtures then rooms.fixtures.names else nil
 				while w.paceBudget >= 1 do
 					-- Windows top first; the blower the nearest leaves first.
 					local best, bestScore = nil, -math.huge
@@ -1870,7 +2156,10 @@ function WorkController.Start()
 							local score = if step.surface == "Window"
 								then spot.Y
 								else -((spot.X - at.X) ^ 2 + (spot.Z - at.Z) ^ 2)
-							if score > bestScore then
+							if
+								score > bestScore
+								and (fixtures == nil or inSight(w, root.Position, spot, fixtures))
+							then
 								best, bestScore = i, score
 							end
 						end
@@ -1883,7 +2172,11 @@ function WorkController.Start()
 					clear(w, best, true)
 				end
 			end
+			local room = if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge
 			for i = if tool.pace then range.last + 1 else range.first, range.last do
+				if room < 1 then
+					break
+				end
 				local spot = w.spots[i]
 				if spot and not w.cleared[i] and spot.Y - feetY > -below and spot.Y - feetY < above then
 					local dx, dz = spot.X - at.X, spot.Z - at.Z
@@ -1894,6 +2187,7 @@ function WorkController.Start()
 						and wallBetween(w, Vector3.new(at.X, feetY + 1, at.Z), spot)
 					if d2 <= reach2 and not through then
 						clear(w, i, true)
+						room -= 1
 					end
 				end
 				-- A walk's stops count one at a time, in order.

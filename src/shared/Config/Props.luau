@@ -681,7 +681,7 @@ local Props: { [string]: Prop } = {
 	UrbanLivingSkylinePrint = furniture(
 		"UrbanLivingSkylinePrint",
 		107705159783566,
-		89566955216098,
+		126346684181334, -- (Julie, 2026-12-25) the repaired picture
 		Vector3.new(4.5, 2.73, 0.3)
 	),
 	UrbanLivingTableClock = furniture(
@@ -744,7 +744,7 @@ local Props: { [string]: Prop } = {
 	NaturalRetreatBotanicalPrint = furniture(
 		"NaturalRetreatBotanicalPrint",
 		110725058576311,
-		84555191903734,
+		95165516674222, -- (Julie, 2026-12-25) the repaired picture
 		Vector3.new(3.04, 3.7, 0.3)
 	),
 	NaturalRetreatPottedFern = furniture(
@@ -967,6 +967,147 @@ local Props: { [string]: Prop } = {
 				mesh = "rbxassetid://114493366945360",
 				texture = "rbxassetid://76016645445252",
 				size = Vector3.new(3, 0.72, 3),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	-- (Level 13) The Commercial Window Kit's two heads, a quarter wider than the Pro's: each one's bar
+	-- is where the plain one's is (the offset), its longer socket down over the pole.
+	SqueegeeWide = {
+		size = Vector3.new(0.8, 0.717, 0.101),
+		pieces = {
+			{
+				name = "SqueegeeWide",
+				mesh = "rbxassetid://74074346221404",
+				texture = "rbxassetid://135395289111726",
+				size = Vector3.new(0.8, 0.717, 0.101),
+				offset = CFrame.new(0, -0.134, 0),
+			},
+		},
+	},
+	WasherWide = {
+		size = Vector3.new(0.8, 0.821, 0.202),
+		pieces = {
+			{
+				name = "WasherWide",
+				mesh = "rbxassetid://107234697789431",
+				texture = "rbxassetid://139933365415200",
+				size = Vector3.new(0.8, 0.821, 0.202),
+				offset = CFrame.new(0, -0.161, 0),
+			},
+		},
+	},
+	-- (Level 13) The paint roller for the ground (EquipmentService sizes them and puts them on a pole): its
+	-- sleeve in each color, and the steel yoke and grip of the standard one and of the Pro's wider one.
+	RollerSleeveBlue = {
+		size = Vector3.new(1.208, 0.458, 0.45),
+		pieces = {
+			{
+				name = "RollerSleeveBlue",
+				mesh = "rbxassetid://119101111875541",
+				texture = "rbxassetid://139433295128927",
+				size = Vector3.new(1.208, 0.458, 0.45),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerSleeveWhite = {
+		size = Vector3.new(1.105, 0.457, 0.45),
+		pieces = {
+			{
+				name = "RollerSleeveWhite",
+				mesh = "rbxassetid://127716181864383",
+				texture = "rbxassetid://72111042189900",
+				size = Vector3.new(1.105, 0.457, 0.45),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerYoke = {
+		size = Vector3.new(1.205, 0.838, 0.131),
+		pieces = {
+			{
+				name = "RollerYoke",
+				mesh = "rbxassetid://130380474979129",
+				texture = "rbxassetid://102520281663081",
+				size = Vector3.new(1.205, 0.838, 0.131),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerGrip = {
+		size = Vector3.new(0.202, 0.948, 0.196),
+		pieces = {
+			{
+				name = "RollerGrip",
+				mesh = "rbxassetid://118754230898444",
+				texture = "rbxassetid://94816996369204",
+				size = Vector3.new(0.202, 0.948, 0.196),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerYokePro = {
+		size = Vector3.new(1.205, 0.84, 0.125),
+		pieces = {
+			{
+				name = "RollerYokePro",
+				mesh = "rbxassetid://96722543252130",
+				texture = "rbxassetid://88520450683067",
+				size = Vector3.new(1.205, 0.84, 0.125),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	RollerGripPro = {
+		size = Vector3.new(0.247, 0.932, 0.248),
+		pieces = {
+			{
+				name = "RollerGripPro",
+				mesh = "rbxassetid://121605371559551",
+				texture = "rbxassetid://74579619318205",
+				size = Vector3.new(0.247, 0.932, 0.248),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	-- (Level 13) The Commercial Car Wash Kit's three: a thick wash pad with a grip, a full-size drying
+	-- towel, and a nozzle with a wide spray head (grip down, spraying forward). The towel hangs over the
+	-- hand in soft folds, a side to the left and one to the right (Executive Development, 2026-12-25:
+	-- folded flat it looked like a metal rod from the side): turned upright from the hand's own angle
+	-- as it's held out (Config/ToolMotion Cloth), its top just over the hand.
+	WashPad = {
+		size = Vector3.new(1.08, 0.4, 0.8),
+		pieces = {
+			{
+				name = "WashPad",
+				mesh = "rbxassetid://124725412517429",
+				texture = "rbxassetid://136760918467687",
+				size = Vector3.new(1.08, 0.4, 0.8),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	DryingTowel = {
+		size = Vector3.new(1.2, 1.3, 1),
+		pieces = {
+			{
+				name = "DryingTowel",
+				mesh = "rbxassetid://97369961265623",
+				texture = "rbxassetid://99223318120349",
+				size = Vector3.new(1.2, 1.3, 1),
+				offset = CFrame.new(0, 0.48, 0.67) * CFrame.Angles(math.rad(-70), 0, 0),
+			},
+		},
+	},
+	WideNozzle = {
+		size = Vector3.new(0.39, 0.84, 0.9),
+		pieces = {
+			{
+				name = "WideNozzle",
+				mesh = "rbxassetid://103514944254518",
+				texture = "rbxassetid://79044327156673",
+				size = Vector3.new(0.39, 0.84, 0.9),
 				offset = CFrame.new(),
 			},
 		},

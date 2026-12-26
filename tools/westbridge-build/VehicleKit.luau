@@ -31,8 +31,10 @@
 --   VK.parkedCar(name, ids)   ParkedSedan / ParkedSUV: the traffic cars merged, in two steps
 --   VK.carStats, VK.lineUp, VK.clearLineUp   our own sedan and SUV: the candidates' measurements
 --                              and pictures (the section "Our own sedan and SUV")
---   VK.carPieces, VK.carSource, VK.car, VK.saveCars   the chosen ones: pieces, original files,
+--   VK.carPieces, VK.carFronts, VK.carSource, VK.car, VK.saveCars   the chosen ones: pieces,
+--                              clean fronts, original files,
 --                              Sedan / SUV and ParkedSedan / ParkedSUV
+--   VK.roadBike(ids)           the Road Bike players will ride (GrindLineAssets.RoadBike)
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
 --                              UtilityTruck and FlatbedTowTruck
@@ -1649,6 +1651,8 @@ end
 --     <Kind>Wheel         the front left wheel, placed four times (the right side turned half round),
 --                         so the four draw as one; `WheelStyle` "Standard" (another wheel of the same
 --                         size can take its place later: not built)
+--   VK.carFronts(VP, kind, ids)  the body again with its front as a clean piece of its own,
+--                              <Kind>Front (bumper, grille and lamps), in place of <Kind>HeadLamps
 --   VK.carSource(kind, gen)    the original files: assets/vehicles/<Kind>Source.glb and
 --                              <Kind>Texture.png through the helper, and the generated model in
 --                              GrindLineAssets.VehicleSources as <Kind>Generated
@@ -2053,6 +2057,137 @@ function VK.carPieces(VP, kind, gen, mask, boxes)
 	return made
 end
 
+-- The clean fronts (2026-12-25; Julie: "we do need to fix the bumpers especially the red one"). The
+-- generated body carried its bumper, grille and lamps in a few blurred pixels, and the paint mask took
+-- the grille's bars and the badge for bodywork. tools/vehicle-assets/car-fronts/make.ps1 cuts the front
+-- out of the body as a mesh of its own (<Kind>Front, in the old lamps' place, so the car has as many
+-- parts as before) with a picture drawn for it, and mends the body's own paint edges.
+-- `mid` and `size`: each mesh's place in the car, as make.ps1 prints them. `ids`: the uploads' (2026-12-25; others can be given),
+--   { Body = mesh, Front = mesh, BodyMask = image, FrontMask = image, Glass = image (the SUV's only) }
+-- The old body and lamps come back with VK.carPieces from the generated original, and removing <Kind>Front.
+VK.CAR_FRONTS = {
+	SUV = {
+		Body = { mid = V(0, 3.6365, 0.2772), size = V(7.3004, 5.6215, 15.1993) },
+		Front = { mid = V(0.0110, 2.5045, -6.5967), size = V(6.2658, 3.3509, 2.6093) },
+		ids = {
+			Body = "rbxassetid://128535862464548",
+			Front = "rbxassetid://82114697375626",
+			BodyMask = "rbxassetid://80486429942197",
+			FrontMask = "rbxassetid://95278704645167",
+			Glass = "rbxassetid://107129512288950",
+		},
+	},
+	Sedan = {
+		Body = { mid = V(0, 2.5206, 0.1546), size = V(6.4003, 4.2948, 15.2907) },
+		Front = { mid = V(0.0083, 1.7461, -6.3495), size = V(5.6532, 2.7441, 2.9010) },
+		ids = {
+			Body = "rbxassetid://138688577565725",
+			Front = "rbxassetid://92032973309660",
+			BodyMask = "rbxassetid://110276923584530",
+			FrontMask = "rbxassetid://91859911049783",
+		},
+	},
+}
+function VK.carFronts(VP, kind, ids)
+	ids = ids or VK.CAR_FRONTS[kind].ids
+	local AS = game:GetService("AssetService")
+	local old = VP[kind .. "Body"]
+	local new = {}
+	for _, n in { "Body", "Front" } do
+		local at = VK.CAR_FRONTS[kind][n]
+		local p = prop(AS:CreateMeshPartAsync(Content.fromUri(ids[n]), { CollisionFidelity = Enum.CollisionFidelity.Box }))
+		p.Name = kind .. n
+		p.Size = at.size
+		p.CFrame = CFrame.new(at.mid)
+		p.Color = old.Color
+		p.Material = old.Material
+		p.Reflectance = old.Reflectance
+		p.CastShadow = true
+		if n == "Body" then
+			for name, value in old:GetAttributes() do
+				p:SetAttribute(name, value)
+			end
+		end
+		p:SetAttribute("Mount", p.CFrame)
+		p:SetAttribute("Paint", true)
+		p:SetAttribute("Mesh", ids[n])
+		p:SetAttribute("PaintMask", ids[n .. "Mask"])
+		local sa = Instance.new("SurfaceAppearance")
+		sa.AlphaMode = Enum.AlphaMode.TintMask
+		sa.ColorMapContent = Content.fromUri(ids[n .. "Mask"])
+		sa.Parent = p
+		new[n] = p
+	end
+	if ids.Glass then
+		VP[kind .. "Glass"].TextureID = ids.Glass
+	end
+	for n, p in new do
+		local was = VP:FindFirstChild(kind .. n)
+		if was then
+			was:Destroy()
+		end
+		p.Parent = VP
+	end
+	return new
+end
+
+-- The Road Bike (Julie, 2026-12-25: "B, the club bike"). Its meshes and pictures are made by
+-- tools/vehicle-assets/road-bike/make.ps1, which prints each mesh's place in the bike (`mid`, `size`).
+-- Five parts of four meshes, all with one look (a paint mask, and how shiny each part is):
+--   Frame       the biggest part, so VehicleService hangs the bike from it; the rider's places in
+--               Config/Vehicles are measured from its middle
+--   FrontWheel, RearWheel, Cranks    `Turns`: each player's screen turns them (VehicleController)
+--   FrontRack   `WithAccessory`: unseen until the basket is on (VehicleService)
+-- `ids`: { Frame, Wheel, Cranks, FrontRack = meshes, Look, Rough, Metal = images }
+VK.ROAD_BIKE = {
+	Frame = { mesh = "Frame", mid = V(0, 1.9124, -0.0933), size = V(1.4984, 2.6749, 3.8066) },
+	FrontWheel = { mesh = "Wheel", mid = V(0, 1.15, -1.61), size = V(0.18, 2.3, 2.3), turns = "Wheel" },
+	RearWheel = { mesh = "Wheel", mid = V(0, 1.15, 1.61), size = V(0.18, 2.3, 2.3), turns = "Wheel" },
+	Cranks = { mesh = "Cranks", mid = V(0, 0.95, 0.25), size = V(1.14, 0.55, 1.24), turns = "Cranks" },
+	FrontRack = { mesh = "FrontRack", mid = V(0, 1.8164, -1.8801), size = V(0.6381, 1.3012, 1.1798), with = "FrontCargoBasket" },
+}
+-- The uploads (2026-12-25, Julie: "yes upload the road bike")
+VK.ROAD_BIKE_IDS = {
+	Frame = "rbxassetid://130629254777159",
+	Wheel = "rbxassetid://109899511911815",
+	Cranks = "rbxassetid://126247668133280",
+	FrontRack = "rbxassetid://108114549187241",
+	Look = "rbxassetid://79533748239987",
+	Rough = "rbxassetid://92035952282961",
+	Metal = "rbxassetid://138395045459421",
+}
+function VK.roadBike(ids, paint)
+	ids = ids or VK.ROAD_BIKE_IDS
+	assert(ids, "VK.roadBike: upload the meshes and pictures first, and give their ids")
+	local AS = game:GetService("AssetService")
+	local m = Instance.new("Model")
+	m.Name = "RoadBike"
+	for _, name in { "Frame", "FrontWheel", "RearWheel", "Cranks", "FrontRack" } do
+		local at = VK.ROAD_BIKE[name]
+		local p = prop(AS:CreateMeshPartAsync(Content.fromUri(ids[at.mesh]), { CollisionFidelity = Enum.CollisionFidelity.Box }))
+		p.Name = name
+		p.Size = at.size
+		p.CFrame = CFrame.new(at.mid)
+		p.Material = Enum.Material.SmoothPlastic
+		p.CastShadow = true
+		p.CanCollide = false
+		p.Transparency = if at.with then 1 else 0
+		p:SetAttribute("Paint", true)
+		p:SetAttribute("Turns", at.turns)
+		p:SetAttribute("WithAccessory", at.with)
+		local sa = Instance.new("SurfaceAppearance")
+		sa.AlphaMode = Enum.AlphaMode.TintMask
+		sa.ColorMapContent = Content.fromUri(ids.Look)
+		sa.RoughnessMapContent = Content.fromUri(ids.Rough)
+		sa.MetalnessMapContent = Content.fromUri(ids.Metal)
+		sa.Parent = p
+		p.Parent = m
+	end
+	m.WorldPivot = CFrame.new() -- on the ground, under its middle, its front to -Z
+	VK.paint(m, paint or "Blue")
+	return m
+end
+
 -- The chosen car's original files (see above).
 function VK.carSource(kind, gen)
 	local AS = game:GetService("AssetService")
@@ -2104,7 +2239,9 @@ function VK.car(kind, opts)
 	local m = Instance.new("Model")
 	m.Name = (if opts.parked then "Parked" else "") .. kind
 	local body
-	for _, n in { "Body", "Glass", "HeadLamps", "TailLamps" } do
+	-- (2026-12-25) the clean front has its lamps in it (VK.carFronts)
+	local front = if P:FindFirstChild(kind .. "Front") then "Front" else "HeadLamps"
+	for _, n in { "Body", "Glass", front, "TailLamps" } do
 		local q = prop(P[kind .. n]:Clone())
 		q.Name = n
 		q.CFrame = q:GetAttribute("Mount")

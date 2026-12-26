@@ -289,8 +289,22 @@ local function jobNames(item: Items.ItemDef): { string }
 	return ToolChoice.jobNames(item.jobs, jobName, customerOf)
 end
 
+-- What a bike accessory goes on, in words. (Julie, 2026-12-25: the Road Bike) The basket goes on either
+-- bicycle, and says so once this player's Shopping sells both; until then it names the one they can
+-- buy. (Short: the page's button is one line.)
+local function needsWords(item: Items.ItemDef): string
+	for _, id in item.orNeeds or {} do
+		local other = Items.get(id)
+		if other and other.available and Shelf.reached(other, ctx.level()) then
+			return "Needs either bicycle"
+		end
+	end
+	local needed = Items.get(item.needs)
+	return `Needs the {if needed then needed.name else item.needs}`
+end
+
 -- Where a product stands for this player, and the words for it.
-type Status = "Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Available" | "Unfit"
+type Status ="Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Available" | "Unfit"
 local function statusOf(item: Items.ItemDef): (Status, string)
 	if owns(item) then
 		if isWorn(item) then
@@ -315,9 +329,8 @@ local function statusOf(item: Items.ItemDef): (Status, string)
 		return "Locked", `🔒 {why or "Not unlocked yet"}`
 	end
 	-- (Milestone 7A) a bike accessory needs the bike (the rack, the basket)
-	local needs = item.needs and Items.get(item.needs)
-	if needs and not owns(needs) then
-		return "Locked", `🔒 Needs the {needs.name}`
+	if item.needs and not Items.needsMet(item, ShopApps.ownsItem) then
+		return "Locked", `🔒 {needsWords(item)}`
 	end
 	if cash() < item.price then
 		return "Funds", `Need {Format.cash(item.price - cash())} more`
@@ -445,6 +458,7 @@ end
 -- Which way the camera looks at each tool (from its middle), so it reads well.
 local VIEW_FROM = {
 	Bicycle = Vector3.new(1, 0.3, 0.12), -- from the side, a little above
+	RoadBike = Vector3.new(1, 0.3, 0.12), -- the same: its chain side, facing right
 	Mower = Vector3.new(1.1, 0.9, -1),
 	Blower = Vector3.new(1.3, 0.5, 0.8),
 	Vacuum = Vector3.new(1.3, 0.6, 0.9),
@@ -461,6 +475,11 @@ local VIEW_FROM = {
 	HoopBag = Vector3.new(0.5, 0.35, 1),
 	SurfaceCleaner = Vector3.new(0.6, 0.4, -1), -- the round head in front, its handle rising behind it
 	WasherTrolley = Vector3.new(1, 0.4, 0.4), -- its side, with the pump and both wheels
+	SqueegeeWide = Vector3.new(0.3, 0.3, 1),
+	WasherWide = Vector3.new(0.3, 0.3, 1),
+	WashPad = Vector3.new(0.4, 0.5, 1),
+	DryingTowel = Vector3.new(0.3, 0.3, 1),
+	WideNozzle = Vector3.new(1, 0.4, 0.4),
 }
 -- A long tool in a kit, turned (`turn`: a litter picker stands up with its grip at the top), longer
 -- than what's beside it (`grow`), moved by `at` and closer to the next tool by `overlap`, so the kit
@@ -492,7 +511,21 @@ local STANDING: { [string]: Standing } = {
 		near = 0.72,
 		drop = 0,
 	},
+	-- hanging straight (its model leans back 70 degrees, for the hand), its folds and hem in front
+	DryingTowel = {
+		turn = CFrame.Angles(0, math.rad(120), 0) * CFrame.Angles(math.rad(70), 0, 0),
+		grow = 1.35,
+		at = Vector3.zero,
+		overlap = 0.3,
+		near = 0.8,
+		drop = 0,
+	},
 }
+-- (QA, 2026-12-24) A wide kit's ends are cut off in a small square: there the camera stands further
+-- back. A card or a product page is wide enough as it is. By the kit's first tool: the window kits,
+-- the garden kits and the car kits.
+local SQUARE_NEAR =
+	{ Squeegee = 1.05, SqueegeeWide = 1.05, Trowel = 1.05, Sponge = 1.05, WashPad = 1 }
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
 
 local function viewFrom(name: string): Vector3
@@ -746,6 +779,10 @@ local function picture(
 				copy.Parent = view
 				local a2, b2 = worldBox(copy)
 				low, high = low:Min(a2), high:Max(b2)
+			end
+			local lead = Hartwell.LOOKS[found[1].name]
+			if lead and size.X.Scale == 0 then
+				near = SQUARE_NEAR[lead.base] or near
 			end
 			local middle = (low + high) / 2 - Vector3.new(0, drop, 0)
 			local radius = (high - low).Magnitude / 2
@@ -1404,6 +1441,7 @@ local function bundleItem(bundleId: string): Items.ItemDef?
 	-- the kit needs what its first part needs (the bike), not the part before it
 	local first = Items.get(bundle.items[1])
 	item.needs = first and first.needs
+	item.orNeeds = first and first.orNeeds
 	return item
 end
 

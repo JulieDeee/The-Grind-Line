@@ -123,6 +123,51 @@ MessageTexts.FAMILY = {
 	CollectionRoute = "Delivery",
 	EventTearDown = "TearDown",
 	EventServing = "Serving",
+	-- (Level 12's inside jobs, 2026-12-24)
+	StarLaundrySweep = "Sweeping",
+	BrightwaterSweep = "Sweeping",
+	LakesideSweep = "Sweeping",
+	CopperSpoonSweep = "Sweeping",
+	TruckStopCleaning = "Restrooms",
+	CarTrunkOrders = "Orders",
+	-- (Level 12) the two homes' yards
+	WillowYardOne = "Garden",
+	WillowYardTwo = "Garden",
+	-- (Level 13) one inside and one outside job a business
+	HarvestInside = "Inside",
+	ProduceInside = "Inside",
+	JunctionInside = "Inside",
+	SawyerInside = "Inside",
+	TravelCenterInside = "Restrooms",
+	SpaInside = "Inside",
+	StarLaundryInside = "Inside",
+	BrightwaterInside = "Inside",
+	LakesideInside = "Inside",
+	CopperSpoonInside = "Inside",
+	TownHallInside = "Inside",
+	CommercialMotorsInside = "Inside",
+	CollisionInside = "Inside",
+	AutoServiceInside = "Inside",
+	EconomyInside = "Inside",
+	PremierInside = "Inside",
+	AcademyInside = "Inside",
+	EventLawnSouthwest = "Lawn",
+	EventLawnSoutheast = "Lawn",
+	SouthGreen = "Lawn",
+	WillowYardDriveOne = "Garden",
+	WillowYardDriveTwo = "Garden",
+	StarLaundryGrounds = "Outside",
+	BrightwaterGrounds = "Outside",
+	LakesideGrounds = "Outside",
+	CopperSpoonGrounds = "Outside",
+	TownHallGrounds = "Outside",
+	HarvestGrounds = "Outside",
+	ProduceGrounds = "Outside",
+	JunctionGrounds = "Outside",
+	SawyerGrounds = "Outside",
+	TravelCenterGrounds = "Outside",
+	SawyerParkingPainting = "Paint",
+	AcademyParkingPainting = "Paint",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -227,6 +272,17 @@ MessageTexts.THANKS = {
 			"The fence looks much better. Thanks!",
 		},
 	},
+	-- (Level 13) the painted parking spaces
+	Paint = {
+		great = {
+			"The parking spaces look brand new. Thank you!",
+			"The blue and the white are so crisp now. Thank you!",
+		},
+		good = {
+			"Thanks for painting the parking spaces.",
+			"The parking spaces look much better. Thanks!",
+		},
+	},
 	Washing = {
 		great = {
 			"The paving looks brand new. Thank you!",
@@ -287,6 +343,47 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for serving at the reception.",
 			"Thanks for your help with the plates.",
+		},
+	},
+	Restrooms = {
+		great = {
+			"The restrooms sparkle and the floor is spotless. Thank you!",
+			"I've never seen those restrooms so clean. Thanks!",
+		},
+		good = {
+			"Thanks for cleaning the restrooms and the floors today.",
+			"Thanks for taking care of the place.",
+		},
+	},
+	-- (Level 13) a business's whole inside round, or its outside one
+	Inside = {
+		great = {
+			"The floor, the lot outside, all of it is spotless. Thank you!",
+			"One round and the whole place looks new. Thanks!",
+		},
+		good = {
+			"Thanks for all the work here today.",
+			"The place looks much better. Thanks!",
+		},
+	},
+	Outside = {
+		great = {
+			"Everything outside looks brand new. Thank you!",
+			"I went out to look, and there isn't a mark on the paving. Thanks!",
+		},
+		good = {
+			"Thanks for all the work outside today.",
+			"It looks much cleaner out there. Thanks!",
+		},
+	},
+	Orders = {
+		great = {
+			"Every order in the right car, and nobody kept waiting. Thank you!",
+			"All loaded and on the road in no time. Thanks!",
+		},
+		good = {
+			"Thanks for loading my customers' cars today.",
+			"Thanks for getting those orders out to the cars.",
 		},
 	},
 } :: { [string]: { great: { string }, good: { string } } }
@@ -481,6 +578,19 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		after = "Parker",
 		text = "The Copper Spoon caters our events. Ms. Moretti could use a hand in the kitchen.",
 		button = directions("The Copper Spoon", "CopperSpoon"),
+	},
+	-- Level 13
+	{
+		from = "Bennett",
+		about = { "Tran" },
+		text = "Ms. Tran looks after the Commons for the town. The lawns are growing fast, so I passed on your name.",
+		button = directions("the Commons", "WestbridgeCommons"),
+	},
+	{
+		from = "Sawyer",
+		about = { "Ingram" },
+		text = "We supply the driving academy in Commerce Park. Mrs. Ingram runs a tidy ship there and could use your help.",
+		button = directions("the T&L Academy", "TransportAcademy"),
 	},
 } :: { WestbridgeIntro }
 

@@ -19,7 +19,30 @@ local Floors = {}
 export type Area = { x0: number, x1: number, z0: number, z1: number }
 -- (Wave A) `ground`: a job's own floor (BY_JOB) is its own work area. Jobs that name the same
 -- ground share it, so they never run at once.
-export type Place = { y: number, areas: { Area }, keepOut: { Area }, ground: string? }
+-- (Level 12) `fixtures`: what's scrubbed there (a restroom's toilets and sinks), every model with one
+-- of these `names` in the `under` folder of Workspace; `facing`: the way its front faces (degrees from
+-- north, -Z, toward east); `from`: how far up its front the grime starts (0: from the floor; 0.5: from
+-- halfway up). `sign`: where a "Wet floor" sign stands
+-- while the job is on { x, z, the way it faces in degrees from north toward east }.
+-- (`rooms`: the rooms under it that count)
+-- (2026-12-25, Julie's play of the truck stop) `rooms`: each area is a room of its own. While someone
+-- works there every door in them stands open, and the guide leads from one room to the next; `lead`:
+-- where it leads first { x, z }, just inside the first room's door.
+export type Fixtures = {
+	under: { string },
+	rooms: { [string]: boolean },
+	names: { [string]: { facing: number, from: number, clear: boolean? } },
+}
+export type Place = {
+	y: number,
+	areas: { Area },
+	keepOut: { Area },
+	ground: string?,
+	fixtures: Fixtures?,
+	sign: { number }?,
+	rooms: boolean?,
+	lead: { number }?,
+}
 
 -- How a floor's work area is named (what gets reserved).
 function Floors.property(address: string): string
@@ -30,6 +53,21 @@ end
 -- or its own name.
 function Floors.jobProperty(jobId: string, address: string, place: Place): string
 	return place.ground or `{address} · {jobId}`
+end
+
+-- Which of these areas (rooms side by side) x, z is in: the nearest, up to 1 stud outside it (a sink
+-- on the wall). Nil: none.
+function Floors.roomAt(areas: { Area }, x: number, z: number): number?
+	local best, nearest = nil, 1
+	for i, a in areas do
+		local dx = math.max(a.x0 - x, x - a.x1, 0)
+		local dz = math.max(a.z0 - z, z - a.z1, 0)
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d < nearest then
+			best, nearest = i, d
+		end
+	end
+	return best
 end
 
 -- True if x, z is in one of these areas.
@@ -88,13 +126,83 @@ Floors.PLACES = {
 -- counters and benches leave no dust under them on their own; `keepOut` is for the staff sides
 -- and the invisible ServicePoint boxes, which don't (World's rule 3).
 Floors.BY_JOB = {
+	-- (Level 12's inside jobs, 2026-12-24, on paper from the builders in tools/westbridge-build; the
+	-- ways in are World's WorkEntrance marks) Machines, tables and carts leave no dust under them on
+	-- their own. Each building's first area has open floor in its middle: the pin stands there.
+	-- Star Laundry: the clean side and the soiled side, in by the front doors, round the counter and
+	-- through the office. Kept out: the dock lanes and the forklift bay, the pallet jack, the
+	-- washers' clean faces and the narrow gap behind them, the transfer door's landing. The boiler
+	-- room, the office (its garment rail takes deliveries, Config/Groceries) and the staff room
+	-- aren't in it.
+	StarLaundrySweep = {
+		ground = "Star Laundry plant floor", -- (Level 13) StarLaundryInside's too: never both at once
+		y = 0.8,
+		areas = {
+			{ x0 = -300.5, x1 = -269.3, z0 = -500, z1 = -479.5 }, -- folding and packing
+			{ x0 = -300.5, x1 = -269.3, z0 = -509.5, z1 = -500 }, -- the folding tables' north aisle
+			{ x0 = -334, x1 = -300.5, z0 = -509.5, z1 = -479.5 }, -- the dryers and the ironer
+			{ x0 = -347, x1 = -290.5, z0 = -529, z1 = -511 }, -- the soiled side
+		},
+		keepOut = {
+			{ x0 = -347, x1 = -335, z0 = -521.5, z1 = -486.5 }, -- the dock lanes and the forklift bay
+			{ x0 = -334.3, x1 = -331.4, z0 = -509.8, z1 = -503.1 }, -- the pallet jack
+			{ x0 = -331, x1 = -302, z0 = -510, z1 = -507 }, -- the washers' clean faces, their drain
+			{ x0 = -331, x1 = -302, z0 = -514.3, z1 = -510.6 }, -- behind the washers
+			{ x0 = -333, x1 = -323, z0 = -529, z1 = -524 }, -- the transfer door's landing
+		},
+	},
+	-- Brightwater Linen: the hall's two rack aisles, the cross aisle down to the van door, and the
+	-- walk along the docks, behind the staged lanes (2026-12-24: the aisles alone measured 66 s, under
+	-- the framework's 70). The soiled room, the lanes themselves, the dock levellers, the forklift bay
+	-- and the pack tables aren't in it.
+	BrightwaterSweep = {
+		ground = "Brightwater Linen hall floor", -- (Level 13) BrightwaterInside's too
+		y = 0.8,
+		areas = {
+			{ x0 = -309, x1 = -282, z0 = -624.6, z1 = -612.4 }, -- the south aisle
+			{ x0 = -309, x1 = -282, z0 = -603.6, z1 = -591.4 }, -- the north aisle
+			{ x0 = -320.6, x1 = -309.3, z0 = -624, z1 = -587.5 }, -- the cross aisle
+			{ x0 = -325.8, x1 = -309.3, z0 = -587.5, z1 = -577.8 }, -- on to the van door
+			{ x0 = -330.8, x1 = -320.6, z0 = -598.6, z1 = -594.4 }, -- between the staged lanes
+			{ x0 = -336.4, x1 = -330.8, z0 = -607.4, z1 = -586 }, -- along the docks
+		},
+		keepOut = {},
+	},
+	-- Lakeside Event Rentals: the warehouse's main aisle and the staging lanes, in by the showroom.
+	-- The dock levellers, the van ramp, the wash bay, tent care, the repairs and the forklift bay
+	-- aren't in it.
+	LakesideSweep = {
+		ground = "Lakeside Event Rentals warehouse floor", -- (Level 13) LakesideInside's too
+		y = 0.8,
+		areas = {
+			{ x0 = -330, x1 = -317, z0 = -727, z1 = -687 }, -- the main aisle, between the racks
+			{ x0 = -341, x1 = -334, z0 = -727, z1 = -665 }, -- the staging lanes, round the staged kits
+		},
+		keepOut = {},
+	},
+	-- The Copper Spoon: the main kitchen, the dry store and dispatch, in by the staff entrance. The
+	-- walk-in cooler and freezer, receiving (its deliveries' boxes, Config/Groceries), the dining
+	-- rooms, the pastry kitchen and the plating line aren't in it.
+	CopperSpoonSweep = {
+		ground = "The Copper Spoon kitchen floor", -- (Level 13) CopperSpoonInside's too
+		y = 0.8,
+		areas = {
+			{ x0 = -507.6, x1 = -489, z0 = -715.9, z1 = -696.2 }, -- the kitchen's prep side
+			{ x0 = -489, x1 = -464.2, z0 = -715.9, z1 = -696.2 }, -- round the cooking island
+			{ x0 = -497.9, x1 = -486.1, z0 = -695.9, z1 = -679.1 }, -- the dry store
+			{ x0 = -463.9, x1 = -453.1, z0 = -730.9, z1 = -716.2 }, -- dispatch
+		},
+		keepOut = {},
+	},
 	-- (checkpoint 3) Westbridge Travel Center #21: the shop, in by the front doors (a WorkEntrance at
 	-- (539.5, 0.8, -605.5)). Kept out: the coffee bar's staff side, the west-wall shelves, the
 	-- restroom shelf, the coolers, the checkout and its aisle, and the doors' service point; the
 	-- gondolas take no dust under them. (2026-12-23) The shop alone measured 44.5 s in Studio, so
 	-- the drivers' lounge next door joins it (Executive Development's audit and "Yes, add work"), in
-	-- by the doorway at x 518..523; its furniture takes no dust under it.
+	-- by the doorway at x 518..523; its furniture takes no dust under it. (2026-12-25) The restroom doors
+	-- swing out into the shop, 3.4 studs from hinges at x 537.6 and 550.1: no dust there.
 	TravelCenterShopSweep = {
+		ground = "Westbridge Travel Center store", -- (Level 12) TruckStopCleaning's too: never both at once
 		y = 0.8,
 		areas = {
 			{ x0 = 515, x1 = 564, z0 = -628.75, z1 = -607 }, -- the shop
@@ -104,16 +212,66 @@ Floors.BY_JOB = {
 			{ x0 = 524, x1 = 535.5, z0 = -628.75, z1 = -626.4 }, -- the coffee bar
 			{ x0 = 515, x1 = 517, z0 = -628.75, z1 = -607 }, -- the west-wall shelves
 			{ x0 = 543.2, x1 = 547.8, z0 = -628.75, z1 = -626.75 }, -- the restroom shelf
+			{ x0 = 537.3, x1 = 541.2, z0 = -628.75, z1 = -625.4 }, -- the men's door, open
+			{ x0 = 549.8, x1 = 553.7, z0 = -628.75, z1 = -625.4 }, -- the women's
 			{ x0 = 561.3, x1 = 564, z0 = -627.5, z1 = -609.5 }, -- the coolers
 			{ x0 = 545, x1 = 556, z0 = -620, z1 = -609 }, -- the checkout and its aisle
 			{ x0 = 536.5, x1 = 542.5, z0 = -609, z1 = -606 }, -- the doors' service point
 		},
 	},
+	-- (Level 12) Truck Stop Cleaning's first two steps, worked here (Config/Jobs `from`): both
+	-- restrooms, one wide open stall and a sink each, their doors swinging out into the store
+	-- (tools/westbridge-build/TravelCenter.luau, restroom). The stall's partition, the toilet and the
+	-- sink keep paper off their own places; kept out (2026-12-25, Julie: "it was so tight getting in
+	-- there"): the floor beside and behind each toilet, out to its front.
+	TruckStopRestrooms = {
+		y = 0.8,
+		rooms = true,
+		lead = { 539.3, -631 }, -- just inside the men's door
+		areas = {
+			{ x0 = 536.4, x1 = 544.6, z0 = -639.6, z1 = -629.6 }, -- the men's
+			{ x0 = 545.4, x1 = 553.6, z0 = -639.6, z1 = -629.6 }, -- the women's
+		},
+		keepOut = {
+			{ x0 = 536, x1 = 539.2, z0 = -639.9, z1 = -636.8 }, -- round the men's toilet
+			{ x0 = 550.8, x1 = 554, z0 = -639.9, z1 = -636.8 }, -- round the women's
+		},
+		fixtures = {
+			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Washrooms" },
+			-- not the three shower rooms behind them, which have a toilet and a sink each
+			rooms = { MenRestroom = true, WomenRestroom = true },
+			-- the whole toilet; a sink's top and the upper half of its cabinet; (2026-12-25) and the
+			-- mirror over it
+			names = {
+				SawyerToilet = { facing = 180, from = 0 },
+				SawyerVanity = { facing = 0, from = 0.5 },
+				Mirror = { facing = 0, from = 0 },
+			},
+		},
+	},
+	-- (2026-12-25) and its third step: with one stall in each restroom it had grown too short for its
+	-- pay. The store's two counters, from the customers' side: their tops, where no machine stands or is
+	-- in the way (`clear`), and a hand's breadth of their fronts. The areas are where a player stands.
+	TravelCenterCounters = {
+		ground = "Westbridge Travel Center store", -- (it's on the store's own floor)
+		y = 0.8,
+		areas = {
+			{ x0 = 524, x1 = 535.5, z0 = -626.3, z1 = -623 }, -- the coffee bar's
+			{ x0 = 545, x1 = 556, z0 = -612.8, z1 = -609.5 }, -- the checkout's
+		},
+		keepOut = {},
+		fixtures = {
+			under = { "Westbridge", "MotorRow", "TravelCenter", "Interior", "Shop" },
+			rooms = { CoffeeBar = true, Checkout = true },
+			names = { Counter = { facing = 180, from = 0.7, clear = true } },
+		},
+	},
 	-- (Combined jobs, 2026-12-23: the Spa windows' last step, worked here, Config/Jobs `from`)
 	-- (checkpoint 3) Precision Auto Spa #26: the three detailing bays (floor 0.25), in by the
-	-- reception door (a WorkEntrance at (638.3, 0.8, -531.9)) and the staff side's bay door. Kept out:
+	-- staff door (a WorkEntrance at (673.7, 0.8, -530.7)) and the staff side's bay door. Kept out:
 	-- bay 1's work zone (ExteriorDetail's car), bay 3's sedan and the detailing carts.
 	SpaBaySweep = {
+		ground = "Precision Auto Spa detailing bays", -- (Level 13) SpaInside's too: never both at once
 		y = 0.25,
 		areas = { { x0 = 639.6, x1 = 665.875, z0 = -523.375, z1 = -479.1 } },
 		keepOut = {
@@ -127,6 +285,7 @@ Floors.BY_JOB = {
 	-- In by the store entrance. Kept out: the pickup cage (its gate is solid, so its inside can't be
 	-- reached), rack 1 and the drywall stack.
 	SawyerStoreSweep = {
+		ground = "Sawyer Lumber store and warehouse", -- (Level 13) SawyerInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -481.5, x1 = -453, z0 = -853, z1 = -811 }, -- the warehouse
@@ -141,6 +300,7 @@ Floors.BY_JOB = {
 	-- Westbridge Produce ①: the racked half of the warehouse, between the three rack runs. In by
 	-- the main entrance and the order-pickup hall.
 	ProduceRackSweep = {
+		ground = "Westbridge Produce racked aisles", -- (Level 13) ProduceInside's too
 		y = 0.8,
 		areas = { { x0 = -544, x1 = -481, z0 = -544, z1 = -490 } },
 		keepOut = {},
@@ -169,6 +329,86 @@ Floors.BY_JOB = {
 			{ x0 = -124, x1 = -102, z0 = -505, z1 = -493.2 }, -- behind the municipal counter
 			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 }, -- its ServicePoint
 		},
+		ground = "Westbridge Town Hall ground floor", -- (Level 13) TownHallInside's too
+	},
+	-- (Level 13) the whole ground floor: the lobby and the municipal hall, as above, and the records
+	-- room west of the lobby (TownHall.luau: x -184..-161.5, its shelves along both long walls)
+	TownHallInside = {
+		y = 2.65,
+		areas = {
+			{ x0 = -160, x1 = -125, z0 = -505, z1 = -471 },
+			{ x0 = -125, x1 = -101, z0 = -505, z1 = -471 },
+			{ x0 = -183, x1 = -162, z0 = -502.5, z1 = -473.5 }, -- the records room
+		},
+		keepOut = {
+			{ x0 = -149, x1 = -136, z0 = -486, z1 = -482.2 },
+			{ x0 = -147.5, x1 = -137.5, z0 = -479.8, z1 = -476.5 },
+			{ x0 = -124, x1 = -102, z0 = -505, z1 = -493.2 },
+			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 },
+			{ x0 = -176.5, x1 = -167.5, z0 = -491, z1 = -483.5 }, -- the records desk and its ServicePoint
+		},
+		ground = "Westbridge Town Hall ground floor",
+	},
+	-- (Level 13) Motor Row's five dealers and the T&L Academy (tools/westbridge-build). Desks, lifts,
+	-- cars and rugs leave no dust under them; the counters' staff sides are kept out.
+	-- Westbridge Commercial Motors: the showroom, in front of the back rooms (z -737), up to the parts
+	-- and service counter (x 633) and its two ServicePoints.
+	CommercialMotorsInside = {
+		y = 0.8,
+		areas = { { x0 = 601.2, x1 = 631, z0 = -736.6, z1 = -726 } },
+		keepOut = {},
+		ground = "Westbridge Commercial Motors showroom",
+	},
+	-- Motor Row Collision & Recovery: the body shop's three bays, in by the open roll-up doors. The
+	-- paint booth, the mixing and the parts rooms are behind its back wall (z -674).
+	CollisionInside = {
+		y = 0.25,
+		areas = { { x0 = 302.6, x1 = 335, z0 = -697, z1 = -674.8 } },
+		keepOut = {},
+		ground = "Motor Row Collision & Recovery body shop",
+	},
+	-- Westbridge Auto Service: the service hall's two open bays, in by its bay doors. Never beside a car on
+	-- a lift: between it and the wall or the next post there's no room to walk (measured in Studio).
+	AutoServiceInside = {
+		y = 0.25,
+		areas = {
+			{ x0 = 226, x1 = 236.4, z0 = -691, z1 = -669 },
+			{ x0 = 259.8, x1 = 271.6, z0 = -690.4, z1 = -670 },
+		},
+		keepOut = {},
+		ground = "Westbridge Auto Service hall",
+	},
+	-- Economy Motors: the pavilion's sales floor, in front of its back rooms (z -588)
+	EconomyInside = {
+		y = 0.8,
+		areas = { { x0 = 326, x1 = 356, z0 = -587.4, z1 = -574 } },
+		keepOut = {},
+		ground = "Economy Motors sales floor",
+	},
+	-- Premier Automotive: the hall, round the two plinths, the handover bay and reception
+	PremierInside = {
+		y = 0.8,
+		areas = { { x0 = 228.8, x1 = 277.8, z0 = -584.4, z1 = -554.2 } },
+		keepOut = {
+			{ x0 = 274.9, x1 = 278.4, z0 = -583, z1 = -564 }, -- behind the sales desks
+		},
+		ground = "Premier Automotive showroom",
+	},
+	-- The T&L Academy's ground floor (Academy.luau): the lobby, the corridor, the briefing room and the
+	-- break room. The restrooms, the stair and the training warehouse aren't in it.
+	AcademyInside = {
+		y = 0.8,
+		areas = {
+			{ x0 = -666.4, x1 = -648.6, z0 = -865.6, z1 = -833.2 }, -- the lobby
+			{ x0 = -693.6, x1 = -666.4, z0 = -852.8, z1 = -850.2 }, -- the corridor
+			{ x0 = -693.6, x1 = -667.6, z0 = -874.6, z1 = -853.6 }, -- the briefing room
+			{ x0 = -693.6, x1 = -678.6, z0 = -849.4, z1 = -832.9 }, -- the break room
+		},
+		keepOut = {
+			{ x0 = -666.75, x1 = -660.8, z0 = -865.6, z1 = -855.4 }, -- behind the enrollment counter
+			{ x0 = -660.8, x1 = -656, z0 = -864.5, z1 = -856 }, -- its ServicePoint
+		},
+		ground = "T&L Academy ground floor",
 	},
 	-- (Wave A, checkpoint 2) Westbridge Produce ② with ③: the staging strip the racked aisles
 	-- (ProduceRackSweep) leave, west of the dock lanes, and the order-pickup hall. The dock lanes
@@ -194,6 +434,7 @@ Floors.BY_JOB = {
 	-- to -590, its shelving), its ServicePoint, the reception's ServicePoint and behind the
 	-- reception desk, where staff sit. The cold store isn't in World's audit, so it stays out.
 	HarvestCrossAisleSweep = {
+		ground = "Harvest Foods cross aisle and front office", -- (Level 13) HarvestInside's too
 		y = 0.8,
 		areas = {
 			{ x0 = -480, x1 = -466, z0 = -641, z1 = -567 }, -- the cross aisle
@@ -206,6 +447,33 @@ Floors.BY_JOB = {
 		},
 	},
 } :: { [string]: Place }
+
+-- (Level 12) Truck Stop Cleaning's last step sweeps the same floor as today's store and lounge
+-- sweep. Its "Wet floor" sign stands between the men's door and the restroom shelf (Executive
+-- Development's spot).
+do
+	local store = table.clone(Floors.BY_JOB.TravelCenterShopSweep)
+	store.sign = { 542.2, -627.3, 180 }
+	Floors.BY_JOB.TruckStopCleaning = store
+end
+
+-- (Level 13) A business's one inside job sweeps its older job's own floor, the same work area, so the
+-- two never run at once (Config/Jobs J). Junction's sweeps its address's, the sort floor.
+for jobId, older in
+	{
+		HarvestInside = "HarvestCrossAisleSweep",
+		ProduceInside = "ProduceRackSweep",
+		SawyerInside = "SawyerStoreSweep",
+		TravelCenterInside = "TruckStopCleaning",
+		SpaInside = "SpaBaySweep",
+		StarLaundryInside = "StarLaundrySweep",
+		BrightwaterInside = "BrightwaterSweep",
+		LakesideInside = "LakesideSweep",
+		CopperSpoonInside = "CopperSpoonSweep",
+	}
+do
+	Floors.BY_JOB[jobId] = Floors.BY_JOB[older]
+end
 
 -- (Wave A) The floor a job sweeps: its own (BY_JOB), or its customer's address's (PLACES), as
 -- before.

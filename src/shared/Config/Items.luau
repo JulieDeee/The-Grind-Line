@@ -6,10 +6,11 @@
 -- Every job tool has a free Standard entry (price 0, owned by everyone), so no job ever needs a
 -- purchase. A slot is one kind of tool (Mower, Leash, ...): a player uses one item per slot.
 -- Buying is checked on the server (InventoryService); the client only ever sends an item id.
--- No Roblox APIs (it requires only Config/Lifestyle and Util/Format), so it can be unit-tested with
--- Lune.
+-- No Roblox APIs (it requires only Config/Levels, Config/Lifestyle and Util/Format), so it can be
+-- unit-tested with Lune.
 
 -- (in Roblox by instance; in Lune, which has no `script`, by path)
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 local Lifestyle = if script then require(script.Parent.Lifestyle) else (require :: any)("./Lifestyle")
 local Format = if script
 	then require(script.Parent.Parent.Util.Format)
@@ -67,6 +68,8 @@ export type ItemDef = {
 	-- Another item that must be owned before this one can be bought (Milestone 7A: the rear rack
 	-- and panniers need the basket).
 	needs: string?,
+	-- (2026-12-25) Items that do instead of `needs`: the basket goes on either bicycle.
+	orNeeds: { string }?,
 	availableNote: string?, -- why not yet, shown instead of Buy
 	-- Sold by itself before its tier's range is (the tier stays inactive): the first Commercial tool.
 	soldAlone: boolean?,
@@ -144,10 +147,36 @@ Items.SHOP_CATEGORIES = {
 	{ id = "Furniture", name = "Home & Furnishings" }, -- (P12.2) "Home" is the app
 } :: { { id: Category, name: string } }
 
-local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
+local GARDEN_JOBS = {
+	"Gardening",
+	"GroundsGardening",
+	"CenterGardening",
+	-- (Level 12) the two homes' beds
+	"WillowYardOne",
+	"WillowYardTwo",
+	-- (Level 13)
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
+}
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
-local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn", "TravelCenterLawn" }
+local MOW_JOBS = {
+	"LawnMowing",
+	"GroundsMowing",
+	"TownHallLawn",
+	"TravelCenterLawn",
+	-- (Level 12) the two homes' front lawns
+	"WillowYardOne",
+	"WillowYardTwo",
+	-- (Level 13)
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
+	"StarLaundryGrounds",
+	"LakesideGrounds",
+	"EventLawnSouthwest",
+	"EventLawnSoutheast",
+	"SouthGreen",
+}
 local CAR_JOBS = {
 	"CarWash",
 	"ExteriorDetail",
@@ -169,6 +198,27 @@ local WINDOW_JOBS = {
 	"SpaWindows",
 	-- (combined jobs) Town Hall's front windows, the portico wash's second step
 	"TownHallPorticoWash",
+	-- (Level 12) the inside jobs' windows
+	"StarLaundrySweep",
+	"BrightwaterSweep",
+	"LakesideSweep",
+	"CopperSpoonSweep",
+	-- (Level 13) the businesses' inside jobs (Sawyer Lumber's has no window in reach)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"TravelCenterInside",
+	"SpaInside",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallInside",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"AcademyInside",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -182,6 +232,15 @@ local BLOWER_JOBS = {
 	"TravelCenterLawn",
 	"TravelCenterShopSweep",
 	"SpaVacuumBayWash",
+	-- (Level 13) the businesses' outside jobs
+	"HarvestGrounds",
+	"ProduceGrounds",
+	"JunctionGrounds",
+	"SawyerGrounds",
+	"BrightwaterGrounds",
+	"CopperSpoonGrounds",
+	"TownHallGrounds",
+	"PremierInside",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -203,6 +262,20 @@ local WASHER_JOBS = {
 	"DieselLaneWashD2",
 	"SpaPayLaneWash",
 	"SpaVacuumBayWash",
+	-- (Level 13)
+	"HarvestGrounds",
+	"ProduceGrounds",
+	"JunctionGrounds",
+	"SawyerInside", -- its dock apron
+	"SawyerGrounds",
+	"TravelCenterGrounds",
+	"StarLaundryGrounds",
+	"BrightwaterGrounds",
+	"LakesideGrounds",
+	"CopperSpoonGrounds",
+	"TownHallGrounds",
+	"WillowYardDriveOne",
+	"WillowYardDriveTwo",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -218,6 +291,36 @@ local BROOM_JOBS = {
 	"SawyerStoreSweep",
 	-- (combined jobs) the detailing bays, the Spa windows' last step
 	"SpaWindows",
+	-- (Level 12) the inside jobs
+	"StarLaundrySweep",
+	"BrightwaterSweep",
+	"LakesideSweep",
+	"CopperSpoonSweep",
+	"TruckStopCleaning",
+	-- (Level 13)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"SawyerInside",
+	"TravelCenterInside",
+	"SpaInside",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallInside",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"PremierInside",
+	"AcademyInside",
+}
+-- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
+local PAINT_JOBS = {
+	"FencePainting",
+	"SawyerParkingPainting",
+	"AcademyParkingPainting",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -235,6 +338,29 @@ local TRASH_JOBS = {
 	-- (Julie, 2026-12-24) the jobs whose first step is the litter
 	"ProduceStagingSweep",
 	"HarvestCrossAisleSweep",
+	"TruckStopCleaning", -- (Level 12) the restrooms' paper
+	-- (Level 13)
+	"HarvestInside",
+	"ProduceInside",
+	"JunctionInside",
+	"SawyerInside",
+	"TravelCenterInside",
+	"SpaInside",
+	"TravelCenterGrounds",
+	"StarLaundryInside",
+	"BrightwaterInside",
+	"LakesideInside",
+	"CopperSpoonInside",
+	"TownHallInside",
+	"CommercialMotorsInside",
+	"CollisionInside",
+	"AutoServiceInside",
+	"EconomyInside",
+	"PremierInside",
+	"AcademyInside",
+	"EventLawnSouthwest",
+	"EventLawnSoutheast",
+	"SouthGreen",
 	"HouseCleaning",
 	"HomeCleaning",
 }
@@ -264,6 +390,9 @@ local function standard(
 	}
 end
 
+-- What the basket and the panniers go on: both bicycles, once the second is on sale (Level 13).
+local FITS = if Levels.LEVEL_13 then "Fits both bicycles." else "Fits the Cruiser Bicycle."
+
 local LIST: { ItemDef } = {
 	-- Standard (free, always owned) ------------------------------------------------------------
 	standard(
@@ -285,7 +414,7 @@ local LIST: { ItemDef } = {
 	standard("WindowTools", "Standard Squeegee", WINDOW_JOBS, "SqueegeeStd", { "SqueegeeStd", "WasherStd" }),
 	standard("Blower", "Standard Leaf Blower", BLOWER_JOBS, "BlowerStd"),
 	standard("Vacuum", "Standard Vacuum", { "HouseCleaning", "HomeCleaning" }, "VacuumStd"),
-	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrushStd"),
+	standard("Paintbrush", "Standard Paintbrush", PAINT_JOBS, "PaintBrushStd"),
 	standard(
 		"PressureWasher",
 		"Standard Pressure Washer",
@@ -396,6 +525,28 @@ local LIST: { ItemDef } = {
 		model = "Bicycle", -- its picture: VehicleService shares the bike in ReplicatedStorage.PropMeshes
 		available = true, -- on sale with the Garage (Milestone 6.3)
 	},
+	-- (Julie, 2026-12-24 and 25: "road bike level 13 for $2,000 is approved", "B, the club bike", "lets
+	-- do the speed at 29"; her pictures of the real model: "yes approve the road bike") It follows Level 13's
+	-- one switch, as the two $800 kits do: off, it's not in Shopping at all and can't be bought.
+	{
+		id = "RoadBike",
+		name = "Road Bike",
+		description = "A light, quick bike with drop bars, for getting across town faster.",
+		brand = "Spoke & Pedal",
+		category = "Vehicle",
+		tier = 2,
+		slot = "Transport",
+		price = 2000,
+		requires = { level = 13 },
+		jobs = {},
+		benefits = {
+			summary = "About 29 studs a second to get around. Takes the cargo basket and the panniers.",
+			travelSpeed = 29,
+		},
+		model = "RoadBike", -- its picture, as the Cruiser's
+		available = Levels.LEVEL_13,
+		unlisted = not Levels.LEVEL_13,
+	},
 	-- Cargo accessories (Milestone 7A, approved 2026-12-12): working equipment for the bike, owned for
 	-- good and fitted in the Garage (Config/Cargo has their capacity). Sold at Spoke & Pedal and in
 	-- Shopping's Vehicles tab. Together they're the Professional Bicycle Delivery Kit (BUNDLES).
@@ -410,10 +561,11 @@ local LIST: { ItemDef } = {
 		price = 100,
 		requires = { level = 5 },
 		jobs = {},
-		benefits = { summary = "Carries 2 packages. Fits the Cruiser Bicycle." },
+		benefits = { summary = `Carries 2 packages. {FITS}` },
 		model = "CargoBasket",
 		available = true,
 		needs = "CruiserBicycle", -- it goes on the bike
+		orNeeds = { "RoadBike" }, -- or on the Road Bike (2026-12-25)
 	},
 	{
 		id = "RearRackPanniers",
@@ -426,7 +578,7 @@ local LIST: { ItemDef } = {
 		price = 100,
 		requires = { level = 7 },
 		jobs = {},
-		benefits = { summary = "Carries 2 more packages (4 with the basket). Fits the Cruiser Bicycle." },
+		benefits = { summary = `Carries 2 more packages (4 with the basket). {FITS}` },
 		model = "CargoPanniers",
 		available = true,
 		needs = "FrontCargoBasket",
@@ -500,7 +652,7 @@ local LIST: { ItemDef } = {
 		slot = "Paintbrush",
 		price = 450,
 		requires = { level = 8 },
-		jobs = { "FencePainting" },
+		jobs = PAINT_JOBS,
 		benefits = {
 			summary = "A wider stroke that lays paint faster.",
 			steps = { Paint = { reach = 1.8, pace = 3.4 } },
@@ -601,6 +753,57 @@ local LIST: { ItemDef } = {
 		preview = { "SurfaceCleanerCom", "WasherMachineCom" },
 		soldAlone = true,
 		available = true,
+	},
+	-- (Julie 2026-12-24: "Yes, $800 each"; 2026-12-25, their names, pictures and the time they save:
+	-- "Yes, both") Level 13's two. They follow Level 13's one switch (Config/Levels): off, they're not in
+	-- Shopping at all and can't be bought; on, they're on sale from Level 13. Their ids are kept for good.
+	{
+		id = "CommercialWindowKit",
+		name = "Commercial Window Kit",
+		description = "An extra-wide squeegee and a big scrubber for whole shopfronts.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "WindowTools",
+		price = 800,
+		requires = { level = 13 },
+		jobs = WINDOW_JOBS,
+		benefits = {
+			summary = "Washes and squeegees much faster on an extra-wide blade.",
+			-- the washer's step from Pro to Commercial: half as fast again, and wider by a fifth. In
+			-- Studio (2026-12-25), Commercial Motors' whole job, 173 marks of glass washed and dried:
+			-- 90 s with the standard tools, 76 with the Pro kit, 61 with this
+			steps = { Grime = { reach = 3.6, pace = 12 }, Squeegee = { reach = 3.6, pace = 12 } },
+		},
+		model = "SqueegeeCom",
+		preview = { "SqueegeeCom", "WasherCom" },
+		soldAlone = true,
+		available = Levels.LEVEL_13,
+		unlisted = not Levels.LEVEL_13,
+	},
+	{
+		id = "CommercialCarWashKit",
+		name = "Commercial Car Wash Kit",
+		description = "A thick wash pad, a full-size drying towel and a wide spray nozzle.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "CarCare",
+		price = 800,
+		requires = { level = 13 },
+		jobs = CAR_JOBS,
+		benefits = {
+			summary = "Covers much more of the car on every pass.",
+			-- a quarter wider again, as the Pro is on the Standard. A lap round each of three cars at
+			-- Premier and back for what was missed (2026-12-25, five groups of cars, the marks as they
+			-- are in Studio): 41 s with the standard tools, 31 with the Pro kit, 24 with this
+			steps = { Mud = { reach = 5.0 }, Rinse = { reach = 5.8 }, Polish = { reach = 5.0 } },
+		},
+		model = "SpongeCom",
+		preview = { "SpongeCom", "ClothCom", "NozzleCom" },
+		soldAlone = true,
+		available = Levels.LEVEL_13,
+		unlisted = not Levels.LEVEL_13,
 	},
 }
 
@@ -734,6 +937,23 @@ function Items.requirementsMet(item: ItemDef, standing: Standing): (boolean, str
 		return false, `Needs a level {req.businessLevel} business`
 	end
 	return true, nil
+end
+
+-- Does the player have what this item goes on (`needs`, or one of `orNeeds`)? The server's own check
+-- is Data/Inventory's.
+function Items.needsMet(
+	item: { needs: string?, orNeeds: { string }? },
+	owns: (id: string) -> boolean
+): boolean
+	if item.needs == nil or owns(item.needs) then
+		return true
+	end
+	for _, id in item.orNeeds or {} do
+		if owns(id) then
+			return true
+		end
+	end
+	return false
 end
 
 -- What Shopping lists in a category: everything with a price (free Standard tools aren't sold),

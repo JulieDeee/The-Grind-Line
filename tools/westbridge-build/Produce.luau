@@ -909,7 +909,8 @@ end
 -- The customers' cars (Level 12: Mr. Ortiz's Car-Trunk Orders, docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md
 -- section 3): three of today's sedans and two of today's SUVs (ReplicatedStorage.Vehicles, as Premier's
 -- lot; Julie, 2026-12-24: "why not use the same cars we already ahve?"), in the five stalls north of the
--- accessible one. Backed in, trunk to the walkway, so nobody loads a car standing in the Loop. The lot is
+-- accessible one, which stays empty: it is the stall at z -474..-465 (the academy's corner moved it one
+-- stall north: TransportAcademy.Streets). Backed in, trunk to the walkway, so nobody loads a car standing in the Loop. The lot is
 -- 16 from the Loop to the walkway; the sedan is 15.65 long and the SUV 15.87, so each is centred between
 -- the two: the walkway is 4 wide and stays clear (the route guide needs 3.5 of it).
 -- Their pivot is on the ground between the wheels. They are placed by it, not by the model's box: the
@@ -923,13 +924,16 @@ end
 local LOT = { x0 = -572, x1 = -556, y = 0.2 } -- the Loop's edge to the walkway's kerb
 local LOAD_X = -554.2 -- the walkway's middle (x -556..-552), a little off the building
 local CARS = {
-	{ kind = "Sedan", paint = "Blue", color = "blue", z = -469.5 },
 	{ kind = "SUV", paint = "Green", color = "green", z = -478.5 },
 	{ kind = "Sedan", paint = "White", color = "white", z = -487.5 },
 	{ kind = "SUV", paint = "Charcoal", color = "black", z = -496.5 },
 	{ kind = "Sedan", paint = "Red", color = "red", z = -505.5 },
+	{ kind = "Sedan", paint = "Blue", color = "blue", z = -514.5 },
 }
 local TRUNK = { Sedan = 3.0, SUV = 3.2 } -- the box's height above the lot as it goes in
+-- The Collider stops this much short of the trunk's end: with it closer than about 0.5, the wall's plinth
+-- and the car leave the route planner too little walkway by the blue car, and it leads over the trunk.
+local SHORT = 0.9
 
 function Produce.customerCars()
 	local library = game:GetService("ReplicatedStorage"):FindFirstChild("Vehicles")
@@ -961,8 +965,11 @@ function Produce.customerCars()
 		local body = Build.part(
 			car,
 			"Collider",
-			V(size.X - 1.3, top - at.Y - 0.8, size.Z - 0.6),
-			CFrame.lookAt(V(cf.Position.X, (top + at.Y) / 2, cf.Position.Z), V(cf.Position.X - 1, (top + at.Y) / 2, cf.Position.Z)),
+			V(size.X - 1.3, top - at.Y - 0.8, size.Z - 0.6 - SHORT),
+			CFrame.lookAt(
+				V(cf.Position.X - SHORT / 2, (top + at.Y) / 2, cf.Position.Z),
+				V(cf.Position.X - 9, (top + at.Y) / 2, cf.Position.Z)
+			),
 			{ transparency = 1, collide = true, shadow = false }
 		)
 		body.CanQuery = false

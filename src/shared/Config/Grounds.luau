@@ -87,11 +87,14 @@ Grounds.BY_JOB = {
 	ProduceLotCleanup = {
 		{
 			name = "Westbridge Produce west lot",
-			coverage = 0.6,
+			-- 0.6 until five customers' cars took much of the lot (2026-12-24)
+			coverage = 0.8,
 			minSeconds = 30,
 			areas = {
-				{ x0 = -572, x1 = -556, z0 = -550, z1 = -456, y = 0.2 }, -- the stalls
+				-- The walkway first: the guide leads to the first area's middle, and the stalls' middle is
+				-- under a parked car (Mr. Ortiz's five customers' cars, 2026-12-24).
 				{ x0 = -556, x1 = -552, z0 = -550, z1 = -456, y = 0.8 }, -- the walkway
+				{ x0 = -572, x1 = -556, z0 = -550, z1 = -456, y = 0.2 }, -- the stalls
 			},
 		},
 	},
@@ -174,6 +177,190 @@ Grounds.BY_JOB = {
 			minSeconds = 30,
 			areas = {
 				{ x0 = 427, x1 = 463, z0 = -661, z1 = -583, y = 0.2 },
+			},
+		},
+	},
+	-- (Level 13) Precision Auto Spa's pay lanes, SpaInside's last step (Config/Jobs `from`): the pay
+	-- lanes wash's ground and closed box, so the two never run at once.
+	SpaPayLaneCleanup = {
+		{
+			name = "Precision Auto Spa pay lanes",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = 605, x1 = 649, z0 = -557, z1 = -539.5, y = 0.2 },
+			},
+		},
+	},
+	-- (Level 13) The four Level 12 businesses' lots, each the last step of its inside job: the stalls and
+	-- the paving behind, never the aisle.
+	StarEastLotCleanup = {
+		{
+			name = "Star Laundry east lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -234, x1 = -218, z0 = -550, z1 = -456, y = 0.2 },
+			},
+		},
+	},
+	BrightwaterLotCleanup = {
+		{
+			name = "Brightwater Linen east lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -234, x1 = -218, z0 = -656, z1 = -556, y = 0.2 }, -- the stalls
+				{ x0 = -344, x1 = -256, z0 = -634, z1 = -630, y = 0.8 }, -- the rear walk
+				{ x0 = -330, x1 = -316, z0 = -640, z1 = -634, y = 0.8 }, -- the bin pad
+			},
+		},
+	},
+	LakesideYardCleanup = {
+		{
+			name = "Lakeside Event Rentals staff yard and east lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -284, x1 = -240, z0 = -676, z1 = -656, y = 0.2 }, -- the staff yard
+				{ x0 = -234, x1 = -218, z0 = -749, z1 = -656, y = 0.2 }, -- the stalls
+			},
+		},
+	},
+	-- (Level 13) Sawyer's yard lane, the Yard Cleanup's own ground, littered from end to end: its few
+	-- pieces with the store's sweep were 79 s, less than the cleanup alone pays for (Studio 2026-12-25)
+	SawyerYardLaneCleanup = {
+		{
+			name = "Sawyer Lumber yard",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -417, z0 = -870, z1 = -854, y = 0.2 },
+			},
+		},
+	},
+	SpoonLotCleanup = {
+		{
+			name = "The Copper Spoon west lot",
+			coverage = 0.7,
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -556, z0 = -749, z1 = -656, y = 0.2 },
+			},
+		},
+	},
+	-- (Level 13) Town Hall's brick forecourt and the sidewalk along it, TownHallInside's last step (the
+	-- sweep alone is under a minute, in Studio 2026-12-25). The forecourt leaves' and the portico wash's
+	-- ground, so none of them run at once; the deck, the ramp and the beds stand over it.
+	TownHallFrontCleanup = {
+		{
+			name = "Westbridge Town Hall forecourt",
+			coverage = 0.9,
+			minSeconds = 15,
+			areas = {
+				{ x0 = -184, x1 = -100, z0 = -470, z1 = -451, y = 0.8 },
+			},
+		},
+	},
+	-- (Level 13) Motor Row's five dealers: the litter round the cars parked on each one's lot, the last
+	-- step of its inside job (sweeping and windows alone were 42 to 69 s, in Studio 2026-12-25): the
+	-- stalls, never the aisle.
+	CommercialLotCleanup = {
+		{
+			name = "Westbridge Commercial Motors display row",
+			coverage = 0.7,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 610, x1 = 692, z0 = -622, z1 = -613, y = 0.2 },
+			},
+		},
+	},
+	CollisionLotCleanup = {
+		{
+			name = "Motor Row Collision & Recovery front and rear lots",
+			coverage = 0.8,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 294, x1 = 330, z0 = -745, z1 = -727, y = 0.2 }, -- the customers' stalls, by the reception
+				{ x0 = 290, x1 = 334, z0 = -628, z1 = -606, y = 0.2 },
+			},
+		},
+	},
+	AutoServiceLotCleanup = {
+		{
+			name = "Westbridge Auto Service rear lot",
+			coverage = 1,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 210, x1 = 276, z0 = -628, z1 = -606, y = 0.2 },
+			},
+		},
+	},
+	EconomyLotCleanup = {
+		{
+			name = "Economy Motors west row",
+			coverage = 0.9,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 288, x1 = 312, z0 = -532, z1 = -480, y = 0.2 },
+			},
+		},
+	},
+	PremierLotCleanup = {
+		{
+			name = "Premier Automotive display row and customer parking",
+			coverage = 1,
+			minSeconds = 15,
+			areas = {
+				{ x0 = 224, x1 = 272, z0 = -522, z1 = -508, y = 0.2 }, -- the customers' stalls, by the plaza
+				{ x0 = 221, x1 = 272, z0 = -482, z1 = -460, y = 0.2 },
+			},
+		},
+	},
+	-- (Level 13) The T&L Academy's car park, the row of stalls along the covered walk (Academy.luau)
+	AcademyLotCleanup = {
+		{
+			name = "T&L Academy west stalls",
+			coverage = 0.6,
+			minSeconds = 15,
+			areas = {
+				{ x0 = -640, x1 = -625, z0 = -875, z1 = -798, y = 0.2 },
+			},
+		},
+	},
+	-- (Level 13) Westbridge Commons (Ms. Tran), each beside its lawn (Config/WorkSites): the gravel path
+	-- round the event lawn, up its side and along its south end (Commons.luau: 4 wide, top 0.2), and the
+	-- lake path along the lake's south and west shores (6 wide, top 0.35). Never the cycling loop.
+	EventLawnPathWest = {
+		{
+			name = "Westbridge Commons gravel path, southwest",
+			coverage = 0.9,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 38, x1 = 42, z0 = -660, z1 = -526, y = 0.2 },
+				{ x0 = 38, x1 = 108, z0 = -526, z1 = -522, y = 0.2 },
+			},
+		},
+	},
+	EventLawnPathEast = {
+		{
+			name = "Westbridge Commons gravel path, southeast",
+			coverage = 0.9,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 178, x1 = 182, z0 = -660, z1 = -526, y = 0.2 },
+				{ x0 = 112, x1 = 182, z0 = -526, z1 = -522, y = 0.2 },
+			},
+		},
+	},
+	LakePathSouth = {
+		{
+			name = "Westbridge Commons lake path, south",
+			coverage = 0.8,
+			minSeconds = 5,
+			areas = {
+				{ x0 = -168, x1 = -52, z0 = -539.6, z1 = -534.4, y = 0.35 },
+				{ x0 = -180.6, x1 = -175, z0 = -640, z1 = -552, y = 0.35 }, -- the west shore
 			},
 		},
 	},

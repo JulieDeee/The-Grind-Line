@@ -1114,3 +1114,307 @@ These were Plays only: nothing was saved and nothing changed in Edit. The Edit d
 - 6.5: two clients and true frame rates.
 - Home on the Pro's small sideways phone: not by QA. Department 12 looked at it on 2026-12-23 (the plan fits at full width with the list below), without tapping every number.
 - A real phone (QA and Department 12), once this reaches Test.
+
+## 19. QA's one round for Levels 11 and 12 (Studio = main b4e3443): Level 11 PASS with two notes; Level 12 PASS but for one fix in Car-Trunk Orders
+
+Two Plays only: nothing saved, not reverted to the last save, nothing changed in Edit. The Edit digest was 211 / 13958 / 2562993583 before and after, no probe is left, the device emulator is stopped and the quality levels were only read (Level01, Level21, QualityLevel10). Before the Play: 535 tests pass, selene 0 errors, all 213 scripts in Studio equal main. Every Studio Play is a blank save, so probes set it up as a real player: every customer met, the Cruiser with its basket and panniers, the Pro tools bought with test cash (never Robux), a blocky body at the largest scales with seven stand-in accessories where a fit was checked. Checklist: QA_CHECKLISTS_LEVEL11_AND_PHONE sections 8 and 7. Two players at once is not covered (7.5).
+
+**The garden beds:** 252 realistic flowers and 0 blocks at 0, 5 and 16 s in both Plays (192 Maplewood and others, 60 at Willow Crescent), and still 252 / 0 after both yard jobs. PASS.
+
+### 19.1 Level 11 (section 8)
+
+- **The Commercial Pressure Washer:** PASS.
+  - At Level 10 the server refuses it ("Reach level 11"); at Level 11 it's bought for $1,200 with one Wallet row.
+  - Buying the Pro afterwards keeps the Commercial in use. The Standard, Pro and Commercial can each be chosen, and the choice holds over a respawn.
+  - Forecourt Pressure Wash pays $95 + $19, 80 XP with the Pro (21.9 s) and the Commercial (16.2 s).
+  - **Its picture on first showing:** in full colour (blue cart and surface cleaner) on the iPhone 7 sideways (Play 1) and the iPhone 17 Pro sideways (Play 2, a fresh Play: a ViewportFrame of 7 parts the moment the card came on screen). Upright on both phones: not reached.
+- **The six pay cuts:** PASS. Each card's pay is the config's, and each pays it with the 20% tip and a job row and a tip row in the Wallet: Sawyer's forecourt leaves $65 + $13 (65 XP), Produce Forecourt Wash $125 + $25 (100), Forecourt Pressure Wash $95 + $19 (80), Frontage Leaf Clearing $65 + $13 (65), the side strip's leaves $65 + $13 (65), Town Hall's forecourt leaves $30 + $6 (45).
+- **Produce Forecourt Wash's finish:** PASS. 0.0 s from the last mark to the reward (0.9 s with the Commercial): nonstop work doesn't wait for the lowered minimum, by design.
+- **Spa Windows, the portico wash and Town Hall Documents:** PASS. Spa Windows $220 + $44, 165 XP at 100% (162 s walked); the portico $155 + $31, 130 XP (both panes); Town Hall Documents $190 + $38, 160 XP, all four hand-overs (the Community Center's lobby twice, Town Hall's reception, the Academy's counter).
+- **The Dry Goods Run:** PASS. $315 + $63, 225 XP; the card reads "Step 1 of 5 · Deliver to Maple Market's counter", then "Full tip: 4:25 left" and later "Full tip missed · smaller tip: 1:53 left". **Note for Department 12:** the toast "Step outside to get your bike" sits over the card's title line.
+- **The Pro Litter Picker:** PASS. Bought for $700 (one Wallet row); in use on the five trash jobs and the two cleaning jobs (reach 3.2); Staging Sweep $220 + $44 and the cross-aisle sweep $280 + $56.
+- **The guide's dots:** PASS on nine Level 11 jobs. Only the ring, the pin and dots (no beam, no other part), the shown dots 3.0–3.9 apart and reaching the target. One 5.2 gap at Exterior Detail, at the step up to the car; the capture shows dots to the car.
+- **The moved furniture** (Residential bb985c5, the widest body):
+  - **Townhome 1's WC basin: marginal.** The body stops at lx 10.93–11.22 beside the toilet's front, its front about 1.2–1.5 studs from the basin's face (before the move it got no closer than 3.2). Placed in the lane, it stands 0.5 from the basin; walked, it gets only partly in. For Residential and Interior Design.
+  - **A2's wardrobe and the chest–bed gap:** PASS (in front of the wardrobe's right half, 0.95 from its face; past the chest to beside the bed, twice).
+- **The landing camera** (iPhone 7 sideways, default zoom): still one in-and-out jump each, against two before: Block A's storey-2 landing (biggest one-frame move 10.2) and house 1's half-landing (9.9). For Residential and Gameplay (a closer camera limit).
+
+**Level 11 passes.** The two notes (the WC basin and the landing camera) don't stop it.
+
+### 19.2 Level 12 (section 7)
+
+Every one of the eight rang from the server naming the work, was accepted, and was worked to the reward at 100%. Each paid the framework's price plus the 20% tip, with a job row and a tip row in the Wallet. Times are with QA's teleport helper, so they are not a player's times.
+
+| Job | Pay + tip, XP | The job's area held |
+|---|---|---|
+| Plant Sweep and Windows (Mrs. Chen) | $190 + $38, 150 | not read |
+| Hall Sweep and Windows (Ms. Vasquez) | $155 + $31, 130 | isFree false; her Linen Round and Linen Delivery true |
+| Warehouse Sweep and Windows (Ms. Parker) | $155 + $31, 130 | isFree false; her Event Setup and Tear-Down true |
+| Kitchen Sweep and Windows (Ms. Moretti) | $155 + $31, 130 | — |
+| Yard Care: 1 Willow Crescent (Mrs. Chen) | $190 + $38, 150 | — |
+| Yard Care: 2 Willow Crescent (Ms. Vasquez) | $155 + $31, 130 | — |
+| Truck Stop Cleaning (Mr. Dawson) | $190 + $38, 150 | isFree false; the forecourt, windows, lawn and parking jobs true |
+| Car-Trunk Orders (Mr. Ortiz) | $155 + $31, 130 | — |
+
+- **The four inside jobs:** PASS.
+  - Each Travel goes through its `WorkEntrance`: Star Laundry (-253.5, -477), Brightwater (-255, -603), Lakeside (-266, -729), The Copper Spoon (-504, -677).
+  - **Panes: 6, 5, 9 and 9**, exactly the plan's. Every pane was cleaned from the ground in front of it.
+  - **The sweep marks** (104, 89, 45 and 50) all lie on the floors and the painted aisles under the roof: none on a machine, table, cart or forklift, none outside.
+  - **The Copper Spoon's top row:** its 128 marks run y 2.8–12.5 and all were cleaned, so the tall window can be finished. The glass of the floor above (y 17.6 and the dormers) has no marks.
+  - **Free broom and Pro Push Broom:** both worked Brightwater's floor (18 s and 16 s with the helper, which doesn't show the saving).
+  - **Note for World:** walking Lakeside's windows, the character climbed onto the awning ledge over them (y 12.2). From there the marks are out of the pole's reach, so a player who gets up there must step down.
+  - Not checked: Brightwater's floor reaching the van door.
+- **The two yards:** PASS.
+  - "No gear" on the call; each step brings its tool.
+  - **Mowing marks: 286 at number 1 and 187 at number 2** (the plan said about 293 and 197). Every one is on the lawn (the `Lawn` part), none on a bed, the walk, the drive or the street.
+  - Weeds 10, leaves 12, plants 20 and water 20, all on the beds.
+  - **House 2's pine:** the lowest thing over any mowing mark is 6.0 studs above the grass, so the mower passes under it.
+  - **The Wide-Deck Mower and the Pro Gardening Kit:** the mowing step took 29 s and 19 s against 49 s and 32 s with the standard mower (with the helper).
+- **Truck Stop Cleaning:** PASS, with the camera note below.
+  - **The paper:** 12 pieces, 6 in the men's restroom and 6 in the women's, picked up with the trash bag and again with the Pro Litter Picker.
+  - **The scrub:** 84 marks on the fixtures (the toilets and sinks were not counted one by one).
+  - **The sweep:** 60 marks, 40 in the store and 20 in the lounge, with the broom and with the Pro Push Broom.
+  - **The signs:** the "Wet floor" sign is there only during the job and gone after, both times. There is no "Out of order" sign, stink cloud or plunger (they wait for Julie's yes).
+  - **The four paper holders** stand at (536.40, 2.8, -636.9), (541.82), (548.18) and (553.60).
+  - **The largest body in the stalls:** it walks into all four stalls with the door open, turns round and walks out. The doors close by themselves after about 10 s, even with someone inside. From inside, the door's Open prompt works once the camera faces the door. In the narrow stalls the camera sits in the head until the player turns it to the door. No door shuts a player in.
+- **Car-Trunk Orders: one fix needed.**
+  - **The card:** "Box 1 of 8 · Load it into the blue sedan", then "Box 2 of 8 · Pick it up at the order counter", and so on to Box 8. The cars come in a new order each run, and the card's car always matched the stop's car (0 mismatches over 16 stops).
+  - Eight boxes for five cars: two each for the green SUV, the black SUV and the blue sedan, and one each for the white and red sedans.
+  - **The cars:** the five stand at z -478.5 to -514.5 inside the lot (x -571.9 to -556.1), anchored, with all wheels on the ground (Lot at y 0.2). Each car's `LoadAt` and `TrunkAt` are at its trunk. The accessible stall at -469.5 is empty. The captures show the green, red and blue cars told apart; the white and black ones weren't captured.
+  - **FAIL: a box goes into the neighbouring car.** A car two stalls away doesn't take the box. But standing at the next car's loading spot (9.0 studs along the row), the box for the car beside it is taken, three times out of three. The reach for a drop is the step's 3.2 plus the server's slack of 6 (JobService `REACH_SLACK`), 9.2 in all, and the cars are 9 apart. **For Gameplay:** a smaller slack for the trunk orders, below 9 (for example 3.2 + 1.5), would make a wrong car refuse the box.
+  - Not counted as a delivery: its route isn't "Delivery". In the 70 calls of the check below, deliveries were 13 (19%, under the 1 in 3).
+  - The box fading at the back of the car: not watched.
+- **The phones** (iPhone 7 and iPhone 17 Pro, sideways and upright):
+  - **The Car-Trunk card,** "Box 2 of 8 · Load it into the red sedan", fits on all four (every line fits its box, 9 pt).
+  - **Note for Department 12:** upright, on both phones, the card lies over the cash and level pills at the top left. For testers, Drive test and Test saves cover its right side and Quit (players don't see those two buttons).
+  - **The incoming call** for Yard Care on the Pro sideways: Mrs. Chen's portrait, "$190", "150 XP · 90 s · No gear", nothing covered. The other seven call screens were not captured.
+  - **The job pictures:** the eight have no pictures of their own in the code; the Wallet draws each job's main skill's picture (Cleaning for the six cleaning jobs, Landscaping for the yards, Logistics for the trunk orders), and all three exist.
+- **The settled list in play (7.3):** PASS.
+  - **At Level 12, 70 rung calls:** none of Store and Lounge Sweep, West Lot Cleanup, the six deliveries or the ten retired halves. The live offers hold 64 jobs, as planned, the eight new ones among them.
+  - **Still on offer:** Mr. Hayes's Forecourt Leaf Clearing, Mr. Ortiz's Warehouse Front Windows and Mrs. Bennett's Forecourt Leaf Clearing rang. Mr. Hayes's Office Windows is on offer but didn't ring in the 70.
+  - **Maplewood's Levels 7 to 10:** pressure washing, fence painting, mowing and house cleaning all rang.
+  - **At Level 11, 80 rung calls:** Store and Lounge Sweep rang twice, and no Level 12 job rang. West Lot Cleanup is on offer (65 jobs) but didn't ring in the 80 (about a 1 in 65 chance a call).
+  - **West Lot Cleanup with the cars parked** (rung directly): 78 pieces, none under a car. Its guide leads to (-554.0, 0.8, -503.0). It pays $155 + $31 (Gameplay's price for 75 s; 115 XP in the config).
+- **An old save at Level 12 (7.4):** PASS, made as the plan says Studio allows.
+  - **How it was done:** API access is off, so the game's own load path can't be re-run without rejoining. A server probe rewrote the live save as the old one. It had XP 1,234 into Level 12, by-job tool choices in the old format (Pro Push Broom on one job and Standard Broom on the retired sweep, the picker, Commercial and Pro washers, Wide-Deck Mower and Pro kit), and Mr. Dawson's last job the retired Store and Lounge Sweep and Mr. Hayes's the moved Parcel Round. The probe then ran the load's own steps in its order (Migrations.run, then the inventory's load-time settle).
+  - **The level, XP and Wallet are exactly as written:** Level 12, 1,234 into it, the same cash and the same newest Wallet row. Version 6.
+  - **One setting per tool:** each tool slot holds the best tool chosen on any job (Pro Push Broom, Pro Litter Picker, Commercial washer, Wide-Deck Mower, Pro kit). No by-job choice is left. A Truck Stop Cleaning afterwards used them and paid $190 + $38.
+  - **The old jobs in the history** stay as written. Both job ids are still in the config, so the phone has a name for each.
+  - **The retired and moved runs:** a run in progress isn't kept in the save (JobService writes nothing of a run to it; a run ends with the visit), so there is none to restore.
+  - **For this player:** the eight new jobs are on offer and none of the stopped ones.
+  - **The attributes:** about 257 bytes, the longest string 8 characters. No new warning in the log (only the usual Studio DataStore refusals and an avatar's joint note).
+
+**Level 12 passes but for one fix:** Car-Trunk Orders lets the neighbouring car take a box, 9.0 studs against a reach of 9.2 (for Gameplay). Not reached in this round: the washer's picture upright on both phones, seven of the eight call screens, the box fading at the trunk, and Brightwater's floor at the van door.
+
+## 20. QA's Level 13 sign-off (Studio = main f519a33's src, `Levels.LEVEL_13` on for the Play only): PASS but for two jobs held back and the Travel Center's stall
+
+Three Plays: the first for 20.1 to 20.7, two more for Executive Development's list (20.8). For each Play with the switch on, `Levels.LEVEL_13` was switched on in Studio and set back right after the Play started; Levels is 5220 / 3430580349 again, all 217 scripts equal f519a33's (2194851905) before and after, nothing saved, not reverted to the last save, no probe left in Edit. Checklist: QA_CHECKLISTS_LEVEL11_AND_PHONE section 9. As in 19, the blank Studio save was set up as a real player by probe: Level 12, every customer met, the Cruiser with its basket and panniers fitted, 3 stars, the older jobs and rounds in its history, test cash (never Robux). Job times are with QA's teleport helper, so they are not a player's times.
+
+**The garden beds:** 252 realistic flowers and 0 blocks at 22, 24 and 27 s of game time. PASS.
+
+### 20.1 In code
+
+- **Tests:** 555 pass and selene has 0 errors, on main 054432f (the newer main, below).
+- **The call check** (`tools/call-sim/run -- --level 13 --level13`, QA's new switch for the simulator; the files don't change): see 20.5.
+- **The ladder:** with the switch on, Level 13 is the top level and 12 to 13 takes 4,000 XP. PASS.
+
+### 20.2 The 34 new jobs, each once to the reward: PASS
+
+Every one rang from the server naming the work, was accepted, went through its `WorkEntrance` where it has one, was worked to the reward at 100%, and paid the config's price plus the 20% tip, with a job row and a tip row in the Wallet. While each ran, every older job it takes the place of was held (`isFree` false at each of their sites).
+
+| Job | Pay + tip, XP | Marks a step | Older jobs held |
+|---|---|---|---|
+| Harvest inside (Mrs. Becker) | $375 + $75, 265 | 122 / 102 / 80 / 80 / 116 | all 3 |
+| Produce inside (Mr. Ortiz) | $405 + $81, 280 | 137 / 161 / 161 / 78 | both |
+| Junction inside (Mr. Hayes): held back, see 20.8 | $280 + $56, 205 | 111 / 68 / 68 / 190 | all 3 |
+| Sawyer inside (Mr. Sawyer) | $315 + $63, 225 | 135 / 151 / 217 | all 3 |
+| Travel Center inside (Mr. Dawson): held back, see 20.8 | $440 + $88, 300 | 12 / 84 / 60 / 251 / 251 | both |
+| Auto Spa inside (Mr. Delgado) | $250 + $50, 185 | 40 / 171 / 171 / 44 | Spa Windows |
+| Star Laundry inside (Mrs. Chen) | $250 + $50, 185 | 104 / 104 / 104 / 109 | her sweep |
+| Brightwater inside (Ms. Vasquez) | $250 + $50, 185 | 89 / 119 / 119 / 132 | her sweep |
+| Lakeside inside (Ms. Parker) | $280 + $56, 205 | 45 / 128 / 128 / 150 | her sweep |
+| Copper Spoon inside (Ms. Moretti) | $250 + $50, 185 | 50 / 128 / 128 / 109 | her sweep |
+| Harvest grounds | $440 + $88, 300 | 116 / 589 | all 3 |
+| Produce grounds | $190 + $38, 150 | 136 / 180 | both |
+| Junction grounds | $345 + $69, 245 | 67 / 449 | both |
+| Sawyer grounds | $375 + $75, 265 | 191 / 491 | all 3 |
+| Travel Center grounds | $315 + $63, 225 | 122 / 187 / 148 | both |
+| Star Laundry grounds | $375 + $75, 265 | 308 / 450 | new work |
+| Brightwater grounds | $345 + $69, 245 | 80 / 450 | new work |
+| Lakeside grounds | $405 + $81, 280 | 330 / 363 | new work |
+| Copper Spoon grounds | $220 + $44, 165 | 51 / 263 | new work |
+| Town Hall inside (Mrs. Bennett) | $190 + $38, 150 | 123 / 36 / 36 / 129 | her sweep |
+| Town Hall grounds | $220 + $44, 165 | 63 / 183 | both |
+| Yard and Driveway, 1 Willow Crescent | $220 + $44, 165 | 286 / 10 / 12 / 20 / 20 / 77 | Yard Care 1 |
+| Yard and Driveway, 2 Willow Crescent | $190 + $38, 150 | 187 / 10 / 12 / 20 / 20 / 72 | Yard Care 2 |
+| Commercial Motors (Mr. Turner) | $190 + $38, 150 | 11 / 173 / 173 / 57 | new work |
+| Collision & Recovery (Ms. Jensen) | $155 + $31, 130 | 29 / 84 / 84 / 89 | new work |
+| Auto Service (Mr. Ellis) | $155 + $31, 130 | 40 / 50 / 50 / 109 | new work |
+| Economy Motors (Ms. Young) | $155 + $31, 130 | 32 / 138 / 138 / 47 | new work |
+| Premier (Mr. Quinn) | $155 + $31, 130 | 133 / 35 / 117 | new work |
+| Academy (Mrs. Ingram) | $155 + $31, 130 | 75 / 83 / 83 / 78 | new work |
+| Event Lawn: Southwest (Ms. Tran) | $155 + $31, 130 | 544 / 59 | new work |
+| Event Lawn: Southeast (Ms. Tran) | $155 + $31, 130 | 544 / 59 | new work |
+| South Green (Ms. Tran) | $190 + $38, 150 | 367 / 109 | new work |
+| Accessible Parking Painting, Sawyer Lumber | $155 + $31, 130 | 154 / 16 / 26 | new work |
+| Accessible Parking Painting, the Academy (twice) | $155 + $31, 130 | 154 / 16 / 24 | new work |
+
+- **The ways in:** the six new ones led in: Commercial Motors (614, -724), Collision & Recovery (319, -699), Auto Service (245, -693), Economy Motors (348, -572), Premier (274, -552), the Academy (-646, -855). Junction's (-269, -799), Town Hall's (-142, -469) and the Level 11 and 12 businesses' too.
+- **What the marks lie on** (read on the last 13 jobs, by what is under each mark):
+  - the dealers' and Academy's floors: their sales floors, carpets and concrete, nothing else;
+  - their windows: on glass, with a few on the mullions;
+  - their lots: on asphalt and the painted stalls;
+  - Ms. Tran's lawns: all 544, 544 and 366 on the lawn (one on a tree trunk at South Green), and the litter on the gravel and the lake path;
+  - the paint: the blue on the two stalls, the symbols on the wheelchair figures, the stripes on the stripes.
+- **Five of Commercial Motors' 173 window marks** have a vehicle's body within 1.5 studs of the glass. They were still cleaned; QA didn't look at where that vehicle stands.
+- **The closed areas** came up on their own step and were gone after:
+  - the dock aprons at Harvest, Sawyer, Star Laundry, Brightwater and Lakeside, the Copper Spoon's van court, Junction's truck well and truck court, and the Travel Center's truck parking;
+  - both painting jobs, on all three steps.
+  - Nothing closed on the other inside jobs or the lawns.
+- **The painting jobs:** they start with the worn, grey patches on the blue, the symbols and the stripes, and with cones, tape and the "Workers present" sign round the two spaces (captured at the Academy). Julie has approved the roller since (6bf4037).
+- **The two $800 kits:** in use on every window job and the Showroom Detail (`WindowTools` = Commercial Window Kit, `CarCare` = Commercial Car Wash Kit). The Showroom Detail cleans 4 cars, 68 marks a coat, and pays $250 + $50. The time each kit saves is in 20.8.
+
+### 20.3 What else opens at Level 13: PASS
+
+- **The two kits:**
+  - At Level 12 both are refused ("Reach level 13").
+  - At Level 13 both are bought for $800, with one Wallet row each, and Shopping › Equipment shows them as Owned.
+- **The Road Bike:** at Level 13 the server refuses it ("Not for sale yet"), and Shopping › Vehicles shows only the Cruiser, the basket, the panniers and the delivery kit. This was f519a33. Since then main has put the bike on sale with the switch (c53d2b9), so see 20.6.
+- **The level-up card** (Level 12 to 13): "Level 13", Equipment with the two kits and their prices, and no jobs. It is sent once, and again only after the phone asks again.
+- **Mrs. Ingram and Ms. Tran:**
+  - **Introductions:** they come as before, from another customer, with a directions button: Mrs. Bennett's about Ms. Tran, Mr. Sawyer's about Mrs. Ingram. Shown in Messages.
+  - **Portraits:** both have one.
+  - **The phone's count of customers** takes them in once the top level is 13.
+  - **Before they're met:** the Academy's two jobs aren't on offer. Ms. Tran's are on offer, because her introduction had already come.
+- **The six deliveries moved up:** all six rang in the 80-call check (20.5), and are on offer with the basket and panniers fitted.
+
+### 20.4 An old save at Level 12 moving on: PASS
+
+- **2,500 XP past the start of Level 12:** still Level 12, "Level 12 · 2500/4000 XP" on the HUD, and no card.
+- **5,000 XP past it:** Level 13 at once, 1,000 past its start. The HUD reads "Level 13 · MAX".
+- **The card:** within one check (about 8 s), once, as in 20.3.
+- **Nothing else moves:** Level 13 adds no save version (Migrations is still 6), so the tools, the Wallet and the history are unchanged. The level comes from the total XP, as the plan says.
+
+### 20.5 The call rules at Level 13
+
+- **In play: PASS.**
+  - CallService offers **67 jobs**, as planned.
+  - None of the 35 older jobs is offered. Fence Painting and Grounds Mowing are below the five-level window.
+  - In 80 rung calls (declined), none of the 35 older jobs rang, nor Store and Lounge Sweep, West Lot Cleanup, Fence Painting or Grounds Mowing.
+  - 66 of the 80 calls were Westbridge's (83%), 50 different jobs rang, and deliveries and rounds were 12 of 80.
+  - Maplewood's Pressure Washing rang 10 times: a small sample, and the simulator's balance rule (R11) passes.
+- **The simulator** (1,000 calls a profile, 2,000 sessions; R2, R5 and R6 measured against Level 13's 85%):
+  - R1 to R11 pass.
+  - Westbridge's share is 84% (P1) to 87% (P5), and 86% with no bike or no cargo (R2, R6).
+  - Maplewood keeps 13% at the least, and every Maplewood job that can ring rings (R5).
+  - Every Westbridge job type rings, the fewest 10 times: Motor Row Parcel Round in P6 (R1).
+  - Everyone new is met by 4 minutes (R9).
+  - **R12 misses at Level 13:** the five dealers' customers call in 81–83% of fifty-call sessions, against the 9 in 10 that Level 12 meets. The lowest: S1 Ms. Young 81.2%, S5 Mr. Turner 81.5%. With 67 jobs a session holds about 40 different ones, so a customer with one or two jobs is missed about 1 session in 5. **For Gameplay and Julie:** keep the 9 in 10 at Level 13, or set a Level 13 figure.
+
+### 20.6 On main since this Play (not in Studio, not tested)
+
+Three changes reached main during the round:
+- **The Road Bike on sale with Level 13's switch,** and the basket for either bicycle (c53d2b9, 9ca0cbd; Items, ShopApps).
+- **Junction's office windows** close a strip of the courier lane (0752d65; WorkBarriers, WorkZone, WorkZoneService).
+- **The Travel Center's restrooms:** one open stall each (4f331a1, ab70d73; the build script, not src).
+
+What each needs, in a short QA Play once it is in Studio:
+- **The Road Bike:** its on-sale switch as main has it. The bike itself was played in 20.8, made on sale in the Play's memory.
+- **Junction's inside job:** its window step's closed strip.
+- **The Travel Center's inside job:** its paper and scrub steps in the new restrooms, and the largest body in the open stalls.
+
+### 20.7 Not covered
+
+Two players at once; a real phone (after Test); a player's own times with each kit.
+
+### 20.8 The second round: Executive Development's list (two more Plays, same Studio)
+
+**Held back, at Executive Development's word:** Truck Stop Cleaning, Level 13's Travel Center inside job, Junction's Office Windows and Level 13's Junction inside job. Julie found faults in these live jobs today, and their fixes go in with Gameplay's turn after this one. They are tested again then.
+
+**1. Reaching 13: PASS.**
+- 12 to 13 takes 4,000 XP.
+- Saved-up XP counts as normal: 2,500 past keeps Level 12, and 5,000 past makes 13 (20.4).
+- Nobody drops a level: the switch only adds the 12-to-13 step (Config/Levels), so Levels 1 to 12 keep their XP.
+- The card shows no jobs.
+
+**2. The jobs: PASS, but for the two held back.**
+- **The list:** 67 on offer at Level 13 in both Plays with the switch on. Westbridge is about 85% of calls (83% in play, 84–87% in the simulator).
+- **Every new kind, played to the reward (20.2):**
+  - both painting jobs, with the standard roller and with the Pro Paintbrush's wider one;
+  - the four-car Showroom Detail;
+  - the Auto Spa's inside job;
+  - Mrs. Bennett's Town Hall inside job.
+- **Pay and XP:** as LEVEL_13_PLAN.
+- **Missed calls block nobody.** Ms. Tran's South Green and Mr. Turner's Commercial Motors calls were left to ring out (12 s). Both went to Recent calls. South Green rang again at once. Afterwards both jobs were still callable and on offer, among the 67.
+
+**3. The kits: PASS, but the rejoin can't be shown in Studio.**
+- **Before 13:** at Level 12, both kits are refused ("Reach level 13"). With the switch off they're "Not for sale yet" at any level, and Shopping › Equipment lists 12 products without them.
+- **Buying:** at 13 each costs $800, with one Wallet row (20.3).
+- **Their on/off:** the Inventory's choice (`SelectItem`) turns each one off and on. The job's tool follows it.
+- **The time they save:**
+
+| Job | Kit off | Kit on |
+|---|---|---|
+| Economy Motors, the two window steps | 7 s and 7 s, 328 refusals | 4 s and 4 s, 77 refusals |
+| The four-car Showroom Detail | 19.7 s | 14.3 s |
+
+  These are QA's helper's times, not a player's.
+- **A rejoin:** Studio keeps no save (API access is off), so it can't be shown.
+
+**4. The Road Bike: PASS** (made on sale in the Play's memory only; Config/Items in Studio still has it hidden).
+- **Buying:** bought at Level 13 for $2,000; a second buy is refused as owned.
+- **Speed:** WalkSpeed 29 on it, against the Cruiser's 26, and both reached their top speed riding.
+- **Its cargo:** the basket and the panniers fit on it.
+- **A delivery:** a Parcel Round on it was delivered, 3 stops, and paid $155 + $31, 140 XP.
+- **Packages on it:** with the packages on, riding the Cruiser and putting the bike away both say "Deliver your packages first".
+  - Bringing the Cruiser said "No room here" at that spot, before the packages are checked.
+  - Getting off where there's no room sends the bike to the Garage, with the packages in hand. Then the Cruiser can be ridden with them. That's carrying them, not a switch.
+- **Parking:** getting off on open ground parks the Cruiser upright beside the player, on the ground.
+
+**5. This week's changes**
+- **Tools: PASS.**
+  - **In the hand:** on three jobs (Harvest's grounds, the Auto Spa's inside job and the Academy's painting) the tool stayed in the right hand on every frame, through walking and a jump across the site.
+  - **Afterwards:** it's gone after each job ends, and no job tool is left in the world.
+- **The lowered vehicles: PASS.**
+  - **Collision & Recovery's frame bench car:** all four tyres on its deck (1.20 on 1.20).
+  - **The vans:** the Copper Spoon's catering van, the Academy's two vans and Lakeside's van stand with their wheels' bottoms on the ground.
+  - **The Copper Spoon's court wash** (Terrace and Van Court, $220 + $44): finished, 263 wash marks, none under the van, 10 within 1.5 studs of it.
+- **The two offices (Lakewalk Realty and office B): PASS.**
+  - **The doors:** all 22 stand open and were walked through both ways, the two store doors along their own axis.
+  - **The stairs:** each walked up to the upper hall and back down, about 5.5 s each way. The lowest clear height over a tread is 11.7.
+  - **The upper rooms:** entered through their doors.
+  - **The body used:** the Studio avatar, 3.55 wide with its accessories, 2.03 deep and 6.88 tall.
+- **Houses 2 and 3's stair camera: PASS, with one note.**
+  - **The walk:** from the hall to the landing and back, with the camera at 12.4.
+  - **On the stair:** the camera comes in to 5 or closer.
+  - **Back in the hall:** facing the open hall, it's 12.4 again. Facing the stair it stays near 5, because the stair is behind the player.
+  - **The note:** the biggest frame-to-frame jump was 3.8 at house 2 (two over 3) and 2.4 at house 3. Residential's own walk saw 1.7. QA's scripted walk turns more sharply than a player.
+- **Townhome 1's moved basin: PASS** (a stand-in block on Residential's spot, 11.8–13.0 by 17.9–18.9; the toilet at 10.7–14.1 by 20.1–22.1; Play only, removed).
+  - **Walking in from the hall:** the body slides along the basin and comes to rest beside it. Its front ends 0.3 past the basin's face (less than the 0.5).
+  - **The toilet:** the body stands in front of it.
+  - **Getting out:** it turns and walks out to the hall.
+
+**6. Levels 1 to 12 with the switch off: PASS.**
+- **What's off:** MAX_LEVEL is 12, and there's no 12-to-13 step.
+- **The jobs:** at Levels 5, 11 and 12, none of the 40 jobs marked Level 13 is callable or offered, and Ms. Tran and Mrs. Ingram offer nothing.
+- **The shop:** both kits and the Road Bike are "Not for sale yet".
+- **The screen:** the HUD reads "Level 12 · MAX". Nothing on screen names Level 13, the kits, the Road Bike, Ms. Tran or Mrs. Ingram, in Shopping › Equipment, › Vehicles or anywhere else.
+
+**The kinds of trouble Julie found, looked for elsewhere**
+- **A door shutting on someone:** the offices' 22 doors stand open and never shut. The Travel Center's stall doors do, below. QA didn't look at other jobs' doors this round.
+- **Rooms too small:** the offices and the townhome's WC take the 3.55-wide body.
+- **A first step that isn't where the guide leads:** not seen in this round's jobs. Gameplay is changing Vacuum Bays Wash and the corner lawn to start at the leaves.
+- **The men's restroom ceiling, reproduced** (the old layout, still in Studio):
+  - **The door:** the stall door opens only from its prompt and shuts by itself about 10 s later. It pushed a player standing in its swing about 1 stud.
+  - **The toilet:** walking at it steps the body up onto it.
+  - **A jump in the stall:** it lifts the head top to 12.8–13.0, against the ceiling at 11.8; the stall top is 7.2.
+  - **Over the stall:** in two of three jumps the player came down outside the stall, over its front or the partition.
+  - **To check on the new layout:** nobody can get up onto the stall, jumping included.
+
+**Level 13 passes** on f519a33 for every job but the four held back, the kits, the Road Bike, the card, the introductions, an old save moving on, the list in play and the switch off. What's left before the switch goes on:
+- **Must be seen first:**
+  - Gameplay's fixes in Studio and QA's second play of the Travel Center's and Junction's jobs: the new restrooms with nobody getting up onto the stall, and Junction's panes;
+  - the short Play for the changes in 20.6.
+- **To decide:** R12 at Level 13 (Gameplay and Julie).
+- **Needs a real phone or two players:** a rejoin with the kits and the Road Bike kept; two players at once; the phone's screens on a real phone.
+- **Last:** Julie's yes.

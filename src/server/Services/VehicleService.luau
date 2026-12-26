@@ -34,6 +34,7 @@ local CargoConfig = require(ReplicatedStorage.Shared.Config.Cargo)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Cargo = require(ReplicatedStorage.Shared.Util.Cargo)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local VehicleRules = require(ReplicatedStorage.Shared.Util.VehicleRules)
 local CargoService = require(script.Parent.CargoService)
@@ -60,6 +61,7 @@ type State = {
 	jump: Jump?, -- the humanoid's own jump, given back on getting off
 	hip: number?, -- the humanoid's own hip height, given back on getting off
 	welds: { Instance },
+	last: string?, -- (2026-12-25) the vehicle last taken out, for a Ride that names none
 }
 
 local states: { [Player]: State } = {}
@@ -101,11 +103,26 @@ local function owned(player: Player): { string }
 	return out
 end
 
--- The vehicle an action means: the one asked for, else the one out, else the first owned.
+-- The vehicle an action means: the one asked for, else the one out, else the last one out, else the
+-- fastest owned (2026-12-25, for an owner of both bicycles; with one, it's that one).
 local function pick(player: Player, asked: unknown): Vehicles.Vehicle?
+	if type(asked) == "string" then
+		return Vehicles.get(asked)
+	end
 	local s = stateOf(player)
-	local id = if type(asked) == "string" then asked else s.vehicleId or owned(player)[1]
-	return Vehicles.get(id)
+	if s.vehicleId then
+		return Vehicles.get(s.vehicleId)
+	end
+	local best: Vehicles.Vehicle? = nil
+	for _, id in owned(player) do
+		local v = Vehicles.get(id)
+		if v and id == s.last then
+			return v
+		elseif v and (best == nil or v.speed > best.speed) then
+			best = v
+		end
+	end
+	return best
 end
 
 local function humanoidOf(player: Player): (Humanoid?, BasePart?)
@@ -409,6 +426,15 @@ local function build(player: Player, vehicle: Vehicles.Vehicle): Model?
 			part.Massless = true
 		end
 	end
+	-- (2026-12-25) in the shop's own paint, over the parts that take it
+	local paint = vehicle.paints and Vehicles.PAINTS[vehicle.paints[1] ]
+	if paint and body:GetAttribute("Paint") ~= (vehicle.paints :: { string })[1] then
+		for _, look in body:GetDescendants() do
+			if look:IsA("SurfaceAppearance") then
+				look.Color = Color3.new(paint[1], paint[2], paint[3])
+			end
+		end
+	end
 	-- where its pivot is from its biggest part (for placing cargo on it later, wherever it is; the
 	-- bike asset is one mesh, turned the same way as its pivot)
 	local main: BasePart? = nil
@@ -469,10 +495,22 @@ dressCargo = function(player: Player, body: Model, vehicleId: string, s: State?)
 	end
 	local spots: { CFrame } = {} -- where packages go, the basket's first
 	local fit = (body:GetAttribute("RiderFit") :: number?) or 1 -- (the body fits its rider)
-	for _, accessoryId in CargoService.fitOf(player, vehicleId) do
+	local fitted = CargoService.fitOf(player, vehicleId)
+	-- (the Road Bike, 2026-12-25) a rack of the body's own that's there only under its accessory
+	for _, part in body:GetChildren() do
+		local with = part:GetAttribute("WithAccessory")
+		if with and part:IsA("BasePart") then
+			local on = false
+			for _, accessoryId in fitted do
+				on = on or accessoryId == with
+			end
+			part.Transparency = if on then 0 else 1
+		end
+	end
+	for _, accessoryId in fitted do
 		local accessory = CargoConfig.byId[accessoryId]
 		if accessory then
-			local o = accessory.offset
+			local o = Cargo.offset(accessory, vehicleId)
 			local at = pivot * CFrame.new(o[1] * fit, o[2] * fit, o[3] * fit)
 			for _, spot in accessory.spots do
 				table.insert(spots, at * CFrame.new(spot[1] * fit, spot[2] * fit, spot[3] * fit))
@@ -580,6 +618,7 @@ local function park(player: Player, s: State, vehicle: Vehicles.Vehicle, at: CFr
 	body.Parent = folder
 	s.model = body
 	s.vehicleId = vehicle.id
+	s.last = vehicle.id
 	return true
 end
 
@@ -657,7 +696,7 @@ local function poseRider(
 		"UpperTorso",
 		point("RideLean", 0, saddle[2] + 1, saddle[3], lean),
 		nil,
-		3
+		if rider.leanFirst then 0 else 3 -- (a higher one is applied later)
 	)
 	for side, x in { Left = -1, Right = 1 } do
 		local hand = point(`RideGrip{side}`, grip[1] * x, grip[2], grip[3])
@@ -667,6 +706,12 @@ local function poseRider(
 		local knee = point(`RideKnee{side}`, 0.9 * x, saddle[2], grip[3] - 1.5) -- ahead, over the front wheel
 		control(`RideFoot{side}`, Enum.IKControlType.Position, `{side}UpperLeg`, `{side}Foot`, pedal, knee, 1)
 	end
+end
+
+-- (2026-12-25) From one bicycle to the other with packages on the first: not until they're off it,
+-- as it can't be put away then.
+local function loadedOnOther(player: Player, s: State, vehicle: Vehicles.Vehicle): boolean
+	return s.model ~= nil and s.vehicleId ~= vehicle.id and JobService.loadedCount(player) > 0
 end
 
 -- On the vehicle: fixed under the rider, facing their way, at the vehicle's speed.
@@ -716,7 +761,17 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	for _, part in body:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
-			if part ~= frame then
+			if part:GetAttribute("Turns") then
+				-- (the Road Bike, 2026-12-25) a wheel or the cranks: each screen turns it on this weld
+				-- (VehicleController); the server never does
+				local turn = Instance.new("Weld")
+				turn.Name = "TurnWeld"
+				turn.Part0 = frame
+				turn.Part1 = part
+				turn.C0 = frame.CFrame:ToObjectSpace(part.CFrame)
+				turn.Parent = part
+				table.insert(s.welds, turn)
+			elseif part ~= frame then
 				local fixed = Instance.new("WeldConstraint")
 				fixed.Part0 = frame
 				fixed.Part1 = part
@@ -743,6 +798,7 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	humanoid.HipHeight = raisedHip
 	s.model = body
 	s.vehicleId = vehicle.id
+	s.last = vehicle.id
 	s.riding = true
 	if player.Character then
 		CollisionService.setRiding(player.Character, true) -- (a closed work area stops a rider)
@@ -793,6 +849,9 @@ function VehicleService.ride(player: Player, asked: unknown): (boolean, string?)
 	if root and WorkBarrierService.contains(root.Position) then
 		return false, VehicleRules.message("WorkArea")
 	end
+	if loadedOnOther(player, s, vehicle) then
+		return false, VehicleRules.message("Loaded")
+	end
 	if not mount(player, s, vehicle) then
 		return false, VehicleRules.message("NoSpot")
 	end
@@ -821,6 +880,9 @@ function VehicleService.bring(player: Player, asked: unknown): (boolean, string?
 		return false, VehicleRules.message("NoSpot")
 	end
 	local s = stateOf(player)
+	if loadedOnOther(player, s, vehicle) then
+		return false, VehicleRules.message("Loaded")
+	end
 	if s.model and s.vehicleId ~= vehicle.id then
 		putAway(player, s)
 	end
@@ -909,7 +971,7 @@ function VehicleService.Start()
 	-- bike is out, and says which packages are on it.
 	JobService.setVehicleCheck(function(player: Player)
 		local s = states[player]
-		return s ~= nil and s.riding, s ~= nil and s.model ~= nil
+		return s ~= nil and s.riding, s ~= nil and s.model ~= nil, if s then s.vehicleId else nil
 	end)
 	-- (closed work areas) every rider: their own body is what the barrier stops
 	WorkBarrierService.addSource(function()

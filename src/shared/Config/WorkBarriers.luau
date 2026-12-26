@@ -29,10 +29,17 @@
 --     work site in its boxes or behind; don't offer a job needing vehicle access there while the
 --     area is closed or its wash is ringing or accepted; and if two still cross, the delivery keeps
 --     its job and the closed time is added to its targetSeconds, so it never fails for a closure.
---     Today no stop is in any area; the one behind one (Junction's pickup window, in the courier
---     lane) stays reachable from Commerce Way.
+--     One stop is in an area: Junction's pickup window, in the office windows' strip. It's collected
+--     on foot, through the tape; no bike is ever left on the lane (asphalt), and getting on, outside
+--     the strip, loads it. While the rear lane is closed it stays reachable from Commerce Way.
+--   edges: a side whose markers don't stand 3 in: its own distance, or `wall`, the side against a
+--     building (no tape there). Util/WorkZone.
 -- Never closed together (one lock each: the jobs' shared ground): D1 with D2, the two truck-parking
 -- halves, any two of Junction's three.
+-- (Level 13) An area is also closed by a step worked there (Config/Jobs Step `from`, with the older
+-- job's id or a place's own): shut as that step starts, open again as it's done (JobService
+-- closeArea). Two places have no job of their own: Harvest's whole apron, its two halves' boxes put
+-- together, and the pay lanes' litter, the pay lanes wash's box.
 --
 -- No requires and no Roblox APIs (Lune tests).
 
@@ -41,12 +48,14 @@ local WorkBarriers = {}
 export type Box = { x0: number, x1: number, z0: number, z1: number, y: number }
 export type Side = "N" | "S" | "E" | "W"
 export type SignAt = { side: Side, along: number? }
+export type Edges = { N: number?, S: number?, E: number?, W: number?, wall: Side? }
 export type Area = {
 	boxes: { Box },
 	behind: { Box }?,
 	sign: Side?,
 	moreSigns: { SignAt }?,
 	refuses: { string }?,
+	edges: Edges?,
 }
 
 local function box(x0: number, x1: number, z0: number, z1: number): Box
@@ -62,6 +71,7 @@ WorkBarriers.BY_JOB = {
 	ProduceApronWashSouth = { boxes = { box(-452, -412, -516.5, -489) }, sign = "E" },
 	HarvestApronWashNorth = { boxes = { box(-452, -412, -642, -614.5) }, sign = "E" },
 	HarvestApronWashSouth = { boxes = { box(-452, -412, -614.5, -587) }, sign = "E" },
+	HarvestApronWash = { boxes = { box(-452, -412, -642, -587) }, sign = "E" }, -- (Level 13) both halves
 	SawyerApronWash = { boxes = { box(-452, -412, -844, -816) }, sign = "E" },
 	-- Junction's three: all four docks shut while the well or the court is closed; while the rear
 	-- lane is, the courier lane has no way out forwards
@@ -80,6 +90,17 @@ WorkBarriers.BY_JOB = {
 		moreSigns = { { side = "S", along = -216.5 } },
 		refuses = { "CourierLane" },
 	},
+	-- Junction's office windows, the east face (T&L, 2026-12-25; Julie: "should actually include all the
+	-- windows around the left side too"): the strip of the courier lane under the glass, pickup stand C.
+	-- It ends at the stands' painted line, so the lane's traffic side (x -216.5 to -207, 9.5 wide, a van
+	-- 8.7) stays open past it: nothing has to turn back, nothing is behind it, no booking of the lane is
+	-- refused. Closed with the rear lane too, whoever is in the lane still backs out past it. The tape is
+	-- 1 in on the lane's side, not 3: Junction's two parked cargo bikes reach x -218.15.
+	JunctionOfficeWindows = {
+		boxes = { box(-226, -216.5, -826, -796.5) },
+		sign = "S",
+		edges = { E = 1, wall = "W" },
+	},
 	-- The Travel Center: trucks in from Gateway Drive, to the south
 	DieselLaneWashD1 = { boxes = { box(469, 483, -664, -580) }, sign = "S" },
 	DieselLaneWashD2 = { boxes = { box(486, 500, -664, -580) }, sign = "S" },
@@ -93,7 +114,24 @@ WorkBarriers.BY_JOB = {
 		refuses = { "SpaCars" },
 	},
 	SpaVacuumBayWash = { boxes = { box(599, 619.5, -519, -471) }, sign = "E" }, -- the Loop's walk at x 599
+	-- (Level 13; T&L, 2026-12-25) Commerce Park's west side, each closed as its step begins. Checked
+	-- against the builders and the ground in the place: none reaches a road or a walk, and every
+	-- delivery stop is outside them.
+	-- Three truck wells whose ramps come up to the Service Road (never past x -388; Brightwater's ends
+	-- at its own ramp's top, x -376, so vans still pass it to its van lane). Nothing is behind them.
+	StarApronWash = { boxes = { box(-388, -348, -527, -481) }, sign = "W" },
+	LinenApronWash = { boxes = { box(-376, -337, -626, -580) }, sign = "W" },
+	LakesideApronWash = { boxes = { box(-388, -348, -709, -663) }, sign = "W" },
+	-- The Copper Spoon's covered court, its three stalls. The bay at the receiving door, to the south
+	-- (z -692 on), stays open for deliveries.
+	SpoonCourtWash = { boxes = { box(-452, -430, -740, -696) }, sign = "E" },
+	-- (Level 13, painting; T&L, 2026-12-25) The two accessible spaces and their striped strips, closed
+	-- for the whole job. No road, walk, parked vehicle or delivery stop is inside, and about 9.5 studs
+	-- of each car park's aisle stay open beside it.
+	SawyerParkingPainting = { boxes = { box(-557, -524.6, -819.5, -798.9) }, sign = "N" },
+	AcademyParkingPainting = { boxes = { box(-644.4, -622.5, -878.5, -848.5) }, sign = "E" },
 } :: { [string]: Area }
+WorkBarriers.BY_JOB.SpaPayLaneCleanup = WorkBarriers.BY_JOB.SpaPayLaneWash -- (Level 13) the same lanes
 
 function WorkBarriers.forJob(jobId: string): Area?
 	return WorkBarriers.BY_JOB[jobId]

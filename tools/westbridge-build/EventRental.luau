@@ -978,7 +978,9 @@ function ER.docks()
 			end
 		end
 		local VZ = (VANDOOR.z0 + VANDOOR.z1) / 2
-		local c = V(x - 11.5, Y + 0.5, VZ)
+		-- (2026-12-25, T&L) the game's van has its pivot where the wheels meet the ground: set down on the
+		-- yard, not 0.5 over it (it floated); the band's, the panel's and the collider's heights with it
+		local c = V(x - 11.5, Y, VZ)
 		van:PivotTo(CFrame.lookAt(c, c + V(-1, 0, 0))) -- the cab west, its back to the door
 		local vcf, vs = van:GetBoundingBox()
 		van:PivotTo(van:GetPivot() + V(x - 1.6 - (vcf.Position.X + vs.Z / 2), 0, 0)) -- its rear 1.6 off the wall
@@ -1024,8 +1026,8 @@ function ER.docks()
 				return V(px, py, zb + (zt - zb) * (py - y0) / (y1 - y0)) + out * (bulge + d)
 			end, up, out
 		end
-		local BAND = { u0 = cx - 7.6, u1 = cx + 8.9, y0 = Y + 4.1, y1 = Y + 4.75 }
-		local CP = { u0 = cx + 2.0, u1 = cx + 8.7, y0 = Y + 4.95, y1 = Y + 7.3 } -- the cargo panel (the roof: Y + 7.7)
+		local BAND = { u0 = cx - 7.6, u1 = cx + 8.9, y0 = Y + 3.6, y1 = Y + 4.25 }
+		local CP = { u0 = cx + 2.0, u1 = cx + 8.7, y0 = Y + 4.45, y1 = Y + 6.8 } -- the cargo panel (the roof: Y + 7.2)
 		for _, s in { -1, 1 } do
 			local on, up = plane(s, BAND.u0, BAND.u1, BAND.y0, BAND.y1)
 			if on then
@@ -1052,7 +1054,7 @@ function ER.docks()
 		end
 		for _, d in blind do d.CanQuery = false end
 		-- players walk round the parked van, not through it (an invisible box round its body)
-		WB.rect(m, "VanCollider", cx - vs.Z / 2 + 0.3, VZ - vs.X / 2 + 0.65, cx + vs.Z / 2 - 0.3, VZ + vs.X / 2 - 0.65, Y + 0.7, Y + vs.Y - 0.3, { transparency = 1, collide = true, shadow = false })
+		WB.rect(m, "VanCollider", cx - vs.Z / 2 + 0.3, VZ - vs.X / 2 + 0.65, cx + vs.Z / 2 - 0.3, VZ + vs.X / 2 - 0.65, Y + 0.2, Y + vs.Y - 0.8, { transparency = 1, collide = true, shadow = false })
 	end
 	return m
 end

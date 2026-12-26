@@ -170,7 +170,7 @@ end
 -- What the screen needs to know, all of it already looked up.
 export type Look = {
 	name: (npcId: string) -> string,
-	place: (npcId: string) -> string?,
+	place: (npcId: string, jobId: string) -> string?, -- the job's own (a customer's home), or theirs
 	portrait: (npcId: string) -> string?,
 	job: (jobId: string) -> string,
 	basePay: (call: Call) -> number, -- the job's pay before the tip, as the old rows showed it
@@ -209,7 +209,7 @@ local function customerRow(
 	act: Actions
 )
 	local latest = customer.latest
-	local place = look.place(customer.npcId)
+	local place = look.place(customer.npcId, latest.jobId)
 	local first = if place then `{look.job(latest.jobId)} · {place}` else look.job(latest.jobId)
 	local second = `{plural(#customer.calls, "call")} · {look.ago(view.now - latest.time)}`
 	local amount = view.paid[latest.id]

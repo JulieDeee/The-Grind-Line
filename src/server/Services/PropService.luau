@@ -15,7 +15,6 @@ local Workspace = game:GetService("Workspace")
 
 local PropConfig = require(ReplicatedStorage.Shared.Config.Props)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
-local FarFlowers = require(ReplicatedStorage.Shared.Util.FarFlowers)
 local Props = PropConfig.Props
 
 -- A parked car may be this much longer than its placeholder (the driveways have room for it).
@@ -56,9 +55,8 @@ local function wake(list: { thread })
 	end
 end
 
--- lightest: the engine's lightest version of the mesh at every distance (Util/FarFlowers).
-local function meshFor(id: string, fidelity: Enum.CollisionFidelity, lightest: boolean?): MeshPart?
-	local key = `{id}|{fidelity.Name}{if lightest then "|Performance" else ""}`
+local function meshFor(id: string, fidelity: Enum.CollisionFidelity): MeshPart?
+	local key = `{id}|{fidelity.Name}`
 	while meshes[key] == nil and meshWaiters[key] do
 		table.insert(meshWaiters[key], coroutine.running())
 		coroutine.yield()
@@ -78,12 +76,7 @@ local function meshFor(id: string, fidelity: Enum.CollisionFidelity, lightest: b
 		meshLoads += 1
 		meshWaiters[key] = {}
 		local ok, result = pcall(function()
-			return AssetService:CreateMeshPartAsync(Content.fromUri(id), {
-				CollisionFidelity = fidelity,
-				RenderFidelity = if lightest
-					then Enum.RenderFidelity.Performance
-					else Enum.RenderFidelity.Automatic,
-			})
+			return AssetService:CreateMeshPartAsync(Content.fromUri(id), { CollisionFidelity = fidelity })
 		end)
 		if ok then
 			cached = result
@@ -100,14 +93,8 @@ local function meshFor(id: string, fidelity: Enum.CollisionFidelity, lightest: b
 end
 
 -- Builds a prop as a Model with its middle at `cframe`, `scale` times the size it was generated
--- at. Returns nil if a mesh won't load. lightest: its lightest version (meshFor).
-function PropService.build(
-	name: string,
-	cframe: CFrame,
-	scale: number,
-	parent: Instance?,
-	lightest: boolean?
-): Model?
+-- at. Returns nil if a mesh won't load.
+function PropService.build(name: string, cframe: CFrame, scale: number, parent: Instance?): Model?
 	local prop = Props[name]
 	if not prop then
 		warn(`[PropService] no prop called {name}`)
@@ -119,7 +106,7 @@ function PropService.build(
 	local model = Instance.new("Model")
 	model.Name = name
 	for _, piece in prop.pieces do
-		local template = meshFor(piece.mesh, fidelity, lightest)
+		local template = meshFor(piece.mesh, fidelity)
 		if not template then
 			model:Destroy()
 			return nil
@@ -382,17 +369,6 @@ function PropService.Start()
 			end
 		end
 		shared.Parent = ReplicatedStorage
-		-- (2026-12-24) the garden flowers' lighter copies, for beds far away (Util/FarFlowers). On the
-		-- side: the map doesn't wait for them, and until they're here the full plants are drawn.
-		task.spawn(function()
-			for _, name in FarFlowers.PLANTS do
-				local copy = PropService.build(name, CFrame.new(), 1, nil, true)
-				if copy then
-					copy.Name = name .. FarFlowers.ENDING
-					copy.Parent = shared
-				end
-			end
-		end)
 
 		for _, info in PropConfig.StoreCars do
 			local car = loadStoreCar(info)

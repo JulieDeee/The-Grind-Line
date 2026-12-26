@@ -856,9 +856,10 @@ function SPA.building()
 	-- the reception's glazed corner: its door (glass, onto the landing), the windows
 	R(b, "Threshold", ST.x0, ENTRY[1], ST.x0 + 0.6, ENTRY[2], 0, FLOOR, KERB)
 	door(b, false, ENTRY[1], ENTRY[2], ST.x0 + 0.3, FLOOR, 8.8, DOORGLASS, "EntranceDoor")
-	-- Wave A (Level 11): the detailing building sweep's entrance, the reception's door, facing out
-	-- west onto the landing (the WorkEntrance tag Gameplay's route guide leads to; nothing visible)
-	WB.workEntrance(b, V(ST.x0 + 0.3, FLOOR, (ENTRY[1] + ENTRY[2]) / 2), V(-1, 0, 0), "Precision Auto Spa", "reception door")
+	-- Wave A (Level 11); moved for Level 13 (Gameplay, 2026-12-25): the detailing building's way in is
+	-- the staff door on the east face, onto the service walk, since the SUV in bay 1 fills the door from
+	-- reception into the bays (the WorkEntrance tag Gameplay's route guide leads to; nothing visible)
+	WB.workEntrance(b, V(ST.x1 - 0.3, FLOOR, (-532.4 + -529.0) / 2), V(1, 0, 0), "Precision Auto Spa", "staff door")
 	R(b, "DoorFrame", ST.x0 - 0.05, ENTRY[1], ST.x0 + 0.65, ENTRY[1] + 0.15, FLOOR, 8.8, ALU)
 	R(b, "DoorFrame", ST.x0 - 0.05, ENTRY[2] - 0.15, ST.x0 + 0.65, ENTRY[2], FLOOR, 8.8, ALU)
 	R(b, "DoorFrame", ST.x0 - 0.05, ENTRY[1], ST.x0 + 0.65, ENTRY[2], 8.65, 8.8, ALU)
@@ -1324,13 +1325,15 @@ end
 
 ----------------------------------------------------------------------------------------------------
 -- Vehicles: from the library only (the builders make no vehicles): a sedan paying at lane 1, an SUV
--- on the conveyor, a sedan at vacuum 2, an SUV and a sedan backed into detailing bays 1 and 3.
+-- on the conveyor, a sedan at vacuum 2 and (Level 13 details four cars) at vacuum 3, an SUV and a
+-- sedan backed into detailing bays 1 and 3.
 ----------------------------------------------------------------------------------------------------
 local SEDAN, SUV = 15.65, 15.87
 local PLACED = {
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(KIOSK_X[1] + 7.5 - SEDAN / 2, Y, LANE_Z[1]), facing = V(1, 0, 0), role = "Paying at lane 1" },
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(TUNNEL_X, Y, -499), facing = V(0, 0, 1), role = "In the wash" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(VAC_X, Y, VAC[2]), facing = VAC_F, role = "At vacuum 2" },
+	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(VAC_X, Y, VAC[3]), facing = VAC_F, role = "At vacuum 3" },
 	{ kind = "SUV", model = "SUV", traffic = true, at = V(BAY_BACK - BAY_REAR - SUV / 2, SHOPY, DOORS[1]), facing = V(-1, 0, 0), role = "Being detailed" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAY_BACK - BAY_REAR - SEDAN / 2, SHOPY, DOORS[3]), facing = V(-1, 0, 0), role = "Being detailed" },
 }
@@ -1362,6 +1365,9 @@ local function placeVehicle(parent, s)
 	v:PivotTo(CFrame.lookAt(V(at.X, 0, at.Z), V(at.X, 0, at.Z) + s.facing))
 	local cf, size = v:GetBoundingBox()
 	v:PivotTo(v:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
+	-- (Julie, 2026-12-25: "yes lower the floating cars") the game's own cars have an invisible part 0.5
+	-- below their wheels; their pivot is where the wheels meet the ground, so that goes at the height given
+	if s.traffic then v:PivotTo(v:GetPivot() + V(0, at.Y - v:GetPivot().Position.Y, 0)) end
 	v.Name = s.model
 	v:SetAttribute("Vehicle", s.kind)
 	v:SetAttribute("Role", s.role)

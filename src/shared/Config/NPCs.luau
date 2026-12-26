@@ -835,6 +835,9 @@ local NPCs: { [string]: NPCDef } = {
 			"ProduceRound", -- (Level 12, Julie's decision 6)
 			"ProduceApronWashNorth", -- (the last 14 of Level 11)
 			"ProduceApronWashSouth",
+			"CarTrunkOrders", -- (Level 12, Julie 2026-12-24)
+			"ProduceInside", -- (Level 13)
+			"ProduceGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -880,6 +883,18 @@ local NPCs: { [string]: NPCDef } = {
 				"The north half of the dock apron is slick with crate water and diesel.",
 			},
 			ProduceApronWashSouth = { "The dock apron's south half is stained from the reefer trucks." },
+			CarTrunkOrders = {
+				"Five customers are parked in our west lot, and their orders are packed at the counter.",
+				"The west lot is full of customers waiting for their boxes. Each order goes in its own car.",
+			},
+			-- (Level 13)
+			ProduceInside = {
+				"The racked aisles are dusty, the front windows are filmed over and there's litter all round the west lot.",
+				"Buyers walk the aisles today. Sweep up, do the front windows, then the west lot's litter.",
+			},
+			ProduceGrounds = {
+				"The forecourt's under leaves, and the pavers are stained underneath.",
+			},
 		},
 	},
 	Becker = {
@@ -904,6 +919,8 @@ local NPCs: { [string]: NPCDef } = {
 			"HarvestLotCleanup",
 			"HarvestApronWashNorth", -- (the last 14 of Level 11)
 			"HarvestApronWashSouth",
+			"HarvestInside", -- (Level 13)
+			"HarvestGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -945,6 +962,14 @@ local NPCs: { [string]: NPCDef } = {
 			HarvestApronWashSouth = {
 				"The south half of the dock apron needs a wash before the next delivery.",
 			},
+			-- (Level 13)
+			HarvestInside = {
+				"The cross aisle, the front office, its windows and the west lot all need doing before the buyers come.",
+				"Head office visits tomorrow. The floors, the office windows and the west lot have to be right.",
+			},
+			HarvestGrounds = {
+				"Leaves all down the side strip, and the dock apron is black from the trucks.",
+			},
 		},
 	},
 	Moretti = { -- (was Ms. Laurent until 2026-12-19: one of Julie's existing characters)
@@ -957,7 +982,13 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "The Copper Spoon, Commerce Park",
 		personality = "Head chef at The Copper Spoon; warm, particular about presentation, always busy.",
-		jobs = { "CateringDrop", "EventServing" }, -- (EventServing: Level 12, Julie 2026-12-21)
+		jobs = {
+			"CateringDrop",
+			"EventServing", -- (Level 12, Julie 2026-12-21)
+			"CopperSpoonSweep", -- (Level 12's inside jobs, 2026-12-24)
+			"CopperSpoonInside", -- (Level 13)
+			"CopperSpoonGrounds",
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -966,7 +997,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Hi, this is Ms. Moretti at The Copper Spoon. I need help with {work}. {need}",
 			},
 			returning = {
-				"Ms. Moretti again! {last} arrived looking perfect. {need}",
+				"Ms. Moretti again! I was delighted with {last}. {need}",
 				"It's me again. After {last}, you're the only one I trust around my kitchen. {need}",
 			},
 			regular = {
@@ -981,6 +1012,16 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			EventServing = {
 				"There's a reception on the Commons. The trays are at our kitchen door, and every table needs plates.",
+			},
+			CopperSpoonSweep = {
+				"The kitchen floor is covered in flour and peelings, and the windows are steamed and streaky.",
+			},
+			-- (Level 13)
+			CopperSpoonInside = {
+				"We have a full book tonight. The kitchen floor, the windows and the west lot all have to shine.",
+			},
+			CopperSpoonGrounds = {
+				"Guests dine outside today, and the terrace is under leaves. The van court needs a good wash too.",
 			},
 		},
 	},
@@ -1005,6 +1046,9 @@ local NPCs: { [string]: NPCDef } = {
 			"SawyerStaffLotCleanup",
 			"SawyerStoreSweep", -- (checkpoint 3, Wave A #10)
 			"SawyerApronWash", -- (the last 14 of Level 11)
+			"SawyerInside", -- (Level 13)
+			"SawyerGrounds",
+			"SawyerParkingPainting",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1042,6 +1086,16 @@ local NPCs: { [string]: NPCDef } = {
 				"The outdoor yard and the staff lot are littered with strapping and cups.",
 			},
 			SawyerApronWash = { "The dock apron is caked in mud and sawdust from the trucks." }, -- (the last 14 of Level 11)
+			-- (Level 13)
+			SawyerInside = {
+				"Sawdust all through the store, offcuts the length of the yard lane, and mud on the dock apron.",
+			},
+			SawyerGrounds = {
+				"The forecourt's buried in leaves, and the car park is caked in mud.",
+			},
+			SawyerParkingPainting = {
+				"Our two accessible spaces have worn down to bare grey. They need fresh blue, white symbols and the stripes beside them.",
+			},
 		},
 	},
 	Chen = {
@@ -1054,7 +1108,15 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Star Laundry, Commerce Park",
 		personality = "Manager at Star Laundry; calm and precise, nothing leaves the plant creased.",
-		jobs = { "GarmentCollection", "CollectionRoute" }, -- (CollectionRoute: Level 12, Julie 2026-12-21)
+		jobs = {
+			"CollectionRoute", -- (Level 12, Julie 2026-12-21)
+			"GarmentCollection", -- (moves to Level 13 with Level 12's new jobs, Config/Calls MOVED_UP)
+			"StarLaundrySweep", -- (Level 12's inside jobs, 2026-12-24)
+			"WillowYardOne", -- (Julie, 2026-12-24: "Yes, use them") Mrs. Chen's own home
+			"StarLaundryInside", -- (Level 13)
+			"StarLaundryGrounds",
+			"WillowYardDriveOne",
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1063,7 +1125,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Mrs. Chen, Star Laundry. I have {work} for you. {need}",
 			},
 			returning = {
-				"Mrs. Chen again. {last} came in without a crease. {need}",
+				"Mrs. Chen again. I was very pleased with {last}. {need}",
 				"Hello again. You handled {last} with care. {need}",
 			},
 			regular = {
@@ -1078,6 +1140,22 @@ local NPCs: { [string]: NPCDef } = {
 			CollectionRoute = {
 				"Threads, the Community Center and Brightwater Linen each have a bag for us. Please collect them all.",
 			},
+			StarLaundrySweep = {
+				"The plant floor is covered in lint, and the windows are cloudy from the steam.",
+			},
+			WillowYardOne = {
+				"This one is at my own home. The front lawn has grown out, and the flower beds are full of weeds.",
+			},
+			-- (Level 13)
+			StarLaundryInside = {
+				"Lint all over the plant floor, cloudy windows, and litter in the east lot. Please see to all three.",
+			},
+			StarLaundryGrounds = {
+				"The front lawn needs mowing, and the dock apron is streaked with grease from the trucks.",
+			},
+			WillowYardDriveOne = {
+				"My own home needs you again. The lawn, the flower beds, and the driveway, which is quite stained.",
+			},
 		},
 	},
 	Vasquez = { -- (was Ms. Sullivan until 2026-12-19: one of Julie's existing characters)
@@ -1090,7 +1168,15 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Brightwater Linen, Commerce Park",
 		personality = "Dispatch lead at Brightwater Linen; friendly and quick, always on the move.",
-		jobs = { "LinenDelivery", "LinenRound" }, -- (LinenRound: Level 12, Julie's decision 6)
+		jobs = {
+			"LinenRound", -- (Level 12, Julie's decision 6)
+			"LinenDelivery", -- (moves to Level 13 with Level 12's new jobs, Config/Calls MOVED_UP)
+			"BrightwaterSweep", -- (Level 12's inside jobs, 2026-12-24)
+			"WillowYardTwo", -- (Julie, 2026-12-24: "Yes, use them") Ms. Vasquez's own home
+			"BrightwaterInside", -- (Level 13)
+			"BrightwaterGrounds",
+			"WillowYardDriveTwo",
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1099,7 +1185,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Hey there, Ms. Vasquez from Brightwater Linen! We need help with {work}. {need}",
 			},
 			returning = {
-				"Ms. Vasquez again! {last} got there in no time. {need}",
+				"Ms. Vasquez again! You were so quick with {last}. {need}",
 				"Hi again! After {last}, you're officially on my dispatch board. {need}",
 			},
 			regular = {
@@ -1115,6 +1201,22 @@ local NPCs: { [string]: NPCDef } = {
 			LinenRound = {
 				"Three linen orders are bagged at our counter: The Copper Spoon, Town Hall and the Community Center.",
 			},
+			BrightwaterSweep = {
+				"There's lint all down the rack aisles, and you can hardly see through the front windows.",
+			},
+			WillowYardTwo = {
+				"I'm never home long enough to look after my yard! The lawn needs mowing, and the front beds need new flowers.",
+			},
+			-- (Level 13)
+			BrightwaterInside = {
+				"The rack aisles are full of lint, the windows are filmy, and there's litter from the east lot round to the back!",
+			},
+			BrightwaterGrounds = {
+				"The front plaza is covered in leaves, and the dock apron is black from the vans!",
+			},
+			WillowYardDriveTwo = {
+				"My yard has got away from me again! The lawn, the front beds and the driveway all need you.",
+			},
 		},
 	},
 	Parker = {
@@ -1127,7 +1229,13 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Lakeside Event Rentals, Commerce Park",
 		personality = "Event planner at Lakeside Event Rentals; cheerful and energetic, full of ideas.",
-		jobs = { "EventSetup", "EventTearDown" }, -- (EventTearDown: Level 12, Julie's decision 6)
+		jobs = {
+			"EventSetup",
+			"EventTearDown", -- (Level 12, Julie's decision 6)
+			"LakesideSweep", -- (Level 12's inside jobs, 2026-12-24)
+			"LakesideInside", -- (Level 13)
+			"LakesideGrounds",
+		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1150,6 +1258,16 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			EventTearDown = {
 				"The event on the Commons is over. Every chair and table needs folding and stacking.",
+			},
+			LakesideSweep = {
+				"We're loading for a big party, and the warehouse floor and the showroom windows are a mess!",
+			},
+			-- (Level 13)
+			LakesideInside = {
+				"Three parties went out today! The warehouse, the showroom windows and the yard all need tidying up.",
+			},
+			LakesideGrounds = {
+				"Brides are coming to see the tents! The lawns need mowing, and the dock apron needs a wash.",
 			},
 		},
 	},
@@ -1174,6 +1292,8 @@ local NPCs: { [string]: NPCDef } = {
 			"JunctionApronWash", -- (the last 14 of Level 11)
 			"JunctionRearLaneCleanup",
 			"JunctionTruckCourtCleanup",
+			"JunctionInside", -- (Level 13)
+			"JunctionGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1204,7 +1324,9 @@ local NPCs: { [string]: NPCDef } = {
 				"Town Hall's parcel and Lakeside's supplies are at our parcel counter, and Sawyer Lumber has the Academy's box.",
 			},
 			-- (Wave A, checkpoint 2)
-			JunctionOfficeWindows = { "The office's front glass is grimy, and the drivers' window too." },
+			JunctionOfficeWindows = {
+				"The office's glass is grimy all the way round the corner, and the drivers' window too.",
+			},
 			-- (Level 12, Julie's decision 6)
 			ParcelRound = {
 				"Three Main Street shops have parcels at our pickup window. They go out together.",
@@ -1214,6 +1336,14 @@ local NPCs: { [string]: NPCDef } = {
 			JunctionRearLaneCleanup = { "The rear lane is strewn with strapping and cups from the drivers." },
 			JunctionTruckCourtCleanup = {
 				"The truck court is littered with wrap and cups. It needs clearing.",
+			},
+			-- (Level 13)
+			JunctionInside = {
+				"The sort floor needs a sweep, the office glass a wash, and the truck court is littered with wrap.",
+				"One round before the evening trucks: the sort floor, the office windows, then the truck court.",
+			},
+			JunctionGrounds = {
+				"Leaves by the parcel lockers, and the truck well is black with oil and tyre marks.",
 			},
 		},
 	},
@@ -1233,6 +1363,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallSweep",
 			"TownHallForecourtLeaves",
 			"TownHallPorticoWash", -- (Wave A, checkpoint 2; its front windows, decision 8)
+			"TownHallInside", -- (Level 13)
+			"TownHallGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1265,6 +1397,13 @@ local NPCs: { [string]: NPCDef } = {
 			TownHallPorticoWash = {
 				"The portico, the ramp and the forecourt bricks are grimy, and the front windows are streaked. There's a ceremony soon.",
 			},
+			-- (Level 13)
+			TownHallInside = {
+				"The council meets today. The ground floor needs a sweep, the front windows a wash, and there's litter on the forecourt.",
+			},
+			TownHallGrounds = {
+				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico a good wash.",
+			},
 		},
 	},
 	Dawson = {
@@ -1287,6 +1426,9 @@ local NPCs: { [string]: NPCDef } = {
 			"DieselLaneWashD2",
 			"TruckParkingCleanupA",
 			"TruckParkingCleanupB",
+			"TruckStopCleaning", -- (Level 12, Julie 2026-12-24)
+			"TravelCenterInside", -- (Level 13)
+			"TravelCenterGrounds",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1321,6 +1463,18 @@ local NPCs: { [string]: NPCDef } = {
 			DieselLaneWashD2 = { "Diesel lane D2 is slick with spilled fuel. The other lane stays open." },
 			TruckParkingCleanupA = { "The truck parking's west bays are littered with cups and wrappers." },
 			TruckParkingCleanupB = { "Drivers have left litter all over the truck parking's east bays." },
+			TruckStopCleaning = {
+				"There's toilet paper all over both restrooms and the sinks are filthy. The store and the lounge need a sweep too.",
+				"A bus came through this morning, and you should see the restrooms. The store floor's no better.",
+			},
+			-- (Level 13)
+			TravelCenterInside = {
+				"Two buses came through. The restrooms, the store, the lounge and the front windows all need you.",
+				"Paper all over the restrooms, grit all over the store, and nobody can see in through the windows.",
+			},
+			TravelCenterGrounds = {
+				"The forecourt's stained with oil again, and the west side of the truck parking is full of cups and wrappers.",
+			},
 		},
 	},
 	Delgado = {
@@ -1340,6 +1494,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SpaWindows", -- (decision 8; checkpoint 3's bays sweep its last step)
 			"SpaPayLaneWash", -- (the last 14 of Level 11, released 2026-12-23)
 			"SpaVacuumBayWash",
+			"SpaInside", -- (Level 13)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1378,6 +1533,10 @@ local NPCs: { [string]: NPCDef } = {
 			SpaVacuumBayWash = {
 				"The vacuum bays are covered in tyre marks and grit, and the birch bed by them is full of leaves.",
 			},
+			-- (Level 13)
+			SpaInside = {
+				"The detailing bays need a sweep, the windows have to shine, and people drop litter in the pay lanes.",
+			},
 		},
 	},
 	-- (Julie's playtest, 2026-12-20, 494d71c) The Motor Row managers: each has the cars on their own
@@ -1393,7 +1552,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Economy Motors, Motor Row",
 		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
-		jobs = { "LotDetail" },
+		jobs = { "LotDetail", "EconomyInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1415,6 +1574,10 @@ local NPCs: { [string]: NPCDef } = {
 				"We've got buyers coming at noon, and the cars on the lot need detailing.",
 				"Some cars on the lot are dusty from the road. They need a wash, rinse and polish.",
 			},
+			-- (Level 13)
+			EconomyInside = {
+				"We've got buyers coming at noon! The sales floor needs a sweep, the windows are all fingerprints, and there's litter in the west row.",
+			},
 		},
 	},
 	Quinn = {
@@ -1427,7 +1590,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Premier Automotive, Motor Row",
 		personality = "General manager of Premier Automotive; polished, courteous and quietly exacting about presentation.",
-		jobs = { "ShowroomDetail" },
+		jobs = { "ShowroomDetail", "PremierInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1449,6 +1612,10 @@ local NPCs: { [string]: NPCDef } = {
 				"Our cars on show must be spotless before this afternoon's handover.",
 				"The display cars need a careful wash, rinse and polish.",
 			},
+			-- (Level 13)
+			PremierInside = {
+				"The showroom floor must be spotless for this afternoon's handover. The red maple is dropping leaves by our sign, and there's litter between the cars.",
+			},
 		},
 	},
 	Ellis = {
@@ -1461,7 +1628,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Auto Service, Motor Row",
 		personality = "Service manager at Westbridge Auto Service; old-school and friendly, knows every regular by their car, chatty and never hurried.",
-		jobs = { "ServiceDetail" },
+		jobs = { "ServiceDetail", "AutoServiceInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1483,6 +1650,10 @@ local NPCs: { [string]: NPCDef } = {
 				"Some customers' cars are ready to go home, and they should go home clean.",
 				"The cars waiting in the yard could use a proper wash before their owners collect them.",
 			},
+			-- (Level 13)
+			AutoServiceInside = {
+				"The service hall could do with a proper sweep, if you've got the time. The windows are due a wash, and the rear lot needs its litter picked up.",
+			},
 		},
 	},
 	Jensen = {
@@ -1495,7 +1666,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Motor Row Collision & Recovery",
 		personality = "Shop manager at Motor Row Collision & Recovery; calm under pressure, runs the tow dispatch and the paint booth, precise and quick.",
-		jobs = { "CollectionDetail" },
+		jobs = { "CollectionDetail", "CollisionInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1517,6 +1688,10 @@ local NPCs: { [string]: NPCDef } = {
 				"Some repaired cars go home today and need a wash, rinse and polish first.",
 				"The yard's full, and the cars that are done need cleaning before they're collected.",
 			},
+			-- (Level 13)
+			CollisionInside = {
+				"There's sanding dust all over the body shop, the reception's windows need washing, and both lots are full of litter. Stay out of the paint booth.",
+			},
 		},
 	},
 	Turner = {
@@ -1529,7 +1704,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Commercial Motors, Motor Row",
 		personality = "General manager of Westbridge Commercial Motors; a former fleet mechanic who knows trucks inside out, practical and plain-spoken.",
-		jobs = { "FleetDetail" },
+		jobs = { "FleetDetail", "CommercialMotorsInside" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1550,6 +1725,88 @@ local NPCs: { [string]: NPCDef } = {
 			FleetDetail = {
 				"The vehicles on show are dusty, and a fleet buyer is coming by.",
 				"The vehicles on the lot need a wash, rinse and polish before the weekend.",
+			},
+			-- (Level 13)
+			CommercialMotorsInside = {
+				"The truck showroom's floor is a mess after the week we've had, the corner windows need washing, and there's litter along the display row.",
+			},
+		},
+	},
+
+	-- (Level 13) Westbridge's parks and the T&L Academy: Julie approved both and their portraits
+	-- (docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md, 2026-12-19). They call once Level 13 is on.
+	Tran = {
+		id = "Tran",
+		displayName = "Ms. Tran",
+		portrait = "rbxassetid://123314749734912",
+		kind = "Community",
+		address = "Westbridge Commons",
+		district = "Westbridge",
+		area = "Commons",
+		place = "Westbridge Commons",
+		personality = "Westbridge's parks supervisor; cheerful and outdoorsy, proud of the Commons.",
+		jobs = { "EventLawnSouthwest", "EventLawnSoutheast", "SouthGreen" },
+		levelRequired = 13,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi! Ms. Tran, I look after Westbridge's parks. Mrs. Bennett says you're good with {work}. {need}",
+				"Ms. Tran here, from the parks department! Could you help the Commons with {work}? {need}",
+			},
+			returning = {
+				"Ms. Tran again! Everyone's enjoying {last}. {need}",
+				"It's Ms. Tran. {last} looked lovely all week. {need}",
+			},
+			regular = {
+				"Ms. Tran here, out on the Commons! {need}",
+				"It's Ms. Tran. The Commons wouldn't look like this without you. {need}",
+			},
+		},
+		needs = {
+			EventLawnSouthwest = {
+				"The event lawn took a beating at the weekend. The southwest corner needs a mow, and there's litter on its path.",
+			},
+			EventLawnSoutheast = {
+				"The event lawn's southeast corner is getting long, and the picnickers left litter on the path.",
+			},
+			SouthGreen = {
+				"The green between the lake and the bike path needs a mow, and the lake path could use a litter pickup.",
+			},
+		},
+	},
+	Ingram = {
+		id = "Ingram",
+		displayName = "Mrs. Ingram",
+		portrait = "rbxassetid://79794743722778",
+		kind = "Business",
+		address = "T&L Academy",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "T&L Academy, Commerce Park",
+		personality = "Facilities manager at the Transportation & Logistics Academy; a former long-haul driver and driving instructor, safety first, encouraging and organized.",
+		jobs = { "AcademyInside", "AcademyParkingPainting" },
+		levelRequired = 13,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello, Mrs. Ingram at the T&L Academy. Mr. Sawyer says you're reliable with {work}. {need}",
+				"Mrs. Ingram here, the driving academy in Commerce Park. Could you help with {work}? {need}",
+			},
+			returning = {
+				"Mrs. Ingram again. {last} passed my inspection. {need}",
+				"It's Mrs. Ingram. The new drivers noticed {last}. {need}",
+			},
+			regular = {
+				"Mrs. Ingram here. Safety first, and a clean floor is a safe floor. {need}",
+				"It's Mrs. Ingram. You know our routine better than my students do. {need}",
+			},
+		},
+		needs = {
+			AcademyInside = {
+				"New drivers start today. The ground floor needs sweeping, the front windows need washing, and there's litter in the visitors' stalls.",
+			},
+			AcademyParkingPainting = {
+				"The two accessible spaces by our entrance have worn grey. They need fresh blue, white symbols and the stripes between them.",
 			},
 		},
 	},

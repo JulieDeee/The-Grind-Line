@@ -590,18 +590,19 @@ Copper Spoon):
   nothing new blocks a stall door or the sink.
 
 **Car-Trunk Orders (Mr. Ortiz):**
-- Five orders: counter, car, counter, and so on. The box is in the player's hands only on the way
-  out.
-- **The card** names the order and the car's colour ("Order 2 of 5 · Load it into the blue
-  sedan"), and every colour can be told apart on both phones.
+- Eight boxes for five cars (three of the orders are two boxes): counter, car, counter, and so on.
+  The box is in the player's hands only on the way out.
+- **The card** names the box and the car's colour ("Box 2 of 8 · Load it into the blue sedan"),
+  and every colour can be told apart on both phones.
 - Each car can be reached from the walkway without standing in the Westbridge Loop.
 - **The cars** (Transportation & Logistics, main 0dfa031): today's sedan and SUV, not the new
-  library ones (Julie's choice). The card's colours must match the cars. From the south:
-  - blue sedan at z -469.5;
-  - green SUV at -478.5;
+  library ones (Julie's choice). The card's colours must match the cars.
+  - green SUV at z -478.5;
   - white sedan at -487.5;
   - black SUV at -496.5;
-  - red sedan at -505.5.
+  - red sedan at -505.5;
+  - blue sedan at -514.5 (Gameplay, gameplay/level12-jobs 9749061).
+  - The stall at -469.5 is the accessible one and stays empty.
   - Each car has its nose to the Loop and its trunk to the walkway.
 - **The fit:** the sedan is 15.65 long and the SUV 15.87, in a lot 16 deep (x -572 to -556). So the
   SUVs clear the Loop's edge and the walkway's kerb by only about 0.07 at each end.
@@ -627,8 +628,11 @@ Copper Spoon):
     Mrs. Bennett's Forecourt Leaf Clearing still do;
   - Maplewood's Levels 7 to 10 work still rings.
 - **At Level 11:** the two retired jobs ring.
-- **West Lot Cleanup with the five cars parked:** it still has pieces to pick up, its new time is
-  Gameplay's, and it pays the price for that time.
+- **West Lot Cleanup with the five cars parked:**
+  - it still has pieces to pick up;
+  - its guide leads to the walkway at (-554, 0.8, -503). The old point was under the red sedan
+    (9749061);
+  - its new time is Gameplay's, and it pays the price for that time.
 
 ### 7.4 An old save at Level 12 keeps working
 
@@ -667,6 +671,42 @@ On load:
 with one line: Level 12 passes, or what stops it.
 
 ## 8. Level 11's sign-off (step 8 of the order in force, 2026-12-24)
+
+**Changed (Executive Development, 2026-12-24): one QA round for both levels.** Julie said "go ahead
+and switch the level 12 jobs on so they can go through with the latest publish".
+- The round comes after Gameplay's Level 12 turn. Executive Development saves a safety copy before
+  that turn.
+- **Level 11's part (this section) is done first, in the same Play,** then section 7. So if Level 12
+  slips, what Julie would publish has already passed.
+- **The call check (7.1) runs before the Studio round,** on Gameplay's switch-on commit on
+  gameplay/level12-jobs.
+- **Six Level 11 jobs get lower pay** (Julie: "cut the pay"):
+
+  | Job | New pay |
+  |---|---|
+  | Mr. Sawyer's leaves | $65 |
+  | Produce Forecourt Wash | $125 |
+  | The travel center's Forecourt Wash | $95 |
+  | Westbridge Produce's leaves | $65 |
+  | Harvest Foods' leaves | $65 |
+  | Town Hall's leaves | $30 |
+
+  For each, the call card shows the new pay. The reward pays it, plus the 20% tip at 100%, and the
+  Wallet receives exactly that. These six are Julie's exceptions to the framework.
+- **The Dry Goods Run's tip doesn't change.**
+- **The garden beds' flowers, at the start of every Play in the round:**
+  - Look at a planted bed in Maplewood and at Willow Crescent houses 1 to 3.
+  - Each must show the realistic flowers, never the old block ones.
+  - From gameplay/level12-jobs 9749061, the beds wait up to 15 seconds for the realistic flowers,
+    and a flower drawn as blocks changes by itself when its plant arrives.
+    - On a slow start, blocks that turn realistic are expected: give them the 15 seconds and
+      record that they did.
+    - Blocks that are still there after that are a fail.
+  - Residential saw block flowers in every planted bed, Maplewood's included, in 2 of 3 Plays
+    (captures/residential-12ac/82-BUG-block-flowers-house-2.jpg). Gameplay fixes it in its Level 12
+    turn.
+  - The report counts the Plays that were right, out of all the Plays run. Restarting a Play to get a
+    good one doesn't count.
 
 One Play, after steps 1 to 7 are in Studio:
 - Gameplay's washer and four fixes;
@@ -725,3 +765,61 @@ reported as pass, fail or not reached.
 **Not covered:** two players at once.
 
 The report ends with one line: Level 11 passes, or what stops it.
+
+## 9. Level 13's sign-off (Executive Development's order, step i, 2026-12-25)
+
+What QA checks before `Levels.LEVEL_13` goes on (LEVEL_13_PLAN section 9: "every new job end to end, the
+call rules at Level 13, and an old save at Level 12 moving on"). The switch goes on only after QA's pass
+and Julie's yes.
+
+**How the Play is set up.** `Levels.LEVEL_13` is switched on in Studio for each Play only and set back
+right after the Play starts, as Department 12 and Gameplay did, so nothing that could be saved has it on.
+Levels' length and sum are read before and checked after. Nothing is saved. The Road Bike stays hidden.
+
+### 9.1 In code
+
+- `lune run tests/run.luau`: everything passes; `selene src`: 0 errors.
+- **The call check** (`tools/call-sim/run -- --level 13 --level13`): Westbridge's share within 5 points of
+  85%; all 67 jobs ring; none of the 35 older jobs listed in Config/Jobs J9 rings at Level 13; deliveries
+  under 30%. Levels 11 and 12 are unchanged with the switch off.
+- **The ladder:** 4,000 XP from 12 to 13, and Level 13 the top level with the switch on.
+
+### 9.2 In Studio: the 34 jobs, each once to the reward
+
+For each: it rings from the server naming the work, the card's steps match the plan, every step finishes,
+and it pays the config's price plus the 20% tip, with a job row and a tip row in the Wallet.
+- **Ten inside jobs** (Harvest, Produce, Junction, Sawyer, Travel Center, Auto Spa, Star Laundry,
+  Brightwater, Lakeside, The Copper Spoon): through the building's `WorkEntrance`; sweep marks on floors
+  only; window marks on glass and reachable from the ground; litter marks on the lot, none under a parked
+  car. While one runs, its older jobs' areas are held (`isFree` false).
+- **Ten outside jobs:** leaves, wash and mowing marks on their surfaces; the dock aprons and the Copper
+  Spoon's van court close with the work-area barrier while worked and open after.
+- **Town Hall's sweep** reaches the records room; **the two yards** add the driveway and front walk;
+  **the six dealers' and Academy's jobs** enter by World's six new ways in; **Ms. Tran's three lawns** stay
+  off the middle of the event lawn.
+- **The two painting jobs:** the worn grey shows at the start; each coat's marks are on the paint; the
+  spaces close while worked. The roller's look is Julie's to approve, so QA only notes how it looks.
+
+### 9.3 In Studio: what else opens at Level 13
+
+- **The two $800 kits:** not on sale at Level 12; on sale at Level 13; one Wallet row each; in use on a
+  window job and a detail; their small squares in Inventory not cut off.
+- **The level-up card** at 12 to 13 lists the two kits, and no jobs.
+- **Mrs. Ingram and Ms. Tran:** their introductions and portraits; the phone's customer count includes
+  them from Level 13.
+- **The six deliveries moved up** ring at Level 13.
+- **The Road Bike** isn't shown anywhere.
+
+### 9.4 An old save at Level 12 moving on
+
+As in 7.4 (Studio can't re-run the load without a rejoin, so a probe writes the old save and runs the
+load's own steps):
+- 2,500 XP past Level 12: still Level 12, 2,500 of 4,000 done.
+- 5,000 XP past Level 12: Level 13 at once, 1,000 toward the next; the level-up card once.
+- Its tools, Wallet and history unchanged.
+
+### 9.5 Not covered
+
+Two players at once; a real phone (after it reaches Test).
+
+The report ends with one line: Level 13 passes, or what stops it.

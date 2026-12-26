@@ -113,8 +113,7 @@ local function message(reason: string?, item: Items.ItemDef?, data): string
 	elseif reason == Inventory.REASONS.WrongJob then
 		return "That isn't used on this job"
 	elseif reason == Inventory.REASONS.Needs and item and item.needs then
-		local needed = Items.get(item.needs)
-		return `Needs the {if needed then needed.name else item.needs}`
+		return Inventory.needsWords(item :: any, if data then standingOf(data).level else 1, Items.get)
 	end
 	return "Unknown item"
 end
@@ -225,8 +224,7 @@ function InventoryService.buyBundle(player: Player, bundleId: unknown): Result
 			for _, item in items do
 				if data and not Inventory.owns(data, item :: any) then
 					local met = Items.requirementsMet(item, standingOf(data))
-					local needsMissing = item.needs ~= nil
-						and data.Inventory.Items[item.needs] == nil
+					local needsMissing = not Inventory.hasNeeds(data, item :: any)
 						and not table.find(bundle.items, item.needs)
 					if not met then
 						text = message(Inventory.REASONS.Requirements, item, data)

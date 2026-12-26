@@ -1,38 +1,46 @@
 --!strict
--- The garden job's finished flowers, seen from far away. Up close nothing changes. From mid-distance each
--- plant is drawn as a lighter copy of itself; farther off that fades out slowly, and then nothing is
--- drawn. Each player's screen decides for itself (WorkController), by the distance to its camera.
+-- The garden job's finished flowers, seen from far away. Near the player a bed always shows in full. From
+-- START on its plants go one at a time, each fading out slowly: the low front row first (the bed's stone
+-- edge hides most of it from there), then the tall row behind it. From GONE on none is drawn. Each player's
+-- screen decides for itself (WorkController), by the distance to its camera.
 --
--- Why both: the engine draws these plants in full detail out to 250 studs (RenderFidelity Automatic), and
--- Willow Crescent's nine houses, 20 plants each, are nearly all closer than that to each other. Hiding far
--- plants alone would leave most of them, or be seen.
+-- Why: a house's 20 plants cost about 73,600 triangles at any distance, and Willow Crescent's nine houses
+-- see most of each other's beds (Residential, 2026-12-24). A lighter copy of a plant saved nothing: the
+-- engine's lightest version of these meshes has all their triangles.
 --
 -- Pure Luau: no Roblox APIs, no requires.
 
 local FarFlowers = {}
 
--- Distances from the camera, in studs. A plant is about 2 across: on a phone held sideways it's about 20
--- pixels tall at LIGHT and 7 at GONE. (To be tuned in Studio: the swap mustn't be seen.)
-FarFlowers.LIGHT = 90 -- farther than this, the lighter copy
-FarFlowers.FULL = 80 -- nearer than this, the full plant again (the gap stops it flickering between them)
-FarFlowers.FADE = 210 -- from here it fades...
-FarFlowers.GONE = 250 -- ...and from here it isn't drawn
+-- Distances from the camera, in studs. A plant is about 2 across.
+FarFlowers.NEAR = 60 -- nearer than this a plant is there at once, however fast the player came
+FarFlowers.START = 120 -- nearer than this a bed is whole
+FarFlowers.GONE = 200 -- and from here on nothing of it is drawn
+FarFlowers.BAND = 20 -- a plant fades over this much of the way
 
-FarFlowers.CHECK_SECONDS = 0.25
+FarFlowers.FADE_SECONDS = 1.5 -- and never faster than this, from a car either
+FarFlowers.CHECK_SECONDS = 0.1
 FarFlowers.REST_SECONDS = 4 -- a bed just finished is left alone until its flowers have stopped growing
-FarFlowers.COPIES_A_CHECK = 30 -- lighter copies made at once at most, so a new arrival doesn't stutter
 
--- The plants WorkController puts in a bed (Config/Props). PropService makes a lighter copy of each in
--- ReplicatedStorage.PropMeshes, named with this ending.
-FarFlowers.PLANTS = { "Salvia", "Phlox", "Petunia", "Alyssum", "Pansy", "Catmint", "Marigold" }
-FarFlowers.ENDING = "Far"
+-- A plant's turn to go, from 0 (the first) to 1: the front row's before the back row's, and never two
+-- neighbours one after the other (`index`: its place in the bed; steps of the golden ratio spread out).
+function FarFlowers.turn(tall: boolean, index: number): number
+	return (if tall then 0.5 else 0) + 0.5 * ((index * 0.618034) % 1)
+end
 
--- How a plant `distance` from the camera is drawn: the lighter copy or the full plant, and how see-through
--- (0 solid, 1 not drawn). `light`: whether it's the lighter copy that's drawn now.
-function FarFlowers.look(distance: number, light: boolean): (boolean, number)
-	local wantsLight = if light then distance >= FarFlowers.FULL else distance > FarFlowers.LIGHT
-	local fade = (distance - FarFlowers.FADE) / (FarFlowers.GONE - FarFlowers.FADE)
-	return wantsLight, math.clamp(fade, 0, 1)
+-- How see-through a plant should be from this far: 0 solid, 1 not drawn.
+function FarFlowers.wanted(distance: number, turn: number): number
+	local from = FarFlowers.START + turn * (FarFlowers.GONE - FarFlowers.BAND - FarFlowers.START)
+	return math.clamp((distance - from) / FarFlowers.BAND, 0, 1)
+end
+
+-- How see-through it is after `seconds` more: on its way there from `now`, no faster than FADE_SECONDS.
+function FarFlowers.toward(now: number, wanted: number, distance: number, seconds: number): number
+	if distance < FarFlowers.NEAR then
+		return wanted
+	end
+	local most = seconds / FarFlowers.FADE_SECONDS
+	return math.clamp(wanted, now - most, now + most)
 end
 
 return FarFlowers

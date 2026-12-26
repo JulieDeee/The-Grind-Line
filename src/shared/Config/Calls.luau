@@ -113,6 +113,22 @@ Calls.RETIRED_FROM = {
 	SpaPayLaneWash = 12, -- Mr. Delgado: Vacuum Bays Wash stays
 } :: { [string]: number }
 
+-- (Julie, 2026-12-24: "stay at 5 and retire the two you mention"; docs/gameplay/
+-- LEVEL_12_COMBINED_JOBS_PLAN.md section 4) Level 12's eight new jobs bring its list to 72, so six
+-- deliveries first open at Level 13 instead, and each of their customers keeps other work. (The two
+-- that stop are `outgrownBy` their bigger job in Config/Jobs, so each stays until that one rings.)
+-- LEVEL_12_SETTLED goes with the eight, in the same save: on since 2026-12-24 (Julie: "go ahead and
+-- switch the level 12 jobs on").
+Calls.LEVEL_12_SETTLED = true
+Calls.MOVED_UP = {
+	KitchenSupply = 13, -- Mrs. Becker: her Dry Goods Run stays
+	LinenDelivery = 13, -- Ms. Vasquez: her Linen Round goes to Town Hall too
+	GarmentCollection = 13, -- Mrs. Chen: her Laundry Collection stops at Threads too
+	ParcelRound = 13, -- Mr. Hayes: his Shop Parcels and two longer parcel rounds stay
+	ProduceRound = 13, -- Mr. Ortiz: his Market Restock stays
+	HartwellRestock = 13, -- Mr. Sawyer: his only delivery
+} :: { [string]: number }
+
 -- True if this job no longer rings at this level (Calls.RETIRED_FROM).
 function Calls.retired(jobId: string, level: number): boolean
 	local from = Calls.RETIRED_FROM[jobId]
@@ -182,8 +198,20 @@ end
 -- `outgrownBy`) stops ringing once the bigger one can ring for the player, so nobody is offered both
 -- versions of one route. (Its first two, Fresh Produce Order and Kitchen Ingredients, are retired:
 -- Julie, "yes use the plan", 2026-12-23.) `open`: the jobs a customer would call this player about now (CallService.callableJobs).
-function Calls.outgrown(job: any, open: { [string]: boolean }): boolean
-	return type(job) == "table" and job.outgrownBy ~= nil and open[job.outgrownBy] == true
+-- (Level 13) `jobs` (Config/Jobs): a bigger version may have a bigger one itself (the Travel Center's
+-- store sweep, Level 12's truck stop, Level 13's inside job), so the whole line is looked along: with
+-- the last one ringing, the first doesn't come back because the middle one stopped.
+function Calls.outgrown(job: any, open: { [string]: boolean }, jobs: { [string]: any }): boolean
+	local bigger = type(job) == "table" and job.outgrownBy or nil
+	for _ = 1, 5 do
+		if not bigger then
+			return false
+		elseif open[bigger] == true then
+			return true
+		end
+		bigger = jobs[bigger] and jobs[bigger].outgrownBy
+	end
+	return false
 end
 
 -- (Julie, 2026-12-19 late: "Provide a fallback when there are insufficient available assignments
@@ -531,6 +559,10 @@ end
 -- can ring now (with fewer than `rampJobs`, share × jobs ÷ rampJobs, so the first customer
 -- introduced doesn't get 70% of calls). If one side has nothing, the other gets the call.
 Calls.DISTRICT_SPLIT = { district = "Westbridge", share = 0.7, rampJobs = 4, fromLevel = 11, toLevel = 12 }
+-- (Julie, 2026-12-24: "yes 85%") and at Level 13, the same way. (Nobody is Level 13 until
+-- Config/Levels.LEVEL_13 is on.)
+Calls.DISTRICT_SPLIT_13 =
+	{ district = "Westbridge", share = 0.85, rampJobs = 4, fromLevel = 13, toLevel = 13 }
 
 -- One call rung this session; `at`: os.clock() when it rang (CallService), for the rules by the clock.
 export type Rung = { jobId: string, npcId: string, at: number? }
@@ -594,8 +626,12 @@ end
 
 -- Is Julie's district split on at this level?
 function Calls.splitFor(level: number): typeof(Calls.DISTRICT_SPLIT)?
-	local split = Calls.DISTRICT_SPLIT
-	return if level >= split.fromLevel and level <= split.toLevel then split else nil
+	for _, split in { Calls.DISTRICT_SPLIT, Calls.DISTRICT_SPLIT_13 } do
+		if level >= split.fromLevel and level <= split.toLevel then
+			return split
+		end
+	end
+	return nil
 end
 
 -- (L1) Picks the next call from Level 11 on: an assignment weighed by the rotation (the calls rung

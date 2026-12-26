@@ -52,7 +52,7 @@ return {
 	-- (Wave A, checkpoint 2) measured in Studio 2026-12-22 at full speed, arrival to the reward
 	ProduceStagingSweep = { work = 103.9, min = 45 },
 	HarvestCrossAisleSweep = { work = 139.7, min = 50 },
-	ProduceLotCleanup = { work = 77.2, min = 30 },
+	ProduceLotCleanup = { work = 75.7, min = 30 }, -- (2026-12-24) round the customers' five cars, by hand
 	HarvestLotCleanup = { work = 78.6, min = 30 },
 	SawyerCarParkCleanup = { work = 84.0, min = 30 },
 	SawyerStaffLotCleanup = { work = 89.1, min = 30 },
@@ -75,7 +75,7 @@ return {
 	TravelCenterLawn = { work = 113.6, min = 70 },
 	SpaWindows = { work = 111.7, min = 60 },
 	TownHallPorticoWash = { work = 81.1, min = 60 }, -- (2026-12-24, 2 panes)
-	SpaVacuumBayWash = { work = 114.0, min = 50 },
+	SpaVacuumBayWash = { work = 90.0, min = 40 }, -- (2026-12-25, a second parked car)
 	ProduceApronWashNorth = { work = 102.4, min = 45 },
 	ProduceApronWashSouth = { work = 100.3, min = 45 },
 	HarvestApronWashNorth = { work = 101.1, min = 45 },
@@ -84,6 +84,7 @@ return {
 	JunctionApronWash = { work = 135.9, min = 90 },
 	JunctionRearLaneCleanup = { work = 98.8, min = 30 },
 	JunctionTruckCourtCleanup = { work = 115.5, min = 30 },
+	JunctionOfficeWindows = { work = 80.0, min = 35 }, -- all 14 panes (2026-12-25)
 	DieselLaneWashD1 = { work = 107.8, min = 45 },
 	DieselLaneWashD2 = { work = 107.9, min = 45 },
 	TruckParkingCleanupA = { work = 118.6, min = 30 },
@@ -92,4 +93,50 @@ return {
 	TownHallDocuments = { work = 91.6, min = 5 },
 	MotorRowParcelRound = { work = 87.4, min = 5 },
 	WestParcelRound = { work = 84.8, min = 5 },
+	-- (Level 12's eight new jobs) measured in Studio 2026-12-24 at 50 to 58 fps, from the building's door or
+	-- the work's place to the reward, a player who never stands still
+	StarLaundrySweep = { work = 91.7, min = 50 },
+	BrightwaterSweep = { work = 71.6, min = 45 },
+	LakesideSweep = { work = 78.4, min = 45 },
+	CopperSpoonSweep = { work = 80.2, min = 45 },
+	WillowYardOne = { work = 82.8, min = 50 },
+	WillowYardTwo = { work = 72.9, min = 45 },
+	TruckStopCleaning = { work = 94.5, min = 50 }, -- one stall a restroom, the mirrors and the counters (2026-12-25)
+	CarTrunkOrders = { work = 73.0, min = 45 },
+	-- (Level 13's 32 jobs) measured in Studio 2026-12-25 at 50 to 59 fps, the same way, less any time the
+	-- test's walker lost
+	AcademyInside = { work = 77.3, min = 30 },
+	AcademyParkingPainting = { work = 75.0, min = 30 },
+	AutoServiceInside = { work = 71.1, min = 30 },
+	BrightwaterGrounds = { work = 161.2, min = 65 },
+	BrightwaterInside = { work = 121.6, min = 50 },
+	CollisionInside = { work = 68.5, min = 30 },
+	CommercialMotorsInside = { work = 89.6, min = 35 },
+	CopperSpoonGrounds = { work = 103.7, min = 40 },
+	CopperSpoonInside = { work = 121.9, min = 50 },
+	EconomyInside = { work = 79.9, min = 30 },
+	EventLawnSoutheast = { work = 73.9, min = 30 },
+	EventLawnSouthwest = { work = 79.0, min = 30 },
+	HarvestGrounds = { work = 217.4, min = 85 },
+	HarvestInside = { work = 173.4, min = 75 },
+	JunctionGrounds = { work = 170.7, min = 65 },
+	JunctionInside = { work = 178.5, min = 75 },
+	LakesideGrounds = { work = 200.1, min = 80 },
+	LakesideInside = { work = 130.2, min = 55 },
+	PremierInside = { work = 73.5, min = 30 },
+	ProduceGrounds = { work = 86.9, min = 35 },
+	ProduceInside = { work = 193.4, min = 80 },
+	SawyerGrounds = { work = 187.3, min = 75 },
+	SawyerInside = { work = 145.9, min = 60 },
+	SawyerParkingPainting = { work = 76.3, min = 30 },
+	SouthGreen = { work = 85.7, min = 35 },
+	SpaInside = { work = 112.6, min = 50 },
+	StarLaundryGrounds = { work = 182.6, min = 75 },
+	StarLaundryInside = { work = 124.6, min = 50 },
+	TownHallGrounds = { work = 101.6, min = 40 },
+	TownHallInside = { work = 94.3, min = 35 },
+	TravelCenterGrounds = { work = 145.8, min = 60 },
+	TravelCenterInside = { work = 223.0, min = 90 },
+	WillowYardDriveOne = { work = 105.4, min = 40 },
+	WillowYardDriveTwo = { work = 95.4, min = 35 },
 }

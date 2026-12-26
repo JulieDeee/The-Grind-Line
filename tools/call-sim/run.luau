@@ -29,10 +29,72 @@ local CALLS = tonumber(arg("--calls") or "") or (if QUICK then 300 else 1000)
 local SESSIONS = tonumber(arg("--sessions") or "") or (if QUICK then 200 else 2000)
 local OUT = arg("--out")
 
-local L = Harness.loader(REV)
+-- (QA, 2026-12-24) --settled: a preview of Level 12's settled list before it's switched on. This
+-- run loads Config/Calls with LEVEL_12_SETTLED on and every pending job unpending (the eight new
+-- jobs, on gameplay/level12-jobs), as the save that switches them on will. The files don't change.
+local SETTLED = arg("--settled") ~= nil
+local PATCH: { [string]: (string) -> string }? = if SETTLED
+	then {
+		["src/shared/Config/Calls.luau"] = function(text: string): string
+			local changed, n = string.gsub(text, "Calls%.LEVEL_12_SETTLED = false", "Calls.LEVEL_12_SETTLED = true")
+			if n ~= 1 then
+				error("[call-sim] --settled: no `Calls.LEVEL_12_SETTLED = false` in Config/Calls")
+			end
+			return changed
+		end,
+	}
+	else nil
+-- (QA, 2026-12-25) --level13: Level 13 switched on (Config/Levels LEVEL_13), as the save that opens it
+-- will: its 34 new jobs and two customers unpend, the 85% split and the level cap follow the switch.
+-- Use it with --level 13. The files don't change.
+if arg("--level13") ~= nil then
+	PATCH = PATCH or {}
+	PATCH["src/shared/Config/Levels.luau"] = function(text: string): string
+		local changed, n = string.gsub(text, "Levels%.LEVEL_13 = false", "Levels.LEVEL_13 = true")
+		if n ~= 1 then
+			error("[call-sim] --level13: no `Levels.LEVEL_13 = false` in Config/Levels")
+		end
+		return changed
+	end
+end
+local L = Harness.loader(REV, PATCH)
 local NPCs = L.shared("src/shared/Config/NPCs.luau")
 local Jobs = L.shared("src/shared/Config/Jobs.luau")
 local Calls = L.shared("src/shared/Config/Calls.luau")
+local UNPENDED: { string } = {}
+if SETTLED then
+	for id, job in Jobs do
+		if type(job) == "table" and job.pending then
+			job.pending = nil
+			table.insert(UNPENDED, id)
+		end
+	end
+	table.sort(UNPENDED)
+end
+-- (Gameplay, 2026-12-24) A job replaced by a bigger one (`outgrownBy` in Config/Jobs) stops being
+-- offered once that one can ring for this player: the game's own rule, Calls.outgrown.
+local function isOutgrown(world, job): boolean
+	if type(Calls.outgrown) ~= "function" or type(job) ~= "table" or job.outgrownBy == nil then
+		return false
+	end
+	return Calls.outgrown(job, world.CallService.callableJobs(world.player), Jobs)
+end
+-- For the per-job tables, which aren't one player's: a job whose bigger job is open at this level
+-- (not pending, not retired, unlocked) is left out.
+local function outgrownAt(jobId: string, level: number): boolean
+	-- (Level 13) the whole line of bigger versions, as Calls.outgrown looks along it
+	local id = Jobs[jobId] and Jobs[jobId].outgrownBy
+	for _ = 1, 5 do
+		local big = id and Jobs[id]
+		if not big then
+			return false
+		elseif not big.pending and big.unlockLevel <= level and not (type(Calls.retired) == "function" and Calls.retired(id, level)) then
+			return true
+		end
+		id = big.outgrownBy
+	end
+	return false
+end
 local Districts = L.shared("src/shared/Config/Districts.luau")
 local Deliveries = L.shared("src/shared/Config/Deliveries.luau")
 local DogWalks = L.shared("src/shared/Config/DogWalks.luau")
@@ -497,6 +559,8 @@ local function eligibility(world)
 				why = "pending: its pay and XP wait for Julie"
 			elseif isRetired(jobId, level) then
 				why = "retired at this level (the 60-jobs ladder)"
+			elseif isOutgrown(world, job) then
+				why = `outgrown: its bigger job {job.outgrownBy} can ring`
 			elseif not open then
 				why = "district not open"
 			elseif level < job.unlockLevel then
@@ -1628,6 +1692,10 @@ out(`# Call-selection simulation: {header}`)
 out()
 local commit = process.exec("git", { "rev-parse", "--short", REV or "HEAD" })
 out(`Source: {if REV then REV else "working tree"} (HEAD {string.gsub(commit.stdout, "%s+$", "")}). Level {LEVEL}. Version 6 window on: {tostring(Calls.WINDOW)}. {CALLS} calls a profile; {SESSIONS} sessions of 50 calls.`)
+if SETTLED then
+	out()
+	out(`**A preview with --settled:** Config/Calls loaded with LEVEL_12_SETTLED on, and {#UNPENDED} pending jobs switched on for this run only ({table.concat(UNPENDED, ", ")}). The files are unchanged.`)
+end
 out()
 
 -- 1. What can ring at Level 11
@@ -1763,7 +1831,7 @@ local wbJobIds = {}
 local jobOwner: { [string]: string } = {}
 for _, id in westbridgeAt(LEVEL) do
 	for _, j in NPCs[id].jobs do
-		if Jobs[j].unlockLevel <= LEVEL and not Jobs[j].pending and not isRetired(j, LEVEL) then
+		if Jobs[j].unlockLevel <= LEVEL and not Jobs[j].pending and not isRetired(j, LEVEL) and not outgrownAt(j, LEVEL) then
 			table.insert(wbJobIds, j)
 			jobOwner[j] = id
 		end
@@ -1951,7 +2019,9 @@ local function sessions(o, n)
 				break
 			end
 		end
-		if #r.world.intros >= #westbridgeAt(LEVEL) - (if LEVEL > 11 then #westbridgeAt(LEVEL - 1) else 0) then
+		-- (QA, 2026-12-24) a level with no new Westbridge customers (Level 13) has nobody to meet
+		local toMeet = #westbridgeAt(LEVEL) - (if LEVEL > 11 then #westbridgeAt(LEVEL - 1) else 0)
+		if toMeet > 0 and #r.world.intros >= toMeet then
 			table.insert(c.metAll, r.world.intros[#r.world.intros].at / 60)
 			k.metN += 1
 		end
@@ -2352,7 +2422,10 @@ end
 -- 5. The requirements (CALL_SELECTION_SIMULATION.md section 3), with Julie's approved figures
 -- (docs/world/LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md, L1 and L2)
 do
-	local TARGET = 70 -- Westbridge's share at Levels 11-12, approved (L1)
+	-- Westbridge's share: 70% at Levels 11-12, approved (L1); 85% at Level 13 (Julie, 2026-12-24: "yes 85%",
+	-- Calls.DISTRICT_SPLIT_13), so Maplewood's floor in R5 moves with it (100 less the target, less 5).
+	local split13 = Calls.DISTRICT_SPLIT_13
+	local TARGET = if LEVEL >= 13 and split13 and Levels.LEVEL_13 then math.floor(split13.share * 100 + 0.5) else 70
 	local BALANCE = 2 -- no customer above twice their district's average chance, approved (L1)
 	local SAMPLING = 1.1 -- 1,000 calls measure a chance to within about 10%
 	out("## 5. The requirements, checked")
@@ -2446,7 +2519,7 @@ do
 	do
 		local ok, lo, hi, loK, hiK = true, math.huge, -math.huge, "", ""
 		for _, d in detail do
-			if d.p.key ~= "P8" and d.p.key ~= "P9" then
+			if d.p.key ~= "P8" and d.p.key ~= "P9" and (d.p.level or LEVEL) == LEVEL then
 				local v = wbShare(d.p.key)
 				if v < lo then
 					lo, loK = v, d.p.key
@@ -2491,7 +2564,7 @@ do
 		ok = worstJob < 0.02 and worstCust == 0
 		check("R4", "The same job twice in a row under 2% of calls; the same customer twice in a row never", ok, string.format("same job at most %.1f%%; same customer %d times", 100 * worstJob, worstCust))
 	end
-	-- R5: Maplewood stays: every Maplewood job that can ring rings at least once, and Maplewood keeps 25% or more
+	-- R5: Maplewood stays: every Maplewood job that can ring rings at least once, and Maplewood keeps 25% or more (10% at Level 13's 85%)
 	do
 		local ok, missing, lowest, lowK = true, {}, math.huge, ""
 		for _, d in detail do
@@ -2501,7 +2574,7 @@ do
 					table.insert(missing, `{jobId} ({d.p.key})`)
 				end
 			end
-			if d.p.key ~= "P8" and d.p.key ~= "P9" then
+			if d.p.key ~= "P8" and d.p.key ~= "P9" and (d.p.level or LEVEL) == LEVEL then
 				local mwShare = 100 - wbShare(d.p.key)
 				if mwShare < lowest then
 					lowest, lowK = mwShare, d.p.key

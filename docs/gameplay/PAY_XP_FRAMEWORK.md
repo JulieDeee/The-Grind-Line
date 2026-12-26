@@ -56,6 +56,42 @@ Rerun with `lune run tools/pay-xp/framework` (reads `Config/Jobs`, changes nothi
    - any change to Maplewood's pay or XP;
    - any change to these rates.
 
+## Six Level 11 jobs priced again (2026-12-24)
+
+Their times came from old measurements at a low frame rate. Measured again in Studio at 60 fps, they take far less.
+**Julie: "cut the pay".** Pay and XP are the framework's at the new times. No work was added.
+
+| Job | Time | Pay | XP |
+|---|---|---|---|
+| Sawyer's forecourt leaves | 240 → 30 s | $500 → $65 | 310 → 65 |
+| Produce Forecourt Wash | 195 → 60 s | $405 → $125 | 255 → 100 |
+| Travel center's Forecourt Wash | 180 → 45 s | $375 → $95 | 240 → 80 |
+| Produce's frontage leaves | 150 → 30 s | $315 → $65 | 205 → 65 |
+| Harvest's strip leaves | 150 → 30 s | $315 → $65 | 205 → 65 |
+| Town Hall's forecourt leaves | 75 → 15 s | $155 → $30 | 115 → 45 |
+
+All six are under the shortest job, 70 seconds, so they stay as Julie's exception until Level 13's outside jobs take
+their place. Their skill points haven't changed. The table below is from 2026-12-20, before this.
+
+## Level 12's eight new jobs (2026-12-24)
+
+Each one played and timed in Studio at 50 to 58 fps, then priced by the rules above, with one XP factor (several
+kinds of work). None needs an exception: all are 70 seconds or more.
+
+| Job | Measured | Counts as | Pay | XP | Main skills |
+|---|---|---|---|---|---|
+| `StarLaundrySweep` | 91.7 s | 90 s | $190 | 150 | 75 |
+| `BrightwaterSweep` | 71.6 s | 75 s | $155 | 130 | 65 |
+| `LakesideSweep` | 78.4 s | 75 s | $155 | 130 | 65 |
+| `CopperSpoonSweep` | 80.2 s | 75 s | $155 | 130 | 65 |
+| `WillowYardOne` | 82.8 s | 90 s | $190 | 150 | 75 |
+| `WillowYardTwo` | 72.9 s | 75 s | $155 | 130 | 65 |
+| `TruckStopCleaning` | 94.5 s | 90 s | $190 | 150 | 75 |
+| `CarTrunkOrders` | 73.0 s | 75 s | $155 | 130 | 65 |
+
+Level 11's West Lot Cleanup was timed again round the customers' five cars: 75.7 s, so its $155 and 115 XP stay.
+Its pieces are now picked up by hand, about one a second.
+
 ## What it gives today
 
 Framework: $125 a measured minute; 70 XP a minute of the job with 25 s for its call and handover; +10% XP a factor (at most +30%).

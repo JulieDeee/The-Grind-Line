@@ -22,6 +22,7 @@ export type ItemLike = {
 	currency: string?, -- "Robux": bought through Roblox, never with cash
 	category: string?, -- Furniture, Clothing, Accessory: cosmetic, never a tool in use (Milestone 7)
 	needs: string?, -- another item that must be owned first (Milestone 7A)
+	orNeeds: { string }?, -- or any one of these (2026-12-25: the basket goes on either bicycle)
 	tier: number?, -- 1 Standard, 2 Pro, 3 Commercial (Config/Items)
 }
 
@@ -66,6 +67,37 @@ function Inventory.owns(data: any, item: ItemLike): boolean
 	return inv(data).Items[item.id] ~= nil
 end
 
+-- Is the item this one goes on owned, or being bought with it (`buying`)? (Items.needsMet is the
+-- screens' copy.)
+function Inventory.hasNeeds(data: any, item: ItemLike, buying: { [string]: boolean }?): boolean
+	local function have(id: string): boolean
+		return inv(data).Items[id] ~= nil or (buying ~= nil and buying[id] == true)
+	end
+	if item.needs == nil or have(item.needs) then
+		return true
+	end
+	for _, id in item.orNeeds or {} do
+		if have(id) then
+			return true
+		end
+	end
+	return false
+end
+
+-- What it goes on, in words: Shopping's own (the client's ShopApps.needsWords). "Needs either bicycle"
+-- once the other one is on sale at the player's `level` (the Road Bike, Level 13), else its first need
+-- by name. `get` is Items.get.
+function Inventory.needsWords(item: ItemLike, level: number, get: (id: unknown) -> any): string
+	for _, id in item.orNeeds or {} do
+		local other = get(id)
+		if other and other.available and ((other.requires and other.requires.level) or 0) <= level then
+			return "Needs either bicycle"
+		end
+	end
+	local needed = get(item.needs)
+	return `Needs the {if needed then needed.name else item.needs}`
+end
+
 -- Checks a purchase without changing anything. requirementsMet comes from Items.requirementsMet.
 function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean): (boolean, string?)
 	if not item then
@@ -86,7 +118,7 @@ function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean):
 	if not requirementsMet then
 		return false, Inventory.REASONS.Requirements
 	end
-	if item.needs and inv(data).Items[item.needs] == nil then
+	if not Inventory.hasNeeds(data, item) then
 		return false, Inventory.REASONS.Needs
 	end
 	-- Written as "not >=" so a broken (NaN) balance is refused too.
@@ -160,7 +192,7 @@ function Inventory.buyBundle(
 		if not met(item) then
 			return false, Inventory.REASONS.Requirements, {}, 0
 		end
-		if item.needs and inv(data).Items[item.needs] == nil and not buying[item.needs] then
+		if not Inventory.hasNeeds(data, item, buying) then
 			return false, Inventory.REASONS.Needs, {}, 0
 		end
 		total += item.price

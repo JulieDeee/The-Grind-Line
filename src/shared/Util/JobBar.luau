@@ -1,0 +1,236 @@
+--!strict
+-- The slim job bar (HudController): on a touch screen the job card folds to one line at the top.
+-- (Julie, 2026-12-25: "we need to do something about the active assignment pop up. it blocks your view
+-- on the phone when doing your job, riding your bike its annoying"; the bar: "Yes, build it".)
+--   riding            📍 Junction Freight & Parcel
+--   working           Sweep the store  64%          with a thin green line along the bottom
+--   ready to move on  Sweep the store  87%  [Next step]
+--   a delivery        📍 16 Oak Ln  Tip 2:14
+-- The whole card shows at a new job or step, and when the bar is tapped. Computers keep the card.
+-- Here: what the bar says, what fits, and where each part goes, in the HUD's own units (the screen's
+-- pixels over its UIScale). Pure Luau, so Lune tests it.
+
+local JobBar = {}
+
+JobBar.NEW = 3 -- seconds the whole card shows at a new job or a new step
+JobBar.LOOK = 5 -- and when the bar is tapped (a second tap closes it sooner)
+JobBar.SETTLE = 0.5 -- the bar's button takes no tap this soon after it shows: that finger meant the bar
+
+JobBar.TEXT = 20 -- the text's size (on a phone, where the HUD is at 0.72, about 12-point letters)
+JobBar.SIZES = { 20, 17 } -- a name is set a little smaller before it's shortened
+JobBar.SMALL = { 15 } -- and this small before it's left out (the whole card's line is 13)
+JobBar.BUTTON_TEXT = 18
+JobBar.PAD = 16 -- at each end
+JobBar.GAP = 10 -- between two parts
+JobBar.PIN = 20 -- the pin's width
+JobBar.BUTTON_PAD = 12 -- in the button, each side of its words
+JobBar.BUTTON_EDGE = 6 -- the bar's end after the button
+
+export type Words = {
+	pin: boolean?, -- somewhere to go
+	forms: { string }, -- what it says, the best first: the first that fits shows
+	count: string?, -- "64%", "3/5"
+	tip: string?, -- "Tip 2:14"
+	late: boolean?, -- the full tip is gone
+	line: number?, -- the progress line, 0 to 1 (nil: none)
+	button: string?, -- "Next step", "Finish job"
+}
+
+export type Work = {
+	label: string, -- the step's name, its {dog} filled in
+	kind: string?, -- the step's kind (Config/Jobs)
+	place: string?, -- where this trip goes
+	stop: string?, -- the next stop's own name
+	cleared: number,
+	needed: number,
+	putAway: boolean?, -- boxes put in their places, counted
+	orders: boolean?, -- orders loaded into parked cars
+	pickup: boolean?, -- the next stop is a counter where more is picked up
+	finishing: boolean?, -- all done: the server is closing the job
+	moveOn: string?, -- the card's button, when its minimum is reached ("Next step  ›")
+	full: number?, -- seconds left for the full tip
+	smaller: number?, -- and for the smaller one after it
+}
+
+export type Laid = {
+	width: number,
+	pin: number?, -- each part's left edge
+	name: { x: number, width: number, text: string, size: number }?,
+	count: { x: number, width: number }?,
+	tip: { x: number, width: number }?,
+	button: { x: number, width: number }?,
+}
+
+local JOINTS = { ": ", ", ", " and ", " into ", " in ", " to ", " at ", " for ", " with ", " from ", " on " }
+
+local function capital(text: string): string
+	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
+end
+
+-- A step's name, then shorter ways to say it: "Pick up the paper in both restrooms", "Pick up the
+-- paper". Never fewer than three words ("Fold and stack the chairs" stays whole: "Fold" says nothing),
+-- but before a colon ("Restrooms first: pick up all the paper").
+function JobBar.shorter(label: string): { string }
+	local cuts: { [number]: boolean } = {}
+	for _, joint in JOINTS do
+		local from = 1
+		while true do
+			local at, last = string.find(label, joint, from, true)
+			if not at then
+				break
+			end
+			cuts[at - 1] = true
+			from = last :: number
+		end
+	end
+	local forms = { label }
+	for cut = #label - 1, 1, -1 do
+		if cuts[cut] then
+			local short = string.sub(label, 1, cut)
+			local _, spaces = string.gsub(short, " ", "")
+			if spaces >= 2 or string.sub(label, cut + 1, cut + 1) == ":" then
+				table.insert(forms, short)
+			end
+		end
+	end
+	return forms
+end
+
+-- "2:14", rounded up like the card's.
+local function clock(seconds: number): string
+	local s = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", s // 60, s % 60)
+end
+
+-- The tip's time, and whether the full one is gone. The bar always says which tip it's counting.
+function JobBar.tip(full: number, smaller: number): (string, boolean)
+	if full > 0 then
+		return `Tip {clock(full)}`, false
+	elseif smaller > 0 then
+		return `Small tip {clock(smaller)}`, true
+	end
+	return "No tip", true
+end
+
+-- The card's button without its arrow or tick: "Next step  ›" is "Next step".
+function JobBar.plain(label: string): string
+	return string.match(label, "^(.-)%s%s") or label
+end
+
+-- On the way to a job.
+function JobBar.travel(place: string): Words
+	return { pin = true, forms = { capital(place) } }
+end
+
+-- At work, or out on a delivery.
+function JobBar.work(w: Work): Words
+	if w.finishing then
+		return { forms = { "Finishing up…" }, line = 1 }
+	end
+	local fraction = if w.needed > 0 then math.clamp(w.cleared / w.needed, 0, 1) else 0
+	local words: Words = { forms = {}, line = fraction }
+	if w.full and w.smaller then
+		words.tip, words.late = JobBar.tip(w.full, w.smaller)
+	end
+	if w.orders then
+		local loading = w.cleared % 2 == 1
+		local at = w.stop or (if loading then "the car" else "the counter")
+		words.forms = { if loading then `Load it into {at}` else `Pick it up at {at}`, capital(at) }
+	elseif w.kind == "Drop" and not w.putAway then
+		-- a trip: where to, as on the way to a job
+		local to = w.place or w.stop
+		words.pin = to ~= nil
+		words.forms = if to
+			then (if w.pickup then { `Pick up at {to}`, capital(to) } else { capital(to) })
+			else JobBar.shorter(w.label)
+		words.line = if w.needed > 1 then fraction else nil
+	else
+		words.forms = JobBar.shorter(w.label)
+		words.count = if w.putAway or w.kind == "Stop"
+			then `{math.min(w.cleared, w.needed)}/{w.needed}`
+			else `{math.floor(fraction * 100)}%`
+	end
+	words.button = if w.moveOn then JobBar.plain(w.moveOn) else nil
+	return words
+end
+
+-- Digits as wide as a 0, so the bar doesn't breathe as a clock or a percent counts.
+local function steady(text: string): string
+	return (string.gsub(text, "%d", "0"))
+end
+
+-- Where each part goes. `measure` is the width of a text at a size (the button's words are heavier).
+-- What's counted and the button always show; the name takes the room that's left, whole if it can be.
+-- A place that's still too long loses its last words; a step's name with no room at all is left out.
+function JobBar.lay(
+	words: Words,
+	measure: (text: string, size: number, heavy: boolean) -> number,
+	widest: number
+): Laid
+	local x = JobBar.PAD
+	local laid: Laid = { width = 0 }
+	if words.pin then
+		laid.pin = x
+		x += JobBar.PIN + JobBar.GAP / 2
+	end
+	local count = if words.count then measure(steady(words.count), JobBar.TEXT, false) else nil
+	local tip = if words.tip then measure(steady(words.tip), JobBar.TEXT, false) else nil
+	local button = if words.button
+		then measure(words.button, JobBar.BUTTON_TEXT, true) + 2 * JobBar.BUTTON_PAD
+		else nil
+	local ending = if button then JobBar.BUTTON_EDGE else JobBar.PAD
+	local room = widest - x - ending
+	for _, part in { count or false, tip or false, button or false } do
+		if part then
+			room -= JobBar.GAP + (part :: number)
+		end
+	end
+
+	local name: string?, wide, size = nil, 0, JobBar.TEXT
+	local function try(text: string, sizes: { number }): boolean
+		for _, at in sizes do
+			local width = measure(text, at, false)
+			if width <= room then
+				name, wide, size = text, width, at
+				return true
+			end
+		end
+		return false
+	end
+	for _, sizes in { JobBar.SIZES, JobBar.SMALL } do
+		for _, text in words.forms do
+			if not name then
+				try(text, sizes)
+			end
+		end
+	end
+	if not name and words.pin then
+		local text = words.forms[#words.forms]
+		while true do
+			local shorter = string.match(text, "^(.*)%s+%S+$")
+			if not shorter or try(`{shorter}…`, JobBar.SMALL) then
+				break
+			end
+			text = shorter
+		end
+	end
+	if name then
+		laid.name = { x = x, width = wide, text = name, size = size }
+		x += wide + JobBar.GAP
+	end
+	local function part(width: number?): { x: number, width: number }?
+		if not width then
+			return nil
+		end
+		local at = { x = x, width = width }
+		x += width + JobBar.GAP
+		return at
+	end
+	laid.count = part(count)
+	laid.tip = part(tip)
+	laid.button = part(button)
+	laid.width = x - JobBar.GAP + ending
+	return laid
+end
+
+return JobBar

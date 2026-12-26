@@ -238,7 +238,7 @@ local function draw(key: string, area: WorkBarriers.Area)
 	local model = Instance.new("Model")
 	model.Name = key
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	local cones, tape = WorkZone.layout(area.boxes, WorkArea.MARKERS_IN)
+	local cones, tape = WorkZone.layout(area.boxes, WorkArea.MARKERS_IN, nil, area.edges)
 	local ground = groundFinder()
 	-- the tape runs between the cones' tops, each cone on the ground under it
 	local sample = cone()
@@ -275,7 +275,7 @@ local function draw(key: string, area: WorkBarriers.Area)
 		table.insert(signs, more)
 	end
 	for _, s in signs do
-		local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, s.side, s.along)
+		local sign = WorkZone.sign(area.boxes, WorkArea.MARKERS_IN, s.side, s.along, area.edges)
 		if sign then
 			local out = Vector3.new(sign.facing.x, 0, sign.facing.z)
 			-- a stud inside the tape, so the tape runs in front of it

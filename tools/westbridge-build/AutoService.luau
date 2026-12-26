@@ -689,6 +689,8 @@ function AS.building()
 
 	-- the arches over the doors; the doors (bays 1, 3 and 4 open, 2 and 5 shut)
 	local dr = WB.model(m, "BayDoors")
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(dr, V(BAYS[3], SHOPY, BLD.z0 + 0.5), V(0, 0, -1), "Westbridge Auto Service", "service bay door")
 	for k, bx in BAYS do
 		arch(dr, bx)
 		station(sectionalDoor(dr, k, k == 1 or k == 3 or k == 4), "BayDoor", k, "Shop", { BayKind = ({ "Quick service and oil", "Lift", "Lift", "Wheel alignment", "Tyres" })[k], Fits = BAY_FITS[k], FitNote = BAY_NOTE[k] })
@@ -1312,6 +1314,9 @@ local function placeVehicle(parent, s)
 	v:PivotTo(CFrame.lookAt(V(at.X, 0, at.Z), V(at.X, 0, at.Z) + s.facing))
 	local cf, size = v:GetBoundingBox()
 	v:PivotTo(v:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
+	-- (Julie, 2026-12-25: "yes lower the floating cars") the game's own cars have an invisible part 0.5
+	-- below their wheels; their pivot is where the wheels meet the ground, so that goes at the height given
+	if s.traffic then v:PivotTo(v:GetPivot() + V(0, at.Y - v:GetPivot().Position.Y, 0)) end
 	v.Name = s.model
 	v:SetAttribute("Vehicle", s.kind)
 	v:SetAttribute("Role", s.role)

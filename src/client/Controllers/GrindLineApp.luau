@@ -183,9 +183,9 @@ local LOOK: CallHistory.Look = {
 		local npc = NPCs[npcId]
 		return if npc then npc.displayName else "A customer"
 	end,
-	place = function(npcId: string): string?
-		local npc = NPCs[npcId]
-		return npc and npc.place or nil
+	place = function(npcId: string, jobId: string): string?
+		local npc, job = NPCs[npcId], Jobs[jobId]
+		return job and job.place or npc and npc.place or nil
 	end,
 	portrait = function(npcId: string): string?
 		local npc = NPCs[npcId]
@@ -219,7 +219,7 @@ local function draw(body: Instance)
 				body,
 				nextOrder(),
 				`{activeJob.displayName}  ·  {Format.cash(basePay(active))}`,
-				`{activeNpc.displayName} is expecting you at {activeNpc.place}.`
+				`{activeNpc.displayName} is expecting you at {activeJob.place or activeNpc.place}.`
 			)
 		end
 	end

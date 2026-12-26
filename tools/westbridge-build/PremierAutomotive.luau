@@ -635,6 +635,8 @@ function PA.building()
 	R(md, "Threshold", DOORS[1], SR.z1 - 0.6, DOORS[2], SR.z1, 0, FLOOR, KERB)
 	door(md, true, DOORS[1] + 0.15, mid, zg, FLOOR, 8.8, DOORGLASS, "EntranceDoor")
 	door(md, true, mid, DOORS[2] - 0.15, zg, FLOOR, 8.8, DOORGLASS, "EntranceDoor", true)
+	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
+	WB.workEntrance(md, V(mid, FLOOR, SR.z1 - 0.5), V(0, 0, 1), "Premier Automotive", "front doors")
 	for _, x in { DOORS[1], DOORS[2] - 0.15 } do R(md, "DoorFrame", x, SR.z1 - 0.6, x + 0.15, SR.z1, FLOOR, 9.2, CHARM) end
 	R(md, "DoorFrame", DOORS[1], SR.z1 - 0.6, DOORS[2], SR.z1, 8.8, 9.2, CHARM)
 
@@ -985,6 +987,9 @@ local function placeVehicle(parent, s)
 	v:PivotTo(CFrame.lookAt(V(at.X, 0, at.Z), V(at.X, 0, at.Z) + s.facing))
 	local cf, size = v:GetBoundingBox()
 	v:PivotTo(v:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
+	-- (Julie, 2026-12-25: "yes lower the floating cars") the game's own cars have an invisible part 0.5
+	-- below their wheels; their pivot is where the wheels meet the ground, so that goes at the height given
+	v:PivotTo(v:GetPivot() + V(0, at.Y - v:GetPivot().Position.Y, 0))
 	-- (VK.paint colours the Sedan's and the SUV's plain untextured panels itself since version 84;
 	-- until then this builder painted them here, as Economy Motors did)
 	VK.paint(v, s.paint)

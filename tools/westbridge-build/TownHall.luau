@@ -487,9 +487,12 @@ local function grounds(m)
 	local flag = WB.rect(g, "Flag", fx + 0.3, fz - 0.05, fx + 6.3, fz + 0.05, WALK_Y + 28.2, WALK_Y + 32.2, { color = rgb(46, 120, 80), collide = false })
 	WB.signText(flag, Enum.NormalId.Back, "W", SERIF, rgb(244, 236, 214), 30)
 	WB.signText(flag, Enum.NormalId.Front, "W", SERIF, rgb(244, 236, 214), 30)
-	for _, x in { x0 + 1.2, x1 - 1.2 } do
-		WB.lamp(g, V(x, WALK_Y, -458))
-	end
+	-- (2026-12-24, Julie's lamps: the ones on paving with grass beside them go into the grass) The
+	-- west one stands in the grass 1.25 past the forecourt's limestone edge; the east one stays on the
+	-- forecourt, as the grass there is the Town Hall lawn (Mrs. Bennett's mowing) and the ramp's sign
+	-- stands beside it. docs/world/STREET_LAMPS_PLAN.md.
+	WB.lamp(g, V(x0 - 1.85, 0, -458))
+	WB.lamp(g, V(x1 - 1.2, WALK_Y, -458))
 	-- the east lawn (Town Hall's lawn for Commons lawn care), with two shade trees
 	local lawn = WB.rect(g, "TownHallLawn", x1 + 1, BACK_Z, -38, -457, 0, 0.12, L.lawn)
 	lawn:SetAttribute("PlannedJobType", "LawnMowing")

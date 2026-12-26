@@ -28,16 +28,16 @@ local MARGIN = 0.10 -- Westbridge's lowest XP a minute beats Maplewood's best by
 -- `estimatedSeconds`.
 local MEASURED = {
 	ProduceRackSweep = 135,
-	ProduceForecourtWash = 195,
+	ProduceForecourtWash = 60, -- (2026-12-24, in Studio at 60 fps: the six Julie had cut)
 	HarvestAisleSweep = 90,
-	HarvestStripLeaves = 150,
-	SawyerForecourtLeaves = 240,
+	HarvestStripLeaves = 30, -- (2026-12-24)
+	SawyerForecourtLeaves = 30, -- (2026-12-24)
 	JunctionForecourtLeaves = 75,
 	TownHallSweep = 75,
-	TownHallForecourtLeaves = 75,
+	TownHallForecourtLeaves = 15, -- (2026-12-24)
 	WarehouseSweep = 120, -- reference (sweeps)
-	FrontageLeaves = 150, -- reference (leaves)
-	ForecourtWash = 180, -- reference (washes)
+	FrontageLeaves = 30, -- (2026-12-24)
+	ForecourtWash = 45, -- (2026-12-24)
 }
 
 local function r5(x)

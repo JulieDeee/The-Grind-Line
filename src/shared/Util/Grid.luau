@@ -60,4 +60,12 @@ function Grid.fastEnough(count: number, elapsed: number, maxPerSecond: number, b
 	return count <= math.max(0, elapsed) * maxPerSecond + (burst or Grid.BURST)
 end
 
+-- How many more spots the server would take now (the same rule), for the player's own screen. It stays
+-- a few inside the rule, because its clock runs a moment ahead of the server's.
+local SPARE = 3
+function Grid.room(count: number, elapsed: number, maxPerSecond: number, burst: number?): number
+	local most = math.max(0, elapsed) * maxPerSecond + (burst or Grid.BURST) - SPARE
+	return math.max(0, math.floor(most) - count)
+end
+
 return Grid

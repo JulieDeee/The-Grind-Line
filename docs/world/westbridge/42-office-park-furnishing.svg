@@ -3,7 +3,7 @@
 <rect width="1640" height="1270" fill="#fbfaf7"/>
 <text x="40" y="44" font-size="24" font-weight="700" fill="#1d1d1d">Sheet 42 · Site 23's offices, furnished (Interior Design, for Julie)</text>
 <text x="40" y="70" font-size="13" fill="#555">Office A's two storeys; office B is its mirror image. The walking room is the one agreed with World Development, and every piece passes it (orange numbers are the narrowest walks).</text>
-<text x="40" y="90" font-size="13" fill="#555">Orange dashes: kept clear inside doors and at the stair. Blue band: the 4 kept free along the glass. Dotted: each desk and table with its 3 for chairs. Yellow dots: World's 16 lights.</text>
+<text x="40" y="90" font-size="13" fill="#555">Orange dashes: kept clear inside doors and at the stair. Blue band: the 4 kept free along the glass. Dotted: each desk and table with its 3 for chairs. Yellow dots: World's 16 lights. Plum bars: framed prints.</text>
 <text x="40.0" y="110.0" font-size="17" font-weight="700" fill="#1d1d1d">Ground floor</text>
 <rect x="46.3" y="413.0" width="722.4" height="245.7" fill="#e4e1da" />
 <rect x="46.3" y="345.8" width="722.4" height="63.0" fill="#ece6d8" />
@@ -95,6 +95,8 @@
 <rect x="453.7" y="278.6" width="35.7" height="21.0" fill="#c3c7cc" stroke="#6f747a" stroke-width="1"/>
 <rect x="617.5" y="245.0" width="2.1" height="73.5" fill="#2b2f33" />
 <rect x="88.3" y="339.5" width="39.9" height="2.1" fill="#2b2f33" />
+<rect x="327.7" y="345.8" width="47.2" height="3.1" fill="#8a4f7d" />
+<rect x="196.2" y="338.4" width="31.9" height="3.2" fill="#8a4f7d" />
 <rect x="687.9" y="589.4" width="16.8" height="16.8" fill="#5d6670" rx="3"/>
 <rect x="687.9" y="603.6" width="16.8" height="2.6" fill="#2b2f33" />
 <rect x="687.9" y="509.6" width="16.8" height="16.8" fill="#5d6670" rx="3"/>
@@ -185,6 +187,8 @@
 <text x="537.7" y="165.2" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#1d1d1d" font-weight="700">Cleaning store · sealed concrete</text>
 <text x="548.2" y="213.5" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#1d1d1d">shelving</text>
 <text x="510.4" y="271.2" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">mop sink</text>
+<text x="351.3" y="356.3" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">print</text>
+<text x="203.8" y="330.1" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">print</text>
 <text x="495.7" y="385.7" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">stair's foot</text>
 <text x="407.5" y="681.8" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="#555">Commerce Way side (glass)</text>
 <text x="407.5" y="123.2" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="#555">the lot side: glass, frosted behind the store and restrooms, the entrance</text>
@@ -237,24 +241,28 @@
 <rect x="1386.2" y="467.6" width="16.8" height="46.2" fill="#6b4a32" stroke="#333" stroke-width="1"/>
 <rect x="1386.2" y="413.0" width="54.6" height="54.6" fill="none" stroke="#7d8086" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
 <rect x="1395.2" y="421.9" width="36.8" height="36.8" fill="#b07a45" stroke="#5a3a20" stroke-width="1" rx="4"/>
+<rect x="1389.9" y="413.0" width="47.2" height="3.2" fill="#8a4f7d" />
 <rect x="1267.1" y="524.3" width="52.5" height="92.4" fill="none" stroke="#7d8086" stroke-width="1" stroke-dasharray="1.5 2.5"/>
 <rect x="1267.1" y="555.8" width="52.5" height="29.4" fill="#c9a46a" stroke="#5a4a32" stroke-width="1"/>
 <rect x="1283.9" y="578.9" width="18.9" height="3.1" fill="#2b2f33" />
 <rect x="1365.2" y="467.6" width="16.8" height="46.2" fill="#6b4a32" stroke="#333" stroke-width="1"/>
 <rect x="1204.6" y="413.0" width="54.6" height="54.6" fill="none" stroke="#7d8086" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
 <rect x="1213.5" y="421.9" width="36.8" height="36.8" fill="#b07a45" stroke="#5a3a20" stroke-width="1" rx="4"/>
+<rect x="1208.3" y="413.0" width="47.2" height="3.2" fill="#8a4f7d" />
 <rect x="1085.4" y="524.3" width="52.5" height="92.4" fill="none" stroke="#7d8086" stroke-width="1" stroke-dasharray="1.5 2.5"/>
 <rect x="1085.4" y="555.8" width="52.5" height="29.4" fill="#c9a46a" stroke="#5a4a32" stroke-width="1"/>
 <rect x="1102.2" y="578.9" width="18.9" height="3.1" fill="#2b2f33" />
 <rect x="1183.6" y="467.6" width="16.8" height="46.2" fill="#6b4a32" stroke="#333" stroke-width="1"/>
 <rect x="1023.0" y="413.0" width="54.6" height="54.6" fill="none" stroke="#7d8086" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
 <rect x="1031.9" y="421.9" width="36.8" height="36.8" fill="#b07a45" stroke="#5a3a20" stroke-width="1" rx="4"/>
+<rect x="1026.6" y="413.0" width="47.2" height="3.2" fill="#8a4f7d" />
 <rect x="903.8" y="524.3" width="52.5" height="92.4" fill="none" stroke="#7d8086" stroke-width="1" stroke-dasharray="1.5 2.5"/>
 <rect x="903.8" y="555.8" width="52.5" height="29.4" fill="#c9a46a" stroke="#5a4a32" stroke-width="1"/>
 <rect x="920.6" y="578.9" width="18.9" height="3.1" fill="#2b2f33" />
 <rect x="1002.0" y="467.6" width="16.8" height="46.2" fill="#6b4a32" stroke="#333" stroke-width="1"/>
 <rect x="964.1" y="413.0" width="54.6" height="54.6" fill="none" stroke="#7d8086" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
 <rect x="973.1" y="421.9" width="36.8" height="36.8" fill="#b07a45" stroke="#5a3a20" stroke-width="1" rx="4"/>
+<rect x="967.8" y="413.0" width="47.2" height="3.2" fill="#8a4f7d" />
 <rect x="1412.5" y="272.3" width="54.6" height="54.6" fill="none" stroke="#7d8086" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
 <rect x="1421.4" y="281.2" width="36.8" height="36.8" fill="#b07a45" stroke="#5a3a20" stroke-width="1" rx="4"/>
 <circle cx="1426.2" cy="258.6" r="12.6" fill="#6b4a32" stroke="#2b2b2b" stroke-width="1"/>
@@ -265,6 +273,8 @@
 <rect x="1242.4" y="213.5" width="2.1" height="63.0" fill="#2b2f33" />
 <rect x="971.5" y="213.5" width="2.1" height="63.0" fill="#2b2f33" />
 <circle cx="1234.0" cy="331.1" r="10.0" fill="#5e8f4a" stroke="#2f5226" stroke-width="1"/>
+<rect x="1092.2" y="339.5" width="42.0" height="2.1" fill="#8a4f7d" />
+<rect x="1186.5" y="405.7" width="31.9" height="3.1" fill="#8a4f7d" />
 <rect x="935.8" y="278.6" width="31.5" height="63.0" fill="none" stroke="#7d8086" stroke-width="1" stroke-dasharray="1.5 2.5"/>
 <rect x="935.8" y="310.1" width="31.5" height="31.5" fill="#e8e8e4" stroke="#333" stroke-width="1.2"/>
 <rect x="940.0" y="313.2" width="23.1" height="9.4" fill="#9aa0a6" />
@@ -358,6 +368,8 @@
 <text x="904.3" y="169.4" font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#1d1d1d" font-weight="700">Copy and supply</text>
 <text x="904.3" y="183.1" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">sealed concrete</text>
 <text x="951.5" y="298.6" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">copier</text>
+<text x="1113.2" y="330.1" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">print</text>
+<text x="1202.5" y="398.3" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">print</text>
 <text x="1287.5" y="385.7" font-size="8" text-anchor="middle" dominant-baseline="middle" fill="#555">stair's head</text>
 <text x="1202.5" y="681.8" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="#555">Commerce Way side (glass)</text>
 <text x="1202.5" y="123.2" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="#555">the lot side (glass)</text>
@@ -374,7 +386,7 @@
 <text x="1000.4" y="234.5" font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#a85a00" font-weight="700">5.5</text>
 <line x1="946.3" y1="245.0" x2="904.3" y2="245.0" stroke="#E07B00" stroke-width="1" marker-start="url(#tick)" marker-end="url(#tick)"/>
 <text x="925.3" y="235.6" font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#a85a00" font-weight="700">4</text>
-<text x="40" y="735" font-size="16" font-weight="700" fill="#1d1d1d">What goes where (all from the library or the home catalog, except the copier)</text>
+<text x="40" y="735" font-size="16" font-weight="700" fill="#1d1d1d">What goes where (all from the library or the home catalog, except the copier and the shelf stock)</text>
 <text x="40" y="761" font-size="13" font-weight="700" fill="#a85a00">Ground floor</text>
 <text x="58" y="782" font-size="12.5" font-weight="700" fill="#1d1d1d">Open office</text>
 <text x="210" y="782" font-size="12.5" fill="#333">16 desks as four benches of four: Enterprise Center's oak-top desks, a low screen between facing desks; 16 CateringConferenceChair; 16 DeskComputer</text>
@@ -388,12 +400,17 @@
 <text x="210" y="866" font-size="12.5" fill="#333">Collision &amp; Recovery's shelving under the landing; Copper Spoon's mop sink and bucket by the restroom wall; Gameplay's cart where the headroom is 9 or more</text>
 <text x="40" y="887" font-size="13" font-weight="700" fill="#a85a00">Upper floor</text>
 <text x="58" y="908" font-size="12.5" font-weight="700" fill="#1d1d1d">Offices 1 to 4</text>
-<text x="210" y="908" font-size="12.5" fill="#333">Enterprise Center's desk facing the door, DeskComputer, 3 CateringConferenceChair; UrbanLivingBookshelf on the partition; UrbanLivingArmchair by the door; UrbanLivingSkylinePrint; UrbanLivingTableClock on the desk</text>
+<text x="210" y="908" font-size="12.5" fill="#333">Enterprise Center's desk facing the door, DeskComputer, 3 CateringConferenceChair; UrbanLivingBookshelf on the partition; UrbanLivingArmchair by the door; UrbanLivingSkylinePrint; UrbanLivingTableClock on the desk's front corner</text>
 <text x="58" y="929" font-size="12.5" font-weight="700" fill="#1d1d1d">Upper hall</text>
 <text x="210" y="929" font-size="12.5" fill="#333">Two UrbanLivingArmchair and an UrbanLivingSideTable by the stair's glass, looking out over the walk</text>
 <text x="58" y="950" font-size="12.5" font-weight="700" fill="#1d1d1d">Meeting room</text>
 <text x="210" y="950" font-size="12.5" fill="#333">Enterprise Center's meeting table (10 x 4); 10 CateringConferenceChair; UrbanLivingRug under it; a screen on the stair's wall; a whiteboard; HousePlant</text>
 <text x="58" y="971" font-size="12.5" font-weight="700" fill="#1d1d1d">Copy and supply</text>
-<text x="210" y="971" font-size="12.5" fill="#333">NEW: one office copier (the only new piece); TCStockShelving on the partition; the upstairs cart's place</text>
-<text x="40" y="1000" font-size="12.5" fill="#555">Floors as World's sheet 41 (proposed by Interior Design): polished concrete, stone tiles, tiles, wood-look vinyl, sealed concrete; no rugs but the one under the meeting table. No blinds: the panes stay clear to wash and show the offices. No new lights: World's 16, none casting shadows.</text>
+<text x="210" y="971" font-size="12.5" fill="#333">NEW: one office copier; TCStockShelving on the partition; the upstairs cart's place; World's roof hatch</text>
+<text x="40" y="992" font-size="13" font-weight="700" fill="#a85a00">Both floors</text>
+<text x="58" y="1013" font-size="12.5" font-weight="700" fill="#1d1d1d">Prints</text>
+<text x="210" y="1013" font-size="12.5" fill="#333">UrbanLivingSkylinePrint between the restroom doors; NaturalRetreatBotanicalPrint over the break room's plant and between offices 2 and 3; ModernComfortAbstractPrint in the meeting room</text>
+<text x="58" y="1034" font-size="12.5" font-weight="700" fill="#1d1d1d">Shelf stock</text>
+<text x="210" y="1034" font-size="12.5" fill="#333">four to a shelf with a few gaps. NEW: copy paper reams and ring binders, with Props' DocumentBox as the archive boxes (copy room); spray cleaners, toilet-roll packs, floor-cleaner jugs (store)</text>
+<text x="40" y="1063" font-size="12.5" fill="#555">Floors as World's sheet 41 (proposed by Interior Design): polished concrete, stone tiles, tiles, wood-look vinyl, sealed concrete; no rugs but the one under the meeting table. No blinds: the panes stay clear to wash and show the offices. No new lights: World's 16, none casting shadows.</text>
 </svg>

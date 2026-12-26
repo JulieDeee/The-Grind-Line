@@ -729,6 +729,205 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**The order after Level 13: all the Westbridge homes, then Level 14 (Julie, 2026-12-25).** Asked "Should we finish all the Westbridge homes next, before
+Level 14?": "Yes, homes first". **Confirmed with it, as spelled out to Julie:** (1) the townhomes' planting stays as approved, over the per-lot
+limit, and the full rows are measured again once built; (2) the two-player test comes after the townhomes are built, but before anyone
+else plays. **In Studio, once Level 13 is published:** townhomes 5 to 14, houses 4 to 9 (when the garden flowers stop drawing far away), block B's
+5 flats, with a save after each group; the wall paintings have their short turn in the same period. **When all 33 stand:** the hold on the home
+jobs ends, and dog walking is planned. **Level 14's plan** (docs/gameplay/LEVEL_14_PLAN.md, docs/world/FORKLIFT_DRIVING_PROPOSAL.md) has been put to
+Julie and isn't approved yet; nothing in it is built before the homes.
+
+**Dog walking comes back once the Westbridge homes are finished (Julie, 2026-12-25).** Verbatim: "you know we do need to add dog walking back in to
+the job mix", then, to Executive Development's proposal: "we needthe homes ,townhouses and apt to be completed in order to add dog walking".
+**Confirmed:** dog walking returns, after all the homes, townhomes and apartments are built. Nothing is built for it before that. **Why it
+stopped:** both dog jobs open at Levels 3 and 4, and phones ring only for the player's level and the five below; no Westbridge walk was ever
+made, though this roadmap listed dog walking for Level 11. **Proposed only, to bring back to Julie then:** a four-dog walk in Maplewood
+from Level 10 and a lake walk in Westbridge, at the newer jobs' rate, with the dogs collected at their owners' front doors.
+**The homes:** 12 of 33 are built (houses 1 to 3, townhomes 1 to 4, block A's 5 flats). 21 are left, all ready on disk: houses 4 to 9 (waiting for
+flowers that stop drawing far away; Gameplay, on its own branch until Level 13 is published), townhomes 5 to 14 (waiting for Julie's word on
+their planting and the two-player test) and block B's 5 flats.
+
+**A slim job bar on phones (Julie, 2026-12-25).** Verbatim: "we need to do something about the active assignment pop up. it blocks your
+view on the phone when doing your job, riding your bike its annoying". Asked "Should we replace the big assignment panel with the slim
+bar on phones?", with a drawing: "Yes, build it". On phones and tablets the full panel shows for about 3 seconds at a new job or step, then
+shrinks to one line: the place while riding; the step, the percent and a thin progress line while working; the tip's time on deliveries;
+"Next step" or "Finish job" on the bar at 85%. A tap opens the full panel (pay, step, tip, Quit), and it closes by itself. Computers stay
+as they are. Department 12 builds it, Gameplay reviews it (`HudController` is Gameplay's), QA checks it on a phone. It goes out with Level 13
+if it's ready before QA's last tests, otherwise in the next update.
+
+**Level 13's last times and prices (2026-12-25).** All by the approved framework: Junction's Office Windows $155 and 130 XP; Truck Stop
+Cleaning $190 and 150 XP with its extra cleaning; Level 13's Travel Center inside job $470 and 320 XP; its Junction inside job $375 and
+265 XP. Spa Windows stays at $220. Truck Court Cleanup stays at $250 until it's timed again: picked-up litter can come back there, which
+Gameplay is fixing.
+
+**Heads through ceilings, and the truck stop's extra cleaning (Julie, 2026-12-25).** Verbatim: "yes add the additional jobs to the
+truckstop job. the same thing happens in the house cleaning jobs in maplewood. your head gets stuck in the ceiling when you are
+trying to clean."
+- **Confirmed:** Truck Stop Cleaning gains the two mirrors, the coffee bar and the checkout counter, and stays at $190 and 150 XP
+  (one stall each had cut it to about 60 s).
+- **Found (measured, not yet reproduced in the houses):** a phone player jumps automatically at furniture, and the head passes
+  through any ceiling under about 13 studs. The two Maplewood living rooms are 10.
+- **Before Level 13's save:** one fix for all low rooms (Gameplay), then QA's test in Maplewood and Westbridge.
+- **Junction's Office Windows** is priced by its measured time, about 80 s with every window: $155 and 130 XP (was $65 and 70).
+
+**Forklift training comes at Level 14 (Julie, 2026-12-25).** Verbatim: "i think forklift training should come at level 14".
+- **Confirmed:** the forklift course opens at Level 14. It is the level's big new thing, in place of the old outline's career
+  guidance, which isn't decided.
+- **Already approved (2026-12-16):** the course at the T&L Academy in three stages, free and repeatable; the permanent Certified
+  Forklift Operator credential; only its holders drive a forklift.
+- **Built:** the Academy, its training warehouse and docks, the forklift classroom, and forklifts standing in the Commerce Park
+  warehouses. **Not built:** driving, lifting, the course and any forklift job.
+- **Being written:** the driving side (Transportation & Logistics) and the course, credential and first jobs (Gameplay, in Level 14's
+  plan). **Julie, the same day: "Level 14, right away"**,
+  to when the first forklift jobs open for players who pass. **For Julie:** the plan itself.
+
+**Level 14's plan is being drafted (2026-12-25).** Verbatim: "Yes, draft it", to "Should Gameplay draft Level 14's full job list for
+you while Level 13 is being tested?" A document only (docs/gameplay/LEVEL_14_PLAN.md), after Gameplay's Level 13 turn.
+- **Confirmed already:** the two Bike Lane Painting jobs, the back fences, the Paint Sprayer ($900, its picture first), 5 cars a
+  detail, work vehicles at 14 and 15, the newer customers' bunched work.
+- **Not approved, for Julie to choose:** career guidance and training at the Enterprise Center as the level's big new thing (an old
+  outline's idea), or another; the job list; the XP from 13 to 14.
+
+**Julie's 11 wall paintings go in (2026-12-25).** Verbatim, after seeing both framed sheets: "yes put all 11 in and retire the old
+skyline. make them available for level 11".
+- **Confirmed:** the 3 frames and 11 pictures may be uploaded; all 11 sell from Level 11; Julie's City Skyline takes the old one's place.
+- **As proposed to Julie:** $40 each; anyone who owns the old skyline gets the new one free; the two offices use some of them too.
+- **When:** after Level 13 is published, so neither holds up the other (queue step k).
+
+**Julie opens Level 13 (2026-12-25).** Verbatim: "yes open level 13 please", to the question "If QA's last tests pass, can we open
+Level 13 and save it for you to publish?"
+- **QA so far:** all 34 new jobs played to the reward. Everything passes but the truck stop's and Junction's jobs, held back for the
+  fixes Julie asked for (PRE_SAVE_PASS_NEXT section 20).
+- **Left:** those fixes, timed and priced; Shopping's basket for either bicycle; QA's last tests; the switch, only on a pass; the
+  save; Julie publishes.
+- **Executive Development's call, not Julie's decision:** the dealers' customers may call in about 8 of 10 long sessions at Level 13
+  (Level 12's target is 9 of 10). Julie was told and has not objected.
+
+**Julie played the live jobs (2026-12-25).** Verbatim: "yes to lowering the vacuum bays, i was playing and had some issues with
+some of the jobs. the truckstop garbage and sweeping. when ifirst styarted i havd the garbage picker but only saw a sweeping job
+but then realized i had to go in the bathrooms to clean. it was so tight getting in there to get thgarbage and then to clean the
+toilets i had to quit. i kept getting stuck in ceiling. the junction glass job is missing a window and should actually include all
+the windows around the left side too to increase the time and pay."
+- **Confirmed:** Vacuum Bays Wash goes to $190 and 150 XP. Junction's Office Windows gets every window, more time and more pay.
+- **Found:** the restrooms' stall doors swung inward and shut by themselves after 12 seconds, onto the player, and the stalls could
+  be climbed onto. **Julie then: "can we remove the doors on the stalls and the doors going into the bathrom should swing out" and
+  "lets make it just one stall each"**: each restroom has one wide open stall, no stall doors, and its own door swings out into the
+  store (ab70d73). The job has two toilets fewer, so it's timed and priced again. Junction's glass round the corner was left out because it
+  stands in the courier lane; it gets a closed area.
+- **Before Level 13 opens:** both fixes go in after QA's round, and QA tests those jobs again.
+
+**Julie approved the Road Bike and the paint roller (2026-12-25).** Verbatim: "yes approve the road bike and the paint roller."
+**Confirmed:** the Road Bike sells for $2,000 from Level 13 and both rollers are used as pictured, when Level 13 is switched on.
+**Left before Level 13 opens:** QA's sign-off (running), its fixes with the last small changes, Julie's yes to open it, then the
+save and her publish. **Julie's paintings:** all seven wall prints are made; framed pictures come to her before any upload.
+
+**The Road Bike and the paint roller are ready for Julie to see (T&L 0ffc7b4, Gameplay 83df668, 2026-12-25).** In Studio, not
+saved. The Road Bike rides at 29 with the basket and panniers, and deliveries work on it; a loaded player now has to deliver before
+switching bikes. Both parking painting jobs are timed (76 and 75 s with the standard roller: $155 and 130 XP stay). 38 parked cars
+stand on their wheels; the last five vehicles follow (e8b221a and T&L). Also fixed: a tool could be left floating behind the player.
+**For Julie's yes:** the bike's look, before it goes on sale at Level 13 for $2,000, and the roller's look. **Then:** QA tests
+Level 13.
+
+**The second office is built, and Harvest Foods' boxes carry its name (World, 4547f48, 2026-12-25).** In Studio, not saved: office B
+with its furniture (every room walked, both floors), Lakewalk Realty on office A's canopy and lobby board, the six box pictures
+and the two repaired prints. Office B shows its placeholder until Julie picks its business. Each view draws less with office B
+standing (the Loop 1216 to 464). **Found:** the repaired City Skyline print still looks rough up close, because its frame model is
+bent. **Proposed, for Julie:** a new skyline picture from OpenArt (prompt 7) in a clean, flat frame.
+
+**Julie approved both $800 kits (2026-12-25).** Verbatim: "Yes, both", to the Commercial Window Kit and the Commercial Car Wash
+Kit, with their names, the time they save and their shop pictures. **Confirmed:** on sale from Level 13 at $800 each, when Level 13
+is switched on; hidden until then.
+
+**The level-up card without jobs is on main, and both $800 kits are ready for Julie (Department 12, c2e1da4, 2026-12-25).**
+No card lists jobs. Level 11 shows its three tools and the running club, Level 13 the two kits; Level 12 has nothing to list, so
+it says "Well done!". Also fixed: the card lost lines when its list was short. 545 tests pass; not yet seen on a real phone, and
+not saved. **For Julie's yes before sale:** the Commercial Window Kit (90 s of window work becomes 61) and the Commercial Car
+Wash Kit (41 s becomes 24), $800 each from Level 13, with their shop pictures.
+
+**Julie: office B is a business the game uses (2026-12-25).** Verbatim: "we need a business that we could use within the game".
+**Confirmed:** office B's company has a use in play, not only a name. **Proposed, for Julie to pick:** a property care company
+(Fernway Property Care) that calls players for work at the homes and offices, up to the office cleaning gig at about Level 16 and
+the larger property contracts at 28; or an interior design studio (Fernhollow Interiors) for furniture and wall prints.
+
+**Julie: the first office's name (2026-12-25).** Verbatim: "i like lakewalk realty. thinking of something differnt for the
+other". And on showing the names on the street side as well: "just over the entrance is ok". **Confirmed:** office A is Lakewalk
+Realty; the names go over the entrances and on the lobby boards only, not on Commerce Way. **Still with Julie:** office B's name.
+
+**Julie: the two repaired prints, and pictures from OpenArt (2026-12-25).** Verbatim: "you should add the 2 pictures to home
+as well so they can be bought. also if you need pictures i can make them in openart you just tell me the look your going for
+and the prompt." **Confirmed:** the repaired City Skyline and Botanical prints go into the offices and the homes. The home shop
+already sells both ($40, Level 2), so the repair replaces the damaged pictures there. **Proposed:** six new wall prints for homes
+and offices, from the prompts in docs/gameplay/WALL_PRINT_PROMPTS.md; their price and level are Julie's to decide.
+
+**Julie: five answers (2026-12-25).** Verbatim: "yes, world can build the second office. we should definitely name them.
+yes upload the road bike. yes lower the floating cars, lets add the 2 smallest painting jobs to level 13 and the other 2
+to 14."
+- **Confirmed:** office B is built like office A, and both get real company names. The Road Bike's four model files are
+  uploaded (it stays hidden until she has seen pictures of the real model). Motor Row's parked cars come down 0.5 onto
+  their wheels: 38 of the 39, the one on Economy Motors' lift stays on its pads (builders: a699d60).
+- **Painting:** Accessible Parking Painting at Sawyer Lumber and the T&L Academy at Level 13 ($155 each, about), which
+  makes 67 jobs, and Fence Painting stops at 13. Bike Lane Painting on Commerce Way and Gateway Drive at Level 14.
+- **Still with Julie:** the offices' names, the library SUV's and sedan's clean fronts, the two repaired prints.
+
+**Julie: the level-up card lists no jobs (2026-12-25).** Verbatim: "on the level card we do not need to list the new
+jobs. i think the only thing that should go on the level card is stuff like new upgrades, vehicles, the clubs and if
+there is any new wallpapers/ icon packs, clothes or ringtones". **Confirmed:** jobs, bigger routes and bigger dog walks
+come off the card at every level; tools, vehicles, clubs and clothes stay, and a wallpaper, icon pack or ringtone shows if
+it opens at a level (none does today). This replaces the proposed one line per customer. **Executive Development's
+reading, told to Julie:** new apps, furniture, the Evening Social and Level 10's Maplewood Professional card stay too.
+Level 11's card goes from 59 lines to 4, and Level 12's lists nothing. Department 12 builds it.
+
+**Julie: Harvest Foods' box pictures (2026-12-25).** Asked "Can World upload Harvest Foods' six new box pictures to
+Roblox?": "Yes, upload them". The five cartons and the wrapped load still said KEYSTONE FOODS, the name before
+2026-12-19. The new ones say HARVEST FOODS with the wheat mark she chose; nothing else on them changes (World, a17e720).
+They go in at World's next Studio turn, after Department 12's.
+
+**Julie: the Road Bike's look (2026-12-25).** Shown three drawings, Julie, verbatim: "B, the club bike". **Confirmed:** the Road Bike is B, the club road bike (a new model, seven paints, wheels that turn), sold from Level 13 for $2,000. Its speed is 29, against the Cruiser's 26 (Julie, verbatim: "lets do the speed at 29"; 31 was proposed). **Still to come to Julie:** pictures of the real model, before it goes on sale.
+
+**Levels 11 and 12: version 127, published by Julie to Grind Line Test (2026-12-25, verbatim: "Published it").** Saved 2026-12-24. It holds everything in version 126 plus Level 12's eight new jobs, the six Level 11 pay cuts and the flower bed fix. Every script in Studio equals main 6e7c10b. QA's one round passed both levels (PRE_SAVE_PASS_NEXT, section 19); its one fault, a neighbouring car taking a box in Car-Trunk Orders, is fixed (6e7c10b) and checked by Gameplay. The Commercial Pressure Washer passed, so it is on sale for $1,200.
+
+| Level 12's new job | Customer | Pay | XP | Time |
+|---|---|---|---|---|
+| Plant Sweep and Windows | Mrs. Chen | $190 | 150 | 90 s |
+| Hall Sweep and Windows | Ms. Vasquez | $155 | 130 | 75 s |
+| Warehouse Sweep and Windows | Ms. Parker | $155 | 130 | 75 s |
+| Kitchen Sweep and Windows | Ms. Moretti | $155 | 130 | 75 s |
+| Yard Care: 1 Willow Crescent | Mrs. Chen | $190 | 150 | 90 s |
+| Yard Care: 2 Willow Crescent | Ms. Vasquez | $155 | 130 | 75 s |
+| Truck Stop Cleaning | Mr. Dawson | $190 | 150 | 90 s |
+| Car-Trunk Orders | Mr. Ortiz | $155 | 130 | 75 s |
+
+| Level 11 job with a pay cut | Pay | XP |
+|---|---|---|
+| Sawyer Lumber's leaves | $500 to $65 | 310 to 65 |
+| Produce Forecourt Wash | $405 to $125 | 255 to 100 |
+| Travel center's Forecourt Wash | $375 to $95 | 240 to 80 |
+| WB Produce's leaves | $315 to $65 | 205 to 65 |
+| Harvest Foods' leaves | $315 to $65 | 205 to 65 |
+| Town Hall's leaves | $155 to $30 | 115 to 45 |
+
+Left for later, none of it stops the publish: the job card covers the cash and level pills on an upright phone, and "Step outside to get your bike" covers the card's title (Department 12); one camera jump each on Block A's second-floor landing and house 1's half-landing (Residential and Gameplay); Townhome 1's bathroom basin is hard to reach for the largest body (Residential and Interior Design); a player can climb onto the ledge over Lakeside's windows (World). Not checked: a real phone, and two players at once.
+
+**Safety copy saved: version 126 (2026-12-24, 14:28). Not published.** It holds Level 11's finishing touches: the washer on sale for QA's test, the guide's dots, houses 2 and 3's flower beds, the lamps, Level 12's four ways in with Brightwater Linen's front doors, the west lots' lines, Mr. Ortiz's five customers' cars, the Auto Spa's corner (the last purple line gone, the sidewalk carried round the road's end) and the truck stop's paper holders. Every script in Studio equals main b8640dd. Gameplay's Level 12 turn is next, then one QA round.
+
+Mr. Ortiz's five cars add about 100 draw calls close by. Two busy views were already over the 600 guide and go from 881 to 969 (facing the cars from the Loop) and from 816 to 920 (Commerce Park's busiest); from above nothing changes. The finished library cars would add far less, once their bumpers are fixed and Julie approves them.
+
+**Level 12's jobs go on in this publish; nine answers (Julie, 2026-12-24).** Verbatim: "go ahead and switch the level 12 jobs on so they can go through with the latest publish ( since im already level 12)". They are still played, timed and priced in Studio first.
+
+| Question | Julie's answer (verbatim) | What it means |
+|---|---|---|
+| Six overpaid Level 11 jobs | "cut the pay" | Set by the framework from the measured times: Sawyer's leaves $65, Produce Forecourt Wash $125, travel center's Forecourt Wash $95, Produce's leaves $65, Harvest's leaves $65, Town Hall's leaves $30. In this publish |
+| Dry Goods Run's full tip | "keep as is everyone should have a bike byt then" | Nothing changes |
+| Level 13's job list | "yes" | 65 jobs, docs/gameplay/LEVEL_13_PLAN.md |
+| Westbridge's share of calls at 13 | "yes 85%" | 85% |
+| Fence Painting at 13 | "is there any painting we could add to level 12 or 13? paint the green bike lane on the roads? paint the handicap parking spaces (just a thought)" | Open. Gameplay proposes painting jobs for Level 13 first |
+| XP saved up at Level 12 | "i dont think anything should happen with the extra xp im hoping they do not fall into that perdicament" | Read as no special rule: nobody's XP is changed or set aside |
+| Length and reward of a row | "rowing should differ just like the runs anywhere from 1 to 2 min and The first two rows each hour give Fitness XP and XP, and every row gives rowing points" | Several courses |
+| Rowing points for Cedarbrook | "200 which is 20 rows" | 200 |
+| The boat | "A until you hit 10 rows then B" | The varnished lake boat for the first 10 finished rows, then the painted club boat |
+
+The guide's dots passed Transportation & Logistics' check in Studio (main 2a9341e). Levels 11 and 12 now get one QA round, after Gameplay's turn.
+
 **Brightwater Linen's hall is reached from the front doors (Julie, 2026-12-24).** Verbatim: "front doors. remove what you need to make it work". For Level 12's hall sweeping: one of the three waiting chairs and a section of the shelving behind the counter, with its linen, come out and are stored in ServerStorage (World, e32dc5b). In Studio with World's turn, walk-checked there. The van door, which removes nothing, was the other choice.
 
 **The Commercial Pressure Washer's picture is approved (Julie, 2026-12-24).** Verbatim: "Yes, approve it". $1,200 of game cash at Level 11. Its Inventory and Shopping pages passed on both phone sizes (main 35b5814). Left before it goes on sale: Gameplay puts it on sale in Config/Items, and QA passes it at Level 11's sign-off, as a player buying it. If QA doesn't pass it, it is hidden again before the save. It goes out in the one publish with Levels 11 and 12.

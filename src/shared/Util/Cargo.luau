@@ -12,6 +12,11 @@ local Cargo = {}
 -- What's fitted to one vehicle: slot -> accessory item id (saved, Inventory.VehicleFit).
 export type Fit = { [string]: string }
 
+-- (2026-12-25) Where an accessory goes on this vehicle, in studs from the vehicle body's pivot.
+function Cargo.offset(accessory: CargoConfig.Accessory, vehicleId: string): { number }
+	return accessory.offsets and accessory.offsets[vehicleId] or accessory.offset
+end
+
 -- Cargo units a vehicle carries with this fit (accessories that don't fit it are ignored).
 function Cargo.capacity(vehicleId: string, fit: Fit?): number
 	local units = CargoConfig.BUILT_IN[vehicleId] or 0
