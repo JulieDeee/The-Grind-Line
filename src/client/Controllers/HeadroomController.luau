@@ -110,13 +110,13 @@ local function stand(
 		local room = if ceiling then ceiling - floor else nil
 		local on = if grounded then math.max(floor, feet) else floor
 		if ceiling == nil or ceiling - on >= stance + upper then
-			fitted, extra, held = on, 0, true
+			fitted, extra, held = floor, 0, true
 			if grounded then
 				place = at
 			end
 		elseif fitted == nil then
-			fitted = on
-		elseif on > fitted + UP then
+			fitted = floor
+		elseif on > fitted + UP or ceiling - fitted >= stance + upper then
 			held, stuck = true, top > ceiling + 0.05
 			want = Headroom.hip(stance, upper, room)
 			local past = top - (ceiling - Headroom.GAP)
