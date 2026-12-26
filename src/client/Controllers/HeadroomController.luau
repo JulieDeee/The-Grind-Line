@@ -103,21 +103,25 @@ local function stand(
 	local feet = at.Y - hips - humanoid.HipHeight
 	local floor = if down then down.Position.Y elseif grounded then feet else nil
 	local want, held, stuck = stance, false, false
-	if normal == 0 or humanoid.Sit or floor == nil then
-		extra = 0 -- on a bike or at the wheel, sitting, or high in the air: as the server has it
+	local above = ceiling ~= nil and top > ceiling + 0.05
+	if normal == 0 or humanoid.Sit then
+		extra = 0 -- on a bike or at the wheel, or sitting: as the server has it
+	elseif floor == nil then
+		-- high in the air; or wedged up on a window's trim, say, with nothing under the feet
+		extra, held, stuck = 0, above, above
 	else
 		local upper = upperOf(character, root, head)
 		local room = if ceiling then ceiling - floor else nil
 		local on = if grounded then math.max(floor, feet) else floor
 		if ceiling == nil or ceiling - on >= stance + upper then
-			fitted, extra, held = floor, 0, true
-			if grounded then
+			fitted, extra, held, stuck = floor, 0, true, above
+			if grounded and not above then
 				place = at
 			end
 		elseif fitted == nil then
 			fitted = floor
 		elseif on > fitted + UP or ceiling - fitted >= stance + upper then
-			held, stuck = true, top > ceiling + 0.05
+			held, stuck = true, above
 			want = Headroom.hip(stance, upper, room)
 			local past = top - (ceiling - Headroom.GAP)
 			if top > ceiling then
@@ -134,7 +138,7 @@ local function stand(
 		humanoid.HipHeight = want
 		low = if want == stance then nil else humanoid.HipHeight
 	end
-	-- (come to rest on a desk's monitor, say, where nobody fits however low they stand)
+	-- (come to rest on a desk's monitor, say, where nobody fits however low they stand; or wedged)
 	through = if stuck then through + dt else 0
 	if through > STUCK and place then
 		local back = Vector3.new(place.X - at.X, 0, place.Z - at.Z)
