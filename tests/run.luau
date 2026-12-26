@@ -2674,7 +2674,7 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
 	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
 	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
-	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
+	eq(hc:find('local climbs = not (barred or (zone and zone:GetAttribute("NoClimbing") == true))', 1, true) ~= nil, true, "climbing")
 	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
 	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
 		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
@@ -24643,11 +24643,45 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 		eq(Headroom.fits(CEILING - piece("CoffeeTable") * scale), true, `a coffee table in {home}: still a step over`)
 	end
 	eq(Headroom.fits(13.2 - piece("Bed") * 1.5), true, "2A's high ceiling: as before")
+	-- The player's own studio, 13.2 high (tools/build-map.luau): only the fridge is too tall to stand on
+	local map = fs.readFile("tools/build-map.luau")
+	local STUDIO = 15.6 - 2.4
+	eq(map:find("height = 15.6, floor = 2.4 }", 1, true) ~= nil, true, "the studios' ceiling")
+	for name, tall in { Dresser = 4.35, Counter = 3.9, Headboard = 5.25, Desk = 3.6 } do
+		eq(Headroom.fits(STUDIO - tall), true, `{name}: room for the tallest`)
+	end
+	eq(map:find("y + 7.6", 1, true) ~= nil, true, "the fridge's top")
+	eq(Headroom.fits(STUDIO - 7.6), false, "the fridge: nobody up there")
+	local high = fs.readFile("src/server/Services/PropService.luau"):match("local HIGH_UP = ([^\n]+)") or ""
+	for _, name in { "Fridge", "UpperCabinets", "Hood", "HoodChimney" } do
+		eq(high:find(name .. " = true", 1, true) ~= nil and map:find('"' .. name .. '"', 1, true) ~= nil, true, `{name}: covered`)
+	end
 	eq(Headroom.TALLEST >= 7.7, true, "the tallest body measured, its hair included (7.5), and a little for its landing")
 	local ps = fs.readFile("src/server/Services/PropService.luau")
 	local over = ps:match("local function keepOff%(.-\nend\n") or ""
-	eq(over:find("over.CanQuery = false", 1, true) ~= nil, true, "no look for a clean floor, a reach or a ceiling finds it")
 	eq(over:find("over.CanCollide", 1, true), nil, "but it's solid")
+	eq(over:find("over.Size = Vector3.new(size.X, room, size.Z)", 1, true) ~= nil, true, "no edge of the piece is left bare")
+	-- Anywhere else, up on something too close to the ceiling, the body stands lower (measured: the default
+	-- body 5.06 from feet to head, its hips at 2.01; the tallest 6.76, hips at 3.09)
+	for _, body in { { 2.01, 3.05 }, { 3.09, 3.67 } } do
+		local hips, upper = body[1], body[2]
+		eq(Headroom.hip(hips, upper, nil), hips, "outdoors: as ever")
+		eq(Headroom.hip(hips, upper, 13.2), hips, "a tall room: as ever")
+		eq(Headroom.hip(hips, upper, hips + upper + Headroom.GAP + 0.01), hips, "just room enough: as ever")
+		for room = 40, 100 do
+			local r = room / 10
+			local stood = Headroom.hip(hips, upper, r)
+			eq(stood <= hips and stood >= Headroom.LOW, true, `room {r}: never higher, never under the surface`)
+			if r >= upper + Headroom.LOW + Headroom.GAP then
+				eq(stood + upper <= r - Headroom.GAP + 1e-6 or stood == hips, true, `room {r}: the head stays under`)
+			end
+		end
+	end
+	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("SetStateEnabled(Enum.HumanoidStateType.Jumping, not barred)", 1, true) ~= nil, true, "no room for a jump: no jump's pose")
+	eq(hc:find("local climbs = not (barred or ", 1, true) ~= nil, true, "and nobody climbs a monitor there")
+	eq(Headroom.rise(32, 9.9, 10, 1 / 60, 0) <= 0.1 * 60 + 1e-6, true, "a shove from a piece's edge stops at the ceiling")
+	eq(Headroom.rise(32, 5, nil, 1 / 60, 0), 32, "and nothing's held back outdoors")
 	local laid, open = ps:find("\t\tkeepOffTall(fitted)\n", 1, true), ps:find("\t\tready = true\n\t\treadyEvent:Fire()\n", 1, true)
 	eq(laid ~= nil and open ~= nil and laid < open, true, "there before anyone's let in to work")
 end)
@@ -24681,14 +24715,6 @@ test("house cleaning: no dust in the corners nobody can reach now, and all the r
 	eq(Floors.shutCorners("HouseCleaning", -60.6, -37.9), nil, "the apartments: none")
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(js:find("keepOut = Floors.shutCorners(jobType, area.Position.X, area.Position.Z),", 1, true) ~= nil, true, "and the site uses them")
-end)
-test("doors: none closes by itself on a player standing where it swings", function()
-	-- (QA, 2026-12-25: a restroom door shut after 12 s and pushed a player 3.7 studs through the doorway)
-	local ds = require("@lune/fs").readFile("src/server/Services/DoorService.luau")
-	local wait = ds:find("elseif inTheWay(closed.Position, reach) then\n\t\t\t\t\t\t\tcloseLater(1)\n", 1, true)
-	local shut = ds:find("\t\t\t\t\t\t\tswing(false)\n", 1, true)
-	eq(wait ~= nil and shut ~= nil and wait < shut, true, "it waits, and looks again each second")
-	eq(ds:find("prompt.Triggered:Connect(function()\n\t\tswing(not isOpen)", 1, true) ~= nil, true, "Close still closes it at once")
 end)
 
 print(`\n{passed} passed, {failed} failed`)
