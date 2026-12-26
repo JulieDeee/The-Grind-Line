@@ -145,9 +145,15 @@ function WB.bench(parent, at, facing)
 	return Scene.place(parent, "Bench", CFrame.lookAt(at, V(facing.X, at.Y, facing.Z)))
 end
 
-function WB.tree(parent, kind, x, z, scale, seed, y)
+-- (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller and keep the ones in
+-- the woods as they are") Westbridge's trees stand by streets, homes and buildings, so each is a
+-- street tree, a quarter smaller than its kind and scale make it and not under 12 studs
+-- (Scene.streetTreeHeight), unless `asGiven`: its scale is then used as it is. That's for the trees
+-- that keep their size (the Commons' own trees round the lake and lawn, the creek's far bank) and for
+-- a caller whose scales are already the smaller ones (Residential's homes, 4b5d08d).
+function WB.tree(parent, kind, x, z, scale, seed, y, asGiven)
 	local r = Random.new(seed or math.floor(x * 7 + z * 13))
-	return Scene.place(parent, kind, CFrame.new(x, y or 0, z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), scale)
+	return Scene.place(parent, kind, CFrame.new(x, y or 0, z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), scale, not asGiven)
 end
 
 -- A planted bed like the park's: overlapping mulch discs packed with flowers, low at the edge,

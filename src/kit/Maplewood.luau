@@ -101,7 +101,8 @@ local function plant(parent: Instance, lotId: string, at: (number, number) -> CF
 			kind,
 			at(spot[1] + rng:NextNumber(-1, 1), spot[2] + rng:NextNumber(-1.5, 1.5))
 				* CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0),
-			rng:NextNumber(range[1], range[2])
+			rng:NextNumber(range[1], range[2]),
+			true -- a yard tree: a quarter smaller (Julie, 2026-12-26; Scene.streetTreeHeight)
 		)
 	end
 end

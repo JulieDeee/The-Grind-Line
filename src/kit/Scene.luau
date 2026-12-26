@@ -106,8 +106,23 @@ local function asset(name: string): Model?
 	return nil
 end
 
+-- (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller and keep the ones in
+-- the woods as they are") A tree placed with `street` (by a street, a home, a building, a car park
+-- or a planter) stands a quarter smaller than its kind and scale make it, but never under
+-- STREET_TREE_MIN; one already under that stays as it is. The woods, the parks' inner trees, the
+-- creek's far bank and the willows are placed without it.
+Scene.STREET_TREE = 0.75
+Scene.STREET_TREE_MIN = 12
+function Scene.streetTreeHeight(height: number): number
+	if height < Scene.STREET_TREE_MIN then
+		return height
+	end
+	return math.max(height * Scene.STREET_TREE, Scene.STREET_TREE_MIN)
+end
+
 -- Places a copy of an asset with its bounding box's bottom center at `cf`, scaled to its height.
-function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: number?): Model?
+-- `street`: a tree by a street, a home or a building (Scene.streetTreeHeight).
+function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: number?, street: boolean?): Model?
 	local source = asset(name)
 	if not source then
 		return nil
@@ -116,16 +131,27 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 	local m = source:Clone()
 	if info.collide == "own" then
 		m:ScaleTo(m:GetScale() * (heightScale or 1))
+		if street then
+			local _, own = m:GetBoundingBox()
+			m:ScaleTo(m:GetScale() * Scene.streetTreeHeight(own.Y) / own.Y)
+		end
 		m:PivotTo(cf * CFrame.Angles(0, info.turn or 0, 0))
 		m.Parent = parent
 		return m
 	end
 	local _, size = m:GetBoundingBox()
+	-- the trunk collider's width follows the tree's scale (and a street tree's smaller height)
+	local trunkScale = heightScale or 1
 	if info.height > 0 then
 		-- Some trees have a size cap (the dogwood comes only small or medium).
 		local height = info.height * (heightScale or 1)
 		if info.maxHeight then
 			height = math.min(height, info.maxHeight)
+		end
+		if street then
+			local smaller = Scene.streetTreeHeight(height)
+			trunkScale *= smaller / height
+			height = smaller
 		end
 		m:ScaleTo(m:GetScale() * height / size.Y)
 	end
@@ -146,7 +172,7 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 		local trunk = Build.part(
 			m,
 			"TrunkCollider",
-			Vector3.new(8, 2.4 * (heightScale or 1), 2.4 * (heightScale or 1)),
+			Vector3.new(8, 2.4 * trunkScale, 2.4 * trunkScale),
 			cf * CFrame.new(0, 4, 0) * CFrame.Angles(0, 0, math.rad(90)),
 			{
 				shape = Enum.PartType.Cylinder,
