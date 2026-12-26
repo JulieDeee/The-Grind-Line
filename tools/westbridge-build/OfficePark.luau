@@ -904,6 +904,12 @@ local function computer(parent, o, u, v, y, tu, tv)
 	return H.prop(parent, "DeskComputer", at(o, u, v, y), V(t.Z, 0, -t.X), nil, "tiny")
 end
 
+-- (2026-12-26) Julie's framed paintings (Interior Design's hand-over, wall-frame-2026-12-25): one frame
+-- model for each shape, shared by every painting of that shape. 0 until uploaded; the three .glb wait
+-- for Julie to approve their folder.
+local FRAME_WIDE, FRAME_TALL, FRAME_SQUARE = 0, 0, 0
+local WIDE, TALL, SQUARE = V(4.5, 2.73, 0.3), V(3.04, 3.7, 0.3), V(4, 4, 0.18)
+
 -- The home catalog's Urban Living pieces (Props.luau's furniture entries: mesh, texture, size), made
 -- here as ordinary map pieces from the cached meshes; fronts face -Z as generated.
 local URBAN = {
@@ -918,6 +924,18 @@ local URBAN = {
 	-- (2026-12-25, for the bare walls) two more of the home catalog's framed prints
 	ModernComfortAbstractPrint = { 90093142369203, 89507527348926, V(4, 4, 0.18) },
 	NaturalRetreatBotanicalPrint = { 110725058576311, 95165516674222, V(3.04, 3.7, 0.3) },
+	-- (2026-12-26) Julie's paintings that hang in the offices (Props ids; the picture id 0 until
+	-- uploaded). City Skyline at Dusk is UrbanLivingSkylinePrint above: in the swap turn its two ids
+	-- become FRAME_WIDE and its new picture's, and its old model and pictures retire
+	NaturalRetreatLakeSunrisePrint = { FRAME_WIDE, 0, WIDE },
+	UrbanLivingMapleStreetPrint = { FRAME_WIDE, 0, WIDE },
+	UrbanLivingCreamBicyclePrint = { FRAME_TALL, 0, TALL },
+	NaturalRetreatWildflowersPrint = { FRAME_TALL, 0, TALL },
+	NaturalRetreatRowboatPrint = { FRAME_TALL, 0, TALL },
+	ModernComfortOliveBranchPrint = { FRAME_TALL, 0, TALL },
+	ModernComfortNavyGoldPrint = { FRAME_SQUARE, 0, SQUARE },
+	NaturalRetreatMistyMountainsPrint = { FRAME_SQUARE, 0, SQUARE },
+	UrbanLivingMorningCoffeePrint = { FRAME_SQUARE, 0, SQUARE },
 	-- (2026-12-25) the document box players carry for Town Hall (Props.luau's DocumentBox): the
 	-- copy room's archive boxes
 	DocumentBox = { 76996206326493, 95687281601923, V(1.25, 0.8387, 0.857) },
@@ -961,25 +979,32 @@ end
 -- the two offices may differ. A print stands half its own depth (and 0.01) off its wall, so a thinner
 -- or deeper frame goes in without moving anything else. Where a print of another shape goes in, give
 -- it the bottom that keeps the old one's middle (the middle is the bottom plus half the height).
+-- (2026-12-26) Interior Design's swaps, approved (hand-over section 3): no painting twice in an office,
+-- the two offices different in five places. `now` is the print hanging there before the swap: it
+-- stays until the new painting's frame and picture are uploaded (their ids not 0), so a rebuild before
+-- then hangs what's there today. Julie's eight office-only pictures replace four lines in each office
+-- once Interior Design's table names their places.
 local WALL_ART = {
 	A = {
 		corridor = { "UrbanLivingSkylinePrint", 4.4 }, -- the ground corridor, between the restroom doors
 		breakRoom = { "NaturalRetreatBotanicalPrint", 4.6 }, -- the break room, over the plant
-		office1 = { "UrbanLivingSkylinePrint", 5.4 }, -- each upstairs office, over its armchair
-		office2 = { "UrbanLivingSkylinePrint", 5.4 },
-		office3 = { "UrbanLivingSkylinePrint", 5.4 },
-		office4 = { "UrbanLivingSkylinePrint", 5.4 },
+		-- each upstairs office, over its armchair (a tall bottom at 4.9, a square at 4.8: the wide's middle)
+		office1 = { "NaturalRetreatLakeSunrisePrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		office2 = { "UrbanLivingMapleStreetPrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		office3 = { "NaturalRetreatRowboatPrint", 4.9, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		office4 = { "NaturalRetreatMistyMountainsPrint", 4.8, now = { "UrbanLivingSkylinePrint", 5.4 } },
 		meetingRoom = { "ModernComfortAbstractPrint", 3.6 }, -- the meeting room, over the table's middle
-		upperCorridor = { "NaturalRetreatBotanicalPrint", 3.9 }, -- the upstairs corridor, offices 2 to 3
+		-- the upstairs corridor, offices 2 to 3
+		upperCorridor = { "UrbanLivingCreamBicyclePrint", 3.9, now = { "NaturalRetreatBotanicalPrint", 3.9 } },
 	},
 	B = {
 		corridor = { "UrbanLivingSkylinePrint", 4.4 },
-		breakRoom = { "NaturalRetreatBotanicalPrint", 4.6 },
-		office1 = { "UrbanLivingSkylinePrint", 5.4 },
-		office2 = { "UrbanLivingSkylinePrint", 5.4 },
-		office3 = { "UrbanLivingSkylinePrint", 5.4 },
-		office4 = { "UrbanLivingSkylinePrint", 5.4 },
-		meetingRoom = { "ModernComfortAbstractPrint", 3.6 },
+		breakRoom = { "NaturalRetreatWildflowersPrint", 4.6, now = { "NaturalRetreatBotanicalPrint", 4.6 } },
+		office1 = { "NaturalRetreatLakeSunrisePrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		office2 = { "UrbanLivingMapleStreetPrint", 5.4, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		office3 = { "ModernComfortOliveBranchPrint", 4.9, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		office4 = { "UrbanLivingMorningCoffeePrint", 4.8, now = { "UrbanLivingSkylinePrint", 5.4 } },
+		meetingRoom = { "ModernComfortNavyGoldPrint", 3.6, now = { "ModernComfortAbstractPrint", 3.6 } },
 		upperCorridor = { "NaturalRetreatBotanicalPrint", 3.9 },
 	},
 }
@@ -987,6 +1012,10 @@ local WALL_ART = {
 local function hangArt(parent, o, place, u, wall, fv, y)
 	local art = WALL_ART[o.name][place]
 	assert(art and URBAN[art[1]], "[OfficePark] no print for " .. o.name .. " " .. place)
+	if art.now and (URBAN[art[1]][1] == 0 or URBAN[art[1]][2] == 0) then
+		art = art.now -- the new painting isn't uploaded yet
+		assert(URBAN[art[1]], "[OfficePark] no print for " .. o.name .. " " .. place)
+	end
 	local depth = URBAN[art[1]][3].Z
 	return urban(parent, art[1], o, u, wall + fv * (depth / 2 + 0.01), y + art[2], 0, fv)
 end
