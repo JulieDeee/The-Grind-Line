@@ -614,6 +614,11 @@ calls are 55 to 97 throughout, against 600):
   courtyard birch: 30,600 in its leaves.
 - The approved lighter boxwood, once it's imported, takes about 93,000 off at most. Not enough alone.
 - Pictures 83 (all) and 84 (none past 80), from the west end. The walk and Julie's pictures wait for the decision.
+- **Proposed, for Julie to decide (Executive Development is asking):** all the townhomes' plants fade out from 50 studs,
+  none drawn from 80, whole again as you walk closer, on each player's own screen (Gameplay's `Util/FarFlowers`).
+  Worked out from each plant's place, checked against the eight readings above: about 735,000 from the west end and
+  590,000 from the Linden Court end. Fading from 60 to 90: about 770,000 and 615,000. The window boxes can't be kept
+  whole: without a single garden plant the west end would still read about 840,000.
 
 **The trees are a quarter smaller (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller").**
 World's rule in `WB.tree` does it: a quarter smaller than the scale given, never under 12 studs, the trunk's
