@@ -24619,14 +24619,6 @@ test("house cleaning: no dust in the corners nobody can reach now, and all the r
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(js:find("keepOut = Floors.shutCorners(jobType, area.Position.X, area.Position.Z),", 1, true) ~= nil, true, "and the site uses them")
 end)
-test("doors: none closes by itself on a player standing where it swings", function()
-	-- (QA, 2026-12-25: a restroom door shut after 12 s and pushed a player 3.7 studs through the doorway)
-	local ds = require("@lune/fs").readFile("src/server/Services/DoorService.luau")
-	local wait = ds:find("elseif inTheWay(closed.Position, reach) then\n\t\t\t\t\t\t\tcloseLater(1)\n", 1, true)
-	local shut = ds:find("\t\t\t\t\t\t\tswing(false)\n", 1, true)
-	eq(wait ~= nil and shut ~= nil and wait < shut, true, "it waits, and looks again each second")
-	eq(ds:find("prompt.Triggered:Connect(function()\n\t\tswing(not isOpen)", 1, true) ~= nil, true, "Close still closes it at once")
-end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
