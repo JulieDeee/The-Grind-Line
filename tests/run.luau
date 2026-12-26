@@ -1879,6 +1879,8 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		eq(stand:find("face.Position.Y - ground < Windows.MIN_MIDDLE", 1, true) ~= nil, true, "never too high")
 		eq(5.6 - 4.19 < Windows.MIN_MIDDLE and 5.6 - 5.78 < Windows.MIN_MIDDLE, true, "the two panes' old spots: out")
 		eq(5.6 - 0.8 >= Windows.MIN_MIDDLE and 5.4 - 0.8 >= Windows.MIN_MIDDLE, true, "the pavers: in")
+		-- (2026-12-26) and a leaf pile is on ground that's solid, never up in a tree's low leaves
+		eq(js:find("groundAt(pile[1], pile[2], true)", 1, true) ~= nil, true, "leaf piles on the ground")
 	end
 	eq(#Windows.sides(2.5) == 3 and #Windows.sides(5, 2.4) == 3 and #Windows.sides(2.5, 2.4) == 5, true, "the sides")
 	-- (2026-12-24) Town Hall's east pane is stood at only in the boxwood bed: left out, wherever in

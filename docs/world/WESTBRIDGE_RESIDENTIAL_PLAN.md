@@ -596,8 +596,30 @@ Executive Development:
 - **The way to each front door,** for the dog walks: 5.2 clear at its narrowest at the townhomes (between the stoop's
   rails) and 6.2 at the houses.
 
-**Still to come with block B:** the courtyard between the blocks keeps its plain lawn. Picture 30 shows five
-trees on it; block A's grounds have two, and the other three aren't in any builder yet.
+**Townhomes 5 to 14 built in Studio on 2026-12-26, not saved: the courtyard is over the 800,000.** The full rows
+stand (14 homes, addresses 1 to 14, no JobType). Looking down the courtyard, read in a Play (triangles; draw
+calls are 55 to 97 throughout, against 600):
+
+| Plants shown | From the west end | From the Linden Court end |
+|---|---|---|
+| All, as approved | 1,062,298 | 934,544 |
+| None past 120 studs | 909,231 | 774,736 |
+| None past 100 | 831,303 | 694,085 |
+| None past 80 | 763,019 | 617,447 |
+| None at all | 512,040 | 361,564 |
+
+- The earlier estimate, 530,000 to 690,000, was for the north row alone.
+- The rows straight on read about 280,000, and Market Street about 268,000.
+- One plant: alyssum 3,998, salvia 4,000, boxwood 2,996, the lighter phlox, catmint and grass about 1,480. One
+  courtyard birch: 30,600 in its leaves.
+- The approved lighter boxwood, once it's imported, takes about 93,000 off at most. Not enough alone.
+- Pictures 83 (all) and 84 (none past 80), from the west end. The walk and Julie's pictures wait for the decision.
+
+**The trees are a quarter smaller (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller").**
+World's rule in `WB.tree` does it: a quarter smaller than the scale given, never under 12 studs, the trunk's
+collider unchanged. The homes' builder keeps its first scales, so it's only to be run for houses 4 to 9 and block B once
+World's `WB` and `Scene` are in the kit. With that rule the dry runs show 12.0 to 21.0 studs. World resizes the ones
+already standing (houses 1 to 3, block A). Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
 
 ## 5. The budget (measured at each checkpoint)
 

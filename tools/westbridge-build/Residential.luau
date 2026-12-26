@@ -924,6 +924,8 @@ SH.LIGHTS = {
 -- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
 -- kept 1.5 inside the fence)
 SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 13, 8.5 } }
+-- (WB.tree itself plants a street tree a quarter smaller than its scale here, never under 12 studs: Julie,
+-- 2026-12-26, "make the trees near the streets, homes, building smaller"; the trunk's collider keeps its size)
 SH.TREE_SCALE = { front = { Maple = 0.9 }, back = { Dogwood = 0.6 } } -- (else 1.0 in front, 0.85 behind)
 
 local function shHome(n)
@@ -2161,7 +2163,8 @@ local function apGrounds(parent, hb)
 		{ "ParkGrassLow", 58.6, -2.4, 1.0 },
 	} do table.insert(grassE, p) end
 	border(g, hb, { { 51.5, -15.6, 2.0 }, { 51.5, -11.0, 2.1 }, { 54.8, -8.0, 1.8 }, { 57.6, -4.0, 1.8 }, { 64, -3.0, 2.3 }, { 74, -3.0, 2.5 }, { 83.6, -3.2, 2.2 } }, grassE, 705, 0.25)
-	-- two of the courtyard's trees (picture 30) and two lamps on the walks (no shadows)
+	-- two of the courtyard's five trees (picture 30; the others come with block B) and two lamps on the
+	-- walks (no shadows)
 	WB.tree(g, "StoreMaple", hb.X(8), hb.Z(-25), 1.0, 711, 0.25)
 	WB.tree(g, "StoreOak", hb.X(72), hb.Z(-20), 0.9, 712, 0.25)
 	WB.lamp(g, V(hb.X(34.5), 0.32, hb.Z(-23)))
@@ -2284,6 +2287,11 @@ local function apGroundsB(parent, hb)
 	end
 	for i = 0, 10 do
 		Scene.place(g, "Boxwood", CFrame.new(hb.P(4 + i * 7.7, 0.2, AP.D + 1)) * CFrame.Angles(0, i * 1.3, 0), 0.9)
+	end
+	-- the courtyard's other three trees, where picture 30 has them: slender birches by Linden Court and the
+	-- middle, an oak towards this block; every crown clear of the walks and the walls
+	for i, t in { { "StoreBirch", -378, -935, 1.0 }, { "StoreBirch", -360, -952, 1.0 }, { "StoreOak", -322, -930, 0.9 } } do
+		WB.tree(g, t[1], t[2], t[3], t[4], 720 + i, 0.25)
 	end
 	apParking(g)
 	return g
