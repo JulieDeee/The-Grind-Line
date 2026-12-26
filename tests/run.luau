@@ -2664,7 +2664,7 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
 	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
 	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
-	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
+	eq(hc:find('local climbs = not (barred or (zone and zone:GetAttribute("NoClimbing") == true))', 1, true) ~= nil, true, "climbing")
 	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
 	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
 		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
