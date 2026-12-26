@@ -1928,3 +1928,118 @@ From the yard, the pines along the west wall just reach the top of the wall, a f
 - no QA or GP_ objects;
 - the simulated device back to default;
 - the quality settings as at the start (EditQualityLevel Level01, QualityLevel Level21, saved QualityLevel10, GraphicsMode Automatic).
+
+## 27. QA's Play for Executive Development's wider check: the shop paintings and the smaller trees (2026-12-26)
+
+**The setup:** one Play on Studio's simulated iPhone 17 Pro, held sideways. Studio was on local main 520e5ca, not saved (221 scripts, digest 2073622723, the same as disk), with `Levels.LEVEL_13` on. I used the tallest body the game allows (body height 1.05, body type 1, proportion 0): hip 3.09, head top 6.76 above the feet. The save started at Level 10 with $500 and owned the old skyline (`UrbanLivingSkylinePrint`). Purchases used the Play's own cash and nothing was saved.
+
+**Result:** the paintings, the job bar's step names, Level 12's card and both jobs pass. The trees pass on four of the six streets. On the boulevard the smaller maples hang into the sidewalk at chest and head height (27.6).
+
+### 27.1 Level 11, $40 each: PASS
+
+The Level 11 card (after ClearUnlocks at Level 10, then XP) had the FOR YOUR HOME row: 🖼️ "11 wall paintings", "$40 each · You can afford it", "Framed, for any wall in your home." and an Open button. The Wall art tab lists 13 products (Home & Furnishings has Furniture and Wall art tabs). Every new painting is $40, marked ✓ Level 11.
+
+### 27.2 One of each shape bought, hung and photographed: PASS
+
+- **Bought:** Wildflowers in a Jar (tall), Lemons in a Bowl (square) and Maple Street in Autumn (wide). Cash went $500 → $380.
+- **Hung:**
+  - Wildflowers on the front wall, at −79, 8.9, −27.2.
+  - Lemons over the bed, at −92, 9.9, −60.9.
+  - Maple Street on the front wall, from the Home app's "Place here", in place of the skyline.
+- **Seen:** each was photographed from the room, facing the room, upright, and compared with its source in ED's `wall-frame-2026-12-25/upload`:
+  - the jar's flowers point up;
+  - the bowl of lemons sits on its cloth;
+  - Maple Street has its lamp posts and houses on the right.
+
+### 27.3 One preview of each shape: PASS
+
+From the Front wall's list in the Home app, each preview was photographed on the front wall, upright and the right way round, in a gold "preview" outline:
+- Lake at Sunrise (wide);
+- Rowboat at the Dock (tall): the dock on the right, as in the source;
+- Navy and Gold Shapes (square): the navy circle at top left, as in the source.
+
+Each time, Maple Street came back about 60 seconds after the tap (`PREVIEW_SECONDS` 60). One thing noticed: during a preview, the green phone button doesn't open the phone, so a second preview waits for the first to end.
+
+### 27.4 City Skyline at Dusk, and the old skyline's owner: PASS
+
+The save that owned `UrbanLivingSkylinePrint` listed it as "City Skyline at Dusk". Placed on the front wall, it showed the new painting, the purple-blue skyline over water in its black frame, upright and matching the source.
+
+### 27.5 Both walls full: PASS
+
+With Maple Street and Lemons hung, Morning Coffee was bought in Shopping (Confirm purchase: price $40, balance $380, after $340). The card read "Purchase complete" and:
+
+> "Morning Coffee is yours for good. Your walls are full, so swap it in from the Home app."
+
+It also said "Your Wallet shows the payment.", with the buttons Open Home and Done. The Home app also lists a third place, "Desk · Empty", which isn't a wall.
+
+### 27.6 The smaller trees, walked with the tallest body
+
+**How:**
+- **The walks:** every tree with a trunk within 7 studs of a walk (81 trees). For each, the character walked 24 studs along the walk past the trunk (`Humanoid:MoveTo`), while I logged whether it got through, the camera's distance from the head, and the biggest sudden pull-in.
+- **The trunks:** rays down around each of the 310 trunk colliders, to find which stand on a walk.
+- **Floating:** each tree's lowest point against the ground beneath it.
+- **The leaves:** the street trees on the six streets were photographed at head height beside the body. Each tree is a single mesh, trunk and leaves together, so bounds can't tell the leaves apart.
+
+**What was seen:**
+- **Nothing floats:** PASS. The only two models not touching ground are the dogwoods at 9 and 7 Birch Ct, 0.36 and 0.41 above the grass beneath. Their trunks stand on the sidewalk, whose top is at 0.8.
+- **No trunk blocks a walk on the six streets:** PASS. Three trunks stand on a walk:
+  - Oak Ln 16's oak at 56, 109, one of the trees kept at full size. It stands at the grass edge of the 8-stud sidewalk, and the walk past it got through.
+  - Birch Ct 7's dogwood at 21, 172, also at the sidewalk's back edge. The walk got through.
+  - A Commons willow at −172, −649, on the edge of the lake path (11 of 37 rays). It kept its size.
+
+  Elsewhere, one walk stopped: the Enterprise Center maple at −64, −1290 stands in a tree pit in the paved side walk, and the walk along that walk's middle runs into it. Those eight maples kept their size, and it isn't on the six streets.
+- **The camera doesn't jump under a crown:** PASS. Across the 81 walks the camera stayed 9.4 to 13.6 studs from the head, and the biggest pull-in was 2.8 studs, at the Enterprise Center. In two walks it started 1.6 to 1.8 studs from the head: Harvest Foods' staff walk along the store wall (−470, −560) and the produce bed (−509, −552). The wall behind the start point caused that, not a crown; the same walk photographed again had the camera at 12.3.
+
+**The leaves, street by street:**
+
+| Street | Result |
+| --- | --- |
+| Commerce Park's street | PASS: the maples' leaf tips reach the sidewalk's grass edge at shoulder height. The walk itself is clear (maple at −300, −404 photographed). |
+| The boulevard | **FAIL, for World/Julie** (below) |
+| Willow Crescent | PASS: lots 1 to 3, nothing over the walks at body height |
+| Oak Lane | PASS, apart from the note below |
+| Birch Court | PASS, apart from the note below |
+| Main Street | PASS: its two dogwoods stand in the gap bed, 24 studs from the sidewalk |
+
+- **The boulevard:** the smaller maples hang over the sidewalk's grass-side half at chest and head height. At −37, −387 the body standing on that half is in the leaves, while the half by the lamps is clear (photographed from behind along the walk). The ray check finds the same at the maples at −37, −282; 37, −282; −37, −498; −37, −714; 37, −714; and −37, −651 (over the lake path). The oaks are clear (37, −312 in section 26).
+  - The shrink makes a crown a quarter lower and a quarter narrower. This Play can't show whether these maples touched the walk before it.
+- **The note on Oak Lane and Birch Court (as in 26.8):** the yard dogwoods' blossoms cover a walker on the sidewalk (Birch Ct 7 photographed again). Oak Ln 16's full-size oak has its lowest branches at head height over the sidewalk's back edge.
+
+**Outside the six streets:** Harvest Foods' 3-stud staff walk beside the store has a small maple's leaves at chest height (photographed).
+
+### 27.7 The job bar's step names (Department 12's `phone/job-bar-names`): PASS
+
+Restroom and Store Cleaning has the longest step name in the game: "Restrooms: scrub the toilets, sinks and mirrors", 47 characters. Each step on the slim bar on the phone, with its words whole:
+- **Step 1:** "Restrooms first: pick up all the paper 15%".
+- **Step 2:** "Restrooms: scrub the toilets, sinks 9%".
+- **Step 2 past 85%:** "Restrooms 90%" beside the green "Next step" button.
+- **Step 3:** a real tap on "Next step" moved to step 3, "Wipe down the coffee bar 0%".
+
+After that tap, the full job card was open ("Step 3 of 4 · Wipe down the coffee bar and the checkout · 0%", with Quit). A tap at the card's top didn't fold it; a second tap lower down did. I saw this once and didn't try it again. The job was then cancelled.
+
+### 27.8 Level 12's card: PASS
+
+"LEVEL UP! Level 12", "Well done!", "Next at Level 13: Road Bike", Continue (photographed). The first tap on Continue didn't close it; the second did.
+
+### 27.9 One leaf job and one mowing job at 100%, with the same pay: PASS
+
+- **Sawyer Lumber's Forecourt Leaf Clearing:** 191 marks, quality 100, $65 + $13 tip, 65 XP. That is the same as section 26 and the call's $65.
+- **Yard Care at 1 Willow Crescent:** the lawn is mowed around the smaller birch, oak and pine. Marks 286/10/12/20/20, every one cleared, quality 100, $190 + $38 tip, 150 XP. That is the configured pay (190) and XP (150).
+
+### 27.10 Townhomes 5 to 14
+
+Not tested, as asked. Nothing there got in the way of any walk or job above, and I didn't go into them.
+
+### 27.11 Not covered
+
+- A real phone, and a steady 60 fps.
+- Only one body, the tallest.
+- The walks used `MoveTo` along each walk's middle line, plus photographs. The edges were judged from the pictures.
+- The "head in leaves" counts from bounding boxes were dropped: they over-report.
+
+**After the Play:** Studio is back in Edit, not saved, not reverted:
+- 221 scripts, digest 2073622723;
+- `Levels.LEVEL_13` on;
+- no QA or GP_ objects;
+- the simulated device back to default;
+- the quality settings unchanged.
