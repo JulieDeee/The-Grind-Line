@@ -1764,3 +1764,75 @@ Gameplay listed every SpawnLocation in the place: there is only one, in the home
 - A steady 60 or 30 fps. Studio couldn't be brought to the front.
 
 **After the Play:** Studio is back in Edit, not saved, not reverted: 220 scripts, digest 496102855 (the same as on disk), `Levels.LEVEL_13` false, no QA or GP_ objects, the simulated device back to default, and the quality settings as at the start.
+
+## 25. QA's check before the save (Studio = main 1b2be9d plus World's ff0fc71, 221 scripts, digest 2491808061, the kit's OfficePark 81817 / 2633817558; `Levels.LEVEL_13` on, as it is live; one Play on Studio's simulated iPhone 17 Pro): all four PASS
+
+Studio ran at about 16 to 22 fps, with its slowest frames at 0.18 s, because it wasn't the window in front.
+
+### 25.1 7 Birch Court's fridge corner and the repeats: PASS
+
+- **The corner:** tallest body (head top 6.75 above the feet), the same 13 tries as section 24. From 56, 209, walking into the corner (57.5, 215.2) with jump held for 6 s each.
+  - The head never touched the 12.0 ceiling: at most −0.40, so 0.40 under.
+  - The camera stayed under: its worst was −0.04.
+  - The body rose 1.7 to 2.2 studs a try and came down to the floor each time ("Running" at 6.1). It could walk away 5.4 to 7.7 studs afterwards, so it was never stuck.
+  - In section 24 (about 13 fps, 0.2 s frames), 4 of 13 tries went through. Today's slowest frames were 0.18 s.
+- **7 Birch Court's coffee table, tallest body:** 4 starts, walking and with jump held. Head at most −0.08. The camera touched for one frame (+0.72 for 0.01 s), otherwise under.
+- **2B's coffee table** (−62.6, −36.0), tallest body: 4 starts, walking and with jump held. Head at most −0.39. The camera touched for one frame (+0.18 for 0.02 s), otherwise under.
+- **Lakeside Event Rentals upstairs**, tallest body, at the spots that were worst in section 24 (the staff table's chair, the staff piece by −248.3, −690.6, and the counter): 10 tries, 4 s each. Head at most +0.20 for 0.09 s, a brush. The camera stayed under.
+- **Outdoors**, default body: the jump rose 7.26 / 7.24 / 7.19 studs, against 7.27 / 7.27 / 7.26 before.
+- Nobody got stuck: every try walked away afterwards.
+
+### 25.2 The doors that close by themselves: PASS
+
+Opened with the E key, as a player does. The state of each door was read from its Hinge every frame.
+
+| Door | How | Result |
+|---|---|---|
+| Truck stop, men's room | standing in its swing on one side, 2.8 from the hinge, for 18 s | stayed open past its 12 s; began closing 1.30 s after I was out of its swing; shut 0.35 s later |
+| Truck stop, men's room | the same on the other side, for 16 s | stayed open; began closing 1.68 s after I was out; shut 0.18 s later |
+| Truck stop, men's room | opened and left at once | began closing at 12.10 s, as before |
+| Auto Service restroom | standing in its swing, 2.8 from the hinge, for 16 s | stayed open; began closing 0.52 s after I was out; shut 0.40 s later |
+
+- "Out of its swing" means the body is more than the door's width plus 1.5 from the hinge: 4.9 at the truck stop, 5.1 at Auto Service. DoorService checks once a second, so closing starts 0.5 to 1.7 s after leaving.
+- **No push while it waited or closed.** At Auto Service the body was moved 0.79 studs as the door opened onto it (I stood where it swings when I pressed E). That's the door opening, not closing.
+
+### 25.3 Finished garden beds far away: PASS
+
+- **The job:** Garden Cleanup for Priya at 14 Oak Lane, done with the test helper (marks cleared by teleport, not on foot). It finished at quality 100, $50 + $10 tip. The bed has 24 plants, with its middle at −61.3, 1.2, 66.0.
+- **A job in progress keeps every plant:** during the watering step, with the camera 210 and then 310 studs from the bed, all 24 plants stayed whole (transparency 0).
+- **The finished bed, plant by plant:** from 18 camera spots east and south of the bed, 145 to 275 studs away, waiting 3.5 s at each:
+  - no plant closer than 160 to the camera was faded at all;
+  - no plant 240 or more away was drawn;
+  - in between they thinned out one by one.
+- **The bed as a whole:**
+
+| Camera from the bed's middle | Whole | Fading | Not drawn |
+|---|---|---|---|
+| 111 | 24 | 0 | 0 |
+| 155 | 22 | 2 | 0 |
+| 181 | 17 | 4 | 3 |
+| 205 | 5 | 9 | 10 |
+| 230 | 1 | 4 | 19 |
+| 255 and 310 | 0 | 0 | 24 |
+
+- **Coming back:** at 210 it matched the way out (5 whole, 11 not drawn). At 140 all 24 were whole again.
+- The two plants fading at 155 were more than 160 from the camera: the bed's plants were 139 to 175 away.
+
+### 25.4 The paintings in both offices: PASS (checked in Edit, before the Play)
+
+- **All 16 prints, 8 per office, are where the hand-over's table puts them** (section 3 of Interior Design's wall-art hand-over). That includes the two botanical prints that didn't change: office A's break room and office B's upper corridor.
+- **The 14 new ones were each photographed from the room:**
+  - each shows its picture the right way up, not the back of the frame;
+  - office A's own pictures have black frames, office B's walnut, and the shop paintings gold;
+  - Lakewalk Homes, The Front Door, Copper Shapes and Lake Sunrise match their source files in the upload folder, so they aren't mirrored.
+- **Each sits on its wall:** half its depth plus 0.01 off the wall, 0.16 for the wide and tall frames and 0.10 for the square.
+- **Nothing cuts into anything:** no part overlaps any print. The nearest piece is an office partition 0.35 past the edge of the wide frames over the armchairs, on the same side of the wall.
+- **Unchanged:** each office still has 656 pieces in its furniture.
+
+### 25.5 Not covered
+
+- A real phone, and a steady 60 fps.
+- Gameplay's shop paintings: they're on gameplay/wall-art-together, not in Studio.
+- Other doors, and other garden jobs: one of each kind was asked for.
+
+**After the Play:** Studio is back in Edit, not saved, not reverted: 221 scripts, digest 2491808061, OfficePark 81817 / 2633817558, `Levels.LEVEL_13` true, no QA or GP_ objects, the simulated device back to default, and the quality settings as at the start.
