@@ -24589,12 +24589,34 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 	end
 	eq(map:find("y + 7.6", 1, true) ~= nil, true, "the fridge's top")
 	eq(Headroom.fits(STUDIO - 7.6), false, "the fridge: nobody up there")
-	eq(fs.readFile("src/server/Services/PropService.luau"):find('d.Name == "Fridge"', 1, true) ~= nil, true, "so it's covered")
+	local high = fs.readFile("src/server/Services/PropService.luau"):match("local HIGH_UP = ([^\n]+)") or ""
+	for _, name in { "Fridge", "UpperCabinets", "Hood", "HoodChimney" } do
+		eq(high:find(name .. " = true", 1, true) ~= nil and map:find('"' .. name .. '"', 1, true) ~= nil, true, `{name}: covered`)
+	end
 	eq(Headroom.TALLEST >= 7.7, true, "the tallest body measured, its hair included (7.5), and a little for its landing")
 	local ps = fs.readFile("src/server/Services/PropService.luau")
 	local over = ps:match("local function keepOff%(.-\nend\n") or ""
 	eq(over:find("over.CanQuery = false", 1, true) ~= nil, true, "no look for a clean floor, a reach or a ceiling finds it")
 	eq(over:find("over.CanCollide", 1, true), nil, "but it's solid")
+	eq(over:find("over.Size = Vector3.new(size.X + 0.1, room, size.Z + 0.1)", 1, true) ~= nil, true, "no edge of the piece is left bare")
+	-- Anywhere else, up on something too close to the ceiling, the body stands lower (measured: the default
+	-- body 5.06 from feet to head, its hips at 2.01; the tallest 6.76, hips at 3.09)
+	for _, body in { { 2.01, 3.05 }, { 3.09, 3.67 } } do
+		local hips, upper = body[1], body[2]
+		eq(Headroom.hip(hips, upper, nil), hips, "outdoors: as ever")
+		eq(Headroom.hip(hips, upper, 13.2), hips, "a tall room: as ever")
+		eq(Headroom.hip(hips, upper, hips + upper + Headroom.GAP + 0.01), hips, "just room enough: as ever")
+		for room = 40, 100 do
+			local r = room / 10
+			local stood = Headroom.hip(hips, upper, r)
+			eq(stood <= hips and stood >= Headroom.LOW, true, `room {r}: never higher, never under the surface`)
+			if r >= upper + Headroom.LOW + Headroom.GAP then
+				eq(stood + upper <= r - Headroom.GAP + 1e-6 or stood == hips, true, `room {r}: the head stays under`)
+			end
+		end
+	end
+	eq(Headroom.rise(32, 9.9, 10, 1 / 60, 0) <= 0.1 * 60 + 1e-6, true, "a shove from a piece's edge stops at the ceiling")
+	eq(Headroom.rise(32, 5, nil, 1 / 60, 0), 32, "and nothing's held back outdoors")
 	local laid, open = ps:find("\t\tkeepOffTall(fitted)\n", 1, true), ps:find("\t\tready = true\n\t\treadyEvent:Fire()\n", 1, true)
 	eq(laid ~= nil and open ~= nil and laid < open, true, "there before anyone's let in to work")
 end)

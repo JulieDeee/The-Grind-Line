@@ -6,6 +6,10 @@
 -- in the air it's slowed under the ceiling. Outside and in tall rooms everything is as before.
 -- The ceiling is looked for over the player and a step ahead (over the head only: a dresser or a fence
 -- in front is no ceiling), so no room needs anything marked in it.
+-- Up on something with too little room over it (a desk in an office 8 studs high), the body stands
+-- lower, its legs down in the desk, so the head and the camera stay in the room: the jump alone can't see
+-- to that, since a player steps up onto anything lower than their hips. On a room's own floor, out under
+-- an awning or a truck, nobody's stance changes: only once they've stepped up from where they fitted.
 -- It's all on this player's own screen, for their own character; nothing goes to the server.
 --
 -- On a touch screen Roblox jumps for the player at what they walk into. In a home that stays: it's the
@@ -28,6 +32,8 @@ local BODY = Vector3.new(1.2, 0.4, 1.2) -- what goes up: a head
 local AHEAD = 3 -- studs: about how far a player walks while a jump goes up
 
 local NONE = 0.01 -- a JumpPower for no jump: never 0, which is the server's own (a rider, a driver)
+local UP = 0.3 -- studs: standing this much higher than where they last fitted, they're up on something
+local EASE = 10 -- a second: how fast a stance still too high comes down (up on an edge)
 
 local player = Players.LocalPlayer
 local params = RaycastParams.new()
@@ -38,9 +44,83 @@ local normal = 0 -- the player's own JumpPower: the server's (0 on a bike or at 
 local set: number? = nil -- the one put on last here: any other is the server's
 local whose: Humanoid? = nil
 
+local stance = 0 -- the body's own HipHeight: the server's (raised on a bike)
+local low: number? = nil -- the one put on last here
+local fitted: number? = nil -- the height of the floor they last fitted on
+local extra = 0 -- lower still, up on an edge with the floor beside it under their middle
+
+-- From the hips to the top of the head, standing straight: by the body's own joints (an animation's
+-- nod must not move the stance).
+local function upperOf(character: Model, root: BasePart, head: BasePart): number
+	local sum = root.Size.Y / 2 + head.Size.Y / 2
+	local lower, upper = character:FindFirstChild("LowerTorso"), character:FindFirstChild("UpperTorso")
+	for _, joint in
+		{
+			{ root, lower, "RootRigAttachment" },
+			{ lower, upper, "WaistRigAttachment" },
+			{ upper, head, "NeckRigAttachment" },
+		} :: { { any } }
+	do
+		local a = joint[1] and joint[1]:FindFirstChild(joint[3])
+		local b = joint[2] and joint[2]:FindFirstChild(joint[3])
+		if not (a and b) then
+			return root.Size.Y / 2 + head.Position.Y + head.Size.Y / 2 - root.Position.Y
+		end
+		sum += a.Position.Y - b.Position.Y
+	end
+	return sum
+end
+
 local function over(at: Vector3): number?
 	local hit = Workspace:Blockcast(CFrame.new(at), BODY, Vector3.new(0, Headroom.LOOK, 0), params)
 	return if hit then hit.Position.Y else nil
+end
+
+-- Up on something they don't fit on, the stance that keeps the head under the ceiling (`top`: the head's).
+local function stand(
+	character: Model,
+	humanoid: Humanoid,
+	root: BasePart,
+	head: BasePart,
+	top: number,
+	ceiling: number?,
+	dt: number
+)
+	if humanoid.HipHeight ~= low then
+		stance, low = humanoid.HipHeight, nil
+	end
+	local hips = root.Size.Y / 2
+	local at = root.Position
+	local down = Workspace:Raycast(at, Vector3.new(0, -(hips + stance + 2), 0), params)
+	local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
+	local feet = at.Y - hips - humanoid.HipHeight
+	local floor = if down then down.Position.Y elseif grounded then feet else nil
+	local want = stance
+	if normal == 0 or humanoid.Sit or floor == nil then
+		extra = 0 -- on a bike or at the wheel, sitting, or high in the air: as the server has it
+	else
+		local upper = upperOf(character, root, head)
+		local room = if ceiling then ceiling - floor else nil
+		local on = if grounded then math.max(floor, feet) else floor
+		if ceiling == nil or ceiling - on >= stance + upper then
+			fitted, extra = on, 0
+		elseif fitted == nil then
+			fitted = on
+		elseif on > fitted + UP then
+			want = Headroom.hip(stance, upper, room)
+			local past = top - (ceiling - Headroom.GAP)
+			if grounded and math.abs(root.AssemblyLinearVelocity.Y) < 4 then
+				extra = math.clamp(extra + past * EASE * dt, 0, stance)
+			end
+			want = math.max(math.min(stance, Headroom.LOW), want - extra)
+		else
+			extra = 0
+		end
+	end
+	if math.abs(want - humanoid.HipHeight) > 0.01 then
+		humanoid.HipHeight = want
+		low = if want == stance then nil else humanoid.HipHeight
+	end
 end
 
 local function check(dt: number)
@@ -53,6 +133,7 @@ local function check(dt: number)
 	end
 	if whose ~= humanoid then
 		whose, set = humanoid, nil
+		low, fitted, extra = nil, nil, 0
 		params.FilterDescendantsInstances = { character }
 	end
 	if humanoid.JumpPower ~= set then
@@ -61,10 +142,13 @@ local function check(dt: number)
 	local at = root.Position
 	local top = head.Position.Y + head.Size.Y / 2
 	local ceiling = over(at)
+	stand(character, humanoid, root, head, top, ceiling, dt)
 	local state = humanoid:GetState()
-	if state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Freefall then
+	local air = state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Freefall
+	-- on their feet too, a head that's under the ceiling stays there (a piece's edge can shove a body up)
+	if air or (ceiling and top < ceiling) then
 		local speed = root.AssemblyLinearVelocity
-		local rise = Headroom.rise(speed.Y, top, ceiling, dt)
+		local rise = Headroom.rise(speed.Y, top, ceiling, dt, if air then nil else 0)
 		if rise < speed.Y then
 			root.AssemblyLinearVelocity = Vector3.new(speed.X, rise, speed.Z)
 		end

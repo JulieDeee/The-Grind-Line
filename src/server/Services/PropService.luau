@@ -230,21 +230,25 @@ local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others:
 	over.CanTouch = false
 	over.CastShadow = false
 	over.Transparency = 1
-	-- just inside the piece's own outline, so nobody walking past it feels anything new
-	over.Size = Vector3.new(math.max(0.2, size.X - 0.2), room, math.max(0.2, size.Z - 0.2))
+	-- a hair past the piece's own outline: a body can land on even a tenth of a stud left bare, and is then
+	-- shoved up by this (QA, 2026-12-25, section 22.1)
+	over.Size = Vector3.new(size.X + 0.1, room, size.Z + 0.1)
 	over.CFrame = cframe * CFrame.new(0, (size.Y + room) / 2, 0)
 	over.Parent = parent
 end
 
+local HIGH_UP = { Fridge = true, UpperCabinets = true, Hood = true, HoodChimney = true }
+
 -- In every home with a room to clean ("LivingArea", src/kit/Apartment.luau and Colonial.luau): over its
 -- solid furniture (`fitted`, every prop just put in on the map) and its kitchen counter. And in the
--- player's own studio and 2A beside it (tools/build-map.luau), 13.2 high: over the fridge, which a
--- player could get up on from the counter. Everything else there leaves room for the tallest.
+-- player's own studio and 2A beside it (tools/build-map.luau), 13.2 high: over the fridge, the upper
+-- cabinets and the hood, which a player could get up on from the counter (QA, section 22.1). Everything
+-- else there leaves room for the tallest.
 local function keepOffTall(fitted: { Instance })
 	local map = Workspace:FindFirstChild("Map")
 	local studios = map and map:FindFirstChild("Apartment")
 	for _, d in if studios then studios:GetDescendants() else {} do
-		if d:IsA("BasePart") and d.Name == "Fridge" and d.CanCollide then
+		if d:IsA("BasePart") and d.CanCollide and HIGH_UP[d.Name] then
 			keepOff(d.CFrame, d.Size, d.Parent, fitted)
 		end
 	end
