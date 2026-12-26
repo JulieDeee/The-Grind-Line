@@ -20,6 +20,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
@@ -939,11 +940,19 @@ local function render(card: Card)
 	fitList(scroll, layout, width, 76 + footerHeight, 40, maxHeight)
 end
 
+-- On a touch screen the open phone stands in the middle, full screen or not: the card would come up
+-- behind it, with the phone's Rotate button over its Continue (QA, 2026-12-26). A computer's phone
+-- stands at the side.
+local function phoneInFront(): boolean
+	return PhoneController.IsFullScreen()
+		or (PhoneController.IsOpen() and UserInputService.PreferredInput == Enum.PreferredInput.Touch)
+end
+
 local function show(card: Card)
 	current = card
-	-- the job's or the run's own reward card goes first, a ringing call (7.5), and the full-screen
-	-- phone (7B: the card would be behind it; it shows once the phone goes down)
-	while os.clock() < waitUntil or PhoneController.IsRinging() or PhoneController.IsFullScreen() do
+	-- the job's or the run's own reward card goes first, a ringing call (7.5), and an open phone the
+	-- card would be behind (it shows once the phone goes down)
+	while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do
 		task.wait(0.25)
 	end
 	if current ~= card then

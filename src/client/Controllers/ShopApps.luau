@@ -1078,6 +1078,18 @@ end
 local drawSheet: () -> ()
 local bundleNote: (bundleId: string) -> string
 
+-- To the Home app to put a piece in its place: a decoration's are on its Decorations tab (HomeApp
+-- asks as it opens).
+local arranging = false
+local function openHome(item: Items.ItemDef)
+	arranging = (item :: any).decor ~= nil
+	ctx.openApp("Home")
+	arranging = false
+end
+function ShopApps.isArranging(): boolean
+	return arranging
+end
+
 local function buy()
 	local sheet = shop.sheet
 	if not sheet or sheet.stage ~= "confirm" then
@@ -1308,6 +1320,10 @@ drawSheet = function()
 				if isClothing(item) then
 					-- (F07.3) put on through the Wardrobe's safe path: loaded first, then worn
 					wardrobe("Wear", item.id, `Wearing the {item.name}`)
+					return
+				end
+				if isFurniture(item) then
+					openHome(item)
 					return
 				end
 				invTab = "Equipment"
@@ -2182,7 +2198,7 @@ local function product(body: Instance)
 			end)
 		elseif isFurniture(item) then
 			bigButton(priceCard, 4, "Arrange in Home", "outline", function()
-				ctx.openApp("Home")
+				openHome(item)
 			end)
 		else
 			bigButton(priceCard, 4, "Manage in Inventory", "outline", function()

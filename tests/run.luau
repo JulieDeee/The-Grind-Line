@@ -10492,6 +10492,40 @@ test("unlocks: Grind Line's badge stays for missed calls (new jobs give none)", 
 	eq(service:find("if e.badge ~= false then", 1, true) ~= nil, true, "only badged entries")
 end)
 
+-- (QA, 2026-12-26: a tap meant for the card's Continue switched the phone's rotation off)
+test("level-up card: it waits for an open phone on a touch screen, which would cover it", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	eq(src:find("while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do", 1, true) ~= nil, true)
+	local a = src:find("local function phoneInFront(): boolean", 1, true) :: number
+	local _, b = src:find("\nend\n", a, true)
+	local full, open, input = false, false, "Touch"
+	local env = {
+		PhoneController = {
+			IsFullScreen = function()
+				return full
+			end,
+			IsOpen = function()
+				return open
+			end,
+		},
+		UserInputService = setmetatable({}, {
+			__index = function()
+				return input
+			end,
+		}),
+		Enum = { PreferredInput = { Touch = "Touch" } },
+	}
+	local luau = require("@lune/luau")
+	local inFront = luau.load(src:sub(a, b) .. "return phoneInFront", { environment = env })()
+	eq(inFront(), false, "a phone, the game's phone down: it comes at once")
+	open = true
+	eq(inFront(), true, "up: the card waits")
+	full = true
+	eq(inFront(), true, "filling the screen, as before")
+	open, full, input = true, false, "KeyboardAndMouse"
+	eq(inFront(), false, "a computer: beside each other, as before")
+end)
+
 test("level-up card: its list is measured at full size, not while the card grows", function()
 	local card = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
 	local _, measured = card:gsub("AbsoluteContentSize", "")
@@ -23243,6 +23277,9 @@ do
 			renderApp = p.render,
 			openApp = function(id)
 				table.insert(p.opened, id)
+				if p.onOpen then
+					p.onOpen(id)
+				end
 			end,
 			level = function()
 				return p.level
@@ -23641,6 +23678,49 @@ do
 		eq(src:find("while not loaded and os.clock() - from < PICTURE_WAIT do", 1, true) ~= nil, true, "and never for good")
 	end)
 
+	-- (QA, 2026-12-26: "Arrange in Home" opened My home, one tap short of the walls)
+	test("shopping: from a painting the Home app opens at Decorations, from furniture at My home", function()
+		local catalog, home = withPaintings()
+		local function tap(p, label)
+			for _, d in p.view:GetDescendants() do
+				if d:IsA("TextButton") and d.Text == label then
+					p.tap(d)
+					return
+				end
+			end
+			error(`no {label} button`)
+		end
+		for id, decoration in { LemonsPrint = true, UrbanLivingTableClock = true, UrbanLivingSofa = false } do
+			local p = shopPhone(11, { items = catalog, lifestyle = home })
+			p.own(id)
+			local asked = nil
+			p.onOpen = function(app)
+				if app == "Home" then
+					asked = p.app.isArranging()
+				end
+			end
+			p.app.show(nil, id)
+			tap(p, "Arrange in Home")
+			eq(asked, decoration, `{id}: Arrange in Home`)
+			eq(p.app.isArranging(), false, "only for that opening")
+		end
+		-- and so does the purchase card's "Open Home" (it takes no tap in its first 0.6 seconds)
+		local p = shopPhone(11, { items = catalog, lifestyle = home, cash = 500 })
+		local asked = nil
+		p.onOpen = function(app)
+			asked = app == "Home" and p.app.isArranging()
+		end
+		p.app.show(nil, "LemonsPrint", true)
+		tap(p, "Confirm")
+		local clock = os.clock()
+		while os.clock() - clock < 0.65 do
+		end
+		tap(p, "Open Home")
+		eq(asked, true, "Open Home")
+		local app = require("@lune/fs").readFile("src/client/Controllers/HomeApp.luau")
+		eq(app:find('state.tab = if ShopApps.isArranging() then "Decorations" else "MyHome"', 1, true) ~= nil, true)
+	end)
+
 	test("shopping: a painting bought with both walls full isn't said to be hung", function()
 		local catalog, home = withPaintings()
 		local function bought(id, placed)
@@ -23694,6 +23774,18 @@ do
 				eq(`{mine[1].id} {mine[2].id} {mine[3].id}`, `{SKYLINE} LemonsPrint ModernComfortAbstractPrint`)
 			end
 		end
+		-- (QA, 2026-12-26) one that hangs somewhere else isn't "In storage" on this wall's list
+		local walls = { FrontWall = "LakeSunrisePrint", BedWall = "CreamBicyclePrint" }
+		local function standing(id)
+			return walls[id]
+		end
+		eq(HomeView.elsewhere(studio.decor, standing, "CreamBicyclePrint", "FrontWall"), "Over the bed")
+		eq(HomeView.elsewhere(studio.decor, standing, "CreamBicyclePrint", "BedWall"), nil, "it's here")
+		eq(HomeView.elsewhere(studio.decor, standing, "LakeSunrisePrint", "BedWall"), "Front wall")
+		eq(HomeView.elsewhere(studio.decor, standing, "LemonsPrint", "FrontWall"), nil, "really in storage")
+		local list = require("@lune/fs").readFile("src/client/Controllers/HomeApp.luau")
+		eq(list:find("elseif elsewhere then `Now: {elsewhere}`", 1, true) ~= nil, true, "the list says where")
+		eq(list:find('if elsewhere then "Move here" else "Place here"', 1, true) ~= nil, true, "and what the button does")
 		-- a furniture spot lists the same three as before, in the collections' order
 		for _, s in studio.spots do
 			local ids = {}

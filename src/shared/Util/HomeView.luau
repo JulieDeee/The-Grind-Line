@@ -70,6 +70,22 @@ function HomeView.pieces(
 	return out
 end
 
+-- Where a piece stands now, if that's another of these places ("Over the bed"): it's not in storage,
+-- and placing it here moves it. `standing`: what's in a place now, an item id.
+function HomeView.elsewhere(
+	places: { { [string]: any } },
+	standing: (placeId: string) -> string?,
+	itemId: string,
+	placeId: string
+): string?
+	for _, place in places do
+		if place.id ~= placeId and standing(place.id) == itemId then
+			return place.name
+		end
+	end
+	return nil
+end
+
 -- The same pieces, the player's own first.
 function HomeView.ownFirst(pieces: { any }, owns: (id: string) -> boolean): { any }
 	local mine, rest = {}, {}
