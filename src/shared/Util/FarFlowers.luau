@@ -13,7 +13,7 @@
 local FarFlowers = {}
 
 -- Distances from the camera, in studs. A plant is about 2 across. (Tried in Studio, 2026-12-26, across
--- Willow Crescent: gone at 200, the bare soil showed in an enlarged picture; at 240 nothing did.)
+-- Willow Crescent: with none drawn at 200 the bare soil could be made out; at 240, only much enlarged.)
 FarFlowers.NEAR = 60 -- nearer than this a plant is there at once, however fast the player came
 FarFlowers.START = 160 -- nearer than this a bed is whole
 FarFlowers.GONE = 240 -- and from here on nothing of it is drawn
