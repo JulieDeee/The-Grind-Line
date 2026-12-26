@@ -1507,3 +1507,72 @@ On a computer the full card is unchanged: "ACTIVE ASSIGNMENT", the job and custo
 
 - **Litter's pickup rate on the screen:** the helper fires its own batches, so its refusals (105 to 702 a job) say nothing about the real screen.
 - **Times as a player:** the helper teleports.
+
+## 22. QA's ceiling recheck (Studio = main f9164b1, 220 scripts, digest 902950478; `Levels.LEVEL_13` off; one Play on Studio's simulated iPhone 17 Pro): FAIL in three places; 12 Oak Lane, the office, outdoors, the door and the jobs PASS
+
+Gameplay's fix: 36 NoRoomAbove blocks over the taller furniture in 1B, 2B, 12 Oak Lane and 7 Birch Court, no dust in the two shut-off house corners, and doors that wait for a player in their swing.
+
+How it was run:
+
+- **The phone:** the simulated phone was switched on by script in Edit (Department 12's method). In Play, `PreferredInput` was Touch and Roblox's own auto-jump was on, so walking at a piece jumped the way a phone does.
+- **Bodies:** tallest (Height 1.05, BodyType 1, Proportion 0; head top 6.8 above the feet), widest (Proportion 1; 6.2) and default (5.1).
+- **At each piece:** the body walked at it from up to three free floor spots, once walking and once with jump held, 2.5 s each.
+- **Measured every frame:**
+  - the head's top against the ceiling part over it;
+  - the hair's top, against the same ceiling;
+  - the camera's height against the room's flat ceiling;
+  - then whether the player could walk back out.
+- **Ceilings:** 2B, 12 Oak Lane and 7 Birch Court are 10.0 studs high; the own studio is 13.2; OfficeA is 11.8.
+
+### 22.1 Where it fails
+
+1. **Maplewood Apts 2B, the default body gets up on the 4.8-stud pieces** (the dining set and the lounge chair):
+   - Its jump in that room is still about 5 studs, enough to reach their tops at 20.9.
+   - Each NoRoomAbove block is 0.1 stud smaller than its piece on every side (the dining set's box is x −56.4 to −48.6 and its block x −56.3 to −48.7). The body lands on that edge, with its centre just off the piece.
+   - Up there the head is about 0.2 under the ceiling. The physics then shoves the body upward (vertical speed up to 32), even though its JumpPower is already 0.01.
+   - Measured: head +0.34 for 0.62 s, a rerun reached +0.87; hair +1.75; camera +3.15 above the ceiling for 4 frames, out past the unit's wall.
+2. **7 Birch Court, the tallest body near the lounge chair and coffee table:**
+   - Head +0.57 for 0.16 s in one room run, and +0.93 for 0.17 s in one of three reruns; hair +1.90.
+   - JumpPower was 0.01 when it happened: the body was standing on the coffee table's edge (allowed) and was lifted 1.3 studs in Freefall.
+   - 72 more walks at the lounge chair from 36 spots stayed under (worst −0.20).
+   - The same body in 2B: head +0.10 for 0.21 s at the sofa, seen in both runs.
+3. **The player's own home, the studio (Maplewood Apts 1A, 13.2 studs), has no NoRoomAbove blocks:**
+   - The default body, jump held at the kitchenette, gets onto the counter, then onto the upper cabinets and the hood chimney (top 12.6).
+   - It stays there standing ("Running"): head top 16.67 against the ceiling at 15.60, +1.07, for as long as they stay.
+   - With jump held it got up there in 2 of 3 tries from the room side (head +1.18 and +0.74), and again at the first try of a repeat. The room run had the head over for 1.30 s of one 2.5 s walk. Walking alone, the body got only as far as the counter (head −0.81).
+
+Nobody was stuck in this Play: every try walked back out.
+
+### 22.2 What passes
+
+- **12 Oak Lane, all three bodies:**
+  - Every piece reachable from the floor was tried, the sink counter included; the head stayed under every time.
+  - Worst: tallest −0.40, widest −0.28, default −0.83.
+  - Hair up to +0.66 for a moment; the camera stayed under.
+  - The bookshelf and the east side table can't be reached by any body: the nearest free floor is 10.8 and 13.1 studs away.
+  - One reading needs saying: with the default body, at the west side table, the head read +0.46 0.6 s after one walk had ended. It didn't come back in 47 more tries at that piece, a jump pressed at the last moment included (worst −0.69).
+- **7 Birch Court, default body:** head worst −0.67; camera +0.02 for one frame.
+- **2B, widest body:** head worst −0.39, hair +0.77, camera under.
+- **2B, tallest body,** apart from the sofa:
+  - head under at the bed (−0.56), lounge chairs (−0.04), TV stands, dining set, coffee tables;
+  - camera +0.07 for one frame.
+- **Westbridge OfficeA's open office** (11.8 studs), tallest and default bodies at the desk rows: head worst −0.70, camera +0.18 for a moment.
+- **The own studio, tallest and default bodies:** the bed, desk, dresser and plant are fine (head worst −0.98).
+- **Outdoors, default body, open grass:** jumps of 7.27, 7.26 and 7.26 studs at JumpPower 50, as before.
+- **The men's restroom door, opened with its prompt (E):**
+  - **From the store side:** a player stood in its swing at 538.6, −627.4 for 20 s. It stayed open and the player moved 0.00. Once they stepped out, it closed 1.8 s later.
+  - **On the threshold** (539.3, −629.0) for 20 s: the same, moved 0.00. It closed 2.2 s after they stepped away.
+- **The jobs, all finished with the tallest body:**
+  - Apartment Cleaning for Ms. Reed in 2B: $175 + $35 tip. The quality wasn't read out, but the tip was paid.
+    - Its last three marks (45, 46 and 48, between the side table and the sofa) lie past a 3.6-stud gap this body can't walk through. They cleared from 5.7 to 5.9 studs away.
+  - House Cleaning for Mr. Alvarez at 12 Oak Lane: $300 + $60, 120 XP, quality 100.
+  - House Cleaning for Mrs. Grant at 7 Birch Court: $300 + $60, 120 XP, quality 100.
+  - The dust corners no longer stop a perfect clean.
+
+### 22.3 For Gameplay
+
+- **The 0.1 inset:** making the blocks as wide as their pieces, or a little wider, would close the edge the default body stands on in 2B.
+- **The lift with JumpPower 0.01** (7 Birch Court's coffee table, 2B's dining set) isn't a jump. The in-air slow-down didn't stop it either.
+- **The studio 1A's kitchenette** (and any piece in the own home taller than the counter) has no blocks.
+
+After the Play the simulated device was switched off (ScaleToPhysicalSize, then stopped). The quality settings read as at the start: EditQualityLevel Level01, QualityLevel Level21, SavedQualityLevel QualityLevel10, GraphicsMode Automatic. Nothing was saved or reverted, and no QA or GP_ object is left.
