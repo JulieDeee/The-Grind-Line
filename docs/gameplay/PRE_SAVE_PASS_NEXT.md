@@ -1713,3 +1713,54 @@ So the verdict on main b3c4476 is **one fail a player can reach:** 7 Birch Court
 If Executive Development gives another Studio turn, Gameplay asks for only two things:
 - that corner with the tallest body;
 - Lakeside Event Rentals upstairs (8.4 studs), the lowest upper floor a player can really get into, on the finished version.
+
+## 24. QA's final ceiling recheck, two spots only (Studio = main 125954f, 220 scripts, digest 496102855; `HeadroomController` the only script changed since b3c4476; `Levels.LEVEL_13` off; one Play on Studio's simulated iPhone 17 Pro): Lakeside Event Rentals upstairs PASS; 7 Birch Court's fridge corner FAIL
+
+The rule is the same as in section 23: a head that comes back under within about a third of a second is a brush; longer is a fail. Studio ran at about 13 fps because it wasn't the window in front. Its frames alternated between about 0.016 s and 0.2 s, so times are good to about 0.2 s.
+
+### 24.1 7 Birch Court, the fridge corner, tallest body (head top 6.76 above the feet): FAIL
+
+- **How:** from 56, 209, facing the fridge corner (57.5, 215.2), walking into it with jump held for 6 s, 13 tries in all.
+- **Result:** in 4 of the 13 tries the head stayed through the ceiling (12.0):
+  - +0.11 for 0.60 s; +0.10 for 0.52 s; +0.11 for 0.62 s;
+  - +0.20, through from 2.28 s to 3.17 s into the try, about 0.89 s.
+- In the other 9 the head stayed under, or touched for one frame (+0.06, 0.01 s).
+- The camera stayed under: its worst was −0.04.
+- **What happens** (frame by frame, in the 0.89 s try):
+  - The body is in "Jumping" with no vertical speed, root at about 58.1 to 58.5, 8.2, 213.4. That is the wedge from section 23.
+  - It touches the UpperFloor, the Ceiling, then SideWallA's Plaster and the Fridge. The floor is 2 studs below the feet.
+  - The new slide-back does fire: the body moves back at 12 studs/s. But on the next frame, walking into the corner with jump held, it is pushed back in at 12 studs/s, until it drops out at 3.17 s.
+- At this frame rate the slide-back doesn't get the head out for good while the player keeps pushing into the corner. Gameplay measured no touch at 60, 30 and 15 fps; this was about 13 fps with 0.2 s frames.
+
+### 24.2 Lakeside Event Rentals, upstairs (floor 11.0, ceiling 19.4, so 8.4 studs): PASS, all three bodies
+
+- **How:** 17 pieces, the same method as section 23. From the three nearest free floor spots to each piece, walking in and with jump held, 2.5 s each, so 6 tries per piece per body.
+- **Pieces:** the planning table and its chairs, the south-west corner chair, the portfolio console, the workstation, the west chairs, the middle chairs, the staff room's counter and sink and its other pieces, the staff table's chairs, and the north piece.
+- **Results:**
+
+| Body | Worst head vs the ceiling | Longest over | Camera |
+|---|---|---|---|
+| Tallest | +0.46 at the staff table's chair (−259.6, −694.1) | 0.18 s | under (−0.04) |
+| Widest | +0.14 at the staff piece by −248.3, −690.6 | 0.16 s | under, except as below |
+| Default | +0.07 at the staff counter and sink | 0.13 s | under, except as below |
+
+- The other tallest brushes, all 0.18 s or less: staff piece −690.6 +0.39 for 0.16 s; staff counter and sink +0.14 for 0.14 s; planning table +0.15 for 0.10 s; staff table's other chair +0.03 for 0.14 s; west chair −701.4 +0.02 for 0.13 s.
+- **12 more tallest tries at the staff room** (4 starts, jump held, 4 s each): at most +0.20 for 0.16 s, at the staff table's chair. The counter and the sink stayed under.
+- **Hair:** the highest visible part (hair, hat) went up to +1.25 with the tallest body, only while the head was brushing as above.
+- **The camera** went above the ceiling's height twice with the default body. Both times it was outside the building, looking in through a window, not up through the ceiling:
+  - +1.08 for 0.90 s with jump held at the planning chair: the camera was at −264.8, 20.5, −737.6, outside the south front window. The line from the body to the camera crosses that window's glass (transparency 0.5).
+  - +1.22 for 0.24 s at the staff piece by −248.6, −700.9: the camera was at −238.1, 20.6, −702.7, outside the east window (glass at z −710 to −702).
+  - The other default readings over the ceiling's height were 0.02 s each.
+- Nobody got stuck: every try walked back out.
+
+### 24.3 The spawn point
+
+Gameplay listed every SpawnLocation in the place: there is only one, in the home apartment (Map.Apartment.StudioUnit). That closes the open point in 23.5. I didn't recount them myself.
+
+### 24.4 Not covered
+
+- Only these two spots were asked for.
+- A real phone.
+- A steady 60 or 30 fps. Studio couldn't be brought to the front.
+
+**After the Play:** Studio is back in Edit, not saved, not reverted: 220 scripts, digest 496102855 (the same as on disk), `Levels.LEVEL_13` false, no QA or GP_ objects, the simulated device back to default, and the quality settings as at the start.
