@@ -543,7 +543,8 @@ come from them. What's left from QA's points:
 Published by Julie with houses 2 and 3's beds and the townhomes' lighter window boxes in it.
 - **The townhome WC's basin** (QA section 19.1: the largest body gets only partly in): agreed
   with Interior Design (b507ae5), it slides 1.1 along its wall towards the door, to lx 11.8–13.0 × lz
-  17.9–18.9. Nothing is removed and no wall changes. Worked out from QA's figures; QA still has to walk it.
+  17.9–18.9. Nothing is removed and no wall changes. QA walked it on 2026-12-25 and it passes: the largest
+  body reaches the basin and the toilet, and walks out.
 - **The camera on two stairs** (one jump each: 10.2 at block A's upper landing, 9.9 at house 1's half
   landing). Agreed with Gameplay Development: an invisible part tagged `CameraZone`, with `MaxZoom` = 5,
   over block A's and B's stairs and landings (one each) and each house's stair and upstairs landing (two
@@ -567,6 +568,36 @@ Published by Julie with houses 2 and 3's beds and the townhomes' lighter window 
   - townhomes 5 to 7 and the south row, 8 to 14: in a dry run both rows build whole. They wait for the
     planting decision and Julie's two-player test. The builder has a section for the south row
     (`TownhomeRowSouth`), which also sets its greybox aside.
+
+### The last 21 homes (Julie, 2026-12-25: "Yes, homes first")
+
+Julie decided that all the homes are finished right after Level 13 is published, before Level 14: "we needthe
+homes ,townhouses and apt to be completed in order to add dog walking". With it, as spelled out to Julie by
+Executive Development:
+- the townhomes' planting stays as approved, over the 30,000 a lot. The full rows are measured again once
+  they're built, and a view over the 800,000 reference stops the work;
+- the two-player test comes after the townhomes are built, but before anyone other than Julie plays. A
+  problem it finds would be fixed in all 14.
+
+| Group | What's built | Waits for |
+|---|---|---|
+| 1 | Townhomes 5 to 14. `TownhomeRow`, 7 (homes 1 to 4 are rebuilt the same, because home 4's finished end becomes a shared wall), then `TownhomeRowSouth`, 7 | Level 13 published |
+| 2 | Houses 4 to 9. `SmallHomes`, { 4, 5, 6, 7, 8, 9 } | Gameplay's garden flowers that stop drawing far away. If they're ready first, this group goes first |
+| 3 | Block B's five flats, its grounds and the residents' parking. `ApartmentsB` | the parking's way in from Market Street (ask D, World Development) |
+
+**Checked on disk on 2026-12-25, on main 6f496d2 (dry runs; nothing in Studio):**
+- All 14 townhomes, 9 houses and both blocks build whole, with the right addresses and no JobType.
+- **Furniture spots:** every agreed spot stands clear of walls, stairs, doors and frames in every home: 22 in each
+  townhome (the moved basin and toilet with them), 18 in each of block B's flats, 19 in each house. In the
+  houses, the armchair's back corner touches the corner board, which shows 0.15 inside the room's corners
+  (houses 1 to 3 are published like that).
+- **Block B against picture 60:** the same on all three floors, a square every 0.5: walls, rooms, doors, windows
+  and all the lights.
+- **The way to each front door,** for the dog walks: 5.2 clear at its narrowest at the townhomes (between the stoop's
+  rails) and 6.2 at the houses.
+
+**Still to come with block B:** the courtyard between the blocks keeps its plain lawn. Picture 30 shows five
+trees on it; block A's grounds have two, and the other three aren't in any builder yet.
 
 ## 5. The budget (measured at each checkpoint)
 
