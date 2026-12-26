@@ -630,6 +630,14 @@ calls are 55 to 97 throughout, against 600):
     101,000, 41,000, 56,000 and 215,000 of these. The courtyard: 1,083,600 from the west end, 931,504 from Linden Court.
   - **To expect at houses 5 and 6:** 8 and 9 (the same two designs) added 241,000 to the east side in Edit, and their
     beds about 100,000 in a Play. So the bottom of the crescent could pass 800,000 with 5 and 6: read there first.
+  - **Worked out on disk (2026-12-26): yes, houses 5 and 6 would take the bottom of the crescent over 800,000.** Their
+    beds add 147,000 to both ends' views (from each plant's place; the same sum gives the four measured shares within
+    about 6,000). The houses themselves add at least about 209,000 (three birches at 30,600, a dogwood at about 80,000,
+    back beds and window boxes), before the maple, the oak, the pine and the walls. So at least about 935,000 from the
+    west and 908,000 from the east. **The beds' fade by 80 studs alone doesn't settle it:** it leaves at least about
+    747,000 and 738,000, again before those three trees and the walls, so at or over the line. A pine for house 5's
+    dogwood takes about 80,000 off, less the pine's own. To be measured in block B's Play with copies of houses 8 and 9
+    on the tester's own screen.
   - Pictures 85 to 90. A reading counts only once it's steady for several in a row with the camera checked: one set was
     thrown out for that.
 
