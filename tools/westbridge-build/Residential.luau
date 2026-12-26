@@ -81,6 +81,9 @@ local Look = {
 	blindRail = { color = rgb(238, 236, 230), finish = Build.Finish.Paint, shadow = false }, -- its cassette and bar
 	glass = { color = rgb(176, 196, 206), finish = Build.Finish.Glass, transparency = 0.2, reflectance = 0.2, shadow = false },
 	frosted = { color = rgb(222, 230, 234), finish = Build.Finish.Glass, transparency = 0.45, shadow = false },
+	-- the bike room's back windows: frosted right through. Its front is glass too, and through clear-ish panes
+	-- the game drew the whole city behind the block (860,000 triangles from Market Street, 2026-12-26)
+	milky = { color = rgb(186, 197, 203), finish = Build.Finish.Glass, shadow = false },
 	planter = { color = rgb(34, 36, 38), finish = Build.Finish.Metal },
 	trim = { color = rgb(244, 242, 236), finish = Build.Finish.Paint }, -- room doors' frames
 	leaf = { color = rgb(248, 246, 240), finish = Build.Finish.Paint },
@@ -261,7 +264,7 @@ local function window(parent, f, w, hh, room, n, frosted)
 		local x = -w / 2 + w * k / (mullions + 1)
 		bar("Mullion", x - 0.09, b + 0.1, x + 0.09, hh - b)
 	end
-	Build.box(m, "Glass", f, V(-w / 2 + b, b + 0.1, -0.36), V(w / 2 - b, hh - b, -0.32), if frosted then Look.frosted else Look.glass)
+	Build.box(m, "Glass", f, V(-w / 2 + b, b + 0.1, -0.36), V(w / 2 - b, hh - b, -0.32), if frosted == "milky" then Look.milky elseif frosted then Look.frosted else Look.glass)
 	Build.box(m, "Lintel", f, V(-w / 2 - 0.4, hh, 0), V(w / 2 + 0.4, hh + 0.8, 0.12), Look.stone)
 	-- a deep stone sill (Julie, 2026-12-20: "deeper, more defined window sills"), 0.62 proud
 	Build.box(m, "Sill", f, V(-w / 2 - 0.3, -0.45, -0.5), V(w / 2 + 0.3, 0.06, 0.62), Look.stone)
@@ -1944,8 +1947,11 @@ local function apBikeRoom(parent)
 		window(m, hf.face(0, (o[1] + o[2]) / 2, -hf.right, y + o[3]), o[2] - o[1], o[4] - o[3], nil, nil, o.frosted)
 	end
 	for _, o in AP.BACK do
-		window(m, hf.face((o[1] + o[2]) / 2, AP.D, hf.back, y + o[3]), o[2] - o[1], o[4] - o[3], nil, nil, true)
+		window(m, hf.face((o[1] + o[2]) / 2, AP.D, hf.back, y + o[3]), o[2] - o[1], o[4] - o[3], nil, nil, "milky")
 	end
+	-- one sheet of the same glass inside the back wall's brick, seen only in the two windows: the game skips
+	-- what's behind one big solid piece, but not behind a wall made of small ones round its windows
+	hf.rect(m, "BackGlass", BR + 0.1, AP.D - 0.39, AP.FW - 1.5, AP.D - 0.31, y + 0.2, y + 10.3, Look.milky)
 	-- the glazed front: black frames in five bays, one pane, a stone sill
 	local w, hh = g[2] - g[1], g[4] - g[3]
 	local f = hf.face((g[1] + g[2]) / 2, 0, hf.front, y + g[3])
