@@ -24615,6 +24615,9 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 			end
 		end
 	end
+	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("SetStateEnabled(Enum.HumanoidStateType.Jumping, not barred)", 1, true) ~= nil, true, "no room for a jump: no jump's pose")
+	eq(hc:find("local climbs = not (barred or ", 1, true) ~= nil, true, "and nobody climbs a monitor there")
 	eq(Headroom.rise(32, 9.9, 10, 1 / 60, 0) <= 0.1 * 60 + 1e-6, true, "a shove from a piece's edge stops at the ceiling")
 	eq(Headroom.rise(32, 5, nil, 1 / 60, 0), 32, "and nothing's held back outdoors")
 	local laid, open = ps:find("\t\tkeepOffTall(fitted)\n", 1, true), ps:find("\t\tready = true\n\t\treadyEvent:Fire()\n", 1, true)

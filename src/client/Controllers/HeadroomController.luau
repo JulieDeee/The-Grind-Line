@@ -180,7 +180,8 @@ local function check(dt: number)
 	if humanoid.AutoJumpEnabled ~= jumps then
 		humanoid.AutoJumpEnabled = jumps
 	end
-	local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)
+	-- (nor where there's no room for a jump: a body walked at a desk climbs its monitor like a ladder)
+	local climbs = not (barred or (zone and zone:GetAttribute("NoClimbing") == true))
 	if humanoid:GetStateEnabled(Enum.HumanoidStateType.Climbing) ~= climbs then
 		humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing, climbs)
 	end
