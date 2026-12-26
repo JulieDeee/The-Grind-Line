@@ -10,8 +10,9 @@
 --
 -- On a touch screen Roblox jumps for the player at what they walk into. In a home that stays: it's the
 -- way over a coffee table (in Maplewood Apts 2B a piece of trash lies behind a gap too narrow to walk
--- through). Nobody gets up on the taller furniture under a low ceiling (PropService.keepOff). In a camera zone (the restrooms, the narrow stairs) it's off, and where the zone says
--- NoClimbing (the restrooms, all on one floor) nobody climbs up onto a toilet or a sink by walking at it.
+-- through). Nobody gets up on the taller furniture under a low ceiling (PropService.keepOff).
+-- In a camera zone (the restrooms, the narrow stairs) it's off, and where the zone says NoClimbing (the
+-- restrooms, all on one floor) nobody climbs up onto a toilet or a sink by walking at it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
