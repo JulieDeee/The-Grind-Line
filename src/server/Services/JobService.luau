@@ -912,6 +912,7 @@ local function addCleaningSites()
 				target = Vector3.zero,
 				unit = unit,
 				floorY = area.Position.Y - area.Size.Y / 2,
+				keepOut = Floors.shutCorners(jobType, area.Position.X, area.Position.Z),
 			}
 			siteByAddress[`{address}|{jobType}`] = id
 		end

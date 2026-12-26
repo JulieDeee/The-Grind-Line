@@ -80,6 +80,30 @@ function Floors.within(areas: { Area }, x: number, z: number): boolean
 	return false
 end
 
+-- The corners of a home's living room that its furniture shuts off, by job: studs from the middle of the
+-- floor, the same in both houses (src/kit/Colonial.luau furnish). Nobody climbs over a chair under a low
+-- ceiling any more (PropService.keepOff), so no dust lies behind the lounge chair by the stair or behind
+-- the table at the sofa's far end, out of a vacuum's reach (measured in Studio, 2026-12-25).
+local SHUT_CORNERS: { [string]: { Area } } = {
+	HomeCleaning = {
+		{ x0 = -14, x1 = -12.6, z0 = -6.5, z1 = -2 },
+		{ x0 = 12.6, x1 = 14, z0 = -6.5, z1 = -5 },
+	},
+}
+
+-- They, where the floor's middle is at x, z; nil for a job with none.
+function Floors.shutCorners(jobId: string, x: number, z: number): { Area }?
+	local corners = SHUT_CORNERS[jobId]
+	if not corners then
+		return nil
+	end
+	local out: { Area } = {}
+	for i, a in corners do
+		out[i] = { x0 = x + a.x0, x1 = x + a.x1, z0 = z + a.z0, z1 = z + a.z1 }
+	end
+	return out
+end
+
 local SHOP = { z0 = -62.4, z1 = -36 } -- a shop floor, front to back
 
 Floors.PLACES = {

@@ -7,6 +7,8 @@ local Headroom = {}
 Headroom.LOOK = 14 -- studs up from the middle of the player: how far a ceiling matters
 Headroom.CLEAR = 1.2 -- studs left over the head, for the step up onto what a jump lands on (a chair's back)
 Headroom.LEAST = 1.2 -- studs: with less room than this (up on a bed), no jump at all
+-- Studs from the feet to the top of the hair, for the tallest body (7.5), and a little for its landing
+Headroom.TALLEST = 7.8
 
 local OVER = 1.25 -- a jump goes this much higher than the sum says (more on a slow phone: rise)
 
@@ -26,6 +28,13 @@ function Headroom.rise(speed: number, head: number, ceiling: number?, dt: number
 		return speed
 	end
 	return math.min(speed, math.max(0, ceiling - head - Headroom.CLEAR) / math.max(dt, 1 / 240))
+end
+
+-- Can the tallest player stand on something whose top is `room` studs under the ceiling? (QA,
+-- 2026-12-25: up on 2B's bed a tall player's head was 1.1 studs through the ceiling for as long as they
+-- stood there.) Where they can't, nobody gets up on it (PropService.keepOff).
+function Headroom.fits(room: number): boolean
+	return room >= Headroom.TALLEST
 end
 
 return Headroom

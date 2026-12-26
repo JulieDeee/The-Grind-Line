@@ -14,6 +14,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local PropConfig = require(ReplicatedStorage.Shared.Config.Props)
+local Headroom = require(ReplicatedStorage.Shared.Util.Headroom)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Props = PropConfig.Props
 
@@ -204,6 +205,58 @@ function PropService.fit(name: string, placeholder: BasePart, parent: Instance?)
 	return model
 end
 
+-- (QA, 2026-12-25) Under a low ceiling nobody gets up onto a piece they couldn't stand on without
+-- their head going through (Headroom.fits): the room over it is solid, unseen, up to the ceiling, like
+-- the truck stop's toilets. A home's piece is solid to its highest point (a bed to its headboard), so
+-- that's every sofa, bed, chair, TV stand and table lamp under a 10-stud ceiling, but not the coffee
+-- tables, which are the way over to a corner or two. It takes no queries, so nothing looking for floor to
+-- clean, a tool's reach or a ceiling ever finds it. `cframe`, `size`: the piece; `others`: what isn't
+-- a ceiling (the TV over its stand).
+local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others: { Instance })
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = others
+	params.RespectCanCollide = true
+	local top = cframe * Vector3.new(0, size.Y / 2, 0)
+	local hit = Workspace:Raycast(top + Vector3.new(0, 0.05, 0), Vector3.new(0, Headroom.TALLEST, 0), params)
+	local room = if hit then hit.Position.Y - top.Y else nil
+	if room == nil or Headroom.fits(room) then
+		return
+	end
+	local over = Instance.new("Part")
+	over.Name = "NoRoomAbove"
+	over.Anchored = true
+	over.CanQuery = false
+	over.CanTouch = false
+	over.CastShadow = false
+	over.Transparency = 1
+	-- just inside the piece's own outline, so nobody walking past it feels anything new
+	over.Size = Vector3.new(math.max(0.2, size.X - 0.2), room, math.max(0.2, size.Z - 0.2))
+	over.CFrame = cframe * CFrame.new(0, (size.Y + room) / 2, 0)
+	over.Parent = parent
+end
+
+-- In every home with a room to clean ("LivingArea", src/kit/Apartment.luau and Colonial.luau): over its
+-- solid furniture (`fitted`, every prop just put in on the map) and its kitchen counter.
+local function keepOffTall(fitted: { Instance })
+	for _, name in { "Apartment", "Maplewood" } do
+		local place = Workspace:FindFirstChild(name)
+		for _, area in if place then place:GetDescendants() else {} do
+			local unit = if area.Name == "LivingArea" then area.Parent else nil
+			local home = if unit and unit.Name == "LivingRoom" then unit.Parent else unit
+			for _, d in if home then home:GetDescendants() else {} do
+				local prop = Props[d.Name]
+				local scale = d:GetAttribute("Scale")
+				if d:IsA("Model") and prop and prop.solid and type(scale) == "number" then
+					keepOff(d.WorldPivot, prop.size * scale, d.Parent, fitted)
+				elseif d:IsA("BasePart") and d.Name == "Counter" and d.CanCollide then
+					keepOff(d.CFrame, d.Size, d.Parent, fitted)
+				end
+			end
+		end
+	end
+end
+
 -- A store car, cleaned up into a plain parked car: just its visible parts, anchored, in one Model
 -- whose pivot is the middle of the car with the nose to -Z. Nil if it won't load.
 local function loadStoreCar(info: PropConfig.StoreCar): Model?
@@ -379,14 +432,19 @@ function PropService.Start()
 
 		-- Placeholders on the map, and in buildings made by the kit (the upstairs apartments' furniture).
 		Workspace:WaitForChild("Map", 30)
+		local fitted: { Instance } = {}
 		for _, placeholder in Workspace:GetDescendants() do
 			local name = placeholder:GetAttribute("Prop")
 			if placeholder:IsA("BasePart") and type(name) == "string" then
 				if not (name == "Car" and parkStoreCar(placeholder)) then
-					PropService.fit(name, placeholder, placeholder.Parent)
+					local model = PropService.fit(name, placeholder, placeholder.Parent)
+					if model then
+						table.insert(fitted, model)
+					end
 				end
 			end
 		end
+		keepOffTall(fitted)
 		ready = true
 		readyEvent:Fire()
 
