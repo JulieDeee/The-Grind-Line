@@ -24580,6 +24580,16 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 		eq(Headroom.fits(CEILING - piece("CoffeeTable") * scale), true, `a coffee table in {home}: still a step over`)
 	end
 	eq(Headroom.fits(13.2 - piece("Bed") * 1.5), true, "2A's high ceiling: as before")
+	-- The player's own studio, 13.2 high (tools/build-map.luau): only the fridge is too tall to stand on
+	local map = fs.readFile("tools/build-map.luau")
+	local STUDIO = 15.6 - 2.4
+	eq(map:find("height = 15.6, floor = 2.4 }", 1, true) ~= nil, true, "the studios' ceiling")
+	for name, tall in { Dresser = 4.35, Counter = 3.9, Headboard = 5.25, Desk = 3.6 } do
+		eq(Headroom.fits(STUDIO - tall), true, `{name}: room for the tallest`)
+	end
+	eq(map:find("y + 7.6", 1, true) ~= nil, true, "the fridge's top")
+	eq(Headroom.fits(STUDIO - 7.6), false, "the fridge: nobody up there")
+	eq(fs.readFile("src/server/Services/PropService.luau"):find('d.Name == "Fridge"', 1, true) ~= nil, true, "so it's covered")
 	eq(Headroom.TALLEST >= 7.7, true, "the tallest body measured, its hair included (7.5), and a little for its landing")
 	local ps = fs.readFile("src/server/Services/PropService.luau")
 	local over = ps:match("local function keepOff%(.-\nend\n") or ""

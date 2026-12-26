@@ -237,8 +237,17 @@ local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others:
 end
 
 -- In every home with a room to clean ("LivingArea", src/kit/Apartment.luau and Colonial.luau): over its
--- solid furniture (`fitted`, every prop just put in on the map) and its kitchen counter.
+-- solid furniture (`fitted`, every prop just put in on the map) and its kitchen counter. And in the
+-- player's own studio and 2A beside it (tools/build-map.luau), 13.2 high: over the fridge, which a
+-- player could get up on from the counter. Everything else there leaves room for the tallest.
 local function keepOffTall(fitted: { Instance })
+	local map = Workspace:FindFirstChild("Map")
+	local studios = map and map:FindFirstChild("Apartment")
+	for _, d in if studios then studios:GetDescendants() else {} do
+		if d:IsA("BasePart") and d.Name == "Fridge" and d.CanCollide then
+			keepOff(d.CFrame, d.Size, d.Parent, fitted)
+		end
+	end
 	for _, name in { "Apartment", "Maplewood" } do
 		local place = Workspace:FindFirstChild(name)
 		for _, area in if place then place:GetDescendants() else {} do
