@@ -209,9 +209,9 @@ end
 -- their head going through (Headroom.fits): the room over it is solid, unseen, up to the ceiling, like
 -- the truck stop's toilets. A home's piece is solid to its highest point (a bed to its headboard), so
 -- that's every sofa, bed, chair, TV stand and table lamp under a 10-stud ceiling, but not the coffee
--- tables, which are the way over to a corner or two. It takes no queries, so nothing looking for floor to
--- clean, a tool's reach or a ceiling ever finds it. `cframe`, `size`: the piece; `others`: what isn't
--- a ceiling (the TV over its stand).
+-- tables, which are the way over to a corner or two. It's exactly over the piece, which is solid
+-- itself, so whatever looks for free floor to clean finds what it did before. `cframe`, `size`: the
+-- piece; `others`: what isn't a ceiling (the TV over its stand).
 local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others: { Instance })
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -226,13 +226,12 @@ local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others:
 	local over = Instance.new("Part")
 	over.Name = "NoRoomAbove"
 	over.Anchored = true
-	over.CanQuery = false
 	over.CanTouch = false
 	over.CastShadow = false
 	over.Transparency = 1
-	-- a hair past the piece's own outline: a body can land on even a tenth of a stud left bare, and is then
-	-- shoved up by this (QA, 2026-12-25, section 22.1)
-	over.Size = Vector3.new(size.X + 0.1, room, size.Z + 0.1)
+	-- the piece's whole outline: a body can land on even a tenth of a stud left bare, and is then shoved up
+	-- by this (QA, 2026-12-25, section 22.1); and no more, or the floor beside it would get less dust
+	over.Size = Vector3.new(size.X, room, size.Z)
 	over.CFrame = cframe * CFrame.new(0, (size.Y + room) / 2, 0)
 	over.Parent = parent
 end

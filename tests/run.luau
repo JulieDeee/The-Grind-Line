@@ -24596,9 +24596,8 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 	eq(Headroom.TALLEST >= 7.7, true, "the tallest body measured, its hair included (7.5), and a little for its landing")
 	local ps = fs.readFile("src/server/Services/PropService.luau")
 	local over = ps:match("local function keepOff%(.-\nend\n") or ""
-	eq(over:find("over.CanQuery = false", 1, true) ~= nil, true, "no look for a clean floor, a reach or a ceiling finds it")
 	eq(over:find("over.CanCollide", 1, true), nil, "but it's solid")
-	eq(over:find("over.Size = Vector3.new(size.X + 0.1, room, size.Z + 0.1)", 1, true) ~= nil, true, "no edge of the piece is left bare")
+	eq(over:find("over.Size = Vector3.new(size.X, room, size.Z)", 1, true) ~= nil, true, "no edge of the piece is left bare")
 	-- Anywhere else, up on something too close to the ceiling, the body stands lower (measured: the default
 	-- body 5.06 from feet to head, its hips at 2.01; the tallest 6.76, hips at 3.09)
 	for _, body in { { 2.01, 3.05 }, { 3.09, 3.67 } } do
