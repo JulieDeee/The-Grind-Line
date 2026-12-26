@@ -13,6 +13,7 @@ local CONTROLLER_ORDER = {
 	"TrafficController",
 	"AmbienceController",
 	"SceneryController",
+	"FarPlantController", -- (2026-12-26) the townhomes' plants fade out far away, on your screen only
 	"EventController",
 	"SocialController", -- (Milestone 8) invitations and the block list
 	"CareerController", -- (Milestone 9) skill level-ups, the Training Center and Certification Office

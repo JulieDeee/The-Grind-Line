@@ -8,9 +8,14 @@
 -- see most of each other's beds (Residential, 2026-12-24). A lighter copy of a plant saved nothing: the
 -- engine's lightest version of these meshes has all their triangles.
 --
+-- The townhomes' own plants fade much nearer, by a second set of distances (COURTYARD, FarPlantController).
+--
 -- Pure Luau: no Roblox APIs, no requires.
 
 local FarFlowers = {}
+
+-- A set of distances. A garden bed's are the ones just below, and what's used where none is given.
+export type Range = { NEAR: number, START: number, GONE: number, BAND: number, FADE_SECONDS: number }
 
 -- Distances from the camera, in studs. A plant is about 2 across. (Tried in Studio, 2026-12-26, across
 -- Willow Crescent: with none drawn at 200 the bare soil could be made out; at 240, only much enlarged.)
@@ -23,24 +28,51 @@ FarFlowers.FADE_SECONDS = 1.5 -- and never faster than this, from a car either
 FarFlowers.CHECK_SECONDS = 0.1
 FarFlowers.REST_SECONDS = 4 -- a bed just finished is left alone until its flowers have stopped growing
 
+-- The townhomes' window boxes, front gardens and terraces (Residential, 2026-12-26): down the courtyard
+-- both rows are over the triangles a view may have, so their plants go this near. A plant is some 25 pixels
+-- high there on a computer's screen. The fade is quicker than a bed's: at 1.5 seconds one coming nearer on
+-- a bike (29 studs a second) would still see a plant jump from a quarter see-through to solid.
+FarFlowers.COURTYARD = { NEAR = 30, START = 50, GONE = 80, BAND = 12, FADE_SECONDS = 1 } :: Range
+
+local BEDS: Range = {
+	NEAR = FarFlowers.NEAR,
+	START = FarFlowers.START,
+	GONE = FarFlowers.GONE,
+	BAND = FarFlowers.BAND,
+	FADE_SECONDS = FarFlowers.FADE_SECONDS,
+}
+
+-- From 0 to 1, never near each other for two that come one after the other (steps of the golden ratio).
+function FarFlowers.spread(index: number): number
+	return (index * 0.618034) % 1
+end
+
 -- A plant's turn to go, from 0 (the first) to 1: the front row's before the back row's, and never two
--- neighbours one after the other (`index`: its place in the bed; steps of the golden ratio spread out).
+-- neighbours one after the other (`index`: its place in the bed).
 function FarFlowers.turn(tall: boolean, index: number): number
-	return (if tall then 0.5 else 0) + 0.5 * ((index * 0.618034) % 1)
+	return (if tall then 0.5 else 0) + 0.5 * FarFlowers.spread(index)
 end
 
 -- How see-through a plant should be from this far: 0 solid, 1 not drawn.
-function FarFlowers.wanted(distance: number, turn: number): number
-	local from = FarFlowers.START + turn * (FarFlowers.GONE - FarFlowers.BAND - FarFlowers.START)
-	return math.clamp((distance - from) / FarFlowers.BAND, 0, 1)
+function FarFlowers.wanted(distance: number, turn: number, range: Range?): number
+	local r = range or BEDS
+	local from = r.START + turn * (r.GONE - r.BAND - r.START)
+	return math.clamp((distance - from) / r.BAND, 0, 1)
 end
 
 -- How see-through it is after `seconds` more: on its way there from `now`, no faster than FADE_SECONDS.
-function FarFlowers.toward(now: number, wanted: number, distance: number, seconds: number): number
-	if distance < FarFlowers.NEAR then
+function FarFlowers.toward(
+	now: number,
+	wanted: number,
+	distance: number,
+	seconds: number,
+	range: Range?
+): number
+	local r = range or BEDS
+	if distance < r.NEAR then
 		return wanted
 	end
-	local most = seconds / FarFlowers.FADE_SECONDS
+	local most = seconds / r.FADE_SECONDS
 	return math.clamp(wanted, now - most, now + most)
 end
 

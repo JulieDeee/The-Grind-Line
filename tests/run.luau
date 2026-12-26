@@ -16551,6 +16551,184 @@ test("far flowers: finished beds only, once they've grown; working at one and we
 	assert(work:find("kept[siteId :: string] = nil\n\t\tcleanup(old, 0)", 1, true), "the old makes way")
 end)
 
+test("far plants: the townhomes' fade much nearer, and the garden beds' distances don't change", function()
+	local FarFlowers = require("../src/shared/Util/FarFlowers")
+	for distance = 0, 300, 3 do
+		for index = 1, 20 do
+			local turn = FarFlowers.spread(index)
+			local bed = math.clamp((distance - (160 + turn * 60)) / 20, 0, 1) -- as it was before (2026-12-25)
+			eq(FarFlowers.wanted(distance, turn), bed, "a bed's fade")
+			local step = if distance < 60 then bed else math.clamp(bed, 0.5 - 0.1 / 1.5, 0.5 + 0.1 / 1.5)
+			eq(FarFlowers.toward(0.5, bed, distance, 0.1), step, "at a bed's pace")
+		end
+	end
+	local range = FarFlowers.COURTYARD
+	for index = 1, 40 do
+		local turn = FarFlowers.spread(index)
+		eq(FarFlowers.wanted(range.START, turn, range), 0, "whole near by")
+		eq(FarFlowers.wanted(range.GONE, turn, range), 1, "gone")
+		-- coming nearer, on foot (16 to 21 studs a second) or on either bike: none jumps when it's near
+		for _, speed in { 16, 21, 26, 29 } do
+			local faded, distance, dt = 1, range.GONE + 20, FarFlowers.CHECK_SECONDS
+			while distance > 0 do
+				distance -= speed * dt
+				local was = faded
+				faded = FarFlowers.toward(was, FarFlowers.wanted(distance, turn, range), distance, dt, range)
+				assert(math.abs(faded - was) <= dt / range.FADE_SECONDS + 1e-6, `a jump at {distance} ({speed} a second)`)
+			end
+			eq(faded, 0, "and it's all there")
+		end
+	end
+end)
+
+test("far plants: a tagged plant fades on this screen only, comes in as it should be, and is left whole", function()
+	local FarFlowers = require("../src/shared/Util/FarFlowers")
+	local Vector3 = require("@lune/roblox").Vector3
+	local source = fs.readFile("src/client/Controllers/FarPlantController.luau")
+	local added, removed, start
+	local tagged = {}
+	local camera = { CFrame = { Position = Vector3.new(0, 5, 0) } }
+	local function signal(set)
+		return { Connect = function(_, fn)
+			set(fn)
+		end }
+	end
+	local services = {
+		Workspace = { CurrentCamera = camera },
+		ReplicatedStorage = { Shared = { Util = { FarFlowers = "FarFlowers" } } },
+		CollectionService = {
+			GetInstanceAddedSignal = function(_, tag)
+				eq(tag, "FarPlant")
+				return signal(function(fn)
+					added = fn
+				end)
+			end,
+			GetInstanceRemovedSignal = function()
+				return signal(function(fn)
+					removed = fn
+				end)
+			end,
+			GetTagged = function()
+				return tagged
+			end,
+		},
+	}
+	local writes = 0
+	local function plant(x: number, z: number, class: string?): any
+		local held = 0
+		return setmetatable({
+			Position = Vector3.new(x, 2, z),
+			IsA = function(_, c)
+				return c == (class or "BasePart")
+			end,
+		}, {
+			__index = function(_, key)
+				return if key == "Transparency" then held else nil
+			end,
+			__newindex = function(_, key, value)
+				eq(key, "Transparency", "nothing else is changed")
+				held = value
+				writes += 1
+			end,
+		})
+	end
+	for i = 0, 29 do
+		table.insert(tagged, plant(i * 6, if i % 2 == 0 then 20 else -20)) -- a row each side, 174 studs long
+	end
+	table.insert(tagged, plant(3, 3, "Folder")) -- a wrong tag does no harm
+	local controller = require("@lune/luau").load(source, {
+		environment = {
+			game = { GetService = function(_, name)
+				return services[name]
+			end },
+			require = function(what)
+				eq(what, "FarFlowers")
+				return FarFlowers
+			end,
+			Vector3 = Vector3,
+			task = { wait = function(seconds)
+				eq(seconds, FarFlowers.CHECK_SECONDS)
+				start = true
+				coroutine.yield()
+				return seconds
+			end },
+		},
+	})()
+	coroutine.wrap(controller.Start)()
+	eq(start, true, "it goes round")
+	local function solid(): (number, number, number)
+		local whole, gone, between = 0, 0, 0
+		for i = 1, 30 do
+			local t = tagged[i].Transparency
+			if t == 0 then
+				whole += 1
+			elseif t == 1 then
+				gone += 1
+			else
+				between += 1
+			end
+		end
+		return whole, gone, between
+	end
+	-- from one end: near ones whole, far ones not drawn, from the first moment
+	local function check(at: any)
+		for i = 1, 30 do
+			local away = (tagged[i].Position - at).Magnitude
+			local t = tagged[i].Transparency
+			eq(away > 50 or t == 0, true, `{away} away: whole`)
+			eq(away < 80 or t == 1, true, `{away} away: not drawn`)
+		end
+	end
+	check(camera.CFrame.Position)
+	local whole, gone = solid()
+	eq(whole >= 8 and gone >= 14, true, `{whole} whole, {gone} gone`)
+	-- walking to the other end: they come and go a little at a time
+	local before = {}
+	for x = 0, 174, 2 do
+		for i = 1, 30 do
+			before[i] = tagged[i].Transparency
+		end
+		controller.look(Vector3.new(x, 5, 0), 0.125)
+		for i = 1, 30 do
+			eq(math.abs(tagged[i].Transparency - before[i]) <= 0.125 + 1e-6, true, "never a jump on foot")
+		end
+	end
+	for _ = 1, 20 do
+		controller.look(Vector3.new(174, 5, 0), 0.1)
+	end
+	check(Vector3.new(174, 5, 0))
+	-- standing still, nothing is set again
+	writes = 0
+	for _ = 1, 20 do
+		controller.look(Vector3.new(174, 5, 0), 0.1)
+	end
+	eq(writes, 0, "at rest")
+	-- far from all of it, then back: gone, then every one whole near it
+	for _ = 1, 20 do
+		controller.look(Vector3.new(2000, 5, 0), 0.1)
+	end
+	eq(select(2, solid()), 30, "none drawn from far off")
+	-- one that comes in far away (streaming) is never seen; one near is whole
+	camera.CFrame.Position = Vector3.new(0, 5, 0)
+	local far, near = plant(150, 20), plant(4, 20)
+	added(far)
+	added(near)
+	eq(far.Transparency, 1)
+	eq(near.Transparency, 0)
+	-- gone from the map, or its tag taken off: whole again, and left alone
+	removed(far)
+	eq(far.Transparency, 0)
+	writes = 0
+	removed(far)
+	controller.look(Vector3.new(2000, 5, 0), 0.1)
+	eq(far.Transparency, 0)
+	-- the controller starts with the others, and the garden job's beds keep their own loop
+	local entry = fs.readFile("src/client/init.client.luau")
+	eq(entry:find('\t"FarPlantController",', 1, true) ~= nil, true)
+	local work = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(work:find("FarFlowers.wanted(distance, bloom.turn)\n", 1, true) ~= nil, true, "a bed's own distances")
+end)
+
 test("prop meshes come from the saved cache first", function()
 	local props = fs.readFile("src/server/Services/PropService.luau")
 	local cacheAt = props:find('FindFirstChild("PropMeshCache")', 1, true)
