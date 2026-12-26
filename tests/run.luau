@@ -24572,7 +24572,7 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 	end
 	local CEILING = 10 -- Maplewood Apts 1B and 2B, 12 Oak Ln, 7 Birch Ct
 	for home, scale in { ["the upstairs apartments"] = 1.5, ["the two houses"] = 1.3 } do
-		for _, name in { "Sofa", "Bed", "LoungeChair", "Armchair", "SideTable", "Bookshelf", "DiningSet" } do
+		for _, name in { "Sofa", "Bed", "LoungeChair", "Armchair", "SideTable", "Bookshelf", "DiningSet", "TVStand" } do
 			local tall, box = piece(name)
 			eq(box, true, `{name}: solid to its highest point`)
 			eq(Headroom.fits(CEILING - tall * scale), false, `{name} in {home}: nobody up there`)
@@ -24580,7 +24580,7 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 		eq(Headroom.fits(CEILING - piece("CoffeeTable") * scale), true, `a coffee table in {home}: still a step over`)
 	end
 	eq(Headroom.fits(13.2 - piece("Bed") * 1.5), true, "2A's high ceiling: as before")
-	eq(Headroom.TALLEST >= 6.9, true, "the tallest body measured, its hair included (6.8), and a little")
+	eq(Headroom.TALLEST >= 7.7, true, "the tallest body measured, its hair included (7.5), and a little for its landing")
 	local ps = fs.readFile("src/server/Services/PropService.luau")
 	local over = ps:match("local function keepOff%(.-\nend\n") or ""
 	eq(over:find("over.CanQuery = false", 1, true) ~= nil, true, "no look for a clean floor, a reach or a ceiling finds it")

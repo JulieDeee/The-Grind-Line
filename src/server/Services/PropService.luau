@@ -208,8 +208,8 @@ end
 -- (QA, 2026-12-25) Under a low ceiling nobody gets up onto a piece they couldn't stand on without
 -- their head going through (Headroom.fits): the room over it is solid, unseen, up to the ceiling, like
 -- the truck stop's toilets. A home's piece is solid to its highest point (a bed to its headboard), so
--- that's every sofa, bed, chair and table lamp under a 10-stud ceiling, but not the coffee tables,
--- which are the way over to a corner or two. It takes no queries, so nothing looking for floor to
+-- that's every sofa, bed, chair, TV stand and table lamp under a 10-stud ceiling, but not the coffee
+-- tables, which are the way over to a corner or two. It takes no queries, so nothing looking for floor to
 -- clean, a tool's reach or a ceiling ever finds it. `cframe`, `size`: the piece; `others`: what isn't
 -- a ceiling (the TV over its stand).
 local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others: { Instance })
