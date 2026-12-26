@@ -950,6 +950,9 @@ end
 
 local function show(card: Card)
 	current = card
+	-- (an older card still up goes: this one has everything on it, and closing that one would have told
+	-- the server this one was seen)
+	gui.Enabled = false
 	-- the job's or the run's own reward card goes first, a ringing call (7.5), and an open phone the
 	-- card would be behind (it shows once the phone goes down)
 	while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do
@@ -975,6 +978,17 @@ local function show(card: Card)
 	grow:Play()
 	if chime then
 		SoundService:PlayLocalSound(chime)
+	end
+	-- a call, or the player, can bring the phone up over the card: it steps aside meanwhile
+	while current == card do
+		local covered = phoneInFront()
+		if gui.Enabled == covered then
+			if not covered then
+				render(card) -- (the screen may have turned, or the cash changed)
+			end
+			gui.Enabled = not covered
+		end
+		task.wait(0.1)
 	end
 end
 

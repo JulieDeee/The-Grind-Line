@@ -10526,6 +10526,120 @@ test("level-up card: it waits for an open phone on a touch screen, which would c
 	eq(inFront(), false, "a computer: beside each other, as before")
 end)
 
+-- (Gameplay, 2026-12-26: the next call comes 5 to 12 seconds after a job, with the card still up)
+test("level-up card: it steps aside for a call, and a newer card is never marked seen for an older one", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	local function part(from: string): string
+		local a = src:find(from, 1, true) :: number
+		local _, b = src:find("\nend\n", a, true)
+		return src:sub(a, b)
+	end
+	local phone = { open = false, ringing = false }
+	local gui = { Enabled = false }
+	local sent, drawn = {}, {}
+	local clock = 0
+	local env = {
+		gui = gui,
+		panel = {
+			FindFirstChildOfClass = function()
+				return {}
+			end,
+		},
+		os = {
+			clock = function()
+				return clock
+			end,
+		},
+		task = { wait = coroutine.yield },
+		render = function(card)
+			table.insert(drawn, card.to)
+		end,
+		TweenService = {
+			Create = function()
+				return { Play = function() end, Completed = { Once = function() end } }
+			end,
+		},
+		TweenInfo = { new = function() end },
+		Net = {
+			event = function()
+				return {
+					FireServer = function(_, action, to, count)
+						table.insert(sent, `{action} {to} {count}`)
+					end,
+				}
+			end,
+		},
+		PhoneController = {
+			IsFullScreen = function()
+				return false
+			end,
+			IsOpen = function()
+				return phone.open
+			end,
+			IsRinging = function()
+				return phone.ringing
+			end,
+		},
+		UserInputService = { PreferredInput = "Touch" },
+		Enum = {
+			PreferredInput = { Touch = "Touch" },
+			EasingStyle = {},
+			EasingDirection = {},
+		},
+	}
+	local card = require("@lune/luau").load(
+		"local current, refit, chime\nlocal waitUntil = 0\n"
+			.. part("local function close(openApp: string?)"):gsub("openApp: string%?", "openApp")
+			.. part("local function phoneInFront(): boolean")
+			.. part("local function show(card: Card)"):gsub("card: Card", "card"):gsub(":: UIScale", "")
+			.. "return { show = show, close = close, hold = function(t) waitUntil = t end }",
+		{ environment = env }
+	)()
+	local running = {}
+	local function arrive(to: number, count: number)
+		local thread = coroutine.create(card.show)
+		table.insert(running, thread)
+		assert(coroutine.resume(thread, { to = to, count = count }))
+	end
+	local function later()
+		clock += 0.25
+		for _, thread in running do
+			if coroutine.status(thread) == "suspended" then
+				assert(coroutine.resume(thread))
+			end
+		end
+	end
+	-- a call raises the phone over it: away, and back once the phone is down
+	arrive(11, 4)
+	eq(gui.Enabled, true, "up at once")
+	later()
+	eq(#drawn, 1, "and left alone")
+	phone.open, phone.ringing = true, true
+	later()
+	eq(gui.Enabled, false, "a call: it steps aside")
+	phone.open, phone.ringing = false, false
+	later()
+	eq(gui.Enabled, true, "declined: it's back")
+	eq(#drawn, 2, "drawn for the screen as it is now")
+	eq(#sent, 0, "not seen yet")
+	-- a newer card while the older one is up: that one goes, and can't be closed for the new one
+	card.hold(clock + 4)
+	arrive(12, 5)
+	eq(gui.Enabled, false, "the older one goes while the job's reward card is up")
+	later()
+	eq(gui.Enabled, false, "and stays away")
+	clock += 4
+	later()
+	eq(gui.Enabled and drawn[#drawn], 12, "then the newer one")
+	card.close(nil)
+	eq(table.concat(sent, ", "), "Shown 12 5", "seen once, when it was")
+	later()
+	eq(gui.Enabled, false, "closed for good")
+	for _, thread in running do
+		eq(coroutine.status(thread), "dead", "nothing left watching")
+	end
+end)
+
 test("level-up card: its list is measured at full size, not while the card grows", function()
 	local card = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
 	local _, measured = card:gsub("AbsoluteContentSize", "")
