@@ -24588,6 +24588,37 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 	local laid, open = ps:find("\t\tkeepOffTall(fitted)\n", 1, true), ps:find("\t\tready = true\n\t\treadyEvent:Fire()\n", 1, true)
 	eq(laid ~= nil and open ~= nil and laid < open, true, "there before anyone's let in to work")
 end)
+test("house cleaning: no dust in the corners nobody can reach now, and all the rest as before", function()
+	-- (2026-12-25, walked in Studio: with nobody climbing the chairs, 2 of 51 marks were out of a vacuum's
+	-- reach, so nobody could have had a perfect clean. The apartments have no such corner.)
+	local Floors = require("../src/shared/Config/Floors")
+	local Grid = require("../src/shared/Util/Grid")
+	local Jobs = require("../src/shared/Config/Jobs")
+	local WIDE, DEEP = 27.6, 12.6 -- the living room's floor, in both houses
+	for house, middle in { ["12 Oak Ln"] = { -134.5, 77 }, ["7 Birch Ct"] = { 45.5, 199 } } do
+		local shut = assert(Floors.shutCorners("HomeCleaning", middle[1], middle[2]), house)
+		for s, want in { 0, 0, 4 } do
+			local step = Jobs.HomeCleaning.steps[s]
+			if step.surface ~= "Room" then
+				continue
+			end
+			local cols, rows = Grid.layout(WIDE, DEEP, step.cellSize)
+			local out = {}
+			for row = 1, rows do
+				for col = 1, cols do
+					local x, z = Grid.cellOffset(col, row, cols, rows, WIDE, DEEP)
+					if Floors.within(shut, middle[1] + x, middle[2] + z) then
+						table.insert(out, `{math.round(x)},{math.round(z)}`)
+					end
+				end
+			end
+			eq(#out, want, `{house}, {step.label}: {table.concat(out, " ")}`)
+		end
+	end
+	eq(Floors.shutCorners("HouseCleaning", -60.6, -37.9), nil, "the apartments: none")
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(js:find("keepOut = Floors.shutCorners(jobType, area.Position.X, area.Position.Z),", 1, true) ~= nil, true, "and the site uses them")
+end)
 test("doors: none closes by itself on a player standing where it swings", function()
 	-- (QA, 2026-12-25: a restroom door shut after 12 s and pushed a player 3.7 studs through the doorway)
 	local ds = require("@lune/fs").readFile("src/server/Services/DoorService.luau")
