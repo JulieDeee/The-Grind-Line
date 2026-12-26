@@ -965,8 +965,9 @@ local function grounds(m: Instance, originS: CFrame, originN: CFrame, wings: { M
 		)
 	end
 	-- shade trees at the lawn's corners
-	Scene.place(g, "StoreOak", CFrame.new(SIDEWALK_X + 12, 0, NORTH_Z - 4) * CFrame.Angles(0, 1.2, 0), 0.9)
-	Scene.place(g, "StoreMaple", CFrame.new(SIDEWALK_X + 11, 0, SOUTH_Z + 8) * CFrame.Angles(0, 2.6, 0), 0.9)
+	-- by the building and its walk: a quarter smaller (Julie, 2026-12-26; Scene.streetTreeHeight)
+	Scene.place(g, "StoreOak", CFrame.new(SIDEWALK_X + 12, 0, NORTH_Z - 4) * CFrame.Angles(0, 1.2, 0), 0.9, true)
+	Scene.place(g, "StoreMaple", CFrame.new(SIDEWALK_X + 11, 0, SOUTH_Z + 8) * CFrame.Angles(0, 2.6, 0), 0.9, true)
 	-- the wings' outer ends: the south one has the side door, which meets the path from Main Street;
 	-- the north one (the classroom's whiteboard wall) has two windows
 	for _, s2 in { -1, 1 } do -- -1: south wing's outer (south) end, +1: north wing's outer end

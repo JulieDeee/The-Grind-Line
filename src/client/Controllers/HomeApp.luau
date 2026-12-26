@@ -806,6 +806,9 @@ end
 local function pieceCard(parent: Instance, order: number, item: any, placeId: string)
 	local status, label = statusOf(item, placeId)
 	local f = whiteCard(parent, order, 6)
+	local elsewhere = if status == "Owned"
+		then HomeView.elsewhere(home().decor, standing, item.id, placeId)
+		else nil
 	local listed = Items.get(item.id)
 	if listed and item.model then
 		ShopApps.picture(f, listed, UDim2.new(1, 0, 0, 120), { order = 1 })
@@ -823,7 +826,10 @@ local function pieceCard(parent: Instance, order: number, item: any, placeId: st
 			LayoutOrder = 2,
 			Size = UDim2.fromOffset(0, 24),
 			AutomaticSize = Enum.AutomaticSize.X,
-			Text = if status == "Placed" then "Owned" else "In storage",
+			Text = if status == "Placed"
+				then "Owned"
+				elseif elsewhere then `Now: {elsewhere}`
+				else "In storage",
 			TextColor3 = INK_MUTED,
 			Font = Theme.Fonts.Medium,
 			TextSize = 12,
@@ -836,7 +842,7 @@ local function pieceCard(parent: Instance, order: number, item: any, placeId: st
 			act("Clear", placeId, nil, `{fullName(item)} put away`)
 		end)
 	elseif status == "Owned" then
-		button(f, 4, "Place here", "primary", function()
+		button(f, 4, if elsewhere then "Move here" else "Place here", "primary", function()
 			act("Place", placeId, item.id, `{fullName(item)} is in your home`)
 		end)
 	elseif status == "ComingSoon" then
@@ -949,9 +955,9 @@ HomeApp.screens = {
 	Home = screen,
 }
 
--- The app was opened: start at My home.
+-- The app was opened: start at My home, or at Decorations from a painting in Shopping.
 function HomeApp.reset()
-	state.tab = "MyHome"
+	state.tab = if ShopApps.isArranging() then "Decorations" else "MyHome"
 	state.place = nil
 	state.confirmRestore = 0
 end

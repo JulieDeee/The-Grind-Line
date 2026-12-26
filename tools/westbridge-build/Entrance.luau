@@ -527,7 +527,9 @@ function Entrance.creek()
 		local x, side, back = t[1], t[4], t[5]
 		local z = side == -1 and math.max(creekEdge(x, -1) - back, -397) or trailMid(x) + 4 + back
 		if free(x, z, 2, 0.4, 9) then
-			local tree = WB.tree(groves, t[2], x, z, t[3], 900 + i)
+			-- (Julie, 2026-12-26) the north bank's trees (Gateway Drive's side) are street trees, a
+			-- quarter smaller; the far bank's (the trail's) keep their size
+			local tree = WB.tree(groves, t[2], x, z, t[3], 900 + i, nil, side == 1)
 			if tree and side == 1 then standBack(tree, x, z, back) end -- (Q-T1)
 		end
 	end

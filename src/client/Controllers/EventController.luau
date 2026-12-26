@@ -67,6 +67,20 @@ function EventController.onReminder(listener: (eventId: string) -> ())
 	table.insert(reminderListeners, listener)
 end
 
+-- Is the phone over a run's notice? The full-screen phone covers the whole game screen. A small
+-- sideways phone has "Bigger phone" beside it, which would cover the notice's Directions button once
+-- the HUD's column has the bike's pill (2026-12-26, from the iPhone 7's sizes in Studio). The notice
+-- waits, and the phone shows its own message meanwhile (CommunityApp).
+function EventController.phoneCovers(): boolean
+	local playerGui = player:FindFirstChild("PlayerGui")
+	local gui = playerGui and playerGui:FindFirstChild("Phone")
+	if not gui then
+		return false
+	end
+	local chips = gui:FindFirstChild("PhoneChips") :: any
+	return gui:GetAttribute("FullScreen") == true or (chips ~= nil and chips.Visible == true)
+end
+
 local function clock(seconds: number): string
 	seconds = math.max(0, math.ceil(seconds))
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
@@ -564,11 +578,11 @@ function EventController.Start()
 		return humanoid ~= nil and humanoid.SeatPart ~= nil and humanoid.SeatPart:IsA("VehicleSeat")
 	end
 
-	-- A notice waits for a ringing call, the job's reward card, this run's completion card and the
-	-- full-screen phone (it covers the game screen: the phone shows its own toast meanwhile).
+	-- A notice waits for a ringing call, the job's reward card, this run's completion card and a
+	-- phone that would cover it (the phone shows its own toast meanwhile).
 	local function noticeClear(): boolean
 		local p = phone()
-		if p and ((p.IsRinging and p.IsRinging()) or (p.IsFullScreen and p.IsFullScreen())) then
+		if (p and p.IsRinging and p.IsRinging()) or EventController.phoneCovers() then
 			return false
 		end
 		if os.clock() < rewardUntil or card.Visible then

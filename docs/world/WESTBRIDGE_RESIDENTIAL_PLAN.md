@@ -619,6 +619,60 @@ calls are 55 to 97 throughout, against 600):
   Worked out from each plant's place, checked against the eight readings above: about 735,000 from the west end and
   590,000 from the Linden Court end. Fading from 60 to 90: about 770,000 and 615,000. The window boxes can't be kept
   whole: without a single garden plant the west end would still read about 840,000.
+- **Houses 4, 7, 8 and 9 built, and the new homes walked, 2026-12-26** (houses 5 and 6 wait for their trees). In Studio,
+  for Executive Development's save. Parts: 855, 564, 762 and 861; 14,498 residential in all; no JobType.
+  - **Walked in a Play with the tallest body** (head top 6.78), on its own legs, doors open on that screen only:
+    townhomes 5 to 14 and the four houses, in at the front door, every room, the back door, up and down every stair.
+    Every point reached. The least room over the head: 0.61 to 0.81 in the townhomes; 0.05 to 0.09 in the houses, on the
+    way down the lower flight, where the height is 6.91, the same as at house 1.
+  - **Read in that Play** (triangles): the crescent's highest is 699,496, its east side from the south; the bottom from the
+    west 578,636 and from the east 551,842; the west side looking south 546,597. The houses' garden beds, in bloom, are
+    101,000, 41,000, 56,000 and 215,000 of these. The courtyard: 1,083,600 from the west end, 931,504 from Linden Court.
+  - **To expect at houses 5 and 6:** 8 and 9 (the same two designs) added 241,000 to the east side in Edit, and their
+    beds about 100,000 in a Play. So the bottom of the crescent could pass 800,000 with 5 and 6: read there first.
+  - **Worked out on disk (2026-12-26): yes, houses 5 and 6 would take the bottom of the crescent over 800,000.** Their
+    beds add 147,000 to both ends' views (from each plant's place; the same sum gives the four measured shares within
+    about 6,000). The houses themselves add at least about 209,000 (three birches at 30,600, a dogwood at about 80,000,
+    back beds and window boxes), before the maple, the oak, the pine and the walls. So at least about 935,000 from the
+    west and 908,000 from the east. **The beds' fade by 80 studs alone doesn't settle it:** it leaves at least about
+    747,000 and 738,000, again before those three trees and the walls, so at or over the line. A pine for house 5's
+    dogwood takes about 80,000 off, less the pine's own. To be measured in block B's Play with copies of houses 8 and 9
+    on the tester's own screen.
+  - Pictures 85 to 90. A reading counts only once it's steady for several in a row with the camera checked: one set was
+    thrown out for that.
+- **Block B built, 2026-12-26:** its five flats, bike room, grounds with the courtyard's other three trees, and the
+  residents' parking, up to World's way in from Market Street. 1,463 parts; 15,961 residential in all; no JobType. For
+  Executive Development's save. 31 of 33 homes stand; houses 5 and 6 are left.
+  - **Walked in a Play with the tallest body:** the entrance, the bike room, the stairs both ways, every room of the five
+    flats, the parking and out to Market Street's sidewalk. Every point reached; the least over the head is 0.55.
+  - **One change to what was approved: the bike room's two back windows are frosted right through** (they were
+    see-through frosted), with one sheet of the same glass inside the wall. Its front is all glass, so the game drew
+    the city behind the block: 1,364,951 triangles from Market Street, now 502,103. Picture 94.
+  - **Read in the Play** (triangles; in brackets the same view with block B's planning block in its place):
+    from Market Street into the parking 502,103 (381,914); the front from the parking 486,763 (366,359); the North
+    row's backs 721,217 (720,989); the bottom of the crescent from the west 577,964 (the same). **Over 800,000:**
+    the crescent's east side from the south 864,416 (683,568), the only one block B took over the line; the townhome
+    courtyard from the west 1,168,754 (1,083,948); and three views not read in a Play before: the apartment
+    courtyard from the west 1,335,915 (1,186,222) and from the parking's corner 2,077,620 (1,973,081), and the crescent's
+    west side looking north 1,793,133 (1,658,639).
+  - **The dogwood is the heavy tree:** about 134,000 triangles, against birch 36,000, oak 32,000, maple 8,600 and pine
+    8,400 (and a lot's 30,000). Four stand, behind houses 3, 4, 8 and 9. Without them the crescent's east side reads
+    738,164. With the far beds gone by 80 studs instead it would still be about 830,000.
+  - **Houses 5 and 6 measured with copies of 8 and 9 on the tester's screen** (the four dogwoods standing):
+
+    | View | Now | With 5 and 6 as planned | and the far beds gone by 80 | With a pine and a birch | and the far beds gone by 80 |
+    |---|---|---|---|---|---|
+    | Bottom, from the west | 578,636 | 1,054,767 | 868,076 | 953,812 | **772,624** |
+    | Bottom, from the east | 551,830 | 883,427 | 717,125 | 895,803 | **729,573** |
+    | West side, looking south | 546,597 | 1,029,864 | 723,854 | 931,902 | **631,198** |
+
+    So the two houses need both: the pine and the birch, and the beds' fade. Neither alone is enough.
+  - **The townhomes' fade needs to be nearer than planned:** with the plants gone by 80, the courtyard's west end now reads
+    816,520 (block B's trees and glass stand at its end); gone by 65, 758,764. Linden Court's end 570,551 at 80.
+  - **The three big views aren't settled by any of this.** From the parking's corner, 1,430,470 even with the townhomes' far
+    plants gone. The biggest share is single trees, all over the map, drawn whole at any distance: 897,000 and 692,000 in the
+    apartment courtyard, 863,000 looking north from the crescent. That's a question for the whole district.
+  - Pictures 91 (the front), 92 (the parking), 93 (flat B2's living room), 94 (the bike room), all taken in the Play.
 
 **The trees are a quarter smaller (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller").**
 World's rule in `WB.tree` does it: a quarter smaller than the scale given, never under 12 studs, the trunk's
