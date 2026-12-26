@@ -94,12 +94,12 @@ local function furniture(name: string, mesh: number, texture: number, size: Vect
 end
 
 -- (Julie, 2026-12-25) A framed painting (Config/Lifestyle WALL_ART): one frame model a shape, shared by
--- every painting of that shape, and the painting itself is the model's picture. It faces -Z. An id of 0
--- isn't uploaded yet: that painting is left out below.
+-- every painting of that shape, and the painting itself is the model's picture. It faces -Z. Uploaded by
+-- World, 2026-12-26. An id of 0 would mean one that isn't yet: that painting is left out below.
 local FRAMES = {
-	Wide = { mesh = 0, size = Vector3.new(4.5, 2.73, 0.3) },
-	Tall = { mesh = 0, size = Vector3.new(3.04, 3.7, 0.3) },
-	Square = { mesh = 0, size = Vector3.new(4, 4, 0.18) },
+	Wide = { mesh = 117205779062839, size = Vector3.new(4.5, 2.73, 0.3) },
+	Tall = { mesh = 75381397955683, size = Vector3.new(3.04, 3.7, 0.3) },
+	Square = { mesh = 101411136241682, size = Vector3.new(4, 4, 0.18) },
 }
 local notUploaded: { string } = {}
 local function painting(name: string, shape: "Wide" | "Tall" | "Square", picture: number): Prop
@@ -695,12 +695,8 @@ local Props: { [string]: Prop } = {
 		Vector3.new(12, 11, 0.15),
 		FACE_UP
 	),
-	UrbanLivingSkylinePrint = furniture(
-		"UrbanLivingSkylinePrint",
-		107705159783566,
-		126346684181334, -- (Julie, 2026-12-25) the repaired picture
-		Vector3.new(4.5, 2.73, 0.3)
-	),
+	-- (Julie, 2026-12-25) City Skyline at Dusk, in the old skyline's place
+	UrbanLivingSkylinePrint = painting("UrbanLivingSkylinePrint", "Wide", 132044833385361),
 	UrbanLivingTableClock = furniture(
 		"UrbanLivingTableClock",
 		98241967118097,
@@ -771,18 +767,17 @@ local Props: { [string]: Prop } = {
 		Vector3.new(1.7, 1.6, 1.7)
 	),
 	-- Julie's framed paintings (Config/Lifestyle WALL_ART), each with its uploaded picture. (City Skyline at
-	-- Dusk is UrbanLivingSkylinePrint, above: painting("UrbanLivingSkylinePrint", "Wide", its new picture)
-	-- takes that entry's place in the same change.)
-	LakeSunrisePrint = painting("LakeSunrisePrint", "Wide", 0),
-	MapleStreetPrint = painting("MapleStreetPrint", "Wide", 0),
-	CreamBicyclePrint = painting("CreamBicyclePrint", "Tall", 0),
-	WildflowersPrint = painting("WildflowersPrint", "Tall", 0),
-	RowboatPrint = painting("RowboatPrint", "Tall", 0),
-	OliveBranchPrint = painting("OliveBranchPrint", "Tall", 0),
-	NavyGoldPrint = painting("NavyGoldPrint", "Square", 0),
-	MistyMountainsPrint = painting("MistyMountainsPrint", "Square", 0),
-	MorningCoffeePrint = painting("MorningCoffeePrint", "Square", 0),
-	LemonsPrint = painting("LemonsPrint", "Square", 0),
+	-- Dusk is UrbanLivingSkylinePrint, above.)
+	LakeSunrisePrint = painting("LakeSunrisePrint", "Wide", 116287063659501),
+	MapleStreetPrint = painting("MapleStreetPrint", "Wide", 94684570558116),
+	CreamBicyclePrint = painting("CreamBicyclePrint", "Tall", 92441838020360),
+	WildflowersPrint = painting("WildflowersPrint", "Tall", 100394869863193),
+	RowboatPrint = painting("RowboatPrint", "Tall", 107756033507337),
+	OliveBranchPrint = painting("OliveBranchPrint", "Tall", 122736012415819),
+	NavyGoldPrint = painting("NavyGoldPrint", "Square", 106807692313469),
+	MistyMountainsPrint = painting("MistyMountainsPrint", "Square", 106278702254119),
+	MorningCoffeePrint = painting("MorningCoffeePrint", "Square", 98617225695112),
+	LemonsPrint = painting("LemonsPrint", "Square", 118116346483646),
 	-- Threads clothing (Milestone 7.3, Config/Lifestyle): AI-generated, the front facing -Z. Kept on
 	-- the server like the furniture (on demand). WardrobeService sizes each piece to the wearer's head
 	-- or feet, so these are only the generated sizes. A shoe is one shoe, worn on each foot.

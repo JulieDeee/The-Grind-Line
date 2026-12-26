@@ -349,9 +349,9 @@ Lifestyle.WALL_ART = {
 	{ id = "MorningCoffeePrint", name = "Morning Coffee" },
 	{ id = "LemonsPrint", name = "Lemons in a Bowl" },
 }
--- Off until the three frames and the pictures are uploaded and their ids are in Config/Props. Until
--- then none of the ten is in the shop (a test checks the two agree).
-Lifestyle.WALL_ART_UPLOADED = false
+-- The three frames and the pictures are uploaded, with their ids in Config/Props (2026-12-26). Off, none
+-- of the ten is in the shop (a test checks the two agree).
+Lifestyle.WALL_ART_UPLOADED = true
 if Lifestyle.WALL_ART_UPLOADED then
 	for _, painting in Lifestyle.WALL_ART do
 		Lifestyle.MADE[painting.id] = true
