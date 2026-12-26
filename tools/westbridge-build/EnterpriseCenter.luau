@@ -831,7 +831,7 @@ local function forecourt(m)
 	local t = WB.model(f, "Trees")
 	for i, x in { -50, -38, 38, 50 } do
 		treePit(t, x, -1222, Y0)
-		WB.tree(t, "StoreMaple", x, -1222, 0.95, 1600 + i, Y0)
+		WB.tree(t, "StoreMaple", x, -1222, 0.95, 1600 + i, Y0, true) -- as given (Executive Development, 2026-12-26): a smaller crown would bring its leaves lower over the walks
 	end
 	return f
 end
@@ -843,7 +843,7 @@ local function walks(m)
 	local t = WB.model(w, "Trees")
 	for i, p in { { -63.5, -1262 }, { -63.5, -1290 }, { 63.5, -1262 }, { 63.5, -1290 } } do
 		treePit(t, p[1], p[2], Y0)
-		WB.tree(t, "StoreMaple", p[1], p[2], 0.95, 1610 + i, Y0)
+		WB.tree(t, "StoreMaple", p[1], p[2], 0.95, 1610 + i, Y0, true) -- as given (Executive Development, 2026-12-26): a smaller crown would bring its leaves lower over the walks
 	end
 	return w
 end

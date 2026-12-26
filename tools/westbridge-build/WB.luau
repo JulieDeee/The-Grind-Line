@@ -150,10 +150,13 @@ end
 -- street tree, a quarter smaller than its kind and scale make it and not under 12 studs
 -- (Scene.streetTreeHeight), unless `asGiven`: its scale is then used as it is. That's for the trees
 -- that keep their size (the Commons' own trees round the lake and lawn, the creek's far bank) and for
--- a caller whose scales are already the smaller ones (Residential's homes, 4b5d08d).
+-- a caller whose scales are already the smaller ones (Residential's homes, 4b5d08d). A number for
+-- `asGiven` is a street tree that shrinks less, to that share of its height (Executive Development,
+-- 2026-12-26: low leaves over a walk, or under Gameplay's 8 studs).
 function WB.tree(parent, kind, x, z, scale, seed, y, asGiven)
 	local r = Random.new(seed or math.floor(x * 7 + z * 13))
-	return Scene.place(parent, kind, CFrame.new(x, y or 0, z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), scale, not asGiven)
+	local street = if type(asGiven) == "number" then asGiven else not asGiven
+	return Scene.place(parent, kind, CFrame.new(x, y or 0, z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), scale, street)
 end
 
 -- A planted bed like the park's: overlapping mulch discs packed with flowers, low at the edge,

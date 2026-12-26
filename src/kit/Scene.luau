@@ -112,19 +112,22 @@ end
 -- STREET_TREE_MIN; one already under that stays as it is. The woods, the parks' inner trees, the
 -- creek's far bank and the willows are placed without it. Only what's seen gets smaller: the trunk
 -- collider stays as the tree's scale makes it (Gameplay, 2026-12-26: the jobs lay out their spots
--- round it, so a thinner one would free a few spots by each tree).
+-- round it, so a thinner one would free a few spots by each tree). `share`: a tree that shrinks
+-- less, to that share of its height (Executive Development, 2026-12-26: so its leaves don't come
+-- lower over a walk, or under Gameplay's 8 studs where the jobs look for the ground).
 Scene.STREET_TREE = 0.75
 Scene.STREET_TREE_MIN = 12
-function Scene.streetTreeHeight(height: number): number
+function Scene.streetTreeHeight(height: number, share: number?): number
 	if height < Scene.STREET_TREE_MIN then
 		return height
 	end
-	return math.max(height * Scene.STREET_TREE, Scene.STREET_TREE_MIN)
+	return math.max(height * (share or Scene.STREET_TREE), Scene.STREET_TREE_MIN)
 end
 
 -- Places a copy of an asset with its bounding box's bottom center at `cf`, scaled to its height.
--- `street`: a tree by a street, a home or a building (Scene.streetTreeHeight).
-function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: number?, street: boolean?): Model?
+-- `street`: a tree by a street, a home or a building (Scene.streetTreeHeight): true, or the share
+-- of its height for one that shrinks less.
+function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: number?, street: (boolean | number)?): Model?
 	local source = asset(name)
 	if not source then
 		return nil
@@ -135,7 +138,7 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 		m:ScaleTo(m:GetScale() * (heightScale or 1))
 		if street then
 			local _, own = m:GetBoundingBox()
-			m:ScaleTo(m:GetScale() * Scene.streetTreeHeight(own.Y) / own.Y)
+			m:ScaleTo(m:GetScale() * Scene.streetTreeHeight(own.Y, if type(street) == "number" then street else nil) / own.Y)
 		end
 		m:PivotTo(cf * CFrame.Angles(0, info.turn or 0, 0))
 		m.Parent = parent
@@ -149,7 +152,7 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 			height = math.min(height, info.maxHeight)
 		end
 		if street then
-			height = Scene.streetTreeHeight(height)
+			height = Scene.streetTreeHeight(height, if type(street) == "number" then street else nil)
 		end
 		m:ScaleTo(m:GetScale() * height / size.Y)
 	end

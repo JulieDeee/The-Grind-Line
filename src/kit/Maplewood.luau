@@ -59,6 +59,13 @@ local SCALE = {
 	StorePine = { 0.9, 1.15 },
 	StorePine2 = { 0.85, 1.1 },
 }
+-- (Executive Development, 2026-12-26) the yard trees that don't get a quarter smaller, by lot and
+-- kind: false keeps the tree's size, a number is the share of its height it shrinks to. A smaller
+-- crown would bring these trees' leaves lower over the sidewalk.
+local YARD_TREE: { [string]: boolean | number } = {
+	["BirchCt7/StoreMaple"] = false,
+	["OakLn16/StoreOak"] = false,
+}
 
 local function seedOf(text: string): number
 	local h = 7
@@ -102,7 +109,8 @@ local function plant(parent: Instance, lotId: string, at: (number, number) -> CF
 			at(spot[1] + rng:NextNumber(-1, 1), spot[2] + rng:NextNumber(-1.5, 1.5))
 				* CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0),
 			rng:NextNumber(range[1], range[2]),
-			true -- a yard tree: a quarter smaller (Julie, 2026-12-26; Scene.streetTreeHeight)
+			-- a yard tree: a quarter smaller (Julie, 2026-12-26; Scene.streetTreeHeight), unless YARD_TREE says
+			if YARD_TREE[lotId .. "/" .. kind] == nil then true else YARD_TREE[lotId .. "/" .. kind]
 		)
 	end
 end
