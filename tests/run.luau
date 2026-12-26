@@ -9148,6 +9148,47 @@ test("event notices: 5 and 1 minute before, on a job too, counted once shown (20
 	)
 end)
 
+-- (Department 12, 2026-12-26: the notice asked only about the full-screen phone)
+test("a run's notice waits for a small sideways phone too, and the phone says it meanwhile", function()
+	local files = require("@lune/fs")
+	local ec = files.readFile("src/client/Controllers/EventController.luau")
+	local a = ec:find("function EventController.phoneCovers(): boolean", 1, true) :: number
+	local _, b = ec:find("\nend\n", a, true)
+	local full, chips, there = false, { Visible = false }, true
+	local gui = {
+		FindFirstChild = function(_, name)
+			return if name == "PhoneChips" then chips else nil
+		end,
+		GetAttribute = function(_, name)
+			return if name == "FullScreen" then full else nil
+		end,
+	}
+	local playerGui = {
+		FindFirstChild = function(_, name)
+			return if name == "Phone" and there then gui else nil
+		end,
+	}
+	local covers = require("@lune/luau").load("local EventController = {}\n" .. ec:sub(a, b) .. "return EventController.phoneCovers", {
+		environment = {
+			player = {
+				FindFirstChild = function(_, name)
+					return if name == "PlayerGui" then playerGui else nil
+				end,
+			},
+		},
+	})()
+	eq(covers(), false, "the phone is down, or beside a computer's screen")
+	chips.Visible = true
+	eq(covers(), true, "the small sideways phone, with Bigger phone beside it")
+	chips.Visible, full = false, true
+	eq(covers(), true, "the full-screen phone, as before")
+	there = false
+	eq(covers(), false, "no phone yet")
+	eq(ec:find("p.IsRinging()) or EventController.phoneCovers() then", 1, true) ~= nil, true, "the notice asks")
+	local app = files.readFile("src/client/Controllers/CommunityApp.luau")
+	eq(app:find("if v and EventController.phoneCovers() then", 1, true) ~= nil, true, "and so does the phone's own message")
+end)
+
 test("route check: in order, at a real speed, never twice", function()
 	local route = {
 		radius = 9,

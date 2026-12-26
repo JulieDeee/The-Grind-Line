@@ -814,13 +814,11 @@ function CommunityApp.init(context: { [string]: any })
 		end
 		redrawEvents()
 	end)
-	-- (2026-12-17) A reminder that arrives while the full-screen phone is up shows on the phone, since
-	-- the phone covers the game screen's banner (which waits until the phone goes down).
+	-- (2026-12-17) A reminder that arrives while the phone covers the game screen's notice (which waits
+	-- until the phone goes down) shows on the phone: full screen, or a small sideways one (2026-12-26).
 	EventController.onReminder(function(eventId: string)
-		local backdrop = player:FindFirstChild("PlayerGui")
-		backdrop = backdrop and backdrop:FindFirstChild("PhoneBackdrop")
 		local v = viewOf(eventId)
-		if v and backdrop and backdrop:IsA("ScreenGui") and backdrop.Enabled then
+		if v and EventController.phoneCovers() then
 			ctx.showToast(`⏰ {v.name} starts soon at {v.meeting.name}`)
 		end
 	end)
