@@ -675,15 +675,16 @@ end
 local FURNITURE_VIEW = Vector3.new(0.55, 0.42, -1).Unit
 
 -- (Julie, 2026-12-25) Something for a wall (`hung`) is pictured from straight in front, as large as the
--- picture allows and lit from there, so a painting shows whole and in its own colours.
+-- picture allows, so a painting shows whole. In even light with none from a side: its own colours, as
+-- in Julie's file (205 and a side light of 70 showed them at 84%: a white mount looked grey).
 local function furnitureView(tile: GuiObject, prop: Model, hung: boolean)
 	local view = make("ViewportFrame", {
 		ZIndex = 0, -- under the collection badge and the band
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Ambient = if hung then Color3.fromRGB(205, 205, 205) else Color3.fromRGB(165, 168, 175),
-		LightColor = if hung then Color3.fromRGB(70, 69, 67) else Color3.fromRGB(255, 252, 245),
-		LightDirection = if hung then Vector3.new(0.35, -0.5, 1) else Vector3.new(-0.6, -1, -0.8),
+		Ambient = if hung then Color3.new(1, 1, 1) else Color3.fromRGB(165, 168, 175),
+		LightColor = if hung then Color3.new() else Color3.fromRGB(255, 252, 245),
+		LightDirection = Vector3.new(-0.6, -1, -0.8),
 		Parent = tile,
 	})
 	local camera = Instance.new("Camera")

@@ -10574,7 +10574,7 @@ end)
 test("level-up card: the 11 wall paintings are one line, counting what's new to the player", function()
 	local items: { any } = {
 		{ id = "BotanicalPrint", name = "Botanical Print", brand = "Natural Retreat", collection = "NaturalRetreat", category = "Furniture", decor = "Wall", price = 40, requires = { level = 2 }, available = true },
-		{ id = "Skyline", name = "City Skyline at Dusk", brand = "Urban Living", collection = "UrbanLiving", category = "Furniture", decor = "Wall", cardGroup = "WallArt", price = 40, requires = { level = 11 }, available = true },
+		{ id = "Skyline", name = "City Skyline at Dusk", brand = "Wall Art", category = "Furniture", decor = "Wall", cardGroup = "WallArt", price = 40, requires = { level = 11 }, available = true },
 	}
 	for i = 1, 10 do
 		table.insert(items, { id = `Painting{i}`, name = `Painting {i}`, brand = "Wall Art", category = "Furniture", decor = "Wall", cardGroup = "WallArt", price = 40, requires = { level = 11 }, available = true })
@@ -10970,7 +10970,9 @@ test(
 					kinds[item.decor] = true
 				end
 			end
-			eq(kinds.Wall and kinds.Tabletop, true, `{c.name} has wall and tabletop decorations`)
+			eq(kinds.Tabletop, true, `{c.name} has a tabletop decoration`)
+			-- (Urban Living's print is now one of Julie's 11 paintings, which are in no collection)
+			eq(kinds.Wall == true, c.id ~= "UrbanLiving", `{c.name}: a print for a wall`)
 		end
 		for _, item in Lifestyle.ITEMS do
 			local lv = item.requires.level or 1
@@ -13270,7 +13272,9 @@ test("home: Julie's 11 paintings are $40 at Level 11, and in the shop only once 
 	eq(paintings, 11, "all 11")
 	-- the old skyline is one of them: the same id, so whoever has it keeps it
 	local skyline = Lifestyle.get("UrbanLivingSkylinePrint") :: any
-	eq(`{skyline.name}, {skyline.collection}, {skyline.listed}`, "City Skyline at Dusk, UrbanLiving, true")
+	eq(`{skyline.name}, {skyline.brand}, {skyline.listed}`, "City Skyline at Dusk, Wall Art, true")
+	eq(skyline.collection, nil, "by its own name, like the other ten")
+	eq((Lifestyle.get("UrbanLivingTableClock") :: any).collection, "UrbanLiving", "the clock stays in its collection")
 	-- (World, 2026-12-26) the frames came in back to front: without the half turn a painting shows its plain back
 	eq(props:find("local FRAME_TURN = CFrame.Angles(0, math.pi, 0)", 1, true) ~= nil, true, "a half turn")
 	eq(props:find("furniture(name, frame.mesh, picture, frame.size, FRAME_TURN)", 1, true) ~= nil, true, "for every painting")

@@ -450,12 +450,14 @@ for _, c in Lifestyle.COLLECTIONS do
 	end
 	for _, dec in DECOR[c.id] do
 		local id = `{c.id}{dec.id}`
+		-- one of the 11 paintings goes by its own name, like the other ten: not "Urban Living City Skyline"
+		local painting = dec.cardGroup == "WallArt"
 		table.insert(ITEMS, {
 			id = id,
 			name = dec.name,
 			description = dec.description
 				or `A {if dec.kind == "Wall" then "print for a wall" else "piece for a tabletop"} from the {c.name} collection.`,
-			brand = c.name,
+			brand = if painting then "Wall Art" else c.name,
 			category = "Furniture",
 			tier = 1,
 			slot = `Decor.{dec.id}`,
@@ -467,7 +469,7 @@ for _, c in Lifestyle.COLLECTIONS do
 			available = Lifestyle.MADE[id] == true,
 			listed = Lifestyle.MADE[id] == true,
 			model = if Lifestyle.MADE[id] then id else nil,
-			collection = c.id,
+			collection = if painting then nil else c.id,
 			decor = dec.kind,
 			cardGroup = dec.cardGroup,
 		})
