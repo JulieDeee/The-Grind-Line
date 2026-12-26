@@ -23347,6 +23347,37 @@ do
 		end
 	end)
 
+	test("shopping: a painting bought with both walls full isn't said to be hung", function()
+		local catalog, home = withPaintings()
+		local function bought(id, placed)
+			local p = shopPhone(11, { items = catalog, lifestyle = home, cash = 500 })
+			p.answer = { ok = true, placed = placed }
+			p.app.show(nil, id, true)
+			for _, d in p.find("PurchaseSheet", p.view):GetDescendants() do
+				if d:IsA("TextButton") and d.Text == "Confirm" then
+					p.tap(d)
+					break
+				end
+			end
+			eq(p.sent[1], `BuyItem {id}`)
+			local words = p.words(p.find("PurchaseSheet", p.view))
+			eq(words:find("Purchase complete", 1, true) ~= nil and words:find("Open Home", 1, true) ~= nil, true, id)
+			return words:match("is yours for good%. ([^\n|]+%.)")
+		end
+		local out = "It's in your home now."
+		eq(bought("LemonsPrint", true), out, "a wall was free")
+		eq(bought("LemonsPrint", nil), out, "a server that doesn't say: as before")
+		eq(bought("LemonsPrint", false), "Your walls are full, so swap it in from the Home app.")
+		eq(bought("UrbanLivingTableClock", false), "Your tabletop is taken, so swap it in from the Home app.")
+		eq(bought("UrbanLivingSofa", true), out, "furniture takes its spot, as before")
+		-- two walls and one tabletop, as the words say
+		local kinds = {}
+		for _, place in (Lifestyle.HOMES[Lifestyle.FIRST_HOME] :: any).decor do
+			kinds[place.kind] = (kinds[place.kind] or 0) + 1
+		end
+		eq(kinds.Wall > 1 and kinds.Tabletop == 1, true)
+	end)
+
 	test("home: every wall piece can be hung, the paintings too, and the player's own come first", function()
 		local HomeView = require("../src/shared/Util/HomeView")
 		local _, home = withPaintings()

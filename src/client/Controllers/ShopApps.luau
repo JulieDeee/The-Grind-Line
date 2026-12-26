@@ -74,6 +74,7 @@ type Sheet = {
 	balance: number,
 	doneAt: number?,
 	bundle: Items.ItemDef?, -- (Milestone 7A) buying a bundle (the delivery kit): its card's item
+	placed: boolean?, -- a piece for the home: is it out already? (ShopView.inHome)
 }
 local shop = {
 	view = "landing" :: "landing" | "catalog" | "product",
@@ -1062,6 +1063,7 @@ local function buy()
 		if ok and type(result) == "table" and result.ok == true and item then
 			sheet.stage = "done"
 			sheet.doneAt = os.clock()
+			sheet.placed = result.placed
 			local bundle = sheet.bundle and Items.bundle(sheet.itemId)
 			for _, id in if bundle then bundle.items else { item.id } do
 				local part = Items.get(id)
@@ -1241,7 +1243,7 @@ drawSheet = function()
 				then `The {item.name} is on your bike. Change what's fitted in the Garage app.`
 				elseif
 					isFurniture(item)
-				then `{Items.fullName(item)} is yours for good. It's in your home now.`
+				then `{Items.fullName(item)} is yours for good. {ShopView.inHome(item, sheet.placed)}`
 				elseif #names > 0 then ToolChoice.bought(Items.fullName(item), names, betterInUse(item))
 				else `{Items.fullName(item)} is yours.`,
 			{ TextColor3 = look.muted }
