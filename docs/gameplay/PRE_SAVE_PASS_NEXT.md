@@ -1836,3 +1836,95 @@ Opened with the E key, as a player does. The state of each door was read from it
 - Other doors, and other garden jobs: one of each kind was asked for.
 
 **After the Play:** Studio is back in Edit, not saved, not reverted: 221 scripts, digest 2491808061, OfficePark 81817 / 2633817558, `Levels.LEVEL_13` true, no QA or GP_ objects, the simulated device back to default, and the quality settings as at the start.
+
+## 26. QA's Play for step k (the 11 wall paintings, the leaf piles) and step m (World's smaller trees): every item PASS
+
+Studio was local main 520e5ca: World's smaller trees and Gameplay's paintings, both in Edit and unsaved. It had 221 scripts with digest 2073622723, the same as disk. `Levels.LEVEL_13` was on, as it is live. One Play on Studio's simulated iPhone 17 Pro, driven by taps. The Play's own profile was set to Level 10 with $500 and given UrbanLivingSkylinePrint, so it was an old owner of the skyline.
+
+### 26.1 Before Level 11: PASS
+
+- **Shopping, Home & Furnishings, Wall art:** "3 products · 2 new". It shows Soft Abstract Print and Botanical Print at $40, and City Skyline at Dusk as Owned. None of the 11 paintings is shown.
+- **The Home app, Decorations, Front wall:** it lists City Skyline at Dusk (Owned · In storage, with its picture), the two older prints with Preview and Buy $40, and then the 10 new paintings. Each new one shows "🔒 Level 11", with Preview and a Level 11 button.
+
+### 26.2 The Level 11 card: PASS
+
+- **The card:** EQUIPMENT (Pro Litter Picker, Pro Push Broom, Commercial Pressure Washer); FOR YOUR HOME with the 🖼️ icon, "11 wall paintings", "$40 each · You can afford it", "Framed, for any wall in your home."; CLUBS AND EVENTS (Westbridge Running Club); and "Next at Level 13: Road Bike".
+- **Its Open button** closed the card and opened Shopping's Wall art tab: "13 products · 10 new", all $40, with City Skyline at Dusk shown as Owned.
+- **A note on the test tools:** the Play's first level-up came after SetLevel 10, which DevAction had already used. Its card had no lines, because the save already knew Level 11's things. After ClearUnlocks at Level 10, the next level-up showed the card above. That is the dev tools' bookkeeping, not something a player meets.
+
+### 26.3 Buying three paintings: PASS
+
+| Bought | Shape | Card text | Wallet |
+|---|---|---|---|
+| Lake at Sunrise | wide | "Lake at Sunrise is yours for good. It's in your home now." | $500 → $460 |
+| Cream Bicycle | tall | "Cream Bicycle is yours for good. It's in your home now." | → $420 |
+| Misty Mountains | square | "Misty Mountains is yours for good. Your walls are full, so swap it in from the Home app." | → $380 |
+
+Each one went through the product page (Buy for $40) and the Confirm purchase sheet (price, balance, after purchase). The product page then showed "✓ Owned" and "Arrange in Home".
+
+### 26.4 On the wall at home, the right way round: PASS
+
+- **Lake at Sunrise** went on the front wall of 1A, at −79.0, 8.9, −27.2. **Cream Bicycle** went over the bed, at −92.0, 9.9, −60.8. Misty Mountains went into storage.
+- **Each was photographed from the room:** the picture faces into the room, not a flat back.
+- **Each matches its source file in the upload folder, not mirrored:**
+  - the bicycle's basket is on the right;
+  - the lake's gazebo is left of middle, with the willow to its right;
+  - Maple Street's houses are on the right (seen through the preview, 26.5).
+- **Misty Mountains** was hung on the front wall by the swap (26.5), at −79.0, 8.9, −27.1. My one picture of it there has the phone in front of it, so I haven't seen it the right way round on the wall. Its shop picture matches the source.
+
+### 26.5 The swap and a preview: PASS
+
+- **The swap:** Arrange in Home, then Decorations, then Front wall, then Misty Mountains "Place here". Misty Mountains replaced Lake at Sunrise on the front wall. Lake at Sunrise then showed as "Owned · In storage", so it was kept.
+- **The preview:** Maple Street in Autumn's Preview hung it on the front wall in Misty Mountains' place. After the 60-second preview, Misty Mountains came back by itself.
+
+### 26.6 The Level 12 card: PASS
+
+"LEVEL UP! Level 12", "Well done!", "Next at Level 13: Road Bike", Continue.
+
+### 26.7 The leaf piles: PASS
+
+- **Sawyer Lumber's forecourt** (Forecourt Leaf Clearing, quality 100, $65 + $13 tip):
+  - both piles are at −525, −794 and −455, −794, at height 0.80, the forecourt pavers;
+  - the west pile grows on the pavers beside the maple's tree pit, not up in its leaves;
+  - all four bags stand on the pavers, with bottoms at 0.80.
+- **The Auto Spa's birch bed**, the first step of SpaVacuumBayWash (quality 100, $190 + $38):
+  - both piles are at 602, −459 and 616, −459, at height 0.65, the bed's gravel top;
+  - the four bags' bottoms are also at 0.65, on the gravel, under the birches and not lifted into them;
+  - this is the bed's own ground: there is no paving at those spots, and the grass under the bed is at 0.
+
+### 26.8 The smaller trees over the walks: PASS, with one note that isn't World's change
+
+- **Maplewood:**
+  - I walked the Oak Lane and Birch Court sidewalks by the yard trees whose crowns reach the walk.
+  - Oak Ln 18's maple (now 17.3 high) and Oak Ln 16's birch (15.7) leave the walk clear over the head.
+  - The trees World kept full size were left as they are.
+- **Westbridge:**
+  - the boulevard's oak at 37, −312 and the Commerce Park maple at 108, −404 stand in the verges, 7 to 11 studs from the walks;
+  - their crowns are clear of the walks.
+- **The note:** the yard dogwoods at 12 Oak Ln, 16 Oak Ln, 7 Birch Ct and 5 Birch Ct reach over the sidewalk. A walker in the middle of the walk is inside the blossoms, at head and chest.
+  - The shrink didn't cause this: dogwoods were 13 to 15 studs (Maplewood's range) and are now 12, the minimum. Their leaves start a sixth of the way up, so they're at most about half a stud lower than before, and their crowns are narrower.
+  - The leaves don't block anything.
+  - This is for World or Julie, if it should change.
+
+### 26.9 The Transport Academy's yard: PASS
+
+From the yard, the pines along the west wall just reach the top of the wall, a few tips slightly over. That is what World described.
+
+### 26.10 Smaller things noticed (not on the list)
+
+- In the Front wall's list, Cream Bicycle, which hung over the bed, showed "Owned · In storage", the same words as a piece that isn't hung anywhere. For Department 12.
+- "Arrange in Home" opens the Home app on My home, not on Decorations, so it takes one more tap.
+- The phone's "Rotate" button read "On" at the start and "Off" after the Level 11 card's Open. I never tapped it.
+
+### 26.11 Not covered
+
+- A real phone, and a steady 60 fps. Studio wasn't the window in front.
+- Only one body: the default avatar. No other homes.
+- Only 3 of the 10 new paintings were bought. Three were seen on the wall and compared with their sources: Lake at Sunrise, Cream Bicycle, and Maple Street through the preview. Misty Mountains wasn't seen on the wall (26.4).
+
+**After the Play:** Studio is back in Edit, not saved, not reverted:
+- 221 scripts, digest 2073622723, the same as disk;
+- `Levels.LEVEL_13` on (MAX_LEVEL 13);
+- no QA or GP_ objects;
+- the simulated device back to default;
+- the quality settings as at the start (EditQualityLevel Level01, QualityLevel Level21, saved QualityLevel10, GraphicsMode Automatic).

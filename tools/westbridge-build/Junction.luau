@@ -784,8 +784,10 @@ function JN.site()
 	WB.hedge(pl, V(-366.5, 0, -793.1), V(-293.5, 0, -793.1), 1001, 0)
 	WB.hedge(pl, V(-383.5, 0, -879), V(-208, 0, -879), 1002, 0)
 	local tr = WB.model(m, "Trees")
-	for i, x in { -360, -337, -314 } do WB.tree(tr, i == 2 and "StoreOak" or "StoreMaple", x, -793.1, 0.6, 1010 + i, 0.3) end
-	for i, x in { -372, -340, -308, -276, -244, -214 } do WB.tree(tr, i % 2 == 0 and "StoreBirch" or "StoreOak", x, -879, 0.62, 1020 + i, 0.3) end
+	-- (Executive Development, 2026-12-26) the oaks at -337 and -372 keep their size: a smaller crown
+	-- would bring their leaves lower over the sidewalk and the rear lane
+	for i, x in { -360, -337, -314 } do WB.tree(tr, i == 2 and "StoreOak" or "StoreMaple", x, -793.1, 0.6, 1010 + i, 0.3, x == -337) end
+	for i, x in { -372, -340, -308, -276, -244, -214 } do WB.tree(tr, i % 2 == 0 and "StoreBirch" or "StoreOak", x, -879, 0.62, 1020 + i, 0.3, x == -372) end
 	WB.tree(tr, "StoreMaple", -298.5, -793.1, 0.5, 1031, 0.3)
 	-- (2026-12-17 review) the forecourt maple moved 4.5 east and a little smaller, so its crown clears
 	-- the monument's east end by about 1.3 and hides none of its lettering from either side

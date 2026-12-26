@@ -841,7 +841,7 @@ function Commons.planting()
 		-- east of the event lawn (between the gravel and the loop)
 		{ "StoreMaple", 188, -575, 0.85 }, { "StoreBirch", 188, -615, 0.8 }, { "StoreOak", 188, -548, 0.9 },
 	} do
-		WB.tree(trees, t[1], t[2], t[3], t[4], 100 + i)
+		WB.tree(trees, t[1], t[2], t[3], t[4], 100 + i, nil, true) -- as given: the park's own trees keep their size (Julie, 2026-12-26)
 	end
 	-- (12.3 review) three weeping willows at the lake's edge, standing on its widest grass shelves
 	-- (north-west, east and south), clear of the rock and reed clusters, leaning over the water
