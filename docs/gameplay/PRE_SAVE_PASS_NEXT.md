@@ -1577,7 +1577,9 @@ Nobody was stuck in this Play: every try walked back out.
 
 After the Play the simulated device was switched off (ScaleToPhysicalSize, then stopped). The quality settings read as at the start: EditQualityLevel Level01, QualityLevel Level21, SavedQualityLevel QualityLevel10, GraphicsMode Automatic. Nothing was saved or reverted, and no QA or GP_ object is left.
 
-## 23. QA's one full ceiling recheck (Studio = main b3c4476, 220 scripts, digest 2629692974; `Levels.LEVEL_13` off; one Play on Studio's simulated iPhone 17 Pro): FAIL in two places; every home, the cleaning job and outdoors PASS
+## 23. QA's one full ceiling recheck (Studio = main b3c4476, 220 scripts, digest 2629692974; `Levels.LEVEL_13` off; one Play on Studio's simulated iPhone 17 Pro): FAIL in one place a player can reach (7 Birch Court's window trim, tallest body); every home, the cleaning job and outdoors PASS
+
+**Corrected after the Play (see 23.5):** the Harvest Foods office upstairs, failure 1 below, is a sealed room that no player can get into. Its results stay here for the record, but they don't count against the fix. That leaves one fail.
 
 The rule used is the one given: hair brushing the ceiling for a moment is fine; a head or camera that stays through isn't. A head that came back under within about a third of a second is listed below as a brush. Longer than that is a fail.
 
@@ -1594,7 +1596,7 @@ The rule used is the one given: hair brushing the ceiling for a moment is fine; 
 
 ### 23.1 Where it fails
 
-1. **The Harvest Foods office upstairs** (Westbridge, CommercePark.KeystoneFoods, OfficeBlock.Upstairs), the room Gameplay named:
+1. **The Harvest Foods office upstairs** (Westbridge, CommercePark.KeystoneFoods, OfficeBlock.Upstairs), the room Gameplay named. *It can't be reached by a player (23.5), so this doesn't count; the readings are kept for the case where it is ever opened up.*
    - **The room:** floor 11.04, ceiling 18.32, so 7.28 studs. It has no NoRoomAbove blocks; the general rule is what acts here.
    - **Tallest body:**
      - The head goes up to **+1.01** through at every desk, chair and the table.
@@ -1688,3 +1690,26 @@ The rule used is the one given: hair brushing the ceiling for a moment is fine; 
 - The restroom door, as asked.
 
 After the Play the simulated device was switched off (ScaleToPhysicalSize, then stopped). The quality settings read as at the start: EditQualityLevel Level01, QualityLevel Level21, SavedQualityLevel QualityLevel10, GraphicsMode Automatic. In Edit: 220 scripts, digest 2629692974 (= main b3c4476), `Levels.LEVEL_13` false, and no QA or GP_ object is left.
+
+### 23.5 The Harvest Foods office upstairs is sealed (checked after the Play, without Studio)
+
+Gameplay pointed out after the Play that the office has no way in. Its check was a box moved through all the free space in Edit, which never got out of x −551.0 to −521.5, z −596.0 to −567.0. I checked it a different way, from the repository, and found the same:
+
+- **The build:** `tools/westbridge-build/Keystone.luau` builds the room as "upstairs, seen through the windows".
+  - The UpperFloor slab covers the whole office block at 10.4 to 11.0.
+  - Lining walls run on all four sides, from 11.0 to 18.32.
+  - There is no stair, ladder or opening in the floor.
+  - Its only holes are windows:
+    - the west and south windows (12.0 to 15.6), glazed;
+    - the one onto the warehouse (x −548 to −540, 12.4 to 16.4), closed by the OfficeWindow glass on the warehouse side.
+  - The glass in that file isn't made non-colliding (only the door leaves are).
+- **Scripts:** nothing in `src` places a player there.
+  - No job, message point or window job uses the upper floor. Windows.MAX_TOP is 12, below its panes.
+  - The only scripts that move a player's character are the drive test (DriveTestService) and getting out of a vehicle (DrivingService's exit spot beside the car). The client sets NPC residents and traffic, not players.
+- **Not checked:** a SpawnLocation inside it, which would be in the map in Studio rather than in the repository. Gameplay's Edit check also didn't look for one.
+
+So the verdict on main b3c4476 is **one fail a player can reach:** 7 Birch Court's window trim beside the fridge, with the tallest body (23.1, item 2). Gameplay says it has a fix on gameplay/home-headroom that is tested but not played, and not on main or in Studio.
+
+If Executive Development gives another Studio turn, Gameplay asks for only two things:
+- that corner with the tallest body;
+- Lakeside Event Rentals upstairs (8.4 studs), the lowest upper floor a player can really get into, on the finished version.
