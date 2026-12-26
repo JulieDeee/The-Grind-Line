@@ -13195,6 +13195,10 @@ test("home: Julie's 11 paintings are $40 at Level 11, and in the shop only once 
 	-- the old skyline is one of them: the same id, so whoever has it keeps it
 	local skyline = Lifestyle.get("UrbanLivingSkylinePrint") :: any
 	eq(`{skyline.name}, {skyline.collection}, {skyline.listed}`, "City Skyline at Dusk, UrbanLiving, true")
+	-- (World, 2026-12-26) the frames came in back to front: without the half turn a painting shows its plain back
+	eq(props:find("local FRAME_TURN = CFrame.Angles(0, math.pi, 0)", 1, true) ~= nil, true, "a half turn")
+	eq(props:find("furniture(name, frame.mesh, picture, frame.size, FRAME_TURN)", 1, true) ~= nil, true, "for every painting")
+	eq(props:find('UrbanLivingSkylinePrint = painting("UrbanLivingSkylinePrint", "Wide"', 1, true) ~= nil, true, "the skyline too")
 	-- the other ten: in no collection, and out of the shop until every id is in Config/Props
 	local missing = props:find("mesh = 0,", 1, true) ~= nil
 	for _, painting in Lifestyle.WALL_ART do
