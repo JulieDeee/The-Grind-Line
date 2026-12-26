@@ -7,6 +7,8 @@ local Headroom = {}
 Headroom.LOOK = 14 -- studs up from the middle of the player: how far a ceiling matters
 Headroom.CLEAR = 1.2 -- studs left over the head, for the step up onto what a jump lands on (a chair's back)
 Headroom.LEAST = 1.2 -- studs: with less room than this (up on a bed), no jump at all
+Headroom.GAP = 0.15 -- studs kept between a head and the ceiling, up on something
+Headroom.LOW = 0.1 -- the lowest a stance goes: the body right down on what it stands on
 -- Studs from the feet to the top of the hair, for the tallest body (7.5), and a little for its landing
 Headroom.TALLEST = 7.8
 
@@ -22,12 +24,23 @@ function Headroom.jump(normal: number, head: number, ceiling: number?, gravity: 
 	return if room < Headroom.LEAST then 0 else math.min(normal, math.sqrt(2 * gravity * room))
 end
 
--- The fastest someone in the air may still go up, in the `dt` seconds until the next look.
-function Headroom.rise(speed: number, head: number, ceiling: number?, dt: number): number
+-- The fastest someone may still go up, in the `dt` seconds until the next look, `clear` studs under the
+-- ceiling (in the air: CLEAR).
+function Headroom.rise(speed: number, head: number, ceiling: number?, dt: number, clear: number?): number
 	if ceiling == nil or speed <= 0 then
 		return speed
 	end
-	return math.min(speed, math.max(0, ceiling - head - Headroom.CLEAR) / math.max(dt, 1 / 240))
+	local left = ceiling - head - (clear or Headroom.CLEAR)
+	return math.min(speed, math.max(0, left) / math.max(dt, 1 / 240))
+end
+
+-- How high a body stands (its HipHeight) on something `room` studs under the ceiling: as ever where it
+-- fits, and else lower, so the head stays under. `upper`: from the hips to the top of the head.
+function Headroom.hip(normal: number, upper: number, room: number?): number
+	if room == nil then
+		return normal
+	end
+	return math.min(normal, math.max(Headroom.LOW, room - Headroom.GAP - upper))
 end
 
 -- Can the tallest player stand on something whose top is `room` studs under the ceiling? (QA,

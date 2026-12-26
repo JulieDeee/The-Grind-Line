@@ -117,13 +117,13 @@ test("level boundaries are exact", function()
 	eq(Levels.fromTotalXp(85).level, 3)
 end)
 
-test("max level caps at MAX_LEVEL (12 since Level 11) and keeps extra XP", function()
+test("max level caps at MAX_LEVEL (13) and keeps extra XP", function()
 	local total = 0
 	for _, n in Levels.XP_TO_NEXT do
 		total += n
 	end
 	local info = Levels.fromTotalXp(total + 99)
-	eq(Levels.MAX_LEVEL, 12, "Westbridge's first two levels")
+	eq(Levels.MAX_LEVEL, 13, "Westbridge's first three levels")
 	eq(info.level, Levels.MAX_LEVEL, "level")
 	eq(info.isMax, true, "isMax")
 	eq(info.xpForNext, 0, "forNext")
@@ -140,10 +140,12 @@ test("negative or fractional XP is handled", function()
 end)
 
 -- Level 11: Westbridge's steps and the banked-XP rule (MILESTONE_12_3_PLAN.md section 5) ---------
-test("Julie's curve (2026-12-20): 250, 500, 750, 1,500 and 3,000 from Level 7; 1 to 7 unchanged", function()
+test("Julie's curve (2026-12-20): 250, 500, 750, 1,500 and 3,000 from Level 7, then 4,000; 1 to 7 unchanged", function()
 	-- docs/world/DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md section 2, exactly
 	local julie = { 25, 60, 90, 120, 150, 180, 250, 500, 750, 1500, 3000 }
-	eq(#Levels.XP_TO_NEXT, #julie, "eleven steps, to Level 12")
+	eq(#Levels.XP_TO_NEXT, #julie + 1, "those eleven steps to Level 12, and Level 13's")
+	eq(Levels.XP_TO_NEXT[12], 4000, "12 -> 13 (Julie, 2026-12-24)")
+	eq(#Migrations.CURVE_AFTER, #julie, "the curve move (2026-12-20) stays as it ran, to Level 12")
 	for n, xp in julie do
 		eq(Levels.XP_TO_NEXT[n], xp, `{n} -> {n + 1}`)
 		eq(Migrations.CURVE_AFTER[n], xp, `the curve move's copy, {n} -> {n + 1}`)
@@ -168,6 +170,10 @@ test("Julie's curve (2026-12-20): 250, 500, 750, 1,500 and 3,000 from Level 7; 1
 	eq(Levels.fromTotalXp(3625).xpForNext, 3000, "out of 3,000")
 	eq(Levels.fromTotalXp(6624).level, 11, "one short of Level 12")
 	eq(Levels.fromTotalXp(6625).level, 12, "Level 12")
+	eq(Levels.fromTotalXp(6625).xpForNext, 4000, "out of 4,000")
+	eq(Levels.xpToReach(13), 10625, "Level 13 at 10,625")
+	eq(Levels.fromTotalXp(10624).level, 12, "one short of Level 13")
+	eq(Levels.fromTotalXp(10625).level, 13, "Level 13")
 	-- Maplewood's pacing models stop at 10
 	local maplewood = Levels.curveTo(Levels.MAPLEWOOD_MAX_LEVEL)
 	eq(#maplewood, 9, "nine Maplewood steps")
@@ -275,8 +281,11 @@ test("Julie's curve: the curve move keeps every level and the XP into it, once, 
 					eq(wasLevel == level and wasInto == into, true, `L{level} {into}: the save before`)
 					eq((Migrations.run(data)), true, `L{level} {into}: updated`)
 					local info = Levels.ofData(data)
-					eq(info.level, level, `L{level} {into}: the same level`)
-					eq(info.xpIntoLevel, into, `L{level} {into}: the same XP into it`)
+					-- (Level 13) XP saved up past Level 12's 4,000 counts toward Level 13, like any
+					-- other XP; it had no step of its own when the curve moved
+					local up = level == 12 and into >= Levels.XP_TO_NEXT[12]
+					eq(info.level, if up then 13 else level, `L{level} {into}: the same level`)
+					eq(info.xpIntoLevel, if up then into - Levels.XP_TO_NEXT[12] else into, `L{level} {into}: the same XP into it`)
 					eq(data.CurveCreditXP, CREDIT[level], `L{level}: the credit`)
 					eq(data.TotalXP, start + into + aside, "the lifetime total untouched")
 					eq(data.UnleveledXP, aside, "the set-aside untouched")
@@ -1072,7 +1081,7 @@ test("the six-level window's fallback, and Julie's requirements for the window",
 	eq(#widen > 0 and widen:find("Contacts", 1, true) == nil and widen:find("Stars", 1, true) == nil, true, "pure")
 end)
 
-test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is done", function()
+test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is done", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local fs = require("@lune/fs")
 	local AREAS = { CommercePark = true, MotorRow = true, Commons = true }
@@ -1117,8 +1126,8 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			eq(job ~= nil, true, `{id}: {jobId} is a job`)
 			-- (or Level 13, for the deliveries that move up with Level 12's new jobs: Calls.MOVED_UP)
 			local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[jobId] == job.unlockLevel
-			local later = job.unlockLevel == 13 and job.pending == true -- (Level 13, being built)
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later, true, `{jobId}: Level 11 or 12`)
+			local later = job.unlockLevel == 13 and job.pending == nil
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later, true, `{jobId}: Level 11, 12 or 13`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1530,7 +1539,8 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 		end
 		for _, jobId in npc.jobs do
 			local job = Jobs[jobId]
-			if job and not job.pending and not CP1[jobId] and not (job.order >= 61 and ownPlace(jobId)) then
+			local later = job and job.unlockLevel == 13 -- (Level 13's: their own tests)
+			if job and not job.pending and not later and not CP1[jobId] and not (job.order >= 61 and ownPlace(jobId)) then
 				local floor, ownFloor = Floors.placeFor(jobId, npc.address)
 				local leaves, ownLeaves = Leaves.placeFor(jobId, npc.address)
 				local wash, ownWash = Leaves.washFor(jobId, npc.address)
@@ -2664,7 +2674,7 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
 	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
 	-- and unseen, a lower ceiling (a jump put the camera through the real one) and one round the toilet
-	eq(hc:find('local climbs = not (zone and zone:GetAttribute("NoClimbing") == true)', 1, true) ~= nil, true, "climbing")
+	eq(hc:find('local climbs = not (barred or (zone and zone:GetAttribute("NoClimbing") == true))', 1, true) ~= nil, true, "climbing")
 	eq(builder:find('p:SetAttribute("NoClimbing", true)', 1, true) ~= nil, true, "the restrooms say so")
 	for _, part in { '"OverStall"', '"OverToilet"', '"OverRoom"' } do
 		eq(builder:find(`rm, {part}, `, 1, true) ~= nil, true, `{part}: built`)
@@ -4666,7 +4676,7 @@ test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")
 	eq(Levels.V6_APPROVED, true, "approved (Config/Levels)")
 	eq(Migrations.V6_APPROVED, true, "approved (Data/Migrations)")
 	eq(Levels.V6, true, "Lune runs as version 6")
-	eq(Levels.MAX_LEVEL, 12, "Lune: levels to 12")
+	eq(Levels.MAX_LEVEL, 13, "Lune: levels to 13")
 	eq(Migrations.CURRENT_VERSION, 6, "Lune: version 6")
 	-- each module run as a Roblox server would run it: in Studio, and published. `old` runs it as
 	-- the last version 5 build did (V6_APPROVED false), for what an older server does.
@@ -4700,9 +4710,9 @@ test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")
 	local studioMigrations = load("src/server/Data/Migrations.luau", true)
 	local liveMigrations = load("src/server/Data/Migrations.luau", false)
 	local oldMigrations = load("src/server/Data/Migrations.luau", false, true)
-	eq(studioLevels.MAX_LEVEL, 12, "Studio: levels to 12")
+	eq(studioLevels.MAX_LEVEL, 13, "Studio: levels to 13")
 	eq(studioMigrations.CURRENT_VERSION, 6, "Studio: version 6")
-	eq(liveLevels.MAX_LEVEL, 12, "published: levels to 12, as in Studio")
+	eq(liveLevels.MAX_LEVEL, 13, "published: levels to 13, as in Studio")
 	eq(liveMigrations.CURRENT_VERSION, 6, "published: version 6, as in Studio")
 	eq(oldMigrations.CURRENT_VERSION, 5, "the last version 5 build: version 5")
 	-- a published server moves a version 5 save to version 6 (the banked-XP rule)
@@ -19862,7 +19872,7 @@ local THIRTEEN = {
 }
 -- (Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13") Two car parks' accessible
 -- spaces, a coat a step: the blue, the symbols, the stripes (Config/PaintedGround).
-test("Level 13's two painting jobs: off, on the real paint, inside the closed box, on every body", function()
+test("Level 13's two painting jobs: open, on the real paint, inside the closed box, on every body", function()
 	local BroomPose = require("../src/shared/Util/BroomPose")
 	local REAL = require("../tools/economy/real-times")
 	local fs = require("@lune/fs")
@@ -19878,7 +19888,7 @@ test("Level 13's two painting jobs: off, on the real paint, inside the closed bo
 		n += 1
 		local want, job = PAINTING[jobId], Jobs[jobId]
 		eq(want ~= nil and job ~= nil, true, `{jobId}: a job`)
-		eq(job.unlockLevel == 13 and job.pending == true and not Levels.LEVEL_13, true, `{jobId}: Level 13, off`)
+		eq(job.unlockLevel == 13 and job.pending == nil and Levels.LEVEL_13, true, `{jobId}: Level 13, open`)
 		eq(job.like == "FencePainting" and job.outgrownBy == nil, true, `{jobId}: like Fence Painting, new work`)
 		eq(job.lasting, false, `{jobId}: no worn patch stays on the paint afterwards`)
 		-- its pay for its time: an estimate, until it's timed in Studio
@@ -19997,20 +20007,20 @@ test("Level 13's two painting jobs: off, on the real paint, inside the closed bo
 	eq(wc:find("paintBoard(w, index, false, 0)", 1, true) ~= nil, true, "a fence's boards")
 end)
 
-test("Level 13's 32 new jobs: off, priced by the framework, each in place of its older jobs", function()
+test("Level 13's 32 new jobs: open, priced by the framework, each in place of its older jobs", function()
 	local function r5(x: number): number
 		return math.floor(x / 5 + 0.5) * 5
 	end
 	local REAL = require("../tools/economy/real-times")
-	-- off: levels stop at 12, and nothing of it is offered. The one switch is in Config/Levels
-	eq(Levels.LEVEL_13, false, "Level 13 is off")
-	eq(Levels.MAX_LEVEL == 12 and #Levels.XP_TO_NEXT == 11, true, "levels stop at 12")
+	-- open: the one switch is in Config/Levels
+	eq(Levels.LEVEL_13, true, "Level 13 is open")
+	eq(Levels.MAX_LEVEL == 13 and #Levels.XP_TO_NEXT == 12, true, "levels go to 13")
 	local n, replaced = 0, 0
 	for jobId, want in THIRTEEN do
 		n += 1
 		local job = Jobs[jobId]
 		eq(job ~= nil and job.unlockLevel, 13, `{jobId}: Level 13`)
-		eq(job.pending, true, `{jobId}: no call offers it yet`)
+		eq(job.pending, nil, `{jobId}: calls offer it`)
 		local owners = {}
 		for id, npc in NPCs do
 			if type(npc) == "table" and npc.id == id and table.find(npc.jobs, jobId) then
@@ -20062,6 +20072,59 @@ test("Level 13's 32 new jobs: off, priced by the framework, each in place of its
 	eq(Jobs.ProduceLotCleanup.outgrownBy, "CarTrunkOrders", "the west lot's cleanup had stopped already")
 	eq(Calls.splitFor(13) and Calls.splitFor(13).share, 0.85, "85% of calls from Westbridge")
 	eq(Calls.splitFor(12) and Calls.splitFor(12).share, 0.7, "70% before it")
+end)
+test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for every customer", function()
+	local open: { [string]: boolean }, owner = {}, {}
+	for npcId, npc in NPCs do
+		if type(npc) ~= "table" or npc.id ~= npcId then
+			continue
+		end
+		local calls, starterOk = Districts.calls(npc.district, 13)
+		for _, jobId in npc.jobs do
+			local job = Jobs[jobId]
+			local starter = starterOk and job.starter == true
+			if
+				calls
+				and not job.pending
+				and (13 >= npc.levelRequired or starter)
+				and job.unlockLevel <= 13
+				and Calls.inWindow(Calls.offerLevel(job.unlockLevel, npc.levelRequired, starter), 13)
+				and not Calls.retired(jobId, 13)
+			then
+				open[jobId], owner[jobId] = true, npcId
+			end
+		end
+	end
+	local jobs, deliveries, who = 0, 0, {}
+	for jobId, npcId in owner do
+		if not Calls.outgrown(Jobs[jobId], open, Jobs) then
+			jobs += 1
+			deliveries += if Calls.isDelivery(Jobs[jobId]) then 1 else 0
+			who[npcId] = (who[npcId] or 0) + 1
+		end
+	end
+	eq(jobs, 67, "jobs to choose from")
+	eq(deliveries, 16, "deliveries, under the 30% limit")
+	-- (docs/gameplay/LEVEL_13_PLAN.md section 2, the list Julie approved 2026-12-24 and 25)
+	local WANT = {
+		Becker = 4, Bennett = 4, Chen = 5, Dawson = 3, Delgado = 4, Hayes = 6, Moretti = 4, Ortiz = 5, Parker = 4,
+		Sawyer = 4, Vasquez = 5, Ingram = 2, Tran = 3,
+	}
+	local dealers, maplewood = 0, 0
+	for npcId, npc in NPCs do
+		if type(npc) ~= "table" or npc.id ~= npcId then
+			continue
+		elseif WANT[npcId] then
+			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
+		elseif npc.district == "Westbridge" then
+			eq((who[npcId] or 0) > 0, true, `{npcId}: still has work`)
+			dealers += who[npcId] or 0
+		else
+			maplewood += who[npcId] or 0
+		end
+	end
+	eq(dealers, 10, "the five car dealers")
+	eq(maplewood, 4, "Maplewood")
 end)
 test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one at a time", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
@@ -24580,11 +24643,48 @@ test("Heads stay under low ceilings: nobody gets up on furniture they can't stan
 		eq(Headroom.fits(CEILING - piece("CoffeeTable") * scale), true, `a coffee table in {home}: still a step over`)
 	end
 	eq(Headroom.fits(13.2 - piece("Bed") * 1.5), true, "2A's high ceiling: as before")
+	-- The player's own studio, 13.2 high (tools/build-map.luau): only the fridge is too tall to stand on
+	local map = fs.readFile("tools/build-map.luau")
+	local STUDIO = 15.6 - 2.4
+	eq(map:find("height = 15.6, floor = 2.4 }", 1, true) ~= nil, true, "the studios' ceiling")
+	for name, tall in { Dresser = 4.35, Counter = 3.9, Headboard = 5.25, Desk = 3.6 } do
+		eq(Headroom.fits(STUDIO - tall), true, `{name}: room for the tallest`)
+	end
+	eq(map:find("y + 7.6", 1, true) ~= nil, true, "the fridge's top")
+	eq(Headroom.fits(STUDIO - 7.6), false, "the fridge: nobody up there")
+	local high = fs.readFile("src/server/Services/PropService.luau"):match("local HIGH_UP = ([^\n]+)") or ""
+	for _, name in { "Fridge", "UpperCabinets", "Hood", "HoodChimney" } do
+		eq(high:find(name .. " = true", 1, true) ~= nil and map:find('"' .. name .. '"', 1, true) ~= nil, true, `{name}: covered`)
+	end
 	eq(Headroom.TALLEST >= 7.7, true, "the tallest body measured, its hair included (7.5), and a little for its landing")
 	local ps = fs.readFile("src/server/Services/PropService.luau")
 	local over = ps:match("local function keepOff%(.-\nend\n") or ""
-	eq(over:find("over.CanQuery = false", 1, true) ~= nil, true, "no look for a clean floor, a reach or a ceiling finds it")
 	eq(over:find("over.CanCollide", 1, true), nil, "but it's solid")
+	eq(over:find("over.Size = Vector3.new(size.X, room, size.Z)", 1, true) ~= nil, true, "no edge of the piece is left bare")
+	-- Anywhere else, up on something too close to the ceiling, the body stands lower (measured: the default
+	-- body 5.06 from feet to head, its hips at 2.01; the tallest 6.76, hips at 3.09)
+	for _, body in { { 2.01, 3.05 }, { 3.09, 3.67 } } do
+		local hips, upper = body[1], body[2]
+		eq(Headroom.hip(hips, upper, nil), hips, "outdoors: as ever")
+		eq(Headroom.hip(hips, upper, 13.2), hips, "a tall room: as ever")
+		eq(Headroom.hip(hips, upper, hips + upper + Headroom.GAP + 0.01), hips, "just room enough: as ever")
+		for room = 40, 100 do
+			local r = room / 10
+			local stood = Headroom.hip(hips, upper, r)
+			eq(stood <= hips and stood >= Headroom.LOW, true, `room {r}: never higher, never under the surface`)
+			if r >= upper + Headroom.LOW + Headroom.GAP then
+				eq(stood + upper <= r - Headroom.GAP + 1e-6 or stood == hips, true, `room {r}: the head stays under`)
+			end
+		end
+	end
+	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
+	eq(hc:find("SetStateEnabled(Enum.HumanoidStateType.Jumping, not barred)", 1, true) ~= nil, true, "no room for a jump: no jump's pose")
+	eq(hc:find("local climbs = not (barred or ", 1, true) ~= nil, true, "and nobody climbs a monitor there")
+	-- (QA, section 23.1: a tall body wedged on 7 Birch Court's window trim, its feet on nothing)
+	eq(hc:find("extra, held, stuck = 0, above, above", 1, true) ~= nil, true, "wedged with no floor below: back to where they fitted")
+	eq(hc:find("if grounded and not above then\n\t\t\t\tplace = at", 1, true) ~= nil, true, "and that's never a place with the head through")
+	eq(Headroom.rise(32, 9.9, 10, 1 / 60, 0) <= 0.1 * 60 + 1e-6, true, "a shove from a piece's edge stops at the ceiling")
+	eq(Headroom.rise(32, 5, nil, 1 / 60, 0), 32, "and nothing's held back outdoors")
 	local laid, open = ps:find("\t\tkeepOffTall(fitted)\n", 1, true), ps:find("\t\tready = true\n\t\treadyEvent:Fire()\n", 1, true)
 	eq(laid ~= nil and open ~= nil and laid < open, true, "there before anyone's let in to work")
 end)

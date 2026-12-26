@@ -209,9 +209,9 @@ end
 -- their head going through (Headroom.fits): the room over it is solid, unseen, up to the ceiling, like
 -- the truck stop's toilets. A home's piece is solid to its highest point (a bed to its headboard), so
 -- that's every sofa, bed, chair, TV stand and table lamp under a 10-stud ceiling, but not the coffee
--- tables, which are the way over to a corner or two. It takes no queries, so nothing looking for floor to
--- clean, a tool's reach or a ceiling ever finds it. `cframe`, `size`: the piece; `others`: what isn't
--- a ceiling (the TV over its stand).
+-- tables, which are the way over to a corner or two. It's exactly over the piece, which is solid
+-- itself, so whatever looks for free floor to clean finds what it did before. `cframe`, `size`: the
+-- piece; `others`: what isn't a ceiling (the TV over its stand).
 local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others: { Instance })
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -226,19 +226,31 @@ local function keepOff(cframe: CFrame, size: Vector3, parent: Instance?, others:
 	local over = Instance.new("Part")
 	over.Name = "NoRoomAbove"
 	over.Anchored = true
-	over.CanQuery = false
 	over.CanTouch = false
 	over.CastShadow = false
 	over.Transparency = 1
-	-- just inside the piece's own outline, so nobody walking past it feels anything new
-	over.Size = Vector3.new(math.max(0.2, size.X - 0.2), room, math.max(0.2, size.Z - 0.2))
+	-- the piece's whole outline: a body can land on even a tenth of a stud left bare, and is then shoved up
+	-- by this (QA, 2026-12-25, section 22.1); and no more, or the floor beside it would get less dust
+	over.Size = Vector3.new(size.X, room, size.Z)
 	over.CFrame = cframe * CFrame.new(0, (size.Y + room) / 2, 0)
 	over.Parent = parent
 end
 
+local HIGH_UP = { Fridge = true, UpperCabinets = true, Hood = true, HoodChimney = true }
+
 -- In every home with a room to clean ("LivingArea", src/kit/Apartment.luau and Colonial.luau): over its
--- solid furniture (`fitted`, every prop just put in on the map) and its kitchen counter.
+-- solid furniture (`fitted`, every prop just put in on the map) and its kitchen counter. And in the
+-- player's own studio and 2A beside it (tools/build-map.luau), 13.2 high: over the fridge, the upper
+-- cabinets and the hood, which a player could get up on from the counter (QA, section 22.1). Everything
+-- else there leaves room for the tallest.
 local function keepOffTall(fitted: { Instance })
+	local map = Workspace:FindFirstChild("Map")
+	local studios = map and map:FindFirstChild("Apartment")
+	for _, d in if studios then studios:GetDescendants() else {} do
+		if d:IsA("BasePart") and d.CanCollide and HIGH_UP[d.Name] then
+			keepOff(d.CFrame, d.Size, d.Parent, fitted)
+		end
+	end
 	for _, name in { "Apartment", "Maplewood" } do
 		local place = Workspace:FindFirstChild(name)
 		for _, area in if place then place:GetDescendants() else {} do
