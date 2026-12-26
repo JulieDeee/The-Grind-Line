@@ -744,8 +744,7 @@ local function gapBed(m: Instance, g: { x0: number, x1: number, tree: boolean, t
 			bed,
 			"StoreDogwood",
 			CFrame.new(cx, 0.8, -45) * CFrame.Angles(0, 2.1, 0),
-			g.treeScale or 0.6,
-			true -- by the street: a quarter smaller, not under 12 (Julie, 2026-12-26)
+			g.treeScale or 0.6
 		)
 		if tree then
 			-- (playtest 2026-12-13, your approval) the canopy kept inside the gap, so no leaves

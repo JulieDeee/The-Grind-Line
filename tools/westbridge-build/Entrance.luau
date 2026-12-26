@@ -225,23 +225,21 @@ local WILLOWS = { -- { x, height, side }: the north bank's eight, and three on t
 	{ -440, 28, -1 }, { -300, 26, -1 }, { 470, 27, -1 }, { 600, 29, -1 },
 	{ -236, 25, 1 }, { 262, 27, 1 }, { 548, 26, 1 },
 }
--- { x, kind, scale, side, back, keep }: north of the creek, back from the top of the bank (the
--- greenbelt reaches about -397); south, back from the trail's far edge. (Julie, 2026-12-26) The north
--- bank's are street trees, a quarter smaller, except the close calls marked "keep": more than 40 from
--- Gateway Drive's edge, where the creek bends away from the street, or 9 or less from the bank's top.
+-- { x, kind, scale, side, back }: north of the creek, back from the top of the bank (the greenbelt
+-- reaches about -397); south, back from the trail's far edge.
 local GROVES = {
 	{ -640, "StoreOak", 1.25, -1, 15 },
 	{ -590, "StorePine", 0.9, -1, 11 }, { -576, "StoreOak", 1.15, -1, 19 }, -- the Commerce Park screen, x -600 to -200
 	{ -505, "StoreOak", 1.2, -1, 13 }, { -490, "StorePine", 0.85, -1, 20 },
-	{ -420, "StorePine", 0.95, -1, 10, "keep" }, { -406, "StorePine", 0.8, -1, 18 },
-	{ -352, "StoreOak", 1.25, -1, 14, "keep" },
+	{ -420, "StorePine", 0.95, -1, 10 }, { -406, "StorePine", 0.8, -1, 18 },
+	{ -352, "StoreOak", 1.25, -1, 14 },
 	{ -282, "StoreMaple", 0.6, -1, 15 },
 	{ -250, "StoreOak", 1.1, -1, 11 }, { -232, "StorePine", 0.9, -1, 19 },
 	{ -110, "StoreMaple", 0.55, -1, 10 },
 	{ 150, "StoreOak", 1.2, -1, 16 },
-	{ 280, "StoreMaple", 0.6, -1, 9, "keep" }, { 296, "StoreOak", 1.15, -1, 18 },
-	{ 430, "StoreOak", 1.25, -1, 14, "keep" },
-	{ 520, "StoreMaple", 0.6, -1, 8, "keep" }, { 532, "StoreMaple", 0.5, -1, 15 },
+	{ 280, "StoreMaple", 0.6, -1, 9 }, { 296, "StoreOak", 1.15, -1, 18 },
+	{ 430, "StoreOak", 1.25, -1, 14 },
+	{ 520, "StoreMaple", 0.6, -1, 8 }, { 532, "StoreMaple", 0.5, -1, 15 },
 	{ 650, "StoreOak", 1.2, -1, 14 },
 	{ -640, "StoreOak", 1.2, 1, 10 }, { -600, "StoreMaple", 0.6, 1, 6 },
 	{ -520, "StoreOak", 1.15, 1, 12 },
@@ -529,9 +527,9 @@ function Entrance.creek()
 		local x, side, back = t[1], t[4], t[5]
 		local z = side == -1 and math.max(creekEdge(x, -1) - back, -397) or trailMid(x) + 4 + back
 		if free(x, z, 2, 0.4, 9) then
-			-- (Julie, 2026-12-26) the street side's trees (side -1, Commerce Park's) are street trees, a
-			-- quarter smaller; the far bank's (the trail's) and any marked "keep" (t[6]) keep their size
-			local tree = WB.tree(groves, t[2], x, z, t[3], 900 + i, nil, side == 1 or t[6] == "keep")
+			-- (Julie, 2026-12-26) the north bank's trees (Gateway Drive's side) are street trees, a
+			-- quarter smaller; the far bank's (the trail's) keep their size
+			local tree = WB.tree(groves, t[2], x, z, t[3], 900 + i, nil, side == 1)
 			if tree and side == 1 then standBack(tree, x, z, back) end -- (Q-T1)
 		end
 	end

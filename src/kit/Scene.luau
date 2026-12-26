@@ -110,7 +110,9 @@ end
 -- the woods as they are") A tree placed with `street` (by a street, a home, a building, a car park
 -- or a planter) stands a quarter smaller than its kind and scale make it, but never under
 -- STREET_TREE_MIN; one already under that stays as it is. The woods, the parks' inner trees, the
--- creek's far bank and the willows are placed without it.
+-- creek's far bank and the willows are placed without it. Only what's seen gets smaller: the trunk
+-- collider stays as the tree's scale makes it (Gameplay, 2026-12-26: the jobs lay out their spots
+-- round it, so a thinner one would free a few spots by each tree).
 Scene.STREET_TREE = 0.75
 Scene.STREET_TREE_MIN = 12
 function Scene.streetTreeHeight(height: number): number
@@ -140,8 +142,6 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 		return m
 	end
 	local _, size = m:GetBoundingBox()
-	-- the trunk collider's width follows the tree's scale (and a street tree's smaller height)
-	local trunkScale = heightScale or 1
 	if info.height > 0 then
 		-- Some trees have a size cap (the dogwood comes only small or medium).
 		local height = info.height * (heightScale or 1)
@@ -149,9 +149,7 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 			height = math.min(height, info.maxHeight)
 		end
 		if street then
-			local smaller = Scene.streetTreeHeight(height)
-			trunkScale *= smaller / height
-			height = smaller
+			height = Scene.streetTreeHeight(height)
 		end
 		m:ScaleTo(m:GetScale() * height / size.Y)
 	end
@@ -172,7 +170,7 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 		local trunk = Build.part(
 			m,
 			"TrunkCollider",
-			Vector3.new(8, 2.4 * trunkScale, 2.4 * trunkScale),
+			Vector3.new(8, 2.4 * (heightScale or 1), 2.4 * (heightScale or 1)),
 			cf * CFrame.new(0, 4, 0) * CFrame.Angles(0, 0, math.rad(90)),
 			{
 				shape = Enum.PartType.Cylinder,
