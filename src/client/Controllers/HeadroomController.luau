@@ -37,6 +37,7 @@ local EASE = 10 -- a second: how fast a stance still too high comes down (up on 
 local FAST = 30 -- the same, with the head through the ceiling
 local STUCK = 0.15 -- seconds with the head through: then they slide back to where they last fitted
 local SLIDE = 12 -- studs a second
+local DROP = 12 -- the same, straight down
 
 local player = Players.LocalPlayer
 local params = RaycastParams.new()
@@ -137,6 +138,13 @@ local function stand(
 	if math.abs(want - humanoid.HipHeight) > 0.01 then
 		humanoid.HipHeight = want
 		low = if want == stance then nil else humanoid.HipHeight
+	end
+	-- (QA, 2026-12-26, section 24) The head through, and nothing under the feet: down. Walked into the
+	-- corner by 7 Birch Court's fridge with the jump held, on a slow phone, a tall body hung there by the
+	-- walls alone, and only sliding back never won: the next step pushed it in again.
+	if stuck and not grounded then
+		local speed = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(speed.X, math.min(speed.Y, -DROP), speed.Z)
 	end
 	-- (come to rest on a desk's monitor, say, where nobody fits however low they stand; or wedged)
 	through = if stuck then through + dt else 0
