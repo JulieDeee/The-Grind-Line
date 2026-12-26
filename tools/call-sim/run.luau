@@ -2709,8 +2709,13 @@ do
 			)
 		end
 	end
-	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5)
+	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5); 8 in 10 at Level 13
 	do
+		-- (Executive Development, 2026-12-25) at Level 13 the figure for tests and this simulator is 8 in
+		-- 10: Executive Development's figure, not Julie's. (With 67 jobs to choose from, the dealers' own
+		-- details came out at 81 to 83%.) Levels 11 and 12 keep 9 in 10.
+		local OWN = if LEVEL >= 13 and Levels.LEVEL_13 then 0.8 else 0.9
+		local ownWords = if OWN < 0.9 then "8 in 10" else "9 in 10"
 		-- (Executive Development, 2026-12-23: QA's proposed figure, used from now on) every customer
 		-- with a job of their own calls in 9 of 10 sessions; each customer whose jobs are all of a
 		-- shared type (the dealer details) calls in at least 1 of 3
@@ -2728,7 +2733,7 @@ do
 		local function under(r)
 			local t = {}
 			for _, x in r.ownShares do
-				if x.share < 0.9 then
+				if x.share < OWN then
 					table.insert(t, string.format("%s %.1f%%", x.id, 100 * x.share))
 				end
 			end
@@ -2743,10 +2748,10 @@ do
 		end
 		check(
 			"R12",
-			"Every Level 11 Westbridge customer with a job of their own calls in 9 of 10 fifty-call sessions, each on their own, and each customer sharing a job type in at least 1 of 3 (S1, S5)",
-			oa >= 0.9 and ob >= 0.9 and sa >= 1 / 3 and sb >= 1 / 3,
+			`Every Level 11 Westbridge customer with a job of their own calls in {(string.gsub(ownWords, " in ", " of "))} fifty-call sessions, each on their own, and each customer sharing a job type in at least 1 of 3 (S1, S5)`,
+			oa >= OWN and ob >= OWN and sa >= 1 / 3 and sb >= 1 / 3,
 			string.format(
-				"own job, lowest: S1 %s %.1f%%, S5 %s %.1f%% (under 9 in 10: S1 %s; S5 %s); the four lowest: S1 %s; S5 %s; shared type, lowest: S1 %s %.1f%%, S5 %s %.1f%%; for information, sessions in which every own-job customer called (the reading before 2026-12-24): S1 %.1f%%, S5 %.1f%%",
+				"own job, lowest: S1 %s %.1f%%, S5 %s %.1f%% (under " .. ownWords .. ": S1 %s; S5 %s); the four lowest: S1 %s; S5 %s; shared type, lowest: S1 %s %.1f%%, S5 %s %.1f%%; for information, sessions in which every own-job customer called (the reading before 2026-12-24): S1 %.1f%%, S5 %.1f%%",
 				oaId, 100 * oa, obId, 100 * ob, under(results[1].r), under(results[5].r), nextLowest(results[1].r), nextLowest(results[5].r),
 				saId, 100 * sa, sbId, 100 * sb, 100 * results[1].r.ownAll, 100 * results[5].r.ownAll
 			)
