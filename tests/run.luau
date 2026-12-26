@@ -16392,7 +16392,7 @@ test("far flowers: finished beds only, once they've grown; working at one and we
 	assert(look(w, 5000, 1) > 9, "far: it only begins to fade")
 	eq(look(w, 5000, 50), 0, "then none is drawn")
 	eq(w.bedShown, 0, "and it isn't looked at again until someone comes nearer")
-	local some = look(w, 170, 50)
+	local some = look(w, (FarFlowers.START + FarFlowers.GONE) / 2 + 10, 50)
 	assert(some > 0 and some < 10, `in between, part of it ({some})`)
 	for i = 1, 5 do
 		assert(plants[i].Transparency >= plants[i + 5].Transparency, "the low front row goes first")

@@ -12,10 +12,11 @@
 
 local FarFlowers = {}
 
--- Distances from the camera, in studs. A plant is about 2 across.
+-- Distances from the camera, in studs. A plant is about 2 across. (Tried in Studio, 2026-12-26, across
+-- Willow Crescent: gone at 200, the bare soil showed in an enlarged picture; at 240 nothing did.)
 FarFlowers.NEAR = 60 -- nearer than this a plant is there at once, however fast the player came
-FarFlowers.START = 120 -- nearer than this a bed is whole
-FarFlowers.GONE = 200 -- and from here on nothing of it is drawn
+FarFlowers.START = 160 -- nearer than this a bed is whole
+FarFlowers.GONE = 240 -- and from here on nothing of it is drawn
 FarFlowers.BAND = 20 -- a plant fades over this much of the way
 
 FarFlowers.FADE_SECONDS = 1.5 -- and never faster than this, from a car either
