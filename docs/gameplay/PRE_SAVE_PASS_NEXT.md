@@ -1446,7 +1446,7 @@ The Wallet showed each job and its tip. For every job, the guide's last point wa
 
 ### 21.3 The restrooms (Play A): PASS but for one door note
 
-- **Bodies:** "tallest" is BodyHeight 1.05, BodyType 1, Proportion 0 (head top 6.8 above the feet). "Widest" is BodyHeight 1.05, BodyType 1, Proportion 1 (bounding box 3.9 wide). Each walked at the toilet, sinks, partition, stall front, door and dryer with jump held for 2.5 s, from the middle of the room and from inside the stall.
+- **Bodies:** "tallest" is BodyHeight 1.05, BodyType 1, Proportion 0 (head top 6.8 above the feet). "Widest" is BodyHeight 1.05, BodyType 1, Proportion 1 (bounding box 3.9 wide, head top 6.2). The widest body went in the men's restroom and the tallest in the women's; the two rooms are mirror images with the same parts at the same heights. Each walked at the toilet, sinks, partition, stall front, door and dryer with jump held for 2.5 s, from the middle of the room and from inside the stall.
   - The head stayed under the 11.7 ceiling everywhere. The closest was the tallest body at the women's vanity, 0.10 under.
   - The camera stayed at least 1.1 under.
   - Nobody was stuck, and every walk back out worked.
