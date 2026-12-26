@@ -10598,7 +10598,7 @@ test("level-up card: the 11 wall paintings are one line, counting what's new to 
 	lines = cardFor(2, {})
 	eq(#lines == 1 and lines[1].name, "Natural Retreat Botanical Print")
 
-	-- "Next: Level 11 opens ...", with no number (the player may have one of them)
+	-- "Next at Level 11: new wall paintings", with no number (the player may have one of them)
 	local level, nextUp = Unlocks.nextAfter(entries, 10)
 	eq(level, 11)
 	eq((nextUp :: any).name, "new wall paintings")
@@ -10614,6 +10614,7 @@ test("level-up card: the 11 wall paintings are one line, counting what's new to 
 	local card = fs.readFile("src/client/Controllers/UnlockController.luau")
 	eq(card:find("PhoneController.OpenShop(e.shop, itemId)", 1, true) ~= nil, true, "its place in Shopping")
 	eq(card:find('price ..= " each"', 1, true) ~= nil, true, "the price of one")
+	eq(card:find("`Next at Level {card.nextLevel}: {card.nextName}`", 1, true) ~= nil, true, "Next at Level 13: Road Bike")
 	local Shelf = require("../src/client/Phone/Shelf")
 	for id, group in Unlocks.GROUPS do
 		eq(group.shop, Shelf.WALL_ART, `{id}: Shopping knows the place`)
@@ -12246,7 +12247,7 @@ test("Level 13's two $800 kits follow its switch: hidden and unbuyable off, on s
 		end
 		eq(news, if on then 2 else 0, `{on}: on the level-up card`)
 		local level, nextUp = Unlocks.nextAfter(entries, 12)
-		eq(level == 13 and nextUp ~= nil and nextUp.key == "Item:RoadBike", on, `{on}: Level 12's "Next: Level 13 opens" line (the bike comes first)`)
+		eq(level == 13 and nextUp ~= nil and nextUp.key == "Item:RoadBike", on, `{on}: Level 12's "Next at Level 13" line (the bike comes first)`)
 		-- the shops' messages, to a player who owns everything else
 		for _, at in { 12, 13 } do
 			local owned = {}

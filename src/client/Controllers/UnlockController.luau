@@ -903,7 +903,7 @@ local function render(card: Card)
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = if card.nextLevel and card.nextName
-			then `Next: Level {card.nextLevel} opens {card.nextName}.`
+			then `Next at Level {card.nextLevel}: {card.nextName}`
 			else "Keep working to grow your name.",
 		TextSize = if empty then 16 else 14,
 		TextColor3 = if empty then C.OffWhite else C.Muted,
