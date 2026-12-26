@@ -871,7 +871,7 @@ SH.ROOFS = { craftsman = rgb(84, 70, 60), colonial = rgb(58, 60, 66), cottage = 
 -- The driveways stay on their lines, so World's kerb cuts don't move.
 SH.HOMES = {
 	{ c = { -548, -1092 }, f = { 1, 0 }, s = -1, trees = { "Birch", "Oak", "Pine" }, fwd = 2 },
-	{ c = { -548, -1150 }, f = { 1, 0 }, s = -1, trees = { "Oak", "Pine" }, fwd = 2 },
+	{ c = { -548, -1150 }, f = { 1, 0 }, s = -1, trees = { "Oak", "Pine" }, fwd = 2, asGiven = { [1] = true } },
 	{ c = { -548, -1208 }, f = { 1, 0 }, s = 1, trees = { "Maple", "Pine", "Dogwood", "Birch" }, fwd = 2 },
 	{ c = { -505, -1272 }, a = 29.5, s = 1, trees = { "Maple", "Pine", "Dogwood", "Birch", "Birch" } },
 	{ c = { -420, -1296 }, f = { 0, 1 }, s = -1, trees = { "Oak", "Birch", "Dogwood" }, fwd = 5, garden = 8 },
@@ -925,7 +925,9 @@ SH.LIGHTS = {
 -- kept 1.5 inside the fence)
 SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 13, 8.5 } }
 -- (WB.tree itself plants a street tree a quarter smaller than its scale here, never under 12 studs: Julie,
--- 2026-12-26, "make the trees near the streets, homes, building smaller"; the trunk's collider keeps its size)
+-- 2026-12-26, "make the trees near the streets, homes, building smaller"; the trunk's collider keeps its size.
+-- A home's asGiven names the trees that keep their full size, because a smaller one's leaves would hang under
+-- 7 studs over its driveway: Executive Development's rule 1, the same day)
 SH.TREE_SCALE = { front = { Maple = 0.9 }, back = { Dogwood = 0.6 } } -- (else 1.0 in front, 0.85 behind)
 
 local function shHome(n)
@@ -1538,7 +1540,7 @@ local function smallHome(parent, n)
 		local s, front = SH.TREE_SPOTS[k], k <= 2
 		local lx = if k == 4 and home.garden < 10 then 24.2 else s[1] -- (between the back bed's patches)
 		local lz = if front then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else D + math.min(s[2], home.garden - 1.5)
-		WB.tree(lot, "Store" .. kind, h.X(lx), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1)
+		WB.tree(lot, "Store" .. kind, h.X(lx), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1, home.d.asGiven and home.d.asGiven[k])
 	end
 
 	-- turn the home to face the crescent
