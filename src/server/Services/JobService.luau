@@ -840,7 +840,9 @@ local function addLeafSites(markers: Folder)
 				table.insert(parts, marker)
 			end
 			for _, pile in place.piles do
-				table.insert(piles, Vector3.new(pile[1], groundAt(pile[1], pile[2]), pile[2]))
+				-- (2026-12-26) on solid ground: Sawyer's pile stood 6.6 up in its maple's leaves, and the
+				-- smaller trees would have lifted the Auto Spa's into its birch
+				table.insert(piles, Vector3.new(pile[1], groundAt(pile[1], pile[2], true), pile[2]))
 			end
 		else
 			local lawn = sites[siteByAddress[`{npc.address}|LawnMowing`] or ""]
