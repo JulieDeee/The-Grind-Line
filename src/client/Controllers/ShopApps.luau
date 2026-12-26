@@ -677,7 +677,7 @@ local FURNITURE_VIEW = Vector3.new(0.55, 0.42, -1).Unit
 -- (Julie, 2026-12-25) Something for a wall (`hung`) is pictured from straight in front, as large as the
 -- picture allows, so a painting shows whole. In even light with none from a side: its own colours, as
 -- in Julie's file (205 and a side light of 70 showed them at 84%: a white mount looked grey).
-local function furnitureView(tile: GuiObject, prop: Model, hung: boolean)
+local function furnitureView(tile: GuiObject, prop: Model, hung: boolean): GuiObject
 	local view = make("ViewportFrame", {
 		ZIndex = 0, -- under the collection badge and the band
 		Size = UDim2.fromScale(1, 1),
@@ -709,7 +709,33 @@ local function furnitureView(tile: GuiObject, prop: Model, hung: boolean)
 	end
 	camera.Parent = view
 	view.CurrentCamera = camera
+	return view
 end
+
+-- Waits until the pictures of what's in `view` are on this device (yields), PICTURE_WAIT seconds at
+-- the most: one that won't load is drawn as it is. Did they come?
+local PICTURE_WAIT = 10
+local function untilLoaded(view: Instance): boolean
+	local parts = {}
+	for _, d in view:GetDescendants() do
+		if d:IsA("MeshPart") then
+			table.insert(parts, d)
+		end
+	end
+	local loaded = false
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync(parts)
+		end)
+		loaded = true
+	end)
+	local from = os.clock()
+	while not loaded and os.clock() - from < PICTURE_WAIT do
+		task.wait(0.1)
+	end
+	return loaded
+end
+local arrived: { [string]: boolean } = {} -- the paintings whose picture has come: drawn at once
 
 local function picture(
 	parent: Instance,
@@ -827,12 +853,14 @@ local function picture(
 	else
 		local furniture = item.category == "Furniture"
 		local clothing = isClothing(item)
+		local hung = Shelf.isWallArt(item)
 		local icon = text({
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.52),
 			Size = UDim2.fromScale(1, 0.6),
-			Text = if furniture
-				then "🛋️"
+			Text = if hung
+				then "🖼️"
+				elseif furniture then "🛋️"
 				elseif clothing then GROUP_ICON[(item :: any).group] or "👕"
 				else SLOT_ICON[item.slot] or "🧰",
 			TextScaled = true,
@@ -845,8 +873,15 @@ local function picture(
 			whenVisible(tile, function()
 				local prop = Pieces.get(model)
 				if prop and tile:IsDescendantOf(game) then
+					local view = furnitureView(tile, prop, hung)
+					if hung and not arrived[model] then
+						-- a painting is all picture: its first time here it was a grey square for some
+						-- seconds (Gameplay, 2026-12-26), so the icon stays until the picture has come
+						view.Visible = false
+						arrived[model] = untilLoaded(view)
+						view.Visible = true
+					end
 					icon.Visible = false
-					furnitureView(tile, prop, Shelf.isWallArt(item))
 				end
 			end)
 		end
@@ -1042,6 +1077,18 @@ end
 
 local drawSheet: () -> ()
 local bundleNote: (bundleId: string) -> string
+
+-- To the Home app to put a piece in its place: a decoration's are on its Decorations tab (HomeApp
+-- asks as it opens).
+local arranging = false
+local function openHome(item: Items.ItemDef)
+	arranging = (item :: any).decor ~= nil
+	ctx.openApp("Home")
+	arranging = false
+end
+function ShopApps.isArranging(): boolean
+	return arranging
+end
 
 local function buy()
 	local sheet = shop.sheet
@@ -1273,6 +1320,10 @@ drawSheet = function()
 				if isClothing(item) then
 					-- (F07.3) put on through the Wardrobe's safe path: loaded first, then worn
 					wardrobe("Wear", item.id, `Wearing the {item.name}`)
+					return
+				end
+				if isFurniture(item) then
+					openHome(item)
 					return
 				end
 				invTab = "Equipment"
@@ -2147,7 +2198,7 @@ local function product(body: Instance)
 			end)
 		elseif isFurniture(item) then
 			bigButton(priceCard, 4, "Arrange in Home", "outline", function()
-				ctx.openApp("Home")
+				openHome(item)
 			end)
 		else
 			bigButton(priceCard, 4, "Manage in Inventory", "outline", function()

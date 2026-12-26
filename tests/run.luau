@@ -9148,6 +9148,47 @@ test("event notices: 5 and 1 minute before, on a job too, counted once shown (20
 	)
 end)
 
+-- (Department 12, 2026-12-26: the notice asked only about the full-screen phone)
+test("a run's notice waits for a small sideways phone too, and the phone says it meanwhile", function()
+	local files = require("@lune/fs")
+	local ec = files.readFile("src/client/Controllers/EventController.luau")
+	local a = ec:find("function EventController.phoneCovers(): boolean", 1, true) :: number
+	local _, b = ec:find("\nend\n", a, true)
+	local full, chips, there = false, { Visible = false }, true
+	local gui = {
+		FindFirstChild = function(_, name)
+			return if name == "PhoneChips" then chips else nil
+		end,
+		GetAttribute = function(_, name)
+			return if name == "FullScreen" then full else nil
+		end,
+	}
+	local playerGui = {
+		FindFirstChild = function(_, name)
+			return if name == "Phone" and there then gui else nil
+		end,
+	}
+	local covers = require("@lune/luau").load("local EventController = {}\n" .. ec:sub(a, b) .. "return EventController.phoneCovers", {
+		environment = {
+			player = {
+				FindFirstChild = function(_, name)
+					return if name == "PlayerGui" then playerGui else nil
+				end,
+			},
+		},
+	})()
+	eq(covers(), false, "the phone is down, or beside a computer's screen")
+	chips.Visible = true
+	eq(covers(), true, "the small sideways phone, with Bigger phone beside it")
+	chips.Visible, full = false, true
+	eq(covers(), true, "the full-screen phone, as before")
+	there = false
+	eq(covers(), false, "no phone yet")
+	eq(ec:find("p.IsRinging()) or EventController.phoneCovers() then", 1, true) ~= nil, true, "the notice asks")
+	local app = files.readFile("src/client/Controllers/CommunityApp.luau")
+	eq(app:find("if v and EventController.phoneCovers() then", 1, true) ~= nil, true, "and so does the phone's own message")
+end)
+
 test("route check: in order, at a real speed, never twice", function()
 	local route = {
 		radius = 9,
@@ -10490,6 +10531,154 @@ test("unlocks: Grind Line's badge stays for missed calls (new jobs give none)", 
 	local fs = require("@lune/fs")
 	local service = fs.readFile("src/server/Services/UnlockService.luau")
 	eq(service:find("if e.badge ~= false then", 1, true) ~= nil, true, "only badged entries")
+end)
+
+-- (QA, 2026-12-26: a tap meant for the card's Continue switched the phone's rotation off)
+test("level-up card: it waits for an open phone on a touch screen, which would cover it", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	eq(src:find("while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do", 1, true) ~= nil, true)
+	local a = src:find("local function phoneInFront(): boolean", 1, true) :: number
+	local _, b = src:find("\nend\n", a, true)
+	local full, open, input = false, false, "Touch"
+	local env = {
+		PhoneController = {
+			IsFullScreen = function()
+				return full
+			end,
+			IsOpen = function()
+				return open
+			end,
+		},
+		UserInputService = setmetatable({}, {
+			__index = function()
+				return input
+			end,
+		}),
+		Enum = { PreferredInput = { Touch = "Touch" } },
+	}
+	local luau = require("@lune/luau")
+	local inFront = luau.load(src:sub(a, b) .. "return phoneInFront", { environment = env })()
+	eq(inFront(), false, "a phone, the game's phone down: it comes at once")
+	open = true
+	eq(inFront(), true, "up: the card waits")
+	full = true
+	eq(inFront(), true, "filling the screen, as before")
+	open, full, input = true, false, "KeyboardAndMouse"
+	eq(inFront(), false, "a computer: beside each other, as before")
+end)
+
+-- (Gameplay, 2026-12-26: the next call comes 5 to 12 seconds after a job, with the card still up)
+test("level-up card: it steps aside for a call, and a newer card is never marked seen for an older one", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	local function part(from: string): string
+		local a = src:find(from, 1, true) :: number
+		local _, b = src:find("\nend\n", a, true)
+		return src:sub(a, b)
+	end
+	local phone = { open = false, ringing = false }
+	local gui = { Enabled = false }
+	local sent, drawn = {}, {}
+	local clock = 0
+	local env = {
+		gui = gui,
+		panel = {
+			FindFirstChildOfClass = function()
+				return {}
+			end,
+		},
+		os = {
+			clock = function()
+				return clock
+			end,
+		},
+		task = { wait = coroutine.yield },
+		render = function(card)
+			table.insert(drawn, card.to)
+		end,
+		TweenService = {
+			Create = function()
+				return { Play = function() end, Completed = { Once = function() end } }
+			end,
+		},
+		TweenInfo = { new = function() end },
+		Net = {
+			event = function()
+				return {
+					FireServer = function(_, action, to, count)
+						table.insert(sent, `{action} {to} {count}`)
+					end,
+				}
+			end,
+		},
+		PhoneController = {
+			IsFullScreen = function()
+				return false
+			end,
+			IsOpen = function()
+				return phone.open
+			end,
+			IsRinging = function()
+				return phone.ringing
+			end,
+		},
+		UserInputService = { PreferredInput = "Touch" },
+		Enum = {
+			PreferredInput = { Touch = "Touch" },
+			EasingStyle = {},
+			EasingDirection = {},
+		},
+	}
+	local card = require("@lune/luau").load(
+		"local current, refit, chime\nlocal waitUntil = 0\n"
+			.. part("local function close(openApp: string?)"):gsub("openApp: string%?", "openApp")
+			.. part("local function phoneInFront(): boolean")
+			.. part("local function show(card: Card)"):gsub("card: Card", "card"):gsub(":: UIScale", "")
+			.. "return { show = show, close = close, hold = function(t) waitUntil = t end }",
+		{ environment = env }
+	)()
+	local running = {}
+	local function arrive(to: number, count: number)
+		local thread = coroutine.create(card.show)
+		table.insert(running, thread)
+		assert(coroutine.resume(thread, { to = to, count = count }))
+	end
+	local function later()
+		clock += 0.25
+		for _, thread in running do
+			if coroutine.status(thread) == "suspended" then
+				assert(coroutine.resume(thread))
+			end
+		end
+	end
+	-- a call raises the phone over it: away, and back once the phone is down
+	arrive(11, 4)
+	eq(gui.Enabled, true, "up at once")
+	later()
+	eq(#drawn, 1, "and left alone")
+	phone.open, phone.ringing = true, true
+	later()
+	eq(gui.Enabled, false, "a call: it steps aside")
+	phone.open, phone.ringing = false, false
+	later()
+	eq(gui.Enabled, true, "declined: it's back")
+	eq(#drawn, 2, "drawn for the screen as it is now")
+	eq(#sent, 0, "not seen yet")
+	-- a newer card while the older one is up: that one goes, and can't be closed for the new one
+	card.hold(clock + 4)
+	arrive(12, 5)
+	eq(gui.Enabled, false, "the older one goes while the job's reward card is up")
+	later()
+	eq(gui.Enabled, false, "and stays away")
+	clock += 4
+	later()
+	eq(gui.Enabled and drawn[#drawn], 12, "then the newer one")
+	card.close(nil)
+	eq(table.concat(sent, ", "), "Shown 12 5", "seen once, when it was")
+	later()
+	eq(gui.Enabled, false, "closed for good")
+	for _, thread in running do
+		eq(coroutine.status(thread), "dead", "nothing left watching")
+	end
 end)
 
 test("level-up card: its list is measured at full size, not while the card grows", function()
@@ -23243,6 +23432,9 @@ do
 			renderApp = p.render,
 			openApp = function(id)
 				table.insert(p.opened, id)
+				if p.onOpen then
+					p.onOpen(id)
+				end
 			end,
 			level = function()
 				return p.level
@@ -23606,6 +23798,84 @@ do
 		end
 	end)
 
+	-- (Gameplay, 2026-12-26: a painting seen for the first time was a grey square for some seconds)
+	test("shopping: a painting's tile has its icon until the picture has come, never a grey square", function()
+		local catalog, home = withPaintings()
+		local p = shopPhone(11, { items = catalog, lifestyle = home })
+		local function icon(id)
+			for _, d in p.find(id):GetDescendants() do
+				if d:IsA("TextLabel") and (d.Text == "🖼️" or d.Text == "🛋️") then
+					return d.Text
+				end
+			end
+			return nil
+		end
+		p.app.show("WallArt")
+		eq(icon("LemonsPrint"), "🖼️", "a painting")
+		eq(icon("ModernComfortAbstractPrint"), "🖼️", "and the two that were there")
+		p.app.show("Furniture")
+		eq(icon("UrbanLivingSofa"), "🛋️", "furniture as before")
+		-- the order: drawn from its own copy (the piece may be given back meanwhile), out of sight, then shown
+		local src = require("@lune/fs").readFile("src/client/Controllers/ShopApps.luau")
+		local at = 1
+		for _, step in {
+			"local view = furnitureView(tile, prop, hung)",
+			"if hung and not arrived[model] then",
+			"view.Visible = false",
+			"arrived[model] = untilLoaded(view)",
+			"view.Visible = true",
+			"icon.Visible = false",
+		} do
+			local found = src:find(step, at, true)
+			assert(found, step)
+			at = found :: number
+		end
+		eq(src:find("while not loaded and os.clock() - from < PICTURE_WAIT do", 1, true) ~= nil, true, "and never for good")
+	end)
+
+	-- (QA, 2026-12-26: "Arrange in Home" opened My home, one tap short of the walls)
+	test("shopping: from a painting the Home app opens at Decorations, from furniture at My home", function()
+		local catalog, home = withPaintings()
+		local function tap(p, label)
+			for _, d in p.view:GetDescendants() do
+				if d:IsA("TextButton") and d.Text == label then
+					p.tap(d)
+					return
+				end
+			end
+			error(`no {label} button`)
+		end
+		for id, decoration in { LemonsPrint = true, UrbanLivingTableClock = true, UrbanLivingSofa = false } do
+			local p = shopPhone(11, { items = catalog, lifestyle = home })
+			p.own(id)
+			local asked = nil
+			p.onOpen = function(app)
+				if app == "Home" then
+					asked = p.app.isArranging()
+				end
+			end
+			p.app.show(nil, id)
+			tap(p, "Arrange in Home")
+			eq(asked, decoration, `{id}: Arrange in Home`)
+			eq(p.app.isArranging(), false, "only for that opening")
+		end
+		-- and so does the purchase card's "Open Home" (it takes no tap in its first 0.6 seconds)
+		local p = shopPhone(11, { items = catalog, lifestyle = home, cash = 500 })
+		local asked = nil
+		p.onOpen = function(app)
+			asked = app == "Home" and p.app.isArranging()
+		end
+		p.app.show(nil, "LemonsPrint", true)
+		tap(p, "Confirm")
+		local clock = os.clock()
+		while os.clock() - clock < 0.65 do
+		end
+		tap(p, "Open Home")
+		eq(asked, true, "Open Home")
+		local app = require("@lune/fs").readFile("src/client/Controllers/HomeApp.luau")
+		eq(app:find('state.tab = if ShopApps.isArranging() then "Decorations" else "MyHome"', 1, true) ~= nil, true)
+	end)
+
 	test("shopping: a painting bought with both walls full isn't said to be hung", function()
 		local catalog, home = withPaintings()
 		local function bought(id, placed)
@@ -23659,6 +23929,18 @@ do
 				eq(`{mine[1].id} {mine[2].id} {mine[3].id}`, `{SKYLINE} LemonsPrint ModernComfortAbstractPrint`)
 			end
 		end
+		-- (QA, 2026-12-26) one that hangs somewhere else isn't "In storage" on this wall's list
+		local walls = { FrontWall = "LakeSunrisePrint", BedWall = "CreamBicyclePrint" }
+		local function standing(id)
+			return walls[id]
+		end
+		eq(HomeView.elsewhere(studio.decor, standing, "CreamBicyclePrint", "FrontWall"), "Over the bed")
+		eq(HomeView.elsewhere(studio.decor, standing, "CreamBicyclePrint", "BedWall"), nil, "it's here")
+		eq(HomeView.elsewhere(studio.decor, standing, "LakeSunrisePrint", "BedWall"), "Front wall")
+		eq(HomeView.elsewhere(studio.decor, standing, "LemonsPrint", "FrontWall"), nil, "really in storage")
+		local list = require("@lune/fs").readFile("src/client/Controllers/HomeApp.luau")
+		eq(list:find("elseif elsewhere then `Now: {elsewhere}`", 1, true) ~= nil, true, "the list says where")
+		eq(list:find('if elsewhere then "Move here" else "Place here"', 1, true) ~= nil, true, "and what the button does")
 		-- a furniture spot lists the same three as before, in the collections' order
 		for _, s in studio.spots do
 			local ids = {}
