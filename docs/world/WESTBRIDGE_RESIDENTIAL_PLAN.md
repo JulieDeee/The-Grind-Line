@@ -619,6 +619,19 @@ calls are 55 to 97 throughout, against 600):
   Worked out from each plant's place, checked against the eight readings above: about 735,000 from the west end and
   590,000 from the Linden Court end. Fading from 60 to 90: about 770,000 and 615,000. The window boxes can't be kept
   whole: without a single garden plant the west end would still read about 840,000.
+- **Houses 4, 7, 8 and 9 built, and the new homes walked, 2026-12-26** (houses 5 and 6 wait for their trees). In Studio,
+  for Executive Development's save. Parts: 855, 564, 762 and 861; 14,498 residential in all; no JobType.
+  - **Walked in a Play with the tallest body** (head top 6.78), on its own legs, doors open on that screen only:
+    townhomes 5 to 14 and the four houses, in at the front door, every room, the back door, up and down every stair.
+    Every point reached. The least room over the head: 0.61 to 0.81 in the townhomes; 0.05 to 0.09 in the houses, on the
+    way down the lower flight, where the height is 6.91, the same as at house 1.
+  - **Read in that Play** (triangles): the crescent's highest is 699,496, its east side from the south; the bottom from the
+    west 578,636 and from the east 551,842; the west side looking south 546,597. The houses' garden beds, in bloom, are
+    101,000, 41,000, 56,000 and 215,000 of these. The courtyard: 1,083,600 from the west end, 931,504 from Linden Court.
+  - **To expect at houses 5 and 6:** 8 and 9 (the same two designs) added 241,000 to the east side in Edit, and their
+    beds about 100,000 in a Play. So the bottom of the crescent could pass 800,000 with 5 and 6: read there first.
+  - Pictures 85 to 90. A reading counts only once it's steady for several in a row with the camera checked: one set was
+    thrown out for that.
 
 **The trees are a quarter smaller (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller").**
 World's rule in `WB.tree` does it: a quarter smaller than the scale given, never under 12 studs, the trunk's
