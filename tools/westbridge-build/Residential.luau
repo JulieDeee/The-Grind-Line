@@ -924,10 +924,9 @@ SH.LIGHTS = {
 -- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
 -- kept 1.5 inside the fence)
 SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 36.5, 8 }, { 22, 5.5 }, { 13, 8.5 } }
--- (2026-12-26, Julie: "make the trees near the streets, homes, building smaller": a quarter smaller than
--- first planted, none under 12 studs tall; the dogwood is 21 tall at 1.0). These are the finished scales,
--- so every WB.tree call here ends in `true` (World's asGiven: don't make it smaller again)
-SH.TREE_SCALE = { front = { Maple = 0.675 }, back = { Dogwood = 12 / 21 } } -- (else 0.75 in front, 0.6375 behind)
+-- (WB.tree itself plants a street tree a quarter smaller than its scale here, never under 12 studs: Julie,
+-- 2026-12-26, "make the trees near the streets, homes, building smaller"; the trunk's collider keeps its size)
+SH.TREE_SCALE = { front = { Maple = 0.9 }, back = { Dogwood = 0.6 } } -- (else 1.0 in front, 0.85 behind)
 
 local function shHome(n)
 	local d = SH.HOMES[n]
@@ -1539,7 +1538,7 @@ local function smallHome(parent, n)
 		local s, front = SH.TREE_SPOTS[k], k <= 2
 		local lx = if k == 4 and home.garden < 10 then 24.2 else s[1] -- (between the back bed's patches)
 		local lz = if front then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else D + math.min(s[2], home.garden - 1.5)
-		WB.tree(lot, "Store" .. kind, h.X(lx), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 0.75 else SH.TREE_SCALE.back[kind] or 0.6375, n * 37 + k, G + 0.1, true)
+		WB.tree(lot, "Store" .. kind, h.X(lx), h.Z(lz), if front then SH.TREE_SCALE.front[kind] or 1.0 else SH.TREE_SCALE.back[kind] or 0.85, n * 37 + k, G + 0.1)
 	end
 
 	-- turn the home to face the crescent
@@ -2165,9 +2164,9 @@ local function apGrounds(parent, hb)
 	} do table.insert(grassE, p) end
 	border(g, hb, { { 51.5, -15.6, 2.0 }, { 51.5, -11.0, 2.1 }, { 54.8, -8.0, 1.8 }, { 57.6, -4.0, 1.8 }, { 64, -3.0, 2.3 }, { 74, -3.0, 2.5 }, { 83.6, -3.2, 2.2 } }, grassE, 705, 0.25)
 	-- two of the courtyard's five trees (picture 30; the others come with block B) and two lamps on the
-	-- walks (no shadows). The trees a quarter smaller than first planted (Julie, 2026-12-26)
-	WB.tree(g, "StoreMaple", hb.X(8), hb.Z(-25), 0.75, 711, 0.25, true)
-	WB.tree(g, "StoreOak", hb.X(72), hb.Z(-20), 0.675, 712, 0.25, true)
+	-- walks (no shadows)
+	WB.tree(g, "StoreMaple", hb.X(8), hb.Z(-25), 1.0, 711, 0.25)
+	WB.tree(g, "StoreOak", hb.X(72), hb.Z(-20), 0.9, 712, 0.25)
 	WB.lamp(g, V(hb.X(34.5), 0.32, hb.Z(-23)))
 	WB.lamp(g, V(hb.X(18), 0.32, hb.Z(-23)))
 	-- along Market Street (behind) and beside the parking (east): a mulch strip with boxwoods
@@ -2291,8 +2290,8 @@ local function apGroundsB(parent, hb)
 	end
 	-- the courtyard's other three trees, where picture 30 has them: slender birches by Linden Court and the
 	-- middle, an oak towards this block; every crown clear of the walks and the walls
-	for i, t in { { "StoreBirch", -378, -935, 0.75 }, { "StoreBirch", -360, -952, 0.75 }, { "StoreOak", -322, -930, 0.675 } } do
-		WB.tree(g, t[1], t[2], t[3], t[4], 720 + i, 0.25, true)
+	for i, t in { { "StoreBirch", -378, -935, 1.0 }, { "StoreBirch", -360, -952, 1.0 }, { "StoreOak", -322, -930, 0.9 } } do
+		WB.tree(g, t[1], t[2], t[3], t[4], 720 + i, 0.25)
 	end
 	apParking(g)
 	return g

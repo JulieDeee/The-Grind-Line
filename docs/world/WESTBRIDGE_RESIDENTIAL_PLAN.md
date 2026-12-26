@@ -616,9 +616,10 @@ calls are 55 to 97 throughout, against 600):
 - Pictures 83 (all) and 84 (none past 80), from the west end. The walk and Julie's pictures wait for the decision.
 
 **The trees are a quarter smaller (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller").**
-In the builder for all nine houses and both blocks: 0.75 of the first scales, and the back gardens' dogwoods 12 studs,
-the least allowed. The dry runs show 12.0 to 21.0 studs. World resizes the ones already standing (houses 1 to 3,
-block A). Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
+World's rule in `WB.tree` does it: a quarter smaller than the scale given, never under 12 studs, the trunk's
+collider unchanged. The homes' builder keeps its first scales, so it's only to be run for houses 4 to 9 and block B once
+World's `WB` and `Scene` are in the kit. With that rule the dry runs show 12.0 to 21.0 studs. World resizes the ones
+already standing (houses 1 to 3, block A). Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
 
 ## 5. The budget (measured at each checkpoint)
 
