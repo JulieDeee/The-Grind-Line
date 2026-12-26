@@ -43,6 +43,7 @@ params.RespectCanCollide = true
 local normal = 0 -- the player's own JumpPower: the server's (0 on a bike or at the wheel)
 local set: number? = nil -- the one put on last here: any other is the server's
 local whose: Humanoid? = nil
+local barred = false -- no room for a jump: the jump itself is off (its pose alone lifts a head by 0.9)
 
 local stance = 0 -- the body's own HipHeight: the server's (raised on a bike)
 local low: number? = nil -- the one put on last here
@@ -133,7 +134,7 @@ local function check(dt: number)
 	end
 	if whose ~= humanoid then
 		whose, set = humanoid, nil
-		low, fitted, extra = nil, nil, 0
+		low, fitted, extra, barred = nil, nil, 0, false
 		params.FilterDescendantsInstances = { character }
 	end
 	if humanoid.JumpPower ~= set then
@@ -168,6 +169,10 @@ local function check(dt: number)
 		if math.abs(power - humanoid.JumpPower) > NONE / 2 then
 			humanoid.JumpPower = power
 			set = humanoid.JumpPower -- (as the engine keeps it, to compare with)
+		end
+		if barred ~= (power == NONE) then
+			barred = power == NONE
+			humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, not barred)
 		end
 	end
 	local zone = CameraZoneController.zone()
