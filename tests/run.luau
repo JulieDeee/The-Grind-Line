@@ -16283,6 +16283,138 @@ test("the route guide leaves nothing on the player, and has no solid line", func
 	assert(nav:find("REPLAN_TRAVELLED", 1, true), "the route is planned again after riding a long way")
 end)
 
+-- (2026-12-25) Finished flower beds from far away (Util/FarFlowers, WorkController)
+test("far flowers: a bed is whole near by, thins out one plant at a time, front row first, then isn't drawn", function()
+	local FarFlowers = require("../src/shared/Util/FarFlowers")
+	local turns, seen = {}, {}
+	for index = 1, 14 do
+		for _, tall in { false, true } do
+			local turn = FarFlowers.turn(tall, index)
+			eq(turn >= 0 and turn <= 1, true, "a turn")
+			eq(turn >= 0.5, tall, "the front row's turns come before the back row's")
+			eq(seen[turn], nil, "never two at once")
+			seen[turn] = true
+			table.insert(turns, turn)
+		end
+	end
+	local function drawn(distance: number): number
+		local n = 0
+		for _, turn in turns do
+			n += if FarFlowers.wanted(distance, turn) < 1 then 1 else 0
+		end
+		return n
+	end
+	for _, turn in turns do
+		for _, near in { 0, 10, 60, FarFlowers.START } do
+			eq(FarFlowers.wanted(near, turn), 0, "whole near by")
+		end
+		eq(FarFlowers.wanted(FarFlowers.GONE, turn), 1, "gone")
+		eq(FarFlowers.wanted(5000, turn), 1, "and from anywhere farther")
+	end
+	local last = #turns
+	for distance = FarFlowers.START, FarFlowers.GONE do
+		local n = drawn(distance)
+		assert(n <= last and last - n <= 2, `from {distance}: {last} then {n}, more than two at a time`)
+		last = n
+	end
+	-- a slow fade: never faster than FADE_SECONDS, but always finished before a car is near
+	local fastest = 50 -- studs a second (Config/Vehicles)
+	for _, turn in turns do
+		local faded, distance, dt = 1, FarFlowers.GONE + 20, FarFlowers.CHECK_SECONDS
+		while distance > FarFlowers.NEAR + fastest * dt do
+			distance -= fastest * dt
+			local was = faded
+			faded = FarFlowers.toward(was, FarFlowers.wanted(distance, turn), distance, dt)
+			assert(math.abs(faded - was) <= dt / FarFlowers.FADE_SECONDS + 1e-9, "slowly")
+		end
+		eq(faded, 0, "all there well before the car is")
+	end
+	eq(FarFlowers.toward(1, 0, 10, 0.1), 0, "someone who's suddenly there sees it all at once")
+end)
+
+test("far flowers: finished beds only, once they've grown; working at one and weeding it are as before", function()
+	local FarFlowers = require("../src/shared/Util/FarFlowers")
+	local luau = require("@lune/luau")
+	local Vector3 = require("@lune/roblox").Vector3
+	local work = fs.readFile("src/client/Controllers/WorkController.luau")
+	local a = work:find("local function bloomsOf(", 1, true) :: number
+	local _, z = work:find("\n\tw.bedShown = if whole then 1 elseif gone then 0 else nil\nend\n", a, true)
+	local clock, early = 100, {}
+	local farFlowers = luau.load(work:sub(a, z) .. "\nreturn farFlowers", {
+		environment = { FarFlowers = FarFlowers, Vector3 = Vector3, early = early, os = { clock = function()
+			return clock
+		end } },
+	})()
+	-- a stand-in bed: ten flowers two studs apart, five of them tall, and a soap bubble that's no flower
+	local function thing(class: string, name: string, attributes: any, child: any): any
+		return {
+			Name = name,
+			IsA = function(_, c)
+				return c == class
+			end,
+			GetAttribute = function(_, key)
+				return attributes[key]
+			end,
+			FindFirstChild = function()
+				return child
+			end,
+			FindFirstChildWhichIsA = function()
+				return child
+			end,
+		}
+	end
+	local plants = {}
+	local function bed(): any
+		plants = {}
+		local visuals = {}
+		for i = 1, 10 do
+			local mesh = { Position = Vector3.new(i * 2, 0, if i > 5 then 2 else 0), Transparency = 0 }
+			plants[i] = mesh
+			visuals[i] = thing("Model", "Flower", { Tall = i > 5 }, thing("Model", "Plant", { Mesh = true }, mesh))
+		end
+		visuals[11] = thing("BasePart", "Suds", {}, nil)
+		return { visuals = visuals, keptAt = clock }
+	end
+	local function look(w: any, x: number, times: number): number
+		for _ = 1, times do
+			farFlowers(w, Vector3.new(x, 0, 0), FarFlowers.CHECK_SECONDS)
+		end
+		local solid = 0
+		for _, plant in plants do
+			solid += 1 - plant.Transparency
+		end
+		return solid
+	end
+	local w = bed()
+	eq(look(w, 5000, 50), 10, "just finished: left alone while its flowers grow")
+	clock += FarFlowers.REST_SECONDS
+	eq(look(w, 10, 50), 10, "near: whole")
+	assert(look(w, 5000, 1) > 9, "far: it only begins to fade")
+	eq(look(w, 5000, 50), 0, "then none is drawn")
+	eq(w.bedShown, 0, "and it isn't looked at again until someone comes nearer")
+	local some = look(w, (FarFlowers.START + FarFlowers.GONE) / 2 + 10, 50)
+	assert(some > 0 and some < 10, `in between, part of it ({some})`)
+	for i = 1, 5 do
+		assert(plants[i].Transparency >= plants[i + 5].Transparency, "the low front row goes first")
+	end
+	eq(look(w, 100, 50), 10, "nearer: whole again")
+	eq(w.bedShown, 1)
+	-- a plant still on its way (drawn as blocks): the bed waits, so none is missed
+	w = bed()
+	clock += FarFlowers.REST_SECONDS
+	early[w.visuals[3]] = true
+	eq(look(w, 5000, 50), 10, "waits")
+	early[w.visuals[3]] = nil
+	eq(look(w, 5000, 50), 0, "then the same")
+	-- other finished work (a mowed lawn, a clean car) has no flowers
+	eq(look({ visuals = {}, keptAt = 0 }, 5000, 5), 0)
+	-- only finished work is looked at: a job in progress keeps every plant, from any distance
+	eq(select(2, work:gsub("farFlowers%(w, camera", "")), 1, "asked in one place")
+	assert(work:find("for _, w in kept do\n\t\t\t\t\tfarFlowers(w, camera.CFrame.Position, seconds)", 1, true), "finished beds")
+	-- and a new job there takes the old flowers away as before
+	assert(work:find("kept[siteId :: string] = nil\n\t\tcleanup(old, 0)", 1, true), "the old makes way")
+end)
+
 test("prop meshes come from the saved cache first", function()
 	local props = fs.readFile("src/server/Services/PropService.luau")
 	local cacheAt = props:find('FindFirstChild("PropMeshCache")', 1, true)

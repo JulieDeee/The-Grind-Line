@@ -39,6 +39,7 @@ local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FarFlowers = require(ReplicatedStorage.Shared.Util.FarFlowers)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
@@ -95,6 +96,9 @@ local SHOWN_FROM_START = {
 	Setup = true, -- (Level 11) the whole event layout's marks, chairs and tables alike
 }
 
+-- A finished flower: where it stands, its turn to go far away, and how faded it is (Util/FarFlowers).
+type Bloom = { plant: BasePart, at: Vector3, turn: number, faded: number }
+
 -- A tree's canopy, seen from above: an oval round its middle, and its top.
 type Canopy = { x: number, z: number, rx: number, rz: number, top: number }
 
@@ -131,6 +135,11 @@ type Work = {
 	pickups: { [number]: boolean }?,
 	back: Vector3?, -- the way to the back of a marked bed, when the server says (a house at an angle)
 	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
+	keptAt: number?, -- when it became finished work (os.clock)
+	blooms: { Bloom }?, -- finished work's flowers, once they've stopped growing (farFlowers)
+	bedMiddle: Vector3?, -- the middle of them, and how far they reach from it
+	bedReach: number?,
+	bedShown: number?, -- 1: all are drawn; 0: none is; nil: somewhere between
 	-- Litter: the step being picked up, since when, and how much of it was picked up already (canPick).
 	picking: { step: number, at: number, from: number }?,
 }
@@ -699,6 +708,7 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	local kinds = if tall then TALL_FLOWERS else LOW_FLOWERS
 	local kind = kinds[index % #kinds + 1]
 	flower:SetAttribute("Base", base)
+	flower:SetAttribute("Tall", tall)
 	if realPlant(flower, kind, tall, base) then
 		flower.Parent = w.folder
 		return flower
@@ -1911,6 +1921,68 @@ local function keepWork(w: Work)
 		cleanup(older, 0)
 	end
 	kept[siteId] = w
+	w.keptAt = os.clock()
+end
+
+-- (2026-12-25) A finished bed's plants, once they've stopped growing (nil until then).
+local function bloomsOf(w: Work): { Bloom }?
+	if w.blooms or os.clock() - (w.keptAt or 0) < FarFlowers.REST_SECONDS then
+		return w.blooms
+	end
+	local blooms: { Bloom } = {}
+	local sum = Vector3.zero
+	for index, visual in w.visuals do
+		if not (visual:IsA("Model") and visual.Name == "Flower") then
+			continue
+		elseif early[visual] then
+			return nil -- its realistic plant is still on its way
+		end
+		local plant = visual:FindFirstChild("Plant")
+		local mesh = if plant and plant:GetAttribute("Mesh")
+			then plant:FindFirstChildWhichIsA("BasePart")
+			else nil
+		if mesh then
+			local turn = FarFlowers.turn(visual:GetAttribute("Tall") == true, index)
+			table.insert(blooms, { plant = mesh, at = mesh.Position, turn = turn, faded = 0 })
+			sum += mesh.Position
+		end
+	end
+	local middle = if #blooms > 0 then sum / #blooms else Vector3.zero
+	local reach = 0
+	for _, bloom in blooms do
+		reach = math.max(reach, (bloom.at - middle).Magnitude)
+	end
+	w.blooms, w.bedMiddle, w.bedReach, w.bedShown = blooms, middle, reach, 1
+	return blooms
+end
+
+-- Finished flowers seen from `from`: whole near by, thinning out far off, then not drawn (Util/FarFlowers).
+local function farFlowers(w: Work, from: Vector3, seconds: number)
+	local blooms = bloomsOf(w)
+	if not blooms or #blooms == 0 then
+		return
+	end
+	-- nothing to do for a bed that's whole and near, or gone and far
+	local away, reach = ((w.bedMiddle :: Vector3) - from).Magnitude, w.bedReach :: number
+	if
+		(w.bedShown == 1 and away + reach <= FarFlowers.START)
+		or (w.bedShown == 0 and away - reach >= FarFlowers.GONE)
+	then
+		return
+	end
+	local whole, gone = true, true
+	for _, bloom in blooms do
+		local distance = (bloom.at - from).Magnitude
+		local wanted = FarFlowers.wanted(distance, bloom.turn)
+		local faded = FarFlowers.toward(bloom.faded, wanted, distance, seconds)
+		if faded ~= bloom.faded then
+			bloom.faded = faded
+			bloom.plant.Transparency = faded
+		end
+		whole = whole and faded == 0
+		gone = gone and faded == 1
+	end
+	w.bedShown = if whole then 1 elseif gone then 0 else nil
 end
 
 -- A job's work started (info) or ended (nil) for the player with this user id.
@@ -2000,6 +2072,18 @@ function WorkController.Start()
 				local id = tonumber(owner)
 				if id and not works[id] then
 					onWorkUpdate(id, info, nil)
+				end
+			end
+		end
+	end)
+
+	task.spawn(function()
+		while true do
+			local seconds = task.wait(FarFlowers.CHECK_SECONDS)
+			local camera = Workspace.CurrentCamera
+			if camera then
+				for _, w in kept do
+					farFlowers(w, camera.CFrame.Position, seconds)
 				end
 			end
 		end
