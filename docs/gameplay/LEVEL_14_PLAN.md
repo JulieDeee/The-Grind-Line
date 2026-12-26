@@ -1,24 +1,25 @@
 # Level 14: the draft plan (Gameplay, 2026-12-25)
 
-**Status: a draft for Julie. Nothing is built, and nothing in Studio or in the game's code has changed.** Julie asked for it
-on 2026-12-25 ("Yes, draft it"). Level 13 is published (2026-12-26), and Level 14 starts once all 33 homes are done.
+**Status (2026-12-26): Julie has answered everything in section 2 except the job list. Nothing is built, and nothing in Studio or in
+the game's code has changed.** Julie asked for the plan on 2026-12-25 ("Yes, draft it"). Level 13 is published. Nothing of Level 14 is
+built or priced until all 33 homes are done and Executive Development gives the word.
 
 **Changed on 2026-12-26:** Ms. Tran's Club Plaza Care moves to Level 15 (Julie: "yes lets move ms trans to 15"). The counts and the
-call check below are done again without it. The questions in section 2 are still open.
+call check below are done again without it.
 
 **In short**
 - **66 jobs to choose from,** one fewer than Level 13. 14 of them are deliveries, about one in five.
 - **19 new jobs take the place of 19 older ones.** 17 are bigger versions of work the customer already gives. Two are
   extra: the two bike lanes.
-- **The big new thing is forklift training** at the T&L Academy: three short stages, free, and nothing lost by failing.
+- **The big new thing is forklift training** at the T&L Academy: three short stages, free, open any time, and nobody fails.
   Players who pass can take **three small forklift jobs** straight away. They come on top of the 66, so a player who
   never trains still has a full level.
 - **Details clean 5 cars.** Only two lots have five a player can walk round, so the other details finish on the lot next door.
 - **Work vehicles start:** Mr. Delgado's contract cleaning becomes a route of five vans and trucks.
 - **Two houses add painting the back fence,** and the **Paint Sprayer** goes on sale for $900.
 - **Maplewood keeps three jobs.** With 85% of the calls from Westbridge, as now, none of them repeats more than at Level 13.
-- **Proposed XP from 13 to 14: 5,000,** about 28 Level 13 jobs.
-- **Julie's questions** are in section 2.
+- **XP from 13 to 14: 5,000,** about 28 Level 13 jobs.
+- **Julie's answers** are in section 2. One question is open: the job list.
 
 **Every time here is an estimate.** Pay and XP are worked out from it by the approved framework. Each job is timed in Studio
 before it gets a price, as at Level 13, where most came out shorter than planned.
@@ -40,18 +41,28 @@ before it gets a price, as at Level 13, where most came out shorter than planned
 - **The seven newer customers' work** is bunched across Levels 13 to 15, harder and bigger each level.
 - **The ladder:** a business's job gains one more task a level, up to the full job at about Level 16.
 - **Ms. Tran's Club Plaza Care waits for Level 15** (2026-12-26). Her other three jobs stay in Level 14.
+- **The answers in section 2** (2026-12-26).
 
-## 2. What Julie needs to answer
+## 2. Julie's answers (2026-12-26), and what's still open
 
-| # | Question | What I recommend |
+| # | Question | Answer |
 |---|---|---|
-| 1 | **The job list** in sections 3 and 4 | Yes |
-| 2 | **The two house jobs.** Home jobs wait until all the homes are built, and Level 13's two yard jobs were Julie's exception. May the same two houses add their back fence at Level 14? | Yes, houses 1 and 2 only. House 3 waits with houses 4 to 9 |
-| 3 | **The forklift course** in section 5, and what passing gives | Yes. Passing gives the credential and 250 XP, once, and no money |
-| 4 | **The three forklift jobs** in section 6 | Yes, all three. Junction's is the one to drop if anything has to wait |
-| 5 | **How the forklift drives and looks:** Transportation & Logistics' own proposal (docs/world/FORKLIFT_DRIVING_PROPOSAL.md, section 7) | Answer it together with this one, because the course needs it |
-| 6 | **Westbridge's share of the calls:** 85% was approved for Level 13. Keep it at 14? | Yes |
-| 7 | **XP from Level 13 to 14** | 5,000 |
+| 1 | **The job list** in sections 3 and 4: 66 jobs, 69 with the credential | **Still open.** Executive Development is asking |
+| 2 | **The two house jobs:** houses 1 and 2 on Willow Crescent add painting the back fence | **Confirmed** |
+| 3 | **The forklift course** in section 5, and what passing gives | **Confirmed:** three stages, free, nobody fails. Passing gives 250 XP once, no money, and the credential for good. The course is open any time, with no class times |
+| 4 | **The three forklift jobs** in section 6 | **Confirmed,** as priced there. Each is still timed in Studio first |
+| 5 | **How the forklift drives and looks:** Transportation & Logistics' own proposal (docs/world/FORKLIFT_DRIVING_PROPOSAL.md, section 7) | **Answered.** Julie: "you have to be certified to drive it. it can be outdoors too. no tipping". The rest is in the roadmap, and theirs to mark |
+| 6 | **Westbridge's share of the calls** at Level 14 | **Confirmed:** 85% |
+| 7 | **XP from Level 13 to 14** | **Confirmed:** 5,000 |
+
+- **Julie's own words** are in the roadmap, "Level 14: Julie's answers (2026-12-26)". The numbers there are Executive Development's list
+  of 11, not the ones in this table.
+- **New from Julie: certified operators may drive the forklift outdoors too.** Transportation & Logistics works out where. Level 14's
+  three jobs stay indoors, as planned.
+- **Executive Development's reading of it:** a learner drives during the course only, which is how section 5 has it, and outdoors
+  means the warehouses' own yards, not the public streets.
+- **The open hours** were Executive Development's choice, which Julie left to them. The course is short and played alone.
+- **An idea for later, not approved:** a "next class in 7 min" reminder for the truck courses.
 
 ## 3. The count
 
@@ -130,10 +141,8 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 | Yard, Driveway and Fence, 2 Willow Crescent | Ms. Vasquez | the same | 135 s, $280, 205 |
 
 - Each takes the place of its Level 13 version.
-- **Which houses are far enough along:** houses 1, 2 and 3 are built, published, and have their fences. Houses 4 to 9 are
-  ready on disk, and they wait for garden flowers that cost less when seen from far away. That's my work, after Level 13.
-- **If Julie would rather wait,** the two Level 13 house jobs simply carry on, the count stays at 66, and the Paint Sprayer
-  still has the bike lanes and the parking spaces.
+- **Confirmed (Julie, 2026-12-26):** these two houses add their back fence. Both are built, published, and have their fences. No other
+  house's fence is on this list.
 
 **Mr. Delgado's work vehicles (1)**
 
@@ -196,6 +205,9 @@ the place of a job, and it doesn't nag. The new-level card names it too.
 **Signing up.** At the enrollment counter in the Academy's lobby, which is already built. A card shows the three stages and
 one button, Start. Below Level 14 it says the course opens at Level 14. A player who is in the middle of a job finishes it first.
 
+**Open any time (confirmed, 2026-12-26).** There are no class times to wait for. The Academy's hours, 40 minutes of courses and 20 of
+grounds work, are only for the truck courses.
+
 **The three stages,** all on the training warehouse's dock floor:
 
 | Stage | What the player does | Passed when | About |
@@ -204,12 +216,12 @@ one button, Start. Below Level 14 it says the course opens at Level 14. A player
 | 2. Pallets | move one pallet across the floor, put one up on the first shelf, bring one down | all three pallets stand in their marked places | 1½ minutes |
 | 3. Loading the trailer | put two pallets into the trailer at dock 2, then park the forklift | both pallets are in the trailer, and the forklift is in its bay with the forks down | 1½ minutes |
 
-- **No timer, no score, no failing.** A pallet in the wrong place doesn't go down, and a short line says why. "Put it back" and
+- **No timer, no score, no failing** (confirmed by Julie, 2026-12-26). A pallet in the wrong place doesn't go down, and a short line says why. "Put it back" and
   Reset are always there.
 - **After stage 3:** Certified Forklift Operator, for good. It shows in Skills, and forklift jobs can ring from then on.
 - **Taking it again** is free, any time, from the counter. It gives nothing the second time.
 
-**What passing gives: a proposal.** 250 XP, the first time only, and no money. That's a little more than one Level 14 job, for
+**What passing gives (confirmed by Julie, 2026-12-26).** 250 XP, the first time only, no money, and the credential for good. That's a little more than one Level 14 job, for
 about the same time. Without it, training would set a player back. Since it's given once, it can't be repeated for XP.
 
 **When something goes wrong**
@@ -233,7 +245,8 @@ the top shelf, driving a truck, and courses for other vehicles.
 
 ## 6. The first three forklift jobs
 
-They ring only for a player who has the credential, from Level 14.
+**Confirmed by Julie on 2026-12-26,** as priced here. Each is still timed in Studio first. They ring only for a player who has the
+credential, from Level 14.
 
 | Job | Customer | What the player does | Estimate, pay, XP |
 |---|---|---|---|
@@ -243,6 +256,7 @@ They ring only for a player who has the credential, from Level 14.
 
 - **The XP has two of the framework's factors:** a qualification is needed, and it uses a vehicle.
 - **Everything in them is taught in stage 2.**
+- **All three stay indoors.** Certified operators may drive outdoors too (Julie, 2026-12-26), and Transportation & Logistics works out where.
 - **Junction's is the tightest,** so it rings only after the player has finished one of the Produce jobs.
 - **Bumps never fail a job.** Setting pallets down neatly can only help the rating and the tip.
 - **Two players at Produce** can each do a forklift job at the same time. A forklift job and a sweep of the same floor can't run
@@ -291,7 +305,7 @@ The game's own call picker, on this list with stand-ins for the new jobs: 260 se
   in three at Level 13. No Westbridge job averages more than once a session.
 - **Leaving out the club plaza changes almost nothing.** With it, the busiest job rang 3.5 times instead of 3.6. Ms. Tran calls
   about twice in 50 calls, as at Level 13, and in 97% of sessions.
-- **85% works without a change,** so I'd keep Julie's figure. The game has it written for Level 13 only, so it has to be
+- **85% stays (confirmed by Julie, 2026-12-26).** The game has it written for Level 13 only, so it has to be
   carried on to 14.
 - **At 90%, Maplewood gets quieter:** three of its four customers call in about three sessions of four, against nine in ten at
   85%.
@@ -299,13 +313,13 @@ The game's own call picker, on this list with stand-ins for the new jobs: 260 se
 - **For a player with the credential:** 69 jobs, and nothing else moves.
 - A session of 50 calls takes a bit over 3 hours, rides included, against just under 3 at Level 13.
 
-## 10. XP from Level 13 to 14: a proposal
+## 10. XP from Level 13 to 14: 5,000 (confirmed by Julie, 2026-12-26)
 
 | Step | XP | About |
 |---|---|---|
 | Level 11 to 12 | 3,000 | |
 | Level 12 to 13 | 4,000 (Julie, 2026-12-24) | 25 Level 12 jobs |
-| **Level 13 to 14** | **5,000, proposed** | 28 Level 13 jobs, about 1 hour 40 minutes |
+| **Level 13 to 14** | **5,000** (Julie, 2026-12-26) | 28 Level 13 jobs, about 1 hour 40 minutes |
 
 - It carries on by the same 1,000 a level.
 - A player's saved-up XP counts toward it by itself, with no special rule, as Julie decided for Level 13.
@@ -318,8 +332,8 @@ business and customer on this list. No new portrait is needed.
 
 | Who | What | Before what |
 |---|---|---|
-| Julie | the answers in section 2; later the pictures of the forklift and the Paint Sprayer; the forklift's driving on their phone | building starts |
-| Transportation & Logistics | the forklift, its driving, and the working pallets at the Academy, Produce and Junction; telling Gameplay when a player gets in, when a pallet is set down and where, and whether a warehouse has room for one more | the course |
+| Julie | the job list, the one answer still open in section 2; later the pictures of the forklift and the Paint Sprayer; the forklift's driving on their phone | building starts |
+| Transportation & Logistics | the forklift, its driving, where it may be driven outdoors, and the working pallets at the Academy, Produce and Junction; telling Gameplay when a player gets in, when a pallet is set down and where, and whether a warehouse has room for one more | the course |
 | Transportation & Logistics | a narrow closed area for the bike lanes; closed areas at the five dealers, the transfer yard, the van lane and the van apron; names on the three work vans that have none | those jobs |
 | World | no driveway crosses the two bike lane stretches; the Academy's upstairs floor marked for sweeping | those jobs |
 | Residential | the back fences at houses 1 and 2, as built | the two house jobs |
