@@ -867,8 +867,12 @@ function Items.tierOpen(item: ItemDef): boolean
 	return tier ~= nil and (tier.active or item.soldAlone == true)
 end
 
--- "Hartwell Pro Gardening Kit"
+-- "Hartwell Pro Gardening Kit", "Urban Living Sofa"; a painting in no collection by its own name
+-- ("Lake at Sunrise")
 function Items.fullName(item: ItemDef): string
+	if item.category == "Furniture" and not (item :: any).collection then
+		return item.name
+	end
 	return `{item.brand} {item.name}`
 end
 

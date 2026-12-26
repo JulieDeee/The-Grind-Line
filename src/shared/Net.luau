@@ -65,7 +65,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client asks once: the same list.
 	GetContacts = "RemoteFunction",
 	-- Client -> server: (itemId: string) buy an item (InventoryService). Returns { ok, reason?,
-	-- message? }. Price, level and availability come from the server's Config/Items, never the client.
+	-- message?, placed? }. Price, level and availability come from the server's Config/Items, never the
+	-- client. `placed` (furniture): is it out in the player's home, or were its places all taken?
 	BuyItem = "RemoteFunction",
 	-- Client -> server: (bundleId: string) buy a bundle's missing items in one payment (Milestone 7A,
 	-- the Professional Bicycle Delivery Kit). Returns { ok, reason?, message?, total? }.

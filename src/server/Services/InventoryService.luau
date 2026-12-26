@@ -27,7 +27,7 @@ local MetricsService = require(script.Parent.MetricsService)
 
 local InventoryService = {}
 
-export type Result = { ok: boolean, reason: string?, message: string? }
+export type Result = { ok: boolean, reason: string?, message: string?, placed: boolean? }
 
 local function lookup(id: string): Inventory.ItemLike?
 	return Items.get(id)
@@ -118,7 +118,8 @@ local function message(reason: string?, item: Items.ItemDef?, data): string
 	return "Unknown item"
 end
 
--- Buys an item for the player. Returns { ok, reason, message }.
+-- Buys an item for the player. Returns { ok, reason, message }, and for furniture `placed`: false when
+-- every place for it at home was taken (a third painting on two walls), so it waits in the Home app.
 function InventoryService.buy(player: Player, itemId: unknown): Result
 	local item = Items.get(itemId)
 	-- (F07.3) a classic top or pants this avatar's body can't show is never sold to it (the phone
@@ -131,6 +132,7 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 		return { ok = false, reason = "Unfit", message = OwnClothes.MESSAGE }
 	end
 	local ok, reason = false, Inventory.REASONS.Unknown :: string?
+	local placed: boolean? = nil
 	local updated = PlayerDataService.update(player, function(data)
 		local met = item ~= nil and (Items.requirementsMet(item, standingOf(data)))
 		ok, reason = Inventory.buy(data, item, met, os.time(), lookup)
@@ -143,7 +145,7 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 				item.id
 			)
 			if item.category == "Furniture" then
-				HomeService.autoPlace(data, item) -- in its place at once (Milestone 7.2)
+				placed = HomeService.autoPlace(data, item) -- in its place at once (Milestone 7.2)
 			end
 			-- (F07.3) Clothing is no longer put on by buying it: the purchase card offers "Wear it
 			-- now", which loads the piece on the player's screen first (ClothingLoader), so their own
@@ -167,7 +169,7 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 			task.spawn(fn, player, item)
 		end
 	end
-	return { ok = true }
+	return { ok = true, placed = placed }
 end
 
 -- Buys a bundle (Milestone 7A: the Professional Bicycle Delivery Kit): whichever of its items the

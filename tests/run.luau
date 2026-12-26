@@ -7415,6 +7415,8 @@ test("item ids are unique and every item has what the shop needs", function()
 	eq(Items.get("Nope"), nil, "unknown id")
 	eq(Items.get(42), nil, "not a string")
 	eq(Items.fullName(Items.get("ProGardeningKit") :: any), "Hartwell Pro Gardening Kit", "full name")
+	eq(Items.fullName(Items.get("UrbanLivingSofa") :: any), "Urban Living Sofa", "with its collection")
+	eq(Items.fullName(Lifestyle.get("LemonsPrint") :: any), "Lemons in a Bowl", "a painting in none: its own name")
 end)
 
 test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 5.4)", function()
@@ -13115,9 +13117,14 @@ test("home: drawn on each player's own screen, out of everyone's way", function(
 	eq(service:find("Inventory.owns(data, item)", 1, true) ~= nil, true, "ownership checked on the server")
 	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
 	eq(
-		inventory:find("HomeService.autoPlace(data, item)", 1, true) ~= nil,
+		inventory:find("placed = HomeService.autoPlace(data, item)", 1, true) ~= nil,
 		true,
 		"a new piece goes in its place"
+	)
+	eq(
+		inventory:find("return { ok = true, placed = placed }", 1, true) ~= nil,
+		true,
+		"and the phone hears whether there was room for it (two walls, 13 wall pieces)"
 	)
 	eq(
 		inventory:find("not Inventory.isCosmetic(item) and not table.find(SLOTS", 1, true) ~= nil,
