@@ -1418,3 +1418,92 @@ Two players at once; a real phone (after Test); a player's own times with each k
 - **To decide:** R12 at Level 13 (Gameplay and Julie).
 - **Needs a real phone or two players:** a rejoin with the kits and the Road Bike kept; two players at once; the phone's screens on a real phone.
 - **Last:** Julie's yes.
+
+## 21. QA's last Level 13 round (Studio = main be6ee58, 220 scripts, digest 399896149; `Levels.LEVEL_13` on for Play B only): Level 13 PASS; the ceiling fix FAILS for tall bodies on furniture; the phone bar not tested
+
+Two Plays, nothing saved, not reverted. Play A had the switch off at Level 12 (Level 11 for Junction's windows). Play B had it on at Level 13. After the Plays, Edit was checked: Levels 5220 / 3430580349 with the switch off, Studio = disk, and no QA or GP_ object left. The jobs were played with QA's helper, which teleports to each mark, so the times below are not a player's times.
+
+### 21.1 The jobs, paid as configured (all at 100% quality)
+
+| Job | Play | Marks per step | Guide's end to step 1's nearest mark | Pay / XP paid | Config |
+|---|---|---|---|---|---|
+| TruckStopCleaning (Restroom and Store Cleaning) | A, L12 | 26 / 82 / 73 / 59 (four steps: sweep, restroom paper, toilets-sinks-mirrors, coffee bar and checkout) | 1.2 | $190 / 150 | 190 / 150 |
+| JunctionOfficeWindows | A, L11 | 182 / 182 | 2.5 | $155 / 130 | 155 / 130 |
+| JunctionOfficeWindows | B, L13 | | | $155 / 130 | |
+| SpaVacuumBayWash | A and B | 36 / 247 | 1.4 | $190 / 150 | 190 / 150 |
+| TravelCenterLawn | A and B | 169 / 307 | 1.4 | $250 / 185 | 250 / 185 |
+| TravelCenterShopSweep | A | 59 / 147 | 1.2 | $155 / 130 | 155 / 130 |
+| TravelCenterInside | B, L13 | 26 / 82 / 73 / 58 / 251 / 251 | 0.7 | $470 / 320 | 470 / 320 |
+| JunctionInside | B, L13 | 111 / 182 / 182 / 190 | 2.4 | $375 / 265 | 375 / 265 |
+
+The Wallet showed each job and its tip. For every job, the guide's last point was the closest of all its points to the first step's marks.
+
+### 21.2 The Road Bike as main has it: PASS
+
+- **At 12:** Shopping's Vehicles page has the Cruiser ($300), the basket and the panniers, but no Road Bike. The basket reads "Needs the Cruiser Bicycle".
+- **At 13:** the Road Bike is on the page at $2,000, and the basket reads "Needs either bicycle". It was bought through the real buttons (card, Buy, Confirm). The Wallet shows "Vehicle Purchase: Spoke & Pedal Road Bike −2000". Ride works.
+- **The Cruiser at 12:** bought the same way; rides.
+
+### 21.3 The restrooms (Play A): PASS but for one door note
+
+- **Bodies:** "tallest" is BodyHeight 1.05, BodyType 1, Proportion 0 (head top 6.8 above the feet). "Widest" is BodyHeight 1.05, BodyType 1, Proportion 1 (bounding box 3.9 wide). Each walked at the toilet, sinks, partition, stall front, door and dryer with jump held for 2.5 s, from the middle of the room and from inside the stall.
+  - The head stayed under the 11.7 ceiling everywhere. The closest was the tallest body at the women's vanity, 0.10 under.
+  - The camera stayed at least 1.1 under.
+  - Nobody was stuck, and every walk back out worked.
+- **The toilet:** nobody gets up onto a toilet or a stall. A player put on top of the toilet is pushed straight off by its full-height blocker. Jumping there while pushing at the partition, the body rose 0 studs.
+- **The main door** (DoorService), opened with E:
+  - It closes after 12 s whoever is in its swing. Players aren't among the people DoorwayService holds a door for.
+  - A player standing in the swing on the store side was pushed 3.7 studs, through the doorway into the restroom.
+  - A player standing on the threshold was pushed 0.7 studs.
+  - Nobody was trapped; both walked on.
+  - During the job the doors are held open with no prompt (keepOpen).
+- **The door prompt** shows only when the door is on screen. That is how Roblox works, not a fault.
+
+### 21.4 The ceilings: FAIL for tall bodies standing on furniture (affects players)
+
+- **Cause:** home furniture is a MeshPart with box collision (`CollisionFidelity.Box`). Its walk-on top is its tallest point over the whole piece:
+  - 2B's bed: 5.1 studs, the headboard;
+  - a lounge chair: 4.8 (2B) or 4.1 (12 Oak Lane);
+  - a sofa: 3.7 (back).
+- **What a jump does:** HeadroomController keeps a jump under the ceiling. Holding jump at the 2B sofa still takes the body up onto the sofa's box and then onto the bed's box. From there, a body this tall goes through a 10-stud ceiling just by standing on it.
+- **Standing still on the piece, measured:**
+  - Maplewood Apts 2B (upstairs, 10.0 studs), on the bed, tallest body: head +1.12, hair +1.90, camera +3.24 through the ceiling. This lasts as long as they stand there. The capture shows the roof's underside and the head through the ceiling.
+  - 2B, on the bed, default body: head +0.15, hair +0.98, camera under.
+  - 2B, on the lounge chair, default body: head −0.13, hair +0.70.
+  - 12 Oak Lane (10.0 studs), on the lounge chair, tallest body: head +0.82, hair +1.58, camera +0.06.
+  - 12 Oak Lane, on the sofa or a side table: head under, hair +0.7.
+- **Holding jump for 3 s, a tall body:**
+  - 2B's sofa: head +1.15 for 2.0 s, camera +3.16 for 1.3 s (onto the bed).
+  - 12 Oak Lane's and 7 Birch Court's lounge chairs: hair +1.57, head +0.79 for 0.5 s.
+  - Other pieces: hair up to +0.9 on the sofas and side tables of 12 Oak Lane and 7 Birch Court. This is more than Gameplay's known 0.3 to 0.6.
+  - Nobody got stuck. Walking off always worked.
+- **Walking only, or one jump when blocked:** no part went through the ceiling (2B's sofa: head −3.5, camera −1.1).
+- **Maplewood Apts 2A** (13.1 studs): nothing through.
+- **A Westbridge office room** (11.0 studs, tallest body, jump held at 8 pieces): head under (worst −0.49), hair +0.47, camera +0.81 once for a moment.
+- **Each job still finished at 100%:**
+  - House Cleaning at 12 Oak Lane and 7 Birch Court: $300 / 120;
+  - Apartment Cleaning in 2A and 2B: $175 / 75.
+- **Outdoors, default body:**
+  - jump 7.19 and 7.27 studs;
+  - after getting off the Cruiser, 7.24 and 7.27;
+  - a rider's JumpPower is 0, and the body rose 0.00 when jump was pressed;
+  - riding during a job is refused ("Not while you're working").
+- **Not checked:**
+  - kerbs and steps (the one walk at a kerb didn't cross it);
+  - the player's own home;
+  - a phone's own auto-jump. A computer has none; held jump and one jump when blocked stood in for it.
+
+### 21.5 Junction's closed strip: markers PASS; a vehicle coming up the lane NOT TESTED
+
+During JunctionOfficeWindows, the work zone was up: cones, tape and the sign ("Workspace.WorkZones.Junction Freight & Parcel forecourt"). In 60 s nothing moved in the courier lane, x −230 to −200 and z −860 to −760. The working player can't ride ("Not while you're working"). So a vehicle meeting the strip needs a second player, or a van that the tools here can't send.
+
+### 21.6 The phone job bar: NOT TESTED on a touch screen
+
+The bar shows only when `UserInputService.PreferredInput` is Touch. Studio's device emulator is switched in Studio's own toolbar, and computer-use has no app granted in this session, so there was no touch screen to test on. Nothing was substituted for it.
+
+On a computer the full card is unchanged: "ACTIVE ASSIGNMENT", the job and customer, "Step 1 of 3 · Pick up the trash · 20%", and Quit.
+
+### 21.7 Not measured
+
+- **Litter's pickup rate on the screen:** the helper fires its own batches, so its refusals (105 to 702 a job) say nothing about the real screen.
+- **Times as a player:** the helper teleports.
