@@ -460,15 +460,16 @@ Leaves.WASH_BY_JOB = {
 		minSeconds = 45,
 		ground = "Economy Motors aisle",
 	},
-	-- Premier Automotive: the display plaza, in four strips round the turntable podium
-	-- (PremierAutomotive.luau: the plaza at 0.8, x 208..285, z -553..-524; the podium at (253, -538.5), 10
-	-- round). It's a kerb up from the lot, so nothing drives there and nothing closes.
+	-- Premier Automotive: the display plaza round the turntable, west, north and its corners
+	-- (PremierAutomotive.luau: the plaza at 0.8, x 208..285, z -553..-524; the turntable 10.5 round
+	-- (253, -538.5), never washed), 3 in from its closed area.
 	PremierPlazaWash = {
 		areas = {
-			{ x = 236.25, z = -538.5, w = 12.5, d = 25, y = 0.8 },
-			{ x = 269.75, z = -538.5, w = 12.5, d = 25, y = 0.8 },
-			{ x = 253, z = -550.25, w = 21, d = 1.5, y = 0.8 },
-			{ x = 253, z = -526.75, w = 21, d = 1.5, y = 0.8 },
+			{ x = 238.75, z = -539.5, w = 7.5, d = 25, y = 0.8 },
+			{ x = 252.75, z = -550.5, w = 20.5, d = 3, y = 0.8 },
+			{ x = 244.25, z = -528.75, w = 3.5, d = 3.5, y = 0.8 },
+			{ x = 261.5, z = -547.75, w = 3, d = 2.5, y = 0.8 },
+			{ x = 261.5, z = -528.75, w = 3, d = 3.5, y = 0.8 },
 		},
 		piles = {},
 		minSeconds = 45,
@@ -499,7 +500,7 @@ Leaves.WASH_BY_JOB = {
 	-- Lakeside Event Rentals: half of the vans' apron, round the van parked at its door (EventRental.luau: x
 	-- -388..-348, z -749..-709; the van x -369..-350, z -722..-714)
 	LakesideVanApronWash = {
-		areas = { { x = -366.5, z = -719, w = 37, d = 14, y = 0.2 } },
+		areas = { { x = -366.5, z = -718.5, w = 37, d = 13, y = 0.2 } },
 		piles = {},
 		minSeconds = 45,
 		ground = "Lakeside Event Rentals vans' apron",

@@ -208,8 +208,8 @@ local function tapeStrip(parent: Model, a: Vector3, b: Vector3)
 	strip.Parent = parent
 end
 
--- The A-frame sign on the tape line, its front board facing out.
-local function signBoard(parent: Model, at: Vector3, facing: Vector3)
+-- The A-frame sign on the tape line, its front board facing out. `title`: its first line.
+local function signBoard(parent: Model, at: Vector3, facing: Vector3, title: string)
 	local sign = Instance.new("Model")
 	sign.Name = "WorkersPresentSign"
 	local base = CFrame.lookAt(at, at + facing)
@@ -227,7 +227,7 @@ local function signBoard(parent: Model, at: Vector3, facing: Vector3)
 			* CFrame.Angles(if front then SIGN_LEAN else -SIGN_LEAN, 0, 0)
 		still(board)
 		local face = if front then Enum.NormalId.Front else Enum.NormalId.Back
-		local rows = { { WorkZoneService.SIGN_TITLE, 0.1, 0.42 }, { WorkZoneService.SIGN_TEXT, 0.5, 0.86 } }
+		local rows = { { title, 0.1, 0.42 }, { WorkZoneService.SIGN_TEXT, 0.5, 0.86 } }
 		printed(board, face, rows, Color3.fromRGB(190, 20, 20))
 		board.Parent = sign
 	end
@@ -280,7 +280,8 @@ local function draw(key: string, area: WorkBarriers.Area)
 			local out = Vector3.new(sign.facing.x, 0, sign.facing.z)
 			-- a stud inside the tape, so the tape runs in front of it
 			local at = Vector3.new(sign.at.x, sign.at.y, sign.at.z) - out
-			signBoard(model, (ground({ x = at.X, y = at.Y, z = at.Z })), out)
+			local title = area.title or WorkZoneService.SIGN_TITLE
+			signBoard(model, (ground({ x = at.X, y = at.Y, z = at.Z })), out, title)
 		end
 	end
 	model.Parent = zoneFolder()

@@ -20726,6 +20726,7 @@ test("Level 14's washes and litter: inside their closed boxes, off the cycling l
 			"CollisionApronWash",
 			"AutoServiceApronWash",
 			"EconomyAisleWash",
+			"PremierPlazaWash",
 			"StarTransferYardWash",
 			"BrightwaterVanLaneWash",
 			"LakesideVanApronWash",
@@ -20742,11 +20743,16 @@ test("Level 14's washes and litter: inside their closed boxes, off the cycling l
 			eq(z1 <= b.z1 - (if wall == "S" then 0 else 3), true, `{place} {i}: in from the south`)
 		end
 	end
-	for _, place in { "PremierPlazaWash", "AcademyWalkWash" } do
-		eq(WorkBarriers.forJob(place), nil, `{place}: raised, so nothing closes`)
-		for _, a in Leaves.WASH_BY_JOB[place].areas do
-			eq(a.y, 0.8, `{place}: a kerb up from the lot`)
-		end
+	eq(WorkBarriers.forJob("AcademyWalkWash"), nil, "the Academy's covered walk stays open, as every walk does")
+	-- the plaza's turntable, 10.5 round, is never washed (T&L)
+	for i, a in Leaves.WASH_BY_JOB.PremierPlazaWash.areas do
+		local dx = math.max(math.abs(a.x - 253) - a.w / 2, 0)
+		local dz = math.max(math.abs(a.z + 538.5) - a.d / 2, 0)
+		eq(dx * dx + dz * dz >= 10.5 ^ 2 and a.y == 0.8, true, `the plaza {i}: off the turntable`)
+	end
+	-- (T&L) every open bay and door behind one is let out through it; the aisle is Economy's only way out
+	for place, behind in { CommercialMotorsApronWash = 1, CollisionApronWash = 1, AutoServiceApronWash = 1, EconomyAisleWash = 4, StarTransferYardWash = 1, BrightwaterVanLaneWash = 1, LakesideVanApronWash = 1 } do
+		eq(#((WorkBarriers.forJob(place) :: any).behind or {}), behind, `{place}: what's behind it`)
 	end
 	-- no two washes, old or new, are on the same paving
 	local seen = {}
@@ -20820,12 +20826,13 @@ test("Level 14's bike lanes: green, then the white line, on the real paint and n
 			local spots = PaintedGround.spots(place.coats[i], step.cellSize)
 			total += #spots
 			for k, at in spots do
-				local inside = at[1] > b.x0 and at[1] < b.x1 and at[2] > b.z0 and at[2] < b.z1
-				eq(inside, true, `{jobId} coat {i}, mark {k}: in the closed lane`)
+				local inside = at[1] > b.x0 + 3 and at[1] < b.x1 - 3 and at[2] > b.z0 and at[2] < b.z1
+				eq(inside, true, `{jobId} coat {i}, mark {k}: in the closed lane, 3 in from its ends`)
 			end
 		end
 		eq(total >= 250 and total <= 320, true, `{jobId}: {total} marks, about two minutes at 2.6 a second`)
 		eq(b.x1 - b.x0 == 150 and b.z1 - b.z0 <= 4.5, true, `{jobId}: 150 studs, and no more of the road than the lane`)
+		eq((WorkBarriers.forJob(jobId) :: any).title, "WET PAINT", `{jobId}: what its signs say, one at each end`)
 		local slots = {}
 		for slot in Items.forJob(jobId) do
 			table.insert(slots, slot)

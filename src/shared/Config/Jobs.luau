@@ -3641,7 +3641,6 @@ do
 	-- how much of each gets grime: about a minute's washing at each, by the washer's measured pace
 	washed.coverage = if id == "EconomyCare"
 		then 0.35
-		elseif id == "PremierCare" then 0.5
 		elseif id == "CommercialMotorsCare" then 0.6
 		elseif id == "AutoServiceCare" then 0.8
 		else 1
