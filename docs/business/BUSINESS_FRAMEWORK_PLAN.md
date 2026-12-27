@@ -7,6 +7,32 @@
   2026-12-19).
 - **Not yet approved:** every design detail, cost, automation rule and unlock level below.
 
+## 0. Julie's direction: Level 15 starts the business (2026-12-26)
+
+Verbatim: "i also want 15 to start the process of becoming a business. for instance the HOA calls and says hey need all
+the homes yards to be mowed. or the whole apt complex. or the gardening done plus mowing at the townhomes".
+
+**Confirmed (Julie):**
+- Level 15 is where becoming a business starts.
+- It starts with whole-property work: one customer, such as a homeowners' association (HOA), asks for every yard, the whole
+  apartment complex, or the townhomes' gardening and mowing together.
+
+**Proposed (Executive Development), nothing approved or built:**
+1. **Property contracts are the first step.** A contract is one call for a whole property, made of several short stops.
+2. **Each stop is a normal job:** 70 seconds to 5 minutes, by the approved pay and XP framework, and paid when it's done. A
+   bonus for finishing the whole property would need Julie's yes.
+3. **Progress is kept.** A player can stop after any yard and come back later, also in another session. Nothing is lost.
+4. **The first three:** the nine yards on Willow Crescent; the apartments' grounds and parking; the townhomes' beds and
+   courtyard lawn.
+5. **The step to a real business:** after a few finished contracts, the Enterprise Center invites the player to register one
+   (section 2, part 1). Contracts come before the registration fee, so the way in is work and not only money.
+6. **This moves contracts earlier.** The outline had multi-stop contracts at Level 17 and recurring ones at 19. Employees stay
+   later, at 16 or after.
+7. **Who calls for the HOA** is Julie's choice: a new customer with a portrait, or one of today's.
+
+**Before this goes to Julie as a plan:** Gameplay sizes the three properties, says how a contract shares the grounds with
+other players and with the single-yard jobs, and what the save has to remember.
+
 ## 1. Where Department 05 stands today
 
 **Who works on it:** Julie is starting a Department 05 session (2026-12-19), with design work first.
