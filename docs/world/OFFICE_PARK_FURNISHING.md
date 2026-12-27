@@ -29,8 +29,9 @@ changes. World's builder has them on disk (main 2570412), and they are folded in
 
 Section 8 lists them.
 
-**Proposed 2026-12-26:** office B now houses Fernway Property Care. Section 9 proposes small touches
-that make it that company's office. **They are not built**: Julie sees the proposal first.
+**Approved 2026-12-26:** office B now houses Fernway Property Care. Section 9 lists small touches
+that make it that company's office. Julie approved them ("Yes, add them"), and World builds them.
+Two pieces still wait for Julie's look: the property map's picture and the hard hat.
 
 ## 1. The walking room, checked
 
@@ -302,13 +303,20 @@ on both floors.
 
 World also gave the lobby's name board and the meeting room's screen a margin round their lettering.
 
-## 9. Office B as Fernway Property Care (proposal, 2026-12-26)
+## 9. Office B as Fernway Property Care (approved, 2026-12-26)
 
 Office B now has its business: **Fernway Property Care**, a company that looks after homes and
 apartment grounds. Julie said "yes i like this idea" (2026-12-26) to its property manager, who calls
 players from Level 15 about whole properties: Willow Crescent, the apartments and the townhomes.
 Executive Development asked for small touches that make office B this company's office, not a copy
 of Lakewalk Realty's.
+
+**Approved:** Julie said "Yes, add them" (2026-12-26, relayed by Executive Development). World builds
+them from this section. Two points are settled:
+
+- **The property map** is World's own picture, taken straight down over the real properties, not an
+  OpenArt picture. Julie sees it before it's uploaded.
+- **The hard hat** waits until Julie has looked at one sample.
 
 **What stays:**
 
@@ -349,30 +357,30 @@ The four upstairs offices keep what they have. Their framed pictures are already
 
 ### What has to be made
 
-- **The map picture**, one upload. Julie makes it in OpenArt. Paste-ready prompt:
+- **The map picture** is World's own (settled 2026-12-26). In a Studio turn, World takes one
+  picture straight down over the real Willow Crescent, apartments and townhomes, so the map is the
+  town itself. **Julie sees it before it's uploaded.** For it to fit the board:
+  - **Shape:** 2:1, wider than tall, for example 2048 × 1024 or 1536 × 768.
+  - **What's in it:** all three properties, with a little room round them. North at the top.
+  - **What's not in it:** players, the game's screen buttons, lettering or anything on top of the
+    town. A flat view with no perspective is best (an orthographic camera, if the capture allows).
+  - **The board:** the oak frame is 7 × 3.8 (u 23.4–30.4, 3.6 to 7.4 high), with a cork border
+    inside it. The map sits in the middle at 6.2 × 3.1, which is the 2:1 shape.
+  - **After the capture:** Interior Design fits the pins and name cards from the picture. It gives
+    World each card's place on the board, so each property's card sits beside it, clear of the
+    other two.
+  - **The picture's name:** World's choice. `FernwayPropertyMap.png`, beside the other office
+    pictures, would match.
 
-  > A flat, top-down illustrated property map, like a landscaping company's printed site plan.
-  > Three neighbouring properties: a curved crescent street of detached houses with front and back
-  > gardens; a group of apartment buildings with lawns, paths and a small car park; and a row of
-  > townhomes with small front gardens. Lawns in soft greens, flower beds and hedges, round tree
-  > tops, pale paths and grey roads, roofs in muted greys and terracotta. A thin fern-green line
-  > traces each property's boundary. Soft, clean printed-map style on cream paper, gentle shading, no
-  > people, no cars. No words, no letters, no numbers, no compass, no legend.
-
-  **Size:** 1536 × 768 (2:1). **File name:** `FernwayPropertyMap.png`, in `assets/Office Art`.
-  Interior Design fits it to the board and marks where the three pins and name cards go.
-
-  The prompt asks for no words because made-up pictures spell names badly. The name cards are
-  real lettering, so they always read cleanly.
-
-  **Another way:** in World's next Studio turn, World could take a picture straight down over the
-  real Willow Crescent, apartments and townhomes. The map would then be the town itself.
+  The name cards are separate pieces with real lettering, so the names always read cleanly, at any
+  size.
 
 - **The hard hat**, the only new piece. It's made with Studio's AI generator, as the copier was:
   - at most 800 triangles, a 512 texture;
   - about 1.3 wide × 0.7 high × 1.5 long;
   - one mesh, which all four copies share;
-  - Julie sees a sample picture first.
+  - **it waits until Julie has looked at one sample** (settled 2026-12-26). Until then the four
+    desks stay as they are.
 
 - **Everything else** is already in the game or built from a few parts: the key cabinet, the map's
   frame and the samples board come to about 40 parts, about 500 triangles.
@@ -392,11 +400,16 @@ The four upstairs offices keep what they have. Their framed pictures are already
   about 500 in parts.
 - **Gameplay's places:** both carts' places and every task spot are untouched.
 
-### For World's builder, once Julie says yes
+### For World's builder
 
 - These are office B's only. Like `WALL_ART`, office A keeps what it has.
+- Interior Design answers questions on places.
 - The ferns are home catalog pieces in the `URBAN` table: `NaturalRetreatPottedFern`, mesh
   128304327444681, picture 78172090424863, 1.7 × 1.6 × 1.7.
 - The key cabinet has no job station. The dealerships' cabinets have one, for their key jobs. If
   Gameplay wants the property manager's jobs to use it, Gameplay adds one.
-- The map's pins and name cards are placed once the picture is in.
+- The map board can be built before its picture exists. Until then its middle is plain cork, with
+  no pins or cards.
+- The map's pins and name cards are placed once Julie has seen the picture. Interior Design gives
+  their places.
+- The hard hats go in only after Julie's look at the sample.
