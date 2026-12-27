@@ -18,7 +18,7 @@
 --   * lookCost: what switching the whole home to another look would cost, room by room, counting
 --     only the walls and floors that would actually change.
 --
--- A plan is Residential's (tools/westbridge-build/HomePlans.luau, later Config/HomePlans); these
+-- A plan is Residential's (Shared.Config.HomePlans, src/shared/Config/HomePlans.luau); these
 -- rules read only its rooms' id, uses, paintsWith and surfaces { id, group }. No Roblox APIs, so it's
 -- tested with Lune (tests/interiors.luau).
 

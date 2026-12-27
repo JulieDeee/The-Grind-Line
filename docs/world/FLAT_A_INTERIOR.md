@@ -1,8 +1,9 @@
 # Block A's flat: the inside (Interior Design, 2026-12-27)
 
-**Status: on disk, not in Studio yet.** Studio work waits for the next coordinated save. Then the new models are made
-(each needs Julie's yes, below), the flat is drawn, and pictures go to Julie through Executive Development before a
-second flat is started.
+**Status: in Studio, not saved (2026-12-27).** The 13 models are made and kept in Studio's server storage
+(`ServerStorage.InteriorProps`), where players never download them. Flats A2 and A3 were drawn and measured for
+pictures, then taken out again. Nothing is drawn for players yet. The pictures went to Julie through Executive
+Development, and a second flat waits for her answer (section 9).
 
 **What it's built on:**
 - [HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md) section 5, approved by Julie on 2026-12-27;
@@ -43,19 +44,45 @@ screen changes.
 **Until a model is made, nothing stands in its place.** The pendant is the exception: a flush light hangs there instead,
 so the table is never dark.
 
+**Three materials changed after the first pictures (2026-12-27):**
+- **The worktop** is Roblox's marble, pale stone. Granite showed dark brown.
+- **The hob** is a plain black top with a faint shine.
+- **The mirror** is pale silver foil.
+
+Real glass, or any shine, shows the blue sky inside a room, so neither the hob nor the mirror uses one.
+
 ## 3. Light enough for a phone
 
 | | Flat A, as laid out | The budget for a flat |
 |---|---|---|
 | Parts | **162** (living room and kitchen 73, hall and closet 35, bathroom 31, bedroom 23) | 300 |
 | Lights | **8**, none with a shadow | 12 |
-| Models | **14** placed, **12** different | 45 |
-| Triangles | at most 33,000 for the new models as drawn (each one's cap in section 8); the reused three measured in Studio | 150,000 |
+| Models | **13** placed, **12** different | 45 |
+| Triangles | **22,702** as drawn: the new models 15,800 (the wall cupboard twice), the toilet 2,456, the basin on its vanity 1,860, the kitchen tap 2,586 | 150,000 |
 
 **It's drawn only near the owner's own flat.** It's drawn when they come within about 60 studs and cleared beyond about
-90. Everywhere else it costs nothing. The Studio turn measures it on the phone before a second flat is started. If a
-view inside reads heavier than the busiest view outside the apartments, the inside is cut down. The town, the trees
-and their shadows are never touched.
+90. Everywhere else it costs nothing. If a view inside reads heavier than the busiest view outside the apartments,
+the inside is cut down. The town, the trees and their shadows are never touched.
+
+**Measured in Studio, 2026-12-27** (a test play, flat A2 drawn with the samples and the five pictures in, highest
+quality, shadows left out as in every Westbridge measurement):
+
+| Standing in | Furnished: triangles / draw calls | The same view, empty | What the inside adds |
+|---|---|---|---|
+| The kitchen | 57,122 / 136 | 40,545 / 121 | 16,577 / 15 |
+| The bathroom | 127,839 / 105 | 117,083 / 98 | 10,756 / 7 |
+| The living room | 54,186 / 81 | 39,143 / 70 | 15,043 / 11 |
+| The dining end | 108,586 / 148 | 96,378 / 141 | 12,208 / 7 |
+| The bedroom | 52,491 / 238 | 38,553 / 228 | 13,938 / 10 |
+| Looking out of the front windows | 2,022,833 / 614 | 2,021,049 / 612 | 1,784 / 2 |
+
+- **The busiest street view outside the block** (in front, looking at it) reads 1,500,582 / 432. Behind it: 889,333 /
+  361; beside it: 856,237 / 290.
+- **Every room reads far lighter than the street.** The one heavier view is the town through the front windows, and
+  the inside adds 1,784 triangles to it. Nothing is cut.
+- **Frame time and memory aren't Studio figures.** Studio read 29 to 65 ms a frame in every view, with or without the
+  inside, while several Studio sessions were running. The phone's own Performance Stats give the real numbers once
+  owners can see their inside.
 
 **A look only changes colours.** Keep it plain and the three looks draw the same 162 parts.
 
@@ -94,6 +121,9 @@ each are made only after Julie has seen these.
 **13 models in all.** Nothing else in the flat needs making.
 
 ## 5. The Studio turn, once Executive Development puts Interior Design on the line
+
+**Done, 2026-12-27:** steps 1 to 7. The models are in section 9, the measurements in section 3, and the 16 pictures in
+`captures/interiors-2026-12-27/` (not committed).
 
 1. Bring the new modules into Studio and check their sums. Rojo is off, so it's done by hand.
 2. Residential moves its rooms and places into the game (`Config/HomePlans`), unless it's already there.
@@ -164,7 +194,8 @@ the plan's own figure. The hall and laundry closet can't be bought on their own:
 - **After each one:**
   - turn it so its front looks along −Z, as the furniture's does;
   - name it as in the "Name" column;
-  - keep it with the interior's models (ReplicatedStorage's InteriorProps for this turn).
+  - keep it with the interior's models (`ServerStorage.InteriorProps`, kept on the server: no player downloads them
+    until the inside is drawn on their screen).
 - **A poor result** (a block-like look, a second object, a missing part, the wrong colour): try again with the
   wording sharpened. It's never swapped for a catalog model without asking.
 
@@ -189,3 +220,55 @@ the plan's own figure. The hall and laundry closet can't be bought on their own:
 - the 4 samples come to 19,000.
 
 The flat's limit is 150,000, and the toilet, basin and tap are measured in the turn.
+
+## 9. What the generator made (2026-12-27)
+
+All 13 were made in Studio's generator, one at a time. Making several at once failed every time ("Rate limit
+exceeded"). Each was turned to face −Z and named, then kept in `ServerStorage.InteriorProps`. Each carries its
+triangles. The samples are marked "Modern Comfort, not for sale".
+
+| # | Name | Kept at (studs) | Triangles | Tries | Unlike the wording |
+|---|---|---|---|---|---|
+| 1 | KitchenFridge | 3 × 7.9 × 3.1 | 1,442 | 1 | Side-by-side doors with a water dispenser, not fridge above and freezer below |
+| 2 | KitchenSinkUnit | 3 × 3.3 × 3.1 | 1,306 | 1 | |
+| 3 | KitchenOvenUnit | 3 × 3.15 × 3.1 | 1,460 | 2 | The first oven's door showed the room behind it |
+| 4 | KitchenDrawerUnit | 3 × 3.15 × 3.1 | 1,512 | 3 | The first had brass handles and an oak top; the second a broken splashback |
+| 5 | KitchenWallCabinet | 3 × 2.4 × 1.2 | 948 | 2 | The first had black handles |
+| 6 | KitchenHood | 2.6 × 2.4 × 1.2 | 602 | 1 | |
+| 7 | LaundryStack | 2.4 × 6.2 × 2.6 | 3,002 | 1 | |
+| 8 | BathTub | 6.6 × 2.0 × 3.0 | 3,082 | 2 | The first was a freestanding oval. The kept one's sides taper slightly |
+| 9 | PendantShade | 1.6 × 1.0 × 1.6 | 1,498 | 2 | The first was a grey bell. The kept one has a small cap on a stem at its top |
+| 10 | SampleWardrobe | 2.0 × 8.4 × 1.9 | 1,174 | 2 | The first was squat, like a toy |
+| 11 | SampleChest | 3.4 × 4.0 × 1.9 | 1,698 | 2 | The first had oversized knobs. The kept one's corners are less rounded |
+| 12 | SampleDressingTable | 2.9 × 3.6 × 1.9 | 2,428 | 1 | The mirror stands in the middle, not at one end |
+| 13 | SampleTableForFour | 6.6 × 2.94 × 3.79 | 3,830 | 3 | One chair on each side, not two along each long side. The first was square and chunky; the second had six chairs |
+
+**Sizes:** the generator keeps a model's own proportions inside the box. Models 1 to 12 were then fitted to their
+boxes; the fridge was checked at full height and looks natural. The table keeps its own size, because fitting it
+would stretch the chairs. It stands in its 6.8 × 5.2 place with room to spare.
+
+**In all:** 23,982 triangles for the 13. As drawn, the flat's own models come to 15,800 and the four samples to 10,304
+(the wardrobe twice, as in the pictures).
+
+**Wording added on second and third tries, inside the same 13:**
+- the oven: "an opaque dark black glass door and a silver bar handle, a slim steel control panel with two knobs";
+- handles: "silver", never brass or black;
+- the drawer unit and the wall cupboard: "a simple box", "catalogue photo";
+- the bath: "rectangular, not oval";
+- the pendant: "a dome, not a bell";
+- the table: "exactly four chairs", "nothing at the two short ends". It still put one at each end.
+
+**The places checked with the real models (Residential's):** every piece stands in its place:
+- the kitchen run, the laundry closet, the bath alcove;
+- the two wardrobes, the dressing table and the chest on the bedroom's front and side walls;
+- the table at the dining end.
+
+The five wall places and the top of the chest work at their heights. The pictures show them filled with Julie's framed
+paintings: Lake at Sunrise, Wildflowers in a Jar, Olive Branch, Morning Coffee and Maple Street in Autumn. The chest
+holds the Modern Comfort vase set.
+
+**Before owners see their inside:**
+- the drawing joins the owner's screen (`InteriorController`);
+- the models reach that screen only when needed, as the furniture's do.
+
+That comes with the home's saved look (Gameplay), and with the phone's try-a-look call (section 5).

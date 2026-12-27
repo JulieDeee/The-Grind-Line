@@ -297,7 +297,7 @@ local function kitchen(room: any, p: any, units: { string }, out: { Spec })
 			if sl.unit == "Hob" then
 				part(out, room, name("HobTop"), "InteriorSet", { Room = room.id, Kind = "KitchenHob", Choice = "Standard", Place = "Kitchen" },
 					f.at(sl.mid, back + f.D / 2 + 0.05, K.WORKTOP + 0.015), f.box(K.HOB.w, 0.03, K.HOB.d),
-					{ material = "Glass", color = { 18, 18, 20 } })
+					{ material = "SmoothPlastic", color = { 22, 22, 24 }, reflectance = 0.08 }) -- black glass; Glass shows the sky
 			end
 		end
 	end
