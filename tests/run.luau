@@ -28103,7 +28103,14 @@ test("streets: Market Street's painted crossing at Linden Court, for Level 13's 
 	local cut = src:match("\nlocal function cutForCrossing%(market, kerb, back%)(.-)\nend\n")
 	eq(cut ~= nil, true, "cutForCrossing")
 	eq(select(2, cut:gsub(":Destroy%(%)", "")), 1, "one Destroy")
-	eq(cut:find('if d:GetAttribute(KEY .. "CrossingCut") then d:Destroy() end', 1, true) ~= nil, true, "its own clones only")
+	eq(cut:find('if d:GetAttribute(KEY .. "CrossingCut") and d:IsA("BasePart") and onThisSide(d.Position.Z) then d:Destroy() end', 1, true) ~= nil, true, "its own clones only, on its own side")
+	-- (2026-12-27, found in Studio) each side resets only its own sidewalk, so the south's cut leaves the
+	-- north's as it is: the side is the band between its kerb and its back, and the two bands don't meet
+	eq(cut:find("local z0, z1 = math.min(kerb, back), math.max(kerb, back)", 1, true) ~= nil, true, "its band")
+	eq(cut:find("if s0 and c0 and onThisSide(c0.Z) then", 1, true) ~= nil, true, "restores only its own side's kept size")
+	local south = src:match("\tMARKET = { kerb = (%-%d+), back = (%-%d+) }, %-%- Market Street's south sidewalk")
+	eq(tonumber(south), -1029, "the south sidewalk's kerb")
+	eq(math.max(WC.MARKET_KERB, WC.MARKET_BACK) < math.min(-1029, -1024), true, "the north band lies wholly north of the south band")
 	eq(body:find("Destroy", 1, true) == nil and body:find("setAside", 1, true) == nil, true, "nothing else removed")
 end)
 
