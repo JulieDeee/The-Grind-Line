@@ -27764,6 +27764,71 @@ test("trees: the single trees draw lighter far off, the woods as they are (World
 	eq(sc:find(set, 1, true) ~= nil, true, "only the meshes left on Automatic")
 	eq(require("@lune/fs").readFile("tools/build-map.luau"):find("RenderFidelity", 1, true), nil, "the woods keep theirs")
 end)
+test("office park: office B is Fernway Property Care, its touches office B's only, clear of the doors (World, 2026-12-26)", function()
+	local src = require("@lune/fs").readFile("tools/westbridge-build/OfficePark.luau")
+	eq(src:find('A = { name = "A", title = "LAKEWALK REALTY"', 1, true) ~= nil, true, "office A keeps its name")
+	eq(src:find('B = { name = "B", title = "FERNWAY PROPERTY CARE"', 1, true) ~= nil, true, "office B's name")
+	eq(src:find("local TOUCHES = { B = true }", 1, true) ~= nil, true, "the touches are office B's only")
+	-- office A's words as they were; office B's from section 9; every line 50 characters at most
+	local words = src:match("\nlocal WORDS = (%b{})")
+	eq(words ~= nil, true, "WORDS")
+	local a, b = words:match("\n\tA = (%b{})"), words:match("\n\tB = (%b{})")
+	for _, s in { "Team lunch \\u{2014} Thursday", "Fire drill \\u{2014} Friday 10:00", "Kitchen rota on the fridge", 'screen = "QUARTERLY REVIEW"', '"PROJECT PLAN"', "Launch \\u{2014} next quarter" } do
+		eq(a:find(s, 1, true) ~= nil, true, "office A: " .. s)
+	end
+	for _, s in { "Van keys: sign out at reception", "Mower service: Tuesday", "Boots and vests on every site", 'screen = "PROPERTY CARE PLAN"', '"THIS SEASON"', "Spring clean-up: all sites", "Hedges: the apartments", "New beds: Willow Crescent" } do
+		eq(b:find(s, 1, true) ~= nil, true, "office B: " .. s)
+	end
+	for s in words:gmatch('"([^"]*)"') do
+		eq(#s <= 50, true, "50 characters: " .. s)
+	end
+	-- the boards use WORDS, not their own words
+	eq(src:find('3.8, 3.0, words.notices[1], words.notices[2])', 1, true) ~= nil, true, "the notice board's words come from WORDS")
+	eq(src:find('boardText(scr, faceU(o, 1), words.screen,', 1, true) ~= nil, true, "the screen's words come from WORDS")
+	eq(src:find('6, 4, words.whiteboard[1], words.whiteboard[2])', 1, true) ~= nil, true, "the whiteboard's words come from WORDS")
+	-- built only for TOUCHES, after the approved pieces
+	eq(src:find('hangArt(pics, o, "breakRoom")\n\tif TOUCHES[o.name] then groundTouches(g, o) end', 1, true) ~= nil, true, "ground")
+	eq(src:find('hangArt(pics, o, "upperCorridor")\n\tif TOUCHES[o.name] then upperTouches(up, o) end', 1, true) ~= nil, true, "upper")
+	-- the waiting ones wait
+	eq(src:find("\nlocal PROPERTY_MAP: number? = nil\n", 1, true) ~= nil, true, "the map's picture waits for Julie's look")
+	eq(src:find("\nlocal HARD_HATS = false\n", 1, true) ~= nil, true, "the hard hats wait for Julie's yes")
+	-- nothing collides, casts a shadow or stands on the floor; the cabinet's glass isn't window work
+	local ground = src:match("\nlocal function groundTouches%(g, o%)(.-)\nend\n")
+	local upper = src:match("\nlocal function upperTouches%(up, o%)(.-)\nend\n")
+	eq(ground ~= nil and upper ~= nil, true, "the touches")
+	for _, body in { ground, upper } do
+		eq(body:find("collide = true", 1, true), nil, "nothing collides")
+		eq(body:find("shadow = true", 1, true), nil, "nothing casts a shadow")
+		eq(body:find('"solid"', 1, true), nil, "no solid pieces")
+		eq(body:find("y, y", 1, true), nil, "nothing starts at the floor")
+	end
+	eq(ground:find('WB.model(fw, "KeyCabinet", { NotWindow = true })', 1, true) ~= nil, true, "the cabinet's glass isn't a window")
+	eq(ground:find('"Glass"', 1, true), nil, "no part named Glass")
+	-- the key cabinet ends short of the store door's kept-clear area (v 43)
+	local pieces = 0
+	for v0, v1 in ground:gmatch("RU%(kc, \"%a+\", o, [%d.]+, ([%d.]+), [%d.]+, ([%d.]+),") do
+		pieces += 1
+		eq(tonumber(v0) >= 40.3 and tonumber(v1) <= 42.7, true, "the cabinet at v " .. v0 .. " to " .. v1)
+	end
+	eq(pieces, 7, "the cabinet's box, glass and plate")
+	-- the map and the schedule on the corridor wall's solid stretches (the stair's foot at 22.8, the
+	-- doors 31.2 to 35.2, 45.5 to 49.5 and 56.5 to 60.5)
+	local bars = 0
+	for u0, u1 in ground:gmatch("RU%(pm, \"Frame\", o, ([%d.]+), [%d.]+, ([%d.]+),") do
+		bars += 1
+		eq(tonumber(u0) >= 23.4 and tonumber(u1) <= 30.4, true, "the map's frame at u " .. u0 .. " to " .. u1)
+	end
+	eq(bars, 4, "the map's frame")
+	local su, sw = ground:match('board%(fw, "CrewSchedule", o, ([%d.]+), 30.4, y %+ [%d.]+, 0, %-1, ([%d.]+),')
+	eq(su ~= nil and tonumber(su) - tonumber(sw) / 2 >= 49.5 and tonumber(su) + tonumber(sw) / 2 <= 56.5, true, "the schedule between the doors")
+	-- the samples board: six samples and their cards on the backing, 13 parts
+	local samples = src:match("\nlocal SAMPLES = (%b{})")
+	local n = 0
+	for _ in samples:gmatch("Enum%.Material%.%a+") do n += 1 end
+	eq(n, 6, "six samples")
+	eq(src:find('NaturalRetreatPottedFern = { 128304327444681, 78172090424863, V(1.7, 1.6, 1.7) }', 1, true) ~= nil, true, "the home catalog's fern")
+	eq(src:find("function OP.fernway()", 1, true) ~= nil, true, "the in-place run")
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

@@ -84,12 +84,13 @@ local W, D, BAY = 70, 50, 5
 local ZFRONT, ZBACK = N(-800), N(-850) -- the Commerce Way face (south) and the lot face (north)
 -- `title` is the office's name on its signs, the entrance canopy's fascia and the lobby's board: the
 -- one place to change it (Julie, 2026-12-25: "we should definitely name them"; office A is Lakewalk
--- Realty, and OFFICE B stands in until she names it; "just over the entrance is ok": no lettering
--- on the street side). `name` stays the letter: the sections, their Office attribute and the
--- accent colours are keyed by it.
+-- Realty; "just over the entrance is ok": no lettering on the street side). Office B is Fernway
+-- Property Care, a company that looks after homes and apartment grounds (Julie, 2026-12-26: "yes i
+-- like this idea", and its touches "Yes, add them"; OFFICE B stood in before). `name` stays the
+-- letter: the sections, their Office attribute and the accent colours are keyed by it.
 local OFFICES = {
 	A = { name = "A", title = "LAKEWALK REALTY", x0 = 410, x1 = 480, side = -1 }, -- u runs west from x 480
-	B = { name = "B", title = "OFFICE B", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
+	B = { name = "B", title = "FERNWAY PROPERTY CARE", x0 = 495, x1 = 565, side = 1 }, -- u runs east from x 495
 }
 local GAP = { 480, 495 }
 
@@ -947,6 +948,9 @@ local URBAN = {
 	-- (2026-12-25) the document box players carry for Town Hall (Props.luau's DocumentBox): the
 	-- copy room's archive boxes
 	DocumentBox = { 76996206326493, 95687281601923, V(1.25, 0.8387, 0.857) },
+	-- (2026-12-26) the home catalog's potted fern (Props.luau's): office B's, on the reception counter
+	-- and the break room's table
+	NaturalRetreatPottedFern = { 128304327444681, 78172090424863, V(1.7, 1.6, 1.7) },
 }
 local function urban(parent, kind, o, u, v, y, fu, fv, solid, scale)
 	local d = URBAN[kind]
@@ -1194,6 +1198,136 @@ local function vanity(parent, o, u0, dryerU, y)
 	return m
 end
 
+-- (2026-12-26) Each office's words on its boards: the break room's notice board, the meeting room's
+-- screen and whiteboard (a title and its lines). Office A keeps its words; office B's are Fernway
+-- Property Care's (docs/world/OFFICE_PARK_FURNISHING.md, section 9). Each line 50 characters at most.
+local WORDS = {
+	A = {
+		notices = { "NOTICES", { "Team lunch \u{2014} Thursday", "Fire drill \u{2014} Friday 10:00", "Kitchen rota on the fridge" } },
+		screen = "QUARTERLY REVIEW",
+		whiteboard = { "PROJECT PLAN", { "Scope \u{2014} agreed", "Budget \u{2014} in review", "Launch \u{2014} next quarter" } },
+	},
+	B = {
+		notices = { "NOTICES", { "Van keys: sign out at reception", "Mower service: Tuesday", "Boots and vests on every site" } },
+		screen = "PROPERTY CARE PLAN",
+		whiteboard = { "THIS SEASON", { "Spring clean-up: all sites", "Hedges: the apartments", "New beds: Willow Crescent" } },
+	},
+}
+
+-- (2026-12-26) Office B's own touches as Fernway Property Care (section 9, approved: Julie, "Yes, add
+-- them"). Office A has none. They're built in their own models, Ground.Fernway and Upper.Fernway, so
+-- OP.fernway() can put them into the built office without a rebuild. Everything hangs flat on a wall
+-- or stands on a desk, counter or table: nothing stands on the floor, collides or casts a shadow, and
+-- every approved piece stays where it is.
+local TOUCHES = { B = true }
+local FERN_GREEN = rgb(79, 121, 66)
+-- The property map's picture: World's own, taken straight down over Willow Crescent, the apartments
+-- and the townhomes (2:1, north up, nothing on top of the town). Julie sees it before it's uploaded;
+-- until then this is nil and the board hangs with plain cork, no pins and no cards.
+local PROPERTY_MAP: number? = nil
+-- Its pins and name cards, once the picture is in: Interior Design gives each card's place, beside its
+-- property and clear of the other two. { text, pin = { u, y }, card = { u, y }, width }, the y's above
+-- the floor; the cards' words: WILLOW CRESCENT, APARTMENTS, TOWNHOMES.
+local MAP_PINS: { { text: string, pin: { number }, card: { number }, width: number } } = {}
+-- The hard hats (white with a fern-green band, generated: GrindLineAssets.FernwayHardHat, one mesh for
+-- all four): Julie sees one sample first, and the four go in only after her yes.
+local HARD_HATS = false
+-- The samples board's six: the name, Roblox's own material, its colour.
+local SAMPLES = {
+	{ "TURF", Enum.Material.LeafyGrass, rgb(96, 132, 62) },
+	{ "BARK MULCH", Enum.Material.Ground, rgb(98, 66, 44) },
+	{ "RIVER PEBBLES", Enum.Material.Pebble, rgb(164, 160, 150) },
+	{ "PAVING SLAB", Enum.Material.Pavement, rgb(188, 184, 174) },
+	{ "STONE SETTS", Enum.Material.Cobblestone, rgb(128, 126, 122) },
+	{ "BRICK EDGING", Enum.Material.Brick, rgb(152, 74, 54) },
+}
+-- a look that never collides or casts a shadow
+local function trim(look) return { color = look.color, finish = look.finish, collide = false, shadow = false } end
+local CORK = small(rgb(196, 158, 112), Enum.Material.Cardboard)
+local CARD_TEXT = rgb(40, 42, 46)
+
+-- The ground floor's: the key cabinet, the fern on the counter, the property map, the crew schedule,
+-- the hard hats (after Julie's yes), the fern on the break room's table.
+local function groundTouches(g, o)
+	local y = FLOOR1
+	local fw = WB.model(g, "Fernway")
+	-- the key cabinet on the stair's wall in the lobby, beside the counter's lowered end (ending at v
+	-- 42.7, short of the store door's kept-clear area at 43): an oak box open behind its glass, two
+	-- rows of fern-green key tags on its back, the plate on top. Its glass isn't window work.
+	local kc = WB.model(fw, "KeyCabinet", { NotWindow = true })
+	local wood = trim(OAK)
+	RU(kc, "Back", o, 14.9, 40.3, 15.0, 42.7, y + 3.6, y + 6.4, wood)
+	RU(kc, "Side", o, 14.6, 40.3, 14.9, 40.4, y + 3.6, y + 6.4, wood)
+	RU(kc, "Side", o, 14.6, 42.6, 14.9, 42.7, y + 3.6, y + 6.4, wood)
+	RU(kc, "Top", o, 14.6, 40.4, 14.9, 42.6, y + 6.3, y + 6.4, wood)
+	RU(kc, "Bottom", o, 14.6, 40.4, 14.9, 42.6, y + 3.6, y + 3.7, wood)
+	RU(kc, "CabinetGlass", o, 14.6, 40.4, 14.63, 42.6, y + 3.7, y + 6.3, { color = GLASS.color, finish = GLASS.finish, transparency = 0.55, reflectance = 0.1, collide = false, shadow = false })
+	for row = 0, 1 do
+		for col = 0, 4 do
+			local v0 = 40.62 + col * 0.42
+			RU(kc, "KeyTag", o, 14.86, v0, 14.9, v0 + 0.18, y + 4.3 + row, y + 4.75 + row, small(FERN_GREEN))
+		end
+	end
+	local plate = RU(kc, "Plate", o, 14.66, 40.6, 14.72, 42.4, y + 6.4, y + 6.75, trim(ACCENT[o.name]))
+	boardText(plate, faceU(o, -1), "PROPERTY KEYS", WHITE_TEXT, 80, 0.06, 0.18)
+	-- the fern on the reception counter's high end, between the computer and the lowered end
+	urban(fw, "NaturalRetreatPottedFern", o, 11.0, 37.65, y + 3.6, -1, 0)
+	-- the property map on the corridor's wall, between the stair's foot (22.8) and the first restroom
+	-- door (31.2), facing the open office: an oak frame 7 x 3.8 (3.6 to 7.4 high) round cork, the map
+	-- 6.2 x 3.1 in its middle (2:1), a pin and a name card for each property
+	local pm = WB.model(fw, "PropertyMap")
+	local my = y + 5.5 -- its middle's height
+	RU(pm, "Frame", o, 23.4, 30.25, 30.4, 30.4, my + 1.75, my + 1.9, wood)
+	RU(pm, "Frame", o, 23.4, 30.25, 30.4, 30.4, my - 1.9, my - 1.75, wood)
+	RU(pm, "Frame", o, 23.4, 30.25, 23.55, 30.4, my - 1.75, my + 1.75, wood)
+	RU(pm, "Frame", o, 30.25, 30.25, 30.4, 30.4, my - 1.75, my + 1.75, wood)
+	RU(pm, "Cork", o, 23.55, 30.32, 30.25, 30.4, my - 1.75, my + 1.75, CORK)
+	if PROPERTY_MAP then
+		local map = RU(pm, "Map", o, 23.8, 30.3, 30.0, 30.32, my - 1.55, my + 1.55, small(rgb(250, 250, 248)))
+		local d = Instance.new("Decal")
+		d.Face = faceV(-1)
+		d.Texture = "rbxassetid://" .. PROPERTY_MAP
+		d.Parent = map
+		for _, p in MAP_PINS do
+			RU(pm, "Pin", o, p.pin[1] - 0.06, 30.18, p.pin[1] + 0.06, 30.3, y + p.pin[2] - 0.06, y + p.pin[2] + 0.06, small(rgb(196, 44, 40)))
+			local card = RU(pm, "NameCard", o, p.card[1] - p.width / 2, 30.28, p.card[1] + p.width / 2, 30.3, y + p.card[2] - 0.15, y + p.card[2] + 0.15, small(rgb(250, 250, 246)))
+			boardText(card, faceV(-1), p.text, CARD_TEXT, 100, 0.05, 0.14)
+		end
+	end
+	-- the crew schedule on the corridor's wall, between the second restroom door (49.5) and the break
+	-- room's (56.5), facing the open office: a whiteboard 6 x 3.5, 3.85 to 7.35 high
+	board(fw, "CrewSchedule", o, 52.9, 30.4, y + 5.6, 0, -1, 6, 3.5, "CREW SCHEDULE", {
+		"Crew 1: Willow Crescent lawns", "Crew 2: Apartment grounds", "Crew 3: Townhome beds and leaves",
+	})
+	-- a hard hat on one desk in each group: the back row's far end (after Julie's yes to the sample)
+	if HARD_HATS then
+		for _, pu in { 5, 21, 37, 53 } do lib(fw, "FernwayHardHat", o, pu + 9.3, 11.9, y + 3.0, 1, 0, "tiny") end
+	end
+	-- the fern in the middle of the break room's table for eight (Gameplay may move or drop it for a
+	-- table-wiping task)
+	urban(fw, "NaturalRetreatPottedFern", o, 61.2, 40.9, y + 2.5, 0, 1)
+	return fw
+end
+
+-- The upper floor's: the samples board on the meeting room's corridor wall, beside the picture over
+-- the table (u 46.4 to 50.4, 3.6 to 6.6 high, facing into the room): six real samples a grounds
+-- company shows its clients, two rows of three, each 1.1 square over its name card (13 parts).
+local function upperTouches(up, o)
+	local y = FLOOR2
+	local fw = WB.model(up, "Fernway")
+	local sb = WB.model(fw, "SamplesBoard")
+	RU(sb, "Backing", o, 46.4, 30.8, 50.4, 30.9, y + 3.6, y + 6.6, trim(OAK))
+	for i, s in SAMPLES do
+		local col, row = (i - 1) % 3, (i - 1) // 3
+		local u0 = 46.575 + col * 1.275
+		local top = y + 6.5 - row * 1.46
+		RU(sb, "Sample", o, u0, 30.9, u0 + 1.1, 31.0, top - 1.1, top, { color = s[3], finish = { material = s[2] }, collide = false, shadow = false })
+		local card = RU(sb, "NameCard", o, u0, 30.9, u0 + 1.1, 30.93, top - 1.36, top - 1.14, small(rgb(250, 250, 246)))
+		boardText(card, faceV(1), s[1], CARD_TEXT, 100, 0.04, 0.14)
+	end
+	return fw
+end
+
 local function groundFurniture(m, o)
 	local y = FLOOR1
 	local g = WB.model(m, "Ground")
@@ -1262,9 +1396,8 @@ local function groundFurniture(m, o)
 		lib(br, "EventBanquetChair", o, cu, 43.4, y, 0, -1, "soft")
 	end
 	lib(br, "HousePlant", o, 51.9, 31.9, y, 1, 0, "soft")
-	board(br, "NoticeBoard", o, 63.5, 30.8, y + 6.0, 0, 1, 3.8, 3.0, "NOTICES", {
-		"Team lunch \u{2014} Thursday", "Fire drill \u{2014} Friday 10:00", "Kitchen rota on the fridge",
-	})
+	local words = WORDS[o.name]
+	board(br, "NoticeBoard", o, 63.5, 30.8, y + 6.0, 0, 1, 3.8, 3.0, words.notices[1], words.notices[2])
 	-- the cleaning store: the shelving under the landing, the mop sink and bucket beside the cart's
 	-- place (Gameplay's, kept clear: 27.6 to 30.6 x 30.8 to 34.8)
 	local cs = WB.model(g, "CleaningStore")
@@ -1280,6 +1413,7 @@ local function groundFurniture(m, o)
 	local pics = WB.model(g, "Pictures")
 	hangArt(pics, o, "corridor")
 	hangArt(pics, o, "breakRoom")
+	if TOUCHES[o.name] then groundTouches(g, o) end
 	return g
 end
 
@@ -1322,10 +1456,9 @@ local function upperFurniture(m, o)
 		lib(mr, "CateringConferenceChair", o, cu, 43.2, y, 0, -1, "soft")
 	end
 	local scr = RU(mr, "WallScreen", o, 31, 37, 31.2, 43, y + 3.6, y + 8.6, WALL_SCREEN)
-	boardText(scr, faceU(o, 1), "QUARTERLY REVIEW", rgb(214, 226, 238), 24, 0.16, 0.3)
-	board(mr, "Whiteboard", o, 57, 40, y + 6.0, -1, 0, 6, 4, "PROJECT PLAN", {
-		"Scope \u{2014} agreed", "Budget \u{2014} in review", "Launch \u{2014} next quarter",
-	})
+	local words = WORDS[o.name]
+	boardText(scr, faceU(o, 1), words.screen, rgb(214, 226, 238), 24, 0.16, 0.3)
+	board(mr, "Whiteboard", o, 57, 40, y + 6.0, -1, 0, 6, 4, words.whiteboard[1], words.whiteboard[2])
 	lib(mr, "HousePlant", o, 32.15, 31.9, y, 1, 0, "soft")
 	-- the copy and supply room: the copier in the inside corner (its user's 3 in front), the shelving
 	-- on the partition (built: the library's TCStockShelving is 9.2 long, the place 7.4), the cart's
@@ -1340,6 +1473,7 @@ local function upperFurniture(m, o)
 	local pics = WB.model(up, "Pictures")
 	hangArt(pics, o, "meetingRoom")
 	hangArt(pics, o, "upperCorridor")
+	if TOUCHES[o.name] then upperTouches(up, o) end
 	return up
 end
 
@@ -1483,6 +1617,69 @@ function OP.rehang()
 					table.insert(lines, key .. " " .. place .. ": " .. art[1] .. " has no cached mesh, " .. was .. " stays")
 				end
 			end
+		end
+	end
+	return lines
+end
+
+-- (2026-12-26) Puts office B's Fernway touches into the built office with no rebuild (the sections
+-- hold Gameplay's task spots): the boards' words from WORDS (the notice board and the whiteboard
+-- rewritten in place by TP.writeBoard, so each keeps its tags, attributes and draw distance; the
+-- screen's lettering), and Ground.Fernway and Upper.Fernway built fresh (an earlier run's are
+-- replaced; one carrying a tag is left alone and reported). Nothing else is touched. The name on the
+-- entrance canopy and the lobby's board: OP.retitle(). Returns a line each.
+function OP.fernway()
+	local root = park()
+	local lines = {}
+	for key in TOUCHES do
+		local o = OFFICES[key]
+		local f = root:FindFirstChild("Furniture" .. key)
+		if not f then
+			table.insert(lines, key .. ": no Furniture" .. key .. ", nothing done")
+			continue
+		end
+		local g, up = f:FindFirstChild("Ground"), f:FindFirstChild("Upper")
+		local words = WORDS[key]
+		local br = g and g:FindFirstChild("BreakRoom")
+		local mr = up and up:FindFirstChild("MeetingRoom")
+		for _, b in { { br, "NoticeBoard", words.notices }, { mr, "Whiteboard", words.whiteboard } } do
+			local m = b[1] and b[1]:FindFirstChild(b[2])
+			if m and m:FindFirstChild("Board") then
+				TP.writeBoard(m, b[3][1], b[3][2])
+				table.insert(lines, key .. " " .. b[2] .. ": " .. b[3][1] .. ", " .. #b[3][2] .. " lines")
+			else
+				table.insert(lines, key .. " " .. b[2] .. ": not found, left alone")
+			end
+		end
+		local scr = mr and mr:FindFirstChild("WallScreen")
+		local label = scr and scr:FindFirstChildWhichIsA("TextLabel", true)
+		if label then
+			label.Text = words.screen
+			table.insert(lines, key .. " WallScreen: " .. words.screen)
+		else
+			table.insert(lines, key .. " WallScreen: not found, left alone")
+		end
+		for _, t in { { g, groundTouches, "Ground" }, { up, upperTouches, "Upper" } } do
+			local holder = t[1]
+			if not holder then
+				table.insert(lines, key .. " " .. t[3] .. ": not found, nothing built")
+				continue
+			end
+			local old = holder:FindFirstChild("Fernway")
+			local tagged = false
+			if old then
+				for _, d in old:GetDescendants() do
+					if #d:GetTags() > 0 then tagged = true break end
+				end
+				tagged = tagged or #old:GetTags() > 0
+			end
+			if tagged then
+				table.insert(lines, key .. " " .. t[3] .. ".Fernway: carries tags, left alone")
+				continue
+			end
+			if old then old:Destroy() end
+			local m = t[2](holder, o)
+			table.insert(lines, string.format("%s %s.Fernway: %d parts%s", key, t[3], WB.finish(m), if old then " (replaced the earlier run's)" else ""))
 		end
 	end
 	return lines
