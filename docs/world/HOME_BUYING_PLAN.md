@@ -59,7 +59,7 @@ thing to settle: he's needed at the desk and at the home. I'd have him drawn on 
 ### The design visit
 
 **Julie:** "lakewalk realty can also walk them through the process of designing there new home". After the key, Mr. Lockwood introduces the designer
-at the interior design department, in the same office. (The name Ms. Underwood is proposed; the portrait is still to come from Julie.)
+at the interior design department, in the same office. (She's Ms. Costa, Julie's choice of 2026-12-27: "i was thinking costa too". Her portrait isn't uploaded yet.)
 
 | Stop | What the player does | On the phone |
 |---|---|---|
@@ -201,7 +201,7 @@ answer isn't B or C. It's that friends visit each other's homes, which A allows.
 | Mr. Lockwood's desk in office A | World, with Interior Design | the first call |
 | The design department's room, its sample boards, and the paints and floors on offer | Interior Design proposes, World builds | the design visit |
 | Trying a wall, a floor or a piece in the real room before paying | Interior Design draws it, Gameplay takes the payment | the design visit and the Home app |
-| The designer's portrait | Julie | the design visit |
+| Ms. Costa's portrait, not uploaded yet | Executive Development, with Julie's yes | the design visit |
 
 **By home type, in the order I'd build them:**
 
