@@ -21,8 +21,9 @@ export type Motion = {
 	rate: number,
 	turn: number?,
 	grip: number?,
-	-- A long tool that must not poke into a wall: points on it at rest, { height above the root,
-	-- how far in front }. Each screen slides the tool back until those points stay clear of a wall.
+	-- A tool that must not poke into a wall: points on it at rest, { height above the root, how far
+	-- in front }. Each screen slides the tool (or the hand that holds it) back until those points stay
+	-- clear of a wall.
 	wall: { { number } }?,
 }
 
@@ -95,6 +96,25 @@ local TOOLS: { [string]: Motion } = {
 	Roller = { wave = "Push", size = 0.3, rate = 0.9 },
 	WhiteRoller = { wave = "Push", size = 0.3, rate = 0.9 },
 	GreenRoller = { wave = "Push", size = 0.3, rate = 0.9 },
+	-- (Level 14) The Paint Sprayer: at a fence, held level near the body and swept side to side, drawn
+	-- back when the player stands right up against the boards; over the ground, low and tipped down.
+	Sprayer = {
+		hand = { 0.75, -0.25, -1.15 },
+		wave = "Sweep",
+		size = 0.4,
+		rate = 0.55,
+		turn = 75,
+		grip = -75,
+		wall = { { 0, 1.95 } },
+	},
+	GroundSprayer = {
+		hand = { 0.75, -0.75, -1.3 },
+		wave = "Sweep",
+		size = 0.35,
+		rate = 0.55,
+		turn = 45,
+		grip = -90,
+	},
 	-- Pressure washing: the gun held low in both hands, the jet swept side to side.
 	PressureWasher = { wave = "Sweep", size = 0.4, rate = 0.7 },
 	-- The Commercial washer's round floor head, swung gently side to side (CleanerMotion moves it).

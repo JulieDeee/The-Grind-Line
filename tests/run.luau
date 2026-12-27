@@ -7445,8 +7445,8 @@ local APPROVED_ITEMS = {
 	{ "CommercialCarWashKit", "Commercial Car Wash Kit", 800, 13 },
 	-- (Julie 2026-12-24: "road bike level 13 for $2,000 is approved") hidden until its pictures are
 	{ "RoadBike", "Road Bike", 2000, 13 },
-	-- (Julie, 2026-12-26, with Level 14's list) not in Shopping until its look is made and its picture approved
-	{ "PaintSprayer", "Paint Sprayer", 900, 14 },
+	-- (Julie, 2026-12-27, on its picture: "Paint sprayer for $1000")
+	{ "PaintSprayer", "Paint Sprayer", 1000, 14 },
 }
 -- Level 13's two kits are approved, and follow Level 13's one switch (Config/Levels): the slot's Pro,
 -- the price, the level.
@@ -7455,7 +7455,7 @@ local LEVEL_13_KITS = {
 	CommercialCarWashKit = { pro = "CarDetailingKit", price = 800, level = 13 },
 }
 
-test("the approved catalog: names, prices and levels, $10,300 in all", function()
+test("the approved catalog: names, prices and levels, $10,400 in all", function()
 	local total, paid = 0, 0
 	for _, row in APPROVED_ITEMS do
 		local item = Items.get(row[1])
@@ -7468,7 +7468,7 @@ test("the approved catalog: names, prices and levels, $10,300 in all", function(
 		eq(item.tier, if top then 3 else 2, `{row[1]}'s tier`)
 		total += item.price
 	end
-	eq(total, 10300, "catalog total")
+	eq(total, 10400, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
 		-- (and the bike's cargo accessories in Milestone 7A, tested below)
@@ -7515,7 +7515,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		looks[name] = { base = base, tier = tonumber(tier) :: number }
 		count += 1
 	end
-	eq(count, 39, "15 Standard looks, 17 Pro looks, the Commercial washer's two and its two kits' five")
+	eq(count, 40, "15 Standard looks, 17 Pro, the Commercial washer's two, its two kits' five and the sprayer")
 	local SUFFIX = { "Std", "Pro", "Com" }
 	-- (2026-12-24) a tier's own machine: what the job sets out by its name, a mesh of its own
 	local OWN = {
@@ -7526,6 +7526,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		SpongeCom = "WashPad",
 		ClothCom = "DryingTowel",
 		NozzleCom = "WideNozzle",
+		PaintSprayerCom = "PaintSprayer", -- (Level 14) in place of the brush and the roller
 	}
 	local props = fs.readFile("src/shared/Config/Props.luau")
 	for name, look in looks do
@@ -7542,9 +7543,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
 			end
 		end
-		-- (one that's hidden until its look is made has none yet: Level 14's Paint Sprayer)
-		local waits = item.id == "PaintSprayer" and item.unlisted == true and item.available == false
-		if item.tier >= 2 and item.category == "Equipment" and item.slot ~= "Leash" and not waits then
+		if item.tier >= 2 and item.category == "Equipment" and item.slot ~= "Leash" then
 			eq(looks[item.model or ""] ~= nil, true, `{item.id} has a Pro look`)
 		end
 	end
@@ -7574,9 +7573,9 @@ test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 		eq(
 			item.available,
 			(item :: any).grant == nil
-				and item.id ~= "PaintSprayer" -- (hidden until its picture is approved)
+				and (item.id ~= "PaintSprayer" or Levels.LEVEL_14)
 				and ((LEVEL_13_KITS[item.id] == nil and item.id ~= "RoadBike") or Levels.LEVEL_13),
-			`{item.id} on sale (a given piece never is; Level 13's kits and the Road Bike with their level)`
+			`{item.id} on sale (a given piece never is; Level 13's and 14's with their level)`
 		)
 	end
 end)
@@ -7975,7 +7974,8 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, if Levels.LEVEL_13 then 14 else 12, "11 pro tools, the Commercial washer, and Level 13's kits with their level")
+	local want = 12 + (if Levels.LEVEL_13 then 2 else 0) + (if Levels.LEVEL_14 then 1 else 0)
+	eq(#equipment, want, "11 pro tools, the Commercial washer, Level 13's kits and Level 14's sprayer with their level")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
 	eq(equipment[9].id, "ProPressureWasher", "then level 9")
 	eq(equipment[11].id, "ProPushBroom", "Level 11's two")
@@ -20832,7 +20832,7 @@ local FOURTEEN: { [string]: Fourteen } = {
 	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 120, m = 1.1 },
 	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 120, m = 1.1 },
 	LinenRoundFour = { npc = "Vasquez", family = "Delivery", older = { "LinenRound", "LinenDelivery" }, s = 105, m = 1.2 },
-	CollectionRouteFour = { npc = "Chen", family = "Delivery", older = { "CollectionRoute", "GarmentCollection" }, s = 120, m = 1.2 },
+	CollectionRouteFour = { npc = "Chen", family = "Delivery", older = { "CollectionRoute", "GarmentCollection" }, s = 105, m = 1.2 },
 	CommerceBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 90, m = 1.1 },
 	GatewayBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 105, m = 1.1 },
 	WillowYardFenceOne = { npc = "Chen", family = "Garden", older = { "WillowYardDriveOne" }, round = { "WillowBedsOne", "WillowDriveOne", "WillowFenceOne" }, s = 150, m = 1.1 },
@@ -21251,14 +21251,39 @@ test("Level 14's back fences, the vehicles' round and the cars next door", funct
 	eq(cars ~= nil and line ~= nil and cars < line, true, "the cars are held first, then the line counts them")
 end)
 
-test("the Paint Sprayer: $900 at Level 14, the best of the slot, and hidden until its picture is approved", function()
+test("the Paint Sprayer: $1,000 at Level 14, the best of the slot, on sale with the level's switch", function()
 	local sprayer, pro = Items.get("PaintSprayer") :: any, Items.get("ProPaintbrush") :: any
-	eq(sprayer.price == 900 and sprayer.requires.level == 14, true, "$900, Level 14")
+	eq(sprayer.price == 1000 and sprayer.requires.level == 14, true, "$1,000, Level 14")
 	eq(sprayer.slot == pro.slot and sprayer.tier > pro.tier, true, "the paintbrush's slot, a tier up")
-	eq(sprayer.available == false and sprayer.unlisted == true, true, "not in Shopping yet")
+	eq(sprayer.available == Levels.LEVEL_14 and sprayer.unlisted ~= Levels.LEVEL_14, true, "with Level 14")
+	local listed = 0
 	for _, item in Items.shopList("Equipment") do
-		eq(item.id ~= "PaintSprayer", true, "never listed")
+		listed += if item.id == "PaintSprayer" then 1 else 0
 	end
+	eq(listed, if Levels.LEVEL_14 then 1 else 0, "in Shopping once")
+	eq(sprayer.jobs, pro.jobs, "for every painting job")
+	-- held in place of whatever the job paints with: level at a fence, tipped down over the ground
+	local fs = require("@lune/fs")
+	local looks = fs.readFile("src/shared/Config/Hartwell.luau") -- (it needs Roblox's own types to load)
+	local seen = 0
+	for _, jobId in sprayer.jobs do
+		for _, step in Jobs[jobId].steps do
+			if step.kind == "Paint" then
+				seen += 1
+				eq(looks:find(`\n\t{step.tool} = "Paintbrush",\n`, 1, true) ~= nil, true, `{jobId}: {step.tool}'s look`)
+				eq((step.tool == "Brush") == (step.surface ~= "Painted"), true, `{jobId}: a brush is for a fence`)
+			end
+		end
+	end
+	eq(seen >= 10, true, "every painting step")
+	eq(sprayer.model, "PaintSprayerCom", "its own look")
+	local up, down = ToolMotion.TOOLS.Sprayer :: any, ToolMotion.TOOLS.GroundSprayer :: any
+	eq(up.turn + up.grip, 0, "level at a fence")
+	eq(down.turn + down.grip, -45, "tipped down over the ground")
+	eq(up.wall ~= nil and down.wall == nil, true, "drawn back from a fence the player stands against")
+	local es = fs.readFile("src/server/Services/EquipmentService.luau")
+	local _, made = es:gsub("if building < 3 or not paintSprayer%(", "")
+	eq(made, 2, "a brush's and a roller's place, and either is built if its mesh won't load")
 	for _, jobId in { "FencePainting", "WillowYardFenceOne", "CommerceBikeLanePainting", "SawyerParkingPainting" } do
 		eq(table.find(sprayer.jobs, jobId) ~= nil, true, `for {jobId}`)
 	end
@@ -27588,8 +27613,9 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 		eq(plain.config("Levels").MAX_LEVEL >= 14, mode ~= "None", `{mode}: Level 14 {if mode == "None" then "shut" else "open"}`)
 		eq(plain.config("Jobs").FleetWashRoute.pending, if mode == "None" then true else nil, `{mode}: its regular jobs`)
 		eq(plain.config("Jobs").ProducePutAway.pending, if on then nil else true, `{mode}: its forklift jobs`)
+		-- the Paint Sprayer goes on sale with the regular jobs, not with the forklift
 		local sprayer = plain.config("Items").get("PaintSprayer")
-		eq(sprayer.unlisted and not sprayer.available, true, `{mode}: the Paint Sprayer isn't in Shopping`)
+		eq(sprayer.available == (mode ~= "None") and sprayer.unlisted == (mode == "None"), true, `{mode}: the Paint Sprayer`)
 	end
 	-- the job bar counts pallets
 	local JobBar = require("../src/shared/Util/JobBar")
