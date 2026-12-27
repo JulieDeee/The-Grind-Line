@@ -2487,6 +2487,13 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 		end
 	end
 	eq(math.abs(Grid.feetY(3.8, 2, 0) - 0.8) < 1e-6, true, "the blocky body stands on its legs")
+	-- (2026-12-27, Gameplay's play) the box truck's roof edge at Commercial Motors, 7.814 on a pad at 0.8, was
+	-- a hair past the sponge's 7: it only came off with a hop. Under 8 the server still takes it.
+	local roof = tonumber(wc:match('step%.surface == "Car" or step%.surface == "Boards" then\n%s*below, above = 1%.5, (%d+)')) or 0
+	for _, legs in { 1.2, 2.01, 3.09 } do
+		eq(7.814 - Grid.feetY(0.8 + legs + 1, 2, legs) < roof, true, `legs {legs}: the box truck's roof edge`)
+	end
+	eq(roof <= 8, true, "never past the server's own height check")
 	eq(math.abs(Grid.feetY(3.8, 2, nil) - 0.8) < 1e-6, true, "no body yet: the ordinary height")
 	-- from inside, glass on the far side of its wall counts as far, so the guide leads out to it
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
