@@ -1,0 +1,196 @@
+--!strict
+-- InteriorDraw (Interior Design; the swappable-interior standard, "In the interior"): draws one home's
+-- inside on this screen from Util/InteriorLayout's specs, in a local folder,
+-- Workspace.Interiors.<homeId>, that is never sent to anyone. Every part is anchored, with collision,
+-- touch and queries off, so jobs, raycasts and movement never see it; no light casts a shadow.
+--
+-- NOT IN STUDIO YET (2026-12-27): written on disk for block A's flat, first tried in the claimed
+-- Studio turn after the coordinated save. InteriorController calls it (draw near the home, clear
+-- further away); until Gameplay sends a home's record, that turn draws Keep it plain and the looks
+-- for Julie's pictures.
+--
+-- A prop (a kitchen unit, the bath, the toilet...) comes from `getProp(name)`: the caller's source
+-- of models (Pieces, as the furniture, once the server sends interior props; ReplicatedStorage's
+-- InteriorProps in the Studio turn). A prop that isn't there is skipped, and a pendant is laid out
+-- as the flush light instead. A model's front is its -Z, as the furniture's; it's turned to face its
+-- spec's way and scaled to fit the spec's box (larger or smaller, never stretched), with its back to
+-- the wall, its foot on the floor and its middle across.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local InteriorLayout = require(ReplicatedStorage.Shared.Util.InteriorLayout)
+
+local InteriorDraw = {}
+
+type Spec = InteriorLayout.Spec
+
+local function rgb(c: { number }?): Color3
+	if not c then return Color3.new(1, 1, 1) end
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+local function quiet(p: BasePart)
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.Massless = true
+end
+
+local function root(): Folder
+	local f = Workspace:FindFirstChild("Interiors")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "Interiors"
+		f.Parent = Workspace
+	end
+	return f :: Folder
+end
+
+local function roomFolder(home: Folder, room: string): Folder
+	local f = home:FindFirstChild(room)
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = room
+		f.Parent = home
+	end
+	return f :: Folder
+end
+
+local function setAttrs(inst: Instance, s: Spec)
+	inst:AddTag(s.tag)
+	for k, v in s.attrs do
+		inst:SetAttribute(k, v)
+	end
+end
+
+local function makePart(s: Spec, floorCf: CFrame, top: number): BasePart
+	local p = Instance.new("Part")
+	p.Name = s.name
+	local size = s.size :: { number }
+	local at = floorCf * CFrame.new(s.pos[1], top + s.pos[2], s.pos[3])
+	if s.kind == "Disc" then
+		p.Shape = Enum.PartType.Cylinder -- a cylinder's axis is its X: stood on end to lie flat
+		p.Size = Vector3.new(size[2], size[1], size[3])
+		p.CFrame = at * CFrame.Angles(0, 0, math.pi / 2)
+	else
+		p.Size = Vector3.new(size[1], size[2], size[3])
+		p.CFrame = at
+	end
+	local ok, material = pcall(function()
+		return (Enum.Material :: any)[s.material or "SmoothPlastic"]
+	end)
+	p.Material = if ok and material then material else Enum.Material.SmoothPlastic
+	p.Color = rgb(s.color)
+	p.Transparency = s.transparency or 0
+	p.Reflectance = s.reflectance or 0
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	quiet(p)
+	if s.glow then p:SetAttribute("Glows", true) end
+	setAttrs(p, s)
+	return p
+end
+
+-- A copy of the prop fitted into the spec's box. nil if the prop isn't here.
+local function makeProp(s: Spec, floorCf: CFrame, top: number, getProp: (string) -> Model?): Model?
+	local source = s.prop and getProp(s.prop :: string)
+	if not source then return nil end
+	local model = source:Clone()
+	model.Name = s.name
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			quiet(d)
+		elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Light") then
+			d:Destroy() -- a set's light is a fitting's, never its own
+		end
+	end
+	local face = s.face :: { number }
+	local yaw = math.atan2(-face[1], -face[2])
+	model:PivotTo(CFrame.Angles(0, yaw, 0))
+	-- the box, in the model's own axes once turned: w across its front, h, d front to back
+	local size = s.size :: { number }
+	local _, own = model:GetBoundingBox()
+	local scale = math.min(size[1] / own.X, size[2] / own.Y, size[3] / own.Z)
+	if math.abs(scale - 1) > 0.001 then
+		model:ScaleTo(model:GetScale() * scale)
+	end
+	local box, fitted = model:GetBoundingBox()
+	-- back to the wall (the box's back), foot on the floor (the box's foot), middle across
+	local f = Vector3.new(face[1], 0, face[2])
+	local mid = Vector3.new(s.pos[1], s.pos[2], s.pos[3])
+	local goal = mid - f * ((size[3] - fitted.Z) / 2) - Vector3.new(0, (size[2] - fitted.Y) / 2, 0)
+	local target = floorCf * CFrame.new(goal.X, top + goal.Y, goal.Z) * CFrame.Angles(0, yaw, 0)
+	model:PivotTo(target * box:ToObjectSpace(model:GetPivot()))
+	setAttrs(model, s)
+	return model
+end
+
+local function makeLight(s: Spec, parent: BasePart, floorCf: CFrame, top: number)
+	local a = Instance.new("Attachment")
+	a.Name = s.name
+	a.Parent = parent
+	a.WorldPosition = (floorCf * CFrame.new(s.pos[1], top + s.pos[2], s.pos[3])).Position
+	local l = Instance.new("PointLight")
+	l.Name = "Light"
+	l.Color = rgb(s.color)
+	l.Brightness = s.brightness or 1.2
+	l.Range = s.range or 14
+	l.Shadows = false
+	l.Enabled = false -- InteriorController switches it on for the player inside
+	l.Parent = a
+	a:AddTag(s.tag)
+	for k, v in s.attrs do
+		a:SetAttribute(k, v)
+	end
+end
+
+-- Draws `homeId`'s inside, replacing any drawing of it on this screen. `floor` is the home's
+-- HomeFloor part for the storey (HomePlans' frame: its middle, its top). Returns the folder.
+function InteriorDraw.draw(homeId: string, owner: number, floor: BasePart, plan: any, record: any?,
+	mirrored: boolean, getProp: (string) -> Model?): Folder
+	InteriorDraw.clear(homeId)
+	local home = Instance.new("Folder")
+	home.Name = homeId
+	home:SetAttribute("Owner", owner)
+	local floorCf, top = floor.CFrame, floor.Size.Y / 2
+	-- a fitting whose model isn't here is laid out as the flush light (InteriorLayout.build)
+	local specs = InteriorLayout.build(plan, record, mirrored, function(name: string): boolean
+		return getProp(name) ~= nil
+	end)
+	local holder: { [string]: BasePart } = {} -- the last part of each light point: its light's home
+	local function point(s: Spec): string
+		return s.room .. "." .. tostring(s.attrs.Point)
+	end
+	for _, s in specs do
+		local parent = roomFolder(home, s.room)
+		if s.kind == "Part" or s.kind == "Disc" then
+			local p = makePart(s, floorCf, top)
+			p.Parent = parent
+			if s.attrs.Point then holder[point(s)] = p end
+		elseif s.kind == "Prop" then
+			local m = makeProp(s, floorCf, top, getProp)
+			if m then
+				m.Parent = parent
+				local part = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
+				if s.attrs.Point and part then holder[point(s)] = part :: BasePart end
+			end
+		elseif s.kind == "Light" then
+			local p = holder[point(s)]
+			if p then makeLight(s, p, floorCf, top) end
+		end
+	end
+	home.Parent = root()
+	return home
+end
+
+-- Takes `homeId`'s drawing off this screen.
+function InteriorDraw.clear(homeId: string)
+	local f = Workspace:FindFirstChild("Interiors")
+	local home = f and f:FindFirstChild(homeId)
+	if home then home:Destroy() end
+end
+
+return InteriorDraw

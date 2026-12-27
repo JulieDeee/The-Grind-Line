@@ -705,7 +705,20 @@ stop 3's "a few colors, a few floors".
 
 - **Where:** these are office A's only. Office B keeps section 9's.
 - **Colours and names:** from this section's tables, and from `Config/Interiors` once Interior Design writes it.
-- **The floor plan sheet** goes in once Residential's list of rooms for the flat exists (the plan's section 5). Residential makes it once Julie has answered the plan. Until then the desk has the keys and the photos.
+- **The floor plan sheet:** Residential's list of rooms for the flat exists now (`tools/westbridge-build/HomePlans.luau`, `HomePlans.PLANS.AP1`, 2026-12-27). The sheet is drawn straight from it, so it always matches the flat and the phone's plan:
+  - **Which way up:** as seen from the courtyard, from above. The block's west end is on the left, the back of the flat at the top, the balcony along the bottom. In the list's terms, a point (x, z) is at lx = x + 18.5 and lz = 18.5 − z.
+  - **Where on the sheet** (as fractions of its 1.6 × 0.9, from its top left): s = 0.80 / 42.68 of the sheet's height per stud. A point is at across (0.05 + lx × s) / 1.6 and down (0.05 + (37 − lz) × s) / 0.9. The flat and its balcony fill the left half; the right half is for the lettering.
+  - **The walls draw themselves:**
+    - the flat's outline (lx 0–37, lz 0–37) is one frame in the dark ink (40, 44, 38);
+    - each room's floor rectangles go over it in the floor colour (237, 224, 205), from each room's `Floor` surface `rects`, the hall's doorways included.
+    - What's left showing is exactly the walls, 1.0 outside and 0.4 inside, with the doorways open.
+  - **Over that:**
+    - each window as a pale blue strip (190, 214, 230) through the outside wall, from the rooms' `windows`;
+    - the kitchen run and the bath as blocks in the worktop colour (214, 210, 202), from the `Kitchen` and `Bath` set places;
+    - the balcony (its room's `rects`) in pale gray (226, 226, 222) with a thin ink edge.
+  - **Room names in capitals, ink:** LIVING (lx 1–23, lz 1–15.6), KITCHEN (lx 26–32, lz 4–14), DINING (lx 23.6–36, lz 21.4–36), BEDROOM, BATH, HALL, BALCONY. Each is centred in its rectangle and about 0.035 high.
+  - **On the right half, centred, ink:** "LINDEN COURT APARTMENTS" (0.05 high), "1-BEDROOM CONDO" (0.04), "LAKEWALK REALTY" (0.03, Lakewalk blue 63, 111, 143). Julie's word on the phone is "condo".
+  - **What it costs:** about 25 frames and 10 labels in one SurfaceGui, the ninth.
 - **The two sitters:** Gameplay seats Mr. Lockwood and Ms. Costa. The chairs stay walk-through, and the key's handing over is Gameplay's.
 - **How much is added:** about 55 parts (about 700 triangles), two small frames (60 triangles each), and nine SurfaceGuis: the two plates, the directory, the three look boards' names, the two wall boards' names and the floor plan.
 - **Lettering:** every line stays 50 characters or fewer. Nothing collides, and nothing new lights.
