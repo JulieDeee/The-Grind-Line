@@ -2838,11 +2838,30 @@ local function carryNext(player: Player, job: Job)
 	end
 end
 
+-- (Level 14) The cars a detail's step is done on: all of them, or those on one of its two lots
+-- (Config/Jobs `lot`).
+local function carsOf(job: Job, site: Site, step: Jobs.Step): { Model }?
+	if not step.lot or not job.carModels then
+		return job.carModels
+	end
+	local out = {}
+	for _, car in job.carModels do
+		local beside = site.nextDoor ~= nil and table.find(site.nextDoor, car) ~= nil
+		if beside == (step.lot == "NextDoor") then
+			table.insert(out, car)
+		end
+	end
+	return out
+end
+
 -- A soap bucket set down on the driveway beside the car (gone when the job ends).
 -- (Level 14) A round's: beside the vehicle whose soaping begins at step `s`, out past its first spot.
 local function setOutBucket(job: Job, site: Site, s: number?)
 	local step = Jobs[job.jobId].steps[s or 1]
 	local one = if step.vehicle and job.carModels then job.carModels[step.vehicle] else nil
+	if step.lot == "NextDoor" then
+		one = (carsOf(job, site, step) or {})[1] -- the detail's cars on the lot next door
+	end
 	local car = one or carAt(site)
 	if not car then
 		return
@@ -3513,6 +3532,10 @@ local function startWork(job: Job, site: Site)
 		end
 	end
 	for s, step in def.steps do
+		local cars = carsOf(job, site, step)
+		if step.lot == "NextDoor" and not (cars and #cars > 0) then
+			break -- (Level 14) every car on its own lot: nothing next door, so no steps for it
+		end
 		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
 		local positions: { Vector3 }, faces: { Vector3 }
 		local at = stepSite(job, s) or site -- (Level 11) a step worked at a neighbouring place
@@ -3521,7 +3544,7 @@ local function startWork(job: Job, site: Site)
 			faces = table.move(job.normals, same.first, same.last, 1, {})
 		elseif step.surface == "Car" then
 			local one = if step.vehicle and job.carModels then job.carModels[step.vehicle] else nil
-			positions, faces = layoutCarSpots(site, step, if one then { one } else job.carModels)
+			positions, faces = layoutCarSpots(site, step, if one then { one } else cars)
 		elseif step.surface == "Window" then
 			positions, faces = layoutWindowSpots(at, step)
 		elseif step.surface == "Fence" then
@@ -4017,6 +4040,8 @@ local function send(player: Player, message: string?)
 				else nil,
 			phase = job.phase,
 			step = step,
+			-- (Level 14) a detail with every car on its own lot has fewer steps than the job lists
+			steps = if #job.steps > 0 and #job.steps < #Jobs[job.jobId].steps then #job.steps else nil,
 			clearedCount = cleared,
 			needed = total,
 			minimum = minimum,
@@ -4848,9 +4873,15 @@ local function stepBegun(player: Player, job: Job)
 	if site then
 		closeArea(player, job, site)
 	end
-	-- (Level 14) a round's next vehicle: a soap bucket beside it
+	-- (Level 14) a round's next vehicle, or a detail's cars next door: a soap bucket beside it
 	local step = Jobs[job.jobId].steps[job.step]
-	if site and step and step.vehicle and step.kind == "Mud" then
+	if
+		site
+		and step
+		and job.step <= #job.steps
+		and step.kind == "Mud"
+		and (step.vehicle or step.lot == "NextDoor")
+	then
 		setOutBucket(job, site, job.step)
 	end
 end
@@ -4899,7 +4930,7 @@ local function moveOn(player: Player, job: Job)
 	job.step = Steps.current(job.steps, job.counts)
 	job.stepStartedAt = os.clock()
 	stepBegun(player, job)
-	local nextStep = def.steps[job.step]
+	local nextStep = if job.step <= #job.steps then def.steps[job.step] else nil
 	if nextStep and nextStep.tool ~= def.steps[before].tool then
 		EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))
 	end
@@ -4957,7 +4988,7 @@ local function advance(player: Player, job: Job, tidied: { number })
 		if job.step > #job.steps and not job.workDoneAt then
 			job.workDoneAt = os.clock() -- (10.1) the work is done; any wait for the minimum time follows
 		end
-		local nextStep = def.steps[job.step]
+		local nextStep = if job.step <= #job.steps then def.steps[job.step] else nil
 		if nextStep and nextStep.tool ~= previous.tool then
 			EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))
 		end

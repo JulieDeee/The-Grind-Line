@@ -1257,7 +1257,12 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	for _, jobId in { "ExteriorDetail", "LotDetail", "ShowroomDetail", "ServiceDetail", "CollectionDetail", "FleetDetail", "ContractDetail" } do
 		local sizes = Jobs[jobId].carSizes
 		local five = sizes and sizes[#sizes]
-		eq(five and five.cars == 5 and five.pay == 315 and five.xp == 225 and five.estimatedSeconds == 150, true, `{jobId}: five cars, $315, 225 XP, 150 s`)
+		if jobId == "ServiceDetail" or jobId == "CollectionDetail" then
+			-- (Level 14, measured 2026-12-27) a fence between their two lots: the walk round is paid too
+			eq(five and five.cars == 5 and five.pay == 345 and five.xp == 245 and five.estimatedSeconds == 165, true, `{jobId}: five cars, $345, 245 XP, 165 s`)
+		else
+			eq(five and five.cars == 5 and five.pay == 315 and five.xp == 225 and five.estimatedSeconds == 150, true, `{jobId}: five cars, $315, 225 XP, 150 s`)
+		end
 		eq(Jobs[jobId].pay == sizes[1].pay and sizes[1].cars == 2 and sizes[1].level == 11, true, `{jobId}: its own pay is two cars'`)
 		eq(Jobs[jobId].unlockLevel, 11, `{jobId} from Level 11`)
 		eq(Jobs[jobId].skills.AutomotiveCare ~= nil, true, `{jobId}: Automotive Care`)
@@ -1389,7 +1394,9 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	for jobId, base in LIKE do
 		local job, from = Jobs[jobId], Jobs[base]
 		eq(job.like, base, `{jobId} works like {base}`)
-		eq(#job.steps, #from.steps, `{jobId}: {base}'s steps`)
+		-- ((Level 14) two details do the same steps again on the cars next door)
+		local rounds = if job.steps[#job.steps].lot == "NextDoor" then 2 else 1
+		eq(#job.steps, #from.steps * rounds, `{jobId}: {base}'s steps`)
 		for i, step in from.steps do
 			eq(job.steps[i].kind == step.kind and job.steps[i] ~= step, true, `{jobId} step {i}: its own copy`)
 		end
@@ -8408,7 +8415,7 @@ test("job card: a delivery always says what to do now, and what happened to the 
 	-- (Department 12) the tip's line comes with every box, so the card never jumps; and "Finishing up"
 	-- wins at the end: the clock has no line to write then
 	eq(hud:find("setStatus(line, JobCard.tip(", 1, true) ~= nil, true, "both lines at once")
-	local cleared = assert(hud:find("\t\tdeliveryLine = nil\n\t\tif fraction >= 1 and step >= #steps then\n\t\t\tsetStatus(\"Finishing up…\")", 1, true), "Finishing up")
+	local cleared = assert(hud:find("\t\tdeliveryLine = nil\n\t\tif fraction >= 1 and step >= stepCount then\n\t\t\tsetStatus(\"Finishing up…\")", 1, true), "Finishing up")
 	eq(cleared < (hud:find("deliveryLine = line", 1, true) :: number), true, "first")
 	eq(hud:find("if current.phase == \"Working\" and deliveryLine then", 1, true) ~= nil, true, "no line, no clock")
 	local src = fs.readFile("src/server/Services/JobService.luau")
@@ -20423,7 +20430,7 @@ test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Lev
 	eq(wider ~= nil and math.floor(120 * (1.8 / wider) ^ 2 * 0.3 + 0.5) <= 20, true, "about an SUV's spots after")
 	eq(Detailing.widerGap(2, 25, 1) ~= nil, true, "every place a spot (coverage 1): 25 is over")
 	local last = 0
-	for _, size in Detailing.sizes() do
+	for i, size in Detailing.sizes() do
 		local s = size.estimatedSeconds
 		eq(s >= 70 and s <= 300, true, `{size.cars} cars: {s} s, within the framework's 70 s to 5 minutes`)
 		eq(size.pay, math.floor(125 * s / 60 / 5 + 0.5) * 5, `{size.cars} cars: $125 a minute`)
@@ -20432,9 +20439,11 @@ test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Lev
 		eq(size.minSeconds < Detailing.measured(size.cars), true, `{size.cars} cars: a steady player never waits`)
 		last = size.pay
 		for _, jobId in { "ExteriorDetail", "LotDetail", "ShowroomDetail", "ServiceDetail", "CollectionDetail", "FleetDetail", "ContractDetail" } do
+			local own = Detailing.sizes(jobId)[i] -- (Level 14) by the job: two have a walk between their lots
+			eq(size.cars == 5 or (own.pay == size.pay and own.xp == size.xp), true, `{jobId}, {size.cars} cars: as every detail`)
 			local pay, xp, seconds = DogWalks.terms(Jobs[jobId], size.cars)
-			eq(pay == size.pay and xp == size.xp and seconds == s, true, `{jobId}, {size.cars} cars: its terms`)
-			eq(Skills.awardFor(Jobs[jobId], size.cars).AutomotiveCare, size.skills.AutomotiveCare, `{jobId}, {size.cars} cars: its skill XP`)
+			eq(pay == own.pay and xp == own.xp and seconds == own.estimatedSeconds, true, `{jobId}, {size.cars} cars: its terms`)
+			eq(Skills.awardFor(Jobs[jobId], size.cars).AutomotiveCare, own.skills.AutomotiveCare, `{jobId}, {size.cars} cars: its skill XP`)
 		end
 	end
 	-- every manager's lot, and the contract details on the companies that hired the Spa
@@ -20467,7 +20476,7 @@ test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Lev
 	eq(cs:find("and JobService.carsReady(player, siteId)", 1, true) ~= nil, true, "offered only with cars free")
 	local js = fs.readFile("src/server/Services/JobService.luau")
 	eq(js:find("elseif job.carModels and def.carSizes then #job.carModels", 1, true) ~= nil, true, "paid by its cars")
-	eq(js:find("layoutCarSpots(site, step, if one then { one } else job.carModels)", 1, true) ~= nil, true, "every car's spots")
+	eq(js:find("layoutCarSpots(site, step, if one then { one } else cars)", 1, true) ~= nil, true, "every car's spots")
 	-- (Gameplay's Studio check, slot 12u, 2026-12-21) the spots go on the paint, never on a bigger
 	-- vehicle's invisible CabCollider or BedCollider; and a detail takes cars no detail had lately
 	eq(js:find("p.Transparency >= 0.99 or p.Name:find(\"Collider$\")", 1, true) ~= nil, true, "only what can be seen")
@@ -21158,6 +21167,24 @@ test("Level 14's back fences, the vehicles' round and the cars next door", funct
 		eq(Detailing.nextDoorLine(jobId, 0, 0), nil, `{jobId}: before Level 14: the usual line`)
 	end
 	eq(lots, 5, "five details")
+	-- (measured 2026-12-27) Collision & Recovery's and Auto Service's back lots are fenced apart: those two
+	-- finish their own cars, soap to polish, then next door's; the other details do a pass over all five
+	for jobId, next in Detailing.NEXT_DOOR do
+		local steps = Jobs[jobId].steps
+		eq(next.walk ~= nil, jobId == "ServiceDetail" or jobId == "CollectionDetail", `{jobId}: a walk between its lots`)
+		eq(#steps, if next.walk then 6 else 3, `{jobId}: its steps`)
+		for i, step in steps do
+			local like = steps[(i - 1) % 3 + 1]
+			eq(step.lot, if not next.walk then nil elseif i <= 3 then "Own" else "NextDoor", `{jobId} step {i}: its lot`)
+			eq(step.kind == like.kind and step.tool == like.tool, true, `{jobId} step {i}: soap, rinse, polish`)
+			local same = if like.sameSpotsAs then (if i <= 3 then 1 else 4) else nil
+			eq(step.sameSpotsAs, same, `{jobId} step {i}: its own lot's marks`)
+			eq((step.label:find("Next door: ", 1, true) ~= nil), i > 3, `{jobId} step {i}: {step.label}`)
+		end
+	end
+	eq(js:find("if step.lot == \"NextDoor\" and not (cars and #cars > 0) then", 1, true) ~= nil, true, "all on its own lot: three steps")
+	local hud = fs.readFile("src/client/Controllers/HudController.luau")
+	eq(hud:find("local stepCount = (current and tonumber(current.steps)) or #steps", 1, true) ~= nil, true, "and the card counts three")
 	eq(Detailing.nextDoorLine("LotDetail", 3, 2), nil, "a lot with room for five never goes next door")
 	-- said in place of the job's own line
 	local npc = NPCs.Quinn

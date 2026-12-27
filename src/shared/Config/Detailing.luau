@@ -59,6 +59,10 @@ Detailing.CONTRACT_LOTS = {
 -- (Level 14: docs/gameplay/LEVEL_14_PLAN.md) Only two lots have five cars a player can walk round, and no
 -- parked cars are added. The other details take what they have, then finish on the lot next door, by the
 -- job's id. The call says so: {here} and {more} are how many ("three cars", "two more").
+-- `walk`: the seconds from one lot to the other where a fence keeps them apart (measured in Studio,
+-- 2026-12-27: Collision & Recovery's and Auto Service's back lots, 300 to 360 studs round by the road).
+-- Those two finish their own cars, soap to polish, before going next door (Config/Jobs `lot`): a pass
+-- over all five at a time would go round three times.
 Detailing.NEXT_DOOR = {
 	ShowroomDetail = {
 		lot = "Economy Motors",
@@ -67,10 +71,12 @@ Detailing.NEXT_DOOR = {
 	CollectionDetail = {
 		lot = "Westbridge Auto Service",
 		line = "I've got {here} here to wash, rinse and polish, and {more} next door at Westbridge Auto Service.",
+		walk = 22,
 	},
 	ServiceDetail = {
 		lot = "Motor Row Collision & Recovery",
 		line = "No rush. I've got {here} here to detail, and {more} next door at Collision & Recovery.",
+		walk = 22,
 	},
 	FleetDetail = {
 		lot = "Precision Auto Spa",
@@ -80,7 +86,7 @@ Detailing.NEXT_DOOR = {
 		lot = "Westbridge Commercial Motors",
 		line = "There's a wash, rinse and polish for {here} here at the Spa, and {more} next door at Commercial Motors.",
 	},
-} :: { [string]: { lot: string, line: string } }
+} :: { [string]: { lot: string, line: string, walk: number? } }
 
 local COUNT = { "one", "two", "three", "four", "five" }
 
@@ -151,8 +157,13 @@ export type CarSize = {
 	skills: { [string]: number },
 }
 
-function Detailing.measured(cars: number): number
-	return Detailing.CAR_SECONDS * cars + Detailing.NEXT_CAR_SECONDS * (cars - 1)
+function Detailing.measured(cars: number, jobId: string?): number
+	local seconds = Detailing.CAR_SECONDS * cars + Detailing.NEXT_CAR_SECONDS * (cars - 1)
+	local beside = if jobId and cars >= Detailing.MAX_CARS then Detailing.NEXT_DOOR[jobId] else nil
+	if beside and beside.walk then
+		seconds += beside.walk - Detailing.NEXT_CAR_SECONDS -- (Level 14) one of the five is a walk away
+	end
+	return seconds
 end
 
 function Detailing.newPlayer(cars: number): number
@@ -161,11 +172,11 @@ function Detailing.newPlayer(cars: number): number
 	)
 end
 
--- Every size's pay, XP, time and skills, from the framework.
-function Detailing.sizes(): { CarSize }
+-- Every size's pay, XP, time and skills, from the framework ((Level 14) by the job, for its walk).
+function Detailing.sizes(jobId: string?): { CarSize }
 	local out = {}
 	for _, size in Detailing.CARS do
-		local seconds = math.max(70, r15(Detailing.measured(size.cars)))
+		local seconds = math.max(70, r15(Detailing.measured(size.cars, jobId)))
 		table.insert(out, {
 			cars = size.cars,
 			level = size.level,

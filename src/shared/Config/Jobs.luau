@@ -194,6 +194,9 @@ export type Step = {
 	-- (Level 14) A "Car" step done on one vehicle of the job's round (Config/WorkSites `vehicles`), by its
 	-- place there. Nil: on every car the job has.
 	vehicle: number?,
+	-- (Level 14) A "Car" step on the detail's own lot's cars, or on those next door (Config/Detailing
+	-- NEXT_DOOR `walk`). A detail with all its cars on its own lot has no steps next door.
+	lot: ("Own" | "NextDoor")?,
 }
 
 export type PackSize = {
@@ -1818,11 +1821,23 @@ Jobs.ForecourtWash = commercial("PressureWashing", {
 -- framework's rate for their measured time.
 local function detailing(def: { [string]: any }): JobDef
 	local out = commercial("CarWash", def) :: any
-	local sizes = Detailing.sizes()
+	local sizes = Detailing.sizes(def.id)
 	local first = sizes[1]
 	out.carSizes = sizes
 	out.pay, out.xp, out.skills = first.pay, first.xp, first.skills
 	out.estimatedSeconds, out.minSeconds = first.estimatedSeconds, first.minSeconds
+	local beside = Detailing.NEXT_DOOR[def.id]
+	if beside and beside.walk then
+		-- (Level 14) a fence between the two lots: the own cars from soap to polish, then next door's
+		local own: { Step } = out.steps
+		for i, step in copySteps(own) do
+			own[i].lot = "Own"
+			step.lot = "NextDoor"
+			step.label = `Next door: {string.lower(string.sub(step.label, 1, 1))}{string.sub(step.label, 2)}`
+			step.sameSpotsAs = if step.sameSpotsAs then step.sameSpotsAs + 3 else nil
+			own[i + 3] = step
+		end
+	end
 	return out :: JobDef
 end
 -- Mr. Delgado's own: the Spa's customers' cars, in turn.
