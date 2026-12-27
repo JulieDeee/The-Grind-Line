@@ -2965,6 +2965,16 @@ function ShopApps.ownsItem(itemId: string): boolean
 	return item ~= nil and owns(item)
 end
 
+-- (Home buying, 2026-12-27) How many of a piece the player owns: a home of their own can have its own
+-- sofa, so furniture can be bought again (the record's `count`; without one, 1).
+function ShopApps.count(itemId: string): number
+	if not ShopApps.ownsItem(itemId) then
+		return 0
+	end
+	local count = inv.owned[itemId] and (inv.owned[itemId] :: any).count
+	return if type(count) == "number" and count > 1 then math.floor(count) else 1
+end
+
 -- The owned records as the server last sent them ({ [itemId]: { boughtAt, price } }), and whether
 -- they have arrived yet.
 function ShopApps.owned(): ({ [string]: { boughtAt: number?, price: number? } }, boolean)

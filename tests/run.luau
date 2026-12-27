@@ -13096,6 +13096,9 @@ test("home: a home this server doesn't know stays saved, and the player sees the
 		eq(`{data.Homes.Current}/{sent.current}`, `{studio}/{studio}`, "a save with no home gets the studio")
 	end
 end)
+
+-- (for the phone's tests of its home buying pages, at the end of this file)
+_G.homeBench = { server = homeServer, save = homeSave, open = withHomesOpen, closed = withHomesClosed }
 end
 
 test("messages: four kinds now, careers and business later, never job offers", function()
@@ -30219,6 +30222,9 @@ test("streets: Market Street's painted crossing at Linden Court, for Level 13's 
 	eq(math.max(WC.MARKET_KERB, WC.MARKET_BACK) < math.min(-1029, -1024), true, "the north band lies wholly north of the south band")
 	eq(body:find("Destroy", 1, true) == nil and body:find("setAside", 1, true) == nil, true, "nothing else removed")
 end)
+
+-- The phone's home buying pages (Department 12, 2026-12-27): tests of their own, on the bench above
+require("./homepages")({ test = test, eq = eq, bench = _G.homeBench })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

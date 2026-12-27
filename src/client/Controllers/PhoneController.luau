@@ -786,6 +786,7 @@ local setRotate: (on: boolean, upright: boolean) -> ()
 local setExpanded: (on: boolean) -> ()
 local layoutCall: (wide: boolean) -> ()
 local pageLook: () -> ()
+local drawOtherCall: () -> ()
 
 -- Raise or lower the phone. `auto`: raised by an incoming call rather than the player.
 local function setOpen(open: boolean, auto: boolean?)
@@ -821,6 +822,7 @@ local function setOpen(open: boolean, auto: boolean?)
 	end
 	ui.peekButton.Visible = not open and not state.touch
 	ui.keyHint.Visible = not open and not state.touch
+	HomeApp.phoneMoved() -- (home buying: its bars on the screen show while the phone is down)
 end
 
 local function goHome()
@@ -862,6 +864,70 @@ local function setBack(label: string)
 	-- (T&L's review) under 226 px tall the rail has no room for Shopping's icon, name and cash
 	ui.appIcon.Visible = named or (rail and not (inShop() and state.h < 226))
 	ui.appTitle.Visible = rail or named
+end
+
+-- (Home buying, 2026-12-27; only while homes are for sale) The Home app's pages name themselves in the
+-- header, with a small light pill beside the name (under it on the rail): the cash, or which home it is.
+type Header = { title: string, note: string?, money: boolean }
+local function homeHeader()
+	local h: Header? = if state.appId == "Home" then ui.header else nil
+	local pill = ui.headerPill
+	if not h then
+		if pill.Visible or ui.headerOn then
+			-- back to fit()'s name
+			pill.Visible, ui.headerOn = false, false
+			ui.appTitle.TextWrapped = false
+			ui.appTitle.TextYAlignment = Enum.TextYAlignment.Center
+			if state.layout.kind == "Expanded" then
+				ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, 24)
+				ui.appTitle.TextSize = 16
+			else
+				ui.appTitle.Size = UDim2.new(1, -96, 0, 34)
+				ui.appTitle.TextSize = 22
+			end
+		end
+		return
+	end
+	ui.headerOn = true
+	local rail = state.layout.kind == "Expanded"
+	ui.appTitle.Text = h.title
+	ui.appTitle.TextWrapped = true
+	pill.Text = h.note or ""
+	pill.BackgroundColor3 = if h.money then Color3.fromRGB(209, 250, 229) else Color3.fromRGB(226, 231, 237)
+	pill.TextColor3 = if h.money then Color3.fromRGB(6, 95, 70) else INK_MUTED
+	local function wide(says: string, size: number, font: Enum.Font): number
+		return TextService:GetTextSize(says, size, font, Vector2.new(1000, 100)).X
+	end
+	if rail then
+		-- the name in one line or two, then the pill, above "Smaller" at the rail's foot
+		local lines = if wide(h.title, 16, ui.appTitle.Font) > RAIL - 14 then 2 else 1
+		local y = if state.h - 90 < 78 + lines * 18 then 44 else 50 -- (closer up on the shortest phone)
+		ui.appTitle.TextSize = 16
+		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Top
+		ui.appTitle.Position = UDim2.fromOffset(10, y)
+		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, lines * 18)
+		pill.AnchorPoint = Vector2.zero
+		pill.Position = UDim2.fromOffset(6, y + lines * 18 + 6)
+		pill.Visible = h.note ~= nil and state.h - 90 >= y + lines * 18 + 6 + 22
+	else
+		local taken = if h.note then wide(h.note, pill.TextSize, pill.Font) + 18 + 8 else 0
+		local room = state.layout.w - (if state.layout.full then 0 else BEZEL * 2) - 82 - 14 - taken
+		local size = 22
+		while size > 15 and wide(h.title, size, ui.appTitle.Font) > room do
+			size -= 1
+		end
+		ui.appTitle.TextSize = size
+		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Center
+		ui.appTitle.Size = UDim2.fromOffset(room, 34)
+		pill.AnchorPoint = Vector2.new(1, 0)
+		pill.Position = UDim2.new(1, -14, 0, 48)
+		pill.Visible = h.note ~= nil
+	end
+end
+
+local function setHeader(title: string, note: string?, money: boolean?)
+	ui.header = { title = title, note = note, money = money == true }
+	homeHeader()
 end
 
 -- The app view's colours and header for the open app's page. Nothing here changes a light page.
@@ -911,6 +977,7 @@ pageLook = function()
 		ui.appIcon.Position = UDim2.fromOffset(54, 11)
 		ui.appTitle.Position = UDim2.fromOffset(10, 52)
 	end
+	homeHeader()
 	ui.paintControls(dark)
 end
 
@@ -994,6 +1061,7 @@ function openApp(id: string)
 		PhoneController.SetBadge(id, badges[id] or 0) -- (redraws the home screen)
 	end
 	ui.appTitle.Text = app.name
+	ui.header = nil
 	headerIcon(app)
 	pageLook()
 	renderApp()
@@ -1965,6 +2033,21 @@ local function build()
 		TextSize = 13,
 		Parent = ui.cashPill,
 	})
+	ui.headerPill = text({ -- (home buying: homeHeader)
+		Name = "HeaderPill",
+		Size = UDim2.fromOffset(0, 22),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 0,
+		TextSize = 13,
+		Visible = false,
+		Parent = appView,
+	})
+	corner(11).Parent = ui.headerPill
+	make("UIPadding", {
+		PaddingLeft = UDim.new(0, 9),
+		PaddingRight = UDim.new(0, 9),
+		Parent = ui.headerPill,
+	})
 	ui.appBody = make("ScrollingFrame", {
 		Name = "Body",
 		Position = UDim2.fromOffset(0, 86),
@@ -2498,6 +2581,7 @@ local function fit()
 	end
 	pageLook()
 	layoutCall(expanded)
+	drawOtherCall()
 
 	-- Where the phone sits, and its scale.
 	ui.holder.AnchorPoint = if state.touch then Vector2.new(0.5, 0) else Vector2.new(1, 0)
@@ -2580,6 +2664,98 @@ setRotate = function(on: boolean, upright: boolean)
 end
 
 ----------------------------------------------------------------------------------------------------
+-- (Home buying, 2026-12-27) Mr. Lockwood's call: over the phone's screen, under the customers' call
+-- screen. HomesApp draws it and answers it; this is the phone around it. Only while homes are for sale.
+----------------------------------------------------------------------------------------------------
+
+type CallPage = (screen: any, size: { width: number, height: number }) -> (any, (number) -> ())
+
+-- Draws the call that's on the screen, again when the phone turns.
+drawOtherCall = function()
+	local call = ui.otherCall
+	if not call then
+		return
+	end
+	if call.page then
+		call.page:Destroy()
+	end
+	local L = state.layout
+	local bezel = if L.full then 0 else BEZEL * 2
+	call.page, call.tick = call.draw(ui.otherView, { width = L.w - bezel, height = L.h - bezel })
+end
+
+-- Shows the call. Returns what takes it off (`keepUp`: the phone stays up), or nil if the phone is busy: a
+-- customer is on the line, or the player is driving (the strip over the road is for job calls).
+local function overCall(draw: CallPage, mine: boolean): ((keepUp: boolean?) -> ())?
+	if calls.ringing or ring.id or ui.otherCall or driving() then
+		return nil
+	end
+	if not ui.otherView then
+		ui.otherView = make("Frame", {
+			Name = "OtherCall",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = C.White,
+			Active = true, -- (a tap beside a button doesn't press what's behind)
+			ZIndex = 3,
+			Visible = false,
+			Parent = ui.screen,
+		}, {
+			make("UIGradient", {
+				Rotation = 90,
+				Color = ColorSequence.new(C.Navy, Color3.fromRGB(24, 44, 78)),
+			}),
+		})
+		statusBar(ui.otherView, C.White)
+		refreshRingMode()
+	end
+	local call: any = { draw = draw }
+	ui.otherCall = call
+	ui.otherView.Visible = true
+	holdToasts(true)
+	fit() -- (draws it, and sizes its status bar)
+	if not state.open then
+		setOpen(true, true)
+	end
+	if not mine and not vibrate and ui.ringtone.SoundId ~= "" then
+		ui.ringtone.TimePosition = 0
+		ui.ringtone:Play()
+	end
+	task.spawn(function()
+		local start = os.clock()
+		while ui.otherCall == call do
+			local t = os.clock() - start
+			call.tick(t)
+			if not ring.id then
+				local buzz = not mine and (if vibrate then t % 1.4 < 0.6 else t % 2 < 0.35)
+				local strength = if vibrate then 4 else 3
+				ui.body.Position = if buzz
+					then UDim2.fromOffset(math.sin(t * 70) * strength, 0)
+					else UDim2.new()
+			end
+			task.wait()
+		end
+		if not ring.id then
+			ui.body.Position = UDim2.new()
+		end
+	end)
+	return function(keepUp: boolean?)
+		if ui.otherCall ~= call then
+			return
+		end
+		ui.otherCall = nil
+		ui.otherView.Visible = false
+		call.page:Destroy()
+		if not ring.id then
+			ui.ringtone:Stop()
+			holdToasts(false)
+			if not keepUp then
+				lowerAfterCall()
+			end
+		end
+	end
+end
+
+----------------------------------------------------------------------------------------------------
 -- Public API
 ----------------------------------------------------------------------------------------------------
 
@@ -2616,6 +2792,13 @@ function PhoneController.OpenWardrobe()
 	PhoneController.Open("Inventory")
 end
 
+-- (Home buying) Opens the Home app at one of its home buying pages, for the talks at Lakewalk Realty's
+-- desks: "find", "home", "designer", "looks", "mine" or "rooms", with a home's id where the page is about
+-- one. Nothing happens while homes aren't for sale.
+function PhoneController.OpenHome(page: string, homeId: string?)
+	HomeApp.open(page, homeId)
+end
+
 -- (Milestone 8) A notice on the phone's toast (SocialController's invitation notes).
 function PhoneController.Toast(message: string)
 	showToast(message)
@@ -2623,7 +2806,7 @@ end
 
 -- Is a call ringing right now? (The level-up card waits for it.)
 function PhoneController.IsRinging(): boolean
-	return calls.ringing ~= nil
+	return calls.ringing ~= nil or ui.otherCall ~= nil
 end
 
 function PhoneController.Close()
@@ -2887,9 +3070,27 @@ function PhoneController.Start()
 		scrollTop = function()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
+		-- (Home buying) the open app's width in design px and its view (for the bar at a page's foot and
+		-- "Are you sure?"), the header, the phone itself, and Mr. Lockwood's call
+		width = appWidth,
+		appView = ui.appView,
+		header = setHeader,
+		openPhone = function(appId: string)
+			setOpen(true)
+			openApp(appId)
+		end,
+		isOpen = function(): boolean
+			return state.open
+		end,
+		touch = function(): boolean
+			return state.touch
+		end,
+		overCall = overCall,
 	})
 	for appId in HomeApp.screens do
-		shell:add(Shell.legacy(appId, HomeApp, { resetOnShow = true }))
+		local app = Shell.legacy(appId, HomeApp, { resetOnShow = true })
+		app.hide = HomeApp.hide -- (the bar at a page's foot goes with the app)
+		shell:add(app)
 	end
 	-- The Messages app (Milestone 7.4).
 	MessagesApp.init({
