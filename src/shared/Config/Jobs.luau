@@ -4219,10 +4219,10 @@ Jobs.LakeDogWalk = dogWalk("LakeDogWalk", {
 	order = 173,
 	unlockLevel = 11,
 	dogs = 2,
-	pay = 345,
-	xp = 245,
-	animalCare = 140,
-	seconds = 165,
+	pay = 375,
+	xp = 265,
+	animalCare = 150,
+	seconds = 180,
 	minSeconds = 70,
 })
 Jobs.NeighborhoodDogWalk = dogWalk("NeighborhoodDogWalk", {
