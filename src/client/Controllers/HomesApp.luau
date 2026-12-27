@@ -1296,7 +1296,9 @@ BUILD.looks = function(page)
 		},
 		{
 			-- (a home that has a look, or a room of its own, keeps that)
-			text = if hasLook(own.record) or hasChanges(own.record) then "Keep it as it is" else "Keep it plain",
+			text = if hasLook(own.record) or hasChanges(own.record)
+				then "Keep it as it is"
+				else "Keep it plain",
 			kind = "Other",
 			onTap = function()
 				if canPaint(homeId) then
@@ -1785,7 +1787,7 @@ end
 
 local ringing: { close: (keepUp: boolean?) -> (), mine: boolean }? = nil
 -- the server's call for as long as it rings, also while the phone can't show it
-local offered: { group: string, from: number }? = nil
+local offered: { group: string, from: number, heard: boolean }? = nil
 
 local function hangUp(keepUp: boolean?)
 	local call = ringing
@@ -1808,8 +1810,7 @@ end
 
 -- Shows his call over the phone's screen, about a kind of home and what they start at. `mine`: the
 -- player rang him. Returns false if the phone is busy (a customer is on the line, or the player is
--- driving or riding): he's shown if they stop in time, else it's a missed call, and Find a Home keeps
--- his number.
+-- driving or riding): he's shown if they stop in time, else it doesn't count and he tries another time.
 callHim = function(group: string, from: number, mine: boolean?): boolean
 	local kind = Realty.kind(group)
 	if ringing or not kind or not HomesApp.on() then
@@ -1833,26 +1834,30 @@ callHim = function(group: string, from: number, mine: boolean?): boolean
 			toDesk()
 		end
 	end
-	local close = ctx.overCall(function(screen: any, size: any)
-		return HomesView.call(kit, screen, size, {
-			title = if mine then "ON THE LINE" else "INCOMING CALL",
-			agent = person(Realty.AGENT),
-			place = `{Realty.COMPANY}, {Realty.STREET}`,
-			line = kind.call,
-			from = `{kind.plural} from {Format.cash(from)}`,
-			have = `You have {Format.cash(cash())}`,
-			yes = "Visit him",
-		}, {
-			notNow = function()
-				answer("NotNow")
-			end,
-			visit = function()
-				answer("Visit")
-			end,
-		})
-	end, mine == true, function()
-		ringing = nil -- (the phone needed the screen)
-	end)
+	local close = ctx.overCall(
+		function(screen: any, size: any)
+			return HomesView.call(kit, screen, size, {
+				title = if mine then "ON THE LINE" else "INCOMING CALL",
+				agent = person(Realty.AGENT),
+				place = `{Realty.COMPANY}, {Realty.STREET}`,
+				line = kind.call,
+				from = `{kind.plural} from {Format.cash(from)}`,
+				have = `You have {Format.cash(cash())}`,
+				yes = "Visit him",
+			}, {
+				notNow = function()
+					answer("NotNow")
+				end,
+				visit = function()
+					answer("Visit")
+				end,
+			})
+		end,
+		mine == true,
+		function()
+			ringing = nil -- (the phone needed the screen)
+		end
+	)
 	if not close then
 		return false
 	end
@@ -1860,13 +1865,26 @@ callHim = function(group: string, from: number, mine: boolean?): boolean
 	return true
 end
 
+-- The server's call on the phone, if the phone can show it now: at once, and again when the player gets off
+-- the bike or out of the vehicle while he's still ringing. The server counts a call only once it hears that
+-- it's on the screen, so that's said once.
+local function showOffered()
+	local call = offered
+	if call and not ringing and callHim(call.group, call.from) and not call.heard then
+		call.heard = true
+		task.spawn(pcall, function()
+			Net.func("HomeDeal"):InvokeServer("Answer", { group = call.group, answer = "Heard" })
+		end)
+	end
+end
+
 -- The server rings (HomeCall: { group, from, seconds }), and takes the call off again when it's over,
 -- answered or missed (nil).
 local function heardCall(raw: unknown)
 	local call: any = if type(raw) == "table" then raw else {}
 	if type(call.group) == "string" and type(call.from) == "number" then
-		offered = { group = call.group, from = call.from }
-		callHim(call.group, call.from)
+		offered = { group = call.group, from = call.from, heard = false }
+		showOffered()
 	else
 		local missed = offered ~= nil
 		offered = nil
@@ -1877,14 +1895,6 @@ local function heardCall(raw: unknown)
 		if missed then
 			askMarket() -- (his number waits on Find a Home now)
 		end
-	end
-end
-
--- Off the bike or out of the vehicle while he's still ringing.
-local function ringAgain()
-	local call = offered
-	if call and not ringing then
-		callHim(call.group, call.from)
 	end
 end
 
@@ -2055,7 +2065,7 @@ end
 
 -- There from the start, for the studio and every home of the player's: the way there, whether they're
 -- in it, and a piece shown in its place. (Paint needs the rooms drawn: Interior Design's Studio turn
--- calls HomesApp.setWorld({ paint = HomeController.tryInterior }).)
+-- calls HomesApp.setWorld({ paint = InteriorController.tryInterior }).)
 local function homeWorld(): World
 	return {
 		at = HomeController.homePosition,
@@ -2107,7 +2117,7 @@ function HomesApp.init(context: { [string]: any })
 	end)
 	Net.event("HomeCall").OnClientEvent:Connect(heardCall)
 	for _, name in { "DrivingRole", "Riding" } do
-		player:GetAttributeChangedSignal(name):Connect(ringAgain)
+		player:GetAttributeChangedSignal(name):Connect(showOffered)
 	end
 end
 

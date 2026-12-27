@@ -12,6 +12,7 @@ local Realty = require("../src/shared/Config/Realty")
 local homesPhone = require("./homephone")
 
 local A2, A3, A4, STUDIO = "LindenApartmentsA2", "LindenApartmentsA3", "LindenApartmentsA4", "Studio1A"
+local HEARD = "HomeDeal Answer {answer=Heard group=Condo}"
 local WORLD = { paint = true, visit = true, leave = true, desk = true }
 
 -- The page's shapes: its cards' width, what it shows at once, and the bigger phone's rail.
@@ -700,13 +701,17 @@ return function(T: { test: any, eq: any, bench: any })
 			over.fire("HomeCall", { group = "Condo", from = 20000, seconds = 20 })
 			over.fire("HomeCall", nil)
 			eq(over.call, nil, "it stops by itself")
-			eq(#over.sent, 0, "and nothing is answered for them")
+			eq(
+				table.concat(over.sent, "; "),
+				HEARD,
+				"the server knows it rang, and nothing is answered for them"
+			)
 
 			local busy = phone(24300)
 			busy.busy = true -- a customer is on the line, or they're driving
 			busy.fire("HomeCall", { group = "Condo", from = 20000, seconds = 20 })
 			eq(busy.call, nil, "")
-			eq(#busy.sent, 0, "a missed call, not a refused one")
+			eq(#busy.sent, 0, "never heard, so it doesn't count")
 
 			local odd = phone(24300)
 			for _, raw in { 5, "Condo", {}, { group = "Castle", from = 1 }, { group = "Condo" } } :: { any } do
@@ -716,37 +721,44 @@ return function(T: { test: any, eq: any, bench: any })
 		end, true)
 	end)
 
-	test("home pages: his call waits for the drive to end, and a late one is a missed call", function()
-		bench.open(function()
-			local ring = { group = "Condo", from = 20000, seconds = 20 }
-			local p = phone(24300)
-			p.fire("HomeCall", ring)
-			p.drive(true)
-			eq(p.call, nil, "he goes off the screen")
-			eq(#p.sent, 0, "and nothing is answered for them")
-			p.drive(false)
-			says(p, "Condos from $20,000", "back, as he's still ringing")
-			p.tap("Button", p.need("NotNow"))
-			p.drive(true)
-			p.drive(false)
-			eq(p.call, nil, "answered: he doesn't ring again")
-			eq(#p.sent, 1, "")
+	test(
+		"home pages: his call waits for the drive to end, and counts only once it's on the screen",
+		function()
+			bench.open(function()
+				local ring = { group = "Condo", from = 20000, seconds = 20 }
+				local p = phone(24300)
+				p.fire("HomeCall", ring)
+				p.drive(true)
+				eq(p.call, nil, "he goes off the screen")
+				eq(table.concat(p.sent, "; "), HEARD, "and nothing is answered for them")
+				p.drive(false)
+				says(p, "Condos from $20,000", "back, as he's still ringing")
+				eq(#p.sent, 1, "heard once")
+				p.tap("Button", p.need("NotNow"))
+				p.drive(true)
+				p.drive(false)
+				eq(p.call, nil, "answered: he doesn't ring again")
+				eq(#p.sent, 2, "")
 
-			local start = phone(24300)
-			start.drive(true)
-			start.fire("HomeCall", ring)
-			eq(start.call, nil, "not at the wheel")
-			start.drive(false)
-			says(start, "INCOMING CALL", "but once they've parked")
+				local start = phone(24300)
+				start.drive(true)
+				start.fire("HomeCall", ring)
+				eq(start.call, nil, "not at the wheel")
+				eq(#start.sent, 0, "")
+				start.drive(false)
+				says(start, "INCOMING CALL", "but once they've parked")
+				eq(start.lastSent(), HEARD, "and only now it counts")
 
-			local late = phone(24300)
-			late.drive(true)
-			late.fire("HomeCall", ring)
-			late.fire("HomeCall", nil)
-			late.drive(false)
-			eq(late.call, nil, "he has rung off")
-		end, true)
-	end)
+				local late = phone(24300)
+				late.drive(true)
+				late.fire("HomeCall", ring)
+				late.fire("HomeCall", nil)
+				late.drive(false)
+				eq(late.call, nil, "he has rung off")
+				eq(#late.sent, 0, "a call they never heard")
+			end, true)
+		end
+	)
 
 	-- The phone's own side of it, from PhoneController's words: who has the screen, and who lowers the phone.
 	test("home pages: his call gives way to a customer, a vehicle and a bike", function()
@@ -758,14 +770,17 @@ return function(T: { test: any, eq: any, bench: any })
 			assert(b, `no end of "{from}"`)
 			return source:sub(a, b)
 		end
-		local shown = "\tring.autoOpened = not state.open\n\tif not state.open and not driving() then\n\t\tsetOpen(true, true)"
+		local shown =
+			"\tring.autoOpened = not state.open\n\tif not state.open and not driving() then\n\t\tsetOpen(true, true)"
 		eq(source:find(shown, 1, true) ~= nil, true, "a customer's call raises the phone as below")
 		local code = table.concat({
 			"local drawOtherCall = function() end",
 			part("local function lowerAfterCall()", "\nend\n"),
 			part("local function putOtherCallAway(", "\nend\n"),
 			part("local function driving(): boolean", "\nend\n"),
-			"local function showCall(call)\n\tring.id = call.id\n" .. shown .. "\n\tend\n\tplaying = true\nend",
+			"local function showCall(call)\n\tring.id = call.id\n"
+				.. shown
+				.. "\n\tend\n\tplaying = true\nend",
 			part("local function hideCall()", "\nend\n"),
 			part("local function setCalls(", "\nend\n"),
 			part("type CallPage =", "\n"),
@@ -788,7 +803,8 @@ return function(T: { test: any, eq: any, bench: any })
 			function sound.Stop()
 				p.sound = false
 			end
-			local ui: any = { otherView = view(), callView = view(), driveCall = view(), ringtone = sound, body = {} }
+			local ui: any =
+				{ otherView = view(), callView = view(), driveCall = view(), ringtone = sound, body = {} }
 			local env: any = {
 				state = state,
 				ring = ring,

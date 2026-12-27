@@ -50,9 +50,13 @@ button), `ActionBar.open` (a light bar; Shopping's is as it was).
 
 **Vehicle Gameplay (T&L), `PhoneController`, for review.** The driving call strip isn't touched. New:
 - `homeHeader` and `setHeader`: the Home app names its page and shows a small pill (the cash, or which home). Every other app's header is as it was.
-- `overCall` and `drawOtherCall`: his call over the phone's screen, under a customer's. It refuses while a customer's call rings or the player is driving; then it's a missed
-  call. `IsRinging` is true while it shows.
-- `PhoneController.OpenHome(page, homeId?)`: for the talks at the desks. Pages: `"find"`, `"home"`, `"designer"`, `"looks"`, `"mine"`, `"rooms"`.
+- `overCall` and `drawOtherCall`: his call over the phone's screen, under a customer's. It refuses while a customer's call rings, or the player is driving or on a bike.
+  `IsRinging` is true while it shows.
+- `putOtherCallAway` (T&L's review): his call goes when the player becomes the driver (vehicle or forklift), gets on a bike, or a customer rings. The phone goes down if his
+  call raised it. For a customer's call it stays up and counts as raised by a call, so the strip works as always, and his ringing stops. If he's still ringing once the player
+  is out of the vehicle or off the bike, he's shown again. A call the player made themselves goes only for driving and customers.
+- `PhoneController.OpenHome(page, homeId?)`: for the talks at the desks. Pages: `"find"`, `"home"`, `"designer"`, `"looks"`, `"mine"`, `"rooms"`. Nothing at the wheel.
+- The phone sends `HomeDeal("Answer", { group, answer = "Heard" })` once, when his call is first on the screen (Gameplay's section 6).
 - Seven more things in what `HomeApp.init` gets, and `HomeApp.phoneMoved()` when the phone goes up or down.
 
 **Whoever builds the visits and the rooms: `HomesApp.setWorld({ ... })`.** Each part is optional, and its button isn't there until it's given:
@@ -62,19 +66,20 @@ button), `ActionBar.open` (a light bar; Shopping's is as it was).
 | `visit(homeId): boolean` | goes to look round a home for sale | Gameplay | no **Visit**, and **Buy** is the main button |
 | `leave()` | back from that | Gameplay | the bar just closes |
 | `desk(): Vector3?` | where Mr. Lockwood sits | Gameplay | a line says where he is; no **Call Mr. Lockwood** |
-| `paint(homeId, record?)` | shows paint and floors on the home's own walls; `nil` ends it | Interior Design (`HomeController.tryInterior`) | colors and looks show as pictures on the phone |
+| `paint(homeId, record?)` | shows paint and floors on the home's own walls; `nil` ends it | Interior Design (`InteriorController.tryInterior`) | colors and looks show as pictures on the phone |
 
 `at`, `inside` and `piece` are linked to `HomeController` already.
 
 **Residential.** The plan's numbers, rooms and places are read from `Config/HomePlans`. A decoration place still marked `proposed` doesn't show; a home with none says "Condo A2 has
-no places for decorations yet." The file is read from `tools/westbridge-build` by `tests/homephone.luau`: change that one line when it moves.
+no places for decorations yet."
 
 ## 4. Tested
 
 - `tests/homepages.luau`, on the real `HomeService`, `HomeBuyingService`, `HomeSave` and `InventoryService`: every page's words and requests, not enough money, a price that
   changed, a lost answer, a second tap, both ways to buy a second home, walking out, furniture moved and bought twice, his call in every case, Back, and a phone that turns.
 - Every page, the bars and the call drawn from the code on seven phone sizes and five screens, measured (no text cut off) and compared with the approved pictures.
-- **Not tested: in Studio, or on a real phone.** `PhoneController`'s own part has only been compiled and type-checked.
+- `PhoneController`'s own part, run from its source with stand-ins: his call at the wheel, on a bike, and with a customer's call coming in.
+- **Not tested: in Studio, or on a real phone.**
 
 ## 5. Studio, when its turn comes
 

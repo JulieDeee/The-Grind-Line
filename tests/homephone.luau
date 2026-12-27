@@ -17,8 +17,7 @@ local Levels = require("../src/shared/Config/Levels")
 local Lifestyle = require("../src/shared/Config/Lifestyle")
 local RealKit = require("../src/client/Phone/Kit")
 local Inventory = require("../src/server/Data/Inventory")
--- Residential's rooms and places (moves to src/shared/Config/HomePlans in a Studio turn: change this then)
-local HomePlans = require("../tools/westbridge-build/HomePlans")
+local HomePlans = require("../src/shared/Config/HomePlans") -- Residential's rooms and places
 
 local E = roblox.Enum
 
