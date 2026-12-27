@@ -31,7 +31,8 @@ Section 8 lists them.
 
 **Approved 2026-12-26:** office B now houses Fernway Property Care. Section 9 lists small touches
 that make it that company's office. Julie approved them ("Yes, add them"), and World builds them.
-Two pieces still wait for Julie's look: the property map's picture and the hard hat.
+The property map's picture is Julie's own, uploaded 2026-12-27; its pins and name cards are placed in
+section 9. The hard hat still waits for Julie's look at a sample.
 
 ## 1. The walking room, checked
 
@@ -314,8 +315,9 @@ of Lakewalk Realty's.
 **Approved:** Julie said "Yes, add them" (2026-12-26, relayed by Executive Development). World builds
 them from this section. Two points are settled:
 
-- **The property map** is World's own picture, taken straight down over the real properties, not an
-  OpenArt picture. Julie sees it before it's uploaded.
+- **The property map** was to be World's own picture from above (2026-12-26). In the end it's
+  **Julie's own picture**, `assets/wall prints/FernwayPropertyMap.png`, uploaded 2026-12-27 ("Yes,
+  upload all three"). Its pins and name cards are placed below.
 - **The hard hat** waits until Julie has looked at one sample.
 
 **What stays:**
@@ -357,23 +359,37 @@ The four upstairs offices keep what they have. Their framed pictures are already
 
 ### What has to be made
 
-- **The map picture** is World's own (settled 2026-12-26). In a Studio turn, World takes one
-  picture straight down over the real Willow Crescent, apartments and townhomes, so the map is the
-  town itself. **Julie sees it before it's uploaded.** For it to fit the board:
-  - **Shape:** 2:1, wider than tall, for example 2048 × 1024 or 1536 × 768.
-  - **What's in it:** all three properties, with a little room round them. North at the top.
-  - **What's not in it:** players, the game's screen buttons, lettering or anything on top of the
-    town. A flat view with no perspective is best (an orthographic camera, if the capture allows).
+- **The map picture is done:** Julie's own drawing, `assets/wall prints/FernwayPropertyMap.png`,
+  1536 × 768 (2:1), uploaded as `rbxassetid://128610120510198` (2026-12-27). Willow Crescent is
+  on the left, the apartments in the middle and the townhomes on the right, on cream paper.
   - **The board:** the oak frame is 7 × 3.8 (u 23.4–30.4, 3.6 to 7.4 high), with a cork border
-    inside it. The map sits in the middle at 6.2 × 3.1, which is the 2:1 shape.
-  - **After the capture:** Interior Design fits the pins and name cards from the picture. It gives
-    World each card's place on the board, so each property's card sits beside it, clear of the
-    other two.
-  - **The picture's name:** World's choice. `FernwayPropertyMap.png`, beside the other office
-    pictures, would match.
+    inside it. The map sits in the middle at 6.2 × 3.1: the whole picture, uncropped, since it is
+    already 2:1.
+  - **The pins:** one red pin on each property, on open ground (a road, a path), not on a roof.
+  - **The name cards:** in the cream strip under the drawings, one under each property. That strip
+    runs under all three: the drawings stop 79 px (about a tenth of the height) above the bottom
+    edge. The cards need no pins of their own; the three on the properties are the map's pins.
 
-  The name cards are separate pieces with real lettering, so the names always read cleanly, at any
-  size.
+  The places, as fractions of the picture: x from its left edge, y from its top, seen from the
+  front. In studs, from the map's middle: right and up are positive.
+
+  | | Pin's middle | Card's middle | |
+  |---|---|---|---|
+  | **WILLOW CRESCENT** | (0.2181, 0.4948): −1.75 right, +0.02 up. On the road at the bend's middle. | (0.2266, 0.9479): −1.70 right, −1.39 up | under the crescent's middle |
+  | **APARTMENTS** | (0.5013, 0.4844): +0.01 right, +0.05 up. On the courtyard's path, between the four blocks. | (0.5156, 0.9479): +0.10 right, −1.39 up | under the apartments' middle |
+  | **TOWNHOMES** | (0.7799, 0.4948): +1.74 right, +0.02 up. Where the cream walkways cross, between the two rows. | (0.7799, 0.9479): +1.74 right, −1.39 up | under the townhomes' middle |
+
+  - **Each pin:** a red ball head, 0.14 across (0.0226 of the picture's width), standing 0.06 off
+    the map. Red 192, 57, 43, smooth plastic, no collision.
+  - **Each card:** 1.3 × 0.24 (0.2097 × 0.0774 of the picture), 0.02 thick, lying on the map 0.01
+    off it. White 252, 252, 250. The name is in capitals, centred, 0.12 tall (half the card), in a
+    clean semibold type in dark ink, 40, 44, 38. Each card ends 0.04 above the map's bottom edge
+    and 0.04 below the drawings, and the three are 0.49 and 0.34 apart. "WILLOW CRESCENT", the
+    longest name, fills about nine tenths of its card.
+  - **Checked:** the cards and pins were drawn on a copy of Julie's picture, full size and at about
+    the size a player sees from the corridor. Every name reads, and no card touches a drawing. The
+    copy is `captures/fernway-2026-12-27/map-with-cards.png` (not committed). Julie's original is
+    unchanged.
 
 - **The hard hat**, the only new piece. It's made with Studio's AI generator, as the copier was:
   - at most 800 triangles, a 512 texture;
@@ -408,8 +424,6 @@ The four upstairs offices keep what they have. Their framed pictures are already
   128304327444681, picture 78172090424863, 1.7 × 1.6 × 1.7.
 - The key cabinet has no job station. The dealerships' cabinets have one, for their key jobs. If
   Gameplay wants the property manager's jobs to use it, Gameplay adds one.
-- The map board can be built before its picture exists. Until then its middle is plain cork, with
-  no pins or cards.
-- The map's pins and name cards are placed once Julie has seen the picture. Interior Design gives
-  their places.
+- The map board takes Julie's picture, `rbxassetid://128610120510198`, whole, at 6.2 × 3.1. Its
+  three pins and three name cards go where the table under "What has to be made" puts them.
 - The hard hats go in only after Julie's look at the sample.
