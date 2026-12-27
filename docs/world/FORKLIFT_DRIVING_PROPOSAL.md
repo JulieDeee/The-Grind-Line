@@ -1,8 +1,9 @@
-# Forklift driving: the proposal (Transportation & Logistics, 2026-12-25)
+# Forklift driving: the plan (Transportation & Logistics, 2026-12-25, updated 2026-12-26)
 
-**Status: a proposal for Julie. Nothing is built, and nothing in Studio has changed.** It covers how the
-forklift drives and lifts, and where. Gameplay writes the course, the credential, the jobs and the
-saving in docs/gameplay/LEVEL_14_PLAN.md.
+**Status: approved by Julie on 2026-12-26 (section 7 has her words). Nothing is built yet: building starts once all
+33 Westbridge homes are finished and Executive Development gives the word.** New since then: driving outdoors,
+section 9. This covers how the forklift drives and lifts, and where. Gameplay writes the course, the credential, the jobs
+and the saving in docs/gameplay/LEVEL_14_PLAN.md.
 
 **Already approved:** training at Level 14, and the first real jobs at Level 14 too, "right away", for players who
 pass; the course at the Academy (controls, then pallets, then
@@ -20,6 +21,7 @@ pallet alignment, phone-friendly lift controls and clear markers.
 - **Three small jobs open with it at Level 14:** two at Westbridge Produce and one at Junction Freight & Parcel. They
   move pallets between the marked floor places and the racks. Loading trucks waits for Level 15.
 - **The forklift should look better up close** than the one parked in the warehouses. Pictures first.
+- **Outdoors comes with Level 15,** first in Sawyer Lumber's yard, which was laid out for a forklift (section 9).
 
 ## 1. How it drives and lifts
 
@@ -76,8 +78,9 @@ The pickup and the bikes don't change.
 - **Getting out with the forks up:** the forks come down by themselves. A carried pallet goes back to
   where it was picked up. Getting back in carries on from there.
 - **Leaving the game or walking off:** the forklift and its pallets are cleared away. Nobody else is affected.
-- **Where it can go:** only the marked work floor. It stops at the ramp, at the doors and at the dock edge,
-  so it can't go outside or fall off the dock.
+- **Where it can go:** only the job's or the course's marked work area. In the course and Level 14's three jobs that's
+  the warehouse floor: it stops at the ramp, at the doors and at the dock edge, so it can't fall off the dock. Outdoor
+  jobs have a marked area of their own (section 9).
 
 ## 3. Tipping, stuck and dropped loads
 
@@ -138,7 +141,7 @@ places and room to turn. Neither needs building work.
 - **Everything in them is taught in the course's second stage:** pick up, carry, set down on the floor and on the first shelf.
 - **Time:** I'd expect about 2 to 4 minutes each. That's an estimate until they're driven. Gameplay sets the times, pay,
   names and customers.
-- **No trucks.** The dock doors stay as they are, and nothing goes outside.
+- **No trucks.** The dock doors stay as they are, and these three jobs stay indoors.
 
 **The routes, checked today on the plans, carrying a load:**
 
@@ -165,7 +168,7 @@ places and room to turn. Neither needs building work.
 | Harvest Foods, main racks | From Level 15. 12.9 aisles, 0.44 of room: for players who have had practice |
 | Brightwater Linen | From Level 15. The same as Harvest Foods |
 | Lakeside Event Rentals | Later. A 12.9 aisle, but its shelves hold odd-shaped event gear, not pallets |
-| Sawyer Lumber | Later. 9 of 12 places work, and its turns cross a walkway |
+| Sawyer Lumber, inside | Later. 9 of 12 places work, and its turns cross a walkway. Its yard comes first (section 9) |
 | Harvest Foods' cold store | No. The aisles are too narrow: a pallet jack job |
 | Star Laundry | No. It has no racks, and its docks are for the pallet jack |
 
@@ -181,22 +184,26 @@ places and room to turn. Neither needs building work.
 If anything has to wait, Junction's job is the one to leave out: it's a second building to set up.
 
 **Level 15 and later:**
+- **Outdoors:** Sawyer Lumber's yard first (section 9).
 - **Bigger jobs:** loading and unloading trucks at the real warehouses (their trailers need the same doors and insides
   as the Academy's), the top shelf, and more pallets a job.
-- **More places:** Harvest Foods and Brightwater, then Sawyer's timber.
+- **More places:** Harvest Foods and Brightwater, then the inside of Sawyer Lumber.
 - **The pallet jack,** with the cold store, Star Laundry and box trucks.
 
-## 7. For Julie
+## 7. Julie's answers (2026-12-26)
 
-1. **This plan:** may the forklift be built this way? It would be the first motor vehicle every player can drive,
-   not only testers, and only indoors and only with the credential (or during the course).
-2. **The better-looking forklift:** may I make one and show you pictures?
-3. **The props:** may the forklift in the Academy's aisle move, and the few pallets listed for the Academy, Produce and
-   Junction be swapped for working ones that look the same?
-4. **The Academy's hours:** courses run for the first 40 minutes of each hour, then 20 minutes of grounds work.
-   I suggest **the forklift course stays open all hour,** since no grounds job uses that warehouse. The truck
-   courses keep the hours.
-5. **The three small jobs** in section 5: are these the right ones to start with? Gameplay's plan has their pay and names.
+Her words, by the numbers on Executive Development's list: "8. you have to be certified to drive it. it can be outdoors
+too. no tipping 9. yes they can 10. yes please 11. it can but you can also say something like next forklift class in 7 min
+and ask if they want a reminder. and only do on the 15 mark or something like that. unless you think anytime isok". The
+three jobs were her number 7: "this works".
+
+| Asked | Decided |
+|---|---|
+| 1. Build the forklift this way? | **Yes.** Only certified operators drive it, and learners during the course. It never tips. **It can be outdoors too** (section 9) |
+| 2. Make a better-looking one? | **Yes.** Julie sees pictures before it's used |
+| 3. Move and swap the props? | **Yes:** the Academy's forklift moves, dock 2's trailer gets opening doors and an inside, and working pallets match today's |
+| 4. The forklift course open all hour? | **Yes, any time.** Julie left it to Executive Development. The class reminder is an idea for the truck courses later, not approved |
+| 5. The three small jobs? | **Yes,** these three |
 
 ## 8. Who does what (agreed with Gameplay, 2026-12-25)
 
@@ -230,6 +237,77 @@ stage is saved. A job ends like any other that's left. Getting out for a moment 
   unlocks driving. That was written for trucks. Julie's approved rule stands: only holders drive a forklift.
 
 **How the room was worked out:** `tools/westbridge-plan/forklift-routes.luau` (the Academy),
-`forklift-routes-produce.luau` and `forklift-routes-junction.luau` drive the forklift's outline through the builders' coordinates, trying set amounts
+`forklift-routes-produce.luau`, `forklift-routes-junction.luau` and `forklift-routes-outdoors.luau` (section 9) drive the forklift's outline through the builders' coordinates, trying set amounts
 of room, so the real room is at least the figure given. It's a flat plan: heights and ramps aren't in it. Dated
 figures were measured in Studio (WAREHOUSE_STANDARD.md, WAREHOUSE_CORRECTIONS.md).
+
+## 9. Driving outdoors (added 2026-12-26)
+
+**Julie:** "it can be outdoors too". Outdoors here means the warehouses' own yards, never the public streets. That's
+Executive Development's reading, still to be confirmed with her.
+
+**In short:** Sawyer Lumber's yard is the place, and it needs no building work. Its first outdoor jobs come at Level 15, with
+truck loading.
+
+### Which yards suit it
+
+| Yard | Suits a forklift? |
+|---|---|
+| **Sawyer Lumber's timber yard** | **Yes, the first one.** It has a marked forklift lane, pallets of pavers and bricks in the open, loading bays, and a door into the warehouse level with the lane. All flat paving |
+| Harvest Foods, outside the fleet door | Later. A 12-wide door, a gentle ramp (1 in 10) and 1.0 of room to turn round. For loading vans and flat trucks at ground level |
+| Westbridge Produce, outside the van door | Later. The same as Harvest Foods |
+| Brightwater Linen and Star Laundry, the lane between them | No. The ramps at both doors are too steep (1 in 4), and vans use the lane |
+| Lakeside Event Rentals, the tent yard | No. It's a lawn, behind an 8-wide door and a steep ramp (1 in 5) |
+| Junction, the truck court and courier lane | No. Trucks and couriers need them, and no door there suits a forklift |
+| The Academy's yard | No. It's for the truck courses. The forklift course stays on the dock floor |
+
+**Sawyer's yard, checked on the plans:**
+
+| Where | Result |
+|---|---|
+| The forklift lane by itself (6 wide) | **Too narrow to turn in to a pallet.** It needs the vehicle lane beside it too, so the whole lane closes during a job |
+| Pavers, three of the four stacks in each row | Fits: 0.30, loaded, out to the loading bays or back in |
+| Bricks and blocks, the two middle stacks of the front row | Fits: 0.15. They stand only 0.3 apart, so a job clears the stacks beside them first |
+| The other stacks | Too tight. Left for show |
+| Through the yard door with a pallet (9 wide, 12.6 high) | Fits: 1.0 |
+| Setting a pallet on a customer's trailer | Fits: 0.5 (measured in Studio, 2026-12-16) |
+
+The yard's parked forklift can't get out of its bay without its back end touching the fence line. The working one starts in the
+lane instead, and the parked one stays for show.
+
+### Ramps and dock edges
+
+- **Truck wells are out of bounds.** The dock doors open onto a drop of 3.8, so a forklift never goes out through one. It gets
+  outside only through a door at ground level.
+- **Sawyer's work area is nowhere near a drop.** It ends before the exit gantry, and its south edge is 10 from the truck well.
+- **On a ramp** the forklift goes to slow by itself and can't slide. It doesn't pick up or set down there. Sawyer's
+  only ramp is just inside the yard door (0.6 up over 4).
+
+### People, bikes and cars
+
+- **Bikes and cars stay out.** While a job runs, the lane is closed the way a wash closes a dock apron today: cones, tape, yellow
+  dots and a sign, at both ends. A bike or car stops there, and one already inside may leave.
+- **People may walk through.** The forklift slows and stops for them, exactly as indoors (section 2). Nobody is hurt or pushed.
+- **Two forklift players** each have their own forklift and pallets, as indoors.
+- **Other jobs on that ground wait:** the two cleanups that use the lane or the yard, and any later delivery that needs the lane.
+- **What closes:** only Sawyer's own lane. No street, sidewalk, car park or shop entrance.
+
+### At the edge
+
+- **The forklift stops at the marked edge,** gently, like the bikes do at a closed area. A short line says "This is as far as the
+  forklift goes." Nothing is lost and nothing fails.
+- **It never reaches a street,** even with its forks: all of it stays inside, not only its wheels.
+- **Reset** puts it back on its last clear spot, as indoors.
+- **Getting out and walking off** works as in section 2.
+
+### What belongs to which level
+
+| | |
+|---|---|
+| **Level 14** | The forklift is built so that a work area can be indoors or outdoors. I test it once in Sawyer's yard. **Players don't drive outside yet:** the three jobs and the course are all indoors |
+| **Level 15** | Closing Sawyer's lane, and the first outdoor jobs there. Two that suit it: put a delivery of pavers and bricks away, and load a customer's trailer |
+| **Level 15, truck loading** | Loading trucks at the docks, which is done from inside through the dock doors (section 6) |
+| **Later** | Harvest Foods' and Produce's ground-level doors; long bundles of timber, which need their own way of being carried |
+
+**To check when it's built:** driving it in Studio, since these are flat plans; the yard after dark, where the lights are under the
+shed; and the closed lane with two players.
