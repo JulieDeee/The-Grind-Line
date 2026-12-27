@@ -1,0 +1,264 @@
+--!strict
+-- TEMPORARY (2026-12-27, Julie walks through the furnished condo A2 on a phone): inside A2, the
+-- game's owner and the listed testers, and nobody else, get a small switch: Keep it plain (no
+-- furniture, what a buyer gets) and the three looks, each with its collection's furniture and the
+-- decorating places filled. It changes that player's screen only: nothing is saved, sold or charged.
+--
+-- The door is HomeTestEntry's, and so is the answer to who's allowed (HomeTestEntry.allowed). The
+-- models come from HomeTestService (PlayerGui.HomeTestProps). The drawing is Interior Design's:
+--   InteriorController.showTest(homeId, record?, pieces, getProp)  returns once the look is showing
+--   InteriorController.endTest(homeId)                             the shell as it was
+-- and so is the list of what stands where, Interiors.TEST_FURNISHING. Until those two calls exist,
+-- this does nothing.
+--
+-- On the pre-launch removal list with HomeTestEntry and HomeTestService: remove this file and its
+-- line in init.client.luau.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Interiors = require(ReplicatedStorage.Shared.Config.Interiors)
+local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
+local HomeTestEntry = require(script.Parent.HomeTestEntry)
+local InteriorController = require(script.Parent.InteriorController)
+
+local HomeTestInside = {}
+
+local TEST_PLACE = 120349618372230 -- Grind Line Test
+local HOME = "LindenApartmentsA2"
+local STORE = "HomeTestProps"
+local FIRST = "ModernComfort" -- the look a visit opens on: Julie comes to see it furnished
+local CHECK = 0.5 -- seconds
+local AWAY = 60 -- studs from where they were last inside: the visit is over (the balcony and the hall aren't)
+local ROW = 44 -- the least a finger needs
+
+local ON, OFF = Color3.fromRGB(30, 70, 110), Color3.fromRGB(48, 52, 60)
+
+local player = Players.LocalPlayer
+local draw = InteriorController :: any
+
+-- The switch's rows, in Interior Design's order: { id, name }.
+function HomeTestInside.choices(looks: { any }): { { id: string, name: string } }
+	local out = {}
+	for _, look in looks do
+		table.insert(out, { id = look.id, name = look.name })
+	end
+	return out
+end
+
+-- Whether a visit is on: it starts inside the condo, and lasts until they're AWAY from there
+-- (`away` nil: no character for the moment, so nothing changes).
+function HomeTestInside.visiting(was: boolean, inside: boolean, away: number?): boolean
+	if inside then
+		return true
+	end
+	return was and (away == nil or away <= AWAY)
+end
+
+local function store(): Instance?
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	return gui and gui:FindFirstChild(STORE)
+end
+
+-- Every model has reached this screen.
+local function ready(): boolean
+	local s = store()
+	local count = s and s:GetAttribute("Count")
+	return s ~= nil and type(count) == "number" and #s:GetChildren() >= count
+end
+
+local function getProp(name: string): Model?
+	local s = store()
+	local found = s and s:FindFirstChild(name)
+	return if found and found:IsA("Model") then found else nil
+end
+
+local screen: ScreenGui? = nil
+local toggle: TextButton
+local panel: Frame
+local rows: { [string]: TextButton } = {}
+local names: { [string]: string } = {}
+
+local on = false -- a visit is on
+local wanted = FIRST -- the look they asked for
+local shown: string? = nil -- the look on the screen
+local working = false
+
+local function refresh()
+	if not screen then
+		return
+	end
+	screen.Enabled = on
+	toggle.Text = if shown == wanted then `Look: {names[wanted]}` else `Loading {names[wanted]}…`
+	for id, row in rows do
+		row.BackgroundColor3 = if id == wanted then ON else OFF
+		row.Active = shown == wanted -- one at a time
+		row.TextTransparency = if shown == wanted or id == wanted then 0 else 0.5
+	end
+	if not on then
+		panel.Visible = false
+	end
+end
+
+-- Draws what's wanted, one look at a time, until the screen shows it; or puts the shell back once
+-- the visit is over, even if that was while a look was loading.
+local function work()
+	if working then
+		return
+	end
+	working = true
+	while true do
+		if on and shown ~= wanted then
+			if not ready() then
+				task.wait(CHECK)
+				continue
+			end
+			local look = wanted
+			local record: any = if look == Interiors.PLAIN
+				then nil
+				else { Look = InteriorRecord.savedLook(look), Changes = {} }
+			local pieces = ((Interiors :: any).TEST_FURNISHING or {})[look] or {}
+			local ok, why = pcall(draw.showTest, HOME, record, pieces, getProp)
+			if not ok then
+				warn(`[HomeTestInside] {look}: {why}`)
+			end
+			shown = look -- (a look that failed isn't tried again and again)
+			refresh()
+		elseif not on and shown then
+			local ok, why = pcall(draw.endTest, HOME)
+			if not ok then
+				warn(`[HomeTestInside] {why}`)
+			end
+			shown = nil
+			refresh()
+		else
+			break
+		end
+	end
+	working = false
+end
+
+local function corner(parent: Instance, r: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r)
+	c.Parent = parent
+end
+
+local function button(parent: Instance, width: number): TextButton
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.fromOffset(width, ROW)
+	b.BackgroundColor3 = OFF
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Font = Enum.Font.GothamMedium
+	b.TextSize = 14
+	b.TextWrapped = true
+	b.Parent = parent
+	corner(b, 8)
+	return b
+end
+
+-- Where the button goes, from the right and the top; its list opens under it. Sideways it's beside the
+-- testers' other two buttons (DriveTestController, TesterController), because the phone's button is
+-- close under those; upright it's under them, clear of the cash and level at the top left.
+function HomeTestInside.place(width: number, height: number): (number, number)
+	if width > height then
+		return -130, 58
+	end
+	return -12, 124
+end
+
+local function build()
+	local s = Instance.new("ScreenGui")
+	s.Name = "HomeTestInside"
+	s.ResetOnSpawn = false
+	s.DisplayOrder = 8
+	s.Enabled = false
+	s.Parent = player:WaitForChild("PlayerGui")
+	screen = s
+
+	toggle = button(s, 170)
+	toggle.Name = "Toggle"
+	toggle.AnchorPoint = Vector2.new(1, 0)
+	toggle.BackgroundColor3 = ON
+	toggle.Activated:Connect(function()
+		panel.Visible = not panel.Visible
+	end)
+
+	local choices = HomeTestInside.choices(Interiors.LOOKS)
+	panel = Instance.new("Frame")
+	panel.Name = "Panel"
+	panel.AnchorPoint = Vector2.new(1, 0)
+	panel.Size = UDim2.fromOffset(176, 16 + #choices * ROW + (#choices - 1) * 6)
+	panel.BackgroundColor3 = Color3.fromRGB(22, 24, 28)
+	panel.BackgroundTransparency = 0.08
+	panel.Visible = false
+	panel.Parent = s
+	corner(panel, 10)
+	local function arrange()
+		local right, top = HomeTestInside.place(s.AbsoluteSize.X, s.AbsoluteSize.Y)
+		toggle.Position = UDim2.new(1, right, 0, top)
+		panel.Position = UDim2.new(1, right, 0, top + ROW + 4)
+	end
+	s:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	arrange()
+	for i, choice in choices do
+		local row = button(panel, 160)
+		row.Name = choice.id
+		row.Text = choice.name
+		row.Position = UDim2.fromOffset(8, 8 + (i - 1) * (ROW + 6))
+		rows[choice.id] = row
+		names[choice.id] = choice.name
+		row.Activated:Connect(function()
+			if not on or shown ~= wanted then
+				return -- still loading the last one
+			end
+			panel.Visible = false
+			wanted = choice.id
+			refresh()
+			task.spawn(work)
+		end)
+	end
+end
+
+function HomeTestInside.Start()
+	if not (draw.showTest and draw.endTest) then
+		return
+	end
+	if not game:IsLoaded() then
+		game.Loaded:Wait()
+	end
+	-- the same gate as the door's; a tester's answer can come late, so it keeps asking (Grind Line
+	-- Test only: anywhere else it can never be yes)
+	while
+		not HomeTestEntry.allowed(game.PlaceId, game.CreatorType, game.CreatorId, player.UserId, HomeTestEntry.tester())
+	do
+		if game.PlaceId ~= 0 and game.PlaceId ~= TEST_PLACE then
+			return
+		end
+		task.wait(2)
+	end
+	build()
+	local last: Vector3? = nil -- where they were last inside
+	while true do
+		local home = InteriorController.current()
+		local inside = home ~= nil and home:GetAttribute("HomeId") == HOME
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local at = if root and root:IsA("BasePart") then root.Position else nil
+		if inside and at then
+			last = at
+		end
+		local now = HomeTestInside.visiting(on, inside, if at and last then (at - last).Magnitude else nil)
+		if now ~= on then
+			on = now
+			if on then
+				wanted = shown or FIRST
+			end
+			refresh()
+			task.spawn(work)
+		end
+		task.wait(CHECK)
+	end
+end
+
+return HomeTestInside
