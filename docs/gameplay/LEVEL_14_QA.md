@@ -150,5 +150,5 @@ Executive Development's list, in its order. Plays only, on desktop; Edit stayed 
 - **The store (F2, I3):** this is the design as built since 2026-12-25, and office A's store is the same.
   - World's grid flood from the lobby, for a 2-wide body: one 4.9 tall reaches the whole store, but one 5.3 tall is stopped at the door's head (5.05 over the floor), and one 6.0 tall by the door and the landing (5.8). So the tallest body, and most likely an ordinary one, can't get in.
   - Nothing on the floor blocks it.
-  - Nothing in src uses the store yet. World has asked Executive Development whether it should change.
+  - Nothing in src uses the store yet. **Executive Development accepted it (decision (a), about 07:20):** the store stays a low cupboard in both offices. If Gameplay plans a job that needs the cart, Executive Development will take a door from the corridor into the store's high end (10 to 11 clear) to Julie.
 - **Sitting (F3):** a known limit, not World's.
