@@ -669,9 +669,13 @@ local function frontOf(building: Instance, address: string): Vector3
 	return if building:IsA("Model") then building:GetPivot().Position else Vector3.zero
 end
 
+-- Every kind of job site's own maker (scanSites). In one table: a script has 200 names at its top level at most,
+-- and this one is close to it.
+local SiteMakers = {}
+
 -- A window cleaning site for each customer who wants one: a marker on the ground in front of the
 -- building's front window (the pin and the arrival point), and the panes to clean.
-local function addWindowSites(markers: Folder)
+function SiteMakers.addWindowSites(markers: Folder)
 	for _, entry in customersFor("WindowCleaning") do
 		local npc, jobId = entry.npc, entry.jobId
 		local key = `{npc.address}|{jobId}`
@@ -794,7 +798,7 @@ local slotKeyOf: { [string]: string } = {}
 -- counter's marker (shared by every order from it). A grocery order holds the customer's property,
 -- one at a time; a shop's order holds only its own slot, so several can be out at once and the
 -- shop's other jobs aren't held.
-local function addDeliverySites(markers: Folder)
+function SiteMakers.addDeliverySites(markers: Folder)
 	for jobId, order in Groceries.ORDERS do
 		local spot = counterPoint(order)
 		if not spot then
@@ -854,7 +858,7 @@ end
 -- Each customer who wants their leaves blown gets a site: at a house its front lawn (the lawn
 -- mowing site's parts), elsewhere invisible markers over the place's areas. Either way with the
 -- piles the leaves go to.
-local function addLeafSites(markers: Folder)
+function SiteMakers.addLeafSites(markers: Folder)
 	for _, entry in customersFor("LeafBlowing") do
 		local npc, jobId = entry.npc, entry.jobId
 		local key = `{npc.address}|{jobId}`
@@ -932,7 +936,7 @@ end
 -- src/kit/Apartment.luau). House cleaning (HomeCleaning): a big home's living room
 -- (src/kit/Colonial.luau furnish, marked CleaningJob). The site is the living room floor
 -- ("LivingArea"); its dusty furniture is wiped.
-local function addCleaningSites()
+function SiteMakers.addCleaningSites()
 	local places: { Instance } = {}
 	for _, name in { "Apartment", "Maplewood" } do
 		local at = Workspace:FindFirstChild(name)
@@ -969,7 +973,7 @@ end
 -- Floor sweeping: a shop floor or the Community Center lobby (Config/Floors), as invisible markers
 -- at the floor's height. The floor is its own work area (`property`), inside the customer's place
 -- (`around`), so the people there still keep clear of it.
-local function addFloorSites(markers: Folder)
+function SiteMakers.addFloorSites(markers: Folder)
 	for _, entry in customersFor("FloorSweeping") do
 		local npc, jobId = entry.npc, entry.jobId
 		-- (Wave A) the job's own floor first, then the address's, as before
@@ -1017,7 +1021,7 @@ end
 -- Grounds cleanup (Config/Grounds): litter over a public place's paths and lawn, as invisible
 -- markers there. Each place is its own work area (Mrs. Foster's park paths and playground are two),
 -- so it doesn't hold the leaf blowing, mowing or washing there; the first free one is offered.
-local function addGroundsSites(markers: Folder)
+function SiteMakers.addGroundsSites(markers: Folder)
 	for _, entry in customersFor("GroundsCleanup") do
 		local npc, jobId = entry.npc, entry.jobId
 		-- (Wave A, checkpoint 2) the job's own litter place first, then the address's, as before
@@ -1067,7 +1071,7 @@ end
 
 -- Fence painting: a lot's picket fence (src/kit/Fences.luau), along the front by the sidewalk.
 -- The site is the strip in front of it (its runs' "Line" parts); each picket and post is a spot.
-local function addFenceSites()
+function SiteMakers.addFenceSites()
 	local maplewood = Workspace:FindFirstChild("Maplewood")
 	for _, fence in if maplewood then maplewood:GetDescendants() else {} do
 		local address = fence:GetAttribute("Address")
@@ -1096,7 +1100,7 @@ end
 
 -- (Level 13) Paint on the ground (Config/PaintedGround): a site is its first coat's areas, as invisible
 -- markers, on the same work area as the washes and cleanups of that paving.
-local function addPaintedSites(markers: Folder)
+function SiteMakers.addPaintedSites(markers: Folder)
 	for _, entry in customersFor("FencePainting") do
 		local npc, jobId = entry.npc, entry.jobId
 		local place = PaintedGround.BY_JOB[jobId]
@@ -1136,7 +1140,7 @@ end
 -- Pressure washing: at a house the driveway and front walk (the map lot's parts); elsewhere the
 -- leaf blowing places' areas (Config/Leaves: a shop's sidewalk, the Community Center's walks, the
 -- park path), as invisible markers.
-local function addWashSites(markers: Folder)
+function SiteMakers.addWashSites(markers: Folder)
 	local map = Workspace:FindFirstChild("Map")
 	local houses = map and map:FindFirstChild("Houses")
 	for _, entry in customersFor("PressureWashing") do
@@ -1417,7 +1421,7 @@ end
 -- (Level 12) A customer's own yard: the front lawn is the job's site, the front beds the place its
 -- gardening steps are worked at. The site has the marked beds' id, so the flowers they start with
 -- make way when the work begins, and the new ones stay when it's finished.
-local function addYardSite(entry: WorkSites.Site, home: string)
+function SiteMakers.addYardSite(entry: WorkSites.Site, home: string)
 	local lot = homeLot(home)
 	local lawn = lot and lot:FindFirstChild("FrontLawn")
 	local beds: { BasePart } = {}
@@ -1504,7 +1508,7 @@ local function addYardSite(entry: WorkSites.Site, home: string)
 	end
 end
 
-local function addWorkSites(markers: Folder)
+function SiteMakers.addWorkSites(markers: Folder)
 	for _, entry in WorkSites.LIST do
 		local key = `{entry.address}|{entry.jobId}`
 		local wanted = false
@@ -1515,7 +1519,7 @@ local function addWorkSites(markers: Folder)
 			continue
 		end
 		if entry.home then
-			addYardSite(entry, entry.home)
+			SiteMakers.addYardSite(entry, entry.home)
 			continue
 		end
 		local car = if entry.car then workCar(entry.car) else nil
@@ -2245,16 +2249,16 @@ local function scanSites()
 			siteByAddress[`{npc.address}|{jobId}`] = id
 		end
 	end
-	addWindowSites(markers)
-	addDeliverySites(markers)
-	addLeafSites(markers)
-	addCleaningSites()
-	addFloorSites(markers)
-	addGroundsSites(markers)
-	addFenceSites()
-	addPaintedSites(markers)
-	addWashSites(markers)
-	addWorkSites(markers)
+	SiteMakers.addWindowSites(markers)
+	SiteMakers.addDeliverySites(markers)
+	SiteMakers.addLeafSites(markers)
+	SiteMakers.addCleaningSites()
+	SiteMakers.addFloorSites(markers)
+	SiteMakers.addGroundsSites(markers)
+	SiteMakers.addFenceSites()
+	SiteMakers.addPaintedSites(markers)
+	SiteMakers.addWashSites(markers)
+	SiteMakers.addWorkSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
