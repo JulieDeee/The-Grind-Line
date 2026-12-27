@@ -92,7 +92,6 @@ and floors stay with the home they were put in, and the page says the exact amou
 
 **Department 12 agreed this list on 2026-12-27,** with four small changes, now in the table. All the pages are drawn: `captures/home-buying-phone-2026-12-27/`. They
 went to Julie through Executive Development. Residential checked them against the homes: the addresses, floors, rooms, prices and sums are right.
-- **To fix on the floor plan:** the row of wardrobes in the bedroom comes out, since wardrobes don't come with the home. The balcony door goes in.
 - **The phone lists a place only once there's a piece on sale to put in it.** So this condo shows five today: sofa, TV, dining table, bed and side table, and
   "5 of your 10 pieces" is right. Four more places open when the wardrobe (two places), chest and dressing table go on sale; Julie sees a sample of each first.
 
@@ -101,6 +100,6 @@ went to Julie through Executive Development. Residential checked them against th
 | Who | What |
 |---|---|
 | Gameplay | Agrees or changes sections 1 and 2, on disk |
-| Department 12 | Fixes the floor plan; builds nothing until Julie has approved the pictures |
+| Department 12 | Builds nothing until Julie has approved the pictures |
 | Interior Design | Makes block A's flat on `HomePlans`, and checks its new picture and tabletop places |
 | Residential | Keeps this page right as the answers come in |
