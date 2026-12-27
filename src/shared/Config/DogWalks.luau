@@ -461,6 +461,8 @@ local roundTheCrescent = {
 }
 
 DogWalks.WALKS = {
+	-- (the way home is the same whoever calls: the apartments, beside the park, then 12 Oak Ln, then 3 Birch
+	-- Ct. From the park to Birch Ct first is over 400 studs on the sidewalks, and the apartments come after.)
 	FourDogWalk = {
 		calls = {
 			Alvarez = {
@@ -475,12 +477,12 @@ DogWalks.WALKS = {
 			},
 			Morgan = {
 				collect = { "Morgan", "Davis", "Alvarez", "Rivera" },
-				home = { "Rivera", "Alvarez", "Davis", "Morgan" },
+				home = { "Davis", "Morgan", "Alvarez", "Rivera" },
 				places = parkAndGreen,
 			},
 			Davis = {
 				collect = { "Davis", "Morgan", "Alvarez", "Rivera" },
-				home = { "Rivera", "Alvarez", "Morgan", "Davis" },
+				home = { "Morgan", "Davis", "Alvarez", "Rivera" },
 				places = parkAndGreen,
 			},
 		},

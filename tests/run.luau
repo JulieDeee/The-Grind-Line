@@ -6156,6 +6156,15 @@ test("(2026-12-27) the dog walks from Level 10 on: dogs, order, places, pay, and
 			end
 		end
 	end
+	-- (2026-12-27) from the park, the Level 10 walk goes home by the apartments beside it, whoever calls:
+	-- Birch Ct first is half a minute longer by the sidewalks, which the guide keeps to
+	for caller, call in DogWalks.WALKS.FourDogWalk.calls do
+		local doors = {}
+		for _, owner in call.home do
+			table.insert(doors, (DogWalks.DOORS[owner].at:gsub(" %d%a$", "")))
+		end
+		eq(table.concat(doors, ", "), "Maplewood Apts, Maplewood Apts, 12 Oak Ln, 3 Birch Ct", `{caller}: the way home`)
+	end
 	eq(DogWalks.packOf("GroupDogWalk", "Alvarez"), nil, "today's group walk picks its own pack")
 	eq(Jobs.DogWalking.outgrownBy, "FourDogWalk", "takes the place of the one-dog walk")
 	eq(Jobs.GroupDogWalk.outgrownBy, "FourDogWalk", "and of the group walk, once it's open")

@@ -36,6 +36,9 @@ levels is built. Section 8 lists what Julie has answered and what's still open.
 
 - **Three are timed in Studio (2026-12-27).** The Four-Dog Walk took 183, 185 and 180 seconds, by who calls; the Lake Dog Walk 162 and 157; the
   Neighborhood Dog Walk 160 and 157. Every one paid what the table says, with the full tip. Only Mr. Davis's call for the Level 10 walk wasn't timed.
+- **All of them are timed once more before they open.** The test player took shortcuts over lawns that the trail on the ground doesn't show. Worked
+  out along the trail, the Level 10 walk came to about 200 seconds for Mrs. Morgan and Mr. Davis, because it went home by Birch Court first. It now
+  goes home by the apartments first, about 165 seconds. On average over the four callers that's about 175, so $375 should hold. Studio decides.
 - **The other times are estimates,** worked out from the map at the dogs' pace. Each walk is timed in Studio before it gets its price.
 - **Pay is the approved $125 a minute,** and XP follows the approved formula.
 - **The Maplewood walk's XP is held back on purpose.** The formula alone gives 265. But Westbridge jobs must earn at least 10% more XP a
@@ -120,8 +123,8 @@ that works"). Penny and Bear come with Level 17.
    walk. Stop there about three seconds while the dog sniffs, drinks or looks around. A good order saves up to half a minute.
 3. **Once or twice, a dog pulls.** Let go of the stick and stand still until it settles, about two seconds. Keep walking and the
    next favorite place doesn't count until it has.
-4. **Take each dog home,** in the order the phone gives. It's usually the caller's last. Two are different: when Mr. Alvarez calls, Ms. Rivera's
-   Sunny goes home last, and the neighborhood walk always ends with Duke, at Linden Court.
+4. **Take each dog home,** in the order the phone gives. In Maplewood that's the apartments beside the park, then Rocco, then Sunny, whoever
+   calls. At the lake the caller's dog is last. The neighborhood walk ends with Duke, at Linden Court.
 
 - **Pay and tip:** all dogs home and half the places visited is the full pay. All but one place gives the 10% tip, every place 20%.
 - **Nobody fails.** There's no clock and nothing to clean up on screen.
@@ -216,8 +219,9 @@ At each home:
 
 **When**
 - **Built and timed:** Levels 10, 11 and 13. **Before they open:**
-  - the test player got stuck for a while beside 12 Oak Ln on two of the three Level 10 walks, and at the park's northwest corner on two. Both spots
-    are looked at in Gameplay's next Studio turn, and the walk timed again if they change;
+  - the test player got stuck beside 12 Oak Ln's porch on two of the three Level 10 walks, and at the park's northwest corner on two. The trail
+    passes the first, so what's solid there is looked at in Studio, and at the park too;
+  - the three walks timed again, along the trail;
   - pictures of the dogs sniffing, pulling and walking close together on the crescent;
   - Level 13's walk over the new crosswalk;
   - QA, with a real save, on a phone, and two players walking dogs at once.
