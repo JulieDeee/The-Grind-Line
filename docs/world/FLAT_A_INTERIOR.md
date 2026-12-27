@@ -98,6 +98,9 @@ Comfort, the first look on Ms. Costa's desk. The other two looks of each are mad
 5. Measure on the phone: parts, triangles, draw calls, memory, and the frame rate standing in each room.
 6. Take the pictures for Julie: the living room and kitchen, the bedroom, the bathroom, and the hall with the laundry
    closet, in Keep it plain; one living room picture in each look; the four sample pieces.
+   - **In the Keep it plain set, the five wall places each get a picture, and the chest gets something on top.** So Julie
+     sees those places in the finished condo (Residential, 2026-12-27). They use wall art and tabletop pieces already
+     in the game's catalog: nothing new.
 7. Take every test object out by its exact name, and clear the line.
 
 **Then, once Gameplay saves a home's look:** the flat is drawn from the owner's own save, for the owner and their
@@ -113,7 +116,8 @@ All five work with the inside as laid out:
 - the place on top of the chest of drawers.
 
 Each is clear of the kitchen, the blinds, the lights and the ways through. The chest's top is 4.0 high, where the place
-is. Residential can take them off "proposed" once Julie has seen them on a drawing.
+is. Julie sees them filled in the Studio turn's pictures (step 6). Residential takes them off "proposed" after her yes;
+no separate drawing is needed.
 
 ## 7. What's on disk
 
