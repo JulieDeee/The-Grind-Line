@@ -21180,6 +21180,10 @@ test("Level 14's back fences, the vehicles' round and the cars next door", funct
 	eq(js:find('part.Name == "Boards"', 1, true) ~= nil, true, "the boards Residential's fences are built of")
 	-- the round: five vehicles, each soaped, rinsed and polished before the next
 	local job, entry = Jobs.FleetWashRoute, entryOf("FleetWashRoute")
+	for i, step in job.steps do
+		eq(step.reach, 3.6, `step {i}: reaches the middle of a van's windshield over its nose`)
+	end
+	eq(Jobs.CarWash.steps[1].reach, 3.2, "a car's wash keeps its reach")
 	eq(#entry.vehicles == 5 and #job.steps == 15, true, "five vehicles, three steps each")
 	local kinds = { "Mud", "Rinse", "Polish" }
 	for i, step in job.steps do
