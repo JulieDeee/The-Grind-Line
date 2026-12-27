@@ -34,7 +34,7 @@ Gameplay and Department 12. Julie's answers of 2026-12-27 are in it: **no welcom
   missing = { { kind = "Bed", price = 250 }, { kind = "Sofa", price = 200 } },   -- only those they don't own
   trade = {                                -- the homes the player could trade in, dearest first. Empty: don't offer it
     { id = "LindenApartmentsA2", name = "Condo A2", value = 20000 } },
-  lockwood = { canCall = false } }         -- show "Call Mr. Lockwood": after a "Not now" or a missed call
+  lockwood = { canCall = false, group = nil } }   -- show "Call Mr. Lockwood" (after a "Not now" or a missed call), and about which kind
 ```
 
 - **Not enough cash, level too low, and what's left afterwards** are sums the page does itself from `cash`, `level`, `price` and `value`.
@@ -98,17 +98,30 @@ As today, plus `homes` while the switch is on:
 - **How many they own:** `count` on the item in the inventory; missing means 1.
 - **`placed = false`:** every place for it was taken, so it's in storage.
 
-## 6. What's built and tested
+**On the player's own screen (`HomeController`),** each with a home's id or, without one, the home they live in: `homePosition(homeId?)`, `isHome(homeId?)`,
+`placeFor(itemId, homeId?)`, `preview(itemId, placeId?, homeId?)`. `tryInterior(homeId, record or nil)` tries a look, a paint or a floor. Interior Design's drawing reads
+`interiorOf(homeId)`, so a room shows it only once that drawing is in Studio. A bought home's furniture is drawn while the player is near it.
+
+## 6. Mr. Lockwood's call
+
+- **`HomeCall`** (server to phone): `{ group = "Condo", from = 20000, seconds = 12 }`, and `nil` when it's over, answered or not.
+- **The phone answers** with `HomeDeal("Answer", { group, answer })`. The **Call Mr. Lockwood** button sends the same, with `"Visit"`.
+- **When:** at the moment a job call would ring, so never during a job, an event or a course, never off duty, and never as the first call after joining. Job calls wait until
+  he's done. A level-up card comes first.
+- **It counts as rung from the start.** Closing the game while it rings is a missed call, not a no. He tries once more on another day.
+
+## 7. What's built and tested
 
 - **The rules:** `Data/HomeSave` (the save and every step), `Config/Homes` (the 28 homes, levels and prices), `Util/HomeLayout` (places by kind, more than one
   copy of a piece). **The service:** `HomeBuyingService`. `HomeService`, `InventoryService`, the save's template and the First Home medal are changed to fit.
 - **Switched off, the Home app works as it does today:** compared with today's code over 48,000 steps, on saves with missing, wrong and doubled pieces.
 - **Switched on:** every step and refusal, a second tap on each paid step, broken requests, old saves, and 2,400 steps in random order. Nobody got richer, no piece
-  stood twice, nobody lost a home. **Not tested: in Studio, or on a phone.**
+  stood twice, nobody lost a home. The call was tried with the game's real call service. **Not tested: in Studio, or on a phone.** Drawing furniture in
+  more homes than one has only been read through, not seen.
 - **Homes can't open by accident:** a test fails if the switch is on while the game's top level is under 16.
 - **For Studio later:** `Config/HomePlans` has to be there first. Without it, no home is for sale. The home fix (`gameplay/unknown-home`) goes in on its own before this.
 
-## 7. Homes gaining value: a check of one idea (nothing is built)
+## 8. Homes gaining value: a check of one idea (nothing is built)
 
 **Executive Development's idea:** 5% of the price for each level gained while owning, 25% at most. **It doesn't break the savings table, and nobody can farm it, also with several homes.**
 
@@ -126,9 +139,9 @@ As today, plus `homes` while the switch is on:
 - **If homes can be sold later, one rule is needed.** Otherwise a player buys homes just before a level and sells them just after, for 5% on all their cash each time. Not counting the
   first level after buying stops that. The save already has what it needs.
 
-## 8. Left for later, on purpose
+## 9. Left for later, on purpose
 
-- **Mr. Lockwood's call, his desk, visiting, the door and starting the game at home** need the map, so they come in Studio turns. The rule for when he
-  calls is written and tested here.
+- **Mr. Lockwood's desk and the way to it, visiting a home, its door and starting the game at home** need the map, so they come in Studio turns.
+- **A piece that stands on another** (a picture on the chest) needs its own rule: it goes away with the piece it stands on. No such place is on an approved drawing yet.
 - **Homes gaining value, and selling a home:** Julie is thinking about both. The amount is one function (`HomeSave.tradeInValue`), and the save keeps
   the price, the date and the player's level for every home bought.

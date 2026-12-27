@@ -12125,16 +12125,18 @@ local LevelsHere = setmetatable({
 local function homeServer(): any
 	local fs, luau = require("@lune/fs"), require("@lune/luau")
 	local world: any = { data = nil, others = {}, sent = nil, history = 0, metrics = {}, handlers = {}, loaded = nil }
+	world.call = nil -- Mr. Lockwood's call, as the phone last heard of it
+	world.later = {} -- what's waiting for a time (task.delay), in order
 	local me = { name = "me" }
 	world.me = me
 	local connect = { Connect = function() end }
 	local shared: any = {
-		Config = { Homes = Homes, Items = Items, Levels = LevelsHere, Lifestyle = Lifestyle },
+		Config = { Calls = Calls, Homes = Homes, Items = Items, Levels = LevelsHere, Lifestyle = Lifestyle },
 		Net = {
-			event = function()
+			event = function(name)
 				return {
-					FireClient = function(_, _, snapshot)
-						world.sent = snapshot
+					FireClient = function(_, _, value)
+						world[if name == "HomeCall" then "call" else "sent"] = value
 					end,
 					OnServerEvent = connect,
 				}
@@ -12192,6 +12194,11 @@ local function homeServer(): any
 			end,
 		},
 		PropService = {},
+		CallService = {
+			setVisitor = function(fn)
+				world.visitor = fn
+			end,
+		},
 		EconomyService = {
 			logTransaction = function(data, amount, reason, category, itemId)
 				table.insert(data.Bank.Transactions, 1, { amount = amount, reason = reason, category = category, itemId = itemId })
@@ -12224,6 +12231,11 @@ local function homeServer(): any
 				require = function(module)
 					return module
 				end,
+				task = {
+					delay = function(_, fn)
+						table.insert(world.later, fn)
+					end,
+				},
 			},
 		})()
 	end
@@ -12660,7 +12672,7 @@ test("home buying: Mr. Lockwood calls once a player can really buy, once for eac
 			-- missed: once more, on another day, and never a third time
 			HomeSave.rang(data, "Condo", 10)
 			eq(due(data, 16, 20), nil, "not again the same day")
-			eq(HomeSave.canCallBack(data, w), true, "they can call him")
+			eq(HomeSave.callBack(data, w), "Condo", "they can call him")
 			eq(due(data, 16, DAY + 1), "Condo", "the next day")
 			HomeSave.rang(data, "Condo", DAY + 1)
 			eq(due(data, 16, DAY * 9), nil, "and that's it")
@@ -12668,7 +12680,7 @@ test("home buying: Mr. Lockwood calls once a player can really buy, once for eac
 			local other = homeSave(16, 50000)
 			eq((HomeSave.answer(other, w, "Condo", "NotNow")), true, "not now")
 			eq(due(other, 16, DAY), nil, "he doesn't ask again")
-			eq(HomeSave.canCallBack(other, w), true, "the phone keeps his number")
+			eq(HomeSave.callBack(other, w), "Condo", "the phone keeps his number")
 			eq(due(other, 20, DAY), nil, "no call about a townhome before they own a condo")
 			for _, bad in { { "Castle", "Visit" }, { "Condo", "Maybe" }, { 7, "Visit" } } :: { any } do
 				eq((HomeSave.answer(other, w, bad[1], bad[2])), false, "no such call")
@@ -12772,7 +12784,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(deal("Visit", { home = A2, room = "Living" }).ok, true, "a room done")
 		eq(server.sent.homes[A2].met and server.sent.homes[A2].rooms.Living, true, "she's been met")
 		eq(deal("Answer", { group = "Condo", answer = "NotNow" }).ok, true, "his call")
-		eq(market().lockwood.canCall, true, "call him back")
+		eq(`{market().lockwood.canCall} {market().lockwood.group}`, "true Condo", "call him back")
 		-- a second home, and decorating the one they don't live in
 		server.data.Cash = 20000
 		local second = deal("Buy", { home = A3, price = 20000 })
@@ -12792,6 +12804,173 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(`{server.home.snapshot(me).current} {server.data.Homes.Current}`, `{STUDIO} {A2}`, "the studio is shown, the home is kept")
 		eq(server.home.act(me, "Restore").ok, true, "the studio can be changed")
 		eq(server.data.Homes.Layouts[A2].Spots["Living.Sofa"], "UrbanLivingSofa", "and the condo isn't touched")
+	end)
+end)
+
+test("home buying: his call reaches the phone in a job call's place, once, and a missed one is counted", function()
+	local server = homeServer()
+	local me = server.me
+	withHomesClosed(function()
+		server.data = homeSave(20, 999999)
+		server.loaded(me)
+		eq(server.visitor(me), nil, "switched off: nobody calls")
+	end)
+	withHomesOpen(function()
+		server.data = homeSave(16, 24300)
+		server.loaded(me)
+		server.data.Unlocks = { Pending = { From = 15, To = 16, Keys = {} } }
+		eq(server.visitor(me), nil, "the level-up card first")
+		server.data.Unlocks.Pending = nil
+		eq(server.visitor(me), Calls.RING_SECONDS + Calls.AFTER_JOB_MIN_SECONDS, "job calls wait for him")
+		eq(`{server.call.group} {server.call.from} {server.call.seconds}`, `Condo 20000 {Calls.RING_SECONDS}`, "what the phone shows")
+		eq(server.data.Homes.Calls.Condo.rings, 1, "counted from the start, in case the game is closed")
+		eq(server.visitor(me), nil, "not twice at once")
+		server.later[1]()
+		eq(server.call, nil, "it rang out")
+		eq(server.data.Homes.Calls.Condo.answer, "", "a missed call isn't a no")
+		eq(server.visitor(me), nil, "and not again today")
+		-- another day: answered, and the old timer doesn't end anything later
+		server.data.Homes.Calls.Condo.at -= 86400
+		eq(server.visitor(me) ~= nil, true, "the next day")
+		eq(server.buying.act(me, "Answer", { group = "Condo", answer = "Visit" }).ok, true, "visit him")
+		eq(server.call, nil, "the call is over")
+		server.later[2]()
+		eq(server.data.Homes.Calls.Condo.answer, "Visit", "kept")
+		server.data.Homes.Calls.Condo.at -= 86400 * 9
+		eq(server.visitor(me), nil, "answered: he doesn't ring again")
+	end)
+	-- the real CallService: asked only when a job call would ring, and that call waits
+	local Harness = require("../tools/call-sim/harness")
+	local L = Harness.loader(nil)
+	local function busyWorld(visit: (w: any) -> number?): (any, { number }, { number })
+		local asked, rings = {}, {}
+		local w: any = nil
+		w = Harness.newWorld(L, {
+			seed = 5,
+			level = 5,
+			stars = 3,
+			data = { Contacts = {}, Stats = { ByJob = {} }, Settings = { PreferredWork = "" }, Training = { Course = "", Jobs = {} }, Inventory = { Items = {} }, MessageState = { Intros = {}, Milestones = {} } },
+			joinedAgo = 1800,
+			onRing = function(world)
+				table.insert(rings, world.clock)
+			end,
+		})
+		w.CallService.setVisitor(function()
+			table.insert(asked, w.clock)
+			eq(w.CallService.isBusy(w.player) or w.job ~= nil, false, "never during a job or a ringing call")
+			return visit(w)
+		end)
+		return w, asked, rings
+	end
+	local w, asked, rings = busyWorld(function()
+		return nil
+	end)
+	w.advance(400)
+	eq(#rings > 3 and #asked == #rings - 1, true, `asked before each call but the first ({#asked} of {#rings})`)
+	local once = false
+	local w2, asked2, rings2 = busyWorld(function()
+		if once then
+			return nil
+		end
+		once = true
+		return 17
+	end)
+	w2.advance(400)
+	local after = math.huge
+	for _, at in rings2 do
+		if at > asked2[1] then
+			after = math.min(after, at - asked2[1])
+		end
+	end
+	eq(after >= 17 and after < 18, true, `the job call waits {after} s`)
+end)
+
+test("home buying: on the player's own screen, any of their homes can be asked for", function()
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local update: any = nil
+	local nothing = {
+		FindFirstChild = function()
+			return nil
+		end,
+	}
+	local modules: any = {
+		Players = { LocalPlayer = {} },
+		CollectionService = {
+			GetTagged = function()
+				return {}
+			end,
+		},
+		Workspace = nothing,
+		ReplicatedStorage = {
+			Shared = {
+				Config = { Homes = Homes, Items = Items, Lifestyle = Lifestyle },
+				Util = { HomeLayout = HomeLayout },
+				Net = {
+					event = function()
+						return {
+							OnClientEvent = {
+								Connect = function(_, fn)
+									update = fn
+								end,
+							},
+						}
+					end,
+				},
+			},
+		},
+	}
+	local function screen(): any
+		local home = luau.load(fs.readFile("src/client/Controllers/HomeController.luau"), {
+			debugName = "HomeController",
+			environment = {
+				game = {
+					GetService = function(_, name)
+						return modules[name]
+					end,
+				},
+				script = { Parent = { Pieces = {} } },
+				require = function(module)
+					return module
+				end,
+				Color3 = {
+					fromRGB = function()
+						return nil
+					end,
+				},
+				task = {
+					spawn = function() end, -- (what waits for the world to load)
+					delay = function() end,
+					wait = function() end,
+				},
+			},
+		})()
+		home.Start()
+		return home
+	end
+	-- one home, as today
+	withHomesClosed(function()
+		update = nil
+		local home = screen()
+		update({ current = STUDIO, spots = { Sofa = "UrbanLivingSofa" }, decor = { FrontWall = "UrbanLivingSkylinePrint" } })
+		eq(home.snapshot().homes, nil, "one home")
+		eq(home.placeFor("ModernComfortSofa"), "Sofa", "a sofa goes in the sofa's place")
+		eq(home.placeFor("UrbanLivingSkylinePrint"), "FrontWall", "a print stays where it is")
+		eq(home.isHome() == false and home.homePosition() == nil, true, "no floor here yet: no answer, and no error")
+	end)
+	withHomesOpen(function()
+		update = nil
+		local home = screen()
+		local condo = { spots = { ["Living.Sofa"] = "UrbanLivingSofa" }, decor = {}, look = "UrbanLiving", changes = { ["Living.Walls"] = "PaintSage" } }
+		update({ current = A2, spots = condo.spots, decor = {}, homes = { [STUDIO] = { spots = {}, decor = {} }, [A2] = condo } })
+		eq(home.placeFor("ModernComfortSofa"), "Living.Sofa", "in the home they live in")
+		eq(home.placeFor("ModernComfortSofa", STUDIO), "Sofa", "or in the one that's named")
+		eq(home.placeFor("ModernComfortSofa", A3), "Living.Sofa", "or in one they're looking at")
+		eq(home.interiorOf(A2).Look, "UrbanLiving", "the look that's saved")
+		home.tryInterior(A2, { Look = "NaturalRetreat", Changes = {} })
+		eq(home.interiorOf(A2).Look, "NaturalRetreat", "one being tried")
+		home.tryInterior(A2, nil)
+		eq(home.interiorOf(A2).Changes["Living.Walls"], "PaintSage", "and back to what's saved")
+		eq(home.interiorOf(A3).Look, "", "a home for sale is plain")
 	end)
 end)
 
@@ -12865,7 +13044,7 @@ test("home buying: the medal and the save's new parts wait behind the same switc
 	eq(pds:find("table.find(V5Start.HOME_PARTS, homePart)", 1, true) ~= nil, true, "the version 5 rehearsal expects them")
 	local order = fs.readFile("src/server/init.server.luau")
 	local at = order:find('"HomeBuyingService"', 1, true)
-	for _, first in { '"HomeService"', '"EconomyService"', '"AchievementService"' } do
+	for _, first in { '"HomeService"', '"EconomyService"', '"AchievementService"', '"CallService"' } do
 		eq(at ~= nil and (order:find(first, 1, true) :: number) < at, true, `after {first}`)
 	end
 	-- home prices are cash: nothing here knows about Robux

@@ -194,6 +194,9 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client -> server: (action, request) with "Buy", "Bring", "Live", "Finish", "Look", "Visit" or
 	-- "Answer"; returns { ok, reason?, message?, ... }.
 	HomeDeal = "RemoteFunction",
+	-- Server -> client: Mr. Lockwood's call, { group, from, seconds }; nil when it's over. Answered through
+	-- HomeDeal's "Answer".
+	HomeCall = "RemoteEvent",
 	-- Client -> server: { propName, ... } (at most 12) furniture or clothing pictures its screen needs. The server copies
 	-- them into PlayerGui.HomePieces (this player only) and returns the names now held.
 	RequestPieces = "RemoteFunction",

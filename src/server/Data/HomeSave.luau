@@ -583,15 +583,16 @@ function HomeSave.answer(data: any, w: World, group: unknown, answer: unknown): 
 	return true, nil
 end
 
--- Whether the phone offers "Call Mr. Lockwood": after a "Not now", or a call nobody answered.
-function HomeSave.canCallBack(data: any, w: World): boolean
-	for _, group in w.groups do
-		local call = callOf(data, group)
+-- The kind of home "Call Mr. Lockwood" is about, or nil for no such button: the last one with a "Not now", or
+-- with a call nobody answered.
+function HomeSave.callBack(data: any, w: World): string?
+	for i = #w.groups, 1, -1 do
+		local call = callOf(data, w.groups[i])
 		if call.answer == "NotNow" or (call.answer == "" and call.rings > 0) then
-			return true
+			return w.groups[i]
 		end
 	end
-	return false
+	return nil
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -651,7 +652,7 @@ function HomeSave.market(data: any, w: World, player: Standing, taken: { [string
 		later = w.later(),
 		trade = trade,
 		missing = w.basics(data),
-		lockwood = { canCall = HomeSave.canCallBack(data, w) },
+		lockwood = { canCall = HomeSave.callBack(data, w) ~= nil, group = HomeSave.callBack(data, w) },
 	}
 end
 

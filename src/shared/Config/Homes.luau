@@ -193,6 +193,7 @@ local function placesOf(plan: any, mirrored: boolean): ({ any }, { any })
 					name = if n > 1 then `{nameOf(p.kind)} {n}` else nameOf(p.kind),
 					kind = p.kind,
 					room = room.id,
+					storey = room.storey,
 					x = if mirrored then -p.x else p.x,
 					z = p.z,
 					w = p.w,

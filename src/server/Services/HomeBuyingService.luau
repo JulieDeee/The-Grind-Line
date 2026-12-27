@@ -12,6 +12,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Homes = require(ReplicatedStorage.Shared.Config.Homes)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -19,6 +20,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local HomeSave = require(script.Parent.Parent.Data.HomeSave)
 local AchievementService = require(script.Parent.AchievementService)
+local CallService = require(script.Parent.CallService)
 local EconomyService = require(script.Parent.EconomyService)
 local HomeService = require(script.Parent.HomeService)
 local MetricsService = require(script.Parent.MetricsService)
@@ -30,6 +32,7 @@ export type Result = { ok: boolean, reason: string?, message: string?, [string]:
 
 local WORLD = HomeService.WORLD
 local MEDAL = "FirstHome"
+local ringing: { [Player]: { group: string } } = {} -- Mr. Lockwood's call on a player's phone now
 
 local MESSAGES = {
 	Closed = "Homes aren't for sale yet",
@@ -76,6 +79,48 @@ function HomeBuyingService.market(player: Player): any
 		out = HomeSave.market(data, WORLD, standing(data), takenByOthers(player))
 	end)
 	return out
+end
+
+local function endCall(player: Player)
+	if ringing[player] then
+		ringing[player] = nil
+		Net.event("HomeCall"):FireClient(player, nil)
+	end
+end
+
+-- Mr. Lockwood calls, if there's a home this player could buy now (HomeSave.callDue). CallService asks when a
+-- job call is about to ring; returns how long job calls wait for his. It counts as rung from the start, so a
+-- game closed while it rings is a call missed, not one refused.
+function HomeBuyingService.callIfDue(player: Player): number?
+	if not Homes.open() then
+		return nil
+	end
+	local data: any = PlayerDataService.get(player)
+	if not data or ringing[player] or (type(data.Unlocks) == "table" and data.Unlocks.Pending) then
+		return nil -- (a level-up card is waiting: that first)
+	end
+	local group = HomeSave.callDue(data, WORLD, standing(data), os.time())
+	if not group then
+		return nil
+	end
+	PlayerDataService.update(player, function(d)
+		HomeSave.rang(d, group, os.time())
+	end)
+	local from = math.huge
+	for _, sale in Homes.forSale() do
+		if sale.group == group then
+			from = math.min(from, sale.price)
+		end
+	end
+	local call = { group = group }
+	ringing[player] = call
+	Net.event("HomeCall"):FireClient(player, { group = group, from = from, seconds = Calls.RING_SECONDS })
+	task.delay(Calls.RING_SECONDS, function()
+		if ringing[player] == call then
+			endCall(player)
+		end
+	end)
+	return Calls.RING_SECONDS + Calls.AFTER_JOB_MIN_SECONDS
 end
 
 local STEPS: { [string]: (player: Player, request: any) -> Result } = {}
@@ -161,9 +206,16 @@ end)
 STEPS.Visit = simple(function(data, request)
 	return HomeSave.visit(data, WORLD, request.home, request.room)
 end)
-STEPS.Answer = simple(function(data, request)
+local answered = simple(function(data, request)
 	return HomeSave.answer(data, WORLD, request.group, request.answer)
 end)
+function STEPS.Answer(player: Player, request: any): Result
+	local result = answered(player, request)
+	if result.ok then
+		endCall(player)
+	end
+	return result
+end
 
 -- Paint, a floor or a look: paid like anything else at home, with one line in the Wallet.
 local function painting(
@@ -280,7 +332,10 @@ function HomeBuyingService.Start()
 		return HomeBuyingService.act(player, action, request)
 	end
 
+	CallService.setVisitor(HomeBuyingService.callIfDue)
+
 	Players.PlayerRemoving:Connect(function(player)
+		ringing[player] = nil
 		getLimiter:forget(player)
 		actionLimiter:forget(player)
 	end)
