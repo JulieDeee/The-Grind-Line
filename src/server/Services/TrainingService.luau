@@ -129,7 +129,11 @@ end
 
 local function start(player: Player, course: Training.Course)
 	local data = PlayerDataService.get(player)
-	if not data or sessions[player] or not atCounter(player, course) then
+	if not data or sessions[player] then
+		return
+	elseif not atCounter(player, course) then
+		-- (the card stays up a few steps longer than this)
+		send(player, course, `Go up to the {course.center}'s counter to start`)
 		return
 	end
 	if TrainingRules.why(course, nowFor(player, course)) then

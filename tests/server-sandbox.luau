@@ -27,6 +27,15 @@ local function newSignal(world)
 			table.insert(list, fn)
 			return { Disconnect = function() end }
 		end,
+		Once = function(self, fn)
+			local heard = false
+			return self:Connect(function(...)
+				if not heard then
+					heard = true
+					fn(...)
+				end
+			end)
+		end,
 		Fire = function(_, ...)
 			for _, fn in list do
 				world.spawn(fn, ...)
@@ -35,7 +44,7 @@ local function newSignal(world)
 	}
 end
 
-local CLASSES = { Part = "BasePart", MeshPart = "BasePart" }
+local CLASSES = { Part = "BasePart", MeshPart = "BasePart", Seat = "BasePart" }
 local METHODS = {}
 function METHODS.IsA(self, class)
 	return self.ClassName == class or CLASSES[self.ClassName] == class
@@ -69,6 +78,51 @@ function METHODS.FindFirstChild(self, name, deep)
 	return nil
 end
 METHODS.WaitForChild = METHODS.FindFirstChild
+function METHODS.FindFirstChildOfClass(self, class)
+	for _, child in rawget(self, "_children") do
+		if child.ClassName == class then
+			return child
+		end
+	end
+	return nil
+end
+function METHODS.Clone(self)
+	local copy = rawget(self, "_new")(self.ClassName)
+	for key, value in rawget(self, "_props") do
+		if key ~= "Parent" and key ~= "Triggered" then
+			copy[key] = value
+		end
+	end
+	for name, value in rawget(self, "_attributes") do
+		copy:SetAttribute(name, value)
+	end
+	for _, child in rawget(self, "_children") do
+		child:Clone().Parent = copy
+	end
+	return copy
+end
+-- (a model goes by its PrimaryPart or HumanoidRootPart, and all of it moves)
+function METHODS.PivotTo(self, to)
+	local main = self.PrimaryPart or self:FindFirstChild("HumanoidRootPart")
+	local by = to * main.CFrame:Inverse()
+	for _, part in self:GetDescendants() do
+		if part:IsA("BasePart") then
+			rawget(part, "_props").CFrame = by * part.CFrame
+		end
+	end
+end
+function METHODS.AddPersistentPlayer() end
+function METHODS.SetNetworkOwner(self, player)
+	rawget(self, "_props").Owner = player
+end
+function METHODS.GetNetworkOwner(self)
+	return self.Owner
+end
+-- a seat takes a humanoid at once
+local function sit(self, humanoid)
+	self.Occupant = humanoid
+	humanoid.Sit = true
+end
 function METHODS.FindFirstChildWhichIsA()
 	return nil
 end
@@ -94,6 +148,12 @@ function META.__index(self, key)
 	local props = rawget(self, "_props")
 	if key == "CFrame" and props.CFrame == nil then
 		return roblox.CFrame.new(props.Position or roblox.Vector3.zero)
+	elseif key == "Sit" and props.ClassName == "Seat" then
+		return sit
+	elseif key == "Position" and props.CFrame ~= nil then
+		return props.CFrame.Position
+	elseif key == "Occupant" and props.Occupant ~= nil and not props.Occupant.Sit then
+		return nil -- (they've stood up)
 	end
 	return props[key]
 end
@@ -108,14 +168,30 @@ function META.__newindex(self, key, value)
 		if value then
 			table.insert(rawget(value, "_children"), self)
 		end
+	elseif key == "CFrame" and props.CFrame ~= nil and rawget(self, "_welded") then
+		-- what's welded to it goes with it
+		local by = value * props.CFrame:Inverse()
+		for _, part in rawget(self, "_welded") do
+			part.CFrame = by * part.CFrame
+		end
+	elseif key == "Position" and props.CFrame ~= nil then
+		props.CFrame = roblox.CFrame.new(value) * props.CFrame.Rotation
+	elseif key == "Part1" and props.ClassName == "WeldConstraint" then
+		local list = rawget(props.Part0, "_welded") or {}
+		rawset(props.Part0, "_welded", list)
+		table.insert(list, value)
 	end
 	props[key] = value
 end
-local function newInstance(world, class)
+local newInstance
+function newInstance(world, class)
 	local self = setmetatable({
 		_props = { ClassName = class, Name = class },
 		_children = {},
 		_attributes = {},
+		_new = function(of)
+			return newInstance(world, of)
+		end,
 	}, META)
 	if class == "ProximityPrompt" then
 		self.Triggered = newSignal(world)
@@ -172,10 +248,12 @@ function Sandbox.new(options)
 			for _, one in due do
 				run(one.thread, 0.1)
 			end
+			world.heartbeat:Fire(0.1)
 		end
 	end
 
 	-- the engine's services
+	world.heartbeat = newSignal(world)
 	world.workspace = newInstance(world, "Workspace")
 	world.workspace.GetServerTimeNow = function()
 		return world.clock
@@ -185,7 +263,12 @@ function Sandbox.new(options)
 	map.Parent = world.workspace
 	local players = newInstance(world, "Players")
 	players.PlayerAdded, players.PlayerRemoving = newSignal(world), newSignal(world)
+	world.removing = players.PlayerRemoving
 	world.players = {}
+	world.storage = newInstance(world, "ServerStorage")
+	function world.new(class)
+		return newInstance(world, class)
+	end
 	players.GetPlayers = function()
 		return table.clone(world.players)
 	end
@@ -196,7 +279,7 @@ function Sandbox.new(options)
 					return pathOf(string.match(path, "^(.*)/[^/]*$") or "")
 				elseif key == "FindFirstChild" then
 					return function(_, name)
-						local own = options.services and options.services[name]
+						local own = options.services and options.services[name] or table.find(options.real, name)
 						return if own
 							then setmetatable({ _path = `{path}/{name}` }, {
 								__index = { IsA = function() return true end },
@@ -218,13 +301,14 @@ function Sandbox.new(options)
 		Workspace = world.workspace,
 		Players = players,
 		ReplicatedStorage = pathOf("src"),
-		ServerStorage = newInstance(world, "ServerStorage"),
+		ServerStorage = world.storage,
 		CollectionService = {
 			GetTagged = function()
 				return {}
 			end,
 		},
 		RunService = {
+			Heartbeat = world.heartbeat,
 			IsStudio = function()
 				return true
 			end,
@@ -422,13 +506,21 @@ function Sandbox.new(options)
 		local player = newInstance(world, "Player")
 		player.Name = `Player{#world.players + 1}`
 		player.UserId = #world.players + 1
+		player.CharacterAdded, player.CharacterRemoving = newSignal(world), newSignal(world)
 		player.Character = newInstance(world, "Model")
 		local root = newInstance(world, "Part")
 		root.Name = "HumanoidRootPart"
+		root.Size = roblox.Vector3.new(2, 2, 1)
 		root.Position = at or roblox.Vector3.zero
 		root.Parent = player.Character
+		local humanoid = newInstance(world, "Humanoid")
+		humanoid.Health, humanoid.HipHeight, humanoid.JumpPower, humanoid.JumpHeight, humanoid.WalkSpeed = 100, 2, 50, 7.2, 16
+		humanoid.Died = newSignal(world)
+		humanoid.Parent = player.Character
+		player.Parent = players
 		world.data[player] = data
 		table.insert(world.players, player)
+		players.PlayerAdded:Fire(player)
 		for _, fn in loaded do
 			world.spawn(fn, player, data)
 		end
@@ -444,6 +536,7 @@ function Sandbox.new(options)
 		end
 		players.PlayerRemoving:Fire(player)
 		table.remove(world.players, table.find(world.players, player))
+		player.Parent = nil
 		world.data[player] = nil
 	end
 
