@@ -51,10 +51,25 @@
 --              again from it), a clone tagged ResidentialStreetsWayInCut the east piece. Linden Court
 --              cuts the same sidewalk first: after a rerun of Linden, run AskD again. No tree or lamp
 --              stands within 10 of it; nothing else on Market Street moves.
+-- (2026-12-27; Julie: "2. yes", for Level 13's dog walk, docs/gameplay/DOG_WALKING_PLAN.md section 7)
+--   MarketCrossing  A painted crossing over Market Street, in Streets.MarketCrossing: on Linden Court's
+--              west side (its middle x -413.5), between the crescent's homes and Linden Court, from
+--              the north kerb (z -1051) to the south (z -1029). As at the mouths: a kerb ramp let into
+--              each sidewalk (3 wide, 2 deep, 0.2 up to 0.8), a zebra between them (stripes 2 wide, 4
+--              apart, 4.4 long, over the bike lanes, which stay as they are) and a stop line 2 back
+--              each way, across the lane and its bike lane, as on Gateway Drive (MotorRow). The
+--              stripes are Stripe1 to Stripe5, north to south, each its own flat piece, so a
+--              painting job can show them worn and roll them fresh. Market's two
+--              sidewalks (the greybox's) are cut round each ramp: each part keeps its west piece (its
+--              size before the cut kept in ResidentialStreetsCrossingSize and ...CrossingPosition), and
+--              clones tagged ResidentialStreetsCrossingCut are the flank behind the ramp and the east
+--              piece. Crescent and Linden cut the same sidewalks first: after a rerun of either, run
+--              MarketCrossing again. No tree, lamp, bed or plant stands within 20 of it; nothing else
+--              on Market Street moves.
 -- tools/westbridge-plan/crescent-checks.luau checks the line, the clearances, the cuts and the
 -- corners before building (lune run tools/westbridge-plan/crescent-checks).
 --   ResidentialStreets.build("Crescent")
---   ResidentialStreets.build("Linden") -- then AskA, Courtyard, SouthBlock, AskD
+--   ResidentialStreets.build("Linden") -- then AskA, Courtyard, SouthBlock, AskD, MarketCrossing
 --   ResidentialStreets.report()   -- counts and the as-built points for Residential (read-only)
 
 local WB = require(script.Parent.WB)
@@ -618,11 +633,103 @@ function RS.southBlock()
 end
 
 ----------------------------------------------------------------------------------------------------
+-- MarketCrossing (2026-12-27): the painted crossing over Market Street at Linden Court (see the top)
+----------------------------------------------------------------------------------------------------
+local MX = {
+	X = -413.5, -- its middle (x): just west of Linden Court's corner, clear of the lane's own kerb ramp (x -409 to -407)
+	NORTH = { kerb = WC.MARKET_KERB, back = WC.MARKET_BACK }, -- Market's north sidewalk (z -1051 to -1056)
+	SOUTH = { kerb = LC.MARKET.kerb, back = LC.MARKET.back }, -- its south sidewalk (z -1029 to -1024)
+	ZEBRA = WC.WALK - 0.6, -- the stripes' length across, as at the mouths
+	CENTRE = -1040, -- Market's middle (z): a bike lane of 4 and a lane of 7 each side
+	NAME = "Market Street at Linden Court",
+}
+RS.MARKET_CROSSING = MX
+
+-- A greybox Market Street sidewalk cut round the crossing's kerb ramp: the part keeps the piece west of
+-- the ramp; clones tagged ResidentialStreetsCrossingCut are the flank behind the ramp and the piece east
+-- of it. Its size before the cut is kept (ResidentialStreetsCrossingSize and ...CrossingPosition), so a
+-- rerun starts again from it.
+local function cutForCrossing(market, kerb, back)
+	for _, d in market:GetChildren() do
+		if d:GetAttribute(KEY .. "CrossingCut") then d:Destroy() end
+	end
+	local zc = (kerb + back) / 2
+	local R = WC.KERB_RAMP
+	local x0, x1 = MX.X - R.wide / 2, MX.X + R.wide / 2
+	local part
+	for _, p in market:GetChildren() do
+		if p.Name == "Sidewalk" and p:IsA("BasePart") then
+			local s0 = p:GetAttribute(KEY .. "CrossingSize")
+			if s0 then
+				p.Size, p.Position = s0, p:GetAttribute(KEY .. "CrossingPosition")
+			end
+			if math.abs(p.Position.Z - zc) < 0.1 and p.Position.X - p.Size.X / 2 < x0 - 1 and p.Position.X + p.Size.X / 2 > x1 + 1 then
+				part = p
+			end
+		end
+	end
+	assert(part, string.format("MarketCrossing: Market Street's sidewalk at z %.1f across x %.1f not found", zc, MX.X))
+	local s, c = part.Size, part.Position
+	part:SetAttribute(KEY .. "CrossingSize", s)
+	part:SetAttribute(KEY .. "CrossingPosition", c)
+	local a0, a1 = c.X - s.X / 2, c.X + s.X / 2
+	local zr = kerb + math.sign(back - kerb) * R.deep -- the ramp's top edge, in the walk
+	local function shape(p, u0, u1, z0, z1)
+		p.Size = V(u1 - u0, s.Y, math.abs(z1 - z0))
+		p.Position = V((u0 + u1) / 2, c.Y, (z0 + z1) / 2)
+	end
+	for _, q in { { x0, x1, zr, back }, { x1, a1, kerb, back } } do -- the flank behind the ramp; east of it
+		local p = part:Clone()
+		for k in p:GetAttributes() do p:SetAttribute(k, nil) end
+		p:SetAttribute(KEY .. "CrossingCut", true)
+		p.Parent = market
+		shape(p, q[1], q[2], q[3], q[4])
+	end
+	shape(part, a0, x0, kerb, back) -- west of it
+	return a0, a1
+end
+
+function RS.marketCrossing()
+	local market = greybox("Roads/Market Street")
+	assert(market, "MarketCrossing: the greybox's Market Street not found")
+	local m = section("MarketCrossing", { Street = "Market Street", Crossing = MX.NAME, Serves = "Level 13's dog walk" })
+	local walks, paint = WB.model(m, "Sidewalks"), WB.model(m, "Paint")
+	local R = WC.KERB_RAMP
+	local cuts = {}
+	-- 1. a kerb ramp let into each sidewalk, its foot on the kerb line, rising into the walk
+	for _, side in { MX.NORTH, MX.SOUTH } do
+		local a0, a1 = cutForCrossing(market, side.kerb, side.back)
+		table.insert(cuts, string.format("x %.0f..%.0f", a0, a1))
+		local into = math.sign(side.back - side.kerb)
+		local zr = side.kerb + into * R.deep
+		WB.rect(walks, "RampBase", MX.X - R.wide / 2, math.min(side.kerb, zr), MX.X + R.wide / 2, math.max(side.kerb, zr), 0, Y, L.walk)
+		wedge(walks, "KerbRamp", V(MX.X, 0, side.kerb), V(0, 0, into), R.wide, R.deep, Y, WALK_Y, L.walk)
+	end
+	-- 2. the zebra between the kerbs, over the bike lanes (their green stays whole; the stripes stand 0.01
+	-- above it), its stripes numbered north to south, each its own flat piece for a painting job
+	local zebra = WB.crosswalk(paint, V(MX.X, 0, MX.NORTH.kerb), V(MX.X, 0, MX.SOUTH.kerb), MX.ZEBRA, Y)
+	zebra:SetAttribute("Crossing", MX.NAME)
+	local stripes = zebra:GetChildren()
+	table.sort(stripes, function(a, b) return a.Position.Z < b.Position.Z end)
+	for i, s in stripes do s.Name = "Stripe" .. i end
+	-- 3. a stop line each way, 2 back from the zebra (its middle), as at the mouths, across the lane and
+	-- its bike lane (bikes wait behind it too), as on Gateway Drive: traffic drives on the right, so
+	-- eastbound (+x) keeps to the south half and meets the crossing from the west
+	for _, way in { { -1, MX.CENTRE, MX.SOUTH.kerb }, { 1, MX.NORTH.kerb, MX.CENTRE } } do
+		local xs = MX.X + way[1] * (MX.ZEBRA / 2 + 2.0)
+		WB.strip(paint, "StopLine", V(xs, 0, way[2] + 0.3), V(xs, 0, way[3] - 0.3), 1.0, Y, Y + 0.03, L.paint)
+	end
+	print(string.format("[ResidentialStreets] MarketCrossing: %s at x %.1f, kerb ramps both sides, %d stripes, a stop line each way; Market's sidewalks cut at it (north %s, south %s)",
+		MX.NAME, MX.X, #stripes, cuts[1], cuts[2]))
+	return m
+end
+
+----------------------------------------------------------------------------------------------------
 -- The report (read-only): the parts, and where each driveway now meets the kerb and the back edge
 ----------------------------------------------------------------------------------------------------
 function RS.report()
 	local out = {}
-	for _, name in { "LindenCourt", "LoopStrip", "LindenCourtyard", "WayIn" } do
+	for _, name in { "LindenCourt", "LoopStrip", "LindenCourtyard", "WayIn", "MarketCrossing" } do
 		local s = streets():FindFirstChild(name)
 		if s then
 			local lights, shadows = 0, 0
@@ -662,6 +769,7 @@ local SECTIONS = {
 	Courtyard = RS.courtyard,
 	SouthBlock = RS.southBlock,
 	AskD = RS.askD,
+	MarketCrossing = RS.marketCrossing,
 }
 
 function RS.build(name)

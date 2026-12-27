@@ -27984,6 +27984,59 @@ test("(2026-12-27) no script loads itself again through the ones it loads", func
 	eq(loop() ~= nil, true, "the forklifts' loop is seen")
 end)
 
+test("streets: Market Street's painted crossing at Linden Court, for Level 13's dog walk, as the town's crossings are, nothing moved (World, 2026-12-27)", function()
+	local src = require("@lune/fs").readFile("tools/westbridge-build/ResidentialStreets.luau")
+	local WC = require("../tools/westbridge-build/WillowCrescent")
+	local R = WC.KERB_RAMP
+	eq(R.wide == 3 and R.deep == 2 and WC.WALK == 5, true, "the mouths' kerb ramps and the 5 walk")
+	local X = tonumber(src:match("\nlocal MX = {\n\tX = (%-[%d%.]+),"))
+	eq(X, -413.5, "its middle")
+	eq(src:find("\tNORTH = { kerb = WC.MARKET_KERB, back = WC.MARKET_BACK },", 1, true) ~= nil, true, "the north sidewalk")
+	eq(src:find("\tSOUTH = { kerb = LC.MARKET.kerb, back = LC.MARKET.back },", 1, true) ~= nil, true, "the south sidewalk")
+	eq(src:find("\tZEBRA = WC.WALK - 0.6,", 1, true) ~= nil, true, "the stripes as long as the mouths'")
+	-- Linden Court's lane (x -407 to -393) and its west kerb ramp (x -409 to -407): the crossing's ramps
+	-- (3 wide) stand at least 2 west of it, so a full piece of walk stays between
+	local lane0 = tonumber(src:match("ROAD = { (%-%d+), %-%d+ }, %-%- the lane's asphalt"))
+	eq(lane0, -407, "Linden Court's lane")
+	eq(X + R.wide / 2 <= lane0 - R.deep - 2, true, "clear of Linden Court's own kerb ramp")
+	-- inside the two greybox sidewalk pieces it cuts: the north one runs from the west mouth's corner to
+	-- the east mouth's (x -454.7 to -325 in Studio), the south one from x -572 to Linden's ramp at -409
+	local function cornersX(m)
+		local a, b = m.corners[1].TA[1], m.corners[-1].TA[1]
+		return math.min(a, b), math.max(a, b)
+	end
+	local _, w1 = cornersX(WC.MOUTHS.West)
+	local e0 = cornersX(WC.MOUTHS.East)
+	eq(X - R.wide / 2 - 1 > w1 and X + R.wide / 2 + 1 < e0, true, "between the crescent's mouths, on the north sidewalk")
+	eq(X - R.wide / 2 - 1 > -572 and X + R.wide / 2 + 1 < lane0 - R.deep, true, "on the south sidewalk, west of Linden's ramp")
+	-- the zebra as WB.crosswalk lays it: stripes 2 wide, 4 apart, 2 short of each kerb, over both bike lanes
+	local span = WC.MARKET_KERB - -1029
+	eq(span, -22, "kerb to kerb")
+	local n = math.floor(math.abs(span) / 4)
+	eq(n, 5, "five stripes")
+	local first = 2 + (math.abs(span) - n * 4) / 2 - 1
+	eq(first, 2, "2 from the north kerb, 2 short of the south")
+	-- the build: registered, numbered stripes in a named model, ramps the mouths' shape, a stop line each way
+	eq(src:find("\tMarketCrossing = RS.marketCrossing,\n", 1, true) ~= nil, true, "a section of its own")
+	eq(src:find('"WayIn", "MarketCrossing" }', 1, true) ~= nil, true, "in the report")
+	local body = src:match("\nfunction RS%.marketCrossing%(%)(.-)\nend\n")
+	eq(body ~= nil, true, "RS.marketCrossing")
+	eq(body:find('section("MarketCrossing", { Street = "Market Street", Crossing = MX.NAME, Serves = "Level 13\'s dog walk" })', 1, true) ~= nil, true, "Streets.MarketCrossing")
+	eq(body:find('WB.crosswalk(paint, V(MX.X, 0, MX.NORTH.kerb), V(MX.X, 0, MX.SOUTH.kerb), MX.ZEBRA, Y)', 1, true) ~= nil, true, "the zebra kerb to kerb")
+	eq(body:find('for i, s in stripes do s.Name = "Stripe" .. i end', 1, true) ~= nil, true, "Stripe1 to Stripe5, each its own piece")
+	eq(body:find('zebra:SetAttribute("Crossing", MX.NAME)', 1, true) ~= nil, true, "the crossing's name on it")
+	eq(body:find('wedge(walks, "KerbRamp", V(MX.X, 0, side.kerb), V(0, 0, into), R.wide, R.deep, Y, WALK_Y, L.walk)', 1, true) ~= nil, true, "a kerb ramp each side")
+	eq(body:find('WB.rect(walks, "RampBase"', 1, true) ~= nil, true, "its base")
+	eq(select(2, body:gsub('WB.strip%(paint, "StopLine"', "")), 1, "one stop line call")
+	eq(body:find("{ { -1, MX.CENTRE, MX.SOUTH.kerb }, { 1, MX.NORTH.kerb, MX.CENTRE } }", 1, true) ~= nil, true, "eastbound in the south half, westbound in the north")
+	-- nothing taken away: the only things destroyed are its own cut clones, and nothing is set aside
+	local cut = src:match("\nlocal function cutForCrossing%(market, kerb, back%)(.-)\nend\n")
+	eq(cut ~= nil, true, "cutForCrossing")
+	eq(select(2, cut:gsub(":Destroy%(%)", "")), 1, "one Destroy")
+	eq(cut:find('if d:GetAttribute(KEY .. "CrossingCut") then d:Destroy() end', 1, true) ~= nil, true, "its own clones only")
+	eq(body:find("Destroy", 1, true) == nil and body:find("setAside", 1, true) == nil, true, "nothing else removed")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
