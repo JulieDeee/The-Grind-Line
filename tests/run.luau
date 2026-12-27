@@ -6103,8 +6103,8 @@ test("(2026-12-27) the dog walks from Level 10 on: dogs, order, places, pay, and
 	local DogOuting = require("../src/shared/Util/DogOuting")
 	local fs = require("@lune/fs")
 	local want = {
-		FourDogWalk = { level = 10, dogs = 4, pay = 405, xp = 230, seconds = 195, callers = "Alvarez,Davis,Morgan,Rivera" },
-		LakeDogWalk = { level = 11, dogs = 2, pay = 375, xp = 265, seconds = 180, callers = "Bennett,Tran" },
+		FourDogWalk = { level = 10, dogs = 4, pay = 375, xp = 215, seconds = 180, callers = "Alvarez,Davis,Morgan,Rivera" },
+		LakeDogWalk = { level = 11, dogs = 2, pay = 345, xp = 245, seconds = 165, callers = "Bennett,Tran" },
 		NeighborhoodDogWalk = { level = 13, dogs = 3, pay = 345, xp = 245, seconds = 165, callers = "Chen,Vasquez" },
 	}
 	local function r5(n)
