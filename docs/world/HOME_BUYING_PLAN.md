@@ -59,13 +59,13 @@ thing to settle: he's needed at the desk and at the home. I'd have him drawn on 
 ### The design visit
 
 **Julie:** "lakewalk realty can also walk them through the process of designing there new home". After the key, Mr. Lockwood introduces the designer
-at the interior design department, in the same office. (She's Ms. Costa, Julie's choice of 2026-12-27: "i was thinking costa too". Her portrait isn't uploaded yet.)
+at the interior design department, in the same office. (She's Ms. Costa, Julie's choice of 2026-12-27: "i was thinking costa too". Her portrait is uploaded: rbxassetid://97240490811114, the cut Julie chose.)
 
 | Stop | What the player does | On the phone |
 |---|---|---|
 | **1. A look** | At the designer's desk, pick one of three sample boards: Modern Comfort, Urban Living or Natural Retreat. Or keep it plain | Three pictures and **Keep it plain** |
 | **2. See it at home** | At home, the whole flat shows that look, in the real rooms. The designer is there | **Keep this look** or **Change a room** |
-| **3. Room by room** | Stand in a room and try its walls, then its floor. The room changes at once | One room at a time: a few colors, a few floors, the price, **Keep** or **Next room** |
+| **3. Room by room** | Stand in a room and try its walls, then its floor. The room changes at once | One room at a time: 12 paint colors, then the four to six floors that suit the room. The look's own come first. The price, **Keep** or **Next room** |
 | **4. Furniture** | Pick a place in the room and see a piece standing in it | The three collections' pieces for that place, each with its price; pieces already owned come first |
 | **5. Done** | "It's all yours. Come and see me any time." | What was chosen, and what it cost |
 
@@ -80,8 +80,13 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
 - **Only what's approved is offered:** paint and floors for cash, one room at a time; the three collections; each piece bought separately.
 - **Design Kits** (whole rooms for Robux) come last, once Julie has approved one. The whole kit shows in the player's own home before they buy. The designer
   mentions them once, never opens a Robux page by surprise, and everything else stays for cash.
-- **The price of paint and of a floor isn't set anywhere yet.** Interior Design and Gameplay propose it, and Julie approves it.
-- **Interior Design proposes the room** in office A, the paints and floors on offer, and which of them go with each of the three looks. Julie sees them first.
+- **Prices, proposed by Interior Design:** $50 a room for paint and $100 a room for a floor, whatever the color, the floor or the home. All three rooms of the
+  smaller flat come to $450. Gameplay checks them against pay, and Julie approves them.
+- **The department's room** is upstairs office 3, next door to Mr. Lockwood's office 2, about 11 studs away. The three look boards lie on Ms. Costa's desk; the
+  12 paints and 9 floors hang on the side walls. A board in the lobby says who's upstairs. Nothing is removed. The places, colors, floors and looks are in
+  [OFFICE_PARK_FURNISHING.md](OFFICE_PARK_FURNISHING.md), section 10; the package's rules are in
+  [SWAPPABLE_INTERIOR_STANDARD.md](SWAPPABLE_INTERIOR_STANDARD.md). It's a proposal: Julie sees it first.
+- **"Keep it plain"** is what comes free with every home: warm white walls, light oak floors, and white tile in the kitchen and bathroom.
 
 ### Day one: what comes with the home
 
@@ -91,11 +96,12 @@ player's own furniture moves in. The rest is Julie's choice:
 | | On day one the player has | Good | Bad |
 |---|---|---|---|
 | **A. What's decided, and no more** | Plain finished rooms and their own furniture | Simplest | A player who never bought furniture walks into empty rooms |
-| **B. A welcome gift** (recommended) | A, plus the look picked at the first visit: walls and floors in every room. Anyone without a bed or a sofa gets one in that look | Nobody has an empty home, and the first visit ends with a home that looks finished | Gives away up to $450 of furniture and the first paint and floors |
+| **B. A welcome gift** (recommended) | A, plus the look picked at the first visit: walls and floors in every room. Anyone without a bed or a sofa gets one in that look | Nobody has an empty home, and the first visit ends with a home that looks finished | In the smaller flat it gives away up to $900: $450 of walls and floors, and $450 for a bed and a sofa |
 | **C. Fully furnished** | A whole collection free, worth $1,530 | Finished at once | Nothing left to choose or buy, and it's unfair to players who paid for theirs |
 
 - **With B, the gift is given once, for the first home only.** Changing a wall or a floor later costs cash, as decided.
-- **The gift bed and sofa are ordinary pieces.** They're owned for good and move along to the next home.
+- **What comes with the home doesn't change:** it still has no furniture in it, as Julie decided. The bed and sofa are a separate, one-time gift of ordinary
+  pieces, owned for good, and they move along to the next home.
 - **They need nothing new made:** the beds and sofas of all three collections are in the shop today.
 
 ## 2. Prices from real earnings
@@ -187,11 +193,12 @@ answer isn't B or C. It's that friends visit each other's homes, which A allows.
 ## 5. What's still missing inside
 
 **Done, in all 33:** walls, rooms, stairs, doors, windows, blinds, ceiling lights, and checked places for the furniture.
+The blinds and ceiling lights stand in until the insides are made; the home's own then take their place, on its owner's screen.
 **Not made yet:** everything below.
 
 | Piece of work | Who | Needed for |
 |---|---|---|
-| Wall and floor finishes, light fittings, window blinds or curtains | Interior Design | every home |
+| Wall and floor finishes, light fittings, window blinds (curtains wait for Julie's look at the catalog) | Interior Design | every home |
 | Kitchen units, bathroom fittings, washer and dryer | Interior Design | every home; one set, laid out for each plan |
 | The four approved pieces: wardrobe, chest of drawers, dressing table, table for four | Interior Design; Julie sees a sample of each | the bedrooms and kitchens |
 | The list of rooms and places for each plan, from the approved floor plans | Residential | every home |
@@ -201,7 +208,7 @@ answer isn't B or C. It's that friends visit each other's homes, which A allows.
 | Mr. Lockwood's desk in office A | World, with Interior Design | the first call |
 | The design department's room, its sample boards, and the paints and floors on offer | Interior Design proposes, World builds | the design visit |
 | Trying a wall, a floor or a piece in the real room before paying | Interior Design draws it, Gameplay takes the payment | the design visit and the Home app |
-| Ms. Costa's portrait, not uploaded yet | Executive Development, with Julie's yes | the design visit |
+| Ms. Costa's portrait: uploaded (rbxassetid://97240490811114), Roblox's preview still pending on 2026-12-27 | Executive Development | the design visit |
 
 **By home type, in the order I'd build them:**
 
@@ -296,6 +303,7 @@ owner's display name. Gameplay decides whether this needs a new save version; I 
 | 6 | **The five customers' homes aren't for sale,** with Ms. Young in flat A1? | **Yes** |
 | 7 | **Mr. Lockwood is the realtor,** at a desk upstairs in office A? | **Yes** |
 | 8 | **Day one:** only what's decided (A), a welcome gift of the first look with a bed and sofa for anyone without (B), or fully furnished (C)? | **B** |
+| 9 | **Decorating prices:** $50 a room for paint, $100 a room for a floor, once Gameplay has checked them? | **Yes** |
 
 **Where the numbers come from.** Pay an hour, XP an hour and Level 15's length are from `LEVEL_15_IDEAS.md`; the pay rule is `PAY_XP_FRAMEWORK.md`; the older
 prices are `Config/Economy.luau`; the helper's price is Julie's (2026-12-26). The levels after 14 are counted as 6,000, 7,000, 8,000 and 9,000 XP, one
