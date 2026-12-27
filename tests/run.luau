@@ -27876,6 +27876,41 @@ test("office park: Fernway's property map is Julie's picture, its pins and cards
 	eq(head ~= nil and head:find("collide = false", 1, true) ~= nil and head:find("shadow = false", 1, true) ~= nil, true, "the pin heads")
 end)
 
+-- (2026-12-27) Mr. Langford at his desk in office B's upstairs office 2 (section 9; Julie: "Yes, all three")
+test("office park: Mr. Langford's office is office B's office 2, set up as section 9 has it, nothing taken out (World, 2026-12-27)", function()
+	local src = require("@lune/fs").readFile("tools/westbridge-build/OfficePark.luau")
+	eq(src:find("\nlocal LANGFORD = { office = 2, computer = -1.5, chair = 0.4 }\n", 1, true) ~= nil, true, "office 2; the computer and chair's places")
+	-- office B's office 2 only: every other office keeps its chair at c and its computer at c - 0.6
+	local furniture = src:match("\nlocal function upperFurniture%(m, o%)(.-)\nend\n")
+	eq(furniture ~= nil, true, "upperFurniture")
+	eq(furniture:find("local his = TOUCHES[o.name] and i == LANGFORD.office", 1, true) ~= nil, true, "his office only")
+	eq(furniture:find('lib(of, "CateringConferenceChair", o, c + (if his then LANGFORD.chair else 0), 6.2, y, 0, 1, "soft")', 1, true) ~= nil, true, "his chair")
+	eq(furniture:find("computer(of, o, c + (if his then LANGFORD.computer else -0.6), 8.7, y + 3.0, 0, -1)", 1, true) ~= nil, true, "the computer")
+	-- both stay on the desk (u c - 2.5 to c + 2.5): the screen is 1.85 wide; the chair in its 3 behind it
+	eq(-1.5 - 1.85 / 2 >= -2.5 and 0.4 + 1 <= 2.5, true, "still at the desk")
+	-- the touches, in Upper.Fernway.Langford
+	local upper = src:match("\nlocal function upperTouches%(up, o%)(.-)\nend\n")
+	eq(upper ~= nil, true, "upperTouches")
+	eq(upper:find('local lf = WB.model(fw, "Langford")', 1, true) ~= nil, true, "his touches' model")
+	-- the plate: beside the door (u 24.35 to 28.35), not on it; on the corridor's side of the wall (v 24.4)
+	local p0, p1 = upper:match('RU%(lf, "NamePlate", o, ([%d.]+), 24.4, ([%d.]+), 24.45, y %+ 4.8, y %+ 5.6,')
+	eq(p0 ~= nil and tonumber(p0) >= 28.35 and math.abs(tonumber(p1) - tonumber(p0) - 1.4) < 1e-6, true, "the plate beside the door, 1.4 wide")
+	eq(upper:find('{ { "MR. LANGFORD", 0.35, 0.36, SANS }, { "PROPERTY MANAGER", 0.72, 0.2, SEMIBOLD } }', 1, true) ~= nil, true, "his name over his title")
+	-- on the desk (u 23.85 to 28.85, v 7.6 to 10.4): the open plan, the two rolls past the clock, the fern
+	eq(upper:find('Build.part(lf, "SitePlan", V(1.6, 0.8, 0.01), CFrame.fromMatrix(at(o, 26.75, 9.9, desktop + 0.005)', 1, true) ~= nil, true, "the open plan")
+	eq(26.75 - 0.8 >= 23.85 and 26.75 + 0.8 <= 28.85 and 9.9 - 0.4 >= 9.3 and 9.9 + 0.4 <= 10.4, true, "the plan on the visitors' half")
+	eq(upper:find("for _, u in { 28.45, 28.65 } do", 1, true) ~= nil and upper:find('Build.part(lf, "RolledPlan", V(1.4, 0.18, 0.18), CFrame.new(at(o, u, 9.65, desktop + 0.09))', 1, true) ~= nil, true, "the rolled plans")
+	eq(28.45 - 0.09 >= 28.35 and 28.65 + 0.09 <= 28.75 and 9.65 - 0.7 >= 8.95 and 9.65 + 0.7 <= 10.35, true, "the rolls past the clock")
+	eq(upper:find('urban(lf, "NaturalRetreatPottedFern", o, 24.5, 9.85, desktop, 0, 1, nil, 0.6)', 1, true) ~= nil, true, "the small fern")
+	-- the in-place run slides the two pieces, each only from its old place
+	local run = src:match("\nfunction OP%.fernway%(%)(.-)\nend\n")
+	eq(run ~= nil, true, "OP.fernway")
+	eq(run:find('slideAlong(his, o, "CateringConferenceChair", c, 6.2, 0, LANGFORD.chair)', 1, true) ~= nil, true, "the chair slides")
+	eq(run:find('slideAlong(his, o, "DeskComputer", c, 8.7, -0.6, LANGFORD.computer)', 1, true) ~= nil, true, "the computer slides")
+	local slide = src:match("\nlocal function slideAlong%(office, o, kind, c, v, from, to%)(.-)\nend\n")
+	eq(slide ~= nil and slide:find(":Destroy()", 1, true) == nil and slide:find("already in its place", 1, true) ~= nil, true, "nothing taken out; a rerun leaves it")
+end)
+
 -- (2026-12-27) Roblox refuses modules that load each other in a loop: whoever is in it fails, and the server
 -- doesn't start. ForkliftLink loaded ForkliftService at its top, which led back to JobService and to it.
 test("(2026-12-27) no script loads itself again through the ones it loads", function()
