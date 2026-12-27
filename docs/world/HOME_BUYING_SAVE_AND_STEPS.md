@@ -93,8 +93,8 @@ and floors stay with the home they were put in, and the page says the exact amou
 **Department 12 agreed this list on 2026-12-27,** with four small changes, now in the table. All the pages are drawn: `captures/home-buying-phone-2026-12-27/`. They
 went to Julie through Executive Development. Residential checked them against the homes: the addresses, floors, rooms, prices and sums are right.
 - **To fix on the floor plan:** the row of wardrobes in the bedroom comes out, since wardrobes don't come with the home. The balcony door goes in.
-- **"5 of your 10 pieces"** is right today: sofa, TV, dining table, bed and side table. The page should count the places in the list, because four more
-  open when the wardrobe, chest and dressing table go on sale (two are for wardrobes).
+- **The phone lists a place only once there's a piece on sale to put in it.** So this condo shows five today: sofa, TV, dining table, bed and side table, and
+  "5 of your 10 pieces" is right. Four more places open when the wardrobe (two places), chest and dressing table go on sale; Julie sees a sample of each first.
 
 ## 4. Who does what next
 
