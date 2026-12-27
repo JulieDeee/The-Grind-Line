@@ -112,17 +112,15 @@ Julie, verbatim: "i have so many future customer portraits already made in custo
 named `pc_exp_054_holloway.png`). All are the approved soft-3D look on plain grey, and tall (2:3; number 4 is 832 × 1248, the rest 1344 × 2016). **Look here
 first before asking Julie for a new portrait.** This is not the retired photorealistic library in Part 2.
 
-- **None is uploaded, cast or in the game.** Each one used needs Julie's yes for the role and for the upload, then a square cut from the top of
+- **Only Costa (17) is cast and uploaded;** none is in the game. Each one used needs Julie's yes for the role and for the upload, then a square cut from the top of
   the picture, saved in `customers/New Customers/`, and a line in Part 1.
 - **Surnames a customer has already,** so these need another name: Bennett (4), Brooks (15), Foster (18), Ellis (19), Chen (38), Dawson (39), Delgado (52).
   Holloway is on two pictures (7 and 54).
 
 **Lakewalk Realty's interior designer: Ms. Costa (approved).** Offered Costa, Lindstrom and Jefferson, Julie, verbatim: "i was thinking costa too"
-(2026-12-27). Number 17, `npc_exp_017_costa.png`. **Not uploaded yet:** the picture is tall and close. A square cut from the top shows no blouse, only the blazer
-and collarbone; a lower one cuts the hair. It waits for a wider square version, or Julie's choice of the close cut. The file will be
-`customer_costa.png` in `customers/New Customers/`. The prompt, for OpenArt with Julie's own Costa picture as the starting image:
-
-> Keep this exact same character, face, hair, earrings, expression, art style and lighting. Zoom out and extend the picture into a square, so her full hair, both shoulders and her upper chest are visible with a little space above her head. She wears the same cream blazer over a terracotta crew-neck top that comes up to the base of her neck. Plain neutral light grey background. Square picture, centered. No text, no logos, nothing in her hands.
+(2026-12-27). Number 17, `npc_exp_017_costa.png`. Told that a square cut from the top shows only the blazer and collarbone, Julie chose it: "use the one
+with no top showing". The file is `customer_costa.png` in `customers/New Customers/` (1344 × 1344, the top of the picture), uploaded the same day.
+Asset 97240490811114, reviewed and shown by Roblox.
 
 # Part 2: RETIRED, the photorealistic library (history only)
 
