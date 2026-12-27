@@ -27789,8 +27789,7 @@ test("office park: office B is Fernway Property Care, its touches office B's onl
 	-- built only for TOUCHES, after the approved pieces
 	eq(src:find('hangArt(pics, o, "breakRoom")\n\tif TOUCHES[o.name] then groundTouches(g, o) end', 1, true) ~= nil, true, "ground")
 	eq(src:find('hangArt(pics, o, "upperCorridor")\n\tif TOUCHES[o.name] then upperTouches(up, o) end', 1, true) ~= nil, true, "upper")
-	-- the waiting ones wait
-	eq(src:find("\nlocal PROPERTY_MAP: number? = nil\n", 1, true) ~= nil, true, "the map's picture waits for Julie's look")
+	-- the hard hats wait (the map's picture is Julie's own since 2026-12-27: the next test)
 	eq(src:find("\nlocal HARD_HATS = false\n", 1, true) ~= nil, true, "the hard hats wait for Julie's yes")
 	-- nothing collides, casts a shadow or stands on the floor; the cabinet's glass isn't window work
 	local ground = src:match("\nlocal function groundTouches%(g, o%)(.-)\nend\n")
@@ -27828,6 +27827,53 @@ test("office park: office B is Fernway Property Care, its touches office B's onl
 	eq(n, 6, "six samples")
 	eq(src:find('NaturalRetreatPottedFern = { 128304327444681, 78172090424863, V(1.7, 1.6, 1.7) }', 1, true) ~= nil, true, "the home catalog's fern")
 	eq(src:find("function OP.fernway()", 1, true) ~= nil, true, "the in-place run")
+end)
+
+-- (2026-12-27) Julie's own map on office B's board ("Yes, upload all three"), with Interior Design's pins
+-- and name cards on it (docs/world/OFFICE_PARK_FURNISHING.md section 9)
+test("office park: Fernway's property map is Julie's picture, its pins and cards as Interior Design placed them (World, 2026-12-27)", function()
+	local src = require("@lune/fs").readFile("tools/westbridge-build/OfficePark.luau")
+	eq(src:find("\nlocal PROPERTY_MAP: number? = 128610120510198\n", 1, true) ~= nil, true, "Julie's picture")
+	eq(src:find("\nlocal MAP_W, MAP_H = 6.2, 3.1\n", 1, true) ~= nil, true, "the whole picture, 2:1")
+	local pins = src:match("\nlocal MAP_PINS: [^\n]-= (%b{})")
+	eq(pins ~= nil, true, "MAP_PINS")
+	local want = {
+		{ "WILLOW CRESCENT", 0.2181, 0.4948, 0.2266, 0.9479 },
+		{ "APARTMENTS", 0.5013, 0.4844, 0.5156, 0.9479 },
+		{ "TOWNHOMES", 0.7799, 0.4948, 0.7799, 0.9479 },
+	}
+	local got = {}
+	for text, px, py, cx, cy in pins:gmatch('text = "([^"]+)", pin = { ([%d.]+), ([%d.]+) }, card = { ([%d.]+), ([%d.]+) }') do
+		table.insert(got, { text, tonumber(px), tonumber(py), tonumber(cx), tonumber(cy) })
+	end
+	eq(#got, 3, "three properties")
+	for i, w in want do
+		for k = 1, 5 do
+			eq(got[i] and got[i][k], w[k], w[1] .. " " .. k)
+		end
+	end
+	-- each card (1.3 x 0.24 on the 6.2 x 3.1 map) on the picture, 0.04 clear of its bottom edge and of
+	-- the next card; each pin on the picture
+	local cw, ch = 1.3 / 6.2, 0.24 / 3.1
+	for i, g in got do
+		eq(g[4] - cw / 2 >= 0 and g[4] + cw / 2 <= 1, true, g[1] .. ": the card across the picture")
+		eq((1 - (g[5] + ch / 2)) * 3.1 >= 0.039, true, g[1] .. ": the card clear of the bottom edge")
+		eq(g[2] > 0 and g[2] < 1 and g[3] > 0 and g[3] < 1, true, g[1] .. ": the pin on the picture")
+		if i > 1 then
+			eq((g[4] - cw / 2 - (got[i - 1][4] + cw / 2)) * 6.2 >= 0.3, true, g[1] .. ": clear of the card before it")
+		end
+	end
+	-- the pins and cards as section 9 gives them, the names semibold
+	eq(src:find("local PIN = { across = 0.14, off = 0.06, look = { color = rgb(192, 57, 43), finish = { material = Enum.Material.SmoothPlastic } } }", 1, true) ~= nil, true, "the pins")
+	eq(src:find("local NAME_CARD = { w = 1.3, h = 0.24, thick = 0.02, off = 0.01, color = rgb(252, 252, 250), ink = rgb(40, 44, 38) }", 1, true) ~= nil, true, "the cards")
+	eq(src:find('local SEMIBOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold)', 1, true) ~= nil, true, "semibold")
+	eq(src:find('gui:FindFirstChildOfClass("TextLabel").FontFace = SEMIBOLD', 1, true) ~= nil, true, "the cards' names semibold")
+	-- seen from the front, the picture's left is the viewer's left, whichever way the office's u runs
+	eq(src:find("return mu + o.side * (f[1] - 0.5) * MAP_W, my + (0.5 - f[2]) * MAP_H", 1, true) ~= nil, true, "the picture's places")
+	-- the pin heads: no collision, no shadow (they're made with Build.part, outside the RU looks)
+	local ground = src:match("\nlocal function groundTouches%(g, o%)(.-)\nend\n")
+	local head = ground and ground:match('Build%.part%(pm, "PinHead".-%}%)')
+	eq(head ~= nil and head:find("collide = false", 1, true) ~= nil and head:find("shadow = false", 1, true) ~= nil, true, "the pin heads")
 end)
 
 -- (2026-12-27) Roblox refuses modules that load each other in a loop: whoever is in it fails, and the server

@@ -1221,14 +1221,26 @@ local WORDS = {
 -- every approved piece stays where it is.
 local TOUCHES = { B = true }
 local FERN_GREEN = rgb(79, 121, 66)
--- The property map's picture: World's own, taken straight down over Willow Crescent, the apartments
--- and the townhomes (2:1, north up, nothing on top of the town). Julie sees it before it's uploaded;
--- until then this is nil and the board hangs with plain cork, no pins and no cards.
-local PROPERTY_MAP: number? = nil
--- Its pins and name cards, once the picture is in: Interior Design gives each card's place, beside its
--- property and clear of the other two. { text, pin = { u, y }, card = { u, y }, width }, the y's above
--- the floor; the cards' words: WILLOW CRESCENT, APARTMENTS, TOWNHOMES.
-local MAP_PINS: { { text: string, pin: { number }, card: { number }, width: number } } = {}
+-- The property map's picture: Julie's own drawing, Willow Crescent on the left, the apartments in the
+-- middle and the townhomes on the right, on cream paper, 1536 x 768 (assets/wall prints/
+-- FernwayPropertyMap.png; uploaded with her yes, 2026-12-27: "Yes, upload all three"). It hangs whole,
+-- uncropped, at 6.2 x 3.1. Nil would leave the board with plain cork, no pins and no cards.
+local PROPERTY_MAP: number? = 128610120510198
+-- Its pins and name cards, placed by Interior Design on the picture (docs/world/OFFICE_PARK_FURNISHING.md
+-- section 9, 2026-12-27): fractions of the picture, x from its left edge and y from its top, seen from
+-- the front. A red pin on open ground in each property; the cards in the cream strip under the drawings,
+-- one under each property, with no pins of their own.
+local MAP_PINS: { { text: string, pin: { number }, card: { number } } } = {
+	{ text = "WILLOW CRESCENT", pin = { 0.2181, 0.4948 }, card = { 0.2266, 0.9479 } }, -- on the road at the bend
+	{ text = "APARTMENTS", pin = { 0.5013, 0.4844 }, card = { 0.5156, 0.9479 } }, -- on the courtyard's path
+	{ text = "TOWNHOMES", pin = { 0.7799, 0.4948 }, card = { 0.7799, 0.9479 } }, -- where the walkways cross
+}
+local MAP_W, MAP_H = 6.2, 3.1
+-- a pin: a red ball head standing 0.06 off the map on a fine steel needle
+local PIN = { across = 0.14, off = 0.06, look = { color = rgb(192, 57, 43), finish = { material = Enum.Material.SmoothPlastic } } }
+-- a name card: lying 0.01 off the map, its name in capitals, half the card's height, semibold
+local NAME_CARD = { w = 1.3, h = 0.24, thick = 0.02, off = 0.01, color = rgb(252, 252, 250), ink = rgb(40, 44, 38) }
+local SEMIBOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold)
 -- The hard hats (white with a fern-green band, generated: GrindLineAssets.FernwayHardHat, one mesh for
 -- all four): Julie sees one sample first, and the four go in only after her yes.
 local HARD_HATS = false
@@ -1283,15 +1295,33 @@ local function groundTouches(g, o)
 	RU(pm, "Frame", o, 30.25, 30.25, 30.4, 30.4, my - 1.75, my + 1.75, wood)
 	RU(pm, "Cork", o, 23.55, 30.32, 30.25, 30.4, my - 1.75, my + 1.75, CORK)
 	if PROPERTY_MAP then
-		local map = RU(pm, "Map", o, 23.8, 30.3, 30.0, 30.32, my - 1.55, my + 1.55, small(rgb(250, 250, 248)))
+		local mu, face = 26.9, 30.3 -- the map's middle (u) and its face (v), which looks toward -v
+		local map = RU(pm, "Map", o, mu - MAP_W / 2, face, mu + MAP_W / 2, face + 0.02, my - MAP_H / 2, my + MAP_H / 2, small(rgb(250, 250, 248)))
 		local d = Instance.new("Decal")
 		d.Face = faceV(-1)
 		d.Texture = "rbxassetid://" .. PROPERTY_MAP
 		d.Parent = map
+		-- a place on the picture, in the office's terms: seen from the front, the viewer's right is +u in
+		-- office B (u runs east) and -u in office A
+		local function at(f: { number }): (number, number)
+			return mu + o.side * (f[1] - 0.5) * MAP_W, my + (0.5 - f[2]) * MAP_H
+		end
 		for _, p in MAP_PINS do
-			RU(pm, "Pin", o, p.pin[1] - 0.06, 30.18, p.pin[1] + 0.06, 30.3, y + p.pin[2] - 0.06, y + p.pin[2] + 0.06, small(rgb(196, 44, 40)))
-			local card = RU(pm, "NameCard", o, p.card[1] - p.width / 2, 30.28, p.card[1] + p.width / 2, 30.3, y + p.card[2] - 0.15, y + p.card[2] + 0.15, small(rgb(250, 250, 246)))
-			boardText(card, faceV(-1), p.text, CARD_TEXT, 100, 0.05, 0.14)
+			local u, h = at(p.pin)
+			local r = PIN.across / 2
+			Build.part(pm, "PinHead", V(PIN.across, PIN.across, PIN.across), CFrame.new(X(o, u), h, Z(face - PIN.off - r)), {
+				color = PIN.look.color,
+				finish = PIN.look.finish,
+				shape = Enum.PartType.Ball,
+				collide = false,
+				shadow = false,
+			})
+			RU(pm, "PinNeedle", o, u - 0.01, face - PIN.off - r, u + 0.01, face, h - 0.01, h + 0.01, small(rgb(176, 178, 182), Enum.Material.Metal))
+			local cu, ch = at(p.card)
+			local c = NAME_CARD
+			local card = RU(pm, "NameCard", o, cu - c.w / 2, face - c.off - c.thick, cu + c.w / 2, face - c.off, ch - c.h / 2, ch + c.h / 2, small(c.color))
+			local gui = boardText(card, faceV(-1), p.text, c.ink, 300, 0.05, 0.25)
+			gui:FindFirstChildOfClass("TextLabel").FontFace = SEMIBOLD
 		end
 	end
 	-- the crew schedule on the corridor's wall, between the second restroom door (49.5) and the break
