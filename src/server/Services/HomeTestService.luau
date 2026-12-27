@@ -4,9 +4,11 @@
 -- drawing is Interior Design's (InteriorController). Nothing is saved, sold or charged, and nothing
 -- is put in the shared world.
 --
--- The models (the kitchen's units, the bath, the samples...) wait in ServerStorage.InteriorProps,
--- which no player receives. The looks' furniture is the shop's (PropService), as named in Interior
--- Design's list, Interiors.TEST_FURNISHING: { [look id] = { ["Living.Sofa"] = model name } }. While a
+-- What's sent is what Interior Design's drawing asks for, by name: the sets of the condo's plan
+-- (InteriorLayout: the bath, the toilet, the tap...) and every look's furniture and decorations
+-- (Interiors.TEST_FURNISHING: { [look id] = { ["Living.Sofa"] = model name } }). No player receives
+-- the places they're kept: ServerStorage.InteriorProps, the shop's pieces (PropService), and the shared
+-- library ServerStorage.GrindLineAssets (the toilet, the basin and the tap are Sawyer Lumber's). While a
 -- tester is near A2 this puts a copy of them all in that player's own PlayerGui.HomeTestProps, a
 -- store that's never drawn, and takes it away once they've gone. The furniture doesn't come through
 -- HomeService.sendPieces: a screen gives those back when its own home doesn't use them (Pieces), so a
@@ -24,7 +26,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local HomePlans = require(ReplicatedStorage.Shared.Config.HomePlans)
 local Interiors = require(ReplicatedStorage.Shared.Config.Interiors)
+local InteriorLayout = require(ReplicatedStorage.Shared.Util.InteriorLayout)
 local PropService = require(script.Parent.PropService)
 local TesterSaveService = require(script.Parent.TesterSaveService)
 
@@ -64,20 +68,51 @@ function HomeTestService.step(distance: number?, has: boolean): "give" | "take" 
 	return nil
 end
 
--- Every model the looks' lists name, once each, in a steady order. `lists` nil: none.
-function HomeTestService.names(lists: { [string]: { [string]: string } }?): { string }
+-- Every model the drawing needs, once each, in a steady order: the plan's own `specs`
+-- (InteriorLayout.build) and the looks' `lists`.
+function HomeTestService.names(specs: { any }, lists: { [string]: { [string]: string } }?): { string }
 	local seen: { [string]: boolean } = {}
 	local out = {}
+	local function add(name: string?)
+		if name and not seen[name] then
+			seen[name] = true
+			table.insert(out, name)
+		end
+	end
+	for _, spec in specs do
+		add(spec.prop)
+	end
 	for _, places in lists or {} do
 		for _, name in places do
-			if not seen[name] then
-				seen[name] = true
-				table.insert(out, name)
-			end
+			add(name)
 		end
 	end
 	table.sort(out)
 	return out
+end
+
+-- A copy of the model called `name`, unturned and unscaled, as it's kept; nil if there's none.
+local function copyOf(name: string): Model?
+	local props = ServerStorage:FindFirstChild("InteriorProps")
+	local library = ServerStorage:FindFirstChild("GrindLineAssets")
+	local found = (props and props:FindFirstChild(name))
+		or PropService.homePiece(name)
+		or (library and library:FindFirstChild(name, true))
+	if not found then
+		return nil
+	end
+	local copy = found:Clone()
+	if copy:IsA("Model") then
+		return copy
+	elseif copy:IsA("BasePart") then -- a library piece kept as one bare mesh
+		local model = Instance.new("Model")
+		model.Name = name
+		copy.Parent = model
+		model.PrimaryPart = copy
+		return model
+	end
+	copy:Destroy()
+	return nil
 end
 
 local function condo(): Vector3?
@@ -99,28 +134,18 @@ local function give(player: Player)
 	store.Enabled = false -- only a store: nothing in it is ever drawn
 	store.ResetOnSpawn = false
 	local count = 0
-	local source = ServerStorage:FindFirstChild("InteriorProps")
-	if source then
-		for _, prop in source:GetChildren() do
-			if prop:IsA("Model") and not store:FindFirstChild(prop.Name) then
-				prop:Clone().Parent = store
-				count += 1
-			end
-		end
-	end
-	local names = HomeTestService.names((Interiors :: any).TEST_FURNISHING)
-	if #names > 0 then
-		PropService.waitForHomePieces()
-	end
-	for _, name in names do
-		if not store:FindFirstChild(name) then
-			local piece = PropService.homePiece(name)
-			if piece then
-				piece:Clone().Parent = store
-				count += 1
-			else
-				warn(`[HomeTestService] no model named {name}`)
-			end
+	PropService.waitForHomePieces()
+	local home = HomePlans.HOMES[HOME]
+	local specs = InteriorLayout.build(HomePlans.PLANS[home.plan], nil, home.mirrored, function()
+		return true
+	end)
+	for _, name in HomeTestService.names(specs, (Interiors :: any).TEST_FURNISHING) do
+		local model = copyOf(name)
+		if model then
+			model.Parent = store
+			count += 1
+		else
+			warn(`[HomeTestService] no model named {name}`)
 		end
 	end
 	store:SetAttribute("Count", count)

@@ -14,6 +14,7 @@
 -- On the pre-launch removal list with HomeTestEntry and HomeTestService: remove this file and its
 -- line in init.client.luau.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -53,6 +54,23 @@ function HomeTestInside.visiting(was: boolean, inside: boolean, away: number?): 
 		return true
 	end
 	return was and (away == nil or away <= AWAY)
+end
+
+-- Whether `point` is over one of the condo's floors. Not InteriorController.current(): that leaves the
+-- condo out while a test look is up.
+local function insideAt(point: Vector3): boolean
+	for _, floor in CollectionService:GetTagged("HomeFloor") do
+		if floor:IsA("BasePart") and InteriorController.overFloor(floor.CFrame, floor.Size, point, 0.5) then
+			local home = floor:FindFirstAncestorWhichIsA("Model")
+			while home and not home:HasTag("Home") do
+				home = home:FindFirstAncestorWhichIsA("Model")
+			end
+			if home and home:GetAttribute("HomeId") == HOME then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 local function store(): Instance?
@@ -240,12 +258,11 @@ function HomeTestInside.Start()
 	build()
 	local last: Vector3? = nil -- where they were last inside
 	while true do
-		local home = InteriorController.current()
-		local inside = home ~= nil and home:GetAttribute("HomeId") == HOME
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local at = if root and root:IsA("BasePart") then root.Position else nil
-		if inside and at then
+		local inside = at ~= nil and insideAt(at)
+		if inside then
 			last = at
 		end
 		local now = HomeTestInside.visiting(on, inside, if at and last then (at - last).Magnitude else nil)
