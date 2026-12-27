@@ -99,8 +99,8 @@ As today, plus `homes` while the switch is on:
 - **`placed = false`:** every place for it was taken, so it's in storage.
 
 **On the player's own screen (`HomeController`),** each with a home's id or, without one, the home they live in: `homePosition(homeId?)`, `isHome(homeId?)`,
-`placeFor(itemId, homeId?)`, `preview(itemId, placeId?, homeId?)`. `tryInterior(homeId, record or nil)` tries a look, a paint or a floor. Interior Design's drawing reads
-`interiorOf(homeId)`, so a room shows it only once that drawing is in Studio. A bought home's furniture is drawn while the player is near it.
+`placeFor(itemId, homeId?)`, `preview(itemId, placeId?, homeId?)`. Interior Design's drawing reads a home's saved look from `interiorOf(homeId)`. Trying a look
+before it's paid for is Interior Design's too: `InteriorController.tryInterior(homeId, record or nil)` (FLAT_A_INTERIOR.md). A bought home's furniture is drawn while the player is near it.
 
 ## 6. Mr. Lockwood's call
 
