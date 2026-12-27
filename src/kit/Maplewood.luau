@@ -71,12 +71,21 @@ local YARD_TREE: { [string]: boolean | number } = {
 -- strips stay on their spots with a smaller crown on a taller bare trunk (Maplewood.raiseCrown: the
 -- crown's share, its leaves' height above the trunk's foot, the trunk's width), so the lowest
 -- blossoms over the walk are above 7 studs.
-type YardSpot = { kind: string, at: { number }, scale: number, crown: { number }? }
+-- (Julie, 2026-12-26: "that tree is on the sidewalk") 7 Birch Ct's moved off the walk onto the grass
+-- strip (x 22 to 24, the lawn beyond). Its stem stands 0.7 east of the tree's pivot, so the stem is
+-- centred on the strip and `collider` (lot x, z) puts the trunk's collider round the stem.
+type YardSpot = { kind: string, at: { number }, scale: number, crown: { number }?, collider: { number }? }
 local YARD_SPOT: { [string]: YardSpot } = {
 	["OakLn12/7"] = { kind = "StoreDogwood", at = { 49.0, 76.0 }, scale = 0.64539 },
 	["BirchCt5/8"] = { kind = "StoreDogwood", at = { 54.0, 72.0 }, scale = 0.64539 },
 	["OakLn16/2"] = { kind = "StoreDogwood", at = { 0.8973, 30.0638 }, scale = 0.64539, crown = { 0.75, 8, 0.8 } },
-	["BirchCt7/2"] = { kind = "StoreDogwood", at = { -1.4371, 28.1133 }, scale = 0.71429, crown = { 0.75, 8, 0.8 } },
+	["BirchCt7/2"] = {
+		kind = "StoreDogwood",
+		at = { 0.3, 28.1133 },
+		scale = 0.71429,
+		crown = { 0.75, 8, 0.8 },
+		collider = { 1.0, 28.1133 },
+	},
 }
 -- (Julie, 2026-12-26: "remove the big maple from 7 birch") yard trees taken out, by lot and tree spot,
 -- and the kind drawn there. Their draws are still made, so the lot's other trees don't change.
@@ -178,6 +187,13 @@ local function plant(parent: Instance, lotId: string, at: (number, number) -> CF
 		local crown = mark and mark.crown
 		if tree and crown then
 			Maplewood.raiseCrown(tree, crown[1], crown[2], crown[3])
+		end
+		local stem = mark and mark.collider
+		local collider = tree and tree:FindFirstChild("TrunkCollider") :: BasePart?
+		if stem and collider then
+			collider.CFrame = collider.CFrame.Rotation
+				+ at(stem[1], stem[2]).Position
+				+ Vector3.new(0, collider.Position.Y, 0)
 		end
 	end
 end

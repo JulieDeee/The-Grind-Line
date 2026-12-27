@@ -27736,6 +27736,23 @@ test("Maplewood: 7 Birch Court's big maple stays out of a rebuild, the lot's oth
 	eq(select(2, plant:gsub("rng:", "")), 7, "the same seven draws as before")
 end)
 
+test("Maplewood: 7 Birch Court's dogwood stands on the grass strip, its collider round its stem", function()
+	-- (Julie, 2026-12-26: "that tree is on the sidewalk") the strip is lot x 0 to 2: the walk ends at 0, the
+	-- lawn starts at 2. The collider is 1.714 across (scale 0.71429); the stem stands 0.7 east of the pivot.
+	local source = fs.readFile("src/kit/Maplewood.luau")
+	local entry = source:match('%["BirchCt7/2"%] = (%b{})')
+	assert(entry, "its YARD_SPOT entry")
+	local ax = tonumber(entry:match("at = { ([%-%d%.]+),"))
+	local cx = tonumber(entry:match("collider = { ([%-%d%.]+),"))
+	assert(ax and cx, "its spot and its collider's")
+	eq(cx - 0.857 >= 0 and cx + 0.857 <= 2, true, "the collider clear of the walk and the lawn")
+	eq(math.abs(cx - (ax + 0.7)) < 0.01, true, "the collider round the stem")
+	local plant = source:match("local function plant%(.-\nend\n") :: string
+	local raise = plant:find("Maplewood.raiseCrown(tree", 1, true)
+	local set = plant:find("local stem = mark and mark.collider", 1, true)
+	eq(raise ~= nil and set ~= nil and raise < set, true, "set after the crown is raised (which keeps the collider)")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
