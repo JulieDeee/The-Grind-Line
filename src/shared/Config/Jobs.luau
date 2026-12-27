@@ -3958,9 +3958,9 @@ do
 				step.label = `{verbs[i]} {vehicle.name}`
 				-- (played 2026-12-27) the sponge and cloth reach farther here, though not as far as the hose:
 				-- the middle of a van's windshield is behind its nose, and a car's 3.2 studs only got there
-				-- with the player pressed dead straight against it
+				-- with the player pressed dead straight against it. (The Car Detailing Kit's 4 stays better.)
 				if from.tool ~= "Hose" then
-					step.reach = 4
+					step.reach = 3.8
 				end
 				step.vehicle = v
 				step.sameSpotsAs = if from.sameSpotsAs then first else nil
