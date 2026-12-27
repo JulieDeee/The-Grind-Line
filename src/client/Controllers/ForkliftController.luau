@@ -59,8 +59,8 @@ type Job = {
 	light: Highlight,
 	arrow: BillboardGui,
 	aside: { [BasePart]: { hidden: number, collide: boolean } },
+	signs: { SurfaceGui }, -- the closed trailer's lettering, off meanwhile
 	faded: { [BasePart]: number },
-	roof: { BasePart }, -- the open trailer's: see-through while the forklift is at it
 	waiting: number, -- until when it stands still for the server's answer
 	reached: number?, -- the last stop told to the server
 	blocked: { [Player]: number }, -- since when someone has been in the way
@@ -74,7 +74,7 @@ local actions: { [string]: InputAction } = {}
 local touch = { forward = 0, back = 0, steer = 0 }
 local slowOn = false
 local lookYaw, lookPitch, lookIdle = 0, 0, 0
-local camera = { yaw = nil :: number?, near = 0, height = 0 }
+local camera = { yaw = nil :: number?, near = 0, height = 0, inside = 0 }
 
 -- interface
 local gui: ScreenGui
@@ -340,6 +340,10 @@ local function openTrailer(j: Job)
 						j.aside[p] = { hidden = p.LocalTransparencyModifier, collide = p.CanCollide }
 						p.LocalTransparencyModifier = 1
 						p.CanCollide = false
+					elseif p:IsA("SurfaceGui") and p.Enabled then
+						-- (lettering shows whether or not what it's on does)
+						p.Enabled = false
+						table.insert(j.signs, p)
 					end
 				end
 			end
@@ -415,11 +419,6 @@ local function openTrailer(j: Job)
 	light.Color = Color3.fromRGB(255, 244, 224)
 	local head = piece("DockLight", t.x1 - 1, t.x1 - 0.6, t.z0 - 0.4, t.z0, t.ceiling - 0.5, t.ceiling - 0.1, Color3.fromRGB(250, 244, 226), M.Neon)
 	light.Parent = head
-	for _, p in m:GetChildren() do
-		if p:IsA("BasePart") and p.Position.Y > base + t.ceiling - 0.2 then
-			table.insert(j.roof, p)
-		end
-	end
 	m.Parent = j.props
 end
 
@@ -440,6 +439,9 @@ local function dropJob()
 	for p, was in j.aside do
 		p.LocalTransparencyModifier = was.hidden
 		p.CanCollide = was.collide
+	end
+	for _, sign in j.signs do
+		sign.Enabled = true
 	end
 	j.props:Destroy()
 end
@@ -1077,7 +1079,10 @@ local function drive(j: Job, root: BasePart, dt: number)
 	-- there it is. The server and the other screens get it from here
 	local at = frame(j, s)
 	root.CFrame = at
-	root.AssemblyLinearVelocity = at.LookVector * s.speed + Vector3.new(0, Workspace.Gravity * dt, 0)
+	-- (up just enough that a frame of falling, in physics' steps of 1/240 s, ends level: any more and it
+	-- floats at low frame rates)
+	local up = Workspace.Gravity * (dt + 1 / 240) / 2
+	root.AssemblyLinearVelocity = at.LookVector * s.speed + Vector3.new(0, up, 0)
 	root.AssemblyAngularVelocity = Vector3.new(0, -s.speed * ForkliftDrive.curve(HANDLING, s.steer), 0)
 end
 
@@ -1113,9 +1118,14 @@ local function look(j: Job, dt: number)
 	local close = if aim and aim.along < 5 and math.abs(aim.side) < 2.5 then 1 else 0
 	camera.near += (close - camera.near) * math.min(1, dt * 2.5)
 	camera.height += (s.lift - camera.height) * math.min(1, dt * 4)
-	local near, lift = camera.near, camera.height
+	-- in the trailer: down through the door and under its roof, close behind, looking through the forklift
+	local t = j.building.trailer
+	local within = t ~= nil and ForkliftDrive.floorAt(j.world, s.x, s.z) > 0
+	camera.inside += ((if within then 1 else 0) - camera.inside) * math.min(1, dt * 3)
+	local inside = camera.inside
+	local near, lift = camera.near * (1 - inside), camera.height
 	local focus = (at * CFrame.new(0, 0, -1 - 3 * near)).Position + Vector3.new(0, 3 - 1.5 * near + lift * 0.8, 0)
-	local distance = 15 - 4 * near
+	local distance = 15 - 4 * near - 5.5 * inside
 	local height = 9.5 + lift * 0.35 + lookPitch * 12
 	local turned = yaw + lookYaw
 	local want = focus + Vector3.new(math.sin(turned) * distance, height, math.cos(turned) * distance)
@@ -1124,6 +1134,12 @@ local function look(j: Job, dt: number)
 	local x, z = math.clamp(want.X, r.x0, r.x1), math.clamp(want.Z, r.z0, r.z1)
 	local short = math.sqrt((want.X - x) ^ 2 + (want.Z - z) ^ 2)
 	local y = math.min(want.Y + short * 0.5, j.building.floor + 20)
+	if t and inside > 0.01 then
+		local tx, tz = math.clamp(want.X, t.x0 + 0.6, t.x1 - 0.6), math.min(want.Z, t.z1 - 1)
+		x, z = x + (tx - x) * inside, z + (tz - z) * inside
+		y += (math.min(want.Y, j.building.floor + t.ceiling - 0.45) - y) * inside
+		focus += at:VectorToWorldSpace(Vector3.new(0, -2, -3)) * inside
+	end
 	local from = Vector3.new(x, y, z)
 	if (Vector3.new(from.X - focus.X, 0, from.Z - focus.Z)).Magnitude < 1 then
 		from += at.LookVector * -1
@@ -1131,7 +1147,7 @@ local function look(j: Job, dt: number)
 	cam.CFrame = CFrame.lookAt(from, focus)
 end
 
--- Whatever stands between the camera and the forks fades: racks, a trailer's roof, a wall.
+-- Whatever stands between the camera and the forks fades: racks, a wall.
 local fadeAt = 0
 local function fade(j: Job)
 	local now = os.clock()
@@ -1140,10 +1156,6 @@ local function fade(j: Job)
 	end
 	fadeAt = now
 	local at = frame(j, j.state)
-	local over = if ForkliftDrive.floorAt(j.world, j.state.x, j.state.z) > 0 then 0.85 else 0
-	for _, p in j.roof do
-		p.LocalTransparencyModifier = over
-	end
 	local seat = (at * CFrame.new(0, 4, 2)).Position
 	local tips = (at * CFrame.new(0, 1.5 + j.state.lift, -4)).Position
 	local skip: { Instance } = { j.props }
@@ -1176,7 +1188,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Every forklift near this screen
 ----------------------------------------------------------------------------------------------------
-type Looks = { lift: number, spin: number, load: Model?, loadName: string, shown: boolean, horn: AudioPlayer? }
+type Looks = { lift: number, spin: number, load: Model?, loadName: string, shown: boolean, horn: AudioPlayer?, by: number, clear: boolean }
 local seen: { [Model]: Looks } = {}
 
 local function hornOf(root: BasePart): AudioPlayer?
@@ -1208,6 +1220,15 @@ local function turn(root: BasePart, name: string, to: CFrame)
 	end
 end
 
+-- All of it but the forks (and what's on them).
+local function seeThrough(model: Model?, on: boolean)
+	for _, p in (if model then model:GetDescendants() else {}) :: { Instance } do
+		if p:IsA("BasePart") and not p:FindFirstAncestor("Carriage") then
+			p.LocalTransparencyModifier = if on then 0.7 else 0
+		end
+	end
+end
+
 local function dress(model: Model, dt: number)
 	local root = model.PrimaryPart
 	if not root then
@@ -1215,7 +1236,7 @@ local function dress(model: Model, dt: number)
 	end
 	local l = seen[model]
 	if not l then
-		l = { lift = 0, spin = 0, load = nil, loadName = "", shown = true, horn = nil }
+		l = { lift = 0, spin = 0, load = nil, loadName = "", shown = true, horn = nil, by = 0, clear = false }
 		seen[model] = l
 	end
 	local j = job
@@ -1230,9 +1251,21 @@ local function dress(model: Model, dt: number)
 			end
 		end
 	end
+	-- in the trailer the driver sees the forks through it (and through themselves)
+	local clear = mine and j ~= nil and j.driving and camera.inside > 0.5
+	if clear ~= l.clear then
+		l.clear = clear
+		seeThrough(model, clear)
+		seeThrough(player.Character, clear)
+	end
 	local prompt = root:FindFirstChild("Enter", true)
 	if prompt and prompt:IsA("ProximityPrompt") then
-		prompt.Enabled = mine and not (j ~= nil and j.driving)
+		-- Off until they've been near it a moment: one that's already on when they (or it) first appear within
+		-- its reach stays hidden until they walk away and back (Studio, 2026-12-27).
+		local character = player.Character
+		local near = character ~= nil and (character:GetPivot().Position - root.Position).Magnitude < 14
+		l.by = if near then l.by + dt else 0
+		prompt.Enabled = mine and l.by > 0.3 and not (j ~= nil and j.driving)
 	end
 	if not show or (root.Position - Workspace.CurrentCamera.CFrame.Position).Magnitude > EFFECTS_RANGE then
 		return
@@ -1360,8 +1393,8 @@ local function begin(data: any)
 		light = light,
 		arrow = arrow,
 		aside = {},
+		signs = {},
 		faded = {},
-		roof = {},
 		waiting = 0,
 		reached = 1,
 		blocked = {},
@@ -1493,8 +1526,11 @@ function ForkliftController.Start()
 				end
 			end
 		end
-		for model in seen do
+		for model, l in seen do
 			if not model.Parent then
+				if l.clear then
+					seeThrough(player.Character, false)
+				end
 				seen[model] = nil
 			end
 		end

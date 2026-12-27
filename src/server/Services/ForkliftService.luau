@@ -404,8 +404,9 @@ local function getOut(s: Session, why: string?)
 	happened(s.player, { kind = "GotOut" })
 end
 
--- Beside the seat on clear floor: the left side, the right, behind it, else where the bay is.
-function ForkliftService.besides(s: any, humanoid: Humanoid, hrp: BasePart): CFrame
+-- The first of these places round it with room for someone to stand: on the work floor, nothing solid there
+-- and no pallet (those are only on the driver's screen, so the map doesn't know them).
+local function clearSpot(s: any, up: number, offsets: { Vector3 }): Vector3?
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.RespectCanCollide = true
@@ -416,21 +417,36 @@ function ForkliftService.besides(s: any, humanoid: Humanoid, hrp: BasePart): CFr
 		end
 	end
 	params.FilterDescendantsInstances = skip
-	local up = humanoid.HipHeight + hrp.Size.Y / 2
-	local at = s.root.CFrame
-	for _, off in { Vector3.new(-3.6, 0, 1), Vector3.new(3.6, 0, 1), Vector3.new(0, 0, 7.6), Vector3.new(-3.6, 0, 4.5), Vector3.new(3.6, 0, 4.5) } do
-		local p = at * off
+	local pallets = ForkliftWork.solids(s.work)
+	for _, off in offsets do
+		local p = s.root.CFrame * off
 		local inside = false
 		for _, r in s.building.area do
-			inside = inside or (p.X > r.x0 and p.X < r.x1 and p.Z > r.z0 and p.Z < r.z1)
+			inside = inside or (p.X > r.x0 + 1 and p.X < r.x1 - 1 and p.Z > r.z0 + 1 and p.Z < r.z1 - 1)
+		end
+		for _, l in pallets do
+			local reach = math.max(l.hx, l.hz) + 1.2
+			if math.abs(p.X - l.x) < reach and math.abs(p.Z - l.z) < reach then
+				inside = false
+			end
 		end
 		local spot = p + Vector3.new(0, up, 0)
 		if inside and #Workspace:GetPartBoundsInBox(CFrame.new(spot + Vector3.new(0, 0.4, 0)), Vector3.new(2.2, 4.2, 2.2), params) == 0 then
-			return CFrame.lookAt(spot, spot + at.LookVector)
+			return spot
 		end
 	end
+	return nil
+end
+
+-- Beside the seat: the left side, the right, behind it, else where the bay is.
+function ForkliftService.besides(s: any, humanoid: Humanoid, hrp: BasePart): CFrame
+	local up = humanoid.HipHeight + hrp.Size.Y / 2
+	local spot = clearSpot(s, up, { Vector3.new(-3.6, 0, 1), Vector3.new(3.6, 0, 1), Vector3.new(0, 0, 7.6), Vector3.new(-3.6, 0, 4.5), Vector3.new(3.6, 0, 4.5) })
+	if spot then
+		return CFrame.lookAt(spot, spot + s.root.CFrame.LookVector)
+	end
 	local bay = frame(s.building, s.building.bay)
-	return bay + bay.LookVector * 8 + Vector3.new(0, up, 0)
+	return bay * CFrame.new(-3.8, up, 1)
 end
 
 local function getIn(player: Player, s: Session)
@@ -610,16 +626,20 @@ function ForkliftService.test(player: Player, building: string, load: { { pallet
 	return (s == nil or s.test) and hold(player, building, load, true)
 end
 
--- Where a player who's been given a forklift stands to get in: in front of it, facing it.
+-- Where a player who's been given a forklift stands to get in, facing it: in front of it, else at its side
+-- (two of the bays face a wall).
 function ForkliftService.beside(player: Player): CFrame?
 	local s = sessions[player]
 	local humanoid, hrp = humanoidOf(player)
 	if not s or s.driving or not humanoid or not hrp then
 		return nil
 	end
-	local at = s.root.CFrame
-	local spot = at.Position + at.LookVector * 7.5 + Vector3.new(0, humanoid.HipHeight + hrp.Size.Y / 2, 0)
-	return CFrame.lookAt(spot, spot - at.LookVector)
+	local up = humanoid.HipHeight + hrp.Size.Y / 2
+	local spot = clearSpot(s, up, { Vector3.new(0, 0, -7.5), Vector3.new(-3.8, 0, -3.5), Vector3.new(3.8, 0, -3.5), Vector3.new(-4, 0, 1), Vector3.new(4, 0, 1), Vector3.new(0, 0, 7.6) })
+	if not spot then
+		return ForkliftService.besides(s, humanoid, hrp)
+	end
+	return CFrame.lookAt(spot, Vector3.new(s.seat.Position.X, spot.Y, s.seat.Position.Z))
 end
 
 -- What the markers show next: a pallet and its place, or a marked box. Nil: nothing.

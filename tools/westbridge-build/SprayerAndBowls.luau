@@ -3,6 +3,10 @@
 -- them: 2026-12-27, through Executive Development. Hidden from players until Julie has seen the pictures: they are
 -- saved in ServerStorage as <Name>Candidate, a name no script looks for.
 --
+-- Made 2026-12-27 (Studio). In the hand the sprayer sits with its middle at the grip point times
+-- CFrame.new(0, 0.02, -0.24), upright, at its own size. The first water bowl was dropped; the
+-- second (its prompt is below) came without the rubber ring it was asked for, so the ring is added here as a part.
+--
 --   local SB = require(...)
 --   SB.ITEMS[name]               prompt, size and triangles for generate_mesh (one piece each)
 --   SB.save(generated, name)     one mesh, at the size below, front to -Z, under GrindLineAssets
@@ -27,24 +31,26 @@ SB.ITEMS = {
 			.. REAL,
 	},
 	DogFoodBowl = {
-		size = V(1.1, 0.4, 1.1),
+		size = V(1, 1, 1), -- (1 wide; about 0.5 high with the food heaped)
 		triangles = 4000,
 		prompt = "Realistic round stainless steel dog food bowl with a black rubber ring round its base, filled with "
 			.. "brown dry dog food kibble, heaped a little in the middle. One single object. "
 			.. REAL,
 	},
 	DogWaterBowl = {
-		size = V(1.1, 0.4, 1.1),
+		size = V(1, 1, 1),
+		ring = 1.07, -- the black rubber ring under it, this wide
 		triangles = 4000,
-		prompt = "Realistic round stainless steel dog water bowl with a black rubber ring round its base, full of clear "
-			.. "clean water, its flat water surface just below the rim. One single object. "
-			.. REAL,
+		prompt = "Water bowl for a dog: a realistic round glossy white bowl, wider at the base than at the rim, its "
+			.. "sides sloping, with a black rubber ring round the base, filled almost to the rim with clear blue-tinted "
+			.. "water with a flat level surface. One single object. Photorealistic, clean product, no logos, no letters, "
+			.. "no numbers.",
 	},
 }
 
 -- `turn`: degrees about the upright axis that bring its front to -Z (looked at first).
 function SB.save(generated: Model, name: string, turn: number?): Model
-	local item = SB.ITEMS[name]
+	local item = SB.ITEMS[name] :: any
 	local assets = ServerStorage:FindFirstChild("GrindLineAssets")
 	assert(item and assets, "an item of this list, please")
 	assert(not assets:FindFirstChild(`{name}Candidate`), `{name}Candidate is there already`)
@@ -70,6 +76,21 @@ function SB.save(generated: Model, name: string, turn: number?): Model
 	mesh.CanQuery = false
 	mesh.Parent = model
 	model.PrimaryPart = mesh
+	if item.ring then
+		local ring = Instance.new("Part")
+		ring.Name = "Ring"
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Size = V(0.07, item.ring, item.ring)
+		ring.CFrame = CFrame.new(0, 0.035, 0) * CFrame.Angles(0, 0, math.pi / 2)
+		ring.Color = Color3.fromRGB(28, 28, 30)
+		ring.Material = Enum.Material.Rubber
+		ring.Anchored = true
+		ring.CanCollide = false
+		ring.CanTouch = false
+		ring.CanQuery = false
+		ring.Parent = model
+		mesh.CFrame += V(0, 0.03, 0)
+	end
 	model:SetAttribute("Made", "2026-12-27: Studio mesh generation")
 	model.Parent = assets
 	return model
