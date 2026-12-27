@@ -1263,6 +1263,7 @@ function HudController.Start()
 		local current = job
 		local def = current and Jobs[current.jobId]
 		local steps = if def then def.steps else {}
+		local stepCount = (current and tonumber(current.steps)) or #steps -- (Level 14: a detail on one lot)
 		local stepDef = steps[step]
 		local fraction = if needed > 0 then math.clamp(cleared / needed, 0, 1) else 0
 		-- Past the minimum (but not all done) the player may move on, or keep going for a tip.
@@ -1274,7 +1275,7 @@ function HudController.Start()
 		hud.moveOnButton.Visible = canMoveOn
 		hud.moveOnButton.Text = if stepDef and stepDef.moveOnLabel
 			then stepDef.moveOnLabel
-			elseif step >= #steps then "Finish job  ✓"
+			elseif step >= stepCount then "Finish job  ✓"
 			else "Next step  ›"
 		if canMoveOn and not wasShown then
 			popAnim(hud.tracker :: any, C.EmeraldDark)
@@ -1310,13 +1311,13 @@ function HudController.Start()
 			putAway = stepDef and stepDef.putAway ~= nil,
 			orders = stepDef and stepDef.orders == true,
 			pickup = current and current.pickingUp == true,
-			finishing = fraction >= 1 and step >= #steps,
+			finishing = fraction >= 1 and step >= stepCount,
 			moveOn = if canMoveOn then hud.moveOnButton.Text else nil,
 			full = if current and current.dueAt then current.dueAt - os.clock() else nil,
 			smaller = if current and current.dueAt then current.lateAt - os.clock() else nil,
 		}))
-		if #steps > 1 then
-			what = `Step {step} of {#steps}  ·  {what}`
+		if stepCount > 1 then
+			what = `Step {step} of {stepCount}  ·  {what}`
 		end
 		-- A walk counts stops, not a percentage.
 		local done = if stepDef and stepDef.kind == "Drop"
@@ -1328,7 +1329,7 @@ function HudController.Start()
 			else `{math.floor(fraction * 100)}%`
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
 		deliveryLine = nil
-		if fraction >= 1 and step >= #steps then
+		if fraction >= 1 and step >= stepCount then
 			setStatus("Finishing up…")
 		elseif current and stepDef and stepDef.orders then
 			-- (Level 12) orders loaded into parked cars; the tip's line only if they're timed
@@ -1343,7 +1344,7 @@ function HudController.Start()
 			-- (Julie, 2026-12-24) a delivery: what to do now, on every step (Util/JobCard)
 			local line = JobCard.delivery({
 				step = step,
-				steps = #steps,
+				steps = stepCount,
 				label = stepDef.label,
 				place = current.place,
 				cleared = cleared,

@@ -321,12 +321,37 @@ local function clearFades(j: Job)
 	table.clear(j.faded)
 end
 
+-- (2026-12-27, driven in Studio) A trailer's body is one solid block to a player's: the driver's own shoulders
+-- struck its open end, and turned the forklift aside halfway in. While they're in the seat it lets them through.
+local hollows: { [BasePart]: boolean } = {}
+local function openHollows(j: Job)
+	for _, path in j.building.hollow or {} do
+		local at: Instance? = Workspace
+		for _, list in { j.building.map, path } do
+			for _, name in list do
+				at = at and at:FindFirstChild(name)
+			end
+		end
+		if at and at:IsA("BasePart") and hollows[at] == nil then
+			hollows[at] = at.CanCollide
+			at.CanCollide = false
+		end
+	end
+end
+local function closeHollows()
+	for p, was in hollows do
+		p.CanCollide = was
+	end
+	table.clear(hollows)
+end
+
 local function dropJob()
 	local j = job
 	if not j then
 		return
 	end
 	job = nil
+	closeHollows()
 	clearFades(j)
 	for p, was in j.aside do
 		p.LocalTransparencyModifier = was.hidden
@@ -637,7 +662,7 @@ local function setupGui()
 	buttonRow = Instance.new("Frame")
 	buttonRow.Name = "Buttons"
 	buttonRow.AnchorPoint = Vector2.new(1, 1)
-	buttonRow.Position = UDim2.new(1, -28, 1, -184)
+	buttonRow.Position = UDim2.new(1, -28, 1, -174) -- (clear of the open job card on a phone's short screen)
 	buttonRow.Size = UDim2.fromOffset(300, 44)
 	buttonRow.BackgroundTransparency = 1
 	buttonRow.Parent = touchPanel
@@ -722,10 +747,10 @@ local function layout()
 	keysHint.Visible = not touchScreen
 	if touchScreen then
 		clearOfPhone()
-		-- under the pills and the open job card (Department 12), left of the small buttons, above the slider
+		-- under the pills and the open job card (Department 12), left of the small buttons, above the slider and Up
 		local right = buttonRow.AbsolutePosition.X - 8
 		noticeLabel.AnchorPoint = Vector2.new(1, 0)
-		noticeLabel.Position = UDim2.fromOffset(right, 124)
+		noticeLabel.Position = UDim2.fromOffset(right, 110)
 		noticeLabel.Size = UDim2.fromOffset(math.clamp(right - 48, 200, 360), 40)
 	else
 		noticeLabel.AnchorPoint = Vector2.new(0.5, 0)
@@ -832,6 +857,7 @@ local function getIn()
 		return
 	end
 	j.driving = true
+	openHollows(j)
 	local s = j.state
 	s.speed, s.steer, s.lift, s.stop = 0, 0, 0, 1
 	j.reached = 1
@@ -862,6 +888,7 @@ local function getOut()
 		return
 	end
 	j.driving = false
+	closeHollows()
 	clearFades(j)
 	j.state.stop, j.state.speed = 1, 0
 	pcall(player.SetAttribute, player, "DrivingRole", nil)
@@ -1252,6 +1279,9 @@ local function begin(data: any)
 		bumped = false,
 	}
 	job = j
+	if wasDriving then
+		openHollows(j)
+	end
 	camera.yaw = nil
 	setAside(j)
 	rebuild(j)

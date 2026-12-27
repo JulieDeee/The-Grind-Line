@@ -105,6 +105,23 @@ shoulders, no logos or lettering, 1360 × 1360 each.
 - `customer_lockwood.png`: **Mr. Lockwood,** a man of about 58, sandy-grey hair, blue eyes, green vest over a cream shirt. No role
   yet. **Proposed:** the person at Lakewalk Realty whose dog Penny is walked at Level 17. Asset 74012689022922.
 
+## Julie's library for later characters: 68 soft-3D portraits (found 2026-12-27)
+
+Julie, verbatim: "i have so many future customer portraits already made in customers/ new customer/ future customers". The folder is
+`customers/New Customers/Future Customers/`: 68 files, `npc_exp_001_whitaker.png` to `npc_exp_070_choi.png` (11 and 43 aren't there; 54 is
+named `pc_exp_054_holloway.png`). All are the approved soft-3D look on plain grey, and tall (2:3; number 4 is 832 × 1248, the rest 1344 × 2016). **Look here
+first before asking Julie for a new portrait.** This is not the retired photorealistic library in Part 2.
+
+- **Only Costa (17) is cast and uploaded;** none is in the game. Each one used needs Julie's yes for the role and for the upload, then a square cut from the top of
+  the picture, saved in `customers/New Customers/`, and a line in Part 1.
+- **Surnames a customer has already,** so these need another name: Bennett (4), Brooks (15), Foster (18), Ellis (19), Chen (38), Dawson (39), Delgado (52).
+  Holloway is on two pictures (7 and 54).
+
+**Lakewalk Realty's interior designer: Ms. Costa (approved).** Offered Costa, Lindstrom and Jefferson, Julie, verbatim: "i was thinking costa too"
+(2026-12-27). Number 17, `npc_exp_017_costa.png`. Told that a square cut from the top shows only the blazer and collarbone, Julie chose it: "use the one
+with no top showing". The file is `customer_costa.png` in `customers/New Customers/` (1344 × 1344, the top of the picture), uploaded the same day.
+Asset 97240490811114, reviewed and shown by Roblox.
+
 # Part 2: RETIRED, the photorealistic library (history only)
 
 > **RETIRED (Julie, 2026-12-19): never upload, use or reuse any portrait in Part 2.**

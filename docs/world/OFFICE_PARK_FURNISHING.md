@@ -34,6 +34,11 @@ that make it that company's office. Julie approved them ("Yes, add them"), and W
 The property map's picture is Julie's own, uploaded 2026-12-27; its pins and name cards are placed in
 section 9. The hard hat still waits for Julie's look at a sample.
 
+**Approved 2026-12-27:** Julie said "Yes, all three" to the three upstairs offices: Mr. Langford's
+in office B (section 9), and Mr. Lockwood's and Ms. Costa's design department in office A (section
+10). Mr. Langford's goes in with World's office B turn. Office A's two rooms wait for Julie's
+answers on the home-buying plan. Section 10's paint colours, floors and prices are still proposals.
+
 ## 1. The walking room, checked
 
 These are the rules agreed with World:
@@ -427,3 +432,269 @@ The four upstairs offices keep what they have. Their framed pictures are already
 - The map board takes Julie's picture, `rbxassetid://128610120510198`, whole, at 6.2 × 3.1. Its
   three pins and three name cards go where the table under "What has to be made" puts them.
 - The hard hats go in only after Julie's look at the sample.
+
+### Mr. Langford's office (approved, 2026-12-27)
+
+Mr. Langford, Fernway's property manager, gets his own office upstairs. Players meet him there for
+Level 15's work. Julie: "i love that idea but i think he should be sitting at hisdesk"
+(2026-12-27). **Approved:** Julie said "Yes, all three" (2026-12-27, relayed by Executive
+Development) to this office and section 10's two. It goes in with World's office B turn.
+
+**Which office: office 2,** the one nearest the stairs.
+
+- Its door (u 24.35–28.35) is straight across the corridor from the stair's head (u 23.2–30.6), so
+  a player stepping off the stair is looking into it. The other three doors are 11 or more along
+  the corridor.
+- It keeps everything it has: the desk facing the door, the three chairs, the bookshelf, the
+  armchair and Maple Street in Autumn over it, and the desk clock.
+
+**Where he sits:** in the desk's own chair, facing the door, so players coming in meet him face to
+face across the desk. Gameplay seats him; the chair stays a walk-through piece.
+
+**Room checked:**
+
+- **For him:** 7.0 from the desk's front edge (v 7.6) back to the Commerce Way glass (v 0.6). The
+  chair has its 3 (v 4.6–7.6), and the 4 along the glass stays free behind him. His knees go under
+  the desk: its top's underside is 2.8 high, with 4.2 clear between the panel ends (u 24.25–28.45).
+- **For three players:** two can sit in the visitors' chairs (v 11.8), and there's 5.6 × 15.3 of
+  open floor behind those chairs, from v 13.4 to the door's kept-clear area at v 19, and from the
+  bookshelf (u 19.5) to the far partition (u 34.8). Three players can stand side by side across the
+  desk's width with room to spare, and the way in and out stays clear.
+
+**Two small moves, so his face isn't hidden:** today the desk computer's screen stands just left of
+the chair's middle (at u c − 0.6). It's 1.85 wide and its top is 4.55 above the floor, about where
+a seated person's face is, so from the visitors' side it would hide most of his face.
+
+| Piece | Today | Proposed |
+|---|---|---|
+| The desk computer | at (c − 0.6, 8.7) | slid 0.9 toward the desk's end, to (c − 1.5, 8.7) = (24.85, 8.7). Still on the desk, its screen still toward him. |
+| His chair | at (c, 6.2) | slid 0.4 the other way, to (c + 0.4, 6.2) = (26.75, 6.2). Still in its 3, at the desk. |
+
+- Then the screen ends at u 25.78 and his head starts at about u 26.15. Players straight in front
+  of the desk, or on the side away from the screen, see him in full. From the screen's side, its
+  corner may still cross his shoulder.
+- Nothing comes out and no walk changes. Both pieces move along the desk.
+- This is office B's office 2 only. Office A's is unchanged.
+
+**The touches that make it his:** on the desk and one wall, in office B's own terms (c = 26.35).
+The desk top is u 23.85–28.85 × v 7.6–10.4, 3.0 high.
+
+| Touch | What it is | Where | Made from |
+|---|---|---|---|
+| His name by the door | A fern-green plate with white letters: MR. LANGFORD over PROPERTY MANAGER, 1.4 × 0.8 | beside the door on the corridor side, at u 28.75–30.15, 4.8 to 5.6 high, facing the corridor and the stair's head (+v). Beside the door, not on it, because the door stands open into the office. | parts, with its lettering, like the lobby's name board |
+| The site plan, open | Julie's property map printed small on a sheet, 1.6 × 0.8, lying flat in front of him and turned to read from the visitors' side, as if he's showing it to them | centred at (26.75, 9.9), on the desk's visitor half | a thin part carrying the map's picture (`rbxassetid://128610120510198`, already uploaded): nothing new |
+| Two rolled plans | Two rolls of plan paper, 1.4 long and 0.18 across, cream, lying side by side | the clock's end of the desk, past the clock: u 28.35–28.75 × v 8.95–10.35 | two cylinders: parts |
+| A small fern | The Potted Fern at 0.6 of its size, 1.0 × 1.0 × 1.0 | the screen's end of the desk, on the visitors' side, centred at (24.5, 9.85), in front of the moved screen | the home catalog's Potted Fern, scaled down: nothing new |
+
+- **Checked on the desk:** the plan, the rolls and the fern sit on the visitor half (v 9.3–10.4),
+  clear of the screen's foot (v 8.4–9.0) and the clock (about v 7.8–8.9 at u 27.7–28.8). None
+  stands taller than 1.0, so none hides him.
+- **The plate** is in the corridor's wall, flat (0.05), like the prints. It's 3.3 from the
+  Botanical print between offices 2 and 3. The corridor stays 6 wide.
+- **No collisions, no new lights, no uploads.** Lettering stays 50 characters or fewer.
+
+## 10. Office A: Mr. Lockwood's desk and the interior design department (approved, 2026-12-27)
+
+Julie: "lakewalk realty can also walk them through the process of designing there new home they
+should have an interior design dept inside" (2026-12-27). Residential's home-buying plan
+([HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md)) has the steps:
+
+- Mr. Lockwood sells the home at his desk and hands over the key.
+- Then Ms. Costa, the designer (Julie's choice, 2026-12-27), takes the player through it.
+
+**Approved:** Julie said "Yes, all three" (2026-12-27, relayed by Executive Development) to Mr.
+Lockwood's office, Ms. Costa's design department and Mr. Langford's office in section 9.
+
+- **When:** office A's two rooms wait for Julie's answers on the home-buying plan.
+- **Still proposals:** the 12 paint colours, the 9 floors and the $50 and $100 prices (below). The
+  colour sheet goes to Julie with the plan's questions.
+
+The rules are section 9's:
+
+- nothing comes out;
+- every touch hangs on a wall or lies on a desk, so no walk gets narrower;
+- Julie's framed pictures stay;
+- no new lights, and nothing new collides.
+
+Places are in office A's own (u, v) terms, as in section 3. Heights are from the floor's top.
+
+### Where they are
+
+| Who | Room | Why |
+|---|---|---|
+| **Mr. Lockwood** | upstairs office 2 (c = 26.35) | Its door is straight across from the stair's head, as Mr. Langford's is in office B. The plan has him "at his desk upstairs". |
+| **The design department** | upstairs office 3, next door (c = 43.65) | Its door is the next one along, 11 from the stair's head. A player who has just bought walks across in a few steps, as the plan asks. It has a solid partition on each side for the paint and floor boards. |
+
+**Why not elsewhere:**
+- The open office and the upper hall have only glass for walls, so no sample board could hang there. The open office's desks are also the realty's staff's.
+- Office 1 has glass on two sides.
+- The meeting room is the office's shared room, 25 along the corridor.
+
+**Finding them:**
+- a directory in the lobby, where players come in;
+- a name plate beside each door.
+
+### Mr. Lockwood's office (office 2)
+
+It's set up as Mr. Langford's is (section 9):
+
+- **What stays:** everything in it, including Townhome Row over the armchair.
+- **Where he sits:** in the desk's own chair, facing the door.
+- **The room:** the same as office B's office 2, checked there. There's 7.0 behind the desk for him and 5.6 × 15.3 in front for three players.
+- **The same two moves, so the screen doesn't hide his face:**
+  - the desk computer slides 0.9 toward the desk's end, to (24.85, 8.7);
+  - his chair slides 0.4 the other way, to (26.75, 6.2).
+
+  Both are on the desk's own line; no walk changes.
+
+**His touches:** keys, home photos and a floor plan, all on the desk's visitor half, plus his name.
+The desk top is u 23.85–28.85 × v 7.6–10.4, 3.0 high.
+
+| Touch | What it is | Where | Made from |
+|---|---|---|---|
+| His name by the door | A plate in Lakewalk blue, the name board's 63, 111, 143 metal, with white letters: MR. LOCKWOOD over REALTOR, 1.4 × 0.8 | beside the door on the corridor side, u 28.75–30.15, 4.8 to 5.6 high, facing the corridor and the stair's head (+v). It's 3.3 from Cream Bicycle. | parts, with lettering |
+| The floor plan, open | A printed plan of block A's flat, the first home he offers, on a 1.6 × 0.9 sheet in front of him, turned to read from the visitors' side. The walls are in dark ink (40, 44, 38) on white, and the rooms are tinted the Home app's floor colour (237, 224, 205) and named in capitals. So it matches the floor plan the player sees on the phone. | centred at (26.75, 9.9): u 25.95–27.55 × v 9.45–10.35 | a thin part with the plan drawn on it by a SurfaceGui (frames and lettering), from Residential's plan of the flat: no picture, no upload |
+| The keys | A set of house keys ready to hand over: two brass keys, 0.3 long (181, 151, 90, metal), on a ring with a Lakewalk-blue fob shaped like a little house (0.2 × 0.22), in a small walnut tray, 0.7 × 0.45 | the clock's end of the desk, on the visitors' side: u 27.75–28.45 × v 9.65–10.1 | parts: tray, keys, ring, fob (a square and a roof) |
+| Two home photos | Two small standing frames facing the visitors, each leaning back a little on a strut: **Homes by the Lake** (0.9 × 0.55) and **Neighborhood** (0.8 × 0.8). They're Julie's own Lakewalk pictures at a fifth of their wall size. | the screen's end, in front of the moved screen: u 23.95–24.85 and 24.95–25.75, v 9.55–9.95 | World's wide and square frame meshes with the pictures already uploaded (113301735373811, 90613342202909): no upload. Townhome Row already hangs over his armchair, so the desk has the other two. |
+
+- **Checked on the desk:**
+  - the plan and the keys lie flat;
+  - the photos stand at the screen's end, beside the screen, not in front of him: they end at u 25.75, and his head starts at about 26.15;
+  - all four touches are clear of the screen's foot (v 8.4–9.0) and the clock (about u 27.7–28.8 × v 7.8–8.9).
+- **The key:** the plan's step 5 has him hand it over at this desk. Gameplay does the handing over; the tray is where the key lies.
+- **Which flat the plan shows:** block A's, the one the plan builds first. If Julie's answers put another home first, the sheet shows that one.
+
+### The interior design department (office 3)
+
+The plan's design visit decides what's in the room:
+
+- **Stop 1:** the player picks one of three sample boards at the designer's desk: Modern Comfort, Urban Living or Natural Retreat. So the three boards lie on her desk.
+- **Stop 3:** "a few colors, a few floors", room by room. So the full paint colours hang on one side wall and the floors on the other.
+
+**Everything shown is on sale:** the same 12 paints and 9 floors the Home app sells (below), and the collections' own fabrics. The builder takes the colours from this section's tables, and from `Config/Interiors` once it exists. So a board can't drift from the shop.
+
+**Ms. Costa** is set up as Mr. Lockwood is:
+
+- **Where she sits:** in the desk's own chair, facing the door.
+- **The same two moves:**
+  - the computer to (42.15, 8.7);
+  - her chair to (44.05, 6.2).
+- **The room check:** the same as office 2's, since the offices are the same.
+- **What stays:** the desk, the three chairs, the bookshelf, the armchair with Julie's Front Door picture over it, and the desk clock.
+
+| Touch | What it is | Where | Made from |
+|---|---|---|---|
+| The name by the door | A Lakewalk-blue plate: INTERIOR DESIGN over MS. COSTA, 1.6 × 0.8 | beside the door on the stair's side, u 39.85–41.45, 4.8 to 5.6 high, facing the corridor (+v). It's 3.3 from Cream Bicycle (u 33.48–36.52). | parts, with lettering |
+| Three look boards | White sample boards, 1.4 × 1.0, lying on the desk turned to the visitors. Each has its look's name and four samples, 0.6 × 0.34: the living room's and the bedroom's walls on top, the living room's floor and the sofa's fabric below. | side by side across the desk's visitor half, v 9.35–10.35: Modern Comfort at u 41.35–42.75, Urban Living at 42.95–44.35, Natural Retreat at 44.55–45.95 | parts in Roblox's own materials (Plaster, WoodPlanks, Carpet, Fabric, Leather), the names by SurfaceGui: 15 parts |
+| Paint colours | A white board headed PAINT COLORS, with the 12 chips, 0.9 × 0.7 each, in 3 rows of 4, each named beneath | the partition toward office 4 (u 52.1), facing into the room: v 10.2–15.2, 3.0 to 7.2 high, beside the visitors' chairs | a board and 12 Plaster chips: 13 parts |
+| Floors | A white board headed FLOORS, with the 9 samples, 1.2 × 0.8 each, in 3 rows of 3, each named beneath | the partition toward Mr. Lockwood's office (u 35.2), facing into the room: v 8.8–13.5, 3.0 to 7.4 high, 0.9 short of the bookshelf | a board and 9 samples in their materials: 10 parts |
+| The directory, downstairs | A Lakewalk-blue board: UPSTAIRS, over MR. LOCKWOOD, REALTOR and MS. COSTA, INTERIOR DESIGN | the lobby's wall beside the reception's lowered end: u 15, v 40.3–42.7, 4.2 to 5.8 high, facing the lobby (−u), where players come in. (In office B this place has Fernway's key cabinet.) | parts, with lettering |
+
+- **Checked on the desk:**
+  - the look boards lie flat (0.06), clear of the moved screen's foot (v 8.4–9.0) and the clock (about u 45.0–46.1 × v 7.8–8.9);
+  - none hides her.
+- **Checked on the walls:**
+  - the two boards are flat (0.1 deep) and don't collide, so the 5.9 beside the desk stays;
+  - neither is in a door's kept-clear area or the 4 along the glass: they start at v 8.8 and 10.2.
+- **The directory:**
+  - it ends at v 42.7, short of the store door's kept-clear area (v 43);
+  - it starts past the reception's spot (v 40).
+- **No question about the floor for Julie:** the department needs nothing moved or added on the floor.
+
+### The paint colours and floors on offer (proposal)
+
+Nothing sets them yet; the home-buying plan asks Interior Design for them.
+
+- **The sheet for Julie:** `captures/lakewalk-design-2026-12-27/palette-and-looks.png` (not committed). It shows flat colours on paper; in the game each is a Roblox material.
+- **The throw pillows** come in the same 12 colours, as the standard decided.
+
+**Paint** (Plaster), 12:
+
+| | | | |
+|---|---|---|---|
+| Warm White 242, 238, 230 | Cream 236, 226, 204 | Greige 205, 196, 182 | Stone Gray 176, 176, 172 |
+| Charcoal 72, 74, 78 | Sage 163, 177, 148 | Eucalyptus 122, 142, 124 | Dusty Blue 138, 162, 182 |
+| Navy 46, 62, 92 | Terracotta 190, 114, 84 | Caramel 192, 146, 100 | Blush 222, 188, 178 |
+
+**Floors**, 9:
+
+| Wood (WoodPlanks) | Carpet (Carpet) | Tile and stone |
+|---|---|---|
+| Light Oak 196, 160, 116 (the offices' own oak) | Oatmeal Carpet 204, 192, 172 | White Tile 230, 228, 222 (CeramicTiles) |
+| Honey Oak 176, 132, 86 | Charcoal Carpet 86, 86, 90 | Warm Gray Tile 196, 194, 188 (CeramicTiles; the offices' own tile) |
+| Walnut 108, 76, 54 | | Terracotta Tile 184, 126, 94 (CeramicTiles) |
+| | | Cream Marble 230, 225, 216 (Marble; the offices' own stone) |
+
+**Which floors go in which room:**
+
+| Room | Floors on offer |
+|---|---|
+| Living room | wood or carpet |
+| Living room with its kitchen, one open room (both flats) | wood or tile, one floor for the whole room |
+| Kitchen and dining room | wood or tile |
+| Bedroom and study | wood or carpet |
+| Bathroom, WC and laundry | tile or marble |
+
+Every paint goes in every room. Each room shows its look's colour and floor first, then the rest. That's
+stop 3's "a few colors, a few floors".
+
+### The three looks, room by room (proposal)
+
+| Room | Keep it plain (comes with the home) | Modern Comfort | Urban Living | Natural Retreat |
+|---|---|---|---|---|
+| Living room walls | Warm White | Cream | Greige | Sage |
+| Living room floor | Light Oak | Light Oak | Walnut | Honey Oak |
+| Kitchen floor, where the kitchen is a room of its own | White Tile | White Tile | Warm Gray Tile | Terracotta Tile |
+| Bedroom walls | Warm White | Blush | Navy | Eucalyptus |
+| Bedroom floor | Light Oak | Oatmeal Carpet | Charcoal Carpet | Honey Oak |
+| Bathroom walls | Warm White | Warm White | Stone Gray | Cream |
+| Bathroom floor | White Tile | White Tile | Warm Gray Tile | Terracotta Tile |
+| On the desk board, the fabric | — | the sofa's cream bouclé (Fabric 236, 228, 212) | the sofa's caramel leather (Leather 166, 104, 58) | the sofa's sage linen (Fabric 160, 172, 146) |
+
+- **Keep it plain** is the standard package's walls and floors, which come with every home (decision 6).
+- **Other rooms follow these:**
+  - halls and stairs follow the living room;
+  - **an open living room with its kitchen** (both flats, block A's and block B's) is one room
+    with one floor, the living room's, all the way through. The looks give it wood: Light Oak,
+    Light Oak, Walnut and Honey Oak. It's one $100 floor, with no seam where the kitchen starts,
+    and the owner can pick a tile for the whole room instead;
+  - a kitchen or dining room of its own has the living room's walls and the kitchen floor;
+  - more bedrooms and a study follow the bedroom;
+  - a WC and a laundry follow the bathroom.
+
+  So one look fits every flat, townhome and house, with no copy for each plan.
+- **How a look is kept:** like a package (the standard's section 3): a finish for each kind of room, and no furniture.
+- **With the welcome gift** (the plan's choice B):
+  - the gift is the look's walls and floors, written once into the home's changes;
+  - anyone without a bed or a sofa also gets them, from that look's collection.
+
+### Prices (a proposal, with Gameplay)
+
+- **Paint:** $50 a room, any colour.
+- **A floor:** $100 a room, any floor.
+- **The same everywhere:** in every room and every home.
+- **The smaller flat, every room done:** $450 (three rooms). That's also what the welcome gift's walls and floors are worth there, beside the plan's $450 bed and sofa.
+- **Trying is free,** and the price is paid on **Keep**.
+- **Next:** Gameplay checks these against the pay framework, and Julie approves them.
+
+### Answers to the home-buying plan
+
+| The plan asks | Interior Design's answer |
+|---|---|
+| The room in office A | Office 3, next door to Mr. Lockwood's office 2 (above) |
+| The paints and floors on offer | The 12 paints and 9 floors above |
+| Which go with each of the three looks | The looks table above |
+| A price for paint and a floor | $50 and $100 a room, for Gameplay to check and Julie to approve |
+| Stop 1's three pictures on the phone | They can be pictures of these three desk boards, taken in the game, so the phone shows what's on the desk. Each is an upload, after Julie's yes. |
+| Stop 3, away from home "it shows as a picture" | Paint and floors need no pictures: the Home app shows the chip or the sample from the same colours. Furniture uses the catalog's own pictures. |
+| Trying in the real room | It's drawn on that player's screen only, as every interior is (the standard). Nothing is saved until **Keep**, so closing the game while trying leaves the room as it was (the plan's test 10). |
+
+### For World's builder
+
+- **Where:** these are office A's only. Office B keeps section 9's.
+- **Colours and names:** from this section's tables, and from `Config/Interiors` once Interior Design writes it.
+- **The floor plan sheet** goes in once Residential's list of rooms for the flat exists (the plan's section 5). Residential makes it once Julie has answered the plan. Until then the desk has the keys and the photos.
+- **The two sitters:** Gameplay seats Mr. Lockwood and Ms. Costa. The chairs stay walk-through, and the key's handing over is Gameplay's.
+- **How much is added:** about 55 parts (about 700 triangles), two small frames (60 triangles each), and nine SurfaceGuis: the two plates, the directory, the three look boards' names, the two wall boards' names and the floor plan.
+- **Lettering:** every line stays 50 characters or fewer. Nothing collides, and nothing new lights.
+- **Questions:** Interior Design answers questions on places.

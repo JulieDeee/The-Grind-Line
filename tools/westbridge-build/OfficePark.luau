@@ -1221,14 +1221,31 @@ local WORDS = {
 -- every approved piece stays where it is.
 local TOUCHES = { B = true }
 local FERN_GREEN = rgb(79, 121, 66)
--- The property map's picture: World's own, taken straight down over Willow Crescent, the apartments
--- and the townhomes (2:1, north up, nothing on top of the town). Julie sees it before it's uploaded;
--- until then this is nil and the board hangs with plain cork, no pins and no cards.
-local PROPERTY_MAP: number? = nil
--- Its pins and name cards, once the picture is in: Interior Design gives each card's place, beside its
--- property and clear of the other two. { text, pin = { u, y }, card = { u, y }, width }, the y's above
--- the floor; the cards' words: WILLOW CRESCENT, APARTMENTS, TOWNHOMES.
-local MAP_PINS: { { text: string, pin: { number }, card: { number }, width: number } } = {}
+-- The property map's picture: Julie's own drawing, Willow Crescent on the left, the apartments in the
+-- middle and the townhomes on the right, on cream paper, 1536 x 768 (assets/wall prints/
+-- FernwayPropertyMap.png; uploaded with her yes, 2026-12-27: "Yes, upload all three"). It hangs whole,
+-- uncropped, at 6.2 x 3.1. Nil would leave the board with plain cork, no pins and no cards.
+local PROPERTY_MAP: number? = 128610120510198
+-- Its pins and name cards, placed by Interior Design on the picture (docs/world/OFFICE_PARK_FURNISHING.md
+-- section 9, 2026-12-27): fractions of the picture, x from its left edge and y from its top, seen from
+-- the front. A red pin on open ground in each property; the cards in the cream strip under the drawings,
+-- one under each property, with no pins of their own.
+local MAP_PINS: { { text: string, pin: { number }, card: { number } } } = {
+	{ text = "WILLOW CRESCENT", pin = { 0.2181, 0.4948 }, card = { 0.2266, 0.9479 } }, -- on the road at the bend
+	{ text = "APARTMENTS", pin = { 0.5013, 0.4844 }, card = { 0.5156, 0.9479 } }, -- on the courtyard's path
+	{ text = "TOWNHOMES", pin = { 0.7799, 0.4948 }, card = { 0.7799, 0.9479 } }, -- where the walkways cross
+}
+local MAP_W, MAP_H = 6.2, 3.1
+-- a pin: a red ball head standing 0.06 off the map on a fine steel needle
+local PIN = { across = 0.14, off = 0.06, look = { color = rgb(192, 57, 43), finish = { material = Enum.Material.SmoothPlastic } } }
+-- a name card: lying 0.01 off the map, its name in capitals, half the card's height, semibold
+local NAME_CARD = { w = 1.3, h = 0.24, thick = 0.02, off = 0.01, color = rgb(252, 252, 250), ink = rgb(40, 44, 38) }
+local SEMIBOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold)
+-- (2026-12-27) Mr. Langford, Fernway's property manager, at his desk in upstairs office 2, the one whose
+-- door is straight across from the stair's head (section 9; Julie: "Yes, all three"). So the screen
+-- doesn't hide his face, the desk computer slides 0.9 toward the desk's end and his chair 0.4 the other
+-- way, both along the desk, from the desk's middle c: nothing comes out and no walk changes.
+local LANGFORD = { office = 2, computer = -1.5, chair = 0.4 }
 -- The hard hats (white with a fern-green band, generated: GrindLineAssets.FernwayHardHat, one mesh for
 -- all four): Julie sees one sample first, and the four go in only after her yes.
 local HARD_HATS = false
@@ -1283,15 +1300,33 @@ local function groundTouches(g, o)
 	RU(pm, "Frame", o, 30.25, 30.25, 30.4, 30.4, my - 1.75, my + 1.75, wood)
 	RU(pm, "Cork", o, 23.55, 30.32, 30.25, 30.4, my - 1.75, my + 1.75, CORK)
 	if PROPERTY_MAP then
-		local map = RU(pm, "Map", o, 23.8, 30.3, 30.0, 30.32, my - 1.55, my + 1.55, small(rgb(250, 250, 248)))
+		local mu, face = 26.9, 30.3 -- the map's middle (u) and its face (v), which looks toward -v
+		local map = RU(pm, "Map", o, mu - MAP_W / 2, face, mu + MAP_W / 2, face + 0.02, my - MAP_H / 2, my + MAP_H / 2, small(rgb(250, 250, 248)))
 		local d = Instance.new("Decal")
 		d.Face = faceV(-1)
 		d.Texture = "rbxassetid://" .. PROPERTY_MAP
 		d.Parent = map
+		-- a place on the picture, in the office's terms: seen from the front, the viewer's right is +u in
+		-- office B (u runs east) and -u in office A
+		local function at(f: { number }): (number, number)
+			return mu + o.side * (f[1] - 0.5) * MAP_W, my + (0.5 - f[2]) * MAP_H
+		end
 		for _, p in MAP_PINS do
-			RU(pm, "Pin", o, p.pin[1] - 0.06, 30.18, p.pin[1] + 0.06, 30.3, y + p.pin[2] - 0.06, y + p.pin[2] + 0.06, small(rgb(196, 44, 40)))
-			local card = RU(pm, "NameCard", o, p.card[1] - p.width / 2, 30.28, p.card[1] + p.width / 2, 30.3, y + p.card[2] - 0.15, y + p.card[2] + 0.15, small(rgb(250, 250, 246)))
-			boardText(card, faceV(-1), p.text, CARD_TEXT, 100, 0.05, 0.14)
+			local u, h = at(p.pin)
+			local r = PIN.across / 2
+			Build.part(pm, "PinHead", V(PIN.across, PIN.across, PIN.across), CFrame.new(X(o, u), h, Z(face - PIN.off - r)), {
+				color = PIN.look.color,
+				finish = PIN.look.finish,
+				shape = Enum.PartType.Ball,
+				collide = false,
+				shadow = false,
+			})
+			RU(pm, "PinNeedle", o, u - 0.01, face - PIN.off - r, u + 0.01, face, h - 0.01, h + 0.01, small(rgb(176, 178, 182), Enum.Material.Metal))
+			local cu, ch = at(p.card)
+			local c = NAME_CARD
+			local card = RU(pm, "NameCard", o, cu - c.w / 2, face - c.off - c.thick, cu + c.w / 2, face - c.off, ch - c.h / 2, ch + c.h / 2, small(c.color))
+			local gui = boardText(card, faceV(-1), p.text, c.ink, 300, 0.05, 0.25)
+			gui:FindFirstChildOfClass("TextLabel").FontFace = SEMIBOLD
 		end
 	end
 	-- the crew schedule on the corridor's wall, between the second restroom door (49.5) and the break
@@ -1325,7 +1360,68 @@ local function upperTouches(up, o)
 		local card = RU(sb, "NameCard", o, u0, 30.9, u0 + 1.1, 30.93, top - 1.36, top - 1.14, small(rgb(250, 250, 246)))
 		boardText(card, faceV(1), s[1], CARD_TEXT, 100, 0.04, 0.14)
 	end
+	-- (2026-12-27) Mr. Langford's office, office 2 (its desk's middle c = 26.35, the top u 23.85 to 28.85 x
+	-- v 7.6 to 10.4, 3.0 high), set up as section 9 has it: his name by the door, Julie's map open on the
+	-- desk and turned to the visitors, two rolled plans past the clock, a small fern in front of the moved
+	-- screen. Nothing on the desk stands taller than 1.0, so none hides him (he sits facing the door).
+	local lf = WB.model(fw, "Langford")
+	local desktop = y + 3.0
+	-- the plate beside the door (u 24.35 to 28.35, open into the office), flat on the corridor's side of
+	-- the offices' wall (v 24.4), facing the corridor and the stair's head: fern green, white letters
+	local plate = RU(lf, "NamePlate", o, 28.75, 24.4, 30.15, 24.45, y + 4.8, y + 5.6, small(FERN_GREEN))
+	for _, t in { { "MR. LANGFORD", 0.35, 0.36, SANS }, { "PROPERTY MANAGER", 0.72, 0.2, SEMIBOLD } } do
+		local label = boardText(plate, faceV(1), t[1], WHITE_TEXT, 150, 0.06, 0.14):FindFirstChildOfClass("TextLabel")
+		label.Position, label.Size, label.FontFace = UDim2.fromScale(0.5, t[2]), UDim2.fromScale(0.88, t[3]), t[4]
+	end
+	-- the site plan: Julie's map printed small on a sheet 1.6 x 0.8, lying open in front of him with its top
+	-- toward him, so it reads from the visitors' side (the picture on the sheet's front face, turned up)
+	local toward = dirOf(o, 0, -1)
+	local sheet = Build.part(lf, "SitePlan", V(1.6, 0.8, 0.01), CFrame.fromMatrix(at(o, 26.75, 9.9, desktop + 0.005), toward:Cross(V(0, -1, 0)), toward, V(0, -1, 0)), {
+		color = rgb(250, 250, 248),
+		finish = { material = Enum.Material.SmoothPlastic },
+		collide = false,
+		shadow = false,
+	})
+	if PROPERTY_MAP then
+		local d = Instance.new("Decal")
+		d.Face = Enum.NormalId.Front
+		d.Texture = "rbxassetid://" .. PROPERTY_MAP
+		d.Parent = sheet
+	end
+	-- two rolled plans of cream paper, 1.4 long and 0.18 across, lying side by side along v past the clock
+	-- (u 28.35 to 28.75 x v 8.95 to 10.35)
+	for _, u in { 28.45, 28.65 } do
+		Build.part(lf, "RolledPlan", V(1.4, 0.18, 0.18), CFrame.new(at(o, u, 9.65, desktop + 0.09)) * CFrame.Angles(0, math.pi / 2, 0), {
+			color = rgb(238, 230, 206),
+			finish = { material = Enum.Material.SmoothPlastic },
+			shape = Enum.PartType.Cylinder,
+			collide = false,
+			shadow = false,
+		})
+	end
+	-- the home catalog's potted fern at 0.6 of its size (1.0 x 1.0 x 1.0), on the visitors' side of the
+	-- screen's end, in front of the moved screen
+	urban(lf, "NaturalRetreatPottedFern", o, 24.5, 9.85, desktop, 0, 1, nil, 0.6)
 	return fw
+end
+
+-- (2026-12-27) Slides one of Mr. Langford's pieces along his desk in a built office (OP.fernway): the
+-- model named `kind` whose middle is at (c + from, v) moves to (c + to, v). One already there stays.
+local function slideAlong(office, o, kind, c, v, from, to)
+	if not office then return kind .. ": no office, left alone" end
+	local was, now = at(o, c + from, v, 0), at(o, c + to, v, 0)
+	for _, m in office:GetChildren() do
+		if m:IsA("Model") and m.Name == kind then
+			local p = m:GetBoundingBox().Position
+			local flat = V(p.X, 0, p.Z)
+			if (flat - now).Magnitude < 0.1 then return kind .. ": already in its place" end
+			if (flat - was).Magnitude < 0.1 then
+				m:PivotTo(m:GetPivot() + (now - was))
+				return string.format("%s: slid %.1f along the desk", kind, to - from)
+			end
+		end
+	end
+	return kind .. ": not found in its old place, left alone"
 end
 
 local function groundFurniture(m, o)
@@ -1426,11 +1522,13 @@ local function upperFurniture(m, o)
 	local SHELF_FACE = { -1, 1, 1, 1 }
 	for i, c in { 9.05, 26.35, 43.65, 60.95 } do
 		local of = WB.model(up, "Office" .. i)
+		-- (2026-12-27) office B's office 2 is Mr. Langford's: his chair and the computer slid along the desk
+		local his = TOUCHES[o.name] and i == LANGFORD.office
 		desk(of, "Desk", o, c - 2.5, 7.6, c + 2.5, 10.4, y, 3.0, { c - 2.2, c + 2.2 })
-		lib(of, "CateringConferenceChair", o, c, 6.2, y, 0, 1, "soft")
+		lib(of, "CateringConferenceChair", o, c + (if his then LANGFORD.chair else 0), 6.2, y, 0, 1, "soft")
 		lib(of, "CateringConferenceChair", o, c - 1.5, 11.8, y, 0, -1, "soft")
 		lib(of, "CateringConferenceChair", o, c + 1.5, 11.8, y, 0, -1, "soft")
-		computer(of, o, c - 0.6, 8.7, y + 3.0, 0, -1)
+		computer(of, o, c + (if his then LANGFORD.computer else -0.6), 8.7, y + 3.0, 0, -1)
 		-- the desk clock on the front corner at the sitter's left, turned to the sitter, clear of the
 		-- screen (2026-12-25: at the back corner it stood against the screen's side)
 		urban(of, "UrbanLivingTableClock", o, c + 1.9, 8.3, y + 3.0, -1.9, -2.1)
@@ -1626,8 +1724,9 @@ end
 -- hold Gameplay's task spots): the boards' words from WORDS (the notice board and the whiteboard
 -- rewritten in place by TP.writeBoard, so each keeps its tags, attributes and draw distance; the
 -- screen's lettering), and Ground.Fernway and Upper.Fernway built fresh (an earlier run's are
--- replaced; one carrying a tag is left alone and reported). Nothing else is touched. The name on the
--- entrance canopy and the lobby's board: OP.retitle(). Returns a line each.
+-- replaced; one carrying a tag is left alone and reported). (2026-12-27) In Mr. Langford's office, his chair
+-- and the desk computer slide along the desk (LANGFORD), each only from its old place. Nothing else is
+-- touched. The name on the entrance canopy and the lobby's board: OP.retitle(). Returns a line each.
 function OP.fernway()
 	local root = park()
 	local lines = {}
@@ -1681,6 +1780,11 @@ function OP.fernway()
 			local m = t[2](holder, o)
 			table.insert(lines, string.format("%s %s.Fernway: %d parts%s", key, t[3], WB.finish(m), if old then " (replaced the earlier run's)" else ""))
 		end
+		-- (2026-12-27) Mr. Langford's office: his chair and the desk computer slide along the desk, in place
+		local his = up and up:FindFirstChild("Office" .. LANGFORD.office)
+		local c = 26.35
+		table.insert(lines, key .. " Office" .. LANGFORD.office .. " " .. slideAlong(his, o, "CateringConferenceChair", c, 6.2, 0, LANGFORD.chair))
+		table.insert(lines, key .. " Office" .. LANGFORD.office .. " " .. slideAlong(his, o, "DeskComputer", c, 8.7, -0.6, LANGFORD.computer))
 	end
 	return lines
 end

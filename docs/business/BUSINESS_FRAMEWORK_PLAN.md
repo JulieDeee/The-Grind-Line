@@ -56,6 +56,8 @@ calls  6. yes i like this idea".
 - **The caller** is a new property manager from **Fernway Property Care,** which is also the business in office B (site 23).
 - **Level 17 needs care:** the helper's $15,000 and starting a business ask for the player's cash at the same time. The
   Level 17 plan has to price the start of a business with that in mind.
+- **Fernway Property Care is the go-to for property work** (Julie, 2026-12-27: "langford and fernway can be the go to for mowing,
+  landscaping, painting pretty much anything property mgmnt related"). So Mr. Langford is the natural first contract at Level 17.
 
 ## 1. Where Department 05 stands today
 

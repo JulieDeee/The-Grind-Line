@@ -1667,7 +1667,8 @@ end
 
 -- (2026-12-25) How many pieces of litter may be picked up now: only as fast as the server takes them.
 -- The pieces past that were refused, and came back on the ground behind the player. Now they stay where
--- they are, and are picked up a moment later.
+-- they are, and are picked up a moment later. (2026-12-27) The marks on a car too: rinsing and polishing
+-- the vans and trucks of a fleet wash, 220 came back in one round.
 local function canPick(w: Work): number
 	local s = w.step
 	local picking = w.picking
@@ -2186,7 +2187,9 @@ function WorkController.Start()
 					clear(w, best, true)
 				end
 			end
-			local room = if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge
+			local room = if (step.kind == "Trash" or step.surface == "Car") and w.tools[w.step]
+				then canPick(w)
+				else math.huge
 			for i = if tool.pace then range.last + 1 else range.first, range.last do
 				if room < 1 then
 					break

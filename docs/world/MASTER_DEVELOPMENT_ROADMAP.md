@@ -729,6 +729,52 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Julie's answers for the night's work (2026-12-27).** Leaving for about 8 hours: "can you make sure everything is built, tested and ready for the morning?" To three
+numbered questions, verbatim: "1. yes 2. yes ( could this also be a paint job?) 3. yes". **Confirmed:**
+1. The realistic forklift, the Paint Sprayer and the dogs' food and water bowls may be made and uploaded. They stay hidden from players until Julie has seen pictures.
+2. One painted crosswalk on Market Street, with curb ramps, for Level 13's dog walk. No plants or trees come out.
+3. Level 14's 66 regular jobs may be switched on in the next version if they pass testing, without waiting for the forklift. The forklift course and its three jobs
+   open after Julie has driven it on their phone; the Paint Sprayer goes on sale after its picture.
+
+**Julie's idea:** repainting the crosswalk as a paint job. **Proposed:** a Level 15 job built from the bike lanes' painting, where the Paint Sprayer helps too; the
+crosswalk itself is there from the start, so the dog walk never waits for it. Not planned or priced yet. Publishing stays Julie's.
+
+**The three offices on Commerce Way are approved (Julie, 2026-12-27).** Asked "Use these setups for Langford's, Lockwood's and Costa's offices?", Julie, verbatim:
+"Yes, all three". The setups are sections 9 and 10 of [OFFICE_PARK_FURNISHING.md](OFFICE_PARK_FURNISHING.md): each upstairs, a name plate beside the door, touches on
+desks and walls only, no furniture out; the computer and chair slide over a little in each. **Order:** Mr. Langford's goes in with office B's Studio turn.
+Mr. Lockwood's and Ms. Costa's follow Julie's answers on the home-buying plan, because the floor plan, paints and floors shown there come from it.
+**Not covered by this yes:** the list of paints and floors, their prices, and the people's 3D looks.
+
+**Ms. Costa is Lakewalk Realty's interior designer (Julie, 2026-12-27).** Verbatim: "i was thinking costa too". The picture comes from Julie's folder of 68
+ready portraits for later characters (listed in the portrait register). Julie chose the close square cut; it is uploaded and Roblox shows it (97240490811114).
+
+**Level 15's ground checks are done: all 20 Town Hall windows can be reached with nothing moved (World, 2026-12-27).** Read-only, in Edit; not
+yet tried in a Play. The longer pole alone reaches 19 windows but would stand the player in a flower bed at 4 of them. **Chosen (Executive
+Development, inside Julie's "all the ground floor windows"):** Gameplay's code picks spots on the ramp and the forecourt instead, so no plant,
+bed or railing changes. **Lawns measured, in marks:** bandstand 988, trail strip west of the bridge 1,084, the park's outer lawns 826 (its front
+lawn adds 261), Community Center 696, the green 1,671. The green is 26% bigger than estimated; it is mown whole, with no strip left
+uncut, so its time and pay (estimated at $440) are set from the timed run under the pay framework. The figures: World's level15-lawns-2026-12-27 notes.
+
+**Julie: Lakewalk Realty has an interior design department, and the starter condo at Level 16 (2026-12-27).** Asked "Should the starter condo
+be offered around Level 16?", Julie, verbatim: "lakewalk realty can also walk them through the process of designing there new home they should
+have an interior design dept inside. yes level 16". **Confirmed:** the starter condo is offered at about Level 16; the name stays Lakewalk Realty; its
+office has an interior design department that walks a new owner through designing their home. **Proposed:** a designer at a desk in office A, with paint,
+floor and fabric samples; the steps use what Julie already approved (paint and floors for cash, room by room; the three furniture collections;
+Design Kits previewed before buying), and the Home app does the same anywhere. Townhomes at 18 and houses at 20 aren't answered yet.
+
+**Julie: Fernway for all property work, Lakewalk Realty for buying homes (2026-12-27).** Julie, verbatim: "langford and fernway can be
+the go to for mowing, landscaping, painting pretty much anything property mgmnt related. we can do the same for the lakewood realty when
+they are able to buy real estate they get a call from lakewood realty and are offered to buy a starter condo / townhouse". ("Lakewood" is
+read as Lakewalk Realty, the approved name.) **Confirmed:**
+- **Mr. Langford and Fernway Property Care** are the go-to for property work: mowing, landscaping, painting and the like.
+- **Lakewalk Realty** calls when a player can buy a home, and offers a starter condo or townhouse.
+
+**Proposed (Executive Development):** Mr. Lockwood is the realtor, at a desk in office A, as Mr. Langford is in office B. Today's owners keep
+the house jobs up to Level 14; from 15, new property work comes through Fernway. The starter condo is a flat in Linden Court Apartments at
+about Level 16, the townhomes at about 18 and the crescent's houses at about 20, so homes don't compete with the helper and the business at
+17. (Gameplay's older outline says 14, 17 and 19.) Levels, prices and how buying works need the home-buying plan and Julie's yes.
+Residential writes it with Gameplay.
+
 **Julie approved meeting Mr. Langford at the office, at his desk (2026-12-27).** Shown the two-step plan below, Julie, verbatim:
 "i love that idea but i think he should be sitting at hisdesk". **Confirmed:** at Level 15 his first call brings the player to
 Fernway Property Care, where he offers the first property in person; at Landscaping Level 8 he asks them back and offers the

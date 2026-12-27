@@ -43,6 +43,35 @@ function Grid.pick(count: number, fraction: number, random: Random): { number }
 	return chosen
 end
 
+-- Places round something, in a ring (the last beside the first), each open or not: which are part of a
+-- stretch of at least `least` open ones in a row. A short one between two blocked ones isn't.
+function Grid.stretches(open: { boolean }, least: number): { boolean }
+	local count, from = #open, nil
+	for i, clear in open do
+		if not clear then
+			from = i
+			break
+		end
+	end
+	if not from then
+		return table.create(count, count >= least) -- open all the way round
+	end
+	local out = table.create(count, false)
+	local run = {}
+	for n = 1, count do
+		local i = (from + n - 1) % count + 1 -- (ends at the blocked one it began after)
+		if open[i] then
+			table.insert(run, i)
+		else
+			for _, at in run do
+				out[at] = #run >= least
+			end
+			table.clear(run)
+		end
+	end
+	return out
+end
+
 -- How many spots must be cleared to finish (0 when there are none).
 function Grid.needed(total: number, threshold: number): number
 	if total <= 0 then
