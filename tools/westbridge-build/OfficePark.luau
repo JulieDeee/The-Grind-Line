@@ -1250,10 +1250,16 @@ local LANGFORD = { office = 2, computer = -1.5, chair = 0.4 }
 -- all four: mesh 115055734859117, texture 81162578811779, 1.3 x 0.92 x 1.2). Julie saw the one sample
 -- and approved the other three (2026-12-27: "Yes, add them"); nothing new is made for them.
 local HARD_HATS = true
--- The samples board's six: the name, Roblox's own material, its colour.
+-- The samples board's six: the name, Roblox's own material, its colour, and the town's own surface
+-- (a MaterialService variant already in the place) where it has one. (2026-12-27, Julie: "yes update
+-- the colors and lets see how that looks") Turf and bark mulch now use the town's surfaces from World's
+-- preview (picture 10). LeafyGrass had read as dark leaf litter, and plain Ground in a bark brown as
+-- nearly black. Turf is the town's GL_Lawn in the preview's lawn green. Bark mulch is the town's
+-- GL_Mulch, untinted: the colour multiplies its brown picture, and the preview's brown made it very
+-- dark. Both are checked in Studio and shown to Julie before they count as finished.
 local SAMPLES = {
-	{ "TURF", Enum.Material.LeafyGrass, rgb(96, 132, 62) },
-	{ "BARK MULCH", Enum.Material.Ground, rgb(98, 66, 44) },
+	{ "TURF", Enum.Material.Grass, rgb(96, 132, 62), "GL_Lawn" },
+	{ "BARK MULCH", Enum.Material.Ground, rgb(255, 255, 255), "GL_Mulch" },
 	{ "RIVER PEBBLES", Enum.Material.Pebble, rgb(164, 160, 150) },
 	{ "PAVING SLAB", Enum.Material.Pavement, rgb(188, 184, 174) },
 	{ "STONE SETTS", Enum.Material.Cobblestone, rgb(128, 126, 122) },
@@ -1358,7 +1364,7 @@ local function upperTouches(up, o)
 		local col, row = (i - 1) % 3, (i - 1) // 3
 		local u0 = 46.575 + col * 1.275
 		local top = y + 6.5 - row * 1.46
-		RU(sb, "Sample", o, u0, 30.9, u0 + 1.1, 31.0, top - 1.1, top, { color = s[3], finish = { material = s[2] }, collide = false, shadow = false })
+		RU(sb, "Sample", o, u0, 30.9, u0 + 1.1, 31.0, top - 1.1, top, { color = s[3], finish = { material = s[2], variant = s[4] }, collide = false, shadow = false })
 		local card = RU(sb, "NameCard", o, u0, 30.9, u0 + 1.1, 30.93, top - 1.36, top - 1.14, small(rgb(250, 250, 246)))
 		boardText(card, faceV(1), s[1], CARD_TEXT, 100, 0.04, 0.14)
 	end

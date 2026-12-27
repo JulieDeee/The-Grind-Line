@@ -357,7 +357,7 @@ the floor's top.
 
 | Touch | What it is | Where | High | Made from |
 |---|---|---|---|---|
-| A samples board | An oak board with six real samples a grounds company shows its clients, two rows of three, each 1.1 square with a small name card: turf, bark mulch, river pebbles, paving slab, stone setts, brick edging | the meeting room's corridor wall, beside the framed picture over the table: u 46.4–50.4, facing into the room (+v) | 3.6 to 6.6 | built from parts, each sample in Roblox's own material (LeafyGrass, Ground in a bark brown, Pebble, Pavement, Cobblestone, Brick): 13 parts, no upload |
+| A samples board | An oak board with six real samples a grounds company shows its clients, two rows of three, each 1.1 square with a small name card: turf, bark mulch, river pebbles, paving slab, stone setts, brick edging | the meeting room's corridor wall, beside the framed picture over the table: u 46.4–50.4, facing into the room (+v) | 3.6 to 6.6 | built from parts: 13 parts, no upload. Turf and bark mulch use the town's own surfaces: the GL_Lawn lawn in a lawn green, and GL_Mulch untinted (Julie, 2026-12-27: "yes update the colors and lets see how that looks"; they were LeafyGrass, which read as leaf litter, and Ground in a bark brown, which read nearly black). The other four are in Roblox's own materials (Pebble, Pavement, Cobblestone, Brick). The two new looks are checked in Studio and pictured for Julie before they count as finished. |
 | The screen | Its title reads PROPERTY CARE PLAN | as today | as today | World's screen: only its words change |
 | The whiteboard | Headed THIS SEASON: "Spring clean-up: all sites", "Hedges: the apartments", "New beds: Willow Crescent" | as today | as today | World's whiteboard: only its words change |
 
