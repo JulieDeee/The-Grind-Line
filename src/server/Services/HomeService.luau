@@ -9,65 +9,82 @@
 --
 -- The client only ever sends a place id and an item id; ownership, the place and the piece's fit are
 -- all checked here.
+--
+-- (Home buying, 2026-12-27) A player can have more homes than one: the rules for what stands where, across
+-- all of them, are Data/HomeSave's, and buying one is HomeBuyingService's. Until homes are for sale
+-- (Levels.HOMES_FOR_SALE) the studio is the only home there is, and all of this works as it always has.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Homes = require(ReplicatedStorage.Shared.Config.Homes)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Net = require(ReplicatedStorage.Shared.Net)
 local HomeLayout = require(ReplicatedStorage.Shared.Util.HomeLayout)
+local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local HomeSave = require(script.Parent.Parent.Data.HomeSave)
 local Inventory = require(script.Parent.Parent.Data.Inventory)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local PropService = require(script.Parent.PropService)
 
 local HomeService = {}
 
-export type Result = { ok: boolean, message: string? }
+export type Result = { ok: boolean, message: string?, from: string? }
 
 local MESSAGES = {
 	WrongPlace = "That doesn't go there",
 	NotOwned = "You don't own that yet",
 	NoPlace = "There's no such place in your home",
 	NotFurniture = "That isn't furniture",
+	NotYours = "That isn't your home",
 }
 
-local function getItem(id: string): any
-	return Items.get(id)
-end
-
-local function ownsIn(data: any): (string) -> boolean
-	return function(id: string): boolean
+-- What the save's rules (Data/HomeSave) work with: this server's homes, items and paint. HomeBuyingService
+-- uses the same one. While homes aren't for sale (Config/Homes.open) it holds the studio alone.
+HomeService.WORLD = {
+	first = Lifestyle.FIRST_HOME,
+	groups = Homes.GROUPS,
+	home = Homes.get,
+	sale = Homes.sale,
+	forSale = Homes.forSale,
+	later = Homes.later,
+	plan = Homes.plan,
+	item = function(id: string): any
+		return Items.get(id)
+	end,
+	copies = function(data: any, id: string): number
 		local item = Items.get(id)
-		return item ~= nil and Inventory.owns(data, item)
-	end
-end
-
--- The player's home and its layout, made right: a home this server can show, and a layout with only
--- owned pieces in places that fit them (a piece taken out of the catalog is simply left in storage).
--- A saved home it doesn't know stays saved (HomeLayout.shown), and so does that home's layout.
-local function homeOf(data: any): (any, HomeLayout.Layout)
-	local homes = data.Homes
-	local home, keep = HomeLayout.shown(homes.Current, Lifestyle.home, Lifestyle.FIRST_HOME)
-	if not keep then
-		homes.Current = home.id
-	end
-	local layout = HomeLayout.clean(homes.Layouts[home.id], home, getItem, ownsIn(data))
-	homes.Layouts[home.id] = layout
-	return home, layout
-end
+		if item == nil or not Inventory.owns(data, item) then
+			return 0
+		end
+		return math.max(Inventory.copies(data, id), 1)
+	end,
+	layout = HomeLayout,
+	record = InteriorRecord,
+} :: HomeSave.World
+local WORLD = HomeService.WORLD
 
 -- What the player's screen needs: the home they live in (as this server can show it), and what
--- stands where.
+-- stands where. While homes are for sale, `homes` too: every home they have, with its furniture, paint and
+-- design visit (docs/gameplay/HOME_BUYING_SERVER.md).
 function HomeService.snapshot(player: Player): any
 	local data = PlayerDataService.get(player)
 	if not data then
 		return nil
 	end
-	local home = HomeLayout.shown(data.Homes.Current, Lifestyle.home, Lifestyle.FIRST_HOME)
+	local home = HomeSave.shown(data, WORLD)
 	local layout = data.Homes.Layouts[home.id] or HomeLayout.empty()
-	return { current = home.id, spots = table.clone(layout.Spots), decor = table.clone(layout.Decor) }
+	return {
+		current = home.id,
+		spots = table.clone(layout.Spots),
+		decor = table.clone(layout.Decor),
+		homes = if Homes.open()
+			then HomeSave.view(data, WORLD, { level = Levels.ofData(data).level })
+			else nil,
+	}
 end
 
 function HomeService.send(player: Player)
@@ -76,41 +93,36 @@ end
 
 -- Called by InventoryService.buy inside its save update, right after a purchase: a new piece goes in
 -- its spot (what stood there stays owned, in storage); a decoration takes the first free place of its
--- kind, if there is one. Returns whether it was placed.
-function HomeService.autoPlace(data: any, item: any): boolean
-	if type(item) ~= "table" or item.category ~= "Furniture" then
-		return false
-	end
-	local home, layout = homeOf(data)
-	if item.spot then
-		return (HomeLayout.place(layout, home, item, item.spot, true))
-	end
-	for _, place in home.decor do
-		if place.kind == item.decor and not layout.Decor[place.id] then
-			return (HomeLayout.place(layout, home, item, place.id, true))
-		end
-	end
-	return false
+-- kind, if there is one. (Home buying) `homeId` and `placeId`: where the player bought it for; without
+-- them, the home they live in. Returns whether it was placed.
+function HomeService.autoPlace(data: any, item: any, homeId: string?, placeId: string?): boolean
+	return HomeSave.autoPlace(data, WORLD, item, homeId, placeId)
 end
 
 -- ("Place", placeId, itemId): an owned piece in its place. ("Clear", placeId): put it away.
--- ("Restore"): the home's own furniture back (every piece stays owned).
-function HomeService.act(player: Player, action: string, placeId: string?, itemId: string?): Result
+-- ("Restore"): the home's own furniture back (every piece stays owned). `homeId`: which of their homes;
+-- without it, the one they live in. `from`: the other home a piece was taken from.
+function HomeService.act(
+	player: Player,
+	action: string,
+	placeId: string?,
+	itemId: string?,
+	homeId: string?
+): Result
 	local result: Result = { ok = false, message = "Unknown action" }
 	local updated = PlayerDataService.update(player, function(data)
-		local home, layout = homeOf(data)
+		local ok, why, from = false, "Unknown" :: string?, nil :: string?
 		if action == "Place" and placeId and itemId then
-			local item = Items.get(itemId)
-			local owned = item ~= nil and Inventory.owns(data, item)
-			local ok, why = HomeLayout.place(layout, home, item, placeId, owned)
-			result = { ok = ok, message = if ok then nil else MESSAGES[why or ""] or "Can't place that" }
+			ok, why, from = HomeSave.place(data, WORLD, homeId, placeId, itemId)
 		elseif action == "Clear" and placeId then
-			HomeLayout.remove(layout, placeId)
-			result = { ok = true }
+			ok, why = HomeSave.clear(data, WORLD, homeId, placeId)
 		elseif action == "Restore" then
-			data.Homes.Layouts[home.id] = HomeLayout.empty()
-			result = { ok = true }
+			ok, why = HomeSave.restore(data, WORLD, homeId)
+		else
+			return
 		end
+		result =
+			{ ok = ok, message = if ok then nil else MESSAGES[why or ""] or "Can't place that", from = from }
 	end)
 	if not updated then
 		return { ok = false, message = "Your save is still loading" }
@@ -258,25 +270,33 @@ function HomeService.Start()
 		return HomeService.snapshot(player)
 	end
 
-	Net.func("HomeAction").OnServerInvoke = function(player: Player, action: unknown, a: unknown, b: unknown)
+	Net.func("HomeAction").OnServerInvoke = function(
+		player: Player,
+		action: unknown,
+		a: unknown,
+		b: unknown,
+		homeId: unknown
+	)
 		if type(action) ~= "string" or (action ~= "Place" and action ~= "Clear" and action ~= "Restore") then
 			return { ok = false, message = "Unknown action" }
 		end
 		if
-			(a ~= nil and (type(a) ~= "string" or #a > 64)) or (b ~= nil and (type(b) ~= "string" or #b > 64))
+			(a ~= nil and (type(a) ~= "string" or #a > 64))
+			or (b ~= nil and (type(b) ~= "string" or #b > 64))
+			or (homeId ~= nil and (type(homeId) ~= "string" or #homeId > 64))
 		then
 			return { ok = false, message = "Unknown action" }
 		end
 		if not actionLimiter:allow(player) then
 			return { ok = false, message = "One moment" }
 		end
-		return HomeService.act(player, action, a :: string?, b :: string?)
+		return HomeService.act(player, action, a :: string?, b :: string?, homeId :: string?)
 	end
 
-	-- A save's layout is cleaned once when it loads (a piece no longer sold, a place that moved).
+	-- A save's homes are put right once when it loads (a piece no longer sold, a place that moved).
 	PlayerDataService.onLoaded(function(player)
 		PlayerDataService.update(player, function(data)
-			homeOf(data)
+			HomeSave.settle(data, WORLD)
 		end)
 		HomeService.send(player)
 	end)

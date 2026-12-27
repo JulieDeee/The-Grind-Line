@@ -25,6 +25,7 @@ local SERVICE_ORDER = {
 	"ContactService",
 	"CallService",
 	"AchievementService",
+	"HomeBuyingService", -- (Home buying: after HomeService, EconomyService and AchievementService; closed until Levels.HOMES_FOR_SALE)
 	"EventService",
 	"VehicleService",
 	"DrivingService", -- (Vehicle Gameplay M1: driven vehicles; after VehicleService and MovementService)

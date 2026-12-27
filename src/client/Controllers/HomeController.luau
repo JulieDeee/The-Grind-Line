@@ -29,7 +29,14 @@ local HomeController = {}
 local PREVIEW_SECONDS = 60
 local PREVIEW_OUTLINE = Color3.fromRGB(245, 184, 61) -- the phone's gold
 
-export type Snapshot = { current: string, spots: { [string]: string }, decor: { [string]: string } }
+-- `homes`: (home buying) every home you have, while homes are for sale, as the server sends it
+-- (docs/gameplay/HOME_BUYING_SERVER.md, section 4).
+export type Snapshot = {
+	current: string,
+	spots: { [string]: string },
+	decor: { [string]: string },
+	homes: { [string]: any }?,
+}
 
 local snapshot: Snapshot? = nil
 local preview: { placeId: string, itemId: string, token: number }? = nil
@@ -285,6 +292,7 @@ local function setSnapshot(raw: unknown)
 			end
 		end
 	end
+	clean.homes = if type(r.homes) == "table" then r.homes else nil
 	snapshot = clean
 	render()
 	changed()
