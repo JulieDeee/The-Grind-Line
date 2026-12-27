@@ -27516,6 +27516,212 @@ test("level-up card: the forklift course has one line, from Level 14 and both sw
 	end
 end)
 
+-- (Level 14) T&L's own ForkliftService under the real course and the real jobs: what the two halves say to each
+-- other, driven a step at a time. (How it drives, and what's solid, have their own tests.)
+local function realForklift(real: { string }, services: any)
+	local roblox = require("@lune/roblox")
+	local V3, CF = roblox.Vector3, roblox.CFrame
+	local world = require("./server-sandbox").new({
+		real = real,
+		services = services,
+		patch = {
+			Levels = function(source: string): string
+				local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+				return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = true\n"))
+			end,
+		},
+		prepare = function(w: any)
+			w.part("ServicePoint", -658.25, 2, -860.25, { PlaceId = "TransportAcademy", Service = "Enrollment" })
+			-- a forklift to copy: its wheels (the big ones in front), the forks and the mast
+			local assets, model, carriage = w.new("Folder"), w.new("Model"), w.new("Model")
+			assets.Name, model.Name, carriage.Name = "GrindLineAssets", "AcademyForklift", "Carriage"
+			assets.Parent, model.Parent, carriage.Parent = w.storage, assets, model
+			local function part(name: string, x: number, y: number, z: number, tall: number, parent: any)
+				local p = w.new("Part")
+				p.Name, p.Size, p.CFrame = name, V3.new(0.8, tall, tall), CF.new(x, y, z)
+				p.Parent = parent
+			end
+			for _, x in { -1.5, 1.5 } do
+				part("Tyre", x, 1, 0, 2, model)
+				part("Tyre", x, 0.7, 4.35, 1.4, model)
+			end
+			part("Fork", 0, 0.2, -3, 0.2, carriage)
+			part("InnerChannel", 0, 4, -1.4, 7, model)
+		end,
+	})
+	local _, _, save = forkliftWorld(1, {})
+	local driver = { player = world.join(save()) }
+	local player = driver.player
+	local Drive = world.require("src/Shared/Util/ForkliftDrive")
+	local b: any, pose: any = nil, nil
+	function driver.model(): any
+		return world.workspace:FindFirstChild("Forklifts"):FindFirstChild(`Forklift_{player.UserId}`)
+	end
+	local function act(action: string, what: any?)
+		world.send(player, "ForkliftAction", action, what)
+	end
+	local function put(x: number, z: number, heading: number)
+		pose = { x = x, z = z, heading = heading }
+		local at = V3.new(x, b.floor + Drive.floorAt({ area = b.area, solids = {}, rises = b.rises }, x, z), z)
+		driver.model().PrimaryPart.CFrame = CF.lookAt(at, at + V3.new(math.cos(heading), 0, math.sin(heading)))
+	end
+	-- walks up to it in its bay and gets in
+	function driver.getIn(building: string)
+		b = world.config("Forklifts").BUILDINGS[building]
+		local at = driver.model().PrimaryPart.Position
+		world.moveTo(player, at.X + 3, at.Y + 3, at.Z)
+		driver.model():FindFirstChild("Enter", true).Triggered:Fire(player)
+		world.advance(1)
+	end
+	function driver.getOut()
+		act("GetOut")
+		world.advance(1)
+	end
+	-- no faster than it goes, then a moment at rest
+	function driver.drive(x: number, z: number, heading: number)
+		local from = driver.model().PrimaryPart.Position -- (a new stage puts it back in its bay)
+		local x0, z0 = from.X, from.Z
+		local n = math.max(1, math.ceil(math.sqrt((x - x0) ^ 2 + (z - z0) ^ 2) / 0.7))
+		for i = 1, n do
+			put(x0 + (x - x0) * i / n, z0 + (z - z0) * i / n, heading)
+			world.advance(0.1)
+		end
+		world.advance(0.8)
+	end
+	function driver.forks(stop: number)
+		act("Lift", stop)
+		world.advance(4)
+		act("Forks", stop)
+	end
+	-- square to a place, picks up what's there or sets down what's on the forks
+	function driver.at(id: string, action: string)
+		local place = b.places[id]
+		local heading = place.open or place.heading
+		driver.drive(place.x - math.cos(heading) * 3.85, place.z - math.sin(heading) * 3.85, heading)
+		local loaded, shelf = action == "SetDown", place.y > 1
+		driver.forks(if shelf then 3 elseif loaded then 2 else 1)
+		local lift = if shelf then (if loaded then 6.3 else 6.1) elseif loaded then 0.6 else 0
+		act(action, { x = pose.x, z = pose.z, heading = pose.heading, lift = lift })
+		world.advance(1)
+	end
+	-- everything a list of tasks asks for
+	function driver.work(load: any, tasks: any)
+		local from = {}
+		for _, p in load do
+			from[p.pallet] = p.at
+		end
+		for _, task in tasks do
+			if task.pallet then
+				driver.at(from[task.pallet], "PickUp")
+				driver.at(task.to, "SetDown")
+			else
+				if task.stop then
+					local box = b.boxes[task.stop]
+					local long = if box.hz > box.hx then -math.pi / 2 else 0
+					driver.drive(box.x, box.z, long)
+				end
+				if task.forks then
+					driver.forks(if task.forks == "Down" then 1 else 3)
+				end
+			end
+		end
+	end
+	function driver.sits(): boolean
+		return player.Character:FindFirstChildOfClass("Humanoid").Sit == true
+	end
+	return world, driver
+end
+
+test("Level 14 on T&L's own forklift: the course from Start to the credential", function()
+	local paused: any = {}
+	local world, driver = realForklift({ "ForkliftService", "ForkliftLink", "TrainingService" }, {
+		CallService = {
+			setPaused = function(player: any, reason: string?)
+				paused[player] = reason
+			end,
+		},
+		MessageService = { milestoneSent = function() return true end },
+	})
+	local a = driver.player
+	local course = world.config("Training").byId.ForkliftOperator
+	local function card(): any
+		return (select(2, world.last("TrainingUpdate")))
+	end
+	local xp = world.data[a].TotalXP
+	world.advance(2)
+	world.moveTo(a, -658, 6, -856)
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	eq(driver.model() ~= nil and card().running, true, "a forklift in the bay")
+	driver.getIn("Academy")
+	eq(driver.sits() and card().done, 0, "in it")
+	-- the first stage, getting out with the forks still up
+	local first = course.stages[1].tasks
+	driver.work({}, { first[1], first[2], first[3] })
+	eq(card().done, 3, "both boxes, and the forks up")
+	driver.getOut()
+	eq(world.data[a].Taught.ForkliftOperator == 1 and card().stage, 2, "they came down by themselves: passed")
+	-- the second, getting out with a pallet on the forks
+	driver.getIn("Academy")
+	driver.at("Dock 1 west", "PickUp")
+	driver.getOut()
+	eq(card().done, 0, "it went back")
+	driver.getIn("Academy")
+	driver.at("Dock 1 west", "PickUp")
+	driver.at("Dock 2 east", "SetDown")
+	eq(card().done, 0, "not its place: it stays on the forks")
+	driver.at("Dock 2 west", "SetDown")
+	eq(card().done, 1, "its place")
+	local second = course.stages[2]
+	driver.work({ second.load[2], second.load[3] }, { second.tasks[2], second.tasks[3] })
+	eq(world.data[a].Taught.ForkliftOperator == 2 and card().stage, 3, "two stages")
+	local bay, at = world.config("Forklifts").BUILDINGS.Academy.bay, driver.model().PrimaryPart.Position
+	eq(driver.sits() and at.X == bay.x and math.abs(at.Z - bay.z) < 0.01, true, "still in their seat, back in the bay for the last")
+	local third = course.stages[3]
+	driver.work(third.load, { third.tasks[1], third.tasks[2] })
+	driver.forks(2) -- off the floor, at carrying height
+	driver.work({}, { { stop = "Bay" } })
+	eq(card().done, 2, "in the bay, but the forks aren't down")
+	driver.work({}, { third.tasks[3] })
+	eq(card().state == "Held" and not card().running, true, "certified")
+	eq(world.data[a].TotalXP - xp, 250, "250 XP")
+	eq(driver.model() == nil and not driver.sits() and paused[a] == nil, true, "out, the forklift gone, and calls carry on")
+	eq(#world.warnings, 0, world.warnings[1] or "")
+end)
+
+test("Level 14 on T&L's own forklift: each of the three jobs is paid, and leaving one clears up", function()
+	local world, driver = realForklift({ "ForkliftService", "ForkliftLink", "JobService" }, {})
+	local JobService = world.service("JobService")
+	local a = driver.player
+	local function begin(id: string)
+		local npc = FORKLIFT_JOBS[id].npc
+		local site = JobService.siteFor(npc, id, a)
+		eq(JobService.reserve(a, site), true, `{id}: free`)
+		JobService.begin(a, { id = "1", npcId = npc, jobId = id, siteId = site })
+		driver.getIn(FORKLIFT_JOBS[id].building)
+		eq(JobService.getJob(a).phase, "Working", `{id}: getting in starts it`)
+	end
+	for _, id in { "ProducePutAway", "ProduceBringOut", "JunctionCrossDock" } do
+		begin(id)
+		local before, pallets = world.data[a].Bank, Jobs[id].pallets :: any
+		driver.work(pallets.load, pallets.tasks)
+		world.advance(20)
+		eq(JobService.getJob(a), nil, `{id}: done`)
+		eq(world.data[a].Bank - before, math.round(Jobs[id].pay * 1.2), `{id}: paid, with the tip for square pallets`)
+		eq(driver.model() == nil and not driver.sits(), true, `{id}: out, and the forklift gone`)
+	end
+	-- a new character: the job and the forklift are still theirs
+	begin("ProducePutAway")
+	a.CharacterRemoving:Fire(a.Character)
+	world.advance(1)
+	eq(JobService.getJob(a) ~= nil and driver.model() ~= nil, true, "respawned")
+	-- leaving the game, whichever service hears of it first
+	world.removing:Fire(a)
+	eq(JobService.getJob(a) == nil and driver.model() == nil, true, "all cleared away")
+	world.leave(a)
+	local b = world.join(world.require("src/Server/Data/Template"))
+	eq(JobService.isFree(JobService.siteFor("Ortiz", "ProducePutAway", b), b), true, "and free for the next")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
