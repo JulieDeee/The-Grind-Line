@@ -481,6 +481,9 @@ HomePlans.PLANS = { AP1 = ap1() } :: { [string]: Plan }
 
 -- The homes on each plan that a player can own one day. (A1 is Ms. Young's.) An id never changes once
 -- anyone has owned the home: it's the save's key. The east flats are the west ones mirrored.
+-- EVERY ENTRY HERE IS FOR SALE once homes open (Gameplay's Config/Homes reads this list). So a home is added
+-- only when Julie has approved its finished inside; until then its plan can stand in PLANS on its own. Never
+-- the five homes where customers live: A1, 7 Linden Court, and 1, 2 and 3 Willow Crescent.
 HomePlans.HOMES = {
 	LindenApartmentsA2 = { plan = "AP1", mirrored = false },
 	LindenApartmentsA3 = { plan = "AP1", mirrored = true },
