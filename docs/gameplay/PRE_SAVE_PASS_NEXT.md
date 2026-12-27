@@ -2197,6 +2197,21 @@ This was a look, not a re-measure.
 - **Not covered:** a real phone, and a steady frame rate.
 - **The Level-up card's Continue does work.** In 28.5 I wrote that it didn't respond to Studio's mouse input and took that as the tool. The real cause: Studio's mouse tool lands 58 pixels below where it's told, the height of the top bar, so my clicks hit under the button. Clicked 58 pixels higher, Continue closed the Level 10 card and, in the second Play, a natural Level 2 card. Nothing in the game is wrong.
 
+### 29.6 The red house in World's crescent pictures 03 and 04: still loading, nothing missing: PASS
+
+Executive Development's added check. The red house on the right edge of World's 03 (before) and 04 (after) is **3 Willow Crescent**, about 50 studs from that camera. In 04 its porch railing and a window's bars are gone, and a window box shows.
+
+1. **In Edit:** the house has all of them, in place and visible (no transparency, no tags):
+   - six railing pieces (the porch's four and two at the back of the lot);
+   - the window bars;
+   - the two window boxes, which sit behind the porch railing.
+
+   From World's camera, the window box can only be seen where the railing is missing.
+2. **In Play, at World's spot,** right after arriving: the red house had no railing, its window box showed, and its side window had no bars, just like 04. The blue house beside it was missing its window bars and porch railing too. After 38 seconds, with Studio's load queue empty, all of it was there, as in 03. I walked up to the porch: the railing on both sides, the bars on both front windows, the boxes behind the railing. Walking back to the spot, everything stayed.
+3. **Not a distance swap.** The missing pieces are all unions, whose shapes load after the rest of the house. All 63 railing and window-bar unions on the crescent's homes are set to full detail at every distance, so they can't change with distance. The tree change (cd2a38c) touched only the trees' kit, not the houses. So this is the same on every house and was already so in version 135. 04 was most likely taken sooner after joining than 03 (not seen).
+
+Nothing is missing; this doesn't hold version 136.
+
 **After the Plays:** Studio is back in Edit, not saved, not reverted:
 - 222 scripts, digest 598411908;
 - no QA or GP_ objects;
