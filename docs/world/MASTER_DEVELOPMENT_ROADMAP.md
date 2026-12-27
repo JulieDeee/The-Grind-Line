@@ -729,6 +729,31 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**The home buying pages are approved; paint, floors, bed and sofa cost money; what a home is worth later is open (2026-12-27, afternoon).** Julie, verbatim: "i love the home buying pages!!! i think it should give them back more money because of appreciation. but i need to think about this because i feel like it should become possibly a real estate deal where someone could buy it. im not sure how it would work though. to be honest i think the paint, floors, bed and sofa should cost money".
+
+*Decided:*
+- The phone pages may be built as drawn (captures/home-buying-phone-2026-12-27/), with the changes below.
+- **No welcome gift.** This replaces point 8 of the plan's section 9 (choice B). Paint is $50 a room, a floor $100 a room, the sofa $200 and the bed $250, the prices they already have. The home still comes with plain walls and floors, kitchen, bathroom, laundry, lights and blinds, and the player's own furniture moves in.
+
+*Open, Julie is thinking:* a trade-in that gives back more than was paid, and selling a home to someone. Nothing is built for either yet; the trade-in's amount stays in one place in the code so it can change.
+
+*Proposed by Executive Development, not approved:*
+- A home gains 5% of its price for each level its owner gains while owning it, up to 25%. A $20,000 condo bought at 16 is worth $22,000 at 18 and $24,000 at 20. Waiting or buying and selling in circles earns nothing.
+- Selling: Mr. Lockwood finds the buyer, one of our customers, so it works for a player who is alone. Later, perhaps, another player buys the home as decorated, at a price the game sets, so cash can't be handed between accounts.
+- Homes stay game cash only; the game can't pay out Robux (HOME_RESALE_ROBUX_RULES_NOTE.md).
+
+*Still waiting for Julie:* the 13 models for the first condo; the two dog walks' pay raises.
+
+**Version 142 is saved, for Julie to publish (2026-12-27, 14:15).** It is version 140 plus:
+- the dog walks at Levels 10, 11 and 13, switched on: Four-Dog Walk $375 / 215 XP, Lake Dog Walk $345 / 245, Neighborhood Dog Walk $345 / 245, as approved;
+- the Paint Sprayer on sale at $1,000 from Level 14;
+- the Laundry Collection at $220 / 180 XP (was $250 / 205), by the rule Julie approved; the Linen Round and the Fleet Wash Route were timed too and keep their pay;
+- a longer reach on the Fleet Wash Route, so the free sponge gets every mark;
+- Fernway's other three hard hats and the samples board;
+- the yellow forklift, off for players until Julie has driven it, and the dogs' matching bowls, hidden until Level 16's visits.
+
+QA played it on the phone simulator and all of it passed (docs/gameplay/DOG_WALKS_QA.md, main fba1d16). Not checked: two players at once, a real existing save, a real phone. For Department 12: on a phone the sprayer page's Buy button sits mostly under the home bar until the page is scrolled. To watch: once, with QA's test driver only, the character dropped under the map beside Junction's van and came back at home; not repeated, cause unknown.
+
 **Home buying is approved, with the Level 15 lines and the pay rule for three timed jobs (2026-12-27, midday).** Julie, verbatim, to three numbered questions: "1. yes too all. i was thinking maybe down the line they could sell there homes for cash or robux and they would get a portion of the money. 2. yes it starts planting the business seed 3. yes".
 **Confirmed:**
 1. All nine points of docs/world/HOME_BUYING_PLAN.md, section 9: several owners per address, each with their own rooms; condos at 16, townhomes at 18, houses at 20; $20,000 and $28,000 condos, $45,000 townhome, $80,000 house, game cash only; when moving up, trade in the old home for everything paid or keep both; the studio free forever and the player picks the home they start in; the five customers' homes not for sale, Ms. Young in flat A1; Mr. Lockwood the realtor upstairs at Lakewalk Realty; first paint and floors free on day one, with a bed and sofa for anyone without; $50 a room for paint and $100 for a floor, with the 12 paints and 9 floors on the color sheet.

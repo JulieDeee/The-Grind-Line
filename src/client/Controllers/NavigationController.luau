@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -47,6 +48,10 @@ local TAG_TEXT = 15 -- the pin label's text size at the HUD's full scale (shrink
 -- truck's deck or a conveyor, not over it.
 local PATH_COSTS =
 	{ Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5, WorkArea = 100, Jump = 40 }
+-- (dog walks from Level 10 on) With the dogs the trail never goes through a door (DoorService labels them):
+-- from the club plaza to Maggie's place behind Town Hall it led in at the front and out at the back.
+local OUTDOOR_COSTS = table.clone(PATH_COSTS)
+OUTDOOR_COSTS.Door = math.huge
 
 -- `leading`: on a dog walk the guide leads from stop to stop (`target`, named `stopName`).
 type JobInfo = {
@@ -362,8 +367,11 @@ local function computeRoute(from: Vector3, target: Vector3)
 		-- person walks, not a straight line through the flower beds and past tree trunks.
 		Costs = PATH_COSTS,
 	}
-	local path = PathfindingService:CreatePath(agent)
 	local tightAgent = table.clone(agent)
+	if job and job.leading and DogWalks.WALKS[job.jobId] then
+		agent.Costs = OUTDOOR_COSTS -- (the tight search keeps the doors: the way out, if the player is indoors)
+	end
+	local path = PathfindingService:CreatePath(agent)
 	tightAgent.AgentRadius = 1 -- a person's own width: doors under 3.5 studs, a gap beside a car
 	local tightPath = PathfindingService:CreatePath(tightAgent)
 	local mine = guide

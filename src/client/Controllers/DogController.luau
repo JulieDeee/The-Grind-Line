@@ -47,6 +47,18 @@ local PLACES = {
 	{ behind = 7.0, side = SIDE },
 	{ behind = 8.0, side = 4.7 },
 }
+-- (Dog walks from Level 10 on) The same places on narrow sidewalks (the character's "DogsClose"): the crescent's
+-- are 5 studs wide, so the outer lane is 2.9 studs out instead of 4.7.
+local CLOSE_PLACES = {
+	{ behind = BEHIND, side = 1.3 },
+	{ behind = 3.4, side = 2.9 },
+	{ behind = 7.0, side = 1.3 },
+	{ behind = 8.0, side = 2.9 },
+}
+-- A dog that pulls (the character's "DogPull", its slot) runs out in front to the end of its leash, this far.
+local PULL_AHEAD = 4.2
+-- Other players' dogs: at most this many are drawn, the nearest, none farther than this (DogWalks.drawn).
+local OTHERS_DRAWN, OTHERS_WITHIN, OTHERS_SLACK = 8, 150, 25
 -- In a group each dog's nature shows less (how far ahead or behind it walks, how much it weaves,
 -- and a Sniffer never stops to sniff: it would fall into the dog behind), so it keeps to its own
 -- lane and gap.
@@ -90,6 +102,7 @@ type Dog = {
 }
 
 local dogs: { [Model]: { [number]: Dog } } = {} -- by walker, then slot
+local tooFar: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- walkers whose dogs aren't drawn
 local clips: { [string]: Anim } = {} -- by model name, read once
 
 -- A KeyframeSequence as per-bone lists of (time, pose).
@@ -203,6 +216,9 @@ end
 
 local function add(owner: Model, slot: number)
 	remove(owner, slot)
+	if tooFar[owner] then
+		return
+	end
 	local breedId = owner:GetAttribute(attr("Dog", slot))
 	local breed = if type(breedId) == "string" then DogWalks.BREEDS[breedId] else nil
 	local folder = ReplicatedStorage:FindFirstChild("Dogs")
@@ -362,9 +378,10 @@ local function step(dog: Dog, dt: number)
 
 	-- Where it should be: a little behind on the path, out to the right (the leash hand); in a group,
 	-- in its own place.
-	local place = PLACES[dog.slot]
+	local place = (if owner:GetAttribute("DogsClose") then CLOSE_PLACES else PLACES)[dog.slot]
 	local nature = dog.nature
 	local now = os.clock()
+	local pulling = owner:GetAttribute("DogPull") == dog.slot
 	local walkerSpeed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
 	-- Its nature: a little ahead or behind, weaving side to side as it goes. (Never drifting forward
 	-- and back while walking: that reads as rocking.)
@@ -379,6 +396,14 @@ local function step(dog: Dog, dt: number)
 		then flatAhead.Unit:Cross(Vector3.yAxis) * sideBy
 		else root.CFrame.RightVector * sideBy
 	local goal = spot + side
+	if pulling then
+		-- out in front of its walker, straining this way and that
+		local facing = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+		local front = if facing.Magnitude > 0.1 then facing.Unit else Vector3.zAxis
+		goal = here
+			+ front * PULL_AHEAD
+			+ front:Cross(Vector3.yAxis) * (0.8 + math.sin(now * 5 + dog.seed) * 0.35)
+	end
 	local pos = dog.position
 	local toGoal = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 	local distance = toGoal.Magnitude
@@ -399,7 +424,12 @@ local function step(dog: Dog, dt: number)
 		dog.sniffUntil = 0
 	end
 	local sniffing = now < dog.sniffUntil
-	dog.tilt += ((if sniffing then 0.14 else 0) - dog.tilt) * math.min(1, dt * 5)
+	-- At a favorite place they sniff about, each in its own time, and look up again; a dog that pulls leans in.
+	local about = owner:GetAttribute("DogsSniff") == true and math.sin(now * 1.7 + dog.seed) > -0.35
+	dog.tilt += ((if sniffing or about then 0.14 elseif pulling then 0.07 else 0) - dog.tilt) * math.min(
+		1,
+		dt * 5
+	)
 	-- It moves exactly as its place moves each frame, so it stays locked beside its walker on screen.
 	-- (The walker, and the camera on them, move in uneven steps, about 0.3 studs one frame and 0.05
 	-- the next; a dog moving evenly slides forward and back against them, which reads as shaking.)
@@ -420,6 +450,9 @@ local function step(dog: Dog, dt: number)
 	-- doesn't creep the last bit once its walker has stopped.
 	local maxSpeed = math.max(walkerSpeed, DogWalks.WALK_SPEED) * CATCH_UP * nature.pace
 	local wanted = math.min(distance * 3 * nature.pace, math.max(0, maxSpeed - walkerSpeed))
+	if pulling then
+		wanted = math.min(distance * 3, maxSpeed)
+	end
 	if sniffing or (walkerSpeed < 0.5 and distance < 0.35) then
 		wanted = 0
 	end
@@ -434,7 +467,14 @@ local function step(dog: Dog, dt: number)
 	dog.stillFor = if dog.gait < 0.5 then dog.stillFor + dt else 0
 
 	-- Turn smoothly toward where it's going (or toward its walker when standing).
-	local face = if dog.gait > 0.5 and move.Magnitude > 1e-4 then move else Vector3.new(ahead.X, 0, ahead.Z)
+	local face = if dog.gait > 0.5
+			and move.Magnitude > 1e-4
+			and not pulling
+		then move
+		else Vector3.new(ahead.X, 0, ahead.Z)
+	if pulling then
+		face = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	end
 	if face.Magnitude > 0.05 then
 		local wantHeading = math.atan2(-face.X, -face.Z)
 		if dog.stillFor > 1.2 then
@@ -556,6 +596,47 @@ local function watch(character: Model)
 	end)
 end
 
+-- Which other players' dogs this screen draws: the nearest few (DogWalks.drawn). Your own always.
+local function chooseDrawn()
+	local mine = Players.LocalPlayer.Character
+	local camera = Workspace.CurrentCamera
+	local root = mine and mine:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local eye = if root then root.Position elseif camera then camera.CFrame.Position else Vector3.zero
+	local others = {}
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local at = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if character and character ~= mine and at then
+			local count = 0
+			for slot = 1, MAX_DOGS do
+				if character:GetAttribute(attr("Dog", slot)) then
+					count += 1
+				end
+			end
+			if count > 0 then
+				table.insert(others, {
+					id = character,
+					dogs = count,
+					distance = (at.Position - eye).Magnitude,
+					shown = not tooFar[character] and dogs[character] ~= nil,
+				})
+			end
+		end
+	end
+	local drawn = DogWalks.drawn(others, OTHERS_DRAWN, OTHERS_WITHIN, OTHERS_SLACK)
+	for _, other in others do
+		local character = other.id :: Model
+		if drawn[character] then
+			tooFar[character] = nil
+		elseif not tooFar[character] then
+			tooFar[character] = true
+			for slot = 1, MAX_DOGS do
+				remove(character, slot)
+			end
+		end
+	end
+end
+
 function DogController.Start()
 	local function watchPlayer(player: Player)
 		if player.Character then
@@ -572,6 +653,7 @@ function DogController.Start()
 	task.spawn(function()
 		while true do
 			task.wait(2)
+			chooseDrawn()
 			for _, player in Players:GetPlayers() do
 				local character = player.Character
 				if character and character.Parent and character:FindFirstChild("HumanoidRootPart") then

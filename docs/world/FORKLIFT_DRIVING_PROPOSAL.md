@@ -2,8 +2,8 @@
 
 **Status: approved by Julie on 2026-12-26 (section 7 has the words). Built, and tried in Studio on 2026-12-27: the
 Academy's three stages and the three jobs all finish, by keyboard, and the phone's buttons work in the simulator. Switched off for
-players (`Levels.FORKLIFTS`) until Julie has seen the new forklift's pictures and driven it on a phone. Two looks wait
-in ServerStorage as `WorkingForkliftCandidateA` (yellow) and `B` (white).** Not tried yet: a real phone's two thumbs, two
+players (`Levels.FORKLIFTS`) until Julie has driven it on a phone. Its look is chosen: the yellow one (Julie, 2026-12-27:
+"yellow"), `GrindLineAssets.WorkingForklift`; the white one stays as `WorkingForkliftCandidateB`, unused.** Not tried yet: a real phone's two thumbs, two
 players at once, and driving outdoors (section 9). This covers how the forklift drives and lifts, and where. Gameplay writes the course, the credential, the jobs
 and the saving in docs/gameplay/LEVEL_14_PLAN.md.
 

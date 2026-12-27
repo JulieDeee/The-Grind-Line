@@ -51,7 +51,12 @@ export type Rates = {
 function EconomyModel.openAt(config: Config, level: number): { JobTerms }
 	local list = {}
 	for id, job in config.jobs do
-		if type(job) == "table" and type(job.unlockLevel) == "number" and job.unlockLevel <= level then
+		if
+			type(job) == "table"
+			and type(job.unlockLevel) == "number"
+			and job.unlockLevel <= level
+			and not job.pending -- (nothing that doesn't ring yet)
+		then
 			table.insert(list, {
 				id = id,
 				pay = job.pay,

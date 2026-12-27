@@ -52,6 +52,7 @@ local function setup(door: Instance)
 		if part:IsA("BasePart") then
 			local through = Instance.new("PathfindingModifier")
 			through.PassThrough = true
+			through.Label = "Door" -- (a dog walk's trail stays out of buildings: NavigationController)
 			through.Parent = part
 		end
 	end

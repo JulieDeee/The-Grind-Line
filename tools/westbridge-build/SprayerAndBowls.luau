@@ -1,11 +1,18 @@
 -- The Paint Sprayer (Level 14, Hartwell's Commercial blue) and the dogs' food and water bowls (Level 16's dog
 -- visits): what Studio's generator is asked for, and where the results wait. Julie's yes to make and upload
--- them: 2026-12-27, through Executive Development. Hidden from players until Julie has seen the pictures: they are
--- saved in ServerStorage as <Name>Candidate, a name no script looks for.
+-- them: 2026-12-27, through Executive Development. They are saved in ServerStorage as <Name>Candidate, a name no
+-- script looks for.
 --
 -- Made 2026-12-27 (Studio). In the hand the sprayer sits with its middle at the grip point times
--- CFrame.new(0, 0.02, -0.24), upright, at its own size. The first water bowl was dropped; the
--- second (its prompt is below) came without the rubber ring it was asked for, so the ring is added here as a part.
+-- CFrame.new(0, 0.02, -0.24), upright, at its own size.
+-- The water bowl has the food bowl's design (Julie, 2026-12-27: "the dog bowl with food in it should be the dog
+-- bowl for both food and water"). The food is part of the food bowl's mesh and heaped over its rim, so its own mesh
+-- can't hold water. How the empty one was made: the food cut out of a copy, ten times its size
+-- (GeometryService:SubtractAsync, a cylinder 7.48 wide from 1.0 up, and all above 3.12), a white inside put in, a
+-- picture of that taken from above, evened out to clean white, and given to generate_mesh as hintImage with the
+-- prompt below. (What SubtractAsync returns has no mesh id and isn't saved, so it can't be used itself.) Then
+-- stretched to the food bowl's width and rim height, and the water is a part of its own. Three earlier water
+-- bowls were dropped.
 --
 --   local SB = require(...)
 --   SB.ITEMS[name]               prompt, size and triangles for generate_mesh (one piece each)
@@ -38,13 +45,14 @@ SB.ITEMS = {
 			.. REAL,
 	},
 	DogWaterBowl = {
-		size = V(1, 1, 1),
-		ring = 1.07, -- the black rubber ring under it, this wide
+		size = V(1, 0.303, 1.001), -- the food bowl's, to its rim
+		stretch = true, -- to exactly that size
+		water = { wide = 0.8, at = 0.238 }, -- its middle's height; the rim is at 0.3
 		triangles = 4000,
-		prompt = "Water bowl for a dog: a realistic round glossy white bowl, wider at the base than at the rim, its "
-			.. "sides sloping, with a black rubber ring round the base, filled almost to the rim with clear blue-tinted "
-			.. "water with a flat level surface. One single object. Photorealistic, clean product, no logos, no letters, "
-			.. "no numbers.",
+		prompt = "Empty round dog bowl exactly as in the picture: glossy pure white bowl with sides sloping outward to "
+			.. "a wider base, a smooth rounded white rim, a deep hollow empty white inside with a flat white bottom, and "
+			.. "a warm grey rubber ring round the base. Nothing in the bowl, no line on the rim. One single object. "
+			.. "Photorealistic, clean product, no logos, no letters, no numbers.",
 	},
 }
 
@@ -68,7 +76,7 @@ function SB.save(generated: Model, name: string, turn: number?): Model
 	-- the same scale all round, so nothing is stretched: as large as fits the size
 	local s = meshes[1].Size
 	local k = math.min(item.size.X / s.X, item.size.Y / s.Y, item.size.Z / s.Z)
-	mesh.Size = s * k
+	mesh.Size = if item.stretch then item.size else s * k
 	mesh.CFrame = CFrame.new(0, mesh.Size.Y / 2, 0) * CFrame.Angles(0, math.rad(turn or 0), 0)
 	mesh.Anchored = true
 	mesh.CanCollide = false
@@ -76,20 +84,22 @@ function SB.save(generated: Model, name: string, turn: number?): Model
 	mesh.CanQuery = false
 	mesh.Parent = model
 	model.PrimaryPart = mesh
-	if item.ring then
-		local ring = Instance.new("Part")
-		ring.Name = "Ring"
-		ring.Shape = Enum.PartType.Cylinder
-		ring.Size = V(0.07, item.ring, item.ring)
-		ring.CFrame = CFrame.new(0, 0.035, 0) * CFrame.Angles(0, 0, math.pi / 2)
-		ring.Color = Color3.fromRGB(28, 28, 30)
-		ring.Material = Enum.Material.Rubber
-		ring.Anchored = true
-		ring.CanCollide = false
-		ring.CanTouch = false
-		ring.CanQuery = false
-		ring.Parent = model
-		mesh.CFrame += V(0, 0.03, 0)
+	if item.water then
+		local water = Instance.new("Part")
+		water.Name = "Water"
+		water.Shape = Enum.PartType.Cylinder
+		water.Size = V(0.05, item.water.wide, item.water.wide)
+		water.CFrame = CFrame.new(0, item.water.at, 0) * CFrame.Angles(0, 0, math.pi / 2)
+		water.Color = Color3.fromRGB(140, 198, 222)
+		water.Material = Enum.Material.Glass
+		water.Transparency = 0.4
+		water.Reflectance = 0.15
+		water.CastShadow = false
+		water.Anchored = true
+		water.CanCollide = false
+		water.CanTouch = false
+		water.CanQuery = false
+		water.Parent = model
 	end
 	model:SetAttribute("Made", "2026-12-27: Studio mesh generation")
 	model.Parent = assets

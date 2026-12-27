@@ -240,6 +240,17 @@ function DogWalks.quality(extrasDone: number, extrasTotal: number): number
 	return 0.85
 end
 
+-- The same for the favorite places of the walks from Level 10 on: every place = Perfect (20%), all but one
+-- = Excellent (10%), fewer = base pay.
+function DogWalks.placesQuality(visited: number, places: number): number
+	if places <= 0 or visited >= places then
+		return 1
+	elseif visited >= places - 1 then
+		return 0.95
+	end
+	return 0.85
+end
+
 -- Group dog walks (Config/Jobs GroupDogWalk) --------------------------------------------------
 -- A dog owner calls; the walk takes their dog and the nearest other dogs whose owners aren't busy
 -- with another player. The walker picks the others up at their doors (nearest first), walks the
@@ -383,6 +394,194 @@ function DogWalks.groupLength(route: Route, pack: { PackDog }, withExtras: boole
 		total += distance(path[i - 1], path[i])
 	end
 	return total
+end
+
+-- The walks from Level 10 on (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26 and 27) ---------------
+-- Each has its own dogs, by their owners' customer ids. The caller's dog is first on the leash. The others
+-- are collected in order; then come the favorite places, in any order (Util/DogOuting); then each dog goes
+-- home. Which way round is picked for each caller, so the walk is about as long whoever calls (walked in
+-- Studio along the trail on the ground, 2026-12-27).
+
+-- Where each dog waits, on the sidewalk or the front walk outside, and what the pin says there.
+export type Door = { x: number, z: number, at: string, home: string? }
+DogWalks.DOORS = {
+	Alvarez = { x = -135.5, z = 55, at = "12 Oak Ln" },
+	Rivera = { x = -135.5, z = 177, at = "3 Birch Ct" },
+	Morgan = { x = -70, z = -19, at = "Maplewood Apts 1B" },
+	Davis = { x = -70, z = -19, at = "Maplewood Apts 2A" },
+	-- (these two come to work with their owners)
+	Bennett = { x = -142.5, z = -508, at = "Town Hall", home = "Town Hall" },
+	Tran = { x = 62, z = -503, at = "the club plaza", home = "The club plaza" },
+	Chen = { x = -503, z = -1103.7, at = "1 Willow Crescent" },
+	Vasquez = { x = -505.5, z = -1150.2, at = "2 Willow Crescent" },
+	Ellis = { x = -425, z = -975, at = "7 Linden Court" },
+} :: { [string]: Door }
+
+local park: { [string]: Stop } = {
+	Fountain = stops.FountainWest,
+	Playground = stops.Playground,
+	Gazebo = stops.Gazebo,
+	Green = stops.Green,
+	Bench = { name = "The bench on the park loop", x = -123, z = -84 },
+	West = stops.LoopWest,
+}
+local lake: { [string]: Stop } = {
+	Lawn = { name = "The event lawn", x = 38, z = -590 },
+	West = { name = "The lake's west bench", x = -178, z = -600 },
+	North = { name = "The lake's north shore", x = -110, z = -658 },
+	Willow = { name = "The willow by the lake", x = -161, z = -658 },
+	East = { name = "The lake's east bench", x = -42, z = -600 },
+	South = { name = "The lake's south shore", x = -104, z = -537 },
+}
+local crescent: { [string]: Stop } = {
+	Market = { name = "Market Street", x = -355, z = -1053.5 },
+	East = { name = "East side of the crescent", x = -249.6, z = -1153.6 },
+	NorthEast = { name = "The crescent's northeast bend", x = -291, z = -1238 },
+	North = { name = "North end of the crescent", x = -374.3, z = -1264.5 },
+	NorthWest = { name = "The crescent's northwest bend", x = -464.1, z = -1238.7 },
+}
+
+export type Walk = {
+	-- by who calls: whose dogs, in the order they're collected (the caller first), the order they go home in,
+	-- and the sets of favorite places the walk picks one of
+	calls: { [string]: { collect: { string }, home: { string }, places: { { Stop } } } },
+	-- the sidewalks are narrow (the crescent's are 5 studs wide): the dogs walk closer together
+	close: boolean?,
+}
+
+local parkAndGreen = {
+	{ park.Fountain, park.Playground, park.Gazebo, park.Green },
+	{ park.Playground, park.West, park.Gazebo, park.Green },
+	{ park.Fountain, park.Bench, park.Gazebo, park.Green },
+}
+local roundTheCrescent = {
+	{ crescent.Market, crescent.East, crescent.NorthEast, crescent.North },
+	{ crescent.Market, crescent.East, crescent.North, crescent.NorthWest },
+	{ crescent.East, crescent.NorthEast, crescent.North, crescent.NorthWest },
+}
+
+DogWalks.WALKS = {
+	-- (the way home is the same whoever calls: the apartments, beside the park, then 12 Oak Ln, then 3 Birch
+	-- Ct. From the park to Birch Ct first is over 400 studs on the sidewalks, and the apartments come after.
+	-- On the way out Birch Ct comes last, or first when Ms. Rivera calls: it's beside the green, and going
+	-- there and back to the apartments took Mr. Alvarez's walk half a minute longer than the others.)
+	FourDogWalk = {
+		calls = {
+			Alvarez = {
+				collect = { "Alvarez", "Morgan", "Davis", "Rivera" },
+				home = { "Davis", "Morgan", "Alvarez", "Rivera" },
+				places = parkAndGreen,
+			},
+			Rivera = {
+				collect = { "Rivera", "Alvarez", "Morgan", "Davis" },
+				home = { "Davis", "Morgan", "Alvarez", "Rivera" },
+				places = parkAndGreen,
+			},
+			Morgan = {
+				collect = { "Morgan", "Davis", "Alvarez", "Rivera" },
+				home = { "Davis", "Morgan", "Alvarez", "Rivera" },
+				places = parkAndGreen,
+			},
+			Davis = {
+				collect = { "Davis", "Morgan", "Alvarez", "Rivera" },
+				home = { "Morgan", "Davis", "Alvarez", "Rivera" },
+				places = parkAndGreen,
+			},
+		},
+	},
+	-- right round the lake
+	LakeDogWalk = {
+		calls = {
+			Bennett = {
+				collect = { "Bennett", "Tran" },
+				home = { "Tran", "Bennett" },
+				places = {
+					{ lake.West, lake.Willow, lake.East, lake.South },
+					{ lake.West, lake.North, lake.East, lake.South },
+					{ lake.Lawn, lake.West, lake.North, lake.South },
+				},
+			},
+			Tran = {
+				collect = { "Tran", "Bennett" },
+				home = { "Bennett", "Tran" },
+				places = {
+					{ lake.Lawn, lake.West, lake.North, lake.South },
+					{ lake.Lawn, lake.East, lake.North, lake.West },
+				},
+			},
+		},
+	},
+	-- (Duke goes home last, whoever calls: the crescent lies between, and all three walk round it)
+	NeighborhoodDogWalk = {
+		close = true,
+		calls = {
+			Chen = {
+				collect = { "Chen", "Vasquez", "Ellis" },
+				home = { "Vasquez", "Chen", "Ellis" },
+				places = roundTheCrescent,
+			},
+			Vasquez = {
+				collect = { "Vasquez", "Chen", "Ellis" },
+				home = { "Vasquez", "Chen", "Ellis" },
+				places = roundTheCrescent,
+			},
+		},
+	},
+} :: { [string]: Walk }
+
+-- Whose dogs come on one of these walks when `caller` rings, the caller first; nil: it isn't one of them.
+function DogWalks.packOf(jobId: string, caller: string): { string }?
+	local walk = DogWalks.WALKS[jobId]
+	local call = walk and walk.calls[caller]
+	return if call then table.clone(call.collect) else nil
+end
+
+-- One of these walks as stop lists: the other dogs' doors, the favorite places (one of its sets, by
+-- `random`, 1 to n), and the way home. Also which dog (its slot, 1 for the caller's) changes hands at each
+-- stop of the first and the last.
+function DogWalks.walkLegs(
+	jobId: string,
+	caller: string,
+	dogName: (owner: string) -> string,
+	random: (n: number) -> number
+): ({ Stop }, { Stop }, { Stop }, { number }, { number })
+	local call = DogWalks.WALKS[jobId].calls[caller]
+	local collect, collectDogs, back, backDogs = {}, {}, {}, {}
+	for slot, owner in call.collect do
+		local door = DogWalks.DOORS[owner]
+		if slot > 1 then
+			table.insert(collect, { name = `{dogName(owner)} at {door.at}`, x = door.x, z = door.z })
+			table.insert(collectDogs, slot)
+		end
+	end
+	for _, owner in call.home do
+		local door = DogWalks.DOORS[owner]
+		table.insert(back, { name = door.home or `{dogName(owner)}'s home`, x = door.x, z = door.z })
+		table.insert(backDogs, table.find(call.collect, owner) :: number)
+	end
+	return collect, call.places[random(#call.places)], back, collectDogs, backDogs
+end
+
+-- Which other walkers' dogs a screen draws (its own always): the nearest first, `most` dogs at most, none
+-- farther than `within` studs (one it draws already may be `slack` farther, so they don't come and go).
+function DogWalks.drawn(
+	others: { { id: any, dogs: number, distance: number, shown: boolean } },
+	most: number,
+	within: number,
+	slack: number
+): { [any]: boolean }
+	local list = table.clone(others)
+	table.sort(list, function(a, b)
+		return a.distance - (if a.shown then slack else 0) < b.distance - (if b.shown then slack else 0)
+	end)
+	local out, count = {}, 0
+	for _, other in list do
+		if other.distance <= within + (if other.shown then slack else 0) and count + other.dogs <= most then
+			out[other.id] = true
+			count += other.dogs
+		end
+	end
+	return out
 end
 
 return DogWalks
