@@ -6103,7 +6103,7 @@ test("(2026-12-27) the dog walks from Level 10 on: dogs, order, places, pay, and
 	local DogOuting = require("../src/shared/Util/DogOuting")
 	local fs = require("@lune/fs")
 	local want = {
-		FourDogWalk = { level = 10, dogs = 4, pay = 375, xp = 215, seconds = 180, callers = "Alvarez,Davis,Morgan,Rivera" },
+		FourDogWalk = { level = 10, dogs = 4, pay = 405, xp = 230, seconds = 195, callers = "Alvarez,Davis,Morgan,Rivera" },
 		LakeDogWalk = { level = 11, dogs = 2, pay = 345, xp = 245, seconds = 165, callers = "Bennett,Tran" },
 		NeighborhoodDogWalk = { level = 13, dogs = 3, pay = 345, xp = 245, seconds = 165, callers = "Chen,Vasquez" },
 	}
@@ -6192,6 +6192,27 @@ test("(2026-12-27) the dog walks from Level 10 on: dogs, order, places, pay, and
 		end
 		eq(table.concat(doors, ", "), "Maplewood Apts, Maplewood Apts, 12 Oak Ln, 3 Birch Ct", `{caller}: the way home`)
 	end
+	-- (2026-12-27) on the way out Birch Ct comes last, beside the green, or first when Ms. Rivera calls: the
+	-- walk there and back to the apartments took Mr. Alvarez's half a minute longer than anyone else's
+	for caller, call in DogWalks.WALKS.FourDogWalk.calls do
+		eq(table.find(call.collect, "Rivera"), if caller == "Rivera" then 1 else 4, `{caller}: Birch Ct on the way out`)
+		local a, b = table.find(call.collect, "Morgan") :: number, table.find(call.collect, "Davis") :: number
+		eq(math.abs(a - b), 1, `{caller}: the apartments' two dogs together`)
+	end
+	-- (2026-12-27, walked in Studio) the trail doesn't lead the dogs through a building: Town Hall's doors
+	-- made it a short cut from the club plaza to Maggie's place behind it
+	local guide = fs.readFile("src/client/Controllers/NavigationController.luau")
+	eq(guide:find("OUTDOOR_COSTS.Door = math.huge", 1, true) ~= nil, true, "no doors with the dogs")
+	eq(
+		guide:find("job.leading and DogWalks.WALKS[job.jobId] then\n\t\tagent.Costs = OUTDOOR_COSTS", 1, true) ~= nil,
+		true,
+		"only on these walks"
+	)
+	eq(
+		fs.readFile("src/server/Services/DoorService.luau"):find('through.Label = "Door"', 1, true) ~= nil,
+		true,
+		"every door has the label"
+	)
 	eq(DogWalks.packOf("GroupDogWalk", "Alvarez"), nil, "today's group walk picks its own pack")
 	eq(Jobs.DogWalking.outgrownBy, "FourDogWalk", "takes the place of the one-dog walk")
 	eq(Jobs.GroupDogWalk.outgrownBy, "FourDogWalk", "and of the group walk, once it's open")

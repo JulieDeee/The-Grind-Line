@@ -399,8 +399,8 @@ end
 -- The walks from Level 10 on (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26 and 27) ---------------
 -- Each has its own dogs, by their owners' customer ids. The caller's dog is first on the leash. The others
 -- are collected in order; then come the favorite places, in any order (Util/DogOuting); then each dog goes
--- home. Which way round is picked for each caller, so the walk is about as long whoever calls: by the
--- game's own paths, 160 to 175 seconds in Maplewood, 155 to 160 at the lake, 160 to 165 in the new homes.
+-- home. Which way round is picked for each caller, so the walk is about as long whoever calls (walked in
+-- Studio along the trail on the ground, 2026-12-27).
 
 -- Where each dog waits, on the sidewalk or the front walk outside, and what the pin says there.
 export type Door = { x: number, z: number, at: string, home: string? }
@@ -462,11 +462,13 @@ local roundTheCrescent = {
 
 DogWalks.WALKS = {
 	-- (the way home is the same whoever calls: the apartments, beside the park, then 12 Oak Ln, then 3 Birch
-	-- Ct. From the park to Birch Ct first is over 400 studs on the sidewalks, and the apartments come after.)
+	-- Ct. From the park to Birch Ct first is over 400 studs on the sidewalks, and the apartments come after.
+	-- On the way out Birch Ct comes last, or first when Ms. Rivera calls: it's beside the green, and going
+	-- there and back to the apartments took Mr. Alvarez's walk half a minute longer than the others.)
 	FourDogWalk = {
 		calls = {
 			Alvarez = {
-				collect = { "Alvarez", "Rivera", "Morgan", "Davis" },
+				collect = { "Alvarez", "Morgan", "Davis", "Rivera" },
 				home = { "Davis", "Morgan", "Alvarez", "Rivera" },
 				places = parkAndGreen,
 			},

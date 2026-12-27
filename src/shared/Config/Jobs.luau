@@ -4203,10 +4203,10 @@ Jobs.FourDogWalk = dogWalk("FourDogWalk", {
 	order = 172,
 	unlockLevel = 10,
 	dogs = 4,
-	pay = 375,
-	xp = 215,
-	animalCare = 150,
-	seconds = 180,
+	pay = 405,
+	xp = 230,
+	animalCare = 165,
+	seconds = 195,
 	minSeconds = 80,
 })
 Jobs.LakeDogWalk = dogWalk("LakeDogWalk", {
