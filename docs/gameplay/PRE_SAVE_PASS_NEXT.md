@@ -2124,11 +2124,81 @@ Each plant's transparency read against its distance from the camera, 3 seconds a
 - A real phone, and a steady frame rate.
 - Only one body, the tallest.
 - No bike or car through the courtyard.
-- **Seen:** my own SetLevel raised a Level 10 card ("Maplewood Professional") whose Continue didn't respond to Studio's mouse input. Studio's GUI hit test also found nothing anywhere on screen, so I take it as the tool, not the game. I hid the card on that client to go on. The card showed "Jobs finished 0" and "Wallet now: $0" because it was raised by SetLevel before any job.
+- **Seen:** my own SetLevel raised a Level 10 card ("Maplewood Professional") whose Continue didn't respond to Studio's mouse input. Studio's GUI hit test also found nothing anywhere on screen, so I take it as the tool, not the game *(wrong cause: see 29.5)*. I hid the card on that client to go on. The card showed "Jobs finished 0" and "Wallet now: $0" because it was raised by SetLevel before any job.
 
 **After the Play:** Studio is back in Edit, not saved, not reverted:
 - 222 scripts, digest 598411908;
 - 314 plants tagged;
 - no QA or GP_ objects;
 - the simulated device back to default;
+- the quality settings unchanged.
+
+## 29. QA's check of what's new since version 135: 7 Birch Court's maple out, its dogwood on the grass, the far single trees' lighter detail, a quick loop (2026-12-26): every item PASS
+
+**The setup:** two Plays, nothing saved. Studio's scripts were version 135's (222 scripts, digest 598411908). Disk has 234 scripts; the 12 extra are Level 14's, switched off and not in Studio yet, as Executive Development said. World's two kits match in Studio (Maplewood 12241 / 2951425926, Scene 19417 / 693437795). I used the tallest body the game allows (hip 3.09, head top 6.76). The first Play's save was set to Level 13 with 50 stars and $5,000; the second Play was a fresh Level 1 save. Desktop view first, then Studio's simulated iPhone 17 Pro held sideways, in the same Play.
+
+**Result:** nothing that should stop the save.
+
+### 29.1 7 Birch Court's big front maple is out (870d2c2): PASS
+
+- **In Edit:** the lot's Trees folder holds two dogwoods and two blossom trees; no maple. The maple is in ServerStorage (GreyboxReplaced), so nothing of it is in the world.
+- **Nothing invisible:** a box 8 × 12 × 8 around the old spot (23.25, 156.35) holds only the lawn, the sidewalk and the ground.
+- **Walked across the spot three ways** with the tallest body (east to west along z 156.35, and north and south along x 23.25): nothing stopped the body.
+- **No hole or patch:** the ground there is the lawn (grass, 0.30 up), the ground under it and the sidewalk, as on the next lots. In the picture from above the corner, the lawn runs whole from the fence to the walk.
+
+### 29.2 The dogwood on the grass strip (f1b9fa3): PASS
+
+The trunk is at (23.0, 172.11), 1.0 stud off the walk's edge (the walk runs x 14 to 22). Its trunk collider is 0.86 studs across from the centre.
+
+**Walked both ways with the tallest body**, z 158 to 186 and back:
+
+| Line | North | South |
+|---|---|---|
+| Tree side (x 21.4) | passed; pushed aside 0.67 | passed; pushed aside 0.30 |
+| Middle (x 18) | passed, clear | passed, clear |
+| Road side (x 14.8) | passed, clear | passed, clear |
+
+- On the tree-side line, 0.6 from the walk's edge, the shoulder brushes the trunk collider and slides past it. Nothing is in the way on the walk itself.
+- The camera held (12.4 to no less than 10.6).
+
+**Ridden by bike** (the cruiser, full speed 26), z 145 to 200 and back, on four lines: the walk's tree edge (x 20.8), its middle, its road edge and the road (x 11). All 8 rides passed at full speed, nothing touched, the camera steady. Photographed riding past: the crown is well above the rider's head.
+
+**The yard's jobs at Mrs. Grant's:**
+- **Mowing** (with the tall body), $75 + $15, quality 100, all 319 marks cleared. 17 marks lie within 7 studs of the trunk, the nearest 2.1 away. I walked the body to each of them in turn, around the trunk, and every one was reached (within 1.6 studs) and cleared.
+- **The mower** is built not to collide, so only the body could catch on the trunk. In the second Play I walked it round the trunk at about 2.5 studs with the mower out: each point reached within 0.9. Photographed: the mower sits right beside the trunk, cutting.
+- **Leaves:** her yard has no leaf blowing; its leaves are Garden Cleanup's raking step. That job paid $50 + $10, quality 100, with all 74 marks cleared in 4 steps. None of its marks is nearer than 12.4 studs to the trunk.
+
+### 29.3 The far single trees' lighter detail (cd2a38c): PASS
+
+This was a look, not a re-measure.
+
+- **What's set:** in Edit, the single trees' meshes are on the lighter setting across Maplewood, the park, Main Street, the Commons, the crescent, the apartments and the rest of Westbridge. The woods (Map.TreeLine, 418 meshes) are unchanged: none is on it.
+- **Pop check:** the lighter detail switches in past 250 studs, so I photographed the same tree with a long lens from just inside and just outside that distance:
+  - the park's oak at 238 and 285 studs;
+  - the Commons' planter trees at 235 and 285;
+  - house 5's oak on Willow Crescent at 235 and 285.
+
+  Each pair looks the same: same outline, same leaves, nothing thinned or changed in shape. The Commons pair was repeated on the phone with the same result.
+- **Riding and walking views:**
+  - **Desktop:** riding up Birch Court; Oak Lane; the Commons; Willow Crescent; down Market Street past the apartments; and the woods behind Birch Court from above the road.
+  - **Phone:** Birch Court, the crescent, the apartments, and riding on Oak Lane.
+
+  The near trees are full, the far ones read as trees, and none was missing leaves or looked flat. The woods look as before.
+- **Not judged:** the moment of switching while moving. Studio's video can't be read here, so this rests on the still pairs. A real screen would show a pop best.
+
+### 29.4 The quick loop: PASS
+
+- Joined as a new Studio save at Level 1.
+- The first call (10 s after spawning) expired before I took it. The next, Garden Cleanup at 18 Oak Lane, was accepted and finished: $50 + $10, quality 100, 25 XP.
+- **The console:** no script errors. Only Studio's usual lines: DataStore API off, TexturePack upload refused, a few asset hashes not found, the long-known 203785492 avatar-item line, and the "Head" joints notice from my change to the body.
+
+### 29.5 Not covered, and a correction to 28.5
+
+- **Not covered:** a real phone, and a steady frame rate.
+- **The Level-up card's Continue does work.** In 28.5 I wrote that it didn't respond to Studio's mouse input and took that as the tool. The real cause: Studio's mouse tool lands 58 pixels below where it's told, the height of the top bar, so my clicks hit under the button. Clicked 58 pixels higher, Continue closed the Level 10 card and, in the second Play, a natural Level 2 card. Nothing in the game is wrong.
+
+**After the Plays:** Studio is back in Edit, not saved, not reverted:
+- 222 scripts, digest 598411908;
+- no QA or GP_ objects;
+- the simulated device off;
 - the quality settings unchanged.
