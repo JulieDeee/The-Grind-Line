@@ -78,6 +78,7 @@ export type Kind =
 	-- cleared (event serving)
 	| "Stack"
 	| "Scrub" -- (Level 12) grime scrubbed off a restroom's toilets and sinks
+	| "Forklift" -- (Level 14) a pallet set down in its place with a forklift (JobDef `pallets`)
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -138,7 +139,7 @@ export type Step = {
 	-- (Level 12) "Fixture": what shows of a place's toilets and sinks (Config/Floors `fixtures`).
 	-- (Level 13) "Painted": the paint on a car park's ground (Config/PaintedGround), each step a coat.
 	-- (Level 14) "Boards": the back fence of a Westbridge home (Config/WorkSites `fence`), the side
-	-- toward the house.
+	-- toward the house. "Pallets": the job's pallets, moved with a forklift, a spot each.
 	surface: (
 		"Car"
 		| "Window"
@@ -152,6 +153,7 @@ export type Step = {
 		| "Fixture"
 		| "Painted"
 		| "Boards"
+		| "Pallets"
 	)?,
 	route: ("Collect" | "Out" | "Extras" | "Back" | "Delivery")?,
 	-- (Level 12) A job's own stops for a "Route" step, in order (world studs; y: a floor's height,
@@ -243,8 +245,8 @@ export type JobDef = {
 	requiredItem: string?,
 	-- How the tip is worked out: the share of the spots cleared (default), the extra stops done on
 	-- a dog walk (Config/DogWalks.quality), or how quickly a delivery got there
-	-- (Config/Groceries.quality).
-	tipFrom: ("Extras" | "Time")?,
+	-- (Config/Groceries.quality), or how squarely the pallets went down (Util/ForkliftTasks.quality).
+	tipFrom: ("Extras" | "Time" | "Neatness")?,
 	-- Shown on the pin on the way to the site, instead of the customer (a grocery order is picked
 	-- up at the market first).
 	pickupName: string?,
@@ -263,6 +265,18 @@ export type JobDef = {
 	-- XP, skills and times for each (Config/Detailing, DogWalks.terms). The job's own are the
 	-- smallest size's.
 	carSizes: { Detailing.CarSize }?,
+	-- (Level 14) Calls offer it only to a player who holds this credential (Config/Training), and only
+	-- once they've finished one of the jobs in `after`.
+	credential: string?,
+	after: { string }?,
+	-- (Level 14) Work with a forklift: the building whose forklifts it uses, the pallets it starts with and
+	-- what's to do with each (Util/ForkliftTasks). The names are T&L's (Config/Forklifts). The forklift is
+	-- kept from the moment the call is accepted; the work starts when the player gets in.
+	pallets: {
+		building: string,
+		load: { { pallet: string, at: string } },
+		tasks: { { say: string, pallet: string?, to: string?, stop: string?, forks: string? } },
+	}?,
 	steps: { Step },
 }
 
@@ -3916,6 +3930,131 @@ do
 	end
 	Jobs.FleetWashRoute.steps = steps
 end
+
+-- K9. The first three forklift jobs (section 6 of the plan; Julie, 2026-12-26): for certified operators,
+-- all three indoors, and nothing in them the course didn't teach. They take nobody's place. Priced with two
+-- of the framework's factors, the qualification and the vehicle.
+local FORKLIFT_WAITS: boolean? = if Levels.LEVEL_14 and Levels.FORKLIFTS then nil else true
+local function forkliftJob(t: any): JobDef
+	return {
+		id = t.id,
+		displayName = t.displayName,
+		work = t.work,
+		done = t.done,
+		order = t.order,
+		unlockLevel = 14,
+		pending = FORKLIFT_WAITS,
+		pay = t.pay,
+		xp = t.xp,
+		skills = { Logistics = t.logistics, CustomerService = 10 },
+		estimatedSeconds = t.seconds,
+		minSeconds = t.minSeconds,
+		completionThreshold = 1,
+		tipFrom = "Neatness",
+		lasting = false,
+		credential = "ForkliftOperator",
+		after = t.after,
+		pallets = t.pallets,
+		steps = {
+			{
+				label = t.label,
+				kind = "Forklift",
+				tool = "Hands",
+				surface = "Pallets",
+				cellSize = 0,
+				coverage = 0,
+				reach = 0,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+		},
+	}
+end
+-- Mr. Ortiz's two are in different aisles, so two operators there keep out of each other's way.
+Jobs.ProducePutAway = forkliftJob({
+	id = "ProducePutAway",
+	displayName = "Put the Delivery Away",
+	work = "putting a delivery away by forklift",
+	done = "the delivery",
+	label = "Put the delivery away",
+	order = 169,
+	pay = 375,
+	xp = 285,
+	logistics = 150,
+	seconds = 180,
+	minSeconds = 60,
+	pallets = {
+		building = "Produce",
+		load = {
+			{ pallet = "Apples", at = "Dock 1 north" },
+			{ pallet = "Greens", at = "Dock 1 south" },
+			{ pallet = "Oranges", at = "Dock 2 north" },
+			{ pallet = "Lemons", at = "Dock 2 south" },
+		},
+		tasks = {
+			{ pallet = "Apples", to = "Rack A floor", say = "Put the apples under rack A" },
+			{ pallet = "Greens", to = "Rack B floor", say = "Put the greens under rack B" },
+			{ pallet = "Oranges", to = "Rack A shelf 1", say = "Put the oranges up on rack A" },
+			{ pallet = "Lemons", to = "Rack B shelf 1", say = "Put the lemons up on rack B" },
+		},
+	},
+})
+Jobs.ProduceBringOut = forkliftJob({
+	id = "ProduceBringOut",
+	displayName = "Bring Out the Orders",
+	work = "bringing orders out by forklift",
+	done = "the order run",
+	label = "Bring out the orders",
+	order = 170,
+	pay = 375,
+	xp = 285,
+	logistics = 150,
+	seconds = 180,
+	minSeconds = 60,
+	pallets = {
+		building = "Produce",
+		load = {
+			{ pallet = "Order 1", at = "Rack C floor" },
+			{ pallet = "Order 2", at = "Rack D floor" },
+			{ pallet = "Order 3", at = "Rack C shelf 1" },
+			{ pallet = "Order 4", at = "Rack D shelf 1" },
+		},
+		tasks = {
+			{ pallet = "Order 1", to = "Dock 2 north", say = "Bring order 1 to dock 2" },
+			{ pallet = "Order 2", to = "Dock 2 south", say = "Bring order 2 to dock 2" },
+			{ pallet = "Order 3", to = "Dock 3 north", say = "Bring order 3 to dock 3" },
+			{ pallet = "Order 4", to = "Dock 3 south", say = "Bring order 4 to dock 3" },
+		},
+	},
+})
+-- The tightest of the three (T&L's fit check), so it comes after one at Westbridge Produce.
+Jobs.JunctionCrossDock = forkliftJob({
+	id = "JunctionCrossDock",
+	displayName = "Receive and Send Out",
+	work = "moving freight by forklift",
+	done = "the freight",
+	label = "Move the freight",
+	order = 171,
+	pay = 315,
+	xp = 245,
+	logistics = 125,
+	seconds = 150,
+	minSeconds = 50,
+	after = { "ProducePutAway", "ProduceBringOut" },
+	pallets = {
+		building = "Junction",
+		load = {
+			{ pallet = "New freight", at = "Receiving" },
+			{ pallet = "Dock 3's freight", at = "Rack B shelf 1 west" },
+			{ pallet = "Dock 4's freight", at = "Rack B shelf 1 east" },
+		},
+		tasks = {
+			{ pallet = "New freight", to = "Rack A shelf 1", say = "Put the new freight up on rack A" },
+			{ pallet = "Dock 3's freight", to = "Outbound dock 3", say = "Bring dock 3's freight down" },
+			{ pallet = "Dock 4's freight", to = "Outbound dock 4", say = "Bring dock 4's freight down" },
+		},
+	},
+})
 
 -- K8. What each takes the place of. (The two bike lanes are extra.)
 for id, bigger in

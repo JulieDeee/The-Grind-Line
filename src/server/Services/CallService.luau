@@ -46,6 +46,7 @@ local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
 local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local TrainingRules = require(ReplicatedStorage.Shared.Util.TrainingRules)
 local ContactService = require(script.Parent.ContactService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local MetricsService = require(script.Parent.MetricsService)
@@ -260,6 +261,12 @@ local function customerCalls(
 ): boolean
 	local npc = NPCs[npcId]
 	if not npc then
+		return false
+	end
+	-- (Level 14) forklift work: for a player with the credential, and Junction's once they've done one at
+	-- Westbridge Produce
+	local wants = Jobs[jobId]
+	if wants and not TrainingRules.mayWork(PlayerDataService.get(player), wants) then
 		return false
 	end
 	local open, starterOk = Districts.calls(npc.district, level)

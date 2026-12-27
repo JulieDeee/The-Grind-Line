@@ -118,6 +118,7 @@ function WorkHistory.openJobsFor(
 			type(job) == "table"
 			and type(job.displayName) == "string"
 			and not job.pending
+			and (job.credential == nil or callable ~= nil and callable[id] == true) -- (Level 14)
 			and (type(job.unlockLevel) ~= "number" or job.unlockLevel <= level)
 			and gives(job, skillId)
 		then

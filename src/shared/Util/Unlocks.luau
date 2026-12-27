@@ -151,8 +151,9 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 			app = Unlocks.JOB_APP,
 			badge = false,
 			card = false,
-			-- (Level 12, 2026-12-24) a job still being timed (`pending`) isn't known yet
-			available = not job.pending and (npcs == nil or offered[id] == true),
+			-- (Level 12, 2026-12-24) a job still being timed (`pending`) isn't known yet; (Level 14) and one
+			-- that needs a credential isn't opened by a level (Config/Training)
+			available = not job.pending and job.credential == nil and (npcs == nil or offered[id] == true),
 		})
 		-- (Milestone 7A) bigger delivery routes at later levels
 		for _, size in job.routeSizes or {} do

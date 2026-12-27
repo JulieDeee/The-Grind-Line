@@ -225,6 +225,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- (Milestone 9) Server -> client: ("Toast", text) skill level-ups and career news; ("Desk",
 	-- view) a Community Center desk's choices; ("Career", view) the player's career after a change.
 	CareerUpdate = "RemoteEvent",
+	-- (Level 14) Server -> client: (view, message?) a taught course as it stands for this player
+	-- (Util/TrainingRules.view): the counter's card, and what to do now while it's under way.
+	TrainingUpdate = "RemoteEvent",
+	-- (Level 14) Client -> server: ("Start" or "Leave", course id). Passing is the server's.
+	TrainingAction = "RemoteEvent",
 	-- (Milestone 9) Client -> server: ("Enroll", courseId), ("Drop"), ("Certify", certificationId).
 	-- Every check is on the server.
 	CareerAction = "RemoteEvent",

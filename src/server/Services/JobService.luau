@@ -84,6 +84,7 @@ local WorkSites = require(ReplicatedStorage.Shared.Config.WorkSites)
 local WorkBarriers = require(ReplicatedStorage.Shared.Config.WorkBarriers)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
+local ForkliftTasks = require(ReplicatedStorage.Shared.Util.ForkliftTasks)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
 local MetricsService = require(script.Parent.MetricsService)
@@ -96,6 +97,7 @@ local ReputationService = require(script.Parent.ReputationService)
 local CargoService = require(script.Parent.CargoService)
 local DoorService = require(script.Parent.DoorService)
 local WorkZoneService = require(script.Parent.WorkZoneService)
+local ForkliftLink = require(script.Parent.ForkliftLink)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
 local ARRIVE_DISTANCE = 6
@@ -158,6 +160,8 @@ type Site = {
 	vehicles: { Model }?,
 	vehicleNames: { string }?,
 	holds: { string }?,
+	-- (Level 14) work areas it's worked on together with others of its kind (Config/WorkSites `shares`)
+	shares: { string }?,
 	-- (Level 14) a car's spots go only where a player can stand and work at them (a truck in a dock well)
 	workable: boolean?,
 	boards: { BasePart }?, -- (Level 14) a home's back fence: the boards along the back
@@ -270,6 +274,8 @@ type Job = {
 	-- The player's tools for this job (Util/Gear), fixed when the call is accepted: each step's
 	-- reach, ahead, pace and spot limit, and the minimum time's scale. Standard tools: the job's own.
 	gear: Gear.Tuned,
+	-- (Level 14) a forklift job's pallets, and which are in their places (Util/ForkliftTasks)
+	run: ForkliftTasks.Run?,
 }
 
 local JobService = {}
@@ -279,6 +285,30 @@ local siteByAddress: { [string]: string } = {} -- "16 Oak Ln|Gardening" -> site 
 local reservedBy: { [string]: Player } = {} -- property -> the player it is reserved for
 -- A group dog walk also holds the other dogs' homes: property -> the other properties held with it.
 local heldWith: { [string]: { string } } = {}
+-- (Level 14) Work areas several players may be on at once, each with a job that shares them (a warehouse's
+-- floor, by forklift): area -> those players. Any other job there waits until it's empty.
+local sharedBy: { [string]: { [Player]: boolean } } = {}
+
+local function othersShare(area: string, player: Player?): boolean
+	for other in sharedBy[area] or {} do
+		if other ~= player then
+			return true
+		end
+	end
+	return false
+end
+
+local function stopSharing(player: Player, areas: { string })
+	for _, area in areas do
+		local on = sharedBy[area]
+		if on then
+			on[player] = nil
+			if next(on) == nil then
+				sharedBy[area] = nil
+			end
+		end
+	end
+end
 local jobs: { [Player]: Job } = {}
 -- Finished work that stays done (planted flowers, a mowed lawn, a clean car), by site id: the work
 -- as it was when finished (every spot cleared), so a player who joins later sees it too. Taken
@@ -1575,6 +1605,8 @@ local function addWorkSites(markers: Folder)
 			vehicles = if #vehicles > 0 then vehicles else nil,
 			vehicleNames = vehicleNames,
 			holds = entry.holds,
+			shares = entry.shares,
+			indoor = entry.inside,
 			layout = entry.layout,
 			layoutAt = layoutAt,
 		}
@@ -3530,6 +3562,10 @@ local function startWork(job: Job, site: Site)
 				end
 			end
 			faces = table.create(#positions, Vector3.yAxis)
+		elseif step.surface == "Pallets" then
+			-- (Level 14) one for each task: the forklift reports them (forkliftEvent), nobody walks to them
+			positions = table.create(if job.run then #job.run.tasks else 0, site.target)
+			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Furniture" then
 			positions = layoutFurnitureSpots(at, step)
 			faces = table.create(#positions, Vector3.yAxis)
@@ -3733,8 +3769,8 @@ local function farDirt(player: Player, job: Job): number?
 	local stepDef = Jobs[job.jobId].steps[job.step]
 	local glass = stepDef ~= nil and stepDef.surface == "Window" and stepDef.from ~= nil
 	local elsewhere = site ~= nil and job.step > 1 and site ~= stepSite(job, 1)
-	if job.phase ~= "Working" or not site or not range then
-		return nil
+	if job.phase ~= "Working" or not site or not range or job.run then
+		return nil -- (Level 14: the forklift's own markers show where the pallets go)
 	elseif not (site.indoor or detail or glass or elsewhere) then
 		return nil
 	end
@@ -4121,6 +4157,9 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 	end
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
+	if job.run then
+		ForkliftLink.finish(player) -- (Level 14) the forklift and its pallets go, and the player's out
+	end
 	removeExtras(job)
 	if job.stacking then
 		-- (Level 12) a tear-down's or serving's pieces still out go with it (serving's chairs and
@@ -4299,9 +4338,17 @@ function JobService.isFree(siteId: string, player: Player?): boolean
 		return false
 	end
 	for _, area in stepAreas(site) do
-		if reservedBy[area] ~= nil and reservedBy[area] ~= player then
+		if reservedBy[area] ~= nil and reservedBy[area] ~= player or othersShare(area, player) then
 			return false
 		end
+	end
+	for _, area in site.shares or {} do
+		if reservedBy[area] ~= nil and reservedBy[area] ~= player then
+			return false -- (Level 14) the floor is being swept
+		end
+	end
+	if othersShare(site.property, player) then
+		return false
 	end
 	local holder = reservedBy[site.property]
 	if holder == player then
@@ -4312,7 +4359,12 @@ function JobService.isFree(siteId: string, player: Player?): boolean
 	-- (Level 11) a closed work area's call isn't offered, or taken, while a ridden bike or a vehicle
 	-- that's out is in it (WorkZoneService)
 	local area = WorkBarriers.forJob(site.jobType)
-	return not (area and WorkZoneService.occupied(area))
+	if area and WorkZoneService.occupied(area) then
+		return false
+	end
+	-- (Level 14) and a forklift there to drive
+	local pallets = Jobs[site.jobType].pallets
+	return pallets == nil or ForkliftLink.isFree(pallets.building)
 end
 
 function JobService.reserve(player: Player, siteId: string, alsoHold: { string }?): boolean
@@ -4341,6 +4393,11 @@ function JobService.reserve(player: Player, siteId: string, alsoHold: { string }
 		end
 	end
 	heldWith[property] = if #held > 0 then held else nil
+	for _, area in sites[siteId].shares or {} do
+		local on = sharedBy[area] or {}
+		sharedBy[area] = on
+		on[player] = true
+	end
 	return true
 end
 
@@ -4400,6 +4457,7 @@ function JobService.release(player: Player, siteId: string?)
 			end
 		end
 		heldWith[site.property] = nil
+		stopSharing(player, site.shares or {})
 	end
 end
 
@@ -4529,6 +4587,14 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 	if not siteId or jobs[player] or not JobService.reserve(player, siteId) then
 		return
 	end
+	-- (Level 14) A forklift is kept for the player from now until the job ends, however long the way there.
+	-- If the last one went to somebody else as the phone rang, there's no job (CallService ends the call).
+	local pallets = Jobs[call.jobId].pallets
+	if pallets and not ForkliftLink.begin(player, pallets.building, pallets.load) then
+		JobService.release(player, siteId)
+		JobService.tell(player, "Every forklift there is in use  ·  no star lost")
+		return
+	end
 	if slotKeyOf[siteId] then
 		lastSlot[slotKeyOf[siteId]] = siteId -- (section 3) the next call there takes the other place
 	end
@@ -4579,7 +4645,11 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		pack = call.pack,
 		gear = gear,
 		carModels = carModels,
+		run = if pallets then ForkliftTasks.new(pallets.tasks) else nil,
 	}
+	if pallets then
+		ForkliftLink.show(player, jobs[player].run)
+	end
 	-- (Milestone 7A) A delivery route: its packages, each with its fixed share of the pay.
 	local def = Jobs[call.jobId]
 	local route = def.cargoRoute and Deliveries.byId[def.cargoRoute]
@@ -4634,6 +4704,9 @@ function JobService.quality(job: Job): number
 		-- A delivery's tip comes from how quickly it got there (from the pickup).
 		local seconds = if job.startedAt then os.clock() - job.startedAt else math.huge
 		return Groceries.quality(seconds, job.targetSeconds or math.huge)
+	elseif def.tipFrom == "Neatness" then
+		-- (Level 14) a forklift job's comes from how squarely the pallets went down
+		return if job.run then ForkliftTasks.quality(job.run.neat) else 1
 	end
 	local totals = {}
 	for s, range in job.steps do
@@ -4909,6 +4982,8 @@ local function clearSpots(player: Player, indices: unknown)
 	local job = jobs[player]
 	if not job or job.phase ~= "Working" or not job.startedAt or type(indices) ~= "table" then
 		return
+	elseif job.run then
+		return -- (Level 14) only the forklift puts pallets away (forkliftEvent)
 	end
 	local list = indices :: { unknown }
 	if #list == 0 or #list > MAX_PER_MESSAGE then
@@ -5020,6 +5095,39 @@ local function clearSpots(player: Player, indices: unknown)
 	finishIfDone(player, job)
 end
 
+-- (Level 14) What a player on a forklift job did with it (ForkliftLink; the tasks are Util/ForkliftTasks).
+-- The work starts, and the clock with it, when they first get in. A pallet picked up again or put back
+-- counts as not placed until it's down in its place. Nothing they do can fail the job.
+local function forkliftEvent(player: Player, event: ForkliftTasks.Event)
+	local job = jobs[player]
+	local site = job and sites[job.siteId]
+	if not job or not job.run or not site then
+		return
+	end
+	local run: ForkliftTasks.Run = job.run
+	if event.kind == "Gone" then
+		JobService.cancel(player, "The forklift was put away  ·  no star lost")
+		return
+	elseif event.kind == "GotIn" and job.phase == "Travel" then
+		startWork(job, site)
+		Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
+		send(player)
+	end
+	if job.phase ~= "Working" or job.step > #job.steps or not ForkliftTasks.hear(run, event) then
+		return
+	end
+	for i, done in run.done do
+		job.cleared[i] = if done then true else nil
+	end
+	job.counts[1] = ForkliftTasks.count(run)
+	job.earned[1] = job.counts[1]
+	ForkliftLink.show(player, run)
+	advance(player, job, {})
+	local step, cleared, total, minimum = progress(job)
+	Net.event("JobProgress"):FireClient(player, step, cleared, total, {}, minimum)
+	finishIfDone(player, job)
+end
+
 -- (Milestone 7A) Delivery routes and the bike (VehicleService calls these).
 function JobService.isCargoRoute(job: Job): boolean
 	return job.parcels ~= nil
@@ -5117,6 +5225,9 @@ function JobService.dropFor(player: Player)
 		end
 		JobService.release(player, job.siteId)
 		EquipmentService.take(player)
+		if job.run then
+			ForkliftLink.finish(player) -- (Level 14)
+		end
 		removeExtras(job)
 		if job.phase == "Working" then
 			Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, false)
@@ -5132,6 +5243,11 @@ function JobService.dropFor(player: Player)
 		end
 	end
 	pendingCars[player] = nil -- (QA, 2026-12-21) a ringing detail's cars, held for nobody now
+	local shared = {}
+	for area in sharedBy do
+		table.insert(shared, area)
+	end
+	stopSharing(player, shared) -- (Level 14)
 end
 
 function JobService.Init()
@@ -5231,6 +5347,7 @@ end
 function JobService.Start()
 	plantGardens() -- (Q-T8) before anyone can ask for the finished work (GetWork)
 	Players.PlayerRemoving:Connect(JobService.dropFor)
+	ForkliftLink.onEvent(forkliftEvent) -- (Level 14)
 	-- (Milestone 7A) A player leaving mid-route is paid for what they delivered before their save
 	-- is written and released (dropFor runs again on PlayerRemoving and finds nothing).
 	PlayerDataService.beforeRelease(JobService.dropFor)
@@ -5305,7 +5422,12 @@ function JobService.Start()
 					holdDoors(player, job)
 					-- (2026-12-25) there: where its first step is. The truck stop's began in the store,
 					-- with the picker in hand and the restrooms' paper behind a closed door.
-					if job.phase == "Travel" and site and hasArrived(player, stepSite(job, 1) or site) then
+					if
+						job.phase == "Travel"
+						and site
+						and not job.run -- (Level 14: it starts in the forklift, forkliftEvent)
+						and hasArrived(player, stepSite(job, 1) or site)
+					then
 						startWork(job, site)
 						closeArea(player, job, site) -- (Level 11) a closed work area, from now until it ends
 						kept[job.siteId] = nil -- clients take the old finished work away when this starts

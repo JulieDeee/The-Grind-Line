@@ -53,6 +53,11 @@ export type Site = {
 	vehicles: { { name: string, model: string, under: { string } } }?,
 	-- (Level 14) Other work areas it needs kept free: the closed ground those vehicles stand on.
 	holds: { string }?,
+	-- (Level 14) Work areas it's worked on with others of its kind, and with nobody else: two operators can
+	-- each do a job on one warehouse floor, but that floor's sweep waits for both, and they wait for it.
+	shares: { string }?,
+	-- (Level 14) It's inside the building: the guide leads to its way in first, where it has one marked.
+	inside: boolean?,
 	-- The work area it holds while someone works there (default: the home, else the address).
 	property: string?,
 }
@@ -370,6 +375,32 @@ WorkSites.LIST = {
 		address = "Westbridge Commercial Motors",
 		jobId = "FleetDetail",
 		fleet = { "Westbridge Commercial Motors" },
+	},
+	-- (Level 14) The forklift jobs: the pin is at the building's forklift bay, where the player gets in.
+	-- Each is one player's at a time, and the floors' sweeps wait for them (Config/Floors' work areas).
+	{
+		address = "Westbridge Produce",
+		jobId = "ProducePutAway",
+		at = { -460, 0.8, -516.5 },
+		property = "Westbridge Produce deliveries by forklift",
+		shares = { "Westbridge Produce racked aisles", "Westbridge Produce · ProduceStagingSweep" },
+		inside = true,
+	},
+	{
+		address = "Westbridge Produce",
+		jobId = "ProduceBringOut",
+		at = { -460, 0.8, -516.5 },
+		property = "Westbridge Produce orders by forklift",
+		shares = { "Westbridge Produce racked aisles", "Westbridge Produce · ProduceStagingSweep" },
+		inside = true,
+	},
+	{
+		address = "Junction Freight & Parcel",
+		jobId = "JunctionCrossDock",
+		at = { -267.1, 0.8, -808.9 },
+		property = "Junction Freight & Parcel freight by forklift",
+		shares = { "Junction Freight & Parcel floor" },
+		inside = true,
 	},
 	-- (Level 14) Mr. Delgado's round of Commerce Park's work vans and trucks, from Junction's side west. While
 	-- it's on, nobody can close the ground they stand on (two of the trucks are in dock wells).

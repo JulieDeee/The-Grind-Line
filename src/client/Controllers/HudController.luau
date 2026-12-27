@@ -1321,6 +1321,7 @@ function HudController.Start()
 			elseif stepDef and stepDef.kind == "Stop" then (if canMoveOn
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
+			elseif stepDef and stepDef.kind == "Forklift" then `{cleared} of {needed}` -- (Level 14) pallets
 			else `{math.floor(fraction * 100)}%`
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
 		deliveryLine = nil

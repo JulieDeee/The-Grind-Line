@@ -226,6 +226,9 @@ local Template: PlayerData = {
 	Training = { Course = "", Jobs = 0 },
 	Trained = {},
 	Certified = {},
+	-- (Level 14) Courses taught at a place (Config/Training): course id -> stages passed, until the
+	-- credential is held (kept in Certified, like the certificates).
+	Taught = {},
 	Fitness = { XP = 0 },
 	Achievements = {},
 	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },

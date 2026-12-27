@@ -838,6 +838,8 @@ local NPCs: { [string]: NPCDef } = {
 			"CarTrunkOrders", -- (Level 12, Julie 2026-12-24)
 			"ProduceInside", -- (Level 13)
 			"ProduceGrounds",
+			"ProducePutAway", -- (Level 14, by forklift)
+			"ProduceBringOut",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -894,6 +896,15 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			ProduceGrounds = {
 				"The forecourt's under leaves, and the pavers are stained underneath.",
+			},
+			-- (Level 14, by forklift)
+			ProducePutAway = {
+				"This morning's delivery is still at docks 1 and 2. Four pallets need to go in the racks.",
+				"The apples and greens came in early. All four pallets need putting away by forklift.",
+			},
+			ProduceBringOut = {
+				"Four orders have to come down from the racks to docks 2 and 3 before the trucks get here.",
+				"The trucks are due, and the orders are still in the racks. Can you bring them to the docks?",
 			},
 		},
 	},
@@ -1325,6 +1336,7 @@ local NPCs: { [string]: NPCDef } = {
 			"JunctionTruckCourtCleanup",
 			"JunctionInside", -- (Level 13)
 			"JunctionGrounds",
+			"JunctionCrossDock", -- (Level 14, by forklift)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1375,6 +1387,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			JunctionGrounds = {
 				"Leaves by the parcel lockers, and the truck well is black with oil and tyre marks.",
+			},
+			-- (Level 14, by forklift)
+			JunctionCrossDock = {
+				"New freight in Receiving goes up in the racks, and two pallets come down for docks 3 and 4.",
+				"I'm short a forklift operator. One pallet goes up, and two come down for the outbound docks.",
 			},
 		},
 	},

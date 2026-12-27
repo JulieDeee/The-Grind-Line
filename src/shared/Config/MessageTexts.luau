@@ -188,6 +188,9 @@ MessageTexts.FAMILY = {
 	WillowYardFenceOne = "Garden",
 	WillowYardFenceTwo = "Garden",
 	FleetWashRoute = "Fleet",
+	ProducePutAway = "Forklift",
+	ProduceBringOut = "Forklift",
+	JunctionCrossDock = "Forklift",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -312,6 +315,16 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for painting the bike lane.",
 			"The bike lane looks much better. Thanks!",
+		},
+	},
+	Forklift = {
+		great = {
+			"Every pallet is square in its place. That's careful driving. Thank you!",
+			"You handle that forklift like you've done it for years. Thank you!",
+		},
+		good = {
+			"Thanks for moving the pallets.",
+			"The pallets are where they should be. Thanks!",
 		},
 	},
 	Fleet = {
@@ -757,6 +770,15 @@ MessageTexts.MILESTONES = {
 			.. "experience. When the time comes, I'd like to introduce you to some opportunities in "
 			.. "Westbridge.\n\nYou've earned it.",
 		button = { Label = "Open Skills", Kind = "OpenApp", Target = "Skills" },
+	},
+	-- (Level 14) Mrs. Ingram, once, when the forklift course opens to the player (Config/Training `message`)
+	ForkliftCourse = {
+		from = "Ingram",
+		text = "We're training forklift operators here at the T&L Academy, and I thought of you.\n\nThe course "
+			.. "is free and there's no rush: three short parts, on our own warehouse floor. Pass it and you're a "
+			.. "Certified Forklift Operator, and Westbridge's warehouses can call you for forklift work.\n\nCome "
+			.. "to the enrollment counter any time.",
+		button = directions("the T&L Academy", "TransportAcademy"),
 	},
 } :: { [string]: MilestoneMessage }
 

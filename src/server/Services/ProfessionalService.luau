@@ -26,6 +26,8 @@ local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local WorkHistory = require(ReplicatedStorage.Shared.Util.WorkHistory)
+local Training = require(ReplicatedStorage.Shared.Config.Training)
+local TrainingRules = require(ReplicatedStorage.Shared.Util.TrainingRules)
 local AchievementService = require(script.Parent.AchievementService)
 local CallService = require(script.Parent.CallService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -116,6 +118,8 @@ local function viewFor(player: Player)
 			else nil,
 		trained = Qualifications.held(data, "Trained", QualConfig.courseById),
 		certified = Qualifications.held(data, "Certified", QualConfig.certificationById),
+		-- (Level 14) credentials from a taught course (Certified Forklift Operator), tied to no skill
+		credentials = TrainingRules.credentials(data, Training.COURSES),
 	}
 	-- (Milestone 9.4) career guidance from the player's own record (suggestions only)
 	-- (QA, 2026-12-20) Only jobs open at the player's level are named, the ones a customer would

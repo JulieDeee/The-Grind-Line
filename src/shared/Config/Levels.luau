@@ -38,6 +38,11 @@ Levels.LEVEL_13 = true
 -- until Julie opens it. It's never on without Level 13.
 Levels.LEVEL_14 = false
 
+-- (Level 14) Its forklift part has its own switch, because Julie sees the forklift's picture and drives it
+-- on a phone first: the Academy's course, the credential and the three forklift jobs. On, they open with
+-- Level 14; without it, or without the forklifts (ForkliftService), nothing of them shows.
+Levels.FORKLIFTS = false
+
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
 Levels.MAX_LEVEL = if not Levels.V6
 	then 10
