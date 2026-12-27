@@ -90,6 +90,15 @@ cleaning. It leaves the director free for the courses T&L builds later.
 **The Enterprise Center's grounds:** still Julie's question A4. If they're included, they need a
 building manager, and none is drafted.
 
+## Waiting for Julie's portrait: Fernway Property Care's property manager (2026-12-26)
+
+Julie approved the character's role ("yes i like this idea"): the property manager who calls from Level 15 about whole
+properties. **The name and look below are proposed, not approved.** Names whose first letter no customer uses yet: **Mr. Langford**
+(recommended), Mr. Lockwood, Mr. Lawson. **File:** `customer_<surname>.png` in `customers/New Customers/`, 1024 × 1024. The upload
+needs Julie's yes.
+
+> Soft 3D animated-film style character portrait, head and shoulders, facing the camera. A friendly Black man, about 44, with short neat locs, a short trimmed beard, warm brown eyes and a confident, welcoming smile. He wears a fern-green quarter-zip pullover over a crisp white collared shirt. Smooth stylized skin, softly rounded features, detailed hair and fabric texture, soft even studio lighting. Plain neutral light grey background. Square picture, centered, head near the top with a little space above it, shoulders filling the bottom. Not photorealistic. No logos, no lettering, no name tag, no glasses, no hat, nothing in his hands.
+
 # Part 2: RETIRED, the photorealistic library (history only)
 
 > **RETIRED (Julie, 2026-12-19): never upload, use or reuse any portrait in Part 2.**

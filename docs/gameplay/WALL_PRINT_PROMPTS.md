@@ -156,3 +156,10 @@ File name: `CopperShapes.png` · Size: 1024 x 1024 (1:1)
 Interior Design fits each one to its frame and shows Julie how it looks on a wall. Nothing is uploaded or put on sale before
 Julie's yes. **The first 11 (Julie, 2026-12-25: "yes put all 11 in and retire the old skyline. make them available for level 11"):**
 in the shop at $40 each from Level 11, uploaded after Level 13 is published. The offices' own art isn't sold.
+
+## Fernway Property Care's map (office B, 2026-12-26)
+
+Julie asked for the prompt. If they make this picture, it hangs in office B in place of World's photo from above. **Size:** 1536 × 768.
+**File:** `FernwayPropertyMap.png`, in `assets/wall prints`. Uploading it needs Julie's yes. The property names go on real name cards.
+
+> A flat top-down illustrated property map, like a landscaping company's printed site plan, on cream paper. Three neighboring properties side by side. On the left, a curved crescent street with nine detached houses around it, each with a front lawn and a fenced back garden. In the middle, two apartment buildings facing each other across a green courtyard, with paths, flower borders and a small parking lot. On the right, two rows of seven townhomes with a long narrow lawn between them and tiny front gardens. Soft green lawns, round tree tops, neat hedges and flower beds, pale paths, light grey roads, roofs in muted grey and terracotta. A thin fern-green line traces the edge of each property. Clean printed-map style, gentle shading, evenly lit, wide 2:1 picture filling the whole frame. No people, no cars, no words, no letters, no numbers, no compass, no legend, no border.
