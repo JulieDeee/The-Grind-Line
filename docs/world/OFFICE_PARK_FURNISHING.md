@@ -34,9 +34,10 @@ that make it that company's office. Julie approved them ("Yes, add them"), and W
 The property map's picture is Julie's own, uploaded 2026-12-27; its pins and name cards are placed in
 section 9. The hard hat still waits for Julie's look at a sample.
 
-**Proposed 2026-12-27:** section 10 puts office A's realtor, Mr. Lockwood, in upstairs office 2 and
-the interior design department next door in office 3. It also gives the paint colours and floors on
-offer and the three looks.
+**Approved 2026-12-27:** Julie said "Yes, all three" to the three upstairs offices: Mr. Langford's
+in office B (section 9), and Mr. Lockwood's and Ms. Costa's design department in office A (section
+10). Mr. Langford's goes in with World's office B turn. Office A's two rooms wait for Julie's
+answers on the home-buying plan. Section 10's paint colours, floors and prices are still proposals.
 
 ## 1. The walking room, checked
 
@@ -432,11 +433,12 @@ The four upstairs offices keep what they have. Their framed pictures are already
   three pins and three name cards go where the table under "What has to be made" puts them.
 - The hard hats go in only after Julie's look at the sample.
 
-### Mr. Langford's office (proposal, 2026-12-27)
+### Mr. Langford's office (approved, 2026-12-27)
 
 Mr. Langford, Fernway's property manager, gets his own office upstairs. Players meet him there for
 Level 15's work. Julie: "i love that idea but i think he should be sitting at hisdesk"
-(2026-12-27). **This is a proposal**: Julie sees it first.
+(2026-12-27). **Approved:** Julie said "Yes, all three" (2026-12-27, relayed by Executive
+Development) to this office and section 10's two. It goes in with World's office B turn.
 
 **Which office: office 2,** the one nearest the stairs.
 
@@ -491,7 +493,7 @@ The desk top is u 23.85–28.85 × v 7.6–10.4, 3.0 high.
   Botanical print between offices 2 and 3. The corridor stays 6 wide.
 - **No collisions, no new lights, no uploads.** Lettering stays 50 characters or fewer.
 
-## 10. Office A: Mr. Lockwood's desk and the interior design department (proposal, 2026-12-27)
+## 10. Office A: Mr. Lockwood's desk and the interior design department (approved, 2026-12-27)
 
 Julie: "lakewalk realty can also walk them through the process of designing there new home they
 should have an interior design dept inside" (2026-12-27). Residential's home-buying plan
@@ -500,7 +502,14 @@ should have an interior design dept inside" (2026-12-27). Residential's home-buy
 - Mr. Lockwood sells the home at his desk and hands over the key.
 - Then Ms. Costa, the designer (Julie's choice, 2026-12-27), takes the player through it.
 
-**This is a proposal**: Julie sees it first. The rules are section 9's:
+**Approved:** Julie said "Yes, all three" (2026-12-27, relayed by Executive Development) to Mr.
+Lockwood's office, Ms. Costa's design department and Mr. Langford's office in section 9.
+
+- **When:** office A's two rooms wait for Julie's answers on the home-buying plan.
+- **Still proposals:** the 12 paint colours, the 9 floors and the $50 and $100 prices (below). The
+  colour sheet goes to Julie with the plan's questions.
+
+The rules are section 9's:
 
 - nothing comes out;
 - every touch hangs on a wall or lies on a desk, so no walk gets narrower;
