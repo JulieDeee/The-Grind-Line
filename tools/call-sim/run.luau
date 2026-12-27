@@ -57,6 +57,17 @@ if arg("--level13") ~= nil then
 		return changed
 	end
 end
+-- (Gameplay, 2026-12-26) --level14: Level 14 switched on the same way. Use it with --level 14.
+if arg("--level14") ~= nil then
+	PATCH = PATCH or {}
+	PATCH["src/shared/Config/Levels.luau"] = function(text: string): string
+		local changed, n = string.gsub(text, "Levels%.LEVEL_14 = false", "Levels.LEVEL_14 = true")
+		if n ~= 1 then
+			error("[call-sim] --level14: no `Levels.LEVEL_14 = false` in Config/Levels")
+		end
+		return changed
+	end
+end
 local L = Harness.loader(REV, PATCH)
 local NPCs = L.shared("src/shared/Config/NPCs.luau")
 local Jobs = L.shared("src/shared/Config/Jobs.luau")

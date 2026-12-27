@@ -559,10 +559,10 @@ end
 -- can ring now (with fewer than `rampJobs`, share × jobs ÷ rampJobs, so the first customer
 -- introduced doesn't get 70% of calls). If one side has nothing, the other gets the call.
 Calls.DISTRICT_SPLIT = { district = "Westbridge", share = 0.7, rampJobs = 4, fromLevel = 11, toLevel = 12 }
--- (Julie, 2026-12-24: "yes 85%") and at Level 13, the same way. (Nobody is Level 13 until
--- Config/Levels.LEVEL_13 is on.)
+-- (Julie, 2026-12-24: "yes 85%") and at Level 13, the same way, carried on to Level 14 (confirmed
+-- 2026-12-26). (Nobody is Level 14 until Config/Levels.LEVEL_14 is on.)
 Calls.DISTRICT_SPLIT_13 =
-	{ district = "Westbridge", share = 0.85, rampJobs = 4, fromLevel = 13, toLevel = 13 }
+	{ district = "Westbridge", share = 0.85, rampJobs = 4, fromLevel = 13, toLevel = 14 }
 
 -- One call rung this session; `at`: os.clock() when it rang (CallService), for the rules by the clock.
 export type Rung = { jobId: string, npcId: string, at: number? }

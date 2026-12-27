@@ -434,6 +434,20 @@ Floors.BY_JOB = {
 		},
 		ground = "T&L Academy ground floor",
 	},
+	-- (Level 14) and upstairs, AcademyCare's second step (Academy.luau: the first floor's top 15.8): the
+	-- lounge and the hall, the corridor, and the two classrooms round their desks. The two offices and
+	-- the stair aren't in it.
+	AcademyUpstairs = {
+		y = 15.8,
+		areas = {
+			{ x0 = -665.4, x1 = -648.6, z0 = -864.6, z1 = -833.8 }, -- the hall and the lounge
+			{ x0 = -693.6, x1 = -666.4, z0 = -852.8, z1 = -850.2 }, -- the corridor
+			{ x0 = -693.6, x1 = -668.6, z0 = -873.6, z1 = -854.6 }, -- the driving classroom
+			{ x0 = -693.6, x1 = -679.6, z0 = -848.9, z1 = -834.4 }, -- the forklift classroom
+		},
+		keepOut = {},
+		ground = "T&L Academy first floor",
+	},
 	-- (Wave A, checkpoint 2) Westbridge Produce ② with ③: the staging strip the racked aisles
 	-- (ProduceRackSweep) leave, west of the dock lanes, and the order-pickup hall. The dock lanes
 	-- (x -466..-453: the Deliveries ServicePoint, where trucks and forklifts work, World's rule 1)
@@ -494,6 +508,13 @@ for jobId, older in
 		BrightwaterInside = "BrightwaterSweep",
 		LakesideInside = "LakesideSweep",
 		CopperSpoonInside = "CopperSpoonSweep",
+		-- (Level 14) the dealers' and the Academy's bigger jobs, the same
+		CommercialMotorsCare = "CommercialMotorsInside",
+		CollisionCare = "CollisionInside",
+		AutoServiceCare = "AutoServiceInside",
+		EconomyCare = "EconomyInside",
+		PremierCare = "PremierInside",
+		AcademyCare = "AcademyInside",
 	}
 do
 	Floors.BY_JOB[jobId] = Floors.BY_JOB[older]

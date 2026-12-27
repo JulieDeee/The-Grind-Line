@@ -34,8 +34,16 @@ Levels.V6 = Levels.V6_APPROVED or typeof(game) ~= "Instance" or game:GetService(
 -- offered.
 Levels.LEVEL_13 = true
 
+-- (Level 14: docs/gameplay/LEVEL_14_PLAN.md, approved by Julie 2026-12-26) The same switch for Level 14: off
+-- until Julie opens it. It's never on without Level 13.
+Levels.LEVEL_14 = false
+
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
-Levels.MAX_LEVEL = if not Levels.V6 then 10 elseif Levels.LEVEL_13 then 13 else 12
+Levels.MAX_LEVEL = if not Levels.V6
+	then 10
+	elseif Levels.LEVEL_14 then 14
+	elseif Levels.LEVEL_13 then 13
+	else 12
 
 -- Maplewood's last level. The Maplewood pacing models stop here.
 Levels.MAPLEWOOD_MAX_LEVEL = 10
@@ -55,6 +63,9 @@ Levels.XP_TO_NEXT = {
 }
 if Levels.LEVEL_13 then
 	Levels.XP_TO_NEXT[12] = 4000 -- 12 -> 13 (Julie, 2026-12-24)
+end
+if Levels.LEVEL_14 then
+	Levels.XP_TO_NEXT[13] = 5000 -- 13 -> 14 (Julie, 2026-12-26)
 end
 
 export type LevelInfo = {

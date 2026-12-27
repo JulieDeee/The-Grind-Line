@@ -64,6 +64,8 @@ Deliveries.WEIGHT = {
 	-- (Level 11, combined jobs) Mrs. Bennett's round
 	Documents = 45,
 	Papers = 45,
+	-- (Level 14) the Auto Spa's used towels, on Mrs. Chen's collection
+	SpaTowels = 45,
 } :: { [string]: number }
 
 -- Timing: the bike's speed for the target time, the slack on it, and the time allowed at each stop
@@ -394,6 +396,64 @@ Deliveries.LIST = {
 				xp = 160,
 				skills = { Logistics = 75, CustomerService = 10 },
 				estimatedSeconds = 90,
+			},
+		},
+	},
+	-- (Level 14: docs/gameplay/LEVEL_14_PLAN.md, approved by Julie 2026-12-26) The linen round and the laundry
+	-- collection with a fourth stop at the Auto Spa's counter, inside its reception: four packages, as the
+	-- Main Street Route has, so the bike needs its basket and panniers. Each takes the place of the
+	-- three-stop round and of the short delivery whose stop it already makes (Config/Jobs `outgrownBy`).
+	-- Priced by the framework from an estimate; each is timed in Studio before Level 14 opens.
+	{
+		id = "LinenRoundFour",
+		caller = "Vasquez",
+		pickups = { "LinenRoundFour" },
+		categories = { "Linen" },
+		pickupFor = { Linen = "LinenRoundFour" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{ name = "The Copper Spoon's receiving door", at = { -460.5, 0.8, -687.5 } },
+			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
+			{
+				name = "the Community Center's lobby",
+				counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+			},
+			{ name = "Precision Auto Spa's reception", at = { 648.4, 0.8, -528.5 } },
+		},
+		sizes = {
+			{
+				level = 14,
+				packages = 4,
+				pay = 220,
+				xp = 180,
+				skills = { Logistics = 90, CustomerService = 10 },
+				estimatedSeconds = 105,
+			},
+		},
+	},
+	{
+		id = "CollectionRouteFour",
+		caller = "Chen",
+		pickups = { "CollectionRouteFour", "CollectionTowels", "LinenDelivery", "SpaTowels" },
+		categories = { "Garments", "Towels", "Linen", "SpaTowels" },
+		pickupFor = {
+			Garments = "CollectionRouteFour",
+			Towels = "CollectionTowels",
+			Linen = "LinenDelivery",
+			SpaTowels = "SpaTowels",
+		},
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = { { name = "Star Laundry's counter", at = { -258, 0.8, -485 } } },
+		sizes = {
+			{
+				level = 14,
+				packages = 4,
+				pay = 220,
+				xp = 180,
+				skills = { Logistics = 90, CustomerService = 10 },
+				estimatedSeconds = 105,
 			},
 		},
 	},

@@ -1029,7 +1029,9 @@ end
 local SLEEVES = {
 	Roller = { prop = "RollerSleeveBlue", color = Color3.fromRGB(40, 92, 168) },
 	WhiteRoller = { prop = "RollerSleeveWhite", color = Color3.fromRGB(240, 240, 235) },
-}
+	-- (Level 14) the bike lanes' green: the same wound sleeve, plain green without the white one's picture
+	GreenRoller = { prop = "RollerSleeveWhite", color = Color3.fromRGB(70, 140, 92), plain = true },
+} :: { [string]: { prop: string, color: Color3, plain: boolean? } }
 type Sleeve = typeof(SLEEVES.Roller)
 local TURNED = CFrame.Angles(0, 0, math.pi) -- (the yoke and grip were made with the sleeve at the top)
 local function roller(model: Model, root: BasePart, humanoid: Humanoid, ahead: number, sleeve: Sleeve)
@@ -1073,7 +1075,14 @@ local function roller(model: Model, root: BasePart, humanoid: Humanoid, ahead: n
 			return p ~= nil
 		end
 		local trim = if pro then Hartwell.ORANGE else DARK
-		if not mesh(sleeve.prop, Vector3.new(wide, 2 * r, 2 * r), CFrame.identity) then
+		local wound = mesh(sleeve.prop, Vector3.new(wide, 2 * r, 2 * r), CFrame.identity)
+		local held = if wound and sleeve.plain then model:FindFirstChild(sleeve.prop) else nil
+		if held and held:IsA("MeshPart") then
+			held.TextureID = ""
+			held.Color = sleeve.color
+			held.Material = Enum.Material.Fabric
+		end
+		if not wound then
 			rod("Sleeve", across(-wide / 2), across(wide / 2), 2 * r, sleeve.color, Enum.Material.Fabric)
 		end
 		if not pro then -- (the sleeves' own ends are the Pro's orange)

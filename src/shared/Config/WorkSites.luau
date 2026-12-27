@@ -45,6 +45,14 @@ export type Site = {
 	-- (Level 13) And its `Driveway` and `FrontWalk`, the place `drive`: washed as Maplewood's are. The
 	-- jobs at one home are one site, so the flowers one leaves make way for the next.
 	drive: string?,
+	-- (Level 14) And its back fence, the place `fence`: the boards along the back of the garden, the side
+	-- toward the house.
+	fence: string?,
+	-- (Level 14) A round of parked work vehicles, one stop after another: each one's name on the job card,
+	-- the model's own name and the folder of Workspace it's somewhere under. The job starts at the first.
+	vehicles: { { name: string, model: string, under: { string } } }?,
+	-- (Level 14) Other work areas it needs kept free: the closed ground those vehicles stand on.
+	holds: { string }?,
 	-- The work area it holds while someone works there (default: the home, else the address).
 	property: string?,
 }
@@ -177,6 +185,23 @@ WorkSites.LIST = {
 		beds = "WillowBedsTwo",
 		drive = "WillowDriveTwo",
 	},
+	-- (Level 14) and their back fences
+	{
+		address = "Star Laundry",
+		jobId = "WillowYardFenceOne",
+		home = "1 Willow Crescent",
+		beds = "WillowBedsOne",
+		drive = "WillowDriveOne",
+		fence = "WillowFenceOne",
+	},
+	{
+		address = "Brightwater Linen",
+		jobId = "WillowYardFenceTwo",
+		home = "2 Willow Crescent",
+		beds = "WillowBedsTwo",
+		drive = "WillowDriveTwo",
+		fence = "WillowFenceTwo",
+	},
 	-- (Level 13) Mrs. Chen's front lawn on Gateway Drive, in front of the counter's windows (Laundry.luau:
 	-- lawn top y 0); its three birches keep the grass off their trunks.
 	{
@@ -185,11 +210,28 @@ WorkSites.LIST = {
 		areas = { { x0 = -342, x1 = -270, z0 = -473.6, z1 = -456, y = 0 } },
 		property = "Star Laundry front lawn",
 	},
+	-- (Level 14) the same lawn, StarLaundryYards' first step
+	{
+		address = "Star Laundry",
+		jobId = "StarLaundryYards",
+		areas = { { x0 = -342, x1 = -270, z0 = -473.6, z1 = -456, y = 0 } },
+		property = "Star Laundry front lawn",
+	},
 	-- (Level 13) Ms. Parker's lawns: round the tent yard on Commerce Way, and beside the showroom
 	-- (EventRental.luau: lawn top y 0.3; the tents, the fence and the shrubs keep the grass off them).
 	{
 		address = "Lakeside Event Rentals",
 		jobId = "LakesideGrounds",
+		areas = {
+			{ x0 = -348, x1 = -284, z0 = -749, z1 = -730, y = 0.3 },
+			{ x0 = -246, x1 = -238, z0 = -728, z1 = -676, y = 0.3 },
+		},
+		property = "Lakeside Event Rentals lawns",
+	},
+	-- (Level 14) the same lawns, LakesideYards' first step
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "LakesideYards",
 		areas = {
 			{ x0 = -348, x1 = -284, z0 = -749, z1 = -730, y = 0.3 },
 			{ x0 = -246, x1 = -238, z0 = -728, z1 = -676, y = 0.3 },
@@ -250,6 +292,36 @@ WorkSites.LIST = {
 		},
 		property = "Westbridge Commons south green",
 	},
+	-- (Level 14) Each side of the event lawn: its corner up to 10 from the event's last tables (z -573),
+	-- then on up beside them (the tables end at x 92 and 128), about two thirds more than the corner
+	-- alone. The same work areas as Level 13's, so the two never run at once.
+	{
+		address = "Westbridge Commons",
+		jobId = "EventLawnWest",
+		areas = {
+			{ x0 = 42.5, x1 = 110, z0 = -563, z1 = -526.5, y = 0.12 },
+			{ x0 = 42.5, x1 = 82, z0 = -593, z1 = -563, y = 0.12 },
+		},
+		property = "Westbridge Commons event lawn, southwest",
+	},
+	{
+		address = "Westbridge Commons",
+		jobId = "EventLawnEast",
+		areas = {
+			{ x0 = 110, x1 = 177.5, z0 = -563, z1 = -526.5, y = 0.12 },
+			{ x0 = 138, x1 = 177.5, z0 = -593, z1 = -563, y = 0.12 },
+		},
+		property = "Westbridge Commons event lawn, southeast",
+	},
+	{
+		address = "Westbridge Commons",
+		jobId = "SouthGreenLake",
+		areas = {
+			{ x0 = -175, x1 = -145, z0 = -533, z1 = -519, y = 0 },
+			{ x0 = -140, x1 = -45, z0 = -533, z1 = -519, y = 0 },
+		},
+		property = "Westbridge Commons south green",
+	},
 	-- Ms. Parker (Lakeside Event Rentals): the event lawn on the Commons, a short walk from the
 	-- rental showroom.
 	{
@@ -298,6 +370,46 @@ WorkSites.LIST = {
 		address = "Westbridge Commercial Motors",
 		jobId = "FleetDetail",
 		fleet = { "Westbridge Commercial Motors" },
+	},
+	-- (Level 14) Mr. Delgado's round of Commerce Park's work vans and trucks, from Junction's side west. While
+	-- it's on, nobody can close the ground they stand on (two of the trucks are in dock wells).
+	{
+		address = "Precision Auto Spa",
+		jobId = "FleetWashRoute",
+		property = "Commerce Park work vehicles",
+		vehicles = {
+			{
+				name = "Junction's van",
+				model = "Van1",
+				under = { "Westbridge", "CommercePark", "JunctionFreight", "Fleet" },
+			},
+			{
+				name = "Sawyer's box truck",
+				model = "BoxTruck",
+				under = { "Westbridge", "CommercePark", "SawyerLumber", "Docks" },
+			},
+			{
+				name = "the catering van",
+				model = "CateringVan",
+				under = { "Westbridge", "CommercePark", "CopperSpoon" },
+			},
+			{
+				name = "Lakeside's van",
+				model = "LakesideVan",
+				under = { "Westbridge", "CommercePark", "LakesideEventRentals", "Docks" },
+			},
+			{
+				name = "Lakeside's box truck",
+				model = "BoxTruck",
+				under = { "Westbridge", "CommercePark", "LakesideEventRentals", "Docks" },
+			},
+		},
+		holds = {
+			"Sawyer Lumber dock apron",
+			"The Copper Spoon van court",
+			"Lakeside Event Rentals vans' apron",
+			"Lakeside Event Rentals dock apron",
+		},
 	},
 	{
 		address = "Precision Auto Spa",

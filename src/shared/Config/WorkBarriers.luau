@@ -130,6 +130,28 @@ WorkBarriers.BY_JOB = {
 	-- of each car park's aisle stay open beside it.
 	SawyerParkingPainting = { boxes = { box(-557, -524.6, -819.5, -798.9) }, sign = "N" },
 	AcademyParkingPainting = { boxes = { box(-644.4, -622.5, -878.5, -848.5) }, sign = "E" },
+	-- (Level 14) PROPOSED by Gameplay, 2026-12-26: Transportation & Logistics checks each against the roads,
+	-- the walks and the stops before Level 14 opens. Each closes as its wash begins; `wall` is the side
+	-- against the building. (Premier's plaza and the Academy's walk are raised, so nothing closes.)
+	CommercialMotorsApronWash = { boxes = { box(648, 697, -700, -683) }, sign = "S", edges = { wall = "N" } },
+	CollisionApronWash = { boxes = { box(301.5, 336, -712, -698) }, sign = "N", edges = { wall = "S" } },
+	AutoServiceApronWash = { boxes = { box(216, 273, -704, -692) }, sign = "N", edges = { wall = "S" } },
+	EconomyAisleWash = { boxes = { box(309, 333, -529, -456) }, sign = "S" },
+	StarTransferYardWash = { boxes = { box(-348, -300, -544, -530) }, sign = "N", edges = { wall = "S" } },
+	BrightwaterVanLaneWash = { boxes = { box(-348, -300, -576, -560) }, sign = "S", edges = { wall = "N" } },
+	LakesideVanApronWash = { boxes = { box(-388, -348, -729, -709) }, sign = "W", edges = { wall = "E" } },
+	-- The bike lanes: the lane and its line, and no more of the road; the kerb side counts as the wall.
+	-- They're narrower than twice the markers' 3 in, so each long side's stand right at its edge.
+	CommerceBikeLanePainting = {
+		boxes = { box(-568, -418, -758.4, -754) },
+		sign = "W",
+		edges = { N = 0.4, wall = "S" },
+	},
+	GatewayBikeLanePainting = {
+		boxes = { box(-190, -40, -451, -446.6) },
+		sign = "E",
+		edges = { S = 0.4, wall = "N" },
+	},
 } :: { [string]: Area }
 WorkBarriers.BY_JOB.SpaPayLaneCleanup = WorkBarriers.BY_JOB.SpaPayLaneWash -- (Level 13) the same lanes
 

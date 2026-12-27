@@ -174,11 +174,6 @@ local function ring(
 	packages: number?
 )
 	local pack = packFor(player, npcId, jobId)
-	-- (11.6) what the customer says is worked out before the site is reserved, so an error there
-	-- never leaves a reservation behind; and a site someone else just took isn't rung about
-	local line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
-		return rng:NextInteger(1, n)
-	end)
 	-- (2026-12-20) a detail: its cars, by the player's level (Config/Detailing), held with the site
 	local hold = JobService.packHomes(pack)
 	local cars = JobService.chooseCars(
@@ -189,6 +184,11 @@ local function ring(
 	if cars then
 		hold = cars
 	end
+	-- (11.6) what the customer says is worked out before the site is reserved, so an error there
+	-- never leaves a reservation behind; and a site someone else just took isn't rung about
+	local line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
+		return rng:NextInteger(1, n)
+	end, Detailing.nextDoorLine(jobId, JobService.carsPerLot(player, siteId))) -- (Level 14: cars on two lots)
 	if not JobService.reserve(player, siteId, hold) then
 		return
 	end

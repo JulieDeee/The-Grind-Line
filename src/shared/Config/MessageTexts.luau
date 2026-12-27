@@ -168,6 +168,26 @@ MessageTexts.FAMILY = {
 	TravelCenterGrounds = "Outside",
 	SawyerParkingPainting = "Paint",
 	AcademyParkingPainting = "Paint",
+	-- (Level 14)
+	CommercialMotorsCare = "Inside",
+	CollisionCare = "Inside",
+	AutoServiceCare = "Inside",
+	EconomyCare = "Inside",
+	PremierCare = "Inside",
+	AcademyCare = "Inside",
+	StarLaundryYards = "Outside",
+	BrightwaterYards = "Outside",
+	LakesideYards = "Outside",
+	EventLawnWest = "Lawn",
+	EventLawnEast = "Lawn",
+	SouthGreenLake = "Lawn",
+	LinenRoundFour = "Delivery",
+	CollectionRouteFour = "Delivery",
+	CommerceBikeLanePainting = "BikeLane",
+	GatewayBikeLanePainting = "BikeLane",
+	WillowYardFenceOne = "Garden",
+	WillowYardFenceTwo = "Garden",
+	FleetWashRoute = "Fleet",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -281,6 +301,27 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for painting the parking spaces.",
 			"The parking spaces look much better. Thanks!",
+		},
+	},
+	-- (Level 14) the bike lanes, and the round of work vehicles
+	BikeLane = {
+		great = {
+			"The bike lane looks brand new. Thank you!",
+			"Such an even green, and the line is perfectly straight. Thank you!",
+		},
+		good = {
+			"Thanks for painting the bike lane.",
+			"The bike lane looks much better. Thanks!",
+		},
+	},
+	Fleet = {
+		great = {
+			"All five vehicles are spotless. Thank you!",
+			"Every company on the route called to say how good they look. Thank you!",
+		},
+		good = {
+			"Thanks for washing the vans and trucks.",
+			"The work vehicles look much better. Thanks!",
 		},
 	},
 	Washing = {

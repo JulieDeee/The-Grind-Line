@@ -364,6 +364,47 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 14) The same grounds, further round: the gravel path on past the bandstand along the lawn's
+	-- north end, and the lake path all the way round, but for the timber deck off its north side (x
+	-- -115..-105).
+	EventLawnPathWestLong = {
+		{
+			name = "Westbridge Commons gravel path, southwest",
+			coverage = 0.9,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 38, x1 = 42, z0 = -658, z1 = -526, y = 0.2 },
+				{ x0 = 38, x1 = 108, z0 = -526, z1 = -522, y = 0.2 },
+				{ x0 = 38, x1 = 108, z0 = -662, z1 = -658, y = 0.2 },
+			},
+		},
+	},
+	EventLawnPathEastLong = {
+		{
+			name = "Westbridge Commons gravel path, southeast",
+			coverage = 0.9,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 178, x1 = 182, z0 = -658, z1 = -526, y = 0.2 },
+				{ x0 = 112, x1 = 182, z0 = -526, z1 = -522, y = 0.2 },
+				{ x0 = 112, x1 = 182, z0 = -662, z1 = -658, y = 0.2 },
+			},
+		},
+	},
+	LakePathRound = {
+		{
+			name = "Westbridge Commons lake path, south",
+			coverage = 0.8,
+			minSeconds = 5,
+			areas = {
+				{ x0 = -168, x1 = -52, z0 = -539.6, z1 = -534.4, y = 0.35 }, -- south
+				{ x0 = -180.6, x1 = -175, z0 = -640, z1 = -552, y = 0.35 }, -- west
+				{ x0 = -168, x1 = -118, z0 = -660.6, z1 = -655.4, y = 0.35 }, -- north, west of the deck
+				{ x0 = -102, x1 = -52, z0 = -660.6, z1 = -655.4, y = 0.35 }, -- and east of it
+				{ x0 = -45, x1 = -39.4, z0 = -640, z1 = -552, y = 0.35 }, -- east
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 -- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),

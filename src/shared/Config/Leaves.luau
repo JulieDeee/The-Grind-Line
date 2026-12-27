@@ -210,6 +210,7 @@ for jobId, older in
 		JunctionGrounds = "JunctionForecourtLeaves",
 		SawyerGrounds = "SawyerForecourtLeaves",
 		TownHallGrounds = "TownHallForecourtLeaves",
+		BrightwaterYards = "BrightwaterGrounds", -- (Level 14)
 	}
 do
 	Leaves.BY_JOB[jobId] = Leaves.BY_JOB[older]
@@ -424,6 +425,84 @@ Leaves.WASH_BY_JOB = {
 		piles = {},
 		minSeconds = 45,
 		ground = "Precision Auto Spa vacuum bays",
+	},
+	-- (Level 14: docs/gameplay/LEVEL_14_PLAN.md) The paving that joins Level 13's round at each business,
+	-- its last step (Config/Jobs K1 and K2). Where vehicles drive, it's the closed box 3 in
+	-- (Config/WorkBarriers), up to the building on the side against one.
+	-- Westbridge Commercial Motors: the service apron in front of the bays (CommercialMotors.luau: x
+	-- 648..697, z -700..-686)
+	CommercialMotorsApronWash = {
+		areas = { { x = 672.5, z = -693, w = 43, d = 14, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Westbridge Commercial Motors service apron",
+	},
+	-- Motor Row Collision & Recovery: the bays' apron and the lane in front of it (CollisionRecovery.luau: x
+	-- 301.5..336, z -704..-698). Never the paint booth.
+	CollisionApronWash = {
+		areas = { { x = 318.75, z = -703.5, w = 28.5, d = 11, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Motor Row Collision & Recovery apron",
+	},
+	-- Westbridge Auto Service: the apron in front of the bays (AutoService.luau: x 216..273.2, z -698..-692)
+	AutoServiceApronWash = {
+		areas = { { x = 244.5, z = -696.5, w = 51, d = 9, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Westbridge Auto Service apron",
+	},
+	-- Economy Motors: the aisle between the two rows of cars (EconomyMotors.luau: x 309..333, z
+	-- -529..-456); the turning area at its south end stays open.
+	EconomyAisleWash = {
+		areas = { { x = 321, z = -492.5, w = 18, d = 67, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Economy Motors aisle",
+	},
+	-- Premier Automotive: the display plaza, in four strips round the turntable podium
+	-- (PremierAutomotive.luau: the plaza at 0.8, x 208..285, z -553..-524; the podium at (253, -538.5), 10
+	-- round). It's a kerb up from the lot, so nothing drives there and nothing closes.
+	PremierPlazaWash = {
+		areas = {
+			{ x = 236.25, z = -538.5, w = 12.5, d = 25, y = 0.8 },
+			{ x = 269.75, z = -538.5, w = 12.5, d = 25, y = 0.8 },
+			{ x = 253, z = -550.25, w = 21, d = 1.5, y = 0.8 },
+			{ x = 253, z = -526.75, w = 21, d = 1.5, y = 0.8 },
+		},
+		piles = {},
+		minSeconds = 45,
+		ground = "Premier Automotive display plaza",
+	},
+	-- The T&L Academy: the covered walk to the entrance (Academy.luau: x -647..-641 at 0.8, its canopy z
+	-- -844..-787), between its posts and the wall. Raised, so nothing closes.
+	AcademyWalkWash = {
+		areas = { { x = -644.3, z = -817, w = 4.6, d = 53, y = 0.8 } },
+		piles = {},
+		minSeconds = 30,
+		ground = "T&L Academy covered walk",
+	},
+	-- Star Laundry: the transfer yard (Laundry.luau: x -348..-300, z -544..-530), up to the vans' door
+	StarTransferYardWash = {
+		areas = { { x = -324, z = -535.5, w = 42, d = 11, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Star Laundry transfer yard",
+	},
+	-- Brightwater Linen: the van lane's half by the vans' door (Linen.luau: x -348..-300, z -576..-544)
+	BrightwaterVanLaneWash = {
+		areas = { { x = -324, z = -569.5, w = 42, d = 13, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Brightwater Linen van lane",
+	},
+	-- Lakeside Event Rentals: half of the vans' apron, round the van parked at its door (EventRental.luau: x
+	-- -388..-348, z -749..-709; the van x -369..-350, z -722..-714)
+	LakesideVanApronWash = {
+		areas = { { x = -366.5, z = -719, w = 37, d = 14, y = 0.2 } },
+		piles = {},
+		minSeconds = 45,
+		ground = "Lakeside Event Rentals vans' apron",
 	},
 } :: { [string]: Place }
 
