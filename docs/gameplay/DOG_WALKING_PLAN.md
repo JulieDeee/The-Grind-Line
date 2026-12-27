@@ -1,7 +1,7 @@
 # Dog walking comes back: the plan (Gameplay, 2026-12-26)
 
-**Status: the walks at Levels 10, 11 and 13 are built, and timed along the trail in Studio (2026-12-27). They're switched off**
-(`Levels.DOG_WALKS`, on the branch `gameplay/dog-walks`) and wait for QA. Nothing of the later levels is built. Section 8 lists what Julie has
+**Status: the walks at Levels 10, 11 and 13 are built, timed along the trail in Studio, passed by QA (DOG_WALKS_QA.md) and switched on**
+(`Levels.DOG_WALKS`, 2026-12-27), for Executive Development's next save. Nothing of the later levels is built. Section 8 lists what Julie has
 answered and what's still open.
 
 **Julie, verbatim**

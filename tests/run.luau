@@ -2374,9 +2374,11 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 	end
 	eq(n, 6, "six deliveries")
 	-- what can ring at Level 12: today, and once the eight and the list are on
-	local function count(settled: boolean): (number, number, { [string]: number })
+	-- (the dog walks come on top of the list: DOG_WALKING_PLAN.md, 2 more here)
+	local function count(settled: boolean): (number, number, { [string]: number }, { string })
 		local open = {}
 		local who = {}
+		local walks = {}
 		for npcId, npc in NPCs do
 			if type(npc) ~= "table" or npc.id ~= npcId then
 				continue
@@ -2404,15 +2406,23 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 		local jobs, deliveries = 0, 0
 		for jobId, npcId in open do
 			local bigger = Jobs[jobId].outgrownBy
-			if not (bigger and open[bigger]) then
+			if DogWalks.WALKS[jobId] then
+				table.insert(walks, jobId)
+			elseif not (bigger and open[bigger]) then
 				jobs += 1
 				deliveries += if Calls.isDelivery(Jobs[jobId]) then 1 else 0
 				who[npcId] = (who[npcId] or 0) + 1
 			end
 		end
-		return jobs, deliveries, who
+		table.sort(walks)
+		return jobs, deliveries, who, walks
 	end
-	local now, nowDeliveries, nowWho = count(false)
+	local now, nowDeliveries, nowWho, walks = count(false)
+	eq(
+		table.concat(walks, " "),
+		if Levels.DOG_WALKS then "FourDogWalk LakeDogWalk" else "",
+		"the dog walks beside them (66 in all)"
+	)
 	eq(now, 64, "64 today")
 	eq(nowDeliveries, 16, "16 of them deliveries")
 	local after, deliveries, who = count(true)
@@ -3644,7 +3654,8 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	-- the framework, 2026-12-22), and its two window jobs (Julie, 2026-12-22)
 	-- and four of the ready ten, measured in Studio (2026-12-23); (the measuring turn, 2026-12-23)
 	-- the five combined jobs, the last 14 and the three rounds, measured and priced
-	eq(nWB, 55, "55 Westbridge assignments at Level 11 today")
+	-- and the Lake Dog Walk (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-27)
+	eq(nWB, if Levels.DOG_WALKS then 56 else 55, "Westbridge assignments at Level 11 today")
 	math.randomseed(11)
 	local rand = math.random
 	local sessions, calls = 300, 50
@@ -15657,7 +15668,11 @@ test("economy model 10.1: the audit's tables from the real configs, and its rule
 	-- Julie's curve (2026-12-20), with today's Maplewood pay and XP: Level 10 takes longer
 	local mid = EconomyModel.toLevels(config, EconomyModel.PROFILES[2])
 	eq(EconomyModel.clock(mid[10].seconds), "113:31", "Intermediate on Julie's curve: Level 10 at 113:31")
-	eq(#EconomyModel.openAt(config, 10), 23, "23 job types by Level 10")
+	eq(
+		#EconomyModel.openAt(config, 10),
+		if Levels.DOG_WALKS then 24 else 23,
+		"job types by Level 10 (the 24th is the Four-Dog Walk)"
+	)
 	-- better players earn more and level faster; nobody reaches Level 10 without playing
 	local b, e =
 		EconomyModel.toLevels(config, EconomyModel.PROFILES[1]),
@@ -21183,15 +21198,24 @@ test("Level 14 open: 66 jobs to choose from, 14 of them deliveries, and work for
 			end
 		end
 	end
-	local jobs, deliveries, who = 0, 0, {}
+	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 69 in all)
+	local jobs, deliveries, who, walks = 0, 0, {}, {}
 	for jobId, npcId in owner do
-		if not Calls.outgrown(JobsOn[jobId], open, JobsOn) then
+		if DogWalks.WALKS[jobId] then
+			table.insert(walks, jobId)
+		elseif not Calls.outgrown(JobsOn[jobId], open, JobsOn) then
 			jobs += 1
 			deliveries += if Calls.isDelivery(JobsOn[jobId]) then 1 else 0
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
-	eq(jobs, 66, "jobs to choose from (69 with the forklift's three)")
+	eq(jobs, 66, "jobs to choose from (the forklift's three come on top too)")
+	table.sort(walks)
+	eq(
+		table.concat(walks, " "),
+		if Levels.DOG_WALKS then "FourDogWalk LakeDogWalk NeighborhoodDogWalk" else "",
+		"the dog walks beside them"
+	)
 	eq(deliveries, 14, "deliveries, under the 30% limit")
 	-- (docs/gameplay/LEVEL_14_PLAN.md section 2)
 	local WANT = {
@@ -21733,15 +21757,24 @@ test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for
 			end
 		end
 	end
-	local jobs, deliveries, who = 0, 0, {}
+	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 70 in all)
+	local jobs, deliveries, who, walks = 0, 0, {}, {}
 	for jobId, npcId in owner do
-		if not Calls.outgrown(Jobs[jobId], open, Jobs) then
+		if DogWalks.WALKS[jobId] then
+			table.insert(walks, jobId)
+		elseif not Calls.outgrown(Jobs[jobId], open, Jobs) then
 			jobs += 1
 			deliveries += if Calls.isDelivery(Jobs[jobId]) then 1 else 0
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
 	eq(jobs, 67, "jobs to choose from")
+	table.sort(walks)
+	eq(
+		table.concat(walks, " "),
+		if Levels.DOG_WALKS then "FourDogWalk LakeDogWalk NeighborhoodDogWalk" else "",
+		"the dog walks beside them"
+	)
 	eq(deliveries, 16, "deliveries, under the 30% limit")
 	-- (docs/gameplay/LEVEL_13_PLAN.md section 2, the list Julie approved 2026-12-24 and 25)
 	local WANT = {

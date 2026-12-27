@@ -46,7 +46,7 @@ Levels.FORKLIFTS = false
 -- (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-27) The dog walks of Levels 10, 11 and 13. Their own switch:
 -- they're for players from Level 10 on, whatever Level 14 does. Off, they're `pending` (Config/Jobs) and
 -- today's two walks stay as they are.
-Levels.DOG_WALKS = false
+Levels.DOG_WALKS = true
 
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
 Levels.MAX_LEVEL = if not Levels.V6
