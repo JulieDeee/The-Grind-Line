@@ -29,6 +29,9 @@ changes. World's builder has them on disk (main 2570412), and they are folded in
 
 Section 8 lists them.
 
+**Proposed 2026-12-26:** office B now houses Fernway Property Care. Section 9 proposes small touches
+that make it that company's office. **They are not built**: Julie sees the proposal first.
+
 ## 1. The walking room, checked
 
 These are the rules agreed with World:
@@ -298,3 +301,102 @@ on both floors.
 | The copy room's door | hung at u 65.5 (World's shell), so it stands open away from the copier | the door's kept-clear area is unchanged, and the hatch's front is still reached: 4.0 between the open door and the end wall |
 
 World also gave the lobby's name board and the meeting room's screen a margin round their lettering.
+
+## 9. Office B as Fernway Property Care (proposal, 2026-12-26)
+
+Office B now has its business: **Fernway Property Care**, a company that looks after homes and
+apartment grounds. Julie said "yes i like this idea" (2026-12-26) to its property manager, who calls
+players from Level 15 about whole properties: Willow Crescent, the apartments and the townhomes.
+Executive Development asked for small touches that make office B this company's office, not a copy
+of Lakewalk Realty's.
+
+**What stays:**
+
+- every approved piece, in its place;
+- the walks: every touch hangs on a wall or stands on a desk, counter or table, so no walk gets
+  narrower and every check in section 1 still passes;
+- the lights, floors and framed pictures (office B's own art from section 3 of the wall-print
+  hand-over).
+
+Nothing comes out.
+
+**Where things are:** places are in office B's own (u, v) terms, as in section 3. Heights are from
+the floor's top.
+
+### Ground floor
+
+| Touch | What it is | Where | High | Made from |
+|---|---|---|---|---|
+| The name | The lobby's name board reads **Fernway Property Care**, in office B's colour | the board behind reception, as today | as today | World's name board: only its words change. World also puts the name over the entrance. |
+| A key cabinet | A wall cabinet with a glass front and two rows of key tags in fern green, for the properties the company looks after. A small plate on top reads "PROPERTY KEYS". | the stair's wall in the lobby, beside the reception counter's lowered end: v 40.3–42.7, 0.4 deep, facing the lobby (−u) | 3.6 to 6.4 | the dealerships' key cabinet design, built from parts (cabinet, glass, tags) |
+| A fern on the counter | A potted fern at the counter's high end, between the computer and the lowered end | on the reception counter: u 10.15–11.85 × v 36.8–38.5 | on the 3.6 top | the home catalog's Potted Fern (already in the game) |
+| The property map | A pinboard in an oak frame holding a printed map of the three properties. Each property has a pin and a white name card: WILLOW CRESCENT, APARTMENTS, TOWNHOMES. | the ground corridor's back wall, between the stair's foot and the first restroom door: u 23.4–30.4, facing the open office (−v) | 3.6 to 7.4 | built from parts (frame, cork, pins, name cards), with one new picture: the map (below) |
+| The crew schedule | A whiteboard headed CREW SCHEDULE: "Crew 1: Willow Crescent lawns", "Crew 2: Apartment grounds", "Crew 3: Townhome beds and leaves" | the ground corridor's back wall, between the second restroom door and the break room door: u 49.9–55.9, facing the open office (−v) | 3.85 to 7.35 | the library's whiteboard, through World's board helper, the same as the notice board's |
+| Hard hats | A white hard hat with a fern-green band on one desk in each of the four groups | each group's back row, at its far end: centred at (pu + 9.3, 11.9), for pu = 5, 21, 37, 53 | on the 3.0 desktop | **new**: one small piece, 4 copies (below) |
+| The break room's notices | The notice board keeps its place. Only its notes change: "Van keys: sign out at reception", "Mower service: Tuesday", "Boots and vests on every site". | as today | as today | World's notice board: only its words change |
+| A fern on the table | The same potted fern, in the middle of the table for eight | u 60.35–62.05 × v 40.05–41.75 | on the 2.5 top | the home catalog's Potted Fern. If Gameplay adds a table-wiping task here, Gameplay can move or drop it. |
+
+### Upper floor
+
+| Touch | What it is | Where | High | Made from |
+|---|---|---|---|---|
+| A samples board | An oak board with six real samples a grounds company shows its clients, two rows of three, each 1.1 square with a small name card: turf, bark mulch, river pebbles, paving slab, stone setts, brick edging | the meeting room's corridor wall, beside the framed picture over the table: u 46.4–50.4, facing into the room (+v) | 3.6 to 6.6 | built from parts, each sample in Roblox's own material (LeafyGrass, Ground in a bark brown, Pebble, Pavement, Cobblestone, Brick): 13 parts, no upload |
+| The screen | Its title reads PROPERTY CARE PLAN | as today | as today | World's screen: only its words change |
+| The whiteboard | Headed THIS SEASON: "Spring clean-up: all sites", "Hedges: the apartments", "New beds: Willow Crescent" | as today | as today | World's whiteboard: only its words change |
+
+The four upstairs offices keep what they have. Their framed pictures are already office B's own
+(Birch Trees in Gold, Copper Leaves) or differ from office A's.
+
+### What has to be made
+
+- **The map picture**, one upload. Julie makes it in OpenArt. Paste-ready prompt:
+
+  > A flat, top-down illustrated property map, like a landscaping company's printed site plan.
+  > Three neighbouring properties: a curved crescent street of detached houses with front and back
+  > gardens; a group of apartment buildings with lawns, paths and a small car park; and a row of
+  > townhomes with small front gardens. Lawns in soft greens, flower beds and hedges, round tree
+  > tops, pale paths and grey roads, roofs in muted greys and terracotta. A thin fern-green line
+  > traces each property's boundary. Soft, clean printed-map style on cream paper, gentle shading, no
+  > people, no cars. No words, no letters, no numbers, no compass, no legend.
+
+  **Size:** 1536 × 768 (2:1). **File name:** `FernwayPropertyMap.png`, in `assets/Office Art`.
+  Interior Design fits it to the board and marks where the three pins and name cards go.
+
+  The prompt asks for no words because made-up pictures spell names badly. The name cards are
+  real lettering, so they always read cleanly.
+
+  **Another way:** in World's next Studio turn, World could take a picture straight down over the
+  real Willow Crescent, apartments and townhomes. The map would then be the town itself.
+
+- **The hard hat**, the only new piece. It's made with Studio's AI generator, as the copier was:
+  - at most 800 triangles, a 512 texture;
+  - about 1.3 wide × 0.7 high × 1.5 long;
+  - one mesh, which all four copies share;
+  - Julie sees a sample picture first.
+
+- **Everything else** is already in the game or built from a few parts: the key cabinet, the map's
+  frame and the samples board come to about 40 parts, about 500 triangles.
+
+### Checks
+
+- **Walks:** nothing new stands on the floor, so section 1's checks are unchanged.
+- **Corridors:** the key cabinet, the map and the schedule hang flat (0.4 deep at most), as the
+  notice board and prints do. The key cabinet's bottom is at 3.6.
+- **Kept clear:** nothing is in a door's kept-clear area. The key cabinet ends at v 42.7, short of
+  the store door's area (v 43); the map starts at u 23.4, past the stair's foot (u 22.8).
+- **Glass:** nothing stands in front of glass.
+- **Lights:** none new.
+- **Collisions:** none of these collide, like the prints and the shelf stock.
+- **Lettering:** every card, board and plate stays 50 characters or fewer.
+- **Triangles:** two ferns (the home catalog's limit is 4,000 each), four hard hats (800 each) and
+  about 500 in parts.
+- **Gameplay's places:** both carts' places and every task spot are untouched.
+
+### For World's builder, once Julie says yes
+
+- These are office B's only. Like `WALL_ART`, office A keeps what it has.
+- The ferns are home catalog pieces in the `URBAN` table: `NaturalRetreatPottedFern`, mesh
+  128304327444681, picture 78172090424863, 1.7 × 1.6 × 1.7.
+- The key cabinet has no job station. The dealerships' cabinets have one, for their key jobs. If
+  Gameplay wants the property manager's jobs to use it, Gameplay adds one.
+- The map's pins and name cards are placed once the picture is in.
