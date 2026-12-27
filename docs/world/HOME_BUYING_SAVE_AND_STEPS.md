@@ -101,5 +101,5 @@ went to Julie through Executive Development. Residential checked them against th
 |---|---|
 | Gameplay | Agrees or changes sections 1 and 2, on disk |
 | Department 12 | Builds nothing until Julie has approved the pictures |
-| Interior Design | Makes block A's flat on `HomePlans`, and checks its new picture and tabletop places |
+| Interior Design | Has laid out block A's flat on disk ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)); the new picture and tabletop places work. Next, the 13 models, once Julie says yes |
 | Residential | Keeps this page right as the answers come in |
