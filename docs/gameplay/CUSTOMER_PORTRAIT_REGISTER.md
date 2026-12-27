@@ -99,11 +99,11 @@ needs Julie's yes.
 
 > Soft 3D animated-film style character portrait, head and shoulders, facing the camera. A friendly Black man, about 44, with short neat locs, a short trimmed beard, warm brown eyes and a confident, welcoming smile. He wears a fern-green quarter-zip pullover over a crisp white collared shirt. Smooth stylized skin, softly rounded features, detailed hair and fabric texture, soft even studio lighting. Plain neutral light grey background. Square picture, centered, head near the top with a little space above it, shoulders filling the bottom. Not photorealistic. No logos, no lettering, no name tag, no glasses, no hat, nothing in his hands.
 
-**The portraits are in (Julie, 2026-12-27), checked by Executive Development, not uploaded:** soft 3D, neutral grey, head and
+**The portraits are in (Julie, 2026-12-27), uploaded the same day ("Yes, upload all three") and verified:** soft 3D, neutral grey, head and
 shoulders, no logos or lettering, 1360 × 1360 each.
-- `customer_langford.png`: **Mr. Langford,** matches the prompt. For Fernway Property Care.
+- `customer_langford.png`: **Mr. Langford,** matches the prompt. For Fernway Property Care. Asset 134571631716796.
 - `customer_lockwood.png`: **Mr. Lockwood,** a man of about 58, sandy-grey hair, blue eyes, green vest over a cream shirt. No role
-  yet. **Proposed:** the person at Lakewalk Realty whose dog Penny is walked at Level 17.
+  yet. **Proposed:** the person at Lakewalk Realty whose dog Penny is walked at Level 17. Asset 74012689022922.
 
 # Part 2: RETIRED, the photorealistic library (history only)
 
