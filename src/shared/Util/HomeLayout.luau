@@ -3,8 +3,12 @@
 -- and which decoration is in each decoration place. Saved by home (Homes.Layouts[homeId]), so a
 -- later private home reads the same layout (`carry`), and nothing bought is lost or bought again.
 --
--- Only owned pieces can be placed; putting a piece away keeps it owned. A piece stands in one place
--- at a time per home.
+-- Only owned pieces can be placed; putting a piece away keeps it owned. Each copy owned stands in one
+-- place at a time. (Home buying, 2026-12-27: across every home, which Data/HomeSave keeps; this module
+-- works on one home's layout.)
+--
+-- A furniture spot takes its `kind` of piece, a decoration place its `kind`: "Living.Sofa" takes a Sofa.
+-- The studio's spots have no kind; there the id is the kind.
 --
 -- Pure Luau with no requires: homes and items come in as arguments, so Lune can test it.
 
@@ -16,6 +20,15 @@ function HomeLayout.empty(): Layout
 	return { Spots = {}, Decor = {} }
 end
 
+-- (2026-12-27, before homes are sold: docs/world/HOME_BUYING_SAVE_AND_STEPS.md) The home this server
+-- shows a player whose saved home is `current`, and whether to leave the save as it is. A home this
+-- server doesn't know is one bought on a newer version: the player sees the first home (the studio)
+-- here, and the save still says where they live. Only a save with no home at all gets the first one.
+function HomeLayout.shown(current: unknown, getHome: (id: unknown) -> any, firstId: string): (any, boolean)
+	local keep = type(current) == "string" and current ~= ""
+	return getHome(current) or getHome(firstId), keep
+end
+
 local function spotOf(home: any, id: string): any
 	for _, s in home.spots do
 		if s.id == id then
@@ -23,6 +36,11 @@ local function spotOf(home: any, id: string): any
 		end
 	end
 	return nil
+end
+
+-- What a furniture spot takes.
+function HomeLayout.kindOf(spot: any): string
+	return spot.kind or spot.id
 end
 
 local function decorOf(home: any, id: string): any
@@ -45,7 +63,7 @@ function HomeLayout.canPlace(home: any, item: any, placeId: string, owns: boolea
 	if not spot and not place then
 		return false, "NoPlace"
 	end
-	if spot and item.spot ~= spot.id then
+	if spot and item.spot ~= HomeLayout.kindOf(spot) then
 		return false, "WrongPlace"
 	end
 	if place and item.decor ~= place.kind then
@@ -57,33 +75,51 @@ function HomeLayout.canPlace(home: any, item: any, placeId: string, owns: boolea
 	return true, nil
 end
 
--- Takes a piece out of wherever it stands in this layout.
-local function lift(layout: Layout, itemId: string)
-	for k, v in layout.Spots do
-		if v == itemId then
-			layout.Spots[k] = nil
+-- How many copies of a piece stand in this layout.
+function HomeLayout.count(layout: Layout, itemId: string): number
+	local n = 0
+	for _, part in { layout.Spots, layout.Decor } do
+		for _, v in part do
+			n += if v == itemId then 1 else 0
 		end
 	end
-	for k, v in layout.Decor do
-		if v == itemId then
-			layout.Decor[k] = nil
-		end
-	end
+	return n
 end
 
--- Puts a piece in a place (whatever stood there goes back to storage, still owned). Returns ok, why.
+-- Takes one copy of a piece out of where it stands in this layout (the first by its place's id).
+function HomeLayout.lift(layout: Layout, itemId: string): boolean
+	for _, part in { layout.Spots, layout.Decor } do
+		local first: string? = nil
+		for k, v in part do
+			if v == itemId and (first == nil or k < first) then
+				first = k
+			end
+		end
+		if first then
+			part[first] = nil
+			return true
+		end
+	end
+	return false
+end
+
+-- Puts a piece in a place (whatever stood there goes back to storage, still owned). `spare`: a copy
+-- that stands nowhere is put there; without it, the one standing in this home moves. Returns ok, why.
 function HomeLayout.place(
 	layout: Layout,
 	home: any,
 	item: any,
 	placeId: string,
-	owns: boolean
+	owns: boolean,
+	spare: boolean?
 ): (boolean, string?)
 	local ok, why = HomeLayout.canPlace(home, item, placeId, owns)
 	if not ok then
 		return false, why
 	end
-	lift(layout, item.id)
+	if not spare then
+		HomeLayout.lift(layout, item.id)
+	end
 	if spotOf(home, placeId) then
 		layout.Spots[placeId] = item.id
 	else
@@ -100,70 +136,72 @@ function HomeLayout.remove(layout: Layout, placeId: string): string?
 	return was
 end
 
--- The layout for another home: each piece goes to the spot with the same id, each decoration to the
--- first free place of its kind. Returns the new layout and the pieces that didn't fit (still owned,
--- in storage).
-function HomeLayout.carry(layout: Layout, toHome: any, getItem: (string) -> any): (Layout, { string })
-	local out = HomeLayout.empty()
-	local left: { string } = {}
-	local spotIds = {}
-	for spotId in layout.Spots do
-		table.insert(spotIds, spotId)
+-- The places in a home that take this piece, in the home's order (the living room first).
+function HomeLayout.placesFor(home: any, item: any): { string }
+	local out = {}
+	if type(item) ~= "table" then
+		return out
 	end
-	table.sort(spotIds)
-	for _, spotId in spotIds do
-		local itemId = layout.Spots[spotId]
-		if spotOf(toHome, spotId) then
-			out.Spots[spotId] = itemId
-		else
-			table.insert(left, itemId)
+	for _, spot in if item.spot then home.spots else home.decor do
+		local kind = if item.spot then HomeLayout.kindOf(spot) else spot.kind
+		if kind == (item.spot or item.decor) then
+			table.insert(out, spot.id)
 		end
 	end
-	local placeIds = {}
-	for placeId in layout.Decor do
-		table.insert(placeIds, placeId)
+	return out
+end
+
+-- The first of them with nothing in it.
+function HomeLayout.firstFree(layout: Layout, home: any, item: any): string?
+	for _, placeId in HomeLayout.placesFor(home, item) do
+		if not (layout.Spots[placeId] or layout.Decor[placeId]) then
+			return placeId
+		end
 	end
-	table.sort(placeIds)
-	for _, placeId in placeIds do
-		local itemId = layout.Decor[placeId]
+	return nil
+end
+
+-- The pieces standing in a home, in the home's order: furniture first, then decorations.
+function HomeLayout.pieces(layout: Layout, home: any): { string }
+	local out = {}
+	for _, spot in home.spots do
+		table.insert(out, layout.Spots[spot.id])
+	end
+	for _, place in home.decor do
+		table.insert(out, layout.Decor[place.id])
+	end
+	return out
+end
+
+-- Brings pieces into a home, in the order given: each to the first free place of its kind in `into`,
+-- which is changed. Returns, for each of `itemIds`, whether it found a place.
+function HomeLayout.carry(itemIds: { string }, into: Layout, home: any, getItem: (string) -> any): { boolean }
+	local placed = {}
+	for i, itemId in itemIds do
 		local item = getItem(itemId)
-		local put = false
-		if item then
-			local sameId = decorOf(toHome, placeId)
-			if sameId and sameId.kind == item.decor and not out.Decor[placeId] then
-				out.Decor[placeId] = itemId
-				put = true
-			else
-				for _, d in toHome.decor do
-					if d.kind == item.decor and not out.Decor[d.id] then
-						out.Decor[d.id] = itemId
-						put = true
-						break
-					end
-				end
-			end
-		end
-		if not put then
-			table.insert(left, itemId)
-		end
+		local placeId = HomeLayout.firstFree(into, home, item)
+		placed[i] = placeId ~= nil and HomeLayout.place(into, home, item, placeId, true, true)
 	end
-	return out, left
+	return placed
 end
 
 -- A saved layout as it should be for this home: places that exist, items that fit them and are
--- owned, each piece in one place only.
+-- owned, each piece in one place only. (Home buying) `copies`: how many of a piece are owned, if not
+-- just one, and `used`: how many already stand in the homes before this one, which it adds to.
 function HomeLayout.clean(
 	raw: unknown,
 	home: any,
 	getItem: (string) -> any,
-	owns: (string) -> boolean
+	owns: (string) -> boolean,
+	copies: ((string) -> number)?,
+	used: { [string]: number }?
 ): Layout
 	local out = HomeLayout.empty()
 	if type(raw) ~= "table" then
 		return out
 	end
 	local r = raw :: any
-	local used: { [string]: boolean } = {}
+	local count: { [string]: number } = used or {}
 	for _, part in { "Spots", "Decor" } do
 		if type(r[part]) == "table" then
 			local keys = {}
@@ -175,13 +213,14 @@ function HomeLayout.clean(
 			table.sort(keys)
 			for _, placeId in keys do
 				local itemId = r[part][placeId]
-				if type(itemId) == "string" and not used[itemId] then
+				local most = if copies and type(itemId) == "string" then copies(itemId) else 1
+				if type(itemId) == "string" and (count[itemId] or 0) < most then
 					local item = getItem(itemId)
 					if item and HomeLayout.canPlace(home, item, placeId, owns(itemId)) then
 						local isSpot = spotOf(home, placeId) ~= nil
 						if (part == "Spots") == isSpot then
 							out[part][placeId] = itemId
-							used[itemId] = true
+							count[itemId] = (count[itemId] or 0) + 1
 						end
 					end
 				end

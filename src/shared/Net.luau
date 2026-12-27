@@ -178,13 +178,25 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client asks once its screen is ready: the State above (and any waiting card follows).
 	GetUnlocks = "RemoteFunction",
 	-- Your home (Milestone 7.2, HomeService). Client -> server: ("Place", placeId, itemId), ("Clear",
-	-- placeId) or ("Restore"); returns { ok, message? }.
+	-- placeId) or ("Restore"); returns { ok, message? }. (Home buying, 2026-12-27) A fourth value, homeId:
+	-- which of the player's homes (none: the one they live in); `from` comes back if a piece was
+	-- taken from another home.
 	HomeAction = "RemoteFunction",
 	-- Server -> client: { current = homeId, spots = { [spotId] = itemId }, decor = { [placeId] =
-	-- itemId } } after every change (and once the save loads).
+	-- itemId } } after every change (and once the save loads). While homes are for sale, `homes` too:
+	-- every home the player has (docs/gameplay/HOME_BUYING_SERVER.md, section 4).
 	HomeUpdate = "RemoteEvent",
 	-- Client asks once on join: the same.
 	GetHome = "RemoteFunction",
+	-- Buying a home (2026-12-27, HomeBuyingService; docs/gameplay/HOME_BUYING_SERVER.md). The homes for sale,
+	-- the player's cash and level, and what they could trade in; { open = false } while the switch is off.
+	GetHomeMarket = "RemoteFunction",
+	-- Client -> server: (action, request) with "Buy", "Bring", "Live", "Finish", "Look", "Visit" or
+	-- "Answer"; returns { ok, reason?, message?, ... }.
+	HomeDeal = "RemoteFunction",
+	-- Server -> client: Mr. Lockwood's call, { group, from, seconds }; nil when it's over. Answered through
+	-- HomeDeal's "Answer".
+	HomeCall = "RemoteEvent",
 	-- Client -> server: { propName, ... } (at most 12) furniture or clothing pictures its screen needs. The server copies
 	-- them into PlayerGui.HomePieces (this player only) and returns the names now held.
 	RequestPieces = "RemoteFunction",

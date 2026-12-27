@@ -8,7 +8,9 @@
 --   * The server unlocks it (AchievementService), saves when, and never takes it back.
 --   * Rewards are recognition only for now. `rewards` is for later cosmetic items and player titles;
 --     nothing reads it yet, and every entry here leaves it empty.
--- No requires and no Roblox APIs (Lune tests).
+-- No Roblox APIs (Lune tests).
+
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 
 export type Category =
 	"Career"
@@ -46,7 +48,8 @@ export type Achievement = {
 	requirement: Requirement,
 	rewards: { Reward }?,
 	-- "LevelCard": announced by the level-up card (a milestone), never by its own notice, so the
-	-- player gets one celebration. It still shows in the collection.
+	-- player gets one celebration. It still shows in the collection. "HomePage": the phone's "Welcome
+	-- home" page announces it (home buying).
 	announcedBy: string?,
 	-- (Level 11) The customers (Config/NPCs ids) a job must be finished for, one each: its statistic
 	-- counts those served (AchievementLogic.customersServed, from the saved Stats.ByJob).
@@ -389,6 +392,24 @@ Achievements.LIST = {
 		requirement = { stat = "EveningSocials", count = 5, unit = "Social", units = "Socials" },
 	},
 } :: { Achievement }
+
+-- (Home buying, 2026-12-27; named on the phone pages Julie approved that day) In the collection once homes are
+-- for sale. Its picture (assets/Medals/FirstHome.png) isn't uploaded yet: until then it's a drawn medal.
+Achievements.FIRST_HOME = {
+	id = "FirstHome",
+	name = "First Home",
+	description = "Buy your first home.",
+	category = "Lifestyle",
+	group = "Home",
+	icon = "🏠",
+	emblem = "1",
+	rarity = "Gold",
+	requirement = { stat = "HomesOwned", count = 1, unit = "home", units = "homes" },
+	announcedBy = "HomePage",
+} :: Achievement
+if Levels.HOMES_FOR_SALE then
+	table.insert(Achievements.LIST, Achievements.FIRST_HOME)
+end
 
 Achievements.byId = {} :: { [string]: Achievement }
 for _, a in Achievements.LIST do

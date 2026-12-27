@@ -12,6 +12,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Homes = require(ReplicatedStorage.Shared.Config.Homes)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
@@ -28,6 +29,7 @@ local MetricsService = require(script.Parent.MetricsService)
 local InventoryService = {}
 
 export type Result = { ok: boolean, reason: string?, message: string?, placed: boolean? }
+export type Want = { have: number?, home: string?, place: string? }
 
 local function lookup(id: string): Inventory.ItemLike?
 	return Items.get(id)
@@ -58,7 +60,10 @@ function InventoryService.snapshot(player: Player)
 	end
 	local owned = {}
 	for id, record in data.Inventory.Items do
-		owned[id] = { boughtAt = record.boughtAt, price = record.price }
+		local count = Inventory.copies(data, id)
+		-- (home buying: `count` only for a piece bought more than once)
+		owned[id] =
+			{ boughtAt = record.boughtAt, price = record.price, count = if count > 1 then count else nil }
 	end
 	local equipped = {}
 	for _, slot in SLOTS do
@@ -108,6 +113,8 @@ local function message(reason: string?, item: Items.ItemDef?, data): string
 		return item and item.availableNote or "Not for sale yet"
 	elseif reason == Inventory.REASONS.Owned then
 		return "You already own this"
+	elseif reason == Inventory.REASONS.Changed then
+		return "That has just changed. Please have another look"
 	elseif reason == Inventory.REASONS.NotOwned then
 		return "You don't own this"
 	elseif reason == Inventory.REASONS.WrongJob then
@@ -118,9 +125,32 @@ local function message(reason: string?, item: Items.ItemDef?, data): string
 	return "Unknown item"
 end
 
+-- The optional second value of BuyItem as `buy` may read it, or nil if it's broken.
+function InventoryService.readWant(raw: unknown): Want?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local r = raw :: any
+	for _, name in { "home", "place" } do
+		if r[name] ~= nil and (type(r[name]) ~= "string" or #r[name] > 64) then
+			return nil
+		end
+	end
+	if r.have ~= nil and type(r.have) ~= "number" then
+		return nil
+	end
+	return { have = r.have, home = r.home, place = r.place }
+end
+
 -- Buys an item for the player. Returns { ok, reason, message }, and for furniture `placed`: false when
 -- every place for it at home was taken (a third painting on two walls), so it waits in the Home app.
-function InventoryService.buy(player: Player, itemId: unknown): Result
+-- (Home buying, 2026-12-27) `want` = { have, home, place }: how many the page showed as owned (then furniture
+-- can be bought again, for a second home), and where it's for. Ignored until homes are for sale.
+function InventoryService.buy(player: Player, itemId: unknown, want: Want?): Result
+	local have, homeId, placeId = nil, nil, nil
+	if want and Homes.open() then
+		have, homeId, placeId = want.have, want.home, want.place
+	end
 	local item = Items.get(itemId)
 	-- (F07.3) a classic top or pants this avatar's body can't show is never sold to it (the phone
 	-- says so before anyone pays; Util/ClassicFit)
@@ -135,7 +165,7 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 	local placed: boolean? = nil
 	local updated = PlayerDataService.update(player, function(data)
 		local met = item ~= nil and (Items.requirementsMet(item, standingOf(data)))
-		ok, reason = Inventory.buy(data, item, met, os.time(), lookup)
+		ok, reason = Inventory.buy(data, item, met, os.time(), lookup, have)
 		if ok and item then
 			EconomyService.logTransaction(
 				data,
@@ -145,7 +175,7 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 				item.id
 			)
 			if item.category == "Furniture" then
-				placed = HomeService.autoPlace(data, item) -- in its place at once (Milestone 7.2)
+				placed = HomeService.autoPlace(data, item, homeId, placeId) -- in its place at once (Milestone 7.2)
 			end
 			-- (F07.3) Clothing is no longer put on by buying it: the purchase card offers "Wear it
 			-- now", which loads the piece on the player's screen first (ClothingLoader), so their own
@@ -325,14 +355,15 @@ function InventoryService.Start()
 	local selectLimiter = RateLimiter.new(6, 2)
 	local getLimiter = RateLimiter.new(3, 0.5)
 
-	Net.func("BuyItem").OnServerInvoke = function(player: Player, itemId: unknown)
-		if type(itemId) ~= "string" or #itemId > 64 then
+	Net.func("BuyItem").OnServerInvoke = function(player: Player, itemId: unknown, raw: unknown)
+		local want = if raw == nil then {} else InventoryService.readWant(raw)
+		if type(itemId) ~= "string" or #itemId > 64 or not want then
 			return { ok = false, reason = Inventory.REASONS.Unknown, message = "Unknown item" }
 		end
 		if not buyLimiter:allow(player) then
 			return { ok = false, reason = "Busy", message = "One moment" }
 		end
-		return InventoryService.buy(player, itemId)
+		return InventoryService.buy(player, itemId, want)
 	end
 
 	Net.func("BuyBundle").OnServerInvoke = function(player: Player, bundleId: unknown)

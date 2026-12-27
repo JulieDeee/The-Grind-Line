@@ -5,13 +5,14 @@
 -- No requires and no Roblox APIs (items come in as arguments), so it can be unit-tested with Lune.
 --
 -- Saved shape (Template.Inventory):
---   Items       = { [itemId] = { boughtAt, price } }  owned items (free Standard ones aren't listed)
+--   Items       = { [itemId] = { boughtAt, price } }  owned items (free Standard ones aren't listed);
+--                 a piece of furniture bought more than once has `count` (home buying, 2026-12-27)
 --   Equipped    = { [slot] = itemId }                 the tool used for that slot on every job
 --   JobEquipped = { [jobId] = { [slot] = itemId } }   a different choice for one job, in saves from
 --                 before 2026-12-24 (Julie: "could we get rid of this and just on / off for all
 --                 jobs"). Always there, and empty once `settle` has made one choice of them
 
-export type Owned = { boughtAt: number, price: number, migrated: boolean? }
+export type Owned = { boughtAt: number, price: number, migrated: boolean?, count: number? }
 
 export type ItemLike = {
 	id: string,
@@ -54,6 +55,7 @@ Inventory.REASONS = {
 	NotOwned = "NotOwned",
 	WrongJob = "WrongJob",
 	Needs = "Needs", -- another item must be owned first
+	Changed = "Changed", -- they own another number of these than the page showed
 }
 
 local function inv(data: any): any
@@ -65,6 +67,16 @@ function Inventory.owns(data: any, item: ItemLike): boolean
 		return true -- Standard: free for everyone (a given piece is owned only once given)
 	end
 	return inv(data).Items[item.id] ~= nil
+end
+
+-- How many of an item they own (home buying, 2026-12-27: a second sofa furnishes a second home).
+function Inventory.copies(data: any, itemId: string): number
+	local owned = inv(data).Items[itemId]
+	if owned == nil then
+		return 0
+	end
+	local count = if type(owned) == "table" then owned.count else nil
+	return if type(count) == "number" and count >= 1 and count < math.huge then math.floor(count) else 1
 end
 
 -- Is the item this one goes on owned, or being bought with it (`buying`)? (Items.needsMet is the
@@ -99,7 +111,14 @@ function Inventory.needsWords(item: ItemLike, level: number, get: (id: unknown) 
 end
 
 -- Checks a purchase without changing anything. requirementsMet comes from Items.requirementsMet.
-function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean): (boolean, string?)
+-- `have`: how many the page showed as owned. With it, furniture can be bought again; a second tap shows an
+-- old number and is refused, so it never buys a third.
+function Inventory.canBuy(
+	data: any,
+	item: ItemLike?,
+	requirementsMet: boolean,
+	have: number?
+): (boolean, string?)
 	if not item then
 		return false, Inventory.REASONS.Unknown
 	end
@@ -112,7 +131,11 @@ function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean):
 	if not item.available or item.currency == "Robux" then
 		return false, Inventory.REASONS.NotForSale
 	end
-	if Inventory.owns(data, item) then
+	if have ~= nil and item.category == "Furniture" then
+		if have ~= Inventory.copies(data, item.id) then
+			return false, Inventory.REASONS.Changed
+		end
+	elseif Inventory.owns(data, item) then
 		return false, Inventory.REASONS.Owned
 	end
 	if not requirementsMet then
@@ -137,15 +160,21 @@ function Inventory.buy(
 	item: ItemLike?,
 	requirementsMet: boolean,
 	now: number,
-	lookup: Lookup?
+	lookup: Lookup?,
+	have: number?
 ): (boolean, string?)
-	local ok, reason = Inventory.canBuy(data, item, requirementsMet)
+	local ok, reason = Inventory.canBuy(data, item, requirementsMet, have)
 	if not ok or not item then
 		return false, reason
 	end
 	data.Cash -= item.price
 	local inventory = inv(data)
-	inventory.Items[item.id] = { boughtAt = now, price = item.price }
+	local copies = Inventory.copies(data, item.id)
+	if copies > 0 then
+		inventory.Items[item.id].count = copies + 1 -- another of a piece they have: its first price stays
+	else
+		inventory.Items[item.id] = { boughtAt = now, price = item.price }
+	end
 	if Inventory.isCosmetic(item) or Inventory.isFitted(item) then
 		return true, nil
 	end

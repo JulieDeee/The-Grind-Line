@@ -109,9 +109,16 @@ export type PlayerData = {
 	-- Homes (Milestone 7, Config/Lifestyle, Util/HomeLayout): the home the player lives in, and each
 	-- home's furniture layout (spot -> item id, decoration place -> item id), kept by home so a later
 	-- private home reads the same layout. What's owned is in Inventory.Items, as for any item.
+	-- (Home buying, 2026-12-27; Data/HomeSave) Owned: the homes bought, never the studio: when, the full
+	-- price, and the player's level then. Interiors: each home's look and the rooms painted since
+	-- (Util/InteriorRecord). Visit: how far the design visit got. Calls: Mr. Lockwood's, by kind of home.
 	Homes: {
 		Current: string,
 		Layouts: { [string]: { Spots: { [string]: string }, Decor: { [string]: string } } },
+		Owned: { [string]: { boughtAt: number, price: number, currency: string, level: number } },
+		Interiors: { [string]: { Look: string, Changes: { [string]: string } } },
+		Visit: { [string]: { met: boolean, rooms: { [string]: boolean } } },
+		Calls: { [string]: { answer: string, rings: number, at: number } },
 	},
 	-- Clothing worn (Milestone 7.3, Util/Outfit): one Threads piece per slot (slot -> item id). What's
 	-- owned is in Inventory.Items. The player's own avatar is never saved or changed. HatHair (F07.3):
@@ -232,7 +239,7 @@ local Template: PlayerData = {
 	Fitness = { XP = 0 },
 	Achievements = {},
 	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },
-	Homes = { Current = "Studio1A", Layouts = {} },
+	Homes = { Current = "Studio1A", Layouts = {}, Owned = {}, Interiors = {}, Visit = {}, Calls = {} },
 	Wardrobe = { Worn = {}, HideHair = false },
 	Messages = { List = {}, NextId = 1 },
 	MessageState = {

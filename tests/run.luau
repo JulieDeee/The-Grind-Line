@@ -8176,7 +8176,7 @@ test("one on/off a tool, for every job; an old save's by-job choices become the 
 	eq(service:find('Net.func("SelectItem").OnServerInvoke = function(player: Player, itemId: unknown)', 1, true) ~= nil, true, "SelectItem")
 	eq(service:find("jobEquipped = data.Inventory.JobEquipped,", 1, true) ~= nil, true, "the phone sees whether anything is left to settle")
 	eq(service:find("Inventory.settle(data, lookup)", 1, true) ~= nil, true, "settled when the save loads")
-	eq(service:find("Inventory.buy(data, item, met, os.time(), lookup)", 1, true) ~= nil, true, "a purchase knows what's in use")
+	eq(service:find("Inventory.buy(data, item, met, os.time(), lookup, have)", 1, true) ~= nil, true, "a purchase knows what's in use")
 end)
 
 test("the Shopping app's tabs and lists", function()
@@ -10136,7 +10136,7 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 15,
+		#expected + 15 + (if Levels.HOMES_FOR_SALE then 1 else 0), -- (First Home, once homes are for sale)
 		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3), Known Around Westbridge (Level 11), the six work medals"
 	)
 	local categories = {}
@@ -10298,6 +10298,10 @@ test("achievements: progress, completion and the client's view", function()
 		return percent
 	end
 	-- 22 achievements since the six work medals (2026-12-23)
+	if Levels.HOMES_FOR_SALE then -- (First Home, the last on the list: the shares below are of the other 22)
+		eq(#Achievements.LIST, 23, "how many")
+		return
+	end
 	eq(#Achievements.LIST, 22, "how many")
 	eq(pct(0), 0, "0 of 22")
 	eq(pct(1), 5, "1 of 22")
@@ -12034,12 +12038,19 @@ test("home layout: place, swap, put away, and carry into a private home later", 
 	HomeLayout.place(layout, home, Lifestyle.get("UrbanLivingSkylinePrint"), "FrontWall", true)
 	owned.ModernComfortFloorLamp = true
 	HomeLayout.place(layout, home, Lifestyle.get("ModernComfortFloorLamp"), "FloorLamp", true)
-	local moved, left = HomeLayout.carry(layout, private, Lifestyle.get)
+	local moved, left = HomeLayout.empty(), {}
+	local pieces = HomeLayout.pieces(layout, home)
+	eq(#pieces, 4, "the four pieces standing there")
+	for i, placed in HomeLayout.carry(pieces, moved, private, Lifestyle.get) do
+		if not placed then
+			table.insert(left, pieces[i])
+		end
+	end
 	eq(moved.Spots.Sofa, "UrbanLivingSofa", "the sofa moves in")
 	eq(moved.Decor.LoungeWall, "UrbanLivingSkylinePrint", "the print finds a wall")
 	eq(moved.Decor.Shelf, "NaturalRetreatPottedFern", "the fern finds a tabletop")
 	eq(#left, 1, "one piece has no spot there")
-	eq(left[1], "ModernComfortFloorLamp", "kept in storage, still owned")
+	eq(left[1], "ModernComfortFloorLamp", "it stays where it is")
 	-- a saved layout is cleaned: unknown, unowned, misplaced and doubled pieces go
 	local cleaned = HomeLayout.clean({
 		Spots = {
@@ -12058,6 +12069,1034 @@ test("home layout: place, swap, put away, and carry into a private home later", 
 	eq(cleaned.Decor.Desk, "NaturalRetreatPottedFern", "kept")
 	eq(next(HomeLayout.clean("junk", home, Lifestyle.get, owns).Spots), nil, "junk -> empty")
 end)
+
+do -- (a block of its own: this file is near Luau's limit of 200 names)
+-- Home buying (2026-12-27; docs/world/HOME_BUYING_SAVE_AND_STEPS.md, docs/gameplay/HOME_BUYING_SERVER.md) ------------
+
+local Homes = require("../src/shared/Config/Homes")
+local HomeSave = require("../src/server/Data/HomeSave")
+local InteriorRecord = require("../src/shared/Util/InteriorRecord")
+local Interiors = require("../src/shared/Config/Interiors")
+
+-- Runs `fn` with homes not for sale, as every version before Level 16.
+local function withHomesClosed(fn: () -> ())
+	local before = Levels.HOMES_FOR_SALE
+	Levels.HOMES_FOR_SALE = false
+	local ok, err = pcall(fn)
+	Levels.HOMES_FOR_SALE = before
+	if not ok then
+		error(err, 0)
+	end
+end
+
+-- Everything in a table as one text, keys in order: to see whether anything at all changed.
+local function frozen(v: any): string
+	if type(v) ~= "table" then
+		return tostring(v)
+	end
+	local out = {}
+	for k, item in v do
+		table.insert(out, `{k}={frozen(item)}`)
+	end
+	table.sort(out)
+	return `<{table.concat(out, ";")}>`
+end
+
+-- Runs `fn` with homes for sale (and trading in, unless `noTrading`), and puts both back whatever happens.
+local function withHomesOpen(fn: () -> (), noTrading: boolean?)
+	local before, trading = Levels.HOMES_FOR_SALE, Homes.TRADE_IN
+	Levels.HOMES_FOR_SALE, Homes.TRADE_IN = true, not noTrading
+	local ok, err = pcall(fn)
+	Levels.HOMES_FOR_SALE, Homes.TRADE_IN = before, trading
+	if not ok then
+		error(err, 0)
+	end
+end
+
+-- The game stops short of Level 16 today, so these saves carry their level, and the services read it there.
+local LevelsHere = setmetatable({
+	ofData = function(data: any): any
+		return { level = data.TestLevel }
+	end,
+}, { __index = Levels })
+
+-- The real HomeService and HomeBuyingService with stand-ins for the save and the network. `data` is the one
+-- player's save; `others` are the other players'.
+local function homeServer(): any
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local world: any = { data = nil, others = {}, sent = nil, history = 0, metrics = {}, handlers = {}, loaded = nil }
+	world.call = nil -- Mr. Lockwood's call, as the phone last heard of it
+	world.later = {} -- what's waiting for a time (task.delay), in order
+	local me = { name = "me" }
+	world.me = me
+	local connect = { Connect = function() end }
+	local shared: any = {
+		Config = { Calls = Calls, Homes = Homes, Items = Items, Levels = LevelsHere, Lifestyle = Lifestyle },
+		Net = {
+			event = function(name)
+				return {
+					FireClient = function(_, _, value)
+						world[if name == "HomeCall" then "call" else "sent"] = value
+					end,
+					OnServerEvent = connect,
+				}
+			end,
+			func = function(name)
+				world.handlers[name] = world.handlers[name] or {}
+				return world.handlers[name]
+			end,
+		},
+		Util = {
+			Format = Format,
+			HomeLayout = HomeLayout,
+			InteriorRecord = InteriorRecord,
+			RateLimiter = {
+				new = function()
+					return {
+						allow = function()
+							return true
+						end,
+						forget = function() end,
+					}
+				end,
+			},
+		},
+	}
+	local roblox: any = {
+		Players = {
+			PlayerRemoving = connect,
+			GetPlayers = function()
+				local list = { me }
+				for other in world.others do
+					table.insert(list, other)
+				end
+				return list
+			end,
+		},
+		ReplicatedStorage = { Shared = shared },
+	}
+	local services: any = {
+		Parent = { Data = { Inventory = Inventory, HomeSave = HomeSave } },
+		PlayerDataService = {
+			get = function(player)
+				return if player == me then world.data else world.others[player]
+			end,
+			update = function(player, change)
+				local data = if player == me then world.data else world.others[player]
+				if not data then
+					return false
+				end
+				change(data)
+				return true
+			end,
+			onLoaded = function(fn)
+				world.loaded = fn
+			end,
+		},
+		PropService = {},
+		CallService = {
+			setVisitor = function(fn)
+				world.visitor = fn
+			end,
+		},
+		EconomyService = {
+			logTransaction = function(data, amount, reason, category, itemId)
+				table.insert(data.Bank.Transactions, 1, { amount = amount, reason = reason, category = category, itemId = itemId })
+			end,
+			sendHistory = function()
+				world.history += 1
+			end,
+		},
+		MetricsService = {
+			cashOut = function(_, amount, id, shop)
+				table.insert(world.metrics, `{amount} {id} {shop}`)
+			end,
+		},
+		AchievementService = {
+			check = function()
+				return AchievementLogic.unlock(world.data, { Achievements.FIRST_HOME } :: any, 1, false)
+			end,
+		},
+	}
+	local function load(name: string): any
+		return luau.load(fs.readFile(`src/server/Services/{name}.luau`), {
+			debugName = name,
+			environment = {
+				game = {
+					GetService = function(_, service)
+						return roblox[service]
+					end,
+				},
+				script = { Parent = services },
+				require = function(module)
+					return module
+				end,
+				task = {
+					delay = function(_, fn)
+						table.insert(world.later, fn)
+					end,
+				},
+			},
+		})()
+	end
+	world.home = load("HomeService")
+	services.HomeService = world.home
+	world.buying = load("HomeBuyingService")
+	world.home.Start()
+	world.buying.Start()
+	world.world = world.home.WORLD
+	return world
+end
+
+local function homeSave(level: number, cash: number, items: { string }?): any
+	local data: any = {
+		TestLevel = level,
+		Cash = cash,
+		Homes = { Current = "Studio1A", Layouts = {} },
+		Inventory = { Items = {}, Equipped = {}, JobEquipped = {} },
+		Stats = { LifetimeEarnings = 123 },
+		Bank = { Transactions = {} },
+		Achievements = {},
+	}
+	for _, id in items or {} do
+		assert(Items.get(id), id)
+		data.Inventory.Items[id] = { boughtAt = 1, price = 1 }
+	end
+	return data
+end
+
+local A2, A3, A4, STUDIO = "LindenApartmentsA2", "LindenApartmentsA3", "LindenApartmentsA4", "Studio1A"
+
+test("home buying: the 28 homes, their levels and prices, and none for sale while the switch is off", function()
+	eq(Levels.HOMES_FOR_SALE == false or Levels.MAX_LEVEL >= 16, true, "off until Level 16")
+	eq(#Homes.LIST, 28, "28 to buy, five are customers'")
+	local count: { [string]: number } = {}
+	local seen = {}
+	for i, sale in Homes.LIST do
+		count[sale.kind] = (count[sale.kind] or 0) + 1
+		eq(seen[sale.id], nil, `{sale.id} once`)
+		seen[sale.id] = true
+		eq(sale.order, i, "in order")
+		eq(Lifestyle.home(sale.id), nil, "never the studio")
+	end
+	eq(`{count.CondoA} {count.CondoB} {count.Townhome} {count.House}`, "4 5 13 6", "how many of each")
+	local priced = {}
+	for _, kind in Homes.KINDS do
+		table.insert(priced, `{kind.id} {kind.level} {kind.price}`)
+	end
+	eq(
+		table.concat(priced, ", "),
+		"CondoA 16 20000, CondoB 16 28000, Townhome 18 45000, House 20 80000",
+		"approved by Julie, 2026-12-27"
+	)
+	for _, theirs in { "LindenApartmentsA1", "LindenCourt07", "WillowCrescent1", "WillowCrescent2", "WillowCrescent3" } do
+		eq(seen[theirs], nil, `{theirs} is a customer's`)
+	end
+	-- the ids are the map's own
+	local build = require("@lune/fs").readFile("tools/westbridge-build/Residential.luau")
+	for _, needle in { [["LindenApartments" .. id]], [[string.format("LindenCourt%02d", number)]], [["WillowCrescent" .. n]] } do
+		eq(build:find(needle, 1, true) ~= nil, true, `the map's id: {needle}`)
+	end
+	withHomesClosed(function()
+		eq(#Homes.forSale(), 0, "none for sale")
+		eq(Homes.sale(A2), nil, "not this one")
+		eq(Homes.get(A2), nil, "and it isn't a home yet")
+		eq(Homes.get(STUDIO), Lifestyle.home(STUDIO), "the studio is as it was")
+	end)
+	withHomesOpen(function()
+		local ids = {}
+		for _, sale in Homes.forSale() do
+			table.insert(ids, sale.id)
+		end
+		eq(table.concat(ids, " "), `{A2} {A3} {A4} LindenApartmentsA5`, "only the homes whose rooms are written")
+		for _, bad in { "LindenApartmentsA1", "LindenCourt07", STUDIO, "", 7 } :: { any } do
+			eq(Homes.sale(bad), nil, `{bad} isn't for sale`)
+		end
+		local a2, a3 = Homes.get(A2), Homes.get(A3)
+		eq(`{a2.name}, {a2.address}, {a2.district}`, "Condo A2, Linden Court Apartments, Westbridge", "its card")
+		eq(a2.spots[1].id, "Living.Sofa", "the living room first")
+		eq(#a2.spots == #a3.spots and a3.spots[1].x == -a2.spots[1].x and a3.spots[1].z == a2.spots[1].z, true, "A3 is A2 mirrored")
+		local kinds: { [string]: boolean } = {}
+		for _, spot in a2.spots do
+			kinds[spot.kind] = true
+			eq(spot.id, `{spot.room}.{spot.id:match("%.(.+)$")}`, "named by its room")
+		end
+		eq(kinds.Sofa and kinds.Bed and kinds.TV and kinds.SideTable, true, "places today's furniture fits")
+		local later = {}
+		for _, l in Homes.later() do
+			table.insert(later, `{l.group} {l.level}`)
+		end
+		eq(table.concat(later, ", "), "Townhome 18, House 20", "coming later")
+	end)
+end)
+
+test("home buying: a home is paid for and owned at once; every refusal changes nothing", function()
+	local server = homeServer()
+	local w = server.world
+	withHomesOpen(function()
+		local function try(data: any, request: any): (boolean, string?, any)
+			HomeSave.settle(data, w)
+			local before = frozen(data)
+			local ok, why, bought = HomeSave.buy(data, w, { level = data.TestLevel }, request, 5000)
+			if not ok then
+				eq(frozen(data), before, `{why}: nothing changed`)
+			end
+			return ok, why, bought
+		end
+		local data = homeSave(16, 20000)
+		local ok, why, bought = try(data, { home = A2, price = 20000 })
+		eq(ok, true, why)
+		eq(data.Cash, 0, "to the last dollar")
+		eq(`{bought.paid} {bought.value} {bought.from}`, `20000 0 {STUDIO}`, "what was paid, and where the furniture is")
+		local owned = data.Homes.Owned[A2]
+		eq(`{owned.price} {owned.boughtAt} {owned.level} {owned.currency}`, "20000 5000 16 Cash", "kept for a later rule")
+		eq(data.Homes.Current, STUDIO, "they still live in the studio until they say so")
+		eq(select(2, try(data, { home = A2, price = 20000 })), "Owned", "a second tap")
+		local refused = {
+			{ "NotForSale", 16, 99999, { home = "LindenApartmentsA1", price = 20000 } },
+			{ "NotForSale", 20, 99999, { home = "LindenCourt01", price = 45000 } }, -- (its rooms aren't written)
+			{ "NotForSale", 16, 99999, { home = STUDIO, price = 0 } },
+			{ "NotForSale", 16, 99999, { price = 20000 } },
+			{ "Level", 15, 99999, { home = A2, price = 20000 } },
+			{ "Changed", 16, 99999, { home = A2, price = 19999 } },
+			{ "Changed", 16, 99999, { home = A2 } },
+			{ "Changed", 16, 99999, { home = A2, price = 0 / 0 } },
+			{ "Funds", 16, 19999, { home = A2, price = 20000 } },
+			{ "Funds", 16, 0 / 0, { home = A2, price = 20000 } },
+			{ "NotYours", 16, 99999, { home = A2, price = 20000, trade = STUDIO, value = 0 } },
+			{ "NotYours", 16, 99999, { home = A2, price = 20000, trade = A3, value = 20000 } },
+			{ "NotYours", 16, 99999, { home = A2, price = 20000, trade = A2, value = 20000 } },
+		} :: { any }
+		for i, r in refused do
+			local save = homeSave(r[2], r[3])
+			if r[3] ~= r[3] then
+				HomeSave.settle(save, w)
+				eq(select(2, HomeSave.buy(save, w, { level = 16 }, r[4], 1)), r[1], `refusal {i}`)
+				eq(next(save.Homes.Owned), nil, "nothing owned")
+			else
+				eq(select(2, try(save, r[4])), r[1], `refusal {i}`)
+			end
+		end
+	end)
+	withHomesClosed(function()
+		eq(select(2, HomeSave.buy(homeSave(16, 99999), w, { level = 16 }, { home = A2, price = 20000 }, 1)), "NotForSale", "switched off")
+	end)
+end)
+
+test("home buying: a trade-in counts at its value, never hands out cash, and takes only the home", function()
+	local w = homeServer().world
+	withHomesOpen(function()
+		local realSale, realValue = w.sale, HomeSave.tradeInValue
+		-- a dearer home, as the townhomes will be once their rooms are written
+		w.sale = function(id: any)
+			local sale: any = realSale(id)
+			if id == A3 and sale then
+				sale = table.clone(sale)
+				sale.price, sale.level = 45000, 18
+			end
+			return sale
+		end
+		local ok, err = pcall(function()
+			local function owner(level: number, cash: number): any
+				local data = homeSave(level, cash, { "UrbanLivingSofa" })
+				HomeSave.settle(data, w)
+				data.Homes.Owned[A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+				eq((HomeSave.live(data, w, A2)), true, "they live there")
+				eq((HomeSave.place(data, w, A2, "Living.Sofa", "UrbanLivingSofa")), true, "with a sofa")
+				data.Homes.Interiors[A2] = { Look = "UrbanLiving", Changes = {} }
+				data.Homes.Visit[A2] = { met = true, rooms = {} }
+				return data
+			end
+			local me = { level = 18 }
+			local data = owner(18, 25000)
+			eq(select(2, HomeSave.buy(data, w, me, { home = A3, price = 45000 }, 1)), "Funds", "not without trading in")
+			local done, why, bought = HomeSave.buy(data, w, me, { home = A3, price = 45000, trade = A2, value = 20000 }, 9)
+			eq(done, true, why)
+			eq(`{data.Cash} {(bought :: any).paid} {(bought :: any).value}`, "0 25000 20000", "the difference is paid")
+			eq((bought :: any).from, nil, "the furniture has no home to come from: it's in storage")
+			eq(data.Homes.Owned[A2], nil, "the old home is gone")
+			eq(data.Homes.Layouts[A2] == nil and data.Homes.Interiors[A2] == nil and data.Homes.Visit[A2] == nil, true, "and all that was in it")
+			eq(data.Homes.Owned[A3].price, 45000, "the new one at its full price")
+			eq(data.Homes.Current, A3, "they live in the new one, never in a home that's gone")
+			eq(Inventory.owns(data, Items.get("UrbanLivingSofa") :: any), true, "the sofa is still theirs")
+			eq(select(3, HomeSave.bring(data, w, A3)), 1, "and moves in from storage")
+			-- the amount shown has to be the amount given
+			local other = owner(18, 99999)
+			eq(select(2, HomeSave.buy(other, w, me, { home = A3, price = 45000, trade = A2, value = 20001 }, 1)), "Changed", "an old number")
+			eq(select(2, HomeSave.buy(other, w, me, { home = A3, price = 45000, trade = A2 }, 1)), "Changed", "no number")
+			-- only toward a dearer home, by its VALUE, whatever it once cost
+			eq(select(2, HomeSave.buy(other, w, me, { home = A4, price = 20000, trade = A2, value = 20000 }, 1)), "WorthMore", "the same worth")
+			HomeSave.tradeInValue = function(owned: any): number
+				return if owned.price > 0 then 24000 else 0
+			end
+			eq(select(2, HomeSave.buy(other, w, me, { home = A4, price = 20000, trade = A2, value = 24000 }, 1)), "WorthMore", "worth more than the price")
+			local cash = other.Cash
+			eq((HomeSave.buy(other, w, me, { home = A3, price = 45000, trade = A2, value = 24000 }, 1)), true, "a later rule's amount")
+			eq(cash - other.Cash, 21000, "is what the purchase uses")
+			HomeSave.tradeInValue = realValue
+			-- a broken record is worth nothing, and can't be traded in
+			for _, price in { 0, -5, 0 / 0, math.huge, "20000", false } :: { any } do
+				eq(HomeSave.tradeInValue({ price = price }, me), 0, `a price of {price}`)
+			end
+			local broken = owner(18, 99999)
+			broken.Homes.Owned[A2].price = nil
+			eq(select(2, HomeSave.buy(broken, w, me, { home = A3, price = 45000, trade = A2, value = 0 }, 1)), "NotYours", "refused")
+			eq(type(broken.Homes.Owned[A2]), "table", "and still theirs")
+			eq(HomeSave.tradeInValue({ price = 20000, level = 16, boughtAt = 1 }, { level = 20 }), 20000, "today: the price paid, at any level")
+		end)
+		HomeSave.tradeInValue, w.sale = realValue, realSale
+		if not ok then
+			error(err, 0)
+		end
+	end)
+end)
+
+test("home buying: trading in stays off until Julie decides what a home gives back; keeping both works", function()
+	eq(Homes.TRADE_IN, false, "off")
+	local server = homeServer()
+	local me = server.me
+	withHomesOpen(function()
+		server.data = homeSave(16, 60000, { "UrbanLivingSofa" })
+		server.loaded(me)
+		eq(server.buying.act(me, "Buy", { home = A2, price = 20000 }).ok, true, "a first home")
+		local before = frozen(server.data)
+		local r = server.buying.act(me, "Buy", { home = A3, price = 20000, trade = A2, value = 20000 })
+		eq(`{r.reason}: {r.message}`, "NoTrade: Homes can't be traded in yet", "refused")
+		eq(frozen(server.data), before, "nothing changed")
+		local m = server.buying.market(me)
+		eq(#m.trade, 0, "no page offers it")
+		eq(server.home.snapshot(me).homes[A2].value, nil, "nor says what it's worth")
+		eq(server.home.snapshot(me).homes[A2].price, 20000, "what was paid is still there")
+		eq(`{#m.missing} {m.missing[1].kind} {m.missing[1].price}`, "1 Bed 250", "they have a sofa, and no bed")
+		eq(server.buying.act(me, "Buy", { home = A3, price = 20000 }).ok, true, "a second home, keeping both")
+		eq(server.data.Homes.Owned[A2] ~= nil and server.data.Homes.Owned[A3] ~= nil, true, "both theirs")
+	end, true)
+end)
+
+test("home buying: each copy of a piece stands in one place, across every home", function()
+	local w = homeServer().world
+	withHomesOpen(function()
+		local sofa, print1 = "UrbanLivingSofa", "UrbanLivingSkylinePrint"
+		local data = homeSave(16, 9000, { sofa, print1, "UrbanLivingTV" })
+		HomeSave.settle(data, w)
+		data.Homes.Owned[A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+		eq((HomeSave.place(data, w, nil, "Sofa", sofa)), true, "in the studio, where they live")
+		eq((HomeSave.place(data, w, nil, "TV", "UrbanLivingTV")), true, "the TV too")
+		eq((HomeSave.place(data, w, nil, "FrontWall", print1)), true, "and a print")
+		-- one sofa: putting it in the condo takes it from the studio, and says so
+		local ok, why, from = HomeSave.place(data, w, A2, "Living.Sofa", sofa)
+		eq(ok, true, why)
+		eq(from, STUDIO, "taken from the studio")
+		eq(data.Homes.Layouts[STUDIO].Spots.Sofa, nil, "it's gone there")
+		eq(select(3, HomeSave.place(data, w, A2, "Living.Sofa", sofa)), nil, "already there: nothing moves")
+		eq(select(2, HomeSave.place(data, w, A2, "Bedroom1.Bed", sofa)), "WrongPlace", "a sofa isn't a bed")
+		eq(select(2, HomeSave.place(data, w, A2, "Sofa", sofa)), "NoPlace", "the studio's places aren't here")
+		eq(select(2, HomeSave.place(data, w, A3, "Living.Sofa", sofa)), "NotYours", "not their home")
+		eq(select(2, HomeSave.place(data, w, A2, "Living.TV", "ModernComfortTV")), "NotOwned", "not their TV")
+		-- a second one: bought with the number the page showed
+		local item = Items.get(sofa) :: any
+		eq(select(2, Inventory.buy(data, item, true, 1, lookupItem)), "Owned", "without a number, one of each, as today")
+		eq(select(2, Inventory.buy(data, item, true, 1, lookupItem, 0)), "Changed", "an old page")
+		local cash = data.Cash
+		eq((Inventory.buy(data, item, true, 2, lookupItem, 1)), true, "a second sofa")
+		eq(cash - data.Cash, item.price, "at its price")
+		eq(select(2, Inventory.buy(data, item, true, 2, lookupItem, 1)), "Changed", "a second tap buys no third")
+		eq(`{data.Inventory.Items[sofa].count} {data.Inventory.Items[sofa].boughtAt}`, "2 1", "two of them")
+		eq(HomeSave.autoPlace(data, w, item), true, "in the studio, where they live")
+		eq(HomeLayout.count(data.Homes.Layouts[STUDIO], sofa) + HomeLayout.count(data.Homes.Layouts[A2], sofa), 2, "one in each")
+		eq(HomeSave.autoPlace(data, w, item, A2, "Living.Sofa"), true, "bought for the condo: it's put there")
+		eq(select(2, Inventory.canBuy(data, Items.get("ProGardeningKit") :: any, false, 0)), "Requirements", "tools don't change")
+		-- too many in a save: the home they live in keeps its own
+		data.Inventory.Items[sofa].count = nil
+		data.Homes.Current = A2
+		HomeSave.settle(data, w)
+		eq(`{data.Homes.Layouts[A2].Spots["Living.Sofa"]} {data.Homes.Layouts[STUDIO].Spots.Sofa}`, `{sofa} nil`, "one again")
+		for _, bad in { 0, -1, 0 / 0, math.huge, "3" } :: { any } do
+			data.Inventory.Items[sofa].count = bad
+			eq(Inventory.copies(data, sofa), 1, `a count of {bad} is one`)
+		end
+		eq(Inventory.copies(data, "ModernComfortSofa"), 0, "none")
+	end)
+end)
+
+test("home buying: bringing the furniture moves what fits, and the page's number is right", function()
+	local w = homeServer().world
+	withHomesOpen(function()
+		local everything = {}
+		for _, item in Lifestyle.ITEMS do
+			if item.category == "Furniture" and Items.get(item.id) then
+				table.insert(everything, item.id)
+			end
+		end
+		eq(#everything > 20, true, "enough to choose from")
+		local seed = 7
+		local function pick(n: number): number
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			return seed // 65536 % n + 1
+		end
+		for round = 1, 200 do
+			local items = {}
+			for _ = 1, pick(14) do
+				local id = everything[pick(#everything)]
+				if not table.find(items, id) then
+					table.insert(items, id)
+				end
+			end
+			local data = homeSave(16, 0, items)
+			HomeSave.settle(data, w)
+			for _, id in items do
+				if pick(4) > 1 then
+					HomeSave.autoPlace(data, w, Items.get(id))
+				end
+			end
+			local fits, pieces = HomeSave.fits(data, w, A2)
+			eq(pieces, #items, "every piece they own is counted once")
+			data.Homes.Owned[A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+			-- (whichever of the two buttons is tapped first)
+			local live = pick(2) == 1
+			if live then
+				HomeSave.live(data, w, A2)
+			end
+			local ok, _, moved, of = HomeSave.bring(data, w, A2, STUDIO)
+			eq(ok, true, "brought")
+			eq(`{moved} of {of}`, `{fits} of {pieces}`, `round {round}: as many as the page said`)
+			local standing = 0
+			for _, id in items do
+				local n = HomeLayout.count(data.Homes.Layouts[A2], id) + HomeLayout.count(data.Homes.Layouts[STUDIO], id)
+				eq(n <= 1, true, "never twice")
+				standing += HomeLayout.count(data.Homes.Layouts[A2], id)
+			end
+			eq(standing, moved, "they stand there")
+			local again = frozen(data)
+			HomeSave.settle(data, w)
+			eq(frozen(data), again, "and the save was already right")
+			eq(select(3, HomeSave.bring(data, w, A2, STUDIO)), 0, "a second tap moves nothing")
+		end
+		local data = homeSave(16, 0)
+		eq(select(2, HomeSave.bring(data, w, A2, STUDIO)), "NotYours", "not into a home they don't own")
+		data.Homes.Owned[A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+		eq(select(2, HomeSave.bring(data, w, A2, A3)), "NotYours", "nor from one")
+	end)
+end)
+
+test("home buying: paint, floors and looks cost what the page shows, with no welcome gift", function()
+	local w = homeServer().world
+	withHomesOpen(function()
+		local data = homeSave(16, 1000)
+		HomeSave.settle(data, w)
+		data.Homes.Owned[A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+		local plan = Homes.plan(A2)
+		local costs = {}
+		for _, look in { "ModernComfort", "UrbanLiving", "NaturalRetreat" } do
+			table.insert(costs, tostring((InteriorRecord.lookCost(plan, HomeSave.recordOf(data, A2), look))))
+		end
+		eq(table.concat(costs, " "), "200 450 450", "from plain, as the page in the plan says")
+		eq(select(2, HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = 0 })), "Changed", "no gift: it isn't free")
+		eq(select(2, HomeSave.look(data, w, { home = A2, look = "Plain", price = 0 })), "Same", "plain is what it has")
+		eq(select(2, HomeSave.look(data, w, { home = A2, look = "Nonsense", price = 0 })), "Unknown", "no such look")
+		eq(select(2, HomeSave.look(data, w, { home = A3, look = "UrbanLiving", price = 450 })), "NotYours", "not theirs")
+		eq(select(2, HomeSave.look(data, w, { home = STUDIO, look = "UrbanLiving", price = 450 })), "NotYours", "the studio has no looks")
+		eq(select(3, HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = 450 })), 450, "a look")
+		eq(`{data.Cash} {data.Homes.Interiors[A2].Look}`, "550 UrbanLiving", "paid once")
+		eq(select(2, HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = 450 })), "Same", "a second tap")
+		-- one room
+		local record = HomeSave.recordOf(data, A2)
+		local paint: string? = nil
+		for _, p in Interiors.PAINTS do
+			if (InteriorRecord.check(plan, record, "Living", "Walls", p.id)) then
+				paint = p.id
+				break
+			end
+		end
+		local request = { home = A2, room = "Living", group = "Walls", finish = paint, price = 50 }
+		local function with(change: any): any
+			local out: any = table.clone(request)
+			for k, v in change do
+				out[k] = v
+			end
+			return out
+		end
+		eq(select(2, HomeSave.finish(data, w, with({ price = 0 }))), "Changed", "paint isn't free")
+		eq(select(2, HomeSave.finish(data, w, with({ room = "Hall" }))), "NotHere", "the hall goes with the living room")
+		eq(select(2, HomeSave.finish(data, w, with({ room = "Balcony" }))), "NotHere", "nobody paints a balcony")
+		eq(select(2, HomeSave.finish(data, w, with({ finish = "Gold" }))), "NotHere", "no such paint")
+		eq(select(2, HomeSave.finish(data, w, with({ group = "Ceiling" }))), "NotHere", "ceilings aren't sold")
+		eq(select(2, HomeSave.finish(data, w, with({ home = STUDIO }))), "NotYours", "not in the studio")
+		eq(select(3, HomeSave.finish(data, w, request)), 50, "one room's walls")
+		eq(select(2, HomeSave.finish(data, w, request)), "Same", "a second tap")
+		eq(data.Cash, 500, "paid once")
+		eq(data.Homes.Interiors[A2].Changes["Living.Walls"], paint, "saved")
+		data.Cash = 49
+		eq(select(2, HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = 50 })), "Funds", "not enough")
+		eq(data.Cash, 49, "nothing taken")
+		data.Cash = 50
+		eq((HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = 50 })), true, "the look again costs that one room")
+		eq(next(data.Homes.Interiors[A2].Changes), nil, "and takes the place of the changed rooms")
+		-- the visit keeps its place
+		eq((HomeSave.visit(data, w, A2, nil)), true, "met her")
+		eq((HomeSave.visit(data, w, A2, "Living")), true, "one room done")
+		eq(select(2, HomeSave.visit(data, w, A2, "Attic")), "NotHere", "no such room")
+		eq(select(2, HomeSave.visit(data, w, STUDIO, nil)), "NotYours", "not in the studio")
+		eq(data.Homes.Visit[A2].met and data.Homes.Visit[A2].rooms.Living, true, "saved")
+	end)
+end)
+
+test("home buying: Mr. Lockwood calls once a player can really buy, once for each kind", function()
+	local w = homeServer().world
+	withHomesOpen(function()
+		local real, realSale = w.forSale, w.sale
+		w.forSale = function() -- (as it'll be with every home's rooms written)
+			return Homes.LIST
+		end
+		w.sale = function(id: any)
+			for _, sale in Homes.LIST do
+				if sale.id == id then
+					return sale
+				end
+			end
+			return nil
+		end
+		local ok, err = pcall(function()
+			local DAY = 86400
+			local function due(data: any, level: number, now: number?): string?
+				return HomeSave.callDue(data, w, { level = level }, now or 0)
+			end
+			local data = homeSave(16, 19999)
+			HomeSave.settle(data, w)
+			eq(due(data, 16), nil, "a dollar short")
+			data.Cash = 20000
+			eq(due(data, 15), nil, "a level short")
+			eq(due(data, 16), "Condo", "he calls")
+			data.Cash = 500000
+			eq(due(data, 20), "Condo", "the first call is about a condo, however rich they are")
+			-- missed: once more, on another day, and never a third time
+			HomeSave.rang(data, "Condo", 10)
+			eq(due(data, 16, 20), nil, "not again the same day")
+			eq(HomeSave.callBack(data, w), "Condo", "they can call him")
+			eq(due(data, 16, DAY + 1), "Condo", "the next day")
+			HomeSave.rang(data, "Condo", DAY + 1)
+			eq(due(data, 16, DAY * 9), nil, "and that's it")
+			-- an answer ends it
+			local other = homeSave(16, 50000)
+			eq((HomeSave.answer(other, w, "Condo", "NotNow")), true, "not now")
+			eq(due(other, 16, DAY), nil, "he doesn't ask again")
+			eq(HomeSave.callBack(other, w), "Condo", "the phone keeps his number")
+			eq(due(other, 20, DAY), nil, "no call about a townhome before they own a condo")
+			for _, bad in { { "Castle", "Visit" }, { "Condo", "Maybe" }, { 7, "Visit" } } :: { any } do
+				eq((HomeSave.answer(other, w, bad[1], bad[2])), false, "no such call")
+			end
+			-- the next kind, with the trade-in counted
+			other.Homes.Owned[A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+			other.Cash = 24999
+			eq(due(other, 18, DAY), nil, "$45,000 less $20,000 is $25,000")
+			other.Cash = 25000
+			eq(due(other, 17, DAY), nil, "a level short")
+			eq(due(other, 18, DAY), "Townhome", "the next step")
+			other.Homes.Owned.WillowCrescent4 = { boughtAt = 1, price = 80000, currency = "Cash", level = 20 }
+			other.Cash = 999999
+			eq(due(other, 20, DAY), nil, "nothing left to call about")
+		end)
+		w.forSale, w.sale = real, realSale
+		if not ok then
+			error(err, 0)
+		end
+	end)
+	withHomesClosed(function()
+		eq(HomeSave.callDue(homeSave(20, 999999), w, { level = 20 }, 0), nil, "no calls while it's switched off")
+	end)
+end)
+
+test("home buying: the server's answers, the Wallet's lines and the medal", function()
+	local server = homeServer()
+	local buying, me = server.buying, server.me
+	local function deal(action: any, request: any): any
+		return server.handlers.HomeDeal.OnServerInvoke(me, action, request)
+	end
+	local function market(): any
+		return server.handlers.GetHomeMarket.OnServerInvoke(me)
+	end
+	-- off: closed, whatever is asked, and the save isn't touched
+	withHomesClosed(function()
+		server.data = homeSave(20, 999999, { "UrbanLivingSofa" })
+		server.loaded(me)
+		local before = frozen(server.data)
+		eq(market().open, false, "closed")
+		for _, action in { "Buy", "Bring", "Live", "Finish", "Look", "Visit", "Answer" } do
+			local r = deal(action, { home = A2, price = 20000, room = "Living", group = "Condo", answer = "NotNow" })
+			eq(`{r.ok} {r.reason}`, "false Closed", action)
+		end
+		eq(frozen(server.data), before, "nothing in the save changed")
+		eq(server.home.snapshot(me).homes, nil, "the Home app gets what it always got")
+	end)
+	withHomesOpen(function()
+		server.data = homeSave(16, 24300, { "UrbanLivingSofa", "UrbanLivingTV", "UrbanLivingSkylinePrint" })
+		server.loaded(me)
+		server.home.act(me, "Place", "Sofa", "UrbanLivingSofa")
+		local other = homeSave(16, 0)
+		other.Homes.Owned = { [A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 } }
+		server.others[{ name = "other" }] = other
+		local m = market()
+		eq(`{m.open} {m.level} {m.cash} {m.current} {#m.homes} {#m.trade}`, `true 16 24300 {STUDIO} 4 0`, "the page's numbers")
+		eq(`{m.homes[1].id} {m.homes[4].id}`, `{A3} {A2}`, "the quiet addresses first")
+		eq(`{m.homes[4].quiet} {m.homes[1].quiet}`, "false true", "somebody lives in A2")
+		eq(`{m.homes[4].name}, {m.homes[4].place}, {m.homes[4].floor}, {m.homes[4].price}`, "Condo A2, Linden Court Apartments, 2nd floor, 20000", "its card")
+		eq(`{m.homes[4].fits} of {m.homes[4].pieces}`, "2 of 3", "the sofa and the TV; no wall place is approved yet")
+		eq(`{m.later[1].group} {m.later[1].level} {m.later[2].group} {m.later[2].level}`, "Townhome 18 House 20", "later")
+		eq(m.lockwood.canCall, false, "he hasn't called")
+		eq(`{m.missing[1].kind} {m.missing[1].price} {#m.missing}`, "Bed 250 1", "no bed yet, and what one costs")
+		-- broken requests
+		for _, bad in { false, 7, { home = 7 }, { home = A2, price = "20000" }, { home = string.rep("x", 65) } } :: { any } do
+			eq(deal("Buy", bad).reason, "Unknown", "a broken request")
+		end
+		eq(deal("Buy", { home = A2 }).reason, "Changed", "no price")
+		eq(deal("Give", { home = A2 }).reason, "Unknown", "no such step")
+		eq(deal(7, { home = A2 }).reason, "Unknown", "nor this")
+		eq(server.data.Cash, 24300, "nothing paid")
+		-- too poor
+		server.data.Cash = 16300
+		local poor = deal("Buy", { home = A2, price = 20000 })
+		eq(`{poor.reason}: {poor.message}`, "Funds: Need $3,700 more", "the line the page shows")
+		server.data.Cash = 24300
+		-- bought
+		server.metrics = {}
+		local r = deal("Buy", { home = A2, price = 20000 })
+		eq(r.ok, true, r.message)
+		eq(`{r.paid} {r.value} {r.from} {r.fits} {r.pieces} {r.medal}`, `20000 0 {STUDIO} 2 3 true`, "for Welcome home and Moving in")
+		eq(server.data.Cash, 4300, "paid")
+		eq(server.data.Stats.LifetimeEarnings, 123, "earnings untouched")
+		local line = server.data.Bank.Transactions[1]
+		eq(`{line.amount} {line.reason} {line.category} {line.itemId}`, `-20000 Home: Condo A2 Home {A2}`, "the Wallet's line")
+		eq(table.concat(server.metrics, ","), `20000 {A2} Home`, "counted")
+		eq(server.sent.homes[A2].value, 20000, "the phone hears what it would give back")
+		eq(deal("Buy", { home = A2, price = 20000 }).reason, "Owned", "a second tap")
+		eq(server.data.Cash, 4300, "pays nothing")
+		-- moving in
+		eq(deal("Live", { home = A2 }).ok, true, "live here")
+		eq(`{server.sent.current} {server.sent.homes[STUDIO].spots.Sofa}`, `{A2} UrbanLivingSofa`, "the sofa is still in the studio")
+		local b = deal("Bring", { home = A2, from = STUDIO })
+		eq(`{b.ok} {b.moved} {b.pieces}`, "true 2 3", "brought")
+		eq(server.sent.spots["Living.Sofa"], "UrbanLivingSofa", "it's in the new living room")
+		eq(deal("Live", { home = A4 }).reason, "NotYours", "not theirs")
+		-- painting
+		local look = deal("Look", { home = A2, look = "UrbanLiving", price = 450 })
+		eq(`{look.ok} {look.paid} {server.data.Bank.Transactions[1].reason}`, "true 450 New look: Condo A2", "a look")
+		eq(server.sent.homes[A2].look, "UrbanLiving", "shown")
+		eq(deal("Visit", { home = A2, room = "Living" }).ok, true, "a room done")
+		eq(server.sent.homes[A2].met and server.sent.homes[A2].rooms.Living, true, "she's been met")
+		eq(deal("Answer", { group = "Condo", answer = "NotNow" }).ok, true, "his call")
+		eq(`{market().lockwood.canCall} {market().lockwood.group}`, "true Condo", "call him back")
+		-- a second home, and decorating the one they don't live in
+		server.data.Cash = 20000
+		local second = deal("Buy", { home = A3, price = 20000 })
+		eq(`{second.ok} {second.medal} {second.from}`, `true false {A2}`, "no second medal")
+		local moved = server.handlers.HomeAction.OnServerInvoke(me, "Place", "Living.TV", "UrbanLivingTV", A3)
+		eq(`{moved.ok} {moved.from}`, `true {A2}`, "the TV moves over")
+		eq(server.handlers.HomeAction.OnServerInvoke(me, "Place", "Living.TV", "UrbanLivingTV", A4).message, "That isn't your home", "not theirs")
+		eq(server.handlers.HomeAction.OnServerInvoke(me, "Clear", "Living.TV", nil, A3).ok, true, "put away")
+		eq(#market().trade, 2, "two they could trade in")
+		eq(buying.read({ home = A2, junk = "x" }).junk, nil, "nothing else gets through")
+	end)
+	-- switched off again: what they own stays saved, and the studio is shown
+	withHomesClosed(function()
+		local saved = frozen(server.data.Homes)
+		server.loaded(me)
+		eq(frozen(server.data.Homes), saved, "joining leaves it all alone")
+		eq(`{server.home.snapshot(me).current} {server.data.Homes.Current}`, `{STUDIO} {A2}`, "the studio is shown, the home is kept")
+		eq(server.home.act(me, "Restore").ok, true, "the studio can be changed")
+		eq(server.data.Homes.Layouts[A2].Spots["Living.Sofa"], "UrbanLivingSofa", "and the condo isn't touched")
+	end)
+end)
+
+test("home buying: his call reaches the phone in a job call's place, once, and a missed one is counted", function()
+	local server = homeServer()
+	local me = server.me
+	withHomesClosed(function()
+		server.data = homeSave(20, 999999)
+		server.loaded(me)
+		eq(server.visitor(me), nil, "switched off: nobody calls")
+	end)
+	withHomesOpen(function()
+		server.data = homeSave(16, 24300)
+		server.loaded(me)
+		server.data.Unlocks = { Pending = { From = 15, To = 16, Keys = {} } }
+		eq(server.visitor(me), nil, "the level-up card first")
+		server.data.Unlocks.Pending = nil
+		eq(server.visitor(me), Calls.RING_SECONDS + Calls.AFTER_JOB_MIN_SECONDS, "job calls wait for him")
+		eq(`{server.call.group} {server.call.from} {server.call.seconds}`, `Condo 20000 {Calls.RING_SECONDS}`, "what the phone shows")
+		eq(server.data.Homes.Calls.Condo.rings, 1, "counted from the start, in case the game is closed")
+		eq(server.visitor(me), nil, "not twice at once")
+		server.later[1]()
+		eq(server.call, nil, "it rang out")
+		eq(server.data.Homes.Calls.Condo.answer, "", "a missed call isn't a no")
+		eq(server.visitor(me), nil, "and not again today")
+		-- another day: answered, and the old timer doesn't end anything later
+		server.data.Homes.Calls.Condo.at -= 86400
+		eq(server.visitor(me) ~= nil, true, "the next day")
+		eq(server.buying.act(me, "Answer", { group = "Condo", answer = "Visit" }).ok, true, "visit him")
+		eq(server.call, nil, "the call is over")
+		server.later[2]()
+		eq(server.data.Homes.Calls.Condo.answer, "Visit", "kept")
+		server.data.Homes.Calls.Condo.at -= 86400 * 9
+		eq(server.visitor(me), nil, "answered: he doesn't ring again")
+	end)
+	-- the real CallService: asked only when a job call would ring, and that call waits
+	local Harness = require("../tools/call-sim/harness")
+	local L = Harness.loader(nil)
+	local function busyWorld(visit: (w: any) -> number?): (any, { number }, { number })
+		local asked, rings = {}, {}
+		local w: any = nil
+		w = Harness.newWorld(L, {
+			seed = 5,
+			level = 5,
+			stars = 3,
+			data = { Contacts = {}, Stats = { ByJob = {} }, Settings = { PreferredWork = "" }, Training = { Course = "", Jobs = {} }, Inventory = { Items = {} }, MessageState = { Intros = {}, Milestones = {} } },
+			joinedAgo = 1800,
+			onRing = function(world)
+				table.insert(rings, world.clock)
+			end,
+		})
+		w.CallService.setVisitor(function()
+			table.insert(asked, w.clock)
+			eq(w.CallService.isBusy(w.player) or w.job ~= nil, false, "never during a job or a ringing call")
+			return visit(w)
+		end)
+		return w, asked, rings
+	end
+	local w, asked, rings = busyWorld(function()
+		return nil
+	end)
+	w.advance(400)
+	eq(#rings > 3 and #asked == #rings - 1, true, `asked before each call but the first ({#asked} of {#rings})`)
+	local once = false
+	local w2, asked2, rings2 = busyWorld(function()
+		if once then
+			return nil
+		end
+		once = true
+		return 17
+	end)
+	w2.advance(400)
+	local after = math.huge
+	for _, at in rings2 do
+		if at > asked2[1] then
+			after = math.min(after, at - asked2[1])
+		end
+	end
+	eq(after >= 17 and after < 18, true, `the job call waits {after} s`)
+end)
+
+test("home buying: on the player's own screen, any of their homes can be asked for", function()
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local update: any = nil
+	local nothing = {
+		FindFirstChild = function()
+			return nil
+		end,
+	}
+	local modules: any = {
+		Players = { LocalPlayer = {} },
+		CollectionService = {
+			GetTagged = function()
+				return {}
+			end,
+		},
+		Workspace = nothing,
+		ReplicatedStorage = {
+			Shared = {
+				Config = { Homes = Homes, Items = Items, Lifestyle = Lifestyle },
+				Util = { HomeLayout = HomeLayout },
+				Net = {
+					event = function()
+						return {
+							OnClientEvent = {
+								Connect = function(_, fn)
+									update = fn
+								end,
+							},
+						}
+					end,
+				},
+			},
+		},
+	}
+	local function screen(): any
+		local home = luau.load(fs.readFile("src/client/Controllers/HomeController.luau"), {
+			debugName = "HomeController",
+			environment = {
+				game = {
+					GetService = function(_, name)
+						return modules[name]
+					end,
+				},
+				script = { Parent = { Pieces = {} } },
+				require = function(module)
+					return module
+				end,
+				Color3 = {
+					fromRGB = function()
+						return nil
+					end,
+				},
+				task = {
+					spawn = function() end, -- (what waits for the world to load)
+					delay = function() end,
+					wait = function() end,
+				},
+			},
+		})()
+		home.Start()
+		return home
+	end
+	-- one home, as today
+	withHomesClosed(function()
+		update = nil
+		local home = screen()
+		update({ current = STUDIO, spots = { Sofa = "UrbanLivingSofa" }, decor = { FrontWall = "UrbanLivingSkylinePrint" } })
+		eq(home.snapshot().homes, nil, "one home")
+		eq(home.placeFor("ModernComfortSofa"), "Sofa", "a sofa goes in the sofa's place")
+		eq(home.placeFor("UrbanLivingSkylinePrint"), "FrontWall", "a print stays where it is")
+		eq(home.isHome() == false and home.homePosition() == nil, true, "no floor here yet: no answer, and no error")
+	end)
+	withHomesOpen(function()
+		update = nil
+		local home = screen()
+		local condo = { spots = { ["Living.Sofa"] = "UrbanLivingSofa" }, decor = {}, look = "UrbanLiving", changes = { ["Living.Walls"] = "PaintSage" } }
+		update({ current = A2, spots = condo.spots, decor = {}, homes = { [STUDIO] = { spots = {}, decor = {} }, [A2] = condo } })
+		eq(home.placeFor("ModernComfortSofa"), "Living.Sofa", "in the home they live in")
+		eq(home.placeFor("ModernComfortSofa", STUDIO), "Sofa", "or in the one that's named")
+		eq(home.placeFor("ModernComfortSofa", A3), "Living.Sofa", "or in one they're looking at")
+		eq(home.interiorOf(A2).Look, "UrbanLiving", "the look that's saved")
+		home.tryInterior(A2, { Look = "NaturalRetreat", Changes = {} })
+		eq(home.interiorOf(A2).Look, "NaturalRetreat", "one being tried")
+		home.tryInterior(A2, nil)
+		eq(home.interiorOf(A2).Changes["Living.Walls"], "PaintSage", "and back to what's saved")
+		eq(home.interiorOf(A3).Look, "", "a home for sale is plain")
+	end)
+end)
+
+test("home buying: no order of steps makes money, doubles a piece or loses a home", function()
+	local server = homeServer()
+	local w, me = server.world, server.me
+	withHomesOpen(function()
+		local seed = 11
+		local function pick(n: number): number
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			return seed // 65536 % n + 1
+		end
+		local homes = { A2, A3, A4, "LindenApartmentsA5", STUDIO, "LindenCourt01", "Nowhere" }
+		local pieces = { "UrbanLivingSofa", "ModernComfortSofa", "UrbanLivingTV", "UrbanLivingSkylinePrint", "ModernComfortFloorLamp" }
+		local bought, steps = 0, 0
+		for _ = 1, 40 do
+			server.data = homeSave(16, 30000 + pick(60000), pieces)
+			server.loaded(me)
+			local function worth(): number
+				local n = server.data.Cash
+				for _, owned in server.data.Homes.Owned do
+					n += HomeSave.tradeInValue(owned, { level = 16 })
+				end
+				return n
+			end
+			for _ = 1, 60 do
+				steps += 1
+				local before, home, other = worth(), homes[pick(#homes)], homes[pick(#homes)]
+				local d = pick(7)
+				local r: any = nil
+				if d == 1 then
+					r = server.buying.act(me, "Buy", { home = home, price = 20000, trade = if pick(2) == 1 then other else nil, value = 20000 })
+					bought += if r.ok then 1 else 0
+				elseif d == 2 then
+					r = server.buying.act(me, "Live", { home = home })
+				elseif d == 3 then
+					r = server.buying.act(me, "Bring", { home = home, from = if pick(2) == 1 then other else nil })
+				elseif d == 4 then
+					r = server.buying.act(me, "Look", { home = home, look = "UrbanLiving", price = 450 })
+				elseif d == 5 then
+					r = server.home.act(me, "Restore", nil, nil, home)
+				else
+					local spots = (Homes.get(home) or Homes.get(STUDIO)).spots
+					r = server.home.act(me, "Place", spots[pick(#spots)].id, pieces[pick(#pieces)], home)
+				end
+				eq(type(r.ok), "boolean", "always an answer")
+				eq(worth() <= before, true, "never richer")
+				eq(server.data.Cash >= 0, true, "never in debt")
+				eq(HomeSave.owns(server.data, w, server.data.Homes.Current), true, "they live in a home of theirs")
+				for _, id in pieces do
+					local n = 0
+					for _, layout in server.data.Homes.Layouts do
+						n += HomeLayout.count(layout, id)
+					end
+					eq(n <= 1, true, `{id} stands once`)
+				end
+			end
+		end
+		eq(bought >= 50, true, `{bought} homes bought in {steps} steps`)
+	end)
+end)
+
+test("home buying: the medal and the save's new parts wait behind the same switch", function()
+	eq(Achievements.byId.FirstHome ~= nil, Levels.HOMES_FOR_SALE, "in the collection once homes are for sale")
+	eq(Achievements.FIRST_HOME.name, "First Home", "the name on the approved page")
+	eq(AchievementLogic.stats({ Homes = { Owned = { [A2] = {}, [A3] = {} } } }).HomesOwned, 2, "homes owned")
+	eq(AchievementLogic.stats({ Homes = { Current = STUDIO } }).HomesOwned, 0, "the studio isn't one")
+	eq(AchievementLogic.stats({}).HomesOwned, 0, "nor is nothing")
+	local fs = require("@lune/fs")
+	local pds = fs.readFile("src/server/Services/PlayerDataService.luau")
+	eq(pds:find("table.find(V5Start.HOME_PARTS, homePart)", 1, true) ~= nil, true, "the version 5 rehearsal expects them")
+	local order = fs.readFile("src/server/init.server.luau")
+	local at = order:find('"HomeBuyingService"', 1, true)
+	for _, first in { '"HomeService"', '"EconomyService"', '"AchievementService"', '"CallService"' } do
+		eq(at ~= nil and (order:find(first, 1, true) :: number) < at, true, `after {first}`)
+	end
+	-- home prices are cash: nothing here knows about Robux
+	for _, path in { "src/server/Data/HomeSave.luau", "src/server/Services/HomeBuyingService.luau", "src/shared/Config/Homes.luau" } do
+		eq(fs.readFile(path):find("Robux", 1, true), nil, `{path}: cash only`)
+	end
+end)
+
+test("home: a home this server doesn't know stays saved, and the player sees the studio (2026-12-27)", function()
+	local studio = Lifestyle.FIRST_HOME
+	local server = homeServer()
+	local HomeService, me = server.home, server.me
+	local data: any, sent = nil, nil
+	local function save(current: any)
+		data = {
+			Homes = {
+				Current = current,
+				Layouts = {
+					[studio] = { Spots = { Sofa = "UrbanLivingSofa" }, Decor = {} },
+					LindenCourtA2 = { Spots = { ["Living.TV"] = "UrbanLivingTV" }, Decor = {} },
+				},
+			},
+			Inventory = {
+				Items = { UrbanLivingSofa = {}, UrbanLivingTV = {}, ModernComfortSofa = {} },
+			},
+		}
+		server.data = data
+		server.loaded(me)
+		sent = server.sent
+	end
+	-- a home bought on a newer version: joining an older server, then decorating there
+	save("LindenCourtA2")
+	eq(data.Homes.Current, "LindenCourtA2", "joining leaves the saved home alone")
+	eq(sent.current, studio, "the screen is told the studio, which it can draw")
+	eq(sent.spots.Sofa, "UrbanLivingSofa", "with the studio's own furniture")
+	eq(HomeService.act(me, "Place", "Sofa", "ModernComfortSofa").ok, true, "the studio can be decorated")
+	eq(data.Homes.Layouts[studio].Spots.Sofa, "ModernComfortSofa", "in the studio's layout")
+	eq(HomeService.autoPlace(data, Lifestyle.get("UrbanLivingTV")), true, "a new piece goes in the studio")
+	eq(HomeService.act(me, "Restore").ok, true, "and put back")
+	eq(next(data.Homes.Layouts[studio].Spots), nil, "the studio's own furniture again")
+	eq(data.Homes.Current, "LindenCourtA2", "still the saved home after all of it")
+	eq(data.Homes.Layouts.LindenCourtA2.Spots["Living.TV"], "UrbanLivingTV", "its furniture untouched")
+	eq(HomeService.snapshot(me).current, studio, "asked for again: the studio")
+	-- today's saves behave as before
+	save(studio)
+	eq(`{data.Homes.Current}/{sent.current}`, `{studio}/{studio}`, "the studio is the studio")
+	for _, bad in { "", 7, false } do
+		save(bad)
+		eq(`{data.Homes.Current}/{sent.current}`, `{studio}/{studio}`, "a save with no home gets the studio")
+	end
+end)
+end
 
 test("messages: four kinds now, careers and business later, never job offers", function()
 	local on = {}
@@ -13602,7 +14641,11 @@ end)
 test("lifestyle: homes and messages are saved for new players", function()
 	local fs = require("@lune/fs")
 	local template = fs.readFile("src/server/Data/Template.luau")
-	eq(template:find('Homes = { Current = "Studio1A", Layouts = {} }', 1, true) ~= nil, true, "homes")
+	eq(
+		template:find('Homes = { Current = "Studio1A", Layouts = {}, Owned = {}, Interiors = {}, Visit = {}, Calls = {} }', 1, true) ~= nil,
+		true,
+		"homes, with nothing bought"
+	)
 	eq(template:find("Messages = { List = {}, NextId = 1 }", 1, true) ~= nil, true, "messages")
 	eq(Lifestyle.home(Lifestyle.FIRST_HOME) ~= nil, true, "the first home exists")
 end)
@@ -13689,7 +14732,7 @@ test("home: drawn on each player's own screen, out of everyone's way", function(
 	eq(service:find("Inventory.owns(data, item)", 1, true) ~= nil, true, "ownership checked on the server")
 	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
 	eq(
-		inventory:find("placed = HomeService.autoPlace(data, item)", 1, true) ~= nil,
+		inventory:find("placed = HomeService.autoPlace(data, item, homeId, placeId)", 1, true) ~= nil,
 		true,
 		"a new piece goes in its place"
 	)
@@ -16651,8 +17694,8 @@ test("icon packs: the save field — the template, older saves, test saves and t
 	local lines = V5Start.differences(v5Before, v5)
 	eq(
 		table.concat(lines, " | "),
-		`CurveCreditXP: nil -> 880 | DataVersion: 5 -> 6 | IconPacks: nil -> \{…\} | UnleveledXP: nil -> {4000 - Migrations.LEVEL_11_STARTS_AT}`,
-		"the four expected lines (the curve move's credit, 2026-12-20)"
+		`CurveCreditXP: nil -> 880 | DataVersion: 5 -> 6 | Homes.Calls: nil -> \{…\} | Homes.Interiors: nil -> \{…\} | Homes.Owned: nil -> \{…\} | Homes.Visit: nil -> \{…\} | IconPacks: nil -> \{…\} | UnleveledXP: nil -> {4000 - Migrations.LEVEL_11_STARTS_AT}`,
+		"the expected lines (the curve move's credit, 2026-12-20; the parts for buying a home, 2026-12-27)"
 	)
 	local pds = fs.readFile("src/server/Services/PlayerDataService.luau")
 	eq(pds:find('or line:match("^IconPacks:")', 1, true) ~= nil, true, "PlayerDataService counts it as expected")
