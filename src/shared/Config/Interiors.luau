@@ -7,8 +7,8 @@
 -- has the same tables; Lakewalk Realty's sample boards and the Home app read their colours from here,
 -- so what a player sees in the office is what they can buy.
 --
---   * A finish is one of Roblox's own materials in a colour of ours (decision 3): paint is Plaster,
---     floors are WoodPlanks, Carpet, CeramicTiles or Marble. Nothing here needs an upload.
+--   * A finish is one of Roblox's own materials in a colour of ours (decision 3): paint is SmoothPlastic
+--     (smooth; Julie's yes, 2026-12-27), floors are WoodPlanks, Carpet, CeramicTiles or Marble. Nothing here needs an upload.
 --   * Any paint goes in any room. A room's floors depend on what it's used for (FLOORS_FOR).
 --   * A look gives every room its walls and floor by what the room is used for (lookFinish). One
 --     look fits every plan, so there's no copy for each plan.
@@ -34,11 +34,10 @@ export type Finish = {
 	color: { number }, -- { r, g, b }
 }
 
--- Every paint's material. Plaster read as blotchy grey concrete in the first room pictures, so the
--- retake's pictures show the walls smooth (SmoothPlastic, drawn in the test play only; Executive
--- Development, 2026-12-27). It changes here only after Julie's yes, together with office A's paint
--- board (World's OfficePark), which tests/run checks against this list.
-local PAINT_MATERIAL = "Plaster"
+-- Every paint's material: smooth (SmoothPlastic), Julie's yes on 2026-12-27; Plaster read as blotchy grey
+-- concrete in the first room pictures. Office A's paint board (World's OfficePark) shows the same finish:
+-- tests/run checks they agree.
+local PAINT_MATERIAL = "SmoothPlastic"
 Interiors.PAINT_MATERIAL = PAINT_MATERIAL
 
 local function paint(id: string, name: string, r: number, g: number, b: number): Finish

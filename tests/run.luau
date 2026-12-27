@@ -29168,8 +29168,11 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 	local doc = fs.readFile("docs/world/OFFICE_PARK_FURNISHING.md")
 	local section = doc:match("\n## 10%. (.-)\n## ") or doc:match("\n## 10%. (.*)$")
 	local paints, floors = {}, {}
-	for name, r, g, b in section:match("%*%*Paint%*%* %(Plaster%), 12:(.-)%*%*Floors%*%*"):gmatch("([%a][%a ]-) (%d+), (%d+), (%d+)") do
-		paints[name] = { "Plaster", r .. ", " .. g .. ", " .. b }
+	-- the paints' material from the table's heading (smooth since 2026-12-27: "**Paint** (SmoothPlastic), 12:")
+	local paintMaterial, paintTable = section:match("%*%*Paint%*%* %((%a+)%), 12:(.-)%*%*Floors%*%*")
+	eq(paintMaterial, "SmoothPlastic", "section 10: the paints are smooth (Julie, 2026-12-27)")
+	for name, r, g, b in paintTable:gmatch("([%a][%a ]-) (%d+), (%d+), (%d+)") do
+		paints[name] = { paintMaterial, r .. ", " .. g .. ", " .. b }
 	end
 	for line in section:match("%*%*Floors%*%*, 9:(.-)%*%*Which floors"):gmatch("[^\n]+") do
 		local col = 0
@@ -29241,7 +29244,7 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 		local at = frame(m.Board, gui.Face)
 		local fm, fr, fg, fb = fabric[i + 1]:match("%((%a+) (%d+), (%d+), (%d+)%)")
 		local want = {
-			tl = "Plaster " .. paints[walls[i + 1]][2], tr = "Plaster " .. paints[bedroom[i + 1]][2],
+			tl = paintMaterial .. " " .. paints[walls[i + 1]][2], tr = paintMaterial .. " " .. paints[bedroom[i + 1]][2],
 			bl = floors[lfloor[i + 1]][1] .. " " .. floors[lfloor[i + 1]][2], br = fm .. " " .. fr .. ", " .. fg .. ", " .. fb,
 		}
 		local got = {}

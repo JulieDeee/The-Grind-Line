@@ -1289,6 +1289,9 @@ local BOARD_WHITE = { color = rgb(248, 247, 243), finish = { material = Enum.Mat
 -- The paints and floors on offer, the Home app's (section 10's tables), until Config/Interiors exists:
 -- { name, colour } and { name, material, colour }. The floors board shows them three to a row: the
 -- woods, the carpets and the marble, the tiles.
+-- (2026-12-27) The paints are smooth, as Config/Interiors' PAINT_MATERIAL (Julie's yes: smooth painted walls,
+-- not Plaster, which read as blotchy concrete); the 12 colours are the same.
+local PAINT_FINISH = { material = Enum.Material.SmoothPlastic }
 local PAINTS = {
 	{ "Warm White", rgb(242, 238, 230) }, { "Cream", rgb(236, 226, 204) }, { "Greige", rgb(205, 196, 182) }, { "Stone Gray", rgb(176, 176, 172) },
 	{ "Charcoal", rgb(72, 74, 78) }, { "Sage", rgb(163, 177, 148) }, { "Eucalyptus", rgb(122, 142, 124) }, { "Dusty Blue", rgb(138, 162, 182) },
@@ -1560,8 +1563,8 @@ local function lookBoard(parent, o, look, u, v, desktop)
 	for _, p in PAINTS do paint[p[1]] = p[2] end
 	for _, f in FLOOR_SAMPLES do floor[f[1]] = f end
 	local looks = {
-		{ { color = paint[look.walls[1]], finish = { material = Enum.Material.Plaster } }, -1, 0.4 },
-		{ { color = paint[look.walls[2]], finish = { material = Enum.Material.Plaster } }, 1, 0.4 },
+		{ { color = paint[look.walls[1]], finish = PAINT_FINISH }, -1, 0.4 },
+		{ { color = paint[look.walls[2]], finish = PAINT_FINISH }, 1, 0.4 },
 		{ { color = floor[look.floor][3], finish = { material = floor[look.floor][2] } }, -1, 0.77 },
 		{ { color = look.fabric[2], finish = { material = look.fabric[1] } }, 1, 0.77 },
 	}
@@ -1767,7 +1770,7 @@ local function lakewalkUpper(up, o)
 		lookBoard(cs, o, look, 42.05 + (i - 1) * 1.6, 9.93, desktop)
 	end
 	sampleBoard(cs, "PaintColors", o, 52.1, -1, 10.2, 15.2, y + 3.0, y + 7.2, "PAINT COLORS", PAINTS, 4, 0.9, 0.7, function(it)
-		return { color = it[2], finish = { material = Enum.Material.Plaster }, collide = false, shadow = false }
+		return { color = it[2], finish = PAINT_FINISH, collide = false, shadow = false }
 	end)
 	sampleBoard(cs, "Floors", o, 35.2, 1, 8.8, 13.5, y + 3.0, y + 7.4, "FLOORS", FLOOR_SAMPLES, 3, 1.2, 0.8, function(it)
 		return { color = it[3], finish = { material = it[2] }, collide = false, shadow = false }
