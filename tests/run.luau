@@ -20789,25 +20789,25 @@ local THIRTEEN = {
 -- `round`: none for the two deliveries, the bike lanes and the vehicles' round (their own tests).
 type Fourteen = { npc: string, family: string, older: { string }, round: { string }?, s: number, m: number }
 local FOURTEEN: { [string]: Fourteen } = {
-	CommercialMotorsCare = { npc = "Turner", family = "Inside", older = { "CommercialMotorsInside" }, round = { "CommercialMotorsWindows", "CommercialLotCleanup", "CommercialMotorsApronWash" }, s = 150, m = 1.1 },
-	CollisionCare = { npc = "Jensen", family = "Inside", older = { "CollisionInside" }, round = { "CollisionWindows", "CollisionLotCleanup", "CollisionApronWash" }, s = 135, m = 1.1 },
+	CommercialMotorsCare = { npc = "Turner", family = "Inside", older = { "CommercialMotorsInside" }, round = { "CommercialMotorsWindows", "CommercialLotCleanup", "CommercialMotorsApronWash" }, s = 135, m = 1.1 },
+	CollisionCare = { npc = "Jensen", family = "Inside", older = { "CollisionInside" }, round = { "CollisionWindows", "CollisionLotCleanup", "CollisionApronWash" }, s = 120, m = 1.1 },
 	AutoServiceCare = { npc = "Ellis", family = "Inside", older = { "AutoServiceInside" }, round = { "AutoServiceWindows", "AutoServiceLotCleanup", "AutoServiceApronWash" }, s = 135, m = 1.1 },
 	EconomyCare = { npc = "Young", family = "Inside", older = { "EconomyInside" }, round = { "EconomyWindows", "EconomyLotCleanup", "EconomyAisleWash" }, s = 135, m = 1.1 },
-	PremierCare = { npc = "Quinn", family = "Inside", older = { "PremierInside" }, round = { "PremierMapleLeaves", "PremierLotCleanup", "PremierPlazaWash" }, s = 135, m = 1.1 },
-	AcademyCare = { npc = "Ingram", family = "Inside", older = { "AcademyInside" }, round = { "AcademyUpstairs", "AcademyWindows", "AcademyLotCleanup", "AcademyWalkWash" }, s = 165, m = 1.1 },
-	StarLaundryYards = { npc = "Chen", family = "Outside", older = { "StarLaundryGrounds" }, round = { "StarApronWash", "StarTransferYardWash" }, s = 255, m = 1.1 },
+	PremierCare = { npc = "Quinn", family = "Inside", older = { "PremierInside" }, round = { "PremierMapleLeaves", "PremierLotCleanup", "PremierPlazaWash" }, s = 120, m = 1.1 },
+	AcademyCare = { npc = "Ingram", family = "Inside", older = { "AcademyInside" }, round = { "AcademyUpstairs", "AcademyWindows", "AcademyLotCleanup", "AcademyWalkWash" }, s = 150, m = 1.1 },
+	StarLaundryYards = { npc = "Chen", family = "Outside", older = { "StarLaundryGrounds" }, round = { "StarApronWash", "StarTransferYardWash" }, s = 225, m = 1.1 },
 	BrightwaterYards = { npc = "Vasquez", family = "Outside", older = { "BrightwaterGrounds" }, round = { "LinenApronWash", "BrightwaterVanLaneWash" }, s = 225, m = 1.1 },
-	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 255, m = 1.1 },
-	EventLawnWest = { npc = "Tran", family = "Lawn", older = { "EventLawnSouthwest" }, round = { "EventLawnPathWestLong" }, s = 105, m = 1.1 },
-	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 105, m = 1.1 },
-	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 135, m = 1.1 },
+	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 240, m = 1.1 },
+	EventLawnWest = { npc = "Tran", family = "Lawn", older = { "EventLawnSouthwest" }, round = { "EventLawnPathWestLong" }, s = 120, m = 1.1 },
+	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 120, m = 1.1 },
+	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 120, m = 1.1 },
 	LinenRoundFour = { npc = "Vasquez", family = "Delivery", older = { "LinenRound", "LinenDelivery" }, s = 105, m = 1.2 },
-	CollectionRouteFour = { npc = "Chen", family = "Delivery", older = { "CollectionRoute", "GarmentCollection" }, s = 105, m = 1.2 },
-	CommerceBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 120, m = 1.1 },
-	GatewayBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 120, m = 1.1 },
+	CollectionRouteFour = { npc = "Chen", family = "Delivery", older = { "CollectionRoute", "GarmentCollection" }, s = 120, m = 1.2 },
+	CommerceBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 90, m = 1.1 },
+	GatewayBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 105, m = 1.1 },
 	WillowYardFenceOne = { npc = "Chen", family = "Garden", older = { "WillowYardDriveOne" }, round = { "WillowBedsOne", "WillowDriveOne", "WillowFenceOne" }, s = 150, m = 1.1 },
-	WillowYardFenceTwo = { npc = "Vasquez", family = "Garden", older = { "WillowYardDriveTwo" }, round = { "WillowBedsTwo", "WillowDriveTwo", "WillowFenceTwo" }, s = 135, m = 1.1 },
-	FleetWashRoute = { npc = "Delgado", family = "Fleet", older = { "ContractDetail" }, s = 210, m = 1.1 },
+	WillowYardFenceTwo = { npc = "Vasquez", family = "Garden", older = { "WillowYardDriveTwo" }, round = { "WillowBedsTwo", "WillowDriveTwo", "WillowFenceTwo" }, s = 150, m = 1.1 },
+	FleetWashRoute = { npc = "Delgado", family = "Fleet", older = { "ContractDetail" }, s = 165, m = 1.1 },
 }
 -- A config module as the game loads it with Level 14's switch off, or on (Config/Levels).
 local function withLevel14(on: boolean, name: string, forklifts: boolean?): any
@@ -20885,11 +20885,12 @@ test("Level 14's 19 jobs: the plan's pay and XP by the framework, each in place 
 		eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{want.npc} says what {jobId} they need`)
 		eq(MessageTexts.FAMILY[jobId], want.family, `{jobId}: its thank-you`)
 		eq(MessageTexts.THANKS[want.family] ~= nil, true, `{want.family}: thank-yous`)
-		-- its time: the plan's estimate, until it's timed in Studio
+		-- its time, as timed in Studio
 		local s, real = job.estimatedSeconds, REAL[jobId]
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
 		if real then
 			eq(math.abs(real.work - s) <= 7.5, true, `{jobId}: {real.work} s in Studio, paid for {s}`)
+			eq(s, want.s, `{jobId}: the time it was priced for (2026-12-27)`)
 		else
 			eq(s, want.s, `{jobId}: the plan's time`)
 			eq(job.pending == true or Levels.LEVEL_14, true, `{jobId}: not timed yet`)

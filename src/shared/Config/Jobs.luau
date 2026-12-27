@@ -3570,11 +3570,11 @@ Jobs.CommercialMotorsCare = commercial("FloorSweeping", {
 	order = 150,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 315,
-	xp = 225,
-	skills = { Cleaning = 65, PropertyMaintenance = 60, CustomerService = 10 },
-	estimatedSeconds = 150,
-	minSeconds = 60,
+	pay = 280,
+	xp = 205,
+	skills = { Cleaning = 60, PropertyMaintenance = 55, CustomerService = 10 },
+	estimatedSeconds = 135,
+	minSeconds = 55,
 })
 Jobs.CollisionCare = commercial("FloorSweeping", {
 	id = "CollisionCare",
@@ -3584,11 +3584,11 @@ Jobs.CollisionCare = commercial("FloorSweeping", {
 	order = 151,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 280,
-	xp = 205,
-	skills = { Cleaning = 65, PropertyMaintenance = 50, CustomerService = 10 },
-	estimatedSeconds = 135,
-	minSeconds = 55,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 55, PropertyMaintenance = 45, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
 })
 Jobs.AutoServiceCare = commercial("FloorSweeping", {
 	id = "AutoServiceCare",
@@ -3626,11 +3626,11 @@ Jobs.PremierCare = commercial("FloorSweeping", {
 	order = 154,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 280,
-	xp = 205,
-	skills = { Cleaning = 65, PropertyMaintenance = 35, Landscaping = 15, CustomerService = 10 },
-	estimatedSeconds = 135,
-	minSeconds = 55,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 55, PropertyMaintenance = 30, Landscaping = 15, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
 })
 Jobs.AcademyCare = commercial("FloorSweeping", {
 	id = "AcademyCare",
@@ -3640,11 +3640,11 @@ Jobs.AcademyCare = commercial("FloorSweeping", {
 	order = 155,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 345,
-	xp = 245,
-	skills = { Cleaning = 105, PropertyMaintenance = 35, CustomerService = 10 },
-	estimatedSeconds = 165,
-	minSeconds = 65,
+	pay = 315,
+	xp = 225,
+	skills = { Cleaning = 95, PropertyMaintenance = 30, CustomerService = 10 },
+	estimatedSeconds = 150,
+	minSeconds = 60,
 })
 for id, want in
 	{
@@ -3699,11 +3699,11 @@ Jobs.StarLaundryYards = commercial("GroundsMowing", {
 	order = 156,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 530,
-	xp = 360,
-	skills = { Landscaping = 60, PropertyMaintenance = 110, Cleaning = 45, CustomerService = 10 },
-	estimatedSeconds = 255,
-	minSeconds = 100,
+	pay = 470,
+	xp = 320,
+	skills = { Landscaping = 55, PropertyMaintenance = 95, Cleaning = 40, CustomerService = 10 },
+	estimatedSeconds = 225,
+	minSeconds = 90,
 })
 Jobs.BrightwaterYards = commercial("LeafBlowing", {
 	id = "BrightwaterYards",
@@ -3727,11 +3727,11 @@ Jobs.LakesideYards = commercial("GroundsMowing", {
 	order = 158,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 530,
-	xp = 360,
-	skills = { Landscaping = 80, PropertyMaintenance = 95, Cleaning = 40, CustomerService = 10 },
-	estimatedSeconds = 255,
-	minSeconds = 100,
+	pay = 500,
+	xp = 340,
+	skills = { Landscaping = 75, PropertyMaintenance = 90, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 240,
+	minSeconds = 95,
 })
 for id, want in
 	{
@@ -3759,11 +3759,11 @@ Jobs.EventLawnWest = commercial("GroundsMowing", {
 	order = 159,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 220,
-	xp = 165,
-	skills = { Landscaping = 80, Cleaning = 10, CustomerService = 10 },
-	estimatedSeconds = 105,
-	minSeconds = 40,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 90, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 45,
 })
 Jobs.EventLawnEast = commercial("GroundsMowing", {
 	id = "EventLawnEast",
@@ -3773,11 +3773,11 @@ Jobs.EventLawnEast = commercial("GroundsMowing", {
 	order = 160,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 220,
-	xp = 165,
-	skills = { Landscaping = 80, Cleaning = 10, CustomerService = 10 },
-	estimatedSeconds = 105,
-	minSeconds = 40,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 90, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 45,
 })
 Jobs.SouthGreenLake = commercial("GroundsMowing", {
 	id = "SouthGreenLake",
@@ -3787,11 +3787,11 @@ Jobs.SouthGreenLake = commercial("GroundsMowing", {
 	order = 161,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 280,
-	xp = 205,
-	skills = { Landscaping = 80, Cleaning = 35, CustomerService = 10 },
-	estimatedSeconds = 135,
-	minSeconds = 55,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
 })
 for id, want in
 	{
@@ -3833,24 +3833,40 @@ Jobs.CollectionRouteFour = routeJob("CollectionRouteFour", {
 -- the road.
 for id, want in
 	{
-		CommerceBikeLanePainting = { 164, "Commerce Way" },
-		GatewayBikeLanePainting = { 165, "Gateway Drive" },
+		CommerceBikeLanePainting = {
+			order = 164,
+			street = "Commerce Way",
+			pay = 190,
+			xp = 150,
+			skill = 75,
+			seconds = 90,
+			min = 40,
+		},
+		GatewayBikeLanePainting = {
+			order = 165,
+			street = "Gateway Drive",
+			pay = 220,
+			xp = 165,
+			skill = 90,
+			seconds = 105,
+			min = 45,
+		},
 	} :: { [string]: { any } }
 do
 	Jobs[id] = commercial("FencePainting", {
 		id = id,
-		displayName = `Bike Lane Painting: {want[2]}`,
+		displayName = `Bike Lane Painting: {want.street}`,
 		work = "bike lane painting",
 		done = "the bike lane",
-		place = `{want[2]}, Westbridge`,
-		order = want[1],
+		place = `{want.street}, Westbridge`,
+		order = want.order,
 		unlockLevel = 14,
 		pending = LEVEL_14_WAITS,
-		pay = 250,
-		xp = 185,
-		skills = { PropertyMaintenance = 100, CustomerService = 10 },
-		estimatedSeconds = 120,
-		minSeconds = 45,
+		pay = want.pay,
+		xp = want.xp,
+		skills = { PropertyMaintenance = want.skill, CustomerService = 10 },
+		estimatedSeconds = want.seconds,
+		minSeconds = want.min,
 	})
 	local rolled = Jobs[id].steps[1]
 	rolled.surface = "Painted"
@@ -3890,11 +3906,11 @@ Jobs.WillowYardFenceTwo = commercial("GroundsMowing", {
 	order = 167,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 280,
-	xp = 205,
-	skills = { Landscaping = 40, PropertyMaintenance = 70, Cleaning = 5, CustomerService = 10 },
-	estimatedSeconds = 135,
-	minSeconds = 55,
+	pay = 315,
+	xp = 225,
+	skills = { Landscaping = 45, PropertyMaintenance = 75, Cleaning = 5, CustomerService = 10 },
+	estimatedSeconds = 150,
+	minSeconds = 60,
 })
 for id, want in
 	{
@@ -3921,11 +3937,11 @@ Jobs.FleetWashRoute = commercial("CarWash", {
 	order = 168,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 440,
-	xp = 300,
-	skills = { AutomotiveCare = 175, CustomerService = 15 },
-	estimatedSeconds = 210,
-	minSeconds = 85,
+	pay = 345,
+	xp = 245,
+	skills = { AutomotiveCare = 140, CustomerService = 15 },
+	estimatedSeconds = 165,
+	minSeconds = 70,
 })
 do
 	local wash = Jobs.FleetWashRoute.steps
