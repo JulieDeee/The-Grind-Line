@@ -219,8 +219,9 @@ At each home:
 
 **When**
 - **Built and timed:** Levels 10, 11 and 13. **Before they open:**
-  - the test player got stuck beside 12 Oak Ln's porch on two of the three Level 10 walks, and at the park's northwest corner on two. The trail
-    passes the first, so what's solid there is looked at in Studio, and at the park too;
+  - the test player caught on two house corners, 12 Oak Ln's porch column and the back of 14 Oak Ln (World's look in Studio, 2026-12-27). Nothing
+    hidden is in the way, and nothing there changes. On the park's west lawn it stopped twice for about 2½ seconds at the same place, where nothing
+    is built. That's checked in a Play: the grass floor's two pieces meet there;
   - the three walks timed again, along the trail;
   - pictures of the dogs sniffing, pulling and walking close together on the crescent;
   - Level 13's walk over the new crosswalk;
