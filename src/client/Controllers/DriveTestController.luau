@@ -76,6 +76,29 @@ local function send(action: string, arg: any?)
 	Net.event("DriveTest"):FireServer(action, arg)
 end
 
+-- A forklift test puts them in front of the truck, facing it, but the view keeps its old direction and can
+-- end up inside the truck: once they've been moved, it goes behind them.
+local function lookAhead()
+	local character = player.Character
+	if not character then
+		return
+	end
+	local last, begun = character:GetPivot().Position, os.clock()
+	while os.clock() - begun < 8 and player.Character == character do
+		RunService.PostSimulation:Wait()
+		local at = character:GetPivot()
+		if (at.Position - last).Magnitude > 3 then
+			local cam = workspace.CurrentCamera
+			if cam.CameraType == Enum.CameraType.Custom then
+				local head = at.Position + Vector3.new(0, 1.5, 0)
+				cam.CFrame = CFrame.lookAt(head - at.LookVector * 12 + Vector3.new(0, 4, 0), head)
+			end
+			return
+		end
+		last = at.Position
+	end
+end
+
 local function build()
 	built = true
 	local screen = Instance.new("ScreenGui")
@@ -198,6 +221,7 @@ local function fill(data: any)
 	for _, f in data.forklifts or {} do
 		add(button(list, f.name, function()
 			panel.Visible = false
+			task.spawn(lookAhead)
 			send("Forklift", f.id)
 		end))
 	end
