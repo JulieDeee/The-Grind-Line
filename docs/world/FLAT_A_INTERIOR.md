@@ -298,9 +298,16 @@ table. They're pictures only: nothing new is made or uploaded. Every piece fits 
 | Side table | 2.6 × 2.6 | 2.6 × 2.6 | 2.6 × 2.6 | 2.6 × 2.6 |
 
 - **One plain set stays without furniture,** because that's what a buyer gets.
-- **To check in the pictures:** the Modern Comfort bed's headboard is 6.5 high. A picture's middle sits at 7.5 over
-  the bed, so a wide frame's bottom edge (6.1) may dip behind it. A tall or square frame dips further. If it does,
-  Residential raises the place or the shop limits that place to wide frames.
+- **The picture over the bed goes up from 7.5 to 8.6 (Residential's yes, 2026-12-27).** At 7.5, every frame's bottom
+  edge sat below the Modern Comfort headboard (6.5). At 8.6 the square frame runs from 6.6 to 10.6, under the 11.0
+  ceiling, so all three shapes fit. The place stays "proposed".
+  - **Interior Design makes the change at the start of the retake turn, not before,** so the file on disk matches
+    Studio for the coming save.
+  - It's one number in Bedroom1's `w.decor("Picture1", "Wall", 9.9, 36, 7.5, "front"`, made in three places:
+    `src/shared/Config/HomePlans.luau`, Studio's `Shared.Config.HomePlans` and `ServerStorage.WestbridgeKit.HomePlans`.
+  - Each then reads 18488 / 259776531, sha1 3a04aa312385, checked on a scratch copy.
+  - **To check in the pictures:** whether a wide frame looks lost at 8.6 over a low headboard (Natural Retreat's is 5.2).
+    If it does, Residential chooses between a lower place and wide frames only.
 
 **3. No brick beside the window frames: fixed on disk.** The shell's brick is 0.5 thick and its frame stops 0.45 in
 from the outside, so a thin strip of brick showed between the frame and the paint.
