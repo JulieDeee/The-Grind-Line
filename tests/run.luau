@@ -7445,8 +7445,8 @@ local APPROVED_ITEMS = {
 	{ "CommercialCarWashKit", "Commercial Car Wash Kit", 800, 13 },
 	-- (Julie 2026-12-24: "road bike level 13 for $2,000 is approved") hidden until its pictures are
 	{ "RoadBike", "Road Bike", 2000, 13 },
-	-- (Julie, 2026-12-26, with Level 14's list) not in Shopping until its look is made and its picture approved
-	{ "PaintSprayer", "Paint Sprayer", 900, 14 },
+	-- (Julie, 2026-12-27, on its picture: "Paint sprayer for $1000")
+	{ "PaintSprayer", "Paint Sprayer", 1000, 14 },
 }
 -- Level 13's two kits are approved, and follow Level 13's one switch (Config/Levels): the slot's Pro,
 -- the price, the level.
@@ -7455,7 +7455,7 @@ local LEVEL_13_KITS = {
 	CommercialCarWashKit = { pro = "CarDetailingKit", price = 800, level = 13 },
 }
 
-test("the approved catalog: names, prices and levels, $10,300 in all", function()
+test("the approved catalog: names, prices and levels, $10,400 in all", function()
 	local total, paid = 0, 0
 	for _, row in APPROVED_ITEMS do
 		local item = Items.get(row[1])
@@ -7468,7 +7468,7 @@ test("the approved catalog: names, prices and levels, $10,300 in all", function(
 		eq(item.tier, if top then 3 else 2, `{row[1]}'s tier`)
 		total += item.price
 	end
-	eq(total, 10300, "catalog total")
+	eq(total, 10400, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
 		-- (and the bike's cargo accessories in Milestone 7A, tested below)
@@ -7515,7 +7515,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		looks[name] = { base = base, tier = tonumber(tier) :: number }
 		count += 1
 	end
-	eq(count, 39, "15 Standard looks, 17 Pro looks, the Commercial washer's two and its two kits' five")
+	eq(count, 40, "15 Standard looks, 17 Pro, the Commercial washer's two, its two kits' five and the sprayer")
 	local SUFFIX = { "Std", "Pro", "Com" }
 	-- (2026-12-24) a tier's own machine: what the job sets out by its name, a mesh of its own
 	local OWN = {
@@ -7526,6 +7526,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 		SpongeCom = "WashPad",
 		ClothCom = "DryingTowel",
 		NozzleCom = "WideNozzle",
+		PaintSprayerCom = "PaintSprayer", -- (Level 14) in place of the brush and the roller
 	}
 	local props = fs.readFile("src/shared/Config/Props.luau")
 	for name, look in looks do
@@ -7542,9 +7543,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
 			end
 		end
-		-- (one that's hidden until its look is made has none yet: Level 14's Paint Sprayer)
-		local waits = item.id == "PaintSprayer" and item.unlisted == true and item.available == false
-		if item.tier >= 2 and item.category == "Equipment" and item.slot ~= "Leash" and not waits then
+		if item.tier >= 2 and item.category == "Equipment" and item.slot ~= "Leash" then
 			eq(looks[item.model or ""] ~= nil, true, `{item.id} has a Pro look`)
 		end
 	end
@@ -7574,9 +7573,9 @@ test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 		eq(
 			item.available,
 			(item :: any).grant == nil
-				and item.id ~= "PaintSprayer" -- (hidden until its picture is approved)
+				and (item.id ~= "PaintSprayer" or Levels.LEVEL_14)
 				and ((LEVEL_13_KITS[item.id] == nil and item.id ~= "RoadBike") or Levels.LEVEL_13),
-			`{item.id} on sale (a given piece never is; Level 13's kits and the Road Bike with their level)`
+			`{item.id} on sale (a given piece never is; Level 13's and 14's with their level)`
 		)
 	end
 end)
@@ -7975,7 +7974,8 @@ test("the Shopping app's tabs and lists", function()
 	end
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
-	eq(#equipment, if Levels.LEVEL_13 then 14 else 12, "11 pro tools, the Commercial washer, and Level 13's kits with their level")
+	local want = 12 + (if Levels.LEVEL_13 then 2 else 0) + (if Levels.LEVEL_14 then 1 else 0)
+	eq(#equipment, want, "11 pro tools, the Commercial washer, Level 13's kits and Level 14's sprayer with their level")
 	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
 	eq(equipment[9].id, "ProPressureWasher", "then level 9")
 	eq(equipment[11].id, "ProPushBroom", "Level 11's two")
@@ -20832,7 +20832,7 @@ local FOURTEEN: { [string]: Fourteen } = {
 	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 120, m = 1.1 },
 	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 120, m = 1.1 },
 	LinenRoundFour = { npc = "Vasquez", family = "Delivery", older = { "LinenRound", "LinenDelivery" }, s = 105, m = 1.2 },
-	CollectionRouteFour = { npc = "Chen", family = "Delivery", older = { "CollectionRoute", "GarmentCollection" }, s = 120, m = 1.2 },
+	CollectionRouteFour = { npc = "Chen", family = "Delivery", older = { "CollectionRoute", "GarmentCollection" }, s = 105, m = 1.2 },
 	CommerceBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 90, m = 1.1 },
 	GatewayBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 105, m = 1.1 },
 	WillowYardFenceOne = { npc = "Chen", family = "Garden", older = { "WillowYardDriveOne" }, round = { "WillowBedsOne", "WillowDriveOne", "WillowFenceOne" }, s = 150, m = 1.1 },
@@ -21251,14 +21251,39 @@ test("Level 14's back fences, the vehicles' round and the cars next door", funct
 	eq(cars ~= nil and line ~= nil and cars < line, true, "the cars are held first, then the line counts them")
 end)
 
-test("the Paint Sprayer: $900 at Level 14, the best of the slot, and hidden until its picture is approved", function()
+test("the Paint Sprayer: $1,000 at Level 14, the best of the slot, on sale with the level's switch", function()
 	local sprayer, pro = Items.get("PaintSprayer") :: any, Items.get("ProPaintbrush") :: any
-	eq(sprayer.price == 900 and sprayer.requires.level == 14, true, "$900, Level 14")
+	eq(sprayer.price == 1000 and sprayer.requires.level == 14, true, "$1,000, Level 14")
 	eq(sprayer.slot == pro.slot and sprayer.tier > pro.tier, true, "the paintbrush's slot, a tier up")
-	eq(sprayer.available == false and sprayer.unlisted == true, true, "not in Shopping yet")
+	eq(sprayer.available == Levels.LEVEL_14 and sprayer.unlisted ~= Levels.LEVEL_14, true, "with Level 14")
+	local listed = 0
 	for _, item in Items.shopList("Equipment") do
-		eq(item.id ~= "PaintSprayer", true, "never listed")
+		listed += if item.id == "PaintSprayer" then 1 else 0
 	end
+	eq(listed, if Levels.LEVEL_14 then 1 else 0, "in Shopping once")
+	eq(sprayer.jobs, pro.jobs, "for every painting job")
+	-- held in place of whatever the job paints with: level at a fence, tipped down over the ground
+	local fs = require("@lune/fs")
+	local looks = fs.readFile("src/shared/Config/Hartwell.luau") -- (it needs Roblox's own types to load)
+	local seen = 0
+	for _, jobId in sprayer.jobs do
+		for _, step in Jobs[jobId].steps do
+			if step.kind == "Paint" then
+				seen += 1
+				eq(looks:find(`\n\t{step.tool} = "Paintbrush",\n`, 1, true) ~= nil, true, `{jobId}: {step.tool}'s look`)
+				eq((step.tool == "Brush") == (step.surface ~= "Painted"), true, `{jobId}: a brush is for a fence`)
+			end
+		end
+	end
+	eq(seen >= 10, true, "every painting step")
+	eq(sprayer.model, "PaintSprayerCom", "its own look")
+	local up, down = ToolMotion.TOOLS.Sprayer :: any, ToolMotion.TOOLS.GroundSprayer :: any
+	eq(up.turn + up.grip, 0, "level at a fence")
+	eq(down.turn + down.grip, -45, "tipped down over the ground")
+	eq(up.wall ~= nil and down.wall == nil, true, "drawn back from a fence the player stands against")
+	local es = fs.readFile("src/server/Services/EquipmentService.luau")
+	local _, made = es:gsub("if building < 3 or not paintSprayer%(", "")
+	eq(made, 2, "a brush's and a roller's place, and either is built if its mesh won't load")
 	for _, jobId in { "FencePainting", "WillowYardFenceOne", "CommerceBikeLanePainting", "SawyerParkingPainting" } do
 		eq(table.find(sprayer.jobs, jobId) ~= nil, true, `for {jobId}`)
 	end
@@ -27588,8 +27613,9 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 		eq(plain.config("Levels").MAX_LEVEL >= 14, mode ~= "None", `{mode}: Level 14 {if mode == "None" then "shut" else "open"}`)
 		eq(plain.config("Jobs").FleetWashRoute.pending, if mode == "None" then true else nil, `{mode}: its regular jobs`)
 		eq(plain.config("Jobs").ProducePutAway.pending, if on then nil else true, `{mode}: its forklift jobs`)
+		-- the Paint Sprayer goes on sale with the regular jobs, not with the forklift
 		local sprayer = plain.config("Items").get("PaintSprayer")
-		eq(sprayer.unlisted and not sprayer.available, true, `{mode}: the Paint Sprayer isn't in Shopping`)
+		eq(sprayer.available == (mode ~= "None") and sprayer.unlisted == (mode == "None"), true, `{mode}: the Paint Sprayer`)
 	end
 	-- the job bar counts pallets
 	local JobBar = require("../src/shared/Util/JobBar")
@@ -28106,6 +28132,344 @@ test("office park: Mr. Langford's office is office B's office 2, set up as secti
 	eq(run:find('slideAlong(his, o, "DeskComputer", c, 8.7, -0.6, LANGFORD.computer)', 1, true) ~= nil, true, "the computer slides")
 	local slide = src:match("\nlocal function slideAlong%(office, o, kind, c, v, from, to%)(.-)\nend\n")
 	eq(slide ~= nil and slide:find(":Destroy()", 1, true) == nil and slide:find("already in its place", 1, true) ~= nil, true, "nothing taken out; a rerun leaves it")
+end)
+
+-- (2026-12-27) Office A as Lakewalk Realty's home-buying office: Mr. Lockwood in office 2, Ms. Costa's
+-- interior design department in office 3, the directory in the lobby (docs/world/OFFICE_PARK_FURNISHING.md
+-- section 10; Julie: "Yes, all three", and "yes too all" to the home-buying plan's answers)
+test("office park: office A's Lakewalk touches are section 10's, on office A only, the two sitters' pieces slid (World, 2026-12-27)", function()
+	local src = require("@lune/fs").readFile("tools/westbridge-build/OfficePark.luau")
+	eq(src:find("\nlocal LAKEWALK = { A = true }\n", 1, true) ~= nil, true, "office A only")
+	eq(src:find("\nlocal TOUCHES = { B = true }\n", 1, true) ~= nil, true, "office B keeps Fernway's")
+	eq(src:find('\nlocal LAKEWALK_OFFICES = { [2] = "Lockwood", [3] = "Costa" }\n', 1, true) ~= nil, true, "offices 2 and 3")
+	eq(src:find("\nlocal DESK_C = { 9.05, 26.35, 43.65, 60.95 }", 1, true) ~= nil, true, "the desks' middles")
+	local furniture = src:match("\nlocal function upperFurniture%(m, o%)(.-)\nend\n")
+	eq(furniture:find("for i, c in { 9.05, 26.35, 43.65, 60.95 } do", 1, true) ~= nil, true, "the same middles as upperFurniture's")
+	-- the two sitters take Mr. Langford's two slides when the office is built, and OP.lakewalk() slides them in a built one
+	eq(furniture:find("local his = TOUCHES[o.name] and i == LANGFORD.office or LAKEWALK[o.name] and LAKEWALK_OFFICES[i] ~= nil\n", 1, true) ~= nil, true, "the sitters' offices")
+	eq(furniture:find('hangArt(pics, o, "upperCorridor")\n\tif TOUCHES[o.name] then upperTouches(up, o) end\n\tif LAKEWALK[o.name] then lakewalkUpper(up, o) end', 1, true) ~= nil, true, "upper, after the approved pieces")
+	eq(src:find("if TOUCHES[o.name] then groundTouches(g, o) end\n\tif LAKEWALK[o.name] then lakewalkGround(g, o) end", 1, true) ~= nil, true, "ground, after the approved pieces")
+	local run = src:match("\nfunction OP%.lakewalk%(%)(.-)\nend\n")
+	eq(run ~= nil, true, "OP.lakewalk")
+	eq(run:find('slideAlong(of, o, "CateringConferenceChair", c, 6.2, 0, LANGFORD.chair)', 1, true) ~= nil, true, "the chairs slide")
+	eq(run:find('slideAlong(of, o, "DeskComputer", c, 8.7, -0.6, LANGFORD.computer)', 1, true) ~= nil, true, "the computers slide")
+	-- section 10's places: Mr. Lockwood's computer at 24.85 and chair at 26.75; Ms. Costa's at 42.15 and 44.05
+	eq(math.abs(26.35 - 1.5 - 24.85) < 1e-9 and math.abs(26.35 + 0.4 - 26.75) < 1e-9 and math.abs(43.65 - 1.5 - 42.15) < 1e-9 and math.abs(43.65 + 0.4 - 44.05) < 1e-9, true, "section 10's places")
+	-- the only thing a rerun takes out is its own earlier Lakewalk model
+	local destroys = 0
+	for _ in run:gmatch(":Destroy%(%)") do destroys += 1 end
+	eq(destroys == 1 and run:find('local old = holder:FindFirstChild("Lakewalk")', 1, true) ~= nil and run:find("if old then old:Destroy() end", 1, true) ~= nil, true, "only its own earlier run's")
+	for _, fn in { "lakewalkGround%(g, o%)", "lakewalkUpper%(up, o%)" } do
+		local body = src:match("\nlocal function " .. fn .. "(.-)\nend\n")
+		eq(body ~= nil and body:find(":Destroy()", 1, true) == nil and body:find("Light", 1, true) == nil, true, fn .. ": nothing out, no lights")
+	end
+
+	-- Build them, outside Studio, on an empty office A: the builder's own code, with Lune's Roblox instances
+	local fs, luau, roblox = require("@lune/fs"), require("@lune/luau"), require("@lune/roblox")
+	local Vector3 = roblox.Vector3
+	local game = roblox.Instance.new("DataModel")
+	local cache = roblox.Instance.new("Folder")
+	cache.Name = "PropMeshCache"
+	cache.Parent = game:GetService("ServerStorage")
+	for _, id in { "117205779062839", "101411136241682" } do -- the wide and square frames
+		local m = roblox.Instance.new("MeshPart")
+		m.Name = "rbxassetid://" .. id .. "|Box"
+		m.Parent = cache
+	end
+	local STD = { math = math, string = string, table = table, os = os, coroutine = coroutine, bit32 = bit32, utf8 = utf8, buffer = buffer,
+		typeof = typeof, type = type, pairs = pairs, ipairs = ipairs, next = next, select = select, tostring = tostring, tonumber = tonumber,
+		pcall = pcall, xpcall = xpcall, error = error, assert = assert, setmetatable = setmetatable, getmetatable = getmetatable,
+		rawget = rawget, rawset = rawset, rawequal = rawequal, rawlen = rawlen, unpack = unpack, print = print, debug = debug }
+	local loaded = { SignDistance = { apply = function() end } } -- (its raycasts need the engine)
+	local env
+	local function load(name)
+		if loaded[name] then return loaded[name] end
+		local path
+		for _, d in { "tools/westbridge-build/", "src/kit/" } do
+			if fs.isFile(d .. name .. ".luau") then path = d .. name .. ".luau" break end
+		end
+		assert(path, "no module " .. name)
+		local parent = setmetatable({}, { __index = function(_, k)
+			if k == "FindFirstChild" then return function(_, n) return { __module = n } end end
+			return { __module = k }
+		end })
+		local fn = luau.load(fs.readFile(path), { debugName = name, environment = setmetatable({ script = { Parent = parent, Name = name } }, { __index = env }), injectGlobals = false })
+		loaded[name] = fn()
+		return loaded[name]
+	end
+	local services = { GeometryService = {} }
+	env = setmetatable({
+		game = setmetatable({}, { __index = function(_, k)
+			if k == "GetService" then return function(_, s) return services[s] or game:GetService(s) end end
+			local v = game[k]
+			return if type(v) == "function" then function(_, ...) return v(game, ...) end else v
+		end }),
+		workspace = game:GetService("Workspace"),
+		require = function(r) return load(r.__module) end,
+		warn = function(...) error("warned: " .. table.concat({ ... }, " ")) end,
+		task = { wait = function() end, defer = function(f, ...) f(...) end, spawn = function(f, ...) f(...) end },
+	}, { __index = function(_, k) return STD[k] or roblox[k] end })
+	local OP = load("OfficePark")
+	local fa = roblox.Instance.new("Model")
+	fa.Name = "FurnitureA"
+	local parent = game:GetService("Workspace")
+	for _, n in { "Westbridge", "Business", "OfficePark" } do
+		local m = roblox.Instance.new("Model")
+		m.Name = n
+		m.Parent = parent
+		parent = m
+	end
+	fa.Parent = parent
+	for _, n in { "Ground", "Upper" } do
+		local m = roblox.Instance.new("Model")
+		m.Name = n
+		m.Parent = fa
+	end
+	local first = OP.lakewalk()
+	eq(first[1], "A Ground.Lakewalk: 1 parts", "the directory")
+	eq(first[2], "A Upper.Lakewalk: 55 parts", "the two rooms with the floor plan: 56 in all, about 55 as section 10 counts")
+	eq(#first, 6, "and a line for each slide")
+	local again = OP.lakewalk()
+	eq(again[2], "A Upper.Lakewalk: 55 parts (replaced the earlier run's)", "a rerun replaces its own")
+	eq(#fa.Upper:GetChildren(), 1, "one Lakewalk model, not two")
+
+	-- in office A's own terms (x = x1 - u, z = -805 - v), and heights from the floor's top
+	local o = OP.OFFICES.A
+	local function box(p)
+		local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
+		for _, sx in { -1, 1 } do for _, sy in { -1, 1 } do for _, sz in { -1, 1 } do
+			local w = p.CFrame * Vector3.new(sx * p.Size.X / 2, sy * p.Size.Y / 2, sz * p.Size.Z / 2)
+			lo, hi = lo:Min(w), hi:Max(w)
+		end end end
+		return { u0 = o.x1 - hi.X, u1 = o.x1 - lo.X, v0 = -805 - hi.Z, v1 = -805 - lo.Z, y0 = lo.Y, y1 = hi.Y }
+	end
+	local function within(b, u0, u1, v0, v1, y0, y1)
+		local e = 1e-3
+		return b.u0 >= u0 - e and b.u1 <= u1 + e and b.v0 >= v0 - e and b.v1 <= v1 + e and b.y0 >= y0 - e and b.y1 <= y1 + e
+	end
+	local up, ground = fa.Upper.Lakewalk, fa.Ground.Lakewalk
+	local Y1, Y2 = 0.8, 13.2
+	for _, d in fa:GetDescendants() do
+		if d:IsA("BasePart") then
+			eq(d.CanCollide or d.CastShadow, false, d:GetFullName() .. ": nothing collides or casts a shadow")
+		elseif d:IsA("Light") then
+			error("a light: " .. d:GetFullName())
+		elseif d:IsA("TextLabel") then
+			eq(#d.Text <= 50, true, d.Text .. ": 50 characters or fewer")
+		end
+	end
+	-- on the desks' visitor halves, past the screens' feet (v 9.0) and so clear of the clocks (v 7.8 to 8.9)
+	for _, d in up.Lockwood:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "NamePlate" then
+			eq(within(box(d), 23.85, 28.85, 9.0, 10.4, Y2 + 3.0, Y2 + 3.8), true, d:GetFullName() .. ": on his desk, 0.8 high at most")
+		end
+	end
+	local photos = { LakewalkHomesPrint = { 23.95, 24.85 }, LakewalkNeighborhoodPrint = { 24.95, 25.75 } }
+	for kind, us in photos do
+		local p = up.Lockwood:FindFirstChild(kind)
+		eq(p ~= nil and p:IsA("MeshPart"), true, kind .. ": the frame already in the place")
+		local b = box(p)
+		eq(math.abs(b.u0 - us[1]) < 1e-3 and math.abs(b.u1 - us[2]) < 1e-3, true, kind .. ": section 10's place")
+		eq(b.u1 <= 26.15, true, kind .. ": beside the screen, short of his head")
+	end
+	local tray = box(up.Lockwood.KeyTray.Tray)
+	eq(within(tray, 27.75, 28.45, 9.65, 10.1, Y2 + 3.0, Y2 + 3.03), true, "the walnut tray, 0.7 x 0.45")
+	for _, d in up.Lockwood.KeyTray:GetChildren() do
+		eq(within(box(d), 27.75, 28.45, 9.65, 10.1, Y2 + 3.0, Y2 + 3.07), true, d.Name .. ": in the tray")
+	end
+	for _, d in up.Costa:GetChildren() do
+		if d.Name:sub(1, 4) == "Look" then
+			for _, p in d:GetChildren() do
+				eq(within(box(p), 41.15, 46.15, 9.35, 10.35, Y2 + 3.0, Y2 + 3.06), true, p:GetFullName() .. ": on her desk, 0.06 high")
+			end
+		end
+	end
+	eq(within(box(up.Lockwood.NamePlate), 28.75, 30.15, 24.4, 24.45, Y2 + 4.8, Y2 + 5.6), true, "his plate")
+	-- block A's floor plan open in front of him, lying flat between the photos (u 25.75) and the keys (u 27.75)
+	local sheet = up.Lockwood:FindFirstChild("FloorPlan")
+	eq(sheet ~= nil and within(box(sheet), 25.95, 27.55, 9.45, 10.35, Y2 + 3.0, Y2 + 3.01), true, "the floor plan, section 10's place")
+	-- drawn from Residential's list (HomePlans.PLANS.AP1), as section 10 has it: the outline, each room's floor,
+	-- each window, the kitchen run and the bath, the balcony with its edge; seven rooms' names and three lines
+	local ap1 = luau.load(fs.readFile("tools/westbridge-build/HomePlans.luau"), { debugName = "HomePlans" })().PLANS.AP1
+	local want = { Outline = 1, Floor = 0, Window = 0, Kitchen = 0, Bath = 0, Balcony = 0, BalconyEdge = 0 }
+	for _, room in ap1.rooms do
+		local rects = room.rects
+		for _, sf in room.surfaces do
+			if sf.group == "Floor" and sf.rects then rects = sf.rects end
+		end
+		if room.height == 0 then
+			want.Balcony += #rects
+			want.BalconyEdge += #rects
+		else
+			want.Floor += #rects
+		end
+		want.Window += #room.windows
+		for _, p in room.sets do
+			if p.kind == "Kitchen" or p.kind == "Bath" then want[p.kind] += 1 end
+		end
+	end
+	local planGui = sheet:FindFirstChildOfClass("SurfaceGui")
+	eq(planGui.Face.Name .. " " .. planGui.PixelsPerStud, "Front 400", "drawn on the sheet's top")
+	local got, names = {}, {}
+	for k in want do got[k] = 0 end
+	for _, c in planGui:GetChildren() do
+		if c:IsA("Frame") then
+			got[c.Name] = (got[c.Name] or 0) + 1
+			-- on whole pixels, so two floors that meet leave no seam, and inside the sheet's 640 x 360
+			local p, s = c.Position, c.Size
+			eq(p.X.Scale == 0 and p.Y.Scale == 0 and s.X.Scale == 0 and s.Y.Scale == 0, true, c.Name .. ": in pixels")
+			eq(p.X.Offset >= 0 and p.Y.Offset >= 0 and p.X.Offset + s.X.Offset <= 320 and p.Y.Offset + s.Y.Offset <= 360, true, c.Name .. ": on the sheet's left half")
+		elseif c:IsA("TextLabel") then
+			names[c.Text] = true
+		end
+	end
+	for k, n in want do eq(got[k], n, "the plan's " .. k) end
+	eq(want.Floor > 0 and want.Window > 0 and want.Kitchen == 1 and want.Bath == 1 and want.Balcony == 1, true, "AP1 has them all")
+	for _, n in { "LIVING", "KITCHEN", "DINING", "BEDROOM", "BATH", "HALL", "BALCONY", "LINDEN COURT APARTMENTS", "1-BEDROOM CONDO", "LAKEWALK REALTY" } do
+		eq(names[n], true, "the plan's " .. n)
+	end
+	-- the walls show between the floors: none of a room's floor covers the outline's outside wall (1.0 thick)
+	local outline = planGui.Outline
+	local wall = math.floor(1.0 * (0.80 / 42.68) * 400)
+	for _, c in planGui:GetChildren() do
+		if c.Name == "Floor" then
+			eq(c.Position.X.Offset >= outline.Position.X.Offset + wall and c.Position.Y.Offset >= outline.Position.Y.Offset + wall
+				and c.Position.X.Offset + c.Size.X.Offset <= outline.Position.X.Offset + outline.Size.X.Offset - wall
+				and c.Position.Y.Offset + c.Size.Y.Offset <= outline.Position.Y.Offset + outline.Size.Y.Offset - wall, true, "a floor inside the walls")
+		end
+	end
+	eq(within(box(up.Costa.NamePlate), 39.85, 41.45, 24.4, 24.45, Y2 + 4.8, Y2 + 5.6), true, "hers")
+	-- the wall boards flat on the partitions (0.12 deep with their samples), the floors short of the bookshelf (v 14.42)
+	for _, d in up.Costa.PaintColors:GetChildren() do eq(within(box(d), 51.98, 52.1, 10.2, 15.2, Y2 + 3.0, Y2 + 7.2), true, "paints: " .. d.Name) end
+	for _, d in up.Costa.Floors:GetChildren() do eq(within(box(d), 35.2, 35.32, 8.8, 13.5, Y2 + 3.0, Y2 + 7.4), true, "floors: " .. d.Name) end
+	eq(13.5 < 16.6 - 4.36 / 2, true, "the floors board short of the bookshelf")
+	-- the directory, in the lobby's wall, past the reception's spot (v 40) and short of the store door's (v 43)
+	eq(within(box(ground.Directory), 14.9, 15.0, 40.3, 42.7, Y1 + 4.2, Y1 + 5.8), true, "the directory")
+
+	-- What a player sees: the names on each board where the doc's tables have them, every swatch under its
+	-- own name, in its own colour and material. Seen from in front of a face, its right is (-n) x up.
+	local function rgb3(c) return string.format("%d, %d, %d", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5)) end
+	local function frame(part, face)
+		local cf = part.CFrame
+		local n = ({ Right = cf.RightVector, Left = -cf.RightVector, Top = cf.UpVector, Bottom = -cf.UpVector, Front = cf.LookVector, Back = -cf.LookVector })[face.Name]
+		local upv = cf.UpVector
+		local right = (-n):Cross(upv)
+		local function span(axis) return math.abs(axis:Dot(cf.RightVector)) * part.Size.X + math.abs(axis:Dot(cf.UpVector)) * part.Size.Y + math.abs(axis:Dot(cf.LookVector)) * part.Size.Z end
+		local W, H = span(right), span(upv)
+		return function(p) return 0.5 + (p - cf.Position):Dot(right) / W, 0.5 - (p - cf.Position):Dot(upv) / H end, H -- (Lune's parts have no Position: CFrame's)
+	end
+	local doc = fs.readFile("docs/world/OFFICE_PARK_FURNISHING.md")
+	local section = doc:match("\n## 10%. (.-)\n## ") or doc:match("\n## 10%. (.*)$")
+	local paints, floors = {}, {}
+	for name, r, g, b in section:match("%*%*Paint%*%* %(Plaster%), 12:(.-)%*%*Floors%*%*"):gmatch("([%a][%a ]-) (%d+), (%d+), (%d+)") do
+		paints[name] = { "Plaster", r .. ", " .. g .. ", " .. b }
+	end
+	for line in section:match("%*%*Floors%*%*, 9:(.-)%*%*Which floors"):gmatch("[^\n]+") do
+		local col = 0
+		for cell in line:gmatch("|([^|]*)") do
+			col += 1
+			local name, r, g, b = cell:match("^%s*([%a][%a ]-) (%d+), (%d+), (%d+)")
+			if name then
+				local mat = if col == 1 then "WoodPlanks" elseif col == 2 then "Carpet" else cell:match("%((%a+)")
+				floors[name] = { mat, r .. ", " .. g .. ", " .. b }
+			end
+		end
+	end
+	local function count(t) local n = 0 for _ in t do n += 1 end return n end
+	eq(count(paints), 12, "the doc's 12 paints")
+	eq(count(floors), 9, "the doc's 9 floors")
+	-- and against Config/Interiors, the Home app's own (Interior Design, 34ff016): its names in its order, as a
+	-- player reads the board (row by row, left to right), each in its material and colour
+	local Interiors = require("../src/shared/Config/Interiors")
+	local function finish(f) return f.material .. " " .. f.color[1] .. ", " .. f.color[2] .. ", " .. f.color[3] end
+	for _, b in { { up.Costa.PaintColors, paints, "PAINT COLORS", Interiors.PAINTS }, { up.Costa.Floors, floors, "FLOORS", Interiors.FLOORS } } do
+		local board = b[1].Board
+		local gui = board:FindFirstChildOfClass("SurfaceGui")
+		local at, H = frame(board, gui.Face)
+		local labels, seen = {}, 0
+		for _, l in gui:GetChildren() do
+			if l:IsA("TextLabel") and l.Text ~= b[3] then table.insert(labels, l) end
+		end
+		eq(#labels, count(b[2]), b[3] .. ": a name for each")
+		for _, s in b[1]:GetChildren() do
+			if s.Name == "Sample" then
+				local fx = at(s.CFrame.Position)
+				local _, bottom = at(s.CFrame.Position - Vector3.new(0, s.Size.Y / 2, 0))
+				local mine
+				for _, l in labels do
+					local dy = l.Position.Y.Scale - bottom
+					if math.abs(l.Position.X.Scale - fx) < 0.01 and dy > 0 and dy < 0.3 / H then mine = l end
+				end
+				eq(mine ~= nil, true, b[3] .. ": a swatch with its name beneath")
+				local want = b[2][mine.Text]
+				eq(want ~= nil, true, mine.Text .. ": in the doc's table")
+				eq(s.Material.Name .. " " .. rgb3(s.Color), want[1] .. " " .. want[2], mine.Text)
+				seen += 1
+				mine:SetAttribute("Shown", s.Material.Name .. " " .. rgb3(s.Color))
+			end
+		end
+		eq(seen, count(b[2]), b[3] .. ": every one shown")
+		table.sort(labels, function(p, q)
+			if math.abs(p.Position.Y.Scale - q.Position.Y.Scale) > 0.01 then return p.Position.Y.Scale < q.Position.Y.Scale end
+			return p.Position.X.Scale < q.Position.X.Scale
+		end)
+		eq(#labels, #b[4], b[3] .. ": as many as Config/Interiors has")
+		for i, l in labels do
+			eq(l.Text, b[4][i].name, b[3] .. " " .. i .. ": Config/Interiors' order")
+			eq(l:GetAttribute("Shown"), finish(b[4][i]), l.Text .. ": Config/Interiors' finish")
+		end
+	end
+	-- the three look boards: the doc's looks table, the walls on top (living room at the left), the floor and the fabric below
+	local function row(title)
+		local cells = {}
+		for cell in section:match("\n| " .. title .. " |([^\n]*)"):gmatch("([^|]+)") do table.insert(cells, (cell:gsub("^%s+", ""):gsub("%s+$", ""))) end
+		return cells -- keep it plain, then Modern Comfort, Urban Living, Natural Retreat
+	end
+	local walls, lfloor, bedroom, fabric = row("Living room walls"), row("Living room floor"), row("Bedroom walls"), row("On the desk board, the fabric")
+	for i, name in { "MODERN COMFORT", "URBAN LIVING", "NATURAL RETREAT" } do
+		local m = up.Costa:FindFirstChild("Look" .. name:gsub(" ", ""))
+		eq(m ~= nil, true, name)
+		local gui = m.Board:FindFirstChildOfClass("SurfaceGui")
+		eq(gui:FindFirstChildOfClass("TextLabel").Text, name, name .. ": its name")
+		local at = frame(m.Board, gui.Face)
+		local fm, fr, fg, fb = fabric[i + 1]:match("%((%a+) (%d+), (%d+), (%d+)%)")
+		local want = {
+			tl = "Plaster " .. paints[walls[i + 1]][2], tr = "Plaster " .. paints[bedroom[i + 1]][2],
+			bl = floors[lfloor[i + 1]][1] .. " " .. floors[lfloor[i + 1]][2], br = fm .. " " .. fr .. ", " .. fg .. ", " .. fb,
+		}
+		local got = {}
+		for _, s in m:GetChildren() do
+			if s.Name == "Sample" then
+				local fx, fy = at(s.CFrame.Position)
+				got[(if fy < 0.5 then "t" else "b") .. (if fx < 0.5 then "l" else "r")] = s.Material.Name .. " " .. rgb3(s.Color)
+			end
+		end
+		for _, k in { "tl", "tr", "bl", "br" } do eq(got[k], want[k], name .. " " .. k) end
+		-- the same look in Config/Interiors
+		local byId = {}
+		for _, f in Interiors.PAINTS do byId[f.id] = f end
+		for _, f in Interiors.FLOORS do byId[f.id] = f end
+		local look
+		for _, l in Interiors.LOOKS do
+			if l.name:upper() == name then look = l end
+		end
+		eq(look ~= nil, true, name .. ": in Config/Interiors")
+		local fromConfig = { tl = finish(byId[look.LivingWalls]), tr = finish(byId[look.BedroomWalls]), bl = finish(byId[look.LivingFloor]), br = finish(look.fabric) }
+		for _, k in { "tl", "tr", "bl", "br" } do eq(got[k], fromConfig[k], name .. " " .. k .. ": Config/Interiors' look") end
+	end
+	-- the lettering faces the room: the plates the corridor (+v), the directory the lobby (-u), the boards into office 3
+	local function facing(part)
+		local gui = part:FindFirstChildOfClass("SurfaceGui")
+		local cf = part.CFrame
+		local n = ({ Right = cf.RightVector, Left = -cf.RightVector, Top = cf.UpVector, Bottom = -cf.UpVector, Front = cf.LookVector, Back = -cf.LookVector })[gui.Face.Name]
+		return Vector3.new(-n.X, n.Y, -n.Z) -- in (u, y, v): office A's u runs along -x, v along -z
+	end
+	eq(facing(up.Lockwood.NamePlate):FuzzyEq(Vector3.new(0, 0, 1)), true, "his plate faces the corridor")
+	eq(facing(up.Costa.NamePlate):FuzzyEq(Vector3.new(0, 0, 1)), true, "hers")
+	eq(facing(ground.Directory):FuzzyEq(Vector3.new(-1, 0, 0)), true, "the directory faces the lobby")
+	eq(facing(up.Costa.PaintColors.Board):FuzzyEq(Vector3.new(-1, 0, 0)), true, "the paints face into her office")
+	eq(facing(up.Costa.Floors.Board):FuzzyEq(Vector3.new(1, 0, 0)), true, "the floors too")
+	eq(facing(up.Costa.LookMODERNCOMFORT.Board):FuzzyEq(Vector3.new(0, 1, 0)), true, "the look boards face up")
 end)
 
 -- (2026-12-27) Roblox refuses modules that load each other in a loop: whoever is in it fails, and the server

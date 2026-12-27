@@ -484,6 +484,7 @@ local VIEW_FROM = {
 	WashPad = Vector3.new(0.4, 0.5, 1),
 	DryingTowel = Vector3.new(0.3, 0.3, 1),
 	WideNozzle = Vector3.new(1, 0.4, 0.4),
+	PaintSprayer = Vector3.new(1, 0.3, -0.4), -- its side, the muzzle and the paint cup to the front
 }
 -- A long tool in a kit, turned (`turn`: a litter picker stands up with its grip at the top), longer
 -- than what's beside it (`grow`), moved by `at` and closer to the next tool by `overlap`, so the kit
@@ -531,6 +532,9 @@ local STANDING: { [string]: Standing } = {
 local SQUARE_NEAR =
 	{ Squeegee = 1.05, SqueegeeWide = 1.05, Trowel = 1.05, Sponge = 1.05, WashPad = 1 }
 local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
+-- A tool as tall as it's wide, on its own: with the Hartwell badge on the picture, the camera stands
+-- further back (`near`) and looks above the middle (`lift`), or the badge would cover the tool's top.
+local UNDER_BADGE = { PaintSprayer = { near = 1.04, lift = 0.08 } }
 
 local function viewFrom(name: string): Vector3
 	local tool = Hartwell.LOOKS[name]
@@ -794,9 +798,12 @@ local function picture(
 			local middle, box = copy:GetBoundingBox()
 			local from = viewFrom(found[1].name)
 			local radius = box.Magnitude / 2
+			local lone = Hartwell.LOOKS[found[1].name]
+			local under = if lone and o.badge ~= false then UNDER_BADGE[lone.base] else nil
+			local target = middle.Position + Vector3.yAxis * (if under then under.lift * box.Y else 0)
 			camera.CFrame = CFrame.lookAt(
-				middle.Position + from * (radius / math.sin(math.rad(15)) * 0.92),
-				middle.Position
+				target + from * (radius / math.sin(math.rad(15)) * (if under then under.near else 0.92)),
+				target
 			)
 		else
 			-- A kit: its tools in a row, each turned so its good side faces the camera.

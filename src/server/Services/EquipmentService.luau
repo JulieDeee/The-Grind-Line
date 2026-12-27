@@ -1033,6 +1033,8 @@ local SLEEVES = {
 	GreenRoller = { prop = "RollerSleeveWhite", color = Color3.fromRGB(70, 140, 92), plain = true },
 } :: { [string]: { prop: string, color: Color3, plain: boolean? } }
 type Sleeve = typeof(SLEEVES.Roller)
+-- What the Paint Sprayer sprays (Level 14): the coat's own color on the ground, and at a fence a pale mist.
+local MIST = Color3.fromRGB(238, 234, 224)
 local TURNED = CFrame.Angles(0, 0, math.pi) -- (the yoke and grip were made with the sleeve at the top)
 local function roller(model: Model, root: BasePart, humanoid: Humanoid, ahead: number, sleeve: Sleeve)
 	local pro = building >= 2
@@ -1518,6 +1520,118 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 	end
 end
 
+-- (Level 14) The Paint Sprayer, in the right hand in place of the brush or the roller: a cordless spray
+-- gun with its own paint cup. At a fence it points straight ahead; over the ground it's tipped toward
+-- the point `ahead` that's being painted. Its fan of paint (droplets in a soft cone, which stays smooth
+-- on a slow phone) and its hiss are off until a screen sees paint go on (WorkController). false if its mesh won't load, so the brush or roller is built instead.
+local SPRAYER = {
+	SCALE = 1.1,
+	GRIP = Vector3.new(0, 0.085, 0.127), -- the middle of its grip, and its muzzle, on the mesh
+	MUZZLE = Vector3.new(0, 0.37, -0.462),
+}
+local function paintSprayer(
+	model: Model,
+	character: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	ahead: number,
+	sleeve: Sleeve?
+): boolean
+	local hand = (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
+	if not hand then
+		return false
+	end
+	local name = if sleeve then "GroundSprayer" else "Sprayer"
+	local motion = ToolMotion.TOOLS[name]
+	local s = SPRAYER.SCALE
+	local gun = heldMesh(
+		model,
+		"PaintSprayer",
+		s,
+		hand.CFrame * CFrame.Angles(math.rad(motion.grip or 0), 0, 0) * CFrame.new(-SPRAYER.GRIP * s)
+	)
+	if not gun then
+		return false
+	end
+	model:SetAttribute("Motion", name)
+	-- where the muzzle is at rest and what it's aimed at, from the root; then the same way from the gun
+	local rest = ToolMotion.handAt(motion, 0, 0)
+		* CFrame.Angles(math.rad(motion.grip or 0), 0, 0)
+		* CFrame.new(-SPRAYER.GRIP * s)
+	local tip = rest * (SPRAYER.MUZZLE * s)
+	local feet = humanoid.HipHeight + root.Size.Y / 2
+	local hit = if sleeve then Vector3.new(0, -feet, -ahead) else tip + Vector3.new(0, 0, -1.4)
+	local muzzle = part(
+		model,
+		"Muzzle",
+		Vector3.new(0.1, 0.1, 0.1),
+		gun.CFrame * rest:ToObjectSpace(CFrame.lookAt(tip, hit)),
+		STEEL
+	)
+	muzzle.Transparency = 1
+	local far = (hit - tip).Magnitude
+	-- (half white: in the coat's own color it can't be seen against the paint)
+	local tint = ColorSequence.new(if sleeve then sleeve.color:Lerp(Color3.new(1, 1, 1), 0.5) else MIST)
+	local fan = Instance.new("ParticleEmitter")
+	fan.Name = "Fan"
+	fan.Enabled = false
+	fan.LockedToPart = true -- (or a walking player would leave it behind)
+	fan.Rate = 120
+	fan.Lifetime = NumberRange.new(0.16, 0.2)
+	fan.Speed = NumberRange.new(far / 0.18)
+	fan.SpreadAngle = Vector2.new(14, 5)
+	fan.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(1, 0.85),
+	})
+	fan.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.3),
+		NumberSequenceKeypoint.new(0.75, 0.65),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fan.Color = tint
+	fan.EmissionDirection = Enum.NormalId.Front
+	fan.Parent = muzzle
+	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
+	to.Position = Vector3.new(0, 0, -far)
+	from.Parent, to.Parent = muzzle, muzzle
+	local cone = Instance.new("Beam")
+	cone.Name = "Cone"
+	cone.Enabled = false
+	cone.Attachment0, cone.Attachment1 = from, to
+	cone.Width0, cone.Width1 = 0.05, 0.4 * far
+	cone.FaceCamera = true
+	cone.Segments = 1
+	cone.LightInfluence = 1
+	cone.LightEmission = 0
+	cone.Color = tint
+	cone.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.4),
+		NumberSequenceKeypoint.new(0.6, 0.7),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	cone.Parent = muzzle
+	if Sounds.Spray ~= "" then
+		local hiss = Instance.new("Sound")
+		hiss.Name = "Hiss"
+		hiss.SoundId = Sounds.Spray
+		hiss.Looped = true
+		hiss.PlaybackSpeed = 1.6 -- (the hose's water, finer)
+		hiss.Volume = 0.14
+		hiss.RollOffMode = Enum.RollOffMode.InverseTapered
+		hiss.RollOffMinDistance = 5
+		hiss.RollOffMaxDistance = 45
+		hiss.Parent = muzzle
+	end
+	weldAll(model, gun, hand)
+	local target = Instance.new("Attachment")
+	target.Name = HAND_TARGET
+	target.CFrame = ToolMotion.handAt(motion, 0, 0)
+	target.Parent = root
+	armTo(character, humanoid, "Right", target, true)
+	return true
+end
+
 -- A paint can hanging from the left hand by its wire handle (fence painting, with the brush).
 local function paintCan(model: Model, character: Model)
 	local hand = (character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")) :: BasePart?
@@ -1642,7 +1756,15 @@ local function build(player: Player, builds: number?)
 	elseif holding.tool == "Broom" then
 		broom(model, root, humanoid, holding.ahead)
 	elseif SLEEVES[holding.tool] then
-		roller(model, root, humanoid, holding.ahead, SLEEVES[holding.tool])
+		local sleeve = SLEEVES[holding.tool]
+		if building < 3 or not paintSprayer(model, character, root, humanoid, holding.ahead, sleeve) then
+			roller(model, root, humanoid, holding.ahead, sleeve)
+		end
+	elseif holding.tool == "Brush" then
+		if building < 3 or not paintSprayer(model, character, root, humanoid, holding.ahead) then
+			inHand(model, character, holding.tool)
+			paintCan(model, character) -- (after the brush is welded: the can goes in the other hand)
+		end
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "PressureWasher" then
@@ -1657,9 +1779,6 @@ local function build(player: Player, builds: number?)
 		end
 	elseif holding.tool ~= "Hands" then -- (Level 11) event setup: nothing held
 		inHand(model, character, holding.tool)
-		if holding.tool == "Brush" then
-			paintCan(model, character) -- (after the brush is welded: the can goes in the other hand)
-		end
 	end
 	if slot == "GardenHands" and building >= 2 then
 		gloves(model, character) -- the Pro Gardening Kit's gloves, on both hands
@@ -1796,6 +1915,8 @@ function EquipmentService.Start()
 				"WashPad",
 				"DryingTowel",
 				"WideNozzle",
+				-- (Level 14)
+				"PaintSprayer",
 			}
 		do
 			local warm = PropService.build(name, CFrame.new(), 1, nil)

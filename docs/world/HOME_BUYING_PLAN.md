@@ -189,8 +189,8 @@ answer isn't B or C. It's that friends visit each other's homes, which A allows.
 - **The studio stays free, and it's theirs forever.** It stays in My Homes, arranged as they left it. They can live there again whenever they like.
 - **"Live here" means:** the player starts the game there, and the guide's "Home" leads there. For a Level 16 player that's a real gain, because 9
   in 10 of their calls are in Westbridge, not Maplewood.
-- **"Bring my furniture"** puts each piece in the matching place in the new home, in one tap. A piece without a place there stays owned, in
-  storage. The studio's own bed, desk and dresser stay in the studio.
+- **"Bring my furniture"** puts each piece in the matching place in the new home, in one tap. A piece without a place there stays standing in the old home,
+  or goes to storage if that home is traded in. The studio's own bed, desk and dresser stay in the studio.
 - **Not every piece fits the smaller flat.** Its living room holds a sofa and a TV. The armchair, coffee table, bookshelf, floor lamp and rug have no place
   there. Block B's flat, the townhomes and the houses hold more. The viewing should say so before the player buys: "5 of your 10 pieces fit here."
 - **One bought sofa is in one home at a time.** To furnish two homes, buy a second sofa, as Julie decided. Today the shop won't sell the same
@@ -292,7 +292,8 @@ step, so closing the game can never keep one and lose the other.
 
 1. Julie's answers to section 9. **Done, 2026-12-27.**
 2. The first flat's inside (block A's plan), finished completely and shown to Julie before the next. Meanwhile, Mr. Lockwood's desk.
-   **Its list of rooms and places is written** (`tools/westbridge-build/HomePlans.luau`) and with Interior Design.
+   **On disk, not in Studio yet:** its rooms and places (`tools/westbridge-build/HomePlans.luau`) and its inside, laid out on them ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)).
+   **Waits for:** Julie's yes to the 13 models in that page's section 4, and a Studio turn after the next coordinated save.
 3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only. What's saved, the steps and the pages are drafted for Gameplay and
    Department 12 in [HOME_BUYING_SAVE_AND_STEPS.md](HOME_BUYING_SAVE_AND_STEPS.md). Julie sees pictures of new pages before they're built.
 4. Section 6's tests, with Julie buying the first home.

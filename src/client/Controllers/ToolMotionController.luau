@@ -20,6 +20,7 @@ local WALKING = 6
 -- A long tool stays this far off a wall (studs), and slides back at most this far.
 local WALL_GAP = 0.15
 local MAX_PULL = 1.7
+local MAX_HAND_PULL = 0.75 -- a tool in one hand: the elbow bends, the hand stays in front of the body
 
 -- Per character: the rake's resting joint, and how strongly the motion plays (eases in and out).
 type State = {
@@ -62,7 +63,9 @@ local function step(dt: number)
 		if not (character and equipment and root) then
 			continue
 		end
-		local motion = ToolMotion.TOOLS[equipment:GetAttribute("Tool") or ""]
+		-- ("Motion": a tool of its own kind in that tool's place: the surface cleaner, the sprayer)
+		local motion =
+			ToolMotion.TOOLS[equipment:GetAttribute("Motion") or equipment:GetAttribute("Tool") or ""]
 		if not motion then
 			continue
 		end
@@ -88,10 +91,25 @@ local function step(dt: number)
 			continue
 		end
 		state.cleaner = nil
+		-- Slide a long tool back from a wall in front, so it rests on it instead of going in.
+		local pullTo = 0
+		if motion.wall then
+			local params = wallSettings(now)
+			local ahead = root.CFrame.LookVector
+			for _, point in motion.wall do
+				local from = root.Position + Vector3.new(0, point[1], 0)
+				local hit = Workspace:Raycast(from, ahead * (point[2] + WALL_GAP + 0.5), params)
+				if hit then
+					pullTo = math.max(pullTo, point[2] + WALL_GAP - (hit.Position - from).Magnitude)
+				end
+			end
+			pullTo = math.clamp(pullTo, 0, if motion.hand then MAX_HAND_PULL else MAX_PULL)
+		end
+		state.pull += (pullTo - state.pull) * math.min(1, dt * 12)
 		if motion.hand then
 			local target = root:FindFirstChild(HAND_TARGET)
 			if target and target:IsA("Attachment") then
-				target.CFrame = ToolMotion.handAt(motion, t, state.strength)
+				target.CFrame = CFrame.new(0, 0, state.pull) * ToolMotion.handAt(motion, t, state.strength)
 			end
 		else
 			local offset = ToolMotion.offsetVector(motion, t, state.strength)
@@ -101,21 +119,6 @@ local function step(dt: number)
 				state.weld = if weld and weld:IsA("Weld") then weld else nil
 				state.restC0 = state.weld and state.weld.C0
 			end
-			-- Slide a long tool back from a wall in front, so it rests on it instead of going in.
-			local pullTo = 0
-			if motion.wall then
-				local params = wallSettings(now)
-				local ahead = root.CFrame.LookVector
-				for _, point in motion.wall do
-					local from = root.Position + Vector3.new(0, point[1], 0)
-					local hit = Workspace:Raycast(from, ahead * (point[2] + WALL_GAP + 0.5), params)
-					if hit then
-						pullTo = math.max(pullTo, point[2] + WALL_GAP - (hit.Position - from).Magnitude)
-					end
-				end
-				pullTo = math.clamp(pullTo, 0, MAX_PULL)
-			end
-			state.pull += (pullTo - state.pull) * math.min(1, dt * 12)
 			if state.weld and state.restC0 then
 				state.weld.C0 = state.restC0 * CFrame.new(offset + Vector3.new(0, 0, state.pull))
 			end

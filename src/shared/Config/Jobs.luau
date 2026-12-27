@@ -3495,7 +3495,7 @@ for id, order in { SawyerParkingPainting = 148, AcademyParkingPainting = 149 } d
 	local steps: { Step } = {}
 	for s, coat in
 		{
-			{ label = "Roll the blue", tool = "Roller", cellSize = 1.3 },
+			{ label = "Paint the blue", tool = "Roller", cellSize = 1.3 },
 			{ label = "Paint the white symbols", tool = "WhiteRoller", cellSize = 1.2 },
 			{ label = "Paint the white stripes", tool = "WhiteRoller", cellSize = 2 },
 		}
@@ -3873,7 +3873,7 @@ do
 	rolled.reach = 1.4
 	rolled.ahead = 3
 	local line = table.clone(rolled)
-	rolled.label, rolled.tool, rolled.cellSize = "Roll the green", "GreenRoller", 1.65
+	rolled.label, rolled.tool, rolled.cellSize = "Paint the green", "GreenRoller", 1.65
 	line.label, line.tool, line.cellSize = "Paint the white line", "WhiteRoller", 1.8
 	Jobs[id].steps = { rolled, line }
 	Jobs[id].lasting = false -- (as J8: the paint is the map's)

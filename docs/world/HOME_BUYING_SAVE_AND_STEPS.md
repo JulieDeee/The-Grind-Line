@@ -1,13 +1,13 @@
 # Buying a home: what's saved, the steps, and the phone pages (Residential Development, 2026-12-27)
 
-**Status: a draft for Gameplay and Department 12 to agree. Nothing is built.** Julie approved the plan behind it on 2026-12-27
+**Status: agreed with Gameplay and Department 12 (2026-12-27). Nothing is built.** Julie approved the plan behind it on 2026-12-27
 ([HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md)). Gameplay owns the save, the money and the names in code. Department 12 owns the pages.
 Interior Design owns what's drawn inside.
 
 **Limits:** nothing opens before Level 16. Cash only. No Studio work before the next coordinated save. Department 12 shows Julie pictures of new
 pages before they're built.
 
-## 1. What's saved (Gameplay to agree)
+## 1. What's saved (agreed with Gameplay)
 
 ```
 Homes = {
@@ -42,7 +42,7 @@ changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it
 4. `HomeService.homeOf` puts `Current` back to the studio when it doesn't know the home. An older server would do that to a new owner. Nothing is
    lost, but the player would wake up in the studio. Leaving an unknown `Current` alone fixes it.
 
-## 2. The buying steps (Gameplay to agree)
+## 2. The buying steps (agreed with Gameplay)
 
 **The phone asks for a home by its id and nothing else.** The price it showed goes with it only so the server can refuse if it changed.
 
@@ -52,7 +52,7 @@ changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it
 | **Buy, trading in** | All of that, and: the old home is theirs, isn't the studio, and cost less than the new one | **In the same update:** the old home's `price` comes back, the old home leaves `Owned`, its furniture goes to storage; if they lived there, they now live in the new one |
 | **The key** | The save update went through | "Welcome home", and the First Home medal |
 | **Live here** | They own it, or it's the studio | `Current` changes |
-| **Bring my furniture** | Each piece is owned | Each goes to the first free place of its kind; the rest to storage. Said in numbers: "5 of your 10 pieces fit here" |
+| **Bring my furniture** | Each piece is owned | Each goes to the first free place of its kind. What doesn't fit stays where it stands. Said in numbers: "5 of your 10 pieces fit here. The rest stay where they are" |
 | **The gift** | `Gift` is missing, and this is the first home | The look, and a bed and a sofa in that look if they own none. Given when they pick the look, or as soon as they choose **Keep it plain** |
 | **Paint or floor** | They own the home; the room and color exist and suit it; it isn't what's there already; $50 or $100 | One entry in `Changes`. The hall and laundry closet go with the living room |
 
@@ -60,25 +60,55 @@ changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it
 - **Trying a color or a piece is on the player's own screen only.** The server hears about it when they tap **Keep**.
 - **What a page needs to know comes in one answer:** the homes for sale with level and price, the ones owned, the cash, which addresses nobody else on
   this server owns, and how many of their pieces fit. Never who owns what.
-- **Keep it plain:** I read the gift as still giving the bed and the sofa then. The player picks which of the three styles.
+- **To settle with Julie, 2:** whether a player who keeps it plain still gets the gift's bed and sofa. I recommend yes, in the style they pick: otherwise they start in an empty home.
 
-**To settle with Julie:** what a trade-in gives back when the player has paid for paint and floors. I recommend **the home's price only**. Paint
+**To settle with Julie, 1:** what a trade-in gives back when the player has paid for paint and floors. I recommend **the home's price only**. Paint
 and floors stay with the home they were put in, and the page says the exact amount before the player agrees.
 
-## 3. The phone pages (Department 12 to agree, then pictures for Julie)
+### Gameplay's answer to sections 1 and 2 (2026-12-27): agreed, with six changes
+
+Read against today's code; nothing is built. The shape in section 1 and all four code changes stand. No new save version: the game fills the
+new empty parts in on older saves. `Gift` is left out of that filling, so "missing until given" holds.
+
+| # | Change | Why |
+|---|---|---|
+| **1** | **The trade-in's money isn't earnings.** The server changes the cash itself in the purchase's update, never through `EconomyService.addCash`. The Wallet shows two lines: the home at its full price, and "Trade-in" with the old home's price | `addCash` also adds to lifetime earnings, which players can show on their profile. A $20,000 trade-in would count as $20,000 earned |
+| **2** | **Buying a second copy of a piece says how many the player owns.** The phone sends the number it showed; the server refuses if it's changed | "Tapping twice pays once" works for homes, because the second tap finds it owned. With copies, the second tap would buy a third sofa |
+| **3** | **All checks come first, then only changes that can't fail** | A save update doesn't undo itself: an error halfway would keep the cash and not give the home |
+| **4** | **Placing names the home.** `HomeAction` gets the home's id, and so does buying a piece from a place's page. Without one it means the home they live in. The server checks they own it | "Decorate" opens for any home they own. Today both always mean `Current` |
+| **5** | **"Bring my furniture" moves only what fits.** What doesn't fit stays standing in the old home if they keep it, and goes to storage if they trade it in | The plan says the studio stays "arranged as they left it". It also never shows an emptied studio by surprise. **Residential agrees (2026-12-27)** |
+| **6** | **A traded-in home's `Layouts`, `Interiors` and `Visit` go with it.** Bought again, it starts plain | Nothing left over in the save, and no old paint coming back for free |
+
+**How the rest will work**
+- **Which home counts as "costs more":** what they paid for the old one (`Owned.price`) against the new one's price today. The payment is always
+  above zero, so a trade-in can never hand out cash.
+- **A place's kind** is its `kind`, or its id where it has none. So the studio's places need no change.
+- **A new piece** goes to the first free place of its kind, the living room first. With every such place taken: in a home with one place it takes that
+  place, as today; in a home with several it goes to storage, and the page says so.
+- **A piece with no free copy** is moved from where it stands, and the answer says which home it came from.
+- **When the save opens,** each copy is counted once: the home they live in first, then the others in order of id. A `Current` that's a known home
+  they don't own goes back to the studio. One this server doesn't know is left alone, and the screen is told the studio's id, because it can't draw
+  the other.
+- **That last fix (`homeOf`) should go out in an ordinary version before homes open.** It only helps if the older servers already have it.
+- **If Julie decides paint and floors count in a trade-in,** `Owned[homeId]` gets one more number for what was spent on them. Nothing else changes.
+- **One switch opens it all,** off until Level 16, as with Level 14.
+
+**Before the code starts:** Julie's two answers above, and `Config/HomePlans` in Studio.
+
+## 3. The phone pages (agreed with Department 12; the pictures wait for Julie)
 
 **On the phone it says "condo"**, Julie's word. ("Flat" is only used in our own papers.)
 
 | Page | What's on it | Buttons |
 |---|---|---|
 | **1. The call** | Mr. Lockwood's picture. "I hear you've been saving. I have a lovely starter condo I'd like to show you." | Visit him · Not now |
-| **2. Find a Home** | A card for each home: picture, address, kind, rooms, price. "You have $24,300." Homes for a later level show it: "Level 18". The quietest addresses first | See it · Call Mr. Lockwood |
+| **2. Find a Home** | A card for each home: picture, address, kind, rooms, price. "You have $24,300." Homes for a later level show it: "Level 18". The quietest addresses first | The whole card opens the home · Call Mr. Lockwood, only after a "Not now" or a missed call |
 | **3. One home** | Pictures, the floor plan, the rooms, the price, what comes with it, and "5 of your 10 pieces fit here" | Visit · Buy |
 | **4. The viewing bar** | Small, at the edge, while walking through the home | Buy · See another · Leave |
-| **5. Buying** | The home, the price, the cash left afterwards. A player who owns one also sees: trade it in and get back exactly this much, or keep both | Buy this home, then Yes, buy it |
+| **5. Buying** | The home, the price, the cash left afterwards. A player who owns one also sees: trade it in and get back exactly this much, or keep both. With more than one home, they pick which one to trade | Buy this home, then Yes, buy it |
 | **6. Welcome home** | The address, the key, the First Home medal | Bring my furniture? · Live here from now on? |
-| **7. My Homes** | The studio and every home owned: picture, address, "You live here" | Go there · Live here · Furnish · Paint and floors |
-| **8. The design visit: a look** | Three pictures: Modern Comfort, Urban Living, Natural Retreat | Pick one · Keep it plain · Later |
+| **7. My Homes** | The studio and every home owned: picture, address, "You live here" | Go there · Live here · Decorate, which opens that home's Rooms page |
+| **8. The design visit: a look** | First a short page: Ms. Costa, and the welcome gift. Then three pictures: Modern Comfort, Urban Living, Natural Retreat | Meet the designer · Later; then pick one · Keep it plain · Later |
 | **9. Room by room** | One room: 12 paints, then the four to six floors that suit it; the look's own first. The price on the button; "Free" for the gift | Keep · Next room · Done |
 | **10. Furniture** | One place, and the pieces for it in the three collections. Owned ones first | Put it here · Buy, with the price |
 
@@ -90,13 +120,16 @@ and floors stay with the home they were put in, and the page says the exact amou
 - **Pictures of the homes** are taken in Studio by Residential once the first one is furnished. Until then the pages use a plain drawing.
 - **The floor plan** on page 3 is drawn from the same list of rooms as the sheet on Mr. Lockwood's desk.
 
-**First set of pictures for Julie:** 2, 3, 5, 7 and 9. The other five follow from those.
+**Department 12 agreed this list on 2026-12-27,** with four small changes, now in the table. All the pages are drawn: `captures/home-buying-phone-2026-12-27/`. They
+went to Julie through Executive Development. Residential checked them against the homes: the addresses, floors, rooms, prices and sums are right.
+- **The phone lists a place only once there's a piece on sale to put in it.** So this condo shows five today: sofa, TV, dining table, bed and side table, and
+  "5 of your 10 pieces" is right. Four more places open when the wardrobe (two places), chest and dressing table go on sale; Julie sees a sample of each first.
 
 ## 4. Who does what next
 
 | Who | What |
 |---|---|
-| Gameplay | Agrees or changes sections 1 and 2, on disk |
-| Department 12 | Agrees or changes section 3, then draws the first five pages and sends them to Residential |
-| Interior Design | Makes block A's flat on `HomePlans`, and checks its new picture and tabletop places |
-| Residential | Keeps this page right as the answers come in; brings Julie the pictures |
+| Gameplay | Has agreed sections 1 and 2 with six changes (2026-12-27, at the end of section 2). Writes the code after Julie's two answers |
+| Department 12 | Builds nothing until Julie has approved the pictures |
+| Interior Design | Has laid out block A's flat on disk ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)); the new picture and tabletop places work. Next, the 13 models, once Julie says yes |
+| Residential | Keeps this page right as the answers come in |
