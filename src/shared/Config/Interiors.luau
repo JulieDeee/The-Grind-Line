@@ -249,9 +249,10 @@ end
 ----------------------------------------------------------------------------------------------------
 -- The standard package (decision 6): the kitchen, bathroom, laundry, light fittings and blinds that
 -- come with every home of a plan, free. Furniture isn't part of it. Sizes are studs: w across a
--- piece's front, h up, d from its front to its back. A prop is a model in ReplicatedStorage's
--- InteriorProps, made in a claimed Studio turn; while one isn't there, nothing is drawn in its place
--- (a pendant falls back to the flush light). Its front is its -Z, as the furniture's.
+-- piece's front, h up, d from its front to its back. A prop is a model in ServerStorage's
+-- InteriorProps (the server hands it to the screens that draw it), made in a claimed Studio turn;
+-- while one isn't there, nothing is drawn in its place (a pendant falls back to the flush light). Its
+-- front is its -Z, as the furniture's.
 ----------------------------------------------------------------------------------------------------
 Interiors.TRIM = { material = "SmoothPlastic", color = { 244, 242, 236 } } -- skirting, filler, blinds' cassettes
 Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: rims, rails, taps
@@ -262,7 +263,11 @@ Interiors.MIRROR = { material = "Glass", color = { 196, 202, 206 } }
 -- The kitchen (the standard, "Kitchens are modular"): 3-wide units along the run's place, a filler
 -- for what's left, one worktop over every unit but the tall one, a tiled splashback from the worktop
 -- to the wall cabinets, the wall cabinets over the sink and the plain unit, and the hood over the hob.
+-- Two ways to draw it while Julie compares them (2026-12-27, "it looks like water color"):
+--   * "Built" (option A): every unit made of parts here (InteriorLayout's builtKitchen), BUILT below;
+--   * "Models" (option B): the generated models named in `units`, asked for one flat even colour.
 Interiors.KITCHEN = {
+	style = "Built",
 	UNIT = 3, -- each unit's width
 	WORKTOP = 3.3, -- the worktop's top over the floor
 	WORKTOP_T = 0.15,
@@ -276,7 +281,51 @@ Interiors.KITCHEN = {
 		Plain = { prop = "KitchenDrawerUnit", above = "KitchenWallCabinet" },
 		Corner = { prop = "KitchenCornerUnit" }, -- for an L (not in the flats)
 	},
-	HOB = { w = 2.0, d = 1.7 }, -- the ceramic hob set into the worktop (a part: black glass)
+	-- the ceramic hob set into the worktop over the oven's middle, both ways: black glass (Glass shows
+	-- the sky) and four cooking rings a shade lighter, each { across, out from the middle, across }
+	HOB = {
+		w = 2.0, d = 1.7,
+		glass = { material = "SmoothPlastic", color = { 22, 22, 24 }, reflectance = 0.08 },
+		ring = { material = "SmoothPlastic", color = { 54, 54, 58 } },
+		zones = { { -0.5, 0.4, 0.72 }, { 0.5, 0.4, 0.56 }, { -0.5, -0.42, 0.56 }, { 0.5, -0.42, 0.72 } },
+	},
+	-- Option A, built: sizes in studs.
+	BUILT = {
+		front = { material = "SmoothPlastic", color = { 246, 246, 243 } }, -- fronts, housing, filler: one even white
+		gap = { material = "SmoothPlastic", color = { 140, 140, 138 } }, -- seen only in the gaps between fronts
+		plinth = { material = "SmoothPlastic", color = { 64, 64, 66 } }, -- the plinth, set back, and the fridge's feet
+		steel = { material = "Metal", color = { 200, 202, 205 } }, -- handles, fridge, hood, oven controls, sink
+		glass = { material = "SmoothPlastic", color = { 24, 24, 26 }, reflectance = 0.06 }, -- the oven's door: black glass
+		window = { material = "SmoothPlastic", color = { 40, 40, 44 }, reflectance = 0.06 }, -- its window, a shade lighter
+		filter = { material = "SmoothPlastic", color = { 96, 96, 100 } }, -- under the hood
+		tap = { material = "Metal", color = { 214, 216, 220 } }, -- the tap model, its own texture replaced
+		PLINTH = 0.4, PLINTH_IN = 0.25, -- the plinth's height, and how far it's set back
+		GAP = 0.03, -- between fronts
+		END = 0.02, -- a white end panel where the run ends beside a base unit
+		SLAB = 0.05, RAIL = 0.05, STILE = 0.24, -- a shaker front: the slab, its frame's depth and width
+		BEVEL = false, -- the frame bevelled inside: 4 more parts a front (40 in the flat, over its 300)
+		POSTS = false, -- the bars on two posts: 2 more parts a handle (26 in the flat); else flat bars on the front
+		HANDLE = { d = 0.07, flat = 0.12, post = 0.05, out = 0.14, door = 0.7, drawer = 1.1, wall = 0.6 },
+		SINK = { w = 2.2, d = 1.45, depth = 0.8, back = 0.975, rim = 0.1 }, -- the bowl; `back` from the wall
+		OVEN = { strip = 0.46, knob = { 0.2, 0.1 }, knobs = { -1.05, -0.65, 0.65, 1.05 } }, -- knob: across, long
+		FRIDGE = { h = 6.4, foot = 0.12, split = 2.42, door = 0.09, panel = 0.08, side = 0.04, top = 0.12,
+			inset = 0.22, handle = 2.6, freezerHandle = 1.0 },
+		HOOD = { bottom = 5.9, h = 0.4, d = 1.75, chimney = 1.0, chimneyD = 0.8 }, -- a box canopy, its chimney to the ceiling
+	},
+}
+
+-- The table for four (Julie, 2026-12-27: "the table for four is missing 2 chairs"): one table model
+-- and one chair model, the chair placed four times, two along each long side, put together in Studio
+-- as one model so it's bought and moved as one piece. The table's length runs across its place's
+-- front; each chair's offset from the table's middle { along its length, out to its front (+) or
+-- back }, and each chair faces the table, its seat tucked under the top. It fits its 6.8 x 5.2 place
+-- (HomePlans' DiningTable) with room to walk round.
+Interiors.TABLE_FOR_FOUR = {
+	model = "SampleTableForFour", -- Modern Comfort's sample, not for sale yet
+	table = { w = 4.6, h = 2.75, d = 2.9 },
+	chair = { w = 1.65, h = 3.05, d = 1.8 },
+	chairs = { { -1.1, 1.65 }, { 1.1, 1.65 }, { -1.1, -1.65 }, { 1.1, -1.65 } },
+	place = { w = 6.8, d = 5.2 },
 }
 
 -- The other sets, by kind: a prop and its box, and the parts that go with it.

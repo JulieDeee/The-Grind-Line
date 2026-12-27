@@ -4,7 +4,9 @@
 (`ServerStorage.InteriorProps`), where players never download them; version 144 (a safety save) holds the first 13,
 and the retake's new drawer unit and oven wait for the next save. Flat A2 was drawn for pictures in test plays only.
 Nothing is drawn for players yet. The retake's pictures went to Julie through Executive Development (section 10),
-and a second flat waits for her answer (section 9).
+and a second flat waits for their answer (section 9). After the retake Julie asked for the kitchen to be redone and
+the table for four to have all four chairs (section 11). Smooth walls are approved and on main; they go into Studio
+at Interior Design's next turn.
 
 **What it's built on:**
 - [HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md) section 5, approved by Julie on 2026-12-27;
@@ -324,6 +326,7 @@ from the outside, so a thin strip of brick showed between the frame and the pain
   material. The retake's pictures show the walls in Roblox's smooth material, in the same 12 colours, drawn in the test
   play only. The colour list (`Interiors.PAINT_MATERIAL`) stays plaster until Julie says yes, because office A's
   paint board must show the same finish as the list (tests/run checks it); the list and World's board change together.
+  **Julie said yes (2026-12-27):** the list is smooth on main (2e8c816, with World's boards); ceilings stay plaster.
 - **A white drawer unit.** The drawer unit came out cream-yellow beside the white units. It's made again within the
   13, with this wording: "A single kitchen base cabinet with three drawers, photorealistic catalogue photo. Pure
   bright white matte shaker-style drawer fronts and body, the same cool white as a white kitchen, not cream, not
@@ -371,3 +374,115 @@ differs from the approved list (section 9).
 - **Pictures** (`captures/interiors-2026-12-27-retake/`, not committed): 01 to 04 the samples, 05 the kitchen (05b
   close), 06 the bathroom, 07 the bedroom (Modern Comfort), 08 to 10 the living room in each look with its own
   sofa, TV set and print, 11 the Natural Retreat bedroom (the picture at 8.6), 12 and 13 the walls before and now.
+
+## 11. The kitchen redone, and the table for four (Julie, 2026-12-27)
+
+Julie's words on the retake pictures: "the table for four ismissing 2 chairs and the oven looks weird. it think it
+should be bigger and centered under the stove", then "we could definitely do better on the kitchen it looks like water
+color". Executive Development asked for the whole kitchen to be redone, two ways, compared in the same view and light.
+
+**What went wrong:** the generator paints soft, smudged shading into large plain fronts, so clean white shows as
+grey blotches. It also made the oven as an oven plus a narrow cupboard, which put the oven off the hob's line.
+
+### Option A: built to size (drawn first, `Interiors.KITCHEN.style = "Built"`)
+
+Every unit is made of plain parts in Roblox's own materials: one even white, sharp edges, nothing painted on.
+- **Fronts:** shaker doors and drawers (a flat panel inside a raised frame), 0.03 gaps between them that show darker,
+  like a real shadow line, and a dark plinth set back underneath.
+- **Handles:** brushed steel bars: upright at the doors' inner corners, across the drawers' middles.
+- **Fridge-freezer:** stainless steel, the freezer below, upright handles on the sink's side (in the mirrored flats
+  too). It stands in a white housing with a cabinet over it, up to the wall cupboards' top.
+- **Oven:** full width (3 studs), black glass door with a lighter window, a steel bar handle, and a steel control strip
+  above with four knobs and a small black display. The hob, the hood's canopy and its chimney sit on the oven's centre
+  line; the tests check it.
+- **Hob:** black glass with four cooking rings a shade lighter (both options).
+- **Hood:** a steel box canopy with its chimney up to the ceiling.
+- **Worktop:** one pale stone top over all four base units, the sink's included. A steel bowl is set into it, with its
+  drain and a flat rim. The stone's pieces meet only under that rim.
+- **Tap:** the one model left, its own texture replaced by plain steel.
+- **Cost:** 115 parts, the flat 286 of its 300.
+
+Two switches, both off, for Julie to judge from a close picture:
+- **Bevelled frames:** a 45-degree edge inside each frame. 40 more parts.
+- **Bars on posts:** instead of flat bars. 26 more parts.
+
+With both the flat is 352 parts, so they'd need the flat's limit raised to about 360.
+
+### Option B: the best generated version (`style = "Models"`, the same layout as before)
+
+Six models made again, each asked for flat, even colour with no shading painted in. Names stay; the current ones are
+replaced only in the turn's copy until Julie picks. Wording (cap 3,000 triangles each):
+
+| Model | Box (w × h × d) | Wording |
+|---|---|---|
+| KitchenFridge | 3 × 7.9 × 3.15 | "A tall stainless steel fridge-freezer in a white kitchen housing, photorealistic catalogue photo. The fridge door on top and the freezer door below, both flat brushed stainless steel, with long upright steel bar handles on the left. Above the fridge, one white shaker cabinet door. White side panels the full height. Every surface one flat even colour, clean white and clean brushed steel, evenly lit, no shadows, no smudges, no dirt, no gradients. Flat back for a wall. A simple tall box. No other objects." |
+| KitchenSinkUnit | 3 × 3.3 × 3.2 | "A white kitchen sink base cabinet with its own pale marble worktop, photorealistic catalogue photo. Two white shaker cabinet doors with sharp square edges and short upright brushed steel bar handles. A rectangular stainless steel sink set into the marble top, with a plain flat rim. Every surface one flat even colour, clean white, clean pale marble, clean brushed steel, evenly lit, no shadows, no smudges, no gradients. Flat back for a wall. A simple box. No tap. No other objects." |
+| KitchenOvenUnit | 3 × 3.15 × 3.1 | "One full-width built-in oven unit, photorealistic catalogue photo. The oven fills the whole width of the white kitchen base cabinet, with no cupboard or drawer beside it. A black glass oven door with one long brushed steel bar handle across its top, a brushed stainless steel control strip above it with four round steel knobs. A dark recessed plinth. Flat plain top with no worktop, flat back for a wall. Every surface one flat even colour, evenly lit, no shadows, no smudges, no gradients. A simple box. No other objects." |
+| KitchenDrawerUnit | 3 × 3.15 × 3.15 | "A white kitchen base cabinet with three equal drawers, photorealistic catalogue photo. Crisp white shaker drawer fronts with sharp square frame edges, each drawer with one long brushed steel bar handle across its middle. A dark recessed plinth. Flat plain top with no worktop, flat back for a wall. Every surface one flat even colour, clean pure white and clean brushed steel, evenly lit, no shadows, no smudges, no grey patches, no gradients. A simple box. No other objects." |
+| KitchenWallCabinet | 3 × 2.4 × 1.2 | "A white kitchen wall cabinet with two doors, photorealistic catalogue photo. Two crisp white shaker doors with sharp square frame edges, each with a short upright brushed steel bar handle near its bottom inner corner. Flat back for a wall. Every surface one flat even colour, clean pure white and clean brushed steel, evenly lit, no shadows, no smudges, no grey patches, no gradients. A simple box. No other objects." |
+| KitchenHood | 3 × 2.4 × 1.2 | "A stainless steel box cooker hood, photorealistic catalogue photo: a flat rectangular canopy with a straight rectangular chimney rising from its middle. Clean brushed stainless steel in one flat even colour, evenly lit, no shadows, no reflections, no smudges, no blue tint, no gradients. Flat back for a wall. No other objects." |
+
+B keeps the sink unit's own top, because a generated cabinet is solid: a bowl set into one long worktop would look
+0.15 deep. So B can't have one unbroken top. A generated fridge also keeps its handles on one side, so in the mirrored
+flats they'd face the wall.
+
+### Kitchen models in the Creator Store (links and pictures for Julie only; nothing inserted)
+
+Pictures: `captures/interiors-2026-12-27-kitchen-store/`.
+1. [Realistic Kitchen Pack - Fridge, Stove, Cabinets](https://create.roblox.com/store/asset/113590851474088) (AD
+   Supply, $5.99). Eight models: a French-door fridge, a freestanding range, sink and drawer cabinets, wall cabinets, a
+   dishwasher, a microwave and an island. 16,162 triangles, 53 mesh parts, no scripts, no ratings yet. Dark
+   countertops and a freestanding range, not a built-in oven.
+2. [Kitchen Cabinet Build Kit](https://create.roblox.com/store/asset/16492582688) (free, 98% of 40+ votes). Light oak
+   shaker cabinets, not white. 20,730 triangles, with 28 scripts and 28 sounds that would have to come out and be
+   checked first.
+
+Neither beats A for a clean white kitchen; both are only for Julie to look at.
+
+### The table for four
+
+**The fourth chair doesn't exist.** In picture 01 the left end, both long sides and the right end are all in view,
+and only three chairs are there. Generating one model with four chairs failed three times.
+
+**Remade as two models:** one table and one chair, the chair placed four times, two along each long side, and put
+together in Studio as one model (`SampleTableForFour`, the same name), so it's bought and moved as one piece. The
+chair's mesh downloads once and is drawn four times. The sizes and places are in `Interiors.TABLE_FOR_FOUR`, and the
+tests check them:
+- table 4.6 long × 2.75 high × 2.9 deep;
+- chairs 1.65 wide × 3.05 high × 1.8 deep, at 1.1 either side of the middle and 1.65 in front of and behind it,
+  each facing the table with its seat tucked under the top;
+- the set takes 4.6 × 5.1 of its 6.8 × 5.2 place, leaving 1.1 at each end.
+
+Wording (cap 1,500 triangles each; the same honey oak and beige as the first sample):
+- **Table** (4.6 × 2.75 × 2.9): "A modern dining table for four, photorealistic catalogue photo. A rectangular solid
+  honey oak top with softly rounded corners, one even warm oak colour, four slim tapered dark walnut legs at the
+  very corners. Plain flat top with no objects. Evenly lit, no shadows painted on, no dirt. A table only, with no
+  chairs. No other objects."
+- **Chair** (1.65 × 3.05 × 1.8): "A modern dining chair, photorealistic catalogue photo. A slim dark walnut wooden
+  frame with four straight legs, a padded seat and a padded back in plain beige fabric, one even colour each. Seen
+  from the front, facing forward. Evenly lit, no shadows painted on. One chair only, no table. No other objects."
+
+### The wardrobe, the chest and the dressing table
+
+They show the same smudging (pictures 02 to 04). The wardrobe doors are khaki with dark shading painted round
+their edges and light streaks on the frames. The chest is khaki with a jagged drawer line. The dressing table's top
+has light streaks painted on, though its cream drawer is fine. Only a remake fixes painted shading.
+
+**What I'd do:** whichever way Julie picks for the kitchen. If A, build all three from parts the same way: shaker
+fronts in an even cream, and Roblox's own wood material on the frames, legs and tops. The legs would be cylinders,
+and the dressing table's round mirror a framed disc. That's about 25 to 35 parts each. If B, make them again with
+the same "one flat even colour" wording. Their Urban Living and Natural Retreat versions wait until that's settled.
+
+### Interior Design's next Studio turn (after QA and the save)
+
+1. Claim the line. Bring in Interiors (smooth paint, the built kitchen's settings, the table), InteriorLayout (the
+   built kitchen) and InteriorDraw (wedges, rods, plain textures); check their sums.
+2. In Edit: generate B's six models into a turn-only folder, so the saved models change only once Julie picks. Then
+   generate the table and the chair and put the set together as `SampleTableForFour`.
+3. One test play, everything drawn on the play's own server as in the retake. Same view, same light:
+   - A straight on;
+   - A close enough to judge the edges, with and without the two switches;
+   - B straight on and close;
+   - the table from above, all four chairs in view;
+   - the finished kitchen straight on.
+4. Stop the play, check nothing is left, commit, put QA on the line, and send the pictures to Executive Development.
