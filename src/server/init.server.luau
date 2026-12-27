@@ -26,9 +26,9 @@ local SERVICE_ORDER = {
 	"CallService",
 	"AchievementService",
 	"EventService",
-	"HomeBuyingService", -- (Home buying: after HomeService, AchievementService and CallService; closed until Levels.HOMES_FOR_SALE)
 	"VehicleService",
 	"DrivingService", -- (Vehicle Gameplay M1: driven vehicles; after VehicleService and MovementService)
+	"HomeBuyingService", -- (Home buying: after HomeService, AchievementService, CallService and DrivingService; closed until Levels.HOMES_FOR_SALE)
 	"ForkliftService", -- (Level 14: the working forklifts; idle until a course or a job asks for one)
 	"DriveTestService", -- (Vehicle Gameplay M0: the testers' panel; Grind Line Test and Studio only)
 	"TesterSaveService", -- (Level 11: the testers' Level 10/11 test saves; Grind Line Test and Studio only)
