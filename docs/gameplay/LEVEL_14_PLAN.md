@@ -1,12 +1,13 @@
 # Level 14: the plan (Gameplay, 2026-12-25; approved by Julie, 2026-12-26)
 
 **Status: approved in full by Julie on 2026-12-26** (the job list, the last open question: "yes use this list"). **Built and timed in
-Studio on 2026-12-27.** Every price below follows the measured time, except the three forklift jobs' (section 6). The two four-stop rounds'
-times (122.5 and 107.8 seconds) were worked out from their paths at bike speed; they're still to be ridden.
+Studio on 2026-12-27.** Every price below follows the measured time, except the three forklift jobs' (section 6). The two four-stop rounds
+and the Fleet Wash Route were ridden and played again on 2026-12-27, along the guide's own trail (Julie: "yes" to repricing those three by
+the same rule). Only the Laundry Collection changed: 109 seconds, so $220 and 180 XP instead of $250 and 205.
 
 **The regular jobs are switched on** (`Levels.LEVEL_14`, 2026-12-27; Julie: "3. yes"), after QA's and Gameplay's plays, in saved version 140.
-They open for players when Julie publishes it. The course, its three jobs and the Paint Sprayer stay off (`Levels.FORKLIFTS`) until Julie has seen the pictures and driven the
-forklift on a phone.
+They're live since version 140. **The Paint Sprayer goes on sale with the next version** (Julie, 2026-12-27, on its pictures: "Paint sprayer for
+$1000"). The course and its three jobs stay off (`Levels.FORKLIFTS`) until Julie has driven the forklift on a phone.
 
 **Changed on 2026-12-26:** Ms. Tran's Club Plaza Care moves to Level 15 (Julie: "yes lets move ms trans to 15"). The counts and the
 call check below are done again without it.
@@ -20,11 +21,11 @@ call check below are done again without it.
   never trains still has a full level.
 - **Details clean 5 cars.** Only two lots have five a player can walk round, so the other details finish on the lot next door.
 - **Work vehicles start:** Mr. Delgado's contract cleaning becomes a route of five vans and trucks.
-- **Two houses add painting the back fence,** and the **Paint Sprayer** goes on sale for $900.
+- **Two houses add painting the back fence,** and the **Paint Sprayer** goes on sale for $1,000.
 - **Maplewood keeps three jobs.** With 85% of the calls from Westbridge, as now, none of them repeats more than at Level 13.
 - **XP from 13 to 14: 5,000,** about 28 Level 13 jobs.
-- **Julie's answers** are in section 2. Nothing is open. Julie still sees the pictures of the forklift and the Paint Sprayer, and
-  drives the forklift on a phone, before those open.
+- **Julie's answers** are in section 2. Nothing is open. Julie has approved the yellow forklift's and the Paint Sprayer's looks
+  (2026-12-27), and still drives the forklift on a phone before the course opens.
 
 **Every job is timed.** A test player walked, washed, mowed and painted each one in Studio on 2026-12-27, from arriving to the reward, to
 the nearest 15 seconds. Pay and XP follow from that by the approved framework. "Planned" is the estimate each started from.
@@ -40,7 +41,7 @@ the nearest 15 seconds. Pay and XP follow from that by the approved framework. "
     a forklift.
 - **Bike Lane Painting** on Commerce Way and on Gateway Drive, both Mrs. Bennett's, about $250 each.
 - **The house jobs add painting the back fence.** The fences aren't rebuilt.
-- **The Paint Sprayer:** $900, from Level 14. Julie sees its picture before it goes on sale.
+- **The Paint Sprayer:** $1,000, from Level 14 (2026-12-27; it was $900). Its pictures are approved.
 - **Detailing cleans 5 cars,** and a job's cars can be split: "it could be 2 here and 3 there".
 - **Work vehicles at Levels 14 and 15:** a route of stops, 5 vehicles at 14 and 6 at 15. Box trucks and 18-wheelers may be on it.
 - **The seven newer customers' work** is bunched across Levels 13 to 15, harder and bigger each level.
@@ -171,7 +172,7 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 | Job | Customer | Stops | Time, pay, XP | Planned | Takes the place of |
 |---|---|---|---|---|---|
 | Linen Round | Ms. Vasquez | The Copper Spoon, Town Hall, the Community Center, and now the Auto Spa's towels | 105 s, $220, 180 | the same | her Linen Round and her Fresh Linen Delivery |
-| Laundry Collection | Mrs. Chen | Threads, the Community Center, Brightwater Linen, and now the Auto Spa's used towels | 120 s, $250, 205 | 105 s, $220 | her Laundry Collection and her Garment Collection |
+| Laundry Collection | Mrs. Chen | Threads, the Community Center, Brightwater Linen, and now the Auto Spa's used towels | 105 s, $220, 180 (ridden 2026-12-27; it was 120 s, $250, 205) | 105 s, $220 | her Laundry Collection and her Garment Collection |
 
 - Each has four packages, as Mr. Russo's Main Street Route has today, so the bike needs the same basket and panniers.
 - Both short deliveries only make a stop that the round already makes.
@@ -290,13 +291,19 @@ same camera view. Street-level views elsewhere in town ran at 16 to 28, all in S
 
 ## 7. The Paint Sprayer
 
-- **$900, from Level 14,** in the same place as the Pro Paintbrush ($450): a player uses one or the other.
+- **$1,000, from Level 14,** in the same place as the Pro Paintbrush ($450): a player uses one or the other.
 - **The aim:** about 40% less time on a house's back fence. Pay and XP stay the same.
 - **Where it helps at Level 14:** the two house fences, the two bike lanes and Level 13's two parking spaces. On the ground it
-  has to beat the wide roller that Pro Paintbrush owners get, or the $900 would be a step back there.
+  has to beat the wide roller that Pro Paintbrush owners get, or the $1,000 would be a step back there.
 - **One worry is gone.** An earlier note said Maplewood's Fence Painting would need its shortest time lowered. It stops
   ringing at Level 13, so nobody who can buy the sprayer ever gets that job.
-- **It stays out of Shopping** until Julie has approved its picture.
+- **On sale with Level 14's switch** (Julie, 2026-12-27, on its pictures: "Paint sprayer for $1000"). It's a cordless spray gun with its own
+  paint cup, held in one hand in place of the brush and its can, or of the roller: level at a fence, tipped down over the ground.
+- **Bought and used in Studio on 2026-12-27.** Refused at Level 13 and with $999; bought at Level 14. One fence job (1 Willow Crescent) and
+  one bike lane (Gateway Drive) finished with full pay and tip. Against the Pro Paintbrush, timed by the same test player:
+  - the fence's painting: 22 seconds instead of 30, about a quarter less;
+  - the whole bike lane job: 65 seconds instead of 82, about a fifth less.
+  - The 40% aim was against the free brush, and that hasn't been timed side by side.
 
 ## 8. What Maplewood keeps
 
@@ -353,7 +360,7 @@ business and customer on this list. No new portrait is needed.
 
 | Who | What | Before what |
 |---|---|---|
-| Julie | the pictures of the forklift and the Paint Sprayer; the forklift's driving on their phone | they open |
+| Julie | the forklift's driving on their phone (its look and the Paint Sprayer's are approved, 2026-12-27) | the course opens |
 | Transportation & Logistics | the forklift, its driving, where it may be driven outdoors, and the working pallets at the Academy, Produce and Junction; telling Gameplay when a player gets in, when a pallet is set down and where, and whether a warehouse has room for one more | the course |
 | Transportation & Logistics | a narrow closed area for the bike lanes; closed areas at the five dealers, the transfer yard, the van lane and the van apron; names on the three work vans that have none | those jobs |
 | World | no driveway crosses the two bike lane stretches; the Academy's upstairs floor marked for sweeping | those jobs |

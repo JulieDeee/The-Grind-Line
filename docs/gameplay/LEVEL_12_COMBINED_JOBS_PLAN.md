@@ -276,12 +276,12 @@ in 5 minutes (300 s). Designed properly after Level 12.
   house 4, and the washing follows each house's own driveway and walk.
 - **Some lots overlap a little in front** (3 and 4, 4 and 5, 6 and 7, 7 and 8), so those neighbors need one
   shared lock, or that strip left out. Houses 1 and 2 don't overlap.
-- **The Paint Sprayer** (approved by Julie, 2026-12-24: "Yes, $900"): Level 14, in the Pro Paintbrush's slot,
+- **The Paint Sprayer** (approved by Julie, 2026-12-24: "Yes, $900"; **$1,000 since 2026-12-27:** "Paint sprayer for $1000"): Level 14, in the Pro Paintbrush's slot,
   for every fence job, Maplewood's included. The aim is about 40% less time on a house's back fence; pay and
   XP don't change. Two things to settle then:
   - Maplewood's Fence Painting can't finish in under 30 s, and nonstop painting there already takes about
     28 s. So that limit has to come down, or the sprayer saves nothing there.
-  - It stays out of Shopping until Julie approves its picture and Level 14's fence jobs are ready.
+  - It stays out of Shopping until Julie approves its picture and Level 14's fence jobs are ready. (Both done, 2026-12-27.)
 
 | Job | The parts it looks for | Ready? |
 |---|---|---|

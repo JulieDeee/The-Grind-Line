@@ -1,0 +1,321 @@
+--!strict
+-- Config/Interiors (Interior Design; docs/world/SWAPPABLE_INTERIOR_STANDARD.md section 3, "Stored"):
+-- the finishes a home's rooms can have, the three looks and the plain one, and their prices.
+--
+-- Approved by Julie (2026-12-27, the home-buying plan: "yes too all"): the 12 paints, the 9 floors,
+-- $50 a room for paint and $100 a room for a floor. docs/world/OFFICE_PARK_FURNISHING.md section 10
+-- has the same tables; Lakewalk Realty's sample boards and the Home app read their colours from here,
+-- so what a player sees in the office is what they can buy.
+--
+--   * A finish is one of Roblox's own materials in a colour of ours (decision 3): paint is Plaster,
+--     floors are WoodPlanks, Carpet, CeramicTiles or Marble. Nothing here needs an upload.
+--   * Any paint goes in any room. A room's floors depend on what it's used for (FLOORS_FOR).
+--   * A look gives every room its walls and floor by what the room is used for (lookFinish). One
+--     look fits every plan, so there's no copy for each plan.
+--   * An open room keeps one floor all the way through: a living room with its kitchen takes the
+--     living room's floor in every look, and wood or tile if the owner changes it.
+--   * Only walls and floors are sold, one room at a time. Ceilings, wall tiles and splashbacks are
+--     the standard package's and stay as they are.
+--   * Colours are { r, g, b } (0-255), materials Enum.Material names, so this module needs no
+--     Roblox APIs and can be tested with Lune (tests/interiors.luau).
+--   * Ids never change once shipped: they're keys in saves (the home's `Changes`).
+
+local Interiors = {}
+
+export type Group = "Walls" | "Floor" | "Ceiling" | "Tiles" | "Splashback"
+export type Kind = "Paint" | "Wood" | "Carpet" | "Tile" | "Stone"
+
+export type Finish = {
+	id: string,
+	name: string, -- as players read it, in the Home app and on the office's boards
+	group: "Walls" | "Floor",
+	kind: Kind,
+	material: string, -- an Enum.Material name
+	color: { number }, -- { r, g, b }
+}
+
+local function paint(id: string, name: string, r: number, g: number, b: number): Finish
+	return { id = id, name = name, group = "Walls", kind = "Paint", material = "Plaster", color = { r, g, b } }
+end
+local function floor(id: string, name: string, kind: Kind, material: string, r: number, g: number, b: number): Finish
+	return { id = id, name = name, group = "Floor", kind = kind, material = material, color = { r, g, b } }
+end
+
+-- The 12 paints, in the order of the office's board (3 rows of 4). The throw pillows come in the same
+-- 12 colours (the standard, "Pillow colours").
+Interiors.PAINTS = {
+	paint("PaintWarmWhite", "Warm White", 242, 238, 230),
+	paint("PaintCream", "Cream", 236, 226, 204),
+	paint("PaintGreige", "Greige", 205, 196, 182),
+	paint("PaintStoneGray", "Stone Gray", 176, 176, 172),
+	paint("PaintCharcoal", "Charcoal", 72, 74, 78),
+	paint("PaintSage", "Sage", 163, 177, 148),
+	paint("PaintEucalyptus", "Eucalyptus", 122, 142, 124),
+	paint("PaintDustyBlue", "Dusty Blue", 138, 162, 182),
+	paint("PaintNavy", "Navy", 46, 62, 92),
+	paint("PaintTerracotta", "Terracotta", 190, 114, 84),
+	paint("PaintCaramel", "Caramel", 192, 146, 100),
+	paint("PaintBlush", "Blush", 222, 188, 178),
+}
+
+-- The 9 floors, in the order of the office's board (3 rows of 3).
+Interiors.FLOORS = {
+	floor("FloorLightOak", "Light Oak", "Wood", "WoodPlanks", 196, 160, 116),
+	floor("FloorHoneyOak", "Honey Oak", "Wood", "WoodPlanks", 176, 132, 86),
+	floor("FloorWalnut", "Walnut", "Wood", "WoodPlanks", 108, 76, 54),
+	floor("FloorOatmealCarpet", "Oatmeal Carpet", "Carpet", "Carpet", 204, 192, 172),
+	floor("FloorCharcoalCarpet", "Charcoal Carpet", "Carpet", "Carpet", 86, 86, 90),
+	floor("FloorCreamMarble", "Cream Marble", "Stone", "Marble", 230, 225, 216),
+	floor("FloorWhiteTile", "White Tile", "Tile", "CeramicTiles", 230, 228, 222),
+	floor("FloorWarmGrayTile", "Warm Gray Tile", "Tile", "CeramicTiles", 196, 194, 188),
+	floor("FloorTerracottaTile", "Terracotta Tile", "Tile", "CeramicTiles", 184, 126, 94),
+}
+
+-- What the standard package keeps everywhere, in every look (not sold).
+Interiors.FIXED = {
+	Ceiling = { material = "Plaster", color = { 246, 244, 238 } },
+	Tiles = { material = "CeramicTiles", color = { 230, 228, 222 } }, -- a bathroom's wall tiles
+	Splashback = { material = "CeramicTiles", color = { 230, 228, 222 } },
+}
+
+-- Prices in cash, one room at a time (Julie, 2026-12-27). Trying is free; the price is paid on Keep.
+-- Gameplay takes the payment.
+Interiors.PRICES = { Walls = 50, Floor = 100 }
+
+local BY_ID: { [string]: Finish } = {}
+for _, f in Interiors.PAINTS do BY_ID[f.id] = f end
+for _, f in Interiors.FLOORS do BY_ID[f.id] = f end
+
+function Interiors.get(id: string): Finish?
+	return BY_ID[id]
+end
+
+-- A room's uses (the standard: an open-plan room "takes its main use and lists the others") decide
+-- its floors. The wettest use decides: a bathroom, WC or laundry takes tile or marble; anything with
+-- a kitchen or a dining end takes wood or tile; bedrooms, studies and living rooms take wood or
+-- carpet; halls and landings take any floor.
+local WET = { Bathroom = true, EnSuite = true, WC = true, Laundry = true }
+local KITCHEN = { Kitchen = true, Dining = true }
+local SOFT = { Living = true, Den = true, Study = true, Dressing = true, Studio = true }
+local function isBedroom(use: string): boolean
+	return string.sub(use, 1, 7) == "Bedroom"
+end
+
+local FLOORS_FOR: { [string]: { [Kind]: boolean } } = {
+	Wet = { Tile = true, Stone = true },
+	Kitchen = { Wood = true, Tile = true },
+	Soft = { Wood = true, Carpet = true },
+	Any = { Wood = true, Carpet = true, Tile = true, Stone = true },
+}
+
+-- Which of FLOORS_FOR a room with these uses takes.
+function Interiors.floorClass(uses: { string }): string
+	local class = "Any"
+	for _, use in uses do
+		if WET[use] then return "Wet" end
+		if KITCHEN[use] then class = "Kitchen" end
+	end
+	if class == "Kitchen" then return class end
+	for _, use in uses do
+		if SOFT[use] or isBedroom(use) then return "Soft" end
+	end
+	return class
+end
+
+-- Whether a finish may go on this group in a room with these uses.
+function Interiors.allows(uses: { string }, group: string, id: string): boolean
+	local f = BY_ID[id]
+	if not f or f.group ~= group then return false end
+	if group == "Walls" then return true end
+	return FLOORS_FOR[Interiors.floorClass(uses)][f.kind] == true
+end
+
+-- The floors a room with these uses can have, in the board's order.
+function Interiors.floorsFor(uses: { string }): { Finish }
+	local out = {}
+	local kinds = FLOORS_FOR[Interiors.floorClass(uses)]
+	for _, f in Interiors.FLOORS do
+		if kinds[f.kind] then table.insert(out, f) end
+	end
+	return out
+end
+
+function Interiors.price(group: string): number?
+	return (Interiors.PRICES :: any)[group]
+end
+
+----------------------------------------------------------------------------------------------------
+-- The looks: Keep it plain (the standard package, free with every home) and the three collections'.
+-- Each gives the walls and floor by what a room is used for. `board` is what Lakewalk Realty's desk
+-- board for the look shows: the living room's and the bedroom's walls, the living room's floor and
+-- the collection's sofa fabric (the fabric isn't a finish: it's the board's own sample).
+----------------------------------------------------------------------------------------------------
+export type Look = {
+	id: string,
+	name: string,
+	LivingWalls: string,
+	LivingFloor: string,
+	KitchenFloor: string, -- a kitchen or dining room of its own
+	BedroomWalls: string,
+	BedroomFloor: string,
+	BathroomWalls: string,
+	BathroomFloor: string,
+	fabric: { name: string, material: string, color: { number } }?,
+}
+
+Interiors.LOOKS = {
+	{
+		id = "Plain", name = "Keep it plain",
+		LivingWalls = "PaintWarmWhite", LivingFloor = "FloorLightOak", KitchenFloor = "FloorWhiteTile",
+		BedroomWalls = "PaintWarmWhite", BedroomFloor = "FloorLightOak",
+		BathroomWalls = "PaintWarmWhite", BathroomFloor = "FloorWhiteTile",
+	},
+	{
+		id = "ModernComfort", name = "Modern Comfort",
+		LivingWalls = "PaintCream", LivingFloor = "FloorLightOak", KitchenFloor = "FloorWhiteTile",
+		BedroomWalls = "PaintBlush", BedroomFloor = "FloorOatmealCarpet",
+		BathroomWalls = "PaintWarmWhite", BathroomFloor = "FloorWhiteTile",
+		fabric = { name = "Cream boucle", material = "Fabric", color = { 236, 228, 212 } },
+	},
+	{
+		id = "UrbanLiving", name = "Urban Living",
+		LivingWalls = "PaintGreige", LivingFloor = "FloorWalnut", KitchenFloor = "FloorWarmGrayTile",
+		BedroomWalls = "PaintNavy", BedroomFloor = "FloorCharcoalCarpet",
+		BathroomWalls = "PaintStoneGray", BathroomFloor = "FloorWarmGrayTile",
+		fabric = { name = "Caramel leather", material = "Leather", color = { 166, 104, 58 } },
+	},
+	{
+		id = "NaturalRetreat", name = "Natural Retreat",
+		LivingWalls = "PaintSage", LivingFloor = "FloorHoneyOak", KitchenFloor = "FloorTerracottaTile",
+		BedroomWalls = "PaintEucalyptus", BedroomFloor = "FloorHoneyOak",
+		BathroomWalls = "PaintCream", BathroomFloor = "FloorTerracottaTile",
+		fabric = { name = "Sage linen", material = "Fabric", color = { 160, 172, 146 } },
+	},
+} :: { Look }
+
+Interiors.PLAIN = "Plain"
+
+local LOOK_BY_ID: { [string]: Look } = {}
+for _, l in Interiors.LOOKS do LOOK_BY_ID[l.id] = l end
+
+function Interiors.look(id: string): Look?
+	return LOOK_BY_ID[id]
+end
+
+-- Which row of a look a room follows, by its uses: "Living" (living rooms, halls, landings, and an
+-- open room with its kitchen), "Kitchen" (a kitchen or dining room of its own), "Bedroom" (bedrooms,
+-- studies, dressing rooms), "Bathroom" (bathrooms, WCs, laundries), or nil (outdoors).
+function Interiors.lookRow(uses: { string }): string?
+	local main = uses[1]
+	if main == nil or main == "Balcony" or main == "Terrace" or main == "Outdoor" then return nil end
+	if WET[main] then return "Bathroom" end
+	if isBedroom(main) or main == "Study" or main == "Dressing" or main == "Den" then return "Bedroom" end
+	if KITCHEN[main] then return "Kitchen" end
+	return "Living"
+end
+
+-- The finish a look gives a room's walls or floor.
+function Interiors.lookFinish(lookId: string, uses: { string }, group: string): string?
+	local l = LOOK_BY_ID[lookId] or LOOK_BY_ID[Interiors.PLAIN]
+	local row = Interiors.lookRow(uses)
+	if row == nil then return nil end
+	local key = if group == "Walls"
+		then (if row == "Kitchen" then "Living" else row) .. "Walls"
+		elseif group == "Floor" then row .. "Floor"
+		else nil
+	if key == nil then return nil end
+	return (l :: any)[key]
+end
+
+-- The look's own finish first, then the rest in the board's order: what the Home app's room page lists
+-- (the 12 paints, or the 4 to 6 floors that suit the room).
+function Interiors.options(lookId: string, uses: { string }, group: string): { string }
+	local own = Interiors.lookFinish(lookId, uses, group)
+	local list: { Finish } = if group == "Walls" then Interiors.PAINTS else Interiors.floorsFor(uses)
+	local out = {}
+	if own then table.insert(out, own) end
+	for _, f in list do
+		if f.id ~= own then table.insert(out, f.id) end
+	end
+	return out
+end
+
+----------------------------------------------------------------------------------------------------
+-- The standard package (decision 6): the kitchen, bathroom, laundry, light fittings and blinds that
+-- come with every home of a plan, free. Furniture isn't part of it. Sizes are studs: w across a
+-- piece's front, h up, d from its front to its back. A prop is a model in ReplicatedStorage's
+-- InteriorProps, made in a claimed Studio turn; while one isn't there, nothing is drawn in its place
+-- (a pendant falls back to the flush light). Its front is its -Z, as the furniture's.
+----------------------------------------------------------------------------------------------------
+Interiors.TRIM = { material = "SmoothPlastic", color = { 244, 242, 236 } } -- skirting, filler, blinds' cassettes
+Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: rims, rails, taps
+Interiors.GLASS = { material = "Glass", color = { 226, 236, 238 }, transparency = 0.7 } -- the bath screen
+Interiors.MIRROR = { material = "Glass", color = { 206, 212, 214 }, reflectance = 0.45 }
+
+-- The kitchen (the standard, "Kitchens are modular"): 3-wide units along the run's place, a filler
+-- for what's left, one worktop over every unit but the tall one, a tiled splashback from the worktop
+-- to the wall cabinets, the wall cabinets over the sink and the plain unit, and the hood over the hob.
+Interiors.KITCHEN = {
+	UNIT = 3, -- each unit's width
+	WORKTOP = 3.3, -- the worktop's top over the floor
+	WORKTOP_T = 0.15,
+	OVERHANG = 0.05, -- the worktop past the units' fronts
+	WALL_BOTTOM = 5.5, WALL_TOP = 7.9, WALL_D = 1.2, -- the wall cabinets, and the tall unit's top
+	worktop = { material = "Granite", color = { 214, 210, 202 } }, -- a pale quartz look
+	units = {
+		Fridge = { prop = "KitchenFridge", tall = true }, -- a fridge-freezer behind a cabinet door
+		Sink = { prop = "KitchenSinkUnit", above = "KitchenWallCabinet", tap = "TradeFaucet" },
+		Hob = { prop = "KitchenOvenUnit", above = "KitchenHood" }, -- the oven under, the hob in the worktop
+		Plain = { prop = "KitchenDrawerUnit", above = "KitchenWallCabinet" },
+		Corner = { prop = "KitchenCornerUnit" }, -- for an L (not in the flats)
+	},
+	HOB = { w = 2.0, d = 1.7 }, -- the ceramic hob set into the worktop (a part: black glass)
+}
+
+-- The other sets, by kind: a prop and its box, and the parts that go with it.
+Interiors.SETS = {
+	-- the flats' laundry closet: a stacked washer and dryer (the standard: "4 x 3.2"), the stack at the
+	-- closet's left, three shelves beside it
+	LaundryStack = { kind = "Laundry", prop = "LaundryStack", w = 2.4, h = 6.2, d = 2.6, align = "left", shelves = 3 },
+	-- the bath: built in along the back wall, its tap end on the right; a tiled ledge fills the rest of
+	-- the place, a glass screen on the rim at the shower end, the mixer and shower on the end wall
+	BathBuiltIn = { kind = "Bath", prop = "BathTub", w = 6.6, h = 2.0, d = 3.0, align = "right", ledge = true, screen = 2.4 },
+	-- reused: Sawyer Lumber's display pieces, approved 2026-12-16 (docs/world/ASSET_LIBRARY.md)
+	BasinVanity = { kind = "Basin", prop = "SawyerVanity", w = 3.0, h = 3.2, d = 2.0, mirror = { w = 2.6, h = 3.0, bottom = 4.4 } },
+	ToiletStandard = { kind = "Toilet", prop = "SawyerToilet", w = 1.6, h = 2.9, d = 2.6 },
+}
+
+-- Light fittings: each takes a light point; its light matches the shell's (Residential's homeLight:
+-- warm white, brightness 1.2, the point's range, no shadow). No lighting changes.
+Interiors.LIGHT = { color = { 255, 233, 204 }, brightness = 1.2, glow = { 255, 238, 214 } }
+Interiors.FITTINGS = {
+	FlushLight = { kind = "Flush", d = 1.7 }, -- a nickel rim and an opal diffuser, 1.7 across
+	Pendant = { kind = "Pendant", prop = "PendantShade", d = 1.6, h = 1.0, bottom = 6.0 }, -- over a table
+}
+
+-- Window treatments: the standard package's roller blind, drawn raised so the owner sees out (the
+-- standard, section 2). Its cassette over the window and its bottom bar under it.
+Interiors.WINDOW_TREATMENTS = {
+	RollerBlind = { cassette = 0.42, bar = 0.12, fabric = { material = "Fabric", color = { 232, 226, 214 } } },
+}
+
+-- Tiles in the bathrooms: how high each tiled surface goes (Residential gives where; the height is
+-- ours). Behind the basin and toilet to the mirror's foot; round the bath to the door heads.
+Interiors.TILE_TOP = { TilesLeft = 4.4, TilesBack = 7.6, TilesRight = 7.6 }
+
+-- Each plan's standard package.
+--   kitchen: the units from the run's front end (the end nearest the front wall; for a run along x,
+--     its low-x end), the filler after the last;
+--   sets: each set place's choice; lights: each light point's (default for the rest);
+--   windows: every window's.
+Interiors.PACKAGES = {
+	AP1 = {
+		kitchen = { "Fridge", "Sink", "Plain", "Hob" }, -- the fridge in the corner by the front wall
+		sets = { ["Hall.Laundry"] = "LaundryStack", ["Bathroom.Bath"] = "BathBuiltIn",
+			["Bathroom.Basin"] = "BasinVanity", ["Bathroom.Toilet"] = "ToiletStandard" },
+		lights = { default = "FlushLight", ["Living.CeilingLight4"] = "Pendant" },
+		windows = "RollerBlind",
+	},
+}
+
+return Interiors

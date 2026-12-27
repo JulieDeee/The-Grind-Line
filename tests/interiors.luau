@@ -1,0 +1,390 @@
+-- Tests for Config/Interiors and Util/InteriorRecord (Interior Design). Pure Luau, no Roblox APIs.
+-- Run from the project root:
+--   lune run tests/interiors
+-- Kept apart from tests/run.luau, which every department edits, so this file is Interior Design's own.
+
+local Interiors = require("../src/shared/Config/Interiors")
+local InteriorRecord = require("../src/shared/Util/InteriorRecord")
+local InteriorLayout = require("../src/shared/Util/InteriorLayout")
+-- Residential's rooms and places (moves to src/shared/Config/HomePlans in a Studio turn: change this
+-- path then)
+local HomePlans = require("../tools/westbridge-build/HomePlans")
+
+local passed, failed = 0, 0
+local function ok(cond: any, what: string)
+	if cond then
+		passed += 1
+	else
+		failed += 1
+		print("FAIL: " .. what)
+	end
+end
+local function eq(a: any, b: any, what: string)
+	ok(a == b, what .. " (got " .. tostring(a) .. ", wanted " .. tostring(b) .. ")")
+end
+
+----------------------------------------------------------------------------------------------------
+-- The finishes (Julie, 2026-12-27: 12 paints, 9 floors, $50 and $100 a room)
+----------------------------------------------------------------------------------------------------
+eq(#Interiors.PAINTS, 12, "12 paints")
+eq(#Interiors.FLOORS, 9, "9 floors")
+local MATERIALS = { Plaster = true, WoodPlanks = true, Carpet = true, CeramicTiles = true, Marble = true }
+local seen = {}
+for _, list in { Interiors.PAINTS, Interiors.FLOORS } do
+	for _, f in list do
+		ok(not seen[f.id], "ids are unique: " .. f.id)
+		seen[f.id] = true
+		ok(#f.id <= 50 and #f.name <= 50, "id and name fit an attribute (50): " .. f.id)
+		ok(MATERIALS[f.material], "a Roblox material we use: " .. f.id .. " " .. f.material)
+		eq(#f.color, 3, "three colour values: " .. f.id)
+		for _, c in f.color do
+			ok(c >= 0 and c <= 255 and c == math.floor(c), "colour 0-255: " .. f.id)
+		end
+		eq(Interiors.get(f.id), f, "get finds " .. f.id)
+	end
+end
+for _, f in Interiors.PAINTS do
+	eq(f.group, "Walls", "a paint is for walls: " .. f.id)
+	eq(f.material, "Plaster", "paint is Plaster: " .. f.id)
+end
+for _, f in Interiors.FLOORS do eq(f.group, "Floor", "a floor is for floors: " .. f.id) end
+-- as section 10's tables and Julie's colour sheet
+local ww = Interiors.get("PaintWarmWhite") :: any
+eq(ww.color[1] .. "," .. ww.color[2] .. "," .. ww.color[3], "242,238,230", "Warm White as approved")
+local tt = Interiors.get("FloorTerracottaTile") :: any
+eq(tt.color[1] .. "," .. tt.color[2] .. "," .. tt.color[3], "184,126,94", "Terracotta Tile as approved")
+eq((Interiors.get("FloorCreamMarble") :: any).material, "Marble", "Cream Marble is Marble")
+eq(Interiors.price("Walls"), 50, "paint: $50 a room")
+eq(Interiors.price("Floor"), 100, "a floor: $100 a room")
+eq(Interiors.price("Ceiling"), nil, "ceilings aren't sold")
+eq(Interiors.get("PaintNope"), nil, "an unknown id is nothing")
+
+----------------------------------------------------------------------------------------------------
+-- Which floors go in which room
+----------------------------------------------------------------------------------------------------
+eq(#Interiors.floorsFor({ "Living" }), 5, "a living room: 3 woods and 2 carpets")
+eq(#Interiors.floorsFor({ "Living", "Kitchen", "Dining" }), 6, "an open room with its kitchen: 3 woods and 3 tiles")
+eq(#Interiors.floorsFor({ "Kitchen" }), 6, "a kitchen: wood or tile")
+eq(#Interiors.floorsFor({ "Bedroom1" }), 5, "a bedroom: wood or carpet")
+eq(#Interiors.floorsFor({ "Bedroom2" }), 5, "any bedroom: wood or carpet")
+eq(#Interiors.floorsFor({ "Bathroom" }), 4, "a bathroom: 3 tiles and marble")
+eq(#Interiors.floorsFor({ "Hall" }), 9, "a hall: any floor")
+eq(#Interiors.floorsFor({ "Bathroom", "Laundry" }), 4, "a bathroom with laundry: tile or marble")
+ok(not Interiors.allows({ "Living", "Kitchen" }, "Floor", "FloorOatmealCarpet"), "no carpet where there's a kitchen")
+ok(Interiors.allows({ "Living", "Kitchen" }, "Floor", "FloorWhiteTile"), "tile where there's a kitchen")
+ok(not Interiors.allows({ "Bathroom" }, "Floor", "FloorLightOak"), "no wood in a bathroom")
+ok(not Interiors.allows({ "Living" }, "Floor", "PaintSage"), "a paint isn't a floor")
+ok(not Interiors.allows({ "Living" }, "Walls", "FloorWalnut"), "a floor isn't a paint")
+for _, f in Interiors.PAINTS do
+	ok(Interiors.allows({ "Bathroom" }, "Walls", f.id), "every paint in every room: " .. f.id)
+end
+
+----------------------------------------------------------------------------------------------------
+-- The looks
+----------------------------------------------------------------------------------------------------
+eq(#Interiors.LOOKS, 4, "Keep it plain and the three collections")
+local ROOMS = {
+	{ "Living" }, { "Living", "Kitchen", "Dining" }, { "Kitchen" }, { "Dining" }, { "Hall" }, { "Landing" },
+	{ "Bedroom1" }, { "Bedroom2" }, { "Study" }, { "Bathroom" }, { "WC" }, { "Laundry" }, { "Studio" },
+}
+for _, look in Interiors.LOOKS do
+	ok(#look.name <= 50, "look name fits: " .. look.id)
+	for _, uses in ROOMS do
+		for _, group in { "Walls", "Floor" } do
+			local id = Interiors.lookFinish(look.id, uses, group)
+			ok(id ~= nil and Interiors.allows(uses, group, id :: string),
+				look.id .. " gives " .. uses[1] .. " " .. group .. " an allowed finish (" .. tostring(id) .. ")")
+		end
+	end
+	ok(Interiors.lookFinish(look.id, { "Balcony" }, "Floor") == nil, "a look doesn't touch the balcony: " .. look.id)
+end
+-- an open room keeps one floor: the living room's, in every look
+local openFloors = {}
+for _, look in Interiors.LOOKS do
+	table.insert(openFloors, Interiors.lookFinish(look.id, { "Living", "Kitchen", "Dining" }, "Floor") :: string)
+end
+eq(table.concat(openFloors, " "), "FloorLightOak FloorLightOak FloorWalnut FloorHoneyOak",
+	"the open room takes the living room's floor in all four looks")
+eq(Interiors.lookFinish("ModernComfort", { "Kitchen" }, "Floor"), "FloorWhiteTile", "a kitchen of its own takes the kitchen floor")
+eq(Interiors.lookFinish("ModernComfort", { "Kitchen" }, "Walls"), "PaintCream", "and the living room's walls")
+eq(Interiors.lookFinish("UrbanLiving", { "Bedroom1" }, "Walls"), "PaintNavy", "Urban Living's bedroom is Navy")
+eq(Interiors.lookFinish("NaturalRetreat", { "Bathroom" }, "Floor"), "FloorTerracottaTile", "Natural Retreat's bathroom floor")
+eq(Interiors.lookFinish("Plain", { "Bathroom" }, "Floor"), "FloorWhiteTile", "plain: white tile in the bathroom")
+eq(Interiors.lookFinish("Nope", { "Living" }, "Walls"), "PaintWarmWhite", "an unknown look reads as plain")
+for _, uses in ROOMS do
+	eq(Interiors.lookFinish("Plain", uses, "Walls"), "PaintWarmWhite", "plain walls are Warm White: " .. uses[1])
+end
+for _, id in { "ModernComfort", "UrbanLiving", "NaturalRetreat" } do
+	local look = Interiors.look(id) :: any
+	ok(look.fabric ~= nil and #look.fabric.name <= 50, "each collection's board has its fabric: " .. id)
+end
+eq((Interiors.look("UrbanLiving") :: any).fabric.material, "Leather", "Urban Living's fabric is leather")
+
+----------------------------------------------------------------------------------------------------
+-- A home's record, on block A's flat (the rooms as the standard names them; Residential's list
+-- gives the real surfaces)
+----------------------------------------------------------------------------------------------------
+local AP1: InteriorRecord.Plan = {
+	id = "AP1",
+	rooms = {
+		{ id = "Living", uses = { "Living", "Kitchen", "Dining" }, surfaces = {
+			{ id = "WallFront", group = "Walls" }, { id = "WallLeft", group = "Walls" }, { id = "WallRight", group = "Walls" },
+			{ id = "Floor", group = "Floor" }, { id = "Ceiling", group = "Ceiling" }, { id = "Splashback", group = "Splashback" },
+		} },
+		{ id = "Hall", uses = { "Hall" }, surfaces = {
+			{ id = "WallBack", group = "Walls" }, { id = "Floor", group = "Floor" }, { id = "Ceiling", group = "Ceiling" },
+		} },
+		{ id = "Bedroom1", uses = { "Bedroom1" }, surfaces = {
+			{ id = "WallFront", group = "Walls" }, { id = "WallLeft", group = "Walls" }, { id = "Floor", group = "Floor" },
+			{ id = "Ceiling", group = "Ceiling" },
+		} },
+		{ id = "Bathroom", uses = { "Bathroom" }, surfaces = {
+			{ id = "WallBack", group = "Walls" }, { id = "TilesBack", group = "Tiles" }, { id = "Floor", group = "Floor" },
+			{ id = "Ceiling", group = "Ceiling" },
+		} },
+		{ id = "Balcony", uses = { "Balcony" }, surfaces = { { id = "Floor", group = "Floor" } } },
+	},
+}
+
+local plain = InteriorRecord.resolve(AP1, nil)
+eq(plain["Living.WallFront"].finish, "PaintWarmWhite", "no record: plain walls")
+eq(plain["Living.Floor"].finish, "FloorLightOak", "no record: the open room in light oak")
+eq(plain["Living.Floor"].material, "WoodPlanks", "drawn as wood planks")
+eq(plain["Bathroom.Floor"].finish, "FloorWhiteTile", "no record: a white tile bathroom")
+eq(plain["Living.Ceiling"].material, "Plaster", "ceilings are the package's plaster")
+eq(plain["Living.Ceiling"].finish, nil, "a ceiling isn't a finish anyone bought")
+eq(plain["Bathroom.TilesBack"].material, "CeramicTiles", "wall tiles are the package's")
+eq(plain["Living.Splashback"].material, "CeramicTiles", "the splashback is the package's")
+eq(plain["Balcony.Floor"], nil, "the balcony isn't drawn by a look")
+
+local mc = InteriorRecord.resolve(AP1, { Look = "ModernComfort" })
+eq(mc["Living.WallLeft"].finish, "PaintCream", "Modern Comfort: cream living room")
+eq(mc["Bedroom1.Floor"].finish, "FloorOatmealCarpet", "Modern Comfort: oatmeal carpet in the bedroom")
+eq(mc["Hall.WallBack"].finish, "PaintCream", "the hall follows the living room")
+
+local ul = { Look = "UrbanLiving", Changes = { ["Living.Walls"] = "PaintSage", ["Living.Floor"] = "FloorOatmealCarpet" } }
+local r = InteriorRecord.resolve(AP1, ul)
+eq(r["Living.WallFront"].finish, "PaintSage", "a bought paint shows")
+eq(r["Living.Floor"].finish, "FloorWalnut", "a carpet saved in the open room is ignored: the look's walnut shows")
+eq(r["Bedroom1.WallFront"].finish, "PaintNavy", "rooms not changed keep the look")
+eq(InteriorRecord.resolve(AP1, { Look = "Nope" })["Living.WallFront"].finish, "PaintWarmWhite", "an unknown look draws plain")
+eq(InteriorRecord.resolve(AP1, { Changes = { ["Living.Walls"] = "PaintNope" } })["Living.WallFront"].finish,
+	"PaintWarmWhite", "an unknown finish in a save is ignored")
+
+-- checking a change before it's paid
+local good, price = InteriorRecord.check(AP1, nil, "Living", "Floor", "FloorWhiteTile")
+ok(good, "tile in the open room may be bought")
+eq(price, 100, "for $100")
+good, price = InteriorRecord.check(AP1, nil, "Bedroom1", "Walls", "PaintBlush")
+ok(good and price == 50, "a bedroom's paint: $50")
+local refused, why = InteriorRecord.check(AP1, nil, "Living", "Floor", "FloorCharcoalCarpet")
+ok(not refused and why == "not for this room", "no carpet in the open room")
+refused, why = InteriorRecord.check(AP1, nil, "Living", "Walls", "PaintWarmWhite")
+ok(not refused and why == "already there", "nobody pays for what's already there")
+refused, why = InteriorRecord.check(AP1, nil, "Living", "Ceiling", "PaintSage")
+ok(not refused and why == "not for sale", "ceilings aren't sold")
+refused, why = InteriorRecord.check(AP1, nil, "Balcony", "Floor", "FloorWalnut")
+ok(not refused and why == "outdoors", "the balcony isn't decorated")
+refused, why = InteriorRecord.check(AP1, nil, "Attic", "Walls", "PaintSage")
+ok(not refused and why == "no such room", "an unknown room")
+
+-- the record after a change
+local living = AP1.rooms[1]
+local after = InteriorRecord.withChange({ Look = "UrbanLiving" }, living, "Walls", "PaintSage")
+eq((after.Changes :: any)["Living.Walls"], "PaintSage", "the change is saved")
+eq(after.Look, "UrbanLiving", "the look stays")
+local back = InteriorRecord.withChange(after, living, "Walls", "PaintGreige")
+eq((back.Changes :: any)["Living.Walls"], nil, "going back to the look's own paint clears the entry")
+ok(#InteriorRecord.key("Bedroom1", "Floor") <= 50, "a change's key fits in 50")
+
+-- what a whole new look costs
+local cost, changed = InteriorRecord.lookCost(AP1, nil, "ModernComfort")
+-- plain to Modern Comfort: living walls, hall walls, bedroom walls and floor change; the floors of
+-- the open room and hall and the whole bathroom are the same in both
+eq(cost, 50 + 50 + 50 + 100, "plain to Modern Comfort on this flat")
+eq(#changed, 4, "four walls and floors change")
+cost = InteriorRecord.lookCost(AP1, nil, "UrbanLiving")
+eq(cost, 4 * 50 + 4 * 100, "plain to Urban Living changes every wall and floor")
+cost = InteriorRecord.lookCost(AP1, { Look = "UrbanLiving" }, "UrbanLiving")
+eq(cost, 0, "the look already shown costs nothing")
+cost = InteriorRecord.lookCost(AP1, ul, "UrbanLiving")
+eq(cost, 50, "putting back the look's paint in the one changed room: $50")
+
+----------------------------------------------------------------------------------------------------
+-- Block A's flat as Residential wrote it (tools/westbridge-build/HomePlans.luau)
+----------------------------------------------------------------------------------------------------
+local ap1 = HomePlans.PLANS.AP1 :: any
+local function room(plan: any, id: string): any
+	for _, r in plan.rooms do
+		if r.id == id then return r end
+	end
+	return nil
+end
+local hall = room(ap1, "Hall")
+eq(hall.paintsWith, "Living", "the hall and laundry closet go with the living room")
+local real = InteriorRecord.resolve(ap1, nil)
+eq(real["Hall.Floor"].finish, "FloorLightOak", "plain: the hall has the living room's light oak (not a laundry's tile)")
+eq(real["Hall.WallBack"].finish, "PaintWarmWhite", "plain: the hall's walls are the living room's")
+eq(real["Bedroom1.Floor"].finish, "FloorLightOak", "plain: the bedroom in light oak")
+eq(real["Bathroom.Floor"].finish, "FloorWhiteTile", "plain: the bathroom in white tile")
+eq(real["Bathroom.TilesBack"].material, "CeramicTiles", "the bath's wall is tiled")
+eq(real["Balcony.Floor"], nil, "the balcony is the shell's")
+local ul2 = InteriorRecord.resolve(ap1, { Look = "UrbanLiving" })
+eq(ul2["Hall.Floor"].finish, "FloorWalnut", "Urban Living: walnut through the living room and hall")
+eq(ul2["Bedroom1.WallBack"].finish, "PaintNavy", "Urban Living: a navy bedroom")
+local tiled = InteriorRecord.resolve(ap1, { Look = "", Changes = { ["Living.Floor"] = "FloorWarmGrayTile" } })
+eq(tiled["Hall.Floor"].finish, "FloorWarmGrayTile", "a new living room floor runs on into the hall")
+refused, why = InteriorRecord.check(ap1, nil, "Hall", "Floor", "FloorWalnut")
+ok(not refused and why == "goes with Living", "the hall isn't sold on its own")
+good, price = InteriorRecord.check(ap1, nil, "Living", "Floor", "FloorWarmGrayTile")
+ok(good and price == 100, "the open room's floor: $100 for the whole room, hall included")
+eq(#InteriorRecord.soldRooms(ap1), 3, "three rooms to paint: the living room, the bedroom and the bathroom")
+-- the plan's own sum: "$450 of walls and floors" in the smaller flat
+eq((InteriorRecord.lookCost(ap1, nil, "UrbanLiving")), 450, "plain to Urban Living: $450, as the plan says")
+eq((InteriorRecord.lookCost(ap1, nil, "ModernComfort")), 200, "plain to Modern Comfort: living walls, bedroom walls and floor")
+eq(InteriorRecord.savedLook("Plain"), "", "Keep it plain is saved as an empty look")
+eq(InteriorRecord.lookOf({ Look = "" }), "Plain", "an empty look reads as Keep it plain")
+local plainAfter = InteriorRecord.withChange({ Look = "" }, room(ap1, "Bedroom1"), "Walls", "PaintSage")
+eq(plainAfter.Look, "", "a change on a plain home keeps the empty look")
+local opts = Interiors.options("UrbanLiving", { "Bedroom" }, "Floor")
+eq(opts[1], "FloorCharcoalCarpet", "the room page lists the look's own floor first")
+eq(#opts, 5, "and the bedroom's other floors after it")
+eq(#Interiors.options("Plain", { "Living", "Kitchen", "Dining" }, "Walls"), 12, "all 12 paints on the room page")
+
+----------------------------------------------------------------------------------------------------
+-- The layout: what a screen draws in block A's flat
+----------------------------------------------------------------------------------------------------
+local function inRects(rects: { any }, x: number, z: number, pad: number): boolean
+	for _, r in rects do
+		if x >= r.x0 - pad and x <= r.x1 + pad and z >= r.z0 - pad and z <= r.z1 + pad then return true end
+	end
+	return false
+end
+-- a floor-standing piece's footprint { x0, x1, z0, z1 }
+local function footprint(s: any): { number }
+	local w, d = s.size[1], s.size[3]
+	if s.kind == "Prop" then
+		local ex = if s.face[2] ~= 0 then w else d
+		local ez = if s.face[2] ~= 0 then d else w
+		return { s.pos[1] - ex / 2, s.pos[1] + ex / 2, s.pos[3] - ez / 2, s.pos[3] + ez / 2 }
+	end
+	return { s.pos[1] - w / 2, s.pos[1] + w / 2, s.pos[3] - d / 2, s.pos[3] + d / 2 }
+end
+local function overlaps(a: { number }, r: any): boolean
+	return a[1] < r.x1 - 0.001 and a[2] > r.x0 + 0.001 and a[3] < r.z1 - 0.001 and a[4] > r.z0 + 0.001
+end
+
+for _, mirrored in { false, true } do
+	local tag = if mirrored then " (mirrored)" else ""
+	local plan = if mirrored then HomePlans.mirror(ap1) else ap1
+	local built = InteriorLayout.build(ap1, nil, mirrored)
+	local c = InteriorLayout.count(built)
+	ok(c.parts <= 300, "within the flats' 300 parts" .. tag .. " (" .. c.parts .. ")")
+	ok(c.lights <= 12, "within the flats' 12 lights" .. tag .. " (" .. c.lights .. ")")
+	eq(c.lights, 8, "a fitting at each of the 8 light points" .. tag)
+	local distinct = 0
+	for _ in c.props do distinct += 1 end
+	ok(distinct <= 45, "within 45 separate meshes" .. tag .. " (" .. distinct .. ")")
+	local names = {}
+	for _, s in built do
+		ok(not names[s.name], "names are unique: " .. s.name .. tag)
+		names[s.name] = true
+		local bytes = #s.name
+		for k, v in s.attrs do
+			ok(type(v) ~= "string" or #v <= 50, "an attribute fits 50: " .. s.name .. "." .. k)
+			bytes += #k + (if type(v) == "string" then #v else 8)
+		end
+		ok(bytes < 1024, "attributes fit an instance: " .. s.name)
+		local r = room(plan, s.room)
+		ok(inRects(r.rects, s.pos[1], s.pos[3], 0.6), "inside its room: " .. s.name .. tag)
+		if s.kind ~= "Light" then
+			ok(s.size ~= nil and s.size[1] > 0 and s.size[2] > 0 and s.size[3] > 0, "a size: " .. s.name)
+			local top = s.pos[2] + s.size[2] / 2
+			ok(s.pos[2] - s.size[2] / 2 >= -0.001 and top <= r.height + 0.001, "between floor and ceiling: " .. s.name .. tag)
+		end
+		if s.floor then
+			-- a set stays inside its place, and so off every way that's kept clear
+			local placeId = s.attrs.Place
+			local place
+			for _, p in r.sets do
+				if p.id == placeId then place = p end
+			end
+			ok(place ~= nil, "a set has its place: " .. s.name)
+			if place then
+				local fp = footprint(s)
+				local px0, px1 = place.x - place.w / 2, place.x + place.w / 2
+				local pz0, pz1 = place.z - place.d / 2, place.z + place.d / 2
+				ok(fp[1] >= px0 - 0.001 and fp[2] <= px1 + 0.001 and fp[3] >= pz0 - 0.001 and fp[4] <= pz1 + 0.001,
+					"inside its place: " .. s.name .. tag)
+			end
+			for _, clear in r.clear do
+				ok(not overlaps(footprint(s), clear), s.name .. " keeps " .. clear.name .. " clear" .. tag)
+			end
+		end
+		if s.attrs.Group == "Tiles" then
+			ok(s.pos[2] + s.size[2] / 2 <= 7.6 + 0.001, "tiles no higher than the door heads: " .. s.name)
+		end
+	end
+	-- every wall and floor of every room inside has its layer
+	for _, r in plan.rooms do
+		if Interiors.lookRow(r.uses) ~= nil then
+			for _, s in r.surfaces do
+				if s.group == "Walls" or s.group == "Floor" then
+					ok(names[r.id .. "." .. s.id .. ".1"], "drawn: " .. r.id .. "." .. s.id .. tag)
+				end
+			end
+		end
+	end
+	-- the kitchen: four units, then a filler of 1.0, one worktop past the fridge, one splashback
+	local kitchenPlace = room(plan, "Living").sets[1]
+	local slots, filler = InteriorLayout.kitchenSlots(kitchenPlace, Interiors.PACKAGES.AP1.kitchen)
+	eq(#slots, 4, "four kitchen units" .. tag)
+	ok(math.abs(filler - 1) < 0.001, "and a filler of 1.0" .. tag)
+	ok(names["Living.Kitchen.Worktop1_1"] and not names["Living.Kitchen.Worktop1_2"] and not names["Living.Kitchen.Worktop2_1"],
+		"one worktop over the plain unit, the hob and the filler" .. tag)
+	ok(names["Living.Kitchen.Splashback1"] and not names["Living.Kitchen.Splashback2"], "one splashback" .. tag)
+end
+
+-- where things are, in the plan's terms (x = lx - 18.5, z = 18.5 - lz)
+local specs = InteriorLayout.build(ap1, nil, false)
+local byName = {}
+for _, s in specs do byName[s.name] = s end
+local fridge = byName["Living.Kitchen.Fridge1"]
+ok(math.abs(fridge.pos[3] - 15) < 0.001, "the fridge in the corner by the front wall (lz 2-5)")
+eq(fridge.face[1], -1, "the kitchen faces into the room")
+ok(math.abs(byName["Living.Kitchen.Filler"].pos[3] - 4) < 0.001, "the filler at the hall end (lz 14-15)")
+local stack = byName["Hall.Laundry.Stack"]
+ok(math.abs(stack.pos[1] - (14.4 + 1.2 - 18.5)) < 0.001, "the washer and dryer at the closet's left")
+local tub = byName["Bathroom.Bath.Tub"]
+ok(math.abs(tub.pos[1] - (23.0 - 3.3 - 18.5)) < 0.001, "the bath's tap end on the right wall")
+ok(byName["Bathroom.Bath.Ledge"] ~= nil, "a tiled ledge at the other end")
+eq(byName["Living.CeilingLight4.Shade"].prop, "PendantShade", "a pendant over the table")
+eq(byName["Living.CeilingLight4.Shade"].fallback, "FlushLight", "a flush light until the pendant is made")
+eq(byName["Living.Window2.Cassette"].attrs.Window, "Window2", "the balcony door has its blind")
+local mspecs = InteriorLayout.build(ap1, nil, true)
+local mByName = {}
+for _, s in mspecs do mByName[s.name] = s end
+ok(math.abs(mByName["Living.Kitchen.Fridge1"].pos[1] + fridge.pos[1]) < 0.001, "mirrored: the kitchen on the other side")
+eq(mByName["Living.Kitchen.Fridge1"].face[1], 1, "mirrored: and facing the other way")
+ok(math.abs(mByName["Living.Kitchen.Fridge1"].pos[3] - 15) < 0.001, "mirrored: the fridge still by the front wall")
+-- a record changes only the finishes
+local urban = InteriorLayout.build(ap1, { Look = "UrbanLiving" }, false)
+local uByName = {}
+for _, s in urban do uByName[s.name] = s end
+eq(uByName["Bedroom1.WallBack.1"].attrs.Finish, "PaintNavy", "the record's look is drawn")
+eq(uByName["Hall.Floor.1"].attrs.Finish, "FloorWalnut", "the hall's floor goes with the living room's")
+eq(#urban, #specs, "a look changes colours, never what's drawn")
+local bare = InteriorLayout.build(ap1, nil, false, function(): boolean return false end)
+local bByName = {}
+for _, s in bare do bByName[s.name] = s end
+ok(bByName["Living.CeilingLight4.Shade"] == nil and bByName["Living.CeilingLight4.Diffuser"] ~= nil,
+	"no pendant model yet: a flush light over the table")
+eq(bByName["Living.CeilingLight4.Light"].pos[2], 10, "its light 1.0 under the ceiling, as the others")
+eq(InteriorLayout.count(bare).lights, 8, "still a light at every point")
+local fitting = InteriorLayout.fitting("Living", room(ap1, "Living").lights[4], "FlushLight")
+eq(#fitting, 3, "a flush light: its rim, its diffuser and its light")
+eq(fitting[3].brightness, 1.2, "the shell's own light: brightness 1.2")
+eq(fitting[3].range, 16, "and the point's range")
+
+print(string.format("interiors: %d passed, %d failed", passed, failed))
+if failed > 0 then error("interiors tests failed") end
