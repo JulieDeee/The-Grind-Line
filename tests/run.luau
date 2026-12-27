@@ -28006,17 +28006,18 @@ test("office park: office B is Fernway Property Care, its touches office B's onl
 	local n = 0
 	for _ in samples:gmatch("Enum%.Material%.%a+") do n += 1 end
 	eq(n, 6, "six samples")
-	-- (2026-12-27, Julie: "yes update the colors") turf and bark mulch on the town's own surfaces, the
-	-- mulch untinted so it doesn't go dark; the other four as they were; the variant reaches the part
-	eq(samples:find('{ "TURF", Enum.Material.Grass, rgb(96, 132, 62), "GL_Lawn" },', 1, true) ~= nil, true, "turf: the town's lawn")
-	eq(samples:find('{ "BARK MULCH", Enum.Material.Ground, rgb(255, 255, 255), "GL_Mulch" },', 1, true) ~= nil, true, "bark mulch: the town's mulch, untinted")
+	-- (2026-12-27, Julie: "yes update the colors"; picked side by side in Studio) turf on Roblox's own
+	-- Grass as the town's lawns, a lighter green for the room; bark mulch on the town's GL_Mulch2,
+	-- untinted so it doesn't go dark; the other four as they were; the variant reaches the part
+	eq(samples:find('{ "TURF", Enum.Material.Grass, rgb(128, 168, 80) },', 1, true) ~= nil, true, "turf: Roblox's own grass, as the lawns")
+	eq(samples:find('{ "BARK MULCH", Enum.Material.Ground, rgb(255, 255, 255), "GL_Mulch2" },', 1, true) ~= nil, true, "bark mulch: the town's GL_Mulch2, untinted")
 	eq(samples:find("LeafyGrass", 1, true), nil, "no leaf litter")
 	for _, s in { '"RIVER PEBBLES", Enum.Material.Pebble, rgb(164, 160, 150) }', '"PAVING SLAB", Enum.Material.Pavement, rgb(188, 184, 174) }', '"STONE SETTS", Enum.Material.Cobblestone, rgb(128, 126, 122) }', '"BRICK EDGING", Enum.Material.Brick, rgb(152, 74, 54) }' } do
 		eq(samples:find(s, 1, true) ~= nil, true, "unchanged: " .. s)
 	end
 	eq(src:find("finish = { material = s[2], variant = s[4] }, collide = false, shadow = false })", 1, true) ~= nil, true, "the sample's variant")
-	-- both variants are the place's own: GL_Lawn in the project file; GL_Mulch is in the place's MaterialService (not Rojo's)
-	eq(require("@lune/fs").readFile("default.project.json"):find('"GL_Lawn": {', 1, true) ~= nil, true, "GL_Lawn")
+	-- GL_Mulch2 is the place's own (its MaterialService, not Rojo's), so the builder names no new variant
+	eq(require("@lune/fs").readFile("default.project.json"):find('"GL_Mulch2"', 1, true), nil, "no new variant in the project")
 	eq(src:find('NaturalRetreatPottedFern = { 128304327444681, 78172090424863, V(1.7, 1.6, 1.7) }', 1, true) ~= nil, true, "the home catalog's fern")
 	eq(src:find("function OP.fernway()", 1, true) ~= nil, true, "the in-place run")
 end)

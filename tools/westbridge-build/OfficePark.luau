@@ -1252,14 +1252,16 @@ local LANGFORD = { office = 2, computer = -1.5, chair = 0.4 }
 local HARD_HATS = true
 -- The samples board's six: the name, Roblox's own material, its colour, and the town's own surface
 -- (a MaterialService variant already in the place) where it has one. (2026-12-27, Julie: "yes update
--- the colors and lets see how that looks") Turf and bark mulch now use the town's surfaces from World's
--- preview (picture 10). LeafyGrass had read as dark leaf litter, and plain Ground in a bark brown as
--- nearly black. Turf is the town's GL_Lawn in the preview's lawn green. Bark mulch is the town's
--- GL_Mulch, untinted: the colour multiplies its brown picture, and the preview's brown made it very
--- dark. Both are checked in Studio and shown to Julie before they count as finished.
+-- the colors and lets see how that looks") LeafyGrass had read as dark leaf litter, and plain Ground in
+-- a bark brown as nearly black. Tried side by side on the board's wall in Studio (World, 2026-12-27):
+-- - Turf is Roblox's own Grass, as the town's lawns are, a little lighter than Maplewood's 82, 122, 54
+--   for the room's light. Its blades show at 1.1 studs. The town's GL_Lawn (14 studs a tile) showed
+--   flat green at that size, and darker in the lawn green.
+-- - Bark mulch is the town's GL_Mulch2, untinted: brown wood chips. A tint multiplies its picture and
+--   darkens it; GL_Mulch, 1 and 3 have darker chips with pale streaks.
 local SAMPLES = {
-	{ "TURF", Enum.Material.Grass, rgb(96, 132, 62), "GL_Lawn" },
-	{ "BARK MULCH", Enum.Material.Ground, rgb(255, 255, 255), "GL_Mulch" },
+	{ "TURF", Enum.Material.Grass, rgb(128, 168, 80) },
+	{ "BARK MULCH", Enum.Material.Ground, rgb(255, 255, 255), "GL_Mulch2" },
 	{ "RIVER PEBBLES", Enum.Material.Pebble, rgb(164, 160, 150) },
 	{ "PAVING SLAB", Enum.Material.Pavement, rgb(188, 184, 174) },
 	{ "STONE SETTS", Enum.Material.Cobblestone, rgb(128, 126, 122) },
