@@ -768,8 +768,14 @@ toggleVibrate = function()
 	refreshRingMode()
 	Net.event("SetSetting"):FireServer("Vibrate", vibrate)
 	showToast(if vibrate then "📳  Vibrate on: calls buzz instead of ringing" else "🔔  Ringer on", true)
-	-- A call ringing right now switches too.
-	if ring.id and ui.ringtone then
+	-- A call ringing right now switches too (home buying: Mr. Lockwood's as well, unless the player rang him).
+	if ui.otherCall and not ring.id then
+		if vibrate then
+			ui.ringtone:Stop()
+		elseif not ui.otherCall.mine and ui.ringtone.SoundId ~= "" then
+			ui.ringtone:Play()
+		end
+	elseif ring.id and ui.ringtone then
 		local ringing = calls.ringing
 		if vibrate then
 			ui.ringtone:Stop()
@@ -822,6 +828,12 @@ local function setOpen(open: boolean, auto: boolean?)
 	end
 	ui.peekButton.Visible = not open and not state.touch
 	ui.keyHint.Visible = not open and not state.touch
+	-- (Home buying) a call the player made ends as they put the phone down: nothing else would end it
+	local called = ui.otherCall
+	if not open and called and called.mine then
+		called.close(true)
+		called.gone()
+	end
 	HomeApp.phoneMoved() -- (home buying: its bars on the screen show while the phone is down)
 end
 
@@ -1181,9 +1193,9 @@ local function lowerAfterCall()
 	end
 end
 
--- (Home buying) Mr. Lockwood's call goes without an answer: a customer rings, or the player gets on a bike
--- or into a driver's seat. The phone goes down if his call raised it, unless it's `kept` for the customer's.
--- Returns whether his call had raised it. (HomesApp shows him again if there's time left.)
+-- (Home buying) Mr. Lockwood's call goes without an answer: a customer rings, or the player gets into a
+-- driver's seat. The phone goes down if his call raised it, unless it's `kept` for the customer's. Returns
+-- whether his call had raised it. (HomesApp shows him again if there's time left.)
 local function putOtherCallAway(kept: boolean?): boolean
 	local call = ui.otherCall
 	if not call then
@@ -2705,7 +2717,8 @@ end
 
 -- Shows the call. Returns what takes it off (`keepUp`: the phone stays up), or nil if the phone is busy: a
 -- customer is on the line, or the player is driving (the strip over the road is for job calls) or on a
--- bike. `mine`: the player rang him, with the phone up already. `gone`: the phone took it off itself.
+-- bike (the server doesn't ring them there; one that's up already stays, as a customer's does). `mine`: the
+-- player rang him, with the phone up already. `gone`: the phone took it off itself.
 local function overCall(draw: CallPage, mine: boolean, gone: () -> ()): ((keepUp: boolean?) -> ())?
 	local riding = player:GetAttribute("Riding") == true and not mine
 	if calls.ringing or ring.id or ui.otherCall or driving() or riding then
@@ -3233,11 +3246,7 @@ function PhoneController.Start()
 			setOpen(true, true)
 		end
 	end)
-	player:GetAttributeChangedSignal("Riding"):Connect(function()
-		if player:GetAttribute("Riding") == true and ui.otherCall and not ui.otherCall.mine then
-			putOtherCallAway()
-		end
-	end)
+
 	player:GetAttributeChangedSignal("RotatePortrait"):Connect(readPhoneSettings)
 	player:GetAttributeChangedSignal("PhoneExpanded"):Connect(readPhoneSettings)
 	readPhoneSettings()

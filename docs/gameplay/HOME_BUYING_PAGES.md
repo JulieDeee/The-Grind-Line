@@ -52,9 +52,10 @@ button), `ActionBar.open` (a light bar; Shopping's is as it was).
 - `homeHeader` and `setHeader`: the Home app names its page and shows a small pill (the cash, or which home). Every other app's header is as it was.
 - `overCall` and `drawOtherCall`: his call over the phone's screen, under a customer's. It refuses while a customer's call rings, or the player is driving or on a bike.
   `IsRinging` is true while it shows.
-- `putOtherCallAway` (T&L's review): his call goes when the player becomes the driver (vehicle or forklift), gets on a bike, or a customer rings. The phone goes down if his
-  call raised it. For a customer's call it stays up and counts as raised by a call, so the strip works as always, and his ringing stops. If he's still ringing once the player
-  is out of the vehicle or off the bike, he's shown again. A call the player made themselves goes only for driving and customers.
+- `putOtherCallAway` (T&L's review): his call goes when the player becomes the driver (vehicle or forklift), or a customer rings. The phone goes down if his call raised it.
+  For a customer's call it stays up and counts as raised by a call, so the strip works as always, and his ringing stops. If he's still ringing once the player is out of the
+  vehicle, he's shown again. On a bike a call that's up stays up; a new one isn't shown there (the server doesn't ring them on one).
+- A call the player made (`mine`) also ends when the phone goes down (`setOpen`): the server has no timer for it. The bell on the call's screen works for his ringing call.
 - `PhoneController.OpenHome(page, homeId?)`: for the talks at the desks. Pages: `"find"`, `"home"`, `"designer"`, `"looks"`, `"mine"`, `"rooms"`. Nothing at the wheel.
 - The phone sends `HomeDeal("Answer", { group, answer = "Heard" })` once, when his call is first on the screen (Gameplay's section 6).
 - Seven more things in what `HomeApp.init` gets, and `HomeApp.phoneMoved()` when the phone goes up or down.
