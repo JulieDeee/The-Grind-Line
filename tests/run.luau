@@ -29382,7 +29382,19 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 	for _, d in up.Costa:GetChildren() do
 		if d.Name:sub(1, 4) == "Look" then
 			for _, p in d:GetChildren() do
-				eq(within(box(p), 41.15, 46.15, 9.35, 10.35, Y2 + 3.0, Y2 + 3.06), true, p:GetFullName() .. ": on her desk, 0.06 high")
+				eq(within(box(p), 41.15, 46.15, 9.48, 10.38, Y2 + 3.0, Y2 + 3.06), true, p:GetFullName() .. ": on her desk, 0.06 high")
+			end
+		end
+	end
+	-- (2026-12-27, measured in Studio after the slides) each moved screen's foot lies at u c - 1.96 to c - 1.26 x
+	-- v 8.91 to 9.46, 0.08 high, not short of v 9.0 as section 10 drew it: nothing of theirs touches it
+	for _, desk in { { up.Lockwood, 26.35 }, { up.Costa, 43.65 } } do
+		local c = desk[2]
+		for _, p in desk[1]:GetDescendants() do
+			if p:IsA("BasePart") and p.Name ~= "NamePlate" then
+				local b = box(p)
+				local apart = b.u1 <= c - 1.96 + 1e-3 or b.u0 >= c - 1.26 - 1e-3 or b.v1 <= 8.91 + 1e-3 or b.v0 >= 9.46 - 1e-3 or b.y0 >= Y2 + 3.08
+				eq(apart, true, p:GetFullName() .. ": clear of the moved screen's foot")
 			end
 		end
 	end

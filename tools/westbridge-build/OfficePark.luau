@@ -1540,13 +1540,16 @@ local function sampleBoard(parent, name, o, wall, dir, v0, v1, y0, y1, title, it
 	return m
 end
 
--- A look board lying on a desk, turned to the visitors (its top toward the sitter): white, 1.4 x 1.0,
--- 0.06 with its samples, the look's name along its top, then four samples 0.6 x 0.34: the living room's
+-- A look board lying on a desk, turned to the visitors (its top toward the sitter): white, 1.4 x 0.9,
+-- 0.06 with its samples, the look's name along its top, then four samples 0.6 x 0.3: the living room's
 -- and the bedroom's walls over the living room's floor and the sofa's fabric (section 10).
+-- (2026-12-27, in Studio) Section 10 drew it 1.0 deep, but the moved screen's foot reaches v 9.46, not
+-- 9.0, and the desk ends at 10.4: 0.9 is what fits between them, everything on it in the same proportions.
+local LOOK_DEPTH = 0.9
 local function lookBoard(parent, o, look, u, v, desktop)
 	local m = WB.model(parent, "Look" .. (string.gsub(look.name, "%s", "")))
 	local toward = dirOf(o, 0, -1)
-	local board = Build.part(m, "Board", V(1.4, 1.0, 0.05), CFrame.fromMatrix(at(o, u, v, desktop + 0.025), toward:Cross(V(0, -1, 0)), toward, V(0, -1, 0)), BOARD_WHITE)
+	local board = Build.part(m, "Board", V(1.4, LOOK_DEPTH, 0.05), CFrame.fromMatrix(at(o, u, v, desktop + 0.025), toward:Cross(V(0, -1, 0)), toward, V(0, -1, 0)), BOARD_WHITE)
 	local gui = boardText(board, Enum.NormalId.Front, look.name, CARD_TEXT, 200, 0.05, 0)
 	local heading = gui:FindFirstChildOfClass("TextLabel")
 	heading.Position, heading.Size = UDim2.fromScale(0.5, 0.115), UDim2.fromScale(0.9, 0.17)
@@ -1564,10 +1567,10 @@ local function lookBoard(parent, o, look, u, v, desktop)
 	}
 	for _, q in looks do
 		local su = u + q[2] * s * 0.333
-		local sv = v + (q[3] - 0.5) * 1.0
+		local sv = v + (q[3] - 0.5) * LOOK_DEPTH
 		local lk = q[1]
 		lk.collide, lk.shadow = false, false
-		RU(m, "Sample", o, su - 0.3, sv - 0.17, su + 0.3, sv + 0.17, desktop + 0.05, desktop + 0.06, lk)
+		RU(m, "Sample", o, su - 0.3, sv - 0.15, su + 0.3, sv + 0.15, desktop + 0.05, desktop + 0.06, lk)
 	end
 	return m
 end
@@ -1756,11 +1759,12 @@ local function lakewalkUpper(up, o)
 	-- Ms. Costa (office 3, c = 43.65; the desk top u 41.15 to 46.15): her department's name by the door,
 	-- the three look boards across the desk's visitor half, the paints on the partition toward office 4
 	-- (its face u 52.1) beside the visitors' chairs, the floors on the one toward Mr. Lockwood's office
-	-- (its face u 35.2), 0.9 short of the bookshelf
+	-- (its face u 35.2), 0.9 short of the bookshelf. The look boards lie at v 9.48 to 10.38, clear of the
+	-- moved screen's foot (v 8.91 to 9.46 under the first) and inside the desk's edge (10.4).
 	local cs = WB.model(lw, "Costa")
 	lakewalkPlate(cs, o, 39.85, 41.45, y, "INTERIOR DESIGN", "MS. COSTA")
 	for i, look in LOOKS do
-		lookBoard(cs, o, look, 42.05 + (i - 1) * 1.6, 9.85, desktop)
+		lookBoard(cs, o, look, 42.05 + (i - 1) * 1.6, 9.93, desktop)
 	end
 	sampleBoard(cs, "PaintColors", o, 52.1, -1, 10.2, 15.2, y + 3.0, y + 7.2, "PAINT COLORS", PAINTS, 4, 0.9, 0.7, function(it)
 		return { color = it[2], finish = { material = Enum.Material.Plaster }, collide = false, shadow = false }
