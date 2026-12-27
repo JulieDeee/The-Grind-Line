@@ -304,8 +304,8 @@ step, so closing the game can never keep one and lose the other.
 
 1. Julie's answers to section 9. **Done, 2026-12-27.**
 2. The first flat's inside (block A's plan), finished completely and shown to Julie before the next. Meanwhile, Mr. Lockwood's desk.
-   **On disk, not in Studio yet:** its rooms and places (`tools/westbridge-build/HomePlans.luau`) and its inside, laid out on them ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)).
-   Julie approved the 13 models in that page's section 4 ("Yes, make them", 2026-12-27). **Now in the Studio queue:** the list of rooms, then the models and the inside.
+   **In Studio (not saved yet):** its rooms and places (`src/shared/Config/HomePlans.luau`). **On disk:** its inside, laid out on them ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)).
+   Julie approved the 13 models in that page's section 4 ("Yes, make them", 2026-12-27). **Next in Studio:** the models and the inside (Interior Design).
    **An address goes on sale only after Julie has approved its finished inside,** and homes don't open before she has approved this first one.
 3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only. What's saved, the steps and the pages are agreed with Gameplay and
    Department 12 in [HOME_BUYING_SAVE_AND_STEPS.md](HOME_BUYING_SAVE_AND_STEPS.md). Julie approved the pages on 2026-12-27 ("i love the home buying pages!!!"), so both

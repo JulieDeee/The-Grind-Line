@@ -8,7 +8,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local luau = require("@lune/luau")
 local HERE = "tools/westbridge-build/"
-local HomePlans = require("./HomePlans")
+local HomePlans = require("../../src/shared/Config/HomePlans")
 
 local bad, checks = {}, 0
 local function check(ok, what)

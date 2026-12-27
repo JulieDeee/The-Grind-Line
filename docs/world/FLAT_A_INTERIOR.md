@@ -6,7 +6,7 @@ second flat is started.
 
 **What it's built on:**
 - [HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md) section 5, approved by Julie on 2026-12-27;
-- Residential's rooms and places, `tools/westbridge-build/HomePlans.luau` (flat A, sheet 31);
+- Residential's rooms and places, `src/shared/Config/HomePlans.luau` (flat A, sheet 31);
 - the paints, floors and prices Julie approved the same day ("yes too all").
 
 **Which flats:** A2 to A5, the four for sale. A1 is Ms. Young's. A3 and A5 are the mirror image of A2 and A4: the
