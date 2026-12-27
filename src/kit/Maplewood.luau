@@ -66,6 +66,19 @@ local YARD_TREE: { [string]: boolean | number } = {
 	["BirchCt7/StoreMaple"] = false,
 	["OakLn16/StoreOak"] = false,
 }
+-- (Julie, 2026-12-26) four yard dogwoods by the sidewalks, by lot and tree spot (its number in
+-- TREE_SPOTS): where each stands (lot x, z, in place of the spot's jitter) and its scale (which sizes
+-- its trunk's collider). 12 Oak Ln's and 5 Birch Ct's moved back from the walks. The two in the front
+-- strips stay on their spots with a smaller crown on a taller bare trunk (Maplewood.raiseCrown: the
+-- crown's share, its leaves' height above the trunk's foot, the trunk's width), so the lowest
+-- blossoms over the walk are above 7 studs.
+type YardSpot = { kind: string, at: { number }, scale: number, crown: { number }? }
+local YARD_SPOT: { [string]: YardSpot } = {
+	["OakLn12/7"] = { kind = "StoreDogwood", at = { 49.0, 76.0 }, scale = 0.64539 },
+	["BirchCt5/8"] = { kind = "StoreDogwood", at = { 54.0, 72.0 }, scale = 0.64539 },
+	["OakLn16/2"] = { kind = "StoreDogwood", at = { 0.8973, 30.0638 }, scale = 0.64539, crown = { 0.75, 8, 0.8 } },
+	["BirchCt7/2"] = { kind = "StoreDogwood", at = { -1.4371, 28.1133 }, scale = 0.71429, crown = { 0.75, 8, 0.8 } },
+}
 
 local function seedOf(text: string): number
 	local h = 7
@@ -73,6 +86,39 @@ local function seedOf(text: string): number
 		h = (h * 31 + string.byte(text, i)) % 2147483647
 	end
 	return h
+end
+
+local function yHalf(p: BasePart): number
+	local c, z = p.CFrame, p.Size
+	return (math.abs(c.RightVector.Y) * z.X + math.abs(c.UpVector.Y) * z.Y + math.abs(c.LookVector.Y) * z.Z) / 2
+end
+
+-- A dogwood over a sidewalk (World, 2026-12-26): its crown (the leaves and blossoms) `share` of its
+-- size, the leaves' bottom `clear` studs above the trunk's foot, and its one trunk mesh stretched up
+-- into the crown at `across` of its width, so there's no join. The trunk's foot and collider stay.
+function Maplewood.raiseCrown(m: Model, share: number, clear: number, across: number)
+	local trunk = m:FindFirstChild("Trunk") :: BasePart
+	local leaves = m:FindFirstChild("OuterLeaves") :: BasePart
+	local collider = m:FindFirstChild("TrunkCollider") :: BasePart?
+	local foot = trunk.Position.Y - yHalf(trunk)
+	local gap = (leaves.Position.Y + yHalf(leaves)) - (trunk.Position.Y + yHalf(trunk)) -- the crown over the branch tips
+	local keepCF, keepSize = if collider then collider.CFrame else nil, if collider then collider.Size else nil
+	m:ScaleTo(m:GetScale() * share)
+	if collider and keepCF and keepSize then
+		collider.CFrame, collider.Size = keepCF, keepSize
+	end
+	local lift = Vector3.new(0, foot + clear - (leaves.Position.Y - yHalf(leaves)), 0)
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") and p ~= trunk and p ~= collider then
+			p.CFrame = p.CFrame + lift
+		end
+	end
+	local top = leaves.Position.Y + yHalf(leaves) - gap * share
+	local at, c = m:GetPivot().Position, trunk.Position
+	local stretch = (top - foot) / (2 * yHalf(trunk)) -- the trunk stands upright (Scene.place only turns it)
+	trunk.Size = Vector3.new(trunk.Size.X * across, trunk.Size.Y * stretch, trunk.Size.Z * across)
+	trunk.CFrame = trunk.CFrame.Rotation
+		+ Vector3.new(at.X + (c.X - at.X) * across, (foot + top) / 2, at.Z + (c.Z - at.Z) * across)
 end
 
 local function plant(parent: Instance, lotId: string, at: (number, number) -> CFrame)
@@ -103,15 +149,29 @@ local function plant(parent: Instance, lotId: string, at: (number, number) -> CF
 		local spot = TREE_SPOTS[order[i]]
 		local kind = SPECIES[rng:NextInteger(1, #SPECIES)]
 		local range = SCALE[kind]
-		Scene.place(
+		-- the same draws in the same order for every lot, so a mark changes only its own tree
+		local lx, lz = spot[1] + rng:NextNumber(-1, 1), spot[2] + rng:NextNumber(-1.5, 1.5)
+		local turn = rng:NextNumber(0, math.pi * 2)
+		local scale = rng:NextNumber(range[1], range[2])
+		local mark = YARD_SPOT[lotId .. "/" .. order[i]]
+		if mark and mark.kind ~= kind then
+			mark = nil
+		end
+		if mark then
+			lx, lz, scale = mark.at[1], mark.at[2], mark.scale
+		end
+		local tree = Scene.place(
 			trees,
 			kind,
-			at(spot[1] + rng:NextNumber(-1, 1), spot[2] + rng:NextNumber(-1.5, 1.5))
-				* CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0),
-			rng:NextNumber(range[1], range[2]),
+			at(lx, lz) * CFrame.Angles(0, turn, 0),
+			scale,
 			-- a yard tree: a quarter smaller (Julie, 2026-12-26; Scene.streetTreeHeight), unless YARD_TREE says
 			if YARD_TREE[lotId .. "/" .. kind] == nil then true else YARD_TREE[lotId .. "/" .. kind]
 		)
+		local crown = mark and mark.crown
+		if tree and crown then
+			Maplewood.raiseCrown(tree, crown[1], crown[2], crown[3])
+		end
 	end
 end
 

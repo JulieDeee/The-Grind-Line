@@ -71,7 +71,8 @@ calendar day; launch-day items count from the launch.
 - Nothing is time-limited or scarce.
 
 **Never sold for Robux:**
-- in-game cash, XP or time savings (framework: deferred);
+- in-game cash, XP or time savings (framework: deferred). **One proposed exception,** Julie's
+  decision: the helper at Level 15, in `HELPER_ROBUX_EXCEPTION_PROPOSAL.md`;
 - VIP memberships (deferred);
 - anything random;
 - the Electric Scooter, or any finish or colour for it (C5, D2).

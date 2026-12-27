@@ -673,6 +673,34 @@ calls are 55 to 97 throughout, against 600):
     plants gone. The biggest share is single trees, all over the map, drawn whole at any distance: 897,000 and 692,000 in the
     apartment courtyard, 863,000 looking north from the crescent. That's a question for the whole district.
   - Pictures 91 (the front), 92 (the parking), 93 (flat B2's living room), 94 (the bike room), all taken in the Play.
+- **Houses 5 and 6 built and the townhomes' fade in, 2026-12-26: all 33 homes stand** (Julie: "townhome courtyard approved
+  fade out. houses 5 and 6 approved new trees"). House 5 has a pine for its dogwood, house 6 a birch for its maple. 591 and
+  685 parts; 17,237 residential in all; no JobType. For Executive Development's save.
+  - **Trees checked in Studio** by their collision shapes: none of the seven hangs over a walk, drive or road.
+  - **Walked in a Play with the tallest body:** both houses, all 35 points each. Least over the head 0.05 and 0.06, on the way
+    down the lower flight, as at the other houses.
+  - **The fade** (50 to 80 studs from the camera; Gameplay's main bb924b5): the builder tags the 314 plants FarPlant. Walked the
+    courtyard's length both ways and sent the camera down it at a bike's 29 studs a second: no plant jumps, none within 30
+    studs is see-through, none past 80 is drawn. On foot all are whole from 49 studs in; at a bike's speed from 35, as designed.
+    A real bike wasn't ridden. Studio ran at only about 10 frames a second, so how smooth it looks is for a real screen to say.
+  - **Read in Plays, after each house** (triangles, shadows apart; the townhomes' fade on in both):
+
+    | View | Before | With 5 | With 5 and 6 |
+    |---|---|---|---|
+    | Crescent's bottom, from the west | 577,964 | 698,151 | **910,017** |
+    | Crescent's bottom, from the east | 551,830 | 659,575 | **907,460** |
+    | Crescent's west side, looking south | 546,597 | 663,766 | **869,961** |
+    | Crescent's west side, looking north | 1,793,133 | 1,831,227 | **1,599,554** |
+    | Crescent's east side, from the south | 864,416 | 856,108 | **876,370** |
+    | Townhome courtyard, from the west | 1,168,754 | 814,697 | **811,603** |
+    | Townhome courtyard, from Linden Court | 931,504 | 558,160 | 578,624 |
+    | Apartment courtyard, from the west | 1,335,915 | | **1,335,951** |
+    | Apartment courtyard, from the parking's corner | 2,077,620 | | **1,441,183** |
+
+    Under: the crescent's east side from the north 653,335, the North row's backs 690,479, the parking from Market Street
+    504,975, block B from the parking 486,797. **Bold is over 800,000.** The lighter trees are the fix (Executive Development);
+    nothing is published before.
+  - Pictures 95 (house 5), 96 (house 6), 97 and 98 (the courtyard with the fade, from each end).
 
 **The trees are a quarter smaller (Julie, 2026-12-26: "make the trees near the streets, homes, building smaller").**
 World's rule in `WB.tree` does it: a quarter smaller than the scale given, never under 12 studs, the trunk's
@@ -681,9 +709,9 @@ World's `WB` and `Scene` are in the kit. With that rule the dry runs show 12.0 t
 already standing (houses 1 to 3, block A).
 **House 2's front oak keeps its full size** (`asGiven` in `SH.HOMES`): smaller, its leaves would hang under 7 studs
 over house 1's driveway (Executive Development's rule 1). Tested the same way on 2026-12-26, no other tree at the
-nine houses or block B brings a new leaf under 7 over a walk or drive. **To decide before they're built,** both at
-either size: house 5's dogwood hangs over North Avenue's sidewalk (lowest 1.5) and house 6's maple over the
-crescent's (lowest 2.1), by their collision shapes. A slimmer tree in each spot would clear both. Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
+nine houses or block B brings a new leaf under 7 over a walk or drive. **Settled by Julie, 2026-12-26:**
+house 5's dogwood would have hung over North Avenue's sidewalk (lowest 1.5) and house 6's maple over the crescent's
+(lowest 2.1), so a pine and a birch stand there instead. Block B's grounds now bring the courtyard's other three trees of picture 30: two birches and an oak.
 
 ## 5. The budget (measured at each checkpoint)
 

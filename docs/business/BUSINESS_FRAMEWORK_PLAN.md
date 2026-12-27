@@ -7,6 +7,45 @@
   2026-12-19).
 - **Not yet approved:** every design detail, cost, automation rule and unlock level below.
 
+## 0. Julie's direction: Level 15 plants the idea of a business (2026-12-26)
+
+Verbatim: "i also want 15 to start the process of becoming a business. for instance the HOA calls and says hey need all the
+homes yards to be mowed. or the whole apt complex. or the gardening done plus mowing at the townhomes". Then, correcting
+Executive Development's first reading: "but i dont want to syart a business at 15 i think that level 15 should be where we
+start planting the idea of a business".
+
+**Confirmed (Julie):**
+- **No business starts at Level 15.** No registration, no fee, no company, no employees.
+- Level 15 plants the idea, through bigger calls: one customer, such as a homeowners' association (HOA), asks for every yard,
+  the whole apartment complex, or the townhomes' gardening and mowing together.
+
+**Proposed (Executive Development), nothing approved or built:**
+1. **Whole-property calls:** one call for a whole property, made of several short stops.
+2. **Each stop is a normal job:** 70 seconds to 5 minutes, by the approved pay and XP framework, and paid when it's done.
+3. **Progress is kept.** A player can stop after any yard and come back later.
+4. **The first three:** the nine yards on Willow Crescent; the apartments' grounds and parking; the townhomes' beds and
+   courtyard lawn.
+5. **The idea is planted in what customers say,** for example "You do the work of a whole crew. Ever thought of starting your
+   own company?" Only words: no button, no task, no menu.
+6. **Who calls for the HOA** is Julie's choice: a new customer with a portrait, or one of today's.
+
+**When a business really starts: Level 17 (Julie, 2026-12-26: "it could happen in 17").** Julie said "could", so it's the
+working target, to be confirmed with the Level 17 plan. It replaces the outline's "15 start a business". What was outlined
+for 16 to 20 (first employee, contracts, more vehicles, recurring contracts, the business milestone) is laid out again after
+it, for Julie to approve. **Proposed for Level 16:** whole-property work grows, and customers bring the idea up more often.
+
+**Level 16 and the helper (Julie, 2026-12-26).** On the Level 16 row above (more whole-property work, hints more often) and
+hiring, verbatim: "yes i like that for level 16 and when we hire a helper it will be for robux in level 15 otherwise you have
+to wait until level 16 or 17 and pay alot of cash for the helper".
+- **Confirmed:** Level 16 as proposed; a helper can be hired for Robux from Level 15, or for a lot of cash from a later level.
+- **Open:** whether cash opens it at 16 or 17; both prices; what the helper does.
+- **Proposed:** it's the same helper either way, hired once and kept for good, working beside the player on whole-property
+  jobs, so the work goes faster. The pay and XP of a job don't change. Cash opens it at 16, because that's where the bigger
+  jobs grow, and a business starts right after. A helper at 15 is a person who helps out, not an employee: no company yet.
+- **It's an exception to the Robux rules** (docs/gameplay/ROBUX_FRAMEWORK.md, rules 1 and 2, and "time savings" on the
+  never-sold list): the first Robux item that helps with work. Nobody needs it to progress, and cash buys the same one later.
+  No product is created and no price is set without Julie's yes.
+
 ## 1. Where Department 05 stands today
 
 **Who works on it:** Julie is starting a Department 05 session (2026-12-19), with design work first.

@@ -1,8 +1,8 @@
-# Level 14: the draft plan (Gameplay, 2026-12-25)
+# Level 14: the plan (Gameplay, 2026-12-25; approved by Julie, 2026-12-26)
 
-**Status (2026-12-26): Julie has answered everything in section 2 except the job list. Nothing is built, and nothing in Studio or in
-the game's code has changed.** Julie asked for the plan on 2026-12-25 ("Yes, draft it"). Level 13 is published. Nothing of Level 14 is
-built or priced until all 33 homes are done and Executive Development gives the word.
+**Status: approved in full by Julie on 2026-12-26** (the job list, the last open question: "yes use this list"). **Nothing is built yet,**
+and nothing in Studio or in the game's code has changed. Building and pricing start once all 33 homes are done (houses 5 and 6 are
+left) and Executive Development gives the word. Julie asked for the plan on 2026-12-25 ("Yes, draft it").
 
 **Changed on 2026-12-26:** Ms. Tran's Club Plaza Care moves to Level 15 (Julie: "yes lets move ms trans to 15"). The counts and the
 call check below are done again without it.
@@ -19,7 +19,8 @@ call check below are done again without it.
 - **Two houses add painting the back fence,** and the **Paint Sprayer** goes on sale for $900.
 - **Maplewood keeps three jobs.** With 85% of the calls from Westbridge, as now, none of them repeats more than at Level 13.
 - **XP from 13 to 14: 5,000,** about 28 Level 13 jobs.
-- **Julie's answers** are in section 2. One question is open: the job list.
+- **Julie's answers** are in section 2. Nothing is open. Julie still sees the pictures of the forklift and the Paint Sprayer, and
+  drives the forklift on a phone, before those open.
 
 **Every time here is an estimate.** Pay and XP are worked out from it by the approved framework. Each job is timed in Studio
 before it gets a price, as at Level 13, where most came out shorter than planned.
@@ -43,11 +44,11 @@ before it gets a price, as at Level 13, where most came out shorter than planned
 - **Ms. Tran's Club Plaza Care waits for Level 15** (2026-12-26). Her other three jobs stay in Level 14.
 - **The answers in section 2** (2026-12-26).
 
-## 2. Julie's answers (2026-12-26), and what's still open
+## 2. Julie's answers (2026-12-26)
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | **The job list** in sections 3 and 4: 66 jobs, 69 with the credential | **Still open.** Executive Development is asking |
+| 1 | **The job list** in sections 3 and 4: 66 jobs, 69 with the credential | **Confirmed.** Julie: "yes use this list" |
 | 2 | **The two house jobs:** houses 1 and 2 on Willow Crescent add painting the back fence | **Confirmed** |
 | 3 | **The forklift course** in section 5, and what passing gives | **Confirmed:** three stages, free, nobody fails. Passing gives 250 XP once, no money, and the credential for good. The course is open any time, with no class times |
 | 4 | **The three forklift jobs** in section 6 | **Confirmed,** as priced there. Each is still timed in Studio first |
@@ -332,7 +333,7 @@ business and customer on this list. No new portrait is needed.
 
 | Who | What | Before what |
 |---|---|---|
-| Julie | the job list, the one answer still open in section 2; later the pictures of the forklift and the Paint Sprayer; the forklift's driving on their phone | building starts |
+| Julie | the pictures of the forklift and the Paint Sprayer; the forklift's driving on their phone | they open |
 | Transportation & Logistics | the forklift, its driving, where it may be driven outdoors, and the working pallets at the Academy, Produce and Junction; telling Gameplay when a player gets in, when a pallet is set down and where, and whether a warehouse has room for one more | the course |
 | Transportation & Logistics | a narrow closed area for the bike lanes; closed areas at the five dealers, the transfer yard, the van lane and the van apron; names on the three work vans that have none | those jobs |
 | World | no driveway crosses the two bike lane stretches; the Academy's upstairs floor marked for sweeping | those jobs |

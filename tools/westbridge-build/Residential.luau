@@ -493,6 +493,16 @@ local function openingsOf(list, y)
 	return ops
 end
 
+-- Each plant's mesh is tagged FarPlant: the game fades it out on a player's screen when it's far off
+-- (FarPlantController), because both rows' plants are over half of the courtyard's triangles
+local FAR_PLANTS = { ParkAlyssum = true, ParkCatmintLow = true, ParkGrassLow = true, ParkPhloxLow = true, ParkSalvia = true, Boxwood = true }
+local function tagFarPlants(m)
+	for _, d in m:GetDescendants() do
+		local up = d.Parent -- (in the game a plant is Boxwood > body > its mesh)
+		if d:IsA("BasePart") and (FAR_PLANTS[up.Name] or FAR_PLANTS[up.Parent.Name]) then d:AddTag("FarPlant") end
+	end
+end
+
 local function townhome(parent, row, i, n)
 	local number = if row == "north" then i else 7 + i
 	local id = string.format("LindenCourt%02d", number)
@@ -797,6 +807,7 @@ local function townhome(parent, row, i, n)
 		table.insert(slats, h.rect(nil, "Post", x - 0.12, T0 + 0.05, x + 0.12, T0 + 0.35, tf + 1.35, tf + 6.0, timber))
 		Build.merge(terrace, "DividerScreen", slats, true)
 	end
+	tagFarPlants(m)
 	return m
 end
 
@@ -877,8 +888,10 @@ SH.HOMES = {
 	{ c = { -548, -1150 }, f = { 1, 0 }, s = -1, trees = { "Oak", "Pine" }, fwd = 2, asGiven = { [1] = true } },
 	{ c = { -548, -1208 }, f = { 1, 0 }, s = 1, trees = { "Maple", "Pine", "Dogwood", "Birch" }, fwd = 2 },
 	{ c = { -505, -1272 }, a = 29.5, s = 1, trees = { "Maple", "Pine", "Dogwood", "Birch", "Birch" } },
-	{ c = { -420, -1296 }, f = { 0, 1 }, s = -1, trees = { "Oak", "Birch", "Dogwood" }, fwd = 5, garden = 8 },
-	{ c = { -340, -1294 }, f = { 0, 1 }, s = 1, trees = { "Maple", "Birch", "Pine", "Birch" }, fwd = 3, garden = 8 },
+	-- (house 5's pine and house 6's first birch: Julie, 2026-12-26, "houses 5 and 6 approved new trees"; the dogwood
+	-- and the maple planned there would have hung over the sidewalks)
+	{ c = { -420, -1296 }, f = { 0, 1 }, s = -1, trees = { "Oak", "Birch", "Pine" }, fwd = 5, garden = 8 },
+	{ c = { -340, -1294 }, f = { 0, 1 }, s = 1, trees = { "Birch", "Birch", "Pine", "Birch" }, fwd = 3, garden = 8 },
 	{ c = { -262, -1284 }, a = 127.8, s = -1, trees = { "Oak", "Pine" }, fwd = 4.5 },
 	{ c = { -218, -1215 }, f = { -1, 0 }, s = -1, trees = { "Maple", "Pine", "Dogwood" } },
 	{ c = { -218, -1150 }, f = { -1, 0 }, s = -1, trees = { "Oak", "Birch", "Dogwood", "Pine", "Birch" } },
