@@ -1,94 +1,116 @@
 # Dog walking comes back: the plan (Gameplay, 2026-12-26)
 
-**Status: a proposal for Julie. Nothing here is approved or built.**
+**Status: Julie approved the ladder of walks on 2026-12-26. Nothing is built.** Levels 10, 11 and 13 are built first, once Level 14's
+jobs are timed. The details in section 8 still wait for Julie's yes.
 
-**Julie, verbatim:** "you know we do need to add dog walking back in to the job mix", then "we needthe homes ,townhouses and apt to be
-completed in order to add dog walking". All 33 homes now stand.
+**Julie, verbatim**
+- "you know we do need to add dog walking back in to the job mix"
+- "level 10 is good and approved. we could have the same level 11- 2 dogs, level 13- 3 dogs and level 15 - 4 dogs."
+- "level 17 2 dogs, level 19 3 dogs so they stay in the loop"
+- "its not that its a step down its life and we cant always have the huge jobs. you want to make your customers happy. I think adding
+  time or we could also do it where we pick up one dog. then a second. drop dog 1 off and pick up dog 3 then drop off dog 2 and then
+  back to dog 3. maybe one dog cant walk as far"
+- "another idea is you have 5 dogs in a neighborhood you have to take outside to go potty and then feed them", then "level 16 works.
+  maybe even someone at the office brings there dog to work and they want you to walk it. not just from the homes."
 
 **In short**
-- **Three new walks:** four dogs in Maplewood (Level 10), two dogs round the Commons lake (Level 11), and four dogs from the new homes
-  (Level 12).
-- **Level 14's approved list doesn't change.** A Level 14 player would have 69 jobs to choose from instead of 66.
-- **The player picks the way.** Each dog has a favorite place, visited in any order. When a dog pulls, you stop until it settles.
-- **On a phone it's only the thumbstick.** No new button.
-- **Most of it exists already:** the dogs, the leashes, the route guide and the pay by number of dogs.
-- **Six decisions** are at the end.
+- **Seven jobs from Level 10 to 19:** six walks and one round of home visits. Some dogs come from homes, some from work.
+- **At least one can ring at every level from 10 to 24.**
+- **Pay follows the time, never the number of dogs.** So a later walk isn't always a bigger one.
+- **The office dogs can't use Maple Creek Trail:** it's on the far side of the creek, and the only bridge is on the boulevard. They get
+  a loop past Motor Row instead (section 4).
+- **The dogs joining and leaving works best at Level 19.** The same idea at Level 13 would pass the same houses again and again.
 
-## 1. What's in the game today, and why it stopped
+## 1. The ladder
 
-| Job | Level | Dogs | Pay and XP |
-|---|---|---|---|
-| Dog Walking | 3 | 1 | $100, 45 |
-| Group Dog Walk | 4 | 2, then 3 at Level 5 and 4 at Level 6 | $125 to $175, 55 to 75 |
-
-- **Four dogs, all in Maplewood:** Rocco (Mr. Alvarez), Sunny (Ms. Rivera), Biscuit (Mrs. Morgan) and Pepper (Mr. Davis). Three breeds,
-  each dog with its own way of walking.
-- **Both jobs still work.** They stopped ringing because a phone rings only for the player's level and the five below. So they end by
-  Level 9, and no later walk was ever made.
-- **One exception:** a player who picks Animal Care as Preferred Work still gets them at higher levels, for the old pay, because there's
-  no other Animal Care work.
-- **The Multi-Dog Leash** ($250) hardly has a use after Level 9. With these walks it does: four dogs go at 10 instead of 8.
-
-## 2. The three walks
-
-| Walk | Level | Dogs | Where | Time | Pay | XP |
+| Level | Job | Dogs | Where | Time | Pay | XP |
 |---|---|---|---|---|---|---|
-| **Four-Dog Walk** | 10 | Rocco, Sunny, Biscuit, Pepper | Maplewood's homes, the park, the green | 180 s | $375 | 220 |
-| **Lake Dog Walk** | 11 | 2 | Town Hall, the event lawn, right round the lake | 165 s | $345 | 245 |
-| **Neighborhood Dog Walk** | 12 | 4 | Willow Crescent, Market Street, Linden Court | 150 s | $315 | 225 |
+| **10** | Four-Dog Walk | 4 | Maplewood's homes, the park, the green | 180 s | $375 | 220 |
+| **11** | Lake Dog Walk | 2, from work | Town Hall, the event lawn, right round the lake | 165 s | $345 | 245 |
+| **13** | Neighborhood Dog Walk | 3, from home | Willow Crescent, Market Street, Linden Court | 150 s | $315 | 225 |
+| **15** | Big Neighborhood Walk | 4, from home | The same, then round Linden Court, through the townhomes' courtyard and back by Market Street | 240 s | $500 | 340 |
+| **16** | Dog Visits | 5, at home | Five homes on Willow Crescent and Linden Court | 150 s | $315 | 225 |
+| **17** | Office Dog Walk | 2, from work | The offices, Motor Row, Gateway Drive, the Commons, Commerce Way | 270 s | $565 | 380 |
+| **19** | Creek Trail Walk | 3, two at a time | Town Hall, the club plaza, Mrs. Chen's laundry, Maple Creek Trail | 240 s | $500 | 340 |
 
-- **Every time is an estimate,** worked out from the map at the dogs' pace, with a few seconds at each favorite place. The Maplewood one
-  is backed by a real run of today's four-dog walk, 180 seconds. Each is timed in Studio before it gets its price.
-- **Pay is the approved $125 a minute.** That makes the Maplewood walk $375 for three minutes, not the $390 mentioned earlier.
+- **Every time is an estimate,** worked out from the map at the dogs' pace. Each walk is timed in Studio before it gets its price.
+- **Pay is the approved $125 a minute,** and XP follows the approved formula.
 - **The Maplewood walk's XP is held back on purpose.** The formula alone gives 265. But Westbridge jobs must earn at least 10% more XP a
-  minute than any Maplewood job, and 220 is the most that rule allows.
-- **Today's two walks keep their pay and XP.** From Level 10 the Four-Dog Walk takes their place, so nobody is offered both.
-- **The Maplewood walk's length depends on who calls:** from about 150 to 175 seconds. I'd even that out, since the pay is the same.
+  minute than any Maplewood job, and Julie approved 220. **My 220 was five too many:** keeping to Maplewood's best rate today gives 215 (question 7
+  in section 8).
+- **Level 15's route is longer, as asked.** On Level 13's route, four dogs would earn the same $315 as three.
+- **The Multi-Dog Leash** ($250) gets its use back: four dogs go at 10 instead of 8.
 
-### Where the dogs come from
+### Which walk takes another's place
 
-| Dog (proposed) | Owner | Waits at |
-|---|---|---|
-| Pearl, cream retriever, calm | Mrs. Chen | 1 Willow Crescent, already approved as Mrs. Chen's home |
-| Rusty, red retriever, playful | Ms. Vasquez | 2 Willow Crescent, already approved as Ms. Vasquez's home |
-| Duke, black Labrador, sniffs everything | Mr. Ellis | 7 Linden Court, a townhome |
-| Skip, border collie, eager | Ms. Young | Linden Court Apartments, block A |
-| Maggie, golden retriever, calm | Mrs. Bennett | Town Hall: the dog comes to work |
-| Scout, black Labrador, eager | Ms. Tran | the club plaza: the dog comes to work |
+- **Level 10 replaces today's two walks** (Levels 3 and 4), which keep their pay and XP for younger players.
+- **Level 15 replaces Level 13,** because it's the same walk with one more dog. So Level 13's rings only at Levels 13 and 14.
+- **The others replace nothing.** They have their own dogs and routes, and ring side by side.
 
-- **No new customers and no new portraits.** Mr. Ellis and Ms. Young are among the customers who call least, so a walk gives them
-  another reason to call.
-- **Ms. Tran calls from Level 13,** when players meet her. Until then only Mrs. Bennett calls about the lake, and Scout comes along.
-- **Why the lake's dogs don't come from the homes:** the lake is about 700 studs from the apartments, 90 seconds each way with a dog, and
-  most of that passes Downtown's unbuilt blocks. When Downtown's sidewalks are finished, a longer walk from the homes to the lake
-  can replace this one at a higher level.
+### Is there always a walk?
 
-## 3. Levels, calls and the count
+A phone rings for the player's level and the five below. I checked every level against that rule:
 
-| Player's level | Jobs to choose from today | With the walks |
+| Player's level | What can ring |
+|---|---|
+| 10 | Four-Dog |
+| 11 and 12 | Four-Dog, Lake |
+| 13 and 14 | Four-Dog, Lake, Neighborhood |
+| 15 | Four-Dog, Lake, Big Neighborhood |
+| 16 | Lake, Big Neighborhood, Dog Visits |
+| 17 and 18 | Lake, Big Neighborhood, Dog Visits, Office (the lake's last calls are Ms. Tran's) |
+| 19 and 20 | Big Neighborhood, Dog Visits, Office, Creek Trail |
+| 21 | Dog Visits, Office, Creek Trail |
+| 22 | Office, Creek Trail |
+| 23 and 24 | Creek Trail |
+
+**The next one is due by Level 25.** Nothing would ring there yet.
+
+### How many jobs there are to choose from
+
+| Player's level | Without the walks | With them |
 |---|---|---|
 | 10 | 13 | 14 |
 | 11 | 66 | 68 |
-| 12 | 64 | 67 |
+| 12 | 64 | 66 |
 | 13 | 67 | 70 |
 | 14 | 66 | 69 |
 | 15, before its own new jobs | 64 | 67 |
 
-**Which level they can join without touching Level 14's list**
-- **Recommended: Levels 10, 11 and 12, with their own switch.** They'd ring for players up to Levels 15, 16 and 17. Level 14's 19 new jobs,
-  what each one replaces, and their pay all stay as approved. The walks come on top, as the forklift jobs do.
-- **The other way: wait for Level 15,** the first level whose list is still open. Then Levels 10 to 14 stay without dog walks.
-
-**How often they ring** (the game's own call picker, at Levels 11 to 15)
-- **Levels 11 to 14:** 3 to 4 dog walks in 50 calls, roughly one an hour. Two hardly ever come in a row.
-- **The Maplewood walk rings about 2 or 3 times in 50.** Each Westbridge walk rings less than once, like any other Westbridge job.
-- **Players who love dogs** pick Animal Care as Preferred Work. Then about half their calls are dog walks, now with better pay. Most of
-  those would be the Maplewood walk, because four customers call about it.
-- **It helps Maplewood.** At Level 14 its three jobs become four, and the job that rings most drops from about 3.5 times in 50 to 2.8. At
-  Level 15 only one Maplewood job is left today; this makes two.
+- **Level 14's approved list doesn't change.** The walks come on top, with their own switch, as the forklift jobs do.
+- **At Levels 13 and 14, dog walks are 3 to 4 calls in 50,** and two hardly ever come in a row (the game's own call picker, 200 sessions
+  at each level). About 2 of those are the Maplewood walk.
+- **It helps Maplewood.** At Level 14 its three jobs become four, and the job that rings most drops from about 3.5 times in 50 to 2.8.
+- **Players who love dogs** pick Animal Care as Preferred Work. Then about half their calls are dog walks.
 - **No calling rule changes.**
 
-## 4. What a walk is like
+## 2. The dogs and where they come from
+
+**Four are in the game today:** Rocco (Mr. Alvarez), Sunny (Ms. Rivera), Biscuit (Mrs. Morgan) and Pepper (Mr. Davis). They're Level 10's.
+
+**Eight are proposed.** All are today's three breeds.
+
+| Dog | Owner | Waits at | In which jobs |
+|---|---|---|---|
+| Pearl, cream retriever, calm | Mrs. Chen | 1 Willow Crescent, already approved as Mrs. Chen's home; her laundry on Level 19's walk | 13, 15, 16, 19 |
+| Rusty, red retriever, playful | Ms. Vasquez | 2 Willow Crescent, already approved as Ms. Vasquez's home | 13, 15, 16 |
+| Duke, black Labrador, sniffs everything | Mr. Ellis | 7 Linden Court, a townhome | 13, 15, 16 |
+| Skip, border collie, eager | Ms. Young | Linden Court Apartments, block A | 15, 16 |
+| Maggie, golden retriever, calm, the oldest | Mrs. Bennett | Town Hall, where she comes to work; at home at 3 Willow Crescent for the visits | 11, 16, 19 |
+| Scout, black Labrador, eager | Ms. Tran | the club plaza, where the dog comes to work | 11, 19 |
+| Penny, red retriever, playful | someone at Lakewalk Realty | outside Lakewalk's entrance (office A) | 17 |
+| Bear, black Labrador, steady | the new property manager | outside Fernway's entrance (office B) | 17 |
+
+- **The only new customer is the property manager** already agreed for Level 15.
+- **Penny's owner never calls.** The property manager does, and mentions that a neighbor at Lakewalk has a dog too.
+- **Mrs. Chen and Ms. Vasquez call about the neighborhood walks.** They live side by side, so either way it's the same length. Starting from
+  Mr. Ellis's or Ms. Young's would add up to a minute and three quarters for the same pay.
+- **Mr. Ellis, Ms. Young and the property manager call about the visits.** Mr. Ellis and Ms. Young are among the customers who call least.
+- **Ms. Tran calls from Level 13,** when players meet her. Until then only Mrs. Bennett calls about the lake, and Scout comes along.
+- **Why the lake's dogs come from work beside it:** the lake is about 700 studs from the apartments, 90 seconds each way with a dog, and most of
+  that passes Downtown's unbuilt blocks.
+
+## 3. What a walk is like
 
 1. **Collect the dogs.** Each waits outside, on the sidewalk or front walk, and joins on its own leash.
 2. **Visit their favorite places, in any order.** Pepper wants the fountain, Biscuit the shade by the gazebo. The places change from walk to
@@ -102,42 +124,107 @@ completed in order to add dog walking". All 33 homes now stand.
 - **On a phone:** walk with the thumbstick, and let go to stop. The trail on the ground leads to the nearest place left, and the slim bar
   shows "Favorite places 2 of 4".
 
-## 5. What's in the way
+## 4. The office dogs (Level 17)
+
+**The trail doesn't work from the offices.** Maple Creek Trail runs along the Maplewood side of the creek. From the offices to the bridge
+is about 1,035 studs, more than two minutes each way with dogs. That leaves almost no time on the trail itself.
+
+**What does work, and I recommend it:** a circle of about four and a half minutes. Out past Motor Row's dealerships, along Gateway Drive,
+up the east side of the Commons, and home along Commerce Way. No stretch is walked twice, except the offices' own front walk.
+
+- **It needs one painted crossing** over Commerce Way by the offices' corner of the Loop. World adds it, with its kerb ramps.
+- **If it shouldn't wait for that:** along Commerce Way to the boulevard's crossing, round the event lawn and back. It takes the same time and
+  needs nothing built, but Commerce Way is walked twice.
+- **Each dog waits outside its own office's entrance,** on the parking side under the canopy. Nothing inside changes.
+
+## 5. Dogs that join and leave (Level 19)
+
+**The order, as Julie described it:** at most two on the leash at once.
+
+| # | What happens | On the phone |
+|---|---|---|
+| 1 | Pick up **Maggie** at Town Hall | "Pick up Maggie: Town Hall" |
+| 2 | Pick up **Scout** at the club plaza | "Pick up Scout: the club plaza" |
+| 3 | Take Maggie back. She's older and can't walk as far | "Take Maggie back: Town Hall" |
+| 4 | Pick up **Pearl** at Mrs. Chen's laundry | "Pick up Pearl: the laundry" |
+| 5 | Over the bridge, along the trail and back, with their favorite places | "Favorite places 1 of 2" |
+| 6 | Take Scout back | "Take Scout back: the club plaza" |
+| 7 | Take Pearl back, and finish | "Take Pearl back: the laundry" |
+
+- **Mrs. Bennett calls,** and says why: "Maggie's getting on a bit, so she only does the first stretch these days. Would you take Scout and Pearl
+  on along the creek?"
+- **Always plain where to go:** the bar gives one instruction at a time, with the dog's name and the place, and only that place is marked.
+  The call card says "Three dogs, two at a time".
+- **It pays $500, less than Level 17's $565,** because it's half a minute shorter. That's fine: neither replaces the other.
+
+**What it takes to build**
+- **The steps:** today's walk picks up every dog first and takes them all home last. Each stop can already hand over a dog either way. So what's
+  new is a walk whose stops are listed in order, saying who joins and who leaves.
+- **Saved progress doesn't change.** A job under way isn't saved today: a player who leaves the game gets the job back later, with no penalty.
+- **The walking pace** has to follow the dogs on the leash at that moment, not the whole list.
+- **To check in Studio:** the first dog leaving while the second keeps its place at your side.
+
+**Would it suit Level 13 better? I don't think so.** Its three dogs live close together, so the player would pass the same houses again and
+again. It would take 210 seconds ($440, 300 XP) instead of 150. The building work is the same either way, but it would hold up the first
+three walks.
+
+## 6. Dog visits (Level 16)
+
+**One job, five short visits, in any order.** The five homes are 1, 2 and 3 Willow Crescent, 7 Linden Court and the apartments' block A.
+
+At each home:
+1. **Let the dog out.** It's waiting on the porch or by the entrance, tail wagging. One tap.
+2. **Take it onto the grass.** It sniffs, circles, finds its spot and comes back happy, about six seconds. Nothing messy is ever shown.
+3. **Fill the food bowl, then the water bowl.** One tap each. The dog eats while you go on to the next home.
+
+- **Time: 150 seconds,** about 26 a home and 24 for the walk between them all. That's less than the 40 to 55 seconds a visit first thought of. I'd
+  rather not slow it down, so it pays $315 and 225 XP.
+- **No door needs to open, and none should yet.** The homes have closed doors and drawn blinds, with no rooms behind them. If Julie wants to see a
+  dog come out through a door, Residential would have to make those five front doors swing and give each a finished hall to look into.
+- **No furniture or doors change.** The dogs and bowls are there only during the job, and only on that player's screen. The two bowls are one
+  small new model each.
+- **On a phone:** three taps and a few steps at each home. The bar shows "Dogs 2 of 5". A finished home loses its marker, and its dog settles
+  down by its bowl.
+- **Five dogs near each other** need a look on a phone first. The three on Willow Crescent are in view together, on a street that is already
+  heavy to draw.
+
+## 7. What's in the way, and who does what
 
 | Problem | Answer |
 |---|---|
-| **Closed front doors** | They don't matter: every dog waits outside, as in Maplewood. If a player ever lives in one of those homes, the dog simply waits at another |
-| **Crossing Market Street** | There's no painted crossing between the houses and Linden Court. World adds one, with its kerb ramps |
+| **Closed front doors** | They don't matter: every dog waits outside. If a player ever lives in one of those homes, the dog waits at another |
+| **Crossing Market Street** (13, 15, 16) | There's no painted crossing between the houses and Linden Court. World adds one, with its kerb ramps |
+| **Crossing Commerce Way** (17) | One painted crossing, as in section 4 |
 | **Traffic** | Maplewood's cars already stop for people. Westbridge has no traffic yet. Players' own vehicles pass through people |
-| **Narrow sidewalks** | Four dogs take up about 6 studs. The crescent's sidewalk is 5 wide and the courtyard walk 4, against 8 in Maplewood. I'd have the dogs walk closer together there, so they don't walk on the road |
-| **Runs, bikes and other players** | Players pass through each other, so nobody is blocked. The clubs' runs share the park and the lake path. The lake walk uses the cycling loop's crossings and a short stretch of it by Town Hall |
-| **Jobs in the same place** | Mowing, litter and yard work carry on beside a walk. None of today's jobs closes a path the walks use |
-| **Two players wanting the same dogs** | Today one four-dog walk holds all four Maplewood dogs, so new players at Levels 3 to 9 would lose theirs meanwhile. I'd give each player their own copy of the walk. Now and then, two players would be seen with the same dog |
-| **Dogs on a phone** | You always see your own four. Today every other player's dogs are drawn too, however far off. I'd draw at most eight more, the nearest within 150 studs |
-| **The crescent is already heavy to draw** | Its views are over Roblox's guide for a smooth phone. Your phone check of the finished homes comes first. The dogs' own cost isn't on record, so I'd measure it in Studio |
-
-## 6. Who does what
+| **Narrow sidewalks** | Four dogs take up about 6 studs. The crescent's sidewalk is 5 wide and the courtyard walk 4. I'd have the dogs walk closer together there, so they don't walk on the road |
+| **Runs, bikes and other players** | Players pass through each other, so nobody is blocked. The clubs' runs share the park, the lake path and the bridge |
+| **Two players wanting the same dogs** | Today one four-dog walk holds all four Maplewood dogs. I'd give each player their own copy of the walk. Now and then, two players would be seen with the same dog |
+| **Dogs on a phone** | You always see your own. Today every other player's dogs are drawn too, however far off. I'd draw at most eight more, the nearest within 150 studs |
+| **The crescent is already heavy to draw** | Its views are over Roblox's guide for a smooth phone. Your phone check of the finished homes comes first, and I'd measure the dogs' own cost in Studio |
 
 | Department | Work |
 |---|---|
-| **Gameplay** | the three jobs, favorite places and pulling; dogs closer together on narrow walks; the drawing limit; the owners' lines; timing, pay and tests |
-| **World** | one painted crossing on Market Street by Linden Court; a yes to the lake walk's path. Later, the neighborhood park and the Linear Park's path would make better walks |
-| **Residential** | a yes to the four homes, and the spot outside each where the dog waits. Nothing is built or moved |
+| **Gameplay** | the jobs, favorite places and pulling; dogs closer together on narrow walks; joining and leaving; the drawing limit; the owners' lines; timing, pay and tests |
+| **World** | the crossing on Market Street before Level 13's walk, and the one on Commerce Way before Level 17's; a yes to the lake walk's path |
+| **Residential** | a yes to the five homes, and the spot outside each where the dog waits. Nothing is built or moved |
 | **Department 12** | the bar's words on a walk, and a look at the call card with four dogs. No new screens |
 | **QA** | the walks with a real save and on a phone; two players walking dogs at once |
 
-**When:** after Level 14's timing in Studio, so it doesn't hold Level 14 up. The Maplewood and lake walks need nothing built, so they can come
-first; the neighborhood walk waits for the crossing.
+**When**
+- **After Level 14's timing:** Levels 10, 11 and 13. The first two need nothing built; the third waits for its crossing.
+- **With Level 15's build:** the Big Neighborhood Walk.
+- **Later, each with its own level:** the visits, the office dogs and the creek trail.
 
-## 7. Julie's decisions
+## 8. What still needs Julie's yes
 
 | # | Question | Recommended |
 |---|---|---|
-| 1 | **The three walks:** Maplewood, the lake and the new homes? | **Yes,** all three |
-| 2 | **When they join:** Levels 10, 11 and 12, on top of Level 14's list, or all at Level 15? | **Levels 10, 11 and 12** |
-| 3 | **How it plays:** favorite places in any order, and stopping when a dog pulls? | **Yes** |
-| 4 | **The dogs and owners in section 2:** the six names, Mr. Ellis at 7 Linden Court and Ms. Young in the apartments? | **Yes** |
-| 5 | **The lake walk's dogs** come from work beside the lake, not from the homes, until Downtown is built? | **Yes** |
-| 6 | **More breeds?** The same maker sells a Beagle and a Terrier that fit our dogs' walk, $7.99 each when last noted (December 9) | **Not yet.** Start with today's three breeds. If you like the walks, I'd show you pictures and today's price first |
+| 1 | **How a walk plays:** favorite places in any order, and stopping when a dog pulls? | **Yes** |
+| 2 | **The dogs and owners in section 2?** Pearl, Rusty, Duke, Skip, Maggie and Scout come first; Penny and Bear at Level 17 | **Yes** |
+| 3 | **The lake walk's two dogs come from work** beside the lake, not from the homes? | **Yes** |
+| 4 | **Level 17's route** past Motor Row and the Commons, because the trail is across the creek? | **Yes** |
+| 5 | **Level 19 as the walk where dogs join and leave,** with the creek trail in it, and Level 13 a plain walk? | **Yes** |
+| 6 | **Dog visits as in section 6,** with the dogs waiting on the porch? | **Yes** |
+| 7 | **Level 10's XP: 215 instead of the approved 220?** I worked it out 5 too high for the 10% rule. The pay stays $375 | **Yes** |
 
-Pay and XP need no separate yes: they follow the approved framework, at the times measured in Studio.
+Otherwise pay and XP need no separate yes: they follow the approved framework, at the times measured in Studio.
