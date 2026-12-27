@@ -76,4 +76,10 @@ function JobCard.order(cleared: number, needed: number, stop: string?): string
 		else `Pick it up at {stop or "the counter"}`}`
 end
 
+-- (Level 14) A course under way (Util/TrainingRules.view):
+--   "Stage 2 of 3 · Put the drums up on the first shelf · 1 of 3"
+function JobCard.course(view: { [string]: any }): string
+	return `Stage {view.stage} of {#view.stages}{DOT}{view.say}{DOT}{view.done} of {view.of}`
+end
+
 return JobCard

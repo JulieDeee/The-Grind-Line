@@ -653,6 +653,12 @@ function CallService.isBusy(player: Player): boolean
 	return s ~= nil and (s.ringing ~= nil or s.active ~= nil)
 end
 
+-- Are this player's calls waiting for something they're at: a community event, or (Level 14) a course?
+function CallService.isPaused(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and s.pausedBy ~= nil
+end
+
 -- Community events (Milestone 5A): `reason` (the event's name) pauses new calls for this player;
 -- nil ends the pause. A call ringing when the pause starts is declined at no cost. The player's own
 -- On/Off duty choice isn't touched, so it's just as it was afterwards; the next call comes after

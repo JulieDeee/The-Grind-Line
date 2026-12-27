@@ -262,6 +262,10 @@ function Sandbox.new(options)
 	function world.send(player, name, ...)
 		remote(name).OnServerEvent:Fire(player, ...)
 	end
+	-- what a client asks for (a RemoteFunction)
+	function world.ask(player, name, ...)
+		return remote(name).OnServerInvoke(player, ...)
+	end
 	-- the last thing sent on this remote
 	function world.last(name)
 		for i = #world.sent, 1, -1 do
@@ -333,7 +337,7 @@ function Sandbox.new(options)
 		end
 		local name = string.match(path, "[^/]*$")
 		if name == "Net" then
-			modules[path] = { event = remote, func = function() return {} end, createAll = function() end }
+			modules[path] = { event = remote, func = remote, createAll = function() end }
 			return modules[path]
 		end
 		local folder, rest = string.match(path, "^src/(%a+)/(.*)$")
@@ -425,6 +429,9 @@ function Sandbox.new(options)
 		root.Parent = player.Character
 		world.data[player] = data
 		table.insert(world.players, player)
+		for _, fn in loaded do
+			world.spawn(fn, player, data)
+		end
 		return player
 	end
 	function world.moveTo(player, x, y, z)

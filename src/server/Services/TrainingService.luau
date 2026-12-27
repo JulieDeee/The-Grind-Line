@@ -3,8 +3,9 @@
 -- credential: the T&L Academy's forklift course is the first (Config/Training). The rules are pure and
 -- Lune-tested (Util/TrainingRules, Util/ForkliftTasks); this is the server's part.
 --
---   * A ProximityPrompt at the course's counter sends the player its card (TrainingUpdate); Start and Leave
---     come back on TrainingAction. The player has to be at the counter to start.
+--   * A ProximityPrompt at the course's counter sends the player its card (TrainingUpdate "Open"); Start and
+--     Leave come back on TrainingAction. The player has to be at the counter to start. Skills and the job card
+--     follow the same table ("State"), sent on joining, at each new level and after every change.
 --   * While a course is under way calls wait, as they do for a community event, and the player has a forklift
 --     and pallets of their own (ForkliftLink). A player with a job, or at an event, finishes it first.
 --   * A stage that's passed is saved at once. Leaving, going away from the place or closing the game only ends
@@ -13,7 +14,7 @@
 --     again gives nothing.
 --   * Its one message (Config/Training `message`) goes out when the player reaches the course's level.
 --
--- Nothing here runs until Config/Levels.FORKLIFTS is on with Level 14.
+-- Nothing here runs until Config/Training.OPEN: Level 14's switch and Config/Levels.FORKLIFTS.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,7 +34,6 @@ local JobService = require(script.Parent.JobService)
 local MessageService = require(script.Parent.MessageService)
 local MetricsService = require(script.Parent.MetricsService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
-local ProfessionalService = require(script.Parent.ProfessionalService)
 local ProgressionService = require(script.Parent.ProgressionService)
 
 local TrainingService = {}
@@ -49,6 +49,7 @@ type Session = {
 
 local sessions: { [Player]: Session } = {}
 local counters: { [string]: { BasePart } } = {} -- course id -> its counter on the map
+local sentAt: { [Player]: number } = {} -- the level each player was last sent their courses at
 
 local function rootOf(player: Player): BasePart?
 	local character = player.Character
@@ -86,13 +87,18 @@ local function nowFor(player: Player, course: Training.Course): TrainingRules.No
 	}
 end
 
--- The course as it stands: the counter's card, or what to do now.
-local function send(player: Player, course: Training.Course, message: string?)
+-- The course as it stands. "Open": they're at the counter, so its card comes up.
+local function send(player: Player, course: Training.Course, message: string?, why: string?)
 	local data = PlayerDataService.get(player)
 	if data then
-		Net.event("TrainingUpdate")
-			:FireClient(player, TrainingRules.view(data, course, nowFor(player, course)), message)
+		local view = TrainingRules.view(data, course, nowFor(player, course))
+		Net.event("TrainingUpdate"):FireClient(player, why or "State", view, message)
 	end
+end
+
+-- Calls wait while they're on it. The phone says "Calls paused while you're at the forklift course".
+local function holdCalls(player: Player, course: Training.Course)
+	CallService.setPaused(player, string.lower(course.name))
 end
 
 -- Ends the course for now: the forklift and pallets go, calls carry on, the passed stages stay passed.
@@ -135,7 +141,7 @@ local function start(player: Player, course: Training.Course)
 		send(player, course, "Every forklift is in use. Try again in a minute")
 		return
 	end
-	CallService.setPaused(player, course.name) -- a call ringing now is declined at no cost
+	holdCalls(player, course) -- a call ringing now is declined at no cost
 	MetricsService.event(player, "CourseStarted", 1, course.id)
 	send(player, course)
 end
@@ -168,7 +174,6 @@ local function passed(player: Player, session: Session)
 	MetricsService.event(player, "CourseFinished", 1, course.id)
 	MetricsService.event(player, "Certified", 1, course.id)
 	stop(player, `You're a {course.credential}  ·  +{course.xp} XP`)
-	ProfessionalService.send(player) -- it shows in Skills
 end
 
 local function onForklift(player: Player, event: ForkliftTasks.Event)
@@ -203,7 +208,12 @@ local function watch()
 			and at.Z <= grounds.z1
 		if EventService.isTakingPart(player) then
 			stop(player, "You joined an event. The stages you passed are kept")
-		elseif here then
+			continue
+		end
+		-- (events share the one pause, and an event that's over lets go of it: hold it again, well before the
+		-- next call could ring)
+		holdCalls(player, session.course)
+		if here then
 			session.awaySince = nil
 		elseif not session.awaySince then
 			session.awaySince = clock
@@ -233,9 +243,15 @@ local function tell(player: Player)
 	end
 end
 
--- Is this player on a course now?
-function TrainingService.isTraining(player: Player): boolean
-	return sessions[player] ~= nil
+-- On joining, and at each new level: how their courses stand, for Skills.
+local function keepUp(player: Player)
+	local level = ProgressionService.getLevel(player)
+	if sentAt[player] ~= level and PlayerDataService.get(player) then
+		sentAt[player] = level
+		for _, course in Training.COURSES do
+			send(player, course)
+		end
+	end
 end
 
 local function setUpCounters()
@@ -257,13 +273,13 @@ local function setUpCounters()
 			attachment.Name = "TrainingPrompt"
 			attachment.Parent = part
 			local prompt = Instance.new("ProximityPrompt")
-			prompt.ActionText = course.prompt
+			prompt.ActionText = course.name
 			prompt.ObjectText = course.center
 			prompt.MaxActivationDistance = 8
 			prompt.RequiresLineOfSight = false
 			prompt.Parent = attachment
 			prompt.Triggered:Connect(function(player)
-				send(player, course)
+				send(player, course, nil, "Open")
 			end)
 		end
 	end
@@ -275,7 +291,7 @@ local function setUpCounters()
 end
 
 function TrainingService.Start()
-	if not (Levels.LEVEL_14 and Levels.FORKLIFTS) then
+	if not Training.OPEN then
 		return
 	end
 	setUpCounters()
@@ -293,6 +309,7 @@ function TrainingService.Start()
 	end)
 	-- The player is leaving: their forklift goes (the stages passed are saved already).
 	local function gone(player: Player)
+		sentAt[player] = nil
 		if sessions[player] then
 			sessions[player] = nil
 			ForkliftLink.finish(player)
@@ -307,6 +324,7 @@ function TrainingService.Start()
 			watch()
 			for _, player in Players:GetPlayers() do
 				tell(player)
+				keepUp(player)
 			end
 		end)
 		if not ok then

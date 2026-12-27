@@ -18707,6 +18707,9 @@ do
 		function h.progress(step, cleared, needed, minimum)
 			events.JobProgress.OnClientEvent.Fire(step, cleared, needed, {}, minimum)
 		end
+		function h.training(why, view, message)
+			events.TrainingUpdate.OnClientEvent.Fire(why, view, message)
+		end
 		function h.reward(info)
 			events.JobReward.OnClientEvent.Fire(info)
 		end
@@ -18871,6 +18874,71 @@ do
 		eq(#h.sent, 0, "nothing sent yet")
 		h.pass(6)
 		eq(h.folded() and h.confirm.Visible, true, "the card folds; the question stays")
+	end)
+
+	test("job bar, played: Level 14's course has the card and the bar, with Leave in Quit's place", function()
+		local Training = require("../src/shared/Config/Training")
+		local Rules = require("../src/shared/Util/TrainingRules")
+		local course = Training.byId.ForkliftOperator
+		local h = hudOn(true)
+		local function go(stage: number?, done: number, message: string?, why: string?)
+			local tasks = if stage then course.stages[stage].tasks else {}
+			local view = Rules.view({}, course, {
+				level = 14,
+				onJob = false,
+				atEvent = false,
+				room = true,
+				ready = true,
+				underway = if stage then { stage = stage, say = tasks[done + 1].say, done = done, of = #tasks } else nil,
+			})
+			h.training(why or "State", view, message)
+		end
+		go(nil, 0)
+		go(nil, 0, nil, "Open")
+		eq(h.card.Visible, false, "at the counter, or on joining: no job card")
+		go(2, 0)
+		eq(h.card.Visible and not h.folded(), true, "it starts: the whole card")
+		eq(h.card:FindFirstChild("Title").Text, "Forklift course · T&L Academy", "whose")
+		local lines = {}
+		for _, part in h.card:GetChildren() do
+			table.insert(lines, if part.Visible then part.Text else "")
+		end
+		local line = "Stage 2 of 3  ·  Take the boxes across to dock 2  ·  0 of 3"
+		eq(table.find(lines, line) ~= nil, true, table.concat(lines, " / "))
+		local quit = h.actions:FindFirstChild("Quit")
+		eq(quit.Text, "Leave")
+		h.pass(3.2)
+		eq(h.folded(), true, "then the bar")
+		eq(h.says(), "Take the boxes across to dock 2 0/3")
+		h.press(h.tapArea)
+		eq(h.folded(), false, "a tap opens it, as on a job")
+		h.pass(5.2)
+		go(2, 1)
+		eq(h.folded(), true, "a pallet down: the bar goes on")
+		eq(h.says(), "Put the drums up on the first shelf 1/3")
+		h.update(nil, "a message from somewhere else")
+		eq(h.card.Visible, true, "no job isn't no course")
+		go(3, 0, "Pallets: passed")
+		eq(h.folded(), false, "the next stage: the whole card")
+		eq(h.toast.Text, "Pallets: passed")
+		h.press(quit:FindFirstChild("Reach"))
+		eq(table.concat(h.sent, ","), "TrainingAction Leave ForkliftOperator", "Leave doesn't ask, and costs nothing")
+		eq(h.confirm.Visible, false, "no warning")
+		go(nil, 0, "The stages you passed are kept")
+		eq(h.card.Visible or h.tapArea.Visible, false, "left: it's gone")
+		-- a job after it is a job again
+		h.update({ jobId = (stepped()) })
+		eq(quit.Text, "Quit")
+		h.press(quit:FindFirstChild("Reach"))
+		eq(h.confirm.Visible and #h.sent == 1, true, "and Quit asks first")
+		-- each thing to do is named on the bar, in its own words
+		for s, stage in course.stages do
+			for i, each in stage.tasks do
+				local laid = lay(JobBar.work({ label = each.say, kind = "Forklift", cleared = i - 1, needed = #stage.tasks } :: any))
+				eq(laid.name ~= nil and laid.width <= HudLayout.BAR_WIDEST, true, `stage {s}: "{each.say}" fits`)
+				eq(each.say:find((laid.name :: any).text, 1, true), 1, `stage {s}: "{(laid.name :: any).text}"`)
+			end
+		end
 	end)
 
 	test("job bar, played: a delivery's tip counts down on the bar", function()
@@ -26226,10 +26294,15 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 	eq(course.level == 14 and course.xp == 250 and course.credential == "Certified Forklift Operator", true, "the plan's terms")
 	eq(#course.stages, 3, "three stages")
 	eq((course :: any).pay == nil and (course :: any).seconds == nil, true, "no money and no timer")
+	eq(Training.OPEN, Levels.LEVEL_14 and Levels.FORKLIFTS, "open with both switches")
+	local x0, z0, x1, z1 = require("@lune/fs").readFile("tools/westbridge-build/Academy.luau")
+		:match("servicePoint%(gf, (%S+), (%S+), (%S+), (%S+), \"Enrollment\"")
+	eq(course.counter.x, (tonumber(x0) :: number + tonumber(x1) :: number) / 2, "the counter, as built: x")
+	eq(course.counter.z, (tonumber(z0) :: number + tonumber(z1) :: number) / 2, "and z")
 	local Net = require("@lune/fs").readFile("src/shared/Net.luau")
 	eq(Net:find("\tTrainingUpdate = \"RemoteEvent\"", 1, true) ~= nil and Net:find("\tTrainingAction = \"RemoteEvent\"", 1, true) ~= nil, true, "its two remotes")
 	for s, stage in course.stages do
-		eq(#stage.about > 0 and #stage.tasks >= 3, true, `stage {s}: words and tasks`)
+		eq(#stage.about > 0 and #stage.about <= 60 and #stage.tasks >= 3, true, `stage {s}: one line of words, and tasks`)
 		local at, places = {}, {}
 		for _, p in stage.load do
 			eq(at[p.pallet], nil, `stage {s}: one {p.pallet}`)
@@ -26256,6 +26329,7 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 	local data: any = { Certified = {}, Trained = {} }
 	local now = { level = 14, onJob = false, atEvent = false, room = true, ready = true }
 	eq(Rules.view(data, course, now).button, "Start", "a new player")
+	eq(Rules.view(data, course, now).stage, 1, "stage 1 of 3")
 	eq(Rules.pass(data, course, 2, 5), "Stage", "")
 	data = { Certified = {}, Trained = {} }
 	eq(Rules.pass(data, course, 3, 5), "Stage", "never the last without the others")
@@ -26264,6 +26338,7 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 	eq(Rules.startAt(data, course), 2, "leaving: back at the second")
 	eq(Rules.pass(data, course, 1, 5) == "Stage" and Rules.passed(data, course), 1, "the first again is still one")
 	eq(Rules.view(data, course, now).button, "Continue", "part way")
+	eq(Rules.view(data, course, now).stage, 2, "stage 2 of 3")
 	eq(Rules.view(data, course, now).stages[1].passed and not Rules.view(data, course, now).stages[2].passed, true, "its ticks")
 	Rules.pass(data, course, 2, 6)
 	eq(Rules.pass(data, course, 3, 7), "Held", "the last: the credential")
@@ -26275,7 +26350,16 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 	eq(data.Certified.ForkliftOperator, 7, "the date stays")
 	local view = Rules.view(data, course, now)
 	eq(view.state == "Held" and view.button == "Take it again" and view.earnedAt == 7, true, "the card once it's held")
-	eq(Rules.credentials(data, Training.COURSES)[1].name, "Certified Forklift Operator", "in Skills")
+	eq(view.credential == "Certified Forklift Operator" and view.name == "Forklift course", true, "both names")
+	eq(view.running == false and view.stage == nil, true, "not on it now")
+	eq(view.stages[1].passed and view.stages[3].passed, true, "all three ticked")
+	-- taking it again: still held, and the ticks are this time's
+	local again = table.clone(now) :: any
+	again.underway = { stage = 2, say = "Put the drums up", done = 1, of = 3 }
+	view = Rules.view(data, course, again)
+	eq(view.state == "Held" and view.running and view.stage == 2, true, "held, and on it again")
+	eq(view.stages[1].passed and not view.stages[2].passed, true, "this time round")
+	eq(view.button == "Leave" and view.why == nil and view.done == 1 and view.of == 3, true, "how it's going")
 	-- today's certificates don't notice it
 	eq(#Quals.held(data, "Certified", QualConfig.certificationById), 0, "it's no Maplewood certificate")
 	eq(#Quals.wall({ { name = "A", certified = data.Certified } }, QualConfig.certificationById, 6), 0, "nor on their wall")
@@ -26286,7 +26370,7 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 			at[k] = v
 		end
 		local v = Rules.view({}, course, at)
-		eq(v.button, nil, "no button then")
+		eq(v.button, if at.level < 14 then nil else "Start", "a button from Level 14, grey with the reason")
 		return v.why
 	end
 	eq(why({ level = 13 }), "Opens at Level 14", "")
@@ -26599,24 +26683,39 @@ test("Level 14 on the real server: the course from the counter to the credential
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
 	eq(fork.out[a], nil, "only at the counter")
 	-- the counter's button brings the card; a job, or Level 13, holds it back
+	local function card(): (any, string?)
+		local _, view, message = world.last("TrainingUpdate")
+		return view, message
+	end
+	eq(world.last("TrainingUpdate"), "State", "sent on joining, for Skills")
 	local prompt = world.workspace:FindFirstChild("TrainingPrompt", true):GetChildren()[1]
-	eq(prompt.ActionText, "Forklift training", "its button")
+	eq(prompt.ActionText, "Forklift course", "its button")
 	world.moveTo(a, -658, 3, -856)
 	prompt.Triggered:Fire(a)
-	eq(world.last("TrainingUpdate").button, "Start", "the card")
+	eq(world.last("TrainingUpdate") == "Open" and card().button == "Start", true, "the card comes up")
 	onJob[a] = true
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
-	eq(world.last("TrainingUpdate").why == "Finish your job first" and fork.out[a] == nil, true, "a job first")
+	eq(card().why == "Finish your job first" and fork.out[a] == nil, true, "a job first")
 	onJob[a] = nil
 	local young = world.join(save(), Vector3.new(-658, 3, -856))
 	world.data[young].TotalXP -= 1
 	world.send(young, "TrainingAction", "Start", "ForkliftOperator")
-	eq(world.last("TrainingUpdate").why == "Opens at Level 14" and fork.out[young] == nil, true, "Level 13: not yet")
+	eq(card().why == "Opens at Level 14" and fork.out[young] == nil, true, "Level 13: not yet")
+	world.advance(3)
+	local states = #world.sent
+	world.advance(5)
+	eq(#world.sent, states, "nothing more while nothing changes")
+	world.data[young].TotalXP += 1
+	world.advance(2)
+	eq(world.last("TrainingUpdate") == "State" and card().state == "Open", true, "Level 14: Skills hears of it")
 	-- the first stage, then away for a while
 	world.advance(3)
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
-	eq(fork.out[a] == "Academy" and paused[a] == "Forklift training", true, "started: a forklift, and calls wait")
-	eq(world.last("TrainingUpdate").say, course.stages[1].tasks[1].say, "what to do")
+	eq(fork.out[a] == "Academy" and paused[a] == "forklift course", true, "started: a forklift, and calls wait")
+	paused[a] = nil
+	world.advance(1.1)
+	eq(paused[a], "forklift course", "an event that's over can't give the calls back")
+	eq(card().say, course.stages[1].tasks[1].say, "what to do")
 	fork.work(a, course.stages[1].tasks)
 	eq(world.data[a].Taught.ForkliftOperator, 1, "the first stage, saved at once")
 	eq(#fork.load[a], 3, "and the second's pallets are out")
@@ -26635,12 +26734,12 @@ test("Level 14 on the real server: the course from the counter to the credential
 	-- back again: the second stage; then the game closes on them
 	world.moveTo(a, -658, 3, -856)
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
-	eq(world.last("TrainingUpdate").stage, 2, "where they were")
+	eq(card().stage, 2, "where they were")
 	-- every forklift in use
 	local b = world.join(save(), Vector3.new(-658, 3, -856))
 	fork.out.x = "Academy"
 	world.send(b, "TrainingAction", "Start", "ForkliftOperator")
-	eq(world.last("TrainingUpdate").why, "Every forklift is in use. Try again in a minute", "told at the counter")
+	eq(card().why, "Every forklift is in use. Try again in a minute", "told at the counter")
 	fork.out.x = nil
 	world.send(b, "TrainingAction", "Start", "ForkliftOperator")
 	world.leave(b)
@@ -26656,14 +26755,14 @@ test("Level 14 on the real server: the course from the counter to the credential
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
 	fork.work(a, course.stages[2].tasks)
 	fork.work(a, course.stages[3].tasks)
-	local view, message = world.last("TrainingUpdate")
+	local view, message = card()
 	eq(view.state == "Held" and message == "You're a Certified Forklift Operator  ·  +250 XP", true, `passed: {message}`)
 	eq(world.data[a].Certified.ForkliftOperator ~= nil and world.data[a].Taught.ForkliftOperator == nil, true, "saved")
 	eq(world.data[a].TotalXP - xp == 250 and world.data[a].Bank == bank, true, "250 XP and no money")
 	eq(fork.out[a] == nil and paused[a] == nil, true, "all put away")
 	world.advance(3)
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
-	eq(world.last("TrainingUpdate").stage, 1, "again, from the beginning")
+	eq(card().stage == 1 and card().state == "Held" and card().running, true, "again, from the beginning")
 	for _, stage in course.stages do
 		fork.work(a, stage.tasks)
 	end
@@ -26671,6 +26770,50 @@ test("Level 14 on the real server: the course from the counter to the credential
 	world.advance(3)
 	eq(told[a], 1, "and the message never comes twice")
 	eq(#world.warnings, 0, world.warnings[1] or "")
+end)
+
+test("Level 14 on the real server: a level-up card, a message or an invitation waits until the course is over", function()
+	local paused, taking = false, false
+	local world = require("./server-sandbox").new({
+		real = { "UnlockService" },
+		services = {
+			CallService = {
+				isBusy = function() return false end,
+				isPaused = function() return paused end,
+			},
+			EventService = { isTakingPart = function() return taking end },
+			ProfessionalService = { cardFor = function() return nil end },
+		},
+	})
+	local _, _, save = forkliftWorld(1, {})
+	local data = save()
+	data.TotalXP = 0
+	local a = world.join(data)
+	world.ask(a, "GetUnlocks")
+	world.advance(5)
+	paused = true
+	data.TotalXP = 100000
+	world.advance(10)
+	eq(world.last("UnlockUpdate") ~= "Card", true, "a new level during the course: not now")
+	paused = false
+	world.advance(5)
+	local kind, card = world.last("UnlockUpdate")
+	eq(kind == "Card" and card.to > card.from, true, "then it comes")
+	eq(#world.warnings, 0, world.warnings[1] or "")
+	-- the real pause, and the other two services that ask for it
+	local calls = require("./server-sandbox").new({ real = { "CallService" } })
+	local b = calls.join(data)
+	local CallService = calls.service("CallService")
+	eq(CallService.isPaused(b), false, "nothing on")
+	CallService.setPaused(b, "forklift course")
+	eq(CallService.isPaused(b), true, "on the course")
+	CallService.setPaused(b, nil)
+	eq(CallService.isPaused(b), false, "over")
+	local fs = require("@lune/fs")
+	for _, name in { "MessageService", "InviteService" } do
+		local body = fs.readFile(`src/server/Services/{name}.luau`)
+		eq(body:find("or CallService.isPaused(player)", 1, true) ~= nil, true, `{name} waits too`)
+	end
 end)
 
 test("Level 14 on the real server: calls offer forklift work to certified players only, and nothing shows switched off", function()
@@ -26733,7 +26876,7 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 			plain.moveTo(b, -658, 3, -856)
 			data.Certified.ForkliftOperator = nil
 			plain.send(b, "TrainingAction", "Start", "ForkliftOperator")
-			eq(plain.last("TrainingUpdate").why, "Opening soon", "and the card says so")
+			eq((select(2, plain.last("TrainingUpdate")) :: any).why, "Opening soon", "and the card says so")
 			data.Certified.ForkliftOperator = 5
 		end
 	end

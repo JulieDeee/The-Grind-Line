@@ -43,26 +43,6 @@ function TrainingRules.knows(data: any, npcId: string): boolean
 	return tableOf(tableOf(data).Contacts)[npcId] ~= nil or intros[npcId] ~= nil
 end
 
--- The credentials held, for the Skills app: by name, with the date.
-function TrainingRules.credentials(
-	data: any,
-	courses: { any }
-): { { id: string, name: string, center: string, earnedAt: number } }
-	local out = {}
-	for _, course in courses do
-		local at = tableOf(tableOf(data).Certified)[course.id]
-		if at ~= nil then
-			table.insert(out, {
-				id = course.id,
-				name = course.credential,
-				center = course.center,
-				earnedAt = if type(at) == "number" then at else 0,
-			})
-		end
-	end
-	return out
-end
-
 -- How many of the course's stages are passed (all of them, once the credential is held).
 function TrainingRules.passed(data: any, course: any): number
 	if TrainingRules.holds(data, course.id) then
@@ -125,15 +105,23 @@ function TrainingRules.why(course: any, now: Now): string?
 	return nil
 end
 
--- What the counter's card, the Skills app and the screen during the course are sent (TrainingUpdate).
+-- What the counter's card, the Skills app and the job card during the course are sent (TrainingUpdate).
+--   state    "Locked" (below its level), "Open", or "Held" (the credential, with `earnedAt`)
+--   running  they're on it now, for the first time or again
+--   stages   each one's name, one line about it, and whether it's passed (while it runs: this time round)
+--   stage    the one they're on, or would start with (nil once it's held)
+--   button   what the card's button says: Start, Continue or Take it again, and Leave while it runs. With a
+--            `why` it can't be pressed now. Nil below the course's level
+--   say, done, of   while it runs: what to do now, and how much of the stage is done
 function TrainingRules.view(data: any, course: any, now: Now): { [string]: any }
 	local held = TrainingRules.holds(data, course.id)
-	local passed = TrainingRules.passed(data, course)
+	local underway = now.underway
+	local passed = if underway then underway.stage - 1 else TrainingRules.passed(data, course)
 	local stages = {}
 	for i, stage in course.stages do
 		stages[i] = { name = stage.name, about = stage.about, passed = i <= passed }
 	end
-	local underway = now.underway
+	local locked = not held and now.level < course.level
 	local why = if underway then nil else TrainingRules.why(course, now)
 	local earned = tableOf(tableOf(data).Certified)[course.id]
 	return {
@@ -142,21 +130,18 @@ function TrainingRules.view(data: any, course: any, now: Now): { [string]: any }
 		credential = course.credential,
 		center = course.center,
 		level = course.level,
-		state = if underway
-			then "Underway"
-			elseif held then "Held"
-			elseif now.level < course.level then "Locked"
-			else "Open",
+		state = if held then "Held" elseif locked then "Locked" else "Open",
+		running = underway ~= nil,
 		stages = stages,
 		earnedAt = if held and type(earned) == "number" then earned else nil,
-		button = if underway or why
-			then nil
+		button = if underway
+			then "Leave"
+			elseif locked then nil
 			elseif held then "Take it again"
 			elseif passed > 0 then "Continue"
 			else "Start",
 		why = why,
-		-- during the course: the stage, what to do now, and how much of the stage is done
-		stage = if underway then underway.stage else nil,
+		stage = if underway then underway.stage elseif held then nil else TrainingRules.startAt(data, course),
 		say = if underway then underway.say else nil,
 		done = if underway then underway.done else nil,
 		of = if underway then underway.of else nil,

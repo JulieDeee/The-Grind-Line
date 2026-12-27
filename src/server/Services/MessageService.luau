@@ -252,7 +252,9 @@ end
 -- Is now a bad moment for a routine message? (Only the badge changes either way, but nothing new
 -- arrives mid-job or mid-run.)
 local function occupied(player: Player): boolean
-	return JobService.getJob(player) ~= nil or EventService.isTakingPart(player)
+	return JobService.getJob(player) ~= nil
+		or EventService.isTakingPart(player)
+		or CallService.isPaused(player) -- (Level 14: on a course)
 end
 
 -- (Level 11) What Westbridge's welcome and introductions need to know (MessageRules.westbridgeDue).

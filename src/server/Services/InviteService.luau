@@ -74,7 +74,10 @@ function InviteService.blockedEitherWay(a: Player, b: Player): boolean
 end
 
 local function busy(player: Player): boolean
-	return CallService.isBusy(player) or JobService.getJob(player) ~= nil
+	return CallService.isBusy(player)
+		or JobService.getJob(player) ~= nil
+		-- (Level 14) on a course. (Somebody at an event isn't busy here: they can be told they're there already.)
+		or CallService.isPaused(player) and not EventService.isTakingPart(player)
 end
 
 local function personOf(player: Player): Invites.Person

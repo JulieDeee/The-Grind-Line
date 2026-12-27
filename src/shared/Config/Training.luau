@@ -10,24 +10,29 @@
 --   * Each stage is a list of tasks (Util/ForkliftTasks), with the pallets it starts with. The names of the
 --     pallets, places and marked boxes are the ones in T&L's Config/Forklifts for that building.
 --
--- No requires and no Roblox APIs (Lune tests).
+-- No Roblox APIs (Lune tests).
+
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 
 local Training = {}
+
+-- Are the courses open? (Both of Level 14's switches: the course needs its forklifts.)
+Training.OPEN = Levels.LEVEL_14 and Levels.FORKLIFTS
 
 export type Task = { say: string, pallet: string?, to: string?, stop: string?, forks: string? }
 export type Stage = {
 	name: string,
-	about: string, -- on the counter's card
+	about: string, -- on the counter's card, one line there (60 letters at most)
 	load: { { pallet: string, at: string } },
 	tasks: { Task },
 }
 export type Course = {
 	id: string, -- also the credential's, in the save
-	name: string,
+	name: string, -- also the counter's button, and "Calls paused while you're at the forklift course"
 	credential: string, -- "Certified Forklift Operator"
 	center: string, -- the place's name
-	counter: { place: string, service: string }, -- its ServicePoint on the map (PlaceId, Service)
-	prompt: string, -- the counter's button
+	-- its ServicePoint on the map (PlaceId, Service), and where that stands on the ground
+	counter: { place: string, service: string, x: number, z: number },
 	level: number,
 	xp: number,
 	building: string, -- whose forklifts (Config/Forklifts)
@@ -43,11 +48,10 @@ Training.AWAY_SECONDS = 20
 Training.COURSES = {
 	{
 		id = "ForkliftOperator",
-		name = "Forklift training",
+		name = "Forklift course",
 		credential = "Certified Forklift Operator",
 		center = "T&L Academy",
-		counter = { place = "TransportAcademy", service = "Enrollment" },
-		prompt = "Forklift training",
+		counter = { place = "TransportAcademy", service = "Enrollment", x = -658.25, z = -860.25 },
 		level = 14,
 		xp = 250,
 		building = "Academy",
@@ -56,7 +60,7 @@ Training.COURSES = {
 		stages = {
 			{
 				name = "The controls",
-				about = "Drive into the two marked boxes. Then raise the forks to the first shelf, and lower them.",
+				about = "Drive to two marked boxes, then raise and lower the forks",
 				load = {},
 				tasks = {
 					{ stop = "Box A", say = "Drive round the cones and stop in the first marked box" },
@@ -67,7 +71,7 @@ Training.COURSES = {
 			},
 			{
 				name = "Pallets",
-				about = "Move one pallet across the floor, put one up on the first shelf, and bring one down.",
+				about = "Move a pallet, put one up on a shelf and bring one down",
 				load = {
 					{ pallet = "Boxes", at = "Dock 1 west" },
 					{ pallet = "Drums", at = "Dock 1 east" },
@@ -81,7 +85,7 @@ Training.COURSES = {
 			},
 			{
 				name = "Loading the trailer",
-				about = "Put both pallets into the trailer at dock 2, then park the forklift with its forks down.",
+				about = "Load two pallets into the trailer, then park the forklift",
 				load = {
 					{ pallet = "Boxes", at = "Dock 2 west" },
 					{ pallet = "Crates", at = "Dock 2 east" },
