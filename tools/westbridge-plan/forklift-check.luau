@@ -140,7 +140,7 @@ for _, job in WORK do
 	-- one leg with as much room as it can have
 	local function leg(what: string, headings: { number }, place: any?, skip: string?, loaded: boolean, goal: ((Pose) -> boolean)?)
 		for _, room in ROOMS do
-			local w = world(b, standing, skip, (job :: any).cones, room)
+			local w = world(b, standing, nil, (job :: any).cones, room) -- (the pallet it's going for is in the way too)
 			local reach = goal
 				or function(p: Pose): boolean
 					for _, h in headings do

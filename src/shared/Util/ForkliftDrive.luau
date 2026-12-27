@@ -397,27 +397,44 @@ function ForkliftDrive.aim(p: Pose, x: number, z: number, heading: number, depth
 	return { along = along, side = side, turn = turn, ready = why == nil, why = why }
 end
 
--- The steering that brings the forks onto a pallet's (or a place's) middle line as it drives in: the
--- last bit of error, taken out for a driver who has lined up roughly and lets go of the steering. An
--- Input's `steer`; nil when it isn't close to being in line, and then nobody steers but the driver.
-ForkliftDrive.GUIDE_SIDE = 1.2 -- the axle's middle from that line
-ForkliftDrive.GUIDE_ALONG = 6
-ForkliftDrive.GUIDE_TURN = math.rad(20)
-function ForkliftDrive.guide(h: Handling, aim: Aim): number?
-	if aim.along > ForkliftDrive.GUIDE_ALONG or aim.along < -ForkliftDrive.ALONG or math.abs(aim.turn) > ForkliftDrive.GUIDE_TURN then
-		return nil
+-- The last bit of error, taken out for a driver who has lined up roughly, lets go of the steering and drives
+-- in: it's eased sideways and round onto the pallet's (or the place's) middle line, a little for each stud it
+-- would travel, so also while it's held up at the edge of a rack. Never into anything. Steering it there
+-- instead would swing the load wide, and a shelf has half a stud either side (tried on the plans, 2026-12-27).
+-- `speed` is how fast the driver wants to go, forward only. True while it's helping.
+ForkliftDrive.HELP_SIDE = 1.2 -- the axle's middle from that line
+ForkliftDrive.HELP_ALONG = 6
+ForkliftDrive.HELP_TURN = math.rad(20)
+local EASE_SIDE, EASE_TURN = 0.35, math.rad(8) -- for each stud
+function ForkliftDrive.help(s: State, aim: Aim, speed: number, world: World, load: Load?, dt: number): boolean
+	if
+		speed <= 0
+		or aim.along > ForkliftDrive.HELP_ALONG
+		or aim.along < -ForkliftDrive.ALONG
+		or math.abs(aim.turn) > ForkliftDrive.HELP_TURN
+	then
+		return false
 	end
-	local slope = math.tan(aim.turn)
-	local off = aim.side - (SIZE.mast + ForkliftDrive.GAP + 2 + aim.along) * slope -- the line, to the axle's right
-	if math.abs(off) > ForkliftDrive.GUIDE_SIDE then
-		return nil
+	-- how far the line is to the axle's right
+	local reach = SIZE.mast + ForkliftDrive.GAP + 2 + aim.along
+	local off = aim.side * math.cos(aim.turn) - reach * math.sin(aim.turn)
+	if math.abs(off) > ForkliftDrive.HELP_SIDE then
+		return false
 	end
-	-- toward the line at up to 14 degrees, easing square to it as it gets there
-	local want = aim.turn + math.clamp(off * 0.6, -0.25, 0.25)
-	local curve = math.clamp(want * 1.6, -0.35, 0.35)
-	local steer = math.atan(curve * h.wheelbase) / ForkliftDrive.maxAngle(h)
-	-- (as the driver would have to hold it: past the dead zone, and round the steering's curve)
-	return math.sign(steer) * (DEADZONE + (1 - DEADZONE) * math.abs(steer) ^ (1 / h.steerCurve))
+	local ds = speed * dt
+	local side = math.clamp(off, -EASE_SIDE * ds, EASE_SIDE * ds)
+	local turn = math.clamp(aim.turn, -EASE_TURN * ds, EASE_TURN * ds)
+	local solid, edge = ForkliftDrive.trouble(world, s, s.lift, load)
+	for _, share in { { 1, 1 }, { 0, 1 }, { 1, 0 } } do
+		local h = s.heading + aim.turn -- (sideways is square to the line)
+		local to = { x = s.x - math.sin(h) * side * share[1], z = s.z + math.cos(h) * side * share[1], heading = s.heading + turn * share[2] }
+		local solid2, edge2 = ForkliftDrive.trouble(world, to, s.lift, load)
+		if solid2 <= solid and edge2 <= edge then
+			s.x, s.z, s.heading = to.x, to.z, to.heading
+			break
+		end
+	end
+	return true
 end
 
 -- How neatly it was lined up, 1 exact to 0 at the edge of what counts. For the rating, never to fail.

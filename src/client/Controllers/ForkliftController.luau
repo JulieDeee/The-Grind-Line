@@ -1043,13 +1043,12 @@ local function drive(j: Job, root: BasePart, dt: number)
 	local rise = ForkliftDrive.floorAt(j.world, s.x, s.z)
 	local place, aim = ForkliftWork.nearest(j.work, s, s.lift + rise, load == nil)
 	local near = rise > 0
+	local help = false
 	if place and aim then
 		near = near or (math.abs(aim.along) < 5 and math.abs(aim.side) < 2)
 		local accepts = j.work.accepts
 		local ours = load == nil or not accepts or accepts[j.work.carrying :: string] == place.id
-		if ours and wantDrive > 0 and math.abs(wantSteer) < 0.05 then
-			wantSteer = ForkliftDrive.guide(HANDLING, aim) or wantSteer
-		end
+		help = ours and wantDrive > 0 and math.abs(wantSteer) < 0.05
 	end
 	local before = math.abs(s.speed)
 	local hit = ForkliftDrive.step(HANDLING, s, {
@@ -1058,6 +1057,9 @@ local function drive(j: Job, root: BasePart, dt: number)
 		slow = slowOn or near,
 		touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch,
 	}, j.world, load, dt)
+	if help and aim then
+		ForkliftDrive.help(s, aim, wantDrive * HANDLING.slowSpeed, j.world, load, dt)
+	end
 	if hit and not j.bumped then
 		if hit == "Edge" then
 			notice("The work area ends here")

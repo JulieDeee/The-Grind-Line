@@ -26736,21 +26736,42 @@ test("forklift: a sloping dock plate and a trailer's floor", function()
 	eq(ForkliftDrive.clear(world, { x = 0, z = 25, heading = math.pi / 2 }, 0, nil), true)
 end)
 
-test("forklift: with the steering let go, it brings itself onto the pallet's line", function()
-	for _, off in { { 0.7, 0 }, { -0.7, 0 }, { 0.5, 6 }, { -0.4, 4 }, { 0, 10 } } do
-		local s = ForkliftDrive.new({ x = -8.5, z = off[1], heading = math.rad(off[2]) })
-		local aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
-		local n = 0
-		while aim.along > 0.05 and n < 1200 do
-			n += 1
-			ForkliftDrive.step(FORK, s, { drive = 1, steer = ForkliftDrive.guide(FORK, aim) or 0, slow = true }, OPEN, nil, 1 / 60)
-			aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+test("forklift: with the steering let go, it's eased onto the pallet's line, and never into anything", function()
+	-- a shelf between two others: 0.6 either side of the load
+	local shelf: ForkliftDrive.World = {
+		area = OPEN.area,
+		solids = {
+			{ x = 0, z = 4, hx = 2, hz = 1.7, y0 = 6.1, y1 = 10.5 },
+			{ x = 0, z = -4, hx = 2, hz = 1.7, y0 = 6.1, y1 = 10.5 },
+			{ x = 0, z = 0, hx = 2, hz = 6, y0 = 5.5, y1 = 6.1 },
+		},
+	}
+	for _, off in { { 0.9, 0 }, { -0.9, 0 }, { 0.5, 6 }, { -0.6, -8 }, { 0, 12 }, { 0, 0 } } do
+		for _, loaded in { false, true } do
+			local load = if loaded then Forklifts.LOAD else nil
+			local world = if loaded then shelf else OPEN
+			local s = ForkliftDrive.new({ x = -9, z = off[1], heading = math.rad(off[2]) })
+			s.lift = if loaded then 6.3 else 0
+			local aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+			local n = 0
+			while aim.along > 0.05 and n < 1200 do
+				n += 1
+				ForkliftDrive.step(FORK, s, { drive = 1, steer = 0, slow = true }, world, load, 1 / 60)
+				ForkliftDrive.help(s, aim, FORK.slowSpeed, world, load, 1 / 60)
+				eq(ForkliftDrive.clear(world, s, s.lift, load), true, "clear all the way")
+				aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+			end
+			eq(aim.ready and n < 1200, true, `from {off[1]} and {off[2]} degrees: {aim.side}, {math.deg(aim.turn)} degrees`)
+			eq(ForkliftDrive.neatness(aim) > 0.7, true, `from {off[1]} and {off[2]} degrees: neat {ForkliftDrive.neatness(aim)}`)
 		end
-		eq(aim.ready, true, `from {off[1]} and {off[2]} degrees: {aim.side}, {math.deg(aim.turn)} degrees`)
-		eq(ForkliftDrive.neatness(aim) > 0.4, true, `from {off[1]} and {off[2]} degrees: neat {ForkliftDrive.neatness(aim)}`)
 	end
-	eq(ForkliftDrive.guide(FORK, ForkliftDrive.aim({ x = -8, z = 2, heading = 0 }, 0, 0, 0, 4)), nil, "too far to a side: the driver's own")
-	eq(ForkliftDrive.guide(FORK, ForkliftDrive.aim({ x = -20, z = 0, heading = 0 }, 0, 0, 0, 4)), nil, "too far off")
+	local far = ForkliftDrive.new({ x = -8, z = 2, heading = 0 })
+	eq(ForkliftDrive.help(far, ForkliftDrive.aim(far, 0, 0, 0, 4), 3, OPEN, nil, 0.1), false, "too far to a side: the driver's own")
+	eq(far.z, 2)
+	far = ForkliftDrive.new({ x = -20, z = 0.3, heading = 0 })
+	eq(ForkliftDrive.help(far, ForkliftDrive.aim(far, 0, 0, 0, 4), 3, OPEN, nil, 0.1), false, "too far off")
+	far.x = -8
+	eq(ForkliftDrive.help(far, ForkliftDrive.aim(far, 0, 0, 0, 4), -3, OPEN, nil, 0.1), false, "not when backing out")
 end)
 
 test("forklift: a pallet goes only where its task says, and back when told", function()
