@@ -29,8 +29,10 @@ start planting the idea of a business".
    own company?" Only words: no button, no task, no menu.
 6. **Who calls for the HOA** is Julie's choice: a new customer with a portrait, or one of today's.
 
-**Open (Julie):** the level where a business can really start. The outline's "15 start a business" no longer stands, and the
-levels after it (16 to 20) move with Julie's answer.
+**When a business really starts: Level 17 (Julie, 2026-12-26: "it could happen in 17").** Julie said "could", so it's the
+working target, to be confirmed with the Level 17 plan. It replaces the outline's "15 start a business". What was outlined
+for 16 to 20 (first employee, contracts, more vehicles, recurring contracts, the business milestone) is laid out again after
+it, for Julie to approve. **Proposed for Level 16:** whole-property work grows, and customers bring the idea up more often.
 
 ## 1. Where Department 05 stands today
 
