@@ -621,7 +621,7 @@ Nothing sets them yet; the home-buying plan asks Interior Design for them.
 | Room | Floors on offer |
 |---|---|
 | Living room | wood or carpet |
-| Living room with its kitchen (the smaller flat) | wood or tile |
+| Living room with its kitchen, one open room (both flats) | wood or tile, one floor for the whole room |
 | Kitchen and dining room | wood or tile |
 | Bedroom and study | wood or carpet |
 | Bathroom, WC and laundry | tile or marble |
@@ -635,7 +635,7 @@ stop 3's "a few colors, a few floors".
 |---|---|---|---|---|
 | Living room walls | Warm White | Cream | Greige | Sage |
 | Living room floor | Light Oak | Light Oak | Walnut | Honey Oak |
-| Kitchen floor | White Tile | White Tile | Warm Gray Tile | Terracotta Tile |
+| Kitchen floor, where the kitchen is a room of its own | White Tile | White Tile | Warm Gray Tile | Terracotta Tile |
 | Bedroom walls | Warm White | Blush | Navy | Eucalyptus |
 | Bedroom floor | Light Oak | Oatmeal Carpet | Charcoal Carpet | Honey Oak |
 | Bathroom walls | Warm White | Warm White | Stone Gray | Cream |
@@ -645,7 +645,11 @@ stop 3's "a few colors, a few floors".
 - **Keep it plain** is the standard package's walls and floors, which come with every home (decision 6).
 - **Other rooms follow these:**
   - halls and stairs follow the living room;
-  - a kitchen or dining room has the living room's walls and the kitchen floor;
+  - **an open living room with its kitchen** (both flats, block A's and block B's) is one room
+    with one floor, the living room's, all the way through. The looks give it wood: Light Oak,
+    Light Oak, Walnut and Honey Oak. It's one $100 floor, with no seam where the kitchen starts,
+    and the owner can pick a tile for the whole room instead;
+  - a kitchen or dining room of its own has the living room's walls and the kitchen floor;
   - more bedrooms and a study follow the bedroom;
   - a WC and a laundry follow the bathroom.
 
@@ -680,7 +684,7 @@ stop 3's "a few colors, a few floors".
 
 - **Where:** these are office A's only. Office B keeps section 9's.
 - **Colours and names:** from this section's tables, and from `Config/Interiors` once Interior Design writes it.
-- **The floor plan sheet** goes in once Residential's list of rooms for the flat exists (the plan's section 5). Until then the desk has the keys and the photos.
+- **The floor plan sheet** goes in once Residential's list of rooms for the flat exists (the plan's section 5). Residential makes it once Julie has answered the plan. Until then the desk has the keys and the photos.
 - **The two sitters:** Gameplay seats Mr. Lockwood and Ms. Costa. The chairs stay walk-through, and the key's handing over is Gameplay's.
 - **How much is added:** about 55 parts (about 700 triangles), two small frames (60 triangles each), and nine SurfaceGuis: the two plates, the directory, the three look boards' names, the two wall boards' names and the floor plan.
 - **Lettering:** every line stays 50 characters or fewer. Nothing collides, and nothing new lights.
