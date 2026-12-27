@@ -60,9 +60,9 @@ changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it
 - **Trying a color or a piece is on the player's own screen only.** The server hears about it when they tap **Keep**.
 - **What a page needs to know comes in one answer:** the homes for sale with level and price, the ones owned, the cash, which addresses nobody else on
   this server owns, and how many of their pieces fit. Never who owns what.
-- **Keep it plain:** I read the gift as still giving the bed and the sofa then. The player picks which of the three styles.
+- **To settle with Julie, 2:** whether a player who keeps it plain still gets the gift's bed and sofa. I recommend yes, in the style they pick: otherwise they start in an empty home.
 
-**To settle with Julie:** what a trade-in gives back when the player has paid for paint and floors. I recommend **the home's price only**. Paint
+**To settle with Julie, 1:** what a trade-in gives back when the player has paid for paint and floors. I recommend **the home's price only**. Paint
 and floors stay with the home they were put in, and the page says the exact amount before the player agrees.
 
 ## 3. The phone pages (Department 12 to agree, then pictures for Julie)
@@ -72,13 +72,13 @@ and floors stay with the home they were put in, and the page says the exact amou
 | Page | What's on it | Buttons |
 |---|---|---|
 | **1. The call** | Mr. Lockwood's picture. "I hear you've been saving. I have a lovely starter condo I'd like to show you." | Visit him · Not now |
-| **2. Find a Home** | A card for each home: picture, address, kind, rooms, price. "You have $24,300." Homes for a later level show it: "Level 18". The quietest addresses first | See it · Call Mr. Lockwood |
+| **2. Find a Home** | A card for each home: picture, address, kind, rooms, price. "You have $24,300." Homes for a later level show it: "Level 18". The quietest addresses first | The whole card opens the home · Call Mr. Lockwood, only after a "Not now" or a missed call |
 | **3. One home** | Pictures, the floor plan, the rooms, the price, what comes with it, and "5 of your 10 pieces fit here" | Visit · Buy |
 | **4. The viewing bar** | Small, at the edge, while walking through the home | Buy · See another · Leave |
-| **5. Buying** | The home, the price, the cash left afterwards. A player who owns one also sees: trade it in and get back exactly this much, or keep both | Buy this home, then Yes, buy it |
+| **5. Buying** | The home, the price, the cash left afterwards. A player who owns one also sees: trade it in and get back exactly this much, or keep both. With more than one home, they pick which one to trade | Buy this home, then Yes, buy it |
 | **6. Welcome home** | The address, the key, the First Home medal | Bring my furniture? · Live here from now on? |
-| **7. My Homes** | The studio and every home owned: picture, address, "You live here" | Go there · Live here · Furnish · Paint and floors |
-| **8. The design visit: a look** | Three pictures: Modern Comfort, Urban Living, Natural Retreat | Pick one · Keep it plain · Later |
+| **7. My Homes** | The studio and every home owned: picture, address, "You live here" | Go there · Live here · Decorate, which opens that home's Rooms page |
+| **8. The design visit: a look** | First a short page: Ms. Costa, and the welcome gift. Then three pictures: Modern Comfort, Urban Living, Natural Retreat | Meet the designer · Later; then pick one · Keep it plain · Later |
 | **9. Room by room** | One room: 12 paints, then the four to six floors that suit it; the look's own first. The price on the button; "Free" for the gift | Keep · Next room · Done |
 | **10. Furniture** | One place, and the pieces for it in the three collections. Owned ones first | Put it here · Buy, with the price |
 
@@ -90,13 +90,16 @@ and floors stay with the home they were put in, and the page says the exact amou
 - **Pictures of the homes** are taken in Studio by Residential once the first one is furnished. Until then the pages use a plain drawing.
 - **The floor plan** on page 3 is drawn from the same list of rooms as the sheet on Mr. Lockwood's desk.
 
-**First set of pictures for Julie:** 2, 3, 5, 7 and 9. The other five follow from those.
+**Department 12 agreed this list on 2026-12-27,** with four small changes, now in the table. All the pages are drawn: `captures/home-buying-phone-2026-12-27/`. They
+went to Julie through Executive Development. Residential checked them against the homes: the addresses, floors, rooms, prices and sums are right.
+- **The phone lists a place only once there's a piece on sale to put in it.** So this condo shows five today: sofa, TV, dining table, bed and side table, and
+  "5 of your 10 pieces" is right. Four more places open when the wardrobe (two places), chest and dressing table go on sale; Julie sees a sample of each first.
 
 ## 4. Who does what next
 
 | Who | What |
 |---|---|
 | Gameplay | Agrees or changes sections 1 and 2, on disk |
-| Department 12 | Agrees or changes section 3, then draws the first five pages and sends them to Residential |
-| Interior Design | Makes block A's flat on `HomePlans`, and checks its new picture and tabletop places |
-| Residential | Keeps this page right as the answers come in; brings Julie the pictures |
+| Department 12 | Builds nothing until Julie has approved the pictures |
+| Interior Design | Has laid out block A's flat on disk ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)); the new picture and tabletop places work. Next, the 13 models, once Julie says yes |
+| Residential | Keeps this page right as the answers come in |
