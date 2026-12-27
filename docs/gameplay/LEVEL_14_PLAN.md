@@ -1,10 +1,11 @@
 # Level 14: the plan (Gameplay, 2026-12-25; approved by Julie, 2026-12-26)
 
-**Status: approved in full by Julie on 2026-12-26** (the job list, the last open question: "yes use this list"). **Built, timed in Studio
-on 2026-12-27, and switched off.** Every price below follows the measured time, except the three forklift jobs' (section 6).
+**Status: approved in full by Julie on 2026-12-26** (the job list, the last open question: "yes use this list"). **Built and timed in
+Studio on 2026-12-27.** Every price below follows the measured time, except the three forklift jobs' (section 6). The two four-stop rounds'
+times (122.5 and 107.8 seconds) were worked out from their paths at bike speed; they're still to be ridden.
 
-**The regular jobs may open first** (Julie, 2026-12-27: "3. yes"), if they pass QA, without waiting for the forklift. They have their own switch,
-`Levels.LEVEL_14`. The course, its three jobs and the Paint Sprayer stay off (`Levels.FORKLIFTS`) until Julie has seen the pictures and driven the
+**The regular jobs are switched on** (`Levels.LEVEL_14`, 2026-12-27; Julie: "3. yes"), after QA's and Gameplay's plays, in saved version 140.
+They open for players when Julie publishes it. The course, its three jobs and the Paint Sprayer stay off (`Levels.FORKLIFTS`) until Julie has seen the pictures and driven the
 forklift on a phone.
 
 **Changed on 2026-12-26:** Ms. Tran's Club Plaza Care moves to Level 15 (Julie: "yes lets move ms trans to 15"). The counts and the
