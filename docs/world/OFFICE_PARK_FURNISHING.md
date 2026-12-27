@@ -676,16 +676,17 @@ stop 3's "a few colors, a few floors".
 
   So one look fits every flat, townhome and house, with no copy for each plan.
 - **How a look is kept:** like a package (the standard's section 3): a finish for each kind of room, and no furniture.
-- **With the welcome gift** (the plan's choice B):
-  - the gift is the look's walls and floors, written once into the home's changes;
-  - anyone without a bed or a sofa also gets them, from that look's collection.
+- **A look is bought** (no welcome gift, Julie, 2026-12-27: "the paint, floors, bed and sofa should cost money"):
+  - picking one buys only the walls and floors that change, at the room prices. In the smaller flat, from Keep it
+    plain: Modern Comfort $200, Urban Living $450, Natural Retreat $450 (`InteriorRecord.lookCost`);
+  - beds, sofas and the rest come from the catalog, as always.
 
 ### Prices (approved with the plan, 2026-12-27)
 
 - **Paint:** $50 a room, any colour.
 - **A floor:** $100 a room, any floor.
 - **The same everywhere:** in every room and every home.
-- **The smaller flat, every room done:** $450 (three rooms). That's also what the welcome gift's walls and floors are worth there, beside the plan's $450 bed and sofa.
+- **The smaller flat, every room done:** $450 (three rooms).
 - **Trying is free,** and the price is paid on **Keep**.
 - **Next:** Gameplay checks these against the pay framework, and Julie approves them.
 

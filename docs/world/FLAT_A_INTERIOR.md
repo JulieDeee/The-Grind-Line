@@ -14,8 +14,9 @@ same inside, turned left to right, so the fridge always stands by the front wall
 
 ## 1. What comes with the flat (the standard package)
 
-Every buyer gets all of this free. Furniture isn't part of it, except the welcome gift's bed and sofa. Only the
-owner and their guests see it, and only while they're at the flat.
+Every buyer gets all of this free. Furniture is never part of it, and there's no welcome gift (Julie, 2026-12-27): the
+three looks' walls and floors, the bed and the sofa are all bought. Only the owner and their guests see the inside,
+and only while they're at the flat.
 
 | Room | What's there |
 |---|---|
