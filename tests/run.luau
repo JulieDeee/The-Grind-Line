@@ -10136,7 +10136,7 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 15,
+		#expected + 15 + (if Levels.HOMES_FOR_SALE then 1 else 0), -- (First Home, once homes are for sale)
 		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3), Known Around Westbridge (Level 11), the six work medals"
 	)
 	local categories = {}
@@ -10298,6 +10298,10 @@ test("achievements: progress, completion and the client's view", function()
 		return percent
 	end
 	-- 22 achievements since the six work medals (2026-12-23)
+	if Levels.HOMES_FOR_SALE then -- (First Home, the last on the list: the shares below are of the other 22)
+		eq(#Achievements.LIST, 23, "how many")
+		return
+	end
 	eq(#Achievements.LIST, 22, "how many")
 	eq(pct(0), 0, "0 of 22")
 	eq(pct(1), 5, "1 of 22")
@@ -12074,6 +12078,17 @@ local HomeSave = require("../src/server/Data/HomeSave")
 local InteriorRecord = require("../src/shared/Util/InteriorRecord")
 local Interiors = require("../src/shared/Config/Interiors")
 
+-- Runs `fn` with homes not for sale, as every version before Level 16.
+local function withHomesClosed(fn: () -> ())
+	local before = Levels.HOMES_FOR_SALE
+	Levels.HOMES_FOR_SALE = false
+	local ok, err = pcall(fn)
+	Levels.HOMES_FOR_SALE = before
+	if not ok then
+		error(err, 0)
+	end
+end
+
 -- Everything in a table as one text, keys in order: to see whether anything at all changed.
 local function frozen(v: any): string
 	if type(v) ~= "table" then
@@ -12241,7 +12256,7 @@ end
 local A2, A3, A4, STUDIO = "LindenApartmentsA2", "LindenApartmentsA3", "LindenApartmentsA4", "Studio1A"
 
 test("home buying: the 28 homes, their levels and prices, and none for sale while the switch is off", function()
-	eq(Levels.HOMES_FOR_SALE, false, "off until Level 16")
+	eq(Levels.HOMES_FOR_SALE == false or Levels.MAX_LEVEL >= 16, true, "off until Level 16")
 	eq(#Homes.LIST, 28, "28 to buy, five are customers'")
 	local count: { [string]: number } = {}
 	local seen = {}
@@ -12270,10 +12285,12 @@ test("home buying: the 28 homes, their levels and prices, and none for sale whil
 	for _, needle in { [["LindenApartments" .. id]], [[string.format("LindenCourt%02d", number)]], [["WillowCrescent" .. n]] } do
 		eq(build:find(needle, 1, true) ~= nil, true, `the map's id: {needle}`)
 	end
-	eq(#Homes.forSale(), 0, "none for sale")
-	eq(Homes.sale(A2), nil, "not this one")
-	eq(Homes.get(A2), nil, "and it isn't a home yet")
-	eq(Homes.get(STUDIO), Lifestyle.home(STUDIO), "the studio is as it was")
+	withHomesClosed(function()
+		eq(#Homes.forSale(), 0, "none for sale")
+		eq(Homes.sale(A2), nil, "not this one")
+		eq(Homes.get(A2), nil, "and it isn't a home yet")
+		eq(Homes.get(STUDIO), Lifestyle.home(STUDIO), "the studio is as it was")
+	end)
 	withHomesOpen(function()
 		local ids = {}
 		for _, sale in Homes.forSale() do
@@ -12349,7 +12366,9 @@ test("home buying: a home is paid for and owned at once; every refusal changes n
 			end
 		end
 	end)
-	eq(select(2, HomeSave.buy(homeSave(16, 99999), w, { level = 16 }, { home = A2, price = 20000 }, 1)), "NotForSale", "switched off")
+	withHomesClosed(function()
+		eq(select(2, HomeSave.buy(homeSave(16, 99999), w, { level = 16 }, { home = A2, price = 20000 }, 1)), "NotForSale", "switched off")
+	end)
 end)
 
 test("home buying: a trade-in counts at its value, never hands out cash, and takes only the home", function()
@@ -12670,7 +12689,9 @@ test("home buying: Mr. Lockwood calls once a player can really buy, once for eac
 			error(err, 0)
 		end
 	end)
-	eq(HomeSave.callDue(homeSave(20, 999999), w, { level = 20 }, 0), nil, "no calls while it's switched off")
+	withHomesClosed(function()
+		eq(HomeSave.callDue(homeSave(20, 999999), w, { level = 20 }, 0), nil, "no calls while it's switched off")
+	end)
 end)
 
 test("home buying: the server's answers, the Wallet's lines and the medal", function()
@@ -12683,16 +12704,18 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		return server.handlers.GetHomeMarket.OnServerInvoke(me)
 	end
 	-- off: closed, whatever is asked, and the save isn't touched
-	server.data = homeSave(20, 999999, { "UrbanLivingSofa" })
-	server.loaded(me)
-	local before = frozen(server.data)
-	eq(market().open, false, "closed")
-	for _, action in { "Buy", "Bring", "Live", "Finish", "Look", "Visit", "Answer" } do
-		local r = deal(action, { home = A2, price = 20000, room = "Living", group = "Condo", answer = "NotNow" })
-		eq(`{r.ok} {r.reason}`, "false Closed", action)
-	end
-	eq(frozen(server.data), before, "nothing in the save changed")
-	eq(server.home.snapshot(me).homes, nil, "the Home app gets what it always got")
+	withHomesClosed(function()
+		server.data = homeSave(20, 999999, { "UrbanLivingSofa" })
+		server.loaded(me)
+		local before = frozen(server.data)
+		eq(market().open, false, "closed")
+		for _, action in { "Buy", "Bring", "Live", "Finish", "Look", "Visit", "Answer" } do
+			local r = deal(action, { home = A2, price = 20000, room = "Living", group = "Condo", answer = "NotNow" })
+			eq(`{r.ok} {r.reason}`, "false Closed", action)
+		end
+		eq(frozen(server.data), before, "nothing in the save changed")
+		eq(server.home.snapshot(me).homes, nil, "the Home app gets what it always got")
+	end)
 	withHomesOpen(function()
 		server.data = homeSave(16, 24300, { "UrbanLivingSofa", "UrbanLivingTV", "UrbanLivingSkylinePrint" })
 		server.loaded(me)
@@ -12762,12 +12785,14 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(buying.read({ home = A2, junk = "x" }).junk, nil, "nothing else gets through")
 	end)
 	-- switched off again: what they own stays saved, and the studio is shown
-	local saved = frozen(server.data.Homes)
-	server.loaded(me)
-	eq(frozen(server.data.Homes), saved, "joining leaves it all alone")
-	eq(`{server.home.snapshot(me).current} {server.data.Homes.Current}`, `{STUDIO} {A2}`, "the studio is shown, the home is kept")
-	eq(server.home.act(me, "Restore").ok, true, "the studio can be changed")
-	eq(server.data.Homes.Layouts[A2].Spots["Living.Sofa"], "UrbanLivingSofa", "and the condo isn't touched")
+	withHomesClosed(function()
+		local saved = frozen(server.data.Homes)
+		server.loaded(me)
+		eq(frozen(server.data.Homes), saved, "joining leaves it all alone")
+		eq(`{server.home.snapshot(me).current} {server.data.Homes.Current}`, `{STUDIO} {A2}`, "the studio is shown, the home is kept")
+		eq(server.home.act(me, "Restore").ok, true, "the studio can be changed")
+		eq(server.data.Homes.Layouts[A2].Spots["Living.Sofa"], "UrbanLivingSofa", "and the condo isn't touched")
+	end)
 end)
 
 test("home buying: no order of steps makes money, doubles a piece or loses a home", function()
@@ -12830,7 +12855,7 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 end)
 
 test("home buying: the medal and the save's new parts wait behind the same switch", function()
-	eq(Achievements.byId.FirstHome, nil, "not in the collection yet")
+	eq(Achievements.byId.FirstHome ~= nil, Levels.HOMES_FOR_SALE, "in the collection once homes are for sale")
 	eq(Achievements.FIRST_HOME.name, "First Home", "the name on the approved page")
 	eq(AchievementLogic.stats({ Homes = { Owned = { [A2] = {}, [A3] = {} } } }).HomesOwned, 2, "homes owned")
 	eq(AchievementLogic.stats({ Homes = { Current = STUDIO } }).HomesOwned, 0, "the studio isn't one")
