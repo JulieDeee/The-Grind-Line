@@ -192,9 +192,11 @@ WorkBarriers.BY_JOB = {
 		edges = { N = 1.5, wall = "E" }, -- (1.5: clear of the door's post)
 	},
 	-- The bike lanes: the lane and its line, and no more of the road; the kerb is the wall. The cones stand on
-	-- the white line, and a strip across each end closes the lane to the kerb.
+	-- the white line, and a strip across each end closes the lane to the kerb. (World's look at the map,
+	-- 2026-12-26: Commerce Way's kerb turns away at x -430, into the Service Road's corner, so it ends there.
+	-- Two street lamps' feet reach half a stud over Gateway Drive's kerb, x -132 and -52, clear of the marks.)
 	CommerceBikeLanePainting = {
-		boxes = { box(-568, -418, -758.4, -754) },
+		boxes = { box(-568, -430, -758.4, -754) },
 		sign = "W",
 		moreSigns = { { side = "E" } },
 		edges = { N = 0.2, wall = "S" },

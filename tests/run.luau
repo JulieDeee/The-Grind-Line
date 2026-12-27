@@ -20906,8 +20906,8 @@ test("Level 14's bike lanes: green, then the white line, on the real paint and n
 				eq(inside, true, `{jobId} coat {i}, mark {k}: in the closed lane, 3 in from its ends`)
 			end
 		end
-		eq(total >= 250 and total <= 320, true, `{jobId}: {total} marks, about two minutes at 2.6 a second`)
-		eq(b.x1 - b.x0 == 150 and b.z1 - b.z0 <= 4.5, true, `{jobId}: 150 studs, and no more of the road than the lane`)
+		eq(total >= 230 and total <= 320, true, `{jobId}: {total} marks, a minute and a half to two at 2.6 a second`)
+		eq(b.z1 - b.z0 <= 4.5, true, `{jobId}: no more of the road than the lane`)
 		eq((WorkBarriers.forJob(jobId) :: any).title, "WET PAINT", `{jobId}: what its signs say, one at each end`)
 		local slots = {}
 		for slot in Items.forJob(jobId) do
@@ -20917,6 +20917,17 @@ test("Level 14's bike lanes: green, then the white line, on the real paint and n
 	end
 	local a, b = PaintedGround.BY_JOB.CommerceBikeLanePainting, PaintedGround.BY_JOB.GatewayBikeLanePainting
 	eq(a.ground ~= b.ground, true, "two lanes, two work areas")
+	-- (World's look at the map, 2026-12-26) Commerce Way's closed lane ends with its kerb, where the Service
+	-- Road's corner begins (Academy.luau, corner A): past it a bike could ride in from the side
+	local cx, r = fs.readFile("tools/westbridge-build/Academy.luau"):match("A = { cx = (%-%d+), cz = %-754, sx = %-1, sz = 1, r = (%d+) }")
+	local lane = (WorkBarriers.forJob("CommerceBikeLanePainting") :: any).boxes[1]
+	eq(lane.x1, (tonumber(cx) :: number) - (tonumber(r) :: number), "as far as the kerb goes")
+	-- and Gateway Drive's marks are clear of the two street lamps' feet, which reach to z -450.53
+	for _, coat in b.coats do
+		for _, at in PaintedGround.spots(coat, 1.65) do
+			eq(at[2] > -450.53 + 0.25, true, "clear of the lamps")
+		end
+	end
 	-- where the map's builder put the paint: lanes 4 wide at each edge of the road
 	local park = fs.readFile("tools/westbridge-build/CommercePark.luau")
 	eq(park:find('WB.rect(m, "BikeLane", a, z0, b, z0 + 4, Y, Y + 0.02, BIKE_GREEN)', 1, true) ~= nil, true, "the north lane")

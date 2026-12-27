@@ -84,15 +84,16 @@ PaintedGround.BY_JOB = {
 			{ top = 0.03, lines = ACADEMY_LINES },
 		},
 	},
-	-- (Level 14) 144 studs of bike lane each, 4 wide, and the line at its edge, 3 in from the closed lane's ends (CommercePark.luau and
-	-- Entrance.luau: the green to 0.02 over the road, the line 0.36 wide): Commerce Way's south side
-	-- along Commerce Park, and Gateway Drive's in front of Town Hall.
+	-- (Level 14) Two stretches of bike lane, 4 wide, and the line at its edge, 3 in from the closed lane's
+	-- ends (CommercePark.luau and Entrance.luau: the green to 0.02 over the road, the line 0.36 wide):
+	-- 132 studs of Commerce Way's south side along Commerce Park, as far as its kerb goes, and 144 of
+	-- Gateway Drive's in front of Town Hall.
 	CommerceBikeLanePainting = {
 		ground = "Commerce Way bike lane",
 		y = 0.2,
 		coats = {
-			{ top = 0.02, areas = { area(-565, -421, -758, -754) } },
-			{ top = 0.03, lines = { line(-565, -758.2, -421, -758.2) } },
+			{ top = 0.02, areas = { area(-565, -433, -758, -754) } },
+			{ top = 0.03, lines = { line(-565, -758.2, -433, -758.2) } },
 		},
 	},
 	GatewayBikeLanePainting = {
