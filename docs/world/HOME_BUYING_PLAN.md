@@ -1,6 +1,7 @@
 # Buying a home in Westbridge: the plan (Residential Development, 2026-12-27)
 
-**Status: a plan for Julie. Nothing here is built, priced in the game or changed in Studio.** Section 9 has the questions for Julie.
+**Status: approved by Julie, all nine points as recommended (2026-12-27: "1. yes too all").** Residential Development leads the work, in section 8's order.
+Nothing is built or priced in the game yet, and nothing opens before Level 16.
 
 **Julie, verbatim (2026-12-27):**
 - "we can do the same for the lakewood realty when they are able to buy real estate they get a call from lakewood realty and are offered to
@@ -22,7 +23,7 @@ real rooms to the street doesn't apply to them. From outside, other players see 
 
 - **The steps:** Mr. Lockwood calls. The player meets him at his desk, picks a flat on the phone, walks through it, buys it and gets the key.
   Then a designer in the same office takes them through it, a few choices at a time, each shown in the real room.
-- **Day one is never an empty box:** I recommend the first look and, for anyone without them, a bed and a sofa as a welcome gift.
+- **Day one is never an empty box:** the first look and, for anyone without them, a bed and a sofa come as a welcome gift.
 - **Any number of players can own the same address.** Each sees their own rooms inside. This is the biggest decision (section 3).
 - **Prices (checked by Gameplay):** $20,000 for the smaller flat, $28,000 for the bigger one, $45,000 for a townhome, $80,000
   for a house.
@@ -34,7 +35,7 @@ real rooms to the street doesn't apply to them. From outside, other players see 
 
 | Step | What the player does | On the phone |
 |---|---|---|
-| **1. The call** | Mr. Lockwood of Lakewalk Realty rings once, between jobs: "I hear you've been saving. I have a lovely starter flat I'd like to show you." | **Visit him** or **Not now** |
+| **1. The call** | Mr. Lockwood of Lakewalk Realty rings once, between jobs: "I hear you've been saving. I have a lovely starter condo I'd like to show you." | **Visit him** or **Not now** |
 | **2. His desk** | The guide leads to office A, to his desk upstairs. He's sitting there, as Mr. Langford does. Talk to him | A card for each home: picture, address, rooms, price. "You have $24,300" shows beside it |
 | **3. The viewing** | Pick a home and go there. The door opens for them, the blinds are up and the lights are on. They can walk through every room and take as long as they like | A small bar: **Buy**, **See another**, **Leave** |
 | **4. Buying** | Tap Buy, inside the home or back at the desk | One clear page: the home, the price, the cash left afterwards. **Buy this home**, then **Yes, buy it** |
@@ -80,24 +81,24 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
 - **Only what's approved is offered:** paint and floors for cash, one room at a time; the three collections; each piece bought separately.
 - **Design Kits** (whole rooms for Robux) come last, once Julie has approved one. The whole kit shows in the player's own home before they buy. The designer
   mentions them once, never opens a Robux page by surprise, and everything else stays for cash.
-- **Prices, proposed by Interior Design:** $50 a room for paint and $100 a room for a floor, whatever the color, the floor or the home. All three rooms of the
-  smaller flat come to $450, about six minutes of play. Gameplay agrees with them; Julie approves them.
+- **Prices:** $50 a room for paint and $100 a room for a floor, whatever the color, the floor or the home. All three rooms of the
+  smaller flat come to $450, about six minutes of play. Approved by Julie (2026-12-27).
 - **The department's room** is upstairs office 3, next door to Mr. Lockwood's office 2, about 11 studs away. The three look boards lie on Ms. Costa's desk; the
   12 paints and 9 floors hang on the side walls. A board in the lobby says who's upstairs. Nothing is removed. The places, colors, floors and looks are in
   [OFFICE_PARK_FURNISHING.md](OFFICE_PARK_FURNISHING.md), section 10; the package's rules are in
-  [SWAPPABLE_INTERIOR_STANDARD.md](SWAPPABLE_INTERIOR_STANDARD.md). It's a proposal: Julie sees it first.
+  [SWAPPABLE_INTERIOR_STANDARD.md](SWAPPABLE_INTERIOR_STANDARD.md). Julie approved it on 2026-12-27.
 - **"Keep it plain"** is what comes free with every home: warm white walls, light oak floors, and white tile in the bathroom and in a kitchen that is its
   own room (townhomes and houses). In the flats, the living room and kitchen are one open room with one floor all the way through.
 
 ### Day one: what comes with the home
 
 A new flat must not be an empty box. **Decided already:** standard walls and floors, a kitchen, a bathroom, laundry, lights and blinds come with it, and the
-player's own furniture moves in. The rest is Julie's choice:
+player's own furniture moves in. For the rest, Julie chose B:
 
 | | On day one the player has | Good | Bad |
 |---|---|---|---|
 | **A. What's decided, and no more** | Plain finished rooms and their own furniture | Simplest | A player who never bought furniture walks into empty rooms |
-| **B. A welcome gift** (recommended) | A, plus the look picked at the first visit: walls and floors in every room. Anyone without a bed or a sofa gets one in that look | Nobody has an empty home, and the first visit ends with a home that looks finished | In the smaller flat it gives away up to $900: $450 of walls and floors, and $450 for a bed and a sofa |
+| **B. A welcome gift** (approved) | A, plus the look picked at the first visit: walls and floors in every room. Anyone without a bed or a sofa gets one in that look | Nobody has an empty home, and the first visit ends with a home that looks finished | In the smaller flat it gives away up to $900: $450 of walls and floors, and $450 for a bed and a sofa |
 | **C. Fully furnished** | A whole collection free, worth $1,530 | Finished at once | Nothing left to choose or buy, and it's unfair to players who paid for theirs |
 
 - **With B, the gift is given once, for the first home only.** Changing a wall or a floor later costs cash, as decided.
@@ -144,15 +145,15 @@ each time:
 | after the townhome, **20** | $36,500, plus $45,000 for the townhome: **just enough for a house** | about $10,000 less: two more hours or so |
 
 - **Not counted: starting a business at 17, and the moped at 20** (no price yet). Either one puts the next home a few hours later.
-- **Only the flat's Level 16 is decided.** 18 and 20 are Executive Development's proposal, for Julie to answer.
-- **The proposal works, and it's better than the older 14, 17 and 19.** At 14 a flat would take everything a player has. The helper and the business both
+- **Levels 16, 18 and 20 are approved.**
+- **The levels work, and they're better than the older 14, 17 and 19.** At 14 a flat would take everything a player has. The helper and the business both
   arrive at 17.
 - **The business is the squeeze.** The older idea for starting one was $39,000 to $52,000. Nobody could pay that and a flat and a helper at 17. The
   Level 17 plan should make starting a business cheap, and Gameplay agrees. I wouldn't make the flat any cheaper for it.
 - **Cash only.** No Robux price for a home, and none for buying one sooner.
 - **Bought outright.** No rent, no loans, no bills, and nothing that can take a home away.
 
-**Moving up: trade in or keep.** I recommend letting the player choose. **Trade in** gives back everything they paid. **Keep both** costs the full
+**Moving up: trade in or keep.** The player chooses (approved). **Trade in** gives back everything they paid. **Keep both** costs the full
 new price. A player never loses money on a home, and the game remembers what each one paid, so a later price change is fair to everybody.
 
 ## 3. Two players, one address
@@ -162,7 +163,7 @@ server and 28 homes to choose from, there's more than an 80% chance that two of 
 
 | | How it works | Good | Bad | Cost |
 |---|---|---|---|---|
-| **A. Everyone owns the address they picked** (recommended) | Two players can both own 5 Willow Crescent. Each sees their own rooms inside | Your home is yours for good, always there, at the address you chose. No loading, no waiting. Works for any number of players | Two owners can be in the same house without seeing each other | **Lowest.** It's how the studio already works for everybody |
+| **A. Everyone owns the address they picked** (approved) | Two players can both own 5 Willow Crescent. Each sees their own rooms inside | Your home is yours for good, always there, at the address you chose. No loading, no waiting. Works for any number of players | Two owners can be in the same house without seeing each other | **Lowest.** It's how the studio already works for everybody |
 | **B. One owner for each home on a server** | The game gives you a free home when you join | What everyone sees is simple | Your address changes from day to day. With four or five smaller flats, the next owner finds nothing free | Middle. Needs handing out, waiting and "sorry, it's full" |
 | **C. A private copy of the home** | The front door takes you to a separate place that's only yours | Fully private; good for parties | A loading screen every time you come home, and again when you leave. Slow on a phone. Friends have to be sent across too | **Highest.** A second place to build, publish and test. Right for a big estate one day |
 | **D. Only one owner in the whole game** | First come, first served | Special for 28 people | Everybody else can never buy a home | Ruled out |
@@ -178,7 +179,7 @@ server and 28 homes to choose from, there's more than an 80% chance that two of 
 - **Mr. Lockwood shows the quietest addresses first:** the ones no one else on the server owns. That makes meeting another owner rarer. It
   can't rule it out.
 
-Interior Design and I planned the homes' insides this way in December. **Julie has never been asked it directly, so it's question 1.**
+Interior Design and I planned the homes' insides this way in December. **Julie approved it on 2026-12-27.**
 
 **The honest downside:** two friends who buy the same house will each say "that's my house", and both will be right. If that feels wrong, the
 answer isn't B or C. It's that friends visit each other's homes, which A allows.
@@ -270,7 +271,7 @@ step, so closing the game can never keep one and lose the other.
 | 2 Willow Crescent | Ms. Vasquez | Rusty |
 | 3 Willow Crescent | Mrs. Bennett | Maggie |
 | 7 Linden Court | Mr. Ellis | Duke |
-| Linden Court Apartments, block A: **A1 proposed**, on the ground floor with its own terrace | Ms. Young | Skip |
+| Linden Court Apartments, block A: **A1**, on the ground floor with its own terrace | Ms. Young | Skip |
 
 - **That leaves 28:** 9 flats, 13 townhomes and 6 houses. It takes no style away: houses 4 to 9 have two of each.
 - **It costs players nothing,** because with choice A an address never runs out.
@@ -289,18 +290,23 @@ step, so closing the game can never keep one and lose the other.
 
 ## 8. The order of work
 
-1. Julie's answers to section 9.
-2. The first flat's inside, in pictures for Julie. Meanwhile, Mr. Lockwood's desk.
-3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only.
+1. Julie's answers to section 9. **Done, 2026-12-27.**
+2. The first flat's inside (block A's plan), finished completely and shown to Julie before the next. Meanwhile, Mr. Lockwood's desk.
+   **Its list of rooms and places is written** (`tools/westbridge-build/HomePlans.luau`) and with Interior Design.
+3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only. What's saved, the steps and the pages are drafted for Gameplay and
+   Department 12 in [HOME_BUYING_SAVE_AND_STEPS.md](HOME_BUYING_SAVE_AND_STEPS.md). Julie sees pictures of new pages before they're built.
 4. Section 6's tests, with Julie buying the first home.
 5. Home visits, then block B's flats.
 6. Townhomes, then houses, each shown to Julie first.
 
-**It can't open before Level 16 exists.** Until Julie approves the prices, no home gets a level or a price in the game's files.
+**It can't open before Level 16 exists.** No Studio work before the next coordinated save. Nothing is uploaded without Julie's yes for that item. She sees the 3D looks of
+Mr. Lockwood and Ms. Costa first.
 
-## 9. Questions for Julie
+## 9. What Julie approved (2026-12-27)
 
-| # | Question | Recommended |
+**All nine as recommended.** Verbatim: "1. yes too all".
+
+| # | Question | Approved |
 |---|---|---|
 | 1 | **Can several players own the same address,** each seeing their own rooms and household inside? | **Yes** (choice A) |
 | 2 | **Townhomes at Level 18 and houses at Level 20?** (The flat at 16 is decided.) | **Yes** |
@@ -311,6 +317,13 @@ step, so closing the game can never keep one and lose the other.
 | 7 | **Mr. Lockwood is the realtor,** at a desk upstairs in office A? | **Yes** |
 | 8 | **Day one:** only what's decided (A), a welcome gift of the first look with a bed and sofa for anyone without (B), or fully furnished (C)? | **B** |
 | 9 | **Decorating prices:** $50 a room for paint, $100 a room for a floor? | **Yes** |
+
+**With question 9:** the 12 paints and 9 floors on the color sheet.
+
+**An idea of Julie's for later. Not planned, not priced, not built:** "i was thinking maybe down the line they could sell there homes for cash or robux and
+they would get a portion of the money". It's separate from the trade-in, which gives everything back. Homes stay cash only for now. Marketing has checked Roblox's rules:
+a game can't pay a player Robux, and part of the price back in cash is fine ([HOME_RESALE_ROBUX_RULES_NOTE.md](../gameplay/HOME_RESALE_ROBUX_RULES_NOTE.md)).
+What's saved for each home leaves room for it.
 
 **Where the numbers come from.** Pay an hour, hours for each level and savings are Gameplay's (2026-12-27); the pay rule is `PAY_XP_FRAMEWORK.md`; the older
 prices are `Config/Economy.luau`; the helper's price is Julie's (2026-12-26). The steps from Level 14 to 20 are counted as 6,000 to 11,000 XP, one
