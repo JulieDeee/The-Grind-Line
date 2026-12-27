@@ -161,7 +161,7 @@ local GARDEN_JOBS = {
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
 }
-local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
+local DOG_JOBS = { "DogWalking", "GroupDogWalk", "FourDogWalk", "LakeDogWalk", "NeighborhoodDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
 local MOW_JOBS = {
 	"LawnMowing",

@@ -1111,7 +1111,10 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		-- (Julie, 2026-12-19 evening) a customer's level is the lowest of their jobs'
 		local lowest = math.huge
 		for _, jobId in npc.jobs do
-			lowest = math.min(lowest, Jobs[jobId].unlockLevel)
+			-- (but for the dog walks from Level 10 on: Ms. Tran has the lake one too, from Level 13)
+			if not DogWalks.WALKS[jobId] then
+				lowest = math.min(lowest, Jobs[jobId].unlockLevel)
+			end
 		end
 		eq(npc.levelRequired, lowest, `{id} calls from Level {lowest}`)
 		eq(Jobs[npc.jobs[1] ].unlockLevel, lowest, `{id} asks for their Level {lowest} work first`)
@@ -1126,7 +1129,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			eq(job ~= nil, true, `{id}: {jobId} is a job`)
 			-- (or Level 13, for the deliveries that move up with Level 12's new jobs: Calls.MOVED_UP)
 			local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[jobId] == job.unlockLevel
-			local later = job.unlockLevel == 13 and job.pending == nil
+			local later = job.unlockLevel == 13
+					and job.pending == (if DogWalks.WALKS[jobId] and not Levels.DOG_WALKS then true else nil)
 				or job.unlockLevel == 14 -- (its switch, and the forklift's own)
 					and job.pending == (if Levels.LEVEL_14 and (Levels.FORKLIFTS or not job.credential) then nil else true)
 			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later, true, `{jobId}: Level 11, 12, 13 or 14`)
@@ -1144,6 +1148,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 				eq(Grounds.placesFor(jobId, npc.address) ~= nil, true, `{jobId}: {npc.address}'s grounds`)
 			elseif base == "FencePainting" then
 				eq(PaintedGround.BY_JOB[jobId] ~= nil, true, `{jobId}: its paint on the ground`)
+			elseif DogWalks.WALKS[jobId] then
+				eq(DogWalks.packOf(jobId, id) ~= nil and DogWalks.DOORS[id] ~= nil, true, `{jobId}: {id}'s walk`)
 			elseif Calls.isDelivery(job) then
 				local order = Groceries.ORDERS[jobId]
 				eq(order ~= nil and (order.at ~= nil or order.counter ~= nil), true, `{jobId} has a pickup`)
@@ -1344,6 +1350,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		WillowYardFenceTwo = 14, FleetWashRoute = 14,
 		-- and the forklift's three, with their own switch as well
 		ProducePutAway = 14, ProduceBringOut = 14, JunctionCrossDock = 14,
+		-- (the dog walks from Level 11 on, off: their own switch and test)
+		LakeDogWalk = 11, NeighborhoodDogWalk = 13,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1363,7 +1371,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 64, "Level 12's eight new jobs, Level 13's 34 and Level 14's 22; every other one is measured and priced")
+	eq(nPending, 66, "Level 12's eight new jobs, Level 13's 34, Level 14's 22 and two dog walks; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2378,6 +2386,7 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 					and (12 >= npc.levelRequired or starter)
 					and (if new then settled else true)
 					and level <= 12
+					and not Jobs[jobId].pending -- (the dog walks from Level 10 on wait for their switch)
 					and Calls.inWindow(Calls.offerLevel(level, npc.levelRequired, starter), 12)
 					and not Calls.retired(jobId, 12)
 				then
@@ -2855,7 +2864,7 @@ test("Level 12's six: measured in Studio and priced by the framework, offered at
 	-- the lawn's middle, never back to the kitchen door where the job starts
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(
-		js:find('and stepDef.surface == "Route"\n\t\t\tthen nextStop(job)', 1, true) ~= nil,
+		js:find('and stepDef.surface == "Route"\n\t\t\tthen nextStop(job, player)', 1, true) ~= nil,
 		true,
 		"stops only on a ride"
 	)
@@ -6036,6 +6045,166 @@ test("tool motion", function()
 	eq(y == 0 and z == 0, true, "a circle stays in its plane")
 end)
 
+test("(2026-12-27) the dog walks from Level 10 on: dogs, order, places, pay, and off until their switch", function()
+	local DogOuting = require("../src/shared/Util/DogOuting")
+	local fs = require("@lune/fs")
+	local want = {
+		FourDogWalk = { level = 10, dogs = 4, pay = 375, xp = 215, seconds = 180, callers = "Alvarez,Davis,Morgan,Rivera" },
+		LakeDogWalk = { level = 11, dogs = 2, pay = 345, xp = 245, seconds = 165, callers = "Bennett,Tran" },
+		NeighborhoodDogWalk = { level = 13, dogs = 3, pay = 345, xp = 245, seconds = 165, callers = "Chen,Vasquez" },
+	}
+	local function r5(n)
+		return math.floor(n / 5 + 0.5) * 5
+	end
+	for jobId, w in want do
+		local job = Jobs[jobId]
+		eq(job.pending, if Levels.DOG_WALKS then nil else true, `{jobId}: waits for its switch`)
+		eq(`{job.unlockLevel}/{job.pay}/{job.xp}/{job.estimatedSeconds}`, `{w.level}/{w.pay}/{w.xp}/{w.seconds}`, jobId)
+		eq(job.pay, r5(125 * w.seconds / 60), `{jobId}: the framework's pay for its time`)
+		eq(job.skills.AnimalCare, r5(50 * w.seconds / 60), `{jobId}: Animal Care for its time`)
+		if w.level >= 11 then
+			eq(job.xp, r5(70 * (w.seconds + 25) / 60 * 1.1), `{jobId}: XP, with three stops or more`)
+		end
+		eq(#job.pack, 1, "one size")
+		eq(`{job.pack[1].dogs}/{job.pack[1].pay}/{job.pack[1].xp}`, `{w.dogs}/{w.pay}/{w.xp}`, "the pack's terms")
+		eq(DogWalks.packFor(job, 15), job.pack[1], "the same dogs at any level")
+		eq(
+			`{job.steps[1].route}/{job.steps[2].route}/{job.steps[3].route}`,
+			"Collect/Places/Back",
+			`{jobId}: collect, favorite places, home`
+		)
+		eq(job.steps[2].stand == true and not job.steps[2].inOrder, true, "stood at, in any order")
+		eq(job.steps[1].inOrder and job.steps[3].inOrder, true, "the dogs' homes in order")
+		eq(job.completionThreshold, 1, "every dog goes home")
+		eq(MessageTexts.FAMILY[jobId], "Pack", "messages after it")
+		-- the callers: who offers it, says why, and has a dog in it
+		local callers = {}
+		for id, npc in NPCs do
+			if npc.jobs and table.find(npc.jobs, jobId) then
+				table.insert(callers, id)
+				eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{id} says why`)
+			end
+		end
+		table.sort(callers)
+		eq(table.concat(callers, ","), w.callers, `{jobId}: who calls`)
+		for caller, call in DogWalks.WALKS[jobId].calls do
+			eq(table.find(callers, caller) ~= nil, true, `{caller} calls`)
+			local pack = DogWalks.packOf(jobId, caller) :: { string }
+			eq(#pack, w.dogs, `{jobId}: {w.dogs} dogs for {caller}`)
+			eq(pack[1], caller, "the caller's dog first")
+			local home = table.clone(call.home)
+			table.sort(home)
+			local all = table.clone(pack)
+			table.sort(all)
+			eq(table.concat(home, ","), table.concat(all, ","), "each dog goes home once")
+			for _, owner in pack do
+				local dog = NPCs[owner].dog
+				eq(dog ~= nil and DogWalks.BREEDS[dog.breed] ~= nil, true, `{owner}'s dog and its breed`)
+				eq(DogWalks.BREEDS[dog.breed].coats[dog.coat] ~= nil, true, `{owner}'s dog's coat`)
+				eq(DogWalks.NATURES[dog.nature] ~= nil, true, `{owner}'s dog's nature`)
+			end
+			for n = 1, #call.places do
+				local collect, places, back, collectDogs, backDogs = DogWalks.walkLegs(jobId, caller, function(owner)
+					return NPCs[owner].dog.name
+				end, function()
+					return n
+				end)
+				eq(#collect, w.dogs - 1, "a stop for each other dog")
+				eq(#places, 4, "four favorite places")
+				eq(#back, w.dogs, "a stop for each dog's home")
+				eq(#collectDogs, w.dogs - 1, "handed over")
+				local seen = {}
+				for i, slot in backDogs do
+					eq(pack[slot], call.home[i], "the right dog at the right door")
+					eq(seen[slot], nil, "once")
+					seen[slot] = true
+				end
+				for i, a in places do
+					eq(#a.name <= 30, true, `{a.name}: short enough for the pin`)
+					for j = i + 1, #places do
+						local b = places[j]
+						eq((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 > 40 ^ 2, true, `{a.name} and {b.name} well apart`)
+					end
+				end
+			end
+		end
+	end
+	eq(DogWalks.packOf("GroupDogWalk", "Alvarez"), nil, "today's group walk picks its own pack")
+	eq(Jobs.DogWalking.outgrownBy, "FourDogWalk", "takes the place of the one-dog walk")
+	eq(Jobs.GroupDogWalk.outgrownBy, "FourDogWalk", "and of the group walk, once it's open")
+	-- at the favorite places: all is Perfect, all but one Excellent, fewer base pay
+	eq(DogWalks.placesQuality(4, 4), 1, "every place")
+	eq(DogWalks.placesQuality(3, 4), 0.95, "all but one")
+	eq(DogWalks.placesQuality(2, 4), 0.85, "half")
+	eq(Grid.needed(4, Jobs.FourDogWalk.steps[2].threshold), 2, "home after two, if the player likes")
+
+	-- standing still: three seconds counts, moving on starts it again, and walking past counts nothing
+	local function run(o, seconds, still, at)
+		local events = {}
+		for _ = 1, math.floor(seconds / 0.2 + 0.5) do
+			local e = DogOuting.step(o, 0.2, still, at)
+			if e then
+				table.insert(events, e)
+			end
+		end
+		return events
+	end
+	local function first(_)
+		return 1
+	end
+	local o = DogOuting.new(4, 4, first)
+	eq(#run(o, 5, false, nil), 0, "nothing on the way there")
+	eq(run(o, 1, false, 2)[1].kind, "Arrived", "at a place")
+	eq(#run(o, 10, false, 2), 0, "walking about counts nothing")
+	eq(#run(o, 2, true, 2), 0, "two seconds is not enough")
+	eq(run(o, 1.4, true, 2)[1].kind, "Visited", "three seconds of standing is")
+	eq(o.visited, 1, "one place")
+	-- on the way on from the first, a dog pulls; standing still settles it, and nothing else counts till then
+	eq(#run(o, 20, true, nil), 0, "never while standing about")
+	eq(run(o, 6, false, nil)[1].kind, "Pull", "a dog pulls once they walk on")
+	eq(o.pulling, 1, "that dog")
+	eq(#run(o, 30, false, 3), 0, "it goes on pulling while they walk, and no place counts")
+	eq(#run(o, 1, true, 3), 0, "a moment isn't enough")
+	eq(run(o, 1.2, true, 3)[1].kind, "Settled", "two seconds of standing still settles it")
+	eq(o.pulling, nil, "settled")
+	-- once or twice a walk, whatever the dice say
+	for _, dice in { first, function(n)
+		return n
+	end } do
+		local walk = DogOuting.new(3, 4, dice)
+		local pulls = 0
+		for place = 1, 4 do
+			for _, e in run(walk, 12, false, nil) do
+				pulls += if e.kind == "Pull" then 1 else 0
+			end
+			run(walk, 3, true, nil)
+			run(walk, 5, true, place)
+		end
+		eq(walk.visited, 4, "every place counted")
+		eq(pulls >= 1 and pulls <= 2, true, `a dog pulls once or twice ({pulls})`)
+	end
+
+	-- other walkers' dogs: the nearest eight at most, none far off, and they don't come and go
+	local others = {
+		{ id = "a", dogs = 4, distance = 20, shown = true },
+		{ id = "b", dogs = 4, distance = 60, shown = false },
+		{ id = "c", dogs = 1, distance = 80, shown = false },
+		{ id = "d", dogs = 1, distance = 400, shown = true },
+	}
+	local drawn = DogWalks.drawn(others, 8, 150, 25)
+	eq(drawn.a == true and drawn.b == true, true, "the two nearest walkers' eight")
+	eq(drawn.c, nil, "no more than eight")
+	eq(drawn.d, nil, "none far off")
+	eq(DogWalks.drawn({ { id = "e", dogs = 2, distance = 160, shown = true } }, 8, 150, 25).e, true, "kept a little farther")
+	eq(DogWalks.drawn({ { id = "e", dogs = 2, distance = 160, shown = false } }, 8, 150, 25).e, nil, "not begun there")
+
+	-- younger players' group walk takes only dogs whose owners offer it, so none of Westbridge's
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find('and table.find(npc.jobs, "GroupDogWalk")\n\t\t\tand npc.address ~= caller.address', 1, true) ~= nil, true, "Maplewood's dogs only")
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find("and not step.stand", 1, true) ~= nil, true, "the client never counts a favorite place by walking past")
+end)
+
 test("group dog walk", function()
 	local job = Jobs.GroupDogWalk
 	eq(#job.steps, 4, "collect, walk, extras, home")
@@ -6059,7 +6228,8 @@ test("group dog walk", function()
 	-- Every dog owner offers it, has something to say about it, and their dog has a nature.
 	local owners = {}
 	for id, npc in NPCs do
-		if npc.dog then
+		-- (Westbridge's dogs have walks of their own, DogWalks.WALKS)
+		if npc.dog and npc.district == nil then
 			table.insert(owners, npc.address)
 			eq(table.find(npc.jobs, "GroupDogWalk") ~= nil, true, `{id} offers group walks`)
 			eq(npc.needs.GroupDogWalk ~= nil and #npc.needs.GroupDogWalk > 0, true, `{id} says why`)
@@ -6230,6 +6400,7 @@ test("the backfill only names real jobs and skills", function()
 		GroceryRoute = true,
 		HardwareRoute = true,
 		MixedRoute = true,
+		FourDogWalk = true, -- (2026-12-27)
 	}
 	for jobId, job in Jobs do
 		if added[jobId] or job.unlockLevel >= 11 then -- (Level 11's jobs too)
@@ -12828,7 +12999,11 @@ test("Known Around Westbridge: a job for each of Level 11's 12 customers, past j
 	for id, npc in NPCs do
 		if type(npc) == "table" and npc.jobs then
 			for _, jobId in npc.jobs do
-				if table.find(twelve, id) or table.find(twelve, owner[jobId]) then
+				-- (the lake's dog walk is Mrs. Bennett's and Ms. Tran's, and Maggie, Mrs. Bennett's dog, is on
+				-- it whoever calls: it counts for Mrs. Bennett either way)
+				local walk = DogWalks.WALKS[jobId]
+				local shared = walk ~= nil and walk.calls.Bennett ~= nil
+				if not shared and (table.find(twelve, id) or table.find(twelve, owner[jobId])) then
 					eq(owner[jobId], nil, `{jobId}: one customer's`)
 				end
 				owner[jobId] = id

@@ -73,6 +73,7 @@ local Retention = require(ReplicatedStorage.Shared.Config.Retention)
 local Deliveries = require(ReplicatedStorage.Shared.Config.Deliveries)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local DeliveryRoute = require(ReplicatedStorage.Shared.Util.DeliveryRoute)
+local DogOuting = require(ReplicatedStorage.Shared.Util.DogOuting)
 local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
@@ -234,6 +235,11 @@ type Job = {
 	-- and the dog picked up (positive slot) or brought home (negative) at a stop, by spot index.
 	pack: { string }?,
 	handOver: { [number]: number }?,
+	-- (dog walks from Level 10 on) the favorite places (Util/DogOuting), when they were last looked at, and the
+	-- one the guide leads to
+	outing: DogOuting.Outing?,
+	outingAt: number?,
+	guideTo: number?,
 	-- Fence painting: the picket or post each spot paints (spot i, pieces[i]).
 	boards: { Instance }?,
 	-- (Level 11) event setup: the piece for each mark (spot index) and the way its front faces
@@ -2211,6 +2217,34 @@ local function scanSites()
 			end
 		end
 	end
+	-- (The walks from Level 10 on, DogWalks.WALKS) each caller's at their dog's door. Its own place to hold: a walk
+	-- doesn't keep anyone from the yard or the building behind it, nor the other dogs from younger players.
+	for jobId, walk in DogWalks.WALKS do
+		for caller in walk.calls do
+			local npc, door = NPCs[caller], DogWalks.DOORS[caller]
+			local marker = Instance.new("Part")
+			marker.Name = `DogWalk {jobId} {caller}`
+			marker.Anchored = true
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.CanTouch = false
+			marker.Transparency = 1
+			marker.Size = Vector3.new(4, 0.2, 4)
+			marker.Position = Vector3.new(door.x, groundAt(door.x, door.z), door.z)
+			marker.Parent = markers
+			local id = `{npc.address}:{jobId}`
+			sites[id] = {
+				id = id,
+				jobType = jobId,
+				address = npc.address,
+				property = `Dog walk|{door.at}`,
+				home = door.at,
+				parts = { marker },
+				target = Vector3.zero,
+			}
+			siteByAddress[`{npc.address}|{jobId}`] = id
+		end
+	end
 	addWindowSites(markers)
 	addDeliverySites(markers)
 	addLeafSites(markers)
@@ -3478,6 +3512,22 @@ local function startWork(job: Job, site: Site)
 		end
 		legs = { [def.steps[1].route or "Out"] = own }
 		job.stopNames = {}
+	elseif DogWalks.WALKS[job.jobId] then
+		-- (from Level 10 on) collect the others, their favorite places in any order, take each home
+		local function dogName(owner: string): string
+			local npc = NPCs[owner]
+			return if npc and npc.dog then npc.dog.name else "the dog"
+		end
+		local function pick(n: number): number
+			return random:NextInteger(1, n)
+		end
+		local collect, places, back, collectDogs, backDogs =
+			DogWalks.walkLegs(job.jobId, job.npcId, dogName, pick)
+		legs = { Collect = collect, Places = places, Back = back }
+		handDogs = { Collect = collectDogs, Back = backDogs }
+		job.handOver = {}
+		job.stopNames = {}
+		job.outing = DogOuting.new(#collectDogs + 1, #places, pick)
 	elseif def.steps[1] and def.steps[1].surface == "Route" then
 		if job.pack and #job.pack > 0 then
 			-- A group walk: collect the other dogs, walk a park loop, take each one home.
@@ -3698,6 +3748,25 @@ local function aheadOf(job: Job, s: number): number
 	return if tool then tool.ahead else Jobs[job.jobId].steps[s].ahead
 end
 
+-- The favorite place nearest the player of those not visited yet, and how far off it is (Util/DogOuting).
+local function nearestPlace(player: Player, job: Job): (number?, number)
+	local range = job.steps[job.step]
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local best, distance = nil :: number?, math.huge
+	for i = range.first, range.last do
+		if not job.cleared[i] then
+			local d = if root
+				then Vector3.new(job.spots[i].X - root.Position.X, 0, job.spots[i].Z - root.Position.Z).Magnitude
+				else 0
+			if not best or d < distance then
+				best, distance = i, d
+			end
+		end
+	end
+	return best, distance
+end
+
 -- The soonest the job may finish after the work starts. A pro tool lowers it as much as it speeds
 -- the work, and nonstop work never waits (Util/Gear.minimum), so finishing early is never held
 -- back; a dog walk by the leash's speed with this walk's dogs.
@@ -3713,11 +3782,16 @@ local function minimumSeconds(job: Job): number
 	return Gear.minimum(base, job.gear, needed)
 end
 
--- The next stop to reach in the current step (a walk's stops go in order), if any is left.
-local function nextStop(job: Job): number?
+-- The next stop to reach in the current step (a walk's stops go in order), if any is left. Of a dog walk's
+-- favorite places, which go in any order: the nearest left to the player.
+local function nextStop(job: Job, player: Player?): number?
 	local range = job.steps[job.step]
 	if not range then
 		return nil
+	end
+	local stepDef = Jobs[job.jobId].steps[job.step]
+	if player and stepDef and stepDef.stand then
+		return nearestPlace(player, job)
 	end
 	for i = range.first, range.last do
 		if not job.cleared[i] then
@@ -3935,7 +4009,7 @@ local function send(player: Player, message: string?)
 				and isWalk(job)
 				and stepDef
 				and stepDef.surface == "Route"
-			then nextStop(job)
+			then nextStop(job, player)
 			else nil
 		local missed = if stop then nil else missedGlass(player, job)
 		-- (Level 11, L6) a floor: the dust the guide leads to (farDirt), if any
@@ -4463,7 +4537,12 @@ end
 
 -- A group dog walk called by this customer: them first, then up to `count` - 1 of the customers
 -- with the nearest other dogs whose homes nobody else has reserved (Config/DogWalks.choosePack).
-function JobService.packFor(player: Player, npcId: string, count: number): { string }
+-- (From Level 10 on each walk has its own dogs, DogWalks.WALKS, whoever else is walking them.)
+function JobService.packFor(player: Player, npcId: string, count: number, jobId: string?): { string }
+	local own = jobId and DogWalks.packOf(jobId, npcId)
+	if own then
+		return own
+	end
 	local caller = NPCs[npcId]
 	if not caller or not caller.dog then
 		return {}
@@ -4471,7 +4550,13 @@ function JobService.packFor(player: Player, npcId: string, count: number): { str
 	local others = {}
 	for _, npc in NPCs do
 		local holder = reservedBy[npc.address]
-		if npc.dog and npc.address ~= caller.address and (holder == nil or holder == player) then
+		-- (only dogs whose owners offer the group walk: Westbridge's have walks of their own)
+		if
+			npc.dog
+			and table.find(npc.jobs, "GroupDogWalk")
+			and npc.address ~= caller.address
+			and (holder == nil or holder == player)
+		then
 			table.insert(others, npc.address)
 		end
 	end
@@ -4487,9 +4572,10 @@ function JobService.packFor(player: Player, npcId: string, count: number): { str
 	return ids
 end
 
--- The homes a group walk holds besides the caller's (the other dogs' owners' addresses).
-function JobService.packHomes(pack: { string }?): { string }?
-	if not pack or #pack < 2 then
+-- The homes a group walk holds besides the caller's (the other dogs' owners' addresses). The walks from Level
+-- 10 on hold none: younger players still get their own walks with those dogs.
+function JobService.packHomes(pack: { string }?, jobId: string?): { string }?
+	if not pack or #pack < 2 or (jobId and DogWalks.WALKS[jobId]) then
 		return nil
 	end
 	local homes = {}
@@ -4697,6 +4783,15 @@ function JobService.quality(job: Job): number
 			local range = job.steps[s]
 			if step.route == "Extras" and range then
 				return DogWalks.quality(job.earned[s], range.needed)
+			end
+		end
+		return 1
+	elseif def.tipFrom == "Places" then
+		-- a dog walk from Level 10 on: the favorite places it stopped at
+		for s, step in def.steps do
+			local range = job.steps[s]
+			if step.route == "Places" and range then
+				return DogWalks.placesQuality(job.earned[s], range.needed)
 			end
 		end
 		return 1
@@ -5008,6 +5103,9 @@ local function clearSpots(player: Player, indices: unknown)
 			table.insert(refused, index) -- not this step's spot
 			continue
 		end
+		if step.stand then
+			continue -- (a favorite place counts by standing there: walkDogs)
+		end
 		if step.inOrder and index ~= nextStop(job) then
 			table.insert(refused, index) -- not the next stop yet
 			continue
@@ -5093,6 +5191,76 @@ local function clearSpots(player: Player, indices: unknown)
 		job.guiding = guiding
 	end
 	finishIfDone(player, job)
+end
+
+-- (Dog walks from Level 10 on, Util/DogOuting) The favorite places: is the player standing still at one, is a
+-- dog pulling, and has the nearest one left changed? Asked a few times a second while the walk is on.
+local GUIDE_SLACK = 12 -- studs nearer another place must be before the guide turns to it
+local function walkDogs(player: Player, job: Job)
+	local outing = job.outing
+	local step = Jobs[job.jobId].steps[job.step]
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not outing or not character or not root then
+		return
+	end
+	local now = os.clock()
+	local dt = math.clamp(now - (job.outingAt or now), 0, 1)
+	job.outingAt = now
+	if not step or not step.stand then
+		if outing.pulling then
+			outing.pulling = nil -- (heading home: it settles on its own)
+			character:SetAttribute("DogPull", nil)
+		end
+		character:SetAttribute("DogsSniff", nil)
+		return
+	end
+	local function named(slot: number): string
+		local owner = job.pack and job.pack[slot]
+		local npc = owner and NPCs[owner]
+		return if npc and npc.dog then npc.dog.name else "One of the dogs"
+	end
+	local velocity = root.AssemblyLinearVelocity
+	local still = Vector3.new(velocity.X, 0, velocity.Z).Magnitude < DogOuting.STILL
+	local nearest, distance = nearestPlace(player, job)
+	local at = if nearest and distance <= step.reach + REACH_SLACK then nearest else nil
+	local happened = DogOuting.step(outing, dt, still, at)
+	character:SetAttribute("DogsSniff", if at and still and not outing.pulling then true else nil)
+	character:SetAttribute("DogPull", outing.pulling)
+	if happened then
+		if happened.kind == "Arrived" then
+			if outing.visited == 0 then
+				send(player, "Stand still here while they sniff about")
+			end
+		elseif happened.kind == "Pull" then
+			send(player, `{named(happened.dog)} is pulling! Stand still until they settle`)
+		elseif happened.kind == "Settled" then
+			send(player, `{named(happened.dog)} has settled. On you go`)
+		elseif happened.kind == "Visited" then
+			local index, s = happened.place, job.step
+			job.cleared[index] = true
+			job.counts[s] += 1
+			job.earned[s] += 1
+			local done = { index }
+			advance(player, job, done)
+			local shown, cleared, total, minimum = progress(job)
+			Net.event("JobProgress"):FireClient(player, shown, cleared, total, {}, minimum)
+			Net.event("WorkCleared"):FireAllClients(player.UserId, done)
+			job.guideTo = nil
+		end
+	end
+	if job.step <= #job.steps and Jobs[job.jobId].steps[job.step].stand then
+		nearest, distance = nearestPlace(player, job)
+		local leading = job.guideTo
+		local other = leading
+			and Vector3.new(job.spots[leading].X - root.Position.X, 0, job.spots[leading].Z - root.Position.Z).Magnitude
+		if nearest and nearest ~= leading and (not other or other - distance > GUIDE_SLACK) then
+			job.guideTo = nearest
+			send(player)
+		end
+	elseif happened and happened.kind == "Visited" then
+		send(player) -- on the way home
+	end
 end
 
 -- (Level 14) What a player on a forklift job did with it (ForkliftLink; the tasks are Util/ForkliftTasks).
@@ -5443,7 +5611,12 @@ function JobService.Start()
 						end
 						if first.tool == "Leash" then
 							local npc = NPCs[job.npcId]
-							EquipmentService.walkDog(player, npc and npc.dog)
+							local walk = DogWalks.WALKS[job.jobId]
+							EquipmentService.walkDog(
+								player,
+								npc and npc.dog,
+								walk ~= nil and walk.close == true
+							)
 						end
 						if first.tool == "PressureWasher" then
 							job.washerAt = first.from or ""
@@ -5458,6 +5631,9 @@ function JobService.Start()
 						Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 						send(player)
 					elseif job.phase == "Working" then
+						if job.outing then
+							walkDogs(player, job)
+						end
 						-- (Level 11, L6) on a big floor, the guide points to the nearest dust
 						local lead = farDirt(player, job)
 						if lead ~= job.dirtLead then

@@ -52,6 +52,8 @@ local current: { [Player]: Holding } = {}
 type Dog = NPCs.Dog?
 -- The dogs each player is walking, by slot: 1 is the customer's, more on a group walk.
 local dogs: { [Player]: { [number]: NPCs.Dog } } = {}
+-- (dog walks from Level 10 on) Players whose walk keeps to narrow sidewalks: its dogs walk closer together.
+local closeDogs: { [Player]: boolean } = {}
 local MAX_DOGS = 4
 -- A pro leash on this job (JobService, from Util/Gear): walking speed by dogs on it, sniff scale.
 local leashes: { [Player]: { speeds: { number }, sniffScale: number? } } = {}
@@ -1601,6 +1603,11 @@ local function applyDog(player: Player)
 		speed = math.max(speed, leash.speeds[math.min(count, #leash.speeds)] or speed)
 	end
 	character:SetAttribute("SniffScale", if leash and count > 0 then leash.sniffScale else nil)
+	character:SetAttribute("DogsClose", if count > 0 then closeDogs[player] else nil)
+	if count == 0 then
+		character:SetAttribute("DogPull", nil) -- (a favorite place's sniffing and a dog that pulls: JobService)
+		character:SetAttribute("DogsSniff", nil)
+	end
 	-- The dog walk's pace is a job restriction: Fitness never changes it (MovementService).
 	MovementService.setJobSpeed(player, if count > 0 then speed else nil)
 end
@@ -1682,9 +1689,11 @@ function EquipmentService.give(player: Player, tool: Jobs.Tool, ahead: number, o
 	build(player)
 end
 
--- The player is walking this dog (until the equipment is taken away).
-function EquipmentService.walkDog(player: Player, dog: Dog)
+-- The player is walking this dog (until the equipment is taken away). `close`: narrow sidewalks, so the
+-- dogs of this walk keep closer together (DogController).
+function EquipmentService.walkDog(player: Player, dog: Dog, close: boolean?)
 	dogs[player] = if dog then { [1] = dog } else nil
+	closeDogs[player] = if dog and close then true else nil
 	applyDog(player)
 end
 
@@ -1741,6 +1750,7 @@ function EquipmentService.take(player: Player)
 	leashes[player] = nil
 	gearTiers[player] = nil
 	remove(player)
+	closeDogs[player] = nil
 	if dogs[player] then
 		dogs[player] = nil
 		applyDog(player)
@@ -1811,6 +1821,7 @@ function EquipmentService.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		current[player] = nil
 		dogs[player] = nil
+		closeDogs[player] = nil
 		leashes[player] = nil
 		gearTiers[player] = nil
 	end)

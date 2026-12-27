@@ -121,6 +121,7 @@ local NPCs: { [string]: NPCDef } = {
 			"DogWalking",
 			"FencePainting",
 			"GroupDogWalk",
+			"FourDogWalk",
 			"Gardening",
 			"GroceryDelivery",
 			"PressureWashing",
@@ -169,6 +170,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			GroupDogWalk = {
 				"Rocco needs a long walk, and a couple of neighbors asked about their dogs too. Can you take them together?",
+			},
+			FourDogWalk = {
+				"All four neighborhood dogs could use a real outing. Rocco's ready by the front walk. Can you take the whole gang?",
 			},
 			FencePainting = { "My fence is gray and peeling. It needs a fresh coat of paint." },
 		},
@@ -265,6 +269,7 @@ local NPCs: { [string]: NPCDef } = {
 			"WindowCleaning",
 			"DogWalking",
 			"GroupDogWalk",
+			"FourDogWalk",
 			"GroceryDelivery",
 			"LawnMowing",
 			"PressureWashing",
@@ -300,6 +305,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			GroupDogWalk = {
 				"I'm on nights all week. Could you take Sunny out with some of the other dogs in the neighborhood?",
+			},
+			FourDogWalk = {
+				"Sunny and her three friends are all home today. Could you take the four of them round their favorite places?",
 			},
 			GroceryDelivery = {
 				"I just got off a night shift and my fridge is empty. My order's at Maple Market. Could you bring it by?",
@@ -439,7 +447,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Apts 1B",
 		place = "Maplewood Apartments, unit 1B",
 		personality = "Retired science teacher, gentle and funny, devoted to her old golden retriever Biscuit.",
-		jobs = { "DogWalking", "GroceryDelivery", "GroupDogWalk" },
+		jobs = { "DogWalking", "GroceryDelivery", "GroupDogWalk", "FourDogWalk" },
 		dog = { name = "Biscuit", breed = "GoldenRetriever", coat = "Cream", size = 0.95, nature = "Calm" },
 		levelRequired = 3,
 		starsRequired = 1,
@@ -465,6 +473,9 @@ local NPCs: { [string]: NPCDef } = {
 			GroupDogWalk = {
 				"Biscuit loves walking with her friends. Could you take her out with the other dogs around here?",
 			},
+			FourDogWalk = {
+				"Biscuit would love a good long outing with her three friends, and a stop at all their favorite spots.",
+			},
 			GroceryDelivery = { "I need a few groceries from Maple Market and it's a long walk for me." },
 		},
 	},
@@ -476,7 +487,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Apts 2A",
 		place = "Maplewood Apartments, unit 2A",
 		personality = "Young ER nurse working double shifts; tired, grateful, very direct.",
-		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning", "GroupDogWalk" },
+		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning", "GroupDogWalk", "FourDogWalk" },
 		dog = { name = "Pepper", breed = "BlackLabrador", coat = "Black", nature = "Sniffer" },
 		levelRequired = 4,
 		starsRequired = 1,
@@ -498,6 +509,9 @@ local NPCs: { [string]: NPCDef } = {
 			DogWalking = { "My dog Pepper has been inside all day. She needs a good walk." },
 			GroupDogWalk = {
 				"Pepper needs a walk, and the neighbors' dogs do too. Can you take them all at once?",
+			},
+			FourDogWalk = {
+				"Double shift again. Four dogs need a proper outing, Pepper too. Can you handle all of them?",
 			},
 			GroceryDelivery = {
 				"My fridge is empty and I'm stuck at work. Could you bring some groceries by?",
@@ -1130,7 +1144,9 @@ local NPCs: { [string]: NPCDef } = {
 			"StarLaundryYards", -- (Level 14)
 			"CollectionRouteFour",
 			"WillowYardFenceOne",
+			"NeighborhoodDogWalk", -- (dog walks, Level 13)
 		},
+		dog = { name = "Pearl", breed = "GoldenRetriever", coat = "Cream", nature = "Calm" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1177,6 +1193,9 @@ local NPCs: { [string]: NPCDef } = {
 			CollectionRouteFour = {
 				"Four bags today. Threads, the Community Center, Brightwater Linen, and the Auto Spa's used towels. Please collect them all.",
 			},
+			NeighborhoodDogWalk = {
+				"Pearl is waiting at my front walk. Ms. Vasquez and Mr. Ellis would like their dogs walked with her, if you please.",
+			},
 			WillowYardFenceOne = {
 				"My own home, if you would. The lawn, the flower beds, the driveway, and the back fence, whose boards have gone grey.",
 			},
@@ -1203,7 +1222,9 @@ local NPCs: { [string]: NPCDef } = {
 			"BrightwaterYards", -- (Level 14)
 			"LinenRoundFour",
 			"WillowYardFenceTwo",
+			"NeighborhoodDogWalk", -- (dog walks, Level 13)
 		},
+		dog = { name = "Rusty", breed = "GoldenRetriever", coat = "Red", nature = "Playful" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
@@ -1250,6 +1271,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			LinenRoundFour = {
 				"Four linen orders are bagged at our counter: The Copper Spoon, Town Hall, the Community Center, and clean towels for the Auto Spa.",
+			},
+			NeighborhoodDogWalk = {
+				"Rusty has been home alone all day and needs to run about! Mrs. Chen's and Mr. Ellis's dogs are going too. Can you take all three?",
 			},
 			WillowYardFenceTwo = {
 				"I'm hardly ever home, and it shows! The lawn, the front beds, the driveway, and now the back fence needs painting too.",
@@ -1415,7 +1439,10 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallGrounds",
 			"CommerceBikeLanePainting", -- (Level 14)
 			"GatewayBikeLanePainting",
+			"LakeDogWalk", -- (dog walks, Level 11)
 		},
+		-- (the oldest of the dogs; comes to work at Town Hall)
+		dog = { name = "Maggie", breed = "GoldenRetriever", coat = "Golden", nature = "Calm" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1453,6 +1480,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TownHallGrounds = {
 				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico a good wash.",
+			},
+			LakeDogWalk = {
+				"Maggie comes to work with me, and she's waited patiently all morning. Would you walk her round the lake, with Ms. Tran's Scout?",
 			},
 			-- (Level 14)
 			CommerceBikeLanePainting = {
@@ -1699,6 +1729,8 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Westbridge Auto Service, Motor Row",
 		personality = "Service manager at Westbridge Auto Service; old-school and friendly, knows every regular by their car, chatty and never hurried.",
 		jobs = { "ServiceDetail", "AutoServiceInside", "AutoServiceCare" },
+		-- (walked with Mrs. Chen's and Ms. Vasquez's, who call about it)
+		dog = { name = "Duke", breed = "BlackLabrador", coat = "Black", nature = "Sniffer" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1834,7 +1866,10 @@ local NPCs: { [string]: NPCDef } = {
 			"EventLawnWest", -- (Level 14)
 			"EventLawnEast",
 			"SouthGreenLake",
+			"LakeDogWalk", -- (dog walks: from Level 13, when players meet her)
 		},
+		-- (comes to work on the Commons)
+		dog = { name = "Scout", breed = "BlackLabrador", coat = "Black", nature = "Eager" },
 		levelRequired = 13,
 		starsRequired = 0,
 		lines = {
@@ -1867,6 +1902,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			EventLawnEast = {
 				"The east side of the event lawn has shot up after the rain! It needs a mow, and there's litter all along its path.",
+			},
+			LakeDogWalk = {
+				"It's a perfect day for a walk! Scout is by the club plaza, and Maggie's at Town Hall. Could you take them both round the lake?",
 			},
 			SouthGreenLake = {
 				"It's a lovely day for the lake! The south green needs a mow, and there's litter all the way round the lake path.",
