@@ -28201,10 +28201,10 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 	end
 	local first = OP.lakewalk()
 	eq(first[1], "A Ground.Lakewalk: 1 parts", "the directory")
-	eq(first[2], "A Upper.Lakewalk: 54 parts", "the two rooms: about 55 parts, as section 10 counts")
+	eq(first[2], "A Upper.Lakewalk: 55 parts", "the two rooms with the floor plan: 56 in all, about 55 as section 10 counts")
 	eq(#first, 6, "and a line for each slide")
 	local again = OP.lakewalk()
-	eq(again[2], "A Upper.Lakewalk: 54 parts (replaced the earlier run's)", "a rerun replaces its own")
+	eq(again[2], "A Upper.Lakewalk: 55 parts (replaced the earlier run's)", "a rerun replaces its own")
 	eq(#fa.Upper:GetChildren(), 1, "one Lakewalk model, not two")
 
 	-- in office A's own terms (x = x1 - u, z = -805 - v), and heights from the floor's top
@@ -28259,6 +28259,59 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 		end
 	end
 	eq(within(box(up.Lockwood.NamePlate), 28.75, 30.15, 24.4, 24.45, Y2 + 4.8, Y2 + 5.6), true, "his plate")
+	-- block A's floor plan open in front of him, lying flat between the photos (u 25.75) and the keys (u 27.75)
+	local sheet = up.Lockwood:FindFirstChild("FloorPlan")
+	eq(sheet ~= nil and within(box(sheet), 25.95, 27.55, 9.45, 10.35, Y2 + 3.0, Y2 + 3.01), true, "the floor plan, section 10's place")
+	-- drawn from Residential's list (HomePlans.PLANS.AP1), as section 10 has it: the outline, each room's floor,
+	-- each window, the kitchen run and the bath, the balcony with its edge; seven rooms' names and three lines
+	local ap1 = luau.load(fs.readFile("tools/westbridge-build/HomePlans.luau"), { debugName = "HomePlans" })().PLANS.AP1
+	local want = { Outline = 1, Floor = 0, Window = 0, Kitchen = 0, Bath = 0, Balcony = 0, BalconyEdge = 0 }
+	for _, room in ap1.rooms do
+		local rects = room.rects
+		for _, sf in room.surfaces do
+			if sf.group == "Floor" and sf.rects then rects = sf.rects end
+		end
+		if room.height == 0 then
+			want.Balcony += #rects
+			want.BalconyEdge += #rects
+		else
+			want.Floor += #rects
+		end
+		want.Window += #room.windows
+		for _, p in room.sets do
+			if p.kind == "Kitchen" or p.kind == "Bath" then want[p.kind] += 1 end
+		end
+	end
+	local planGui = sheet:FindFirstChildOfClass("SurfaceGui")
+	eq(planGui.Face.Name .. " " .. planGui.PixelsPerStud, "Front 400", "drawn on the sheet's top")
+	local got, names = {}, {}
+	for k in want do got[k] = 0 end
+	for _, c in planGui:GetChildren() do
+		if c:IsA("Frame") then
+			got[c.Name] = (got[c.Name] or 0) + 1
+			-- on whole pixels, so two floors that meet leave no seam, and inside the sheet's 640 x 360
+			local p, s = c.Position, c.Size
+			eq(p.X.Scale == 0 and p.Y.Scale == 0 and s.X.Scale == 0 and s.Y.Scale == 0, true, c.Name .. ": in pixels")
+			eq(p.X.Offset >= 0 and p.Y.Offset >= 0 and p.X.Offset + s.X.Offset <= 320 and p.Y.Offset + s.Y.Offset <= 360, true, c.Name .. ": on the sheet's left half")
+		elseif c:IsA("TextLabel") then
+			names[c.Text] = true
+		end
+	end
+	for k, n in want do eq(got[k], n, "the plan's " .. k) end
+	eq(want.Floor > 0 and want.Window > 0 and want.Kitchen == 1 and want.Bath == 1 and want.Balcony == 1, true, "AP1 has them all")
+	for _, n in { "LIVING", "KITCHEN", "DINING", "BEDROOM", "BATH", "HALL", "BALCONY", "LINDEN COURT APARTMENTS", "1-BEDROOM CONDO", "LAKEWALK REALTY" } do
+		eq(names[n], true, "the plan's " .. n)
+	end
+	-- the walls show between the floors: none of a room's floor covers the outline's outside wall (1.0 thick)
+	local outline = planGui.Outline
+	local wall = math.floor(1.0 * (0.80 / 42.68) * 400)
+	for _, c in planGui:GetChildren() do
+		if c.Name == "Floor" then
+			eq(c.Position.X.Offset >= outline.Position.X.Offset + wall and c.Position.Y.Offset >= outline.Position.Y.Offset + wall
+				and c.Position.X.Offset + c.Size.X.Offset <= outline.Position.X.Offset + outline.Size.X.Offset - wall
+				and c.Position.Y.Offset + c.Size.Y.Offset <= outline.Position.Y.Offset + outline.Size.Y.Offset - wall, true, "a floor inside the walls")
+		end
+	end
 	eq(within(box(up.Costa.NamePlate), 39.85, 41.45, 24.4, 24.45, Y2 + 4.8, Y2 + 5.6), true, "hers")
 	-- the wall boards flat on the partitions (0.12 deep with their samples), the floors short of the bookshelf (v 14.42)
 	for _, d in up.Costa.PaintColors:GetChildren() do eq(within(box(d), 51.98, 52.1, 10.2, 15.2, Y2 + 3.0, Y2 + 7.2), true, "paints: " .. d.Name) end
@@ -28299,7 +28352,11 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 	local function count(t) local n = 0 for _ in t do n += 1 end return n end
 	eq(count(paints), 12, "the doc's 12 paints")
 	eq(count(floors), 9, "the doc's 9 floors")
-	for _, b in { { up.Costa.PaintColors, paints, "PAINT COLORS" }, { up.Costa.Floors, floors, "FLOORS" } } do
+	-- and against Config/Interiors, the Home app's own (Interior Design, 34ff016): its names in its order, as a
+	-- player reads the board (row by row, left to right), each in its material and colour
+	local Interiors = require("../src/shared/Config/Interiors")
+	local function finish(f) return f.material .. " " .. f.color[1] .. ", " .. f.color[2] .. ", " .. f.color[3] end
+	for _, b in { { up.Costa.PaintColors, paints, "PAINT COLORS", Interiors.PAINTS }, { up.Costa.Floors, floors, "FLOORS", Interiors.FLOORS } } do
 		local board = b[1].Board
 		local gui = board:FindFirstChildOfClass("SurfaceGui")
 		local at, H = frame(board, gui.Face)
@@ -28322,9 +28379,19 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 				eq(want ~= nil, true, mine.Text .. ": in the doc's table")
 				eq(s.Material.Name .. " " .. rgb3(s.Color), want[1] .. " " .. want[2], mine.Text)
 				seen += 1
+				mine:SetAttribute("Shown", s.Material.Name .. " " .. rgb3(s.Color))
 			end
 		end
 		eq(seen, count(b[2]), b[3] .. ": every one shown")
+		table.sort(labels, function(p, q)
+			if math.abs(p.Position.Y.Scale - q.Position.Y.Scale) > 0.01 then return p.Position.Y.Scale < q.Position.Y.Scale end
+			return p.Position.X.Scale < q.Position.X.Scale
+		end)
+		eq(#labels, #b[4], b[3] .. ": as many as Config/Interiors has")
+		for i, l in labels do
+			eq(l.Text, b[4][i].name, b[3] .. " " .. i .. ": Config/Interiors' order")
+			eq(l:GetAttribute("Shown"), finish(b[4][i]), l.Text .. ": Config/Interiors' finish")
+		end
 	end
 	-- the three look boards: the doc's looks table, the walls on top (living room at the left), the floor and the fabric below
 	local function row(title)
@@ -28352,6 +28419,17 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 			end
 		end
 		for _, k in { "tl", "tr", "bl", "br" } do eq(got[k], want[k], name .. " " .. k) end
+		-- the same look in Config/Interiors
+		local byId = {}
+		for _, f in Interiors.PAINTS do byId[f.id] = f end
+		for _, f in Interiors.FLOORS do byId[f.id] = f end
+		local look
+		for _, l in Interiors.LOOKS do
+			if l.name:upper() == name then look = l end
+		end
+		eq(look ~= nil, true, name .. ": in Config/Interiors")
+		local fromConfig = { tl = finish(byId[look.LivingWalls]), tr = finish(byId[look.BedroomWalls]), bl = finish(byId[look.LivingFloor]), br = finish(look.fabric) }
+		for _, k in { "tl", "tr", "bl", "br" } do eq(got[k], fromConfig[k], name .. " " .. k .. ": Config/Interiors' look") end
 	end
 	-- the lettering faces the room: the plates the corridor (+v), the directory the lobby (-u), the boards into office 3
 	local function facing(part)

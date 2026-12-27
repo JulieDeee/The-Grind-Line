@@ -1591,6 +1591,118 @@ local function deskPhoto(parent, o, kind, u, v, desktop, fv)
 	return p
 end
 
+-- (2026-12-27) The floor plan on Mr. Lockwood's desk: block A's flat, the first home he offers, drawn on a
+-- white sheet 1.6 x 0.9 by one SurfaceGui, as section 10's "For World's builder" has it. It's drawn from
+-- Residential's list of rooms (HomePlans.PLANS.AP1), so it always matches the flat and the phone's plan.
+-- - Which way up: as seen from the courtyard, from above. The back of the flat is at the top, the balcony
+--   along the bottom. The plan's x runs across, its z down; the flat and its balcony fill the left half.
+-- - The walls draw themselves: the flat's outline in ink, each room's floor over it in the floor colour.
+--   What still shows is the walls, with their doorways open.
+-- - Then the windows through the outside walls, the kitchen run and the bath, the balcony with a thin
+--   ink edge, and the rooms' names.
+-- - On the right half, the building's name, the home's and Lakewalk Realty's.
+-- No picture and no upload.
+local PLAN = {
+	ink = rgb(40, 44, 38), floor = rgb(237, 224, 205), glass = rgb(190, 214, 230), set = rgb(214, 210, 202), balcony = rgb(226, 226, 222),
+	margin = 0.05, scale = 0.80 / 42.68, -- the sheet's studs a stud of the flat (the flat's 37 and the balcony's 5.68 in 0.8)
+	sets = { Kitchen = true, Bath = true },
+	-- the rooms' names: section 10's places for the living room's three parts (its lx, lz), the rest
+	-- centred in their room's largest rectangle
+	named = { { "LIVING", 1, 23, 1, 15.6 }, { "KITCHEN", 26, 32, 4, 14 }, { "DINING", 23.6, 36, 21.4, 36 } },
+	rooms = { Bedroom1 = "BEDROOM", Bathroom = "BATH", Hall = "HALL", Balcony = "BALCONY" },
+	nameHeight = 0.035,
+	lines = { { "LINDEN COURT APARTMENTS", 0.41, 0.05 }, { "1-BEDROOM CONDO", 0.505, 0.04 }, { "LAKEWALK REALTY", 0.59, 0.03, rgb(63, 111, 143) } },
+}
+local function floorPlan(parent, o, u, v, desktop)
+	local okHP, HomePlans = pcall(require, script.Parent:FindFirstChild("HomePlans"))
+	local plan = okHP and type(HomePlans) == "table" and HomePlans.PLANS and HomePlans.PLANS.AP1
+	if not plan then
+		warn("[OfficePark] no HomePlans.PLANS.AP1 beside the builder: the floor plan sheet is left out")
+		return nil
+	end
+	local toward = dirOf(o, 0, -1)
+	local sheet = Build.part(parent, "FloorPlan", V(1.6, 0.9, 0.01), CFrame.fromMatrix(at(o, u, v, desktop + 0.005), toward:Cross(V(0, -1, 0)), toward, V(0, -1, 0)), {
+		color = rgb(250, 250, 248),
+		finish = { material = Enum.Material.SmoothPlastic },
+		collide = false,
+		shadow = false,
+	})
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front -- turned up, its top toward him, so it reads from the visitors' side
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 400
+	gui.LightInfluence = 0.8
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = sheet
+	local W2, D2, s, m = plan.width / 2, plan.depth / 2, PLAN.scale, PLAN.margin
+	-- the plan's x across from the sheet's left, its z down from the top (the flat's back wall at the top),
+	-- each edge on a whole pixel of the sheet: two floors that meet share one edge, so no seam shows
+	local function px(a, mid) return math.floor((m + (a + mid) * s) * gui.PixelsPerStud + 0.5) end
+	local function box(name, x0, x1, z0, z1, color, z)
+		local f = Instance.new("Frame")
+		f.Name = name
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = color
+		f.Position = UDim2.fromOffset(px(x0, W2), px(z0, D2))
+		f.Size = UDim2.fromOffset(px(x1, W2) - px(x0, W2), px(z1, D2) - px(z0, D2))
+		f.ZIndex = z
+		f.Parent = gui
+		return f
+	end
+	local function name(text, x0, x1, z0, z1)
+		local fx = (m + ((x0 + x1) / 2 + W2) * s) / 1.6
+		local fy = (m + ((z0 + z1) / 2 + D2) * s) / 0.9
+		faceLabel(gui, text, fx, fy, (x1 - x0) * s / 1.6, PLAN.nameHeight / 0.9, SEMIBOLD, PLAN.ink).ZIndex = 5
+	end
+	box("Outline", -W2, W2, -D2, D2, PLAN.ink, 1)
+	for _, room in plan.rooms do
+		local outdoor = room.height == 0
+		local floor
+		for _, sf in room.surfaces do
+			if sf.group == "Floor" then floor = sf end
+		end
+		for _, r in (floor and floor.rects) or room.rects do
+			if outdoor then
+				local e = 0.3 -- the balcony's edge, in the flat's studs
+				box("BalconyEdge", r.x0, r.x1, r.z0, r.z1, PLAN.ink, 1)
+				box("Balcony", r.x0 + e, r.x1 - e, r.z0, r.z1 - e, PLAN.balcony, 2)
+			else
+				box("Floor", r.x0, r.x1, r.z0, r.z1, PLAN.floor, 2)
+			end
+		end
+		-- each window a strip through its outside wall (it faces into the room, so the wall is behind it)
+		for _, w in room.windows do
+			if w.faceZ ~= 0 then
+				local z1 = w.z - w.faceZ * (D2 - math.abs(w.z))
+				box("Window", w.x - w.width / 2, w.x + w.width / 2, math.min(w.z, z1), math.max(w.z, z1), PLAN.glass, 3)
+			else
+				local x1 = w.x - w.faceX * (W2 - math.abs(w.x))
+				box("Window", math.min(w.x, x1), math.max(w.x, x1), w.z - w.width / 2, w.z + w.width / 2, PLAN.glass, 3)
+			end
+		end
+		for _, p in room.sets do
+			if PLAN.sets[p.kind] then box(p.kind, p.x - p.w / 2, p.x + p.w / 2, p.z - p.d / 2, p.z + p.d / 2, PLAN.set, 3) end
+		end
+		local label = PLAN.rooms[room.id]
+		if label then
+			local big, area = nil, 0
+			for _, r in room.rects do
+				local a = (r.x1 - r.x0) * (r.z1 - r.z0)
+				if a > area then big, area = r, a end
+			end
+			name(label, big.x0, big.x1, big.z0, big.z1)
+		end
+	end
+	-- section 10's three places, in the drawings' lx (= x + W/2) and lz (= D/2 - z)
+	for _, n in PLAN.named do
+		name(n[1], n[2] - W2, n[3] - W2, D2 - n[5], D2 - n[4])
+	end
+	for _, l in PLAN.lines do
+		faceLabel(gui, l[1], 0.75, l[2], 0.45, l[3] / 0.9, SANS, l[4] or PLAN.ink).ZIndex = 5
+	end
+	return sheet
+end
+
 -- The ground floor's: the directory on the lobby's wall beside the reception's lowered end, facing the
 -- lobby, where players come in (in office B this place has Fernway's key cabinet).
 local function lakewalkGround(g, o)
@@ -1611,11 +1723,12 @@ local function lakewalkUpper(up, o)
 	local desktop = y + 3.0
 	local lw = WB.model(up, "Lakewalk")
 	-- Mr. Lockwood (office 2, c = 26.35; the desk top u 23.85 to 28.85 x v 7.6 to 10.4): his name by the
-	-- door, the keys in a tray at the clock's end on the visitors' side, two home photos at the moved
-	-- screen's end, facing the visitors. Nothing on the desk stands taller than 0.8, so none hides him.
-	-- (The floor plan sheet waits for Residential's list of rooms for block A's flat: section 10.)
+	-- door, block A's floor plan open in front of him, the keys in a tray at the clock's end on the
+	-- visitors' side, two home photos at the moved screen's end, facing the visitors. Nothing on the desk
+	-- stands taller than 0.8, so none hides him.
 	local lk = WB.model(lw, "Lockwood")
 	lakewalkPlate(lk, o, 28.75, 30.15, y, "MR. LOCKWOOD", "REALTOR")
+	floorPlan(lk, o, 26.75, 9.9, desktop) -- u 25.95 to 27.55 x v 9.45 to 10.35
 	local tray = WB.model(lk, "KeyTray")
 	local t0 = desktop + 0.03
 	RU(tray, "Tray", o, 27.75, 9.65, 28.45, 10.1, desktop, t0, trim(WALNUT))

@@ -740,16 +740,27 @@ Office B keeps section 9's.
   - It slides the two sitters' chairs and computers, each only from its old place.
   - Nothing else is touched or taken out.
 - **How much:**
-  - 55 parts: 1 downstairs and 54 upstairs;
-  - eight SurfaceGuis. The ninth, the floor plan's, waits with its sheet;
+  - 56 parts: 1 downstairs and 55 upstairs;
+  - nine SurfaceGuis, the floor plan's with 23 frames and 10 names;
   - no lights. Nothing collides or casts a shadow.
 - **Made from:** parts in Roblox's own materials, and the two frames with Julie's pictures already
   in the place. Nothing is new and nothing is uploaded.
-- **The colours:** from this section's tables (`PAINTS`, `FLOOR_SAMPLES` and `LOOKS` in the builder),
-  until `Config/Interiors` exists.
+- **The colours:** from this section's tables (`PAINTS`, `FLOOR_SAMPLES` and `LOOKS` in the builder).
+  They match `Config/Interiors` exactly. The builder keeps its own copy, because `Config/Interiors`
+  isn't in Studio yet.
   - A test builds the rooms outside Studio.
-  - It reads the tables here, and checks every swatch on the three kinds of board against them, under
-    its own name, as a player sees it.
+  - It reads the tables here and `Config/Interiors`. It checks every swatch on the three kinds of board
+    against both, under its own name and in the board's reading order, as a player sees it.
+- **The floor plan** (2026-12-27, from Interior Design's lines above): drawn when the builder runs from
+  `HomePlans.PLANS.AP1`, beside the builder, so it changes with the flat.
+  - Every frame's edges are on whole pixels of the sheet (400 a stud), so two floors that meet share an
+    edge and no seam shows.
+  - The test checks it has the outline, every room's floor, every window, the kitchen run, the bath,
+    the balcony and the ten names, all on the sheet's left half, with the floors inside the walls.
+  - At the Studio turn, `HomePlans` has to be beside the builder in the kit. Without it, the sheet is
+    left out with a warning and nothing else changes.
+  - A preview drawn from the same frames: `captures/lakewalk-office-a-2026-12-27/floor-plan-preview.svg`
+    (not committed).
 - **Small choices made in building:**
   - the photos stand at v 9.67 to 9.88, and their struts reach back to v 9.47, clear of the screen's
     foot (v 9.0);
