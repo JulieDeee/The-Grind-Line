@@ -36,7 +36,7 @@ Levels.LEVEL_13 = true
 
 -- (Level 14: docs/gameplay/LEVEL_14_PLAN.md, approved by Julie 2026-12-26) The same switch for Level 14: off
 -- until Julie opens it. It's never on without Level 13.
-Levels.LEVEL_14 = false
+Levels.LEVEL_14 = true
 
 -- (Level 14) Its forklift part has its own switch, because Julie sees the forklift's picture and drives it
 -- on a phone first: the Academy's course, the credential and the three forklift jobs. On, they open with

@@ -2477,6 +2477,33 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	eq(Windows.inPole(Windows.POLE + 3) or Windows.inPole(-3), false, "never the next storey's or the cellar's")
 	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
 	eq(wc:find(`below, above = 0, {Windows.POLE} -- from the feet up`, 1, true) ~= nil, true, "the screen's reach")
+	-- (2026-12-27, QA's tall player) from the player's own feet, whatever their height: the showroom's lowest
+	-- row is under a stud over the ground, and the guess put the tallest body's feet above it
+	eq(
+		wc:find("local feetY = Grid.feetY(root.Position.Y, root.Size.Y, if body then body.HipHeight else nil)", 1, true)
+			~= nil,
+		true,
+		"the player's own feet"
+	)
+	for _, legs in { 1.2, 2.01, 3.09, 3.6 } do
+		local ground = 0.8
+		local rootY = ground + legs + 1
+		local feet = Grid.feetY(rootY, 2, legs)
+		eq(math.abs(feet - ground) < 1e-6, true, `legs {legs}: the feet are on the ground`)
+		for _, mark in { 0.3, 0.8, Windows.MAX_TOP - 0.3 } do
+			eq(ground + mark - feet > 0 and ground + mark - feet < Windows.POLE, true, `legs {legs}: a mark {mark} up, on the screen`)
+			eq(Windows.inPole(ground + mark - (rootY - 3)), true, `legs {legs}: a mark {mark} up, on the server`)
+		end
+	end
+	eq(math.abs(Grid.feetY(3.8, 2, 0) - 0.8) < 1e-6, true, "the blocky body stands on its legs")
+	-- (2026-12-27, Gameplay's play) the box truck's roof edge at Commercial Motors, 7.814 on a pad at 0.8, was
+	-- a hair past the sponge's 7: it only came off with a hop. Under 8 the server still takes it.
+	local roof = tonumber(wc:match('step%.surface == "Car" or step%.surface == "Boards" then\n%s*below, above = 1%.5, (%d+)')) or 0
+	for _, legs in { 1.2, 2.01, 3.09 } do
+		eq(7.814 - Grid.feetY(0.8 + legs + 1, 2, legs) < roof, true, `legs {legs}: the box truck's roof edge`)
+	end
+	eq(roof <= 8, true, "never past the server's own height check")
+	eq(math.abs(Grid.feetY(3.8, 2, nil) - 0.8) < 1e-6, true, "no body yet: the ordinary height")
 	-- from inside, glass on the far side of its wall counts as far, so the guide leads out to it
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(js:find("then Windows.inPole(spot.Y - (root.Position.Y - 3))", 1, true) ~= nil, true, "the server's reach")
@@ -28043,8 +28070,21 @@ test("office park: office B is Fernway Property Care, its touches office B's onl
 	-- built only for TOUCHES, after the approved pieces
 	eq(src:find('hangArt(pics, o, "breakRoom")\n\tif TOUCHES[o.name] then groundTouches(g, o) end', 1, true) ~= nil, true, "ground")
 	eq(src:find('hangArt(pics, o, "upperCorridor")\n\tif TOUCHES[o.name] then upperTouches(up, o) end', 1, true) ~= nil, true, "upper")
-	-- the hard hats wait (the map's picture is Julie's own since 2026-12-27: the next test)
-	eq(src:find("\nlocal HARD_HATS = false\n", 1, true) ~= nil, true, "the hard hats wait for Julie's yes")
+	-- the four hard hats (Julie saw the sample, 2026-12-27: "Yes, add them"): on, the one library model,
+	-- one on each group's back-row desk as the sample stood, "tiny" (no collide, touch or shadow), in
+	-- the ground's touches only (the map's picture is Julie's own since 2026-12-27: the next test)
+	eq(src:find("\nlocal HARD_HATS = true\n", 1, true) ~= nil, true, "the hard hats are on (Julie's yes)")
+	eq(select(2, src:gsub('"FernwayHardHat"', "")), 1, "one place names the hard hat")
+	eq(src:find('\tif HARD_HATS then\n\t\tfor _, pu in { 5, 21, 37, 53 } do lib(fw, "FernwayHardHat", o, pu + 9.3, 11.9, y + 3.0, 1, 0, "tiny") end\n\tend\n', 1, true) ~= nil, true, "the four hats: each group's back row, its far end, on the desktop, tiny")
+	eq(src:find("\n\tfor i, pu in { 5, 21, 37, 53 } do\n\t\tlocal grp = WB.model(oo, \"DeskGroup\" .. i)\n", 1, true) ~= nil, true, "the four desk groups the hats follow")
+	eq(src:find('desk(grp, "BackRow", o, pu, 10.2, pu + 10, 12.8, y, 3.0,', 1, true) ~= nil, true, "the back row: v 10.2 to 12.8, its top at 3.0")
+	-- the hat (1.2 along u, 1.3 along v once turned) stays on the desk (pu to pu + 10, v 10.2 to 12.8),
+	-- clear of the row's second computer at pu + 7.5: the library's computer is centred on its box, the
+	-- screen 1.85 wide and the mouse pad's far edge 1.4 from the screen's middle, so it reaches 1.1625
+	local cr = require("@lune/fs").readFile("tools/westbridge-build/CollisionRecovery.luau")
+	eq(cr:find('piece("Screen", V(1.85, 1.1, 0.1), ox, 1.0, 0,', 1, true) ~= nil and cr:find('piece("MousePad", V(0.6, 0.02, 0.5), 1.1, 0.01, reach, PAD)', 1, true) ~= nil, true, "the computer's screen and mouse pad")
+	local reach = (1.85 / 2 + 1.1 + 0.6 / 2) / 2
+	eq(9.3 + 0.6 <= 10 and 9.3 - 0.6 > 7.5 + reach and 11.9 - 0.65 >= 10.2 and 11.9 + 0.65 <= 12.8, true, "the hat's footprint: on the desktop, clear of the computer")
 	-- nothing collides, casts a shadow or stands on the floor; the cabinet's glass isn't window work
 	local ground = src:match("\nlocal function groundTouches%(g, o%)(.-)\nend\n")
 	local upper = src:match("\nlocal function upperTouches%(up, o%)(.-)\nend\n")
@@ -28079,6 +28119,18 @@ test("office park: office B is Fernway Property Care, its touches office B's onl
 	local n = 0
 	for _ in samples:gmatch("Enum%.Material%.%a+") do n += 1 end
 	eq(n, 6, "six samples")
+	-- (2026-12-27, Julie: "yes update the colors"; picked side by side in Studio) turf on Roblox's own
+	-- Grass as the town's lawns, a lighter green for the room; bark mulch on the town's GL_Mulch2,
+	-- untinted so it doesn't go dark; the other four as they were; the variant reaches the part
+	eq(samples:find('{ "TURF", Enum.Material.Grass, rgb(128, 168, 80) },', 1, true) ~= nil, true, "turf: Roblox's own grass, as the lawns")
+	eq(samples:find('{ "BARK MULCH", Enum.Material.Ground, rgb(255, 255, 255), "GL_Mulch2" },', 1, true) ~= nil, true, "bark mulch: the town's GL_Mulch2, untinted")
+	eq(samples:find("LeafyGrass", 1, true), nil, "no leaf litter")
+	for _, s in { '"RIVER PEBBLES", Enum.Material.Pebble, rgb(164, 160, 150) }', '"PAVING SLAB", Enum.Material.Pavement, rgb(188, 184, 174) }', '"STONE SETTS", Enum.Material.Cobblestone, rgb(128, 126, 122) }', '"BRICK EDGING", Enum.Material.Brick, rgb(152, 74, 54) }' } do
+		eq(samples:find(s, 1, true) ~= nil, true, "unchanged: " .. s)
+	end
+	eq(src:find("finish = { material = s[2], variant = s[4] }, collide = false, shadow = false })", 1, true) ~= nil, true, "the sample's variant")
+	-- GL_Mulch2 is the place's own (its MaterialService, not Rojo's), so the builder names no new variant
+	eq(require("@lune/fs").readFile("default.project.json"):find('"GL_Mulch2"', 1, true), nil, "no new variant in the project")
 	eq(src:find('NaturalRetreatPottedFern = { 128304327444681, 78172090424863, V(1.7, 1.6, 1.7) }', 1, true) ~= nil, true, "the home catalog's fern")
 	eq(src:find("function OP.fernway()", 1, true) ~= nil, true, "the in-place run")
 end)
@@ -28287,7 +28339,14 @@ test("streets: Market Street's painted crossing at Linden Court, for Level 13's 
 	local cut = src:match("\nlocal function cutForCrossing%(market, kerb, back%)(.-)\nend\n")
 	eq(cut ~= nil, true, "cutForCrossing")
 	eq(select(2, cut:gsub(":Destroy%(%)", "")), 1, "one Destroy")
-	eq(cut:find('if d:GetAttribute(KEY .. "CrossingCut") then d:Destroy() end', 1, true) ~= nil, true, "its own clones only")
+	eq(cut:find('if d:GetAttribute(KEY .. "CrossingCut") and d:IsA("BasePart") and onThisSide(d.Position.Z) then d:Destroy() end', 1, true) ~= nil, true, "its own clones only, on its own side")
+	-- (2026-12-27, found in Studio) each side resets only its own sidewalk, so the south's cut leaves the
+	-- north's as it is: the side is the band between its kerb and its back, and the two bands don't meet
+	eq(cut:find("local z0, z1 = math.min(kerb, back), math.max(kerb, back)", 1, true) ~= nil, true, "its band")
+	eq(cut:find("if s0 and c0 and onThisSide(c0.Z) then", 1, true) ~= nil, true, "restores only its own side's kept size")
+	local south = src:match("\tMARKET = { kerb = (%-%d+), back = (%-%d+) }, %-%- Market Street's south sidewalk")
+	eq(tonumber(south), -1029, "the south sidewalk's kerb")
+	eq(math.max(WC.MARKET_KERB, WC.MARKET_BACK) < math.min(-1029, -1024), true, "the north band lies wholly north of the south band")
 	eq(body:find("Destroy", 1, true) == nil and body:find("setAside", 1, true) == nil, true, "nothing else removed")
 end)
 

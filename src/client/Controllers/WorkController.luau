@@ -2131,11 +2131,12 @@ function WorkController.Start()
 		-- favorite places count by standing still at them, which the server watches
 		if step and range and not fromBike and step.kind ~= "Forklift" and not step.stand then
 			local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
-			local feetY = root.Position.Y - 3
+			local body = (root.Parent :: Instance):FindFirstChildOfClass("Humanoid")
+			local feetY = Grid.feetY(root.Position.Y, root.Size.Y, if body then body.HipHeight else nil)
 			-- Ground spots are at the feet; car spots go from the sills up to the roof.
 			local below, above = 4, 4
 			if step.surface == "Car" or step.surface == "Boards" then
-				below, above = 1.5, 7 -- ((Level 14) a fence's boards too, up to 5.6)
+				below, above = 1.5, 8 -- ((Level 14) a fence's boards too; a box truck's roof edge, 7.01)
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
 			elseif step.surface == "Fixture" then

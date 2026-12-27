@@ -105,6 +105,53 @@ player's own furniture moves in. The rest is Julie's choice:
   pieces, owned for good, and they move along to the next home.
 - **They need nothing new made:** the beds and sofas of all three collections are in the shop today.
 
+## 2. Prices from real earnings
+
+**Checked by Gameplay (2026-12-27): the four prices, the levels and the decorating prices all hold.** The figures come from the game's own call picker and job
+times taken in Studio. No real player has been timed yet.
+
+**What a player really earns.** Every Westbridge job pays $125 for each measured minute, whatever the level. So pay an hour hardly rises after
+Level 11, and the Economy file's targets ($6,500 at Level 15, $9,000 at Level 20) are never reached.
+
+| | Figure |
+|---|---|
+| Pay an hour from Level 15 on, with tips | $4,000 for a slower player to $5,100 for a quick one |
+| Hours from Level 11 to the start of Level 16 | about 9, longer for a slower player |
+| Earned in all by then, with tips | about $50,000, whatever the pace |
+| Everything in the shops today | about $15,900: tools $7,100, both bikes and baskets $2,500, furniture $5,200, clothes $1,100 |
+| **Saved on reaching Level 16** | **about $40,000** with every tool and both bikes; **about $34,000** with everything in the shops |
+
+- **How fast somebody plays hardly matters.** A slower player takes longer to reach a level, but arrives with about the same money.
+- **$30,000 is the safe, low figure** for a player who spent more on the way.
+
+**The older idea was 10 to 14 hours of play for a flat.** With the Economy file's income that comes to $60,000 to $84,000 at Level 14, where a player has
+about $20,000 once the tools are bought. So the first home has to cost less.
+
+| Home | Level | Price | Hours of play | Why |
+|---|---|---|---|---|
+| **Flat, block A** (one bedroom) | 16 | **$20,000** | 4 to 5 | Affordable on reaching Level 16, with some left to furnish it |
+| **Flat, block B** (about two thirds bigger) | 16 | **$28,000** | 5½ to 7 | A choice for savers |
+| **Townhome** (three floors) | 18 | **$45,000** | 9 to 11 | 5 to 6 more when trading in the smaller flat |
+| **House** (own garden and driveway) | 20 | **$80,000** | 16 to 20 | 7 to 9 more when trading in a townhome |
+
+**Does it fit with the rest?** A player who buys the smaller flat at 16 with one collection of furniture ($1,530), the helper at 17 ($15,000), and trades in
+each time:
+
+| On reaching | Cash, for a player with every tool | Cash, from the low figure |
+|---|---|---|
+| **16** | $40,000 | $30,000 |
+| after the flat, the furniture and the helper, **18** | $29,500, plus $20,000 for the flat: **enough for a townhome** | $19,500, plus $20,000: about $5,500 short, a bit over an hour's play |
+| after the townhome, **20** | $36,500, plus $45,000 for the townhome: **just enough for a house** | about $10,000 less: two more hours or so |
+
+- **Not counted: starting a business at 17, and the moped at 20** (no price yet). Either one puts the next home a few hours later.
+- **Only the flat's Level 16 is decided.** 18 and 20 are Executive Development's proposal, for Julie to answer.
+- **The proposal works, and it's better than the older 14, 17 and 19.** At 14 a flat would take everything a player has. The helper and the business both
+  arrive at 17.
+- **The business is the squeeze.** The older idea for starting one was $39,000 to $52,000. Nobody could pay that and a flat and a helper at 17. The
+  Level 17 plan should make starting a business cheap, and Gameplay agrees. I wouldn't make the flat any cheaper for it.
+- **Cash only.** No Robux price for a home, and none for buying one sooner.
+- **Bought outright.** No rent, no loans, no bills, and nothing that can take a home away.
+
 **Moving up: trade in or keep.** I recommend letting the player choose. **Trade in** gives back everything they paid. **Keep both** costs the full
 new price. A player never loses money on a home, and the game remembers what each one paid, so a later price change is fair to everybody.
 

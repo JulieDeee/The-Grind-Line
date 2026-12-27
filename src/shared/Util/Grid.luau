@@ -21,6 +21,14 @@ function Grid.cellOffset(
 	return (col - 0.5) / cols * sizeX - sizeX / 2, (row - 0.5) / rows * sizeZ - sizeZ / 2
 end
 
+-- (2026-12-27, QA's tall player) How high the bottom of a player's feet is, from their body's own legs.
+-- 3 under its middle is only right for an ordinary body: for the tallest it's a stud over the ground, and
+-- a window's lowest marks were under it, so they could never be wiped. `legs` is the Humanoid's HipHeight;
+-- the old blocky body (R6) has none and stands on its legs, 3 under its middle.
+function Grid.feetY(rootY: number, rootHeight: number, legs: number?): number
+	return rootY - (if legs and legs > 0 then legs + rootHeight / 2 else 3)
+end
+
 -- Picks round(count * fraction) different numbers from 1..count (at least 1 if count > 0), in order.
 function Grid.pick(count: number, fraction: number, random: Random): { number }
 	if count <= 0 then

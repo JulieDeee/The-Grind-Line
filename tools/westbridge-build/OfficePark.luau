@@ -1247,12 +1247,21 @@ local SEMIBOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.Fon
 -- way, both along the desk, from the desk's middle c: nothing comes out and no walk changes.
 local LANGFORD = { office = 2, computer = -1.5, chair = 0.4 }
 -- The hard hats (white with a fern-green band, generated: GrindLineAssets.FernwayHardHat, one mesh for
--- all four): Julie sees one sample first, and the four go in only after her yes.
-local HARD_HATS = false
--- The samples board's six: the name, Roblox's own material, its colour.
+-- all four: mesh 115055734859117, texture 81162578811779, 1.3 x 0.92 x 1.2). Julie saw the one sample
+-- and approved the other three (2026-12-27: "Yes, add them"); nothing new is made for them.
+local HARD_HATS = true
+-- The samples board's six: the name, Roblox's own material, its colour, and the town's own surface
+-- (a MaterialService variant already in the place) where it has one. (2026-12-27, Julie: "yes update
+-- the colors and lets see how that looks") LeafyGrass had read as dark leaf litter, and plain Ground in
+-- a bark brown as nearly black. Tried side by side on the board's wall in Studio (World, 2026-12-27):
+-- - Turf is Roblox's own Grass, as the town's lawns are, a little lighter than Maplewood's 82, 122, 54
+--   for the room's light. Its blades show at 1.1 studs. The town's GL_Lawn (14 studs a tile) showed
+--   flat green at that size, and darker in the lawn green.
+-- - Bark mulch is the town's GL_Mulch2, untinted: brown wood chips. A tint multiplies its picture and
+--   darkens it; GL_Mulch, 1 and 3 have darker chips with pale streaks.
 local SAMPLES = {
-	{ "TURF", Enum.Material.LeafyGrass, rgb(96, 132, 62) },
-	{ "BARK MULCH", Enum.Material.Ground, rgb(98, 66, 44) },
+	{ "TURF", Enum.Material.Grass, rgb(128, 168, 80) },
+	{ "BARK MULCH", Enum.Material.Ground, rgb(255, 255, 255), "GL_Mulch2" },
 	{ "RIVER PEBBLES", Enum.Material.Pebble, rgb(164, 160, 150) },
 	{ "PAVING SLAB", Enum.Material.Pavement, rgb(188, 184, 174) },
 	{ "STONE SETTS", Enum.Material.Cobblestone, rgb(128, 126, 122) },
@@ -1264,7 +1273,7 @@ local CORK = small(rgb(196, 158, 112), Enum.Material.Cardboard)
 local CARD_TEXT = rgb(40, 42, 46)
 
 -- The ground floor's: the key cabinet, the fern on the counter, the property map, the crew schedule,
--- the hard hats (after Julie's yes), the fern on the break room's table.
+-- the four hard hats, the fern on the break room's table.
 local function groundTouches(g, o)
 	local y = FLOOR1
 	local fw = WB.model(g, "Fernway")
@@ -1334,7 +1343,8 @@ local function groundTouches(g, o)
 	board(fw, "CrewSchedule", o, 52.9, 30.4, y + 5.6, 0, -1, 6, 3.5, "CREW SCHEDULE", {
 		"Crew 1: Willow Crescent lawns", "Crew 2: Apartment grounds", "Crew 3: Townhome beds and leaves",
 	})
-	-- a hard hat on one desk in each group: the back row's far end (after Julie's yes to the sample)
+	-- a hard hat on one desk in each group: the back row's far end, past its second computer (pu + 7.5),
+	-- as the sample stood; "tiny": it doesn't collide, touch or cast a shadow, and nothing moves for it
 	if HARD_HATS then
 		for _, pu in { 5, 21, 37, 53 } do lib(fw, "FernwayHardHat", o, pu + 9.3, 11.9, y + 3.0, 1, 0, "tiny") end
 	end
@@ -1356,7 +1366,7 @@ local function upperTouches(up, o)
 		local col, row = (i - 1) % 3, (i - 1) // 3
 		local u0 = 46.575 + col * 1.275
 		local top = y + 6.5 - row * 1.46
-		RU(sb, "Sample", o, u0, 30.9, u0 + 1.1, 31.0, top - 1.1, top, { color = s[3], finish = { material = s[2] }, collide = false, shadow = false })
+		RU(sb, "Sample", o, u0, 30.9, u0 + 1.1, 31.0, top - 1.1, top, { color = s[3], finish = { material = s[2], variant = s[4] }, collide = false, shadow = false })
 		local card = RU(sb, "NameCard", o, u0, 30.9, u0 + 1.1, 30.93, top - 1.36, top - 1.14, small(rgb(250, 250, 246)))
 		boardText(card, faceV(1), s[1], CARD_TEXT, 100, 0.04, 0.14)
 	end
