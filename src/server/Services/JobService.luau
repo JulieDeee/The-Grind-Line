@@ -2483,6 +2483,23 @@ local function carAt(site: Site): Model?
 	return if car and car:IsA("Model") then car else nil
 end
 
+-- (Level 14) The ground beside a vehicle at a place (`from`: how high to look down from), where a player
+-- fits; nil where nobody does.
+local function floorBy(car: Model, at: Vector3, from: number): Vector3?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local ignore: { Instance } = { car }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(Vector3.new(at.X, from, at.Z), Vector3.new(0, -12, 0), params)
+	return if hit and standable(at.X, hit.Position.Y, at.Z) then hit.Position else nil
+end
+
 -- (Level 14) Where a player stands to work at a spot on a vehicle's side or top: 2 studs out from it (from
 -- its top, out past the nearer side), on the ground there, with the spot between knee and overhead.
 -- Nil: nobody can (against a dock well's wall, or too high on a truck's box).
@@ -2495,25 +2512,41 @@ local function standBy(car: Model, cf: CFrame, size: Vector3, at: Vector3, norma
 		far = size.X / 2 - math.abs(side) + 1.5
 	end
 	local stand = at + out.Unit * far
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.RespectCanCollide = true
-	local ignore: { Instance } = { car }
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(ignore, player.Character)
+	local ground = floorBy(car, stand, at.Y + 1)
+	local height = if ground then at.Y - ground.Y else 0
+	return if ground and height >= 0.3 and height <= 6.5 then ground else nil
+end
+
+-- (Level 14, timed in Studio 2026-12-27) Whether a player gets to a standing place just by walking round
+-- the vehicle. Junction's van is parked along a wall with the courier bays' open doors in it: a spot across
+-- from one could be reached, but only from inside, 200 studs round. So the places 2 studs out, all the way
+-- round, are tried, and a stretch shorter than a side (a bay door is 5 studs wide) doesn't count.
+local ROUND_STEP, ROUND_LEAST = 1.5, 8
+local function wayRound(car: Model, cf: CFrame, size: Vector3): (Vector3) -> boolean
+	local hx, hz = size.X / 2 + 2, size.Z / 2 + 2
+	local corners =
+		{ Vector3.new(-hx, 0, -hz), Vector3.new(hx, 0, -hz), Vector3.new(hx, 0, hz), Vector3.new(-hx, 0, hz) }
+	local places: { Vector3 }, open: { boolean } = {}, {}
+	for i, corner in corners do
+		local to = corners[i % 4 + 1]
+		local steps = math.ceil((to - corner).Magnitude / ROUND_STEP)
+		for n = 0, steps - 1 do
+			local at = cf * corner:Lerp(to, n / steps)
+			table.insert(places, at)
+			table.insert(open, floorBy(car, at, at.Y + 1) ~= nil)
 		end
 	end
-	params.FilterDescendantsInstances = ignore
-	local hit = Workspace:Raycast(Vector3.new(stand.X, at.Y + 1, stand.Z), Vector3.new(0, -12, 0), params)
-	if not hit then
-		return nil
+	local sides = Grid.stretches(open, math.ceil(ROUND_LEAST / ROUND_STEP))
+	return function(stand: Vector3): boolean
+		local best, nearest = 1, math.huge
+		for i, at in places do
+			local d = Vector3.new(at.X - stand.X, 0, at.Z - stand.Z).Magnitude
+			if d < nearest then
+				best, nearest = i, d
+			end
+		end
+		return sides[best] == true
 	end
-	local height = at.Y - hit.Position.Y
-	if height < 0.3 or height > 6.5 or not standable(stand.X, hit.Position.Y, stand.Z) then
-		return nil
-	end
-	return hit.Position
 end
 
 -- Spots on the car's sides and top. Rays from outside the car find its real surface, so the mud
@@ -2566,12 +2599,16 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 	params.FilterDescendantsInstances = body
 	local cells, normals = {}, {}
 	local gap = work.cellSize
+	local round = if site.workable then wayRound(car, cf, size) else nil
 	local function cast(from: Vector3, direction: Vector3)
 		local hit = Workspace:Raycast(from, direction, params)
 		if not hit or hit.Normal.Y < -0.3 then
 			return
-		elseif site.workable and not standBy(car, cf, size, hit.Position, hit.Normal) then
-			return
+		elseif round then
+			local stand = standBy(car, cf, size, hit.Position, hit.Normal)
+			if not stand or not round(stand) then
+				return
+			end
 		end
 		for _, other in cells do
 			if (other - hit.Position).Magnitude < gap * 0.6 then
@@ -2623,12 +2660,16 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 		castAll()
 		-- (QA, 2026-12-21) a library vehicle bigger than an SUV: its spots further apart, so it's
 		-- about an SUV's work (Detailing.MAX_SPOTS_PER_CAR). Maplewood's car wash car: as before.
+		-- (Level 14) a round's: closer together, until there are enough (Detailing.ROUND_SPOTS).
 		for _ = 1, 3 do
-			local wider = if site.car then Detailing.widerGap(gap, #cells, work.coverage) else nil
-			if not wider then
+			local other = if round
+				then Detailing.closerGap(gap, #cells)
+				elseif site.car then Detailing.widerGap(gap, #cells, work.coverage)
+				else nil
+			if not other then
 				break
 			end
-			gap = wider
+			gap = other
 			table.clear(cells)
 			table.clear(normals)
 			castAll()
@@ -2643,8 +2684,10 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 	if #cells == 0 then
 		warn(`[JobService] no spots on the car at {site.address}`)
 	end
+	-- (Level 14) a round's vans and trucks: the same work on each, wherever it's parked
+	local share = if round then Detailing.ROUND_SPOTS / math.max(1, #cells) else work.coverage
 	local spots, faces = {}, {}
-	for _, index in Grid.pick(#cells, work.coverage, random) do
+	for _, index in Grid.pick(#cells, math.min(1, share), random) do
 		table.insert(spots, cells[index])
 		table.insert(faces, normals[index])
 	end
@@ -2838,11 +2881,30 @@ local function carryNext(player: Player, job: Job)
 	end
 end
 
+-- (Level 14) The cars a detail's step is done on: all of them, or those on one of its two lots
+-- (Config/Jobs `lot`).
+local function carsOf(job: Job, site: Site, step: Jobs.Step): { Model }?
+	if not step.lot or not job.carModels then
+		return job.carModels
+	end
+	local out = {}
+	for _, car in job.carModels do
+		local beside = site.nextDoor ~= nil and table.find(site.nextDoor, car) ~= nil
+		if beside == (step.lot == "NextDoor") then
+			table.insert(out, car)
+		end
+	end
+	return out
+end
+
 -- A soap bucket set down on the driveway beside the car (gone when the job ends).
 -- (Level 14) A round's: beside the vehicle whose soaping begins at step `s`, out past its first spot.
 local function setOutBucket(job: Job, site: Site, s: number?)
 	local step = Jobs[job.jobId].steps[s or 1]
 	local one = if step.vehicle and job.carModels then job.carModels[step.vehicle] else nil
+	if step.lot == "NextDoor" then
+		one = (carsOf(job, site, step) or {})[1] -- the detail's cars on the lot next door
+	end
 	local car = one or carAt(site)
 	if not car then
 		return
@@ -3513,6 +3575,10 @@ local function startWork(job: Job, site: Site)
 		end
 	end
 	for s, step in def.steps do
+		local cars = carsOf(job, site, step)
+		if step.lot == "NextDoor" and not (cars and #cars > 0) then
+			break -- (Level 14) every car on its own lot: nothing next door, so no steps for it
+		end
 		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
 		local positions: { Vector3 }, faces: { Vector3 }
 		local at = stepSite(job, s) or site -- (Level 11) a step worked at a neighbouring place
@@ -3521,7 +3587,7 @@ local function startWork(job: Job, site: Site)
 			faces = table.move(job.normals, same.first, same.last, 1, {})
 		elseif step.surface == "Car" then
 			local one = if step.vehicle and job.carModels then job.carModels[step.vehicle] else nil
-			positions, faces = layoutCarSpots(site, step, if one then { one } else job.carModels)
+			positions, faces = layoutCarSpots(site, step, if one then { one } else cars)
 		elseif step.surface == "Window" then
 			positions, faces = layoutWindowSpots(at, step)
 		elseif step.surface == "Fence" then
@@ -4017,6 +4083,8 @@ local function send(player: Player, message: string?)
 				else nil,
 			phase = job.phase,
 			step = step,
+			-- (Level 14) a detail with every car on its own lot has fewer steps than the job lists
+			steps = if #job.steps > 0 and #job.steps < #Jobs[job.jobId].steps then #job.steps else nil,
 			clearedCount = cleared,
 			needed = total,
 			minimum = minimum,
@@ -4848,9 +4916,15 @@ local function stepBegun(player: Player, job: Job)
 	if site then
 		closeArea(player, job, site)
 	end
-	-- (Level 14) a round's next vehicle: a soap bucket beside it
+	-- (Level 14) a round's next vehicle, or a detail's cars next door: a soap bucket beside it
 	local step = Jobs[job.jobId].steps[job.step]
-	if site and step and step.vehicle and step.kind == "Mud" then
+	if
+		site
+		and step
+		and job.step <= #job.steps
+		and step.kind == "Mud"
+		and (step.vehicle or step.lot == "NextDoor")
+	then
 		setOutBucket(job, site, job.step)
 	end
 end
@@ -4899,7 +4973,7 @@ local function moveOn(player: Player, job: Job)
 	job.step = Steps.current(job.steps, job.counts)
 	job.stepStartedAt = os.clock()
 	stepBegun(player, job)
-	local nextStep = def.steps[job.step]
+	local nextStep = if job.step <= #job.steps then def.steps[job.step] else nil
 	if nextStep and nextStep.tool ~= def.steps[before].tool then
 		EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))
 	end
@@ -4957,7 +5031,7 @@ local function advance(player: Player, job: Job, tidied: { number })
 		if job.step > #job.steps and not job.workDoneAt then
 			job.workDoneAt = os.clock() -- (10.1) the work is done; any wait for the minimum time follows
 		end
-		local nextStep = def.steps[job.step]
+		local nextStep = if job.step <= #job.steps then def.steps[job.step] else nil
 		if nextStep and nextStep.tool ~= previous.tool then
 			EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))
 		end

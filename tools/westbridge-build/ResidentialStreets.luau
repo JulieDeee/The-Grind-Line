@@ -648,10 +648,14 @@ RS.MARKET_CROSSING = MX
 -- A greybox Market Street sidewalk cut round the crossing's kerb ramp: the part keeps the piece west of
 -- the ramp; clones tagged ResidentialStreetsCrossingCut are the flank behind the ramp and the piece east
 -- of it. Its size before the cut is kept (ResidentialStreetsCrossingSize and ...CrossingPosition), so a
--- rerun starts again from it.
+-- rerun starts again from it. Each side resets only its own sidewalk (the clones and the kept size whose
+-- middle lies between this side's kerb and back), so cutting the south side leaves the north's cut as it
+-- is (2026-12-27: in Studio, one shared reset put the north sidewalk back whole over its ramp).
 local function cutForCrossing(market, kerb, back)
+	local z0, z1 = math.min(kerb, back), math.max(kerb, back)
+	local function onThisSide(z) return z > z0 - 0.01 and z < z1 + 0.01 end
 	for _, d in market:GetChildren() do
-		if d:GetAttribute(KEY .. "CrossingCut") then d:Destroy() end
+		if d:GetAttribute(KEY .. "CrossingCut") and d:IsA("BasePart") and onThisSide(d.Position.Z) then d:Destroy() end
 	end
 	local zc = (kerb + back) / 2
 	local R = WC.KERB_RAMP
@@ -659,9 +663,9 @@ local function cutForCrossing(market, kerb, back)
 	local part
 	for _, p in market:GetChildren() do
 		if p.Name == "Sidewalk" and p:IsA("BasePart") then
-			local s0 = p:GetAttribute(KEY .. "CrossingSize")
-			if s0 then
-				p.Size, p.Position = s0, p:GetAttribute(KEY .. "CrossingPosition")
+			local s0, c0 = p:GetAttribute(KEY .. "CrossingSize"), p:GetAttribute(KEY .. "CrossingPosition")
+			if s0 and c0 and onThisSide(c0.Z) then
+				p.Size, p.Position = s0, c0
 			end
 			if math.abs(p.Position.Z - zc) < 0.1 and p.Position.X - p.Size.X / 2 < x0 - 1 and p.Position.X + p.Size.X / 2 > x1 + 1 then
 				part = p

@@ -38,7 +38,8 @@ export type Building = {
 	stowed: { { x: number, z: number, y: number } }?, -- pallets already in the trailer, for the driver only
 	-- A trailer at the dock with its doors open, for the driver only: its inside, from the tail (z0) to the
 	-- nose (z1), its floor and ceiling over the work floor, and where the dock plate starts (`plate`).
-	-- The closed one on the map, its strip curtain and the flat plate (`hide`) are out of sight meanwhile.
+	-- The closed one on the map, its strip curtain and the flat plate (`hide`) are out of sight meanwhile, and
+	-- let the driver through: its body is one solid block to theirs, the open end too (found in Studio).
 	trailer: { x0: number, x1: number, z0: number, z1: number, floor: number, ceiling: number, plate: number }?,
 	hide: { { string } }?, -- folders under the building; the last name may be a part's
 }

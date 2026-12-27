@@ -335,7 +335,8 @@ local function openTrailer(j: Job)
 				local parts = found:GetDescendants()
 				table.insert(parts, found)
 				for _, p in parts do
-					if p:IsA("BasePart") and p.Transparency < 1 and not j.aside[p] then
+					-- (unseen pieces too: a solid one would stop the driver at the open end)
+					if p:IsA("BasePart") and (p.Transparency < 1 or p.CanCollide) and not j.aside[p] then
 						j.aside[p] = { hidden = p.LocalTransparencyModifier, collide = p.CanCollide }
 						p.LocalTransparencyModifier = 1
 						p.CanCollide = false
@@ -745,7 +746,7 @@ local function setupGui()
 	buttonRow = Instance.new("Frame")
 	buttonRow.Name = "Buttons"
 	buttonRow.AnchorPoint = Vector2.new(1, 1)
-	buttonRow.Position = UDim2.new(1, -28, 1, -184)
+	buttonRow.Position = UDim2.new(1, -28, 1, -174) -- (clear of the open job card on a phone's short screen)
 	buttonRow.Size = UDim2.fromOffset(300, 44)
 	buttonRow.BackgroundTransparency = 1
 	buttonRow.Parent = touchPanel
@@ -830,10 +831,10 @@ local function layout()
 	keysHint.Visible = not touchScreen
 	if touchScreen then
 		clearOfPhone()
-		-- under the pills and the open job card (Department 12), left of the small buttons, above the slider
+		-- under the pills and the open job card (Department 12), left of the small buttons, above the slider and Up
 		local right = buttonRow.AbsolutePosition.X - 8
 		noticeLabel.AnchorPoint = Vector2.new(1, 0)
-		noticeLabel.Position = UDim2.fromOffset(right, 124)
+		noticeLabel.Position = UDim2.fromOffset(right, 110)
 		noticeLabel.Size = UDim2.fromOffset(math.clamp(right - 48, 200, 360), 40)
 	else
 		noticeLabel.AnchorPoint = Vector2.new(0.5, 0)
