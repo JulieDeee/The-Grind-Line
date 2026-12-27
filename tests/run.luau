@@ -27518,7 +27518,8 @@ end)
 
 -- (Level 14) T&L's own ForkliftService under the real course and the real jobs: what the two halves say to each
 -- other, driven a step at a time. (How it drives, and what's solid, have their own tests.)
-local function realForklift(real: { string }, services: any)
+-- `off`: with Level 14's switches as they are for players.
+local function realForklift(real: { string }, services: any, off: boolean?)
 	local roblox = require("@lune/roblox")
 	local V3, CF = roblox.Vector3, roblox.CFrame
 	local world = require("./server-sandbox").new({
@@ -27526,8 +27527,9 @@ local function realForklift(real: { string }, services: any)
 		services = services,
 		patch = {
 			Levels = function(source: string): string
-				local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
-				return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = true\n"))
+				local to = if off then "false" else "true"
+				local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", `\nLevels.LEVEL_14 = {to}\n`)
+				return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {to}\n`))
 			end,
 		},
 		prepare = function(w: any)
@@ -27685,6 +27687,44 @@ test("Level 14 on T&L's own forklift: the course from Start to the credential", 
 	eq(card().state == "Held" and not card().running, true, "certified")
 	eq(world.data[a].TotalXP - xp, 250, "250 XP")
 	eq(driver.model() == nil and not driver.sits() and paused[a] == nil, true, "out, the forklift gone, and calls carry on")
+	eq(#world.warnings, 0, world.warnings[1] or "")
+end)
+
+test("Level 14 on T&L's own forklift: switched off, only the testers' panel has it, and it gives nothing", function()
+	local world, driver = realForklift({ "ForkliftService", "DriveTestService" }, {}, true)
+	local a = driver.player
+	local Forklift = world.service("ForkliftService")
+	eq(Forklift.isFree("Academy") or Forklift.begin(a, "Academy", {}), false, "no course or job can have one")
+	eq(world.workspace:FindFirstChild("Forklifts"), nil, "nothing of it in the world")
+	local function panel(): any
+		return (world.last("DriveTestUpdate"))
+	end
+	local before = world.data[a].TotalXP
+	world.advance(5)
+	eq(#panel().forklifts, 7, "the course, its three stages and the three jobs")
+	world.send(a, "DriveTest", "Forklift", "ForkliftOperator")
+	eq(panel().message .. panel().task, "Press Drive at the forkliftGo to the forklift and press Drive")
+	driver.getIn("Academy")
+	local course = world.config("Training").byId.ForkliftOperator
+	eq(panel().task, course.stages[1].tasks[1].say)
+	for _, stage in course.stages do
+		driver.work(stage.load, stage.tasks)
+	end
+	eq(panel().task, "Done. Drive on, or pick another test")
+	for id, job in FORKLIFT_JOBS do
+		driver.getOut()
+		world.advance(5)
+		world.send(a, "DriveTest", "Forklift", id)
+		driver.getIn(job.building)
+		local pallets = world.config("Jobs")[id].pallets
+		driver.work(pallets.load, pallets.tasks)
+		eq(panel().task, "Done. Drive on, or pick another test", id)
+	end
+	eq(world.data[a].TotalXP, before, "no XP")
+	eq(world.data[a].Taught == nil or world.data[a].Taught.ForkliftOperator == nil, true, "no stage kept, no credential")
+	world.advance(5)
+	world.send(a, "DriveTest", "EndForklift")
+	eq(driver.model() == nil and not driver.sits(), true, "put away")
 	eq(#world.warnings, 0, world.warnings[1] or "")
 end)
 

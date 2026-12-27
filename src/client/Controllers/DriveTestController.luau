@@ -30,6 +30,7 @@ local gui: ScreenGui? = nil
 local panel: Frame
 local list: ScrollingFrame
 local message: TextLabel
+local task_: TextLabel -- (Level 14) what the forklift test asks for next
 local readout: TextLabel
 local readoutMax: UISizeConstraint
 local toggle: TextButton
@@ -101,7 +102,10 @@ local function build()
 	panel.Name = "Panel"
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.Position = UDim2.new(1, -12, 0, 120)
-	panel.Size = UDim2.fromOffset(300, 420)
+	panel.Size = UDim2.new(0, 300, 1, -132) -- (all of it on a phone held sideways, so the end of the list can be reached)
+	local tall = Instance.new("UISizeConstraint")
+	tall.MaxSize = Vector2.new(300, 420)
+	tall.Parent = panel
 	panel.BackgroundColor3 = Color3.fromRGB(22, 24, 28)
 	panel.BackgroundTransparency = 0.08
 	panel.Visible = false
@@ -136,6 +140,21 @@ local function build()
 		panel.Visible = not panel.Visible
 	end)
 
+	task_ = Instance.new("TextLabel")
+	task_.Name = "Task"
+	task_.Visible = false
+	task_.AnchorPoint = Vector2.new(0.5, 0)
+	task_.Position = UDim2.new(0.5, 0, 0, 44)
+	task_.Size = UDim2.fromOffset(300, 30)
+	task_.BackgroundColor3 = Color3.fromRGB(30, 70, 110)
+	task_.BackgroundTransparency = 0.15
+	task_.TextColor3 = Color3.new(1, 1, 1)
+	task_.Font = Enum.Font.GothamMedium
+	task_.TextSize = 13
+	task_.TextWrapped = true
+	task_.Parent = screen
+	corner(task_, 8)
+
 	-- the readout: hidden until the tester sits in a vehicle, then bottom middle (TOUCH_AT, KEYS_AT)
 	readout = Instance.new("TextLabel")
 	readout.Name = "Readout"
@@ -169,6 +188,18 @@ local function fill(data: any)
 	local function add(o: GuiObject)
 		order += 1
 		o.LayoutOrder = order
+	end
+	add(label(list, "Forklift (Level 14, not open yet)", 18, true))
+	if data.forklift then
+		add(button(list, `End: {data.forklift}`, function()
+			send("EndForklift")
+		end))
+	end
+	for _, f in data.forklifts or {} do
+		add(button(list, f.name, function()
+			panel.Visible = false
+			send("Forklift", f.id)
+		end))
 	end
 	local current = data.current
 	add(label(list, if current then `Driving test vehicle: {current}` else "No test vehicle", 18, true))
@@ -214,6 +245,8 @@ function DriveTestController.Start()
 		lastData = data
 		fill(data)
 		message.Text = if type(data.message) == "string" then data.message else ""
+		task_.Visible = type(data.task) == "string"
+		task_.Text = if type(data.task) == "string" then data.task else ""
 	end)
 
 	-- the readout

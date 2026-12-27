@@ -19,7 +19,6 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Forklifts = require(ReplicatedStorage.Shared.Config.Forklifts)
-local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ForkliftDrive = require(ReplicatedStorage.Shared.Util.ForkliftDrive)
@@ -61,6 +60,7 @@ type Job = {
 	arrow: BillboardGui,
 	aside: { [BasePart]: { hidden: number, collide: boolean } },
 	faded: { [BasePart]: number },
+	roof: { BasePart }, -- the open trailer's: see-through while the forklift is at it
 	waiting: number, -- until when it stands still for the server's answer
 	reached: number?, -- the last stop told to the server
 	blocked: { [Player]: number }, -- since when someone has been in the way
@@ -312,6 +312,114 @@ local function setAside(j: Job)
 			end
 		end
 	end
+end
+
+-- The trailer at the dock, open: its lining, floor and roof, the tilted dock plate and a dock light, on this
+-- screen only. The one on the map is a closed box, and it's hidden for as long as this stands.
+local function openTrailer(j: Job)
+	local t = j.building.trailer
+	if not t then
+		return
+	end
+	local at: Instance? = Workspace
+	for _, name in j.building.map do
+		at = at and at:FindFirstChild(name)
+	end
+	for _, path in (j.building.hide or {}) :: { { string } } do
+		local from = at
+		for i = 1, #path - 1 do
+			from = from and from:FindFirstChild(path[i])
+		end
+		for _, found in (if from then from:GetChildren() else {}) :: { Instance } do
+			if found.Name == path[#path] then
+				local parts = found:GetDescendants()
+				table.insert(parts, found)
+				for _, p in parts do
+					if p:IsA("BasePart") and p.Transparency < 1 and not j.aside[p] then
+						j.aside[p] = { hidden = p.LocalTransparencyModifier, collide = p.CanCollide }
+						p.LocalTransparencyModifier = 1
+						p.CanCollide = false
+					end
+				end
+			end
+		end
+	end
+	local m = Instance.new("Model")
+	m.Name = "Trailer"
+	local base = j.building.floor
+	local function piece(name: string, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, color: Color3, material: Enum.Material): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = Vector3.new(x1 - x0, y1 - y0, z1 - z0)
+		p.CFrame = CFrame.new((x0 + x1) / 2, base + (y0 + y1) / 2, (z0 + z1) / 2)
+		p.Color = color
+		p.Material = material
+		p.Anchored = true
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Parent = m
+		return p
+	end
+	local WHITE, PLY = Color3.fromRGB(222, 224, 222), Color3.fromRGB(176, 146, 104)
+	local STEEL, OAK = Color3.fromRGB(150, 153, 156), Color3.fromRGB(122, 90, 58)
+	local M = Enum.Material
+	-- the floor: oak boards running in, a steel threshold at the tail
+	local boards = 10
+	local wide = (t.x1 - t.x0) / boards
+	for i = 0, boards - 1 do
+		local shade = OAK:Lerp(Color3.new(0, 0, 0), (i * 3 % 4) * 0.04)
+		piece("Floor", t.x0 + i * wide, t.x0 + (i + 1) * wide - 0.03, t.z0 + 0.4, t.z1, t.floor - 0.3, t.floor, shade, M.Wood)
+	end
+	piece("UnderFloor", t.x0, t.x1, t.z0, t.z1, t.floor - 0.5, t.floor - 0.06, Color3.fromRGB(52, 42, 32), M.Wood)
+	piece("Threshold", t.x0 - 0.3, t.x1 + 0.3, t.z0 - 0.1, t.z0 + 0.4, t.floor - 0.5, t.floor + 0.01, STEEL, M.DiamondPlate)
+	-- the walls: plywood below, white panels above, two steel tracks for the load straps
+	for _, side in { { t.x0 - 0.3, t.x0, 1 }, { t.x1, t.x1 + 0.3, -1 } } do
+		local a, b, into = side[1], side[2], side[3]
+		piece("Wall", a, b, t.z0, t.z1, t.floor + 4, t.ceiling, WHITE, M.SmoothPlastic)
+		piece("Lining", a, b, t.z0, t.z1, t.floor - 0.5, t.floor + 4, PLY, M.Wood)
+		local face = if into > 0 then b else a
+		for _, y in { t.floor + 0.35, t.floor + 3.9, t.floor + 6.6 } do
+			piece("Track", math.min(face, face + into * 0.05), math.max(face, face + into * 0.05), t.z0 + 0.4, t.z1, y, y + 0.35, STEEL, M.Metal)
+		end
+		for z = t.z0 + 4, t.z1 - 1, 4 do
+			piece("Post", math.min(face, face + into * 0.04), math.max(face, face + into * 0.04), z - 0.12, z + 0.12, t.floor + 4.25, t.ceiling, Color3.fromRGB(204, 206, 205), M.SmoothPlastic)
+		end
+		-- the frame round the doorway
+		piece("Frame", a - 0.1, b, t.z0 - 0.1, t.z0 + 0.25, t.floor - 0.5, t.ceiling + 0.4, STEEL, M.Metal)
+	end
+	piece("Nose", t.x0, t.x1, t.z1, t.z1 + 0.3, t.floor - 0.5, t.ceiling, WHITE, M.SmoothPlastic)
+	piece("Roof", t.x0 - 0.3, t.x1 + 0.3, t.z0, t.z1 + 0.3, t.ceiling, t.ceiling + 0.2, Color3.fromRGB(236, 238, 236), M.SmoothPlastic)
+	piece("Frame", t.x0 - 0.4, t.x1 + 0.4, t.z0 - 0.1, t.z0 + 0.25, t.ceiling, t.ceiling + 0.4, STEEL, M.Metal)
+	for z = t.z0 + 2, t.z1 - 1, 2 do
+		piece("Bow", t.x0, t.x1, z - 0.08, z + 0.08, t.ceiling - 0.12, t.ceiling, STEEL, M.Metal)
+	end
+	-- the dock plate up to it, and its lip over the gap
+	local top = t.z0 - 2 -- (level with the trailer's floor from here in)
+	local rise, run = t.floor, top - t.plate
+	local plate = piece("DockPlate", t.x0 + 0.6, t.x1 - 0.6, t.plate, top, 0, 0.1, Color3.fromRGB(128, 130, 132), M.DiamondPlate)
+	plate.Size = Vector3.new(plate.Size.X, 0.1, math.sqrt(rise * rise + run * run))
+	plate.CFrame = CFrame.lookAt(Vector3.new((t.x0 + t.x1) / 2, base + rise / 2 - 0.04, (t.plate + top) / 2), Vector3.new((t.x0 + t.x1) / 2, base + rise - 0.04, top))
+	piece("Lip", t.x0 + 0.6, t.x1 - 0.6, top - 0.02, t.z0 + 0.3, t.floor - 0.1, t.floor + 0.02, Color3.fromRGB(128, 130, 132), M.DiamondPlate)
+	for _, x in { t.x0 + 0.6, t.x1 - 0.75 } do
+		local edge = piece("PlateEdge", x, x + 0.15, t.plate, top, 0, 0.1, Color3.fromRGB(236, 190, 40), M.SmoothPlastic)
+		edge.Size = Vector3.new(0.15, 0.12, plate.Size.Z)
+		edge.CFrame = plate.CFrame.Rotation + Vector3.new(x + 0.075, plate.Position.Y + 0.01, plate.Position.Z)
+	end
+	-- the dock light shining in
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Back
+	light.Angle = 100
+	light.Range = 36
+	light.Brightness = 1.6
+	light.Color = Color3.fromRGB(255, 244, 224)
+	local head = piece("DockLight", t.x1 - 1, t.x1 - 0.6, t.z0 - 0.4, t.z0, t.ceiling - 0.5, t.ceiling - 0.1, Color3.fromRGB(250, 244, 226), M.Neon)
+	light.Parent = head
+	for _, p in m:GetChildren() do
+		if p:IsA("BasePart") and p.Position.Y > base + t.ceiling - 0.2 then
+			table.insert(j.roof, p)
+		end
+	end
+	m.Parent = j.props
 end
 
 local function clearFades(j: Job)
@@ -1029,6 +1137,10 @@ local function fade(j: Job)
 	end
 	fadeAt = now
 	local at = frame(j, j.state)
+	local over = if ForkliftDrive.floorAt(j.world, j.state.x, j.state.z) > 0 then 0.85 else 0
+	for _, p in j.roof do
+		p.LocalTransparencyModifier = over
+	end
 	local seat = (at * CFrame.new(0, 4, 2)).Position
 	local tips = (at * CFrame.new(0, 1.5 + j.state.lift, -4)).Position
 	local skip: { Instance } = { j.props }
@@ -1246,6 +1358,7 @@ local function begin(data: any)
 		arrow = arrow,
 		aside = {},
 		faded = {},
+		roof = {},
 		waiting = 0,
 		reached = 1,
 		blocked = {},
@@ -1254,6 +1367,7 @@ local function begin(data: any)
 	job = j
 	camera.yaw = nil
 	setAside(j)
+	openTrailer(j)
 	rebuild(j)
 	placePallets(j)
 	if b.cones and not hasPallets(j) then
@@ -1321,9 +1435,9 @@ local HEARS: { [string]: (data: any) -> () } = {
 }
 
 function ForkliftController.Start()
-	if not Levels.FORKLIFTS then
-		return -- (off: no controls, no per-frame work)
-	end
+	-- (nothing at all runs here until the server has put a first forklift out: no controls, no per-frame work.
+	-- What it sent meanwhile is kept by the engine and heard once this is listening)
+	local folder = Workspace:WaitForChild("Forklifts", math.huge)
 	setupInput()
 	setupGui()
 	Net.event("ForkliftUpdate").OnClientEvent:Connect(function(kind: string, data: any)
@@ -1367,7 +1481,6 @@ function ForkliftController.Start()
 		end
 	end)
 
-	local folder = Workspace:WaitForChild("Forklifts", 30)
 	local laidOut = 0
 	RunService.RenderStepped:Connect(function(dt)
 		if folder then
