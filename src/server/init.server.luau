@@ -28,6 +28,7 @@ local SERVICE_ORDER = {
 	"EventService",
 	"VehicleService",
 	"DrivingService", -- (Vehicle Gameplay M1: driven vehicles; after VehicleService and MovementService)
+	"ForkliftService", -- (Level 14: the working forklifts; idle until a course or a job asks for one)
 	"DriveTestService", -- (Vehicle Gameplay M0: the testers' panel; Grind Line Test and Studio only)
 	"TesterSaveService", -- (Level 11: the testers' Level 10/11 test saves; Grind Line Test and Studio only)
 	"MessageService", -- (Milestone 7.4: after JobService and EventService)

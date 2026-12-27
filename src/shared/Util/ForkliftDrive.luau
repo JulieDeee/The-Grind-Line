@@ -59,7 +59,10 @@ export type Load = { width: number, depth: number, height: number }
 -- Something solid: a box standing square, turned by `turn` radians, from y0 to y1 over the floor.
 export type Solid = { x: number, z: number, hx: number, hz: number, turn: number?, y0: number, y1: number }
 export type Area = { { x0: number, x1: number, z0: number, z1: number } }
-export type World = { area: Area, solids: { Solid } }
+-- Where the floor isn't level: from `y0` at z0 to `y1` at z1 (a dock plate up to a trailer, the
+-- trailer's own floor). Everywhere else it's 0.
+export type Rise = { x0: number, x1: number, z0: number, z1: number, y0: number, y1: number }
+export type World = { area: Area, solids: { Solid }, rises: { Rise }? }
 
 -- The forklift's outline, ahead of the drive axle's middle (+) and behind it (-), to half its width
 -- (CPKit.forklift, measured; the better-looking one is made to the same size).
@@ -183,11 +186,27 @@ local function outside(area: Area, x: number, z: number): number
 	return best
 end
 
+-- The floor's height at a point (the drive axle's middle: that's what the forklift stands on).
+function ForkliftDrive.floorAt(world: World, x: number, z: number): number
+	if world.rises then
+		for _, r in world.rises do
+			if x >= r.x0 and x <= r.x1 and z >= r.z0 and z <= r.z1 then
+				return r.y0 + (r.y1 - r.y0) * (z - r.z0) / (r.z1 - r.z0)
+			end
+		end
+	end
+	return 0
+end
+
 -- How deep it is into anything solid, and how far outside the work area, at a pose. Both 0: clear.
+-- `lift` is the forks' height over the floor it's standing on.
 function ForkliftDrive.trouble(world: World, p: Pose, lift: number, load: Load?): (number, number)
 	local solid, edge = 0, 0
+	local floor = ForkliftDrive.floorAt(world, p.x, p.z)
 	local ux, uz = math.cos(p.heading), math.sin(p.heading)
 	for _, piece in ForkliftDrive.pieces(lift, load) do
+		piece.y0 += floor
+		piece.y1 += floor
 		for _, s in world.solids do
 			solid = math.max(solid, into(p, piece, s))
 		end
@@ -208,6 +227,30 @@ end
 function ForkliftDrive.clear(world: World, p: Pose, lift: number, load: Load?): boolean
 	local solid, edge = ForkliftDrive.trouble(world, p, lift, load)
 	return solid == 0 and edge == 0
+end
+
+-- Clear with `room` studs to spare from everything solid: a spot anyone can drive out of (Reset).
+function ForkliftDrive.roomy(world: World, p: Pose, lift: number, load: Load?, room: number): boolean
+	local near: { Solid } = {}
+	for _, s in world.solids do
+		local far = s.hx + s.hz + room + 8
+		if math.abs(s.x - p.x) < far and math.abs(s.z - p.z) < far then
+			table.insert(near, { x = s.x, z = s.z, hx = s.hx + room, hz = s.hz + room, turn = s.turn, y0 = s.y0, y1 = s.y1 })
+		end
+	end
+	return ForkliftDrive.clear({ area = world.area, solids = near, rises = world.rises }, p, lift, load)
+end
+
+-- Is all of it (forks too) inside a marked box? Half a stud over the line still counts.
+function ForkliftDrive.within(p: Pose, box: { x: number, z: number, hx: number, hz: number }): boolean
+	local ux, uz = math.cos(p.heading), math.sin(p.heading)
+	for _, c in { { -SIZE.rear, SIZE.half }, { -SIZE.rear, -SIZE.half }, { SIZE.mast, SIZE.half }, { SIZE.mast, -SIZE.half }, { SIZE.fork, SIZE.forkHalf }, { SIZE.fork, -SIZE.forkHalf } } do
+		local x, z = p.x + ux * c[1] - uz * c[2], p.z + uz * c[1] + ux * c[2]
+		if math.abs(x - box.x) > box.hx + 0.5 or math.abs(z - box.z) > box.hz + 0.5 then
+			return false
+		end
+	end
+	return true
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -352,6 +395,29 @@ function ForkliftDrive.aim(p: Pose, x: number, z: number, heading: number, depth
 		why = "Back up a little"
 	end
 	return { along = along, side = side, turn = turn, ready = why == nil, why = why }
+end
+
+-- The steering that brings the forks onto a pallet's (or a place's) middle line as it drives in: the
+-- last bit of error, taken out for a driver who has lined up roughly and lets go of the steering. An
+-- Input's `steer`; nil when it isn't close to being in line, and then nobody steers but the driver.
+ForkliftDrive.GUIDE_SIDE = 1.2 -- the axle's middle from that line
+ForkliftDrive.GUIDE_ALONG = 6
+ForkliftDrive.GUIDE_TURN = math.rad(20)
+function ForkliftDrive.guide(h: Handling, aim: Aim): number?
+	if aim.along > ForkliftDrive.GUIDE_ALONG or aim.along < -ForkliftDrive.ALONG or math.abs(aim.turn) > ForkliftDrive.GUIDE_TURN then
+		return nil
+	end
+	local slope = math.tan(aim.turn)
+	local off = aim.side - (SIZE.mast + ForkliftDrive.GAP + 2 + aim.along) * slope -- the line, to the axle's right
+	if math.abs(off) > ForkliftDrive.GUIDE_SIDE then
+		return nil
+	end
+	-- toward the line at up to 14 degrees, easing square to it as it gets there
+	local want = aim.turn + math.clamp(off * 0.6, -0.25, 0.25)
+	local curve = math.clamp(want * 1.6, -0.35, 0.35)
+	local steer = math.atan(curve * h.wheelbase) / ForkliftDrive.maxAngle(h)
+	-- (as the driver would have to hold it: past the dead zone, and round the steering's curve)
+	return math.sign(steer) * (DEADZONE + (1 - DEADZONE) * math.abs(steer) ^ (1 / h.steerCurve))
 end
 
 -- How neatly it was lined up, 1 exact to 0 at the edge of what counts. For the rating, never to fail.

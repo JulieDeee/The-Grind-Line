@@ -39,12 +39,19 @@ export type Work = {
 	load: Load, -- every pallet's size
 	carrying: string?, -- the pallet on the forks
 	last: string?, -- the one last set down
+	-- Where each pallet may be set down now (pallet -> place). Nil: anywhere that's empty.
+	accepts: { [string]: string }?,
 }
 
 export type Event = { kind: "PickedUp" | "SetDown" | "PutBack", pallet: string, place: string, neat: number? }
 
+-- What the server keeps an eye on while someone drives: the marked box it's at rest in, and for how long.
+export type Box = { x: number, z: number, hx: number, hz: number }
+export type Watch = { box: string?, still: number }
+ForkliftWork.REST = 0.4 -- seconds at rest before a stop counts
+
 -- Starts the work: each pallet at its place. Refuses a place it doesn't know, or one used twice.
-function ForkliftWork.new(places: { Place }, pallets: { { id: string, at: string } }, load: Load): (Work?, string?)
+function ForkliftWork.new(places: { [any]: Place }, pallets: { { id: string, at: string } }, load: Load): (Work?, string?)
 	local work: Work = { places = {}, pallets = {}, load = load }
 	for _, p in places do
 		if work.places[p.id] then
@@ -135,6 +142,8 @@ function ForkliftWork.setDown(work: Work, pose: Pose, lift: number): (Event?, st
 		return nil, "There's no place for it here"
 	elseif why then
 		return nil, why
+	elseif work.accepts and work.accepts[id] ~= place.id then
+		return nil, "This one goes somewhere else"
 	end
 	work.pallets[id].at = place.id
 	work.carrying = nil
@@ -162,6 +171,55 @@ function ForkliftWork.putBack(work: Work): Event?
 		end
 	end
 	return nil
+end
+
+-- Everything back where it started (the forks empty). Returns the pallets that moved.
+function ForkliftWork.reset(work: Work): { Event }
+	local events: { Event } = {}
+	for id, pallet in work.pallets do
+		if pallet.at ~= pallet.start then
+			table.insert(events, { kind = "PutBack", pallet = id, place = pallet.start })
+		end
+		pallet.at = pallet.start
+		pallet.from = pallet.start
+	end
+	work.carrying = nil
+	work.last = nil
+	return events
+end
+
+-- One pallet back to where it started, if nothing stands there now.
+function ForkliftWork.sendBack(work: Work, id: string): Event?
+	local pallet = work.pallets[id]
+	if not pallet or pallet.at == pallet.start or ForkliftWork.palletAt(work, pallet.start) ~= nil then
+		return nil
+	end
+	pallet.at = pallet.start
+	if work.carrying == id then
+		work.carrying = nil
+	end
+	return { kind = "PutBack", pallet = id, place = pallet.start }
+end
+
+-- Which marked box it has come to rest in, and which it has left, since the last look `dt` ago: the
+-- first is told once, however long it stands there.
+function ForkliftWork.watch(watch: Watch, pose: Pose, still: boolean, boxes: { [string]: Box }, dt: number): (string?, string?)
+	local left: string? = nil
+	if watch.box and not ForkliftDrive.within(pose, boxes[watch.box]) then
+		left = watch.box
+		watch.box = nil
+	end
+	watch.still = if still then watch.still + dt else 0
+	if watch.box or watch.still < ForkliftWork.REST then
+		return nil, left
+	end
+	for id, box in boxes do
+		if ForkliftDrive.within(pose, box) then
+			watch.box = id
+			return id, left
+		end
+	end
+	return nil, left
 end
 
 -- The standing pallets as solid things, for driving round them (Util/ForkliftDrive). A pallet's

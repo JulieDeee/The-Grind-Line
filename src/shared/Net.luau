@@ -143,6 +143,16 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- after getting out; ("Request", { userId, name }) someone asks the owner for a ride;
 	-- ("Notice", text).
 	DriveUpdate = "RemoteEvent",
+	-- (Level 14) Client -> server: driving a forklift (ForkliftService). (action, ...): "Lift" (the stop
+	-- the forks are sent to), "Forks" (the stop they've reached), "PickUp" and "SetDown" ({ x, z,
+	-- heading, lift }: the server checks it against where the forklift is), "PutBack", "Reset",
+	-- "GetOut", "Horn" (on: boolean), "Bumped".
+	ForkliftAction = "RemoteEvent",
+	-- Server -> client: ("Begin", { building, model, pallets }) a forklift and its pallets are ready;
+	-- ("In") and ("Out") of the seat; ("Work", { pallets, carrying, stop, said }) after every change;
+	-- ("Aim", { pallet, to }?) what to show next; ("Accepts", { [pallet] = place }); ("Move", { x, z,
+	-- heading }) put it there; ("Notice", text); ("End").
+	ForkliftUpdate = "RemoteEvent",
 	-- Client -> server: the private driving test panel (DriveTestService), testers only and only in
 	-- Grind Line Test or Studio; refused for anyone else. (action, arg): "Hello", "Spawn" (id),
 	-- "Reset", "Remove", "Site" (siteId), "Obstacle" (id), "ClearObstacles".

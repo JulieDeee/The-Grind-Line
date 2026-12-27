@@ -23,6 +23,11 @@ pallet alignment, phone-friendly lift controls and clear markers.
 - **The forklift should look better up close** than the one parked in the warehouses. Pictures first.
 - **Outdoors comes with Level 15,** first in Sawyer Lumber's yard, which was laid out for a forklift (section 9).
 
+**Written, 2026-12-26 (branch `transport/forklift`, off; nothing tried in Studio yet):** the driving and lifting rules
+(`Util/ForkliftDrive`, `Util/ForkliftWork`), the three buildings' places (`Config/Forklifts`), the server's side
+(`ForkliftService`) and the driver's (`ForkliftController`, `ForkliftLoads`). Reset goes to the last spot with room all round;
+pressed again there, it goes to the bay. `lune run tools/westbridge-plan/forklift-check` drives all the work on the plans.
+
 ## 1. How it drives and lifts
 
 **On a phone:**

@@ -25958,6 +25958,147 @@ test("forklift: a whole pallet, driven from the dock up onto a shelf", function(
 	eq(forkLift(s, 5, world()), true, "and down")
 end)
 
+-- (the course's and the jobs' own names: Config/Training and Config/Jobs `pallets`)
+local FORK_WORK: { [string]: { places: { string }, boxes: { string } } } = {
+	Academy = {
+		places = { "Dock 1 west", "Dock 1 east", "Dock 2 west", "Dock 2 east", "Rack A shelf 1", "Rack B shelf 1", "Trailer left", "Trailer right" },
+		boxes = { "Box A", "Box B", "Bay" },
+	},
+	Produce = {
+		places = {
+			"Dock 1 north", "Dock 1 south", "Dock 2 north", "Dock 2 south", "Dock 3 north", "Dock 3 south",
+			"Rack A floor", "Rack A shelf 1", "Rack B floor", "Rack B shelf 1", "Rack C floor", "Rack C shelf 1", "Rack D floor", "Rack D shelf 1",
+		},
+		boxes = {},
+	},
+	Junction = {
+		places = { "Receiving", "Rack A shelf 1", "Rack B shelf 1 west", "Rack B shelf 1 east", "Outbound dock 3", "Outbound dock 4" },
+		boxes = {},
+	},
+}
+
+test("forklift: every building has the places and boxes the work names, and room at each", function()
+	for name, want in FORK_WORK do
+		local b = (Forklifts.BUILDINGS :: any)[name]
+		eq(b ~= nil, true, name)
+		eq(b.most, Forklifts.AT_ONCE, name)
+		local n = 0
+		for id, p in b.places do
+			n += 1
+			eq(p.id, id, `{name}: {id}`)
+		end
+		eq(n, #want.places, `{name}: no place that nothing uses`)
+		local world: ForkliftDrive.World = { area = b.area, solids = b.solids, rises = b.rises }
+		eq(ForkliftDrive.clear(world, b.bay, 0, nil), true, `{name}: the bay`)
+		eq(ForkliftDrive.clear(world, b.bay, ForkliftDrive.CARRY, Forklifts.LOAD), true, `{name}: the bay with a pallet (Reset)`)
+		for _, id in want.places do
+			local p = b.places[id]
+			eq(p ~= nil, true, `{name}: {id}`)
+			-- driven up to it square, from one end at least, the forks at its height
+			local fits = false
+			for _, h in if p.open then { p.open } else { p.heading, p.heading + math.pi } do
+				local a = ForkliftDrive.SIZE.mast + ForkliftDrive.GAP + Forklifts.LOAD.depth / 2
+				local pose = { x = p.x - math.cos(h) * a, z = p.z - math.sin(h) * a, heading = h }
+				local floor = ForkliftDrive.floorAt(world, pose.x, pose.z)
+				fits = fits or ForkliftDrive.clear(world, pose, p.y - floor + (if p.y > 1 then ForkliftDrive.CLEAR else 0), Forklifts.LOAD)
+			end
+			eq(fits, true, `{name}: {id} fits a pallet and the forklift at it`)
+		end
+		for _, id in want.boxes do
+			eq(b.boxes[id] ~= nil, true, `{name}: {id}`)
+		end
+	end
+	eq(ForkliftDrive.within((Forklifts.BUILDINGS :: any).Academy.bay, (Forklifts.BUILDINGS :: any).Academy.boxes.Bay), true, "parked in its bay counts as in the bay")
+end)
+
+test("forklift: a clear spot has room all round it", function()
+	local world: ForkliftDrive.World = { area = OPEN.area, solids = { { x = 0, z = 4, hx = 10, hz = 1.5, y0 = 0, y1 = 10 } } }
+	eq(ForkliftDrive.clear(world, { x = 0, z = 0, heading = 0 }, 0, nil), true, "half a stud beside a rack fits")
+	eq(ForkliftDrive.roomy(world, { x = 0, z = 0, heading = 0 }, 0, nil, 0.75), false, "but it isn't a clear spot")
+	eq(ForkliftDrive.roomy(world, { x = 0, z = -0.5, heading = 0 }, 0, nil, 0.75), true)
+	for name, b in Forklifts.BUILDINGS :: any do
+		eq(ForkliftDrive.clear({ area = b.area, solids = b.solids, rises = b.rises }, b.bay, 6.3, Forklifts.LOAD), true, `{name}: its bay, however high the load`)
+	end
+end)
+
+test("forklift: a sloping dock plate and a trailer's floor", function()
+	local world: ForkliftDrive.World = {
+		area = OPEN.area,
+		solids = {},
+		rises = { { x0 = -5, x1 = 5, z0 = 0, z1 = 10, y0 = 0, y1 = 1 }, { x0 = -5, x1 = 5, z0 = 10, z1 = 40, y0 = 1, y1 = 1 } },
+	}
+	eq(ForkliftDrive.floorAt(world, 0, -1), 0)
+	closeTo(ForkliftDrive.floorAt(world, 0, 5), 0.5, 1e-9)
+	eq(ForkliftDrive.floorAt(world, 0, 20), 1)
+	-- a ceiling it clears on the level is met from the trailer's floor
+	world.solids = { { x = 0, z = 25, hx = 5, hz = 10, y0 = 8.5, y1 = 9 } }
+	eq(ForkliftDrive.clear(world, { x = 0, z = 25, heading = math.pi / 2 }, 0, nil), false)
+	world.rises = nil
+	eq(ForkliftDrive.clear(world, { x = 0, z = 25, heading = math.pi / 2 }, 0, nil), true)
+end)
+
+test("forklift: with the steering let go, it brings itself onto the pallet's line", function()
+	for _, off in { { 0.7, 0 }, { -0.7, 0 }, { 0.5, 6 }, { -0.4, 4 }, { 0, 10 } } do
+		local s = ForkliftDrive.new({ x = -8.5, z = off[1], heading = math.rad(off[2]) })
+		local aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+		local n = 0
+		while aim.along > 0.05 and n < 1200 do
+			n += 1
+			ForkliftDrive.step(FORK, s, { drive = 1, steer = ForkliftDrive.guide(FORK, aim) or 0, slow = true }, OPEN, nil, 1 / 60)
+			aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+		end
+		eq(aim.ready, true, `from {off[1]} and {off[2]} degrees: {aim.side}, {math.deg(aim.turn)} degrees`)
+		eq(ForkliftDrive.neatness(aim) > 0.4, true, `from {off[1]} and {off[2]} degrees: neat {ForkliftDrive.neatness(aim)}`)
+	end
+	eq(ForkliftDrive.guide(FORK, ForkliftDrive.aim({ x = -8, z = 2, heading = 0 }, 0, 0, 0, 4)), nil, "too far to a side: the driver's own")
+	eq(ForkliftDrive.guide(FORK, ForkliftDrive.aim({ x = -20, z = 0, heading = 0 }, 0, 0, 0, 4)), nil, "too far off")
+end)
+
+test("forklift: a pallet goes only where its task says, and back when told", function()
+	local w = forkWork("Dock 1")
+	local dock = w.places["Dock 1"]
+	local a = ForkliftDrive.SIZE.mast + ForkliftDrive.GAP + Forklifts.LOAD.depth / 2
+	local pose = { x = dock.x - math.cos(dock.heading) * a, z = dock.z - math.sin(dock.heading) * a, heading = dock.heading }
+	assert(ForkliftWork.pickUp(w, pose, 0))
+	w.accepts = { P1 = "Rack 1 shelf" }
+	local e, why = ForkliftWork.setDown(w, pose, 0.6)
+	eq(e, nil)
+	eq(why, "This one goes somewhere else")
+	eq(w.carrying, "P1", "still on the forks")
+	w.accepts = { P1 = "Dock 1" }
+	assert(ForkliftWork.setDown(w, pose, 0.6))
+	eq(ForkliftWork.sendBack(w, "P1"), nil, "already where it started")
+	assert(ForkliftWork.pickUp(w, pose, 0))
+	local back = ForkliftWork.reset(w)
+	eq(#back, 1)
+	eq(back[1].pallet .. back[1].place, "P1Dock 1")
+	eq(w.carrying, nil)
+	eq(w.pallets.P1.at, "Dock 1")
+	assert(ForkliftWork.pickUp(w, pose, 0))
+	eq((ForkliftWork.sendBack(w, "P1") :: any).place, "Dock 1", "off the forks too")
+	eq(w.carrying, nil)
+	eq(#ForkliftWork.reset(w), 0, "nothing had moved")
+end)
+
+test("forklift: a stop in a marked box is told once, and leaving it once", function()
+	local boxes = { A = { x = 0, z = 0, hx = 7, hz = 3 } }
+	local watch: ForkliftWork.Watch = { box = nil, still = 0 }
+	local inside, away = { x = 0, z = 0, heading = 0 }, { x = 30, z = 0, heading = 0 }
+	local function look(pose: ForkliftDrive.Pose, still: boolean): string
+		local box, left = ForkliftWork.watch(watch, pose, still, boxes, 0.2)
+		return `{box or "-"}{left or "-"}`
+	end
+	eq(look(inside, false), "--", "driving through isn't a stop")
+	eq(look(inside, true), "--", "not yet")
+	eq(look(inside, true) .. look(inside, true), "A---", "at rest: once")
+	eq(look(inside, false), "--")
+	eq(look(away, false), "-A", "left")
+	eq(look(away, true) .. look(away, true) .. look(away, true), "------")
+	eq(look(inside, true), "A-", "and again")
+	eq(ForkliftDrive.within({ x = 4, z = 0, heading = 0 }, boxes.A), false, "the forks stick out")
+	eq(ForkliftDrive.within({ x = 0, z = 0, heading = math.pi / 2 }, boxes.A), false, "across it")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
