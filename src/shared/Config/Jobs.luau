@@ -155,7 +155,7 @@ export type Step = {
 		| "Boards"
 		| "Pallets"
 	)?,
-	route: ("Collect" | "Out" | "Extras" | "Back" | "Delivery")?,
+	route: ("Collect" | "Out" | "Extras" | "Places" | "Back" | "Delivery")?,
 	-- (Level 12) A job's own stops for a "Route" step, in order (world studs; y: a floor's height,
 	-- else the ground's): event serving's trays, taken from the kitchen to the event. The step is
 	-- ridden (JobService.isRidden) and each stop handed over on foot.
@@ -172,6 +172,9 @@ export type Step = {
 	-- (Level 12) small grey marks (a box on a shelf, a plate on a table), not chalk crosses
 	smallMarks: boolean?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
+	-- (dog walks from Level 10) the spots are places to stand still at, in any order: the server counts them
+	-- (Util/DogOuting), and the guide leads to the nearest left
+	stand: boolean?,
 	-- (Level 12) A "Route" step of orders carried one at a time: its stops take turns, the counter
 	-- then a car, and the job card counts boxes, not stops (Util/JobCard.order).
 	-- The box shows in the player's hands only from the counter to the car, on foot, and the cars come
@@ -249,7 +252,7 @@ export type JobDef = {
 	-- How the tip is worked out: the share of the spots cleared (default), the extra stops done on
 	-- a dog walk (Config/DogWalks.quality), or how quickly a delivery got there
 	-- (Config/Groceries.quality), or how squarely the pallets went down (Util/ForkliftTasks.quality).
-	tipFrom: ("Extras" | "Time" | "Neatness")?,
+	tipFrom: ("Extras" | "Places" | "Time" | "Neatness")?,
 	-- Shown on the pin on the way to the site, instead of the customer (a grocery order is picked
 	-- up at the market first).
 	pickupName: string?,
@@ -4119,5 +4122,127 @@ for id, bigger in
 do
 	Jobs[id].outgrownBy = bigger
 end
+
+-- L. (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26: "level 10 is good and approved. we could have the
+-- same level 11- 2 dogs, level 13- 3 dogs", and the dogs and owners on 2026-12-27) Dog walks from Level 10
+-- on: collect the dogs, stand still at their favorite places in any order (Util/DogOuting), take each home.
+-- Whose dogs and where: Config/DogWalks.WALKS. `pending` until Levels.DOG_WALKS. Every time here is the plan's
+-- estimate, and the pay and XP are the framework's for it, but for the Four-Dog Walk's XP: held at 215, the
+-- most a Maplewood job may give for its time beside Westbridge's. Each is timed in Studio before it opens.
+local DOG_WALKS_WAIT: boolean? = if Levels.DOG_WALKS then nil else true
+local function dogWalk(
+	id: string,
+	t: {
+		displayName: string,
+		work: string,
+		done: string,
+		order: number,
+		unlockLevel: number,
+		dogs: number,
+		pay: number,
+		xp: number,
+		animalCare: number,
+		seconds: number,
+		minSeconds: number,
+	}
+): JobDef
+	local skills = { AnimalCare = t.animalCare, CustomerService = 10 }
+	local function part(label: string, route: any, reach: number): Step
+		return {
+			label = label,
+			kind = "Stop",
+			tool = "Leash",
+			surface = "Route",
+			route = route,
+			inOrder = true,
+			cellSize = 0,
+			coverage = 0,
+			reach = reach,
+			ahead = 0,
+			maxPerSecond = 1,
+		}
+	end
+	local places = part("Favorite places", "Places", 7)
+	places.inOrder = nil
+	places.stand = true
+	places.threshold = 0.5
+	places.moveOnLabel = "Take them home  ›"
+	places.hint = "All but one place: 10% tip  ·  every place: 20%"
+	return {
+		id = id,
+		displayName = t.displayName,
+		work = t.work,
+		done = t.done,
+		order = t.order,
+		unlockLevel = t.unlockLevel,
+		pending = DOG_WALKS_WAIT,
+		pay = t.pay,
+		xp = t.xp,
+		skills = skills,
+		estimatedSeconds = t.seconds,
+		minSeconds = t.minSeconds,
+		completionThreshold = 1,
+		tipFrom = "Places",
+		lasting = false,
+		pack = {
+			{
+				level = t.unlockLevel,
+				dogs = t.dogs,
+				pay = t.pay,
+				xp = t.xp,
+				estimatedSeconds = t.seconds,
+				skills = skills,
+			},
+		},
+		steps = {
+			part(if t.dogs == 2 then "Collect the other dog" else "Collect the other dogs", "Collect", 7),
+			places,
+			part("Take the dogs home", "Back", 6),
+		},
+	}
+end
+
+Jobs.FourDogWalk = dogWalk("FourDogWalk", {
+	displayName = "Four-Dog Walk",
+	work = "a walk with four dogs",
+	done = "the four dogs' walk",
+	order = 172,
+	unlockLevel = 10,
+	dogs = 4,
+	pay = 375,
+	xp = 215,
+	animalCare = 150,
+	seconds = 180,
+	minSeconds = 80,
+})
+Jobs.LakeDogWalk = dogWalk("LakeDogWalk", {
+	displayName = "Lake Dog Walk",
+	work = "a dog walk round the lake",
+	done = "the walk round the lake",
+	order = 173,
+	unlockLevel = 11,
+	dogs = 2,
+	pay = 345,
+	xp = 245,
+	animalCare = 140,
+	seconds = 165,
+	minSeconds = 70,
+})
+Jobs.NeighborhoodDogWalk = dogWalk("NeighborhoodDogWalk", {
+	displayName = "Neighborhood Dog Walk",
+	work = "a dog walk around the neighborhood",
+	done = "the neighborhood walk",
+	order = 174,
+	unlockLevel = 13,
+	dogs = 3,
+	pay = 345,
+	xp = 245,
+	animalCare = 140,
+	seconds = 165,
+	minSeconds = 70,
+})
+-- From Level 10 the Four-Dog Walk takes the place of today's two; younger players keep theirs.
+Jobs.DogWalking.outgrownBy = "FourDogWalk"
+Jobs.GroupDogWalk.outgrownBy = "FourDogWalk"
 
 return Jobs

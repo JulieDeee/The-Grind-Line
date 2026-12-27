@@ -1,8 +1,8 @@
 # Dog walking comes back: the plan (Gameplay, 2026-12-26)
 
-**Status: the walks at Levels 10, 11 and 13 are built and timed (2026-12-27), and switched off** (`Levels.DOG_WALKS`, on the branch
-`gameplay/dog-walks`). They still need two spots on the Level 10 walk checked, the Market Street crosswalk in Studio, and QA. Nothing of the later
-levels is built. Section 8 lists what Julie has answered and what's still open.
+**Status: the walks at Levels 10, 11 and 13 are built, timed along the trail in Studio, passed by QA (DOG_WALKS_QA.md) and switched on**
+(`Levels.DOG_WALKS`, 2026-12-27), for Executive Development's next save. Nothing of the later levels is built. Section 8 lists what Julie has
+answered and what's still open.
 
 **Julie, verbatim**
 - "you know we do need to add dog walking back in to the job mix"
@@ -34,8 +34,14 @@ levels is built. Section 8 lists what Julie has answered and what's still open.
 | **17** | Office Dog Walk | 2, from work | The offices, Motor Row, Gateway Drive, the Commons, Commerce Way | 270 s | $565 | 380 |
 | **19** | Creek Trail Walk | 3, two at a time | Town Hall, the club plaza, Mrs. Chen's laundry, Maple Creek Trail | 240 s | $500 | 340 |
 
-- **Three are timed in Studio (2026-12-27).** The Four-Dog Walk took 183, 185 and 180 seconds, by who calls; the Lake Dog Walk 162 and 157; the
-  Neighborhood Dog Walk 160 and 157. Every one paid what the table says, with the full tip. Only Mr. Davis's call for the Level 10 walk wasn't timed.
+- **Three are timed in Studio, along the trail on the ground (2026-12-27).** By who calls, the Four-Dog Walk took 198, 194, 196 and 203
+  seconds (Mr. Alvarez, Mrs. Morgan, Mr. Davis, Ms. Rivera), the Lake Dog Walk 183 and 180, and the Neighborhood Dog Walk 166 and 163. Every one
+  finished with full pay and the full tip.
+- **The pay stays as approved** (Executive Development, 2026-12-27), though two walks take about 15 seconds longer than they're priced for: the
+  first timing cut across lawns. By the framework, the trail's times would give the Four-Dog Walk $405 and 230 XP (195 seconds) and the Lake Dog
+  Walk $375 and 265 XP (180 seconds). The Neighborhood Dog Walk's price fits its time.
+- **Two things changed after walking them.** When Mr. Alvarez calls, Birch Court's dog is collected last, not second: that saved half a minute. And
+  with dogs, the trail never goes through a door. From the club plaza it led in at Town Hall's front and out at the back.
 - **The other times are estimates,** worked out from the map at the dogs' pace. Each walk is timed in Studio before it gets its price.
 - **Pay is the approved $125 a minute,** and XP follows the approved formula.
 - **The Maplewood walk's XP is held back on purpose.** The formula alone gives 265. But Westbridge jobs must earn at least 10% more XP a
@@ -120,8 +126,8 @@ that works"). Penny and Bear come with Level 17.
    walk. Stop there about three seconds while the dog sniffs, drinks or looks around. A good order saves up to half a minute.
 3. **Once or twice, a dog pulls.** Let go of the stick and stand still until it settles, about two seconds. Keep walking and the
    next favorite place doesn't count until it has.
-4. **Take each dog home,** in the order the phone gives. It's usually the caller's last. Two are different: when Mr. Alvarez calls, Ms. Rivera's
-   Sunny goes home last, and the neighborhood walk always ends with Duke, at Linden Court.
+4. **Take each dog home,** in the order the phone gives. In Maplewood that's the apartments beside the park, then Rocco, then Sunny, whoever
+   calls. At the lake the caller's dog is last. The neighborhood walk ends with Duke, at Linden Court.
 
 - **Pay and tip:** all dogs home and half the places visited is the full pay. All but one place gives the 10% tip, every place 20%.
 - **Nobody fails.** There's no clock and nothing to clean up on screen.
@@ -215,12 +221,12 @@ At each home:
 | **QA** | the walks with a real save and on a phone; two players walking dogs at once |
 
 **When**
-- **Built and timed:** Levels 10, 11 and 13. **Before they open:**
-  - the test player got stuck for a while beside 12 Oak Ln on two of the three Level 10 walks, and at the park's northwest corner on two. Both spots
-    are looked at in Gameplay's next Studio turn, and the walk timed again if they change;
-  - pictures of the dogs sniffing, pulling and walking close together on the crescent;
-  - Level 13's walk over the new crosswalk;
-  - QA, with a real save, on a phone, and two players walking dogs at once.
+- **Built and timed:** Levels 10, 11 and 13. **Checked in Studio (2026-12-27):**
+  - nobody got stuck on the way round, and the park's west lawn is clear: 16 runs over it, none caught;
+  - the neighborhood walk's trail crosses Market Street on a slant beside the new crosswalk, not on it: that's shorter, and the trail sees the
+    painted stripes as plain road. Walking over the crosswalk works. There's no traffic there, so nothing has to change before the walk opens;
+  - pictures of the dogs sniffing on the green, by the lake and on the crescent.
+- **Before they open:** QA, with a real save, on a phone, and two players walking dogs at once.
 - **With Level 15's build:** the Big Neighborhood Walk.
 - **Later, each with its own level:** the visits, the office dogs and the creek trail.
 

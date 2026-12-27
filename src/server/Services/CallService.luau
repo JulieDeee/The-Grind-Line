@@ -132,7 +132,7 @@ local function packFor(player: Player, npcId: string, jobId: string): { string }
 		return nil
 	end
 	local size = DogWalks.packFor(job, ProgressionService.getLevel(player)) or job.pack[1]
-	return JobService.packFor(player, npcId, size.dogs)
+	return JobService.packFor(player, npcId, size.dogs, jobId)
 end
 
 -- (Milestone 7A) A delivery route: how many packages this player may be offered now, by their
@@ -176,7 +176,7 @@ local function ring(
 )
 	local pack = packFor(player, npcId, jobId)
 	-- (2026-12-20) a detail: its cars, by the player's level (Config/Detailing), held with the site
-	local hold = JobService.packHomes(pack)
+	local hold = JobService.packHomes(pack, jobId)
 	local cars = JobService.chooseCars(
 		player,
 		siteId,

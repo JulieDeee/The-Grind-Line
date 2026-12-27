@@ -10,7 +10,7 @@
 --
 -- Every change goes through the server (IconPackAction); IconPackService checks ownership, prices
 -- and cash, and sends the result back (IconPackUpdate). Phone/PackView decides what each pack shows.
--- Hosted by ShopApps (Phone Studio's Icon packs tab): it calls render(body, order), back() and reset().
+-- Hosted by ShopApps (Phone Studio's Icon packs tab): it calls render(body, order, bar), back() and reset().
 
 --
 -- Loading (Julie, 2026-12-21: "it took awhile for the icon packs to load"): every pack picture is
@@ -314,7 +314,10 @@ local function act(action: string, p: IconPacks.Pack)
 	end)
 end
 
-local function page(body: Instance, order: number, p: IconPacks.Pack): number
+-- `bar` (a short phone; Phone/ActionBar): where the button goes, at the foot of the screen.
+type Bar = { place: Instance }
+
+local function page(body: Instance, order: number, p: IconPacks.Pack, bar: Bar?): number
 	-- ("‹ Icon packs" in the header goes back)
 	local info = ctx.card(body, order, p.name, nil)
 	text({
@@ -386,14 +389,14 @@ local function page(body: Instance, order: number, p: IconPacks.Pack): number
 	local b = make("TextButton", {
 		Name = "Action",
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, TOUCH),
+		Size = if bar then UDim2.fromScale(1, 1) else UDim2.new(1, 0, 0, TOUCH),
 		BackgroundColor3 = bg,
 		AutoButtonColor = action ~= nil,
 		Text = label,
 		TextColor3 = fg,
 		Font = F.Heavy,
 		TextSize = 15,
-		Parent = body,
+		Parent = if bar then bar.place else body,
 	}, { corner(12) })
 	if action then
 		b.Activated:Connect(function()
@@ -404,11 +407,11 @@ local function page(body: Instance, order: number, p: IconPacks.Pack): number
 end
 
 -- The section, drawn into Shopping's body from `order` on. Returns the next free order.
-function IconPackApp.render(body: Instance, order: number): number
+function IconPackApp.render(body: Instance, order: number, bar: Bar?): number
 	lastBody = body
 	local p = selected and IconPacks.get(selected)
 	if p then
-		return page(body, order, p)
+		return page(body, order, p, bar)
 	end
 	return list(body, order)
 end

@@ -1111,7 +1111,10 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		-- (Julie, 2026-12-19 evening) a customer's level is the lowest of their jobs'
 		local lowest = math.huge
 		for _, jobId in npc.jobs do
-			lowest = math.min(lowest, Jobs[jobId].unlockLevel)
+			-- (but for the dog walks from Level 10 on: Ms. Tran has the lake one too, from Level 13)
+			if not DogWalks.WALKS[jobId] then
+				lowest = math.min(lowest, Jobs[jobId].unlockLevel)
+			end
 		end
 		eq(npc.levelRequired, lowest, `{id} calls from Level {lowest}`)
 		eq(Jobs[npc.jobs[1] ].unlockLevel, lowest, `{id} asks for their Level {lowest} work first`)
@@ -1126,7 +1129,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			eq(job ~= nil, true, `{id}: {jobId} is a job`)
 			-- (or Level 13, for the deliveries that move up with Level 12's new jobs: Calls.MOVED_UP)
 			local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[jobId] == job.unlockLevel
-			local later = job.unlockLevel == 13 and job.pending == nil
+			local later = job.unlockLevel == 13
+					and job.pending == (if DogWalks.WALKS[jobId] and not Levels.DOG_WALKS then true else nil)
 				or job.unlockLevel == 14 -- (its switch, and the forklift's own)
 					and job.pending == (if Levels.LEVEL_14 and (Levels.FORKLIFTS or not job.credential) then nil else true)
 			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later, true, `{jobId}: Level 11, 12, 13 or 14`)
@@ -1144,6 +1148,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 				eq(Grounds.placesFor(jobId, npc.address) ~= nil, true, `{jobId}: {npc.address}'s grounds`)
 			elseif base == "FencePainting" then
 				eq(PaintedGround.BY_JOB[jobId] ~= nil, true, `{jobId}: its paint on the ground`)
+			elseif DogWalks.WALKS[jobId] then
+				eq(DogWalks.packOf(jobId, id) ~= nil and DogWalks.DOORS[id] ~= nil, true, `{jobId}: {id}'s walk`)
 			elseif Calls.isDelivery(job) then
 				local order = Groceries.ORDERS[jobId]
 				eq(order ~= nil and (order.at ~= nil or order.counter ~= nil), true, `{jobId} has a pickup`)
@@ -1349,6 +1355,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		WillowYardFenceTwo = 14, FleetWashRoute = 14,
 		-- and the forklift's three, with their own switch as well
 		ProducePutAway = 14, ProduceBringOut = 14, JunctionCrossDock = 14,
+		-- (the dog walks from Level 11 on, off: their own switch and test)
+		LakeDogWalk = 11, NeighborhoodDogWalk = 13,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1368,7 +1376,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 64, "Level 12's eight new jobs, Level 13's 34 and Level 14's 22; every other one is measured and priced")
+	eq(nPending, 66, "Level 12's eight new jobs, Level 13's 34, Level 14's 22 and two dog walks; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2366,9 +2374,11 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 	end
 	eq(n, 6, "six deliveries")
 	-- what can ring at Level 12: today, and once the eight and the list are on
-	local function count(settled: boolean): (number, number, { [string]: number })
+	-- (the dog walks come on top of the list: DOG_WALKING_PLAN.md, 2 more here)
+	local function count(settled: boolean): (number, number, { [string]: number }, { string })
 		local open = {}
 		local who = {}
+		local walks = {}
 		for npcId, npc in NPCs do
 			if type(npc) ~= "table" or npc.id ~= npcId then
 				continue
@@ -2385,6 +2395,7 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 					and (12 >= npc.levelRequired or starter)
 					and (if new then settled else true)
 					and level <= 12
+					and not Jobs[jobId].pending -- (the dog walks from Level 10 on wait for their switch)
 					and Calls.inWindow(Calls.offerLevel(level, npc.levelRequired, starter), 12)
 					and not Calls.retired(jobId, 12)
 				then
@@ -2395,15 +2406,23 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 		local jobs, deliveries = 0, 0
 		for jobId, npcId in open do
 			local bigger = Jobs[jobId].outgrownBy
-			if not (bigger and open[bigger]) then
+			if DogWalks.WALKS[jobId] then
+				table.insert(walks, jobId)
+			elseif not (bigger and open[bigger]) then
 				jobs += 1
 				deliveries += if Calls.isDelivery(Jobs[jobId]) then 1 else 0
 				who[npcId] = (who[npcId] or 0) + 1
 			end
 		end
-		return jobs, deliveries, who
+		table.sort(walks)
+		return jobs, deliveries, who, walks
 	end
-	local now, nowDeliveries, nowWho = count(false)
+	local now, nowDeliveries, nowWho, walks = count(false)
+	eq(
+		table.concat(walks, " "),
+		if Levels.DOG_WALKS then "FourDogWalk LakeDogWalk" else "",
+		"the dog walks beside them (66 in all)"
+	)
 	eq(now, 64, "64 today")
 	eq(nowDeliveries, 16, "16 of them deliveries")
 	local after, deliveries, who = count(true)
@@ -2889,7 +2908,7 @@ test("Level 12's six: measured in Studio and priced by the framework, offered at
 	-- the lawn's middle, never back to the kitchen door where the job starts
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(
-		js:find('and stepDef.surface == "Route"\n\t\t\tthen nextStop(job)', 1, true) ~= nil,
+		js:find('and stepDef.surface == "Route"\n\t\t\tthen nextStop(job, player)', 1, true) ~= nil,
 		true,
 		"stops only on a ride"
 	)
@@ -3635,7 +3654,8 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	-- the framework, 2026-12-22), and its two window jobs (Julie, 2026-12-22)
 	-- and four of the ready ten, measured in Studio (2026-12-23); (the measuring turn, 2026-12-23)
 	-- the five combined jobs, the last 14 and the three rounds, measured and priced
-	eq(nWB, 55, "55 Westbridge assignments at Level 11 today")
+	-- and the Lake Dog Walk (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-27)
+	eq(nWB, if Levels.DOG_WALKS then 56 else 55, "Westbridge assignments at Level 11 today")
 	math.randomseed(11)
 	local rand = math.random
 	local sessions, calls = 300, 50
@@ -6090,6 +6110,196 @@ test("tool motion", function()
 	eq(y == 0 and z == 0, true, "a circle stays in its plane")
 end)
 
+test("(2026-12-27) the dog walks from Level 10 on: dogs, order, places, pay, and off until their switch", function()
+	local DogOuting = require("../src/shared/Util/DogOuting")
+	local fs = require("@lune/fs")
+	local want = {
+		FourDogWalk = { level = 10, dogs = 4, pay = 375, xp = 215, seconds = 180, callers = "Alvarez,Davis,Morgan,Rivera" },
+		LakeDogWalk = { level = 11, dogs = 2, pay = 345, xp = 245, seconds = 165, callers = "Bennett,Tran" },
+		NeighborhoodDogWalk = { level = 13, dogs = 3, pay = 345, xp = 245, seconds = 165, callers = "Chen,Vasquez" },
+	}
+	local function r5(n)
+		return math.floor(n / 5 + 0.5) * 5
+	end
+	for jobId, w in want do
+		local job = Jobs[jobId]
+		eq(job.pending, if Levels.DOG_WALKS then nil else true, `{jobId}: waits for its switch`)
+		eq(`{job.unlockLevel}/{job.pay}/{job.xp}/{job.estimatedSeconds}`, `{w.level}/{w.pay}/{w.xp}/{w.seconds}`, jobId)
+		eq(job.pay, r5(125 * w.seconds / 60), `{jobId}: the framework's pay for its time`)
+		eq(job.skills.AnimalCare, r5(50 * w.seconds / 60), `{jobId}: Animal Care for its time`)
+		if w.level >= 11 then
+			eq(job.xp, r5(70 * (w.seconds + 25) / 60 * 1.1), `{jobId}: XP, with three stops or more`)
+		end
+		eq(#job.pack, 1, "one size")
+		eq(`{job.pack[1].dogs}/{job.pack[1].pay}/{job.pack[1].xp}`, `{w.dogs}/{w.pay}/{w.xp}`, "the pack's terms")
+		eq(DogWalks.packFor(job, 15), job.pack[1], "the same dogs at any level")
+		eq(
+			`{job.steps[1].route}/{job.steps[2].route}/{job.steps[3].route}`,
+			"Collect/Places/Back",
+			`{jobId}: collect, favorite places, home`
+		)
+		eq(job.steps[2].stand == true and not job.steps[2].inOrder, true, "stood at, in any order")
+		eq(job.steps[1].inOrder and job.steps[3].inOrder, true, "the dogs' homes in order")
+		eq(job.completionThreshold, 1, "every dog goes home")
+		eq(MessageTexts.FAMILY[jobId], "Pack", "messages after it")
+		-- the callers: who offers it, says why, and has a dog in it
+		local callers = {}
+		for id, npc in NPCs do
+			if npc.jobs and table.find(npc.jobs, jobId) then
+				table.insert(callers, id)
+				eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{id} says why`)
+			end
+		end
+		table.sort(callers)
+		eq(table.concat(callers, ","), w.callers, `{jobId}: who calls`)
+		for caller, call in DogWalks.WALKS[jobId].calls do
+			eq(table.find(callers, caller) ~= nil, true, `{caller} calls`)
+			local pack = DogWalks.packOf(jobId, caller) :: { string }
+			eq(#pack, w.dogs, `{jobId}: {w.dogs} dogs for {caller}`)
+			eq(pack[1], caller, "the caller's dog first")
+			local home = table.clone(call.home)
+			table.sort(home)
+			local all = table.clone(pack)
+			table.sort(all)
+			eq(table.concat(home, ","), table.concat(all, ","), "each dog goes home once")
+			for _, owner in pack do
+				local dog = NPCs[owner].dog
+				eq(dog ~= nil and DogWalks.BREEDS[dog.breed] ~= nil, true, `{owner}'s dog and its breed`)
+				eq(DogWalks.BREEDS[dog.breed].coats[dog.coat] ~= nil, true, `{owner}'s dog's coat`)
+				eq(DogWalks.NATURES[dog.nature] ~= nil, true, `{owner}'s dog's nature`)
+			end
+			for n = 1, #call.places do
+				local collect, places, back, collectDogs, backDogs = DogWalks.walkLegs(jobId, caller, function(owner)
+					return NPCs[owner].dog.name
+				end, function()
+					return n
+				end)
+				eq(#collect, w.dogs - 1, "a stop for each other dog")
+				eq(#places, 4, "four favorite places")
+				eq(#back, w.dogs, "a stop for each dog's home")
+				eq(#collectDogs, w.dogs - 1, "handed over")
+				local seen = {}
+				for i, slot in backDogs do
+					eq(pack[slot], call.home[i], "the right dog at the right door")
+					eq(seen[slot], nil, "once")
+					seen[slot] = true
+				end
+				for i, a in places do
+					eq(#a.name <= 30, true, `{a.name}: short enough for the pin`)
+					for j = i + 1, #places do
+						local b = places[j]
+						eq((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 > 40 ^ 2, true, `{a.name} and {b.name} well apart`)
+					end
+				end
+			end
+		end
+	end
+	-- (2026-12-27) from the park, the Level 10 walk goes home by the apartments beside it, whoever calls:
+	-- Birch Ct first is half a minute longer by the sidewalks, which the guide keeps to
+	for caller, call in DogWalks.WALKS.FourDogWalk.calls do
+		local doors = {}
+		for _, owner in call.home do
+			table.insert(doors, (DogWalks.DOORS[owner].at:gsub(" %d%a$", "")))
+		end
+		eq(table.concat(doors, ", "), "Maplewood Apts, Maplewood Apts, 12 Oak Ln, 3 Birch Ct", `{caller}: the way home`)
+	end
+	-- (2026-12-27) on the way out Birch Ct comes last, beside the green, or first when Ms. Rivera calls: the
+	-- walk there and back to the apartments took Mr. Alvarez's half a minute longer than anyone else's
+	for caller, call in DogWalks.WALKS.FourDogWalk.calls do
+		eq(table.find(call.collect, "Rivera"), if caller == "Rivera" then 1 else 4, `{caller}: Birch Ct on the way out`)
+		local a, b = table.find(call.collect, "Morgan") :: number, table.find(call.collect, "Davis") :: number
+		eq(math.abs(a - b), 1, `{caller}: the apartments' two dogs together`)
+	end
+	-- (2026-12-27, walked in Studio) the trail doesn't lead the dogs through a building: Town Hall's doors
+	-- made it a short cut from the club plaza to Maggie's place behind it
+	local guide = fs.readFile("src/client/Controllers/NavigationController.luau")
+	eq(guide:find("OUTDOOR_COSTS.Door = math.huge", 1, true) ~= nil, true, "no doors with the dogs")
+	eq(
+		guide:find("job.leading and DogWalks.WALKS[job.jobId] then\n\t\tagent.Costs = OUTDOOR_COSTS", 1, true) ~= nil,
+		true,
+		"only on these walks"
+	)
+	eq(
+		fs.readFile("src/server/Services/DoorService.luau"):find('through.Label = "Door"', 1, true) ~= nil,
+		true,
+		"every door has the label"
+	)
+	eq(DogWalks.packOf("GroupDogWalk", "Alvarez"), nil, "today's group walk picks its own pack")
+	eq(Jobs.DogWalking.outgrownBy, "FourDogWalk", "takes the place of the one-dog walk")
+	eq(Jobs.GroupDogWalk.outgrownBy, "FourDogWalk", "and of the group walk, once it's open")
+	-- at the favorite places: all is Perfect, all but one Excellent, fewer base pay
+	eq(DogWalks.placesQuality(4, 4), 1, "every place")
+	eq(DogWalks.placesQuality(3, 4), 0.95, "all but one")
+	eq(DogWalks.placesQuality(2, 4), 0.85, "half")
+	eq(Grid.needed(4, Jobs.FourDogWalk.steps[2].threshold), 2, "home after two, if the player likes")
+
+	-- standing still: three seconds counts, moving on starts it again, and walking past counts nothing
+	local function run(o, seconds, still, at)
+		local events = {}
+		for _ = 1, math.floor(seconds / 0.2 + 0.5) do
+			local e = DogOuting.step(o, 0.2, still, at)
+			if e then
+				table.insert(events, e)
+			end
+		end
+		return events
+	end
+	local function first(_)
+		return 1
+	end
+	local o = DogOuting.new(4, 4, first)
+	eq(#run(o, 5, false, nil), 0, "nothing on the way there")
+	eq(run(o, 1, false, 2)[1].kind, "Arrived", "at a place")
+	eq(#run(o, 10, false, 2), 0, "walking about counts nothing")
+	eq(#run(o, 2, true, 2), 0, "two seconds is not enough")
+	eq(run(o, 1.4, true, 2)[1].kind, "Visited", "three seconds of standing is")
+	eq(o.visited, 1, "one place")
+	-- on the way on from the first, a dog pulls; standing still settles it, and nothing else counts till then
+	eq(#run(o, 20, true, nil), 0, "never while standing about")
+	eq(run(o, 6, false, nil)[1].kind, "Pull", "a dog pulls once they walk on")
+	eq(o.pulling, 1, "that dog")
+	eq(#run(o, 30, false, 3), 0, "it goes on pulling while they walk, and no place counts")
+	eq(#run(o, 1, true, 3), 0, "a moment isn't enough")
+	eq(run(o, 1.2, true, 3)[1].kind, "Settled", "two seconds of standing still settles it")
+	eq(o.pulling, nil, "settled")
+	-- once or twice a walk, whatever the dice say
+	for _, dice in { first, function(n)
+		return n
+	end } do
+		local walk = DogOuting.new(3, 4, dice)
+		local pulls = 0
+		for place = 1, 4 do
+			for _, e in run(walk, 12, false, nil) do
+				pulls += if e.kind == "Pull" then 1 else 0
+			end
+			run(walk, 3, true, nil)
+			run(walk, 5, true, place)
+		end
+		eq(walk.visited, 4, "every place counted")
+		eq(pulls >= 1 and pulls <= 2, true, `a dog pulls once or twice ({pulls})`)
+	end
+
+	-- other walkers' dogs: the nearest eight at most, none far off, and they don't come and go
+	local others = {
+		{ id = "a", dogs = 4, distance = 20, shown = true },
+		{ id = "b", dogs = 4, distance = 60, shown = false },
+		{ id = "c", dogs = 1, distance = 80, shown = false },
+		{ id = "d", dogs = 1, distance = 400, shown = true },
+	}
+	local drawn = DogWalks.drawn(others, 8, 150, 25)
+	eq(drawn.a == true and drawn.b == true, true, "the two nearest walkers' eight")
+	eq(drawn.c, nil, "no more than eight")
+	eq(drawn.d, nil, "none far off")
+	eq(DogWalks.drawn({ { id = "e", dogs = 2, distance = 160, shown = true } }, 8, 150, 25).e, true, "kept a little farther")
+	eq(DogWalks.drawn({ { id = "e", dogs = 2, distance = 160, shown = false } }, 8, 150, 25).e, nil, "not begun there")
+
+	-- younger players' group walk takes only dogs whose owners offer it, so none of Westbridge's
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(js:find('and table.find(npc.jobs, "GroupDogWalk")\n\t\t\tand npc.address ~= caller.address', 1, true) ~= nil, true, "Maplewood's dogs only")
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find("and not step.stand", 1, true) ~= nil, true, "the client never counts a favorite place by walking past")
+end)
+
 test("group dog walk", function()
 	local job = Jobs.GroupDogWalk
 	eq(#job.steps, 4, "collect, walk, extras, home")
@@ -6113,7 +6323,8 @@ test("group dog walk", function()
 	-- Every dog owner offers it, has something to say about it, and their dog has a nature.
 	local owners = {}
 	for id, npc in NPCs do
-		if npc.dog then
+		-- (Westbridge's dogs have walks of their own, DogWalks.WALKS)
+		if npc.dog and npc.district == nil then
 			table.insert(owners, npc.address)
 			eq(table.find(npc.jobs, "GroupDogWalk") ~= nil, true, `{id} offers group walks`)
 			eq(npc.needs.GroupDogWalk ~= nil and #npc.needs.GroupDogWalk > 0, true, `{id} says why`)
@@ -6284,6 +6495,7 @@ test("the backfill only names real jobs and skills", function()
 		GroceryRoute = true,
 		HardwareRoute = true,
 		MixedRoute = true,
+		FourDogWalk = true, -- (2026-12-27)
 	}
 	for jobId, job in Jobs do
 		if added[jobId] or job.unlockLevel >= 11 then -- (Level 11's jobs too)
@@ -12985,7 +13197,11 @@ test("Known Around Westbridge: a job for each of Level 11's 12 customers, past j
 	for id, npc in NPCs do
 		if type(npc) == "table" and npc.jobs then
 			for _, jobId in npc.jobs do
-				if table.find(twelve, id) or table.find(twelve, owner[jobId]) then
+				-- (the lake's dog walk is Mrs. Bennett's and Ms. Tran's, and Maggie, Mrs. Bennett's dog, is on
+				-- it whoever calls: it counts for Mrs. Bennett either way)
+				local walk = DogWalks.WALKS[jobId]
+				local shared = walk ~= nil and walk.calls.Bennett ~= nil
+				if not shared and (table.find(twelve, id) or table.find(twelve, owner[jobId])) then
 					eq(owner[jobId], nil, `{jobId}: one customer's`)
 				end
 				owner[jobId] = id
@@ -15554,7 +15770,11 @@ test("economy model 10.1: the audit's tables from the real configs, and its rule
 	-- Julie's curve (2026-12-20), with today's Maplewood pay and XP: Level 10 takes longer
 	local mid = EconomyModel.toLevels(config, EconomyModel.PROFILES[2])
 	eq(EconomyModel.clock(mid[10].seconds), "113:31", "Intermediate on Julie's curve: Level 10 at 113:31")
-	eq(#EconomyModel.openAt(config, 10), 23, "23 job types by Level 10")
+	eq(
+		#EconomyModel.openAt(config, 10),
+		if Levels.DOG_WALKS then 24 else 23,
+		"job types by Level 10 (the 24th is the Four-Dog Walk)"
+	)
 	-- better players earn more and level faster; nobody reaches Level 10 without playing
 	local b, e =
 		EconomyModel.toLevels(config, EconomyModel.PROFILES[1]),
@@ -16198,7 +16418,7 @@ test("wallpapers: the same screen, hosted by Shopping › Phone Studio", functio
 	local _, uses = src:gsub("showing%(%)", "")
 	eq(uses, 4, "showing() defined once and used by show, updates and the first load")
 	-- drawn from the host's order on, with its own Back (the list keeps its place)
-	eq(src:find("local function render(body: Instance, order: number?)", 1, true) ~= nil, true, "from an order")
+	eq(src:find("local function render(body: Instance, order: number?, bar: Bar?)", 1, true) ~= nil, true, "from an order")
 	for _, n in { "LayoutOrder = 1,", "filters(body, 2)", "ctx.card(body, 3,", "bigButton(body, 4," } do
 		eq(src:find(n, 1, true), nil, `nothing at a fixed order: {n}`)
 	end
@@ -16219,7 +16439,7 @@ test("wallpapers: the same screen, hosted by Shopping › Phone Studio", functio
 		'{ id = "Wallpapers", name = "Wallpapers" },\n\t{ id = "IconPacks", name = "Icon packs" },',
 		"WallpaperApp.render(body, order + 1)",
 		"IconPackApp.render(body, order + 1)",
-		"WallpaperApp.render(body, 2)",
+		"WallpaperApp.render(body, 2, bar)",
 		'if studioTab == "Wallpapers"\n\t\t\t\tthen WallpaperApp.back(true)\n\t\t\t\telse IconPackApp.back(true)',
 		'studioTab = "Wallpapers" -- Phone Studio opens on its first tab',
 		"function ShopApps.showStudio(tab: string)",
@@ -21080,15 +21300,24 @@ test("Level 14 open: 66 jobs to choose from, 14 of them deliveries, and work for
 			end
 		end
 	end
-	local jobs, deliveries, who = 0, 0, {}
+	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 69 in all)
+	local jobs, deliveries, who, walks = 0, 0, {}, {}
 	for jobId, npcId in owner do
-		if not Calls.outgrown(JobsOn[jobId], open, JobsOn) then
+		if DogWalks.WALKS[jobId] then
+			table.insert(walks, jobId)
+		elseif not Calls.outgrown(JobsOn[jobId], open, JobsOn) then
 			jobs += 1
 			deliveries += if Calls.isDelivery(JobsOn[jobId]) then 1 else 0
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
-	eq(jobs, 66, "jobs to choose from (69 with the forklift's three)")
+	eq(jobs, 66, "jobs to choose from (the forklift's three come on top too)")
+	table.sort(walks)
+	eq(
+		table.concat(walks, " "),
+		if Levels.DOG_WALKS then "FourDogWalk LakeDogWalk NeighborhoodDogWalk" else "",
+		"the dog walks beside them"
+	)
 	eq(deliveries, 14, "deliveries, under the 30% limit")
 	-- (docs/gameplay/LEVEL_14_PLAN.md section 2)
 	local WANT = {
@@ -21630,15 +21859,24 @@ test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for
 			end
 		end
 	end
-	local jobs, deliveries, who = 0, 0, {}
+	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 70 in all)
+	local jobs, deliveries, who, walks = 0, 0, {}, {}
 	for jobId, npcId in owner do
-		if not Calls.outgrown(Jobs[jobId], open, Jobs) then
+		if DogWalks.WALKS[jobId] then
+			table.insert(walks, jobId)
+		elseif not Calls.outgrown(Jobs[jobId], open, Jobs) then
 			jobs += 1
 			deliveries += if Calls.isDelivery(Jobs[jobId]) then 1 else 0
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
 	eq(jobs, 67, "jobs to choose from")
+	table.sort(walks)
+	eq(
+		table.concat(walks, " "),
+		if Levels.DOG_WALKS then "FourDogWalk LakeDogWalk NeighborhoodDogWalk" else "",
+		"the dog walks beside them"
+	)
 	eq(deliveries, 16, "deliveries, under the 30% limit")
 	-- (docs/gameplay/LEVEL_13_PLAN.md section 2, the list Julie approved 2026-12-24 and 25)
 	local WANT = {
@@ -24260,6 +24498,7 @@ do
 		Lifestyle = Lifestyle,
 		Format = Format,
 		Tokens = ShopTokens,
+		ActionBar = require("../src/client/Phone/ActionBar"),
 		Shelf = Shelf,
 		ShopView = ShopView,
 		WornView = { attach = function() end },
@@ -24478,7 +24717,14 @@ do
 		local view = roblox.Instance.new("Frame")
 		view.Size = roblox.UDim2.fromOffset(p.width + 28, 560)
 		local body = roblox.Instance.new("ScrollingFrame")
+		body.Position = roblox.UDim2.fromOffset(0, 86) -- (PhoneController's, with the header on top)
+		body.Size = roblox.UDim2.new(1, 0, 1, -112)
 		body.Parent = view
+		-- how high the page is, in design px (0: the engine hasn't measured it)
+		function p.high(height: number)
+			body.AbsoluteSize = roblox.Vector2.new(p.width + 28, height)
+		end
+		p.high(o.height or 0)
 		p.view, p.body, p.app = view, body, app
 		function p.render()
 			for _, child in body:GetChildren() do
@@ -24526,7 +24772,7 @@ do
 			player = player,
 			appView = view,
 			appId = function()
-				return p.appId or "Shopping"
+				return if p.home then nil else p.appId or "Shopping"
 			end,
 			scrollTop = function() end,
 			closePhone = function() end,
@@ -25312,6 +25558,320 @@ do
 			assert(words:find(w, 1, true), `then {w}`)
 		end
 	end)
+
+	-- (QA, 2026-12-27) On an iPhone 17 Pro held sideways the Paint Sprayer's Buy button started 2 px
+	-- above the end of the page: a tap on the strip hit the home bar, and the phone went home.
+	do
+		local Layout = require("../src/shared/Util/PhoneLayout")
+		local ActionBar = require("../src/client/Phone/ActionBar")
+		local BEZEL, GAP, TOP = 12, 10, 4 -- PhoneController's: the phone's edge, its list's gap and top
+		-- the page an app gets on a screen (PhoneController's fit and appWidth)
+		local function pageOf(L): (number, number)
+			local edge = if L.full then 0 else BEZEL * 2
+			local rail = L.kind == "Expanded"
+			return L.w - edge - (if rail then Layout.RAIL else 0) - 28, L.h - edge - (if rail then 6 else 112)
+		end
+		-- phones by their safe area sideways (small to large), then a tablet and a computer
+		local PAGES = {}
+		for _, size in { { 568, 299 }, { 640, 240 }, { 667, 354 }, { 705, 280 }, { 750, 360 }, { 756, 381 }, { 838, 419 } } do
+			local x, y = size[1], size[2]
+			for name, L in {
+				[`{x}x{y} sideways`] = Layout.choose(true, x, y, false),
+				[`{x}x{y} bigger`] = Layout.choose(true, x, y, true),
+				[`{y}x{x} upright`] = Layout.choose(true, y, x, false),
+			} do
+				table.insert(PAGES, { name = name, layout = L })
+			end
+		end
+		table.insert(PAGES, { name = "tablet", layout = Layout.choose(true, 1180, 762, false) })
+		table.insert(PAGES, { name = "computer", layout = Layout.choose(false, 1920, 1080, false) })
+
+		do -- (every phone's sideways page is one size: measured once)
+			local seen, some = {}, {}
+			for _, page in PAGES do
+				local width, height = pageOf(page.layout)
+				local key = `{math.floor(width)}x{math.floor(height)}`
+				if not seen[key] then
+					seen[key] = true
+					table.insert(some, page)
+				end
+			end
+			PAGES = some
+		end
+
+		-- About how high something is drawn (its words on as many lines as they need), and how far
+		-- down `target` ends in it.
+		local function drawn(inst, width: number, target): (number, number?)
+			local pad = inst:FindFirstChildOfClass("UIPadding")
+			local list = inst:FindFirstChildOfClass("UIListLayout")
+			local grid = inst:FindFirstChildOfClass("UIGridLayout")
+			local top = if pad then pad.PaddingTop.Offset else 0
+			local bottom = if pad then pad.PaddingBottom.Offset else 0
+			local inner = width - (if pad then pad.PaddingLeft.Offset + pad.PaddingRight.Offset else 0)
+			local kids = {}
+			for i, c in inst:GetChildren() do
+				if c:IsA("GuiObject") then
+					table.insert(kids, { gui = c, order = c.LayoutOrder * 1000 + i })
+				end
+			end
+			table.sort(kids, function(a, b)
+				return a.order < b.order
+			end)
+			local y, at, high = top, nil, 0
+			local down = list ~= nil and list.FillDirection == E.FillDirection.Vertical
+			for i, kid in kids do
+				local c = kid.gui
+				if grid then
+					local across = math.max(1, math.floor(1 / grid.CellSize.X.Scale + 0.5))
+					y = top + math.ceil(i / across) * (grid.CellSize.Y.Offset + grid.CellPadding.Y.Offset)
+					high = y - grid.CellPadding.Y.Offset
+					continue
+				end
+				local room = c.Size.X.Scale * inner + c.Size.X.Offset
+				local tall, found = drawn(c, room, target)
+				if down and i > 1 then
+					y += list.Padding.Offset
+				end
+				local from = if list then y else top + c.Position.Y.Offset
+				if c == target then
+					at = from + tall
+				elseif found then
+					at = from + found
+				end
+				high = math.max(high, from + tall)
+				if down then
+					y += tall
+				end
+			end
+			local own = inst.Size.Y.Offset
+			if inst.AutomaticSize == E.AutomaticSize.Y or inst.AutomaticSize == E.AutomaticSize.XY then
+				if inst:IsA("TextLabel") then
+					local room = math.max(1, math.floor(width / (inst.TextSize * 0.5)))
+					local lines, used = 1, 0
+					for word in inst.Text:gmatch("%S+") do
+						if used > 0 and used + 1 + #word > room then
+							lines, used = lines + 1, #word
+						else
+							used += #word + (if used > 0 then 1 else 0)
+						end
+					end
+					own = math.max(own, lines * inst.TextSize * 1.2)
+				end
+				own = math.max(own, high + bottom)
+			end
+			return own, at
+		end
+
+		-- the page's main button, and whether all of it is in view before the page is scrolled
+		local function mainButton(p, says: string?)
+			local bar = p.view:FindFirstChild("ActionBar")
+			for _, root in { bar or p.body, p.body } do
+				for _, d in root:GetDescendants() do
+					if d:IsA("TextButton") and (if says then d.Text == says else d.Text:find("^Buy for") ~= nil) then
+						return d, bar ~= nil and d:IsDescendantOf(bar)
+					end
+				end
+			end
+			error(`no {says or "Buy"} button`)
+		end
+		local function endsAt(p, button, width: number): number
+			local y = TOP
+			local kids = p.body:GetChildren()
+			table.sort(kids, function(a, b)
+				return a.LayoutOrder < b.LayoutOrder
+			end)
+			for _, c in kids do
+				local tall, found = drawn(c, width, button)
+				if c == button then
+					return y + tall
+				elseif found then
+					return y + found
+				end
+				y += tall + GAP
+			end
+			error("not on the page")
+		end
+
+		test("shopping: Buy is all in view on every phone, for every product, without scrolling", function()
+			local under, checked = 0, 0
+			for _, page in PAGES do
+				local width, height = pageOf(page.layout)
+				local p = shopPhone(60, { cash = 10 ^ 7, width = width, height = height })
+				local short = page.layout.kind ~= "Tablet" and page.layout.kind ~= "Desktop" and height < ActionBar.TALL
+				for _, category in Items.SHOP_CATEGORIES do
+					for _, item in Items.shopList(category.id) do
+						p.app.show(nil, item.id)
+						if not p.words(p.view):find("Buy for", 1, true) then
+							continue -- (needs something first, or its product page says why not)
+						end
+						checked += 1
+						local button, inBar = mainButton(p)
+						eq(inBar, short, `{page.name}, {item.id}: at the foot on a short phone only`)
+						if inBar then
+							eq(button.Size.Y.Scale, 1, "as high as its place")
+						else
+							local bottom = endsAt(p, button, width)
+							ok(bottom <= height - 4, `{page.name}, {item.id}: ends at {bottom} of {height}`)
+						end
+						-- what was wrong: the same page with the button in its card
+						if page.layout.kind == "Landscape" then
+							p.high(0)
+							p.render()
+							under += if endsAt(p, (mainButton(p)), width) > height then 1 else 0
+							p.high(height)
+						end
+					end
+				end
+			end
+			ok(checked > 500, `{checked} pages looked at`)
+			ok(under > 50, `(it was cut off on {under} products' sideways pages)`)
+		end)
+
+		test("shopping: the button's bar stands clear of the home bar and the buttons at the side", function()
+			local p = shopPhone(20, { height = 334, cash = 5000 })
+			p.app.show(nil, "PaintSprayer")
+			local bar = p.find("ActionBar", p.view)
+			eq(bar.Parent, p.view, "beside the page, so it doesn't scroll")
+			eq(bar.AnchorPoint.Y, 1)
+			eq(bar.Size.Y.Offset, ActionBar.HEIGHT + 26, "over the home bar's place too")
+			local place = p.find("Place", bar)
+			local clear = bar.Size.Y.Offset - place.Position.Y.Offset - place.Size.Y.Offset
+			ok(clear >= 28 + 4, `the home bar's tap area is the last 28 px: the button ends {clear} from the edge`)
+			eq(bar.Active, true, "a tap beside the button presses nothing behind it")
+			ok(bar.ZIndex > p.body.ZIndex and bar.ZIndex < 5, "over the page, under the home bar")
+			-- the page scrolls until its last card is clear of the bar
+			local room = p.find("BarRoom")
+			eq(GAP + room.Size.Y.Offset + 10, ActionBar.HEIGHT + GAP, "the room at the end")
+			for _, c in p.body:GetChildren() do
+				ok(c == room or c.LayoutOrder < room.LayoutOrder, "and it's last")
+			end
+			-- the picture stays as it was, and is smaller only where the name wouldn't show
+			eq(p.find("Picture").Size.Y.Offset, 180)
+			-- the bigger sideways phone: beside its strip of buttons, and no home bar
+			p.body.Position = roblox.UDim2.fromOffset(Layout.RAIL, 6)
+			p.body.Size = roblox.UDim2.new(1, -Layout.RAIL, 1, -6)
+			p.high(259)
+			p.render()
+			bar = p.find("ActionBar", p.view)
+			eq(bar.Position.X.Offset, Layout.RAIL)
+			eq(bar.Size.X.Offset, -Layout.RAIL)
+			eq(bar.Size.Y.Offset, ActionBar.HEIGHT)
+			local tall = p.find("Picture").Size.Y.Offset
+			ok(tall >= 90 and TOP + tall + GAP + 50 <= ActionBar.room(259), `the name shows under a picture of {tall}`)
+		end)
+
+		test("shopping: what the button at the foot says and does, and when it goes", function()
+			local p = shopPhone(20, { height = 334, cash = 1500 })
+			local function bars(): number
+				local n = 0
+				for _, c in p.view:GetChildren() do
+					n += if c.Name == "ActionBar" then 1 else 0
+				end
+				return n
+			end
+			local function foot(): string
+				return p.words(p.find("ActionBar", p.view))
+			end
+			eq(bars(), 0, "not on the blocks")
+			p.app.show("Equipment")
+			eq(bars(), 0, "nor in a category")
+			p.app.show(nil, "PaintSprayer")
+			eq(foot(), "Buy for $1,000")
+			eq(p.words():find("Buy for", 1, true), nil, "once, not in the card too")
+			p.render()
+			eq(bars(), 1, "drawn again: still one")
+			-- it opens the same sheet, over it
+			p.tap((mainButton(p)))
+			local sheet = p.find("PurchaseSheet", p.view)
+			ok(sheet.ZIndex > p.find("ActionBar", p.view).ZIndex, "the sheet is over the bar")
+			eq(#p.sent, 0, "nothing is bought by Buy alone")
+			p.goBack()
+			-- not enough cash: the price is said with it, since the card may be further down
+			p.cash = 700
+			p.render()
+			eq(foot(), "$1,000  ·  need $300 more")
+			eq(mainButton(p, "$1,000  ·  need $300 more").Active, false)
+			-- owned
+			p.own("PaintSprayer")
+			p.render()
+			eq(foot(), "Manage in Inventory")
+			-- Back to the category
+			p.goBack()
+			eq(bars(), 0, "gone with its page")
+			-- another app takes it down
+			p.app.show(nil, "PaintSprayer")
+			eq(bars(), 1)
+			p.app.reset()
+			eq(bars(), 0, "gone when an app opens")
+			-- going home, it slides away with the page; the next app that opens takes it down
+			p.app.show(nil, "PaintSprayer")
+			p.home = true
+			p.app.reset()
+			eq(bars(), 1)
+			p.home = false
+			p.app.reset()
+			eq(bars(), 0)
+			-- the page grows (the phone is turned upright, or the window changes): its button moves back
+			p.app.show(nil, "ThreadsHoodie")
+			eq(bars(), 1)
+			p.high(500)
+			p.app.refit()
+			eq(bars(), 0)
+			ok(p.words():find("Buy for", 1, true) ~= nil, "in its card, as before")
+			p.high(499)
+			local was = p.body:GetChildren()[1]
+			p.app.refit()
+			eq(p.body:GetChildren()[1], was, "a rounded pixel draws nothing again")
+			p.high(334)
+			p.app.refit()
+			eq(bars(), 1)
+			-- clothes: wear and take off from the foot, trying on stays in the card
+			ok(p.words():find("Try on for a minute", 1, true) ~= nil)
+			p.own("ThreadsHoodie")
+			p.render()
+			eq(foot(), "Wear")
+			ok(p.words():find("Open Wardrobe", 1, true) ~= nil)
+		end)
+
+		test("phone studio: a wallpaper's and a pack's button are in view on a short phone too", function()
+			local robux, cash = Wallpapers.ofKind("Robux")[1], Wallpapers.ofKind("Cash")[1]
+			for _, page in PAGES do
+				local width, height = pageOf(page.layout)
+				local short = height < ActionBar.TALL
+				local p = shopPhone(10, { real = true, width = width, height = height, wallpaper = "BlueHour" })
+				for id, says in {
+					BlueHour = "In use",
+					[cash.id] = `Buy for {Wallpapers.priceText(cash)}`,
+					[robux.id] = `Buy for {Wallpapers.priceText(robux)}`,
+				} do
+					p.app.showStudio("Wallpapers")
+					p.tap(p.find(id))
+					local button, inBar = mainButton(p, says)
+					eq(inBar, short, `{page.name}, {id}`)
+					local picture = p.find("Picture").Size
+					ok(math.abs(picture.X.Offset / picture.Y.Offset - 9 / 16) < 0.02, "its shape")
+					if inBar then
+						ok(TOP + picture.Y.Offset <= math.max(ActionBar.room(height), 130), `{page.name}: the whole picture shows above it`)
+					else
+						ok(endsAt(p, button, width) <= height - 4, `{page.name}, {id}: in view`)
+					end
+				end
+				p.app.showStudio("IconPacks")
+				eq(p.view:FindFirstChild("ActionBar"), nil, "gone with the picture")
+				for _, pack in { IconPacks.ofKind("Free")[1], IconPacks.ofKind("Cash")[1], IconPacks.ofKind("Robux")[1] } do
+					p.app.showStudio("IconPacks")
+					p.tap(p.find(pack.id))
+					local bar = p.view:FindFirstChild("ActionBar")
+					eq(bar ~= nil, short, `{page.name}, {pack.id}`)
+					local button = (bar or p.body):FindFirstChild("Action", true)
+					eq(button.Size.Y.Scale, if short then 1 else 0)
+					if not bar then
+						ok(endsAt(p, button, width) <= height - 4, `{page.name}, {pack.id}: in view`)
+					end
+				end
+			end
+		end)
+	end
 
 	test("shopping: a link to something not reached yet opens its category, never the product", function()
 		local p = shopPhone(3)
@@ -28382,7 +28942,19 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 	for _, d in up.Costa:GetChildren() do
 		if d.Name:sub(1, 4) == "Look" then
 			for _, p in d:GetChildren() do
-				eq(within(box(p), 41.15, 46.15, 9.35, 10.35, Y2 + 3.0, Y2 + 3.06), true, p:GetFullName() .. ": on her desk, 0.06 high")
+				eq(within(box(p), 41.15, 46.15, 9.48, 10.38, Y2 + 3.0, Y2 + 3.06), true, p:GetFullName() .. ": on her desk, 0.06 high")
+			end
+		end
+	end
+	-- (2026-12-27, measured in Studio after the slides) each moved screen's foot lies at u c - 1.96 to c - 1.26 x
+	-- v 8.91 to 9.46, 0.08 high, not short of v 9.0 as section 10 drew it: nothing of theirs touches it
+	for _, desk in { { up.Lockwood, 26.35 }, { up.Costa, 43.65 } } do
+		local c = desk[2]
+		for _, p in desk[1]:GetDescendants() do
+			if p:IsA("BasePart") and p.Name ~= "NamePlate" then
+				local b = box(p)
+				local apart = b.u1 <= c - 1.96 + 1e-3 or b.u0 >= c - 1.26 - 1e-3 or b.v1 <= 8.91 + 1e-3 or b.v0 >= 9.46 - 1e-3 or b.y0 >= Y2 + 3.08
+				eq(apart, true, p:GetFullName() .. ": clear of the moved screen's foot")
 			end
 		end
 	end

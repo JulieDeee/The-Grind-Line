@@ -29,6 +29,7 @@ local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local ClothingLoader = require(script.Parent.ClothingLoader)
+local ActionBar = require(script.Parent.Parent.Phone.ActionBar)
 local KitModule = require(script.Parent.Parent.Phone.Kit)
 local Shelf = require(script.Parent.Parent.Phone.Shelf)
 local ShopView = require(script.Parent.Parent.Phone.ShopView)
@@ -985,6 +986,27 @@ local function edge(root: Instance)
 	end
 end
 
+-- (QA, 2026-12-27) On a short phone a page's main button has a bar at the foot of the screen
+-- (Phone/ActionBar), so Buy is in view without scrolling. closeBar: takes down the one that's up.
+local closeBar: (() -> ())? = nil
+local function dropBar()
+	if closeBar then
+		closeBar()
+		closeBar = nil
+	end
+end
+
+-- Where this page's main button goes and what shows above it. Nil: the page has room for it.
+local function openBar(body: Instance): { place: Instance, height: number }?
+	local height = ActionBar.pageHeight(body)
+	if not ActionBar.needed(height) then
+		return nil
+	end
+	local place
+	place, closeBar = ActionBar.open(shopKit, body)
+	return { place = place, height = height }
+end
+
 -- A card that stacks what's put in it.
 local function stack(parent: Instance, order: number, gap: number?)
 	local card = make("Frame", {
@@ -1843,10 +1865,11 @@ local function catalog(body: Instance)
 		if studioOnPage() then
 			-- one wallpaper large, or one pack's own page: "‹" goes back to its list
 			ctx.setBack(if studioTab == "Wallpapers" then "Wallpapers" else "Icon packs")
+			local bar = openBar(body)
 			if studioTab == "Wallpapers" then
-				WallpaperApp.render(body, 2)
+				WallpaperApp.render(body, 2, bar)
 			else
-				IconPackApp.render(body, 2)
+				IconPackApp.render(body, 2, bar)
 			end
 			return
 		end
@@ -2096,7 +2119,10 @@ local function product(body: Instance)
 	if (item :: any).wear then
 		ClothingLoader.prefetch(item) -- (F07.3) clothing: ready by the time Try on or Wear is tapped
 	end
-	picture(body, item, UDim2.new(1, 0, 0, 180), { order = 1, worn = true })
+	-- (a short phone: the main button at the foot, and a picture that leaves room for the name)
+	local bar = openBar(body)
+	local tall = if bar then ActionBar.picture(bar.height, 50, 180, 90) else 180
+	picture(body, item, UDim2.new(1, 0, 0, tall), { order = 1, worn = true })
 
 	local head = make("Frame", {
 		LayoutOrder = 2,
@@ -2150,8 +2176,20 @@ local function product(body: Instance)
 		TextWrapped = true,
 		Parent = row,
 	})
+	-- The page's main button: in the card, or at the foot of a short phone.
+	local function mainButton(
+		order: number,
+		words: string,
+		style: "primary" | "outline" | "disabled",
+		onTap: (() -> ())?
+	)
+		local b = bigButton(if bar then bar.place else priceCard, order, words, style, onTap)
+		if bar then
+			b.Size = UDim2.fromScale(1, 1)
+		end
+	end
 	if status == "Available" then
-		bigButton(priceCard, 2, `Buy for {Items.priceText(item)}`, "primary", function()
+		mainButton(2, `Buy for {Items.priceText(item)}`, "primary", function()
 			askToBuy(item)
 		end)
 	elseif status == "Owned" or status == "Equipped" then
@@ -2172,26 +2210,25 @@ local function product(body: Instance)
 			local wear = (item :: any).wear
 			local working = busyText(item.id) or busyText(wear)
 			if working then
-				bigButton(priceCard, 3, working, "disabled")
+				mainButton(3, working, "disabled")
 			elseif unfitHere(item) then
 				-- (F07.3) still owned; it just can't go on this avatar's body (or would be hidden)
-				bigButton(
-					priceCard,
+				mainButton(
 					3,
 					if classicHere(item) then "Can't show on your avatar" else "Hidden by your own clothes",
 					"disabled"
 				)
 			elseif isWorn(item) and not showing(item) then
 				-- (Part R) saved, but not on the body: say so, and let them put it on again
-				bigButton(priceCard, 3, "Put it on again", "primary", function()
+				mainButton(3, "Put it on again", "primary", function()
 					wardrobe("Wear", item.id, `Wearing the {item.name}`)
 				end)
 			elseif isWorn(item) then
-				bigButton(priceCard, 3, "Take off", "outline", function()
+				mainButton(3, "Take off", "outline", function()
 					wardrobe("Remove", wear, `Took off the {item.name}`)
 				end)
 			else
-				bigButton(priceCard, 3, "Wear", "primary", function()
+				mainButton(3, "Wear", "primary", function()
 					wardrobe("Wear", item.id, `Wearing the {item.name}`)
 				end)
 			end
@@ -2200,20 +2237,25 @@ local function product(body: Instance)
 				ctx.openApp("Inventory")
 			end)
 		elseif isVehicle(item) or item.category == "VehicleAccessory" then
-			bigButton(priceCard, 4, "Open the Garage", "outline", function()
+			mainButton(4, "Open the Garage", "outline", function()
 				ctx.openApp("Garage")
 			end)
 		elseif isFurniture(item) then
-			bigButton(priceCard, 4, "Arrange in Home", "outline", function()
+			mainButton(4, "Arrange in Home", "outline", function()
 				openHome(item)
 			end)
 		else
-			bigButton(priceCard, 4, "Manage in Inventory", "outline", function()
+			mainButton(4, "Manage in Inventory", "outline", function()
 				ctx.openApp("Inventory")
 			end)
 		end
 	else
-		bigButton(priceCard, 2, label, "disabled")
+		-- (at the foot, the card with the price may be further down: say it here)
+		mainButton(
+			2,
+			if bar and status == "Funds" then `{Items.priceText(item)}  ·  {string.lower(label)}` else label,
+			"disabled"
+		)
 	end
 
 	-- Furniture: see it in your own home first (Milestone 7.2).
@@ -2764,14 +2806,20 @@ end
 -- Connections to PhoneController
 ----------------------------------------------------------------------------------------------------
 
--- The width the page on now was laid out for, and the body it's watched on.
-local drawnWidth = 0
+-- The width and height the page on now was laid out for, and the body it's watched on.
+local drawnWidth, drawnHeight = 0, 0
 local watched: Instance? = nil
 
 -- Shopping is drawn again when the phone turns or grows with it open: its columns, and the lines a
--- name takes, are counted for one width. (The phone keeps the place in the list.)
+-- name takes, are counted for one width, and its height says where the main button goes. (The phone
+-- keeps the place in the list.)
 function ShopApps.refit()
-	if ctx.appId() == "Shopping" and ctx.width() ~= drawnWidth then
+	if ctx.appId() ~= "Shopping" then
+		return
+	end
+	local height = if watched then ActionBar.pageHeight(watched) else 0
+	-- (2 px: what rounding the zoom can make of the same height)
+	if ctx.width() ~= drawnWidth or math.abs(height - drawnHeight) > 2 then
 		ctx.renderApp()
 	end
 end
@@ -2782,7 +2830,8 @@ ShopApps.screens = {
 			watched = body
 			body:GetPropertyChangedSignal("AbsoluteSize"):Connect(ShopApps.refit)
 		end
-		drawnWidth = ctx.width()
+		drawnWidth, drawnHeight = ctx.width(), ActionBar.pageHeight(body)
+		dropBar()
 		look = DARK
 		findNew()
 		if shop.view == "product" then
@@ -2811,6 +2860,9 @@ function ShopApps.reset()
 	shop.view = "landing"
 	shop.itemId = nil
 	closeSheet()
+	if ctx.appId() ~= nil then -- (going home, it slides away with the page; the next app takes it down)
+		dropBar()
+	end
 	studioTab = "Wallpapers" -- Phone Studio opens on its first tab
 	homeTab = nil
 	WallpaperApp.reset()

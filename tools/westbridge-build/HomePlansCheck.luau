@@ -266,7 +266,9 @@ for id, home in HomePlans.HOMES do
 	check(HomePlans.PLANS[home.plan] ~= nil, id .. ": no such plan")
 	check(HomePlans.forHome(id) ~= nil, id)
 end
-check(HomePlans.HOMES.LindenApartmentsA1 == nil, "A1 is Ms. Young's")
+for _, id in { "LindenApartmentsA1", "LindenCourt07", "WillowCrescent1", "WillowCrescent2", "WillowCrescent3" } do
+	check(HomePlans.HOMES[id] == nil, id .. ": a customer lives there, never for sale")
+end
 -- turned twice, it's itself again
 local again = HomePlans.mirror(HomePlans.mirror(plan))
 local function same(a, b)
