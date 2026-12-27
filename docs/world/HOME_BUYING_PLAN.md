@@ -1,6 +1,7 @@
 # Buying a home in Westbridge: the plan (Residential Development, 2026-12-27)
 
-**Status: approved by Julie, all nine points as recommended (2026-12-27: "1. yes too all").** Residential Development leads the work, in section 8's order.
+**Status: approved by Julie, all nine points (2026-12-27: "1. yes too all"), and that afternoon the phone pages too.** She then changed two points:
+**there's no welcome gift**, and **what a trade-in gives back is open** (section 9). Residential Development leads the work, in section 8's order.
 Nothing is built or priced in the game yet, and nothing opens before Level 16.
 
 **Julie, verbatim (2026-12-27):**
@@ -23,7 +24,7 @@ real rooms to the street doesn't apply to them. From outside, other players see 
 
 - **The steps:** Mr. Lockwood calls. The player meets him at his desk, picks a flat on the phone, walks through it, buys it and gets the key.
   Then a designer in the same office takes them through it, a few choices at a time, each shown in the real room.
-- **Day one is never an empty box:** the first look and, for anyone without them, a bed and a sofa come as a welcome gift.
+- **Day one is a plain, finished home.** Paint, floors and furniture cost money, and the pages say so before the player buys (section 1, "Day one").
 - **Any number of players can own the same address.** Each sees their own rooms inside. This is the biggest decision (section 3).
 - **Prices (checked by Gameplay):** $20,000 for the smaller flat, $28,000 for the bigger one, $45,000 for a townhome, $80,000
   for a house.
@@ -38,7 +39,7 @@ real rooms to the street doesn't apply to them. From outside, other players see 
 | **1. The call** | Mr. Lockwood of Lakewalk Realty rings once, between jobs: "I hear you've been saving. I have a lovely starter condo I'd like to show you." | **Visit him** or **Not now** |
 | **2. His desk** | The guide leads to office A, to his desk upstairs. He's sitting there, as Mr. Langford does. Talk to him | A card for each home: picture, address, rooms, price. "You have $24,300" shows beside it |
 | **3. The viewing** | Pick a home and go there. The door opens for them, the blinds are up and the lights are on. They can walk through every room and take as long as they like | A small bar: **Buy**, **See another**, **Leave** |
-| **4. Buying** | Tap Buy, inside the home or back at the desk | One clear page: the home, the price, the cash left afterwards. **Buy this home**, then **Yes, buy it** |
+| **4. Buying** | Tap Buy, inside the home or back at the desk | One clear page: the home, the price, the cash left afterwards, and that furniture isn't included. **Buy this home**, then **Yes, buy it** |
 | **5. The key** | Mr. Lockwood hands it over, at his desk or at the front door, wherever they bought | "Welcome home" with the address, and the First Home medal |
 | **6. Moving in** | Two plain questions: **Bring my furniture?** and **Live here from now on?** | Both can be changed later in the Home app |
 | **7. The design visit** | Mr. Lockwood introduces the designer, who helps them make it theirs (below) | **Meet the designer** or **Later** |
@@ -64,8 +65,8 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
 
 | Stop | What the player does | On the phone |
 |---|---|---|
-| **1. A look** | At the designer's desk, pick one of three sample boards: Modern Comfort, Urban Living or Natural Retreat. Or keep it plain | Three pictures and **Keep it plain** |
-| **2. See it at home** | At home, the whole flat shows that look, in the real rooms. The designer is there | **Keep this look** or **Change a room** |
+| **1. A look** | At the designer's desk, pick one of three sample boards: Modern Comfort, Urban Living or Natural Retreat. Or keep it plain | Three pictures, each with what it costs in this home, and **Keep it plain**, which is free |
+| **2. See it at home** | At home, the whole flat shows that look, in the real rooms. The designer is there | **Keep this look**, with its price, or **Change a room** |
 | **3. Room by room** | Stand in a room and try its walls, then its floor. The room changes at once | One room at a time: 12 paint colors, then the four to six floors that suit the room. The look's own come first. The price, **Keep** or **Next room** |
 | **4. Furniture** | Pick a place in the room and see a piece standing in it | The three collections' pieces for that place, each with its price; pieces already owned come first |
 | **5. Done** | "It's all yours. Come and see me any time." | What was chosen, and what it cost |
@@ -83,6 +84,8 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
   mentions them once, never opens a Robux page by surprise, and everything else stays for cash.
 - **Prices:** $50 a room for paint and $100 a room for a floor, whatever the color, the floor or the home. All three rooms of the
   smaller flat come to $450, about six minutes of play. Approved by Julie (2026-12-27).
+- **A whole look costs the same as its rooms, one by one,** and only what changes is paid for. In the smaller flat, from plain: Modern Comfort $200 (it keeps
+  the light oak living room floor and the plain bathroom), Urban Living $450, Natural Retreat $450.
 - **The department's room** is upstairs office 3, next door to Mr. Lockwood's office 2, about 11 studs away. The three look boards lie on Ms. Costa's desk; the
   12 paints and 9 floors hang on the side walls. A board in the lobby says who's upstairs. Nothing is removed. The places, colors, floors and looks are in
   [OFFICE_PARK_FURNISHING.md](OFFICE_PARK_FURNISHING.md), section 10; the package's rules are in
@@ -92,19 +95,23 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
 
 ### Day one: what comes with the home
 
-A new flat must not be an empty box. **Decided already:** standard walls and floors, a kitchen, a bathroom, laundry, lights and blinds come with it, and the
-player's own furniture moves in. For the rest, Julie chose B:
+**There's no welcome gift.** Julie, 2026-12-27: "to be honest i think the paint, floors, bed and sofa should cost money".
 
-| | On day one the player has | Good | Bad |
-|---|---|---|---|
-| **A. What's decided, and no more** | Plain finished rooms and their own furniture | Simplest | A player who never bought furniture walks into empty rooms |
-| **B. A welcome gift** (approved) | A, plus the look picked at the first visit: walls and floors in every room. Anyone without a bed or a sofa gets one in that look | Nobody has an empty home, and the first visit ends with a home that looks finished | In the smaller flat it gives away up to $900: $450 of walls and floors, and $450 for a bed and a sofa |
-| **C. Fully furnished** | A whole collection free, worth $1,530 | Finished at once | Nothing left to choose or buy, and it's unfair to players who paid for theirs |
+| Comes with every home | Costs money |
+|---|---|
+| Plain walls and floors, kitchen, bathroom, washer and dryer, lights and blinds. The player's own furniture moves in | Paint $50 a room, a floor $100 a room, a sofa $200, a bed $250, and every other piece |
 
-- **With B, the gift is given once, for the first home only.** Changing a wall or a floor later costs cash, as decided.
-- **What comes with the home doesn't change:** it still has no furniture in it, as Julie decided. The bed and sofa are a separate, one-time gift of ordinary
-  pieces, owned for good, and they move along to the next home.
-- **They need nothing new made:** the beds and sofas of all three collections are in the shop today.
+**So a player with no furniture walks into a finished but bare home.** The pages say that before they buy, so they can save for it (proposed; the wording is
+being agreed with Department 12):
+
+| Where | What it says |
+|---|---|
+| **One home**, under what comes with it | "Furniture isn't included." Then what this player is missing: "A bed and a sofa cost $450", "A bed costs $250" or "A sofa costs $200". With both: "Your bed and sofa fit here" |
+| **Buying**, under the cash left afterwards | The same sentence, so $4,300 left can be read beside $450 |
+
+- **It's a fact beside the price, never a condition.** Nobody has to buy furniture to buy a home.
+- **It's about six minutes of play,** and the studio keeps its own bed, so nobody is ever without one.
+- **The beds and sofas of all three collections are in the shop today,** at the same prices.
 
 ## 2. Prices from real earnings
 
@@ -135,6 +142,8 @@ about $20,000 once the tools are bought. So the first home has to cost less.
 | **Townhome** (three floors) | 18 | **$45,000** | 9 to 11 | 5 to 6 more when trading in the smaller flat |
 | **House** (own garden and driveway) | 20 | **$80,000** | 16 to 20 | 7 to 9 more when trading in a townhome |
 
+**These sums count a trade-in as giving back what the player paid.** The amount is open; if it's more, the next home comes sooner.
+
 **Does it fit with the rest?** A player who buys the smaller flat at 16 with one collection of furniture ($1,530), the helper at 17 ($15,000), and trades in
 each time:
 
@@ -153,8 +162,10 @@ each time:
 - **Cash only.** No Robux price for a home, and none for buying one sooner.
 - **Bought outright.** No rent, no loans, no bills, and nothing that can take a home away.
 
-**Moving up: trade in or keep.** The player chooses (approved). **Trade in** gives back everything they paid. **Keep both** costs the full
-new price. A player never loses money on a home, and the game remembers what each one paid, so a later price change is fair to everybody.
+**Moving up: trade in or keep.** The player chooses (approved). **Keep both** costs the full
+new price. **What a trade-in gives back is open.** Everything they paid was approved first; that afternoon Julie said: "i think it should give them back more money
+because of appreciation. but i need to think about this because i feel like it should become possibly a real estate deal where someone could buy it". The game remembers
+what each one paid, so a later price change is fair to everybody.
 
 ## 3. Two players, one address
 
@@ -240,7 +251,7 @@ inside only when the player is at their home, and measure the first flat before 
 - each home's walls, floors and kitchen;
 - how many of each piece of furniture they own;
 - whether Mr. Lockwood has called, and what they answered;
-- how far the design visit got, and whether the welcome gift was given.
+- how far the design visit got.
 
 Never saved or shown to others: visits, who lives where, prices paid, cash. A guest's screen gets only what stands in the rooms and the
 owner's display name. **No new save version is needed** (Gameplay): the new parts fill themselves in on older saves. Paying and getting the home are one
@@ -248,7 +259,7 @@ step, so closing the game can never keep one and lose the other.
 
 **Tested before anyone but Julie can buy:**
 1. **Money:** paid once and never twice; tapping Buy twice; closing the game at the very moment of buying; too little cash; trading in gives back
-   exactly what was paid, once.
+   exactly the amount the page showed, once.
 2. **An older save** opens with everything in it. A save with a home comes back right after leaving and on another server.
 3. **Two players who own the same flat,** inside at the same time: each sees only their own furniture and household; both can use the door;
    neither is stuck. This one needs two real people.
@@ -258,8 +269,9 @@ step, so closing the game can never keep one and lose the other.
 7. **On a real phone:** the whole path from the call to the key, both ways round, and how smooth it runs in a furnished flat.
 8. **Every body size** walks through the furnished rooms.
 9. **Every other test that starts in the studio** still works for a player who now starts at home.
-10. **The design visit:** skipped, stopped after one room, and finished; closing the game while trying a color (nothing paid, nothing changed); the
-    gift given once and never again, also after trading in.
+10. **The design visit:** skipped, stopped after one room, and finished; closing the game while trying a color (nothing paid, nothing changed); a
+    whole look paid once, and only for what it changes.
+11. **A player with no bed or sofa** reads what they cost before buying, on both pages. A player who has them doesn't.
 
 ## 7. Beside house jobs, dogs and the neighbors
 
@@ -293,36 +305,39 @@ step, so closing the game can never keep one and lose the other.
 1. Julie's answers to section 9. **Done, 2026-12-27.**
 2. The first flat's inside (block A's plan), finished completely and shown to Julie before the next. Meanwhile, Mr. Lockwood's desk.
    **On disk, not in Studio yet:** its rooms and places (`tools/westbridge-build/HomePlans.luau`) and its inside, laid out on them ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)).
-   **Waits for:** Julie's yes to the 13 models in that page's section 4, and a Studio turn after the next coordinated save.
-3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only. What's saved, the steps and the pages are drafted for Gameplay and
-   Department 12 in [HOME_BUYING_SAVE_AND_STEPS.md](HOME_BUYING_SAVE_AND_STEPS.md). Julie sees pictures of new pages before they're built.
+   Julie approved the 13 models in that page's section 4 ("Yes, make them", 2026-12-27). **Now in the Studio queue:** the list of rooms, then the models and the inside.
+   **An address goes on sale only after Julie has approved its finished inside,** and homes don't open before she has approved this first one.
+3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only. What's saved, the steps and the pages are agreed with Gameplay and
+   Department 12 in [HOME_BUYING_SAVE_AND_STEPS.md](HOME_BUYING_SAVE_AND_STEPS.md). Julie approved the pages on 2026-12-27 ("i love the home buying pages!!!"), so both
+   may start, in the repo only and behind a switch.
 4. Section 6's tests, with Julie buying the first home.
 5. Home visits, then block B's flats.
 6. Townhomes, then houses, each shown to Julie first.
 
-**It can't open before Level 16 exists.** No Studio work before the next coordinated save. Nothing is uploaded without Julie's yes for that item. She sees the 3D looks of
+**It can't open before Level 16 exists.** Nothing is uploaded without Julie's yes for that item. She sees the 3D looks of
 Mr. Lockwood and Ms. Costa first.
 
 ## 9. What Julie approved (2026-12-27)
 
-**All nine as recommended.** Verbatim: "1. yes too all".
+**All nine as recommended.** Verbatim: "1. yes too all". **That afternoon she changed point 8 and opened the amount in point 4.**
 
 | # | Question | Approved |
 |---|---|---|
 | 1 | **Can several players own the same address,** each seeing their own rooms and household inside? | **Yes** (choice A) |
 | 2 | **Townhomes at Level 18 and houses at Level 20?** (The flat at 16 is decided.) | **Yes** |
 | 3 | **About $20,000 and $28,000 for the two flats, $45,000 for a townhome, $80,000 for a house?** Cash only | **Yes** |
-| 4 | **When moving up, can players trade in the old home for everything they paid, or keep both?** | **Yes, their choice** |
+| 4 | **When moving up, can players trade in the old home for everything they paid, or keep both?** | **Yes, their choice.** The amount is **open** again: Julie leans to more than they paid, and is thinking about it |
 | 5 | **The studio stays free forever, and players start the game in the home they choose to live in?** | **Yes** |
 | 6 | **The five customers' homes aren't for sale,** with Ms. Young in flat A1? | **Yes** |
 | 7 | **Mr. Lockwood is the realtor,** at a desk upstairs in office A? | **Yes** |
-| 8 | **Day one:** only what's decided (A), a welcome gift of the first look with a bed and sofa for anyone without (B), or fully furnished (C)? | **B** |
+| 8 | **Day one:** only what's decided (A), a welcome gift of the first look with a bed and sofa for anyone without (B), or fully furnished (C)? | **A.** B was approved first; Julie then took the gift out |
 | 9 | **Decorating prices:** $50 a room for paint, $100 a room for a floor? | **Yes** |
 
 **With question 9:** the 12 paints and 9 floors on the color sheet.
 
-**An idea of Julie's for later. Not planned, not priced, not built:** "i was thinking maybe down the line they could sell there homes for cash or robux and
-they would get a portion of the money". It's separate from the trade-in, which gives everything back. Homes stay cash only for now. Marketing has checked Roblox's rules:
+**Open, Julie is thinking. Not planned, not priced, not built:** a trade-in that gives back more, and selling a home to someone. That morning: "i was thinking maybe down the line they could sell there homes for cash or robux and
+they would get a portion of the money". Executive Development's proposals for both are in the
+roadmap's entry of that afternoon; they aren't approved. Homes stay cash only for now. Marketing has checked Roblox's rules:
 a game can't pay a player Robux, and part of the price back in cash is fine ([HOME_RESALE_ROBUX_RULES_NOTE.md](../gameplay/HOME_RESALE_ROBUX_RULES_NOTE.md)).
 What's saved for each home leaves room for it.
 
