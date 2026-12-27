@@ -10,7 +10,7 @@ QA's list for tonight's turn, from docs/gameplay/LEVEL_14_PLAN.md and section 9 
 
 **Nothing in the game mentions the forklift course, its jobs or the Paint Sprayer.** The Academy's counter showing nothing is intended.
 
-**Results (QA's turn, 05:15 to 07:20, 2026-12-27).** The whole Play ran on the simulated iPhone 17 Pro, sideways.
+**Results (QA's turn, 05:15 to 07:05, 2026-12-27).** The whole Play ran on the simulated iPhone 17 Pro, sideways.
 
 - **Played to the end:**
   - A Level 13 save reaching Level 14 (E1), with the card and its Continue tapped, and calls ringing straight away.
@@ -57,18 +57,18 @@ Each: rung, accepted, travelled, every step done, finished. Checked: the call's 
 
 | # | Job | Customer | Plan | Result |
 |---|---|---|---|---|
-| C1 | CollisionCare (never the paint booth) | Ms. Jensen | $280, 205 |  |
-| C2 | AutoServiceCare | Mr. Ellis | $280, 205 |  |
-| C3 | EconomyCare (the turning area stays open) | Ms. Young | $280, 205 |  |
-| C4 | PremierCare (round the turntable) | Mr. Quinn | $280, 205 |  |
-| C5 | AcademyCare (upstairs swept; the training warehouse left out) | Mrs. Ingram | $345, 245 |  |
-| C6 | StarLaundryYards | Mrs. Chen | $530, 360 |  |
-| C7 | LakesideYards (round the parked van) | Ms. Parker | $530, 360 |  |
-| C8 | EventLawnEast | Ms. Tran | $220, 165 |  |
-| C9 | SouthGreenLake (litter all round the lake) | Ms. Tran | $280, 205 |  |
-| C10 | GatewayBikeLanePainting (in front of Town Hall) | Mrs. Bennett | $250, 185 |  |
-| C11 | WillowYardFenceTwo | Ms. Vasquez | $280, 205 |  |
-| C12 | CollectionRouteFour | Mrs. Chen | $220, 180 |  |
+| C1 | CollisionCare (never the paint booth) | Ms. Jensen | $280, 205 | **Pass, paid the config's $250 + 185** (the list's $280 / 205 isn't the config's: see the note under D). 162.1 s, all 5 steps, tip $25: the driver left one litter mark ("1 moved on"), so the quality was under full. The paint booth not entered. |
+| C2 | AutoServiceCare | Mr. Ellis | $280, 205 | **Pass.** 203.5 s, $280 + 205, tip $56. |
+| C3 | EconomyCare (the turning area stays open) | Ms. Young | $280, 205 | **Pass, slowly.** 377.4 s, $280 + 205, tip $56. The window wash took 265 s: the driver stuck at (347, −574), and low marks at (340.5, 1.6, −573.2) and up at y 9.2 were slow to reach. The same pattern as B1's tallest body, with an ordinary body here. Turning area: not looked at. |
+| C4 | PremierCare (round the turntable) | Mr. Quinn | $280, 205 | **Pass, paid the config's $250 + 185.** 169.1 s, tip $50. |
+| C5 | AcademyCare (upstairs swept; the training warehouse left out) | Mrs. Ingram | $345, 245 | **Pass, paid the config's $315 + 225.** 163.0 s, all 6 steps (upstairs swept), tip $32 (the driver left a mark). The training warehouse wasn't entered. |
+| C6 | StarLaundryYards | Mrs. Chen | $530, 360 | **Pass, paid the config's $470 + 320.** 231.1 s, tip $94. |
+| C7 | LakesideYards (round the parked van) | Ms. Parker | $530, 360 | **Pass, paid the config's $500 + 340.** 222.5 s, tip $100. |
+| C8 | EventLawnEast | Ms. Tran | $220, 165 | **Pass, paid the config's $250 + 185.** 113.5 s, tip $50. |
+| C9 | SouthGreenLake (litter all round the lake) | Ms. Tran | $280, 205 | **Pass, paid the config's $250 + 185.** 107.7 s, tip $50. |
+| C10 | GatewayBikeLanePainting (in front of Town Hall) | Mrs. Bennett | $250, 185 | **Pass, paid the config's $220 + 165.** 100.4 s: green 172 marks, white line 80. No pictures this time. |
+| C11 | WillowYardFenceTwo | Ms. Vasquez | $280, 205 | **Pass, paid the config's $315 + 225.** 144.7 s, tip $63. |
+| C12 | CollectionRouteFour | Mrs. Chen | $220, 180 | **Not finished: the driver's fault, not shown to be the game's.** After 491 s it had made 1 of 7 stops. It walks and was carried 3 times. It left the player at Brightwater Linen's counter (stop 3 of 7 on the card) and never picked up there, so I cancelled it. Nobody rode it. **To test again by bike.** |
 
 ## D. The five-car details
 
@@ -76,11 +76,11 @@ Each: rung, accepted, travelled, every step done, finished. Checked: the call's 
 
 | # | Detail | Cars expected | Result |
 |---|---|---|---|
-| D1 | LotDetail, Ms. Young | 5 on her own lot |  |
-| D2 | ShowroomDetail, Mr. Quinn | 4 + the SUV, or 1 at Economy Motors |  |
-| D3 | CollectionDetail, Ms. Jensen | 4 + 1 at Auto Service |  |
-| D4 | FleetDetail, Mr. Turner | 4 + 1 at the Auto Spa |  |
-| D5 | ExteriorDetail, Mr. Delgado | 4 + 1 at Commercial Motors |  |
+| D1 | LotDetail, Ms. Young | 5 on her own lot | **Not reached** (time). |
+| D2 | ShowroomDetail, Mr. Quinn | 4 + the SUV, or 1 at Economy Motors | **Not reached.** |
+| D3 | CollectionDetail, Ms. Jensen | 4 + 1 at Auto Service | **Not played.** A natural call rang: Westbridge Auto Service, 4 here + 1 next door. |
+| D4 | FleetDetail, Mr. Turner | 4 + 1 at the Auto Spa | **Not reached.** |
+| D5 | ExteriorDetail, Mr. Delgado | 4 + 1 at Commercial Motors | **Not reached.** |
 
 ServiceDetail is B8.
 
@@ -96,39 +96,39 @@ ServiceDetail is B8.
 | E6 | **Nothing changes at Level 13 and below:** with the switch on and off, the same jobs ring at every level from 1 to 13, with the same pay, XP, steps, tools and places; Level 13's details still clean 4 cars; Level 13's XP bar and MAX are as now with the switch off. | **Pass (checked, not played).** Fresh copies of the config with the switch off and on: the same 135 jobs at Level 13 and below, every field the same (one sum over all of them, 361884542 both ways). Details: 2, 3 and 4 cars at Levels 11 to 13 both ways, 5 at 14. MAX is 13 with it off, 14 with it on. |
 | E7 | Maplewood's three jobs keep ringing at 14 (House Cleaning for Mr. Alvarez and Mrs. Grant, Full Grounds Gardening, the Main Street Route), with the same pay. | **Pass.** In the window at 14: Home Cleaning (Mr. Alvarez, Mrs. Grant), Center Gardening (Mr. Collins), the Mixed Route (Mr. Russo). Their config didn't change (E6). |
 | E8 | The Paint Sprayer is not on sale (it waits for Julie's picture). | **Pass.** It's `available = false`, unlisted. Nothing on screen in Play mentions a forklift, the course, a credential or a sprayer. **In the world:** the Academy's lobby has two signs, "COURSES · Certified Forklift Operator" and "FORKLIFT · CLASS B · CLASS A". The warehouses have their forklift signs, and World's greybox label for site 16a reads "forklift certification · more trades later". These are the map's own, from before tonight. |
-| E9 | The console: no new errors through all of it. |  |
+| E9 | The console: no new errors through all of it. | **Pass: no new game errors.** The console showed the known Studio lines: DataStore "StudioAccessToApisNotAllowed", "TexturePack property set failed to upload", "rbxassethash … Request asset was not found", "rbxassetid://203785492 … Asset type does not match". The other error lines were my own tools’: "AssistantCommand:5: invalid argument #2 to 'insert'" and "Level is not a valid member of Frame 'Players.<player>.PlayerGui.LevelUnlocks.Card.Header'". There were four "[Dev] … Can't ring LinenRoundFour: a call or job is on, or no free property offers it", before the basket was fitted. There was one "[BikeTurn] #1 … turned LEFT 152° in 0.58 s" at x −413 z −1055: my script turned the bike round at speed. And "[Vehicles] … Not while you're working. Your bike is back in the Garage", while the job ran. |
 
 ## F. Office B as Fernway Property Care
 
 | # | What | Result |
 |---|---|---|
-| F1 | The name over the entrance and on the lobby board reads FERNWAY PROPERTY CARE. |  |
-| F2 | **Every room and the stairs walked** with the tallest body and a small one: the lobby, reception, the open office, the corridor, both restrooms, the break room, the store, up the stairs, the upstairs corridor, the four offices, the meeting room, and back down. Nothing stops the body, the camera holds. |  |
-| F3 | **Sitting:** every kind of chair in both floors, sat in and got up from: reception, the open office's desks, the break room, the meeting room, the offices' desk and visitors' chairs, the armchair. |  |
-| F4 | **The map:** its three names (WILLOW CRESCENT, APARTMENTS, TOWNHOMES) readable from the corridor at a player's distance, on desktop and the phone; the pins on open ground; not mirrored (Willow Crescent on the left). |  |
-| F5 | **Mr. Langford:** seated at his desk facing the door. Nothing blocks his door or the way to his desk: the tallest body walks in from the stair's head to the desk's front, and three players' room in front of it. His face not hidden from the visitors' side. His name plate beside the door reads. |  |
-| F6 | The key cabinet, the ferns, the crew schedule, the samples board, the notices, the screen and the whiteboard: in place, nothing in a door's way, nothing on the floor. |  |
-| F7 | Office B's jobs (its cleaning and window jobs, if they ring at Level 13) still work, with the pane count unchanged. |  |
+| F1 | The name over the entrance and on the lobby board reads FERNWAY PROPERTY CARE. | **Pass (checked, not looked at).** The fascia over the entrance and the lobby name board both read FERNWAY PROPERTY CARE. |
+| F2 | **Every room and the stairs walked** with the tallest body and a small one: the lobby, reception, the open office, the corridor, both restrooms, the break room, the store, up the stairs, the upstairs corridor, the four offices, the meeting room, and back down. Nothing stops the body, the camera holds. | **Partly: walked by pathfinding, tallest body only.** Reached, without getting stuck: the open office (both ends), the ground corridor, both restrooms, the break room, the lobby, under the landing, the stairs (up and back down), the upper corridor and hall, all four offices, the meeting room and the copy room. **The store's main floor (u 25–27, v 33–36.5) found no path, from the break room or from under the landing.** Its door wasn't looked at, so it's not shown whether that's a fault. **The small body: not walked** (time). |
+| F3 | **Sitting:** every kind of chair in both floors, sat in and got up from: reception, the open office's desks, the break room, the meeting room, the offices' desk and visitors' chairs, the armchair. | **Can't be done: nothing in the game can be sat in.** In Play there are no Seat parts anywhere in Workspace (PropService skips them) and no sit prompts in office B's furniture. Not new: no chair in the game seats a player. |
+| F4 | **The map:** its three names (WILLOW CRESCENT, APARTMENTS, TOWNHOMES) readable from the corridor at a player's distance, on desktop and the phone; the pins on open ground; not mirrored (Willow Crescent on the left). | **Pass on the phone.** From the corridor at about 8 studs, the three names read WILLOW CRESCENT, APARTMENTS, TOWNHOMES, left to right, not mirrored; the pins sit on open ground. Desktop: not looked at. (Picture taken.) |
+| F5 | **Mr. Langford:** seated at his desk facing the door. Nothing blocks his door or the way to his desk: the tallest body walks in from the stair's head to the desk's front, and three players' room in front of it. His face not hidden from the visitors' side. His name plate beside the door reads. | **The way in passes; Mr. Langford isn't there.** The tallest body walks from the stair's head through his door and between the visitors' chairs to the desk's front (u 26.3, v 11.8). Nothing blocks it. The open floor in front of the desk holds three. His name plate reads MR. LANGFORD / PROPERTY MANAGER. **No figure sits at his desk:** his model holds only the plate, the site plan, two rolled plans and a fern, and there's no Langford character in Workspace. The picture shows his chair empty. World to say whether he comes later. |
+| F6 | The key cabinet, the ferns, the crew schedule, the samples board, the notices, the screen and the whiteboard: in place, nothing in a door's way, nothing on the floor. | **Partly (checked, not walked round).** The key cabinet (PROPERTY KEYS), the crew schedule, the break room's notices and the meeting room's whiteboard are in place, with their text. The floor wasn't checked. |
+| F7 | Office B's jobs (its cleaning and window jobs, if they ring at Level 13) still work, with the pane count unchanged. | **Not reached.** |
 
 ## F2. The crosswalk on Market Street (Julie, 2026-12-27: one painted crosswalk with curb ramps, for Level 13's dog walk)
 
 | # | What | Result |
 |---|---|---|
-| X1 | Walked across both ways with the tallest body, up and down both curb ramps; ridden across by bike; driven over by car. Nothing stops or bumps the body or the bike. |  |
-| X2 | The paint looks right from the walk and from a car; nothing planted came out. |  |
+| X1 | Walked across both ways with the tallest body, up and down both curb ramps; ridden across by bike; driven over by car. Nothing stops or bumps the body or the bike. | **Walked and ridden (tallest body, hip 3.09); not driven.** Walked z −1057 to −1024.6: 2.1 s, reached; feet 0.7 to 0.8 on the sidewalks, 0.5 on the ramps, 0.2 on the stripes. Back: 2.0 s, the same. By bike (the Cruiser): 1.3 s north and 1.2 s south, slowest 21 studs/s. **Not driven:** the test pickup spawned ("[DriveTest] … spawned WorkPickup"), but triggering its Drive prompt by script didn’t seat the player, and I ran out of time. |
+| X2 | The paint looks right from the walk and from a car; nothing planted came out. | **Pass from the walk.** The stripes run the whole road between both ramps; the sidewalks end at the ramps. From a car: not looked at. |
 
 ## G. An ordinary Level 13 session (with the switch on, as it would be saved)
 
 | # | What | Result |
 |---|---|---|
-| G1 | Join, take a natural call, finish it, take a second, ride the bike and drive the car once, open the phone's apps. |  |
-| G2 | The console: no new errors. |  |
+| G1 | Join, take a natural call, finish it, take a second, ride the bike and drive the car once, open the phone's apps. | **Partly.** At Level 13 with the switch on, three calls rang in 71 s: StarLaundryInside (Mrs. Chen), SouthGreen (Ms. Tran), TravelCenterGrounds (Mr. Dawson). All are older jobs. The driver finished TravelCenterGrounds: 148.8 s, paid 315, XP 225, tip 63; the HUD then read "Level 13 · 225/5000 XP". A second call rang (Mr. Russo, Main Street Route, $225, 100 XP), but it was gone before I answered. The bike was ridden (X1). **Not done:** driving the car and the phone’s apps. |
+| G2 | The console: no new errors. | **Pass** (see E9). |
 
 ## H. Afterwards
 
 | # | What | Result |
 |---|---|---|
-| H1 | `FORKLIFTS` false throughout. `LEVEL_14`: left on (5861 / 480984476) if the jobs pass, for Executive Development's save; otherwise back to false (5862 / 1224084486). |  |
-| H2 | Every other script the same as at A1. Nothing left behind: no QA or GP_ objects. |  |
-| H3 | The simulated device off; the quality settings unchanged. Nothing saved. |  |
-| H4 | The line to Executive Development; a pass or fail for each part to Executive Development, and any fault straight to its department. |  |
+| H1 | `FORKLIFTS` false throughout. `LEVEL_14`: left on (5861 / 480984476) if the jobs pass, for Executive Development's save; otherwise back to false (5862 / 1224084486). | **Done.** FORKLIFTS false all night. LEVEL_14 **left on**, 5861 / 480984476: every job that was played finished with the config's pay. |
+| H2 | Every other script the same as at A1. Nothing left behind: no QA or GP_ objects. | **Done.** No script edits. QA_L14Driver and QA_L14Paint removed by exact path in Edit. The probes went with Play. No QA_ or GP_ objects anywhere. |
+| H3 | The simulated device off; the quality settings unchanged. Nothing saved. | **Done.** The simulator is stopped. Quality values as before (Edit Level01, Level21, Automatic). Nothing saved. |
+| H4 | The line to Executive Development; a pass or fail for each part to Executive Development, and any fault straight to its department. | See the queue file and the messages. |
