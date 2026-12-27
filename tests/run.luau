@@ -27830,6 +27830,79 @@ test("office park: office B is Fernway Property Care, its touches office B's onl
 	eq(src:find("function OP.fernway()", 1, true) ~= nil, true, "the in-place run")
 end)
 
+-- (2026-12-27) Roblox refuses modules that load each other in a loop: whoever is in it fails, and the server
+-- doesn't start. ForkliftLink loaded ForkliftService at its top, which led back to JobService and to it.
+test("(2026-12-27) no script loads itself again through the ones it loads", function()
+	local fs = require("@lune/fs")
+	local files: { [string]: string }, loads: { [string]: { string } } = {}, {}
+	local function walk(dir: string)
+		for _, name in fs.readDir(dir) do
+			local path = `{dir}/{name}`
+			if fs.isDir(path) then
+				walk(path)
+			elseif name:match("%.luau$") and not name:match("^init%.") then
+				files[(name:gsub("%.luau$", ""))] = path
+			end
+		end
+	end
+	walk("src/server")
+	walk("src/client")
+	walk("src/shared")
+	-- what a module loads as it's loaded: the lines at its top level, and a module it looks up there
+	-- (what's inside a function is loaded later, once everything is)
+	local function loadsOf(src: string): { string }
+		local out = {}
+		for line in (src:gsub("\r", "") .. "\n"):gmatch("(.-)\n") do
+			if line:match("^%a") then
+				for path in line:gmatch("require%b()") do
+					local name = path:match("([%w_]+)%)$") or path:match('"([%w_]+)"%)')
+					if name and files[name] then
+						table.insert(out, name)
+					end
+				end
+				for name in line:gmatch('script%.Parent:FindFirstChild%("([%w_]+)"%)') do
+					if files[name] then
+						table.insert(out, name)
+					end
+				end
+			end
+		end
+		return out
+	end
+	local n = 0
+	for name, path in files do
+		loads[name] = loadsOf(fs.readFile(path))
+		n += #loads[name]
+	end
+	eq(n > 500, true, `{n} loads read`)
+	local function loop(): string?
+		local state, stack, found = {}, {}, nil :: string?
+		local function go(name: string)
+			state[name] = 1
+			table.insert(stack, name)
+			for _, other in loads[name] or {} do
+				if state[other] == 1 then
+					found = found or table.concat(stack, " > ", table.find(stack, other)) .. " > " .. other
+				elseif not state[other] then
+					go(other)
+				end
+			end
+			table.remove(stack)
+			state[name] = 2
+		end
+		for name in loads do
+			if not state[name] then
+				go(name)
+			end
+		end
+		return found
+	end
+	eq(loop(), nil, "a loop of loading")
+	-- and it would have caught the forklifts'
+	loads.ForkliftLink = loadsOf('local found = script.Parent:FindFirstChild("ForkliftService")')
+	eq(loop() ~= nil, true, "the forklifts' loop is seen")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
