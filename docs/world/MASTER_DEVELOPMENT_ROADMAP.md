@@ -729,6 +729,28 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Julie's answers on Level 15, the helper and the trees (2026-12-26, about 23:20).** Asked eight numbered
+questions; Julie, verbatim: "1. yes 2. are these new? 3. yes 199 robux level 15 and 16 $15000 level 17. 5.
+Yes, about one in every ten calls unless you have a high score for landscaping then 2 out of 10 calls  6. yes
+i like this idea 7. yes all three, plus the giant grassy areras in maple wood by the park and by the townhall.
+could also get 5 to 9 houses in maplewood too 8. leaves, mowing, all windows that you can reach". **Confirmed:**
+1. **Far single trees draw with less detail,** kept only if no view gets slower (World, branch world/tree-fidelity).
+2. **Dog walks: not answered yet.** Julie asked if they're new. They are; the two old walks end by Level 9.
+3. **The helper:** a person who does a third, on whole-property jobs only; the job's pay and XP don't change.
+   **199 Robux at Levels 15 and 16; $15,000 cash from Level 17.** (This replaces the proposals of "only at 15" and
+   "cash from 16".) Creating the product and putting it on sale still needs its own yes.
+4. **Whole-property calls at Level 15:** Willow Crescent ($845), the apartments ($785), the townhomes ($405), about
+   1 in every 10 calls, or **2 in 10 for a player with a high Landscaping skill.**
+5. **The caller:** a new property manager from Fernway Property Care, which is also office B's business.
+6. **Big mowing jobs:** the bandstand ($375), the trail ($405), the park ($440), **plus Maplewood's other big lawns.**
+7. **A whole-property job in Maplewood too,** 5 to 9 houses.
+8. **Town Hall's bigger job is leaves, mowing and every window a player can reach.** No portico wash, no litter.
+
+**Proposed (Executive Development):** what counts as a high Landscaping skill; that "by the townhall" covers both the
+Community Center's lawns and the west-end green in Maplewood and the open grass near Westbridge's Town Hall; that
+the Maplewood job is all 8 houses on Oak Lane and Birch Court. Pay is estimated until timed in Studio. Level 14
+comes first.
+
 **Version 135 is live: all 33 Westbridge homes (2026-12-26, about 23:15).** Julie: "I did publish 135
 already i forgot to tell you but that tree is on the sidewalk." It replaces version 129. 7 Birch Court's
 big maple is out in Studio (main 870d2c2). The tree on the sidewalk is the small dogwood beside it: its

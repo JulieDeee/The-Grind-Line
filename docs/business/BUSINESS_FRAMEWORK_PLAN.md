@@ -46,6 +46,17 @@ to wait until level 16 or 17 and pay alot of cash for the helper".
   never-sold list): the first Robux item that helps with work. Nobody needs it to progress, and cash buys the same one later.
   No product is created and no price is set without Julie's yes.
 
+**Decided (Julie, 2026-12-26, later the same evening; replaces the open points above).** Verbatim: "3. yes 199 robux level 15
+and 16 $15000 level 17. 5. Yes, about one in every ten calls unless you have a high score for landscaping then 2 out of 10
+calls  6. yes i like this idea".
+- **The helper** is a person who does a third of the work, on whole-property jobs only. The pay and XP of a job don't change.
+- **199 Robux at Levels 15 and 16; $15,000 cash from Level 17.** So cash opens the helper at the same level as the business.
+  The product isn't created or sold without a separate yes from Julie.
+- **Whole-property calls:** about 1 in 10, or 2 in 10 with a high Landscaping skill (how high is Gameplay's to propose).
+- **The caller** is a new property manager from **Fernway Property Care,** which is also the business in office B (site 23).
+- **Level 17 needs care:** the helper's $15,000 and starting a business ask for the player's cash at the same time. The
+  Level 17 plan has to price the start of a business with that in mind.
+
 ## 1. Where Department 05 stands today
 
 **Who works on it:** Julie is starting a Department 05 session (2026-12-19), with design work first.
