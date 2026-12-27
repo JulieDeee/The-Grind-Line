@@ -427,3 +427,62 @@ The four upstairs offices keep what they have. Their framed pictures are already
 - The map board takes Julie's picture, `rbxassetid://128610120510198`, whole, at 6.2 × 3.1. Its
   three pins and three name cards go where the table under "What has to be made" puts them.
 - The hard hats go in only after Julie's look at the sample.
+
+### Mr. Langford's office (proposal, 2026-12-27)
+
+Mr. Langford, Fernway's property manager, gets his own office upstairs. Players meet him there for
+Level 15's work. Julie: "i love that idea but i think he should be sitting at hisdesk"
+(2026-12-27). **This is a proposal**: Julie sees it first.
+
+**Which office: office 2,** the one nearest the stairs.
+
+- Its door (u 24.35–28.35) is straight across the corridor from the stair's head (u 23.2–30.6), so
+  a player stepping off the stair is looking into it. The other three doors are 11 or more along
+  the corridor.
+- It keeps everything it has: the desk facing the door, the three chairs, the bookshelf, the
+  armchair and Maple Street in Autumn over it, and the desk clock.
+
+**Where he sits:** in the desk's own chair, facing the door, so players coming in meet him face to
+face across the desk. Gameplay seats him; the chair stays a walk-through piece.
+
+**Room checked:**
+
+- **For him:** 7.0 from the desk's front edge (v 7.6) back to the Commerce Way glass (v 0.6). The
+  chair has its 3 (v 4.6–7.6), and the 4 along the glass stays free behind him. His knees go under
+  the desk: its top's underside is 2.8 high, with 4.2 clear between the panel ends (u 24.25–28.45).
+- **For three players:** two can sit in the visitors' chairs (v 11.8), and there's 5.6 × 15.3 of
+  open floor behind those chairs, from v 13.4 to the door's kept-clear area at v 19, and from the
+  bookshelf (u 19.5) to the far partition (u 34.8). Three players can stand side by side across the
+  desk's width with room to spare, and the way in and out stays clear.
+
+**Two small moves, so his face isn't hidden:** today the desk computer's screen stands just left of
+the chair's middle (at u c − 0.6). It's 1.85 wide and its top is 4.55 above the floor, about where
+a seated person's face is, so from the visitors' side it would hide most of his face.
+
+| Piece | Today | Proposed |
+|---|---|---|
+| The desk computer | at (c − 0.6, 8.7) | slid 0.9 toward the desk's end, to (c − 1.5, 8.7) = (24.85, 8.7). Still on the desk, its screen still toward him. |
+| His chair | at (c, 6.2) | slid 0.4 the other way, to (c + 0.4, 6.2) = (26.75, 6.2). Still in its 3, at the desk. |
+
+- Then the screen ends at u 25.78 and his head starts at about u 26.15. Players straight in front
+  of the desk, or on the side away from the screen, see him in full. From the screen's side, its
+  corner may still cross his shoulder.
+- Nothing comes out and no walk changes. Both pieces move along the desk.
+- This is office B's office 2 only. Office A's is unchanged.
+
+**The touches that make it his:** on the desk and one wall, in office B's own terms (c = 26.35).
+The desk top is u 23.85–28.85 × v 7.6–10.4, 3.0 high.
+
+| Touch | What it is | Where | Made from |
+|---|---|---|---|
+| His name by the door | A fern-green plate with white letters: MR. LANGFORD over PROPERTY MANAGER, 1.4 × 0.8 | beside the door on the corridor side, at u 28.75–30.15, 4.8 to 5.6 high, facing the corridor and the stair's head (+v). Beside the door, not on it, because the door stands open into the office. | parts, with its lettering, like the lobby's name board |
+| The site plan, open | Julie's property map printed small on a sheet, 1.6 × 0.8, lying flat in front of him and turned to read from the visitors' side, as if he's showing it to them | centred at (26.75, 9.9), on the desk's visitor half | a thin part carrying the map's picture (`rbxassetid://128610120510198`, already uploaded): nothing new |
+| Two rolled plans | Two rolls of plan paper, 1.4 long and 0.18 across, cream, lying side by side | the clock's end of the desk, past the clock: u 28.35–28.75 × v 8.95–10.35 | two cylinders: parts |
+| A small fern | The Potted Fern at 0.6 of its size, 1.0 × 1.0 × 1.0 | the screen's end of the desk, on the visitors' side, centred at (24.5, 9.85), in front of the moved screen | the home catalog's Potted Fern, scaled down: nothing new |
+
+- **Checked on the desk:** the plan, the rolls and the fern sit on the visitor half (v 9.3–10.4),
+  clear of the screen's foot (v 8.4–9.0) and the clock (about v 7.8–8.9 at u 27.7–28.8). None
+  stands taller than 1.0, so none hides him.
+- **The plate** is in the corridor's wall, flat (0.05), like the prints. It's 3.3 from the
+  Botanical print between offices 2 and 3. The corridor stays 6 wide.
+- **No collisions, no new lights, no uploads.** Lettering stays 50 characters or fewer.
