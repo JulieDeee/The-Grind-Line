@@ -4,14 +4,18 @@ QA's list for tonight's turn, from docs/gameplay/LEVEL_14_PLAN.md and section 9 
 
 **Not part of this:** the forklift, its course and its three jobs. `Levels.FORKLIFTS` stays off throughout. Ms. Tran's Club Plaza Care is Level 15's.
 
-**Order:** every new *kind* of work first (part B), then the rest (C to H). If time runs out, the report says exactly what wasn't tested.
+**Order (Executive Development, 2026-12-27):** first a Level 13 save reaching Level 14 with only this switch on, and calls ringing (E1 to E3); then every new *kind* of work (part B); then the rest. The hand-over is by about 7:45, done or not, and the report says plainly what was played, what was only checked, and what wasn't reached.
+
+**Prices:** Gameplay timed all 19 jobs in Studio on 2026-12-27 and re-priced them (gameplay-level14-turn/TURN.md in Executive Development's notes). The tests expect the config's pay and XP, so the "Plan" figures below are the plan's, not what's checked.
+
+**Nothing in the game mentions the forklift course, its jobs or the Paint Sprayer.** The Academy's counter showing nothing is intended.
 
 ## A. Setup and rules
 
 | # | What | Result |
 |---|---|---|
-| A1 | Claim the line. Record Studio's script digest and `Config/Levels`' sum before anything changes (Gameplay's note: 5862 / 1224084486 with both switches off). | |
-| A2 | **The switch goes on only inside the tests:** in Edit, `Levels.LEVEL_14 = true`, `Levels.FORKLIFTS` stays false. Back to false before the line is freed. The sum is checked again. | |
+| A1 | Claim the line. Record Studio's script digest and `Config/Levels`' sum before anything changes: 5862 / 1224084486 with both switches off (Gameplay's sum). | |
+| A2 | **The switch:** in Edit, `Levels.LEVEL_14 = true`, `Levels.FORKLIFTS` stays false: the module reads 5861 / 480984476. Nobody has played with only this switch on, so that comes first (E1 to E3). If the jobs pass, it stays on for Executive Development's save; if not, it goes back to 5862 / 1224084486. | |
 | A3 | **An older save moving up.** Studio can't load a real save (API access is off), so each Play builds one the way a real Level 13 player has it: Level 13 reached under Level 13's rules, stars, cash, an owned bike and car, kits and tools bought, Level 13 jobs done, the phone used. | |
 | A4 | **Phone-sized screen:** Studio's simulated iPhone 17 Pro held sideways, for the level-up and each new job's call, job card and finish. Desktop for the rest. Jobs are run through the game's own remotes, as in sections 26 to 29. At least one new job is also played by taps on the phone. | |
 | A5 | The tallest body (hip 3.09, head 6.76) for walking checks; a second, small body for one walk through office B. | |
@@ -88,7 +92,14 @@ ServiceDetail is B8.
 | F6 | The key cabinet, the ferns, the crew schedule, the samples board, the notices, the screen and the whiteboard: in place, nothing in a door's way, nothing on the floor. | |
 | F7 | Office B's jobs (its cleaning and window jobs, if they ring at Level 13) still work, with the pane count unchanged. | |
 
-## G. An ordinary Level 13 session (the switch off)
+## F2. The crosswalk on Market Street (Julie, 2026-12-27: one painted crosswalk with curb ramps, for Level 13's dog walk)
+
+| # | What | Result |
+|---|---|---|
+| X1 | Walked across both ways with the tallest body, up and down both curb ramps; ridden across by bike; driven over by car. Nothing stops or bumps the body or the bike. | |
+| X2 | The paint looks right from the walk and from a car; nothing planted came out. | |
+
+## G. An ordinary Level 13 session (with the switch on, as it would be saved)
 
 | # | What | Result |
 |---|---|---|
@@ -99,7 +110,7 @@ ServiceDetail is B8.
 
 | # | What | Result |
 |---|---|---|
-| H1 | Both switches false; `Config/Levels`' sum back to its value from A1. | |
-| H2 | The script digest the same as at A1. Nothing left behind: no QA or GP_ objects. | |
+| H1 | `FORKLIFTS` false throughout. `LEVEL_14`: left on (5861 / 480984476) if the jobs pass, for Executive Development's save; otherwise back to false (5862 / 1224084486). | |
+| H2 | Every other script the same as at A1. Nothing left behind: no QA or GP_ objects. | |
 | H3 | The simulated device off; the quality settings unchanged. Nothing saved. | |
 | H4 | The line to Executive Development; a pass or fail for each part to Executive Development, and any fault straight to its department. | |

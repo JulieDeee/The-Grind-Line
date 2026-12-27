@@ -1,8 +1,11 @@
 # Level 14: the plan (Gameplay, 2026-12-25; approved by Julie, 2026-12-26)
 
-**Status: approved in full by Julie on 2026-12-26** (the job list, the last open question: "yes use this list"). **Nothing is built yet,**
-and nothing in Studio or in the game's code has changed. Building and pricing start once all 33 homes are done (houses 5 and 6 are
-left) and Executive Development gives the word. Julie asked for the plan on 2026-12-25 ("Yes, draft it").
+**Status: approved in full by Julie on 2026-12-26** (the job list, the last open question: "yes use this list"). **Built, timed in Studio
+on 2026-12-27, and switched off.** Every price below follows the measured time, except the three forklift jobs' (section 6).
+
+**The regular jobs may open first** (Julie, 2026-12-27: "3. yes"), if they pass QA, without waiting for the forklift. They have their own switch,
+`Levels.LEVEL_14`. The course, its three jobs and the Paint Sprayer stay off (`Levels.FORKLIFTS`) until Julie has seen the pictures and driven the
+forklift on a phone.
 
 **Changed on 2026-12-26:** Ms. Tran's Club Plaza Care moves to Level 15 (Julie: "yes lets move ms trans to 15"). The counts and the
 call check below are done again without it.
@@ -22,8 +25,8 @@ call check below are done again without it.
 - **Julie's answers** are in section 2. Nothing is open. Julie still sees the pictures of the forklift and the Paint Sprayer, and
   drives the forklift on a phone, before those open.
 
-**Every time here is an estimate.** Pay and XP are worked out from it by the approved framework. Each job is timed in Studio
-before it gets a price, as at Level 13, where most came out shorter than planned.
+**Every job is timed.** A test player walked, washed, mowed and painted each one in Studio on 2026-12-27, from arriving to the reward, to
+the nearest 15 seconds. Pay and XP follow from that by the approved framework. "Planned" is the estimate each started from.
 
 ## 1. What Julie has already decided
 
@@ -94,14 +97,14 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 
 **The car dealers and the Academy: washing joins the sweep, windows and litter (6)**
 
-| Job | Customer | Level 13's job, plus | Estimate, pay, XP |
-|---|---|---|---|
-| Showroom, windows, lot and apron | Mr. Turner, Commercial Motors | washing the service apron | 150 s, $315, 225 |
-| Body shop, windows, lot and apron | Ms. Jensen, Collision & Recovery | washing the apron and lane by the bays; never the paint booth | 135 s, $280, 205 |
-| Service hall, windows, lot and apron | Mr. Ellis, Auto Service | washing the apron in front of the bays | 135 s, $280, 205 |
-| Sales floor, windows and lot | Ms. Young, Economy Motors | washing the aisle between the two rows of cars; the turning area stays open | 135 s, $280, 205 |
-| Showroom, leaves, litter and plaza | Mr. Quinn, Premier | washing the display plaza, round the turntable | 135 s, $280, 205 |
-| Both floors, windows, lot and walk | Mrs. Ingram, T&L Academy | sweeping upstairs; washing the covered walk to the entrance | 165 s, $345, 245 |
+| Job | Customer | Level 13's job, plus | Time, pay, XP | Planned |
+|---|---|---|---|---|
+| Showroom, windows, lot and apron | Mr. Turner, Commercial Motors | washing the service apron | 135 s, $280, 205 | 150 s, $315 |
+| Body shop, windows, lot and apron | Ms. Jensen, Collision & Recovery | washing the apron and lane by the bays; never the paint booth | 120 s, $250, 185 | 135 s, $280 |
+| Service hall, windows, lot and apron | Mr. Ellis, Auto Service | washing the apron in front of the bays | 135 s, $280, 205 | the same |
+| Sales floor, windows and lot | Ms. Young, Economy Motors | washing the aisle between the two rows of cars; the turning area stays open | 135 s, $280, 205 | the same |
+| Showroom, leaves, litter and plaza | Mr. Quinn, Premier | washing the display plaza, round the turntable | 120 s, $250, 185 | 135 s, $280 |
+| Both floors, windows, lot and walk | Mrs. Ingram, T&L Academy | sweeping upstairs; washing the covered walk to the entrance | 150 s, $315, 225 | 165 s, $345 |
 
 - Each takes the place of that customer's Level 13 inside job.
 - **Mrs. Ingram's training warehouse stays out of it,** because the forklift course uses that floor all day. The Academy's hours
@@ -109,11 +112,11 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 
 **Van lanes and yards join the outside jobs (3)**
 
-| Job | Customer | Level 13's job, plus | Estimate, pay, XP |
-|---|---|---|---|
-| Lawn, dock and transfer yard | Mrs. Chen, Star Laundry | washing the transfer yard | 255 s, $530, 360 |
-| Plaza, dock and van lane | Ms. Vasquez, Brightwater Linen | washing half the van lane | 225 s, $470, 320 |
-| Lawns, dock and van apron | Ms. Parker, Lakeside | washing half the van apron, round the parked van | 255 s, $530, 360 |
+| Job | Customer | Level 13's job, plus | Time, pay, XP | Planned |
+|---|---|---|---|---|
+| Lawn, dock and transfer yard | Mrs. Chen, Star Laundry | washing the transfer yard | 225 s, $470, 320 | 255 s, $530 |
+| Plaza, dock and van lane | Ms. Vasquez, Brightwater Linen | washing half the van lane | 225 s, $470, 320 | the same |
+| Lawns, dock and van apron | Ms. Parker, Lakeside | washing half the van apron, round the parked van | 240 s, $500, 340 | 255 s, $530 |
 
 - **These are the longest jobs of the level.** With the whole van lane or van apron they would reach the 5-minute limit, so
   the other halves wait for Level 15.
@@ -121,25 +124,27 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 
 **Mrs. Bennett and Ms. Tran (5)**
 
-| Job | Customer | Tasks | Estimate, pay, XP | Takes the place of |
-|---|---|---|---|---|
-| Bike Lane Painting, Commerce Way | Mrs. Bennett | roll the green; paint the white edge line | 120 s, $250, 185 | nothing: new |
-| Bike Lane Painting, Gateway Drive | Mrs. Bennett | the same, in front of Town Hall | 120 s, $250, 185 | nothing: new |
-| Event Lawn, west side | Ms. Tran | mow about two thirds more of the lawn, up to 10 studs from the event's tables; pick up the litter along its longer path | 105 s, $220, 165 | Event Lawn, southwest |
-| Event Lawn, east side | Ms. Tran | the same on the other side | 105 s, $220, 165 | Event Lawn, southeast |
-| South Green and Lake Path | Ms. Tran | mow; pick up the litter all the way round the lake | 135 s, $280, 205 | South Green |
+| Job | Customer | Tasks | Time, pay, XP | Planned | Takes the place of |
+|---|---|---|---|---|---|
+| Bike Lane Painting, Commerce Way | Mrs. Bennett | roll the green; paint the white edge line | 90 s, $190, 150 | 120 s, $250 | nothing: new |
+| Bike Lane Painting, Gateway Drive | Mrs. Bennett | the same, in front of Town Hall | 105 s, $220, 165 | 120 s, $250 | nothing: new |
+| Event Lawn, west side | Ms. Tran | mow about two thirds more of the lawn, up to 10 studs from the event's tables; pick up the litter along its longer path | 120 s, $250, 185 | 105 s, $220 | Event Lawn, southwest |
+| Event Lawn, east side | Ms. Tran | the same on the other side | 120 s, $250, 185 | 105 s, $220 | Event Lawn, southeast |
+| South Green and Lake Path | Ms. Tran | mow; pick up the litter all the way round the lake | 120 s, $250, 185 | 135 s, $280 | South Green |
 
 - **The middle of the event lawn stays free** for the event setup, serving and tear-down, so an event never stops these jobs.
   The two lawns by the bandstand wait for Level 15.
+- **Commerce Way's lane is shorter than planned,** 132 studs of it, because its kerb turns away at the west end. So it pays less than Gateway
+  Drive's 144.
 - **The bike lanes** work like Level 13's parking spaces: worn grey patches that go as the roller passes, with the finished
   paint exactly as it is today. Only the painted stretch closes, and riders pass in the road.
 
 **The houses (2)**
 
-| Job | Customer | Tasks | Estimate, pay, XP |
-|---|---|---|---|
-| Yard, Driveway and Fence, 1 Willow Crescent | Mrs. Chen | Level 13's yard and driveway job, then painting the back fence | 150 s, $315, 225 |
-| Yard, Driveway and Fence, 2 Willow Crescent | Ms. Vasquez | the same | 135 s, $280, 205 |
+| Job | Customer | Tasks | Time, pay, XP | Planned |
+|---|---|---|---|---|
+| Yard, Driveway and Fence, 1 Willow Crescent | Mrs. Chen | Level 13's yard and driveway job, then painting the back fence | 150 s, $315, 225 | the same |
+| Yard, Driveway and Fence, 2 Willow Crescent | Ms. Vasquez | the same | 150 s, $315, 225 | 135 s, $280 |
 
 - Each takes the place of its Level 13 version.
 - **Confirmed (Julie, 2026-12-26):** these two houses add their back fence. Both are built, published, and have their fences. No other
@@ -147,23 +152,25 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 
 **Mr. Delgado's work vehicles (1)**
 
-| Job | Tasks | Estimate, pay, XP | Takes the place of |
-|---|---|---|---|
-| Fleet Wash Route | soap, rinse and polish five parked work vehicles, one stop after another | 210 s, $440, 300 | his Contract Detail |
+| Job | Tasks | Time, pay, XP | Planned | Takes the place of |
+|---|---|---|---|---|
+| Fleet Wash Route | soap, rinse and polish five parked work vehicles, one stop after another | 165 s, $345, 245 | 210 s, $440 | his Contract Detail |
 
 - **The five:** The Copper Spoon's catering van, Lakeside's van and its box truck, Sawyer Lumber's box truck, and Junction's
   van. They're all in Commerce Park, a short ride or walk apart.
 - **Why it replaces the Contract Detail:** both are the Auto Spa cleaning vehicles for other companies. This is the bigger one.
 - **The 18-wheelers wait for Level 15,** as its sixth vehicle.
-- **To check first:** how high a player can reach on a box truck. If it doesn't work, the Academy's two vans take their place.
+- **A van or a truck is a bigger wash than a car:** up to 80 muddy spots each for the soap, the rinse and the polish, where a car has 20. With
+  a car's 20, the whole round took 75 seconds, less than the four cars it takes the place of.
+- **Mud only goes where a player can walk round the vehicle.** Junction's van stands along a wall, so its far side stays clean.
 - While the route is on, Lakeside's outside job can't start for another player, because its van and truck stand there.
 
 **Two longer rounds (2)**
 
-| Job | Customer | Stops | Estimate, pay, XP | Takes the place of |
-|---|---|---|---|---|
-| Linen Round | Ms. Vasquez | The Copper Spoon, Town Hall, the Community Center, and now the Auto Spa's towels | 105 s, $220, 180 | her Linen Round and her Fresh Linen Delivery |
-| Laundry Collection | Mrs. Chen | Threads, the Community Center, Brightwater Linen, and now the Auto Spa's used towels | 105 s, $220, 180 | her Laundry Collection and her Garment Collection |
+| Job | Customer | Stops | Time, pay, XP | Planned | Takes the place of |
+|---|---|---|---|---|---|
+| Linen Round | Ms. Vasquez | The Copper Spoon, Town Hall, the Community Center, and now the Auto Spa's towels | 105 s, $220, 180 | the same | her Linen Round and her Fresh Linen Delivery |
+| Laundry Collection | Mrs. Chen | Threads, the Community Center, Brightwater Linen, and now the Auto Spa's used towels | 120 s, $250, 205 | 105 s, $220 | her Laundry Collection and her Garment Collection |
 
 - Each has four packages, as Mr. Russo's Main Street Route has today, so the bike needs the same basket and panniers.
 - Both short deliveries only make a stop that the round already makes.
@@ -178,7 +185,8 @@ below it.
 
 ### The details' five cars
 
-Pay by the approved rule: **$315 and 225 XP** for five cars ($250 and 185 for four).
+Pay by the approved rule: **$315 and 225 XP** for five cars ($250 and 185 for four). **Collection and Service Detail are $345 and 245 XP,**
+because a fence stands between those two lots and the way round takes about 20 seconds.
 
 | Detail | Cars on its own lot | Where the rest come from |
 |---|---|---|
@@ -189,6 +197,8 @@ Pay by the approved rule: **$315 and 225 XP** for five cars ($250 and 185 for fo
 | Fleet, Mr. Turner (Commercial Motors) | 4 | 1 at the Auto Spa, next door |
 | Exterior, Mr. Delgado (Auto Spa) | 4 | 1 at Commercial Motors, next door |
 
+- **Collection and Service Detail finish their own cars first,** from soap to polish, then do next door's. Done a task at a time, as at the other
+  lots, the player went round by the road three times.
 - **No parked cars are added.** The call says it: "three cars here, and two more next door at Collision & Recovery".
 - **This also settles Auto Service,** which had room for only three at Level 13.
 - These are the cars with room in the builders' plans and in QA's checks. I count them again in Studio before building.
@@ -219,6 +229,8 @@ grounds work, are only for the truck courses.
 
 - **No timer, no score, no failing** (confirmed by Julie, 2026-12-26). A pallet in the wrong place doesn't go down, and a short line says why. "Put it back" and
   Reset are always there.
+- **Driven from start to finish in Studio (2026-12-27):** 22, 63 and 47 seconds of driving for a practised driver. A beginner takes longer. Until that
+  day the last stage couldn't be finished: the driver's own body was stopped by the open end of the trailer. Fixed.
 - **After stage 3:** Certified Forklift Operator, for good. It shows in Skills, and forklift jobs can ring from then on.
 - **Taking it again** is free, any time, from the counter. It gives nothing the second time.
 
@@ -254,6 +266,13 @@ credential, from Level 14.
 | Put the Delivery Away | Mr. Ortiz, Westbridge Produce | 4 pallets from docks 1 and 2 into the racks: 2 on the floor, 2 on the first shelf | 180 s, $375, 285 |
 | Bring Out the Orders | Mr. Ortiz, Westbridge Produce | 4 pallets from the racks to docks 2 and 3 | 180 s, $375, 285 |
 | Receive and Send Out | Mr. Hayes, Junction Freight & Parcel | 1 pallet up into the racks; 2 down, one to each outbound lane | 150 s, $315, 245 |
+
+**These three prices aren't settled (2026-12-27).** A test driver who never misses a pallet took **82, 95 and 79 seconds** in Studio, about
+half the time each is priced for. A person lining up on a phone takes longer, and nobody has driven it on a real one yet. Gameplay recommends
+keeping the prices until Julie and QA have driven all three, then setting them by those times.
+
+**A slowdown seen in Studio isn't the forklift's own.** The game ran at about 27 frames a second from its seat, and at 29 with nobody in it and the
+same camera view. Street-level views elsewhere in town ran at 16 to 28, all in Studio in the background. The cause isn't known yet.
 
 - **The XP has two of the framework's factors:** a qualification is needed, and it uses a vehicle.
 - **Everything in them is taught in stage 2.**

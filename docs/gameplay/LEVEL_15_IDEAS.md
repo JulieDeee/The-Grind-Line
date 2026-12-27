@@ -1,26 +1,31 @@
 # The Level 15 plan: whole properties, the helper and the big lawns (Gameplay, 2026-12-26)
 
-**Status: Julie answered the main questions on 2026-12-26. Nothing is built.** Level 14 comes first, and its approved list doesn't change.
-Section 7 lists what still needs Julie's yes. Every time is an estimate until it's measured in Studio, and pay follows the time.
+**Status: Julie answered every question in section 7 on 2026-12-27, except the hint lines, which Julie sees before they're built.** Nothing
+is built. Level 14 comes first, and its approved list doesn't change. Every time is an estimate until it's measured in Studio, and pay
+follows the time.
 
 **Julie, verbatim (2026-12-26):** "3. yes 199 robux level 15 and 16 $15000 level 17. 5. Yes, about one in every ten calls unless you have a
 high score for landscaping then 2 out of 10 calls  6. yes i like this idea 7. yes all three, plus the giant grassy areras in maple wood by
 the park and by the townhall. could also get 5 to 9 houses in maplewood too 8. leaves, mowing, all windows that you can reach"
 
+**Julie, verbatim (2026-12-27),** to nine numbered questions: "langford is fine 2. yes 3. yes 4. yes 5. level 16 works 6. no all the ground floor
+windows. 7. no 8 yes 9 that works". On meeting Mr. Langford at the office: "i love that idea but i think he should be sitting at hisdesk". And on
+his work: "langford and fernway can be the go to for mowing, landscaping, painting pretty much anything property mgmnt related."
+
 **Decided**
 - **Whole-property jobs** at Willow Crescent, the apartments and the townhomes, and one in Maplewood.
 - **How often:** about 1 call in 10, or 2 in 10 with a high Landscaping skill.
-- **Who calls:** a new property manager from Fernway Property Care, office B's business.
+- **Who calls:** Mr. Langford of Fernway Property Care, office B's business. The player meets him there, at his desk. From Level 15, new
+  property work at the homes comes from him.
+- **A "high score" is Landscaping Level 8.** Most players reach it partway through Level 15.
+- **No rule against two mowing calls in a row.** Julie said no to it, so mowing jobs may follow each other.
 - **The helper:** a visible person who does a third, on whole-property jobs only. 199 Robux at Levels 15 and 16; $15,000 cash from Level 17.
 - **The big lawns:** the bandstand, the trail, the park, and Maplewood's other big lawns.
-- **Town Hall's bigger job:** leaves, mowing and every window a player can reach.
-
-**Proposed here**
-- **A "high score" is Landscaping Level 8.** Most players reach it partway through Level 15.
+- **Two more lawns are real jobs:** the Community Center's and the green at the west end of Main Street. The big open ground beside the
+  Community Center comes at Level 16.
 - **In Maplewood: all eight houses, as two stops,** one street each: $880. Mr. Collins asks for it.
-- **Two more lawns are real jobs:** the Community Center's and the green at the west end of Main Street.
-- **Town Hall can't be the $470 job I quoted.** With today's pole only 2 windows are in reach, and the job is worth about $250. With a longer pole
-  about 18 are, and it's worth about $565 (section 4).
+- **Town Hall's bigger job:** leaves, mowing and **all 20 ground-floor windows,** for about $595 (section 4).
+- **90% of Level 15's ordinary calls** come from Westbridge.
 
 ## 1. Whole-property jobs
 
@@ -63,7 +68,7 @@ So nothing about a business starts here: no registration, no fee, no company, no
 ### Maplewood's eight houses
 
 - **Why two stops and not three:** each street is one stop, so it's plain on the phone ("Stop 1 of 2: Oak Lane"). Three stops would mix the
-  streets, and add one more mowing job in a row.
+  streets.
 - **Who asks: Mr. Collins,** of the Community Center. He knows every house, and it needs no new customer. Fernway looks after Westbridge's homes,
   not Maplewood's. On the call: "The neighbors want both streets looking their best. Could you take all eight front yards?"
 - **New players mow these lawns too,** from Level 2. A street waits while somebody is working at one of its houses. While you mow Oak Lane,
@@ -84,42 +89,84 @@ So nothing about a business starts here: no registration, no fee, no company, no
 
 - **Why not Level 7:** half the players would have it on arrival, so it wouldn't feel earned.
 - **Why not Level 9:** only players who chose yard work all along would get there before Level 16.
-- **When a player reaches it,** the manager says so in one message: "Word's got round that you know your lawns. I'll be calling more often."
+- **When a player reaches it,** Mr. Langford asks them back to his office and offers the work regularly (approved by Julie, 2026-12-27). A yes brings
+  2 calls in 10. A no keeps 1 in 10, and they can change their mind there any time.
 
 | | No whole properties | **1 in 10** | **2 in 10** |
 |---|---|---|---|
-| Jobs that mow | 23% | 31% | 38% |
-| Two mowing jobs in a row, in 50 jobs | 1.6 times | 3 times | 5½ times |
-| Pay an hour, before tips | $4,530 | $4,690 | $4,845 |
-| XP an hour | 3,255 | 3,370 | 3,480 |
-| The same yards come back after | never | nearly 3 hours | about an hour and a half |
+| Jobs that mow | 23% | 33% | 41% |
+| Two mowing jobs in a row, in 50 jobs | 1.6 times | 6 times | 9 times |
+| Pay an hour, before tips | $4,530 | $4,720 | $4,885 |
+| XP an hour | 3,255 | 3,395 | 3,515 |
+| The same yards come back after | never | about 3 hours | about an hour and a half |
 
-(The game's own call picker, 150 sessions of 50 ordinary calls, run two or three times, with section 3's lawns open.)
+(The game's own call picker, 150 sessions of 50 ordinary calls, with section 3's lawns open and no rule about mowing in a row.)
 
 - **2 in 10 is worth about 3% more an hour.** That's a thank-you for the skill, not a reason to chase it.
-- **Two new rules keep the mowing apart.** After a mowing job, no ordinary mowing job rings next, and a whole property waits one call.
-  Without them it would be 6 and 9 times in a row instead of 3 and 5½. What's left is all inside one property: Willow Crescent's three
-  stops, and Maplewood's two.
-- **A player who picks other Preferred Work stays at 1 in 10,** however good they are at lawns. They've told us what they'd rather do.
+- **About half of the mowing in a row is inside one property:** Willow Crescent's three stops, and Maplewood's two.
+- **A player who picks other Preferred Work stays at 1 in 10,** however good they are at lawns. They've told us what they'd rather do,
+  so Mr. Langford doesn't ask them.
 - **The four properties take turns.** The first one rings within the first three calls at Level 15.
 - **An hour on whole properties pays more than an hour of normal calls:** about $5,625 against $4,500. The minute's pay is the same; the difference
   is that there's no ride and no wait between stops. That's why how often matters.
 
-### Who calls: the new property manager
+### Who calls: Mr. Langford
 
-**The name, for Julie to pick:** **Mr. Langford** (recommended), Mr. Lockwood or Mr. Lawson. No customer's name starts with L yet, so none can be
-mistaken for another. The portrait's prompt is ready in `CUSTOMER_PORTRAIT_REGISTER.md`.
+**Mr. Langford, Fernway Property Care's property manager** (Julie: "langford is fine"). The portrait is in, in `CUSTOMER_PORTRAIT_REGISTER.md`.
 
-- **At Level 15** the manager calls only about whole properties: the crescent, the apartments and the townhomes.
-- **Later** the manager also has the dog visits (Level 16) and the office dogs (Level 17), in `DOG_WALKING_PLAN.md`.
+**Which work is his**
 
-**On the call:**
+| Level | Mr. Langford's | Everybody else keeps |
+|---|---|---|
+| 15 | the whole crescent, the apartments and the townhomes | Maplewood's eight houses (Mr. Collins); the big lawns (Ms. Tran, Mrs. Foster, Mr. Collins); Town Hall and the painted streets (Mrs. Bennett) |
+| 16 | the office park's green; the five dog visits (`DOG_WALKING_PLAN.md`) | |
+| 17 | Fernway's office dog; the player's first business contract | |
+| Any new house job from 15 on | yards, gardens, fences and painting at Westbridge's homes | the yard jobs at 1 and 2 Willow Crescent stay with Mrs. Chen and Ms. Vasquez until their last level |
+
+- **Shops, offices and warehouses keep their own customers.**
+- **Nobody goes quiet because of him at Level 15.** Whole properties ring on top of the ordinary calls, not in place of them. He's heard about 4
+  times for every 50 ordinary calls, or about 9 times for a player who takes the work regularly.
+- **From Level 16 he shares the ordinary calls** like any customer, with no more jobs at one level than the busiest customers have today (5 or 6).
+
+### Meeting him at his desk
+
+**Where:** office B, upstairs, the office nearest the stairs. It's furnished in `OFFICE_PARK_FURNISHING.md`, section 9. No job at any level cleans
+office B today, and none planned here touches his room. A later office cleaning job leaves his office out.
+
+| Visit | When | What he says | What the player answers |
+|---|---|---|---|
+| First | his first call at Level 15 | "I've got a property that needs looking after. Come by the office and I'll show you." | At his desk: take the first property, or "Not now" |
+| Second | on reaching Landscaping Level 8 | "You know your lawns. Do you want this work regularly?" | Yes: 2 calls in 10. No: 1 in 10. Either can be changed at his desk any time |
+
+**What it needs**
+
+| Part | What the game has already | What's new |
+|---|---|---|
+| A person at a desk | the townspeople, drawn on each player's own screen; they already sit down on benches | one who stays in his chair indoors, on an upper floor. His body has to be made, and Julie sees it first |
+| Talking to him | the T&L Academy's counter: a button to press beside it, and a card with a few words and choices | the same card with his picture and two answers |
+| Where the player stands | anywhere in front of the desk, within reach of the button. Nobody has to sit | nothing |
+| Finding him | the guide leads to a building's way in, then to the floor; it already leads to upstairs flats | the way up office B's stairs, tried on foot and on a phone |
+| Several players at once | everybody has their own card, as at the Academy | nothing: he's the same person for all of them, and nobody waits |
+| What's saved | the small part whole properties add (below) | two more marks: met him or not, and yes, no or not asked |
+
+- **On a phone:** the Academy's card has three stages and a button, and fitted a sideways iPhone with no scrolling. This one is shorter. What he says
+  stays under two short lines.
+- **Calls wait on the way there,** for up to 3 minutes, and while his card is open. After that they ring as usual.
+- **The visit never blocks a job.** If the player says no, misses the call or doesn't go, ordinary calls carry on as they were. The next time a whole
+  property is due, he offers it on the phone like any other customer. The invitation stays in Messages with its Guide button.
+- **Skipping the second visit costs nothing:** the player stays at 1 call in 10 and can go whenever they like. He asks once and doesn't nag.
+- **The visit pays nothing.** The first property starts from his desk just as if the player had taken the call.
+- **If his body doesn't load,** the button is still at the desk, so nobody gets stuck.
+
+### What he says
+
+**About a property:**
 - Willow Crescent: "All nine front yards need mowing. Do three at a time if you like, there's no rush."
 - The apartments: "The whole grounds need looking after. We usually send for a crew."
 - The townhomes: "Fourteen little gardens and one long lawn. Could you take all of it?"
 
-**The hints about a company, after the last stop.** Only words, one message at a time, nothing to tap. No line comes back until all of them have
-been used.
+**The hints about a company, after the last stop** (Julie sees these lines before they're built). Only words, one message at a time, nothing to
+tap. No line comes back until all of them have been used.
 - "You do the work of a whole crew. Ever thought of starting your own company?"
 - "Nine yards, and they all look right. People pay companies for that." (after Willow Crescent)
 - "The residents asked for your company's number. I told them it's just you!"
@@ -148,7 +195,8 @@ been used.
 ### The save
 
 **No new save version.** It needs a small new part, and the game already adds new parts to older saves by itself. It remembers which property is
-open, which of its stops are done, and when each property was last finished.
+open, which of its stops are done, and when each property was last finished. It also keeps whether the player has met Mr. Langford, and what they
+answered.
 
 A finished stop is saved together with its pay, so a crash can never keep one and lose the other. Stops are saved by name, not by
 number, so changing the list later can't mark the wrong one done.
@@ -158,7 +206,7 @@ number, so changing the list later can't mark the wrong one done.
 | | |
 |---|---|
 | **Reused as it is** | mowing, raking, litter, washing and the tools; one job worked at several places (Level 13); holding a place for one player; the pay, XP, tip and star; goals and boards |
-| **New for Gameplay** | the list of properties and their stops; starting the next stop without a call; holding only one stop; the save part; when a property calls, by Landscaping level; the two rules that keep mowing apart; watering plants that are already there (today the player only waters flowers they planted) |
+| **New for Gameplay** | the list of properties and their stops; starting the next stop without a call; holding only one stop; the save part; when a property calls, by Landscaping level; meeting Mr. Langford at his desk; watering plants that are already there (today the player only waters flowers they planted) |
 | **New for World and Residential** | the edges of the apartments' courtyard lawn; which plants in the borders can be watered |
 | **New for Department 12** | the number of stops on the call, the bar and the reward; "Carry on later" and "Carry on"; level-ups, messages and invitations between stops |
 
@@ -200,11 +248,11 @@ at Levels 15 and 16. $15,000 cash from Level 17.** No product exists yet; creati
 | Maplewood, work | 7 minutes | about 4¾ minutes |
 | The apartments, work | 6¼ minutes | about 4¼ minutes |
 | The townhomes, work | 3¼ minutes | about 2¼ minutes |
-| Pay an hour, at 1 call in 10 | $4,690 | $4,900 (**about 4% more**) |
-| Pay an hour, at 2 calls in 10 | $4,845 | $5,255 (**about 8% more**) |
+| Pay an hour, at 1 call in 10 | $4,720 | about $4,935 (**about 5% more**) |
+| Pay an hour, at 2 calls in 10 | $4,885 | about $5,310 (**about 9% more**) |
 | All of Level 15, if it takes 7,000 XP | about 2 hours 5 minutes | about 2 hours |
 
-- **It can't be sold as an investment.** At about $210 more an hour, $15,000 takes about 70 hours to come back; at 2 calls in 10, about 37. The offer
+- **It can't be sold as an investment.** At about $210 more an hour, $15,000 takes about 70 hours to come back; at 2 calls in 10, about 35. The offer
   should say only that a helper keeps you company and speeds things up.
 - **$15,000 is about three hours of play.** At Level 17 it competes with the cash a player needs for their business.
 - **The share is fixed before anything is sold.** Marketing's rule is that nothing sold gets quietly weaker.
@@ -219,11 +267,17 @@ grassy area", then "yes all three, plus the giant grassy areras in maple wood by
 
 | Job | Customer | Tasks | Size | Estimate, pay, XP |
 |---|---|---|---|---|
-| **Bandstand Lawns** | Ms. Tran | mow both lawns beside the bandstand; sweep its floor; pick up the litter on the gravel path round them | 68 × 33 each, 1,002 marks | 180 s, $375, 265 |
+| **Bandstand Lawns** | Ms. Tran | mow both lawns beside the bandstand; sweep its floor; pick up the litter on the gravel path round them | 68 × 33 each, 988 marks | 180 s, $375, 265 |
 | **Trail Grounds, west of the bridge** | Ms. Tran | mow a strip 16 studs deep along the trail; pick up the litter on that stretch | 274 long, 1,084 marks | 195 s, $405, 280 |
-| **Park Lawns and Loop** | Mrs. Foster | mow the lawns outside the loop path, round to the gazebo; pick up the litter along the loop | 750 to 1,080 marks | 210 s, $440, 245 |
-| **The Green** (new) | Mrs. Foster | mow the green at the west end of Main Street; pick up the litter on its footpath | 71 × 86, 1,331 marks | 210 s, $440, 245 |
-| **Community Center Grounds** (new) | Mr. Collins | mow the front and north lawns; tend the garden, as today | 550 to 790 marks | 225 s, $470, 260 |
+| **Park Lawns and Loop** | Mrs. Foster | mow the lawns outside the loop path, round to the gazebo; pick up the litter along the loop | 826 marks | 225 s, $470, 260 |
+| **The Green** (new) | Mrs. Foster | mow the whole green at the west end of Main Street; pick up the litter on its footpath | 82 × 86, 1,671 marks | 255 s, $530, 290 |
+| **Community Center Grounds** (new) | Mr. Collins | mow the front and north lawns; tend the garden, as today | 696 marks | 225 s, $470, 260 |
+
+World counted every size on 2026-12-27, by the game's own rules. The exact edges are in World's notes (`level15-lawns-2026-12-27`).
+
+- **The Green is a quarter bigger than I first thought** (1,671 marks, not 1,331), so its estimate goes from $440 to $530. It's mown whole: a strip left
+  uncut would look unfinished. If it measures over 5 minutes, Executive Development hears before anything is split.
+- **The park uses seven plain rectangles,** so mowing needs no new rule. Today's front lawn there stays a beginners' job.
 
 - **None of them takes away a job a Level 15 player still gets.** The Community Center's is the bigger version of Full Grounds Gardening ($400,
   160), whose last level is 14.
@@ -237,8 +291,18 @@ grassy area", then "yes all three, plus the giant grassy areras in maple wood by
 - **By Westbridge's Town Hall no big lawn is left over.** Its own lawn is in section 4's job. The green behind it, by the lake, is Ms. Tran's since
   Level 13. Only narrow strips remain, under 20 studs wide.
 - **There's one more giant lawn beside the Community Center:** the open ground east of it, 136 × 160, about 5,400 marks. That's nearly 10
-  minutes of mowing, four times the green. If Julie means that one, it could be a whole property of its own, in three stops. **I'd keep it for
-  Level 16:** there's nothing on it but grass, and Level 15 has enough mowing.
+  minutes of mowing, four times the green. **It comes at Level 16** (Julie: "level 16 works"), as a whole property of its own in three stops.
+
+### An idea: repainting the crosswalks
+
+**Julie, verbatim (2026-12-27),** about Market Street's new crosswalk: "could this also be a paint job?" **Yes, as a round.** One crosswalk is five stripes of
+about 2 by 4½ studs. That's under a tenth of a bike lane's paint, so only 10 to 15 seconds of work, and a job has to be at least 70.
+- **Proposed: a Crosswalk Round for Mrs. Bennett,** six or so painted crossings along Gateway Drive, Commerce Way and Market Street, worked like the bike
+  lanes: worn stripes that go fresh as the roller passes. About 105 to 135 s, so $220 to $280.
+- **The Paint Sprayer would help here too.**
+- **To check first:** Transportation & Logistics, how a crossing closes on a street with cars; World, which crossings are flat and clear.
+- **The crosswalk itself is always there,** so Level 13's dog walk never waits for it.
+- Not on Level 15's list until the plan's jobs are timed. It can also wait for Level 16.
 
 ### What waits, because it would be too much mowing
 
@@ -247,33 +311,35 @@ grassy area", then "yes all three, plus the giant grassy areras in maple wood by
 | The trail's other three stretches | 274 long each | 195 s, $405, 280 each | the same work again |
 | The office park's green, two halves | 1,015 and 1,151 marks | $345 and $375 | Fernway could ask for it at Level 16 |
 | The green inside Willow Crescent | about 4,560 marks | 8½ to 13 minutes | the neighborhood park isn't designed yet |
-| The open ground behind the Community Center | about 5,400 marks | nearly 10 minutes | as above |
+| The open ground beside the Community Center | about 5,400 marks | nearly 10 minutes | Level 16, as Julie decided |
 
 **Left out:** the strip between the trail and the creek (7 to 12 studs wide, with benches and flowers), the creek's north bank, the boulevard's
 medians, and the ground behind the Maplewood Apartments.
 
 ## 4. Town Hall
 
-**Julie:** "leaves, mowing, all windows that you can reach". So no portico wash and no litter.
+**Julie:** "leaves, mowing, all windows that you can reach", then "no all the ground floor windows" when I offered about 18. So the job is the
+leaves, the lawn and **all 20 ground-floor windows,** with no portico wash and no litter.
 
 **Which windows are in reach**
 - **The building has 38:** 20 on the ground floor and 18 upstairs. The upstairs ones start 22 studs up, so no pole reaches them.
 - **With today's pole, 2 are:** the ones either side of the front door, washed from the portico. The other 18 on the ground floor end about 14 to 15
   studs up, and the pole reaches 12.
-- **With a pole 3 studs longer, about 18 are:** six in front, eight at the back and four at the sides. The two behind the ramp have a flower bed and a
-  railing in the way. World has to check that a player can stand at each one.
+- **With a pole 3 studs longer, all 20 are** (World's check in Studio, 2026-12-27). Nothing in the world changes: no plant, bed or railing moves.
+- **Nobody stands in a flower bed.** At the two windows behind the ramp the player stands on the ramp; at the three behind the west bed, on the
+  forecourt, 6 studs out. The game has to pick those spots for this job only, so no other window job's spots move.
+- **The back and side windows are close:** their tops are 14.8 above the ground and the longer pole reaches 15. So all 20 are tried in a Play, with a
+  short player and a tall one, before the job counts as ready.
 
 | The job | Windows | Estimate, pay, XP |
 |---|---|---|
-| Today's pole | 2 | 120 s, $250, 185 |
-| Longer pole, the front only | about 6 | 165 s, $345, 245 |
-| **Longer pole, all round (recommended)** | **about 18** | **270 s, $565, 380** |
+| **The lawn, the leaves and every ground-floor window** | **20** | **285 s, $595, 400** |
 
-- **The $470 I quoted doesn't stand.** It counted a portico wash and litter that are no longer in the job.
-- **A bigger job must pay more than the one it replaces.** Town Hall's lawn pays $440, so only the last row can take its place.
-- **How the 270 seconds add up:** the lawn about 80, the forecourt's leaves 15, the windows about 160 (soap, then squeegee, going round twice), and the
-  walks between. Each window is about 8 seconds, worth about $17. If fewer can be reached, the pay comes down with them.
-- **It's close to the 5-minute limit.** If it measures over, the back windows come out first.
+- **It replaces Town Hall's lawn** ($440), and pays more, as a bigger job must.
+- **How the 285 seconds add up:** the lawn about 80, the forecourt's leaves 15, the windows about 175 (soap, then squeegee, going round twice), and the
+  walks between.
+- **It's close to the 5-minute limit.** No window comes out to save time. If it measures over, the measured time and the choices go to
+  Executive Development.
 - **The longer pole is for this job only,** and has to look longer in the player's hands. No other window job changes.
 
 **What happens to Town Hall's other jobs**
@@ -294,32 +360,36 @@ The Big Neighborhood Walk with four dogs belongs to Level 15's build: about 240 
 ## 6. How many jobs, and how much mowing
 
 - **Jobs to choose from:** Level 14's jobs that still ring at 15 (64), the dog walks (3) and section 3's five lawns make **72**, plus the whole
-  properties. Town Hall's bigger job takes the lawn's place, so it adds none. Other new work for Level 15 isn't written yet.
-- **At Level 14 about 1 job in 8 is mowing. Here it's 3 in 10,** or nearly 4 in 10 for a player with Landscaping Level 8.
+  properties and, for a certified player, the three forklift jobs. Town Hall's bigger job takes the lawn's place, so it adds none. Other new
+  work for Level 15 isn't written yet.
+- **At Level 14 about 1 job in 8 is mowing. Here it's 1 in 3,** or 4 in 10 for a player with Landscaping Level 8 who said yes to Mr. Langford.
 - **Holding a single lawn back changes little:** each adds about 1 point. What changes it is how often whole properties call.
 - **These numbers assume 90% of the ordinary calls come from Westbridge** (Level 14: 85%).
 
-## 7. For Julie to decide
+## 7. What Julie decided (2026-12-27)
 
-| # | Question | Recommended |
-|---|---|---|
-| 1 | **A "high score" is Landscaping Level 8?** | **Yes** |
-| 2 | **No two mowing calls in a row,** and 1 in 10 for players who prefer other work? | **Yes** |
-| 3 | **Maplewood's eight houses as two stops,** Oak Lane and Birch Court, asked for by Mr. Collins? | **Yes** |
-| 4 | **The property manager's name:** Mr. Langford, Mr. Lockwood or Mr. Lawson? | **Mr. Langford** |
-| 5 | **The hint lines** in section 1: which of them stay? | **All six** |
-| 6 | **The Green and the Community Center Grounds** at Level 15, with the lawns in "What waits" later? | **Yes** |
-| 7 | **"By the townhall":** the Community Center and the green, or did you also mean the big open ground beside the Community Center? | **The first two now, the open ground at Level 16** |
-| 8 | **Town Hall: a longer pole and about 18 windows,** for about $565? | **Yes** |
-| 9 | **90% of Level 15's ordinary calls** from Westbridge? | **Yes** |
+| Question | Julie's answer |
+|---|---|
+| A "high score" is Landscaping Level 8? | **Yes** |
+| No two mowing calls in a row? | **No.** There's no such rule |
+| Maplewood's eight houses as two stops, asked for by Mr. Collins? | **Yes** |
+| The property manager's name | **Mr. Langford** |
+| The Green and the Community Center Grounds at Level 15? | **Yes** |
+| The big open ground beside the Community Center | **Level 16** |
+| Town Hall's windows | **All 20 on the ground floor** |
+| 90% of Level 15's ordinary calls from Westbridge? | **Yes** |
+| Meeting Mr. Langford at his office | **Yes,** sitting at his desk |
+
+- **Still to come to Julie:** the hint lines in section 1, and how Mr. Langford looks at his desk.
+- **Players who prefer other work staying at 1 in 10** wasn't asked separately; Executive Development keeps it.
 
 Pay and XP need no separate yes: they follow the approved framework, at the times measured in Studio.
 
 ## 8. Before any of it is built
 
 - **Level 14 first.** Nothing here starts before it's in the game.
-- **World:** walks the trail strip, the park's outer lawns, the green, the Community Center's lawns and the bandstand lawns, and gives their
-  exact edges. Checks where a player can stand at Town Hall's windows.
+- **World:** done on 2026-12-27: the lawns' exact edges, and where a player stands at each of Town Hall's 20 windows.
+- **Mr. Langford's look** goes to Julie, sitting at his desk, before the meeting is built.
 - **World and Residential:** the edges of the apartments' courtyard lawn, and which plants in the borders and front gardens can be watered.
 - **Gameplay:** times each job and each stop in Studio before it gets a price. If the park job runs over 270 seconds, its litter comes out.
 - **Transportation & Logistics:** whether the residents' parking closes to vehicles while a player picks up its litter.
@@ -327,10 +397,8 @@ Pay and XP need no separate yes: they follow the approved framework, at the time
   Oak Lane while a Level 15 player wants the street. The big lawns show nearly twice as much grass as the biggest mowing job today.
 - **The helper** is tried on a real phone, with several players in sight, before it's offered at any price.
 
-**Where the numbers come from.** Sizes are from the builders' own files and World's Studio counts, not a new walk. The two bandstand
-lawns' marks were counted in Studio; the others are worked out. On open ground the method is close (5% under Studio's count at the
-bandstand). Among beds and trees it isn't: it counted 43% more than Studio on the park's current job, so the park and the Community Center
-are given as a range. Times use the speeds measured on today's lawns: about 9 marks a second on Town Hall's open lawn, 6 on house yards and
+**Where the numbers come from.** Section 3's lawns were counted by World in Studio on 2026-12-27. Willow Crescent's and Maplewood's yards
+are worked out from the builders' own files, which came within 2% of Studio's count at houses 1 and 2. Times use the speeds measured on today's lawns: about 9 marks a second on Town Hall's open lawn, 6 on house yards and
 the apartments' courtyard, and 4 in the park, with its beds and trees. Windows use the Auto Spa's measured pace, 171 marks in 80 seconds.
 Pay an hour counts 95 seconds for each call's wait and ride, and 15 between two stops. Pay and XP follow the approved framework: $125 a
 minute, and 70 XP a minute counting 25 seconds for the call, plus 10% for two kinds of work or three places.

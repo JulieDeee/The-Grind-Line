@@ -123,7 +123,7 @@ test("max level caps at MAX_LEVEL (13) and keeps extra XP", function()
 		total += n
 	end
 	local info = Levels.fromTotalXp(total + 99)
-	eq(Levels.MAX_LEVEL, 13, "Westbridge's first three levels")
+	eq(Levels.MAX_LEVEL, if Levels.LEVEL_14 then 14 else 13, "Westbridge's first three levels, or four")
 	eq(info.level, Levels.MAX_LEVEL, "level")
 	eq(info.isMax, true, "isMax")
 	eq(info.xpForNext, 0, "forNext")
@@ -143,7 +143,7 @@ end)
 test("Julie's curve (2026-12-20): 250, 500, 750, 1,500 and 3,000 from Level 7, then 4,000; 1 to 7 unchanged", function()
 	-- docs/world/DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md section 2, exactly
 	local julie = { 25, 60, 90, 120, 150, 180, 250, 500, 750, 1500, 3000 }
-	eq(#Levels.XP_TO_NEXT, #julie + 1, "those eleven steps to Level 12, and Level 13's")
+	eq(#Levels.XP_TO_NEXT, #julie + (if Levels.LEVEL_14 then 2 else 1), "those eleven steps to Level 12, Level 13's, and 14's with its switch")
 	eq(Levels.XP_TO_NEXT[12], 4000, "12 -> 13 (Julie, 2026-12-24)")
 	eq(#Migrations.CURVE_AFTER, #julie, "the curve move (2026-12-20) stays as it ran, to Level 12")
 	for n, xp in julie do
@@ -299,10 +299,10 @@ test("Julie's curve: the curve move keeps every level and the XP into it, once, 
 						data.TotalXP += info.xpForNext - info.xpIntoLevel
 						eq(
 							Levels.ofData(data).level,
-							level + 1,
+							info.level + 1,
 							`L{level} {into}: levels up on Julie's curve`
 						)
-						eq(Levels.ofData(data).xpForNext, Levels.XP_TO_NEXT[level + 1] or 0, "the next step")
+						eq(Levels.ofData(data).xpForNext, Levels.XP_TO_NEXT[info.level + 1] or 0, "the next step")
 					end
 					-- once: loading again changes nothing
 					local credit = data.CurveCreditXP
@@ -1564,7 +1564,7 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 		end
 		for _, jobId in npc.jobs do
 			local job = Jobs[jobId]
-			local later = job and job.unlockLevel == 13 -- (Level 13's: their own tests)
+			local later = job and job.unlockLevel >= 13 -- (Level 13's and 14's: their own tests)
 			if job and not job.pending and not later and not CP1[jobId] and not (job.order >= 61 and ownPlace(jobId)) then
 				local floor, ownFloor = Floors.placeFor(jobId, npc.address)
 				local leaves, ownLeaves = Leaves.placeFor(jobId, npc.address)
@@ -4709,7 +4709,8 @@ test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")
 	eq(Levels.V6_APPROVED, true, "approved (Config/Levels)")
 	eq(Migrations.V6_APPROVED, true, "approved (Data/Migrations)")
 	eq(Levels.V6, true, "Lune runs as version 6")
-	eq(Levels.MAX_LEVEL, 13, "Lune: levels to 13")
+	local last = if Levels.LEVEL_14 then 14 else 13
+	eq(Levels.MAX_LEVEL, last, "Lune: levels to 13, or 14 with its switch")
 	eq(Migrations.CURRENT_VERSION, 6, "Lune: version 6")
 	-- each module run as a Roblox server would run it: in Studio, and published. `old` runs it as
 	-- the last version 5 build did (V6_APPROVED false), for what an older server does.
@@ -4743,9 +4744,9 @@ test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")
 	local studioMigrations = load("src/server/Data/Migrations.luau", true)
 	local liveMigrations = load("src/server/Data/Migrations.luau", false)
 	local oldMigrations = load("src/server/Data/Migrations.luau", false, true)
-	eq(studioLevels.MAX_LEVEL, 13, "Studio: levels to 13")
+	eq(studioLevels.MAX_LEVEL, last, "Studio: the same")
 	eq(studioMigrations.CURRENT_VERSION, 6, "Studio: version 6")
-	eq(liveLevels.MAX_LEVEL, 13, "published: levels to 13, as in Studio")
+	eq(liveLevels.MAX_LEVEL, last, "published: the same, as in Studio")
 	eq(liveMigrations.CURRENT_VERSION, 6, "published: version 6, as in Studio")
 	eq(oldMigrations.CURRENT_VERSION, 5, "the last version 5 build: version 5")
 	-- a published server moves a version 5 save to version 6 (the banked-XP rule)
@@ -5604,8 +5605,9 @@ test("calls vary", function()
 	local recentJobs, last = {}, nil
 	local byJob, byNpc, repeats = {}, {}, 0
 	-- (12,000 since Milestone 7A's 20th job type: at 3,000 a job with one customer, who is often
-	-- the last caller, could land just under the bar by chance; 16,000 with Level 12's eight new jobs)
-	local CALLS = 16000
+	-- the last caller, could land just under the bar by chance; 16,000 with Level 12's eight new jobs;
+	-- 32,000 and two thirds with Level 14's 19: over six seeds a different job was lowest each time, at 0.73)
+	local CALLS = 32000
 	-- Enough calls that a customer with only one job (of several kinds) still comes up.
 	for _ = 1, CALLS do
 		local pick = Calls.pickOffer(offers, recentJobs, last, random) :: Calls.Offer
@@ -5620,7 +5622,7 @@ test("calls vary", function()
 	end
 	eq(repeats, 0, "the same customer never calls twice in a row")
 	-- job families offered (a delivery route shares one with the other routes, Calls.FAMILIES): each
-	-- should get at least 3/4 of an even share, split among its job types
+	-- should get at least 2/3 of an even share, split among its job types
 	local families, members = 0, {}
 	for jobId in byJob do
 		local family = Calls.familyOf(jobId)
@@ -5637,12 +5639,12 @@ test("calls vary", function()
 		byFamily[family] = (byFamily[family] or 0) + n
 	end
 	for family, n in byFamily do
-		eq(n > CALLS / families * 0.75, true, `{family} comes up often enough`)
+		eq(n > CALLS / families * 2 / 3, true, `{family} comes up often enough`)
 	end
 	for _, offer in offers do
 		local size = members[Calls.familyOf(offer.jobId)]
 		local share = CALLS / families / size
-		eq((byJob[offer.jobId] or 0) > share * (if size > 1 then 0.5 else 0.75), true, `{offer.jobId} comes up often enough`)
+		eq((byJob[offer.jobId] or 0) > share * (if size > 1 then 0.5 else 2 / 3), true, `{offer.jobId} comes up often enough`)
 		eq((byNpc[offer.npcId] or 0) > 20, true, `{offer.npcId} calls sometimes`)
 	end
 end)
@@ -12604,11 +12606,12 @@ test("messages: the first Commercial tool is never announced as a range (2026-12
 	eq(quiet == nil or quiet.key ~= "CommercialPressureWasher", true, "silent while it's off sale")
 end)
 
--- Config/Items as the game loads it with Level 13's switch off, or on.
+-- Config/Items as the game loads it with Level 13's switch off, or on (and Level 14's off).
 local function itemsWithLevel13(on: boolean, lifestyle: any): any
 	local fs, luau = require("@lune/fs"), require("@lune/luau")
 	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_13 = %a+\n", `\nLevels.LEVEL_13 = {on}\n`)
 	eq(n, 1, "one switch")
+	source = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = false\n")
 	eq(source:find("require(", 1, true), nil, "Config/Levels requires nothing, so Config/Items can require it")
 	local at: { [string]: any } = {
 		["./Levels"] = luau.load(source, { debugName = "Levels" })(),
@@ -21563,7 +21566,7 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 	local REAL = require("../tools/economy/real-times")
 	-- open: the one switch is in Config/Levels
 	eq(Levels.LEVEL_13, true, "Level 13 is open")
-	eq(Levels.MAX_LEVEL == 13 and #Levels.XP_TO_NEXT == 12, true, "levels go to 13")
+	eq(Levels.MAX_LEVEL >= 13 and #Levels.XP_TO_NEXT == Levels.MAX_LEVEL - 1, true, "levels go to 13, or on to 14")
 	local n, replaced = 0, 0
 	for jobId, want in THIRTEEN do
 		n += 1
@@ -27654,8 +27657,10 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 	eq(offered(world, a), table.concat(LIST, " "), "and Mr. Hayes's, after one of them")
 	fork.out.x, fork.out.y = "Produce", "Produce"
 	eq(offered(world, a), "JunctionCrossDock", "every forklift at Produce is out")
-	-- on, but T&L's forklifts not in the game yet; and then as it is today, everything off
-	for _, on in { true, false } do
+	-- on, but T&L's forklifts not in the game yet; the regular jobs alone (Julie, 2026-12-27: they may open
+	-- before the forklift); and everything off
+	for _, mode in { "Both", "Jobs", "None" } do
+		local on = mode == "Both"
 		local plain = require("./server-sandbox").new({
 			real = { "ForkliftLink", "JobService", "ContactService", "CallService", "TrainingService" },
 			services = others,
@@ -27666,7 +27671,7 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 				end,
 			} else {
 				Levels = function(source: string): string
-					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = false\n")
+					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", `\nLevels.LEVEL_14 = {mode == "Jobs"}\n`)
 					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = false\n"))
 				end,
 			},
@@ -27684,7 +27689,20 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 			plain.send(b, "TrainingAction", "Start", "ForkliftOperator")
 			eq((select(2, plain.last("TrainingUpdate")) :: any).why, "Opening soon", "and the card says so")
 			data.Certified.ForkliftOperator = 5
+		else
+			-- the phone never hears of the course, so Skills has no line for it
+			data.Certified.ForkliftOperator = nil
+			plain.moveTo(b, -658, 3, -856)
+			plain.send(b, "TrainingAction", "Start", "ForkliftOperator")
+			plain.advance(5)
+			eq(plain.last("TrainingUpdate"), nil, `{mode}: nothing about the course`)
+			data.Certified.ForkliftOperator = 5
 		end
+		eq(plain.config("Levels").MAX_LEVEL >= 14, mode ~= "None", `{mode}: Level 14 {if mode == "None" then "shut" else "open"}`)
+		eq(plain.config("Jobs").FleetWashRoute.pending, if mode == "None" then true else nil, `{mode}: its regular jobs`)
+		eq(plain.config("Jobs").ProducePutAway.pending, if on then nil else true, `{mode}: its forklift jobs`)
+		local sprayer = plain.config("Items").get("PaintSprayer")
+		eq(sprayer.unlisted and not sprayer.available, true, `{mode}: the Paint Sprayer isn't in Shopping`)
 	end
 	-- the job bar counts pallets
 	local JobBar = require("../src/shared/Util/JobBar")
