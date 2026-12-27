@@ -1272,6 +1272,47 @@ local function trim(look) return { color = look.color, finish = look.finish, col
 local CORK = small(rgb(196, 158, 112), Enum.Material.Cardboard)
 local CARD_TEXT = rgb(40, 42, 46)
 
+-- (2026-12-27) Office A as Lakewalk Realty's home-buying office (docs/world/OFFICE_PARK_FURNISHING.md
+-- section 10; Julie: "Yes, all three", and "yes too all" to the home-buying plan's answers). Mr. Lockwood
+-- sits at his desk in upstairs office 2, across from the stair's head. Ms. Costa's interior design
+-- department is next door in office 3. A directory in the lobby says who's upstairs.
+-- They're built in their own models, Ground.Lakewalk and Upper.Lakewalk, so OP.lakewalk() can put
+-- them into the built office without a rebuild. As in office B, everything hangs flat on a wall or lies
+-- on a desk: nothing stands on the floor, collides, casts a shadow or lights, and nothing comes out.
+-- Both chairs stay empty until Gameplay seats them. Their chairs and computers take Mr. Langford's two
+-- slides (LANGFORD).
+local LAKEWALK = { A = true }
+local LAKEWALK_OFFICES = { [2] = "Lockwood", [3] = "Costa" }
+local DESK_C = { 9.05, 26.35, 43.65, 60.95 } -- the upstairs offices' desks' middles, as upperFurniture's
+local LAKEWALK_BLUE = { color = rgb(63, 111, 143), finish = { material = Enum.Material.Metal }, collide = false, shadow = false } -- the name board's (ACCENT.A)
+local BOARD_WHITE = { color = rgb(248, 247, 243), finish = { material = Enum.Material.SmoothPlastic }, collide = false, shadow = false }
+-- The paints and floors on offer, the Home app's (section 10's tables), until Config/Interiors exists:
+-- { name, colour } and { name, material, colour }. The floors board shows them three to a row: the
+-- woods, the carpets and the marble, the tiles.
+local PAINTS = {
+	{ "Warm White", rgb(242, 238, 230) }, { "Cream", rgb(236, 226, 204) }, { "Greige", rgb(205, 196, 182) }, { "Stone Gray", rgb(176, 176, 172) },
+	{ "Charcoal", rgb(72, 74, 78) }, { "Sage", rgb(163, 177, 148) }, { "Eucalyptus", rgb(122, 142, 124) }, { "Dusty Blue", rgb(138, 162, 182) },
+	{ "Navy", rgb(46, 62, 92) }, { "Terracotta", rgb(190, 114, 84) }, { "Caramel", rgb(192, 146, 100) }, { "Blush", rgb(222, 188, 178) },
+}
+local FLOOR_SAMPLES = {
+	{ "Light Oak", Enum.Material.WoodPlanks, rgb(196, 160, 116) },
+	{ "Honey Oak", Enum.Material.WoodPlanks, rgb(176, 132, 86) },
+	{ "Walnut", Enum.Material.WoodPlanks, rgb(108, 76, 54) },
+	{ "Oatmeal Carpet", Enum.Material.Carpet, rgb(204, 192, 172) },
+	{ "Charcoal Carpet", Enum.Material.Carpet, rgb(86, 86, 90) },
+	{ "Cream Marble", Enum.Material.Marble, rgb(230, 225, 216) },
+	{ "White Tile", Enum.Material.CeramicTiles, rgb(230, 228, 222) },
+	{ "Warm Gray Tile", Enum.Material.CeramicTiles, rgb(196, 194, 188) },
+	{ "Terracotta Tile", Enum.Material.CeramicTiles, rgb(184, 126, 94) },
+}
+-- The three looks on Ms. Costa's desk (section 10's looks table): the living room's and the bedroom's
+-- walls, the living room's floor, and the sofa's fabric.
+local LOOKS = {
+	{ name = "MODERN COMFORT", walls = { "Cream", "Blush" }, floor = "Light Oak", fabric = { Enum.Material.Fabric, rgb(236, 228, 212) } },
+	{ name = "URBAN LIVING", walls = { "Greige", "Navy" }, floor = "Walnut", fabric = { Enum.Material.Leather, rgb(166, 104, 58) } },
+	{ name = "NATURAL RETREAT", walls = { "Sage", "Eucalyptus" }, floor = "Honey Oak", fabric = { Enum.Material.Fabric, rgb(160, 172, 146) } },
+}
+
 -- The ground floor's: the key cabinet, the fern on the counter, the property map, the crew schedule,
 -- the four hard hats, the fern on the break room's table.
 local function groundTouches(g, o)
@@ -1434,6 +1475,189 @@ local function slideAlong(office, o, kind, c, v, from, to)
 	return kind .. ": not found in its old place, left alone"
 end
 
+-- (2026-12-27) Lakewalk Realty's touches (LAKEWALK). A label in a SurfaceGui, its middle at (fx, fy) of
+-- the face (from the face's left and top, as seen from the front), w x h of it. `max` caps its letters'
+-- size in pixels, so a row of names reads at one size (a long name still shrinks to fit its box).
+local function capText(label, max)
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = max
+	cap.Parent = label
+	return label
+end
+local function faceLabel(gui, text, fx, fy, w, h, font, color, max)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(fx, fy)
+	label.Size = UDim2.fromScale(w, h)
+	label.FontFace = font
+	label.TextScaled = true
+	label.Text = text
+	label.TextColor3 = color
+	label.Parent = gui
+	if max then capText(label, max) end
+	return label
+end
+
+-- A name plate flat on the corridor's side of the offices' wall (v 24.4), facing the corridor: Lakewalk
+-- blue, two lines of white letters (the name or department over the other).
+local function lakewalkPlate(parent, o, u0, u1, y, top, bottom)
+	local plate = RU(parent, "NamePlate", o, u0, 24.4, u1, 24.45, y + 4.8, y + 5.6, LAKEWALK_BLUE)
+	for _, t in { { top, 0.35, 0.36, SANS }, { bottom, 0.72, 0.2, SEMIBOLD } } do
+		local label = boardText(plate, faceV(1), t[1], WHITE_TEXT, 150, 0.06, 0.14):FindFirstChildOfClass("TextLabel")
+		label.Position, label.Size, label.FontFace = UDim2.fromScale(0.5, t[2]), UDim2.fromScale(0.88, t[3]), t[4]
+	end
+	return plate
+end
+
+-- A white sample board flat on a partition: its face on the wall at u `wall`, standing out toward
+-- `dir` (1 or -1 along u), over v0..v1 and y0..y1. Its title along the top, and `cols` columns of
+-- samples (w along the wall x h high), each named beneath. The names go in the board's own SurfaceGui,
+-- and the samples run in reading order from the viewer's left.
+local function sampleBoard(parent, name, o, wall, dir, v0, v1, y0, y1, title, items, cols, w, h, look)
+	local m = WB.model(parent, name)
+	local out = wall + dir * 0.1
+	local board = RU(m, "Board", o, math.min(wall, out), v0, math.max(wall, out), v1, y0, y1, BOARD_WHITE)
+	local face = faceU(o, dir)
+	local gui = boardText(board, face, title, CARD_TEXT, 150, 0.1, 0)
+	local heading = gui:FindFirstChildOfClass("TextLabel")
+	local H = y1 - y0
+	heading.Position, heading.Size = UDim2.fromScale(0.5, 0.32 / H), UDim2.fromScale(0.8, 0.4 / H)
+	-- the viewer's right along v: the face looks along n, so its right is (-n) x up
+	local n = dirOf(o, dir, 0)
+	local right = (-n):Cross(V(0, 1, 0))
+	local s = if right:Dot(dirOf(o, 0, 1)) > 0 then 1 else -1
+	local W = v1 - v0
+	local gap = (W - cols * w) / (cols + 1)
+	for i, it in items do
+		local col, row = (i - 1) % cols, (i - 1) // cols
+		local fx = (gap + w / 2 + col * (w + gap)) / W
+		local v = (v0 + v1) / 2 + (fx - 0.5) * W * s
+		local top = y1 - 0.65 - row * (h + 0.45)
+		RU(m, "Sample", o, out, v - w / 2, out + dir * 0.02, v + w / 2, top - h, top, look(it))
+		faceLabel(gui, it[1], fx, (y1 - (top - h - 0.15)) / H, (w + gap * 0.8) / W, 0.22 / H, SEMIBOLD, CARD_TEXT, 26)
+	end
+	return m
+end
+
+-- A look board lying on a desk, turned to the visitors (its top toward the sitter): white, 1.4 x 1.0,
+-- 0.06 with its samples, the look's name along its top, then four samples 0.6 x 0.34: the living room's
+-- and the bedroom's walls over the living room's floor and the sofa's fabric (section 10).
+local function lookBoard(parent, o, look, u, v, desktop)
+	local m = WB.model(parent, "Look" .. (string.gsub(look.name, "%s", "")))
+	local toward = dirOf(o, 0, -1)
+	local board = Build.part(m, "Board", V(1.4, 1.0, 0.05), CFrame.fromMatrix(at(o, u, v, desktop + 0.025), toward:Cross(V(0, -1, 0)), toward, V(0, -1, 0)), BOARD_WHITE)
+	local gui = boardText(board, Enum.NormalId.Front, look.name, CARD_TEXT, 200, 0.05, 0)
+	local heading = gui:FindFirstChildOfClass("TextLabel")
+	heading.Position, heading.Size = UDim2.fromScale(0.5, 0.115), UDim2.fromScale(0.9, 0.17)
+	capText(heading, 26) -- the three names at one size
+	-- the viewer's right on the board is its -X; along u that is s
+	local s = if (-board.CFrame.RightVector):Dot(dirOf(o, 1, 0)) > 0 then 1 else -1
+	local paint, floor = {}, {}
+	for _, p in PAINTS do paint[p[1]] = p[2] end
+	for _, f in FLOOR_SAMPLES do floor[f[1]] = f end
+	local looks = {
+		{ { color = paint[look.walls[1]], finish = { material = Enum.Material.Plaster } }, -1, 0.4 },
+		{ { color = paint[look.walls[2]], finish = { material = Enum.Material.Plaster } }, 1, 0.4 },
+		{ { color = floor[look.floor][3], finish = { material = floor[look.floor][2] } }, -1, 0.77 },
+		{ { color = look.fabric[2], finish = { material = look.fabric[1] } }, 1, 0.77 },
+	}
+	for _, q in looks do
+		local su = u + q[2] * s * 0.333
+		local sv = v + (q[3] - 0.5) * 1.0
+		local lk = q[1]
+		lk.collide, lk.shadow = false, false
+		RU(m, "Sample", o, su - 0.3, sv - 0.17, su + 0.3, sv + 0.17, desktop + 0.05, desktop + 0.06, lk)
+	end
+	return m
+end
+
+-- One of Julie's Lakewalk pictures at a fifth of its wall size (the frame and picture already in the
+-- place: nothing new is made), standing on a desk facing (0, fv), leaning back 12 degrees on its back
+-- bottom edge, held by a thin black strut from its back to the desk.
+local function deskPhoto(parent, o, kind, u, v, desktop, fv)
+	local p = urban(parent, kind, o, u, v, desktop, 0, fv, nil, 0.2)
+	if not p then return nil end
+	local f = dirOf(o, 0, fv)
+	local edge = at(o, u, v, desktop) - f * (p.Size.Z / 2)
+	local lean = math.rad(12)
+	p.CFrame = CFrame.new(edge) * CFrame.fromAxisAngle(f:Cross(V(0, 1, 0)), lean) * CFrame.new(-edge) * p.CFrame
+	local h = p.Size.Y
+	local up = V(0, math.cos(lean), 0) - f * math.sin(lean)
+	local top = edge + up * (0.55 * h) - f * 0.008
+	local foot = edge - f * (0.45 * h) + V(0, 0.006, 0)
+	local mid = (top + foot) / 2
+	Build.part(parent, "PhotoStrut", V(0.03, 0.012, (top - foot).Magnitude), CFrame.lookAt(mid, top), { color = rgb(30, 30, 32), finish = { material = Enum.Material.SmoothPlastic }, collide = false, shadow = false })
+	return p
+end
+
+-- The ground floor's: the directory on the lobby's wall beside the reception's lowered end, facing the
+-- lobby, where players come in (in office B this place has Fernway's key cabinet).
+local function lakewalkGround(g, o)
+	local y = FLOOR1
+	local lw = WB.model(g, "Lakewalk")
+	local d = RU(lw, "Directory", o, 14.9, 40.3, 15.0, 42.7, y + 4.2, y + 5.8, LAKEWALK_BLUE)
+	local gui = boardText(d, faceU(o, -1), "UPSTAIRS", WHITE_TEXT, 150, 0.06, 0)
+	local heading = gui:FindFirstChildOfClass("TextLabel")
+	heading.Position, heading.Size = UDim2.fromScale(0.5, 0.23), UDim2.fromScale(0.86, 0.24)
+	faceLabel(gui, "MR. LOCKWOOD, REALTOR", 0.5, 0.56, 0.88, 0.16, SEMIBOLD, WHITE_TEXT)
+	faceLabel(gui, "MS. COSTA, INTERIOR DESIGN", 0.5, 0.78, 0.88, 0.16, SEMIBOLD, WHITE_TEXT)
+	return lw
+end
+
+-- The upper floor's: Mr. Lockwood's office 2 and Ms. Costa's design department in office 3 (section 10).
+local function lakewalkUpper(up, o)
+	local y = FLOOR2
+	local desktop = y + 3.0
+	local lw = WB.model(up, "Lakewalk")
+	-- Mr. Lockwood (office 2, c = 26.35; the desk top u 23.85 to 28.85 x v 7.6 to 10.4): his name by the
+	-- door, the keys in a tray at the clock's end on the visitors' side, two home photos at the moved
+	-- screen's end, facing the visitors. Nothing on the desk stands taller than 0.8, so none hides him.
+	-- (The floor plan sheet waits for Residential's list of rooms for block A's flat: section 10.)
+	local lk = WB.model(lw, "Lockwood")
+	lakewalkPlate(lk, o, 28.75, 30.15, y, "MR. LOCKWOOD", "REALTOR")
+	local tray = WB.model(lk, "KeyTray")
+	local t0 = desktop + 0.03
+	RU(tray, "Tray", o, 27.75, 9.65, 28.45, 10.1, desktop, t0, trim(WALNUT))
+	for _, r in { { 27.75, 9.65, 28.45, 9.68 }, { 27.75, 10.07, 28.45, 10.1 }, { 27.75, 9.68, 27.78, 10.07 }, { 28.42, 9.68, 28.45, 10.07 } } do
+		RU(tray, "Rim", o, r[1], r[2], r[3], r[4], t0, t0 + 0.04, trim(WALNUT))
+	end
+	local BRASS = { color = rgb(181, 151, 90), finish = { material = Enum.Material.Metal }, collide = false, shadow = false }
+	local STEEL = { color = rgb(170, 174, 178), finish = { material = Enum.Material.Metal }, collide = false, shadow = false }
+	local alongU, alongV = dirOf(o, 1, 0), dirOf(o, 0, 1)
+	-- the ring, and two keys lying from it toward the tray's far end, a little splayed
+	Build.part(tray, "KeyRing", V(0.015, 0.12, 0.12), CFrame.new(at(o, 28.07, 9.93, t0 + 0.0075)) * CFrame.Angles(0, 0, math.pi / 2), { color = STEEL.color, finish = STEEL.finish, shape = Enum.PartType.Cylinder, collide = false, shadow = false })
+	for _, k in { { 9.89, 8 }, { 9.97, -8 } } do
+		local c = at(o, 28.24, k[1], t0 + 0.01)
+		local dir = (alongU * math.cos(math.rad(k[2])) + alongV * math.sin(math.rad(k[2]))).Unit
+		Build.part(tray, "Key", V(0.07, 0.02, 0.3), CFrame.lookAt(c, c + dir), BRASS)
+	end
+	-- the fob, by the ring: a little flat house in Lakewalk blue, 0.2 x 0.22, its roof toward him, so it
+	-- stands upright for the visitors. The walls a square 0.2 x 0.12; the roof a square turned on its
+	-- corner, its lower half hidden in the walls, its point 0.1 over the eaves (v 9.88); clear of the ring's
+	-- edge (u 28.01), as the two lie at one height
+	RU(tray, "Fob", o, 27.8, 9.88, 28.0, 10.0, t0, t0 + 0.015, LAKEWALK_BLUE)
+	Build.part(tray, "FobRoof", V(0.1414, 0.014, 0.1414), CFrame.new(at(o, 27.9, 9.88, t0 + 0.007)) * CFrame.Angles(0, math.pi / 4, 0), LAKEWALK_BLUE)
+	deskPhoto(lk, o, "LakewalkHomesPrint", 24.4, 9.85, desktop, 1)
+	deskPhoto(lk, o, "LakewalkNeighborhoodPrint", 25.35, 9.85, desktop, 1)
+	-- Ms. Costa (office 3, c = 43.65; the desk top u 41.15 to 46.15): her department's name by the door,
+	-- the three look boards across the desk's visitor half, the paints on the partition toward office 4
+	-- (its face u 52.1) beside the visitors' chairs, the floors on the one toward Mr. Lockwood's office
+	-- (its face u 35.2), 0.9 short of the bookshelf
+	local cs = WB.model(lw, "Costa")
+	lakewalkPlate(cs, o, 39.85, 41.45, y, "INTERIOR DESIGN", "MS. COSTA")
+	for i, look in LOOKS do
+		lookBoard(cs, o, look, 42.05 + (i - 1) * 1.6, 9.85, desktop)
+	end
+	sampleBoard(cs, "PaintColors", o, 52.1, -1, 10.2, 15.2, y + 3.0, y + 7.2, "PAINT COLORS", PAINTS, 4, 0.9, 0.7, function(it)
+		return { color = it[2], finish = { material = Enum.Material.Plaster }, collide = false, shadow = false }
+	end)
+	sampleBoard(cs, "Floors", o, 35.2, 1, 8.8, 13.5, y + 3.0, y + 7.4, "FLOORS", FLOOR_SAMPLES, 3, 1.2, 0.8, function(it)
+		return { color = it[3], finish = { material = it[2] }, collide = false, shadow = false }
+	end)
+	return lw
+end
+
 local function groundFurniture(m, o)
 	local y = FLOOR1
 	local g = WB.model(m, "Ground")
@@ -1520,6 +1744,7 @@ local function groundFurniture(m, o)
 	hangArt(pics, o, "corridor")
 	hangArt(pics, o, "breakRoom")
 	if TOUCHES[o.name] then groundTouches(g, o) end
+	if LAKEWALK[o.name] then lakewalkGround(g, o) end
 	return g
 end
 
@@ -1532,8 +1757,9 @@ local function upperFurniture(m, o)
 	local SHELF_FACE = { -1, 1, 1, 1 }
 	for i, c in { 9.05, 26.35, 43.65, 60.95 } do
 		local of = WB.model(up, "Office" .. i)
-		-- (2026-12-27) office B's office 2 is Mr. Langford's: his chair and the computer slid along the desk
-		local his = TOUCHES[o.name] and i == LANGFORD.office
+		-- (2026-12-27) office B's office 2 is Mr. Langford's: his chair and the computer slid along the desk.
+		-- Office A's offices 2 and 3 are Mr. Lockwood's and Ms. Costa's, with the same two slides (section 10)
+		local his = TOUCHES[o.name] and i == LANGFORD.office or LAKEWALK[o.name] and LAKEWALK_OFFICES[i] ~= nil
 		desk(of, "Desk", o, c - 2.5, 7.6, c + 2.5, 10.4, y, 3.0, { c - 2.2, c + 2.2 })
 		lib(of, "CateringConferenceChair", o, c + (if his then LANGFORD.chair else 0), 6.2, y, 0, 1, "soft")
 		lib(of, "CateringConferenceChair", o, c - 1.5, 11.8, y, 0, -1, "soft")
@@ -1582,6 +1808,7 @@ local function upperFurniture(m, o)
 	hangArt(pics, o, "meetingRoom")
 	hangArt(pics, o, "upperCorridor")
 	if TOUCHES[o.name] then upperTouches(up, o) end
+	if LAKEWALK[o.name] then lakewalkUpper(up, o) end
 	return up
 end
 
@@ -1795,6 +2022,55 @@ function OP.fernway()
 		local c = 26.35
 		table.insert(lines, key .. " Office" .. LANGFORD.office .. " " .. slideAlong(his, o, "CateringConferenceChair", c, 6.2, 0, LANGFORD.chair))
 		table.insert(lines, key .. " Office" .. LANGFORD.office .. " " .. slideAlong(his, o, "DeskComputer", c, 8.7, -0.6, LANGFORD.computer))
+	end
+	return lines
+end
+
+-- (2026-12-27) Puts office A's Lakewalk touches (LAKEWALK) into the built office with no rebuild (the
+-- sections hold Gameplay's task spots): Ground.Lakewalk and Upper.Lakewalk built fresh (an earlier
+-- run's are replaced; one carrying a tag is left alone and reported), and in Mr. Lockwood's and
+-- Ms. Costa's offices the sitter's chair and the desk computer slide along the desk (LANGFORD's two
+-- slides), each only from its old place. Nothing else is touched or taken out. Returns a line each.
+function OP.lakewalk()
+	local root = park()
+	local lines = {}
+	for key in LAKEWALK do
+		local o = OFFICES[key]
+		local f = root:FindFirstChild("Furniture" .. key)
+		if not f then
+			table.insert(lines, key .. ": no Furniture" .. key .. ", nothing done")
+			continue
+		end
+		local g, up = f:FindFirstChild("Ground"), f:FindFirstChild("Upper")
+		for _, t in { { g, lakewalkGround, "Ground" }, { up, lakewalkUpper, "Upper" } } do
+			local holder = t[1]
+			if not holder then
+				table.insert(lines, key .. " " .. t[3] .. ": not found, nothing built")
+				continue
+			end
+			local old = holder:FindFirstChild("Lakewalk")
+			local tagged = old ~= nil and #old:GetTags() > 0
+			if old and not tagged then
+				for _, d in old:GetDescendants() do
+					if #d:GetTags() > 0 then tagged = true break end
+				end
+			end
+			if tagged then
+				table.insert(lines, key .. " " .. t[3] .. ".Lakewalk: carries tags, left alone")
+				continue
+			end
+			if old then old:Destroy() end
+			local m = t[2](holder, o)
+			table.insert(lines, string.format("%s %s.Lakewalk: %d parts%s", key, t[3], WB.finish(m), if old then " (replaced the earlier run's)" else ""))
+		end
+		for i = 1, #DESK_C do
+			local who = LAKEWALK_OFFICES[i]
+			if not who then continue end
+			local of = up and up:FindFirstChild("Office" .. i)
+			local c = DESK_C[i]
+			table.insert(lines, key .. " Office" .. i .. " (" .. who .. ") " .. slideAlong(of, o, "CateringConferenceChair", c, 6.2, 0, LANGFORD.chair))
+			table.insert(lines, key .. " Office" .. i .. " (" .. who .. ") " .. slideAlong(of, o, "DeskComputer", c, 8.7, -0.6, LANGFORD.computer))
+		end
 	end
 	return lines
 end

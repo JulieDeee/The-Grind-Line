@@ -33,12 +33,14 @@ Section 8 lists them.
 that make it that company's office. Julie approved them ("Yes, add them"), and World builds them.
 The property map's picture is Julie's own, uploaded 2026-12-27; its pins and name cards are placed in
 section 9. Julie saw the hard hat's sample and approved the other three (2026-12-27: "Yes, add
-them"): all four are on in the builder, and they go into Studio at World's next turn.
+them"). World put all four into Studio on 2026-12-27, with the samples board as Julie kept it ("Yes,
+keep it"), so office B's list is finished.
 
 **Approved 2026-12-27:** Julie said "Yes, all three" to the three upstairs offices: Mr. Langford's
 in office B (section 9), and Mr. Lockwood's and Ms. Costa's design department in office A (section
-10). Mr. Langford's goes in with World's office B turn. Office A's two rooms wait for Julie's
-answers on the home-buying plan. Section 10's paint colours, floors and prices are still proposals.
+10). Mr. Langford's went in with World's office B turn. Julie then approved the home-buying plan
+("yes too all", 2026-12-27), with section 10's 12 paints, 9 floors and prices. World's builder has office
+A's two rooms and the lobby's directory on disk; they go into Studio at World's office A turn.
 
 ## 1. The walking room, checked
 
@@ -514,9 +516,10 @@ should have an interior design dept inside" (2026-12-27). Residential's home-buy
 **Approved:** Julie said "Yes, all three" (2026-12-27, relayed by Executive Development) to Mr.
 Lockwood's office, Ms. Costa's design department and Mr. Langford's office in section 9.
 
-- **When:** office A's two rooms wait for Julie's answers on the home-buying plan.
-- **Still proposals:** the 12 paint colours, the 9 floors and the $50 and $100 prices (below). The
-  colour sheet goes to Julie with the plan's questions.
+- **When:** Julie approved the home-buying plan on 2026-12-27 ("yes too all"), so office A's two rooms
+  are built (World, on disk: "Built on disk" below).
+- **Approved with the plan:** the 12 paint colours, the 9 floors and the $50 and $100 prices (below),
+  from the colour sheet (the plan's question 9: "Yes").
 
 The rules are section 9's:
 
@@ -610,7 +613,7 @@ The plan's design visit decides what's in the room:
   - it starts past the reception's spot (v 40).
 - **No question about the floor for Julie:** the department needs nothing moved or added on the floor.
 
-### The paint colours and floors on offer (proposal)
+### The paint colours and floors on offer (approved with the plan, 2026-12-27)
 
 Nothing sets them yet; the home-buying plan asks Interior Design for them.
 
@@ -647,7 +650,7 @@ Nothing sets them yet; the home-buying plan asks Interior Design for them.
 Every paint goes in every room. Each room shows its look's colour and floor first, then the rest. That's
 stop 3's "a few colors, a few floors".
 
-### The three looks, room by room (proposal)
+### The three looks, room by room (approved with the plan, 2026-12-27)
 
 | Room | Keep it plain (comes with the home) | Modern Comfort | Urban Living | Natural Retreat |
 |---|---|---|---|---|
@@ -677,7 +680,7 @@ stop 3's "a few colors, a few floors".
   - the gift is the look's walls and floors, written once into the home's changes;
   - anyone without a bed or a sofa also gets them, from that look's collection.
 
-### Prices (a proposal, with Gameplay)
+### Prices (approved with the plan, 2026-12-27)
 
 - **Paint:** $50 a room, any colour.
 - **A floor:** $100 a room, any floor.
@@ -707,3 +710,42 @@ stop 3's "a few colors, a few floors".
 - **How much is added:** about 55 parts (about 700 triangles), two small frames (60 triangles each), and nine SurfaceGuis: the two plates, the directory, the three look boards' names, the two wall boards' names and the floor plan.
 - **Lettering:** every line stays 50 characters or fewer. Nothing collides, and nothing new lights.
 - **Questions:** Interior Design answers questions on places.
+
+### Built on disk (World, 2026-12-27)
+
+`tools/westbridge-build/OfficePark.luau` builds them in office A only (`LAKEWALK = { A = true }`).
+Office B keeps section 9's.
+
+- **Where they go:**
+  - `Ground.Lakewalk` holds the directory;
+  - `Upper.Lakewalk` holds `Lockwood` and `Costa`;
+  - both are in `FurnitureA`. A full build of office A's furniture makes them too.
+- **Into the built office:** `OP.lakewalk()` puts them in with no rebuild, as `OP.fernway()` does for
+  office B.
+  - It replaces an earlier run's Lakewalk models.
+  - It leaves alone one that carries a tag, and says so.
+  - It slides the two sitters' chairs and computers, each only from its old place.
+  - Nothing else is touched or taken out.
+- **How much:**
+  - 55 parts: 1 downstairs and 54 upstairs;
+  - eight SurfaceGuis. The ninth, the floor plan's, waits with its sheet;
+  - no lights. Nothing collides or casts a shadow.
+- **Made from:** parts in Roblox's own materials, and the two frames with Julie's pictures already
+  in the place. Nothing is new and nothing is uploaded.
+- **The colours:** from this section's tables (`PAINTS`, `FLOOR_SAMPLES` and `LOOKS` in the builder),
+  until `Config/Interiors` exists.
+  - A test builds the rooms outside Studio.
+  - It reads the tables here, and checks every swatch on the three kinds of board against them, under
+    its own name, as a player sees it.
+- **Small choices made in building:**
+  - the photos stand at v 9.67 to 9.88, and their struts reach back to v 9.47, clear of the screen's
+    foot (v 9.0);
+  - the fob is a 0.2 × 0.12 square with a square turned on its corner for the roof, beside a steel
+    ring 0.12 across;
+  - each look board is 0.05 thick with its samples 0.01 on it, 0.06 in all;
+  - the names under the swatches are all one size, and so are the three look boards' names (26 pixels
+    at most).
+- **To look at in Studio:** Warm White's chip (242, 238, 230) on the white board (248, 247, 243) may
+  read faint. If it does, World asks Executive Development before changing anything.
+- **Not in Studio yet:** World's office A turn comes after Executive Development's save. Pictures
+  follow it.
