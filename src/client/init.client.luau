@@ -24,6 +24,7 @@ local CONTROLLER_ORDER = {
 	"UnlockController",
 	"VehicleController",
 	"DrivingController", -- (Vehicle Gameplay M1) driving, riding along, and every driven vehicle's wheels, lamps and sounds
+	"ForkliftController", -- (Level 14) driving a forklift: the controls, the camera, the pallets and markers
 	"DriveTestController", -- (Vehicle Gameplay M0) the testers' panel and readout; testers only
 	"TesterController", -- (Level 11) the testers' Level 10/11 test saves; testers only
 	"BikeTurnDiagnostic", -- TEMPORARY (2026-12-17, checklist Q-B2): Grind Line Test and Studio only
