@@ -8,7 +8,8 @@
 --   FK.fit(gen, name, forks)            a fitted copy of a generated forklift, at the origin; a report beside it
 --   FK.save(model)                      into ServerStorage.GrindLineAssets as WorkingForkliftCandidate<A..B>:
 --                                       ForkliftService doesn't look for that name, so nobody drives it
---   FK.use(letter)                      only after Julie has seen the pictures: that one becomes WorkingForklift
+--   FK.use(letter)                      that one becomes WorkingForklift: A, the yellow one, since 2026-12-27 (Julie:
+--                                       "yellow"); B, the white one, stays a candidate
 --
 -- The fitted model is in CPKit's forklift frame (front -Z, the ground at 0, the drive axle at z -0.8), with the
 -- names ForkliftService rigs by: Tyre (four), InnerChannel, and Carriage's pieces. The parked ones don't change.
