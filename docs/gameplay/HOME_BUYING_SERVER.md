@@ -123,7 +123,7 @@ before it's paid for is Interior Design's too: `InteriorController.tryInterior(h
   stood twice, nobody lost a home. The call was tried with the game's real call service. **Not tested: in Studio, or on a phone.** Drawing furniture in
   more homes than one has only been read through, not seen.
 - **Homes can't open by accident:** a test fails if the switch is on while the game's top level is under 16.
-- **For Studio later:** `Config/HomePlans` has to be there first. Without it, no home is for sale. The home fix (`gameplay/unknown-home`) goes in on its own before this.
+- **For Studio later:** `Config/HomePlans` is there already (Residential, main 05060bb), and so is the home fix.
 
 ## 8. Homes gaining value: a check of one idea (nothing is built)
 
