@@ -65,6 +65,36 @@ changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it
 **To settle with Julie, 1:** what a trade-in gives back when the player has paid for paint and floors. I recommend **the home's price only**. Paint
 and floors stay with the home they were put in, and the page says the exact amount before the player agrees.
 
+### Gameplay's answer to sections 1 and 2 (2026-12-27): agreed, with six changes
+
+Read against today's code; nothing is built. The shape in section 1 and all four code changes stand. No new save version: the game fills the
+new empty parts in on older saves. `Gift` is left out of that filling, so "missing until given" holds.
+
+| # | Change | Why |
+|---|---|---|
+| **1** | **The trade-in's money isn't earnings.** The server changes the cash itself in the purchase's update, never through `EconomyService.addCash`. The Wallet shows two lines: the home at its full price, and "Trade-in" with the old home's price | `addCash` also adds to lifetime earnings, which players can show on their profile. A $20,000 trade-in would count as $20,000 earned |
+| **2** | **Buying a second copy of a piece says how many the player owns.** The phone sends the number it showed; the server refuses if it's changed | "Tapping twice pays once" works for homes, because the second tap finds it owned. With copies, the second tap would buy a third sofa |
+| **3** | **All checks come first, then only changes that can't fail** | A save update doesn't undo itself: an error halfway would keep the cash and not give the home |
+| **4** | **Placing names the home.** `HomeAction` gets the home's id, and so does buying a piece from a place's page. Without one it means the home they live in. The server checks they own it | "Decorate" opens for any home they own. Today both always mean `Current` |
+| **5** | **"Bring my furniture" moves only what fits.** What doesn't fit stays standing in the old home if they keep it, and goes to storage if they trade it in | The plan says the studio stays "arranged as they left it". It also never shows an emptied studio by surprise. **Residential, Department 12: please say if a page needs it otherwise** |
+| **6** | **A traded-in home's `Layouts`, `Interiors` and `Visit` go with it.** Bought again, it starts plain | Nothing left over in the save, and no old paint coming back for free |
+
+**How the rest will work**
+- **Which home counts as "costs more":** what they paid for the old one (`Owned.price`) against the new one's price today. The payment is always
+  above zero, so a trade-in can never hand out cash.
+- **A place's kind** is its `kind`, or its id where it has none. So the studio's places need no change.
+- **A new piece** goes to the first free place of its kind, the living room first. With every such place taken: in a home with one place it takes that
+  place, as today; in a home with several it goes to storage, and the page says so.
+- **A piece with no free copy** is moved from where it stands, and the answer says which home it came from.
+- **When the save opens,** each copy is counted once: the home they live in first, then the others in order of id. A `Current` that's a known home
+  they don't own goes back to the studio. One this server doesn't know is left alone, and the screen is told the studio's id, because it can't draw
+  the other.
+- **That last fix (`homeOf`) should go out in an ordinary version before homes open.** It only helps if the older servers already have it.
+- **If Julie decides paint and floors count in a trade-in,** `Owned[homeId]` gets one more number for what was spent on them. Nothing else changes.
+- **One switch opens it all,** off until Level 16, as with Level 14.
+
+**Before the code starts:** Julie's two answers above, and `Config/HomePlans` in Studio.
+
 ## 3. The phone pages (Department 12 to agree, then pictures for Julie)
 
 **On the phone it says "condo"**, Julie's word. ("Flat" is only used in our own papers.)
@@ -99,7 +129,7 @@ went to Julie through Executive Development. Residential checked them against th
 
 | Who | What |
 |---|---|
-| Gameplay | Agrees or changes sections 1 and 2, on disk |
+| Gameplay | Has agreed sections 1 and 2 with six changes (2026-12-27, at the end of section 2). Writes the code after Julie's two answers |
 | Department 12 | Builds nothing until Julie has approved the pictures |
 | Interior Design | Has laid out block A's flat on disk ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)); the new picture and tabletop places work. Next, the 13 models, once Julie says yes |
 | Residential | Keeps this page right as the answers come in |
