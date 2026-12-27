@@ -26754,6 +26754,12 @@ test("forklift: every building has the places and boxes the work names, and room
 		end
 	end
 	eq(ForkliftDrive.within((Forklifts.BUILDINGS :: any).Academy.bay, (Forklifts.BUILDINGS :: any).Academy.boxes.Bay), true, "parked in its bay counts as in the bay")
+	-- (2026-12-27) the trailer is a solid block to a body: open to the driver in the seat, shut again after
+	eq(table.concat((Forklifts.BUILDINGS :: any).Academy.hollow[1], "."), "Fleet.TractorTrailer2.AcademyPup.CargoBox", "the trailer the course loads")
+	local fc = require("@lune/fs").readFile("src/client/Controllers/ForkliftController.luau")
+	local opens = select(2, fc:gsub("\n\t+openHollows%(j%)", ""))
+	local shuts = select(2, fc:gsub("\n\tcloseHollows%(%)", ""))
+	eq(opens == 2 and shuts == 2, true, "opened getting in and at the next stage; shut getting out and when the work ends")
 end)
 
 test("forklift: a clear spot has room all round it", function()

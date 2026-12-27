@@ -36,6 +36,9 @@ export type Building = {
 	props: { { string } }, -- the folders under the building that those things are in
 	cones: { { x: number, z: number } }?, -- put out for the driver only, while they have no pallets
 	stowed: { { x: number, z: number, y: number } }?, -- pallets already in the trailer, for the driver only
+	-- Pieces driven into that are one solid block to a body, their open end too: the driver goes through
+	-- them, on their own screen, for as long as they're in the seat. `solids` is what the forklift stops at.
+	hollow: { { string } }?,
 }
 
 Forklifts.HANDLING = {
@@ -179,6 +182,7 @@ local academy: Building = {
 	},
 	props = { { "Warehouse", "Racks" }, { "Warehouse", "Forklifts" } },
 	cones = { { x = -679, z = -800.5 }, { x = -686.5, z = -803 }, { x = -677.5, z = -807.5 } },
+	hollow = { { "Fleet", "TractorTrailer2", "AcademyPup", "CargoBox" } }, -- the trailer at door 2
 	stowed = {},
 }
 rack(academy, { -- the west run
