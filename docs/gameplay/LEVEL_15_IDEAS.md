@@ -1,6 +1,6 @@
 # The Level 15 plan: whole properties, the helper and the big lawns (Gameplay, 2026-12-26)
 
-**Status: Julie answered every question in section 7 on 2026-12-27, except the hint lines, which Julie sees before they're built.** Nothing
+**Status: Julie answered every question in section 7 on 2026-12-27, and approved the six lines about a company (section 1) the same day.** Nothing
 is built. Level 14 comes first, and its approved list doesn't change. Every time is an estimate until it's measured in Studio, and pay
 follows the time.
 
@@ -165,8 +165,8 @@ office B today, and none planned here touches his room. A later office cleaning 
 - The apartments: "The whole grounds need looking after. We usually send for a crew."
 - The townhomes: "Fourteen little gardens and one long lawn. Could you take all of it?"
 
-**The hints about a company, after the last stop** (Julie sees these lines before they're built). Only words, one message at a time, nothing to
-tap. No line comes back until all of them have been used.
+**The hints about a company, after the last stop. Approved by Julie on 2026-12-27, all six exactly as written** ("yes it starts planting the
+business seed"); they're built with Level 15. Only words, one message at a time, nothing to tap. No line comes back until all of them have been used.
 - "You do the work of a whole crew. Ever thought of starting your own company?"
 - "Nine yards, and they all look right. People pay companies for that." (after Willow Crescent)
 - "The residents asked for your company's number. I told them it's just you!"
@@ -380,7 +380,7 @@ The Big Neighborhood Walk with four dogs belongs to Level 15's build: about 240 
 | 90% of Level 15's ordinary calls from Westbridge? | **Yes** |
 | Meeting Mr. Langford at his office | **Yes,** sitting at his desk |
 
-- **Still to come to Julie:** the hint lines in section 1, and how Mr. Langford looks at his desk.
+- **Still to come to Julie:** how Mr. Langford looks at his desk. (The hint lines in section 1 are approved, 2026-12-27.)
 - **Players who prefer other work staying at 1 in 10** wasn't asked separately; Executive Development keeps it.
 
 Pay and XP need no separate yes: they follow the approved framework, at the times measured in Studio.
