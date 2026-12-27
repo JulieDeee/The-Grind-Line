@@ -328,6 +328,37 @@ Interiors.TABLE_FOR_FOUR = {
 	place = { w = 6.8, d = 5.2 },
 }
 
+-- Julie's walk-through of condo A2 (Executive Development, 2026-12-27; temporary, with Residential's
+-- HomeTestInside and HomeTestService, removed before launch): what stands in each place, by look.
+-- Keys are "<room>.<place>" from HomePlans (spots and decor), values a model's name: looked for in
+-- ServerStorage.InteriorProps first, then among the shop's pieces. Keep it plain shows no furniture.
+-- The six decorating places are the starting set: Julie may add more after the visit, so nothing here
+-- counts them. The four samples are Modern Comfort's in every look until their other looks are made.
+local function testLook(look: string, livingPrint: string): { [string]: string }
+	return {
+		["Living.Sofa"] = look .. "Sofa",
+		["Living.TV"] = look .. "TV",
+		["Living.DiningTable"] = "SampleTableForFour",
+		["Living.Picture1"] = livingPrint,
+		["Living.Picture2"] = "WildflowersPrint",
+		["Living.Picture3"] = "OliveBranchPrint",
+		["Hall.Picture1"] = "MorningCoffeePrint",
+		["Bedroom1.Bed"] = look .. "Bed",
+		["Bedroom1.SideTable"] = look .. "SideTable",
+		["Bedroom1.Wardrobe1"] = "SampleWardrobe",
+		["Bedroom1.Wardrobe2"] = "SampleWardrobe",
+		["Bedroom1.DressingTable"] = "SampleDressingTable",
+		["Bedroom1.Chest"] = "SampleChest",
+		["Bedroom1.Picture1"] = "MapleStreetPrint",
+		["Bedroom1.Tabletop1"] = "ModernComfortVaseSet",
+	}
+end
+Interiors.TEST_FURNISHING = {
+	ModernComfort = testLook("ModernComfort", "ModernComfortAbstractPrint"),
+	UrbanLiving = testLook("UrbanLiving", "UrbanLivingSkylinePrint"),
+	NaturalRetreat = testLook("NaturalRetreat", "NaturalRetreatBotanicalPrint"),
+}
+
 -- The other sets, by kind: a prop and its box, and the parts that go with it.
 Interiors.SETS = {
 	-- the flats' laundry closet: a stacked washer and dryer (the standard: "4 x 3.2"), the stack at the

@@ -140,10 +140,10 @@ local function makeProp(s: Spec, floorCf: CFrame, top: number, getProp: (string)
 				d.Material = plainMaterial or Enum.Material.SmoothPlastic
 				d.Color = rgb(plain.color)
 			end
-		elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Light") then
-			d:Destroy() -- a set's light is a fitting's, never its own
-		elseif plain and (d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture")) then
-			d:Destroy()
+		elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Light")
+			or (plain and (d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture")))
+		then
+			d:Destroy() -- a set's light is a fitting's, never its own; a plain prop loses its painted look
 		end
 	end
 	local face = s.face :: { number }
@@ -163,6 +163,51 @@ local function makeProp(s: Spec, floorCf: CFrame, top: number, getProp: (string)
 	local goal = mid - f * ((size[3] - fitted.Z) / 2) - Vector3.new(0, (size[2] - fitted.Y) / 2, 0)
 	local target = floorCf * CFrame.new(goal.X, top + goal.Y, goal.Z) * CFrame.Angles(0, yaw, 0)
 	model:PivotTo(target * box:ToObjectSpace(model:GetPivot()))
+	setAttrs(model, s)
+	return model
+end
+
+local PAINT = 0.06 -- the paint's face off a wall's structure (InteriorLayout's OFF + T)
+
+-- A piece of furniture or a decoration as it was made (InteriorLayout.furnish): its own size, turned
+-- to face the spec's way, never scaled. Its extent is measured in the frame it was made in (front -Z,
+-- unturned, as the shop's pieces and the generated models are kept), so its pivot doesn't matter.
+local function placeAsMade(s: Spec, floorCf: CFrame, top: number, getProp: (string) -> Model?): Model?
+	local source = s.prop and getProp(s.prop :: string)
+	if not source then return nil end
+	local model = source:Clone()
+	model.Name = s.name
+	local lo, hi = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			quiet(d)
+			local cf, half = d.CFrame, d.Size / 2
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local p = cf:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z))
+						lo, hi = lo:Min(p), hi:Max(p)
+					end
+				end
+			end
+		elseif d:IsA("Script") or d:IsA("LocalScript") then
+			d:Destroy()
+		end
+	end
+	if lo.X == math.huge then
+		model:Destroy()
+		return nil
+	end
+	local middle, size = (lo + hi) / 2, hi - lo
+	local face = s.face :: { number }
+	local yaw = math.atan2(-face[1], -face[2])
+	local out = Vector3.new(face[1], 0, face[2])
+	local at = Vector3.new(s.pos[1], s.pos[2], s.pos[3])
+	local goal = if s.fit == "wall" then at + out * (size.Z / 2 + PAINT) -- its back on the paint
+		elseif s.fit == "on" then at + Vector3.new(0, size.Y / 2, 0) -- standing on the piece under it
+		else Vector3.new(at.X, size.Y / 2, at.Z) -- its foot on the floor
+	local move = floorCf * CFrame.new(goal.X, top + goal.Y, goal.Z) * CFrame.Angles(0, yaw, 0) * CFrame.new(-middle)
+	model:PivotTo(move * model:GetPivot())
 	setAttrs(model, s)
 	return model
 end
@@ -187,9 +232,11 @@ local function makeLight(s: Spec, parent: BasePart, floorCf: CFrame, top: number
 end
 
 -- Draws `homeId`'s inside, replacing any drawing of it on this screen. `floor` is the home's
--- HomeFloor part for the storey (HomePlans' frame: its middle, its top). Returns the folder.
+-- HomeFloor part for the storey (HomePlans' frame: its middle, its top); `pieces` the furniture and
+-- decorations in their places, if any ({ ["<room>.<place>"] = model name }). Nothing here waits, so
+-- the old drawing goes and the new one comes in the same frame. Returns the folder.
 function InteriorDraw.draw(homeId: string, owner: number, floor: BasePart, plan: any, record: any?,
-	mirrored: boolean, getProp: (string) -> Model?): Folder
+	mirrored: boolean, getProp: (string) -> Model?, pieces: { [string]: string }?): Folder
 	InteriorDraw.clear(homeId)
 	local home = Instance.new("Folder")
 	home.Name = homeId
@@ -199,6 +246,11 @@ function InteriorDraw.draw(homeId: string, owner: number, floor: BasePart, plan:
 	local specs = InteriorLayout.build(plan, record, mirrored, function(name: string): boolean
 		return getProp(name) ~= nil
 	end)
+	if pieces then
+		for _, s in (InteriorLayout.furnish(plan, pieces, mirrored)) do
+			table.insert(specs, s)
+		end
+	end
 	local holder: { [string]: BasePart } = {} -- the last part of each light point: its light's home
 	local function point(s: Spec): string
 		return s.room .. "." .. tostring(s.attrs.Point)
@@ -210,7 +262,7 @@ function InteriorDraw.draw(homeId: string, owner: number, floor: BasePart, plan:
 			p.Parent = parent
 			if s.attrs.Point then holder[point(s)] = p end
 		elseif s.kind == "Prop" then
-			local m = makeProp(s, floorCf, top, getProp)
+			local m = if s.fit then placeAsMade(s, floorCf, top, getProp) else makeProp(s, floorCf, top, getProp)
 			if m then
 				m.Parent = parent
 				local part = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)

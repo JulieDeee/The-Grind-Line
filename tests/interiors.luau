@@ -528,5 +528,56 @@ end
 ok(math.abs(dining.w - T4.place.w) < 0.001 and math.abs(dining.d - T4.place.d) < 0.001, "the place is 6.8 x 5.2")
 ok(x1 - x0 <= T4.place.w and z1 - z0 <= T4.place.d, string.format("the set fits its place (%.2f x %.2f)", x1 - x0, z1 - z0))
 
+-- Julie's walk-through of A2: every look's pieces in their places
+for _, look in Interiors.LOOKS do
+	if look.id ~= Interiors.PLAIN then
+		local pieces = Interiors.TEST_FURNISHING[look.id]
+		ok(pieces ~= nil, "a walk-through list for " .. look.id)
+		if pieces then
+			for _, m in { false, true } do
+				local specs, missing = InteriorLayout.furnish(ap1, pieces, m)
+				eq(#missing, 0, look.id .. ": every piece has its place" .. (if m then " (mirrored)" else ""))
+				local count = 0
+				for _ in pieces do count += 1 end
+				eq(#specs, count, look.id .. ": every piece drawn")
+				local seen = {}
+				for _, s in specs do
+					ok(not seen[s.name], "a piece's name is unique: " .. s.name)
+					seen[s.name] = true
+					ok(s.fit == "floor" or s.fit == "wall" or s.fit == "on", "drawn as made: " .. s.name)
+				end
+			end
+			eq(pieces["Living.Sofa"], look.id .. "Sofa", look.id .. ": its own sofa")
+			eq(pieces["Living.DiningTable"], "SampleTableForFour", look.id .. ": the table for four")
+		end
+	end
+end
+ok(Interiors.TEST_FURNISHING.ModernComfort["Living.Picture1"] ~= Interiors.TEST_FURNISHING.UrbanLiving["Living.Picture1"],
+	"each look's own print in the living room")
+do
+	local specs, missing = InteriorLayout.furnish(ap1, Interiors.TEST_FURNISHING.ModernComfort, false)
+	local by = {}
+	for _, s in specs do by[s.name] = s end
+	local sofa = by["Living.Sofa.Piece"]
+	ok(math.abs(sofa.pos[1] - ((1.6 + 12.2) / 2 - 18.5)) < 0.001 and math.abs(sofa.pos[3] - (18.5 - (1.2 + 6.4) / 2)) < 0.001
+		and sofa.pos[2] == 0, "the sofa in the middle of its place, on the floor")
+	eq(sofa.face[2], -1, "the sofa faces the TV")
+	eq(sofa.fit, "floor", "the sofa stands on the floor")
+	local pic = by["Bedroom1.Picture1.Piece"]
+	eq(pic.fit, "wall", "the picture over the bed hangs on the wall")
+	eq(pic.pos[2], 8.6, "at 8.6")
+	local vase = by["Bedroom1.Tabletop1.Piece"]
+	eq(vase.fit, "on", "the vase set stands on the chest")
+	eq(vase.pos[2], 4, "on its top, at 4")
+	eq(#missing, 0, "nothing missing")
+	local mspecs = InteriorLayout.furnish(ap1, Interiors.TEST_FURNISHING.ModernComfort, true)
+	local mby = {}
+	for _, s in mspecs do mby[s.name] = s end
+	ok(math.abs(mby["Living.Sofa.Piece"].pos[1] + sofa.pos[1]) < 0.001, "mirrored: the sofa on the other side")
+	eq(mby["Bedroom1.Chest.Piece"].face[1], -by["Bedroom1.Chest.Piece"].face[1], "mirrored: the chest faces the other way")
+	local _, unknown = InteriorLayout.furnish(ap1, { ["Living.Nowhere"] = "X", Stray = "Y" }, false)
+	eq(#unknown, 2, "a key with no place is reported, not drawn")
+end
+
 print(string.format("interiors: %d passed, %d failed", passed, failed))
 if failed > 0 then error("interiors tests failed") end

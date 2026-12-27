@@ -486,3 +486,31 @@ the same "one flat even colour" wording. Their Urban Living and Natural Retreat 
    - the table from above, all four chairs in view;
    - the finished kitchen straight on.
 4. Stop the play, check nothing is left, commit, put QA on the line, and send the pictures to Executive Development.
+
+## 12. Julie's walk-through of condo A2 (on disk, 2026-12-27)
+
+Julie walks through the furnished condo on their phone, on Grind Line Test, in the version after Interior Design's
+next turn. It's temporary and comes out before launch.
+- **Who sees it:** the owner and listed testers only. They open A2's door as today, and a small switch offers Keep it
+  plain and the three looks. The visit opens on Modern Comfort.
+- **Everyone else:** they keep seeing a shut door and an empty shell. The models reach only that tester's screen.
+- **Nothing is saved or bought.**
+
+**Who changes which file:**
+
+| Who | File | What |
+|---|---|---|
+| Residential | `src/client/Controllers/HomeTestInside.luau` (new; branch `residential/home-visit`) | The switch. Locked while a look loads; calls `showTest` one look at a time, and `endTest` once the tester is 60 studs from where they were last inside |
+| Residential | `src/server/Services/HomeTestService.luau` | Gives one store per tester (`PlayerGui.HomeTestProps`, with a `Count`). It holds InteriorProps' models and every look's shop pieces from the list below. Grind Line Test only, owner or listed tester, checked on the server. Handed over within 90 studs of A2, taken away past 180 |
+| Interior Design | `src/client/Controllers/InteriorController.luau` | `showTest(homeId, record, pieces, getProp)` loads the look's meshes and pictures (up to 15 seconds), then swaps the drawing in one frame. The shell's blinds and fittings stay hidden and the drawing's lights on until `endTest(homeId)`, balcony and hall included |
+| Interior Design | `src/client/Controllers/InteriorDraw.luau` | Draws the pieces as they were made: never scaled, turned to face their place |
+| Interior Design | `src/shared/Util/InteriorLayout.luau` | `furnish(plan, pieces, mirrored)`: each piece in its HomePlans place. Floor pieces stand in the middle of their place, pictures with their backs on the paint at the place's height, the vase set on the chest's top. Any number of places |
+| Interior Design | `src/shared/Config/Interiors.luau` | `TEST_FURNISHING`, what stands where in each look: its own sofa, TV, bed, side table and living-room print. Every look also gets the four samples (Modern Comfort's, until their other looks are made), the table for four, the four other pictures and the vase set |
+
+Gameplay checked the route: the models stay in ServerStorage and the server hands them over.
+
+**Still to check in Studio before Julie's visit:**
+- what kind of mesh and picture ids the generated models carry: ordinary ones, or temporary ones that might not show
+  outside Studio;
+- both parts played together;
+- the look switch timed on a simulated phone.

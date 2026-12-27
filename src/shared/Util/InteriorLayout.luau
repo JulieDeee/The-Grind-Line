@@ -57,6 +57,7 @@ export type Spec = {
 	inward: { number }?, -- a wedge's: the way its slope leans, { x, y, z } (its slope faces `face` and this)
 	axis: { number }?, -- a rod's: the way it runs, { x, y, z }
 	plain: { material: string, color: { number } }?, -- a prop's own painted texture replaced by this
+	fit: string?, -- furniture (furnish): "floor", "wall" or "on", drawn as made, never scaled
 }
 
 local OFF, T = 0.02, 0.04 -- a wall's paint: this far off the structure, this thick
@@ -825,6 +826,49 @@ function InteriorLayout.build(plan: any, record: any?, mirrored: boolean?, has: 
 	end
 	if mirrored then mirror(out) end
 	return out
+end
+
+-- The owner's furniture and decorations in Residential's places (each room's spots and decor):
+-- `pieces` is { ["<room>.<place>"] = model name }, any number of them. Each stands as it was made,
+-- never stretched or enlarged (`fit`, for the client):
+--   * "floor": a spot's piece in the middle of its place, its foot on the floor, facing the place's way;
+--   * "wall": a wall decoration's back on the paint, its middle at the place's height;
+--   * "on": a tabletop decoration standing at the place's height (the top of the piece it's on).
+-- Returns the specs, and the keys that name no place. `plan` as drawn, as for build.
+function InteriorLayout.furnish(plan: any, pieces: { [string]: string }, mirrored: boolean?): ({ Spec }, { string })
+	local out: { Spec } = {}
+	local missing: { string } = {}
+	local keys: { string } = {}
+	for k in pieces do
+		table.insert(keys, k)
+	end
+	table.sort(keys) -- the same order every time
+	for _, key in keys do
+		local roomId, placeId = string.match(key, "^([^%.]+)%.(.+)$")
+		local found: any, decor = nil, false
+		for _, r in plan.rooms do
+			if r.id == roomId then
+				for _, p in r.spots or {} do
+					if p.id == placeId then found = p end
+				end
+				for _, p in r.decor or {} do
+					if p.id == placeId then found, decor = p, true end
+				end
+			end
+		end
+		if not found or not roomId then
+			table.insert(missing, key)
+		else
+			local fit = if not decor then "floor" elseif found.kind == "Wall" then "wall" else "on"
+			table.insert(out, { kind = "Prop", name = key .. ".Piece", room = roomId :: string, tag = "InteriorFurniture",
+				attrs = { Room = roomId, Place = placeId, Piece = pieces[key] },
+				pos = { found.x, if decor then found.height else 0, found.z },
+				size = if decor then nil else { found.w, 0, found.d }, prop = pieces[key],
+				face = { found.faceX, found.faceZ }, fit = fit })
+		end
+	end
+	if mirrored then mirror(out) end
+	return out, missing
 end
 
 -- What a home costs a screen: parts (every Part and Disc, and one each for a prop's own parts, counted
