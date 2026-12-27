@@ -86,7 +86,8 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
   12 paints and 9 floors hang on the side walls. A board in the lobby says who's upstairs. Nothing is removed. The places, colors, floors and looks are in
   [OFFICE_PARK_FURNISHING.md](OFFICE_PARK_FURNISHING.md), section 10; the package's rules are in
   [SWAPPABLE_INTERIOR_STANDARD.md](SWAPPABLE_INTERIOR_STANDARD.md). It's a proposal: Julie sees it first.
-- **"Keep it plain"** is what comes free with every home: warm white walls, light oak floors, and white tile in the kitchen and bathroom.
+- **"Keep it plain"** is what comes free with every home: warm white walls, light oak floors, and white tile in the bathroom and in a kitchen that is its
+  own room (townhomes and houses). In the flats, the living room and kitchen are one open room with one floor all the way through.
 
 ### Day one: what comes with the home
 
