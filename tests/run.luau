@@ -18602,6 +18602,138 @@ test("job card: clear of the cash and level pills on every screen, with the mess
 	eq(tester:find("toggle.Size = UDim2.fromOffset(110, 26)", 1, true) ~= nil, true, "and 26 tall")
 end)
 
+-- (Executive Development, 2026-12-27) A run's banner lay over the level pill on the iPhone 17 Pro sideways,
+-- and the open phone hid the middle of its words.
+test("a run's banner: clear of the pills, the phone and the testers' buttons, with all its words", function()
+	local HudLayout = require("../src/shared/Util/HudLayout")
+	local source = require("@lune/fs").readFile("src/client/Controllers/EventController.luau")
+	local a = source:find("\tlocal function placeBanner(", 1, true) :: number
+	local _, b = source:find("\n\tend\n", a, true)
+	local V = require("@lune/roblox").Vector2
+	local function thing(x: number, y: number, w: number, h: number, kids: any?): any
+		local t: any = { Visible = true, Enabled = true, AbsolutePosition = V.new(x, y), AbsoluteSize = V.new(w, h) }
+		function t.IsA()
+			return true
+		end
+		function t.FindFirstChild(_, name)
+			return (kids or {})[name]
+		end
+		function t.GetChildren()
+			local list = {}
+			for _, kid in kids or {} do
+				table.insert(list, kid)
+			end
+			return list
+		end
+		return t
+	end
+	-- lays the banner out on a screen; `phoneLeft`: the computer's phone is up, `tester`: their buttons
+	local function lay(x: number, y: number, text: string, leave: boolean, phoneLeft: number?, tester: boolean?): any
+		local s = math.clamp(math.min(x / 1280, y / 720) * 1.1, 0.72, 1.15) -- HudController's rescale
+		local column = thing(16 * s, 12 * s, 260 * s, 260 * s, {
+			Cash = thing(16 * s, 12 * s, 130 * s, 44 * s),
+			Level = thing(16 * s, 64 * s, 240 * s, 50 * s),
+			Stars = thing(16 * s, 122 * s, 70 * s, 44 * s),
+		})
+		local pg = thing(0, 0, x, y, {
+			Hud = thing(0, 0, x, y, { TopLeft = column }),
+			Phone = thing(0, 0, x, y, { Phone = thing(phoneLeft or x - 340, if phoneLeft then 40 else y - 30, 320, 640) }),
+			TesterSaves = if tester then thing(0, 0, x, y, { Toggle = thing(x - 122, 92, 110, 26) }) else nil,
+		})
+		local out: any = { banner = {}, label = {}, track = {} }
+		local place = require("@lune/luau").load(source:sub(a, b) .. "\nreturn placeBanner", {
+			environment = {
+				gui = thing(0, 0, x, y),
+				player = {
+					FindFirstChild = function()
+						return pg
+					end,
+				},
+				BANNER_FOOT = 116,
+				HudLayout = HudLayout,
+				Theme = { Fonts = {} },
+				Vector2 = V,
+				UDim2 = {
+					fromOffset = function(px, py)
+						return { x = px, y = py }
+					end,
+				},
+				-- (about what the font does: 0.52 of its size a letter, whole words to a line)
+				TextService = {
+					GetTextSize = function(_, words, size, _, bounds)
+						local each, line, lines, widest = size * 0.52, 0, 1, 0
+						for word in words:gmatch("%S+") do
+							local w = utf8.len(word) * each
+							if line > 0 and line + each + w > bounds.X then
+								line, lines = 0, lines + 1
+							end
+							line += (if line > 0 then each else 0) + w
+							widest = math.max(widest, line)
+						end
+						return V.new(widest, lines * size * 1.2)
+					end,
+				},
+				notice = { Visible = false },
+				banner = out.banner,
+				label = out.label,
+				track = out.track,
+			},
+		})()
+		place(text, leave)
+		out.left, out.top = out.banner.Position.x, out.banner.Position.y
+		out.right, out.bottom = out.left + out.banner.Size.x, out.top + out.banner.Size.y
+		out.pillsRight, out.pillsBottom = 256 * s, 166 * s
+		return out
+	end
+
+	local GATHER = "🏃 Maplewood Running Club is gathering at Maplewood Park fountain  ·  0:39"
+	local IN = "✅ You're in!  The run starts in 4:32. Stay in the circle.  ·  with Alexandria, Christopher and 3 more"
+	for _, screen in {
+		{ "iPhone 17 Pro sideways, between its insets", 750, 402 },
+		{ "iPhone 7 sideways", 667, 375 },
+		{ "the smallest phone sideways", 568, 320 },
+		{ "iPhone 7 upright", 375, 667 },
+		{ "a narrow window", 600, 700 },
+		{ "a tablet", 1024, 768 },
+		{ "a computer", 1920, 1080 },
+	} do
+		local name, x, y = table.unpack(screen :: { any })
+		for _, tester in { false, true } do
+			for _, say in { { GATHER, false }, { IN, true } } do
+				local got = lay(x, y, say[1], say[2], nil, tester)
+				local why = `{name}{if tester then ", a tester" else ""}: `
+				eq(got.left >= 8 and got.right <= x - 8, true, why .. "all of it on the screen")
+				eq(got.left >= got.pillsRight + 7.9 or got.top >= got.pillsBottom + 7.9, true, why .. "clear of the pills")
+				if tester then
+					eq(got.right <= x - 130 or got.top >= 118, true, why .. "and of the testers' buttons")
+				end
+				eq(got.bottom < y * 0.55, true, why .. "in the upper half, or just past it on the smallest")
+				eq(got.label.Size.x + (if say[2] then 108 else 22), got.banner.Size.x, why .. "room for Leave")
+				eq(got.track.Position.y, got.bottom + 6, why .. "the progress bar under it")
+			end
+		end
+	end
+	local usual = lay(1920, 1080, GATHER, false)
+	eq(usual.top, 60, "a computer: where it always was")
+	eq(math.abs((usual.left + usual.right) / 2 - 960) < 1, true, "in the middle")
+	eq(usual.label.TextWrapped, false, "on one line")
+	eq(usual.banner.Size.y, 44, "")
+	local beside = lay(1280, 720, IN, true, 940)
+	eq(beside.right <= 932, true, "the computer's phone is up: beside it, not under it")
+	eq(HudLayout.banner(750, 400, 0, 0), 175, "no pills yet: in the middle")
+
+	-- a phone over the banner: it waits, and so does a short message, a minute at most
+	for _, line in {
+		"local BANNER_FOOT = 116",
+		"banner.Visible = text ~= nil and not onJob and not covered",
+		"local covered = EventController.phoneCovers()",
+		"flash.untilAt = math.max(flash.untilAt, math.min(t + 4, flash.latest))",
+		"latest = t + 60",
+	} do
+		eq(source:find(line, 1, true) ~= nil, true, line)
+	end
+end)
+
 -- (Julie, 2026-12-25: "it blocks your view on the phone when doing your job, riding your bike its
 -- annoying"; the slim bar: "Yes, build it") ------------------------------------------------------------
 do
