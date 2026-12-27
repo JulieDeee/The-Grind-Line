@@ -21386,7 +21386,7 @@ test("Level 14's back fences, the vehicles' round and the cars next door", funct
 	-- the round: five vehicles, each soaped, rinsed and polished before the next
 	local job, entry = Jobs.FleetWashRoute, entryOf("FleetWashRoute")
 	for i, step in job.steps do
-		eq(step.reach, 3.6, `step {i}: reaches the middle of a van's windshield over its nose`)
+		eq(step.reach, if step.tool == "Hose" then 3.6 else 4, `step {i}: reaches a van's windshield over its nose`)
 	end
 	eq(Jobs.CarWash.steps[1].reach, 3.2, "a car's wash keeps its reach")
 	eq(#entry.vehicles == 5 and #job.steps == 15, true, "five vehicles, three steps each")
