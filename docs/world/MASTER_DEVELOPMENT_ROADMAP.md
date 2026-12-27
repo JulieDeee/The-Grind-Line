@@ -729,6 +729,19 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Julie: Fernway for all property work, Lakewalk Realty for buying homes (2026-12-27).** Julie, verbatim: "langford and fernway can be
+the go to for mowing, landscaping, painting pretty much anything property mgmnt related. we can do the same for the lakewood realty when
+they are able to buy real estate they get a call from lakewood realty and are offered to buy a starter condo / townhouse". ("Lakewood" is
+read as Lakewalk Realty, the approved name.) **Confirmed:**
+- **Mr. Langford and Fernway Property Care** are the go-to for property work: mowing, landscaping, painting and the like.
+- **Lakewalk Realty** calls when a player can buy a home, and offers a starter condo or townhouse.
+
+**Proposed (Executive Development):** Mr. Lockwood is the realtor, at a desk in office A, as Mr. Langford is in office B. Today's owners keep
+the house jobs up to Level 14; from 15, new property work comes through Fernway. The starter condo is a flat in Linden Court Apartments at
+about Level 16, the townhomes at about 18 and the crescent's houses at about 20, so homes don't compete with the helper and the business at
+17. (Gameplay's older outline says 14, 17 and 19.) Levels, prices and how buying works need the home-buying plan and Julie's yes.
+Residential writes it with Gameplay.
+
 **Julie approved meeting Mr. Langford at the office, at his desk (2026-12-27).** Shown the two-step plan below, Julie, verbatim:
 "i love that idea but i think he should be sitting at hisdesk". **Confirmed:** at Level 15 his first call brings the player to
 Fernway Property Care, where he offers the first property in person; at Landscaping Level 8 he asks them back and offers the
