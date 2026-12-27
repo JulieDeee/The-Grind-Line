@@ -144,3 +144,11 @@ Executive Development's list, in its order. Plays only, on desktop; Edit stayed 
 | I3 | Office B's store: door shut or blocked? A small body on the stairs | **Not shut: a low doorway, seen from the parts, not walked.** The store's door is Walls.StoreDoor in the lobby wall, at u 15, v 44 to 48. Its leaf (DoorLeaf) can't be bumped into. The opening runs from the floor (y 0.8) up to the door head (StoreDoor.DoorHead) at y 5.9, with LobbyWall solid above it. That's 5.1 studs, lower than the tallest body's head (6.76). Just inside sits the shelving's collision box (CleaningStore.Shelving.Bounds, u 19.1, v 43). The store has no door from the corridor (CorridorWall is solid from u 22.8 to 31.2). **I didn't walk it with any body**, so whether a tall player gets in is not checked. Last night's "under the landing" point was on the stair (floor 7.0), not in the store. The small body on the stairs: not checked. |
 | I4 | A Level 13 session: each phone app once; a car over the crosswalk | **Not reached.** |
 | I5 | Low window marks, tallest body, by real input | **Not reached.** |
+
+**World's answer (after the second turn), recorded as known limits, not failures of tonight's work:**
+- **Mr. Langford (F5):** he comes with Level 15, and his figure isn't made yet. The empty chair is as planned.
+- **The store (F2, I3):** this is the design as built since 2026-12-25, and office A's store is the same.
+  - World's grid flood from the lobby, for a 2-wide body: one 4.9 tall reaches the whole store, but one 5.3 tall is stopped at the door's head (5.05 over the floor), and one 6.0 tall by the door and the landing (5.8). So the tallest body, and most likely an ordinary one, can't get in.
+  - Nothing on the floor blocks it.
+  - Nothing in src uses the store yet. World has asked Executive Development whether it should change.
+- **Sitting (F3):** a known limit, not World's.
