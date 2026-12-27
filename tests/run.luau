@@ -29813,7 +29813,8 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 	local function load(name)
 		if loaded[name] then return loaded[name] end
 		local path
-		for _, d in { "tools/westbridge-build/", "src/kit/" } do
+		-- (HomePlans is in Config; the kit in Studio has a copy of it beside the builder)
+		for _, d in { "tools/westbridge-build/", "src/kit/", "src/shared/Config/" } do
 			if fs.isFile(d .. name .. ".luau") then path = d .. name .. ".luau" break end
 		end
 		assert(path, "no module " .. name)
@@ -29930,7 +29931,7 @@ test("office park: office A's Lakewalk touches are section 10's, on office A onl
 	eq(sheet ~= nil and within(box(sheet), 25.95, 27.55, 9.45, 10.35, Y2 + 3.0, Y2 + 3.01), true, "the floor plan, section 10's place")
 	-- drawn from Residential's list (HomePlans.PLANS.AP1), as section 10 has it: the outline, each room's floor,
 	-- each window, the kitchen run and the bath, the balcony with its edge; seven rooms' names and three lines
-	local ap1 = luau.load(fs.readFile("tools/westbridge-build/HomePlans.luau"), { debugName = "HomePlans" })().PLANS.AP1
+	local ap1 = luau.load(fs.readFile("src/shared/Config/HomePlans.luau"), { debugName = "HomePlans" })().PLANS.AP1
 	local want = { Outline = 1, Floor = 0, Window = 0, Kitchen = 0, Bath = 0, Balcony = 0, BalconyEdge = 0 }
 	for _, room in ap1.rooms do
 		local rects = room.rects

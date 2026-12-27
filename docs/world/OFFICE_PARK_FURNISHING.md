@@ -707,7 +707,7 @@ stop 3's "a few colors, a few floors".
 
 - **Where:** these are office A's only. Office B keeps section 9's.
 - **Colours and names:** from this section's tables, and from `Config/Interiors` once Interior Design writes it.
-- **The floor plan sheet:** Residential's list of rooms for the flat exists now (`tools/westbridge-build/HomePlans.luau`, `HomePlans.PLANS.AP1`, 2026-12-27). The sheet is drawn straight from it, so it always matches the flat and the phone's plan:
+- **The floor plan sheet:** Residential's list of rooms for the flat exists now (`src/shared/Config/HomePlans.luau`, and a copy beside the builder in the kit, `HomePlans.PLANS.AP1`, 2026-12-27). The sheet is drawn straight from it, so it always matches the flat and the phone's plan:
   - **Which way up:** as seen from the courtyard, from above. The block's west end is on the left, the back of the flat at the top, the balcony along the bottom. In the list's terms, a point (x, z) is at lx = x + 18.5 and lz = 18.5 − z.
   - **Where on the sheet** (as fractions of its 1.6 × 0.9, from its top left): s = 0.80 / 42.68 of the sheet's height per stud. A point is at across (0.05 + lx × s) / 1.6 and down (0.05 + (37 − lz) × s) / 0.9. The flat and its balcony fill the left half; the right half is for the lettering.
   - **The walls draw themselves:**
