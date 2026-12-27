@@ -51,6 +51,9 @@ HomeService.WORLD = {
 	sale = Homes.sale,
 	forSale = Homes.forSale,
 	later = Homes.later,
+	trading = function(): boolean
+		return Homes.TRADE_IN == true
+	end,
 	plan = Homes.plan,
 	item = function(id: string): any
 		return Items.get(id)
@@ -61,6 +64,22 @@ HomeService.WORLD = {
 			return 0
 		end
 		return math.max(Inventory.copies(data, id), 1)
+	end,
+	basics = function(data: any): { any }
+		local out = {}
+		for _, kind in { "Bed", "Sofa" } do
+			local owned, price = false, nil :: number?
+			for _, item in Items.LIST do
+				if (item :: any).spot == kind and item.available then
+					owned = owned or Inventory.owns(data, item)
+					price = math.min(price or item.price, item.price)
+				end
+			end
+			if not owned and price then
+				table.insert(out, { kind = kind, price = price })
+			end
+		end
+		return out
 	end,
 	layout = HomeLayout,
 	record = InteriorRecord,

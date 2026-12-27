@@ -57,6 +57,11 @@ Homes.KINDS = {
 
 Homes.GROUPS = { "Condo", "Townhome", "House" }
 
+-- Trading a home in for a dearer one: built and tested, and off for players until Julie decides what a home
+-- gives back (Data/HomeSave.tradeInValue; she's thinking about homes gaining value, 2026-12-27). Off, no page
+-- offers it and the server refuses it. Keeping both homes doesn't need it.
+Homes.TRADE_IN = false
+
 local DISTRICT = "Westbridge"
 local CONDOS = "Linden Court Apartments"
 local STOREYS = { "Ground floor", "2nd floor", "2nd floor", "3rd floor", "3rd floor" }

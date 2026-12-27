@@ -29,9 +29,11 @@ export type World = {
 	sale: (id: unknown) -> any, -- what it costs and needs, while homes are for sale (Homes.sale)
 	forSale: () -> { any },
 	later: () -> { any }, -- the groups with none for sale yet
+	trading: () -> boolean, -- can a home be traded in? (Homes.TRADE_IN)
 	plan: (id: string) -> any, -- its rooms (Homes.plan)
 	item: (id: string) -> any, -- Items.get
 	copies: (data: any, id: string) -> number, -- how many of a piece they own (Inventory.copies)
+	basics: (data: any) -> { any }, -- the bed and sofa they don't own, with what one costs
 	layout: any, -- Util/HomeLayout
 	record: any, -- Util/InteriorRecord
 }
@@ -143,7 +145,9 @@ function HomeSave.canBuy(data: any, w: World, player: Standing, req: BuyRequest)
 	end
 	local value = 0
 	if req.trade ~= nil then
-		if req.trade == w.first or not HomeSave.owns(data, w, req.trade) or not w.home(req.trade) then
+		if not w.trading() then
+			return false, "NoTrade", 0
+		elseif req.trade == w.first or not HomeSave.owns(data, w, req.trade) or not w.home(req.trade) then
 			return false, "NotYours", 0
 		end
 		value = HomeSave.tradeInValue(data.Homes.Owned[req.trade], player)
@@ -517,7 +521,7 @@ end
 -- The dearest home they could trade in, in cash.
 local function bestTrade(data: any, w: World, player: Standing, under: number): number
 	local best = 0
-	for id, owned in tableOf(data.Homes.Owned) do
+	for id, owned in if w.trading() then tableOf(data.Homes.Owned) else {} do
 		local value = if w.home(id) then HomeSave.tradeInValue(owned, player) else 0
 		if value < under then
 			best = math.max(best, value)
@@ -629,7 +633,7 @@ function HomeSave.market(data: any, w: World, player: Standing, taken: { [string
 		return a.order < b.order
 	end)
 	local trade = {}
-	for id, owned in tableOf(data.Homes.Owned) do
+	for id, owned in if w.trading() then tableOf(data.Homes.Owned) else {} do
 		local home, value = w.home(id), HomeSave.tradeInValue(owned, player)
 		if home and value > 0 then
 			table.insert(trade, { id = id, name = home.name, value = value })
@@ -646,6 +650,7 @@ function HomeSave.market(data: any, w: World, player: Standing, taken: { [string
 		homes = homes,
 		later = w.later(),
 		trade = trade,
+		missing = w.basics(data),
 		lockwood = { canCall = HomeSave.canCallBack(data, w) },
 	}
 end
@@ -668,7 +673,7 @@ function HomeSave.view(data: any, w: World, player: Standing): { [string]: any }
 			home.rooms = table.clone(tableOf(visit.rooms))
 			home.price = owned.price
 			home.boughtAt = owned.boughtAt
-			home.value = HomeSave.tradeInValue(owned, player)
+			home.value = if w.trading() then HomeSave.tradeInValue(owned, player) else nil
 		end
 		out[id] = home
 	end

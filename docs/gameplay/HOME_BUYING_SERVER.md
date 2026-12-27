@@ -1,6 +1,6 @@
 # Home buying: what the phone asks and what the server answers (Gameplay, 2026-12-27)
 
-**Status: being written on the branch `gameplay/home-buying`, repo only.** Nothing is in Studio. One switch opens it all,
+**Status: written and tested on the branch `gameplay/home-buying`, repo only.** Nothing is in Studio. One switch opens it all,
 `Levels.HOMES_FOR_SALE`, off until Level 16. While it's off, `GetHomeMarket` answers `{ open = false }`, every request below is refused
 with `Closed`, and the Home app gets exactly what it gets today.
 
@@ -31,12 +31,15 @@ Gameplay and Department 12. Julie's answers of 2026-12-27 are in it: **no welcom
       fits = 5, pieces = 10 },             -- "5 of your 10 fit here"
   },
   later = { { group = "Townhome", level = 18 }, { group = "House", level = 20 } },
-  trade = {                                -- the homes the player could trade in, dearest first; empty without one
+  missing = { { kind = "Bed", price = 250 }, { kind = "Sofa", price = 200 } },   -- only those they don't own
+  trade = {                                -- the homes the player could trade in, dearest first. Empty: don't offer it
     { id = "LindenApartmentsA2", name = "Condo A2", value = 20000 } },
   lockwood = { canCall = false } }         -- show "Call Mr. Lockwood": after a "Not now" or a missed call
 ```
 
 - **Not enough cash, level too low, and what's left afterwards** are sums the page does itself from `cash`, `level`, `price` and `value`.
+- **Trading in is built and stays off for players** (`Homes.TRADE_IN`) until Julie decides what a home gives back. Until then `trade` is always empty, so
+  the page shows only the plain purchase. Asking for it anyway is refused with `NoTrade`.
 - **A home can be traded in for a dearer one only:** offer it when its `value` is under the new home's `price`.
 - **`value` is what the player gets back today.** It's the price they paid, for now. Please show `value` and don't write "the price you paid"
   or "it cost" on the page: Julie may let homes gain value.
@@ -58,7 +61,7 @@ Every answer is `{ ok, reason?, message? }`, and what the table adds.
 | **`Answer`** | `{ group, answer }`: `"NotNow"` or `"Visit"`, to Mr. Lockwood's call | |
 
 **Reasons:** `Closed`, `Busy`, `NotLoaded`, `Unknown`, `NotForSale`, `Owned`, `Level`, `Funds`, `Changed`, `NotYours`, `WorthMore` (the traded home is worth as much as
-the new one, or more), `Same` (that's what the room has already), `NotHere` (that floor doesn't suit the room, or the room goes with another).
+the new one, or more), `NoTrade` (trading in is still off), `Same` (that's what the room has already), `NotHere` (that floor doesn't suit the room, or the room goes with another).
 
 - **With no gift, a look costs its rooms:** $50 for each room whose walls change and $100 for each whose floor changes, against what's there
   now. `InteriorRecord.lookCost(plan, record, look)` gives the number, so the phone and the server can't differ. In a plain condo A: Modern Comfort
@@ -77,7 +80,7 @@ As today, plus `homes` while the switch is on:
       spots, decor,                        -- place id -> piece id
       look = "", changes = { ["Living.Walls"] = "PaintSage" },
       met = false, rooms = { Living = true },   -- the design visit: met her, and the rooms done
-      price = 20000, boughtAt = 1798000000, value = 20000 } } }   -- not on the studio
+      price = 20000, boughtAt = 1798000000, value = 20000 } } }   -- not on the studio; no `value` while trading in is off
 ```
 
 - **A place in a new home has its room in front:** `Living.Sofa`, `Bedroom1.Bed`. **A piece fits by the place's `kind`,** not its id. The studio's

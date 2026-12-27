@@ -41,6 +41,7 @@ local MESSAGES = {
 	Changed = "The price has changed. Please have another look",
 	NotYours = "That isn't your home",
 	WorthMore = "That home is worth as much as this one",
+	NoTrade = "Homes can't be traded in yet",
 	Same = "It looks like that already",
 	NotHere = "That doesn't suit this room",
 }

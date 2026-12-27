@@ -12087,12 +12087,12 @@ local function frozen(v: any): string
 	return `<{table.concat(out, ";")}>`
 end
 
--- Runs `fn` with homes for sale, and puts the switch back whatever happens.
-local function withHomesOpen(fn: () -> ())
-	local before = Levels.HOMES_FOR_SALE
-	Levels.HOMES_FOR_SALE = true
+-- Runs `fn` with homes for sale (and trading in, unless `noTrading`), and puts both back whatever happens.
+local function withHomesOpen(fn: () -> (), noTrading: boolean?)
+	local before, trading = Levels.HOMES_FOR_SALE, Homes.TRADE_IN
+	Levels.HOMES_FOR_SALE, Homes.TRADE_IN = true, not noTrading
 	local ok, err = pcall(fn)
-	Levels.HOMES_FOR_SALE = before
+	Levels.HOMES_FOR_SALE, Homes.TRADE_IN = before, trading
 	if not ok then
 		error(err, 0)
 	end
@@ -12420,6 +12420,28 @@ test("home buying: a trade-in counts at its value, never hands out cash, and tak
 	end)
 end)
 
+test("home buying: trading in stays off until Julie decides what a home gives back; keeping both works", function()
+	eq(Homes.TRADE_IN, false, "off")
+	local server = homeServer()
+	local me = server.me
+	withHomesOpen(function()
+		server.data = homeSave(16, 60000, { "UrbanLivingSofa" })
+		server.loaded(me)
+		eq(server.buying.act(me, "Buy", { home = A2, price = 20000 }).ok, true, "a first home")
+		local before = frozen(server.data)
+		local r = server.buying.act(me, "Buy", { home = A3, price = 20000, trade = A2, value = 20000 })
+		eq(`{r.reason}: {r.message}`, "NoTrade: Homes can't be traded in yet", "refused")
+		eq(frozen(server.data), before, "nothing changed")
+		local m = server.buying.market(me)
+		eq(#m.trade, 0, "no page offers it")
+		eq(server.home.snapshot(me).homes[A2].value, nil, "nor says what it's worth")
+		eq(server.home.snapshot(me).homes[A2].price, 20000, "what was paid is still there")
+		eq(`{#m.missing} {m.missing[1].kind} {m.missing[1].price}`, "1 Bed 250", "they have a sofa, and no bed")
+		eq(server.buying.act(me, "Buy", { home = A3, price = 20000 }).ok, true, "a second home, keeping both")
+		eq(server.data.Homes.Owned[A2] ~= nil and server.data.Homes.Owned[A3] ~= nil, true, "both theirs")
+	end, true)
+end)
+
 test("home buying: each copy of a piece stands in one place, across every home", function()
 	local w = homeServer().world
 	withHomesOpen(function()
@@ -12686,6 +12708,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(`{m.homes[4].fits} of {m.homes[4].pieces}`, "2 of 3", "the sofa and the TV; no wall place is approved yet")
 		eq(`{m.later[1].group} {m.later[1].level} {m.later[2].group} {m.later[2].level}`, "Townhome 18 House 20", "later")
 		eq(m.lockwood.canCall, false, "he hasn't called")
+		eq(`{m.missing[1].kind} {m.missing[1].price} {#m.missing}`, "Bed 250 1", "no bed yet, and what one costs")
 		-- broken requests
 		for _, bad in { false, 7, { home = 7 }, { home = A2, price = "20000" }, { home = string.rep("x", 65) } } :: { any } do
 			eq(deal("Buy", bad).reason, "Unknown", "a broken request")
