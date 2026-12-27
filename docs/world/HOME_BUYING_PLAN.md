@@ -21,7 +21,8 @@ real rooms to the street doesn't apply to them. From outside, other players see 
 ## The short version
 
 - **The steps:** Mr. Lockwood calls. The player meets him at his desk, picks a flat on the phone, walks through it, buys it and gets the key.
-  Then the designer helps them make it theirs.
+  Then a designer in the same office takes them through it, a few choices at a time, each shown in the real room.
+- **Day one is never an empty box:** I recommend the first look and, for anyone without them, a bed and a sofa as a welcome gift.
 - **Any number of players can own the same address.** Each sees their own rooms inside. This is the biggest decision (section 3).
 - **Prices (worked out, to be confirmed by Gameplay):** $20,000 for the smaller flat, $28,000 for the bigger one, $45,000 for a townhome, $80,000
   for a house.
@@ -37,9 +38,9 @@ real rooms to the street doesn't apply to them. From outside, other players see 
 | **2. His desk** | The guide leads to office A, to his desk upstairs. He's sitting there, as Mr. Langford does. Talk to him | A card for each home: picture, address, rooms, price. "You have $24,300" shows beside it |
 | **3. The viewing** | Pick a home and go there. The door opens for them, the blinds are up and the lights are on. They can walk through every room and take as long as they like | A small bar: **Buy**, **See another**, **Leave** |
 | **4. Buying** | Tap Buy, inside the home or back at the desk | One clear page: the home, the price, the cash left afterwards. **Buy this home**, then **Yes, buy it** |
-| **5. The key** | Mr. Lockwood is at the front door and hands it over | "Welcome home" with the address, and the First Home medal |
+| **5. The key** | Mr. Lockwood hands it over, at his desk or at the front door, wherever they bought | "Welcome home" with the address, and the First Home medal |
 | **6. Moving in** | Two plain questions: **Bring my furniture?** and **Live here from now on?** | Both can be changed later in the Home app |
-| **7. Making it theirs** | Mr. Lockwood says the designer at the office would love to help | The guide leads there, or **Later** |
+| **7. The design visit** | Mr. Lockwood introduces the designer, who helps them make it theirs (below) | **Meet the designer** or **Later** |
 
 - **When he calls:** the player has reached the level **and** has the price of the cheapest home saved. That's how I read "when they are
   able to buy". Nobody gets an offer they can't take.
@@ -54,6 +55,48 @@ real rooms to the street doesn't apply to them. From outside, other players see 
 
 **Testing the idea of Mr. Lockwood:** it works. His portrait is in, he fits the office, and Julie liked meeting Mr. Langford at a desk. One
 thing to settle: he's needed at the desk and at the home. I'd have him drawn on that player's screen in whichever place they are.
+
+### The design visit
+
+**Julie:** "lakewalk realty can also walk them through the process of designing there new home". After the key, Mr. Lockwood introduces the designer
+at the interior design department, in the same office. (The name Ms. Underwood is proposed; the portrait is still to come from Julie.)
+
+| Stop | What the player does | On the phone |
+|---|---|---|
+| **1. A look** | At the designer's desk, pick one of three sample boards: Modern Comfort, Urban Living or Natural Retreat. Or keep it plain | Three pictures and **Keep it plain** |
+| **2. See it at home** | At home, the whole flat shows that look, in the real rooms. The designer is there | **Keep this look** or **Change a room** |
+| **3. Room by room** | Stand in a room and try its walls, then its floor. The room changes at once | One room at a time: a few colors, a few floors, the price, **Keep** or **Next room** |
+| **4. Furniture** | Pick a place in the room and see a piece standing in it | The three collections' pieces for that place, each with its price; pieces already owned come first |
+| **5. Done** | "It's all yours. Come and see me any time." | What was chosen, and what it cost |
+
+- **It's short.** The smaller flat has three rooms to do: the living room with its kitchen, the bedroom and the bathroom. A player who likes the look taps
+  twice and is done.
+- **Trying is free.** Nothing is paid until **Keep**, and the price is on that button. Only that player sees what they're trying.
+- **Skip it, stop halfway, come back.** Mr. Lockwood offers **Later** beside it. Each room is paid and kept on its own, so stopping loses nothing. Next
+  time it opens at the first room not done.
+- **No extra trips.** A player who bought at the desk walks across to the designer. A player who bought in the home can start there: the
+  designer comes to them.
+- **The Home app does all of it, at any time.** At home, each choice shows in the real room. Away from home, it shows as a picture.
+- **Only what's approved is offered:** paint and floors for cash, one room at a time; the three collections; each piece bought separately.
+- **Design Kits** (whole rooms for Robux) come last, once Julie has approved one. The whole kit shows in the player's own home before they buy. The designer
+  mentions them once, never opens a Robux page by surprise, and everything else stays for cash.
+- **The price of paint and of a floor isn't set anywhere yet.** Interior Design and Gameplay propose it, and Julie approves it.
+- **Interior Design proposes the room** in office A, the paints and floors on offer, and which of them go with each of the three looks. Julie sees them first.
+
+### Day one: what comes with the home
+
+A new flat must not be an empty box. **Decided already:** standard walls and floors, a kitchen, a bathroom, laundry, lights and blinds come with it, and the
+player's own furniture moves in. The rest is Julie's choice:
+
+| | On day one the player has | Good | Bad |
+|---|---|---|---|
+| **A. What's decided, and no more** | Plain finished rooms and their own furniture | Simplest | A player who never bought furniture walks into empty rooms |
+| **B. A welcome gift** (recommended) | A, plus the look picked at the first visit: walls and floors in every room. Anyone without a bed or a sofa gets one in that look | Nobody has an empty home, and the first visit ends with a home that looks finished | Gives away up to $450 of furniture and the first paint and floors |
+| **C. Fully furnished** | A whole collection free, worth $1,530 | Finished at once | Nothing left to choose or buy, and it's unfair to players who paid for theirs |
+
+- **With B, the gift is given once, for the first home only.** Changing a wall or a floor later costs cash, as decided.
+- **The gift bed and sofa are ordinary pieces.** They're owned for good and move along to the next home.
+- **They need nothing new made:** the beds and sofas of all three collections are in the shop today.
 
 ## 2. Prices from real earnings
 
@@ -90,7 +133,8 @@ two to three times what a careful player has at Level 16. So the first home has 
 | After the helper, and earning through Level 17 | $6,000 + $13,500 |
 | **On reaching 18** | **$19,500,** plus $20,000 for the flat: $5,500 short of a townhome, about an hour's play |
 
-- **So 16, 18 and 20 work, and they're better than the older 14, 17 and 19.** The helper and the business both arrive at 17.
+- **Only the flat's Level 16 is decided.** 18 and 20 are Executive Development's proposal, for Julie to answer.
+- **The proposal works, and it's better than the older 14, 17 and 19.** The helper and the business both arrive at 17.
 - **The business is the squeeze.** The older idea for starting one was $39,000 to $52,000. Nobody could pay that and a flat and a helper at 17. The
   Level 17 plan should make starting a business cheap. I wouldn't make the flat any cheaper for it.
 - **Cash only.** No Robux price for a home, and none for buying one sooner.
@@ -153,9 +197,11 @@ answer isn't B or C. It's that friends visit each other's homes, which A allows.
 | The list of rooms and places for each plan, from the approved floor plans | Residential | every home |
 | Drawing a home's inside from its owner's save, and hiding other households | Interior Design, with Gameplay | every home |
 | Buying, trading in, moving, the door, and later the visits | Gameplay | every home |
-| My Homes, Find a Home, the viewing bar and the buying page | Department 12 | every home |
+| My Homes, Find a Home, the viewing bar, the buying page and the design visit's pages | Department 12 | every home |
 | Mr. Lockwood's desk in office A | World, with Interior Design | the first call |
-| The designer and the design department | its own plan (Executive Development, Interior Design) | after the key |
+| The design department's room, its sample boards, and the paints and floors on offer | Interior Design proposes, World builds | the design visit |
+| Trying a wall, a floor or a piece in the real room before paying | Interior Design draws it, Gameplay takes the payment | the design visit and the Home app |
+| The designer's portrait | Julie | the design visit |
 
 **By home type, in the order I'd build them:**
 
@@ -179,7 +225,8 @@ inside only when the player is at their home, and measure the first flat before 
 - where the furniture stands in each home (the save already has this);
 - each home's walls, floors and kitchen;
 - how many of each piece of furniture they own;
-- whether Mr. Lockwood has called, and what they answered.
+- whether Mr. Lockwood has called, and what they answered;
+- how far the design visit got, and whether the welcome gift was given.
 
 Never saved or shown to others: visits, who lives where, prices paid, cash. A guest's screen gets only what stands in the rooms and the
 owner's display name. Gameplay decides whether this needs a new save version; I expect only the furniture counts might.
@@ -196,6 +243,8 @@ owner's display name. Gameplay decides whether this needs a new save version; I 
 7. **On a real phone:** the whole path from the call to the key, both ways round, and how smooth it runs in a furnished flat.
 8. **Every body size** walks through the furnished rooms.
 9. **Every other test that starts in the studio** still works for a player who now starts at home.
+10. **The design visit:** skipped, stopped after one room, and finished; closing the game while trying a color (nothing paid, nothing changed); the
+    gift given once and never again, also after trading in.
 
 ## 7. Beside house jobs, dogs and the neighbors
 
@@ -228,7 +277,7 @@ owner's display name. Gameplay decides whether this needs a new save version; I 
 
 1. Julie's answers to section 9.
 2. The first flat's inside, in pictures for Julie. Meanwhile, Mr. Lockwood's desk.
-3. Buying, moving in and the phone pages, on Grind Line Test only.
+3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only.
 4. Section 6's tests, with Julie buying the first home.
 5. Home visits, then block B's flats.
 6. Townhomes, then houses, each shown to Julie first.
@@ -246,6 +295,7 @@ owner's display name. Gameplay decides whether this needs a new save version; I 
 | 5 | **The studio stays free forever, and players start the game in the home they choose to live in?** | **Yes** |
 | 6 | **The five customers' homes aren't for sale,** with Ms. Young in flat A1? | **Yes** |
 | 7 | **Mr. Lockwood is the realtor,** at a desk upstairs in office A? | **Yes** |
+| 8 | **Day one:** only what's decided (A), a welcome gift of the first look with a bed and sofa for anyone without (B), or fully furnished (C)? | **B** |
 
 **Where the numbers come from.** Pay an hour, XP an hour and Level 15's length are from `LEVEL_15_IDEAS.md`; the pay rule is `PAY_XP_FRAMEWORK.md`; the older
 prices are `Config/Economy.luau`; the helper's price is Julie's (2026-12-26). The levels after 14 are counted as 6,000, 7,000, 8,000 and 9,000 XP, one
