@@ -60,7 +60,7 @@ So nothing about a business starts here: no registration, no fee, no company, no
 
 - **One whole property at a time,** beside normal calls. A stop is a job like any other, so nothing rings during it. After a stop, the
   phone shows the way to the next one by itself.
-- **"Stop for now" costs nothing.** Normal calls start again, and the property waits on the phone with "Carry on". There's no deadline
+- **"Carry on later" costs nothing.** Normal calls start again, and the property waits on the phone with "Carry on". There's no deadline
   and no reminder. A player who doesn't want it any more can give it up for free.
 - **Stops can be done in any order.** The game picks the nearest one that's free.
 - **Leaving halfway or closing the game:** finished stops stay finished and paid. The stop in progress starts again, with no penalty.
@@ -93,19 +93,20 @@ number, so changing the list later can't mark the wrong one done.
 | **Reused as it is** | mowing, raking, litter, washing and the tools; one job worked at several places (Level 13); holding a place for one player; the pay, XP, tip and star; goals and boards |
 | **New for Gameplay** | the list of properties and their stops; starting the next stop without a call; holding only one stop; the save part; when a property calls; watering plants that are already there (today the player only waters flowers they planted) |
 | **New for World and Residential** | the edges of the apartments' courtyard lawn; which plants in the borders can be watered |
-| **New for Department 12** | the number of stops on the call, the bar and the reward; "Stop for now"; "Carry on"; a level-up between stops |
+| **New for Department 12** | the number of stops on the call, the bar and the reward; "Carry on later" and "Carry on"; level-ups, messages and invitations between stops |
 
 ### On the phone (Department 12's view, 2026-12-26)
 
 **It fits with no new app and no new screens.**
-- **The call** says how many stops there are and what each pays, with the total in small print, so nobody expects all of it after the
-  first stop.
+- **The call** shows the first stop's pay in big print ("$315 first"), and every stop's pay and the total in small print below. So
+  nobody expects all of it after the first stop.
 - **At a stop** the slim bar reads "Stop 2 of 3: Mow the lawn 64%".
 - **After a stop** the player gets the usual reward with "2 of 3 stops done", then directions to the next stop. No extra buttons
   cover the view.
-- **"Stop for now"** can be tapped until the next stop's work begins. The property then waits at the top of the Grind Line app with
-  "1 stop left" and "Carry on".
-- **Level-ups have to show between stops.** As the game works today, one in the middle of a property would wait until the last stop.
+- **"Carry on later"** can be tapped until the next stop's work begins. The property then waits at the top of the Grind Line app with
+  "1 stop left" and "Carry on". (Not "Stop for now": the card also says "Stop 2 of 3".)
+- **Level-ups, messages and invitations have to come between stops.** As the game works today, a level-up in the middle of a property
+  would wait until the last stop.
 - **The hint about a company comes as a message after the last stop.** The small sideways phone has no room for what a caller says, so
   many players would miss it on the call.
 
