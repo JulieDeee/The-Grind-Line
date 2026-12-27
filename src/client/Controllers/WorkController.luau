@@ -2130,7 +2130,8 @@ function WorkController.Start()
 		-- (Level 14) nor does walking past a pallet put it away: the forklift does (JobService)
 		if step and range and not fromBike and step.kind ~= "Forklift" then
 			local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
-			local feetY = root.Position.Y - 3
+			local body = (root.Parent :: Instance):FindFirstChildOfClass("Humanoid")
+			local feetY = Grid.feetY(root.Position.Y, root.Size.Y, if body then body.HipHeight else nil)
 			-- Ground spots are at the feet; car spots go from the sills up to the roof.
 			local below, above = 4, 4
 			if step.surface == "Car" or step.surface == "Boards" then

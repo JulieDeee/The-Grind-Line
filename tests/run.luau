@@ -2468,6 +2468,26 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	eq(Windows.inPole(Windows.POLE + 3) or Windows.inPole(-3), false, "never the next storey's or the cellar's")
 	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
 	eq(wc:find(`below, above = 0, {Windows.POLE} -- from the feet up`, 1, true) ~= nil, true, "the screen's reach")
+	-- (2026-12-27, QA's tall player) from the player's own feet, whatever their height: the showroom's lowest
+	-- row is under a stud over the ground, and the guess put the tallest body's feet above it
+	eq(
+		wc:find("local feetY = Grid.feetY(root.Position.Y, root.Size.Y, if body then body.HipHeight else nil)", 1, true)
+			~= nil,
+		true,
+		"the player's own feet"
+	)
+	for _, legs in { 1.2, 2.01, 3.09, 3.6 } do
+		local ground = 0.8
+		local rootY = ground + legs + 1
+		local feet = Grid.feetY(rootY, 2, legs)
+		eq(math.abs(feet - ground) < 1e-6, true, `legs {legs}: the feet are on the ground`)
+		for _, mark in { 0.3, 0.8, Windows.MAX_TOP - 0.3 } do
+			eq(ground + mark - feet > 0 and ground + mark - feet < Windows.POLE, true, `legs {legs}: a mark {mark} up, on the screen`)
+			eq(Windows.inPole(ground + mark - (rootY - 3)), true, `legs {legs}: a mark {mark} up, on the server`)
+		end
+	end
+	eq(math.abs(Grid.feetY(3.8, 2, 0) - 0.8) < 1e-6, true, "the blocky body stands on its legs")
+	eq(math.abs(Grid.feetY(3.8, 2, nil) - 0.8) < 1e-6, true, "no body yet: the ordinary height")
 	-- from inside, glass on the far side of its wall counts as far, so the guide leads out to it
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(js:find("then Windows.inPole(spot.Y - (root.Position.Y - 3))", 1, true) ~= nil, true, "the server's reach")
