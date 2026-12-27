@@ -507,19 +507,10 @@ function HomeController.isHome(homeId: string?): boolean
 	return p.X >= b.minX - 1 and p.X <= b.maxX + 1 and p.Z >= b.minZ - 1 and p.Z <= b.maxZ + 1 and p.Y < 14
 end
 
--- (Home buying) A look, a paint or a floor tried on this screen only, before it's paid for: `record` as
--- Util/InteriorRecord has it, or nil for what's saved. InteriorController draws interiorOf's answer, and hears of
--- a change through onChanged.
-local tried: { [string]: any } = {}
-function HomeController.tryInterior(homeId: string, record: any?)
-	tried[homeId] = record
-	changed()
-end
-
+-- (Home buying) A home's saved look, paint and floors, as Util/InteriorRecord has them. InteriorController
+-- (Interior Design) draws them, and hears of a change through onChanged. Trying one before it's paid for is
+-- InteriorController.tryInterior.
 function HomeController.interiorOf(homeId: string): any
-	if tried[homeId] then
-		return tried[homeId]
-	end
 	local saved = snapshot and snapshot.homes and snapshot.homes[homeId]
 	return { Look = saved and saved.look or "", Changes = saved and saved.changes or {} }
 end

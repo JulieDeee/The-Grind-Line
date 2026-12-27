@@ -122,7 +122,7 @@ new empty parts in on older saves.
 - **When something can't be done, the button says why:** "Level 18", or "You need $4,200 more". Never a gray button with no reason.
 - **No hurry, ever:** no countdown, no "only one left", no sale that ends. **Not now** and **Later** are as easy to tap as the other button.
 - **No Robux anywhere on these pages.**
-- **The words about furniture (proposed, for Department 12 to agree):** what comes with it reads "Kitchen and bathroom · Washer and dryer · **Plain** walls and floors · Lights and
+- **The words about furniture (agreed with Department 12, 2026-12-27):** what comes with it reads "Kitchen and bathroom · Washer and dryer · **Plain** walls and floors · Lights and
   blinds". Under it, "Furniture isn't included." and what this player is missing: "A bed and a sofa cost $450.", "A bed costs $250." or "A sofa costs $200." With both:
   "Your bed and sofa fit here." The buying page repeats it under the cash left afterwards. It never stops anyone from buying.
 - **A look's price in the smaller condo, from plain:** Modern Comfort $200, Urban Living $450, Natural Retreat $450. The server works it out; the page never writes it in.
@@ -139,6 +139,6 @@ new empty parts in on older saves.
 | Who | What |
 |---|---|
 | Gameplay | Has agreed sections 1 and 2 with six changes (2026-12-27, at the end of section 2). The server side is written and tested on `gameplay/home-buying`, in the repo only and switched off; what the phone asks and gets back is in its `docs/gameplay/HOME_BUYING_SERVER.md` |
-| Department 12 | May build the pages, in the repo and behind the switch, without the gift. Agrees the words about furniture |
+| Department 12 | Has the pages on `phone/home-buying`, without the gift and with the words about furniture, in the repo only and switched off. Decorations appear once their places are no longer `proposed` |
 | Interior Design | Has laid out block A's flat on disk ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)); the new picture and tabletop places work. Next, the 13 models, which Julie approved ("Yes, make them", 2026-12-27) |
 | Residential | Keeps this page right as the answers come in |

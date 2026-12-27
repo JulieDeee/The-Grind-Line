@@ -101,8 +101,8 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
 |---|---|
 | Plain walls and floors, kitchen, bathroom, washer and dryer, lights and blinds. The player's own furniture moves in | Paint $50 a room, a floor $100 a room, a sofa $200, a bed $250, and every other piece |
 
-**So a player with no furniture walks into a finished but bare home.** The pages say that before they buy, so they can save for it (proposed; the wording is
-being agreed with Department 12):
+**So a player with no furniture walks into a finished but bare home.** The pages say that before they buy, so they can save for it (the wording is
+agreed with Department 12):
 
 | Where | What it says |
 |---|---|

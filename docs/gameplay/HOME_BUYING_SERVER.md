@@ -59,7 +59,7 @@ Every answer is `{ ok, reason?, message? }`, and what the table adds.
 | **`Finish`** | `{ home, room, group, finish, price }`: `group` is `"Walls"` or `"Floor"` | `paid` |
 | **`Look`** | `{ home, look, price }`: the whole home at once | `paid` |
 | **`Visit`** | `{ home, room? }`: she's been met, and this room is done | |
-| **`Answer`** | `{ group, answer }`: `"NotNow"` or `"Visit"`, to Mr. Lockwood's call | |
+| **`Answer`** | `{ group, answer }`: `"Heard"`, then `"NotNow"` or `"Visit"`, to Mr. Lockwood's call (section 6) | |
 
 **Reasons:** `Closed`, `Busy`, `NotLoaded`, `Unknown`, `NotForSale`, `Owned`, `Level`, `Funds`, `Changed`, `NotYours`, `WorthMore` (the traded home is worth as much as
 the new one, or more), `NoTrade` (trading in is still off), `Same` (that's what the room has already), `NotHere` (that floor doesn't suit the room, or the room goes with another).
@@ -99,16 +99,20 @@ As today, plus `homes` while the switch is on:
 - **`placed = false`:** every place for it was taken, so it's in storage.
 
 **On the player's own screen (`HomeController`),** each with a home's id or, without one, the home they live in: `homePosition(homeId?)`, `isHome(homeId?)`,
-`placeFor(itemId, homeId?)`, `preview(itemId, placeId?, homeId?)`. `tryInterior(homeId, record or nil)` tries a look, a paint or a floor. Interior Design's drawing reads
-`interiorOf(homeId)`, so a room shows it only once that drawing is in Studio. A bought home's furniture is drawn while the player is near it.
+`placeFor(itemId, homeId?)`, `preview(itemId, placeId?, homeId?)`. Interior Design's drawing reads a home's saved look from `interiorOf(homeId)`. Trying a look
+before it's paid for is Interior Design's too: `InteriorController.tryInterior(homeId, record or nil)` (FLAT_A_INTERIOR.md). A bought home's furniture is drawn while the player is near it.
 
 ## 6. Mr. Lockwood's call
 
 - **`HomeCall`** (server to phone): `{ group = "Condo", from = 20000, seconds = 12 }`, and `nil` when it's over, answered or not.
-- **The phone answers** with `HomeDeal("Answer", { group, answer })`. The **Call Mr. Lockwood** button sends the same, with `"Visit"`.
-- **When:** at the moment a job call would ring, so never during a job, an event or a course, never off duty, and never as the first call after joining. Job calls wait until
-  he's done. A level-up card comes first.
-- **It counts as rung from the start.** Closing the game while it rings is a missed call, not a no. He tries once more on another day.
+- **The phone says when it's on the screen:** `HomeDeal("Answer", { group, answer = "Heard" })`, once, as soon as the call shows. If the phone can't show it, it sends
+  nothing.
+- **Then the player's answer:** the same, with `"NotNow"` or `"Visit"`. The **Call Mr. Lockwood** button sends `"Visit"` (and no `"Heard"`).
+- **When:** at the moment a job call would ring, so never during a job, an event or a course, never off duty, never at the wheel, and never as the first call after joining. Job calls
+  wait until he's done. A level-up card comes first.
+- **Only a heard call counts** (Executive Development, 2026-12-27). Without `"Heard"`, nothing is saved and he uses up nothing: he tries again at the next free moment, after
+  one job call has gone first.
+- **Heard and not answered is a missed call,** not a no, and so is closing the game while it rings. He tries once more on another day.
 
 ## 7. What's built and tested
 

@@ -12199,6 +12199,11 @@ local function homeServer(): any
 				world.visitor = fn
 			end,
 		},
+		DrivingService = {
+			isSeated = function()
+				return world.driving == true
+			end,
+		},
 		EconomyService = {
 			logTransaction = function(data, amount, reason, category, itemId)
 				table.insert(data.Bank.Transactions, 1, { amount = amount, reason = reason, category = category, itemId = itemId })
@@ -12807,7 +12812,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 	end)
 end)
 
-test("home buying: his call reaches the phone in a job call's place, once, and a missed one is counted", function()
+test("home buying: his call comes in a job call's place, and only one that was heard is counted", function()
 	local server = homeServer()
 	local me = server.me
 	withHomesClosed(function()
@@ -12821,20 +12826,40 @@ test("home buying: his call reaches the phone in a job call's place, once, and a
 		server.data.Unlocks = { Pending = { From = 15, To = 16, Keys = {} } }
 		eq(server.visitor(me), nil, "the level-up card first")
 		server.data.Unlocks.Pending = nil
-		eq(server.visitor(me), Calls.RING_SECONDS + Calls.AFTER_JOB_MIN_SECONDS, "job calls wait for him")
-		eq(`{server.call.group} {server.call.from} {server.call.seconds}`, `Condo 20000 {Calls.RING_SECONDS}`, "what the phone shows")
-		eq(server.data.Homes.Calls.Condo.rings, 1, "counted from the start, in case the game is closed")
-		eq(server.visitor(me), nil, "not twice at once")
+		server.driving = true
+		eq(`{server.visitor(me)} {server.call}`, "nil nil", "not while they're driving")
+		server.driving = false
+		local function answer(what: string)
+			return server.buying.act(me, "Answer", { group = "Condo", answer = what }).ok
+		end
+		eq(answer("Heard"), false, "nothing to hear yet")
+		-- a call the phone couldn't show: nothing is used up, and a job call goes before the next try
+		eq(server.visitor(me) ~= nil, true, "he rings")
 		server.later[1]()
+		eq(server.call, nil, "taken off the phone")
+		eq(server.data.Homes.Calls.Condo, nil, "never heard: not a missed call")
+		eq(server.buying.market(me).lockwood.canCall, false, "and no number of his to ring")
+		eq(answer("Heard"), false, "too late to hear it")
+		eq(server.visitor(me), nil, "the next job call goes first")
+		eq(server.visitor(me), Calls.RING_SECONDS + Calls.AFTER_JOB_MIN_SECONDS, "then he tries again, and job calls wait")
+		eq(`{server.call.group} {server.call.from} {server.call.seconds}`, `Condo 20000 {Calls.RING_SECONDS}`, "what the phone shows")
+		eq(answer("Heard"), true, "it's on the screen")
+		eq(server.data.Homes.Calls.Condo.rings, 1, "counted now, in case the game is closed")
+		eq(answer("Heard"), false, "once")
+		eq(server.data.Homes.Calls.Condo.rings, 1, "never twice")
+		eq(server.visitor(me), nil, "not twice at once")
+		server.later[2]()
 		eq(server.call, nil, "it rang out")
 		eq(server.data.Homes.Calls.Condo.answer, "", "a missed call isn't a no")
 		eq(server.visitor(me), nil, "and not again today")
 		-- another day: answered, and the old timer doesn't end anything later
 		server.data.Homes.Calls.Condo.at -= 86400
 		eq(server.visitor(me) ~= nil, true, "the next day")
+		eq(answer("Heard"), true, "heard again")
+		eq(server.data.Homes.Calls.Condo.rings, 2, "his second and last")
 		eq(server.buying.act(me, "Answer", { group = "Condo", answer = "Visit" }).ok, true, "visit him")
 		eq(server.call, nil, "the call is over")
-		server.later[2]()
+		server.later[3]()
 		eq(server.data.Homes.Calls.Condo.answer, "Visit", "kept")
 		server.data.Homes.Calls.Condo.at -= 86400 * 9
 		eq(server.visitor(me), nil, "answered: he doesn't ring again")
@@ -12966,10 +12991,7 @@ test("home buying: on the player's own screen, any of their homes can be asked f
 		eq(home.placeFor("ModernComfortSofa", STUDIO), "Sofa", "or in the one that's named")
 		eq(home.placeFor("ModernComfortSofa", A3), "Living.Sofa", "or in one they're looking at")
 		eq(home.interiorOf(A2).Look, "UrbanLiving", "the look that's saved")
-		home.tryInterior(A2, { Look = "NaturalRetreat", Changes = {} })
-		eq(home.interiorOf(A2).Look, "NaturalRetreat", "one being tried")
-		home.tryInterior(A2, nil)
-		eq(home.interiorOf(A2).Changes["Living.Walls"], "PaintSage", "and back to what's saved")
+		eq(home.interiorOf(A2).Changes["Living.Walls"], "PaintSage", "and the paint")
 		eq(home.interiorOf(A3).Look, "", "a home for sale is plain")
 	end)
 end)
@@ -13044,7 +13066,7 @@ test("home buying: the medal and the save's new parts wait behind the same switc
 	eq(pds:find("table.find(V5Start.HOME_PARTS, homePart)", 1, true) ~= nil, true, "the version 5 rehearsal expects them")
 	local order = fs.readFile("src/server/init.server.luau")
 	local at = order:find('"HomeBuyingService"', 1, true)
-	for _, first in { '"HomeService"', '"EconomyService"', '"AchievementService"', '"CallService"' } do
+	for _, first in { '"HomeService"', '"EconomyService"', '"AchievementService"', '"CallService"', '"DrivingService"' } do
 		eq(at ~= nil and (order:find(first, 1, true) :: number) < at, true, `after {first}`)
 	end
 	-- home prices are cash: nothing here knows about Robux

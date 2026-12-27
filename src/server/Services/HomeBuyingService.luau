@@ -21,6 +21,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local HomeSave = require(script.Parent.Parent.Data.HomeSave)
 local AchievementService = require(script.Parent.AchievementService)
 local CallService = require(script.Parent.CallService)
+local DrivingService = require(script.Parent.DrivingService)
 local EconomyService = require(script.Parent.EconomyService)
 local HomeService = require(script.Parent.HomeService)
 local MetricsService = require(script.Parent.MetricsService)
@@ -32,7 +33,8 @@ export type Result = { ok: boolean, reason: string?, message: string?, [string]:
 
 local WORLD = HomeService.WORLD
 local MEDAL = "FirstHome"
-local ringing: { [Player]: { group: string } } = {} -- Mr. Lockwood's call on a player's phone now
+local ringing: { [Player]: { group: string, heard: boolean } } = {} -- Mr. Lockwood's call, being made now
+local passed: { [Player]: boolean } = {} -- his last call never got through: the next job call goes first
 
 local MESSAGES = {
 	Closed = "Homes aren't for sale yet",
@@ -89,8 +91,10 @@ local function endCall(player: Player)
 end
 
 -- Mr. Lockwood calls, if there's a home this player could buy now (HomeSave.callDue). CallService asks when a
--- job call is about to ring; returns how long job calls wait for his. It counts as rung from the start, so a
--- game closed while it rings is a call missed, not one refused.
+-- job call is about to ring; returns how long job calls wait for his. Someone at the wheel isn't called: he
+-- waits for the next free moment. The call counts as rung only once the phone says it's on the screen ("Heard",
+-- Executive Development, 2026-12-27): one the player never heard uses up nothing, and he tries again after the
+-- next job call. A game closed after that is a call missed, not one refused.
 function HomeBuyingService.callIfDue(player: Player): number?
 	if not Homes.open() then
 		return nil
@@ -99,24 +103,29 @@ function HomeBuyingService.callIfDue(player: Player): number?
 	if not data or ringing[player] or (type(data.Unlocks) == "table" and data.Unlocks.Pending) then
 		return nil -- (a level-up card is waiting: that first)
 	end
+	if DrivingService.isSeated(player) then
+		return nil
+	end
 	local group = HomeSave.callDue(data, WORLD, standing(data), os.time())
 	if not group then
 		return nil
 	end
-	PlayerDataService.update(player, function(d)
-		HomeSave.rang(d, group, os.time())
-	end)
+	if passed[player] then
+		passed[player] = nil
+		return nil
+	end
 	local from = math.huge
 	for _, sale in Homes.forSale() do
 		if sale.group == group then
 			from = math.min(from, sale.price)
 		end
 	end
-	local call = { group = group }
+	local call = { group = group, heard = false }
 	ringing[player] = call
 	Net.event("HomeCall"):FireClient(player, { group = group, from = from, seconds = Calls.RING_SECONDS })
 	task.delay(Calls.RING_SECONDS, function()
 		if ringing[player] == call then
+			passed[player] = if call.heard then nil else true
 			endCall(player)
 		end
 	end)
@@ -210,6 +219,16 @@ local answered = simple(function(data, request)
 	return HomeSave.answer(data, WORLD, request.group, request.answer)
 end)
 function STEPS.Answer(player: Player, request: any): Result
+	if request.answer == "Heard" then
+		local call = ringing[player]
+		if not call or call.heard or call.group ~= request.group then
+			return refuse("Unknown")
+		end
+		call.heard = PlayerDataService.update(player, function(data)
+			HomeSave.rang(data, call.group, os.time())
+		end)
+		return if call.heard then { ok = true } else refuse("NotLoaded")
+	end
 	local result = answered(player, request)
 	if result.ok then
 		endCall(player)
@@ -336,6 +355,7 @@ function HomeBuyingService.Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		ringing[player] = nil
+		passed[player] = nil
 		getLimiter:forget(player)
 		actionLimiter:forget(player)
 	end)
