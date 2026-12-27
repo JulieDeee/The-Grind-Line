@@ -407,7 +407,7 @@ local function ap1(): Plan
 					w.place("Chest", "Chest", 1, 3, 20.4, 24, "right"),
 				},
 				decor = {
-					w.decor("Picture1", "Wall", 9.9, 36, 7.5, "front", { proposed = true }), -- over the bed
+					w.decor("Picture1", "Wall", 9.9, 36, 8.6, "front", { proposed = true }), -- over the bed
 					w.decor("Tabletop1", "Tabletop", 2, 22.2, 4, "right", { proposed = true, on = "Chest" }),
 				},
 				clear = {

@@ -257,7 +257,8 @@ end
 Interiors.TRIM = { material = "SmoothPlastic", color = { 244, 242, 236 } } -- skirting, filler, blinds' cassettes
 Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: rims, rails, taps
 Interiors.GLASS = { material = "Glass", color = { 226, 236, 238 }, transparency = 0.7 } -- the bath screen
-Interiors.MIRROR = { material = "Foil", color = { 222, 225, 226 } } -- pale silver: glass or a shine shows the sky (blue)
+-- the mirror: pale silver glass with no shine (a shine shows the sky, blue; Foil looked crumpled, 2026-12-27)
+Interiors.MIRROR = { material = "Glass", color = { 196, 202, 206 } }
 
 -- The kitchen (the standard, "Kitchens are modular"): 3-wide units along the run's place, a filler
 -- for what's left, one worktop over every unit but the tall one, a tiled splashback from the worktop

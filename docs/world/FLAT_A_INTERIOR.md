@@ -1,9 +1,10 @@
 # Block A's flat: the inside (Interior Design, 2026-12-27)
 
 **Status: in Studio, not saved (2026-12-27).** The 13 models are made and kept in Studio's server storage
-(`ServerStorage.InteriorProps`), where players never download them. Flats A2 and A3 were drawn and measured for
-pictures, then taken out again. Nothing is drawn for players yet. The pictures went to Julie through Executive
-Development, and a second flat waits for her answer (section 9).
+(`ServerStorage.InteriorProps`), where players never download them; version 144 (a safety save) holds the first 13,
+and the retake's new drawer unit and oven wait for the next save. Flat A2 was drawn for pictures in test plays only.
+Nothing is drawn for players yet. The retake's pictures went to Julie through Executive Development (section 10),
+and a second flat waits for her answer (section 9).
 
 **What it's built on:**
 - [HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md) section 5, approved by Julie on 2026-12-27;
@@ -47,9 +48,11 @@ so the table is never dark.
 **Three materials changed after the first pictures (2026-12-27):**
 - **The worktop** is Roblox's marble, pale stone. Granite showed dark brown.
 - **The hob** is a plain black top with a faint shine.
-- **The mirror** is pale silver foil.
+- **The mirror** is pale silver glass (196, 202, 206) with no shine. Foil, tried first, looked crumpled in the lit
+  pictures (the retake, 2026-12-27).
 
-Real glass, or any shine, shows the blue sky inside a room, so neither the hob nor the mirror uses one.
+Any shine shows the blue sky inside a room, so neither the hob nor the mirror has one. Glass with no shine set, in
+a pale colour, shows a soft highlight and no sky.
 
 ## 3. Light enough for a phone
 
@@ -231,8 +234,8 @@ triangles. The samples are marked "Modern Comfort, not for sale".
 |---|---|---|---|---|---|
 | 1 | KitchenFridge | 3 × 7.9 × 3.1 | 1,442 | 1 | Side-by-side doors with a water dispenser, not fridge above and freezer below |
 | 2 | KitchenSinkUnit | 3 × 3.3 × 3.1 | 1,306 | 1 | |
-| 3 | KitchenOvenUnit | 3 × 3.15 × 3.1 | 1,460 | 2 | The first oven's door showed the room behind it |
-| 4 | KitchenDrawerUnit | 3 × 3.15 × 3.1 | 1,512 | 3 | The first had brass handles and an oak top; the second a broken splashback |
+| 3 | KitchenOvenUnit | 3 × 3.15 × 3.1 | 1,268 | 4 | The first oven's door showed the room behind it; the second and third had a see-through window with racks inside. The fourth (the retake) has a closed black front |
+| 4 | KitchenDrawerUnit | 3 × 3.15 × 3.1 | 2,164 | 4 | The first had brass handles and an oak top; the second a broken splashback; the third was cream-yellow. The fourth (the retake) is the same white as the other units |
 | 5 | KitchenWallCabinet | 3 × 2.4 × 1.2 | 948 | 2 | The first had black handles |
 | 6 | KitchenHood | 2.6 × 2.4 × 1.2 | 602 | 1 | |
 | 7 | LaundryStack | 2.4 × 6.2 × 2.6 | 3,002 | 1 | |
@@ -247,7 +250,7 @@ triangles. The samples are marked "Modern Comfort, not for sale".
 boxes; the fridge was checked at full height and looks natural. The table keeps its own size, because fitting it
 would stretch the chairs. It stands in its 6.8 × 5.2 place with room to spare.
 
-**In all:** 23,982 triangles for the 13. As drawn, the flat's own models come to 15,800 and the four samples to 10,304
+**In all:** 24,442 triangles for the 13 since the retake (23,982 before). As drawn, the flat's own models come to 15,800 and the four samples to 10,304
 (the wardrobe twice, as in the pictures).
 
 **Wording added on second and third tries, inside the same 13:**
@@ -318,9 +321,9 @@ from the outside, so a thin strip of brick showed between the frame and the pain
 
 **Executive Development's additions (2026-12-27, after seeing the 16 pictures):**
 - **Smooth painted walls.** The walls read as bare concrete, blotchy and grey, because the paint was Roblox's plaster
-  material. Paint is now Roblox's smooth material in the same 12 colours (on disk; `Interiors.PAINT_MATERIAL`). In
-  Studio it's compared with the plaster and with Roblox's lightly textured plastic before the pictures, and the best
-  one is used. Only the inside changes: World's office keeps its own sample boards.
+  material. The retake's pictures show the walls in Roblox's smooth material, in the same 12 colours, drawn in the test
+  play only. The colour list (`Interiors.PAINT_MATERIAL`) stays plaster until Julie says yes, because office A's
+  paint board must show the same finish as the list (tests/run checks it); the list and World's board change together.
 - **A white drawer unit.** The drawer unit came out cream-yellow beside the white units. It's made again within the
   13, with this wording: "A single kitchen base cabinet with three drawers, photorealistic catalogue photo. Pure
   bright white matte shaker-style drawer fronts and body, the same cool white as a white kitchen, not cream, not
@@ -350,3 +353,21 @@ from the outside, so a thin strip of brick showed between the frame and the pain
 
 The five wall places and the chest top are filled in those pictures. With the pictures, Julie hears where a model
 differs from the approved list (section 9).
+
+**The retake, done (Interior Design's Studio turn, 2026-12-27; nothing saved):**
+- **In Studio (Edit):** Interiors (the mirror below), InteriorLayout (the linings) and the three HomePlans copies (the
+  picture over the bed at 8.6) match main. The new drawer unit and oven are in `ServerStorage.InteriorProps`.
+- **Walls:** compared in the lit kitchen. Plaster is the blotchy grey; the smooth material reads as clean paint in its
+  true colour. The pictures show it smooth. It waits for Julie's yes, with office A's board (above).
+- **Drawer unit:** the fourth try is the same cool white as the sink unit.
+- **Oven:** the old door still looked open in good light (a pale inside with a rack). The third try had a window
+  with racks; the fourth has a closed black front.
+- **Wardrobe and chest:** with the lights on they read cream, beside natural oak; a little khaki in shadow, not
+  grey-green.
+- **Mirror:** the foil looked crumpled in the lit bathroom. It's now pale silver glass with no shine (section 2).
+- **The picture over the bed at 8.6:** fine over Modern Comfort's headboard (6.5). Over Natural Retreat's low one (5.2)
+  it sits a little high, but it doesn't look lost.
+- **Linings:** white reveals at every window; no brick shows beside the frames.
+- **Pictures** (`captures/interiors-2026-12-27-retake/`, not committed): 01 to 04 the samples, 05 the kitchen (05b
+  close), 06 the bathroom, 07 the bedroom (Modern Comfort), 08 to 10 the living room in each look with its own
+  sofa, TV set and print, 11 the Natural Retreat bedroom (the picture at 8.6), 12 and 13 the walls before and now.
