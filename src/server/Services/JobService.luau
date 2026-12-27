@@ -2661,7 +2661,9 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 		-- (QA, 2026-12-21) a library vehicle bigger than an SUV: its spots further apart, so it's
 		-- about an SUV's work (Detailing.MAX_SPOTS_PER_CAR). Maplewood's car wash car: as before.
 		for _ = 1, 3 do
-			local wider = if site.car then Detailing.widerGap(gap, #cells, work.coverage) else nil
+			local wider = if site.car and not round
+				then Detailing.widerGap(gap, #cells, work.coverage)
+				else nil
 			if not wider then
 				break
 			end
@@ -2680,11 +2682,8 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 	if #cells == 0 then
 		warn(`[JobService] no spots on the car at {site.address}`)
 	end
-	-- (Level 14) each vehicle of a round is an SUV's work, one parked against a wall too: as many spots on
-	-- the sides that are left
-	local share = if round
-		then math.max(work.coverage, Detailing.MAX_SPOTS_PER_CAR / math.max(1, #cells))
-		else work.coverage
+	-- (Level 14) a round's vans and trucks: the same work on each, wherever it's parked
+	local share = if round then Detailing.ROUND_SPOTS / math.max(1, #cells) else work.coverage
 	local spots, faces = {}, {}
 	for _, index in Grid.pick(#cells, math.min(1, share), random) do
 		table.insert(spots, cells[index])

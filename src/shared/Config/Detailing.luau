@@ -126,6 +126,12 @@ Detailing.MIN_SECONDS_PER_CAR = 15 -- the server's minimum, half a car's work (s
 -- has them laid out further apart (JobService), over all of it, so it takes about an SUV's work.
 Detailing.MAX_SPOTS_PER_CAR = 20
 
+-- (Level 14) The Fleet Wash Route's vans and trucks (Config/WorkSites `vehicles`) are washed for what they
+-- are, bigger than a car: this many spots a pass on each, one parked against a wall too, on the sides a
+-- player can walk round. With an SUV's 20, timed in Studio, the whole round was 75 s, less work than the
+-- four cars it takes the place of.
+Detailing.ROUND_SPOTS = 45
+
 -- How far apart a vehicle's spots go so it gets no more than MAX_SPOTS_PER_CAR a step: the spacing
 -- for `cells` places found `gap` apart, of which `coverage` get a spot. Nil when they're few enough.
 function Detailing.widerGap(gap: number, cells: number, coverage: number): number?
