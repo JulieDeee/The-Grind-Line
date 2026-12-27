@@ -33,18 +33,31 @@ Scene.Origin = CFrame.new(3000, 0, 0) * CFrame.Angles(0, math.rad(90), 0) -- fro
 -- benchmark and the neighborhood share one tree style.
 -- sink: how far to set it into the ground, as a share of its height (hides tree roots)
 -- maxHeight: the tallest it may be made, whatever scale a caller asks for
-type AssetInfo = { height: number, turn: number?, collide: string?, sink: number?, maxHeight: number? }
+-- fidelity: what its meshes left on Automatic draw as (the ones set otherwise keep their own). The
+-- single trees (World, 2026-12-26, tree-weight note, fix 1): on Automatic they draw in full however
+-- far off (an oak 32,079 triangles at 600 studs, a blossom 512,079); Performance draws them in full
+-- within 250 studs and lighter beyond (the oak 15,453 at 300 and 7,409 at 600). The woods' trees
+-- (tools/build-map) are another kind and stay as they are.
+type AssetInfo = {
+	height: number,
+	turn: number?,
+	collide: string?,
+	sink: number?,
+	maxHeight: number?,
+	fidelity: Enum.RenderFidelity?,
+}
+local FAR = Enum.RenderFidelity.Performance
 local ASSETS: { [string]: AssetInfo } = {
 	-- yard trees: realistic leaf trees from the Creator Store (birch, maple, a spreading shade
 	-- tree, ponderosa pines), set upright with their base at the pivot
-	StoreBirch = { height = 24, collide = "trunk", sink = 0.15 },
-	StoreMaple = { height = 21, collide = "trunk", sink = 0.065 },
-	StoreOak = { height = 25, collide = "trunk", sink = 0.03 },
+	StoreBirch = { height = 24, collide = "trunk", sink = 0.15, fidelity = FAR },
+	StoreMaple = { height = 21, collide = "trunk", sink = 0.065, fidelity = FAR },
+	StoreOak = { height = 25, collide = "trunk", sink = 0.03, fidelity = FAR },
 	-- The pines are set 30% into the ground: their lowest branches are bare brown twigs.
-	StorePine = { height = 28, collide = "trunk", sink = 0.3 },
-	StorePine2 = { height = 26, collide = "trunk", sink = 0.3 },
-	StoreDogwood = { height = 21, collide = "trunk", maxHeight = 15 }, -- the store maple with generated white and pink dogwood flowers; not sunk, so its trunk shows under the blossoms (its leaves start about a sixth of the way up)
-	StoreBlossom = { height = 22, collide = "trunk", sink = 0.03 }, -- the spreading tree with pale pink blossom clusters
+	StorePine = { height = 28, collide = "trunk", sink = 0.3, fidelity = FAR },
+	StorePine2 = { height = 26, collide = "trunk", sink = 0.3, fidelity = FAR },
+	StoreDogwood = { height = 21, collide = "trunk", maxHeight = 15, fidelity = FAR }, -- the store maple with generated white and pink dogwood flowers; not sunk, so its trunk shows under the blossoms (its leaves start about a sixth of the way up)
+	StoreBlossom = { height = 22, collide = "trunk", sink = 0.03, fidelity = FAR }, -- the spreading tree with pale pink blossom clusters
 	MapMaple = { height = 0, collide = "own" },
 	MapBirch = { height = 0, collide = "own" },
 	TreeLarge = { height = 21, collide = "trunk" },
@@ -167,6 +180,9 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 			d.Anchored = true
 			d.CanCollide = info.collide == "solid"
 			d.CanTouch = false
+		end
+		if info.fidelity and d:IsA("MeshPart") and d.RenderFidelity == Enum.RenderFidelity.Automatic then
+			d.RenderFidelity = info.fidelity -- set in Edit (the builders); a running game ignores it
 		end
 	end
 	if info.collide == "trunk" then

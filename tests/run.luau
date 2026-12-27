@@ -27752,6 +27752,18 @@ test("Maplewood: 7 Birch Court's dogwood stands on the grass strip, its collider
 	local set = plant:find("local stem = mark and mark.collider", 1, true)
 	eq(raise ~= nil and set ~= nil and raise < set, true, "set after the crown is raised (which keeps the collider)")
 end)
+test("trees: the single trees draw lighter far off, the woods as they are (World, 2026-12-26, tree-weight fix 1)", function()
+	local sc = require("@lune/fs").readFile("src/kit/Scene.luau")
+	eq(sc:find("local FAR = Enum.RenderFidelity.Performance", 1, true) ~= nil, true, "Performance")
+	for _, kind in { "StoreBirch", "StoreMaple", "StoreOak", "StorePine", "StorePine2", "StoreDogwood", "StoreBlossom" } do
+		local entry = sc:match("\n\t" .. kind .. " = (%b{})")
+		eq(entry ~= nil and entry:find("fidelity = FAR", 1, true) ~= nil, true, kind)
+	end
+	eq((sc:match("\n\tTreeLarge = (%b{})") or ""):find("fidelity", 1, true), nil, "not the old trees")
+	local set = "d.RenderFidelity == Enum.RenderFidelity.Automatic then\n\t\t\td.RenderFidelity = info.fidelity"
+	eq(sc:find(set, 1, true) ~= nil, true, "only the meshes left on Automatic")
+	eq(require("@lune/fs").readFile("tools/build-map.luau"):find("RenderFidelity", 1, true), nil, "the woods keep theirs")
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
