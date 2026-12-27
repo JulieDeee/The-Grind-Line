@@ -99,14 +99,18 @@ number, so changing the list later can't mark the wrong one done.
 
 **It fits with no new app and no new screens.**
 - **The call** shows the first stop's pay in big print ("$315 first"), and every stop's pay and the total in small print below. So
-  nobody expects all of it after the first stop.
-- **At a stop** the slim bar reads "Stop 2 of 3: Mow the lawn 64%".
+  nobody expects all of it after the first stop. These take the place of the XP, the time and the gear on this one kind of call, which is
+  fine: a player can stop after any stop, and no special gear is needed. The strip shown while driving uses the same words, so
+  Transportation & Logistics checks it.
+- **At a stop** the slim bar reads "Stop 2 of 3: Mow the lawn 64%". Step names stay under about 21 letters so it fits. Once "Next step" or
+  "Finish job" shows, a longer name pushes the stop off the bar; the whole card always shows both.
 - **After a stop** the player gets the usual reward with "2 of 3 stops done", then directions to the next stop. No extra buttons
-  cover the view.
+  cover the view. The last reward says "All 3 stops done" and the total.
 - **"Carry on later"** can be tapped until the next stop's work begins. The property then waits at the top of the Grind Line app with
-  "1 stop left" and "Carry on". (Not "Stop for now": the card also says "Stop 2 of 3".)
-- **Level-ups, messages and invitations have to come between stops.** As the game works today, a level-up in the middle of a property
-  would wait until the last stop.
+  "1 stop left", what's still to be earned, and "Carry on". It takes Quit's place on the job card until then, and must not cost a star as
+  Quit does. Once work starts, Quit is back, and quitting loses only that stop. (Not "Stop for now": the card also says "Stop 2 of 3".)
+- **Level-ups, messages and invitations have to come between stops.** As the game works today, all three wait while a player has a job, so
+  a level-up in the middle of a property would wait until the last stop. The time between stops has to count as free.
 - **The hint about a company comes as a message after the last stop.** The small sideways phone has no room for what a caller says, so
   many players would miss it on the call.
 
