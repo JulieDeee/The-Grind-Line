@@ -34,6 +34,18 @@ working target, to be confirmed with the Level 17 plan. It replaces the outline'
 for 16 to 20 (first employee, contracts, more vehicles, recurring contracts, the business milestone) is laid out again after
 it, for Julie to approve. **Proposed for Level 16:** whole-property work grows, and customers bring the idea up more often.
 
+**Level 16 and the helper (Julie, 2026-12-26).** On the Level 16 row above (more whole-property work, hints more often) and
+hiring, verbatim: "yes i like that for level 16 and when we hire a helper it will be for robux in level 15 otherwise you have
+to wait until level 16 or 17 and pay alot of cash for the helper".
+- **Confirmed:** Level 16 as proposed; a helper can be hired for Robux from Level 15, or for a lot of cash from a later level.
+- **Open:** whether cash opens it at 16 or 17; both prices; what the helper does.
+- **Proposed:** it's the same helper either way, hired once and kept for good, working beside the player on whole-property
+  jobs, so the work goes faster. The pay and XP of a job don't change. Cash opens it at 16, because that's where the bigger
+  jobs grow, and a business starts right after. A helper at 15 is a person who helps out, not an employee: no company yet.
+- **It's an exception to the Robux rules** (docs/gameplay/ROBUX_FRAMEWORK.md, rules 1 and 2, and "time savings" on the
+  never-sold list): the first Robux item that helps with work. Nobody needs it to progress, and cash buys the same one later.
+  No product is created and no price is set without Julie's yes.
+
 ## 1. Where Department 05 stands today
 
 **Who works on it:** Julie is starting a Department 05 session (2026-12-19), with design work first.
