@@ -722,10 +722,10 @@ local function layout()
 	keysHint.Visible = not touchScreen
 	if touchScreen then
 		clearOfPhone()
-		-- between the HUD at the left and the buttons at the right, above the slider
+		-- under the pills and the open job card (Department 12), left of the small buttons, above the slider
 		local right = buttonRow.AbsolutePosition.X - 8
 		noticeLabel.AnchorPoint = Vector2.new(1, 0)
-		noticeLabel.Position = UDim2.fromOffset(right, 78)
+		noticeLabel.Position = UDim2.fromOffset(right, 124)
 		noticeLabel.Size = UDim2.fromOffset(math.clamp(right - 48, 200, 360), 40)
 	else
 		noticeLabel.AnchorPoint = Vector2.new(0.5, 0)
