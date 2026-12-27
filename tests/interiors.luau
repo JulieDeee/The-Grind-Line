@@ -6,9 +6,8 @@
 local Interiors = require("../src/shared/Config/Interiors")
 local InteriorRecord = require("../src/shared/Util/InteriorRecord")
 local InteriorLayout = require("../src/shared/Util/InteriorLayout")
--- Residential's rooms and places (moves to src/shared/Config/HomePlans in a Studio turn: change this
--- path then)
-local HomePlans = require("../tools/westbridge-build/HomePlans")
+-- Residential's rooms and places
+local HomePlans = require("../src/shared/Config/HomePlans")
 
 local passed, failed = 0, 0
 local function ok(cond: any, what: string)
@@ -211,7 +210,7 @@ cost = InteriorRecord.lookCost(AP1, ul, "UrbanLiving")
 eq(cost, 50, "putting back the look's paint in the one changed room: $50")
 
 ----------------------------------------------------------------------------------------------------
--- Block A's flat as Residential wrote it (tools/westbridge-build/HomePlans.luau)
+-- Block A's flat as Residential wrote it (src/shared/Config/HomePlans.luau)
 ----------------------------------------------------------------------------------------------------
 local ap1 = HomePlans.PLANS.AP1 :: any
 local function room(plan: any, id: string): any
