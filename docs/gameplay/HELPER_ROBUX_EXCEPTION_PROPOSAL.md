@@ -4,9 +4,9 @@ Marketing & Monetization, 2026-12-26, at Executive Development's request.
 
 **Status: Proposed. Julie decides.**
 - No product is created, no price is set and nothing changes in Creator Hub until she approves.
-- **Gameplay is still working out** what the helper does and how much time it saves. The slots
-  marked **[Gameplay]** take their figures when they're in. Until then, the time figures here come
-  from the Level 13 and 14 plans.
+- **Gameplay's figures are in** (2026-12-26, `docs/gameplay/LEVEL_15_IDEAS.md`, section 2, commit
+  67aa8af on Gameplay's branch). They're estimates and proposals too: nothing about the helper is
+  approved or built.
 
 ---
 
@@ -22,6 +22,17 @@ in level 15 otherwise you have to wait until level 16 or 17 and pay alot of cash
   same helper either way, hired once and kept for good. It works beside the player on whole-property
   jobs, so the work goes faster. A job's pay and XP don't change. A helper at 15 is a person who
   helps out, not an employee: there's no company yet.
+
+**What the helper does (Gameplay's proposal):**
+- a visible person works beside the player and does one part in three. On three yards, the player
+  mows two and the helper mows the third;
+- **whole-property jobs only,** with a third less work time. All nine yards on Willow Crescent take
+  4½ minutes of work instead of 6¾;
+- **not ordinary jobs.** There it would be worth 26% more an hour, so Gameplay left them out;
+- **what it's worth:** about 4% more pay and XP an hour, if one whole property calls after every ten
+  ordinary calls. About 8% if they come much more often at Level 16;
+- **Level 15** takes about 2 hours 5 minutes alone and about 2 hours with a helper, at 7,000 XP. **So
+  the time saved over all of Level 15 is about 5 minutes.**
 
 This document says "Level 16" for the cash route. If Julie picks 17, read 17.
 
@@ -40,8 +51,8 @@ This document says "Level 16" for the cash route. If Julie picks 17, read 17.
    the same pay and XP per job.
 2. **The same helper comes for cash** from Level 16. Nothing about it is better for having been
    bought with Robux, and nobody can tell which way it was hired.
-3. **It only saves time on whole-property jobs** [Gameplay: which jobs, and how much faster].
-   It never changes a job's pay, XP, stars or reputation.
+3. **It only saves time on whole-property jobs:** it does a third of the work there, and nothing on
+   ordinary jobs. It never changes a job's pay, XP, stars or reputation.
 4. **Bought once and never taken away.** It's kept for good, restored with the save, and never
    sold twice.
 5. **Nothing random.** The player sees exactly what they get before they buy.
@@ -55,27 +66,38 @@ This document says "Level 16" for the cash route. If Julie picks 17, read 17.
 
 ---
 
-## 3. The price: 199 Robux (proposed)
+## 3. The price: 199 Robux (proposed, checked against Gameplay's figures)
 
-**Why 199:**
-- **It's the largest single benefit in the game, so it costs more than the 99 passes** (Wardrobe
+**What a Robux buyer gets:**
+- the helper's company from Level 15, about one level early;
+- about 5 minutes saved over all of Level 15;
+- **not paying the $15,000 cash price later,** about 3 hours of play. That's most of what's bought;
+- from Level 16, the same as a cash owner: about 4% more an hour, or 8% if whole properties call
+  more often.
+
+**Why 199 still fits:**
+- **It's the only Robux item that helps with work,** so it costs more than the 99 passes (Wardrobe
   Plus, Designer Plus).
 - **It stays below the big cosmetic items:** the 349 outfit collections and the 599 Design Kit. The
   biggest things in the shop stay looks, not help.
-- **What it buys is small and short:**
-  - the helper about one level early: Level 15 is about two hours of play, if XP keeps rising by
-    1,000 a level (7,000 XP, against 5,000 for Level 13's 1 hour 40 minutes);
-  - and not paying the cash price later.
-- **It reads as "get it early", not "pay or fall behind".** It's low enough that nobody needs to
-  think hard about it. Most players will wait one level.
+- **It reads as "get it early", not "pay or fall behind".** A player who waits for the cash route
+  loses about 5 minutes over Level 15.
 
-**The price doesn't rise with the saving.** If Gameplay's figure shows a big saving, the answer is a
-smaller saving, not a higher price: a dearer, stronger helper is what paying to win looks like.
+**The draft's fall-back to 149 is dropped.** The draft said 149 if the saving turned out much
+smaller. It did, but the minutes were never what's sold: the skipped cash is. A lower price would
+make the Robux route a cheaper way round $15,000, which is Gameplay's first point.
 
-**Marketing's view on the cash price** (Gameplay sets it with Julie). Julie wants "a lot of cash".
-Proposed: **about one Level 16 session's earnings** [Gameplay: the figure].
-- Robux buyers skip that cash, and that's the larger part of what they gain.
-- Keeping it to about one session stops the Robux route becoming a back door to buying cash.
+**The price doesn't rise with the saving either.** A bigger saving is answered by a smaller saving,
+not a higher price: a dearer, stronger helper is what paying to win looks like.
+
+**The cash price: $15,000** (Gameplay's proposal, for Julie). Marketing agrees.
+- It's about 3 hours of play, within the Economy file's $14,000 to $21,000.
+- **It matches the draft's "about one session":** the level plans' session is 50 calls, about 3
+  hours.
+- **It shouldn't go higher.** Skipping the cash is most of what Robux buys, so a dearer cash route
+  makes the Robux route stronger.
+- **At $15,000 the helper takes about 80 hours to earn back** (Gameplay). For cash and Robux buyers
+  alike, it's company and speed, not an investment. The offer says so (section 5).
 
 ---
 
@@ -101,18 +123,22 @@ fits better.
 
 ## 5. What the player sees, in plain words
 
+**The wording promises company and speed, never more money.** Gameplay's figures show the helper
+takes about 80 hours to pay for itself, so nothing says "earn more", "level faster" or "worth it".
+"Whole-property jobs" is the plans' term; players read "jobs for a whole street or building".
+
 **At Level 15**, on the hire screen (one card, once, then it waits in the menu):
 - **Hire a helper**
-- A helper works beside you on whole-property jobs, so they're done faster. Your pay and XP stay
-  the same.
+- A helper works beside you on jobs for a whole street or building, and does a third of the work.
+  Your pay and XP for each job stay the same.
 - Hire one now for 199 (Robux icon), or for cash from Level 16. It's the same helper either way,
   and it's yours for good.
 - Buttons: **Hire for 199 (Robux icon)** · **Not now**
 
 **Roblox's purchase prompt** (the product's name and description):
 - **Name:** Helper
-- **Description:** A helper for whole-property jobs, from Level 15. Pay and XP don't change. The
-  same helper can be hired for cash from Level 16.
+- **Description:** Works beside you on jobs for a whole street or building, from Level 15. Pay and
+  XP don't change. The same helper can be hired for cash from Level 16.
 
 **At Level 16, for a player who hired the helper with Robux:**
 - the Level 16 card doesn't offer a helper;
@@ -120,9 +146,9 @@ fits better.
 - No "you saved $…" line, and no sign anywhere that it was bought with Robux.
 
 **At Level 16, for everyone else:**
-- **Hire a helper:** You can now hire a helper for $[Gameplay]. It works beside you on
-  whole-property jobs. Your pay and XP stay the same.
-- Buttons: **Hire for $[Gameplay]** · **Not now**
+- **Hire a helper:** You can now hire a helper for $15,000. They work beside you on jobs for a
+  whole street or building, and do a third of the work. Your pay and XP for each job stay the same.
+- Buttons: **Hire for $15,000** · **Not now**
 
 **After Level 16, cash only (proposed).**
 - From then on, a Robux offer would only skip the cash price. So it's only made while the player
@@ -152,21 +178,25 @@ again**, as Julie asked for every launch action.
 
 ## 7. Could it feel like paying to win?
 
-**Yes, a little; that's the nature of the exception.** What keeps each risk small:
+**Only a little, by Gameplay's figures:** about 5 minutes over Level 15, then 4–8% an hour for every
+owner, however they hired. What keeps each risk small:
 
 | Risk | What keeps it small |
 |---|---|
-| **Robux buyers skip the cash price.** That's worth more than the early start | The cash price about one Level 16 session (section 3). The Robux offer only at Level 15 (section 5) |
-| **They level a little faster during Level 15** | The saving only on whole-property jobs, kept modest [Gameplay: the figure]. By Level 16 everyone can have the same helper |
+| **Robux buyers skip the $15,000 cash price,** about 3 hours of play. That's most of what they gain | The cash price no higher than $15,000 (section 3). The Robux offer only at Level 15 (section 5) |
+| **They level a little faster during Level 15** | About 5 minutes over the level: whole-property jobs only, a third of the work there, nothing on ordinary jobs. By Level 16 everyone can have the same helper |
+| **Owners finish about 4–8% more an hour,** for the rest of the game | The same for cash owners. Boards and goals count finished jobs, never earnings: weekly goals give cosmetic items, and a place on a board gives nothing (Gameplay) |
+| **Paying a lot for a little** (Gameplay's second point): the cash price takes about 80 hours to earn back | The offer promises company and speed, never more money (section 5). The Robux price isn't raised to match the cash |
 | **Other players see a helper early** and think "they paid" | Same helper, no Robux mark, no announcement (rule 6, privacy) |
-| **Weekly Goals or leaderboards** reward jobs done in a week | [Gameplay: whether any count jobs or earnings.] If one does, the edge lasts a single level |
 | **It sets a precedent** for selling time | It's written as a named exception with fixed edges, not a rule change. The framework's "Never" list stays as it is |
 | **The store page sees a work helper for Robux** | An unlisted product isn't seen outside the game, and Marketing never advertises it (edge 8) |
 
-**Marketing's overall view:** it's acceptable as written, because the advantage is short, the same
-helper comes for cash a level later, and nothing is random or pressing. It becomes paying to win
-if the helper grows stronger than the cash route's, if Robux is the only way to get it, or if the
-saving is large.
+**Marketing's overall view:** it's acceptable as written. The advantage is about 5 minutes, the
+same helper comes for cash a level later, and nothing is random or pressing. It would become paying
+to win if:
+- the helper grew stronger than the cash route's;
+- Robux were the only way to get it;
+- it worked on ordinary jobs, where it would be worth 26% more an hour.
 
 ---
 
@@ -185,17 +215,19 @@ saving is large.
 
 ---
 
-## 9. What Gameplay's numbers decide
+## 9. Gameplay's figures (received 2026-12-26)
 
-| Figure | Used for |
-|---|---|
-| Which jobs the helper works on, and how much faster | Edge 3, section 7's risks, the offer's wording |
-| How long Level 15 takes, with and without the helper | Section 3's "about one level early" |
-| The cash price, and how many sessions it takes to earn at Level 16 | Section 3's edge on the cash price |
-| Whether Weekly Goals or a leaderboard count jobs or earnings | Section 7 |
+All are Gameplay's estimates and proposals (`LEVEL_15_IDEAS.md`, section 2, commit 67aa8af).
 
-When they're in, Marketing checks section 3's price again. 199 stays unless the saving is much
-smaller than expected, in which case 149.
+| Figure | Gameplay's answer | Used in |
+|---|---|---|
+| Which jobs, how much faster | Whole-property jobs only, a third less work time (Willow Crescent: 4½ minutes instead of 6¾) | Section 1, edge 3, section 5's wording |
+| What it's worth | About 4% more pay and XP an hour, or 8% if whole properties call much more often at Level 16 | Sections 3 and 7 |
+| Level 15, alone and with a helper | About 2 hours 5 minutes and about 2 hours, at 7,000 XP | Section 3 |
+| The cash price | $15,000, about 3 hours of play; about 80 hours to earn back | Sections 3, 5 and 7 |
+| Goals and boards | Count finished jobs, never earnings. Weekly goals give cosmetic items; a place on a board gives nothing | Section 7 |
+
+**The price check:** 199 stays, and the draft's fall-back to 149 is dropped (section 3).
 
 ---
 
@@ -206,5 +238,6 @@ smaller than expected, in which case 149.
 3. **A developer product, not a game pass** (section 4).
 4. **Cash from Level 16 or 17.**
 5. **The Robux offer only while at Level 15** (proposed), or still offered after cash opens.
-6. **The cash price** (Gameplay's figure), about one Level 16 session (Marketing's view).
+6. **The cash price:** $15,000, about 3 hours of play (Gameplay's proposal; Marketing agrees, and
+   advises no higher).
 7. **The wording** in section 5.
