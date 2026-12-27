@@ -1,8 +1,9 @@
 --!strict
 -- (Level 13; Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13") The paint a
--- painting job rolls fresh on the ground (Config/Jobs surface "Painted"), by job id: today, two car
--- parks' accessible spaces. Each of the job's steps is a coat: the blue, the white wheelchair
--- symbols, then the white stripes beside them.
+-- painting job rolls fresh on the ground (Config/Jobs surface "Painted"), by job id: two car parks'
+-- accessible spaces and, at Level 14, two stretches of bike lane. Each of the job's steps is a coat: the
+-- blue, the white wheelchair symbols, then the white stripes beside them; or the green, then the
+-- white line at its edge.
 --
 -- The paint itself is the map's own (tools/westbridge-build Sawyer.luau and Academy.luau); nothing in
 -- it changes. A coat only says where it is: worn grey patches lie on it from the start of the job
@@ -81,6 +82,26 @@ PaintedGround.BY_JOB = {
 				symbols = { { x = -631.5, z = -870.5, up = "W" }, { x = -631.5, z = -856.5, up = "W" } },
 			},
 			{ top = 0.03, lines = ACADEMY_LINES },
+		},
+	},
+	-- (Level 14) Two stretches of bike lane, 4 wide, and the line at its edge, 3 in from the closed lane's
+	-- ends (CommercePark.luau and Entrance.luau: the green to 0.02 over the road, the line 0.36 wide):
+	-- 132 studs of Commerce Way's south side along Commerce Park, as far as its kerb goes, and 144 of
+	-- Gateway Drive's in front of Town Hall.
+	CommerceBikeLanePainting = {
+		ground = "Commerce Way bike lane",
+		y = 0.2,
+		coats = {
+			{ top = 0.02, areas = { area(-565, -433, -758, -754) } },
+			{ top = 0.03, lines = { line(-565, -758.2, -433, -758.2) } },
+		},
+	},
+	GatewayBikeLanePainting = {
+		ground = "Gateway Drive bike lane",
+		y = 0.2,
+		coats = {
+			{ top = 0.02, areas = { area(-187, -43, -451, -447) } },
+			{ top = 0.03, lines = { line(-187, -446.8, -43, -446.8) } },
 		},
 	},
 } :: { [string]: Place }

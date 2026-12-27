@@ -2043,3 +2043,92 @@ Not tested, as asked. Nothing there got in the way of any walk or job above, and
 - no QA or GP_ objects;
 - the simulated device back to default;
 - the quality settings unchanged.
+
+## 28. QA's check of what's new since version 134: the four Maplewood dogwoods, houses 5 and 6, the townhomes' fade, a loop of the homes (2026-12-26): every item PASS
+
+**The setup:** one Play. Studio was on main a44d738, not saved, with the same scripts as disk (222 scripts, digest 598411908) and 314 plants tagged `FarPlant`. I used the tallest body the game allows (body height 1.05, body type 1, proportion 0): hip 3.09, head top 6.76 above the feet. The Play's own save was set to Level 13 with 50 stars and $5,000. Desktop view first; the phone part was done on Studio's simulated iPhone 17 Pro, held sideways, in the same Play.
+
+**Result:** nothing that should stop the save. Two look notes (28.1 and 28.2) and one thing to know about the doors (28.4).
+
+### 28.1 Maplewood's four yard dogwoods (main 0d7791b): PASS
+
+Each sidewalk beside the four trees was walked three times with `MoveTo`, 14 studs each way of the trunk: along the middle, the tree side and the road side. All 12 walks passed. Nothing of the trees touched the head or chest, and the camera held (12.4 to no less than 10.7).
+
+| Tree | Trunk | From the walk | Lowest leaves / blossoms over the walk |
+|---|---|---|---|
+| 12 Oak Ln (moved back) | −109, 98 | 10.0 | none: the crown stays over the side yard |
+| 5 Birch Ct (moved back) | −32, 216 | 10.0 | none |
+| 16 Oak Ln (raised) | 22.9, 52.1 | 0.9 | leaves' box 7.2 above the walk, blossoms 7.9 |
+| 7 Birch Ct (raised) | 20.6, 172.1 | on the walk's edge | leaves' box 7.4 above the walk, blossoms 8.0 |
+
+- The leaves can't be hit by rays (`CanQuery` off), so the heights are the leaf mesh's box and the lowest blossom part. The tall head top is 6.76.
+- **Photographed** from behind a walker at 16 Oak Ln and 7 Birch Ct: the crown is well above the head. At 12 Oak Ln, from the walk and from above: the tree stands in the open gap between the house and the garage, with no wall pushed through.
+- **Known, as Executive Development said:** a few bare low limbs of the two raised trees reach the walk's outer edge (they don't collide), and 7 Birch Ct's trunk stands on the walk's edge. Julie has that question.
+
+**The yards' jobs, rung, accepted and finished, all at quality 100 with the configured pay:**
+
+| Customer | Mowing | Leaf blowing | Garden Cleanup (with the raking step) |
+|---|---|---|---|
+| Mrs. Henderson, 16 Oak Ln | $75 + $15, 318 marks | $150 + $30, 175 marks | $50 + $10, 74 marks in 4 steps |
+| Mr. Alvarez, 12 Oak Ln | $75 + $15, 319 marks | $150 + $30, 175 marks | $50 + $10 |
+| Mr. Nguyen, 5 Birch Ct | $75 + $15, 319 marks | (not his job) | $50 + $10 |
+| Mrs. Grant, 7 Birch Ct | $75 + $15, 318 marks | (not her job) | $50 + $10 |
+
+Every mark was cleared. The nearest mark to a dogwood trunk was 2.3 studs (16 Oak Ln's lawn and leaves), and 4.4 at 7 Birch Ct. The jobs were finished by moving the player to each mark, so walking round the trunks with the mower was not tried.
+
+### 28.2 Houses 5 and 6, Willow Crescent (bf02d40): PASS
+
+**Outside, walked with the tallest body:** from the sidewalk up the driveway, along the gate path, through the gate's 3.4-stud gap, across the back patio past the back step, along the back yard, and back out the same way. Every point reached on both houses. *(Pathfinding with a wide agent hugged a gate post at first; walked straight down the gate path, it goes through.)*
+
+**Inside, walked with the tallest body:** the outside doors are shut on purpose (28.4), so I went in by moving the player into the front room, as Residential did. Then 20 points on each house with nothing stopping the body: the front room, the back of the ground floor, both stair flights and the landing, the upstairs hall, through both bedroom doors into the front-left, rear-left and front-right rooms, back down, and to the inside of the back and front doors. The least room over the head was 0.23 (house 5) and 0.16 (house 6), under the landing's slab on the way down the lower flight. Residential noted the same.
+
+**The new trees:**
+- **House 5's pine** (−440, −1312), in place of the dogwood: 2.0 from North Avenue's sidewalk behind the yard. Walked past on the tree side and the middle: clear. Photographed: it stands inside the yard's corner. *Look note:* a few of its low branch tips show through the fence boards on the walk side. Nothing reaches over the walk.
+- **House 6's birch** (−318, −1267), in place of the maple: 7.8 from its walk. Walked past: clear.
+- **House 6's pine** (not changed) walked past too: clear. In the picture it stays behind its fence; the one chest touch on the walk's middle was the mesh's box.
+- The two houses' other trees are 13 to 22 studs from any walk.
+
+### 28.3 The townhomes' fade (Gameplay's bb924b5, 314 plants): PASS
+
+Each plant's transparency read against its distance from the camera, 3 seconds after each move:
+
+| Where | Under 30 studs | 30 to 50 | 50 to 80 | Over 80 |
+|---|---|---|---|---|
+| West end | 28, all whole | 45, all whole | 64, 33 mostly faded | 177, none drawn |
+| Middle | 59, all whole | 99, all whole | 137, 74 mostly faded | 19, none drawn |
+| East end | 28, all whole | 48, all whole | 70, 41 mostly faded | 168, none drawn |
+| Away at Willow Crescent | | | | 314, none drawn |
+| Back in the middle | 59, all whole | 99, all whole | 137, 74 mostly faded | 19, none drawn |
+| After a respawn, middle | 59, all whole | 98, all whole | 138, 75 mostly faded | 19, none drawn |
+| After a respawn, west end | 27, all whole | 46, all whole | 64, 34 mostly faded | 177, none drawn |
+| **Phone:** west end | 52, all whole | 39, all whole | 74, 44 mostly faded | 149, none drawn |
+| **Phone:** middle | 79, all whole | 75, all whole | 125, 50 mostly faded | 35, none drawn |
+| **Phone:** away, then the east end | 30, all whole | 48, all whole | 71, 38 mostly faded | 165, none drawn |
+
+- No plant within 50 studs was see-through at any moment read, and none past 80 was drawn.
+- All 314 stayed on the client throughout.
+- Photographed down the courtyard on the desktop view and on the phone: the near beds whole, the far window boxes bare.
+- **Not judged:** how smooth the fade looks. Studio can't show that; a real screen has to.
+
+### 28.4 A loop of all three home groups: PASS
+
+- **All 33 homes are there:** 9 small homes on Willow Crescent, 14 townhomes, 5 + 5 flats.
+- **The doors:** the homes' outside doors stay shut until buying exists. Only HomeTestEntry's five doors open: Willow Crescent 1's front, townhome 1's front and back, the apartments' glass entrance and flat A2's front. **All five opened** from their "Open" prompts and closed again. So "every front door opens" holds only for those five, by design.
+- **Nothing floats:** all 36 lot trees stand on the ground, and all 314 plants sit on soil or a box.
+- **Nothing missing:** photographed from above, the crescent's bottom (houses 4 to 7) and the apartments with the townhomes behind: whole.
+- **No leftovers:** no QA or GP_ objects.
+- **The console:** no script errors. Only Studio's usual lines: DataStore API off, TexturePack upload refused, a few asset hashes not found, and a "Head" joints notice from my own change to the body.
+
+### 28.5 Not covered, and one thing seen
+
+- A real phone, and a steady frame rate.
+- Only one body, the tallest.
+- No bike or car through the courtyard.
+- **Seen:** my own SetLevel raised a Level 10 card ("Maplewood Professional") whose Continue didn't respond to Studio's mouse input. Studio's GUI hit test also found nothing anywhere on screen, so I take it as the tool, not the game. I hid the card on that client to go on. The card showed "Jobs finished 0" and "Wallet now: $0" because it was raised by SetLevel before any job.
+
+**After the Play:** Studio is back in Edit, not saved, not reverted:
+- 222 scripts, digest 598411908;
+- 314 plants tagged;
+- no QA or GP_ objects;
+- the simulated device back to default;
+- the quality settings unchanged.

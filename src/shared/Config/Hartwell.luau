@@ -123,6 +123,7 @@ Hartwell.TOOL_SLOT = {
 	Brush = "Paintbrush",
 	Roller = "Paintbrush",
 	WhiteRoller = "Paintbrush",
+	GreenRoller = "Paintbrush",
 	PressureWasher = "PressureWasher",
 	Broom = "Broom",
 	TrashBag = "TrashBag",

@@ -582,6 +582,9 @@ function Harness.newWorld(L, opts)
 	function JobService.chooseCars(_p, _siteId: string, _wanted: number)
 		return nil
 	end
+	function JobService.carsPerLot(_p, _siteId: string)
+		return 0, 0
+	end
 	function JobService.begin(_p, call)
 		world.job = { call = call, startedAt = world.clock }
 		if world.onJobStart then

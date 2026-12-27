@@ -157,6 +157,9 @@ local GARDEN_JOBS = {
 	-- (Level 13)
 	"WillowYardDriveOne",
 	"WillowYardDriveTwo",
+	-- (Level 14)
+	"WillowYardFenceOne",
+	"WillowYardFenceTwo",
 }
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
@@ -176,6 +179,14 @@ local MOW_JOBS = {
 	"EventLawnSouthwest",
 	"EventLawnSoutheast",
 	"SouthGreen",
+	-- (Level 14)
+	"WillowYardFenceOne",
+	"WillowYardFenceTwo",
+	"StarLaundryYards",
+	"LakesideYards",
+	"EventLawnWest",
+	"EventLawnEast",
+	"SouthGreenLake",
 }
 local CAR_JOBS = {
 	"CarWash",
@@ -187,6 +198,7 @@ local CAR_JOBS = {
 	"CollectionDetail",
 	"FleetDetail",
 	"ContractDetail",
+	"FleetWashRoute", -- (Level 14)
 }
 local WINDOW_JOBS = {
 	"WindowCleaning",
@@ -219,6 +231,12 @@ local WINDOW_JOBS = {
 	"AutoServiceInside",
 	"EconomyInside",
 	"AcademyInside",
+	-- (Level 14)
+	"CommercialMotorsCare",
+	"CollisionCare",
+	"AutoServiceCare",
+	"EconomyCare",
+	"AcademyCare",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -241,6 +259,9 @@ local BLOWER_JOBS = {
 	"CopperSpoonGrounds",
 	"TownHallGrounds",
 	"PremierInside",
+	-- (Level 14)
+	"PremierCare",
+	"BrightwaterYards",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -276,6 +297,18 @@ local WASHER_JOBS = {
 	"TownHallGrounds",
 	"WillowYardDriveOne",
 	"WillowYardDriveTwo",
+	-- (Level 14)
+	"CommercialMotorsCare",
+	"CollisionCare",
+	"AutoServiceCare",
+	"EconomyCare",
+	"PremierCare",
+	"AcademyCare",
+	"StarLaundryYards",
+	"BrightwaterYards",
+	"LakesideYards",
+	"WillowYardFenceOne",
+	"WillowYardFenceTwo",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -315,12 +348,24 @@ local BROOM_JOBS = {
 	"EconomyInside",
 	"PremierInside",
 	"AcademyInside",
+	-- (Level 14)
+	"CommercialMotorsCare",
+	"CollisionCare",
+	"AutoServiceCare",
+	"EconomyCare",
+	"PremierCare",
+	"AcademyCare",
 }
 -- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
 local PAINT_JOBS = {
 	"FencePainting",
 	"SawyerParkingPainting",
 	"AcademyParkingPainting",
+	-- (Level 14) the bike lanes, and the two homes' back fences
+	"CommerceBikeLanePainting",
+	"GatewayBikeLanePainting",
+	"WillowYardFenceOne",
+	"WillowYardFenceTwo",
 }
 -- (Wave A, checkpoint 2) and the lots' litter jobs
 local TRASH_JOBS = {
@@ -361,6 +406,16 @@ local TRASH_JOBS = {
 	"EventLawnSouthwest",
 	"EventLawnSoutheast",
 	"SouthGreen",
+	-- (Level 14)
+	"CommercialMotorsCare",
+	"CollisionCare",
+	"AutoServiceCare",
+	"EconomyCare",
+	"PremierCare",
+	"AcademyCare",
+	"EventLawnWest",
+	"EventLawnEast",
+	"SouthGreenLake",
 	"HouseCleaning",
 	"HomeCleaning",
 }
@@ -659,6 +714,28 @@ local LIST: { ItemDef } = {
 		},
 		model = "PaintBrushPro",
 		available = true,
+	},
+	-- (Level 14; Julie, 2026-12-26) The Paint Sprayer, $900: about 40% less time on a home's back fence, and
+	-- quicker than the Pro's wide roller on the ground. Pay and XP stay the same. Not in Shopping yet: its
+	-- look isn't made, and Julie sees its picture first (then available = Levels.LEVEL_14, unlisted = nil).
+	{
+		id = "PaintSprayer",
+		name = "Paint Sprayer",
+		description = "A fan of fine paint: wide, even coats with no brush marks.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 3,
+		slot = "Paintbrush",
+		price = 900,
+		requires = { level = 14 },
+		jobs = PAINT_JOBS,
+		benefits = {
+			summary = "Covers fences and painted ground fastest.",
+			steps = { Paint = { reach = 2.2, pace = 4.6 } },
+		},
+		available = false,
+		unlisted = true,
+		soldAlone = true,
 	},
 	{
 		id = "ProPressureWasher",

@@ -838,6 +838,8 @@ local NPCs: { [string]: NPCDef } = {
 			"CarTrunkOrders", -- (Level 12, Julie 2026-12-24)
 			"ProduceInside", -- (Level 13)
 			"ProduceGrounds",
+			"ProducePutAway", -- (Level 14, by forklift)
+			"ProduceBringOut",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -894,6 +896,15 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			ProduceGrounds = {
 				"The forecourt's under leaves, and the pavers are stained underneath.",
+			},
+			-- (Level 14, by forklift)
+			ProducePutAway = {
+				"This morning's delivery is still at docks 1 and 2. Four pallets need to go in the racks.",
+				"The apples and greens came in early. All four pallets need putting away by forklift.",
+			},
+			ProduceBringOut = {
+				"Four orders have to come down from the racks to docks 2 and 3 before the trucks get here.",
+				"The trucks are due, and the orders are still in the racks. Can you bring them to the docks?",
 			},
 		},
 	},
@@ -1116,6 +1127,9 @@ local NPCs: { [string]: NPCDef } = {
 			"StarLaundryInside", -- (Level 13)
 			"StarLaundryGrounds",
 			"WillowYardDriveOne",
+			"StarLaundryYards", -- (Level 14)
+			"CollectionRouteFour",
+			"WillowYardFenceOne",
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1156,6 +1170,16 @@ local NPCs: { [string]: NPCDef } = {
 			WillowYardDriveOne = {
 				"My own home needs you again. The lawn, the flower beds, and the driveway, which is quite stained.",
 			},
+			-- (Level 14)
+			StarLaundryYards = {
+				"The front lawn, the dock apron and the transfer yard, please. The vans have left grease from one end to the other.",
+			},
+			CollectionRouteFour = {
+				"Four bags today. Threads, the Community Center, Brightwater Linen, and the Auto Spa's used towels. Please collect them all.",
+			},
+			WillowYardFenceOne = {
+				"My own home, if you would. The lawn, the flower beds, the driveway, and the back fence, whose boards have gone grey.",
+			},
 		},
 	},
 	Vasquez = { -- (was Ms. Sullivan until 2026-12-19: one of Julie's existing characters)
@@ -1176,6 +1200,9 @@ local NPCs: { [string]: NPCDef } = {
 			"BrightwaterInside", -- (Level 13)
 			"BrightwaterGrounds",
 			"WillowYardDriveTwo",
+			"BrightwaterYards", -- (Level 14)
+			"LinenRoundFour",
+			"WillowYardFenceTwo",
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1217,6 +1244,16 @@ local NPCs: { [string]: NPCDef } = {
 			WillowYardDriveTwo = {
 				"My yard has got away from me again! The lawn, the front beds and the driveway all need you.",
 			},
+			-- (Level 14)
+			BrightwaterYards = {
+				"Leaves all over the plaza, and the dock and the van lane are black! Can you do all three before the vans are back?",
+			},
+			LinenRoundFour = {
+				"Four linen orders are bagged at our counter: The Copper Spoon, Town Hall, the Community Center, and clean towels for the Auto Spa.",
+			},
+			WillowYardFenceTwo = {
+				"I'm hardly ever home, and it shows! The lawn, the front beds, the driveway, and now the back fence needs painting too.",
+			},
 		},
 	},
 	Parker = {
@@ -1235,6 +1272,7 @@ local NPCs: { [string]: NPCDef } = {
 			"LakesideSweep", -- (Level 12's inside jobs, 2026-12-24)
 			"LakesideInside", -- (Level 13)
 			"LakesideGrounds",
+			"LakesideYards", -- (Level 14)
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1269,6 +1307,10 @@ local NPCs: { [string]: NPCDef } = {
 			LakesideGrounds = {
 				"Brides are coming to see the tents! The lawns need mowing, and the dock apron needs a wash.",
 			},
+			-- (Level 14)
+			LakesideYards = {
+				"It's wedding season! The lawns need mowing, and the dock apron and the vans' apron both need a good wash.",
+			},
 		},
 	},
 	Hayes = {
@@ -1294,6 +1336,7 @@ local NPCs: { [string]: NPCDef } = {
 			"JunctionTruckCourtCleanup",
 			"JunctionInside", -- (Level 13)
 			"JunctionGrounds",
+			"JunctionCrossDock", -- (Level 14, by forklift)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1345,6 +1388,11 @@ local NPCs: { [string]: NPCDef } = {
 			JunctionGrounds = {
 				"Leaves by the parcel lockers, and the truck well is black with oil and tyre marks.",
 			},
+			-- (Level 14, by forklift)
+			JunctionCrossDock = {
+				"New freight in Receiving goes up in the racks, and two pallets come down for docks 3 and 4.",
+				"I'm short a forklift operator. One pallet goes up, and two come down for the outbound docks.",
+			},
 		},
 	},
 	Bennett = {
@@ -1365,6 +1413,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallPorticoWash", -- (Wave A, checkpoint 2; its front windows, decision 8)
 			"TownHallInside", -- (Level 13)
 			"TownHallGrounds",
+			"CommerceBikeLanePainting", -- (Level 14)
+			"GatewayBikeLanePainting",
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1403,6 +1453,13 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TownHallGrounds = {
 				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico a good wash.",
+			},
+			-- (Level 14)
+			CommerceBikeLanePainting = {
+				"The council has approved fresh paint for the bike lane on Commerce Way. The green first, then the white line at its edge.",
+			},
+			GatewayBikeLanePainting = {
+				"The bike lane on Gateway Drive, right in front of Town Hall, has worn quite grey. It needs fresh green and a new white line.",
 			},
 		},
 	},
@@ -1495,6 +1552,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SpaPayLaneWash", -- (the last 14 of Level 11, released 2026-12-23)
 			"SpaVacuumBayWash",
 			"SpaInside", -- (Level 13)
+			"FleetWashRoute", -- (Level 14)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1537,6 +1595,10 @@ local NPCs: { [string]: NPCDef } = {
 			SpaInside = {
 				"The detailing bays need a sweep, the windows have to shine, and people drop litter in the pay lanes.",
 			},
+			-- (Level 14)
+			FleetWashRoute = {
+				"Commerce Park hired the Spa for its work vehicles. Five vans and trucks, each where it's parked. Soap, rinse, polish, then on to the next.",
+			},
 		},
 	},
 	-- (Julie's playtest, 2026-12-20, 494d71c) The Motor Row managers: each has the cars on their own
@@ -1552,7 +1614,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Economy Motors, Motor Row",
 		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
-		jobs = { "LotDetail", "EconomyInside" },
+		jobs = { "LotDetail", "EconomyInside", "EconomyCare" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1578,6 +1640,10 @@ local NPCs: { [string]: NPCDef } = {
 			EconomyInside = {
 				"We've got buyers coming at noon! The sales floor needs a sweep, the windows are all fingerprints, and there's litter in the west row.",
 			},
+			-- (Level 14)
+			EconomyCare = {
+				"Big sale this weekend! The sales floor, the windows, the litter in the west row, and tyre marks all down the aisle between the cars.",
+			},
 		},
 	},
 	Quinn = {
@@ -1590,7 +1656,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Premier Automotive, Motor Row",
 		personality = "General manager of Premier Automotive; polished, courteous and quietly exacting about presentation.",
-		jobs = { "ShowroomDetail", "PremierInside" },
+		jobs = { "ShowroomDetail", "PremierInside", "PremierCare" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1616,6 +1682,10 @@ local NPCs: { [string]: NPCDef } = {
 			PremierInside = {
 				"The showroom floor must be spotless for this afternoon's handover. The red maple is dropping leaves by our sign, and there's litter between the cars.",
 			},
+			-- (Level 14)
+			PremierCare = {
+				"We unveil a new model today. The showroom floor, the maple's leaves, the litter, and the display plaza washed, if you please.",
+			},
 		},
 	},
 	Ellis = {
@@ -1628,7 +1698,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Auto Service, Motor Row",
 		personality = "Service manager at Westbridge Auto Service; old-school and friendly, knows every regular by their car, chatty and never hurried.",
-		jobs = { "ServiceDetail", "AutoServiceInside" },
+		jobs = { "ServiceDetail", "AutoServiceInside", "AutoServiceCare" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1654,6 +1724,10 @@ local NPCs: { [string]: NPCDef } = {
 			AutoServiceInside = {
 				"The service hall could do with a proper sweep, if you've got the time. The windows are due a wash, and the rear lot needs its litter picked up.",
 			},
+			-- (Level 14)
+			AutoServiceCare = {
+				"No rush, but it's a good long list. Sweep the service hall, wash the windows, pick up the rear lot, and get the oil off the apron by the bays.",
+			},
 		},
 	},
 	Jensen = {
@@ -1666,7 +1740,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Motor Row Collision & Recovery",
 		personality = "Shop manager at Motor Row Collision & Recovery; calm under pressure, runs the tow dispatch and the paint booth, precise and quick.",
-		jobs = { "CollectionDetail", "CollisionInside" },
+		jobs = { "CollectionDetail", "CollisionInside", "CollisionCare" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1692,6 +1766,10 @@ local NPCs: { [string]: NPCDef } = {
 			CollisionInside = {
 				"There's sanding dust all over the body shop, the reception's windows need washing, and both lots are full of litter. Stay out of the paint booth.",
 			},
+			-- (Level 14)
+			CollisionCare = {
+				"Sweep the body shop, wash the reception's windows, clear the litter from both lots, then wash the apron by the bays. Not the paint booth.",
+			},
 		},
 	},
 	Turner = {
@@ -1704,7 +1782,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Commercial Motors, Motor Row",
 		personality = "General manager of Westbridge Commercial Motors; a former fleet mechanic who knows trucks inside out, practical and plain-spoken.",
-		jobs = { "FleetDetail", "CommercialMotorsInside" },
+		jobs = { "FleetDetail", "CommercialMotorsInside", "CommercialMotorsCare" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1730,6 +1808,10 @@ local NPCs: { [string]: NPCDef } = {
 			CommercialMotorsInside = {
 				"The truck showroom's floor is a mess after the week we've had, the corner windows need washing, and there's litter along the display row.",
 			},
+			-- (Level 14)
+			CommercialMotorsCare = {
+				"Same as before, and the service apron too. Sweep the showroom, wash the windows, clear the display row, then get the diesel off that apron.",
+			},
 		},
 	},
 
@@ -1745,7 +1827,14 @@ local NPCs: { [string]: NPCDef } = {
 		area = "Commons",
 		place = "Westbridge Commons",
 		personality = "Westbridge's parks supervisor; cheerful and outdoorsy, proud of the Commons.",
-		jobs = { "EventLawnSouthwest", "EventLawnSoutheast", "SouthGreen" },
+		jobs = {
+			"EventLawnSouthwest",
+			"EventLawnSoutheast",
+			"SouthGreen",
+			"EventLawnWest", -- (Level 14)
+			"EventLawnEast",
+			"SouthGreenLake",
+		},
 		levelRequired = 13,
 		starsRequired = 0,
 		lines = {
@@ -1772,6 +1861,16 @@ local NPCs: { [string]: NPCDef } = {
 			SouthGreen = {
 				"The green between the lake and the bike path needs a mow, and the lake path could use a litter pickup.",
 			},
+			-- (Level 14)
+			EventLawnWest = {
+				"There's a concert at the weekend! The whole west side of the event lawn needs a mow, and its path needs a litter pickup.",
+			},
+			EventLawnEast = {
+				"The east side of the event lawn has shot up after the rain! It needs a mow, and there's litter all along its path.",
+			},
+			SouthGreenLake = {
+				"It's a lovely day for the lake! The south green needs a mow, and there's litter all the way round the lake path.",
+			},
 		},
 	},
 	Ingram = {
@@ -1784,7 +1883,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "T&L Academy, Commerce Park",
 		personality = "Facilities manager at the Transportation & Logistics Academy; a former long-haul driver and driving instructor, safety first, encouraging and organized.",
-		jobs = { "AcademyInside", "AcademyParkingPainting" },
+		jobs = { "AcademyInside", "AcademyParkingPainting", "AcademyCare" },
 		levelRequired = 13,
 		starsRequired = 0,
 		lines = {
@@ -1807,6 +1906,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			AcademyParkingPainting = {
 				"The two accessible spaces by our entrance have worn grey. They need fresh blue, white symbols and the stripes between them.",
+			},
+			-- (Level 14)
+			AcademyCare = {
+				"Inspection day. Both floors need sweeping, the front windows washing, and the visitors' stalls clearing. Then wash the covered walk, so nobody slips.",
 			},
 		},
 	},

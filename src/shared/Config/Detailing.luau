@@ -56,6 +56,44 @@ Detailing.CONTRACT_LOTS = {
 	"Westbridge Commercial Motors",
 }
 
+-- (Level 14: docs/gameplay/LEVEL_14_PLAN.md) Only two lots have five cars a player can walk round, and no
+-- parked cars are added. The other details take what they have, then finish on the lot next door, by the
+-- job's id. The call says so: {here} and {more} are how many ("three cars", "two more").
+Detailing.NEXT_DOOR = {
+	ShowroomDetail = {
+		lot = "Economy Motors",
+		line = "I have {here} on show to detail, if you please, and {more} next door at Economy Motors.",
+	},
+	CollectionDetail = {
+		lot = "Westbridge Auto Service",
+		line = "I've got {here} here to wash, rinse and polish, and {more} next door at Westbridge Auto Service.",
+	},
+	ServiceDetail = {
+		lot = "Motor Row Collision & Recovery",
+		line = "No rush. I've got {here} here to detail, and {more} next door at Collision & Recovery.",
+	},
+	FleetDetail = {
+		lot = "Precision Auto Spa",
+		line = "I've got {here} on the lot to detail, and {more} next door at the Auto Spa.",
+	},
+	ExteriorDetail = {
+		lot = "Westbridge Commercial Motors",
+		line = "There's a wash, rinse and polish for {here} here at the Spa, and {more} next door at Commercial Motors.",
+	},
+} :: { [string]: { lot: string, line: string } }
+
+local COUNT = { "one", "two", "three", "four", "five" }
+
+-- What the customer says when the cars are on two lots; nil when they're all on their own.
+function Detailing.nextDoorLine(jobId: string, here: number, more: number): string?
+	local next = Detailing.NEXT_DOOR[jobId]
+	if not next or here < 1 or more < 1 or not COUNT[here] or not COUNT[more] then
+		return nil
+	end
+	local cars = if here == 1 then "car" else "cars"
+	return (next.line:gsub("{here}", `{COUNT[here]} {cars}`):gsub("{more}", `{COUNT[more]} more`))
+end
+
 -- Which parked vehicles can be detailed: cars, SUVs, pickups and vans, not the tow trucks or the
 -- big trucks on show (longer or taller than these, in studs), and only with room to work all
 -- round them on the floor beside them (JobService: not on a lift, a rack or in the wash tunnel).

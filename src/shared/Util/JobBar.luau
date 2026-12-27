@@ -146,7 +146,9 @@ function JobBar.work(w: Work): Words
 		words.line = if w.needed > 1 then fraction else nil
 	else
 		words.forms = JobBar.shorter(w.label)
-		words.count = if w.putAway or w.kind == "Stop"
+		words.count = if w.putAway
+				or w.kind == "Stop"
+				or w.kind == "Forklift"
 			then `{math.min(w.cleared, w.needed)}/{w.needed}`
 			else `{math.floor(fraction * 100)}%`
 	end

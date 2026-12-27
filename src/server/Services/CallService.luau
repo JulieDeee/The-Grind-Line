@@ -46,6 +46,7 @@ local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
 local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local TrainingRules = require(ReplicatedStorage.Shared.Util.TrainingRules)
 local ContactService = require(script.Parent.ContactService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local MetricsService = require(script.Parent.MetricsService)
@@ -174,11 +175,6 @@ local function ring(
 	packages: number?
 )
 	local pack = packFor(player, npcId, jobId)
-	-- (11.6) what the customer says is worked out before the site is reserved, so an error there
-	-- never leaves a reservation behind; and a site someone else just took isn't rung about
-	local line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
-		return rng:NextInteger(1, n)
-	end)
 	-- (2026-12-20) a detail: its cars, by the player's level (Config/Detailing), held with the site
 	local hold = JobService.packHomes(pack)
 	local cars = JobService.chooseCars(
@@ -189,6 +185,11 @@ local function ring(
 	if cars then
 		hold = cars
 	end
+	-- (11.6) what the customer says is worked out before the site is reserved, so an error there
+	-- never leaves a reservation behind; and a site someone else just took isn't rung about
+	local line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
+		return rng:NextInteger(1, n)
+	end, Detailing.nextDoorLine(jobId, JobService.carsPerLot(player, siteId))) -- (Level 14: cars on two lots)
 	if not JobService.reserve(player, siteId, hold) then
 		return
 	end
@@ -260,6 +261,12 @@ local function customerCalls(
 ): boolean
 	local npc = NPCs[npcId]
 	if not npc then
+		return false
+	end
+	-- (Level 14) forklift work: for a player with the credential, and Junction's once they've done one at
+	-- Westbridge Produce
+	local wants = Jobs[jobId]
+	if wants and not TrainingRules.mayWork(PlayerDataService.get(player), wants) then
 		return false
 	end
 	local open, starterOk = Districts.calls(npc.district, level)
@@ -644,6 +651,12 @@ end
 function CallService.isBusy(player: Player): boolean
 	local s = states[player]
 	return s ~= nil and (s.ringing ~= nil or s.active ~= nil)
+end
+
+-- Are this player's calls waiting for something they're at: a community event, or (Level 14) a course?
+function CallService.isPaused(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and s.pausedBy ~= nil
 end
 
 -- Community events (Milestone 5A): `reason` (the event's name) pauses new calls for this player;

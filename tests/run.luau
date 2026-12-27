@@ -1127,7 +1127,9 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			-- (or Level 13, for the deliveries that move up with Level 12's new jobs: Calls.MOVED_UP)
 			local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[jobId] == job.unlockLevel
 			local later = job.unlockLevel == 13 and job.pending == nil
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later, true, `{jobId}: Level 11, 12 or 13`)
+				or job.unlockLevel == 14 -- (its switch, and the forklift's own)
+					and job.pending == (if Levels.LEVEL_14 and (Levels.FORKLIFTS or not job.credential) then nil else true)
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later, true, `{jobId}: Level 11, 12, 13 or 14`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1165,7 +1167,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	eq(count, 18, "18 Westbridge customers (Level 13's two since 2026-12-25)")
 	for _, site in WorkSites.LIST do
 		eq(
-			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil),
+			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil or site.vehicles ~= nil),
 			true,
 			`{site.jobId} site`
 		)
@@ -1334,6 +1336,14 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		PremierInside = 13, AcademyInside = 13, EventLawnSouthwest = 13, EventLawnSoutheast = 13, SouthGreen = 13,
 		-- and the two car parks' accessible spaces, painted (their own test)
 		SawyerParkingPainting = 13, AcademyParkingPainting = 13,
+		-- (Level 14, off: docs/gameplay/LEVEL_14_PLAN.md) its 19 (their own tests)
+		CommercialMotorsCare = 14, CollisionCare = 14, AutoServiceCare = 14, EconomyCare = 14, PremierCare = 14,
+		AcademyCare = 14, StarLaundryYards = 14, BrightwaterYards = 14, LakesideYards = 14, EventLawnWest = 14,
+		EventLawnEast = 14, SouthGreenLake = 14, LinenRoundFour = 14, CollectionRouteFour = 14,
+		CommerceBikeLanePainting = 14, GatewayBikeLanePainting = 14, WillowYardFenceOne = 14,
+		WillowYardFenceTwo = 14, FleetWashRoute = 14,
+		-- and the forklift's three, with their own switch as well
+		ProducePutAway = 14, ProduceBringOut = 14, JunctionCrossDock = 14,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1353,7 +1363,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 42, "Level 12's eight new jobs and Level 13's 34; every other one is measured and priced")
+	eq(nPending, 64, "Level 12's eight new jobs, Level 13's 34 and Level 14's 22; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1918,6 +1928,10 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		["Junction Freight & Parcel truck ground"] = 1,
 		["Westbridge Travel Center truck parking"] = 1,
 		["Sawyer Lumber yard"] = 1, -- (Level 13) the same lane, littered end to end (SawyerInside)
+		-- (Level 14) the Commons' paths, further round
+		["Westbridge Commons gravel path, southwest"] = 1,
+		["Westbridge Commons gravel path, southeast"] = 1,
+		["Westbridge Commons lake path, south"] = 1,
 	}
 	local names = {}
 	for _, places in Grounds.PLACES do
@@ -3347,7 +3361,8 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	eq(near(share(with(4), ctxFor(12), isWB), 0.7), true, "Level 12 too")
 	eq(near(share(with(4), ctxFor(13), isWB), 0.85), true, "Level 13: 85% (Julie, 2026-12-24)")
 	eq(near(share(with(2), ctxFor(13), isWB), 0.425), true, "its ramp: 2 jobs, half of it")
-	eq(near(share(with(4), ctxFor(14), isWB), 4 / 16), true, "from Level 14: no split (job-first)")
+	eq(near(share(with(4), ctxFor(14), isWB), 0.85), true, "Level 14 the same (Julie, 2026-12-26)")
+	eq(near(share(with(4), ctxFor(15), isWB), 4 / 16), true, "from Level 15: no split (job-first)")
 	-- one customer's two jobs count as two of the ramp's four
 	local two = table.clone(maple)
 	table.insert(two, o("W1", "w1", true))
@@ -3355,7 +3370,7 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	eq(near(share(two, ctxFor(), isWB), 0.35), true, "the ramp counts jobs, not customers")
 	-- the rotation: never the same assignment twice in a row, the last 6 weighted down
 	local three = { o("A", "a"), o("B", "b"), o("C", "c") }
-	local ctx = ctxFor(14)
+	local ctx = ctxFor(15)
 	local function is(jobId: string): (Calls.Offer) -> boolean
 		return function(p)
 			return p.jobId == jobId
@@ -5779,7 +5794,7 @@ test("the approved job table", function()
 		eq(orders[job.order], nil, `{id} order is unique`)
 		orders[job.order] = id
 		local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[id] == job.unlockLevel -- (Level 13)
-		local later = job.unlockLevel == 13 and job.pending == true -- (Level 13, being built)
+		local later = job.unlockLevel == 14 and job.pending == true -- (Level 14, being built)
 		eq(job.unlockLevel >= 1 and (job.unlockLevel <= Levels.MAX_LEVEL or moved or later), true, `{id} level in range`)
 	end
 	eq(NPCs.Priya.starsRequired, 1, "car wash customers call from 1 star")
@@ -5898,6 +5913,7 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Brush = true,
 		Roller = true, -- (Level 13) the painted parking spaces
 		WhiteRoller = true,
+		GreenRoller = true, -- (Level 14) the bike lanes
 		PressureWasher = true,
 		DustCloth = true,
 		Vacuum = true,
@@ -5910,7 +5926,8 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		eq(#job.steps >= 1, true, `{id} has steps`)
 		for s, step in job.steps do
 			eq(type(step.label), "string", `{id} step {s} label`)
-			if step.surface ~= "Route" then -- a walk's stops come from Config/DogWalks, not a grid
+			-- a walk's stops come from Config/DogWalks, not a grid; (Level 14) and pallets from the job
+			if step.surface ~= "Route" and step.surface ~= "Pallets" then
 				eq(step.coverage > 0 and step.coverage <= 1, true, `{id} step {s} coverage`)
 			end
 			eq(step.maxPerSecond > 0, true, `{id} step {s} speed limit`)
@@ -7374,6 +7391,8 @@ local APPROVED_ITEMS = {
 	{ "CommercialCarWashKit", "Commercial Car Wash Kit", 800, 13 },
 	-- (Julie 2026-12-24: "road bike level 13 for $2,000 is approved") hidden until its pictures are
 	{ "RoadBike", "Road Bike", 2000, 13 },
+	-- (Julie, 2026-12-26, with Level 14's list) not in Shopping until its look is made and its picture approved
+	{ "PaintSprayer", "Paint Sprayer", 900, 14 },
 }
 -- Level 13's two kits are approved, and follow Level 13's one switch (Config/Levels): the slot's Pro,
 -- the price, the level.
@@ -7382,7 +7401,7 @@ local LEVEL_13_KITS = {
 	CommercialCarWashKit = { pro = "CarDetailingKit", price = 800, level = 13 },
 }
 
-test("the approved catalog: names, prices and levels, $9,400 in all", function()
+test("the approved catalog: names, prices and levels, $10,300 in all", function()
 	local total, paid = 0, 0
 	for _, row in APPROVED_ITEMS do
 		local item = Items.get(row[1])
@@ -7391,10 +7410,11 @@ test("the approved catalog: names, prices and levels, $9,400 in all", function()
 		eq(item.price, row[3], `{row[1]} price`)
 		eq(item.requires.level, row[4], `{row[1]} level`)
 		eq(item.brand, if item.category == "Vehicle" then "Spoke & Pedal" else "Hartwell", `{row[1]} brand`)
-		eq(item.tier, if row[1]:sub(1, 10) == "Commercial" then 3 else 2, `{row[1]}'s tier`)
+		local top = row[1]:sub(1, 10) == "Commercial" or row[1] == "PaintSprayer"
+		eq(item.tier, if top then 3 else 2, `{row[1]}'s tier`)
 		total += item.price
 	end
-	eq(total, 9400, "catalog total")
+	eq(total, 10300, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
 		-- (and the bike's cargo accessories in Milestone 7A, tested below)
@@ -7415,7 +7435,8 @@ test("item ids are unique and every item has what the shop needs", function()
 		assert(#item.name > 0 and #item.description > 0 and #item.benefits.summary > 0, item.id)
 		assert(Items.PURCHASE_LABEL[item.category], `{item.id} category label`)
 		assert(Items.tierOpen(item), `{item.id}: its tier is on sale, or it's sold by itself`)
-		eq(item.soldAlone == true, item.id == "CommercialPressureWasher" or LEVEL_13_KITS[item.id] ~= nil, `{item.id}: sold by itself`)
+		local alone = item.id == "CommercialPressureWasher" or item.id == "PaintSprayer" or LEVEL_13_KITS[item.id] ~= nil
+		eq(item.soldAlone == true, alone, `{item.id}: sold by itself`)
 		assert(item.price >= 0 and item.price == math.floor(item.price), `{item.id} whole price`)
 		for _, jobId in item.jobs do
 			assert(Jobs[jobId], `{item.id}: unknown job {jobId}`)
@@ -7467,7 +7488,9 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
 			end
 		end
-		if item.tier >= 2 and item.category == "Equipment" and item.slot ~= "Leash" then
+		-- (one that's hidden until its look is made has none yet: Level 14's Paint Sprayer)
+		local waits = item.id == "PaintSprayer" and item.unlisted == true and item.available == false
+		if item.tier >= 2 and item.category == "Equipment" and item.slot ~= "Leash" and not waits then
 			eq(looks[item.model or ""] ~= nil, true, `{item.id} has a Pro look`)
 		end
 	end
@@ -7497,6 +7520,7 @@ test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 		eq(
 			item.available,
 			(item :: any).grant == nil
+				and item.id ~= "PaintSprayer" -- (hidden until its picture is approved)
 				and ((LEVEL_13_KITS[item.id] == nil and item.id ~= "RoadBike") or Levels.LEVEL_13),
 			`{item.id} on sale (a given piece never is; Level 13's kits and the Road Bike with their level)`
 		)
@@ -18683,6 +18707,9 @@ do
 		function h.progress(step, cleared, needed, minimum)
 			events.JobProgress.OnClientEvent.Fire(step, cleared, needed, {}, minimum)
 		end
+		function h.training(why, view, message)
+			events.TrainingUpdate.OnClientEvent.Fire(why, view, message)
+		end
 		function h.reward(info)
 			events.JobReward.OnClientEvent.Fire(info)
 		end
@@ -18847,6 +18874,71 @@ do
 		eq(#h.sent, 0, "nothing sent yet")
 		h.pass(6)
 		eq(h.folded() and h.confirm.Visible, true, "the card folds; the question stays")
+	end)
+
+	test("job bar, played: Level 14's course has the card and the bar, with Leave in Quit's place", function()
+		local Training = require("../src/shared/Config/Training")
+		local Rules = require("../src/shared/Util/TrainingRules")
+		local course = Training.byId.ForkliftOperator
+		local h = hudOn(true)
+		local function go(stage: number?, done: number, message: string?, why: string?)
+			local tasks = if stage then course.stages[stage].tasks else {}
+			local view = Rules.view({}, course, {
+				level = 14,
+				onJob = false,
+				atEvent = false,
+				room = true,
+				ready = true,
+				underway = if stage then { stage = stage, say = tasks[done + 1].say, done = done, of = #tasks } else nil,
+			})
+			h.training(why or "State", view, message)
+		end
+		go(nil, 0)
+		go(nil, 0, nil, "Open")
+		eq(h.card.Visible, false, "at the counter, or on joining: no job card")
+		go(2, 0)
+		eq(h.card.Visible and not h.folded(), true, "it starts: the whole card")
+		eq(h.card:FindFirstChild("Title").Text, "Forklift course · T&L Academy", "whose")
+		local lines = {}
+		for _, part in h.card:GetChildren() do
+			table.insert(lines, if part.Visible then part.Text else "")
+		end
+		local line = "Stage 2 of 3  ·  Take the boxes across to dock 2  ·  0 of 3"
+		eq(table.find(lines, line) ~= nil, true, table.concat(lines, " / "))
+		local quit = h.actions:FindFirstChild("Quit")
+		eq(quit.Text, "Leave")
+		h.pass(3.2)
+		eq(h.folded(), true, "then the bar")
+		eq(h.says(), "Take the boxes across to dock 2 0/3")
+		h.press(h.tapArea)
+		eq(h.folded(), false, "a tap opens it, as on a job")
+		h.pass(5.2)
+		go(2, 1)
+		eq(h.folded(), true, "a pallet down: the bar goes on")
+		eq(h.says(), "Put the drums up on the first shelf 1/3")
+		h.update(nil, "a message from somewhere else")
+		eq(h.card.Visible, true, "no job isn't no course")
+		go(3, 0, "Pallets: passed")
+		eq(h.folded(), false, "the next stage: the whole card")
+		eq(h.toast.Text, "Pallets: passed")
+		h.press(quit:FindFirstChild("Reach"))
+		eq(table.concat(h.sent, ","), "TrainingAction Leave ForkliftOperator", "Leave doesn't ask, and costs nothing")
+		eq(h.confirm.Visible, false, "no warning")
+		go(nil, 0, "The stages you passed are kept")
+		eq(h.card.Visible or h.tapArea.Visible, false, "left: it's gone")
+		-- a job after it is a job again
+		h.update({ jobId = (stepped()) })
+		eq(quit.Text, "Quit")
+		h.press(quit:FindFirstChild("Reach"))
+		eq(h.confirm.Visible and #h.sent == 1, true, "and Quit asks first")
+		-- each thing to do is named on the bar, in its own words
+		for s, stage in course.stages do
+			for i, each in stage.tasks do
+				local laid = lay(JobBar.work({ label = each.say, kind = "Forklift", cleared = i - 1, needed = #stage.tasks } :: any))
+				eq(laid.name ~= nil and laid.width <= HudLayout.BAR_WIDEST, true, `stage {s}: "{each.say}" fits`)
+				eq(each.say:find((laid.name :: any).text, 1, true), 1, `stage {s}: "{(laid.name :: any).text}"`)
+			end
+		end
 	end)
 
 	test("job bar, played: a delivery's tip counts down on the bar", function()
@@ -20216,7 +20308,7 @@ test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Lev
 	eq(cs:find("and JobService.carsReady(player, siteId)", 1, true) ~= nil, true, "offered only with cars free")
 	local js = fs.readFile("src/server/Services/JobService.luau")
 	eq(js:find("elseif job.carModels and def.carSizes then #job.carModels", 1, true) ~= nil, true, "paid by its cars")
-	eq(js:find("positions, faces = layoutCarSpots(site, step, job.carModels)", 1, true) ~= nil, true, "every car's spots")
+	eq(js:find("layoutCarSpots(site, step, if one then { one } else job.carModels)", 1, true) ~= nil, true, "every car's spots")
 	-- (Gameplay's Studio check, slot 12u, 2026-12-21) the spots go on the paint, never on a bigger
 	-- vehicle's invisible CabCollider or BedCollider; and a detail takes cars no detail had lately
 	eq(js:find("p.Transparency >= 0.99 or p.Name:find(\"Collider$\")", 1, true) ~= nil, true, "only what can be seen")
@@ -20506,6 +20598,447 @@ local THIRTEEN = {
 	EventLawnSoutheast = { npc = "Tran", family = "Lawn", older = {}, round = { "EventLawnPathEast" } },
 	SouthGreen = { npc = "Tran", family = "Lawn", older = {}, round = { "LakePathSouth" } },
 }
+-- (Level 14, docs/gameplay/LEVEL_14_PLAN.md; Julie, 2026-12-26) Its 19 jobs that join work already there,
+-- the same way: `s`, `pay` and `xp` are the plan's, until each is timed in Studio. `m`: the XP factors.
+-- `round`: none for the two deliveries, the bike lanes and the vehicles' round (their own tests).
+type Fourteen = { npc: string, family: string, older: { string }, round: { string }?, s: number, m: number }
+local FOURTEEN: { [string]: Fourteen } = {
+	CommercialMotorsCare = { npc = "Turner", family = "Inside", older = { "CommercialMotorsInside" }, round = { "CommercialMotorsWindows", "CommercialLotCleanup", "CommercialMotorsApronWash" }, s = 150, m = 1.1 },
+	CollisionCare = { npc = "Jensen", family = "Inside", older = { "CollisionInside" }, round = { "CollisionWindows", "CollisionLotCleanup", "CollisionApronWash" }, s = 135, m = 1.1 },
+	AutoServiceCare = { npc = "Ellis", family = "Inside", older = { "AutoServiceInside" }, round = { "AutoServiceWindows", "AutoServiceLotCleanup", "AutoServiceApronWash" }, s = 135, m = 1.1 },
+	EconomyCare = { npc = "Young", family = "Inside", older = { "EconomyInside" }, round = { "EconomyWindows", "EconomyLotCleanup", "EconomyAisleWash" }, s = 135, m = 1.1 },
+	PremierCare = { npc = "Quinn", family = "Inside", older = { "PremierInside" }, round = { "PremierMapleLeaves", "PremierLotCleanup", "PremierPlazaWash" }, s = 135, m = 1.1 },
+	AcademyCare = { npc = "Ingram", family = "Inside", older = { "AcademyInside" }, round = { "AcademyUpstairs", "AcademyWindows", "AcademyLotCleanup", "AcademyWalkWash" }, s = 165, m = 1.1 },
+	StarLaundryYards = { npc = "Chen", family = "Outside", older = { "StarLaundryGrounds" }, round = { "StarApronWash", "StarTransferYardWash" }, s = 255, m = 1.1 },
+	BrightwaterYards = { npc = "Vasquez", family = "Outside", older = { "BrightwaterGrounds" }, round = { "LinenApronWash", "BrightwaterVanLaneWash" }, s = 225, m = 1.1 },
+	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 255, m = 1.1 },
+	EventLawnWest = { npc = "Tran", family = "Lawn", older = { "EventLawnSouthwest" }, round = { "EventLawnPathWestLong" }, s = 105, m = 1.1 },
+	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 105, m = 1.1 },
+	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 135, m = 1.1 },
+	LinenRoundFour = { npc = "Vasquez", family = "Delivery", older = { "LinenRound", "LinenDelivery" }, s = 105, m = 1.2 },
+	CollectionRouteFour = { npc = "Chen", family = "Delivery", older = { "CollectionRoute", "GarmentCollection" }, s = 105, m = 1.2 },
+	CommerceBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 120, m = 1.1 },
+	GatewayBikeLanePainting = { npc = "Bennett", family = "BikeLane", older = {}, s = 120, m = 1.1 },
+	WillowYardFenceOne = { npc = "Chen", family = "Garden", older = { "WillowYardDriveOne" }, round = { "WillowBedsOne", "WillowDriveOne", "WillowFenceOne" }, s = 150, m = 1.1 },
+	WillowYardFenceTwo = { npc = "Vasquez", family = "Garden", older = { "WillowYardDriveTwo" }, round = { "WillowBedsTwo", "WillowDriveTwo", "WillowFenceTwo" }, s = 135, m = 1.1 },
+	FleetWashRoute = { npc = "Delgado", family = "Fleet", older = { "ContractDetail" }, s = 210, m = 1.1 },
+}
+-- A config module as the game loads it with Level 14's switch off, or on (Config/Levels).
+local function withLevel14(on: boolean, name: string, forklifts: boolean?): any
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_14 = %a+\n", `\nLevels.LEVEL_14 = {on}\n`)
+	eq(n, 1, "one switch")
+	source, n = source:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {forklifts == true}\n`)
+	eq(n, 1, "and the forklift's own")
+	local at: { [string]: any } = {
+		["./Levels"] = luau.load(source, { debugName = "Levels" })(),
+		["./Deliveries"] = Deliveries,
+		["./Detailing"] = require("../src/shared/Config/Detailing"),
+		["./WorkSites"] = require("../src/shared/Config/WorkSites"),
+		["./Calls"] = Calls,
+	}
+	if name == "Levels" then
+		return at["./Levels"]
+	end
+	return luau.load(fs.readFile(`src/shared/Config/{name}.luau`), {
+		debugName = name,
+		environment = {
+			require = function(path: string)
+				return at[path] or error(`Config/{name} requires {path}`)
+			end,
+		},
+	})()
+end
+
+test("Level 14's switch: off, levels stop at 13 and its jobs wait; on, they go to 14 and calls offer them", function()
+	local off, on = withLevel14(false, "Levels"), withLevel14(true, "Levels")
+	eq(off.MAX_LEVEL == 13 and #off.XP_TO_NEXT == 12, true, "off: Level 13 is the last")
+	eq(on.MAX_LEVEL == 14 and #on.XP_TO_NEXT == 13, true, "on: Level 14 is")
+	eq(on.XP_TO_NEXT[13], 5000, "13 to 14: 5,000 XP (Julie, 2026-12-26)")
+	for i = 1, 12 do
+		eq(on.XP_TO_NEXT[i], off.XP_TO_NEXT[i], `Level {i}'s XP is as it was`)
+	end
+	local waiting, open = withLevel14(false, "Jobs"), withLevel14(true, "Jobs")
+	local n = 0
+	for id, job in open do
+		if type(job) ~= "table" or not job.unlockLevel then
+			continue
+		end
+		if job.credential then
+			eq(job.pending, true, `{id}: waits for the forklifts`)
+		elseif job.unlockLevel == 14 then
+			n += 1
+			eq(FOURTEEN[id] ~= nil, true, `{id}: on the plan's list`)
+			eq(waiting[id].pending, true, `{id}: off, no call offers it`)
+			eq(job.pending, nil, `{id}: on, calls do`)
+		else
+			eq(job.pending, waiting[id].pending, `{id}: the same either way`)
+		end
+	end
+	eq(n, 19, "19 jobs (the forklift's three come with the credential)")
+end)
+
+test("Level 14's 19 jobs: the plan's pay and XP by the framework, each in place of its older jobs", function()
+	local REAL = require("../tools/economy/real-times")
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local n, replaced = 0, 0
+	for jobId, want in FOURTEEN do
+		n += 1
+		local job = Jobs[jobId]
+		eq(job ~= nil and job.unlockLevel, 14, `{jobId}: Level 14`)
+		local owners = {}
+		for id, npc in NPCs do
+			if type(npc) == "table" and npc.id == id and table.find(npc.jobs, jobId) then
+				table.insert(owners, id)
+			end
+		end
+		eq(table.concat(owners, ","), want.npc, `{jobId}: only {want.npc} wants it`)
+		local npc = NPCs[want.npc]
+		eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{want.npc} says what {jobId} they need`)
+		eq(MessageTexts.FAMILY[jobId], want.family, `{jobId}: its thank-you`)
+		eq(MessageTexts.THANKS[want.family] ~= nil, true, `{want.family}: thank-yous`)
+		-- its time: the plan's estimate, until it's timed in Studio
+		local s, real = job.estimatedSeconds, REAL[jobId]
+		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
+		if real then
+			eq(math.abs(real.work - s) <= 7.5, true, `{jobId}: {real.work} s in Studio, paid for {s}`)
+		else
+			eq(s, want.s, `{jobId}: the plan's time`)
+			eq(job.pending == true or Levels.LEVEL_14, true, `{jobId}: not timed yet`)
+		end
+		eq(job.minSeconds <= s * 0.45, true, `{jobId}: its minimum is well under its time`)
+		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
+		eq(job.xp, r5(70 * (s + 25) / 60 * want.m), `{jobId}: XP by the framework`)
+		local main = 0
+		for skill, amount in job.skills do
+			main += if skill == "CustomerService" then 0 else amount
+		end
+		eq(main, r5(50 * s / 60), `{jobId}: its skills by the framework`)
+		eq(job.skills.CustomerService, if jobId == "FleetWashRoute" then 15 else 10, `{jobId}: Customer Service`)
+		for _, older in want.older do
+			replaced += 1
+			local was = Jobs[older]
+			eq(job.pay > was.pay and job.xp > was.xp, true, `{jobId}: pays more than {older}`)
+			eq(was.outgrownBy, jobId, `{older}: stops for {jobId}`)
+			eq(table.find(npc.jobs, older) ~= nil, true, `{older}: {want.npc}'s too`)
+			eq(Calls.outgrown(was, { [jobId] = true }, Jobs), true, `{older}: no call with {jobId} on`)
+			eq(Calls.outgrown(was, {}, Jobs), false, `{older}: rings until then`)
+		end
+	end
+	eq(n, 19, "19 jobs")
+	for id, job in Jobs do
+		local by = job.outgrownBy
+		if by and FOURTEEN[by] then
+			eq(table.find(FOURTEEN[by].older, id) ~= nil, true, `{id}: on {by}'s list`)
+		end
+	end
+	eq(replaced, 19, "in place of 19 older ones")
+	eq(Calls.splitFor(14) and Calls.splitFor(14).share, 0.85, "85% of calls from Westbridge, as at Level 13")
+end)
+
+test("Level 14 open: 66 jobs to choose from, 14 of them deliveries, and work for every customer", function()
+	local JobsOn = withLevel14(true, "Jobs")
+	local open: { [string]: boolean }, owner = {}, {}
+	for npcId, npc in NPCs do
+		if type(npc) ~= "table" or npc.id ~= npcId then
+			continue
+		end
+		local calls, starterOk = Districts.calls(npc.district, 14)
+		for _, jobId in npc.jobs do
+			local job = JobsOn[jobId]
+			local starter = starterOk and job.starter == true
+			if
+				calls
+				and not job.pending
+				and (14 >= npc.levelRequired or starter)
+				and job.unlockLevel <= 14
+				and Calls.inWindow(Calls.offerLevel(job.unlockLevel, npc.levelRequired, starter), 14)
+				and not Calls.retired(jobId, 14)
+			then
+				open[jobId], owner[jobId] = true, npcId
+			end
+		end
+	end
+	local jobs, deliveries, who = 0, 0, {}
+	for jobId, npcId in owner do
+		if not Calls.outgrown(JobsOn[jobId], open, JobsOn) then
+			jobs += 1
+			deliveries += if Calls.isDelivery(JobsOn[jobId]) then 1 else 0
+			who[npcId] = (who[npcId] or 0) + 1
+		end
+	end
+	eq(jobs, 66, "jobs to choose from (69 with the forklift's three)")
+	eq(deliveries, 14, "deliveries, under the 30% limit")
+	-- (docs/gameplay/LEVEL_14_PLAN.md section 2)
+	local WANT = {
+		Becker = 4, Bennett = 6, Chen = 4, Dawson = 3, Delgado = 4, Hayes = 6, Moretti = 4, Ortiz = 5, Parker = 4,
+		Sawyer = 4, Vasquez = 4, Ingram = 2, Tran = 3,
+	}
+	local dealers, maplewood = 0, 0
+	for npcId, npc in NPCs do
+		if type(npc) ~= "table" or npc.id ~= npcId then
+			continue
+		elseif WANT[npcId] then
+			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
+		elseif npc.district == "Westbridge" then
+			eq((who[npcId] or 0) > 0, true, `{npcId}: still has work`)
+			dealers += who[npcId] or 0
+		else
+			maplewood += who[npcId] or 0
+		end
+	end
+	eq(dealers, 10, "the five car dealers")
+	eq(maplewood, 3, "Maplewood")
+end)
+
+test("Level 14's washes and litter: inside their closed boxes, off the cycling loop and clear of the event", function()
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	-- 3 in from the box, except along the building (the markers aren't there)
+	for _, place in
+		{
+			"CommercialMotorsApronWash",
+			"CollisionApronWash",
+			"AutoServiceApronWash",
+			"EconomyAisleWash",
+			"PremierPlazaWash",
+			"StarTransferYardWash",
+			"BrightwaterVanLaneWash",
+			"LakesideVanApronWash",
+		}
+	do
+		local area = WorkBarriers.forJob(place)
+		eq(area ~= nil, true, `{place}: its ground closes`)
+		local b, wall = (area :: any).boxes[1], ((area :: any).edges or {}).wall
+		for i, a in Leaves.WASH_BY_JOB[place].areas do
+			local x0, x1, z0, z1 = a.x - a.w / 2, a.x + a.w / 2, a.z - a.d / 2, a.z + a.d / 2
+			eq(x0 >= b.x0 + (if wall == "W" then 0 else 3), true, `{place} {i}: in from the west`)
+			eq(x1 <= b.x1 - (if wall == "E" then 0 else 3), true, `{place} {i}: in from the east`)
+			eq(z0 >= b.z0 + (if wall == "N" then 0 else 3), true, `{place} {i}: in from the north`)
+			eq(z1 <= b.z1 - (if wall == "S" then 0 else 3), true, `{place} {i}: in from the south`)
+		end
+	end
+	eq(WorkBarriers.forJob("AcademyWalkWash"), nil, "the Academy's covered walk stays open, as every walk does")
+	-- the plaza's turntable, 10.5 round, is never washed (T&L)
+	for i, a in Leaves.WASH_BY_JOB.PremierPlazaWash.areas do
+		local dx = math.max(math.abs(a.x - 253) - a.w / 2, 0)
+		local dz = math.max(math.abs(a.z + 538.5) - a.d / 2, 0)
+		eq(dx * dx + dz * dz >= 10.5 ^ 2 and a.y == 0.8, true, `the plaza {i}: off the turntable`)
+	end
+	-- (T&L) every open bay and door behind one is let out through it; the aisle is Economy's only way out
+	for place, behind in { CommercialMotorsApronWash = 1, CollisionApronWash = 1, AutoServiceApronWash = 1, EconomyAisleWash = 4, StarTransferYardWash = 1, BrightwaterVanLaneWash = 1, LakesideVanApronWash = 1 } do
+		eq(#((WorkBarriers.forJob(place) :: any).behind or {}), behind, `{place}: what's behind it`)
+	end
+	-- no two washes, old or new, are on the same paving
+	local seen = {}
+	for place, wash in Leaves.WASH_BY_JOB do
+		if FOURTEEN[place] == nil and wash.ground and place:find("Wash$") then
+			for other, b in seen do
+				if (wash :: any).ground ~= (b :: any).ground then
+					for _, p in wash.areas do
+						for _, q in (b :: any).areas do
+							local apart = math.abs(p.x - q.x) >= (p.w + q.w) / 2 or math.abs(p.z - q.z) >= (p.d + q.d) / 2
+							eq(apart, true, `{place} and {other}: two grounds, two places`)
+						end
+					end
+				end
+			end
+			seen[place] = wash
+		end
+	end
+	-- the Commons: bigger than Level 13's lawns, still clear of the event's tables and the gravel path
+	local south, lawns = -math.huge, {}
+	for _, entry in WorkSites.LIST do
+		if entry.address == "Westbridge Commons" then
+			lawns[entry.jobId] = entry
+		elseif entry.jobId == "EventSetup" then
+			for _, mark in (entry.layout :: any).marks do
+				south = math.max(south, mark.z)
+			end
+		end
+	end
+	local function size(entry: any): number
+		local total = 0
+		for _, a in entry.areas do
+			total += (a.x1 - a.x0) * (a.z1 - a.z0)
+		end
+		return total
+	end
+	for jobId, older in { EventLawnWest = "EventLawnSouthwest", EventLawnEast = "EventLawnSoutheast" } do
+		local entry = lawns[jobId]
+		eq(entry.property, lawns[older].property, `{jobId}: {older}'s ground`)
+		eq(size(entry) > size(lawns[older]), true, `{jobId}: more of it`)
+		for i, a in entry.areas do
+			-- (the tables' rows are between the two; the strips up each side are clear of them)
+			local beside = a.x1 <= 82 or a.x0 >= 138
+			eq(a.z0 >= south + 10 or beside, true, `{jobId} {i}: at least 10 from the event's last tables`)
+			eq(a.z1 <= -526 and a.x0 >= 42 and a.x1 <= 178, true, `{jobId} {i}: inside the gravel path`)
+		end
+	end
+	eq(lawns.EventLawnWest.areas[1].x1 <= lawns.EventLawnEast.areas[1].x0, true, "the two sides don't meet")
+	eq(lawns.SouthGreenLake.property, lawns.SouthGreen.property, "the south green's ground")
+	for _, place in { "EventLawnPathWestLong", "EventLawnPathEastLong", "LakePathRound" } do
+		for i, a in Grounds.BY_JOB[place][1].areas do
+			eq(a.z1 <= -522, true, `{place} {i}: off the cycling loop`)
+		end
+	end
+end)
+
+test("Level 14's bike lanes: green, then the white line, on the real paint and never past the lane", function()
+	local fs = require("@lune/fs")
+	local fence = Jobs.FencePainting.steps[1]
+	for jobId, name in { CommerceBikeLanePainting = "Commerce Way", GatewayBikeLanePainting = "Gateway Drive" } do
+		local job, place = Jobs[jobId], PaintedGround.BY_JOB[jobId]
+		eq(job.like == "FencePainting" and job.lasting == false, true, `{jobId}: like Fence Painting, nothing left behind`)
+		eq(job.place, `{name}, Westbridge`, `{jobId}: where it is`)
+		eq(#place.coats == 2 and #job.steps == 2, true, `{jobId}: a coat a step`)
+		eq(job.steps[1].tool == "GreenRoller" and job.steps[2].tool == "WhiteRoller", true, `{jobId}: its colors`)
+		local b = (WorkBarriers.forJob(jobId) :: any).boxes[1]
+		local total = 0
+		for i, step in job.steps do
+			eq(step.kind == "Paint" and step.surface == "Painted" and step.from == nil, true, `{jobId} step {i}: paint`)
+			eq(step.reach == fence.reach and step.pace == fence.pace, true, `{jobId} step {i}: a fence's rate`)
+			local spots = PaintedGround.spots(place.coats[i], step.cellSize)
+			total += #spots
+			for k, at in spots do
+				local inside = at[1] > b.x0 + 3 and at[1] < b.x1 - 3 and at[2] > b.z0 and at[2] < b.z1
+				eq(inside, true, `{jobId} coat {i}, mark {k}: in the closed lane, 3 in from its ends`)
+			end
+		end
+		eq(total >= 230 and total <= 320, true, `{jobId}: {total} marks, a minute and a half to two at 2.6 a second`)
+		eq(b.z1 - b.z0 <= 4.5, true, `{jobId}: no more of the road than the lane`)
+		eq((WorkBarriers.forJob(jobId) :: any).title, "WET PAINT", `{jobId}: what its signs say, one at each end`)
+		local slots = {}
+		for slot in Items.forJob(jobId) do
+			table.insert(slots, slot)
+		end
+		eq(table.concat(slots, ","), "Paintbrush", `{jobId}: the paintbrush's slot`)
+	end
+	local a, b = PaintedGround.BY_JOB.CommerceBikeLanePainting, PaintedGround.BY_JOB.GatewayBikeLanePainting
+	eq(a.ground ~= b.ground, true, "two lanes, two work areas")
+	-- (World's look at the map, 2026-12-26) Commerce Way's closed lane ends with its kerb, where the Service
+	-- Road's corner begins (Academy.luau, corner A): past it a bike could ride in from the side
+	local cx, r = fs.readFile("tools/westbridge-build/Academy.luau"):match("A = { cx = (%-%d+), cz = %-754, sx = %-1, sz = 1, r = (%d+) }")
+	local lane = (WorkBarriers.forJob("CommerceBikeLanePainting") :: any).boxes[1]
+	eq(lane.x1, (tonumber(cx) :: number) - (tonumber(r) :: number), "as far as the kerb goes")
+	-- and Gateway Drive's marks are clear of the two street lamps' feet, which reach to z -450.53
+	for _, coat in b.coats do
+		for _, at in PaintedGround.spots(coat, 1.65) do
+			eq(at[2] > -450.53 + 0.25, true, "clear of the lamps")
+		end
+	end
+	-- where the map's builder put the paint: lanes 4 wide at each edge of the road
+	local park = fs.readFile("tools/westbridge-build/CommercePark.luau")
+	eq(park:find('WB.rect(m, "BikeLane", a, z0, b, z0 + 4, Y, Y + 0.02, BIKE_GREEN)', 1, true) ~= nil, true, "the north lane")
+	eq(park:find('WB.rect(m, "BikeLane", a, z1 - 4, b, z1, Y, Y + 0.02, BIKE_GREEN)', 1, true) ~= nil, true, "and the south")
+end)
+
+test("Level 14's back fences, the vehicles' round and the cars next door", function()
+	local fs = require("@lune/fs")
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	local function entryOf(jobId: string): any
+		for _, entry in WorkSites.LIST do
+			if entry.jobId == jobId then
+				return entry
+			end
+		end
+		return nil
+	end
+	-- the fences: the driveway job's own round, then the boards, with a brush
+	for jobId, older in { WillowYardFenceOne = "WillowYardDriveOne", WillowYardFenceTwo = "WillowYardDriveTwo" } do
+		local job, was, entry, before = Jobs[jobId], Jobs[older], entryOf(jobId), entryOf(older)
+		eq(entry.home == before.home and entry.beds == before.beds and entry.drive == before.drive, true, `{jobId}: {older}'s home`)
+		eq(before.fence, nil, `{older}: no fence`)
+		eq(#job.steps, #was.steps + 1, `{jobId}: one step more`)
+		for i, step in was.steps do
+			local mine = job.steps[i]
+			eq(mine.kind == step.kind and mine.label == step.label and mine.from == step.from, true, `{jobId} step {i}: as before`)
+		end
+		local last = job.steps[#job.steps]
+		eq(last.kind == "Paint" and last.surface == "Boards" and last.tool == "Brush", true, `{jobId}: brushed`)
+		eq(last.from, entry.fence, `{jobId}: at its own fence`)
+	end
+	eq(js:find('part.Name == "Boards"', 1, true) ~= nil, true, "the boards Residential's fences are built of")
+	-- the round: five vehicles, each soaped, rinsed and polished before the next
+	local job, entry = Jobs.FleetWashRoute, entryOf("FleetWashRoute")
+	eq(#entry.vehicles == 5 and #job.steps == 15, true, "five vehicles, three steps each")
+	local kinds = { "Mud", "Rinse", "Polish" }
+	for i, step in job.steps do
+		local v = math.ceil(i / 3)
+		eq(step.vehicle, v, `step {i}: vehicle {v}`)
+		eq(step.kind, Jobs.CarWash.steps[(i - 1) % 3 + 1].kind, `step {i}: a car wash's {kinds[(i - 1) % 3 + 1]}`)
+		eq(step.label:find(entry.vehicles[v].name, 1, true) ~= nil, true, `step {i}: says which: {step.label}`)
+		eq(step.sameSpotsAs, if i % 3 == 1 then nil else (v - 1) * 3 + 1, `step {i}: where it was soaped`)
+	end
+	-- each stands on ground another job can close: held with the round, by that ground's own name
+	local grounds = {}
+	for _, wash in Leaves.WASH_BY_JOB do
+		grounds[wash.ground or ""] = true
+	end
+	for _, hold in entry.holds do
+		eq(grounds[hold], true, `the round holds {hold}`)
+	end
+	eq(js:find("for _, other in site.holds or {} do", 1, true) ~= nil, true, "held by JobService")
+	-- five cars over two lots: every detail but the two with room for five, and the call says so
+	local Detailing = require("../src/shared/Config/Detailing")
+	eq(Detailing.carsFor(14), 5, "five cars at Level 14")
+	local lots = 0
+	for jobId, next in Detailing.NEXT_DOOR do
+		lots += 1
+		eq(Jobs[jobId] ~= nil and Jobs[jobId].carSizes ~= nil, true, `{jobId}: a detail`)
+		eq(Detailing.LOTS[next.lot] ~= nil, true, `{jobId}: {next.lot} has cars`)
+		eq(entryOf(jobId) ~= nil, true, `{jobId}: its own lot`)
+		for here = 1, 4 do
+			local line = Detailing.nextDoorLine(jobId, here, 5 - here) :: string
+			eq(line ~= nil and line:find("{", 1, true) == nil, true, `{jobId}: {line}`)
+			eq(line:find("one cars", 1, true) == nil and (here > 1 or line:find("one car", 1, true) ~= nil), true, `{jobId}: {line}`)
+		end
+		eq(Detailing.nextDoorLine(jobId, 5, 0), nil, `{jobId}: all on its own lot: the usual line`)
+		eq(Detailing.nextDoorLine(jobId, 0, 0), nil, `{jobId}: before Level 14: the usual line`)
+	end
+	eq(lots, 5, "five details")
+	eq(Detailing.nextDoorLine("LotDetail", 3, 2), nil, "a lot with room for five never goes next door")
+	-- said in place of the job's own line
+	local npc = NPCs.Quinn
+	local said = Dialogue.lineFor(npc, "ShowroomDetail", { jobsDone = 0 } :: any, Jobs, function()
+		return 1
+	end, Detailing.nextDoorLine("ShowroomDetail", 3, 2))
+	eq(said:find("three cars on show to detail, if you please, and two more next door", 1, true) ~= nil, true, said)
+	local cs = fs.readFile("src/server/Services/CallService.luau")
+	local cars = cs:find("local cars = JobService.chooseCars(", 1, true) :: number
+	local line = cs:find("Detailing.nextDoorLine(jobId, JobService.carsPerLot(player, siteId))", 1, true) :: number
+	eq(cars ~= nil and line ~= nil and cars < line, true, "the cars are held first, then the line counts them")
+end)
+
+test("the Paint Sprayer: $900 at Level 14, the best of the slot, and hidden until its picture is approved", function()
+	local sprayer, pro = Items.get("PaintSprayer") :: any, Items.get("ProPaintbrush") :: any
+	eq(sprayer.price == 900 and sprayer.requires.level == 14, true, "$900, Level 14")
+	eq(sprayer.slot == pro.slot and sprayer.tier > pro.tier, true, "the paintbrush's slot, a tier up")
+	eq(sprayer.available == false and sprayer.unlisted == true, true, "not in Shopping yet")
+	for _, item in Items.shopList("Equipment") do
+		eq(item.id ~= "PaintSprayer", true, "never listed")
+	end
+	for _, jobId in { "FencePainting", "WillowYardFenceOne", "CommerceBikeLanePainting", "SawyerParkingPainting" } do
+		eq(table.find(sprayer.jobs, jobId) ~= nil, true, `for {jobId}`)
+	end
+	-- quicker than the wide roller and brush on every painting step, a fence most of all
+	for _, jobId in { "WillowYardFenceOne", "CommerceBikeLanePainting", "FencePainting" } do
+		local wide = Gear.tune(Jobs[jobId], { Paintbrush = pro } :: any)
+		local spray = Gear.tune(Jobs[jobId], { Paintbrush = sprayer } :: any)
+		eq(spray.pay == wide.pay and spray.xp == wide.xp, true, `{jobId}: the same pay and XP`)
+		for i, step in Jobs[jobId].steps do
+			if step.kind == "Paint" then
+				eq(spray.steps[i].reach > wide.steps[i].reach, true, `{jobId} step {i}: wider`)
+				eq(spray.steps[i].pace > wide.steps[i].pace, true, `{jobId} step {i}: faster`)
+			else
+				eq(spray.steps[i].pace == wide.steps[i].pace, true, `{jobId} step {i}: no help outside painting`)
+			end
+		end
+	end
+end)
+
 -- (Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13") Two car parks' accessible
 -- spaces, a coat a step: the blue, the symbols, the stripes (Config/PaintedGround).
 test("Level 13's two painting jobs: open, on the real paint, inside the closed box, on every body", function()
@@ -20520,10 +21053,10 @@ test("Level 13's two painting jobs: open, on the real paint, inside the closed b
 		AcademyParkingPainting = { npc = "Ingram", ground = "T&L Academy west stalls", head = { -1, 0 } },
 	}
 	local n = 0
-	for jobId, place in PaintedGround.BY_JOB do
+	for jobId, want in PAINTING do
 		n += 1
-		local want, job = PAINTING[jobId], Jobs[jobId]
-		eq(want ~= nil and job ~= nil, true, `{jobId}: a job`)
+		local place, job = PaintedGround.BY_JOB[jobId], Jobs[jobId]
+		eq(place ~= nil and job ~= nil, true, `{jobId}: a job`)
 		eq(job.unlockLevel == 13 and job.pending == nil and Levels.LEVEL_13, true, `{jobId}: Level 13, open`)
 		eq(job.like == "FencePainting" and job.outgrownBy == nil, true, `{jobId}: like Fence Painting, new work`)
 		eq(job.lasting, false, `{jobId}: no worn patch stays on the paint afterwards`)
@@ -20762,7 +21295,7 @@ test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for
 	eq(dealers, 10, "the five car dealers")
 	eq(maplewood, 4, "Maplewood")
 end)
-test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one at a time", function()
+test("Level 13's 32 new jobs and Level 14's 14 joined ones: their older jobs' own places, all held, closed one at a time", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local BASE = {
 		Mower = "GroundsMowing",
@@ -20776,12 +21309,19 @@ test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one
 		Squeegee = "WindowCleaning",
 		PressureWasher = "PressureWashing",
 		TrashBag = "GroundsCleanup",
+		Brush = "FencePainting", -- (Level 14) a home's back fence
 	}
+	local JOINED = table.clone(THIRTEEN)
+	for jobId, want in FOURTEEN do
+		if want.round then
+			JOINED[jobId] = want :: any
+		end
+	end
 	-- a job's or place's work area at an address, as JobService finds it by its kind
 	local function ground(id: string, kind: string, address: string): string?
 		-- a lawn, or a customer's home with its beds and its driveway (Config/WorkSites)
 		for _, entry in WorkSites.LIST do
-			if entry.address == address and (entry.jobId == id or entry.beds == id or entry.drive == id) then
+			if entry.address == address and (entry.jobId == id or entry.beds == id or entry.drive == id or entry.fence == id) then
 				return entry.property or entry.home or address
 			end
 		end
@@ -20804,7 +21344,7 @@ test("Level 13's 32 new jobs: their older jobs' own places, all held, closed one
 	local function stepKind(step: any): string
 		return if step.from and Floors.BY_JOB[step.from] then "FloorSweeping" else BASE[step.tool]
 	end
-	for jobId, want in THIRTEEN do
+	for jobId, want in JOINED do
 		local job, address = Jobs[jobId], NPCs[want.npc].address
 		local own = ground(jobId, job.like, address)
 		eq(own ~= nil, true, `{jobId}: its own site`)
@@ -26097,6 +26637,666 @@ test("forklift: a stop in a marked box is told once, and leaving it once", funct
 	eq(look(inside, true), "A-", "and again")
 	eq(ForkliftDrive.within({ x = 4, z = 0, heading = 0 }, boxes.A), false, "the forks stick out")
 	eq(ForkliftDrive.within({ x = 0, z = 0, heading = math.pi / 2 }, boxes.A), false, "across it")
+end)
+
+-- (Level 14, docs/gameplay/LEVEL_14_PLAN.md sections 5 and 6) The forklift course, the credential and the three
+-- forklift jobs. The forklift itself is T&L's (ForkliftService); here it's a stand-in that says what a driver did.
+local FORKLIFT_JOBS = {
+	ProducePutAway = { npc = "Ortiz", s = 180, pallets = 4, building = "Produce" },
+	ProduceBringOut = { npc = "Ortiz", s = 180, pallets = 4, building = "Produce" },
+	JunctionCrossDock = { npc = "Hayes", s = 150, pallets = 3, building = "Junction" },
+}
+
+test("Level 14's forklift tasks: pallets in any order, stops and forks in turn, and nothing fails", function()
+	local Tasks = require("../src/shared/Util/ForkliftTasks")
+	local run = Tasks.new({
+		{ stop = "Box A", say = "a" },
+		{ forks = "Shelf1", say = "up" },
+		{ forks = "Down", say = "down" },
+		{ pallet = "One", to = "Here", say = "one" },
+		{ pallet = "Two", to = "There", say = "two" },
+		{ stop = "Bay", forks = "Down", say = "park" },
+	})
+	local function hear(kind: string, more: any?): boolean
+		local event = more or {}
+		event.kind = kind
+		return Tasks.hear(run, event)
+	end
+	eq(Tasks.aim(run).to, "Box A", "the first marked box")
+	eq(hear("Forks", { height = "Shelf1" }), false, "the forks before the box: not yet")
+	eq(hear("Forks", { height = "Down" }), false, "and down again")
+	eq(hear("Stopped", { box = "Bay" }), false, "another box isn't it")
+	eq(hear("Stopped", { box = "Box A" }), true, "the box")
+	eq(Tasks.count(run), 1, "one done")
+	eq(Tasks.aim(run), nil, "the forks: no marker")
+	hear("Forks", { height = "Shelf1" })
+	hear("Forks", { height = "Down" })
+	eq(Tasks.count(run), 3, "up and down")
+	eq(Tasks.aim(run).pallet, "One", "the first pallet")
+	eq(hear("SetDown", { pallet = "Two", place = "There", square = 0.5 }), true, "the second first is fine")
+	eq(Tasks.aim(run).pallet, "One", "still the first")
+	eq(hear("Bumped"), false, "a bump changes nothing")
+	eq(hear("SetDown", { pallet = "One", place = "There", square = 1 }), false, "not its place")
+	eq(hear("SetDown", { pallet = "One", place = "Here", square = 1 }), true, "its place")
+	eq(Tasks.aim(run).to, "Bay", "now the bay")
+	eq(hear("PickedUp", { pallet = "Two" }), true, "picked up again: not placed")
+	eq(Tasks.count(run), 4, "four done")
+	eq(hear("Stopped", { box = "Bay" }), false, "the bay waits for it")
+	eq(hear("WentBack", { pallet = "Two" }), false, "put back: still not placed")
+	hear("SetDown", { pallet = "Two", place = "There", square = 0.5 })
+	eq(Tasks.finished(run), false, "it has left the bay since")
+	hear("Forks", { height = "Shelf1" })
+	eq(hear("Stopped", { box = "Bay" }), false, "in the bay with the forks up")
+	eq(hear("Forks", { height = "Down" }), true, "forks down: parked")
+	eq(Tasks.finished(run), true, "all done")
+	eq(Tasks.accepts(run).One == "Here" and Tasks.accepts(run).Two == "There", true, "where each may go down")
+	-- how squarely they went down only ever helps
+	eq(Tasks.quality({}), 1, "nothing to judge")
+	eq(Tasks.quality({ a = 0, b = 0 }), 0.9, "the worst: no tip, and nothing lost")
+	eq(Tasks.quality(run.neat) > 0.95, true, "one square, one half: a tip")
+	eq(Tasks.quality({ a = 0.9, b = 0.95 }), 1, "square enough is perfect")
+	eq(Tasks.hear(Tasks.new({ { pallet = "P", to = "T", say = "" } }), { kind = "SetDown", pallet = "P", place = "T", square = 0 / 0 }), true, "a bad number is no crash")
+end)
+
+test("Level 14's course: three stages kept as they're passed, 250 XP and the credential once, no timer or score", function()
+	local Training = require("../src/shared/Config/Training")
+	local Rules = require("../src/shared/Util/TrainingRules")
+	local QualConfig = require("../src/shared/Config/Qualifications")
+	local Quals = require("../src/shared/Util/Qualifications")
+	local course = Training.byId.ForkliftOperator
+	eq(#Training.COURSES == 1 and course ~= nil, true, "one course so far")
+	eq(course.level == 14 and course.xp == 250 and course.credential == "Certified Forklift Operator", true, "the plan's terms")
+	eq(#course.stages, 3, "three stages")
+	eq((course :: any).pay == nil and (course :: any).seconds == nil, true, "no money and no timer")
+	eq(Training.OPEN, Levels.LEVEL_14 and Levels.FORKLIFTS, "open with both switches")
+	local x0, z0, x1, z1 = require("@lune/fs").readFile("tools/westbridge-build/Academy.luau")
+		:match("servicePoint%(gf, (%S+), (%S+), (%S+), (%S+), \"Enrollment\"")
+	eq(course.counter.x, (tonumber(x0) :: number + tonumber(x1) :: number) / 2, "the counter, as built: x")
+	eq(course.counter.z, (tonumber(z0) :: number + tonumber(z1) :: number) / 2, "and z")
+	local Net = require("@lune/fs").readFile("src/shared/Net.luau")
+	eq(Net:find("\tTrainingUpdate = \"RemoteEvent\"", 1, true) ~= nil and Net:find("\tTrainingAction = \"RemoteEvent\"", 1, true) ~= nil, true, "its two remotes")
+	for s, stage in course.stages do
+		eq(#stage.about > 0 and #stage.about <= 60 and #stage.tasks >= 3, true, `stage {s}: one line of words, and tasks`)
+		local at, places = {}, {}
+		for _, p in stage.load do
+			eq(at[p.pallet], nil, `stage {s}: one {p.pallet}`)
+			at[p.pallet] = p.at
+			eq(places[p.at], nil, `stage {s}: one pallet at {p.at}`)
+			places[p.at] = true
+		end
+		local moved = 0
+		for _, task in stage.tasks do
+			eq(#task.say > 0 and #task.say <= 60, true, `stage {s}: "{task.say}"`)
+			if task.pallet then
+				moved += 1
+				eq(at[task.pallet] ~= nil and at[task.pallet] ~= task.to, true, `stage {s}: {task.pallet} is out, and has somewhere to go`)
+				eq(places[task.to :: string], nil, `stage {s}: {task.to} is empty`)
+				places[task.to :: string] = true
+			end
+		end
+		eq(moved, #stage.load, `stage {s}: every pallet has its place`)
+	end
+	local last = course.stages[3].tasks[3]
+	eq(last.stop == "Bay" and last.forks == "Down", true, "it ends parked, forks down")
+
+	-- the save
+	local data: any = { Certified = {}, Trained = {} }
+	local now = { level = 14, onJob = false, atEvent = false, room = true, ready = true }
+	eq(Rules.view(data, course, now).button, "Start", "a new player")
+	eq(Rules.view(data, course, now).stage, 1, "stage 1 of 3")
+	eq(Rules.pass(data, course, 2, 5), "Stage", "")
+	data = { Certified = {}, Trained = {} }
+	eq(Rules.pass(data, course, 3, 5), "Stage", "never the last without the others")
+	eq(Rules.holds(data, course.id), false, "no credential from it")
+	eq(Rules.pass(data, course, 1, 5), "Stage", "the first")
+	eq(Rules.startAt(data, course), 2, "leaving: back at the second")
+	eq(Rules.pass(data, course, 1, 5) == "Stage" and Rules.passed(data, course), 1, "the first again is still one")
+	eq(Rules.view(data, course, now).button, "Continue", "part way")
+	eq(Rules.view(data, course, now).stage, 2, "stage 2 of 3")
+	eq(Rules.view(data, course, now).stages[1].passed and not Rules.view(data, course, now).stages[2].passed, true, "its ticks")
+	Rules.pass(data, course, 2, 6)
+	eq(Rules.pass(data, course, 3, 7), "Held", "the last: the credential")
+	eq(data.Certified.ForkliftOperator, 7, "with its date")
+	eq(data.Taught.ForkliftOperator, nil, "and the stages aren't kept any longer")
+	for stage = 1, 3 do
+		eq(Rules.pass(data, course, stage, 9), "Stage", "taking it again gives nothing")
+	end
+	eq(data.Certified.ForkliftOperator, 7, "the date stays")
+	local view = Rules.view(data, course, now)
+	eq(view.state == "Held" and view.button == "Take it again" and view.earnedAt == 7, true, "the card once it's held")
+	eq(view.credential == "Certified Forklift Operator" and view.name == "Forklift course", true, "both names")
+	eq(view.running == false and view.stage == nil, true, "not on it now")
+	eq(view.stages[1].passed and view.stages[3].passed, true, "all three ticked")
+	-- taking it again: still held, and the ticks are this time's
+	local again = table.clone(now) :: any
+	again.underway = { stage = 2, say = "Put the drums up", done = 1, of = 3 }
+	view = Rules.view(data, course, again)
+	eq(view.state == "Held" and view.running and view.stage == 2, true, "held, and on it again")
+	eq(view.stages[1].passed and not view.stages[2].passed, true, "this time round")
+	eq(view.button == "Leave" and view.why == nil and view.done == 1 and view.of == 3, true, "how it's going")
+	-- today's certificates don't notice it
+	eq(#Quals.held(data, "Certified", QualConfig.certificationById), 0, "it's no Maplewood certificate")
+	eq(#Quals.wall({ { name = "A", certified = data.Certified } }, QualConfig.certificationById, 6), 0, "nor on their wall")
+	-- why it can't start
+	local function why(change: { [string]: any }): string?
+		local at = table.clone(now) :: any
+		for k, v in change do
+			at[k] = v
+		end
+		local v = Rules.view({}, course, at)
+		eq(v.button, if at.level < 14 then nil else "Start", "a button from Level 14, grey with the reason")
+		return v.why
+	end
+	eq(why({ level = 13 }), "Opens at Level 14", "")
+	eq(why({ onJob = true }), "Finish your job first", "")
+	eq(why({ atEvent = true }), "Finish the event first", "")
+	eq(why({ room = false }) ~= nil and why({ ready = false }) ~= nil, true, "all in use; not in the game yet")
+	-- an old or damaged save
+	for _, bad in { nil, 5, {}, { Taught = 3 }, { Taught = { ForkliftOperator = "2" } }, { Taught = { ForkliftOperator = 0 / 0 } }, { Certified = false } } :: { any } do
+		eq(Rules.passed(bad, course) == 0 and not Rules.holds(bad, course.id), true, "nothing passed")
+	end
+	eq(Rules.passed({ Taught = { ForkliftOperator = 99 } }, course), 2, "never past the second without the credential")
+	eq(require("@lune/fs").readFile("src/server/Data/Template.luau"):find("\n\tTaught = {},\n", 1, true) ~= nil, true, "a new save has it")
+end)
+
+test("Level 14's three forklift jobs: the plan's pay and XP, for certified operators, apart from the sweeps", function()
+	local Training = require("../src/shared/Config/Training")
+	local Rules = require("../src/shared/Util/TrainingRules")
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local Unlocks = require("../src/shared/Util/Unlocks")
+	local JobsOn = withLevel14(true, "Jobs", true)
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local n = 0
+	for id, job in Jobs do
+		eq(job.credential ~= nil, FORKLIFT_JOBS[id] ~= nil, `{id}: a credential only for forklift work`)
+	end
+	for id, want in FORKLIFT_JOBS do
+		n += 1
+		local job, on = Jobs[id], JobsOn[id]
+		eq(job.pending == true or Levels.LEVEL_14 and Levels.FORKLIFTS, true, `{id}: off with either switch off`)
+		eq(withLevel14(true, "Jobs")[id].pending, true, `{id}: Level 14 opens without it`)
+		eq(on.pending, nil, `{id}: on with both`)
+		eq(job.estimatedSeconds, want.s, `{id}: the plan's time`)
+		eq(job.pay, r5(125 * want.s / 60), `{id}: pay by the framework`)
+		eq(job.xp, r5(70 * (want.s + 25) / 60 * 1.2), `{id}: XP, for the qualification and the vehicle`)
+		eq(job.skills.Logistics == r5(50 * want.s / 60) and job.skills.CustomerService == 10, true, `{id}: skills`)
+		eq(Training.byId[job.credential :: string] ~= nil, true, `{id}: a course gives it`)
+		eq(table.find(NPCs[want.npc].jobs, id) ~= nil and #NPCs[want.npc].needs[id] >= 1, true, `{want.npc} asks for {id}`)
+		eq(MessageTexts.FAMILY[id] == "Forklift" and MessageTexts.THANKS.Forklift ~= nil, true, `{id}: its thank-you`)
+		eq(#job.steps == 1 and job.steps[1].kind == "Forklift" and job.steps[1].tool == "Hands", true, `{id}: one step`)
+		local pallets: any = job.pallets
+		eq(pallets.building == want.building and #pallets.tasks == want.pallets and #pallets.load == want.pallets, true, `{id}: its pallets`)
+		local at, used = {}, {}
+		for _, p in pallets.load do
+			at[p.pallet] = p.at
+			eq(used[p.at], nil, `{id}: one pallet at {p.at}`)
+			used[p.at] = true
+		end
+		for _, task in pallets.tasks do
+			eq(at[task.pallet] ~= nil and used[task.to] == nil, true, `{id}: {task.pallet} to {task.to}, which is empty`)
+			used[task.to] = true
+		end
+		-- its place, and the floors it keeps the sweeps off
+		local site: any = nil
+		for _, s in WorkSites.LIST do
+			site = if s.jobId == id then s else site
+		end
+		eq(site ~= nil and site.at ~= nil and site.address == NPCs[want.npc].address, true, `{id}: the forklift bay`)
+		local floors = {}
+		for _, older in if want.building == "Produce" then { "ProduceRackSweep", "ProduceStagingSweep", "ProduceInside" } else { "WarehouseSweep", "JunctionInside" } do
+			local place, own = Floors.placeFor(older, site.address)
+			local property = if own then Floors.jobProperty(older, site.address, place :: any) else Floors.property(site.address)
+			eq(table.find(site.shares, property) ~= nil, true, `{id}: not while {older} is on`)
+			floors[property] = true
+		end
+		for _, shared in site.shares do
+			eq(floors[shared], true, `{id}: {shared} is a real work area`)
+		end
+	end
+	eq(n, 3, "three jobs")
+	-- the two at Produce are in different aisles
+	local first, second = {}, false
+	for _, task in Jobs.ProducePutAway.pallets.tasks do
+		first[task.to:sub(1, 6)] = true
+	end
+	for _, p in Jobs.ProduceBringOut.pallets.load do
+		second = second or first[p.at:sub(1, 6)] == true
+	end
+	eq(second, false, "racks A and B, then C and D")
+	-- who may be called
+	local data: any = { Certified = {}, Stats = { ByJob = {} } }
+	eq(Rules.mayWork(data, Jobs.ProducePutAway), false, "no credential: never")
+	eq(Rules.mayWork(data, Jobs.ProduceInside) and Rules.mayWork(nil, Jobs.LawnMowing), true, "other work: always")
+	data.Certified.ForkliftOperator = 5
+	eq(Rules.mayWork(data, Jobs.ProducePutAway) and Rules.mayWork(data, Jobs.ProduceBringOut), true, "certified")
+	eq(Rules.mayWork(data, Jobs.JunctionCrossDock), false, "Junction's comes after one at Produce")
+	data.Stats.ByJob.ProduceBringOut = 1
+	eq(Rules.mayWork(data, Jobs.JunctionCrossDock), true, "either one")
+	-- a level doesn't open them, so no list says it does
+	for _, entry in Unlocks.build({ apps = {}, items = {}, jobs = JobsOn, npcs = NPCs, isItemTierActive = function() return true end, events = {}, milestones = {} } :: any) do
+		local id = entry.key:match("^Job:(.+)$")
+		eq(id ~= nil and FORKLIFT_JOBS[id] ~= nil and entry.available, false, `{entry.key}: not a level's`)
+	end
+	local note = MessageTexts.MILESTONES.ForkliftCourse
+	eq(note.from == "Ingram" and note.button.Target == "TransportAcademy", true, "Mrs. Ingram's one message")
+end)
+
+-- A forklift that does what it's told: every building has `room` of them.
+local function standInForklift(room: number)
+	local callback: any = nil
+	local fork: any = { out = {}, load = {}, aimed = {}, finished = 0 }
+	fork.service = {
+		isFree = function(building: string): boolean
+			local n = 0
+			for _, b in fork.out do
+				n += if b == building then 1 else 0
+			end
+			return n < room
+		end,
+		begin = function(player: any, building: string, load: any): boolean
+			if fork.out[player] == nil and not fork.service.isFree(building) then
+				return false
+			end
+			fork.out[player], fork.load[player] = building, load
+			return true
+		end,
+		aim = function(player: any, aim: any)
+			fork.aimed[player] = aim
+		end,
+		accepts = function() end,
+		finish = function(player: any)
+			fork.out[player], fork.aimed[player] = nil, nil
+			fork.finished += 1
+		end,
+		onEvent = function(fn: any)
+			assert(callback == nil, "one listener")
+			callback = fn
+		end,
+	}
+	function fork.say(player: any, kind: string, more: any?)
+		local event = if more then table.clone(more) else {}
+		event.kind = kind
+		callback(player, event)
+	end
+	-- does everything the player is shown, squarely
+	function fork.work(player: any, tasks: any)
+		for _, task in tasks do
+			if task.pallet then
+				fork.say(player, "PickedUp", { pallet = task.pallet })
+				fork.say(player, "SetDown", { pallet = task.pallet, place = task.to, square = 1 })
+			elseif task.stop then
+				fork.say(player, "Stopped", { box = task.stop })
+			else
+				fork.say(player, "Forks", { height = task.forks })
+			end
+		end
+	end
+	return fork
+end
+local function forkliftWorld(room: number, real: { string }, services: any?, prepare: any?)
+	local fork = standInForklift(room)
+	local with = if services then table.clone(services) else {} :: any
+	with.ForkliftService = fork.service
+	local world = require("./server-sandbox").new({
+		real = real,
+		services = with,
+		prepare = prepare,
+		patch = {
+			Levels = function(source: string): string
+				local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+				return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = true\n"))
+			end,
+		},
+	})
+	local function save(): any
+		local function copy(v: any): any
+			if type(v) ~= "table" then
+				return v
+			end
+			local out = {}
+			for k, each in v do
+				out[k] = copy(each)
+			end
+			return out
+		end
+		local data = copy(world.require("src/Server/Data/Template"))
+		local need = 0
+		for _, xp in world.config("Levels").XP_TO_NEXT do
+			need += xp
+		end
+		data.TotalXP, data.Bank = need, 0 -- just Level 14
+		return data
+	end
+	return world, fork, save
+end
+
+test("Level 14 on the real server: a forklift job from the call to the pay, and every way it can end", function()
+	local world, fork, save = forkliftWorld(2, { "ForkliftLink", "JobService" })
+	local JobService = world.service("JobService")
+	local a, b, c = world.join(save()), world.join(save()), world.join(save())
+	local function begin(player: any, npcId: string, jobId: string): boolean
+		local site = JobService.siteFor(npcId, jobId, player)
+		if not (site and JobService.isFree(site, player) and JobService.reserve(player, site)) then
+			return false
+		end
+		JobService.begin(player, { id = "1", npcId = npcId, jobId = jobId, siteId = site })
+		return JobService.getJob(player) ~= nil
+	end
+	-- the sweep has the floor: no forklift work; and the other way round
+	eq(begin(c, "Ortiz", "ProduceInside"), true, "a sweep of Produce's aisles")
+	eq(begin(a, "Ortiz", "ProducePutAway"), false, "waits for the sweep")
+	JobService.cancel(c)
+	eq(begin(a, "Ortiz", "ProducePutAway"), true, "the floor is free")
+	eq(fork.out[a], "Produce", "a forklift is kept from the moment it's accepted")
+	eq(begin(b, "Ortiz", "ProduceBringOut"), true, "another operator, the other job")
+	eq(begin(c, "Ortiz", "ProduceInside"), false, "the sweep waits for both")
+	eq(begin(c, "Ortiz", "ProduceStagingSweep"), false, "and by the docks")
+	-- the clock starts in the forklift, not at the door
+	local job = JobService.getJob(a)
+	world.moveTo(a, -460, 3.8, -516.5)
+	world.advance(5)
+	eq(job.phase, "Travel", "walking up to it isn't work")
+	fork.say(a, "GotIn", { first = true })
+	eq(job.phase == "Working" and #job.spots == 4, true, "getting in is")
+	world.send(a, "JobAction", { 1, 2, 3, 4 })
+	eq(next(job.cleared), nil, "a screen can't say a pallet is put away")
+	world.send(a, "JobCommand", "MoveOn")
+	eq(job.step, 1, "nor finish early")
+	-- one down, up again, and back
+	fork.say(a, "SetDown", { pallet = "Apples", place = "Rack A floor", square = 1 })
+	eq(select(2, world.last("JobProgress")), 1, "one of four")
+	fork.say(a, "PickedUp", { pallet = "Apples" })
+	eq(select(2, world.last("JobProgress")), 0, "picked up again: none")
+	fork.say(a, "GotOut")
+	fork.say(a, "GotIn", {})
+	eq(JobService.getJob(a), job, "getting out ends nothing")
+	local before, xp = world.data[a].Bank, world.data[a].TotalXP
+	fork.work(a, job.run.tasks)
+	eq(JobService.getJob(a), job, "it can't be done sooner than its shortest time")
+	world.advance(61)
+	eq(JobService.getJob(a), nil, "done")
+	eq(world.data[a].Bank - before, 375 + 75, "$375, and the tip for square pallets")
+	eq(world.data[a].TotalXP - xp, 285, "285 XP")
+	eq(world.data[a].Stats.ByJob.ProducePutAway, 1, "counted once")
+	eq(fork.out[a], nil, "the forklift goes")
+	fork.work(a, job.run.tasks)
+	world.advance(5)
+	eq(world.data[a].Bank - before, 450, "never paid twice")
+	-- quitting, the forklift going, and leaving the game
+	JobService.abandon(b)
+	eq(fork.out[b] == nil and JobService.getJob(b) == nil, true, "quit: cleared away")
+	eq(begin(c, "Ortiz", "ProduceInside"), true, "the floor is free again")
+	JobService.cancel(c)
+	eq(begin(a, "Hayes", "JunctionCrossDock"), true, "Junction's")
+	fork.say(a, "Gone")
+	eq(JobService.getJob(a), nil, "the forklift is gone: the job's called off")
+	eq(world.data[a].Bank - before, 450, "with nothing lost")
+	eq(begin(b, "Hayes", "JunctionCrossDock"), true, "Junction's is free")
+	world.leave(b)
+	eq(fork.out[b], nil, "leaving the game: cleared away")
+	eq(begin(c, "Hayes", "JunctionInside"), true, "and its floor is free")
+	JobService.cancel(c)
+	-- somebody takes the last one as the phone rings
+	local site = JobService.siteFor("Ortiz", "ProducePutAway", a)
+	eq(JobService.reserve(a, site), true, "ringing")
+	fork.out.x, fork.out.y = "Produce", "Produce"
+	JobService.begin(a, { id = "2", npcId = "Ortiz", jobId = "ProducePutAway", siteId = site })
+	eq(JobService.getJob(a), nil, "none left: no job")
+	eq(JobService.isFree(site, c), false, "nor a call for anyone")
+	fork.out.x = nil
+	eq(JobService.isFree(site, c), true, "until one comes back")
+	for _, warning in world.warnings do
+		eq(warning:find("tick", 1, true), nil, warning)
+	end
+end)
+
+test("Level 14 on the real server: the course from the counter to the credential, and leaving half way", function()
+	local paused, told, event = {}, {}, {}
+	local onJob = {}
+	local world, fork, save = forkliftWorld(2, { "ForkliftLink", "TrainingService" }, {
+		CallService = {
+			setPaused = function(player: any, reason: string?)
+				paused[player] = reason
+			end,
+		},
+		EventService = {
+			isTakingPart = function(player: any): boolean
+				return event[player] == true
+			end,
+		},
+		JobService = {
+			getJob = function(player: any)
+				return onJob[player]
+			end,
+		},
+		MessageService = {
+			milestoneSent = function(player: any): boolean
+				return (told[player] or 0) > 0
+			end,
+			milestone = function(player: any, id: string)
+				eq(id, "ForkliftCourse", "Mrs. Ingram's")
+				told[player] = (told[player] or 0) + 1
+			end,
+		},
+	}, function(world: any)
+		-- the Academy's counter, where the map has it (tools/westbridge-build/Academy.luau)
+		world.part("ServicePoint", -658.25, 2, -860.25, { PlaceId = "TransportAcademy", Service = "Enrollment" })
+		world.part("ServicePoint", -600, 2, -860, { PlaceId = "TransportAcademy", Service = "Parking" })
+	end)
+	eq(#world.warnings, 0, `the counter is found: {world.warnings[1] or ""}`)
+	local Vector3 = require("@lune/roblox").Vector3
+	local course = world.config("Training").byId.ForkliftOperator
+	local a = world.join(save())
+	world.advance(3)
+	eq(told[a], nil, "not from somebody they haven't met")
+	world.data[a].Contacts.Ingram = { jobsDone = 1 }
+	world.advance(3)
+	eq(told[a], 1, "one message at Level 14, once")
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	eq(fork.out[a], nil, "only at the counter")
+	-- the counter's button brings the card; a job, or Level 13, holds it back
+	local function card(): (any, string?)
+		local _, view, message = world.last("TrainingUpdate")
+		return view, message
+	end
+	eq(world.last("TrainingUpdate"), "State", "sent on joining, for Skills")
+	local prompt = world.workspace:FindFirstChild("TrainingPrompt", true):GetChildren()[1]
+	eq(prompt.ActionText, "Forklift course", "its button")
+	world.moveTo(a, -658, 3, -856)
+	prompt.Triggered:Fire(a)
+	eq(world.last("TrainingUpdate") == "Open" and card().button == "Start", true, "the card comes up")
+	onJob[a] = true
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	eq(card().why == "Finish your job first" and fork.out[a] == nil, true, "a job first")
+	onJob[a] = nil
+	local young = world.join(save(), Vector3.new(-658, 3, -856))
+	world.data[young].TotalXP -= 1
+	world.send(young, "TrainingAction", "Start", "ForkliftOperator")
+	eq(card().why == "Opens at Level 14" and fork.out[young] == nil, true, "Level 13: not yet")
+	world.advance(3)
+	local states = #world.sent
+	world.advance(5)
+	eq(#world.sent, states, "nothing more while nothing changes")
+	world.data[young].TotalXP += 1
+	world.advance(2)
+	eq(world.last("TrainingUpdate") == "State" and card().state == "Open", true, "Level 14: Skills hears of it")
+	-- the first stage, then away for a while
+	world.advance(3)
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	eq(fork.out[a] == "Academy" and paused[a] == "forklift course", true, "started: a forklift, and calls wait")
+	paused[a] = nil
+	world.advance(1.1)
+	eq(paused[a], "forklift course", "an event that's over can't give the calls back")
+	eq(card().say, course.stages[1].tasks[1].say, "what to do")
+	fork.work(a, course.stages[1].tasks)
+	eq(world.data[a].Taught.ForkliftOperator, 1, "the first stage, saved at once")
+	eq(#fork.load[a], 3, "and the second's pallets are out")
+	fork.say(a, "GotOut")
+	world.moveTo(a, 0, 3, 0)
+	world.advance(10)
+	eq(fork.out[a], "Academy", "a moment away ends nothing")
+	world.moveTo(a, -680, 7, -800)
+	world.advance(5)
+	world.moveTo(a, 0, 3, 0)
+	world.advance(15)
+	eq(fork.out[a], "Academy", "nor a second one")
+	world.advance(8)
+	eq(fork.out[a] == nil and paused[a] == nil, true, "gone for good: cleared away, and calls carry on")
+	eq(world.data[a].Taught.ForkliftOperator, 1, "the first stage is kept")
+	-- back again: the second stage; then the game closes on them
+	world.moveTo(a, -658, 3, -856)
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	eq(card().stage, 2, "where they were")
+	-- every forklift in use
+	local b = world.join(save(), Vector3.new(-658, 3, -856))
+	fork.out.x = "Academy"
+	world.send(b, "TrainingAction", "Start", "ForkliftOperator")
+	eq(card().why, "Every forklift is in use. Try again in a minute", "told at the counter")
+	fork.out.x = nil
+	world.send(b, "TrainingAction", "Start", "ForkliftOperator")
+	world.leave(b)
+	eq(fork.out[b], nil, "leaving the game: cleared away")
+	-- an event joined part way ends it, and keeps its own pause
+	event[a], paused[a] = true, "Morning Run"
+	world.advance(2)
+	eq(fork.out[a] == nil and paused[a] == "Morning Run", true, "the event comes first")
+	event[a], paused[a] = nil, nil
+	-- the rest: the credential and 250 XP, once
+	local xp, bank = world.data[a].TotalXP, world.data[a].Bank
+	world.advance(3)
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	fork.work(a, course.stages[2].tasks)
+	fork.work(a, course.stages[3].tasks)
+	local view, message = card()
+	eq(view.state == "Held" and message == "You're a Certified Forklift Operator  ·  +250 XP", true, `passed: {message}`)
+	eq(world.data[a].Certified.ForkliftOperator ~= nil and world.data[a].Taught.ForkliftOperator == nil, true, "saved")
+	eq(world.data[a].TotalXP - xp == 250 and world.data[a].Bank == bank, true, "250 XP and no money")
+	eq(fork.out[a] == nil and paused[a] == nil, true, "all put away")
+	world.advance(3)
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	eq(card().stage == 1 and card().state == "Held" and card().running, true, "again, from the beginning")
+	for _, stage in course.stages do
+		fork.work(a, stage.tasks)
+	end
+	eq(world.data[a].TotalXP - xp, 250, "for nothing more")
+	world.advance(3)
+	eq(told[a], 1, "and the message never comes twice")
+	eq(#world.warnings, 0, world.warnings[1] or "")
+end)
+
+test("Level 14 on the real server: a level-up card, a message or an invitation waits until the course is over", function()
+	local paused, taking = false, false
+	local world = require("./server-sandbox").new({
+		real = { "UnlockService" },
+		services = {
+			CallService = {
+				isBusy = function() return false end,
+				isPaused = function() return paused end,
+			},
+			EventService = { isTakingPart = function() return taking end },
+			ProfessionalService = { cardFor = function() return nil end },
+		},
+	})
+	local _, _, save = forkliftWorld(1, {})
+	local data = save()
+	data.TotalXP = 0
+	local a = world.join(data)
+	world.ask(a, "GetUnlocks")
+	world.advance(5)
+	paused = true
+	data.TotalXP = 100000
+	world.advance(10)
+	eq(world.last("UnlockUpdate") ~= "Card", true, "a new level during the course: not now")
+	paused = false
+	world.advance(5)
+	local kind, card = world.last("UnlockUpdate")
+	eq(kind == "Card" and card.to > card.from, true, "then it comes")
+	eq(#world.warnings, 0, world.warnings[1] or "")
+	-- the real pause, and the other two services that ask for it
+	local calls = require("./server-sandbox").new({ real = { "CallService" } })
+	local b = calls.join(data)
+	local CallService = calls.service("CallService")
+	eq(CallService.isPaused(b), false, "nothing on")
+	CallService.setPaused(b, "forklift course")
+	eq(CallService.isPaused(b), true, "on the course")
+	CallService.setPaused(b, nil)
+	eq(CallService.isPaused(b), false, "over")
+	local fs = require("@lune/fs")
+	for _, name in { "MessageService", "InviteService" } do
+		local body = fs.readFile(`src/server/Services/{name}.luau`)
+		eq(body:find("or CallService.isPaused(player)", 1, true) ~= nil, true, `{name} waits too`)
+	end
+end)
+
+test("Level 14 on the real server: calls offer forklift work to certified players only, and nothing shows switched off", function()
+	local LIST = { "JunctionCrossDock", "ProduceBringOut", "ProducePutAway" }
+	local others = {
+		ReputationService = { getStars = function() return 5 end },
+		CargoService = { bestCapacity = function() return 9 end },
+	}
+	local REAL = { "ForkliftLink", "JobService", "ContactService", "CallService" }
+	local world, fork, save = forkliftWorld(2, REAL, others)
+	local a = world.join(save())
+	local data = world.data[a]
+	for id, npc in world.config("NPCs") do
+		if type(npc) == "table" and npc.id == id then
+			data.MessageState.Intros[id] = 1
+		end
+	end
+	local function offered(from: any, player: any): string
+		local out = {}
+		for _, offer in from.service("CallService").offersFor(player) do
+			if table.find(LIST, offer.jobId) then
+				table.insert(out, offer.jobId)
+			end
+		end
+		table.sort(out)
+		return table.concat(out, " ")
+	end
+	eq(offered(world, a), "", "no credential: none")
+	data.Certified.ForkliftOperator = 5
+	eq(offered(world, a), "ProduceBringOut ProducePutAway", "certified: Mr. Ortiz's two")
+	data.Stats.ByJob.ProducePutAway = 1
+	eq(offered(world, a), table.concat(LIST, " "), "and Mr. Hayes's, after one of them")
+	fork.out.x, fork.out.y = "Produce", "Produce"
+	eq(offered(world, a), "JunctionCrossDock", "every forklift at Produce is out")
+	-- on, but T&L's forklifts not in the game yet; and then as it is today, everything off
+	for _, on in { true, false } do
+		local plain = require("./server-sandbox").new({
+			real = { "ForkliftLink", "JobService", "ContactService", "CallService", "TrainingService" },
+			services = others,
+			patch = if on then {
+				Levels = function(source: string): string
+					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = true\n"))
+				end,
+			} else {
+				Levels = function(source: string): string
+					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = false\n")
+					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = false\n"))
+				end,
+			},
+			prepare = function(w: any)
+				w.part("ServicePoint", -658.25, 2, -860.25, { PlaceId = "TransportAcademy", Service = "Enrollment" })
+			end,
+		})
+		local b = plain.join(data)
+		eq(offered(plain, b), "", "no forklifts: no forklift work")
+		local prompts = if plain.workspace:FindFirstChild("TrainingPrompt", true) then 1 else 0
+		eq(prompts, if on then 1 else 0, "the counter's button comes with the switch")
+		if on then
+			plain.moveTo(b, -658, 3, -856)
+			data.Certified.ForkliftOperator = nil
+			plain.send(b, "TrainingAction", "Start", "ForkliftOperator")
+			eq((select(2, plain.last("TrainingUpdate")) :: any).why, "Opening soon", "and the card says so")
+			data.Certified.ForkliftOperator = 5
+		end
+	end
+	-- the job bar counts pallets
+	local JobBar = require("../src/shared/Util/JobBar")
+	eq(JobBar.work({ label = "Put the delivery away", kind = "Forklift", cleared = 2, needed = 4 } :: any).count, "2/4", "2/4, not a percentage")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

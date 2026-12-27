@@ -264,6 +264,31 @@ Groceries.ORDERS = {
 		slotName = "route",
 		pickupName = "the Community Center's lobby",
 	},
+	-- (Level 14) the same two rounds with a fourth stop: the same counters, the same six route slots
+	LinenRoundFour = {
+		at = { -261.1, 0.8, -603 }, -- Brightwater Linen's counter
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 6,
+		slotName = "route",
+	},
+	CollectionRouteFour = {
+		counter = { "MainStreet", "Clothing", "Counter", "PurchasePoint" }, -- Threads' counter
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 6,
+		slotName = "route",
+	},
+	-- the Auto Spa's used towels, waiting at its reception's counter (a pickup on the way): its check-in
+	-- point, in front of the counter's low end (AutoSpa.luau: x 646.4..650.3, z -530..-527, its floor 0.8)
+	SpaTowels = {
+		at = { 648.4, 0.8, -528.5 },
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 1,
+		slotName = "route",
+		pickupName = "Precision Auto Spa's reception",
+	},
 } :: { [string]: Order }
 
 -- What an order from a shop holds while it's out (the shop's own orders, not its whole property).

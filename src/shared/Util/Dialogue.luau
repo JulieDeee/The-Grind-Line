@@ -39,13 +39,15 @@ local function capitalize(text: string): string
 end
 
 -- The line a customer says, offering `jobId`. `pick(n)` returns a whole number from 1 to n.
--- `words` gives each job's {work} and {done} words.
+-- `words` gives each job's {work} and {done} words. `instead`: what they need this time, in place of
+-- the job's own lines (a detail over two lots).
 function Dialogue.lineFor(
 	customer: Customer,
 	jobId: string,
 	history: History,
 	words: { [string]: JobWords },
-	pick: (n: number) -> number
+	pick: (n: number) -> number,
+	instead: string?
 ): string
 	local tier = Dialogue.tierFor(history.jobsDone)
 	local last = history.lastJob and words[history.lastJob]
@@ -61,7 +63,7 @@ function Dialogue.lineFor(
 	local template = options[pick(#options)]
 
 	local needs = customer.needs[jobId]
-	local need = if needs and #needs > 0 then needs[pick(#needs)] else "Could you help me out?"
+	local need = instead or if needs and #needs > 0 then needs[pick(#needs)] else "Could you help me out?"
 	local job = words[jobId]
 	local filled = template
 		:gsub("{need}", function()

@@ -24,6 +24,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Forklifts = require(ReplicatedStorage.Shared.Config.Forklifts)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ForkliftDrive = require(ReplicatedStorage.Shared.Util.ForkliftDrive)
 local ForkliftWork = require(ReplicatedStorage.Shared.Util.ForkliftWork)
@@ -471,7 +472,7 @@ end
 
 function ForkliftService.isFree(building: string): boolean
 	local b = Forklifts.BUILDINGS[building]
-	return b ~= nil and inUse(building) < b.most
+	return Levels.FORKLIFTS and b ~= nil and inUse(building) < b.most
 end
 
 function ForkliftService.isUsing(player: Player): boolean
@@ -499,7 +500,7 @@ end
 -- the list has a mistake in it, and then nothing has changed.
 function ForkliftService.begin(player: Player, building: string, load: { { pallet: string, at: string } }): boolean
 	local b = Forklifts.BUILDINGS[building]
-	if not b or player.Parent ~= Players then
+	if not Levels.FORKLIFTS or not b or player.Parent ~= Players then
 		return false
 	end
 	local pallets = {}
@@ -785,12 +786,18 @@ local function check(s: Session, now: number)
 end
 
 function ForkliftService.Init()
+	if not Levels.FORKLIFTS then
+		return -- (off: nothing of it is in the world)
+	end
 	folder = Instance.new("Folder")
 	folder.Name = "Forklifts"
 	folder.Parent = Workspace
 end
 
 function ForkliftService.Start()
+	if not Levels.FORKLIFTS then
+		return
+	end
 	local limiter = RateLimiter.new(12, 6)
 	Net.event("ForkliftAction").OnServerEvent:Connect(function(player: Player, action: unknown, a: unknown)
 		local s = sessions[player]

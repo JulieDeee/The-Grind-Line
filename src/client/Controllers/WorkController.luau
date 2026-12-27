@@ -1345,6 +1345,7 @@ local function makeMark(w: Work, index: number, spot: Vector3): Model
 end
 
 local WORN = Color3.fromRGB(168, 168, 170) -- (Level 13) worn paint on a car park's ground
+local WEATHERED = Color3.fromRGB(158, 152, 142) -- (Level 14) a fence's boards gone silvery grey
 
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
@@ -1388,6 +1389,9 @@ local function makeSpot(w: Work, index: number): Instance?
 	elseif kind == "Paint" and w.def.steps[w.stepOf[index]].surface == "Painted" then
 		-- (Level 13) the paint on the ground worn through to grey: a patch over the map's own paint
 		return makeDust(w, index, Images.DriveGrime, 1.3, WORN)
+	elseif kind == "Paint" and w.def.steps[w.stepOf[index]].surface == "Boards" then
+		-- (Level 14) and weathered boards: patches standing on the fence's own, which stays as built
+		return makeDust(w, index, Images.DriveGrime, 1.35, WEATHERED)
 	elseif kind == "Paint" then
 		paintBoard(w, index, false, 0)
 		return nil
@@ -1570,8 +1574,15 @@ local function showCleared(w: Work, index: number)
 		if index % 4 == 0 and not w.loading then
 			burst(w, index, "Splash")
 		end
-	elseif kind == "Paint" and w.def.steps[w.stepOf[index]].surface == "Painted" then
-		-- (Level 13) Rolled fresh: the worn patch goes, and the paint under it is the map's own.
+	elseif
+		kind == "Paint"
+		and (
+			w.def.steps[w.stepOf[index]].surface == "Painted"
+			or w.def.steps[w.stepOf[index]].surface == "Boards"
+		)
+	then
+		-- (Level 13) Rolled fresh: the worn patch goes, and the paint under it is the map's own. (Level
+		-- 14) A fence's boards the same.
 		w.visuals[index] = nil
 		if visual then
 			fadePatch(visual, 0.35)
@@ -1853,6 +1864,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 					or step.surface == "Fence"
 					or step.surface == "Layout"
 					or step.surface == "Painted" -- (each coat at the paint's own height)
+					or step.surface == "Boards"
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]
@@ -2114,13 +2126,14 @@ function WorkController.Start()
 		end
 		-- (Milestone 7A) a delivery route's package is handed over on foot, never from the bike
 		local fromBike = step ~= nil and step.kind == "Drop" and player:GetAttribute("Riding") == true
-		if step and range and not fromBike then
+		-- (Level 14) nor does walking past a pallet put it away: the forklift does (JobService)
+		if step and range and not fromBike and step.kind ~= "Forklift" then
 			local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
 			local feetY = root.Position.Y - 3
 			-- Ground spots are at the feet; car spots go from the sills up to the roof.
 			local below, above = 4, 4
-			if step.surface == "Car" then
-				below, above = 1.5, 7
+			if step.surface == "Car" or step.surface == "Boards" then
+				below, above = 1.5, 7 -- ((Level 14) a fence's boards too, up to 5.6)
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
 			elseif step.surface == "Fixture" then
@@ -2153,7 +2166,7 @@ function WorkController.Start()
 					for i = range.first, range.last do
 						if canReach(i) then
 							local spot = w.spots[i]
-							local score = if step.surface == "Window"
+							local score = if step.surface == "Window" or step.surface == "Boards"
 								then spot.Y
 								else -((spot.X - at.X) ^ 2 + (spot.Z - at.Z) ^ 2)
 							if

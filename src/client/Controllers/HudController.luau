@@ -1162,6 +1162,7 @@ function HudController.Start()
 
 	-- Active job tracker and messages
 	local job: { [string]: any }? = nil
+	local course: { [string]: any }? = nil -- (Level 14) a course they're on now (showCourse)
 	local toastToken = 0
 	local function showToast(message: string)
 		toastToken += 1
@@ -1232,7 +1233,7 @@ function HudController.Start()
 		end
 	end
 	hud.jobTap.Activated:Connect(function()
-		if not job then
+		if not (job or course) then
 			return
 		elseif hud.isFolded() then
 			openCard(JobBar.LOOK)
@@ -1321,6 +1322,7 @@ function HudController.Start()
 			elseif stepDef and stepDef.kind == "Stop" then (if canMoveOn
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
+			elseif stepDef and stepDef.kind == "Forklift" then `{cleared} of {needed}` -- (Level 14) pallets
 			else `{math.floor(fraction * 100)}%`
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
 		deliveryLine = nil
@@ -1400,6 +1402,9 @@ function HudController.Start()
 		if job then
 			hud.confirm.Visible = true
 			popAnim(hud.confirm :: any, nil)
+		elseif course then
+			-- (Level 14) leaving a course costs nothing and keeps the stages passed: no question
+			Net.event("TrainingAction"):FireServer("Leave", course.id)
 		end
 	end
 	hud.quitButton.Activated:Connect(askQuit)
@@ -1487,6 +1492,55 @@ function HudController.Start()
 		end
 	end)
 
+	-- (Level 14; Department 12) A course under way has the job card and its bar: the stage, what to do now, and
+	-- Leave in Quit's place. The two never meet, as calls wait during a course and it can't start on a job.
+	local function showCourse(fresh: boolean)
+		local now = course
+		if not now or job then
+			return
+		end
+		local done, of = tonumber(now.done) or 0, tonumber(now.of) or 0
+		hud.trackerName.Text = titleLine(now.name, now.center)
+		hud.trackerPay.Text = ""
+		hud.quitButton.Text = "Leave"
+		hud.moveOnButton.Visible = false
+		hud.minTick.Visible = false
+		hud.shows.progress = true
+		if fresh then
+			hud.progressFill.Size = UDim2.fromScale(0, 1)
+			hud.barDone.Size = UDim2.fromScale(0, 1)
+			barLine = nil
+		end
+		TweenService:Create(hud.progressFill, TweenInfo.new(0.15), {
+			Size = UDim2.fromScale(if of > 0 then math.clamp(done / of, 0, 1) else 0, 1),
+		}):Play()
+		setStatus(JobCard.course(now))
+		sayOnBar(JobBar.work({ label = tostring(now.say), kind = "Forklift", cleared = done, needed = of }))
+		hud.tracker.Visible = true
+		if fresh then
+			openCard(JobBar.NEW)
+			popAnim(hud.tracker :: any, C.EmeraldDark)
+		end
+	end
+	Net.event("TrainingUpdate").OnClientEvent:Connect(function(_why: unknown, view: unknown, message: unknown)
+		if type(view) ~= "table" then
+			return
+		end
+		local before, now = course, view :: { [string]: any }
+		if now.running then
+			course = now
+			showCourse(not before or before.id ~= now.id or before.stage ~= now.stage)
+		elseif before and before.id == now.id then
+			course = nil
+			if not job then
+				hud.tracker.Visible = false
+			end
+		end
+		if type(message) == "string" then
+			showToast(message)
+		end
+	end)
+
 	Net.event("JobUpdate").OnClientEvent:Connect(function(info: unknown, message: unknown)
 		local previous = job
 		job = if type(info) == "table" and typeof((info :: any).target) == "Vector3" then info :: any else nil
@@ -1498,6 +1552,7 @@ function HudController.Start()
 		end
 		if current then
 			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
+			hud.quitButton.Text = "Quit"
 			hud.trackerPay.Text = if def
 				then Format.cash((DogWalks.terms(def, tonumber(current.dogs))))
 				else ""
@@ -1535,6 +1590,7 @@ function HudController.Start()
 			deliveryLine = nil
 			hud.tracker.Visible = false
 			hud.confirm.Visible = false
+			showCourse(false)
 		end
 		if type(message) == "string" then
 			showToast(message)

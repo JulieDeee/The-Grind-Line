@@ -34,6 +34,7 @@
 --     the strip, loads it. While the rear lane is closed it stays reachable from Commerce Way.
 --   edges: a side whose markers don't stand 3 in: its own distance, or `wall`, the side against a
 --     building (no tape there). Util/WorkZone.
+--   title: the signs' first line, where it isn't WorkZoneService's "WORKERS PRESENT" (Level 14: "WET PAINT").
 -- Never closed together (one lock each: the jobs' shared ground): D1 with D2, the two truck-parking
 -- halves, any two of Junction's three.
 -- (Level 13) An area is also closed by a step worked there (Config/Jobs Step `from`, with the older
@@ -56,6 +57,7 @@ export type Area = {
 	moreSigns: { SignAt }?,
 	refuses: { string }?,
 	edges: Edges?,
+	title: string?,
 }
 
 local function box(x0: number, x1: number, z0: number, z1: number): Box
@@ -130,6 +132,83 @@ WorkBarriers.BY_JOB = {
 	-- of each car park's aisle stay open beside it.
 	SawyerParkingPainting = { boxes = { box(-557, -524.6, -819.5, -798.9) }, sign = "N" },
 	AcademyParkingPainting = { boxes = { box(-644.4, -622.5, -878.5, -848.5) }, sign = "E" },
+	-- (Level 14; T&L, 2026-12-26, tl-level14-area-boxes-2026-12-26.md) Checked against the builders, not in
+	-- Studio yet. An open bay or door behind an area is `behind`, so nobody's vehicle is shut in there.
+	CommercialMotorsApronWash = {
+		boxes = { box(648, 697, -700, -683) },
+		behind = { box(648, 697, -746, -700) }, -- the three open bays
+		sign = "S",
+		edges = { wall = "N" },
+	},
+	CollisionApronWash = {
+		boxes = { box(301.5, 336, -712, -698) },
+		behind = { box(301.5, 336, -698, -650) }, -- the bays
+		sign = "N",
+		edges = { wall = "S" },
+	},
+	AutoServiceApronWash = {
+		boxes = { box(216, 273, -704, -692) },
+		behind = { box(216, 273, -692, -668) }, -- the bays
+		sign = "N",
+		edges = { wall = "S" },
+	},
+	-- The lot's only driveway is this aisle: the customer spaces, the turning area, the prep garage and the
+	-- ground between the cars on show are all behind it.
+	EconomyAisleWash = {
+		boxes = { box(309, 333, -529, -456) },
+		behind = {
+			box(287, 309, -529, -459),
+			box(333, 357, -529, -459),
+			box(287, 357, -573, -529),
+			box(287, 319, -597, -573),
+		},
+		sign = "S",
+		moreSigns = { { side = "N" } },
+	},
+	-- The display plaza, a kerb up; bikes can ride on by its two ramps. Its tape is 1.5 in on the east, to
+	-- clear the turntable.
+	PremierPlazaWash = {
+		boxes = { { x0 = 232, x1 = 266, z0 = -553, z1 = -524, y = 0.8 } },
+		sign = "W",
+		moreSigns = { { side = "E", along = -527 } },
+		edges = { E = 1.5, wall = "N" },
+	},
+	StarTransferYardWash = {
+		boxes = { box(-348, -300, -544, -530) },
+		behind = { box(-348, -300, -530, -500) }, -- inside the open transfer door
+		sign = "W",
+		edges = { wall = "S" },
+	},
+	BrightwaterVanLaneWash = {
+		boxes = { box(-348, -300, -576, -560) },
+		behind = { box(-337, -300, -606, -576) }, -- inside the open van door
+		sign = "W",
+		edges = { W = 1.5, wall = "N" }, -- (1.5: clear of the downpipe)
+	},
+	LakesideVanApronWash = {
+		boxes = { box(-388, -348, -728, -709) },
+		behind = { box(-348, -318, -727, -700) }, -- inside the open van door
+		sign = "W",
+		edges = { N = 1.5, wall = "E" }, -- (1.5: clear of the door's post)
+	},
+	-- The bike lanes: the lane and its line, and no more of the road; the kerb is the wall. The cones stand on
+	-- the white line, and a strip across each end closes the lane to the kerb. (World's look at the map,
+	-- 2026-12-26: Commerce Way's kerb turns away at x -430, into the Service Road's corner, so it ends there.
+	-- Two street lamps' feet reach half a stud over Gateway Drive's kerb, x -132 and -52, clear of the marks.)
+	CommerceBikeLanePainting = {
+		boxes = { box(-568, -430, -758.4, -754) },
+		sign = "W",
+		moreSigns = { { side = "E" } },
+		edges = { N = 0.2, wall = "S" },
+		title = "WET PAINT",
+	},
+	GatewayBikeLanePainting = {
+		boxes = { box(-190, -40, -451, -446.6) },
+		sign = "W",
+		moreSigns = { { side = "E" } },
+		edges = { S = 0.2, wall = "N" },
+		title = "WET PAINT",
+	},
 } :: { [string]: Area }
 WorkBarriers.BY_JOB.SpaPayLaneCleanup = WorkBarriers.BY_JOB.SpaPayLaneWash -- (Level 13) the same lanes
 

@@ -94,6 +94,7 @@ local TOOLS: { [string]: Motion } = {
 	-- of a small body reach.
 	Roller = { wave = "Push", size = 0.3, rate = 0.9 },
 	WhiteRoller = { wave = "Push", size = 0.3, rate = 0.9 },
+	GreenRoller = { wave = "Push", size = 0.3, rate = 0.9 },
 	-- Pressure washing: the gun held low in both hands, the jet swept side to side.
 	PressureWasher = { wave = "Sweep", size = 0.4, rate = 0.7 },
 	-- The Commercial washer's round floor head, swung gently side to side (CleanerMotion moves it).

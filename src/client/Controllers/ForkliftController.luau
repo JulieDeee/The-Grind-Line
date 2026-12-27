@@ -19,6 +19,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Forklifts = require(ReplicatedStorage.Shared.Config.Forklifts)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ForkliftDrive = require(ReplicatedStorage.Shared.Util.ForkliftDrive)
@@ -1320,6 +1321,9 @@ local HEARS: { [string]: (data: any) -> () } = {
 }
 
 function ForkliftController.Start()
+	if not Levels.FORKLIFTS then
+		return -- (off: no controls, no per-frame work)
+	end
 	setupInput()
 	setupGui()
 	Net.event("ForkliftUpdate").OnClientEvent:Connect(function(kind: string, data: any)
