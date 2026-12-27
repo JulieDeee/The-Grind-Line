@@ -27722,6 +27722,20 @@ test("Level 14 on T&L's own forklift: each of the three jobs is paid, and leavin
 	eq(JobService.isFree(JobService.siteFor("Ortiz", "ProducePutAway", b), b), true, "and free for the next")
 end)
 
+test("Maplewood: 7 Birch Court's big maple stays out of a rebuild, the lot's other trees as they are", function()
+	-- (Julie, 2026-12-26: "remove the big maple from 7 birch") marked by lot and spot, skipped after its draws
+	local source = fs.readFile("src/kit/Maplewood.luau")
+	eq(source:find('["BirchCt7/1"] = "StoreMaple"', 1, true) ~= nil, true, "marked by lot and spot")
+	eq(source:find('["BirchCt7/StoreMaple"]', 1, true), nil, "its size rule gone with it")
+	local plant = source:match("local function plant%(.-\nend\n")
+	assert(plant, "plant() found")
+	local draw = plant:find("local scale = rng:NextNumber", 1, true)
+	local skip = plant:find("if YARD_GONE[lotId .. \"/\" .. order[i]] == kind then", 1, true)
+	local place = plant:find("Scene.place(", 1, true)
+	eq(draw ~= nil and skip ~= nil and place ~= nil and draw < skip and skip < place, true, "skipped after the last draw, before it's placed")
+	eq(select(2, plant:gsub("rng:", "")), 7, "the same seven draws as before")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

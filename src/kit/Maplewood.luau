@@ -63,7 +63,6 @@ local SCALE = {
 -- kind: false keeps the tree's size, a number is the share of its height it shrinks to. A smaller
 -- crown would bring these trees' leaves lower over the sidewalk.
 local YARD_TREE: { [string]: boolean | number } = {
-	["BirchCt7/StoreMaple"] = false,
 	["OakLn16/StoreOak"] = false,
 }
 -- (Julie, 2026-12-26) four yard dogwoods by the sidewalks, by lot and tree spot (its number in
@@ -78,6 +77,11 @@ local YARD_SPOT: { [string]: YardSpot } = {
 	["BirchCt5/8"] = { kind = "StoreDogwood", at = { 54.0, 72.0 }, scale = 0.64539 },
 	["OakLn16/2"] = { kind = "StoreDogwood", at = { 0.8973, 30.0638 }, scale = 0.64539, crown = { 0.75, 8, 0.8 } },
 	["BirchCt7/2"] = { kind = "StoreDogwood", at = { -1.4371, 28.1133 }, scale = 0.71429, crown = { 0.75, 8, 0.8 } },
+}
+-- (Julie, 2026-12-26: "remove the big maple from 7 birch") yard trees taken out, by lot and tree spot,
+-- and the kind drawn there. Their draws are still made, so the lot's other trees don't change.
+local YARD_GONE: { [string]: string } = {
+	["BirchCt7/1"] = "StoreMaple", -- the front strip's big maple, at (23.25, 156.35)
 }
 
 local function seedOf(text: string): number
@@ -153,6 +157,9 @@ local function plant(parent: Instance, lotId: string, at: (number, number) -> CF
 		local lx, lz = spot[1] + rng:NextNumber(-1, 1), spot[2] + rng:NextNumber(-1.5, 1.5)
 		local turn = rng:NextNumber(0, math.pi * 2)
 		local scale = rng:NextNumber(range[1], range[2])
+		if YARD_GONE[lotId .. "/" .. order[i]] == kind then
+			continue -- taken out, after its draws
+		end
 		local mark = YARD_SPOT[lotId .. "/" .. order[i]]
 		if mark and mark.kind ~= kind then
 			mark = nil
