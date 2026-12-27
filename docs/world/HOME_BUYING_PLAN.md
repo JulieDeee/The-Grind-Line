@@ -101,8 +101,8 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
 |---|---|
 | Plain walls and floors, kitchen, bathroom, washer and dryer, lights and blinds. The player's own furniture moves in | Paint $50 a room, a floor $100 a room, a sofa $200, a bed $250, and every other piece |
 
-**So a player with no furniture walks into a finished but bare home.** The pages say that before they buy, so they can save for it (proposed; the wording is
-being agreed with Department 12):
+**So a player with no furniture walks into a finished but bare home.** The pages say that before they buy, so they can save for it (the wording is
+agreed with Department 12):
 
 | Where | What it says |
 |---|---|
@@ -305,7 +305,8 @@ step, so closing the game can never keep one and lose the other.
 1. Julie's answers to section 9. **Done, 2026-12-27.**
 2. The first flat's inside (block A's plan), finished completely and shown to Julie before the next. Meanwhile, Mr. Lockwood's desk.
    **On disk, not in Studio yet:** its rooms and places (`tools/westbridge-build/HomePlans.luau`) and its inside, laid out on them ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)).
-   **Waits for:** Julie's yes to the 13 models in that page's section 4, and a Studio turn after the next coordinated save.
+   Julie approved the 13 models in that page's section 4 ("Yes, make them", 2026-12-27). **Now in the Studio queue:** the list of rooms, then the models and the inside.
+   **An address goes on sale only after Julie has approved its finished inside,** and homes don't open before she has approved this first one.
 3. Buying, moving in, the design visit and the phone pages, on Grind Line Test only. What's saved, the steps and the pages are agreed with Gameplay and
    Department 12 in [HOME_BUYING_SAVE_AND_STEPS.md](HOME_BUYING_SAVE_AND_STEPS.md). Julie approved the pages on 2026-12-27 ("i love the home buying pages!!!"), so both
    may start, in the repo only and behind a switch.
@@ -313,7 +314,7 @@ step, so closing the game can never keep one and lose the other.
 5. Home visits, then block B's flats.
 6. Townhomes, then houses, each shown to Julie first.
 
-**It can't open before Level 16 exists.** No Studio work before the next coordinated save. Nothing is uploaded without Julie's yes for that item. She sees the 3D looks of
+**It can't open before Level 16 exists.** Nothing is uploaded without Julie's yes for that item. She sees the 3D looks of
 Mr. Lockwood and Ms. Costa first.
 
 ## 9. What Julie approved (2026-12-27)

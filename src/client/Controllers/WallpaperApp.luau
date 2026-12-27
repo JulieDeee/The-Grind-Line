@@ -21,7 +21,7 @@
 -- given, and keeps its own list, filters, lazy loading, purchases and server calls. Until
 -- 2026-12-21 the phone hosted it as the "Wallpapers" app; now Shopping › Phone Studio hosts the
 -- same screen on its Wallpapers tab (Julie: "get rid of the app and move it all over to
--- shopping"). The host calls WallpaperApp.render(body, order), back() and reset(), and the phone
+-- shopping"). The host calls WallpaperApp.render(body, order, bar), back() and reset(), and the phone
 -- passes ctx.isShowing() (true while the Wallpapers tab is on view) so updates redraw it there.
 -- The "Wallpapers" id stays (Config/Apps' HOSTED): a link to it opens Phone Studio's Wallpapers.
 
@@ -31,6 +31,7 @@ local Wallpapers = require(ReplicatedStorage.Shared.Config.Wallpapers)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local ActionBar = require(script.Parent.Parent.Phone.ActionBar)
 local Tokens = require(script.Parent.Parent.Phone.Tokens)
 
 local F = Theme.Fonts
@@ -82,18 +83,7 @@ end
 
 -- The phone is drawn at a design size and zoomed to the screen (a UIScale): sizes are set in design
 -- points, so a measured screen size is divided by the zoom.
-local function zoom(inst: Instance): number
-	local z = 1
-	local node: Instance? = inst
-	while node do
-		local s = node:FindFirstChildOfClass("UIScale")
-		if s then
-			z *= s.Scale
-		end
-		node = node.Parent
-	end
-	return if z > 0 then z else 1
-end
+local zoom = ActionBar.zoom
 
 local function owns(w: Wallpapers.Wallpaper): boolean
 	return w.kind == "Free" or owned[w.id] == true
@@ -432,12 +422,13 @@ local function bigButton(
 	label: string,
 	bg: Color3,
 	fg: Color3,
-	onTap: (() -> ())?
+	onTap: (() -> ())?,
+	fills: boolean? -- (in the bar at the foot, which has the button's size)
 )
 	local b = make("TextButton", {
 		Name = "Action",
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, TOUCH),
+		Size = if fills then UDim2.fromScale(1, 1) else UDim2.new(1, 0, 0, TOUCH),
 		BackgroundColor3 = bg,
 		Text = label,
 		TextColor3 = fg,
@@ -451,7 +442,11 @@ local function bigButton(
 	end
 end
 
-local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number)
+-- `bar` (a short phone; Phone/ActionBar): where the button goes, at the foot of the screen, and how
+-- high the page is.
+type Bar = { place: Instance, height: number }
+
+local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number, bar: Bar?)
 	-- the picture, large, in a phone-shaped frame ("‹ Wallpapers" in the header goes back)
 	local frame = make("Frame", {
 		Name = "Preview",
@@ -487,9 +482,11 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number)
 	}, {
 		corner(16),
 	})
-	-- 62% of the screen's width, 9:16
+	-- 62% of the screen's width, 9:16; on a short phone no taller than what shows above the button
+	local most = if bar then math.floor((ActionBar.room(bar.height) - 8) * ASPECT) else math.huge
 	local function fit()
 		local width = math.max(100, math.floor(frame.AbsoluteSize.X / zoom(frame) * 0.62))
+		width = math.min(width, math.max(70, most))
 		picture.Size = UDim2.fromOffset(width, math.floor(width / ASPECT))
 	end
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
@@ -517,31 +514,34 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper, base: number)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = info,
 	})
+	local function button(label: string, bg: Color3, fg: Color3, onTap: (() -> ())?)
+		bigButton(if bar then bar.place else body, base + 3, label, bg, fg, onTap, bar ~= nil)
+	end
 	if w.id == current then
-		bigButton(body, base + 3, "In use", RAISED, INK_MUTED, nil)
+		button("In use", RAISED, INK_MUTED, nil)
 	elseif owns(w) then
-		bigButton(body, base + 3, "Use this wallpaper", BLUE, WHITE, function()
+		button("Use this wallpaper", BLUE, WHITE, function()
 			act("Use", w)
 		end)
 	elseif w.kind == "Robux" then
-		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, INK, rgb(T.Charcoal), function()
+		button(`Buy for {Wallpapers.priceText(w)}`, INK, rgb(T.Charcoal), function()
 			act("Buy", w)
 		end)
 	else
-		bigButton(body, base + 3, `Buy for {Wallpapers.priceText(w)}`, BLUE, WHITE, function()
+		button(`Buy for {Wallpapers.priceText(w)}`, BLUE, WHITE, function()
 			act("Buy", w)
 		end)
 	end
 end
 
 -- The screen, drawn into the host's body from `order` on (1 when not given).
-local function render(body: Instance, order: number?)
+local function render(body: Instance, order: number?, bar: Bar?)
 	stopLazy()
 	lastBody = body
 	local base = order or 1
 	local w = selected and Wallpapers.get(selected)
 	if w then
-		detail(body, w, base)
+		detail(body, w, base, bar)
 	else
 		list(body, base)
 	end

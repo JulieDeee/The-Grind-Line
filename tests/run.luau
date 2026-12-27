@@ -17359,7 +17359,7 @@ test("wallpapers: the same screen, hosted by Shopping › Phone Studio", functio
 	local _, uses = src:gsub("showing%(%)", "")
 	eq(uses, 4, "showing() defined once and used by show, updates and the first load")
 	-- drawn from the host's order on, with its own Back (the list keeps its place)
-	eq(src:find("local function render(body: Instance, order: number?)", 1, true) ~= nil, true, "from an order")
+	eq(src:find("local function render(body: Instance, order: number?, bar: Bar?)", 1, true) ~= nil, true, "from an order")
 	for _, n in { "LayoutOrder = 1,", "filters(body, 2)", "ctx.card(body, 3,", "bigButton(body, 4," } do
 		eq(src:find(n, 1, true), nil, `nothing at a fixed order: {n}`)
 	end
@@ -17380,7 +17380,7 @@ test("wallpapers: the same screen, hosted by Shopping › Phone Studio", functio
 		'{ id = "Wallpapers", name = "Wallpapers" },\n\t{ id = "IconPacks", name = "Icon packs" },',
 		"WallpaperApp.render(body, order + 1)",
 		"IconPackApp.render(body, order + 1)",
-		"WallpaperApp.render(body, 2)",
+		"WallpaperApp.render(body, 2, bar)",
 		'if studioTab == "Wallpapers"\n\t\t\t\tthen WallpaperApp.back(true)\n\t\t\t\telse IconPackApp.back(true)',
 		'studioTab = "Wallpapers" -- Phone Studio opens on its first tab',
 		"function ShopApps.showStudio(tab: string)",
@@ -25439,6 +25439,7 @@ do
 		Lifestyle = Lifestyle,
 		Format = Format,
 		Tokens = ShopTokens,
+		ActionBar = require("../src/client/Phone/ActionBar"),
 		Shelf = Shelf,
 		ShopView = ShopView,
 		WornView = { attach = function() end },
@@ -25657,7 +25658,14 @@ do
 		local view = roblox.Instance.new("Frame")
 		view.Size = roblox.UDim2.fromOffset(p.width + 28, 560)
 		local body = roblox.Instance.new("ScrollingFrame")
+		body.Position = roblox.UDim2.fromOffset(0, 86) -- (PhoneController's, with the header on top)
+		body.Size = roblox.UDim2.new(1, 0, 1, -112)
 		body.Parent = view
+		-- how high the page is, in design px (0: the engine hasn't measured it)
+		function p.high(height: number)
+			body.AbsoluteSize = roblox.Vector2.new(p.width + 28, height)
+		end
+		p.high(o.height or 0)
 		p.view, p.body, p.app = view, body, app
 		function p.render()
 			for _, child in body:GetChildren() do
@@ -25705,7 +25713,7 @@ do
 			player = player,
 			appView = view,
 			appId = function()
-				return p.appId or "Shopping"
+				return if p.home then nil else p.appId or "Shopping"
 			end,
 			scrollTop = function() end,
 			closePhone = function() end,
@@ -26491,6 +26499,320 @@ do
 			assert(words:find(w, 1, true), `then {w}`)
 		end
 	end)
+
+	-- (QA, 2026-12-27) On an iPhone 17 Pro held sideways the Paint Sprayer's Buy button started 2 px
+	-- above the end of the page: a tap on the strip hit the home bar, and the phone went home.
+	do
+		local Layout = require("../src/shared/Util/PhoneLayout")
+		local ActionBar = require("../src/client/Phone/ActionBar")
+		local BEZEL, GAP, TOP = 12, 10, 4 -- PhoneController's: the phone's edge, its list's gap and top
+		-- the page an app gets on a screen (PhoneController's fit and appWidth)
+		local function pageOf(L): (number, number)
+			local edge = if L.full then 0 else BEZEL * 2
+			local rail = L.kind == "Expanded"
+			return L.w - edge - (if rail then Layout.RAIL else 0) - 28, L.h - edge - (if rail then 6 else 112)
+		end
+		-- phones by their safe area sideways (small to large), then a tablet and a computer
+		local PAGES = {}
+		for _, size in { { 568, 299 }, { 640, 240 }, { 667, 354 }, { 705, 280 }, { 750, 360 }, { 756, 381 }, { 838, 419 } } do
+			local x, y = size[1], size[2]
+			for name, L in {
+				[`{x}x{y} sideways`] = Layout.choose(true, x, y, false),
+				[`{x}x{y} bigger`] = Layout.choose(true, x, y, true),
+				[`{y}x{x} upright`] = Layout.choose(true, y, x, false),
+			} do
+				table.insert(PAGES, { name = name, layout = L })
+			end
+		end
+		table.insert(PAGES, { name = "tablet", layout = Layout.choose(true, 1180, 762, false) })
+		table.insert(PAGES, { name = "computer", layout = Layout.choose(false, 1920, 1080, false) })
+
+		do -- (every phone's sideways page is one size: measured once)
+			local seen, some = {}, {}
+			for _, page in PAGES do
+				local width, height = pageOf(page.layout)
+				local key = `{math.floor(width)}x{math.floor(height)}`
+				if not seen[key] then
+					seen[key] = true
+					table.insert(some, page)
+				end
+			end
+			PAGES = some
+		end
+
+		-- About how high something is drawn (its words on as many lines as they need), and how far
+		-- down `target` ends in it.
+		local function drawn(inst, width: number, target): (number, number?)
+			local pad = inst:FindFirstChildOfClass("UIPadding")
+			local list = inst:FindFirstChildOfClass("UIListLayout")
+			local grid = inst:FindFirstChildOfClass("UIGridLayout")
+			local top = if pad then pad.PaddingTop.Offset else 0
+			local bottom = if pad then pad.PaddingBottom.Offset else 0
+			local inner = width - (if pad then pad.PaddingLeft.Offset + pad.PaddingRight.Offset else 0)
+			local kids = {}
+			for i, c in inst:GetChildren() do
+				if c:IsA("GuiObject") then
+					table.insert(kids, { gui = c, order = c.LayoutOrder * 1000 + i })
+				end
+			end
+			table.sort(kids, function(a, b)
+				return a.order < b.order
+			end)
+			local y, at, high = top, nil, 0
+			local down = list ~= nil and list.FillDirection == E.FillDirection.Vertical
+			for i, kid in kids do
+				local c = kid.gui
+				if grid then
+					local across = math.max(1, math.floor(1 / grid.CellSize.X.Scale + 0.5))
+					y = top + math.ceil(i / across) * (grid.CellSize.Y.Offset + grid.CellPadding.Y.Offset)
+					high = y - grid.CellPadding.Y.Offset
+					continue
+				end
+				local room = c.Size.X.Scale * inner + c.Size.X.Offset
+				local tall, found = drawn(c, room, target)
+				if down and i > 1 then
+					y += list.Padding.Offset
+				end
+				local from = if list then y else top + c.Position.Y.Offset
+				if c == target then
+					at = from + tall
+				elseif found then
+					at = from + found
+				end
+				high = math.max(high, from + tall)
+				if down then
+					y += tall
+				end
+			end
+			local own = inst.Size.Y.Offset
+			if inst.AutomaticSize == E.AutomaticSize.Y or inst.AutomaticSize == E.AutomaticSize.XY then
+				if inst:IsA("TextLabel") then
+					local room = math.max(1, math.floor(width / (inst.TextSize * 0.5)))
+					local lines, used = 1, 0
+					for word in inst.Text:gmatch("%S+") do
+						if used > 0 and used + 1 + #word > room then
+							lines, used = lines + 1, #word
+						else
+							used += #word + (if used > 0 then 1 else 0)
+						end
+					end
+					own = math.max(own, lines * inst.TextSize * 1.2)
+				end
+				own = math.max(own, high + bottom)
+			end
+			return own, at
+		end
+
+		-- the page's main button, and whether all of it is in view before the page is scrolled
+		local function mainButton(p, says: string?)
+			local bar = p.view:FindFirstChild("ActionBar")
+			for _, root in { bar or p.body, p.body } do
+				for _, d in root:GetDescendants() do
+					if d:IsA("TextButton") and (if says then d.Text == says else d.Text:find("^Buy for") ~= nil) then
+						return d, bar ~= nil and d:IsDescendantOf(bar)
+					end
+				end
+			end
+			error(`no {says or "Buy"} button`)
+		end
+		local function endsAt(p, button, width: number): number
+			local y = TOP
+			local kids = p.body:GetChildren()
+			table.sort(kids, function(a, b)
+				return a.LayoutOrder < b.LayoutOrder
+			end)
+			for _, c in kids do
+				local tall, found = drawn(c, width, button)
+				if c == button then
+					return y + tall
+				elseif found then
+					return y + found
+				end
+				y += tall + GAP
+			end
+			error("not on the page")
+		end
+
+		test("shopping: Buy is all in view on every phone, for every product, without scrolling", function()
+			local under, checked = 0, 0
+			for _, page in PAGES do
+				local width, height = pageOf(page.layout)
+				local p = shopPhone(60, { cash = 10 ^ 7, width = width, height = height })
+				local short = page.layout.kind ~= "Tablet" and page.layout.kind ~= "Desktop" and height < ActionBar.TALL
+				for _, category in Items.SHOP_CATEGORIES do
+					for _, item in Items.shopList(category.id) do
+						p.app.show(nil, item.id)
+						if not p.words(p.view):find("Buy for", 1, true) then
+							continue -- (needs something first, or its product page says why not)
+						end
+						checked += 1
+						local button, inBar = mainButton(p)
+						eq(inBar, short, `{page.name}, {item.id}: at the foot on a short phone only`)
+						if inBar then
+							eq(button.Size.Y.Scale, 1, "as high as its place")
+						else
+							local bottom = endsAt(p, button, width)
+							ok(bottom <= height - 4, `{page.name}, {item.id}: ends at {bottom} of {height}`)
+						end
+						-- what was wrong: the same page with the button in its card
+						if page.layout.kind == "Landscape" then
+							p.high(0)
+							p.render()
+							under += if endsAt(p, (mainButton(p)), width) > height then 1 else 0
+							p.high(height)
+						end
+					end
+				end
+			end
+			ok(checked > 500, `{checked} pages looked at`)
+			ok(under > 50, `(it was cut off on {under} products' sideways pages)`)
+		end)
+
+		test("shopping: the button's bar stands clear of the home bar and the buttons at the side", function()
+			local p = shopPhone(20, { height = 334, cash = 5000 })
+			p.app.show(nil, "PaintSprayer")
+			local bar = p.find("ActionBar", p.view)
+			eq(bar.Parent, p.view, "beside the page, so it doesn't scroll")
+			eq(bar.AnchorPoint.Y, 1)
+			eq(bar.Size.Y.Offset, ActionBar.HEIGHT + 26, "over the home bar's place too")
+			local place = p.find("Place", bar)
+			local clear = bar.Size.Y.Offset - place.Position.Y.Offset - place.Size.Y.Offset
+			ok(clear >= 28 + 4, `the home bar's tap area is the last 28 px: the button ends {clear} from the edge`)
+			eq(bar.Active, true, "a tap beside the button presses nothing behind it")
+			ok(bar.ZIndex > p.body.ZIndex and bar.ZIndex < 5, "over the page, under the home bar")
+			-- the page scrolls until its last card is clear of the bar
+			local room = p.find("BarRoom")
+			eq(GAP + room.Size.Y.Offset + 10, ActionBar.HEIGHT + GAP, "the room at the end")
+			for _, c in p.body:GetChildren() do
+				ok(c == room or c.LayoutOrder < room.LayoutOrder, "and it's last")
+			end
+			-- the picture stays as it was, and is smaller only where the name wouldn't show
+			eq(p.find("Picture").Size.Y.Offset, 180)
+			-- the bigger sideways phone: beside its strip of buttons, and no home bar
+			p.body.Position = roblox.UDim2.fromOffset(Layout.RAIL, 6)
+			p.body.Size = roblox.UDim2.new(1, -Layout.RAIL, 1, -6)
+			p.high(259)
+			p.render()
+			bar = p.find("ActionBar", p.view)
+			eq(bar.Position.X.Offset, Layout.RAIL)
+			eq(bar.Size.X.Offset, -Layout.RAIL)
+			eq(bar.Size.Y.Offset, ActionBar.HEIGHT)
+			local tall = p.find("Picture").Size.Y.Offset
+			ok(tall >= 90 and TOP + tall + GAP + 50 <= ActionBar.room(259), `the name shows under a picture of {tall}`)
+		end)
+
+		test("shopping: what the button at the foot says and does, and when it goes", function()
+			local p = shopPhone(20, { height = 334, cash = 1500 })
+			local function bars(): number
+				local n = 0
+				for _, c in p.view:GetChildren() do
+					n += if c.Name == "ActionBar" then 1 else 0
+				end
+				return n
+			end
+			local function foot(): string
+				return p.words(p.find("ActionBar", p.view))
+			end
+			eq(bars(), 0, "not on the blocks")
+			p.app.show("Equipment")
+			eq(bars(), 0, "nor in a category")
+			p.app.show(nil, "PaintSprayer")
+			eq(foot(), "Buy for $1,000")
+			eq(p.words():find("Buy for", 1, true), nil, "once, not in the card too")
+			p.render()
+			eq(bars(), 1, "drawn again: still one")
+			-- it opens the same sheet, over it
+			p.tap((mainButton(p)))
+			local sheet = p.find("PurchaseSheet", p.view)
+			ok(sheet.ZIndex > p.find("ActionBar", p.view).ZIndex, "the sheet is over the bar")
+			eq(#p.sent, 0, "nothing is bought by Buy alone")
+			p.goBack()
+			-- not enough cash: the price is said with it, since the card may be further down
+			p.cash = 700
+			p.render()
+			eq(foot(), "$1,000  ·  need $300 more")
+			eq(mainButton(p, "$1,000  ·  need $300 more").Active, false)
+			-- owned
+			p.own("PaintSprayer")
+			p.render()
+			eq(foot(), "Manage in Inventory")
+			-- Back to the category
+			p.goBack()
+			eq(bars(), 0, "gone with its page")
+			-- another app takes it down
+			p.app.show(nil, "PaintSprayer")
+			eq(bars(), 1)
+			p.app.reset()
+			eq(bars(), 0, "gone when an app opens")
+			-- going home, it slides away with the page; the next app that opens takes it down
+			p.app.show(nil, "PaintSprayer")
+			p.home = true
+			p.app.reset()
+			eq(bars(), 1)
+			p.home = false
+			p.app.reset()
+			eq(bars(), 0)
+			-- the page grows (the phone is turned upright, or the window changes): its button moves back
+			p.app.show(nil, "ThreadsHoodie")
+			eq(bars(), 1)
+			p.high(500)
+			p.app.refit()
+			eq(bars(), 0)
+			ok(p.words():find("Buy for", 1, true) ~= nil, "in its card, as before")
+			p.high(499)
+			local was = p.body:GetChildren()[1]
+			p.app.refit()
+			eq(p.body:GetChildren()[1], was, "a rounded pixel draws nothing again")
+			p.high(334)
+			p.app.refit()
+			eq(bars(), 1)
+			-- clothes: wear and take off from the foot, trying on stays in the card
+			ok(p.words():find("Try on for a minute", 1, true) ~= nil)
+			p.own("ThreadsHoodie")
+			p.render()
+			eq(foot(), "Wear")
+			ok(p.words():find("Open Wardrobe", 1, true) ~= nil)
+		end)
+
+		test("phone studio: a wallpaper's and a pack's button are in view on a short phone too", function()
+			local robux, cash = Wallpapers.ofKind("Robux")[1], Wallpapers.ofKind("Cash")[1]
+			for _, page in PAGES do
+				local width, height = pageOf(page.layout)
+				local short = height < ActionBar.TALL
+				local p = shopPhone(10, { real = true, width = width, height = height, wallpaper = "BlueHour" })
+				for id, says in {
+					BlueHour = "In use",
+					[cash.id] = `Buy for {Wallpapers.priceText(cash)}`,
+					[robux.id] = `Buy for {Wallpapers.priceText(robux)}`,
+				} do
+					p.app.showStudio("Wallpapers")
+					p.tap(p.find(id))
+					local button, inBar = mainButton(p, says)
+					eq(inBar, short, `{page.name}, {id}`)
+					local picture = p.find("Picture").Size
+					ok(math.abs(picture.X.Offset / picture.Y.Offset - 9 / 16) < 0.02, "its shape")
+					if inBar then
+						ok(TOP + picture.Y.Offset <= math.max(ActionBar.room(height), 130), `{page.name}: the whole picture shows above it`)
+					else
+						ok(endsAt(p, button, width) <= height - 4, `{page.name}, {id}: in view`)
+					end
+				end
+				p.app.showStudio("IconPacks")
+				eq(p.view:FindFirstChild("ActionBar"), nil, "gone with the picture")
+				for _, pack in { IconPacks.ofKind("Free")[1], IconPacks.ofKind("Cash")[1], IconPacks.ofKind("Robux")[1] } do
+					p.app.showStudio("IconPacks")
+					p.tap(p.find(pack.id))
+					local bar = p.view:FindFirstChild("ActionBar")
+					eq(bar ~= nil, short, `{page.name}, {pack.id}`)
+					local button = (bar or p.body):FindFirstChild("Action", true)
+					eq(button.Size.Y.Scale, if short then 1 else 0)
+					if not bar then
+						ok(endsAt(p, button, width) <= height - 4, `{page.name}, {pack.id}: in view`)
+					end
+				end
+			end
+		end)
+	end
 
 	test("shopping: a link to something not reached yet opens its category, never the product", function()
 		local p = shopPhone(3)

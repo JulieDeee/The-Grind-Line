@@ -48,10 +48,14 @@ Every result below comes from probe output or a capture taken during the turn.
 - **W2. On a phone, walking into a van's nose hops the player onto its roof.** Junction's van has one
   collider, 6.8 tall. With the phone's automatic jump, walking into the front made the character
   jump onto the roof every time I walked it into the front (washing from the roof still counted). With automatic
-  jump off it stops at the nose, which is how D10 was tested. Also seen once, with my driver
-  only: the character dropped under the map beside that van (Y −503) and came back at home. I
-  couldn't make it happen again by hand, and I don't know the cause. My driver turns the body
-  every frame, which could be the cause.
+  jump off it stops at the nose, which is how D10 was tested.
+- **W2a. The drop under the map was my driver's doing, not a player's.** Once, the character
+  dropped under the map beside that van (Y −503) and came back at home. My driver started the job
+  by setting the body at the job's target plus 3 studs. For the Fleet Wash Route that target is the
+  middle of Van1 (−221.25, −0.3, −850.03), so the body landed at Y 2.7, inside the van's collider
+  (Y 0.9 to 7.65). In run 1 the same teleport left the body at Y 0.5, half under the paving
+  beside the van. A walking player can't get inside the collider. Gameplay couldn't make it
+  happen in about 350 s of walking, turning and 263 automatic jumps against the van.
 - **W3.** Preferred Work at Level 11 brought 1 dog walk in 7 calls. Only the Lake Dog Walk was
   left, as the Four-Dog Walk had just been done. At Level 13 it was 4 in 7.
 - **W4.** After my test jumped levels, Shopping's banner said "New at Level 11 · 11 new products"
