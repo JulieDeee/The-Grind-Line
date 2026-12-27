@@ -24,7 +24,7 @@ real rooms to the street doesn't apply to them. From outside, other players see 
   Then a designer in the same office takes them through it, a few choices at a time, each shown in the real room.
 - **Day one is never an empty box:** I recommend the first look and, for anyone without them, a bed and a sofa as a welcome gift.
 - **Any number of players can own the same address.** Each sees their own rooms inside. This is the biggest decision (section 3).
-- **Prices (worked out, to be confirmed by Gameplay):** $20,000 for the smaller flat, $28,000 for the bigger one, $45,000 for a townhome, $80,000
+- **Prices (checked by Gameplay):** $20,000 for the smaller flat, $28,000 for the bigger one, $45,000 for a townhome, $80,000
   for a house.
 - **28 of the 33 homes can be bought.** The other five are where our customers live.
 - **The studio stays free, forever,** and all furniture comes along.
@@ -81,7 +81,7 @@ at the interior design department, in the same office. (She's Ms. Costa, Julie's
 - **Design Kits** (whole rooms for Robux) come last, once Julie has approved one. The whole kit shows in the player's own home before they buy. The designer
   mentions them once, never opens a Robux page by surprise, and everything else stays for cash.
 - **Prices, proposed by Interior Design:** $50 a room for paint and $100 a room for a floor, whatever the color, the floor or the home. All three rooms of the
-  smaller flat come to $450. Gameplay checks them against pay, and Julie approves them.
+  smaller flat come to $450, about six minutes of play. Gameplay agrees with them; Julie approves them.
 - **The department's room** is upstairs office 3, next door to Mr. Lockwood's office 2, about 11 studs away. The three look boards lie on Ms. Costa's desk; the
   12 paints and 9 floors hang on the side walls. A board in the lobby says who's upstairs. Nothing is removed. The places, colors, floors and looks are in
   [OFFICE_PARK_FURNISHING.md](OFFICE_PARK_FURNISHING.md), section 10; the package's rules are in
@@ -104,48 +104,6 @@ player's own furniture moves in. The rest is Julie's choice:
 - **What comes with the home doesn't change:** it still has no furniture in it, as Julie decided. The bed and sofa are a separate, one-time gift of ordinary
   pieces, owned for good, and they move along to the next home.
 - **They need nothing new made:** the beds and sofas of all three collections are in the shop today.
-
-## 2. Prices from real earnings
-
-**What a player really earns.** Every Westbridge job pays $125 for each measured minute, whatever the level. So pay an hour hardly rises after
-Level 11. The Economy file expects $6,500 at Level 15 and $9,000 at Level 20.
-
-| | Figure | Where it's from |
-|---|---|---|
-| Pay an hour at Level 15 | $4,530 to $4,845 before tips | Gameplay's Level 15 plan |
-| With tips (10% for good work, 20% for perfect) | **about $5,000** | worked out here |
-| Hours from Level 11 to the start of Level 16 | about 8 | 25,000 XP at about 3,250 an hour; the last two steps are expected, not approved |
-| Earned in that time | about $40,000 | the two rows above |
-| Tools, bikes and furniture bought on the way | about $10,000 | everything on sale today comes to about that |
-| **Saved on reaching Level 16** | **about $30,000** | a careful player; many will have less |
-
-**The older idea was 10 to 14 hours of play for a flat.** With the Economy file's income that comes to $60,000 to $84,000 at Level 14,
-two to three times what a careful player has at Level 16. So the first home has to cost less.
-
-| Home | Level | Price | Hours of play | Why |
-|---|---|---|---|---|
-| **Flat, block A** (one bedroom) | 16 | **$20,000** | about 4 | Affordable on reaching Level 16, with some left to furnish it |
-| **Flat, block B** (about two thirds bigger) | 16 | **$28,000** | about 5½ | A choice for savers |
-| **Townhome** (three floors) | 18 | **$45,000** | about 9 | About 5 more when trading in a flat |
-| **House** (own garden and driveway) | 20 | **$80,000** | about 16 | About 7 more when trading in a townhome |
-
-**Does it fit with the rest?** A player who buys the smaller flat at 16, one collection of furniture ($1,530) and the helper at 17 ($15,000):
-
-| | Roughly |
-|---|---|
-| Saved on reaching 16 | $30,000 |
-| Flat and furniture | −$21,500 |
-| Earned during Level 16 | +$12,500 |
-| **On reaching 17** | **$21,000**, enough for the helper |
-| After the helper, and earning through Level 17 | $6,000 + $13,500 |
-| **On reaching 18** | **$19,500,** plus $20,000 for the flat: $5,500 short of a townhome, about an hour's play |
-
-- **Only the flat's Level 16 is decided.** 18 and 20 are Executive Development's proposal, for Julie to answer.
-- **The proposal works, and it's better than the older 14, 17 and 19.** The helper and the business both arrive at 17.
-- **The business is the squeeze.** The older idea for starting one was $39,000 to $52,000. Nobody could pay that and a flat and a helper at 17. The
-  Level 17 plan should make starting a business cheap. I wouldn't make the flat any cheaper for it.
-- **Cash only.** No Robux price for a home, and none for buying one sooner.
-- **Bought outright.** No rent, no loans, no bills, and nothing that can take a home away.
 
 **Moving up: trade in or keep.** I recommend letting the player choose. **Trade in** gives back everything they paid. **Keep both** costs the full
 new price. A player never loses money on a home, and the game remembers what each one paid, so a later price change is fair to everybody.
@@ -237,7 +195,8 @@ inside only when the player is at their home, and measure the first flat before 
 - how far the design visit got, and whether the welcome gift was given.
 
 Never saved or shown to others: visits, who lives where, prices paid, cash. A guest's screen gets only what stands in the rooms and the
-owner's display name. Gameplay decides whether this needs a new save version; I expect only the furniture counts might.
+owner's display name. **No new save version is needed** (Gameplay): the new parts fill themselves in on older saves. Paying and getting the home are one
+step, so closing the game can never keep one and lose the other.
 
 **Tested before anyone but Julie can buy:**
 1. **Money:** paid once and never twice; tapping Buy twice; closing the game at the very moment of buying; too little cash; trading in gives back
@@ -298,15 +257,15 @@ owner's display name. Gameplay decides whether this needs a new save version; I 
 |---|---|---|
 | 1 | **Can several players own the same address,** each seeing their own rooms and household inside? | **Yes** (choice A) |
 | 2 | **Townhomes at Level 18 and houses at Level 20?** (The flat at 16 is decided.) | **Yes** |
-| 3 | **About $20,000 and $28,000 for the two flats, $45,000 for a townhome, $80,000 for a house?** Cash only, checked against real play before they go in | **Yes** |
+| 3 | **About $20,000 and $28,000 for the two flats, $45,000 for a townhome, $80,000 for a house?** Cash only | **Yes** |
 | 4 | **When moving up, can players trade in the old home for everything they paid, or keep both?** | **Yes, their choice** |
 | 5 | **The studio stays free forever, and players start the game in the home they choose to live in?** | **Yes** |
 | 6 | **The five customers' homes aren't for sale,** with Ms. Young in flat A1? | **Yes** |
 | 7 | **Mr. Lockwood is the realtor,** at a desk upstairs in office A? | **Yes** |
 | 8 | **Day one:** only what's decided (A), a welcome gift of the first look with a bed and sofa for anyone without (B), or fully furnished (C)? | **B** |
-| 9 | **Decorating prices:** $50 a room for paint, $100 a room for a floor, once Gameplay has checked them? | **Yes** |
+| 9 | **Decorating prices:** $50 a room for paint, $100 a room for a floor? | **Yes** |
 
-**Where the numbers come from.** Pay an hour, XP an hour and Level 15's length are from `LEVEL_15_IDEAS.md`; the pay rule is `PAY_XP_FRAMEWORK.md`; the older
-prices are `Config/Economy.luau`; the helper's price is Julie's (2026-12-26). The levels after 14 are counted as 6,000, 7,000, 8,000 and 9,000 XP, one
+**Where the numbers come from.** Pay an hour, hours for each level and savings are Gameplay's (2026-12-27); the pay rule is `PAY_XP_FRAMEWORK.md`; the older
+prices are `Config/Economy.luau`; the helper's price is Julie's (2026-12-26). The steps from Level 14 to 20 are counted as 6,000 to 11,000 XP, one
 thousand more each time, as the approved ones are. All of it is worked out, not timed in real play. Furniture places are from
 `SWAPPABLE_INTERIOR_STANDARD.md`, visits from `FUTURE_PROPERTY_BACKLOG.md`, and the homes from `WESTBRIDGE_RESIDENTIAL_PLAN.md`.
