@@ -27879,8 +27879,21 @@ test("office park: office B is Fernway Property Care, its touches office B's onl
 	-- built only for TOUCHES, after the approved pieces
 	eq(src:find('hangArt(pics, o, "breakRoom")\n\tif TOUCHES[o.name] then groundTouches(g, o) end', 1, true) ~= nil, true, "ground")
 	eq(src:find('hangArt(pics, o, "upperCorridor")\n\tif TOUCHES[o.name] then upperTouches(up, o) end', 1, true) ~= nil, true, "upper")
-	-- the hard hats wait (the map's picture is Julie's own since 2026-12-27: the next test)
-	eq(src:find("\nlocal HARD_HATS = false\n", 1, true) ~= nil, true, "the hard hats wait for Julie's yes")
+	-- the four hard hats (Julie saw the sample, 2026-12-27: "Yes, add them"): on, the one library model,
+	-- one on each group's back-row desk as the sample stood, "tiny" (no collide, touch or shadow), in
+	-- the ground's touches only (the map's picture is Julie's own since 2026-12-27: the next test)
+	eq(src:find("\nlocal HARD_HATS = true\n", 1, true) ~= nil, true, "the hard hats are on (Julie's yes)")
+	eq(select(2, src:gsub('"FernwayHardHat"', "")), 1, "one place names the hard hat")
+	eq(src:find('\tif HARD_HATS then\n\t\tfor _, pu in { 5, 21, 37, 53 } do lib(fw, "FernwayHardHat", o, pu + 9.3, 11.9, y + 3.0, 1, 0, "tiny") end\n\tend\n', 1, true) ~= nil, true, "the four hats: each group's back row, its far end, on the desktop, tiny")
+	eq(src:find("\n\tfor i, pu in { 5, 21, 37, 53 } do\n\t\tlocal grp = WB.model(oo, \"DeskGroup\" .. i)\n", 1, true) ~= nil, true, "the four desk groups the hats follow")
+	eq(src:find('desk(grp, "BackRow", o, pu, 10.2, pu + 10, 12.8, y, 3.0,', 1, true) ~= nil, true, "the back row: v 10.2 to 12.8, its top at 3.0")
+	-- the hat (1.2 along u, 1.3 along v once turned) stays on the desk (pu to pu + 10, v 10.2 to 12.8),
+	-- clear of the row's second computer at pu + 7.5: the library's computer is centred on its box, the
+	-- screen 1.85 wide and the mouse pad's far edge 1.4 from the screen's middle, so it reaches 1.1625
+	local cr = require("@lune/fs").readFile("tools/westbridge-build/CollisionRecovery.luau")
+	eq(cr:find('piece("Screen", V(1.85, 1.1, 0.1), ox, 1.0, 0,', 1, true) ~= nil and cr:find('piece("MousePad", V(0.6, 0.02, 0.5), 1.1, 0.01, reach, PAD)', 1, true) ~= nil, true, "the computer's screen and mouse pad")
+	local reach = (1.85 / 2 + 1.1 + 0.6 / 2) / 2
+	eq(9.3 + 0.6 <= 10 and 9.3 - 0.6 > 7.5 + reach and 11.9 - 0.65 >= 10.2 and 11.9 + 0.65 <= 12.8, true, "the hat's footprint: on the desktop, clear of the computer")
 	-- nothing collides, casts a shadow or stands on the floor; the cabinet's glass isn't window work
 	local ground = src:match("\nlocal function groundTouches%(g, o%)(.-)\nend\n")
 	local upper = src:match("\nlocal function upperTouches%(up, o%)(.-)\nend\n")

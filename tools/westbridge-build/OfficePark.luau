@@ -1247,8 +1247,9 @@ local SEMIBOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.Fon
 -- way, both along the desk, from the desk's middle c: nothing comes out and no walk changes.
 local LANGFORD = { office = 2, computer = -1.5, chair = 0.4 }
 -- The hard hats (white with a fern-green band, generated: GrindLineAssets.FernwayHardHat, one mesh for
--- all four): Julie sees one sample first, and the four go in only after her yes.
-local HARD_HATS = false
+-- all four: mesh 115055734859117, texture 81162578811779, 1.3 x 0.92 x 1.2). Julie saw the one sample
+-- and approved the other three (2026-12-27: "Yes, add them"); nothing new is made for them.
+local HARD_HATS = true
 -- The samples board's six: the name, Roblox's own material, its colour.
 local SAMPLES = {
 	{ "TURF", Enum.Material.LeafyGrass, rgb(96, 132, 62) },
@@ -1264,7 +1265,7 @@ local CORK = small(rgb(196, 158, 112), Enum.Material.Cardboard)
 local CARD_TEXT = rgb(40, 42, 46)
 
 -- The ground floor's: the key cabinet, the fern on the counter, the property map, the crew schedule,
--- the hard hats (after Julie's yes), the fern on the break room's table.
+-- the four hard hats, the fern on the break room's table.
 local function groundTouches(g, o)
 	local y = FLOOR1
 	local fw = WB.model(g, "Fernway")
@@ -1334,7 +1335,8 @@ local function groundTouches(g, o)
 	board(fw, "CrewSchedule", o, 52.9, 30.4, y + 5.6, 0, -1, 6, 3.5, "CREW SCHEDULE", {
 		"Crew 1: Willow Crescent lawns", "Crew 2: Apartment grounds", "Crew 3: Townhome beds and leaves",
 	})
-	-- a hard hat on one desk in each group: the back row's far end (after Julie's yes to the sample)
+	-- a hard hat on one desk in each group: the back row's far end, past its second computer (pu + 7.5),
+	-- as the sample stood; "tiny": it doesn't collide, touch or cast a shadow, and nothing moves for it
 	if HARD_HATS then
 		for _, pu in { 5, 21, 37, 53 } do lib(fw, "FernwayHardHat", o, pu + 9.3, 11.9, y + 3.0, 1, 0, "tiny") end
 	end

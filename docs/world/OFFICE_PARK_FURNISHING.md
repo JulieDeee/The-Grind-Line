@@ -32,7 +32,8 @@ Section 8 lists them.
 **Approved 2026-12-26:** office B now houses Fernway Property Care. Section 9 lists small touches
 that make it that company's office. Julie approved them ("Yes, add them"), and World builds them.
 The property map's picture is Julie's own, uploaded 2026-12-27; its pins and name cards are placed in
-section 9. The hard hat still waits for Julie's look at a sample.
+section 9. Julie saw the hard hat's sample and approved the other three (2026-12-27: "Yes, add
+them"): all four are on in the builder, and they go into Studio at World's next turn.
 
 **Approved 2026-12-27:** Julie said "Yes, all three" to the three upstairs offices: Mr. Langford's
 in office B (section 9), and Mr. Lockwood's and Ms. Costa's design department in office A (section
@@ -323,7 +324,8 @@ them from this section. Two points are settled:
 - **The property map** was to be World's own picture from above (2026-12-26). In the end it's
   **Julie's own picture**, `assets/wall prints/FernwayPropertyMap.png`, uploaded 2026-12-27 ("Yes,
   upload all three"). Its pins and name cards are placed below.
-- **The hard hat** waits until Julie has looked at one sample.
+- **The hard hat:** Julie saw the one sample (World's pictures 16 and 17, 2026-12-27) and said "Yes,
+  add them" to the other three. All four use the sample's model.
 
 **What stays:**
 
@@ -398,10 +400,16 @@ The four upstairs offices keep what they have. Their framed pictures are already
 
 - **The hard hat**, the only new piece. It's made with Studio's AI generator, as the copier was:
   - at most 800 triangles, a 512 texture;
-  - about 1.3 wide × 0.7 high × 1.5 long;
+  - about 1.3 wide × 0.7 high × 1.5 long. As made (2026-12-27) it's `GrindLineAssets.FernwayHardHat`:
+    at most 800 triangles, mesh 115055734859117, texture 81162578811779, scaled to 1.3 wide × 0.92
+    high × 1.2 long. Its band is a brighter green than the fern green;
   - one mesh, which all four copies share;
-  - **it waits until Julie has looked at one sample** (settled 2026-12-26). Until then the four
-    desks stay as they are.
+  - **approved:** Julie saw the one sample and said "Yes, add them" to the other three
+    (2026-12-27). Nothing new is made for them.
+  - One goes on each group's back-row desk at its far end, centred at (pu + 9.3, 11.9), turned to
+    face +u. It stays on the desk (pu + 8.7 to pu + 9.9 × 11.25 to 12.55) and clear of the second
+    computer, which reaches pu + 8.66. Nothing on the desks moves. Like the sample, it doesn't
+    collide, touch or cast a shadow.
 
 - **Everything else** is already in the game or built from a few parts: the key cabinet, the map's
   frame and the samples board come to about 40 parts, about 500 triangles.
@@ -431,7 +439,8 @@ The four upstairs offices keep what they have. Their framed pictures are already
   Gameplay wants the property manager's jobs to use it, Gameplay adds one.
 - The map board takes Julie's picture, `rbxassetid://128610120510198`, whole, at 6.2 × 3.1. Its
   three pins and three name cards go where the table under "What has to be made" puts them.
-- The hard hats go in only after Julie's look at the sample.
+- The hard hats: `HARD_HATS` is on (Julie's yes, 2026-12-27). In Studio, `OP.fernway()` builds all
+  four in `FurnitureB.Ground.Fernway`, in place of the one sample placed by hand.
 
 ### Mr. Langford's office (approved, 2026-12-27)
 
