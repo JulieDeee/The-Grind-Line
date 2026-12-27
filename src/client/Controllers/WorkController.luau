@@ -249,21 +249,25 @@ local function sprayPaint(owner: number): boolean
 	if not muzzle or not fan then
 		return false
 	end
-	local hiss = muzzle:FindFirstChild("Hiss") :: Sound?
+	local function set(on: boolean)
+		fan.Enabled = on
+		local cone = muzzle:FindFirstChild("Cone")
+		if cone and cone:IsA("Beam") then
+			cone.Enabled = on
+		end
+		local hiss = muzzle:FindFirstChild("Hiss")
+		if hiss and hiss:IsA("Sound") then
+			hiss.Playing = on
+		end
+	end
 	local now = os.clock()
 	sprayedAt[muzzle] = now
 	if not fan.Enabled then
-		fan.Enabled = true
-		if hiss then
-			hiss:Play()
-		end
+		set(true)
 	end
 	task.delay(SPRAY_TAIL, function()
 		if sprayedAt[muzzle] == now then
-			fan.Enabled = false
-			if hiss then
-				hiss:Stop()
-			end
+			set(false)
 		end
 	end)
 	return true

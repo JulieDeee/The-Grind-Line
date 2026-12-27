@@ -1522,8 +1522,8 @@ end
 
 -- (Level 14) The Paint Sprayer, in the right hand in place of the brush or the roller: a cordless spray
 -- gun with its own paint cup. At a fence it points straight ahead; over the ground it's tipped toward
--- the point `ahead` that's being painted. Its fan of paint and its hiss are off until a screen sees
--- paint go on (WorkController). false if its mesh won't load, so the brush or roller is built instead.
+-- the point `ahead` that's being painted. Its fan of paint (droplets in a soft cone, which stays smooth
+-- on a slow phone) and its hiss are off until a screen sees paint go on (WorkController). false if its mesh won't load, so the brush or roller is built instead.
 local SPRAYER = {
 	SCALE = 1.1,
 	GRIP = Vector3.new(0, 0.085, 0.127), -- the middle of its grip, and its muzzle, on the mesh
@@ -1570,24 +1570,47 @@ local function paintSprayer(
 	)
 	muzzle.Transparency = 1
 	local far = (hit - tip).Magnitude
+	-- (half white: in the coat's own color it can't be seen against the paint)
+	local tint = ColorSequence.new(if sleeve then sleeve.color:Lerp(Color3.new(1, 1, 1), 0.5) else MIST)
 	local fan = Instance.new("ParticleEmitter")
 	fan.Name = "Fan"
 	fan.Enabled = false
-	fan.Rate = 90
+	fan.LockedToPart = true -- (or a walking player would leave it behind)
+	fan.Rate = 120
 	fan.Lifetime = NumberRange.new(0.16, 0.2)
 	fan.Speed = NumberRange.new(far / 0.18)
-	fan.SpreadAngle = Vector2.new(16, 4) -- wide and flat
+	fan.SpreadAngle = Vector2.new(14, 5)
 	fan.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.06),
-		NumberSequenceKeypoint.new(1, 0.5),
-	})
-	fan.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(0, 0.1),
 		NumberSequenceKeypoint.new(1, 0.85),
 	})
-	fan.Color = ColorSequence.new(if sleeve then sleeve.color else MIST)
+	fan.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.3),
+		NumberSequenceKeypoint.new(0.75, 0.65),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fan.Color = tint
 	fan.EmissionDirection = Enum.NormalId.Front
 	fan.Parent = muzzle
+	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
+	to.Position = Vector3.new(0, 0, -far)
+	from.Parent, to.Parent = muzzle, muzzle
+	local cone = Instance.new("Beam")
+	cone.Name = "Cone"
+	cone.Enabled = false
+	cone.Attachment0, cone.Attachment1 = from, to
+	cone.Width0, cone.Width1 = 0.05, 0.4 * far
+	cone.FaceCamera = true
+	cone.Segments = 1
+	cone.LightInfluence = 1
+	cone.LightEmission = 0
+	cone.Color = tint
+	cone.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.4),
+		NumberSequenceKeypoint.new(0.6, 0.7),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	cone.Parent = muzzle
 	if Sounds.Spray ~= "" then
 		local hiss = Instance.new("Sound")
 		hiss.Name = "Hiss"
