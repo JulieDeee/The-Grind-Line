@@ -11847,6 +11847,108 @@ test("home layout: place, swap, put away, and carry into a private home later", 
 	eq(next(HomeLayout.clean("junk", home, Lifestyle.get, owns).Spots), nil, "junk -> empty")
 end)
 
+test("home: a home this server doesn't know stays saved, and the player sees the studio (2026-12-27)", function()
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local studio = Lifestyle.FIRST_HOME
+	-- the real HomeService, with stand-ins for the save and the network
+	local data: any, sent, loaded = nil, nil, nil
+	local shared: any = {
+		Config = { Items = Items, Lifestyle = Lifestyle },
+		Net = {
+			event = function()
+				return {
+					FireClient = function(_, _, snapshot)
+						sent = snapshot
+					end,
+					OnServerEvent = { Connect = function() end },
+				}
+			end,
+			func = function()
+				return {}
+			end,
+		},
+		Util = {
+			HomeLayout = HomeLayout,
+			RateLimiter = {
+				new = function()
+					return {}
+				end,
+			},
+		},
+	}
+	local services: any = {
+		Players = { PlayerRemoving = { Connect = function() end } },
+		ReplicatedStorage = { Shared = shared },
+	}
+	local HomeService = luau.load(fs.readFile("src/server/Services/HomeService.luau"), {
+		debugName = "HomeService",
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			script = {
+				Parent = {
+					Parent = { Data = { Inventory = Inventory } },
+					PlayerDataService = {
+						get = function()
+							return data
+						end,
+						update = function(_, change)
+							change(data)
+							return true
+						end,
+						onLoaded = function(fn)
+							loaded = fn
+						end,
+					},
+					PropService = {},
+				},
+			},
+			require = function(module)
+				return module
+			end,
+		},
+	})()
+	HomeService.Start()
+	local function save(current: any)
+		data = {
+			Homes = {
+				Current = current,
+				Layouts = {
+					[studio] = { Spots = { Sofa = "UrbanLivingSofa" }, Decor = {} },
+					LindenCourtA2 = { Spots = { ["Living.TV"] = "UrbanLivingTV" }, Decor = {} },
+				},
+			},
+			Inventory = {
+				Items = { UrbanLivingSofa = {}, UrbanLivingTV = {}, ModernComfortSofa = {} },
+			},
+		}
+		loaded({})
+	end
+	-- a home bought on a newer version: joining an older server, then decorating there
+	save("LindenCourtA2")
+	eq(data.Homes.Current, "LindenCourtA2", "joining leaves the saved home alone")
+	eq(sent.current, studio, "the screen is told the studio, which it can draw")
+	eq(sent.spots.Sofa, "UrbanLivingSofa", "with the studio's own furniture")
+	eq(HomeService.act({}, "Place", "Sofa", "ModernComfortSofa").ok, true, "the studio can be decorated")
+	eq(data.Homes.Layouts[studio].Spots.Sofa, "ModernComfortSofa", "in the studio's layout")
+	eq(HomeService.autoPlace(data, Lifestyle.get("UrbanLivingTV")), true, "a new piece goes in the studio")
+	eq(HomeService.act({}, "Restore").ok, true, "and put back")
+	eq(next(data.Homes.Layouts[studio].Spots), nil, "the studio's own furniture again")
+	eq(data.Homes.Current, "LindenCourtA2", "still the saved home after all of it")
+	eq(data.Homes.Layouts.LindenCourtA2.Spots["Living.TV"], "UrbanLivingTV", "its furniture untouched")
+	eq(HomeService.snapshot({}).current, studio, "asked for again: the studio")
+	-- today's saves behave as before
+	save(studio)
+	eq(`{data.Homes.Current}/{sent.current}`, `{studio}/{studio}`, "the studio is the studio")
+	for _, bad in { "", 7, false } do
+		save(bad)
+		eq(`{data.Homes.Current}/{sent.current}`, `{studio}/{studio}`, "a save with no home gets the studio")
+	end
+end)
+
 test("messages: four kinds now, careers and business later, never job offers", function()
 	local on = {}
 	for id, kind in MessagesConfig.KINDS do

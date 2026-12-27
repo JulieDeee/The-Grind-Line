@@ -16,6 +16,15 @@ function HomeLayout.empty(): Layout
 	return { Spots = {}, Decor = {} }
 end
 
+-- (2026-12-27, before homes are sold: docs/world/HOME_BUYING_SAVE_AND_STEPS.md) The home this server
+-- shows a player whose saved home is `current`, and whether to leave the save as it is. A home this
+-- server doesn't know is one bought on a newer version: the player sees the first home (the studio)
+-- here, and the save still says where they live. Only a save with no home at all gets the first one.
+function HomeLayout.shown(current: unknown, getHome: (id: unknown) -> any, firstId: string): (any, boolean)
+	local keep = type(current) == "string" and current ~= ""
+	return getHome(current) or getHome(firstId), keep
+end
+
 local function spotOf(home: any, id: string): any
 	for _, s in home.spots do
 		if s.id == id then

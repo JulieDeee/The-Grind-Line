@@ -44,26 +44,30 @@ local function ownsIn(data: any): (string) -> boolean
 	end
 end
 
--- The player's home and its layout, made right: a home that exists, and a layout with only owned
--- pieces in places that fit them (a piece taken out of the catalog is simply left in storage).
+-- The player's home and its layout, made right: a home this server can show, and a layout with only
+-- owned pieces in places that fit them (a piece taken out of the catalog is simply left in storage).
+-- A saved home it doesn't know stays saved (HomeLayout.shown), and so does that home's layout.
 local function homeOf(data: any): (any, HomeLayout.Layout)
 	local homes = data.Homes
-	local home = Lifestyle.home(homes.Current) or Lifestyle.home(Lifestyle.FIRST_HOME) :: any
-	homes.Current = home.id
+	local home, keep = HomeLayout.shown(homes.Current, Lifestyle.home, Lifestyle.FIRST_HOME)
+	if not keep then
+		homes.Current = home.id
+	end
 	local layout = HomeLayout.clean(homes.Layouts[home.id], home, getItem, ownsIn(data))
 	homes.Layouts[home.id] = layout
 	return home, layout
 end
 
--- What the player's screen needs: the home they live in, and what stands where.
+-- What the player's screen needs: the home they live in (as this server can show it), and what
+-- stands where.
 function HomeService.snapshot(player: Player): any
 	local data = PlayerDataService.get(player)
 	if not data then
 		return nil
 	end
-	local current = data.Homes.Current
-	local layout = data.Homes.Layouts[current] or HomeLayout.empty()
-	return { current = current, spots = table.clone(layout.Spots), decor = table.clone(layout.Decor) }
+	local home = HomeLayout.shown(data.Homes.Current, Lifestyle.home, Lifestyle.FIRST_HOME)
+	local layout = data.Homes.Layouts[home.id] or HomeLayout.empty()
+	return { current = home.id, spots = table.clone(layout.Spots), decor = table.clone(layout.Decor) }
 end
 
 function HomeService.send(player: Player)
