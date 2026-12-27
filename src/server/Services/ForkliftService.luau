@@ -49,7 +49,7 @@ export type Event = {
 	kind: string, -- GotIn, GotOut, Stopped, Left, Forks, PickedUp, SetDown, WentBack, Bumped, Gone
 	first: boolean?,
 	box: string?,
-	height: string?, -- "Down" or "Shelf1"
+	height: string?, -- "Down", "Carry" or "Shelf1". GotOut always means they're coming down too
 	pallet: string?,
 	from: string?,
 	place: string?,
@@ -649,11 +649,7 @@ local ACTIONS: { [string]: (s: Session, a: unknown) -> () } = {
 		end
 		s.reached = s.stop
 		local stop = s.stops[s.stop]
-		if stop.floor then
-			happened(s.player, { kind = "Forks", height = "Down" })
-		elseif stop.name ~= "Carry" then
-			happened(s.player, { kind = "Forks", height = stop.name })
-		end
+		happened(s.player, { kind = "Forks", height = if stop.floor then "Down" else stop.name })
 	end,
 	PickUp = function(s, a)
 		local pose, height = claimed(s, a)
