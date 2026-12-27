@@ -1,6 +1,9 @@
 -- Client entry point. Starts each controller in order.
 
 local CONTROLLER_ORDER = {
+	-- (Level 14) the taught courses' counter card, and how they stand for Skills. First, so it's the first to
+	-- listen to TrainingUpdate: Roblox gives what came before that (the one on joining) to one listener only.
+	"TrainingController",
 	"HudController",
 	"ClothingLoader", -- (F07.3) loads the Threads pictures and models at join, before anyone wears them
 	"PhoneController",

@@ -163,6 +163,13 @@ What the phone shows for Levels 11–30:
 
 ### D3. Credentials: Gameplay Development and Department 03 (for L5 Skills)
 
+**Replaced on 2026-12-26 (Level 14).** The forklift credential comes from a taught course, not from
+`Config/Qualifications`. The course is in `Config/Training`, the server sends how it stands
+(`TrainingUpdate`, `Util/TrainingRules.view`), and Skills shows it on the Career tab
+(`SkillsView.credentials`): held with the day it was earned, or how far the player is and where it's
+taught. The rest of this section is the 2026-12-18 proposal, kept for the record. Class B and Class A
+have no course yet.
+
 Department 03 accepted the shape on 2026-12-18. Gameplay Development, which owns the file, still
 has to confirm it. L5 no longer waits on December 22, because it ships with no entries (below).
 

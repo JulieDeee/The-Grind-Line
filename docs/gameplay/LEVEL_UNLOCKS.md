@@ -33,6 +33,8 @@ achievement chime. The old banner is replaced by the new card (one level-up noti
   announced from 6.3 (level 5, with its price, benefit and whether you can afford it); its Open
   button goes straight to the bike's page in Shopping.
 - **Clubs and events:** the running clubs and the Evening Social.
+- **Taught courses** (`Config/Training`, Level 14): the T&L Academy's forklift course, headed "Training".
+  Its Open goes to the Career tab in Skills, where the credential is. Only once `Training.OPEN` is on.
 - **Jobs are never on the card** (Julie, 2026-12-25: "on the level card we do not need to list the
   new jobs"). New job types, bigger delivery routes and bigger dog walks stay in the list with
   `card = false`, so a save still records them and no one hears of an old job later.
@@ -57,7 +59,7 @@ achievement chime. The old banner is replaced by the new card (one level-up noti
 - It stays until you tap Continue or Open.
 
 **When it shows** (`UnlockService` decides):
-- Never during a job or a community event (gathered or running): it waits, then shows when
+- Never during a job, a taught course or a community event (gathered or running): it waits, then shows when
   you're free.
 - After a job's or a run's own reward card has gone.
 - **Once:** the save records what you've been told and whether you've seen the card. Respawning

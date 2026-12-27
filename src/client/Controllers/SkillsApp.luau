@@ -16,13 +16,11 @@
 --
 -- (Levels 11–30, L5; docs/gameplay/PHONE_LEVEL_11_30_DATA.md) No level number or district name is
 -- typed in here: the milestones, districts, skill levels and course numbers come from config
--- (Util/SkillsView). The credentials (D3, Config/Qualifications kind "Credential") show on the
--- Career tab under their tier, held or not held, as recognition only. There are none yet, so the
--- Advanced tier stays hidden and the app reads as before.
+-- (Util/SkillsView). The credentials of taught courses (Level 14, Config/Training) show on the Career
+-- tab: held with the day, or where they're taught once the player's level opens them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local CareerCenters = require(ReplicatedStorage.Shared.Config.CareerCenters)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -31,6 +29,7 @@ local Qualifications = require(ReplicatedStorage.Shared.Config.Qualifications)
 local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local SkillsView = require(ReplicatedStorage.Shared.Util.SkillsView)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local TrainingController = require(script.Parent.TrainingController)
 
 local C = Theme.Colors
 local F = Theme.Fonts
@@ -59,6 +58,7 @@ local SkillsApp = {}
 local ctx: { [string]: any } = {}
 local view: any = nil -- WorkHistory.view from the server
 local tab = "Overview"
+local nextTab: string? = nil -- the tab the app opens on next, instead of the Overview
 local expanded: { [string]: boolean } = {}
 
 local function make(...)
@@ -503,6 +503,45 @@ local function mySkills(body: Instance)
 	end
 end
 
+-- (Level 14) What a taught course gives, tied to no skill: Certified Forklift Operator, with the day it was
+-- earned, or where it's taught once the player's level opens it. No card with neither.
+local function credentialsCard(body: Instance, order: number)
+	local rows = SkillsView.credentials(TrainingController.views(), function(at: number): string
+		return Format.date(at, true)
+	end)
+	if #rows == 0 then
+		return
+	end
+	local box = card(body, order, "Credentials")
+	heading(box, 1, "CREDENTIALS")
+	for i, row in rows do
+		local holder = make("Frame", {
+			Name = row.id,
+			LayoutOrder = 1 + i,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = if row.held then ORANGE_LIGHT else C.OffWhite,
+			Parent = box,
+		}, {
+			corner(10),
+			make("UIPadding", {
+				PaddingLeft = UDim.new(0, 10),
+				PaddingRight = UDim.new(0, 10),
+				PaddingTop = UDim.new(0, 6),
+				PaddingBottom = UDim.new(0, 8),
+			}),
+			make("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
+		})
+		line(holder, 1, { Text = `📜  {row.name}`, Font = F.Bold, TextSize = 14 })
+		line(holder, 2, {
+			Name = "Detail",
+			Text = row.detail,
+			TextColor3 = if row.held then ORANGE_DARK else INK_MUTED,
+			TextSize = 12,
+		})
+	end
+end
+
 local function career(body: Instance)
 	local level = view.level or 1
 	local r = recognition(level)
@@ -526,6 +565,8 @@ local function career(body: Instance)
 		TextSize = 12,
 	})
 
+	credentialsCard(body, 3)
+
 	-- (9.2) training: the course in progress and the courses finished
 	local held = view.career or {}
 	local names: { [string]: string } = {}
@@ -533,7 +574,7 @@ local function career(body: Instance)
 		names[sk.id] = `{sk.icon} {sk.name}`
 	end
 	-- (9.4) next steps from the player's own record: suggestions, never restrictions
-	local guide = card(body, 3, "NextSteps")
+	local guide = card(body, 4, "NextSteps")
 	heading(guide, 1, "YOUR NEXT STEPS")
 	local interests = {}
 	for _, id in held.interests or {} do
@@ -576,7 +617,7 @@ local function career(body: Instance)
 		TextSize = 12,
 	})
 
-	local train = card(body, 4, "Training")
+	local train = card(body, 5, "Training")
 	heading(train, 1, "TRAINING")
 	if type(held.training) == "table" then
 		local t = held.training
@@ -628,7 +669,7 @@ local function career(body: Instance)
 	end
 
 	-- (9.3) certificates
-	local certs = card(body, 5, "Certificates")
+	local certs = card(body, 6, "Certificates")
 	heading(certs, 1, "CERTIFICATES")
 	local shown = 0
 	for _, id in held.certified or {} do
@@ -653,53 +694,7 @@ local function career(body: Instance)
 		})
 	end
 
-	-- (L5, D3) the credentials, one card per tier that has any, held or not held. Recognition only:
-	-- a credential never opens or closes a job or a vehicle.
-	local tierCards = SkillsView.credentialCards(
-		(Qualifications :: any).CREDENTIALS,
-		Qualifications.TIERS,
-		held.credentials, -- (Gameplay, 2026-12-20) its own list of ids held; none yet means none held
-		function(id: string): string?
-			local center = CareerCenters.byId[id]
-			return center and center.name
-		end
-	)
-	for i, t in tierCards do
-		local box = card(body, 5 + i, `Credentials{t.tier}`)
-		heading(box, 1, `{string.upper(t.name)} CREDENTIALS`)
-		for j, row in t.rows do
-			local holder = make("Frame", {
-				Name = row.id,
-				LayoutOrder = 1 + j,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundColor3 = if row.held then ORANGE_LIGHT else C.OffWhite,
-				Parent = box,
-			}, {
-				corner(10),
-				make("UIPadding", {
-					PaddingLeft = UDim.new(0, 10),
-					PaddingRight = UDim.new(0, 10),
-					PaddingTop = UDim.new(0, 6),
-					PaddingBottom = UDim.new(0, 8),
-				}),
-				make("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
-			})
-			line(holder, 1, { Text = `🪪  {row.name}`, Font = F.Bold, TextSize = 14 })
-			if row.detail then
-				line(holder, 2, { Text = row.detail, TextColor3 = INK_MUTED, TextSize = 12 })
-			end
-			line(holder, 3, {
-				Name = "Held",
-				Text = if row.held then "✓  Held" else "Not held yet",
-				Font = F.Bold,
-				TextSize = 12,
-				TextColor3 = if row.held then ORANGE_DARK else INK_MUTED,
-			})
-		end
-	end
-
-	local later = card(body, 6 + #tierCards, "Later")
+	local later = card(body, 7, "Later")
 	heading(later, 1, "LATER IN YOUR CAREER")
 	line(later, 2, {
 		Text = "Advanced training, specialized certifications, business registration and commercial work are "
@@ -785,10 +780,15 @@ SkillsApp.screens = {
 	Skills = render,
 }
 
+-- (Level 14) The app opens on its Career tab next time (the level-up card's line for a course).
+function SkillsApp.openOnCareer()
+	nextTab = "Career"
+end
+
 -- Opening the app starts on the Overview, with the latest history.
 function SkillsApp.reset(appId: string?)
 	if appId == "Skills" then
-		tab = "Overview"
+		tab, nextTab = nextTab or "Overview", nil
 		fetch()
 	end
 end
@@ -797,6 +797,12 @@ function SkillsApp.init(context: { [string]: any })
 	ctx = context
 	Net.event("SkillsUpdate").OnClientEvent:Connect(function(raw: unknown)
 		if setView(raw) and ctx.appId() == "Skills" then
+			ctx.renderApp()
+		end
+	end)
+	-- (Level 14) a taught course passed, or opened by a new level
+	TrainingController.onChange(function()
+		if tab == "Career" and ctx.appId() == "Skills" then
 			ctx.renderApp()
 		end
 	end)

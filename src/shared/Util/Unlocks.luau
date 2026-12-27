@@ -11,13 +11,22 @@
 --     only, and from a tier that's built in Maplewood;
 --   * opportunities: community events (Config/Events), and jobs some customer offers (Config/Jobs +
 --     Config/NPCs) with their bigger routes and walks. Jobs are never on the card (Julie, 2026-12-25:
---     "we do not need to list the new jobs"): they're kept here so saves know them (`card = false`).
+--     "we do not need to list the new jobs"): they're kept here so saves know them (`card = false`);
+--   * taught courses (Config/Training), from the level they open at (Level 14's forklift course).
 -- A future config (careers, businesses, properties, districts) adds one source below: its entries
 -- then get the same card, badges and "only once" saving with no other change.
 
 local Unlocks = {}
 
-export type Kind = "Milestone" | "App" | "Equipment" | "Vehicle" | "Home" | "Clothing" | "Opportunity"
+export type Kind =
+	"Milestone"
+	| "App"
+	| "Equipment"
+	| "Vehicle"
+	| "Home"
+	| "Clothing"
+	| "Course"
+	| "Opportunity"
 
 export type Entry = {
 	key: string, -- saved: "App:Garage", "Item:ProMower", "Job:CarWash"; never rename
@@ -50,6 +59,7 @@ export type Sources = {
 	npcs: { [string]: any }?,
 	events: { any }?,
 	milestones: { any }?, -- (Milestone 7.5) Config/Milestones
+	courses: { any }?, -- (Level 14) Config/Training COURSES, once they're open
 }
 
 -- One line about each app, for the card.
@@ -78,6 +88,7 @@ Unlocks.JOB_APP = "GrindLine"
 Unlocks.EVENT_APP = "Community"
 Unlocks.ITEM_APP = "Shopping"
 Unlocks.HOME_APP = "Home" -- furniture (Milestone 7.2)
+Unlocks.COURSE_APP = "Skills" -- a taught course's credential, on the Career tab (Level 14)
 
 local function fromApps(out: { Entry }, apps: { any })
 	for _, app in apps do
@@ -221,8 +232,32 @@ local function fromMilestones(out: { Entry }, milestones: { any })
 	end
 end
 
-local KIND_ORDER =
-	{ Milestone = 0, App = 1, Vehicle = 2, Equipment = 3, Home = 4, Clothing = 5, Opportunity = 6 }
+-- (Level 14) A course taught at a place: the T&L Academy's forklift course is the first.
+local function fromCourses(out: { Entry }, courses: { any })
+	for _, course in courses do
+		table.insert(out, {
+			key = `Course:{course.id}`,
+			kind = "Course",
+			name = course.name,
+			icon = "📜",
+			level = course.level,
+			app = Unlocks.COURSE_APP,
+			available = true,
+			detail = `Free at the {course.center}. Pass it and you're a {course.credential}.`,
+		})
+	end
+end
+
+local KIND_ORDER = {
+	Milestone = 0,
+	App = 1,
+	Vehicle = 2,
+	Equipment = 3,
+	Home = 4,
+	Clothing = 5,
+	Course = 6,
+	Opportunity = 7,
+}
 
 -- Every entry from the configs, by level, then kind, then price and name.
 function Unlocks.build(sources: Sources): { Entry }
@@ -241,6 +276,9 @@ function Unlocks.build(sources: Sources): { Entry }
 	end
 	if sources.milestones then
 		fromMilestones(out, sources.milestones)
+	end
+	if sources.courses then
+		fromCourses(out, sources.courses)
 	end
 	table.sort(out, function(a, b)
 		if a.level ~= b.level then

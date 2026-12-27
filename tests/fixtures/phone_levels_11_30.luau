@@ -114,45 +114,6 @@ Fixtures.skills = {
 		{ id = "FixtureWestbridgeMilestone", level = 20, name = "Fixture Westbridge Milestone" },
 		{ id = "FixtureMilestone60", level = 60, name = "Fixture Summit Milestone" },
 	},
-	-- the academy's three (approved ids and names; no entries in the game yet, by design), and one
-	-- sample in the Foundation tier, one of another kind (ignored) and one in an unknown tier
-	credentials = {
-		{
-			id = "ForkliftOperator",
-			kind = "Credential",
-			name = "Certified Forklift Operator",
-			tier = "Advanced",
-			center = "WestbridgeTransportAcademy",
-			vehicle = "Forklift",
-		},
-		{
-			id = "ClassB",
-			kind = "Credential",
-			name = "Class B",
-			tier = "Advanced",
-			center = "WestbridgeTransportAcademy",
-			vehicle = "Box truck",
-		},
-		{
-			id = "ClassA",
-			kind = "Credential",
-			name = "Class A",
-			tier = "Advanced",
-			center = "FixtureEnterpriseCenter",
-			vehicle = "Day cab with a 28-ft pup",
-		},
-		{
-			id = "FixtureFoundationCredential",
-			kind = "Credential",
-			name = "Fixture Basic Credential",
-			tier = "Foundation",
-		},
-		{ id = "FixtureNotACredential", kind = "Course", name = "Fixture Course", tier = "Advanced" },
-		{ id = "FixtureNoTier", kind = "Credential", name = "Fixture Elite", tier = "FixtureElite" },
-	},
-	centers = {
-		FixtureEnterpriseCenter = "Fixture Enterprise Center",
-	},
 	thresholds = { 0, 200, 500, 1000, 1750, 2750, 4000, 5500, 7500, 10000, 13000, 16500, 20500, 25000, 30000 },
 }
 

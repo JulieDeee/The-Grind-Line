@@ -141,65 +141,32 @@ function SkillsView.certNote(certs: { CertLike }, tier: string): string?
 		.. `it (at least {c.rated} rated assignments). {terms}`
 end
 
--- (D3) A credential (Config/Qualifications, kind "Credential"): recognition only, never a rule.
-export type CredentialLike = {
-	id: string,
-	kind: string?,
-	name: string,
-	tier: string,
-	center: string?,
-	vehicle: string?,
-}
-export type CredentialRow = { id: string, name: string, detail: string?, held: boolean }
-export type TierCard = { tier: string, name: string, rows: { CredentialRow } }
+export type CredentialRow = { id: string, name: string, held: boolean, detail: string }
 
--- The credentials, one card per tier in Qualifications.TIERS order, each listed as held or not.
--- `held` holds the ids of the credentials the player holds: the server's `career.credentials`, a list of
--- its own next to `trained` and `certified` (Gameplay, 2026-12-20). Missing means none held.
--- A tier with no credential has no card, so the Advanced tier stays hidden while it's empty.
--- `centerName` names a center id (Config/CareerCenters), or nil when it isn't known.
-function SkillsView.credentialCards(
-	credentials: { CredentialLike }?,
-	tiers: { { id: string, name: string } },
-	held: { string }?,
-	centerName: (id: string) -> string?
-): { TierCard }
-	local isHeld: { [string]: boolean } = {}
-	for _, id in held or {} do
-		if type(id) == "string" then
-			isHeld[id] = true
+-- (Level 14) The Career tab's credentials, each from a course taught at a place and tied to no skill (Certified
+-- Forklift Operator is the first): held, with the day it was earned, or how far the player is and where it's
+-- taught, once their level opens it. `views` are the courses as the server sends them (Util/TrainingRules.view).
+function SkillsView.credentials(views: { any }, dateOf: (at: number) -> string): { CredentialRow }
+	local out: { CredentialRow } = {}
+	for _, view in views do
+		local held: boolean = view.state == "Held"
+		if not held and view.state ~= "Open" then
+			continue
 		end
-	end
-	local out: { TierCard } = {}
-	for _, t in tiers do
-		local rows: { CredentialRow } = {}
-		for _, c in credentials or {} do
-			if
-				type(c) == "table"
-				and c.tier == t.id
-				and (c.kind == nil or c.kind == "Credential")
-				and type(c.id) == "string"
-				and type(c.name) == "string"
-			then
-				local where = if type(c.center) == "string" then centerName(c.center) else nil
-				local bits = {}
-				if type(c.vehicle) == "string" and c.vehicle ~= "" then
-					table.insert(bits, c.vehicle)
-				end
-				if where then
-					table.insert(bits, where)
-				end
-				table.insert(rows, {
-					id = c.id,
-					name = c.name,
-					detail = if #bits > 0 then table.concat(bits, "  ·  ") else nil,
-					held = isHeld[c.id] == true,
-				})
-			end
+		local passed = 0
+		for _, stage in view.stages do
+			passed += if stage.passed then 1 else 0
 		end
-		if #rows > 0 then
-			table.insert(out, { tier = t.id, name = t.name, rows = rows })
+		local detail
+		if held then
+			local day = if type(view.earnedAt) == "number" then dateOf(view.earnedAt) else ""
+			detail = if day ~= "" then `Earned {day}  ·  {view.center}` else view.center
+		elseif passed > 0 then
+			detail = `{passed} of {#view.stages} stages passed. Carry on any time at the {view.center}.`
+		else
+			detail = `Not earned yet. The {string.lower(view.name)} is free, any time, at the {view.center}.`
 		end
+		table.insert(out, { id = view.id, name = view.credential, held = held, detail = detail })
 	end
 	return out
 end

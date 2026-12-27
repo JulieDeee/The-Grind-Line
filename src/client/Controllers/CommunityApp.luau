@@ -293,17 +293,6 @@ end
 -- Drawing
 ----------------------------------------------------------------------------------------------------
 
--- "Dec 17", or "December 17, 2026" when `long`, in the player's own time zone.
-local function dateOf(at: number, long: boolean): string
-	if at <= 0 then
-		return ""
-	end
-	local ok, text = pcall(function()
-		return DateTime.fromUnixTimestamp(at):FormatLocalTime(if long then "LL" else "MMM D", "en-us")
-	end)
-	return if ok then text else ""
-end
-
 -- Both views draw with the same kit: charcoal, with royal blue buttons.
 local kit: any = nil
 local function kitOf(): any
@@ -337,7 +326,7 @@ local function medalDepsOf(): AchievementsView.Deps
 			achievements = Achievements,
 			districts = MedalView.districtNames(Districts :: any),
 			medal = medalOnDark,
-			date = dateOf,
+			date = Format.date,
 		}
 	end
 	return medalDeps :: AchievementsView.Deps

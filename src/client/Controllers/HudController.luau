@@ -477,7 +477,8 @@ local function buildHud()
 	header.Size = UDim2.new(1, 0, 0, 16)
 	header.LayoutOrder = 1
 	header.Parent = tracker
-	label({
+	local trackerKind = label({
+		Name = "Kind",
 		Size = UDim2.fromScale(1, 1),
 		Text = "ACTIVE ASSIGNMENT",
 		TextColor3 = C.Emerald,
@@ -938,6 +939,7 @@ local function buildHud()
 		stars = stars,
 		starsText = starsText,
 		tracker = tracker,
+		trackerKind = trackerKind,
 		trackerPay = trackerPay,
 		trackerName = trackerName,
 		trackerStatus = trackerStatus,
@@ -1502,6 +1504,7 @@ function HudController.Start()
 		local done, of = tonumber(now.done) or 0, tonumber(now.of) or 0
 		hud.trackerName.Text = titleLine(now.name, now.center)
 		hud.trackerPay.Text = ""
+		hud.trackerKind.Text = "TRAINING"
 		hud.quitButton.Text = "Leave"
 		hud.moveOnButton.Visible = false
 		hud.minTick.Visible = false
@@ -1552,6 +1555,7 @@ function HudController.Start()
 		end
 		if current then
 			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
+			hud.trackerKind.Text = "ACTIVE ASSIGNMENT"
 			hud.quitButton.Text = "Quit"
 			hud.trackerPay.Text = if def
 				then Format.cash((DogWalks.terms(def, tonumber(current.dogs))))

@@ -18445,7 +18445,7 @@ do
 		end
 		local SCREEN, SCALE = { 844, 390 }, 0.72
 		local SIGNALS = { Activated = true, Changed = true, Completed = true, Heartbeat = true }
-		local KINDS = { Frame = "GuiObject", TextLabel = "GuiObject", TextButton = "GuiObject" }
+		local KINDS = { Frame = "GuiObject", TextLabel = "GuiObject", TextButton = "GuiObject", ScrollingFrame = "GuiObject" }
 		local new
 		local methods: any = {}
 		function methods.GetChildren(o)
@@ -18486,7 +18486,13 @@ do
 			rawget(o, "attributes")[name] = value
 		end
 		function methods.AddTag() end
-		function methods.Destroy() end
+		function methods.Destroy(o)
+			local parent = rawget(o, "props").Parent
+			local at = parent and table.find(rawget(parent, "kids"), o)
+			if at then
+				table.remove(rawget(parent, "kids"), at)
+			end
+		end
 		function methods.PlayLocalSound() end
 		function methods.Clone(o)
 			local copy = new(o.ClassName)
@@ -18516,6 +18522,8 @@ do
 						return roblox.Vector2.new(size.X.Offset * SCALE, tall * SCALE)
 					elseif key == "AbsolutePosition" then
 						return roblox.Vector2.new(0, 0)
+					elseif key == "AbsoluteContentSize" then
+						return roblox.Vector2.new(400, 250)
 					end
 					return o.props[key]
 				end,
@@ -18573,13 +18581,18 @@ do
 				end,
 			},
 		}
+		local dated: any = table.clone(Format)
+		dated.date = function() -- (Lune has no DateTime)
+			return "December 26, 2026"
+		end
 		local modules: any = {
+			Training = require("../src/shared/Config/Training"),
 			Ambience = { KEEP_AUDIBLE_TAG = "Keep" },
 			Items = Items,
 			Jobs = Jobs,
 			NPCs = NPCs,
 			DogWalks = require("../src/shared/Config/DogWalks"),
-			Format = Format,
+			Format = dated,
 			HudLayout = HudLayout,
 			JobBar = JobBar,
 			JobCard = JobCard,
@@ -18629,8 +18642,9 @@ do
 				return (roblox.Enum :: any)[key]
 			end,
 		})
-		local controller = luau.load(fs.readFile("src/client/Controllers/HudController.luau"), {
-			debugName = "HudController",
+		local function start(name: string): any
+			local controller = luau.load(fs.readFile(`src/client/Controllers/{name}.luau`), {
+			debugName = name,
 			environment = {
 				game = {
 					GetService = function(_, name)
@@ -18665,8 +18679,11 @@ do
 					end,
 				},
 			} :: any,
-		})()
-		controller.Start()
+			})()
+			controller.Start()
+			return controller
+		end
+		start("HudController")
 		local gui = playerGui:FindFirstChild("Hud")
 		h.gui = gui
 		h.card = gui:FindFirstChild("JobTracker")
@@ -18709,6 +18726,64 @@ do
 		end
 		function h.training(why, view, message)
 			events.TrainingUpdate.OnClientEvent.Fire(why, view, message)
+		end
+		-- a taught course's counter (TrainingController), on the same screen
+		function h.counter(): any
+			local body = new("Model")
+			local root = new("Part")
+			root.Name, root.Position, root.Parent = "HumanoidRootPart", roblox.Vector3.new(0, 3, 0), body
+			player.Character = body
+			local c: any = { controller = start("TrainingController") }
+			local function find(name: string): any
+				local function under(o: any): any
+					for _, kid in o:GetChildren() do
+						local found = if kid.Name == name then kid else under(kid)
+						if found then
+							return found
+						end
+					end
+					return nil
+				end
+				local screen = playerGui:FindFirstChild("CourseCounter")
+				return screen and under(screen)
+			end
+			function c.open(): boolean
+				local screen = playerGui:FindFirstChild("CourseCounter")
+				return screen ~= nil and screen.Enabled == true
+			end
+			function c.size(): any
+				return find("Card").Size
+			end
+			function c.text(name: string): string?
+				local o = find(name)
+				return o and o.Text
+			end
+			function c.press(name: string)
+				find(name).Activated.Fire()
+			end
+			function c.marks(): string
+				local out = {}
+				for i = 1, 9 do
+					local row = find(`Stage{i}`)
+					if row then
+						table.insert(out, row:FindFirstChild("Mark").Text)
+					end
+				end
+				return table.concat(out, " ")
+			end
+			function c.held(): string
+				local out = {}
+				for _, kid in find("Held"):GetChildren() do
+					if kid.ClassName == "TextLabel" then
+						table.insert(out, kid.Text)
+					end
+				end
+				return table.concat(out, " / ")
+			end
+			function c.walk(x: number)
+				root.Position = roblox.Vector3.new(x, 3, 0)
+			end
+			return c
 		end
 		function h.reward(info)
 			events.JobReward.OnClientEvent.Fire(info)
@@ -19009,6 +19084,99 @@ do
 		h.pass(10)
 		eq(h.folded(), false, "and it stays")
 		eq(h.tapArea.Visible, false)
+	end)
+
+	-- (Level 14, Department 12) A taught course's counter card and the job card, both run as in the game, on
+	-- what the server really sends (Util/TrainingRules.view).
+	test("course counter, played: the stages, their ticks, and one button or why not", function()
+		local Rules = require("../src/shared/Util/TrainingRules")
+		local course = require("../src/shared/Config/Training").byId.ForkliftOperator
+		local save: any = { Taught = {}, Certified = {} }
+		local function view(now: any?): any
+			local at = { level = 14, onJob = false, atEvent = false, room = true, ready = true }
+			for key, value in now or {} do
+				(at :: any)[key] = value
+			end
+			return Rules.view(save, course, at :: any)
+		end
+		local function onStage(stage: number): any
+			local tasks = course.stages[stage].tasks
+			return view({ underway = { stage = stage, say = tasks[1].say, done = 0, of = #tasks } })
+		end
+		local h = hudOn(true)
+		local counter = h.counter()
+		local heard = 0
+		counter.controller.onChange(function()
+			heard += 1
+		end)
+		eq(#counter.controller.views(), 0, "nothing for Skills before the server says")
+		h.training("State", view({ level = 13 }))
+		eq(counter.open(), false, "joining brings no card")
+		eq(counter.controller.views()[1].state == "Locked" and heard == 1, true, "but Skills knows")
+		h.training("Open", view({ level = 13 }))
+		eq(counter.open(), true, "the counter's button does")
+		eq(`{counter.text("Place")} / {counter.text("Title")}`, "T&L ACADEMY / Forklift course")
+		eq(counter.marks(), "1 2 3", "three stages, none passed")
+		eq(counter.text("About"), course.stages[1].about)
+		eq(counter.text("Go") == nil and counter.text("Why"), "Opens at Level 14")
+		eq(counter.text("Intro"), "Free, with no timer, and nobody fails. Pass every stage and you're a Certified Forklift Operator.")
+		local size = counter.size()
+		eq(size.X.Offset <= 844 - 24 and size.Y.Offset <= 390 - 16, true, "on a phone's screen")
+		-- at Level 14: every reason, in the button's place
+		for _, now in { { onJob = true }, { atEvent = true }, { room = false }, { ready = false } } do
+			h.training("State", view(now))
+			eq(counter.open() and counter.text("Go") == nil, true, "it stays, with no button")
+			eq(counter.text("Why"), view(now).why)
+		end
+		h.training("State", view())
+		eq(counter.text("Go") == "Start" and counter.text("Why") == nil, true, "then the button")
+		counter.press("Go")
+		counter.press("Go")
+		eq(table.concat(h.sent, ","), "TrainingAction Start ForkliftOperator", "a double tap asks once")
+		-- it starts: the job card has it
+		h.training("State", onStage(1))
+		eq(counter.open(), false, "it makes way")
+		eq(h.card.Visible, true)
+		local kind
+		for _, part in h.card:GetChildren() do
+			kind = kind or (if part.ClassName == "Frame" then part:FindFirstChild("Kind") else nil)
+		end
+		eq(kind.Text, "TRAINING", "not an assignment")
+		-- back at the counter in the middle of it
+		h.pass(2)
+		h.training("Open", onStage(1))
+		eq(counter.open() and counter.text("Go"), "Leave")
+		counter.press("Go")
+		eq(h.sent[2], "TrainingAction Leave ForkliftOperator")
+		h.training("State", view(), "The stages you passed are kept")
+		eq(counter.text("Go"), "Start", "left: it can start again")
+		counter.press("Close")
+		eq(counter.open(), false)
+		-- a course that ends far from the counter: no card over the game
+		h.training("State", onStage(3))
+		save.Taught.ForkliftOperator = 2
+		h.training("State", view(), "You left T&L Academy. The stages you passed are kept")
+		eq(counter.open(), false, "only the message")
+		h.training("Open", view())
+		eq(`{counter.marks()} {counter.text("Go")}`, "✓ ✓ 3 Continue", "two passed")
+		h.pass(2)
+		eq(counter.open(), true, "it stays while they stand there")
+		counter.walk(30)
+		h.pass(1)
+		eq(counter.open(), false, "and closes when they walk away")
+		counter.walk(0)
+		-- held
+		save.Taught.ForkliftOperator, save.Certified.ForkliftOperator = nil, 1798300000
+		h.training("Open", view())
+		eq(`{counter.marks()} {counter.text("Go")}`, "✓ ✓ ✓ Take it again")
+		eq(counter.held(), "✓  Certified Forklift Operator / Earned December 26, 2026. It's yours for good.")
+		eq(counter.text("Intro"), nil, "nothing left to explain")
+		-- a job afterwards has its own heading
+		h.update({ jobId = (stepped()) })
+		eq(kind.Text, "ACTIVE ASSIGNMENT")
+		for _, junk in { false, 5, {}, { id = 3 } } :: { any } do
+			h.training("Open", junk) -- (draws nothing, breaks nothing)
+		end
 	end)
 end
 
@@ -19710,10 +19878,6 @@ do
 			"the certificate line"
 		)
 		eq(SkillsView.courseNote(QualConfig.COURSES, "Advanced"), nil, "no advanced course yet")
-		local cards = SkillsView.credentialCards((QualConfig :: any).CREDENTIALS, QualConfig.TIERS, {}, function()
-			return nil
-		end)
-		eq(#cards, 0, "no credentials yet: the Advanced tier stays hidden")
 		-- past Level 10 with today's config: still Maplewood Professional, now in Westbridge
 		for level = 11, 60 do
 			local r = SkillsView.recognition(level, Milestones.LIST, Districts)
@@ -19772,45 +19936,40 @@ do
 		)
 	end)
 
-	test("phone L5 Skills: credentials under their tier, held or not held", function()
-		local centers = function(id: string): string?
-			return fx.skills.centers[id]
+	test("phone L5 Skills: a taught course's credential, with its day, or how far the player is (Level 14)", function()
+		local course = require("../src/shared/Config/Training").byId.ForkliftOperator
+		local Rules = require("../src/shared/Util/TrainingRules")
+		local data: any = { Certified = {}, Taught = {} }
+		local function rows(level: number): { any }
+			local view = Rules.view(data, course, { level = level, onJob = false, atEvent = false, room = true, ready = true })
+			return SkillsView.credentials({ view }, function(at: number): string
+				return if at > 0 then "December 26, 2026" else ""
+			end)
 		end
-		local cards = SkillsView.credentialCards(fx.skills.credentials, QualConfig.TIERS, { "ClassB", "LandscapingCertified" }, centers)
-		eq(#cards, 2, "the Foundation and Advanced tiers")
-		eq(cards[1].tier, "Foundation", "lowest tier first")
-		eq(cards[1].name, "Foundation", "its name")
-		eq(#cards[1].rows, 1, "one foundation credential")
-		eq(cards[1].rows[1].detail, nil, "no vehicle, no center: no detail")
-		eq(cards[2].tier, "Advanced", "then Advanced")
-		eq(#cards[2].rows, 3, "the academy's three; a course is never a credential")
-		local rows = cards[2].rows
-		eq(rows[1].id .. rows[2].id .. rows[3].id, "ForkliftOperatorClassBClassA", "in list order")
-		eq(rows[1].held, false, "not held")
-		eq(rows[2].held, true, "held: in the server's career.credentials")
-		eq(rows[3].held, false, "not held")
-		eq(rows[1].detail, "Forklift", "a center the phone can't name is left out")
-		eq(rows[3].detail, "Day cab with a 28-ft pup  ·  Fixture Enterprise Center", "the vehicle and the center")
-		for _, card in cards do
-			for _, row in card.rows do
-				eq(row.id ~= "FixtureNoTier", true, "a tier that isn't in TIERS isn't shown")
-			end
+		local function first(level: number): string
+			local row = rows(level)[1]
+			return `{row.name} / {row.held} / {row.detail}`
 		end
-		eq(#SkillsView.credentialCards(nil, QualConfig.TIERS, nil, centers), 0, "none: no cards")
-		eq(#SkillsView.credentialCards({ { id = 1 } } :: any, QualConfig.TIERS, nil, centers), 0, "junk is skipped")
-		local src = require("@lune/fs").readFile("src/client/Controllers/SkillsApp.luau")
-		ok(src:find("(Qualifications :: any).CREDENTIALS", 1, true) ~= nil, "Skills reads the credentials")
-		ok(
-			src:find("Qualifications.TIERS,\n\t\theld.credentials,", 1, true) ~= nil,
-			"held, from the server's own credentials list (Gameplay), never the certificates list"
-		)
-		-- before the server sends its credentials list (none in config yet), none is held
-		local certOnly = SkillsView.credentialCards(fx.skills.credentials, QualConfig.TIERS, nil, centers)
-		for _, card in certOnly do
-			for _, row in card.rows do
-				eq(row.held, false, `{row.id}: no credentials list, not held`)
-			end
-		end
+		eq(#SkillsView.credentials({}, tostring :: any), 0, "nothing from the server: no card")
+		eq(#rows(13), 0, "Level 13: nothing yet")
+		eq(first(14), "Certified Forklift Operator / false / Not earned yet. The forklift course is free, any time, at the T&L Academy.")
+		data.Taught.ForkliftOperator = 2
+		eq(first(14), "Certified Forklift Operator / false / 2 of 3 stages passed. Carry on any time at the T&L Academy.")
+		data.Taught.ForkliftOperator, data.Certified.ForkliftOperator = nil, 1798300000
+		eq(first(14), "Certified Forklift Operator / true / Earned December 26, 2026  ·  T&L Academy")
+		data.Certified.ForkliftOperator = true
+		eq(first(14), "Certified Forklift Operator / true / T&L Academy", "no day saved: none said")
+
+		-- the app: on the Career tab, which the level-up card's Open goes to; and what comes on joining isn't
+		-- lost to another listener
+		local fs = require("@lune/fs")
+		local src = fs.readFile("src/client/Controllers/SkillsApp.luau")
+		eq(src:find("SkillsView.credentials(TrainingController.views()", 1, true) ~= nil, true, "from the courses")
+		eq(src:find("tab, nextTab = nextTab or \"Overview\", nil", 1, true) ~= nil, true, "one opening only")
+		local card = fs.readFile("src/client/Controllers/UnlockController.luau")
+		eq(card:find("SkillsApp.openOnCareer()", 1, true) ~= nil, true, "Open goes to the Career tab")
+		local order = fs.readFile("src/client/init.client.luau"):match("CONTROLLER_ORDER = (%b{})")
+		eq(order:gsub("%-%-[^\n]*", ""):match('"(%a+)"'), "TrainingController", "the first to listen")
 	end)
 
 	test("phone L6 Home: the studio reads as before, with its type and district", function()
@@ -26883,6 +27042,58 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 	-- the job bar counts pallets
 	local JobBar = require("../src/shared/Util/JobBar")
 	eq(JobBar.work({ label = "Put the delivery away", kind = "Forklift", cleared = 2, needed = 4 } :: any).count, "2/4", "2/4, not a percentage")
+end)
+
+test("level-up card: the forklift course has one line, from Level 14 and both switches, and no job beside it", function()
+	local courses = require("../src/shared/Config/Training").COURSES
+	local entries = Unlocks.build({ courses = courses, jobs = Jobs, npcs = NPCs, events = require("../src/shared/Config/Events").LIST })
+	local fresh = Unlocks.fresh(entries, 14, {})
+	local line, count = nil, 0
+	for _, e in Unlocks.onCard(fresh) do
+		if e.level == 14 then
+			line, count = e, count + 1
+		end
+	end
+	eq(count, 1, "one line")
+	eq(line.key == "Course:ForkliftOperator" and line.name, "Forklift course")
+	eq(line.detail, "Free at the T&L Academy. Pass it and you're a Certified Forklift Operator.")
+	eq(line.app == "Skills" and line.price == nil, true, "its Open goes to Skills, and it has no price")
+	local card = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	-- every kind of line has a heading, or it would be on the card and never seen
+	for _, e in Unlocks.onCard(entries) do
+		eq(card:find(`\{ kind = "{e.kind}", title = `, 1, true) ~= nil, true, e.kind)
+	end
+
+	-- the server's own card, with the switches on and off
+	for _, on in { true, false } do
+		local world = require("./server-sandbox").new({
+			real = { "UnlockService" },
+			services = { ProfessionalService = { cardFor = function() return nil end } },
+			patch = {
+				Levels = function(source: string): string
+					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {on}\n`))
+				end,
+			},
+		})
+		local _, _, save = forkliftWorld(1, {})
+		local data = save()
+		data.TotalXP -= 1
+		local a = world.join(data)
+		world.service("UnlockService").Start()
+		world.ask(a, "GetUnlocks")
+		world.advance(3)
+		data.TotalXP += 1
+		world.advance(3)
+		local kind, sent = world.last("UnlockUpdate")
+		eq(kind == "Card" and sent.to, 14, "the Level 14 card")
+		local found = false
+		for _, e in sent.entries do
+			found = found or e.key == "Course:ForkliftOperator"
+		end
+		eq(found, on, `forklifts {on}`)
+		eq(world.ask(a, "GetUnlocks").badges.Skills ~= nil, on, "and a badge on Skills")
+	end
 end)
 
 print(`\n{passed} passed, {failed} failed`)

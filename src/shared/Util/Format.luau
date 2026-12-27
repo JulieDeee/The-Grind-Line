@@ -54,6 +54,18 @@ function Format.ago(seconds: number): string
 	return `{s // 86400} days ago`
 end
 
+-- A day in the player's own time zone, from os.time(): "Dec 26", or "December 26, 2026" when `long`. Empty
+-- when there's none to show (and in Lune, which has no DateTime).
+function Format.date(at: number, long: boolean?): string
+	if at <= 0 then
+		return ""
+	end
+	local ok, text = pcall(function()
+		return DateTime.fromUnixTimestamp(at):FormatLocalTime(if long then "LL" else "MMM D", "en-us")
+	end)
+	return if ok then text else ""
+end
+
 -- Studs to a short distance for the job marker, using Roblox's usual 1 stud = 0.28 m:
 -- 150 -> "42 m". Very close reads "Here".
 function Format.distance(studs: number): string

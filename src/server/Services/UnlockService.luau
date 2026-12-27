@@ -30,6 +30,7 @@ local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Training = require(ReplicatedStorage.Shared.Config.Training)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Unlocks = require(ReplicatedStorage.Shared.Util.Unlocks)
@@ -51,6 +52,7 @@ local entries = Unlocks.build({
 	npcs = NPCs,
 	events = Events.LIST,
 	milestones = Milestones.LIST,
+	courses = if Training.OPEN then Training.COURSES else nil, -- (Level 14)
 })
 local byKey: { [string]: Unlocks.Entry } = {}
 for _, e in entries do

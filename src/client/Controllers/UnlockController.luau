@@ -31,6 +31,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Unlocks = require(ReplicatedStorage.Shared.Util.Unlocks)
 local PhoneController = require(script.Parent.PhoneController)
+local SkillsApp = require(script.Parent.SkillsApp)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -48,6 +49,7 @@ local SECTIONS: { { kind: string, title: string } } = {
 	{ kind = "Equipment", title = "EQUIPMENT" },
 	{ kind = "Home", title = "FOR YOUR HOME" },
 	{ kind = "Clothing", title = "AT THREADS" },
+	{ kind = "Course", title = "TRAINING" }, -- (Level 14)
 	{ kind = "Opportunity", title = "CLUBS AND EVENTS" },
 }
 
@@ -270,6 +272,9 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 				close(nil)
 				PhoneController.OpenShop(e.shop, itemId)
 			else
+				if e.kind == "Course" then
+					SkillsApp.openOnCareer() -- (Level 14) where its credential is
+				end
 				close(app.id)
 			end
 		end)
