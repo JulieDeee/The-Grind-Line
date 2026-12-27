@@ -484,6 +484,7 @@ local VIEW_FROM = {
 	WashPad = Vector3.new(0.4, 0.5, 1),
 	DryingTowel = Vector3.new(0.3, 0.3, 1),
 	WideNozzle = Vector3.new(1, 0.4, 0.4),
+	PaintSprayer = Vector3.new(1, 0.3, -0.4), -- its side, the muzzle and the paint cup to the front
 }
 -- A long tool in a kit, turned (`turn`: a litter picker stands up with its grip at the top), longer
 -- than what's beside it (`grow`), moved by `at` and closer to the next tool by `overlap`, so the kit

@@ -77,6 +77,8 @@ Hartwell.LOOKS = {
 	SpongeCom = { base = "WashPad", tier = 3, texture = id(136760918467687) },
 	ClothCom = { base = "DryingTowel", tier = 3, texture = id(99223318120349) },
 	NozzleCom = { base = "WideNozzle", tier = 3, texture = id(79044327156673) },
+	-- (Level 14) The Paint Sprayer, as Julie approved it (2026-12-27): its own mesh, no plate.
+	PaintSprayerCom = { base = "PaintSprayer", tier = 3, texture = id(103517489526738) },
 } :: { [string]: Look }
 
 -- The tier colors (the same as Items.TIERS), for plates, the leash and the gloves.

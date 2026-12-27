@@ -139,8 +139,9 @@ return {
 	TravelCenterInside = { work = 223.0, min = 90 },
 	WillowYardDriveOne = { work = 105.4, min = 40 },
 	WillowYardDriveTwo = { work = 95.4, min = 35 },
-	-- (Level 14's joined jobs) measured in Studio 2026-12-27 at 54 to 60 fps, the same way; the two rounds'
-	-- rides along the streets' own lengths at 26 studs a second, with their hand-overs
+	-- (Level 14's joined jobs) measured in Studio 2026-12-27 at 54 to 60 fps, the same way; the two rounds
+	-- ridden on the Cruiser along the guide's own trail, every stop, and the vehicles' round played three
+	-- times (its waiting left out)
 	CommercialMotorsCare = { work = 139.6, min = 55 },
 	CollisionCare = { work = 120.3, min = 50 },
 	AutoServiceCare = { work = 141.8, min = 55 },
@@ -153,11 +154,11 @@ return {
 	EventLawnWest = { work = 123.8, min = 45 },
 	EventLawnEast = { work = 118.6, min = 45 },
 	SouthGreenLake = { work = 120.9, min = 50 },
-	LinenRoundFour = { work = 107.8, min = 5 },
-	CollectionRouteFour = { work = 122.5, min = 5 },
+	LinenRoundFour = { work = 103.6, min = 5 },
+	CollectionRouteFour = { work = 109.3, min = 5 },
 	CommerceBikeLanePainting = { work = 92.9, min = 40 },
 	GatewayBikeLanePainting = { work = 101.0, min = 45 },
 	WillowYardFenceOne = { work = 152.1, min = 60 },
 	WillowYardFenceTwo = { work = 147.4, min = 60 },
-	FleetWashRoute = { work = 170.0, min = 70 }, -- 80 spots a pass on each of the five
+	FleetWashRoute = { work = 162.0, min = 70 }, -- 80 spots a pass on each of the five
 }

@@ -715,9 +715,9 @@ local LIST: { ItemDef } = {
 		model = "PaintBrushPro",
 		available = true,
 	},
-	-- (Level 14; Julie, 2026-12-26) The Paint Sprayer, $900: about 40% less time on a home's back fence, and
-	-- quicker than the Pro's wide roller on the ground. Pay and XP stay the same. Not in Shopping yet: its
-	-- look isn't made, and Julie sees its picture first (then available = Levels.LEVEL_14, unlisted = nil).
+	-- (Level 14; Julie, 2026-12-27, on its picture: "Paint sprayer for $1000") The Paint Sprayer: about 40%
+	-- less time on a home's back fence, and quicker than the Pro's wide roller on the ground. Pay and XP
+	-- stay the same. On sale with Level 14's switch.
 	{
 		id = "PaintSprayer",
 		name = "Paint Sprayer",
@@ -726,16 +726,17 @@ local LIST: { ItemDef } = {
 		category = "Equipment",
 		tier = 3,
 		slot = "Paintbrush",
-		price = 900,
+		price = 1000,
 		requires = { level = 14 },
 		jobs = PAINT_JOBS,
 		benefits = {
 			summary = "Covers fences and painted ground fastest.",
 			steps = { Paint = { reach = 2.2, pace = 4.6 } },
 		},
-		available = false,
-		unlisted = true,
+		model = "PaintSprayerCom",
 		soldAlone = true,
+		available = Levels.LEVEL_14,
+		unlisted = not Levels.LEVEL_14,
 	},
 	{
 		id = "ProPressureWasher",

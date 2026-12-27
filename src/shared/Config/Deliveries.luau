@@ -450,10 +450,11 @@ Deliveries.LIST = {
 			{
 				level = 14,
 				packages = 4,
-				pay = 250,
-				xp = 205,
-				skills = { Logistics = 100, CustomerService = 10 },
-				estimatedSeconds = 120,
+				-- (ridden in Studio 2026-12-27: 109 s, so paid for 105; it was $250 and 205 XP at 120)
+				pay = 220,
+				xp = 180,
+				skills = { Logistics = 90, CustomerService = 10 },
+				estimatedSeconds = 105,
 			},
 		},
 	},

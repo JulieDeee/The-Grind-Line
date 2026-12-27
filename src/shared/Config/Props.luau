@@ -1139,6 +1139,9 @@ local Props: { [string]: Prop } = {
 			},
 		},
 	},
+	-- (Level 14, 2026-12-27; Julie: approved as pictured) The Paint Sprayer: a cordless spray gun in
+	-- blue, its white paint cup under the muzzle (-Z) and its battery at the bottom.
+	PaintSprayer = single("PaintSprayer", 71993116250985, 103517489526738, Vector3.new(0.325, 1, 0.924)),
 }
 
 for _, name in notUploaded do

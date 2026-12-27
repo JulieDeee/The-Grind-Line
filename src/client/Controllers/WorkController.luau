@@ -239,6 +239,36 @@ local function emit(owner: number, partName: string, emitterName: string, count:
 	end
 end
 
+-- (Level 14) The Paint Sprayer's fan of paint and its hiss, on while paint goes on and off a moment after
+-- the last of it. false if this player isn't holding one (a brush or a roller makes its own sound).
+local SPRAY_TAIL = 0.35
+local sprayedAt: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+local function sprayPaint(owner: number): boolean
+	local muzzle = equipmentPart(owner, "Muzzle")
+	local fan = muzzle and muzzle:FindFirstChild("Fan") :: ParticleEmitter?
+	if not muzzle or not fan then
+		return false
+	end
+	local hiss = muzzle:FindFirstChild("Hiss") :: Sound?
+	local now = os.clock()
+	sprayedAt[muzzle] = now
+	if not fan.Enabled then
+		fan.Enabled = true
+		if hiss then
+			hiss:Play()
+		end
+	end
+	task.delay(SPRAY_TAIL, function()
+		if sprayedAt[muzzle] == now then
+			fan.Enabled = false
+			if hiss then
+				hiss:Stop()
+			end
+		end
+	end)
+	return true
+end
+
 -- Spot visuals ------------------------------------------------------------------------------------
 
 local function kindOf(w: Work, index: number): Jobs.Kind
@@ -1587,10 +1617,14 @@ local function showCleared(w: Work, index: number)
 		if visual then
 			fadePatch(visual, 0.35)
 		end
-		stroke(w, index, Sounds.Brush, 0.14)
+		if not w.loading and not sprayPaint(w.owner) then
+			stroke(w, index, Sounds.Brush, 0.14)
+		end
 	elseif kind == "Paint" then
 		paintBoard(w, index, true, if w.loading then 0 else 0.4)
-		stroke(w, index, Sounds.Brush, 0.18)
+		if not w.loading and not sprayPaint(w.owner) then
+			stroke(w, index, Sounds.Brush, 0.18)
+		end
 	elseif kind == "Dust" or kind == "Wipe" then
 		-- Vacuumed up / wiped off: the dust fades, and a clean tabletop glints now and then.
 		w.visuals[index] = nil
