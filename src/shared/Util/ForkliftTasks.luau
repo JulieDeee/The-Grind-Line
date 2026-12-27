@@ -21,9 +21,9 @@ export type Task = {
 	forks: string?, -- "Down" or "Shelf1"
 }
 
--- What ForkliftService reports (the fields depend on `kind`): GotIn (`first`), GotOut, Stopped (`box`),
--- Left (`box`), Forks (`height`), PickedUp (`pallet`, `from`), SetDown (`pallet`, `place`, `square`),
--- WentBack (`pallet`), Bumped, Gone.
+-- What ForkliftService reports (the fields depend on `kind`): GotIn (`first`), GotOut (the forks come down by
+-- themselves, and nothing else says so), Stopped (`box`), Left (`box`), Forks (`height`), PickedUp (`pallet`,
+-- `from`), SetDown (`pallet`, `place`, `square`), WentBack (`pallet`), Bumped, Gone.
 export type Event = {
 	kind: string,
 	first: boolean?,
@@ -99,6 +99,8 @@ function ForkliftTasks.hear(run: Run, event: Event): boolean
 		run.at = nil
 	elseif kind == "Forks" and event.height then
 		run.height = event.height
+	elseif kind == "GotOut" then
+		run.height = "Down"
 	elseif event.pallet and (kind == "PickedUp" or kind == "WentBack" or kind == "SetDown") then
 		run.at = nil -- (it has moved since it last stopped in a box)
 		for i, task in run.tasks do

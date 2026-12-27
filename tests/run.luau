@@ -26445,6 +26445,11 @@ test("Level 14's forklift tasks: pallets in any order, stops and forks in turn, 
 	eq(hear("Stopped", { box = "Bay" }), false, "in the bay with the forks up")
 	eq(hear("Forks", { height = "Down" }), true, "forks down: parked")
 	eq(Tasks.finished(run), true, "all done")
+	-- getting out brings the forks down, with no other word of it: nobody's asked to lower them again
+	local lower = Tasks.new({ { forks = "Shelf1", say = "up" }, { forks = "Down", say = "down" } })
+	Tasks.hear(lower, { kind = "Forks", height = "Shelf1" })
+	eq(Tasks.count(lower) == 1 and Tasks.hear(lower, { kind = "GotOut" }), true, "out with the forks up")
+	eq(Tasks.finished(lower), true, "they're down")
 	eq(Tasks.accepts(run).One == "Here" and Tasks.accepts(run).Two == "There", true, "where each may go down")
 	-- how squarely they went down only ever helps
 	eq(Tasks.quality({}), 1, "nothing to judge")
@@ -26852,6 +26857,7 @@ test("Level 14 on the real server: the course from the counter to the credential
 	eq(told[a], 1, "one message at Level 14, once")
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
 	eq(fork.out[a], nil, "only at the counter")
+	eq(select(3, world.last("TrainingUpdate")), "Go up to the T&L Academy's counter to start", "and it says so")
 	-- the counter's button brings the card; a job, or Level 13, holds it back
 	local function card(): (any, string?)
 		local _, view, message = world.last("TrainingUpdate")
