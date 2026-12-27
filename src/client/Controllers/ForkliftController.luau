@@ -19,7 +19,6 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Forklifts = require(ReplicatedStorage.Shared.Config.Forklifts)
-local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ForkliftDrive = require(ReplicatedStorage.Shared.Util.ForkliftDrive)
@@ -60,6 +59,7 @@ type Job = {
 	light: Highlight,
 	arrow: BillboardGui,
 	aside: { [BasePart]: { hidden: number, collide: boolean } },
+	signs: { SurfaceGui }, -- the closed trailer's lettering, off meanwhile
 	faded: { [BasePart]: number },
 	waiting: number, -- until when it stands still for the server's answer
 	reached: number?, -- the last stop told to the server
@@ -74,7 +74,7 @@ local actions: { [string]: InputAction } = {}
 local touch = { forward = 0, back = 0, steer = 0 }
 local slowOn = false
 local lookYaw, lookPitch, lookIdle = 0, 0, 0
-local camera = { yaw = nil :: number?, near = 0, height = 0 }
+local camera = { yaw = nil :: number?, near = 0, height = 0, inside = 0 }
 
 -- interface
 local gui: ScreenGui
@@ -314,35 +314,119 @@ local function setAside(j: Job)
 	end
 end
 
+-- The trailer at the dock, open: its lining, floor and roof, the tilted dock plate and a dock light, on this
+-- screen only. The one on the map is a closed box, and it's hidden for as long as this stands.
+local function openTrailer(j: Job)
+	local t = j.building.trailer
+	if not t then
+		return
+	end
+	local at: Instance? = Workspace
+	for _, name in j.building.map do
+		at = at and at:FindFirstChild(name)
+	end
+	for _, path in (j.building.hide or {}) :: { { string } } do
+		local from = at
+		for i = 1, #path - 1 do
+			from = from and from:FindFirstChild(path[i])
+		end
+		for _, found in (if from then from:GetChildren() else {}) :: { Instance } do
+			if found.Name == path[#path] then
+				local parts = found:GetDescendants()
+				table.insert(parts, found)
+				for _, p in parts do
+					-- (unseen pieces too: a solid one would stop the driver at the open end)
+					if p:IsA("BasePart") and (p.Transparency < 1 or p.CanCollide) and not j.aside[p] then
+						j.aside[p] = { hidden = p.LocalTransparencyModifier, collide = p.CanCollide }
+						p.LocalTransparencyModifier = 1
+						p.CanCollide = false
+					elseif p:IsA("SurfaceGui") and p.Enabled then
+						-- (lettering shows whether or not what it's on does)
+						p.Enabled = false
+						table.insert(j.signs, p)
+					end
+				end
+			end
+		end
+	end
+	local m = Instance.new("Model")
+	m.Name = "Trailer"
+	local base = j.building.floor
+	local function piece(name: string, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, color: Color3, material: Enum.Material): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = Vector3.new(x1 - x0, y1 - y0, z1 - z0)
+		p.CFrame = CFrame.new((x0 + x1) / 2, base + (y0 + y1) / 2, (z0 + z1) / 2)
+		p.Color = color
+		p.Material = material
+		p.Anchored = true
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Parent = m
+		return p
+	end
+	local WHITE, PLY = Color3.fromRGB(222, 224, 222), Color3.fromRGB(176, 146, 104)
+	local STEEL, OAK = Color3.fromRGB(150, 153, 156), Color3.fromRGB(122, 90, 58)
+	local M = Enum.Material
+	-- the floor: oak boards running in, a steel threshold at the tail
+	local boards = 10
+	local wide = (t.x1 - t.x0) / boards
+	for i = 0, boards - 1 do
+		local shade = OAK:Lerp(Color3.new(0, 0, 0), (i * 3 % 4) * 0.04)
+		piece("Floor", t.x0 + i * wide, t.x0 + (i + 1) * wide - 0.03, t.z0 + 0.4, t.z1, t.floor - 0.3, t.floor, shade, M.Wood)
+	end
+	piece("UnderFloor", t.x0, t.x1, t.z0, t.z1, t.floor - 0.5, t.floor - 0.06, Color3.fromRGB(52, 42, 32), M.Wood)
+	piece("Threshold", t.x0 - 0.3, t.x1 + 0.3, t.z0 - 0.1, t.z0 + 0.4, t.floor - 0.5, t.floor + 0.01, STEEL, M.DiamondPlate)
+	-- the walls: plywood below, white panels above, two steel tracks for the load straps
+	for _, side in { { t.x0 - 0.3, t.x0, 1 }, { t.x1, t.x1 + 0.3, -1 } } do
+		local a, b, into = side[1], side[2], side[3]
+		piece("Wall", a, b, t.z0, t.z1, t.floor + 4, t.ceiling, WHITE, M.SmoothPlastic)
+		piece("Lining", a, b, t.z0, t.z1, t.floor - 0.5, t.floor + 4, PLY, M.Wood)
+		local face = if into > 0 then b else a
+		for _, y in { t.floor + 0.35, t.floor + 3.9, t.floor + 6.6 } do
+			piece("Track", math.min(face, face + into * 0.05), math.max(face, face + into * 0.05), t.z0 + 0.4, t.z1, y, y + 0.35, STEEL, M.Metal)
+		end
+		for z = t.z0 + 4, t.z1 - 1, 4 do
+			piece("Post", math.min(face, face + into * 0.04), math.max(face, face + into * 0.04), z - 0.12, z + 0.12, t.floor + 4.25, t.ceiling, Color3.fromRGB(204, 206, 205), M.SmoothPlastic)
+		end
+		-- the frame round the doorway
+		piece("Frame", a - 0.1, b, t.z0 - 0.1, t.z0 + 0.25, t.floor - 0.5, t.ceiling + 0.4, STEEL, M.Metal)
+	end
+	piece("Nose", t.x0, t.x1, t.z1, t.z1 + 0.3, t.floor - 0.5, t.ceiling, WHITE, M.SmoothPlastic)
+	piece("Roof", t.x0 - 0.3, t.x1 + 0.3, t.z0, t.z1 + 0.3, t.ceiling, t.ceiling + 0.2, Color3.fromRGB(236, 238, 236), M.SmoothPlastic)
+	piece("Frame", t.x0 - 0.4, t.x1 + 0.4, t.z0 - 0.1, t.z0 + 0.25, t.ceiling, t.ceiling + 0.4, STEEL, M.Metal)
+	for z = t.z0 + 2, t.z1 - 1, 2 do
+		piece("Bow", t.x0, t.x1, z - 0.08, z + 0.08, t.ceiling - 0.12, t.ceiling, STEEL, M.Metal)
+	end
+	-- the dock plate up to it, and its lip over the gap
+	local top = t.z0 - 2 -- (level with the trailer's floor from here in)
+	local rise, run = t.floor, top - t.plate
+	local plate = piece("DockPlate", t.x0 + 0.6, t.x1 - 0.6, t.plate, top, 0, 0.1, Color3.fromRGB(128, 130, 132), M.DiamondPlate)
+	plate.Size = Vector3.new(plate.Size.X, 0.1, math.sqrt(rise * rise + run * run))
+	plate.CFrame = CFrame.lookAt(Vector3.new((t.x0 + t.x1) / 2, base + rise / 2 - 0.04, (t.plate + top) / 2), Vector3.new((t.x0 + t.x1) / 2, base + rise - 0.04, top))
+	piece("Lip", t.x0 + 0.6, t.x1 - 0.6, top - 0.02, t.z0 + 0.3, t.floor - 0.1, t.floor + 0.02, Color3.fromRGB(128, 130, 132), M.DiamondPlate)
+	for _, x in { t.x0 + 0.6, t.x1 - 0.75 } do
+		local edge = piece("PlateEdge", x, x + 0.15, t.plate, top, 0, 0.1, Color3.fromRGB(236, 190, 40), M.SmoothPlastic)
+		edge.Size = Vector3.new(0.15, 0.12, plate.Size.Z)
+		edge.CFrame = plate.CFrame.Rotation + Vector3.new(x + 0.075, plate.Position.Y + 0.01, plate.Position.Z)
+	end
+	-- the dock light shining in
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Back
+	light.Angle = 100
+	light.Range = 36
+	light.Brightness = 1.6
+	light.Color = Color3.fromRGB(255, 244, 224)
+	local head = piece("DockLight", t.x1 - 1, t.x1 - 0.6, t.z0 - 0.4, t.z0, t.ceiling - 0.5, t.ceiling - 0.1, Color3.fromRGB(250, 244, 226), M.Neon)
+	light.Parent = head
+	m.Parent = j.props
+end
+
 local function clearFades(j: Job)
 	for p, was in j.faded do
 		p.LocalTransparencyModifier = was
 	end
 	table.clear(j.faded)
-end
-
--- (2026-12-27, driven in Studio) A trailer's body is one solid block to a player's: the driver's own shoulders
--- struck its open end, and turned the forklift aside halfway in. While they're in the seat it lets them through.
-local hollows: { [BasePart]: boolean } = {}
-local function openHollows(j: Job)
-	for _, path in j.building.hollow or {} do
-		local at: Instance? = Workspace
-		for _, list in { j.building.map, path } do
-			for _, name in list do
-				at = at and at:FindFirstChild(name)
-			end
-		end
-		if at and at:IsA("BasePart") and hollows[at] == nil then
-			hollows[at] = at.CanCollide
-			at.CanCollide = false
-		end
-	end
-end
-local function closeHollows()
-	for p, was in hollows do
-		p.CanCollide = was
-	end
-	table.clear(hollows)
 end
 
 local function dropJob()
@@ -351,11 +435,13 @@ local function dropJob()
 		return
 	end
 	job = nil
-	closeHollows()
 	clearFades(j)
 	for p, was in j.aside do
 		p.LocalTransparencyModifier = was.hidden
 		p.CanCollide = was.collide
+	end
+	for _, sign in j.signs do
+		sign.Enabled = true
 	end
 	j.props:Destroy()
 end
@@ -857,7 +943,6 @@ local function getIn()
 		return
 	end
 	j.driving = true
-	openHollows(j)
 	local s = j.state
 	s.speed, s.steer, s.lift, s.stop = 0, 0, 0, 1
 	j.reached = 1
@@ -888,7 +973,6 @@ local function getOut()
 		return
 	end
 	j.driving = false
-	closeHollows()
 	clearFades(j)
 	j.state.stop, j.state.speed = 1, 0
 	pcall(player.SetAttribute, player, "DrivingRole", nil)
@@ -962,13 +1046,12 @@ local function drive(j: Job, root: BasePart, dt: number)
 	local rise = ForkliftDrive.floorAt(j.world, s.x, s.z)
 	local place, aim = ForkliftWork.nearest(j.work, s, s.lift + rise, load == nil)
 	local near = rise > 0
+	local help = false
 	if place and aim then
 		near = near or (math.abs(aim.along) < 5 and math.abs(aim.side) < 2)
 		local accepts = j.work.accepts
 		local ours = load == nil or not accepts or accepts[j.work.carrying :: string] == place.id
-		if ours and wantDrive > 0 and math.abs(wantSteer) < 0.05 then
-			wantSteer = ForkliftDrive.guide(HANDLING, aim) or wantSteer
-		end
+		help = ours and wantDrive > 0 and math.abs(wantSteer) < 0.05
 	end
 	local before = math.abs(s.speed)
 	local hit = ForkliftDrive.step(HANDLING, s, {
@@ -977,6 +1060,9 @@ local function drive(j: Job, root: BasePart, dt: number)
 		slow = slowOn or near,
 		touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch,
 	}, j.world, load, dt)
+	if help and aim then
+		ForkliftDrive.help(s, aim, wantDrive * HANDLING.slowSpeed, j.world, load, dt)
+	end
 	if hit and not j.bumped then
 		if hit == "Edge" then
 			notice("The work area ends here")
@@ -993,7 +1079,10 @@ local function drive(j: Job, root: BasePart, dt: number)
 	-- there it is. The server and the other screens get it from here
 	local at = frame(j, s)
 	root.CFrame = at
-	root.AssemblyLinearVelocity = at.LookVector * s.speed + Vector3.new(0, Workspace.Gravity * dt, 0)
+	-- (up just enough that a frame of falling, in physics' steps of 1/240 s, ends level: any more and it
+	-- floats at low frame rates)
+	local up = Workspace.Gravity * (dt + 1 / 240) / 2
+	root.AssemblyLinearVelocity = at.LookVector * s.speed + Vector3.new(0, up, 0)
 	root.AssemblyAngularVelocity = Vector3.new(0, -s.speed * ForkliftDrive.curve(HANDLING, s.steer), 0)
 end
 
@@ -1029,9 +1118,14 @@ local function look(j: Job, dt: number)
 	local close = if aim and aim.along < 5 and math.abs(aim.side) < 2.5 then 1 else 0
 	camera.near += (close - camera.near) * math.min(1, dt * 2.5)
 	camera.height += (s.lift - camera.height) * math.min(1, dt * 4)
-	local near, lift = camera.near, camera.height
+	-- in the trailer: down through the door and under its roof, close behind, looking through the forklift
+	local t = j.building.trailer
+	local within = t ~= nil and ForkliftDrive.floorAt(j.world, s.x, s.z) > 0
+	camera.inside += ((if within then 1 else 0) - camera.inside) * math.min(1, dt * 3)
+	local inside = camera.inside
+	local near, lift = camera.near * (1 - inside), camera.height
 	local focus = (at * CFrame.new(0, 0, -1 - 3 * near)).Position + Vector3.new(0, 3 - 1.5 * near + lift * 0.8, 0)
-	local distance = 15 - 4 * near
+	local distance = 15 - 4 * near - 5.5 * inside
 	local height = 9.5 + lift * 0.35 + lookPitch * 12
 	local turned = yaw + lookYaw
 	local want = focus + Vector3.new(math.sin(turned) * distance, height, math.cos(turned) * distance)
@@ -1040,6 +1134,12 @@ local function look(j: Job, dt: number)
 	local x, z = math.clamp(want.X, r.x0, r.x1), math.clamp(want.Z, r.z0, r.z1)
 	local short = math.sqrt((want.X - x) ^ 2 + (want.Z - z) ^ 2)
 	local y = math.min(want.Y + short * 0.5, j.building.floor + 20)
+	if t and inside > 0.01 then
+		local tx, tz = math.clamp(want.X, t.x0 + 0.6, t.x1 - 0.6), math.min(want.Z, t.z1 - 1)
+		x, z = x + (tx - x) * inside, z + (tz - z) * inside
+		y += (math.min(want.Y, j.building.floor + t.ceiling - 0.45) - y) * inside
+		focus += at:VectorToWorldSpace(Vector3.new(0, -2, -3)) * inside
+	end
 	local from = Vector3.new(x, y, z)
 	if (Vector3.new(from.X - focus.X, 0, from.Z - focus.Z)).Magnitude < 1 then
 		from += at.LookVector * -1
@@ -1047,7 +1147,7 @@ local function look(j: Job, dt: number)
 	cam.CFrame = CFrame.lookAt(from, focus)
 end
 
--- Whatever stands between the camera and the forks fades: racks, a trailer's roof, a wall.
+-- Whatever stands between the camera and the forks fades: racks, a wall.
 local fadeAt = 0
 local function fade(j: Job)
 	local now = os.clock()
@@ -1088,7 +1188,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Every forklift near this screen
 ----------------------------------------------------------------------------------------------------
-type Looks = { lift: number, spin: number, load: Model?, loadName: string, shown: boolean, horn: AudioPlayer? }
+type Looks = { lift: number, spin: number, load: Model?, loadName: string, shown: boolean, horn: AudioPlayer?, by: number, clear: boolean }
 local seen: { [Model]: Looks } = {}
 
 local function hornOf(root: BasePart): AudioPlayer?
@@ -1120,6 +1220,15 @@ local function turn(root: BasePart, name: string, to: CFrame)
 	end
 end
 
+-- All of it but the forks (and what's on them).
+local function seeThrough(model: Model?, on: boolean)
+	for _, p in (if model then model:GetDescendants() else {}) :: { Instance } do
+		if p:IsA("BasePart") and not p:FindFirstAncestor("Carriage") then
+			p.LocalTransparencyModifier = if on then 0.7 else 0
+		end
+	end
+end
+
 local function dress(model: Model, dt: number)
 	local root = model.PrimaryPart
 	if not root then
@@ -1127,7 +1236,7 @@ local function dress(model: Model, dt: number)
 	end
 	local l = seen[model]
 	if not l then
-		l = { lift = 0, spin = 0, load = nil, loadName = "", shown = true, horn = nil }
+		l = { lift = 0, spin = 0, load = nil, loadName = "", shown = true, horn = nil, by = 0, clear = false }
 		seen[model] = l
 	end
 	local j = job
@@ -1142,9 +1251,21 @@ local function dress(model: Model, dt: number)
 			end
 		end
 	end
+	-- in the trailer the driver sees the forks through it (and through themselves)
+	local clear = mine and j ~= nil and j.driving and camera.inside > 0.5
+	if clear ~= l.clear then
+		l.clear = clear
+		seeThrough(model, clear)
+		seeThrough(player.Character, clear)
+	end
 	local prompt = root:FindFirstChild("Enter", true)
 	if prompt and prompt:IsA("ProximityPrompt") then
-		prompt.Enabled = mine and not (j ~= nil and j.driving)
+		-- Off until they've been near it a moment: one that's already on when they (or it) first appear within
+		-- its reach stays hidden until they walk away and back (Studio, 2026-12-27).
+		local character = player.Character
+		local near = character ~= nil and (character:GetPivot().Position - root.Position).Magnitude < 14
+		l.by = if near then l.by + dt else 0
+		prompt.Enabled = mine and l.by > 0.3 and not (j ~= nil and j.driving)
 	end
 	if not show or (root.Position - Workspace.CurrentCamera.CFrame.Position).Magnitude > EFFECTS_RANGE then
 		return
@@ -1272,6 +1393,7 @@ local function begin(data: any)
 		light = light,
 		arrow = arrow,
 		aside = {},
+		signs = {},
 		faded = {},
 		waiting = 0,
 		reached = 1,
@@ -1279,11 +1401,9 @@ local function begin(data: any)
 		bumped = false,
 	}
 	job = j
-	if wasDriving then
-		openHollows(j)
-	end
 	camera.yaw = nil
 	setAside(j)
+	openTrailer(j)
 	rebuild(j)
 	placePallets(j)
 	if b.cones and not hasPallets(j) then
@@ -1351,9 +1471,9 @@ local HEARS: { [string]: (data: any) -> () } = {
 }
 
 function ForkliftController.Start()
-	if not Levels.FORKLIFTS then
-		return -- (off: no controls, no per-frame work)
-	end
+	-- (nothing at all runs here until the server has put a first forklift out: no controls, no per-frame work.
+	-- What it sent meanwhile is kept by the engine and heard once this is listening)
+	local folder = Workspace:WaitForChild("Forklifts", math.huge)
 	setupInput()
 	setupGui()
 	Net.event("ForkliftUpdate").OnClientEvent:Connect(function(kind: string, data: any)
@@ -1397,7 +1517,6 @@ function ForkliftController.Start()
 		end
 	end)
 
-	local folder = Workspace:WaitForChild("Forklifts", 30)
 	local laidOut = 0
 	RunService.RenderStepped:Connect(function(dt)
 		if folder then
@@ -1407,8 +1526,11 @@ function ForkliftController.Start()
 				end
 			end
 		end
-		for model in seen do
+		for model, l in seen do
 			if not model.Parent then
+				if l.clear then
+					seeThrough(player.Character, false)
+				end
 				seen[model] = nil
 			end
 		end

@@ -17,10 +17,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Training = require(ReplicatedStorage.Shared.Config.Training)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
+local ForkliftTasks = require(ReplicatedStorage.Shared.Util.ForkliftTasks)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local DrivingService = require(script.Parent.DrivingService)
+local ForkliftService = require(script.Parent.ForkliftService)
 local WorkBarrierService = require(script.Parent.WorkBarrierService)
 
 local DriveTestService = {}
@@ -51,9 +55,36 @@ for _, s in SITES do
 	siteById[s.id] = s
 end
 
+-- (Level 14) The forklift tests: the course's stages and the forklift jobs, with their own pallets and tasks
+-- (Config/Training, Config/Jobs), switched on or not. Only the driving: no pay, no XP, no credential.
+type ForkliftTest = { id: string, name: string, building: string, stages: { any } }
+local FORKLIFT_TESTS: { ForkliftTest } = {}
+for _, course in Training.COURSES do
+	table.insert(FORKLIFT_TESTS, { id = course.id, name = "The whole course", building = course.building, stages = course.stages })
+	for i, stage in course.stages do
+		table.insert(FORKLIFT_TESTS, { id = `{course.id} {i}`, name = `Stage {i}: {stage.name}`, building = course.building, stages = { stage } })
+	end
+end
+do
+	local jobs = {}
+	for _, def in Jobs :: any do
+		if type(def) == "table" and type(def.pallets) == "table" and type(def.id) == "string" then
+			table.insert(jobs, def)
+		end
+	end
+	table.sort(jobs, function(a, b)
+		return a.order < b.order
+	end)
+	for _, def in jobs do
+		local p = def.pallets
+		table.insert(FORKLIFT_TESTS, { id = def.id, name = `{def.displayName} ({p.building})`, building = p.building, stages = { { name = def.displayName, load = p.load, tasks = p.tasks } } })
+	end
+end
+
 type Tester = {
 	current: DrivingService.Ride?,
 	obstacles: { DrivingService.Ride },
+	forklift: { test: ForkliftTest, stage: number, run: ForkliftTasks.Run }?,
 }
 local testers: { [Player]: Tester } = {}
 
@@ -100,8 +131,24 @@ local function send(player: Player, message: string?)
 	for _, s in SITES do
 		table.insert(sites, { id = s.id, name = s.name })
 	end
+	local forklifts = {}
+	for _, f in FORKLIFT_TESTS do
+		table.insert(forklifts, { id = f.id, name = f.name })
+	end
+	local task: string? = nil
+	if t.forklift then
+		local run = t.forklift.run
+		local i = ForkliftTasks.next(run)
+		task = if not ForkliftService.isDriving(player)
+			then "Go to the forklift and press Drive"
+			elseif i then run.tasks[i].say
+			else "Done. Drive on, or pick another test"
+	end
 	local current = t.current
 	Net.event("DriveTestUpdate"):FireClient(player, {
+		forklifts = forklifts,
+		forklift = if t.forklift then t.forklift.test.name else nil,
+		task = task,
 		vehicles = list,
 		sites = sites,
 		current = if current then current.id else nil,
@@ -146,7 +193,82 @@ local function spawnBeside(player: Player, id: string): DrivingService.Ride?
 	return nil
 end
 
+-- One stage of a forklift test: its pallets out, and what to do first.
+local function startStage(player: Player, t: Tester, test: ForkliftTest, stage: number): boolean
+	local s = test.stages[stage]
+	if not ForkliftService.test(player, test.building, s.load) then
+		return false
+	end
+	local run = ForkliftTasks.new(s.tasks)
+	t.forklift = { test = test, stage = stage, run = run }
+	ForkliftService.aim(player, ForkliftTasks.aim(run))
+	ForkliftService.accepts(player, ForkliftTasks.accepts(run))
+	return true
+end
+
+local function onForklift(player: Player, event: ForkliftTasks.Event)
+	local t = testers[player]
+	local f = t and t.forklift
+	if not t or not f then
+		return
+	elseif event.kind == "Gone" then
+		t.forklift = nil
+		send(player, "The forklift was put away")
+		return
+	elseif not ForkliftTasks.hear(f.run, event) then
+		if event.kind == "GotIn" or event.kind == "GotOut" then
+			send(player)
+		end
+		return
+	end
+	if ForkliftTasks.finished(f.run) and f.test.stages[f.stage + 1] then
+		log(player, `forklift: finished {f.test.stages[f.stage].name}`)
+		if startStage(player, t, f.test, f.stage + 1) then
+			send(player, `Next: {f.test.stages[f.stage + 1].name}`)
+		end
+		return
+	end
+	ForkliftService.aim(player, ForkliftTasks.aim(f.run))
+	send(player)
+end
+
 local ACTIONS: { [string]: (player: Player, t: Tester, arg: unknown) -> string? } = {
+	-- (Level 14) a forklift of their own, beside it in its bay
+	Forklift = function(player, t, arg)
+		local test: ForkliftTest? = nil
+		for _, f in FORKLIFT_TESTS do
+			if f.id == arg then
+				test = f
+			end
+		end
+		if not test then
+			return "No such test"
+		elseif DrivingService.isSeated(player) then
+			return "Get out first"
+		elseif not startStage(player, t, test, 1) then
+			return "No forklift free there now"
+		end
+		local spot = ForkliftService.beside(player)
+		if spot and player.Character then
+			pcall(function()
+				player:RequestStreamAroundAsync(spot.Position, 5)
+			end)
+			if player.Character then
+				player.Character:PivotTo(spot)
+			end
+		end
+		log(player, `forklift test {test.id}`)
+		return "Press Drive at the forklift"
+	end,
+	EndForklift = function(player, t)
+		if not t.forklift then
+			return "No forklift test"
+		end
+		t.forklift = nil
+		ForkliftService.finish(player)
+		log(player, "ended the forklift test")
+		return "Put away"
+	end,
 	Hello = function()
 		return nil
 	end,
@@ -248,6 +370,7 @@ function DriveTestService.Start()
 	if not enabled() then
 		return
 	end
+	ForkliftService.onEvent(onForklift)
 	local limiter = RateLimiter.new(6, 2)
 	Net.event("DriveTest").OnServerEvent:Connect(function(player: Player, action: unknown, arg: unknown)
 		if type(action) ~= "string" or not limiter:allow(player) or not isTester(player) then
@@ -255,7 +378,7 @@ function DriveTestService.Start()
 		end
 		local t = testers[player]
 		if not t then
-			t = { current = nil, obstacles = {} }
+			t = { current = nil, obstacles = {}, forklift = nil }
 			testers[player] = t
 		end
 		local fn = ACTIONS[action]
@@ -270,7 +393,7 @@ function DriveTestService.Start()
 	end)
 	local function join(player: Player)
 		if isTester(player) then
-			testers[player] = { current = nil, obstacles = {} }
+			testers[player] = { current = nil, obstacles = {}, forklift = nil }
 			send(player)
 		end
 	end

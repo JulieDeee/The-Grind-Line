@@ -21385,6 +21385,10 @@ test("Level 14's back fences, the vehicles' round and the cars next door", funct
 	eq(js:find('part.Name == "Boards"', 1, true) ~= nil, true, "the boards Residential's fences are built of")
 	-- the round: five vehicles, each soaped, rinsed and polished before the next
 	local job, entry = Jobs.FleetWashRoute, entryOf("FleetWashRoute")
+	for i, step in job.steps do
+		eq(step.reach, 3.6, `step {i}: reaches the middle of a van's windshield over its nose`)
+	end
+	eq(Jobs.CarWash.steps[1].reach, 3.2, "a car's wash keeps its reach")
 	eq(#entry.vehicles == 5 and #job.steps == 15, true, "five vehicles, three steps each")
 	local kinds = { "Mud", "Rinse", "Polish" }
 	for i, step in job.steps do
@@ -26989,12 +26993,22 @@ test("forklift: every building has the places and boxes the work names, and room
 		end
 	end
 	eq(ForkliftDrive.within((Forklifts.BUILDINGS :: any).Academy.bay, (Forklifts.BUILDINGS :: any).Academy.boxes.Bay), true, "parked in its bay counts as in the bay")
-	-- (2026-12-27) the trailer is a solid block to a body: open to the driver in the seat, shut again after
-	eq(table.concat((Forklifts.BUILDINGS :: any).Academy.hollow[1], "."), "Fleet.TractorTrailer2.AcademyPup.CargoBox", "the trailer the course loads")
-	local fc = require("@lune/fs").readFile("src/client/Controllers/ForkliftController.luau")
-	local opens = select(2, fc:gsub("\n\t+openHollows%(j%)", ""))
-	local shuts = select(2, fc:gsub("\n\tcloseHollows%(%)", ""))
-	eq(opens == 2 and shuts == 2, true, "opened getting in and at the next stage; shut getting out and when the work ends")
+	-- (2026-12-27) the trailer on the map is a solid block to a body, so the whole of it steps aside for the open one
+	local academy = (Forklifts.BUILDINGS :: any).Academy
+	local hidden = {}
+	for _, path in academy.hide do
+		hidden[table.concat(path, ".")] = true
+	end
+	eq(hidden["Fleet.TractorTrailer2.AcademyPup"], true, "the trailer the course loads")
+	local t, top = academy.trailer, 0
+	for _, r in academy.rises do
+		top = math.max(top, r.y0, r.y1)
+	end
+	eq(t.floor, top, "the open trailer's floor is where the driving goes up to")
+	for _, id in { "Trailer left", "Trailer right" } do
+		local at = academy.places[id]
+		eq(at.x > t.x0 and at.x < t.x1 and at.z > t.z0 and at.z < t.z1 and at.y == t.floor, true, `{id}: inside it, on its floor`)
+	end
 end)
 
 test("forklift: a clear spot has room all round it", function()
@@ -27023,21 +27037,42 @@ test("forklift: a sloping dock plate and a trailer's floor", function()
 	eq(ForkliftDrive.clear(world, { x = 0, z = 25, heading = math.pi / 2 }, 0, nil), true)
 end)
 
-test("forklift: with the steering let go, it brings itself onto the pallet's line", function()
-	for _, off in { { 0.7, 0 }, { -0.7, 0 }, { 0.5, 6 }, { -0.4, 4 }, { 0, 10 } } do
-		local s = ForkliftDrive.new({ x = -8.5, z = off[1], heading = math.rad(off[2]) })
-		local aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
-		local n = 0
-		while aim.along > 0.05 and n < 1200 do
-			n += 1
-			ForkliftDrive.step(FORK, s, { drive = 1, steer = ForkliftDrive.guide(FORK, aim) or 0, slow = true }, OPEN, nil, 1 / 60)
-			aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+test("forklift: with the steering let go, it's eased onto the pallet's line, and never into anything", function()
+	-- a shelf between two others: 0.6 either side of the load
+	local shelf: ForkliftDrive.World = {
+		area = OPEN.area,
+		solids = {
+			{ x = 0, z = 4, hx = 2, hz = 1.7, y0 = 6.1, y1 = 10.5 },
+			{ x = 0, z = -4, hx = 2, hz = 1.7, y0 = 6.1, y1 = 10.5 },
+			{ x = 0, z = 0, hx = 2, hz = 6, y0 = 5.5, y1 = 6.1 },
+		},
+	}
+	for _, off in { { 0.9, 0 }, { -0.9, 0 }, { 0.5, 6 }, { -0.6, -8 }, { 0, 12 }, { 0, 0 } } do
+		for _, loaded in { false, true } do
+			local load = if loaded then Forklifts.LOAD else nil
+			local world = if loaded then shelf else OPEN
+			local s = ForkliftDrive.new({ x = -9, z = off[1], heading = math.rad(off[2]) })
+			s.lift = if loaded then 6.3 else 0
+			local aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+			local n = 0
+			while aim.along > 0.05 and n < 1200 do
+				n += 1
+				ForkliftDrive.step(FORK, s, { drive = 1, steer = 0, slow = true }, world, load, 1 / 60)
+				ForkliftDrive.help(s, aim, FORK.slowSpeed, world, load, 1 / 60)
+				eq(ForkliftDrive.clear(world, s, s.lift, load), true, "clear all the way")
+				aim = ForkliftDrive.aim(s, 0, 0, 0, Forklifts.LOAD.depth)
+			end
+			eq(aim.ready and n < 1200, true, `from {off[1]} and {off[2]} degrees: {aim.side}, {math.deg(aim.turn)} degrees`)
+			eq(ForkliftDrive.neatness(aim) > 0.7, true, `from {off[1]} and {off[2]} degrees: neat {ForkliftDrive.neatness(aim)}`)
 		end
-		eq(aim.ready, true, `from {off[1]} and {off[2]} degrees: {aim.side}, {math.deg(aim.turn)} degrees`)
-		eq(ForkliftDrive.neatness(aim) > 0.4, true, `from {off[1]} and {off[2]} degrees: neat {ForkliftDrive.neatness(aim)}`)
 	end
-	eq(ForkliftDrive.guide(FORK, ForkliftDrive.aim({ x = -8, z = 2, heading = 0 }, 0, 0, 0, 4)), nil, "too far to a side: the driver's own")
-	eq(ForkliftDrive.guide(FORK, ForkliftDrive.aim({ x = -20, z = 0, heading = 0 }, 0, 0, 0, 4)), nil, "too far off")
+	local far = ForkliftDrive.new({ x = -8, z = 2, heading = 0 })
+	eq(ForkliftDrive.help(far, ForkliftDrive.aim(far, 0, 0, 0, 4), 3, OPEN, nil, 0.1), false, "too far to a side: the driver's own")
+	eq(far.z, 2)
+	far = ForkliftDrive.new({ x = -20, z = 0.3, heading = 0 })
+	eq(ForkliftDrive.help(far, ForkliftDrive.aim(far, 0, 0, 0, 4), 3, OPEN, nil, 0.1), false, "too far off")
+	far.x = -8
+	eq(ForkliftDrive.help(far, ForkliftDrive.aim(far, 0, 0, 0, 4), -3, OPEN, nil, 0.1), false, "not when backing out")
 end)
 
 test("forklift: a pallet goes only where its task says, and back when told", function()
@@ -27820,7 +27855,8 @@ end)
 
 -- (Level 14) T&L's own ForkliftService under the real course and the real jobs: what the two halves say to each
 -- other, driven a step at a time. (How it drives, and what's solid, have their own tests.)
-local function realForklift(real: { string }, services: any)
+-- `off`: with Level 14's switches as they are for players.
+local function realForklift(real: { string }, services: any, off: boolean?)
 	local roblox = require("@lune/roblox")
 	local V3, CF = roblox.Vector3, roblox.CFrame
 	local world = require("./server-sandbox").new({
@@ -27828,8 +27864,9 @@ local function realForklift(real: { string }, services: any)
 		services = services,
 		patch = {
 			Levels = function(source: string): string
-				local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
-				return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = true\n"))
+				local to = if off then "false" else "true"
+				local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", `\nLevels.LEVEL_14 = {to}\n`)
+				return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {to}\n`))
 			end,
 		},
 		prepare = function(w: any)
@@ -27987,6 +28024,44 @@ test("Level 14 on T&L's own forklift: the course from Start to the credential", 
 	eq(card().state == "Held" and not card().running, true, "certified")
 	eq(world.data[a].TotalXP - xp, 250, "250 XP")
 	eq(driver.model() == nil and not driver.sits() and paused[a] == nil, true, "out, the forklift gone, and calls carry on")
+	eq(#world.warnings, 0, world.warnings[1] or "")
+end)
+
+test("Level 14 on T&L's own forklift: switched off, only the testers' panel has it, and it gives nothing", function()
+	local world, driver = realForklift({ "ForkliftService", "DriveTestService" }, {}, true)
+	local a = driver.player
+	local Forklift = world.service("ForkliftService")
+	eq(Forklift.isFree("Academy") or Forklift.begin(a, "Academy", {}), false, "no course or job can have one")
+	eq(world.workspace:FindFirstChild("Forklifts"), nil, "nothing of it in the world")
+	local function panel(): any
+		return (world.last("DriveTestUpdate"))
+	end
+	local before = world.data[a].TotalXP
+	world.advance(5)
+	eq(#panel().forklifts, 7, "the course, its three stages and the three jobs")
+	world.send(a, "DriveTest", "Forklift", "ForkliftOperator")
+	eq(panel().message .. panel().task, "Press Drive at the forkliftGo to the forklift and press Drive")
+	driver.getIn("Academy")
+	local course = world.config("Training").byId.ForkliftOperator
+	eq(panel().task, course.stages[1].tasks[1].say)
+	for _, stage in course.stages do
+		driver.work(stage.load, stage.tasks)
+	end
+	eq(panel().task, "Done. Drive on, or pick another test")
+	for id, job in FORKLIFT_JOBS do
+		driver.getOut()
+		world.advance(5)
+		world.send(a, "DriveTest", "Forklift", id)
+		driver.getIn(job.building)
+		local pallets = world.config("Jobs")[id].pallets
+		driver.work(pallets.load, pallets.tasks)
+		eq(panel().task, "Done. Drive on, or pick another test", id)
+	end
+	eq(world.data[a].TotalXP, before, "no XP")
+	eq(world.data[a].Taught == nil or world.data[a].Taught.ForkliftOperator == nil, true, "no stage kept, no credential")
+	world.advance(5)
+	world.send(a, "DriveTest", "EndForklift")
+	eq(driver.model() == nil and not driver.sits(), true, "put away")
 	eq(#world.warnings, 0, world.warnings[1] or "")
 end)
 

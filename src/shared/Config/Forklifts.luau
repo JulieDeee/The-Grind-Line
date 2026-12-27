@@ -36,9 +36,12 @@ export type Building = {
 	props: { { string } }, -- the folders under the building that those things are in
 	cones: { { x: number, z: number } }?, -- put out for the driver only, while they have no pallets
 	stowed: { { x: number, z: number, y: number } }?, -- pallets already in the trailer, for the driver only
-	-- Pieces driven into that are one solid block to a body, their open end too: the driver goes through
-	-- them, on their own screen, for as long as they're in the seat. `solids` is what the forklift stops at.
-	hollow: { { string } }?,
+	-- A trailer at the dock with its doors open, for the driver only: its inside, from the tail (z0) to the
+	-- nose (z1), its floor and ceiling over the work floor, and where the dock plate starts (`plate`).
+	-- The closed one on the map, its strip curtain and the flat plate (`hide`) are out of sight meanwhile, and
+	-- let the driver through: its body is one solid block to theirs, the open end too (found in Studio).
+	trailer: { x0: number, x1: number, z0: number, z1: number, floor: number, ceiling: number, plate: number }?,
+	hide: { { string } }?, -- folders under the building; the last name may be a part's
 }
 
 Forklifts.HANDLING = {
@@ -182,8 +185,13 @@ local academy: Building = {
 	},
 	props = { { "Warehouse", "Racks" }, { "Warehouse", "Forklifts" } },
 	cones = { { x = -679, z = -800.5 }, { x = -686.5, z = -803 }, { x = -677.5, z = -807.5 } },
-	hollow = { { "Fleet", "TractorTrailer2", "AcademyPup", "CargoBox" } }, -- the trailer at door 2
 	stowed = {},
+	trailer = { x0 = TRAILER.x0, x1 = TRAILER.x1, z0 = TAIL, z1 = -751.4, floor = TRAILER.floor, ceiling = TRAILER.ceiling, plate = -787 },
+	hide = {
+		{ "Docks", "Dock2", "Strip" },
+		{ "Docks", "Dock2", "Leveler" },
+		{ "Fleet", "TractorTrailer2", "AcademyPup" },
+	},
 }
 rack(academy, { -- the west run
 	alongZ = true,

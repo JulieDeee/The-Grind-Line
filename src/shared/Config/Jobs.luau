@@ -3956,6 +3956,9 @@ do
 			for i, from in wash do
 				local step = table.clone(from)
 				step.label = `{verbs[i]} {vehicle.name}`
+				-- (played 2026-12-27) the sponge and cloth reach as far as the hose: the middle of a van's
+				-- windshield is over its nose, 3.2 studs away only when pressed dead straight against it
+				step.reach = math.max(from.reach, 3.6)
 				step.vehicle = v
 				step.sameSpotsAs = if from.sameSpotsAs then first else nil
 				table.insert(steps, step)

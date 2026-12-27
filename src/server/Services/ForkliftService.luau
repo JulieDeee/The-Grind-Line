@@ -78,11 +78,13 @@ type Session = {
 	watch: ForkliftWork.Watch,
 	jump: { number }?,
 	bumpedAt: number,
+	test: boolean, -- from the testers' panel, not a course or a job
 }
 
 local sessions: { [Player]: Session } = {}
+local open: () -> ()
 local callbacks: { (player: Player, event: Event) -> () } = {}
-local folder: Folder
+local folder: Folder? = nil -- (none until a forklift's first needed)
 
 local function tell(player: Player, kind: string, data: any?)
 	if player.Parent == Players then
@@ -402,8 +404,9 @@ local function getOut(s: Session, why: string?)
 	happened(s.player, { kind = "GotOut" })
 end
 
--- Beside the seat on clear floor: the left side, the right, behind it, else where the bay is.
-function ForkliftService.besides(s: any, humanoid: Humanoid, hrp: BasePart): CFrame
+-- The first of these places round it with room for someone to stand: on the work floor, nothing solid there
+-- and no pallet (those are only on the driver's screen, so the map doesn't know them).
+local function clearSpot(s: any, up: number, offsets: { Vector3 }): Vector3?
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.RespectCanCollide = true
@@ -414,21 +417,36 @@ function ForkliftService.besides(s: any, humanoid: Humanoid, hrp: BasePart): CFr
 		end
 	end
 	params.FilterDescendantsInstances = skip
-	local up = humanoid.HipHeight + hrp.Size.Y / 2
-	local at = s.root.CFrame
-	for _, off in { Vector3.new(-3.6, 0, 1), Vector3.new(3.6, 0, 1), Vector3.new(0, 0, 7.6), Vector3.new(-3.6, 0, 4.5), Vector3.new(3.6, 0, 4.5) } do
-		local p = at * off
+	local pallets = ForkliftWork.solids(s.work)
+	for _, off in offsets do
+		local p = s.root.CFrame * off
 		local inside = false
 		for _, r in s.building.area do
-			inside = inside or (p.X > r.x0 and p.X < r.x1 and p.Z > r.z0 and p.Z < r.z1)
+			inside = inside or (p.X > r.x0 + 1 and p.X < r.x1 - 1 and p.Z > r.z0 + 1 and p.Z < r.z1 - 1)
+		end
+		for _, l in pallets do
+			local reach = math.max(l.hx, l.hz) + 1.2
+			if math.abs(p.X - l.x) < reach and math.abs(p.Z - l.z) < reach then
+				inside = false
+			end
 		end
 		local spot = p + Vector3.new(0, up, 0)
 		if inside and #Workspace:GetPartBoundsInBox(CFrame.new(spot + Vector3.new(0, 0.4, 0)), Vector3.new(2.2, 4.2, 2.2), params) == 0 then
-			return CFrame.lookAt(spot, spot + at.LookVector)
+			return spot
 		end
 	end
+	return nil
+end
+
+-- Beside the seat: the left side, the right, behind it, else where the bay is.
+function ForkliftService.besides(s: any, humanoid: Humanoid, hrp: BasePart): CFrame
+	local up = humanoid.HipHeight + hrp.Size.Y / 2
+	local spot = clearSpot(s, up, { Vector3.new(-3.6, 0, 1), Vector3.new(3.6, 0, 1), Vector3.new(0, 0, 7.6), Vector3.new(-3.6, 0, 4.5), Vector3.new(3.6, 0, 4.5) })
+	if spot then
+		return CFrame.lookAt(spot, spot + s.root.CFrame.LookVector)
+	end
 	local bay = frame(s.building, s.building.bay)
-	return bay + bay.LookVector * 8 + Vector3.new(0, up, 0)
+	return bay * CFrame.new(-3.8, up, 1)
 end
 
 local function getIn(player: Player, s: Session)
@@ -479,6 +497,12 @@ function ForkliftService.isUsing(player: Player): boolean
 	return sessions[player] ~= nil
 end
 
+-- Are they in its seat?
+function ForkliftService.isDriving(player: Player): boolean
+	local s = sessions[player]
+	return s ~= nil and s.driving
+end
+
 -- Runs callback(player, event) for everything that happens. For good: there's no way to stop it.
 function ForkliftService.onEvent(callback: (player: Player, event: Event) -> ())
 	table.insert(callbacks, callback)
@@ -495,12 +519,12 @@ function ForkliftService.finish(player: Player)
 	tell(player, "End")
 end
 
--- Holds a forklift for a player, in its bay, with `load`'s pallets at their places. Again while they have
+-- begin: holds a forklift for a player, in its bay, with `load`'s pallets at their places. Again while they have
 -- one: the new pallets, and the forklift back in its bay (they stay in the seat). False: none is free, or
 -- the list has a mistake in it, and then nothing has changed.
-function ForkliftService.begin(player: Player, building: string, load: { { pallet: string, at: string } }): boolean
+local function hold(player: Player, building: string, load: { { pallet: string, at: string } }, test: boolean): boolean
 	local b = Forklifts.BUILDINGS[building]
-	if not Levels.FORKLIFTS or not b or player.Parent ~= Players then
+	if not b or player.Parent ~= Players then
 		return false
 	end
 	local pallets = {}
@@ -514,7 +538,7 @@ function ForkliftService.begin(player: Player, building: string, load: { { palle
 	end
 	local s = sessions[player]
 	if s and s.name ~= building then
-		if not ForkliftService.isFree(building) then
+		if inUse(building) >= b.most then
 			return false
 		end
 		ForkliftService.finish(player)
@@ -529,9 +553,10 @@ function ForkliftService.begin(player: Player, building: string, load: { { palle
 		s.model:SetAttribute("Carrying", "")
 		s.begun = s.driving
 	else
-		if not ForkliftService.isFree(building) then
+		if inUse(building) >= b.most then
 			return false
 		end
+		open()
 		local model, root, seat = rig(player, frame(b, b.bay))
 		if not model or not root or not seat then
 			return false
@@ -558,6 +583,7 @@ function ForkliftService.begin(player: Player, building: string, load: { { palle
 			watch = { box = nil, still = 0 },
 			jump = nil,
 			bumpedAt = 0,
+			test = test,
 		}
 		sessions[player] = s
 		model.Parent = folder
@@ -580,6 +606,40 @@ function ForkliftService.begin(player: Player, building: string, load: { { palle
 	tell(player, "Begin", { building = building, model = s.model, name = s.model.Name, pallets = at })
 	stand(s, b.bay)
 	return true
+end
+
+function ForkliftService.begin(player: Player, building: string, load: { { pallet: string, at: string } }): boolean
+	if not Levels.FORKLIFTS then
+		return false
+	end
+	local s = sessions[player]
+	if s and s.test then -- (the real thing comes before a test)
+		ForkliftService.finish(player)
+		happened(player, { kind = "Gone" })
+	end
+	return hold(player, building, load, false)
+end
+
+-- The same for the testers' panel (DriveTestService, which checks who's asking), with the switch off too.
+function ForkliftService.test(player: Player, building: string, load: { { pallet: string, at: string } }): boolean
+	local s = sessions[player]
+	return (s == nil or s.test) and hold(player, building, load, true)
+end
+
+-- Where a player who's been given a forklift stands to get in, facing it: in front of it, else at its side
+-- (two of the bays face a wall).
+function ForkliftService.beside(player: Player): CFrame?
+	local s = sessions[player]
+	local humanoid, hrp = humanoidOf(player)
+	if not s or s.driving or not humanoid or not hrp then
+		return nil
+	end
+	local up = humanoid.HipHeight + hrp.Size.Y / 2
+	local spot = clearSpot(s, up, { Vector3.new(0, 0, -7.5), Vector3.new(-3.8, 0, -3.5), Vector3.new(3.8, 0, -3.5), Vector3.new(-4, 0, 1), Vector3.new(4, 0, 1), Vector3.new(0, 0, 7.6) })
+	if not spot then
+		return ForkliftService.besides(s, humanoid, hrp)
+	end
+	return CFrame.lookAt(spot, Vector3.new(s.seat.Position.X, spot.Y, s.seat.Position.Z))
 end
 
 -- What the markers show next: a pallet and its place, or a marked box. Nil: nothing.
@@ -781,28 +841,16 @@ local function check(s: Session, now: number)
 	end
 end
 
-function ForkliftService.Init()
-	if not Levels.FORKLIFTS then
-		return -- (off: nothing of it is in the world)
-	end
-	folder = Instance.new("Folder")
-	folder.Name = "Forklifts"
-	folder.Parent = Workspace
-end
-
-function ForkliftService.Start()
-	if not Levels.FORKLIFTS then
+-- The folder they stand in, and the regular look at them: from the first one on. Screens wait for the
+-- folder too (ForkliftController), so until then there's nothing of the forklifts running anywhere.
+function open()
+	if folder then
 		return
 	end
-	local limiter = RateLimiter.new(12, 6)
-	Net.event("ForkliftAction").OnServerEvent:Connect(function(player: Player, action: unknown, a: unknown)
-		local s = sessions[player]
-		local run = if type(action) == "string" then ACTIONS[action] else nil
-		if s and s.driving and run and limiter:allow(player) then
-			run(s, a)
-		end
-	end)
-
+	local f = Instance.new("Folder")
+	f.Name = "Forklifts"
+	f.Parent = Workspace
+	folder = f
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
@@ -812,6 +860,17 @@ function ForkliftService.Start()
 			for _, s in table.clone(sessions) do
 				check(s, now)
 			end
+		end
+	end)
+end
+
+function ForkliftService.Start()
+	local limiter = RateLimiter.new(12, 6)
+	Net.event("ForkliftAction").OnServerEvent:Connect(function(player: Player, action: unknown, a: unknown)
+		local s = sessions[player]
+		local run = if type(action) == "string" then ACTIONS[action] else nil
+		if s and s.driving and run and limiter:allow(player) then
+			run(s, a)
 		end
 	end)
 
