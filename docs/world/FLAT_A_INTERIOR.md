@@ -114,6 +114,18 @@ each are made only after Julie has seen these.
 **Then, once Gameplay saves a home's look:** the flat is drawn from the owner's own save, for the owner and their
 guests.
 
+**Trying a look or a colour from the phone** (Department 12's design pages, branch phone/home-buying 77e11d9):
+- **The call:** the pages call `paint(homeId, record)` for each look or colour being tried, and `paint(homeId, nil)`
+  when the try ends: kept, put back, or the player walked out.
+- **Who answers:** `InteriorController.tryInterior`, Interior Design's, beside the drawing (`HomeController` is the
+  furniture's).
+  - It draws the tried record on that player's screen only;
+  - `nil` draws the saved one again;
+  - nothing is saved until **Keep**.
+- **When:** one line in the phone (`HomesApp.setWorld({ paint = InteriorController.tryInterior })`), once the rooms draw
+  in Studio. Until then the phone shows looks and colours as small pictures.
+- **Words:** no "gift" or "free" on a look, only "free to try" (Julie's change).
+
 ## 6. Residential's new picture and tabletop places: checked
 
 All five work with the inside as laid out:
