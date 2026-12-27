@@ -729,6 +729,22 @@ the office windows (they're architecture).
 
 **Julie: the yellow line, the Auto Spa's corner and the lights (2026-12-24).** Julie, verbatim: "motor row parcel round mr hayes has the solid yellow line, and still any job to hartwell hardware has the solid yellow line. we need to fix the sidwalk and purple line next to the autospa. The look just needs to be completed. exterior detail mr delgado has the solid yellow line. in maplewood park there are way to many lights. can we take a few out. also in the westbridge running meeting spot there are way too many lights and they need to be thinned out as well. also while we are looking at the lights around town can we move the ones that are on the sidewalk but have grass near them into the grass?" **Confirmed (her request):** (1) the guide shows its yellow dots on every job, not the solid line; Transportation & Logistics finds the cause and checks every pickup, drop-off and job site at Levels 1 to 12. The line is the guide's fallback when it finds no walking route; Executive Development reproduced it for Hartwell Hardware and Westbridge Auto Service in Edit, where the shop doors don't yet count as openable, so the cause waits for a Play. (2) The Auto Spa's corner: the sidewalk is carried round the end of Gateway Drive and the last purple planning line there is removed (Executive Development, on disk; not in Studio yet). (3) Street lamps: fewer in Maplewood Park (14 today) and at the Westbridge run's meeting spot (6 on the plaza and 4 more close by), and lamps on a sidewalk with grass beside it move into the grass (World Development; pictures to Julie). Trees, planting, shop lighting and the lighting settings don't change. **World's lamp plan (docs/world/STREET_LAMPS_PLAN.md) is approved by Executive Development:** Maplewood Park from 14 lamps to 8, the meeting spot from 10 to 5, and sidewalk lamps moved into the grass beside them unless every nearby spot is blocked. Day pictures only: the game's clock always stands at mid-afternoon.
 
+**Version 137 is live, and Julie's answers on Level 15 and the dogs (2026-12-27).** Asked nine numbered questions; Julie,
+verbatim: "137 published. langford is fine 2. yes 3. yes 4. yes 5. level 16 works 6. no all the ground floor windows. 7
+no 8 yes 9 that works". **Confirmed:**
+1. Fernway Property Care's property manager is **Mr. Langford.** The portrait is still to come from Julie.
+2. A high landscaping score is **Landscaping Level 8** (then 2 whole-property calls in 10).
+3. Maplewood's eight houses: one job, two stops, Oak Lane then Birch Court, $880, from Mr. Collins.
+4. The green on Main Street ($440) and the Community Center's lawns ($470) at Level 15.
+5. The big open ground beside the Community Center at **Level 16.**
+6. Town Hall: **every ground-floor window,** all 20, not about 18.
+7. **No rule against two mowing calls in a row.**
+8. 90% of Level 15's ordinary calls come from Westbridge.
+9. The dogs Pearl, Rusty, Duke, Skip, Maggie and Scout, with their owners.
+
+Amounts are estimates until timed in Studio. **Decided by Executive Development under the approved framework:** Level 10's
+Four-Dog Walk gives 215 XP, not 220, so Westbridge's jobs keep their 10% lead. Next in Studio: Gameplay's Level 14 timing.
+
 **Version 137 is saved: the three tree changes, ready for Julie to publish (2026-12-26, about 23:55).** Version 135 plus 7 Birch
 Court's big maple out, its dogwood on the grass and the lighter setting for far single trees. Earlier entries call it
 version 136; Roblox numbered it 137. QA passed every item (PRE_SAVE_PASS_NEXT.md section 29), and the red house whose
