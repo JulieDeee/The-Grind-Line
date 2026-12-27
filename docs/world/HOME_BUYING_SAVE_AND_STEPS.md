@@ -4,7 +4,7 @@
 ([HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md)). Gameplay owns the save, the money and the names in code. Department 12 owns the pages.
 Interior Design owns what's drawn inside.
 
-**Limits:** nothing opens before Level 16. Cash only. No Studio work before the next coordinated save.
+**Limits:** nothing opens before Level 16. Cash only. Studio work goes by the queue, one session at a time.
 
 **Changed by Julie the same afternoon:** there's no welcome gift, and what a trade-in gives back is open. Both are worked in below.
 
@@ -14,7 +14,7 @@ Interior Design owns what's drawn inside.
 Homes = {
   Current = "Studio1A",                      -- today: where the player lives
   Layouts = { [homeId] = { Spots, Decor } }, -- today: what stands where
-  Owned = { [homeId] = { boughtAt, price, currency = "Cash" } },        -- new; the same shape as IconPacks.Owned
+  Owned = { [homeId] = { boughtAt, price, level, currency = "Cash" } }, -- new; IconPacks.Owned's shape, plus the level when bought
   Interiors = { [homeId] = { Look = "", Changes = { ["Living.Walls"] = "PaintSage" } } }, -- new
   Calls = { [kind] = { answer = "", rings = 0, at = 0 } },              -- new; kind: Condo, Townhome, House
   Visit = { [homeId] = { met = false, rooms = { Living = true } } },    -- new: how far the design visit got
@@ -30,8 +30,8 @@ Inventory.Items[itemId].count                -- new and optional: missing means 
 | **`Look = ""` is the plain finish that comes with every home** | An older or empty record still draws a finished home |
 | **Nothing about homes goes on the Player's attributes** | They're full, and other players could read them |
 
-**Proposed, for Gameplay to say yes or no: `level` in `Owned[homeId]`,** the player's level when they bought it. One idea for what a home gains goes by the levels its owner
-has gained since (not approved). The level at buying can't be worked out afterwards, so keeping it from the first home on leaves that open. It costs one number.
+**`level` is the player's level when they bought the home** (Gameplay agreed, 2026-12-27). One idea for what a home gains goes by the levels its owner has gained since
+(not approved). The level at buying can't be worked out afterwards, so it's kept from the first home on.
 
 **Every place in a new home has the room in front of its name:** `Living.Sofa`, `Bedroom1.Bed`. The studio keeps its plain names, so no saved layout
 changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it moves to `src/shared/Config/HomePlans` in a Studio turn.
@@ -70,10 +70,10 @@ same question; they stay with the home either way. Keeping both homes doesn't de
 
 ### Gameplay's answer to sections 1 and 2 (2026-12-27): agreed, with six changes
 
-**Written before Julie's answers that afternoon.** `Gift` is gone from the save. Where it says a trade-in gives back "the old home's price", read "the trade-in's amount".
+**Written before Julie's answers that afternoon.** Where it says a trade-in gives back "the old home's price", read "the trade-in's amount".
 
 Read against today's code; nothing is built. The shape in section 1 and all four code changes stand. No new save version: the game fills the
-new empty parts in on older saves. `Gift` is left out of that filling, so "missing until given" holds.
+new empty parts in on older saves.
 
 | # | Change | Why |
 |---|---|---|
@@ -85,7 +85,7 @@ new empty parts in on older saves. `Gift` is left out of that filling, so "missi
 | **6** | **A traded-in home's `Layouts`, `Interiors` and `Visit` go with it.** Bought again, it starts plain | Nothing left over in the save, and no old paint coming back for free |
 
 **How the rest will work**
-- **Which home counts as "costs more":** what they paid for the old one (`Owned.price`) against the new one's price today. The payment is always
+- **Which home counts as "costs more":** what the trade-in gives back for the old one against the new one's price today. The payment is always
   above zero, so a trade-in can never hand out cash.
 - **A place's kind** is its `kind`, or its id where it has none. So the studio's places need no change.
 - **A new piece** goes to the first free place of its kind, the living room first. With every such place taken: in a home with one place it takes that
@@ -98,7 +98,7 @@ new empty parts in on older saves. `Gift` is left out of that filling, so "missi
 - **If Julie decides paint and floors count in a trade-in,** `Owned[homeId]` gets one more number for what was spent on them. Nothing else changes.
 - **One switch opens it all,** off until Level 16, as with Level 14.
 
-**The code may start in the repo.** The trade-in's amount stays in one place, and `Config/HomePlans` comes into Studio in Residential's turn after the next coordinated save.
+**The code may start in the repo.** The trade-in's amount stays in one place, and `Config/HomePlans` comes into Studio in Residential's turn, after Gameplay's (the round after version 142).
 
 ## 3. The phone pages (agreed with Department 12, approved by Julie 2026-12-27)
 
@@ -138,7 +138,7 @@ new empty parts in on older saves. `Gift` is left out of that filling, so "missi
 
 | Who | What |
 |---|---|
-| Gameplay | Has agreed sections 1 and 2 with six changes (2026-12-27, at the end of section 2). May write the code, in the repo and behind the switch. Says yes or no to `level` in `Owned` |
+| Gameplay | Has agreed sections 1 and 2 with six changes (2026-12-27, at the end of section 2). The server side is written and tested on `gameplay/home-buying`, in the repo only and switched off; what the phone asks and gets back is in its `docs/gameplay/HOME_BUYING_SERVER.md` |
 | Department 12 | May build the pages, in the repo and behind the switch, without the gift. Agrees the words about furniture |
-| Interior Design | Has laid out block A's flat on disk ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)); the new picture and tabletop places work. Next, the 13 models, once Julie says yes |
+| Interior Design | Has laid out block A's flat on disk ([FLAT_A_INTERIOR.md](FLAT_A_INTERIOR.md)); the new picture and tabletop places work. Next, the 13 models, which Julie approved ("Yes, make them", 2026-12-27) |
 | Residential | Keeps this page right as the answers come in |

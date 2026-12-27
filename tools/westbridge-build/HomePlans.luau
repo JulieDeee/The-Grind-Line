@@ -2,8 +2,11 @@
 -- The rooms and places inside each home plan (Residential Development; the frame of
 -- docs/world/SWAPPABLE_INTERIOR_STANDARD.md, section 2). Interior Design draws the inside on it.
 --
--- Not in the game yet: it moves to src/shared/Config/HomePlans in a claimed Studio turn. Pure Luau, no
--- requires. Checked by tools/westbridge-build/HomePlansCheck.luau (Lune), which also reads the numbers
+-- One file, in two places in Studio, always the same text:
+--   * Shared.Config.HomePlans: what the game reads (Gameplay's Config/Homes, Interior Design's drawing);
+--   * ServerStorage.WestbridgeKit.HomePlans: beside OfficePark, which draws the floor plan sheet on
+--     Mr. Lockwood's desk from it. The kit is for building only; players' screens can't read it.
+-- Pure Luau, no requires. Checked by tools/westbridge-build/HomePlansCheck.luau (Lune), which also reads the numbers
 -- the flats were built from in Residential.luau.
 --
 -- First plan: AP1, block A's flat (Linden Court Apartments), as approved by Julie on 2026-12-21
@@ -481,6 +484,9 @@ HomePlans.PLANS = { AP1 = ap1() } :: { [string]: Plan }
 
 -- The homes on each plan that a player can own one day. (A1 is Ms. Young's.) An id never changes once
 -- anyone has owned the home: it's the save's key. The east flats are the west ones mirrored.
+-- EVERY ENTRY HERE IS FOR SALE once homes open (Gameplay's Config/Homes reads this list). So a home is added
+-- only when Julie has approved its finished inside; until then its plan can stand in PLANS on its own. Never
+-- the five homes where customers live: A1, 7 Linden Court, and 1, 2 and 3 Willow Crescent.
 HomePlans.HOMES = {
 	LindenApartmentsA2 = { plan = "AP1", mirrored = false },
 	LindenApartmentsA3 = { plan = "AP1", mirrored = true },

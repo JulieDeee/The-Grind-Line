@@ -39,8 +39,9 @@ keep it"), so office B's list is finished.
 **Approved 2026-12-27:** Julie said "Yes, all three" to the three upstairs offices: Mr. Langford's
 in office B (section 9), and Mr. Lockwood's and Ms. Costa's design department in office A (section
 10). Mr. Langford's went in with World's office B turn. Julie then approved the home-buying plan
-("yes too all", 2026-12-27), with section 10's 12 paints, 9 floors and prices. World's builder has office
-A's two rooms and the lobby's directory on disk; they go into Studio at World's office A turn.
+("yes too all", 2026-12-27), with section 10's 12 paints, 9 floors and prices. World put office A's two
+rooms and the lobby's directory into Studio on 2026-12-27, after version 142 (not saved yet). Pictures
+are for Julie, and the two chairs stay empty until she has seen the sitters' looks.
 
 ## 1. The walking room, checked
 
@@ -517,7 +518,7 @@ should have an interior design dept inside" (2026-12-27). Residential's home-buy
 Lockwood's office, Ms. Costa's design department and Mr. Langford's office in section 9.
 
 - **When:** Julie approved the home-buying plan on 2026-12-27 ("yes too all"), so office A's two rooms
-  are built (World, on disk: "Built on disk" below).
+  are built (World: on disk, and in Studio on 2026-12-27; "Built on disk" below).
 - **Approved with the plan:** the 12 paint colours, the 9 floors and the $50 and $100 prices (below),
   from the colour sheet (the plan's question 9: "Yes").
 
@@ -676,16 +677,17 @@ stop 3's "a few colors, a few floors".
 
   So one look fits every flat, townhome and house, with no copy for each plan.
 - **How a look is kept:** like a package (the standard's section 3): a finish for each kind of room, and no furniture.
-- **With the welcome gift** (the plan's choice B):
-  - the gift is the look's walls and floors, written once into the home's changes;
-  - anyone without a bed or a sofa also gets them, from that look's collection.
+- **A look is bought** (no welcome gift, Julie, 2026-12-27: "the paint, floors, bed and sofa should cost money"):
+  - picking one buys only the walls and floors that change, at the room prices. In the smaller flat, from Keep it
+    plain: Modern Comfort $200, Urban Living $450, Natural Retreat $450 (`InteriorRecord.lookCost`);
+  - beds, sofas and the rest come from the catalog, as always.
 
 ### Prices (approved with the plan, 2026-12-27)
 
 - **Paint:** $50 a room, any colour.
 - **A floor:** $100 a room, any floor.
 - **The same everywhere:** in every room and every home.
-- **The smaller flat, every room done:** $450 (three rooms). That's also what the welcome gift's walls and floors are worth there, beside the plan's $450 bed and sofa.
+- **The smaller flat, every room done:** $450 (three rooms).
 - **Trying is free,** and the price is paid on **Keep**.
 - **Next:** Gameplay checks these against the pay framework, and Julie approves them.
 
@@ -741,7 +743,8 @@ Office B keeps section 9's.
   - Nothing else is touched or taken out.
 - **How much:**
   - 56 parts: 1 downstairs and 55 upstairs;
-  - nine SurfaceGuis, the floor plan's with 23 frames and 10 names;
+  - eleven SurfaceGuis (each name plate's two lines are two), the floor plan's with 23 frames and 10
+    names;
   - no lights. Nothing collides or casts a shadow.
 - **Made from:** parts in Roblox's own materials, and the two frames with Julie's pictures already
   in the place. Nothing is new and nothing is uploaded.
@@ -762,14 +765,24 @@ Office B keeps section 9's.
   - A preview drawn from the same frames: `captures/lakewalk-office-a-2026-12-27/floor-plan-preview.svg`
     (not committed).
 - **Small choices made in building:**
-  - the photos stand at v 9.67 to 9.88, and their struts reach back to v 9.47, clear of the screen's
-    foot (v 9.0);
+  - the moved screen's foot reaches v 9.46 in Studio (u c − 1.96 to c − 1.26 × v 8.91 to 9.46, 0.08
+    high), not v 9.0 as drawn above. So:
+    - the look boards are 1.4 × 0.9, not 1.0, at v 9.48 to 10.38: the room between the foot and the
+      desk's edge (10.4). Their samples are 0.6 × 0.3, and everything on them keeps its proportions.
+      At 1.0 deep, the foot stood on Modern Comfort's name (found in Studio, 2026-12-27);
+    - the photos stand at v 9.67 to 9.88, and their struts reach back to v 9.47, just clear of it;
+    - a test checks that nothing on either desk touches the foot;
   - the fob is a 0.2 × 0.12 square with a square turned on its corner for the roof, beside a steel
     ring 0.12 across;
   - each look board is 0.05 thick with its samples 0.01 on it, 0.06 in all;
   - the names under the swatches are all one size, and so are the three look boards' names (26 pixels
     at most).
-- **To look at in Studio:** Warm White's chip (242, 238, 230) on the white board (248, 247, 243) may
-  read faint. If it does, World asks Executive Development before changing anything.
-- **Not in Studio yet:** World's office A turn comes after Executive Development's save. Pictures
-  follow it.
+- **Warm White:** its chip (242, 238, 230) on the white board (248, 247, 243) reads in Studio, with its
+  own edge and its name beneath. Nothing changed.
+- **The fabric samples:** Roblox's Fabric weave makes them look darker than their colour from a few
+  studs away. A sofa in Fabric looks the same, so the board is honest.
+- **In Studio (2026-12-27, not saved yet):** in version 142's Edit after `OP.lakewalk()`.
+  - What it built: 1 and 55 parts, the four slides, nothing else moved or removed.
+  - Both chairs are empty.
+  - `HomePlans` is beside the builder in `ServerStorage.WestbridgeKit`.
+  - Pictures: `captures/lakewalk-office-a-2026-12-27/` (not committed).
