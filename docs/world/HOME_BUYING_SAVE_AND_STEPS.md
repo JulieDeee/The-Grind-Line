@@ -1,13 +1,13 @@
 # Buying a home: what's saved, the steps, and the phone pages (Residential Development, 2026-12-27)
 
-**Status: a draft for Gameplay and Department 12 to agree. Nothing is built.** Julie approved the plan behind it on 2026-12-27
+**Status: agreed with Gameplay and Department 12 (2026-12-27). Nothing is built.** Julie approved the plan behind it on 2026-12-27
 ([HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md)). Gameplay owns the save, the money and the names in code. Department 12 owns the pages.
 Interior Design owns what's drawn inside.
 
 **Limits:** nothing opens before Level 16. Cash only. No Studio work before the next coordinated save. Department 12 shows Julie pictures of new
 pages before they're built.
 
-## 1. What's saved (Gameplay to agree)
+## 1. What's saved (agreed with Gameplay)
 
 ```
 Homes = {
@@ -42,7 +42,7 @@ changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it
 4. `HomeService.homeOf` puts `Current` back to the studio when it doesn't know the home. An older server would do that to a new owner. Nothing is
    lost, but the player would wake up in the studio. Leaving an unknown `Current` alone fixes it.
 
-## 2. The buying steps (Gameplay to agree)
+## 2. The buying steps (agreed with Gameplay)
 
 **The phone asks for a home by its id and nothing else.** The price it showed goes with it only so the server can refuse if it changed.
 
@@ -52,7 +52,7 @@ changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it
 | **Buy, trading in** | All of that, and: the old home is theirs, isn't the studio, and cost less than the new one | **In the same update:** the old home's `price` comes back, the old home leaves `Owned`, its furniture goes to storage; if they lived there, they now live in the new one |
 | **The key** | The save update went through | "Welcome home", and the First Home medal |
 | **Live here** | They own it, or it's the studio | `Current` changes |
-| **Bring my furniture** | Each piece is owned | Each goes to the first free place of its kind; the rest to storage. Said in numbers: "5 of your 10 pieces fit here" |
+| **Bring my furniture** | Each piece is owned | Each goes to the first free place of its kind. What doesn't fit stays where it stands. Said in numbers: "5 of your 10 pieces fit here. The rest stay where they are" |
 | **The gift** | `Gift` is missing, and this is the first home | The look, and a bed and a sofa in that look if they own none. Given when they pick the look, or as soon as they choose **Keep it plain** |
 | **Paint or floor** | They own the home; the room and color exist and suit it; it isn't what's there already; $50 or $100 | One entry in `Changes`. The hall and laundry closet go with the living room |
 
@@ -76,7 +76,7 @@ new empty parts in on older saves. `Gift` is left out of that filling, so "missi
 | **2** | **Buying a second copy of a piece says how many the player owns.** The phone sends the number it showed; the server refuses if it's changed | "Tapping twice pays once" works for homes, because the second tap finds it owned. With copies, the second tap would buy a third sofa |
 | **3** | **All checks come first, then only changes that can't fail** | A save update doesn't undo itself: an error halfway would keep the cash and not give the home |
 | **4** | **Placing names the home.** `HomeAction` gets the home's id, and so does buying a piece from a place's page. Without one it means the home they live in. The server checks they own it | "Decorate" opens for any home they own. Today both always mean `Current` |
-| **5** | **"Bring my furniture" moves only what fits.** What doesn't fit stays standing in the old home if they keep it, and goes to storage if they trade it in | The plan says the studio stays "arranged as they left it". It also never shows an emptied studio by surprise. **Residential, Department 12: please say if a page needs it otherwise** |
+| **5** | **"Bring my furniture" moves only what fits.** What doesn't fit stays standing in the old home if they keep it, and goes to storage if they trade it in | The plan says the studio stays "arranged as they left it". It also never shows an emptied studio by surprise. **Residential agrees (2026-12-27)** |
 | **6** | **A traded-in home's `Layouts`, `Interiors` and `Visit` go with it.** Bought again, it starts plain | Nothing left over in the save, and no old paint coming back for free |
 
 **How the rest will work**
@@ -95,7 +95,7 @@ new empty parts in on older saves. `Gift` is left out of that filling, so "missi
 
 **Before the code starts:** Julie's two answers above, and `Config/HomePlans` in Studio.
 
-## 3. The phone pages (Department 12 to agree, then pictures for Julie)
+## 3. The phone pages (agreed with Department 12; the pictures wait for Julie)
 
 **On the phone it says "condo"**, Julie's word. ("Flat" is only used in our own papers.)
 
