@@ -35,6 +35,7 @@ Every result below comes from probe output or a capture taken during the turn.
 | D13 | The sprayer on a lane | **Pass.** Gateway Drive's bike lane (Mrs. Bennett) took 58.1 s: green 40.6 s, white line 17.4 s. $220, 165 XP, $44 tip, quality 100. The steps say "Paint the green" and "Paint the white line". |
 | D14 | The Laundry Collection's $220 | **Pass, on the call card.** Mrs. Chen's call reads "Laundry Collection: Four Stops · 4 packages", $220, 180 XP, 105 s, matching Config (Logistics 90). It only rings once the player owns a bike with the cargo basket. Without one, nobody offers it, which is right for a ridden round. **Not ridden** in this turn: Gameplay rode it in 109 s. |
 | D15 | The trail on an ordinary job | **Pass.** Mr. Alvarez's Pressure Washing put 72 guide dots along the sidewalk to "12 Oak Ln", as before. |
+| D16 | Players see nothing of the forklift | **Not checked by QA; checked by T&L.** T&L checked the player's side after its last change (queue file, "T&L's short turn"): with no test started there was no forklift, no prompt and no copy of the models. Only Config/Jobs changed after that, and `Levels.FORKLIFTS` is false in the saved version 142. QA's own client search is on the list for QA's next Studio turn. |
 
 ## What to know (not blocking)
 
@@ -59,6 +60,7 @@ Every result below comes from probe output or a capture taken during the turn.
 
 ## Not done in this turn
 
+- QA's own search of the player's side for the forklift (D16): Executive Development's 12:50 message asking for it reached QA after the turn. T&L checked it. It's on the list for QA's next Studio turn.
 - Two players at once (D8): the tools can't start it.
 - A real, existing save: Studio can't load one.
 - The Laundry Collection ridden end to end (D14): the call's figures only.
