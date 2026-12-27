@@ -128,9 +128,10 @@ Detailing.MAX_SPOTS_PER_CAR = 20
 
 -- (Level 14) The Fleet Wash Route's vans and trucks (Config/WorkSites `vehicles`) are washed for what they
 -- are, bigger than a car: this many spots a pass on each, one parked against a wall too, on the sides a
--- player can walk round. With an SUV's 20, timed in Studio, the whole round was 75 s, less work than the
+-- player can walk round. With an SUV's 20, timed in Studio, the whole round was 85 s, less work than the
 -- four cars it takes the place of.
-Detailing.ROUND_SPOTS = 45
+Detailing.ROUND_SPOTS = 80
+Detailing.ROUND_GAP = 1.1 -- and never closer together than this
 
 -- How far apart a vehicle's spots go so it gets no more than MAX_SPOTS_PER_CAR a step: the spacing
 -- for `cells` places found `gap` apart, of which `coverage` get a spot. Nil when they're few enough.
@@ -140,6 +141,15 @@ function Detailing.widerGap(gap: number, cells: number, coverage: number): numbe
 		return nil
 	end
 	return gap * math.sqrt(spots / Detailing.MAX_SPOTS_PER_CAR)
+end
+
+-- (Level 14) The other way for a round's van or truck: how close together its spots go to make
+-- ROUND_SPOTS of them. Nil when there are enough, or they can't go closer.
+function Detailing.closerGap(gap: number, cells: number): number?
+	if cells == 0 or cells >= Detailing.ROUND_SPOTS or gap <= Detailing.ROUND_GAP then
+		return nil
+	end
+	return math.max(Detailing.ROUND_GAP, gap * math.sqrt(cells / Detailing.ROUND_SPOTS) * 0.95)
 end
 
 -- The framework (docs/gameplay/PAY_XP_FRAMEWORK.md, tools/pay-xp/framework.luau): $125 a measured

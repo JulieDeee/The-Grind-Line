@@ -2660,14 +2660,16 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 		castAll()
 		-- (QA, 2026-12-21) a library vehicle bigger than an SUV: its spots further apart, so it's
 		-- about an SUV's work (Detailing.MAX_SPOTS_PER_CAR). Maplewood's car wash car: as before.
+		-- (Level 14) a round's: closer together, until there are enough (Detailing.ROUND_SPOTS).
 		for _ = 1, 3 do
-			local wider = if site.car and not round
-				then Detailing.widerGap(gap, #cells, work.coverage)
+			local other = if round
+				then Detailing.closerGap(gap, #cells)
+				elseif site.car then Detailing.widerGap(gap, #cells, work.coverage)
 				else nil
-			if not wider then
+			if not other then
 				break
 			end
-			gap = wider
+			gap = other
 			table.clear(cells)
 			table.clear(normals)
 			castAll()

@@ -20503,7 +20503,7 @@ test("playtest 2026-12-20: detailing goes by its cars (2 at Level 11 to 5 at Lev
 	eq(js:find("pendingCars[player] = nil -- (QA", 1, true) ~= nil, true, "a leaving player's held cars are let go")
 	eq(js:find("if site.car and fromSide > work.reach + work.ahead then", 1, true) ~= nil, true, "no roof spot out of reach")
 	eq(
-		js:find("local wider = if site.car then Detailing.widerGap(gap, #cells, work.coverage) else nil", 1, true) ~= nil,
+		js:find("elseif site.car then Detailing.widerGap(gap, #cells, work.coverage)", 1, true) ~= nil,
 		true,
 		"a big library vehicle's spots further apart (Maplewood's car as before)"
 	)
@@ -26280,7 +26280,7 @@ test("Litter never comes back: the screen picks it up only as fast as the server
 		end
 	end
 	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
-	eq(wc:find('if step.kind == "Trash" and w.tools[w.step] then canPick(w) else math.huge', 1, true) ~= nil, true, "litter only")
+	eq(wc:find('if (step.kind == "Trash" or step.surface == "Car") and w.tools[w.step]', 1, true) ~= nil, true, "litter, and (2026-12-27) the marks on a car")
 end)
 test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
 	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
