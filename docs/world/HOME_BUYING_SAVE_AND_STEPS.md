@@ -34,7 +34,7 @@ Inventory.Items[itemId].count                -- new and optional: missing means 
 (not approved). The level at buying can't be worked out afterwards, so it's kept from the first home on.
 
 **Every place in a new home has the room in front of its name:** `Living.Sofa`, `Bedroom1.Bed`. The studio keeps its plain names, so no saved layout
-changes. The rooms and places are in `tools/westbridge-build/HomePlans.luau`; it moves to `src/shared/Config/HomePlans` in a Studio turn.
+changes. The rooms and places are in `src/shared/Config/HomePlans.luau`, in Studio since 2026-12-27.
 
 **Four things in today's code to change** (read on main, 2026-12-27):
 1. `HomeLayout.canPlace` compares a piece's `spot` with the place's **id**. It has to compare it with the place's **kind**: `Sofa` fits
@@ -98,7 +98,7 @@ new empty parts in on older saves.
 - **If Julie decides paint and floors count in a trade-in,** `Owned[homeId]` gets one more number for what was spent on them. Nothing else changes.
 - **One switch opens it all,** off until Level 16, as with Level 14.
 
-**The code may start in the repo.** The trade-in's amount stays in one place, and `Config/HomePlans` comes into Studio in Residential's turn, after Gameplay's (the round after version 142).
+**The code may start in the repo.** The trade-in's amount stays in one place, and `Config/HomePlans` is in Studio (2026-12-27, not saved yet).
 
 ## 3. The phone pages (agreed with Department 12, approved by Julie 2026-12-27)
 
