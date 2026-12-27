@@ -716,6 +716,201 @@ return function(T: { test: any, eq: any, bench: any })
 		end, true)
 	end)
 
+	test("home pages: his call waits for the drive to end, and a late one is a missed call", function()
+		bench.open(function()
+			local ring = { group = "Condo", from = 20000, seconds = 20 }
+			local p = phone(24300)
+			p.fire("HomeCall", ring)
+			p.drive(true)
+			eq(p.call, nil, "he goes off the screen")
+			eq(#p.sent, 0, "and nothing is answered for them")
+			p.drive(false)
+			says(p, "Condos from $20,000", "back, as he's still ringing")
+			p.tap("Button", p.need("NotNow"))
+			p.drive(true)
+			p.drive(false)
+			eq(p.call, nil, "answered: he doesn't ring again")
+			eq(#p.sent, 1, "")
+
+			local start = phone(24300)
+			start.drive(true)
+			start.fire("HomeCall", ring)
+			eq(start.call, nil, "not at the wheel")
+			start.drive(false)
+			says(start, "INCOMING CALL", "but once they've parked")
+
+			local late = phone(24300)
+			late.drive(true)
+			late.fire("HomeCall", ring)
+			late.fire("HomeCall", nil)
+			late.drive(false)
+			eq(late.call, nil, "he has rung off")
+		end, true)
+	end)
+
+	-- The phone's own side of it, from PhoneController's words: who has the screen, and who lowers the phone.
+	test("home pages: his call gives way to a customer, a vehicle and a bike", function()
+		local source = require("@lune/fs").readFile("src/client/Controllers/PhoneController.luau")
+		local function part(from: string, to: string): string
+			local a = source:find(from, 1, true)
+			assert(a, `no "{from}"`)
+			local _, b = source:find(to, a, true)
+			assert(b, `no end of "{from}"`)
+			return source:sub(a, b)
+		end
+		local shown = "\tring.autoOpened = not state.open\n\tif not state.open and not driving() then\n\t\tsetOpen(true, true)"
+		eq(source:find(shown, 1, true) ~= nil, true, "a customer's call raises the phone as below")
+		local code = table.concat({
+			"local drawOtherCall = function() end",
+			part("local function lowerAfterCall()", "\nend\n"),
+			part("local function putOtherCallAway(", "\nend\n"),
+			part("local function driving(): boolean", "\nend\n"),
+			"local function showCall(call)\n\tring.id = call.id\n" .. shown .. "\n\tend\n\tplaying = true\nend",
+			part("local function hideCall()", "\nend\n"),
+			part("local function setCalls(", "\nend\n"),
+			part("type CallPage =", "\n"),
+			part("local function overCall(", "\nend\n"),
+			part('player:GetAttributeChangedSignal("DrivingRole"):Connect(function()', "\n\tend)\n"),
+			part('player:GetAttributeChangedSignal("Riding"):Connect(function()', "\n\tend)\n"),
+			"return { over = overCall, calls = setCalls }",
+		}, "\n")
+		local function handset(open: boolean?): any
+			local p: any = { gone = 0, attributes = {}, heard = {} }
+			local state = { open = open == true, auto = false }
+			local ring = { id = nil, autoOpened = false }
+			local function view()
+				return { Visible = false }
+			end
+			local sound: any = { SoundId = "ring" }
+			function sound.Play()
+				p.sound = true
+			end
+			function sound.Stop()
+				p.sound = false
+			end
+			local ui: any = { otherView = view(), callView = view(), driveCall = view(), ringtone = sound, body = {} }
+			local env: any = {
+				state = state,
+				ring = ring,
+				ui = ui,
+				calls = {},
+				vibrate = false,
+				holdToasts = function(held)
+					p.held = held
+				end,
+				setOpen = function(on, auto)
+					if on and not state.open then
+						state.auto = auto == true
+					end
+					state.open = on
+				end,
+				fit = function()
+					ui.otherCall.page = { Destroy = function() end }
+				end,
+				refreshCallBadge = function() end,
+				markCallsSeen = function() end,
+				renderApp = function() end,
+				UDim2 = { new = function() end },
+				task = { spawn = function() end },
+				player = {
+					GetAttribute = function(_, name)
+						return p.attributes[name]
+					end,
+					GetAttributeChangedSignal = function(_, name)
+						return {
+							Connect = function(_, fn)
+								p.heard[name] = fn
+							end,
+						}
+					end,
+				},
+			}
+			p.state, p.ring, p.ui = state, ring, ui
+			local made = require("@lune/luau").load(code, { environment = env })()
+			function p.lockwood(mine: boolean?)
+				return made.over(function() end, mine == true, function()
+					p.gone += 1
+				end)
+			end
+			function p.customer(id: string?)
+				made.calls({ ringing = if id then { id = id } else nil })
+			end
+			function p.set(name: string, value: any)
+				p.attributes[name] = value
+				p.heard[name]()
+			end
+			return p
+		end
+
+		local a = handset()
+		a.lockwood()
+		eq(a.state.open, true, "his call raises the phone")
+		a.set("DrivingRole", "Driver")
+		eq(a.ui.otherCall, nil, "at the wheel he goes")
+		eq(a.state.open, false, "and the phone with him, off the steering")
+		eq(a.sound, false, "quiet")
+		eq(a.held, false, "messages show again")
+		eq(a.gone, 1, "the Home app is told")
+		eq(a.lockwood(), nil, "and he doesn't come up while they drive")
+
+		local up = handset(true)
+		up.lockwood()
+		up.set("DrivingRole", "Driver")
+		eq(up.state.open, true, "a phone they raised themselves is theirs to lower")
+
+		local both = handset()
+		both.lockwood()
+		both.customer("c1")
+		eq(both.ui.otherCall, nil, "a customer's call takes his place")
+		eq(both.ring.id, "c1", "")
+		eq(both.gone, 1, "")
+		eq(both.state.open, true, "the phone stays up for it")
+		both.set("DrivingRole", "Driver")
+		eq(both.state.open, false, "and goes down for the strip: a call raised it")
+		both.set("DrivingRole", nil)
+		eq(both.state.open, true, "back up for the call")
+		both.customer(nil)
+		eq(both.state.open, false, "and down after it")
+
+		local theirs = handset(true)
+		theirs.lockwood()
+		theirs.customer("c1")
+		eq(theirs.ring.autoOpened, false, "raised by hand: still theirs")
+		theirs.customer(nil)
+		eq(theirs.state.open, true, "")
+
+		local bike = handset()
+		bike.set("Riding", true)
+		eq(bike.lockwood(), nil, "not on a bike")
+		eq(bike.state.open, false, "")
+		bike.set("Riding", nil)
+		eq(bike.lockwood() ~= nil, true, "but after it")
+		bike.set("Riding", true)
+		eq(bike.state.open, false, "and he goes when they get on")
+		local rang = handset(true)
+		rang.set("Riding", true)
+		eq(rang.lockwood(true) ~= nil, true, "ringing him from a bike is their own choice")
+		rang.set("Riding", true)
+		eq(rang.gone, 0, "")
+	end)
+
+	test("home pages: a home with a look isn't called plain", function()
+		bench.open(function()
+			local p = owner(5000)
+			p.app.open("looks", A2)
+			p.settle()
+			says(p, "Keep it plain")
+			p.data.Homes.Interiors = p.data.Homes.Interiors or {}
+			p.data.Homes.Interiors[A2] = { Look = "ModernComfort", Changes = {} }
+			p.server.home.send(p.server.me)
+			p.catchUp()
+			p.app.open("looks", A2)
+			p.settle()
+			says(p, "Keep it as it is")
+			never(p, "Keep it plain")
+		end, true)
+	end)
+
 	test("home pages: after his call the player can ring him from Find a Home", function()
 		bench.open(function()
 			local p = phone(24300)

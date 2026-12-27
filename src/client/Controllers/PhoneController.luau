@@ -1181,6 +1181,20 @@ local function lowerAfterCall()
 	end
 end
 
+-- (Home buying) Mr. Lockwood's call goes without an answer: a customer rings, or the player gets on a bike
+-- or into a driver's seat. The phone goes down if his call raised it, unless it's `kept` for the customer's.
+-- Returns whether his call had raised it. (HomesApp shows him again if there's time left.)
+local function putOtherCallAway(kept: boolean?): boolean
+	local call = ui.otherCall
+	if not call then
+		return false
+	end
+	local raised = state.open and state.auto == true
+	call.close(kept)
+	call.gone()
+	return raised
+end
+
 -- The player tapped Answer/Accept or Decline.
 local function respond(action: "Accept" | "Decline")
 	local call = calls.ringing
@@ -1477,7 +1491,12 @@ local function setCalls(newState: unknown)
 	}
 	local ringing = calls.ringing
 	if ringing and ring.id ~= ringing.id then
+		-- (Home buying) Mr. Lockwood's call gives way; the phone it raised counts as raised by this one
+		local raised = putOtherCallAway(true)
 		showCall(ringing)
+		if raised then
+			ring.autoOpened = true
+		end
 	elseif not ringing and ring.id ~= nil then
 		-- Rang out before the player answered: a missed call.
 		hideCall()
@@ -2685,9 +2704,11 @@ drawOtherCall = function()
 end
 
 -- Shows the call. Returns what takes it off (`keepUp`: the phone stays up), or nil if the phone is busy: a
--- customer is on the line, or the player is driving (the strip over the road is for job calls).
-local function overCall(draw: CallPage, mine: boolean): ((keepUp: boolean?) -> ())?
-	if calls.ringing or ring.id or ui.otherCall or driving() then
+-- customer is on the line, or the player is driving (the strip over the road is for job calls) or on a
+-- bike. `mine`: the player rang him, with the phone up already. `gone`: the phone took it off itself.
+local function overCall(draw: CallPage, mine: boolean, gone: () -> ()): ((keepUp: boolean?) -> ())?
+	local riding = player:GetAttribute("Riding") == true and not mine
+	if calls.ringing or ring.id or ui.otherCall or driving() or riding then
 		return nil
 	end
 	if not ui.otherView then
@@ -2708,7 +2729,7 @@ local function overCall(draw: CallPage, mine: boolean): ((keepUp: boolean?) -> (
 		statusBar(ui.otherView, C.White)
 		refreshRingMode()
 	end
-	local call: any = { draw = draw }
+	local call: any = { draw = draw, gone = gone, mine = mine }
 	ui.otherCall = call
 	ui.otherView.Visible = true
 	holdToasts(true)
@@ -2738,7 +2759,7 @@ local function overCall(draw: CallPage, mine: boolean): ((keepUp: boolean?) -> (
 			ui.body.Position = UDim2.new()
 		end
 	end)
-	return function(keepUp: boolean?)
+	call.close = function(keepUp: boolean?)
 		if ui.otherCall ~= call then
 			return
 		end
@@ -2753,6 +2774,7 @@ local function overCall(draw: CallPage, mine: boolean): ((keepUp: boolean?) -> (
 			end
 		end
 	end
+	return call.close
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -2794,9 +2816,11 @@ end
 
 -- (Home buying) Opens the Home app at one of its home buying pages, for the talks at Lakewalk Realty's
 -- desks: "find", "home", "designer", "looks", "mine" or "rooms", with a home's id where the page is about
--- one. Nothing happens while homes aren't for sale.
+-- one. Nothing happens while homes aren't for sale, or at the wheel (T&L's review).
 function PhoneController.OpenHome(page: string, homeId: string?)
-	HomeApp.open(page, homeId)
+	if not driving() then
+		HomeApp.open(page, homeId)
+	end
 end
 
 -- (Milestone 8) A notice on the phone's toast (SocialController's invitation notes).
@@ -3197,6 +3221,9 @@ function PhoneController.Start()
 	-- (Vehicle Gameplay) getting in or out of a driver's seat while a call rings: the phone the call
 	-- raised goes down for the strip, or comes back up for the call when the player gets out
 	player:GetAttributeChangedSignal("DrivingRole"):Connect(function()
+		if driving() then
+			putOtherCallAway()
+		end
 		if ring.id == nil or not ring.autoOpened then
 			return
 		end
@@ -3204,6 +3231,11 @@ function PhoneController.Start()
 			setOpen(false)
 		elseif not driving() and not state.open then
 			setOpen(true, true)
+		end
+	end)
+	player:GetAttributeChangedSignal("Riding"):Connect(function()
+		if player:GetAttribute("Riding") == true and ui.otherCall and not ui.otherCall.mine then
+			putOtherCallAway()
 		end
 	end)
 	player:GetAttributeChangedSignal("RotatePortrait"):Connect(readPhoneSettings)

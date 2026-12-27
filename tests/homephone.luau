@@ -493,14 +493,14 @@ return function(server: any, options: { [string]: any }?): any
 		touch = function()
 			return o.touch ~= false
 		end,
-		overCall = function(draw, mine)
-			if p.busy or p.call then
+		overCall = function(draw, mine, gone)
+			if p.busy or p.call or p.driving then
 				return nil
 			end
 			local screen = roblox.Instance.new("Frame")
 			local size = o.call or { width = p.width + 28, height = 596 }
 			screen.Size = roblox.UDim2.fromOffset(size.width, size.height)
-			local call = { screen = screen, mine = mine }
+			local call = { screen = screen, mine = mine, gone = gone }
 			call.root, call.tick = draw(screen, size)
 			p.call = call
 			return function(keepUp)
@@ -646,6 +646,16 @@ return function(server: any, options: { [string]: any }?): any
 			p.render()
 		end
 		return went
+	end
+	-- getting into a driver's seat, or out of it, as PhoneController sees it
+	function p.drive(on: boolean)
+		p.driving = on
+		if on and p.call then
+			local call = p.call
+			p.call = nil
+			call.gone()
+		end
+		fire("attribute DrivingRole")
 	end
 	function p.toast(): string?
 		return p.toasts[#p.toasts]

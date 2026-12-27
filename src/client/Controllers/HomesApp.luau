@@ -929,8 +929,8 @@ BUILD.find = function()
 				go({ page = "home", home = id })
 			end,
 			callAgent = function()
-				if about and from then
-					callHim(about.id, from, true)
+				if about and from and not callHim(about.id, from, true) then
+					ctx.showToast("You can't call just now")
 				end
 			end,
 		},
@@ -1260,6 +1260,10 @@ BUILD.designer = function(page)
 	}
 end
 
+local function hasLook(record: InteriorRecord.Record): boolean
+	return record.Look ~= nil and record.Look ~= ""
+end
+
 local function hasChanges(record: InteriorRecord.Record): boolean
 	return record.Changes ~= nil and next(record.Changes) ~= nil
 end
@@ -1291,7 +1295,8 @@ BUILD.looks = function(page)
 			end,
 		},
 		{
-			text = "Keep it plain",
+			-- (a home that has a look, or a room of its own, keeps that)
+			text = if hasLook(own.record) or hasChanges(own.record) then "Keep it as it is" else "Keep it plain",
 			kind = "Other",
 			onTap = function()
 				if canPaint(homeId) then
@@ -1779,6 +1784,8 @@ end
 ----------------------------------------------------------------------------------------------------
 
 local ringing: { close: (keepUp: boolean?) -> (), mine: boolean }? = nil
+-- the server's call for as long as it rings, also while the phone can't show it
+local offered: { group: string, from: number }? = nil
 
 local function hangUp(keepUp: boolean?)
 	local call = ringing
@@ -1801,7 +1808,8 @@ end
 
 -- Shows his call over the phone's screen, about a kind of home and what they start at. `mine`: the
 -- player rang him. Returns false if the phone is busy (a customer is on the line, or the player is
--- driving): then his call is a missed one, and Find a Home keeps his number.
+-- driving or riding): he's shown if they stop in time, else it's a missed call, and Find a Home keeps
+-- his number.
 callHim = function(group: string, from: number, mine: boolean?): boolean
 	local kind = Realty.kind(group)
 	if ringing or not kind or not HomesApp.on() then
@@ -1809,6 +1817,9 @@ callHim = function(group: string, from: number, mine: boolean?): boolean
 	end
 	local function answer(what: string)
 		hangUp(what == "Visit")
+		if not mine then
+			offered = nil
+		end
 		if mine and what == "NotNow" then
 			return -- (they only changed their mind: his number stays)
 		end
@@ -1839,7 +1850,9 @@ callHim = function(group: string, from: number, mine: boolean?): boolean
 				answer("Visit")
 			end,
 		})
-	end, mine == true)
+	end, mine == true, function()
+		ringing = nil -- (the phone needed the screen)
+	end)
 	if not close then
 		return false
 	end
@@ -1852,10 +1865,26 @@ end
 local function heardCall(raw: unknown)
 	local call: any = if type(raw) == "table" then raw else {}
 	if type(call.group) == "string" and type(call.from) == "number" then
+		offered = { group = call.group, from = call.from }
 		callHim(call.group, call.from)
-	elseif ringing and not ringing.mine then
-		hangUp()
-		askMarket() -- (his number waits on Find a Home now)
+	else
+		local missed = offered ~= nil
+		offered = nil
+		if ringing and not ringing.mine then
+			hangUp()
+			missed = true
+		end
+		if missed then
+			askMarket() -- (his number waits on Find a Home now)
+		end
+	end
+end
+
+-- Off the bike or out of the vehicle while he's still ringing.
+local function ringAgain()
+	local call = offered
+	if call and not ringing then
+		callHim(call.group, call.from)
 	end
 end
 
@@ -2077,6 +2106,9 @@ function HomesApp.init(context: { [string]: any })
 		drawWalk()
 	end)
 	Net.event("HomeCall").OnClientEvent:Connect(heardCall)
+	for _, name in { "DrivingRole", "Riding" } do
+		player:GetAttributeChangedSignal(name):Connect(ringAgain)
+	end
 end
 
 return HomesApp
