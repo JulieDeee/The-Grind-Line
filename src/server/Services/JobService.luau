@@ -2483,6 +2483,23 @@ local function carAt(site: Site): Model?
 	return if car and car:IsA("Model") then car else nil
 end
 
+-- (Level 14) The ground beside a vehicle at a place (`from`: how high to look down from), where a player
+-- fits; nil where nobody does.
+local function floorBy(car: Model, at: Vector3, from: number): Vector3?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local ignore: { Instance } = { car }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(Vector3.new(at.X, from, at.Z), Vector3.new(0, -12, 0), params)
+	return if hit and standable(at.X, hit.Position.Y, at.Z) then hit.Position else nil
+end
+
 -- (Level 14) Where a player stands to work at a spot on a vehicle's side or top: 2 studs out from it (from
 -- its top, out past the nearer side), on the ground there, with the spot between knee and overhead.
 -- Nil: nobody can (against a dock well's wall, or too high on a truck's box).
@@ -2495,25 +2512,41 @@ local function standBy(car: Model, cf: CFrame, size: Vector3, at: Vector3, norma
 		far = size.X / 2 - math.abs(side) + 1.5
 	end
 	local stand = at + out.Unit * far
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.RespectCanCollide = true
-	local ignore: { Instance } = { car }
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(ignore, player.Character)
+	local ground = floorBy(car, stand, at.Y + 1)
+	local height = if ground then at.Y - ground.Y else 0
+	return if ground and height >= 0.3 and height <= 6.5 then ground else nil
+end
+
+-- (Level 14, timed in Studio 2026-12-27) Whether a player gets to a standing place just by walking round
+-- the vehicle. Junction's van is parked along a wall with the courier bays' open doors in it: a spot across
+-- from one could be reached, but only from inside, 200 studs round. So the places 2 studs out, all the way
+-- round, are tried, and a stretch shorter than a side (a bay door is 5 studs wide) doesn't count.
+local ROUND_STEP, ROUND_LEAST = 1.5, 8
+local function wayRound(car: Model, cf: CFrame, size: Vector3): (Vector3) -> boolean
+	local hx, hz = size.X / 2 + 2, size.Z / 2 + 2
+	local corners =
+		{ Vector3.new(-hx, 0, -hz), Vector3.new(hx, 0, -hz), Vector3.new(hx, 0, hz), Vector3.new(-hx, 0, hz) }
+	local places: { Vector3 }, open: { boolean } = {}, {}
+	for i, corner in corners do
+		local to = corners[i % 4 + 1]
+		local steps = math.ceil((to - corner).Magnitude / ROUND_STEP)
+		for n = 0, steps - 1 do
+			local at = cf * corner:Lerp(to, n / steps)
+			table.insert(places, at)
+			table.insert(open, floorBy(car, at, at.Y + 1) ~= nil)
 		end
 	end
-	params.FilterDescendantsInstances = ignore
-	local hit = Workspace:Raycast(Vector3.new(stand.X, at.Y + 1, stand.Z), Vector3.new(0, -12, 0), params)
-	if not hit then
-		return nil
+	local sides = Grid.stretches(open, math.ceil(ROUND_LEAST / ROUND_STEP))
+	return function(stand: Vector3): boolean
+		local best, nearest = 1, math.huge
+		for i, at in places do
+			local d = Vector3.new(at.X - stand.X, 0, at.Z - stand.Z).Magnitude
+			if d < nearest then
+				best, nearest = i, d
+			end
+		end
+		return sides[best] == true
 	end
-	local height = at.Y - hit.Position.Y
-	if height < 0.3 or height > 6.5 or not standable(stand.X, hit.Position.Y, stand.Z) then
-		return nil
-	end
-	return hit.Position
 end
 
 -- Spots on the car's sides and top. Rays from outside the car find its real surface, so the mud
@@ -2566,12 +2599,16 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 	params.FilterDescendantsInstances = body
 	local cells, normals = {}, {}
 	local gap = work.cellSize
+	local round = if site.workable then wayRound(car, cf, size) else nil
 	local function cast(from: Vector3, direction: Vector3)
 		local hit = Workspace:Raycast(from, direction, params)
 		if not hit or hit.Normal.Y < -0.3 then
 			return
-		elseif site.workable and not standBy(car, cf, size, hit.Position, hit.Normal) then
-			return
+		elseif round then
+			local stand = standBy(car, cf, size, hit.Position, hit.Normal)
+			if not stand or not round(stand) then
+				return
+			end
 		end
 		for _, other in cells do
 			if (other - hit.Position).Magnitude < gap * 0.6 then

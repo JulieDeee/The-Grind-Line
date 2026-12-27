@@ -5995,6 +5995,24 @@ end)
 test("picking spots", function()
 	local all = Grid.pick(10, 1, fakeRandom())
 	eq(#all, 10, "coverage 1 takes all")
+	-- (Level 14) round a parked van: the wall side's two bay doors aren't a side a player walks along
+	local function ring(places: string, least: number): string
+		local open = {}
+		for i = 1, #places do
+			open[i] = places:sub(i, i) == "o"
+		end
+		local out = ""
+		for _, side in Grid.stretches(open, least) do
+			out ..= if side then "o" else "."
+		end
+		return out
+	end
+	eq(ring("ooooooooo...oo..ooo.", 6), "ooooooooo...........", "a doorway in the wall doesn't count")
+	eq(ring("ooo..oo......ooo", 6), "ooo..........ooo", "a stretch goes on past the ring's end")
+	eq(ring("oooooo.oooooo.", 6), "oooooo.oooooo.", "both sides of a truck, its ends blocked")
+	eq(ring("oooooooo", 6), "oooooooo", "open all round")
+	eq(ring("........", 6), "........", "nowhere to stand")
+	eq(ring(".oooooo", 6) .. ring("oooooo.", 6), ".oooooooooooo.", "a stretch from one blocked place to itself")
 	local some = Grid.pick(10, 0.3, fakeRandom())
 	eq(#some, 3, "30% of 10")
 	local seen = {}
