@@ -108,7 +108,7 @@ before it's paid for is Interior Design's too: `InteriorController.tryInterior(h
 - **The phone says when it's on the screen:** `HomeDeal("Answer", { group, answer = "Heard" })`, once, as soon as the call shows. If the phone can't show it, it sends
   nothing.
 - **Then the player's answer:** the same, with `"NotNow"` or `"Visit"`. The **Call Mr. Lockwood** button sends `"Visit"` (and no `"Heard"`).
-- **When:** at the moment a job call would ring, so never during a job, an event or a course, never off duty, never at the wheel, and never as the first call after joining. Job calls
+- **When:** at the moment a job call would ring, so never during a job, an event or a course, never off duty, never at the wheel or on a bike, and never as the first call after joining. Job calls
   wait until he's done. A level-up card comes first.
 - **Only a heard call counts** (Executive Development, 2026-12-27). Without `"Heard"`, nothing is saved and he uses up nothing: he tries again at the next free moment, after
   one job call has gone first.

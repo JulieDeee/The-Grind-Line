@@ -12201,7 +12201,12 @@ local function homeServer(): any
 		},
 		DrivingService = {
 			isSeated = function()
-				return world.driving == true
+				return world.driving == "car"
+			end,
+		},
+		VehicleService = {
+			isRiding = function()
+				return world.driving == "bike"
 			end,
 		},
 		EconomyService = {
@@ -12826,9 +12831,11 @@ test("home buying: his call comes in a job call's place, and only one that was h
 		server.data.Unlocks = { Pending = { From = 15, To = 16, Keys = {} } }
 		eq(server.visitor(me), nil, "the level-up card first")
 		server.data.Unlocks.Pending = nil
-		server.driving = true
-		eq(`{server.visitor(me)} {server.call}`, "nil nil", "not while they're driving")
-		server.driving = false
+		for _, on in { "car", "bike" } do
+			server.driving = on
+			eq(`{server.visitor(me)} {server.call}`, "nil nil", `not on the move ({on})`)
+		end
+		server.driving = nil
 		local function answer(what: string)
 			return server.buying.act(me, "Answer", { group = "Condo", answer = what }).ok
 		end
@@ -13066,7 +13073,7 @@ test("home buying: the medal and the save's new parts wait behind the same switc
 	eq(pds:find("table.find(V5Start.HOME_PARTS, homePart)", 1, true) ~= nil, true, "the version 5 rehearsal expects them")
 	local order = fs.readFile("src/server/init.server.luau")
 	local at = order:find('"HomeBuyingService"', 1, true)
-	for _, first in { '"HomeService"', '"EconomyService"', '"AchievementService"', '"CallService"', '"DrivingService"' } do
+	for _, first in { '"HomeService"', '"EconomyService"', '"AchievementService"', '"CallService"', '"VehicleService"', '"DrivingService"' } do
 		eq(at ~= nil and (order:find(first, 1, true) :: number) < at, true, `after {first}`)
 	end
 	-- home prices are cash: nothing here knows about Robux

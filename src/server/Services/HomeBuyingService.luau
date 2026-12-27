@@ -26,6 +26,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local HomeService = require(script.Parent.HomeService)
 local MetricsService = require(script.Parent.MetricsService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local VehicleService = require(script.Parent.VehicleService)
 
 local HomeBuyingService = {}
 
@@ -91,7 +92,7 @@ local function endCall(player: Player)
 end
 
 -- Mr. Lockwood calls, if there's a home this player could buy now (HomeSave.callDue). CallService asks when a
--- job call is about to ring; returns how long job calls wait for his. Someone at the wheel isn't called: he
+-- job call is about to ring; returns how long job calls wait for his. Someone at the wheel or on a bike isn't called: he
 -- waits for the next free moment. The call counts as rung only once the phone says it's on the screen ("Heard",
 -- Executive Development, 2026-12-27): one the player never heard uses up nothing, and he tries again after the
 -- next job call. A game closed after that is a call missed, not one refused.
@@ -103,7 +104,7 @@ function HomeBuyingService.callIfDue(player: Player): number?
 	if not data or ringing[player] or (type(data.Unlocks) == "table" and data.Unlocks.Pending) then
 		return nil -- (a level-up card is waiting: that first)
 	end
-	if DrivingService.isSeated(player) then
+	if DrivingService.isSeated(player) or VehicleService.isRiding(player) then
 		return nil
 	end
 	local group = HomeSave.callDue(data, WORLD, standing(data), os.time())
