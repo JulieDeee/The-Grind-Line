@@ -2680,8 +2680,13 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 	if #cells == 0 then
 		warn(`[JobService] no spots on the car at {site.address}`)
 	end
+	-- (Level 14) each vehicle of a round is an SUV's work, one parked against a wall too: as many spots on
+	-- the sides that are left
+	local share = if round
+		then math.max(work.coverage, Detailing.MAX_SPOTS_PER_CAR / math.max(1, #cells))
+		else work.coverage
 	local spots, faces = {}, {}
-	for _, index in Grid.pick(#cells, work.coverage, random) do
+	for _, index in Grid.pick(#cells, math.min(1, share), random) do
 		table.insert(spots, cells[index])
 		table.insert(faces, normals[index])
 	end
