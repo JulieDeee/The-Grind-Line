@@ -25696,6 +25696,268 @@ test("doors: none closes by itself on a player standing where it swings", functi
 	eq(ds:find("prompt.Triggered:Connect(function()\n\t\tswing(not isOpen)", 1, true) ~= nil, true, "Close still closes it at once")
 end)
 
+-- (Level 14) The forklift -------------------------------------------------------
+local ForkliftDrive = require("../src/shared/Util/ForkliftDrive")
+local ForkliftWork = require("../src/shared/Util/ForkliftWork")
+local Forklifts = require("../src/shared/Config/Forklifts")
+local FORK: ForkliftDrive.Handling = Forklifts.HANDLING
+local FORK_STOPS: { ForkliftDrive.Stop } = Forklifts.stops(6.1) :: any
+local OPEN: ForkliftDrive.World = { area = { { x0 = -200, x1 = 200, z0 = -200, z1 = 200 } }, solids = {} }
+
+-- Drives for `seconds` at 60 frames a second; what stopped it, if anything did.
+local function forkFor(s: ForkliftDrive.State, input: ForkliftDrive.Input, seconds: number, world: ForkliftDrive.World?, load: ForkliftDrive.Load?, each: (() -> ())?): string?
+	local hit = nil
+	for _ = 1, math.round(seconds * 60) do
+		hit = ForkliftDrive.step(FORK, s, input, world or OPEN, load, 1 / 60) or hit
+		if each then
+			each()
+		end
+	end
+	return hit
+end
+local function forkLift(s: ForkliftDrive.State, seconds: number, world: ForkliftDrive.World?, load: ForkliftDrive.Load?): boolean
+	local there = false
+	for _ = 1, math.round(seconds * 60) do
+		there = ForkliftDrive.liftStep(FORK, s, FORK_STOPS, world or OPEN, load, 1 / 60)
+	end
+	return there
+end
+local function closeTo(a: number, b: number, by: number, what: string)
+	eq(math.abs(a - b) <= by, true, `{what}: {a} against {b}`)
+end
+
+test("forklift: Forward and Back drive it, letting go stops it", function()
+	local s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	forkFor(s, { drive = 1, steer = 0 }, 2)
+	closeTo(s.speed, FORK.topSpeed, 0.001, "full speed")
+	closeTo(s.z, 0, 1e-6, "straight")
+	local at = s.x
+	forkFor(s, { drive = 0, steer = 0 }, 1)
+	eq(s.speed, 0, "stopped")
+	eq(s.x - at < 2.5, true, "soon after letting go")
+	at = s.x
+	forkFor(s, { drive = -1, steer = 0 }, 1)
+	eq(s.x < at - 4, true, "Back drives it backward at once, no holding")
+	closeTo(s.speed, -FORK.topSpeed, 0.001, "as fast")
+end)
+
+test("forklift: slow in Slow, and by itself with the forks up", function()
+	local s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	forkFor(s, { drive = 1, steer = 0, slow = true }, 2)
+	closeTo(s.speed, FORK.slowSpeed, 0.001, "Slow")
+	s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	s.stop = 2
+	eq(forkLift(s, 3), true, "at carrying height")
+	forkFor(s, { drive = 1, steer = 0 }, 2)
+	closeTo(s.speed, FORK.topSpeed, 0.001, "carrying height is full speed")
+	s.stop = 3
+	eq(forkLift(s, 5), true, "at the shelf")
+	closeTo(s.lift, 6.1, 1e-6, "the shelf's height")
+	forkFor(s, { drive = 1, steer = 0 }, 1)
+	closeTo(s.speed, FORK.slowSpeed, 0.001, "slow with the forks up")
+end)
+
+test("forklift: steers from the back, almost on the spot, and never whips round", function()
+	local s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	forkFor(s, { drive = 1, steer = 0 }, 2) -- at full speed, then full lock
+	local fastest, last = 0, s.heading
+	forkFor(s, { drive = 1, steer = 1 }, 4, nil, nil, function()
+		fastest = math.max(fastest, math.abs(s.heading - last) * 60)
+		last = s.heading
+	end)
+	eq(s.heading > math.pi, true, "right turns it right (clockwise from above)")
+	eq(fastest <= FORK.turnRate + 1e-6, true, `never faster than its turning rate: {fastest}`)
+	-- once at full lock the drive axle runs on the circle the aisles were checked with
+	local x0, x1 = math.huge, -math.huge
+	forkFor(s, { drive = 1, steer = 1 }, 6, nil, nil, function()
+		x0, x1 = math.min(x0, s.x), math.max(x1, s.x)
+	end)
+	closeTo((x1 - x0) / 2, FORK.tightest, 0.01, "the tightest turn")
+	-- backing with the same steering takes it back the way it came
+	local a = ForkliftDrive.along({ x = 1, z = 2, heading = 0.4 }, 3, 0.5)
+	local b = ForkliftDrive.along(a, -3, 0.5)
+	closeTo(b.x, 1, 1e-9, "x")
+	closeTo(b.z, 2, 1e-9, "z")
+	closeTo(b.heading, 0.4, 1e-9, "heading")
+end)
+
+test("forklift: stops at anything solid and at the edge of its work area, and can leave again", function()
+	local wall: ForkliftDrive.World = { area = OPEN.area, solids = { { x = 20, z = 0, hx = 1, hz = 20, y0 = 0, y1 = 10 } } }
+	local s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	eq(forkFor(s, { drive = 1, steer = 0 }, 4, wall), "Solid", "the wall")
+	eq(s.x + ForkliftDrive.SIZE.fork <= 19.001 and s.x + ForkliftDrive.SIZE.fork > 18.5, true, `the fork tips stop at it: {s.x}`)
+	forkFor(s, { drive = 1, steer = 1 }, 2, wall)
+	eq(ForkliftDrive.clear(wall, s, s.lift, nil), true, "turning against it never puts it inside")
+	eq(forkFor(s, { drive = -1, steer = 0 }, 1, wall), nil, "and it backs away")
+
+	local small: ForkliftDrive.World = { area = { { x0 = -10, x1 = 10, z0 = -10, z1 = 10 } }, solids = {} }
+	s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	eq(forkFor(s, { drive = 1, steer = 0 }, 3, small), "Edge", "the edge")
+	eq(s.x + ForkliftDrive.SIZE.fork <= 10.001, true, "all of it stays inside, forks too")
+
+	-- an L of two boxes: straight ahead over the inside corner is outside
+	local bend: ForkliftDrive.World = { area = { { x0 = -10, x1 = 10, z0 = -3, z1 = 3 }, { x0 = 4, x1 = 10, z0 = -3, z1 = 20 } }, solids = {} }
+	eq(ForkliftDrive.clear(bend, { x = 0, z = 0, heading = 0 }, 0, nil), true, "in one box")
+	eq(ForkliftDrive.clear(bend, { x = 4, z = 4, heading = math.rad(45) }, 0, nil), false, "across the corner")
+
+	-- put down half in a wall: only the way out is open
+	s = ForkliftDrive.new({ x = 15, z = 0, heading = 0 })
+	eq(forkFor(s, { drive = 1, steer = 0 }, 1, wall), "Solid", "no further in")
+	closeTo(s.x, 15, 1e-9, "not an inch")
+	forkFor(s, { drive = -1, steer = 0 }, 1, wall)
+	eq(ForkliftDrive.clear(wall, s, s.lift, nil), true, "but out it goes")
+end)
+
+test("forklift: a thin post is never stepped over, even in one slow frame", function()
+	local post: ForkliftDrive.World = { area = OPEN.area, solids = { { x = 8, z = 0.5, hx = 0.1, hz = 0.1, y0 = 0, y1 = 6 } } }
+	local s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	for _ = 1, 20 do
+		ForkliftDrive.step(FORK, s, { drive = 1, steer = 0 }, post, nil, 0.5)
+	end
+	eq(s.x + ForkliftDrive.SIZE.fork < 8, true, `{s.x}`)
+end)
+
+test("forklift: the forks stop at their stops, and wait at anything in the way", function()
+	eq(ForkliftDrive.nextStop(FORK_STOPS, 1, 1, false), 2)
+	eq(ForkliftDrive.nextStop(FORK_STOPS, 3, 1, false), nil, "nothing above the first shelf yet")
+	eq(ForkliftDrive.nextStop(FORK_STOPS, 2, -1, false), 1)
+	eq(ForkliftDrive.nextStop(FORK_STOPS, 2, -1, true), nil, "a pallet isn't put on the floor just anywhere")
+	-- a beam over the forks
+	local beam: ForkliftDrive.World = { area = OPEN.area, solids = { { x = 4, z = 0, hx = 0.3, hz = 4, y0 = 3, y1 = 3.6 } } }
+	local s = ForkliftDrive.new({ x = 0, z = 0, heading = 0 })
+	s.stop = 3
+	eq(forkLift(s, 6, beam), false, "never gets there")
+	eq(s.lift + ForkliftDrive.SIZE.forkY1 <= 3.001 and s.lift > 2.5, true, `under the beam: {s.lift}`)
+	s.stop = 1
+	eq(forkLift(s, 6, beam), true, "and comes down again")
+end)
+
+test("forklift: lining up is forgiving, and says what's wrong in a few words", function()
+	local depth = Forklifts.LOAD.depth
+	local p = { x = 0, z = 0, heading = 0 }
+	local x, z = ForkliftDrive.loadAt(p, depth)
+	closeTo(x, 1.82 + 0.03 + 2, 1e-9, "a load sits against the carriage")
+	local function why(dx: number, dz: number, turn: number): string?
+		return ForkliftDrive.aim(p, x + dx, z + dz, turn, depth).why
+	end
+	eq(why(0, 0, 0), nil, "exact")
+	eq(why(0.5, 0.45, math.rad(7)), nil, "nearly")
+	eq(why(0, 0, math.pi), nil, "from the pallet's other end")
+	eq(why(2, 0, 0), "Drive in")
+	eq(why(-1, 0, 0), "Back up a little")
+	eq(why(0, 0.7, 0), "Move over")
+	eq(why(0, 0, math.rad(20)), "Straighten up")
+	eq(why(0, 0, math.rad(90)), "Straighten up", "not from its side")
+	closeTo(ForkliftDrive.aim(p, x, z + 0.4, 0, depth).side, 0.4, 1e-9, "+ is to the right")
+	eq(ForkliftDrive.neatness(ForkliftDrive.aim(p, x, z, 0, depth)), 1)
+	closeTo(ForkliftDrive.neatness(ForkliftDrive.aim(p, x, z + 0.25, 0, depth)), 0.5, 1e-9, "half off")
+end)
+
+-- Two places on the floor and one on a shelf over the second, reached facing east.
+local FORK_PLACES = {
+	{ id = "Dock 1", x = 0, z = 0, y = 0, heading = 0 },
+	{ id = "Rack 1 floor", x = 30, z = 0, y = 0, heading = 0, open = 0 },
+	{ id = "Rack 1 shelf", x = 30, z = 0, y = 6.1, heading = 0, open = 0 },
+}
+local function forkWork(at: string)
+	return assert(ForkliftWork.new(FORK_PLACES, { { id = "P1", at = at } }, Forklifts.LOAD))
+end
+local AT_RACK = { x = 30 - 3.85, z = 0, heading = 0 }
+
+test("forklift work: pallets are always at a place or on the forks", function()
+	local w = forkWork("Dock 1")
+	local at = { x = -3.85, z = 0.3, heading = 0 }
+	eq(select(2, ForkliftWork.setDown(w, at, 0)), "The forks are empty")
+	eq(select(2, ForkliftWork.pickUp(w, { x = -20, z = 0, heading = 0 }, 0)), "No pallet here")
+	eq(select(2, ForkliftWork.pickUp(w, { x = -5.5, z = 0, heading = 0 }, 0)), "Drive in")
+	local got = assert(ForkliftWork.pickUp(w, at, 0))
+	eq(got.kind, "PickedUp")
+	eq(got.pallet, "P1")
+	eq(got.place, "Dock 1")
+	eq(w.pallets.P1.at, nil, "on the forks")
+	eq(select(2, ForkliftWork.pickUp(w, at, 0)), "The forks are full")
+	eq(select(2, ForkliftWork.setDown(w, { x = 15, z = 0, heading = 0 }, 0.6)), "There's no place for it here", "nowhere but a place")
+	local put = assert(ForkliftWork.setDown(w, AT_RACK, 0.6))
+	eq(put.kind, "SetDown")
+	eq(put.place, "Rack 1 floor", "the floor place, with the forks at carrying height")
+	eq(put.neat, 1, "exactly")
+	eq(ForkliftWork.palletAt(w, "Rack 1 floor"), "P1")
+end)
+
+test("forklift work: the forks' height tells the shelf from the floor", function()
+	local w = forkWork("Dock 1")
+	assert(ForkliftWork.pickUp(w, { x = -3.85, z = 0, heading = 0 }, 0))
+	eq(select(2, ForkliftWork.setDown(w, AT_RACK, 4.2)), "Raise the forks", "between the two")
+	local put = assert(ForkliftWork.setDown(w, AT_RACK, 6.3))
+	eq(put.place, "Rack 1 shelf")
+	eq(select(2, ForkliftWork.pickUp(w, AT_RACK, 0)), "Raise the forks", "it's up there")
+	eq(assert(ForkliftWork.pickUp(w, AT_RACK, 6.1)).place, "Rack 1 shelf")
+	eq(select(2, ForkliftWork.pickUp(forkWork("Rack 1 shelf"), { x = 33.85, z = 0, heading = math.pi }, 6.1)), "No pallet here", "a rack isn't reached from behind")
+end)
+
+test("forklift work: Put it back", function()
+	local w = forkWork("Dock 1")
+	eq(ForkliftWork.putBack(w), nil, "nothing to put back")
+	assert(ForkliftWork.pickUp(w, { x = -3.85, z = 0, heading = 0 }, 0))
+	eq(assert(ForkliftWork.putBack(w)).place, "Dock 1", "from the forks")
+	eq(w.carrying, nil)
+	assert(ForkliftWork.pickUp(w, { x = -3.85, z = 0, heading = 0 }, 0))
+	assert(ForkliftWork.setDown(w, AT_RACK, 0.6))
+	assert(ForkliftWork.pickUp(w, AT_RACK, 0))
+	eq(assert(ForkliftWork.putBack(w)).place, "Rack 1 floor", "to where it was picked up, not the start")
+	eq(assert(ForkliftWork.putBack(w)).place, "Dock 1", "then, with empty forks, to the start")
+	eq(ForkliftWork.putBack(w), nil, "and no further")
+end)
+
+test("forklift work: a mistake in a job's list is refused, not half done", function()
+	local function why(pallets: any): string?
+		return select(2, ForkliftWork.new(FORK_PLACES, pallets, Forklifts.LOAD))
+	end
+	eq(why({ { id = "P1", at = "Dock 9" } }), "no place called Dock 9")
+	eq(why({ { id = "P1", at = "Dock 1" }, { id = "P2", at = "Dock 1" } }), "two pallets at Dock 1")
+	eq(why({ { id = "P1", at = "Dock 1" }, { id = "P1", at = "Rack 1 floor" } }), "two pallets called P1")
+end)
+
+test("forklift: a whole pallet, driven from the dock up onto a shelf", function()
+	-- the rack at Produce's sizes: a beam front and back, a post each side, a pallet each side at 0.6
+	local solids: { ForkliftDrive.Solid } = {
+		{ x = 28, z = 0, hx = 0.25, hz = 4.5, y0 = 5.5, y1 = 6.1 },
+		{ x = 32, z = 0, hx = 0.25, hz = 4.5, y0 = 5.5, y1 = 6.1 },
+		{ x = 28.2, z = -2.6, hx = 0.2, hz = 0.2, y0 = 0, y1 = 17 },
+		{ x = 30, z = 4, hx = 2, hz = 1.7, y0 = 0, y1 = 4.4 },
+		{ x = 30, z = 4, hx = 2, hz = 1.7, y0 = 6.1, y1 = 10.5 },
+	}
+	local w = forkWork("Dock 1")
+	local function world(): ForkliftDrive.World
+		local all = table.clone(solids)
+		table.move(ForkliftWork.solids(w), 1, 1, #all + 1, all)
+		return { area = OPEN.area, solids = all }
+	end
+	local s = ForkliftDrive.new({ x = -14, z = 0.2, heading = 0 })
+	eq(forkFor(s, { drive = 1, steer = 0, slow = true }, 6, world()), "Solid", "in until the load meets the carriage")
+	assert(ForkliftWork.pickUp(w, s, s.lift))
+	s.stop = 2
+	eq(forkLift(s, 2, world(), Forklifts.LOAD), true, "off the floor")
+	while s.x < 20 do
+		eq(ForkliftDrive.step(FORK, s, { drive = 1, steer = 0 }, world(), Forklifts.LOAD, 1 / 60), nil, "nothing on the way")
+	end
+	s.speed = 0
+	s.stop = 3
+	eq(forkLift(s, 6, world(), Forklifts.LOAD), true, "up")
+	closeTo(s.lift, 6.3, 1e-6, "a little over the shelf")
+	local n = 0
+	while select(2, ForkliftWork.setDown(w, s, s.lift)) do
+		n += 1
+		eq(ForkliftDrive.step(FORK, s, { drive = 1, steer = 0 }, world(), Forklifts.LOAD, 1 / 60), nil, "in between its neighbours")
+		eq(n < 600, true, "gets there")
+	end
+	eq(ForkliftWork.palletAt(w, "Rack 1 shelf"), "P1")
+	eq(forkLift(s, 2, world()), true, "the forks come down off it")
+	eq(forkFor(s, { drive = -1, steer = 0 }, 4, world()), nil, "and back out from under it")
+	s.stop = 1
+	eq(forkLift(s, 5, world()), true, "and down")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
