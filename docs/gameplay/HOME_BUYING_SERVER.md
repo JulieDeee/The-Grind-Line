@@ -43,6 +43,7 @@ Gameplay and Department 12. Julie's answers of 2026-12-27 are in it: **no welcom
 - **A home can be traded in for a dearer one only:** offer it when its `value` is under the new home's `price`.
 - **`value` is what the player gets back today.** It's the price they paid, for now. Please show `value` and don't write "the price you paid"
   or "it cost" on the page: Julie may let homes gain value.
+- **`fits` of `pieces`** counts the furniture in the home they live in and in storage. What stands in a third home isn't counted, because "Bring it" never takes it.
 - **A home shows up only once its inside is ready,** so the list starts with condos A2 to A5. The others come with no change to the phone.
 - **The floor plan and rooms** come from `Config/HomePlans`, as in your drawings.
 
@@ -97,7 +98,35 @@ As today, plus `homes` while the switch is on:
 - **How many they own:** `count` on the item in the inventory; missing means 1.
 - **`placed = false`:** every place for it was taken, so it's in storage.
 
-## 6. Left for later, on purpose
+## 6. What's built and tested
+
+- **The rules:** `Data/HomeSave` (the save and every step), `Config/Homes` (the 28 homes, levels and prices), `Util/HomeLayout` (places by kind, more than one
+  copy of a piece). **The service:** `HomeBuyingService`. `HomeService`, `InventoryService`, the save's template and the First Home medal are changed to fit.
+- **Switched off, the Home app works as it does today:** compared with today's code over 48,000 steps, on saves with missing, wrong and doubled pieces.
+- **Switched on:** every step and refusal, a second tap on each paid step, broken requests, old saves, and 2,400 steps in random order. Nobody got richer, no piece
+  stood twice, nobody lost a home. **Not tested: in Studio, or on a phone.**
+- **Homes can't open by accident:** a test fails if the switch is on while the game's top level is under 16.
+- **For Studio later:** `Config/HomePlans` has to be there first. Without it, no home is for sale. The home fix (`gameplay/unknown-home`) goes in on its own before this.
+
+## 7. Homes gaining value: a check of one idea (nothing is built)
+
+**Executive Development's idea:** 5% of the price for each level gained while owning, 25% at most. **It doesn't break the savings table, and nobody can farm it, also with several homes.**
+
+| On reaching | Today's rule | With 5% a level |
+|---|---|---|
+| **18**, flat to townhome | every tool: $4,500 left. Low figure: $5,500 short | $6,500 left. $3,500 short |
+| **20**, townhome to house | every tool: $1,500 left. Low figure: $8,500 short | $8,000 left. $2,000 short |
+
+- **What it's worth to a player on the plan's path:** $6,500 by Level 20, a bit over an hour's play.
+- **With several homes:** the most anyone could get out by Level 20 is about $10,000 to $12,000, with almost all their cash in homes at every level and nothing spent on furniture
+  or the helper. That was worked out by trying every order of buying and trading, at $12,000 to $17,000 earned a level.
+- **Why it can't be farmed:** only a new level adds value, and nobody can earn a level twice. The gain only comes back toward a dearer home.
+- **At 25%, no home is worth as much as the next kind costs** ($25,000, $35,000 and $56,250, against $28,000, $45,000 and $80,000). So a step up is never refused.
+- **A house's gain has nowhere to go yet:** there's no dearer home, and nothing can be sold.
+- **If homes can be sold later, one rule is needed.** Otherwise a player buys homes just before a level and sells them just after, for 5% on all their cash each time. Not counting the
+  first level after buying stops that. The save already has what it needs.
+
+## 8. Left for later, on purpose
 
 - **Mr. Lockwood's call, his desk, visiting, the door and starting the game at home** need the map, so they come in Studio turns. The rule for when he
   calls is written and tested here.

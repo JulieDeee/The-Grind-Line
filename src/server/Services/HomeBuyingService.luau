@@ -54,11 +54,11 @@ local function standing(data: any): HomeSave.Standing
 	return { level = Levels.ofData(data).level }
 end
 
--- The addresses the other players on this server own. Only the ids: a page says "quiet" or not, never who.
-local function takenBy(others: Player): { [string]: boolean }
+-- The addresses the players here other than `me` own. Only the ids: a page says "quiet" or not, never who.
+local function takenByOthers(me: Player): { [string]: boolean }
 	local taken = {}
 	for _, other in Players:GetPlayers() do
-		local data = if other ~= others then PlayerDataService.get(other) else nil
+		local data = if other ~= me then PlayerDataService.get(other) else nil
 		for id in if data and type(data.Homes.Owned) == "table" then data.Homes.Owned else {} do
 			taken[id] = true
 		end
@@ -73,7 +73,7 @@ function HomeBuyingService.market(player: Player): any
 	local out = nil
 	PlayerDataService.update(player, function(data)
 		HomeSave.settle(data, WORLD)
-		out = HomeSave.market(data, WORLD, standing(data), takenBy(player))
+		out = HomeSave.market(data, WORLD, standing(data), takenByOthers(player))
 	end)
 	return out
 end
