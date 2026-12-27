@@ -316,8 +316,37 @@ from the outside, so a thin strip of brick showed between the frame and the pain
 - That's three parts an opening, 21 in the flat. Flat A is now 183 parts (the limit is 300).
 - Only the owner sees it, with the blinds up, so the shells of the brick homes aren't touched.
 
-**The retake's pictures, in order:**
-1. The four samples again, in the same light.
-2. Keep it plain without furniture: the kitchen, the bathroom, the living room.
-3. Each look with its collection's furniture: the living room, then the bedroom.
-4. The five wall places and the chest top, filled as before.
+**Executive Development's additions (2026-12-27, after seeing the 16 pictures):**
+- **Smooth painted walls.** The walls read as bare concrete, blotchy and grey, because the paint was Roblox's plaster
+  material. Paint is now Roblox's smooth material in the same 12 colours (on disk; `Interiors.PAINT_MATERIAL`). In
+  Studio it's compared with the plaster and with Roblox's lightly textured plastic before the pictures, and the best
+  one is used. Only the inside changes: World's office keeps its own sample boards.
+- **A white drawer unit.** The drawer unit came out cream-yellow beside the white units. It's made again within the
+  13, with this wording: "A single kitchen base cabinet with three drawers, photorealistic catalogue photo. Pure
+  bright white matte shaker-style drawer fronts and body, the same cool white as a white kitchen, not cream, not
+  ivory, not yellow. Three equal drawers, each with one long silver bar handle. Recessed plinth. Flat plain top with
+  no worktop. Flat back for a wall. A simple box. No other objects." (3 × 3.15 × 3.15, cap 3,000.) It's checked
+  beside the sink unit in the lit kitchen.
+- **The oven door** is checked again in good light. If it still looks see-through, it's made again too.
+- **The wardrobe and the chest** should read as cream, not grey-green. If they still look grey-green with the lights
+  on, Executive Development is told.
+
+**How the retake turn runs:**
+1. Claim the Studio line. Bring Interiors, InteriorLayout and the three HomePlans copies (the picture over the bed at
+   8.6) into Studio and check their sums.
+2. In Edit: make the drawer unit again, and the oven if needed; swap them into `ServerStorage.InteriorProps`.
+3. One test play. Everything for the pictures is drawn on the play's own server: the condo, the samples, the shop's
+   furniture, the five pictures. The shell's blinds and light fittings are hidden there too. All of it vanishes when
+   the play stops, so nothing in the saved place changes but the models and modules above.
+4. The pictures from the player's view, with the condo's ceiling lights on. No Studio grid lines show in that view.
+5. Stop the play, check nothing is left, commit, and put QA on the line.
+
+**The pictures for Julie (about eight):**
+1. to 4. the four samples (10 to 13), close up;
+5. the kitchen;
+6. the bathroom;
+7. the bedroom;
+8. to 10. the living room in each look, with its own collection's furniture.
+
+The five wall places and the chest top are filled in those pictures. With the pictures, Julie hears where a model
+differs from the approved list (section 9).

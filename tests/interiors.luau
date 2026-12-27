@@ -27,7 +27,7 @@ end
 ----------------------------------------------------------------------------------------------------
 eq(#Interiors.PAINTS, 12, "12 paints")
 eq(#Interiors.FLOORS, 9, "9 floors")
-local MATERIALS = { Plaster = true, WoodPlanks = true, Carpet = true, CeramicTiles = true, Marble = true }
+local MATERIALS = { SmoothPlastic = true, WoodPlanks = true, Carpet = true, CeramicTiles = true, Marble = true }
 local seen = {}
 for _, list in { Interiors.PAINTS, Interiors.FLOORS } do
 	for _, f in list do
@@ -44,7 +44,7 @@ for _, list in { Interiors.PAINTS, Interiors.FLOORS } do
 end
 for _, f in Interiors.PAINTS do
 	eq(f.group, "Walls", "a paint is for walls: " .. f.id)
-	eq(f.material, "Plaster", "paint is Plaster: " .. f.id)
+	eq(f.material, "SmoothPlastic", "paint is smooth (SmoothPlastic): " .. f.id)
 end
 for _, f in Interiors.FLOORS do eq(f.group, "Floor", "a floor is for floors: " .. f.id) end
 -- as section 10's tables and Julie's colour sheet
