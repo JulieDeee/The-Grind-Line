@@ -13,17 +13,10 @@
 -- Homes.get(id) gives a home in Lifestyle.HOMES's shape, with its rooms' places named "<Room>.<Place>".
 -- No Roblox APIs, so Lune tests it.
 
+-- (HomePlans: Residential's rooms and places. A home that isn't in it yet isn't for sale.)
+local HomePlans: any = if script then require(script.Parent.HomePlans) else (require :: any)("./HomePlans")
 local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 local Lifestyle = if script then require(script.Parent.Lifestyle) else (require :: any)("./Lifestyle")
--- Residential's rooms and places. In tools/ until they're put in Config in a Studio turn: change the
--- second path then. Without them no home is ready, so none is for sale.
-local HomePlans: any = nil
-if script then
-	local module = script.Parent:FindFirstChild("HomePlans")
-	HomePlans = if module then require(module) else nil
-else
-	HomePlans = (require :: any)("../../../tools/westbridge-build/HomePlans")
-end
 
 local Homes = {}
 
@@ -112,7 +105,7 @@ end
 
 -- A home's rooms (Residential's plan as drawn), or nil until they're written.
 function Homes.plan(id: string): any
-	local entry = HomePlans and HomePlans.HOMES[id]
+	local entry = HomePlans.HOMES[id]
 	return entry and HomePlans.PLANS[entry.plan] or nil
 end
 
