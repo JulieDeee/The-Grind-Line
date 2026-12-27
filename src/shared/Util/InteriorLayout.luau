@@ -18,7 +18,7 @@
 --   * the standard package's sets: the kitchen run (units, worktop, hob, splashback, wall cabinets,
 --     hood, tap), the laundry, the bath, the basin and mirror, the toilet;
 --   * a light fitting at every light point, with the shell's own light values;
---   * a raised roller blind at every window.
+--   * a raised roller blind at every window, and a lining on both sides and the top of its opening.
 -- The shell's blinds and lights are hidden while this is drawn (InteriorController).
 --
 -- Mirrored homes: the layout is made on the plan as drawn and turned left to right at the end, so a
@@ -461,6 +461,33 @@ local function blinds(room: any, pkg: any, out: { Spec })
 	end
 end
 
+-- The window openings' linings (Residential, 2026-12-27): the shell's brick is 0.5 thick and its
+-- frame stops 0.45 in from the outer face, so a strip of brick showed between the frame and the
+-- room's paint. A thin trim-coloured lining covers both sides and the top of each opening, from just
+-- in front of the paint and tiles back to the frame. The bottom has the shell's own sill.
+local LINING_T = 0.05 -- how thick
+local LINING_BACK = 0.55 -- the room's face to the frame (1.0 and 0.45 in from the outer face)
+local LINING_FRONT = TILE_OFF + 0.04 -- in front of the paint and the tiles
+local function linings(room: any, out: { Spec })
+	for _, w in room.windows do
+		local s = { faceX = w.faceX, faceZ = w.faceZ, at = if w.faceZ ~= 0 then w.z else w.x }
+		local mid = if w.faceZ ~= 0 then w.x else w.z
+		local a0, a1 = mid - w.width / 2, mid + w.width / 2
+		local attrs = { Room = room.id, Window = w.id }
+		local depth = LINING_BACK + LINING_FRONT
+		for _, piece in {
+			{ "LiningLeft", a0, a0 + LINING_T, w.sill, w.head },
+			{ "LiningRight", a1 - LINING_T, a1, w.sill, w.head },
+			{ "LiningTop", a0, a1, w.head - LINING_T, w.head },
+		} do
+			local p, sz = wallBox(s, piece[2], piece[3], piece[4], piece[5], -LINING_BACK, depth)
+			table.insert(out, { kind = "Part", name = room.id .. "." .. w.id .. "." .. piece[1], room = room.id,
+				tag = "InteriorWindow", attrs = attrs, pos = p, size = sz,
+				material = Interiors.TRIM.material, color = Interiors.TRIM.color })
+		end
+	end
+end
+
 ----------------------------------------------------------------------------------------------------
 -- The whole home
 ----------------------------------------------------------------------------------------------------
@@ -484,6 +511,7 @@ function InteriorLayout.build(plan: any, record: any?, mirrored: boolean?, has: 
 			sets(room, pkg, out)
 			lights(room, pkg, out, has)
 			blinds(room, pkg, out)
+			linings(room, out)
 		end
 	end
 	if mirrored then mirror(out) end

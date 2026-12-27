@@ -360,6 +360,43 @@ ok(byName["Bathroom.Bath.Ledge"] ~= nil, "a tiled ledge at the other end")
 eq(byName["Living.CeilingLight4.Shade"].prop, "PendantShade", "a pendant over the table")
 eq(byName["Living.CeilingLight4.Shade"].fallback, "FlushLight", "a flush light until the pendant is made")
 eq(byName["Living.Window2.Cassette"].attrs.Window, "Window2", "the balcony door has its blind")
+-- every opening is lined on both sides and the top, from in front of the paint and tiles back to the
+-- frame (0.55 into the wall), so no brick shows beside a frame (Residential, 2026-12-27)
+for _, r in ap1.rooms do
+	for _, w in r.windows do
+		local base = r.id .. "." .. w.id .. "."
+		local mid = if w.faceZ ~= 0 then w.x else w.z
+		local function along(s: any): (number, number)
+			local i = if w.faceZ ~= 0 then 1 else 3
+			return s.pos[i] - s.size[i] / 2, s.pos[i] + s.size[i] / 2
+		end
+		local function depth(s: any): (number, number)
+			local i = if w.faceZ ~= 0 then 3 else 1
+			local f = if w.faceZ ~= 0 then w.faceZ else w.faceX
+			local at = if w.faceZ ~= 0 then w.z else w.x
+			local a, b = (s.pos[i] - s.size[i] / 2 - at) * f, (s.pos[i] + s.size[i] / 2 - at) * f
+			return math.min(a, b), math.max(a, b)
+		end
+		for _, n in { "LiningLeft", "LiningRight", "LiningTop" } do
+			local s = byName[base .. n]
+			ok(s ~= nil, "a lining: " .. base .. n)
+			if s then
+				local back, front = depth(s)
+				ok(math.abs(back + 0.55) < 0.001, "the lining reaches the frame: " .. base .. n)
+				ok(front >= 0.06 and front <= 0.15, "the lining covers the paint and tiles: " .. base .. n)
+				local a0, a1 = along(s)
+				ok(a0 >= mid - w.width / 2 - 0.001 and a1 <= mid + w.width / 2 + 0.001, "inside the opening: " .. base .. n)
+				eq(s.color, Interiors.TRIM.color, "trim-coloured: " .. base .. n)
+			end
+		end
+		local top = byName[base .. "LiningTop"]
+		if top then ok(math.abs(top.pos[2] + top.size[2] / 2 - w.head) < 0.001, "the top lining at the head: " .. base) end
+		local left = byName[base .. "LiningLeft"]
+		if left then
+			ok(math.abs(left.pos[2] - left.size[2] / 2 - w.sill) < 0.001 and math.abs(left.pos[2] + left.size[2] / 2 - w.head) < 0.001, "the side linings from sill to head: " .. base)
+		end
+	end
+end
 local mspecs = InteriorLayout.build(ap1, nil, true)
 local mByName = {}
 for _, s in mspecs do mByName[s.name] = s end

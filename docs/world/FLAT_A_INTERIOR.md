@@ -55,7 +55,7 @@ Real glass, or any shine, shows the blue sky inside a room, so neither the hob n
 
 | | Flat A, as laid out | The budget for a flat |
 |---|---|---|
-| Parts | **162** (living room and kitchen 73, hall and closet 35, bathroom 31, bedroom 23) | 300 |
+| Parts | **183** (living room and kitchen 88, hall and closet 35, bathroom 34, bedroom 26), with the window linings of section 10; Studio has the 162 measured below | 300 |
 | Lights | **8**, none with a shadow | 12 |
 | Models | **13** placed, **12** different | 45 |
 | Triangles | **22,702** as drawn: the new models 15,800 (the wall cupboard twice), the toilet 2,456, the basin on its vanity 1,860, the kitchen tap 2,586 | 150,000 |
@@ -84,7 +84,7 @@ quality, shadows left out as in every Westbridge measurement):
   inside, while several Studio sessions were running. The phone's own Performance Stats give the real numbers once
   owners can see their inside.
 
-**A look only changes colours.** Keep it plain and the three looks draw the same 162 parts.
+**A look only changes colours.** Keep it plain and the three looks draw the same 183 parts.
 
 ## 4. The models to make (approved: Julie, 2026-12-27, "Yes, make them")
 
@@ -177,7 +177,7 @@ no separate drawing is needed.
 | `src/shared/Util/InteriorRecord.luau` | How a home's saved look and changes become each room's walls and floor; whether a change may be bought, and its price; what a new look costs |
 | `src/shared/Util/InteriorLayout.luau` | Every part, model and light inside one home, worked out from Residential's plan and the owner's save |
 | `src/client/Controllers/InteriorDraw.luau` | Draws that on the owner's screen, in its own folder |
-| `tests/interiors.luau` | 3,376 checks, run with `lune run tests/interiors` |
+| `tests/interiors.luau` | 3,789 checks, run with `lune run tests/interiors` |
 
 **Checked on disk:** every check passes. Changing a look costs $450 in this flat from Keep it plain to Urban Living,
 the plan's own figure. The hall and laundry closet can't be bought on their own: they go with the living room.
@@ -272,3 +272,45 @@ holds the Modern Comfort vase set.
 - the models reach that screen only when needed, as the furniture's do.
 
 That comes with the home's saved look (Gameplay), and with the phone's try-a-look call (section 5).
+
+## 10. Retaking the room pictures (Residential's review, 2026-12-27)
+
+Residential checked 13 of the 16 pictures. The places, the kitchen, the bathroom and the four samples are right. Three
+things need a new Studio turn, which Executive Development schedules. **Julie shouldn't judge the colours from the
+first set.**
+
+**1. Lit as a player sees it.** The first set was taken in Studio's edit view. There, the room's lamps don't light it:
+- the warm white walls read grey on one wall, blue on another and cream on a third;
+- the oak floor reads very orange;
+- the thin white lines near the top are Studio's own overlay.
+
+Residential's picture of the same plan in a test play (`captures/residential-12ac/42-flat-living-room.jpg`) shows even
+warm white walls. The retake is taken in the player's view during a test play, with the condo's ceiling lights on.
+
+**2. Finished with the furniture the shop already sells.** Each look gets its own collection's sofa, TV, bed and side
+table. They're pictures only: nothing new is made or uploaded. Every piece fits its place on sheet 31:
+
+| Place | Its size | Modern Comfort | Urban Living | Natural Retreat |
+|---|---|---|---|---|
+| Sofa | 10.6 × 5.2 | 10.42 × 5.02 | 10.39 × 4.87 | 10.50 × 3.88 |
+| TV | 8.0 × 2.1 | 6.8 × 1.85 | 7.3 × 2.0 | 7.2 × 1.85 |
+| Bed | 8.2 × 11.5 | 8.2 × 11.5 | 8.2 × 11.0 | 8.2 × 11.2 |
+| Side table | 2.6 × 2.6 | 2.6 × 2.6 | 2.6 × 2.6 | 2.6 × 2.6 |
+
+- **One plain set stays without furniture,** because that's what a buyer gets.
+- **To check in the pictures:** the Modern Comfort bed's headboard is 6.5 high. A picture's middle sits at 7.5 over
+  the bed, so a wide frame's bottom edge (6.1) may dip behind it. A tall or square frame dips further. If it does,
+  Residential raises the place or the shop limits that place to wide frames.
+
+**3. No brick beside the window frames: fixed on disk.** The shell's brick is 0.5 thick and its frame stops 0.45 in
+from the outside, so a thin strip of brick showed between the frame and the paint.
+- The drawing now lines both sides and the top of each opening, in the skirting's colour. Each lining runs from just
+  in front of the paint and tiles back to the frame. The shell's own sill covers the bottom.
+- That's three parts an opening, 21 in the flat. Flat A is now 183 parts (the limit is 300).
+- Only the owner sees it, with the blinds up, so the shells of the brick homes aren't touched.
+
+**The retake's pictures, in order:**
+1. The four samples again, in the same light.
+2. Keep it plain without furniture: the kitchen, the bathroom, the living room.
+3. Each look with its collection's furniture: the living room, then the bedroom.
+4. The five wall places and the chest top, filled as before.
