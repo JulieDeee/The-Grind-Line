@@ -88,13 +88,13 @@ local function checkPlan(plan, tag)
 							if s.group == "Walls" and s.faceX == p.faceX and s.faceZ == p.faceZ then
 								local along, at =
 									if s.faceX ~= 0 then p.z else p.x, if s.faceX ~= 0 then p.x else p.z
-								for _, f in s.faces do -- a frame up to 4 wide and 3 high fits on one solid piece
+								for _, f in s.faces do -- any frame (Props FRAMES: up to 4.5 wide, 4 high) on one solid piece
 									if
 										near(at, s.at)
-										and along - 2 >= f.a0
-										and along + 2 <= f.a1
-										and p.height - 1.5 >= f.y0
-										and p.height + 1.5 <= f.y1
+										and along - 2.25 >= f.a0
+										and along + 2.25 <= f.a1
+										and p.height - 2 >= f.y0
+										and p.height + 2 <= f.y1
 									then
 										ok = true
 									end

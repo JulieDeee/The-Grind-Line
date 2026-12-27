@@ -250,7 +250,7 @@ end
 Interiors.TRIM = { material = "SmoothPlastic", color = { 244, 242, 236 } } -- skirting, filler, blinds' cassettes
 Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: rims, rails, taps
 Interiors.GLASS = { material = "Glass", color = { 226, 236, 238 }, transparency = 0.7 } -- the bath screen
-Interiors.MIRROR = { material = "Glass", color = { 206, 212, 214 }, reflectance = 0.45 }
+Interiors.MIRROR = { material = "Foil", color = { 222, 225, 226 } } -- pale silver: glass or a shine shows the sky (blue)
 
 -- The kitchen (the standard, "Kitchens are modular"): 3-wide units along the run's place, a filler
 -- for what's left, one worktop over every unit but the tall one, a tiled splashback from the worktop
@@ -261,7 +261,7 @@ Interiors.KITCHEN = {
 	WORKTOP_T = 0.15,
 	OVERHANG = 0.05, -- the worktop past the units' fronts
 	WALL_BOTTOM = 5.5, WALL_TOP = 7.9, WALL_D = 1.2, -- the wall cabinets, and the tall unit's top
-	worktop = { material = "Granite", color = { 214, 210, 202 } }, -- a pale quartz look
+	worktop = { material = "Marble", color = { 226, 222, 214 } }, -- a pale stone look (Granite renders dark brown)
 	units = {
 		Fridge = { prop = "KitchenFridge", tall = true }, -- a fridge-freezer behind a cabinet door
 		Sink = { prop = "KitchenSinkUnit", above = "KitchenWallCabinet", tap = "TradeFaucet" },
