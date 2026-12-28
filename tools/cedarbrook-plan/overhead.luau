@@ -1,6 +1,6 @@
 --!nocheck
--- (PROPOSED, 2026-12-27) Cedarbrook (Levels 21 to 30): the overhead plan to scale, its checks and its picture.
--- Planning only: nothing in the game reads this, and nothing goes into the map.
+-- (APPROVED by Julie, 2026-12-28, as drawn with its five choices; drawn 2026-12-27) Cedarbrook (Levels 21 to 30): the overhead plan to scale, its checks and its picture.
+-- Planning only: nothing in the game reads this, and nothing goes into the map before Westbridge is finished.
 --   lune run tools/cedarbrook-plan/overhead
 -- Writes docs/world/cedarbrook/cedarbrook-overhead-plan.svg. Studs; x is east, north is -z (drawn up).
 --
@@ -534,7 +534,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- 9. Checks
 ----------------------------------------------------------------------------------------------------
-print("Cedarbrook's overhead plan (proposed, 2026-12-27)")
+print("Cedarbrook's overhead plan (approved by Julie, 2026-12-28)")
 print("")
 -- 9.1 The land
 local townArea, wbArea, resArea = area(TOWN), area(WESTBRIDGE), area(RESERVE)
@@ -860,7 +860,7 @@ add('<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse
 	.. '<pattern id="freeh" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="10" fill="' .. C.free .. '"/><line x1="0" y1="0" x2="0" y2="10" stroke="#d3dcc2" stroke-width="1.5"/></pattern>'
 	.. '<clipPath id="map"><rect x="' .. OX .. '" y="' .. OY .. '" width="' .. f1(MAP_W) .. '" height="' .. f1(MAP_H) .. '"/></clipPath></defs>')
 textAt(OX, 34, "Cedarbrook: the overhead plan, to scale", 24, 'font-weight="700" fill="' .. C.ink .. '"')
-textAt(OX, 58, "PROPOSED for Julie, 2026-12-27. On paper only: nothing is built. Julie's approved layout, drawn to the land, with the review's places, the 24 homes,", 12.5, 'fill="' .. C.grey .. '"')
+textAt(OX, 58, "APPROVED by Julie, 2026-12-28, as drawn. On paper until Westbridge is finished. Julie's approved layout, drawn to the land, with the review's places, the 24 homes,", 12.5, 'fill="' .. C.grey .. '"')
 textAt(OX, 76, "the road and the trail from Westbridge's side, the race course (its length provisional until Gameplay's answer) and a triangle count for the busiest views.", 12.5, 'fill="' .. C.grey .. '"')
 
 add('<g clip-path="url(#map)">')
