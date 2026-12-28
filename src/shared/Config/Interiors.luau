@@ -294,18 +294,19 @@ Interiors.KITCHEN = {
 	-- The built kitchen's metal finish: one field, the same parts in each, one look on all its metal: the
 	-- handles, the tap, the fridge, the hood, the oven's panel and knobs, and the sink (Julie, 2026-12-27, on
 	-- the steel's pictures: "i like the gold and chrome kitchen look", then "and silver"; gold is all gold,
-	-- "no i likethe gold fridge"). Silver is what the condo comes with. Chrome and gold are candidates for
-	-- Studio's pictures, not approved; whether a finish costs money, and whether the bathroom's taps follow
-	-- it, are not decided (FLAT_A_INTERIOR.md section 15).
+	-- "no i likethe gold fridge"). Silver is what the condo comes with. Whether a finish costs money, and
+	-- whether the bathroom's taps follow it, are not decided (FLAT_A_INTERIOR.md section 15).
+	-- (Julie, 2026-12-28, on the three finishes' pictures: "the silver kitchen looks chrome and the chrome
+	-- kitchen looks silver can you swap the colors so they are correct": silver and chrome swapped values.)
+	-- None is Roblox's Metal: phones draw it with weak reflections, so its tint shows (a cool grey read slate
+	-- blue on a desktop and charcoal on a phone; a warm tint read brushed steel on a desktop and brass on a
+	-- phone). A smooth near-neutral colour looks the same on both (six tries, FLAT_A_INTERIOR.md section 14).
 	finish = "Silver",
 	FINISHES = {
-		-- stainless. Not Roblox's Metal: phones draw it with weak reflections, so its tint shows (a cool grey
-		-- read slate blue on a desktop and charcoal on a phone; a warm tint read brushed steel on a desktop and
-		-- brass on a phone). A smooth near-neutral grey looks the same on both; a touch of shine shows the room
-		-- in it, and more showed the sky's blue (six tries from the same spots, FLAT_A_INTERIOR.md section 14)
-		Silver = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
-		-- brighter and shinier than silver; leaning warm against the sky's blue in the shine (to be tried)
-		Chrome = { material = "SmoothPlastic", color = { 238, 236, 231 }, reflectance = 0.2 },
+		-- the pale one with a little more shine, leaning warm against the sky's blue in it (first tried as chrome)
+		Silver = { material = "SmoothPlastic", color = { 238, 236, 231 }, reflectance = 0.2 },
+		-- the mid grey, a touch of shine (the condo's metal from 2026-12-27 until the swap, first called silver)
+		Chrome = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
 		-- a warm brushed brass, as picture 33 read on the phone; smooth, so it reads gold on a computer too,
 		-- where a warm Metal turned grey (to be tried)
 		Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },

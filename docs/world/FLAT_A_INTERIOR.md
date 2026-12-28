@@ -674,8 +674,19 @@ Executive Development's roadmap). So there's no version with gold handles on sil
 - tests/interiors checks every finish, mirrored too: the same 314 parts, and the finish on each handle, the tap and
   every metal piece. Interiors passes 10,768 checks; the whole suite passes 692.
 
-**The three, as they stand.** Silver is unchanged. Chrome and gold are first values for Studio's pictures, not
-approved:
+**Julie's swap (2026-12-28, on the pictures below):** "the silver kitchen looks chrome and the chrome kitchen looks
+silver can you swap the colors so they are correct". On main since then:
+- Silver is the pale one, 238, 236, 231, shine 0.2.
+- Chrome is the mid grey, 202, 201, 199, shine 0.05.
+- Gold is unchanged, and so are the names.
+- The condo still comes with Silver, so its kitchen becomes the pale one.
+- `Shared.Config.Interiors` is 24261 / 889937538, sha1 afa2502e6815. InteriorLayout is unchanged.
+- It goes into Studio in version 156. Version 155 keeps the turn-3 values below.
+- Nothing else shares the value. The bath's mixer, riser and shower head and the ceiling fittings use
+  `Interiors.METAL`, and the vanity's tap and the laundry are models with their own pictures.
+- The pictures with the names swapped are numbers 13, 14 and 15.
+
+**The three, as first tried** (before Julie's swap; silver and chrome have since traded values):
 
 | Finish | Colour (red, green, blue) | Shine | Aim |
 |---|---|---|---|

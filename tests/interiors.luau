@@ -410,10 +410,17 @@ ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by
 -- Metal (phones draw it with weak reflections: slate blue or charcoal, or brass when tinted warm), a smooth
 -- grey, the same on fridge, hood, controls, sink, handles and tap; the oven's glass and the hob a neutral
 -- black with no shine
+-- (Julie, 2026-12-28) silver and chrome swapped values: "the silver kitchen looks chrome and the chrome kitchen
+-- looks silver". Silver is now the paler one, chrome the mid grey; neither is Metal
 eq(KITCHEN.finish, "Silver", "the condo comes with the silver finish")
-local silver = KITCHEN.FINISHES.Silver
-ok(silver.material ~= "Metal" and (silver.reflectance or 0) <= 0.1, "silver a smooth grey with a little shine, not Metal")
-ok(math.abs(silver.color[1] - silver.color[3]) <= 6, "silver's grey close to neutral")
+local silver, chrome = KITCHEN.FINISHES.Silver, KITCHEN.FINISHES.Chrome
+for name, fin in { Silver = silver, Chrome = chrome } do
+	ok(fin.material ~= "Metal" and (fin.reflectance or 0) <= 0.2, name .. ": a smooth colour with a little shine, not Metal")
+	ok(math.abs(fin.color[1] - fin.color[3]) <= 8, name .. ": close to neutral")
+end
+ok(silver.color[1] > chrome.color[1] + 20, "silver the paler of the two, as Julie read them (her swap)")
+eq(table.concat(chrome.color, ","), "202,201,199", "chrome: the mid grey the condo had before the swap")
+eq(table.concat(silver.color, ","), "238,236,231", "silver: the pale one")
 -- each finish: one look on all the metal (handles, tap, fridge, hood, oven panel and knobs, sink), the same parts
 local HANDLE_PARTS = { "Fridge1.Door.Handle", "Hob4.Handle", "Plain3.Drawer1.Handle" }
 local METAL_PARTS = { "Fridge1.Door", "Fridge1.Freezer", "Hob4Above.Canopy", "Hob4.Controls", "Hob4.Knob1", "Sink.Bowl1.Bottom", "Sink.Bowl1.RimFront" }
