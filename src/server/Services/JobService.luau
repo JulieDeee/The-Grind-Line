@@ -710,6 +710,7 @@ local SiteMakers = {}
 local Stops = {
 	Properties = require(ReplicatedStorage.Shared.Config.Properties),
 	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
+	WAITS = "The rest waits on your phone  ·  carry on any time", -- (a stop put aside)
 }
 local Led = {}
 
@@ -6220,7 +6221,7 @@ function JobService.Start()
 		if command == "MoveOn" then
 			moveOn(player, job)
 		elseif command == "Later" or (command == "Quit" and JobService.between(player)) then
-			JobService.putAside(player) -- (Level 15) "Carry on later", never a star
+			JobService.putAside(player, Stops.WAITS) -- (Level 15) "Carry on later", never a star
 		elseif command == "Quit" then
 			JobService.abandon(player)
 		end
@@ -6252,7 +6253,7 @@ function JobService.Start()
 						and os.clock() - job.acceptedAt > Stops.Properties.ON_THE_WAY_SECONDS
 					then
 						-- (Level 15) not on their way after all: its homes are free for others again
-						JobService.putAside(player, "The rest waits on your phone  ·  carry on any time")
+						JobService.putAside(player, Stops.WAITS)
 						continue
 					end
 					holdDoors(player, job)

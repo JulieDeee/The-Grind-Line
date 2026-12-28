@@ -23986,6 +23986,21 @@ test("Level 15: a yard somebody's working at, two players on one property, and M
 	local answer = world.ask(d, "PropertyAct", "CarryOn")
 	eq(answer.ok == false and answer.message, "Somebody's working at every stop that's left. Try again in a few minutes", "none left: it says so")
 	eq(world.ask(d, "GetProperty").waiting and JobService.getJob(d) == nil, true, "and waits")
+	-- (the phone shows that answer, so there's no notice too; a stop that should follow by itself gets one)
+	local function told(who: any, from: number): string
+		local out = {}
+		for i = from + 1, #world.sent do
+			local one = world.sent[i]
+			if one.player == who and one.name == "JobUpdate" and type(one.args[2]) == "string" then
+				table.insert(out, one.args[2])
+			end
+		end
+		return table.concat(out, " | ")
+	end
+	local before = #world.sent
+	world.ask(d, "PropertyAct", "CarryOn")
+	world.advance(0.3)
+	eq(told(d, before), "", "said once, on the phone")
 	-- somebody mowing one of Oak Lane's yards holds the street, and the street holds each yard
 	world.ask(d, "PropertyAct", "GiveUp")
 	eq(world.data[d].Properties.Open, "", "given up")
@@ -23995,9 +24010,11 @@ test("Level 15: a yard somebody's working at, two players on one property, and M
 	eq(world.ask(e, "PropertyAct", "CarryOn").ok, true, "the other street")
 	local street = JobService.getJob(e).jobId
 	JobService.release(d, yard)
+	before = #world.sent
 	world.send(e, "JobCommand", "Later")
 	world.advance(0.3)
 	eq(JobService.getJob(e), nil, "put aside")
+	eq(told(e, before), "The rest waits on your phone  ·  carry on any time", "and where it is now")
 	eq(world.ask(e, "PropertyAct", "CarryOn").ok, true, "free again: the nearest")
 	eq(street == "BirchCourtYards" and JobService.getJob(e).jobId == "OakLaneYards", true, "a street with someone in it waits")
 	eq(JobService.reserve(d, yard), false, "and its yards while it's being mowed")
@@ -24120,6 +24137,33 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 	-- the soapy film dries clear by itself on the player's screen: there's no step to wipe it off
 	local client = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
 	eq(client:find("if w.def.steps[w.stepOf[index]].dries then", 1, true) ~= nil, true, "the film dries")
+	noTrouble(world)
+end)
+
+test("Level 15: when no stop is free to follow by itself, one notice says so", function()
+	local world = propertyWorld()
+	local JobService, levels = world.service("JobService"), world.config("Levels")
+	local at = require("@lune/roblox").Vector3.new(-470, 3, -1080)
+	local players = {}
+	for i = 1, 3 do
+		players[i] = world.join(atFifteen(world, levels), at)
+		world.data[players[i]].Properties = { Asked = { First = 1 }, Wait = 9, Open = "WillowCrescent" }
+		world.advance(0.5)
+		eq(world.ask(players[i], "PropertyAct", "CarryOn").ok, true, "a stop each")
+	end
+	local p = players[3]
+	mow(world, p)
+	eq(JobService.getJob(players[1]) ~= nil and JobService.getJob(players[2]) ~= nil, true, "somebody at the other two")
+	local before, told = #world.sent, {}
+	world.advance(world.config("Properties").NEXT_STOP_SECONDS + 1)
+	for i = before + 1, #world.sent do
+		local one = world.sent[i]
+		if one.player == p and one.name == "JobUpdate" then
+			table.insert(told, tostring(one.args[2]))
+		end
+	end
+	eq(table.concat(told, " | "), "Somebody's working at every stop that's left. Try again in a few minutes", "once")
+	eq(JobService.getJob(p) == nil and world.ask(p, "GetProperty").waiting, true, "and it waits on the phone")
 	noTrouble(world)
 end)
 
