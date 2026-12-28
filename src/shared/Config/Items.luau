@@ -161,7 +161,14 @@ local GARDEN_JOBS = {
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
 }
-local DOG_JOBS = { "DogWalking", "GroupDogWalk", "FourDogWalk", "LakeDogWalk", "NeighborhoodDogWalk" }
+local DOG_JOBS = {
+	"DogWalking",
+	"GroupDogWalk",
+	"FourDogWalk",
+	"LakeDogWalk",
+	"NeighborhoodDogWalk",
+	"BigNeighborhoodWalk",
+}
 -- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
 local MOW_JOBS = {
 	"LawnMowing",
@@ -187,6 +194,7 @@ local MOW_JOBS = {
 	"EventLawnWest",
 	"EventLawnEast",
 	"SouthGreenLake",
+	"TownHallCare", -- (Level 15)
 }
 local CAR_JOBS = {
 	"CarWash",
@@ -199,6 +207,7 @@ local CAR_JOBS = {
 	"FleetDetail",
 	"ContractDetail",
 	"FleetWashRoute", -- (Level 14)
+	"FleetWashRouteSix", -- (Level 15)
 }
 local WINDOW_JOBS = {
 	"WindowCleaning",
@@ -237,6 +246,7 @@ local WINDOW_JOBS = {
 	"AutoServiceCare",
 	"EconomyCare",
 	"AcademyCare",
+	"TownHallCare", -- (Level 15)
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -262,6 +272,9 @@ local BLOWER_JOBS = {
 	-- (Level 14)
 	"PremierCare",
 	"BrightwaterYards",
+	-- (Level 15)
+	"ClubPlazaCare",
+	"TownHallCare",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -416,6 +429,7 @@ local TRASH_JOBS = {
 	"EventLawnWest",
 	"EventLawnEast",
 	"SouthGreenLake",
+	"ClubPlazaCare", -- (Level 15)
 	"HouseCleaning",
 	"HomeCleaning",
 }

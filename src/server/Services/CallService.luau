@@ -318,6 +318,8 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
 	local open = CallService.callableJobs(player) -- (2026-12-23) for Calls.outgrown
+	local s = states[player]
+	local quiet = Calls.quieted(if s then s.finishedAt else {}, Jobs) -- (Level 15)
 	local out = {}
 	local older: { Calls.Older } = {}
 	for npcId, npc in NPCs do
@@ -328,6 +330,7 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 				and not job.pending -- (Wave A) nothing rings before Julie approves its pay and XP
 				and level >= job.unlockLevel
 				and not Calls.outgrown(job, open, Jobs) -- never both versions of one route
+				and not quiet[jobId]
 				and not Calls.retired(jobId, level) -- (2026-12-24) the Level 12 ladder (Calls.RETIRED_FROM)
 				and customerCalls(player, npcId, jobId, level, stars)
 			then

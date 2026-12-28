@@ -52,9 +52,10 @@ Windows.MIN_MIDDLE = 2
 Windows.POLE = 13
 Windows.POLE_SLACK = 2
 
--- Whether a mark this far over the player's feet can be wiped from the ground.
-function Windows.inPole(overFeet: number): boolean
-	return overFeet > -Windows.POLE_SLACK and overFeet < Windows.POLE + Windows.POLE_SLACK
+-- Whether a mark this far over the player's feet can be wiped from the ground, with a pole this much
+-- `longer` than the usual (a Place's own).
+function Windows.inPole(overFeet: number, longer: number?): boolean
+	return overFeet > -Windows.POLE_SLACK and overFeet < Windows.POLE + (longer or 0) + Windows.POLE_SLACK
 end
 
 -- Where the player stands to clean a pane: this far out from the glass (tried in order). The far
@@ -86,12 +87,18 @@ Windows.MAX_SPOTS = 90
 -- forecourt its standing spots are on, which that forecourt's leaves and wash share. `aside`: how far
 -- to the side of a mark a player may stand for it, where something long is parked at the glass; there
 -- the ground is only what a player can stand on, low enough for the pane (JobService standFor).
+-- (Level 15) `longer`: its pole reaches this much higher than the usual one, for this job only. `stand`: how
+-- far out from the glass a player may stand, instead of STAND, on what a player can stand on; and never in
+-- `notOn` (a flower bed): the next place out is tried.
 export type Place = {
 	building: { string },
 	keepOut: { { x0: number, x1: number, z0: number, z1: number } },
 	maxSpots: number,
 	ground: string,
 	aside: number?,
+	longer: number?,
+	stand: { number }?,
+	notOn: { { x0: number, x1: number, z0: number, z1: number } }?,
 }
 Windows.BY_JOB = {
 	-- Westbridge Produce ④: the south front's glass and the corner, and the west return (World's
@@ -139,6 +146,24 @@ Windows.BY_JOB = {
 		keepOut = { { x0 = -108.5, x1 = -102.5, z0 = -470, z1 = -464.5 } },
 		maxSpots = 200,
 		ground = "Westbridge Town Hall forecourt", -- the forecourt leaves' and the portico wash's
+	},
+	-- (Level 15; Julie, 2026-12-27: "all the ground floor windows") Every one of Town Hall's 20, all round the
+	-- building, 4.0 wide with their tops at 14.80 (World, 2026-12-27): 12 over the ground's 0 at the sides and
+	-- the back, 14.0 over the forecourt. A pole 3 longer reaches them, for this job only. Nobody stands in a
+	-- flower bed, nor squeezed in at the end of one: at the west bed's three windows the player stands on the
+	-- forecourt, 6 out, and at the two behind the ramp on the ramp, 6 out. (Each bed with its curb, and a stud
+	-- of room for the player.)
+	TownHallAllWindows = {
+		building = { "Westbridge", "Commons", "TownHall" },
+		keepOut = {},
+		maxSpots = 400,
+		ground = "Westbridge Town Hall forecourt",
+		longer = 3,
+		stand = { 2.5, 3.5, 4.5, 5, 5.5, 6, 6.5 },
+		notOn = {
+			{ x0 = -186.5, x1 = -158, z0 = -470, z1 = -464.6 }, -- the west bed
+			{ x0 = -119.7, x1 = -98.5, z0 = -470, z1 = -464.6 }, -- the east bed, behind the ramp
+		},
 	},
 	-- (decision 8) Precision Auto Spa: its 13 panes in reach (171 spots), the whole model's.
 	SpaWindows = {
@@ -226,9 +251,26 @@ function Windows.buildingFor(jobId: string, address: string): ({ string }?, Plac
 	return Windows.BUILDINGS[address], nil
 end
 
+-- (Level 15) How much longer than usual the pole is at this place (a BY_JOB key: a job's id, or its step's
+-- `from`). 0: the usual pole.
+function Windows.longer(place: string?): number
+	local own = if place then Windows.BY_JOB[place] else nil
+	return own and own.longer or 0
+end
+
 -- Whether a standing spot is in one of a place's keep-outs.
 function Windows.keptOut(place: Place?, x: number, z: number): boolean
 	for _, box in if place then place.keepOut else {} do
+		if x >= box.x0 and x <= box.x1 and z >= box.z0 and z <= box.z1 then
+			return true
+		end
+	end
+	return false
+end
+
+-- (Level 15) Or in one of its beds, where nobody stands.
+function Windows.notOn(place: Place?, x: number, z: number): boolean
+	for _, box in place and place.notOn or {} do
 		if x >= box.x0 and x <= box.x1 and z >= box.z0 and z <= box.z1 then
 			return true
 		end

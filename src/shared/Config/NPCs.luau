@@ -1145,6 +1145,7 @@ local NPCs: { [string]: NPCDef } = {
 			"CollectionRouteFour",
 			"WillowYardFenceOne",
 			"NeighborhoodDogWalk", -- (dog walks, Level 13)
+			"BigNeighborhoodWalk", -- (Level 15)
 		},
 		dog = { name = "Pearl", breed = "GoldenRetriever", coat = "Cream", nature = "Calm" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
@@ -1196,6 +1197,9 @@ local NPCs: { [string]: NPCDef } = {
 			NeighborhoodDogWalk = {
 				"Pearl is waiting at my front walk. Ms. Vasquez and Mr. Ellis would like their dogs walked with her, if you please.",
 			},
+			BigNeighborhoodWalk = {
+				"Four dogs today, if you please. Pearl, Rusty and Duke, and Ms. Young's Skip at Linden Court Apartments.",
+			},
 			WillowYardFenceOne = {
 				"My own home, if you would. The lawn, the flower beds, the driveway, and the back fence, whose boards have gone grey.",
 			},
@@ -1223,6 +1227,7 @@ local NPCs: { [string]: NPCDef } = {
 			"LinenRoundFour",
 			"WillowYardFenceTwo",
 			"NeighborhoodDogWalk", -- (dog walks, Level 13)
+			"BigNeighborhoodWalk", -- (Level 15)
 		},
 		dog = { name = "Rusty", breed = "GoldenRetriever", coat = "Red", nature = "Playful" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
@@ -1274,6 +1279,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			NeighborhoodDogWalk = {
 				"Rusty has been home alone all day and needs to run about! Mrs. Chen's and Mr. Ellis's dogs are going too. Can you take all three?",
+			},
+			BigNeighborhoodWalk = {
+				"Rusty has a new friend! Skip, Ms. Young's border collie, is coming with Pearl and Duke. Can you manage all four?",
 			},
 			WillowYardFenceTwo = {
 				"I'm hardly ever home, and it shows! The lawn, the front beds, the driveway, and now the back fence needs painting too.",
@@ -1440,6 +1448,7 @@ local NPCs: { [string]: NPCDef } = {
 			"CommerceBikeLanePainting", -- (Level 14)
 			"GatewayBikeLanePainting",
 			"LakeDogWalk", -- (dog walks, Level 11)
+			"TownHallCare", -- (Level 15)
 		},
 		-- (the oldest of the dogs; comes to work at Town Hall)
 		dog = { name = "Maggie", breed = "GoldenRetriever", coat = "Golden", nature = "Calm" },
@@ -1480,6 +1489,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TownHallGrounds = {
 				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico a good wash.",
+			},
+			-- (Level 15)
+			TownHallCare = {
+				"The mayor would like Town Hall at its best. The lawn, the forecourt's leaves, and every window on the ground floor, please.",
 			},
 			LakeDogWalk = {
 				"Maggie comes to work with me, and she's waited patiently all morning. Would you walk her round the lake, with Ms. Tran's Scout?",
@@ -1583,6 +1596,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SpaVacuumBayWash",
 			"SpaInside", -- (Level 13)
 			"FleetWashRoute", -- (Level 14)
+			"FleetWashRouteSix", -- (Level 15)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1629,6 +1643,10 @@ local NPCs: { [string]: NPCDef } = {
 			FleetWashRoute = {
 				"Commerce Park hired the Spa for its work vehicles. Five vans and trucks, each where it's parked. Soap, rinse, polish, then on to the next.",
 			},
+			-- (Level 15)
+			FleetWashRouteSix = {
+				"Commerce Park wants us back, and there are six now. The five vans and trucks, and Junction's 18-wheeler at its dock. Soap, rinse, polish.",
+			},
 		},
 	},
 	-- (Julie's playtest, 2026-12-20, 494d71c) The Motor Row managers: each has the cars on their own
@@ -1645,6 +1663,8 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Economy Motors, Motor Row",
 		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
 		jobs = { "LotDetail", "EconomyInside", "EconomyCare" },
+		-- (Level 15; lives at Linden Court Apartments. Walked with Mrs. Chen's and Ms. Vasquez's, who call about it)
+		dog = { name = "Skip", breed = "BorderCollie", coat = "BlackAndWhite", nature = "Eager" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1867,6 +1887,7 @@ local NPCs: { [string]: NPCDef } = {
 			"EventLawnEast",
 			"SouthGreenLake",
 			"LakeDogWalk", -- (dog walks: from Level 13, when players meet her)
+			"ClubPlazaCare", -- (Level 15)
 		},
 		-- (comes to work on the Commons)
 		dog = { name = "Scout", breed = "BlackLabrador", coat = "Black", nature = "Eager" },
@@ -1908,6 +1929,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			SouthGreenLake = {
 				"It's a lovely day for the lake! The south green needs a mow, and there's litter all the way round the lake path.",
+			},
+			-- (Level 15)
+			ClubPlazaCare = {
+				"The running club meets on the plaza tonight! The square is covered in leaves, and there's litter all round the pavilion and the bike racks.",
 			},
 		},
 	},

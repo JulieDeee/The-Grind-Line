@@ -33,6 +33,7 @@ MessageTexts.FAMILY = {
 	FourDogWalk = "Pack", -- (dog walks from Level 10)
 	LakeDogWalk = "Pack",
 	NeighborhoodDogWalk = "Pack",
+	BigNeighborhoodWalk = "Pack", -- (Level 15)
 	WindowCleaning = "Windows",
 	GroceryDelivery = "Delivery",
 	HardwareDelivery = "Delivery",
@@ -191,6 +192,10 @@ MessageTexts.FAMILY = {
 	WillowYardFenceOne = "Garden",
 	WillowYardFenceTwo = "Garden",
 	FleetWashRoute = "Fleet",
+	-- (Level 15)
+	FleetWashRouteSix = "Fleet",
+	ClubPlazaCare = "Outside",
+	TownHallCare = "Outside",
 	ProducePutAway = "Forklift",
 	ProduceBringOut = "Forklift",
 	JunctionCrossDock = "Forklift",
@@ -332,7 +337,7 @@ MessageTexts.THANKS = {
 	},
 	Fleet = {
 		great = {
-			"All five vehicles are spotless. Thank you!",
+			"Every van and truck is spotless. Thank you!",
 			"Every company on the route called to say how good they look. Thank you!",
 		},
 		good = {

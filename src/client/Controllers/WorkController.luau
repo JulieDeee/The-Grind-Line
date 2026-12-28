@@ -38,6 +38,7 @@ local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local Windows = require(ReplicatedStorage.Shared.Config.Windows)
 local Net = require(ReplicatedStorage.Shared.Net)
 local BoxPlaces = require(ReplicatedStorage.Shared.Util.BoxPlaces)
 local FarFlowers = require(ReplicatedStorage.Shared.Util.FarFlowers)
@@ -2238,7 +2239,8 @@ function WorkController.Start()
 			if step.surface == "Car" or step.surface == "Boards" then
 				below, above = 1.5, 8 -- ((Level 14) a fence's boards too; a box truck's roof edge, 7.01)
 			elseif step.surface == "Window" then
-				below, above = 0, 13 -- from the feet up to as high as the pole reaches
+				-- from the feet up to as high as the pole reaches (Level 15: a longer one at Town Hall)
+				below, above = 0, Windows.POLE + Windows.longer(step.from or w.def.id)
 			elseif step.surface == "Fixture" then
 				-- (Level 12) a toilet from the floor up, a sink's top; (2026-12-25) and its mirror's, 7
 				below, above = 1, 7.5

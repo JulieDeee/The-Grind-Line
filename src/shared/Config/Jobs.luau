@@ -238,6 +238,14 @@ export type JobDef = {
 	-- same route with added work. Once that one can ring for a player, this one stops ringing for them
 	-- (Config/Calls.outgrown): a player is never offered both.
 	outgrownBy: string?,
+	-- (Level 15; Julie, 2026-12-27: "you miss windows") The guide leads through this job from its first moment
+	-- (Util/WorkRoute): window by window round the building, the closest first, and on the ground a lone piece
+	-- before a pile farther on. Level 15's new jobs have it; the older ones wait for Julie's answer to
+	-- docs/gameplay/WINDOW_AND_SWEEP_ROUTES.md.
+	led: boolean?,
+	-- (Level 15) Jobs that don't ring again for a player who has finished this one, until their next visit: the
+	-- same leaves or windows twice in an evening (CallService offersFor).
+	quiets: { string }?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
 	xp: number,
 	-- Professional skill experience for finishing it (Config/Skills): skill id -> amount. Separate
@@ -3949,12 +3957,12 @@ Jobs.FleetWashRoute = commercial("CarWash", {
 	estimatedSeconds = 165,
 	minSeconds = 70,
 })
-do
-	local wash = Jobs.FleetWashRoute.steps
+local function roundSteps(jobId: string): { Step }
+	local wash = Jobs[jobId].steps
 	local verbs = { "Soap", "Rinse", "Polish" }
 	local steps: { Step } = {}
 	for _, site in WorkSites.LIST do
-		for v, vehicle in if site.jobId == "FleetWashRoute" then site.vehicles or {} else {} do
+		for v, vehicle in if site.jobId == jobId then site.vehicles or {} else {} do
 			local first = #steps + 1
 			for i, from in wash do
 				local step = table.clone(from)
@@ -3971,8 +3979,9 @@ do
 			end
 		end
 	end
-	Jobs.FleetWashRoute.steps = steps
+	return steps
 end
+Jobs.FleetWashRoute.steps = roundSteps("FleetWashRoute")
 
 -- K9. The first three forklift jobs (section 6 of the plan; Julie, 2026-12-26): for certified operators,
 -- all three indoors, and nothing in them the course didn't teach. They take nobody's place. Priced with two
@@ -4247,5 +4256,110 @@ Jobs.NeighborhoodDogWalk = dogWalk("NeighborhoodDogWalk", {
 -- From Level 10 the Four-Dog Walk takes the place of today's two; younger players keep theirs.
 Jobs.DogWalking.outgrownBy = "FourDogWalk"
 Jobs.GroupDogWalk.outgrownBy = "FourDogWalk"
+
+-- M. (Level 15: docs/gameplay/LEVEL_15_IDEAS.md; Julie, 2026-12-26 and 27) `pending` until Levels.LEVEL_15, the
+-- one switch. Every time here is the plan's estimate, and the pay and XP are the framework's for it: each is
+-- timed in Studio before it opens. The ones with windows, leaves or litter are `led`.
+local LEVEL_15_WAITS: boolean? = if Levels.LEVEL_14 and Levels.LEVEL_15 then nil else true
+
+-- M1. Ms. Tran's club plaza ("yes lets move ms trans to 15"): the leaves under its four trees and round its
+-- flower bed, then the litter on the rest. It takes no older job's place.
+Jobs.ClubPlazaCare = commercial("LeafBlowing", {
+	id = "ClubPlazaCare",
+	displayName = "Club Plaza Care",
+	work = "leaf clearing and litter cleanup",
+	done = "the club plaza",
+	order = 175,
+	unlockLevel = 15,
+	pending = LEVEL_15_WAITS,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 40, Cleaning = 60, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 45,
+})
+Jobs.ClubPlazaCare.led = true
+Jobs.ClubPlazaCare.steps[1].label = "Blow the plaza's leaves into the piles"
+addSteps("ClubPlazaCare", "GroundsCleanup", "ClubPlazaLitter", "Pick up the plaza's litter")
+Jobs.ClubPlazaCare.steps[2].cellSize = 3
+
+-- M2. Town Hall's bigger job (Julie: "leaves, mowing, all windows that you can reach", then "no all the ground
+-- floor windows"): its lawn, as it is, the forecourt's leaves, and all 20 windows on the ground floor, with a
+-- pole 3 longer (Config/Windows `longer`). It's held farther out too, over the beds: a whole window is in reach
+-- from its middle, 2.5 studs from the glass or 6.
+Jobs.TownHallCare = commercial("GroundsMowing", {
+	id = "TownHallCare",
+	displayName = "Lawn, Leaves and All 20 Windows",
+	work = "lawn mowing, leaf clearing and window cleaning",
+	done = "the lawn, the leaves and the windows",
+	order = 176,
+	unlockLevel = 15,
+	pending = LEVEL_15_WAITS,
+	pay = 595,
+	xp = 400,
+	skills = { Landscaping = 90, Cleaning = 80, PropertyMaintenance = 70, CustomerService = 10 },
+	estimatedSeconds = 285,
+	minSeconds = 120,
+})
+Jobs.TownHallCare.led = true
+-- once it's done, nobody does the same leaves or windows again that visit
+Jobs.TownHallCare.quiets = { "TownHallGrounds", "TownHallInside" }
+addSteps(
+	"TownHallCare",
+	"LeafBlowing",
+	"TownHallForecourtLeaves",
+	"Blow the forecourt's leaves into the piles"
+)
+addSteps("TownHallCare", "WindowCleaning", "TownHallAllWindows", "Wash all 20 windows")
+for _, step in Jobs.TownHallCare.steps do
+	if step.surface == "Window" then
+		step.ahead = 4.25
+	end
+end
+
+-- M3. The neighborhood walk with Ms. Young's Skip, a fourth dog (docs/gameplay/DOG_WALKING_PLAN.md).
+Jobs.BigNeighborhoodWalk = dogWalk("BigNeighborhoodWalk", {
+	displayName = "Big Neighborhood Walk",
+	work = "a big dog walk around the neighborhood",
+	done = "the big neighborhood walk",
+	order = 177,
+	unlockLevel = 15,
+	dogs = 4,
+	pay = 500,
+	xp = 340,
+	animalCare = 200,
+	seconds = 240,
+	minSeconds = 100,
+})
+Jobs.BigNeighborhoodWalk.pending = if Levels.DOG_WALKS then LEVEL_15_WAITS else true
+
+-- M4. Mr. Delgado's round with a sixth stop, Junction's 18-wheeler at its dock.
+Jobs.FleetWashRouteSix = commercial("CarWash", {
+	id = "FleetWashRouteSix",
+	displayName = "Fleet Wash Route: Six Stops",
+	work = "a fleet wash round",
+	done = "the fleet wash",
+	place = "Commerce Park, Westbridge",
+	order = 178,
+	unlockLevel = 15,
+	pending = LEVEL_15_WAITS,
+	pay = 405,
+	xp = 280,
+	skills = { AutomotiveCare = 165, CustomerService = 15 },
+	estimatedSeconds = 195,
+	minSeconds = 85,
+})
+Jobs.FleetWashRouteSix.steps = roundSteps("FleetWashRouteSix")
+
+-- M8. What each takes the place of.
+for id, bigger in
+	{
+		TownHallLawn = "TownHallCare",
+		NeighborhoodDogWalk = "BigNeighborhoodWalk",
+		FleetWashRoute = "FleetWashRouteSix",
+	}
+do
+	Jobs[id].outgrownBy = bigger
+end
 
 return Jobs

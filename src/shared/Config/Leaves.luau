@@ -199,6 +199,19 @@ Leaves.BY_JOB = {
 		minSeconds = 10,
 		ground = "Premier Automotive maple bed",
 	},
+	-- (Level 15) The club plaza's west square (Commons.luau clubPlaza: the pavers' top 0.8): under its four trees,
+	-- right round the flower bed in the middle (its plants reach x 56.4..67.6, z -484.6..-475.4).
+	ClubPlazaCare = {
+		areas = {
+			{ x = 46, z = -480, w = 20, d = 42, y = 0.8 }, -- west of the bed
+			{ x = 78, z = -480, w = 20, d = 42, y = 0.8 }, -- east of it
+			{ x = 62, z = -493, w = 12, d = 16, y = 0.8 }, -- and between, behind it
+			{ x = 62, z = -467, w = 12, d = 16, y = 0.8 }, -- and in front
+		},
+		piles = { { 62, -497 }, { 62, -463 } },
+		minSeconds = 45,
+		ground = "Westbridge Commons club plaza",
+	},
 } :: { [string]: Place }
 
 -- (Level 13) A business's one outside job blows its older job's own leaves, the same work area

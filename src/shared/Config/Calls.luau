@@ -194,6 +194,22 @@ function Calls.belowWindow(offerLevel: number, playerLevel: number): boolean
 	return Calls.WINDOW and offerLevel < playerLevel - Calls.LEVELS_BELOW
 end
 
+-- (Level 15) The jobs that don't ring for the rest of this visit, because the player has finished one that did
+-- the same work (Config/Jobs `quiets`). `finished`: the session's finished jobs, by Calls.key. Only what rings
+-- changes: their older versions don't come back in their place (CallService offersFor), and a missed call can
+-- still be called back.
+function Calls.quieted(finished: { [string]: any }, jobs: { [string]: any }): { [string]: boolean }
+	local out = {}
+	for key in finished do
+		local jobId = key:match("|(.+)$")
+		local job = if jobId then jobs[jobId] else nil
+		for _, other in type(job) == "table" and job.quiets or {} do
+			out[other] = true
+		end
+	end
+	return out
+end
+
 -- (Executive Development, 2026-12-23) A job with a bigger version at a later level (Jobs'
 -- `outgrownBy`) stops ringing once the bigger one can ring for the player, so nobody is offered both
 -- versions of one route. (Its first two, Fresh Produce Order and Kitchen Ingredients, are retired:
@@ -563,6 +579,8 @@ Calls.DISTRICT_SPLIT = { district = "Westbridge", share = 0.7, rampJobs = 4, fro
 -- 2026-12-26). (Nobody is Level 14 until Config/Levels.LEVEL_14 is on.)
 Calls.DISTRICT_SPLIT_13 =
 	{ district = "Westbridge", share = 0.85, rampJobs = 4, fromLevel = 13, toLevel = 14 }
+-- (Julie, 2026-12-27: "2. yes") and 90% at Level 15. (Nobody is Level 15 until Config/Levels.LEVEL_15 is on.)
+Calls.DISTRICT_SPLIT_15 = { district = "Westbridge", share = 0.9, rampJobs = 4, fromLevel = 15, toLevel = 15 }
 
 -- One call rung this session; `at`: os.clock() when it rang (CallService), for the rules by the clock.
 export type Rung = { jobId: string, npcId: string, at: number? }
@@ -626,7 +644,7 @@ end
 
 -- Is Julie's district split on at this level?
 function Calls.splitFor(level: number): typeof(Calls.DISTRICT_SPLIT)?
-	for _, split in { Calls.DISTRICT_SPLIT, Calls.DISTRICT_SPLIT_13 } do
+	for _, split in { Calls.DISTRICT_SPLIT, Calls.DISTRICT_SPLIT_13, Calls.DISTRICT_SPLIT_15 } do
 		if level >= split.fromLevel and level <= split.toLevel then
 			return split
 		end

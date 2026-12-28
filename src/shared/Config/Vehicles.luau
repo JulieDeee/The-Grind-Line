@@ -125,6 +125,7 @@ Vehicles.ON_FOOT = {
 	FourDogWalk = "DogWalk",
 	LakeDogWalk = "DogWalk",
 	NeighborhoodDogWalk = "DogWalk",
+	BigNeighborhoodWalk = "DogWalk",
 	LawnMowing = "Mowing",
 	GroundsMowing = "Mowing",
 } :: { [string]: string }

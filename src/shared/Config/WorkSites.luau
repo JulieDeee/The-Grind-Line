@@ -271,6 +271,15 @@ WorkSites.LIST = {
 		},
 		property = "Westbridge Town Hall lawn",
 	},
+	-- (Level 15) the same whole lawn, the first part of Town Hall's bigger job
+	{
+		address = "Westbridge Town Hall",
+		jobId = "TownHallCare",
+		areas = {
+			{ x0 = -97.5, x1 = -38, z0 = -506, z1 = -457, y = 0.12 },
+		},
+		property = "Westbridge Town Hall lawn",
+	},
 	-- (Level 13) Ms. Tran (Westbridge Commons, tools/westbridge-build/Commons.luau): the event lawn's
 	-- two south corners, 68 by 33 each (top y 0.12), clear of the event setup (its last tables at z
 	-- -573), and the south green between the lake path and the cycling loop, either side of the Town
@@ -436,6 +445,51 @@ WorkSites.LIST = {
 			},
 		},
 		holds = {
+			"Sawyer Lumber dock apron",
+			"The Copper Spoon van court",
+			"Lakeside Event Rentals vans' apron",
+			"Lakeside Event Rentals dock apron",
+		},
+	},
+	-- (Level 15) the same round with a sixth stop: Junction's 18-wheeler, backed onto dock 1 in its truck well
+	{
+		address = "Precision Auto Spa",
+		jobId = "FleetWashRouteSix",
+		property = "Commerce Park work vehicles",
+		vehicles = {
+			{
+				name = "Junction's van",
+				model = "Van1",
+				under = { "Westbridge", "CommercePark", "JunctionFreight", "Fleet" },
+			},
+			{
+				name = "Junction's 18-wheeler",
+				model = "TractorTrailer",
+				under = { "Westbridge", "CommercePark", "JunctionFreight", "Fleet" },
+			},
+			{
+				name = "Sawyer's box truck",
+				model = "BoxTruck",
+				under = { "Westbridge", "CommercePark", "SawyerLumber", "Docks" },
+			},
+			{
+				name = "the catering van",
+				model = "CateringVan",
+				under = { "Westbridge", "CommercePark", "CopperSpoon" },
+			},
+			{
+				name = "Lakeside's van",
+				model = "LakesideVan",
+				under = { "Westbridge", "CommercePark", "LakesideEventRentals", "Docks" },
+			},
+			{
+				name = "Lakeside's box truck",
+				model = "BoxTruck",
+				under = { "Westbridge", "CommercePark", "LakesideEventRentals", "Docks" },
+			},
+		},
+		holds = {
+			"Junction Freight & Parcel truck ground",
 			"Sawyer Lumber dock apron",
 			"The Copper Spoon van court",
 			"Lakeside Event Rentals vans' apron",

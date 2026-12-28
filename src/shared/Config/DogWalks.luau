@@ -415,6 +415,8 @@ DogWalks.DOORS = {
 	Chen = { x = -503, z = -1103.7, at = "1 Willow Crescent" },
 	Vasquez = { x = -505.5, z = -1150.2, at = "2 Willow Crescent" },
 	Ellis = { x = -425, z = -975, at = "7 Linden Court" },
+	-- (Level 15) on the walk in front of block A
+	Young = { x = -344, z = -966, at = "Linden Court Apartments" },
 } :: { [string]: Door }
 
 local park: { [string]: Stop } = {
@@ -439,6 +441,8 @@ local crescent: { [string]: Stop } = {
 	NorthEast = { name = "The crescent's northeast bend", x = -291, z = -1238 },
 	North = { name = "North end of the crescent", x = -374.3, z = -1264.5 },
 	NorthWest = { name = "The crescent's northwest bend", x = -464.1, z = -1238.7 },
+	-- (Level 15) on the path across the lawn between the townhomes' two rows
+	Garden = { name = "The townhomes' garden", x = -490, z = -967 },
 }
 
 export type Walk = {
@@ -458,6 +462,13 @@ local roundTheCrescent = {
 	{ crescent.Market, crescent.East, crescent.NorthEast, crescent.North },
 	{ crescent.Market, crescent.East, crescent.North, crescent.NorthWest },
 	{ crescent.East, crescent.NorthEast, crescent.North, crescent.NorthWest },
+}
+
+-- (Level 15) the garden by Linden Court first or last, then round the crescent
+local gardenAndCrescent = {
+	{ crescent.Garden, crescent.Market, crescent.East, crescent.North },
+	{ crescent.Garden, crescent.East, crescent.NorthEast, crescent.NorthWest },
+	{ crescent.Garden, crescent.East, crescent.North, crescent.NorthWest },
 }
 
 DogWalks.WALKS = {
@@ -524,6 +535,22 @@ DogWalks.WALKS = {
 				collect = { "Vasquez", "Chen", "Ellis" },
 				home = { "Vasquez", "Chen", "Ellis" },
 				places = roundTheCrescent,
+			},
+		},
+	},
+	-- (Level 15) and Ms. Young's Skip, at the apartments across Linden Court from Duke
+	BigNeighborhoodWalk = {
+		close = true,
+		calls = {
+			Chen = {
+				collect = { "Chen", "Vasquez", "Ellis", "Young" },
+				home = { "Vasquez", "Chen", "Young", "Ellis" },
+				places = gardenAndCrescent,
+			},
+			Vasquez = {
+				collect = { "Vasquez", "Chen", "Ellis", "Young" },
+				home = { "Vasquez", "Chen", "Young", "Ellis" },
+				places = gardenAndCrescent,
 			},
 		},
 	},

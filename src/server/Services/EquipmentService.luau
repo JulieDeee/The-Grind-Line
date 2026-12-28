@@ -47,7 +47,7 @@ local STEEL = Color3.fromRGB(190, 194, 200)
 local WOOD = Color3.fromRGB(150, 98, 52)
 local CAN = Color3.fromRGB(64, 150, 120)
 
-type Holding = { tool: Jobs.Tool, ahead: number, order: string? }
+type Holding = { tool: Jobs.Tool, ahead: number, order: string?, longer: number? }
 local current: { [Player]: Holding } = {}
 type Dog = NPCs.Dog?
 -- The dogs each player is walking, by slot: 1 is the customer's, more on a group walk.
@@ -391,11 +391,17 @@ end
 -- little toward the glass, with a realistic strip washer or squeegee head (Config/Props) on top
 -- at window height. Like the rake it hangs on a joint each screen moves (ToolMotion), and the
 -- hands follow grips on the pole, so the pole stays upright whatever the wrists do.
-local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool: Jobs.Tool)
+-- (Level 15) `longer`: this much more pole above the hands, for Town Hall's tall windows.
+local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool: Jobs.Tool, longer: number)
 	local at = root.CFrame
 	local bottom = (at * CFrame.new(0.45, -1.7, -0.75)).Position
 	local top = (at * CFrame.new(0.45, 3.9, -1.55)).Position
 	local up = (top - bottom).Unit
+	local grip = top -- (the hands stay where they are, however long the pole)
+	top += up * longer
+	if longer > 0 then
+		model:SetAttribute("Motion", `Long{tool}`) -- (Config/ToolMotion: its head is higher up)
+	end
 	-- The joint's holder: at the top of the pole, turned like the body (so the motion's side to
 	-- side and up and down are the player's).
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), CFrame.new(top) * at.Rotation, STEEL)
@@ -432,8 +438,8 @@ local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool
 	weldAll(model, holder, root, true)
 	-- Right hand at chest height on the pole, left hand lower down it.
 	local character = humanoid.Parent :: Model
-	armTo(character, humanoid, "Right", gripPoint(holder, "RightGrip", bottom:Lerp(top, 0.36)))
-	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", bottom:Lerp(top, 0.18)))
+	armTo(character, humanoid, "Right", gripPoint(holder, "RightGrip", bottom:Lerp(grip, 0.36)))
+	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", bottom:Lerp(grip, 0.18)))
 end
 
 -- A leaf blower held at the right hip by its top handle, the tube pointing forward and down at
@@ -1755,7 +1761,7 @@ local function build(player: Player, builds: number?)
 	elseif holding.tool == "Rake" then
 		rake(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Washer" or holding.tool == "Squeegee" then
-		windowPole(model, root, humanoid, holding.tool)
+		windowPole(model, root, humanoid, holding.tool, holding.longer or 0)
 	elseif CARRIED[holding.tool] then
 		carryOrder(model, root, humanoid, holding.tool, holding.order)
 	elseif holding.tool == "Blower" then
@@ -1803,8 +1809,15 @@ end
 
 -- Hands the player a tool (`ahead`: how far in front of them it works, for the mower and rake;
 -- `order`: for a carried package, the Config/Groceries.ORDERS id whose package it is).
-function EquipmentService.give(player: Player, tool: Jobs.Tool, ahead: number, order: string?)
-	current[player] = { tool = tool, ahead = ahead, order = order }
+-- (Level 15) `longer`: how much longer than usual a window pole is.
+function EquipmentService.give(
+	player: Player,
+	tool: Jobs.Tool,
+	ahead: number,
+	order: string?,
+	longer: number?
+)
+	current[player] = { tool = tool, ahead = ahead, order = order, longer = longer }
 	build(player)
 end
 

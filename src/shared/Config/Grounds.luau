@@ -405,6 +405,21 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 15) The club plaza, east of the square whose leaves are blown (Config/Leaves ClubPlazaCare): round the
+	-- pavilion (x 100..130, z -488..-472) and in among the bike racks. The same ground as the leaves.
+	ClubPlazaLitter = {
+		{
+			name = "Westbridge Commons club plaza",
+			coverage = 0.3,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 132, x1 = 189, z0 = -502, z1 = -459, y = 0.8 }, -- the bike racks' end
+				{ x0 = 89, x1 = 98, z0 = -502, z1 = -459, y = 0.8 }, -- before the pavilion
+				{ x0 = 98, x1 = 132, z0 = -502, z1 = -490, y = 0.8 }, -- behind it
+				{ x0 = 98, x1 = 132, z0 = -470, z1 = -460, y = 0.8 }, -- and in front
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 -- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),

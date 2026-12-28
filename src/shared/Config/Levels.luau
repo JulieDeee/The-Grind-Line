@@ -38,6 +38,11 @@ Levels.LEVEL_13 = true
 -- until Julie opens it. It's never on without Level 13.
 Levels.LEVEL_14 = true
 
+-- (Level 15: docs/gameplay/LEVEL_15_IDEAS.md, approved by Julie 2026-12-27) The same switch for Level 15, and
+-- with it the 6,500 XP from 14 to 15. Off: levels stop at 14 and its jobs are `pending` (Config/Jobs). It's
+-- never on without Level 14.
+Levels.LEVEL_15 = false
+
 -- (Level 14) Its forklift part has its own switch: the Academy's course, the credential and the three
 -- forklift jobs. On since 2026-12-27 (Julie: "can you make it live so i can do it on my phone?"). They open
 -- with Level 14; without it, or without the forklifts (ForkliftService), nothing of them shows.
@@ -56,6 +61,7 @@ Levels.HOMES_FOR_SALE = false
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
 Levels.MAX_LEVEL = if not Levels.V6
 	then 10
+	elseif Levels.LEVEL_14 and Levels.LEVEL_15 then 15
 	elseif Levels.LEVEL_14 then 14
 	elseif Levels.LEVEL_13 then 13
 	else 12
@@ -81,6 +87,9 @@ if Levels.LEVEL_13 then
 end
 if Levels.LEVEL_14 then
 	Levels.XP_TO_NEXT[13] = 5000 -- 13 -> 14 (Julie, 2026-12-26)
+end
+if Levels.LEVEL_14 and Levels.LEVEL_15 then
+	Levels.XP_TO_NEXT[14] = 6500 -- 14 -> 15 (Julie, 2026-12-27: "6500 xp")
 end
 
 export type LevelInfo = {
