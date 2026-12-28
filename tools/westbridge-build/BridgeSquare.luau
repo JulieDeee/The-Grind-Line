@@ -1,0 +1,644 @@
+--!nocheck
+-- Bridge Square, downtown Westbridge's square (site 15), east of the boulevard and south of Market Street, built to
+-- the agreed plan: docs/world/OUTDOOR_SPACES_AND_CORNER_SHOP.md section 3 and docs/world/westbridge/45-bridge-square.svg.
+-- Every number comes from BridgeSquarePlan.luau, the module the plan tool (tools/westbridge-plan/bridge-square.luau)
+-- checks. Grind Line Test ONLY. Lives in ServerStorage.WestbridgeKit and runs inside the kit clone (README.md).
+--
+-- Julie's go-ahead (2026-12-28): Maplewood Park's two-tier fountain 1.6 times in a bigger basin; the name Bridge
+-- Square; the litter bins and the outdoor café sets made with Studio's generator (NEW_ASSETS; the bins are the
+-- park's). Gameplay (2026-12-28): the cloth reaches a 4.4-wide table with 4 clear on two sides; the chairs are
+-- separate models, not joined to the table (only the top is wiped); the jobs find the pieces by name: Table1 to
+-- Table8 (each holding its Table and Chair1 to Chair4), Bench1 to Bench4 (the sitting area's), Planter1 to Planter6.
+-- The notice board and the flower bucket stand wait (left out). The café's space on the south walk stays empty.
+--
+-- Everything is in one model, Workspace.Westbridge.BridgeSquare, so it comes out by that name:
+--   require(kit.BridgeSquare).survey()        -- read-only: what stands at each crossing's landing and corner
+--   require(kit.BridgeSquare).build("All")    -- or one section: Paving, Fountain, Seating, Planters, Trees,
+--                                             --   Furniture, Crossings
+--   require(kit.BridgeSquare).report()        -- read-only
+--   require(kit.BridgeSquare).remove()        -- takes it out and puts back what it moved aside
+-- What it moves (never deletes) goes to ServerStorage.GreyboxReplaced.BridgeSquare, each piece with its old place
+-- (BSQ_From): the greybox's paving, fountain, monument and tables, and the sidewalk pieces where the crossings'
+-- kerb ramps are let in (built again round the ramps, in this model). No lighting, shadows, uploads or JobType.
+
+local Build = require(script.Parent.Build)
+local Scene = require(script.Parent.Scene)
+local WB = require(script.Parent.WB)
+local BSP = require(script.Parent.BridgeSquarePlan)
+
+local V = Vector3.new
+local rgb = WB.rgb
+local L = WB.Look
+local SQ = BSP.SQ
+
+local B = {}
+B.NAME = "BridgeSquare"
+B.KEY = "BridgeSquare"
+
+local Y = 0.8 -- the square's top: level with every Westbridge sidewalk
+local ROAD = 0.2
+local RUN = 4.2 -- a kerb ramp: 0.6 up over 4.2, the rest of the sidewalk level behind it
+
+local LOOK = {
+	pavers = { color = rgb(216, 205, 180), finish = { material = Enum.Material.Pavement } }, -- the Enterprise Center's
+	band = { color = rgb(206, 182, 142), finish = { material = Enum.Material.Sandstone } }, -- sandstone
+	ringBand = { color = rgb(176, 164, 142), finish = { material = Enum.Material.Pavement } },
+	basin = { color = rgb(206, 182, 142), finish = { material = Enum.Material.Sandstone } },
+	basinFloor = { color = rgb(118, 116, 110), finish = { material = Enum.Material.Slate } },
+	water = { color = rgb(74, 116, 122), finish = { material = Enum.Material.Glass }, transparency = 0.3, reflectance = 0.12, collide = false, shadow = false },
+	planter = { color = rgb(244, 236, 214), finish = { material = Enum.Material.SmoothPlastic } }, -- flat painted cream
+	soil = { color = rgb(84, 60, 42), finish = { material = Enum.Material.Ground } },
+	grate = { color = rgb(40, 42, 44), finish = { material = Enum.Material.SmoothPlastic } },
+	steel = { color = rgb(202, 201, 199), finish = { material = Enum.Material.SmoothPlastic }, reflectance = 0.05 }, -- (Metal reads brass on phones)
+	walk = L.walk,
+	paint = L.paint,
+}
+
+-- New pieces (Julie's yes, section 4 question 1), made with Studio's generator into ServerStorage.GrindLineAssets
+B.NEW_ASSETS = {
+	{ "CafeTable", 2.6, "a realistic outdoor cafe bistro table: a round light marble top about 2.4 across on a dark cast iron pedestal base" },
+	{ "CafeChair", 3.1, "a realistic outdoor cafe bistro chair: dark green painted metal frame, a woven rattan seat and back, four legs" },
+	{ "ParkLitterBin", 3.2, "(the park's)" },
+}
+
+----------------------------------------------------------------------------------------------------
+-- Helpers
+----------------------------------------------------------------------------------------------------
+local function fullPath(inst)
+	local names = {}
+	while inst and inst ~= game do
+		table.insert(names, 1, inst.Name)
+		inst = inst.Parent
+	end
+	return table.concat(names, "/")
+end
+local function byPath(path)
+	local node = game
+	for name in string.gmatch(path, "[^/]+") do
+		node = if node == game then (game:FindFirstChild(name) or (name == "Workspace" and workspace) or nil) else node and node:FindFirstChild(name)
+		if not node then return nil end
+	end
+	return node
+end
+local function setAside(inst)
+	if not inst then return 0 end
+	inst:SetAttribute("BSQ_From", fullPath(inst.Parent))
+	WB.setAside(inst, B.KEY)
+	return 1
+end
+local function restore(only)
+	local keep = game:GetService("ServerStorage"):FindFirstChild("GreyboxReplaced")
+	local g = keep and keep:FindFirstChild(B.KEY)
+	local back, lost = 0, 0
+	if g then
+		for _, c in g:GetChildren() do
+			local to = c:GetAttribute("BSQ_From")
+			if to and (not only or only(c)) then
+				local parent = byPath(to)
+				if parent then
+					c:SetAttribute("BSQ_From", nil)
+					c:SetAttribute("BSQ_Kind", nil)
+					c.Parent = parent
+					back += 1
+				else
+					lost += 1
+				end
+			end
+		end
+		if #g:GetChildren() == 0 then g:Destroy() end
+	end
+	return back, lost
+end
+
+local function root(fresh)
+	local wb = workspace:FindFirstChild("Westbridge")
+	if not wb then
+		wb = Instance.new("Model")
+		wb.Name = "Westbridge"
+		wb.Parent = workspace
+	end
+	local r = wb:FindFirstChild(B.NAME)
+	if r and fresh then
+		r:Destroy()
+		r = nil
+	end
+	if not r then r = WB.model(wb, B.NAME, { Area = "Bridge Square", Plan = "docs/world/westbridge/45-bridge-square.svg" }) end
+	return r
+end
+local function section(name)
+	local r = root(false)
+	local old = r:FindFirstChild(name)
+	if old then old:Destroy() end
+	return WB.model(r, name)
+end
+
+B.missing = {}
+B.TURN = {}
+local TURN = B.TURN
+local function prop(parent, kind, at, facing, height, solid)
+	local lib = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	local src = lib and lib:FindFirstChild(kind)
+	if not src then
+		B.missing[kind] = (B.missing[kind] or 0) + 1
+		return nil
+	end
+	local m = src:Clone()
+	if not m:IsA("Model") then
+		local wrap = Instance.new("Model")
+		wrap.Name = kind
+		m.Parent = wrap
+		wrap.PrimaryPart = m
+		m = wrap
+	end
+	local _, s0 = m:GetBoundingBox()
+	if height and s0.Y > 0 then m:ScaleTo(m:GetScale() * height / s0.Y) end
+	local boxCF, size = m:GetBoundingBox()
+	local off = m:GetPivot():ToObjectSpace(boxCF)
+	-- (a generated piece's front may not be its -Z: TURN turns it, degrees, once its pictures show which way it faces)
+	m:PivotTo(CFrame.lookAt(at, at + V(facing.X, 0, facing.Z)) * CFrame.Angles(0, math.rad(TURN[kind] or 0), 0) * CFrame.new(0, size.Y / 2, 0) * off:Inverse())
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = solid == true
+			d.CanTouch = false
+		elseif d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		end
+	end
+	m.Parent = parent
+	return m
+end
+
+local function ring(parent, name, cx, cz, r0, r1, y0, y1, n, look)
+	local m = WB.model(parent, name)
+	local rm = (r0 + r1) / 2
+	local len = 2 * math.pi * r1 / n + 0.05
+	for i = 0, n - 1 do
+		local a = (i + 0.5) / n * math.pi * 2
+		local c = V(cx + rm * math.cos(a), (y0 + y1) / 2, cz + rm * math.sin(a))
+		Build.part(m, name, V(r1 - r0, y1 - y0, len), CFrame.lookAt(c, c + V(-math.sin(a), 0, math.cos(a))) * CFrame.Angles(0, 0, 0), look)
+	end
+	return m
+end
+
+-- What stands in a box (x0..x1, z0..z1, y0..y1): BaseParts whose bounding box overlaps, outside this model
+local function partsIn(x0, z0, x1, z1, y0, y1)
+	local params = OverlapParams.new()
+	local mine = workspace:FindFirstChild("Westbridge") and workspace.Westbridge:FindFirstChild(B.NAME)
+	if mine then
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { mine }
+	end
+	local size = V(x1 - x0, y1 - y0, z1 - z0)
+	return workspace:GetPartBoundsInBox(CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), size, params)
+end
+
+----------------------------------------------------------------------------------------------------
+-- The paving: warm pavers to the sidewalks' backs, a sandstone band round the edge (the greybox's paving,
+-- fountain, monument and tables moved aside)
+----------------------------------------------------------------------------------------------------
+local function greyboxSite()
+	local g = workspace:FindFirstChild("WestbridgeGreybox")
+	local sites = g and g:FindFirstChild("Sites")
+	return sites and sites:FindFirstChild("15 Bridge Square")
+end
+
+local function paving()
+	local m = section("Paving")
+	local site = greyboxSite()
+	local aside = 0
+	if site then
+		for _, c in site:GetChildren() do aside += setAside(c) end -- the paving, the fountain, the monument, the tables
+	end
+	local k = SQ.KERB
+	WB.rect(m, "Pavers", SQ.x0 + k, SQ.z0 + k, SQ.x1 - k, SQ.z1 - k, 0, Y, LOOK.pavers)
+	WB.rect(m, "Band", SQ.x0, SQ.z0, SQ.x1, SQ.z0 + k, 0, Y, LOOK.band)
+	WB.rect(m, "Band", SQ.x0, SQ.z1 - k, SQ.x1, SQ.z1, 0, Y, LOOK.band)
+	WB.rect(m, "Band", SQ.x0, SQ.z0 + k, SQ.x0 + k, SQ.z1 - k, 0, Y, LOOK.band)
+	WB.rect(m, "Band", SQ.x1 - k, SQ.z0 + k, SQ.x1, SQ.z1 - k, 0, Y, LOOK.band)
+	WB.noGrass(m, SQ.x0, SQ.z0, SQ.x1, SQ.z1)
+	return m, string.format("%d x %d; greybox pieces moved aside: %d", SQ.x1 - SQ.x0, SQ.z1 - SQ.z0, aside)
+end
+
+----------------------------------------------------------------------------------------------------
+-- The fountain: a round sandstone basin (wall, coping, a dark floor, still water), Maplewood Park's two-tier
+-- fountain 1.6 times at its centre with its spill and mist, the clear ring round it edged with a darker band
+----------------------------------------------------------------------------------------------------
+local function fountain()
+	local m = section("Fountain")
+	local F = SQ.FOUNTAIN
+	local S = 1.6
+	local cx, cz = F.x, F.z
+	WB.disc(m, "BasinFloor", V(cx, 0, cz), F.r - 0.6, Y, Y + 0.4, LOOK.basinFloor)
+	ring(m, "BasinWall", cx, cz, F.r - 1.3, F.r - 0.3, Y, Y + 1.9, 40, LOOK.basin)
+	ring(m, "Coping", cx, cz, F.r - 1.6, F.r, Y + 1.9, Y + 2.35, 40, LOOK.basin)
+	WB.disc(m, "Water", V(cx, 0, cz), F.r - 1.2, Y + 1.25, Y + 1.35, LOOK.water)
+	local piece = Scene.place(m, "ParkFountain", CFrame.new(cx, Y + 0.4, cz), S)
+	if piece then
+		local _, size = piece:GetBoundingBox()
+		local spout = Build.part(m, "Spout", V(0.6, 0.6, 0.6), CFrame.new(cx, Y + 0.4 + size.Y - 1.1 * S, cz), { transparency = 1, collide = false, shadow = false })
+		spout.CanQuery = false
+		local drops = Instance.new("ParticleEmitter")
+		drops.Name = "Water"
+		drops.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		drops.Color = ColorSequence.new(rgb(226, 238, 242))
+		drops.LightEmission = 0.15
+		drops.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(0.7, 0.6), NumberSequenceKeypoint.new(1, 1) })
+		drops.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25 * S), NumberSequenceKeypoint.new(1, 0.55 * S) })
+		drops.Speed = NumberRange.new(3 * 1.25, 4.5 * 1.25)
+		drops.SpreadAngle = Vector2.new(35, 35)
+		drops.Acceleration = V(0, -26, 0)
+		drops.Lifetime = NumberRange.new(0.8, 1.1)
+		drops.Rate = 70
+		drops.EmissionDirection = Enum.NormalId.Top
+		drops.Parent = spout
+		local mist = Build.part(m, "Mist", V(9 * S, 0.2, 9 * S), CFrame.new(cx, Y + 1.45, cz), { transparency = 1, collide = false, shadow = false })
+		mist.CanQuery = false
+		local spray = Instance.new("ParticleEmitter")
+		spray.Name = "Mist"
+		spray.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		spray.Color = ColorSequence.new(rgb(236, 244, 246))
+		spray.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.82), NumberSequenceKeypoint.new(1, 1) })
+		spray.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8 * S), NumberSequenceKeypoint.new(1, 1.8 * S) })
+		spray.Speed = NumberRange.new(0.4, 1)
+		spray.Lifetime = NumberRange.new(1, 1.6)
+		spray.Rate = 10
+		spray.EmissionDirection = Enum.NormalId.Top
+		spray.Shape = Enum.ParticleEmitterShape.Cylinder
+		spray.Parent = mist
+	end
+	-- the clear ring's outer edge: a darker band of pavers, flush
+	local R = F.r + F.ring
+	local n = 48
+	local band = WB.model(m, "RingBand")
+	for i = 0, n - 1 do
+		local a0, a1 = i / n * math.pi * 2, (i + 1) / n * math.pi * 2
+		local p0 = V(cx + (R - 0.4) * math.cos(a0), 0, cz + (R - 0.4) * math.sin(a0))
+		local p1 = V(cx + (R - 0.4) * math.cos(a1), 0, cz + (R - 0.4) * math.sin(a1))
+		local d = (p1 - p0).Unit
+		WB.strip(band, "Band", p0 - d * 0.05, p1 + d * 0.05, 0.8, Y - 0.1, Y + 0.02, LOOK.ringBand)
+	end
+	return m, string.format("basin r %d, the fountain %s, the ring to r %d", F.r, piece and string.format("%.1f high", select(2, piece:GetBoundingBox()).Y) or "NOT IN THE LIBRARY", R)
+end
+
+----------------------------------------------------------------------------------------------------
+-- The sitting area: eight café sets (Table1..Table8: the table, and four chairs as separate models) square to
+-- the square's edges, four benches (Bench1..Bench4) facing them
+----------------------------------------------------------------------------------------------------
+local function seating()
+	local m = section("Seating")
+	table.clear(B.missing)
+	local across = 0
+	for i, t in SQ.TABLES do
+		local set = WB.model(m, "Table" .. i)
+		local at = V(t[1], Y, t[2])
+		local tbl = prop(set, "CafeTable", at, V(0, 0, 1), 2.6, true)
+		if tbl then tbl.Name = "Table" end
+		local tr = 1.2
+		if tbl then
+			local _, s = tbl:GetBoundingBox()
+			tr = math.max(s.X, s.Z) / 2
+		end
+		local probe = prop(set, "CafeChair", at, V(0, 0, 1), 3.1, true)
+		local cd = 1.4
+		if probe then
+			local _, s = probe:GetBoundingBox()
+			cd = math.max(s.X, s.Z)
+			probe:Destroy()
+		end
+		local d = tr + cd / 2 - 0.3 -- the seat's front just under the table's edge
+		local k = 0
+		for _, dir in { V(0, 0, -1), V(1, 0, 0), V(0, 0, 1), V(-1, 0, 0) } do
+			k += 1
+			local c = prop(set, "CafeChair", at + dir * d, -dir, 3.1, true) -- facing the table
+			if c then c.Name = "Chair" .. k end
+		end
+		across = math.max(across, 2 * (d + cd / 2))
+	end
+	local benches = WB.model(m, "Benches")
+	for i, b in SQ.SIT_BENCHES do
+		local bench = WB.bench(benches, V(b[1], Y, b[2]), V(b[1], Y, b[2] + 10)) -- facing south, to the tables
+		if bench then bench.Name = "Bench" .. i end
+	end
+	local missing = {}
+	for k2, n in B.missing do table.insert(missing, k2 .. " x" .. n) end
+	return m, string.format("%d café sets (%.1f across, the plan's %.1f), %d benches%s", #SQ.TABLES, across, SQ.TABLE_SET, #SQ.SIT_BENCHES,
+		#missing > 0 and ("; NOT IN THE LIBRARY: " .. table.concat(missing, ", ")) or "")
+end
+
+----------------------------------------------------------------------------------------------------
+-- The planters (Planter1..Planter6): flat painted cream sides, a sandstone coping, soil and Maplewood's dense
+-- planting, tall along the middle and low toward both long sides (each is reached from two sides or more)
+----------------------------------------------------------------------------------------------------
+local PLANT_ROWS = {
+	{ at = 0.0, kinds = { "Foxglove", "Cosmos", "Foxglove", "Cosmos", "Asters" }, spacing = 1.3 },
+	{ at = 0.55, kinds = { "Cosmos", "Geraniums", "Daisies", "Asters" }, spacing = 1.5 },
+	{ at = 0.88, kinds = { "Petunias", "Alyssum", "Daisies", "Petunias", "Alyssum" }, spacing = 1.4 },
+}
+local function planters()
+	local m = section("Planters")
+	local TOP, WALL, COPE = Y + 1.7, 0.4, 0.2
+	local plants = 0
+	for i, p in SQ.PLANTERS do
+		local pm = WB.model(m, "Planter" .. i, { Where = p[1] })
+		local x0, z0, x1, z1 = p[2], p[3], p[4], p[5]
+		WB.rect(pm, "Side", x0, z0, x1, z0 + WALL, Y, TOP, LOOK.planter)
+		WB.rect(pm, "Side", x0, z1 - WALL, x1, z1, Y, TOP, LOOK.planter)
+		WB.rect(pm, "Side", x0, z0 + WALL, x0 + WALL, z1 - WALL, Y, TOP, LOOK.planter)
+		WB.rect(pm, "Side", x1 - WALL, z0 + WALL, x1, z1 - WALL, Y, TOP, LOOK.planter)
+		WB.rect(pm, "Soil", x0 + WALL, z0 + WALL, x1 - WALL, z1 - WALL, Y, TOP - 0.3, LOOK.soil)
+		WB.rect(pm, "Coping", x0 - COPE, z0 - COPE, x1 + COPE, z0 + WALL, TOP, TOP + 0.25, LOOK.band)
+		WB.rect(pm, "Coping", x0 - COPE, z1 - WALL, x1 + COPE, z1 + COPE, TOP, TOP + 0.25, LOOK.band)
+		WB.rect(pm, "Coping", x0 - COPE, z0 + WALL, x0 + WALL, z1 - WALL, TOP, TOP + 0.25, LOOK.band)
+		WB.rect(pm, "Coping", x1 - WALL, z0 + WALL, x1 + COPE, z1 - WALL, TOP, TOP + 0.25, LOOK.band)
+		-- rows along the long side
+		local alongX = (x1 - x0) >= (z1 - z0)
+		local a0, a1 = if alongX then x0 + WALL else z0 + WALL, if alongX then x1 - WALL else z1 - WALL
+		local mid = if alongX then (z0 + z1) / 2 else (x0 + x1) / 2
+		local half = (if alongX then (z1 - z0) else (x1 - x0)) / 2 - WALL
+		local rng = Random.new(1500 + i)
+		for ri, r in PLANT_ROWS do
+			for _, side in (if r.at == 0 then { 1 } else { -1, 1 }) do
+				local off = side * r.at * half
+				local n = math.max(2, math.floor((a1 - a0 - 0.6) / r.spacing))
+				for kk = 0, n - 1 do
+					local a = a0 + 0.4 + (kk + 0.5) * (a1 - a0 - 0.8) / n + rng:NextNumber(-0.2, 0.2)
+					local o = mid + off + rng:NextNumber(-0.15, 0.15)
+					local x, z = if alongX then a else o, if alongX then o else a
+					Scene.place(pm, r.kinds[(kk + ri + i) % #r.kinds + 1], CFrame.new(x, TOP - 0.3, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), rng:NextNumber(0.85, 1.15))
+					plants += 1
+				end
+			end
+		end
+	end
+	return m, string.format("%d planters, %d clumps", #SQ.PLANTERS, plants)
+end
+
+----------------------------------------------------------------------------------------------------
+-- The trees: maples in flush 4 x 4 grates (street trees, a quarter smaller)
+----------------------------------------------------------------------------------------------------
+local function trees()
+	local m = section("Trees")
+	for i, t in SQ.TREES do
+		local g = WB.model(m, "Tree")
+		local x, z = t[2], t[3]
+		WB.rect(g, "Grate", x - 2, z - 2, x + 2, z + 2, Y - 0.1, Y + 0.03, LOOK.grate)
+		for _, k in { -1.2, -0.4, 0.4, 1.2 } do -- the grate's bars
+			WB.rect(g, "Bar", x - 1.9, z + k - 0.08, x + 1.9, z + k + 0.08, Y + 0.03, Y + 0.05, LOOK.grate)
+		end
+		WB.tree(g, "StoreMaple", x, z, 0.95, 1600 + i, Y)
+	end
+	return m, string.format("%d maples in grates", #SQ.TREES)
+end
+
+----------------------------------------------------------------------------------------------------
+-- Furniture: the other benches (round the fountain, by the south garden, on the south walk), lamps, bins, bollards
+----------------------------------------------------------------------------------------------------
+local function furniture()
+	local m = section("Furniture")
+	table.clear(B.missing)
+	local benches = WB.model(m, "Benches")
+	for i, b in SQ.BENCHES do
+		local bench = WB.bench(benches, V(b[1], Y, b[2]), V(b[3], Y, b[4]))
+		if bench then bench.Name = if i <= 4 then "FountainBench" .. i elseif i <= 6 then "GardenBench" .. (i - 4) else "WalkBench" .. (i - 6) end
+	end
+	local lamps = WB.model(m, "Lamps")
+	for _, q in SQ.LAMPS do WB.lamp(lamps, V(q[1], Y, q[2]), 1) end
+	local bins = WB.model(m, "Bins")
+	for i, q in SQ.BINS do
+		local bin = prop(bins, "ParkLitterBin", V(q[1], Y, q[2]), V(0, 0, 1), 3.2, true)
+		if bin then bin.Name = "LitterBin" .. i end
+	end
+	local bl = WB.model(m, "Bollards", { ClearGap = 4.26 })
+	for _, q in SQ.BOLLARDS do
+		WB.disc(bl, "Bollard", V(q[1], 0, q[2]), SQ.BOLLARD / 2, Y, Y + 2.8, LOOK.steel)
+		WB.disc(bl, "Cap", V(q[1], 0, q[2]), SQ.BOLLARD / 2 + 0.04, Y + 2.8, Y + 2.92, LOOK.steel)
+	end
+	local missing = {}
+	for k, n in B.missing do table.insert(missing, k .. " x" .. n) end
+	return m, string.format("%d benches, %d lamps, %d bins, %d bollards%s", #SQ.BENCHES, #SQ.LAMPS, #SQ.BINS, #SQ.BOLLARDS,
+		#missing > 0 and ("; NOT IN THE LIBRARY: " .. table.concat(missing, ", ")) or "")
+end
+
+----------------------------------------------------------------------------------------------------
+-- The crossings: zebras painted as Maplewood's, stop lines, kerb ramps let into the sidewalks (the sidewalk piece
+-- there moved aside and built again round the ramp), and the junction's four missing corner pieces
+----------------------------------------------------------------------------------------------------
+-- Each landing: the rect, the side the road is on ("-z", "+z", "-x", "+x": where the kerb is)
+B.LANDINGS = {
+	{ "MarketEast north", 24, -1056, 30, -1051, "+z" }, { "MarketEast south", 24, -1029, 30, -1024, "-z" },
+	{ "MarketSquare north", 108, -1056, 114, -1051, "+z" }, { "MarketSquare south", 108, -1029, 114, -1024, "-z" },
+	{ "BoulevardMarketSouth east", 24, -1024, 30, -1018, "-x" }, { "BoulevardMarketSouth west", -30, -1024, -24, -1018, "+x" },
+}
+
+-- A part's world box (lo, hi), however it is turned
+local function boxOf(p)
+	local s = p.CFrame:VectorToWorldSpace(p.Size)
+	local half = V(math.abs(s.X), math.abs(s.Y), math.abs(s.Z)) / 2
+	return p.Position - half, p.Position + half
+end
+
+-- The sidewalk parts under a landing (a greybox "Sidewalk" or a corner piece), by its middle
+local function sidewalkAt(x, z)
+	for _, p in partsIn(x - 0.05, z - 0.05, x + 0.05, z + 0.05, 0.3, 0.75) do
+		local _, hi = boxOf(p)
+		if p.Name == "Sidewalk" and math.abs(hi.Y - Y) < 0.06 and math.abs(p.Orientation.Y % 90) < 0.01 and p.Orientation.X == 0 and p.Orientation.Z == 0 then return p end
+	end
+	return nil
+end
+
+-- A ramp in rect (x0, z0, x1, z1): up from the kerb side over RUN, then level
+local function rampIn(parent, x0, z0, x1, z1, kerb, look)
+	local function wedgeBetween(a, b, toward, width)
+		-- a: the low edge's middle, b: the high edge's middle (y ignored), toward: the way it rises
+		local len = (b - a).Magnitude
+		local c = (a + b) / 2
+		local pr = table.clone(look)
+		pr.class = "WedgePart"
+		Build.part(parent, "KerbRamp", V(width, Y - ROAD, len), CFrame.fromMatrix(V(c.X, (ROAD + Y) / 2, c.Z), Vector3.yAxis:Cross(toward), Vector3.yAxis, toward), pr)
+		WB.strip(parent, "RampBase", a, b, width, 0, ROAD, look)
+	end
+	if kerb == "+z" then -- the road to the south (+z): rising north
+		wedgeBetween(V((x0 + x1) / 2, 0, z1), V((x0 + x1) / 2, 0, z1 - RUN), V(0, 0, -1), x1 - x0)
+		WB.rect(parent, "Sidewalk", x0, z0, x1, z1 - RUN, 0, Y, look)
+	elseif kerb == "-z" then
+		wedgeBetween(V((x0 + x1) / 2, 0, z0), V((x0 + x1) / 2, 0, z0 + RUN), V(0, 0, 1), x1 - x0)
+		WB.rect(parent, "Sidewalk", x0, z0 + RUN, x1, z1, 0, Y, look)
+	elseif kerb == "-x" then -- the road to the west: rising east
+		wedgeBetween(V(x0, 0, (z0 + z1) / 2), V(x0 + RUN, 0, (z0 + z1) / 2), V(1, 0, 0), z1 - z0)
+		WB.rect(parent, "Sidewalk", x0 + RUN, z0, x1, z1, 0, Y, look)
+	else
+		wedgeBetween(V(x1, 0, (z0 + z1) / 2), V(x1 - RUN, 0, (z0 + z1) / 2), V(-1, 0, 0), z1 - z0)
+		WB.rect(parent, "Sidewalk", x0, z0, x1 - RUN, z1, 0, Y, look)
+	end
+end
+
+-- Read-only: each named library piece's size (or MISSING), from ServerStorage.GrindLineAssets
+local function library(names)
+	local lib = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	local out = {}
+	for _, n in names do
+		local a = lib and lib:FindFirstChild(n)
+		if not a then
+			table.insert(out, n .. " MISSING")
+		elseif a:IsA("Model") then
+			local _, s = a:GetBoundingBox()
+			table.insert(out, string.format("%s %.1fx%.1fx%.1f", n, s.X, s.Y, s.Z))
+		elseif a:IsA("BasePart") then
+			table.insert(out, string.format("%s %.1fx%.1fx%.1f", n, a.Size.X, a.Size.Y, a.Size.Z))
+		else
+			table.insert(out, n .. " (" .. a.ClassName .. ")")
+		end
+	end
+	return table.concat(out, ", ")
+end
+-- Read-only: what's at each landing and corner (run before building, in Edit)
+function B.survey()
+	local out = {}
+	table.insert(out, "library: " .. library({ "ParkFountain", "CafeTable", "CafeChair", "ParkLitterBin", "Bench", "StreetLamp", "StoreMaple",
+		"Foxglove", "Cosmos", "Daisies", "Geraniums", "Asters", "Petunias", "Alyssum" }))
+	for _, l in B.LANDINGS do
+		local p = sidewalkAt((l[2] + l[4]) / 2, (l[3] + l[5]) / 2)
+		if p then
+			local lo, hi = boxOf(p)
+			table.insert(out, string.format("%s: %s (x %.1f..%.1f, z %.1f..%.1f)", l[1], p:GetFullName(), lo.X, hi.X, lo.Z, hi.Z))
+		else
+			table.insert(out, l[1] .. ": no sidewalk (a corner to fill)")
+		end
+	end
+	for i, c in SQ.CORNERS do
+		local p = sidewalkAt((c[1] + c[2]) / 2, (c[3] + c[4]) / 2)
+		table.insert(out, string.format("corner %d: %s", i, p and p:GetFullName() or "missing"))
+	end
+	-- paint and anything else on the asphalt where the zebras go
+	for _, cr in SQ.CROSSINGS do
+		local names = {}
+		for _, p in partsIn(cr[2], cr[4], cr[3], cr[5], 0.19, 0.4) do
+			local n = p:GetFullName()
+			if not string.find(n, "Asphalt", 1, true) then names[p.Name .. " in " .. p.Parent.Name] = true end
+		end
+		local list = {}
+		for n in names do table.insert(list, n) end
+		table.sort(list)
+		table.insert(out, cr[1] .. " on the road: " .. (if #list > 0 then table.concat(list, ", ") else "nothing but asphalt"))
+	end
+	local site = greyboxSite()
+	table.insert(out, "greybox site: " .. (site and (#site:GetChildren() .. " pieces") or "not found (already moved aside?)"))
+	local line = "[BridgeSquare survey] " .. table.concat(out, " | ")
+	print(line)
+	return line
+end
+
+local function crossings()
+	local m = section("Crossings")
+	-- built again: the street's own pieces back first, then moved aside afresh
+	restore(function(c) return c:GetAttribute("BSQ_Kind") == "Sidewalk" end)
+	local moved, built, filled = 0, 0, 0
+	for _, l in B.LANDINGS do
+		local x0, z0, x1, z1, kerb = l[2], l[3], l[4], l[5], l[6]
+		local lm = WB.model(m, "Landing", { Name = l[1] })
+		local p = sidewalkAt((x0 + x1) / 2, (z0 + z1) / 2)
+		local look = LOOK.walk
+		if p then
+			look = { color = p.Color, finish = { material = p.Material, variant = p.MaterialVariant ~= "" and p.MaterialVariant or nil } }
+			local lo, hi = boxOf(p)
+			p:SetAttribute("BSQ_Kind", "Sidewalk")
+			moved += setAside(p)
+			-- the rest of the piece, built again either side of the landing (along its long side)
+			if kerb == "+z" or kerb == "-z" then
+				if x0 - lo.X > 0.05 then WB.rect(lm, "Sidewalk", lo.X, lo.Z, x0, hi.Z, lo.Y, hi.Y, look); built += 1 end
+				if hi.X - x1 > 0.05 then WB.rect(lm, "Sidewalk", x1, lo.Z, hi.X, hi.Z, lo.Y, hi.Y, look); built += 1 end
+			else
+				if z0 - lo.Z > 0.05 then WB.rect(lm, "Sidewalk", lo.X, lo.Z, hi.X, z0, lo.Y, hi.Y, look); built += 1 end
+				if hi.Z - z1 > 0.05 then WB.rect(lm, "Sidewalk", lo.X, z1, hi.X, hi.Z, lo.Y, hi.Y, look); built += 1 end
+			end
+		else
+			filled += 1
+		end
+		rampIn(lm, x0, z0, x1, z1, kerb, look)
+	end
+	-- the corners with no crossing: filled level, if still missing
+	for i, c in SQ.CORNERS do
+		local used = false
+		for _, l in B.LANDINGS do
+			if math.abs(l[2] - c[1]) < 0.01 and math.abs(l[3] - c[3]) < 0.01 then used = true end
+		end
+		if not used and not sidewalkAt((c[1] + c[2]) / 2, (c[3] + c[4]) / 2) then
+			WB.rect(m, "Corner" .. i, c[1], c[3], c[2], c[4], 0, Y, LOOK.walk)
+			filled += 1
+		end
+	end
+	-- the zebras and the stop lines
+	local paint = WB.model(m, "Paint")
+	for _, cr in SQ.CROSSINGS do
+		local x0, x1, z0, z1 = cr[2], cr[3], cr[4], cr[5]
+		if x1 - x0 < z1 - z0 then -- crossing north-south
+			WB.crosswalk(paint, V((x0 + x1) / 2, 0, z0), V((x0 + x1) / 2, 0, z1), (x1 - x0) - 0.6, ROAD)
+		else
+			WB.crosswalk(paint, V(x0, 0, (z0 + z1) / 2), V(x1, 0, (z0 + z1) / 2), (z1 - z0) - 0.6, ROAD)
+		end
+		for _, s in cr[6] do WB.rect(paint, "StopLine", s[1], s[3], s[2], s[4], ROAD, ROAD + 0.03, LOOK.paint) end
+	end
+	return m, string.format("%d crossings; %d sidewalk pieces moved aside, %d built again; %d landings or corners filled", #SQ.CROSSINGS, moved, built, filled)
+end
+
+----------------------------------------------------------------------------------------------------
+-- Build, report, remove
+----------------------------------------------------------------------------------------------------
+local SECTIONS = {
+	{ "Paving", paving }, { "Fountain", fountain }, { "Seating", seating }, { "Planters", planters },
+	{ "Trees", trees }, { "Furniture", furniture }, { "Crossings", crossings },
+}
+
+function B.build(which)
+	assert(game.PlaceId == 120349618372230, "BridgeSquare: Grind Line Test only")
+	which = which or "All"
+	if which == "All" then root(true) end
+	local out = {}
+	for _, s in SECTIONS do
+		if which == "All" or which == s[1] then
+			local m, note = s[2]()
+			table.insert(out, string.format("%s: %s (%d parts)", s[1], note or "", WB.finish(m)))
+		end
+	end
+	local line = "[BridgeSquare] " .. table.concat(out, " | ")
+	print(line)
+	return line
+end
+
+function B.report()
+	local wb = workspace:FindFirstChild("Westbridge")
+	local r = wb and wb:FindFirstChild(B.NAME)
+	if not r then return "[BridgeSquare] not built" end
+	local parts, meshes, lights, shadows = 0, 0, 0, 0
+	for _, d in r:GetDescendants() do
+		if d:IsA("BasePart") then parts += 1 end
+		if d:IsA("MeshPart") then meshes += 1 end
+		if d:IsA("Light") then
+			lights += 1
+			if d.Shadows then shadows += 1 end
+		end
+	end
+	local names = {}
+	for _, n in { "Table1", "Table8", "Bench1", "Bench4", "Planter1", "Planter6" } do
+		if not r:FindFirstChild(n, true) then table.insert(names, n) end
+	end
+	local secs = {}
+	for _, c in r:GetChildren() do table.insert(secs, c.Name .. " " .. WB.countParts(c)) end
+	local line = string.format("[BridgeSquare] %s; %d parts (%d meshes); %d lights, %d casting shadows; the jobs' names %s", table.concat(secs, ", "), parts, meshes, lights, shadows,
+		if #names == 0 then "all found" else ("MISSING: " .. table.concat(names, ", ")))
+	print(line)
+	return line
+end
+
+function B.remove()
+	local wb = workspace:FindFirstChild("Westbridge")
+	local r = wb and wb:FindFirstChild(B.NAME)
+	if r then r:Destroy() end
+	local back, lost = restore(nil)
+	local line = string.format("[BridgeSquare] removed%s; %d pieces put back%s", r and "" or " (it wasn't built)", back, lost > 0 and string.format(", %d kept in GreyboxReplaced.%s", lost, B.KEY) or "")
+	print(line)
+	return line
+end
+
+return B
