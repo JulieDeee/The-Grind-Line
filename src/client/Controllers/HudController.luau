@@ -204,7 +204,7 @@ local function buildBar(tracker: Frame)
 		name.Text = if laid.name then laid.name.text else ""
 		name.TextSize = if laid.name then laid.name.size else JobBar.TEXT
 		place(count, laid.count, 24)
-		count.Text = words.count or ""
+		count.Text = laid.said or ""
 		place(tip, laid.tip, 24)
 		tip.Text = words.tip or ""
 		tip.TextColor3 = if words.late then C.OffWhite else C.Gold
@@ -1288,7 +1288,14 @@ function HudController.Start()
 	-- server). Jobs with several steps say which step: "Step 2 of 4 · Rake the leaves · 40%".
 	local lastStep = 0
 	local deliveryLine: string? = nil -- what to do now on a delivery; the tip's time goes under it
-	local function setProgress(step: number, cleared: number, needed: number, minimum: number?)
+	-- `count`: what the server counts in place of the percentage, windows or the last pieces (JobBar.counted).
+	local function setProgress(
+		step: number,
+		cleared: number,
+		needed: number,
+		minimum: number?,
+		count: unknown
+	)
 		local current = job
 		local def = current and Jobs[current.jobId]
 		local steps = if def then def.steps else {}
@@ -1330,6 +1337,7 @@ function HudController.Start()
 		what =
 			string.gsub(what, "{place}", if current and current.place then current.place else "the customer")
 		local hint = if stepDef and stepDef.hint then stepDef.hint else "100% earns a bigger tip"
+		local counted, brief = JobBar.counted(count)
 		sayOnBar(JobBar.work({
 			label = what,
 			kind = stepDef and stepDef.kind,
@@ -1345,6 +1353,8 @@ function HudController.Start()
 			full = if current and current.dueAt then current.dueAt - os.clock() else nil,
 			smaller = if current and current.dueAt then current.lateAt - os.clock() else nil,
 			at = if current and current.stop then PropertyPages.at(current.stop) else nil,
+			count = counted,
+			brief = brief,
 		}))
 		if stepCount > 1 then
 			what = `Step {step} of {stepCount}  ·  {what}`
@@ -1356,7 +1366,7 @@ function HudController.Start()
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			elseif stepDef and stepDef.kind == "Forklift" then `{cleared} of {needed}` -- (Level 14) pallets
-			else `{math.floor(fraction * 100)}%`
+			else counted or `{math.floor(fraction * 100)}%` -- (Julie, 2026-12-28) "3 of 10 windows"
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
 		deliveryLine = nil
 		if fraction >= 1 and step >= stepCount then
@@ -1393,20 +1403,26 @@ function HudController.Start()
 			setStatus(`{what}  ·  {done}`)
 		end
 	end
-	Net.event("JobProgress").OnClientEvent
-		:Connect(
-			function(step: unknown, cleared: unknown, needed: unknown, _refused: unknown, minimum: unknown)
-				if
-					job
-					and job.phase == "Working"
-					and type(step) == "number"
-					and type(cleared) == "number"
-					and type(needed) == "number"
-				then
-					setProgress(step, cleared, needed, tonumber(minimum))
-				end
-			end
+	Net.event("JobProgress").OnClientEvent:Connect(
+		function(
+			step: unknown,
+			cleared: unknown,
+			needed: unknown,
+			_refused: unknown,
+			minimum: unknown,
+			count: unknown
 		)
+			if
+				job
+				and job.phase == "Working"
+				and type(step) == "number"
+				and type(cleared) == "number"
+				and type(needed) == "number"
+			then
+				setProgress(step, cleared, needed, tonumber(minimum), count)
+			end
+		end
+	)
 
 	-- Next step / Finish job: the server checks the minimum again.
 	local function moveOn()
@@ -1620,7 +1636,8 @@ function HudController.Start()
 					tonumber(current.step) or 1,
 					cleared,
 					tonumber(current.needed) or 0,
-					tonumber(current.minimum)
+					tonumber(current.minimum),
+					current.count
 				)
 			else
 				lastStep = 0

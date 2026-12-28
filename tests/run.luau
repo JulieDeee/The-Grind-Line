@@ -32484,6 +32484,8 @@ require("./propertypages")({
 })
 -- and the phone's call screen and notices, with every job in the game (Department 12, 2026-12-28)
 require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
+-- and the windows and pieces counted on the job card and the slim bar (Department 12, 2026-12-28)
+require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
