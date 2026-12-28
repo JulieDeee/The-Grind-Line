@@ -148,14 +148,17 @@ two callers keep the phone varied.
   Travel Center's four spaces. **Not** at Commerce Park's west lots, where the cars' backs reach the road. Town Hall has no car park.
 - **Room:** a player needs 2 studs clear all round. Side by side in the stalls leaves only about 2 between two cars, so it's every second stall (about 10.6 between them), on one side of an aisle
   only. On a driveway the house side needs a look in Studio.
-- **Which spots, by Transportation & Logistics** (2026-12-28, from the builders' files; World's exact list is still to come). Nobody washing stands in a lane with traffic at any of these:
-  - Willow Crescent: all nine driveways, beside the house, the nose about 2.5 short of the drive's end.
-  - The residents' parking: not the two north spaces either side of the way in (x -273 to -264 and -246 to -237).
-  - The office park: the two rows on the aisle nearest the offices, one row at a time; not the first space by the Market Street drive (x 423 to 432), nor 7, 8 and 9.
-  - The Academy: the west row, z -852 to -798; not the east row. **That's six spaces, so three cars with room, not the five Employees' Cars asks for.** World's list decides it.
-  - Commerce Park's east lots: any row, never in the aisle.
-  - Sawyer's: two cars at most, in the north row (x -561 to -552 and -543 to -534); not the two spaces beside the Loop.
-  - The Travel Center: two cars at most, one each side of the accessible space.
+- **Which spots** (2026-12-28). World measured 35 in Studio with the SUV and 2 studs clear all round, no leaves over them (`car-care-parking-spots-2026-12-28.md` in the shared notes folder);
+  Transportation & Logistics checked the lanes. A spot is used only if both allow it. Nobody washing stands in a lane with traffic at any of these:
+  - Willow Crescent: all nine driveways. Number 1's only at the far end, beside the house: 2's pine reaches over the rest.
+  - The residents' parking: six, two in the north row and four in the south. Not the two north spaces either side of the way in.
+  - The office park: five in the row along the offices' back walk (stalls 2, 4, 6, 10 and 12).
+  - The Academy: three in the west row for certain. World found room for two more in the east row, which Transportation & Logistics had left out. **Asked again.**
+  - Star Laundry's east lot: **four with room for an SUV** (stalls 2, 4, 6 and 8). The last stall is under a maple; World is looking whether a sedan clears its leaves.
+  - Sawyer's: two in the north row (x -556.5 and -538.5); not the two spaces beside the Loop.
+  - The Travel Center: two, one each side of the accessible space.
+- **So Employees' Cars has its five at the office park now, and at the other two only if those answers are yes.** If one is no, the choices go to Executive Development: that business leaves the job, or
+  its cars are fewer with a time and pay of their own.
 - **Two players at once:** each place is held for one player, so the second gets other places.
 - **The cars' rules** (Transportation & Logistics):
   - Placed by the model's pivot, never by its bounding box, or it floats by 0.5. Everything anchored; no seats, prompts or scripts; the Default collision group; `Operational` false on the model.
@@ -179,7 +182,7 @@ two callers keep the phone varied.
 **What car care needs from others**
 - **Transportation & Logistics:** done (2026-12-28): yes to the cars coming and going, and the lanes checked; both above. In Studio they'd like one car on each driveway walked all round, and the
   draw calls before and after five cars stand in one lot.
-- **World:** the exact stalls and driveways (asked 2026-12-28).
+- **World:** the exact stalls and driveways: done (2026-12-28), but for one stall at Star Laundry's.
 - **Gameplay:** cars that come with a job, and washing a 73-stud rig from the ground. Today's limit is 24 long and 9.5 tall, the Fleet Wash Route aside. Which of Mr. Turner's trucks have room
   all round has to be checked in Studio.
 
