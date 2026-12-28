@@ -407,16 +407,18 @@ end
 ok(math.abs(worktopArea - (3.2 * 10 - bowl.size[1] * bowl.size[3])) < 0.001, "the stone covers the run, less the bowl")
 ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by plain steel")
 eq(byName["Living.Kitchen.Tap"].plain.material, KITCHEN.BUILT.steel.material, "the tap the same steel as the rest")
--- (Executive Development, 2026-12-27) steel that reads stainless, not the sky's blue: Roblox's Metal in a
--- warm tint (a cool grey read slate blue), the same on fridge, hood, controls, sink and handles;
--- the oven's glass and the hob a neutral black with no shine
+-- (Executive Development, 2026-12-27) steel that reads stainless on a desktop and a phone alike: not Roblox's
+-- Metal (phones draw it with weak reflections: slate blue or charcoal, or brass when tinted warm), a smooth
+-- grey, the same on fridge, hood, controls, sink, handles and tap; the oven's glass and the hob a neutral
+-- black with no shine
 local steel = KITCHEN.BUILT.steel
-ok(steel.color[1] > steel.color[3], "the steel's tint warm, to cancel the sky's blue")
+ok(steel.material ~= "Metal" and (steel.reflectance or 0) <= 0.1, "the steel a smooth grey with a little shine, not Metal")
+ok(math.abs(steel.color[1] - steel.color[3]) <= 6, "the steel's grey close to neutral")
 for _, n in { "Fridge1.Door", "Hob4Above.Canopy", "Hob4.Controls", "Sink.Bowl1.Bottom", "Fridge1.Door.Handle" } do
 	local s = handle(n)
 	ok(s ~= nil and s.material == steel.material and s.color[3] == steel.color[3], "one stainless: " .. n)
 end
-eq(byName["Living.Kitchen.Tap"].plain.color[3], steel.color[3], "the tap's steel the same tint")
+eq(byName["Living.Kitchen.Tap"].plain.color[3], steel.color[3], "the tap's steel the same grey")
 ok(byName["Living.Kitchen.Fridge1.Door.Handle.Post1"] ~= nil, "the handles on posts")
 for _, n in { "Hob4.Door", "HobTop" } do
 	local s = byName["Living.Kitchen." .. n]
