@@ -80,7 +80,10 @@ Interiors.FLOORS = {
 -- What the standard package keeps everywhere, in every look (not sold).
 Interiors.FIXED = {
 	Ceiling = { material = "Plaster", color = { 246, 244, 238 } },
-	Tiles = { material = "CeramicTiles", color = { 230, 228, 222 } }, -- a bathroom's wall tiles
+	-- a bathroom's wall tiles and the bath's ledge: a shade warmer and darker than the white they were (230, 228,
+	-- 222), so the pale silver on them shows (Julie's yes, 2026-12-28, from version 156's picture 16). The
+	-- kitchen's splashback stays the white.
+	Tiles = { material = "CeramicTiles", color = { 214, 210, 202 } },
 	Splashback = { material = "CeramicTiles", color = { 230, 228, 222 } },
 }
 
@@ -288,7 +291,9 @@ Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed n
 -- hood, the oven's panel and knobs, and the sink (Julie, 2026-12-27, on the steel's pictures: "i like the gold
 -- and chrome kitchen look", then "and silver"; gold is all gold, "no i likethe gold fridge"). A bathroom's: the
 -- bath's mixer, the shower's riser and its head (Julie, 2026-12-28: "yes they should be able to add it to the
--- bathroom for an upgrade"). The kitchen's and the bathroom's are chosen apart; both come with silver. What
+-- bathroom for an upgrade"), and since her yes that evening the towel rail and the mirror's edge (BATH_EXTRAS).
+-- The home's door handles follow one or the other (DOORS). The kitchen's and the bathroom's are chosen apart;
+-- both come with silver. What
 -- they cost is METAL_PRICES; which one a room shows is its record's (InteriorRecord.metalFor).
 -- (Julie, 2026-12-28, on the three finishes' pictures: "the silver kitchen looks chrome and the chrome
 -- kitchen looks silver can you swap the colors so they are correct": silver and chrome swapped values.)
@@ -305,12 +310,27 @@ Interiors.METAL_FINISHES = {
 	Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },
 }
 Interiors.METAL_INCLUDED = "Silver" -- what every kitchen and bathroom comes with
--- Two proposals for the bathroom's metal finish (Executive Development, 2026-12-28), NOT approved: off for
--- players until Julie approves them from version 156's pictures. Each can go on alone, and both are in the
--- room's finish.
+-- The home's own door handles take the drawing's metal while it's up (Julie's yes, 2026-12-28; Executive
+-- Development's ruling on which follows which). A door whose doorway touches a bathroom's floor (within
+-- `touch`) follows that bathroom's finish; every other door inside the home follows the kitchen's
+-- (InteriorLayout.doorMetal). They're the building's parts (Residential's), painted on the screen that draws
+-- the inside and put back as they were when the drawing goes (InteriorDraw):
+--   * a room door's handle (RoomDoor's `Handle`; a sliding door's `Pull`) is one bar through the leaf, so both
+--     its sides show the one finish;
+--   * the front door (tagged HomeDoor) has a knob, a rose and a deadbolt on each side: only the inside's
+--     change (of each pair, the one nearer the home's middle). Its outside, seen from the landing, stays as
+--     the building has it, and if a pair isn't two, the whole door stays;
+--   * the balcony door's handles are on its balcony side and stay, as do every threshold and outside door.
+Interiors.DOORS = {
+	touch = 0.5,
+	room = { "Handle", "Pull" },
+	front = { "Knob", "Rose", "Deadbolt" },
+}
+-- Two more pieces in the bathroom's metal finish (Executive Development's proposal, 2026-12-28), on since
+-- Julie's yes to version 156's pictures (2026-12-28). Each can be switched off alone.
 Interiors.BATH_EXTRAS = {
-	rail = false, -- a towel rail on the wall over the bath's ledge: out of every walk
-	mirrorEdge = false, -- a thin edge round the basin's mirror
+	rail = true, -- a towel rail on the wall over the bath's ledge: out of every walk
+	mirrorEdge = true, -- a thin edge round the basin's mirror
 	-- the rail: its bar `length` along the wall, `up` over the bath's top, on two posts `out` from the wall
 	RAIL = { length = 2.2, up = 1.6, out = 0.3, across = 0.08 },
 	EDGE = 0.1, -- how far the edge shows round the glass, a plate behind it

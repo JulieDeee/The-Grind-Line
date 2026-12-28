@@ -21,7 +21,8 @@
 --     hood, tap), the laundry, the bath, the basin and mirror, the toilet;
 --   * a light fitting at every light point, with the shell's own light values;
 --   * a raised roller blind at every window, and a lining on both sides and the top of its opening.
--- The shell's blinds and lights are hidden while this is drawn (InteriorController).
+-- The shell's blinds and lights are hidden while this is drawn (InteriorController), and its door
+-- handles take the rooms' metal (doorMetal, painted by InteriorDraw).
 --
 -- Mirrored homes: the layout is made on the plan as drawn and turned left to right at the end, so a
 -- mirrored flat is the drawn one's mirror image (the fridge stays by the front wall).
@@ -682,7 +683,7 @@ local function bath(room: any, p: any, choice: string, set: any, out: { Spec }, 
 	part(out, room, room.id .. ".Bath.Mixer", "InteriorSet", attrs, f.at(wallA + inward * 0.125, dMid, set.h + 1.2), endBox(0.8, 0.22, 0.25), metal)
 	part(out, room, room.id .. ".Bath.Riser", "InteriorSet", attrs, f.at(wallA + inward * 0.1, dMid, set.h + 3.0), endBox(0.08, 3.0, 0.08), metal)
 	part(out, room, room.id .. ".Bath.ShowerHead", "InteriorSet", attrs, f.at(wallA + inward * 0.3, dMid, set.h + 4.55), endBox(0.5, 0.1, 0.5), metal)
-	-- (not approved: Interiors.BATH_EXTRAS.rail) a towel rail on the wall at the ledge's end, over the ledge,
+	-- (Julie's yes, 2026-12-28: Interiors.BATH_EXTRAS.rail) a towel rail on the wall at the ledge's end, over the ledge,
 	-- so it's out of every walk: a bar along the wall on two posts
 	local X = Interiors.BATH_EXTRAS
 	if X.rail and set.ledge and ledge >= 1 then
@@ -708,7 +709,7 @@ local function basin(room: any, p: any, choice: string, set: any, out: { Spec },
 		local m = set.mirror
 		part(out, room, room.id .. ".Basin.Mirror", "InteriorSet", { Room = room.id, Kind = "Mirror", Choice = choice, Place = p.id },
 			f.at(0, -f.D / 2 + TILE_OFF + 0.03, m.bottom + m.h / 2), f.box(m.w, m.h, 0.06), Interiors.MIRROR)
-		-- (not approved: Interiors.BATH_EXTRAS.mirrorEdge) a plate in the room's finish behind the glass, showing
+		-- (Julie's yes, 2026-12-28: Interiors.BATH_EXTRAS.mirrorEdge) a plate in the room's finish behind the glass, showing
 		-- round it: 0.01 proud of the tiles under it and 0.01 behind the glass's face
 		local e = Interiors.BATH_EXTRAS.EDGE
 		if Interiors.BATH_EXTRAS.mirrorEdge then
@@ -904,6 +905,36 @@ function InteriorLayout.furnish(plan: any, pieces: { [string]: string }, mirrore
 	end
 	if mirrored then mirror(out) end
 	return out, missing
+end
+
+-- The home's door handles (Interiors.DOORS; Julie's yes, 2026-12-28): the metal finish a door's handles show
+-- under this record, and the room it follows. `x, z` is the doorway's middle in the plan as drawn (before any
+-- mirroring); nil for the front door. A doorway within DOORS.touch of a bathroom's floor follows that
+-- bathroom's metal; every other door, and the front door's inside, the kitchen's. A plan with no kitchen
+-- shows silver (the room nil).
+InteriorLayout.DOORS = Interiors.DOORS
+
+local function near(rects: { any }, x: number, z: number, by: number): boolean
+	for _, r in rects do
+		local x0, x1 = math.min(r.x0, r.x1), math.max(r.x0, r.x1)
+		local z0, z1 = math.min(r.z0, r.z1), math.max(r.z0, r.z1)
+		if x >= x0 - by and x <= x1 + by and z >= z0 - by and z <= z1 + by then return true end
+	end
+	return false
+end
+
+function InteriorLayout.doorMetal(plan: any, record: any?, x: number?, z: number?): (any, string?)
+	local kitchenRoom: any = nil
+	for _, room in plan.rooms do
+		local row = Interiors.metalRow(room.uses)
+		if row == "Kitchen" and not kitchenRoom then
+			kitchenRoom = room
+		elseif row == "Bathroom" and x and z and near(room.rects, x, z, Interiors.DOORS.touch) then
+			return Interiors.METAL_FINISHES[InteriorRecord.metalFor(room, record) or Interiors.METAL_INCLUDED], room.id
+		end
+	end
+	local id = kitchenRoom and InteriorRecord.metalFor(kitchenRoom, record)
+	return Interiors.METAL_FINISHES[id or Interiors.METAL_INCLUDED], kitchenRoom and kitchenRoom.id
 end
 
 -- What a home costs a screen: parts (every Part and Disc, and one each for a prop's own parts, counted

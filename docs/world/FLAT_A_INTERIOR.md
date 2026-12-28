@@ -764,8 +764,8 @@ included in both rooms. This is part of home buying: switched off, and nobody ca
 
 | Room | In the room's finish | Stays as it is |
 |---|---|---|
-| **Kitchen** | The handles (bars and posts), the tap, the fridge and freezer, the hood, the oven's panel and knobs, and the sink's bowl and rim | The hob's black glass and the oven's door |
-| **Bathroom** | The bath's mixer, the shower's riser and the shower head | The basin's tap and the bath's plug, which are part of their models (below). The mirror and the bath screen are glass |
+| **Kitchen** | The handles (bars and posts), the tap, the fridge and freezer, the hood, the oven's panel and knobs, and the sink's bowl and rim. Since Julie's yes (below), also every door handle inside the flat but the bathroom's, and the front door's inside knob | The hob's black glass and the oven's door |
+| **Bathroom** | The bath's mixer, the shower's riser and the shower head. Since Julie's yes (below), also the towel rail, the mirror's edge and the bathroom door's handle | The basin's tap and the bath's plug, which are part of their models (below). The mirror and the bath screen are glass |
 | **Every room** | Nothing | The ceiling lights' rims and the pendants' canopies stay brushed nickel. They're checked on the phone in version 156's turn and left alone if they read fine |
 
 - **There's no towel rail and no mirror frame in the flat today.**
@@ -924,3 +924,32 @@ unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to
   - E, a deeper neutral grey, is almost as far from silver as D, with half the blue. It reads as grey steel.
 - **For Julie:** E for a grey steel chrome, or D for a cooler, bluer one. Silver, gold and the prices stay as approved.
   Chrome changes only on her yes.
+
+**Julie's yes to three more (through Executive Development, 2026-12-28, evening; on the branch
+`interior/bath-handles-tiles`, for the save after the one QA is checking; chrome stays as it is):**
+- **The towel rail and the mirror's edge are on,** in the bathroom's metal (`Interiors.BATH_EXTRAS`). The flat
+  is at 318 of its 320 parts. Each can still be switched off alone.
+- **The bathroom's tiles are a shade warmer and darker:** 214, 210, 202, was 230, 228, 222 (picture 16). That's
+  the wall tiles and the bath's ledge. The kitchen's splashback stays white.
+- **The door handles follow the metal** (Executive Development's ruling on which follows which):
+  - the bathroom's door follows the bathroom's metal;
+  - every other door inside the flat (Bedroom 1's) follows the kitchen's;
+  - the front door's inside knob, rose and deadbolt follow the kitchen's;
+  - the front door's outside, seen from the landing, stays as the building has it.
+- **How the doors are built, and what that means** (Residential's build, `tools/westbridge-build/Residential.luau`):
+  - **A room door's handle is one bar through the door.** Both its sides show the one finish, so the
+    bathroom door's handle shows the bathroom's metal on its hall side too.
+  - **The front door has its own knob, rose and deadbolt on each side.** So the inside's can change alone.
+    Of each pair, the one nearer the flat's middle is the inside one. If a pair isn't two, the whole door
+    stays as it is.
+  - **The balcony door's handles are on its balcony side.** Residential's opening door draws its own copies of
+    them, so the balcony door stays as it is. So do the thresholds.
+- **How it's drawn** (`InteriorLayout.doorMetal`, `InteriorDraw`):
+  - The handles are the building's own parts, painted only on the screens that draw the inside.
+  - They're put back as they were when the drawing goes.
+  - Which metal a room door takes comes from where its doorway is in the plan. A doorway within 0.5 of a
+    bathroom's floor is that bathroom's door. In AP1 that's the doorway at 21, 21.6. Bedroom 1's is at 14.2,
+    and the closet's opening has no door.
+  - A home with two bathrooms gets each bathroom's own door right too.
+- **Not checked yet:** the map in Studio. QA had Studio, so the doors' parts were read from the build script,
+  not from the place. The next turn reads them first, with `_G.ID9.doors()`.
