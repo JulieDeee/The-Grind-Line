@@ -112,7 +112,7 @@ Julie, verbatim: "i have so many future customer portraits already made in custo
 named `pc_exp_054_holloway.png`). All are the approved soft-3D look on plain grey, and tall (2:3; number 4 is 832 × 1248, the rest 1344 × 2016). **Look here
 first before asking Julie for a new portrait.** This is not the retired photorealistic library in Part 2.
 
-- **Only Costa (17) is cast and uploaded;** none is in the game. Each one used needs Julie's yes for the role and for the upload, then a square cut from the top of
+- **Only Costa (17) and Pham (55) are cast, and Sterling (33) is kept for a café;** none is in the game. Each one used needs Julie's yes for the role and for the upload, then a square cut from the top of
   the picture, saved in `customers/New Customers/`, and a line in Part 1.
 - **Surnames a customer has already,** so these need another name: Bennett (4), Brooks (15), Foster (18), Ellis (19), Chen (38), Dawson (39), Delgado (52).
   Holloway is on two pictures (7 and 54).
@@ -121,6 +121,16 @@ first before asking Julie for a new portrait.** This is not the retired photorea
 (2026-12-27). Number 17, `npc_exp_017_costa.png`. Told that a square cut from the top shows only the blazer and collarbone, Julie chose it: "use the one
 with no top showing". The file is `customer_costa.png` in `customers/New Customers/` (1344 × 1344, the top of the picture), uploaded the same day.
 Asset 97240490811114, reviewed and shown by Roblox.
+
+**Maple Market Westbridge's store manager: Ms. Pham (approved).** Mr. Russo's second store, the corner shop at Willow Crescent; Mr. Russo owns
+both. Offered Pham (55), Nakamura (45) and Sterling (33), Julie first said "sterling", then, minutes later, verbatim: "no lets go with pham
+becasue sterling could be a cafe if were going to have one in downtown'" (2026-12-27, evening). Number 55, `npc_exp_055_pham.png`. The file is
+`customer_pham.png` in `customers/New Customers/`, the square top of the picture. Uploaded the same evening: asset 77925002934929.
+
+**Kept for a downtown café: Ms. Sterling (Julie's idea, same message).** Number 33, `npc_exp_033_sterling.png`; the file is `customer_sterling.png` in
+`customers/New Customers/` (1344 × 1344, the top of the picture). Uploaded in the minutes before Julie changed the store to Ms. Pham: asset
+130487845825718. Not used in the game until the café is planned and Julie approves the role. The retired "Victoria Sterling" in Part 2 is another
+picture and stays retired.
 
 # Part 2: RETIRED, the photorealistic library (history only)
 
