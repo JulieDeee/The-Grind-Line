@@ -19,6 +19,8 @@ local REST = { x0 = 40, x1 = 190, z0 = -905, z1 = -862 } -- Restaurant row (site
 -- The fountain in the middle: a round sandstone basin, Maplewood Park's generated two-tier fountain at
 -- its centre (1.6 times), water; a clear ring of 6 round it (Gameplay), its outer edge a darker band
 SQ.FOUNTAIN = { x = 111, z = -966, r = 11, ring = 6 }
+-- An invisible wall over the basin so nobody climbs the fountain (QA, 2026-12-28): off until Executive Development's yes
+SQ.FOUNTAIN_GUARD = false
 -- The open piece for markets and events, washed in parts (Gameplay: about 60 x 40, level, free of tables,
 -- planters and the townspeople's paths)
 SQ.EVENT = { x0 = 138, x1 = 178, z0 = -998, z1 = -938 }

@@ -281,6 +281,15 @@ local function fountain()
 		spray.Shape = Enum.ParticleEmitterShape.Cylinder
 		spray.Parent = mist
 	end
+	-- (QA, 2026-12-28: a phone's auto-jump climbed the coping and the tiers to the sculpture's top.) If
+	-- SQ.FOUNTAIN_GUARD is on, an invisible round wall over the basin, as wide as the coping and higher than the
+	-- sculpture, so nobody climbs it; the camera and clicks go through it (CanQuery off).
+	if SQ.FOUNTAIN_GUARD then
+		local top = Y + 0.4 + (if piece then select(2, piece:GetBoundingBox()).Y else 17) + 3
+		local guard = Build.part(m, "ClimbGuard", V(top - (Y + 1.9), 2 * F.r, 2 * F.r), CFrame.new(cx, (Y + 1.9 + top) / 2, cz) * CFrame.Angles(0, 0, math.rad(90)), { shape = Enum.PartType.Cylinder, transparency = 1, shadow = false })
+		guard.CanQuery = false
+		guard.CanTouch = false
+	end
 	-- the clear ring's outer edge: a darker band of pavers, flush
 	local R = F.r + F.ring
 	local n = 48
@@ -446,6 +455,13 @@ local function raiseCrown(m, share, floorY, clear)
 	local lift = V(0, floorY + clear - (crown()), 0)
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") and p ~= trunk and p ~= collider then p.CFrame += lift end
+	end
+	-- the collider upright round the trunk, from the paving to the lowest leaf, if it isn't already (QA, 2026-12-28:
+	-- in the square it read as lying across at head height, 8 wide at 3.7 to 5.9, so players met it or jumped onto it)
+	if collider and collider:IsA("Part") and collider.Shape == Enum.PartType.Cylinder and math.abs(collider.CFrame.RightVector.Y) < 0.9 then
+		local d = math.min(collider.Size.Y, collider.Size.Z)
+		collider.Size = V(clear, d, d)
+		collider.CFrame = CFrame.new(trunk.Position.X, floorY + clear / 2, trunk.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
 	end
 	-- the trunk's most upright axis takes the stretch (Scene.place only turns a tree about its upright)
 	local top = floorY + clear + reach * share
