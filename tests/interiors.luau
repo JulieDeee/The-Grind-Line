@@ -868,7 +868,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- The screen: InteriorController's bought homes and tryInterior
 ----------------------------------------------------------------------------------------------------
-local function newScreen(opts: { oldHomeController: boolean? }?)
+local function newScreen(opts: { oldHomeController: boolean?, closed: boolean?, noHomes: boolean? }?)
 	local game, ws, floors, tags = newWorld()
 	local clock = newClock()
 	local gui = Instance.new("PlayerGui")
@@ -933,7 +933,12 @@ local function newScreen(opts: { oldHomeController: boolean? }?)
 				if name == "ReplicatedStorage" then
 					return {
 						Shared = {
-							Config = { HomePlans = "HomePlans" },
+							Config = {
+								HomePlans = "HomePlans",
+								FindFirstChild = function(_, name)
+									return if name == "Homes" and not (opts and opts.noHomes) then "Homes" else nil
+								end,
+							},
 							Util = { InteriorLayout = "InteriorLayout", InteriorRecord = "InteriorRecord" },
 						},
 					}
@@ -958,6 +963,7 @@ local function newScreen(opts: { oldHomeController: boolean? }?)
 				InteriorRecord = InteriorRecord,
 				InteriorDraw = Draw,
 				HomeController = HomeController,
+				Homes = { open = function() return not (opts and opts.closed) end },
 				HomesApp = {
 					setWorld = function(parts)
 						for k, v in parts do setWorld[k] = v end
@@ -1135,6 +1141,21 @@ do
 	eq(light2.Material, Enum.Material.SmoothPlastic, "and the diffuser as it was drawn")
 	IC.tryInterior(A2, nil)
 	sc.clock.advance(0.5)
+	local glowsRight = true
+	for round = 1, 3 do -- in and out, with a look drawn again each time while inside
+		sc.root.Position = sc.floors[A2].Position + Vector3.new(0, 3, 0)
+		sc.clock.advance(0.5)
+		IC.tryInterior(A2, if round % 2 == 1 then URBAN else nil)
+		sc.clock.advance(0.5)
+		sc.root.Position = Vector3.new(0, 500, 0)
+		sc.clock.advance(0.5)
+		local part = sc.ws.Interiors:FindFirstChild(A2):FindFirstChildWhichIsA("Part")
+		glowsRight = glowsRight and part.Material == Enum.Material.SmoothPlastic
+			and part:FindFirstChildWhichIsA("PointLight").Enabled == false
+	end
+	ok(glowsRight, "in and out three times, redrawn inside: off and as drawn each time they step out")
+	IC.tryInterior(A2, nil)
+	sc.clock.advance(0.5)
 
 	-- Julie's test look takes a home over, and gives it back
 	IC.showTest(A2, nil, {}, function() return nil end)
@@ -1183,6 +1204,23 @@ do
 	old.clock.advance(3)
 	eq(#old.draws, 0, "and nothing is drawn")
 	eq(#old.warnings, 0, "or warned")
+	-- homes not for sale (today), or a Studio without Config/Homes: nothing of the owners' part runs
+	for _, case in { { closed = true }, { noHomes = true } } do
+		local what = if case.closed then "homes not for sale" else "no Config/Homes"
+		local sc3 = newScreen(case)
+		eq(sc3.setWorld.paint, nil, what .. ": the phone's paint isn't given")
+		eq(#sc3.hc.onNear + #sc3.hc.onChanged, 0, what .. ": no listeners")
+		sc3.store()
+		sc3.saved(A2, { Look = "UrbanLiving", Changes = {} })
+		sc3.near({ A2 })
+		sc3.controller.tryInterior(A2, { Look = "UrbanLiving" })
+		sc3.clock.advance(3)
+		eq(#sc3.draws, 0, what .. ": nothing drawn")
+		eq(#sc3.warnings, 0, what .. ": nothing warned")
+		sc3.root.Position = sc3.floors[A2].Position + Vector3.new(0, 3, 0)
+		sc3.clock.advance(0.5)
+		eq(sc3.blind(A2), 1, what .. ": the shell's own blinds still go up inside")
+	end
 end
 
 print(string.format("interiors: %d passed, %d failed", passed, failed))

@@ -555,7 +555,11 @@ or after it, because it needs those modules there first.
   - Each home has its own try.
   - Nothing is saved: once a look is kept, the saved one is drawn, and it's the same.
 - **Julie's test look** takes a home over while it's up, and gives it back after `endTest`.
-- **Not yet:** guests don't see an owner's inside (Julie's rule: private to the owner and their guests).
+- **Not yet:**
+  - guests don't see an owner's inside (Julie's rule: private to the owner and their guests);
+  - a second plan (Gameplay): when one is drawn, the store's new `Count` should be set before its new models
+    arrive, or the screen may draw once without some of them and again a second later. With one plan (AP1) it
+    can't happen.
 
 | Who | File | What |
 |---|---|---|
@@ -566,6 +570,11 @@ or after it, because it needs those modules there first.
 | Gameplay | `HomeController.near()`, `onNear`, `interiorOf`; `HomeService.homesOf(player)` | On main, 9cb33ee |
 
 **Checked on disk:** `tests/interiors.luau` runs InteriorService and InteriorController from their own source on
-stand-ins (10,311 checks). Breaking a rule on purpose is caught: nil ignored after walking away, one try shared by
-two homes, or the store kept only to 200. **Still to check in Studio:** an owner walking up to their condo, a look
-tried and kept on the phone, and the store arriving on a phone.
+stand-ins (10,322 checks), including homes closed and a game without `Config/Homes`: then nothing of it runs.
+Breaking a rule on purpose is caught: nil ignored after walking away, one try shared by two homes, or the store kept
+only to 200. Gameplay read it and Department 12 ran their real pages against it, both with their yes.
+**Still to check in Studio:**
+- an owner walking up to their condo;
+- a look tried and kept on the phone;
+- the store arriving on a phone with all 7 models, each the whole piece (the library is searched by name);
+- walking in and out over a few minutes: the lights and the glow go off each time.

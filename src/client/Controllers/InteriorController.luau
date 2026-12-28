@@ -272,10 +272,14 @@ type Owned = {
 	token: {}, -- the latest draw's; an older one still loading draws nothing
 	cover: Test?,
 	lacking: { string }, -- models it was drawn without: drawn again once one of them is here
+	-- each glowing diffuser's material as it was drawn, to go back to when the lights go off. An ordinary
+	-- table: a weak one can lose an entry while the part is still there (Gameplay, 2026-12-27)
+	unlit: { [BasePart]: Enum.Material },
 }
 local owned: { [string]: Owned } = {}
 local tried: { [string]: InteriorRecord.Record } = {} -- the look being tried on the phone, by home
 local litHome: string? = nil -- the bought home drawn here that the player is inside: its lights on
+local ownersOn = false -- homes are for sale and home buying is on this copy (startOwned)
 
 local dropOwned: (homeId: string) -> ()
 
@@ -458,8 +462,12 @@ local function fromStore(name: string): Model?
 end
 
 -- Switches a drawing's lights on (the player is inside) or off, and its diffusers' glow with them.
-local unlit: { [BasePart]: Enum.Material } = setmetatable({}, { __mode = "k" }) :: any
 local function setLit(homeId: string, on: boolean)
+	local o = owned[homeId]
+	if not o then
+		return
+	end
+	local unlit = o.unlit
 	local f = workspace:FindFirstChild("Interiors")
 	local folder = f and f:FindFirstChild(homeId)
 	for _, d in if folder then folder:GetDescendants() else {} do
@@ -504,7 +512,7 @@ local function drawOwned(homeId: string)
 		end
 	end
 	if not o then
-		o = { token = {}, lacking = {} }
+		o = { token = {}, lacking = {}, unlit = {} }
 		owned[homeId] = o
 	end
 	local me = o :: Owned
@@ -533,12 +541,13 @@ local function drawOwned(homeId: string)
 			task.wait(0.2)
 		end
 		local models: { Instance } = {}
+		local lacking: { string } = {}
 		for _, name in names do
 			local m = fromStore(name)
 			if m then
 				table.insert(models, m)
 			else
-				table.insert(me.lacking, name)
+				table.insert(lacking, name)
 			end
 		end
 		preload(models)
@@ -556,6 +565,8 @@ local function drawOwned(homeId: string)
 			c = nil
 		end
 		me.cover = c or cover(home)
+		me.unlit = {} -- (the old drawing's parts go with it)
+		me.lacking = lacking -- (only the draw that's shown says what it's without: Department 12)
 		local ok, why = pcall(InteriorDraw.draw, homeId, player.UserId, floor, plan, record, entry.mirrored, fromStore)
 		if not ok then
 			warn(`[InteriorController] {homeId}: {why}`)
@@ -568,7 +579,10 @@ end
 -- other. Called when those homes change, when a home's look or paint is saved, when a look is tried, and
 -- once a second (a model that arrived late, a home streamed back in).
 local function refreshOwned()
-	local near: { string } = if type((HomeController :: any).near) == "function" then HomeController.near() else {}
+	if not ownersOn then
+		return
+	end
+	local near: { string } = HomeController.near()
 	local keep: { [string]: boolean } = {}
 	for _, id in near do
 		if HomePlans.HOMES[id] then
@@ -628,6 +642,12 @@ local function startOwned()
 	if type((HomeController :: any).near) ~= "function" or type((HomeController :: any).interiorOf) ~= "function" then
 		return -- (home buying isn't on this server's copy yet)
 	end
+	local config = ReplicatedStorage.Shared.Config:FindFirstChild("Homes")
+	local loaded, Homes = pcall(require, config)
+	if not (config and loaded and type(Homes) == "table" and type(Homes.open) == "function" and Homes.open()) then
+		return -- homes aren't for sale: nothing of this runs
+	end
+	ownersOn = true
 	HomeController.onNear(soon)
 	HomeController.onChanged(soon)
 	local found = script.Parent:FindFirstChild("HomesApp")
@@ -646,7 +666,10 @@ local function startOwned()
 end
 
 function InteriorController.Start()
-	startOwned()
+	local started, why = pcall(startOwned) -- (whatever happens there, the blinds and lights below still work)
+	if not started then
+		warn(`[InteriorController] bought homes: {why}`)
+	end
 	while true do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
