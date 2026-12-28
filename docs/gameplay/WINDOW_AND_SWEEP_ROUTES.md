@@ -2,7 +2,8 @@
 
 **Approved by Julie on 2026-12-28** (docs/world/APPROVALS_2026-12-28.md, number 2: all of it, with all six
 kitchen windows at The Copper Spoon, and the fronts of the Community Center and Maple Market done whole).
-**Built on disk on 2026-12-28 for version 156. Not in Studio yet, and not timed.**
+**Built on disk on 2026-12-28, for the save after version 156 (written before as "version 156"). Not in Studio yet,
+and not timed.**
 
 ## What's built, and what Studio has to show (2026-12-28)
 
@@ -22,7 +23,7 @@ kitchen windows at The Copper Spoon, and the fronts of the Community Center and 
 - **The four step swaps.**
 - **The approved pay** at Lakeside and The Copper Spoon.
 
-**To check in Studio, in version 156's turn:**
+**To check in Studio, in that save's turn:**
 1. Walk Lakeside, the Travel Center, The Copper Spoon and Junction on the simulated phone: the first pin comes
    within two seconds of the step's start, and every window gets one.
 2. Time the four jobs with windows added, and the four with steps swapped. The pay is set for 90, 105, 150 and
