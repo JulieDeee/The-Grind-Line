@@ -954,5 +954,12 @@ unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to
     bathroom's floor is that bathroom's door. In AP1 that's the doorway at 21, 21.6. Bedroom 1's is at 14.2,
     and the closet's opening has no door.
   - A home with two bathrooms gets each bathroom's own door right too.
+- **The metal page's words** (Department 12's, approved by Executive Development, 2026-12-28; `Util/HomeBuying`'s
+  METAL_ABOUT, on Department 12's branch `phone/bath-page`, which merges after this one):
+  - Bathroom: "The bath tap, shower, towel rail, mirror edge and door handle."
+  - Kitchen: "The handles, tap, sink, fridge, hood and oven panel, and most door handles." "Most" because the
+    bathroom's door follows the bathroom, and the front door's outside stays as it is.
+  - The page's bathroom picture takes its tiles from `Interiors.FIXED.Tiles`, and shows the rail and the edge
+    only while `BATH_EXTRAS` has them on.
 - **Not checked yet:** the map in Studio. QA had Studio, so the doors' parts were read from the build script,
   not from the place. The next turn reads them first, with `_G.ID9.doors()`.
