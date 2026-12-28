@@ -179,6 +179,28 @@ two callers keep the phone varied.
 - **The business changes each time.** The hotel, the corporate campus and the small business premises can join when they're built, since their car parks are outside.
 - **No business has employees' cars standing in its lot today,** so these come with the job too.
 
+### What's built (2026-12-28, on disk, branch `gameplay/car-care`)
+
+All eight jobs, `pending`: no call offers one, and Shopping doesn't name them. **Nothing has been in Studio or timed yet, and Julie hasn't seen the callers' new lines** (Mr. Delgado, Mr. Langford,
+Mrs. Ingram, Mrs. Chen, Mr. Turner, Ms. Jensen and Mr. Dawson, in `NPCs.luau`).
+
+- **The spots** are World's, in `Config/CarSpots.luau`. Three wait for an answer (the Academy's two in the east row, Star Laundry's stall 10), and a round with one of those is never offered. So
+  **Employees' Cars rings at the office park only, until both answers are in.** Each answer is one word taken out of that file.
+- **The contracts' rounds:** four for each contract, taken in turn, at no more than four places each. Neighboring rounds are at opposite ends of the city, and beside any contract that's on there's
+  room for a second player's. Reckoned by bicycle, each comes within 5 s of its approved time (190 to 197 s, 221 to 229 s, 266 to 273 s). On foot the seven cars run past five minutes, as said above.
+- **The cars** (`Services/VisitingCars.luau`) come when the call is accepted, each a color of its own, and stand there until 20 s after the job is done. They go at once if it's given up or the
+  player leaves. If every round has something in its way, the job doesn't ring. If the spaces fill up between the ring and the yes, the player hears "The parking spaces just filled up", and no star
+  is lost.
+- **Nobody works round a parked car:** a home's yard jobs wait while its driveway has one. So do the litter jobs and washes at the Academy, Sawyer's and Star Laundry's, and the truck parking's
+  litter while the rigs are washed.
+- **One vehicle after another,** soap to polish, on the contracts and the trucks. Employees' Cars goes over all five with each tool, since they stand side by side.
+- **The trucks' work,** to reach the approved times on paper: 140 places on a box truck, 100 on the day cab, 110 on the utility truck, a tow truck and a rig's cab, 150 on a trailer. Washing
+  goes up to 6.5 above the ground, the Fleet Wash Route's own limit, so a trailer's upper half isn't washed.
+- **The rigs are rinsed with the pressure washer.** So the Pro and the Commercial one make that rinse faster, by as much as the car wash kits do on a car. The kits still help with the soap and polish there.
+
+**To look at in Studio:** every job's time; one car on each driveway walked all round; Mr. Turner's trucks and the three rigs walked all round; the pressure washer's jet at a truck's side; the draw
+calls before and after five cars stand in one lot; and a player walking into a parked car.
+
 **What car care needs from others**
 - **Transportation & Logistics:** done (2026-12-28): yes to the cars coming and going, and the lanes checked; both above. In Studio they'd like one car on each driveway walked all round, and the
   draw calls before and after five cars stand in one lot.

@@ -226,6 +226,15 @@ local CAR_JOBS = {
 	"ContractDetail",
 	"FleetWashRoute", -- (Level 14)
 	"FleetWashRouteSix", -- (Level 15)
+	-- (Levels 17 to 19)
+	"AutoSpaContractFive",
+	"AutoSpaContractSix",
+	"AutoSpaContractSeven",
+	"EmployeesCars",
+	"WorkTruckDetail",
+	"TowTruckWash",
+	"TruckStopWash",
+	"TruckStopWashWhole",
 }
 local WINDOW_JOBS = {
 	"WindowCleaning",
@@ -313,6 +322,8 @@ local BLOWER_JOBS = {
 	"CreekTrailLeaves",
 }
 local WASHER_JOBS = {
+	"TruckStopWash", -- (Level 17) its big rigs are rinsed with it
+	"TruckStopWashWhole", -- (Level 18)
 	"PressureWashing",
 	"ForecourtWash",
 	"ProduceForecourtWash",
@@ -500,6 +511,14 @@ local LEVEL_15_JOBS = {
 }
 -- And the ones that can't ring yet: the Center's for Levels 16 to 18, and Level 16's lawns, which have no switch.
 local LATER_JOBS = {
+	"AutoSpaContractFive",
+	"AutoSpaContractSix",
+	"AutoSpaContractSeven",
+	"EmployeesCars",
+	"WorkTruckDetail",
+	"TowTruckWash",
+	"TruckStopWash",
+	"TruckStopWashWhole",
 	"TrailGrounds",
 	"TheGreen",
 	"CenterClassroom",
@@ -865,7 +884,8 @@ local LIST: { ItemDef } = {
 		jobs = WASHER_JOBS,
 		benefits = {
 			summary = "A wider jet with a longer reach, cleaning faster.",
-			steps = { Stain = { reach = 2.2, ahead = 4.2, pace = 4.0 } },
+			-- (Level 17) and the big rigs' sides, as much wider as the car kit's nozzle is
+			steps = { Stain = { reach = 2.2, ahead = 4.2, pace = 4.0 }, Rinse = { reach = 4.6 } },
 		},
 		model = "WasherGunPro",
 		preview = { "WasherGunPro", "WasherMachinePro" },
@@ -939,7 +959,7 @@ local LIST: { ItemDef } = {
 			summary = "A wide floor head: big washes take a third less time than with the Pro.",
 			-- The wash rate sets a wash's time (a player has to wait for the marks under the jet), so it
 			-- goes up with the width: 3.2 marks a second to 6, 1.6 to 2.8 wide.
-			steps = { Stain = { reach = 2.8, ahead = 3.6, pace = 6 } },
+			steps = { Stain = { reach = 2.8, ahead = 3.6, pace = 6 }, Rinse = { reach = 5.8 } },
 		},
 		model = "SurfaceCleanerCom",
 		preview = { "SurfaceCleanerCom", "WasherMachineCom" },

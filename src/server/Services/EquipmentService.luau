@@ -622,10 +622,12 @@ end
 
 -- A pressure washer's spray gun held low in both hands, the lance angled down so the jet hits the
 -- ground `ahead` studs in front, where a cloud of spray rises. Swept side to side (ToolMotion).
-local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+-- (Level 17) `up`: the jet goes at a truck's side, this far off the ground, with the gun held level.
+local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, ahead: number, up: number)
 	local scale = 2.2
 	local feet = humanoid.HipHeight + root.Size.Y / 2
-	local at = root.CFrame * CFrame.new(0.55, -0.85, -0.95) * CFrame.Angles(math.rad(-32), 0, 0)
+	local tilt = if up > 0 then 6 else -32
+	local at = root.CFrame * CFrame.new(0.55, -0.85, -0.95) * CFrame.Angles(math.rad(tilt), 0, 0)
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
 	holder.Transparency = 1
 	if not heldMesh(model, "WasherGun", scale, at) then
@@ -643,7 +645,7 @@ local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, 
 	-- longer: the whole gun is built longer, so its points move with it).
 	local long = gunLength()
 	local tip = (at * CFrame.new(0, 0.2 * scale, -0.52 * scale * long)).Position
-	local hit = (root.CFrame * CFrame.new(0, -feet + 0.1, -ahead)).Position
+	local hit = (root.CFrame * CFrame.new(0, -feet + 0.1 + up, -ahead)).Position
 	local nozzle = part(model, "Nozzle", Vector3.new(0.1, 0.1, 0.1), CFrame.lookAt(tip, hit), STEEL)
 	nozzle.Transparency = 1
 	local jet = Instance.new("ParticleEmitter")
@@ -1781,10 +1783,14 @@ local function build(player: Player, builds: number?)
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "PressureWasher" then
-		if building >= 3 then
+		local up = holding.longer or 0
+		if building >= 3 and up == 0 then
 			surfaceCleaner(model, root, humanoid, holding.ahead)
 		else
-			pressureWasher(model, root, humanoid, holding.ahead)
+			-- (Level 17) the Commercial machine's round head is for the ground: a truck gets the Pro's lance
+			building = math.min(building, 2)
+			model:SetAttribute("Tier", building)
+			pressureWasher(model, root, humanoid, holding.ahead, up)
 		end
 	elseif holding.tool == "TrashBag" then
 		if building < 2 or not litterPicker(model, root, humanoid) then
@@ -1809,7 +1815,8 @@ end
 
 -- Hands the player a tool (`ahead`: how far in front of them it works, for the mower and rake;
 -- `order`: for a carried package, the Config/Groceries.ORDERS id whose package it is).
--- (Level 15) `longer`: how much longer than usual a window pole is.
+-- (Level 15) `longer`: how much longer than usual a window pole is. (Level 17) Or how far off the ground a
+-- pressure washer's jet goes, at a truck's side.
 function EquipmentService.give(
 	player: Player,
 	tool: Jobs.Tool,

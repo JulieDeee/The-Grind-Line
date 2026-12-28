@@ -1199,6 +1199,7 @@ local NPCs: { [string]: NPCDef } = {
 			"WillowYardFenceOne",
 			"NeighborhoodDogWalk", -- (dog walks, Level 13)
 			"BigNeighborhoodWalk", -- (Level 15)
+			"EmployeesCars", -- (Level 17)
 		},
 		dog = { name = "Pearl", breed = "GoldenRetriever", coat = "Cream", nature = "Calm" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
@@ -1252,6 +1253,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			BigNeighborhoodWalk = {
 				"Four dogs today, if you please. Pearl, Rusty and Duke, and Ms. Young's Skip at Linden Court Apartments.",
+			},
+			-- (Level 17)
+			EmployeesCars = {
+				"Five of my staff's cars are in the east lot. A wash, rinse and polish for each of them, please. They've earned it.",
 			},
 			WillowYardFenceOne = {
 				"My own home, if you would. The lawn, the flower beds, the driveway, and the back fence, whose boards have gone grey.",
@@ -1602,6 +1607,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TruckStopCleaning", -- (Level 12, Julie 2026-12-24)
 			"TravelCenterInside", -- (Level 13)
 			"TravelCenterGrounds",
+			"TruckStopWash", -- (Level 17)
+			"TruckStopWashWhole", -- (Level 18)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1648,6 +1655,13 @@ local NPCs: { [string]: NPCDef } = {
 			TravelCenterGrounds = {
 				"The forecourt's stained with oil again, and the west side of the truck parking is full of cups and wrappers.",
 			},
+			-- (Levels 17 and 18)
+			TruckStopWash = {
+				"Three drivers are sleeping off a long haul, and their cabs are caked in road dust. Let's have them shining when they wake up.",
+			},
+			TruckStopWashWhole = {
+				"Three big rigs, and this time I want the whole length done. The cabs and the trailers, all the way back.",
+			},
 		},
 	},
 	Delgado = {
@@ -1670,6 +1684,9 @@ local NPCs: { [string]: NPCDef } = {
 			"SpaInside", -- (Level 13)
 			"FleetWashRoute", -- (Level 14)
 			"FleetWashRouteSix", -- (Level 15)
+			"AutoSpaContractFive", -- (Level 17)
+			"AutoSpaContractSix", -- (Level 18)
+			"AutoSpaContractSeven", -- (Level 19)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1719,6 +1736,19 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 15)
 			FleetWashRouteSix = {
 				"Commerce Park wants us back, and there are six now. The five vans and trucks, and Junction's 18-wheeler at its dock. Soap, rinse, polish.",
+			},
+			-- (Levels 17 to 19)
+			AutoSpaContractFive = {
+				"Five of my customers want their cars washed where they're parked, all over the city. Soap, rinse, polish, then on to the next.",
+				"I have five cars for you today, none of them at the Spa. Wash, rinse and polish each one where it stands.",
+			},
+			AutoSpaContractSix = {
+				"Six customers this time, and six cars parked around the city. Soap, rinse, polish, then on to the next.",
+				"There are six cars waiting, and not one of them is at the Spa. Each gets a wash, rinse and polish where it stands.",
+			},
+			AutoSpaContractSeven = {
+				"Seven cars today. Everybody wants the Spa to come to them. Soap, rinse, polish, then on to the next.",
+				"My biggest round yet: seven cars, parked all over the city. Take the same care with the last as with the first.",
 			},
 		},
 	},
@@ -1872,7 +1902,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Motor Row Collision & Recovery",
 		personality = "Shop manager at Motor Row Collision & Recovery; calm under pressure, runs the tow dispatch and the paint booth, precise and quick.",
-		jobs = { "CollectionDetail", "CollisionInside", "CollisionCare", "CommerceWayBeds" },
+		jobs = { "CollectionDetail", "CollisionInside", "CollisionCare", "CommerceWayBeds", "TowTruckWash" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1905,6 +1935,10 @@ local NPCs: { [string]: NPCDef } = {
 			CollisionCare = {
 				"Sweep the body shop, wash the reception's windows, clear the litter from both lots, then wash the apron by the bays. Not the paint booth.",
 			},
+			-- (Level 17)
+			TowTruckWash = {
+				"Both tow trucks were out all night, and they look it. Wash those two first, then two of the cars in the yard.",
+			},
 		},
 	},
 	Turner = {
@@ -1917,7 +1951,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Commercial Motors, Motor Row",
 		personality = "General manager of Westbridge Commercial Motors; a former fleet mechanic who knows trucks inside out, practical and plain-spoken.",
-		jobs = { "FleetDetail", "CommercialMotorsInside", "CommercialMotorsCare" },
+		jobs = { "FleetDetail", "CommercialMotorsInside", "CommercialMotorsCare", "WorkTruckDetail" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1946,6 +1980,10 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 14)
 			CommercialMotorsCare = {
 				"Same as before, and the service apron too. Sweep the showroom, wash the windows, clear the display row, then get the diesel off that apron.",
+			},
+			-- (Level 17)
+			WorkTruckDetail = {
+				"The big ones this time. Two box trucks, the day cab and the utility truck. Wash, rinse and polish, all the way round.",
 			},
 		},
 	},
@@ -2047,7 +2085,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Fernway Property Care",
 		personality = "Fernway's property manager; confident and welcoming, knows good work when he sees it.",
-		jobs = { "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine" },
+		jobs = { "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine", "EmployeesCars" },
 		levelRequired = 15,
 		starsRequired = 0,
 		lines = {
@@ -2074,6 +2112,10 @@ local NPCs: { [string]: NPCDef } = {
 			WillowYardsSevenToNine = {
 				"All nine front yards need mowing. Do three at a time if you like, there's no rush.",
 			},
+			-- (Level 17)
+			EmployeesCars = {
+				"Five of our staff's cars are parked behind the offices. Please wash, rinse and polish them all before everyone heads home.",
+			},
 		},
 	},
 	Ingram = {
@@ -2086,7 +2128,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "T&L Academy, Commerce Park",
 		personality = "Facilities manager at the Transportation & Logistics Academy; a former long-haul driver and driving instructor, safety first, encouraging and organized.",
-		jobs = { "AcademyInside", "AcademyParkingPainting", "AcademyCare" },
+		jobs = { "AcademyInside", "AcademyParkingPainting", "AcademyCare", "EmployeesCars" },
 		levelRequired = 13,
 		starsRequired = 0,
 		lines = {
@@ -2113,6 +2155,10 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 14)
 			AcademyCare = {
 				"Inspection day. Both floors need sweeping, the front windows washing, and the visitors' stalls clearing. Then wash the covered walk, so nobody slips.",
+			},
+			-- (Level 17)
+			EmployeesCars = {
+				"My instructors teach drivers to look after a truck, and you should see their own cars. All five need a wash, rinse and polish.",
 			},
 		},
 	},

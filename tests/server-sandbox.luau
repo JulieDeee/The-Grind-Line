@@ -330,6 +330,9 @@ function Sandbox.new(options)
 					return pathOf(string.match(path, "^(.*)/[^/]*$") or "")
 				elseif key == "FindFirstChild" then
 					return function(_, name)
+						if path == "src" and name == "Vehicles" then
+							return world.library -- the game's own vehicles, if the test gives any
+						end
 						local own = options.services and options.services[name] or table.find(options.real, name)
 						return if own
 							then setmetatable({ _path = `{path}/{name}` }, {
@@ -487,10 +490,12 @@ function Sandbox.new(options)
 		end
 		local folder, rest = string.match(path, "^src/(%a+)/(.*)$")
 		local file = `src/{FOLDERS[folder]}/{rest}.luau`
-		-- (EventPieces is only what an event's furniture is made of: always the real one)
+		-- (EventPieces is only what an event's furniture is made of, and VisitingCars the cars that come with a
+		-- wash: always the real ones)
 		if
 			string.find(path, "Server/Services/", 1, true)
 			and name ~= "EventPieces"
+			and name ~= "VisitingCars"
 			and not table.find(options.real, name)
 		then
 			modules[path] = standIn(name)

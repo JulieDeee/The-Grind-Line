@@ -199,6 +199,7 @@ export type Step = {
 	-- (Level 14) A "Car" step done on one vehicle of the job's round (Config/WorkSites `vehicles`), by its
 	-- place there. Nil: on every car the job has.
 	vehicle: number?,
+	spots: number?, -- (Level 17) how many places are washed on it, if not Detailing.ROUND_SPOTS
 	-- (Level 14) A "Car" step on the detail's own lot's cars, or on those next door (Config/Detailing
 	-- NEXT_DOOR `walk`). A detail with all its cars on its own lot has no steps next door.
 	lot: ("Own" | "NextDoor")?,
@@ -3990,6 +3991,7 @@ local function roundSteps(jobId: string): { Step }
 					step.reach = 3.8
 				end
 				step.vehicle = v
+				step.spots = vehicle.spots
 				step.sameSpotsAs = if from.sameSpotsAs then first else nil
 				table.insert(steps, step)
 			end
@@ -5074,5 +5076,165 @@ Jobs.PartyFood = addWork(
 	}
 )
 Jobs.CateringDrop.outgrownBy = "PartyFood"
+
+-- O. Car care, Levels 17 to 19 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 3; the list approved
+-- 2026-12-28), once the dealers' details end. No event is part of any of them (Julie, 2026-12-27). `pending`:
+-- none is timed in Studio or seen by Julie yet.
+local function carCare(id: string, def: { [string]: any })
+	Jobs[id] = commercial("CarWash", {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place,
+		order = def.order,
+		unlockLevel = def.level,
+		pending = true, -- (no switch yet)
+		pay = def.pay,
+		xp = def.xp,
+		skills = { AutomotiveCare = def.skill, CustomerService = 10 },
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	Jobs[id].lasting = false -- the cars leave, and trucks are dusty again by the next time
+end
+-- O1. Mr. Delgado's contracts: his customers' cars round the city, one after another where they're parked. The
+-- cars come with the job (Config/CarSpots). Each contract takes the place of the one before.
+local ORDINALS = { "first", "second", "third", "fourth", "fifth", "sixth", "seventh" }
+local function contractSteps(cars: number): { Step }
+	local steps: { Step } = {}
+	local verbs = { "Soap", "Rinse", "Polish" }
+	for v = 1, cars do
+		local first = #steps + 1
+		for i, step in copySteps(Jobs.CarWash.steps) do
+			step.label = `{verbs[i]} the {ORDINALS[v]} car`
+			step.vehicle = v
+			step.sameSpotsAs = if step.sameSpotsAs then first else nil
+			table.insert(steps, step)
+		end
+	end
+	return steps
+end
+for cars, by in
+	{
+		[5] = {
+			id = "AutoSpaContractFive",
+			order = 205,
+			level = 17,
+			seconds = 195,
+			pay = 405,
+			xp = 280,
+			skill = 165,
+		},
+		[6] = {
+			id = "AutoSpaContractSix",
+			order = 206,
+			level = 18,
+			seconds = 225,
+			pay = 470,
+			xp = 320,
+			skill = 190,
+		},
+		[7] = {
+			id = "AutoSpaContractSeven",
+			order = 207,
+			level = 19,
+			seconds = 270,
+			pay = 565,
+			xp = 380,
+			skill = 225,
+		},
+	}
+do
+	carCare(by.id, {
+		name = "Auto Spa Contract",
+		work = "a round of customers' cars",
+		done = "the round",
+		place = "All over Westbridge",
+		order = by.order,
+		level = by.level,
+		seconds = by.seconds,
+		minSeconds = 15 * cars,
+		pay = by.pay,
+		xp = by.xp,
+		skill = by.skill,
+	})
+	Jobs[by.id].steps = contractSteps(cars)
+end
+Jobs.AutoSpaContractFive.outgrownBy = "AutoSpaContractSix"
+Jobs.AutoSpaContractSix.outgrownBy = "AutoSpaContractSeven"
+-- O2. Five employees' cars side by side in one business's car park: a pass over all of them at a time, as a detail.
+carCare("EmployeesCars", {
+	name = "Employees' Cars",
+	work = "our employees' cars",
+	done = "the employees' cars",
+	order = 208,
+	level = 17,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 225,
+	skill = 125,
+})
+-- O3. The trucks standing on the lots, one after another (Config/WorkSites `vehicles`).
+carCare("WorkTruckDetail", {
+	name = "Work Truck Detail",
+	work = "a work truck detail",
+	done = "the work trucks",
+	order = 209,
+	level = 17,
+	seconds = 165,
+	minSeconds = 70,
+	pay = 345,
+	xp = 245,
+	skill = 140,
+})
+carCare("TowTruckWash", {
+	name = "Tow Truck Wash",
+	work = "a tow truck wash",
+	done = "the tow truck wash",
+	order = 210,
+	level = 17,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skill = 100,
+})
+carCare("TruckStopWash", {
+	name = "Truck Stop Wash",
+	work = "a truck stop wash",
+	done = "the big rigs",
+	order = 211,
+	level = 17,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skill = 90,
+})
+carCare("TruckStopWashWhole", {
+	name = "Truck Stop Wash: Whole Rigs",
+	work = "a wash for the whole rigs",
+	done = "the big rigs",
+	order = 212,
+	level = 18,
+	seconds = 225,
+	minSeconds = 100,
+	pay = 470,
+	xp = 320,
+	skill = 190,
+})
+Jobs.TruckStopWash.outgrownBy = "TruckStopWashWhole"
+for _, id in { "WorkTruckDetail", "TowTruckWash", "TruckStopWash", "TruckStopWashWhole" } do
+	Jobs[id].steps = roundSteps(id)
+	-- the big rigs are rinsed with the pressure washer: its jet reaches a little farther than the hose's
+	for _, step in if string.find(id, "^TruckStop") then Jobs[id].steps else {} do
+		if step.kind == "Rinse" then
+			step.tool = "PressureWasher"
+			step.ahead = 3
+		end
+	end
+end
 
 return Jobs

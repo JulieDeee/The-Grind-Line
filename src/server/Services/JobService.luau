@@ -101,6 +101,7 @@ local DoorService = require(script.Parent.DoorService)
 local WorkZoneService = require(script.Parent.WorkZoneService)
 local ForkliftLink = require(script.Parent.ForkliftLink)
 local EventPieces = require(script.Parent.EventPieces)
+local VisitingCars = require(script.Parent.VisitingCars)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
 local ARRIVE_DISTANCE = 6
@@ -164,6 +165,10 @@ type Site = {
 	-- the closed ground they stand on, held with it
 	vehicles: { Model }?,
 	vehicleNames: { string }?,
+	-- (Level 17) the rounds of cars that come with the job (Config/CarSpots), and which one came last;
+	-- `vehicleNames` is where the cars of the one that's on stand
+	rounds: { { string } }?,
+	roundLast: number?,
 	holds: { string }?,
 	-- (Level 14) work areas it's worked on together with others of its kind (Config/WorkSites `shares`)
 	shares: { string }?,
@@ -237,6 +242,7 @@ type Job = {
 	dirtLead: number?,
 	-- (2026-12-20) a detail: the cars it details (its pay goes by how many, Config/Detailing)
 	carModels: { Model }?,
+	visiting: { Model }?, -- (Level 17) those of them that came with the job (VisitingCars)
 	back: Vector3?, -- (Level 12) a home's beds: the way to their back, as a marked bed's
 	waiting: { Model }?, -- (Level 12) trunk orders: the boxes left on the counter
 	extras: { Instance }, -- things set out for the job (the soap bucket), removed when it ends
@@ -1498,7 +1504,7 @@ local function markCar(site: Site, car: Model)
 end
 
 -- The cars chosen for a ringing detail, until it starts (JobService.chooseCars).
-local pendingCars: { [Player]: { siteId: string, cars: { Model } } } = {}
+local pendingCars: { [Player]: { siteId: string, cars: { Model }, round: { string }? } } = {}
 -- (Level 12) A Westbridge home's lot, by its address (the houses' builder: the home's model has
 -- HomeId and Address, its Lot the lawn's marker and the beds).
 local function homeLot(address: string): Instance?
@@ -1827,6 +1833,22 @@ function SiteMakers.addWorkSites(markers: Folder)
 		for _, want in entry.vehicles or {} do
 			local under = findPath(want.under)
 			local model = under and under:FindFirstChild(want.model, true)
+			if want.near then
+				-- (Level 17) one of several alike: the one that stands there
+				local nearest = 12
+				model = nil
+				for _, one in if under then under:GetDescendants() else {} do
+					if one:IsA("Model") and one.Name == want.model then
+						local at = one:GetPivot().Position
+						local d = Vector2.new(at.X - want.near[1], at.Z - want.near[2]).Magnitude
+						if d < nearest then
+							model, nearest = one, d
+						end
+					end
+				end
+			elseif model and want.part then
+				model = model:FindFirstChild(want.part) -- a rig's tractor, or its trailer
+			end
 			if model and model:IsA("Model") then
 				table.insert(vehicles, model)
 				table.insert(vehicleNames, want.name)
@@ -1835,6 +1857,11 @@ function SiteMakers.addWorkSites(markers: Folder)
 			end
 		end
 		if #vehicles < #(entry.vehicles or {}) then
+			continue
+		end
+		-- (Level 17) the cars come with the job (Config/CarSpots): somewhere for them to stand, or no job
+		local rounds = if entry.rounds then VisitingCars.Spots.roundsFor(entry.jobId, entry.address) else nil
+		if rounds and #rounds == 0 then
 			continue
 		end
 		local parts: { BasePart } = {}
@@ -1866,6 +1893,9 @@ function SiteMakers.addWorkSites(markers: Folder)
 		elseif cars or vehicles[1] then
 			local c, _, _, ground = footprint(if cars then cars[1] else vehicles[1])
 			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(c.X, ground, c.Z))
+		elseif rounds then
+			local spot = VisitingCars.Spots.SPOTS[rounds[1][1]]
+			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(spot.x, spot.y, spot.z))
 		end
 		local layout = entry.layout
 		local layoutAt: Vector3? = nil
@@ -1897,6 +1927,7 @@ function SiteMakers.addWorkSites(markers: Folder)
 			nextDoor = if beside then fleetCars({ Detailing.LOTS[beside.lot] }) else nil,
 			vehicles = if #vehicles > 0 then vehicles else nil,
 			vehicleNames = vehicleNames,
+			rounds = rounds,
 			holds = entry.holds,
 			shares = entry.shares,
 			indoor = entry.inside,
@@ -2858,6 +2889,7 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 			end
 		end
 	end
+	local wanted = work.spots or Detailing.ROUND_SPOTS -- (Level 17) a rig's trailer has more, a car fewer
 	local ok, problem = pcall(function()
 		castAll()
 		-- (QA, 2026-12-21) a library vehicle bigger than an SUV: its spots further apart, so it's
@@ -2865,7 +2897,7 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 		-- (Level 14) a round's: closer together, until there are enough (Detailing.ROUND_SPOTS).
 		for _ = 1, 3 do
 			local other = if round
-				then Detailing.closerGap(gap, #cells)
+				then Detailing.closerGap(gap, #cells, wanted)
 				elseif site.car then Detailing.widerGap(gap, #cells, work.coverage)
 				else nil
 			if not other then
@@ -2887,7 +2919,7 @@ local function layoutCarSpots(site: Site, work: Jobs.Step, cars: { Model }?): ({
 		warn(`[JobService] no spots on the car at {site.address}`)
 	end
 	-- (Level 14) a round's vans and trucks: the same work on each, wherever it's parked
-	local share = if round then Detailing.ROUND_SPOTS / math.max(1, #cells) else work.coverage
+	local share = if round then wanted / math.max(1, #cells) else work.coverage
 	local spots, faces = {}, {}
 	for _, index in Grid.pick(#cells, math.min(1, share), random) do
 		table.insert(spots, cells[index])
@@ -4038,10 +4070,19 @@ local function aheadOf(job: Job, s: number): number
 	return if tool then tool.ahead else Jobs[job.jobId].steps[s].ahead
 end
 
--- (Level 15) How much longer than usual step s's window pole is (Config/Windows).
+-- (Level 15) How much longer than usual step s's window pole is (Config/Windows). (Level 17) Or, for a pressure
+-- washer turned on a truck and not on the ground: how far up its side the water goes.
 function Led.longerFor(job: Job, s: number): number
 	local step = Jobs[job.jobId].steps[s]
+	if step and step.tool == "PressureWasher" and step.surface == "Car" then
+		return 3.4
+	end
 	return if step and step.surface == "Window" then Windows.longer(step.from or job.jobId) else 0
+end
+
+-- Where the washer's machine stands for a step: once a place, and (Level 17) once a truck.
+function Led.washerPlace(step: Jobs.Step): string
+	return step.from or (if step.vehicle then `vehicle {step.vehicle}` else "")
 end
 
 -- The favorite place nearest the player of those not visited yet, and how far off it is (Util/DogOuting).
@@ -4523,6 +4564,9 @@ local function send(player: Player, message: string?)
 			dirt = nil -- just swept: the next is found on the next tick
 		end
 		local pickupName = if job.phase == "Travel" then Jobs[job.jobId].pickupName else nil
+		if job.phase == "Travel" and site.rounds and site.vehicleNames then
+			pickupName = site.vehicleNames[1] -- (Level 17) where the first car stands
+		end
 		-- (2026-12-25) heading there: where the job's first step is worked, if that's another place
 		-- than its own (the truck stop's restrooms, the leaves before a wash)
 		local start = if job.phase == "Travel" then stepSite(job, 1) or site else site
@@ -4760,6 +4804,10 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 	jobs[player] = nil
 	if job.parcels or job.holding == false then
 		showOnBike(player, {}) -- (a single delivery's bag too, 2026-12-14)
+	end
+	if job.visiting then
+		-- (Level 17) the cars that came with it go: once they've been seen shining, or at once
+		VisitingCars.sendAway(job.visiting, if finished then 20 else 0)
 	end
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
@@ -5035,7 +5083,16 @@ end
 -- smallest detail's cars free? True for every other site.
 function JobService.carsReady(player: Player, siteId: string): boolean
 	local site = sites[siteId]
-	if not site or not site.cars then
+	if site and site.rounds then
+		return SiteMakers.nextRound(site, player) ~= nil
+	elseif not site or not site.cars then
+		-- (Level 17) a business's own trucks and the cars in its yard: nobody else is washing one of them
+		for _, vehicle in if site then site.vehicles or {} else {} do
+			local holder = reservedBy[carKey(vehicle)]
+			if holder ~= nil and holder ~= player then
+				return false
+			end
+		end
 		return true
 	end
 	local free = #freeCars(site.cars, player)
@@ -5061,12 +5118,66 @@ function JobService.carsPerLot(player: Player, siteId: string): (number, number)
 	return here, more
 end
 
--- The cars a ringing detail will take, up to `wanted`: held with its site (JobService.reserve's
--- `alsoHold`) until the call ends, and taken when it starts. Nil for every other site.
-function JobService.chooseCars(player: Player, siteId: string, wanted: number): { string }?
-	local site = sites[siteId]
-	if not site or not site.cars then
+-- (Level 17) The next round of cars that could come now (Config/CarSpots): the one after the last, with every
+-- space of it, and what's kept clear for it, nobody else's.
+function SiteMakers.nextRound(site: Site, player: Player): { string }?
+	local rounds = site.rounds or {}
+	for n = 1, #rounds do
+		local round = rounds[((site.roundLast or 0) + n - 1) % #rounds + 1]
+		local free = true
+		for _, hold in VisitingCars.Spots.holdsOf(round) do
+			free = free and (reservedBy[hold] == nil or reservedBy[hold] == player)
+		end
+		if free and VisitingCars.roundClear(round) then
+			return round
+		end
+	end
+	return nil
+end
+
+-- (Level 17) The job's accepted: its cars come, the round held when it rang or, if somebody has parked in one of
+-- its spaces since, another. In the order they're washed, from the end nearer the player. Nil: no room anywhere.
+function SiteMakers.bringRound(site: Site, player: Player, held: { string }?): { Model }?
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local round = if held and VisitingCars.roundClear(held) then held else SiteMakers.nextRound(site, player)
+	if not round or not JobService.reserve(player, site.id, VisitingCars.Spots.holdsOf(round)) then
 		return nil
+	end
+	local order = if root
+		then VisitingCars.Spots.fromNearer(round, root.Position.X, root.Position.Z)
+		else round
+	local cars = VisitingCars.bring(order)
+	if cars then
+		site.roundLast = table.find(site.rounds :: any, round)
+		site.vehicleNames = {}
+		for i, name in order do
+			(site.vehicleNames :: { string })[i] = VisitingCars.Spots.SPOTS[name].place
+		end
+		site.car = cars[1]
+	end
+	return cars
+end
+
+-- The cars a ringing detail will take, up to `wanted`: held with its site (JobService.reserve's
+-- `alsoHold`) until the call ends, and taken when it starts. Nil for every other site. Also how many cars the
+-- phone says, if it does.
+function JobService.chooseCars(player: Player, siteId: string, wanted: number): ({ string }?, number?)
+	local site = sites[siteId]
+	if site and site.rounds then
+		local round = SiteMakers.nextRound(site, player)
+		pendingCars[player] = { siteId = siteId, cars = {}, round = round }
+		-- (Employees' Cars are always one business's, side by side: only a contract says how many)
+		local says = round ~= nil and Jobs[site.jobType].steps[1].vehicle ~= nil
+		return if round then VisitingCars.Spots.holdsOf(round) else {}, if says then #round else nil
+	elseif site and site.vehicles then
+		local own = {}
+		for _, vehicle in site.vehicles do
+			table.insert(own, carKey(vehicle))
+		end
+		return own, nil -- (Level 17) no detail takes one of them meanwhile
+	elseif not site or not site.cars then
+		return nil, nil
 	end
 	local cars = pickCars(site, wanted, player)
 	pendingCars[player] = { siteId = siteId, cars = cars }
@@ -5074,7 +5185,7 @@ function JobService.chooseCars(player: Player, siteId: string, wanted: number): 
 	for _, car in cars do
 		table.insert(keys, carKey(car))
 	end
-	return keys
+	return keys, #keys
 end
 
 function JobService.release(player: Player, siteId: string?)
@@ -5265,6 +5376,16 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		end
 	elseif site and site.vehicles then
 		carModels = site.vehicles -- (Level 14) a round of work vehicles: always the same ones
+	elseif site and site.rounds then
+		-- (Level 17) the cars come now; with every space taken since the phone rang, there's no job
+		local round = if held and held.siteId == siteId then held.round else nil
+		carModels = SiteMakers.bringRound(site, player, round)
+		if not carModels or not carModels[1] then
+			JobService.release(player, siteId)
+			JobService.tell(player, "The parking spaces just filled up  ·  no star lost")
+			return
+		end
+		markCar(site, carModels[1])
 	end
 	-- (Level 15) several front yards: the way leads to the nearest one
 	local character = player.Character
@@ -5301,6 +5422,7 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		pack = call.pack,
 		gear = gear,
 		carModels = carModels,
+		visiting = if site and site.rounds then carModels else nil,
 		run = if pallets then ForkliftTasks.new(pallets.tasks) else nil,
 	}
 	if pallets then
@@ -5573,7 +5695,7 @@ end
 local WASHER_NEAR = 10
 local function washerDue(player: Player, job: Job): boolean
 	local step, range = Jobs[job.jobId].steps[job.step], job.steps[job.step]
-	if not step or not range or step.tool ~= "PressureWasher" or job.washerAt == (step.from or "") then
+	if not step or not range or step.tool ~= "PressureWasher" or job.washerAt == Led.washerPlace(step) then
 		return false
 	end
 	local character = player.Character
@@ -6026,6 +6148,9 @@ function JobService.dropFor(player: Player)
 		if job.parcels or job.holding == false then
 			showOnBike(player, {}) -- (a single delivery's bag too, 2026-12-14)
 		end
+		if job.visiting then
+			VisitingCars.sendAway(job.visiting, 0) -- (Level 17)
+		end
 		JobService.release(player, job.siteId)
 		EquipmentService.take(player)
 		if job.run then
@@ -6269,7 +6394,7 @@ function JobService.Start()
 							)
 						end
 						if first.tool == "PressureWasher" then
-							job.washerAt = first.from or ""
+							job.washerAt = Led.washerPlace(first)
 							task.spawn(setOutWasher, player, job)
 						end
 						if job.parcels then
@@ -6291,7 +6416,7 @@ function JobService.Start()
 							send(player)
 						end
 						if washerDue(player, job) then
-							job.washerAt = Jobs[job.jobId].steps[job.step].from or ""
+							job.washerAt = Led.washerPlace(Jobs[job.jobId].steps[job.step])
 							task.spawn(setOutWasher, player, job) -- (Level 13)
 						end
 						finishIfDone(player, job)

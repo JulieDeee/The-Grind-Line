@@ -67,7 +67,20 @@ export type Site = {
 	pavingAt: { [string]: { string } }?,
 	-- (Level 14) A round of parked work vehicles, one stop after another: each one's name on the job card,
 	-- the model's own name and the folder of Workspace it's somewhere under. The job starts at the first.
-	vehicles: { { name: string, model: string, under: { string } } }?,
+	-- (Level 17) `near`: which of several alike, by where it stands { x, z }. `part`: only this model of it
+	-- (a rig's "Tractor"). `spots`: how many places are washed on it, if not Detailing.ROUND_SPOTS.
+	vehicles: {
+		{
+			name: string,
+			model: string,
+			under: { string },
+			near: { number }?,
+			part: string?,
+			spots: number?,
+		}
+	}?,
+	-- (Level 17) Cars that come with the job and go when it's over, a round at a time (Config/CarSpots).
+	rounds: boolean?,
 	-- (Level 14) Other work areas it needs kept free: the closed ground those vehicles stand on.
 	holds: { string }?,
 	-- (Level 14) Work areas it's worked on with others of its kind, and with nobody else: two operators can
@@ -174,6 +187,25 @@ WorkSites.TRUNK_ORDERS = {
 		{ name = "the blue sedan", x = -554.2, z = -514.5, y = 0.8, load = { -557, 3.2, -514.5 } },
 	},
 }
+
+-- (Level 17) Mr. Dawson's three big rigs (TravelCenter.luau: lanes P1, P2 and P6 of the truck parking), washed
+-- from the ground: each one's cab, and with `whole` its trailer after it.
+local function truckStop(whole: boolean): { any }
+	local out = {}
+	for i, lane in { 1, 2, 6 } do
+		local which = ({ "first", "second", "third" })[i]
+		for _, part in if whole then { "Tractor", "Trailer" } else { "Tractor" } do
+			table.insert(out, {
+				name = `the {which} {if part == "Tractor" then "cab" else "trailer"}`,
+				model = `SleeperRig{lane}`,
+				part = part,
+				under = { "Westbridge", "MotorRow", "TravelCenter", "Vehicles" },
+				spots = if part == "Tractor" then 110 else 150,
+			})
+		end
+	end
+	return out
+end
 
 WorkSites.LIST = {
 	-- (Level 12) Mr. Ortiz's trunk orders start at the pickup counter. A work area of its own: the
@@ -648,6 +680,125 @@ WorkSites.LIST = {
 			"Lakeside Event Rentals vans' apron",
 			"Lakeside Event Rentals dock apron",
 		},
+	},
+	-- (Level 17: docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 3) Mr. Delgado's contracts and the
+	-- employees' cars: the cars come with the job (Config/CarSpots)
+	{
+		address = "Precision Auto Spa",
+		jobId = "AutoSpaContractFive",
+		property = "Auto Spa contract, five cars",
+		rounds = true,
+	},
+	{
+		address = "Precision Auto Spa",
+		jobId = "AutoSpaContractSix",
+		property = "Auto Spa contract, six cars",
+		rounds = true,
+	},
+	{
+		address = "Precision Auto Spa",
+		jobId = "AutoSpaContractSeven",
+		property = "Auto Spa contract, seven cars",
+		rounds = true,
+	},
+	{
+		address = "Fernway Property Care",
+		jobId = "EmployeesCars",
+		property = "Fernway employees' cars",
+		rounds = true,
+	},
+	{
+		address = "T&L Academy",
+		jobId = "EmployeesCars",
+		property = "T&L Academy employees' cars",
+		rounds = true,
+	},
+	{
+		address = "Star Laundry",
+		jobId = "EmployeesCars",
+		property = "Star Laundry employees' cars",
+		rounds = true,
+	},
+	-- Mr. Turner's trucks on show, Ms. Jensen's two tow trucks and two cars in the yard
+	{
+		address = "Westbridge Commercial Motors",
+		jobId = "WorkTruckDetail",
+		vehicles = {
+			{
+				name = "the box truck",
+				model = "BoxTruck",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 140,
+			},
+			{
+				name = "the freezer truck",
+				model = "RefrigeratedBoxTruck",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 140,
+			},
+			{
+				name = "the day cab",
+				model = "AcademyDayCab",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 100,
+			},
+			{
+				name = "the utility truck",
+				model = "UtilityTruck",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 110,
+			},
+		},
+	},
+	{
+		address = "Motor Row Collision & Recovery",
+		jobId = "TowTruckWash",
+		vehicles = {
+			{
+				name = "tow truck 1",
+				model = "FlatbedTowTruck",
+				near = { 340.8, -623.5 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 110,
+			},
+			{
+				name = "tow truck 2",
+				model = "FlatbedTowTruck",
+				near = { 353.8, -623.5 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 110,
+			},
+			{
+				name = "the recovered SUV",
+				model = "SUV",
+				near = { 311.5, -616 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 20,
+			},
+			{
+				name = "the yard's sedan",
+				model = "Sedan",
+				near = { 293.5, -616 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 20,
+			},
+		},
+	},
+	-- Mr. Dawson's three big rigs in the truck parking, whose litter nobody picks up meanwhile: the cabs, and
+	-- from Level 18 the trailers as well
+	{
+		address = "Westbridge Travel Center",
+		jobId = "TruckStopWash",
+		property = "Westbridge Travel Center rigs",
+		vehicles = truckStop(false),
+		holds = { "Westbridge Travel Center truck parking" },
+	},
+	{
+		address = "Westbridge Travel Center",
+		jobId = "TruckStopWashWhole",
+		property = "Westbridge Travel Center rigs",
+		vehicles = truckStop(true),
+		holds = { "Westbridge Travel Center truck parking" },
 	},
 	{
 		address = "Precision Auto Spa",

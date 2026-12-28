@@ -209,6 +209,15 @@ MessageTexts.FAMILY = {
 	FleetWashRoute = "Fleet",
 	-- (Level 15)
 	FleetWashRouteSix = "Fleet",
+	-- (Levels 17 to 19)
+	AutoSpaContractFive = "Cars",
+	AutoSpaContractSix = "Cars",
+	AutoSpaContractSeven = "Cars",
+	EmployeesCars = "Cars",
+	WorkTruckDetail = "Trucks",
+	TowTruckWash = "Trucks",
+	TruckStopWash = "Trucks",
+	TruckStopWashWhole = "Trucks",
 	ClubPlazaCare = "Outside",
 	TownHallCare = "Outside",
 	BandstandLawns = "Outside",
@@ -361,6 +370,26 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for moving the pallets.",
 			"The pallets are where they should be. Thanks!",
+		},
+	},
+	Cars = {
+		great = {
+			"Every one of those cars is gleaming. Thank you!",
+			"People keep telling me how good their cars look. Thank you!",
+		},
+		good = {
+			"Thanks for washing all those cars.",
+			"The cars look much better. Thanks!",
+		},
+	},
+	Trucks = {
+		great = {
+			"I've never seen those trucks shine like that. Thank you!",
+			"Those trucks look like they just left the factory. Thanks!",
+		},
+		good = {
+			"Thanks for washing the trucks.",
+			"The trucks look a lot better. Thanks!",
 		},
 	},
 	Fleet = {
