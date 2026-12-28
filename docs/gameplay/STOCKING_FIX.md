@@ -10,11 +10,12 @@ Julie couldn't finish the job ("No, I got stuck"), so this part comes before the
 
 - **The guide leads to each box's place,** one after the other, from the hand-over on. Its pin says where: "Behind the counter", "Store room", "Behind the front desk", "Buffet table", "Garment rail", "Behind the desk".
 - **The steps say it too:** "Put the produce away, behind the counter". No step says "shelve" or "stock" any more, and the trays aren't sent to a buffet that isn't there at Town Hall.
+- **The next box's place is outlined:** a pale copy of the box where it will stand, in a bright gold line that shows through the counter. One at a time, the same place as the pin. The small gray crosses are gone. (A separate small part: it can go in with the rest or by itself.)
 - **All eight deliveries have it.** The places, the pace, the pay and the XP haven't changed.
 - **Tests:** a new one plays all eight from pickup to pay by going only where the pin points, to both places where a delivery has two. 697 pass.
 - **Still to see in Studio:** the trail round each counter, on a simulated phone.
 
-Still missing after it: boxes to see and carry. That's section 3.
+Still missing after it: a stack of boxes to take from, and a box in the hands. That's section 3.
 
 ## 1. What's wrong
 

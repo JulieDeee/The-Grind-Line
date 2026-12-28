@@ -39,6 +39,7 @@ local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local BoxPlaces = require(ReplicatedStorage.Shared.Util.BoxPlaces)
 local FarFlowers = require(ReplicatedStorage.Shared.Util.FarFlowers)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
@@ -990,6 +991,64 @@ local function leaveBag(w: Work, index: number)
 	end)
 end
 
+-- (Julie's playtest, 2026-12-27: "there wasnt anything to stock") The next box's place: a pale copy of
+-- the box where it will stand, in a bright gold outline that shows through the counter in front of
+-- it. One at a time, on the worker's own screen, where the guide's pin is. It's in the job's folder,
+-- so it goes with the job.
+local BOX_LINE = Color3.fromRGB(255, 200, 60)
+local nextBox: { w: Work, index: number, model: Model }? = nil
+local function showNextBox(w: Work?, root: BasePart?)
+	local step = w and w.def.steps[w.step]
+	local range = w and w.ranges[w.step]
+	local held = if nextBox and nextBox.w == w then nextBox.index else nil
+	local index = if w
+			and root
+			and step
+			and step.putAway
+			and range
+		then BoxPlaces.next(w.spots, range.first, range.last, w.cleared, root.Position, held)
+		else nil
+	if index and index == held then
+		return
+	end
+	if nextBox then
+		nextBox.model:Destroy()
+		nextBox = nil
+	end
+	if not (w and index) then
+		return
+	end
+	local order = Groceries.ORDERS[w.def.id]
+	local template = order and meshTemplate(order.carry)
+	local mark = BoxPlaces.markAt(w.spots[index])
+	if not (order and template and mark) then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "NextBox"
+	local box = template:Clone()
+	box.Anchored = true
+	box.CanCollide = false
+	box.CanQuery = false
+	box.CanTouch = false
+	box.CastShadow = false
+	box.Transparency = 0.45
+	box.Size *= order.scale
+	-- as the server sets it down (JobService putAwayPiece): on its place, or hung from its rail
+	local half = box.Size.Y / 2
+	box.CFrame = CFrame.new(w.spots[index] + Vector3.new(0, if mark.hang then 0.03 - half else half, 0))
+		* CFrame.Angles(0, -math.rad(mark.facing), 0)
+	box.Parent = model
+	local line = Instance.new("Highlight")
+	line.FillTransparency = 1
+	line.OutlineColor = BOX_LINE
+	line.OutlineTransparency = 0
+	line.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	line.Parent = model
+	model.Parent = w.folder
+	nextBox = { w = w, index = index, model = model }
+end
+
 -- (Level 12) An order loaded into a parked car: the box goes from the worker's hands into the trunk
 -- (the stop's `normal` is the way there) and is gone. The counter's stops, every other one, are
 -- pickups: nothing to show.
@@ -1361,7 +1420,7 @@ end
 
 -- (Level 11) An event setup's mark on the lawn: a white chalk cross where a chair or table goes
 -- (the server sets the piece down; everyone sees it). (Level 12) A plate's place on a white table
--- cover: a smaller grey cross, so it shows. (Level 12) A delivery's box put away: the small one too.
+-- cover: a smaller grey cross, so it shows.
 local CHALK = Color3.fromRGB(246, 246, 240)
 local ON_TABLE = Color3.fromRGB(176, 176, 170)
 local function makeMark(w: Work, index: number, spot: Vector3): Model
@@ -1384,7 +1443,9 @@ local WEATHERED = Color3.fromRGB(158, 152, 142) -- (Level 14) a fence's boards g
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
-	if kind == "Setup" then
+	if kind == "Setup" and w.def.steps[w.stepOf[index]].putAway then
+		return nil -- (2026-12-27) a delivery's boxes: only the next one's place shows (showNextBox)
+	elseif kind == "Setup" then
 		return makeMark(w, index, spot)
 	elseif kind == "Grass" then
 		return makeTuft(w, index)
@@ -2145,6 +2206,7 @@ function WorkController.Start()
 	RunService.Heartbeat:Connect(function(dt)
 		local w = works[player.UserId]
 		local root = rootPart()
+		showNextBox(w, root)
 		if not w or not root then
 			return
 		end

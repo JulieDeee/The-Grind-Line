@@ -29691,9 +29691,18 @@ test("deliveries put away: the guide leads to each box's place, and following it
 		follow()
 		eq(job.phase == "Working" and job.dropOff == dropName, true, `{where}: picked up`)
 		local boxes, turns = 0, 0
+		local BoxPlaces, shown = world.require("src/Shared/Util/BoxPlaces"), nil
 		while JobService.getJob(p) == job and job.step <= #job.steps and turns < 60 do
 			turns += 1
 			local step, range = def.steps[job.step], job.steps[job.step]
+			if step.putAway then
+				-- the box outlined on the player's screen (WorkController) is the one the pin is at
+				local from = p.Character:FindFirstChild("HumanoidRootPart").Position
+				shown = BoxPlaces.next(job.spots, range.first, range.last, job.cleared, from, shown)
+				local mark, pin = BoxPlaces.markAt(job.spots[shown]), world.last("JobUpdate").target
+				local off = math.abs(mark.stand.x - pin.X) + math.abs(mark.stand.z - pin.Z)
+				eq(off < 0.01, true, `{where}, box {boxes + 1}: outlined at the pin`)
+			end
 			local info = follow()
 			eq(info.leading, true, `{where}, step {job.step}: the guide is on`)
 			local nearest, near = nil, math.huge
@@ -29742,6 +29751,12 @@ test("deliveries put away: the guide leads to each box's place, and following it
 			eq(away >= 1.6 and away <= 2.6, true, `{name}, place {i}: stood beside, within reach ({away})`)
 		end
 	end
+	-- on the player's screen: the next box alone, outlined in its place; no crosses for the others, and
+	-- nothing outlined once its box is there or in a job that puts nothing away
+	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(wc:find("showNextBox(w, root)\n\t\tif not w or not root then", 1, true) ~= nil, true, "looked at as the player moves")
+	eq(wc:find('if kind == "Setup" and w.def.steps[w.stepOf[index]].putAway then\n\t\treturn nil', 1, true) ~= nil, true, "no crosses")
+	eq(wc:find("model.Parent = w.folder", 1, true) ~= nil, true, "gone with the job")
 	-- the steps say where the boxes really go: no shelf or stand to stock where there is none
 	local Jobs = require("../src/shared/Config/Jobs")
 	for jobId in WHO do
