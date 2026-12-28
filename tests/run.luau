@@ -2758,10 +2758,10 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 	eq(wc:find("and (fixtures == nil or inSight(w, root.Position, spot, fixtures))", 1, true) ~= nil, true, "in sight")
 	eq(wc:find("while hit and hit.Instance:IsA(\"BasePart\") and hit.Instance.Transparency >= 1 do", 1, true) ~= nil, true, "past what nobody sees")
 	local ds = fs.readFile("src/server/Services/DoorService.luau")
-	local quiet = "if quiet then\n\t\t\tprompt.Enabled = false\n\t\t\tslab.CanCollide = false"
+	local quiet = "if quiet then\n\t\t\tprompt.Enabled = false\n\t\t\tfor _, leaf in leaves do\n\t\t\t\tleaf.slab.CanCollide = false"
 	eq(ds:find(quiet, 1, true) ~= nil, true, "no prompt while it's held, and nobody's stopped by it")
 	eq(ds:find("if not open then\n\t\t\tprompt.Enabled = true", 1, true) ~= nil, true, "back once it shuts")
-	eq(ds:find("\n\t\t\tslab.CanCollide = solid\n", 1, true) ~= nil, true, "and solid again")
+	eq(ds:find("if not open then\n\t\t\t\tleaf.slab.CanCollide = leaf.solid\n", 1, true) ~= nil, true, "and solid again")
 	local hc = fs.readFile("src/client/Controllers/HeadroomController.luau")
 	eq(hc:find("local jumps = player.AutoJumpEnabled and zone == nil and", 1, true) ~= nil, true, "none inside, as before outside")
 	-- (played in Studio the same day) nor climbs one by walking at it, only where the zone says so;
@@ -29924,10 +29924,274 @@ end)
 test("doors: none closes by itself on a player standing where it swings", function()
 	-- (QA, 2026-12-25: a restroom door shut after 12 s and pushed a player 3.7 studs through the doorway)
 	local ds = require("@lune/fs").readFile("src/server/Services/DoorService.luau")
-	local wait = ds:find("elseif inTheWay(closed.Position, reach) then\n\t\t\t\t\t\t\tcloseLater(1)\n", 1, true)
+	local wait = ds:find("elseif anyoneInTheWay() then\n\t\t\t\t\t\t\tcloseLater(1)\n", 1, true)
 	local shut = ds:find("\t\t\t\t\t\t\tswing(false)\n", 1, true)
 	eq(wait ~= nil and shut ~= nil and wait < shut, true, "it waits, and looks again each second")
 	eq(ds:find("prompt.Triggered:Connect(function()\n\t\tswing(not isOpen)", 1, true) ~= nil, true, "Close still closes it at once")
+end)
+
+-- (2026-12-28) Double doors: World's Maple Market Westbridge, QA's walk
+-- DoorPairs uses the game's Vector3
+local function doorPairs()
+	return require("@lune/luau").load(require("@lune/fs").readFile("src/shared/Util/DoorPairs.luau"), {
+		environment = { Vector3 = require("@lune/roblox").Vector3 },
+	})()
+end
+-- A leaf as it stands shut, in a wall along X at z: hung at `from`, its free edge at `to`
+local function leafAt(from: number, to: number, z: number, y: number?): any
+	local V = require("@lune/roblox").Vector3
+	return { hinge = V.new(from, y or 4, z), slab = V.new((from + to) / 2, y or 4, z) }
+end
+test("double doors: two leaves that meet are found, and nothing else is taken for a pair", function()
+	local V = require("@lune/roblox").Vector3
+	local DoorPairs = doorPairs()
+	local function count(leaves: { any }): number
+		return #DoorPairs.groups(leaves)
+	end
+	-- as they're built: Economy Motors and Premier (0.12 between them), Maple Market Westbridge (0.06)
+	eq(count({ leafAt(346.08, 347.94, 10), leafAt(349.92, 348.06, 10) }), 1, "a dealer's front door")
+	eq(count({ leafAt(-2.95, -0.03, 10), leafAt(2.95, 0.03, 10) }), 1, "the shop's front door")
+	eq(count({ leafAt(2.95, 0.03, 10), leafAt(-2.95, -0.03, 10) }), 1, "in either order")
+	-- turned as the crescent's buildings are
+	local function turned(leaf: any, angle: number): any
+		local function at(v: any)
+			return V.new(v.X * math.cos(angle) - v.Z * math.sin(angle), v.Y, v.X * math.sin(angle) + v.Z * math.cos(angle))
+		end
+		return { hinge = at(leaf.hinge), slab = at(leaf.slab) }
+	end
+	for degrees = 0, 350, 10 do
+		local a = math.rad(degrees)
+		eq(count({ turned(leafAt(-2.95, -0.03, 90), a), turned(leafAt(2.95, 0.03, 90), a) }), 1, `turned {degrees}`)
+	end
+	-- not a pair: one door alone, two hung the same way, back to back, a wall between, another floor,
+	-- the next room round the corner, one behind the other
+	eq(count({}), 0, "none")
+	eq(count({ leafAt(0, 3, 10) }), 1, "one")
+	eq(count({ leafAt(0, 3, 10), leafAt(3.1, 6, 10) }), 2, "two in a row, hung the same way")
+	eq(count({ leafAt(3, 0, 10), leafAt(3.1, 6, 10) }), 2, "their hinges together")
+	eq(count({ leafAt(0, 3, 10), leafAt(6.5, 3.5, 10) }), 2, "a half-stud wall between two rooms' doors")
+	eq(count({ leafAt(0, 3, 10), leafAt(6, 3.06, 10, 14) }), 2, "upstairs")
+	eq(count({ leafAt(0, 3, 10), leafAt(6, 3.06, 11) }), 2, "a stud behind")
+	eq(count({ leafAt(0, 3, 10), { hinge = V.new(3.06, 4, 13), slab = V.new(3.06, 4, 11.5) } }), 2, "round a corner")
+	-- with others about, each leaf goes with its own
+	local groups = DoorPairs.groups({ leafAt(0, 3, 10), leafAt(20, 23, 10), leafAt(6, 3.06, 10), leafAt(26, 23.06, 10), leafAt(50, 53, 10) })
+	eq(#groups, 3, "two pairs and one alone")
+	eq(table.concat(groups[1], " "), "1 3", "the first")
+	eq(table.concat(groups[2], " "), "2 4", "the second")
+	eq(table.concat(groups[3], " "), "5", "the one alone")
+	local middle = DoorPairs.middle(leafAt(0, 2.94, 10), leafAt(6, 3.06, 10))
+	eq((middle - V.new(3, 4, 10)).Magnitude < 1e-4, true, "the prompt's between them")
+end)
+test("double doors: one prompt opens and closes both leaves; a single door is as it was", function()
+	local roblox = require("@lune/roblox")
+	local V, CF = roblox.Vector3, roblox.CFrame
+	local pairsOf = doorPairs()
+	local now, queue = 0, {} :: { any }
+	local made: { any }, tweens, triggered = {}, {} :: { any }, {} :: { any }
+	local people: { any } = {}
+	local added: any
+	local function instance(class: string): any
+		local self: any = { ClassName = class, Children = {}, Attributes = {} }
+		function self.IsA(_, c)
+			return c == class or (c == "BasePart" and class == "Part")
+		end
+		function self.GetAttribute(_, name)
+			return self.Attributes[name]
+		end
+		function self.GetFullName()
+			return self.Name
+		end
+		if class == "ProximityPrompt" then
+			self.Enabled = true
+			self.Triggered = { Connect = function(_, fn)
+				triggered[self] = fn
+			end }
+		end
+		table.insert(made, self)
+		return self
+	end
+	-- a door model as the builders make it: the slab 0.16 thick, hung at `from`
+	local function door(from: number, to: number, z: number): any
+		local model = instance("Model")
+		model.Name, model.Parent = "EntranceDoor", "Doorway"
+		model.Attributes.OpenAngle = if to > from then 95 else -95
+		local hinge, slab = instance("Part"), instance("Part")
+		hinge.Position = V.new(from, 4, z)
+		hinge.CFrame = CF.new(from, 4, z)
+		slab.Position = V.new((from + to) / 2, 4, z)
+		slab.Size = V.new(math.abs(to - from), 8, 0.16)
+		slab.CanCollide = true
+		function model.FindFirstChild(_, name)
+			return if name == "Hinge" then hinge elseif name == "Slab" then slab else nil
+		end
+		function model.GetDescendants()
+			return { hinge, slab }
+		end
+		return { model = model, hinge = hinge, slab = slab }
+	end
+	local left, right, alone, broken = door(0, 2.97, 10), door(6, 3.03, 10), door(40, 43, 10), instance("Model")
+	broken.Name, broken.FindFirstChild = "Broken", function() end
+	local warned = 0
+	local service = require("@lune/luau").load(fs.readFile("src/server/Services/DoorService.luau"), {
+		environment = {
+			game = { GetService = function(_, name)
+				return ({
+					CollectionService = {
+						GetTagged = function()
+							return { left.model, alone.model, broken, right.model }
+						end,
+						GetInstanceAddedSignal = function()
+							return { Connect = function(_, fn)
+								added = fn
+							end }
+						end,
+					},
+					Players = { GetPlayers = function()
+						return people
+					end },
+					ReplicatedStorage = { Shared = { Util = { DoorPairs = "DoorPairs" } } },
+					TweenService = { Create = function(_, part, _, goal)
+						return { Play = function()
+							tweens[part] = goal.CFrame
+						end }
+					end },
+				} :: any)[name]
+			end },
+			require = function(what)
+				eq(what, "DoorPairs")
+				return pairsOf
+			end,
+			Instance = { new = instance },
+			Vector3 = V,
+			CFrame = CF,
+			TweenInfo = { new = function() end },
+			Enum = setmetatable({}, { __index = function()
+				return setmetatable({}, { __index = function()
+					return 0
+				end })
+			end }),
+			warn = function()
+				warned += 1
+			end,
+			os = { clock = function()
+				return now
+			end },
+			task = {
+				delay = function(seconds, fn)
+					table.insert(queue, { at = now + seconds, fn = fn })
+				end,
+				defer = function(fn)
+					table.insert(queue, { at = now, fn = fn })
+				end,
+			},
+		},
+	})()
+	local function run(seconds: number)
+		local till = now + seconds
+		while true do
+			table.sort(queue, function(a, b)
+				return a.at < b.at
+			end)
+			if not queue[1] or queue[1].at > till then
+				break
+			end
+			local due = table.remove(queue, 1)
+			now = math.max(now, due.at)
+			due.fn()
+		end
+		now = till
+	end
+	local function prompts(): { any }
+		local out = {}
+		for _, i in made do
+			if i.ClassName == "ProximityPrompt" then
+				table.insert(out, i)
+			end
+		end
+		return out
+	end
+	local function isOpen(d: any): boolean
+		return tweens[d.hinge] ~= nil and tweens[d.hinge] ~= d.hinge.CFrame
+	end
+	local function person(x: number, z: number): any
+		return { Character = { FindFirstChild = function()
+			return { Position = V.new(x, 4, z), IsA = function()
+				return true
+			end }
+		end, PrimaryPart = { Position = V.new(x, 4, z) }, GetPivot = function()
+			return CF.new(x, 4, z)
+		end } }
+	end
+
+	service.Start()
+	eq(warned, 1, "a door without its parts is reported, and left out")
+	eq(#prompts(), 2, "one for the pair, one for the single door")
+	local both, single = prompts()[1], prompts()[2]
+	if both.Parent.Parent == alone.slab then
+		both, single = single, both
+	end
+	eq(single.Parent.Parent, alone.slab, "a single door's stays on the door, as it was")
+	local at = both.Parent.Parent
+	eq(at.Name, "DoubleDoorPrompt")
+	eq((at.Position - V.new(3, 4, 10)).Magnitude < 1e-4, true, "between the leaves")
+	eq(at.Anchored and not at.CanCollide and not at.CanQuery and not at.CanTouch and at.Transparency == 1, true, "unseen, stops nothing")
+	eq(at.Parent, "Doorway")
+	for _, p in { both, single } do
+		eq(p.ActionText, "Open")
+		eq(p.MaxActivationDistance, 8)
+	end
+
+	-- both open with one tap, each its own way, and close with one tap
+	triggered[both]()
+	eq(isOpen(left) and isOpen(right) and not isOpen(alone), true, "both leaves, and no other door")
+	eq(both.ActionText, "Close")
+	eq(tweens[left.hinge] == left.hinge.CFrame * CF.Angles(0, math.rad(95), 0), true, "the left one as it's built")
+	eq(tweens[right.hinge] == right.hinge.CFrame * CF.Angles(0, math.rad(-95), 0), true, "the right one too")
+	triggered[both]()
+	eq(isOpen(left) or isOpen(right), false, "both shut")
+	eq(both.ActionText, "Open")
+
+	-- by themselves after 12 s, both, and not while someone's by either leaf
+	for _, x in { 1, 5 } do
+		triggered[both]()
+		run(11)
+		people = { person(x, 10) }
+		run(20)
+		eq(isOpen(left) and isOpen(right), true, `someone at {x}: neither shuts`)
+		people = {}
+		run(1.5)
+		eq(isOpen(left) or isOpen(right), false, `they've gone from {x}: both shut`)
+	end
+
+	-- held through either leaf (someone walking through; a room being worked in)
+	for _, d in { left, right } do
+		eq(service.hold(d.model, 3), true)
+		eq(isOpen(left) and isOpen(right), true, "both open for someone passing")
+		eq(both.Enabled and left.slab.CanCollide, true)
+		run(4)
+		eq(isOpen(left) or isOpen(right), false)
+		eq(service.keepOpen(d.model, 3), true)
+		eq(both.Enabled or left.slab.CanCollide or right.slab.CanCollide, false, "no prompt, nobody stopped by either leaf")
+		run(4)
+		eq(both.Enabled and left.slab.CanCollide and right.slab.CanCollide, true, "as before")
+	end
+	eq(service.hold(broken, 3), false)
+
+	-- the single door: its own prompt, only itself
+	triggered[single]()
+	eq(isOpen(alone) and not isOpen(left) and not isOpen(right), true)
+	run(13)
+	eq(isOpen(alone), false)
+
+	-- added later, together: still one door; and none gets a second prompt
+	local a, b = door(100, 102.97, 10), door(106, 103.03, 10)
+	added(a.model)
+	added(b.model)
+	added(left.model)
+	run(0.1)
+	eq(#prompts(), 3, "one more prompt for the new pair")
+	triggered[prompts()[3]]()
+	eq(isOpen(a) and isOpen(b) and not isOpen(left), true)
 end)
 
 -- (Level 14) The forklift -------------------------------------------------------
