@@ -680,8 +680,8 @@ silver can you swap the colors so they are correct". On main since then:
 - Chrome is the mid grey, 202, 201, 199, shine 0.05.
 - Gold is unchanged, and so are the names.
 - The condo still comes with Silver, so its kitchen becomes the pale one.
-- With section 16's metal finishes, version 156 takes three modules: `Shared.Config.Interiors` 25798 / 1324272896
-  (sha1 3d44c065414b), `Shared.Util.InteriorLayout` 46168 / 496083881 (d7c04df603c9) and `Shared.Util.InteriorRecord`
+- With section 16's metal finishes, version 156 takes three modules: `Shared.Config.Interiors` 26447 / 110407383
+  (sha1 90c735edecb6), `Shared.Util.InteriorLayout` 47614 / 725389232 (9922fd48a548) and `Shared.Util.InteriorRecord`
   11871 / 1939307600 (40a4afc04ef3). The swap alone was Interiors 24261 / 889937538.
 - It goes into Studio in version 156. Version 155 keeps the turn-3 values below.
 - Nothing else shares the value. The bath's mixer, riser and shower head and the ceiling fittings use
@@ -769,9 +769,13 @@ included in both rooms. This is part of home buying: switched off, and nobody ca
   at whether the tap is its own part of that model:
   - if it is, it takes the bathroom's finish, as the kitchen's tap does;
   - if it's one piece with the basin, it stays as it was made, and the pictures say so.
-- **A proposal, not built:** a towel rail by the bath and a thin metal edge round the mirror would give the
-  bathroom's upgrade more to show. Both would be in the finish. They'd add about 4 parts, and the flat is at 314 of
-  its 320. They'd only go in if Julie wants them, from pictures.
+- **Two proposals, prepared but switched off for players** (Executive Development, 2026-12-28). They would give the
+  bathroom's upgrade more to show, and they only go on if Julie approves them from version 156's pictures:
+  - **A towel rail** on the wall over the bath's ledge, at the end away from the taps. It's a bar 2.2 long, 1.6 over
+    the bath's top, on two posts 0.3 from the tiles. It's over the ledge, so it's out of every walk.
+  - **A thin edge round the mirror,** a plate behind the glass that shows 0.1 round it.
+  - **Both are in the bathroom's finish.** `Interiors.BATH_EXTRAS`'s `rail` and `mirrorEdge` switch each one on alone.
+  - **Parts:** the rail adds 3, the edge 1. With both, the flat is at 318 of its 320.
 
 **How each finish looks.** These are the same three in both rooms:
 - Silver is the pale one, 238, 236, 231, with shine 0.2.
@@ -780,7 +784,9 @@ included in both rooms. This is part of home buying: switched off, and nobody ca
 - None of them is Roblox's Metal, so the bath's three parts change from the brushed nickel to silver for everyone.
   That's Executive Development's call, because phones draw Roblox's Metal as brass or charcoal.
 - **One thing to watch:** the pale silver is close to the bathroom's white tiles (230, 228, 222). On the tiled wall
-  the mixer and riser may hardly show. Version 156's pictures will show whether they do.
+  the mixer and riser may hardly show. Version 156's pictures will show whether they do. If they don't show:
+  - the approved silver stays as it is, and the pictures show it that way;
+  - there's one more picture with a suggestion, the tiles behind the bath a shade darker. The silver doesn't change.
 
 **What it costs**, cash only. These are Executive Development's amounts, not yet confirmed by Julie. They're all in
 `Interiors.METAL_PRICES`, so a change is one number.
@@ -837,6 +843,7 @@ included in both rooms. This is part of home buying: switched off, and nobody ca
 **In version 156's turn (Studio), on the line Executive Development gives:**
 - The bath's three parts become the bathroom's finish. That's silver for everyone, since nobody can buy yet.
 - The kitchen becomes the pale silver (Julie's swap).
-- Pictures of the bathroom in the three finishes, next to the swapped kitchen, on a computer and on the phone.
+- Pictures of the bathroom in the three finishes, each with and without the rail and the edge, next to the swapped
+  kitchen, on a computer and on the phone.
 - The ceiling lights' rims looked at on the phone.
 - The basin's tap looked at in its model.

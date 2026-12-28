@@ -481,6 +481,74 @@ do
 	end
 	ok(rims > 0, "the flat has ceiling lights with rims")
 end
+-- (not approved) the towel rail and the mirror's edge: off for players; switched on (version 156's pictures),
+-- in the bathroom's finish, out of every walk, and the flat under its 320 parts
+local X = Interiors.BATH_EXTRAS
+ok(X.rail == false and X.mirrorEdge == false, "the towel rail and the mirror's edge are off for players")
+for _, m in { false, true } do
+	for _, nm in { "Bathroom.Bath.TowelRail.Bar", "Bathroom.Basin.MirrorEdge" } do
+		local found = false
+		for _, sp in InteriorLayout.build(ap1, nil, m) do
+			if sp.name == nm then found = true end
+		end
+		ok(not found, "switched off, nothing drawn: " .. nm)
+	end
+end
+X.rail, X.mirrorEdge = true, true
+for _, m in { false, true } do
+	local plan = if m then HomePlans.mirror(ap1) else ap1
+	local bathroom = room(plan, "Bathroom")
+	for _, name in finishNames do
+		local tag = " [" .. name .. (if m then ", mirrored" else "") .. "]"
+		local built = InteriorLayout.build(ap1, metalRecord("Silver", name), m)
+		local c = InteriorLayout.count(built)
+		eq(c.parts, 318, "both on: 4 parts more, 318" .. tag)
+		ok(c.parts <= 320, "within the flats' 320 parts" .. tag)
+		local by = {}
+		for _, sp in built do by[sp.name] = sp end
+		local ledge = by["Bathroom.Bath.Ledge"]
+		local lx0, lx1 = ledge.pos[1] - ledge.size[1] / 2, ledge.pos[1] + ledge.size[1] / 2
+		local lz0, lz1 = ledge.pos[3] - ledge.size[3] / 2, ledge.pos[3] + ledge.size[3] / 2
+		for _, n in { "Bar", "Post1", "Post2" } do
+			local sp = by["Bathroom.Bath.TowelRail." .. n]
+			ok(sp ~= nil and same(sp, METALS[name]), "the rail in the bathroom's finish: " .. n .. tag)
+			if sp then
+				-- a rod's length is along its axis
+				local hx = (math.abs(sp.axis[1]) * sp.size[1] + (1 - math.abs(sp.axis[1])) * sp.size[2]) / 2
+				local hz = (math.abs(sp.axis[3]) * sp.size[1] + (1 - math.abs(sp.axis[3])) * sp.size[3]) / 2
+				local fp = { sp.pos[1] - hx, sp.pos[1] + hx, sp.pos[3] - hz, sp.pos[3] + hz }
+				ok(fp[1] >= lx0 - 0.11 and fp[2] <= lx1 + 0.11 and fp[3] >= lz0 and fp[4] <= lz1,
+					"the rail over the bath's ledge: " .. n .. tag)
+				for _, clear in bathroom.clear do
+					ok(not overlaps(fp, clear), "the rail keeps " .. clear.name .. " clear: " .. n .. tag)
+				end
+				ok(sp.pos[2] > ledge.pos[2] + ledge.size[2] / 2 + 1, "the rail well over the ledge: " .. n .. tag)
+			end
+		end
+		local edge, glass = by["Bathroom.Basin.MirrorEdge"], by["Bathroom.Basin.Mirror"]
+		ok(edge ~= nil and same(edge, METALS[name]), "the mirror's edge in the bathroom's finish" .. tag)
+		if edge then
+			-- the glass's thin side is x (on the side wall): the plate behind it, larger by the edge each way
+			local thin = if glass.size[1] < glass.size[3] then 1 else 3
+			local wide = 4 - thin
+			ok(math.abs(edge.size[wide] - glass.size[wide] - 2 * X.EDGE) < 1e-6 and math.abs(edge.size[2] - glass.size[2] - 2 * X.EDGE) < 1e-6,
+				"the edge shows " .. X.EDGE .. " round the glass" .. tag)
+			-- (the side wall is the far side from the room's middle: its face is the larger distance)
+			local gFace = math.abs(glass.pos[thin]) - glass.size[thin] / 2
+			local eFace = math.abs(edge.pos[thin]) - edge.size[thin] / 2
+			local gBack = math.abs(glass.pos[thin]) + glass.size[thin] / 2
+			local eBack = math.abs(edge.pos[thin]) + edge.size[thin] / 2
+			ok(math.abs(gBack - eBack) < 1e-6 and math.abs((eFace - gFace) - 0.01) < 1e-6,
+				"the edge behind the glass's face, its back on the wall" .. tag)
+		end
+	end
+end
+X.rail = true
+X.mirrorEdge = false
+eq(InteriorLayout.count(InteriorLayout.build(ap1, nil, false)).parts, 317, "the rail alone: 317")
+X.rail, X.mirrorEdge = false, true
+eq(InteriorLayout.count(InteriorLayout.build(ap1, nil, false)).parts, 315, "the edge alone: 315")
+X.rail, X.mirrorEdge = false, false
 
 -- The metal finish's rules (Julie, 2026-12-28: "yes the finishes should cost money and yes they should be able
 -- to add it to the bathroom for an upgrade"). Silver is included; one bought stays the home's.

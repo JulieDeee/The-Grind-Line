@@ -305,6 +305,16 @@ Interiors.METAL_FINISHES = {
 	Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },
 }
 Interiors.METAL_INCLUDED = "Silver" -- what every kitchen and bathroom comes with
+-- Two proposals for the bathroom's metal finish (Executive Development, 2026-12-28), NOT approved: off for
+-- players until Julie approves them from version 156's pictures. Each can go on alone, and both are in the
+-- room's finish.
+Interiors.BATH_EXTRAS = {
+	rail = false, -- a towel rail on the wall over the bath's ledge: out of every walk
+	mirrorEdge = false, -- a thin edge round the basin's mirror
+	-- the rail: its bar `length` along the wall, `up` over the bath's top, on two posts `out` from the wall
+	RAIL = { length = 2.2, up = 1.6, out = 0.3, across = 0.08 },
+	EDGE = 0.1, -- how far the edge shows round the glass, a plate behind it
+}
 Interiors.GLASS = { material = "Glass", color = { 226, 236, 238 }, transparency = 0.7 } -- the bath screen
 -- the mirror: pale silver glass with no shine (a shine shows the sky, blue; Foil looked crumpled, 2026-12-27)
 Interiors.MIRROR = { material = "Glass", color = { 196, 202, 206 } }

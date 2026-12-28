@@ -682,15 +682,39 @@ local function bath(room: any, p: any, choice: string, set: any, out: { Spec }, 
 	part(out, room, room.id .. ".Bath.Mixer", "InteriorSet", attrs, f.at(wallA + inward * 0.125, dMid, set.h + 1.2), endBox(0.8, 0.22, 0.25), metal)
 	part(out, room, room.id .. ".Bath.Riser", "InteriorSet", attrs, f.at(wallA + inward * 0.1, dMid, set.h + 3.0), endBox(0.08, 3.0, 0.08), metal)
 	part(out, room, room.id .. ".Bath.ShowerHead", "InteriorSet", attrs, f.at(wallA + inward * 0.3, dMid, set.h + 4.55), endBox(0.5, 0.1, 0.5), metal)
+	-- (not approved: Interiors.BATH_EXTRAS.rail) a towel rail on the wall at the ledge's end, over the ledge,
+	-- so it's out of every walk: a bar along the wall on two posts
+	local X = Interiors.BATH_EXTRAS
+	if X.rail and set.ledge and ledge >= 1 then
+		local R = X.RAIL
+		local wallB = -endA -- the ledge end: the face of that wall's tiles
+		local outB = -inward -- out of that wall, into the room
+		local y = set.h + R.up
+		local ALONG = { f.fx, 0, f.fz }
+		local OUT = { f.fz, 0, -f.fx }
+		local rattrs = { Room = room.id, Kind = "TowelRail", Choice = choice, Place = p.id }
+		rod(out, room, room.id .. ".Bath.TowelRail.Bar", rattrs, f.at(wallB + outB * R.out, dMid, y), ALONG, R.length, R.across, metal)
+		for k, sign in { -1, 1 } do
+			rod(out, room, room.id .. ".Bath.TowelRail.Post" .. k, rattrs,
+				f.at(wallB + outB * R.out / 2, dMid + sign * (R.length / 2 - R.across), y), OUT, R.out, R.across, metal)
+		end
+	end
 end
 
-local function basin(room: any, p: any, choice: string, set: any, out: { Spec }, _metal: any)
+local function basin(room: any, p: any, choice: string, set: any, out: { Spec }, metal: any)
 	local f = frame(p)
 	prop(out, room, room.id .. ".Basin", p.id, "Basin", choice, set.prop, f.at(0, -f.D / 2 + set.d / 2, set.h / 2), set.w, set.h, set.d, { f.fx, f.fz }, true)
 	if set.mirror then
 		local m = set.mirror
 		part(out, room, room.id .. ".Basin.Mirror", "InteriorSet", { Room = room.id, Kind = "Mirror", Choice = choice, Place = p.id },
 			f.at(0, -f.D / 2 + TILE_OFF + 0.03, m.bottom + m.h / 2), f.box(m.w, m.h, 0.06), Interiors.MIRROR)
+		-- (not approved: Interiors.BATH_EXTRAS.mirrorEdge) a plate in the room's finish behind the glass, showing
+		-- round it: 0.01 proud of the tiles under it and 0.01 behind the glass's face
+		local e = Interiors.BATH_EXTRAS.EDGE
+		if Interiors.BATH_EXTRAS.mirrorEdge then
+			part(out, room, room.id .. ".Basin.MirrorEdge", "InteriorSet", { Room = room.id, Kind = "MirrorEdge", Choice = choice, Place = p.id },
+				f.at(0, -f.D / 2 + TILE_OFF + 0.025, m.bottom + m.h / 2), f.box(m.w + 2 * e, m.h + 2 * e, 0.05), metal)
+		end
 	end
 end
 
