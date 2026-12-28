@@ -132,12 +132,28 @@ asked for:
 | Work | What it needs |
 |---|---|
 | Sweeping | at least 450 square studs of open floor, and aisles 5 or more wide |
-| Shelves | **nine clear places for a box,** 2 studs each, where a player can stand within 3 studs and doesn't block the aisle |
+| Shelves | **nine clear places for a box,** 2 studs each, where a player can stand within 3 studs and doesn't block the aisle. As built, see below |
 | The boxes | a back or side door with a flat spot outside it for the delivery, and bins beside it |
 | Windows | three or four front panes a player reaches from the porch or the sidewalk: no bench, stand or plant right in front, and the top edge no higher than 12 studs |
 | Leaves | the porch and the sidewalk in front, flat, 8 or more deep |
 | The counter | a place in front for picking up orders, a clear top to wipe, and a way in at least 5 wide |
 | Bikes | a clear place to stop by the door |
+
+**The nine box places as built** (World, 2026-12-28, main 01c92cb; `MM.BOXES` in tools/westbridge-build/MapleMarketWestbridgePlan.luau, in the shop's own x and z). Each has a 1.2-wide gap
+with no goods in it. Heights are the shelf's top above the floor; the floor is at y 0.8.
+
+| Places | Shelf's top | Clear above it |
+|---|---|---|
+| East wall, z 4 and z 10 | 2.7 | 1.0 |
+| East wall, z 7 and z 13 | 1.6 | 1.0 |
+| Middle shelves, both sides, z 8.5 | 2.55 | 0.92 |
+| Middle shelves, both sides, z 11.5 | 1.52 | 0.92 |
+| The east bakery rack | 3.15 | 1.22 |
+
+- **The box must be the small one: scale 0.85** (1.02 wide, 0.69 high), as the cars carry it (Config/Cargo). At the other deliveries' 1.3 it's 1.56 wide and 1.05 high, and goes through
+  the goods and the shelf above.
+- On the middle shelves the box goes at x 2.6 and 5.6: at 2.5 and 5.7 it stands just past the shelf's edge, and at the shelf's middle (3.05) it's out of reach from the standing spot.
+- To see in Studio when the job is built: each box in its gap, and none refused from its standing spot.
 
 ## 6. The first shop's name
 
