@@ -1,0 +1,216 @@
+# More landscaping, car care, events and deliveries, Levels 13 to 19 (Gameplay, 2026-12-27)
+
+**Status: a proposal. Nothing is built, and nothing goes into the game before Julie has seen it.** Section 8 answers the two questions about the business buildings.
+
+**Julie, verbatim (2026-12-27):**
+- "we need more landscaping 13 on, and car care in 18"
+- "some auto ideas could be the auto spa contracts you to clean 5, 6,7 differnt cars all over the city"
+- "they could go to the businesses and clean the employees cars too"
+- "we can do food drop off at these places, linens, take a cake to the event center or office buildings even homes"
+- "you could do the same for town hall and the community center they have alot of land"
+- "even the premier luxury car could have a small event"
+
+**In short**
+- **Six garden jobs, three at Level 13 and three at Level 14.** None of them mows. From Level 15 the plan already has enough.
+- **Five car care jobs from Level 17,** the Auto Spa's contract first. With the Fleet Wash Route that makes six, which is as many as a car care player needs (section 3).
+- **Four events and three deliveries for them,** one or two new ones a level from 15 to 18. Two more deliveries wait for new buildings.
+- **No job is cut.** Only the bigger versions replace anything: their own smaller ones.
+- **Every time is an estimate.** Each job is timed in Studio first. Pay and XP then follow the approved framework.
+
+## 1. The jobs at each level
+
+A job is counted once, by its biggest skill. Both of Julie's moves are in: Sawyer's painting at 17, and the south green mowing at 11 and 12, asked for by Mrs. Bennett (that part
+still waits for Julie).
+
+| Level | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+|---|---|---|---|---|---|---|---|---|
+| **Today, with both moves** | 69 | 67 | 69 | 71 | 69 | 67 | 56 | 47 |
+| **With what's already planned** | 69 | 67 | 69 | 71 | 72 | 73 | 73 | 65 |
+| **With this list too** | 69 | 67 | **72** | **77** | **79** | **82** | **89** | **83** |
+
+**By type, with everything in it** (in brackets: today, with both moves)
+
+| Level | Landscaping | Car care | Deliveries and warehouse | Property care | Cleaning | Animal care |
+|---|---|---|---|---|---|---|
+| 11 | 12 (12) | 7 (7) | 5 (5) | 20 (20) | 23 (23) | 2 (2) |
+| 12 | 12 (12) | 7 (7) | 12 (12) | 16 (16) | 18 (18) | 2 (2) |
+| 13 | **12** (9) | 7 (7) | 17 (17) | 13 (13) | 20 (20) | 3 (3) |
+| 14 | **12** (6) | 7 (7) | 19 (19) | 17 (17) | 19 (19) | 3 (3) |
+| 15 | **13** (5) | 7 (7) | 19 (19) | 18 (17) | 19 (18) | 3 (3) |
+| 16 | **15** (5) | 7 (7) | 19 (18) | 19 (17) | 19 (18) | 3 (2) |
+| 17 | **17** (3) | **6** (1) | 19 (15) | 21 (17) | 22 (18) | 4 (2) |
+| 18 | **16** (2) | **6** (1) | **14** (9) | 21 (15) | 22 (18) | 4 (2) |
+
+- **Deliveries alone,** by the game's own rule: 10 at Level 17 and 6 at Level 18 today; 14 and 11 with this list, and 13 at Level 18 once section 5's last two are in.
+- **"Planned" is** Level 15's and 16's plan, with The Green at 16, and the nine jobs for the park, the shop and Bridge Square at 17. Mr. Langford's whole properties are special calls
+  and aren't counted.
+- **Level 17 becomes the fullest, at 89.** That's well over the "about 60 to choose from" we aimed for earlier. It does no harm to the calls, but it's a lot to build at once. I'd open three
+  of the park and square jobs at 18 instead of 17, which makes 86 and 83.
+
+## 2. Landscaping, from Level 13
+
+What was missing: Levels 13 and 14 had nothing planned. The plan's own new jobs are mostly mowing, so these are weeding, planting, watering and leaves.
+
+| Job | Level | Who calls | What the player does | Tools | Estimate | Pay | XP |
+|---|---|---|---|---|---|---|---|
+| **Herb Garden Care** | 13 | Ms. Moretti | weed the restaurant's six raised herb beds, plant new herbs in the gaps, water them and the strip under the kitchen windows | trowel, watering can | 90 s | $190 | 150 |
+| **Commons Flower Beds** | 13 | Ms. Tran | weed and water the beds at the lake walks, the bandstand steps and Town Hall's walk | trowel, watering can | 135 s | $280 | 205 |
+| **Dealership Gardens** | 13 | Ms. Young | weed, plant and water Economy Motors' two front beds, then Premier's front beds next door | trowel, watering can | 105 s | $220 | 165 |
+| **Welcome Sign Garden** | 14 | Mrs. Bennett | plant and water the flowers in front of the Welcome to Westbridge sign; weed the four beds at the bridge's corners | trowel, watering can | 120 s | $250 | 185 |
+| **Creek Trail Leaves** | 14 | Ms. Tran | blow the leaves off the trail east of the bridge, pick up the litter, water the flowers beside the benches | blower, trash bags, watering can | 120 s | $250 | 185 |
+| **Commerce Way Beds** | 14 | Ms. Jensen | weed and water the front beds at Collision & Recovery and Auto Service; blow the leaves under the birches | trowel, watering can, blower | 105 s | $220 | 165 |
+
+- **They replace nothing,** and they keep ringing for five more levels, so Levels 15 to 18 have them too.
+- **Creek Trail Leaves isn't Level 16's Trail Grounds twice.** That one mows west of the bridge. This one is the east side, and nobody mows.
+- **Already planned, for comparison:** Bandstand Lawns, Community Center Grounds and Club Plaza Care at 15; Trail Grounds and The Green at 16; the Maplewood park's lawns, Park Lawns and Park Paths at 17.
+
+**What they need**
+- **World:** a marker over each bed (nobody sees it) that says where weeds, new plants and water go. **No plant comes out and none is moved.** New plants go only where there's bare soil now.
+- **Gameplay:** today's garden work starts on empty soil. Beds that are already full need one small addition, so weeds stand in the gaps and watering works on the plants that are there. One
+  addition serves all six jobs.
+- **Transportation & Logistics:** whether a player can safely work at the bridge's corners, right beside the boulevard.
+- **Residential:** nothing.
+
+**Looked at, not proposed**
+- **Trimming hedges:** there's no hedge tool. It would be a new tool and a new kind of work, for a later level.
+- **The townhomes' and apartments' gardens:** they're in Mr. Langford's whole properties at Level 15, so it would be the same beds twice.
+- **The office park and the Enterprise Center's forecourt:** neither has flower beds, only trees and leaves. They're good leaf jobs to hold for later.
+
+## 3. Car care, Levels 17 to 19
+
+The dealers' details end after Level 16. They already grow from two cars to five, and only two of the lots have five cars with room, so a bigger version there would be the same job again.
+
+| Job | Level | Who calls | What the player does | Estimate | Pay | XP | Comes after |
+|---|---|---|---|---|---|---|---|
+| **Auto Spa Contract, 5 cars** | 17 | Mr. Delgado | wash, rinse and polish five customers' cars where they're parked round the city | 195 s | $405 | 280 | |
+| **Auto Spa Contract, 6 cars** | 18 | Mr. Delgado | the same with six cars, other cars and other places | 225 s | $470 | 320 | replaces the 5 |
+| **Auto Spa Contract, 7 cars** | 19 | Mr. Delgado | the same with seven | 270 s | $565 | 380 | replaces the 6 |
+| **Employees' Cars** | 17 | Mr. Langford, Mrs. Ingram or Mrs. Chen | five employees' cars, side by side in one business's car park | 150 s | $315 | 225 | |
+| **Work Truck Detail** | 17 | Mr. Turner | Commercial Motors' box trucks, utility truck and day cab | 165 s | $345 | 245 | Fleet Detail, which ends at 16 |
+| **Tow Truck Wash** | 17 | Ms. Jensen | the two tow trucks, then two cars in the yard | 120 s | $250 | 185 | Collection Detail, which ends at 16 |
+| **Truck Stop Wash** | 17 | Mr. Dawson | wash the three big rigs' cabs at the Travel Center | 105 s | $220 | 165 | |
+| **Truck Stop Wash, whole rigs** | 18 | Mr. Dawson | the cabs and the trailers | 225 s | $470 | 320 | replaces the one before |
+
+Tools: sponge, hose and cloth, as in every car wash; the pressure washer for the rigs. The Fleet Wash Route stays beside them, with its sixth vehicle from Level 15.
+
+**How many jobs a car care player needs: six.** A script ran 150 sessions of 50 calls with the game's own way of choosing calls, for a player whose Preferred Work is car care:
+
+| Car care jobs | Car calls out of 50 | The job heard most | The same caller and job again within five calls |
+|---|---|---|---|
+| Level 16 today: 7 | 26 | 5 times | 1.5 times |
+| Level 17 today: 1 | 12 | 12 times | 9.7 times |
+| Level 17 with 3 | 25 | 14 times | 3.3 times |
+| Level 17 with 5 | 26 | 7 times | 2.8 times |
+| **Level 17 with all 6** | 25 | **6 times** | **1.8 times** |
+| **Level 18 with all 6** | 25 | **6 times** | **2.0 times** |
+
+From three jobs up, the job heard most at Levels 17 and 18 is Employees' Cars. Its three callers are three different businesses.
+
+### The two kinds of contract
+
+**I recommend two jobs, not one that takes turns.** They feel different (riding round the city, or one busy car park), they take different times, so one fair price wouldn't fit both, and
+two callers keep the phone varied.
+
+**Cars all over the city**
+- **It fits in five minutes by bike,** if the cars stand at no more than four places: about 190 s for five, 225 s for six and 265 s for seven. On foot it's about a minute longer, so seven cars would
+  run past five minutes. On foot I'd give all seven at three places. Nothing is padded, and no wash gets shorter.
+- **Soap and water need nothing new.** The tools come into the player's hands at each car and the bucket stands beside it. It's the same on foot, by bike and by car.
+- **Hardly any cars stand there today.** Outside Motor Row the city has five customers' cars at Westbridge Produce, too close together to walk round, and one pickup at a gas pump. None at homes, offices or Town Hall.
+- **So the job brings its cars with it,** as Event Setup brings its chairs. They're there while the job is on, with other colors and other places each time, and gone afterwards. The library's
+  parked sedan and SUV are about five parts each, so seven cars are about 35.
+- **Where they can stand:** Willow Crescent's nine driveways, the residents' parking (14 spaces), the office park (48), the Academy, Commerce Park's east lots, Sawyer's car park and the
+  Travel Center's four spaces. **Not** at Commerce Park's west lots, where the cars' backs reach the road. Town Hall has no car park.
+- **Room:** a player needs 2 studs clear all round. Side by side in the stalls leaves only about 2 between two cars, so it's every second stall. On a driveway the house side needs a look in Studio.
+- **Two players at once:** each place is held for one player, so the second gets other places.
+
+**Employees' cars**
+
+| Business | Who calls | Where |
+|---|---|---|
+| Fernway, office park | Mr. Langford | the lot behind the offices, 48 stalls |
+| Transport & Logistics Academy | Mrs. Ingram | the car park inside the gate, two rows |
+| Star Laundry | Mrs. Chen | Commerce Park's east lot, off the road |
+
+- **The business changes each time.** The hotel, the corporate campus and the small business premises can join when they're built, since their car parks are outside.
+- **No business has employees' cars standing in its lot today,** so these come with the job too.
+
+**What car care needs from others**
+- **Transportation & Logistics:** a yes to the parked cars coming and going, and a check that nobody stands in a traffic lane beside one.
+- **World:** the exact stalls and driveways.
+- **Gameplay:** cars that come with a job, and washing a 73-stud rig from the ground. Today's limit is 24 long and 9.5 tall, the Fleet Wash Route aside. Which of Mr. Turner's trucks have room
+  all round has to be checked in Studio.
+
+## 4. Events, Levels 15 to 18
+
+| Event | Level | Where | Who calls | What the player does | Estimate | Pay | XP |
+|---|---|---|---|---|---|---|---|
+| **Garden Party** | 15 | Town Hall's lawn, under the trees | Ms. Parker | ten round high tops, a centerpiece on each, eight chairs. No tent | 90 s | $190 | 150 |
+| **Wedding Setup** | 16 | the open field beside the Community Center | Ms. Parker | the flower arch, the bride and groom's table with two chairs, six round tables with 36 chairs, the centerpieces | 150 s | $315 | 225 |
+| **New Car Night** | 17 | Premier Automotive | Mr. Quinn | six high tops round the new car on show, champagne glasses on each, eight chairs | 90 s | $190 | 150 |
+| **Tent Party** | 18 | the lawn by the bandstand | Ms. Parker | the white tent stands ready; set out the dance floor, ten high tops and 30 chairs | 180 s | $375 | 265 |
+
+- **One new event a level,** so the calls don't turn into nothing but parties. Tent Party opens just as Event Setup ends (Level 17).
+- **No event has any car washing in it.** Julie: "no i want car care and events seprate".
+- **The wedding brings Maplewood back.** Today no Maplewood customer calls after Level 15.
+- **A party and a mower never meet.** As on the event lawn today, one job at a time has the place, and the tables go when it's over. The same goes for the field's big mowing job at Level 16 and for
+  Town Hall's lawn.
+- **All the furniture is in the shared library already:** the arch, the round tables, the gold chairs, the high tops, the centerpieces, the tent, the lights and the dance floor.
+- **What six fully laid tables cost a phone:** one table for six with its plates, glasses and cutlery is 69 parts, so six are 414. Event Setup puts out about 110 pieces. **I'd lay only the bride and
+  groom's table.** The six big ones get their cloth, chairs and flowers. That's about 80 parts in all, less than Event Setup. How smoothly it runs is still to be measured.
+- **World:** where each table goes under Town Hall's two trees, on the field and in front of Premier, clear of the paths and the doors.
+
+## 5. Deliveries for Level 18
+
+| Job | Level | Who calls | What the player does | Estimate | Pay | XP | Needs |
+|---|---|---|---|---|---|---|---|
+| **Party Linens** | 16 | Ms. Vasquez | take the tablecloths from Brightwater Linen to a party, and lay them out | 105 s | $220 | 165 | the events |
+| **The Cake** | 17 | Ms. Moretti | take a cake to a party, an office or a home, and set it on the table | 90 s | $190 | 150 | the events |
+| **Party Food** | 18 | Mrs. Becker | take the food from Harvest Foods to a party, and set out the trays | 105 s | $220 | 165 | the events |
+| **Restaurant Row Round** | 18 | Mr. Ortiz | fresh produce to the café and the restaurants | 105 s | $220 | 165 | Restaurant Row |
+| **Hotel and Office Round** | 18 | Mr. Hayes | parcels to the towers' lobbies and the hotel's door | 105 s | $220 | 165 | the towers and the hotel |
+
+- **The first three need no new building.** That alone brings Level 18 from 6 deliveries to 11, with the two planned for Maple Market Westbridge.
+- **The cake comes from The Copper Spoon** until there's a bakery. At an office or a home the player leaves it at the door.
+- **Carrying it carefully,** so a bumpy trip costs part of the tip, is new work for Gameplay. The job runs without it, and it can come later.
+
+## 6. Outside only, and the pet shop
+
+- **Every job here respects Julie's rule** for the towers, the hotel, the campus and the suppliers: nothing indoors, a door or a lobby at most.
+- **The pet shop** could give animal care two jobs once it's built. They aren't in the table.
+  - **Pet Shop Morning:** fill the food and water bowls, sweep the floor, wipe the glass.
+  - **Pet Shop Dogs:** walk two of its dogs along the Commons and back.
+
+## 7. What Julie decides
+
+| Question | My recommendation |
+|---|---|
+| The six garden jobs at 13 and 14? | **Yes, all six** |
+| The Auto Spa's contract with 5, 6 and 7 cars at 17, 18 and 19? | **Yes** |
+| Employees' cars as a job of its own? | **Yes,** at three businesses to start |
+| Trucks, tow trucks and rigs beside them? | **Yes.** Without them there are only three car care jobs, and they repeat |
+| Cars that come with the job and go afterwards? | **Yes** |
+| The four events, one a level? | **Yes** |
+| Place settings on the wedding's six big tables? | **No,** only on the bride and groom's |
+| Three of the park and square jobs at 18 instead of 17? | **Yes** |
+
+If this is too much at once, I'd build it in this order: the garden jobs, the car care jobs, then the events with their deliveries.
+
+## 8. The two questions about the business buildings
+
+**Does Level 17's business need anything inside site 25 (business services)? No.**
+- Registration, hiring and contracts already have their desks in the Enterprise Center. They're built and don't do anything yet. Each player gets their own prompt there, so nobody waits in line.
+- The money side is planned in the phone's Wallet, and the bank branch is built with an inside.
+- **So sites 25 and 24 can both be outside only.** The roadmap's "Level 17 needs 22 and 25" becomes just 22. Level 17's business plan itself isn't written yet.
+
+**Are the six units of the small business premises (22) enough? Yes, if a unit works like a home's address. Not with one owner each.**
+- A server holds 36 players, and with a first and a second business each that's up to 72 businesses for six units.
+- **Several owners can share a unit, as Julie approved for homes:** each sees their own inside, and the door opens only for the owner and their guests. The home-buying code can be used again.
+- **What it means outside:** the building looks the same to everyone. A business's own name on the sign shows only on its owner's screen, and the windows need blinds.
+- **It needs Julie's yes,** since so far it's approved for homes only.
+
+## 9. Where the numbers come from
+
+- **The counts** come from the game's own settings and rules for who calls at which level, with the planned and proposed jobs added by script. A planned job's biggest skill is my estimate.
+- **The times** come from work already timed in Studio: a car 25 s and about 6 s to the next one beside it, about one weed, plant or watered spot a second, a chair 2 s, a table 4 s.
+- **Pay and XP** follow the framework at the usual level for two kinds of work, three stops or more, or special gear.
+- **The places** were read from the builders' files, not looked at in Studio. Every bed, stall and table still gets a look there before it's built.
