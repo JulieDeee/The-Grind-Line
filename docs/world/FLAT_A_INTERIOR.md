@@ -904,3 +904,23 @@ Julie, nothing changed):**
   - If she picks one, two lines change: `Interiors.METAL_FINISHES.Chrome` and the test that pins chrome's colour.
 - **The flat swatches:** `captures/metal-finishes-v156/40-ESTIMATE-chrome-options.png` (estimates, not game
   pictures).
+
+**Chrome's pictures (Interior Design's picture turn, 2026-12-28, 17:51 to 17:57; Play only, nothing in Edit, the config
+unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to 45 are "Silver | Chrome now | B | D"
+(kitchen, bath from the tap end, bath close up; on the computer, then on the phone), and 46 and 47 compare D with E.
+- **Measured on screen** (distance from silver):
+
+| Chrome | Fridge, computer | Fridge, phone | Bath riser | Blue over red, fridge |
+|---|---|---|---|---|
+| Now: 202, 201, 199 | 6 | 6 | 4 | +1 |
+| B: 166, 171, 180 | 17 | 17 | 21 | +21 |
+| D: 150, 156, 166 | 23 | 23 | 26 | +27 |
+| E: 154, 155, 156 (an extra) | 22 | 22 | about 25 | +14 |
+
+- **What the pictures show:**
+  - The estimates were close on distance: B, D and E all stand apart from silver.
+  - In the bathroom, all three show as a clear darker line on the tiles, where silver shows lighter.
+  - B and D lean blue more than estimated, on the phone too. They read blue-grey rather than steel.
+  - E, a deeper neutral grey, is almost as far from silver as D, with half the blue. It reads as grey steel.
+- **For Julie:** E for a grey steel chrome, or D for a cooler, bluer one. Silver, gold and the prices stay as approved.
+  Chrome changes only on her yes.
