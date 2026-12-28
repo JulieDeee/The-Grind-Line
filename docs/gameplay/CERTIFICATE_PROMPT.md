@@ -18,6 +18,14 @@ The upload needs Julie's yes, as always. The folder stays out of git, like the o
 
 For a later course, change "a warehouse forklift" to that course's vehicle and keep the rest, so they make a set.
 
+## The picture is in (2026-12-28)
+
+Julie made it: `assets/Certificates/ForkliftCertificate.png`, 3072 x 2048, sha1 bdb8838ed0b6. Checked: no words or marks in it, and the space
+for the words is empty. NOT uploaded: that waits for Julie's yes. Where the words can go, as shares of the picture's width and height:
+
+- Free paper inside the gold line: x 0.10 to 0.90, y 0.09 to 0.63 (the seal starts at y 0.655).
+- Beside the seal: x 0.10 to 0.40 on the left and 0.60 to 0.90 on the right, y 0.70 to 0.84.
+
 ## What the game writes on it
 
 | Where | Words |
@@ -36,4 +44,4 @@ For a later course, change "a warehouse forklift" to that course's vehicle and k
 3. **Players who passed before this** (Julie) get it too: the save already holds the credential and its day. They see it once when they
    next come in, with no XP a second time.
 
-**Julie's to decide:** whether it can also hang in a frame on the wall at home.
+**Not on the wall at home** (Julie, 2026-12-28: "No"). It lives in Skills only.
