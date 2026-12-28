@@ -89,6 +89,11 @@ As today, plus `homes` while the switch is on:
 - **`Homes.get(id)`** (`Config/Homes`) gives any home in the shape `Lifestyle.HOMES` has today: `name`, `address`, `district`, `spots` and `decor`, with `room`
   and `kind` on each place, living room first.
 
+**For the inside (Interior Design), 2026-12-27:**
+- On the player's screen, `HomeController.near()` gives the bought homes drawn now: those within 140 studs, until 170, the two
+  nearest at most. `HomeController.onNear(fn)` tells when they change. The furniture and the inside are drawn in the same homes.
+- On the server, `HomeService.homesOf(player)` gives the homes they've bought, never the studio. It's empty while homes aren't for sale.
+
 ## 5. Furniture
 
 - **`HomeAction(action, placeId, itemId, homeId)`:** the new last value says which home. Without it, the one they live in, as today. A piece that had to come

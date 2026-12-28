@@ -12737,6 +12737,22 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		end
 		eq(frozen(server.data), before, "nothing in the save changed")
 		eq(server.home.snapshot(me).homes, nil, "the Home app gets what it always got")
+		server.data.Homes.Owned = { [A2] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 } }
+		eq(#server.home.homesOf(me), 0, "no home's inside is sent to anyone")
+	end)
+	-- (InteriorService: whose homes' models a player's screen gets)
+	withHomesOpen(function()
+		server.data = homeSave(16, 0)
+		server.loaded(me)
+		eq(#server.home.homesOf(me), 0, "the studio isn't one of them")
+		local home = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+		server.data.Homes.Owned = { [A2] = home, [A3] = home, FarAwayHome = home }
+		server.data.Homes.Current = A3
+		local before = frozen(server.data)
+		eq(table.concat(server.home.homesOf(me), " "), `{A3} {A2}`, "theirs, the one they live in first; none this server can't show")
+		eq(frozen(server.data), before, "asking changes nothing")
+		server.data = nil
+		eq(#server.home.homesOf(me), 0, "nothing before the save has loaded")
 	end)
 	withHomesOpen(function()
 		server.data = homeSave(16, 24300, { "UrbanLivingSofa", "UrbanLivingTV", "UrbanLivingSkylinePrint" })
@@ -13000,6 +13016,158 @@ test("home buying: on the player's own screen, any of their homes can be asked f
 		eq(home.interiorOf(A2).Look, "UrbanLiving", "the look that's saved")
 		eq(home.interiorOf(A2).Changes["Living.Walls"], "PaintSage", "and the paint")
 		eq(home.interiorOf(A3).Look, "", "a home for sale is plain")
+		eq(#home.near(), 0, "near none of them")
+	end)
+end)
+
+test("home buying: the paint and the furniture are drawn in the same homes, the two nearest", function()
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local V = require("@lune/roblox").Vector3
+	local update: any, loop: any = nil, nil
+	local function thing(fields: any): any
+		function fields.IsA()
+			return true
+		end
+		function fields.IsDescendantOf()
+			return true
+		end
+		return fields
+	end
+	local tagged = {}
+	for i, id in { A2, A3, A4 } do
+		local floor = thing({ Position = V.new(i * 100, 0, 0) })
+		function floor.GetAttribute()
+			return 0
+		end
+		local model = thing({})
+		function model.GetAttribute()
+			return id
+		end
+		function model.FindFirstChild(_, name)
+			return if name ~= "Floors"
+				then nil
+				else {
+					GetChildren = function()
+						return { floor }
+					end,
+				}
+		end
+		table.insert(tagged, model)
+	end
+	local root = { Position = V.new(0, 0, 0) }
+	local modules: any = {
+		Players = {
+			LocalPlayer = {
+				Character = {
+					FindFirstChild = function()
+						return root
+					end,
+				},
+			},
+		},
+		CollectionService = {
+			GetTagged = function()
+				return tagged
+			end,
+		},
+		Workspace = {
+			FindFirstChild = function()
+				return nil
+			end,
+		},
+		ReplicatedStorage = {
+			Shared = {
+				Config = { Homes = Homes, Items = Items, Lifestyle = Lifestyle },
+				Util = { HomeLayout = HomeLayout },
+				Net = {
+					event = function()
+						return {
+							OnClientEvent = {
+								Connect = function(_, fn)
+									update = fn
+								end,
+							},
+						}
+					end,
+				},
+			},
+		},
+	}
+	withHomesOpen(function()
+		local started, telling = false, false
+		local home = luau.load(fs.readFile("src/client/Controllers/HomeController.luau"), {
+			debugName = "HomeController",
+			environment = {
+				game = {
+					GetService = function(_, name)
+						return modules[name]
+					end,
+				},
+				script = { Parent = { Pieces = { pin = function() end } } },
+				require = function(module)
+					return module
+				end,
+				Color3 = {
+					fromRGB = function()
+						return nil
+					end,
+				},
+				Instance = {
+					new = function()
+						return { Destroy = function() end }
+					end,
+				},
+				task = {
+					-- the first thing started is the look around, once a second; then only who's told
+					spawn = function(fn)
+						if not started then
+							started = true
+							loop = coroutine.create(fn)
+							coroutine.resume(loop)
+						elseif telling then
+							fn()
+						end
+					end,
+					delay = function() end,
+					wait = function()
+						coroutine.yield()
+					end,
+				},
+			},
+		})()
+		home.Start()
+		telling = true
+		local told = 0
+		home.onNear(function()
+			told += 1
+		end)
+		local function at(x: number): string
+			root.Position = V.new(x, 0, 0)
+			local ok, why = coroutine.resume(loop)
+			assert(ok, why)
+			return table.concat(home.near(), " ")
+		end
+		local function have(ids: { string })
+			local homes: any = { [STUDIO] = { spots = {}, decor = {} } }
+			for _, id in ids do
+				homes[id] = { spots = {}, decor = {}, look = "", changes = {} }
+			end
+			update({ current = STUDIO, spots = {}, decor = {}, homes = homes })
+		end
+		have({ A2, A4 })
+		eq(at(-41), "", "too far from any")
+		eq(told, 0, "nothing to tell")
+		eq(at(-39), A2, "141 studs is too far, 139 is near")
+		eq(at(-69), A2, "a little further off, it stays")
+		eq(told, 1, "told once")
+		eq(at(-71), "", "then it goes")
+		eq(at(210), `{A4} {A2}`, "two of theirs, the nearest first; never the one for sale between them")
+		eq(told, 3, "told of each change")
+		have({ A2, A3, A4 })
+		eq(at(210), `{A3} {A4}`, "just bought, and three near: the two nearest")
+		have({ A2, A4 })
+		eq(table.concat(home.near(), " "), A4, "one given up is gone at once")
+		eq(at(210), `{A4} {A2}`, "and the next nearest takes its place")
 	end)
 end)
 

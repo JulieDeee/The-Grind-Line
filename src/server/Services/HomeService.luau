@@ -106,6 +106,19 @@ function HomeService.snapshot(player: Player): any
 	}
 end
 
+-- The homes a player has bought, by id, never the studio: the ones this server can show. None while homes
+-- aren't for sale, or before the save has loaded. InteriorService (Interior Design) asks once a second.
+function HomeService.homesOf(player: Player): { string }
+	local data = PlayerDataService.get(player)
+	local out = {}
+	for _, id in if data and Homes.open() then HomeSave.list(data, WORLD) else {} do
+		if id ~= WORLD.first then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
 function HomeService.send(player: Player)
 	Net.event("HomeUpdate"):FireClient(player, HomeService.snapshot(player))
 end

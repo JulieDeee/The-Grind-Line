@@ -51,6 +51,7 @@ local snapshot: Snapshot? = nil
 local preview: { placeId: string, itemId: string, token: number, homeId: string? }? = nil
 local previewToken = 0
 local listeners: { () -> () } = {}
+local nearListeners: { () -> () } = {}
 local folder: Folder? = nil
 local hidden: { [Instance]: boolean } = {} -- the studio's own pieces and markers hidden here
 
@@ -369,6 +370,9 @@ local function checkNear()
 	if not same then
 		nearHomes = now
 		render()
+		for _, fn in nearListeners do
+			task.spawn(fn)
+		end
 	end
 end
 
@@ -406,6 +410,24 @@ end
 
 function HomeController.onChanged(fn: () -> ())
 	table.insert(listeners, fn)
+end
+
+-- (Home buying) The bought homes drawn now, the nearest first, two at most: those the player is near.
+-- InteriorController draws the insides of the same ones. `onNear` tells when they change; what's in one of
+-- them is onChanged's.
+function HomeController.near(): { string }
+	local homes = snapshot and snapshot.homes
+	local out = {}
+	for _, id in nearHomes do
+		if homes and homes[id] then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+function HomeController.onNear(fn: () -> ())
+	table.insert(nearListeners, fn)
 end
 
 -- The home a page means: the one named, else the one they live in, else the studio.
