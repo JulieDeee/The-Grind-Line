@@ -107,7 +107,7 @@ still mown in three strips. It kept the 210 s and $440 of the plan.
 - **The forklift course (QA's find):** a run club's banner stays off during the course, Leave works at the first tap, and the banner comes back.
 - **Not seen:** the "Talk" button on a phone. Studio's simulated phone draws no such button, for ordinary doors either. A real phone has to show it.
 
-## Found, not changed
+## Found while testing
 
 - **Fixed for version 155: by 7 Linden Court the Big Neighborhood Walk's trail cut along the low garden wall,** and the test player caught on the
   gate pier. Skip is collected before Duke now. Walked three times in Studio (2026-12-28): the trail keeps to the middle of the walk from Duke's to the
