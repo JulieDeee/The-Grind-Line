@@ -258,24 +258,50 @@ local function ground()
 		if inside and (#pts == 0 or s % 4 == 0) then table.insert(pts, p) end
 		prev = inside
 	end
-	-- the centroid (a convex shape: the crescent turns one way all round)
-	local cx, cz = 0, 0
-	for _, p in pts do cx += p[1]; cz += p[2] end
-	cx, cz = cx / #pts, cz / #pts
-	local ym = Y.lawn / 2
-	local hub = V(cx, ym, cz)
-	local area = 0
-	for i = 1, #pts do
-		local a, b = pts[i], pts[i % #pts + 1]
-		local va, vb = V(a[1], ym, a[2]), V(b[1], ym, b[2])
-		local c = (va - hub):Cross(vb - hub).Y
-		if math.abs(c) > 0.01 then
-			WB.triangle(m, "Lawn", hub, va, vb, Y.lawn, LOOK.lawn)
-			area += math.abs(c) / 2
+	-- the lawn in plain blocks, one per band BAND deep across the polygon (a convex shape: the crescent turns
+	-- one way all round), each as wide as the polygon anywhere in its band. So a block's ends reach at most
+	-- BAND past the line, still under the sidewalk (the line is 1 in from its back edge, the kerb 5 in) and
+	-- above the kerb ramps' slope there. (A fan of long thin wedges from the middle drew about 460,000
+	-- triangles from the north tip, read in Play on 2026-12-28; a block draws twelve.)
+	local BAND = 2
+	local function across(z)
+		local x0, x1 = math.huge, -math.huge
+		for i = 1, #pts do
+			local a, b = pts[i], pts[i % #pts + 1]
+			if (a[2] - z) * (b[2] - z) <= 0 then
+				if a[2] == b[2] then
+					x0, x1 = math.min(x0, a[1], b[1]), math.max(x1, a[1], b[1])
+				else
+					local x = a[1] + (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2])
+					x0, x1 = math.min(x0, x), math.max(x1, x)
+				end
+			end
 		end
+		return x0, x1
+	end
+	local zTop = math.huge
+	for _, p in pts do zTop = math.min(zTop, p[2]) end
+	local area, blocks = 0, 0
+	local za = zTop
+	while za < zCut - 0.01 do
+		local zb = math.min(za + BAND, zCut)
+		local x0, x1 = math.huge, -math.huge
+		for _, z in { za, zb } do
+			local a, b = across(z)
+			x0, x1 = math.min(x0, a), math.max(x1, b)
+		end
+		for _, p in pts do
+			if p[2] > za and p[2] < zb then x0, x1 = math.min(x0, p[1]), math.max(x1, p[1]) end
+		end
+		if x1 - x0 > 0.05 then
+			WB.rect(m, "Lawn", x0, za, x1, zb, 0, Y.lawn, LOOK.lawn)
+			area += (x1 - x0) * (zb - za)
+			blocks += 1
+		end
+		za = zb
 	end
 	m:SetAttribute("Area", math.floor(area))
-	return m, string.format("lawn %.0f square studs in %d pieces; greybox slab %s", area, #pts * 2, aside > 0 and "set aside" or "not found")
+	return m, string.format("lawn %.0f square studs in %d blocks; greybox slab %s", area, blocks, aside > 0 and "set aside" or "not found")
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -292,7 +318,7 @@ local function walks()
 	WB.path(loop, "Pavers", pts, PK.WALK, 0, Y.pave, LOOK.pavers, true)
 	-- the forecourt at the south gate, level with Market Street's sidewalk
 	local F = PK.FORECOURT
-	WB.rect(m, "Forecourt", F.x0, F.z0, F.x1, F.z1 + 0.6, 0, Y.fore, LOOK.pavers)
+	WB.rect(m, "Forecourt", F.x0, F.z0, F.x1, F.z1, 0, Y.fore, LOOK.pavers) -- (to Market Street's sidewalk, not under it: both tops are 0.8)
 	-- the walks in
 	local links = WB.model(m, "WalksIn")
 	for _, k in PK.LINKS do
@@ -441,7 +467,9 @@ local function crossings()
 				end
 			end
 			-- the zebra, kerb to kerb, and the centre line's dashes across it moved aside
-			local pk, hk = (WC.offset(sc, -WC.HALF)), (WC.offset(sc, WC.HALF))
+			-- (0.1 past each kerb: on a bend the kerbs' points stand a little under 16 apart, and the 4-stud
+			-- stripe rule would then paint only three)
+			local pk, hk = (WC.offset(sc, -WC.HALF - 0.1)), (WC.offset(sc, WC.HALF + 0.1))
 			WB.crosswalk(cm, V3(pk), V3(hk), PK.CROSSING_W - 0.6, Y.road)
 			if paint then
 				for _, d in paint:GetChildren() do
@@ -469,8 +497,8 @@ local function playground()
 	WB.rect(m, "Rubber", cx, Pl.z0, Pl.x1, cz, 0, Y.rubber, LOOK.rubber)
 	WB.disc(m, "Rubber", V(cx, 0, cz), Pl.r, 0, Y.rubber - 0.004, LOOK.rubber)
 	-- a flush concrete edge where it meets the lawns (west and north), so the mowing stops on a clean line
-	WB.rect(m, "Edge", Pl.x0, Pl.z0, Pl.x0 + 0.35, Pl.z1, 0, Y.rubber + 0.002, LOOK.rubberEdge)
-	WB.rect(m, "Edge", Pl.x0, Pl.z0, Pl.x1, Pl.z0 + 0.35, 0, Y.rubber + 0.002, LOOK.rubberEdge)
+	WB.rect(m, "Edge", Pl.x0, Pl.z0, Pl.x0 + 0.35, Pl.z1, 0, Y.rubber + 0.012, LOOK.rubberEdge)
+	WB.rect(m, "Edge", Pl.x0, Pl.z0, Pl.x1, Pl.z0 + 0.35, 0, Y.rubber + 0.012, LOOK.rubberEdge)
 	local turns = { PlayStructure = -90, SwingSet = 0, SpringRider = 60 }
 	local k = 0
 	for _, it in PK.PLAY_ITEMS do
@@ -554,10 +582,12 @@ local function parkSign(parent)
 		front.Face = Enum.NormalId.Front
 		front.Parent = board
 	end
-	local px = S.w / 2 + 1.1
+	-- the piers as drawn, 1.5 wide with the board's ends let into them, so 4.8 stays clear each side of the
+	-- forecourt for the way in round the sign
+	local px = S.w / 2 + 0.25
 	for _, x in { -px, px } do
-		Build.box(s, "Pier", f, V(x - 0.8, 0, -0.55), V(x + 0.8, 5.9, 0.85), LOOK.stone)
-		Build.box(s, "Cap", f, V(x - 1.05, 5.9, -0.8), V(x + 1.05, 6.3, 1.1), LOOK.stone)
+		Build.box(s, "Pier", f, V(x - 0.75, 0, -0.55), V(x + 0.75, 5.9, 0.85), LOOK.stone)
+		Build.box(s, "Cap", f, V(x - 0.95, 5.9, -0.75), V(x + 0.95, 6.3, 1.05), LOOK.stone)
 		Build.part(s, "Ball", V(0.9, 0.9, 0.9), f * CFrame.new(x, 6.7, 0.15), { color = LOOK.stone.color, finish = LOOK.stone.finish, shape = Enum.PartType.Ball })
 	end
 	Build.box(s, "Rail", f, V(-S.w / 2 - 0.3, 1.2, -0.05), V(S.w / 2 + 0.3, 1.6, 0.6), { color = style.frame })
