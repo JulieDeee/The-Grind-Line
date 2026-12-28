@@ -1920,11 +1920,12 @@ layoutCall = function(wide: boolean)
 		end
 		local faceSize = math.clamp(room, 30, biggest)
 		-- What an ordinary call's customer says takes the lines it needs: first the room there is, then the
-		-- picture gives way (never under 64). Three lines or fewer: laid out as always.
+		-- picture gives way (never under 64), which also keeps the card 16 px off the buttons while it can.
+		-- Three lines or fewer: laid out as always.
 		if not whole and saying > QUOTE then
 			local spare = buttonsTop - 6 - (top + 34 + faceSize + placeExtra + 66 + QUOTE + cardHeight)
 			if spare >= 0 then
-				local less = math.clamp(saying - QUOTE - spare, 0, math.max(faceSize - 64, 0))
+				local less = math.clamp(saying - QUOTE - spare + 10, 0, math.max(faceSize - 64, 0))
 				faceSize -= less
 				quoteHeight = math.min(saying, QUOTE + spare + less)
 			end
