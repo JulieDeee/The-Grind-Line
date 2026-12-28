@@ -4750,7 +4750,7 @@ yards("WillowYardsFourToSix", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 4 to 6",
 	label = "Mow the three front yards",
-	leaves = WALKS,
+	leaves = WALKS_AND_DRIVES,
 	place = "Willow Crescent, Westbridge",
 	order = 180,
 	seconds = 120,

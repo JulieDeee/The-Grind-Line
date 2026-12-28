@@ -62,6 +62,9 @@ export type Site = {
 	-- and what their leaves are blown off after the lawns, of each home's lot: its `FrontWalk`, its `Driveway`. The
 	-- places the leaves and the front windows are done at are the job's own name with "Leaves" and "Windows".
 	paving: { string }?,
+	-- by address, a home whose paving isn't the others': the last 6 studs of a walk or a driveway on the crescent
+	-- lie under the ramp up to the sidewalk, and three homes' walks are hardly longer (Residential, 2026-12-28).
+	pavingAt: { [string]: { string } }?,
 	-- (Level 14) A round of parked work vehicles, one stop after another: each one's name on the job card,
 	-- the model's own name and the folder of Workspace it's somewhere under. The job starts at the first.
 	vehicles: { { name: string, model: string, under: { string } } }?,
@@ -302,6 +305,8 @@ WorkSites.LIST = {
 		property = "Willow Crescent yards 4 to 6",
 		yards = { "4 Willow Crescent", "5 Willow Crescent", "6 Willow Crescent" },
 		paving = { "FrontWalk" },
+		-- (room for one leaf on 5's walk, and for none on 6's)
+		pavingAt = { ["5 Willow Crescent"] = { "Driveway" }, ["6 Willow Crescent"] = { "Driveway" } },
 		called = "Willow Crescent",
 	},
 	{
@@ -310,6 +315,7 @@ WorkSites.LIST = {
 		property = "Willow Crescent yards 7 to 9",
 		yards = { "7 Willow Crescent", "8 Willow Crescent", "9 Willow Crescent" },
 		paving = { "FrontWalk", "Driveway" },
+		pavingAt = { ["9 Willow Crescent"] = { "Driveway" } }, -- (one leaf's room on its walk too)
 		called = "Willow Crescent",
 	},
 	{

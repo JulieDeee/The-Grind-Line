@@ -1709,7 +1709,13 @@ function SiteMakers.addYardsSite(entry: WorkSites.Site, yards: { string }, marke
 			house = building and building:FindFirstChild("FrontWall", true)
 		end
 		local yard = if lot and house
-			then SiteMakers.frontYard(lot, house, lawns[#lawns], entry.paving or {}, #lots == 0)
+			then SiteMakers.frontYard(
+				lot,
+				house,
+				lawns[#lawns],
+				(entry.pavingAt and entry.pavingAt[home]) or entry.paving or {},
+				#lots == 0
+			)
 			else nil
 		if not yard or #yard.panes == 0 then
 			warn(`[JobService] {entry.jobId}: {home} has no front walk, beds or windows`)
