@@ -633,7 +633,8 @@ function PA.building()
 	local md = WB.model(gl, "MainDoors")
 	local mid = (DOORS[1] + DOORS[2]) / 2
 	R(md, "Threshold", DOORS[1], SR.z1 - 0.6, DOORS[2], SR.z1, 0, FLOOR, KERB)
-	door(md, true, DOORS[1] + 0.15, mid, zg, FLOOR, 8.8, DOORGLASS, "EntranceDoor")
+	-- (both leaves swing out to the street: QA, 2026-12-28)
+	door(md, true, DOORS[1] + 0.15, mid, zg, FLOOR, 8.8, DOORGLASS, "EntranceDoor"):SetAttribute("OpenAngle", -95)
 	door(md, true, mid, DOORS[2] - 0.15, zg, FLOOR, 8.8, DOORGLASS, "EntranceDoor", true)
 	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
 	WB.workEntrance(md, V(mid, FLOOR, SR.z1 - 0.5), V(0, 0, 1), "Premier Automotive", "front doors")
