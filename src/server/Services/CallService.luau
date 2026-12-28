@@ -102,6 +102,7 @@ export type PropertyHooks = {
 	accepted: (player: Player, id: string) -> (),
 	ended: (player: Player, jobId: string, finished: boolean, reason: string) -> number?, -- seconds to the next stop
 	goOn: (player: Player) -> boolean, -- starts the next stop; false: none is free
+	changed: (player: Player) -> (), -- the next stop won't follow by itself now: the property waits on the phone
 }
 
 local CallService = {}
@@ -111,6 +112,19 @@ local properties: PropertyHooks? = nil
 local firstSpawn: { [Player]: number } = {} -- os.clock() when each player's character first spawned
 local nextId = 0
 local rng = Random.new()
+
+-- (Level 15) The next stop of a whole property won't follow by itself any more; the phone is told, so "Carry on"
+-- shows. False: none was about to.
+local function dontGoOn(player: Player, s: State): boolean
+	if not s.goOn then
+		return false
+	end
+	s.goOn = nil
+	if properties then
+		properties.changed(player)
+	end
+	return true
+end
 
 local function stateOf(s: State): Calls.CallState
 	return {
@@ -209,6 +223,7 @@ local function ring(
 	if not JobService.reserve(player, siteId, hold) then
 		return
 	end
+	dontGoOn(player, s) -- (calling somebody back in the seconds between two stops)
 	nextId += 1
 	s.ringing = {
 		id = tostring(nextId),
@@ -799,6 +814,12 @@ function CallService.goesOn(player: Player): boolean
 	return s ~= nil and (s.active ~= nil or s.goOn == true)
 end
 
+-- Is a property's next stop about to follow the one just finished?
+function CallService.follows(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and s.goOn == true
+end
+
 -- Is the player free for a job without a call now: a property's next stop, one from Mr. Langford's desk?
 function CallService.isFree(player: Player): boolean
 	local s = states[player]
@@ -831,8 +852,7 @@ end
 function CallService.stopHere(player: Player)
 	JobService.putAside(player)
 	local s = states[player]
-	if s and s.goOn then
-		s.goOn = nil
+	if s and dontGoOn(player, s) then
 		s.nextAt = os.clock() + rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
 	end
 end

@@ -79,6 +79,10 @@ Properties.REGULAR_SKILL = "Landscaping"
 Properties.REGULAR_LEVEL = 8
 
 Properties.NEXT_STOP_SECONDS = 5 -- from a finished stop to the way to the next one
+-- "Carry on later" can always be tapped: a stop's work never begins sooner than this after it starts, however near
+-- its first lawn is. And one the player doesn't head for is put aside by itself, so its homes aren't kept from others.
+Properties.LATER_SECONDS = 8
+Properties.ON_THE_WAY_SECONDS = 300
 
 -- Meeting Mr. Langford at his desk (Julie: "i think he should be sitting at hisdesk"): office B, upstairs, the
 -- office across from the stair's head (tools/westbridge-build/OfficePark LANGFORD). `button`: over the desk's

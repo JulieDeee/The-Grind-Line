@@ -440,6 +440,28 @@ local TRASH_JOBS = {
 	"HomeCleaning",
 }
 
+-- (Level 15) Shopping lists every job a tool is used on, so these are there once they can ring.
+local LEVEL_15_JOBS = {
+	"BigNeighborhoodWalk",
+	"FleetWashRouteSix",
+	"ClubPlazaCare",
+	"TownHallCare",
+	"WillowYardsOneToThree",
+	"WillowYardsFourToSix",
+	"WillowYardsSevenToNine",
+	"OakLaneYards",
+	"BirchCourtYards",
+}
+if not (Levels.LEVEL_14 and Levels.LEVEL_15) then
+	for _, list in { DOG_JOBS, MOW_JOBS, CAR_JOBS, WINDOW_JOBS, BLOWER_JOBS, TRASH_JOBS } do
+		for i = #list, 1, -1 do
+			if table.find(LEVEL_15_JOBS, list[i]) then
+				table.remove(list, i)
+			end
+		end
+	end
+end
+
 local function standard(
 	slot: string,
 	name: string,

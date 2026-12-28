@@ -1586,7 +1586,10 @@ function SiteMakers.addWorkSites(markers: Folder)
 			SiteMakers.addYardSite(entry, entry.home)
 			continue
 		elseif entry.yards then
-			SiteMakers.addYardsSite(entry, entry.yards)
+			-- (not before Level 15 is on: nobody can park a bike in a work area, inWorkArea below)
+			if not Jobs[entry.jobId].pending then
+				SiteMakers.addYardsSite(entry, entry.yards)
+			end
 			continue
 		end
 		local car = if entry.car then workCar(entry.car) else nil
@@ -4297,6 +4300,22 @@ function Stops.info(data: any, job: Job): { [string]: any }?
 	}
 end
 
+-- (Level 15) A stop starts without a call, so its work never begins by surprise: not in its first seconds, when
+-- "Carry on later" must still be there to tap (the last lawn can be next to this one), and not while riding or
+-- driving past. Stopping there counts, as for any job.
+function Stops.mayBegin(player: Player, job: Job): boolean
+	if not Jobs[job.jobId].stopOf then
+		return true
+	elseif os.clock() - job.acceptedAt < Stops.Properties.LATER_SECONDS then
+		return false
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local moving = vehicleCheck(player) or (humanoid ~= nil and humanoid.Sit)
+	return not moving or root == nil or root.AssemblyLinearVelocity.Magnitude < 4
+end
+
 -- (Milestone 7A) How many of a route's packages have been handed over.
 local function delivered(job: Job): number
 	local n = 0
@@ -6032,6 +6051,14 @@ function JobService.Start()
 						continue -- ended since this tick began
 					end
 					local site = sites[job.siteId]
+					if
+						JobService.between(player)
+						and os.clock() - job.acceptedAt > Stops.Properties.ON_THE_WAY_SECONDS
+					then
+						-- (Level 15) not on their way after all: its homes are free for others again
+						JobService.putAside(player, "The rest waits on your phone  ·  carry on any time")
+						continue
+					end
 					holdDoors(player, job)
 					-- (2026-12-25) there: where its first step is. The truck stop's began in the store,
 					-- with the picker in hand and the restrooms' paper behind a closed door.
@@ -6040,6 +6067,7 @@ function JobService.Start()
 						and site
 						and not job.run -- (Level 14: it starts in the forklift, forkliftEvent)
 						and hasArrived(player, stepSite(job, 1) or site)
+						and Stops.mayBegin(player, job)
 					then
 						startWork(job, site)
 						closeArea(player, job, site) -- (Level 11) a closed work area, from now until it ends

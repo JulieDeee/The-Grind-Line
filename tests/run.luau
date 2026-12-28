@@ -123,7 +123,7 @@ test("max level caps at MAX_LEVEL (13) and keeps extra XP", function()
 		total += n
 	end
 	local info = Levels.fromTotalXp(total + 99)
-	eq(Levels.MAX_LEVEL, if Levels.LEVEL_14 then 14 else 13, "Westbridge's first three levels, or four")
+	eq(Levels.MAX_LEVEL, if Levels.LEVEL_15 then 15 elseif Levels.LEVEL_14 then 14 else 13, "Westbridge's levels so far")
 	eq(info.level, Levels.MAX_LEVEL, "level")
 	eq(info.isMax, true, "isMax")
 	eq(info.xpForNext, 0, "forNext")
@@ -143,7 +143,7 @@ end)
 test("Julie's curve (2026-12-20): 250, 500, 750, 1,500 and 3,000 from Level 7, then 4,000; 1 to 7 unchanged", function()
 	-- docs/world/DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md section 2, exactly
 	local julie = { 25, 60, 90, 120, 150, 180, 250, 500, 750, 1500, 3000 }
-	eq(#Levels.XP_TO_NEXT, #julie + (if Levels.LEVEL_14 then 2 else 1), "those eleven steps to Level 12, Level 13's, and 14's with its switch")
+	eq(#Levels.XP_TO_NEXT, #julie + (if Levels.LEVEL_15 then 3 elseif Levels.LEVEL_14 then 2 else 1), "those eleven steps to Level 12, Level 13's, and 14's and 15's with their switches")
 	eq(Levels.XP_TO_NEXT[12], 4000, "12 -> 13 (Julie, 2026-12-24)")
 	eq(#Migrations.CURVE_AFTER, #julie, "the curve move (2026-12-20) stays as it ran, to Level 12")
 	for n, xp in julie do
@@ -4771,8 +4771,8 @@ test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")
 	eq(Levels.V6_APPROVED, true, "approved (Config/Levels)")
 	eq(Migrations.V6_APPROVED, true, "approved (Data/Migrations)")
 	eq(Levels.V6, true, "Lune runs as version 6")
-	local last = if Levels.LEVEL_14 then 14 else 13
-	eq(Levels.MAX_LEVEL, last, "Lune: levels to 13, or 14 with its switch")
+	local last = if Levels.LEVEL_15 then 15 elseif Levels.LEVEL_14 then 14 else 13
+	eq(Levels.MAX_LEVEL, last, "Lune: levels to 13, or 14 and 15 with their switches")
 	eq(Migrations.CURRENT_VERSION, 6, "Lune: version 6")
 	-- each module run as a Roblox server would run it: in Studio, and published. `old` runs it as
 	-- the last version 5 build did (V6_APPROVED false), for what an older server does.
@@ -7838,8 +7838,16 @@ test("five Hartwell tiers, Standard and Professional active, gold only for Elite
 	end
 end)
 
+-- (Level 15) A job waiting for its level's switch joins its tools' lists with it (Shopping lists them all; the
+-- switched-on lists are checked in Level 15's own tests).
+local function notYet(jobId: string): boolean
+	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL
+end
 test("every job but the deliveries has a free Standard tool", function()
 	for jobId in Jobs do
+		if notYet(jobId) then
+			continue
+		end
 		local slots = Items.forJob(jobId)
 		local any = false
 		for slot, list in slots do
@@ -8489,7 +8497,7 @@ test("Level 11's pro broom and litter picker: every sweep, every litter job", fu
 	eq(broom.slot, "Broom", "the broom takes the standard broom's place")
 	eq(picker.slot, "TrashBag", "the picker takes the standard bags' place")
 	for jobId, job in Jobs do
-		for _, step in job.steps do
+		for _, step in if notYet(jobId) then {} else job.steps do
 			if step.tool == "Broom" then
 				eq(table.find(broom.jobs, jobId) ~= nil, true, `the Pro Push Broom sweeps {jobId}`)
 			elseif step.tool == "TrashBag" then
@@ -8518,7 +8526,7 @@ test("a pro tool helps on every job that has its step", function()
 			end
 		end
 		for jobId, job in Jobs do
-			for s, step in job.steps do
+			for s, step in if notYet(jobId) then {} else job.steps do
 				if steps[step.kind] and tools[step.tool] then
 					eq(table.find(item.jobs, jobId) ~= nil, true, `{item.id}: {jobId}'s step {s} ({step.label})`)
 					local tuned = Gear.tune(job, { [item.slot] = item } :: any)
@@ -22473,7 +22481,7 @@ local FOURTEEN: { [string]: Fourteen } = {
 -- A config module as the game loads it with Level 14's switch off, or on (Config/Levels).
 local function withLevel14(on: boolean, name: string, forklifts: boolean?): any
 	local fs, luau = require("@lune/fs"), require("@lune/luau")
-	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_14 = %a+\n", `\nLevels.LEVEL_14 = {on}\n`)
+	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = false\n"):gsub("\nLevels%.LEVEL_14 = %a+\n", `\nLevels.LEVEL_14 = {on}\n`)
 	eq(n, 1, "one switch")
 	source, n = source:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {forklifts == true}\n`)
 	eq(n, 1, "and the forklift's own")
@@ -22547,6 +22555,8 @@ local function withLevel15(on: boolean, name: string): any
 		["./Detailing"] = require("../src/shared/Config/Detailing"),
 		["./WorkSites"] = require("../src/shared/Config/WorkSites"),
 		["./Calls"] = Calls,
+		["./Lifestyle"] = require("../src/shared/Config/Lifestyle"),
+		["../Util/Format"] = Format,
 	}
 	if name == "Levels" then
 		return at["./Levels"]
@@ -22634,7 +22644,7 @@ test("Level 15's single jobs: the plan's pay and XP by the framework, each in pl
 		else
 			eq(s, want.s, `{jobId}: the plan's time`)
 			eq(job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the plan's pay and XP`)
-			eq(job.pending, true, `{jobId}: not timed yet, so no call offers it`)
+			eq(job.pending, if Levels.LEVEL_15 then nil else true, `{jobId}: no call offers it before the switch`)
 		end
 		eq(job.minSeconds <= s * 0.45, true, `{jobId}: its minimum is well under its time`)
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
@@ -22653,11 +22663,17 @@ test("Level 15's single jobs: the plan's pay and XP by the framework, each in pl
 			eq(Calls.outgrown(was, {}, Jobs), false, `{older}: rings until then`)
 		end
 	end
-	-- the tools for each step it has
+	-- the tools for each step it has; Shopping lists none of Level 15's jobs before they can ring
+	for _, item in withLevel15(false, "Items").LIST do
+		for _, jobId in item.jobs or {} do
+			eq(Jobs[jobId].unlockLevel == 15, false, `{item.id}: {jobId} isn't listed yet`)
+		end
+	end
 	local TOOL_JOB = { Mower = "GroundsMowing", Blower = "LeafBlowing", Washer = "WindowCleaning", TrashBag = "GroundsCleanup", Sponge = "CarWash", Leash = "GroupDogWalk" }
+	local itemsOn = withLevel15(true, "Items").LIST
 	for jobId in FIFTEEN do
 		for i, step in Jobs[jobId].steps do
-			for _, item in Items.LIST do
+			for _, item in itemsOn do
 				if TOOL_JOB[step.tool] and table.find(item.jobs, TOOL_JOB[step.tool]) and item.benefits.steps and item.benefits.steps[step.kind] then
 					eq(table.find(item.jobs, jobId) ~= nil, true, `{jobId} step {i}: {item.id} helps`)
 				end
@@ -23006,7 +23022,7 @@ test("Level 15's whole properties: the stops' pay and XP by the framework, where
 				yards[address] = true
 			end
 			-- the mowers that help the others help here
-			for _, item in Items.LIST do
+			for _, item in withLevel15(true, "Items").LIST do
 				if table.find(item.jobs, "GroundsMowing") then
 					eq(table.find(item.jobs, jobId) ~= nil, true, `{jobId}: {item.id} helps`)
 				end
@@ -23175,10 +23191,13 @@ test("whole properties: when one calls, turns, any order, later, and the lines a
 	local crescent, streets = Properties.byId.WillowCrescent, Properties.byId.MaplewoodYards
 	eq(Rules.atDesk(data, crescent) and not Rules.atDesk(data, streets), true, "his first, whenever they come")
 	Rules.rang(data, at15, low, 5, "WillowCrescent")
-	eq(Rules.atDesk(data, crescent), false, "then not before one is due")
+	eq(Rules.atDesk(data, crescent), true, "also if they turned his call down")
+	Rules.take(data, "WillowCrescent")
+	Rules.giveUp(data)
+	eq(Rules.atDesk(data, crescent), false, "once they've had it, not before one is due")
 	data.Properties.Wait = 0
 	eq(Rules.atDesk(data, crescent), true, "as on the phone")
-	data.Properties.Rang, data.Properties.Wait = {}, 0
+	data.Properties.Rang, data.Properties.Taken, data.Properties.Wait = {}, {}, 0
 	eq(Rules.visitDue(data, at15, low) == nil and Rules.mayRing(data, Properties.byId.WillowCrescent), true, "they've met")
 
 	-- the lines about a company: its own first, one at a time, none again until all are used
@@ -23201,7 +23220,7 @@ test("whole properties: when one calls, turns, any order, later, and the lines a
 end)
 
 -- The town for a whole property: the crescent's nine front lawns, and Maplewood's eight mowing areas.
-local function propertyWorld(services: any?): any
+local function propertyWorld(services: any?, on: boolean?): any
 	local Sandbox = require("./server-sandbox")
 	local rbx = require("@lune/roblox")
 	local V = rbx.Vector3
@@ -23222,7 +23241,11 @@ local function propertyWorld(services: any?): any
 		services = services,
 		patch = {
 			Levels = function(source: string): string
-				return (source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = true\n"))
+				return (source:gsub("\nLevels%.LEVEL_15 = %a+\n", `\nLevels.LEVEL_15 = {on ~= false}\n`))
+			end,
+			-- (as the engine does it: a deferred thread runs after this one)
+			PropertyService = function(source: string): string
+				return (source:gsub("task%.defer%(", "task.delay(0, "))
 			end,
 		},
 		prepare = function(w: any)
@@ -23288,7 +23311,7 @@ local function mow(world: any, p: any)
 	local job = JobService.getJob(p)
 	local start = world.last("JobUpdate").target
 	world.moveTo(p, start.X, start.Y + 3, start.Z)
-	world.advance(1)
+	world.advance(world.config("Properties").LATER_SECONDS + 1) -- (never by surprise)
 	eq(job.phase, "Working", "there: the work starts")
 	local turns = 0
 	while JobService.getJob(p) == job and job.counts[job.step] and turns < 200 do
@@ -23388,7 +23411,7 @@ test("Level 15: a whole property on the real server, called, worked in stops, pu
 	-- quitting a stop that's being worked costs a star, as any job; the property isn't lost
 	local start = world.last("JobUpdate").target
 	world.moveTo(p, start.X, start.Y + 3, start.Z)
-	world.advance(1)
+	world.advance(world.config("Properties").LATER_SECONDS + 1)
 	eq(third.phase == "Working" and world.ask(p, "PropertyAct", "Later").ok == false, true, "too late to put it aside")
 	eq(world.ask(p, "PropertyAct", "GiveUp").ok, false, "or to give the rest up")
 	world.send(p, "JobCommand", "Quit")
@@ -23470,6 +23493,170 @@ test("Level 15: a yard somebody's working at, two players on one property, and M
 	noTrouble(world)
 end)
 
+-- (A fresh review, 2026-12-28) Its ten findings, each played.
+test("Level 15: a property never gets stuck, starts by surprise or rings before he has asked", function()
+	local V = require("@lune/roblox").Vector3
+	local seated = {}
+	local world = propertyWorld({
+		DrivingService = {
+			isSeated = function(player: any): boolean
+				return seated[player] == true
+			end,
+		},
+	})
+	local JobService, CallService = world.service("JobService"), world.service("CallService")
+	local levels, Properties = world.config("Levels"), world.config("Properties")
+	local function last(p: any, name: string): (any, any, any)
+		for i = #world.sent, 1, -1 do
+			local one = world.sent[i]
+			if one.name == name and one.player == p then
+				return one.args[1], one.args[2], one.args[3]
+			end
+		end
+		return nil
+	end
+	local function waitingAsTold(p: any): any
+		local _, view = last(p, "PropertyUpdate")
+		return view and view.waiting
+	end
+	local function nextCall(p: any): any
+		for _ = 1, 150 do
+			world.advance(1)
+			local now = last(p, "CallUpdate")
+			if now and now.ringing then
+				return now.ringing
+			end
+		end
+		return nil
+	end
+	local function withOpen(at: any): any
+		local data = atFifteen(world, levels)
+		data.Properties = { Asked = { First = 1 }, Wait = 9, Open = "WillowCrescent", Met = true }
+		return world.join(data, at)
+	end
+
+	-- 1. one who's always driving: his words come as a message, and no other property rings before them
+	local driver = world.join(atFifteen(world, levels))
+	seated[driver] = true
+	local early = false
+	for _ = 1, 12 do
+		local call = nextCall(driver)
+		if not world.data[driver].Properties.Asked.First then
+			early = early or call.property ~= nil
+		end
+		world.send(driver, "CallAction", "Decline", call.id)
+	end
+	eq(early, false, "Maplewood's doesn't go before his")
+	eq(world.data[driver].Properties.Asked.First ~= nil, true, "asked by message")
+	world.leave(driver)
+
+	-- 2 and 7. calling somebody back in the seconds between two stops: the property waits on the phone, and says so
+	local p = withOpen(V.new(-470, 3, -1080))
+	local missed = nextCall(p)
+	world.send(p, "CallAction", "Decline", missed.id)
+	world.advance(0.3)
+	eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, "carry on")
+	world.advance(0.3)
+	eq(waitingAsTold(p), false, "on the way")
+	mow(world, p)
+	eq(CallService.follows(p), true, "the next one's about to follow")
+	world.send(p, "CallAction", "CallBack", missed.id)
+	world.advance(0.3)
+	eq(last(p, "CallUpdate").ringing ~= nil and waitingAsTold(p), true, "the phone knows it waits")
+	eq(world.ask(p, "PropertyAct", "CarryOn").reason, "Ringing", "after this call")
+	world.send(p, "CallAction", "Decline", last(p, "CallUpdate").ringing.id)
+	world.advance(0.3)
+	eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, "then at once")
+	-- (an event starting in those seconds, the same)
+	mow(world, p)
+	CallService.setPaused(p, "run")
+	world.advance(0.3)
+	eq(waitingAsTold(p), true, "an event: the phone knows it waits")
+	CallService.setPaused(p, nil)
+	-- (an ordinary job doesn't hide it)
+	local call = nextCall(p)
+	world.send(p, "CallAction", "Accept", call.id)
+	world.advance(0.3)
+	eq(JobService.onJob(p) and world.ask(p, "GetProperty").waiting, true, "it's still there during another job")
+	eq(world.ask(p, "PropertyAct", "CarryOn").reason, "OnJob", "for after it")
+	world.send(p, "JobCommand", "Quit")
+	world.advance(0.3)
+
+	-- 5. the next lawn is right there: its work doesn't begin while "Carry on later" is still being read
+	eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, "the last one")
+	local start = last(p, "JobUpdate").target
+	world.moveTo(p, start.X, start.Y + 3, start.Z)
+	world.advance(Properties.LATER_SECONDS - 2)
+	eq(JobService.between(p), true, "not yet")
+	world.send(p, "JobCommand", "Quit")
+	world.advance(0.3)
+	eq(JobService.getJob(p) == nil and (world.data[p].Reputation or 0) >= 0, true, "Quit costs nothing")
+	-- riding past doesn't begin it either; stopping there does
+	local riding = true
+	JobService.setVehicleCheck(function(player: any): (boolean, boolean, string?)
+		return player == p and riding, player == p, nil
+	end)
+	eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, "by bike this time")
+	local root = p.Character:FindFirstChild("HumanoidRootPart")
+	root.AssemblyLinearVelocity = V.new(24, 0, 0)
+	world.advance(Properties.LATER_SECONDS + 2)
+	eq(JobService.between(p), true, "riding past")
+	root.AssemblyLinearVelocity = V.new(1, 0, 0)
+	world.advance(1)
+	eq(JobService.onJob(p), true, "stopped there")
+	riding = false
+	root.AssemblyLinearVelocity = V.new(0, 0, 0)
+	world.send(p, "JobCommand", "Quit")
+	world.advance(0.3)
+
+	-- 6. nobody heads there for five minutes: the homes are free for others again
+	world.moveTo(p, 0, 3, 0)
+	eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, "once more")
+	local site = JobService.getJob(p).siteId
+	local other = world.join(atFifteen(world, levels))
+	eq(JobService.isFree(site, other), false, "held")
+	world.advance(Properties.ON_THE_WAY_SECONDS + 1)
+	eq(JobService.getJob(p) == nil and JobService.isFree(site, other), true, "let go by itself")
+	world.advance(0.3)
+	eq(waitingAsTold(p), true, "and it waits on the phone")
+	world.leave(p)
+
+	-- 8 and 9. at his desk: what they turned down on the phone is there; a card left open isn't good for a second one
+	local prompt = world.workspace:FindFirstChild("LangfordDesk"):GetChildren()[1]
+	local data = atFifteen(world, levels)
+	data.Properties = { Asked = { First = 1 }, Wait = 0 }
+	local q = world.join(data)
+	local rang = nil
+	for _ = 1, 4 do
+		rang = nextCall(q)
+		world.send(q, "CallAction", "Decline", rang.id)
+		if rang.property then
+			break
+		end
+	end
+	eq(rang.property and rang.property.id, "WillowCrescent", "his property rings, and they turn it down")
+	world.moveTo(q, 521, 16, -819)
+	world.advance(0.3)
+	prompt.Triggered:Fire(q)
+	local _, _, card = last(q, "PropertyUpdate")
+	eq(card.offer and card.offer.id, "WillowCrescent", "it's still there at his desk")
+	eq(world.ask(q, "PropertyAct", "Take").ok, true, "taken")
+	eq(world.ask(q, "PropertyAct", "GiveUp").ok, true, "and given up")
+	data.Properties.Wait = 0
+	prompt.Triggered:Fire(q)
+	_, _, card = last(q, "PropertyUpdate")
+	eq(card.offer ~= nil, true, "due again: he offers it")
+	data.Properties.Wait = 6
+	eq(world.ask(q, "PropertyAct", "Take").ok, false, "an old card, and nothing due")
+	noTrouble(world)
+
+	-- 4. off: the seven other front yards on the crescent aren't work areas, so bikes park there as before
+	for _, on in { false, true } do
+		local JobService2 = propertyWorld(nil, on).service("JobService")
+		eq(JobService2.inWorkArea(V.new(-500 + 8 * 30, 0.1, -1100), 0), on, `work area with the switch {on}`)
+	end
+end)
+
 test("Level 15: Mr. Langford asks them to come by, his desk, and the work regularly", function()
 	local seated = {}
 	local world = propertyWorld({
@@ -23504,7 +23691,18 @@ test("Level 15: Mr. Langford asks them to come by, his desk, and the work regula
 	end
 	-- never while driving; then in an ordinary call's place
 	seated[p] = true
-	untilCall(120)
+	local function ordinary(): any
+		for _ = 1, 120 do
+			world.advance(1)
+			local now = world.last("CallUpdate")
+			if now and now.ringing then
+				world.send(p, "CallAction", "Decline", now.ringing.id)
+				return now.ringing
+			end
+		end
+		return nil
+	end
+	eq(ordinary().property, nil, "other work rings, and no property before he has asked")
 	eq(visitCall(), nil, "not at the wheel")
 	seated[p] = nil
 	untilCall(120)
@@ -30410,7 +30608,7 @@ local function forkliftWorld(room: number, real: { string }, services: any?, pre
 		prepare = prepare,
 		patch = {
 			Levels = function(source: string): string
-				local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+				local out = source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = false\n"):gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
 				return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = true\n"))
 			end,
 		},
@@ -30740,7 +30938,7 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 			services = others,
 			patch = if on then {
 				Levels = function(source: string): string
-					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+					local out = source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = false\n"):gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
 					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", "\nLevels.FORKLIFTS = true\n"))
 				end,
 			} else {
@@ -30942,7 +31140,7 @@ test("Level 14: a player already there hears of the forklift course the next tim
 			},
 			patch = {
 				Levels = function(source: string): string
-					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+					local out = source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = false\n"):gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
 					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {forklifts}\n`))
 				end,
 			},
@@ -31030,7 +31228,7 @@ test("level-up card: the forklift course has one line, from Level 14 and both sw
 			services = { ProfessionalService = { cardFor = function() return nil end } },
 			patch = {
 				Levels = function(source: string): string
-					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+					local out = source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = false\n"):gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
 					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {on}\n`))
 				end,
 			},

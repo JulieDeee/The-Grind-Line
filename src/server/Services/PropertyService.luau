@@ -73,6 +73,12 @@ local function standingOf(player: Player, data: any): PropertyRules.Standing
 	}
 end
 
+-- Is one of a property's stops being worked, headed to, or about to follow the one just done?
+local function atStop(player: Player): boolean
+	local active = CallService.getActive(player)
+	return CallService.follows(player) or (active ~= nil and Properties.ofStop(active.jobId) ~= nil)
+end
+
 -- How things stand, for the phone (docs/gameplay/WHOLE_PROPERTIES_SERVER.md).
 function PropertyService.view(player: Player): { [string]: any }?
 	local data = PlayerDataService.get(player)
@@ -83,8 +89,8 @@ function PropertyService.view(player: Player): { [string]: any }?
 	local saved = PropertyRules.of(data)
 	return {
 		open = if property then PropertyRules.view(saved, property, Jobs) else nil,
-		-- it waits on the phone ("Carry on"): no stop is being worked, headed to, or about to follow
-		waiting = property ~= nil and not CallService.goesOn(player),
+		-- it waits on the phone ("Carry on"): no stop of it is being worked, headed to, or about to follow
+		waiting = property ~= nil and not atStop(player),
 		desk = {
 			met = saved.Met,
 			regular = saved.Regular,
@@ -140,7 +146,15 @@ end
 local hooks: CallService.PropertyHooks = {
 	due = function(player: Player)
 		local data = PlayerDataService.get(player)
-		if not data or not PropertyRules.due(data, standingOf(player, data), roll) then
+		if not data then
+			return nil, nil
+		end
+		local standing = standingOf(player, data)
+		-- (his invitation comes first: until he has asked, ordinary calls carry on, and he calls at the next free moment)
+		if
+			PropertyRules.visitDue(data, standing, roll) == "First"
+			or not PropertyRules.due(data, standing, roll)
+		then
 			return nil, nil
 		end
 		local offer, property = offerOf(player, data)
@@ -183,6 +197,9 @@ local hooks: CallService.PropertyHooks = {
 	end,
 	goOn = function(player: Player): boolean
 		return PropertyService.goOn(player).ok
+	end,
+	changed = function(player: Player)
+		task.defer(send, player)
 	end,
 }
 
@@ -275,19 +292,24 @@ end
 -- He calls to ask the player to come by, if it's time (PropertyRules.visitDue). CallService asks when an ordinary
 -- call is about to ring; returns how long those wait for his. Not while driving or riding, nor with a level-up
 -- card waiting: at the next free moment then. It counts once the phone says it's on the screen ("Heard"); one
--- that never got there twice is only sent as a message, so calls about properties carry on without it.
+-- that couldn't get there twice (they were driving each time, too) is only sent as a message, so calls about
+-- properties carry on without it.
 function PropertyService.callIfDue(player: Player): number?
 	local data: any = PlayerDataService.get(player)
 	if not data or ringing[player] or (type(data.Unlocks) == "table" and data.Unlocks.Pending) then
 		return nil
 	end
 	local visit = PropertyRules.visitDue(data, standingOf(player, data), roll)
-	if not visit or DrivingService.isSeated(player) or VehicleService.isRiding(player) then
+	if not visit then
 		return nil
 	end
-	if (unheard[player] or 0) >= Properties.UNHEARD_TRIES then
+	local tries = unheard[player] or 0
+	if tries >= Properties.UNHEARD_TRIES then
 		unheard[player] = nil
 		haveAsked(player, visit)
+		return nil
+	elseif DrivingService.isSeated(player) or VehicleService.isRiding(player) then
+		unheard[player] = tries + 1
 		return nil
 	end
 	local call = { visit = visit, heard = false }
@@ -377,7 +399,7 @@ function STEPS.CarryOn(player: Player): Result
 		return refuse("OnJob")
 	elseif CallService.isPaused(player) then
 		return refuse("Paused")
-	elseif not CallService.isFree(player) then
+	elseif ringing[player] or not CallService.isFree(player) then
 		return refuse("Ringing")
 	end
 	return PropertyService.goOn(player)
@@ -453,6 +475,9 @@ function STEPS.Take(player: Player): Result
 		return refuse("Away")
 	elseif PropertyRules.current(data) or CallService.goesOn(player) then
 		return refuse("OnJob")
+	elseif not PropertyRules.atDesk(data, property) then
+		atDesk[player] = nil -- (a card left open: they've had it since, by phone)
+		return refuse("Nothing", NOTHING_DUE)
 	elseif CallService.isPaused(player) then
 		return refuse("Paused")
 	elseif not CallService.isFree(player) then

@@ -18,6 +18,7 @@ export type Saved = {
 	Done: { [string]: boolean }, -- its finished stops (job ids)
 	Wait: number, -- ordinary calls until the next property; -1 until the first is drawn
 	Rang: { [string]: number }, -- property id -> os.time() it last rang (they take turns)
+	Taken: { [string]: boolean }, -- property id -> the player has had it once
 	Finished: { [string]: number }, -- property id -> os.time() its last stop was finished
 	Asked: { [string]: number }, -- Mr. Langford's two invitations (Config/Properties VISITS): when
 	Met: boolean, -- the player has been at his desk
@@ -36,6 +37,7 @@ function PropertyRules.empty(): Saved
 		Done = {},
 		Wait = -1,
 		Rang = {},
+		Taken = {},
 		Finished = {},
 		Asked = {},
 		Met = false,
@@ -102,6 +104,7 @@ function PropertyRules.take(data: any, id: string): boolean
 	end
 	saved.Open = id
 	saved.Done = {}
+	saved.Taken[id] = true
 	return true
 end
 
@@ -223,11 +226,12 @@ function PropertyRules.knowsHim(saved: Saved): boolean
 	return false
 end
 
--- Has he this property for them at his desk now? The first one, whenever they come; after that when one is due, as
--- on the phone, so walking up doesn't bring more of them than Julie's 1 call in 10.
+-- Has he this property for them at his desk now? Until they've had it once, whenever they come (they may have turned
+-- the call down); after that when one is due, as on the phone, so walking up doesn't bring more of them than Julie's
+-- 1 call in 10.
 function PropertyRules.atDesk(data: any, property: Property): boolean
 	local saved = PropertyRules.of(data)
-	return property.npcId == Properties.MANAGER and (saved.Rang[property.id] == nil or saved.Wait == 0)
+	return property.npcId == Properties.MANAGER and (not saved.Taken[property.id] or saved.Wait == 0)
 end
 
 -- The invitation to his desk that's due now ("First", "Regular"), if one is.
