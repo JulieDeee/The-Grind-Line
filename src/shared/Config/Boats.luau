@@ -88,7 +88,7 @@ Boats.LAKE = {
 		{ -104, -634.6 },
 	},
 	-- where a boat starts: just past the end of the deck, side on to it, its bow to the first buoy
-	start = { x = -110, z = -627.2, heading = 0 },
+	start = { x = -110, z = -625.9, heading = math.rad(3) },
 	-- where the rower stands before and after: on the deck by its end, facing the water
 	deck = { x = -110, y = 0.6, z = -638.5, heading = math.pi / 2 },
 }
@@ -96,10 +96,11 @@ Boats.LAKE = {
 ----------------------------------------------------------------------------------------------------
 -- The buoys and the courses
 ----------------------------------------------------------------------------------------------------
--- The lap: an oval round this middle, as long and wide as keeps the boat's middle 9 from the shore and the deck. The
--- eight buoys stand `inside` it, numbered clockwise on the map from the one just east of the deck; the ninth is in
--- the middle.
-Boats.LAP = { x = -113.5, z = -596.5, a = 48.5, b = 29, inside = 7 }
+-- The lap, the buoys and the start are World's as built (tools/westbridge-build/LakeRowingPlan.luau, agreed 2026-12-28):
+-- change them there and here together. The lap is an oval round this middle, eight buoys stand 6 inside it, numbered
+-- clockwise on the map from the one just east of the deck, and the ninth is in the middle. (The courses run 5 from the
+-- buoys, a stud inside World's lap: 9.4 clear of the shore and the deck.)
+Boats.LAP = { x = -114, z = -596.5, a = 49.5, b = 29.5 }
 
 export type Buoy = { x: number, z: number, outX: number, outZ: number } -- out: straight away from the middle
 Boats.BUOYS = {} :: { Buoy }
@@ -110,7 +111,7 @@ export type Turn = { buoy: number, side: string }
 export type Course = { id: string, name: string, turns: { Turn } }
 Boats.COURSES = {} :: { Course }
 
-Boats.PASS = 6.8 -- how far from a buoy the course runs
+Boats.PASS = 5 -- how far from a buoy the course runs
 Boats.REACH = 13 -- how far from it still counts
 Boats.SLACK = 2 -- and this much on the wrong side of it, right over the buoy
 
@@ -123,28 +124,27 @@ function Boats.lapAt(t: number): (number, number, number, number)
 end
 
 do
-	-- evenly spaced along the lap, the first half a space east of the deck's side
-	local N = 1440
-	local at: { number } = { 0 }
-	local px, pz = Boats.lapAt(-math.pi / 2)
-	for i = 1, N do
-		local x, z = Boats.lapAt(-math.pi / 2 + 2 * math.pi * i / N)
-		at[i + 1] = at[i] + math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
-		px, pz = x, z
-	end
-	local whole = at[N + 1]
-	local i = 1
-	for k = 1, 8 do
-		local want = whole * (k - 0.5) / 8
-		while at[i + 1] < want do
-			i += 1
+	local PLACES = {
+		{ -95.91, -617.78 },
+		{ -73.05, -604.15 },
+		{ -77.35, -584.14 },
+		{ -103.15, -573.77 },
+		{ -132.09, -575.22 },
+		{ -154.95, -588.85 },
+		{ -150.65, -608.86 },
+		{ -124.85, -619.23 },
+	}
+	for _, at in PLACES do
+		-- straight out: the way to the lap's nearest point
+		local near, outX, outZ = math.huge, 1, 0
+		for i = 0, 1439 do
+			local x, z, nx, nz = Boats.lapAt(2 * math.pi * i / 1440)
+			local d = (x - at[1]) ^ 2 + (z - at[2]) ^ 2
+			if d < near then
+				near, outX, outZ = d, nx, nz
+			end
 		end
-		local x, z, nx, nz = Boats.lapAt(-math.pi / 2 + 2 * math.pi * (i - 1) / N)
-		-- (to a tenth of a stud, so they're the same numbers on the map)
-		local function round(v: number): number
-			return math.floor(v * 10 + 0.5) / 10
-		end
-		table.insert(Boats.BUOYS, { x = round(x - nx * Boats.LAP.inside), z = round(z - nz * Boats.LAP.inside), outX = nx, outZ = nz })
+		table.insert(Boats.BUOYS, { x = at[1], z = at[2], outX = outX, outZ = outZ })
 	end
 	table.insert(Boats.BUOYS, { x = Boats.LAP.x, z = Boats.LAP.z, outX = 1, outZ = 0 })
 

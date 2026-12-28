@@ -30,6 +30,7 @@ local EFFECTS_RANGE = 220
 local STICK = 62 -- how far the thumb moves for full speed
 local GOLD = Color3.fromRGB(255, 196, 60)
 local ORANGE = Color3.fromRGB(226, 104, 36)
+local BAND = Color3.fromRGB(218, 218, 206)
 
 -- What this player is rowing: from the server's "Begin" to its "End".
 type Row = {
@@ -70,7 +71,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- The buoys
 ----------------------------------------------------------------------------------------------------
--- The ones on the map if they're there (Workspace.Westbridge.Commons.Lake.Buoys, named 1 to 9), else this screen's own.
+-- The ones on the map if they're there (World's, Workspace.Westbridge.Commons.Rowing.Buoys.Buoy1 to Buoy9), else this screen's own.
 local function buoy(parent: Instance, x: number, z: number): Model
 	local m = Instance.new("Model")
 	m.Name = "Buoy"
@@ -90,11 +91,10 @@ local function buoy(parent: Instance, x: number, z: number): Model
 		p.Parent = m
 		return p
 	end
-	part("Float", Enum.PartType.Ball, Vector3.new(1.3, 1.3, 1.3), 0.15, ORANGE)
-	part("Band", Enum.PartType.Cylinder, Vector3.new(0.22, 1.33, 1.33), 0.25, Color3.fromRGB(244, 244, 240), true)
-	part("Post", Enum.PartType.Cylinder, Vector3.new(0.7, 0.16, 0.16), 1.05, Color3.fromRGB(60, 62, 66), true)
-	local lamp = part("Lamp", Enum.PartType.Ball, Vector3.new(0.34, 0.34, 0.34), 1.5, Color3.fromRGB(255, 236, 190))
-	lamp.Material = Enum.Material.Neon
+	part("Body", Enum.PartType.Cylinder, Vector3.new(2.2, 1.5, 1.5), 0.6, ORANGE, true)
+	part("Top", Enum.PartType.Ball, Vector3.new(1.5, 1.5, 1.5), 1.7, ORANGE)
+	local band = part("Band", Enum.PartType.Cylinder, Vector3.new(0.22, 1.55, 1.55), 1.11, BAND, true)
+	band.Material = Enum.Material.Neon
 	m.Parent = parent
 	return m
 end
@@ -102,17 +102,16 @@ end
 local function mark(r: Row)
 	local turn = r.turns[r.next]
 	for i, b in r.buoys do
-		local lamp = b:FindFirstChild("Lamp")
-		if lamp and lamp:IsA("BasePart") then
-			lamp.Color = if turn and turn.buoy == i then GOLD else Color3.fromRGB(150, 144, 130)
-			lamp.Size = Vector3.one * (if turn and turn.buoy == i then 0.55 else 0.34)
+		local band = b:FindFirstChild("Band")
+		if band and band:IsA("BasePart") then
+			band.Color = if turn and turn.buoy == i then GOLD else BAND
 		end
 	end
 	r.arrow.Enabled = turn ~= nil
 	count.Visible = #r.turns > 0
 	count.Text = if turn then `Buoy {r.next} of {#r.turns}` else "Finished"
 	if turn then
-		r.arrow.Adornee = r.buoys[turn.buoy]:FindFirstChild("Float") :: BasePart
+		r.arrow.Adornee = r.buoys[turn.buoy]:FindFirstChild("Body") :: BasePart
 	end
 end
 
@@ -347,6 +346,9 @@ local function finish()
 		return
 	end
 	row = nil
+	-- (World's buoys stay: their bands go back to their own colour)
+	r.turns = {}
+	mark(r)
 	r.props:Destroy()
 	r.arrow:Destroy()
 	pcall(player.SetAttribute, player, "DrivingRole", nil)
@@ -374,13 +376,13 @@ local function begin(data: any)
 	local props = Instance.new("Folder")
 	props.Name = "RowingCourse"
 	local onMap: Instance? = Workspace:FindFirstChild("Westbridge")
-	for _, name in { "Commons", "Lake", "Buoys" } do
+	for _, name in { "Commons", "Rowing", "Buoys" } do
 		onMap = onMap and onMap:FindFirstChild(name)
 	end
 	local buoys: { Model } = {}
 	for i, b in Boats.BUOYS do
-		local there = onMap and onMap:FindFirstChild(tostring(i))
-		buoys[i] = if there and there:IsA("Model") and there:FindFirstChild("Float") then there else buoy(props, b.x, b.z)
+		local there = onMap and onMap:FindFirstChild(`Buoy{i}`)
+		buoys[i] = if there and there:IsA("Model") and there:FindFirstChild("Body") then there else buoy(props, b.x, b.z)
 	end
 	props.Parent = Workspace
 	local arrow = Instance.new("BillboardGui")
