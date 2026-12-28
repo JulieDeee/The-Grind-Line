@@ -161,6 +161,8 @@ with no goods in it. Heights are the shelf's top above the floor; the floor is a
 - **The box must be the small one: scale 0.85** (1.02 wide, 0.69 high), as the cars carry it (Config/Cargo). At the other deliveries' 1.3 it's 1.56 wide and 1.05 high, and goes through
   the goods and the shelf above.
 - On the middle shelves the box goes at x 2.6 and 5.6: at 2.5 and 5.7 it stands just past the shelf's edge, and at the shelf's middle (3.05) it's out of reach from the standing spot.
+- After the stock was spread evenly, each box still keeps at least 0.17 clear to the nearest goods on its level (World, 2026-12-28, main 9580fb4; measured at x 2.5 and 5.7, and
+  2.6 and 5.6 only move it toward the back panel, not along the row).
 - To see in Studio when the job is built: each box in its gap, and none refused from its standing spot.
 
 ## 6. The first shop's name
