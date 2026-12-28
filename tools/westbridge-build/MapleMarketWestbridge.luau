@@ -63,7 +63,8 @@ local LOOK = {
 	trim = { color = CREAM },
 	base = { color = rgb(112, 108, 104), finish = { material = Enum.Material.Slate } }, -- the homes' base course
 	floor = { color = rgb(232, 226, 212), finish = { material = Enum.Material.Marble } }, -- the first shop's
-	ceiling = { color = rgb(250, 248, 242), finish = { material = Enum.Material.SmoothPlastic } },
+	-- leaned warm (Interior Design, 2026-12-28): lit only by the cool light from outside, it read blue-grey
+	ceiling = { color = rgb(250, 238, 218), finish = { material = Enum.Material.SmoothPlastic } },
 	deck = { color = rgb(150, 156, 162), finish = Build.Finish.PaintedDeck }, -- the homes' porch deck
 	porchCeiling = { color = rgb(214, 234, 236), finish = Build.Finish.Paint, collide = false },
 	roof = { color = ROOF, finish = Build.Finish.Shingles },
@@ -461,7 +462,6 @@ end
 -- coolers, the bakery racks, the east wall's shelves, the gondola of two GroceryShelf back to back
 ----------------------------------------------------------------------------------------------------
 local WOOD = { color = rgb(184, 138, 92), finish = Build.Finish.Wood }
-local SHELF_WHITE = { color = rgb(236, 236, 232), finish = Build.Finish.Paint }
 
 local function item(parent, name, size, cf, color, shape, material)
 	return Build.part(parent, name, size, cf, { color = color, finish = { material = material or Enum.Material.SmoothPlastic }, collide = false, shadow = false, shape = shape })
@@ -519,28 +519,6 @@ local function bakery(m, g, w, rng)
 	return unit
 end
 
--- Groceries along a run of shelves: boxes, jars and cans in runs of one brand at a time
-local PACKS = { rgb(196, 40, 36), rgb(36, 112, 56), rgb(232, 196, 52), rgb(32, 72, 148), rgb(240, 236, 224), rgb(236, 140, 36), rgb(120, 60, 120), rgb(70, 140, 170) }
-local function stock(products, g, w, tops, rng)
-	for level, y in tops do
-		local kind = (level + rng:NextInteger(0, 2)) % 3
-		local colour
-		local function pick(i) if (i - 1) % 4 == 0 then colour = PACKS[rng:NextInteger(1, #PACKS)] end return colour end
-		if kind == 0 then -- boxes (cereal, pasta)
-			row(g, w, 0.75, y, 0.9, function(at, i) item(products, "Box", V(0.62, 1.1, 0.36), at * CFrame.new(0, 0.55, 0), pick(i)) end)
-		elseif kind == 1 then -- jars
-			row(g, w, 0.55, y, 0.8, function(at, i)
-				item(products, "Jar", V(0.7, 0.45, 0.45), at * CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), pick(i), Enum.PartType.Cylinder, Enum.Material.Glass)
-				item(products, "Lid", V(0.12, 0.47, 0.47), at * CFrame.new(0, 0.76, 0) * CFrame.Angles(0, 0, math.pi / 2), rgb(236, 236, 236), Enum.PartType.Cylinder)
-			end)
-		else -- cans, two deep
-			row(g, w, 0.5, y, 0.6, function(at, i)
-				for _, z in { 0, 0.55 } do item(products, "Can", V(0.6, 0.42, 0.42), at * CFrame.new(0, 0.3, z) * CFrame.Angles(0, 0, math.pi / 2), pick(i), Enum.PartType.Cylinder) end
-			end)
-		end
-	end
-end
-
 local function interior()
 	local m = section(MM.ROOM)
 	table.clear(S.missing)
@@ -563,9 +541,9 @@ local function interior()
 		Build.box(counter, "Panel", cf, V(a + 0.2, 0.5, -cd), V(a + (cw - 0.8) / 3 - 0.2, 2.9, -cd + 0.1), { color = MAPLE_GREEN:Lerp(Color3.new(1, 1, 1), 0.1) })
 	end
 	Build.box(counter, "Top", cf, V(-cw / 2 - 0.2, 3.4, -cd - 0.1), V(cw / 2 + 0.2, 3.7, cd + 0.1), { color = rgb(122, 84, 54), finish = Build.Finish.Wood })
-	Build.box(counter, "Till", cf, V(cw / 2 - 2.0, 3.7, -0.3), V(cw / 2 - 0.6, 4.4, 0.7), { color = rgb(40, 40, 44), finish = { material = Enum.Material.SmoothPlastic } })
-	local screen = Build.box(counter, "Screen", cf, V(cw / 2 - 1.9, 4.4, -0.1), V(cw / 2 - 0.7, 5.3, 0.0), { color = rgb(90, 170, 200), finish = { material = Enum.Material.Neon }, collide = false })
-	screen.Transparency = 0.2
+	-- the till: the Travel Center's store till (screen, drawer, card reader), its screen toward Ms. Pham
+	-- (Interior Design, 2026-12-28: a box with a glowing slab read as a placeholder)
+	prop(counter, "TCPosTerminal", (cf * CFrame.new(cw / 2 - 1.3, 3.7, 0.2)).Position, -cf.LookVector)
 	-- two drinks coolers against the back wall, facing the front (the Travel Center's)
 	local Co = MM.COOLERS
 	local coolers = WB.model(m, "Coolers")
@@ -577,13 +555,36 @@ local function interior()
 	local B = MM.BAKERY
 	local bpos = P((B.x0 + B.x1) / 2, FLOOR, D - WL)
 	bakery(m, CFrame.lookAt(bpos, bpos + V(0, 0, -1)), B.x1 - B.x0, rng) -- +Z into the room
-	-- the east wall's shelves, stocked
+	-- the east wall's shelves: the gondola's own GroceryShelf, as many as fit the run, backs to the wall
+	-- (Interior Design, 2026-12-28: the plain blocks and cans read as toys beside the gondola's real stock)
 	local Wsh = MM.WALLSHELF
-	local wpos = P(HW - WL, FLOOR, (Wsh.z0 + Wsh.z1) / 2)
-	local wg = CFrame.lookAt(wpos, wpos + V(1, 0, 0)) -- +Z into the room (west), x along the wall
 	local shelves = WB.model(m, "WallShelves")
-	local tops = shelving(shelves, wg, Wsh.z1 - Wsh.z0, Wsh.x1 - Wsh.x0, 7.0, 5, SHELF_WHITE)
-	stock(WB.model(shelves, "Products"), wg, Wsh.z1 - Wsh.z0, tops, rng)
+	local src = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	src = src and src:FindFirstChild("GroceryShelf")
+	if src then
+		-- its own length and depth, as it stands facing -Z
+		local probe = src:Clone()
+		if not probe:IsA("Model") then
+			local wrap = Instance.new("Model")
+			probe.Parent = wrap
+			probe = wrap
+		end
+		probe:PivotTo(CFrame.new())
+		local _, ps = probe:GetBoundingBox()
+		probe:Destroy()
+		local run, deep = Wsh.z1 - Wsh.z0, Wsh.x1 - Wsh.x0
+		local len = math.max(ps.X, 0.1)
+		local scale = math.min(1, deep / math.max(ps.Z, 0.1)) -- never deeper than the run's 2 (the aisle stays 6.1)
+		local n = math.max(1, math.floor(run / (len * scale)))
+		local pitch = run / n
+		for i = 1, n do
+			local z = Wsh.z0 + (i - 0.5) * pitch
+			local at = P(Wsh.x1 - deep / 2, FLOOR, z)
+			prop(shelves, "GroceryShelf", at, P(Wsh.x0, FLOOR, z) - at, ps.Y * scale, true)
+		end
+	else
+		S.missing.GroceryShelf = (S.missing.GroceryShelf or 0) + 1
+	end
 	-- the gondola: two of the first shop's GroceryShelf, back to back, along lz
 	local G = MM.GONDOLA
 	local gm = WB.model(m, "Gondola")
