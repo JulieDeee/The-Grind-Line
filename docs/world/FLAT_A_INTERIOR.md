@@ -60,7 +60,7 @@ a pale colour, shows a soft highlight and no sky.
 
 | | Flat A, as laid out | The budget for a flat |
 |---|---|---|
-| Parts | **183** (living room and kitchen 88, hall and closet 35, bathroom 34, bedroom 26), with the window linings of section 10; Studio has the 162 measured below | 300 |
+| Parts | **183** (living room and kitchen 88, hall and closet 35, bathroom 34, bedroom 26), with the window linings of section 10; Studio has the 162 measured below. **314** with the built kitchen (section 14) | 320 (300 until 2026-12-27; section 14) |
 | Lights | **8**, none with a shadow | 12 |
 | Models | **13** placed, **12** different | 45 |
 | Triangles | **22,702** as drawn: the new models 15,800 (the wall cupboard twice), the toilet 2,456, the basin on its vanity 1,860, the kitchen tap 2,586 | 150,000 |
@@ -575,3 +575,57 @@ save note.
 - **Noticed:** a ringing call brings the phone up over the left end of the switch's "Look" button until it's answered
   or declined (picture 19). Calls come often in Studio. That's for Residential to weigh.
 - **Not checkable in Studio:** a real phone, and a real second account that isn't a tester.
+
+## 14. Kitchen A's fixes (Executive Development, 2026-12-27 night)
+
+Executive Development looked at section 13's pictures and agreed: A, with the bars on posts. Julie still chooses
+between A and B. Before the visit's pictures, A was to lose its blue steel, navy oven and marks on the marble.
+Everything here is in Studio's Edit, NOT SAVED, and on main (newest bef2071, pushed). The pictures are 24 to 45 in
+`captures/interiors-2026-12-27-item9/`, not committed.
+
+**What changed:**
+- **The handles stand on posts** (two posts and a round bar each), and the frames stay plain. **The flats' part limit
+  is 320, raised from 300** for this, in the standard (SWAPPABLE_INTERIOR_STANDARD.md section 4) and the tests. Flat A
+  is now **314 parts** (334 with Modern Comfort's furniture). Bevels as well would make it 354, still over.
+- **The oven's door, its display and the hob are a plain black with no shine.** Any shine showed the blue sky.
+- **The marble's front edge is a plain strip** in the marble's own grey, one along the run. Roblox's marble showed
+  dark blotches on that narrow face.
+- **A white rail closes the gap above the fridge.** The tan strip under the top cabinet was the wall showing through
+  a gap of 0.12 between the fridge's top and the cabinet.
+- **The very dark greys lean a touch warm.** The oven's window and the plinth picked up the shade's cool light and
+  read navy; at 46, 43, 40 and 74, 69, 64 they read a neutral dark grey.
+
+**The steel: six tries, from 01's and 03's spots (the whole kitchen, and the sink with the fridge):**
+
+| Try | What | On a computer | On the simulated iPhone 17 Pro | Pictures |
+|---|---|---|---|---|
+| 1 | Smooth grey 206, 203, 197, a little shine | Neutral grey, but flat; the sink beige | Warm grey | 24, 25; 34, 35 |
+| 2 | Roblox's Metal, warm tint 226, 216, 200 | Real brushed steel, no blue, but dark | — | 26, 27 |
+| 3 | The same, brighter, 255, 244, 226 | Brushed steel, a hint of cool grey | — | 28, 29 |
+| 4 | Metal, brighter and warmer, 255, 238, 210 | The best brushed steel, neutral | **Brass and tan** | 30, 31; 33 |
+| 5 | Smooth grey 196, 198, 200, more shine | **A faint blue** from the sky | Neutral grey, soft reflections | 38, 39; 36, 37 |
+| 6 | **Smooth grey 202, 201, 199, a touch of shine (0.05): chosen** | Neutral light steel | Grey steel, a little warm, like the white cabinets there | 40, 41, 43; 44, 45 |
+
+- **Why not Metal:** phones draw Roblox's Metal with weak reflections, so its tint shows. Item 9's cool grey read
+  slate blue on a computer and charcoal on the phone; try 4 read brushed steel on a computer and brass on the phone.
+  A smooth grey looks the same on both.
+- **Fridge, hood, handles, oven controls, sink and tap** are all the one steel.
+
+**Pictures to show Julie:** 43 (the kitchen, computer), 42 (the oven close), 41 (the sink and fridge), 44 and 45 (the
+same kitchen in the visit on the simulated phone).
+
+**The plays:**
+- A desktop play for tries 1 to 4, drawn on the play's server. Then a phone play, where the visit drew try 4 and
+  tries 1 and 5 were recoloured in place on that drawing. Then a desktop play for try 5, with try 6 and the darks
+  recoloured in place. Last, a phone play with the chosen values in the place itself (pictures 44, 45).
+- **The visit on the phone, with the final values:** it opened on Modern Comfort by itself in 0.47 seconds. 334
+  parts, 8 lights on, none of the 7 blind cloths showing, Residential's 30 models sent. About 110 studs away the visit
+  ended and all 7 blinds came back. No errors from the interior scripts.
+
+**Still not right, or not checked:**
+- On the phone everything is warmer than on a computer (the white cabinets read beige there too), so the steel reads
+  a warm grey. Nothing in the kitchen can change that; Lighting isn't touched.
+- The sink's bowl reads a little beige on a computer, under the warm lights and in the wall cabinet's shade.
+- A2's front door stood open in two pictures (38 and 44) and shut in the others, in the same plays, with no one
+  near it. It's the shell's door, not the interior's; noted for Residential.
+- A real phone.
