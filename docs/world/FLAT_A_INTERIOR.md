@@ -578,8 +578,25 @@ save note.
 
 ## 14. Kitchen A's fixes (Executive Development, 2026-12-27 night)
 
-Executive Development looked at section 13's pictures and agreed: A, with the bars on posts. Julie still chooses
-between A and B. Before the visit's pictures, A was to lose its blue steel, navy oven and marks on the marble.
+Executive Development looked at section 13's pictures and agreed: A, with the bars on posts. Julie then chose A
+(below). Before the visit's pictures, A was to lose its blue steel, navy oven and marks on the marble.
+
+**Julie's decision (2026-12-27 night, through Executive Development): "kitchen a". Kitchen A is approved, and
+kitchen B is out.**
+- **She approved it from pictures 30 to 32:** the warm Metal steel (try 4), the handles on posts, the plain edge on
+  the worktop and the white rail over the fridge.
+- **The steel's finish changed after that.** On the simulated phone the warm Metal read brass (picture 33), so the
+  steel is now try 6, a smooth grey (pictures 43, 44). Executive Development is showing Julie 43, 33 and 44 and
+  telling her it changed. **Her word on the new finish is open until her visit.** Until then the place and main
+  hold try 6.
+- **Not approved yet:** the table, the bed and the condo as a whole. Those come after Julie's visit.
+- **Kitchen B's models go** from `ServerStorage.InteriorDesignCandidates` (KitchenB, and the generated Table and
+  Chair, which SampleTableForFour already copies) at Interior Design's next Studio turn, after QA's. **Kept:**
+  `InteriorDesignCandidates.Replaced` (the old SampleTableForFour) until Julie approves the table. It stays in
+  ServerStorage, where no player can reach it.
+- **No longer drawn by kitchen A, kept, not deleted:** the six first kitchen models in `ServerStorage.InteriorProps`
+  (KitchenFridge, KitchenSinkUnit, KitchenOvenUnit, KitchenDrawerUnit, KitchenWallCabinet, KitchenHood). Only the
+  "Models" style draws them. They are still among the models HomeTestService sends testers for the visit.
 Everything here is in Studio's Edit, NOT SAVED, and on main (newest bef2071, pushed). The pictures are 24 to 45 in
 `captures/interiors-2026-12-27-item9/`, not committed.
 
@@ -611,8 +628,9 @@ Everything here is in Studio's Edit, NOT SAVED, and on main (newest bef2071, pus
   A smooth grey looks the same on both.
 - **Fridge, hood, handles, oven controls, sink and tap** are all the one steel.
 
-**Pictures to show Julie:** 43 (the kitchen, computer), 42 (the oven close), 41 (the sink and fridge), 44 and 45 (the
-same kitchen in the visit on the simulated phone).
+**Pictures for Julie's word on the new finish:** 43 (the kitchen, computer), 33 (the approved warm Metal on the
+phone, reading brass), 44 (the new finish in the visit on the simulated phone). Also 42 (the oven close), 41 (the
+sink and fridge) and 45.
 
 **The plays:**
 - A desktop play for tries 1 to 4, drawn on the play's server. Then a phone play, where the visit drew try 4 and

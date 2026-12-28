@@ -274,7 +274,7 @@ local function overlaps(a: { number }, r: any): boolean
 end
 
 local KITCHEN = Interiors.KITCHEN
-eq(KITCHEN.style, "Built", "the built kitchen is drawn until Julie picks (option A)")
+eq(KITCHEN.style, "Built", "the built kitchen is drawn (option A: Julie, 2026-12-27, \"kitchen a\")")
 for _, case in { { "Built", false }, { "Built", true }, { "Models", false }, { "Models", true } } do
 	local style, mirrored = case[1], case[2]
 	KITCHEN.style = style
