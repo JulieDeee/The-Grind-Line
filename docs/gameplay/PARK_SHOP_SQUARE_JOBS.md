@@ -26,18 +26,20 @@ the park, cleaning downtown pressure washing, leaves painting if needed whiping 
 
 **Walking the dogs in the park needs no new job.**
 - **The Neighborhood Dog Walk (Level 13, live) and the Big Neighborhood Walk (Level 15) both go round the park already,** on the sidewalk. Once it's built, their favorite places
-  move into it: the big tree, a bench, the play area, whatever World designs.
-- **So the player walks the dogs in the park from Level 13.** Pay stays the same if the time does. I time both again, and add a place if they've become shorter.
+  move into it: the park gate, the dog run's gate, the loop's north and east sides, the playground, the big oak.
+- **So the player walks the dogs in the park from Level 13,** and the pay can stay. On World's draft the walk is 1,276 to 1,314 studs through the park, and 1,309 today. I time it again once
+  the park is built.
+- **The dogs stay on their leashes.** The dog run is somewhere to stop, at its gate; nobody goes in.
 - **Why not a walk of its own:** four dog walks already ring at Level 17.
 
 | Job | Who calls | What the player does | Tools | Estimate | Pay | XP |
 |---|---|---|---|---|---|---|
-| **Park Paths** | Mr. Langford | blow the leaves off the paths; pick up the litter; weed and water the flower beds | blower, trash bags, garden tools | 105 s | $220 | 165 |
-| **Park Lawns** | Mr. Langford | mow the lawn on one side of the path, all of it; pick up the litter there | mower, trash bags | 240 s | $500 | 340 |
+| **Park Paths** | Mr. Langford | blow the leaves off the south half of the loop and the walk from the gate; pick up the litter; weed and water the gate's two flower beds | blower, trash bags, garden tools | 105 s | $220 | 165 |
+| **Park Lawns** | Mr. Langford | mow the west lawn, all of it (1,298 marks); pick up the litter there | mower, trash bags | 210 s | $440 | 300 |
 
 - **Why Mr. Langford:** Fernway already has the crescent's whole-property jobs, and Julie made it "the go to for mowing, landscaping, painting".
-- **The whole park is too much for one job.** All grass, it would be about 4,560 marks, 8½ to 13 minutes. A job has room for about 1,000. A second big lawn would be a second
-  job later, not a stop on the crescent's round, which is three stops already.
+- **Both sides of the park are too much for one job.** World's draft has 2,703 marks inside the loop: 1,298 west of the middle walk and 1,405 east of it. The east lawn can be a second job
+  later. The grass outside the loop, with its 19 trees, isn't mown.
 
 ## 2. Bridge Square
 
@@ -109,12 +111,11 @@ calls, while every other job rings less than once. With The Green there too, eac
 
 ## 5. What World's design has to leave room for
 
-**The park**
-- **Paths 6 or more wide,** in one loop, with trees near enough that leaves make sense, and a way in from the houses, from Market Street and from the shop's side.
-- **Four to six favorite places for the dogs** beside the path, each with 8 clear studs round it: a big tree, a bench, the play area, water if there is any.
-- **The lawn on each side of the path is a piece of its own.** One side has about 1,000 marks (4,000 square studs), as a few plain rectangles without trees or benches in the
-  middle.
-- **Three or four flower beds** a player can walk up to. The approved cottage beds are fine.
+**The park: World's draft has it all** (`docs/world/OUTDOOR_SPACES_AND_CORNER_SHOP.md`, 2026-12-27). Agreed: the loop, the walks in, the dogs' places and the five mowing rectangles. Three things
+asked for:
+- **A crossing over the crescent's street** where the west, north and east walks meet it, the west one first: the dog walk goes home that way.
+- **Benches, bins and lamps on a lawn stand at its edge,** on a solid pad, with no strip of grass narrower than 4 studs behind them. The mowing leaves out anything solid by itself.
+- **The two beds at the gate reachable** from the side the player walks on.
 
 **Bridge Square**
 - **An open, level piece of about 60 × 40,** free of tables, planters and the townspeople's paths. The market is set up there, and it's the part that's washed.
