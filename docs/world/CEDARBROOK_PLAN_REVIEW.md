@@ -49,6 +49,7 @@ Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two ma
 
 **Suggested details:**
 - The Pilates class is townspeople too, seen through the front window; players work there (floor, mirrors, mats) and don't earn fitness points from it, so the three sports stay the focus.
+- **The Pilates studio's job (Julie, 2026-12-27, confirmed):** "yes for the ilates idea, sweeping the place after hours, cleaning the bathrooms as well as inside and outside windows". So after the class has gone home: sweep the studio, clean the bathrooms, wash the windows inside and out. All of it is work the game already has (the truck stop's restrooms, the offices' floors and windows). The game's light doesn't change to night, so "after hours" is shown by an empty studio and a Closed sign.
 - The court's players step off while it's being repainted. The painting is Level 13's parking space and Level 14's bike lane work again: the color first, then the white lines.
 - The townspeople are drawn on each player's own screen, as Maplewood's are, and only when a player is near.
 
