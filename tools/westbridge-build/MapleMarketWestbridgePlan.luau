@@ -77,9 +77,10 @@ MM.BAKERY = { x0 = -13, x1 = -5, z0 = 21.3, z1 = 23.3 } -- the first shop's wood
 MM.WALLSHELF = { x0 = 12.3, x1 = 14.3, z0 = 2, z1 = 15, h = 6.4, levels = 5 } -- shelves along the east wall
 MM.GONDOLA = { x0 = 2, x1 = 6.2, z0 = 6, z1 = 14, spine = 4.1, h = 5.0, levels = 4 } -- the middle shelves
 -- The stock on each level, from the floor up: the generated rows (MapleMarketWestbridge.NEW_ASSETS)
+-- (the bottles' generation was refused by moderation, 2026-12-28: packs and tins on the bottom shelf instead)
 MM.STOCK = {
-	wall = { { "GroceryBottleRow" }, { "GroceryTinRow" }, { "GroceryJarRow", "GroceryPackRow" }, { "GroceryPackRow" }, { "GroceryCerealRow" } },
-	gondola = { { "GroceryBottleRow" }, { "GroceryTinRow" }, { "GroceryJarRow" }, { "GroceryCerealRow" } },
+	wall = { { "GroceryPackRow", "GroceryTinRow" }, { "GroceryTinRow" }, { "GroceryJarRow", "GroceryPackRow" }, { "GroceryPackRow" }, { "GroceryCerealRow" } },
+	gondola = { { "GroceryTinRow", "GroceryPackRow" }, { "GroceryTinRow" }, { "GroceryJarRow" }, { "GroceryCerealRow" } },
 }
 MM.BOX_GAP = 1.2 -- the gap each box place keeps clear on its level
 -- The nine places for a box (Gameplay's Stock the Shelves), where the player stands for each, and the level of

@@ -156,7 +156,8 @@ local function root(fresh)
 		r = nil
 	end
 	if not r then
-		r = WB.model(wb, S.NAME, { Address = MM.ADDRESS, Plan = "docs/world/westbridge/44-maple-market-westbridge.svg" })
+		-- (an attribute's text is at most 50 characters, so the plan's path starts at world/: QA, 2026-12-28)
+		r = WB.model(wb, S.NAME, { Address = MM.ADDRESS, Plan = "world/westbridge/44-maple-market-westbridge.svg" })
 	end
 	return r
 end
@@ -524,18 +525,29 @@ local function libSize(kind)
 	return s
 end
 
--- One generated piece on a shelf top in the shelf's frame g (+Z out of its front, the front at z = depth):
--- centred at x, at most w wide and `clear` high, its front 0.15 behind the shelf's edge; scaled down to fit,
--- never up; no collision
+-- One slot of goods on a shelf top in the shelf's frame g (+Z out of its front, the front at z = depth):
+-- centred at x, w wide and at most `clear` high, the fronts 0.15 behind the shelf's edge; scaled down to fit,
+-- never up; no collision. The generated pieces came out at their true size, shorter than a slot (the tins 0.56,
+-- the cereal 1.18; 2026-12-28), so a slot holds as many copies side by side as fit. Returns the copies placed.
+S.GOODS_GAP = 0.04
+S.pieces = 0
 local function goods(parent, kind, g, x, y, depth, w, clear)
 	local s = libSize(kind)
 	if not s then
 		S.missing[kind] = (S.missing[kind] or 0) + 1
-		return nil
+		return 0
 	end
 	local k = math.min(1, w / s.X, clear / s.Y, (depth - 0.3) / s.Z)
-	local at = (g * CFrame.new(x, y, depth - 0.15 - s.Z * k / 2)).Position
-	return prop(parent, kind, at, -g.LookVector, s.Y * k)
+	local pw = s.X * k
+	local n = math.max(1, math.floor((w + S.GOODS_GAP) / (pw + S.GOODS_GAP) + 1e-6))
+	local z = depth - 0.15 - s.Z * k / 2
+	local placed = 0
+	for i = 1, n do
+		local cx = x + (i - (n + 1) / 2) * (pw + S.GOODS_GAP)
+		if prop(parent, kind, (g * CFrame.new(cx, y, z)).Position, -g.LookVector, s.Y * k) then placed += 1 end
+	end
+	S.pieces += placed
+	return placed
 end
 
 -- The rows of goods along one level, x from a to b in g, keeping MM.BOX_GAP clear round each box place's x.
@@ -557,7 +569,7 @@ local function stockLevel(parent, kinds, g, a, b, y, depth, clear, gaps)
 		for i = 1, n do
 			k += 1
 			local x = st[1] + (i - 0.5) * len / n
-			if goods(parent, kinds[(k - 1) % #kinds + 1], g, x, y, depth, math.min(ROW_W, len / n - 0.05), clear) then
+			if goods(parent, kinds[(k - 1) % #kinds + 1], g, x, y, depth, math.min(ROW_W, len / n - 0.05), clear) > 0 then
 				placed += 1
 			end
 		end
@@ -718,6 +730,7 @@ end
 local function interior()
 	local m = section(MM.ROOM)
 	table.clear(S.missing)
+	S.pieces = 0
 	local rng = Random.new(3011)
 	-- the floor (and under each doorway), the ceiling
 	rect(m, "Floor", -HW + WL, WL, HW - WL, D - WL, FLOOR - 0.2, FLOOR, LOOK.floor)
@@ -805,8 +818,8 @@ local function interior()
 	end
 	local missing = {}
 	for k, n in S.missing do table.insert(missing, k .. " x" .. n) end
-	return m, string.format("floor %.1f x %.1f, %d lights, the counter and till, 2 coolers, the bakery, stock rows: the wall %d, the gondola %d + %d; the board, the print, %d signs, the stand with %d crates%s",
-		W - 2 * WL, D - 2 * WL, #MM.LIGHTS_IN, wallRows, westRows, eastRows, #MM.BACK_SIGNS, crates,
+	return m, string.format("floor %.1f x %.1f, %d lights, the counter and till, 2 coolers, the bakery, stock rows: the wall %d, the gondola %d + %d (%d generated pieces); the board, the print, %d signs, the stand with %d crates%s",
+		W - 2 * WL, D - 2 * WL, #MM.LIGHTS_IN, wallRows, westRows, eastRows, S.pieces, #MM.BACK_SIGNS, crates,
 		#missing > 0 and ("; NOT IN THE LIBRARY: " .. table.concat(missing, ", ")) or "")
 end
 

@@ -294,6 +294,41 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
   - S1 from the street; S2 to S4 and S6, S7 inside; S5 from above;
   - P1, P2 on the simulated iPhone 17 Pro sideways, for Interior Design.
 
+### 2.8 The inside round (World, 2026-12-28, later in the night; in Studio's Edit, not saved)
+
+Interior Design's props list (shared notes, `interior-design-maple-market-props-list-2026-12-28.md`), for Executive Development's five points. Rebuilt with `build("Interior")` alone; nothing else in the shop changed.
+
+- **The shelves:** plain white shelving in place of GroceryShelf (its jars are built in at twice real size), on the same footprints, so the 6.1 aisle stays.
+  - The east wall: 6.4 high, 5 levels. The gondola: 5.0 high, 4 levels a side round its spine at lx 4.1.
+  - The gondola's two GroceryShelf are kept in `ServerStorage.GreyboxReplaced.GeneratedSpares` (`MMWGondolaGroceryShelf1`, `2`), in case Julie prefers them.
+- **The stock:** generated pieces at their true size, one row a level at the front, no collision, no shadow.
+  - They came out shorter than the list's 2.0 rows (the tins 0.56 wide, the cereal 1.18), so each 2.0 slot holds as many copies side by side as fit (`S.GOODS_GAP` 0.04 apart).
+  - 26 slots on the wall and 10 on each side of the gondola: 101 pieces (tins 45, packs 26, jars 18, cereal 12).
+  - The bottles' generation was refused by the generator's moderation. Packs and tins stand on the bottom shelf instead (`MM.STOCK`), until Executive Development decides.
+- **The bread:** the first shop's racks with generated loaves on levels 2 and 4 (two to a level), a wooden tray of rolls on the west rack's level 3, baguettes in the basket.
+  - The first loaves and rolls read wrong (a small pile; pink rolls with no tray), so they were made again. The first tries are in GeneratedSpares.
+- **The walls:** TODAY'S SPECIALS (three plain lines, no prices) and the offices' botanical print behind the counter, flat; BAKERY and DRINKS on the back wall in the first shop's style, no light.
+- **The produce stand:** two steps between the racks and the coolers, with the first shop's four crates (5,994 together, under the list's 8,000).
+- **Box places:** each keeps a 1.2 gap on its level (`MM.BOXES`' 5th value). The east wall at lz 4 and 10 on level 3 (top 2.7 above the floor), at lz 7 and 13 on level 2 (1.6). The gondola at lz 8.5 on level 3 (2.6), at lz 11.5 on level 2 (1.5), both sides. Box 9 on the east bakery rack's level 3 (3.2), which holds no bread.
+- **New pieces, made with Studio's generator** (no Creator Store, no upload), measured alone:
+
+  | Piece | Size | Triangles |
+  |---|---|---|
+  | GroceryTinRow | 0.56 × 0.33 × 0.45 | 500 |
+  | GroceryJarRow | 0.62 × 0.44 × 0.45 | 500 |
+  | GroceryCerealRow | 1.18 × 0.73 × 0.40 | 500 |
+  | GroceryPackRow | 0.83 × 0.70 × 0.21 | 500 |
+  | BakeryLoafRow | 0.92 × 0.55 × 0.35 | 700 |
+  | BakeryRollTray | 1.72 × 0.34 × 1.40 | 700 |
+  | BakeryBaguettes | 1.03 × 1.19 × 1.00 | 700 |
+
+  Made again at 250 triangles, the four stock kinds read clearly worse (the packs a single thin item, the jars tiny), so the 500s stay. The 250s are in GeneratedSpares.
+- **The views:** with the full shelves, the new pieces draw at most 44,694 triangles in one view (from Market Street, through the windows). With GroceryShelf and the parts-built goods out, the whole inside adds about 21,000 to what it drew before (from the street 38,388 to 58,536; from home 1's porch 35,164 to 56,284). Figures in `views.md`.
+- **Walked** with the widest body, no stall: in by the front door's left leaf, the 6.1 aisle, box 9's spot, Ms. Pham's way behind the counter and back, to the side door.
+- **The side door's first tap (QA):** both leaves of a double door carry a prompt, and Roblox shows one. Which one depends on distance and on where the camera looks, so it can change as the player turns at the door (seen at the front door on the way in). A tap as it changes is lost. That's DoorService's (one prompt a leaf), not the shop's, so nothing in the shop is changed.
+- **The model's `Plan` attribute** now starts at `world/` (47 characters; it was 52, over the 50 limit).
+- **Pictures:** P1 (iPhone 17 Pro sideways, the doorway), S3, S4, S7 after the round; S8 the east wall; S9 the bread; S10 the gondola.
+
 ## 3. Bridge Square (site 15)
 
 **Picture:** [westbridge/45-bridge-square.svg](westbridge/45-bridge-square.svg), the plan from above. The 3D preview comes at World's next Studio turn, as for the park (section 1.6).
