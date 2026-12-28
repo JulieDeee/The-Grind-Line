@@ -1,7 +1,7 @@
 # Double doors: one prompt (Gameplay, 2026-12-28)
 
-**Status: on the branch `gameplay/double-doors`. Not on main, not in Studio, not for the saves of
-2026-12-28.** The cause is still to be shown by replaying it in Studio; then QA's check; then a save.
+**Status: the replay showed the cause (2026-12-28, 09:00), so the change is on main and in Studio (version
+155, turn 4), not saved.** Next: QA's check below.
 
 ## What QA met
 At Maple Market Westbridge's side door the first tap on Open did nothing and the second, a little longer,
@@ -29,7 +29,23 @@ A single door does exactly what it did. Builders have nothing to mark. Nothing i
 
 The replay's first script lists every pair in the built map, so nothing is missed.
 
-## The replay (Gameplay, about 10 minutes, in a Play, nothing saved)
+## What the replay showed
+At the side door, about 4 studs out, version 154's doors, real clicks on the prompt (default screen):
+- The shown leaf changes when the player or the camera moves about a stud across the middle. The two prompts are
+  71 px apart on screen, and each is 135 px wide, so they overlap.
+- **When it changes, the old prompt stays on screen for about a quarter of a second while it fades, and its
+  button still takes the tap, but it no longer opens anything.** Taps 0.01, 0.01 and 0.14 s after a change were
+  all lost; one 0.5 s after it opened the door. Swaying 0.6 studs each way, 3 of 8 taps were lost: one this way,
+  two because the prompt had moved out from under the finger.
+- The tap's length isn't it: on the default screen the prompt opens as the finger goes down.
+- With one prompt: the same moments, 4 of 4 opened or closed the doors; swaying, 9 of 9. Both leaves open and
+  close together, and both shut by themselves. In the built map: 94 working doors, 86 with a prompt of their own as
+  before and the 4 pairs above.
+
+Not looked at: the simulated phone (its prompts were neither drawn nor tapped in item 20), a single door as the
+control, and walking through.
+
+## The replay as planned
 On the simulated iPhone 17 Pro, sideways, before the change goes in:
 1. Stand still at the side door's middle: does the shown leaf change by itself, or as the camera turns?
 2. Off the middle, taps of 60 to 300 ms: does a short one fail with no change of leaf?
