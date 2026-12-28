@@ -690,8 +690,27 @@ local function positions(): (UDim2, UDim2)
 	return UDim2.new(1, -MARGIN, 1, -(state.h * s + MARGIN)), UDim2.new(1, -MARGIN, 1, -PEEK * s)
 end
 
--- Shows the next notice from the queue, if one may show now. A notice stays 2 s; one that comes
--- while another shows replaces it, as before. Notices held through a call come out one after
+-- (2026-12-28) A notice longer than the phone is wide wraps, so both its ends can be read. True when it does.
+local function fitToast(): boolean
+	local label, layout = ui.toastText, state.layout
+	local screen = if layout then layout.w - (if layout.full then 0 else BEZEL * 2) else 276
+	local function size(room: number): Vector2
+		return TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(room, 1000))
+	end
+	local room = screen - 48 -- (10 on each side of the box, and 14 inside it)
+	local wraps = size(10000).X > room
+	ui.toast.AutomaticSize = if wraps then Enum.AutomaticSize.None else Enum.AutomaticSize.X
+	ui.toast.Size = if wraps
+		then UDim2.fromOffset(room + 28, math.max(32, size(room).Y + 16))
+		else UDim2.fromOffset(0, 32)
+	label.AutomaticSize = ui.toast.AutomaticSize
+	label.Size = UDim2.fromScale(if wraps then 1 else 0, 1)
+	label.TextWrapped = wraps
+	return wraps
+end
+
+-- Shows the next notice from the queue, if one may show now. A notice stays 2 s (4 s when it wraps); one
+-- that comes while another shows replaces it, as before. Notices held through a call come out one after
 -- another when it ends.
 local function nextToast()
 	local notice = notices:take()
@@ -699,11 +718,12 @@ local function nextToast()
 		return
 	end
 	ui.toastText.Text = notice.text
+	local long = fitToast()
 	ui.toast.Visible = true
 	local token = {}
 	ui.toastToken = token
 	ui.toastNow = notice.now == true
-	task.delay(2, function()
+	task.delay(if long then 4 else 2, function()
 		if ui.toastToken == token then
 			ui.toast.Visible = false
 			ui.toastToken = nil
@@ -1735,16 +1755,26 @@ end
 -- portrait; the quote goes when there's no room for it) or wide (7B: the expanded sideways phone, in
 -- three columns: the caller, the job, Decline and Answer).
 layoutCall = function(wide: boolean)
+	-- (2026-12-28) A call is inside the phone's edge. Measured with the edge, a line too few was counted,
+	-- and long names ran onto the pay.
+	local edge = if state.layout.full then 0 else BEZEL * 2
+	local width, height = state.layout.w - edge, state.h - edge
 	-- (7B) the job's name wraps to a second line when it must; the card grows to fit it
-	local width = state.layout.w
-	local nameWidth = if wide then 0.37 * width - 28 else width - 32 - 112
-	local nameHeight = TextService:GetTextSize(
-		ui.callJob.Text,
-		ui.callJob.TextSize,
-		ui.callJob.Font,
-		Vector2.new(math.max(nameWidth, 40), 1000)
-	).Y
-	local extra = if nameHeight > 22 then 16 else 0
+	local function nameHeight(room: number): number
+		return TextService:GetTextSize(
+			ui.callJob.Text,
+			ui.callJob.TextSize,
+			ui.callJob.Font,
+			Vector2.new(math.max(room, 40), 1000)
+		).Y
+	end
+	local tall = nameHeight(if wide then 0.37 * width - 28 else width - 32 - 112)
+	-- (the tier tag goes when the name would need a third line beside it, as on the bigger phone)
+	local tagged = not wide and tall <= 40
+	if not wide and not tagged then
+		tall = nameHeight(width - 32 - 28)
+	end
+	local extra = if tall > 40 then 34 elseif tall > 22 then 16 else 0
 	ui.callPay.Position = UDim2.fromOffset(14, 32 + extra)
 	ui.callStats.Position = UDim2.fromOffset(14, 74 + extra)
 	-- (Level 11 fix 2) The caller's place wraps to a second line when it must (the longest,
@@ -1773,13 +1803,14 @@ layoutCall = function(wide: boolean)
 		ui.callQuote.Visible = false
 		ui.callCard.Position = UDim2.new(0.34, 0, 0, 46)
 		ui.callCard.Size = UDim2.new(0.37, 0, 0, 104 + extra)
-		-- (the tier tag goes, so the job's name has the card's width)
-		ui.callTag.Visible = false
-		ui.callJob.Size = UDim2.new(1, -28, 0, 38)
 	else
 		local compact = state.h < 560
-		local faceSize = if compact then 64 else 96
 		local top = if compact then 40 else 46
+		-- The job card must end above Decline and Answer (92 tall, standing on `bottom`): the picture
+		-- gives way for it.
+		local buttonsTop = height + bottom - 92
+		local room = buttonsTop - 4 - (top + 24 + 10 + placeExtra + 56 + 104 + extra)
+		local faceSize = math.clamp(room, 30, if compact then 64 else 96)
 		ui.callLabel.Position = UDim2.fromOffset(0, top)
 		ui.callLabel.Size = UDim2.new(1, 0, 0, 16)
 		ui.callPortrait.Position = UDim2.new(0.5, 0, 0, top + 24)
@@ -1791,17 +1822,16 @@ layoutCall = function(wide: boolean)
 		ui.callPlace.Position = UDim2.fromOffset(16, y + 30)
 		ui.callPlace.Size = UDim2.new(1, -32, 0, 18 + placeExtra)
 		y += placeExtra
-		-- The quote goes when there's no room for it: the job card must end above Decline and
-		-- Answer (92 tall, standing on `bottom`).
-		local buttonsTop = state.h + bottom - 92
+		-- The quote goes when there's no room for it.
 		local quote = (not compact or state.h >= 495) and y + 120 + 104 + extra <= buttonsTop - 6
 		ui.callQuote.Visible = quote
 		ui.callQuote.Position = UDim2.fromOffset(24, y + 58)
 		ui.callCard.Position = UDim2.fromOffset(16, if quote then y + 120 else y + 56)
 		ui.callCard.Size = UDim2.new(1, -32, 0, 104 + extra)
-		ui.callTag.Visible = true
-		ui.callJob.Size = UDim2.new(1, -112, 0, 38)
 	end
+	-- (without the tier tag, the job's name has the card's width)
+	ui.callTag.Visible = tagged
+	ui.callJob.Size = UDim2.new(1, if tagged then -112 else -28, 0, math.max(38, 22 + extra))
 	ui.declineButton.Parent.Position = UDim2.new(if wide then 0.79 else 0.27, 0, 1, bottom)
 	ui.answerButton.Parent.Position = UDim2.new(if wide then 0.92 else 0.73, 0, 1, bottom)
 end
