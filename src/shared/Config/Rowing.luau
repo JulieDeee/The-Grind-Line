@@ -41,7 +41,8 @@ Rowing.REWARDS = {
 } :: { [string]: Reward }
 
 -- The Row button: the deck's far end, in its middle, at a player's chest (World's RowPoint: docs/world/LAKE_ROWING.md).
--- A boat's middle never comes within 9 of it, so nobody rowing by is offered another boat.
+-- A boat's middle never comes nearer than 9.2 to it and the rower about 8.4, so nobody rowing by is offered another
+-- boat: no longer reach than this, and no nearer the water.
 Rowing.BUTTON = { x = -110, y = 3.2, z = -636.6, reach = 8, name = "Commons Lake", tag = "RowButton" }
 
 -- What calls say they're waiting for: "Calls paused while you're at the lake".

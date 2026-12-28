@@ -47,15 +47,17 @@ return function(given)
 			last += 1
 		end
 		eq(last, n, "no reward for a course that isn't there")
-		-- nobody rowing by is offered another boat: nowhere on the water is the button in reach of the boat's middle
+		-- nobody rowing by is offered another boat: the rower sits up to 0.8 nearer than the boat's middle
 		local b = Rowing.BUTTON
-		for x = -175, -45 do
-			for z = -642, -550 do
+		local nearest = math.huge
+		for x = b.x - 14, b.x + 14, 0.25 do
+			for z = b.z - 14, b.z + 14, 0.25 do
 				if BoatDrive.clearance(Boats.LAKE.shore, x, z) >= Boats.LAKE.hard then
-					eq(math.sqrt((x - b.x) ^ 2 + (z - b.z) ^ 2) > b.reach, true, `the button from {x}, {z}`)
+					nearest = math.min(nearest, math.sqrt((x - b.x) ^ 2 + (z - b.z) ^ 2))
 				end
 			end
 		end
+		eq(nearest - 0.8 > b.reach, true, `the nearest a boat's middle comes to the button is {nearest}`)
 		eq(math.abs(b.x - Boats.LAKE.deck.x) < b.reach and math.abs(b.z - Boats.LAKE.deck.z) < 3, true, "back on the deck, the next row is in reach")
 	end)
 
@@ -351,6 +353,14 @@ return function(given)
 		eq(Row.isRowing(p), true)
 		p.CharacterRemoving:Fire(p.Character)
 		eq(Row.isRowing(p) or Call.isPaused(p), false, "after a reset too")
+		-- the boat goes wrong: no fault of theirs, and it costs nothing
+		world.advance(3)
+		press(world, p)
+		eq(Row.isRowing(p), true)
+		world.workspace:FindFirstChild("RowBoats"):FindFirstChild(`RowBoat_{p.UserId}`):Destroy()
+		world.advance(1)
+		eq(Row.isRowing(p) or Call.isPaused(p), false, "a lost boat ends the row")
+		eq(world.ask(p, "GetRowing").rewardsLeft == 2 and data.Rowing.Rows == 0 and #sent(world, p, "Refused") == 0, true, "and nothing else")
 		-- and leaving
 		world.advance(3)
 		press(world, p)
