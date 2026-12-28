@@ -1800,7 +1800,18 @@ layoutCall = function(wide: boolean)
 	-- (the tier tag goes where the name needs the card's width: the bigger phone, and (Level 15) a whole
 	-- property on the smallest phone held upright)
 	local tagged = not wide and (ui.callWhole == nil or width >= 270)
-	local nameWidth = if wide then 0.37 * width - 28 else width - 32 - (if tagged then 112 else 28)
+	-- The job card's width, and Decline and Answer: how round, and where their middles are.
+	local cardWidth, round = if wide then 0.37 * width else width - 32, 64
+	local declineAt, answerAt = if wide then 0.79 else 0.27, if wide then 0.92 else 0.73 -- (shares of the width)
+	if wide and ui.callWhole then
+		-- (Level 15) beside a whole property's card they stand clear of each other and of the card
+		round = if width < 480 then 52 else 64
+		local answer = width - math.max(0.08 * width, round / 2 + 12)
+		local decline = answer - math.max(0.13 * width, round + 12)
+		cardWidth = math.min(cardWidth, decline - round / 2 - 8 - 0.34 * width)
+		declineAt, answerAt = decline / width, answer / width
+	end
+	local nameWidth = cardWidth - (if tagged then 112 else 28)
 	local nameHeight = TextService:GetTextSize(
 		ui.callJob.Text,
 		ui.callJob.TextSize,
@@ -1816,9 +1827,11 @@ layoutCall = function(wide: boolean)
 		local function across(words: string, size: number, font: Enum.Font): number
 			return TextService:GetTextSize(words, size, font, Vector2.new(1000, 1000)).X
 		end
-		local inside = (if wide then 0.37 * width else width - 32) - 28
-		if across(ui.callPay.Text, paySize, ui.callPay.Font) > inside then
-			paySize = 26
+		local inside = cardWidth - 28
+		for _, smaller in { 26, 22 } do
+			if across(ui.callPay.Text, paySize, ui.callPay.Font) > inside then
+				paySize = smaller
+			end
 		end
 		local both = across(ui.callPay.Text, paySize, ui.callPay.Font)
 			+ across(ui.callWhole.all, 13, Theme.Fonts.Bold)
@@ -1864,7 +1877,7 @@ layoutCall = function(wide: boolean)
 		ui.callPlace.Size = UDim2.new(placeShare, -16, 0, 18 + placeExtra)
 		ui.callQuote.Visible = false
 		ui.callCard.Position = UDim2.new(0.34, 0, 0, 46)
-		ui.callCard.Size = UDim2.new(0.37, 0, 0, cardHeight)
+		ui.callCard.Size = UDim2.new(cardWidth / width, 0, 0, cardHeight)
 	else
 		local compact = state.h < 560
 		local faceSize = if compact then 64 else 96
@@ -1902,8 +1915,11 @@ layoutCall = function(wide: boolean)
 	end
 	ui.callTag.Visible = tagged
 	ui.callJob.Size = UDim2.new(1, if tagged then -112 else -28, 0, 38)
-	ui.declineButton.Parent.Position = UDim2.new(if wide then 0.79 else 0.27, 0, 1, bottom)
-	ui.answerButton.Parent.Position = UDim2.new(if wide then 0.92 else 0.73, 0, 1, bottom)
+	for button, at in { [ui.declineButton] = declineAt, [ui.answerButton] = answerAt } do
+		button.Size = UDim2.fromOffset(round, round)
+		button.Position = UDim2.new(0.5, 0, 0, (64 - round) / 2)
+		button.Parent.Position = UDim2.new(at, 0, 1, bottom)
+	end
 end
 
 ----------------------------------------------------------------------------------------------------

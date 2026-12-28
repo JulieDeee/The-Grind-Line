@@ -228,7 +228,7 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 							true,
 							`{name}: {what}: its card ends at {top + tall}, room to {bottom}`
 						)
-						local room = (if wide then 0.37 * inner.w else inner.w - 32) - 28
+						local room = (if wide then card.Size.X.Scale * inner.w else inner.w - 32) - 28
 						eq(across(ui.callPay) <= room, true, `{name}: {what}: the pay`)
 						-- the name's lines end above the pay
 						local nameRoom = room - (if ui.callTag.Visible then 84 else 0)
@@ -276,6 +276,21 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 							)
 							eq(ui.callStats.Visible, false, "no XP, time or gear")
 							if wide then
+								-- Decline and Answer stand clear of each other, of the card and of the screen's edge
+								local no, yes = ui.declineButton, ui.answerButton
+								local half = yes.Size.X.Offset / 2
+								local noAt = no.Parent.Position.X.Scale * inner.w
+								local yesAt = yes.Parent.Position.X.Scale * inner.w
+								local cardEnd = (ui.callCard.Position.X.Scale + ui.callCard.Size.X.Scale)
+									* inner.w
+								eq(half >= 26 and no.Size == yes.Size, true, `{name}: room for a finger`)
+								eq(
+									yesAt - noAt - 2 * half >= 11.99
+										and noAt - half - cardEnd >= 7.99
+										and inner.w - yesAt - half >= 11.99,
+									true,
+									`{name}: {yesAt - noAt - 2 * half} px between Decline and Answer, {noAt - half - cardEnd} to the card`
+								)
 								local place = ui.callPlace
 								eq(
 									place.Position.X.Offset
@@ -356,6 +371,19 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 						line = "My lawn needs mowing.",
 					})
 					check("an ordinary call", 2) -- (two too many on the smallest held upright, as it always was)
+					eq(
+						ui.answerButton.Size == roblox.UDim2.fromOffset(64, 64)
+							and ui.answerButton.Position == roblox.UDim2.new(0.5, 0, 0, 0)
+							and math.abs(
+								ui.declineButton.Parent.Position.X.Scale - (if wide then 0.79 else 0.27)
+							) < 1e-6
+							and math.abs(
+								ui.answerButton.Parent.Position.X.Scale - (if wide then 0.92 else 0.73)
+							) < 1e-6
+							and (not wide or math.abs(ui.callCard.Size.X.Scale - 0.37) < 1e-6),
+						true,
+						`{name}: an ordinary call's buttons and card are where they were`
+					)
 					eq(
 						ui.callStats.Visible
 							and ui.callTagText.Text == "STANDARD"
