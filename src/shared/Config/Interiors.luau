@@ -283,28 +283,39 @@ Interiors.KITCHEN = {
 	},
 	-- the ceramic hob set into the worktop over the oven's middle, both ways: black glass (Glass shows
 	-- the sky) and four cooking rings a shade lighter, each { across, out from the middle, across }
+	-- (2026-12-27, Executive Development: "the oven front and the hob read navy") no shine on either: any
+	-- reflectance shows the blue sky, so both are a plain neutral black
 	HOB = {
 		w = 2.0, d = 1.7,
-		glass = { material = "SmoothPlastic", color = { 22, 22, 24 }, reflectance = 0.08 },
-		ring = { material = "SmoothPlastic", color = { 54, 54, 58 } },
+		glass = { material = "SmoothPlastic", color = { 20, 20, 20 } },
+		ring = { material = "SmoothPlastic", color = { 56, 56, 56 } },
 		zones = { { -0.5, 0.4, 0.72 }, { 0.5, 0.4, 0.56 }, { -0.5, -0.42, 0.56 }, { 0.5, -0.42, 0.72 } },
 	},
 	-- Option A, built: sizes in studs.
 	BUILT = {
 		front = { material = "SmoothPlastic", color = { 246, 246, 243 } }, -- fronts, housing, filler: one even white
 		gap = { material = "SmoothPlastic", color = { 140, 140, 138 } }, -- seen only in the gaps between fronts
-		plinth = { material = "SmoothPlastic", color = { 64, 64, 66 } }, -- the plinth, set back, and the fridge's feet
-		steel = { material = "Metal", color = { 200, 202, 205 } }, -- handles, fridge, hood, oven controls, sink
-		glass = { material = "SmoothPlastic", color = { 24, 24, 26 }, reflectance = 0.06 }, -- the oven's door: black glass
-		window = { material = "SmoothPlastic", color = { 40, 40, 44 }, reflectance = 0.06 }, -- its window, a shade lighter
-		filter = { material = "SmoothPlastic", color = { 96, 96, 100 } }, -- under the hood
-		tap = { material = "Metal", color = { 214, 216, 220 } }, -- the tap model, its own texture replaced
+		plinth = { material = "SmoothPlastic", color = { 64, 64, 64 } }, -- the plinth, set back, and the fridge's feet
+		-- stainless: handles, fridge, hood, oven controls, sink and tap all one. Not Roblox's Metal, which
+		-- mirrors the sky and read slate blue (Executive Development, 2026-12-27): a light neutral grey with
+		-- a little shine (chosen in Studio from the same spots, FLAT_A_INTERIOR.md section 14)
+		steel = { material = "SmoothPlastic", color = { 206, 203, 197 }, reflectance = 0.06 },
+		glass = { material = "SmoothPlastic", color = { 20, 20, 20 } }, -- the oven's door: neutral black, no shine
+		window = { material = "SmoothPlastic", color = { 36, 36, 36 } }, -- its window, a shade lighter
+		filter = { material = "SmoothPlastic", color = { 96, 96, 96 } }, -- under the hood
+		tap = { material = "SmoothPlastic", color = { 206, 203, 197 }, reflectance = 0.06 }, -- the tap model, as the steel
+		-- the worktop's front edge: plain, in the marble's own grey (Roblox's marble showed dark blotches
+		-- on that narrow face), one strip along each stretch
+		edge = { material = "SmoothPlastic", color = { 214, 211, 205 } },
+		EDGE = 0.01, -- how far the edge strip stands in front of the stone
 		PLINTH = 0.4, PLINTH_IN = 0.25, -- the plinth's height, and how far it's set back
 		GAP = 0.03, -- between fronts
 		END = 0.02, -- a white end panel where the run ends beside a base unit
 		SLAB = 0.05, RAIL = 0.05, STILE = 0.24, -- a shaker front: the slab, its frame's depth and width
-		BEVEL = false, -- the frame bevelled inside: 4 more parts a front (40 in the flat, over its 300)
-		POSTS = false, -- the bars on two posts: 2 more parts a handle (26 in the flat); else flat bars on the front
+		BEVEL = false, -- the frame bevelled inside: 4 more parts a front (40 in the flat, over its 320)
+		-- the bars on two posts: 2 more parts a handle (26 in the flat); else flat bars on the front. ON since
+		-- 2026-12-27 (Executive Development's pick for Julie; the flats' limit raised from 300 to 320 for it)
+		POSTS = true,
 		HANDLE = { d = 0.07, flat = 0.12, post = 0.05, out = 0.14, door = 0.7, drawer = 1.1, wall = 0.6 },
 		SINK = { w = 2.2, d = 1.45, depth = 0.8, back = 0.975, rim = 0.1 }, -- the bowl; `back` from the wall
 		OVEN = { strip = 0.46, knob = { 0.2, 0.1 }, knobs = { -1.05, -0.65, 0.65, 1.05 } }, -- knob: across, long

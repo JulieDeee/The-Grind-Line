@@ -139,6 +139,7 @@ local function makeProp(s: Spec, floorCf: CFrame, top: number, getProp: (string)
 				if d:IsA("MeshPart") then d.TextureID = "" end
 				d.Material = plainMaterial or Enum.Material.SmoothPlastic
 				d.Color = rgb(plain.color)
+				d.Reflectance = plain.reflectance or 0
 			end
 		elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Light")
 			or (plain and (d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture")))

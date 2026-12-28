@@ -397,6 +397,9 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 			local ia0, ia1 = a0 + Fr.panel, a1 - Fr.panel
 			local cy0 = Fr.h + Fr.top
 			box(n .. ".TopBody", "KitchenFridge", ia0, ia1, back, slabBack, cy0, K.WALL_TOP, B.gap)
+			-- a white rail closes the housing between the fridge's top and the cabinet (the wall's paint
+			-- showed through as a tan strip, Executive Development 2026-12-27)
+			box(n .. ".TopRail", "KitchenFridge", ia0, ia1, back, faceB - 0.01, Fr.h, cy0, B.front)
 			local st = shaker(n .. ".TopDoor", ia0 + G / 2, ia1 - G / 2, cy0 + G / 2, K.WALL_TOP - G / 2, faceB)
 			bar(n .. ".TopDoor.Handle", (ia0 + ia1) / 2, cy0 + G / 2 + st / 2, R3, B.HANDLE.drawer, faceB)
 			-- the fridge-freezer: stainless, the freezer below, the handles on the side away from the wall
@@ -533,6 +536,8 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 		local a0, a1 = span(s, st.to)
 		box(w .. ".Full" .. (#st.holes + 1), "KitchenWorktop", a0, a1, back, back + f.D, wy0, wy1, K.worktop)
 		local sa0, sa1 = span(st.from, st.to)
+		-- the stone's front edge: one plain strip in the marble's grey, just proud of the stone
+		box(w .. ".Edge", "KitchenWorktop", sa0, sa1, back + f.D, back + f.D + B.EDGE, wy0, wy1, B.edge)
 		local sh = K.WALL_BOTTOM - K.WORKTOP
 		part(out, room, name("Splashback" .. i), "InteriorSurface",
 			{ Room = room.id, Group = "Splashback", Finish = "Splashback" },

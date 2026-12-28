@@ -282,7 +282,11 @@ for _, case in { { "Built", false }, { "Built", true }, { "Models", false }, { "
 	local plan = if mirrored then HomePlans.mirror(ap1) else ap1
 	local built = InteriorLayout.build(ap1, nil, mirrored)
 	local c = InteriorLayout.count(built)
-	ok(c.parts <= 300, "within the flats' 300 parts" .. tag .. " (" .. c.parts .. ")")
+	-- 320 since 2026-12-27 (was 300), so the kitchen's handles on posts fit (Executive Development)
+	ok(c.parts <= 320, "within the flats' 320 parts" .. tag .. " (" .. c.parts .. ")")
+	if style == "Built" then
+		eq(c.parts, 314, "the flat with the built kitchen: 314 parts (posts on, plain frames)" .. tag)
+	end
 	ok(c.lights <= 12, "within the flats' 12 lights" .. tag .. " (" .. c.lights .. ")")
 	eq(c.lights, 8, "a fitting at each of the 8 light points" .. tag)
 	local distinct = 0
@@ -365,7 +369,11 @@ local fridge = byName["Living.Kitchen.Fridge1.Body"]
 ok(math.abs(fridge.pos[3] - 15) < 0.001, "the fridge in the corner by the front wall (lz 2-5)")
 eq(byName["Living.Kitchen.Hob4.Knob1"].axis[1], -1, "the kitchen faces into the room")
 ok(byName["Living.Kitchen.Fridge1.Door"].pos[1] < fridge.pos[1], "the fridge's doors in front of it")
-ok(byName["Living.Kitchen.Fridge1.Door.Handle"].pos[3] < 15, "its handles on the sink's side, away from the wall")
+-- a handle: one flat bar, or with POSTS a round bar (".Bar") on two posts
+local function handle(n: string): any
+	return byName["Living.Kitchen." .. n] or byName["Living.Kitchen." .. n .. ".Bar"]
+end
+ok(handle("Fridge1.Door.Handle").pos[3] < 15, "its handles on the sink's side, away from the wall")
 ok(math.abs(byName["Living.Kitchen.Filler"].pos[3] - 4) < 0.001, "the filler at the hall end (lz 14-15)")
 -- Julie (2026-12-27): "it should be bigger and centered under the stove": the oven fills its 3-wide
 -- unit, and the hob, the hood's canopy and its chimney sit on the oven's centre line
@@ -373,7 +381,7 @@ local ovenDoor = byName["Living.Kitchen.Hob4.Door"]
 local G = KITCHEN.BUILT.GAP
 ok(math.abs(ovenDoor.size[3] - (KITCHEN.UNIT - G)) < 0.001, "the oven's door the unit's full width")
 for _, n in { "HobTop", "Hob4Above.Canopy", "Hob4Above.Chimney", "Hob4.Controls", "Hob4.Handle", "Hob4.Display" } do
-	local s = byName["Living.Kitchen." .. n]
+	local s = handle(n)
 	ok(s ~= nil and math.abs(s.pos[3] - ovenDoor.pos[3]) < 0.001, "on the oven's centre line: " .. n)
 end
 ok(math.abs(byName["Living.Kitchen.Hob4.Knob1"].pos[3] + byName["Living.Kitchen.Hob4.Knob4"].pos[3] - 2 * ovenDoor.pos[3]) < 0.001,
@@ -398,11 +406,32 @@ for _, n in { "Full1", "Back1", "Front1", "Full2" } do
 end
 ok(math.abs(worktopArea - (3.2 * 10 - bowl.size[1] * bowl.size[3])) < 0.001, "the stone covers the run, less the bowl")
 ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by plain steel")
--- the switches: the frames bevelled and the bars on posts, 66 more parts than the flat's 300 allow
+eq(byName["Living.Kitchen.Tap"].plain.material, KITCHEN.BUILT.steel.material, "the tap the same steel as the rest")
+-- (Executive Development, 2026-12-27) steel that reads stainless, not the sky's blue: not Roblox's Metal;
+-- the oven's glass and the hob a neutral black with no shine
+for _, n in { "Fridge1.Door", "Hob4Above.Canopy", "Hob4.Controls", "Sink.Bowl1.Bottom", "Fridge1.Door.Handle" } do
+	local s = handle(n)
+	ok(s ~= nil and s.material ~= "Metal", "stainless, not Metal: " .. n)
+end
+ok(byName["Living.Kitchen.Fridge1.Door.Handle.Post1"] ~= nil, "the handles on posts")
+for _, n in { "Hob4.Door", "HobTop" } do
+	local s = byName["Living.Kitchen." .. n]
+	ok(s ~= nil and (s.reflectance or 0) == 0 and s.color[1] == s.color[2] and s.color[2] == s.color[3],
+		"a neutral black with no shine: " .. n)
+end
+-- the stone's front edge one plain strip along the run, and the fridge's housing closed above it
+local edge = byName["Living.Kitchen.Worktop1.Edge"]
+ok(edge ~= nil and edge.material == "SmoothPlastic" and math.abs(edge.size[3] - 10) < 0.001,
+	"one plain edge along the worktop's 10")
+local rail = byName["Living.Kitchen.Fridge1.TopRail"]
+local fridgeDoor = byName["Living.Kitchen.Fridge1.Door"]
+ok(rail ~= nil and math.abs(rail.pos[2] - rail.size[2] / 2 - (fridgeDoor.pos[2] + fridgeDoor.size[2] / 2)) < 0.001,
+	"a white rail from the fridge's top up to its cabinet")
+-- the switches: the frames bevelled and the bars on posts, 34 more parts than the flats' 320 allow
 KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = true, true
 for _, m in { false, true } do
 	local extra = InteriorLayout.build(ap1, nil, m)
-	eq(InteriorLayout.count(extra).parts, 352, "bevels and posts: 352 parts" .. (if m then " (mirrored)" else ""))
+	eq(InteriorLayout.count(extra).parts, 354, "bevels and posts: 354 parts" .. (if m then " (mirrored)" else ""))
 	local seen = {}
 	for _, s in extra do
 		ok(not seen[s.name], "names are unique with bevels and posts: " .. s.name)
@@ -416,7 +445,7 @@ for _, m in { false, true } do
 		end
 	end
 end
-KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = false, false
+KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = false, true
 -- option B, the generated models: one model a unit, the sink's with its own top
 KITCHEN.style = "Models"
 local models = {}
@@ -482,7 +511,8 @@ for _, s in mspecs do mByName[s.name] = s end
 ok(math.abs(mByName["Living.Kitchen.Fridge1.Body"].pos[1] + fridge.pos[1]) < 0.001, "mirrored: the kitchen on the other side")
 eq(mByName["Living.Kitchen.Hob4.Knob1"].axis[1], 1, "mirrored: and facing the other way")
 ok(math.abs(mByName["Living.Kitchen.Fridge1.Body"].pos[3] - 15) < 0.001, "mirrored: the fridge still by the front wall")
-ok(mByName["Living.Kitchen.Fridge1.Door.Handle"].pos[3] < 15, "mirrored: its handles still on the sink's side")
+ok((mByName["Living.Kitchen.Fridge1.Door.Handle"] or mByName["Living.Kitchen.Fridge1.Door.Handle.Bar"]).pos[3] < 15,
+	"mirrored: its handles still on the sink's side")
 -- a record changes only the finishes
 local urban = InteriorLayout.build(ap1, { Look = "UrbanLiving" }, false)
 local uByName = {}
