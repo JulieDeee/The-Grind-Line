@@ -18329,13 +18329,24 @@ test("far plants: the townhomes' fade much nearer, and the garden beds' distance
 			eq(FarFlowers.toward(0.5, bed, distance, 0.1), step, "at a bed's pace")
 		end
 	end
-	local range = FarFlowers.COURTYARD
-	for index = 1, 40 do
+	local court, open = FarFlowers.COURTYARD, FarFlowers.OPEN_GROUND
+	eq(court.START == 50 and court.GONE == 80 and court.NEAR == 30 and court.BAND == 12 and court.FADE_SECONDS == 1, true, "the courtyard's, as it was")
+	eq(open.START == 90 and open.GONE == 140 and open.BAND == 20 and open.FADE_SECONDS == 1.5, true, "the park's (Executive Development, 2026-12-28)")
+	-- the homes' views across the crescent that World measured: from homes 1 and 9 every bed is at GONE, or all but
+	for _, camera in { { -262, 6, -1150 }, { -530, 7.5, -1092 } } do
+		for _, bed in { { -394.5, -1075 }, { -381.5, -1075 }, { -388, -1226 } } do
+			local away = math.sqrt((camera[1] - bed[1]) ^ 2 + (camera[3] - bed[2]) ^ 2)
+			eq(away > 130, true, `home at {camera[1]}, bed at {bed[1]}, {bed[2]}: {away}`)
+		end
+	end
+	for index = 1, 80 do
+		local range = if index <= 40 then court else open
 		local turn = FarFlowers.spread(index)
 		eq(FarFlowers.wanted(range.START, turn, range), 0, "whole near by")
 		eq(FarFlowers.wanted(range.GONE, turn, range), 1, "gone")
-		-- coming nearer, on foot (16 to 21 studs a second) or on either bike: none jumps when it's near
-		for _, speed in { 16, 21, 26, 29 } do
+		-- coming nearer, on foot (16 to 21 studs a second) or on either bike: none jumps when it's near;
+		-- the park's, by car along Market Street too (50, Config/Vehicles)
+		for _, speed in if range == court then { 16, 21, 26, 29 } else { 16, 21, 26, 29, 50 } do
 			local faded, distance, dt = 1, range.GONE + 20, FarFlowers.CHECK_SECONDS
 			while distance > 0 do
 				distance -= speed * dt
@@ -18352,8 +18363,16 @@ test("far plants: a tagged plant fades on this screen only, comes in as it shoul
 	local FarFlowers = require("../src/shared/Util/FarFlowers")
 	local Vector3 = require("@lune/roblox").Vector3
 	local source = fs.readFile("src/client/Controllers/FarPlantController.luau")
-	local added, removed, start
+	local start
+	local onAdded: { [string]: any }, onRemoved: { [string]: any } = {}, {}
 	local tagged = {}
+	local tags: { [string]: { any } } = { FarPlant = tagged, FarPlantOpen = {} }
+	local function added(mesh: any)
+		onAdded.FarPlant(mesh)
+	end
+	local function removed(mesh: any)
+		onRemoved.FarPlant(mesh)
+	end
 	local camera = { CFrame = { Position = Vector3.new(0, 5, 0) } }
 	local function signal(set)
 		return { Connect = function(_, fn)
@@ -18365,18 +18384,18 @@ test("far plants: a tagged plant fades on this screen only, comes in as it shoul
 		ReplicatedStorage = { Shared = { Util = { FarFlowers = "FarFlowers" } } },
 		CollectionService = {
 			GetInstanceAddedSignal = function(_, tag)
-				eq(tag, "FarPlant")
+				eq(tags[tag] ~= nil, true, tag)
 				return signal(function(fn)
-					added = fn
+					onAdded[tag] = fn
 				end)
 			end,
-			GetInstanceRemovedSignal = function()
+			GetInstanceRemovedSignal = function(_, tag)
 				return signal(function(fn)
-					removed = fn
+					onRemoved[tag] = fn
 				end)
 			end,
-			GetTagged = function()
-				return tagged
+			GetTagged = function(_, tag)
+				return tags[tag]
 			end,
 		},
 	}
@@ -18489,6 +18508,54 @@ test("far plants: a tagged plant fades on this screen only, comes in as it shoul
 	removed(far)
 	controller.look(Vector3.new(2000, 5, 0), 0.1)
 	eq(far.Transparency, 0)
+
+	-- both kinds side by side, in the same squares of ground: each by its own distances
+	local court, open = {}, {}
+	camera.CFrame.Position = Vector3.new(0, 5, 0)
+	for i = 0, 29 do
+		court[i + 1], open[i + 1] = plant(i * 6, 300), plant(i * 6, 302)
+		onAdded.FarPlant(court[i + 1])
+		onAdded.FarPlantOpen(open[i + 1])
+	end
+	local function settle(at: any)
+		for _ = 1, 20 do
+			controller.look(at, 0.1)
+		end
+	end
+	local function drawn(list: { any }): (number, number)
+		local whole, some = 0, 0
+		for _, p in list do
+			whole += if p.Transparency == 0 then 1 else 0
+			some += if p.Transparency < 1 then 1 else 0
+		end
+		return whole, some
+	end
+	for x = -200, 360, 10 do
+		local at = Vector3.new(x, 5, 301)
+		settle(at)
+		for i = 1, 30 do
+			local c, o = court[i], open[i]
+			local away = (c.Position - at).Magnitude
+			eq((away > 50 or c.Transparency == 0) and (away < 80 or c.Transparency == 1), true, `courtyard, {away} away`)
+			away = (o.Position - at).Magnitude
+			eq((away > 90 or o.Transparency == 0) and (away < 140 or o.Transparency == 1), true, `open ground, {away} away`)
+		end
+	end
+	settle(Vector3.new(-85, 5, 301)) -- 85 to 259 away
+	eq(select(2, drawn(court)), 0, "at 85 the courtyard's are gone")
+	eq((drawn(open)) >= 1 and select(2, drawn(open)) >= 4, true, "and the park's still show")
+	settle(Vector3.new(87, 5, 301)) -- in the middle of the row: 87 at most
+	eq((drawn(open)), 30, "whole all along it")
+	eq((drawn(court)) < 25, true, "where the courtyard's far ones have gone")
+	-- a tag taken off only counts for the plants that had it, and a hidden part is never shown
+	onRemoved.FarPlantOpen(court[1])
+	settle(Vector3.new(2000, 5, 301))
+	eq(court[1].Transparency == 1 and open[1].Transparency == 1, true, "both still fade")
+	local hidden = plant(4, 300)
+	hidden.Transparency = 1
+	onAdded.FarPlantOpen(hidden)
+	settle(Vector3.new(0, 5, 301))
+	eq(hidden.Transparency, 1, "a hidden part tagged by mistake stays hidden")
 	-- the controller starts with the others, and the garden job's beds keep their own loop
 	local entry = fs.readFile("src/client/init.client.luau")
 	eq(entry:find('\t"FarPlantController",', 1, true) ~= nil, true)
