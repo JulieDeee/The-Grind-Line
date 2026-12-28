@@ -95,7 +95,7 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
   - Maplewood Park's playground pieces: the tower with its slide, the swing set and the ladybug spring rider.
   - Maplewood's park sign style (sandstone piers, a framed board) and the flowers already in the library.
   - The dog run's railing, built from thin black parts as at Maplewood's park.
-- **New models, only with Julie's yes:** a wooden picnic table, a litter bin and a dog bag dispenser with its bin. One each, made with Studio's realistic generator and reused at Bridge Square. The Commons' picnic table is built from blocks, so it isn't reused here.
+- **New models, only with Julie's yes** (section 4, question 1): a wooden picnic table, a litter bin and a dog bag dispenser with its bin. One each, made with Studio's realistic generator; the bin is reused at Bridge Square. The Commons' picnic table is built from blocks, so it isn't reused here.
 - **Triangles, what's known:**
   - trees about 258,000;
   - beds about 132,000;
@@ -126,13 +126,6 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
   - the gate beds reachable from the walk.
 - **Residential** (the edges: nothing on their lots or sidewalk; where the walks and crossings land against the driveways; trees and lamps near the homes): asked 2026-12-28, answer to follow.
 
-### 1.8 For Julie
-
-1. **The name:** "Willow Crescent Park" or "Crescent Green". *Recommended: Willow Crescent Park*, plain, and it says where it is.
-2. **Three new models** (a picnic table, a litter bin, a dog bag dispenser), made in Studio and reused at Bridge Square. *Recommended: yes*, since the only picnic table we have is built from blocks.
-3. **The playground pieces:** reuse Maplewood Park's (no new models, and the two parks match), or make Westbridge its own (new models). *Recommended: reuse.*
-4. **Trees:** 15 maples, 3 oaks and 4 pines (about 258,000 triangles). No birches or dogwoods, which cost four and sixteen maples each. *Recommended: as drawn.*
-
 ## 2. Maple Market Westbridge, the corner shop (site 30)
 
 **Picture:** [westbridge/44-maple-market-westbridge.svg](westbridge/44-maple-market-westbridge.svg): the site from above, the floor plan and the front from Market Street. The 3D preview comes at World's next Studio turn, as for the park (section 1.6).
@@ -162,7 +155,7 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
 | | Size | What it is |
 |---|---|---|
 | **The front** | 30 wide | A 6-wide glass double door between two windows of two panes each (sill 2, top 10). The striped green and cream awning runs across the whole front at 10.6 |
-| **The sign** | 20 × 2.6 | The first shop's: a cream board in a green frame, green serif letters, MAPLE MARKET with a small WESTBRIDGE under it (question 1). It glows as the first shop's does, without a light |
+| **The sign** | 20 × 2.6 | The first shop's: a cream board in a green frame, green serif letters, MAPLE MARKET with a small WESTBRIDGE under it (section 4, question 5). It glows as the first shop's does, without a light |
 | **The forecourt** | 48 × 10 | Warm pavers from the sidewalk to the front. The two produce stands (8.5 long, two tiers of crates) stand at its front, 5 clear of the glass. The chalkboard is at its west end, the bike rack at its east end |
 | **The porch** | 8 × 20 | On the west side, facing the park: the homes' porch (columns, a beam, a shed roof, a railing) on a deck level with the forecourt, with two benches against the shop's west wall |
 | **The path** | 20 × 5 | From the crescent's sidewalk into the porch, so people from the crescent and the park walk straight in |
@@ -214,7 +207,7 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
   - the first shop's sign, striped awning, produce stands and crates, chalkboard, grocery shelves and bakery racks;
   - the Travel Center's drinks coolers and till;
   - Westbridge's bench, the Commons' bike rack, and the homes' siding, trim and porch.
-- **New, only with Julie's yes:** the wheelie bins by the side door (question 2).
+- **New, only with Julie's yes:** the wheelie bins by the side door (section 4, question 1).
 - **Triangles:** measured at World's next Studio turn with the 3D preview (`Workspace.GP_ShopPreview`, removed by that name, nothing saved). Its trees add about 34,000.
 
 ### 2.6 Agreed with
@@ -223,12 +216,82 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 - **Interior Design:** the inside, asked 2026-12-28, answer to follow.
 - **Residential:** whether anything near home 9 needs to change, asked 2026-12-28.
 
-### 2.7 For Julie
-
-1. **The sign:** MAPLE MARKET with a small WESTBRIDGE under it, or MAPLE MARKET alone, as the first. *Recommended: with the small line*, so the two shops are told apart on sight, as they are on the phone.
-2. **The wheelie bins** by the side door: a new model made in Studio, one more on the park's list of three. *Recommended: yes*, so the yard looks real.
-3. **Produce out front:** the two stands at the forecourt's front, 5 clear of the glass so the windows can be washed, not against the glass as at the first shop. *Recommended: as drawn.*
-
 ## 3. Bridge Square (site 15)
 
-Next.
+**Picture:** [westbridge/45-bridge-square.svg](westbridge/45-bridge-square.svg), the plan from above. The 3D preview comes at World's next Studio turn, as for the park (section 1.6).
+
+**The numbers and checks:** `lune run tools/westbridge-plan/bridge-square` prints every size below. It checks Gameplay's list (docs/gameplay/PARK_SHOP_SQUARE_JOBS.md, section 5):
+- nothing stands on the event space, in the fountain's ring or in the way in from the boulevard;
+- every table has 4 clear on at least two sides;
+- every planter can be reached from two sides;
+- there are at most 16 lights.
+
+### 3.1 Where, and how big
+
+- **Where:** the greybox's site, east of Westbridge Boulevard and south of Market Street, x 30 to 190, z −1,024 to −910 (160 × 114).
+  - The pavers run on to the backs of the boulevard's and Market Street's sidewalks, so no strip of grass is left between.
+  - Restaurant row (site 17) is south of it, not built.
+- **Warm pavers, as at the Enterprise Center** (216, 205, 180), in a laid pattern, with a sandstone band round the edge.
+- **It stands finished on its own:**
+  - tree rows along Market Street and the south walk, and two trees on the east edge;
+  - planters at the corners;
+  - the sandstone band, so it ends cleanly at the lawn.
+- **Buildings come later without lifting it:**
+  - Restaurant row's terraces go on the south walk (z −930 to −910), between the tree row and the restaurants' fronts. Until then it holds only four movable benches.
+  - The towers north of Market Street and the shops need nothing from the square but the crossings.
+- **No cars:** bollards stand where the crossings meet it.
+
+### 3.2 What's there
+
+| | Size | What it is |
+|---|---|---|
+| **The fountain** | 22 across | In the middle (111, −966): a round sandstone basin, with Maplewood Park's generated two-tier fountain at 1.6 times its size at the centre. A clear ring of 6 pavers round it (Gameplay), edged with a darker band |
+| **The event space** | 40 × 60 | East of the fountain, open and level: the town's market, events, and the part that's washed. No walk crosses it |
+| **The sitting area** | 40 × 24 | North-west, under the Market Street trees and two of its own: 8 tables with four chairs each and 4 benches, square to the square's edges, each 4 or more clear on two sides (Gameplay) |
+| **The way in from the boulevard** | 24 wide | From the boulevard's sidewalk straight to the fountain, between two planters, kept clear |
+| **The south garden** | 2 planters | South-west: two long raised planters with a bench in front of each, facing the fountain |
+| **Planters** | 6 | Raised, with flat sides painted cream and a sandstone coping, packed with Maplewood's flowers (Julie's bed style raised to sitting height). Each is reached from two sides or more, so their sides can be painted later (Gameplay) |
+| **Trees** | 20 maples | In flush tree grates: 8 along Market Street, 8 along the south walk, 2 in the sitting area, 2 on the east edge |
+| **Benches** | 14 | 4 at the sitting area; 4 round the fountain outside its ring; 2 in the south garden; 4 on the south walk, movable |
+| **Lamps** | 12 | Westbridge's cast-iron street lamp at full size (13), between the trees and round the fountain. One light each, range 18, no shadows (the rule: at most 16) |
+| **Litter bins** | 6 | By the sitting area, the fountain and the south walk |
+| **Crossings over Market Street** | 6 wide | At the boulevard junction (x 33 to 39) and on the square's axis (x 108 to 114), with kerb ramps and bollards. For T&L to agree (section 3.5) |
+
+### 3.3 What players can do there
+
+- **Sit, meet and walk through:** the sitting area, the benches round the fountain, and the walks along Market Street and the south.
+- **Events:** the event space takes the town's market (Gameplay's Market Day Setup: six stall tables and 24 chairs) and other events.
+- **Work (Gameplay's proposal, levels for Julie):**
+  - **Square Wash** (Ms. Tran): blow the leaves off one part of the paving, and pressure wash it and the ring round the fountain.
+  - **Sitting Area Care** (Mrs. Bennett): wipe down the eight tables and four benches, pick up litter, water the planters.
+  - **Market Day Setup** (Ms. Parker): set out the market on the event space.
+  - **Painting later**, if anything looks worn: the planters' flat sides.
+
+### 3.4 Reused, new, and the triangles
+
+- **Reused:**
+  - Maplewood Park's fountain;
+  - Westbridge's bench and street lamp;
+  - Maplewood's flowers;
+  - the Enterprise Center's pavers.
+- **New, only with Julie's yes:** an outdoor café set (a metal table with four chairs), made in Studio, for the sitting area (section 4, question 1). The park's new litter bin would be reused here.
+- **Triangles:**
+  - the trees, about 171,000 (20 maples);
+  - the fountain, the planters' flowers and the rest are measured at World's next Studio turn, with the view from the boulevard and from the Enterprise Center's forecourt.
+
+### 3.5 Agreed with
+
+- **T&L:** the two Market Street crossings, whether World paints them now, and when they join the traffic's crosswalks. Asked 2026-12-28.
+- **Gameplay:** their list, checked by the tool. Sent 2026-12-28.
+
+## 4. For Julie, in one list
+
+Each has a recommendation in italics.
+
+1. **New models, made in Studio:** a picnic table, a litter bin and a dog bag dispenser for the park, wheelie bins for the shop's side yard, and an outdoor café set (a metal table with four chairs) for Bridge Square's sitting area. The bin is shared by the park and the square. *Recommended: yes to all five*, since the only picnic table we have is built from blocks.
+2. **Reuse rather than new:** Maplewood Park's playground pieces in the park, and its two-tier fountain (1.6 times, in a bigger basin) in Bridge Square. *Recommended: reuse both*, so the two towns match.
+3. **The park's trees:** 15 maples, 3 oaks and 4 pines (about 258,000 triangles), with no birches or dogwoods, which cost four and sixteen maples each. *Recommended: as drawn.*
+4. **The park's name:** Willow Crescent Park or Crescent Green. *Recommended: Willow Crescent Park.*
+5. **The shop's sign:** MAPLE MARKET with a small WESTBRIDGE under it, or MAPLE MARKET alone, as the first. *Recommended: with the small line*, so the two shops are told apart on sight, as they are on the phone.
+6. **The shop's produce:** the two stands at the forecourt's front, 5 clear of the glass so the windows can be washed, not against the glass as at the first shop. *Recommended: as drawn.*
+7. **Bridge Square's name:** as planned. *Recommended: keep it.*
