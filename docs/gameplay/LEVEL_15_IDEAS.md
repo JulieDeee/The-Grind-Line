@@ -1,7 +1,7 @@
 # The Level 15 plan: whole properties, the helper and the big lawns (Gameplay, 2026-12-26)
 
-**Status: Julie answered every question in section 7 on 2026-12-27, and approved the six lines about a company (section 1) the same day.** Nothing
-is built. Level 14 comes first, and its approved list doesn't change. Every time is an estimate until it's measured in Studio, and pay
+**Status: Julie answered every question in section 7 on 2026-12-27, and approved the six lines about a company (section 1) the same day.** What's
+built, switched off, is in `LEVEL_15_BUILD.md` (2026-12-28). Level 14 comes first, and its approved list doesn't change. Every time is an estimate until it's measured in Studio, and pay
 follows the time.
 
 **Julie, verbatim (2026-12-26):** "3. yes 199 robux level 15 and 16 $15000 level 17. 5. Yes, about one in every ten calls unless you have a
