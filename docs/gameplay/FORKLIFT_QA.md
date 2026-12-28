@@ -4,7 +4,12 @@
 playing"). For players from Level 14: the course at the T&L Academy, the Certified Forklift Operator credential and three jobs.
 `Levels.HOMES_FOR_SALE` stays false, and home buying isn't in Studio.
 
-**In Studio:** one line of Studio's own Config/Levels (not main's whole file). Its sum is in the queue file.
+**In Studio:** one line of Studio's own Config/Levels (not main's whole file), and Transportation & Logistics' ForkliftService and DriveTestController
+from main fe0acb8. The sums are in the queue file, item 13.
+
+**Gameplay tries these first, in its own turn** (Transportation & Logistics' list): the course card, the job bar and the task line clear of the driving buttons, on the
+iPhone 17 Pro and iPhone 7; getting out inside the trailer, walking back in and leaving the course (the player comes out by the bay); a job taken in Maplewood, with the
+parked forklift and the pallets in the way out of sight on arrival; a call ringing during a forklift job, as the strip at the top, clear of the buttons.
 
 ## What the switch opens
 
@@ -12,7 +17,7 @@ playing"). For players from Level 14: the course at the T&L Academy, the Certifi
 |---|---|
 | Messages | Mrs. Ingram's one message, at Level 14, once the player has met Mrs. Ingram (Mr. Sawyer's introduction). It has the usual Guide button |
 | The Academy's enrollment counter | "Forklift course". Below Level 14 the card says "Opens at Level 14" |
-| The new-level card, for a player reaching Level 14 | One line for the course, no jobs |
+| A card, once | The course's one line, no jobs: on the new-level card for a player reaching Level 14, or "New for you" the next time a player who's already there logs on |
 | Skills, Career | The credential: not earned, how many stages are passed, or the day it was earned |
 | Calls | Mr. Ortiz's two jobs for a certified player, and Mr. Hayes's after one of those. Nobody else is called for them |
 
