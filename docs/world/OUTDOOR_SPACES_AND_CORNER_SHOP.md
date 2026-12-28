@@ -329,6 +329,30 @@ Interior Design's props list (shared notes, `interior-design-maple-market-props-
 - **The model's `Plan` attribute** now starts at `world/` (47 characters; it was 52, over the 50 limit).
 - **Pictures:** P1 (iPhone 17 Pro sideways, the doorway), S3, S4, S7 after the round; S8 the east wall; S9 the bread; S10 the gondola.
 
+### 2.9 The touch-ups (World, 2026-12-28, from 04:08; in Studio's Edit, not saved)
+
+Executive Development's yes for Interior Design's three points, and the board. Rebuilt with `build("Interior")` alone (207 parts, 4 lights as before); nothing else in the shop changed.
+
+- **The four shelf ends dressed as the counter:**
+  - the counter's green over the whole end, an inset panel a shade lighter, and a cap of the counter top's wood;
+  - the cap is flush with the sides, so the 6.1 aisle stays 6.10 (measured);
+  - the gondola's end toward the door carries **MAPLE MARKET** (`MM.END_SIGN`: 3.0 × 1.0, its middle 4.0 above the floor, 0.06 thick), in the first shop's style;
+  - the gondola's front end now stands 5.07 from the front wall's lining (about 5.2 before).
+- **Wood backs:** the shelving's back panels are the counter top's wood (`TOP_WOOD`, 122, 84, 54); the shelves and sides stay white.
+- **Even spacing:** a stretch's copies are spread with even gaps between them and half a gap at each end. The rows and the counts are as before: 101 stock pieces (tins 45, packs 26, jars 18, cereal 12) and 10 bread.
+- **The box places:** each 1.02 box keeps at least 0.17 clear to the nearest goods on its own level (the gondola 0.18 to 0.21, the east wall 0.17 to 0.22). The bakery rack's place has nothing beside it.
+- **The views** (client, lowest of three):
+  - the room's share from the crescent's east mouth is 8,910, and from home 1's porch 55,496 (56,284 before);
+  - inside toward the east wall, 148,662 (151,888 before);
+  - from Market Street, 475,161 (475,459).
+- **Walked** with the widest body, from a step inside, every leg reached and nobody rose:
+  - the front way past the gondola's green end;
+  - the 6.1 aisle to the back, across the back, and up the gondola's west side;
+  - across the front again, and to box places 1 to 4.
+  - The front doors stay shut until a player opens them with their prompt, so the walk from the street stops at the glass, as built.
+- **The walls** are the colours they were. The wood backs make the room read warmer, but the west and front walls still read a cool light grey in Edit's light (S3). A warmer lining is Interior Design's and Executive Development's call, so nothing is changed.
+- **Pictures** (`captures/maple-market-westbridge-2026-12-28/`, "after the touch-ups"): S2 from the door, S3 the counter, S4 toward the back, S7 the front east corner, S8 the east wall straight on, S10 the gondola's west side, and P2 a step inside on the iPhone 17 Pro sideways.
+
 ## 3. Bridge Square (site 15)
 
 **Picture:** [westbridge/45-bridge-square.svg](westbridge/45-bridge-square.svg), the plan from above. The 3D preview comes at World's next Studio turn, as for the park (section 1.6).
@@ -450,6 +474,39 @@ Interior Design's props list (shared notes, `interior-design-maple-market-props-
   - S1 to S3 from the street, S4 and S5 inside, S6 from above, S7 and S8 the planters;
   - T1 to T4 the maples at eye height;
   - B1 and B2 before.
+
+### 3.7 The maples on clear trunks (World, 2026-12-28, from 04:08; in Studio's Edit, not saved)
+
+Executive Development's answer to the leaves at head height (section 3.6, "Found"), and to QA's walk (docs/gameplay/BRIDGE_SQUARE_WALK_QA.md, Finding 2). Rebuilt with `build("Trees")` alone (160 parts, as before).
+
+- **The crowns:** `SQ.MAPLE_CROWN = { share = 1, clear = 8 }`.
+  - Each maple keeps its crown at full size, lifted so its lowest leaf is 8.0 above the paving (7.91 to 8.00 measured); the tops are at 20.2.
+  - Its trunk is stretched from the grate up to meet the crown.
+  - `nil` builds the first version again; `share = 0.8` makes the crowns a fifth smaller. That isn't needed, since the pictures don't read stilted.
+- **The colliders:**
+  - The town's StoreMaple has an upright post round its trunk, 2.28 across and 8 high from the ground (y 0.8 to 8.8). All 144 in Workspace stand upright and none lies across.
+  - Its middle sits up to about 1.1 off the trunk's. Players in the sitting area stepped onto its top, 8 above the paving, and stood in the leaves.
+  - Each of the square's 20 now gets its own collider, fitted to the trunk:
+    - its width found by rays at 1, 1.75 and 2.5 above the paving: 1.80 to 2.40 across;
+    - centred on the trunk;
+    - from the ground to 12 above the paving, past a jump's reach.
+  - The town's other maples are unchanged.
+- **Walked** with the widest body:
+  - straight into each sitting-area maple from the west and from the south, jumping whenever it stopped (as a phone's auto-jump does): nobody rose;
+  - round both maples, along the promenade and along the south walk: every leg reached, and nobody rose.
+- **The camera at the usual distance** (12.5, the default 15° down), widest body:
+  - It sits 7.94 above the paving, just under the crowns.
+  - In the sitting area's aisle and along the south walk, no leaf comes within 2 of it.
+  - Along the promenade it passes 0.72 under the lowest leaves. Passing 4 from a trunk, it goes through that maple's lower branches, which spread from the stretched trunk at that height (W1).
+  - A camera raised above the default goes into the leaves, as it would under any tree.
+- **Not changed:**
+  - the fountain's guard (`SQ.FOUNTAIN_GUARD` stays false; Executive Development: it stays off, and Julie decides if it ever matters);
+  - the far flowers' fade (90 to 140, shared with the park).
+- **The junction after the trunks** (one reading, client, lowest of three): 2,669,901 triangles, 737 draw calls (2,684,273 before).
+- **Pictures** (`captures/bridge-square-2026-12-28/`, "raised"):
+  - T1 and T2 at eye height, from the same cameras, in Edit;
+  - S1 and S5 in Play with the screens hidden;
+  - W1 the promenade from the usual camera behind the widest body.
 
 ## 4. For Julie, in one list
 
