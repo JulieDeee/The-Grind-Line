@@ -521,8 +521,57 @@ next turn. It's temporary and comes out before launch.
 
 Gameplay checked the route: the models stay in ServerStorage and the server hands them over.
 
-**Still to check in Studio before Julie's visit:**
-- what kind of mesh and picture ids the generated models carry: ordinary ones, or temporary ones that might not show
-  outside Studio;
-- both parts played together;
-- the look switch timed on a simulated phone.
+**Checked in Studio (item 9, section 13):** every generated model carries ordinary ids; both parts played together;
+the look switch timed on a simulated phone.
+
+## 13. Item 9 in Studio: what came out (2026-12-27 night)
+
+In Studio's Edit, **not saved** (Executive Development saves). Pictures: `captures/interiors-2026-12-27-item9/`, 23
+of them, not committed. The full record, with every script's length and sum, is item 9's entry in the coordinated
+save note.
+
+**In Studio now:** the four Interior Design scripts and Residential's two walk-through scripts, each equal to main
+0604d08. The two init scripts are version 145's with only Residential's line added, not home buying's.
+
+**Kept in the place:**
+- `ServerStorage.InteriorDesignCandidates`: B's six kitchen models, the generated table and chair, and the old table
+  set (`Replaced`). Nothing the game draws comes from here except option B in a test.
+- `ServerStorage.InteriorProps.SampleTableForFour` is the new set: the generated table with one generated chair
+  placed four times, 4.60 × 3.05 × 5.10, 5,892 triangles. It fits its 6.8 × 5.2 place.
+
+**The kitchens (pictures 01 to 10, the same spots for A and B):**
+- **A, built from parts (in the visit):** one even white, sharp edges, a full-width black glass oven with the hob and
+  hood on its line, one marble top with the sink set in, no joints showing. Still wrong: on a computer the steel
+  (handles, fridge, hood, sink) reads blue-grey, because Roblox's metal picks up the sky. On the simulated phone the
+  same steel reads dark charcoal (picture 22). A couple of dark veins on the marble's front edge look like marks.
+- **A's two switches** (pictures 05 to 07, at the oven): the bars on posts look much more like real handles; the
+  bevels are subtle. Without furniture: 286 parts plain, 326 with bevels, 312 with posts, 352 with both. The flat's
+  limit is 300, so posts need the limit raised to about 315. Both stay off until Julie decides.
+- **B, generated (three tries each, the best kept):** warmer steel, but every model fell short. The fridge is
+  stretched and blurred with a dark band and no white housing; the drawer handles came pale brass all three times;
+  the oven is a freestanding cooker with a grille window; the sink unit has its own white top, a step up from the
+  marble; the cabinet doors are streaky.
+- **Recommended: A, with the bars on posts if Julie likes them.** B can't simply be offered on the testers' switch:
+  its models sit in InteriorDesignCandidates, which the walk-through doesn't send, and the switch is Residential's.
+
+**The rest:**
+- **Table (picture 11):** all four chairs show, beige seats on walnut frames. The table's legs came oak, not walnut.
+- **Natural Retreat bed (picture 12):** its picture loads and it draws properly. Finding (a) is closed.
+- **Blinds' bottom bar (pictures 13, 14):** smooth cream now, no speckle. Finding (b) is closed.
+- **Smooth walls:** in the living room and bedroom pictures (12, 15).
+
+**The checks:**
+- **Check 2 (outside Grind Line Test):** both gates answer as they should, on the server and on the screen.
+- **Check 3 (the studio as before):** the studio's own furniture shows as in version 145. A $40 print, bought with
+  in-game cash, went up on the first free wall, moved once to over the bed, and stayed there (pictures 16 to 18). No
+  errors from HomeController, InteriorController or HomeTestInside.
+- **The visit on a simulated iPhone 17 Pro (pictures 19 to 23):** it opened on Modern Comfort by itself. Each choice,
+  tapped for real, drew its look: about 2.8 to 2.9 seconds the first time a look's pictures load, then 0.16 to 0.5
+  seconds. 306 parts furnished, 286 plain, lights on, no blind cloths; 30 models sent, none missing. Upright with the
+  phone open the switch stays under the phone, clear of its Rotate and Close buttons. On the balcony the look stays.
+  78 studs away the visit ends and the blinds come back.
+- **Check 1 (a non-tester, simulated):** the door's gate said off and never on. No door prompt, no switch, nothing
+  drawn, no models sent. Standing inside, the blinds rise and the lights come on as in version 145.
+- **Noticed:** a ringing call brings the phone up over the left end of the switch's "Look" button until it's answered
+  or declined (picture 19). Calls come often in Studio. That's for Residential to weigh.
+- **Not checkable in Studio:** a real phone, and a real second account that isn't a tester.
