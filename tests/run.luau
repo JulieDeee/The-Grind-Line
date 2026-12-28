@@ -23744,7 +23744,7 @@ test("Car care, Levels 17 to 19: the approved figures, the cars' spots, the roun
 		AutoSpaContractFive = { npcs = "Delgado", s = 195, pay = 405, xp = 280, steps = 15 },
 		AutoSpaContractSix = { npcs = "Delgado", s = 225, pay = 470, xp = 320, steps = 18 },
 		AutoSpaContractSeven = { npcs = "Delgado", s = 270, pay = 565, xp = 380, steps = 21 },
-		EmployeesCars = { npcs = "Chen Ingram Langford", s = 150, pay = 315, xp = 225, steps = 3 },
+		EmployeesCars = { npcs = "Ingram Langford", s = 150, pay = 315, xp = 225, steps = 3 },
 		WorkTruckDetail = { npcs = "Turner", s = 165, pay = 345, xp = 245, steps = 12 },
 		TowTruckWash = { npcs = "Jensen", s = 120, pay = 250, xp = 185, steps = 12 },
 		TruckStopWash = { npcs = "Dawson", s = 105, pay = 220, xp = 165, steps = 9 },
@@ -23886,14 +23886,15 @@ test("Car care, Levels 17 to 19: the approved figures, the cars' spots, the roun
 		end
 	end
 	for address, round in CarSpots.EMPLOYEES do
-		-- (World, 2026-12-28) Star Laundry's lot has room for four, and the pay's for five
-		eq(#round, if address == "Star Laundry" then 4 else 5, `{address}: its cars`)
+		eq(#round, 5, `{address}: its five cars`)
 		rounds[address] = round
 		for _, name in round do
 			eq(CarSpots.SPOTS[name].place, CarSpots.SPOTS[round[1] ].place, `{address}: one car park`)
 		end
-		eq(#CarSpots.roundsFor("EmployeesCars", address), if #round == 5 then 1 else 0, `{address}: offered only with all five`)
+		eq(#CarSpots.roundsFor("EmployeesCars", address), 1, `{address}: offered`)
 	end
+	-- (World and Executive Development, 2026-12-28) Star Laundry's lot has room for four, and the pay's for five
+	eq(#CarSpots.roundsFor("EmployeesCars", "Star Laundry"), 0, "not at Star Laundry")
 	-- (Transportation & Logistics, 2026-12-28) the Academy's five: never with its car park's painting job, which
 	-- closes the north end opposite one of them; and the lot's south end, which the last two shut off, is empty
 	local painted = PaintedGround.BY_JOB.AcademyParkingPainting.ground
@@ -24258,7 +24259,7 @@ test("Car care on the real server: the cars come, get washed one after another, 
 	eq(JobService.carsReady(p, at :: string), true, "until there is")
 
 	-- five side by side: a pass over all of them at a time
-	eq(JobService.siteFor("Chen", "EmployeesCars", p), nil, "not at Star Laundry, with room for four")
+	eq(JobService.siteFor("Chen", "EmployeesCars", p), nil, "not at Star Laundry")
 	at, count = ring(p, "Langford", "EmployeesCars")
 	eq(count, nil, "its name says it all")
 	accept(p, "Langford", "EmployeesCars", at :: string)

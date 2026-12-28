@@ -1199,7 +1199,6 @@ local NPCs: { [string]: NPCDef } = {
 			"WillowYardFenceOne",
 			"NeighborhoodDogWalk", -- (dog walks, Level 13)
 			"BigNeighborhoodWalk", -- (Level 15)
-			"EmployeesCars", -- (Level 17)
 		},
 		dog = { name = "Pearl", breed = "GoldenRetriever", coat = "Cream", nature = "Calm" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
@@ -1253,10 +1252,6 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			BigNeighborhoodWalk = {
 				"Four dogs today, if you please. Pearl, Rusty and Duke, and Ms. Young's Skip at Linden Court Apartments.",
-			},
-			-- (Level 17)
-			EmployeesCars = {
-				"Five of my staff's cars are in the east lot. A wash, rinse and polish for each of them, please. They've earned it.",
 			},
 			WillowYardFenceOne = {
 				"My own home, if you would. The lawn, the flower beds, the driveway, and the back fence, which has gone grey.",

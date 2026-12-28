@@ -713,12 +713,6 @@ WorkSites.LIST = {
 		property = "T&L Academy employees' cars",
 		rounds = true,
 	},
-	{
-		address = "Star Laundry",
-		jobId = "EmployeesCars",
-		property = "Star Laundry employees' cars",
-		rounds = true,
-	},
 	-- Mr. Turner's trucks on show, Ms. Jensen's two tow trucks and two cars in the yard
 	{
 		address = "Westbridge Commercial Motors",

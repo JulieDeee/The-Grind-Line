@@ -109,7 +109,7 @@ The dealers' details end after Level 16. They already grow from two cars to five
 | **Auto Spa Contract, 5 cars** | 17 | Mr. Delgado | wash, rinse and polish five customers' cars where they're parked round the city | 195 s | $405 | 280 | |
 | **Auto Spa Contract, 6 cars** | 18 | Mr. Delgado | the same with six cars, other cars and other places | 225 s | $470 | 320 | replaces the 5 |
 | **Auto Spa Contract, 7 cars** | 19 | Mr. Delgado | the same with seven | 270 s | $565 | 380 | replaces the 6 |
-| **Employees' Cars** | 17 | Mr. Langford, Mrs. Ingram or Mrs. Chen | five employees' cars, side by side in one business's car park | 150 s | $315 | 225 | |
+| **Employees' Cars** | 17 | Mr. Langford or Mrs. Ingram | five employees' cars, side by side in one business's car park | 150 s | $315 | 225 | |
 | **Work Truck Detail** | 17 | Mr. Turner | Commercial Motors' box trucks, utility truck and day cab | 165 s | $345 | 245 | Fleet Detail, which ends at 16 |
 | **Tow Truck Wash** | 17 | Ms. Jensen | the two tow trucks, then two cars in the yard | 120 s | $250 | 185 | Collection Detail, which ends at 16 |
 | **Truck Stop Wash** | 17 | Mr. Dawson | wash the three big rigs' cabs at the Travel Center | 105 s | $220 | 165 | |
@@ -128,7 +128,7 @@ Tools: sponge, hose and cloth, as in every car wash; the pressure washer for the
 | **Level 17 with all 6** | 25 | **6 times** | **1.8 times** |
 | **Level 18 with all 6** | 25 | **6 times** | **2.0 times** |
 
-From three jobs up, the job heard most at Levels 17 and 18 is Employees' Cars. Its three callers are three different businesses.
+From three jobs up, the job heard most at Levels 17 and 18 is Employees' Cars. (The script had three callers, Mrs. Chen the third. With two, the figures are a little better: below.)
 
 ### The two kinds of contract
 
@@ -157,10 +157,9 @@ two callers keep the phone varied.
   - Star Laundry's east lot: **four** (stalls 2, 4, 6 and 8). The last stall is under a maple, whose leaves come down to 4.63: no room to walk round a sedan there either (World, 2026-12-28).
   - Sawyer's: two in the north row (x -556.5 and -538.5); not the two spaces beside the Loop.
   - The Travel Center: two, one each side of the accessible space.
-- **So Employees' Cars has its five at the office park and the Academy.** Star Laundry has four, and the job's pay is for five. **Executive Development chooses:**
-  1. **My recommendation: Mrs. Chen doesn't call for this job.** Mr. Langford and Mrs. Ingram do, with the same work and pay. The same script, with two callers instead of three: car calls stay at 25.5
-     of 50, Employees' Cars is heard 5.4 times instead of 5.9, and the same caller and job again within five calls 1.7 times instead of 2.0. Nothing new to approve.
-  2. Four cars at Star Laundry, as a job of its own: 120 s, $250 and 185 XP by the framework, measured in Studio first.
+- **So Employees' Cars has its five at the office park and the Academy.** Star Laundry has four, and the job's pay is for five.
+  **Executive Development decided (2026-12-28): Mrs. Chen doesn't call for this job.** Mr. Langford and Mrs. Ingram do, with the same work and pay. The same script, with two callers instead of three: car calls stay at 25.5
+     of 50, Employees' Cars is heard 5.4 times instead of 5.9, and the same caller and job again within five calls 1.7 times instead of 2.0.
 - **The Academy's two conditions** (Transportation & Logistics), both built:
   - The job doesn't ring there, and no car comes, while a motor vehicle is in the lot's south end (x -641 to -598, z -801 to -790). The last two cars would shut it in.
   - Never at the same time as the car park's painting job, which closes the north end's west side. They share one lock.
@@ -180,7 +179,6 @@ two callers keep the phone varied.
 |---|---|---|
 | Fernway, office park | Mr. Langford | the lot behind the offices, 48 stalls |
 | Transport & Logistics Academy | Mrs. Ingram | the car park inside the gate, two rows |
-| Star Laundry | Mrs. Chen | Commerce Park's east lot, off the road |
 
 - **The business changes each time.** The hotel, the corporate campus and the small business premises can join when they're built, since their car parks are outside.
 - **No business has employees' cars standing in its lot today,** so these come with the job too.
@@ -188,9 +186,9 @@ two callers keep the phone varied.
 ### What's built (2026-12-28, on disk, branch `gameplay/car-care`)
 
 All eight jobs, `pending`: no call offers one, and Shopping doesn't name them. **Nothing has been in Studio or timed yet, and Julie hasn't seen the callers' new lines** (Mr. Delgado, Mr. Langford,
-Mrs. Ingram, Mrs. Chen, Mr. Turner, Ms. Jensen and Mr. Dawson, in `NPCs.luau`).
+Mrs. Ingram, Mr. Turner, Ms. Jensen and Mr. Dawson, in `NPCs.luau`).
 
-- **The spots** are World's, in `Config/CarSpots.luau`. **Employees' Cars rings at the office park and the Academy.** A business with fewer than five cars isn't offered it, so Star Laundry isn't.
+- **The spots** are World's, in `Config/CarSpots.luau`. **Employees' Cars rings at the office park and the Academy.**
 - **The contracts' rounds:** four for each contract, taken in turn, at no more than four places each. Neighboring rounds are at opposite ends of the city, and beside any contract that's on there's
   room for a second player's. Reckoned by bicycle, each comes within 5 s of its approved time (190 to 197 s, 221 to 229 s, 266 to 273 s). On foot the seven cars run past five minutes, as said above.
 - **The cars** (`Services/VisitingCars.luau`) come when the call is accepted, each a color of its own, and stand there until 20 s after the job is done. They go at once if it's given up or the
@@ -319,7 +317,7 @@ them.
 |---|---|
 | The six garden jobs at 13 and 14? | **Yes, all six** |
 | The Auto Spa's contract with 5, 6 and 7 cars at 17, 18 and 19? | **Yes** |
-| Employees' cars as a job of its own? | **Yes,** at three businesses to start |
+| Employees' cars as a job of its own? | **Yes,** at three businesses to start (two since 2026-12-28: Star Laundry has room for only four cars) |
 | Trucks, tow trucks and rigs beside them? | **Yes.** Without them there are only three car care jobs, and they repeat |
 | Cars that come with the job and go afterwards? | **Yes** |
 | The four events, one a level? | **Yes** |

@@ -120,20 +120,16 @@ CarSpots.ROUNDS = {
 	},
 } :: { [string]: { { string } } }
 
--- Employees' Cars: the caller's own, by address. The job is five cars, and so is its pay: a business with fewer
--- isn't offered it. (Star Laundry's lot has four with room to walk round: World, 2026-12-28. Its last stall is under
--- a maple.)
-CarSpots.EMPLOYEES_CARS = 5
+-- Employees' Cars: the caller's own five, by address. (Not Star Laundry's: its lot has room to walk round four, since
+-- a maple hangs over the last stall. World and Executive Development, 2026-12-28.)
 CarSpots.EMPLOYEES = {
 	["Fernway Property Care"] = { "Office2", "Office4", "Office6", "Office10", "Office12" },
 	["T&L Academy"] = { "Academy1", "Academy2", "Academy3", "Academy4", "Academy5" },
-	["Star Laundry"] = { "Star2", "Star4", "Star6", "Star8" },
 } :: { [string]: { string } }
 
 -- A job's rounds at an address.
 function CarSpots.roundsFor(jobId: string, address: string): { { string } }
-	local own = CarSpots.EMPLOYEES[address]
-	return CarSpots.ROUNDS[jobId] or if own and #own == CarSpots.EMPLOYEES_CARS then { own } else {}
+	return CarSpots.ROUNDS[jobId] or { CarSpots.EMPLOYEES[address] }
 end
 
 -- Everything a round holds, each once.
