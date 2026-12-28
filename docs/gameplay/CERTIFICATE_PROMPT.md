@@ -21,7 +21,7 @@ For a later course, change "a warehouse forklift" to that course's vehicle and k
 ## The picture is in (2026-12-28)
 
 Julie made it: `assets/Certificates/ForkliftCertificate.png`, 1248 x 832, sha1 c0cd957f8b15 (the second one, with the border whole under the ribbons). Checked: no words or marks in it, and the space
-for the words is empty. Julie said "Yes, upload it" (2026-12-28); it waits only for the folder to be allowed in Studio's MCP Permissions. Where the words can go, as shares of the picture's width and height:
+for the words is empty. **Uploaded with Julie's yes (2026-12-28): Image `rbxassetid://106610794590234`.** Where the words can go, as shares of the picture's width and height:
 
 - Free paper inside the gold line: x 0.10 to 0.90, y 0.09 to 0.63 (the seal starts at y 0.655).
 - Beside the seal: x 0.10 to 0.40 on the left and 0.60 to 0.90 on the right, y 0.70 to 0.84.
