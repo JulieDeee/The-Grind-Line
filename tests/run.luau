@@ -30924,6 +30924,86 @@ test("the balcony door opens wide enough, its leaves clear the brick, and nobody
 	eq(src:find('{ kind = "balcony", home = "LindenApartmentsA2" }', 1, true) ~= nil, true, "A2's")
 end)
 
+-- (QA, 2026-12-28) On the iPhone 7 sideways the testers' Look switch lay over the job card's Quit.
+test("the testers' Look switch: clear of the job bar, the card, the pills and their buttons, on every screen", function()
+	local fs = require("@lune/fs")
+	local HudLayout = require("../src/shared/Util/HudLayout")
+	local source = fs.readFile("src/client/Controllers/HomeTestInside.luau")
+	local a = source:find("function HomeTestInside.place(", 1, true) :: number
+	local _, b = source:find("\nend\n", a, true)
+	local place = require("@lune/luau").load(
+		"local HomeTestInside, WIDE, ROW = {}, 170, 44\n" .. source:sub(a, b) .. "\nreturn HomeTestInside.place",
+		{ environment = { HudLayout = HudLayout, math = math } }
+	)()
+	for _, line in { "local WIDE = 170 ", "local ROW = 44 ", "s.DisplayOrder = 7 " } do
+		eq(source:find(line, 1, true) ~= nil, true, line)
+	end
+	-- the room a screen has (without its safe edges), its whole size, and whether the switch is narrower
+	for _, screen in
+		{
+			{ "iPhone 7 sideways", 667, 317, 667, 375 },
+			{ "iPhone 7 upright", 375, 609, 375, 667 },
+			{ "iPhone 17 Pro sideways", 750, 323, 874, 402 },
+			{ "iPhone 17 Pro upright", 402, 754, 402, 874 },
+			{ "iPhone 17 Pro Max sideways", 832, 361, 956, 440 },
+			{ "iPhone 17 Pro Max upright", 440, 836, 440, 956 },
+			{ "a small Android sideways", 640, 302, 640, 360, true },
+			{ "a small Android upright", 360, 582, 360, 640, true },
+			{ "the smallest iPhone sideways", 568, 262, 568, 320, true },
+			{ "the smallest iPhone upright", 320, 510, 320, 568, true },
+			{ "iPad sideways", 1024, 710, 1024, 768 },
+			{ "iPad upright", 768, 966, 768, 1024 },
+			{ "a computer", 1920, 1022, 1920, 1080 },
+			{ "a computer's small window", 1000, 542, 1000, 600 },
+		} :: { any }
+	do
+		local name, w, h = screen[1], screen[2], screen[3]
+		local s = math.clamp(math.min(screen[4] / 1280, screen[5] / 720) * 1.1, 0.72, 1.15) -- HudController's rescale
+		local at = place(w, h, s)
+		local rows = 4 * 44 + 3 * 6 + 16
+		local switch = { w + at.right - at.wide, at.top, w + at.right, at.top + 44 }
+		local list = { w + at.listRight - 176, at.listTop, w + at.listRight, at.listTop + rows }
+		local around = {
+			["Drive test"] = { w - 122, 58, w - 12, 88 },
+			["Test saves"] = { w - 122, 92, w - 12, 118 },
+		}
+		-- the pills, with a bicycle's and without; the card whole and as the slim bar; a finger's room around it
+		for _, pills in { { 44, 50 }, { 44, 50, 44 } } do
+			local bottom = HudLayout.columnBottom(pills)
+			around[`{#pills} pills`] = { 16 * s, 12 * s, 256 * s, bottom * s }
+			for what, size in { card = { HudLayout.CARD, 190 }, bar = { HudLayout.BAR_WIDEST, HudLayout.BAR } } do
+				local right, top = HudLayout.card(w / s, h / s, bottom, size[1])
+				local from, tall = HudLayout.reach(top, size[2], s)
+				local middle = w / 2 + right * s
+				around[`the {what}, {#pills} pills`] =
+					{ middle - size[1] / 2 * s, from * s, middle + size[1] / 2 * s, (from + tall) * s }
+			end
+		end
+		local function apart(p: { number }, q: { number }): boolean
+			return p[3] <= q[1] or q[3] <= p[1] or p[4] <= q[2] or q[4] <= p[2]
+		end
+		for what, box in around do
+			eq(apart(switch, box), true, `{name}: the switch is clear of {what}`)
+		end
+		eq(apart(switch, list), true, `{name}: and of its own list`)
+		eq(apart(list, around["Drive test"]) and apart(list, around["Test saves"]), true, `{name}: the list too`)
+		eq(switch[1] >= 0 and switch[2] >= 0 and list[1] >= 0 and list[4] <= h, true, `{name}: all on the screen`)
+		eq(at.wide < 170, screen[6] == true, `{name}: its width ({at.wide})`)
+		eq(at.wide >= 90, true, `{name}: wide enough for a look's name on two lines ({at.wide})`)
+	end
+	-- QA's own numbers: Quit at 381–438 × 66–89, Move on at 227–376 × 66–89
+	local at = place(667, 317, 0.72)
+	eq(667 + at.right - at.wide > 438 and at.top + 44 < 66, true, "the iPhone 7's Quit and Move on")
+	-- one list at a time, and in a vehicle the corner is Get out's
+	for _, line in { 'local OTHERS = { "DriveTest", "TesterSaves" }', "screen.Enabled = on and not seated" } do
+		eq(source:find(line, 1, true) ~= nil, true, line)
+	end
+	for _, file in { "DriveTestController", "TesterController" } do
+		local other = fs.readFile(`src/client/Controllers/{file}.luau`)
+		eq(other:find('panel.Name = "Panel"', 1, true) ~= nil, true, `{file}'s list`)
+	end
+end)
+
 -- The phone's home buying pages (Department 12, 2026-12-27): tests of their own, on the bench above
 require("./homepages")({ test = test, eq = eq, bench = _G.homeBench })
 

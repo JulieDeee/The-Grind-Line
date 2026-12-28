@@ -18,6 +18,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
 local Interiors = require(ReplicatedStorage.Shared.Config.Interiors)
 local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
 local HomeTestEntry = require(script.Parent.HomeTestEntry)
@@ -32,6 +33,9 @@ local FIRST = "ModernComfort" -- the look a visit opens on: Julie comes to see i
 local CHECK = 0.5 -- seconds
 local AWAY = 60 -- studs from where they were last inside: the visit is over (the balcony and the hall aren't)
 local ROW = 44 -- the least a finger needs
+local WIDE = 170 -- the switch
+local HUD_SCALE = 0.72 -- the HUD's scale on a phone, until the HUD is there to ask
+local OTHERS = { "DriveTest", "TesterSaves" } -- the testers' other two lists
 
 local ON, OFF = Color3.fromRGB(30, 70, 110), Color3.fromRGB(48, 52, 60)
 
@@ -106,14 +110,16 @@ local function refresh()
 	if not screen then
 		return
 	end
-	screen.Enabled = on
+	-- (in a vehicle the corner is Get out's)
+	local seated = player:GetAttribute("DrivingRole") ~= nil
+	screen.Enabled = on and not seated
 	toggle.Text = if shown == wanted then `Look: {names[wanted]}` else `Loading {names[wanted]}…`
 	for id, row in rows do
 		row.BackgroundColor3 = if id == wanted then ON else OFF
 		row.Active = shown == wanted -- one at a time
 		row.TextTransparency = if shown == wanted or id == wanted then 0 else 0.5
 	end
-	if not on then
+	if not on or seated then
 		panel.Visible = false
 	end
 end
@@ -175,31 +181,86 @@ local function button(parent: Instance, width: number): TextButton
 	return b
 end
 
--- Where the button goes, from the right and the top; its list opens under it. Sideways it's beside the
--- testers' other two buttons (DriveTestController, TesterController), because the phone's button is
--- close under those; upright it's under them, clear of the cash and level at the top left.
-function HomeTestInside.place(width: number, height: number): (number, number)
-	if width > height then
-		return -130, 58
+export type Place = { right: number, top: number, wide: number, listRight: number, listTop: number }
+
+-- Where the switch and its list go, from the right and the top, with the HUD at `scale`. Beside the
+-- testers' other two buttons (DriveTestController, TesterController) where that clears the job bar and
+-- the whole job card. On a phone it doesn't (QA, 2026-12-28: held sideways, the switch lay over the
+-- card's Quit), so there it's in the corner above those two buttons, narrower if it must be.
+function HomeTestInside.place(width: number, height: number, scale: number): Place
+	local clear = (HudLayout.LEFT + HudLayout.COLUMN) * scale -- the pills' right edge
+	for _, card in { HudLayout.CARD, HudLayout.BAR_WIDEST } do
+		local right, top = HudLayout.card(width / scale, height / scale, HudLayout.TOP + 1, card)
+		if top == HudLayout.TOP then -- (else it's under the pills, below the corner)
+			clear = math.max(clear, width / 2 + (right + card / 2) * scale)
+		end
 	end
-	return -12, 124
+	clear += HudLayout.GAP
+	if width - 130 - WIDE >= clear then
+		return { right = -130, top = 58, wide = WIDE, listRight = -130, listTop = 58 + ROW + 4 }
+	end
+	local wide = math.min(WIDE, math.floor(width - 12 - clear))
+	if width > height then
+		return { right = -12, top = 8, wide = wide, listRight = -130, listTop = 8 + ROW }
+	end
+	return { right = -12, top = 8, wide = wide, listRight = -12, listTop = 124 }
+end
+
+local function arrange()
+	if not screen then
+		return
+	end
+	local hud = (screen.Parent :: Instance):FindFirstChild("Hud")
+	local scale = hud and hud:FindFirstChildOfClass("UIScale")
+	local size = screen.AbsoluteSize
+	if size.X < 1 then
+		return -- (not laid out yet)
+	end
+	local at = HomeTestInside.place(size.X, size.Y, if scale then scale.Scale else HUD_SCALE)
+	toggle.Position = UDim2.new(1, at.right, 0, at.top)
+	toggle.Size = UDim2.fromOffset(at.wide, ROW)
+	panel.Position = UDim2.new(1, at.listRight, 0, at.listTop)
+end
+
+-- One list at a time: the testers' other lists open in the same place, and theirs took the taps.
+local hooked: { [Instance]: boolean } = {}
+local function closeOthers()
+	for _, name in OTHERS do
+		local gui = (screen :: ScreenGui).Parent :: Instance
+		local other = gui:FindFirstChild(name)
+		local list = other and other:FindFirstChild("Panel")
+		if list and list:IsA("GuiObject") then
+			list.Visible = false
+			if not hooked[list] then
+				hooked[list] = true
+				list:GetPropertyChangedSignal("Visible"):Connect(function()
+					if list.Visible then
+						panel.Visible = false
+					end
+				end)
+			end
+		end
+	end
 end
 
 local function build()
 	local s = Instance.new("ScreenGui")
 	s.Name = "HomeTestInside"
 	s.ResetOnSpawn = false
-	s.DisplayOrder = 8
+	s.DisplayOrder = 7 -- over the HUD, under its questions, the level-up card and the phone
 	s.Enabled = false
 	s.Parent = player:WaitForChild("PlayerGui")
 	screen = s
 
-	toggle = button(s, 170)
+	toggle = button(s, WIDE)
 	toggle.Name = "Toggle"
 	toggle.AnchorPoint = Vector2.new(1, 0)
 	toggle.BackgroundColor3 = ON
 	toggle.Activated:Connect(function()
 		panel.Visible = not panel.Visible
+		if panel.Visible then
+			closeOthers()
+		end
 	end)
 
 	local choices = HomeTestInside.choices(Interiors.LOOKS)
@@ -212,13 +273,6 @@ local function build()
 	panel.Visible = false
 	panel.Parent = s
 	corner(panel, 10)
-	local function arrange()
-		local right, top = HomeTestInside.place(s.AbsoluteSize.X, s.AbsoluteSize.Y)
-		toggle.Position = UDim2.new(1, right, 0, top)
-		panel.Position = UDim2.new(1, right, 0, top + ROW + 4)
-	end
-	s:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
-	arrange()
 	for i, choice in choices do
 		local row = button(panel, 160)
 		row.Name = choice.id
@@ -236,6 +290,9 @@ local function build()
 			task.spawn(work)
 		end)
 	end
+	s:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	player:GetAttributeChangedSignal("DrivingRole"):Connect(refresh)
+	arrange()
 end
 
 function HomeTestInside.Start()
@@ -265,6 +322,7 @@ function HomeTestInside.Start()
 		if inside then
 			last = at
 		end
+		arrange() -- (the HUD's scale settles after the screen's size does)
 		local now = HomeTestInside.visiting(on, inside, if at and last then (at - last).Magnitude else nil)
 		if now ~= on then
 			on = now
