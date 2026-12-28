@@ -1,10 +1,11 @@
-# Mr. Langford: his figure at his desk (World, 2026-12-28; a draft, not made yet)
+# Mr. Langford: his figure at his desk (World, 2026-12-28; a draft in Studio, for Julie)
 
 Fernway Property Care's property manager, met at his desk upstairs in office B (office 2) from Level 15. He follows
 the [character standard](../CHARACTER_STANDARD.md), with Mrs. Henderson ([HENDERSON.md](HENDERSON.md)) as the worked
 example.
 
 **Status:** Executive Development asked for a draft in Studio in World's turn of version 156, with pictures for Julie.
+**Made** in World's turn 3 of the save after 156 (2026-12-28, Edit, not saved); the pictures wait for Julie ("Generation tries" below).
 **Players don't see it until Julie says yes:** the draft lives in `ServerStorage.ResidentDrafts.Langford`. It comes
 into his chair only for the pictures, and goes back by its exact path straight after. Nothing about him in the game
 changes: his call, his message and the button at his desk are Gameplay's, and work without the figure
@@ -97,4 +98,43 @@ and never while a playtest runs.
 
 ## Generation tries
 
-None yet.
+**Try 1 (2026-12-28, World's turn 3 of the save after 156), kept as the draft.**
+
+- **Made with** `generate_avatar`: the name `Langford`, the npc pipeline, no dynamic head, the description above word for word. Nothing was refused.
+- **In `ServerStorage.ResidentDrafts`**, nothing in Workspace:
+  - `Langford as generated`: the untouched body, in its A-pose;
+  - `Langford`: the same body with the arms turned down (about 42 degrees each, now pointing 0.06 out, 1.0 down, 0.03 back), the shoulder, elbow and wrist frames squared, no gap at any joint; the rig for any animation later;
+  - `Langford seated (still pose)`: the seated pose for the pictures (below).
+- **Checks:**
+  - **height** 6.01 studs with his hair, the same as the residents (a standard blocky player avatar is 5.18);
+  - **triangles:** 50,707 in 15 meshes;
+  - **ownership:** all 60 of its meshes and maps are owned by the experience's owner (`GetProductInfo` against `game.CreatorId`);
+  - **the rig:** standard R15 with Roblox's new joints, 15 of them.
+- **Against the portrait** (`captures/langford-2026-12-28/03-face-beside-the-portrait.jpg`):
+  - **close:** the short black locs, a little grey at the temple, the short beard grey on the chin, the warm brown eyes, the broad smile with teeth, the white collar inside a fern-green quarter-zip, the charcoal trousers and dark brown lace-ups;
+  - **different, for Julie to judge:**
+    - his skin reads darker and redder than the portrait's warm brown;
+    - his brows sit high and his eyes wide, so the smile reads a little surprised next to the portrait's calm one;
+    - the zip is a dark line, not a silver one;
+    - the locs reach a little lower, to the jaw;
+    - the white collar reads as a soft V rather than a buttoned collar;
+    - indoors the green reads deeper and darker than the portrait's; in daylight it's the portrait's fern green. It is neither olive nor teal.
+
+  A different face or colour can't be fixed in Studio: it means generating again.
+- **Seated, in Edit** (every part anchored, the joints off, each part placed from its parent joint, root outward):
+  - the hips on the seat, the thighs level, the shins down to the floor under the desk, the feet flat;
+  - leaning 8 degrees toward the desk, the head upright, facing the door;
+  - the forearms reaching to the desk's front edge, the hands flat on it, palms down.
+- **Measured in his chair, before the pictures:**
+  - 0.05 into the seat's cushion at most, 0.02 off the backrest;
+  - the hands 0.03 above the desk top: nothing passes through the desk, the chair, the screen or the plan;
+  - the feet 0.01 into the floor.
+  - His face is clear from the door and from the visitors' chairs (pictures 01 and 02).
+- **Then back by its exact path:** `Workspace.GP_LangfordSeat` became `ServerStorage.ResidentDrafts.Langford seated (still pose)`. No figure is left in Workspace.
+- **Nothing published,** no animation made. The first pose had the hands on their sides, like claws (`x-first-pose-hands-on-their-sides.jpg`). The second turned them flat.
+- **Pictures** (`captures/langford-2026-12-28/`):
+  1. `01a` from the stair's head, through the door at eye height; `01b` from the doorway;
+  2. `02a` from the visitors' side, close; `02b` the hands on the desk; `02c` from the side, in the chair;
+  3. `03` his face beside the portrait;
+  4. `04a`, `04b` and `04c` standing as generated, beside a standard player avatar: front, side and back;
+  5. `05` from the stair's head on the simulated iPhone 17 Pro, landscape.
