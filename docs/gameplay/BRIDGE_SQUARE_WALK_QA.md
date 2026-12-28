@@ -127,3 +127,48 @@ The square reads two to three times the reference. Client memory was 4,125 MB.
 - by bike;
 - Answer taps, which were done at the park and the shop;
 - whether Maplewood's fountain can be climbed too.
+
+## Second look: the raised maples and the shop's touch-ups (QA, 2026-12-28, from 04:36)
+This was one Play with no save. Studio held version 151 plus item 19a. Edit was the same after the Play: 510
+scripts with the same sample sum, the square's 930 parts, the shop's 1,155, the park's 1,085, no QA_ or GP_
+objects, and the simulator back on "default". The usual body was used, on the iPhone 17 Pro and then the iPhone 7.
+
+**Finding 2 is fixed.** Each of the square's 20 maples has one upright collider fitted to its trunk, about 2
+across.
+
+**Walking into the trees:**
+- I walked straight into both sitting-area maples, (62, −992) and (82, −992), from the west, east, south and
+  north.
+- All eight times, the player stopped at the trunk with no jump and no rise, then walked straight back out.
+
+**The walks round them:**
+
+| Walk | iPhone 17 Pro | iPhone 7 |
+|---|---|---|
+| The sitting area's aisle (z −992) | passed, no jump | passed, round both maples, no jump |
+| The promenade (z −1016) | passed, no jump | passed, no jump |
+| The south walk (z −932) | passed, no jump | not walked |
+
+- Walked along the tree line itself (z −1013, not a walk), there was one jump on the spot, up to y 9.5, with
+  nothing climbed.
+
+**The camera:**
+- **Sitting area:** beside the maple, the player's own camera has nothing between it and the player, on both
+  phones.
+  - On the 17 Pro, the player stands in full view under the clear trunk (BSQ_raised_sitting_maple).
+  - On the iPhone 7, the bare lower branches cross in front of the player, who can still be seen through them
+    (BSQ_raised_ip7_sitting).
+- **Promenade:** the camera passed 0.3 from the box round the lowest leaves, and the branches showed across the
+  top of the picture. The player was in clear view (BSQ_raised_promenade_2, 17 Pro).
+
+**The shop's touch-ups: passed.** On the iPhone 7, usual body:
+- the front door opened at the first tap;
+- all 15 steps round the shop were reached with no stall and no jump: the front aisle, round and behind the
+  counter, the back aisle, both side aisles, and the aisle between the gondola and the wall shelves;
+- the gondola's green MAPLE MARKET end toward the door reads clearly (MMW_touchups_gondola_end_2);
+- the widest body wasn't walked here; World walked it.
+
+**Not checked:**
+- the fountain's climb, finding 1, which is left as it is by Executive Development's call.
+
+**Console:** no game errors. Only Studio's usual lines.
