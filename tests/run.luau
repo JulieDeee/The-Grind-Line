@@ -1914,7 +1914,7 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 	-- the pane, isn't where a player stands: the next one is tried, on ground that's solid
 	do
 		local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
-		local stand = string.match(js, "local function standFor%(.-\nend\n") or ""
+		local stand = string.match(js, "local function standWith%(.-\nend\n") or ""
 		eq(stand:find("groundAt(at.X, at.Z, aside ~= nil or ways ~= nil)", 1, true) ~= nil, true, "solid ground")
 		eq(stand:find("face.Position.Y - ground < Windows.MIN_MIDDLE", 1, true) ~= nil, true, "never too high")
 		eq(5.6 - 4.19 < Windows.MIN_MIDDLE and 5.6 - 5.78 < Windows.MIN_MIDDLE, true, "the two panes' old spots: out")
@@ -23117,6 +23117,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	-- the building (its inside too), and the marquee along its front: it hides the sky from all of the left
 	-- window (in the place it goes on over the doors, where the look up still finds a way past it)
 	local HOUSE = { -345, -246.5, -10, 40, -727.5, -676.5 }
+	local FREEZER = { x = -276, z = -729.2, w = 4.7, d = 3 }
 	local MARQUEE = { -290, -269.2, 11, 12, -740, -727.5 }
 	local ROUND = { x0 = -347.5, x1 = -244, z0 = -730, z1 = -674 }
 	local function along(p: any): (number, number)
@@ -23170,6 +23171,13 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 				end
 			end
 			local wall = { IsA = function(_, class: string) return class == "BasePart" end, CanCollide = true, Transparency = 0 }
+			-- (Studio, 2026-12-28) an ice freezer against the big front window: what's solid of it is a clear block
+			rawset(w.workspace, "GetPartBoundsInBox", function(_, box: any, size: any): any
+				local q = box.Position
+				local over = math.abs(q.X - FREEZER.x) < (size.X + FREEZER.w) / 2
+					and math.abs(q.Z - FREEZER.z) < (size.Z + FREEZER.d) / 2
+				return if over then { { CanCollide = true, Transparency = 1, Name = "body_geom" } } else {}
+			end)
 			rawset(w.workspace, "Raycast", function(_, from: any, by: any): any
 				if by.Y < -20 then
 					return { Position = V.new(from.X, 0.8, from.Z), Instance = w.new("Folder"), Normal = V.yAxis }
@@ -23212,6 +23220,18 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	eq(job.phase, "Working", "on the warehouse floor")
 	local wash, dry = job.steps[2], job.steps[3]
 	eq(wash.last - wash.first + 1, 182, "World's own count of the glass: 182 patches")
+	-- never sent into something solid that isn't seen; and no glass is lost for it
+	local front = 0
+	for i = wash.first, wash.last do
+		local at = job.standAt[i]
+		eq(
+			math.abs(at.X - FREEZER.x) >= FREEZER.w / 2 + 0.8 or math.abs(at.Z - FREEZER.z) >= FREEZER.d / 2 + 0.8,
+			true,
+			`patch {i}: not in the freezer, ({at.X}, {at.Z})`
+		)
+		front += if math.abs(job.spots[i].X - FREEZER.x) < 1 and job.normals[i].Z < 0 then 1 else 0
+	end
+	eq(front > 0, true, "and the glass over it is still washed")
 	local function root(): any
 		return p.Character:FindFirstChild("HumanoidRootPart").Position
 	end

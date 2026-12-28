@@ -460,8 +460,10 @@ local function buildingFor(address: string, jobId: string?): Instance?
 end
 
 -- True if a player fits standing here: nothing solid from the ground up to head height. (Level 15) `slope`:
--- the ramp stood on, whose own box is as high as its top.
-local function standable(x: number, ground: number, z: number, slope: Instance?): boolean
+-- the ramp stood on, whose own box is as high as its top. (2026-12-28) `room`: this wide, and with nothing
+-- solid that isn't seen either (an ice freezer's shape is a clear block): where the guide sends a player.
+local function standable(x: number, ground: number, z: number, slope: Instance?, room: number?): boolean
+	local wide = room or 1.6
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
@@ -472,9 +474,9 @@ local function standable(x: number, ground: number, z: number, slope: Instance?)
 	end
 	params.FilterDescendantsInstances = ignore
 	for _, hit in
-		Workspace:GetPartBoundsInBox(CFrame.new(x, ground + 2.9, z), Vector3.new(1.6, 4.4, 1.6), params)
+		Workspace:GetPartBoundsInBox(CFrame.new(x, ground + 2.9, z), Vector3.new(wide, 4.4, wide), params)
 	do
-		if hit.CanCollide and hit.Transparency < 1 and hit ~= slope then
+		if hit.CanCollide and (room ~= nil or hit.Transparency < 1) and hit ~= slope then
 			return false
 		end
 	end
@@ -485,8 +487,14 @@ end
 -- it, or a little to either side (a bench or a produce stand may be in the way). nil if blocked.
 -- `own`: the place's rules (Config/Windows). Its `aside`: a farther step to the side, where a spot on top of something
 -- in the way (a parked bicycle, too high for the glass) isn't one: the next is tried. (Level 15) A place's
--- own ways out from the glass (`stand`), and never in its beds (`notOn`).
-local function standFor(face: CFrame, normal: Vector3, across: number, own: Windows.Place?): Vector3?
+-- own ways out from the glass (`stand`), and never in its beds (`notOn`). `room`: standable's.
+local function standWith(
+	face: CFrame,
+	normal: Vector3,
+	across: number,
+	own: Windows.Place?,
+	room: number?
+): Vector3?
 	local aside, ways = own and own.aside, own and own.stand
 	for _, out in ways or Windows.STAND do
 		for _, side in Windows.sides(out, aside) do
@@ -498,12 +506,20 @@ local function standFor(face: CFrame, normal: Vector3, across: number, own: Wind
 			if aside and face.Position.Y - ground < Windows.MIN_MIDDLE then
 				continue
 			end
-			if standable(at.X, ground, at.Z, if ways then slope else nil) then
+			if standable(at.X, ground, at.Z, if ways then slope else nil, room) then
 				return Vector3.new(at.X, ground, at.Z)
 			end
 		end
 	end
 	return nil
+end
+
+-- (2026-12-28, the first walk in Studio) A place with room for a player first, then a tight one, and only then
+-- one that's clear to the eye alone: the guide's pin stood inside the Travel Center's ice freezer.
+local function standFor(face: CFrame, normal: Vector3, across: number, own: Windows.Place?): Vector3?
+	return standWith(face, normal, across, own, Windows.ROOM)
+		or standWith(face, normal, across, own, Windows.TIGHT)
+		or standWith(face, normal, across, own, nil)
 end
 
 -- (Level 11) How far a look from `from` along the unit `dir` gets, up to `length`, before
@@ -3180,8 +3196,12 @@ local function layoutWindowSpots(
 	for i, pane in panes do
 		-- Only the patches a player can stand in front of (or close beside).
 		cellsOf[i], standsOf[i] = {}, {}
+		local column: { [number]: Vector3 | false } = {} -- (the same place all the way up the glass)
 		for _, cell in Windows.cells(pane.width, pane.height, step.cellSize) do
-			local stand = standFor(pane.face, pane.normal, cell[1], site.glass)
+			if column[cell[1]] == nil then
+				column[cell[1]] = standFor(pane.face, pane.normal, cell[1], site.glass) or false
+			end
+			local stand = column[cell[1]]
 			if stand then
 				table.insert(cellsOf[i], cell)
 				table.insert(standsOf[i], stand)

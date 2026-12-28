@@ -62,6 +62,7 @@ end
 -- ones reach over a shop's produce stand or bench with the pole (Config/Jobs WindowCleaning
 -- `ahead` + `reach` covers up to 5.4 studs out).
 Windows.STAND = { 2.5, 3.5, 4.5, 5 }
+Windows.ROOM, Windows.TIGHT = 2.6, 1.6 -- how wide a place the guide looks for first, and then settles for
 
 -- And straight out from the mark, or this far to either side.
 local SIDES = { 0, -1.2, 1.2 }
