@@ -412,8 +412,9 @@ ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by
 -- black with no shine
 -- (Julie, 2026-12-28) silver and chrome swapped values: "the silver kitchen looks chrome and the chrome kitchen
 -- looks silver". Silver is now the paler one, chrome the mid grey; neither is Metal
-eq(KITCHEN.finish, "Silver", "the condo comes with the silver finish")
-local silver, chrome = KITCHEN.FINISHES.Silver, KITCHEN.FINISHES.Chrome
+local METALS = Interiors.METAL_FINISHES
+eq(Interiors.METAL_INCLUDED, "Silver", "every kitchen and bathroom comes with the silver finish")
+local silver, chrome = METALS.Silver, METALS.Chrome
 for name, fin in { Silver = silver, Chrome = chrome } do
 	ok(fin.material ~= "Metal" and (fin.reflectance or 0) <= 0.2, name .. ": a smooth colour with a little shine, not Metal")
 	ok(math.abs(fin.color[1] - fin.color[3]) <= 8, name .. ": close to neutral")
@@ -424,43 +425,122 @@ eq(table.concat(silver.color, ","), "238,236,231", "silver: the pale one")
 -- each finish: one look on all the metal (handles, tap, fridge, hood, oven panel and knobs, sink), the same parts
 local HANDLE_PARTS = { "Fridge1.Door.Handle", "Hob4.Handle", "Plain3.Drawer1.Handle" }
 local METAL_PARTS = { "Fridge1.Door", "Fridge1.Freezer", "Hob4Above.Canopy", "Hob4.Controls", "Hob4.Knob1", "Sink.Bowl1.Bottom", "Sink.Bowl1.RimFront" }
+local BATH_PARTS = { "Bath.Mixer", "Bath.Riser", "Bath.ShowerHead" }
 local function same(s: any, look: any): boolean
 	return s ~= nil and s.material == look.material and s.color[1] == look.color[1] and s.color[2] == look.color[2]
 		and s.color[3] == look.color[3] and (s.reflectance or 0) == (look.reflectance or 0)
 end
+local function metalRecord(kitchen: string?, bathroom: string?): any
+	return { Look = "", Changes = { ["Living.Metal"] = kitchen, ["Bathroom.Metal"] = bathroom } }
+end
 local finishNames = {}
-for name in KITCHEN.FINISHES do table.insert(finishNames, name) end
+for name in METALS do table.insert(finishNames, name) end
 table.sort(finishNames)
 eq(table.concat(finishNames, ","), "Chrome,Gold,Silver", "three finishes: silver, chrome, gold (gold is all gold)")
 for _, name in finishNames do
-	local fin = KITCHEN.FINISHES[name]
+	local fin = METALS[name]
 	ok(fin.material ~= "Metal" and fin.color ~= nil, name .. ": one look, not Roblox's Metal")
-	KITCHEN.finish = name
-	for _, m in { false, true } do
-		local built = InteriorLayout.build(ap1, nil, m)
-		local by = {}
-		for _, s in built do by[s.name] = s end
-		local tag = " [" .. name .. (if m then ", mirrored" else "") .. "]"
-		eq(InteriorLayout.count(built).parts, 314, "the same 314 parts" .. tag)
-		for _, n in HANDLE_PARTS do
-			ok(same(by["Living.Kitchen." .. n .. ".Bar"], fin) and same(by["Living.Kitchen." .. n .. ".Post1"], fin),
-				"the finish on the handle: " .. n .. tag)
+	-- the kitchen in this finish and the bathroom in each, and the other way round: each room its own
+	for _, other in finishNames do
+		for _, m in { false, true } do
+			local built = InteriorLayout.build(ap1, metalRecord(name, other), m)
+			local by = {}
+			for _, s in built do by[s.name] = s end
+			local tag = " [kitchen " .. name .. ", bathroom " .. other .. (if m then ", mirrored" else "") .. "]"
+			eq(InteriorLayout.count(built).parts, 314, "the same 314 parts" .. tag)
+			for _, n in HANDLE_PARTS do
+				ok(same(by["Living.Kitchen." .. n .. ".Bar"], fin) and same(by["Living.Kitchen." .. n .. ".Post1"], fin),
+					"the finish on the handle: " .. n .. tag)
+			end
+			for _, n in METAL_PARTS do
+				ok(same(by["Living.Kitchen." .. n], fin), "the finish on: " .. n .. tag)
+			end
+			local tap = by["Living.Kitchen.Tap"].plain
+			ok(same({ material = tap.material, color = tap.color, reflectance = tap.reflectance }, fin), "the finish on the tap" .. tag)
+			for _, n in BATH_PARTS do
+				ok(same(by["Bathroom." .. n], METALS[other]), "the bathroom's finish on: " .. n .. tag)
+			end
 		end
-		for _, n in METAL_PARTS do
-			ok(same(by["Living.Kitchen." .. n], fin), "the finish on: " .. n .. tag)
-		end
-		local tap = by["Living.Kitchen.Tap"].plain
-		ok(same({ material = tap.material, color = tap.color, reflectance = tap.reflectance }, fin), "the finish on the tap" .. tag)
 	end
 end
--- an unknown finish draws silver
-KITCHEN.finish = "Copper"
-local unknownDoor
-for _, s in InteriorLayout.build(ap1, nil, false) do
-	if s.name == "Living.Kitchen.Fridge1.Door" then unknownDoor = s end
+-- no record, an unknown finish, a stray entry: silver in both rooms
+for what, record in { ["no record"] = false, ["an unknown finish"] = metalRecord("Copper", "Copper"),
+	["a finish saved in the hall"] = { Changes = { ["Hall.Metal"] = "Gold" } } } do
+	local by = {}
+	for _, s in InteriorLayout.build(ap1, record or nil, false) do by[s.name] = s end
+	ok(same(by["Living.Kitchen.Fridge1.Door"], silver) and same(by["Bathroom.Bath.Mixer"], silver), what .. " draws silver")
 end
-ok(same(unknownDoor, KITCHEN.FINISHES.Silver), "an unknown finish draws silver")
-KITCHEN.finish = "Silver"
+-- the ceiling lights' rims stay as they are (Interiors.METAL), whatever the finishes
+do
+	local rims = 0
+	for _, s in InteriorLayout.build(ap1, metalRecord("Gold", "Gold"), false) do
+		if (string.find(s.name, "%.Rim$") or string.find(s.name, "%.Canopy$")) and s.tag == "InteriorLight" then
+			rims += 1
+			ok(s.material == Interiors.METAL.material and s.color == Interiors.METAL.color, "a light's rim as before: " .. s.name)
+		end
+	end
+	ok(rims > 0, "the flat has ceiling lights with rims")
+end
+
+-- The metal finish's rules (Julie, 2026-12-28: "yes the finishes should cost money and yes they should be able
+-- to add it to the bathroom for an upgrade"). Silver is included; one bought stays the home's.
+eq(Interiors.metalRow({ "Living", "Kitchen", "Dining" }), "Kitchen", "the open room has the kitchen's finish")
+eq(Interiors.metalRow({ "Bathroom" }), "Bathroom", "the bathroom has its own")
+eq(Interiors.metalRow({ "Hall", "Laundry" }), nil, "the hall and laundry closet have none")
+eq(Interiors.metalRow({ "Bedroom" }), nil, "a bedroom has none")
+for row, prices in Interiors.METAL_PRICES do
+	eq(prices.Silver, 0, row .. ": silver is included")
+	for id, price in prices do
+		ok(METALS[id] ~= nil and type(price) == "number" and price >= 0 and price % 1 == 0, row .. ": a whole price for a finish: " .. id)
+	end
+	for id in METALS do ok(prices[id] ~= nil, row .. ": every finish has a price: " .. id) end
+end
+ok(Interiors.metalPrice("Kitchen", "Gold") > Interiors.metalPrice("Kitchen", "Chrome"), "gold costs more than chrome")
+local function plainKitchen(): any return room(ap1, "Living") end
+local okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Living", "Gold")
+ok(okM and priceM == Interiors.metalPrice("Kitchen", "Gold"), "gold in the kitchen: the kitchen's gold price")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Bathroom", "Chrome")
+ok(okM and priceM == Interiors.metalPrice("Bathroom", "Chrome"), "chrome in the bathroom: the bathroom's chrome price")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Living", "Silver")
+ok(not okM and priceM == "already there", "silver when silver shows: refused, nobody pays for nothing")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Hall", "Gold")
+ok(not okM and priceM == "no metal finish here", "the hall has no metal finish")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Living", "Copper")
+ok(not okM and priceM == "not for this room", "an unknown finish isn't sold")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Attic", "Gold")
+ok(not okM and priceM == "no such room", "an unknown room")
+-- bought, then back to silver, then back to gold: free, and still the home's
+local gold = InteriorRecord.withMetal(nil, plainKitchen(), "Gold")
+eq((gold.Changes :: any)["Living.Metal"], "Gold", "gold shows in the kitchen")
+eq((gold.Bought :: any)["Living.Metal.Gold"], true, "and it's the home's")
+eq(InteriorRecord.metalFor(room(ap1, "Bathroom"), gold), "Silver", "the bathroom keeps its silver")
+okM, priceM = InteriorRecord.checkMetal(ap1, gold, "Living", "Silver")
+ok(okM and priceM == 0, "back to silver: free")
+local silverAgain = InteriorRecord.withMetal(gold, plainKitchen(), "Silver")
+eq((silverAgain.Changes :: any)["Living.Metal"], nil, "silver clears the entry")
+eq((silverAgain.Bought :: any)["Living.Metal.Gold"], true, "the gold is still the home's")
+okM, priceM = InteriorRecord.checkMetal(ap1, silverAgain, "Living", "Gold")
+ok(okM and priceM == 0, "back to gold: free")
+okM, priceM = InteriorRecord.checkMetal(ap1, silverAgain, "Living", "Chrome")
+ok(okM and priceM == Interiors.metalPrice("Kitchen", "Chrome"), "chrome not bought yet: its price")
+okM, priceM = InteriorRecord.checkMetal(ap1, silverAgain, "Bathroom", "Gold")
+ok(okM and priceM == Interiors.metalPrice("Bathroom", "Gold"), "the kitchen's gold isn't the bathroom's: its own price")
+-- paint and looks leave the metal alone
+local painted = InteriorRecord.withChange(gold, plainKitchen(), "Walls", "PaintSage")
+eq((painted.Changes :: any)["Living.Metal"], "Gold", "a paint keeps the metal")
+eq((painted.Bought :: any)["Living.Metal.Gold"], true, "and what was bought")
+local looked = InteriorRecord.withLook(painted, "ModernComfort")
+eq(looked.Look, "ModernComfort", "the new look")
+eq((looked.Changes :: any)["Living.Walls"], nil, "the walls go back to the look")
+eq((looked.Changes :: any)["Living.Metal"], "Gold", "the metal stays")
+eq((looked.Bought :: any)["Living.Metal.Gold"], true, "and what was bought")
+eq(InteriorRecord.withLook(nil, "Plain").Look, "", "Keep it plain is saved as \"\"")
+-- a bad save never draws or sells anything odd
+local stray: any = { Bought = { ["Living.Metal.Gold"] = "yes", [3] = true, ["Living.Metal.Chrome"] = true } }
+eq(InteriorRecord.boughtOf(stray)["Living.Metal.Gold"], nil, "only true entries count")
+eq(InteriorRecord.boughtOf(stray)["Living.Metal.Chrome"], true, "a true entry counts")
+eq(next(InteriorRecord.boughtOf({ Bought = "x" } :: any)), nil, "a Bought that isn't a table is none")
+ok(#"Bathroom.Metal.Chrome" <= 50 and #"Bedroom1.Metal" <= 50, "the keys are short")
 ok(byName["Living.Kitchen.Fridge1.Door.Handle.Post1"] ~= nil, "the handles on posts")
 for _, n in { "Hob4.Door", "HobTop" } do
 	local s = byName["Living.Kitchen." .. n]

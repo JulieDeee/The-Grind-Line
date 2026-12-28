@@ -88,6 +88,16 @@ Interiors.FIXED = {
 -- Gameplay takes the payment.
 Interiors.PRICES = { Walls = 50, Floor = 100 }
 
+-- The metal finishes' prices, in cash, for a kitchen's and a bathroom's (Julie, 2026-12-28: "yes the finishes
+-- should cost money and yes they should be able to add it to the bathroom for an upgrade"). Silver is included
+-- in both. A finish once bought stays that home's, so going back to it is free (InteriorRecord.checkMetal).
+-- The amounts are Executive Development's, not yet confirmed by Julie; every amount is here, so a change is
+-- one number. The finishes themselves are METAL_FINISHES, below.
+Interiors.METAL_PRICES = {
+	Kitchen = { Silver = 0, Chrome = 100, Gold = 250 },
+	Bathroom = { Silver = 0, Chrome = 50, Gold = 100 },
+}
+
 local BY_ID: { [string]: Finish } = {}
 for _, f in Interiors.PAINTS do BY_ID[f.id] = f end
 for _, f in Interiors.FLOORS do BY_ID[f.id] = f end
@@ -148,6 +158,24 @@ end
 
 function Interiors.price(group: string): number?
 	return (Interiors.PRICES :: any)[group]
+end
+
+-- Which metal finish a room with these uses has, as METAL_PRICES' row: its kitchen's, or else its
+-- bathroom's; nil for a room with neither (a hall, a bedroom, the laundry closet).
+function Interiors.metalRow(uses: { string }): string?
+	for _, use in uses do
+		if use == "Kitchen" then return "Kitchen" end
+	end
+	for _, use in uses do
+		if use == "Bathroom" or use == "EnSuite" then return "Bathroom" end
+	end
+	return nil
+end
+
+-- What a metal finish costs in a room of that row; nil for a finish that isn't sold there.
+function Interiors.metalPrice(row: string, id: string): number?
+	local prices = (Interiors.METAL_PRICES :: any)[row]
+	return prices and prices[id]
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -255,7 +283,28 @@ end
 -- front is its -Z, as the furniture's.
 ----------------------------------------------------------------------------------------------------
 Interiors.TRIM = { material = "SmoothPlastic", color = { 244, 242, 236 } } -- skirting, filler, blinds' cassettes
-Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: rims, rails, taps
+Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: the ceiling lights' rims and canopies
+-- The metal finishes: one look on all of a room's metal. A kitchen's: the handles, the tap, the fridge, the
+-- hood, the oven's panel and knobs, and the sink (Julie, 2026-12-27, on the steel's pictures: "i like the gold
+-- and chrome kitchen look", then "and silver"; gold is all gold, "no i likethe gold fridge"). A bathroom's: the
+-- bath's mixer, the shower's riser and its head (Julie, 2026-12-28: "yes they should be able to add it to the
+-- bathroom for an upgrade"). The kitchen's and the bathroom's are chosen apart; both come with silver. What
+-- they cost is METAL_PRICES; which one a room shows is its record's (InteriorRecord.metalFor).
+-- (Julie, 2026-12-28, on the three finishes' pictures: "the silver kitchen looks chrome and the chrome
+-- kitchen looks silver can you swap the colors so they are correct": silver and chrome swapped values.)
+-- None is Roblox's Metal: phones draw it with weak reflections, so its tint shows (a cool grey read slate
+-- blue on a desktop and charcoal on a phone; a warm tint read brushed steel on a desktop and brass on a
+-- phone). A smooth near-neutral colour looks the same on both (six tries, FLAT_A_INTERIOR.md section 14).
+Interiors.METAL_FINISHES = {
+	-- the pale one with a little more shine, leaning warm against the sky's blue in it (first tried as chrome)
+	Silver = { material = "SmoothPlastic", color = { 238, 236, 231 }, reflectance = 0.2 },
+	-- the mid grey, a touch of shine (the condo's metal from 2026-12-27 until the swap, first called silver)
+	Chrome = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
+	-- a warm brushed brass, as picture 33 read on the phone; smooth, so it reads gold on a computer too,
+	-- where a warm Metal turned grey
+	Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },
+}
+Interiors.METAL_INCLUDED = "Silver" -- what every kitchen and bathroom comes with
 Interiors.GLASS = { material = "Glass", color = { 226, 236, 238 }, transparency = 0.7 } -- the bath screen
 -- the mirror: pale silver glass with no shine (a shine shows the sky, blue; Foil looked crumpled, 2026-12-27)
 Interiors.MIRROR = { material = "Glass", color = { 196, 202, 206 } }
@@ -291,26 +340,6 @@ Interiors.KITCHEN = {
 		ring = { material = "SmoothPlastic", color = { 56, 56, 56 } },
 		zones = { { -0.5, 0.4, 0.72 }, { 0.5, 0.4, 0.56 }, { -0.5, -0.42, 0.56 }, { 0.5, -0.42, 0.72 } },
 	},
-	-- The built kitchen's metal finish: one field, the same parts in each, one look on all its metal: the
-	-- handles, the tap, the fridge, the hood, the oven's panel and knobs, and the sink (Julie, 2026-12-27, on
-	-- the steel's pictures: "i like the gold and chrome kitchen look", then "and silver"; gold is all gold,
-	-- "no i likethe gold fridge"). Silver is what the condo comes with. Whether a finish costs money, and
-	-- whether the bathroom's taps follow it, are not decided (FLAT_A_INTERIOR.md section 15).
-	-- (Julie, 2026-12-28, on the three finishes' pictures: "the silver kitchen looks chrome and the chrome
-	-- kitchen looks silver can you swap the colors so they are correct": silver and chrome swapped values.)
-	-- None is Roblox's Metal: phones draw it with weak reflections, so its tint shows (a cool grey read slate
-	-- blue on a desktop and charcoal on a phone; a warm tint read brushed steel on a desktop and brass on a
-	-- phone). A smooth near-neutral colour looks the same on both (six tries, FLAT_A_INTERIOR.md section 14).
-	finish = "Silver",
-	FINISHES = {
-		-- the pale one with a little more shine, leaning warm against the sky's blue in it (first tried as chrome)
-		Silver = { material = "SmoothPlastic", color = { 238, 236, 231 }, reflectance = 0.2 },
-		-- the mid grey, a touch of shine (the condo's metal from 2026-12-27 until the swap, first called silver)
-		Chrome = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
-		-- a warm brushed brass, as picture 33 read on the phone; smooth, so it reads gold on a computer too,
-		-- where a warm Metal turned grey (to be tried)
-		Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },
-	},
 	-- Option A, built: sizes in studs.
 	BUILT = {
 		front = { material = "SmoothPlastic", color = { 246, 246, 243 } }, -- fronts, housing, filler: one even white
@@ -318,7 +347,7 @@ Interiors.KITCHEN = {
 		-- the plinth, set back, and the fridge's feet. Very dark greys pick up the shade's cool light and read
 		-- navy, so the darks lean a touch warm to read neutral (the oven's window too)
 		plinth = { material = "SmoothPlastic", color = { 74, 69, 64 } },
-		-- the metal (handles, tap, fridge, hood, oven panel, sink) comes from the finish above
+		-- the metal (handles, tap, fridge, hood, oven panel, sink) is the room's metal finish (METAL_FINISHES)
 		glass = { material = "SmoothPlastic", color = { 20, 20, 20 } }, -- the oven's door: neutral black, no shine
 		window = { material = "SmoothPlastic", color = { 46, 43, 40 } }, -- its window, a shade lighter
 		filter = { material = "SmoothPlastic", color = { 96, 96, 96 } }, -- under the hood

@@ -276,11 +276,11 @@ end
 -- hob with the hood on the same centre line, a box hood with its chimney to the ceiling, and one
 -- stone worktop over every base unit with a steel bowl set into it (its pieces meet under the sink's
 -- rim). Only the tap is a model, its texture replaced by plain metal. All the metal (handles, tap,
--- fridge, the oven's panel and knobs, hood, sink) is the kitchen's finish (Interiors.KITCHEN.finish).
-local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
+-- fridge, the oven's panel and knobs, hood, sink) is the room's metal finish (`metal`, its record's).
+local function builtKitchen(room: any, p: any, units: { string }, out: { Spec }, metal: any)
 	local K = Interiors.KITCHEN
 	local B = K.BUILT
-	local METAL = K.FINISHES[K.finish] or K.FINISHES.Silver
+	local METAL = metal
 	local f = frame(p)
 	local slots, filler, across = InteriorLayout.kitchenSlots(p, units)
 	assert(filler >= -0.001, "the kitchen's units don't fit its place")
@@ -547,10 +547,10 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 	end
 end
 
-local function kitchen(room: any, p: any, units: { string }, out: { Spec })
+local function kitchen(room: any, p: any, units: { string }, out: { Spec }, metal: any)
 	local K = Interiors.KITCHEN
 	if K.style == "Built" then
-		builtKitchen(room, p, units, out)
+		builtKitchen(room, p, units, out, metal)
 		return
 	end
 	local f = frame(p)
@@ -632,7 +632,7 @@ local function kitchen(room: any, p: any, units: { string }, out: { Spec })
 	end
 end
 
-local function laundry(room: any, p: any, choice: string, set: any, out: { Spec })
+local function laundry(room: any, p: any, choice: string, set: any, out: { Spec }, _metal: any)
 	local f = frame(p)
 	local face = { f.fx, f.fz }
 	local a = if set.align == "left" then -(f.W / 2 - set.w / 2) else (f.W / 2 - set.w / 2)
@@ -650,7 +650,7 @@ local function laundry(room: any, p: any, choice: string, set: any, out: { Spec 
 	end
 end
 
-local function bath(room: any, p: any, choice: string, set: any, out: { Spec })
+local function bath(room: any, p: any, choice: string, set: any, out: { Spec }, metal: any)
 	local f = frame(p)
 	local face = { f.fx, f.fz }
 	local right = set.align ~= "left"
@@ -671,18 +671,20 @@ local function bath(room: any, p: any, choice: string, set: any, out: { Spec })
 		part(out, room, room.id .. ".Bath.Screen", "InteriorSet", attrs,
 			f.at(endA + inward * set.screen / 2, dMid + set.d / 2 - 0.15, set.h + 2.3), f.box(set.screen, 4.6, 0.06), Interiors.GLASS)
 	end
-	-- on the end wall's tiles (0.1 past the place's end): the bar mixer, the shower's riser and its head
+	-- on the end wall's tiles (0.1 past the place's end): the bar mixer, the shower's riser and its head,
+	-- in the room's metal finish (Executive Development, 2026-12-28: Roblox's Metal reads brass or
+	-- charcoal on phones, so the kitchen's smooth silver, and chrome and gold as upgrades)
 	local wallA = endA - inward * 0.1
 	local function endBox(along: number, up: number, out_: number): { number }
 		-- a box on the end wall: `along` the wall (in depth), `up`, `out_` from the wall (across)
 		return f.box(out_, up, along)
 	end
-	part(out, room, room.id .. ".Bath.Mixer", "InteriorSet", attrs, f.at(wallA + inward * 0.125, dMid, set.h + 1.2), endBox(0.8, 0.22, 0.25), Interiors.METAL)
-	part(out, room, room.id .. ".Bath.Riser", "InteriorSet", attrs, f.at(wallA + inward * 0.1, dMid, set.h + 3.0), endBox(0.08, 3.0, 0.08), Interiors.METAL)
-	part(out, room, room.id .. ".Bath.ShowerHead", "InteriorSet", attrs, f.at(wallA + inward * 0.3, dMid, set.h + 4.55), endBox(0.5, 0.1, 0.5), Interiors.METAL)
+	part(out, room, room.id .. ".Bath.Mixer", "InteriorSet", attrs, f.at(wallA + inward * 0.125, dMid, set.h + 1.2), endBox(0.8, 0.22, 0.25), metal)
+	part(out, room, room.id .. ".Bath.Riser", "InteriorSet", attrs, f.at(wallA + inward * 0.1, dMid, set.h + 3.0), endBox(0.08, 3.0, 0.08), metal)
+	part(out, room, room.id .. ".Bath.ShowerHead", "InteriorSet", attrs, f.at(wallA + inward * 0.3, dMid, set.h + 4.55), endBox(0.5, 0.1, 0.5), metal)
 end
 
-local function basin(room: any, p: any, choice: string, set: any, out: { Spec })
+local function basin(room: any, p: any, choice: string, set: any, out: { Spec }, _metal: any)
 	local f = frame(p)
 	prop(out, room, room.id .. ".Basin", p.id, "Basin", choice, set.prop, f.at(0, -f.D / 2 + set.d / 2, set.h / 2), set.w, set.h, set.d, { f.fx, f.fz }, true)
 	if set.mirror then
@@ -692,22 +694,24 @@ local function basin(room: any, p: any, choice: string, set: any, out: { Spec })
 	end
 end
 
-local function toilet(room: any, p: any, choice: string, set: any, out: { Spec })
+local function toilet(room: any, p: any, choice: string, set: any, out: { Spec }, _metal: any)
 	local f = frame(p)
 	prop(out, room, room.id .. ".Toilet", p.id, "Toilet", choice, set.prop, f.at(0, -f.D / 2 + set.d / 2, set.h / 2), set.w, set.h, set.d, { f.fx, f.fz }, true)
 end
 
 local SET_DRAW = { Laundry = laundry, Bath = bath, Basin = basin, Toilet = toilet }
 
-local function sets(room: any, pkg: any, out: { Spec })
+-- The room's sets; `record` gives its metal finish (silver for none or an unknown one).
+local function sets(room: any, pkg: any, out: { Spec }, record: any?)
+	local metal = Interiors.METAL_FINISHES[InteriorRecord.metalFor(room, record) or Interiors.METAL_INCLUDED]
 	for _, p in room.sets do
 		if p.kind == "Kitchen" then
-			kitchen(room, p, pkg.kitchen, out)
+			kitchen(room, p, pkg.kitchen, out, metal)
 		else
 			local choice = pkg.sets[room.id .. "." .. p.id]
 			local set = choice and (Interiors.SETS :: any)[choice]
 			local draw = set and SET_DRAW[set.kind]
-			if draw then draw(room, p, choice, set, out) end
+			if draw then draw(room, p, choice, set, out, metal) end
 		end
 	end
 end
@@ -825,7 +829,7 @@ function InteriorLayout.build(plan: any, record: any?, mirrored: boolean?, has: 
 	for _, room in plan.rooms do
 		if Interiors.lookRow(room.uses) ~= nil then
 			surfaces(plan, room, record, out)
-			sets(room, pkg, out)
+			sets(room, pkg, out, record)
 			lights(room, pkg, out, has)
 			blinds(room, pkg, out)
 			linings(room, out)
