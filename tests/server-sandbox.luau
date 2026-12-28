@@ -53,7 +53,12 @@ function METHODS.GetAttribute(self, name)
 	return rawget(self, "_attributes")[name]
 end
 function METHODS.SetAttribute(self, name, value)
+	local was = rawget(self, "_attributes")[name]
 	rawget(self, "_attributes")[name] = value
+	local changed = rawget(self, "_changed")
+	if changed and changed[name] and was ~= value then
+		changed[name]:Fire()
+	end
 end
 function METHODS.GetChildren(self)
 	return table.clone(rawget(self, "_children"))
@@ -507,6 +512,12 @@ function Sandbox.new(options)
 		player.Name = `Player{#world.players + 1}`
 		player.UserId = #world.players + 1
 		player.CharacterAdded, player.CharacterRemoving = newSignal(world), newSignal(world)
+		local changed = {}
+		rawset(player, "_changed", changed)
+		rawset(player, "GetAttributeChangedSignal", function(_, name)
+			changed[name] = changed[name] or newSignal(world)
+			return changed[name]
+		end)
 		player.Character = newInstance(world, "Model")
 		local root = newInstance(world, "Part")
 		root.Name = "HumanoidRootPart"

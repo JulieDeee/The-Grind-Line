@@ -29567,6 +29567,79 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 	eq(JobBar.work({ label = "Put the delivery away", kind = "Forklift", cleared = 2, needed = 4 } :: any).count, "2/4", "2/4, not a percentage")
 end)
 
+-- (Julie, 2026-12-27: "when i logged on today it bumped me to level 14") Their save is at Level 14 before the forklift
+-- opens, so nothing about it may wait for a level-up.
+test("Level 14: a player already there hears of the forklift course the next time they play, once", function()
+	local function open(forklifts: boolean): any
+		return require("./server-sandbox").new({
+			real = { "ForkliftLink", "TrainingService", "UnlockService", "MessageService" },
+			services = {
+				ForkliftService = standInForklift(2).service,
+				ProfessionalService = { cardFor = function() return nil end },
+			},
+			patch = {
+				Levels = function(source: string): string
+					local out = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
+					return (out:gsub("\nLevels%.FORKLIFTS = %a+\n", `\nLevels.FORKLIFTS = {forklifts}\n`))
+				end,
+			},
+			prepare = function(w: any)
+				w.part("ServicePoint", -658.25, 2, -860.25, { PlaceId = "TransportAcademy", Service = "Enrollment" })
+			end,
+		})
+	end
+	-- plays a while on a build; returns the card that came up, if any, seen and closed
+	local function play(forklifts: boolean, data: any, seconds: number): any
+		local world = open(forklifts)
+		local player = world.join(data)
+		world.service("UnlockService").Start()
+		world.ask(player, "GetUnlocks")
+		world.advance(seconds)
+		local kind, card = world.last("UnlockUpdate")
+		if kind == "Card" then
+			world.send(player, "UnlockAction", "Shown", card.to, card.count)
+			world.advance(2)
+		end
+		return if kind == "Card" then card else nil
+	end
+	local function letters(data: any): number
+		local n = 0
+		for _, m in data.Messages.List do
+			n += if m.Text:find("training forklift operators", 1, true) then 1 else 0
+		end
+		return n
+	end
+	local _, _, save = forkliftWorld(1, {})
+	for _, met in { true, false } do
+		-- XP saved up at Level 13, then Level 14 opens: they're there the moment they log on
+		local data = save()
+		data.TotalXP += 1200
+		data.Unlocks.Started, data.Unlocks.Level = true, 13
+		if met then
+			data.Contacts.Ingram = { jobsDone = 2 }
+		end
+		local first = play(false, data, 4)
+		eq(first ~= nil and first.from == 13 and first.to == 14, true, "today's version: the Level 14 card, on logging on")
+		eq(data.Unlocks.Pending == nil and data.Unlocks.Level == 14 and play(false, data, 4) == nil, true, "once")
+		eq(letters(data), 0, "nothing of the course yet")
+		-- the next version
+		local card = play(true, data, 4)
+		eq(card ~= nil and card.from == 14 and card.to == 14, true, "a card, though no level was gained")
+		local course = 0
+		for _, e in card.entries do
+			course += if e.key == "Course:ForkliftOperator" then 1 else 0
+		end
+		eq(course == 1 and #card.entries == 1, true, "with the course on it, and nothing else")
+		eq(data.Unlocks.Unseen["Course:ForkliftOperator"], "Skills", "and a badge on Skills")
+		eq(letters(data), if met then 1 else 0, "Mrs. Ingram writes at once, if they've met")
+		if not met then
+			data.Contacts.Ingram = { jobsDone = 1 }
+		end
+		eq(play(true, data, 4), nil, "the card doesn't come back")
+		eq(letters(data), 1, "one message, and no second one")
+	end
+end)
+
 test("level-up card: the forklift course has one line, from Level 14 and both switches, and no job beside it", function()
 	local courses = require("../src/shared/Config/Training").COURSES
 	local entries = Unlocks.build({ courses = courses, jobs = Jobs, npcs = NPCs, events = require("../src/shared/Config/Events").LIST })
