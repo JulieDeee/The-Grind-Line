@@ -1133,7 +1133,9 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 					and job.pending == (if DogWalks.WALKS[jobId] and not Levels.DOG_WALKS then true else nil)
 				or job.unlockLevel == 14 -- (its switch, and the forklift's own)
 					and job.pending == (if Levels.LEVEL_14 and (Levels.FORKLIFTS or not job.credential) then nil else true)
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later, true, `{jobId}: Level 11, 12, 13 or 14`)
+			-- (Julie, 2026-12-27) and one that waits for its level: Mr. Sawyer's painting, at 17
+			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead, true, `{jobId}: Level 11, 12, 13 or 14`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1346,7 +1348,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		CommercialMotorsInside = 13, CollisionInside = 13, AutoServiceInside = 13, EconomyInside = 13,
 		PremierInside = 13, AcademyInside = 13, EventLawnSouthwest = 13, EventLawnSoutheast = 13, SouthGreen = 13,
 		-- and the two car parks' accessible spaces, painted (their own test)
-		SawyerParkingPainting = 13, AcademyParkingPainting = 13,
+		-- ((Julie, 2026-12-27) Mr. Sawyer's opens at 17)
+		SawyerParkingPainting = 17, AcademyParkingPainting = 13,
 		-- (Level 14, off: docs/gameplay/LEVEL_14_PLAN.md) its 19 (their own tests)
 		CommercialMotorsCare = 14, CollisionCare = 14, AutoServiceCare = 14, EconomyCare = 14, PremierCare = 14,
 		AcademyCare = 14, StarLaundryYards = 14, BrightwaterYards = 14, LakesideYards = 14, EventLawnWest = 14,
@@ -1376,7 +1379,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 66, "Level 12's eight new jobs, Level 13's 34, Level 14's 22 and two dog walks; every other one is measured and priced")
+	eq(nPending, 66, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22 and two dog walks; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -5851,7 +5854,8 @@ test("the approved job table", function()
 		orders[job.order] = id
 		local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[id] == job.unlockLevel -- (Level 13)
 		local later = job.unlockLevel == 14 and job.pending == true -- (Level 14, being built)
-		eq(job.unlockLevel >= 1 and (job.unlockLevel <= Levels.MAX_LEVEL or moved or later), true, `{id} level in range`)
+		local ahead = id == "SawyerParkingPainting" and job.unlockLevel == 17 -- (Julie, 2026-12-27)
+		eq(job.unlockLevel >= 1 and (job.unlockLevel <= Levels.MAX_LEVEL or moved or later or ahead), true, `{id} level in range`)
 	end
 	eq(NPCs.Priya.starsRequired, 1, "car wash customers call from 1 star")
 	eq(NPCs.Kim.starsRequired, 1, "car wash customers call from 1 star")
@@ -22554,7 +22558,7 @@ test("Level 14's 19 jobs: the plan's pay and XP by the framework, each in place 
 	eq(Calls.splitFor(14) and Calls.splitFor(14).share, 0.85, "85% of calls from Westbridge, as at Level 13")
 end)
 
-test("Level 14 open: 66 jobs to choose from, 14 of them deliveries, and work for every customer", function()
+test("Level 14 open: 65 jobs to choose from, 14 of them deliveries, and work for every customer", function()
 	local JobsOn = withLevel14(true, "Jobs")
 	local open: { [string]: boolean }, owner = {}, {}
 	for npcId, npc in NPCs do
@@ -22577,7 +22581,7 @@ test("Level 14 open: 66 jobs to choose from, 14 of them deliveries, and work for
 			end
 		end
 	end
-	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 69 in all)
+	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 68 in all)
 	local jobs, deliveries, who, walks = 0, 0, {}, {}
 	for jobId, npcId in owner do
 		if DogWalks.WALKS[jobId] then
@@ -22588,7 +22592,7 @@ test("Level 14 open: 66 jobs to choose from, 14 of them deliveries, and work for
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
-	eq(jobs, 66, "jobs to choose from (the forklift's three come on top too)")
+	eq(jobs, 65, "jobs to choose from (the forklift's three come on top too)")
 	table.sort(walks)
 	eq(
 		table.concat(walks, " "),
@@ -22599,7 +22603,7 @@ test("Level 14 open: 66 jobs to choose from, 14 of them deliveries, and work for
 	-- (docs/gameplay/LEVEL_14_PLAN.md section 2)
 	local WANT = {
 		Becker = 4, Bennett = 6, Chen = 4, Dawson = 3, Delgado = 4, Hayes = 6, Moretti = 4, Ortiz = 5, Parker = 4,
-		Sawyer = 4, Vasquez = 4, Ingram = 2, Tran = 3,
+		Sawyer = 3, Vasquez = 4, Ingram = 2, Tran = 3,
 	}
 	local dealers, maplewood = 0, 0
 	for npcId, npc in NPCs do
@@ -22913,7 +22917,7 @@ end)
 
 -- (Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13") Two car parks' accessible
 -- spaces, a coat a step: the blue, the symbols, the stripes (Config/PaintedGround).
-test("Level 13's two painting jobs: open, on the real paint, inside the closed box, on every body", function()
+test("The two parking painting jobs (Levels 13 and 17): on the real paint, inside the closed box, on every body", function()
 	local BroomPose = require("../src/shared/Util/BroomPose")
 	local REAL = require("../tools/economy/real-times")
 	local fs = require("@lune/fs")
@@ -22921,15 +22925,16 @@ test("Level 13's two painting jobs: open, on the real paint, inside the closed b
 		return math.floor(x / 5 + 0.5) * 5
 	end
 	local PAINTING = {
-		SawyerParkingPainting = { npc = "Sawyer", ground = "Sawyer Lumber car park", head = { 0, 1 } },
-		AcademyParkingPainting = { npc = "Ingram", ground = "T&L Academy west stalls", head = { -1, 0 } },
+		-- (Julie, 2026-12-27: "sawyers painting move to level 17")
+		SawyerParkingPainting = { npc = "Sawyer", ground = "Sawyer Lumber car park", head = { 0, 1 }, level = 17 },
+		AcademyParkingPainting = { npc = "Ingram", ground = "T&L Academy west stalls", head = { -1, 0 }, level = 13 },
 	}
 	local n = 0
 	for jobId, want in PAINTING do
 		n += 1
 		local place, job = PaintedGround.BY_JOB[jobId], Jobs[jobId]
 		eq(place ~= nil and job ~= nil, true, `{jobId}: a job`)
-		eq(job.unlockLevel == 13 and job.pending == nil and Levels.LEVEL_13, true, `{jobId}: Level 13, open`)
+		eq(job.unlockLevel == want.level and job.pending == nil and Levels.LEVEL_13, true, `{jobId}: Level {want.level}, open`)
 		eq(job.like == "FencePainting" and job.outgrownBy == nil, true, `{jobId}: like Fence Painting, new work`)
 		eq(job.lasting, false, `{jobId}: no worn patch stays on the paint afterwards`)
 		-- its pay for its time: an estimate, until it's timed in Studio
@@ -23114,7 +23119,49 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 	eq(Calls.splitFor(13) and Calls.splitFor(13).share, 0.85, "85% of calls from Westbridge")
 	eq(Calls.splitFor(12) and Calls.splitFor(12).share, 0.7, "70% before it")
 end)
-test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for every customer", function()
+-- (Julie, 2026-12-27) Mr. Sawyer's painting opens at Level 17 instead of 13: a player who has done it keeps
+-- everything it gave, and nobody is offered or shown it before then.
+test("Mr. Sawyer's painting at Level 17: rings from there, and a player who did it at 13 loses nothing", function()
+	local AchievementLogic = require("../src/shared/Util/AchievementLogic")
+	local WorkHistory = require("../src/shared/Util/WorkHistory")
+	local Unlocks = require("../src/shared/Util/Unlocks")
+	local id = "SawyerParkingPainting"
+	-- what rings, by level (CallService.offersFor's own rule)
+	for level = 11, 23 do
+		local at = Calls.offerLevel(Jobs[id].unlockLevel, NPCs.Sawyer.levelRequired, false)
+		eq(Calls.inWindow(at, level), level >= 17 and level <= 22, `Level {level}`)
+		local other = Calls.offerLevel(Jobs.AcademyParkingPainting.unlockLevel, NPCs.Ingram.levelRequired, false)
+		eq(Calls.inWindow(other, level), level >= 13 and level <= 18, `the Academy's, Level {level}`)
+	end
+	-- Mr. Sawyer still has work for the player at every level the game has
+	for level = 11, Levels.MAX_LEVEL do
+		local n = 0
+		for _, jobId in NPCs.Sawyer.jobs do
+			local job = Jobs[jobId]
+			if not job.pending and Calls.inWindow(Calls.offerLevel(job.unlockLevel, 11, false), level) and not Calls.retired(jobId, level) then
+				n += 1
+			end
+		end
+		eq(n >= 3, true, `Mr. Sawyer at Level {level}: {n}`)
+	end
+	-- done before the move: Mr. Sawyer still counts for the medal, and the job for its record and skill
+	local data = { Stats = { ByJob = { [id] = 2 }, JobsCompleted = 2 }, SkillXP = {}, SkillStats = {} }
+	eq(AchievementLogic.customersServed(data, { "Sawyer", "Ortiz" }, NPCs :: any), 1, "Known Around Westbridge")
+	eq(WorkHistory.summary(data, Skills.LIST, Jobs).topJob.name, "Accessible Parking Painting", "the most finished job")
+	-- Skills' next steps name it by the Academy's, which has the same name, and not before 13
+	eq(table.find(WorkHistory.openJobsFor("PropertyMaintenance", Jobs, 12), "Accessible Parking Painting"), nil, "Level 12")
+	eq(table.find(WorkHistory.openJobsFor("PropertyMaintenance", Jobs, 14), "Accessible Parking Painting") ~= nil, true, "Level 14")
+	-- no card and no "Next at Level 17"
+	local entries = Unlocks.build({ jobs = Jobs, npcs = NPCs })
+	eq(Unlocks.nextAfter(entries, 14), nil, "nothing announced")
+	eq(#Unlocks.onCard(Unlocks.fresh(entries, 17, {})), 0, "no jobs on the card")
+	-- and the maintenance work that's left at every level it could have been
+	for level = 13, Levels.MAX_LEVEL do
+		eq(#WorkHistory.openJobsFor("PropertyMaintenance", Jobs, level) >= 3, true, `property maintenance work at Level {level}`)
+	end
+end)
+
+test("Level 13 open: 66 jobs to choose from, 16 of them deliveries, and work for every customer", function()
 	local open: { [string]: boolean }, owner = {}, {}
 	for npcId, npc in NPCs do
 		if type(npc) ~= "table" or npc.id ~= npcId then
@@ -23136,7 +23183,7 @@ test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for
 			end
 		end
 	end
-	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 70 in all)
+	-- (the dog walks come on top of the approved list: DOG_WALKING_PLAN.md, 69 in all)
 	local jobs, deliveries, who, walks = 0, 0, {}, {}
 	for jobId, npcId in owner do
 		if DogWalks.WALKS[jobId] then
@@ -23147,7 +23194,7 @@ test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
-	eq(jobs, 67, "jobs to choose from")
+	eq(jobs, 66, "jobs to choose from (67, less Mr. Sawyer's painting: Level 17's since 2026-12-27)")
 	table.sort(walks)
 	eq(
 		table.concat(walks, " "),
@@ -23158,7 +23205,7 @@ test("Level 13 open: 67 jobs to choose from, 16 of them deliveries, and work for
 	-- (docs/gameplay/LEVEL_13_PLAN.md section 2, the list Julie approved 2026-12-24 and 25)
 	local WANT = {
 		Becker = 4, Bennett = 4, Chen = 5, Dawson = 3, Delgado = 4, Hayes = 6, Moretti = 4, Ortiz = 5, Parker = 4,
-		Sawyer = 4, Vasquez = 5, Ingram = 2, Tran = 3,
+		Sawyer = 3, Vasquez = 5, Ingram = 2, Tran = 3,
 	}
 	local dealers, maplewood = 0, 0
 	for npcId, npc in NPCs do

@@ -3476,6 +3476,9 @@ end
 -- its striped strips, rolled fresh with a roller on a pole (Config/PaintedGround). Fence Painting's
 -- work on the ground: the same rate, and the Pro Paintbrush helps by as much. The spaces are closed
 -- while they're worked (Config/WorkBarriers). Played in Studio: Sawyer Lumber 76.3 s, the Academy 75.0 s.
+-- (Julie, 2026-12-27: "sawyers painting move to level 17") Mr. Sawyer's opens at Level 17; until the levels
+-- reach it, nobody is offered it. The Academy's stays at 13.
+local PARKING_PAINTING_LEVEL = { SawyerParkingPainting = 17, AcademyParkingPainting = 13 }
 for id, order in { SawyerParkingPainting = 148, AcademyParkingPainting = 149 } do
 	Jobs[id] = commercial("FencePainting", {
 		id = id,
@@ -3483,7 +3486,7 @@ for id, order in { SawyerParkingPainting = 148, AcademyParkingPainting = 149 } d
 		work = "parking space painting",
 		done = "the accessible parking",
 		order = order,
-		unlockLevel = 13,
+		unlockLevel = PARKING_PAINTING_LEVEL[id],
 		pending = LEVEL_13_WAITS,
 		pay = 155,
 		xp = 130,
