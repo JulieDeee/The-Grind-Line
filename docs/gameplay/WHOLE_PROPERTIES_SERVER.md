@@ -55,7 +55,7 @@ stop = {
 }
 ```
 
-- **"Carry on later"** on the card: `JobCommand:FireServer("Later")`. "Quit" does the same while `free` is true, so an old card can't cost a star.
+- **"Carry on later"** on the card: `JobCommand:FireServer("Later")`. A notice then says "The rest waits on your phone  ·  carry on any time". "Quit" does the same while `free` is true, so an old card can't cost a star.
 - **While `free` is true, nothing waits for the job:** level-up cards, messages and invitations come. A phone page that hides things because
   `JobUpdate` isn't nil should look at `info.stop.free` too. Joining a run or an event is the exception: it still needs "Carry on later" first, and
   the trail leads to the stop, so the run club's banner and Directions wait as on any job.
@@ -89,7 +89,8 @@ view = {
 
 ### What the phone sends: `PropertyAct:InvokeServer(action, value)`
 
-It returns `{ ok = true, ... }`, or `{ ok = false, reason, message }`. Show `message`.
+It returns `{ ok = true, ... }`, or `{ ok = false, reason, message }`. Show `message`: there's no notice besides it. (When the next stop should follow
+by itself and somebody's at every one that's left, a notice says so.)
 
 | Action | From | What happens |
 |---|---|---|

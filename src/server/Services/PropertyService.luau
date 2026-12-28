@@ -196,7 +196,12 @@ local hooks: CallService.PropertyHooks = {
 		return if finished and open == property then Properties.NEXT_STOP_SECONDS else nil
 	end,
 	goOn = function(player: Player): boolean
-		return PropertyService.goOn(player).ok
+		-- (nobody asked: a notice says why nothing follows; the phone shows the answer to its own button)
+		local result = PropertyService.goOn(player)
+		if result.reason == "Taken" then
+			JobService.tell(player, TAKEN)
+		end
+		return result.ok
 	end,
 	changed = function(player: Player)
 		task.defer(send, player)
@@ -204,7 +209,7 @@ local hooks: CallService.PropertyHooks = {
 }
 
 -- Starts the nearest stop that's free of the property being done. If somebody's at every one that's left, it
--- waits on the phone, and the player is told so.
+-- waits on the phone, and the result says so.
 function PropertyService.goOn(player: Player): Result
 	local data = PlayerDataService.get(player)
 	local property, left = nil, {}
@@ -216,7 +221,6 @@ function PropertyService.goOn(player: Player): Result
 	end
 	local offer = nearestFree(player, property, left)
 	if not offer or not CallService.take(player, offer) then
-		JobService.tell(player, TAKEN)
 		task.defer(send, player)
 		return refuse("Taken", TAKEN)
 	end
