@@ -30683,6 +30683,50 @@ test("streets: Market Street's painted crossing at Linden Court, for Level 13's 
 	eq(body:find("Destroy", 1, true) == nil and body:find("setAside", 1, true) == nil, true, "nothing else removed")
 end)
 
+-- The apartments' balcony door, open on one player's screen (Residential Development, 2026-12-27)
+test("the balcony door opens wide enough, its leaves clear the brick, and nobody gets over the rail", function()
+	local BalconyDoor = require("../src/shared/Util/BalconyDoor")
+	local w, h = 3.6, 8
+	local solid, leaves = {}, 0
+	for _, b in BalconyDoor.open(w, h) do
+		for k = 1, 3 do
+			eq(b.a[k] < b.b[k], true, b.name .. " has a size")
+		end
+		if b.hinge then
+			leaves += 1
+			eq(b.solid == true, false, b.name .. " lets a player past")
+			for _, x in { b.a[1], b.b[1] } do
+				for _, z in { b.a[3], b.b[3] } do
+					local ox, oz = BalconyDoor.swung(b.hinge, b.turn, x, z)
+					eq(math.abs(ox) > 1.25 and math.abs(ox) < 2.3, true, b.name .. " stands to the side")
+					eq(oz >= 0 or math.abs(ox) <= w / 2, true, b.name .. " isn't in the brick")
+				end
+			end
+		else
+			solid[b.name] = b
+		end
+	end
+	eq(leaves, 12, "two leaves of six pieces")
+	eq(solid.JambRight.a[1] - solid.JambLeft.b[1] >= 3.1, true, "3.1 clear between the jambs")
+	eq(solid.Head.a[2] >= 7.7, true, "7.7 clear under the head")
+	-- the clear walls: the rail's inner face, from the slab to just under the balcony above, 11.6 a storey
+	local g = {}
+	for _, b in BalconyDoor.guard(-6.6, 15.4, 6, -0.1) do
+		g[b.name] = b
+		eq(b.solid, true, b.name .. " holds")
+		eq(b.a[2], -0.1, b.name .. " starts at the slab")
+		eq(b.b[2] > 7.2 + 3 and b.b[2] <= 11.6 - 0.7, true, b.name .. " is over any jump and under the next balcony")
+	end
+	eq(math.abs(g.GuardFront.a[3] - 5.68) < 1e-6, true, "the front's inner face")
+	eq(math.abs(g.GuardLeft.b[1] - -6.28) < 1e-6 and math.abs(g.GuardRight.a[1] - 15.08) < 1e-6, true, "the sides'")
+	eq(g.GuardFront.a[1] <= g.GuardLeft.a[1] and g.GuardFront.b[1] >= g.GuardRight.b[1], true, "no gap at the corners")
+	eq(g.GuardLeft.a[3], 0, "from the wall")
+	-- and condo A2 is the only balcony the testers' entry opens
+	local src = require("@lune/fs").readFile("src/client/Controllers/HomeTestEntry.luau")
+	eq(select(2, src:gsub('kind = "balcony", home = ', "")), 1, "one balcony")
+	eq(src:find('{ kind = "balcony", home = "LindenApartmentsA2" }', 1, true) ~= nil, true, "A2's")
+end)
+
 -- The phone's home buying pages (Department 12, 2026-12-27): tests of their own, on the bench above
 require("./homepages")({ test = test, eq = eq, bench = _G.homeBench })
 

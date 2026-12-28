@@ -518,6 +518,11 @@ local function markers(j: Job)
 	elseif box then
 		at = Vector3.new(box.x, j.building.floor + 3, box.z)
 	end
+	-- on foot (just started, or got out): over the forklift, until they're in the seat (Gameplay, 2026-12-27)
+	local root = j.model and j.model.PrimaryPart
+	if at and not j.driving and root then
+		at = root.Position + Vector3.new(0, 9.5, 0)
+	end
 	j.arrow.Enabled = at ~= nil
 	if at then
 		(j.arrow.Adornee :: Attachment).WorldPosition = at + Vector3.new(0, math.sin(os.clock() * 4) * 0.25, 0)
@@ -1147,7 +1152,17 @@ local function look(j: Job, dt: number)
 	cam.CFrame = CFrame.lookAt(from, focus)
 end
 
--- Whatever stands between the camera and the forks fades: racks, a wall.
+-- Whatever stands between the camera and the forklift fades: racks, a wall. Looked for along lines to the
+-- seat, the forks and the forklift's sides (+x its right, -z its front): with the first two alone a rack
+-- post or a pallet could stand between them and hide most of it (Gameplay, at Produce, 2026-12-27).
+local SEEN = {
+	Vector3.new(0, 4, 2),
+	Vector3.new(-2, 1, 2),
+	Vector3.new(2, 1, 2),
+	Vector3.new(-2, 6.5, 0),
+	Vector3.new(2, 6.5, 0),
+}
+local SEEN_FORKS = { Vector3.new(0, 1.5, -4), Vector3.new(-1.8, 1.5, -4), Vector3.new(1.8, 1.5, -4) } -- they lift
 local fadeAt = 0
 local function fade(j: Job)
 	local now = os.clock()
@@ -1156,8 +1171,13 @@ local function fade(j: Job)
 	end
 	fadeAt = now
 	local at = frame(j, j.state)
-	local seat = (at * CFrame.new(0, 4, 2)).Position
-	local tips = (at * CFrame.new(0, 1.5 + j.state.lift, -4)).Position
+	local points: { Vector3 } = {}
+	for _, v in SEEN do
+		table.insert(points, at * v)
+	end
+	for _, v in SEEN_FORKS do
+		table.insert(points, at * (v + Vector3.new(0, j.state.lift, 0)))
+	end
 	local skip: { Instance } = { j.props }
 	if j.model then
 		table.insert(skip, j.model)
@@ -1168,7 +1188,7 @@ local function fade(j: Job)
 		end
 	end
 	local between: { [BasePart]: boolean } = {}
-	for _, p in Workspace.CurrentCamera:GetPartsObscuringTarget({ seat, tips }, skip) do
+	for _, p in Workspace.CurrentCamera:GetPartsObscuringTarget(points, skip) do
 		if p:IsA("BasePart") and not j.aside[p] and p.Transparency < 1 then
 			between[p] = true
 			if j.faded[p] == nil then

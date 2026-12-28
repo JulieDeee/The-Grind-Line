@@ -590,8 +590,9 @@ kitchen B is out.**
   telling her it changed. **Her word on the new finish is open until her visit.** Until then the place and main
   hold try 6.
 - **Not approved yet:** the table, the bed and the condo as a whole. Those come after Julie's visit.
-- **Kitchen B's models go** from `ServerStorage.InteriorDesignCandidates` (KitchenB, and the generated Table and
-  Chair, which SampleTableForFour already copies) at Interior Design's next Studio turn, after QA's. **Kept:**
+- **Kitchen B's models are gone** from `ServerStorage.InteriorDesignCandidates`: KitchenB, and the generated Table
+  and Chair, which SampleTableForFour already copies. They were removed by exact path in Studio's Edit at 22:07,
+  2026-12-27, after QA's turn and before the save, and nothing pointed at them. **Kept:**
   `InteriorDesignCandidates.Replaced` (the old SampleTableForFour) until Julie approves the table. It stays in
   ServerStorage, where no player can reach it.
 - **No longer drawn by kitchen A, kept, not deleted:** the six first kitchen models in `ServerStorage.InteriorProps`
@@ -649,6 +650,13 @@ sink and fridge) and 45.
 - A2's front door stood open in two pictures (38 and 44) and shut in the others, in the same plays, with no one
   near it. It's the shell's door, not the interior's; noted for Residential.
 - A real phone.
+- **From QA's check of the visit (item 12, all passed; docs/gameplay/CONDO_VISIT_QA.md, main 02f5b7f):**
+  - The first Natural Retreat drawing on the simulated iPhone 17 Pro printed a warning three times. It was about
+    the Natural Retreat bed's picture (rbxassetid://105541074659193): "No asset content representation found". The
+    picture still loaded and the bed drew with it. It didn't print on the iPhone 7. It's to watch on a real phone,
+    with nothing to fix yet.
+  - A2's balcony door is fixed glass that blocks the way and has no prompt, so nobody can step onto the balcony.
+    It's the shell, not the interior; for Residential.
 
 ## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; on disk, not in Studio yet)
 
@@ -687,6 +695,27 @@ reads blue, the next tries are less shine or a warmer white.
    sideways in the testers' visit.
 3. Put the pictures side by side for Julie: silver, chrome and gold, computer and phone.
 4. Upload nothing.
+5. In the same turn, Residential's balcony door for A2 (main 3a2b89e; Executive Development: with this turn).
+   - Bring in the new `Shared.Util.BalconyDoor` first: 5074 / 312861500, sha1 5789f2e14ffa.
+   - Then all of `Client.Controllers.HomeTestEntry`: 18518 / 584414679, sha1 123f02201b54. Before replacing it,
+     check that Studio's copy is main's earlier version (6cee86d: 13746 / 2018300801).
+   - The door only makes its own frame, glass and handles clear and adds parts named `TestEntry…`. The interior
+     only changes the blinds and lights, so the two never touch the same part.
+   - Residential's checks in the play, all on the simulated iPhone 17 Pro:
+     - open it by tap, walk out and back with the tallest and widest bodies, then close it;
+     - the open leaves from inside and from the balcony, clear of the furniture places, the raised blind and the
+       linings;
+     - jump and walk into the rail on all three sides and at both corners: nobody gets over;
+     - the camera on the balcony isn't pushed in;
+     - close it from the balcony: "Open" still shows there;
+     - a non-tester sees no prompt, the door shut, and nothing named TestEntry.
+
+**For the owners' homes, later (Residential's question, 2026-12-27; Interior Design's call):** the balcony and the
+terraces count as inside the home. Today `InteriorController`'s homeAt lets go of a home 1 stud outside its floor,
+so an owner stepping onto the balcony would see the blinds come down and the lights go off. It will also count the
+plan's "Outdoor" rooms (HomePlans' rects, such as the Balcony's 8.32 to 29.68 by 5.68 deep), at the same heights. It
+comes with the home-buying work, which isn't in Studio. The testers' visit isn't affected: it ends about 110 studs
+away.
 
 **Not decided (nothing proposed as approved):**
 - Whether a finish costs money, and how much.

@@ -2,9 +2,10 @@
 -- TEMPORARY (2026-12-20, Julie's residential approvals, item 4: walking the homes on a real phone):
 -- the test entry. The homes' outside doors stay shut until buying exists (the swappable-interior
 -- standard), so nobody can get in. On Grind Line Test this gives the game's owner and the listed
--- testers, and nobody else, an "Open" prompt at five doors: townhome 1's front and back doors, the
--- Linden Court Apartments' glass entrance, flat A2's front door and the detached house's front door
--- (Willow Crescent 1, added 2026-12-21). A door opens on that player's screen only: nothing goes to
+-- testers, and nobody else, an "Open" prompt at six doors: townhome 1's front and back doors, the
+-- Linden Court Apartments' glass entrance, flat A2's front door and its balcony door (added
+-- 2026-12-27, with clear walls on the balcony's rail so nobody jumps off it), and the detached house's
+-- front door (Willow Crescent 1, added 2026-12-21). A door opens on that player's screen only: nothing goes to
 -- the server, nothing is saved, everyone else still sees it shut, and the blinds stay drawn.
 -- Who (no user id or name is written anywhere):
 --   * the owner: the game's creator, a user, read from the game itself. (Executive Development,
@@ -29,25 +30,32 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+
+local BalconyDoor = require(ReplicatedStorage.Shared.Util.BalconyDoor)
 
 local HomeTestEntry = {}
 
 local TEST_PLACE = 120349618372230 -- Grind Line Test
 local OPEN_ANGLE = 95 -- degrees, as DoorService's doors
 local RESCAN = 2 -- seconds: a door streamed back in gets its prompt again
+local GLASS = 0.2 -- the homes' window glass, clear as the builder has it (Look.glass)
 local GATE_RETRY, GATE_WAIT = 2, 60 -- seconds: how often, and how long, to ask again for the creator
 
 type Change = { part: BasePart, cf: CFrame?, hide: boolean? }
 type Saved = { cf: CFrame, collide: boolean, transparency: number }
 type Target = {
-	kind: string, -- "front", "back" or "entrance"
+	kind: string, -- "front", "back", "entrance" or "balcony"
 	home: string?, -- a Home's HomeId
 	block: string?, -- an ApartmentBlock's name
 	anchor: BasePart?, -- the part the prompt hangs on, while it's set up
 	prompt: ProximityPrompt?,
 	changes: (() -> { Change })?,
 	saved: { [BasePart]: Saved }?, -- while open: each changed part as it was
+	make: (() -> { Instance })?, -- what an open door adds on this screen (the balcony door's leaves)
+	made: { Instance }?, -- while open: those
+	guard: { Instance }?, -- the balcony's clear walls, there as long as the prompt is
 }
 
 local TARGETS: { Target } = {
@@ -55,6 +63,7 @@ local TARGETS: { Target } = {
 	{ kind = "back", home = "LindenCourt01" }, -- its glazed back door, to the terrace
 	{ kind = "entrance", block = "LindenCourtApartmentsA" }, -- the apartments' glass entrance
 	{ kind = "front", home = "LindenApartmentsA2" }, -- flat A2's front door
+	{ kind = "balcony", home = "LindenApartmentsA2" }, -- and its glazed door to the balcony
 	{ kind = "front", home = "WillowCrescent1" }, -- the detached house's front door
 }
 
@@ -136,7 +145,28 @@ end
 
 -- Each kind of door: the part its prompt hangs on, the prompt's place on it, and what opening it
 -- changes (worked out when it opens, from where its pieces stand shut).
-type Found = (root: Instance) -> (BasePart?, Vector3, (() -> { Change })?)
+-- A balcony's also gives what the open door adds, and the clear walls on its rail.
+type Found = (root: Instance) -> (BasePart?, Vector3, (() -> { Change })?, (() -> { Instance })?, (() -> { Instance })?)
+
+-- A box of Util/BalconyDoor's, in the door's face frame `f`, on this screen only.
+local function boxPart(f: CFrame, box: BalconyDoor.Box, parent: Instance): Part
+	local a, b = Vector3.new(box.a[1], box.a[2], box.a[3]), Vector3.new(box.b[1], box.b[2], box.b[3])
+	local cf = CFrame.new((a + b) / 2)
+	if box.hinge and box.turn then
+		local hinge = CFrame.new(box.hinge, 0, BalconyDoor.HINGE_Z)
+		cf = hinge * CFrame.Angles(0, math.rad(box.turn), 0) * hinge:Inverse() * cf
+	end
+	local p = Instance.new("Part")
+	p.Name = "TestEntry" .. box.name
+	p.Anchored = true
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.Size = b - a
+	p.CFrame = f * cf
+	p.CanCollide = box.solid == true
+	p.CanQuery, p.CanTouch = false, false
+	p.Parent = parent
+	return p
+end
 
 local FIND: { [string]: Found } = {
 	-- the kit's six-panel door, kept shut (Residential's shutDoor): it swings into the hall round
@@ -220,7 +250,86 @@ local FIND: { [string]: Found } = {
 			return out
 		end
 	end,
+	-- the apartments' glazed balcony door (Residential's glazedDoor): built as one fixed frame and one
+	-- pane, so opened, those go clear and Util/BalconyDoor's frame and two leaves stand in their place,
+	-- swung out over the balcony. The threshold says where the door's face frame is (as at `back`), the
+	-- pane how high the opening is.
+	balcony = function(root)
+		local door = nil
+		for _, d in root:GetDescendants() do
+			if d.Name == "Threshold" and d.Parent and string.match(d.Parent.Name, "^Window%.") then
+				door = d.Parent
+				break
+			end
+		end
+		local threshold = door and door:FindFirstChild("Threshold")
+		local frame = door and door:FindFirstChild("Frame")
+		local glass = door and door:FindFirstChild("Glass")
+		local balcony = root:FindFirstChild("Balcony")
+		local slab = balcony and balcony:FindFirstChild("Slab")
+		if
+			not (threshold and threshold:IsA("BasePart") and glass and glass:IsA("BasePart"))
+			or not (frame and frame:IsA("BasePart") and slab and slab:IsA("BasePart"))
+		then
+			return nil, Vector3.zero, nil
+		end
+		local model, bars, pane, floor = door :: Instance, frame :: BasePart, glass :: BasePart, slab :: BasePart
+		local t = BalconyDoor.THRESHOLD
+		local f = threshold.CFrame * CFrame.new(-t[1], -t[2], -t[3])
+		local wide = threshold.Size.X
+		local high = f:PointToObjectSpace(pane.CFrame.Position).Y + pane.Size.Y / 2 + BalconyDoor.BAR
+		return threshold,
+			Vector3.new(0, 3.5, 0),
+			function()
+				local list: { Instance } = { bars, pane }
+				for _, c in model:GetChildren() do
+					if c.Name == "Handle" then
+						table.insert(list, c)
+					end
+				end
+				local out = {}
+				for _, p in partsOf(list) do
+					table.insert(out, { part = p, hide = true })
+				end
+				return out
+			end,
+			function()
+				local out: { Instance } = {}
+				local handle = model:FindFirstChild("Handle")
+				for _, box in BalconyDoor.open(wide, high) do
+					local p = boxPart(f, box, model)
+					local like = if box.glass
+						then pane
+						elseif box.brass and handle and handle:IsA("BasePart") then handle
+						else bars
+					p.Color, p.Material, p.MaterialVariant = like.Color, like.Material, like.MaterialVariant
+					p.Reflectance, p.CastShadow = like.Reflectance, like.CastShadow
+					p.Transparency = if box.glass then GLASS else 0
+					table.insert(out, p)
+				end
+				return out
+			end,
+			function()
+				-- the slab in the door's frame: along the wall, and how far out it reaches
+				local c = f:PointToObjectSpace(floor.CFrame.Position)
+				local s = f:VectorToObjectSpace(floor.CFrame:VectorToWorldSpace(floor.Size))
+				local hx, hy, hz = math.abs(s.X) / 2, math.abs(s.Y) / 2, math.abs(s.Z) / 2
+				local out: { Instance } = {}
+				for _, box in BalconyDoor.guard(c.X - hx, c.X + hx, c.Z + hz, c.Y + hy) do
+					local p = boxPart(f, box, floor.Parent :: Instance)
+					p.Transparency, p.CastShadow = 1, false
+					table.insert(out, p)
+				end
+				return out
+			end
+	end,
 }
+
+local function clear(list: { Instance }?)
+	for _, i in list or {} do
+		i:Destroy()
+	end
+end
 
 local function setOpen(t: Target, open: boolean)
 	if open and t.changes and not t.saved then
@@ -242,7 +351,10 @@ local function setOpen(t: Target, open: boolean)
 			end
 		end
 		t.saved = saved
+		t.made = if t.make then t.make() else nil
 	elseif not open and t.saved then
+		clear(t.made)
+		t.made = nil
 		for p, s in t.saved do
 			if p:IsDescendantOf(Workspace) then
 				p.CFrame = s.cf
@@ -266,7 +378,7 @@ local function setUp(t: Target)
 	if not root then
 		return
 	end
-	local anchor, offset, changes = FIND[t.kind](root)
+	local anchor, offset, changes, make, guard = FIND[t.kind](root)
 	if not (anchor and changes) then
 		return
 	end
@@ -281,6 +393,8 @@ local function setUp(t: Target)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = attachment
 	t.anchor, t.prompt, t.changes, t.saved = anchor, prompt, changes, nil
+	t.make = make
+	t.guard = if guard then guard() else nil
 	prompt.Triggered:Connect(function()
 		if t.prompt ~= prompt then
 			return
@@ -339,7 +453,8 @@ function HomeTestEntry.Start()
 			if not alive(t) then
 				-- streamed out (or not set up yet): what's left of an open door goes back first
 				setOpen(t, false)
-				t.anchor, t.prompt, t.changes = nil, nil, nil
+				clear(t.guard)
+				t.anchor, t.prompt, t.changes, t.make, t.guard = nil, nil, nil, nil, nil
 				setUp(t)
 			end
 		end
