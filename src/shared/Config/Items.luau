@@ -161,6 +161,13 @@ local GARDEN_JOBS = {
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
 	"CommunityCenterGrounds", -- (Level 15)
+	-- (Levels 13 and 14) the six gardens
+	"HerbGardenCare",
+	"CommonsFlowerBeds",
+	"DealershipGardens",
+	"WelcomeSignGarden",
+	"CommerceWayBeds",
+	"CreekTrailLeaves",
 }
 local DOG_JOBS = {
 	"DogWalking",
@@ -297,6 +304,8 @@ local BLOWER_JOBS = {
 	"OakLaneYards",
 	"BirchCourtYards",
 	"CenterTestRoom", -- (Level 17)
+	"CommerceWayBeds", -- (Level 14)
+	"CreekTrailLeaves",
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -463,6 +472,7 @@ local TRASH_JOBS = {
 	"CenterTestRoom", -- (Level 17)
 	"HouseCleaning",
 	"HomeCleaning",
+	"CreekTrailLeaves", -- (Level 14)
 }
 
 -- (Level 15) Shopping lists every job a tool is used on, so these are there once they can ring.
@@ -480,11 +490,18 @@ local LEVEL_15_JOBS = {
 	"OakLaneYards",
 	"BirchCourtYards",
 }
--- And the ones for Levels 16 to 18, which have no switch yet.
+-- And the ones that can't ring yet: the Center's for Levels 16 to 18, which have no switch.
 local LATER_JOBS = {
 	"CenterClassroom",
 	"CenterTestRoom",
 	"CenterOpenHouse",
+	-- (Levels 13 and 14) the gardens, until they're timed
+	"HerbGardenCare",
+	"CommonsFlowerBeds",
+	"DealershipGardens",
+	"WelcomeSignGarden",
+	"CommerceWayBeds",
+	"CreekTrailLeaves",
 }
 for _, list in
 	{

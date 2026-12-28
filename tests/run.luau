@@ -58,6 +58,15 @@ local Lifestyle = require("../src/shared/Config/Lifestyle")
 local MessagesConfig = require("../src/shared/Config/Messages")
 local Inbox = require("../src/shared/Util/Inbox")
 local MessageTexts = require("../src/shared/Config/MessageTexts")
+-- (Levels 13 and 14) the six gardens: written, and waiting to be timed in Studio
+local GARDENS: { [string]: number } = {
+	HerbGardenCare = 13,
+	CommonsFlowerBeds = 13,
+	DealershipGardens = 13,
+	WelcomeSignGarden = 14,
+	CreekTrailLeaves = 14,
+	CommerceWayBeds = 14,
+}
 local MessageRules = require("../src/shared/Util/MessageRules")
 local HomeLayout = require("../src/shared/Util/HomeLayout")
 local Outfit = require("../src/shared/Util/Outfit")
@@ -1142,7 +1151,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 				or job.unlockLevel == 15 and job.pending == (if Levels.LEVEL_15 then nil else true)
 			-- (Julie, 2026-12-27) and one that waits for its level: Mr. Sawyer's painting, at 17
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead, true, `{jobId}: Level 11 to 15`)
+			local garden = GARDENS[jobId] == job.unlockLevel and job.pending == true -- (until they're timed)
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 15`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1171,7 +1181,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 				end
 				eq(order.slots >= 3, true, `{jobId}: several out at once`)
 			else
-				local found = false
+				-- (Levels 13 and 14) a garden's flower beds: Config/Beds
+				local found = GARDENS[jobId] ~= nil and require("../src/shared/Config/Beds").BY_JOB[jobId] ~= nil
 				for _, site in WorkSites.LIST do
 					found = found or (site.address == npc.address and site.jobId == jobId)
 				end
@@ -1371,6 +1382,9 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		ClubPlazaCare = 15, TownHallCare = 15, BigNeighborhoodWalk = 15, FleetWashRouteSix = 15,
 		BandstandLawns = 15, CommunityCenterGrounds = 15, CenterLobbyWindows = 15,
 		CenterClassroom = 16, CenterTestRoom = 17, CenterOpenHouse = 18, -- (no switch yet: their own test)
+		-- the six gardens (their own tests)
+		HerbGardenCare = 13, CommonsFlowerBeds = 13, DealershipGardens = 13,
+		WelcomeSignGarden = 14, CreekTrailLeaves = 14, CommerceWayBeds = 14,
 		-- and the whole properties' stops (their own tests)
 		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
 		OakLaneYards = 15, BirchCourtYards = 15,
@@ -1393,7 +1407,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 81, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, Level 15's seven, the Center's three for 16 to 18 and its properties' five stops; every other one is measured and priced")
+	eq(nPending, 87, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18 and its properties' five stops; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -4042,9 +4056,9 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	)
 	eq(js:find('entrance:GetAttribute("Site") == address', 1, true) ~= nil, true, "matched by its Site")
 	eq(
-		js:find('elseif dirt then LEFT_NAMES[if stepDef then stepDef.tool else ""] or "Dusty floor"', 1, true) ~= nil,
+		js:gsub("%s+", " "):find('elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool]) or "Dusty floor"', 1, true) ~= nil,
 		true,
-		"then the nearest dust ((Level 13) or litter, leaves, grimy paving, uncut grass)"
+		"then the nearest dust ((Level 13) or litter, leaves, grimy paving, uncut grass, a garden's weeds and dry soil)"
 	)
 	local far = tonumber(js:match("local DIRT_FAR, DIRT_NEAR = (%d+), %d+"))
 	local near = tonumber(js:match("local DIRT_FAR, DIRT_NEAR = %d+, (%d+)"))
@@ -6020,7 +6034,9 @@ test("every job's steps make sense, and lawns are fully covered", function()
 			end
 			if step.kind == "Water" then
 				local from = step.sameSpotsAs and job.steps[step.sameSpotsAs]
-				eq(from and from.kind, "Plant", `{id} step {s} waters planted flowers`)
+				-- (Level 13) or a bed that's planted already: its dry soil
+				local bed = not step.sameSpotsAs and require("../src/shared/Config/Beds").BY_JOB[step.from or id] ~= nil
+				eq(bed or (from and from.kind == "Plant"), true, `{id} step {s} waters planted flowers`)
 			end
 		end
 	end
@@ -7842,7 +7858,7 @@ end)
 -- (Level 15) A job waiting for its level's switch joins its tools' lists with it (Shopping lists them all; the
 -- switched-on lists are checked in Level 15's own tests).
 local function notYet(jobId: string): boolean
-	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL
+	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL or GARDENS[jobId] ~= nil
 end
 test("every job but the deliveries has a free Standard tool", function()
 	for jobId in Jobs do
@@ -22607,6 +22623,8 @@ test("Level 14's switch: off, levels stop at 13 and its jobs wait; on, they go t
 		end
 		if job.credential then
 			eq(job.pending, true, `{id}: waits for the forklifts`)
+		elseif GARDENS[id] then
+			eq(job.pending and waiting[id].pending, true, `{id}: waits to be timed, either way`)
 		elseif job.unlockLevel == 14 then
 			n += 1
 			eq(FOURTEEN[id] ~= nil, true, `{id}: on the plan's list`)
@@ -22895,7 +22913,7 @@ test("Level 15's guide (Util/WorkRoute): round the windows from the closest, and
 	-- litter out of doors
 	for id, job in Jobs do
 		if job.led then
-			eq(job.unlockLevel >= 15, true, `{id}: led all through, from Level 15 on`)
+			eq(job.unlockLevel >= 15 or GARDENS[id] ~= nil, true, `{id}: led all through, from Level 15 on (and the gardens)`)
 		end
 	end
 	eq(Jobs.TownHallCare.led and Jobs.ClubPlazaCare.led, true, "the two with windows, leaves and litter")
@@ -23896,6 +23914,264 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 		eq(JobService.getJob(p), nil, `{jobId}: done`)
 		eq(world.data[p].Bank - bank >= def.pay, true, `{jobId}: paid`)
 		eq(free("FloorSweeping"), true, `{jobId}: and the lobby is free again`)
+	end
+end)
+
+-- (Levels 13 and 14, docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 2; the list approved 2026-12-28)
+test("The six gardens, Levels 13 and 14: the approved figures and steps, the beds, and who holds what", function()
+	local Beds = require("../src/shared/Config/Beds")
+	local luau = require("@lune/luau")
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local WANT = {
+		HerbGardenCare = {
+			npc = "Moretti", s = 90, pay = 190, xp = 150,
+			steps = "Weed: Plant:HerbGardenGaps Water:HerbGardenGaps Water:HerbGardenWater",
+		},
+		CommonsFlowerBeds = { npc = "Tran", s = 135, pay = 280, xp = 205, steps = "Weed: Water:" },
+		DealershipGardens = {
+			npc = "Young", s = 105, pay = 220, xp = 165,
+			steps = "Weed: Plant:EconomyBedGaps Water:EconomyBedGaps Weed:PremierBeds Water:PremierBeds",
+		},
+		WelcomeSignGarden = {
+			npc = "Bennett", s = 120, pay = 250, xp = 185,
+			steps = "Plant: Water: Water:WelcomeSignFront Weed:BridgeBeds",
+		},
+		CreekTrailLeaves = {
+			npc = "Tran", s = 120, pay = 250, xp = 185,
+			steps = "Blow: Trash:CreekTrailLitter Water:CreekTrailFlowers",
+		},
+		CommerceWayBeds = { npc = "Jensen", s = 105, pay = 220, xp = 165, steps = "Weed: Water: Blow:CommerceBirchLeaves" },
+	}
+	-- Shopping's lists with nobody held back: every tool a garden uses must be there when it opens
+	local source, n = fs.readFile("src/shared/Config/Items.luau"):gsub("local LATER_JOBS = %b{}", "local LATER_JOBS = {}")
+	eq(n, 1, "one list of the later jobs")
+	local open = luau.load(source, {
+		debugName = "Items",
+		environment = {
+			require = function(path: string): any
+				return (require :: any)(`../src/shared/Config/{path:gsub("^%./", "")}`)
+			end,
+		} :: any,
+	})()
+	local screens = fs.readFile("src/client/Controllers/WorkController.luau")
+	local LIKE = { Weed = "GroundsGardening", Plant = "GroundsGardening", Water = "GroundsGardening", Blow = "LeafBlowing", Trash = "GroundsCleanup" }
+	local count, helped = 0, 0
+	for jobId, want in WANT do
+		count += 1
+		local job = Jobs[jobId]
+		eq(job.unlockLevel, GARDENS[jobId], `{jobId}: its level`)
+		eq(job.pending, true, `{jobId}: no call offers it before it's timed`)
+		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
+		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(70 * (want.s + 25) / 60 * 1.1), true, `{jobId}: by the framework`)
+		local main = 0
+		for skill, amount in job.skills do
+			main += if skill == "CustomerService" then 0 else amount
+		end
+		eq(main == r5(50 * want.s / 60) and job.skills.CustomerService == 10, true, `{jobId}: its skills`)
+		eq(job.minSeconds <= want.s * 0.45, true, `{jobId}: its minimum`)
+		eq(job.led, true, `{jobId}: led from bed to bed`)
+		eq(table.find(NPCs[want.npc].jobs, jobId) ~= nil and #NPCs[want.npc].needs[jobId] > 0, true, `{jobId}: {want.npc} asks for it`)
+		eq(MessageTexts.FAMILY[jobId], "Garden", `{jobId}: its thank-you`)
+		eq(job.outgrownBy == nil and job.quiets == nil, true, `{jobId}: it replaces nothing`)
+		for id, other in Jobs do
+			eq(type(other) == "table" and other.outgrownBy == jobId, false, `{jobId}: nor does it take over from {id}`)
+		end
+		local steps = {}
+		for s, step in job.steps do
+			table.insert(steps, `{step.kind}:{step.from or ""}`)
+			eq(step.kind ~= "Grass", true, `{jobId}: no mowing`)
+			local like = LIKE[step.kind]
+			eq(next(open.forJob(jobId)) ~= nil, true, `{jobId}: its tools`)
+			for _, item in open.LIST do
+				if table.find(item.jobs or {}, like) and item.benefits.steps and item.benefits.steps[step.kind] then
+					helped += 1
+					eq(table.find(item.jobs, jobId) ~= nil, true, `{jobId} step {s}: {item.id} helps`)
+				end
+			end
+			if like == "GroundsGardening" then
+				local place = Beds.BY_JOB[step.from or jobId]
+				eq(place ~= nil, true, `{jobId} step {s}: its beds`)
+				eq(step.pace ~= nil and step.pace <= 1.2, true, `{jobId} step {s}: by hand`)
+				-- new plants go in the gaps only; what's planted already is only weeded and watered
+				if step.kind == "Plant" then
+					for i, bed in place.beds do
+						eq(bed.marks ~= nil and #bed.marks > 0, true, `{jobId} bed {i}: planted in its gaps`)
+					end
+					eq(job.steps[s + 1].kind == "Water" and job.steps[s + 1].sameSpotsAs == s, true, `{jobId}: and then watered`)
+					-- herbs in the herb garden, of kinds the screens have already
+					eq(step.plants ~= nil, jobId == "HerbGardenCare", `{jobId}: what goes in`)
+					for _, kind in step.plants or {} do
+						eq(screens:find(`_FLOWERS = [^\n]*"{kind}"`) ~= nil, true, `{kind}: one of the garden flowers`)
+					end
+				end
+			end
+		end
+		eq(table.concat(steps, " "), want.steps, `{jobId}: the approved order`)
+	end
+	eq(count, 6, "six gardens")
+	eq(helped > 12, true, `the bought tools were looked at ({helped})`)
+	for _, item in Items.LIST do
+		for _, jobId in item.jobs or {} do
+			eq(GARDENS[jobId], nil, `{item.id}: {jobId} isn't listed yet`)
+		end
+	end
+	-- one lock to a garden, its own steps' places with it, and nobody else's
+	local ground = {}
+	for id, place in Beds.BY_JOB do
+		ground[place.ground] = (ground[place.ground] or 0) + 1
+		eq(#place.beds > 0, true, `{id}: beds`)
+	end
+	eq(ground["The Copper Spoon herb garden"], 3, "the herb garden's three")
+	eq(Beds.BY_JOB.CreekTrailFlowers.ground, Leaves.BY_JOB.CreekTrailLeaves.ground, "the trail's flowers go with its leaves")
+	eq(Grounds.BY_JOB.CreekTrailLitter[1].name, Leaves.BY_JOB.CreekTrailLeaves.ground, "and its litter")
+	eq(#Beds.BY_JOB.CommonsFlowerBeds.beds == 8 and #Beds.BY_JOB.BridgeBeds.beds == 4, true, "all eight beds, and the bridge's four")
+	-- The spots: on the soil, apart, never on a flower for a new one. The herbs stand every 3.9 from z -727.8 (two
+	-- threes of beds, the new ones in the northern three); the sign's second row every 3.2 from x 39; Economy's
+	-- front row every 4.4 (the builders' files in tools/westbridge-build).
+	for id, place in Beds.BY_JOB do
+		for _, cell in { 1.5, 2, 3 } do
+			local seen = {}
+			for i, bed in place.beds do
+				local marks = Beds.marks(bed, cell)
+				eq(#marks > 0, true, `{id} bed {i}: spots, {cell} apart`)
+				for _, at in marks do
+					eq(at[1] >= bed.x0 and at[1] <= bed.x1 and at[2] >= bed.z0 and at[2] <= bed.z1, true, `{id} bed {i}: on its soil`)
+					if bed.discs then
+						local on = false
+						for _, d in bed.discs do
+							on = on or math.sqrt((at[1] - d[1]) ^ 2 + (at[2] - d[2]) ^ 2) <= d[3] - Beds.RIM + 0.001
+						end
+						eq(on, true, `{id} bed {i}: inside its rim`)
+					end
+					for _, was in seen do
+						eq((at[1] - was[1]) ^ 2 + (at[2] - was[2]) ^ 2 > 1, true, `{id}: no two on one spot`)
+					end
+					table.insert(seen, at)
+				end
+			end
+		end
+	end
+	for _, bed in Beds.BY_JOB.HerbGardenGaps.beds do
+		for _, at in bed.marks :: any do
+			local along = (at[2] + 727.8) / 3.9
+			eq(math.abs(along - math.round(along)) > 0.4, true, `herbs: ({at[1]}, {at[2]}) is halfway between two`)
+		end
+	end
+	for _, at in Beds.BY_JOB.WelcomeSignGarden.beds[1].marks :: any do
+		local along = (at[1] - 39) / 3.2
+		eq(math.abs(along - math.round(along)) > 0.4, true, `the sign: x {at[1]} is halfway between two`)
+		for _, light in { 50, 61, 72 } do
+			eq(math.abs(at[1] - light) >= 1.6, true, `the sign: x {at[1]} is off its lights`)
+		end
+	end
+end)
+
+test("The six gardens on the real server: weeds, new plants, dry soil, leaves and litter, from the start to the pay", function()
+	local rbx = require("@lune/roblox")
+	local V = rbx.Vector3
+	local Beds = require("../src/shared/Config/Beds")
+	local world = require("./server-sandbox").new({
+		real = { "JobService" },
+		patch = {
+			Jobs = function(source: string): string -- (they have no switch yet)
+				local out, n = source:gsub("\t\tpending = true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
+				eq(n, 1, "the five's one line")
+				out, n = out:gsub('unlockLevel = 14,\n\tpending = true,\n\tpay = 250,\n\txp = 185,\n\tskills = { Landscaping = 80, Cleaning', 'unlockLevel = 14,\n\tpay = 250,\n\txp = 185,\n\tskills = { Landscaping = 80, Cleaning')
+				eq(n, 1, "and the trail's")
+				return out
+			end,
+		},
+		prepare = function(w: any)
+			rawset(w.workspace, "Raycast", function(_, from: any, by: any, params: any): any
+				if by.Y < 0 and not (params and params.FilterType == rbx.Enum.RaycastFilterType.Include) then
+					local ground = { IsA = function(_, class: string) return class == "BasePart" end, CanCollide = true, Transparency = 0 }
+					return { Position = V.new(from.X, 0.1, from.Z), Instance = ground, Normal = V.yAxis }
+				end
+				return nil
+			end)
+		end,
+	})
+	local JobService = world.service("JobService")
+	local data = world.require("src/Server/Data/Template")
+	data.TotalXP, data.Bank = 200000, 0
+	local p, other = world.join(data), world.join(data)
+	local PIN = { Weed = "Weeds", Plant = "Bare soil", Water = "Dry soil", Blow = "Leaves", Trash = "Litter" }
+	local pins = {}
+	for _, entry in {
+		{ "HerbGardenCare", "Moretti" }, { "CommonsFlowerBeds", "Tran" }, { "DealershipGardens", "Young" },
+		{ "WelcomeSignGarden", "Bennett" }, { "CreekTrailLeaves", "Tran" }, { "CommerceWayBeds", "Jensen" },
+	} do
+		local jobId, npcId = entry[1], entry[2]
+		local def = world.config("Jobs")[jobId]
+		local site = JobService.siteFor(npcId, jobId, p)
+		eq(site ~= nil and JobService.reserve(p, site), true, `{jobId}: a place to start`)
+		JobService.begin(p, { id = jobId, npcId = npcId, jobId = jobId, siteId = site })
+		local start = world.last("JobUpdate").target
+		world.moveTo(p, start.X, start.Y + 3, start.Z)
+		world.advance(1)
+		local job = JobService.getJob(p)
+		eq(job.phase, "Working", `{jobId}: at work`)
+		eq(#job.steps, #def.steps, `{jobId}: every step`)
+		eq(JobService.isFree(JobService.siteFor(npcId, jobId, other), other), false, `{jobId}: one player at a time`)
+		for s, step in def.steps do
+			local range = job.steps[s]
+			local place = Beds.BY_JOB[step.from or jobId]
+			if place then
+				local on, all = 0, 0
+				for _, bed in place.beds do
+					all += #Beds.marks(bed, step.cellSize)
+				end
+				for i = range.first, range.last do
+					local spot = job.spots[i]
+					for _, bed in place.beds do
+						if spot.X >= bed.x0 - 0.01 and spot.X <= bed.x1 + 0.01 and spot.Z >= bed.z0 - 0.01 and spot.Z <= bed.z1 + 0.01 then
+							on += if math.abs(spot.Y - bed.y) < 0.01 then 1 else 0
+							break
+						end
+					end
+				end
+				local n = range.last - range.first + 1
+				eq(on, n, `{jobId} step {s}: every spot is on a bed's soil`)
+				eq(n >= all * step.coverage * 0.75 and n <= all, true, `{jobId} step {s}: {n} spots of {all}`)
+			end
+		end
+		local bank = world.data[p].Bank
+		for s, range in table.clone(job.steps) do
+			local turns = 0
+			while JobService.getJob(p) == job and job.step == s and turns < 400 do
+				turns += 1
+				local list, first: any = {}, nil
+				for i = range.first, range.last do
+					if not job.cleared[i] then
+						first = first or job.spots[i]
+						if (job.spots[i] - first).Magnitude < 2.5 and #list < 30 then
+							table.insert(list, i)
+						end
+					end
+				end
+				if first == nil then
+					break
+				end
+				world.moveTo(p, first.X, first.Y + 3, first.Z)
+				world.advance(8)
+				world.send(p, "JobAction", list)
+				local info = world.last("JobUpdate")
+				if job.step == s and info.leading and info.stopName then
+					pins[info.stopName] = true
+					eq(info.stopName, PIN[def.steps[s].kind], `{jobId} step {s}: what the pin calls it`)
+				end
+			end
+			eq(JobService.getJob(p) ~= job or job.step > s, true, `{jobId}: step {s} gets done`)
+		end
+		world.advance(def.estimatedSeconds)
+		eq(JobService.getJob(p), nil, `{jobId}: done`)
+		eq(world.data[p].Bank - bank >= def.pay, true, `{jobId}: paid`)
+		eq(JobService.isFree(JobService.siteFor(npcId, jobId, other), other), true, `{jobId}: free again`)
+	end
+	for _, name in PIN do
+		eq(pins[name], true, `the pin said "{name}"`)
 	end
 end)
 

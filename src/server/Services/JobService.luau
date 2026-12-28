@@ -132,6 +132,7 @@ type Site = {
 	parts: { BasePart },
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
+	beds: { any }?, -- (Levels 13 and 14) flower beds: their soil (Config/Beds)
 	maxSpots: number?, -- (Wave A, checkpoint 2) a window job's own spot limit (Config/Windows BY_JOB)
 	glass: Windows.Place?, -- its own place's rules (Config/Windows): `aside`, `stand`, `longer`
 	street: boolean?, -- (Level 15) those panes are several homes', in their order along the street
@@ -402,6 +403,16 @@ local FROM_KIND: { [string]: string } = {
 }
 local fromKind: { [string]: string } = {}
 
+-- (Level 15) What the stops of a whole property need (Config/Properties, Util/PropertyRules), and what a led job
+-- does (Led, Util/WorkRoute): in tables, for a script has 200 names at its top level at most, and this one is close
+-- to it. (Level 13) And the flower beds (Config/Beds).
+local Stops = {
+	Properties = require(ReplicatedStorage.Shared.Config.Properties),
+	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
+	WAITS = "The rest waits on your phone  ·  carry on any time", -- (a stop put aside)
+	Beds = require(ReplicatedStorage.Shared.Config.Beds),
+}
+
 -- (Level 11) The job a job works like (Config/Jobs `like`): how its sites are found and its
 -- special rules. Maplewood's jobs work like themselves; a step's place, like its kind.
 local function worksLike(jobId: string): string
@@ -424,7 +435,10 @@ local function customersFor(base: string): { { npc: NPCs.NPCDef, jobId: string }
 			for _, step in if def then def.steps else {} do
 				local place = step.from
 				-- (Level 12) a floor's own place is a floor, whatever's done there (a restroom's paper)
-				local kind = if place and Floors.BY_JOB[place] then "FloorSweeping" else FROM_KIND[step.tool]
+				local kind = if place and Floors.BY_JOB[place]
+					then "FloorSweeping"
+					elseif place and Stops.Beds.BY_JOB[place] then "GroundsGardening"
+					else FROM_KIND[step.tool]
 				-- ((Level 15) a whole property's are made with its yards, addYardsSite)
 				if place and kind == base and not seen[place] and not def.stopOf then
 					seen[place] = true
@@ -705,13 +719,6 @@ end
 -- Every kind of job site's own maker (scanSites). In one table: a script has 200 names at its top level at most,
 -- and this one is close to it.
 local SiteMakers = {}
--- (Level 15) What the stops of a whole property need (Config/Properties, Util/PropertyRules), and what a led job
--- does (Util/WorkRoute): in tables too, for the same reason.
-local Stops = {
-	Properties = require(ReplicatedStorage.Shared.Config.Properties),
-	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
-	WAITS = "The rest waits on your phone  ·  carry on any time", -- (a stop put aside)
-}
 local Led = {}
 
 -- A window cleaning site for each customer who wants one: a marker on the ground in front of the
@@ -1115,6 +1122,47 @@ function SiteMakers.addGroundsSites(markers: Folder)
 		for _, id in ids do
 			slotKeyOf[id] = key
 		end
+	end
+end
+
+-- (Levels 13 and 14) Westbridge's flower beds (Config/Beds): an invisible marker over each bed, for the pin and the
+-- arrival; the spots are worked out from the soil (layoutSpots). The Center's and the park's are the map's own.
+function SiteMakers.addBedSites(markers: Folder)
+	for _, entry in customersFor("GroundsGardening") do
+		local npc, jobId = entry.npc, entry.jobId
+		local place = Stops.Beds.BY_JOB[jobId]
+		local key = `{npc.address}|{jobId}`
+		if not place or siteByAddress[key] then
+			continue
+		end
+		local parts: { BasePart } = {}
+		for i, bed in place.beds do
+			local marker = Instance.new("Part")
+			marker.Name = `Bed {jobId} {i}`
+			marker.Anchored = true
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.CanTouch = false
+			marker.Transparency = 1
+			marker.Size = Vector3.new(bed.x1 - bed.x0, 0.2, bed.z1 - bed.z0)
+			marker.Position = Vector3.new((bed.x0 + bed.x1) / 2, bed.y - 0.1, (bed.z0 + bed.z1) / 2)
+			marker:SetAttribute("SitePart", i)
+			marker.Parent = markers
+			table.insert(parts, marker)
+		end
+		local id = `{npc.address}:{jobId}`
+		sites[id] = {
+			id = id,
+			jobType = jobId,
+			address = npc.address,
+			property = place.ground,
+			around = npc.address,
+			parts = parts,
+			target = Vector3.zero,
+			beds = place.beds,
+			keepOut = place.keepOut,
+		}
+		siteByAddress[key] = id
 	end
 end
 
@@ -2483,6 +2531,7 @@ local function scanSites()
 	SiteMakers.addCleaningSites()
 	SiteMakers.addFloorSites(markers)
 	SiteMakers.addGroundsSites(markers)
+	SiteMakers.addBedSites(markers)
 	SiteMakers.addFenceSites()
 	SiteMakers.addPaintedSites(markers)
 	SiteMakers.addWashSites(markers)
@@ -2671,7 +2720,18 @@ local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 	end
 
 	local cells = {}
-	for _, part in site.parts do
+	-- (Levels 13 and 14) a flower bed's: on its soil, round a tree's trunk and a sign's foot (Config/Beds)
+	for _, bed in site.beds or {} do
+		local room = Vector3.new(0.8, SPOT_HEADROOM - 0.05, 0.8)
+		for _, mark in Stops.Beds.marks(bed, work.cellSize) do
+			local top = Vector3.new(mark[1], bed.y, mark[2])
+			local off = site.keepOut ~= nil and Floors.within(site.keepOut, top.X, top.Z)
+			if not off and not blocked(CFrame.new(top + Vector3.new(0, 0.05 + room.Y / 2, 0)), room) then
+				table.insert(cells, top)
+			end
+		end
+	end
+	for _, part in if site.beds then {} else site.parts do
 		local cols, rows = Grid.layout(part.Size.X, part.Size.Z, work.cellSize)
 		-- Looks just above the part's top up to head height (section 4), over most of the cell.
 		local probe = Vector3.new(part.Size.X / cols * 0.7, SPOT_HEADROOM - 0.05, part.Size.Z / rows * 0.7)
@@ -4453,6 +4513,11 @@ local LEFT_NAMES: { [string]: string } = {
 	PressureWasher = "Grimy paving",
 	Mower = "Uncut grass",
 	Brush = "Weathered boards", -- (Level 14) a home's back fence
+	-- a garden's, by the kind of work: the trowel pulls and plants
+	Weed = "Weeds",
+	Leaves = "Leaves",
+	Plant = "Bare soil",
+	Water = "Dry soil",
 }
 
 -- Where to stand to clean the glass patch `index`: the place found for it (layoutWindowSpots), or out from the
@@ -4635,8 +4700,11 @@ local function send(player: Player, message: string?)
 				elseif dirt and stepDef and stepDef.surface == "Window" then "Next window"
 				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
 				elseif dirt and stepDef and stepDef.litter then "Restroom"
-				elseif dirt and stepDef and stepDef.surface == "Fixture" then "Dusty counter"
-				elseif dirt then LEFT_NAMES[if stepDef then stepDef.tool else ""] or "Dusty floor"
+				elseif dirt and stepDef and stepDef.surface == "Fixture" then (
+					site.fixtures and site.fixtures.pin
+				) or "Dusty counter" -- (Level 15) "Dusty desk"
+				elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool])
+					or "Dusty floor"
 				else pickupName,
 			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and
 			-- the building's way in, where the guide leads first

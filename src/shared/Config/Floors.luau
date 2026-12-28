@@ -34,6 +34,7 @@ export type Fixtures = {
 	under: { string },
 	rooms: { [string]: boolean },
 	names: { [string]: { facing: number, from: number, clear: boolean?, turned: number?, flat: boolean? } },
+	pin: string?, -- (Level 15) what the guide's pin calls one that's still dusty, if not "Dusty counter"
 }
 export type Place = {
 	y: number,
@@ -523,6 +524,7 @@ Floors.BY_JOB.CenterLobbyDesk = {
 	fixtures = {
 		under = { "CommunityCenter", "CenterBlock" },
 		rooms = { Lobby = true },
+		pin = "Dusty desk",
 		names = { DeskTop = WIPED, Bench = { facing = 0, from = 0, clear = true, flat = true } },
 	},
 }
@@ -534,6 +536,7 @@ Floors.BY_JOB.CenterTestRoom = {
 	fixtures = {
 		under = { "CommunityCenter", "SouthWing" },
 		rooms = { CertificationOffice = true },
+		pin = "Dusty desk",
 		names = {
 			-- the test desk faces north, into the room; the three computer desks along the back wall face west
 			DeskTop = { facing = 0, turned = 270, from = 0, clear = true, flat = true },
@@ -555,6 +558,7 @@ Floors.BY_JOB.CenterClassroom = {
 	fixtures = {
 		under = { "CommunityCenter", "NorthWing" },
 		rooms = { TrainingCenter = true },
+		pin = "Dusty desk",
 		names = {
 			DeskTop = { facing = 180, from = 0, clear = true, flat = true },
 			Seat = SEAT,

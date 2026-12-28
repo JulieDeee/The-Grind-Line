@@ -135,6 +135,13 @@ MessageTexts.FAMILY = {
 	TruckStopCleaning = "Restrooms",
 	CarTrunkOrders = "Orders",
 	-- (Level 12) the two homes' yards
+	-- (Levels 13 and 14) the six gardens
+	HerbGardenCare = "Garden",
+	CommonsFlowerBeds = "Garden",
+	DealershipGardens = "Garden",
+	WelcomeSignGarden = "Garden",
+	CommerceWayBeds = "Garden",
+	CreekTrailLeaves = "Garden",
 	WillowYardOne = "Garden",
 	WillowYardTwo = "Garden",
 	-- (Level 13) one inside and one outside job a business

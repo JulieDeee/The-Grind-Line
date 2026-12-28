@@ -126,6 +126,7 @@ export type Step = {
 	-- too). (Level 13) Or an older job's id: the place it works at. The job holds every place on its
 	-- round, from the ring until it ends (JobService stepAreas).
 	from: string?,
+	plants: { string }?, -- (Level 13) what a "Plant" step puts in (WorkController), if not any garden flower
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
 	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door; "Collect" is
@@ -4149,6 +4150,155 @@ for id, bigger in
 do
 	Jobs[id].outgrownBy = bigger
 end
+
+-- K10. Six gardens, three at Level 13 and three at 14 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 2; Julie,
+-- 2026-12-27: "we need more landscaping 13 on"; the list approved 2026-12-28). None mows, and they replace nothing. The
+-- beds (Config/Beds) are planted already, so weeds stand among the plants, new ones go where the soil is bare, and the
+-- dry soil is watered. By hand, plant by plant (BY_HAND), and led from bed to bed. `pending`: none is timed yet.
+local function garden(id: string, def: { [string]: any })
+	Jobs[id] = commercial("GroundsGardening", {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place,
+		order = def.order,
+		unlockLevel = def.level,
+		pending = true,
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	Jobs[id].steps = {}
+	Jobs[id].led = true
+end
+-- One kind of garden work ("Weed", "Plant" or "Water") at the job's own beds, or at the place `from`. `cell`: how far
+-- apart the spots are; `share`: of them, how many get one. `planted`: waters what that step planted.
+local function gardenStep(
+	id: string,
+	kind: string,
+	label: string,
+	from: string?,
+	cell: number,
+	share: number?,
+	planted: number?
+)
+	for _, step in copySteps(Jobs.GroundsGardening.steps) do
+		if step.kind == kind then
+			step.label, step.from = label, from
+			step.cellSize, step.coverage = cell, share or 1
+			step.pace = BY_HAND[kind]
+			step.sameSpotsAs = planted
+			table.insert(Jobs[id].steps, step)
+		end
+	end
+end
+garden("HerbGardenCare", {
+	name = "Herb Garden Care",
+	work = "herb garden work",
+	done = "the herb garden",
+	place = "The Copper Spoon, Commerce Park",
+	level = 13,
+	order = 190,
+	seconds = 90,
+	minSeconds = 40,
+	pay = 190,
+	xp = 150,
+	skills = { Landscaping = 75, CustomerService = 10 },
+})
+gardenStep("HerbGardenCare", "Weed", "Weed the raised beds", nil, 2, 0.5)
+gardenStep("HerbGardenCare", "Plant", "Plant the new herbs", "HerbGardenGaps", 2)
+Jobs.HerbGardenCare.steps[2].plants = { "Catmint", "Salvia" } -- (what the beds' own herbs are)
+gardenStep("HerbGardenCare", "Water", "Water the new herbs", "HerbGardenGaps", 2, 1, 2)
+gardenStep("HerbGardenCare", "Water", "Water the rest", "HerbGardenWater", 3)
+garden("CommonsFlowerBeds", {
+	name = "Commons Flower Beds",
+	work = "flower bed work",
+	done = "the Commons' flower beds",
+	place = "Westbridge Commons",
+	level = 13,
+	order = 191,
+	seconds = 135,
+	minSeconds = 60,
+	pay = 280,
+	xp = 205,
+	skills = { Landscaping = 115, CustomerService = 10 },
+})
+gardenStep("CommonsFlowerBeds", "Weed", "Weed all eight beds", nil, 1.5, 0.65)
+gardenStep("CommonsFlowerBeds", "Water", "Water all eight beds", nil, 1.5)
+garden("DealershipGardens", {
+	name = "Dealership Gardens",
+	work = "flower bed work",
+	done = "the front beds",
+	place = "Economy Motors, Motor Row",
+	level = 13,
+	order = 192,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 90, CustomerService = 10 },
+})
+gardenStep("DealershipGardens", "Weed", "Weed Economy's front beds", nil, 2, 0.6)
+gardenStep("DealershipGardens", "Plant", "Plant the new flowers", "EconomyBedGaps", 2)
+gardenStep("DealershipGardens", "Water", "Water the new flowers", "EconomyBedGaps", 2, 1, 2)
+gardenStep("DealershipGardens", "Weed", "Weed Premier's front beds", "PremierBeds", 2, 0.38)
+gardenStep("DealershipGardens", "Water", "Water Premier's front beds", "PremierBeds", 2.4)
+garden("WelcomeSignGarden", {
+	name = "Welcome Sign Garden",
+	work = "flower bed work",
+	done = "the welcome sign's garden",
+	place = "Welcome to Westbridge sign",
+	level = 14,
+	order = 193,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 100, CustomerService = 10 },
+})
+gardenStep("WelcomeSignGarden", "Plant", "Plant flowers by the sign", nil, 2)
+gardenStep("WelcomeSignGarden", "Water", "Water the new flowers", nil, 2, 1, 1)
+gardenStep("WelcomeSignGarden", "Water", "Water the rest", "WelcomeSignFront", 2)
+gardenStep("WelcomeSignGarden", "Weed", "Weed the bridge's four beds", "BridgeBeds", 1.5)
+garden("CommerceWayBeds", {
+	name = "Commerce Way Beds",
+	work = "flower bed work",
+	done = "the front garden",
+	place = "Motor Row Collision & Recovery",
+	level = 14,
+	order = 194,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 90, CustomerService = 10 },
+})
+gardenStep("CommerceWayBeds", "Weed", "Weed both shops' front beds", nil, 2, 0.3)
+gardenStep("CommerceWayBeds", "Water", "Water both front beds", nil, 2.2)
+addSteps("CommerceWayBeds", "LeafBlowing", "CommerceBirchLeaves", "Blow the leaves by the birches")
+-- (its first step is the leaves, so it works like a leaf job)
+Jobs.CreekTrailLeaves = commercial("LeafBlowing", {
+	id = "CreekTrailLeaves",
+	displayName = "Creek Trail Leaves",
+	work = "leaf clearing and garden work",
+	done = "the creek trail",
+	place = "Maple Creek Trail, Westbridge",
+	order = 195,
+	unlockLevel = 14,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 80, Cleaning = 20, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+})
+Jobs.CreekTrailLeaves.led = true
+Jobs.CreekTrailLeaves.steps[1].label = "Blow the leaves off the trail"
+addSteps("CreekTrailLeaves", "GroundsCleanup", "CreekTrailLitter", "Pick up the litter beside it")
+gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 1.5)
 
 -- L. (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26: "level 10 is good and approved. we could have the
 -- same level 11- 2 dogs, level 13- 3 dogs", and the dogs and owners on 2026-12-27) Dog walks from Level 10

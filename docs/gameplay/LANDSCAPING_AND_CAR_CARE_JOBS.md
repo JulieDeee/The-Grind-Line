@@ -74,6 +74,26 @@ What was missing: Levels 13 and 14 had nothing planned. The plan's own new jobs 
 - **Transportation & Logistics:** whether a player can safely work at the bridge's corners, right beside the boulevard.
 - **Residential:** nothing.
 
+**Built on disk (2026-12-28), not in Studio.** All six, with the approved figures. No call offers one and Shopping doesn't list one before it's timed in Studio.
+- **World had nothing to do after all.** The beds' places come from World's own building files, into `Config/Beds`. The game puts the markers down itself, so the map doesn't change.
+- **How it plays:** weeds stand among the plants, new ones go in the gaps halfway between two, and dry soil shows as pale patches that go dark when they're watered. The guide leads from bed to bed,
+  and its pin says "Weeds", "Bare soil" or "Dry soil". New herbs are catmint and salvia, which is what World's herb beds have.
+- **Reckoned times, on paper:**
+
+| Job | Approved | Reckoned | Spots |
+|---|---|---|---|
+| Herb Garden Care | 90 s | 91 s | 24 weeds, 12 new herbs, 39 to water |
+| Commons Flower Beds | 135 s | 134 s | 40 weeds, 62 to water, eight beds round the lake twice |
+| Dealership Gardens | 105 s | 100 s | 37 weeds, 9 new flowers, 35 to water |
+| Welcome Sign Garden | 120 s | 101 s | 11 new flowers, 57 to water, 26 weeds; it crosses the boulevard |
+| Creek Trail Leaves | 120 s | to be timed | 160 studs of trail in four piles, litter along it, 24 to water |
+| Commerce Way Beds | 105 s | to be timed | 29 weeds, 44 to water, the leaves under three birches |
+
+- **If a time is off,** the share of weeds and how far apart the watering is (`gardenStep`) are what changes, not the pay.
+- **Played through on the pretend server,** all six, from the call to the pay. The two new tests are "The six gardens, Levels 13 and 14" and "The six gardens on the real server".
+- **To look at in Studio:** weeds and dry patches show between the shrubs; the raised beds can be reached from the gravel; no gap has a shrub leaning over it; Premier's sign and maple are clear;
+  the trail's leaves lie on the trail where it bends; the bridge's corners are safe to stand at; and all six times.
+
 **Looked at, not proposed**
 - **Trimming hedges:** there's no hedge tool. It would be a new tool and a new kind of work, for a later level.
 - **The townhomes' and apartments' gardens:** they're in Mr. Langford's whole properties at Level 15, so it would be the same beds twice.

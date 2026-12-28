@@ -67,6 +67,7 @@ local HOLE = Color3.fromRGB(52, 36, 24)
 local DUG_SOIL = Color3.fromRGB(104, 74, 50)
 local POT = Color3.fromRGB(204, 112, 70) -- clay flower pot
 local WET_SOIL = Color3.fromRGB(58, 40, 28)
+local DRY_SOIL = Color3.fromRGB(176, 146, 108) -- (Level 13) dry soil in a bed that's planted already
 local STEM = Color3.fromRGB(72, 140, 58)
 local FLOWER_MIDDLE = Color3.fromRGB(248, 204, 64)
 local PETALS = {
@@ -741,7 +742,7 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	soil.Name = "Soil"
 	-- A realistic flowering plant: tall ones at the back, low ones in front, in turn along the bed.
 	local tall = backRow(w, index, spot)
-	local kinds = if tall then TALL_FLOWERS else LOW_FLOWERS
+	local kinds = w.def.steps[w.stepOf[index]].plants or (if tall then TALL_FLOWERS else LOW_FLOWERS)
 	local kind = kinds[index % #kinds + 1]
 	flower:SetAttribute("Base", base)
 	flower:SetAttribute("Tall", tall)
@@ -1459,6 +1460,11 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeFallen(w, spot)
 	elseif kind == "Plant" then
 		return makeHole(w, spot)
+	elseif kind == "Water" and not w.def.steps[w.stepOf[index]].sameSpotsAs then
+		-- (Level 13) dry soil round the plants that are there already
+		local soil = disc(w.folder, 1.7, spot + Vector3.new(0, 0.05, 0), DRY_SOIL, Enum.Material.Ground)
+		soil.Name = "DrySoil"
+		return soil
 	elseif kind == "Mud" then
 		return makeMud(w, index)
 	elseif kind == "Grime" then
@@ -1591,6 +1597,16 @@ local function showCleared(w: Work, index: number)
 				animate(0.7, Enum.EasingStyle.Back, function(bloom)
 					setBloom(flower, bloom)
 				end)
+			end)
+		elseif visual and visual:IsA("BasePart") then
+			-- (Level 13) the dry soil goes dark, then is the bed's own again
+			w.visuals[index] = nil
+			emit(w.owner, "Spout", "Water", 30)
+			TweenService:Create(visual, TweenInfo.new(0.5), { Color = WET_SOIL }):Play()
+			task.delay(4, function()
+				TweenService:Create(visual, TweenInfo.new(1.5), { Transparency = 1 }):Play()
+				task.wait(1.6)
+				visual:Destroy()
 			end)
 		end
 	elseif kind == "Mud" then
@@ -1808,6 +1824,8 @@ local function restore(w: Work, index: number)
 		local flower = flowerFor(w, index)
 		if flower then
 			setBloom(flower, 0)
+		elseif not w.visuals[index] then
+			w.visuals[index] = makeSpot(w, index)
 		end
 	elseif kind == "Rinse" or kind == "Polish" then
 		-- Back to how the mud spot looked before this step: suds to rinse, or wet paint to polish.

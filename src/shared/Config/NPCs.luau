@@ -1044,6 +1044,7 @@ local NPCs: { [string]: NPCDef } = {
 			"CopperSpoonSweep", -- (Level 12's inside jobs, 2026-12-24)
 			"CopperSpoonInside", -- (Level 13)
 			"CopperSpoonGrounds",
+			"HerbGardenCare",
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1075,6 +1076,9 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 13)
 			CopperSpoonInside = {
 				"We have a full book tonight. The kitchen floor, the windows and the west lot all have to shine.",
+			},
+			HerbGardenCare = {
+				"I cook with what grows outside my door! The herb beds need weeding, there are gaps to plant, and everything is thirsty.",
 			},
 			CopperSpoonGrounds = {
 				"Guests dine outside today, and the terrace is under leaves. The van court needs a good wash too.",
@@ -1480,6 +1484,7 @@ local NPCs: { [string]: NPCDef } = {
 			"GatewayBikeLanePainting",
 			"LakeDogWalk", -- (dog walks, Level 11)
 			"TownHallCare", -- (Level 15)
+			"WelcomeSignGarden", -- (Level 14)
 		},
 		-- (the oldest of the dogs; comes to work at Town Hall)
 		dog = { name = "Maggie", breed = "GoldenRetriever", coat = "Golden", nature = "Calm" },
@@ -1506,6 +1511,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TownHallLawn = { "The Town Hall lawn needs mowing before the weekend ceremony." },
 			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
+			WelcomeSignGarden = {
+				"Visitors see our welcome sign first. It needs new flowers and water, and the four beds at the bridge need weeding.",
+			},
 			TownHallSweep = { "The lobby and the municipal hall need a sweep before the doors open." },
 			TownHallForecourtLeaves = {
 				"Leaves have blown all over the brick forecourt, and visitors are due.",
@@ -1693,7 +1701,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Economy Motors, Motor Row",
 		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
-		jobs = { "LotDetail", "EconomyInside", "EconomyCare" },
+		jobs = { "LotDetail", "EconomyInside", "EconomyCare", "DealershipGardens" },
 		-- (Level 15; lives at Linden Court Apartments. Walked with Mrs. Chen's and Ms. Vasquez's, who call about it)
 		dog = { name = "Skip", breed = "BorderCollie", coat = "BlackAndWhite", nature = "Eager" },
 		levelRequired = 11,
@@ -1718,6 +1726,9 @@ local NPCs: { [string]: NPCDef } = {
 				"Some cars on the lot are dusty from the road. They need a wash, rinse and polish.",
 			},
 			-- (Level 13)
+			DealershipGardens = {
+				"First impressions sell cars! Our front beds need weeding, new flowers and water, and Premier next door wants theirs done too.",
+			},
 			EconomyInside = {
 				"We've got buyers coming at noon! The sales floor needs a sweep, the windows are all fingerprints, and there's litter in the west row.",
 			},
@@ -1823,7 +1834,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Motor Row Collision & Recovery",
 		personality = "Shop manager at Motor Row Collision & Recovery; calm under pressure, runs the tow dispatch and the paint booth, precise and quick.",
-		jobs = { "CollectionDetail", "CollisionInside", "CollisionCare" },
+		jobs = { "CollectionDetail", "CollisionInside", "CollisionCare", "CommerceWayBeds" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1846,6 +1857,9 @@ local NPCs: { [string]: NPCDef } = {
 				"The yard's full, and the cars that are done need cleaning before they're collected.",
 			},
 			-- (Level 13)
+			CommerceWayBeds = {
+				"Weed and water the front beds, ours and Auto Service's next door. Then blow the leaves from under the birches out back.",
+			},
 			CollisionInside = {
 				"There's sanding dust all over the body shop, the reception's windows need washing, and both lots are full of litter. Stay out of the paint booth.",
 			},
@@ -1920,6 +1934,8 @@ local NPCs: { [string]: NPCDef } = {
 			"LakeDogWalk", -- (dog walks: from Level 13, when players meet her)
 			"ClubPlazaCare", -- (Level 15)
 			"BandstandLawns",
+			"CommonsFlowerBeds", -- (Levels 13 and 14, the gardens)
+			"CreekTrailLeaves",
 		},
 		-- (comes to work on the Commons)
 		dog = { name = "Scout", breed = "BlackLabrador", coat = "Black", nature = "Eager" },
@@ -1942,6 +1958,12 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			EventLawnSouthwest = {
 				"The event lawn took a beating at the weekend. The southwest corner needs a mow, and there's litter on its path.",
+			},
+			CommonsFlowerBeds = {
+				"The flower beds by the lake, the bandstand and Town Hall's walk are full of weeds, and it hasn't rained all week.",
+			},
+			CreekTrailLeaves = {
+				"The creek trail is buried in leaves east of the bridge! Blow it clear, pick up the litter beside it, and water the flowers by the benches.",
 			},
 			EventLawnSoutheast = {
 				"The event lawn's southeast corner is getting long, and the picnickers left litter on the path.",
