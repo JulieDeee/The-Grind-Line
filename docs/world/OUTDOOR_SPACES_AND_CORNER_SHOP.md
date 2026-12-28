@@ -350,7 +350,7 @@ Executive Development's yes for Interior Design's three points, and the board. R
   - the 6.1 aisle to the back, across the back, and up the gondola's west side;
   - across the front again, and to box places 1 to 4.
   - The front doors stay shut until a player opens them with their prompt, so the walk from the street stops at the glass, as built.
-- **The walls** are the colours they were. The wood backs make the room read warmer, but the west and front walls still read a cool light grey in Edit's light (S3). A warmer lining is Interior Design's and Executive Development's call, so nothing is changed.
+- **The walls** are the colours they were. The wood backs make the room read warmer, but the west and front walls still read a cool light grey in Edit's light (S3). Executive Development (2026-12-28): the walls stay as they are; the cool grey is the light, and lighting is Julie's.
 - **Pictures** (`captures/maple-market-westbridge-2026-12-28/`, "after the touch-ups"): S2 from the door, S3 the counter, S4 toward the back, S7 the front east corner, S8 the east wall straight on, S10 the gondola's west side, and P2 a step inside on the iPhone 17 Pro sideways.
 
 ## 3. Bridge Square (site 15)
@@ -497,7 +497,7 @@ Executive Development's answer to the leaves at head height (section 3.6, "Found
 - **The camera at the usual distance** (12.5, the default 15° down), widest body:
   - It sits 7.94 above the paving, just under the crowns.
   - In the sitting area's aisle and along the south walk, no leaf comes within 2 of it.
-  - Along the promenade it passes 0.72 under the lowest leaves. Passing 4 from a trunk, it goes through that maple's lower branches, which spread from the stretched trunk at that height (W1).
+  - Along the promenade it passes 0.72 under the lowest leaves. Passing 4 from a trunk, it goes through that maple's lower branches, which spread from the stretched trunk at that height (W1). Executive Development: leave them.
   - A camera raised above the default goes into the leaves, as it would under any tree.
 - **Not changed:**
   - the fountain's guard (`SQ.FOUNTAIN_GUARD` stays false; Executive Development: it stays off, and Julie decides if it ever matters);
