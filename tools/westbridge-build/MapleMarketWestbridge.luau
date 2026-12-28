@@ -478,14 +478,17 @@ end
 ----------------------------------------------------------------------------------------------------
 local WOOD = { color = rgb(184, 138, 92), finish = Build.Finish.Wood }
 local SHELF_WHITE = { color = rgb(236, 236, 232), finish = Build.Finish.Paint }
+local TOP_WOOD = { color = rgb(122, 84, 54), finish = Build.Finish.Wood } -- the counter top's
 local CRATE_KINDS = { "CrateApples", "CrateOranges", "CrateGreens", "CrateLemons" } -- the first shop's
 
 local function item(parent, name, size, cf, color, shape, material)
 	return Build.part(parent, name, size, cf, { color = color, finish = { material = material or Enum.Material.SmoothPlastic }, collide = false, shadow = false, shape = shape })
 end
--- Open shelving in its own frame g (back at z 0, front at z depth, x -w/2..w/2): the shelves' tops (the first shop's)
-local function shelving(m, g, w, depth, height, levels, finish)
-	Build.box(m, "ShelfBack", g, V(-w / 2, 0, 0), V(w / 2, height, 0.15), finish)
+-- Open shelving in its own frame g (back at z 0, front at z depth, x -w/2..w/2): the shelves' tops (the first shop's).
+-- `back`: the back panel's look, if not `finish` (the grocery shelving's is the counter top's wood: Interior
+-- Design, 2026-12-28, so wood behind the goods reads as a stocked shelf, not a white box)
+local function shelving(m, g, w, depth, height, levels, finish, back)
+	Build.box(m, "ShelfBack", g, V(-w / 2, 0, 0), V(w / 2, height, 0.15), back or finish)
 	Build.box(m, "ShelfBase", g, V(-w / 2, 0, 0), V(w / 2, 0.5, depth), finish)
 	for _, sx in { -1, 1 } do Build.box(m, "ShelfEnd", g, V(sx * w / 2 - 0.08, 0, 0), V(sx * w / 2 + 0.08, height, depth), finish) end
 	local tops = { 0.5 }
@@ -531,20 +534,30 @@ end
 -- the cereal 1.18; 2026-12-28), so a slot holds as many copies side by side as fit. Returns the copies placed.
 S.GOODS_GAP = 0.04
 S.pieces = 0
-local function goods(parent, kind, g, x, y, depth, w, clear)
+-- What one slot w wide holds of a kind: { kind, n copies, w each, z their middle, h their height }, or nil
+local function fill(kind, w, depth, clear)
 	local s = libSize(kind)
 	if not s then
 		S.missing[kind] = (S.missing[kind] or 0) + 1
-		return 0
+		return nil
 	end
 	local k = math.min(1, w / s.X, clear / s.Y, (depth - 0.3) / s.Z)
 	local pw = s.X * k
-	local n = math.max(1, math.floor((w + S.GOODS_GAP) / (pw + S.GOODS_GAP) + 1e-6))
-	local z = depth - 0.15 - s.Z * k / 2
+	return {
+		kind = kind,
+		n = math.max(1, math.floor((w + S.GOODS_GAP) / (pw + S.GOODS_GAP) + 1e-6)),
+		w = pw,
+		z = depth - 0.15 - s.Z * k / 2,
+		h = s.Y * k,
+	}
+end
+local function goods(parent, kind, g, x, y, depth, w, clear)
+	local c = fill(kind, w, depth, clear)
+	if not c then return 0 end
 	local placed = 0
-	for i = 1, n do
-		local cx = x + (i - (n + 1) / 2) * (pw + S.GOODS_GAP)
-		if prop(parent, kind, (g * CFrame.new(cx, y, z)).Position, -g.LookVector, s.Y * k) then placed += 1 end
+	for i = 1, c.n do
+		local cx = x + (i - (c.n + 1) / 2) * (c.w + S.GOODS_GAP)
+		if prop(parent, kind, (g * CFrame.new(cx, y, c.z)).Position, -g.LookVector, c.h) then placed += 1 end
 	end
 	S.pieces += placed
 	return placed
@@ -552,7 +565,10 @@ end
 
 -- The rows of goods along one level, x from a to b in g, keeping MM.BOX_GAP clear round each box place's x.
 -- Each stretch takes as many 2-wide rows as fit (Interior Design's counts: 6 a level on the east wall, 3 on
--- each side of the gondola, one fewer where a gap is); rows never grow.
+-- each side of the gondola, one fewer where a gap is); rows never grow. A row's kind and how many copies it
+-- holds are as before, but all the stretch's copies are then spread along it with even gaps between them
+-- (Interior Design, 2026-12-28: packed in their 2.0 slots they left uneven gaps), a half gap at each end, so a
+-- box place's gap only grows.
 local ROW_W = 2.0
 local function stockLevel(parent, kinds, g, a, b, y, depth, clear, gaps)
 	table.sort(gaps)
@@ -566,12 +582,24 @@ local function stockLevel(parent, kinds, g, a, b, y, depth, clear, gaps)
 	for _, st in stretches do
 		local len = st[2] - st[1]
 		local n = math.floor(len / ROW_W + 1e-6)
-		for i = 1, n do
+		local items, used = {}, 0
+		for _ = 1, n do
 			k += 1
-			local x = st[1] + (i - 0.5) * len / n
-			if goods(parent, kinds[(k - 1) % #kinds + 1], g, x, y, depth, math.min(ROW_W, len / n - 0.05), clear) > 0 then
+			local c = fill(kinds[(k - 1) % #kinds + 1], math.min(ROW_W, len / n - 0.05), depth, clear)
+			if c then
+				for _ = 1, c.n do
+					table.insert(items, c)
+					used += c.w
+				end
 				placed += 1
 			end
+		end
+		local gap = if #items > 0 then math.max(0, len - used) / #items else 0
+		local x = st[1] + gap / 2
+		for _, c in items do
+			x += c.w / 2
+			if prop(parent, c.kind, (g * CFrame.new(x, y, c.z)).Position, -g.LookVector, c.h) then S.pieces += 1 end
+			x += c.w / 2 + gap
 		end
 	end
 	return placed
@@ -592,7 +620,7 @@ end
 -- deep. `stock`: the kinds on each level from the floor up. Returns the model and how many rows it holds.
 local function stockedShelf(m, name, g, w, depth, height, levels, stock)
 	local unit = WB.model(m, name)
-	local tops = shelving(unit, g, w, depth, height, levels, SHELF_WHITE)
+	local tops = shelving(unit, g, w, depth, height, levels, SHELF_WHITE, TOP_WOOD)
 	local products = WB.model(unit, "Products")
 	local boxes = boxesOn(g, w, -0.5, depth + 1.5)
 	local placed = 0
@@ -691,10 +719,11 @@ local function hangPrint(parent, kind, centre, facing)
 end
 
 -- A sign in the first shop's style (src/kit/Market.luau's signBoard): a maple green board, cream serif letters
--- and a cream trim, its writing on the side facing +Z of cf; no light
-local function shopSign(parent, cf, w, h, text)
+-- and a cream trim, its writing on the side facing +Z of cf; no light. `thick`: the board's thickness (0.2)
+local function shopSign(parent, cf, w, h, text, thick)
+	thick = thick or 0.2
 	local s = WB.model(parent, "Sign")
-	local board = Build.part(s, "SignBoard", V(w, h, 0.2), cf, { color = MAPLE_GREEN, collide = false })
+	local board = Build.part(s, "SignBoard", V(w, h, thick), cf, { color = MAPLE_GREEN, collide = false })
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Back
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -715,16 +744,30 @@ local function shopSign(parent, cf, w, h, text)
 	pad.PaddingLeft = UDim.new(0.05, 0)
 	pad.PaddingRight = UDim.new(0.05, 0)
 	pad.Parent = label
-	local t = 0.08
+	local t, tz = 0.08, thick / 2 + 0.02
 	for _, r in {
-		{ V(-w / 2 - t, -h / 2 - t, -0.12), V(w / 2 + t, -h / 2, 0.12) },
-		{ V(-w / 2 - t, h / 2, -0.12), V(w / 2 + t, h / 2 + t, 0.12) },
-		{ V(-w / 2 - t, -h / 2, -0.12), V(-w / 2, h / 2, 0.12) },
-		{ V(w / 2, -h / 2, -0.12), V(w / 2 + t, h / 2, 0.12) },
+		{ V(-w / 2 - t, -h / 2 - t, -tz), V(w / 2 + t, -h / 2, tz) },
+		{ V(-w / 2 - t, h / 2, -tz), V(w / 2 + t, h / 2 + t, tz) },
+		{ V(-w / 2 - t, -h / 2, -tz), V(-w / 2, h / 2, tz) },
+		{ V(w / 2, -h / 2, -tz), V(w / 2 + t, h / 2, tz) },
 	} do
 		Build.box(s, "SignTrim", cf, r[1], r[2], { color = CREAM, collide = false, shadow = false })
 	end
 	return s
+end
+
+-- A shelf run's end dressed as the counter (Executive Development and Interior Design, 2026-12-28: the bare
+-- white ends were the first thing seen coming in): its green, an inset panel a shade lighter, a cap of the
+-- counter top's wood. `ef`: the end's outer face, its middle at the floor, +Z out of the end; w across, h high.
+-- `sign`: MM.END_SIGN, a board in the first shop's style on it. Flat: at most 0.2 proud of the end.
+local function dressEnd(parent, ef, w, h, sign)
+	local e = WB.model(parent, "EndPanel")
+	Build.box(e, "Face", ef, V(-w / 2, 0, 0), V(w / 2, h, 0.04), { color = MAPLE_GREEN })
+	Build.box(e, "Panel", ef, V(-w / 2 + 0.25, 0.5, 0.04), V(w / 2 - 0.25, h - 0.35, 0.07), { color = MAPLE_GREEN:Lerp(Color3.new(1, 1, 1), 0.1) })
+	-- the cap flush with the sides (the 6.1 aisle keeps its width), over the end's 0.16 and 0.1 proud of it
+	Build.box(e, "Cap", ef, V(-w / 2, h, -0.18), V(w / 2, h + 0.12, 0.1), TOP_WOOD)
+	if sign then shopSign(e, ef * CFrame.new(0, sign.y, 0.07 + 0.06 / 2 + 0.005), sign.w, sign.h, sign.text, 0.06) end
+	return e
 end
 
 local function interior()
@@ -775,6 +818,17 @@ local function interior()
 	local gb = P(G.spine, FLOOR, (G.z0 + G.z1) / 2)
 	local _, westRows = stockedShelf(gm, "WestSide", CFrame.lookAt(gb, gb + V(1, 0, 0)), G.z1 - G.z0, G.spine - G.x0, G.h, G.levels, MM.STOCK.gondola)
 	local _, eastRows = stockedShelf(gm, "EastSide", CFrame.lookAt(gb, gb - V(1, 0, 0)), G.z1 - G.z0, G.x1 - G.spine, G.h, G.levels, MM.STOCK.gondola)
+	-- the four ends dressed as the counter, the gondola's toward the door with the shop's name; each end panel
+	-- is 0.16 thick round its run's end, so its outer face is 0.08 past it
+	local function endFace(lx, lz, out) -- out: +1 toward the front (lz down), -1 toward the back
+		local o = P(lx, FLOOR, lz - out * 0.08)
+		return CFrame.lookAt(o, o - V(0, 0, out))
+	end
+	dressEnd(gm, endFace((G.x0 + G.x1) / 2, G.z0, 1), G.x1 - G.x0, G.h, MM.END_SIGN)
+	dressEnd(gm, endFace((G.x0 + G.x1) / 2, G.z1, -1), G.x1 - G.x0, G.h)
+	local wallEnds = m:FindFirstChild("WallShelves")
+	dressEnd(wallEnds, endFace((Wsh.x0 + Wsh.x1) / 2, Wsh.z0, 1), Wsh.x1 - Wsh.x0, Wsh.h)
+	dressEnd(wallEnds, endFace((Wsh.x0 + Wsh.x1) / 2, Wsh.z1, -1), Wsh.x1 - Wsh.x0, Wsh.h)
 	-- the wall behind the counter: the specials board and the offices' print, flat (Ms. Pham's walk is 5.0)
 	local wx = -HW + WL -- the west wall's inner face
 	local Sp = MM.SPECIALS

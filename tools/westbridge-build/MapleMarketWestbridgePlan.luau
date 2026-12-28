@@ -96,6 +96,8 @@ MM.SPECIALS = { z0 = 11.0, z1 = 14.0, y0 = 4.4, h = 2.2, title = "TODAY'S SPECIA
 	lines = { "Fresh bread every morning", "Local apples and greens", "Cold drinks at the back" } } -- no prices (Gameplay's)
 MM.PRINT = { kind = "NaturalRetreatBotanicalPrint", z0 = 16.5, z1 = 19.5, y0 = 4.6 } -- the offices' print
 MM.BACK_SIGNS = { { "BAKERY", -9.0, 6.0, 7.2 }, { "DRINKS", 7.0, 7.0, 7.8 } } -- text, middle lx, wide, bottom (1.3 high)
+-- the gondola's end toward the door, dressed as the counter, with the shop's name at eye height (Interior Design)
+MM.END_SIGN = { text = "MAPLE MARKET", w = 3.0, h = 1.0, y = 4.0 } -- y: its middle above the floor
 MM.BACK_STAND = { x0 = -4.5, x1 = -0.5, z0 = 21.5, z1 = 23.3, h = 2.8, crates = 4 } -- two steps, the first shop's crates
 MM.LIGHTS_IN = { { -6, 6 }, { 8, 6 }, { -6, 17 }, { 8, 17 } } -- ceiling lights, no shadows
 MM.LIGHTS_OUT = { { "porch", -250, -1076 }, { "side door", -215.6, -1080.8 } } -- the side door's on its Market Street side

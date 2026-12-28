@@ -2338,10 +2338,12 @@ local function scanSites()
 		local first = site.parts[1]
 		site.target = first.Position + Vector3.new(0, first.Size.Y / 2, 0)
 	end
-	-- Every customer's jobs must have a site at their address (job types still to come don't).
+	-- Every customer's jobs must have a site at their address (job types still to come don't, nor the front yards
+	-- while Level 15 is off: addWorkSites).
 	for id, npc in NPCs do
 		for _, jobId in npc.jobs do
-			if Jobs[jobId] and not siteByAddress[`{npc.address}|{jobId}`] then
+			local job = Jobs[jobId]
+			if job and not (job.pending and job.stopOf) and not siteByAddress[`{npc.address}|{jobId}`] then
 				warn(`[JobService] {id} offers {jobId} but {npc.address} has no {jobId} site`)
 			end
 		end

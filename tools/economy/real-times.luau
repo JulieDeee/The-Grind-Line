@@ -36,7 +36,7 @@ return {
 	SawyerForecourtLeaves = { work = 49.6, min = 48 },
 	StorefrontWindows = { work = 30.6, min = 60 },
 	TownHallForecourtLeaves = { work = 11.5, min = 44 },
-	TownHallLawn = { work = 64.4, min = 70 },
+	TownHallLawn = { work = 73.0, min = 70 }, -- (2026-12-28) the whole lawn, 740 marks
 	TownHallSweep = { work = 33.0, min = 40 },
 	WarehouseSweep = { work = 46.9, min = 45 },
 	YardCleanup = { work = 27.4, min = 30 },

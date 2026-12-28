@@ -281,6 +281,15 @@ local function fountain()
 		spray.Shape = Enum.ParticleEmitterShape.Cylinder
 		spray.Parent = mist
 	end
+	-- (QA, 2026-12-28: a phone's auto-jump climbed the coping and the tiers to the sculpture's top.) If
+	-- SQ.FOUNTAIN_GUARD is on, an invisible round wall over the basin, as wide as the coping and higher than the
+	-- sculpture, so nobody climbs it; the camera and clicks go through it (CanQuery off).
+	if SQ.FOUNTAIN_GUARD then
+		local top = Y + 0.4 + (if piece then select(2, piece:GetBoundingBox()).Y else 17) + 3
+		local guard = Build.part(m, "ClimbGuard", V(top - (Y + 1.9), 2 * F.r, 2 * F.r), CFrame.new(cx, (Y + 1.9 + top) / 2, cz) * CFrame.Angles(0, 0, math.rad(90)), { shape = Enum.PartType.Cylinder, transparency = 1, shadow = false })
+		guard.CanQuery = false
+		guard.CanTouch = false
+	end
 	-- the clear ring's outer edge: a darker band of pavers, flush
 	local R = F.r + F.ring
 	local n = 48
@@ -411,8 +420,100 @@ end
 ----------------------------------------------------------------------------------------------------
 -- The trees: maples in flush 4 x 4 grates (street trees, a quarter smaller)
 ----------------------------------------------------------------------------------------------------
+-- How far up a part reaches from its middle, however it's turned
+local function yHalf(p)
+	local c, s = p.CFrame, p.Size
+	return (math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z) / 2
+end
+
+-- A maple on a taller clear trunk (Executive Development, 2026-12-28; the way Maplewood's dogwoods at 16 Oak Lane
+-- and 7 Birch Court were raised, Maplewood.raiseCrown): the crown `share` of its size (1: the same), every part but
+-- the trunk and its collider lifted so the lowest leaf is `clear` above `floorY`, and the one trunk mesh stretched
+-- up from its foot into the lifted crown as far as it reached into it before, so there's no join. The trunk's
+-- foot and collider stay. Returns the lowest leaf's and the top's heights above floorY, or nil without a Trunk.
+local function raiseCrown(m, share, floorY, clear)
+	local trunk = m:FindFirstChild("Trunk")
+	if not (trunk and trunk:IsA("BasePart")) then return nil end
+	local collider = m:FindFirstChild("TrunkCollider")
+	local function crown()
+		local low, high = math.huge, -math.huge
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") and p ~= trunk and p ~= collider then
+				low = math.min(low, p.Position.Y - yHalf(p))
+				high = math.max(high, p.Position.Y + yHalf(p))
+			end
+		end
+		return low, high
+	end
+	local foot = trunk.Position.Y - yHalf(trunk)
+	local reach = trunk.Position.Y + yHalf(trunk) - (crown()) -- how far the trunk reached up past the lowest leaf
+	if share ~= 1 then
+		local keepCF, keepSize = if collider then collider.CFrame else nil, if collider then collider.Size else nil
+		m:ScaleTo(m:GetScale() * share)
+		if collider then collider.CFrame, collider.Size = keepCF, keepSize end
+	end
+	local lift = V(0, floorY + clear - (crown()), 0)
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") and p ~= trunk and p ~= collider then p.CFrame += lift end
+	end
+	-- the trunk's most upright axis takes the stretch (Scene.place only turns a tree about its upright)
+	local top = floorY + clear + reach * share
+	local c, s = trunk.CFrame, trunk.Size
+	local axes = { math.abs(c.RightVector.Y), math.abs(c.UpVector.Y), math.abs(c.LookVector.Y) }
+	local k = 1
+	for i = 2, 3 do
+		if axes[i] > axes[k] then k = i end
+	end
+	local size = { s.X, s.Y, s.Z }
+	size[k] = top - foot
+	trunk.Size = V(size[1], size[2], size[3])
+	trunk.CFrame = c.Rotation + V(c.X, (foot + top) / 2, c.Z)
+	local low, high = crown()
+	return low - floorY, high - floorY
+end
+
+-- The trunk's collider as wide as the trunk only, from the ground up (Executive Development and QA, 2026-12-28):
+-- the kit's is an upright post 2.28 across and 8 high round the tree's middle, which misses part of a trunk that
+-- stands off the middle, and a phone's auto-jump put players on its top. Found by rays at the trunk's foot (1 to
+-- 2.5 above the paving, 12 round): its middle and its widest there. It reaches `high` above the paving, higher
+-- than anyone jumps; inside the crown it meets nothing. Returns its width, or nil (the kit's stays) without hits.
+local function fitCollider(m, floorY, high)
+	local trunk, collider = m:FindFirstChild("Trunk"), m:FindFirstChild("TrunkCollider")
+	if not (trunk and collider) then return nil end
+	local c = collider.Position
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Include
+	rp.FilterDescendantsInstances = { trunk }
+	local x0, x1, z0, z1, wide, sx, sz, n = math.huge, -math.huge, math.huge, -math.huge, 0, 0, 0, 0
+	for _, h in { 1, 1.75, 2.5 } do
+		local y = floorY + h
+		local a0, a1, b0, b1 = math.huge, -math.huge, math.huge, -math.huge
+		for k = 0, 11 do
+			local a = k * math.pi / 6
+			local from = V(c.X + 6 * math.cos(a), y, c.Z + 6 * math.sin(a))
+			local r = workspace:Raycast(from, V(c.X, y, c.Z) - from, rp)
+			if r then
+				a0, a1, b0, b1 = math.min(a0, r.Position.X), math.max(a1, r.Position.X), math.min(b0, r.Position.Z), math.max(b1, r.Position.Z)
+			end
+		end
+		if a1 > a0 then
+			wide = math.max(wide, a1 - a0, b1 - b0)
+			sx, sz, n = sx + (a0 + a1) / 2, sz + (b0 + b1) / 2, n + 1
+			x0, x1, z0, z1 = math.min(x0, a0), math.max(x1, a1), math.min(z0, b0), math.max(z1, b1)
+		end
+	end
+	if n == 0 then return nil end
+	local d = math.clamp(wide, 1.2, 2.4)
+	collider.Size = V(high + 0.2, d, d)
+	collider.CFrame = CFrame.new(sx / n, floorY - 0.2 + (high + 0.2) / 2, sz / n) * CFrame.Angles(0, 0, math.rad(90))
+	return d
+end
+
 local function trees()
 	local m = section("Trees")
+	local raise = SQ.MAPLE_CROWN
+	local raised, low, high = 0, math.huge, -math.huge
+	local fitted, dMin, dMax = 0, math.huge, -math.huge
 	for i, t in SQ.TREES do
 		local g = WB.model(m, "Tree")
 		local x, z = t[2], t[3]
@@ -420,9 +521,23 @@ local function trees()
 		for _, k in { -1.2, -0.4, 0.4, 1.2 } do -- the grate's bars
 			WB.rect(g, "Bar", x - 1.9, z + k - 0.08, x + 1.9, z + k + 0.08, Y + 0.03, Y + 0.05, LOOK.grate)
 		end
-		WB.tree(g, "StoreMaple", x, z, 0.95, 1600 + i, Y)
+		local tree = WB.tree(g, "StoreMaple", x, z, 0.95, 1600 + i, Y)
+		if tree and raise then
+			local l, h = raiseCrown(tree, raise.share, Y, raise.clear)
+			if l then
+				raised += 1
+				low, high = math.min(low, l), math.max(high, h)
+			end
+			local d = fitCollider(tree, Y, raise.clear + 4)
+			if d then
+				fitted += 1
+				dMin, dMax = math.min(dMin, d), math.max(dMax, d)
+			end
+		end
 	end
-	return m, string.format("%d maples in grates", #SQ.TREES)
+	m:SetAttribute("Crown", if raise then string.format("raised: leaves from %.1f, share %.2f", raise.clear, raise.share) else "as first built")
+	return m, string.format("%d maples in grates%s", #SQ.TREES,
+		if raise then string.format(", %d on raised trunks: the lowest leaf %.1f above the paving, the tops %.1f; %d colliders fitted to the trunk, %.2f to %.2f across, %.0f high", raised, low, high, fitted, dMin, dMax, raise.clear + 4) else ", as first built")
 end
 
 ----------------------------------------------------------------------------------------------------
