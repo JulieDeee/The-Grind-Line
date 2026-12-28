@@ -1,0 +1,60 @@
+# Cedarbrook's plan checked against the project (Executive Development, 2026-12-27)
+
+Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two maps against the roadmap, Julie's decisions and the reserved land. **Everything marked "suggested" waits for Julie.** Nothing is built, and no department has started.
+
+## 1. What fits as it is
+
+- **Identity and look:** a contemporary lakeside district for Levels 21 to 30, with the European style kept for Wellington. It matches the six districts (2026-12-23).
+- **The land:** x 760 to 2,000, z −1,360 to 300 is reserved, 1,240 × 1,660. The maps have nearly the same shape, so the layout fits the way it's drawn, north up.
+- **The Rowing Club at the lake's north end:** matches Julie's seven Rowing Club pictures. Rowing starts at Level 15 in Westbridge, and Cedarbrook's asks for 200 points, 20 rows.
+- **The trail:** its link is kept free at Westbridge's east end.
+- **Homes:** permanent addresses, several owners at one address, furniture bought piece by piece, and rooms private except behind glass fronts are how Westbridge's homes already work.
+- **The phone apps** named in the plan are today's names. The Business app is already planned.
+- **Also planned already:** the Cycling Club at Level 21.
+
+## 2. What differs, and what's suggested
+
+| # | The plan | Today | Suggested |
+|---|---|---|---|
+| 1 | Westbridge joins at the bottom of the map | Westbridge lies west of the reserve. The trail arrives at z −330, about 60% of the way down the left side; Cedarbrook Road at z 0, about 80% down | Keep the layout; bring the road and the trail in from the left side |
+| 2 | 60 homes, 18 floor plans | Westbridge has 33 homes, and their insides are most of the work left there. Several players can own one address, so 60 aren't needed for room | About 24 homes and 8 floor plans |
+| 3 | 18 businesses | Julie, the same evening: "i feel like there is so much in westbridge. is cedarbrook going to be this big?" Westbridge already has a realtor, a premium car dealer, a career center and two Maple Markets | About 10 places (section 3) |
+| 4 | Business ownership is introduced at 21, registration at 22, first employee at 24 | Business starts at about Level 17 in Westbridge, and the helper costs cash from 17 | Start stays at 17. Cedarbrook is where it grows: employees, a manager, a second business |
+| 5 | Westbridge is "independent contractor", Cedarbrook "small business owner" | The roadmap has Cedarbrook as "Established Business Owner" | "Growing business owner", if number 4 stays |
+| 6 | Premium Home Design Kits for Robux | Homes and their looks are bought with game cash; kits for Robux are a future feature, last in line | Decide later, with Westbridge's homes |
+| 7 | Separate what's needed for the January 8, 2027 playtest | Julie dropped fixed dates; work is done when it's done. Westbridge isn't finished | Nothing of Cedarbrook before Westbridge is finished, except plans on paper |
+
+## 3. The ten places suggested
+
+1. Cedarbrook Rowing Club, with the gym inside (as in Julie's pictures)
+2. Maison Vale, with jewelry and professional clothes in one boutique
+3. Furniture showroom, with the design studio inside
+4. Salon and spa
+5. Waterfront restaurant
+6. Café and bakery
+7. Florist
+8. Tennis courts and outdoor fitness (recreation, no building needed)
+9. Business center, where a player's bigger business has its office
+10. Technology store
+
+**Left out, because Westbridge has one:** the realtor (Lakewalk sells Cedarbrook's homes too), the car showroom (Premier Automotive) and the grocery (Maple Market delivers).
+
+## 4. The 24 homes suggested
+
+| Neighborhood | Homes | Floor plans |
+|---|---|---|
+| Cedar Heights | 6 condos, 4 townhomes | 2 |
+| The Waterfront | 4 condos over the shops, 1 penthouse | 2 |
+| Cedar Grove | 4 executive homes | 1 |
+| Stillwater Point | 3 lake houses | 1 |
+| The Reserve | 2 mansions | 2 |
+| **Total** | **24** | **8** |
+
+## 5. What has to be settled before anything is drawn to scale
+
+- Julie's answers to section 2.
+- Triangles: Westbridge's Willow Crescent already reads 870,000 to 1,600,000 in some views, over Roblox's 800,000 guide. Cedarbrook gets a limit for each view before the first building, counted with its trees and water.
+- The farmland strip between Westbridge and Cedarbrook (x 600 to 760) stays free (2026-12-19).
+- Lake size, taken from Julie's map: about 350 × 750 studs. Gameplay checks it against the rowing course.
+- What players do there that they can't in Westbridge: pools, boats, lakeside gardens, private parties. Gameplay proposes, once Level 17's business plan exists.
+- Names (Maison Vale, the neighborhoods, Cedar Lake) are Julie's yes. The portraits for its people come from Julie's 68 first.
