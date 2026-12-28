@@ -484,6 +484,20 @@ Floors.BY_JOB = {
 			{ x0 = -525.6, x1 = -521, z0 = -581, z1 = -571.5 }, -- behind the reception desk
 		},
 	},
+	-- (Level 15) The bandstand's floor on the Commons (Commons.luau bandstand: an octagon 25 across at 110, -634, its
+	-- deck's top 2.6), up its three steps on the south side: five strips inside its railings.
+	BandstandFloor = {
+		ground = "Westbridge Commons bandstand",
+		y = 2.6,
+		areas = {
+			{ x0 = 98.9, x1 = 121.1, z0 = -639, z1 = -629 }, -- across the middle
+			{ x0 = 101.5, x1 = 118.5, z0 = -629, z1 = -626 }, -- toward the steps
+			{ x0 = 105, x1 = 115, z0 = -626, z1 = -623 },
+			{ x0 = 101.5, x1 = 118.5, z0 = -642, z1 = -639 }, -- and the back
+			{ x0 = 105, x1 = 115, z0 = -645, z1 = -642 },
+		},
+		keepOut = {},
+	},
 } :: { [string]: Place }
 
 -- (Level 12) Truck Stop Cleaning's last step sweeps the same floor as today's store and lounge

@@ -1802,6 +1802,9 @@ function SiteMakers.addWorkSites(markers: Folder)
 				Vector3.new(area.x1 - area.x0, 0.2, area.z1 - area.z0),
 				Vector3.new((area.x0 + area.x1) / 2, area.y, (area.z0 + area.z1) / 2)
 			)
+			if entry.offBeds then
+				parts[#parts]:SetAttribute("AvoidNoGrass", true) -- (Level 15: layoutSpots)
+			end
 		end
 		if entry.at then
 			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(entry.at[1], entry.at[2], entry.at[3]))
@@ -4690,6 +4693,19 @@ local function pickupList(job: Job): { number }
 end
 
 -- What everyone's screen needs to show a job's work (the spots and which are cleared).
+-- (Level 15) The sites of the older jobs that plant this one's beds (Config/Jobs `replants`): their finished
+-- flowers make way for its weeds.
+local function replanted(job: Job): { string }
+	local site, out = sites[job.siteId], {}
+	for _, older in Jobs[job.jobId].replants or {} do
+		local id = site and siteByAddress[`{site.address}|{older}`]
+		if id then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
 local function workInfo(job: Job)
 	local cleared = {}
 	for index in job.cleared do
@@ -4710,6 +4726,7 @@ local function workInfo(job: Job)
 		-- Each step's tool values (Util/Gear), so screens clear what the server will accept.
 		tools = job.gear.steps,
 		back = job.back, -- only a home's beds (a yard job, and plantGardens)
+		replants = replanted(job),
 	}
 end
 
@@ -6269,6 +6286,9 @@ function JobService.Start()
 						startWork(job, site)
 						closeArea(player, job, site) -- (Level 11) a closed work area, from now until it ends
 						kept[job.siteId] = nil -- clients take the old finished work away when this starts
+						for _, older in replanted(job) do
+							kept[older] = nil -- ((Level 15) and an older job's flowers, in the same beds)
+						end
 						local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
 						EquipmentService.give(
 							player,

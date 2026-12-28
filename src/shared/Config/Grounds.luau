@@ -405,6 +405,20 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 15) The gravel path round the bandstand's lawns (Commons.luau: 4 wide, top 0.2): along the north,
+	-- behind the bandstand, and down both sides as far as the lawns go. The same path as the event lawns'.
+	BandstandPath = {
+		{
+			name = "Westbridge Commons gravel path, north",
+			coverage = 0.9,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 38, x1 = 182, z0 = -662, z1 = -658, y = 0.2 },
+				{ x0 = 38, x1 = 42, z0 = -658, z1 = -625, y = 0.2 },
+				{ x0 = 178, x1 = 182, z0 = -658, z1 = -625, y = 0.2 },
+			},
+		},
+	},
 	-- (Level 15) The club plaza, east of the square whose leaves are blown (Config/Leaves ClubPlazaCare): round the
 	-- pavilion (x 100..130, z -488..-472) and in among the bike racks. The same ground as the leaves.
 	ClubPlazaLitter = {

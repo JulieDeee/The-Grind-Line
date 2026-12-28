@@ -27,6 +27,12 @@ timed:** `gameplay/property-work`, `WHOLE_PROPERTIES_SERVER.md` "What a stop is"
 - **The six approved lines** about a company, one at a time.
 - **6,500 XP from Level 14 to 15,** and 90% Westbridge calls. Both come with the switch.
 
+- **The two big lawns** (branch `gameplay/level15-lawns`, 2026-12-28), as approved:
+  - **Bandstand Lawns** (Ms. Tran): both lawns beside the bandstand, 988 marks; its floor swept; the litter on the gravel path round them. The path is
+    the event lawns' too, so while one player works there, no other gets a job on the same path.
+  - **Community Center Grounds** (Mr. Collins): the front and north lawns, 696 marks, then all four flower beds. The flowers an older garden job left
+    there go when this one starts, so nobody pulls weeds from between them.
+
 ## Tested on disk
 
 - Every pay and XP figure follows the framework and matches the plan.
@@ -94,6 +100,27 @@ still mown in three strips. It kept the 210 s and $440 of the plan.
   were worked out, not played, and some of the jobs have changed since, so none should be quoted before it's timed again. They are Event Setup, Shop
   Parcels, Market Restock, Dry Goods Run, Hartwell Restock, Catering Drop, Storefront Windows, Yard Cleanup, Warehouse Sweep, Produce Rack Sweep and
   Harvest Aisle Sweep.
+
+### The big lawns, reckoned again (2026-12-28, on paper; none is timed yet)
+
+The approved prices came from guesses at 4 to 6 marks a second. Today's lawns were timed at 8 to 10. So four of the five look shorter than their
+prices, and the park may not be:
+
+| Job | Level | Approved | Marks | Mowing at 8.5 a second | The rest | Reckoned | The framework says |
+|---|---|---|---|---|---|---|---|
+| Bandstand Lawns | 15 | 180 s, $375, 265 | 988 | 116 s, less on an open lawn | the floor 15 s, the path's litter 15 to 25 s | **about 150 s** | $315, 225 |
+| Community Center Grounds | 15 | 225 s, $470, 260 | 696 | 82 s, more round the front beds | the four beds, 79 s when timed | **165 to 180 s** | $345 to $375, 200 to 215 |
+| Trail Grounds | 16 | 195 s, $405, 280 | 1,084 | 128 s | the trail's litter, about 30 s | **about 165 s** | $345, 245 |
+| The Green | 16 | 255 s, $530, 290 | 1,671 | 197 s | the footpath's litter, about 12 s | **about 210 s** | $440, 245 |
+| Park Lawns and Loop | 17 | 225 s, $470, 260 | 826 | 97 s; its other lawn went at 4 a second in 2026-12-20's test | the loop's litter, about 20 s | **120 to 225 s** | time it first |
+
+- **The Community Center's can't pay less than $400:** that's what Full Grounds Gardening pays for the beds alone.
+- **What I'd do: the same as for the whole properties. They keep their pay and get more work,** until the time fits it:
+  - **Bandstand Lawns:** the litter all the way round the gravel path, not only at the lawns' end. That's about 30 s more: 180 s.
+  - **Community Center Grounds:** the leaves off the forecourt and the front walk, and the front lawn's litter. That's 40 to 45 s more: about 225 s.
+  - **Trail Grounds and The Green:** the leaves under their trees, 30 to 45 s.
+- **Both Level 15 lawns are built as approved, with the approved pay,** switched off. Nothing is added before a yes, and both are timed in Studio
+  before they open.
 
 ## Looked at in Studio
 

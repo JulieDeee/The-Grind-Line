@@ -752,6 +752,7 @@ local NPCs: { [string]: NPCDef } = {
 			"CenterGardening",
 			"FloorSweeping",
 			"GroundsCleanup",
+			"CommunityCenterGrounds", -- (Level 15)
 			-- (Level 15) Maplewood's eight front yards, a whole property (Config/Properties)
 			"OakLaneYards",
 			"BirchCourtYards",
@@ -786,6 +787,9 @@ local NPCs: { [string]: NPCDef } = {
 				"All the beds need work: the two out front and the ones along both wings. Weeding, raking and new flowers.",
 			},
 			-- (Level 15)
+			CommunityCenterGrounds = {
+				"The craft fair is this weekend! The front and north lawns need a mow, and all four flower beds need weeding and new flowers.",
+			},
 			OakLaneYards = {
 				"The neighbors want both streets looking their best. Could you take all eight front yards?",
 			},
@@ -1898,6 +1902,7 @@ local NPCs: { [string]: NPCDef } = {
 			"SouthGreenLake",
 			"LakeDogWalk", -- (dog walks: from Level 13, when players meet her)
 			"ClubPlazaCare", -- (Level 15)
+			"BandstandLawns",
 		},
 		-- (comes to work on the Commons)
 		dog = { name = "Scout", breed = "BlackLabrador", coat = "Black", nature = "Eager" },
@@ -1941,6 +1946,9 @@ local NPCs: { [string]: NPCDef } = {
 				"It's a lovely day for the lake! The south green needs a mow, and there's litter all the way round the lake path.",
 			},
 			-- (Level 15)
+			BandstandLawns = {
+				"There's music at the bandstand this weekend! Both lawns beside it need a mow, its floor needs a sweep, and there's litter on the gravel path.",
+			},
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! The square is covered in leaves, and there's litter all round the pavilion and the bike racks.",
 			},

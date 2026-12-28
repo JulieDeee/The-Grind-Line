@@ -245,6 +245,8 @@ export type JobDef = {
 	-- (Level 15) Jobs that don't ring again for a player who has finished this one, until their next visit: the
 	-- same leaves or windows twice in an evening (CallService offersFor).
 	quiets: { string }?,
+	-- (Level 15) Older jobs that plant the same beds: the flowers they left there go as this one's work starts.
+	replants: { string }?,
 	-- (Level 15) A stop of a whole property (Config/Properties): it never rings by itself.
 	stopOf: string?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
@@ -4364,7 +4366,53 @@ Jobs.FleetWashRouteSix = commercial("CarWash", {
 })
 Jobs.FleetWashRouteSix.steps = roundSteps("FleetWashRouteSix")
 
--- M5. Whole properties, in stops (Config/Properties; docs/gameplay/LEVEL_15_IDEAS.md section 1). Willow Crescent's
+-- M5. The big lawns (Julie, 2026-12-26: "we can start doing full grounds mowing at the bandstand the maplewood
+-- trails and any other large grassy area"; the figures are the approved list's, 2026-12-28, until they're timed in
+-- Studio). World counted the lawns. Ms. Tran's bandstand: the lawns either side of it (Config/WorkSites), its
+-- floor swept (Config/Floors), and the litter on the gravel path round them (Config/Grounds).
+Jobs.BandstandLawns = commercial("GroundsMowing", {
+	id = "BandstandLawns",
+	displayName = "Bandstand Lawns",
+	work = "lawn mowing, sweeping and litter pickup",
+	done = "the bandstand",
+	order = 184,
+	unlockLevel = 15,
+	pending = LEVEL_15_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { Landscaping = 95, Cleaning = 55, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 75,
+})
+Jobs.BandstandLawns.led = true
+Jobs.BandstandLawns.steps[1].label = "Mow both lawns"
+addSteps("BandstandLawns", "FloorSweeping", "BandstandFloor", "Sweep the bandstand")
+Jobs.BandstandLawns.steps[2].coverage = 0.6 -- (a small floor, as the inside jobs')
+addSteps("BandstandLawns", "GroundsCleanup", "BandstandPath", "Pick up the gravel path's litter")
+Jobs.BandstandLawns.steps[3].cellSize = 3
+-- Mr. Collins's grounds: the Community Center's front and north lawns, then all four of its flower beds, as in
+-- Full Grounds Gardening (whose last level is 14). Maplewood's XP is held back, as for the front yards below.
+Jobs.CommunityCenterGrounds = commercial("GroundsMowing", {
+	id = "CommunityCenterGrounds",
+	displayName = "Community Center Grounds",
+	work = "lawn mowing and garden work",
+	done = "the lawns and the flower beds",
+	place = "Maplewood Community Center",
+	order = 185,
+	unlockLevel = 15,
+	pending = LEVEL_15_WAITS,
+	pay = 470,
+	xp = 260,
+	skills = { Landscaping = 190, CustomerService = 10 },
+	estimatedSeconds = 225,
+	minSeconds = 95,
+})
+Jobs.CommunityCenterGrounds.led = true
+Jobs.CommunityCenterGrounds.replants = { "GroundsGardening", "CenterGardening" }
+Jobs.CommunityCenterGrounds.steps[1].label = "Mow the front and north lawns"
+addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull the weeds")
+
+-- M6. Whole properties, in stops (Config/Properties; docs/gameplay/LEVEL_15_IDEAS.md section 1). Willow Crescent's
 -- nine front yards for Mr. Langford, three at a time, and Maplewood's eight for Mr. Collins, a street at a
 -- time. Maplewood's XP is held back: a Westbridge job earns at least 10% more XP a minute than any there.
 local function yards(id: string, def: { [string]: any })
@@ -4481,7 +4529,7 @@ yards("BirchCourtYards", {
 	skill = 150,
 })
 
--- M8. What each takes the place of.
+-- M7. What each takes the place of.
 for id, bigger in
 	{
 		TownHallLawn = "TownHallCare",

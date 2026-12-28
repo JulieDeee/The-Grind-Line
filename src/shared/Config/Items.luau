@@ -160,6 +160,7 @@ local GARDEN_JOBS = {
 	-- (Level 14)
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
+	"CommunityCenterGrounds", -- (Level 15)
 }
 local DOG_JOBS = {
 	"DogWalking",
@@ -195,6 +196,8 @@ local MOW_JOBS = {
 	"EventLawnEast",
 	"SouthGreenLake",
 	-- (Level 15)
+	"BandstandLawns",
+	"CommunityCenterGrounds",
 	"TownHallCare",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
@@ -384,6 +387,7 @@ local BROOM_JOBS = {
 	"EconomyCare",
 	"PremierCare",
 	"AcademyCare",
+	"BandstandLawns", -- (Level 15)
 }
 -- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
 local PAINT_JOBS = {
@@ -446,6 +450,7 @@ local TRASH_JOBS = {
 	"EventLawnEast",
 	"SouthGreenLake",
 	"ClubPlazaCare", -- (Level 15)
+	"BandstandLawns",
 	"HouseCleaning",
 	"HomeCleaning",
 }
@@ -456,6 +461,8 @@ local LEVEL_15_JOBS = {
 	"FleetWashRouteSix",
 	"ClubPlazaCare",
 	"TownHallCare",
+	"BandstandLawns",
+	"CommunityCenterGrounds",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
 	"WillowYardsSevenToNine",
@@ -463,7 +470,9 @@ local LEVEL_15_JOBS = {
 	"BirchCourtYards",
 }
 if not (Levels.LEVEL_14 and Levels.LEVEL_15) then
-	for _, list in { DOG_JOBS, MOW_JOBS, CAR_JOBS, WINDOW_JOBS, BLOWER_JOBS, TRASH_JOBS } do
+	for _, list in
+		{ DOG_JOBS, GARDEN_JOBS, MOW_JOBS, CAR_JOBS, WINDOW_JOBS, BLOWER_JOBS, BROOM_JOBS, TRASH_JOBS }
+	do
 		for i = #list, 1, -1 do
 			if table.find(LEVEL_15_JOBS, list[i]) then
 				table.remove(list, i)

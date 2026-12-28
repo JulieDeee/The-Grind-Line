@@ -24,6 +24,8 @@ export type Site = {
 	jobId: string,
 	-- Invisible markers over these areas, the work on their tops (a lawn's grass).
 	areas: { Area }?,
+	-- (Level 15) Leaves out what's marked NoGrass there (flower beds, walks), as the lawns made on the map do.
+	offBeds: boolean?,
 	-- Or one marker here { x, y, z }: the pin and where the player arrives (a car's bay). (Level 12)
 	-- With a layout too, only here: the work starts here and goes on to the layout (event serving).
 	at: { number }?,
@@ -329,6 +331,29 @@ WorkSites.LIST = {
 			{ x0 = -97.5, x1 = -38, z0 = -506, z1 = -457, y = 0.12 },
 		},
 		property = "Westbridge Town Hall lawn",
+	},
+	-- (Level 15) The Community Center's two lawns, the same as its Grounds Mowing's (src/kit/CommunityCenter.luau
+	-- jobSites): the front one, first (the pin's on the forecourt), and the one past the north wing.
+	{
+		address = "Community Center",
+		jobId = "CommunityCenterGrounds",
+		areas = {
+			{ x0 = 23, x1 = 56, z0 = -159, z1 = -71, y = 0 },
+			{ x0 = 23, x1 = 94, z0 = -185, z1 = -159, y = 0 },
+		},
+		offBeds = true,
+	},
+	-- (Level 15) Ms. Tran's lawns either side of the bandstand, at the event lawn's north end, 13 and more from an
+	-- event's chairs: a work area of their own. The gravel path round them is part of the two event lawns' paths.
+	{
+		address = "Westbridge Commons",
+		jobId = "BandstandLawns",
+		areas = {
+			{ x0 = 42, x1 = 110, z0 = -658, z1 = -625, y = 0.12 },
+			{ x0 = 110, x1 = 178, z0 = -658, z1 = -625, y = 0.12 },
+		},
+		property = "Westbridge Commons bandstand lawns",
+		holds = { "Westbridge Commons gravel path, southwest", "Westbridge Commons gravel path, southeast" },
 	},
 	-- (Level 13) Ms. Tran (Westbridge Commons, tools/westbridge-build/Commons.luau): the event lawn's
 	-- two south corners, 68 by 33 each (top y 0.12), clear of the event setup (its last tables at z

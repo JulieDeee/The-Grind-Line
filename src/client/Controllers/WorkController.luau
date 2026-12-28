@@ -1893,6 +1893,14 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		kept[siteId :: string] = nil
 		cleanup(old, 0)
 	end
+	-- (Level 15) So do the flowers of the older jobs in the same beds (JobService replanted).
+	for _, id in if type(info.replants) == "table" then info.replants else {} do
+		local older = if type(id) == "string" then kept[id] else nil
+		if older then
+			kept[id] = nil
+			cleanup(older, 0)
+		end
+	end
 	local folder = Instance.new("Folder")
 	folder.Name = "JobWork"
 	folder.Parent = Workspace

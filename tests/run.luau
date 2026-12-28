@@ -1369,6 +1369,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		LakeDogWalk = 11, NeighborhoodDogWalk = 13,
 		-- (Level 15, off: docs/gameplay/LEVEL_15_IDEAS.md) its single jobs (their own test)
 		ClubPlazaCare = 15, TownHallCare = 15, BigNeighborhoodWalk = 15, FleetWashRouteSix = 15,
+		BandstandLawns = 15, CommunityCenterGrounds = 15,
 		-- and the whole properties' stops (their own tests)
 		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
 		OakLaneYards = 15, BirchCourtYards = 15,
@@ -1391,7 +1392,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 75, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, Level 15's four and its properties' five stops; every other one is measured and priced")
+	eq(nPending, 77, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, Level 15's six and its properties' five stops; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -22616,13 +22617,16 @@ test("Level 14's switch: off, levels stop at 13 and its jobs wait; on, they go t
 end)
 
 -- (Level 15, docs/gameplay/LEVEL_15_IDEAS.md; Julie, 2026-12-26 and 27) Its single jobs, the same way. `cs`: Customer
--- Service, 15 for a round of vehicles.
-type Fifteen = { npcs: string, family: string, older: { string }, s: number, pay: number, xp: number, cs: number? }
+-- Service, 15 for a round of vehicles. `maple`: a Maplewood job, whose XP is held back.
+type Fifteen = { npcs: string, family: string, older: { string }, s: number, pay: number, xp: number, cs: number?, maple: boolean? }
 local FIFTEEN: { [string]: Fifteen } = {
 	ClubPlazaCare = { npcs = "Tran", family = "Outside", older = {}, s = 75, pay = 155, xp = 130 },
 	TownHallCare = { npcs = "Bennett", family = "Outside", older = { "TownHallLawn" }, s = 225, pay = 470, xp = 320 },
 	BigNeighborhoodWalk = { npcs = "Chen,Vasquez", family = "Pack", older = { "NeighborhoodDogWalk" }, s = 225, pay = 470, xp = 320 },
 	FleetWashRouteSix = { npcs = "Delgado", family = "Fleet", older = { "FleetWashRoute" }, s = 180, pay = 375, xp = 265, cs = 15 },
+	-- (the big lawns: the approved list's figures, till they're timed)
+	BandstandLawns = { npcs = "Tran", family = "Outside", older = {}, s = 180, pay = 375, xp = 265 },
+	CommunityCenterGrounds = { npcs = "Collins", family = "Outside", older = {}, s = 225, pay = 470, xp = 260, maple = true },
 }
 -- A config module as the game loads it with Level 15's switch off, or on (Level 14's stays as it is, on).
 local function withLevel15(on: boolean, name: string): any
@@ -22691,7 +22695,7 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 			eq(job.pending, waiting[id].pending, `{id}: the same either way`)
 		end
 	end
-	eq(n, 4, "four single jobs")
+	eq(n, 6, "six single jobs")
 	eq(Calls.splitFor(15) == Calls.DISTRICT_SPLIT_15 and Calls.DISTRICT_SPLIT_15.share, 0.9, "90% Westbridge at 15 (Julie: \"2. yes\")")
 	eq(Calls.splitFor(14), Calls.DISTRICT_SPLIT_13, "85% at 14, as before")
 end)
@@ -22732,7 +22736,7 @@ test("Level 15's single jobs: the plan's pay and XP by the framework, each in pl
 		eq(job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved pay and XP`)
 		eq(job.minSeconds <= s * 0.45, true, `{jobId}: its minimum is well under its time`)
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
-		eq(job.xp, r5(70 * (s + 25) / 60 * 1.1), `{jobId}: XP by the framework`)
+		eq(job.xp, if want.maple then r5(1.04 * (s + 25)) else r5(70 * (s + 25) / 60 * 1.1), `{jobId}: XP by the framework`)
 		local main = 0
 		for skill, amount in job.skills do
 			main += if skill == "CustomerService" then 0 else amount
@@ -22753,7 +22757,7 @@ test("Level 15's single jobs: the plan's pay and XP by the framework, each in pl
 			eq(Jobs[jobId].unlockLevel == 15, false, `{item.id}: {jobId} isn't listed yet`)
 		end
 	end
-	local TOOL_JOB = { Mower = "GroundsMowing", Blower = "LeafBlowing", Washer = "WindowCleaning", TrashBag = "GroundsCleanup", Sponge = "CarWash", Leash = "GroupDogWalk" }
+	local TOOL_JOB = { Mower = "GroundsMowing", Blower = "LeafBlowing", Washer = "WindowCleaning", TrashBag = "GroundsCleanup", Sponge = "CarWash", Leash = "GroupDogWalk", Broom = "FloorSweeping", Trowel = "GroundsGardening", Rake = "GroundsGardening", WateringCan = "GroundsGardening" }
 	local itemsOn = withLevel15(true, "Items").LIST
 	for jobId in FIFTEEN do
 		for i, step in Jobs[jobId].steps do
@@ -23421,6 +23425,189 @@ test("Level 15's Town Hall: all 20 windows, washed and dried from the ground, on
 	world.advance(def.estimatedSeconds)
 	eq(JobService.getJob(p), nil, "done")
 	eq(world.data[p].Bank >= def.pay, true, "paid")
+end)
+
+test("Level 15's big lawns: where they are, their steps, and clear of the events and of the trail", function()
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local sites = {}
+	for _, site in WorkSites.LIST do
+		sites[site.jobId] = site
+	end
+	local function kinds(jobId: string): string
+		local out = {}
+		for _, step in Jobs[jobId].steps do
+			table.insert(out, `{step.kind}:{step.from or ""}`)
+		end
+		return table.concat(out, " ")
+	end
+	local function marks(areas: { any }): number
+		local n = 0
+		for _, a in areas do
+			local cols, rows = Grid.layout(a.x1 - a.x0, a.z1 - a.z0, 2)
+			n += cols * rows
+		end
+		return n
+	end
+	-- the bandstand: 494 marks each side, once the 84 under it, its steps and its beds are out (World, 2026-12-27)
+	local band = sites.BandstandLawns
+	eq(kinds("BandstandLawns"), "Grass: Dust:BandstandFloor Trash:BandstandPath", "the lawns, the floor, the path")
+	eq(marks(band.areas) - 2 * 84, 988, "World's count")
+	local path = Grounds.BY_JOB.BandstandPath[1]
+	for _, a in path.areas do
+		eq(a.x1 <= 42 or a.x0 >= 178 or a.z1 <= -658, true, "the path is beside the lawns, not on them")
+		eq(a.x1 - a.x0 == 4 or a.z1 - a.z0 == 4, true, "the gravel's own width")
+	end
+	for jobId, site in sites do
+		if site.address == "Westbridge Commons" and jobId ~= "BandstandLawns" then
+			eq(site.property ~= band.property, true, `{jobId}: another lawn, its own lock`)
+		end
+		for _, mark in if site.layout then site.layout.marks else {} do
+			eq(mark.z > -625 + 8 or mark.z < -658 or mark.x < 42 or mark.x > 178, true, `{jobId}: an event never stands on these`)
+		end
+	end
+	-- the event lawns' litter is on the same path: held together, so two people never pick up one path
+	for _, id in { "EventLawnPathWest", "EventLawnPathEast", "EventLawnPathWestLong", "EventLawnPathEastLong" } do
+		eq(table.find(band.holds, Grounds.BY_JOB[id][1].name) ~= nil, true, `{id}: held`)
+	end
+	-- its floor: an octagon 25 across, the strips inside the railings (0.8 in), none over another
+	local floor = Floors.BY_JOB.BandstandFloor
+	eq(floor.y, 2.6, "the deck's top")
+	local half = 12.5 - 0.8
+	for i, a in floor.areas do
+		for _, x in { a.x0 - 110, a.x1 - 110 } do
+			for _, z in { a.z0 + 634, a.z1 + 634 } do
+				eq(math.abs(x) <= half and math.abs(z) <= half, true, `strip {i}: on the deck`)
+				eq((math.abs(x) + math.abs(z)) / math.sqrt(2) <= half + 0.01, true, `strip {i}: inside its corners`)
+			end
+		end
+		for j = i + 1, #floor.areas do
+			local b = floor.areas[j]
+			eq(a.x1 <= b.x0 or b.x1 <= a.x0 or a.z1 <= b.z0 or b.z1 <= a.z0, true, `strips {i} and {j}: apart`)
+		end
+	end
+	-- the Community Center: today's two lawns, exactly as the map has them, and all four beds
+	eq(
+		kinds("CommunityCenterGrounds"),
+		"Grass: Weed:CenterGardening Leaves:CenterGardening Plant:CenterGardening Water:CenterGardening",
+		"the lawns, then the garden"
+	)
+	eq(Jobs.CommunityCenterGrounds.steps[5].sameSpotsAs, 4, "the flowers just planted are watered")
+	local center = sites.CommunityCenterGrounds
+	eq(center.offBeds, true, "never over the beds or the walks")
+	eq(center.property, nil, "the Center's own lock: never at once with its other work outside")
+	local a, b = center.areas[1], center.areas[2]
+	eq(a.x0 == 23 and a.x1 == 56 and a.z0 == -159 and a.z1 == -71, true, "the front lawn")
+	eq(b.x0 == 23 and b.x1 == 94 and b.z0 == -185 and b.z1 == a.z0, true, "the north one, from its edge")
+	-- it pays more than each older job whose work it does
+	for _, older in { "CenterGardening", "GroundsGardening", "GroundsMowing" } do
+		eq(Jobs.CommunityCenterGrounds.pay > Jobs[older].pay, true, `more than {older}`)
+	end
+end)
+
+test("Level 15's big lawns on the real server: the bandstand, and the Center's beds after an older job's flowers", function()
+	local V = require("@lune/roblox").Vector3
+	local world = require("./server-sandbox").new({
+		real = { "JobService" },
+		patch = {
+			Levels = function(source: string): string
+				return (source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = true\n"))
+			end,
+		},
+		prepare = function(w: any)
+			-- the Center's four beds, as its builder marks them (and the older job's two, the same soil)
+			local function bed(x: number, z: number, wide: number, deep: number, jobType: string)
+				local part = w.part("Soil", x, 0.3, z, { JobType = jobType, Address = "Community Center" })
+				part.Size = V.new(wide, 0.6, deep)
+				part:SetAttribute("NoGrass", true)
+			end
+			for _, z in { -146, -90 } do
+				bed(40, z, 4, 26, "CenterGardening")
+				bed(40, z, 4, 26, "GroundsGardening")
+				bed(48, z, 3, 24, "CenterGardening")
+			end
+		end,
+	})
+	local JobService = world.service("JobService")
+	local data = world.require("src/Server/Data/Template")
+	data.TotalXP, data.Bank = 200000, 0
+	local p = world.join(data)
+	local function begin(npcId: string, jobId: string): any
+		local site = JobService.siteFor(npcId, jobId, p)
+		eq(site ~= nil and JobService.isFree(site, p) and JobService.reserve(p, site), true, `{jobId}: a place to start`)
+		JobService.begin(p, { id = jobId, npcId = npcId, jobId = jobId, siteId = site })
+		local start = world.last("JobUpdate").target
+		world.moveTo(p, start.X, start.Y + 3, start.Z)
+		world.advance(1)
+		local job = JobService.getJob(p)
+		eq(job.phase, "Working", `{jobId}: at work`)
+		return job
+	end
+	local function clear(job: any)
+		local range, s = job.steps[job.step], job.step
+		local turns = 0
+		while JobService.getJob(p) == job and job.step == s and turns < 400 do
+			turns += 1
+			local list, first: any = {}, nil
+			for i = range.first, range.last do
+				if not job.cleared[i] then
+					first = first or job.spots[i]
+					if (job.spots[i] - first).Magnitude < 8 and #list < 90 then
+						table.insert(list, i)
+					end
+				end
+			end
+			if not first then
+				break
+			end
+			world.moveTo(p, first.X, first.Y + 3, first.Z)
+			world.advance(4)
+			world.send(p, "JobAction", list)
+		end
+	end
+	local function finish(job: any)
+		for _ = 1, #job.steps do
+			clear(job)
+		end
+		world.advance(world.config("Jobs")[job.jobId].estimatedSeconds)
+		eq(JobService.getJob(p), nil, `{job.jobId}: done`)
+	end
+
+	-- the bandstand: the lawns, the floor at its own height, the path; held from the event lawns' paths meanwhile
+	local job = begin("Tran", "BandstandLawns")
+	local other = world.join(data)
+	eq(JobService.isFree(JobService.siteFor("Tran", "EventLawnWest", other), other), false, "that path's litter is taken")
+	eq(#job.steps, 3, "three steps")
+	eq(job.steps[1].last, 2 * 34 * 17, "both lawns (the pretend place has no bandstand on them)")
+	for i = job.steps[2].first, job.steps[2].last do
+		eq(math.abs(job.spots[i].Y - 2.6) < 0.01, true, "dust on the deck")
+	end
+	eq(job.steps[2].last - job.steps[2].first + 1 >= 25, true, "a floor's worth")
+	for i = job.steps[3].first, job.steps[3].last do
+		eq(math.abs(job.spots[i].Y - 0.2) < 0.01, true, "litter on the gravel")
+	end
+	local before = world.data[p].Bank
+	finish(job)
+	eq(world.data[p].Bank - before >= 375, true, "paid")
+	eq(JobService.isFree(JobService.siteFor("Tran", "EventLawnWest", other), other), true, "and the path is free")
+
+	-- the Center: the older job's flowers stay up until the bigger one starts, and then make way
+	local small = begin("Collins", "GroundsGardening")
+	local smallSite = small.siteId
+	finish(small)
+	local _, finished = world.ask(p, "GetWork")
+	eq(finished[smallSite] ~= nil, true, "its flowers stay up")
+	job = begin("Collins", "CommunityCenterGrounds")
+	eq(#job.steps, 5, "the lawns and four garden steps")
+	for i = 1, job.steps[1].last do
+		local at = job.spots[i]
+		local over = (math.abs(at.X - 40) < 2 or math.abs(at.X - 48) < 1.5) and (math.abs(at.Z + 146) < 12 or math.abs(at.Z + 90) < 12)
+		eq(over, false, "no grass over a flower bed")
+	end
+	_, finished = world.ask(p, "GetWork")
+	eq(finished[smallSite], nil, "the old flowers make way")
+	finish(job)
+	_, finished = world.ask(p, "GetWork")
+	eq(finished[job.siteId] ~= nil, true, "and the new ones stay")
 end)
 
 -- (Level 15) Whole properties, in stops (Config/Properties, Util/PropertyRules; docs/gameplay/LEVEL_15_IDEAS.md
