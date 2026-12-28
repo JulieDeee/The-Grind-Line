@@ -80,13 +80,46 @@ SQ.LAMPS = {
 	round(18.5, 45), round(18.5, 135), round(18.5, 225), round(18.5, 315), -- round the fountain, outside its ring
 }
 SQ.BINS = { { 52, -1004.6 }, { 92, -1004.6 }, { 111 + 15.2, -966 - 11 }, { 111 - 15.2, -966 + 11 }, { 72, -926 }, { 151, -926 } }
--- Bollards where the square meets Market Street's sidewalk at the crossings: no cars (Gameplay)
-SQ.BOLLARDS_AT = { 36, 111 }
--- Crossings over Market Street, for T&L to agree: 6 wide, a kerb ramp each side
-SQ.CROSSINGS = {
-	{ "at the boulevard (Market Street's east arm)", 33, 39 },
-	{ "on the square's axis", 108, 114 },
+-- Bollards at the square's two openings: no cars (Gameplay). T&L (2026-12-28): Premier Automotive's,
+-- 0.64 thick and 4.9 apart (4.26 clear: a player walks through, the narrowest car, 6.4, can't); the
+-- mid-block crossing's landing with the gap on the axis, and four across the way in from the boulevard
+-- between its two planters (z -979 to -953), 5.2 apart. None at the junction crossing: it lands on the
+-- boulevard's sidewalk. (A pickup clears a 0.6 kerb, so the square isn't sealed; T&L and World: the
+-- openings only.)
+SQ.BOLLARD = 0.64
+SQ.BOLLARDS = {
+	{ 103.65, -1022.6 }, { 108.55, -1022.6 }, { 113.45, -1022.6 }, { 118.35, -1022.6 },
+	{ 37, -973.8 }, { 37, -968.6 }, { 37, -963.4 }, { 37, -958.2 },
 }
+-- Crossings, agreed with T&L (2026-12-28): 6 wide, painted as Maplewood's, kerb ramps let into the
+-- sidewalk (as at Linden Court), stop lines; World paints them with the square, and T&L adds them to
+-- Traffic.CROSSWALKS under these names when Westbridge's traffic starts (nothing in Config now).
+-- { name, x0, x1, z0, z1, stop lines { x0, x1, z0, z1 } }
+SQ.CROSSINGS = {
+	{ "MarketEast", 24, 30, -1051, -1029, { { 31.1, 31.7, -1051, -1040 } } }, -- the boulevard sidewalk's own line; westbound stop line x 31.4
+	{ "MarketSquare", 108, 114, -1051, -1029, { { 105.7, 106.3, -1040, -1029 }, { 115.7, 116.3, -1051, -1040 } } },
+	{ "BoulevardMarketSouth", -24, 24, -1024, -1018, { { 3, 24, -1016.9, -1016.3 } } }, -- northbound stop line z -1016.6
+}
+-- The greybox leaves out the sidewalk's corner pieces at the junction (the boulevard's sidewalks stop at
+-- z -1024 and -1056, Market's start at x 30): the crossings land on them, so they're filled with it
+SQ.CORNERS = { { 24, 30, -1029, -1024 }, { 24, 30, -1056, -1051 }, { -30, -24, -1029, -1024 } }
+-- Room for a café's outdoor tables (Julie, 2026-12-28: Ms. Sterling "could be a cafe if were going to have
+-- one in downtown"). Space only: no café is planned or approved. On the south walk, on the fountain's
+-- axis, in front of the middle of Restaurant row; a walk of 6 is left between it and the tree grates.
+SQ.CAFE = { x0 = 95, x1 = 127, z0 = -926, z1 = -911.5 }
+-- Work areas, shown on the picture for Julie (Gameplay's proposal, docs/gameplay/PARK_SHOP_SQUARE_JOBS.md):
+-- Square Wash does one part a visit, with the fountain's ring each time
+SQ.WASH = {
+	{ "Wash 1: the promenade", 31.5, -1022.5, 188.5, -1006 },
+	{ "Wash 2: the event space", 138, -998, 178, -938 },
+	{ "Wash 3: the sitting area and the way in", 31.5, -1006, 128, -954 },
+	{ "Wash 4: the south garden and walk", 31.5, -954, 188.5, -911.5 },
+}
+-- Market Day Setup's six stall tables (8 x 3) and 24 chairs, on the event space
+SQ.STALLS = {}
+for _, x in { 147, 169 } do
+	for _, z in { -984, -968, -952 } do table.insert(SQ.STALLS, { x, z }) end
+end
 
 ----------------------------------------------------------------------------------------------------
 -- Checks
@@ -191,8 +224,43 @@ local tris = #SQ.TREES * SQ.TRI.Maple
 print(string.format("6. Trees: %d maples in grates, about %d triangles within 250 studs", #SQ.TREES, tris))
 print(string.format("7. Lamps: %d (at most 16), none casting shadows; benches %d (and the sitting area's %d), bins %d", #SQ.LAMPS, #SQ.BENCHES, #SQ.SIT_BENCHES, #SQ.BINS))
 check(#SQ.LAMPS <= 16, "more than 16 lights")
-print("8. Crossings over Market Street (for T&L), 6 wide with a kerb ramp each side, bollards behind:")
-for _, c in SQ.CROSSINGS do print(string.format("   %s: x %d..%d, from the square's sidewalk (z -1024) to the north sidewalk (z -1056)", c[1], c[2], c[3])) end
+print("8. Crossings, agreed with T&L (names for Traffic.CROSSWALKS later), 6 wide, kerb ramps let into the sidewalk:")
+for _, c in SQ.CROSSINGS do
+	local ew = c[3] - c[2] <= 6.01
+	print(string.format("   %s: x %s..%s, z %s..%s, %d stop line%s", c[1], f1(c[2]), f1(c[3]), f1(c[4]), f1(c[5]), #c[6], #c[6] == 1 and "" or "s"))
+	check(math.abs((if ew then c[3] - c[2] else c[5] - c[4]) - 6) < 0.01, c[1] .. " isn't 6 wide")
+end
+-- bollards: a player passes between each pair (3.5 or more clear, the walking guide), the narrowest car
+-- (6.4) doesn't, and that holds at the planters' ends too
+local function gaps(list, ends)
+	local out = {}
+	for i = 2, #list do table.insert(out, len(list[i], list[i - 1]) - SQ.BOLLARD) end
+	for _, e in ends or {} do table.insert(out, e) end
+	return out
+end
+local mid, way = {}, {}
+for _, b in SQ.BOLLARDS do table.insert(if b[2] < -1020 then mid else way, b) end
+local wayEnds = { math.abs(way[1][2] - -979) - SQ.BOLLARD / 2, math.abs(-953 - way[#way][2]) - SQ.BOLLARD / 2 }
+local lo, hi = math.huge, 0
+for _, g in gaps(mid) do lo, hi = math.min(lo, g), math.max(hi, g) end
+for _, g in gaps(way, wayEnds) do lo, hi = math.min(lo, g), math.max(hi, g) end
+print(string.format("9. Bollards: %d (0.64 thick), clear between them %s to %s (a player 3.5, the narrowest car 6.4)", #SQ.BOLLARDS, f1(lo), f1(hi)))
+check(lo >= 3.5 and hi < 6.4, "a bollard gap is too narrow to walk or wide enough for a car")
+check(math.abs((mid[2][1] + mid[3][1]) / 2 - F.x) < 0.01, "the mid-block bollards' gap isn't on the axis")
+-- the café's space: nothing stands in it, and the south walk keeps 5 or more between it and the tree grates
+local cafe = SQ.CAFE
+for _, t in things do
+	if not t[5] then check(not inRect({ t[2], t[3] }, cafe, t[4]), t[1] .. " at " .. f1(t[2]) .. "," .. f1(t[3]) .. " stands in the café's space") end
+end
+local grateSouth = -934 + 2
+print(string.format("10. Room for a café's tables (space only): %d x %d on the axis, x %d..%d, z %d..%d; %s left to walk past it", cafe.x1 - cafe.x0, cafe.z1 - cafe.z0, cafe.x0, cafe.x1, cafe.z0, cafe.z1, f1(cafe.z0 - grateSouth)))
+check(cafe.z0 - grateSouth >= 5, "less than 5 left to walk past the café's space")
+check(cafe.z1 <= SQ.z1 - SQ.KERB + 0.01 and cafe.x0 < F.x and cafe.x1 > F.x, "the café's space isn't on the axis inside the square")
+-- the market's stalls fit on the event space with a walk round each
+for _, s in SQ.STALLS do
+	check(inRect({ s[1], s[2] }, { x0 = E.x0 + 5.5, x1 = E.x1 - 5.5, z0 = E.z0 + 7, z1 = E.z1 - 7 }), "a market stall at " .. s[1] .. "," .. s[2] .. " leaves no walk round it")
+end
+print(string.format("11. Work areas: Square Wash in %d parts (the fountain's ring each time); %d market stalls and %d chairs fit the event space", #SQ.WASH, #SQ.STALLS, #SQ.STALLS * 4))
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL"))
 
 ----------------------------------------------------------------------------------------------------
@@ -202,9 +270,9 @@ local C = {
 	grass = "#8fb26a", asphalt = "#5f6064", walk = "#cfd2d6", pavers = "#d8cdb4", paversDark = "#b9a888", kerb = "#c6a47c",
 	water = "#7fb3cc", stone = "#d9ccb0", tree = "#3f6b32", grate = "#4a4a48", lamp = "#f2c14e", bench = "#6b4a2e",
 	bin = "#2f3a33", planter = "#efe6cf", soil = "#8a6a4a", flowers = "#e9c7d8", table = "#3c4a44", event = "#e6dcc4",
-	text = "#1d1d1d", greybox = "#ffffff", paint = "#f4f4f2",
+	text = "#1d1d1d", greybox = "#ffffff", paint = "#f4f4f2", ramp = "#e9ebed", wash = "#2f6fb0", cafe = "#b5651d",
 }
-local X0, Z0, X1, Z1, S = -8, -1066, 212, -856, 4.4
+local X0, Z0, X1, Z1, S = -36, -1066, 212, -856, 4.4
 local TOP = 66
 local W, H = math.floor((X1 - X0) * S), math.floor((Z1 - Z0) * S)
 local out = {}
@@ -230,25 +298,44 @@ local function text(x, z, s, size, extra)
 	emit(string.format('<text x="%.1f" y="%.1f" font-size="%.1f" text-anchor="middle" dominant-baseline="central" %s%s%s>%s</text>', px(x), pz(z), size or 12, fill, stroke, extra, esc(s)))
 end
 
--- the ground and the streets
+-- the ground and the streets (the greybox's: the boulevard 48 with a 6 median that stops 6 short of the
+-- junction, sidewalks 6; Market Street 22 with sidewalks 5)
 rect(X0, Z0, X1, Z1, C.grass)
-rect(X0, MARKET.asphalt[1], X1, MARKET.asphalt[2], C.asphalt)
-rect(X0, MARKET.south[1], X1, MARKET.south[2], C.walk)
-rect(X0, MARKET.north[1], X1, MARKET.north[2], C.walk)
-rect(X0, Z0, BLVD.asphalt, Z1, C.asphalt)
-rect(BLVD.asphalt, MARKET.south[2], BLVD.walk, Z1, C.walk)
-rect(BLVD.asphalt, Z0, BLVD.walk, MARKET.north[1], C.walk)
-rect(X0, MARKET.asphalt[1], BLVD.asphalt, MARKET.asphalt[2], C.asphalt)
--- lane paint
-for x = X0, X1, 12 do if x > BLVD.walk then rect(x, -1040.25, x + 6, -1039.75, "#e9c84a") end end
-text(150, -1040, "MARKET STREET", 13, 'font-weight="700" fill="#ffffff" stroke="none" letter-spacing="2"')
-text(10, -930, "WESTBRIDGE BOULEVARD", 12, string.format('font-weight="700" fill="#ffffff" stroke="none" letter-spacing="2" transform="rotate(-90 %.1f %.1f)"', px(10), pz(-930)))
--- the crossings (T&L to agree)
-for _, c in SQ.CROSSINGS do
-	for z = MARKET.asphalt[1] + 1, MARKET.asphalt[2] - 1, 2 do rect(c[2], z - 0.55, c[3], z + 0.55, C.paint) end
-	rect(c[2], MARKET.south[1], c[3], MARKET.south[2], "#e9ebed")
-	rect(c[2], MARKET.north[1], c[3], MARKET.north[2], "#e9ebed")
+rect(-24, Z0, 24, Z1, C.asphalt)
+rect(-3, -1018, 3, Z1, C.grass, 'stroke="#6f8f4e" stroke-width="1"')
+rect(-3, Z0, 3, -1062, C.grass, 'stroke="#6f8f4e" stroke-width="1"')
+for _, side in { { -30, -24 }, { 24, 30 } } do
+	rect(side[1], MARKET.south[2], side[2], Z1, C.walk)
+	rect(side[1], Z0, side[2], MARKET.north[1], C.walk)
 end
+rect(X0, MARKET.asphalt[1], X1, MARKET.asphalt[2], C.asphalt)
+for _, side in { { X0, -30 }, { 30, X1 } } do
+	rect(side[1], MARKET.south[1], side[2], MARKET.south[2], C.walk)
+	rect(side[1], MARKET.north[1], side[2], MARKET.north[2], C.walk)
+end
+-- the junction's corner pieces, which the greybox leaves out: filled, as the crossings land on them
+for _, c in SQ.CORNERS do rect(c[1], c[3], c[2], c[4], C.walk, 'stroke="#2f6fb0" stroke-width="1" stroke-dasharray="3 2"') end
+-- lane paint
+for x = 30, X1, 12 do rect(x + 2, -1040.25, x + 8, -1039.75, "#e9c84a") end
+text(160, -1036.5, "MARKET STREET", 13, 'font-weight="700" fill="#ffffff" stroke="none" letter-spacing="2"')
+text(-14, -935, "WESTBRIDGE BOULEVARD", 12, string.format('font-weight="700" fill="#ffffff" stroke="none" letter-spacing="2" transform="rotate(-90 %.1f %.1f)"', px(-14), pz(-935)))
+-- the crossings, agreed with T&L: zebra bars, stop lines, kerb ramps let into the sidewalk
+for _, c in SQ.CROSSINGS do
+	local x0, x1, z0, z1 = c[2], c[3], c[4], c[5]
+	if x1 - x0 <= 6.01 then
+		for z = z0 + 1, z1 - 1, 2 do rect(x0, z - 0.55, x1, z + 0.55, C.paint) end
+		rect(x0, MARKET.south[1], x1, MARKET.south[2], C.ramp, 'stroke="#9aa0a6" stroke-width="0.8"')
+		rect(x0, MARKET.north[1], x1, MARKET.north[2], C.ramp, 'stroke="#9aa0a6" stroke-width="0.8"')
+	else
+		for x = x0 + 1, x1 - 1, 2 do rect(x - 0.55, z0, x + 0.55, z1, C.paint) end
+		rect(-30, z0, -24, z1, C.ramp, 'stroke="#9aa0a6" stroke-width="0.8"')
+		rect(24, z0, 30, z1, C.ramp, 'stroke="#9aa0a6" stroke-width="0.8"')
+	end
+	for _, l in c[6] do rect(l[1], l[3], l[2], l[4], "#ffffff") end
+end
+text(111, -1059.5, "MarketSquare", 11, 'fill="#2f6fb0" font-weight="600"')
+text(42, -1059.5, "MarketEast", 11, 'fill="#2f6fb0" font-weight="600"')
+text(-12, -1012.5, "BoulevardMarketSouth", 11, 'fill="#2f6fb0" font-weight="600"')
 -- Restaurant row's site (not built) and the lawn round the square
 rect(REST.x0, REST.z0, REST.x1, REST.z1, C.greybox, 'stroke="#7a1fa2" stroke-width="2" stroke-dasharray="6 4" fill-opacity="0.55"')
 text((REST.x0 + REST.x1) / 2, (REST.z0 + REST.z1) / 2 - 3, "Restaurant row (site 17, not built): its front faces the square", 12)
@@ -259,11 +346,15 @@ rect(SQ.x0 + SQ.KERB, SQ.z0 + SQ.KERB, SQ.x1 - SQ.KERB, SQ.z1 - SQ.KERB, C.paver
 -- the paving's pattern: a darker band each 16 across, so it reads as laid stone
 for x = SQ.x0 + 16, SQ.x1 - 8, 16 do rect(x - 0.3, SQ.z0 + SQ.KERB, x + 0.3, SQ.z1 - SQ.KERB, C.paversDark, 'fill-opacity="0.5"') end
 for z = SQ.z0 + 16, SQ.z1 - 8, 16 do rect(SQ.x0 + SQ.KERB, z - 0.3, SQ.x1 - SQ.KERB, z + 0.3, C.paversDark, 'fill-opacity="0.5"') end
--- the event piece
+-- the event piece, with Market Day Setup's six stalls (8 x 3, four chairs each) drawn faintly
 rect(E.x0, E.z0, E.x1, E.z1, C.event, 'stroke="#9a7a4a" stroke-width="1.5" stroke-dasharray="6 4"')
-text((E.x0 + E.x1) / 2, (E.z0 + E.z1) / 2 - 4, "EVENT SPACE", 14, 'font-weight="700" letter-spacing="1"')
-text((E.x0 + E.x1) / 2, (E.z0 + E.z1) / 2 + 3, string.format("%d x %d, open and level", E.x1 - E.x0, E.z1 - E.z0), 11)
-text((E.x0 + E.x1) / 2, (E.z0 + E.z1) / 2 + 8, "markets, events, washed in parts", 11)
+for _, st in SQ.STALLS do
+	rect(st[1] - 1.5, st[2] - 4, st[1] + 1.5, st[2] + 4, "#ffffff", 'fill-opacity="0.55" stroke="#9a7a4a" stroke-width="1" stroke-dasharray="3 2"')
+	for _, dz in { -3, -1, 1, 3 } do rect(st[1] + 2.2, st[2] + dz - 0.6, st[1] + 3.4, st[2] + dz + 0.6, "#ffffff", 'fill-opacity="0.55" stroke="#9a7a4a" stroke-width="0.7"') end
+end
+text((E.x0 + E.x1) / 2, (E.z0 + E.z1) / 2 - 1.5, "EVENT SPACE", 14, 'font-weight="700" letter-spacing="1"')
+text((E.x0 + E.x1) / 2, (E.z0 + E.z1) / 2 + 4.5, string.format("%d x %d, open and level", E.x1 - E.x0, E.z1 - E.z0), 11)
+text((E.x0 + E.x1) / 2, E.z0 + 3, "market stalls shown faintly", 10, 'font-style="italic"')
 -- the fountain: the ring's band, the basin, the water, the fountain
 circle(F.x, F.z, F.r + F.ring + 0.6, C.paversDark)
 circle(F.x, F.z, F.r + F.ring, C.pavers)
@@ -309,10 +400,8 @@ end
 for _, b in SQ.BENCHES do bench(b, b[3], b[4]) end
 for _, b in SQ.SIT_BENCHES do bench(b, b[1], b[2] + 10) end
 for _, b in SQ.BINS do circle(b[1], b[2], 0.8, C.bin) end
--- bollards at the crossings' landings
-for _, c in SQ.CROSSINGS do
-	for x = c[2] - 0.5, c[3] + 0.5, 2.3 do circle(x, SQ.z0 + 0.6, 0.45, "#333") end
-end
+-- bollards at the two openings (drawn larger than their 0.64 so they show)
+for _, b in SQ.BOLLARDS do circle(b[1], b[2], 0.6, "#222") end
 -- trees in grates
 for _, t in SQ.TREES do
 	rect(t[2] - 2, t[3] - 2, t[2] + 2, t[3] + 2, C.grate)
@@ -320,25 +409,33 @@ for _, t in SQ.TREES do
 	circle(t[2], t[3], 0.6, "#4a3424")
 end
 for _, l in SQ.LAMPS do circle(l[1], l[2], 1.1, C.lamp, 'stroke="#222" stroke-width="1.2"') end
+-- the café's space (later) and the wash parts
+rect(SQ.CAFE.x0, SQ.CAFE.z0, SQ.CAFE.x1, SQ.CAFE.z1, C.cafe, 'fill-opacity="0.12" stroke="#b5651d" stroke-width="1.6" stroke-dasharray="5 3"')
+text((SQ.CAFE.x0 + SQ.CAFE.x1) / 2, (SQ.CAFE.z0 + SQ.CAFE.z1) / 2 - 2, "room for a café's tables", 10.5, 'fill="#8a4a12"')
+text((SQ.CAFE.x0 + SQ.CAFE.x1) / 2, (SQ.CAFE.z0 + SQ.CAFE.z1) / 2 + 2.5, "(space only, not planned)", 9.5, 'fill="#8a4a12" font-style="italic"')
+for _, w in SQ.WASH do rect(w[2], w[3], w[4], w[5], "none", 'stroke="#2f6fb0" stroke-width="1.4" stroke-dasharray="2 3"') end
+for i, at in { { 186, -1018 }, { 174.5, -994.5 }, { 34.5, -1002 }, { 34.5, -914.5 } } do
+	circle(at[1], at[2], 2.2, C.wash)
+	text(at[1], at[2], tostring(i), 11, 'fill="#ffffff" stroke="none" font-weight="700"')
+end
 -- the walks' labels
 text(150, -1018.5, "Market Street promenade", 10, 'font-style="italic"')
 text(150, -918, "the south walk", 10, 'font-style="italic"')
 text(70, -966, "in from the boulevard", 11, 'font-style="italic"')
-text(-1, -1045, "", 10)
-
 -- title, legend, north arrow, scale
-local head = string.format('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Segoe UI, Arial, sans-serif"><rect width="%d" height="%d" fill="%s"/>', W, H + TOP + 120, W, H + TOP + 120, W, H + TOP + 120, C.grass)
+local head = string.format('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Segoe UI, Arial, sans-serif"><rect width="%d" height="%d" fill="%s"/>', W, H + TOP + 146, W, H + TOP + 146, W, H + TOP + 146, C.grass)
 local title = string.format('<rect width="%d" height="%d" fill="#ffffff"/><text x="14" y="24" font-size="20" font-weight="700">%s</text><text x="14" y="42" font-size="12.5" fill="#444">%s</text><text x="14" y="57" font-size="12.5" fill="#444">%s</text>',
 	W, TOP, "45. Bridge Square: proposed plan (World Development, 2026-12-28)",
 	esc(string.format("%d x %d of warm pavers on Market Street: a fountain in a clear ring, an open event space, a sitting area under trees, raised planters,", SQ.x1 - SQ.x0, SQ.z1 - SQ.z0)),
-	esc(string.format("%d maples in grates, %d lamps (lights without shadows). It stands finished on its own; Restaurant row's terraces come later on its south walk.", #SQ.TREES, #SQ.LAMPS)))
+	esc(string.format("%d maples in grates, %d lamps (no shadows), three crossings agreed with T&L. Finished on its own; Restaurant row's terraces, a café's among them, come later.", #SQ.TREES, #SQ.LAMPS)))
 local ly = H + TOP + 18
-local legend = { string.format('<rect x="0" y="%d" width="%d" height="120" fill="#ffffff"/>', H + TOP, W) }
+local legend = { string.format('<rect x="0" y="%d" width="%d" height="146" fill="#ffffff"/>', H + TOP, W) }
 local items = {
 	{ "rect", C.pavers, "warm pavers (the Enterprise Center's)" }, { "rect", C.kerb, "sandstone band round the edge" }, { "rect", C.event, "event space, kept open" },
 	{ "rect", C.planter, "raised planter, painted sides" }, { "rect", C.table, "table with four chairs" }, { "circle", C.tree, "maple in a tree grate" },
-	{ "circle", C.lamp, "lamp, light without shadow" }, { "rect", C.bench, "bench" }, { "circle", C.bin, "litter bin; bollards at the crossings" },
-	{ "rect", C.paint, "crossing over Market Street (T&L to agree)" }, { "rect", C.greybox, "a site not built yet" }, { "circle", C.water, "the fountain's basin" },
+	{ "circle", C.lamp, "lamp, light without shadow" }, { "rect", C.bench, "bench" }, { "circle", C.bin, "litter bin; bollard at an opening" },
+	{ "rect", C.paint, "crossing (agreed with T&L), stop lines" }, { "rect", C.ramp, "kerb ramp; dashed blue: corner piece filled" }, { "circle", C.water, "the fountain's basin" },
+	{ "circle", C.wash, "Square Wash part (blue dots), ring each time" }, { "rect", "#f6ece0", "room for a café's tables, later" }, { "rect", C.greybox, "a site not built yet; faint: market stalls" },
 }
 for i, it in items do
 	local col, row = (i - 1) % 3, (i - 1) // 3
@@ -355,4 +452,4 @@ local tail = string.format('<g transform="translate(%d,%d)"><polygon points="0,-
 	W - 30, TOP + 34, W - 30 - bar, H + TOP - 20, bar, bar / 2, bar)
 local path = "docs/world/westbridge/45-bridge-square.svg"
 fs.writeFile(path, head .. table.concat(out, "\n") .. title .. table.concat(legend, "") .. tail .. "</svg>")
-print(path, W .. "x" .. (H + TOP + 120))
+print(path, W .. "x" .. (H + TOP + 146))

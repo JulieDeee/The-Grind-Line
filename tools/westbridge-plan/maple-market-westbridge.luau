@@ -18,6 +18,18 @@ local sub, len = WC.sub, WC.len
 -- The design
 ----------------------------------------------------------------------------------------------------
 local MM = {}
+-- Its names (Gameplay, 2026-12-28): the first shop is found by its address "Maple Market", letter for
+-- letter (windows, floor, sidewalk, Mr. Russo's jobs), and by its place MainStreet > Grocery (orders,
+-- routes, directions, townspeople). So this one has an address and a model name of its own, and its room
+-- is "Interior" (the shop's sounds find it that way). It carries none of the homes' tags (Interior Design).
+MM.ADDRESS = "Maple Market Westbridge" -- on the phone, on the map, in the code; the sign still says MAPLE MARKET
+MM.MODEL = "MapleMarketWestbridge" -- Workspace.Westbridge.MapleMarketWestbridge
+MM.ROOM = "Interior"
+MM.NO_TAGS = { "HomeFloor", "HomeBlind", "HomeBlindRail", "HomeLight", "InteriorLight" }
+-- Finishes inside (Interior Design, 2026-12-28): smooth painted walls in a plain warm white, the first
+-- shop's pale marble floor, the homes' warm white light
+MM.FINISH = { walls = "SmoothPlastic, warm white", floor = "Marble 232,226,212 (the first shop's)" }
+MM.LIGHT = { color = { 255, 233, 204 }, brightness = 1.2, range = 16, shadows = false }
 -- The shop's frame: lx across the front from west to east (world x = X + lx), lz into the shop from the
 -- front wall's outer face (world z = Z - lz). The front faces south, onto Market Street's north sidewalk.
 MM.X, MM.Z = -231, -1066
@@ -43,8 +55,9 @@ MM.PATH = { x1 = -254, z0 = -1078, z1 = -1073 } -- from the crescent's sidewalk 
 MM.SIDE = { x0 = -216, x1 = -206, z0 = -1090, z1 = -1066 } -- the side yard's pavers, up to the side door
 MM.SIDEDOOR = { 15.6, 20.6 } -- lz, in the east wall (5 wide, as every way here)
 MM.DROP = { x0 = -215, x1 = -210, z0 = -1087.5, z1 = -1081.5 } -- where the delivery's boxes wait
-MM.BINS = { { -207.3, -1088.4 }, { -207.3, -1085.9 }, { -207.3, -1083.4 } } -- two wheelie bins and a recycling bin
-MM.SCREEN = { x = -206, z0 = -1090, z1 = -1081.5 } -- a cedar screen behind the bins
+-- (Residential, 2026-12-28: bins on the Market Street side, away from home 9's windows)
+MM.BINS = { { -207.3, -1068.4 }, { -207.3, -1070.9 }, { -207.3, -1073.4 } } -- two wheelie bins and a recycling bin
+MM.SCREEN = { x = -206, z0 = -1075, z1 = -1066.5 } -- a cedar screen behind the bins
 MM.BIKE = { x = -211, z = -1061 } -- a two-hoop rack; the clear stop beside it
 MM.STANDS = { { -13, -4.5 }, { 4.5, 13 } } -- the produce stands (lx), on the forecourt's front
 MM.STAND_LZ = { -5.0, -7.6 } -- the stands' back and front (lz, outside the front wall)
@@ -54,7 +67,8 @@ MM.BED = { x0 = -264, x1 = -254, z0 = -1062.5, z1 = -1058 } -- one Maplewood bed
 MM.TREES = { { "Maple", -273, -1063 }, { "Maple", -256.5, -1094 }, { "Maple", -243, -1104 }, { "Maple", -221, -1103 } }
 MM.HEDGE = { x0 = -252, x1 = -208, z = -1115 } -- screens the shop's back from home 9's lot
 -- Inside (lx, lz). The floor inside the walls: lx -14.3 to 14.3, lz 0.7 to 23.3
-MM.COUNTER = { x0 = -9.3, x1 = -6.8, z0 = 3.5, z1 = 10.5 } -- the till on it, Ms. Pham behind it (west)
+-- (Interior Design, 2026-12-28: moved 2.2 in from lz 3.5, so no body wedges between its front end and the front wall)
+MM.COUNTER = { x0 = -9.3, x1 = -6.8, z0 = 5.7, z1 = 12.7 } -- the till on it, Ms. Pham behind it (west)
 MM.COOLERS = { x0 = 1, x1 = 13, z0 = 20.6, z1 = 23.3 } -- two drinks coolers (TCCooler, 6 wide each)
 MM.BAKERY = { x0 = -13, x1 = -5, z0 = 21.3, z1 = 23.3 } -- the first shop's wooden bakery racks
 MM.WALLSHELF = { x0 = 12.3, x1 = 14.3, z0 = 2, z1 = 15 } -- shelves along the east wall
@@ -66,7 +80,7 @@ MM.BOXES = {
 	{ -6.2, 22.3, -6.2, 19.5 },
 }
 MM.LIGHTS_IN = { { -6, 6 }, { 8, 6 }, { -6, 17 }, { 8, 17 } } -- ceiling lights, no shadows
-MM.LIGHTS_OUT = { { "porch", -250, -1076 }, { "side door", -215.6, -1088 } }
+MM.LIGHTS_OUT = { { "porch", -250, -1076 }, { "side door", -215.6, -1080.8 } } -- the side door's on its Market Street side
 
 ----------------------------------------------------------------------------------------------------
 -- Checks: Gameplay's list (PARK_SHOP_SQUARE_JOBS.md section 5), the big bodies, the neighbours
@@ -95,6 +109,7 @@ local ways = {
 	{ "the front windows to the middle shelves", MM.GONDOLA.z0 - IN.z0 },
 	{ "the east wall's shelves to the coolers (to the side door)", MM.COOLERS.z0 - MM.WALLSHELF.z1 },
 	{ "the way behind the counter", MM.BAKERY.z0 - MM.COUNTER.z1 },
+	{ "the counter's front end to the front wall", MM.COUNTER.z0 - IN.z0 },
 	{ "behind the counter (Ms. Pham's side)", MM.COUNTER.x0 - IN.x0 },
 	{ "the front door", MM.DOOR[2] - MM.DOOR[1] },
 	{ "the side door", MM.SIDEDOOR[2] - MM.SIDEDOOR[1] },
@@ -127,7 +142,7 @@ check(-MM.STAND_LZ[1] >= 5, "the produce stands are under 5 from the glass")
 check(math.abs(MM.CHALK.x - wx(0)) > 15, "the chalkboard stands in front of the shop's front")
 -- the delivery: the side door, the flat spot outside it, the bins beside it
 check(MM.DROP.x0 >= MM.SIDE.x0 and MM.DROP.x1 <= MM.SIDE.x1 and wz(MM.SIDEDOOR[1]) >= MM.DROP.z0 and wz(MM.SIDEDOOR[2]) <= MM.DROP.z1, "the delivery spot isn't outside the side door")
-print(string.format("5. Deliveries: the side door in the east wall (z %s..%s), the boxes' spot %s x %s outside it, %d bins beside it",
+print(string.format("5. Deliveries: the side door in the east wall (z %s..%s), the boxes' spot %s x %s outside it, %d bins at the side yard's Market Street end",
 	f1(wz(MM.SIDEDOOR[2])), f1(wz(MM.SIDEDOOR[1])), f1(MM.DROP.x1 - MM.DROP.x0), f1(MM.DROP.z1 - MM.DROP.z0), #MM.BINS))
 -- the bike stop: clear, by the door
 print(string.format("6. The bike rack at %s,%s, %s from the front door's middle", f1(MM.BIKE.x), f1(MM.BIKE.z), f1(len(sub({ MM.BIKE.x, MM.BIKE.z }, { wx(0), wz(0) })))))
@@ -169,6 +184,23 @@ print(string.format("8. To home 9's lot (z -1121): the back wall %s, the hedge %
 local lights = #MM.LIGHTS_IN + #MM.LIGHTS_OUT
 print(string.format("9. Lights: %d (at most 16), none casting shadows; the sign glows, as the first shop's, without a light", lights))
 check(lights <= 16, "more than 16 lights")
+-- the bins on the Market Street side of the delivery spot, and clear of the way to it (5 or more)
+for _, b in MM.BINS do check(b[2] > MM.DROP.z1 + 5, "a bin isn't on the Market Street side of the delivery") end
+check(MM.SIDE.x1 - MM.SIDE.x0 - 2.6 >= 5, "the way past the bins is under 5")
+-- every point of the floor within the lights' range (at the ceiling)
+local far = 0
+for x = IN.x0, IN.x1, 0.5 do
+	for z = IN.z0, IN.z1, 0.5 do
+		local best = math.huge
+		for _, l in MM.LIGHTS_IN do best = math.min(best, math.sqrt((x - l[1]) ^ 2 + (z - l[2]) ^ 2 + MM.CEIL ^ 2)) end
+		far = math.max(far, best)
+	end
+end
+print(string.format("10. The lights inside: warm white, brightness %s, range %d; the farthest floor point is %s from a light", f1(MM.LIGHT.brightness), MM.LIGHT.range, f1(far)))
+check(far <= MM.LIGHT.range, "part of the floor is out of the lights' range")
+-- its names stay apart from the first shop's
+print(string.format("11. Names: the address %q, the model %s, its room %s", MM.ADDRESS, MM.MODEL, MM.ROOM))
+check(MM.ADDRESS ~= "Maple Market" and MM.MODEL ~= "Grocery" and MM.ROOM == "Interior", "a name the first shop is found by")
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL"))
 
 ----------------------------------------------------------------------------------------------------
@@ -339,7 +371,10 @@ local function fixture(r, fill, label, size)
 	if label then plan.text((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, label, size or 10, 'stroke="none"') end
 end
 fixture(MM.COUNTER, C.counter)
-plan.text(-8.05, 7, "counter", 10, string.format('fill="#ffffff" stroke="none" transform="rotate(-90 %.1f %.1f)"', plan.x(-8.05), plan.y(7)))
+plan.text(-8.05, 9.2, "counter", 10, string.format('fill="#ffffff" stroke="none" transform="rotate(-90 %.1f %.1f)"', plan.x(-8.05), plan.y(9.2)))
+-- where orders are picked up (Gameplay's Neighborhood Orders): in front of the counter, clear of the aisle
+plan.rect(-6.3, 7.7, -3.3, 10.7, "none", 'stroke="#e08a2c" stroke-width="1.6" stroke-dasharray="3 2"')
+plan.text(-4.8, 9.2, "orders", 8.5, string.format('fill="#b0621a" stroke="none" transform="rotate(-90 %.1f %.1f)"', plan.x(-4.8), plan.y(9.2)))
 fixture(MM.COOLERS, C.cooler, "two drinks coolers")
 fixture(MM.BAKERY, "#c9a27a")
 plan.text(-10.3, 22.3, "bakery racks", 10, 'stroke="none"')
@@ -347,7 +382,7 @@ fixture(MM.WALLSHELF, C.fixture)
 plan.text(13.3, 8.5, "shelves", 10, string.format('stroke="none" transform="rotate(-90 %.1f %.1f)"', plan.x(13.3), plan.y(8.5)))
 fixture(MM.GONDOLA, C.fixture)
 plan.text(4.1, 10, "shelves", 10, string.format('stroke="none" transform="rotate(-90 %.1f %.1f)"', plan.x(4.1), plan.y(10)))
-plan.text(-11.8, 7, "Ms. Pham", 9, string.format('transform="rotate(-90 %.1f %.1f)"', plan.x(-12.4), plan.y(7)))
+plan.text(-11.8, 9.2, "Ms. Pham", 9, string.format('transform="rotate(-90 %.1f %.1f)"', plan.x(-12.4), plan.y(9.2)))
 -- the nine box places and the player's spots
 for i, b in MM.BOXES do
 	plan.rect(b[1] - 0.5, b[2] - 0.5, b[1] + 0.5, b[2] + 0.5, C.box, 'stroke="#7a4a12" stroke-width="0.8"')

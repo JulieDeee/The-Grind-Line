@@ -26,11 +26,17 @@ PK.LINKS = {
 	{ name = "South gate (Market Street)", from = { PK.AXIS, WC.MARKET_BACK }, to = { PK.AXIS, -1087 + 3 } },
 	{ name = "West walk (homes 1 and 2)", from = "inner", at = -1104, side = "west" },
 	{ name = "East walk (homes 8 and 9)", from = "inner", at = -1150, side = "east" },
-	{ name = "North walk (homes 5 and 6)", from = "inner", atX = PK.AXIS, side = "north" },
+	-- (Residential, 2026-12-28: the crossing here sat 1.2 from home 5's kerb cut; it moves along the
+	-- street to the middle between homes 5's and 6's drives, and the walk meets it along the sidewalk)
+	{ name = "North walk (homes 5 and 6)", from = "inner", atX = PK.AXIS, side = "north", between = { 5, 6 } },
 }
 -- Crossings over the crescent's street where the west, north and east walks meet it (Gameplay,
 -- 2026-12-27: the dog walks go home that way), each 6 wide with a kerb ramp at both sidewalks
 PK.CROSSING_W = 6
+-- each crossing at least this far along the street from any kerb cut (Residential, 2026-12-28)
+PK.CUT_CLEAR = 3
+-- the kerb ramps on the homes' sidewalk leave its back 0.8, where the front walks and drives meet it
+PK.RAMP_BACK = 0.8
 -- The axis walk across the middle, from the loop's south side to its north side (inner edges)
 PK.AXIS_WALK = { x = PK.AXIS, z0 = -1210 + 3, z1 = -1087 - 3 }
 -- The south gate's forecourt at the sidewalk, with the park sign on sandstone piers
@@ -104,11 +110,13 @@ PK.TREES = {
 	-- the Market Street frontage
 	{ "Maple", -446, -1070 }, { "Maple", -424, -1066 }, { "Maple", -352, -1066 }, { "Maple", -330, -1070 },
 	-- the west side (outside the dog run)
-	{ "Maple", -466, -1094 }, { "Maple", -458, -1199 },
+	-- (Residential, 2026-12-28: the first stood 1.6 off the line from home 1's door; moved from -466,-1094)
+	{ "Maple", -462, -1084 }, { "Maple", -458, -1199 },
 	-- in the dog run, for shade
 	{ "Maple", -468, -1134 }, { "Maple", -466, -1172 },
 	-- the north side and tip
-	{ "Pine", -428, -1219 }, { "Pine", -408, -1231 }, { "Pine", -368, -1231 }, { "Pine", -344, -1222 },
+	-- (Residential, 2026-12-28: the last stood 3.6 off home 6's door line; moved from -344,-1222)
+	{ "Pine", -428, -1219 }, { "Pine", -408, -1231 }, { "Pine", -368, -1231 }, { "Pine", -352, -1222 },
 	-- the east side: the picnic grove
 	{ "Maple", -296, -1104 }, { "Maple", -286, -1170 }, { "Maple", -298, -1194 },
 	{ "Maple", -318, -1076 },
@@ -209,6 +217,17 @@ end
 
 -- The crossings: where each walk from the inner sidewalk meets it, the crescent's s there
 local function crossingS(k)
+	if k.between then
+		local lo, hi
+		for _, c in WC.CUTS do
+			for _, h in c.homes do
+				if h == k.between[1] then lo = c end
+				if h == k.between[2] then hi = c end
+			end
+		end
+		if lo.s0 > hi.s0 then lo, hi = hi, lo end
+		return (lo.s1 + hi.s0) / 2
+	end
 	local a = (linkLine(k))
 	local best, bs = math.huge, 0
 	for s = 0, WC.LENGTH, 0.25 do
@@ -340,6 +359,14 @@ print(string.format("6. Trees: %d (%s), about %d triangles drawn in full within 
 local bedArea = 0
 for _, b in PK.BEDS do bedArea += if b.kind == "rect" then (b.x1 - b.x0) * (b.z1 - b.z0) else math.pi * b.r * b.r end
 print(string.format("   Beds: %d, %.0f square studs of flowers, about %d triangles (at Residential's measured %d a square stud)", #PK.BEDS, bedArea, math.floor(bedArea * PK.BED_TRI / 1000 + 0.5) * 1000, PK.BED_TRI))
+-- (Executive Development, 2026-12-28) the preview is built two ways for Julie to compare: as drawn, and
+-- lighter: the three oaks as maples in the same places, and the beds planted with half the clumps, each
+-- about 1.4 times bigger, so they still look full
+local bedTri = math.floor(bedArea * PK.BED_TRI / 1000 + 0.5) * 1000
+local light = 0
+for _, t in PK.TREES do light += PK.TRI[if t[1] == "Oak" then "Maple" else t[1]] end
+local lightBeds = bedTri / 2
+print(string.format("   As drawn: trees and beds about %d triangles. Lighter (oaks as maples, half the clumps): about %d (%d less)", tris + bedTri, light + lightBeds, tris + bedTri - light - lightBeds))
 print(string.format("7. Lamps: %d (at most 16), benches %d, bins %d, picnic tables %d", #PK.LAMPS, #PK.BENCHES, #PK.BINS, #PK.PICNIC))
 check(#PK.LAMPS <= 16, "more than 16 lights")
 -- everything placed is on the ground
@@ -366,7 +393,15 @@ for _, k in PK.LINKS do
 	if k.from == "inner" then
 		local cs = crossingS(k)
 		local o = (WC.offset(cs, WC.EDGE))
-		print(string.format("   %s: at s %.1f, the homes' sidewalk's back edge at %s,%s", k.name, cs, f1(o[1]), f1(o[2])))
+		local near = math.huge
+		for _, c in WC.CUTS do
+			local h = PK.CROSSING_W / 2
+			near = math.min(near, math.max(c.s0 - (cs + h), (cs - h) - c.s1))
+		end
+		local walkEnd = (linkLine(k))
+		local park = (WC.offset(cs, -WC.EDGE))
+		print(string.format("   %s: at s %.1f, the homes' sidewalk's back edge at %s,%s; %s from the nearest kerb cut; %s along the park's sidewalk from the walk", k.name, cs, f1(o[1]), f1(o[2]), f1(near), f1(len(sub(park, walkEnd)))))
+		check(near >= PK.CUT_CLEAR, k.name .. "'s crossing is within " .. PK.CUT_CLEAR .. " of a kerb cut")
 	end
 end
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL"))
@@ -436,7 +471,7 @@ for _, k in PK.LINKS do
 		local cs, h = crossingS(k), PK.CROSSING_W / 2
 		for o = -WC.HALF + 1, WC.HALF - 1, 2 do quad(cs - h, cs + h, o - 0.55, o + 0.55, "#f4f4f2") end
 		quad(cs - h, cs + h, -WC.EDGE, -WC.HALF, "#e9ebed")
-		quad(cs - h, cs + h, WC.HALF, WC.EDGE, "#e9ebed")
+		quad(cs - h, cs + h, WC.HALF, WC.EDGE - PK.RAMP_BACK, "#e9ebed")
 	end
 end
 text(-400, -1037, "MARKET STREET", 13, 'font-weight="700" fill="#ffffff" stroke="none" letter-spacing="2"')
@@ -461,10 +496,10 @@ for n, h in HOMES do
 	poly(pts, C.home, 'stroke="#8a8478" stroke-width="1"')
 	text(c[1], c[2], tostring(n), 14, 'font-weight="700"')
 end
--- the corner shop's greybox site (the next design)
+-- the corner shop's greybox site (Maple Market Westbridge, picture 44)
 rect(-245, -1085, -215, -1060, C.shop, 'stroke="#7a1fa2" stroke-width="2" stroke-dasharray="6 4" fill-opacity="0.6"')
-text(-230, -1072.5, "corner shop", 11)
-text(-230, -1066, "(next design)", 10)
+text(-230, -1072.5, "Maple Market", 11)
+text(-230, -1066, "(picture 44)", 10)
 
 -- the park
 poly(GROUND, C.lawn)
