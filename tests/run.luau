@@ -22702,7 +22702,7 @@ local FOURTEEN: { [string]: Fourteen } = {
 	AcademyCare = { npc = "Ingram", family = "Inside", older = { "AcademyInside" }, round = { "AcademyUpstairs", "AcademyWindows", "AcademyLotCleanup", "AcademyWalkWash" }, s = 150, m = 1.1 },
 	StarLaundryYards = { npc = "Chen", family = "Outside", older = { "StarLaundryGrounds" }, round = { "StarApronWash", "StarTransferYardWash" }, s = 225, m = 1.1 },
 	BrightwaterYards = { npc = "Vasquez", family = "Outside", older = { "BrightwaterGrounds" }, round = { "LinenApronWash", "BrightwaterVanLaneWash" }, s = 225, m = 1.1 },
-	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 240, m = 1.1 },
+	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 225, m = 1.1 },
 	EventLawnWest = { npc = "Tran", family = "Lawn", older = { "EventLawnSouthwest" }, round = { "EventLawnPathWestLong" }, s = 120, m = 1.1 },
 	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 120, m = 1.1 },
 	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 120, m = 1.1 },
@@ -24882,6 +24882,33 @@ test("Level 14's washes and litter: inside their closed boxes, off the cycling l
 			eq(a.z1 <= -522, true, `{place} {i}: off the cycling loop`)
 		end
 	end
+end)
+
+test("Lakeside's lawn ends at its fence: no grass on the path to the yard door, for either job (Julie, 2026-12-28)", function()
+	local builder = require("@lune/fs").readFile("tools/westbridge-build/EventRental.luau")
+	local shift = tonumber(builder:match("\nlocal YARD_SHIFT = ([%d%.]+)"))
+	local yard = tonumber(builder:match("\nlocal YARD = { [^\n]-z1 = (%-%d+) %- YARD_SHIFT }"))
+	local wall = tonumber(builder:match("\nlocal WH = { [^\n]-z0 = (%-%d+),"))
+	eq(shift ~= nil and yard ~= nil and wall ~= nil, true, "the builder's fence and the warehouse's wall")
+	local fence = yard :: number - shift :: number
+	eq(math.abs(fence + 732.4) < 1e-6, true, "2.4 toward Commerce Way")
+	eq(wall :: number - fence >= 4, true, "a path wide enough to walk")
+	local found = 0
+	for _, entry in require("../src/shared/Config/WorkSites").LIST do
+		if entry.jobId == "LakesideGrounds" or entry.jobId == "LakesideYards" then
+			found += 1
+			local a, side = entry.areas[1], entry.areas[2]
+			eq(#entry.areas, 2, `{entry.jobId}: the yard's lawn and the side lawn`)
+			eq(a.x0 == -348 and a.x1 == -284 and a.z0 == -749, true, `{entry.jobId}: the lawn round the yard`)
+			eq(math.abs(a.z1 - fence) < 1e-6, true, `{entry.jobId}: it ends at the fence`)
+			eq(side.x0 == -246 and side.x1 == -238 and side.z0 == -728 and side.z1 == -676, true, `{entry.jobId}: beside the showroom, as before`)
+		end
+	end
+	eq(found, 2, "both jobs")
+	-- (Julie, "lower the pay") Level 14's; Level 13's stays
+	eq(Jobs.LakesideYards.pay == 470 and Jobs.LakesideYards.xp == 320, true, "Level 14's: $470 and 320 XP")
+	eq(Jobs.LakesideGrounds.pay == 405 and Jobs.LakesideGrounds.xp == 280, true, "Level 13's: $405 and 280 XP")
+	eq(#Jobs.LakesideYards.steps, 3, "no path to wash")
 end)
 
 test("Level 14's bike lanes: green, then the white line, on the real paint and never past the lane", function()

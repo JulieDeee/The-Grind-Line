@@ -123,7 +123,7 @@ return {
 	HarvestInside = { work = 173.4, min = 75 },
 	JunctionGrounds = { work = 170.7, min = 65 },
 	JunctionInside = { work = 178.5, min = 75 },
-	LakesideGrounds = { work = 200.1, min = 80 },
+	LakesideGrounds = { work = 200.1, min = 80 }, -- (on the lawn before its fence moved: to time again)
 	LakesideInside = { work = 148, min = 55 }, -- (2026-12-28, above; 138 to 158 by the litter)
 	PremierInside = { work = 73.5, min = 30 },
 	ProduceGrounds = { work = 86.9, min = 35 },
@@ -152,7 +152,7 @@ return {
 	AcademyCare = { work = 146.0, min = 60 },
 	StarLaundryYards = { work = 219.9, min = 90 },
 	BrightwaterYards = { work = 222.7, min = 90 },
-	LakesideYards = { work = 234.1, min = 95 },
+	-- (LakesideYards took 234.1 s before the tent yard's fence moved, 2026-12-28: to time again on the smaller lawn)
 	EventLawnWest = { work = 123.8, min = 45 },
 	EventLawnEast = { work = 118.6, min = 45 },
 	SouthGreenLake = { work = 120.9, min = 50 },
