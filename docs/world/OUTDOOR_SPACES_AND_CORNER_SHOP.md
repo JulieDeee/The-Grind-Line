@@ -244,6 +244,56 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 - **Interior Design agreed the inside** with one change, made: the counter moved 2.2 further in (2026-12-28). World builds it from these pieces, as at the office park, and Interior Design reviews the builder's pictures on a computer and on the simulated phone before Julie sees them.
 - **Residential agreed the shop for home 9** (2026-12-28): the bins, deliveries, lights and sign on the Market Street side, nothing on home 9's drive, and the cedar screen across the side yard's north end, which they asked for. Nothing on home 9's side changes.
 
+### 2.7 As built (World, 2026-12-28, in Studio's Edit, not saved)
+
+- **Built by** `tools/westbridge-build/MapleMarketWestbridge.luau` (`build("All")`) from `MapleMarketWestbridgePlan.luau`, as section 2 stands, into `Workspace.Westbridge.MapleMarketWestbridge`, one model, removable by name.
+  - 753 parts: Grounds 86, Building 276, Porch 67, Interior 257, Outside 67.
+  - 59 meshes, no unions, 6 lights, none casting shadows. None of the homes' tags.
+  - The greybox site's Volume and Roof are moved (not deleted) to `ServerStorage.GreyboxReplaced.MapleMarketWestbridge`, each with `MMW_From`.
+- **The bed:** 9 clumps, each about 1.4 bigger (Executive Development's half bed). In the street picture it reads as a full bed. Each clump's mesh is tagged `FarPlantOpen`, so it fades past 90 studs and is gone from 140.
+- **New pieces, made with Studio's generator** (realistic, no Creator Store, no upload; tags removed, attribute `Made`), in `ServerStorage.GrindLineAssets`. Triangles are measured alone:
+
+  | Piece | Size | Triangles |
+  |---|---|---|
+  | ShopWheelieBin | 2.00 × 3.20 × 2.36 | 1,488 |
+  | ShopRecyclingBin | 2.00 × 3.31 × 2.25 | 1,414 |
+  | CafeTable (Bridge Square) | 2.40 × 2.07 × 2.40 | 1,472 |
+  | CafeChair (Bridge Square) | 1.44 × 3.10 × 1.64 | 1,034 |
+  | ParkLitterBin, the lighter one (also the park's six) | 1.75 × 2.94 × 1.75 | 1,441 |
+
+  The park's picnic tables (2,333) and dog bag station (2,740) stay the first ones: neither is far over 5,000. The pieces not in use are in `ServerStorage.GreyboxReplaced.GeneratedSpares`.
+
+- **The views** (client, in a Play; lowest of three readings, opaque triangles; "the shop's" = with it minus without it):
+
+  | View | With the shop | Without | The shop's |
+  |---|---|---|---|
+  | Market Street in front of the site | 469,693 | 896,086 | −426,393 (the building hides what was behind) |
+  | The crescent's east mouth looking east | 400,886 | 201,097 | +199,789 |
+  | The crescent's east side from Market Street | 935,430 | 842,105 | +93,325 |
+  | Home 1's porch into the park | 1,350,850 | 1,192,341 | +158,509 |
+  | The park's north tip looking south | 1,372,811 | 1,230,548 | +142,263 |
+  | The park from above | 1,013,920 | 884,270 | +129,650 |
+  | The park's other three views | | | within ±12,000 |
+
+  - What it's made of, taken away one at a time:
+    - the bed about 72,000 (from the street views; it fades from the park);
+    - the low hedge toward home 9 about 63,000 (Westbridge's hedge: 21 boxwoods). The plan didn't count it;
+    - the four maples 24,000 to 34,000;
+    - the bins, sign and stands (Outside) about 20,000;
+    - the inside up to 35,000, seen through the windows from home 1's porch;
+    - the building and porch at most about 29,000.
+  - Frame rate (simulated iPhone 17 Pro, Studio in the background) didn't change, within 3 or 4 frames a second.
+- **Walked** on the simulated iPhone 17 Pro sideways with the widest body (height 1.05, width, depth, body type and proportion 1), by MoveTo, with no stall:
+  - from Market Street's sidewalk over the forecourt, through the front door;
+  - the 5.0 way past the counter's front end, behind the counter and past its back end;
+  - across the back, out through the side door, down the side yard past the bins and the bike rack, to the sidewalk;
+  - from the crescent's sidewalk along the path, through the porch railing's opening, along the porch, between the shop front and the stands, past the door to the sidewalk.
+  - Both doors are double doors, one prompt a leaf. The widest body passes with either leaf open alone.
+  - A player is shown one prompt at a time (Roblox's one prompt per button), and that leaf opens.
+- **Pictures:** `captures/maple-market-westbridge-2026-12-28/` (not committed):
+  - S1 from the street; S2 to S4 and S6, S7 inside; S5 from above;
+  - P1, P2 on the simulated iPhone 17 Pro sideways, for Interior Design.
+
 ## 3. Bridge Square (site 15)
 
 **Picture:** [westbridge/45-bridge-square.svg](westbridge/45-bridge-square.svg), the plan from above. The 3D preview comes at World's next Studio turn, as for the park (section 1.6).
