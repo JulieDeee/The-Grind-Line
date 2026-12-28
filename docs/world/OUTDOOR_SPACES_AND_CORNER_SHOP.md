@@ -353,6 +353,32 @@ Executive Development's yes for Interior Design's three points, and the board. R
 - **The walls** are the colours they were. The wood backs make the room read warmer, but the west and front walls still read a cool light grey in Edit's light (S3). Executive Development (2026-12-28): the walls stay as they are; the cool grey is the light, and lighting is Julie's.
 - **Pictures** (`captures/maple-market-westbridge-2026-12-28/`, "after the touch-ups"): S2 from the door, S3 the counter, S4 toward the back, S7 the front east corner, S8 the east wall straight on, S10 the gondola's west side, and P2 a step inside on the iPhone 17 Pro sideways.
 
+### 2.10 For version 156: the warmer walls, the notice board and the flower stand (World, 2026-12-28; on disk only)
+
+Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.md) number 6): a warmer white on the walls, the notice board by the door and the flower bucket stand by the counter. Interior Design is asked to agree the two pieces' places and looks (section 2.6).
+
+- **The walls:** the lining in the ceiling's warmer white, **250, 238, 218**, one value (it was 246, 240, 226). Still SmoothPlastic; no light changes.
+- **The notice board** (`MM.NOTICE`):
+  - flat on the west wall's front stretch, lz 1.0 to 3.8, left of the door as you come in, facing it;
+  - its bottom 3.6 above the floor and 2.1 high, so it's read at eye height, as the specials board is;
+  - the front wall is glass and the door, so this is the nearest wall at reading height. It stands on no floor, so no way is narrower;
+  - a natural cork board in a light oak frame with a few pinned notices, cards and a photo, and no readable words: on a phone they'd be smudges;
+  - **the run club's card** pinned on it: the Westbridge run club's own banner art (the event's picture, `rbxassetid://98036991062078`, already in the game: nothing is uploaded), 0.75 × 0.95 on white card, with a red pin.
+- **The flower bucket stand** (`MM.FLOWERS`):
+  - just past the counter's back end, in the counter's line, facing the aisle: lx -8.85 to -7.25, lz 13.1 to 16.0, about 3.2 high with the flowers;
+  - it isn't in front of the counter, because Gameplay's orders spot is there (lz 7.7 to 10.7, drawn on the plan) and the till is at the counter's front end;
+  - a two-step stand of light wood with three smooth matte grey buckets of cut flowers (tulips, sunflowers, bouquets in brown paper). The grey is in the generated texture, not Roblox's Metal, which reads brass on phones;
+  - solid, so nobody walks through it.
+- **The ways after it** (`lune run tools/westbridge-plan/maple-market-westbridge`, all checks pass):
+  - the way behind the counter, past the stand, **5.3** (8.6 before);
+  - the stand to the middle shelves 9.2;
+  - every other way as before: the aisle by the counter 8.8, the door 6.0, the side door 5.0;
+  - the open floor 516 square studs (Gameplay: at least 450);
+  - the nine box places, the orders spot and the till untouched.
+- **Made with Studio's generator** in World's version 156 turn (Executive Development's yes: about 5,000 triangles each at most), into `ServerStorage.GrindLineAssets`: `ShopNoticeBoard` and `ShopFlowerStand` (their words are in `NEW_ASSETS`). A moderation refusal stops the turn, and Executive Development is told.
+- **Into the place as it stands:** `touches156()` repaints the lining and puts in the three pieces (the board, the card and its pin, the stand). Nothing else in the shop is built again. A full `build("Interior")` builds them too.
+- **Not checked yet:** how they look, the views' triangles, and the walk past the stand with the widest body. They come with the turn.
+
 ## 3. Bridge Square (site 15)
 
 **Picture:** [westbridge/45-bridge-square.svg](westbridge/45-bridge-square.svg), the plan from above. The 3D preview comes at World's next Studio turn, as for the park (section 1.6).
@@ -523,6 +549,21 @@ Executive Development: in S7, some flower leaves come out through the planters' 
   - three Daisies are made a little smaller: the south garden's west planter's to 0.96 of its size, and the two corner planters' (3.2 inside) to 0.85 and 0.82. Turned any way they are 0.3 to 0.4 too wide for those two;
   - after it, nothing passes a side or the coping's edge.
 - **Not checked yet:** how it looks. The pictures (S7 and S8 again) come with the Studio turn that builds the planters.
+
+### 3.9 Stone planters and black posts, for version 156 (World, 2026-12-28; on disk only)
+
+Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.md) number 5).
+
+- **The planters' sides** (`SQ.PLANTER_SIDES = "stone"`; `"cream"` puts back the painted sides):
+  - the coping's sandstone (Roblox's Sandstone, 198, 175, 137), a shade deeper than the coping and the band (206, 182, 142), so the cap still reads as a cap;
+  - the same sizes, the same 24 parts; the flower fix (3.8) goes in with it, the three Daisies a little smaller (Executive Development: "fine"). No clump comes out.
+- **The eight posts** (`SQ.POSTS = "black"`; `"steel"` puts back the smooth grey):
+  - a painted near-black, **46, 43, 40**, SmoothPlastic, reflectance 0.03, the caps the same;
+  - leaned a touch warm, because a cool dark grey reads navy in the shade, and not Metal, which reads brass on phones;
+  - `paintPosts()` repaints them where they stand, so the benches, lamps and bins aren't built again.
+- **In Studio** (World's version 156 turn): `build("Planters")` (the sides and the flowers together), then `paintPosts()`.
+- **Triangles:** no new meshes, so the square stays where it was, under its 600,000. They are read again in the turn.
+- **Not checked yet:** how the stone and the black read on a computer and on the simulated phone. S1, S5, S7 and S8 again come with the turn.
 
 ## 4. For Julie, in one list
 
