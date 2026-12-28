@@ -91,8 +91,8 @@ Interiors.PRICES = { Walls = 50, Floor = 100 }
 -- The metal finishes' prices, in cash, for a kitchen's and a bathroom's (Julie, 2026-12-28: "yes the finishes
 -- should cost money and yes they should be able to add it to the bathroom for an upgrade"). Silver is included
 -- in both. A finish once bought stays that home's, so going back to it is free (InteriorRecord.checkMetal).
--- The amounts are Executive Development's, not yet confirmed by Julie; every amount is here, so a change is
--- one number. The finishes themselves are METAL_FINISHES, below.
+-- The amounts approved by Julie (2026-12-28, "Yes, use them"), game cash only; every amount is here, so a
+-- change is one number. The finishes themselves are METAL_FINISHES, below.
 Interiors.METAL_PRICES = {
 	Kitchen = { Silver = 0, Chrome = 100, Gold = 250 },
 	Bathroom = { Silver = 0, Chrome = 50, Gold = 100 },

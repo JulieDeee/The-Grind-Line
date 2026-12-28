@@ -680,8 +680,8 @@ silver can you swap the colors so they are correct". On main since then:
 - Chrome is the mid grey, 202, 201, 199, shine 0.05.
 - Gold is unchanged, and so are the names.
 - The condo still comes with Silver, so its kitchen becomes the pale one.
-- With section 16's metal finishes, version 156 takes three modules: `Shared.Config.Interiors` 26447 / 110407383
-  (sha1 90c735edecb6), `Shared.Util.InteriorLayout` 47614 / 725389232 (9922fd48a548) and `Shared.Util.InteriorRecord`
+- With section 16's metal finishes, version 156 takes three modules: `Shared.Config.Interiors` 26455 / 769023069
+  (sha1 65a56a3158cd), `Shared.Util.InteriorLayout` 47614 / 725389232 (9922fd48a548) and `Shared.Util.InteriorRecord`
   11871 / 1939307600 (40a4afc04ef3). The swap alone was Interiors 24261 / 889937538.
 - It goes into Studio in version 156. Version 155 keeps the turn-3 values below.
 - Nothing else shares the value. The bath's mixer, riser and shower head and the ceiling fittings use
@@ -788,7 +788,7 @@ included in both rooms. This is part of home buying: switched off, and nobody ca
   - the approved silver stays as it is, and the pictures show it that way;
   - there's one more picture with a suggestion, the tiles behind the bath a shade darker. The silver doesn't change.
 
-**What it costs**, cash only. These are Executive Development's amounts, not yet confirmed by Julie. They're all in
+**What it costs**, game cash only. Julie approved these amounts (2026-12-28, "Yes, use them"). They're all in
 `Interiors.METAL_PRICES`, so a change is one number.
 
 | | Silver | Chrome | Gold |

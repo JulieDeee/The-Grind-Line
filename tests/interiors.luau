@@ -564,6 +564,11 @@ for row, prices in Interiors.METAL_PRICES do
 	for id in METALS do ok(prices[id] ~= nil, row .. ": every finish has a price: " .. id) end
 end
 ok(Interiors.metalPrice("Kitchen", "Gold") > Interiors.metalPrice("Kitchen", "Chrome"), "gold costs more than chrome")
+-- Julie's approved amounts (2026-12-28, "Yes, use them"), game cash only
+for _, row in { { "Kitchen", 0, 100, 250 }, { "Bathroom", 0, 50, 100 } } do
+	local P = Interiors.METAL_PRICES[row[1]]
+	ok(P.Silver == row[2] and P.Chrome == row[3] and P.Gold == row[4], row[1] .. ": silver included, chrome $" .. row[3] .. ", gold $" .. row[4])
+end
 local function plainKitchen(): any return room(ap1, "Living") end
 local okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Living", "Gold")
 ok(okM and priceM == Interiors.metalPrice("Kitchen", "Gold"), "gold in the kitchen: the kitchen's gold price")
