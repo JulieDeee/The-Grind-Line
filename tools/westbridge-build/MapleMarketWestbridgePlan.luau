@@ -71,14 +71,31 @@ MM.LAWN_NORTH = -1121
 MM.COUNTER = { x0 = -9.3, x1 = -6.8, z0 = 5.7, z1 = 12.7 } -- the till on it, Ms. Pham behind it (west)
 MM.COOLERS = { x0 = 1, x1 = 13, z0 = 20.6, z1 = 23.3 } -- two drinks coolers (TCCooler, 6 wide each)
 MM.BAKERY = { x0 = -13, x1 = -5, z0 = 21.3, z1 = 23.3 } -- the first shop's wooden bakery racks
-MM.WALLSHELF = { x0 = 12.3, x1 = 14.3, z0 = 2, z1 = 15 } -- shelves along the east wall
-MM.GONDOLA = { x0 = 2, x1 = 6.2, z0 = 6, z1 = 14 } -- two of the first shop's GroceryShelf, back to back
--- The nine places for a box (Gameplay's Stock the Shelves), and where the player stands for each
-MM.BOXES = {
-	{ 13.3, 4, 10.8, 4 }, { 13.3, 7, 10.8, 7 }, { 13.3, 10, 10.8, 10 }, { 13.3, 13, 10.8, 13 },
-	{ 2.5, 8.5, 0.0, 8.5 }, { 2.5, 11.5, 0.0, 11.5 }, { 5.7, 8.5, 8.2, 8.5 }, { 5.7, 11.5, 8.2, 11.5 },
-	{ -6.2, 22.3, -6.2, 19.5 },
+-- (Interior Design's props list, 2026-12-28) plain white shelving with true-size stock in place of GroceryShelf,
+-- whose jars are built in and read twice real size: the east wall's 6.4 high with 5 levels, the gondola double
+-- sided round its spine at lx 4.1, 5.0 high with 4 levels a side, low enough to see across the shop
+MM.WALLSHELF = { x0 = 12.3, x1 = 14.3, z0 = 2, z1 = 15, h = 6.4, levels = 5 } -- shelves along the east wall
+MM.GONDOLA = { x0 = 2, x1 = 6.2, z0 = 6, z1 = 14, spine = 4.1, h = 5.0, levels = 4 } -- the middle shelves
+-- The stock on each level, from the floor up: the generated rows (MapleMarketWestbridge.NEW_ASSETS)
+MM.STOCK = {
+	wall = { { "GroceryBottleRow" }, { "GroceryTinRow" }, { "GroceryJarRow", "GroceryPackRow" }, { "GroceryPackRow" }, { "GroceryCerealRow" } },
+	gondola = { { "GroceryBottleRow" }, { "GroceryTinRow" }, { "GroceryJarRow" }, { "GroceryCerealRow" } },
 }
+MM.BOX_GAP = 1.2 -- the gap each box place keeps clear on its level
+-- The nine places for a box (Gameplay's Stock the Shelves), where the player stands for each, and the level of
+-- the shelf it goes on (World, 2026-12-28: so each gap costs one row; the east wall's tops 1.6 and 2.7 above
+-- the floor, the gondola's 1.5 and 2.6, the bakery rack's 3.2)
+MM.BOXES = {
+	{ 13.3, 4, 10.8, 4, 3 }, { 13.3, 7, 10.8, 7, 2 }, { 13.3, 10, 10.8, 10, 3 }, { 13.3, 13, 10.8, 13, 2 },
+	{ 2.5, 8.5, 0.0, 8.5, 3 }, { 2.5, 11.5, 0.0, 11.5, 2 }, { 5.7, 8.5, 8.2, 8.5, 3 }, { 5.7, 11.5, 8.2, 11.5, 2 },
+	{ -6.2, 22.3, -6.2, 19.5, 3 },
+}
+-- The walls (Interior Design's props list): flat pieces only behind the counter (Ms. Pham's walk is 5.0)
+MM.SPECIALS = { z0 = 11.0, z1 = 14.0, y0 = 4.4, h = 2.2, title = "TODAY'S SPECIALS",
+	lines = { "Fresh bread every morning", "Local apples and greens", "Cold drinks at the back" } } -- no prices (Gameplay's)
+MM.PRINT = { kind = "NaturalRetreatBotanicalPrint", z0 = 16.5, z1 = 19.5, y0 = 4.6 } -- the offices' print
+MM.BACK_SIGNS = { { "BAKERY", -9.0, 6.0, 7.2 }, { "DRINKS", 7.0, 7.0, 7.8 } } -- text, middle lx, wide, bottom (1.3 high)
+MM.BACK_STAND = { x0 = -4.5, x1 = -0.5, z0 = 21.5, z1 = 23.3, h = 2.8, crates = 4 } -- two steps, the first shop's crates
 MM.LIGHTS_IN = { { -6, 6 }, { 8, 6 }, { -6, 17 }, { 8, 17 } } -- ceiling lights, no shadows
 MM.LIGHTS_OUT = { { "porch", -250, -1076 }, { "side door", -215.6, -1080.8 } } -- the side door's on its Market Street side
 -- The path's west end: where it meets the crescent's sidewalk (its outer back edge), found as the plan does

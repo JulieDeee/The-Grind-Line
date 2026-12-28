@@ -23,6 +23,7 @@ local Build = require(script.Parent.Build)
 local Pieces = require(script.Parent.Pieces)
 local Scene = require(script.Parent.Scene)
 local Storefront = require(script.Parent.Storefront)
+local TP = require(script.Parent.TradeProducts) -- the specials board (TP.whiteboard)
 local WB = require(script.Parent.WB)
 local WC = require(script.Parent.WillowCrescent)
 local MM = require(script.Parent.MapleMarketWestbridgePlan)
@@ -80,10 +81,21 @@ local LOOK = {
 }
 
 -- New pieces (Julie's yes, section 4 question 1), made with Studio's generator into ServerStorage.GrindLineAssets
--- (the 4th: the generator's triangle limit; the park's pieces had none and read 7,000 to 30,000 each)
+-- (the 4th: the generator's triangle limit; the park's first pieces had none and read 1,688 to 2,740 each)
 S.NEW_ASSETS = {
 	{ "ShopWheelieBin", 3.7, "a realistic dark green plastic wheelie bin, two wheels at the back, a hinged lid closed, about 3.7 tall", 1500 },
 	{ "ShopRecyclingBin", 3.7, "a realistic blue plastic recycling wheelie bin with a lighter blue lid, closed, a small white recycling symbol", 1500 },
+	-- (Interior Design's props list, 2026-12-28) true-size shop stock, one row of goods each, 2.0 wide, fronts
+	-- toward -Z, a 512 texture; plain packaging with no real brand and no words beyond plain shop words
+	{ "GroceryTinRow", 0.45, "a row of five realistic food tins standing side by side, labelled cans of chopped tomatoes, baked beans and soup, plain labels with pictures of the food and no brand names, 2.0 wide, 0.45 tall, 0.45 deep", 500 },
+	{ "GroceryJarRow", 0.5, "a row of five realistic glass jars with metal lids standing side by side, strawberry jam, honey and red pasta sauce, simple paper labels and no brand names, 2.0 wide, 0.5 tall, 0.45 deep", 500 },
+	{ "GroceryCerealRow", 1.0, "three realistic cereal boxes standing side by side, fronts facing forward, bright plain packaging with a bowl of cereal pictured and no brand names, 2.0 wide, 1.0 tall, 0.4 deep", 500 },
+	{ "GroceryPackRow", 0.7, "a row of four realistic grocery packs standing side by side, a bag of pasta, a bag of rice and two packs of ground coffee, plain packaging and no brand names, 2.0 wide, 0.7 tall, 0.5 deep", 500 },
+	{ "GroceryBottleRow", 1.0, "a row of five realistic bottles standing side by side, olive oil, vinegar and orange juice, simple labels and no brand names, 2.0 wide, 1.0 tall, 0.4 deep", 500 },
+	-- the bakery's bread, on the first shop's wooden racks
+	{ "BakeryLoafRow", 0.55, "three realistic crusty bread loaves in a row, a round loaf, a tin loaf and a seeded loaf, scored golden-brown crust, 2.5 wide, 0.55 tall, 0.9 deep", 700 },
+	{ "BakeryRollTray", 0.45, "a shallow wooden tray holding eight realistic golden-brown bread rolls in two rows, 2.5 wide, 0.45 tall, 1.4 deep", 700 },
+	{ "BakeryBaguettes", 2.2, "seven realistic French baguettes standing upright close together, their lower half wrapped in brown paper, 1.4 wide, 2.2 tall, 1.0 deep", 700 },
 }
 
 ----------------------------------------------------------------------------------------------------
@@ -459,9 +471,13 @@ end
 
 ----------------------------------------------------------------------------------------------------
 -- The room inside ("Interior"): the floor, the ceiling and its four lights, the counter and till, two drinks
--- coolers, the bakery racks, the east wall's shelves, the gondola of two GroceryShelf back to back
+-- coolers, the bakery racks, the east wall's shelves and the gondola with true-size stock, the specials board
+-- and the print behind the counter, the signs and a produce stand on the back wall (Interior Design's props
+-- list, 2026-12-28)
 ----------------------------------------------------------------------------------------------------
 local WOOD = { color = rgb(184, 138, 92), finish = Build.Finish.Wood }
+local SHELF_WHITE = { color = rgb(236, 236, 232), finish = Build.Finish.Paint }
+local CRATE_KINDS = { "CrateApples", "CrateOranges", "CrateGreens", "CrateLemons" } -- the first shop's
 
 local function item(parent, name, size, cf, color, shape, material)
 	return Build.part(parent, name, size, cf, { color = color, finish = { material = material or Enum.Material.SmoothPlastic }, collide = false, shadow = false, shape = shape })
@@ -485,18 +501,120 @@ local function row(g, w, pitch, y, z, make)
 	for i = 1, n do make(g * CFrame.new(x0 + (i - 1) * pitch, y, z), i) end
 end
 
--- The bakery: two wooden racks of loaves and rolls, a basket of baguettes between them (the first shop's)
+-- A library piece's size as it stands facing -Z (its pivot's frame), or nil if it isn't in the library
+local SIZES = {}
+local function libSize(kind)
+	if SIZES[kind] ~= nil then return SIZES[kind] or nil end
+	local lib = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	local src = lib and lib:FindFirstChild(kind)
+	if not src then
+		SIZES[kind] = false
+		return nil
+	end
+	local probe = src:Clone()
+	if not probe:IsA("Model") then
+		local wrap = Instance.new("Model")
+		probe.Parent = wrap
+		probe = wrap
+	end
+	probe:PivotTo(CFrame.new())
+	local _, s = probe:GetBoundingBox()
+	probe:Destroy()
+	SIZES[kind] = s
+	return s
+end
+
+-- One generated piece on a shelf top in the shelf's frame g (+Z out of its front, the front at z = depth):
+-- centred at x, at most w wide and `clear` high, its front 0.15 behind the shelf's edge; scaled down to fit,
+-- never up; no collision
+local function goods(parent, kind, g, x, y, depth, w, clear)
+	local s = libSize(kind)
+	if not s then
+		S.missing[kind] = (S.missing[kind] or 0) + 1
+		return nil
+	end
+	local k = math.min(1, w / s.X, clear / s.Y, (depth - 0.3) / s.Z)
+	local at = (g * CFrame.new(x, y, depth - 0.15 - s.Z * k / 2)).Position
+	return prop(parent, kind, at, -g.LookVector, s.Y * k)
+end
+
+-- The rows of goods along one level, x from a to b in g, keeping MM.BOX_GAP clear round each box place's x.
+-- Each stretch takes as many 2-wide rows as fit (Interior Design's counts: 6 a level on the east wall, 3 on
+-- each side of the gondola, one fewer where a gap is); rows never grow.
+local ROW_W = 2.0
+local function stockLevel(parent, kinds, g, a, b, y, depth, clear, gaps)
+	table.sort(gaps)
+	local stretches, from = {}, a
+	for _, gx in gaps do
+		table.insert(stretches, { from, gx - MM.BOX_GAP / 2 })
+		from = gx + MM.BOX_GAP / 2
+	end
+	table.insert(stretches, { from, b })
+	local placed, k = 0, 0
+	for _, st in stretches do
+		local len = st[2] - st[1]
+		local n = math.floor(len / ROW_W + 1e-6)
+		for i = 1, n do
+			k += 1
+			local x = st[1] + (i - 0.5) * len / n
+			if goods(parent, kinds[(k - 1) % #kinds + 1], g, x, y, depth, math.min(ROW_W, len / n - 0.05), clear) then
+				placed += 1
+			end
+		end
+	end
+	return placed
+end
+
+-- The box places (MM.BOXES) on a piece of furniture whose frame is g, x within ±w/2 and z within z0..z1:
+-- each { its x in g, its level }
+local function boxesOn(g, w, z0, z1)
+	local out = {}
+	for _, b in MM.BOXES do
+		local o = g:PointToObjectSpace(P(b[1], FLOOR, b[2]))
+		if math.abs(o.X) <= w / 2 and o.Z >= z0 and o.Z <= z1 then table.insert(out, { o.X, b[5] }) end
+	end
+	return out
+end
+
+-- A run of plain white shelving with its stock, in frame g (back at z 0, +Z out of the front): w long, depth
+-- deep. `stock`: the kinds on each level from the floor up. Returns the model and how many rows it holds.
+local function stockedShelf(m, name, g, w, depth, height, levels, stock)
+	local unit = WB.model(m, name)
+	local tops = shelving(unit, g, w, depth, height, levels, SHELF_WHITE)
+	local products = WB.model(unit, "Products")
+	local boxes = boxesOn(g, w, -0.5, depth + 1.5)
+	local placed = 0
+	for level, y in tops do
+		local gaps = {}
+		for _, b in boxes do
+			if b[2] == level then table.insert(gaps, b[1]) end
+		end
+		local clear = (tops[level + 1] or (height + 0.6)) - y - 0.15
+		placed += stockLevel(products, stock[level] or stock[#stock], g, -w / 2 + 0.1, w / 2 - 0.1, y, depth, clear, gaps)
+	end
+	return unit, placed
+end
+
+-- The bakery: two wooden racks (the first shop's) of generated bread (Interior Design's props list): a row of
+-- loaves on levels 2 and 4, a tray of rolls on level 3, baguettes standing in the basket between the racks.
+-- A level with a box place keeps its gap. Without the generated pieces, the first shop's parts-built bread.
 local function bakery(m, g, w, rng)
 	local unit = WB.model(m, "Bakery")
 	local products = WB.model(unit, "Products")
 	local crust = { rgb(176, 116, 60), rgb(150, 92, 44), rgb(200, 150, 86), rgb(124, 78, 42) }
 	local rackW = (w - 2.6) / 2
+	local generated = libSize("BakeryLoafRow") ~= nil and libSize("BakeryRollTray") ~= nil and libSize("BakeryBaguettes") ~= nil
 	for _, side in { -1, 1 } do
 		local rg = g * CFrame.new(side * (w / 2 - rackW / 2), 0, 0)
 		local tops = shelving(unit, rg, rackW, 1.9, 6.2, 4, WOOD)
+		local skip = {}
+		for _, b in boxesOn(rg, rackW, -0.5, 3.4) do skip[b[2]] = true end
 		for level, y in tops do
-			if level > 1 then
-				if level % 2 == 0 then
+			if level > 1 and not skip[level] then
+				if generated then
+					local clear = (tops[level + 1] or 6.2) - y - 0.15
+					goods(products, if level % 2 == 0 then "BakeryLoafRow" else "BakeryRollTray", rg, 0, y, 1.9, rackW - 0.2, clear)
+				elseif level % 2 == 0 then
 					row(rg, rackW, 1.0, y, 0.95, function(at, i)
 						item(products, "Loaf", V(0.85, 0.48, 0.55), at * CFrame.new(0, 0.26, 0), crust[(i + level) % #crust + 1], nil, Enum.Material.Sand)
 					end)
@@ -512,11 +630,89 @@ local function bakery(m, g, w, rng)
 	end
 	local bg = g * CFrame.new(0, 0, 1.0)
 	Build.box(unit, "Basket", bg, V(-0.9, 0, -0.7), V(0.9, 2.4, 0.7), WOOD)
-	for i = 1, 9 do
-		local a = (i - 5) * 0.06
-		item(products, "Baguette", V(2.6, 0.26, 0.26), bg * CFrame.new(-0.6 + (i % 3) * 0.6, 3.1, -0.45 + math.floor((i - 1) / 3) * 0.45) * CFrame.Angles(a, 0, math.pi / 2 + a), crust[3], Enum.PartType.Cylinder, Enum.Material.Sand)
+	if generated then
+		-- standing in the basket, their lower part in it
+		local s = libSize("BakeryBaguettes")
+		local k = math.min(1, 1.6 / s.X, 1.2 / s.Z)
+		prop(products, "BakeryBaguettes", (bg * CFrame.new(0, 2.4 - math.min(1.0, s.Y * k * 0.45), 0)).Position, -bg.LookVector, s.Y * k)
+	else
+		for i = 1, 9 do
+			local a = (i - 5) * 0.06
+			item(products, "Baguette", V(2.6, 0.26, 0.26), bg * CFrame.new(-0.6 + (i % 3) * 0.6, 3.1, -0.45 + math.floor((i - 1) / 3) * 0.45) * CFrame.Angles(a, 0, math.pi / 2 + a), crust[3], Enum.PartType.Cylinder, Enum.Material.Sand)
+		end
 	end
 	return unit
+end
+
+-- The offices' framed print (OfficePark's URBAN entry: the cached mesh, its picture, its size), flat on a wall:
+-- `centre` its middle, `facing` out of the wall; its front is its -Z as made
+local PRINTS = { NaturalRetreatBotanicalPrint = { 110725058576311, 95165516674222, V(3.04, 3.7, 0.3) } }
+local function hangPrint(parent, kind, centre, facing)
+	local d = PRINTS[kind]
+	local cache = game:GetService("ServerStorage"):FindFirstChild("PropMeshCache")
+	local src = nil
+	if d and cache then
+		local prefix = "rbxassetid://" .. d[1] .. "|"
+		for _, c in cache:GetChildren() do
+			if c:IsA("MeshPart") and string.sub(c.Name, 1, #prefix) == prefix then
+				src = c
+				break
+			end
+		end
+	end
+	if not src then
+		S.missing[kind] = (S.missing[kind] or 0) + 1
+		return nil
+	end
+	local p = src:Clone()
+	p.Name = kind
+	p.TextureID = "rbxassetid://" .. d[2]
+	p.Size = d[3]
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.CFrame = CFrame.lookAt(centre, centre + facing)
+	p.Parent = parent
+	return p
+end
+
+-- A sign in the first shop's style (src/kit/Market.luau's signBoard): a maple green board, cream serif letters
+-- and a cream trim, its writing on the side facing +Z of cf; no light
+local function shopSign(parent, cf, w, h, text)
+	local s = WB.model(parent, "Sign")
+	local board = Build.part(s, "SignBoard", V(w, h, 0.2), cf, { color = MAPLE_GREEN, collide = false })
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0.6
+	gui.Parent = board
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.FontFace = font("Merriweather", Enum.FontWeight.Bold)
+	label.TextScaled = true
+	label.Text = text
+	label.TextColor3 = CREAM
+	label.Parent = gui
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0.14, 0)
+	pad.PaddingBottom = UDim.new(0.12, 0)
+	pad.PaddingLeft = UDim.new(0.05, 0)
+	pad.PaddingRight = UDim.new(0.05, 0)
+	pad.Parent = label
+	local t = 0.08
+	for _, r in {
+		{ V(-w / 2 - t, -h / 2 - t, -0.12), V(w / 2 + t, -h / 2, 0.12) },
+		{ V(-w / 2 - t, h / 2, -0.12), V(w / 2 + t, h / 2 + t, 0.12) },
+		{ V(-w / 2 - t, -h / 2, -0.12), V(-w / 2, h / 2, 0.12) },
+		{ V(w / 2, -h / 2, -0.12), V(w / 2 + t, h / 2, 0.12) },
+	} do
+		Build.box(s, "SignTrim", cf, r[1], r[2], { color = CREAM, collide = false, shadow = false })
+	end
+	return s
 end
 
 local function interior()
@@ -555,48 +751,62 @@ local function interior()
 	local B = MM.BAKERY
 	local bpos = P((B.x0 + B.x1) / 2, FLOOR, D - WL)
 	bakery(m, CFrame.lookAt(bpos, bpos + V(0, 0, -1)), B.x1 - B.x0, rng) -- +Z into the room
-	-- the east wall's shelves: the gondola's own GroceryShelf, as many as fit the run, backs to the wall
-	-- (Interior Design, 2026-12-28: the plain blocks and cans read as toys beside the gondola's real stock)
+	-- the shelves: plain white shelving with true-size generated stock (Interior Design's props list, in place of
+	-- GroceryShelf, whose built-in jars read twice real size); the east wall's backs to the wall, the gondola's
+	-- two sides back to back on its spine
 	local Wsh = MM.WALLSHELF
-	local shelves = WB.model(m, "WallShelves")
-	local src = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
-	src = src and src:FindFirstChild("GroceryShelf")
-	if src then
-		-- its own length and depth, as it stands facing -Z
-		local probe = src:Clone()
-		if not probe:IsA("Model") then
-			local wrap = Instance.new("Model")
-			probe.Parent = wrap
-			probe = wrap
-		end
-		probe:PivotTo(CFrame.new())
-		local _, ps = probe:GetBoundingBox()
-		probe:Destroy()
-		local run, deep = Wsh.z1 - Wsh.z0, Wsh.x1 - Wsh.x0
-		local len = math.max(ps.X, 0.1)
-		local scale = math.min(1, deep / math.max(ps.Z, 0.1)) -- never deeper than the run's 2 (the aisle stays 6.1)
-		local n = math.max(1, math.floor(run / (len * scale)))
-		local pitch = run / n
-		for i = 1, n do
-			local z = Wsh.z0 + (i - 0.5) * pitch
-			local at = P(Wsh.x1 - deep / 2, FLOOR, z)
-			prop(shelves, "GroceryShelf", at, P(Wsh.x0, FLOOR, z) - at, ps.Y * scale, true)
-		end
-	else
-		S.missing.GroceryShelf = (S.missing.GroceryShelf or 0) + 1
-	end
-	-- the gondola: two of the first shop's GroceryShelf, back to back, along lz
+	local wb = P(Wsh.x1, FLOOR, (Wsh.z0 + Wsh.z1) / 2)
+	local _, wallRows = stockedShelf(m, "WallShelves", CFrame.lookAt(wb, wb + V(1, 0, 0)), Wsh.z1 - Wsh.z0, Wsh.x1 - Wsh.x0, Wsh.h, Wsh.levels, MM.STOCK.wall)
 	local G = MM.GONDOLA
 	local gm = WB.model(m, "Gondola")
-	local gx = (G.x0 + G.x1) / 2
-	local half = (G.x1 - G.x0) / 4
-	for _, side in { -1, 1 } do
-		local at = P(gx + side * half, FLOOR, (G.z0 + G.z1) / 2)
-		Scene.place(gm, "GroceryShelf", CFrame.lookAt(at, at + V(side, 0, 0)))
+	local gb = P(G.spine, FLOOR, (G.z0 + G.z1) / 2)
+	local _, westRows = stockedShelf(gm, "WestSide", CFrame.lookAt(gb, gb + V(1, 0, 0)), G.z1 - G.z0, G.spine - G.x0, G.h, G.levels, MM.STOCK.gondola)
+	local _, eastRows = stockedShelf(gm, "EastSide", CFrame.lookAt(gb, gb - V(1, 0, 0)), G.z1 - G.z0, G.x1 - G.spine, G.h, G.levels, MM.STOCK.gondola)
+	-- the wall behind the counter: the specials board and the offices' print, flat (Ms. Pham's walk is 5.0)
+	local wx = -HW + WL -- the west wall's inner face
+	local Sp = MM.SPECIALS
+	local spc = P(wx + 0.005, FLOOR + Sp.y0 + Sp.h / 2, (Sp.z0 + Sp.z1) / 2)
+	TP.whiteboard(m, "SpecialsBoard", CFrame.lookAt(spc, spc + V(1, 0, 0)), Sp.z1 - Sp.z0, Sp.h, Sp.title, Sp.lines)
+	local Pr = MM.PRINT
+	local pd = PRINTS[Pr.kind]
+	if pd then
+		hangPrint(m, Pr.kind, P(wx + pd[3].Z / 2 + 0.01, FLOOR + Pr.y0 + pd[3].Y / 2, (Pr.z0 + Pr.z1) / 2), V(1, 0, 0))
+	end
+	-- the back wall: the first shop's signs over the bakery and the coolers, and a produce stand between them
+	local back = D - WL
+	for _, sg in MM.BACK_SIGNS do
+		local at = P(sg[2], FLOOR + sg[4] + 0.65, back - 0.13)
+		shopSign(m, CFrame.lookAt(at, at + V(0, 0, -1)), sg[3], 1.3, sg[1]) -- its writing toward the front
+	end
+	local Bs = MM.BACK_STAND
+	local sb = P((Bs.x0 + Bs.x1) / 2, FLOOR, Bs.z1)
+	local sf = CFrame.lookAt(sb, sb + V(0, 0, -1)) -- +Z into the room, x along the wall
+	local stand = WB.model(m, "ProduceStand")
+	local hw, dz = (Bs.x1 - Bs.x0) / 2, Bs.z1 - Bs.z0
+	local low = Bs.h - 1.2
+	Build.box(stand, "StandHigh", sf, V(-hw, 0, 0), V(hw, Bs.h, dz / 2), WOOD)
+	Build.box(stand, "StandLow", sf, V(-hw, 0, dz / 2), V(hw, low, dz), WOOD)
+	local perStep = math.max(1, math.floor(Bs.crates / 2))
+	local crates, tried = 0, 0
+	for step, top in { low, Bs.h } do
+		local zc = if step == 1 then dz * 0.75 else dz * 0.25
+		for j = 1, perStep do
+			tried += 1
+			local kind = CRATE_KINDS[(tried - 1) % #CRATE_KINDS + 1]
+			local s = libSize(kind)
+			if s then
+				local k = math.min(0.9, (2 * hw / perStep - 0.1) / s.X, (dz / 2 - 0.05) / s.Z)
+				local x = -hw + (j - 0.5) * 2 * hw / perStep
+				if prop(stand, kind, (sf * CFrame.new(x, top, zc)).Position, -sf.LookVector, s.Y * k) then crates += 1 end
+			else
+				S.missing[kind] = (S.missing[kind] or 0) + 1
+			end
+		end
 	end
 	local missing = {}
 	for k, n in S.missing do table.insert(missing, k .. " x" .. n) end
-	return m, string.format("floor %.1f x %.1f, %d lights, the counter, 2 coolers, the bakery, the wall shelves, the gondola%s", W - 2 * WL, D - 2 * WL, #MM.LIGHTS_IN,
+	return m, string.format("floor %.1f x %.1f, %d lights, the counter and till, 2 coolers, the bakery, stock rows: the wall %d, the gondola %d + %d; the board, the print, %d signs, the stand with %d crates%s",
+		W - 2 * WL, D - 2 * WL, #MM.LIGHTS_IN, wallRows, westRows, eastRows, #MM.BACK_SIGNS, crates,
 		#missing > 0 and ("; NOT IN THE LIBRARY: " .. table.concat(missing, ", ")) or "")
 end
 
