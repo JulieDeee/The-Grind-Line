@@ -4402,8 +4402,8 @@ local function yards(id: string, def: { [string]: any })
 	end
 end
 -- The leaves' step, by what's paved (Config/WorkSites `paving`).
-local WALKS = "Blow the leaves off the walks"
-local WALKS_AND_DRIVES = "Blow the leaves off the walks and driveways"
+local WALKS = "Clear the leaves from the walks"
+local WALKS_AND_DRIVES = "Clear the leaves from the walks and driveways"
 yards("WillowYardsOneToThree", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 1 to 3",
