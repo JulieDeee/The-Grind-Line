@@ -28,5 +28,5 @@ green at 11 and 12; Restaurant Row's fourth place; selling and trading in homes;
 finishes should cost money and yes they should be able to add it to the bathroom for an upgrade".
 
 - **Approved:** silver and chrome swap their colours; gold stays, the fridge too. Finishes cost money. The bathroom's finish is an upgrade of its own.
-- **Proposed by Executive Development, waiting for Julie's yes on the amounts, game cash only:** silver included in both rooms; kitchen chrome $100, gold
+- **Amounts approved (Julie, "Yes, use them"), game cash only:** silver included in both rooms; kitchen chrome $100, gold
   $250; bathroom chrome $50, gold $100.
