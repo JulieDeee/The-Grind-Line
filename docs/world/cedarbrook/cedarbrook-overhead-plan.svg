@@ -2,7 +2,7 @@
 <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f1e7c2"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d9c98f" stroke-width="2"/></pattern><pattern id="freeh" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="10" fill="#e9efdc"/><line x1="0" y1="0" x2="0" y2="10" stroke="#d3dcc2" stroke-width="1.5"/></pattern><clipPath id="map"><rect x="24" y="92" width="882.0" height="1038.0"/></clipPath></defs>
 <rect width="1402" height="1305" fill="#ffffff"/>
 <text x="24.0" y="34.0" font-size="24" font-weight="700" fill="#2d3436">Cedarbrook: the overhead plan, to scale</text>
-<text x="24.0" y="58.0" font-size="12.5" fill="#636e72">PROPOSED for Julie, 2026-12-27. On paper only: nothing is built. Julie's approved layout, drawn to the land, with the review's places, the 24 homes,</text>
+<text x="24.0" y="58.0" font-size="12.5" fill="#636e72">APPROVED by Julie, 2026-12-28, as drawn. On paper until Westbridge is finished. Julie's approved layout, drawn to the land, with the review's places, the 24 homes,</text>
 <text x="24.0" y="76.0" font-size="12.5" fill="#636e72">the road and the trail from Westbridge's side, the race course (its length provisional until Gameplay's answer) and a triangle count for the busiest views.</text>
 <g clip-path="url(#map)">
 <rect x="24.0" y="92.0" width="882.0" height="1038.0" fill="#eceee6" />
