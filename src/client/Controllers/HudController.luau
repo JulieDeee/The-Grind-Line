@@ -677,7 +677,21 @@ local function buildHud()
 	abandonButton.Size = UDim2.new(0.5, -5, 1, 0)
 	abandonButton.ZIndex = 22
 	abandonButton.Parent = confirmButtons
-	confirm.Parent = gui
+	-- (2026-12-27) On a layer of its own: on a phone the driving buttons (the pickup's and the forklift's,
+	-- layer 6) covered part of "Abandon Job". Still under the phone (10).
+	local question = Instance.new("ScreenGui")
+	question.Name = "HudQuestion"
+	question.ResetOnSpawn = false
+	question.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	question.DisplayOrder = 8
+	local questionScale = Instance.new("UIScale")
+	questionScale.Scale = uiScale.Scale
+	questionScale.Parent = question
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(function()
+		questionScale.Scale = uiScale.Scale
+	end)
+	confirm.Parent = question
+	question.Parent = player:WaitForChild("PlayerGui")
 
 	-- Short message (top-center, under the job card), e.g. "+1 ★ · Mrs. Henderson's garden cleanup is done"
 	local toast = label({

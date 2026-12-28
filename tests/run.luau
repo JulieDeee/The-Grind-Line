@@ -20340,7 +20340,11 @@ do
 		h.bar = h.card:FindFirstChild("Bar")
 		h.tapArea = gui:FindFirstChild("JobTap")
 		h.toast = gui:FindFirstChild("Toast")
-		h.confirm = gui:FindFirstChild("AbandonConfirm")
+		-- (on a layer of its own, over the driving buttons and under the phone: 2026-12-27)
+		local question = playerGui:FindFirstChild("HudQuestion")
+		h.confirm = question:FindFirstChild("AbandonConfirm")
+		eq(question.DisplayOrder, 8, "over the driving buttons' 6, under the phone's 10")
+		eq(question:FindFirstChildOfClass("UIScale").Scale, gui:FindFirstChildOfClass("UIScale").Scale, "as big as the HUD")
 		h.actions = h.card:FindFirstChild("Actions")
 		function h.pass(seconds: number)
 			local till = h.now + seconds
