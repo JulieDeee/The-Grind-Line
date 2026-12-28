@@ -1,0 +1,95 @@
+# Cedarbrook's plan checked against the project (Executive Development, 2026-12-27)
+
+Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two maps against the roadmap, Julie's decisions and the reserved land. **Everything marked "suggested" waits for Julie.** Nothing is built, and no department has started.
+
+## 1. What fits as it is
+
+- **Identity and look:** a contemporary lakeside district for Levels 21 to 30, with the European style kept for Wellington. It matches the six districts (2026-12-23).
+- **The land:** x 760 to 2,000, z −1,360 to 300 is reserved, 1,240 × 1,660. The maps have nearly the same shape, so the layout fits the way it's drawn, north up.
+- **The Rowing Club at the lake's north end:** matches Julie's seven Rowing Club pictures. Rowing starts at Level 15 in Westbridge, and Cedarbrook's asks for 200 points, 20 rows.
+- **The trail:** its link is kept free at Westbridge's east end.
+- **Homes:** permanent addresses, several owners at one address, furniture bought piece by piece, and rooms private except behind glass fronts are how Westbridge's homes already work.
+- **The phone apps** named in the plan are today's names. The Business app is already planned.
+- **Also planned already:** the Cycling Club at Level 21.
+
+## 2. What differs, and what's suggested
+
+| # | The plan | Today | Suggested |
+|---|---|---|---|
+| 1 | Westbridge joins at the bottom of the map | Westbridge lies west of the reserve. The trail arrives at z −330, about 60% of the way down the left side; Cedarbrook Road at z 0, about 80% down | Keep the layout; bring the road and the trail in from the left side |
+| 2 | 60 homes, 18 floor plans | Westbridge has 33 homes, and their insides are most of the work left there. Several players can own one address, so 60 aren't needed for room | About 24 homes and 8 floor plans |
+| 3 | 18 businesses | Julie, the same evening: "i feel like there is so much in westbridge. is cedarbrook going to be this big?" Westbridge already has a realtor, a premium car dealer, a career center and two Maple Markets | About 9 places (section 3) |
+| 4 | Business ownership is introduced at 21, registration at 22, first employee at 24 | Business starts at about Level 17 in Westbridge, and the helper costs cash from 17 | Start stays at 17. Cedarbrook is where it grows: employees, a manager, a second business |
+| 5 | Westbridge is "independent contractor", Cedarbrook "small business owner" | The roadmap has Cedarbrook as "Established Business Owner" | "Growing business owner", if number 4 stays |
+| 6 | Premium Home Design Kits for Robux | Homes and their looks are bought with game cash; kits for Robux are a future feature, last in line | Decide later, with Westbridge's homes |
+| 7 | Separate what's needed for the January 8, 2027 playtest | Julie dropped fixed dates; work is done when it's done. Westbridge isn't finished | Nothing of Cedarbrook before Westbridge is finished, except plans on paper | **Julie confirmed: "dont worry about the dates".**
+
+## 3. The places
+
+**Julie, verbatim (2026-12-27):** "dont worry about the dates. instead of a furniture showroom a pilates class. we can do the furniture from the appno florist or tennis courts. i just want to focus on cycling, rowing and running. but wecould still buold the court and not use it. maybe just have fake npcs playing and we have to repaint the courts"
+
+**Confirmed, as read:**
+- No fixed dates.
+- **Pilates studio** instead of the furniture showroom. Furniture is bought in the phone's app.
+- **No florist.**
+- **The sports players do are cycling, rowing and running.** No playable tennis.
+- **A tennis court may still be built as scenery:** townspeople play on it, and players get a job repainting it.
+
+**The list now** (the places without "Julie" are still suggested):
+
+1. Cedarbrook Rowing Club, with the gym and the café from Julie's pictures
+2. **Pilates studio** (Julie)
+3. Maison Vale, with jewelry and professional clothes in one boutique
+4. Salon and spa
+5. Waterfront restaurant
+6. Bakery, if the Rowing Club's café is the town's café
+7. Business center, where a player's bigger business has its office
+8. Technology store
+9. **Tennis courts, as scenery with the painting job** (Julie)
+
+**Suggested details:**
+- The Pilates class is townspeople too, seen through the front window; players work there (floor, mirrors, mats) and don't earn fitness points from it, so the three sports stay the focus.
+- The court's players step off while it's being repainted. The painting is Level 13's parking space and Level 14's bike lane work again: the color first, then the white lines.
+- The townspeople are drawn on each player's own screen, as Maplewood's are, and only when a player is near.
+
+**Left out, because Westbridge has one:** the realtor (Lakewalk sells Cedarbrook's homes too), the car showroom (Premier Automotive) and the grocery (Maple Market delivers).
+
+## 4. The 24 homes suggested
+
+| Neighborhood | Homes | Floor plans |
+|---|---|---|
+| Cedar Heights | 6 condos, 4 townhomes | 2 |
+| The Waterfront | 4 condos over the shops, 1 penthouse | 2 |
+| Cedar Grove | 4 executive homes | 1 |
+| Stillwater Point | 3 lake houses | 1 |
+| The Reserve | 2 mansions | 2 |
+| **Total** | **24** | **8** |
+
+## The Rowing Club, from Julie's seven pictures
+
+Julie drafted them in OpenArt (`assets/Rowing Club/`, kept on Julie's computer, not in the repository) and showed them again with this plan (2026-12-27: "i used openart to draft this"). They're the look to build toward, and the best guide so far to how all of Cedarbrook's buildings could look.
+
+- **Materials:** pale stone blocks, warm wood walls and ceilings, charcoal frames and roof edges, full-height glass, gray stone floors, sage green furniture.
+- **Planting:** ornamental grasses, lavender and white hydrangeas in low stone planters.
+- **Outside:** two storeys; four boathouse doors onto a stone apron; three docks; a café terrace on top with a glass rail.
+
+| Picture | Suggested | What it could be for |
+|---|---|---|
+| Outside, docks | Built fully | The landmark; where rowing starts |
+| Reception | Built fully | Joining, the trophy case (a player's own medals), club clothes for sale |
+| Boathouse | Built fully | Choosing a boat; club jobs: washing boats, putting oars away |
+| Rowing machine room | Built fully | Indoor rowing; a board with players' own best times |
+| Café and terrace | Built fully | **Cedarbrook Café.** Suggested to be the plan's café, so no second one is needed |
+| Gym | Smaller, beside the rowing machines | Mostly to look at, at first |
+| Locker room | Lockers and benches only | Changing into club clothes. The cubicle and shower doors stay closed, and Roblox's rules on such rooms are checked first |
+
+**To plan for:** the big glass walls and mirrors are costly on phones, so the glass is kept simple and the mirrors don't reflect. Boats and rowing machines are one light model each, repeated. The real gym-equipment look stays without any brand.
+
+## 5. What has to be settled before anything is drawn to scale
+
+- Julie's answers to section 2.
+- Triangles: Westbridge's Willow Crescent already reads 870,000 to 1,600,000 in some views, over Roblox's 800,000 guide. Cedarbrook gets a limit for each view before the first building, counted with its trees and water.
+- The farmland strip between Westbridge and Cedarbrook (x 600 to 760) stays free (2026-12-19).
+- Lake size, taken from Julie's map: about 350 × 750 studs. Gameplay checks it against the rowing course.
+- What players do there that they can't in Westbridge: pools, boats, lakeside gardens, private parties. Gameplay proposes, once Level 17's business plan exists.
+- Names (Maison Vale, the neighborhoods, Cedar Lake) are Julie's yes. The portraits for its people come from Julie's 68 first.

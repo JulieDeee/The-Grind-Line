@@ -124,7 +124,7 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
   | From home 9's front walk looking west | (−262, 6, −1,150) | (−420, 6, −1,150) |
   | A player on home 1's front porch, looking into the park (the spot found in Studio) | about (−530, 7.5, −1,092) | (−400, 6, −1,120) |
 
-  - Residential's last readings there (2026-12-26, some trees changed since): the crescent's east side from the south 876,370, its west side looking south 869,961, its west side looking north 1,599,554. All three are read again before the preview, and Executive Development gets the totals with the park, both versions.
+  - Residential's last readings there (2026-12-26, some trees changed since): the crescent's east side from the south 876,370, its west side looking south 869,961, its west side looking north 1,599,554. All three are read again before the preview, and Executive Development gets the totals with the park, both versions, and with the shop, which stands in the east side's view from the south (876,370).
 
 ### 1.7 Agreed with
 
@@ -161,7 +161,8 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
   - The first shop's colours: sage siding, cream trim, maple green.
 - **Everything is level with the sidewalk:** the forecourt, the porch and the shop floor (0.8), so there is no step anywhere.
 - **The neighbours:**
-  - the back wall is 31 from home 9's lot, and a low hedge 6 short of the lot screens it;
+  - the back wall is 31 from home 9's lot, and a low hedge 6 short of the lot softens it, kept low so cars leaving home 9's drive see clearly; the shop's lawn runs right up to the lot line (z −1,121), so no old ground shows between the two lawns;
+  - a cedar screen 5.6 high runs across the side yard's north end (z −1,089.5), 2 behind the delivery spot. Residential traced the view from home 9's kitchen, hall and landing windows: over the low hedge they see 92 to 100% of the boxes, and with the screen none;
   - the bins, the side door's light and the sign are on the Market Street side, away from home 9's kitchen, hall, bathroom and landing windows (Residential); the deliveries come up the side yard from Market Street, about 46 from home 9's south wall and behind the hedge; nothing uses home 9's drive or kerb cut;
   - nothing goes on the crescent's sidewalk;
   - the shop's ground ends at x −206.
@@ -175,7 +176,7 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
 | **The forecourt** | 48 × 10 | Warm pavers from the sidewalk to the front. The two produce stands (8.5 long, two tiers of crates) stand at its front, 5 clear of the glass. The chalkboard is at its west end, the bike rack at its east end |
 | **The porch** | 8 × 20 | On the west side, facing the park: the homes' porch (columns, a beam, a shed roof, a railing) on a deck level with the forecourt, with two benches against the shop's west wall |
 | **The path** | 20 × 5 | From the crescent's sidewalk into the porch, so people from the crescent and the park walk straight in |
-| **The side yard** | 10 × 24 | Pavers from the forecourt to the side door in the east wall: the delivery's flat spot (5 × 6) outside the door; two wheelie bins and a recycling bin against a cedar screen at the yard's Market Street end, with 7.4 clear past them |
+| **The side yard** | 10 × 24 | Pavers from the forecourt to the side door in the east wall: the delivery's flat spot (5 × 6) outside the door; two wheelie bins and a recycling bin against a cedar screen at the yard's Market Street end, with 7.4 clear past them; a cedar screen across its north end, so it's a dead end open to Market Street |
 | **The bed** | 10 × 4.5 | One dense, sandstone-edged Maplewood bed on the forecourt's west end |
 | **Trees** | 4 maples | Street size (8,558 triangles each, about 34,000 in all): one by the bed, one behind the porch, two behind the shop |
 | **Lights** | 6 | Four inside, the porch's and the side door's (on its Market Street side); none casts shadows (the rule: at most 16) |
@@ -241,7 +242,7 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 
 - **Gameplay:** every line of their list is met, and the names are theirs (2026-12-28).
 - **Interior Design agreed the inside** with one change, made: the counter moved 2.2 further in (2026-12-28). World builds it from these pieces, as at the office park, and Interior Design reviews the builder's pictures on a computer and on the simulated phone before Julie sees them.
-- **Residential** asked for the bins, deliveries and any lit sign on the Market Street side, a hedge or fence along the shop's north edge, and nothing on home 9's drive (2026-12-28). All are in the plan; sent to them to confirm.
+- **Residential agreed the shop for home 9** (2026-12-28): the bins, deliveries, lights and sign on the Market Street side, nothing on home 9's drive, and the cedar screen across the side yard's north end, which they asked for. Nothing on home 9's side changes.
 
 ## 3. Bridge Square (site 15)
 
@@ -286,7 +287,7 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 | **Benches** | 14 | 4 at the sitting area; 4 round the fountain outside its ring; 2 in the south garden; 4 on the south walk, movable |
 | **Lamps** | 12 | Westbridge's cast-iron street lamp at full size (13), between the trees and round the fountain. One light each, range 18, no shadows (the rule: at most 16) |
 | **Litter bins** | 6 | By the sitting area, the fountain and the south walk |
-| **Three crossings** | 6 wide | Agreed with T&L, painted as Maplewood's, with stop lines and kerb ramps let into the sidewalk (as at Linden Court). Named now as they'll be in the traffic's crosswalks: **MarketEast** over Market Street's east arm on the boulevard sidewalk's own line (x 24 to 30, westbound stop line at x 31.4); **MarketSquare** on the square's axis (x 108 to 114, stop lines at x 106 and 116); **BoulevardMarketSouth** over the boulevard on the junction's south side (z −1,024 to −1,018, northbound stop line at z −1,016.6), so people from the homes in the west don't cross 48 of road unmarked. The junction's three missing sidewalk corner pieces are filled where the crossings land |
+| **Three crossings** | 6 wide | Agreed with T&L, painted as Maplewood's, with stop lines and kerb ramps let into the sidewalk (as at Linden Court). Named now as they'll be in the traffic's crosswalks: **MarketEast** over Market Street's east arm on the boulevard sidewalk's own line (x 24 to 30, westbound stop line at x 31.4); **MarketSquare** on the square's axis (x 108 to 114, stop lines at x 106 and 116); **BoulevardMarketSouth** over the boulevard on the junction's south side (z −1,024 to −1,018, northbound stop line at z −1,016.6), so people from the homes in the west don't cross 48 of road unmarked. The junction's four missing sidewalk corner pieces are filled: three where the crossings land, and the north-west one so the junction looks finished (checked in Studio first, T&L) |
 | **Bollards** | 8 | Premier Automotive's (0.64 thick, 4.9 apart, 4.26 clear: a player walks through, the narrowest car, 6.4, can't): four at the mid-block landing with the gap on the axis, four across the way in from the boulevard between its planters |
 
 ### 3.3 What players can do there
@@ -314,7 +315,8 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 
 ### 3.5 Agreed with
 
-- **T&L agreed the crossings** (2026-12-28), with changes, all made: the junction crossing moved to the boulevard sidewalk's line, one added over the boulevard, and the bollards opened up so a player can walk between them.
+- **T&L agreed the crossings** (2026-12-28), with changes, all made: the junction crossing moved to the boulevard sidewalk's line, one added over the boulevard, and the bollards opened up so a player can walk between them. They then agreed the redrawn plan (f6e23eb), so it can go to Julie from their side.
+  - At the build: check in Studio that the corner pieces really are missing before adding them, and that each ramp meets the road and the sidewalk with no step. Then tell T&L, who walk the guide over the crossings and between the bollards.
   - World paints them with the square; T&L adds them to Traffic.CROSSWALKS under their names when Westbridge's traffic starts. Nothing goes into Config now.
   - Market Street stays 22 wide (a 7 lane and a 4 bike lane each way), so the square gives up no land. No bus or taxi stop (none is planned, and its lay-by would cut into the promenade) and no delivery bay.
 - **Gameplay:** their list, checked by the tool (2026-12-28).
