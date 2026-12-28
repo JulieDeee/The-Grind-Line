@@ -261,7 +261,7 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
   | CafeChair (Bridge Square) | 1.44 × 3.10 × 1.64 | 1,034 |
   | ParkLitterBin, the lighter one (also the park's six) | 1.75 × 2.94 × 1.75 | 1,441 |
 
-  The park's picnic tables (2,333) and dog bag station (2,740) stay the first ones: neither is far over 5,000. The pieces not in use are in `ServerStorage.GreyboxReplaced.GeneratedSpares`.
+  Measured alone, the park's first pieces read: the litter bin 2,333 (now replaced by the lighter one), the picnic table 2,740 and the dog bag station 1,688. The picnic tables and the dog bag station stay the first ones, as neither is far over 5,000. The pieces not in use are in `ServerStorage.GreyboxReplaced.GeneratedSpares`.
 
 - **The views** (client, in a Play; lowest of three readings, opaque triangles; "the shop's" = with it minus without it):
 
