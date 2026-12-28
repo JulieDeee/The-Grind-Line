@@ -43,6 +43,36 @@ function InteriorRecord.key(roomId: string, group: string): string
 	return roomId .. "." .. group
 end
 
+-- (Home buying) A record in one line, the same for the same look and changes in any order: how the screen
+-- tells whether a home's saved look (or a look being tried) is the one already drawn.
+-- Anything that isn't a room's finish (a save's stray entry) is left out, so it never fails.
+function InteriorRecord.signature(record: Record?): string
+	local parts = {}
+	local changes: any = if type(record) == "table" then record.Changes else nil
+	for where, finish in if type(changes) == "table" then changes else {} do
+		if type(where) == "string" and type(finish) == "string" then
+			table.insert(parts, where .. "=" .. finish)
+		end
+	end
+	table.sort(parts)
+	return InteriorRecord.lookOf(if type(record) == "table" then record else nil) .. " " .. table.concat(parts, " ")
+end
+
+-- A clean copy of a record passed in (the phone's), with only its look and its rooms' finishes: what the
+-- screen keeps while a look is tried, so nothing the caller does to theirs later changes it. nil: none.
+function InteriorRecord.copy(record: any): Record?
+	if type(record) ~= "table" then return nil end
+	local changes: { [string]: string } = {}
+	if type(record.Changes) == "table" then
+		for where, finish in record.Changes do
+			if type(where) == "string" and type(finish) == "string" then
+				changes[where] = finish
+			end
+		end
+	end
+	return { Look = if type(record.Look) == "string" then record.Look else "", Changes = changes }
+end
+
 -- The look a record shows: its own if it's a known look, Keep it plain otherwise.
 function InteriorRecord.lookOf(record: Record?): string
 	local id = record and record.Look

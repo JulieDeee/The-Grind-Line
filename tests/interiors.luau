@@ -1,4 +1,5 @@
--- Tests for Config/Interiors and Util/InteriorRecord (Interior Design). Pure Luau, no Roblox APIs.
+-- Tests for Config/Interiors and Util/InteriorRecord (Interior Design). Pure Luau, except the last part:
+-- InteriorService and InteriorController's bought homes, run from their source on lune's Roblox stand-ins.
 -- Run from the project root:
 --   lune run tests/interiors
 -- Kept apart from tests/run.luau, which every department edits, so this file is Interior Design's own.
@@ -577,6 +578,611 @@ do
 	eq(mby["Bedroom1.Chest.Piece"].face[1], -by["Bedroom1.Chest.Piece"].face[1], "mirrored: the chest faces the other way")
 	local _, unknown = InteriorLayout.furnish(ap1, { ["Living.Nowhere"] = "X", Stray = "Y" }, false)
 	eq(#unknown, 2, "a key with no place is reported, not drawn")
+end
+
+----------------------------------------------------------------------------------------------------
+-- A bought home's inside (home buying, 2026-12-27): the models, the record's signature, the server's
+-- store (InteriorService) and the screen's drawing and tryInterior (InteriorController), on stand-ins
+----------------------------------------------------------------------------------------------------
+do
+	-- every model a plan can draw, in any look and either way round
+	local styleWas = Interiors.KITCHEN.style
+	for _, style in { "Built", "Models" } do
+		Interiors.KITCHEN.style = style
+		local names = InteriorLayout.models(ap1)
+		local set = {}
+		for i, n in names do
+			ok(not set[n], style .. ": each model once: " .. n)
+			set[n] = true
+			if i > 1 then ok(names[i - 1] < n, style .. ": sorted") end
+		end
+		local every = true
+		for _, look in Interiors.LOOKS do
+			for _, m in { false, true } do
+				local rec = if look.id == Interiors.PLAIN then nil else { Look = look.id, Changes = {} }
+				for _, s in InteriorLayout.build(ap1, rec, m) do
+					for _, n in { s.prop, s.fallback } do
+						if n and not set[n] then
+							every = false
+							print("  missing from models(): " .. n)
+						end
+					end
+				end
+			end
+		end
+		ok(every, style .. ": every model any look draws is in it")
+		eq(#names, if style == "Built" then 7 else 13, style .. ": how many")
+	end
+	Interiors.KITCHEN.style = styleWas
+	eq(table.concat(InteriorLayout.models(ap1), " "),
+		"BathTub FlushLight LaundryStack PendantShade SawyerToilet SawyerVanity TradeFaucet", "the condo's seven, today")
+
+	-- one line a record
+	local S = InteriorRecord.signature
+	eq(S({ Look = "UrbanLiving", Changes = { ["Living.Walls"] = "PaintSage", ["Kitchen.Floor"] = "FloorLightOak" } }),
+		S({ Look = "UrbanLiving", Changes = { ["Kitchen.Floor"] = "FloorLightOak", ["Living.Walls"] = "PaintSage" } }),
+		"the same in any order")
+	eq(S(nil), S({ Look = "", Changes = {} }), "none is plain")
+	eq(S({ Look = "NoSuchLook" }), S({ Look = "Plain" }), "an unknown look is plain")
+	ok(S({ Look = "UrbanLiving", Changes = {} }) ~= S({ Look = "ModernComfort", Changes = {} }), "two looks differ")
+	ok(S({ Changes = { ["Living.Walls"] = "PaintSage" } }) ~= S({ Changes = { ["Living.Walls"] = "PaintCream" } }),
+		"two paints differ")
+	eq(S({ Look = "UrbanLiving", Changes = { [1] = "x", ["Living.Walls"] = 5, Stray = {} } }),
+		S({ Look = "UrbanLiving", Changes = {} }), "a save's strays are left out")
+	eq(S("odd" :: any), S(nil), "not a record: plain, and no error")
+	local mine = { Look = "UrbanLiving", Changes = { ["Living.Walls"] = "PaintSage", [2] = "x" } }
+	local copy = InteriorRecord.copy(mine) :: any
+	mine.Look, mine.Changes["Living.Walls"] = "ModernComfort", "PaintCream"
+	eq(copy.Look, "UrbanLiving", "a copy keeps its look when the caller's changes")
+	eq(copy.Changes["Living.Walls"], "PaintSage", "and its paint")
+	eq(copy.Changes[2], nil, "a copy leaves strays out")
+	eq(InteriorRecord.copy(nil), nil, "a copy of none is none")
+	eq((InteriorRecord.copy({}) :: any).Look, "", "a copy without a look is plain")
+end
+
+-- stand-ins shared by the server's and the screen's tests
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Instance, Vector3, CFrame, Enum = roblox.Instance, roblox.Vector3, roblox.CFrame, roblox.Enum
+local A2, A3 = "LindenApartmentsA2", "LindenApartmentsA3"
+
+local function newWorld()
+	local game = roblox.Instance.new("DataModel")
+	local ws = game:GetService("Workspace")
+	local floors = {}
+	for i, id in { A2, A3 } do
+		local home = Instance.new("Model")
+		home.Name = id
+		home:AddTag("Home")
+		home:SetAttribute("HomeId", id)
+		home.Parent = ws
+		local fl = Instance.new("Model")
+		fl.Name = "Floors"
+		fl.Parent = home
+		local floor = Instance.new("Part")
+		floor.Name = "Floor0"
+		floor.Size = Vector3.new(37, 1, 37)
+		floor.CFrame = CFrame.new(i * 1000, 0, 0)
+		floor.Position = Vector3.new(i * 1000, 0, 0)
+		floor:AddTag("HomeFloor")
+		floor:SetAttribute("Storey", 0)
+		floor.Parent = fl
+		floors[id] = floor
+		local blind = Instance.new("Part")
+		blind.Name = "Blind"
+		blind:AddTag("HomeBlind")
+		blind.Parent = home
+	end
+	local tags = {
+		GetTagged = function(_, tag)
+			local out = {}
+			for _, d in game:GetDescendants() do
+				if d:HasTag(tag) then table.insert(out, d) end
+			end
+			return out
+		end,
+		GetInstanceAddedSignal = function()
+			return { Connect = function() return { Disconnect = function() end } end }
+		end,
+	}
+	tags.GetInstanceRemovedSignal = tags.GetInstanceAddedSignal
+	return game, ws, floors, tags
+end
+
+-- a clock that moves only when told, and the threads waiting on it
+local function newClock()
+	local c = { now = 0, queue = {} }
+	local function run(co, ...)
+		local fine, why = coroutine.resume(co, ...)
+		if not fine then error(why) end
+	end
+	c.task = {
+		spawn = function(fn, ...)
+			local co = coroutine.create(fn)
+			run(co, ...)
+			return co
+		end,
+		defer = function(fn, ...)
+			table.insert(c.queue, { co = coroutine.create(fn), at = c.now, args = { ... } })
+		end,
+		wait = function(t)
+			table.insert(c.queue, { co = coroutine.running(), at = c.now + (t or 0), args = {} })
+			return coroutine.yield()
+		end,
+	}
+	function c.advance(dt)
+		local target = c.now + dt
+		while true do
+			local best
+			for i, q in c.queue do
+				if q.at <= target and (not best or q.at < c.queue[best].at) then best = i end
+			end
+			if not best then break end
+			local q = table.remove(c.queue, best)
+			c.now = math.max(c.now, q.at)
+			run(q.co, table.unpack(q.args))
+		end
+		c.now = target
+	end
+	return c
+end
+
+local function load(path: string, env: { [string]: any }): any
+	env.Instance, env.Vector3, env.CFrame, env.Enum = Instance, Vector3, CFrame, Enum
+	return luau.load(fs.readFile(path), { debugName = path, environment = env })()
+end
+
+----------------------------------------------------------------------------------------------------
+-- The server: InteriorService
+----------------------------------------------------------------------------------------------------
+do
+	local game, ws, floors, tags = newWorld()
+	local storage = game:GetService("ServerStorage")
+	local names = InteriorLayout.models(ap1)
+	local props = Instance.new("Folder")
+	props.Name = "InteriorProps"
+	props.Parent = storage
+	for i, n in names do
+		if i <= 4 then
+			local m = Instance.new("Model")
+			m.Name = n
+			Instance.new("Part").Parent = m
+			m.Parent = props
+		end
+	end
+	local library = Instance.new("Folder")
+	library.Name = "GrindLineAssets"
+	library.Parent = storage
+	local shelf = Instance.new("Folder")
+	shelf.Parent = library
+	for i, n in names do
+		if i > 4 and i < #names then -- a bare mesh, deep in the library; the last isn't kept anywhere
+			local p = Instance.new("MeshPart")
+			p.Name = n
+			p.Parent = shelf
+		end
+	end
+	local gui = Instance.new("PlayerGui")
+	local root = Instance.new("Part")
+	root.Position = Vector3.new(0, 0, 0)
+	local hasCharacter = true
+	local player = {
+		FindFirstChildOfClass = function(_, class)
+			return if class == "PlayerGui" then gui else nil
+		end,
+	}
+	setmetatable(player, {
+		__index = function(_, k)
+			if k == "Character" then
+				return if hasCharacter then { FindFirstChild = function() return root end } else nil
+			end
+			return nil
+		end,
+	})
+	local bought = { A2 }
+	local open = true
+	local warnings = {}
+	local service = load("src/server/Services/InteriorService.luau", {
+		game = {
+			GetService = function(_, name)
+				if name == "CollectionService" then return tags end
+				if name == "Players" then
+					return { GetPlayers = function() return { player } end, PlayerRemoving = { Connect = function() end } }
+				end
+				if name == "ReplicatedStorage" then
+					return { Shared = { Config = { HomePlans = "HomePlans", Homes = "Homes" }, Util = { InteriorLayout = "InteriorLayout" } } }
+				end
+				return game:GetService(name)
+			end,
+		},
+		script = { Parent = { HomeService = "HomeService" } },
+		require = function(what)
+			return ({
+				HomePlans = HomePlans,
+				InteriorLayout = InteriorLayout,
+				Homes = { open = function() return open end },
+				HomeService = { homesOf = function() return table.clone(bought) end },
+			})[what]
+		end,
+		warn = function(m)
+			table.insert(warnings, m)
+		end,
+	})
+	local function at(studs: number)
+		root.Position = floors[A2].Position + Vector3.new(studs, 0, 0)
+		service.step(player)
+		return gui:FindFirstChild("InteriorModels")
+	end
+	local function plans(list, held)
+		local out = {}
+		for p in service.plansFor(list, held) do table.insert(out, p) end
+		table.sort(out)
+		return table.concat(out, " ")
+	end
+
+	eq(plans({ { plan = "AP1", distance = 199 } }, {}), "AP1", "wanted within 200")
+	eq(plans({ { plan = "AP1", distance = 210 } }, {}), "", "not from 210 before it's held")
+	eq(plans({ { plan = "AP1", distance = 239 } }, { AP1 = true }), "AP1", "kept to 240 once held")
+	eq(plans({ { plan = "AP1", distance = 241 } }, { AP1 = true }), "", "gone past 240")
+	eq(plans({ { plan = "AP1", distance = 900 }, { plan = "AP1", distance = 150 } }, {}), "AP1",
+		"two homes of one plan: the nearer counts")
+	eq(plans({}, { AP1 = true }), "", "no homes: nothing")
+	eq(table.concat(service.namesFor({ AP1 = true }), " "), table.concat(names, " "), "a plan's models are its models()")
+	eq(#service.namesFor({ NoSuchPlan = true }), 0, "a plan that isn't written: none")
+	eq(service.SEND, 200, "sent from 200 (drawn from 140)")
+
+	eq(at(300), nil, "far off: nothing sent")
+	local store = at(190)
+	ok(store ~= nil, "within 200: the store comes")
+	eq(store and store.Enabled, false, "a store that's never drawn")
+	eq(store and store:GetAttribute("Count"), #names - 1, "every model that's kept, counted")
+	eq(store and #store:GetChildren(), #names - 1, "and held")
+	local bare = store and store:FindFirstChild(names[5])
+	ok(bare and bare:IsA("Model") and bare.PrimaryPart and bare.PrimaryPart:IsA("MeshPart"),
+		"a bare library mesh comes as a model")
+	ok(storage:FindFirstChild("InteriorProps"):FindFirstChild(names[1]) ~= nil, "the kept ones stay kept (copies are sent)")
+	eq(#warnings, 1, "the one not kept anywhere is named")
+	ok(warnings[1] and string.find(warnings[1], names[#names], 1, true) ~= nil, "by its name")
+	eq(at(220), store, "kept at 220, the same store")
+	at(225)
+	eq(#warnings, 1, "named once only")
+	eq(at(250), nil, "gone past 240")
+	eq(at(210), nil, "not again from 210")
+	ok(at(150) ~= nil, "back within 200")
+	gui:FindFirstChild("InteriorModels"):Destroy()
+	ok(at(150) ~= nil, "a store that went is made again")
+	hasCharacter = false
+	service.step(player)
+	ok(gui:FindFirstChild("InteriorModels") ~= nil, "no character: what they hold stays")
+	hasCharacter = true
+	bought = {}
+	eq(at(150), nil, "a home they no longer have: gone")
+	bought = { A2, "NoPlanHome" }
+	ok(at(150) ~= nil, "a home with no plan is left out, not an error")
+	open = false
+	service.Start() -- (it would never return if it ran)
+	ok(true, "Start returns at once while homes aren't for sale")
+end
+
+----------------------------------------------------------------------------------------------------
+-- The screen: InteriorController's bought homes and tryInterior
+----------------------------------------------------------------------------------------------------
+local function newScreen(opts: { oldHomeController: boolean? }?)
+	local game, ws, floors, tags = newWorld()
+	local clock = newClock()
+	local gui = Instance.new("PlayerGui")
+	local root = Instance.new("Part")
+	root.Position = Vector3.new(0, 500, 0)
+	root.CFrame = CFrame.new(0, 500, 0)
+	local draws, setWorld, warnings = {}, {}, {}
+	local hc = { near = {}, saved = {}, onNear = {}, onChanged = {} }
+	local HomeController: any = {
+		onChanged = function(fn) table.insert(hc.onChanged, fn) end,
+	}
+	if not (opts and opts.oldHomeController) then
+		HomeController.near = function() return table.clone(hc.near) end
+		HomeController.interiorOf = function(id)
+			local s = hc.saved[id]
+			return { Look = s and s.Look or "", Changes = s and s.Changes or {} }
+		end
+		HomeController.onNear = function(fn) table.insert(hc.onNear, fn) end
+	end
+	local folderRoot = Instance.new("Folder")
+	folderRoot.Name = "Interiors"
+	folderRoot.Parent = ws
+	local Draw = {}
+	function Draw.clear(homeId)
+		local f = folderRoot:FindFirstChild(homeId)
+		if f then f:Destroy() end
+	end
+	function Draw.draw(homeId, _, floor, _, record, mirrored, getProp)
+		Draw.clear(homeId)
+		local f = Instance.new("Folder")
+		f.Name = homeId
+		local light = Instance.new("PointLight")
+		light.Enabled = false
+		local fitting = Instance.new("Part")
+		fitting:SetAttribute("Glows", true)
+		fitting.Material = Enum.Material.SmoothPlastic
+		light.Parent = fitting
+		fitting.Parent = f
+		f.Parent = folderRoot
+		table.insert(draws, {
+			home = homeId,
+			sig = InteriorRecord.signature(record),
+			mirrored = mirrored,
+			floor = floor,
+			toilet = getProp("SawyerToilet") ~= nil,
+		})
+		return f
+	end
+	local player = {
+		UserId = 1,
+		FindFirstChildOfClass = function(_, class)
+			return if class == "PlayerGui" then gui else nil
+		end,
+		Character = { FindFirstChild = function() return root end },
+	}
+	local controller = load("src/client/Controllers/InteriorController.luau", {
+		game = {
+			GetService = function(_, name)
+				if name == "CollectionService" then return tags end
+				if name == "Players" then return { LocalPlayer = player } end
+				if name == "ContentProvider" then return { PreloadAsync = function() end } end
+				if name == "ReplicatedStorage" then
+					return {
+						Shared = {
+							Config = { HomePlans = "HomePlans" },
+							Util = { InteriorLayout = "InteriorLayout", InteriorRecord = "InteriorRecord" },
+						},
+					}
+				end
+				return game:GetService(name)
+			end,
+		},
+		workspace = ws,
+		script = {
+			Parent = {
+				InteriorDraw = "InteriorDraw",
+				HomeController = "HomeController",
+				FindFirstChild = function(_, name)
+					return if name == "HomesApp" then "HomesApp" else nil
+				end,
+			},
+		},
+		require = function(what)
+			return ({
+				HomePlans = HomePlans,
+				InteriorLayout = InteriorLayout,
+				InteriorRecord = InteriorRecord,
+				InteriorDraw = Draw,
+				HomeController = HomeController,
+				HomesApp = {
+					setWorld = function(parts)
+						for k, v in parts do setWorld[k] = v end
+					end,
+				},
+			})[what]
+		end,
+		task = clock.task,
+		os = { clock = function() return clock.now end },
+		warn = function(m) table.insert(warnings, m) end,
+	})
+	local s = {
+		controller = controller, clock = clock, gui = gui, root = root, floors = floors, ws = ws,
+		draws = draws, setWorld = setWorld, warnings = warnings, hc = hc,
+	}
+	-- InteriorService's store, with every model or all but `without`
+	function s.store(without: string?)
+		local old = gui:FindFirstChild("InteriorModels")
+		if old then old:Destroy() end
+		local st = Instance.new("ScreenGui")
+		st.Name = "InteriorModels"
+		local count = 0
+		for _, n in InteriorLayout.models(ap1) do
+			if n ~= without then
+				local m = Instance.new("Model")
+				m.Name = n
+				m.Parent = st
+				count += 1
+			end
+		end
+		st:SetAttribute("Count", count)
+		st.Parent = gui
+		return st
+	end
+	function s.near(list)
+		hc.near = list
+		for _, fn in hc.onNear do clock.task.spawn(fn) end
+	end
+	function s.saved(id, record)
+		hc.saved[id] = record
+		for _, fn in hc.onChanged do clock.task.spawn(fn) end
+	end
+	function s.last(id)
+		for i = #draws, 1, -1 do
+			if draws[i].home == id then return draws[i] end
+		end
+		return nil
+	end
+	function s.drawn(id)
+		return folderRoot:FindFirstChild(id) ~= nil
+	end
+	function s.blind(id)
+		return ws:FindFirstChild(id):FindFirstChild("Blind").Transparency
+	end
+	clock.task.spawn(controller.Start)
+	return s
+end
+
+do
+	local SAGE = { Look = "ModernComfort", Changes = { ["Living.Walls"] = "PaintSage" } }
+	local URBAN = { Look = "UrbanLiving", Changes = {} }
+	local NATURAL = { Look = "NaturalRetreat", Changes = {} }
+	local SIG = InteriorRecord.signature
+	local sc = newScreen()
+	local IC = sc.controller
+	eq(sc.setWorld.paint, IC.tryInterior, "the phone's paint is tryInterior")
+	sc.store()
+	sc.saved(A2, SAGE)
+	sc.clock.advance(2)
+	eq(#sc.draws, 0, "no home near: nothing drawn")
+
+	sc.near({ A2 })
+	sc.clock.advance(0.1)
+	eq(#sc.draws, 1, "near a home of theirs: drawn")
+	eq(sc.last(A2) and sc.last(A2).sig, SIG(SAGE), "in its saved look and paint")
+	eq(sc.last(A2) and sc.last(A2).mirrored, false, "A2 the way it's drawn")
+	eq(sc.last(A2) and sc.last(A2).floor, sc.floors[A2], "on its own floor")
+	ok(sc.last(A2) and sc.last(A2).toilet, "with the models from the store")
+	eq(sc.blind(A2), 1, "the shell's blind hidden")
+	eq(sc.blind(A3), 0, "another home's isn't")
+	eq(IC.drawnOwned(A2), SIG(SAGE), "what a check in a Play sees")
+	sc.saved(A2, SAGE) -- (a piece of furniture bought: the same look)
+	sc.clock.advance(3)
+	eq(#sc.draws, 1, "furniture, or a second's check, doesn't draw it again")
+
+	-- trying a look on the phone
+	local mine = { Look = "UrbanLiving", Changes = {} }
+	local co = coroutine.create(function() IC.tryInterior(A2, mine) end)
+	coroutine.resume(co)
+	eq(coroutine.status(co), "dead", "tryInterior returns at once")
+	eq(#sc.draws, 1, "and draws in its own time")
+	mine.Look = "NaturalRetreat"
+	sc.clock.advance(0.1)
+	eq(#sc.draws, 2, "the tried look drawn")
+	eq(sc.last(A2).sig, SIG(URBAN), "as it was passed, whatever the caller does to theirs after")
+	sc.saved(A2, SAGE) -- (the home's news while trying: the try stays)
+	sc.clock.advance(2)
+	eq(#sc.draws, 2, "the try stays through the home's news")
+	IC.tryInterior(A2, { Look = "UrbanLiving", Changes = {} })
+	sc.clock.advance(0.1)
+	eq(#sc.draws, 2, "the same try again: nothing new")
+	IC.tryInterior(A2, nil)
+	sc.clock.advance(0.1)
+	eq(sc.last(A2).sig, SIG(SAGE), "nil: the saved look again")
+	eq(#sc.draws, 3, "once")
+
+	-- walking out, and back within a second
+	IC.tryInterior(A2, URBAN)
+	sc.clock.advance(0.1)
+	sc.near({})
+	sc.clock.advance(0.1)
+	ok(not sc.drawn(A2), "walked away: taken off the screen")
+	eq(sc.blind(A2), 0, "the shell's blind back")
+	eq(IC.drawnOwned(A2), nil, "nothing drawn there")
+	local before = #sc.draws
+	sc.near({ A2 })
+	sc.clock.advance(0.1)
+	eq(sc.last(A2).sig, SIG(URBAN), "back before the phone ended it: the try again, not the saved look")
+	eq(#sc.draws, before + 1, "drawn once")
+	sc.near({})
+	sc.clock.advance(0.1)
+	local co2 = coroutine.create(function() IC.tryInterior(A2, nil) end)
+	coroutine.resume(co2)
+	eq(coroutine.status(co2), "dead", "a nil after they've gone returns at once")
+	sc.clock.advance(1)
+	ok(not sc.drawn(A2), "and draws nothing")
+	sc.near({ A2 })
+	sc.clock.advance(0.1)
+	eq(sc.last(A2).sig, SIG(SAGE), "that nil ended the try even though they'd gone")
+
+	-- the newest wins in each home, not across them
+	sc.saved(A3, NATURAL)
+	sc.near({ A2, A3 })
+	sc.clock.advance(0.1)
+	eq(sc.last(A3).sig, SIG(NATURAL), "the second home in its own look")
+	eq(sc.last(A3).mirrored, true, "A3 mirrored")
+	IC.tryInterior(A2, URBAN)
+	sc.clock.advance(0.1)
+	IC.tryInterior(A2, nil)
+	IC.tryInterior(A3, URBAN)
+	sc.clock.advance(0.1)
+	eq(sc.last(A2).sig, SIG(SAGE), "A's nil isn't lost to B's try in the same moment")
+	eq(sc.last(A3).sig, SIG(URBAN), "and B's try is drawn")
+	IC.tryInterior(A2, NATURAL)
+	IC.tryInterior(A3, SAGE)
+	sc.clock.advance(0.1)
+	eq(sc.last(A2).sig, SIG(NATURAL), "two homes trying at once: the first keeps its try")
+	eq(sc.last(A3).sig, SIG(SAGE), "and the second has its own")
+	IC.tryInterior(A2, nil)
+	IC.tryInterior(A3, URBAN)
+	sc.clock.advance(0.1)
+
+	-- keep: the server saves the try, then the phone sends nil
+	local n0 = #sc.draws
+	sc.saved(A3, URBAN)
+	sc.clock.advance(0.1)
+	IC.tryInterior(A3, nil)
+	sc.clock.advance(0.1)
+	eq(#sc.draws, n0, "kept: nothing drawn again (it's what's there)")
+	eq(sc.last(A3).sig, SIG(URBAN), "the kept look stays")
+
+	-- lights: on while the player is inside a drawn home, off when they step out
+	local light = sc.ws.Interiors:FindFirstChild(A2):FindFirstChildWhichIsA("Part")
+	sc.root.Position = sc.floors[A2].Position + Vector3.new(0, 3, 0)
+	sc.clock.advance(0.5)
+	eq(light:FindFirstChildWhichIsA("PointLight").Enabled, true, "inside: its lights on")
+	eq(light.Material, Enum.Material.Neon, "and the diffuser glows")
+	IC.tryInterior(A2, NATURAL)
+	sc.clock.advance(0.5)
+	local light2 = sc.ws.Interiors:FindFirstChild(A2):FindFirstChildWhichIsA("Part")
+	eq(light2:FindFirstChildWhichIsA("PointLight").Enabled, true, "a look drawn while inside: lights on at once")
+	sc.root.Position = Vector3.new(0, 500, 0)
+	sc.clock.advance(0.5)
+	eq(light2:FindFirstChildWhichIsA("PointLight").Enabled, false, "stepped out: off")
+	eq(light2.Material, Enum.Material.SmoothPlastic, "and the diffuser as it was drawn")
+	IC.tryInterior(A2, nil)
+	sc.clock.advance(0.5)
+
+	-- Julie's test look takes a home over, and gives it back
+	IC.showTest(A2, nil, {}, function() return nil end)
+	sc.clock.advance(0.1)
+	eq(IC.drawnOwned(A2), nil, "a test look: the owner's drawing is off")
+	local n1 = #sc.draws
+	sc.clock.advance(3)
+	eq(#sc.draws, n1, "and stays off under the test look")
+	IC.endTest(A2)
+	sc.clock.advance(1.5)
+	eq(sc.last(A2).sig, SIG(SAGE), "after the test: theirs again")
+	eq(#sc.warnings, 0, "no warnings")
+end
+
+do
+	-- the models arrive late, or one never comes
+	local sc = newScreen()
+	sc.saved(A2, { Look = "", Changes = {} })
+	sc.near({ A2 })
+	sc.clock.advance(2)
+	eq(#sc.draws, 0, "no store yet: waits")
+	sc.store()
+	sc.clock.advance(0.5)
+	eq(#sc.draws, 1, "the store came: drawn")
+	ok(sc.last(A2).toilet, "with its models")
+	local sc2 = newScreen()
+	sc2.store("SawyerToilet")
+	sc2.saved(A2, { Look = "", Changes = {} })
+	sc2.near({ A2 })
+	sc2.clock.advance(0.5)
+	eq(#sc2.draws, 1, "a complete store without one: drawn without it")
+	ok(not sc2.last(A2).toilet, "(no toilet)")
+	sc2.clock.advance(5)
+	eq(#sc2.draws, 1, "and not again while it isn't there")
+	local m = Instance.new("Model")
+	m.Name = "SawyerToilet"
+	m.Parent = sc2.gui:FindFirstChild("InteriorModels")
+	sc2.clock.advance(1.5)
+	eq(#sc2.draws, 2, "it came: drawn again")
+	ok(sc2.last(A2).toilet, "with it")
+	-- a server whose HomeController has no home buying yet (Studio before home buying's turn)
+	local old = newScreen({ oldHomeController = true })
+	eq(old.setWorld.paint, nil, "no home buying: the phone's paint isn't given")
+	old.store()
+	old.controller.tryInterior(A2, { Look = "UrbanLiving" })
+	old.clock.advance(3)
+	eq(#old.draws, 0, "and nothing is drawn")
+	eq(#old.warnings, 0, "or warned")
 end
 
 print(string.format("interiors: %d passed, %d failed", passed, failed))

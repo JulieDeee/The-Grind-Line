@@ -871,6 +871,31 @@ function InteriorLayout.furnish(plan: any, pieces: { [string]: string }, mirrore
 	return out, missing
 end
 
+-- (Home buying) Every model a home of this plan can draw in any look, once each and sorted: what the
+-- server sends an owner's screen (InteriorService), so trying another look on the phone never waits for one.
+function InteriorLayout.models(plan: any, mirrored: boolean?): { string }
+	local seen: { [string]: boolean } = {}
+	local out: { string } = {}
+	local records: { any } = { false }
+	for _, look in Interiors.LOOKS do
+		if look.id ~= Interiors.PLAIN then
+			table.insert(records, { Look = look.id, Changes = {} })
+		end
+	end
+	for _, record in records do
+		for _, s in InteriorLayout.build(plan, record or nil, mirrored, function() return true end) do
+			for _, name in { s.prop, s.fallback } do
+				if name and not seen[name] then
+					seen[name] = true
+					table.insert(out, name)
+				end
+			end
+		end
+	end
+	table.sort(out)
+	return out
+end
+
 -- What a home costs a screen: parts (every Part and Disc, and one each for a prop's own parts, counted
 -- by the prop's `parts` when the client knows them), lights, and props by name.
 function InteriorLayout.count(specs: { Spec }): { parts: number, lights: number, props: { [string]: number }, byRoom: { [string]: number } }

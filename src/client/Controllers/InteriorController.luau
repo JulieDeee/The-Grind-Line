@@ -26,6 +26,14 @@
 -- look with its furniture and decorations, and `endTest` puts the shell back. While a test look is
 -- up, the shell's blinds and light fittings stay hidden and the drawing's own lights stay on, even
 -- when the player steps out onto the balcony or into the hall, until `endTest`. Nothing is saved.
+--
+-- A bought home's inside (home buying, 2026-12-27): the homes HomeController.near gives (bought, within
+-- 140 studs, the two nearest: the same homes its furniture is drawn in) are drawn on the owner's screen
+-- in their saved look and paint (HomeController.interiorOf), with the models InteriorService sends
+-- (PlayerGui.InteriorModels). The shell's blinds and fittings are hidden while one is drawn; its own
+-- lights come on while the player is inside it. A look or a colour tried on the phone is `tryInterior`
+-- (HomesApp's `paint`): drawn on this screen only until the phone ends it; nothing is saved. Guests
+-- don't see an owner's inside yet. While homes aren't for sale, nothing of this runs.
 
 local CollectionService = game:GetService("CollectionService")
 local ContentProvider = game:GetService("ContentProvider")
@@ -34,7 +42,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HomePlans = require(ReplicatedStorage.Shared.Config.HomePlans)
 local InteriorLayout = require(ReplicatedStorage.Shared.Util.InteriorLayout)
+local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
 local InteriorDraw = require(script.Parent.InteriorDraw)
+local HomeController = require(script.Parent.HomeController)
 
 local InteriorController = {}
 
@@ -256,6 +266,19 @@ type Test = {
 }
 local tests: { [string]: Test } = {}
 
+-- A bought home being drawn (or loading) on this screen. `cover`: the shell it hides, once drawn.
+type Owned = {
+	want: string?, -- what it's drawing or has drawn (InteriorRecord.signature); nil: draw again
+	token: {}, -- the latest draw's; an older one still loading draws nothing
+	cover: Test?,
+	lacking: { string }, -- models it was drawn without: drawn again once one of them is here
+}
+local owned: { [string]: Owned } = {}
+local tried: { [string]: InteriorRecord.Record } = {} -- the look being tried on the phone, by home
+local litHome: string? = nil -- the bought home drawn here that the player is inside: its lights on
+
+local dropOwned: (homeId: string) -> ()
+
 local function findHome(homeId: string): Model?
 	for _, m in CollectionService:GetTagged("Home") do
 		if m:IsA("Model") and (m:GetAttribute("HomeId") == homeId or m.Name == homeId) then
@@ -312,6 +335,45 @@ local function showShell(t: Test)
 	table.clear(t.hidden)
 end
 
+-- Hides the shell's blinds, rails and light fittings in `home` (and any that stream in) while a drawing
+-- is up there, the shell as it was first.
+local function cover(home: Model): Test
+	if current == home then
+		leave()
+	end
+	local t: Test = { home = home, hidden = {}, connections = {}, token = {} }
+	for _, tag in SHELL_TAGS do
+		for _, inst in CollectionService:GetTagged(tag) do
+			hideShellPart(t, inst)
+		end
+		table.insert(t.connections, CollectionService:GetInstanceAddedSignal(tag):Connect(function(inst)
+			hideShellPart(t, inst)
+		end))
+		table.insert(t.connections, CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst)
+			if inst:IsA("BasePart") then
+				t.hidden[inst] = nil -- streamed out: it comes back as the server has it
+			end
+		end))
+	end
+	return t
+end
+
+-- Takes a bought home's drawing off this screen (or stops it loading) and puts its shell back.
+dropOwned = function(homeId: string)
+	local o = owned[homeId]
+	if not o then
+		return
+	end
+	owned[homeId] = nil
+	if litHome == homeId then
+		litHome = nil
+	end
+	if o.cover then
+		InteriorDraw.clear(homeId)
+		showShell(o.cover)
+	end
+end
+
 -- Waits up to LOAD_LIMIT for the models' meshes and pictures to reach this screen.
 local function preload(models: { Instance })
 	if #models == 0 then
@@ -343,24 +405,9 @@ function InteriorController.showTest(homeId: string, record: any?, pieces: { [st
 	assert(home, "no home called " .. homeId .. " on this screen")
 	local t = tests[homeId]
 	if not t then
-		if current == home then
-			leave() -- the shell as it was, before the test hides it
-		end
-		t = { home = home, hidden = {}, connections = {}, token = {} }
+		dropOwned(homeId) -- (a home of theirs: the test look has it until endTest)
+		t = cover(home)
 		tests[homeId] = t
-		for _, tag in SHELL_TAGS do
-			for _, inst in CollectionService:GetTagged(tag) do
-				hideShellPart(t, inst)
-			end
-			table.insert(t.connections, CollectionService:GetInstanceAddedSignal(tag):Connect(function(inst)
-				hideShellPart(t, inst)
-			end))
-			table.insert(t.connections, CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst)
-				if inst:IsA("BasePart") then
-					t.hidden[inst] = nil -- streamed out: it comes back as the server has it
-				end
-			end))
-		end
 	end
 	local token = {}
 	t.token = token
@@ -394,6 +441,177 @@ function InteriorController.showTest(homeId: string, record: any?, pieces: { [st
 	end
 end
 
+----------------------------------------------------------------------------------------------------
+-- A bought home's inside (home buying)
+----------------------------------------------------------------------------------------------------
+local STORE = "InteriorModels" -- InteriorService's: the models for the homes of theirs nearby
+
+local function store(): Instance?
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	return gui and gui:FindFirstChild(STORE)
+end
+
+local function fromStore(name: string): Model?
+	local s = store()
+	local m = s and s:FindFirstChild(name)
+	return if m and m:IsA("Model") then m else nil
+end
+
+-- Switches a drawing's lights on (the player is inside) or off, and its diffusers' glow with them.
+local unlit: { [BasePart]: Enum.Material } = setmetatable({}, { __mode = "k" }) :: any
+local function setLit(homeId: string, on: boolean)
+	local f = workspace:FindFirstChild("Interiors")
+	local folder = f and f:FindFirstChild(homeId)
+	for _, d in if folder then folder:GetDescendants() else {} do
+		if d:IsA("Light") then
+			d.Enabled = on
+		elseif d:IsA("BasePart") and d:GetAttribute("Glows") then
+			if on and d.Material ~= GLOW then
+				unlit[d] = d.Material
+				d.Material = GLOW
+			elseif not on and unlit[d] then
+				d.Material = unlit[d]
+			end
+		end
+	end
+end
+
+-- The look a bought home shows here now: the one being tried on the phone, else its saved one.
+local function recordFor(homeId: string): InteriorRecord.Record?
+	return tried[homeId] or InteriorRecord.copy(HomeController.interiorOf(homeId))
+end
+
+-- Draws a bought home's inside if what it should show isn't what's drawn (or loading). Returns at once:
+-- the drawing waits for its models (InteriorService's store, up to LOAD_LIMIT) and their meshes first,
+-- then the old look goes and the new one comes in the same frame.
+local function drawOwned(homeId: string)
+	local entry = HomePlans.HOMES[homeId]
+	local plan = entry and HomePlans.PLANS[entry.plan]
+	local home = findHome(homeId)
+	if not (entry and plan and home) or tests[homeId] then
+		return
+	end
+	local record = recordFor(homeId)
+	local key = InteriorRecord.signature(record)
+	local o = owned[homeId]
+	if o and o.want == key then
+		local arrived = false
+		for _, name in o.lacking do
+			arrived = arrived or fromStore(name) ~= nil
+		end
+		if not arrived then
+			return -- drawn, or on its way
+		end
+	end
+	if not o then
+		o = { token = {}, lacking = {} }
+		owned[homeId] = o
+	end
+	local me = o :: Owned
+	local token = {}
+	me.want, me.token, me.lacking = key, token, {}
+	task.spawn(function()
+		local names: { string } = {}
+		for _, s in InteriorLayout.build(plan, record, entry.mirrored) do
+			for _, name in { s.prop, s.fallback } do
+				if name and not table.find(names, name) then
+					table.insert(names, name)
+				end
+			end
+		end
+		-- the models: until each is here, or the store is complete without it
+		local t0 = os.clock()
+		while os.clock() - t0 < LOAD_LIMIT do
+			local s = store()
+			local missing = false
+			for _, name in names do
+				missing = missing or fromStore(name) == nil
+			end
+			if not missing or (s and #s:GetChildren() >= ((s:GetAttribute("Count") :: number?) or math.huge)) then
+				break
+			end
+			task.wait(0.2)
+		end
+		local models: { Instance } = {}
+		for _, name in names do
+			local m = fromStore(name)
+			if m then
+				table.insert(models, m)
+			else
+				table.insert(me.lacking, name)
+			end
+		end
+		preload(models)
+		local floor = if owned[homeId] == me and me.token == token then groundFloor(home) else nil
+		if owned[homeId] ~= me or me.token ~= token or tests[homeId] then
+			return -- taken away, or another look asked for, while this one loaded
+		end
+		if not floor or not home:IsDescendantOf(workspace) then
+			me.want = nil -- not on this screen now: drawn when it's back
+			return
+		end
+		local c = me.cover
+		if c and c.home ~= home then
+			showShell(c)
+			c = nil
+		end
+		me.cover = c or cover(home)
+		local ok, why = pcall(InteriorDraw.draw, homeId, player.UserId, floor, plan, record, entry.mirrored, fromStore)
+		if not ok then
+			warn(`[InteriorController] {homeId}: {why}`)
+		end
+		setLit(homeId, litHome == homeId)
+	end)
+end
+
+-- Draws the bought homes HomeController has near (each in the look it should show) and takes away any
+-- other. Called when those homes change, when a home's look or paint is saved, when a look is tried, and
+-- once a second (a model that arrived late, a home streamed back in).
+local function refreshOwned()
+	local near: { string } = if type((HomeController :: any).near) == "function" then HomeController.near() else {}
+	local keep: { [string]: boolean } = {}
+	for _, id in near do
+		if HomePlans.HOMES[id] then
+			keep[id] = true
+			drawOwned(id)
+		end
+	end
+	for id in owned do
+		if not keep[id] then
+			dropOwned(id)
+		end
+	end
+end
+
+local queued = false
+local function soon()
+	if not queued then
+		queued = true
+		task.defer(function()
+			queued = false
+			refreshOwned()
+		end)
+	end
+end
+
+-- (HomesApp's `paint`) Shows `record`, a look or a colour being tried, on `homeId`'s own walls on this
+-- screen only, until the phone tries another or ends it; `nil` ends it, and the home shows its saved look
+-- again (if it's drawn). Only a home of theirs that's near is drawn; the try is kept meanwhile. Returns at
+-- once and never fails: the drawing follows when its models are here. Nothing is saved.
+function InteriorController.tryInterior(homeId: string, record: InteriorRecord.Record?)
+	if type(homeId) ~= "string" then
+		return
+	end
+	tried[homeId] = InteriorRecord.copy(record)
+	soon()
+end
+
+-- (For checks in a Play) what a bought home has drawn here: its look's signature, or nil.
+function InteriorController.drawnOwned(homeId: string): string?
+	local o = owned[homeId]
+	return if o and o.cover then o.want else nil
+end
+
 -- Takes the test look off this screen and puts the shell's blinds and fittings back as the server has
 -- them. If the player is still inside, the usual blinds up and lights on follow within CHECK.
 function InteriorController.endTest(homeId: string)
@@ -405,15 +623,51 @@ function InteriorController.endTest(homeId: string)
 	end
 end
 
+-- A bought home's inside, while homes are for sale (HomeController has near only then).
+local function startOwned()
+	if type((HomeController :: any).near) ~= "function" or type((HomeController :: any).interiorOf) ~= "function" then
+		return -- (home buying isn't on this server's copy yet)
+	end
+	HomeController.onNear(soon)
+	HomeController.onChanged(soon)
+	local found = script.Parent:FindFirstChild("HomesApp")
+	if found then
+		local ok, HomesApp = pcall(require, found)
+		if ok and type(HomesApp) == "table" and type(HomesApp.setWorld) == "function" then
+			HomesApp.setWorld({ paint = InteriorController.tryInterior })
+		end
+	end
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			refreshOwned()
+		end
+	end)
+end
+
 function InteriorController.Start()
+	startOwned()
 	while true do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local home = if root and root:IsA("BasePart") then homeAt(root.Position) else nil
+		local lit: string? = nil
 		if home then
 			local id = (home:GetAttribute("HomeId") :: string?) or home.Name
-			if tests[id] then
-				home = nil -- a test look keeps the shell hidden itself, until endTest
+			if owned[id] and (owned[id] :: Owned).cover then
+				lit = id
+			end
+			if tests[id] or lit then
+				home = nil -- a drawing keeps the shell hidden itself (a test look until endTest)
+			end
+		end
+		if lit ~= litHome then
+			if litHome then
+				setLit(litHome, false)
+			end
+			litHome = lit
+			if lit then
+				setLit(lit, true)
 			end
 		end
 		if home ~= current then
