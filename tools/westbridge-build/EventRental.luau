@@ -60,13 +60,13 @@ local PLOT = { x0 = -348, x1 = -238, z0 = -749, z1 = -656 }
 local WH = { x0 = -348, x1 = -284, z0 = -728, z1 = -664, eave = 26, top = 28 }
 local FB = { x0 = -284, x1 = -246, z0 = -728, z1 = -676, eave = 20, top = 22 }
 local CANOPY = { x0 = -282, x1 = -250, z0 = -744, z1 = -730, eave = 9, peaks = { 15, 16, 15 } }
--- (2026-12-28, Julie's yes) The path along the warehouse's north wall to the yard door was only 1.8 clear
+-- (Julie's yes, 2026-12-28) The path along the warehouse's north wall to the yard door is only 1.8 clear
 -- between the wall's base and the tent yard's fence (Gameplay's find). YARD_SHIFT moves the yard's south fence that far
 -- north, toward Commerce Way, and the path's paving widens with it (2 to 4.4; 4.1 clear at the posts):
 --   the lawn ends at the fence; the side fences end there too, their middle posts staying where they are;
 --   the two tent pallets step 1.8 further into the yard, clear of the fence (PALLET_Z); the gate's pad stays as it is.
 -- 0 builds the yard as before. ER.yardPath() makes the same change in the place, without rebuilding the site.
-local YARD_SHIFT = 2.4
+local YARD_SHIFT = 2.4 -- Julie's yes, 2026-12-28 (0 builds the yard as it was)
 local YARD = { x0 = -346, x1 = -290, z0 = -747, z1 = -730 - YARD_SHIFT } -- the tent yard
 local PALLET_Z = YARD_SHIFT > 0 and -735.0 or -733.2 -- the tent pallets' middles (3.2 deep)
 local STAFF = { x0 = -284, x1 = -240, z0 = -676, z1 = -656 }
