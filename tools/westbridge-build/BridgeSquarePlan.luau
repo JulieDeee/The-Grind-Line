@@ -65,6 +65,11 @@ for _, x in { 44, 62, 80, 98, 124, 142, 160, 178 } do
 end
 for _, t in { { 62, -992 }, { 82, -992 }, { 184, -985 }, { 184, -951 } } do table.insert(SQ.TREES, { "Maple", t[1], t[2] }) end
 SQ.TRI = { Maple = 8558 }
+-- The maples' crowns (Executive Development, 2026-12-28): the same tree and crown on a taller clear trunk, so the
+-- lowest leaves are `clear` above the paving where people walk or sit; `share` 0.8 makes the crown a fifth smaller
+-- as well. Julie chooses in the morning: nil puts back the maples as first built (2026-12-28, 03:26), whose leaves
+-- hang to head height over the walks and seats.
+SQ.MAPLE_CROWN = { share = 1, clear = 8 }
 -- Lamps: Westbridge's cast-iron street lamp, full size (13); one light each, range 18, no shadows (at most 16)
 SQ.LAMPS = {
 	{ 53, -1013 }, { 89, -1013 }, { 133, -1013 }, { 169, -1013 }, -- between the Market Street trees

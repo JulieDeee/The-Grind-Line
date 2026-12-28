@@ -411,8 +411,62 @@ end
 ----------------------------------------------------------------------------------------------------
 -- The trees: maples in flush 4 x 4 grates (street trees, a quarter smaller)
 ----------------------------------------------------------------------------------------------------
+-- How far up a part reaches from its middle, however it's turned
+local function yHalf(p)
+	local c, s = p.CFrame, p.Size
+	return (math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z) / 2
+end
+
+-- A maple on a taller clear trunk (Executive Development, 2026-12-28; the way Maplewood's dogwoods at 16 Oak Lane
+-- and 7 Birch Court were raised, Maplewood.raiseCrown): the crown `share` of its size (1: the same), every part but
+-- the trunk and its collider lifted so the lowest leaf is `clear` above `floorY`, and the one trunk mesh stretched
+-- up from its foot into the lifted crown as far as it reached into it before, so there's no join. The trunk's
+-- foot and collider stay. Returns the lowest leaf's and the top's heights above floorY, or nil without a Trunk.
+local function raiseCrown(m, share, floorY, clear)
+	local trunk = m:FindFirstChild("Trunk")
+	if not (trunk and trunk:IsA("BasePart")) then return nil end
+	local collider = m:FindFirstChild("TrunkCollider")
+	local function crown()
+		local low, high = math.huge, -math.huge
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") and p ~= trunk and p ~= collider then
+				low = math.min(low, p.Position.Y - yHalf(p))
+				high = math.max(high, p.Position.Y + yHalf(p))
+			end
+		end
+		return low, high
+	end
+	local foot = trunk.Position.Y - yHalf(trunk)
+	local reach = trunk.Position.Y + yHalf(trunk) - (crown()) -- how far the trunk reached up past the lowest leaf
+	if share ~= 1 then
+		local keepCF, keepSize = if collider then collider.CFrame else nil, if collider then collider.Size else nil
+		m:ScaleTo(m:GetScale() * share)
+		if collider then collider.CFrame, collider.Size = keepCF, keepSize end
+	end
+	local lift = V(0, floorY + clear - (crown()), 0)
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") and p ~= trunk and p ~= collider then p.CFrame += lift end
+	end
+	-- the trunk's most upright axis takes the stretch (Scene.place only turns a tree about its upright)
+	local top = floorY + clear + reach * share
+	local c, s = trunk.CFrame, trunk.Size
+	local axes = { math.abs(c.RightVector.Y), math.abs(c.UpVector.Y), math.abs(c.LookVector.Y) }
+	local k = 1
+	for i = 2, 3 do
+		if axes[i] > axes[k] then k = i end
+	end
+	local size = { s.X, s.Y, s.Z }
+	size[k] = top - foot
+	trunk.Size = V(size[1], size[2], size[3])
+	trunk.CFrame = c.Rotation + V(c.X, (foot + top) / 2, c.Z)
+	local low, high = crown()
+	return low - floorY, high - floorY
+end
+
 local function trees()
 	local m = section("Trees")
+	local raise = SQ.MAPLE_CROWN
+	local raised, low, high = 0, math.huge, -math.huge
 	for i, t in SQ.TREES do
 		local g = WB.model(m, "Tree")
 		local x, z = t[2], t[3]
@@ -420,9 +474,18 @@ local function trees()
 		for _, k in { -1.2, -0.4, 0.4, 1.2 } do -- the grate's bars
 			WB.rect(g, "Bar", x - 1.9, z + k - 0.08, x + 1.9, z + k + 0.08, Y + 0.03, Y + 0.05, LOOK.grate)
 		end
-		WB.tree(g, "StoreMaple", x, z, 0.95, 1600 + i, Y)
+		local tree = WB.tree(g, "StoreMaple", x, z, 0.95, 1600 + i, Y)
+		if tree and raise then
+			local l, h = raiseCrown(tree, raise.share, Y, raise.clear)
+			if l then
+				raised += 1
+				low, high = math.min(low, l), math.max(high, h)
+			end
+		end
 	end
-	return m, string.format("%d maples in grates", #SQ.TREES)
+	m:SetAttribute("Crown", if raise then string.format("raised: leaves from %.1f, share %.2f", raise.clear, raise.share) else "as first built")
+	return m, string.format("%d maples in grates%s", #SQ.TREES,
+		if raise then string.format(", %d on raised trunks: the lowest leaf %.1f above the paving, the tops %.1f", raised, low, high) else ", as first built")
 end
 
 ----------------------------------------------------------------------------------------------------
