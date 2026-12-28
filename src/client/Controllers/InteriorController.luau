@@ -20,9 +20,21 @@
 -- Who gets inside is decided by the doors: today only the game's owner and listed testers can open
 -- one (HomeTestEntry), later the owner and their guests. When the interior is built, the same
 -- controller hides the shell's blinds and lights its own fittings on the screens that draw it.
+--
+-- Julie's walk-through of condo A2 (2026-12-27; temporary, removed before launch with Residential's
+-- HomeTestInside, which calls these two): `showTest` draws a whole inside on this screen only, in a
+-- look with its furniture and decorations, and `endTest` puts the shell back. While a test look is
+-- up, the shell's blinds and light fittings stay hidden and the drawing's own lights stay on, even
+-- when the player steps out onto the balcony or into the hall, until `endTest`. Nothing is saved.
 
 local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local HomePlans = require(ReplicatedStorage.Shared.Config.HomePlans)
+local InteriorLayout = require(ReplicatedStorage.Shared.Util.InteriorLayout)
+local InteriorDraw = require(script.Parent.InteriorDraw)
 
 local InteriorController = {}
 
@@ -230,11 +242,180 @@ function InteriorController.current(): Model?
 	return current
 end
 
+----------------------------------------------------------------------------------------------------
+-- The test look (Julie's walk-through; temporary)
+----------------------------------------------------------------------------------------------------
+local LOAD_LIMIT = 15 -- seconds to wait for a look's meshes and pictures before drawing what's there
+local SHELL_TAGS = { "HomeBlind", "HomeBlindRail", "HomeLight" } -- hidden while the drawing is up
+
+type Test = {
+	home: Model,
+	hidden: { [BasePart]: Saved },
+	connections: { RBXScriptConnection },
+	token: {}, -- the latest showTest's; an older one still loading draws nothing
+}
+local tests: { [string]: Test } = {}
+
+local function findHome(homeId: string): Model?
+	for _, m in CollectionService:GetTagged("Home") do
+		if m:IsA("Model") and (m:GetAttribute("HomeId") == homeId or m.Name == homeId) then
+			return m
+		end
+	end
+	return nil
+end
+
+-- The home's ground floor part (HomePlans' frame), waiting for it if it hasn't arrived
+local function groundFloor(home: Model): BasePart?
+	local t0 = os.clock()
+	repeat
+		for _, f in CollectionService:GetTagged("HomeFloor") do
+			if f:IsA("BasePart") and f:IsDescendantOf(home) and (f:GetAttribute("Storey") or 0) == 0 then
+				return f
+			end
+		end
+		task.wait(0.2)
+	until os.clock() - t0 > LOAD_LIMIT
+	return nil
+end
+
+local function hideShellPart(t: Test, inst: Instance)
+	if not inst:IsA("BasePart") or t.hidden[inst] or not inst:IsDescendantOf(t.home) then
+		return
+	end
+	local lights: { [Light]: boolean } = {}
+	for _, d in inst:GetDescendants() do
+		if d:IsA("Light") then
+			lights[d] = d.Enabled
+			d.Enabled = false
+		end
+	end
+	t.hidden[inst] = { transparency = inst.Transparency, lights = lights }
+	inst.Transparency = 1
+end
+
+local function showShell(t: Test)
+	for _, c in t.connections do
+		c:Disconnect()
+	end
+	table.clear(t.connections)
+	for p, s in t.hidden do
+		if p.Parent then
+			p.Transparency = s.transparency :: number
+			for l, on in s.lights or {} do
+				if l.Parent then
+					l.Enabled = on
+				end
+			end
+		end
+	end
+	table.clear(t.hidden)
+end
+
+-- Waits up to LOAD_LIMIT for the models' meshes and pictures to reach this screen.
+local function preload(models: { Instance })
+	if #models == 0 then
+		return
+	end
+	local done = false
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync(models)
+		end)
+		done = true
+	end)
+	local t0 = os.clock()
+	while not done and os.clock() - t0 < LOAD_LIMIT do
+		task.wait(0.1)
+	end
+end
+
+-- Draws `homeId`'s inside on this screen in `record`'s look (nil: Keep it plain), with `pieces` in
+-- their places ({ ["<room>.<place>"] = model name }, Interiors.TEST_FURNISHING's), the models from
+-- `getProp`. Returns once it's on screen: the models' meshes and pictures are loaded first (up to
+-- LOAD_LIMIT; a piece that never loads is left out), then the old look goes and the new one comes in
+-- the same frame. Call it again for another look; `endTest` puts the shell back.
+function InteriorController.showTest(homeId: string, record: any?, pieces: { [string]: string }, getProp: (string) -> Model?)
+	local entry = HomePlans.HOMES[homeId]
+	local plan = entry and HomePlans.PLANS[entry.plan]
+	assert(entry and plan, "no plan for " .. homeId)
+	local home = findHome(homeId)
+	assert(home, "no home called " .. homeId .. " on this screen")
+	local t = tests[homeId]
+	if not t then
+		if current == home then
+			leave() -- the shell as it was, before the test hides it
+		end
+		t = { home = home, hidden = {}, connections = {}, token = {} }
+		tests[homeId] = t
+		for _, tag in SHELL_TAGS do
+			for _, inst in CollectionService:GetTagged(tag) do
+				hideShellPart(t, inst)
+			end
+			table.insert(t.connections, CollectionService:GetInstanceAddedSignal(tag):Connect(function(inst)
+				hideShellPart(t, inst)
+			end))
+			table.insert(t.connections, CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst)
+				if inst:IsA("BasePart") then
+					t.hidden[inst] = nil -- streamed out: it comes back as the server has it
+				end
+			end))
+		end
+	end
+	local token = {}
+	t.token = token
+	-- every model this look draws, loaded before anything changes on screen
+	local names: { [string]: boolean } = {}
+	for _, s in InteriorLayout.build(plan, record, entry.mirrored) do
+		if s.prop then names[s.prop] = true end
+		if s.fallback then names[s.fallback] = true end
+	end
+	for _, name in pieces do
+		names[name] = true
+	end
+	local models: { Instance } = {}
+	for name in names do
+		local m = getProp(name)
+		if m then table.insert(models, m) end
+	end
+	preload(models)
+	local floor = groundFloor(home)
+	if tests[homeId] ~= t or t.token ~= token then
+		return -- ended, or another look asked for, while this one loaded
+	end
+	assert(floor, "no floor part for " .. homeId)
+	local folder = InteriorDraw.draw(homeId, player.UserId, floor, plan, record, entry.mirrored, getProp, pieces)
+	for _, d in folder:GetDescendants() do
+		if d:IsA("Light") then
+			d.Enabled = true
+		elseif d:IsA("BasePart") and d:GetAttribute("Glows") then
+			d.Material = GLOW
+		end
+	end
+end
+
+-- Takes the test look off this screen and puts the shell's blinds and fittings back as the server has
+-- them. If the player is still inside, the usual blinds up and lights on follow within CHECK.
+function InteriorController.endTest(homeId: string)
+	local t = tests[homeId]
+	tests[homeId] = nil
+	InteriorDraw.clear(homeId)
+	if t then
+		showShell(t)
+	end
+end
+
 function InteriorController.Start()
 	while true do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local home = if root and root:IsA("BasePart") then homeAt(root.Position) else nil
+		if home then
+			local id = (home:GetAttribute("HomeId") :: string?) or home.Name
+			if tests[id] then
+				home = nil -- a test look keeps the shell hidden itself, until endTest
+			end
+		end
 		if home ~= current then
 			if home then
 				enter(home)

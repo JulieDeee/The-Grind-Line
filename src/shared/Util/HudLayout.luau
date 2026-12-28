@@ -48,6 +48,32 @@ function HudLayout.message(cardTop: number, cardHeight: number?): number
 	return if cardHeight then cardTop + cardHeight + HudLayout.GAP else cardTop
 end
 
+-- An event's banner (EventController), in the screen's own pixels, as it isn't scaled with the HUD.
+HudLayout.BANNER_TOP = 60 -- its usual top
+HudLayout.BANNER_LEAST = 300 -- the least room beside the pills that's worth using
+
+-- (Executive Development, 2026-12-27: on a sideways phone the banner lay over the level pill) The
+-- banner's left edge, top and width, for one that would like to be `wanted` wide: in the middle where it
+-- clears the pills; else moved right just enough, and narrower if it must be (its words wrap); else
+-- under the pills. `pillsRight` and `pillsBottom`: where the pills end (0 with none). `rightEdge`: where
+-- the phone or the testers' buttons begin, if one is beside it.
+function HudLayout.banner(
+	width: number,
+	wanted: number,
+	pillsRight: number,
+	pillsBottom: number,
+	rightEdge: number?
+): (number, number, number)
+	local gap = HudLayout.GAP
+	local from, to = pillsRight + gap, (rightEdge or width) - gap
+	local across = math.min(wanted, to - from)
+	if across >= math.min(wanted, HudLayout.BANNER_LEAST) then
+		return math.clamp((width - across) / 2, from, to - across), HudLayout.BANNER_TOP, across
+	end
+	across = math.min(wanted, width - gap * 2)
+	return (width - across) / 2, math.max(HudLayout.BANNER_TOP, pillsBottom + gap), across
+end
+
 -- Room for a finger around something thinner than one: the top and height of what takes the tap, for
 -- something `height` tall at `top`, with the HUD at `scale`. Around its middle, but on the screen.
 function HudLayout.reach(top: number, height: number, scale: number): (number, number)

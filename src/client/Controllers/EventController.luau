@@ -16,11 +16,13 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 local Workspace = game:GetService("Workspace")
 
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local NavigationController = require(script.Parent.NavigationController)
@@ -39,6 +41,8 @@ end
 
 -- (2026-12-23) The notice's width before the HUD's scale (the HUD's left column is 260 wide).
 local NOTICE_WIDTH = 260
+-- What starts lower than this on the screen is under the banner, not beside it.
+local BANNER_FOOT = 116
 -- One of a run's notices: 1 (notifyBefore seconds before its start) or 2 (notifyAgain).
 type Notice = { id: string, stage: number, start: number }
 
@@ -46,7 +50,7 @@ local EventController = {}
 
 local views: { { [string]: any } } = {}
 local onJob = false
-local flash: { text: string, untilAt: number }? = nil
+local flash: { text: string, untilAt: number, latest: number }? = nil
 local shownLeft: { [string]: boolean } = {} -- runs whose "you left" message has shown
 local changedListeners: { () -> () } = {}
 local reminderListeners: { (eventId: string) -> () } = {}
@@ -65,6 +69,12 @@ end
 -- while the full-screen phone covers the game screen's banner).
 function EventController.onReminder(listener: (eventId: string) -> ())
 	table.insert(reminderListeners, listener)
+end
+
+-- A message on the banner for `seconds`. Under the phone it waits, a minute at most.
+local function setFlash(text: string, seconds: number)
+	local t = Workspace:GetServerTimeNow()
+	flash = { text = text, untilAt = t + seconds, latest = t + 60 }
 end
 
 -- Is the phone over a run's notice? The full-screen phone covers the whole game screen. A small
@@ -290,13 +300,9 @@ function EventController.Start()
 	gui.IgnoreGuiInset = false
 	gui.DisplayOrder = 4
 
-	-- The HUD banner: top-center, below the toast.
+	-- The HUD banner: top-center, below the toast, clear of the HUD's pills (placeBanner).
 	local banner = Instance.new("Frame")
 	banner.Name = "Banner"
-	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = UDim2.new(0.5, 0, 0, 60)
-	banner.Size = UDim2.fromOffset(0, 44)
-	banner.AutomaticSize = Enum.AutomaticSize.X
 	banner.BackgroundColor3 = C.Navy
 	banner.BackgroundTransparency = Theme.PanelTransparency
 	banner.Visible = false
@@ -317,10 +323,7 @@ function EventController.Start()
 	label.Name = "Text"
 	label.LayoutOrder = 1
 	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromOffset(0, 44)
-	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Font = Theme.Fonts.Bold
-	label.TextSize = 16
 	label.TextColor3 = C.White
 	label.Text = ""
 	label.Parent = banner
@@ -341,7 +344,6 @@ function EventController.Start()
 	local track = Instance.new("Frame")
 	track.Name = "Progress"
 	track.AnchorPoint = Vector2.new(0.5, 0)
-	track.Position = UDim2.new(0.5, 0, 0, 110)
 	track.Size = UDim2.fromOffset(240, 6)
 	track.BackgroundColor3 = C.Navy
 	track.BackgroundTransparency = 0.2
@@ -594,6 +596,55 @@ function EventController.Start()
 		return not (reward and reward:IsA("GuiObject") and reward.Visible)
 	end
 
+	-- The banner in its place, for what it says now (Util/HudLayout): clear of the HUD's pills, the
+	-- computer's phone and the testers' buttons. Words that don't fit on one line there wrap.
+	local function placeBanner(text: string, withLeave: boolean)
+		local origin, screen = gui.AbsolutePosition, gui.AbsoluteSize
+		local pg = player:FindFirstChild("PlayerGui")
+		local pillsRight, pillsBottom = 0, 0
+		local hud = pg and pg:FindFirstChild("Hud")
+		local column = hud and hud:FindFirstChild("TopLeft")
+		if hud and hud:IsA("ScreenGui") and hud.Enabled and column then
+			for _, c in column:GetChildren() do
+				if c:IsA("GuiObject") and c.Visible then
+					local foot = c.AbsolutePosition + c.AbsoluteSize - origin
+					pillsRight = math.max(pillsRight, foot.X)
+					pillsBottom = math.max(pillsBottom, foot.Y)
+				end
+			end
+		end
+		if notice.Visible then -- (another event's, under the pills)
+			pillsBottom = math.max(pillsBottom, notice.AbsolutePosition.Y + notice.AbsoluteSize.Y - origin.Y)
+		end
+		local rightEdge: number? = nil
+		for name, child in { Phone = "Phone", TesterSaves = "Toggle" } do
+			local other = pg and pg:FindFirstChild(name)
+			local thing = other and other:FindFirstChild(child)
+			if other and other:IsA("ScreenGui") and other.Enabled and thing and thing:IsA("GuiObject") then
+				local at = thing.AbsolutePosition - origin
+				if thing.Visible and at.Y < BANNER_FOOT and at.X > screen.X / 2 then
+					rightEdge = math.min(rightEdge or at.X, at.X)
+				end
+			end
+		end
+
+		local beside = 22 + (if withLeave then 86 else 0) -- its ends, and the Leave button
+		local function size(textSize: number, width: number): Vector2
+			return TextService:GetTextSize(text, textSize, Theme.Fonts.Bold, Vector2.new(width, math.huge))
+		end
+		local wanted = math.ceil(size(16, math.huge).X * 1.02) + 2 + beside
+		local left, top, across = HudLayout.banner(screen.X, wanted, pillsRight, pillsBottom, rightEdge)
+		local oneLine = across >= wanted
+		local room = across - beside
+		local tall = if oneLine then 44 else math.max(44, math.ceil(size(14, room * 0.98).Y) + 12)
+		banner.Position = UDim2.fromOffset(left, top)
+		banner.Size = UDim2.fromOffset(across, tall)
+		label.TextSize = if oneLine then 16 else 14
+		label.TextWrapped = not oneLine
+		label.Size = UDim2.fromOffset(room, tall)
+		track.Position = UDim2.fromOffset(left + across / 2, top + tall + 6)
+	end
+
 	-- Under the HUD's left column, at its scale.
 	local function placeNotice()
 		local x, y, scale = 16, 200, 1
@@ -792,18 +843,26 @@ function EventController.Start()
 				ringView = v
 			end
 		end
-		if not text and flash and t < flash.untilAt then
-			text = flash.text
+		-- (2026-12-27) a phone over the banner: it waits until the phone is down, a short message too
+		local covered = EventController.phoneCovers()
+		if flash and t < flash.untilAt then
+			if covered then
+				flash.untilAt = math.max(flash.untilAt, math.min(t + 4, flash.latest))
+			end
+			text = text or flash.text
 		end
 		setMeetingRing(ringView)
 		setArches(archWant)
 		tickNotice(t)
 		setAhead(if onJob then {} else ahead)
 		NavigationController.setEventTarget(if onJob then nil else navTarget, navName)
-		banner.Visible = text ~= nil and not onJob
+		banner.Visible = text ~= nil and not onJob and not covered
 		label.Text = text or ""
 		leave.Visible = showLeave
-		track.Visible = percent ~= nil and not onJob
+		track.Visible = percent ~= nil and banner.Visible
+		if text and banner.Visible then
+			placeBanner(text, showLeave)
+		end
 		fill.Size = UDim2.fromScale(percent or 0, 1)
 	end
 
@@ -815,10 +874,7 @@ function EventController.Start()
 				local runKey = `{view.id}:{view.start}`
 				if me and me.status == "Left" and me.note and not shownLeft[runKey] then
 					shownLeft[runKey] = true
-					flash = {
-						text = `{me.note}  ·  you're out of the {view.name}. No penalty.`,
-						untilAt = Workspace:GetServerTimeNow() + 5,
-					}
+					setFlash(`{me.note}  ·  you're out of the {view.name}. No penalty.`, 5)
 				end
 			end
 			for _, listener in changedListeners do
@@ -918,12 +974,12 @@ function EventController.Start()
 			if arg.fitnessLevelUp and type(arg.fitnessLevel) == "number" then
 				table.insert(parts, `Fitness {arg.fitnessLevel}!`)
 			end
-			flash = {
-				text = if arg.kind == "Gathering"
+			setFlash(
+				if arg.kind == "Gathering"
 					then `🎶 Thanks for coming to the {arg.name}!`
 					else `🏅 {arg.name} complete!  {table.concat(parts, "  ·  ")}`,
-				untilAt = Workspace:GetServerTimeNow() + 8,
-			}
+				8
+			)
 			confetti()
 			showCard(arg)
 			render()

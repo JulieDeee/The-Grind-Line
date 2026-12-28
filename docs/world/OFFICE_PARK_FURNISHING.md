@@ -598,8 +598,8 @@ The plan's design visit decides what's in the room:
 | Touch | What it is | Where | Made from |
 |---|---|---|---|
 | The name by the door | A Lakewalk-blue plate: INTERIOR DESIGN over MS. COSTA, 1.6 × 0.8 | beside the door on the stair's side, u 39.85–41.45, 4.8 to 5.6 high, facing the corridor (+v). It's 3.3 from Cream Bicycle (u 33.48–36.52). | parts, with lettering |
-| Three look boards | White sample boards, 1.4 × 1.0, lying on the desk turned to the visitors. Each has its look's name and four samples, 0.6 × 0.34: the living room's and the bedroom's walls on top, the living room's floor and the sofa's fabric below. | side by side across the desk's visitor half, v 9.35–10.35: Modern Comfort at u 41.35–42.75, Urban Living at 42.95–44.35, Natural Retreat at 44.55–45.95 | parts in Roblox's own materials (Plaster, WoodPlanks, Carpet, Fabric, Leather), the names by SurfaceGui: 15 parts |
-| Paint colours | A white board headed PAINT COLORS, with the 12 chips, 0.9 × 0.7 each, in 3 rows of 4, each named beneath | the partition toward office 4 (u 52.1), facing into the room: v 10.2–15.2, 3.0 to 7.2 high, beside the visitors' chairs | a board and 12 Plaster chips: 13 parts |
+| Three look boards | White sample boards, 1.4 × 1.0, lying on the desk turned to the visitors. Each has its look's name and four samples, 0.6 × 0.34: the living room's and the bedroom's walls on top, the living room's floor and the sofa's fabric below. | side by side across the desk's visitor half, v 9.35–10.35: Modern Comfort at u 41.35–42.75, Urban Living at 42.95–44.35, Natural Retreat at 44.55–45.95 | parts in Roblox's own materials (SmoothPlastic, WoodPlanks, Carpet, Fabric, Leather), the names by SurfaceGui: 15 parts |
+| Paint colours | A white board headed PAINT COLORS, with the 12 chips, 0.9 × 0.7 each, in 3 rows of 4, each named beneath | the partition toward office 4 (u 52.1), facing into the room: v 10.2–15.2, 3.0 to 7.2 high, beside the visitors' chairs | a board and 12 smooth (SmoothPlastic) chips: 13 parts |
 | Floors | A white board headed FLOORS, with the 9 samples, 1.2 × 0.8 each, in 3 rows of 3, each named beneath | the partition toward Mr. Lockwood's office (u 35.2), facing into the room: v 8.8–13.5, 3.0 to 7.4 high, 0.9 short of the bookshelf | a board and 9 samples in their materials: 10 parts |
 | The directory, downstairs | A Lakewalk-blue board: UPSTAIRS, over MR. LOCKWOOD, REALTOR and MS. COSTA, INTERIOR DESIGN | the lobby's wall beside the reception's lowered end: u 15, v 40.3–42.7, 4.2 to 5.8 high, facing the lobby (−u), where players come in. (In office B this place has Fernway's key cabinet.) | parts, with lettering |
 
@@ -621,7 +621,7 @@ Nothing sets them yet; the home-buying plan asks Interior Design for them.
 - **The sheet for Julie:** `captures/lakewalk-design-2026-12-27/palette-and-looks.png` (not committed). It shows flat colours on paper; in the game each is a Roblox material.
 - **The throw pillows** come in the same 12 colours, as the standard decided.
 
-**Paint** (Plaster), 12:
+**Paint** (SmoothPlastic), 12:
 
 | | | | |
 |---|---|---|---|
@@ -777,6 +777,10 @@ Office B keeps section 9's.
   - each look board is 0.05 thick with its samples 0.01 on it, 0.06 in all;
   - the names under the swatches are all one size, and so are the three look boards' names (26 pixels
     at most).
+- **Smooth paint (Julie's yes, 2026-12-27):** the paint board's 12 chips and the look boards' walls are
+  SmoothPlastic, as `Config/Interiors`' `PAINT_MATERIAL`, in the same colours. Plaster read as blotchy
+  concrete. On main, not in Studio yet: Studio's boards stay Plaster until World's next office A turn,
+  after Interior Design brings `Interiors` in.
 - **Warm White:** its chip (242, 238, 230) on the white board (248, 247, 243) reads in Studio, with its
   own edge and its name beneath. Nothing changed.
 - **The fabric samples:** Roblox's Fabric weave makes them look darker than their colour from a few
