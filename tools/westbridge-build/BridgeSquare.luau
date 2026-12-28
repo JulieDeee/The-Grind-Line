@@ -456,13 +456,6 @@ local function raiseCrown(m, share, floorY, clear)
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") and p ~= trunk and p ~= collider then p.CFrame += lift end
 	end
-	-- the collider upright round the trunk, from the paving to the lowest leaf, if it isn't already (QA, 2026-12-28:
-	-- in the square it read as lying across at head height, 8 wide at 3.7 to 5.9, so players met it or jumped onto it)
-	if collider and collider:IsA("Part") and collider.Shape == Enum.PartType.Cylinder and math.abs(collider.CFrame.RightVector.Y) < 0.9 then
-		local d = math.min(collider.Size.Y, collider.Size.Z)
-		collider.Size = V(clear, d, d)
-		collider.CFrame = CFrame.new(trunk.Position.X, floorY + clear / 2, trunk.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
-	end
 	-- the trunk's most upright axis takes the stretch (Scene.place only turns a tree about its upright)
 	local top = floorY + clear + reach * share
 	local c, s = trunk.CFrame, trunk.Size
@@ -479,10 +472,48 @@ local function raiseCrown(m, share, floorY, clear)
 	return low - floorY, high - floorY
 end
 
+-- The trunk's collider as wide as the trunk only, from the ground up (Executive Development and QA, 2026-12-28):
+-- the kit's is an upright post 2.28 across and 8 high round the tree's middle, which misses part of a trunk that
+-- stands off the middle, and a phone's auto-jump put players on its top. Found by rays at the trunk's foot (1 to
+-- 2.5 above the paving, 12 round): its middle and its widest there. It reaches `high` above the paving, higher
+-- than anyone jumps; inside the crown it meets nothing. Returns its width, or nil (the kit's stays) without hits.
+local function fitCollider(m, floorY, high)
+	local trunk, collider = m:FindFirstChild("Trunk"), m:FindFirstChild("TrunkCollider")
+	if not (trunk and collider) then return nil end
+	local c = collider.Position
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Include
+	rp.FilterDescendantsInstances = { trunk }
+	local x0, x1, z0, z1, wide, sx, sz, n = math.huge, -math.huge, math.huge, -math.huge, 0, 0, 0, 0
+	for _, h in { 1, 1.75, 2.5 } do
+		local y = floorY + h
+		local a0, a1, b0, b1 = math.huge, -math.huge, math.huge, -math.huge
+		for k = 0, 11 do
+			local a = k * math.pi / 6
+			local from = V(c.X + 6 * math.cos(a), y, c.Z + 6 * math.sin(a))
+			local r = workspace:Raycast(from, V(c.X, y, c.Z) - from, rp)
+			if r then
+				a0, a1, b0, b1 = math.min(a0, r.Position.X), math.max(a1, r.Position.X), math.min(b0, r.Position.Z), math.max(b1, r.Position.Z)
+			end
+		end
+		if a1 > a0 then
+			wide = math.max(wide, a1 - a0, b1 - b0)
+			sx, sz, n = sx + (a0 + a1) / 2, sz + (b0 + b1) / 2, n + 1
+			x0, x1, z0, z1 = math.min(x0, a0), math.max(x1, a1), math.min(z0, b0), math.max(z1, b1)
+		end
+	end
+	if n == 0 then return nil end
+	local d = math.clamp(wide, 1.2, 2.4)
+	collider.Size = V(high + 0.2, d, d)
+	collider.CFrame = CFrame.new(sx / n, floorY - 0.2 + (high + 0.2) / 2, sz / n) * CFrame.Angles(0, 0, math.rad(90))
+	return d
+end
+
 local function trees()
 	local m = section("Trees")
 	local raise = SQ.MAPLE_CROWN
 	local raised, low, high = 0, math.huge, -math.huge
+	local fitted, dMin, dMax = 0, math.huge, -math.huge
 	for i, t in SQ.TREES do
 		local g = WB.model(m, "Tree")
 		local x, z = t[2], t[3]
@@ -497,11 +528,16 @@ local function trees()
 				raised += 1
 				low, high = math.min(low, l), math.max(high, h)
 			end
+			local d = fitCollider(tree, Y, raise.clear + 4)
+			if d then
+				fitted += 1
+				dMin, dMax = math.min(dMin, d), math.max(dMax, d)
+			end
 		end
 	end
 	m:SetAttribute("Crown", if raise then string.format("raised: leaves from %.1f, share %.2f", raise.clear, raise.share) else "as first built")
 	return m, string.format("%d maples in grates%s", #SQ.TREES,
-		if raise then string.format(", %d on raised trunks: the lowest leaf %.1f above the paving, the tops %.1f", raised, low, high) else ", as first built")
+		if raise then string.format(", %d on raised trunks: the lowest leaf %.1f above the paving, the tops %.1f; %d colliders fitted to the trunk, %.2f to %.2f across, %.0f high", raised, low, high, fitted, dMin, dMax, raise.clear + 4) else ", as first built")
 end
 
 ----------------------------------------------------------------------------------------------------
