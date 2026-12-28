@@ -723,6 +723,22 @@ return function(T: { test: any, eq: any, bench: any })
 			eq(p.need("LabelGold").Text, "$100", "the kitchen's gold isn't the bathroom's")
 			p.tap("Gold")
 			eq(p.need("Trying"):FindFirstChild("Bath", true) ~= nil, true, "a picture of a bathroom")
+			-- it follows the homes' own bathroom: its tiles, and the two pieces only while the homes have them
+			local X, tiles = Interiors.BATH_EXTRAS, Interiors.FIXED.Tiles.color
+			local shown = p.need("Tiles", p.need("Trying")).BackgroundColor3
+			for i, v in { shown.R, shown.G, shown.B } do
+				eq(math.round(v * 255), tiles[i], "the bathroom's own tiles")
+			end
+			local rail, edge = X.rail, X.mirrorEdge
+			for _, has in { true, false } do
+				X.rail, X.mirrorEdge = has, has
+				p.tap("Chrome")
+				p.tap("Gold")
+				for _, piece in { "TowelRail", "MirrorEdge" } do
+					eq(p.need("Trying"):FindFirstChild(piece, true) ~= nil, has, piece)
+				end
+			end
+			X.rail, X.mirrorEdge = rail, edge
 			p.tap("Keep the metal\n$100")
 			eq(p.data.Cash, 50, "")
 

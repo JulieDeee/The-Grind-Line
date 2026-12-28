@@ -209,7 +209,8 @@ function HomePictures.sheen(kit: any, inst: any)
 end
 
 local CABINET, SEAM, STONE = { 246, 245, 241 }, { 214, 213, 208 }, { 206, 204, 199 }
-local BLACK, TILE, WATER = { 28, 30, 34 }, { 230, 228, 222 }, { 186, 212, 220 }
+local BLACK, WATER = { 28, 30, 34 }, { 186, 212, 220 }
+local WOOD, MIRROR = { 193, 140, 84 }, { 196, 202, 206 }
 
 -- The room behind a picture of its metal: the wall, the floor and the skirting.
 local function shell(kit: any, parent: any, props: { [string]: any }): any
@@ -245,13 +246,13 @@ local function metalPiece(
 end
 
 -- A kitchen, straight on, as the condos' is: the hood, the oven, drawers, the sink and the fridge.
--- props: metal (RGB), wall, floor, kind, size, high, order, radius
+-- props: metal, tiles (RGB), wall, floor, kind, size, high, order, radius
 function HomePictures.kitchen(kit: any, parent: any, props: { [string]: any }): any
 	local root = shell(kit, parent, props)
 	local metal: RGB = props.metal
 	local line = darker(metal, 0.8)
 	-- the splashback, the wall cupboards and the hood
-	frame(kit, root, 0.12, 0.34, 0.54, 0.2, TILE, { Name = "Tiles", ZIndex = 2 })
+	frame(kit, root, 0.12, 0.34, 0.54, 0.2, props.tiles, { Name = "Tiles", ZIndex = 2 })
 	metalPiece(kit, root, 0.185, 0, 0.05, 0.24, darker(metal, 0.92), 2)
 	HomePictures.sheen(kit, metalPiece(kit, root, 0.13, 0.23, 0.16, 0.07, metal, 3))
 	for i = 0, 2 do
@@ -289,30 +290,65 @@ function HomePictures.kitchen(kit: any, parent: any, props: { [string]: any }): 
 	return root
 end
 
--- A bathroom, straight on: the bath against its tiles, with the taps, the rail and the shower.
+-- A bathroom, straight on, as the condos' is: the bath with its tap and shower, the tiled ledge with the towel
+-- rail over it, and the basin with its mirror.
+-- props: as the kitchen's, and extras ({ rail, mirrorEdge }: which of the two the homes have)
 function HomePictures.bathroom(kit: any, parent: any, props: { [string]: any }): any
 	local root = shell(kit, parent, props)
 	local metal: RGB = props.metal
 	local line = darker(metal, 0.82)
-	local tiles = frame(kit, root, 0.14, 0.04, 0.72, 0.8, TILE, { Name = "Tiles", ZIndex = 2 })
-	for i = 1, 7 do
-		frame(kit, tiles, i / 8, 0, 0.003, 1, SEAM, { ZIndex = 2 })
+	local seam = darker(props.tiles, 0.92)
+	-- the tiles: up the wall round the bath, and to the mirror's foot behind the basin
+	local function tiled(x: number, y: number, w: number, columns: number, rows: number)
+		local tiles = frame(kit, root, x, y, w, 0.84 - y, props.tiles, { Name = "Tiles", ZIndex = 2 })
+		for i = 1, columns - 1 do
+			frame(kit, tiles, i / columns, 0, 0.004, 1, seam, { ZIndex = 2 })
+		end
+		for i = 1, rows - 1 do
+			frame(kit, tiles, 0, i / rows, 1, 0.008, seam, { ZIndex = 2 })
+		end
 	end
-	for i = 1, 4 do
-		frame(kit, tiles, 0, i / 5, 1, 0.006, SEAM, { ZIndex = 2 })
-	end
+	tiled(0.04, 0.04, 0.6, 7, 5)
+	tiled(0.64, 0.52, 0.32, 4, 2)
 	-- the shower: its rail and its head
-	metalPiece(kit, root, 0.268, 0.08, 0.018, 0.46, line, 4)
-	metalPiece(kit, root, 0.268, 0.08, 0.1, 0.03, line, 4)
-	HomePictures.sheen(kit, round(kit, metalPiece(kit, root, 0.31, 0.11, 0.11, 0.07, metal, 5), 3))
+	metalPiece(kit, root, 0.118, 0.08, 0.016, 0.46, line, 4)
+	metalPiece(kit, root, 0.118, 0.08, 0.09, 0.03, line, 4)
+	HomePictures.sheen(kit, round(kit, metalPiece(kit, root, 0.155, 0.11, 0.1, 0.07, metal, 5), 3))
 	for i = 0, 3 do
-		frame(kit, root, 0.325 + i * 0.025, 0.2, 0.004, 0.2, WATER, { Name = "Water", ZIndex = 3 })
+		frame(kit, root, 0.168 + i * 0.023, 0.2, 0.004, 0.2, WATER, { Name = "Water", ZIndex = 3 })
 	end
-	-- the taps, and the bath under them
-	HomePictures.sheen(kit, round(kit, metalPiece(kit, root, 0.225, 0.48, 0.105, 0.07, metal, 5), 3))
-	metalPiece(kit, root, 0.265, 0.55, 0.024, 0.06, line, 5)
-	round(kit, frame(kit, root, 0.18, 0.63, 0.64, 0.23, FRAME, { Name = "Bath", ZIndex = 6 }), 6)
-	frame(kit, root, 0.17, 0.61, 0.66, 0.045, { 255, 254, 250 }, { Name = "Bath", ZIndex = 7 })
+	-- the tap, the bath under it, and the ledge at its end
+	HomePictures.sheen(kit, round(kit, metalPiece(kit, root, 0.08, 0.48, 0.095, 0.07, metal, 5), 3))
+	metalPiece(kit, root, 0.116, 0.55, 0.022, 0.06, line, 5)
+	frame(kit, root, 0.47, 0.63, 0.17, 0.23, darker(props.tiles, 0.95), { Name = "Ledge", ZIndex = 4 })
+	frame(kit, root, 0.47, 0.62, 0.17, 0.02, props.tiles, { Name = "Ledge", ZIndex = 4 })
+	round(kit, frame(kit, root, 0.06, 0.63, 0.42, 0.23, FRAME, { Name = "Bath", ZIndex = 6 }), 6)
+	frame(kit, root, 0.05, 0.61, 0.44, 0.045, { 255, 254, 250 }, { Name = "Bath", ZIndex = 7 })
+	-- the towel rail over the ledge
+	if props.extras.rail then
+		for _, x in { 0.44, 0.608 } do
+			metalPiece(kit, root, x, 0.425, 0.014, 0.06, line, 7)
+		end
+		local rail = metalPiece(kit, root, 0.44, 0.44, 0.182, 0.03, metal, 6)
+		rail.Name = "TowelRail"
+		HomePictures.sheen(kit, rail)
+	end
+	-- the basin's mirror, and its edge
+	if props.extras.mirrorEdge then
+		frame(kit, root, 0.705, 0.07, 0.19, 0.42, line, { Name = "MirrorEdge", ZIndex = 3 })
+	end
+	frame(kit, root, 0.72, 0.1, 0.16, 0.36, MIRROR, { Name = "Mirror", ZIndex = 4 })
+	-- the basin on its cupboard
+	round(
+		kit,
+		frame(kit, root, 0.69, 0.585, 0.22, 0.055, { 255, 254, 250 }, { Name = "Basin", ZIndex = 5 }),
+		3
+	)
+	frame(kit, root, 0.705, 0.63, 0.19, 0.2, WOOD, { Name = "Cupboard", ZIndex = 4 })
+	frame(kit, root, 0.799, 0.64, 0.003, 0.18, darker(WOOD, 0.75), { ZIndex = 5 })
+	for _, x in { 0.715, 0.873 } do
+		frame(kit, root, x, 0.83, 0.012, 0.05, darker(WOOD, 0.75), { Name = "Leg", ZIndex = 4 })
+	end
 	return root
 end
 
