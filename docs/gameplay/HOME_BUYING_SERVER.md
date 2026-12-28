@@ -154,7 +154,8 @@ before it's paid for is Interior Design's too: `InteriorController.tryInterior(h
 - **A piece that stands on another** (a picture on the chest) needs its own rule: it goes away with the piece it stands on. No such place is on an approved drawing yet.
 - **Metal finishes** (`docs/world/FLAT_A_INTERIOR.md` section 16; after version 156, not built here yet). Three changes in `HomeSave`:
   1. **`recordOf` must keep `Bought`.** Today it hands on only `Look` and `Changes`, so painting a room would save the record without the finishes
-     bought for that home. `withChange` keeps them, but never gets them.
+     bought for that home. `withChange` keeps them, but never gets them. Read it with `InteriorRecord.boughtOf(record)`: it copies only text keys that
+     are true, and gives an empty table for a missing or broken one (Interior Design).
   2. **`HomeSave.look` saves `withLook(record, look)`,** not a new record with empty `Changes`.
   3. **A new step, `HomeDeal` "Metal"** with `{ home, room, finish, price }`: `checkMetal`, then the price and the cash, then `withMetal`. It answers as
      "Finish" does ("NotYours", "NotHere", "Same", "Changed", "Funds"). `HomeSave.view` sends `bought` next to `changes`, left out when there's nothing.
