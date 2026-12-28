@@ -1,0 +1,39 @@
+# The certificate for passing a course (2026-12-28)
+
+Julie passed the forklift course on the live game, liked it, and was disappointed to get one sentence and no certificate of
+completion. Julie makes the picture in OpenArt; the game writes the words on it, so each player's own name is there.
+
+**File:** `ForkliftCertificate.png` in `assets/Certificates/`. **Size:** landscape 3:2, 1536 x 1024. **No words in the picture.**
+The upload needs Julie's yes, as always. The folder stays out of git, like the other art folders.
+
+## The prompt
+
+> A blank formal certificate of completion, seen straight on and flat, filling the whole image edge to edge, landscape 3:2.
+> Thick warm ivory paper with a faint natural texture. An elegant engraved border all the way round in deep navy blue with a
+> thin polished gold line inside it and small gold ornaments in the four corners. At the bottom center, a round embossed gold
+> foil seal with a scalloped edge and two short navy ribbons; inside the seal, a small raised side view of a warehouse
+> forklift. Everything else inside the border is completely empty plain ivory paper: the top, the middle, the bottom left and
+> the bottom right are blank. Realistic, high quality print, soft even light. No text, no letters, no numbers, no signature,
+> no lines to write on, no logo, no watermark, no hands, no table, no frame, no shadow around the paper.
+
+For a later course, change "a warehouse forklift" to that course's vehicle and keep the rest, so they make a set.
+
+## What the game writes on it
+
+| Where | Words |
+|---|---|
+| Top | Certificate of Completion |
+| Under it | Transportation & Logistics Academy |
+| Middle, the largest | the player's display name |
+| Under the name | Certified Forklift Operator |
+| Bottom left | the day it was earned |
+| Bottom right | Mrs. Ingram, T&L Academy (she's its facilities manager and a former driving instructor) |
+
+## Where it shows
+
+1. **When the third stage is passed,** in place of the one sentence: the certificate, "+250 XP" under it, and one button to close it.
+2. **In Skills, on the Career tab:** tap the credential to see it again, any time.
+3. **Players who passed before this** (Julie) get it too: the save already holds the credential and its day. They see it once when they
+   next come in, with no XP a second time.
+
+**Julie's to decide:** whether it can also hang in a frame on the wall at home.
