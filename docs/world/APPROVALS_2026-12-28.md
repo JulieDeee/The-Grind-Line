@@ -21,3 +21,12 @@ to Julie.
 
 **Not in this answer:** Mr. Langford's look at his desk (pictures first); the bigger business sites (24, 25) outside only; Mrs. Bennett for the south
 green at 11 and 12; Restaurant Row's fourth place; selling and trading in homes; the kitchen finishes.
+
+## Later the same day: the kitchen finishes
+
+**Julie, verbatim:** "the silver kitchen looks chrome and the chrome kitchen looks silver can you swap the colors so they are correct" and "yes the
+finishes should cost money and yes they should be able to add it to the bathroom for an upgrade".
+
+- **Approved:** silver and chrome swap their colours; gold stays, the fridge too. Finishes cost money. The bathroom's finish is an upgrade of its own.
+- **Amounts approved (Julie, "Yes, use them"), game cash only:** silver included in both rooms; kitchen chrome $100, gold
+  $250; bathroom chrome $50, gold $100.

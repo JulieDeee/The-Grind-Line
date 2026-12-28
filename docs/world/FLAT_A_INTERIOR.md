@@ -674,8 +674,21 @@ Executive Development's roadmap). So there's no version with gold handles on sil
 - tests/interiors checks every finish, mirrored too: the same 314 parts, and the finish on each handle, the tap and
   every metal piece. Interiors passes 10,768 checks; the whole suite passes 692.
 
-**The three, as they stand.** Silver is unchanged. Chrome and gold are first values for Studio's pictures, not
-approved:
+**Julie's swap (2026-12-28, on the pictures below):** "the silver kitchen looks chrome and the chrome kitchen looks
+silver can you swap the colors so they are correct". On main since then:
+- Silver is the pale one, 238, 236, 231, shine 0.2.
+- Chrome is the mid grey, 202, 201, 199, shine 0.05.
+- Gold is unchanged, and so are the names.
+- The condo still comes with Silver, so its kitchen becomes the pale one.
+- With section 16's metal finishes, version 156 takes three modules: `Shared.Config.Interiors` 26455 / 769023069
+  (sha1 65a56a3158cd), `Shared.Util.InteriorLayout` 47614 / 725389232 (9922fd48a548) and `Shared.Util.InteriorRecord`
+  11871 / 1939307600 (40a4afc04ef3). The swap alone was Interiors 24261 / 889937538.
+- It goes into Studio in version 156. Version 155 keeps the turn-3 values below.
+- Nothing else shares the value. The bath's mixer, riser and shower head and the ceiling fittings use
+  `Interiors.METAL`, and the vanity's tap and the laundry are models with their own pictures.
+- The pictures with the names swapped are numbers 13, 14 and 15.
+
+**The three, as first tried** (before Julie's swap; silver and chrome have since traded values):
 
 | Finish | Colour (red, green, blue) | Shine | Aim |
 |---|---|---|---|
@@ -733,10 +746,104 @@ plan's "Outdoor" rooms (HomePlans' rects, such as the Balcony's 8.32 to 29.68 by
 comes with the home-buying work, which isn't in Studio. The testers' visit isn't affected: it ends about 110 studs
 away.
 
-**Not decided (nothing proposed as approved):**
-- Whether a finish costs money, and how much.
-- Whether the bathroom's taps follow the kitchen's finish.
-- Where a player's choice is saved and shown on the Home pages. That's for Gameplay and Department 12 to agree with
-  Interior Design, and they build nothing until Julie has seen the pictures. Interior Design's suggestion for that
-  talk: the finish goes in the home's interior record (InteriorRecord) next to its look, and a name the game doesn't
-  know draws silver, as here.
+**Decided since (Julie, 2026-12-28):** "yes the finishes should cost money and yes they should be able to add it to
+the bathroom for an upgrade". The plan is section 16. On main since then, the kitchen's finish comes from the home's
+record, not from `Interiors.KITCHEN.finish`, which is gone. With no record the kitchen is silver, as before.
+
+## 16. The metal finishes, bought: the kitchen's and the bathroom's (plan, 2026-12-28)
+
+**Julie:** "yes the finishes should cost money and yes they should be able to add it to the bathroom for an upgrade".
+So the bathroom doesn't follow the kitchen by itself. It's an upgrade of its own, bought separately. Silver is
+included in both rooms. This is part of home buying: switched off, and nobody can buy anything yet.
+
+**What counts as each room's metal**
+
+| Room | In the room's finish | Stays as it is |
+|---|---|---|
+| **Kitchen** | The handles (bars and posts), the tap, the fridge and freezer, the hood, the oven's panel and knobs, and the sink's bowl and rim | The hob's black glass and the oven's door |
+| **Bathroom** | The bath's mixer, the shower's riser and the shower head | The basin's tap and the bath's plug, which are part of their models (below). The mirror and the bath screen are glass |
+| **Every room** | Nothing | The ceiling lights' rims and the pendants' canopies stay brushed nickel. They're checked on the phone in version 156's turn and left alone if they read fine |
+
+- **There's no towel rail and no mirror frame in the flat today.**
+- **The basin's tap is part of the vanity model,** Sawyer Lumber's display piece. In version 156's turn I'll look
+  at whether the tap is its own part of that model:
+  - if it is, it takes the bathroom's finish, as the kitchen's tap does;
+  - if it's one piece with the basin, it stays as it was made, and the pictures say so.
+- **Two proposals, prepared but switched off for players** (Executive Development, 2026-12-28). They would give the
+  bathroom's upgrade more to show, and they only go on if Julie approves them from version 156's pictures:
+  - **A towel rail** on the wall over the bath's ledge, at the end away from the taps. It's a bar 2.2 long, 1.6 over
+    the bath's top, on two posts 0.3 from the tiles. It's over the ledge, so it's out of every walk.
+  - **A thin edge round the mirror,** a plate behind the glass that shows 0.1 round it.
+  - **Both are in the bathroom's finish.** `Interiors.BATH_EXTRAS`'s `rail` and `mirrorEdge` switch each one on alone.
+  - **Parts:** the rail adds 3, the edge 1. With both, the flat is at 318 of its 320.
+
+**How each finish looks.** These are the same three in both rooms:
+- Silver is the pale one, 238, 236, 231, with shine 0.2.
+- Chrome is the mid grey, 202, 201, 199, with shine 0.05.
+- Gold is 196, 156, 86, with shine 0.05.
+- None of them is Roblox's Metal, so the bath's three parts change from the brushed nickel to silver for everyone.
+  That's Executive Development's call, because phones draw Roblox's Metal as brass or charcoal.
+- **One thing to watch:** the pale silver is close to the bathroom's white tiles (230, 228, 222). On the tiled wall
+  the mixer and riser may hardly show. Version 156's pictures will show whether they do. If they don't show:
+  - the approved silver stays as it is, and the pictures show it that way;
+  - there's one more picture with a suggestion, the tiles behind the bath a shade darker. The silver doesn't change.
+
+**What it costs**, game cash only. Julie approved these amounts (2026-12-28, "Yes, use them"). They're all in
+`Interiors.METAL_PRICES`, so a change is one number.
+
+| | Silver | Chrome | Gold |
+|---|---|---|---|
+| Kitchen | Included | $100 | $250 |
+| Bathroom | Included | $50 | $100 |
+
+**How a finish belongs to a home**, the way its paint and floors do:
+- It's kept in the home's interior record, next to the look and the paint:
+  - `Changes["Living.Metal"] = "Gold"` is what the kitchen shows (the kitchen is in the open room, `Living`);
+  - `Changes["Bathroom.Metal"]` is what the bathroom shows;
+  - no entry means silver.
+- Every finish bought stays the home's, in a new part of the record: `Bought = { ["Living.Metal.Gold"] = true }`.
+  - Going back to one is free.
+  - Silver is always free.
+  - Choosing what already shows is refused, so nobody pays for nothing.
+- **The kitchen's and the bathroom's are separate.** Gold bought for the kitchen isn't the bathroom's. A home with
+  two bathrooms buys each one's apart (the townhomes and houses, later).
+- **A look never changes the metal.** Buying a look puts the walls and floors back to it and keeps the metal and
+  everything bought. A paint or a floor keeps them too.
+- **A traded-in home's record goes with it, `Bought` too** (Gameplay's change 6). Bought again, it's silver.
+- Whether finishes count in what a trade-in gives back is part of Julie's open trade-in question, with paint and
+  floors.
+- A finish the game doesn't know, or an entry in a room with no metal finish, draws silver and is never sold.
+- Nothing goes on the Player's attributes.
+
+**The rules, on main** (`Shared.Util.InteriorRecord`, tested in tests/interiors.luau):
+
+| Rule | What it does |
+|---|---|
+| `metalFor(room, record)` | What a room's metal shows |
+| `checkMetal(plan, record, room, finish)` | Whether a finish may be chosen and its price: 0 when the home has it already |
+| `withMetal(record, room, finish)` | The record after choosing it: it shows, and it's the home's |
+| `withLook(record, look)` | The record after buying a look: the walls and floors go back to it, and the metal stays |
+| `boughtOf(record)` | A clean copy of what was bought. A bad save never counts |
+
+**For Gameplay (the server and the save):**
+- A new buying step, "Metal finish". The server checks four things:
+  - the player owns the home;
+  - the room has a metal finish and the finish is sold there;
+  - it isn't what shows;
+  - the price the page showed is still the price, which is 0 if the home has it already, and the player has the cash.
+- Then, in one save update: the cash (if any) and the record from `withMetal`.
+- The look's step should save `withLook`'s record, so the metal stays.
+- `Homes.Interiors[homeId].Bought` is new and optional. When it's missing, nothing was bought.
+
+**For Department 12 (the page):** a "Metal finish" choice on the kitchen's and the bathroom's room pages:
+- Three swatches: Silver "Included", and Chrome and Gold with their prices, or "Yours" once bought.
+- Trying one is on the player's own screen, as with paint, drawn from the record with the entry.
+- Julie sees the page's pictures before it's used.
+
+**In version 156's turn (Studio), on the line Executive Development gives:**
+- The bath's three parts become the bathroom's finish. That's silver for everyone, since nobody can buy yet.
+- The kitchen becomes the pale silver (Julie's swap).
+- Pictures of the bathroom in the three finishes, each with and without the rail and the edge, next to the swapped
+  kitchen, on a computer and on the phone.
+- The ceiling lights' rims looked at on the phone.
+- The basin's tap looked at in its model.

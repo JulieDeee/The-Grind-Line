@@ -5812,6 +5812,7 @@ test("what customers say", function()
 					if job then
 						local filled = template:gsub("{work}", job.work)
 						eq(filled:find("your an? ") == nil, true, `{id}: "{filled}"`)
+						eq(filled:find("some an? ") == nil, true, `{id}: "{filled}"`) -- ("Got some a sweep", live until 2026-12-28)
 						if job.work:find("[^s]s$") then
 							eq(
 								template:find("{work} is ", 1, true),
@@ -5929,6 +5930,36 @@ test("the approved job table", function()
 	end
 	eq(NPCs.Priya.starsRequired, 1, "car wash customers call from 1 star")
 	eq(NPCs.Kim.starsRequired, 1, "car wash customers call from 1 star")
+end)
+
+-- (Department 12, 2026-12-28: 25 first calls ended in "…" on an iPhone 17 Pro held upright) A greeting that's 230
+-- letters or fewer shows whole there. These were measured, and fit as they are, by where their lines break.
+test("a customer's greeting is short enough for a phone held upright", function()
+	local FITS = {
+		["Vasquez NeighborhoodDogWalk"] = 244, ["Hayes WestParcelRound"] = 240, ["Vasquez BrightwaterInside"] = 237,
+		["Bennett TownHallPorticoWash"] = 237, ["Tran LakeDogWalk"] = 235, ["Dawson TravelCenterShopSweep"] = 235,
+		["Tran EventLawnWest"] = 233, ["Bennett TownHallDocuments"] = 232,
+	}
+	local checked = 0
+	for id, npc in NPCs do
+		for _, jobId in npc.jobs do
+			for _, history in { { jobsDone = 0 }, { jobsDone = 1, lastJob = jobId }, { jobsDone = 5, lastJob = jobId } } do
+				for l = 1, 4 do
+					for n = 1, #(npc.needs[jobId] or { "" }) do
+						-- (the line is picked first, then what they need)
+						local turn = 0
+						local said = Dialogue.lineFor(npc, jobId, history :: any, Jobs, function(most)
+							turn += 1
+							return math.min(if turn == 1 then l else n, most)
+						end)
+						checked += 1
+						eq(#said <= (FITS[`{id} {jobId}`] or 230), true, `{id}, {jobId}, {#said} letters: "{said}"`)
+					end
+				end
+			end
+		end
+	end
+	eq(checked > 1000, true, `{checked} greetings`)
 end)
 
 test("quality and tips", function()
@@ -20077,7 +20108,7 @@ do
 		end
 		return math.ceil(wide / 1000 * size * 1.047 * 1.02)
 	end
-	_G.builderSans = measure -- (tests/callscreen.luau's too)
+	_G.builderSans = measure -- (tests/propertypages.luau's and tests/callscreen.luau's too)
 	local function lay(words)
 		return JobBar.lay(words, measure, HudLayout.BAR_WIDEST)
 	end
@@ -20426,6 +20457,7 @@ do
 			HudLayout = HudLayout,
 			JobBar = JobBar,
 			JobCard = JobCard,
+			PropertyPages = require("../src/shared/Util/PropertyPages"),
 			Sounds = { Cash = "" },
 			Net = {
 				event = function(name)
@@ -25849,6 +25881,8 @@ local function mow(world: any, p: any)
 	return job
 end
 
+_G.propertyBench = { town = propertyWorld, save = atFifteen, mow = mow, noTrouble = noTrouble }
+
 test("Level 15: a whole property on the real server, called, worked in stops, put aside and carried on", function()
 	local world = propertyWorld()
 	local JobService, CallService = world.service("JobService"), world.service("CallService")
@@ -29887,6 +29921,7 @@ do
 		},
 	}
 	local taps = {}
+	_G.activated = taps -- (every button's own Activated: tests/propertypages.luau taps the job card's)
 	local function signal(inst)
 		return {
 			Connect = function(_, fn)
@@ -35337,8 +35372,18 @@ end)
 
 -- The phone's home buying pages (Department 12, 2026-12-27): tests of their own, on the bench above
 require("./homepages")({ test = test, eq = eq, bench = _G.homeBench })
+-- and whole properties' (Department 12, 2026-12-28), on Gameplay's town above
+require("./propertypages")({
+	test = test,
+	eq = eq,
+	bench = _G.propertyBench,
+	measure = _G.builderSans,
+	activated = _G.activated,
+})
 -- and the phone's call screen and notices, with every job in the game (Department 12, 2026-12-28)
 require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
+-- and the windows and pieces counted on the job card and the slim bar (Department 12, 2026-12-28)
+require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

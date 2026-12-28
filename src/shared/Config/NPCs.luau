@@ -1259,7 +1259,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Five of my staff's cars are in the east lot. A wash, rinse and polish for each of them, please. They've earned it.",
 			},
 			WillowYardFenceOne = {
-				"My own home, if you would. The lawn, the flower beds, the driveway, and the back fence, whose boards have gone grey.",
+				"My own home, if you would. The lawn, the flower beds, the driveway, and the back fence, which has gone grey.",
 			},
 		},
 	},
@@ -1343,10 +1343,10 @@ local NPCs: { [string]: NPCDef } = {
 				"Rusty has been home alone all day and needs to run about! Mrs. Chen's and Mr. Ellis's dogs are going too. Can you take all three?",
 			},
 			BigNeighborhoodWalk = {
-				"Rusty has a new friend! Skip, Ms. Young's border collie, is coming with Pearl and Duke. Can you manage all four?",
+				"Rusty has a new friend! Skip, Ms. Young's border collie, is coming with Pearl and Duke. Can you take all four?",
 			},
 			WillowYardFenceTwo = {
-				"I'm hardly ever home, and it shows! The lawn, the front beds, the driveway, and now the back fence needs painting too.",
+				"I'm hardly ever home, and it shows! The lawn, front beds and driveway, and paint for the back fence.",
 			},
 		},
 	},
@@ -1560,14 +1560,14 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			TownHallInside = {
-				"The council meets today. The ground floor needs a sweep, the front windows a wash, and there's litter on the forecourt.",
+				"The council meets today. The floor needs a sweep, the front windows a wash, and the forecourt has litter.",
 			},
 			TownHallGrounds = {
 				"There's a ceremony on the steps. The forecourt needs its leaves cleared, then the portico a good wash.",
 			},
 			-- (Level 15)
 			TownHallCare = {
-				"The mayor would like Town Hall at its best. The lawn, the forecourt's leaves, and every window on the ground floor, please.",
+				"The mayor wants us at our best. The lawn, the forecourt's leaves, and every ground-floor window, please.",
 			},
 			GardenParty = {
 				"We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and a few chairs in the shade, please.",
@@ -1615,7 +1615,7 @@ local NPCs: { [string]: NPCDef } = {
 		lines = {
 			first = {
 				"Hey there, Mr. Dawson at the Travel Center. Mr. Hayes says you're good at {work}. {need}",
-				"Howdy, Mr. Dawson here, Westbridge Travel Center. Got some {work} for you. {need}",
+				"Howdy, Mr. Dawson here, Westbridge Travel Center. Could use a hand with {work}. {need}",
 			},
 			returning = {
 				"Mr. Dawson again. {last} looked better than new. {need}",
@@ -1794,11 +1794,11 @@ local NPCs: { [string]: NPCDef } = {
 				"First impressions sell cars! Our front beds need weeding, new flowers and water, and Premier next door wants theirs done too.",
 			},
 			EconomyInside = {
-				"We've got buyers coming at noon! The sales floor needs a sweep, the windows are all fingerprints, and there's litter in the west row.",
+				"We've got buyers at noon! The floor needs a sweep, the windows are all fingerprints, and the west row has litter.",
 			},
 			-- (Level 14)
 			EconomyCare = {
-				"Big sale this weekend! The sales floor, the windows, the litter in the west row, and tyre marks all down the aisle between the cars.",
+				"Big sale this weekend! The floor, the windows, the west row, and tyre marks all down the aisle.",
 			},
 		},
 	},
@@ -1836,7 +1836,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			PremierInside = {
-				"The showroom floor must be spotless for this afternoon's handover. The red maple is dropping leaves by our sign, and there's litter between the cars.",
+				"The showroom must be spotless for a handover. Maple leaves lie by our sign, and litter between the cars.",
 			},
 			-- (Level 14)
 			-- (Level 17)
@@ -1844,7 +1844,7 @@ local NPCs: { [string]: NPCDef } = {
 				"We show our new car to our best clients tonight. High tables round it, champagne glasses on each, and eight chairs. The car itself is ready.",
 			},
 			PremierCare = {
-				"We unveil a new model today. The showroom floor, the maple's leaves, the litter, and the display plaza washed, if you please.",
+				"We unveil a new model today. The showroom, leaves, litter and plaza, if you please.",
 			},
 		},
 	},
@@ -1865,7 +1865,7 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 0,
 		lines = {
 			first = {
-				"Morning! Mr. Ellis at Westbridge Auto Service. Mr. Delgado tells me you're handy with {work}. {need}",
+				"Morning! Mr. Ellis, Westbridge Auto Service. Mr. Delgado says you're handy with {work}. {need}",
 				"Mr. Ellis here, Westbridge Auto Service. Got time for {work}? {need}",
 			},
 			returning = {
@@ -1884,11 +1884,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			AutoServiceInside = {
-				"The service hall could do with a proper sweep, if you've got the time. The windows are due a wash, and the rear lot needs its litter picked up.",
+				"The hall could do with a proper sweep, the windows are due a wash, and the rear lot's full of litter.",
 			},
 			-- (Level 14)
 			AutoServiceCare = {
-				"No rush, but it's a good long list. Sweep the service hall, wash the windows, pick up the rear lot, and get the oil off the apron by the bays.",
+				"No rush, but it's a long list: hall, windows, rear lot, and the oil on the apron.",
 			},
 		},
 	},
@@ -1929,11 +1929,11 @@ local NPCs: { [string]: NPCDef } = {
 				"Weed and water the front beds, ours and Auto Service's next door. Then blow the leaves from under the birches out back.",
 			},
 			CollisionInside = {
-				"There's sanding dust all over the body shop, the reception's windows need washing, and both lots are full of litter. Stay out of the paint booth.",
+				"Sanding dust in the body shop, dirty reception windows, litter in both lots. Stay out of the paint booth.",
 			},
 			-- (Level 14)
 			CollisionCare = {
-				"Sweep the body shop, wash the reception's windows, clear the litter from both lots, then wash the apron by the bays. Not the paint booth.",
+				"The body shop, the reception's windows, both lots, then the apron. Not the paint booth.",
 			},
 			-- (Level 17)
 			TowTruckWash = {
@@ -1975,11 +1975,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 13)
 			CommercialMotorsInside = {
-				"The truck showroom's floor is a mess after the week we've had, the corner windows need washing, and there's litter along the display row.",
+				"The showroom floor is a mess, the corner windows need washing, and there's litter along the display row.",
 			},
 			-- (Level 14)
 			CommercialMotorsCare = {
-				"Same as before, and the service apron too. Sweep the showroom, wash the windows, clear the display row, then get the diesel off that apron.",
+				"The showroom, the windows and the display row. Then get the diesel off that apron.",
 			},
 			-- (Level 17)
 			WorkTruckDetail = {
@@ -2069,7 +2069,7 @@ local NPCs: { [string]: NPCDef } = {
 				"The creek trail has had a windy week! West of the bridge, clear the leaves under the trees, mow all along its south side, and pick up the litter.",
 			},
 			ClubPlazaCare = {
-				"The running club meets on the plaza tonight! The square is covered in leaves, and there's litter all round the pavilion and the bike racks.",
+				"The running club meets on the plaza tonight! It's deep in leaves, with litter round the pavilion and bike racks.",
 			},
 		},
 	},
@@ -2147,14 +2147,14 @@ local NPCs: { [string]: NPCDef } = {
 		},
 		needs = {
 			AcademyInside = {
-				"New drivers start today. The ground floor needs sweeping, the front windows need washing, and there's litter in the visitors' stalls.",
+				"New drivers start today. The ground floor needs a sweep, the windows a wash, and the car park has litter.",
 			},
 			AcademyParkingPainting = {
 				"The two accessible spaces by our entrance have worn grey. They need fresh blue, white symbols and the stripes between them.",
 			},
 			-- (Level 14)
 			AcademyCare = {
-				"Inspection day. Both floors need sweeping, the front windows washing, and the visitors' stalls clearing. Then wash the covered walk, so nobody slips.",
+				"Inspection day. Both floors, the front windows and the car park, then the covered walk.",
 			},
 			-- (Level 17)
 			EmployeesCars = {

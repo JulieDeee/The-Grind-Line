@@ -3,10 +3,15 @@
 -- and docs/world/HOME_BUYING_SAVE_AND_STEPS.md section 1): the rules for a home's interior record, so
 -- the server and every screen read it the same way.
 --
--- A record is { Look = <a look's id>, Changes = { ["<Room>.<Group>"] = <finish id> } }: the look the
--- owner picked and the rooms they've changed since, one entry for a room's walls and one for its
--- floor (Config/Interiors). `Look = ""` (or none, or one this server doesn't know) is Keep it plain,
+-- A record is { Look = <a look's id>, Changes = { ["<Room>.<Group>"] = <finish id> }, Bought = { ... } }:
+-- the look the owner picked and the rooms they've changed since, one entry for a room's walls and one for
+-- its floor (Config/Interiors). `Look = ""` (or none, or one this server doesn't know) is Keep it plain,
 -- the finish every home comes with.
+--
+-- The metal finish (Julie, 2026-12-28) is a kitchen's and a bathroom's, chosen apart: what shows is the
+-- room's "<Room>.Metal" entry in Changes (none: silver, which every home comes with), and every finish
+-- bought for it stays the home's in Bought, as "<Room>.Metal.<finish>" = true, so going back to one is
+-- free. A look never changes the metal (withLook). A traded-in home's record goes with it, Bought too.
 --
 --   * resolve: the finish every surface of the plan is drawn with. A change that isn't allowed in
 --     that room (a carpet in a kitchen, an unknown id, a ceiling) is ignored, so a bad save can
@@ -31,7 +36,7 @@ local InteriorRecord = {}
 export type Surface = { id: string, group: string }
 export type Room = { id: string, uses: { string }, paintsWith: string?, surfaces: { Surface } }
 export type Plan = { id: string, rooms: { Room } }
-export type Record = { Look: string?, Changes: { [string]: string }? }
+export type Record = { Look: string?, Changes: { [string]: string }?, Bought: { [string]: boolean }? }
 
 -- A drawn surface: either a finish id (walls, floors) or one of the standard package's fixed ones
 -- (ceilings, tiles, splashbacks), as { material, color }.
@@ -131,7 +136,82 @@ function InteriorRecord.withChange(record: Record?, room: Room, group: string, i
 	else
 		changes[key] = id
 	end
-	return { Look = InteriorRecord.savedLook(lookId), Changes = changes }
+	return { Look = InteriorRecord.savedLook(lookId), Changes = changes, Bought = InteriorRecord.boughtOf(record) }
+end
+
+----------------------------------------------------------------------------------------------------
+-- The metal finish
+----------------------------------------------------------------------------------------------------
+local function metalKey(room: Room): string
+	return InteriorRecord.key(room.id, "Metal")
+end
+
+-- A copy of a record's Bought, only its true entries (an empty table for none).
+function InteriorRecord.boughtOf(record: Record?): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	local bought: any = if type(record) == "table" then record.Bought else nil
+	if type(bought) == "table" then
+		for k, v in bought do
+			if type(k) == "string" and v == true then out[k] = true end
+		end
+	end
+	return out
+end
+
+-- The metal finish a room shows under this record: the owner's choice if it's a known finish, silver
+-- otherwise; nil for a room with no metal finish (Interiors.metalRow).
+function InteriorRecord.metalFor(room: Room, record: Record?): string?
+	if not Interiors.metalRow(room.uses) then return nil end
+	local changes = record and record.Changes
+	local id = changes and changes[metalKey(room)]
+	if id and (Interiors.METAL_FINISHES :: any)[id] then return id end
+	return Interiors.METAL_INCLUDED
+end
+
+-- Whether a metal finish is the home's already in that room: silver always, another once bought there.
+function InteriorRecord.ownsMetal(room: Room, record: Record?, id: string): boolean
+	if id == Interiors.METAL_INCLUDED then return true end
+	return InteriorRecord.boughtOf(record)[metalKey(room) .. "." .. id] == true
+end
+
+-- Whether a room's metal may be changed to this finish, and what it costs: (true, price), the price 0
+-- for a finish the home has already; or (false, reason). Changing to what shows is refused.
+function InteriorRecord.checkMetal(plan: Plan, record: Record?, roomId: string, id: string): (boolean, any)
+	local room = findRoom(plan, roomId)
+	if not room then return false, "no such room" end
+	local row = Interiors.metalRow(room.uses)
+	if not row then return false, "no metal finish here" end
+	local price = Interiors.metalPrice(row, id)
+	if not (Interiors.METAL_FINISHES :: any)[id] or price == nil then return false, "not for this room" end
+	if InteriorRecord.metalFor(room, record) == id then return false, "already there" end
+	if InteriorRecord.ownsMetal(room, record, id) then return true, 0 end
+	return true, price
+end
+
+-- The record after a metal finish is chosen (paid, or the home's already): it shows, and from then on
+-- it's the home's. Silver clears the room's entry, so the record stays small. A new table.
+function InteriorRecord.withMetal(record: Record?, room: Room, id: string): Record
+	local changes: { [string]: string } = {}
+	for k, v in (record and record.Changes) or {} do changes[k] = v end
+	local bought = InteriorRecord.boughtOf(record)
+	local key = metalKey(room)
+	if id == Interiors.METAL_INCLUDED then
+		changes[key] = nil
+	else
+		changes[key] = id
+		bought[key .. "." .. id] = true
+	end
+	return { Look = InteriorRecord.savedLook(InteriorRecord.lookOf(record)), Changes = changes, Bought = bought }
+end
+
+-- The record after a whole look is bought (Gameplay's "A whole look"): the look, every room's walls and
+-- floor back to it, and the metal kept as it is, with everything bought. A new table.
+function InteriorRecord.withLook(record: Record?, lookId: string): Record
+	local changes: { [string]: string } = {}
+	for k, v in (record and record.Changes) or {} do
+		if string.sub(k, -6) == ".Metal" then changes[k] = v end
+	end
+	return { Look = InteriorRecord.savedLook(lookId), Changes = changes, Bought = InteriorRecord.boughtOf(record) }
 end
 
 -- The rooms that are sold, one by one: every room that isn't outdoors or painted with another.

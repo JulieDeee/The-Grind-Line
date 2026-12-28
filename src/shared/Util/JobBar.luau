@@ -5,6 +5,8 @@
 --   riding            📍 Junction Freight & Parcel
 --   working           Sweep the store  64%          with a thin green line along the bottom
 --   ready to move on  Sweep the store  87%  [Next step]
+--   windows, the last Wash the windows  3 of 10 windows      (Julie, 2026-12-28; the server counts them)
+--   few pieces        Sweep the store  6 pieces left  [Next step]
 --   a delivery        📍 16 Oak Ln  Tip 2:14
 -- The whole card shows at a new job or step, and when the bar is tapped. Computers keep the card.
 -- Here: what the bar says, what fits, and where each part goes, in the HUD's own units (the screen's
@@ -29,7 +31,8 @@ JobBar.BUTTON_EDGE = 6 -- the bar's end after the button
 export type Words = {
 	pin: boolean?, -- somewhere to go
 	forms: { string }, -- what it says, the best first: the first that fits shows
-	count: string?, -- "64%", "3/5"
+	count: string?, -- "64%", "3/5", "3 of 10 windows"
+	brief: string?, -- the count said shorter, for beside a longer name: "3 of 10"
 	tip: string?, -- "Tip 2:14"
 	late: boolean?, -- the full tip is gone
 	line: number?, -- the progress line, 0 to 1 (nil: none)
@@ -50,6 +53,9 @@ export type Work = {
 	moveOn: string?, -- the card's button, when its minimum is reached ("Next step  ›")
 	full: number?, -- seconds left for the full tip
 	smaller: number?, -- and for the smaller one after it
+	at: string?, -- (Level 15) a stop of a whole property: "Stop 2 of 3"
+	count: string?, -- what the server counted in place of the percentage (JobBar.counted)
+	brief: string?,
 }
 
 export type Laid = {
@@ -57,6 +63,7 @@ export type Laid = {
 	pin: number?, -- each part's left edge
 	name: { x: number, width: number, text: string, size: number }?,
 	count: { x: number, width: number }?,
+	said: string?, -- the count's words, as they fit
 	tip: { x: number, width: number }?,
 	button: { x: number, width: number }?,
 }
@@ -112,14 +119,31 @@ function JobBar.tip(full: number, smaller: number): (string, boolean)
 	return "No tip", true
 end
 
+-- (Julie, 2026-12-28) What the server counts in place of the percentage (JobService, with the job and with
+-- each progress): { windows = 10, done = 3 } is "3 of 10 windows", { left = 6 } is "6 pieces left". Then the
+-- same said shorter. nil: the percentage.
+function JobBar.counted(count: unknown): (string?, string?)
+	if type(count) ~= "table" then
+		return nil, nil
+	end
+	local windows, done, left = (count :: any).windows, (count :: any).done, (count :: any).left
+	if type(windows) == "number" and type(done) == "number" and windows > 0 then
+		local of = `{math.clamp(done, 0, windows)} of {windows}`
+		return `{of} {if windows == 1 then "window" else "windows"}`, of
+	elseif type(left) == "number" and left > 0 then
+		return `{left} {if left == 1 then "piece" else "pieces"} left`, `{left} left`
+	end
+	return nil, nil
+end
+
 -- The card's button without its arrow or tick: "Next step  ›" is "Next step".
 function JobBar.plain(label: string): string
 	return string.match(label, "^(.-)%s%s") or label
 end
 
--- On the way to a job.
-function JobBar.travel(place: string): Words
-	return { pin = true, forms = { capital(place) } }
+-- On the way to a job. (Level 15) `at`: to a stop of a whole property, "Stop 2 of 3: Yards 4 to 6".
+function JobBar.travel(place: string, at: string?): Words
+	return { pin = true, forms = if at then { `{at}: {capital(place)}`, at } else { capital(place) } }
 end
 
 -- At work, or out on a delivery.
@@ -150,7 +174,17 @@ function JobBar.work(w: Work): Words
 				or w.kind == "Stop"
 				or w.kind == "Forklift"
 			then `{math.min(w.cleared, w.needed)}/{w.needed}`
-			else `{math.floor(fraction * 100)}%`
+			else w.count or `{math.floor(fraction * 100)}%`
+		words.brief = if words.count == w.count then w.brief else nil
+	end
+	if w.at then
+		-- which stop it is, before each way to say the step; without it where there's no room
+		local forms = {}
+		for _, form in words.forms do
+			table.insert(forms, `{w.at}: {form}`)
+		end
+		words.forms = table.move(words.forms, 1, #words.forms, #forms + 1, forms)
+		words.count, words.brief = words.brief or words.count, nil -- (the stop before the count's last word)
 	end
 	words.button = if w.moveOn then JobBar.plain(w.moveOn) else nil
 	return words
@@ -164,6 +198,7 @@ end
 -- Where each part goes. `measure` is the width of a text at a size (the button's words are heavier).
 -- What's counted and the button always show; the name takes the room that's left, whole if it can be.
 -- A place that's still too long loses its last words; a step's name with no room at all is left out.
+-- A count that can be said shorter is, where the name only fits beside that.
 function JobBar.lay(
 	words: Words,
 	measure: (text: string, size: number, heavy: boolean) -> number,
@@ -175,18 +210,29 @@ function JobBar.lay(
 		laid.pin = x
 		x += JobBar.PIN + JobBar.GAP / 2
 	end
-	local count = if words.count then measure(steady(words.count), JobBar.TEXT, false) else nil
+	local counts = { words.count or "" } -- (the best first; "": nothing counted)
+	if words.brief then
+		table.insert(counts, words.brief)
+	end
+	local count: number? = nil
 	local tip = if words.tip then measure(steady(words.tip), JobBar.TEXT, false) else nil
 	local button = if words.button
 		then measure(words.button, JobBar.BUTTON_TEXT, true) + 2 * JobBar.BUTTON_PAD
 		else nil
 	local ending = if button then JobBar.BUTTON_EDGE else JobBar.PAD
-	local room = widest - x - ending
-	for _, part in { count or false, tip or false, button or false } do
+	local free = widest - x - ending
+	for _, part in { tip or false, button or false } do
 		if part then
-			room -= JobBar.GAP + (part :: number)
+			free -= JobBar.GAP + (part :: number)
 		end
 	end
+	local room = free
+	local function saying(text: string)
+		laid.said = if text ~= "" then text else nil
+		count = if text ~= "" then measure(steady(text), JobBar.TEXT, false) else nil
+		room = free - (if count then JobBar.GAP + count else 0)
+	end
+	saying(counts[1])
 
 	local name: string?, wide, size = nil, 0, JobBar.TEXT
 	local function try(text: string, sizes: { number }): boolean
@@ -200,10 +246,20 @@ function JobBar.lay(
 		return false
 	end
 	for _, sizes in { JobBar.SIZES, JobBar.SMALL } do
-		for _, text in words.forms do
-			if not name then
-				try(text, sizes)
+		for _, said in counts do
+			for _, text in words.forms do
+				if not name then
+					saying(said)
+					try(text, sizes)
+				end
 			end
+		end
+	end
+	if not name then
+		-- the count alone, whole if it can be
+		saying(counts[1])
+		if room < 0 then
+			saying(counts[#counts])
 		end
 	end
 	if not name and words.pin then
