@@ -127,6 +127,14 @@ asked for:
 - **Planters with flat, painted sides,** reachable from two sides. That's what could be painted later.
 - **No cars,** as planned.
 
+**The sitting area as built** (World, 2026-12-28, main 58a80f6; `Workspace.Westbridge.BridgeSquare`). Table1 to Table8 each hold Table and Chair1 to Chair4; Bench1 to Bench4 are in
+Seating's Benches; Planter1 to Planter6.
+- **The café sets are 5.7 across, not 4.4.** The table's top is 3.0 across and 2.6 high, with the chairs 2.02 from its middle. The sets stand 4.3 apart east to west and 6.3 between the rows.
+- **The cloth still does a whole table,** if Sitting Area Care's wiping step has the truck stop counters' reach (3, held 1.4 ahead). Worked out, not played: the usual body reaches the whole
+  top from one open corner between two chairs, the widest from two opposite sides. The homes' dusting reach (1.6 and 1.6) isn't enough: with it, the widest body doesn't reach the middle.
+- **The step cleans `Table`, not `Table1`:** Table1 holds the chairs too, and they'd be wiped as well. For the benches it's Bench1 to Bench4.
+- **The estimate stays 105 s:** about 12 patches a table, 4 to 5 seconds each.
+
 **The shop** (30 × 25 in the first plan)
 
 | Work | What it needs |
