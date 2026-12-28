@@ -3,8 +3,8 @@
 *(Gameplay Development, 2026-12-28. Level 15, switched off. For Department 12, Transportation & Logistics and QA. The plan Julie approved is
 `LEVEL_15_IDEAS.md`, section 1.)*
 
-**State:** built and tested on disk, on the branch `gameplay/level15`, behind `Levels.LEVEL_15` (off). Not in Studio. No phone page draws any
-of it yet: until one does, a property can be taken, worked and paid, but "Carry on" has no button.
+**State:** in the game since version 154, behind `Levels.LEVEL_15` (off). Department 12's pages for it are ready for version 156, also off. The
+leaves and the windows ("What a stop is", below) are on the branch `gameplay/property-work`: not on main, not in Studio, not timed.
 
 ## In short
 
@@ -22,6 +22,32 @@ of it yet: until one does, a property can be taken, worked and paid, but "Carry 
 | Maplewood's front yards | Mr. Collins | Oak Lane, Birch Court | $880 | 490 |
 
 The apartments and the townhomes join the list (`Config/Properties`) once their lawns' edges and beds are marked.
+
+## What a stop is
+
+Julie, 2026-12-28: the properties keep their pay and get more work, leaves and windows at the front yards, until each stop's time fits it. The
+call, the stops and their order are as before. Each stop has three steps now, led from home to home:
+
+1. **Mow the front yards,** as before.
+2. **Clear the leaves from the walks** (at 1 to 3 and 7 to 9 Willow Crescent, the driveways too), with a pile beside each at the street end.
+   Not over the fresh lawn: the leaves lie on the paving.
+3. **Wash the front windows,** the ground floor's, along the street from the end nearer the player, each once. **There's no wiping step:** the film
+   dries clear by itself after about a second. A wipe would be the whole street walked again, about 30 seconds a stop, and there's no room for
+   that and the leaves in the time the pay is for.
+
+| Stop | Pay for | Mowing, measured | Paving blown clean | Windows | Marks | Stood at |
+|---|---|---|---|---|---|---|
+| Willow Crescent 1 to 3 | 150 s | 88 s | 3 walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
+| Willow Crescent 4 to 6 | 120 s | 71 s | 3 walks | 6 | 81 | on the porch, 2.5 out |
+| Willow Crescent 7 to 9 | 135 s | 78 s | 3 walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
+| Maplewood: Oak Lane | 210 s | 146 s | 4 walks | 12 | 86 | the lawn before the beds, 6 out; some on a porch |
+| Maplewood: Birch Court | 210 s | 151 s | 4 walks | 14 | 100 | the same |
+
+- **The windows** are every pane on the front of the house, 1.5 wide and 2 high or more, that can be reached from outside. At Willow Crescent
+  they are Residential's 18 (`HOME_GROUNDS.md`, section 3), with the same places to stand. Nobody stands in a flower bed, and nobody goes in.
+- **The marks and windows are counted from the built houses, off Studio; the times aren't measured yet.** By reckoning the stops come to about
+  150, 121, 135 to 143, 210 and 215 s. If a stop is off by more than half a step, the paving that's blown clean is what changes
+  (`WorkSites`, `paving`), not the pay.
 
 ## What each screen gets
 
@@ -61,7 +87,8 @@ stop = {
   the trail leads to the stop, so the run club's banner and Directions wait as on any job.
 - **Joining a run or an event** still needs the player to be off the job, so nobody is signed in just by walking past one. Accepting a friend's
   invitation to an event puts the stop aside by itself.
-- Level 15's guided window jobs also send `info.windows = { done = 7, total = 20 }`.
+- Any window step also sends `info.count = { windows = 20, done = 7 }`, and the last ten pieces of a sweep or litter `{ left = 6 }`; so does every
+  `JobProgress`, as its sixth argument (`WINDOW_AND_SWEEP_ROUTES.md`). nil: the percentage.
 
 ### The reward: `JobReward`, `stop`
 

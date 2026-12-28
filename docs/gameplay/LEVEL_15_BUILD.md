@@ -15,7 +15,8 @@ The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, o
 | **Maplewood's front yards**, eight in two stops | Mr. Collins | $440, $440: **$880** | 490 | a whole property |
 
 **The pay is Julie's of 2026-12-28** ("yes to all", `docs/world/APPROVALS_2026-12-28.md`): the four single jobs by their measured times. The whole
-properties keep their pay and get leaves and windows, until each stop's time fits it.
+properties keep their pay and get leaves and windows, until each stop's time fits it. **That's built and tested on disk, not in Studio and not
+timed:** `gameplay/property-work`, `WHOLE_PROPERTIES_SERVER.md` "What a stop is".
 
 **With them:**
 - **The window, sweep and litter guide, from the start:** one window after another round the building, single leaves before the piles, and the
