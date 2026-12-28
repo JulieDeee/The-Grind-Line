@@ -534,7 +534,11 @@ end
 -- InteriorController.tryInterior.
 function HomeController.interiorOf(homeId: string): any
 	local saved = snapshot and snapshot.homes and snapshot.homes[homeId]
-	return { Look = saved and saved.look or "", Changes = saved and saved.changes or {} }
+	return {
+		Look = saved and saved.look or "",
+		Changes = saved and saved.changes or {},
+		Bought = saved and saved.bought or {},
+	}
 end
 
 function HomeController.Start()

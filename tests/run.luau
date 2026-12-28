@@ -12779,6 +12779,84 @@ test("home buying: Mr. Lockwood calls once a player can really buy, once for eac
 	end)
 end)
 
+-- (Julie, 2026-12-28: "yes the finishes should cost money and yes they should be able to add it to the bathroom",
+-- and "Yes, use them" on the prices)
+test("home buying: a metal finish is paid for once, stays the home's, and no paint or look takes it", function()
+	local w = homeServer().world
+	withHomesOpen(function()
+		local data = homeSave(16, 1000)
+		HomeSave.settle(data, w)
+		for _, id in { A2, A3 } do
+			data.Homes.Owned[id] = { boughtAt = 1, price = 20000, currency = "Cash", level = 16 }
+		end
+		local function metal(finish: string?, price: number?, room: string?, home: string?): string
+			local ok, why, paid = HomeSave.metal(data, w, { home = home or A2, room = room or "Living", finish = finish, price = price })
+			return `{ok} {why or paid} {data.Cash}`
+		end
+		local function shows(home: string?): string
+			local record, out = HomeSave.recordOf(data, home or A2), {}
+			for _, room in Homes.plan(home or A2).rooms do
+				local id = InteriorRecord.metalFor(room, record)
+				if id then
+					table.insert(out, `{room.id} {id}`)
+				end
+			end
+			return table.concat(out, ", ")
+		end
+		eq(shows(), "Living Silver, Bathroom Silver", "silver comes with the home")
+		eq(metal("Silver", 0), "false Same 1000", "and is there already")
+		eq(metal("Gold", 0), "false Changed 1000", "gold isn't free")
+		eq(metal("Gold", 100), "false Changed 1000", "nor the bathroom's price")
+		eq(metal("Copper", 100), "false NotHere 1000", "no such finish")
+		eq(metal(nil, 0), "false NotHere 1000", "nothing asked for")
+		eq(metal("Gold", 250, "Bedroom1"), "false NotHere 1000", "a bedroom has none")
+		eq(metal("Gold", 250, "Attic"), "false NotHere 1000", "no such room")
+		eq(metal("Gold", 250, nil, STUDIO), "false NotYours 1000", "not in the studio")
+		eq(metal("Gold", 250, nil, A4), "false NotYours 1000", "nor another home")
+		eq(metal("Gold", 250), "true 250 750", "the kitchen's gold")
+		eq(metal("Gold", 250), "false Same 750", "a second tap")
+		eq(metal("Gold", 250, "Bathroom"), "false Changed 750", "the bathroom is paid for apart")
+		eq(metal("Chrome", 50, "Bathroom"), "true 50 700", "the bathroom's chrome")
+		eq(shows(), "Living Gold, Bathroom Chrome", "both show")
+		eq(shows(A3), "Living Silver, Bathroom Silver", "only in that home")
+		-- back to silver and to gold again: free, and never paid for twice
+		eq(metal("Silver", 0), "true 0 700", "back to silver")
+		eq(metal("Gold", 250), "false Changed 700", "a page that still asks for $250 is refused")
+		eq(metal("Gold", 0), "true 0 700", "gold again, already theirs")
+		eq(metal("Silver", 0), "true 0 700", "silver once more")
+		-- a room painted, then the whole home given a look: the finishes stay, and so does what's bought
+		local paint: string? = nil
+		for _, p in Interiors.PAINTS do
+			if (InteriorRecord.check(Homes.plan(A2), HomeSave.recordOf(data, A2), "Living", "Walls", p.id)) then
+				paint = p.id
+				break
+			end
+		end
+		eq((HomeSave.finish(data, w, { home = A2, room = "Living", group = "Walls", finish = paint, price = 50 })), true, "painted")
+		eq(shows(), "Living Silver, Bathroom Chrome", "paint leaves the metal")
+		eq(metal("Gold", 0), "true 0 650", "and gold is still theirs")
+		local cost = InteriorRecord.lookCost(Homes.plan(A2), HomeSave.recordOf(data, A2), "UrbanLiving")
+		eq((HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = cost })), true, "a look")
+		eq(shows(), "Living Gold, Bathroom Chrome", "a look leaves the metal")
+		eq(data.Homes.Interiors[A2].Changes["Living.Walls"], nil, "but not the paint")
+		eq(metal("Silver", 0) .. "; " .. metal("Gold", 0), `true 0 {650 - cost}; true 0 {650 - cost}`, "still theirs after it")
+		local sent = HomeSave.view(data, w, { level = 16 }).homes or HomeSave.view(data, w, { level = 16 })
+		eq(`{sent[A2].changes["Living.Metal"]} {sent[A2].bought["Living.Metal.Gold"]} {sent[A2].bought["Bathroom.Metal.Chrome"]}`, "Gold true true", "the phone is told")
+		eq(next(sent[A3].bought), nil, "nothing bought in the other")
+		data.Cash = 49
+		eq(metal("Chrome", 50, "Bathroom", A3), "false Funds 49", "not enough")
+		data.Cash = 0 / 0
+		eq((HomeSave.metal(data, w, { home = A3, room = "Bathroom", finish = "Chrome", price = 50 })), false, "nor with a broken balance")
+		-- a save from before the finishes, and a damaged one
+		for _, was in { { Look = "", Changes = {} }, { Look = "", Changes = {}, Bought = "x" }, { Look = "", Changes = { ["Living.Metal"] = "Copper" }, Bought = { ["Living.Metal.Gold"] = 1 } } } :: { any } do
+			data.Cash, data.Homes.Interiors[A3] = 250, was
+			eq(shows(A3), "Living Silver, Bathroom Silver", "silver")
+			eq(metal("Gold", 250, nil, A3), "true 250 0", "and gold is bought as usual")
+			eq(data.Homes.Interiors[A3].Bought["Living.Metal.Gold"], true, "kept")
+		end
+	end)
+end)
+
 test("home buying: the server's answers, the Wallet's lines and the medal", function()
 	local server = homeServer()
 	local buying, me = server.buying, server.me
@@ -12794,7 +12872,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		server.loaded(me)
 		local before = frozen(server.data)
 		eq(market().open, false, "closed")
-		for _, action in { "Buy", "Bring", "Live", "Finish", "Look", "Visit", "Answer" } do
+		for _, action in { "Buy", "Bring", "Live", "Finish", "Metal", "Look", "Visit", "Answer" } do
 			local r = deal(action, { home = A2, price = 20000, room = "Living", group = "Condo", answer = "NotNow" })
 			eq(`{r.ok} {r.reason}`, "false Closed", action)
 		end
@@ -12870,6 +12948,16 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		local look = deal("Look", { home = A2, look = "UrbanLiving", price = 450 })
 		eq(`{look.ok} {look.paid} {server.data.Bank.Transactions[1].reason}`, "true 450 New look: Condo A2", "a look")
 		eq(server.sent.homes[A2].look, "UrbanLiving", "shown")
+		server.data.Cash += 100
+		local gold = deal("Metal", { home = A2, room = "Bathroom", finish = "Gold", price = 100 })
+		eq(`{gold.ok} {gold.paid} {server.data.Bank.Transactions[1].reason}`, "true 100 Metal finish: Condo A2", "a metal finish")
+		eq(server.sent.homes[A2].bought["Bathroom.Metal.Gold"], true, "the phone is told")
+		local lines = #server.data.Bank.Transactions
+		eq(deal("Metal", { home = A2, room = "Bathroom", finish = "Silver", price = 0 }).paid, 0, "back to silver, free")
+		eq(#server.data.Bank.Transactions, lines, "and no line in the Wallet for nothing")
+		server.data.Cash = 40
+		local short = deal("Metal", { home = A2, room = "Living", finish = "Gold", price = 250 })
+		eq(`{short.ok} {short.reason} {short.message}`, "false Funds Need $210 more", "says how much is missing")
 		eq(deal("Visit", { home = A2, room = "Living" }).ok, true, "a room done")
 		eq(server.sent.homes[A2].met and server.sent.homes[A2].rooms.Living, true, "she's been met")
 		eq(deal("Answer", { group = "Condo", answer = "NotNow" }).ok, true, "his call")
@@ -13259,7 +13347,7 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 			for _ = 1, 60 do
 				steps += 1
 				local before, home, other = worth(), homes[pick(#homes)], homes[pick(#homes)]
-				local d = pick(7)
+				local d = pick(8)
 				local r: any = nil
 				if d == 1 then
 					r = server.buying.act(me, "Buy", { home = home, price = 20000, trade = if pick(2) == 1 then other else nil, value = 20000 })
@@ -13272,6 +13360,10 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 					r = server.buying.act(me, "Look", { home = home, look = "UrbanLiving", price = 450 })
 				elseif d == 5 then
 					r = server.home.act(me, "Restore", nil, nil, home)
+				elseif d == 6 then
+					local finish = ({ "Silver", "Chrome", "Gold" })[pick(3)]
+					local price = ({ 0, 50, 100, 250 })[pick(4)]
+					r = server.buying.act(me, "Metal", { home = home, room = if pick(2) == 1 then "Living" else "Bathroom", finish = finish, price = price })
 				else
 					local spots = (Homes.get(home) or Homes.get(STUDIO)).spots
 					r = server.home.act(me, "Place", spots[pick(#spots)].id, pieces[pick(#pieces)], home)
