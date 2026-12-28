@@ -98,9 +98,10 @@ end
 table.insert(COMMONS, round(0.3, { { 99, -617.9, 2.4 }, { 96.8, -619.4, 1.9 } }))
 table.insert(COMMONS, round(0.3, { { 121, -617.9, 2.4 }, { 123.2, -619.4, 1.9 } }))
 
--- The four corners of the bridge (Entrance.luau), nearest the welcome sign first.
+-- The four corners of the bridge (Entrance.luau), nearest the welcome sign first, then down that side and across at
+-- the creek trail's painted crossing (Transportation & Logistics, 2026-12-28: nothing is painted at the bridge itself).
 local BRIDGE: { Bed } = {}
-for _, at in { { 1, -377.2 }, { -1, -377.2 }, { -1, -338.4 }, { 1, -338.4 } } do
+for _, at in { { 1, -377.2 }, { 1, -338.4 }, { -1, -338.4 }, { -1, -377.2 } } do
 	local s, z = at[1], at[2]
 	local north = z < -360
 	table.insert(
