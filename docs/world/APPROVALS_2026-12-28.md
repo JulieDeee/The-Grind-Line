@@ -30,3 +30,19 @@ finishes should cost money and yes they should be able to add it to the bathroom
 - **Approved:** silver and chrome swap their colours; gold stays, the fridge too. Finishes cost money. The bathroom's finish is an upgrade of its own.
 - **Amounts approved (Julie, "Yes, use them"), game cash only:** silver included in both rooms; kitchen chrome $100, gold
   $250; bathroom chrome $50, gold $100.
+
+## The forklift certificate
+
+Julie passed the course on the live game and missed a certificate of completion, then made its picture and approved the card: **"yes i love how the
+certifcate looks"** (pictures in captures/certificate-2026-12-28). Uploaded with "Yes, upload it": 106610794590234. Not on the wall at home ("No").
+It goes in the save being built now (after 156).
+
+## The page for choosing metal finishes
+
+Approved: **"yes the page for choosing the metal finish looks amazing too!!!"** (pictures in captures/metal-finish-2026-12-28; branch
+phone/metal-finish 89cbaa0). It stays switched off with the rest of home buying.
+
+## What the callers say in Level 15
+
+Approved: **"Yes, use them"**, all nine lines under Level 15 in `docs/gameplay/CALLERS_LINES_LEVELS_15_TO_19.md`, as written there on
+2026-12-28. Levels 16 to 19's lines haven't been shown to Julie yet.

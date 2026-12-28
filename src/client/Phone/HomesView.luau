@@ -295,6 +295,12 @@ local function over(size: Size): number
 	return (size.height or 0) - size.tap - 16
 end
 
+-- Does the picture of what's being tried take the tabs' place? On the bigger phone held sideways, and on the
+-- smallest one, where the tabs left it no room.
+function HomesView.pictureFirst(size: Size): boolean
+	return size.width >= HomesView.WIDE or (size.height or math.huge) < 230
+end
+
 HomesView.stack, HomesView.card, HomesView.words, HomesView.muted = stack, card, words, muted
 HomesView.button, HomesView.buttons, HomesView.person, HomesView.quote = button, buttons, person, quote
 
@@ -744,7 +750,8 @@ function HomesView.segments(
 	return bar
 end
 
--- The colours a wall or a floor can have, four or three across, the one that's there marked.
+-- The colours a wall or a floor can have, four or three across, the one that's there marked. A metal finish
+-- (a finish with a `label`) has its name and price under it: silver and chrome are close on a small swatch.
 -- Also in the room panel on the screen (Phone/HomeBars).
 function HomesView.chips(
 	kit: any,
@@ -757,10 +764,12 @@ function HomesView.chips(
 ): any
 	local E = kit.env
 	local gap = 6
+	local under = if finishes[1] and finishes[1].label then 38 else 0
+	local tall = high + under -- a swatch with its words
 	local rows = math.ceil(#finishes / across)
 	local grid = kit.make("Frame", {
 		Name = "Chips",
-		Size = E.UDim2.new(1, 0, 0, rows * high + (rows - 1) * gap),
+		Size = E.UDim2.new(1, 0, 0, rows * tall + (rows - 1) * gap),
 		BackgroundTransparency = 1,
 		LayoutOrder = order,
 		Parent = parent,
@@ -770,7 +779,7 @@ function HomesView.chips(
 		local c = f.color
 		local chip = kit.make("TextButton", {
 			Name = f.id,
-			Position = E.UDim2.new(column / across, column * gap / across, 0, row * (high + gap)),
+			Position = E.UDim2.new(column / across, column * gap / across, 0, row * (tall + gap)),
 			Size = E.UDim2.new(1 / across, -gap * (across - 1) / across, 0, high),
 			BackgroundColor3 = kit.color(c),
 			AutoButtonColor = true,
@@ -785,8 +794,35 @@ function HomesView.chips(
 			}),
 		})
 		chip:SetAttribute("Selected", f.on == true)
-		if f.kind ~= "Paint" then
+		if f.kind == "Metal" then
+			HomePictures.sheen(kit, chip)
+		elseif f.kind ~= "Paint" then
 			HomePictures.lines(kit, chip, c, f.kind, high, 11)
+		end
+		if f.label then
+			for j, says in { f.name, f.label } do
+				kit.text(if j == 1 then "Title" else "Body", {
+					Name = if j == 1 then `Name{f.id}` else `Label{f.id}`,
+					Position = E.UDim2.new(
+						column / across,
+						column * gap / across,
+						0,
+						row * (tall + gap) + high + (if j == 1 then 3 else 20)
+					),
+					Size = E.UDim2.new(
+						1 / across,
+						-gap * (across - 1) / across,
+						0,
+						if j == 1 then 18 else 16
+					),
+					AutomaticSize = E.Enum.AutomaticSize.None,
+					TextXAlignment = E.Enum.TextXAlignment.Center,
+					TextWrapped = false,
+					TextColor3 = kit.color(if j == 1 then kit.surface.ink else kit.surface.inkMuted),
+					Text = says,
+					Parent = grid,
+				})
+			end
 		end
 		if f.on then
 			local bright = 0.3 * c[1] + 0.59 * c[2] + 0.11 * c[3] > 140
@@ -868,7 +904,9 @@ end
 PAGES.rooms = function(kit, body, size, m, on)
 	local E = kit.env
 	local wide = size.width >= HomesView.WIDE
-	if #m.rooms > 0 and not (wide and m.trying) then
+	local first = m.trying ~= nil and HomesView.pictureFirst(size)
+	local metal = m.trying and m.trying.metal
+	if #m.rooms > 0 and not (first or metal) then
 		local names = {}
 		for i, r in m.rooms do
 			names[i] = r.name
@@ -876,19 +914,38 @@ PAGES.rooms = function(kit, body, size, m, on)
 		HomesView.segments(kit, body, 2, size.tap - 6, names, m.room, on.pickRoom)
 	end
 	if m.trying then
-		-- away from home, a colour that's being tried shows as a picture
+		-- away from home, a colour or a metal that's being tried shows as a picture. A metal has its swatches
+		-- with it, beside or under the picture: they're compared in one look.
 		local c = card(kit, body, 3, 5, { Name = "Trying" })
-		local high = if wide then math.clamp(over(size) - 54, 60, 130) else 92
-		HomePictures.room(kit, c, {
+		local high = if first then math.clamp(over(size) - 54, 60, 130) else 92
+		local beside = metal and first
+		local holder = if beside then sideBySide(kit, c, 1, 10, true) else c
+		local picture = if not metal
+			then HomePictures.room
+			elseif m.trying.kitchen then HomePictures.kitchen
+			else HomePictures.bathroom
+		picture(kit, holder, {
+			metal = metal and metal.color,
 			wall = m.trying.wall.color,
 			floor = m.trying.floor.color,
 			kind = m.trying.floor.kind,
-			size = E.UDim2.new(1, 0, 0, high),
+			size = if beside then E.UDim2.new(0.42, -5, 0, high) else E.UDim2.new(1, 0, 0, high),
 			high = high,
 			order = 1,
 			radius = 8,
 		})
-		muted(kit, c, 2, m.trying.line)
+		if metal then
+			local place = holder
+			if beside then
+				place = stack(kit, holder, 2, 0)
+				place.Size = E.UDim2.new(0.58, -5, 0, 0)
+			end
+			local chip = if beside then math.clamp(high - 38, 36, 60) else size.tap
+			HomesView.chips(kit, place, 2, m.metal.finishes, chip, 3, function(id)
+				on.try(m.metal.group, id)
+			end)
+		end
+		muted(kit, c, 3, m.trying.line)
 	end
 	local half = if m.walls then columns(kit, body, 4, 2, wide) else {}
 	for i, g in if m.walls then { m.walls, m.floor } else {} do
@@ -899,12 +956,21 @@ PAGES.rooms = function(kit, body, size, m, on)
 		end)
 		muted(kit, c, 3, g.price)
 	end
+	if m.metal and not metal then
+		-- a kitchen's or a bathroom's metal: three finishes, with their names
+		local c = card(kit, body, 5, 7, { Name = "Metal" })
+		caption(kit, c, 1, `{m.metal.title} · {m.metal.now}`)
+		HomesView.chips(kit, c, 2, m.metal.finishes, size.tap, 3, function(id)
+			on.try(m.metal.group, id)
+		end)
+		muted(kit, c, 3, m.metal.price)
+	end
 	if m.places then
-		HomesView.places(kit, body, 5, size, m.places, on)
+		HomesView.places(kit, body, 6, size, m.places, on)
 	end
 	if m.costa then
 		-- a whole look at once, with Ms. Costa, whenever they like
-		local root = card(kit, body, 6, 0, { class = "TextButton", Name = "PickALook" })
+		local root = card(kit, body, 7, 0, { class = "TextButton", Name = "PickALook" })
 		local row = sideBySide(kit, root, 1, 10, true)
 		kit.avatar(
 			row,
@@ -923,12 +989,12 @@ PAGES.rooms = function(kit, body, size, m, on)
 		E.connect(root, "Activated", on.pickALook)
 	end
 	if m.restore then
-		local c = card(kit, body, 7, 6, { Name = "Restore" })
+		local c = card(kit, body, 8, 6, { Name = "Restore" })
 		words(kit, c, 1, "Title", m.restore.title)
 		muted(kit, c, 2, m.restore.line)
 		buttons(kit, c, 3, size.tap, { { text = m.restore.button, kind = "Other", onTap = on.restore } })
 	end
-	muted(kit, body, 8, "It's yours for good, with no upkeep. It never changes jobs, pay or XP.")
+	muted(kit, body, 9, "It's yours for good, with no upkeep. It never changes jobs, pay or XP.")
 end
 
 -- The decorations of a home: what they are, then the places.

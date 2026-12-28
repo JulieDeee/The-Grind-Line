@@ -144,7 +144,11 @@ function HomeBuying.homes(raw: unknown): { [string]: Own }
 			out[id] = {
 				spots = pairsOf(map(h).spots),
 				decor = pairsOf(map(h).decor),
-				record = { Look = text(map(h).look) or "", Changes = pairsOf(map(h).changes) },
+				record = {
+					Look = text(map(h).look) or "",
+					Changes = pairsOf(map(h).changes),
+					Bought = InteriorRecord.boughtOf({ Bought = map(h).bought }), -- (metal finishes paid for)
+				},
 				met = map(h).met == true,
 				rooms = rooms,
 				boughtAt = if type(bought) == "number" then bought else nil,
@@ -440,10 +444,118 @@ function HomeBuying.nextRoom(own: Own?, rooms: { RoomTab }): number
 	return 1
 end
 
-export type Finish = { id: string, name: string, color: { number }, kind: string, on: boolean }
+----------------------------------------------------------------------------------------------------
+-- A room's walls, its floor, and the metal of a kitchen or a bathroom (Julie, 2026-12-28: "yes the finishes
+-- should cost money and yes they should be able to add it to the bathroom for an upgrade"). A metal finish is
+-- paid for once in each home and room, and going back to one is free (Util/InteriorRecord).
+----------------------------------------------------------------------------------------------------
 
--- What a room's walls or floor can be, the look's own first, with the one it has now marked.
+local METAL = "Metal"
+local METAL_ABOUT: { [string]: string } = { -- (Config/Interiors: what each finish covers)
+	Kitchen = "The handles, tap, sink, fridge, hood and oven panel.",
+	Bathroom = "The bath tap and the shower.",
+}
+
+-- What can be changed in a room.
+function HomeBuying.groups(room: any): { string }
+	return if Interiors.metalRow(room.uses) then { "Walls", "Floor", METAL } else { "Walls", "Floor" }
+end
+
+-- Whose metal it is: "Kitchen", also in an open living room, or the bathroom's own name.
+function HomeBuying.metalPlace(room: any): string
+	return if Interiors.metalRow(room.uses) == "Kitchen" then "Kitchen" else HomeBuying.roomName(room)
+end
+
+function HomeBuying.metalAbout(room: any): string
+	return METAL_ABOUT[Interiors.metalRow(room.uses) or ""] or ""
+end
+
+-- What a room shows now.
+function HomeBuying.shown(record: InteriorRecord.Record?, room: any, group: string): string?
+	return if group == METAL
+		then InteriorRecord.metalFor(room, record)
+		else InteriorRecord.finishFor(room, group, record)
+end
+
+-- The record with one thing changed, to try it on and to see what it would be.
+function HomeBuying.tried(
+	record: InteriorRecord.Record?,
+	room: any,
+	group: string,
+	id: string
+): InteriorRecord.Record
+	return if group == METAL
+		then InteriorRecord.withMetal(record, room, id)
+		else InteriorRecord.withChange(record, room, group, id)
+end
+
+-- What a change costs; 0 for a metal finish that's this home's already.
+function HomeBuying.price(record: InteriorRecord.Record?, room: any, group: string, id: string): number
+	if group ~= METAL then
+		return Interiors.price(group) or 0
+	elseif InteriorRecord.ownsMetal(room, record, id) then
+		return 0
+	end
+	return Interiors.metalPrice(Interiors.metalRow(room.uses) or "", id) or 0
+end
+
+-- (the record's own changes: "Living.Walls", "Bathroom.Metal")
+local function hasChange(record: InteriorRecord.Record, metal: boolean): boolean
+	for key in (record.Changes or {}) :: { [string]: string } do
+		if (string.sub(key, -#METAL - 1) == `.{METAL}`) == metal then
+			return true
+		end
+	end
+	return false
+end
+
+-- Has the player changed a room's walls or floor themselves? (A look replaces those, never the metal.)
+function HomeBuying.changedRooms(record: InteriorRecord.Record): boolean
+	return hasChange(record, false)
+end
+
+-- Does it show a metal finish the player bought?
+function HomeBuying.changedMetal(record: InteriorRecord.Record): boolean
+	return hasChange(record, true)
+end
+
+-- `label`: a metal finish's price in words; the swatch says it, with the name.
+export type Finish =
+	{ id: string, name: string, color: { number }, kind: string, on: boolean, label: string? }
+
+local function metals(record: InteriorRecord.Record?, room: any): { Finish }
+	local row = Interiors.metalRow(room.uses)
+	local now = InteriorRecord.metalFor(room, record)
+	local out, cost = {}, {}
+	for id, f in (if row then Interiors.METAL_FINISHES else {}) :: { [string]: any } do
+		local price = Interiors.metalPrice(row :: string, id)
+		if price then
+			cost[id] = price
+			table.insert(out, {
+				id = id,
+				name = id,
+				color = f.color,
+				kind = METAL,
+				on = id == now,
+				label = if id == Interiors.METAL_INCLUDED
+					then "Included"
+					elseif InteriorRecord.ownsMetal(room, record, id) then "Yours"
+					else Format.cash(price),
+			})
+		end
+	end
+	-- the one every home comes with first, then by price
+	table.sort(out, function(a, b)
+		return if cost[a.id] == cost[b.id] then a.id < b.id else cost[a.id] < cost[b.id]
+	end)
+	return out
+end
+
+-- What a room's walls, floor or metal can be, the look's own first, with the one it has now marked.
 function HomeBuying.finishes(record: InteriorRecord.Record?, room: any, group: string): { Finish }
+	if group == METAL then
+		return metals(record, room)
+	end
 	local out = {}
 	local now = InteriorRecord.finishFor(room, group, record)
 	for _, id in Interiors.options(InteriorRecord.lookOf(record), room.uses, group) do
