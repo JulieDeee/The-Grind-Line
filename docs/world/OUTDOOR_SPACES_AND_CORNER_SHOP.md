@@ -406,7 +406,7 @@ Interior Design's props list (shared notes, `interior-design-maple-market-props-
   - Market Street stays 22 wide (a 7 lane and a 4 bike lane each way), so the square gives up no land. No bus or taxi stop (none is planned, and its lay-by would cut into the promenade) and no delivery bay.
 - **Gameplay:** their list, checked by the tool (2026-12-28).
 
-### 3.6 As built (World, 2026-12-28, about 03:30 to 04:15; in Studio's Edit, not saved)
+### 3.6 As built (World, 2026-12-28, 03:26 to 03:46; in Studio's Edit, not saved)
 
 - **Built by** `tools/westbridge-build/BridgeSquare.luau` (`build("All")`) from `BridgeSquarePlan.luau`, both as committed (32096 and 7887 bytes), into `Workspace.Westbridge.BridgeSquare`, one model, removable by name (`remove()` puts back what it moved).
   - 553 parts (161 meshes): Paving 6, Fountain 133, Seating 44, Planters 102, Trees 160, Furniture 56, Crossings 52.
