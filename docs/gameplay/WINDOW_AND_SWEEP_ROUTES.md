@@ -1,0 +1,161 @@
+# Windows, sweeps and litter: a route to follow
+
+**A proposal, 2026-12-27. Nothing is built, and none of it is for the coming save.**
+
+Julie, after playing: "some of the sweep, window wash, garbage jobs are a little off. they are sometimes
+confusing because you miss windows. especially lakeside rentals or it takes you all the way out of the
+building to wash to windows and you could have started at the closest window and worked your way around
+properly".
+
+## The short answer
+
+- **Lakeside is the worst, for two reasons.** The big window beside its front doors isn't in the job,
+  though the ones round it are. And after the sweep the pin can send the player to a small window at the
+  back of the building, past all the others.
+- **Most of the time there is no pin on the next window.** On the five Level 11 window jobs, there's none
+  until 85% is washed. On the nine Level 11 litter jobs, there's never one at all.
+- **The fix:** a pin on the next window from the start, one way round the building, "3 of 10 windows" on
+  the card, and a pin that never lets a small piece get left behind.
+- **It saves about 6 seconds at most on any job.** So pay stays, except at Lakeside and The Copper Spoon,
+  where washing the missing windows adds about 20 seconds. Those would go up with the time.
+
+How this was checked: all 58 jobs with windows, sweeps or litter from Level 11 up. The windows come from
+World's builders, walked on a map of each building. At 11 of the 15 buildings the windows and patches match
+World's own count exactly. The other four are Junction, The Copper Spoon, the Academy and Town Hall, and
+their numbers are less sure. It's worked out, not played: Studio has to confirm it.
+
+## What goes wrong today
+
+1. **The pin is off nearly all the time.** It comes on only when the next dirt is more than 24 studs away
+   or on the far side of a wall. At Lakeside that leaves 11 of the 17 moves between windows with no pin.
+2. **"Closest" is measured through the walls.** From the staging lanes at Lakeside, the closest window in a
+   straight line is a small one at the back. On foot it's the farthest: 153 to 183 studs, with every
+   other window on the way. The right first window is 91 to 107 studs away.
+3. **Some windows that look the same aren't in the job.** See the list further down.
+4. **The card counts patches, not windows.** "85%" doesn't say that one whole window is still dirty round
+   the corner. Going back for it can be a walk of 100 studs.
+5. **Lone pieces get left behind.** Always taking the nearest dust or litter leaves single pieces all over
+   the floor. The last 15% of the pieces then take about a fifth of all the walking.
+
+## The fix, in the five points asked for
+
+**1. A route round the building**
+- The windows are put in order round the building, one after the next.
+- The first is the closest **on foot**, through the doors, planned the way the gold trail is.
+- If the closest is in the middle of the row, the pin takes the short end first, then goes round the rest
+  in one direction. That's one turn at most.
+- Every window job goes round twice: once to wash, once to wipe dry. The wipe starts at the last window
+  washed and comes back the same way, so it ends near the door.
+
+**2. The pin and the card**
+- The pin is on the next window from the first moment, named "Next window".
+- The card says "3 of 10 windows" in place of the percentage. The bar under it stays.
+- A window skipped is where the pin goes next, before the job moves on by itself.
+- The button to move on at 85% stays as it is, and the pin stays until it's pressed.
+
+**3. The order of the steps**
+- Sweeping first and windows after is right: the sweep ends at the door, and the windows start there.
+- Four jobs have two outside steps the wrong way round. Swapping them saves 3 to 6 seconds each:
+
+| Job | Today | Better | Saves |
+|---|---|---|---|
+| Collision & Recovery, Level 14 | litter in both lots, then the apron | the apron by the windows, then the lots | 6 s |
+| Auto Service, Level 14 | the rear lot, then the front apron | the front apron, then the rear lot | 5 s |
+| Commercial Motors, Level 14 | the display row, then the apron | the apron, then the display row | 3 s |
+| Truck stop grounds, Level 13 | bays 1 to 4, then 5 to 7 | bays 5 to 7 (closer), then 1 to 4 | 3 s |
+
+**4. Sweeps and litter**
+- The pin works outdoors too, on every litter job, and comes on when nothing is within 10 studs (24 today).
+- It goes to a lone piece nearby before a pile farther on. On paper that takes 7% off the walking on all
+  floors and lots together, and a third off the walking for the last few pieces.
+- Sweeping strip by strip from one end was tried too: on a typical floor it's 18% **longer**, so it isn't
+  proposed.
+- The last 10 pieces: the pin stays on the nearest, and the card says "6 pieces left".
+
+**5. Lakeside's window under the marquee: it can be washed**
+- It's the left one of the two big front windows, x −283 to −269, 54 patches. World's own count has it in
+  reach (10 windows, 182 patches; the job has 9 and 128).
+- The job drops it because it looks for open sky within 7.5 studs of the glass, and every place it looks
+  from is under the marquee. The right-hand window passes only because it sticks out 3 studs past the
+  marquee's edge.
+- The fix is one line telling the job which side of that window is outside. Nothing in the building
+  changes. World to confirm that nothing stands in front of it.
+
+**Free choice stays.** Any window, in any order. If a player goes to another window, the pin moves on from
+there and comes back for the ones left.
+
+## Windows that look washable and aren't in the job
+
+| Place | Which | Why | Proposed |
+|---|---|---|---|
+| Lakeside | the big front window left of the doors | the marquee hides the sky | wash it |
+| The Copper Spoon | three of the six matching kitchen windows on Commerce Way | they're about a stud over the 12-stud limit; the other three pass, probably from the raised herb strip in front of them | wash all six |
+| Town Hall | the east one of three low front windows | it stands in the boxwood bed | leave it; the card says "1 of 2" |
+| Commercial Motors, Economy Motors | one small window at the back of each | left out on purpose, a long walk | leave them |
+| The Academy | the north and west sides | left out on purpose, front only | leave them |
+
+The Copper Spoon's three are worked out from the patch counts, which add up only one way. Which three they
+are has to be looked at in Studio.
+
+## Every job, worst first
+
+**Windows** (the walk is for both rounds, in studs; about 16 studs take a second)
+
+| | Place and jobs | Windows, sides | What's off | Walk today → route |
+|---|---|---|---|---|
+| 1 | **Lakeside**: `LakesideSweep`, `LakesideInside` | 9 of 10, 3 sides | a front window missing; the first pin can go to the back | 283–387 → 283–311 |
+| 2 | **Travel Center**: `TravelCenterWindows`, `TravelCenterInside` | 10, all 4 sides | the longest way round; no pin until 85% in the first | 387 → 385 |
+| 3 | **The Copper Spoon**: `CopperSpoonSweep`, `CopperSpoonInside` | 9 of 12, 2 sides | three of six matching windows missing | to be walked in Studio |
+| 4 | **Junction**: `JunctionOfficeWindows`, `JunctionInside` | about 14, 2 sides | no pin in the first; goes east, back west, then round the corner; the drivers' window is off by itself | 235 → 201 |
+| 5 | **Auto Service**: `AutoServiceInside`, `AutoServiceCare` | 5, 3 sides | two pairs on opposite sides of the building | 343 → 343 |
+| 6 | **Produce**: `ProduceWindows`, `ProduceInside` | 8, 2 sides | no pin in the first; the one round the corner is easy to miss | 201 → 181 |
+| 7 | **Auto Spa**: `SpaWindows`, `SpaInside` | 13, 2 sides | no pin in the first; the small high one on the north side is easy to miss | 181 → 181 |
+| 8 | **Harvest Foods**: `StorefrontWindows`, `HarvestInside` | 5, 2 sides | no pin in the first | 139 → 139 |
+| 9 | **Star Laundry**: `StarLaundrySweep`, `StarLaundryInside` | 6, 3 sides | the one on the north side is easy to miss | 168 → 168 |
+| 10 | **Commercial Motors**: `CommercialMotorsInside`, `CommercialMotorsCare` | 5, 2 sides | walks past its own windows twice | 164 → 136 |
+| 11 | **Town Hall**: `TownHallPorticoWash`, `TownHallInside` | 2, 1 side | the third one looks the same | short |
+| 12 | **Collision**, **Economy**, **Brightwater**, **the Academy** (8 jobs) | 5, 4, 5, 3; 1 or 2 sides | only the missing pin and count | 0 to 11 shorter |
+
+**Sweeps and litter** (how far the last 15% of the pieces make a player walk, before parked vehicles)
+
+| | Jobs | Last pieces, today → with the new pin |
+|---|---|---|
+| 1 | Litter at Level 11, **no pin at all**: `TruckParkingCleanupA` and `B`, `JunctionRearLaneCleanup` (175 studs long), `JunctionTruckCourtCleanup`, `SawyerStaffLotCleanup`, `SawyerCarParkCleanup`, `HarvestLotCleanup`, `ProduceLotCleanup`, `YardCleanup` (155 studs long) | the truck parking 206 → 138; the rear lane 147 → 98 |
+| 2 | The big floors: `ProduceRackSweep`, `ProduceInside`, `StarLaundrySweep`, `StarLaundryInside`, `SawyerStoreSweep`, `SawyerInside`, `WarehouseSweep`, `JunctionInside`, `TownHallSweep`, `TownHallInside`, `HarvestAisleSweep` | the racks 189 → 112; Star Laundry 155 → 112; Sawyer's 133 → 71 |
+| 3 | Litter as a later step (the pin works, from 24 studs): the inside jobs' and the Level 14 jobs' lots, `TravelCenterGrounds`, the event lawns, `SouthGreen`, `SouthGreenLake` | Lakeside's yard 123 → 90 |
+| 4 | All the other sweeps, on smaller floors | under 100 today |
+
+## Time and pay
+
+- **All the others:** 0 to 6 seconds shorter. Pay goes by the nearest 15 seconds, so nothing changes unless
+  Studio's timing says otherwise. If it does, old and new times come back for Julie.
+- **The two with windows added** take longer, so they'd pay more:
+
+| Job | Today | With every window (to be timed in Studio) |
+|---|---|---|
+| `LakesideSweep`, Level 12 | 78 s; $155, 130 XP | about 90 s; $190, 150 XP |
+| `LakesideInside`, Level 13 | 130 s; $280, 205 XP | about 145 s; $315, 225 XP |
+| `CopperSpoonSweep`, Level 12 | 80 s; $155, 130 XP | about 100 s; $220, 165 XP |
+| `CopperSpoonInside`, Level 13 | 120 s; $250, 185 XP | about 140 s; $280, 205 XP |
+
+These are the approved framework's prices for those times.
+
+## Building it
+
+1. **The route, the pin and the last pieces** (Gameplay): the order round each building in
+   `Config/Windows`, tested outside Studio on every building; the server picks the first window on foot
+   and the next one after; litter and sweeps get the lone-piece rule. It leads the way the put-away fix
+   does (docs/gameplay/STOCKING_FIX.md).
+2. **"3 of 10 windows" and "6 pieces left"** (Dept 12): the job card and the slim bar. The server sends the
+   counts with the progress it sends already.
+3. **The four step swaps, Lakeside's window and The Copper Spoon's** (Gameplay): settings only.
+4. **In Studio:** walk Lakeside, the Travel Center, The Copper Spoon and Junction on the simulated phone,
+   then time every job whose steps or windows changed.
+
+Maplewood's window and litter jobs run on the same code. The pin would work there too, with no change to
+their pay or places. That's in step 1's tests.
+
+## To decide
+
+1. Build this for the version after the coming save?
+2. The Copper Spoon: all six kitchen windows (recommended), or none of them?
