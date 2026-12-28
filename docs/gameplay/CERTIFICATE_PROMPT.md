@@ -44,4 +44,4 @@ for the words is empty. NOT uploaded: that waits for Julie's yes. Where the word
 3. **Players who passed before this** (Julie) get it too: the save already holds the credential and its day. They see it once when they
    next come in, with no XP a second time.
 
-**Julie's to decide:** whether it can also hang in a frame on the wall at home.
+**Not on the wall at home** (Julie, 2026-12-28: "No"). It lives in Skills only.
