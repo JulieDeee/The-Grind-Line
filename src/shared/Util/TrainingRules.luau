@@ -6,6 +6,8 @@
 --   Taught    = { [course id] = stages passed }   (gone once the credential is held)
 --   Certified = { [course id] = os.time() }       (never removed; Config/Qualifications' are kept there too,
 --               and count only their own ids, so this one changes none of their achievements)
+--   CertificatesSeen = { [course id] = true }     (Julie, 2026-12-28: the certificate has been on their screen.
+--               Not there: it's still to be shown, also to players who passed before there was one)
 --
 -- No requires and no Roblox APIs (Lune tests).
 
@@ -80,12 +82,31 @@ function TrainingRules.pass(data: any, course: any, stage: number, now: number):
 	return "Held"
 end
 
+-- Is the certificate still to be shown? From the moment the credential is held until the player's screen says
+-- it has been up.
+function TrainingRules.certificateDue(data: any, course: any): boolean
+	return course.certificate ~= nil
+		and TrainingRules.holds(data, course.id)
+		and tableOf(tableOf(data).CertificatesSeen)[course.id] ~= true
+end
+
+-- It has been up, inside PlayerDataService.update. False: it wasn't due, and nothing changes.
+function TrainingRules.seen(data: any, course: any): boolean
+	if not TrainingRules.certificateDue(data, course) then
+		return false
+	end
+	data.CertificatesSeen = tableOf(data.CertificatesSeen)
+	data.CertificatesSeen[course.id] = true
+	return true
+end
+
 export type Now = {
 	level: number,
 	onJob: boolean, -- an accepted job
 	atEvent: boolean, -- a club run or another community event
 	room: boolean, -- a forklift free
 	ready: boolean, -- the forklifts are in the game
+	justPassed: boolean?, -- they passed it on this visit to the game, so its XP is new
 	underway: { stage: number, say: string?, done: number, of: number }?, -- this course, now
 }
 
@@ -113,6 +134,10 @@ end
 --   button   what the card's button says: Start, Continue or Take it again, and Leave while it runs. With a
 --            `why` it can't be pressed now. Nil below the course's level
 --   say, done, of   while it runs: what to do now, and how much of the stage is done
+--   certificate   the certificate is to be shown now, once: { xp = 250 } when they've just passed, {} for a
+--            player who passed on an earlier visit. The words are the course's (`certificate`, `credential`),
+--            the day is `earnedAt`. It stays here until TrainingAction "Seen", but never while they're on the
+--            course again: nothing comes up in front of someone who's driving (Transportation & Logistics)
 function TrainingRules.view(data: any, course: any, now: Now): { [string]: any }
 	local held = TrainingRules.holds(data, course.id)
 	local underway = now.underway
@@ -145,6 +170,9 @@ function TrainingRules.view(data: any, course: any, now: Now): { [string]: any }
 		say = if underway then underway.say else nil,
 		done = if underway then underway.done else nil,
 		of = if underway then underway.of else nil,
+		certificate = if not underway and TrainingRules.certificateDue(data, course)
+			then { xp = if now.justPassed then course.xp else nil }
+			else nil,
 	}
 end
 

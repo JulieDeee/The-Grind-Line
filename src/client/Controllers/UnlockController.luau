@@ -13,6 +13,7 @@
 --     the same card: forest green and gold, the emblem, the player's work summary and what it gave
 --     (the Skills app, the cap, Mr. Collins's message, the achievement), each with an Open button.
 --     It also waits while a call rings.
+--   * (2026-12-28) a certificate still to be shown (CertificateController) comes first.
 -- The card stays until the player closes it (or opens an app from it); only then is it marked
 -- seen, so leaving the game first means it shows on the next visit, once.
 
@@ -30,6 +31,7 @@ local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Unlocks = require(ReplicatedStorage.Shared.Util.Unlocks)
+local CertificateController = require(script.Parent.CertificateController)
 local PhoneController = require(script.Parent.PhoneController)
 local SkillsApp = require(script.Parent.SkillsApp)
 
@@ -958,9 +960,14 @@ local function show(card: Card)
 	-- (an older card still up goes: this one has everything on it, and closing that one would have told
 	-- the server this one was seen)
 	gui.Enabled = false
-	-- the job's or the run's own reward card goes first, a ringing call (7.5), and an open phone the
-	-- card would be behind (it shows once the phone goes down)
-	while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do
+	-- the job's or the run's own reward card goes first, a ringing call (7.5), an open phone the
+	-- card would be behind (it shows once the phone goes down), and a certificate they've just earned
+	while
+		os.clock() < waitUntil
+		or PhoneController.IsRinging()
+		or phoneInFront()
+		or CertificateController.IsDue()
+	do
 		task.wait(0.25)
 	end
 	if current ~= card then
@@ -986,7 +993,7 @@ local function show(card: Card)
 	end
 	-- a call, or the player, can bring the phone up over the card: it steps aside meanwhile
 	while current == card do
-		local covered = phoneInFront()
+		local covered = phoneInFront() or CertificateController.IsUp()
 		if gui.Enabled == covered then
 			if not covered then
 				render(card) -- (the screen may have turned, or the cash changed)

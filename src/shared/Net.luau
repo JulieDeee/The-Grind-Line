@@ -258,9 +258,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	CareerUpdate = "RemoteEvent",
 	-- (Level 14) Server -> client: (why, view, message?) a taught course as it stands for this player
 	-- (Util/TrainingRules.view). `why` is "Open" when they use its counter (its card comes up), and "State"
-	-- on joining, at each new level and after every change. `message` is one short line to show.
+	-- on joining, at each new level and after every change. `message` is one short line to show. A view with
+	-- `certificate` has one to show, once (2026-12-28).
 	TrainingUpdate = "RemoteEvent",
-	-- (Level 14) Client -> server: ("Start" or "Leave", course id). Passing is the server's.
+	-- (Level 14) Client -> server: ("Start" or "Leave", course id). Passing is the server's. ("Seen", course id):
+	-- the certificate has been on the screen, so it isn't sent again.
 	TrainingAction = "RemoteEvent",
 	-- (Milestone 9) Client -> server: ("Enroll", courseId), ("Drop"), ("Certify", certificationId).
 	-- Every check is on the server.
