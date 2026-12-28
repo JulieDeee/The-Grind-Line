@@ -16,8 +16,8 @@ Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two ma
 
 | # | The plan | Today | Suggested |
 |---|---|---|---|
-| 1 | Westbridge joins at the bottom of the map | Westbridge lies west of the reserve. The trail arrives at z −330, about 60% of the way down the left side; Cedarbrook Road at z 0, about 80% down | Keep the layout; bring the road and the trail in from the left side |
-| 2 | 60 homes, 18 floor plans | Westbridge has 33 homes, and their insides are most of the work left there. Several players can own one address, so 60 aren't needed for room | About 24 homes and 8 floor plans |
+| 1 | Westbridge joins at the bottom of the map | Westbridge lies west of the reserve. The trail arrives at z −330, about 60% of the way down the left side; Cedarbrook Road at z 0, about 80% down | Keep the layout; bring the road and the trail in from the left side **Approved** |
+| 2 | 60 homes, 18 floor plans | Westbridge has 33 homes, and their insides are most of the work left there. Several players can own one address, so 60 aren't needed for room | About 24 homes and 8 floor plans **Approved** |
 | 3 | 18 businesses | Julie, the same evening: "i feel like there is so much in westbridge. is cedarbrook going to be this big?" Westbridge already has a realtor, a premium car dealer, a career center and two Maple Markets | About 9 places (section 3) |
 | 4 | Business ownership is introduced at 21, registration at 22, first employee at 24 | Business starts at about Level 17 in Westbridge, and the helper costs cash from 17 | Start stays at 17. Cedarbrook is where it grows: employees, a manager, a second business |
 | 5 | Westbridge is "independent contractor", Cedarbrook "small business owner" | The roadmap has Cedarbrook as "Established Business Owner" | "Growing business owner", if number 4 stays |
@@ -55,7 +55,9 @@ Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two ma
 
 **Left out, because Westbridge has one:** the realtor (Lakewalk sells Cedarbrook's homes too), the car showroom (Premier Automotive) and the grocery (Maple Market delivers).
 
-## 4. The 24 homes suggested
+## 4. The 24 homes
+
+**Approved by Julie, 2026-12-27:** "yes lets do the homes and road from westbridge side". About 24 homes and 8 floor plans; the split below is a starting point.
 
 | Neighborhood | Homes | Floor plans |
 |---|---|---|
