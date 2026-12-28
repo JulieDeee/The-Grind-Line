@@ -295,17 +295,19 @@ Interiors.KITCHEN = {
 	BUILT = {
 		front = { material = "SmoothPlastic", color = { 246, 246, 243 } }, -- fronts, housing, filler: one even white
 		gap = { material = "SmoothPlastic", color = { 140, 140, 138 } }, -- seen only in the gaps between fronts
-		plinth = { material = "SmoothPlastic", color = { 64, 64, 64 } }, -- the plinth, set back, and the fridge's feet
+		-- the plinth, set back, and the fridge's feet. Very dark greys pick up the shade's cool light and read
+		-- navy, so the darks lean a touch warm to read neutral (the oven's window too)
+		plinth = { material = "SmoothPlastic", color = { 74, 69, 64 } },
 		-- stainless: handles, fridge, hood, oven controls, sink and tap all one. Not Roblox's Metal: phones draw
 		-- it with weak reflections, so its tint shows (a cool grey read slate blue on a desktop and charcoal on a
-		-- phone; a warm tint read brushed steel on a desktop and brass on a phone). A smooth grey looks the same
-		-- on both; a slightly cool one balances the rooms' warm light, and a little shine shows the room in it
-		-- (Executive Development, 2026-12-27; five tries from the same spots, FLAT_A_INTERIOR.md section 14)
-		steel = { material = "SmoothPlastic", color = { 196, 198, 200 }, reflectance = 0.1 },
+		-- phone; a warm tint read brushed steel on a desktop and brass on a phone). A smooth near-neutral grey
+		-- looks the same on both; a touch of shine shows the room in it, and more showed the sky's blue
+		-- (Executive Development, 2026-12-27; six tries from the same spots, FLAT_A_INTERIOR.md section 14)
+		steel = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
 		glass = { material = "SmoothPlastic", color = { 20, 20, 20 } }, -- the oven's door: neutral black, no shine
-		window = { material = "SmoothPlastic", color = { 36, 36, 36 } }, -- its window, a shade lighter
+		window = { material = "SmoothPlastic", color = { 46, 43, 40 } }, -- its window, a shade lighter
 		filter = { material = "SmoothPlastic", color = { 96, 96, 96 } }, -- under the hood
-		tap = { material = "SmoothPlastic", color = { 196, 198, 200 }, reflectance = 0.1 }, -- the tap model, as the steel
+		tap = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 }, -- the tap model, as the steel
 		-- the worktop's front edge: plain, in the marble's own grey (Roblox's marble showed dark blotches
 		-- on that narrow face), one strip along each stretch
 		edge = { material = "SmoothPlastic", color = { 214, 211, 205 } },
