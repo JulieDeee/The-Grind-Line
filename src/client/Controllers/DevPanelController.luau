@@ -114,10 +114,25 @@ function DevPanelController.Start()
 	end
 	fit()
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(fit)
-	local function onDriving()
-		gui.Enabled = player:GetAttribute("DrivingRole") ~= "Driver"
+	-- (QA, 2026-12-28) Nor while the phone fills a touch screen: the folded tab lay over a ringing call's job
+	-- name. It's back as the phone goes down. Opened, it stays: a tester wants it there.
+	local phone: Instance? = nil
+	local function onShown()
+		local under = phone ~= nil
+			and phone:GetAttribute("FullScreen") == true
+			and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			and not body.Visible
+		gui.Enabled = player:GetAttribute("DrivingRole") ~= "Driver" and not under
 	end
-	player:GetAttributeChangedSignal("DrivingRole"):Connect(onDriving)
+	player:GetAttributeChangedSignal("DrivingRole"):Connect(onShown)
+	body:GetPropertyChangedSignal("Visible"):Connect(onShown)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(onShown)
+	task.spawn(function()
+		local up = player:WaitForChild("PlayerGui"):WaitForChild("Phone")
+		up:GetAttributeChangedSignal("FullScreen"):Connect(onShown)
+		phone = up
+		onShown()
+	end)
 
 	-- A row of buttons sharing the width.
 	local function row(buttons: { { text: string, color: Color3, onTap: () -> () } }): { TextButton }

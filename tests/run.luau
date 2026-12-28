@@ -5762,6 +5762,7 @@ test("what customers say", function()
 					if job then
 						local filled = template:gsub("{work}", job.work)
 						eq(filled:find("your an? ") == nil, true, `{id}: "{filled}"`)
+						eq(filled:find("some an? ") == nil, true, `{id}: "{filled}"`) -- ("Got some a sweep", live until 2026-12-28)
 						if job.work:find("[^s]s$") then
 							eq(
 								template:find("{work} is ", 1, true),
@@ -5879,6 +5880,36 @@ test("the approved job table", function()
 	end
 	eq(NPCs.Priya.starsRequired, 1, "car wash customers call from 1 star")
 	eq(NPCs.Kim.starsRequired, 1, "car wash customers call from 1 star")
+end)
+
+-- (Department 12, 2026-12-28: 25 first calls ended in "…" on an iPhone 17 Pro held upright) A greeting that's 230
+-- letters or fewer shows whole there. These were measured, and fit as they are, by where their lines break.
+test("a customer's greeting is short enough for a phone held upright", function()
+	local FITS = {
+		["Vasquez NeighborhoodDogWalk"] = 244, ["Hayes WestParcelRound"] = 240, ["Vasquez BrightwaterInside"] = 237,
+		["Bennett TownHallPorticoWash"] = 237, ["Tran LakeDogWalk"] = 235, ["Dawson TravelCenterShopSweep"] = 235,
+		["Tran EventLawnWest"] = 233, ["Bennett TownHallDocuments"] = 232,
+	}
+	local checked = 0
+	for id, npc in NPCs do
+		for _, jobId in npc.jobs do
+			for _, history in { { jobsDone = 0 }, { jobsDone = 1, lastJob = jobId }, { jobsDone = 5, lastJob = jobId } } do
+				for l = 1, 4 do
+					for n = 1, #(npc.needs[jobId] or { "" }) do
+						-- (the line is picked first, then what they need)
+						local turn = 0
+						local said = Dialogue.lineFor(npc, jobId, history :: any, Jobs, function(most)
+							turn += 1
+							return math.min(if turn == 1 then l else n, most)
+						end)
+						checked += 1
+						eq(#said <= (FITS[`{id} {jobId}`] or 230), true, `{id}, {jobId}, {#said} letters: "{said}"`)
+					end
+				end
+			end
+		end
+	end
+	eq(checked > 1000, true, `{checked} greetings`)
 end)
 
 test("quality and tips", function()
