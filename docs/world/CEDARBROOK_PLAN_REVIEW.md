@@ -85,6 +85,22 @@ Julie drafted them in OpenArt (`assets/Rowing Club/`, kept on Julie's computer, 
 
 **To plan for:** the big glass walls and mirrors are costly on phones, so the glass is kept simple and the mirrors don't reflect. Boats and rowing machines are one light model each, repeated. The real gym-equipment look stays without any brand.
 
+## Rowing races
+
+**Julie, verbatim (2026-12-27):** "i would through events with roblox and people would row together against others winning medals". **Confirmed, as read:** rowing events where players share a boat, race other boats and win medals, announced through Roblox's own events.
+
+**Roblox's events** (create.roblox.com, "Experience events and updates", read 2026-12-27): made on the Creator Dashboard with a picture, a title and a start and end time. Players tap "Notify Me" on the game's page and "Join Event" once it's on. Up to 10 can be ongoing or upcoming. The page doesn't mention repeating ones, so each is made on its own. Creating one is Julie's.
+
+**Suggested, not decided:**
+- **Boats:** two players at first (a double), then four. The eight in the boathouse picture later: it needs eight friends at once.
+- **Rowing together:** the closer a crew's strokes are in time, the faster the boat. Nobody can spoil it for the others: a missed stroke only slows it a little.
+- **No crew?** The game pairs players who are waiting, or fills the seat with a townsperson.
+- **Medals:** gold, silver and bronze for the first three boats, everybody in the boat gets one, and every boat that finishes gets its normal rowing points. These would be new medals beside the five for 1 to 100 rows, so three new pictures.
+- **Prizes stay medals and club clothes,** no Robux.
+- **Two kinds:** small races at set times inside the game, as the run clubs have, and a big regatta now and then as a Roblox event.
+- **Who can race:** players with the 200 rowing points, as Julie set for Cedarbrook's rowing.
+- **Needs first:** other players, and tests with several people on one lake at once.
+
 ## 5. What has to be settled before anything is drawn to scale
 
 - Julie's answers to section 2.
