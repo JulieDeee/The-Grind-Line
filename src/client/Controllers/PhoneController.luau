@@ -796,8 +796,14 @@ toggleVibrate = function()
 	refreshRingMode()
 	Net.event("SetSetting"):FireServer("Vibrate", vibrate)
 	showToast(if vibrate then "📳  Vibrate on: calls buzz instead of ringing" else "🔔  Ringer on", true)
-	-- A call ringing right now switches too.
-	if ring.id and ui.ringtone then
+	-- A call ringing right now switches too (home buying: Mr. Lockwood's as well, unless the player rang him).
+	if ui.otherCall and not ring.id then
+		if vibrate then
+			ui.ringtone:Stop()
+		elseif not ui.otherCall.mine and ui.ringtone.SoundId ~= "" then
+			ui.ringtone:Play()
+		end
+	elseif ring.id and ui.ringtone then
 		local ringing = calls.ringing
 		if vibrate then
 			ui.ringtone:Stop()
@@ -814,6 +820,7 @@ local setRotate: (on: boolean, upright: boolean) -> ()
 local setExpanded: (on: boolean) -> ()
 local layoutCall: (wide: boolean) -> ()
 local pageLook: () -> ()
+local drawOtherCall: () -> ()
 
 -- Raise or lower the phone. `auto`: raised by an incoming call rather than the player.
 local function setOpen(open: boolean, auto: boolean?)
@@ -849,6 +856,12 @@ local function setOpen(open: boolean, auto: boolean?)
 	end
 	ui.peekButton.Visible = not open and not state.touch
 	ui.keyHint.Visible = not open and not state.touch
+	-- (Home buying) a call the player made ends as they put the phone down: nothing else would end it
+	local called = ui.otherCall
+	if not open and called and called.mine then
+		called.close(true)
+		called.gone()
+	end
 end
 
 local function goHome()
@@ -1139,6 +1152,20 @@ local function lowerAfterCall()
 	if state.open and state.auto then
 		setOpen(false)
 	end
+end
+
+-- (Home buying) Mr. Lockwood's call goes without an answer: a customer rings, or the player gets into a
+-- driver's seat. The phone goes down if his call raised it, unless it's `kept` for the customer's. Returns
+-- whether his call had raised it. (HomesApp shows him again if there's time left.)
+local function putOtherCallAway(kept: boolean?): boolean
+	local call = ui.otherCall
+	if not call then
+		return false
+	end
+	local raised = state.open and state.auto == true
+	call.close(kept)
+	call.gone()
+	return raised
 end
 
 -- The player tapped Answer/Accept or Decline.
@@ -1465,7 +1492,12 @@ local function setCalls(newState: unknown)
 	}
 	local ringing = calls.ringing
 	if ringing and ring.id ~= ringing.id then
+		-- (Home buying) Mr. Lockwood's call gives way; the phone it raised counts as raised by this one
+		local raised = putOtherCallAway(true)
 		showCall(ringing)
+		if raised then
+			ring.autoOpened = true
+		end
 	elseif not ringing and ring.id ~= nil then
 		-- Rang out before the player answered: a missed call.
 		hideCall()
@@ -2678,6 +2710,7 @@ local function fit()
 	end
 	pageLook()
 	layoutCall(expanded)
+	drawOtherCall()
 
 	-- Where the phone sits, and its scale.
 	ui.holder.AnchorPoint = if state.touch then Vector2.new(0.5, 0) else Vector2.new(1, 0)
@@ -2761,6 +2794,102 @@ setRotate = function(on: boolean, upright: boolean)
 end
 
 ----------------------------------------------------------------------------------------------------
+-- (Home buying, 2026-12-27) Mr. Lockwood's call: over the phone's screen, under the customers' call
+-- screen. HomesApp draws it and answers it; this is the phone around it. Only while homes are for sale.
+----------------------------------------------------------------------------------------------------
+
+type CallPage = (screen: any, size: { width: number, height: number }) -> (any, (number) -> ())
+
+-- Draws the call that's on the screen, again when the phone turns.
+drawOtherCall = function()
+	local call = ui.otherCall
+	if not call then
+		return
+	end
+	if call.page then
+		call.page:Destroy()
+	end
+	local L = state.layout
+	local bezel = if L.full then 0 else BEZEL * 2
+	call.page, call.tick = call.draw(ui.otherView, { width = L.w - bezel, height = L.h - bezel })
+end
+
+-- Shows the call. Returns what takes it off (`keepUp`: the phone stays up), or nil if the phone is busy: a
+-- customer is on the line, or the player is driving (the strip over the road is for job calls) or on a
+-- bike (the server doesn't ring them there; one that's up already stays, as a customer's does). `mine`: the
+-- player rang him, with the phone up already. `gone`: the phone took it off itself.
+local function overCall(draw: CallPage, mine: boolean, gone: () -> ()): ((keepUp: boolean?) -> ())?
+	local riding = player:GetAttribute("Riding") == true and not mine
+	if calls.ringing or ring.id or ui.otherCall or driving() or riding then
+		return nil
+	end
+	if not ui.otherView then
+		ui.otherView = make("Frame", {
+			Name = "OtherCall",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = C.White,
+			Active = true, -- (a tap beside a button doesn't press what's behind)
+			ZIndex = 3,
+			Visible = false,
+			Parent = ui.screen,
+		}, {
+			make("UIGradient", {
+				Rotation = 90,
+				Color = ColorSequence.new(C.Navy, Color3.fromRGB(24, 44, 78)),
+			}),
+		})
+		statusBar(ui.otherView, C.White)
+		refreshRingMode()
+	end
+	local call: any = { draw = draw, gone = gone, mine = mine }
+	ui.otherCall = call
+	ui.otherView.Visible = true
+	holdToasts(true)
+	fit() -- (draws it, and sizes its status bar)
+	if not state.open then
+		setOpen(true, true)
+	end
+	if not mine and not vibrate and ui.ringtone.SoundId ~= "" then
+		ui.ringtone.TimePosition = 0
+		ui.ringtone:Play()
+	end
+	task.spawn(function()
+		local start = os.clock()
+		while ui.otherCall == call do
+			local t = os.clock() - start
+			call.tick(t)
+			if not ring.id then
+				local buzz = not mine and (if vibrate then t % 1.4 < 0.6 else t % 2 < 0.35)
+				local strength = if vibrate then 4 else 3
+				ui.body.Position = if buzz
+					then UDim2.fromOffset(math.sin(t * 70) * strength, 0)
+					else UDim2.new()
+			end
+			task.wait()
+		end
+		if not ring.id then
+			ui.body.Position = UDim2.new()
+		end
+	end)
+	call.close = function(keepUp: boolean?)
+		if ui.otherCall ~= call then
+			return
+		end
+		ui.otherCall = nil
+		ui.otherView.Visible = false
+		call.page:Destroy()
+		if not ring.id then
+			ui.ringtone:Stop()
+			holdToasts(false)
+			if not keepUp then
+				lowerAfterCall()
+			end
+		end
+	end
+	return call.close
+end
+
+----------------------------------------------------------------------------------------------------
 -- Public API
 ----------------------------------------------------------------------------------------------------
 
@@ -2804,7 +2933,7 @@ end
 
 -- Is a call ringing right now? (The level-up card waits for it.)
 function PhoneController.IsRinging(): boolean
-	return calls.ringing ~= nil
+	return calls.ringing ~= nil or ui.otherCall ~= nil
 end
 
 function PhoneController.Close()
@@ -3196,6 +3325,9 @@ function PhoneController.Start()
 	-- (Vehicle Gameplay) getting in or out of a driver's seat while a call rings: the phone the call
 	-- raised goes down for the strip, or comes back up for the call when the player gets out
 	player:GetAttributeChangedSignal("DrivingRole"):Connect(function()
+		if driving() then
+			putOtherCallAway()
+		end
 		if ring.id == nil or not ring.autoOpened then
 			return
 		end
