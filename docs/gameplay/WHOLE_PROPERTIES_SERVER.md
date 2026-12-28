@@ -20,8 +20,11 @@ leaves and the windows ("What a stop is", below) are on the branch `gameplay/pro
 |---|---|---|---|---|
 | Willow Crescent | Mr. Langford | yards 1 to 3, 4 to 6, 7 to 9 | $845 | 615 |
 | Maplewood's front yards | Mr. Collins | Oak Lane, Birch Court | $880 | 490 |
+| Linden Court Apartments | Mr. Langford | courtyard, flower beds, residents' parking | $785 | 575 |
+| Linden Court Townhomes | Mr. Langford | long lawn, 14 front gardens | $405 | 315 |
 
-The apartments and the townhomes join the list (`Config/Properties`) once their lawns' edges and beds are marked.
+They take turns in that order. Linden Court's two joined on 2026-12-28 (branch `gameplay/home-grounds`), from Residential's measurements
+(`HOME_GROUNDS.md`).
 
 ## What a stop is
 
@@ -52,6 +55,28 @@ call, the stops and their order are as before. Each stop has three steps now, le
   there lie under the ramp up to the sidewalk, and these walks are hardly longer: 6's has room for no leaf, 5's and 9's for about one. 6's pile
   would also have stood 0.2 from its flower bed's edge. So yards 4 to 6 have 5's and 6's driveways instead, 55 and 60 clear places.
 - **To look at in Studio:** Maplewood's standing places. Residential's builders don't have those homes, so nobody has checked them yet.
+
+### Linden Court's five stops
+
+The approved plan's work and pay, two steps each. The marks were counted on the map itself on 2026-12-28 (reading only); **the times are reckoned
+from jobs that were timed, not measured yet.**
+
+| Stop | 1. | 2. | Pay for | Reckoned |
+|---|---|---|---|---|
+| **Apartments:** courtyard | blow the leaves under its five trees (155) | mow the lawn (1,046 marks) | 150 s, $315, 225 | about 145 s |
+| Flower beds | pull the weeds in both entrances' four beds (62) | water every plant in them (43) | 120 s, $250, 185 | about 120 s |
+| Residents' parking | pick up the litter in the 14 spaces (147 pieces) | wash the walk beside them (131 patches) | 105 s, $220, 165 | about 100 s |
+| **Townhomes:** long lawn | blow the leaves under its six birches (192) | mow the lawn (360 marks) | 75 s, $155, 130 | about 70 s |
+| 14 front gardens | weed them and the lawn's two end beds (40) | water every plant (52) | 120 s, $250, 185 | about 120 s |
+
+- **The leaves come first here, before the mowing:** they lie on the grass, not on paving. The plan says "rake"; it's the blower, as on every lawn.
+- **No plant comes out or moves.** Weeds stand among the plants, and each plant is watered where it is.
+- **The front gardens are railed off,** so they're worked over the railing, from the walk. The pin and the trail lead along the walk, never into a
+  garden (`Config/Beds`, `over`). All 70 places were checked in Studio for somebody wide to stand.
+- **The residents' parking is the car care jobs' too** (Levels 17 to 19): while a customer's car stands there, that stop waits, and the other way
+  round.
+- **If a time is off,** the litter's share and the leaves are what change, not the pay.
+- **To look at in Studio:** weeding and watering over the railing with a wide and a tall character, and each stop's time.
 
 ## What each screen gets
 
@@ -158,8 +183,8 @@ From Landscaping Level 8 the answer can be changed at any visit: `view.desk.mayA
   to come by. His words also stay in Messages, with a Directions button.
 - **After that** 7 to 11 ordinary calls come between two properties (1 call in 10), or 3 to 5 for a player who said yes (2 in 10). Never while one is
   being done.
-- **At his desk** the property is there whenever the player comes, until they've taken it once, also if they turned his call down. After that it's
-  there when one is due, so walking up doesn't bring more of them than the phone does.
+- **At his desk** his first property is there whenever the player comes. After that: one he has called about that they've never had (they may have
+  turned the call down), or the next one when it's due. So walking up doesn't bring more of them than the phone does, now that he has three.
 - **A player who's always driving** when he'd call gets his words as a message instead, after two tries. No other property rings before he has
   asked.
 - **The work regularly** is offered once, from Landscaping Level 8, after the player has met him or done a property for him. Never to a player

@@ -421,7 +421,32 @@ local Stops = {
 	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
 	WAITS = "The rest waits on your phone  ·  carry on any time", -- (a stop put aside)
 	Beds = require(ReplicatedStorage.Shared.Config.Beds),
+	yards = {} :: { [string]: boolean }, -- the stops that are front yards (Config/WorkSites `yards`)
 }
+for _, entry in WorkSites.LIST do
+	if entry.yards then
+		Stops.yards[entry.jobId] = true
+	end
+end
+
+-- A stop whose sites aren't made with every other job's: front yards have a maker of their own (addYardsSite), and
+-- none is made before Level 15 is on (nobody can park a bike in a work area, JobService.inWorkArea).
+function Stops.apart(jobId: string): boolean
+	local def = Jobs[jobId]
+	return def ~= nil and def.stopOf ~= nil and (def.pending == true or Stops.yards[jobId] == true)
+end
+
+-- Where to stand for a spot in a bed that's railed off (Config/Beds `over`): on the walk, straight out from it.
+-- nil: it isn't in one. `beds`: the site's.
+function Stops.overRailing(beds: { any }?, spot: Vector3): Vector3?
+	for _, bed in beds or {} do
+		local inside = spot.X >= bed.x0 and spot.X <= bed.x1 and spot.Z >= bed.z0 and spot.Z <= bed.z1
+		if bed.over and inside then
+			return Vector3.new(spot.X, spot.Y, bed.over)
+		end
+	end
+	return nil
+end
 
 -- (Level 11) The job a job works like (Config/Jobs `like`): how its sites are found and its
 -- special rules. Maplewood's jobs work like themselves; a step's place, like its kind.
@@ -438,6 +463,9 @@ local function customersFor(base: string): { { npc: NPCs.NPCDef, jobId: string }
 	for _, npc in NPCs do
 		local seen = {}
 		for _, jobId in npc.jobs do
+			if Stops.apart(jobId) then
+				continue
+			end
 			if worksLike(jobId) == base then
 				table.insert(out, { npc = npc, jobId = jobId })
 			end
@@ -449,8 +477,7 @@ local function customersFor(base: string): { { npc: NPCs.NPCDef, jobId: string }
 					then "FloorSweeping"
 					elseif place and Stops.Beds.BY_JOB[place] then "GroundsGardening"
 					else FROM_KIND[step.tool]
-				-- ((Level 15) a whole property's are made with its yards, addYardsSite)
-				if place and kind == base and not seen[place] and not def.stopOf then
+				if place and kind == base and not seen[place] then
 					seen[place] = true
 					fromKind[place] = base
 					table.insert(out, { npc = npc, jobId = place })
@@ -1835,11 +1862,10 @@ function SiteMakers.addWorkSites(markers: Folder)
 		if entry.home then
 			SiteMakers.addYardSite(entry, entry.home)
 			continue
+		elseif Jobs[entry.jobId].stopOf and Jobs[entry.jobId].pending then
+			continue -- (Stops.apart: not before Level 15 is on)
 		elseif entry.yards then
-			-- (not before Level 15 is on: nobody can park a bike in a work area, inWorkArea below)
-			if not Jobs[entry.jobId].pending then
-				SiteMakers.addYardsSite(entry, entry.yards, markers)
-			end
+			SiteMakers.addYardsSite(entry, entry.yards, markers)
 			continue
 		end
 		local car = if entry.car then workCar(entry.car) else nil
@@ -2478,6 +2504,9 @@ local function scanSites()
 		end)
 		local first = site.parts[1]
 		site.target = first.Position + Vector3.new(0, first.Size.Y / 2, 0)
+		-- (Level 15) a property's stop is named for the property, not for its manager's office
+		local property = Stops.Properties.ofStop(site.jobType)
+		site.home = site.home or (property and property.called)
 	end
 	-- Every customer's jobs must have a site at their address (job types still to come don't, nor the front yards
 	-- while Level 15 is off: addWorkSites).
@@ -4020,6 +4049,14 @@ local function startWork(job: Job, site: Site)
 				positions = onOwnLawn(at.lots or { at.lot }, positions)
 			end
 			faces = table.create(#positions, Vector3.yAxis)
+			-- (Level 15) over a garden's railing: the guide leads along the walk outside it, never in
+			for k, spot in positions do
+				local stand = Stops.overRailing(at.beds, spot)
+				if stand then
+					job.standAt = job.standAt or {}
+					job.standAt[#job.spots + k] = stand
+				end
+			end
 		end
 		local first = #job.spots + 1
 		table.move(positions, 1, #positions, first, job.spots)
@@ -4665,7 +4702,11 @@ local function send(player: Player, message: string?)
 			address = site.home or site.address, -- (Level 12) a customer's own home
 			target = if stop
 				then job.spots[stop]
-				elseif dirt and stepDef and stepDef.surface == "Window" then standingPlace(job, dirt)
+				elseif
+					dirt
+					and stepDef
+					and (stepDef.surface == "Window" or (job.standAt ~= nil and job.standAt[dirt] ~= nil))
+				then standingPlace(job, dirt)
 				elseif
 					dirt
 					and stepDef
@@ -5475,7 +5516,8 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if site and Jobs[call.jobId].stopOf and root then
 		local first = Stops.nearestPart(site, root.Position)
-		site.lead = if first then first.Position + Vector3.new(0, first.Size.Y / 2, 0) else nil
+		local top = if first then first.Position + Vector3.new(0, first.Size.Y / 2, 0) else nil
+		site.lead = if top then Stops.overRailing(site.beds, top) or top else nil
 	end
 	-- The tools the player chose for this job (Standard unless they own and chose a pro one).
 	local items = InventoryService.equippedFor(player, call.jobId)

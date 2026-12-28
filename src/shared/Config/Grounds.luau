@@ -458,6 +458,21 @@ Grounds.BY_JOB = {
 			areas = { { x0 = -203, x1 = -197, z0 = 25, z1 = 105, y = 0.3 } },
 		},
 	},
+	-- (Level 15) The apartments' residents' parking (docs/world/HOME_GROUNDS.md): its 14 spaces, never the aisle
+	-- between the rows nor the hatched strip beside the accessible space.
+	LindenParking = {
+		{
+			name = "Linden Court Apartments parking",
+			coverage = 0.7,
+			minSeconds = 45,
+			areas = {
+				{ x0 = -291, x1 = -264, z0 = -1021, z1 = -1004, y = 0.2 }, -- 3 spaces, west of the way in
+				{ x0 = -246, x1 = -219, z0 = -1021, z1 = -1004, y = 0.2 }, -- 3, east of it
+				{ x0 = -293, x1 = -257, z0 = -983, z1 = -966, y = 0.2 }, -- 4, the accessible one last
+				{ x0 = -252, x1 = -216, z0 = -983, z1 = -966, y = 0.2 }, -- 4
+			},
+		},
+	},
 	-- (Level 15) The gravel path all the way round, from behind the bandstand to the lawn's south end (Commons.luau:
 	-- 4 wide, top 0.2): the same path as the event lawns', both halves. (Executive Development, 2026-12-28: the big
 	-- lawns keep their approved pay and get more work, until the time fits it.)

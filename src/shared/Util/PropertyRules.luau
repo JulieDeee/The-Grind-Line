@@ -226,12 +226,22 @@ function PropertyRules.knowsHim(saved: Saved): boolean
 	return false
 end
 
--- Has he this property for them at his desk now? Until they've had it once, whenever they come (they may have turned
--- the call down); after that when one is due, as on the phone, so walking up doesn't bring more of them than Julie's
--- 1 call in 10.
+-- Has he this property for them at his desk now? His very first, whenever they come; one he has called about, until
+-- they've had it once (they may have turned the call down); any other when one is due, as on the phone, so walking up
+-- doesn't bring more of them than Julie's 1 call in 10.
 function PropertyRules.atDesk(data: any, property: Property): boolean
 	local saved = PropertyRules.of(data)
-	return property.npcId == Properties.MANAGER and (not saved.Taken[property.id] or saved.Wait == 0)
+	if property.npcId ~= Properties.MANAGER then
+		return false
+	elseif saved.Wait == 0 or (saved.Rang[property.id] ~= nil and not saved.Taken[property.id]) then
+		return true
+	end
+	for _, other in Properties.LIST do
+		if other.npcId == Properties.MANAGER and (saved.Taken[other.id] or saved.Rang[other.id]) then
+			return false
+		end
+	end
+	return true
 end
 
 -- The invitation to his desk that's due now ("First", "Regular"), if one is.

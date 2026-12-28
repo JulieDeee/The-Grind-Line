@@ -16,6 +16,8 @@ export type Bed = {
 	z1: number,
 	discs: { { number } }?,
 	marks: { { number } }?,
+	-- (Level 15) Railed off: worked over the railing, from the walk along this z.
+	over: number?,
 }
 export type Place = {
 	ground: string, -- the work area: one player at a time
@@ -62,6 +64,24 @@ local function row(
 		end
 	end
 	return { y = y, x0 = x0 - 1, x1 = x0 + (count - 1) * step + 1, z0 = z - 1, z1 = z + 1, marks = marks }
+end
+
+-- A bed's exact places, each { x, z }.
+local function exact(y: number, marks: { { number } }, over: number?): Bed
+	local bed: Bed = {
+		y = y,
+		x0 = math.huge,
+		x1 = -math.huge,
+		z0 = math.huge,
+		z1 = -math.huge,
+		marks = marks,
+		over = over,
+	}
+	for _, at in marks do
+		bed.x0, bed.x1 = math.min(bed.x0, at[1] - 1), math.max(bed.x1, at[1] + 1)
+		bed.z0, bed.z1 = math.min(bed.z0, at[2] - 1), math.max(bed.z1, at[2] + 1)
+	end
+	return bed
 end
 
 -- The Copper Spoon's six raised herb beds (CopperSpoon.luau: 2.3 of soil across, in two threes either side of the
@@ -144,6 +164,196 @@ local COMMERCE_POSTS = {
 	{ x0 = 297.3, x1 = 299.7, z0 = -748.6, z1 = -745.4 },
 	{ x0 = 266.3, x1 = 268.7, z0 = -748.6, z1 = -745.4 },
 }
+-- (Level 15) Linden Court (docs/world/HOME_GROUNDS.md; Residential's tools/westbridge-build/HomeGrounds.luau, the same
+-- figures): where the weeds stand among the plants, and each plant that's watered. The apartments' borders at both
+-- entrances: block A's either side of its walk, then block B's.
+local APARTMENT_WEEDS: { Bed } = {
+	-- Block A's west border
+	exact(0.55, {
+		{ -385.2, -977.0 },
+		{ -382.8, -976.2 },
+		{ -380.2, -977.5 },
+		{ -378.2, -975.8 },
+		{ -376.5, -977.8 },
+		{ -374.5, -975.5 },
+		{ -372.0, -976.2 },
+		{ -370.0, -978.0 },
+		{ -368.5, -975.8 },
+		{ -366.0, -978.0 },
+		{ -363.5, -977.2 },
+		{ -361.0, -976.2 },
+		{ -359.0, -978.0 },
+		{ -357.5, -975.8 },
+		{ -355.2, -977.2 },
+		{ -354.5, -974.8 },
+		{ -352.8, -972.8 },
+		{ -352.5, -970.0 },
+		{ -352.0, -975.8 },
+		{ -350.2, -972.0 },
+	}),
+	-- Block A's east border
+	exact(0.55, {
+		{ -337.8, -974.5 },
+		{ -337.8, -971.8 },
+		{ -337.5, -969.0 },
+		{ -335.8, -976.2 },
+		{ -335.2, -973.5 },
+		{ -335.2, -970.8 },
+		{ -333.5, -978.2 },
+		{ -333.2, -975.5 },
+		{ -331.2, -981.5 },
+		{ -330.8, -978.8 },
+		{ -328.8, -980.8 },
+		{ -327.0, -982.8 },
+		{ -325.5, -980.5 },
+		{ -324.2, -983.5 },
+		{ -322.8, -981.2 },
+		{ -321.2, -983.5 },
+		{ -320.2, -980.5 },
+		{ -318.5, -983.5 },
+		{ -317.5, -981.0 },
+		{ -315.8, -983.5 },
+		{ -314.8, -981.0 },
+		{ -313.0, -983.5 },
+		{ -312.0, -981.0 },
+		{ -310.2, -983.5 },
+		{ -309.2, -981.0 },
+		{ -306.8, -983.2 },
+		{ -306.5, -980.5 },
+		{ -304.2, -982.5 },
+	}),
+	-- Block B's entrance
+	exact(0.30, {
+		{ -270.2, -959.8 },
+		{ -270.2, -957.5 },
+		{ -268.0, -959.8 },
+	}),
+	-- Block B's bike room
+	exact(0.30, {
+		{ -231.3, -959.8 },
+		{ -231.3, -957.0 },
+		{ -228.8, -959.0 },
+		{ -227.3, -956.8 },
+		{ -225.8, -959.8 },
+		{ -224.6, -956.8 },
+		{ -223.1, -959.8 },
+		{ -220.6, -958.5 },
+		{ -218.6, -956.8 },
+		{ -218.1, -959.8 },
+		{ -216.1, -957.8 },
+	}),
+}
+local APARTMENT_PLANTS: { Bed } = {
+	-- Block A's west border
+	exact(0.55, {
+		{ -383.4, -977.4 },
+		{ -380.6, -976.3 },
+		{ -377.9, -977.4 },
+		{ -375.1, -976.3 },
+		{ -372.4, -977.4 },
+		{ -369.6, -976.3 },
+		{ -366.9, -977.4 },
+		{ -364.1, -976.3 },
+		{ -361.4, -977.4 },
+		{ -356.6, -978.8 },
+		{ -355.8, -983.0 },
+		{ -353.8, -976.3 },
+		{ -351.6, -971.4 },
+		{ -351.4, -974.8 },
+		{ -351.2, -969.7 },
+		{ -350.6, -973.0 },
+	}),
+	-- Block A's east border
+	exact(0.55, {
+		{ -337.2, -973.0 },
+		{ -336.6, -969.7 },
+		{ -336.4, -974.8 },
+		{ -336.4, -971.4 },
+		{ -334.0, -977.2 },
+		{ -331.4, -980.4 },
+		{ -329.4, -982.6 },
+		{ -326.8, -981.4 },
+		{ -324.0, -982.5 },
+		{ -321.3, -981.4 },
+		{ -318.5, -982.5 },
+		{ -315.8, -981.4 },
+		{ -313.0, -982.5 },
+		{ -310.3, -981.4 },
+		{ -307.5, -982.5 },
+		{ -304.8, -981.4 },
+	}),
+	-- Block B's entrance
+	exact(0.30, {
+		{ -269.2, -958.9 },
+		{ -267.4, -957.6 },
+	}),
+	-- Block B's bike room
+	exact(0.30, {
+		{ -230.2, -958.2 },
+		{ -228.0, -957.6 },
+		{ -226.8, -959.4 },
+		{ -225.2, -957.8 },
+		{ -223.4, -958.6 },
+		{ -221.4, -957.6 },
+		{ -220.0, -959.4 },
+		{ -218.6, -957.8 },
+		{ -216.6, -958.8 },
+	}),
+}
+-- The townhomes: the long lawn's two end beds, which a player walks up to, then the 14 front gardens, 1 to 7 on the
+-- north row and 8 to 14 on the south one, 21.71 apart. Two weeds on the near side of each garden's bed, three plants
+-- behind them. A wall with a railing runs along each, so they're worked from the walk outside it.
+local TOWNHOME_WEEDS: { Bed } = {
+	-- The long lawn's west bed
+	exact(0.36, {
+		{ -563.8, -971.6 },
+		{ -565.2, -969.6 },
+		{ -563.5, -967.9 },
+		{ -565.2, -966.1 },
+		{ -563.8, -964.1 },
+		{ -562.0, -962.4 },
+	}),
+	-- The long lawn's east bed
+	exact(0.36, {
+		{ -414.8, -971.6 },
+		{ -416.2, -969.6 },
+		{ -414.5, -967.9 },
+		{ -416.2, -966.1 },
+		{ -414.8, -964.1 },
+		{ -413.0, -962.4 },
+	}),
+}
+local TOWNHOME_PLANTS: { Bed } = {
+	-- The long lawn's west bed
+	exact(0.36, {
+		{ -564.7, -970.8 },
+		{ -562.5, -968.9 },
+		{ -564.3, -967.0 },
+		{ -562.4, -965.1 },
+		{ -564.6, -963.2 },
+	}),
+	-- The long lawn's east bed
+	exact(0.36, {
+		{ -415.7, -970.8 },
+		{ -413.5, -968.9 },
+		{ -415.3, -967.0 },
+		{ -413.4, -965.1 },
+		{ -415.6, -963.2 },
+	}),
+}
+for _, garden in { { x = -553.1, z = -979.6, walk = -976 }, { x = -557.2, z = -954.4, walk = -958 } } do
+	local near = garden.z + (if garden.walk > garden.z then 1 else -1)
+	for k = 0, 6 do
+		local x = garden.x + k * 21.714
+		table.insert(TOWNHOME_WEEDS, exact(0.32, { { x - 1.1, near }, { x + 1.1, near } }, garden.walk))
+		table.insert(
+			TOWNHOME_PLANTS,
+			exact(0.32, { { x - 3.4, garden.z }, { x, garden.z }, { x + 3.4, garden.z } }, garden.walk)
+		)
+	end
+end
+local APARTMENTS = "Linden Court Apartments flower beds"
+local TOWNHOMES = "Linden Court townhomes gardens"
 local DEALERS = "Economy Motors and Premier front beds"
 local SIGN = "Welcome to Westbridge beds"
 
@@ -183,6 +393,11 @@ Beds.BY_JOB = {
 		beds = COMMERCE_WAY,
 		keepOut = COMMERCE_POSTS,
 	},
+	-- (Level 15) Linden Court's two (Mr. Langford)
+	LindenBeds = { ground = APARTMENTS, beds = APARTMENT_WEEDS },
+	LindenBedsPlants = { ground = APARTMENTS, beds = APARTMENT_PLANTS },
+	TownhomeGardens = { ground = TOWNHOMES, beds = TOWNHOME_WEEDS },
+	TownhomeGardensPlants = { ground = TOWNHOMES, beds = TOWNHOME_PLANTS },
 } :: { [string]: Place }
 
 -- The spots in a bed, `cell` apart: its exact places, or a grid over its soil.

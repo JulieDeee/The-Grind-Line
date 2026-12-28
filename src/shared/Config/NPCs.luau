@@ -2080,7 +2080,18 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Fernway Property Care",
 		personality = "Fernway's property manager; confident and welcoming, knows good work when he sees it.",
-		jobs = { "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine", "EmployeesCars" },
+		jobs = {
+			"WillowYardsOneToThree",
+			"WillowYardsFourToSix",
+			"WillowYardsSevenToNine",
+			-- Linden Court's: the apartments' grounds, and the townhomes'
+			"LindenCourtyard",
+			"LindenBeds",
+			"LindenParking",
+			"TownhomeLawn",
+			"TownhomeGardens",
+			"EmployeesCars", -- (Level 17)
+		},
 		levelRequired = 15,
 		starsRequired = 0,
 		lines = {
@@ -2106,6 +2117,21 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			WillowYardsSevenToNine = {
 				"All nine front yards need mowing. Do three at a time if you like, there's no rush.",
+			},
+			LindenCourtyard = {
+				"The whole grounds need looking after. We usually send for a crew.",
+			},
+			LindenBeds = {
+				"The whole grounds need looking after. We usually send for a crew.",
+			},
+			LindenParking = {
+				"The whole grounds need looking after. We usually send for a crew.",
+			},
+			TownhomeLawn = {
+				"Fourteen little gardens and one long lawn. Could you take all of it?",
+			},
+			TownhomeGardens = {
+				"Fourteen little gardens and one long lawn. Could you take all of it?",
 			},
 			-- (Level 17)
 			EmployeesCars = {

@@ -46,6 +46,7 @@ local ACADEMY, SAWYER = "T&L Academy", "Sawyer Lumber"
 local STAR, TRAVEL = "Star Laundry", "Travel Center"
 local ACADEMY_GROUND, SAWYER_GROUND = "T&L Academy west stalls", "Sawyer Lumber car park"
 local STAR_GROUND = "Star Laundry east lot"
+local RESIDENTS_GROUND = "Linden Court Apartments parking" -- (Level 15) a whole property's stop is its litter
 
 CarSpots.SPOTS = {
 	-- Willow Crescent's driveways. Number 1's only at the far end, beside the house: 2's pine reaches over the rest.
@@ -59,12 +60,12 @@ CarSpots.SPOTS = {
 	Willow8 = willow(8, -237.6, -1192, 90),
 	Willow9 = willow(9, -236.1, -1127, 90),
 	-- The residents' parking, west to east. Not the north row's two either side of the way in.
-	North1 = stall(RESIDENTS, -286.5, -1009.5, 0),
-	North4 = stall(RESIDENTS, -223.5, -1009.5, 0),
-	South1 = stall(RESIDENTS, -288.5, -977.5, 180),
-	South2 = stall(RESIDENTS, -270.5, -977.5, 180),
-	South3 = stall(RESIDENTS, -247.5, -977.5, 180),
-	South4 = stall(RESIDENTS, -229.5, -977.5, 180),
+	North1 = stall(RESIDENTS, -286.5, -1009.5, 0, RESIDENTS_GROUND),
+	North4 = stall(RESIDENTS, -223.5, -1009.5, 0, RESIDENTS_GROUND),
+	South1 = stall(RESIDENTS, -288.5, -977.5, 180, RESIDENTS_GROUND),
+	South2 = stall(RESIDENTS, -270.5, -977.5, 180, RESIDENTS_GROUND),
+	South3 = stall(RESIDENTS, -247.5, -977.5, 180, RESIDENTS_GROUND),
+	South4 = stall(RESIDENTS, -229.5, -977.5, 180, RESIDENTS_GROUND),
 	-- The office park: the row along the offices' back walk, by the stall's number.
 	Office2 = stall(OFFICES, 436.5, -872.9, 180),
 	Office4 = stall(OFFICES, 454.5, -872.9, 180),

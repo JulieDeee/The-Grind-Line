@@ -161,6 +161,8 @@ local GARDEN_JOBS = {
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
 	"CommunityCenterGrounds", -- (Level 15)
+	"LindenBeds",
+	"TownhomeGardens",
 	-- (Levels 13 and 14) the six gardens
 	"HerbGardenCare",
 	"CommonsFlowerBeds",
@@ -213,6 +215,8 @@ local MOW_JOBS = {
 	"WillowYardsSevenToNine",
 	"OakLaneYards",
 	"BirchCourtYards",
+	"LindenCourtyard",
+	"TownhomeLawn",
 }
 local CAR_JOBS = {
 	"CarWash",
@@ -315,6 +319,8 @@ local BLOWER_JOBS = {
 	"WillowYardsSevenToNine",
 	"OakLaneYards",
 	"BirchCourtYards",
+	"LindenCourtyard",
+	"TownhomeLawn",
 	"CenterTestRoom", -- (Level 17)
 	"TrailGrounds", -- (Level 16)
 	"TheGreen",
@@ -324,6 +330,7 @@ local BLOWER_JOBS = {
 local WASHER_JOBS = {
 	"TruckStopWash", -- (Level 17) its big rigs are rinsed with it
 	"TruckStopWashWhole", -- (Level 18)
+	"LindenParking", -- (Level 15)
 	"PressureWashing",
 	"ForecourtWash",
 	"ProduceForecourtWash",
@@ -451,6 +458,7 @@ local TRASH_JOBS = {
 	"ProduceStagingSweep",
 	"HarvestCrossAisleSweep",
 	"TruckStopCleaning", -- (Level 12) the restrooms' paper
+	"LindenParking", -- (Level 15)
 	-- (Level 13)
 	"HarvestInside",
 	"ProduceInside",
@@ -508,6 +516,11 @@ local LEVEL_15_JOBS = {
 	"WillowYardsSevenToNine",
 	"OakLaneYards",
 	"BirchCourtYards",
+	"LindenCourtyard",
+	"LindenBeds",
+	"LindenParking",
+	"TownhomeLawn",
+	"TownhomeGardens",
 }
 -- And the ones that can't ring yet: the Center's for Levels 16 to 18, and Level 16's lawns, which have no switch.
 local LATER_JOBS = {

@@ -276,6 +276,41 @@ Leaves.BY_JOB = {
 		minSeconds = 30,
 		ground = "Westbridge Commons club plaza",
 	},
+	-- (Level 15) Under the apartments' five trees (docs/world/HOME_GROUNDS.md), on the lawn that's mowed after
+	-- (Config/WorkSites), a pile beside each.
+	LindenCourtyardLeaves = {
+		areas = {
+			{ x = -380, z = -958.5, w = 12, d = 9, y = 0.25 }, -- the maple by Linden Court
+			{ x = -316, z = -968, w = 12, d = 12, y = 0.25 }, -- the oak by block A's east border
+			{ x = -378, z = -935, w = 12, d = 12, y = 0.25 }, -- a birch
+			{ x = -360, z = -949, w = 12, d = 12, y = 0.25 }, -- a birch
+			{ x = -322, z = -930, w = 12, d = 12, y = 0.25 }, -- the oak by block B
+		},
+		piles = { { -380, -951.5 }, { -325, -968 }, { -369.5, -935 }, { -351.5, -947 }, { -331, -930 } },
+		minSeconds = 15,
+		ground = "Linden Court Apartments courtyard",
+	},
+	-- Under the townhomes' six birches, the long lawn's whole depth, a pile between each two.
+	TownhomeLawnLeaves = {
+		areas = {
+			{ x = -549, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -526.5, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -504, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -476, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -453, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -430, z = -967, w = 12, d = 12, y = 0.26 },
+		},
+		piles = {
+			{ -537.5, -967 },
+			{ -515, -967 },
+			{ -495, -967 },
+			{ -485, -967 },
+			{ -464.5, -967 },
+			{ -441.5, -967 },
+		},
+		minSeconds = 15,
+		ground = "Linden Court townhomes lawn",
+	},
 } :: { [string]: Place }
 
 -- (Level 13) A business's one outside job blows its older job's own leaves, the same work area
@@ -296,6 +331,17 @@ end
 -- (Wave A) A job's own pressure-washing area, by job id, so washing no longer borrows the leaf
 -- place. Piles aren't used.
 Leaves.WASH_BY_JOB = {
+	-- (Level 15) The walk along the south side of the apartments' residents' parking, to block B's entrance
+	-- (docs/world/HOME_GROUNDS.md): the parking's own ground, its litter picked up first.
+	LindenWalkWash = {
+		areas = {
+			{ x = -287.5, z = -963.5, w = 33, d = 3, y = 0.32 }, -- x -304..-271, past B1's terrace
+			{ x = -243, z = -962.75, w = 56, d = 4.5, y = 0.32 }, -- x -271..-215, by the steps and the ramp's foot
+		},
+		piles = {},
+		minSeconds = 20,
+		ground = "Linden Court Apartments parking",
+	},
 	-- Westbridge Produce ⑤: the forecourt pavers, the same ground as Mr. Ortiz's FrontageLeaves
 	-- (whose work area is the address), so the two never run at once.
 	ProduceForecourtWash = {

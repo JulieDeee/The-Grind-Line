@@ -366,6 +366,32 @@ WorkSites.LIST = {
 		paving = { "FrontWalk" },
 		called = "Birch Court",
 	},
+	-- And Linden Court's (docs/world/HOME_GROUNDS.md, from Residential's builders; counted on the map 2026-12-28:
+	-- 1,046 marks and 360): the apartments' courtyard, round its walks and block A's borders, and the townhomes'
+	-- long lawn, either side of the path across it. The beds are in Config/Beds, the parking in Config/Grounds.
+	{
+		address = "Fernway Property Care",
+		jobId = "LindenCourtyard",
+		areas = {
+			{ x0 = -388, x1 = -302, z0 = -950, z1 = -918, y = 0.25 }, -- the big lawn, the courtyard's full width
+			{ x0 = -388, x1 = -346, z0 = -963, z1 = -950, y = 0.25 }, -- west of the middle walk
+			{ x0 = -342, x1 = -302, z0 = -958, z1 = -950, y = 0.25 }, -- between it and block B's walk
+			{ x0 = -388, x1 = -354, z0 = -974, z1 = -968, y = 0.25 }, -- by block A's west border
+			{ x0 = -334, x1 = -306, z0 = -978, z1 = -962, y = 0.25 }, -- the corner before its east border
+		},
+		property = "Linden Court Apartments courtyard",
+	},
+	{
+		address = "Fernway Property Care",
+		jobId = "TownhomeLawn",
+		-- (`y` is 0.04 under the grass on purpose: the path, the benches' pads and the birches' rings are only just
+		-- over it, and what's solid is looked for from 0.05 over the area's top)
+		areas = {
+			{ x0 = -561, x1 = -492, z0 = -973, z1 = -961, y = 0.26 },
+			{ x0 = -488, x1 = -417, z0 = -973, z1 = -961, y = 0.26 },
+		},
+		property = "Linden Court townhomes lawn",
+	},
 	{
 		address = "Westbridge Town Hall",
 		jobId = "TownHallCare",

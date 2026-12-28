@@ -4866,6 +4866,120 @@ yards("BirchCourtYards", {
 	skill = 150,
 })
 
+-- And Linden Court's two for Mr. Langford (the same list, approved 2026-12-27; measured by Residential 2026-12-28,
+-- docs/world/HOME_GROUNDS.md): the apartments' grounds in three stops, the townhomes' in two. The leaves lie on the
+-- grass, so they're cleared before it's mowed. The flower beds are planted already: weeds stand among the plants, and
+-- each plant is watered. The townhomes' front gardens are railed off, so they're worked over the railing from the walk
+-- (Config/Beds `over`), a little farther than the trowel reaches at a bed a player can walk up to.
+local function grounds(like: string, id: string, def: { [string]: any })
+	Jobs[id] = commercial(like, {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		startWords = def.startWords,
+		place = def.place,
+		order = def.order,
+		unlockLevel = 15,
+		pending = LEVEL_15_WAITS,
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	Jobs[id].led = true
+	Jobs[id].stopOf = def.property
+end
+-- A lawn under trees: every leaf that's lying there, then the whole lawn.
+local function leavesThenLawn(id: string, leaves: string, first: string, lawn: string)
+	Jobs[id].steps[1].label = lawn
+	addSteps(id, "LeafBlowing", leaves, first, true)
+	Jobs[id].steps[1].coverage = 1
+end
+-- The flower beds: each weed's place, then each plant (Config/Beds: exact places, whatever the cell).
+local function weedAndWater(id: string, weed: string, plants: string, water: string)
+	Jobs[id].steps = {}
+	gardenStep(id, "Weed", weed, nil, 2)
+	gardenStep(id, "Water", water, plants, 2)
+end
+grounds("GroundsMowing", "LindenCourtyard", {
+	property = "LindenApartments",
+	name = "Linden Court Apartments: Courtyard",
+	work = "leaf clearing and lawn mowing",
+	done = "the courtyard",
+	startWords = "leaves first, then mowing",
+	place = "Linden Court Apartments",
+	order = 213,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 225,
+	skills = { Landscaping = 125, CustomerService = 10 },
+})
+leavesThenLawn("LindenCourtyard", "LindenCourtyardLeaves", "Blow the trees' leaves", "Mow the courtyard lawn")
+grounds("GroundsGardening", "LindenBeds", {
+	property = "LindenApartments",
+	name = "Linden Court Apartments: Flower Beds",
+	work = "flower bed work",
+	done = "the entrance flower beds",
+	place = "Linden Court Apartments",
+	order = 214,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 100, CustomerService = 10 },
+})
+weedAndWater("LindenBeds", "Weed both entrances' beds", "LindenBedsPlants", "Water both entrances' beds")
+grounds("GroundsCleanup", "LindenParking", {
+	property = "LindenApartments",
+	name = "Linden Court Apartments: Residents' Parking",
+	work = "litter pickup and pressure washing",
+	done = "the residents' parking",
+	place = "Linden Court Apartments",
+	order = 215,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 90, CustomerService = 10 },
+})
+Jobs.LindenParking.steps[1].label = "Pick up the 14 spaces' litter"
+Jobs.LindenParking.steps[1].cellSize = 3 -- (as the other car parks')
+addSteps("LindenParking", "PressureWashing", "LindenWalkWash", "Wash the walk beside it")
+Jobs.LindenParking.steps[2].coverage = 1
+grounds("GroundsMowing", "TownhomeLawn", {
+	property = "LindenTownhomes",
+	name = "Linden Court Townhomes: Long Lawn",
+	work = "leaf clearing and lawn mowing",
+	done = "the townhomes' long lawn",
+	startWords = "leaves first, then mowing",
+	place = "Linden Court, Westbridge",
+	order = 216,
+	seconds = 75,
+	minSeconds = 30,
+	pay = 155,
+	xp = 130,
+	skills = { Landscaping = 65, CustomerService = 10 },
+})
+leavesThenLawn("TownhomeLawn", "TownhomeLawnLeaves", "Blow the birches' leaves", "Mow the long lawn")
+grounds("GroundsGardening", "TownhomeGardens", {
+	property = "LindenTownhomes",
+	name = "Linden Court Townhomes: 14 Front Gardens",
+	work = "flower bed work",
+	done = "the front gardens",
+	place = "Linden Court, Westbridge",
+	order = 217,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 100, CustomerService = 10 },
+})
+weedAndWater("TownhomeGardens", "Weed the front gardens", "TownhomeGardensPlants", "Water the front gardens")
+Jobs.TownhomeGardens.steps[1].reach = 3.4 -- (over the railing, 2.8 at most from the walk)
+
 -- M8. What each takes the place of.
 for id, bigger in
 	{

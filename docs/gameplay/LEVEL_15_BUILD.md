@@ -13,10 +13,13 @@ The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, o
 | Fleet Wash Route: six stops, with an 18-wheeler | Mr. Delgado | $375 | 265 | the five-stop route |
 | **Willow Crescent**, nine front yards in three stops | Mr. Langford | $315, $250, $280: **$845** | 615 | a whole property |
 | **Maplewood's front yards**, eight in two stops | Mr. Collins | $440, $440: **$880** | 490 | a whole property |
+| **Linden Court Apartments**, the grounds in three stops | Mr. Langford | $315, $250, $220: **$785** | 575 | a whole property |
+| **Linden Court Townhomes**, the lawn and 14 gardens in two stops | Mr. Langford | $155, $250: **$405** | 315 | a whole property |
 
 **The pay is Julie's of 2026-12-28** ("yes to all", `docs/world/APPROVALS_2026-12-28.md`): the four single jobs by their measured times. The whole
 properties keep their pay and get leaves and windows, until each stop's time fits it. **That's built and tested on disk, not in Studio and not
-timed:** `gameplay/property-work`, `WHOLE_PROPERTIES_SERVER.md` "What a stop is".
+timed:** `gameplay/property-work`, `WHOLE_PROPERTIES_SERVER.md` "What a stop is". Linden Court's two came later the same day
+(`gameplay/home-grounds`): built and tested on disk, their marks counted on the map, not timed.
 
 **With them:**
 - **The window, sweep and litter guide, from the start:** one window after another round the building, single leaves before the piles, and the
@@ -178,7 +181,6 @@ chairs, bench and windows.
 
 - **Department 12:** the property call, "Stop 2 of 3", "Carry on" and Mr. Langford's card. The agreement is `WHOLE_PROPERTIES_SERVER.md`. Until those
   pages are drawn, whole properties can't open.
-- **World and Residential:** the apartments' and the townhomes' lawns and beds. Those two properties join the same list later.
 
 ## Waiting for Julie
 
