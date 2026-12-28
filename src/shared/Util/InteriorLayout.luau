@@ -271,14 +271,16 @@ end
 -- The built kitchen (KITCHEN.style "Built", option A for Julie, 2026-12-27, after "it looks like
 -- water color"): every unit made of parts to its exact size in Roblox's own materials, so the fronts
 -- are one even white with sharp edges and nothing is painted on. Shaker fronts (a slab and a frame of
--- four rails, bevelled inside if BUILT.BEVEL), brushed steel bar handles (on posts if BUILT.POSTS),
--- a stainless fridge-freezer in a white housing with a cabinet over it, a full-width oven under the
+-- four rails, bevelled inside if BUILT.BEVEL), metal bar handles (on posts if BUILT.POSTS), a metal
+-- fridge-freezer in a white housing with a cabinet over it, a full-width oven under the
 -- hob with the hood on the same centre line, a box hood with its chimney to the ceiling, and one
 -- stone worktop over every base unit with a steel bowl set into it (its pieces meet under the sink's
--- rim). Only the tap is a model, its texture replaced by plain steel.
+-- rim). Only the tap is a model, its texture replaced by plain metal. All the metal (handles, tap,
+-- fridge, the oven's panel and knobs, hood, sink) is the kitchen's finish (Interiors.KITCHEN.finish).
 local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 	local K = Interiors.KITCHEN
 	local B = K.BUILT
+	local METAL = K.FINISHES[K.finish] or K.FINISHES.Silver
 	local f = frame(p)
 	local slots, filler, across = InteriorLayout.kitchenSlots(p, units)
 	assert(filler >= -0.001, "the kitchen's units don't fit its place")
@@ -325,17 +327,17 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 		local Hd = B.HANDLE
 		local upright = along == UP
 		if not B.POSTS then
-			-- a flat steel bar, its back on the front
+			-- a flat metal bar, its back on the front
 			local w, h = if upright then Hd.d else len, if upright then len else Hd.d
-			box(n, "KitchenHandle", a - w / 2, a + w / 2, from, from + Hd.flat, y - h / 2, y + h / 2, B.steel)
+			box(n, "KitchenHandle", a - w / 2, a + w / 2, from, from + Hd.flat, y - h / 2, y + h / 2, METAL)
 			return
 		end
-		rod(out, room, name(n .. ".Bar"), attrs("KitchenHandle"), f.at(a, from + Hd.out + Hd.d / 2, y), along, len, Hd.d, B.steel)
+		rod(out, room, name(n .. ".Bar"), attrs("KitchenHandle"), f.at(a, from + Hd.out + Hd.d / 2, y), along, len, Hd.d, METAL)
 		for k, e in { -1, 1 } do
 			local inset = len / 2 - Hd.post * 1.5
 			local pa = if upright then a else a + e * inset
 			local py = if upright then y + e * inset else y
-			rod(out, room, name(n .. ".Post" .. k), attrs("KitchenHandle"), f.at(pa, from + Hd.out / 2, py), F3, Hd.out, Hd.post, B.steel)
+			rod(out, room, name(n .. ".Post" .. k), attrs("KitchenHandle"), f.at(pa, from + Hd.out / 2, py), F3, Hd.out, Hd.post, METAL)
 		end
 	end
 	-- a shaker front, a0 to a1 across and y0 to y1 up, its frame's face at depth `fb`; returns the stiles' width
@@ -406,10 +408,10 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 			local da0, da1 = ia0 + Fr.side, ia1 - Fr.side
 			local db = faceB - Fr.door -- the doors' back
 			box(n .. ".Feet", "KitchenFridge", da0 + 0.1, da1 - 0.1, back + 0.1, db - 0.2, 0, Fr.foot, B.plinth, true)
-			box(n .. ".Body", "KitchenFridge", da0, da1, back + 0.1, db - 0.01, Fr.foot, Fr.h, B.steel, true)
+			box(n .. ".Body", "KitchenFridge", da0, da1, back + 0.1, db - 0.01, Fr.foot, Fr.h, METAL, true)
 			box(n .. ".Seam", "KitchenFridge", da0 + 0.02, da1 - 0.02, db - 0.01, db, Fr.split - 0.06, Fr.split + 0.06, B.gap)
-			box(n .. ".Freezer", "KitchenFridge", da0, da1, db, faceB, Fr.foot + 0.02, Fr.split - G / 2, B.steel)
-			box(n .. ".Door", "KitchenFridge", da0, da1, db, faceB, Fr.split + G / 2, Fr.h, B.steel)
+			box(n .. ".Freezer", "KitchenFridge", da0, da1, db, faceB, Fr.foot + 0.02, Fr.split - G / 2, METAL)
+			box(n .. ".Door", "KitchenFridge", da0, da1, db, faceB, Fr.split + G / 2, Fr.h, METAL)
 			local free = across(sl.to) -- the next unit's side
 			local ha = if math.abs(free - a1) < math.abs(free - a0) then da1 - Fr.inset else da0 + Fr.inset
 			bar(n .. ".Door.Handle", ha, Fr.split + G / 2 + 0.4 + Fr.handle / 2, UP, Fr.handle, faceB)
@@ -421,10 +423,10 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 			base(n, sl, a0, a1, baseH)
 			local sy0 = fy1 - O.strip
 			local sm = (sy0 + fy1) / 2
-			box(n .. ".Controls", "KitchenOven", fa0, fa1, faceB - 0.08, faceB, sy0, fy1, B.steel)
+			box(n .. ".Controls", "KitchenOven", fa0, fa1, faceB - 0.08, faceB, sy0, fy1, METAL)
 			for k, off in O.knobs do
 				rod(out, room, name(n .. ".Knob" .. k), attrs("KitchenOven"), f.at(am + off, faceB + O.knob[2] / 2, sm), F3,
-					O.knob[2], O.knob[1], B.steel)
+					O.knob[2], O.knob[1], METAL)
 			end
 			box(n .. ".Display", "KitchenOven", am - 0.3, am + 0.3, faceB, faceB + 0.01, sm - 0.09, sm + 0.09, B.glass)
 			local dy1 = sy0 - G
@@ -474,16 +476,16 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 		elseif spec and spec.above == "KitchenHood" then
 			local Hd = B.HOOD
 			local cy1 = Hd.bottom + Hd.h
-			box(n .. "Above.Canopy", "KitchenHood", a0 + 0.05, a1 - 0.05, back, back + Hd.d, Hd.bottom, cy1, B.steel)
+			box(n .. "Above.Canopy", "KitchenHood", a0 + 0.05, a1 - 0.05, back, back + Hd.d, Hd.bottom, cy1, METAL)
 			box(n .. "Above.Filter", "KitchenHood", a0 + 0.2, a1 - 0.2, back + 0.1, back + Hd.d - 0.1, Hd.bottom - 0.012,
 				Hd.bottom - 0.002, B.filter)
 			box(n .. "Above.Chimney", "KitchenHood", am - Hd.chimney / 2, am + Hd.chimney / 2, back, back + Hd.chimneyD, cy1,
-				ceiling - 0.02, B.steel)
+				ceiling - 0.02, METAL)
 		end
 		if spec and spec.tap then
 			prop(out, room, name("Tap"), "Kitchen", "KitchenTap", "Built", spec.tap,
 				f.at(sl.mid, back + 0.75, K.WORKTOP + 0.6), 0.5, 1.2, 0.9, face, false)
-			out[#out].plain = B.tap
+			out[#out].plain = METAL
 		end
 	end
 	-- the worktop: one stone top over each stretch of base units, its pieces meeting under the sink's rim
@@ -518,19 +520,19 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 			local t, bot, top = 0.03, K.WORKTOP - S.depth, K.WORKTOP - 0.01
 			local b0, b1 = h[3], h[4]
 			local k = "Sink.Bowl" .. j
-			box(k .. ".Bottom", "KitchenSink", ha0, ha1, b0, b1, bot - t, bot, B.steel)
-			box(k .. ".Back", "KitchenSink", ha0, ha1, b0, b0 + t, bot, top, B.steel)
-			box(k .. ".Front", "KitchenSink", ha0, ha1, b1 - t, b1, bot, top, B.steel)
-			box(k .. ".Left", "KitchenSink", ha0, ha0 + t, b0 + t, b1 - t, bot, top, B.steel)
-			box(k .. ".Right", "KitchenSink", ha1 - t, ha1, b0 + t, b1 - t, bot, top, B.steel)
+			box(k .. ".Bottom", "KitchenSink", ha0, ha1, b0, b1, bot - t, bot, METAL)
+			box(k .. ".Back", "KitchenSink", ha0, ha1, b0, b0 + t, bot, top, METAL)
+			box(k .. ".Front", "KitchenSink", ha0, ha1, b1 - t, b1, bot, top, METAL)
+			box(k .. ".Left", "KitchenSink", ha0, ha0 + t, b0 + t, b1 - t, bot, top, METAL)
+			box(k .. ".Right", "KitchenSink", ha1 - t, ha1, b0 + t, b1 - t, bot, top, METAL)
 			table.insert(out, { kind = "Disc", name = name(k .. ".Drain"), room = room.id, tag = "InteriorSet",
 				attrs = attrs("KitchenSink"), pos = f.at((ha0 + ha1) / 2, (b0 + b1) / 2, bot + 0.005),
 				size = { 0.28, 0.01, 0.28 }, material = B.plinth.material, color = B.plinth.color })
 			local r, ry0, ry1 = S.rim, K.WORKTOP, K.WORKTOP + 0.02
-			box(k .. ".RimBack", "KitchenSink", ha0 - r, ha1 + r, b0 - r, b0 + t, ry0, ry1, B.steel)
-			box(k .. ".RimFront", "KitchenSink", ha0 - r, ha1 + r, b1 - t, b1 + r, ry0, ry1, B.steel)
-			box(k .. ".RimLeft", "KitchenSink", ha0 - r, ha0 + t, b0 + t, b1 - t, ry0, ry1, B.steel)
-			box(k .. ".RimRight", "KitchenSink", ha1 - t, ha1 + r, b0 + t, b1 - t, ry0, ry1, B.steel)
+			box(k .. ".RimBack", "KitchenSink", ha0 - r, ha1 + r, b0 - r, b0 + t, ry0, ry1, METAL)
+			box(k .. ".RimFront", "KitchenSink", ha0 - r, ha1 + r, b1 - t, b1 + r, ry0, ry1, METAL)
+			box(k .. ".RimLeft", "KitchenSink", ha0 - r, ha0 + t, b0 + t, b1 - t, ry0, ry1, METAL)
+			box(k .. ".RimRight", "KitchenSink", ha1 - t, ha1 + r, b0 + t, b1 - t, ry0, ry1, METAL)
 			s = h[2]
 		end
 		local a0, a1 = span(s, st.to)

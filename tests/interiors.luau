@@ -405,20 +405,55 @@ for _, n in { "Full1", "Back1", "Front1", "Full2" } do
 	worktopArea += s.size[1] * s.size[3]
 end
 ok(math.abs(worktopArea - (3.2 * 10 - bowl.size[1] * bowl.size[3])) < 0.001, "the stone covers the run, less the bowl")
-ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by plain steel")
-eq(byName["Living.Kitchen.Tap"].plain.material, KITCHEN.BUILT.steel.material, "the tap the same steel as the rest")
--- (Executive Development, 2026-12-27) steel that reads stainless on a desktop and a phone alike: not Roblox's
+ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by plain metal")
+-- (Executive Development, 2026-12-27) silver that reads stainless on a desktop and a phone alike: not Roblox's
 -- Metal (phones draw it with weak reflections: slate blue or charcoal, or brass when tinted warm), a smooth
 -- grey, the same on fridge, hood, controls, sink, handles and tap; the oven's glass and the hob a neutral
 -- black with no shine
-local steel = KITCHEN.BUILT.steel
-ok(steel.material ~= "Metal" and (steel.reflectance or 0) <= 0.1, "the steel a smooth grey with a little shine, not Metal")
-ok(math.abs(steel.color[1] - steel.color[3]) <= 6, "the steel's grey close to neutral")
-for _, n in { "Fridge1.Door", "Hob4Above.Canopy", "Hob4.Controls", "Sink.Bowl1.Bottom", "Fridge1.Door.Handle" } do
-	local s = handle(n)
-	ok(s ~= nil and s.material == steel.material and s.color[3] == steel.color[3], "one stainless: " .. n)
+eq(KITCHEN.finish, "Silver", "the condo comes with the silver finish")
+local silver = KITCHEN.FINISHES.Silver
+ok(silver.material ~= "Metal" and (silver.reflectance or 0) <= 0.1, "silver a smooth grey with a little shine, not Metal")
+ok(math.abs(silver.color[1] - silver.color[3]) <= 6, "silver's grey close to neutral")
+-- each finish: one look on all the metal (handles, tap, fridge, hood, oven panel and knobs, sink), the same parts
+local HANDLE_PARTS = { "Fridge1.Door.Handle", "Hob4.Handle", "Plain3.Drawer1.Handle" }
+local METAL_PARTS = { "Fridge1.Door", "Fridge1.Freezer", "Hob4Above.Canopy", "Hob4.Controls", "Hob4.Knob1", "Sink.Bowl1.Bottom", "Sink.Bowl1.RimFront" }
+local function same(s: any, look: any): boolean
+	return s ~= nil and s.material == look.material and s.color[1] == look.color[1] and s.color[2] == look.color[2]
+		and s.color[3] == look.color[3] and (s.reflectance or 0) == (look.reflectance or 0)
 end
-eq(byName["Living.Kitchen.Tap"].plain.color[3], steel.color[3], "the tap's steel the same grey")
+local finishNames = {}
+for name in KITCHEN.FINISHES do table.insert(finishNames, name) end
+table.sort(finishNames)
+eq(table.concat(finishNames, ","), "Chrome,Gold,Silver", "three finishes: silver, chrome, gold (gold is all gold)")
+for _, name in finishNames do
+	local fin = KITCHEN.FINISHES[name]
+	ok(fin.material ~= "Metal" and fin.color ~= nil, name .. ": one look, not Roblox's Metal")
+	KITCHEN.finish = name
+	for _, m in { false, true } do
+		local built = InteriorLayout.build(ap1, nil, m)
+		local by = {}
+		for _, s in built do by[s.name] = s end
+		local tag = " [" .. name .. (if m then ", mirrored" else "") .. "]"
+		eq(InteriorLayout.count(built).parts, 314, "the same 314 parts" .. tag)
+		for _, n in HANDLE_PARTS do
+			ok(same(by["Living.Kitchen." .. n .. ".Bar"], fin) and same(by["Living.Kitchen." .. n .. ".Post1"], fin),
+				"the finish on the handle: " .. n .. tag)
+		end
+		for _, n in METAL_PARTS do
+			ok(same(by["Living.Kitchen." .. n], fin), "the finish on: " .. n .. tag)
+		end
+		local tap = by["Living.Kitchen.Tap"].plain
+		ok(same({ material = tap.material, color = tap.color, reflectance = tap.reflectance }, fin), "the finish on the tap" .. tag)
+	end
+end
+-- an unknown finish draws silver
+KITCHEN.finish = "Copper"
+local unknownDoor
+for _, s in InteriorLayout.build(ap1, nil, false) do
+	if s.name == "Living.Kitchen.Fridge1.Door" then unknownDoor = s end
+end
+ok(same(unknownDoor, KITCHEN.FINISHES.Silver), "an unknown finish draws silver")
+KITCHEN.finish = "Silver"
 ok(byName["Living.Kitchen.Fridge1.Door.Handle.Post1"] ~= nil, "the handles on posts")
 for _, n in { "Hob4.Door", "HobTop" } do
 	local s = byName["Living.Kitchen." .. n]

@@ -291,6 +291,25 @@ Interiors.KITCHEN = {
 		ring = { material = "SmoothPlastic", color = { 56, 56, 56 } },
 		zones = { { -0.5, 0.4, 0.72 }, { 0.5, 0.4, 0.56 }, { -0.5, -0.42, 0.56 }, { 0.5, -0.42, 0.72 } },
 	},
+	-- The built kitchen's metal finish: one field, the same parts in each, one look on all its metal: the
+	-- handles, the tap, the fridge, the hood, the oven's panel and knobs, and the sink (Julie, 2026-12-27, on
+	-- the steel's pictures: "i like the gold and chrome kitchen look", then "and silver"; gold is all gold,
+	-- "no i likethe gold fridge"). Silver is what the condo comes with. Chrome and gold are candidates for
+	-- Studio's pictures, not approved; whether a finish costs money, and whether the bathroom's taps follow
+	-- it, are not decided (FLAT_A_INTERIOR.md section 15).
+	finish = "Silver",
+	FINISHES = {
+		-- stainless. Not Roblox's Metal: phones draw it with weak reflections, so its tint shows (a cool grey
+		-- read slate blue on a desktop and charcoal on a phone; a warm tint read brushed steel on a desktop and
+		-- brass on a phone). A smooth near-neutral grey looks the same on both; a touch of shine shows the room
+		-- in it, and more showed the sky's blue (six tries from the same spots, FLAT_A_INTERIOR.md section 14)
+		Silver = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
+		-- brighter and shinier than silver; leaning warm against the sky's blue in the shine (to be tried)
+		Chrome = { material = "SmoothPlastic", color = { 238, 236, 231 }, reflectance = 0.2 },
+		-- a warm brushed brass, as picture 33 read on the phone; smooth, so it reads gold on a computer too,
+		-- where a warm Metal turned grey (to be tried)
+		Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },
+	},
 	-- Option A, built: sizes in studs.
 	BUILT = {
 		front = { material = "SmoothPlastic", color = { 246, 246, 243 } }, -- fronts, housing, filler: one even white
@@ -298,16 +317,10 @@ Interiors.KITCHEN = {
 		-- the plinth, set back, and the fridge's feet. Very dark greys pick up the shade's cool light and read
 		-- navy, so the darks lean a touch warm to read neutral (the oven's window too)
 		plinth = { material = "SmoothPlastic", color = { 74, 69, 64 } },
-		-- stainless: handles, fridge, hood, oven controls, sink and tap all one. Not Roblox's Metal: phones draw
-		-- it with weak reflections, so its tint shows (a cool grey read slate blue on a desktop and charcoal on a
-		-- phone; a warm tint read brushed steel on a desktop and brass on a phone). A smooth near-neutral grey
-		-- looks the same on both; a touch of shine shows the room in it, and more showed the sky's blue
-		-- (Executive Development, 2026-12-27; six tries from the same spots, FLAT_A_INTERIOR.md section 14)
-		steel = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
+		-- the metal (handles, tap, fridge, hood, oven panel, sink) comes from the finish above
 		glass = { material = "SmoothPlastic", color = { 20, 20, 20 } }, -- the oven's door: neutral black, no shine
 		window = { material = "SmoothPlastic", color = { 46, 43, 40 } }, -- its window, a shade lighter
 		filter = { material = "SmoothPlastic", color = { 96, 96, 96 } }, -- under the hood
-		tap = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 }, -- the tap model, as the steel
 		-- the worktop's front edge: plain, in the marble's own grey (Roblox's marble showed dark blotches
 		-- on that narrow face), one strip along each stretch
 		edge = { material = "SmoothPlastic", color = { 214, 211, 205 } },
