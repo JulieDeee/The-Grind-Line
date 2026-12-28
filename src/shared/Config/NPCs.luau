@@ -752,6 +752,11 @@ local NPCs: { [string]: NPCDef } = {
 			"CenterGardening",
 			"FloorSweeping",
 			"GroundsCleanup",
+			"CommunityCenterGrounds", -- (Level 15)
+			"CenterLobbyWindows",
+			"CenterClassroom", -- (Levels 16, 17 and 18)
+			"CenterTestRoom",
+			"CenterOpenHouse",
 			-- (Level 15) Maplewood's eight front yards, a whole property (Config/Properties)
 			"OakLaneYards",
 			"BirchCourtYards",
@@ -786,6 +791,22 @@ local NPCs: { [string]: NPCDef } = {
 				"All the beds need work: the two out front and the ones along both wings. Weeding, raking and new flowers.",
 			},
 			-- (Level 15)
+			CenterLobbyWindows = {
+				"Classes are over, and it shows! Desks and chairs to wipe, a lobby to sweep, and eight windows to wash.",
+			},
+			-- (Levels 16 to 18)
+			CenterClassroom = {
+				"There's a class tonight! The classroom needs a wipe and a sweep, and the bricks out front a good wash.",
+			},
+			CenterTestRoom = {
+				"Tomorrow is test day! The test room needs a wipe and a sweep, and there are leaves and litter out front.",
+			},
+			CenterOpenHouse = {
+				"Our open house is this weekend! I'd like the classroom, lobby, front windows and the bricks outside all spotless.",
+			},
+			CommunityCenterGrounds = {
+				"The craft fair is this weekend! Both lawns to mow, four beds to weed and plant, and leaves and litter to clear.",
+			},
 			OakLaneYards = {
 				"The neighbors want both streets looking their best. Could you take all eight front yards?",
 			},
@@ -802,7 +823,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Park",
 		place = "Maplewood Park",
 		personality = "Volunteer who leads the park's friends group; outdoorsy, patient, proud of the park.",
-		jobs = { "GroundsGardening", "LeafBlowing", "PressureWashing", "GroundsMowing", "GroundsCleanup" },
+		jobs = {
+			"GroundsGardening",
+			"LeafBlowing",
+			"PressureWashing",
+			"GroundsMowing",
+			"GroundsCleanup",
+			"TheGreen", -- (Level 16)
+		},
 		levelRequired = 6,
 		starsRequired = 3,
 		lines = {
@@ -825,6 +853,9 @@ local NPCs: { [string]: NPCDef } = {
 			PressureWashing = { "The plaza and the benches need a good wash." },
 			GroundsMowing = { "The lawn inside the loop and out by the sidewalk needs mowing." },
 			GroundsCleanup = { "After the weekend there's litter along the paths and round the playground." },
+			TheGreen = {
+				"The green at the end of Main Street is getting long! Clear the leaves, mow it all, and pick up the footpath's litter.",
+			},
 		},
 	},
 	----------------------------------------------------------------------------------------------
@@ -956,6 +987,7 @@ local NPCs: { [string]: NPCDef } = {
 			"HarvestApronWashSouth",
 			"HarvestInside", -- (Level 13)
 			"HarvestGrounds",
+			"PartyFood", -- (Level 18)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1002,6 +1034,9 @@ local NPCs: { [string]: NPCDef } = {
 				"The cross aisle, the front office, its windows and the west lot all need doing before the buyers come.",
 				"Head office visits tomorrow. The floors, the office windows and the west lot have to be right.",
 			},
+			PartyFood = {
+				"There's a party today, and its food is boxed at our will-call counter. Two loads, and every tray set out on the tables.",
+			},
 			HarvestGrounds = {
 				"Leaves all down the side strip, and the dock apron is black from the trucks.",
 			},
@@ -1023,6 +1058,8 @@ local NPCs: { [string]: NPCDef } = {
 			"CopperSpoonSweep", -- (Level 12's inside jobs, 2026-12-24)
 			"CopperSpoonInside", -- (Level 13)
 			"CopperSpoonGrounds",
+			"HerbGardenCare",
+			"TheCake", -- (Level 17)
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1054,6 +1091,12 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 13)
 			CopperSpoonInside = {
 				"We have a full book tonight. The kitchen floor, the windows and the west lot all have to shine.",
+			},
+			TheCake = {
+				"There's a cake going out today, and cupcakes with it! Take the cake first, then come back to our kitchen for the cupcakes.",
+			},
+			HerbGardenCare = {
+				"I cook with what grows outside my door! The herb beds need weeding, there are gaps to plant, and everything is thirsty.",
 			},
 			CopperSpoonGrounds = {
 				"Guests dine outside today, and the terrace is under leaves. The van court needs a good wash too.",
@@ -1238,6 +1281,7 @@ local NPCs: { [string]: NPCDef } = {
 			"WillowYardFenceTwo",
 			"NeighborhoodDogWalk", -- (dog walks, Level 13)
 			"BigNeighborhoodWalk", -- (Level 15)
+			"PartyLinens", -- (Level 16)
 		},
 		dog = { name = "Rusty", breed = "GoldenRetriever", coat = "Red", nature = "Playful" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
@@ -1260,6 +1304,9 @@ local NPCs: { [string]: NPCDef } = {
 			LinenDelivery = {
 				"Fresh tablecloths and towels are folded at our counter for an event today.",
 				"A linen order is waiting at our counter, clean and pressed.",
+			},
+			PartyLinens = {
+				"There's a party on the Commons, and the tables are still bare! The cloths and napkins are folded at our counter.",
 			},
 			LinenRound = {
 				"Three linen orders are bagged at our counter: The Copper Spoon, Town Hall and the Community Center.",
@@ -1315,6 +1362,8 @@ local NPCs: { [string]: NPCDef } = {
 			"LakesideInside", -- (Level 13)
 			"LakesideGrounds",
 			"LakesideYards", -- (Level 14)
+			"WeddingSetup", -- (Level 16)
+			"TentParty", -- (Level 18)
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1335,6 +1384,12 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			EventSetup = {
 				"There's an event on the Commons. The chairs and tables need setting out on the lawn.",
+			},
+			WeddingSetup = {
+				"A wedding, on the field beside the Community Center! The arch and the couple's table first, then six tables, chairs and flowers.",
+			},
+			TentParty = {
+				"The big white tent is up by the bandstand! Now it needs its dance floor, ten high tables and thirty chairs.",
 			},
 			EventTearDown = {
 				"The event on the Commons is over. Every chair and table needs folding and stacking.",
@@ -1459,6 +1514,8 @@ local NPCs: { [string]: NPCDef } = {
 			"GatewayBikeLanePainting",
 			"LakeDogWalk", -- (dog walks, Level 11)
 			"TownHallCare", -- (Level 15)
+			"WelcomeSignGarden", -- (Level 14)
+			"GardenParty", -- (Level 15)
 		},
 		-- (the oldest of the dogs; comes to work at Town Hall)
 		dog = { name = "Maggie", breed = "GoldenRetriever", coat = "Golden", nature = "Calm" },
@@ -1485,6 +1542,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TownHallLawn = { "The Town Hall lawn needs mowing before the weekend ceremony." },
 			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
+			WelcomeSignGarden = {
+				"Visitors see our welcome sign first. It needs new flowers and water, and the four beds at the bridge need weeding.",
+			},
 			TownHallSweep = { "The lobby and the municipal hall need a sweep before the doors open." },
 			TownHallForecourtLeaves = {
 				"Leaves have blown all over the brick forecourt, and visitors are due.",
@@ -1503,6 +1563,9 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 15)
 			TownHallCare = {
 				"The mayor wants us at our best. The lawn, the forecourt's leaves, and every ground-floor window, please.",
+			},
+			GardenParty = {
+				"We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and a few chairs in the shade, please.",
 			},
 			LakeDogWalk = {
 				"Maggie comes to work with me, and she's waited patiently all morning. Would you walk her round the lake, with Ms. Tran's Scout?",
@@ -1539,6 +1602,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TruckStopCleaning", -- (Level 12, Julie 2026-12-24)
 			"TravelCenterInside", -- (Level 13)
 			"TravelCenterGrounds",
+			"TruckStopWash", -- (Level 17)
+			"TruckStopWashWhole", -- (Level 18)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1585,6 +1650,13 @@ local NPCs: { [string]: NPCDef } = {
 			TravelCenterGrounds = {
 				"The forecourt's stained with oil again, and the west side of the truck parking is full of cups and wrappers.",
 			},
+			-- (Levels 17 and 18)
+			TruckStopWash = {
+				"Three drivers are sleeping off a long haul, and their cabs are caked in road dust. Let's have them shining when they wake up.",
+			},
+			TruckStopWashWhole = {
+				"Three big rigs, and this time I want the whole length done. The cabs and the trailers, all the way back.",
+			},
 		},
 	},
 	Delgado = {
@@ -1607,6 +1679,9 @@ local NPCs: { [string]: NPCDef } = {
 			"SpaInside", -- (Level 13)
 			"FleetWashRoute", -- (Level 14)
 			"FleetWashRouteSix", -- (Level 15)
+			"AutoSpaContractFive", -- (Level 17)
+			"AutoSpaContractSix", -- (Level 18)
+			"AutoSpaContractSeven", -- (Level 19)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1657,6 +1732,19 @@ local NPCs: { [string]: NPCDef } = {
 			FleetWashRouteSix = {
 				"Commerce Park wants us back, and there are six now. The five vans and trucks, and Junction's 18-wheeler at its dock. Soap, rinse, polish.",
 			},
+			-- (Levels 17 to 19)
+			AutoSpaContractFive = {
+				"Five of my customers want their cars washed where they're parked, all over the city. Soap, rinse, polish, then on to the next.",
+				"I have five cars for you today, none of them at the Spa. Wash, rinse and polish each one where it stands.",
+			},
+			AutoSpaContractSix = {
+				"Six customers this time, and six cars parked around the city. Soap, rinse, polish, then on to the next.",
+				"There are six cars waiting, and not one of them is at the Spa. Each gets a wash, rinse and polish where it stands.",
+			},
+			AutoSpaContractSeven = {
+				"Seven cars today. Everybody wants the Spa to come to them. Soap, rinse, polish, then on to the next.",
+				"My biggest round yet: seven cars, parked all over the city. Take the same care with the last as with the first.",
+			},
 		},
 	},
 	-- (Julie's playtest, 2026-12-20, 494d71c) The Motor Row managers: each has the cars on their own
@@ -1672,7 +1760,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Economy Motors, Motor Row",
 		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
-		jobs = { "LotDetail", "EconomyInside", "EconomyCare" },
+		jobs = { "LotDetail", "EconomyInside", "EconomyCare", "DealershipGardens" },
 		-- (Level 15; lives at Linden Court Apartments. Walked with Mrs. Chen's and Ms. Vasquez's, who call about it)
 		dog = { name = "Skip", breed = "BorderCollie", coat = "BlackAndWhite", nature = "Eager" },
 		levelRequired = 11,
@@ -1697,6 +1785,9 @@ local NPCs: { [string]: NPCDef } = {
 				"Some cars on the lot are dusty from the road. They need a wash, rinse and polish.",
 			},
 			-- (Level 13)
+			DealershipGardens = {
+				"First impressions sell cars! Our front beds need weeding, new flowers and water, and Premier next door wants theirs done too.",
+			},
 			EconomyInside = {
 				"We've got buyers at noon! The floor needs a sweep, the windows are all fingerprints, and the west row has litter.",
 			},
@@ -1716,7 +1807,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Premier Automotive, Motor Row",
 		personality = "General manager of Premier Automotive; polished, courteous and quietly exacting about presentation.",
-		jobs = { "ShowroomDetail", "PremierInside", "PremierCare" },
+		jobs = { "ShowroomDetail", "PremierInside", "PremierCare", "NewCarNight" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1743,6 +1834,10 @@ local NPCs: { [string]: NPCDef } = {
 				"The showroom must be spotless for a handover. Maple leaves lie by our sign, and litter between the cars.",
 			},
 			-- (Level 14)
+			-- (Level 17)
+			NewCarNight = {
+				"We show our new car to our best clients tonight. High tables round it, champagne glasses, and eight chairs. The car itself is ready.",
+			},
 			PremierCare = {
 				"We unveil a new model today. The showroom, leaves, litter and plaza, if you please.",
 			},
@@ -1802,7 +1897,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Motor Row Collision & Recovery",
 		personality = "Shop manager at Motor Row Collision & Recovery; calm under pressure, runs the tow dispatch and the paint booth, precise and quick.",
-		jobs = { "CollectionDetail", "CollisionInside", "CollisionCare" },
+		jobs = { "CollectionDetail", "CollisionInside", "CollisionCare", "CommerceWayBeds", "TowTruckWash" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1825,12 +1920,19 @@ local NPCs: { [string]: NPCDef } = {
 				"The yard's full, and the cars that are done need cleaning before they're collected.",
 			},
 			-- (Level 13)
+			CommerceWayBeds = {
+				"Weed and water the front beds, ours and Auto Service's next door. Then blow the leaves from under the birches out back.",
+			},
 			CollisionInside = {
 				"Sanding dust in the body shop, dirty reception windows, litter in both lots. Stay out of the paint booth.",
 			},
 			-- (Level 14)
 			CollisionCare = {
 				"The body shop, the reception's windows, both lots, then the apron. Not the paint booth.",
+			},
+			-- (Level 17)
+			TowTruckWash = {
+				"Both tow trucks were out all night, and they look it. Wash those two first, then two of the cars in the yard.",
 			},
 		},
 	},
@@ -1844,7 +1946,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Commercial Motors, Motor Row",
 		personality = "General manager of Westbridge Commercial Motors; a former fleet mechanic who knows trucks inside out, practical and plain-spoken.",
-		jobs = { "FleetDetail", "CommercialMotorsInside", "CommercialMotorsCare" },
+		jobs = { "FleetDetail", "CommercialMotorsInside", "CommercialMotorsCare", "WorkTruckDetail" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1874,6 +1976,10 @@ local NPCs: { [string]: NPCDef } = {
 			CommercialMotorsCare = {
 				"The showroom, the windows and the display row. Then get the diesel off that apron.",
 			},
+			-- (Level 17)
+			WorkTruckDetail = {
+				"The big ones this time. Two box trucks, the day cab and the utility truck. Wash, rinse and polish, all the way round.",
+			},
 		},
 	},
 
@@ -1898,6 +2004,10 @@ local NPCs: { [string]: NPCDef } = {
 			"SouthGreenLake",
 			"LakeDogWalk", -- (dog walks: from Level 13, when players meet her)
 			"ClubPlazaCare", -- (Level 15)
+			"BandstandLawns",
+			"TrailGrounds", -- (Level 16)
+			"CommonsFlowerBeds", -- (Levels 13 and 14, the gardens)
+			"CreekTrailLeaves",
 		},
 		-- (comes to work on the Commons)
 		dog = { name = "Scout", breed = "BlackLabrador", coat = "Black", nature = "Eager" },
@@ -1921,6 +2031,12 @@ local NPCs: { [string]: NPCDef } = {
 			EventLawnSouthwest = {
 				"The event lawn took a beating at the weekend. The southwest corner needs a mow, and there's litter on its path.",
 			},
+			CommonsFlowerBeds = {
+				"The flower beds by the lake, the bandstand and Town Hall's walk are full of weeds, and it hasn't rained all week.",
+			},
+			CreekTrailLeaves = {
+				"The creek trail's buried in leaves east of the bridge! Clear it, pick up the litter, and water the flowers there.",
+			},
 			EventLawnSoutheast = {
 				"The event lawn's southeast corner is getting long, and the picnickers left litter on the path.",
 			},
@@ -1941,6 +2057,12 @@ local NPCs: { [string]: NPCDef } = {
 				"It's a lovely day for the lake! The south green needs a mow, and there's litter all the way round the lake path.",
 			},
 			-- (Level 15)
+			BandstandLawns = {
+				"There's music at the bandstand this weekend! Mow both lawns, sweep its floor, and clear the path's litter.",
+			},
+			TrailGrounds = {
+				"The creek trail has had a windy week! West of the bridge: clear the leaves, mow the south side, pick up the litter.",
+			},
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! It's deep in leaves, with litter round the pavilion and bike racks.",
 			},
@@ -1958,7 +2080,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Fernway Property Care",
 		personality = "Fernway's property manager; confident and welcoming, knows good work when he sees it.",
-		jobs = { "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine" },
+		jobs = { "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine", "EmployeesCars" },
 		levelRequired = 15,
 		starsRequired = 0,
 		lines = {
@@ -1985,6 +2107,10 @@ local NPCs: { [string]: NPCDef } = {
 			WillowYardsSevenToNine = {
 				"All nine front yards need mowing. Do three at a time if you like, there's no rush.",
 			},
+			-- (Level 17)
+			EmployeesCars = {
+				"Five of our staff's cars are parked behind the offices. Please wash, rinse and polish them all before everyone heads home.",
+			},
 		},
 	},
 	Ingram = {
@@ -1997,7 +2123,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "T&L Academy, Commerce Park",
 		personality = "Facilities manager at the Transportation & Logistics Academy; a former long-haul driver and driving instructor, safety first, encouraging and organized.",
-		jobs = { "AcademyInside", "AcademyParkingPainting", "AcademyCare" },
+		jobs = { "AcademyInside", "AcademyParkingPainting", "AcademyCare", "EmployeesCars" },
 		levelRequired = 13,
 		starsRequired = 0,
 		lines = {
@@ -2024,6 +2150,10 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 14)
 			AcademyCare = {
 				"Inspection day. Both floors, the front windows and the car park, then the covered walk.",
+			},
+			-- (Level 17)
+			EmployeesCars = {
+				"My instructors teach drivers to look after a truck, and you should see their own cars. All five need a wash, rinse and polish.",
 			},
 		},
 	},

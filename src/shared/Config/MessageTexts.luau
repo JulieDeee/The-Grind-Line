@@ -135,6 +135,21 @@ MessageTexts.FAMILY = {
 	TruckStopCleaning = "Restrooms",
 	CarTrunkOrders = "Orders",
 	-- (Level 12) the two homes' yards
+	-- (Levels 13 and 14) the six gardens
+	HerbGardenCare = "Garden",
+	CommonsFlowerBeds = "Garden",
+	DealershipGardens = "Garden",
+	WelcomeSignGarden = "Garden",
+	CommerceWayBeds = "Garden",
+	CreekTrailLeaves = "Garden",
+	-- (Levels 15 to 18) the events and what's delivered to them
+	GardenParty = "Party",
+	WeddingSetup = "Party",
+	NewCarNight = "Party",
+	TentParty = "Party",
+	PartyLinens = "Party",
+	TheCake = "Delivery",
+	PartyFood = "Delivery",
 	WillowYardOne = "Garden",
 	WillowYardTwo = "Garden",
 	-- (Level 13) one inside and one outside job a business
@@ -194,8 +209,25 @@ MessageTexts.FAMILY = {
 	FleetWashRoute = "Fleet",
 	-- (Level 15)
 	FleetWashRouteSix = "Fleet",
+	-- (Levels 17 to 19)
+	AutoSpaContractFive = "Cars",
+	AutoSpaContractSix = "Cars",
+	AutoSpaContractSeven = "Cars",
+	EmployeesCars = "Cars",
+	WorkTruckDetail = "Trucks",
+	TowTruckWash = "Trucks",
+	TruckStopWash = "Trucks",
+	TruckStopWashWhole = "Trucks",
 	ClubPlazaCare = "Outside",
 	TownHallCare = "Outside",
+	BandstandLawns = "Outside",
+	CommunityCenterGrounds = "Outside",
+	TrailGrounds = "Outside", -- (Level 16)
+	TheGreen = "Outside",
+	CenterLobbyWindows = "Inside",
+	CenterClassroom = "Inside",
+	CenterTestRoom = "Inside",
+	CenterOpenHouse = "Inside",
 	WillowYardsOneToThree = "Lawn",
 	WillowYardsFourToSix = "Lawn",
 	WillowYardsSevenToNine = "Lawn",
@@ -340,6 +372,26 @@ MessageTexts.THANKS = {
 			"The pallets are where they should be. Thanks!",
 		},
 	},
+	Cars = {
+		great = {
+			"Every one of those cars is gleaming. Thank you!",
+			"People keep telling me how good their cars look. Thank you!",
+		},
+		good = {
+			"Thanks for washing all those cars.",
+			"The cars look much better. Thanks!",
+		},
+	},
+	Trucks = {
+		great = {
+			"I've never seen those trucks shine like that. Thank you!",
+			"Those trucks look like they just left the factory. Thanks!",
+		},
+		good = {
+			"Thanks for washing the trucks.",
+			"The trucks look a lot better. Thanks!",
+		},
+	},
 	Fleet = {
 		great = {
 			"Every van and truck is spotless. Thank you!",
@@ -389,6 +441,17 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for setting everything out for the event.",
 			"Thanks for helping us get ready on time.",
+		},
+	},
+	-- (Levels 15 to 18) the parties: no rows of chairs, and not all on a lawn
+	Party = {
+		great = {
+			"Everything looks beautiful, and the guests noticed as soon as they arrived. Thank you!",
+			"What a lovely setup, right down to the smallest things. Thank you!",
+		},
+		good = {
+			"Thanks for getting everything ready for the party.",
+			"Thanks for your help. The guests had a good time.",
 		},
 	},
 	-- (Level 12) event tear-down and serving

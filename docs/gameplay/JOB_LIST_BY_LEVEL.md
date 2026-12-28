@@ -35,7 +35,7 @@
 | 16 | Dog Visits | dog owners | five dogs at home: fresh water and food, a little play | 150 s | $315 | 225 | Approved |
 | **17** | **Test Room and Leaves** (Community Center) | Mr. Collins | wipe the test desks, computers' desks and chairs, sweep the room, blow the leaves off the front walks, pick up litter | 135 s | $280 | 165 | New |
 | 17 | Auto Spa Contract, 5 cars | Mr. Delgado | wash five customers' cars round the city | 195 s | $405 | 280 | New |
-| 17 | Employees' Cars | three businesses take turns | five cars in one business's car park | 150 s | $315 | 225 | New |
+| 17 | Employees' Cars | two businesses take turns (three in the list as approved; Star Laundry has room for only four cars) | five cars in one business's car park | 150 s | $315 | 225 | New |
 | 17 | Work Truck Detail | Mr. Turner | box trucks, a utility truck, a day cab | 165 s | $345 | 245 | New |
 | 17 | Tow Truck Wash | Ms. Jensen | two tow trucks and two cars | 120 s | $250 | 185 | New |
 | 17 | Truck Stop Wash | Mr. Dawson | the three big rigs' cabs | 105 s | $220 | 165 | New |

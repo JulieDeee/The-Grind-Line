@@ -160,6 +160,14 @@ local GARDEN_JOBS = {
 	-- (Level 14)
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
+	"CommunityCenterGrounds", -- (Level 15)
+	-- (Levels 13 and 14) the six gardens
+	"HerbGardenCare",
+	"CommonsFlowerBeds",
+	"DealershipGardens",
+	"WelcomeSignGarden",
+	"CommerceWayBeds",
+	"CreekTrailLeaves",
 }
 local DOG_JOBS = {
 	"DogWalking",
@@ -195,6 +203,10 @@ local MOW_JOBS = {
 	"EventLawnEast",
 	"SouthGreenLake",
 	-- (Level 15)
+	"BandstandLawns",
+	"CommunityCenterGrounds",
+	"TrailGrounds", -- (Level 16)
+	"TheGreen",
 	"TownHallCare",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
@@ -214,6 +226,15 @@ local CAR_JOBS = {
 	"ContractDetail",
 	"FleetWashRoute", -- (Level 14)
 	"FleetWashRouteSix", -- (Level 15)
+	-- (Levels 17 to 19)
+	"AutoSpaContractFive",
+	"AutoSpaContractSix",
+	"AutoSpaContractSeven",
+	"EmployeesCars",
+	"WorkTruckDetail",
+	"TowTruckWash",
+	"TruckStopWash",
+	"TruckStopWashWhole",
 }
 local WINDOW_JOBS = {
 	"WindowCleaning",
@@ -253,6 +274,13 @@ local WINDOW_JOBS = {
 	"EconomyCare",
 	"AcademyCare",
 	"TownHallCare", -- (Level 15)
+	"CenterLobbyWindows",
+	"WillowYardsOneToThree",
+	"WillowYardsFourToSix",
+	"WillowYardsSevenToNine",
+	"OakLaneYards",
+	"BirchCourtYards",
+	"CenterOpenHouse", -- (Level 18)
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -281,8 +309,21 @@ local BLOWER_JOBS = {
 	-- (Level 15)
 	"ClubPlazaCare",
 	"TownHallCare",
+	"CommunityCenterGrounds",
+	"WillowYardsOneToThree",
+	"WillowYardsFourToSix",
+	"WillowYardsSevenToNine",
+	"OakLaneYards",
+	"BirchCourtYards",
+	"CenterTestRoom", -- (Level 17)
+	"TrailGrounds", -- (Level 16)
+	"TheGreen",
+	"CommerceWayBeds", -- (Level 14)
+	"CreekTrailLeaves",
 }
 local WASHER_JOBS = {
+	"TruckStopWash", -- (Level 17) its big rigs are rinsed with it
+	"TruckStopWashWhole", -- (Level 18)
 	"PressureWashing",
 	"ForecourtWash",
 	"ProduceForecourtWash",
@@ -328,6 +369,8 @@ local WASHER_JOBS = {
 	"LakesideYards",
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
+	"CenterClassroom", -- (Levels 16 and 18)
+	"CenterOpenHouse",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -374,6 +417,11 @@ local BROOM_JOBS = {
 	"EconomyCare",
 	"PremierCare",
 	"AcademyCare",
+	"BandstandLawns", -- (Level 15)
+	"CenterLobbyWindows",
+	"CenterClassroom", -- (Levels 16 to 18)
+	"CenterTestRoom",
+	"CenterOpenHouse",
 }
 -- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
 local PAINT_JOBS = {
@@ -436,8 +484,14 @@ local TRASH_JOBS = {
 	"EventLawnEast",
 	"SouthGreenLake",
 	"ClubPlazaCare", -- (Level 15)
+	"BandstandLawns",
+	"CommunityCenterGrounds",
+	"TrailGrounds", -- (Level 16)
+	"TheGreen",
+	"CenterTestRoom", -- (Level 17)
 	"HouseCleaning",
 	"HomeCleaning",
+	"CreekTrailLeaves", -- (Level 14)
 }
 
 -- (Level 15) Shopping lists every job a tool is used on, so these are there once they can ring.
@@ -446,18 +500,55 @@ local LEVEL_15_JOBS = {
 	"FleetWashRouteSix",
 	"ClubPlazaCare",
 	"TownHallCare",
+	"BandstandLawns",
+	"CommunityCenterGrounds",
+	"CenterLobbyWindows",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
 	"WillowYardsSevenToNine",
 	"OakLaneYards",
 	"BirchCourtYards",
 }
-if not (Levels.LEVEL_14 and Levels.LEVEL_15) then
-	for _, list in { DOG_JOBS, MOW_JOBS, CAR_JOBS, WINDOW_JOBS, BLOWER_JOBS, TRASH_JOBS } do
-		for i = #list, 1, -1 do
-			if table.find(LEVEL_15_JOBS, list[i]) then
-				table.remove(list, i)
-			end
+-- And the ones that can't ring yet: the Center's for Levels 16 to 18, and Level 16's lawns, which have no switch.
+local LATER_JOBS = {
+	"AutoSpaContractFive",
+	"AutoSpaContractSix",
+	"AutoSpaContractSeven",
+	"EmployeesCars",
+	"WorkTruckDetail",
+	"TowTruckWash",
+	"TruckStopWash",
+	"TruckStopWashWhole",
+	"TrailGrounds",
+	"TheGreen",
+	"CenterClassroom",
+	"CenterTestRoom",
+	"CenterOpenHouse",
+	-- (Levels 13 and 14) the gardens, until they're timed
+	"HerbGardenCare",
+	"CommonsFlowerBeds",
+	"DealershipGardens",
+	"WelcomeSignGarden",
+	"CommerceWayBeds",
+	"CreekTrailLeaves",
+}
+for _, list in
+	{
+		DOG_JOBS,
+		GARDEN_JOBS,
+		MOW_JOBS,
+		CAR_JOBS,
+		WINDOW_JOBS,
+		BLOWER_JOBS,
+		WASHER_JOBS,
+		BROOM_JOBS,
+		TRASH_JOBS,
+	}
+do
+	for i = #list, 1, -1 do
+		local waits = table.find(LEVEL_15_JOBS, list[i]) and not (Levels.LEVEL_14 and Levels.LEVEL_15)
+		if waits or table.find(LATER_JOBS, list[i]) then
+			table.remove(list, i)
 		end
 	end
 end
@@ -793,7 +884,8 @@ local LIST: { ItemDef } = {
 		jobs = WASHER_JOBS,
 		benefits = {
 			summary = "A wider jet with a longer reach, cleaning faster.",
-			steps = { Stain = { reach = 2.2, ahead = 4.2, pace = 4.0 } },
+			-- (Level 17) and the big rigs' sides, as much wider as the car kit's nozzle is
+			steps = { Stain = { reach = 2.2, ahead = 4.2, pace = 4.0 }, Rinse = { reach = 4.6 } },
 		},
 		model = "WasherGunPro",
 		preview = { "WasherGunPro", "WasherMachinePro" },
@@ -867,7 +959,7 @@ local LIST: { ItemDef } = {
 			summary = "A wide floor head: big washes take a third less time than with the Pro.",
 			-- The wash rate sets a wash's time (a player has to wait for the marks under the jet), so it
 			-- goes up with the width: 3.2 marks a second to 6, 1.6 to 2.8 wide.
-			steps = { Stain = { reach = 2.8, ahead = 3.6, pace = 6 } },
+			steps = { Stain = { reach = 2.8, ahead = 3.6, pace = 6 }, Rinse = { reach = 5.8 } },
 		},
 		model = "SurfaceCleanerCom",
 		preview = { "SurfaceCleanerCom", "WasherMachineCom" },

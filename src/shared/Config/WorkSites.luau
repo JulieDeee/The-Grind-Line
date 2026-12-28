@@ -8,7 +8,10 @@
 -- cleanup or pressure washing find their places in Config/Windows, Leaves, Floors and Grounds,
 -- as Maplewood's do; this list is for the rest (a lawn, a car).
 --
--- No requires and no Roblox APIs (Lune tests).
+-- No Roblox APIs (Lune tests).
+local EventLayouts = if script
+	then require(script.Parent.EventLayouts)
+	else (require :: any)("./EventLayouts")
 
 export type Area = { x0: number, x1: number, z0: number, z1: number, y: number } -- y: the top
 
@@ -24,6 +27,8 @@ export type Site = {
 	jobId: string,
 	-- Invisible markers over these areas, the work on their tops (a lawn's grass).
 	areas: { Area }?,
+	-- (Level 15) Leaves out what's marked NoGrass there (flower beds, walks), as the lawns made on the map do.
+	offBeds: boolean?,
 	-- Or one marker here { x, y, z }: the pin and where the player arrives (a car's bay). (Level 12)
 	-- With a layout too, only here: the work starts here and goes on to the layout (event serving).
 	at: { number }?,
@@ -35,8 +40,9 @@ export type Site = {
 	-- pin go to each detail's first car (from `at`'s nearest the first time, if given).
 	fleet: { string }?,
 	-- (Level 11) Marks where pieces are set out (event setup), on the ground (top `y`): the marker
-	-- goes at their middle.
-	layout: { y: number, marks: { Mark } }?,
+	-- goes at their middle. (Level 15) `goes`: all of it is cleared away a little after the job
+	-- (Config/EventLayouts).
+	layout: { y: number, marks: { Mark }, goes: boolean? }?,
 	-- (Level 12) The yard of a Westbridge home, by its Address: its lot's `FrontLawn` marker is the
 	-- job's site, and its `GardenBed`s are the place `beds` (Config/Jobs `from`). Both come from the
 	-- houses' builder (tools/westbridge-build/Residential.luau).
@@ -53,9 +59,28 @@ export type Site = {
 	-- how the job card names the place.
 	yards: { string }?,
 	called: string?,
+	-- and what their leaves are blown off after the lawns, of each home's lot: its `FrontWalk`, its `Driveway`. The
+	-- places the leaves and the front windows are done at are the job's own name with "Leaves" and "Windows".
+	paving: { string }?,
+	-- by address, a home whose paving isn't the others': the last 6 studs of a walk or a driveway on the crescent
+	-- lie under the ramp up to the sidewalk, and three homes' walks are hardly longer (Residential, 2026-12-28).
+	pavingAt: { [string]: { string } }?,
 	-- (Level 14) A round of parked work vehicles, one stop after another: each one's name on the job card,
 	-- the model's own name and the folder of Workspace it's somewhere under. The job starts at the first.
-	vehicles: { { name: string, model: string, under: { string } } }?,
+	-- (Level 17) `near`: which of several alike, by where it stands { x, z }. `part`: only this model of it
+	-- (a rig's "Tractor"). `spots`: how many places are washed on it, if not Detailing.ROUND_SPOTS.
+	vehicles: {
+		{
+			name: string,
+			model: string,
+			under: { string },
+			near: { number }?,
+			part: string?,
+			spots: number?,
+		}
+	}?,
+	-- (Level 17) Cars that come with the job and go when it's over, a round at a time (Config/CarSpots).
+	rounds: boolean?,
 	-- (Level 14) Other work areas it needs kept free: the closed ground those vehicles stand on.
 	holds: { string }?,
 	-- (Level 14) Work areas it's worked on with others of its kind, and with nobody else: two operators can
@@ -162,6 +187,25 @@ WorkSites.TRUNK_ORDERS = {
 		{ name = "the blue sedan", x = -554.2, z = -514.5, y = 0.8, load = { -557, 3.2, -514.5 } },
 	},
 }
+
+-- (Level 17) Mr. Dawson's three big rigs (TravelCenter.luau: lanes P1, P2 and P6 of the truck parking), washed
+-- from the ground: each one's cab, and with `whole` its trailer after it.
+local function truckStop(whole: boolean): { any }
+	local out = {}
+	for i, lane in { 1, 2, 6 } do
+		local which = ({ "first", "second", "third" })[i]
+		for _, part in if whole then { "Tractor", "Trailer" } else { "Tractor" } do
+			table.insert(out, {
+				name = `the {which} {if part == "Tractor" then "cab" else "trailer"}`,
+				model = `SleeperRig{lane}`,
+				part = part,
+				under = { "Westbridge", "MotorRow", "TravelCenter", "Vehicles" },
+				spots = if part == "Tractor" then 110 else 150,
+			})
+		end
+	end
+	return out
+end
 
 WorkSites.LIST = {
 	-- (Level 12) Mr. Ortiz's trunk orders start at the pickup counter. A work area of its own: the
@@ -284,6 +328,7 @@ WorkSites.LIST = {
 		jobId = "WillowYardsOneToThree",
 		property = "Willow Crescent yards 1 to 3",
 		yards = { "1 Willow Crescent", "2 Willow Crescent", "3 Willow Crescent" },
+		paving = { "FrontWalk", "Driveway" },
 		called = "Willow Crescent",
 	},
 	{
@@ -291,6 +336,9 @@ WorkSites.LIST = {
 		jobId = "WillowYardsFourToSix",
 		property = "Willow Crescent yards 4 to 6",
 		yards = { "4 Willow Crescent", "5 Willow Crescent", "6 Willow Crescent" },
+		paving = { "FrontWalk" },
+		-- (room for one leaf on 5's walk, and for none on 6's)
+		pavingAt = { ["5 Willow Crescent"] = { "Driveway" }, ["6 Willow Crescent"] = { "Driveway" } },
 		called = "Willow Crescent",
 	},
 	{
@@ -298,6 +346,8 @@ WorkSites.LIST = {
 		jobId = "WillowYardsSevenToNine",
 		property = "Willow Crescent yards 7 to 9",
 		yards = { "7 Willow Crescent", "8 Willow Crescent", "9 Willow Crescent" },
+		paving = { "FrontWalk", "Driveway" },
+		pavingAt = { ["9 Willow Crescent"] = { "Driveway" } }, -- (one leaf's room on its walk too)
 		called = "Willow Crescent",
 	},
 	{
@@ -305,6 +355,7 @@ WorkSites.LIST = {
 		jobId = "OakLaneYards",
 		property = "Oak Lane front yards",
 		yards = { "12 Oak Ln", "14 Oak Ln", "16 Oak Ln", "18 Oak Ln" },
+		paving = { "FrontWalk" },
 		called = "Oak Lane",
 	},
 	{
@@ -312,6 +363,7 @@ WorkSites.LIST = {
 		jobId = "BirchCourtYards",
 		property = "Birch Court front yards",
 		yards = { "3 Birch Ct", "5 Birch Ct", "7 Birch Ct", "9 Birch Ct" },
+		paving = { "FrontWalk" },
 		called = "Birch Court",
 	},
 	{
@@ -321,6 +373,61 @@ WorkSites.LIST = {
 			{ x0 = -97.5, x1 = -38, z0 = -506, z1 = -457, y = 0.12 },
 		},
 		property = "Westbridge Town Hall lawn",
+	},
+	-- (Level 15) The Community Center's two lawns, the same as its Grounds Mowing's (src/kit/CommunityCenter.luau
+	-- jobSites): the front one, first (the pin's on the forecourt), and the one past the north wing.
+	{
+		address = "Community Center",
+		jobId = "CommunityCenterGrounds",
+		areas = {
+			{ x0 = 23, x1 = 56, z0 = -159, z1 = -71, y = 0 },
+			{ x0 = 23, x1 = 94, z0 = -185, z1 = -159, y = 0 },
+		},
+		offBeds = true,
+	},
+	-- (Level 15) Ms. Tran's lawns either side of the bandstand, at the event lawn's north end, 13 and more from an
+	-- event's chairs: a work area of their own. The gravel path round them is part of the two event lawns' paths.
+	{
+		address = "Westbridge Commons",
+		jobId = "BandstandLawns",
+		areas = {
+			{ x0 = 42, x1 = 110, z0 = -658, z1 = -625, y = 0.12 },
+			{ x0 = 110, x1 = 178, z0 = -658, z1 = -625, y = 0.12 },
+		},
+		property = "Westbridge Commons bandstand lawns",
+		holds = { "Westbridge Commons gravel path, southwest", "Westbridge Commons gravel path, southeast" },
+	},
+	-- (Level 16) Maple Creek Trail west of the boulevard, its south side, 16 deep: World's twelve pieces
+	-- (2026-12-27), each 0.5 clear of the asphalt as the trail bends. 1,084 marks.
+	{
+		address = "Westbridge Commons",
+		jobId = "TrailGrounds",
+		areas = {
+			{ x0 = -88, x1 = -32, z0 = -326, z1 = -310, y = 0 },
+			{ x0 = -98, x1 = -88, z0 = -328, z1 = -312, y = 0 },
+			{ x0 = -146, x1 = -98, z0 = -330, z1 = -314, y = 0 },
+			{ x0 = -176, x1 = -146, z0 = -328.5, z1 = -312.5, y = 0 },
+			{ x0 = -204, x1 = -176, z0 = -326.5, z1 = -310.5, y = 0 },
+			{ x0 = -230, x1 = -204, z0 = -324.5, z1 = -308.5, y = 0 },
+			{ x0 = -250, x1 = -230, z0 = -322.5, z1 = -306.5, y = 0 },
+			{ x0 = -264, x1 = -250, z0 = -321, z1 = -305, y = 0 },
+			{ x0 = -276, x1 = -264, z0 = -319, z1 = -303, y = 0 },
+			{ x0 = -286, x1 = -276, z0 = -317, z1 = -301, y = 0 },
+			{ x0 = -296, x1 = -286, z0 = -315, z1 = -299, y = 0 },
+			{ x0 = -306, x1 = -296, z0 = -313.5, z1 = -297.5, y = 0 },
+		},
+		property = "Maple Creek Trail, west",
+	},
+	-- (Level 16) The green at the west end of Main Street, either side of its footpath, as far as 12 Oak Lane's
+	-- fence (World, 2026-12-27). 1,671 marks, the most of any lawn.
+	{
+		address = "Maplewood Park",
+		jobId = "TheGreen",
+		areas = {
+			{ x0 = -197, x1 = -160, z0 = 22, z1 = 108, y = 0 },
+			{ x0 = -242, x1 = -203, z0 = 22, z1 = 108, y = 0 },
+		},
+		property = "The green, Main Street",
 	},
 	-- (Level 13) Ms. Tran (Westbridge Commons, tools/westbridge-build/Commons.luau): the event lawn's
 	-- two south corners, 68 by 33 each (top y 0.12), clear of the event setup (its last tables at z
@@ -401,6 +508,42 @@ WorkSites.LIST = {
 		jobId = "EventServing",
 		at = { -460.5, 0.8, -687.5 },
 		layout = commonsServing(),
+		property = "Westbridge Commons event lawn",
+	},
+	-- (Levels 15 to 18) The events (Config/EventLayouts), each holding the place it stands on, so a party
+	-- and a mower, a washer or another event are never there at once. Town Hall's lawn is the mowing's, the
+	-- bandstand's lawns are theirs, and Premier's plaza is its wash's.
+	{
+		address = "Westbridge Town Hall",
+		jobId = "GardenParty",
+		layout = EventLayouts.gardenParty(),
+		property = "Westbridge Town Hall lawn",
+	},
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "WeddingSetup",
+		layout = EventLayouts.wedding(),
+		property = "Community Center field, middle", -- (the field is mown in three parts, later)
+	},
+	{
+		address = "Premier Automotive",
+		jobId = "NewCarNight",
+		layout = EventLayouts.newCarNight(),
+		property = "Premier Automotive display plaza",
+		holds = { "Premier Automotive" }, -- the detail of the cars on show
+	},
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "TentParty",
+		layout = EventLayouts.tentParty(),
+		property = "Westbridge Commons bandstand lawns",
+	},
+	-- Ms. Vasquez's linens: from Brightwater Linen's counter to a party on the event lawn, which it holds
+	{
+		address = "Brightwater Linen",
+		jobId = "PartyLinens",
+		at = { -261.1, 0.8, -603 },
+		layout = EventLayouts.partyLinens(),
 		property = "Westbridge Commons event lawn",
 	},
 	-- Mr. Delgado (Precision Auto Spa): the Spa's customers' cars, from the SUV backed into
@@ -537,6 +680,119 @@ WorkSites.LIST = {
 			"Lakeside Event Rentals vans' apron",
 			"Lakeside Event Rentals dock apron",
 		},
+	},
+	-- (Level 17: docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 3) Mr. Delgado's contracts and the
+	-- employees' cars: the cars come with the job (Config/CarSpots)
+	{
+		address = "Precision Auto Spa",
+		jobId = "AutoSpaContractFive",
+		property = "Auto Spa contract, five cars",
+		rounds = true,
+	},
+	{
+		address = "Precision Auto Spa",
+		jobId = "AutoSpaContractSix",
+		property = "Auto Spa contract, six cars",
+		rounds = true,
+	},
+	{
+		address = "Precision Auto Spa",
+		jobId = "AutoSpaContractSeven",
+		property = "Auto Spa contract, seven cars",
+		rounds = true,
+	},
+	{
+		address = "Fernway Property Care",
+		jobId = "EmployeesCars",
+		property = "Fernway employees' cars",
+		rounds = true,
+	},
+	{
+		address = "T&L Academy",
+		jobId = "EmployeesCars",
+		property = "T&L Academy employees' cars",
+		rounds = true,
+	},
+	-- Mr. Turner's trucks on show, Ms. Jensen's two tow trucks and two cars in the yard
+	{
+		address = "Westbridge Commercial Motors",
+		jobId = "WorkTruckDetail",
+		vehicles = {
+			{
+				name = "the box truck",
+				model = "BoxTruck",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 140,
+			},
+			{
+				name = "the freezer truck",
+				model = "RefrigeratedBoxTruck",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 140,
+			},
+			{
+				name = "the day cab",
+				model = "AcademyDayCab",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 100,
+			},
+			{
+				name = "the utility truck",
+				model = "UtilityTruck",
+				under = { "Westbridge", "MotorRow", "CommercialMotors", "Vehicles" },
+				spots = 110,
+			},
+		},
+	},
+	{
+		address = "Motor Row Collision & Recovery",
+		jobId = "TowTruckWash",
+		vehicles = {
+			{
+				name = "tow truck 1",
+				model = "FlatbedTowTruck",
+				near = { 340.8, -623.5 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 110,
+			},
+			{
+				name = "tow truck 2",
+				model = "FlatbedTowTruck",
+				near = { 353.8, -623.5 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 110,
+			},
+			{
+				name = "the recovered SUV",
+				model = "SUV",
+				near = { 311.5, -616 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 20,
+			},
+			{
+				name = "the yard's sedan",
+				model = "Sedan",
+				near = { 293.5, -616 },
+				under = { "Westbridge", "MotorRow", "CollisionRecovery", "Vehicles" },
+				spots = 20,
+			},
+		},
+	},
+	-- Mr. Dawson's three big rigs in the truck parking, whose litter nobody picks up meanwhile: the cabs, and
+	-- from Level 18 the trailers as well
+	{
+		address = "Westbridge Travel Center",
+		jobId = "TruckStopWash",
+		property = "Westbridge Travel Center rigs",
+		vehicles = truckStop(false),
+		holds = { "Westbridge Travel Center truck parking" },
+	},
+	{
+		address = "Westbridge Travel Center",
+		jobId = "TruckStopWashWhole",
+		property = "Westbridge Travel Center rigs",
+		vehicles = truckStop(true),
+		holds = { "Westbridge Travel Center truck parking" },
 	},
 	{
 		address = "Precision Auto Spa",

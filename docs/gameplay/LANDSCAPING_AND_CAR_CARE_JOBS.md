@@ -71,8 +71,29 @@ What was missing: Levels 13 and 14 had nothing planned. The plan's own new jobs 
 - **World:** a marker over each bed (nobody sees it) that says where weeds, new plants and water go. **No plant comes out and none is moved.** New plants go only where there's bare soil now.
 - **Gameplay:** today's garden work starts on empty soil. Beds that are already full need one small addition, so weeds stand in the gaps and watering works on the plants that are there. One
   addition serves all six jobs.
-- **Transportation & Logistics:** whether a player can safely work at the bridge's corners, right beside the boulevard.
+- **Transportation & Logistics:** the bridge's corners are safe to weed at (answered 2026-12-28): the nearest anyone stands is 3.8 behind the sidewalk, nearly 10 from the road.
+  The four beds go down the east side, across at the creek trail's painted crossing, and up the west side, so the boulevard is crossed once.
 - **Residential:** nothing.
+
+**Built on disk (2026-12-28), not in Studio.** All six, with the approved figures. No call offers one and Shopping doesn't list one before it's timed in Studio.
+- **World had nothing to do after all.** The beds' places come from World's own building files, into `Config/Beds`. The game puts the markers down itself, so the map doesn't change.
+- **How it plays:** weeds stand among the plants, new ones go in the gaps halfway between two, and dry soil shows as pale patches that go dark when they're watered. The guide leads from bed to bed,
+  and its pin says "Weeds", "Bare soil" or "Dry soil". New herbs are catmint and salvia, which is what World's herb beds have.
+- **Reckoned times, on paper:**
+
+| Job | Approved | Reckoned | Spots |
+|---|---|---|---|
+| Herb Garden Care | 90 s | 91 s | 24 weeds, 12 new herbs, 39 to water |
+| Commons Flower Beds | 135 s | 134 s | 40 weeds, 62 to water, eight beds round the lake twice |
+| Dealership Gardens | 105 s | 100 s | 37 weeds, 9 new flowers, 35 to water |
+| Welcome Sign Garden | 120 s | 101 s | 11 new flowers, 57 to water, 26 weeds; it crosses the boulevard |
+| Creek Trail Leaves | 120 s | to be timed | 160 studs of trail in four piles, litter along it, 24 to water |
+| Commerce Way Beds | 105 s | to be timed | 29 weeds, 44 to water, the leaves under three birches |
+
+- **If a time is off,** the share of weeds and how far apart the watering is (`gardenStep`) are what changes, not the pay.
+- **Played through on the pretend server,** all six, from the call to the pay. The two new tests are "The six gardens, Levels 13 and 14" and "The six gardens on the real server".
+- **To look at in Studio:** weeds and dry patches show between the shrubs; the raised beds can be reached from the gravel; no gap has a shrub leaning over it; Premier's sign and maple are clear;
+  the trail's leaves lie on the trail where it bends; the guide crosses the boulevard at the trail's painted crossing between the bridge's two south beds; and all six times.
 
 **Looked at, not proposed**
 - **Trimming hedges:** there's no hedge tool. It would be a new tool and a new kind of work, for a later level.
@@ -88,7 +109,7 @@ The dealers' details end after Level 16. They already grow from two cars to five
 | **Auto Spa Contract, 5 cars** | 17 | Mr. Delgado | wash, rinse and polish five customers' cars where they're parked round the city | 195 s | $405 | 280 | |
 | **Auto Spa Contract, 6 cars** | 18 | Mr. Delgado | the same with six cars, other cars and other places | 225 s | $470 | 320 | replaces the 5 |
 | **Auto Spa Contract, 7 cars** | 19 | Mr. Delgado | the same with seven | 270 s | $565 | 380 | replaces the 6 |
-| **Employees' Cars** | 17 | Mr. Langford, Mrs. Ingram or Mrs. Chen | five employees' cars, side by side in one business's car park | 150 s | $315 | 225 | |
+| **Employees' Cars** | 17 | Mr. Langford or Mrs. Ingram | five employees' cars, side by side in one business's car park | 150 s | $315 | 225 | |
 | **Work Truck Detail** | 17 | Mr. Turner | Commercial Motors' box trucks, utility truck and day cab | 165 s | $345 | 245 | Fleet Detail, which ends at 16 |
 | **Tow Truck Wash** | 17 | Ms. Jensen | the two tow trucks, then two cars in the yard | 120 s | $250 | 185 | Collection Detail, which ends at 16 |
 | **Truck Stop Wash** | 17 | Mr. Dawson | wash the three big rigs' cabs at the Travel Center | 105 s | $220 | 165 | |
@@ -107,7 +128,7 @@ Tools: sponge, hose and cloth, as in every car wash; the pressure washer for the
 | **Level 17 with all 6** | 25 | **6 times** | **1.8 times** |
 | **Level 18 with all 6** | 25 | **6 times** | **2.0 times** |
 
-From three jobs up, the job heard most at Levels 17 and 18 is Employees' Cars. Its three callers are three different businesses.
+From three jobs up, the job heard most at Levels 17 and 18 is Employees' Cars. (The script had three callers, Mrs. Chen the third. With two, the figures are a little better: below.)
 
 ### The two kinds of contract
 
@@ -119,12 +140,38 @@ two callers keep the phone varied.
   run past five minutes. On foot I'd give all seven at three places. Nothing is padded, and no wash gets shorter.
 - **Soap and water need nothing new.** The tools come into the player's hands at each car and the bucket stands beside it. It's the same on foot, by bike and by car.
 - **Hardly any cars stand there today.** Outside Motor Row the city has five customers' cars at Westbridge Produce, too close together to walk round, and one pickup at a gas pump. None at homes, offices or Town Hall.
-- **So the job brings its cars with it,** as Event Setup brings its chairs. They're there while the job is on, with other colors and other places each time, and gone afterwards. The library's
-  parked sedan and SUV are about five parts each, so seven cars are about 35.
+- **So the job brings its cars with it,** as Event Setup brings its chairs. They're there while the job is on, with other colors and other places each time, and gone afterwards. **They're copies of
+  today's traffic Sedan and SUV** (Transportation & Logistics, 2026-12-28), not the library's lighter parked ones: those wait for Julie's yes to their new fronts. If that yes comes first,
+  switch; they're the same size. Today's are 49 and 55 parts each, so seven are about 360. Round the city that's a few at a time. Five side by side is about 200 draw calls in one view, so
+  that one is measured in Studio.
 - **Where they can stand:** Willow Crescent's nine driveways, the residents' parking (14 spaces), the office park (48), the Academy, Commerce Park's east lots, Sawyer's car park and the
   Travel Center's four spaces. **Not** at Commerce Park's west lots, where the cars' backs reach the road. Town Hall has no car park.
-- **Room:** a player needs 2 studs clear all round. Side by side in the stalls leaves only about 2 between two cars, so it's every second stall. On a driveway the house side needs a look in Studio.
+- **Room:** a player needs 2 studs clear all round. Side by side in the stalls leaves only about 2 between two cars, so it's every second stall (about 10.6 between them), on one side of an aisle
+  only. On a driveway the house side needs a look in Studio.
+- **Which spots** (2026-12-28). World measured 35 in Studio with the SUV and 2 studs clear all round, no leaves over them (`car-care-parking-spots-2026-12-28.md` in the shared notes folder);
+  Transportation & Logistics checked the lanes. A spot is used only if both allow it. Nobody washing stands in a lane with traffic at any of these:
+  - Willow Crescent: all nine driveways. Number 1's only at the far end, beside the house: 2's pine reaches over the rest.
+  - The residents' parking: six, two in the north row and four in the south. Not the two north spaces either side of the way in.
+  - The office park: five in the row along the offices' back walk (stalls 2, 4, 6, 10 and 12).
+  - The Academy: three in the west row and two in the east. **Transportation & Logistics said yes to all five** (2026-12-28), for this lot only, since its south end is a dead end. Two conditions, below.
+  - Star Laundry's east lot: **four** (stalls 2, 4, 6 and 8). The last stall is under a maple, whose leaves come down to 4.63: no room to walk round a sedan there either (World, 2026-12-28).
+  - Sawyer's: two in the north row (x -556.5 and -538.5); not the two spaces beside the Loop.
+  - The Travel Center: two, one each side of the accessible space.
+- **So Employees' Cars has its five at the office park and the Academy.** Star Laundry has four, and the job's pay is for five.
+  **Executive Development decided (2026-12-28): Mrs. Chen doesn't call for this job.** Mr. Langford and Mrs. Ingram do, with the same work and pay. The same script, with two callers instead of three: car calls stay at 25.5
+     of 50, Employees' Cars is heard 5.4 times instead of 5.9, and the same caller and job again within five calls 1.7 times instead of 2.0.
+- **The Academy's two conditions** (Transportation & Logistics), both built:
+  - The job doesn't ring there, and no car comes, while a motor vehicle is in the lot's south end (x -641 to -598, z -801 to -790). The last two cars would shut it in.
+  - Never at the same time as the car park's painting job, which closes the north end's west side. They share one lock.
+  - If players get cars of their own to drive one day, Transportation & Logistics looks at this lot again.
 - **Two players at once:** each place is held for one player, so the second gets other places.
+- **The cars' rules** (Transportation & Logistics):
+  - Placed by the model's pivot, never by its bounding box, or it floats by 0.5. Everything anchored; no seats, prompts or scripts; the Default collision group; `Operational` false on the model.
+  - Before one appears, its box and 3 studs all round are checked for people and anything solid, players' parked vehicles and bikes included. If it's taken, another space. A player's vehicle is
+    never moved. With too few spaces free, the job isn't offered.
+  - They go when the job is done, given up or cancelled, or the player leaves.
+  - Never in an accessible space or its striped strip, on a crossing, within 9 of a door, or in the way of a delivery stop or a counter. A test holds the final list to that.
+  - No closed-off area: it would shut a car park's only lane.
 
 **Employees' cars**
 
@@ -132,14 +179,35 @@ two callers keep the phone varied.
 |---|---|---|
 | Fernway, office park | Mr. Langford | the lot behind the offices, 48 stalls |
 | Transport & Logistics Academy | Mrs. Ingram | the car park inside the gate, two rows |
-| Star Laundry | Mrs. Chen | Commerce Park's east lot, off the road |
 
 - **The business changes each time.** The hotel, the corporate campus and the small business premises can join when they're built, since their car parks are outside.
 - **No business has employees' cars standing in its lot today,** so these come with the job too.
 
+### What's built (2026-12-28, on disk, branch `gameplay/car-care`)
+
+All eight jobs, `pending`: no call offers one, and Shopping doesn't name them. **Nothing has been in Studio or timed yet, and Julie hasn't seen the callers' new lines** (Mr. Delgado, Mr. Langford,
+Mrs. Ingram, Mr. Turner, Ms. Jensen and Mr. Dawson, in `NPCs.luau`).
+
+- **The spots** are World's, in `Config/CarSpots.luau`. **Employees' Cars rings at the office park and the Academy.**
+- **The contracts' rounds:** four for each contract, taken in turn, at no more than four places each. Neighboring rounds are at opposite ends of the city, and beside any contract that's on there's
+  room for a second player's. Reckoned by bicycle, each comes within 5 s of its approved time (190 to 197 s, 221 to 229 s, 266 to 273 s). On foot the seven cars run past five minutes, as said above.
+- **The cars** (`Services/VisitingCars.luau`) come when the call is accepted, each a color of its own, and stand there until 20 s after the job is done. They go at once if it's given up or the
+  player leaves. If every round has something in its way, the job doesn't ring. If the spaces fill up between the ring and the yes, the player hears "The parking spaces just filled up", and no star
+  is lost.
+- **Nobody works round a parked car:** a home's yard jobs wait while its driveway has one. So do the litter jobs and washes at the Academy, Sawyer's and Star Laundry's, and the truck parking's
+  litter while the rigs are washed.
+- **One vehicle after another,** soap to polish, on the contracts and the trucks. Employees' Cars goes over all five with each tool, since they stand side by side.
+- **The trucks' work,** to reach the approved times on paper: 140 places on a box truck, 100 on the day cab, 110 on the utility truck, a tow truck and a rig's cab, 150 on a trailer. Washing
+  goes up to 6.5 above the ground, the Fleet Wash Route's own limit, so a trailer's upper half isn't washed.
+- **The rigs are rinsed with the pressure washer.** So the Pro and the Commercial one make that rinse faster, by as much as the car wash kits do on a car. The kits still help with the soap and polish there.
+
+**To look at in Studio:** every job's time; one car on each driveway walked all round; Mr. Turner's trucks and the three rigs walked all round; the pressure washer's jet at a truck's side; the draw
+calls before and after five cars stand in one lot; and a player walking into a parked car.
+
 **What car care needs from others**
-- **Transportation & Logistics:** a yes to the parked cars coming and going, and a check that nobody stands in a traffic lane beside one.
-- **World:** the exact stalls and driveways.
+- **Transportation & Logistics:** done (2026-12-28): yes to the cars coming and going, the lanes checked, and the Academy's two rows; all above. In Studio they'd like one car on each driveway walked all round, and the
+  draw calls before and after five cars stand in one lot.
+- **World:** the exact stalls and driveways: done (2026-12-28).
 - **Gameplay:** cars that come with a job, and washing a 73-stud rig from the ground. Today's limit is 24 long and 9.5 tall, the Fleet Wash Route aside. Which of Mr. Turner's trucks have room
   all round has to be checked in Studio.
 
@@ -177,6 +245,29 @@ two callers keep the phone varied.
 - **I'd lay only the bride and groom's table.** The six big ones get their cloth, chairs and flowers. That's about 80 parts in all, less than Event Setup. Nothing stays out after the job.
 - **The triangles aren't counted yet.** That needs Studio, and I'll do it before anything is built.
 
+**Built on disk (2026-12-28), not in Studio.** The four events and Party Linens. Nothing offers them: they're `pending` until they're timed and Julie has seen
+them.
+
+| Event | Setting out alone, reckoned | What fills the rest |
+|---|---|---|
+| Garden Party | 69 s of its 90 | walking round the two trees three times |
+| Wedding Setup | 116 s of its 150 | the walk between the arch, the six tables and the chairs |
+| New Car Night | 72 s of its 90 | the walk round the turntable |
+| Tent Party | 148 s of its 180 | the walk round the dance floor |
+| Party Linens | 70 s of its 105 | the ride from Brightwater Linen, about 25 s |
+
+- **Nothing stays out.** The pieces go 40 s after the job, or as soon as anybody starts other work on that ground. A setup that's given up goes at once.
+- **A player walks through the furniture,** as at today's Event Setup. Only the tent's legs and roof and the dance floor are solid, so the camera stays under the roof.
+- **Party Linens lays napkins too,** one at each of 40 chairs. The ten cloths alone would be about 55 s with the ride.
+- **The wedding's tables are bare of plates** but for the bride and groom's, as planned. Theirs is World's approved place setting.
+- **To look at in Studio:**
+  - Garden Party: a tall player under the oak and the blossom, and the tables round each tree.
+  - Wedding Setup: the field itself. Its bounds come from the plan, not from the map. Check that the grass is at 0 and nothing stands at x 113 to 147, z -152 to -115.
+  - New Car Night: the turntable's car, and the way to the doors with six tables out.
+  - Tent Party: the tent's look from inside on a phone, its color in the sun, and the edge of the dance floor. Any tree or lamp at x 50 to 90, z -657 to -627.
+  - Party Linens: the napkins on the cloth, 40 marks at once on a phone.
+  - All five: the time, the triangles and the parts.
+
 ## 5. Deliveries for Level 18
 
 | Job | Level | Who calls | What the player does | Estimate | Pay | XP |
@@ -184,6 +275,16 @@ two callers keep the phone varied.
 | **Party Linens** | 16 | Ms. Vasquez | take the tablecloths from Brightwater Linen to a party, and lay them out | 105 s | $220 | 165 |
 | **The Cake** | 17 | Ms. Moretti | take a cake to a party, an office or a home, and set it on the table | 90 s | $190 | 150 |
 | **Party Food** | 18 | Mrs. Becker | take the food from Harvest Foods to a party, and set out the trays; then a second load | 135 s | $280 | 205 |
+
+**The Cake and Party Food are built on disk too (2026-12-28), `pending` like the events.**
+- **The Cake is two trips.** The cake alone is about 40 s, not the 90 s it's priced at. So the player sets the cake down, goes back to the kitchen for the cupcakes, and sets those down
+  too. Reckoned: about 98 s to the bandstand, 77 s to Town Hall, 86 s and 95 s to the two homes; 89 s on average.
+- **Where the cake goes:** the bandstand's buffet table (a party), Town Hall's front desk (an office), or the porch at 1 or 2 Willow Crescent (a home). At the party the cake and the
+  cupcakes stand on the table, out of their boxes: The Copper Spoon's own. At the desk and on the porch the box stays closed.
+- **The cake's box** is Hartwell's cardboard box in plain white. Nothing new was uploaded. A real cake box with a window would need Julie's yes.
+- **Party Food goes to** the bandstand or the club pavilion's picnic tables, six trays in two loads. Reckoned at about 127 s, on the edge of its 135 s.
+- **To look at in Studio:** what stands on Town Hall's front desk (three boxes go on it), the two porches, the trays on the picnic tables' ends, the cake's size on the buffet table, and
+  the times to every place.
 
 **Once the buildings are there** (Level 18, about 105 s, $220 and 165 XP each; not counted)
 
@@ -216,7 +317,7 @@ two callers keep the phone varied.
 |---|---|
 | The six garden jobs at 13 and 14? | **Yes, all six** |
 | The Auto Spa's contract with 5, 6 and 7 cars at 17, 18 and 19? | **Yes** |
-| Employees' cars as a job of its own? | **Yes,** at three businesses to start |
+| Employees' cars as a job of its own? | **Yes,** at three businesses to start (two since 2026-12-28: Star Laundry has room for only four cars) |
 | Trucks, tow trucks and rigs beside them? | **Yes.** Without them there are only three car care jobs, and they repeat |
 | Cars that come with the job and go afterwards? | **Yes** |
 | The four events, one a level? | **Yes** |

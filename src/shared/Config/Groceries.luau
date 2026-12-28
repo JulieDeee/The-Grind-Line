@@ -44,6 +44,9 @@ export type Order = {
 	-- (Level 12) a counter that's only a route's pickup on the way (no job of its own): its name on
 	-- the pin
 	pickupName: string?,
+	-- (Levels 17 and 18) what each box holds, set out in its stead on a party's table (PARTY_TABLES), in the
+	-- order the places are filled (Services/EventPieces, or a GrindLineAssets model)
+	sets: { string }?,
 }
 Groceries.ORDERS = {
 	GroceryDelivery = { counter = Groceries.COUNTER, carry = "GroceryBag", scale = 1.2, slots = 1 },
@@ -125,6 +128,41 @@ Groceries.ORDERS = {
 		drops = {
 			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
 			{ name = "the bandstand", at = { 110, 2.6, -634 } },
+		},
+	},
+	-- (Level 17) Ms. Moretti: a cake, then its cupcakes, to a party (the bandstand's buffet table), an office
+	-- (Town Hall's front desk) or a home (left by the front door on the porch)
+	TheCake = {
+		at = { -460.5, 0.8, -687.5 }, -- The Copper Spoon's receiving
+		carry = "CakeBox",
+		scale = 1.1,
+		slots = 3,
+		sets = { "CateringCake", "CateringCupcakes", "CateringCupcakes" },
+		drops = {
+			{ name = "the bandstand", at = { 110, 2.6, -634 } },
+			{ name = "Town Hall's front desk", at = { -142.5, 2.6, -478.15 } },
+			{ name = "1 Willow Crescent's front door", at = { -532, 2, -1092.35 } },
+			{ name = "2 Willow Crescent's front door", at = { -532, 2, -1150.35 } },
+		},
+	},
+	-- (Level 18) Mrs. Becker: trays of food to a party, in two loads
+	PartyFood = {
+		at = { -541, 0.8, -586.3 }, -- Harvest Foods' will-call counter
+		shelf = { -541, 4, -590.8 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		sets = {
+			"EventPlatter",
+			"EventPlatter",
+			"EventPlatter",
+			"EventPlatter",
+			"EventPlatter",
+			"EventPlatter",
+		},
+		drops = {
+			{ name = "the bandstand", at = { 110, 2.6, -634 } },
+			{ name = "the club pavilion", at = { 115, 0.8, -474 } },
 		},
 	},
 	HartwellRestock = { -- Mr. Sawyer: boxed hardware to Hartwell Hardware
@@ -456,6 +494,36 @@ Groceries.STORES = {
 		{ 119.85, -634.0, 5.1, 270, 117.4, -634.0 },
 		{ 119.85, -631.8, 5.1, 270, 117.4, -631.8 },
 	}),
+	-- (Level 18) the club pavilion's two picnic tables (tools/westbridge-build/Commons.luau: 6.4 by 2.8 round
+	-- (109, -480) and (121, -480), tops 3.6), at their ends, where nothing's in the way: the benches run along
+	-- their long sides. The west table's four, then the east one's, a load of three at a time.
+	["the club pavilion"] = marks(0.8, {
+		{ 106.6, -480.9, 3.6, 270, 104.7, -480.9 },
+		{ 106.6, -479.1, 3.6, 270, 104.7, -479.1 },
+		{ 111.4, -480.9, 3.6, 90, 113.3, -480.9 },
+		{ 118.6, -480.9, 3.6, 270, 116.7, -480.9 },
+		{ 123.4, -480.9, 3.6, 90, 125.3, -480.9 },
+		{ 123.4, -479.1, 3.6, 90, 125.3, -479.1 },
+	}),
+	-- (Level 17) on Town Hall's reception counter, from the visitors' side (TownHall.luau: 12 wide round x
+	-- -142.5, its top 6.3, its front edge at z -479.5)
+	["Town Hall's front desk"] = marks(2.6, {
+		{ -144.5, -480.6, 6.3, 180, -144.5, -478.3 },
+		{ -142.5, -480.6, 6.3, 180, -142.5, -478.3 },
+		{ -140.5, -480.6, 6.3, 180, -140.5, -478.3 },
+	}),
+	-- (Level 17) on the two customers' porches, against the wall on either side of the front door (Residential:
+	-- the wall at x -534.5, the deck at 2, the doors' middles at z -1092.35 and -1150.35)
+	["1 Willow Crescent's front door"] = marks(2, {
+		{ -533.7, -1088.9, 2, 90, -532, -1088.9 },
+		{ -533.7, -1087.1, 2, 90, -532, -1087.1 },
+		{ -533.7, -1095.8, 2, 90, -532, -1095.8 },
+	}),
+	["2 Willow Crescent's front door"] = marks(2, {
+		{ -533.7, -1146.9, 2, 90, -532, -1146.9 },
+		{ -533.7, -1145.1, 2, 90, -532, -1145.1 },
+		{ -533.7, -1153.8, 2, 90, -532, -1153.8 },
+	}),
 	-- the staff side, along the back wall east of the wall shelves
 	["Hartwell Hardware's counter"] = marks(0.85, {
 		{ 209.0, -62.1, 0.85, 180, 209.0, -60.4 },
@@ -498,7 +566,16 @@ Groceries.STORE_AT = {
 	["Star Laundry's counter"] = "Garment rail",
 	["the Community Center's lobby"] = "Behind the desk",
 	["Spoke & Pedal's counter"] = "Behind the counter",
+	["the club pavilion"] = "Picnic table",
+	["Town Hall's front desk"] = "Front desk",
+	["1 Willow Crescent's front door"] = "By the front door",
+	["2 Willow Crescent's front door"] = "By the front door",
 } :: { [string]: string }
+-- (Levels 17 and 18) The places with a party's table: what a box holds is set out there (Order.sets).
+Groceries.PARTY_TABLES = {
+	["the bandstand"] = true,
+	["the club pavilion"] = true,
+} :: { [string]: boolean }
 -- (Level 12, Executive Development 2026-12-22) What a business sets out for the boxes while a
 -- delivery's job is on, and only then (JobService puts them in the job's folder, with its boxes):
 -- GrindLineAssets' models, each centred on { x, z } with its feet at y, its front toward `facing`
@@ -512,6 +589,8 @@ Groceries.STORE_PROPS = {
 		{ asset = "EventBanquetTable", x = 100.15, y = 2.6, z = -634, facing = 90 },
 		{ asset = "EventBanquetTable", x = 119.85, y = 2.6, z = -634, facing = 270 },
 	},
+	-- (nothing to set out, but one job's at a time: two parties' trays never share a table)
+	["the club pavilion"] = {},
 	["Star Laundry's counter"] = {
 		{ asset = "LaundryGarmentRail", x = -267, y = 0.8, z = -505, facing = 90 },
 	},

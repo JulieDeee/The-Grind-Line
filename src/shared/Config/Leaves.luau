@@ -91,6 +91,70 @@ Leaves.PLACES = {
 -- lounge sweep's second, #27 the vacuum bays wash's first. Their `minSeconds` are the steps'
 -- floors, no job's own.
 Leaves.BY_JOB = {
+	-- (Level 14) Maple Creek Trail east of the boulevard, its first 160 studs, as it bends (Entrance.luau trailMid;
+	-- 8 wide, top 0.3), the piles on the grass away from the creek and the benches.
+	CreekTrailLeaves = {
+		areas = {
+			{ x = 49, z = -331.0, w = 10, d = 5.5, y = 0.3 },
+			{ x = 59, z = -330.6, w = 10, d = 5.5, y = 0.3 },
+			{ x = 69, z = -329.0, w = 10, d = 5.5, y = 0.3 },
+			{ x = 79, z = -326.3, w = 10, d = 5.5, y = 0.3 },
+			{ x = 89, z = -323.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 99, z = -320.9, w = 10, d = 5.5, y = 0.3 },
+			{ x = 109, z = -320.5, w = 10, d = 5.5, y = 0.3 },
+			{ x = 119, z = -320.8, w = 10, d = 5.5, y = 0.3 },
+			{ x = 129, z = -322.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 139, z = -324.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 149, z = -326.7, w = 10, d = 5.5, y = 0.3 },
+			{ x = 159, z = -329.5, w = 10, d = 5.5, y = 0.3 },
+			{ x = 169, z = -332.2, w = 10, d = 5.5, y = 0.3 },
+			{ x = 179, z = -334.7, w = 10, d = 5.5, y = 0.3 },
+			{ x = 189, z = -336.8, w = 10, d = 5.5, y = 0.3 },
+			{ x = 199, z = -338.2, w = 10, d = 5.5, y = 0.3 },
+		},
+		piles = { { 60, -323.5 }, { 100, -314 }, { 140, -317.5 }, { 180, -328 } },
+		minSeconds = 15,
+		ground = "Maple Creek Trail, east",
+	},
+	-- (Level 16) Under the trail's own trees west of the boulevard (Entrance.luau GROVES: oaks at x -260 and -175,
+	-- maples at -125 and -100), on the strip that's mowed after (Config/WorkSites TrailGrounds).
+	TrailTreeLeaves = {
+		areas = {
+			{ x = -112.5, z = -321, w = 45, d = 14, y = 0 },
+			{ x = -175, z = -319.5, w = 20, d = 14, y = 0 },
+			{ x = -260, z = -312, w = 20, d = 14, y = 0 },
+		},
+		piles = {
+			{ -87.5, -313.5 },
+			{ -137.5, -315.5 },
+			{ -163, -314 },
+			{ -187, -312 },
+			{ -248, -308 },
+			{ -272, -304.5 },
+		},
+		minSeconds = 15,
+		ground = "Maple Creek Trail, west",
+	},
+	-- (Level 16) Under the green's three trees: two by Main Street, at (-190, 27) and (-168, 27), and 12 Oak
+	-- Lane's maple, at (-172, 80). Mowed after (Config/WorkSites TheGreen).
+	GreenTreeLeaves = {
+		areas = {
+			{ x = -188, z = 33, w = 16, d = 20, y = 0 },
+			{ x = -169.5, z = 33, w = 17, d = 20, y = 0 },
+			{ x = -172, z = 80, w = 22, d = 20, y = 0 },
+		},
+		piles = { { -188, 45.5 }, { -169.5, 45.5 }, { -172, 92.5 } },
+		minSeconds = 15,
+		ground = "The green, Main Street",
+	},
+	-- (Level 14) Commerce Way Beds' last step: under the three birches along Collision & Recovery's south fence
+	-- (CollisionRecovery.luau SouthStrip: x 293, 323 and 353), on the grass and the walk beside it.
+	CommerceBirchLeaves = {
+		areas = { { x = 323, z = -602.6, w = 68, d = 4.4, y = 0.1 } },
+		piles = { { 306, -600.5 }, { 340, -600.5 } },
+		minSeconds = 8,
+		ground = "Collision & Recovery birches",
+	},
 	-- (checkpoint 3) Westbridge Travel Center #23 A: leaves and pine needles over the Gateway corner
 	-- lawn and the car-exit lawn (lawn top 0.1), south of z -514 where cars leave east. The same
 	-- ground as the corner lawn's mowing (Config/WorkSites), so the two never run at once.

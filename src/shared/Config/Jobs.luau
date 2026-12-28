@@ -120,11 +120,13 @@ export type Step = {
 	maxPerSecond: number, -- the server refuses spots cleared faster than this
 	threshold: number?, -- fraction of this step's spots to clear (default: the job's)
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
+	dries: boolean?, -- (Level 15) windows washed in one go: the soapy film dries clear by itself, with no wipe
 	-- (Level 11, combined jobs) Worked at a neighbouring place, not the job's own site: a Config/
 	-- Leaves, Floors or Windows BY_JOB key, made into a site of its tool's kind (the leaves' piles
 	-- too). (Level 13) Or an older job's id: the place it works at. The job holds every place on its
 	-- round, from the ring until it ends (JobService stepAreas).
 	from: string?,
+	plants: { string }?, -- (Level 13) what a "Plant" step puts in (WorkController), if not any garden flower
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
 	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door; "Collect" is
@@ -197,6 +199,7 @@ export type Step = {
 	-- (Level 14) A "Car" step done on one vehicle of the job's round (Config/WorkSites `vehicles`), by its
 	-- place there. Nil: on every car the job has.
 	vehicle: number?,
+	spots: number?, -- (Level 17) how many places are washed on it, if not Detailing.ROUND_SPOTS
 	-- (Level 14) A "Car" step on the detail's own lot's cars, or on those next door (Config/Detailing
 	-- NEXT_DOOR `walk`). A detail with all its cars on its own lot has no steps next door.
 	lot: ("Own" | "NextDoor")?,
@@ -244,6 +247,8 @@ export type JobDef = {
 	-- (Level 15) Jobs that don't ring again for a player who has finished this one, until their next visit: the
 	-- same leaves or windows twice in an evening (CallService offersFor).
 	quiets: { string }?,
+	-- (Level 15) Older jobs that plant the same beds: the flowers they left there go as this one's work starts.
+	replants: { string }?,
 	-- (Level 15) A stop of a whole property (Config/Properties): it never rings by itself.
 	stopOf: string?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
@@ -3986,6 +3991,7 @@ local function roundSteps(jobId: string): { Step }
 					step.reach = 3.8
 				end
 				step.vehicle = v
+				step.spots = vehicle.spots
 				step.sameSpotsAs = if from.sameSpotsAs then first else nil
 				table.insert(steps, step)
 			end
@@ -4146,6 +4152,155 @@ for id, bigger in
 do
 	Jobs[id].outgrownBy = bigger
 end
+
+-- K10. Six gardens, three at Level 13 and three at 14 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 2; Julie,
+-- 2026-12-27: "we need more landscaping 13 on"; the list approved 2026-12-28). None mows, and they replace nothing. The
+-- beds (Config/Beds) are planted already, so weeds stand among the plants, new ones go where the soil is bare, and the
+-- dry soil is watered. By hand, plant by plant (BY_HAND), and led from bed to bed. `pending`: none is timed yet.
+local function garden(id: string, def: { [string]: any })
+	Jobs[id] = commercial("GroundsGardening", {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place,
+		order = def.order,
+		unlockLevel = def.level,
+		pending = true,
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	Jobs[id].steps = {}
+	Jobs[id].led = true
+end
+-- One kind of garden work ("Weed", "Plant" or "Water") at the job's own beds, or at the place `from`. `cell`: how far
+-- apart the spots are; `share`: of them, how many get one. `planted`: waters what that step planted.
+local function gardenStep(
+	id: string,
+	kind: string,
+	label: string,
+	from: string?,
+	cell: number,
+	share: number?,
+	planted: number?
+)
+	for _, step in copySteps(Jobs.GroundsGardening.steps) do
+		if step.kind == kind then
+			step.label, step.from = label, from
+			step.cellSize, step.coverage = cell, share or 1
+			step.pace = BY_HAND[kind]
+			step.sameSpotsAs = planted
+			table.insert(Jobs[id].steps, step)
+		end
+	end
+end
+garden("HerbGardenCare", {
+	name = "Herb Garden Care",
+	work = "herb garden work",
+	done = "the herb garden",
+	place = "The Copper Spoon, Commerce Park",
+	level = 13,
+	order = 190,
+	seconds = 90,
+	minSeconds = 40,
+	pay = 190,
+	xp = 150,
+	skills = { Landscaping = 75, CustomerService = 10 },
+})
+gardenStep("HerbGardenCare", "Weed", "Weed the raised beds", nil, 2, 0.5)
+gardenStep("HerbGardenCare", "Plant", "Plant the new herbs", "HerbGardenGaps", 2)
+Jobs.HerbGardenCare.steps[2].plants = { "Catmint", "Salvia" } -- (what the beds' own herbs are)
+gardenStep("HerbGardenCare", "Water", "Water the new herbs", "HerbGardenGaps", 2, 1, 2)
+gardenStep("HerbGardenCare", "Water", "Water the rest", "HerbGardenWater", 3)
+garden("CommonsFlowerBeds", {
+	name = "Commons Flower Beds",
+	work = "flower bed work",
+	done = "the Commons' flower beds",
+	place = "Westbridge Commons",
+	level = 13,
+	order = 191,
+	seconds = 135,
+	minSeconds = 60,
+	pay = 280,
+	xp = 205,
+	skills = { Landscaping = 115, CustomerService = 10 },
+})
+gardenStep("CommonsFlowerBeds", "Weed", "Weed all eight beds", nil, 1.5, 0.65)
+gardenStep("CommonsFlowerBeds", "Water", "Water all eight beds", nil, 1.5)
+garden("DealershipGardens", {
+	name = "Dealership Gardens",
+	work = "flower bed work",
+	done = "the front beds",
+	place = "Economy Motors, Motor Row",
+	level = 13,
+	order = 192,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 90, CustomerService = 10 },
+})
+gardenStep("DealershipGardens", "Weed", "Weed Economy's front beds", nil, 2, 0.6)
+gardenStep("DealershipGardens", "Plant", "Plant the new flowers", "EconomyBedGaps", 2)
+gardenStep("DealershipGardens", "Water", "Water the new flowers", "EconomyBedGaps", 2, 1, 2)
+gardenStep("DealershipGardens", "Weed", "Weed Premier's front beds", "PremierBeds", 2, 0.38)
+gardenStep("DealershipGardens", "Water", "Water Premier's front beds", "PremierBeds", 2.4)
+garden("WelcomeSignGarden", {
+	name = "Welcome Sign Garden",
+	work = "flower bed work",
+	done = "the welcome sign's garden",
+	place = "Welcome to Westbridge sign",
+	level = 14,
+	order = 193,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 100, CustomerService = 10 },
+})
+gardenStep("WelcomeSignGarden", "Plant", "Plant flowers by the sign", nil, 2)
+gardenStep("WelcomeSignGarden", "Water", "Water the new flowers", nil, 2, 1, 1)
+gardenStep("WelcomeSignGarden", "Water", "Water the rest", "WelcomeSignFront", 2)
+gardenStep("WelcomeSignGarden", "Weed", "Weed the bridge's four beds", "BridgeBeds", 1.5)
+garden("CommerceWayBeds", {
+	name = "Commerce Way Beds",
+	work = "flower bed work",
+	done = "the front garden",
+	place = "Motor Row Collision & Recovery",
+	level = 14,
+	order = 194,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { Landscaping = 90, CustomerService = 10 },
+})
+gardenStep("CommerceWayBeds", "Weed", "Weed both shops' front beds", nil, 2, 0.3)
+gardenStep("CommerceWayBeds", "Water", "Water both front beds", nil, 2.2)
+addSteps("CommerceWayBeds", "LeafBlowing", "CommerceBirchLeaves", "Blow the leaves by the birches")
+-- (its first step is the leaves, so it works like a leaf job)
+Jobs.CreekTrailLeaves = commercial("LeafBlowing", {
+	id = "CreekTrailLeaves",
+	displayName = "Creek Trail Leaves",
+	work = "leaf clearing and garden work",
+	done = "the creek trail",
+	place = "Maple Creek Trail, Westbridge",
+	order = 195,
+	unlockLevel = 14,
+	pending = true,
+	pay = 250,
+	xp = 185,
+	skills = { Landscaping = 80, Cleaning = 20, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 50,
+})
+Jobs.CreekTrailLeaves.led = true
+Jobs.CreekTrailLeaves.steps[1].label = "Blow the leaves off the trail"
+addSteps("CreekTrailLeaves", "GroundsCleanup", "CreekTrailLitter", "Pick up the litter beside it")
+gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 1.5)
 
 -- L. (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26: "level 10 is good and approved. we could have the
 -- same level 11- 2 dogs, level 13- 3 dogs", and the dogs and owners on 2026-12-27) Dog walks from Level 10
@@ -4363,7 +4518,238 @@ Jobs.FleetWashRouteSix = commercial("CarWash", {
 })
 Jobs.FleetWashRouteSix.steps = roundSteps("FleetWashRouteSix")
 
--- M5. Whole properties, in stops (Config/Properties; docs/gameplay/LEVEL_15_IDEAS.md section 1). Willow Crescent's
+-- M5. The big lawns (Julie, 2026-12-26: "we can start doing full grounds mowing at the bandstand the maplewood
+-- trails and any other large grassy area"; the figures are the approved list's, 2026-12-28, until they're timed in
+-- Studio). World counted the lawns. Ms. Tran's bandstand: the lawns either side of it (Config/WorkSites), its
+-- floor swept (Config/Floors), and the litter all the way round the gravel path (Config/Grounds).
+Jobs.BandstandLawns = commercial("GroundsMowing", {
+	id = "BandstandLawns",
+	displayName = "Bandstand Lawns",
+	work = "lawn mowing, sweeping and litter pickup",
+	done = "the bandstand",
+	order = 184,
+	unlockLevel = 15,
+	pending = LEVEL_15_WAITS,
+	pay = 375,
+	xp = 265,
+	skills = { Landscaping = 95, Cleaning = 55, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 75,
+})
+Jobs.BandstandLawns.led = true
+Jobs.BandstandLawns.steps[1].label = "Mow both lawns"
+addSteps("BandstandLawns", "FloorSweeping", "BandstandFloor", "Sweep the bandstand")
+Jobs.BandstandLawns.steps[2].coverage = 0.6 -- (a small floor, as the inside jobs')
+addSteps("BandstandLawns", "GroundsCleanup", "BandstandPath", "Pick up the gravel path's litter")
+Jobs.BandstandLawns.steps[3].cellSize = 3
+-- Mr. Collins's grounds: the Community Center's litter, before the mower; its front and north lawns; all four of its
+-- flower beds, as in Full Grounds Gardening (whose last level is 14); and the leaves off the forecourt and the walk
+-- beside it. The litter and the leaves are his older jobs', where those are done. (Executive Development, 2026-12-28:
+-- the pay stays, with work until the time fits it.) Maplewood's XP is held back, as for the front yards below.
+Jobs.CommunityCenterGrounds = commercial("GroundsMowing", {
+	id = "CommunityCenterGrounds",
+	displayName = "Community Center Grounds",
+	work = "lawn mowing and garden work",
+	done = "the lawns, the flower beds and the walks",
+	startWords = "litter first, then mowing",
+	place = "Maplewood Community Center",
+	order = 185,
+	unlockLevel = 15,
+	pending = LEVEL_15_WAITS,
+	pay = 470,
+	xp = 260,
+	skills = { Landscaping = 175, Cleaning = 15, CustomerService = 10 },
+	estimatedSeconds = 225,
+	minSeconds = 95,
+})
+Jobs.CommunityCenterGrounds.led = true
+Jobs.CommunityCenterGrounds.replants = { "GroundsGardening", "CenterGardening" }
+Jobs.CommunityCenterGrounds.steps[1].label = "Mow the front and north lawns"
+addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull the weeds")
+addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter", true)
+addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
+
+-- The next two, at Level 16 (the approved list's figures; no switch yet, so nothing offers them). Each begins with
+-- the leaves under its trees, for the same reason, and ends with its path's litter. Ms. Tran's trail west of the
+-- bridge, and Mrs. Foster's green at the end of Main Street, whose XP is held back.
+Jobs.TrailGrounds = commercial("GroundsMowing", {
+	id = "TrailGrounds",
+	displayName = "Trail Grounds",
+	work = "leaf clearing and lawn mowing",
+	done = "the trail west of the bridge",
+	startWords = "leaves first, then mowing",
+	place = "Maple Creek Trail, Westbridge",
+	order = 203,
+	unlockLevel = 16,
+	pending = true,
+	pay = 405,
+	xp = 280,
+	skills = { Landscaping = 140, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 195,
+	minSeconds = 85,
+})
+Jobs.TheGreen = commercial("GroundsMowing", {
+	id = "TheGreen",
+	displayName = "The Green",
+	work = "leaf clearing and lawn mowing",
+	done = "the green",
+	startWords = "leaves first, then mowing",
+	place = "The green, Main Street",
+	order = 204,
+	unlockLevel = 16,
+	pending = true,
+	pay = 530,
+	xp = 290,
+	skills = { Landscaping = 205, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 255,
+	minSeconds = 110,
+})
+for id, want in
+	{
+		TrailGrounds = {
+			"TrailTreeLeaves",
+			"Mow along the trail",
+			"TrailWestLitter",
+			"Pick up the trail's litter",
+		},
+		TheGreen = {
+			"GreenTreeLeaves",
+			"Mow the whole green",
+			"GreenPathLitter",
+			"Pick up the footpath's litter",
+		},
+	}
+do
+	Jobs[id].led = true
+	Jobs[id].steps[1].label = want[2]
+	addSteps(id, "LeafBlowing", want[1], "Blow the trees' leaves", true)
+	addSteps(id, "GroundsCleanup", want[3], want[4])
+	Jobs[id].steps[3].cellSize = 3 -- (the paths' spacing, as the event lawns')
+end
+
+-- M6. The Community Center, mixed (Julie, 2026-12-27: "you can sweep wipe down the counters and chairs and then
+-- clean windows but all the windows on the front not just two. or you can sweep. pressure clean and wipe down the
+-- tables and chairs. you can mix it up and add to over the next few levels"; the four and their figures approved
+-- 2026-12-28, docs/gameplay/JOB_LIST_BY_LEVEL.md section 2). One a level from 15, the wiping before the sweep, the
+-- sweep before the work outside. The rooms are Config/Floors'; outside, each is worked where Mr. Collins's older job
+-- of that kind is (`from` its id). Their XP is held back, as Maplewood's. Levels 16 to 18 have no switch yet.
+local function center(id: string, def: { [string]: any })
+	local job = commercial("FloorSweeping", {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		startWords = def.startWords,
+		place = "Maplewood Community Center",
+		order = def.order,
+		unlockLevel = def.level,
+		pending = if def.level == 15 then LEVEL_15_WAITS else true,
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	job.led = true
+	job.steps[1].label = def.sweep
+	Jobs[id] = job
+end
+-- Desks and chairs wiped, before step `at`: the job's own room's, or those at the place `from`. In the classroom
+-- the cloth reaches over a desk's near chair to the far one: the way between the rows is only 2 wide.
+local function wipeDown(id: string, at: number, label: string, from: string?)
+	table.insert(
+		Jobs[id].steps,
+		at,
+		{
+			label = label,
+			kind = "Wipe",
+			tool = "DustCloth",
+			surface = "Fixture",
+			from = from,
+			cellSize = 0.8, -- (as the truck stop's counters)
+			coverage = 1,
+			reach = 3,
+			ahead = if (from or id) == "CenterClassroom" then 3 else 1.4,
+			pace = 3,
+			maxPerSecond = 4,
+		} :: Step
+	)
+end
+center("CenterLobbyWindows", {
+	name = "Lobby and Front Windows",
+	work = "wiping down, sweeping and window cleaning",
+	done = "the lobby and the front windows",
+	startWords = "test room first",
+	sweep = "Sweep the lobby",
+	level = 15,
+	order = 186,
+	seconds = 180,
+	minSeconds = 75,
+	pay = 375,
+	xp = 215,
+	skills = { Cleaning = 120, PropertyMaintenance = 30, CustomerService = 10 },
+})
+wipeDown("CenterLobbyWindows", 1, "Wipe the test room's desks and chairs", "CenterTestRoom")
+wipeDown("CenterLobbyWindows", 2, "Wipe the front desk and bench", "CenterLobbyDesk")
+addSteps("CenterLobbyWindows", "WindowCleaning", "WindowCleaning", "Wash all 8 front windows")
+center("CenterClassroom", {
+	name = "Classroom and Forecourt",
+	work = "wiping down, sweeping and pressure washing",
+	done = "the classroom and the forecourt",
+	sweep = "Sweep the classroom",
+	level = 16,
+	order = 187,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 180,
+	skills = { Cleaning = 85, PropertyMaintenance = 40, CustomerService = 10 },
+})
+wipeDown("CenterClassroom", 1, "Wipe the desks and chairs")
+addSteps("CenterClassroom", "PressureWashing", "PressureWashing", "Wash the bricks out front")
+center("CenterTestRoom", {
+	name = "Test Room and Leaves",
+	work = "wiping down, sweeping and leaf clearing",
+	done = "the test room and the front walks",
+	sweep = "Sweep the test room",
+	level = 17,
+	order = 188,
+	seconds = 135,
+	minSeconds = 60,
+	pay = 280,
+	xp = 165,
+	skills = { Cleaning = 85, Landscaping = 30, CustomerService = 10 },
+})
+wipeDown("CenterTestRoom", 1, "Wipe the desks and chairs")
+addSteps("CenterTestRoom", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
+addSteps("CenterTestRoom", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter")
+center("CenterOpenHouse", {
+	name = "Open House",
+	work = "getting the building ready",
+	done = "the open house",
+	startWords = "classroom first",
+	sweep = "Sweep the lobby",
+	level = 18,
+	order = 189,
+	seconds = 255,
+	minSeconds = 110,
+	pay = 530,
+	xp = 290,
+	skills = { Cleaning = 150, PropertyMaintenance = 65, CustomerService = 10 },
+})
+wipeDown("CenterOpenHouse", 1, "Wipe the classroom's desks and chairs", "CenterClassroom")
+do
+	local sweep = copySteps(Jobs.CenterClassroom.steps)[2]
+	sweep.from = "CenterClassroom"
+	table.insert(Jobs.CenterOpenHouse.steps, 2, sweep)
+end
+wipeDown("CenterOpenHouse", 3, "Wipe the front desk and bench", "CenterLobbyDesk")
+addSteps("CenterOpenHouse", "WindowCleaning", "WindowCleaning", "Wash all 8 front windows")
+addSteps("CenterOpenHouse", "PressureWashing", "PressureWashing", "Wash the bricks out front")
+Jobs.CenterLobbyWindows.outgrownBy = "CenterOpenHouse"
+Jobs.CenterOpenHouse.quiets = { "CenterClassroom" } -- (the same room twice in an evening)
+
+-- M7. Whole properties, in stops (Config/Properties; docs/gameplay/LEVEL_15_IDEAS.md section 1). Willow Crescent's
 -- nine front yards for Mr. Langford, three at a time, and Maplewood's eight for Mr. Collins, a street at a
 -- time. Maplewood's XP is held back: a Westbridge job earns at least 10% more XP a minute than any there.
 local function yards(id: string, def: { [string]: any })
@@ -4378,7 +4764,7 @@ local function yards(id: string, def: { [string]: any })
 		pending = LEVEL_15_WAITS,
 		pay = def.pay,
 		xp = def.xp,
-		skills = { Landscaping = def.skill, CustomerService = 10 },
+		skills = { Landscaping = def.skill, Cleaning = 25, CustomerService = 10 },
 		estimatedSeconds = def.seconds,
 		minSeconds = def.minSeconds,
 	})
@@ -4387,18 +4773,34 @@ local function yards(id: string, def: { [string]: any })
 	job.stopOf = def.property
 	job.quiets = def.quiets
 	Jobs[id] = job
+	-- (Julie, 2026-12-28: they keep their pay "and get more work, leaves and windows, until the time fits it")
+	-- After the lawns, the leaves off each home's paving (Config/WorkSites `paving`) and its front windows. The
+	-- windows are washed in one go, and dry clear by themselves: a wipe would be the whole street walked twice
+	-- more, and longer than the pay is for.
+	addSteps(id, "LeafBlowing", `{id}Leaves`, def.leaves)
+	addSteps(id, "WindowCleaning", `{id}Windows`, "Wash the front windows")
+	local steps = Jobs[id].steps
+	table.remove(steps)
+	steps[#steps].dries = true
+	if def.overBeds then
+		steps[#steps].ahead = 4.25 -- from the lawn, over the flower beds (as at Town Hall)
+	end
 end
+-- The leaves' step, by what's paved (Config/WorkSites `paving`).
+local WALKS = "Clear the leaves from the walks"
+local WALKS_AND_DRIVES = "Clear the leaves from the walks and driveways"
 yards("WillowYardsOneToThree", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 1 to 3",
 	label = "Mow the three front yards",
+	leaves = WALKS_AND_DRIVES,
 	place = "Willow Crescent, Westbridge",
 	order = 179,
 	seconds = 150,
 	minSeconds = 65,
 	pay = 315,
 	xp = 225,
-	skill = 125,
+	skill = 100,
 	-- their own yard jobs don't ring for the rest of that visit
 	quiets = {
 		"WillowYardOne",
@@ -4413,49 +4815,55 @@ yards("WillowYardsFourToSix", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 4 to 6",
 	label = "Mow the three front yards",
+	leaves = WALKS_AND_DRIVES,
 	place = "Willow Crescent, Westbridge",
 	order = 180,
 	seconds = 120,
 	minSeconds = 50,
 	pay = 250,
 	xp = 185,
-	skill = 100,
+	skill = 75,
 })
 yards("WillowYardsSevenToNine", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 7 to 9",
 	label = "Mow the three front yards",
+	leaves = WALKS_AND_DRIVES,
 	place = "Willow Crescent, Westbridge",
 	order = 181,
 	seconds = 135,
 	minSeconds = 60,
 	pay = 280,
 	xp = 205,
-	skill = 115,
+	skill = 90,
 })
 yards("OakLaneYards", {
 	property = "MaplewoodYards",
 	name = "Oak Lane: All Four Front Yards",
 	label = "Mow the four front yards",
+	leaves = WALKS,
+	overBeds = true,
 	place = "Oak Lane, Maplewood",
 	order = 182,
 	seconds = 210,
 	minSeconds = 90,
 	pay = 440,
 	xp = 245,
-	skill = 175,
+	skill = 150,
 })
 yards("BirchCourtYards", {
 	property = "MaplewoodYards",
 	name = "Birch Court: All Four Front Yards",
 	label = "Mow the four front yards",
+	leaves = WALKS,
+	overBeds = true,
 	place = "Birch Court, Maplewood",
 	order = 183,
 	seconds = 210,
 	minSeconds = 90,
 	pay = 440,
 	xp = 245,
-	skill = 175,
+	skill = 150,
 })
 
 -- M8. What each takes the place of.
@@ -4467,6 +4875,366 @@ for id, bigger in
 	}
 do
 	Jobs[id].outgrownBy = bigger
+end
+
+-- N. The events and what's delivered to them, Levels 15 to 18 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md
+-- sections 4 and 5; the list approved 2026-12-28). Each is a job of its own and brings the scene it needs
+-- (Config/EventLayouts), and it's all cleared away a little after. No event has any car washing in it (Julie,
+-- 2026-12-27: "no i want car care and events seprate"). `pending`: none is timed or seen by Julie yet.
+-- One step of an event's setup, by what's carried: how fast it goes, and from how far.
+local BY_THE_PIECE = {
+	Tables = { cellSize = 5, reach = 3, pace = 0.25, maxPerSecond = 0.4 }, -- a table every 4 seconds
+	Chairs = { cellSize = 2.5, reach = 2.5, pace = 0.5, maxPerSecond = 0.75 }, -- a chair every 2
+	Panels = { cellSize = 3, reach = 3, pace = 0.5, maxPerSecond = 0.75 },
+	Cloths = { cellSize = 5, reach = 3, pace = 1 / 3, maxPerSecond = 0.4 },
+	Flowers = { cellSize = 1, reach = 3, pace = 0.75, maxPerSecond = 1 },
+	Glasses = { cellSize = 1, reach = 2.5, pace = 0.75, maxPerSecond = 1 },
+	Napkins = { cellSize = 1, reach = 2.5, pace = 1, maxPerSecond = 1.25 },
+}
+local function setOut(what: string, label: string, hint: string?): Step
+	local by = BY_THE_PIECE[what]
+	return {
+		label = label,
+		kind = "Setup",
+		tool = "Hands",
+		surface = "Layout",
+		cellSize = by.cellSize,
+		coverage = 1,
+		reach = by.reach,
+		ahead = 0,
+		pace = by.pace,
+		maxPerSecond = by.maxPerSecond,
+		hint = hint,
+	}
+end
+local function event(id: string, def: { [string]: any })
+	Jobs[id] = {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place,
+		order = def.order,
+		unlockLevel = def.level,
+		pending = true,
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+		completionThreshold = 0.85,
+		lasting = false,
+		pickupName = def.pickupName,
+		steps = def.steps,
+	}
+end
+
+-- N1. Mrs. Bennett's, under Town Hall's two trees. No tent.
+event("GardenParty", {
+	name = "Garden Party",
+	work = "a garden party",
+	done = "the garden party",
+	order = 196,
+	level = 15,
+	seconds = 90,
+	minSeconds = 40,
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, CustomerService = 10 },
+	steps = {
+		setOut("Tables", "Set out the high tables"),
+		setOut("Flowers", "Put flowers on the tables"),
+		setOut("Chairs", "Set the chairs in the shade", "Every chair in place earns a bigger tip"),
+	},
+})
+-- N2. Ms. Parker's, on the field beside the Community Center. Only the bride and groom's table has its places laid.
+event("WeddingSetup", {
+	name = "Wedding Setup",
+	work = "a wedding",
+	done = "the wedding",
+	place = "Maplewood Community Center",
+	order = 197,
+	level = 16,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 225,
+	skills = { PropertyMaintenance = 125, CustomerService = 10 },
+	steps = {
+		setOut("Tables", "Set up the arch and the couple's table"),
+		setOut("Tables", "Set out the round tables"),
+		setOut("Chairs", "Set out the chairs", "Every chair in place earns a bigger tip"),
+		setOut("Flowers", "Put flowers on the tables"),
+	},
+})
+-- N3. Mr. Quinn's, on the display plaza. The car is clean, and part of the scene.
+event("NewCarNight", {
+	name = "New Car Night",
+	work = "our New Car Night",
+	done = "New Car Night",
+	order = 198,
+	level = 17,
+	seconds = 90,
+	minSeconds = 40,
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, CustomerService = 10 },
+	steps = {
+		setOut("Tables", "Set the high tables by the car"),
+		setOut("Glasses", "Set out the champagne glasses"),
+		setOut("Chairs", "Set out the chairs", "Every chair in place earns a bigger tip"),
+	},
+})
+-- N4. Ms. Parker's, beside the bandstand, as her Event Setup ends (Level 17). The tent stands ready.
+event("TentParty", {
+	name = "Tent Party",
+	work = "a tent party",
+	done = "the tent party",
+	place = "Westbridge Commons",
+	order = 199,
+	level = 18,
+	seconds = 180,
+	minSeconds = 80,
+	pay = 375,
+	xp = 265,
+	skills = { PropertyMaintenance = 150, CustomerService = 10 },
+	steps = {
+		setOut("Panels", "Lay the dance floor"),
+		setOut("Tables", "Set out the high tables"),
+		setOut("Chairs", "Set out the chairs", "Every chair in place earns a bigger tip"),
+	},
+})
+-- N5. Ms. Vasquez's linens to a party on the event lawn: a cloth on every table, a napkin at every chair.
+local linens = table.clone(Jobs.EventServing.steps[1])
+linens.label = "Take the linens to the party"
+linens.tool = "ShoppingBag"
+linens.stops = { { name = "the party's tables", x = 110, z = -586 } }
+linens.hint = "Get off your bike to set the linens down"
+event("PartyLinens", {
+	name = "Party Linens",
+	work = "a party's linens",
+	done = "the party linens",
+	order = 200,
+	level = 16,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { CustomerService = 90, Logistics = 10 },
+	pickupName = "Brightwater Linen's counter",
+	steps = {
+		linens,
+		setOut("Cloths", "Lay the tablecloths"),
+		setOut("Napkins", "Put a napkin at each chair", "Every napkin in place earns a bigger tip"),
+	},
+})
+-- N6. Ms. Moretti's cake, to a party, an office or a home: the cake, then back once for its cupcakes, so the job
+-- lasts what it pays for (the cake alone is about 40 s).
+Jobs.TheCake = addWork(
+	delivery({
+		id = "TheCake",
+		displayName = "The Cake",
+		work = "a cake delivery",
+		done = "the cake",
+		order = 201,
+		unlockLevel = 17,
+		pending = true,
+		pay = 190,
+		xp = 150,
+		skills = { CustomerService = 75, Logistics = 10 },
+		estimatedSeconds = 90,
+		pickupName = "The Copper Spoon's kitchen",
+	}),
+	{
+		putAway("Set the cake down", 1),
+		tripTo("Pickup", "Back to {place} for the cupcakes", "Box"),
+		tripTo("Drop", "Bring the cupcakes to {place}", "Box"),
+		putAway("Set the cupcakes down", 2),
+	}
+)
+-- N7. Mrs. Becker's food for a party, in two loads, once Ms. Moretti's Event Catering Drop ends.
+Jobs.PartyFood = addWork(
+	delivery({
+		id = "PartyFood",
+		displayName = "Party Food",
+		work = "a party's food",
+		done = "the party food",
+		order = 202,
+		unlockLevel = 18,
+		pending = true,
+		pay = 280,
+		xp = 205,
+		skills = { CustomerService = 115, Logistics = 10 },
+		estimatedSeconds = 135,
+		pickupName = "Harvest Foods' counter",
+	}),
+	{
+		putAway("Set the trays out", 3),
+		tripTo("Pickup", "Back to {place} for the second load", "Box"),
+		tripTo("Drop", "Bring the second load to {place}", "Box"),
+		putAway("Set the rest out", 3),
+	}
+)
+Jobs.CateringDrop.outgrownBy = "PartyFood"
+
+-- O. Car care, Levels 17 to 19 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 3; the list approved
+-- 2026-12-28), once the dealers' details end. No event is part of any of them (Julie, 2026-12-27). `pending`:
+-- none is timed in Studio or seen by Julie yet.
+local function carCare(id: string, def: { [string]: any })
+	Jobs[id] = commercial("CarWash", {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place,
+		order = def.order,
+		unlockLevel = def.level,
+		pending = true, -- (no switch yet)
+		pay = def.pay,
+		xp = def.xp,
+		skills = { AutomotiveCare = def.skill, CustomerService = 10 },
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	Jobs[id].lasting = false -- the cars leave, and trucks are dusty again by the next time
+end
+-- O1. Mr. Delgado's contracts: his customers' cars round the city, one after another where they're parked. The
+-- cars come with the job (Config/CarSpots). Each contract takes the place of the one before.
+local ORDINALS = { "first", "second", "third", "fourth", "fifth", "sixth", "seventh" }
+local function contractSteps(cars: number): { Step }
+	local steps: { Step } = {}
+	local verbs = { "Soap", "Rinse", "Polish" }
+	for v = 1, cars do
+		local first = #steps + 1
+		for i, step in copySteps(Jobs.CarWash.steps) do
+			step.label = `{verbs[i]} the {ORDINALS[v]} car`
+			step.vehicle = v
+			step.sameSpotsAs = if step.sameSpotsAs then first else nil
+			table.insert(steps, step)
+		end
+	end
+	return steps
+end
+for cars, by in
+	{
+		[5] = {
+			id = "AutoSpaContractFive",
+			order = 205,
+			level = 17,
+			seconds = 195,
+			pay = 405,
+			xp = 280,
+			skill = 165,
+		},
+		[6] = {
+			id = "AutoSpaContractSix",
+			order = 206,
+			level = 18,
+			seconds = 225,
+			pay = 470,
+			xp = 320,
+			skill = 190,
+		},
+		[7] = {
+			id = "AutoSpaContractSeven",
+			order = 207,
+			level = 19,
+			seconds = 270,
+			pay = 565,
+			xp = 380,
+			skill = 225,
+		},
+	}
+do
+	carCare(by.id, {
+		name = "Auto Spa Contract",
+		work = "a round of customers' cars",
+		done = "the round",
+		place = "All over Westbridge",
+		order = by.order,
+		level = by.level,
+		seconds = by.seconds,
+		minSeconds = 15 * cars,
+		pay = by.pay,
+		xp = by.xp,
+		skill = by.skill,
+	})
+	Jobs[by.id].steps = contractSteps(cars)
+end
+Jobs.AutoSpaContractFive.outgrownBy = "AutoSpaContractSix"
+Jobs.AutoSpaContractSix.outgrownBy = "AutoSpaContractSeven"
+-- O2. Five employees' cars side by side in one business's car park: a pass over all of them at a time, as a detail.
+carCare("EmployeesCars", {
+	name = "Employees' Cars",
+	work = "our employees' cars",
+	done = "the employees' cars",
+	order = 208,
+	level = 17,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 225,
+	skill = 125,
+})
+-- O3. The trucks standing on the lots, one after another (Config/WorkSites `vehicles`).
+carCare("WorkTruckDetail", {
+	name = "Work Truck Detail",
+	work = "a work truck detail",
+	done = "the work trucks",
+	order = 209,
+	level = 17,
+	seconds = 165,
+	minSeconds = 70,
+	pay = 345,
+	xp = 245,
+	skill = 140,
+})
+carCare("TowTruckWash", {
+	name = "Tow Truck Wash",
+	work = "a tow truck wash",
+	done = "the tow truck wash",
+	order = 210,
+	level = 17,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skill = 100,
+})
+carCare("TruckStopWash", {
+	name = "Truck Stop Wash",
+	work = "a truck stop wash",
+	done = "the big rigs",
+	order = 211,
+	level = 17,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skill = 90,
+})
+carCare("TruckStopWashWhole", {
+	name = "Truck Stop Wash: Whole Rigs",
+	work = "a wash for the whole rigs",
+	done = "the big rigs",
+	order = 212,
+	level = 18,
+	seconds = 225,
+	minSeconds = 100,
+	pay = 470,
+	xp = 320,
+	skill = 190,
+})
+Jobs.TruckStopWash.outgrownBy = "TruckStopWashWhole"
+for _, id in { "WorkTruckDetail", "TowTruckWash", "TruckStopWash", "TruckStopWashWhole" } do
+	Jobs[id].steps = roundSteps(id)
+	-- the big rigs are rinsed with the pressure washer: its jet reaches a little farther than the hose's
+	for _, step in if string.find(id, "^TruckStop") then Jobs[id].steps else {} do
+		if step.kind == "Rinse" then
+			step.tool = "PressureWasher"
+			step.ahead = 3
+		end
+	end
 end
 
 return Jobs
