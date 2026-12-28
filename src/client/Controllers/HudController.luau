@@ -82,6 +82,16 @@ local function titleLine(title: string, who: string): string
 	return `{title}\n{who}`
 end
 
+-- (Julie, 2026-12-28) "Step 2 of 5  ·  Wash the windows  ·  3 of 10 windows" on one line; where that's too long
+-- the count is said shorter ("3 of 10"), so its last word is never on a line alone and the card keeps its height.
+local STATUS_SIZE = 13
+local function countOn(what: string, count: string, brief: string?): string
+	local one = `{what}  ·  {count}`
+	local width =
+		TextService:GetTextSize(one, STATUS_SIZE, Theme.Fonts.Medium, Vector2.new(math.huge, math.huge)).X
+	return if brief and width > (TRACKER_WIDTH - 2 * TRACKER_PAD) * TITLE_FIT then brief else count
+end
+
 local function pill(name: string, order: number, parent: Instance): Frame
 	local f = Instance.new("Frame")
 	f.Name = name
@@ -516,7 +526,7 @@ local function buildHud()
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = "",
 		Font = Theme.Fonts.Medium,
-		TextSize = 13,
+		TextSize = STATUS_SIZE,
 		TextColor3 = C.OffWhite,
 		TextWrapped = true,
 		Parent = tracker,
@@ -1366,7 +1376,8 @@ function HudController.Start()
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			elseif stepDef and stepDef.kind == "Forklift" then `{cleared} of {needed}` -- (Level 14) pallets
-			else counted or `{math.floor(fraction * 100)}%` -- (Julie, 2026-12-28) "3 of 10 windows"
+			elseif counted then countOn(what, counted, brief) -- (Julie, 2026-12-28) "3 of 10 windows"
+			else `{math.floor(fraction * 100)}%`
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
 		deliveryLine = nil
 		if fraction >= 1 and step >= stepCount then

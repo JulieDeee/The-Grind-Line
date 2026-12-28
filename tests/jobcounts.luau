@@ -11,6 +11,18 @@ local jobHud = require("./jobhud")
 
 local E = roblox.Enum
 
+-- The card's line is Builder Sans Medium: its letter widths, " " to "~", and the dot, in thousandths of the
+-- text's size as Studio draws it (BuilderSans-Medium.otf, on the same scale as tests/run.luau's Bold).
+-- stylua: ignore
+local MEDIUM = string.split("218 202 343 579 467 707 570 196 285 285 344 417 198 277 198 336 509 320 473 475 486 474 488 431 501 488 222 222 417 417 417 433 746 543 523 559 566 456 456 567 586 216 398 508 450 726 587 613 501 613 520 463 439 555 560 738 507 506 456 291 336 291 374 334 206 453 488 437 491 467 315 490 491 196 201 413 196 722 491 480 488 491 325 391 310 483 444 623 413 444 379 363 228 363 482 198", " ")
+local function medium(text: string, size: number): number
+	local wide = 0
+	for _, code in utf8.codes(text) do
+		wide += tonumber(MEDIUM[if code == 183 then #MEDIUM else code - 31]) :: number
+	end
+	return wide / 1000 * size
+end
+
 return function(T: { [string]: any })
 	local test, eq, measure = T.test, T.eq, T.measure
 
@@ -160,7 +172,11 @@ return function(T: { [string]: any })
 				local hud = jobHud({
 					screen = { width = 750, height = 344 },
 					touch = touch,
-					measure = measure,
+					measure = function(text: string, size: number, heavy: boolean, font: string): number
+						return if font == "BuilderSansMedium"
+							then medium(text, size)
+							else measure(text, size, heavy)
+					end,
 					config = function(folder: string, name: string): any
 						return require(`../src/shared/{folder}/{name}`)
 					end,
@@ -228,6 +244,28 @@ return function(T: { [string]: any })
 				onBar("60%")
 				update(nil)
 				eq(status().Text, `{head}40%`)
+				-- every other step: its count on one line with its name, said shorter where the whole has no room
+				local LINE = (HudLayout.CARD - 28) * 0.9
+				for _, o in steps do
+					hud.fire("JobUpdate", {
+						callId = o.job,
+						npcId = "henderson",
+						jobId = o.job,
+						address = "Lakeside Rentals",
+						target = roblox.Vector3.new(0, 0, 0),
+						phase = "Working",
+						step = o.at,
+						clearedCount = 40,
+						needed = 100,
+						minimum = 85,
+						count = o.count,
+					})
+					local whole, brief = JobBar.counted(o.count)
+					local words =
+						`{if o.of > 1 then `Step {o.at} of {o.of}  ·  ` else ""}{o.step.label}  ·  `
+					local fits = medium(words .. whole, 13) <= LINE
+					eq(status().Text, words .. (if fits then whole else brief), o.step.label)
+				end
 				-- longer words take another line and the card grows: Quit is always the row under them
 				local line = status()
 				eq(line.TextWrapped and line.AutomaticSize == E.AutomaticSize.Y, true, "it wraps")

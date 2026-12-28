@@ -114,7 +114,7 @@ return function(o: { [string]: any }): any
 		},
 		TextService = {
 			GetTextSize = function(_, text, textSize, font, bounds)
-				local wide = o.measure(text, textSize, font.Name:find("Extra") ~= nil)
+				local wide = o.measure(text, textSize, font.Name:find("Extra") ~= nil, font.Name)
 				return V2.new(
 					math.min(wide, bounds.X),
 					math.ceil(wide / bounds.X) * math.ceil(textSize * 1.2)
