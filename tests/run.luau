@@ -30269,6 +30269,49 @@ do
 		eq(#GuideRoute.fill({}), 0)
 	end)
 
+	-- (Studio, 2026-12-28) Star Laundry: the doorway between its halves is 2.9 wide, too narrow for the usual
+	-- search, which left by the dock and came back in at the far door
+	test("the guide takes a doorway a person fits through, not the long way round the building", function()
+		local searches = 0
+		local function world(detour: number, gap: number, roomy: boolean?): any
+			searches = 0
+			return {
+				path = function(a, b, tight)
+					searches += 1
+					local out = if tight then gap else detour
+					local mid = { x = (a.x + b.x) / 2, y = 0, z = a.z + out }
+					local points = GuideRoute.line(a, mid)
+					for _, p in GuideRoute.line(mid, b) do
+						table.insert(points, p)
+					end
+					return points
+				end,
+				stand = function(p)
+					return p
+				end,
+				clear = function()
+					return true
+				end,
+				wanted = function()
+					return true
+				end,
+				roomy = roomy,
+			}
+		end
+		local function long(w: any, d: number): number
+			local plan = GuideRoute.plan(w, at(0, 0), at(d, 0), nil)
+			eq(plan.whole and ends(plan, at(d, 0)), true, "all the way")
+			return GuideRoute.length(at(0, 0), plan.points)
+		end
+		eq(long(world(100, 5), 45) < 50, true, "through the doorway")
+		eq(long(world(100, 5, true), 45) > 200, true, "with the dogs: outside, as before")
+		eq(long(world(100, 70), 45) > 200, true, "no use: the narrow way is nearly as long")
+		eq(long(world(20, 0), 45) > 55, true, "a little way round: the roomy one, off the walls")
+		eq(searches, 1, "and no second search for it")
+		eq(long(world(200, 5), 180) > 400, true, "far from the job: the streets' way, as before")
+		eq(searches, 1, "and no second search")
+	end)
+
 	test("the guide goes round parked cars where the search left a stretch out", function()
 		-- a row of cars between x 10 and 50, z -1 to 10: the usual search gives only its two ends
 		local tight = 0

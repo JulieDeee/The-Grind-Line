@@ -368,8 +368,10 @@ local function computeRoute(from: Vector3, target: Vector3)
 		Costs = PATH_COSTS,
 	}
 	local tightAgent = table.clone(agent)
+	local dogs = false
 	if job and job.leading and DogWalks.WALKS[job.jobId] then
 		agent.Costs = OUTDOOR_COSTS -- (the tight search keeps the doors: the way out, if the player is indoors)
+		dogs = true
 	end
 	local path = PathfindingService:CreatePath(agent)
 	tightAgent.AgentRadius = 1 -- a person's own width: doors under 3.5 studs, a gap beside a car
@@ -429,6 +431,7 @@ local function computeRoute(from: Vector3, target: Vector3)
 		wanted = function()
 			return guide ~= nil and guide == mine and job ~= nil
 		end,
+		roomy = dogs,
 	}
 	local plan = GuideRoute.plan(
 		world,
