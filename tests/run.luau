@@ -10893,7 +10893,9 @@ end)
 -- (QA, 2026-12-26: a tap meant for the card's Continue switched the phone's rotation off)
 test("level-up card: it waits for an open phone on a touch screen, which would cover it", function()
 	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
-	eq(src:find("while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do", 1, true) ~= nil, true)
+	for _, wait in { "os.clock() < waitUntil", "or PhoneController.IsRinging()", "or phoneInFront()" } do
+		eq(src:find(`\n\t\t{wait}\n`, 1, true) ~= nil, true, wait)
+	end
 	local a = src:find("local function phoneInFront(): boolean", 1, true) :: number
 	local _, b = src:find("\nend\n", a, true)
 	local full, open, input = false, false, "Touch"
@@ -10933,6 +10935,7 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 		return src:sub(a, b)
 	end
 	local phone = { open = false, ringing = false }
+	local certificate = { due = false, up = false }
 	local gui = { Enabled = false }
 	local sent, drawn = {}, {}
 	local clock = 0
@@ -10976,6 +10979,14 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 			end,
 			IsRinging = function()
 				return phone.ringing
+			end,
+		},
+		CertificateController = {
+			IsDue = function()
+				return certificate.due
+			end,
+			IsUp = function()
+				return certificate.up
 			end,
 		},
 		UserInputService = { PreferredInput = "Touch" },
@@ -11033,6 +11044,25 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 	eq(table.concat(sent, ", "), "Shown 12 5", "seen once, when it was")
 	later()
 	eq(gui.Enabled, false, "closed for good")
+	-- (Transportation & Logistics, 2026-12-28) a course's 250 XP can bring a level with the certificate: that first
+	certificate.due = true
+	arrive(14, 6)
+	later()
+	eq(gui.Enabled, false, "a certificate still to be shown")
+	certificate.up = true
+	later()
+	eq(gui.Enabled, false, "and while it's read")
+	certificate.due, certificate.up = false, false
+	later()
+	eq(gui.Enabled and drawn[#drawn], 14, "closed: then the level")
+	certificate.up = true
+	later()
+	eq(gui.Enabled, false, "never both at once")
+	certificate.up = false
+	later()
+	eq(gui.Enabled, true, "back after it")
+	card.close(nil)
+	later()
 	for _, thread in running do
 		eq(coroutine.status(thread), "dead", "nothing left watching")
 	end
@@ -33360,6 +33390,8 @@ require("./propertypages")({
 require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
 -- and the windows and pieces counted on the job card and the slim bar (Department 12, 2026-12-28)
 require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
+-- and the certificate for passing a course (Department 12, 2026-12-28)
+require("./certificate")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
