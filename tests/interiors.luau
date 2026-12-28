@@ -27,7 +27,7 @@ end
 ----------------------------------------------------------------------------------------------------
 eq(#Interiors.PAINTS, 12, "12 paints")
 eq(#Interiors.FLOORS, 9, "9 floors")
-local MATERIALS = { Plaster = true, WoodPlanks = true, Carpet = true, CeramicTiles = true, Marble = true }
+local MATERIALS = { SmoothPlastic = true, WoodPlanks = true, Carpet = true, CeramicTiles = true, Marble = true }
 local seen = {}
 for _, list in { Interiors.PAINTS, Interiors.FLOORS } do
 	for _, f in list do
@@ -44,7 +44,7 @@ for _, list in { Interiors.PAINTS, Interiors.FLOORS } do
 end
 for _, f in Interiors.PAINTS do
 	eq(f.group, "Walls", "a paint is for walls: " .. f.id)
-	eq(f.material, "Plaster", "paint is Plaster: " .. f.id)
+	eq(f.material, "SmoothPlastic", "paint is smooth (SmoothPlastic), Julie's yes 2026-12-27: " .. f.id)
 end
 for _, f in Interiors.FLOORS do eq(f.group, "Floor", "a floor is for floors: " .. f.id) end
 -- as section 10's tables and Julie's colour sheet
@@ -273,8 +273,12 @@ local function overlaps(a: { number }, r: any): boolean
 	return a[1] < r.x1 - 0.001 and a[2] > r.x0 + 0.001 and a[3] < r.z1 - 0.001 and a[4] > r.z0 + 0.001
 end
 
-for _, mirrored in { false, true } do
-	local tag = if mirrored then " (mirrored)" else ""
+local KITCHEN = Interiors.KITCHEN
+eq(KITCHEN.style, "Built", "the built kitchen is drawn until Julie picks (option A)")
+for _, case in { { "Built", false }, { "Built", true }, { "Models", false }, { "Models", true } } do
+	local style, mirrored = case[1], case[2]
+	KITCHEN.style = style
+	local tag = (if mirrored then " (mirrored)" else "") .. " [" .. style .. "]"
 	local plan = if mirrored then HomePlans.mirror(ap1) else ap1
 	local built = InteriorLayout.build(ap1, nil, mirrored)
 	local c = InteriorLayout.count(built)
@@ -339,19 +343,94 @@ for _, mirrored in { false, true } do
 	local slots, filler = InteriorLayout.kitchenSlots(kitchenPlace, Interiors.PACKAGES.AP1.kitchen)
 	eq(#slots, 4, "four kitchen units" .. tag)
 	ok(math.abs(filler - 1) < 0.001, "and a filler of 1.0" .. tag)
-	ok(names["Living.Kitchen.Worktop1_1"] and not names["Living.Kitchen.Worktop1_2"] and not names["Living.Kitchen.Worktop2_1"],
-		"one worktop over the plain unit, the hob and the filler" .. tag)
+	if style == "Models" then
+		ok(names["Living.Kitchen.Worktop1_1"] and not names["Living.Kitchen.Worktop1_2"] and not names["Living.Kitchen.Worktop2_1"],
+			"one worktop over the plain unit, the hob and the filler" .. tag)
+	else
+		-- one stone top over all four base units, sink included: its pieces round the bowl's hole
+		local w = "Living.Kitchen.Worktop1."
+		ok(names[w .. "Full1"] and names[w .. "Back1"] and names[w .. "Front1"] and names[w .. "Full2"]
+			and not names[w .. "Full3"] and not names["Living.Kitchen.Worktop2.Full1"],
+			"one worktop over the sink, the plain unit, the hob and the filler" .. tag)
+	end
 	ok(names["Living.Kitchen.Splashback1"] and not names["Living.Kitchen.Splashback2"], "one splashback" .. tag)
 end
+KITCHEN.style = "Built"
 
 -- where things are, in the plan's terms (x = lx - 18.5, z = 18.5 - lz)
 local specs = InteriorLayout.build(ap1, nil, false)
 local byName = {}
 for _, s in specs do byName[s.name] = s end
-local fridge = byName["Living.Kitchen.Fridge1"]
+local fridge = byName["Living.Kitchen.Fridge1.Body"]
 ok(math.abs(fridge.pos[3] - 15) < 0.001, "the fridge in the corner by the front wall (lz 2-5)")
-eq(fridge.face[1], -1, "the kitchen faces into the room")
+eq(byName["Living.Kitchen.Hob4.Knob1"].axis[1], -1, "the kitchen faces into the room")
+ok(byName["Living.Kitchen.Fridge1.Door"].pos[1] < fridge.pos[1], "the fridge's doors in front of it")
+ok(byName["Living.Kitchen.Fridge1.Door.Handle"].pos[3] < 15, "its handles on the sink's side, away from the wall")
 ok(math.abs(byName["Living.Kitchen.Filler"].pos[3] - 4) < 0.001, "the filler at the hall end (lz 14-15)")
+-- Julie (2026-12-27): "it should be bigger and centered under the stove": the oven fills its 3-wide
+-- unit, and the hob, the hood's canopy and its chimney sit on the oven's centre line
+local ovenDoor = byName["Living.Kitchen.Hob4.Door"]
+local G = KITCHEN.BUILT.GAP
+ok(math.abs(ovenDoor.size[3] - (KITCHEN.UNIT - G)) < 0.001, "the oven's door the unit's full width")
+for _, n in { "HobTop", "Hob4Above.Canopy", "Hob4Above.Chimney", "Hob4.Controls", "Hob4.Handle", "Hob4.Display" } do
+	local s = byName["Living.Kitchen." .. n]
+	ok(s ~= nil and math.abs(s.pos[3] - ovenDoor.pos[3]) < 0.001, "on the oven's centre line: " .. n)
+end
+ok(math.abs(byName["Living.Kitchen.Hob4.Knob1"].pos[3] + byName["Living.Kitchen.Hob4.Knob4"].pos[3] - 2 * ovenDoor.pos[3]) < 0.001,
+	"the knobs evenly either side")
+eq(byName["Living.Kitchen.Hob4Above.Chimney"].pos[2] + byName["Living.Kitchen.Hob4Above.Chimney"].size[2] / 2, 11 - 0.02,
+	"the hood's chimney to the ceiling")
+-- the sink's bowl fills the worktop's hole, under its rim; the unit's body stops under the bowl
+local bowl = byName["Living.Kitchen.Sink.Bowl1.Bottom"]
+local back1 = byName["Living.Kitchen.Worktop1.Back1"]
+local front1 = byName["Living.Kitchen.Worktop1.Front1"]
+-- the run faces -x, so the wall (behind) is at high x
+ok(math.abs(back1.pos[1] - back1.size[1] / 2 - (bowl.pos[1] + bowl.size[1] / 2)) < 0.001
+	and math.abs(front1.pos[1] + front1.size[1] / 2 - (bowl.pos[1] - bowl.size[1] / 2)) < 0.001, "the bowl fills the hole")
+local rim = byName["Living.Kitchen.Sink.Bowl1.RimBack"]
+ok(rim.size[3] > bowl.size[3], "the rim covers the stone's joints either side of the bowl")
+local sinkBody = byName["Living.Kitchen.Sink2.Body"]
+ok(sinkBody.pos[2] + sinkBody.size[2] / 2 < bowl.pos[2] - bowl.size[2] / 2, "the sink unit's body under the bowl")
+local worktopArea = 0
+for _, n in { "Full1", "Back1", "Front1", "Full2" } do
+	local s = byName["Living.Kitchen.Worktop1." .. n]
+	worktopArea += s.size[1] * s.size[3]
+end
+ok(math.abs(worktopArea - (3.2 * 10 - bowl.size[1] * bowl.size[3])) < 0.001, "the stone covers the run, less the bowl")
+ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by plain steel")
+-- the switches: the frames bevelled and the bars on posts, 66 more parts than the flat's 300 allow
+KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = true, true
+for _, m in { false, true } do
+	local extra = InteriorLayout.build(ap1, nil, m)
+	eq(InteriorLayout.count(extra).parts, 352, "bevels and posts: 352 parts" .. (if m then " (mirrored)" else ""))
+	local seen = {}
+	for _, s in extra do
+		ok(not seen[s.name], "names are unique with bevels and posts: " .. s.name)
+		seen[s.name] = true
+		if s.kind == "Wedge" then
+			local i, fc = s.inward :: { number }, s.face :: { number }
+			ok(math.abs(i[1] * fc[1] + i[3] * fc[2]) < 0.001 and math.abs(i[1] ^ 2 + i[2] ^ 2 + i[3] ^ 2 - 1) < 0.001,
+				"a bevel leans across its front: " .. s.name)
+		elseif s.kind == "Rod" then
+			ok(s.axis ~= nil, "a rod's axis: " .. s.name)
+		end
+	end
+end
+KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = false, false
+-- option B, the generated models: one model a unit, the sink's with its own top
+KITCHEN.style = "Models"
+local models = {}
+for _, s in InteriorLayout.build(ap1, nil, false) do models[s.name] = s end
+local mFridge = models["Living.Kitchen.Fridge1"]
+ok(math.abs(mFridge.pos[3] - 15) < 0.001, "models: the fridge in the corner by the front wall")
+eq(mFridge.face[1], -1, "models: the kitchen faces into the room")
+ok(math.abs(models["Living.Kitchen.HobTop"].pos[3] - models["Living.Kitchen.Hob4"].pos[3]) < 0.001,
+	"models: the hob over the oven's middle")
+local mm = {}
+for _, s in InteriorLayout.build(ap1, nil, true) do mm[s.name] = s end
+ok(math.abs(mm["Living.Kitchen.Fridge1"].pos[1] + mFridge.pos[1]) < 0.001, "models mirrored: the kitchen on the other side")
+eq(mm["Living.Kitchen.Fridge1"].face[1], 1, "models mirrored: and facing the other way")
+KITCHEN.style = "Built"
 local stack = byName["Hall.Laundry.Stack"]
 ok(math.abs(stack.pos[1] - (14.4 + 1.2 - 18.5)) < 0.001, "the washer and dryer at the closet's left")
 local tub = byName["Bathroom.Bath.Tub"]
@@ -360,12 +439,50 @@ ok(byName["Bathroom.Bath.Ledge"] ~= nil, "a tiled ledge at the other end")
 eq(byName["Living.CeilingLight4.Shade"].prop, "PendantShade", "a pendant over the table")
 eq(byName["Living.CeilingLight4.Shade"].fallback, "FlushLight", "a flush light until the pendant is made")
 eq(byName["Living.Window2.Cassette"].attrs.Window, "Window2", "the balcony door has its blind")
+-- every opening is lined on both sides and the top, from in front of the paint and tiles back to the
+-- frame (0.55 into the wall), so no brick shows beside a frame (Residential, 2026-12-27)
+for _, r in ap1.rooms do
+	for _, w in r.windows do
+		local base = r.id .. "." .. w.id .. "."
+		local mid = if w.faceZ ~= 0 then w.x else w.z
+		local function along(s: any): (number, number)
+			local i = if w.faceZ ~= 0 then 1 else 3
+			return s.pos[i] - s.size[i] / 2, s.pos[i] + s.size[i] / 2
+		end
+		local function depth(s: any): (number, number)
+			local i = if w.faceZ ~= 0 then 3 else 1
+			local f = if w.faceZ ~= 0 then w.faceZ else w.faceX
+			local at = if w.faceZ ~= 0 then w.z else w.x
+			local a, b = (s.pos[i] - s.size[i] / 2 - at) * f, (s.pos[i] + s.size[i] / 2 - at) * f
+			return math.min(a, b), math.max(a, b)
+		end
+		for _, n in { "LiningLeft", "LiningRight", "LiningTop" } do
+			local s = byName[base .. n]
+			ok(s ~= nil, "a lining: " .. base .. n)
+			if s then
+				local back, front = depth(s)
+				ok(math.abs(back + 0.55) < 0.001, "the lining reaches the frame: " .. base .. n)
+				ok(front >= 0.06 and front <= 0.15, "the lining covers the paint and tiles: " .. base .. n)
+				local a0, a1 = along(s)
+				ok(a0 >= mid - w.width / 2 - 0.001 and a1 <= mid + w.width / 2 + 0.001, "inside the opening: " .. base .. n)
+				eq(s.color, Interiors.TRIM.color, "trim-coloured: " .. base .. n)
+			end
+		end
+		local top = byName[base .. "LiningTop"]
+		if top then ok(math.abs(top.pos[2] + top.size[2] / 2 - w.head) < 0.001, "the top lining at the head: " .. base) end
+		local left = byName[base .. "LiningLeft"]
+		if left then
+			ok(math.abs(left.pos[2] - left.size[2] / 2 - w.sill) < 0.001 and math.abs(left.pos[2] + left.size[2] / 2 - w.head) < 0.001, "the side linings from sill to head: " .. base)
+		end
+	end
+end
 local mspecs = InteriorLayout.build(ap1, nil, true)
 local mByName = {}
 for _, s in mspecs do mByName[s.name] = s end
-ok(math.abs(mByName["Living.Kitchen.Fridge1"].pos[1] + fridge.pos[1]) < 0.001, "mirrored: the kitchen on the other side")
-eq(mByName["Living.Kitchen.Fridge1"].face[1], 1, "mirrored: and facing the other way")
-ok(math.abs(mByName["Living.Kitchen.Fridge1"].pos[3] - 15) < 0.001, "mirrored: the fridge still by the front wall")
+ok(math.abs(mByName["Living.Kitchen.Fridge1.Body"].pos[1] + fridge.pos[1]) < 0.001, "mirrored: the kitchen on the other side")
+eq(mByName["Living.Kitchen.Hob4.Knob1"].axis[1], 1, "mirrored: and facing the other way")
+ok(math.abs(mByName["Living.Kitchen.Fridge1.Body"].pos[3] - 15) < 0.001, "mirrored: the fridge still by the front wall")
+ok(mByName["Living.Kitchen.Fridge1.Door.Handle"].pos[3] < 15, "mirrored: its handles still on the sink's side")
 -- a record changes only the finishes
 local urban = InteriorLayout.build(ap1, { Look = "UrbanLiving" }, false)
 local uByName = {}
@@ -384,6 +501,83 @@ local fitting = InteriorLayout.fitting("Living", room(ap1, "Living").lights[4], 
 eq(#fitting, 3, "a flush light: its rim, its diffuser and its light")
 eq(fitting[3].brightness, 1.2, "the shell's own light: brightness 1.2")
 eq(fitting[3].range, 16, "and the point's range")
+
+-- The table for four: four chairs, two along each long side, inside its place with room to walk
+local T4 = Interiors.TABLE_FOR_FOUR
+eq(#T4.chairs, 4, "four chairs")
+local front, behind = 0, 0
+local x0, x1, z0, z1 = -T4.table.w / 2, T4.table.w / 2, -T4.table.d / 2, T4.table.d / 2
+for i, c in T4.chairs do
+	if c[2] > 0 then front += 1 else behind += 1 end
+	local cz0, cz1 = math.abs(c[2]) - T4.chair.d / 2, math.abs(c[2]) + T4.chair.d / 2
+	ok(cz0 < T4.table.d / 2 and cz1 > T4.table.d / 2, "chair " .. i .. ": its seat tucked under the top, its back clear")
+	ok(math.abs(c[1]) + T4.chair.w / 2 < T4.table.w / 2 - 0.2, "chair " .. i .. ": between the table's end legs")
+	x0, x1 = math.min(x0, c[1] - T4.chair.w / 2), math.max(x1, c[1] + T4.chair.w / 2)
+	z0, z1 = math.min(z0, c[2] - T4.chair.d / 2), math.max(z1, c[2] + T4.chair.d / 2)
+	for j, o in T4.chairs do
+		if j > i and o[2] * c[2] > 0 then
+			ok(math.abs(o[1] - c[1]) >= T4.chair.w + 0.3, "chairs " .. i .. " and " .. j .. " apart")
+		end
+	end
+end
+ok(front == 2 and behind == 2, "two along each long side")
+local dining
+for _, p in room(ap1, "Living").spots do
+	if p.id == "DiningTable" then dining = p end
+end
+ok(math.abs(dining.w - T4.place.w) < 0.001 and math.abs(dining.d - T4.place.d) < 0.001, "the place is 6.8 x 5.2")
+ok(x1 - x0 <= T4.place.w and z1 - z0 <= T4.place.d, string.format("the set fits its place (%.2f x %.2f)", x1 - x0, z1 - z0))
+
+-- Julie's walk-through of A2: every look's pieces in their places
+for _, look in Interiors.LOOKS do
+	if look.id ~= Interiors.PLAIN then
+		local pieces = Interiors.TEST_FURNISHING[look.id]
+		ok(pieces ~= nil, "a walk-through list for " .. look.id)
+		if pieces then
+			for _, m in { false, true } do
+				local specs, missing = InteriorLayout.furnish(ap1, pieces, m)
+				eq(#missing, 0, look.id .. ": every piece has its place" .. (if m then " (mirrored)" else ""))
+				local count = 0
+				for _ in pieces do count += 1 end
+				eq(#specs, count, look.id .. ": every piece drawn")
+				local seen = {}
+				for _, s in specs do
+					ok(not seen[s.name], "a piece's name is unique: " .. s.name)
+					seen[s.name] = true
+					ok(s.fit == "floor" or s.fit == "wall" or s.fit == "on", "drawn as made: " .. s.name)
+				end
+			end
+			eq(pieces["Living.Sofa"], look.id .. "Sofa", look.id .. ": its own sofa")
+			eq(pieces["Living.DiningTable"], "SampleTableForFour", look.id .. ": the table for four")
+		end
+	end
+end
+ok(Interiors.TEST_FURNISHING.ModernComfort["Living.Picture1"] ~= Interiors.TEST_FURNISHING.UrbanLiving["Living.Picture1"],
+	"each look's own print in the living room")
+do
+	local specs, missing = InteriorLayout.furnish(ap1, Interiors.TEST_FURNISHING.ModernComfort, false)
+	local by = {}
+	for _, s in specs do by[s.name] = s end
+	local sofa = by["Living.Sofa.Piece"]
+	ok(math.abs(sofa.pos[1] - ((1.6 + 12.2) / 2 - 18.5)) < 0.001 and math.abs(sofa.pos[3] - (18.5 - (1.2 + 6.4) / 2)) < 0.001
+		and sofa.pos[2] == 0, "the sofa in the middle of its place, on the floor")
+	eq(sofa.face[2], -1, "the sofa faces the TV")
+	eq(sofa.fit, "floor", "the sofa stands on the floor")
+	local pic = by["Bedroom1.Picture1.Piece"]
+	eq(pic.fit, "wall", "the picture over the bed hangs on the wall")
+	eq(pic.pos[2], 8.6, "at 8.6")
+	local vase = by["Bedroom1.Tabletop1.Piece"]
+	eq(vase.fit, "on", "the vase set stands on the chest")
+	eq(vase.pos[2], 4, "on its top, at 4")
+	eq(#missing, 0, "nothing missing")
+	local mspecs = InteriorLayout.furnish(ap1, Interiors.TEST_FURNISHING.ModernComfort, true)
+	local mby = {}
+	for _, s in mspecs do mby[s.name] = s end
+	ok(math.abs(mby["Living.Sofa.Piece"].pos[1] + sofa.pos[1]) < 0.001, "mirrored: the sofa on the other side")
+	eq(mby["Bedroom1.Chest.Piece"].face[1], -by["Bedroom1.Chest.Piece"].face[1], "mirrored: the chest faces the other way")
+	local _, unknown = InteriorLayout.furnish(ap1, { ["Living.Nowhere"] = "X", Stray = "Y" }, false)
+	eq(#unknown, 2, "a key with no place is reported, not drawn")
+end
 
 print(string.format("interiors: %d passed, %d failed", passed, failed))
 if failed > 0 then error("interiors tests failed") end

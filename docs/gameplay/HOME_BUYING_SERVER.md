@@ -1,6 +1,6 @@
 # Home buying: what the phone asks and what the server answers (Gameplay, 2026-12-27)
 
-**Status: written and tested on the branch `gameplay/home-buying`, repo only.** Nothing is in Studio. One switch opens it all,
+**Status: on main since 2026-12-27 (bfa2f45), repo only, switched off.** Nothing is in Studio. One switch opens it all,
 `Levels.HOMES_FOR_SALE`, off until Level 16. While it's off, `GetHomeMarket` answers `{ open = false }`, every request below is refused
 with `Closed`, and the Home app gets exactly what it gets today.
 

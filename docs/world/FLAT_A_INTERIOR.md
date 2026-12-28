@@ -1,8 +1,12 @@
 # Block A's flat: the inside (Interior Design, 2026-12-27)
 
-**Status: on disk, not in Studio yet.** Studio work waits for the next coordinated save. Then the new models are made
-(each needs Julie's yes, below), the flat is drawn, and pictures go to Julie through Executive Development before a
-second flat is started.
+**Status: in Studio, not saved (2026-12-27).** The 13 models are made and kept in Studio's server storage
+(`ServerStorage.InteriorProps`), where players never download them; version 144 (a safety save) holds the first 13,
+and the retake's new drawer unit and oven wait for the next save. Flat A2 was drawn for pictures in test plays only.
+Nothing is drawn for players yet. The retake's pictures went to Julie through Executive Development (section 10),
+and a second flat waits for their answer (section 9). After the retake Julie asked for the kitchen to be redone and
+the table for four to have all four chairs (section 11). Smooth walls are approved and on main; they go into Studio
+at Interior Design's next turn.
 
 **What it's built on:**
 - [HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md) section 5, approved by Julie on 2026-12-27;
@@ -43,21 +47,49 @@ screen changes.
 **Until a model is made, nothing stands in its place.** The pendant is the exception: a flush light hangs there instead,
 so the table is never dark.
 
+**Three materials changed after the first pictures (2026-12-27):**
+- **The worktop** is Roblox's marble, pale stone. Granite showed dark brown.
+- **The hob** is a plain black top with a faint shine.
+- **The mirror** is pale silver glass (196, 202, 206) with no shine. Foil, tried first, looked crumpled in the lit
+  pictures (the retake, 2026-12-27).
+
+Any shine shows the blue sky inside a room, so neither the hob nor the mirror has one. Glass with no shine set, in
+a pale colour, shows a soft highlight and no sky.
+
 ## 3. Light enough for a phone
 
 | | Flat A, as laid out | The budget for a flat |
 |---|---|---|
-| Parts | **162** (living room and kitchen 73, hall and closet 35, bathroom 31, bedroom 23) | 300 |
+| Parts | **183** (living room and kitchen 88, hall and closet 35, bathroom 34, bedroom 26), with the window linings of section 10; Studio has the 162 measured below | 300 |
 | Lights | **8**, none with a shadow | 12 |
-| Models | **14** placed, **12** different | 45 |
-| Triangles | at most 33,000 for the new models as drawn (each one's cap in section 8); the reused three measured in Studio | 150,000 |
+| Models | **13** placed, **12** different | 45 |
+| Triangles | **22,702** as drawn: the new models 15,800 (the wall cupboard twice), the toilet 2,456, the basin on its vanity 1,860, the kitchen tap 2,586 | 150,000 |
 
 **It's drawn only near the owner's own flat.** It's drawn when they come within about 60 studs and cleared beyond about
-90. Everywhere else it costs nothing. The Studio turn measures it on the phone before a second flat is started. If a
-view inside reads heavier than the busiest view outside the apartments, the inside is cut down. The town, the trees
-and their shadows are never touched.
+90. Everywhere else it costs nothing. If a view inside reads heavier than the busiest view outside the apartments,
+the inside is cut down. The town, the trees and their shadows are never touched.
 
-**A look only changes colours.** Keep it plain and the three looks draw the same 162 parts.
+**Measured in Studio, 2026-12-27** (a test play, flat A2 drawn with the samples and the five pictures in, highest
+quality, shadows left out as in every Westbridge measurement):
+
+| Standing in | Furnished: triangles / draw calls | The same view, empty | What the inside adds |
+|---|---|---|---|
+| The kitchen | 57,122 / 136 | 40,545 / 121 | 16,577 / 15 |
+| The bathroom | 127,839 / 105 | 117,083 / 98 | 10,756 / 7 |
+| The living room | 54,186 / 81 | 39,143 / 70 | 15,043 / 11 |
+| The dining end | 108,586 / 148 | 96,378 / 141 | 12,208 / 7 |
+| The bedroom | 52,491 / 238 | 38,553 / 228 | 13,938 / 10 |
+| Looking out of the front windows | 2,022,833 / 614 | 2,021,049 / 612 | 1,784 / 2 |
+
+- **The busiest street view outside the block** (in front, looking at it) reads 1,500,582 / 432. Behind it: 889,333 /
+  361; beside it: 856,237 / 290.
+- **Every room reads far lighter than the street.** The one heavier view is the town through the front windows, and
+  the inside adds 1,784 triangles to it. Nothing is cut.
+- **Frame time and memory aren't Studio figures.** Studio read 29 to 65 ms a frame in every view, with or without the
+  inside, while several Studio sessions were running. The phone's own Performance Stats give the real numbers once
+  owners can see their inside.
+
+**A look only changes colours.** Keep it plain and the three looks draw the same 183 parts.
 
 ## 4. The models to make (approved: Julie, 2026-12-27, "Yes, make them")
 
@@ -94,6 +126,9 @@ each are made only after Julie has seen these.
 **13 models in all.** Nothing else in the flat needs making.
 
 ## 5. The Studio turn, once Executive Development puts Interior Design on the line
+
+**Done, 2026-12-27:** steps 1 to 7. The models are in section 9, the measurements in section 3, and the 16 pictures in
+`captures/interiors-2026-12-27/` (not committed).
 
 1. Bring the new modules into Studio and check their sums. Rojo is off, so it's done by hand.
 2. Residential moves its rooms and places into the game (`Config/HomePlans`), unless it's already there.
@@ -147,7 +182,7 @@ no separate drawing is needed.
 | `src/shared/Util/InteriorRecord.luau` | How a home's saved look and changes become each room's walls and floor; whether a change may be bought, and its price; what a new look costs |
 | `src/shared/Util/InteriorLayout.luau` | Every part, model and light inside one home, worked out from Residential's plan and the owner's save |
 | `src/client/Controllers/InteriorDraw.luau` | Draws that on the owner's screen, in its own folder |
-| `tests/interiors.luau` | 3,376 checks, run with `lune run tests/interiors` |
+| `tests/interiors.luau` | 3,789 checks, run with `lune run tests/interiors` |
 
 **Checked on disk:** every check passes. Changing a look costs $450 in this flat from Keep it plain to Urban Living,
 the plan's own figure. The hall and laundry closet can't be bought on their own: they go with the living room.
@@ -164,7 +199,8 @@ the plan's own figure. The hall and laundry closet can't be bought on their own:
 - **After each one:**
   - turn it so its front looks along −Z, as the furniture's does;
   - name it as in the "Name" column;
-  - keep it with the interior's models (ReplicatedStorage's InteriorProps for this turn).
+  - keep it with the interior's models (`ServerStorage.InteriorProps`, kept on the server: no player downloads them
+    until the inside is drawn on their screen).
 - **A poor result** (a block-like look, a second object, a missing part, the wrong colour): try again with the
   wording sharpened. It's never swapped for a catalog model without asking.
 
@@ -189,3 +225,292 @@ the plan's own figure. The hall and laundry closet can't be bought on their own:
 - the 4 samples come to 19,000.
 
 The flat's limit is 150,000, and the toilet, basin and tap are measured in the turn.
+
+## 9. What the generator made (2026-12-27)
+
+All 13 were made in Studio's generator, one at a time. Making several at once failed every time ("Rate limit
+exceeded"). Each was turned to face −Z and named, then kept in `ServerStorage.InteriorProps`. Each carries its
+triangles. The samples are marked "Modern Comfort, not for sale".
+
+| # | Name | Kept at (studs) | Triangles | Tries | Unlike the wording |
+|---|---|---|---|---|---|
+| 1 | KitchenFridge | 3 × 7.9 × 3.1 | 1,442 | 1 | Side-by-side doors with a water dispenser, not fridge above and freezer below |
+| 2 | KitchenSinkUnit | 3 × 3.3 × 3.1 | 1,306 | 1 | |
+| 3 | KitchenOvenUnit | 3 × 3.15 × 3.1 | 1,268 | 4 | The first oven's door showed the room behind it; the second and third had a see-through window with racks inside. The fourth (the retake) has a closed black front |
+| 4 | KitchenDrawerUnit | 3 × 3.15 × 3.1 | 2,164 | 4 | The first had brass handles and an oak top; the second a broken splashback; the third was cream-yellow. The fourth (the retake) is the same white as the other units |
+| 5 | KitchenWallCabinet | 3 × 2.4 × 1.2 | 948 | 2 | The first had black handles |
+| 6 | KitchenHood | 2.6 × 2.4 × 1.2 | 602 | 1 | |
+| 7 | LaundryStack | 2.4 × 6.2 × 2.6 | 3,002 | 1 | |
+| 8 | BathTub | 6.6 × 2.0 × 3.0 | 3,082 | 2 | The first was a freestanding oval. The kept one's sides taper slightly |
+| 9 | PendantShade | 1.6 × 1.0 × 1.6 | 1,498 | 2 | The first was a grey bell. The kept one has a small cap on a stem at its top |
+| 10 | SampleWardrobe | 2.0 × 8.4 × 1.9 | 1,174 | 2 | The first was squat, like a toy |
+| 11 | SampleChest | 3.4 × 4.0 × 1.9 | 1,698 | 2 | The first had oversized knobs. The kept one's corners are less rounded |
+| 12 | SampleDressingTable | 2.9 × 3.6 × 1.9 | 2,428 | 1 | The mirror stands in the middle, not at one end |
+| 13 | SampleTableForFour | 6.6 × 2.94 × 3.79 | 3,830 | 3 | One chair on each side, not two along each long side. The first was square and chunky; the second had six chairs |
+
+**Sizes:** the generator keeps a model's own proportions inside the box. Models 1 to 12 were then fitted to their
+boxes; the fridge was checked at full height and looks natural. The table keeps its own size, because fitting it
+would stretch the chairs. It stands in its 6.8 × 5.2 place with room to spare.
+
+**In all:** 24,442 triangles for the 13 since the retake (23,982 before). As drawn, the flat's own models come to 15,800 and the four samples to 10,304
+(the wardrobe twice, as in the pictures).
+
+**Wording added on second and third tries, inside the same 13:**
+- the oven: "an opaque dark black glass door and a silver bar handle, a slim steel control panel with two knobs";
+- handles: "silver", never brass or black;
+- the drawer unit and the wall cupboard: "a simple box", "catalogue photo";
+- the bath: "rectangular, not oval";
+- the pendant: "a dome, not a bell";
+- the table: "exactly four chairs", "nothing at the two short ends". It still put one at each end.
+
+**The places checked with the real models (Residential's):** every piece stands in its place:
+- the kitchen run, the laundry closet, the bath alcove;
+- the two wardrobes, the dressing table and the chest on the bedroom's front and side walls;
+- the table at the dining end.
+
+The five wall places and the top of the chest work at their heights. The pictures show them filled with Julie's framed
+paintings: Lake at Sunrise, Wildflowers in a Jar, Olive Branch, Morning Coffee and Maple Street in Autumn. The chest
+holds the Modern Comfort vase set.
+
+**Before owners see their inside:**
+- the drawing joins the owner's screen (`InteriorController`);
+- the models reach that screen only when needed, as the furniture's do.
+
+That comes with the home's saved look (Gameplay), and with the phone's try-a-look call (section 5).
+
+## 10. Retaking the room pictures (Residential's review, 2026-12-27)
+
+Residential checked 13 of the 16 pictures. The places, the kitchen, the bathroom and the four samples are right. Three
+things need a new Studio turn, which Executive Development schedules. **Julie shouldn't judge the colours from the
+first set.**
+
+**1. Lit as a player sees it.** The first set was taken in Studio's edit view. There, the room's lamps don't light it:
+- the warm white walls read grey on one wall, blue on another and cream on a third;
+- the oak floor reads very orange;
+- the thin white lines near the top are Studio's own overlay.
+
+Residential's picture of the same plan in a test play (`captures/residential-12ac/42-flat-living-room.jpg`) shows even
+warm white walls. The retake is taken in the player's view during a test play, with the condo's ceiling lights on.
+
+**2. Finished with the furniture the shop already sells.** Each look gets its own collection's sofa, TV, bed and side
+table. They're pictures only: nothing new is made or uploaded. Every piece fits its place on sheet 31:
+
+| Place | Its size | Modern Comfort | Urban Living | Natural Retreat |
+|---|---|---|---|---|
+| Sofa | 10.6 × 5.2 | 10.42 × 5.02 | 10.39 × 4.87 | 10.50 × 3.88 |
+| TV | 8.0 × 2.1 | 6.8 × 1.85 | 7.3 × 2.0 | 7.2 × 1.85 |
+| Bed | 8.2 × 11.5 | 8.2 × 11.5 | 8.2 × 11.0 | 8.2 × 11.2 |
+| Side table | 2.6 × 2.6 | 2.6 × 2.6 | 2.6 × 2.6 | 2.6 × 2.6 |
+
+- **One plain set stays without furniture,** because that's what a buyer gets.
+- **The picture over the bed goes up from 7.5 to 8.6 (Residential's yes, 2026-12-27).** At 7.5, every frame's bottom
+  edge sat below the Modern Comfort headboard (6.5). At 8.6 the square frame runs from 6.6 to 10.6, under the 11.0
+  ceiling, so all three shapes fit. The place stays "proposed".
+  - **Interior Design makes the change at the start of the retake turn, not before,** so the file on disk matches
+    Studio for the coming save.
+  - It's one number in Bedroom1's `w.decor("Picture1", "Wall", 9.9, 36, 7.5, "front"`, made in three places:
+    `src/shared/Config/HomePlans.luau`, Studio's `Shared.Config.HomePlans` and `ServerStorage.WestbridgeKit.HomePlans`.
+  - Each then reads 18488 / 259776531, sha1 3a04aa312385, checked on a scratch copy.
+  - **To check in the pictures:** whether a wide frame looks lost at 8.6 over a low headboard (Natural Retreat's is 5.2).
+    If it does, Residential chooses between a lower place and wide frames only.
+
+**3. No brick beside the window frames: fixed on disk.** The shell's brick is 0.5 thick and its frame stops 0.45 in
+from the outside, so a thin strip of brick showed between the frame and the paint.
+- The drawing now lines both sides and the top of each opening, in the skirting's colour. Each lining runs from just
+  in front of the paint and tiles back to the frame. The shell's own sill covers the bottom.
+- That's three parts an opening, 21 in the flat. Flat A is now 183 parts (the limit is 300).
+- Only the owner sees it, with the blinds up, so the shells of the brick homes aren't touched.
+
+**Executive Development's additions (2026-12-27, after seeing the 16 pictures):**
+- **Smooth painted walls.** The walls read as bare concrete, blotchy and grey, because the paint was Roblox's plaster
+  material. The retake's pictures show the walls in Roblox's smooth material, in the same 12 colours, drawn in the test
+  play only. The colour list (`Interiors.PAINT_MATERIAL`) stays plaster until Julie says yes, because office A's
+  paint board must show the same finish as the list (tests/run checks it); the list and World's board change together.
+  **Julie said yes (2026-12-27):** the list is smooth on main (2e8c816, with World's boards); ceilings stay plaster.
+- **A white drawer unit.** The drawer unit came out cream-yellow beside the white units. It's made again within the
+  13, with this wording: "A single kitchen base cabinet with three drawers, photorealistic catalogue photo. Pure
+  bright white matte shaker-style drawer fronts and body, the same cool white as a white kitchen, not cream, not
+  ivory, not yellow. Three equal drawers, each with one long silver bar handle. Recessed plinth. Flat plain top with
+  no worktop. Flat back for a wall. A simple box. No other objects." (3 × 3.15 × 3.15, cap 3,000.) It's checked
+  beside the sink unit in the lit kitchen.
+- **The oven door** is checked again in good light. If it still looks see-through, it's made again too.
+- **The wardrobe and the chest** should read as cream, not grey-green. If they still look grey-green with the lights
+  on, Executive Development is told.
+
+**How the retake turn runs:**
+1. Claim the Studio line. Bring Interiors, InteriorLayout and the three HomePlans copies (the picture over the bed at
+   8.6) into Studio and check their sums.
+2. In Edit: make the drawer unit again, and the oven if needed; swap them into `ServerStorage.InteriorProps`.
+3. One test play. Everything for the pictures is drawn on the play's own server: the condo, the samples, the shop's
+   furniture, the five pictures. The shell's blinds and light fittings are hidden there too. All of it vanishes when
+   the play stops, so nothing in the saved place changes but the models and modules above.
+4. The pictures from the player's view, with the condo's ceiling lights on. No Studio grid lines show in that view.
+5. Stop the play, check nothing is left, commit, and put QA on the line.
+
+**The pictures for Julie (about eight):**
+1. to 4. the four samples (10 to 13), close up;
+5. the kitchen;
+6. the bathroom;
+7. the bedroom;
+8. to 10. the living room in each look, with its own collection's furniture.
+
+The five wall places and the chest top are filled in those pictures. With the pictures, Julie hears where a model
+differs from the approved list (section 9).
+
+**The retake, done (Interior Design's Studio turn, 2026-12-27; nothing saved):**
+- **In Studio (Edit):** Interiors (the mirror below), InteriorLayout (the linings) and the three HomePlans copies (the
+  picture over the bed at 8.6) match main. The new drawer unit and oven are in `ServerStorage.InteriorProps`.
+- **Walls:** compared in the lit kitchen. Plaster is the blotchy grey; the smooth material reads as clean paint in its
+  true colour. The pictures show it smooth. It waits for Julie's yes, with office A's board (above).
+- **Drawer unit:** the fourth try is the same cool white as the sink unit.
+- **Oven:** the old door still looked open in good light (a pale inside with a rack). The third try had a window
+  with racks; the fourth has a closed black front.
+- **Wardrobe and chest:** with the lights on they read cream, beside natural oak; a little khaki in shadow, not
+  grey-green.
+- **Mirror:** the foil looked crumpled in the lit bathroom. It's now pale silver glass with no shine (section 2).
+- **The picture over the bed at 8.6:** fine over Modern Comfort's headboard (6.5). Over Natural Retreat's low one (5.2)
+  it sits a little high, but it doesn't look lost.
+- **Linings:** white reveals at every window; no brick shows beside the frames.
+- **Pictures** (`captures/interiors-2026-12-27-retake/`, not committed): 01 to 04 the samples, 05 the kitchen (05b
+  close), 06 the bathroom, 07 the bedroom (Modern Comfort), 08 to 10 the living room in each look with its own
+  sofa, TV set and print, 11 the Natural Retreat bedroom (the picture at 8.6), 12 and 13 the walls before and now.
+
+## 11. The kitchen redone, and the table for four (Julie, 2026-12-27)
+
+Julie's words on the retake pictures: "the table for four ismissing 2 chairs and the oven looks weird. it think it
+should be bigger and centered under the stove", then "we could definitely do better on the kitchen it looks like water
+color". Executive Development asked for the whole kitchen to be redone, two ways, compared in the same view and light.
+
+**What went wrong:** the generator paints soft, smudged shading into large plain fronts, so clean white shows as
+grey blotches. It also made the oven as an oven plus a narrow cupboard, which put the oven off the hob's line.
+
+### Option A: built to size (drawn first, `Interiors.KITCHEN.style = "Built"`)
+
+Every unit is made of plain parts in Roblox's own materials: one even white, sharp edges, nothing painted on.
+- **Fronts:** shaker doors and drawers (a flat panel inside a raised frame), 0.03 gaps between them that show darker,
+  like a real shadow line, and a dark plinth set back underneath.
+- **Handles:** brushed steel bars: upright at the doors' inner corners, across the drawers' middles.
+- **Fridge-freezer:** stainless steel, the freezer below, upright handles on the sink's side (in the mirrored flats
+  too). It stands in a white housing with a cabinet over it, up to the wall cupboards' top.
+- **Oven:** full width (3 studs), black glass door with a lighter window, a steel bar handle, and a steel control strip
+  above with four knobs and a small black display. The hob, the hood's canopy and its chimney sit on the oven's centre
+  line; the tests check it.
+- **Hob:** black glass with four cooking rings a shade lighter (both options).
+- **Hood:** a steel box canopy with its chimney up to the ceiling.
+- **Worktop:** one pale stone top over all four base units, the sink's included. A steel bowl is set into it, with its
+  drain and a flat rim. The stone's pieces meet only under that rim.
+- **Tap:** the one model left, its own texture replaced by plain steel.
+- **Cost:** 115 parts, the flat 286 of its 300.
+
+Two switches, both off, for Julie to judge from a close picture:
+- **Bevelled frames:** a 45-degree edge inside each frame. 40 more parts.
+- **Bars on posts:** instead of flat bars. 26 more parts.
+
+With both the flat is 352 parts, so they'd need the flat's limit raised to about 360.
+
+### Option B: the best generated version (`style = "Models"`, the same layout as before)
+
+Six models made again, each asked for flat, even colour with no shading painted in. Names stay; the current ones are
+replaced only in the turn's copy until Julie picks. Wording (cap 3,000 triangles each):
+
+| Model | Box (w × h × d) | Wording |
+|---|---|---|
+| KitchenFridge | 3 × 7.9 × 3.15 | "A tall stainless steel fridge-freezer in a white kitchen housing, photorealistic catalogue photo. The fridge door on top and the freezer door below, both flat brushed stainless steel, with long upright steel bar handles on the left. Above the fridge, one white shaker cabinet door. White side panels the full height. Every surface one flat even colour, clean white and clean brushed steel, evenly lit, no shadows, no smudges, no dirt, no gradients. Flat back for a wall. A simple tall box. No other objects." |
+| KitchenSinkUnit | 3 × 3.3 × 3.2 | "A white kitchen sink base cabinet with its own pale marble worktop, photorealistic catalogue photo. Two white shaker cabinet doors with sharp square edges and short upright brushed steel bar handles. A rectangular stainless steel sink set into the marble top, with a plain flat rim. Every surface one flat even colour, clean white, clean pale marble, clean brushed steel, evenly lit, no shadows, no smudges, no gradients. Flat back for a wall. A simple box. No tap. No other objects." |
+| KitchenOvenUnit | 3 × 3.15 × 3.1 | "One full-width built-in oven unit, photorealistic catalogue photo. The oven fills the whole width of the white kitchen base cabinet, with no cupboard or drawer beside it. A black glass oven door with one long brushed steel bar handle across its top, a brushed stainless steel control strip above it with four round steel knobs. A dark recessed plinth. Flat plain top with no worktop, flat back for a wall. Every surface one flat even colour, evenly lit, no shadows, no smudges, no gradients. A simple box. No other objects." |
+| KitchenDrawerUnit | 3 × 3.15 × 3.15 | "A white kitchen base cabinet with three equal drawers, photorealistic catalogue photo. Crisp white shaker drawer fronts with sharp square frame edges, each drawer with one long brushed steel bar handle across its middle. A dark recessed plinth. Flat plain top with no worktop, flat back for a wall. Every surface one flat even colour, clean pure white and clean brushed steel, evenly lit, no shadows, no smudges, no grey patches, no gradients. A simple box. No other objects." |
+| KitchenWallCabinet | 3 × 2.4 × 1.2 | "A white kitchen wall cabinet with two doors, photorealistic catalogue photo. Two crisp white shaker doors with sharp square frame edges, each with a short upright brushed steel bar handle near its bottom inner corner. Flat back for a wall. Every surface one flat even colour, clean pure white and clean brushed steel, evenly lit, no shadows, no smudges, no grey patches, no gradients. A simple box. No other objects." |
+| KitchenHood | 3 × 2.4 × 1.2 | "A stainless steel box cooker hood, photorealistic catalogue photo: a flat rectangular canopy with a straight rectangular chimney rising from its middle. Clean brushed stainless steel in one flat even colour, evenly lit, no shadows, no reflections, no smudges, no blue tint, no gradients. Flat back for a wall. No other objects." |
+
+B keeps the sink unit's own top, because a generated cabinet is solid: a bowl set into one long worktop would look
+0.15 deep. So B can't have one unbroken top. A generated fridge also keeps its handles on one side, so in the mirrored
+flats they'd face the wall.
+
+### Kitchen models in the Creator Store (links and pictures for Julie only; nothing inserted)
+
+Pictures: `captures/interiors-2026-12-27-kitchen-store/`.
+1. [Realistic Kitchen Pack - Fridge, Stove, Cabinets](https://create.roblox.com/store/asset/113590851474088) (AD
+   Supply, $5.99). Eight models: a French-door fridge, a freestanding range, sink and drawer cabinets, wall cabinets, a
+   dishwasher, a microwave and an island. 16,162 triangles, 53 mesh parts, no scripts, no ratings yet. Dark
+   countertops and a freestanding range, not a built-in oven.
+2. [Kitchen Cabinet Build Kit](https://create.roblox.com/store/asset/16492582688) (free, 98% of 40+ votes). Light oak
+   shaker cabinets, not white. 20,730 triangles, with 28 scripts and 28 sounds that would have to come out and be
+   checked first.
+
+Neither beats A for a clean white kitchen; both are only for Julie to look at.
+
+### The table for four
+
+**The fourth chair doesn't exist.** In picture 01 the left end, both long sides and the right end are all in view,
+and only three chairs are there. Generating one model with four chairs failed three times.
+
+**Remade as two models:** one table and one chair, the chair placed four times, two along each long side, and put
+together in Studio as one model (`SampleTableForFour`, the same name), so it's bought and moved as one piece. The
+chair's mesh downloads once and is drawn four times. The sizes and places are in `Interiors.TABLE_FOR_FOUR`, and the
+tests check them:
+- table 4.6 long × 2.75 high × 2.9 deep;
+- chairs 1.65 wide × 3.05 high × 1.8 deep, at 1.1 either side of the middle and 1.65 in front of and behind it,
+  each facing the table with its seat tucked under the top;
+- the set takes 4.6 × 5.1 of its 6.8 × 5.2 place, leaving 1.1 at each end.
+
+Wording (cap 1,500 triangles each; the same honey oak and beige as the first sample):
+- **Table** (4.6 × 2.75 × 2.9): "A modern dining table for four, photorealistic catalogue photo. A rectangular solid
+  honey oak top with softly rounded corners, one even warm oak colour, four slim tapered dark walnut legs at the
+  very corners. Plain flat top with no objects. Evenly lit, no shadows painted on, no dirt. A table only, with no
+  chairs. No other objects."
+- **Chair** (1.65 × 3.05 × 1.8): "A modern dining chair, photorealistic catalogue photo. A slim dark walnut wooden
+  frame with four straight legs, a padded seat and a padded back in plain beige fabric, one even colour each. Seen
+  from the front, facing forward. Evenly lit, no shadows painted on. One chair only, no table. No other objects."
+
+### The wardrobe, the chest and the dressing table
+
+They show the same smudging (pictures 02 to 04). The wardrobe doors are khaki with dark shading painted round
+their edges and light streaks on the frames. The chest is khaki with a jagged drawer line. The dressing table's top
+has light streaks painted on, though its cream drawer is fine. Only a remake fixes painted shading.
+
+**What I'd do:** whichever way Julie picks for the kitchen. If A, build all three from parts the same way: shaker
+fronts in an even cream, and Roblox's own wood material on the frames, legs and tops. The legs would be cylinders,
+and the dressing table's round mirror a framed disc. That's about 25 to 35 parts each. If B, make them again with
+the same "one flat even colour" wording. Their Urban Living and Natural Retreat versions wait until that's settled.
+
+### Interior Design's next Studio turn (after QA and the save)
+
+1. Claim the line. Bring in Interiors (smooth paint, the built kitchen's settings, the table), InteriorLayout (the
+   built kitchen) and InteriorDraw (wedges, rods, plain textures); check their sums.
+2. In Edit: generate B's six models into a turn-only folder, so the saved models change only once Julie picks. Then
+   generate the table and the chair and put the set together as `SampleTableForFour`.
+3. One test play, everything drawn on the play's own server as in the retake. Same view, same light:
+   - A straight on;
+   - A close enough to judge the edges, with and without the two switches;
+   - B straight on and close;
+   - the table from above, all four chairs in view;
+   - the finished kitchen straight on.
+4. Stop the play, check nothing is left, commit, put QA on the line, and send the pictures to Executive Development.
+
+## 12. Julie's walk-through of condo A2 (on disk, 2026-12-27)
+
+Julie walks through the furnished condo on their phone, on Grind Line Test, in the version after Interior Design's
+next turn. It's temporary and comes out before launch.
+- **Who sees it:** the owner and listed testers only. They open A2's door as today, and a small switch offers Keep it
+  plain and the three looks. The visit opens on Modern Comfort.
+- **Everyone else:** they keep seeing a shut door and an empty shell. The models reach only that tester's screen.
+- **Nothing is saved or bought.**
+
+**Who changes which file:**
+
+| Who | File | What |
+|---|---|---|
+| Residential | `src/client/Controllers/HomeTestInside.luau` (new; branch `residential/home-visit`) | The switch. Locked while a look loads; calls `showTest` one look at a time, and `endTest` once the tester is 60 studs from where they were last inside |
+| Residential | `src/server/Services/HomeTestService.luau` | Gives one store per tester (`PlayerGui.HomeTestProps`, with a `Count`). It holds InteriorProps' models and every look's shop pieces from the list below. Grind Line Test only, owner or listed tester, checked on the server. Handed over within 90 studs of A2, taken away past 180 |
+| Interior Design | `src/client/Controllers/InteriorController.luau` | `showTest(homeId, record, pieces, getProp)` loads the look's meshes and pictures (up to 15 seconds), then swaps the drawing in one frame. The shell's blinds and fittings stay hidden and the drawing's lights on until `endTest(homeId)`, balcony and hall included |
+| Interior Design | `src/client/Controllers/InteriorDraw.luau` | Draws the pieces as they were made: never scaled, turned to face their place |
+| Interior Design | `src/shared/Util/InteriorLayout.luau` | `furnish(plan, pieces, mirrored)`: each piece in its HomePlans place. Floor pieces stand in the middle of their place, pictures with their backs on the paint at the place's height, the vase set on the chest's top. Any number of places |
+| Interior Design | `src/shared/Config/Interiors.luau` | `TEST_FURNISHING`, what stands where in each look: its own sofa, TV, bed, side table and living-room print. Every look also gets the four samples (Modern Comfort's, until their other looks are made), the table for four, the four other pictures and the vase set |
+
+Gameplay checked the route: the models stay in ServerStorage and the server hands them over.
+
+**Still to check in Studio before Julie's visit:**
+- what kind of mesh and picture ids the generated models carry: ordinary ones, or temporary ones that might not show
+  outside Studio;
+- both parts played together;
+- the look switch timed on a simulated phone.
