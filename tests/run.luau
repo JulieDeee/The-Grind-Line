@@ -23117,6 +23117,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	-- the building (its inside too), and the marquee along its front: it hides the sky from all of the left
 	-- window (in the place it goes on over the doors, where the look up still finds a way past it)
 	local HOUSE = { -345, -246.5, -10, 40, -727.5, -676.5 }
+	local FREEZER = { x = -276, z = -729.2, w = 4.7, d = 3, lid = 2.6 }
 	local MARQUEE = { -290, -269.2, 11, 12, -740, -727.5 }
 	local ROUND = { x0 = -347.5, x1 = -244, z0 = -730, z1 = -674 }
 	local function along(p: any): (number, number)
@@ -23170,9 +23171,20 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 				end
 			end
 			local wall = { IsA = function(_, class: string) return class == "BasePart" end, CanCollide = true, Transparency = 0 }
+			-- (Studio, 2026-12-28) an ice freezer against the big front window: what's solid of it is a clear block
+			rawset(w.workspace, "GetPartBoundsInBox", function(_, box: any, size: any): any
+				local q = box.Position
+				local over = q.Y - size.Y / 2 < FREEZER.lid
+					and math.abs(q.X - FREEZER.x) < (size.X + FREEZER.w) / 2
+					and math.abs(q.Z - FREEZER.z) < (size.Z + FREEZER.d) / 2
+				return if over then { { CanCollide = true, Transparency = 1, Name = "body_geom" } } else {}
+			end)
 			rawset(w.workspace, "Raycast", function(_, from: any, by: any): any
 				if by.Y < -20 then
-					return { Position = V.new(from.X, 0.8, from.Z), Instance = w.new("Folder"), Normal = V.yAxis }
+					-- (its lid is ground to a look down from over it)
+					local lid = math.abs(from.X - FREEZER.x) < FREEZER.w / 2 and math.abs(from.Z - FREEZER.z) < FREEZER.d / 2
+					local ground = if lid then FREEZER.lid else 0.8
+					return { Position = V.new(from.X, ground, from.Z), Instance = w.new("Folder"), Normal = V.yAxis }
 				end
 				local best = 1
 				for _, b in { HOUSE, MARQUEE } do
@@ -23212,6 +23224,18 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	eq(job.phase, "Working", "on the warehouse floor")
 	local wash, dry = job.steps[2], job.steps[3]
 	eq(wash.last - wash.first + 1, 182, "World's own count of the glass: 182 patches")
+	-- never sent into something solid that isn't seen, or up on it; and no glass is lost for it
+	local front = 0
+	for i = wash.first, wash.last do
+		local at = job.standAt[i]
+		eq(
+			math.abs(at.X - FREEZER.x) >= FREEZER.w / 2 + 0.8 or math.abs(at.Z - FREEZER.z) >= FREEZER.d / 2 + 0.8,
+			true,
+			`patch {i}: not in the freezer, ({at.X}, {at.Z})`
+		)
+		front += if math.abs(job.spots[i].X - FREEZER.x) < 1 and job.normals[i].Z < 0 then 1 else 0
+	end
+	eq(front > 0, true, "and the glass over it is still washed")
 	local function root(): any
 		return p.Character:FindFirstChild("HumanoidRootPart").Position
 	end
@@ -23253,6 +23277,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	eq(job.step, 2, "swept")
 	eq(counted > 0, true, "the last few were counted")
 	-- the windows: a pin on the next from the start, out of the doors and once round
+	local spilled = 0
 	local function round(range: any): ({ any }, number)
 		local order, walked, steps = {}, 0, 0
 		world.advance(0.5)
@@ -23271,6 +23296,24 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 				end
 			end
 			eq(#list > 0, true, "there's glass to do there")
+			-- (the first walk in Studio) the washer's edge wets the next window too, last of all: the guide stays
+			local spare: { [any]: number }, wet = {}, 0
+			for i = range.first, range.last do
+				if not job.cleared[i] then
+					spare[job.windowOf[i]] = (spare[job.windowOf[i]] or 0) + 1
+				end
+			end
+			for i = range.first, range.last do
+				local w = job.windowOf[i]
+				if wet < 3 and w ~= window and not job.cleared[i] and spare[w] > 8 then
+					if (V.new(job.spots[i].X, at.Y, job.spots[i].Z) - at).Magnitude < 6 then
+						table.insert(list, i)
+						spare[w] -= 1
+						wet += 1
+					end
+				end
+			end
+			spilled += wet
 			if order[#order] ~= window then
 				eq(table.find(order, window), nil, "never back to one that's done")
 				eq(info.count.done, #order, `{#order} of 10 done`)
@@ -23284,6 +23327,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	end
 	local washed, far = round(wash)
 	eq(#washed, 10, "10 windows washed, each once")
+	eq(spilled > 10, true, `{spilled} patches wetted on the window beside the guide's`)
 	local sides = {}
 	for _, window in washed do
 		for i = wash.first, wash.last do
@@ -23307,6 +23351,108 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	world.advance(def.estimatedSeconds)
 	eq(JobService.getJob(p), nil, "done")
 	eq(world.data[p].Bank >= def.pay, true, "paid")
+
+	-- again, by a player who'd rather start at another window: after a few seconds' work there, the guide goes
+	-- on from it, and back to the ones left
+	world.advance(20)
+	eq(JobService.reserve(p, site), true, "the same place again")
+	JobService.begin(p, { id = "2", npcId = "Parker", jobId = "LakesideSweep", siteId = site })
+	job = JobService.getJob(p)
+	world.moveTo(p, -323, 3.8, -700)
+	world.advance(1)
+	while job.step == 1 do
+		for i = job.steps[1].first, job.steps[1].last do
+			if not job.cleared[i] then
+				world.moveTo(p, job.spots[i].X, 3.8, job.spots[i].Z)
+				world.advance(1)
+				world.send(p, "JobAction", { i })
+				break
+			end
+		end
+	end
+	wash = job.steps[2]
+	world.advance(0.5)
+	local function led(): (any, any)
+		local to = world.last("JobUpdate").target
+		for i = wash.first, wash.last do
+			if (job.standAt[i] - to).Magnitude < 0.1 then
+				return job.windowOf[i], to
+			end
+		end
+		return nil, nil
+	end
+	eq(led(), washed[1], "the closest first, as before")
+	-- (the biggest one farther on, though not the last)
+	local glass, place = {}, 0
+	for k = 3, 9 do
+		local list = {}
+		for i = wash.first, wash.last do
+			if job.windowOf[i] == washed[k] then
+				table.insert(list, i)
+			end
+		end
+		if #list > #glass then
+			glass, place = list, k
+		end
+	end
+	local mine = washed[place]
+	eq(#glass >= 10, true, `a window with some work in it: {#glass}`)
+	world.moveTo(p, job.standAt[glass[1]].X, 3.8, job.standAt[glass[1]].Z)
+	world.advance(1)
+	for k, i in glass do
+		world.moveTo(p, job.standAt[i].X, 3.8, job.standAt[i].Z)
+		world.send(p, "JobAction", { i })
+		world.advance(0.5)
+		if k == 4 then
+			eq(led(), washed[1], "two seconds at another window: not yet a choice")
+		elseif k == 9 then
+			eq(led(), mine, "it's theirs now")
+		end
+	end
+	eq(led(), washed[place + 1], "and on from there")
+	-- the rest with the pin, but the second window last: the wipe doesn't start there and go off one way, to come
+	-- all the way back for the first; the short end comes first
+	local function clean(window: any)
+		for i = wash.first, wash.last do
+			if job.windowOf[i] == window and not job.cleared[i] then
+				world.moveTo(p, job.standAt[i].X, 3.8, job.standAt[i].Z)
+				world.advance(0.5)
+				world.send(p, "JobAction", { i })
+			end
+		end
+	end
+	for k = 10, 1, -1 do
+		if k ~= 2 then
+			clean(washed[k])
+		end
+	end
+	clean(washed[2])
+	world.advance(0.5)
+	eq(job.step, 3, "washed")
+	wash = job.steps[3]
+	local wiped = {}
+	for _ = 1, 400 do
+		if job.step ~= 3 or JobService.getJob(p) ~= job then
+			break
+		end
+		local window, to = led()
+		if wiped[#wiped] ~= window then
+			table.insert(wiped, window)
+		end
+		local list = {}
+		for i = wash.first, wash.last do
+			if not job.cleared[i] and (job.standAt[i] - to).Magnitude < 0.1 then
+				table.insert(list, i)
+			end
+		end
+		world.moveTo(p, to.X, 3.8, to.Z)
+		world.advance(4)
+		world.send(p, "JobAction", list)
+		world.advance(0.5)
+	end
+	eq(#wiped, 10, "10 dried, each once")
+	eq(wiped[1] == washed[2] and wiped[2] == washed[1] and wiped[3] == washed[3], true, "from where the player is, the short end first")
+	eq(wiped[10], washed[10], "and the far end last")
 end)
 
 test("The window repair: the front done whole, The Copper Spoon's six, and four jobs' nearer work first", function()
@@ -30121,6 +30267,49 @@ do
 		eq(filled[#filled].x, 163)
 		eq(#GuideRoute.fill({ at(0, 0), at(3, 0), at(6, 0) }), 3, "nothing added to a good one")
 		eq(#GuideRoute.fill({}), 0)
+	end)
+
+	-- (Studio, 2026-12-28) Star Laundry: the doorway between its halves is 2.9 wide, too narrow for the usual
+	-- search, which left by the dock and came back in at the far door
+	test("the guide takes a doorway a person fits through, not the long way round the building", function()
+		local searches = 0
+		local function world(detour: number, gap: number, roomy: boolean?): any
+			searches = 0
+			return {
+				path = function(a, b, tight)
+					searches += 1
+					local out = if tight then gap else detour
+					local mid = { x = (a.x + b.x) / 2, y = 0, z = a.z + out }
+					local points = GuideRoute.line(a, mid)
+					for _, p in GuideRoute.line(mid, b) do
+						table.insert(points, p)
+					end
+					return points
+				end,
+				stand = function(p)
+					return p
+				end,
+				clear = function()
+					return true
+				end,
+				wanted = function()
+					return true
+				end,
+				roomy = roomy,
+			}
+		end
+		local function long(w: any, d: number): number
+			local plan = GuideRoute.plan(w, at(0, 0), at(d, 0), nil)
+			eq(plan.whole and ends(plan, at(d, 0)), true, "all the way")
+			return GuideRoute.length(at(0, 0), plan.points)
+		end
+		eq(long(world(100, 5), 45) < 50, true, "through the doorway")
+		eq(long(world(100, 5, true), 45) > 200, true, "with the dogs: outside, as before")
+		eq(long(world(100, 70), 45) > 200, true, "no use: the narrow way is nearly as long")
+		eq(long(world(20, 0), 45) > 55, true, "a little way round: the roomy one, off the walls")
+		eq(searches, 1, "and no second search for it")
+		eq(long(world(200, 5), 180) > 400, true, "far from the job: the streets' way, as before")
+		eq(searches, 1, "and no second search")
 	end)
 
 	test("the guide goes round parked cars where the search left a stretch out", function()

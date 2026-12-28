@@ -190,8 +190,8 @@ function HomeBars.draw(kit: any, gui: any, screen: Screen, m: any): any
 	return root
 end
 
--- The panel. m: { title, line, tabs? = { items, on, onTap }, finishes? , across, pieces?, buttons,
---   onDone, onPick }
+-- The panel. m: { title, line, tabs? = { items, on, onTap }, finishes? , about? (a line under them), across,
+--   pieces?, buttons, onDone, onPick }
 function HomeBars.drawPanel(kit: any, gui: any, screen: Screen, m: any): any
 	local E = kit.env
 	local at = HomeBars.panel(screen)
@@ -262,6 +262,15 @@ function HomeBars.drawPanel(kit: any, gui: any, screen: Screen, m: any): any
 	if m.finishes then
 		local paint = m.finishes[1] and m.finishes[1].kind == "Paint"
 		HomesView.chips(kit, list, 1, m.finishes, if paint then 40 else 52, if paint then 4 else 3, m.onPick)
+	end
+	if m.about then
+		kit.text("Body", {
+			Name = "About",
+			TextColor3 = kit.color(kit.surface.inkMuted),
+			Text = m.about,
+			LayoutOrder = 2,
+			Parent = list,
+		})
 	end
 	for i, p in m.pieces or {} do
 		local row = kit.make("TextButton", {

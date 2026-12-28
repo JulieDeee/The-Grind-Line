@@ -2,10 +2,53 @@
 
 **Approved by Julie on 2026-12-28** (docs/world/APPROVALS_2026-12-28.md, number 2: all of it, with all six
 kitchen windows at The Copper Spoon, and the fronts of the Community Center and Maple Market done whole).
-**Built on disk on 2026-12-28, for the save after version 156 (written before as "version 156"). Not in Studio yet,
-and not timed.**
+**Built, walked and timed in Studio on 2026-12-28, for the save after version 156. All the approved pay fits.**
 
-## What's built, and what Studio has to show (2026-12-28)
+## What Studio showed (2026-12-28)
+
+**The times**, at 50 to 59 frames a second, from the building's door to the reward, without the test walker's own
+pauses. The framework pays by the nearest 15 seconds.
+
+| Job | Measured | Counts as | Pay it has |
+|---|---|---|---|
+| `LakesideSweep`, Level 12 | 88.7 to 97.0 s | 90 | $190, 150 XP: fits |
+| `LakesideInside`, Level 13 | 137.8, 147, 148.4 and 158 s, by where the litter falls; 148 between them | 150 | $315, 225 XP: fits |
+| `CopperSpoonSweep`, Level 12 | 101.9 to 108.4 s | 105 | $220, 165 XP: fits |
+| `CopperSpoonInside`, Level 13 | 135 to 139.7 s | 135 | $280, 205 XP: fits |
+| `CommercialMotorsCare`, Level 14 (steps swapped) | 133.3 s | 135 | $280, 205 XP: fits |
+| `CollisionCare`, Level 14 (steps swapped) | 114 and 120.0 s | 120 | $250, 185 XP: fits |
+| `AutoServiceCare`, Level 14 (steps swapped) | 125 to 135 s, seven times | 135 | $280, 205 XP: fits |
+| `TravelCenterGrounds`, Level 13 (steps swapped) | 151.5 s | 150 | $315, 225 XP: fits |
+| `TravelCenterWindows`, Level 11 | about 117 s | 120 | $250, 185 XP: fits |
+| `StarLaundrySweep`, Level 12 | about 91 s | 90 | $190, 150 XP: fits |
+
+**Four things walking it showed that no paper did, all put right:**
+1. **The guide left windows unfinished.** A squeegee also wipes the edge of the window beside it, and the guide
+   took that for the player's choice and moved on. Ten patches stayed behind on the first window. Now it stays on
+   a window until that's done, and goes to another only when the player has worked there three seconds.
+2. **The wipe began in the middle of the row** when the last window washed wasn't the last in line. It starts
+   where the player is.
+3. **The pin stood on top of things**: the Travel Center's ice freezer, the shrubs at the Academy and the
+   Community Center. The guide has its own places now (`roomFor` in JobService): on the ground, with room for a
+   player, checked at all 28 window buildings. Which glass a job has didn't change anywhere.
+4. **The gold trail left Star Laundry by the loading dock** to go from its clean side to its soiled side, 200
+   studs, for it passed up the 2.9-stud doorway between them. Close to the work, the trail now takes a doorway a
+   person fits through when that saves most of the way (`ROUND` in Util/GuideRoute). Dog walks stay outside.
+
+**For World:** Lakeside Event Rentals' laid path between the warehouse and the tent yard's fence (z -729, x -346 to
+-290) is about 1.8 studs clear, and a player is 2 wide. The trail to the front windows leads along it. With
+the fence 2.4 studs toward the street and the paving as wide, it's walked freely; the times above are with that.
+In the Auto Service's left bay, the trail out of the bay passes between the diagnostics cart (239, -686) and the pickup, a gap
+of about 1.7 studs. A player goes round the cart's other side, 2.4 studs wide. Small; the test walker got stuck there.
+
+**On the phone (iPhone 7, upright):** the job card and its slim bar count windows ("4 of 8 windows"). Litter and dust show a
+percentage until ten pieces are left, then "10 left" and down. The testers' DEV tab is off a ringing call.
+
+**Litter goes faster than its record, as before:** walking without a stop clears three pieces a second. `HarvestLotCleanup`
+took 36 s that way (79 on record, by hand), `JunctionRearLaneCleanup` 50 (99) and `TruckParkingCleanupA` 62 (119). The records
+count a player who picks piece by piece. Nothing in this repair changed that, and no pay changes.
+
+## What's built (2026-12-28)
 
 **Built** (branch `gameplay/window-routes`):
 - **The pin** is on every window step, every sweep of a floor and all litter out of doors, from the start of
@@ -23,7 +66,7 @@ and not timed.**
 - **The four step swaps.**
 - **The approved pay** at Lakeside and The Copper Spoon.
 
-**To check in Studio, in that save's turn:**
+**What was to be checked in Studio** (done, above):
 1. Walk Lakeside, the Travel Center, The Copper Spoon and Junction on the simulated phone: the first pin comes
    within two seconds of the step's start, and every window gets one.
 2. Time the four jobs with windows added, and the four with steps swapped. The pay is set for 90, 105, 150 and

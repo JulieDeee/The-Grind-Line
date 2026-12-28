@@ -97,10 +97,10 @@ return {
 	-- the work's place to the reward, a player who never stands still
 	StarLaundrySweep = { work = 91.7, min = 50 },
 	BrightwaterSweep = { work = 71.6, min = 45 },
-	-- (2026-12-28, the window repair) the four with windows added: the plan's estimates, NOT YET MEASURED with
-	-- them (without: 78.4, 80.2, and further down 121.9 and 130.2). To be timed in version 156's turn.
-	LakesideSweep = { work = 90, min = 45 },
-	CopperSpoonSweep = { work = 100, min = 45 },
+	-- (2026-12-28, the window repair) the four with windows added, measured in Studio with them at 50 to 59 fps
+	-- (without: 78.4, 80.2, and further down 121.9 and 130.2). Lakeside's with its fence off the laid path.
+	LakesideSweep = { work = 94, min = 45 },
+	CopperSpoonSweep = { work = 104, min = 45 },
 	WillowYardOne = { work = 82.8, min = 50 },
 	WillowYardTwo = { work = 72.9, min = 45 },
 	TruckStopCleaning = { work = 94.5, min = 50 }, -- one stall a restroom, the mirrors and the counters (2026-12-25)
@@ -115,7 +115,7 @@ return {
 	CollisionInside = { work = 68.5, min = 30 },
 	CommercialMotorsInside = { work = 89.6, min = 35 },
 	CopperSpoonGrounds = { work = 103.7, min = 40 },
-	CopperSpoonInside = { work = 140, min = 50 }, -- (an estimate, above)
+	CopperSpoonInside = { work = 137.5, min = 50 }, -- (2026-12-28, above)
 	EconomyInside = { work = 79.9, min = 30 },
 	EventLawnSoutheast = { work = 73.9, min = 30 },
 	EventLawnSouthwest = { work = 79.0, min = 30 },
@@ -124,7 +124,7 @@ return {
 	JunctionGrounds = { work = 170.7, min = 65 },
 	JunctionInside = { work = 178.5, min = 75 },
 	LakesideGrounds = { work = 200.1, min = 80 },
-	LakesideInside = { work = 145, min = 55 }, -- (an estimate, above)
+	LakesideInside = { work = 148, min = 55 }, -- (2026-12-28, above; 138 to 158 by the litter)
 	PremierInside = { work = 73.5, min = 30 },
 	ProduceGrounds = { work = 86.9, min = 35 },
 	ProduceInside = { work = 193.4, min = 80 },

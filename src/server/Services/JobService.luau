@@ -216,14 +216,17 @@ type Job = {
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
 	-- (Level 15; every window job since 2026-12-28) which window each patch of glass is on and where a player
 	-- stands for it, the order round the building at each step (Util/WorkRoute) with, until it's worked out, how
-	-- far each window is on foot, and the window the player last worked at
+	-- far each window is on foot, the window the guide is on (`lead`) and another the player is at (`other`:
+	-- Led.worked), and the window the last clean patch was on
 	windowOf: { [number]: number }?,
 	standAt: { [number]: Vector3 }?,
 	rounds: {
 		[number]: {
 			order: { number },
 			at: number,
-			last: number?,
+			places: { [number]: Vector3 }?,
+			lead: number?,
+			other: { window: number, since: number, last: number }?,
 			walk: { from: Vector3, places: { Vector3 }, far: { number }, waiting: number, since: number }?,
 		},
 	}?,
@@ -457,8 +460,10 @@ local function buildingFor(address: string, jobId: string?): Instance?
 end
 
 -- True if a player fits standing here: nothing solid from the ground up to head height. (Level 15) `slope`:
--- the ramp stood on, whose own box is as high as its top.
-local function standable(x: number, ground: number, z: number, slope: Instance?): boolean
+-- the ramp stood on, whose own box is as high as its top. (2026-12-28) `room`: this wide, and with nothing
+-- solid that isn't seen either (an ice freezer's shape is a clear block): where the guide sends a player.
+local function standable(x: number, ground: number, z: number, slope: Instance?, room: number?): boolean
+	local wide = room or 1.6
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
@@ -469,9 +474,9 @@ local function standable(x: number, ground: number, z: number, slope: Instance?)
 	end
 	params.FilterDescendantsInstances = ignore
 	for _, hit in
-		Workspace:GetPartBoundsInBox(CFrame.new(x, ground + 2.9, z), Vector3.new(1.6, 4.4, 1.6), params)
+		Workspace:GetPartBoundsInBox(CFrame.new(x, ground + 2.9, z), Vector3.new(wide, 4.4, wide), params)
 	do
-		if hit.CanCollide and hit.Transparency < 1 and hit ~= slope then
+		if hit.CanCollide and (room ~= nil or hit.Transparency < 1) and hit ~= slope then
 			return false
 		end
 	end
@@ -497,6 +502,35 @@ local function standFor(face: CFrame, normal: Vector3, across: number, own: Wind
 			end
 			if standable(at.X, ground, at.Z, if ways then slope else nil) then
 				return Vector3.new(at.X, ground, at.Z)
+			end
+		end
+	end
+	return nil
+end
+
+-- (2026-12-28, the first walk in Studio) Where the guide sends a player for that glass, once standFor has said
+-- it can be cleaned (so which glass a job has stays as it is): on what a player can stand on, never up on
+-- something (the pin stood on the Travel Center's ice freezer), with room round them, the nearest to the glass
+-- first; else a tight place, the farthest from it first, out of the gap between the freezer and the post.
+local function roomFor(face: CFrame, normal: Vector3, across: number, own: Windows.Place?): Vector3?
+	local ways = own and own.stand or Windows.STAND
+	for n, wide in { Windows.ROOM, Windows.TIGHT } do
+		for k = 1, #ways do
+			local out = ways[if n == 1 then k else #ways + 1 - k]
+			for _, side in Windows.sides(out, own and own.aside) do
+				local at = (face * Vector3.new(across + side, 0, 0)) + normal * out
+				if Windows.notOn(own, at.X, at.Z) then
+					continue
+				end
+				local ground, slope = groundAt(at.X, at.Z, true)
+				local low = ground
+				for _, by in { Vector3.xAxis, Vector3.zAxis, -Vector3.xAxis, -Vector3.zAxis } do
+					local beside = at + by * Windows.BESIDE
+					low = math.min(low, (groundAt(beside.X, beside.Z, true)))
+				end
+				if ground - low <= Windows.STEP_UP and standable(at.X, ground, at.Z, slope, wide) then
+					return Vector3.new(at.X, ground, at.Z)
+				end
 			end
 		end
 	end
@@ -3177,8 +3211,15 @@ local function layoutWindowSpots(
 	for i, pane in panes do
 		-- Only the patches a player can stand in front of (or close beside).
 		cellsOf[i], standsOf[i] = {}, {}
+		local column: { [number]: Vector3 | false } = {} -- (the same place all the way up the glass)
 		for _, cell in Windows.cells(pane.width, pane.height, step.cellSize) do
-			local stand = standFor(pane.face, pane.normal, cell[1], site.glass)
+			if column[cell[1]] == nil then
+				local stand = standFor(pane.face, pane.normal, cell[1], site.glass)
+				column[cell[1]] = if stand
+					then roomFor(pane.face, pane.normal, cell[1], site.glass) or stand
+					else false
+			end
+			local stand = column[cell[1]]
 			if stand then
 				table.insert(cellsOf[i], cell)
 				table.insert(standsOf[i], stand)
@@ -4072,7 +4113,8 @@ end
 
 -- (Level 15; every window step since 2026-12-28) The window to do next, from the first moment. The windows go
 -- one after another round the building, the closest on foot first, and the wipe comes back the same way
--- (Util/WorkRoute). A player who goes to another window is led on from there, and back to the ones left.
+-- (Util/WorkRoute). It stays on a window until that's done; a player who goes and works at another one
+-- (Led.worked) is led on from there, and back to the ones left.
 -- Returns a patch of that window still to do: the one the player gets to first, the lowest there (which the
 -- washer gets to last). nil for a moment at the start, while the closest is found.
 Led.WAIT = 2 -- seconds at most
@@ -4104,7 +4146,20 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		local same = Jobs[job.jobId].steps[job.step].sameSpotsAs
 		local before = if same then rounds[same] else nil
 		if before then
-			round = { order = WorkRoute.back(before.order), at = 1 }
+			-- from the window the player is at: the same way back, or, when that isn't the end of the round (one
+			-- farther on was washed on the way past), the shortest way from there
+			round = { order = WorkRoute.back(before.order), at = 1, places = before.places }
+			local places, last = before.places, job.glassLast
+			if places and last and places[last] and round.order[1] ~= last then
+				local names, stands = round.order, {}
+				for k, window in names do
+					stands[k] = places[window]
+				end
+				round.order = {}
+				for k, place in WorkRoute.round(stands, places[last]) do
+					round.order[k] = names[place]
+				end
+			end
 		else
 			-- each window by where a player stands at its middle
 			local names, places, total = {}, {}, {}
@@ -4117,10 +4172,12 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 				total[window].n += 1
 				total[window].sum += stand
 			end
+			local where: { [number]: Vector3 } = {}
 			for k, window in names do
 				places[k] = total[window].sum / total[window].n
+				where[window] = places[k]
 			end
-			round = { order = names, at = 1, walk = Led.onFoot(at, places) }
+			round = { order = names, at = 1, places = where, walk = Led.onFoot(at, places) }
 		end
 		rounds[job.step] = round
 	end
@@ -4135,11 +4192,8 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		end
 		round.order, round.walk = order, nil
 	end
-	if job.glassLast and job.glassLast ~= round.last then
-		round.last = job.glassLast
-		round.at = table.find(round.order, job.glassLast) or round.at
-	end
 	local window = WorkRoute.next(round.order, round.at, left)
+	round.lead = window
 	local lead = job.dirtLead
 	if
 		lead
@@ -4151,6 +4205,35 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		return lead
 	end
 	return if window then left[window] else nil
+end
+
+-- (2026-12-28, the first walk in Studio) A patch is clean. The tool also reaches the edge of the window next to
+-- the guide's, and washes the ones a player walks past: neither is a choice. Taking it for one left ten patches
+-- behind on the first window, a long walk back at the end. The guide goes to another window only when the
+-- player has worked there for a while and not touched the guide's own.
+Led.CHOSEN, Led.PAUSE = 3, 1.5 -- seconds at it, with no longer stop than this
+function Led.worked(job: Job, index: number)
+	local window = job.windowOf and job.windowOf[index]
+	local round = job.rounds and job.rounds[job.step]
+	if not window then
+		return
+	end
+	job.glassLast = window
+	if not round or round.walk or not round.lead then
+		return
+	elseif window == round.lead then
+		round.other = nil
+		return
+	end
+	local now, other = os.clock(), round.other
+	if not other or other.window ~= window or now - other.last > Led.PAUSE then
+		other = { window = window, since = now, last = now }
+		round.other = other
+	end
+	other.last = now
+	if now - other.since >= Led.CHOSEN then
+		round.at, round.other = table.find(round.order, window) or round.at, nil
+	end
 end
 
 local function farDirt(player: Player, job: Job): number?
@@ -5654,7 +5737,7 @@ local function clearSpots(player: Player, indices: unknown)
 			job.counts[s] += 1
 			job.earned[s] += 1
 			table.insert(accepted, index)
-			job.glassLast = job.windowOf and job.windowOf[index] or job.glassLast
+			Led.worked(job, index)
 			if step.kind == "Setup" and step.putAway then
 				putAwayPiece(job, index) -- (Level 12) a delivery's box, in its place at the business
 			elseif step.kind == "Setup" then

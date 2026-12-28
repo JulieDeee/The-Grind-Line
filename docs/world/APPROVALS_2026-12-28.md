@@ -41,3 +41,8 @@ It goes in the save being built now (after 156).
 
 Approved: **"yes the page for choosing the metal finish looks amazing too!!!"** (pictures in captures/metal-finish-2026-12-28; branch
 phone/metal-finish 89cbaa0). It stays switched off with the rest of home buying.
+
+## What the callers say in Level 15
+
+Approved: **"Yes, use them"**, all nine lines under Level 15 in `docs/gameplay/CALLERS_LINES_LEVELS_15_TO_19.md`, as written there on
+2026-12-28. Levels 16 to 19's lines haven't been shown to Julie yet.

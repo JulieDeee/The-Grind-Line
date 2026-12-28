@@ -13,6 +13,10 @@
 -- to its bays; Westbridge Auto Service's office door; the way out of Junction's hall). A second search
 -- fits those; only the last stretch is walked that way.
 --
+-- And a roomy way that goes far round is no use when a person fits through right here (found in Studio,
+-- 2026-12-28: Star Laundry's doorway between its two halves is 2.9 wide; the trail left by the dock, 200 studs
+-- for 45). Close to the job, the tight way is taken when it saves that much (ROUND).
+--
 -- Beside a row of parked cars the usual search leaves whole stretches out of its route (WB Produce's west
 -- lot, 2026-12-24), and joining the ends would lead over the cars. The same second search fills those in.
 
@@ -29,6 +33,8 @@ export type World = {
 	clear: (from: Point, to: Point) -> boolean,
 	-- false once the guide has moved on (the job ended, a new target): stop looking
 	wanted: () -> boolean,
+	-- true: only the roomy way, however long (a dog walk's, which stays out of buildings)
+	roomy: boolean?,
 }
 export type Plan = {
 	points: { Point },
@@ -44,6 +50,9 @@ GuideRoute.BACK_KEEP = 40 -- and at least this far from the player
 GuideRoute.FAR_SEARCHES = 3 -- at most, after the first, round the job; and as many again further back
 GuideRoute.NEAR_CHECKS = 30 -- at most: the short ones, from the job's side
 GuideRoute.TIGHT = { 45, 100 } -- studs before the job where the usual route hands over to the tight one
+-- within `near` studs of the job, a usual route longer than `times` the straight line and `more` studs is far
+-- round; a tight one is taken if it's no longer than `saves` of that
+GuideRoute.ROUND = { near = 120, times = 1.6, more = 30, saves = 0.6 }
 GuideRoute.STEP = { 2.5, 4 } -- studs round a boxed-in player: places to search from instead
 GuideRoute.BESIDE = 8 -- at most: those places
 GuideRoute.SPACING = 3 -- studs between the points of a straight stretch
@@ -53,6 +62,16 @@ GuideRoute.STRAIGHT_POINTS = 80 -- at most, in a straight stretch
 
 local function apart(a: Point, b: Point): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+end
+
+-- How far it is along a route's points, from `from`.
+function GuideRoute.length(from: Point, points: { Point }): number
+	local d, last = 0, from
+	for _, p in points do
+		d += apart(last, p)
+		last = p
+	end
+	return d
 end
 
 -- Points in a straight line, a few studs apart, ending at `to` (or part of the way, if it's far).
@@ -104,12 +123,7 @@ function GuideRoute.mend(world: World, points: { Point }): { Point }
 		if last and mends < GuideRoute.MENDS and apart(last, p) > GuideRoute.HOLE then
 			mends += 1
 			local between = world.path(last, p, true)
-			local length, at = 0, last
-			for _, q in between or {} do
-				length += apart(at, q)
-				at = q
-			end
-			if between and length <= 2 * apart(last, p) + 12 then
+			if between and GuideRoute.length(last, between) <= 2 * apart(last, p) + 12 then
 				table.move(between, 1, #between, #out + 1, out)
 			end
 		end
@@ -214,6 +228,13 @@ function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?):
 	else
 		local points = walk(from, target)
 		if points then
+			local round, d, long = GuideRoute.ROUND, apart(from, target), GuideRoute.length(from, points)
+			if not world.roomy and d <= round.near and long > round.times * d + round.more then
+				local narrow = if world.wanted() then walk(from, target, true) else nil
+				if narrow and GuideRoute.length(from, narrow) <= round.saves * long then
+					points = narrow
+				end
+			end
 			return { points = points, whole = true, straight = false }
 		end
 	end
