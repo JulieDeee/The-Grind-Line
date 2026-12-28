@@ -8,12 +8,14 @@
 - "they could go to the businesses and clean the employees cars too"
 - "we can do food drop off at these places, linens, take a cake to the event center or office buildings even homes"
 - "you could do the same for town hall and the community center they have alot of land"
+- "the townahll event could be mainly small round high top tables under the trees with maybe a few chairs"
+- "you could do the flower decoration you have with two chairs and a table for the bride and groom and then 4 to 6 large roundtop tables with chairs"
 - "even the premier luxury car could have a small event"
 
 **In short**
 - **Six garden jobs, three at Level 13 and three at Level 14.** None of them mows. From Level 15 the plan already has enough.
 - **Five car care jobs from Level 17,** the Auto Spa's contract first. With the Fleet Wash Route that makes six, which is as many as a car care player needs (section 3).
-- **Four events and three deliveries for them,** one or two new ones a level from 15 to 18. Two more deliveries wait for new buildings.
+- **Four events and three deliveries for them,** one or two new ones a level from 15 to 18. Three more deliveries wait for new buildings.
 - **No job is cut.** Only the bigger versions replace anything: their own smaller ones.
 - **Every time is an estimate.** Each job is timed in Studio first. Pay and XP then follow the approved framework.
 
@@ -41,7 +43,8 @@ still waits for Julie).
 | 17 | **17** (3) | **6** (1) | 19 (15) | 21 (17) | 22 (18) | 4 (2) |
 | 18 | **16** (2) | **6** (1) | **14** (9) | 21 (15) | 22 (18) | 4 (2) |
 
-- **Deliveries alone,** by the game's own rule: 10 at Level 17 and 6 at Level 18 today; 14 and 11 with this list, and 13 at Level 18 once section 5's last two are in.
+- **Deliveries alone,** by the game's own rule: 10 at Level 17 and 6 at Level 18 today; 14 and 11 with this list. Section 5's last three
+  need buildings that don't exist yet, so they aren't counted anywhere here. They'd make it 14 at Level 18.
 - **"Planned" is** Level 15's and 16's plan, with The Green at 16, and the nine jobs for the park, the shop and Bridge Square at 17. Mr. Langford's whole properties are special calls
   and aren't counted.
 - **Level 17 becomes the fullest, at 89.** That's well over the "about 60 to choose from" we aimed for earlier. It does no harm to the calls, but it's a lot to build at once. I'd open three
@@ -144,34 +147,61 @@ two callers keep the phone varied.
 
 | Event | Level | Where | Who calls | What the player does | Estimate | Pay | XP |
 |---|---|---|---|---|---|---|---|
-| **Garden Party** | 15 | Town Hall's lawn, under the trees | Ms. Parker | ten round high tops, a centerpiece on each, eight chairs. No tent | 90 s | $190 | 150 |
+| **Garden Party** | 15 | Town Hall's lawn, under the trees | Mrs. Bennett | ten round high tops, a centerpiece on each, eight chairs. No tent | 90 s | $190 | 150 |
 | **Wedding Setup** | 16 | the open field beside the Community Center | Ms. Parker | the flower arch, the bride and groom's table with two chairs, six round tables with 36 chairs, the centerpieces | 150 s | $315 | 225 |
-| **New Car Night** | 17 | Premier Automotive | Mr. Quinn | six high tops round the new car on show, champagne glasses on each, eight chairs | 90 s | $190 | 150 |
+| **New Car Night** | 17 | Premier Automotive's display plaza | Mr. Quinn | six high tops round the new car on show, champagne glasses on each, eight chairs | 90 s | $190 | 150 |
 | **Tent Party** | 18 | the lawn by the bandstand | Ms. Parker | the white tent stands ready; set out the dance floor, ten high tops and 30 chairs | 180 s | $375 | 265 |
 
-- **One new event a level,** so the calls don't turn into nothing but parties. Tent Party opens just as Event Setup ends (Level 17).
-- **No event has any car washing in it.** Julie: "no i want car care and events seprate".
+- **No event has any car washing in it.** Julie: "no i want car care and events seprate". The show car is clean and part of the scene.
+- **Not too many:** one new event a level. With today's event jobs and section 5's deliveries, 7 calls in 100 are about an event at Level 15, and 10 in 100 at Levels 17 and 18.
+- **What they follow:** Tent Party opens just as Event Setup ends (Level 17). The other three replace nothing. Event Tear-Down already gives way to Market Day Setup in the plan.
 - **The wedding brings Maplewood back.** Today no Maplewood customer calls after Level 15.
-- **A party and a mower never meet.** As on the event lawn today, one job at a time has the place, and the tables go when it's over. The same goes for the field's big mowing job at Level 16 and for
-  Town Hall's lawn.
-- **All the furniture is in the shared library already:** the arch, the round tables, the gold chairs, the high tops, the centerpieces, the tent, the lights and the dance floor.
-- **What six fully laid tables cost a phone:** one table for six with its plates, glasses and cutlery is 69 parts, so six are 414. Event Setup puts out about 110 pieces. **I'd lay only the bride and
-  groom's table.** The six big ones get their cloth, chairs and flowers. That's about 80 parts in all, less than Event Setup. How smoothly it runs is still to be measured.
-- **World:** where each table goes under Town Hall's two trees, on the field and in front of Premier, clear of the paths and the doors.
+
+**One event, several calls**
+- **Each call is a job of its own:** the setup, the linens, the cake, the food. A player can get any of them, in any order.
+- **Each brings the scene it needs,** as Event Serving does today: the tables already stand when the cake arrives. So nothing has to stay on the lawn between calls, and nobody waits for another player.
+- **Cleaning up** can follow later as a job of its own. I left it out, to keep the number down.
+
+**The places**
+- **Town Hall:** the lawn east of the forecourt, 60 × 49, has two trees with room round them, the oak and the pink blossom tree. Five tables round each, 8 from the trunk and about 10 apart, all fit on the lawn and stay
+  clear of the walk, the ramp and the forecourt where the leaves are blown. The green behind Town Hall stays Ms. Tran's mowing. Whether a tall player fits under the branches has to be seen in Studio.
+- **The wedding belongs at the Community Center.** Its field is 136 × 160. Town Hall's lawn is too small for six round tables beside its trees.
+- **The tent goes by the bandstand first,** because that lawn exists. Bridge Square's event space can have it later.
+- **Premier:** outside on the plaza, not in the showroom, so the floor jobs go on. The customers' way to the doors stays clear. A detail of Premier's cars and the event never run at the same time.
+- **A party and a mower never meet.** As on the event lawn today, one job at a time has the place, and the tables go when it's over. The same goes for the field's big mowing job and for Town Hall's lawn. The field is mown
+  in three parts, so the wedding holds one part and leaves the other two.
+
+**What it costs a phone**
+- **All the furniture is in the shared library already.** Only the bride and groom's small table has to be put together.
+- **One wedding table for six, with plates, glasses and cutlery, is 69 parts.** Six are 414. Event Setup puts out about 110 pieces.
+- **I'd lay only the bride and groom's table.** The six big ones get their cloth, chairs and flowers. That's about 80 parts in all, less than Event Setup. Nothing stays out after the job.
+- **The triangles aren't counted yet.** That needs Studio, and I'll do it before anything is built.
 
 ## 5. Deliveries for Level 18
 
-| Job | Level | Who calls | What the player does | Estimate | Pay | XP | Needs |
-|---|---|---|---|---|---|---|---|
-| **Party Linens** | 16 | Ms. Vasquez | take the tablecloths from Brightwater Linen to a party, and lay them out | 105 s | $220 | 165 | the events |
-| **The Cake** | 17 | Ms. Moretti | take a cake to a party, an office or a home, and set it on the table | 90 s | $190 | 150 | the events |
-| **Party Food** | 18 | Mrs. Becker | take the food from Harvest Foods to a party, and set out the trays | 105 s | $220 | 165 | the events |
-| **Restaurant Row Round** | 18 | Mr. Ortiz | fresh produce to the café and the restaurants | 105 s | $220 | 165 | Restaurant Row |
-| **Hotel and Office Round** | 18 | Mr. Hayes | parcels to the towers' lobbies and the hotel's door | 105 s | $220 | 165 | the towers and the hotel |
+| Job | Level | Who calls | What the player does | Estimate | Pay | XP |
+|---|---|---|---|---|---|---|
+| **Party Linens** | 16 | Ms. Vasquez | take the tablecloths from Brightwater Linen to a party, and lay them out | 105 s | $220 | 165 |
+| **The Cake** | 17 | Ms. Moretti | take a cake to a party, an office or a home, and set it on the table | 90 s | $190 | 150 |
+| **Party Food** | 18 | Mrs. Becker | take the food from Harvest Foods to a party, and set out the trays; then a second load | 135 s | $280 | 205 |
 
-- **The first three need no new building.** That alone brings Level 18 from 6 deliveries to 11, with the two planned for Maple Market Westbridge.
+**Once the buildings are there** (Level 18, about 105 s, $220 and 165 XP each; not counted)
+
+| Job | Who calls | What the player does | Needs |
+|---|---|---|---|
+| **Restaurant Row Round** | Mr. Ortiz | food and clean linens to the café and the restaurants | Restaurant Row |
+| **Meals Out** | one of the Row's restaurants | meals and cakes to the offices, the hotel's lobby, Town Hall and homes | Restaurant Row |
+| **Hotel and Office Round** | Mr. Hayes | parcels to the towers' lobbies and the hotel's door | the towers and the hotel |
+
+- **The first three need no new building,** only the events. They bring Level 18 from 6 deliveries to 11, with the two planned for Maple Market Westbridge.
+- **Party Food takes over from Catering Drop,** which ends at Level 17.
 - **The cake comes from The Copper Spoon** until there's a bakery. At an office or a home the player leaves it at the door.
-- **Carrying it carefully,** so a bumpy trip costs part of the tip, is new work for Gameplay. The job runs without it, and it can come later.
+
+**A cake carried gently, with a tip for a smooth trip**
+- **Today's tip can't do that.** A delivery's tip only looks at the time.
+- **What it needs:** the server counts jumps, falls and bumps while the cake is out, and the tip follows the lower of the two, time or smoothness. The job card says "Carry it gently".
+- **It only touches the tip.** The pay is safe, and nobody can drop the cake or fail.
+- **The job works without it,** so it can come later. It's a small piece of work, and it needs trying on a phone, since a jump by accident is easy there.
 
 ## 6. Outside only, and the pet shop
 
@@ -191,6 +221,7 @@ two callers keep the phone varied.
 | Cars that come with the job and go afterwards? | **Yes** |
 | The four events, one a level? | **Yes** |
 | Place settings on the wedding's six big tables? | **No,** only on the bride and groom's |
+| A cake that has to be carried gently, for the tip? | **Yes,** after the plain cake job works |
 | Three of the park and square jobs at 18 instead of 17? | **Yes** |
 
 If this is too much at once, I'd build it in this order: the garden jobs, the car care jobs, then the events with their deliveries.
