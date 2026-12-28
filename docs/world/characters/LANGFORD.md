@@ -1,0 +1,100 @@
+# Mr. Langford: his figure at his desk (World, 2026-12-28; a draft, not made yet)
+
+Fernway Property Care's property manager, met at his desk upstairs in office B (office 2) from Level 15. He follows
+the [character standard](../CHARACTER_STANDARD.md), with Mrs. Henderson ([HENDERSON.md](HENDERSON.md)) as the worked
+example.
+
+**Status:** Executive Development asked for a draft in Studio in World's turn of version 156, with pictures for Julie.
+**Players don't see it until Julie says yes:** the draft lives in `ServerStorage.ResidentDrafts.Langford`. It comes
+into his chair only for the pictures, and goes back by its exact path straight after. Nothing about him in the game
+changes: his call, his message and the button at his desk are Gameplay's, and work without the figure
+(`docs/gameplay/LEVEL_15_BUILD.md`).
+
+## Where everything is
+
+- **The portrait:** `customers/New Customers/customer_langford.png` (asset 134571631716796). Its words are in
+  `docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md`.
+- **His id:** `Langford` (`Config/NPCs.luau`).
+- **His desk and chair** (read in Studio, 2026-12-28):
+  - office B's `FurnitureB.Upper.Office2`;
+  - the desk at (521.35, -814.0), 5.0 × 2.8, its top at 16.2 (the floor is at 13.2);
+  - his chair, the `CateringConferenceChair` at (521.75, -811.2), facing -z, toward the desk and the door;
+  - the screen slid aside so it doesn't hide his face, the site plan open in front of him, his name by the door
+    ([OFFICE_PARK_FURNISHING.md](../OFFICE_PARK_FURNISHING.md), "Mr. Langford's office").
+
+## The look
+
+**From the portrait:**
+- short, neat black locs to about the ears, a little grey at the temples;
+- a short trimmed black beard, grey on the chin;
+- warm deep brown skin and warm brown eyes;
+- a broad, welcoming smile;
+- a fern-green knit quarter-zip pullover with a silver zip, over a crisp white collared shirt;
+- no glasses, no hat, nothing in his hands.
+
+**Proposed, as the portrait stops at the chest:**
+- straight charcoal-grey trousers;
+- dark brown leather lace-up shoes.
+
+The standard asks for these to be approved before generating. Executive Development (2026-12-28): draft him with
+the charcoal trousers and dark brown shoes, so Julie sees them in the pictures and decides there. If she wants others,
+he is generated again, and nothing else changes.
+
+## The description, for `generate_avatar`
+
+Pipeline `npc`, static head (`dynamicHead` false), standard R15 (`r15Plus` false), `async` true. Two at a time at most,
+and never while a playtest runs.
+
+> A friendly, confident Black man about 44 years old with realistic adult human proportions: about seven and a half
+> heads tall, a normal-sized head, average height and a fit, solid build. Premium stylized realism, like a
+> high-quality modern 3D animated film, not chibi, not cartoonish. Short neat black locs, about ear length, with a
+> little grey at the temples. Warm deep brown skin, warm brown eyes, a short trimmed black beard with grey on the chin,
+> a broad welcoming smile. No glasses, no hat. A fern-green knit quarter-zip pullover, the deep forest green of a fern
+> leaf, not olive, not teal and not bright green, with a silver zip half open, over a crisp white collared shirt whose
+> collar shows at the neck. Straight full-length charcoal-grey trousers, plain dark grey with no blue or brown tint.
+> Dark brown leather lace-up shoes.
+
+## Seated, for the pictures
+
+- **The arms first:** if the body comes in an A-pose, the arms are turned down, as Mrs. Henderson's were. The
+  untouched body is kept as `Langford as generated`.
+- **Then the seated pose**, done in Edit as the standard says:
+  - every part anchored and the joints disabled;
+  - each part placed from its parent joint, root outward;
+  - the hips on the chair's seat, the thighs level, the knees bent to the floor under the desk (its underside is 2.8
+    above the floor, with 4.2 clear between the panel ends);
+  - the forearms resting on the desk's edge, the head up toward the door.
+- **Nothing is published for the draft:** it's a still pose, not an animation (Executive Development: "A still pose is
+  right for the draft. No animation is published"; it asks Julie about the animation with the pictures).
+- **For the game, after Julie's yes:**
+  - a seated idle (breathing, a glance at the plan, a look up) made with `generate_animation`;
+  - published to the experience owner's account, which is an upload, so it needs Julie's yes;
+  - the figure then drawn by Gameplay's `ResidentController` from `ReplicatedStorage.Residents.Langford`, with the
+    attribute `NpcId` = `Langford`;
+  - every part `CanCollide`, `CanQuery` and `CanTouch` false, `Massless`, so he never blocks the desk's button or the
+    visitors.
+
+## Checks before the pictures
+
+- **Against the portrait:** the face, the locs, the beard's grey, the skin, and the green, which must not be olive or
+  teal. The generator drifts on colours, and a wrong colour can't be fixed in Studio: it means generating again.
+- **Height:** beside a standard player avatar, about 6 studs with his hair.
+- **Triangles,** counted with `AssetService:CreateEditableMeshAsync` on each MeshPart. The generator makes about 49,000
+  to 50,000, against the standard's 10,000; he is one body, drawn in one room.
+- **Ownership:** every mesh and texture owned by the experience's owner (`MarketplaceService:GetProductInfo` against
+  `game.CreatorId`).
+- **In his chair:** nothing passes through the desk or the chair. His face isn't hidden from the door or from the
+  visitors' chairs. The way in to the desk's front, the visitors' chairs and the three players' room stay as checked
+  in Level 14's QA (F5).
+
+## Pictures for Julie (`captures/langford-2026-12-28/`, the 156 turn)
+
+1. From the office door at eye height: the view a player has stepping off the stair.
+2. From the visitors' side of the desk, close: his face and smile.
+3. His face beside the portrait.
+4. Standing, beside a standard player avatar: front, side and back, as generated, with the trousers and shoes.
+5. The view from the door again on the simulated phone (iPhone 17 Pro, landscape).
+
+## Generation tries
+
+None yet.

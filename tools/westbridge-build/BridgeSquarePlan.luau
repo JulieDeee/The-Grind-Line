@@ -93,6 +93,12 @@ SQ.BINS = { { 52, -1004.6 }, { 92, -1004.6 }, { 111 + 15.2, -966 - 11 }, { 111 -
 -- boulevard's sidewalk. (A pickup clears a 0.6 kerb, so the square isn't sealed; T&L and World: the
 -- openings only.)
 SQ.BOLLARD = 0.64
+-- Julie, 2026-12-28 ("yes to all", APPROVALS_2026-12-28.md number 5): the planters' sides in stone, the same sandstone as
+-- their coping and the square's band ("cream" puts back the painted cream sides as first built), and the eight posts black,
+-- a smooth near-black leaned a touch warm, not Metal ("steel" puts back the smooth grey). Metal reads brass on phones, and
+-- a cool dark grey reads navy in the shade.
+SQ.PLANTER_SIDES = "stone"
+SQ.POSTS = "black"
 SQ.BOLLARDS = {
 	{ 103.65, -1022.6 }, { 108.55, -1022.6 }, { 113.45, -1022.6 }, { 118.35, -1022.6 },
 	{ 37, -973.8 }, { 37, -968.6 }, { 37, -963.4 }, { 37, -958.2 },
