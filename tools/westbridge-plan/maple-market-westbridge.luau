@@ -32,7 +32,7 @@ print(string.format("1. The building: %d x %d outside (x %s..%s, z %s..%s), one 
 	MM.W, MM.D, f1(wx(-MM.W / 2)), f1(wx(MM.W / 2)), f1(wz(MM.D)), f1(wz(0)), f1(MM.WALLTOP),
 	f1(MM.WALLTOP + MM.W / 2 * math.tan(math.rad(MM.PITCH)))))
 local floor = area(IN)
-local fixtures = area(MM.COUNTER) + area(MM.COOLERS) + area(MM.BAKERY) + area(MM.WALLSHELF) + area(MM.GONDOLA)
+local fixtures = area(MM.COUNTER) + area(MM.COOLERS) + area(MM.BAKERY) + area(MM.WALLSHELF) + area(MM.GONDOLA) + area(MM.FLOWERS)
 print(string.format("2. Inside: %s x %s (%.0f square studs); fixtures %.0f; open floor %.0f (Gameplay: at least 450)", f1(IN.x1 - IN.x0), f1(IN.z1 - IN.z0), floor, fixtures, floor - fixtures))
 check(floor - fixtures >= 450, "under 450 square studs of open floor")
 -- aisles and ways, each at least 5 (the widest body is 3.9 across)
@@ -42,7 +42,8 @@ local ways = {
 	{ "the middle shelves to the coolers", MM.COOLERS.z0 - MM.GONDOLA.z1 },
 	{ "the front windows to the middle shelves", MM.GONDOLA.z0 - IN.z0 },
 	{ "the east wall's shelves to the coolers (to the side door)", MM.COOLERS.z0 - MM.WALLSHELF.z1 },
-	{ "the way behind the counter", MM.BAKERY.z0 - MM.COUNTER.z1 },
+	{ "the way behind the counter (past the flower stand)", MM.BAKERY.z0 - MM.FLOWERS.z1 },
+	{ "the flower stand to the middle shelves", MM.GONDOLA.x0 - MM.FLOWERS.x1 },
 	{ "the counter's front end to the front wall", MM.COUNTER.z0 - IN.z0 },
 	{ "behind the counter (Ms. Pham's side)", MM.COUNTER.x0 - IN.x0 },
 	{ "the front door", MM.DOOR[2] - MM.DOOR[1] },
@@ -54,7 +55,7 @@ for _, w in ways do
 end
 -- the nine places for a box: on a fixture, the player's spot within 3 of it and on the open floor
 local function onFixture(p)
-	for _, r in { MM.WALLSHELF, MM.GONDOLA, MM.BAKERY, MM.COOLERS } do
+	for _, r in { MM.WALLSHELF, MM.GONDOLA, MM.BAKERY, MM.COOLERS, MM.FLOWERS } do
 		if p[1] >= r.x0 - 0.01 and p[1] <= r.x1 + 0.01 and p[2] >= r.z0 - 0.01 and p[2] <= r.z1 + 0.01 then return true end
 	end
 	return false
@@ -319,6 +320,12 @@ plan.text(-8.05, 9.2, "counter", 10, string.format('fill="#ffffff" stroke="none"
 plan.rect(-6.3, 7.7, -3.3, 10.7, "none", 'stroke="#e08a2c" stroke-width="1.6" stroke-dasharray="3 2"')
 plan.text(-4.8, 9.2, "orders", 8.5, string.format('fill="#b0621a" stroke="none" transform="rotate(-90 %.1f %.1f)"', plan.x(-4.8), plan.y(9.2)))
 fixture(MM.COOLERS, C.cooler, "two drinks coolers")
+-- the two new pieces (Julie's yes, 2026-12-28): the flower stand past the counter's end, the notice board on the
+-- west wall's front stretch (flat, 0.2 deep, drawn thicker so it shows)
+fixture(MM.FLOWERS, "#d98fa8")
+plan.text((MM.FLOWERS.x0 + MM.FLOWERS.x1) / 2, (MM.FLOWERS.z0 + MM.FLOWERS.z1) / 2, "flowers", 8.5, string.format('stroke="none" transform="rotate(-90 %.1f %.1f)"', plan.x((MM.FLOWERS.x0 + MM.FLOWERS.x1) / 2), plan.y((MM.FLOWERS.z0 + MM.FLOWERS.z1) / 2)))
+plan.rect(-hw + t, MM.NOTICE.z0, -hw + t + 0.45, MM.NOTICE.z1, "#b98a5a", 'stroke="#555" stroke-width="1"')
+plan.text(-hw + t + 1.9, (MM.NOTICE.z0 + MM.NOTICE.z1) / 2, "notices", 8.5, 'stroke="none"')
 fixture(MM.BAKERY, "#c9a27a")
 plan.text(-10.3, 22.3, "bakery racks", 10, 'stroke="none"')
 fixture(MM.WALLSHELF, C.fixture)

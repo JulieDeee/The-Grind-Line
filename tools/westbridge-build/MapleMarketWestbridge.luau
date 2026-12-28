@@ -55,7 +55,8 @@ local SAGE = rgb(150, 174, 128)
 local CREAM = rgb(244, 236, 214)
 local INK = rgb(40, 74, 48)
 local ROOF = rgb(70, 72, 78)
-local LINING = rgb(246, 240, 226) -- a plain warm white (Interior Design)
+local LINING = rgb(250, 238, 218) -- the ceiling's warmer white (Julie, 2026-12-28; it was 246, 240, 226)
+local LINING_BEFORE = rgb(246, 240, 226)
 local function font(family, weight) return Font.new("rbxasset://fonts/families/" .. family .. ".json", weight) end
 
 local LOOK = {
@@ -95,6 +96,9 @@ S.NEW_ASSETS = {
 	-- the bakery's bread, on the first shop's wooden racks
 	{ "BakeryLoafRow", 0.55, "three realistic crusty bread loaves in a row, a round loaf, a tin loaf and a seeded loaf, scored golden-brown crust, 2.5 wide, 0.55 tall, 0.9 deep", 700 },
 	{ "BakeryRollTray", 0.45, "a shallow wooden tray holding eight realistic golden-brown bread rolls in two rows, 2.5 wide, 0.45 tall, 1.4 deep", 700 },
+	-- (Julie's yes, 2026-12-28: Interior Design's two pieces; about 5,000 triangles each at most)
+	{ "ShopNoticeBoard", 2.1, "a realistic community notice board for a small neighbourhood shop, a natural brown cork board in a plain light oak frame, flat and rectangular, 2.8 wide, 2.1 tall, 0.15 deep, a handful of paper notices, index cards and a small photo pinned on with coloured push pins, no readable words, its back flat to hang on a wall", 5000 },
+	{ "ShopFlowerStand", 3.2, "a realistic flower bucket stand for a corner shop, a small two-tier stand of plain light wood holding three smooth matte grey buckets of fresh cut flowers, tulips, sunflowers and mixed bouquets wrapped in brown paper, 2.9 long, 1.6 deep, 3.2 tall with the flowers", 5000 },
 	{ "BakeryBaguettes", 2.2, "seven realistic French baguettes standing upright close together, their lower half wrapped in brown paper, 1.4 wide, 2.2 tall, 1.0 deep", 700 },
 }
 
@@ -770,6 +774,64 @@ local function dressEnd(parent, ef, w, h, sign)
 	return e
 end
 
+-- A model's world box (min, max), whatever way its pivot turns
+local function worldBox(model)
+	local cf, s = model:GetBoundingBox()
+	local h = V(math.abs(cf.RightVector.X) * s.X + math.abs(cf.UpVector.X) * s.Y + math.abs(cf.LookVector.X) * s.Z,
+		math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z,
+		math.abs(cf.RightVector.Z) * s.X + math.abs(cf.UpVector.Z) * s.Y + math.abs(cf.LookVector.Z) * s.Z) / 2
+	return cf.Position - h, cf.Position + h
+end
+-- Fits a placed piece into the world box lo..hi (x and z; made smaller if it must, never larger), then moves it so
+-- its bottom is at y and its side toward -x (its back) at lo.X; z centred
+local function fitInto(model, lo, hi, y)
+	local a, b = worldBox(model)
+	local k = math.min(1, (hi.X - lo.X) / (b.X - a.X), (hi.Z - lo.Z) / (b.Z - a.Z))
+	if k < 1 then
+		model:ScaleTo(model:GetScale() * k)
+	end
+	a, b = worldBox(model)
+	model:PivotTo(model:GetPivot() + V(lo.X - a.X, y - a.Y, (lo.Z + hi.Z) / 2 - (a.Z + b.Z) / 2))
+	return k
+end
+
+-- The notice board and the flower bucket stand (Julie's yes, 2026-12-28), from GrindLineAssets (NEW_ASSETS); placed
+-- by interior(), and by S.touches156() in the place as it stands. Returns a note.
+local function shopPieces(m)
+	local notes = {}
+	-- the board: its back on the west wall's inner face, facing into the shop (+x), on the front stretch
+	local N = MM.NOTICE
+	local wx = -HW + WL
+	local nb = prop(m, "ShopNoticeBoard", P(wx + 1, FLOOR + N.y0, (N.z0 + N.z1) / 2), V(1, 0, 0), N.h)
+	if nb then
+		nb.Name = "NoticeBoard"
+		-- (world z = Z - lz: the stretch lz z0..z1 is world z from Z - z1 to Z - z0)
+		local k = fitInto(nb, V(X + wx + 0.01, 0, Z - N.z1), V(X + wx + 0.5, 0, Z - N.z0), FLOOR + N.y0)
+		local a, b = worldBox(nb)
+		table.insert(notes, string.format("the notice board %.1f x %.1f x %.2f%s", b.Z - a.Z, b.Y - a.Y, b.X - a.X, k < 1 and string.format(" (made %.2f to fit)", k) or ""))
+		-- the run club's card, pinned on its face: the club's banner art on white card, a red pin at its top
+		local c = N.card
+		local at = V(b.X + 0.025, (a.Y + b.Y) / 2 + c.dy, (a.Z + b.Z) / 2 - c.dz)
+		local card = Build.part(m, "RunClubCard", V(c.w, c.h, 0.03), CFrame.lookAt(at, at + V(1, 0, 0)), { color = rgb(248, 246, 240), collide = false, shadow = false })
+		card.CanQuery = false
+		local decal = Instance.new("Decal")
+		decal.Texture = c.image
+		decal.Face = Enum.NormalId.Front
+		decal.Parent = card
+		Build.part(m, "RunClubPin", V(0.09, 0.09, 0.09), CFrame.new(at + V(0.05, c.h / 2 - 0.08, 0)), { color = rgb(196, 52, 44), shape = Enum.PartType.Ball, collide = false, shadow = false })
+	end
+	-- the flower stand: on the shoppers' side of the counter at its back end, facing the aisle (+x)
+	local Fl = MM.FLOWERS
+	local fs = prop(m, "ShopFlowerStand", P((Fl.x0 + Fl.x1) / 2, FLOOR, (Fl.z0 + Fl.z1) / 2), V(1, 0, 0), Fl.h, true)
+	if fs then
+		fs.Name = "FlowerStand"
+		local k = fitInto(fs, V(X + Fl.x0 + 0.05, 0, Z - Fl.z1), V(X + Fl.x1, 0, Z - Fl.z0), FLOOR)
+		local a, b = worldBox(fs)
+		table.insert(notes, string.format("the flower stand %.1f x %.1f x %.1f%s", b.Z - a.Z, b.X - a.X, b.Y - a.Y, k < 1 and string.format(" (made %.2f to fit)", k) or ""))
+	end
+	return #notes > 0 and table.concat(notes, ", ") or "no notice board or flower stand (not in the library yet)"
+end
+
 local function interior()
 	local m = section(MM.ROOM)
 	table.clear(S.missing)
@@ -870,10 +932,11 @@ local function interior()
 			end
 		end
 	end
+	local touches = shopPieces(m)
 	local missing = {}
 	for k, n in S.missing do table.insert(missing, k .. " x" .. n) end
-	return m, string.format("floor %.1f x %.1f, %d lights, the counter and till, 2 coolers, the bakery, stock rows: the wall %d, the gondola %d + %d (%d generated pieces); the board, the print, %d signs, the stand with %d crates%s",
-		W - 2 * WL, D - 2 * WL, #MM.LIGHTS_IN, wallRows, westRows, eastRows, S.pieces, #MM.BACK_SIGNS, crates,
+	return m, string.format("floor %.1f x %.1f, %d lights, the counter and till, 2 coolers, the bakery, stock rows: the wall %d, the gondola %d + %d (%d generated pieces); the board, the print, %d signs, the stand with %d crates; %s%s",
+		W - 2 * WL, D - 2 * WL, #MM.LIGHTS_IN, wallRows, westRows, eastRows, S.pieces, #MM.BACK_SIGNS, crates, touches,
 		#missing > 0 and ("; NOT IN THE LIBRARY: " .. table.concat(missing, ", ")) or "")
 end
 
@@ -1190,6 +1253,41 @@ function S.survey()
 	table.insert(out, "library: " .. library({ "TCCooler", "GroceryShelf", "CrateApples", "CrateOranges", "CrateGreens", "CrateLemons", "Bench", "StoreMaple", "Boxwood",
 		"Foxglove", "Cosmos", "Daisies", "Geraniums", "Asters", "Petunias", "ShopWheelieBin", "ShopRecyclingBin" }))
 	local line = "[MapleMarketWestbridge survey] " .. table.concat(out, " | ")
+	print(line)
+	return line
+end
+
+-- Version 156, in the place as it stands (nothing else is built again): the walls' lining repainted the warmer
+-- white, and the notice board, the run club's card and the flower stand put in (any old ones by these names
+-- first taken out of the room). The pieces must be in GrindLineAssets first.
+function S.touches156()
+	assert(game.PlaceId == 120349618372230, "MapleMarketWestbridge: Grind Line Test only")
+	local wb = workspace:FindFirstChild("Westbridge")
+	local r = wb and wb:FindFirstChild(S.NAME)
+	local room = r and r:FindFirstChild(MM.ROOM)
+	assert(room, "MapleMarketWestbridge.touches156: the shop isn't built")
+	local painted, other = 0, 0
+	for _, d in r:GetDescendants() do
+		if d:IsA("BasePart") and d.Name == "Lining" then
+			if d.Color == LINING_BEFORE or d.Color == LINING then
+				d.Color = LINING
+				painted += 1
+			else
+				other += 1
+			end
+		end
+	end
+	for _, n in { "NoticeBoard", "RunClubCard", "RunClubPin", "FlowerStand" } do
+		local old = room:FindFirstChild(n)
+		while old do
+			old:Destroy()
+			old = room:FindFirstChild(n)
+		end
+	end
+	table.clear(S.missing)
+	local note = shopPieces(room)
+	local line = string.format("[MapleMarketWestbridge] %d lining parts in the warmer white%s; %s", painted,
+		other > 0 and string.format(" (%d of another colour left)", other) or "", note)
 	print(line)
 	return line
 end

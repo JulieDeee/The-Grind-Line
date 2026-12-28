@@ -59,9 +59,11 @@ local LOOK = {
 	basinFloor = { color = rgb(118, 116, 110), finish = { material = Enum.Material.Slate } },
 	water = { color = rgb(74, 116, 122), finish = { material = Enum.Material.Glass }, transparency = 0.3, reflectance = 0.12, collide = false, shadow = false },
 	planter = { color = rgb(244, 236, 214), finish = { material = Enum.Material.SmoothPlastic } }, -- flat painted cream
+	planterStone = { color = rgb(198, 175, 137), finish = { material = Enum.Material.Sandstone } }, -- the coping's sandstone, a shade deeper so the cap reads
 	soil = { color = rgb(84, 60, 42), finish = { material = Enum.Material.Ground } },
 	grate = { color = rgb(40, 42, 44), finish = { material = Enum.Material.SmoothPlastic } },
 	steel = { color = rgb(202, 201, 199), finish = { material = Enum.Material.SmoothPlastic }, reflectance = 0.05 }, -- (Metal reads brass on phones)
+	postBlack = { color = rgb(46, 43, 40), finish = { material = Enum.Material.SmoothPlastic }, reflectance = 0.03 }, -- painted black, leaned warm
 	walk = L.walk,
 	paint = L.paint,
 }
@@ -434,10 +436,11 @@ local function planters(opts)
 	for i, p in SQ.PLANTERS do
 		local pm = WB.model(m, "Planter" .. i, { Where = p[1] })
 		local x0, z0, x1, z1 = p[2], p[3], p[4], p[5]
-		WB.rect(pm, "Side", x0, z0, x1, z0 + WALL, Y, TOP, LOOK.planter)
-		WB.rect(pm, "Side", x0, z1 - WALL, x1, z1, Y, TOP, LOOK.planter)
-		WB.rect(pm, "Side", x0, z0 + WALL, x0 + WALL, z1 - WALL, Y, TOP, LOOK.planter)
-		WB.rect(pm, "Side", x1 - WALL, z0 + WALL, x1, z1 - WALL, Y, TOP, LOOK.planter)
+		local sideLook = if SQ.PLANTER_SIDES == "cream" then LOOK.planter else LOOK.planterStone
+		WB.rect(pm, "Side", x0, z0, x1, z0 + WALL, Y, TOP, sideLook)
+		WB.rect(pm, "Side", x0, z1 - WALL, x1, z1, Y, TOP, sideLook)
+		WB.rect(pm, "Side", x0, z0 + WALL, x0 + WALL, z1 - WALL, Y, TOP, sideLook)
+		WB.rect(pm, "Side", x1 - WALL, z0 + WALL, x1, z1 - WALL, Y, TOP, sideLook)
 		WB.rect(pm, "Soil", x0 + WALL, z0 + WALL, x1 - WALL, z1 - WALL, Y, soilTop, LOOK.soil)
 		WB.rect(pm, "Coping", x0 - COPE, z0 - COPE, x1 + COPE, z0 + WALL, TOP, TOP + 0.25, LOOK.band)
 		WB.rect(pm, "Coping", x0 - COPE, z1 - WALL, x1 + COPE, z1 + COPE, TOP, TOP + 0.25, LOOK.band)
@@ -621,6 +624,29 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Furniture: the other benches (round the fountain, by the south garden, on the south walk), lamps, bins, bollards
 ----------------------------------------------------------------------------------------------------
+local function postLook()
+	return if SQ.POSTS == "steel" then LOOK.steel else LOOK.postBlack
+end
+
+-- The posts repainted where they stand (SQ.POSTS), so the benches, lamps and bins aren't built again for it
+function B.paintPosts()
+	assert(game.PlaceId == 120349618372230, "BridgeSquare: Grind Line Test only")
+	local bl = root(false):FindFirstChild("Furniture")
+	bl = bl and bl:FindFirstChild("Bollards")
+	assert(bl, "BridgeSquare.paintPosts: no Furniture.Bollards")
+	local look, n = postLook(), 0
+	for _, p in bl:GetChildren() do
+		if p:IsA("BasePart") and (p.Name == "Bollard" or p.Name == "Cap") then
+			p.Color = look.color
+			p.Material = look.finish.material
+			p.MaterialVariant = look.finish.variant or ""
+			p.Reflectance = look.reflectance or 0
+			n += 1
+		end
+	end
+	return string.format("[BridgeSquare] %d post parts painted %s", n, SQ.POSTS)
+end
+
 local function furniture()
 	local m = section("Furniture")
 	table.clear(B.missing)
@@ -638,8 +664,8 @@ local function furniture()
 	end
 	local bl = WB.model(m, "Bollards", { ClearGap = 4.26 })
 	for _, q in SQ.BOLLARDS do
-		WB.disc(bl, "Bollard", V(q[1], 0, q[2]), SQ.BOLLARD / 2, Y, Y + 2.8, LOOK.steel)
-		WB.disc(bl, "Cap", V(q[1], 0, q[2]), SQ.BOLLARD / 2 + 0.04, Y + 2.8, Y + 2.92, LOOK.steel)
+		WB.disc(bl, "Bollard", V(q[1], 0, q[2]), SQ.BOLLARD / 2, Y, Y + 2.8, postLook())
+		WB.disc(bl, "Cap", V(q[1], 0, q[2]), SQ.BOLLARD / 2 + 0.04, Y + 2.8, Y + 2.92, postLook())
 	end
 	local missing = {}
 	for k, n in B.missing do table.insert(missing, k .. " x" .. n) end
