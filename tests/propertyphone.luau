@@ -342,7 +342,7 @@ return function(world: any, me: any, options: { [string]: any }): any
 		"local function buildToast(screen: Instance)\n"
 			.. part("ui.toast = make(", "-- Drag the top edge down")
 			.. "\nend\n"
-			.. part("local function fitToast(): boolean", "-- Shows the next notice from the queue")
+			.. part("local function fitToast()", "-- Shows the next notice from the queue")
 			.. "\nreturn buildToast, fitToast\n",
 		{ debugName = "the notice", environment = shared }
 	)()

@@ -695,14 +695,18 @@ local function positions(): (UDim2, UDim2)
 end
 
 -- (2026-12-28) A notice longer than the phone is wide wraps, so both its ends can be read. True when it does.
-local function fitToast(): boolean
+-- And whether it takes longer to read: one the usual phone wraps does, also on a wider phone with room for
+-- it on one line (QA's turn 5, 2026-12-28).
+local function fitToast(): (boolean, boolean)
 	local label, layout = ui.toastText, state.layout
-	local screen = if layout then layout.w - (if layout.full then 0 else BEZEL * 2) else 276
+	local usual = 276 -- the usual phone's screen
+	local screen = if layout then layout.w - (if layout.full then 0 else BEZEL * 2) else usual
 	local function size(room: number): Vector2
 		return TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(room, 1000))
 	end
 	local room = screen - 48 -- (10 on each side of the box, and 14 inside it)
-	local wraps = size(10000).X > room
+	local across = size(10000).X
+	local wraps = across > room
 	ui.toast.AutomaticSize = if wraps then Enum.AutomaticSize.None else Enum.AutomaticSize.X
 	ui.toast.Size = if wraps
 		then UDim2.fromOffset(room + 28, math.max(32, size(room).Y + 16))
@@ -710,10 +714,10 @@ local function fitToast(): boolean
 	label.AutomaticSize = ui.toast.AutomaticSize
 	label.Size = UDim2.fromScale(if wraps then 1 else 0, 1)
 	label.TextWrapped = wraps
-	return wraps
+	return wraps, wraps or across > usual - 48
 end
 
--- Shows the next notice from the queue, if one may show now. A notice stays 2 s (4 s when it wraps); one
+-- Shows the next notice from the queue, if one may show now. A notice stays 2 s (4 s when it's long); one
 -- that comes while another shows replaces it, as before. Notices held through a call come out one after
 -- another when it ends.
 local function nextToast()
@@ -722,7 +726,7 @@ local function nextToast()
 		return
 	end
 	ui.toastText.Text = notice.text
-	local long = fitToast()
+	local _, long = fitToast()
 	ui.toast.Visible = true
 	local token = {}
 	ui.toastToken = token
