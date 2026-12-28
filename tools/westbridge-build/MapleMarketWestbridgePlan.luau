@@ -22,7 +22,8 @@ MM.ROOM = "Interior"
 MM.NO_TAGS = { "HomeFloor", "HomeBlind", "HomeBlindRail", "HomeLight", "InteriorLight" }
 -- Finishes inside (Interior Design, 2026-12-28): smooth painted walls in a plain warm white, the first
 -- shop's pale marble floor, the homes' warm white light
-MM.FINISH = { walls = "SmoothPlastic, warm white", floor = "Marble 232,226,212 (the first shop's)" }
+-- (Julie, 2026-12-28, "yes to all": the walls in the ceiling's warmer white, one value; they were 246, 240, 226)
+MM.FINISH = { walls = "SmoothPlastic, warm white 250,238,218", floor = "Marble 232,226,212 (the first shop's)" }
 MM.LIGHT = { color = { 255, 233, 204 }, brightness = 1.2, range = 16, shadows = false }
 -- The shop's frame: lx across the front from west to east (world x = X + lx), lz into the shop from the
 -- front wall's outer face (world z = Z - lz). The front faces south, onto Market Street's north sidewalk.
@@ -100,6 +101,15 @@ MM.BACK_SIGNS = { { "BAKERY", -9.0, 6.0, 7.2 }, { "DRINKS", 7.0, 7.0, 7.8 } } --
 MM.END_SIGN = { text = "MAPLE MARKET", w = 3.0, h = 1.0, y = 4.0 } -- y: its middle above the floor
 MM.BACK_STAND = { x0 = -4.5, x1 = -0.5, z0 = 21.5, z1 = 23.3, h = 2.8, crates = 4 } -- two steps, the first shop's crates
 MM.LIGHTS_IN = { { -6, 6 }, { 8, 6 }, { -6, 17 }, { 8, 17 } } -- ceiling lights, no shadows
+-- Two new pieces (Interior Design's ideas, Julie's yes 2026-12-28), made with Studio's generator (NEW_ASSETS):
+-- the community notice board flat on the west wall's front stretch, left of the door as you come in, facing it
+-- (the front wall is glass and the door, so it's the nearest wall at reading height); the run club's card pinned
+-- on it, with the club's own banner art (the event's picture, already in the game: nothing uploaded).
+MM.NOTICE = { z0 = 1.0, z1 = 3.8, y0 = 3.6, h = 2.1, card = { image = "rbxassetid://98036991062078", w = 0.75, h = 0.95, dz = 0.7, dy = 0.2 } }
+-- The flower bucket stand just past the counter's back end, in its line, facing the aisle (+x): the till, the
+-- orders spot in front of the counter (Gameplay's) and the aisle to the middle shelves stay as they are; the way
+-- behind the counter keeps 5.3 (it was 8.6)
+MM.FLOWERS = { x0 = -8.85, x1 = -7.25, z0 = 13.1, z1 = 16.0, h = 3.2 }
 MM.LIGHTS_OUT = { { "porch", -250, -1076 }, { "side door", -215.6, -1080.8 } } -- the side door's on its Market Street side
 -- The path's west end: where it meets the crescent's sidewalk (its outer back edge), found as the plan does
 local OUTER = {}

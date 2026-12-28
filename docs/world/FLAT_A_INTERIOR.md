@@ -658,7 +658,7 @@ sink and fridge) and 45.
   - A2's balcony door is fixed glass that blocks the way and has no prompt, so nobody can step onto the balcony.
     It's the shell, not the interior; for Residential.
 
-## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; on disk, not in Studio yet)
+## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; in Studio since version 155's turn 3, 2026-12-28)
 
 **Julie, on pictures 33, 44 and 43:** "i like the gold and chrome kitchen look", then "and silver". So kitchen A gets
 three metal finishes a player can choose from. Gold is all gold, the fridge too ("no i likethe gold fridge",
@@ -688,7 +688,23 @@ picture 33 read brass on the phone and grey on a computer (section 14). The fini
 the same on both. Chrome's extra shine is the risk, because shine shows the sky's blue (section 14, try 5). If it
 reads blue, the next tries are less shine or a warmer white.
 
-**Interior Design's next Studio turn, after the coming save** (the coming version keeps silver as it is now):
+**The pictures (version 155's turn 3, 2026-12-28, 08:45 to 08:49; Edit, not saved):**
+- **In Studio:** main's `Interiors` (24109 / 1398360209) and `InteriorLayout` (45733 / 1777955993), each written
+  by a checked patch over version 154's text and read back.
+- **Players see nothing new.** The place's finish is Silver, the same metal as version 154. Chrome and gold were
+  drawn only during the plays, for the pictures.
+- **The pictures:** `captures/kitchen-finishes-2026-12-28/`. Numbers 10, 11 and 12 are side by side: the kitchen
+  on a computer (picture 43's spot), the sink and fridge close up, and the simulated iPhone 17 Pro sideways. 01 to
+  09 are the single pictures.
+- **What they show,** the same on the computer and the phone:
+  - **Silver** is exactly picture 43 and 44.
+  - **Gold** reads as a warm brushed gold on both, the fridge too.
+  - **Chrome** reads only a little brighter than silver: a pale, slightly blue-white, close to the cabinets' white.
+    It doesn't read as polished chrome, because Roblox can't draw a mirror on these parts. If Julie wants chrome to
+    stand apart more, the next try is a darker grey with more shine.
+
+**The turn's steps, as planned** (all done in version 155's turn 3, except step 5: Residential's door was already
+in Studio, item 21, so it was left out):
 1. Put main's `Shared.Config.Interiors` and `Shared.Util.InteriorLayout` into Studio. With `finish = "Silver"` they
    draw exactly what Studio draws now.
 2. Take each finish from picture 43's spot on a computer, and from picture 44's spot on the simulated iPhone 17 Pro

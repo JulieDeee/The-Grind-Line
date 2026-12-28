@@ -46,7 +46,7 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 |---|---|---|---|---|
 | Club Plaza Care | 120 s | **78 and 80 s** (224 leaves, 107 pieces of litter) | $250, 185 | $155, 130 |
 | Town Hall Care | 285 s | **231 s** | $595, 400 | $470, 320 |
-| Big Neighborhood Walk | 240 s | **222 and 217 s** | $500, 340 | $470, 320 |
+| Big Neighborhood Walk | 240 s | **218 and 215 s** (222 and 217 before Skip joined ahead of Duke) | $500, 340 | $470, 320; see below |
 | Fleet Wash Route, six stops | 195 s | **182 s** | $405, 280 | $375, 265 |
 | Willow Crescent 1 to 3 | 150 s | **88 s** (802 marks) | $315, 225 | $190, 150 |
 | Willow Crescent 4 to 6 | 120 s | **71 s** (611) | $250, 185 | $155, 130 |
@@ -57,6 +57,9 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 | *All of Maplewood's yards* | *420 s* | *296 s* | *$880, 490* | *$630, 360* |
 
 - **Why the yards are so much quicker:** the marks were counted right, but a mower clears about nine a second and the plan reckoned with five or six.
+- **The Big Neighborhood Walk's new order takes 217.7 s (Mrs. Chen's) and 215.0 s (Ms. Vasquez's, twice the same).** 217.5 s is the line between two
+  steps, so one caller's is still 225 s and the other's, and the average, is 210 s, for which the framework says $440 and 300 XP. The approved $470
+  and 320 stand until Executive Development and Julie say otherwise. The few seconds saved are the ones it spent caught on the gate pier.
 - **The test player wastes no steps,** so a person takes longer. The jobs before these were priced on times measured the same way, though, so the
   last column is the one that keeps these level with them.
 - **Both columns pay more than what the job replaces:** Town Hall's lawn is $155 now, and the five-stop route is $345.
@@ -104,11 +107,11 @@ still mown in three strips. It kept the 210 s and $440 of the plan.
 - **The forklift course (QA's find):** a run club's banner stays off during the course, Leave works at the first tap, and the banner comes back.
 - **Not seen:** the "Talk" button on a phone. Studio's simulated phone draws no such button, for ordinary doors either. A real phone has to show it.
 
-## Found, not changed
+## Found while testing
 
-- **By 7 Linden Court the Big Neighborhood Walk's trail cuts along the low garden wall,** partly on the garden's side, instead of the walk beside
-  it, on the way from Skip's to the townhomes' garden. The test player caught on the gate pier for a few seconds both times, and got past. A small fix in `DogWalks`,
-  for a later save: Skip is collected before Duke, so the walk no longer doubles back past the garden (branch `gameplay/big-walk-order`).
+- **Fixed for version 155: by 7 Linden Court the Big Neighborhood Walk's trail cut along the low garden wall,** and the test player caught on the
+  gate pier. Skip is collected before Duke now. Walked three times in Studio (2026-12-28): the trail keeps to the middle of the walk from Duke's to the
+  garden, with nothing solid within a stud of it, and nobody caught on anything.
 - **Town Hall's records shelf (the map, already in version 152):** its file boxes stick out through the back wall, near x -161 to -184, beside two
   of the windows. For World or Interior Design.
 

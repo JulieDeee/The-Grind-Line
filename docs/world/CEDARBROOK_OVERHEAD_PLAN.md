@@ -1,6 +1,6 @@
 # Cedarbrook's overhead plan, to scale: the numbers (World Development, 2026-12-27)
 
-**Status: proposed for Julie. It's on paper only: nothing is built, and nothing goes into the map.** Westbridge comes first.
+**Status: APPROVED by Julie, 2026-12-28, as drawn, with all five choices in section 9** ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.md), number 1). **It stays on paper until Westbridge is finished: nothing is built, and nothing goes into the map.**
 
 - **The picture:** [cedarbrook/cedarbrook-overhead-plan.svg](cedarbrook/cedarbrook-overhead-plan.svg).
 - **The numbers and checks:** `lune run tools/cedarbrook-plan/overhead`. It writes the picture and checks the plan (6,971 checks, all pass).
@@ -210,6 +210,8 @@ The speeds are the blueprint's: 1,184 studs take 74 s on foot, 46 s by bike and 
 - **Inside the town:** the plots in section 4.
 
 ## 9. For Julie: one short list
+
+**Julie, 2026-12-28: yes to all five, each as recommended** (so the limit is 800,000 a view).
 
 1. **The plan as drawn.**
    - Your map's layout is kept, at scale: the club at the north end, the five neighborhoods round the lake, the Town Center and Cedar Heights below.
