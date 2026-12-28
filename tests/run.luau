@@ -23678,6 +23678,10 @@ test("Level 15's whole properties: the stops' pay and XP by the framework, where
 			end
 			eq(site.address, npc.address, `{jobId}: {npc.id}'s`)
 			local driveways = table.find(site.paving, "Driveway") ~= nil
+			for address, names in site.pavingAt or {} do
+				eq(table.find(site.yards, address) ~= nil, true, `{jobId}: {address} is one of its homes`)
+				driveways = driveways or table.find(names, "Driveway") ~= nil
+			end
 			eq(table.find(site.paving, "FrontWalk") ~= nil, true, `{jobId}: the front walks`)
 			eq(job.steps[2].label:find("driveways", 1, true) ~= nil, driveways, `{jobId}: the card says what's blown clean`)
 			for _, address in site.yards do
@@ -24223,7 +24227,13 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 	local world = propertyWorld()
 	local JobService = world.service("JobService")
 	local levels = world.config("Levels")
-	local function play(id: string, at: any, wanted: string, windows: number, homes: number, paved: number)
+	-- `paved`, home after home along the street: "W" its walk, "D" its driveway, "WD" both
+	local function play(id: string, at: any, wanted: string, windows: number, paved: { string })
+		local homes, walks, drives = #paved, 0, 0
+		for _, home in paved do
+			walks += if home:find("W") then 1 else 0
+			drives += if home:find("D") then 1 else 0
+		end
 		local p = world.join(atFifteen(world, levels), at)
 		world.data[p].Properties = { Asked = { First = 1 }, Wait = 9, Open = id }
 		world.advance(0.5)
@@ -24250,15 +24260,26 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 		eq(job.step, 2, `{wanted}: then the leaves`)
 		local leaves = job.steps[2]
 		-- (over all the homes' walks, 2 by 6 cells, and driveways, 3 by 7; the game shuffles them, the sandbox doesn't)
-		local cells = homes * (12 + (if paved > 1 then 21 else 0))
+		local cells = walks * 12 + drives * 21
 		eq(leaves.last - leaves.first + 1, math.round(cells * 0.55), `{wanted}: leaves on every home's paving`)
+		local at30 = if homes == 3 then -500 else 0
+		local firstHome = (world.config("WorkSites") :: any)
+		for _, entry in firstHome.LIST do
+			if entry.jobId == wanted then
+				firstHome = if homes == 3 then tonumber(entry.yards[1]:match("^%d")) else 1
+				break
+			end
+		end
 		for i = leaves.first, leaves.last do
-			local off = (job.spots[i].X - (if homes == 3 then -500 else 0) + 5) % 30 - 5
-			eq(math.abs(off) <= 2 or (paved > 1 and math.abs(off - 10) <= 3), true, `{wanted}: on the walk{if paved > 1 then " or the driveway" else ""}`)
+			local x = job.spots[i].X - at30
+			local home = (x + 5) // 30
+			local off, names = x - home * 30, paved[home - firstHome + 1]
+			local onWalk, onDrive = math.abs(off) <= 2, math.abs(off - 10) <= 3
+			eq(names ~= nil and ((onWalk and names:find("W") ~= nil) or (onDrive and names:find("D") ~= nil)), true, `{wanted}: on the paving that's blown clean`)
 		end
 		local _, work = world.last("WorkUpdate")
 		local piles = work.piles
-		eq(#piles, homes * paved, `{wanted}: a pile beside each walk{if paved > 1 then " and driveway" else ""}`)
+		eq(#piles, walks + drives, `{wanted}: a pile beside each walk and driveway`)
 		for i = leaves.first, leaves.last do
 			if job.step == 2 then
 				do_(i, 3.2)
@@ -24318,9 +24339,9 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 		end
 		world.leave(p)
 	end
-	play("WillowCrescent", V.new(-470, 3, -1080), "WillowYardsOneToThree", 6, 3, 2)
-	play("WillowCrescent", V.new(-350, 3, -1080), "WillowYardsFourToSix", 6, 3, 1)
-	play("MaplewoodYards", V.new(60, 3, 10), "OakLaneYards", 8, 4, 1)
+	play("WillowCrescent", V.new(-470, 3, -1080), "WillowYardsOneToThree", 6, { "WD", "WD", "WD" })
+	play("WillowCrescent", V.new(-350, 3, -1080), "WillowYardsFourToSix", 6, { "W", "D", "D" }) -- (no room on 5's and 6's walks)
+	play("MaplewoodYards", V.new(60, 3, 10), "OakLaneYards", 8, { "W", "W", "W", "W" })
 	-- the soapy film dries clear by itself on the player's screen: there's no step to wipe it off
 	local client = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
 	eq(client:find("if w.def.steps[w.stepOf[index]].dries then", 1, true) ~= nil, true, "the film dries")
