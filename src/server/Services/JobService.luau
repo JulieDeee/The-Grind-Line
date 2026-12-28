@@ -253,6 +253,7 @@ type Job = {
 	-- marks already taken there, and the pickup (a trip back with the empties)
 	storeFacing: { [number]: Vector3 }?,
 	storeHang: { [number]: boolean }?, -- (Level 12) a put-away mark on a rail: its piece hangs there
+	storeStand: { [number]: Vector3 }?, -- (2026-12-27) where to stand for a put-away mark: the guide's
 	stored: Folder?,
 	dropAt: Vector3?,
 	storeUsed: number?,
@@ -3657,11 +3658,14 @@ local function startWork(job: Job, site: Site)
 			job.storeFacing = facings
 			local hangs: { [number]: boolean } = job.storeHang or {}
 			job.storeHang = hangs
+			local stands: { [number]: Vector3 } = job.storeStand or {}
+			job.storeStand = stands
 			for k = used + 1, math.min(used + step.putAway, #marks) do
 				local mark = marks[k]
 				local a = math.rad(mark.facing)
 				facings[#job.spots + #positions + 1] = Vector3.new(math.sin(a), 0, -math.cos(a))
 				hangs[#job.spots + #positions + 1] = mark.hang == true
+				stands[#job.spots + #positions + 1] = Vector3.new(mark.stand.x, mark.stand.y, mark.stand.z)
 				table.insert(positions, Vector3.new(mark.x, mark.y, mark.z))
 			end
 			job.storeUsed = used + step.putAway
@@ -3913,6 +3917,28 @@ local function farDirt(player: Player, job: Job): number?
 	local stepDef = Jobs[job.jobId].steps[job.step]
 	local glass = stepDef ~= nil and stepDef.surface == "Window" and stepDef.from ~= nil
 	local elsewhere = site ~= nil and job.step > 1 and site ~= stepSite(job, 1)
+	-- (Julie's playtest, 2026-12-27: "i got stuck") boxes to put away: the guide leads to the next one's
+	-- place from the start, for they're behind the counter the order was handed over at
+	local stands = job.storeStand
+	if job.phase == "Working" and range and stands and stepDef and stepDef.putAway then
+		local lead = job.dirtLead
+		if lead and lead >= range.first and lead <= range.last and not job.cleared[lead] then
+			return lead -- (the same place until its box is there)
+		end
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local nearest, near = nil, math.huge
+		for i = range.first, range.last do
+			local stand = stands[i]
+			if stand and not job.cleared[i] then
+				local distance = if root then (stand - root.Position).Magnitude else i
+				if distance < near then
+					nearest, near = i, distance
+				end
+			end
+		end
+		return nearest
+	end
 	if job.phase ~= "Working" or not site or not range or job.run then
 		return nil -- (Level 14: the forklift's own markers show where the pallets go)
 	elseif not (site.indoor or detail or glass or elsewhere) then
@@ -4105,6 +4131,12 @@ local function send(player: Player, message: string?)
 				then job.spots[stop]
 				elseif missed then standingPlace(job, missed)
 				elseif dirt and stepDef and stepDef.surface == "Window" then standingPlace(job, dirt)
+				elseif
+					dirt
+					and stepDef
+					and stepDef.putAway
+					and job.storeStand
+				then job.storeStand[dirt] -- (2026-12-27) beside the next box's place
 				elseif dirt then job.spots[dirt]
 				elseif
 					job.phase == "Working"
@@ -4117,7 +4149,7 @@ local function send(player: Player, message: string?)
 					and stepDef
 					and stepDef.putAway
 					and job.dropAt
-				then job.dropAt -- ((Level 12) the boxes go in their places by the counter)
+				then job.dropAt -- ((Level 12) the boxes go in their places by the counter: farDirt leads there)
 				else start.lead or start.target,
 			leading = stop ~= nil or missed ~= nil or dirt ~= nil,
 			stopName = if stop and job.stopNames
@@ -4130,6 +4162,8 @@ local function send(player: Player, message: string?)
 					and site.vehicleNames
 				then site.vehicleNames[stepDef.vehicle] -- (Level 14) "Sawyer's box truck"
 				elseif dirt and job.carModels then "Next car"
+				elseif dirt and stepDef and stepDef.putAway then Groceries.STORE_AT[job.dropOff or ""]
+					or "Put it here" -- (2026-12-27) "Behind the counter"
 				elseif dirt and stepDef and stepDef.surface == "Window" then "Dirty glass"
 				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
 				elseif dirt and stepDef and stepDef.litter then "Restroom"
@@ -5250,6 +5284,10 @@ local function clearSpots(player: Player, indices: unknown)
 			end
 			advance(player, job, accepted)
 			carryNext(player, job)
+			local now = def.steps[job.step]
+			if now and now.putAway then
+				job.dirtLead = farDirt(player, job) -- the next box's place at once, so the pin never blinks
+			end
 		else
 			table.insert(refused, index)
 		end

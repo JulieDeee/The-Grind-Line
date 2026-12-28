@@ -8658,7 +8658,7 @@ test("job card: a delivery always says what to do now, and what happened to the 
 		return JobCard.delivery({ step = step, steps = 5, label = s.label, place = if s.to == "Pickup" then "Harvest Foods' counter" else "Maple Market's counter", cleared = cleared, needed = s.putAway or 1, putAway = s.putAway ~= nil })
 	end
 	eq(dry(1, 0), "Step 1 of 5  ·  Deliver to Maple Market's counter")
-	eq(dry(2, 3), "Step 2 of 5  ·  Shelve the dry goods (3/5)")
+	eq(dry(2, 3), "Step 2 of 5  ·  Put the dry goods away, behind the counter (3/5)")
 	eq(dry(3, 0), "Step 3 of 5  ·  Take the empty cases back to Harvest Foods' counter")
 	eq(dry(4, 0), "Step 4 of 5  ·  Bring the rest to Maple Market's counter")
 	-- one trip, and the routes
@@ -20020,6 +20020,10 @@ do
 				if not ready.name then
 					table.insert(unnamed, label)
 				end
+			elseif step.putAway then
+				-- (2026-12-27) boxes put away, with the tip's time beside it: still named on a phone
+				local laid = sound(label, work({ label = label, kind = step.kind, putAway = true, cleared = 3, needed = 5, full = 134, smaller = 200 }))
+				eq(laid.name ~= nil and laid.count ~= nil and laid.tip ~= nil, true, `{label}: named beside the tip's time`)
 			end
 		end
 		eq(steps > 40, true, "every step was tried")
@@ -29616,6 +29620,137 @@ test("Level 14 on the real server: calls offer forklift work to certified player
 	-- the job bar counts pallets
 	local JobBar = require("../src/shared/Util/JobBar")
 	eq(JobBar.work({ label = "Put the delivery away", kind = "Forklift", cleared = 2, needed = 4 } :: any).count, "2/4", "2/4, not a percentage")
+end)
+
+-- (Julie's playtest, 2026-12-27, Maple Market: "it had me stock the shelves but there wasnt anything to stock",
+-- "i got stuck") The boxes' places are behind the counters, and the guide led to the customers' side.
+test("deliveries put away: the guide leads to each box's place, and following it finishes the job", function()
+	local WHO = {
+		MarketRestock = "Ortiz",
+		DryGoodsRun = "Becker",
+		KitchenSupply = "Becker",
+		CateringDrop = "Moretti",
+		HartwellRestock = "Sawyer",
+		GarmentCollection = "Chen",
+		LinenDelivery = "Vasquez",
+		ShopParcels = "Hayes",
+	}
+	local COUNTERS = {
+		{ path = { "MainStreet", "Grocery", "Counter", "PurchasePoint" }, at = { 36.3, 3.8, -44 } },
+		{ path = { "MainStreet", "Hardware", "Counter", "PurchasePoint" }, at = { 211, 3.8, -53.2 } },
+		{ path = { "MainStreet", "Clothing", "Counter", "PurchasePoint" }, at = { -40, 3.8, -50 } },
+		{ path = { "MainStreet", "BikeShop", "Counter", "PurchasePoint" }, at = { 111, 3.8, -52.2 } },
+		{ path = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" }, at = { 73.9, 4.4, -118 } },
+	}
+	local played, places = 0, {}
+	local function play(jobId: string, dropName: string)
+		local world = require("./server-sandbox").new({
+			real = { "JobService" },
+			prepare = function(w: any)
+				local made = {}
+				for _, counter in COUNTERS do
+					local parent, key = nil, ""
+					for depth, name in counter.path do
+						key ..= "/" .. name
+						local part = made[key]
+						if not part then
+							local at = counter.at
+							part = w.part(name, at[1], at[2], at[3])
+							part.Parent = parent or w.workspace
+							if depth == #counter.path then
+								part.Size = require("@lune/roblox").Vector3.new(4, 6, 2.8)
+							end
+							made[key] = part
+						end
+						parent = part
+					end
+				end
+			end,
+		})
+		local JobService = world.service("JobService")
+		local Jobs, Groceries = world.config("Jobs"), world.config("Groceries")
+		local drops = Groceries.ORDERS[jobId].drops
+		while drops[1].name ~= dropName do -- (the sandbox's dice always say the first)
+			table.insert(drops, table.remove(drops, 1))
+		end
+		local data = world.require("src/Server/Data/Template")
+		data.TotalXP, data.Bank = 200000, 0
+		local p = world.join(data)
+		local site = JobService.siteFor(WHO[jobId], jobId, p)
+		eq(site ~= nil and JobService.reserve(p, site), true, `{jobId}: has a place to start`)
+		JobService.begin(p, { id = "1", npcId = WHO[jobId], jobId = jobId, siteId = site })
+		local job = JobService.getJob(p)
+		local def = Jobs[jobId]
+		local where = `{jobId} at {dropName}`
+		local function follow(): any
+			local info = world.last("JobUpdate")
+			world.moveTo(p, info.target.X, info.target.Y + 3, info.target.Z)
+			world.advance(3) -- (a box every three seconds)
+			return info
+		end
+		follow()
+		eq(job.phase == "Working" and job.dropOff == dropName, true, `{where}: picked up`)
+		local boxes, turns = 0, 0
+		while JobService.getJob(p) == job and job.step <= #job.steps and turns < 60 do
+			turns += 1
+			local step, range = def.steps[job.step], job.steps[job.step]
+			local info = follow()
+			eq(info.leading, true, `{where}, step {job.step}: the guide is on`)
+			local nearest, near = nil, math.huge
+			for i = range.first, range.last do
+				local s = job.spots[i]
+				local d = math.sqrt((s.X - info.target.X) ^ 2 + (s.Z - info.target.Z) ^ 2)
+				if not job.cleared[i] and d < near then
+					nearest, near = i, d
+				end
+			end
+			if step.putAway then
+				boxes += 1
+				eq(info.stopName, Groceries.STORE_AT[dropName], `{where}: the pin says where`)
+				eq(near <= 2.6, true, `{where}: the pin is beside a box's place that's left ({near})`)
+				local floor = info.target.Y
+				eq(job.spots[nearest].Y - floor >= -0.02 and job.spots[nearest].Y - floor < 7.9, true, `{where}: on its floor`)
+				places[string.format("%s %.1f %.1f", dropName, job.spots[nearest].X, job.spots[nearest].Z)] = true
+			end
+			world.send(p, "JobAction", { nearest })
+			eq(job.cleared[nearest], true, `{where}, step {job.step}: standing at the pin is near enough`)
+		end
+		eq(job.step, #job.steps + 1, `{where}: nothing left to do`)
+		local want = 0
+		for _, step in def.steps do
+			want += step.putAway or 0
+		end
+		eq(boxes, want, `{where}: every box in its place`)
+		world.advance(def.estimatedSeconds)
+		eq(JobService.getJob(p), nil, `{where}: done`)
+		eq(world.data[p].Bank >= def.pay, true, `{where}: paid`)
+		played += 1
+	end
+	local Groceries = require("../src/shared/Config/Groceries")
+	for jobId in WHO do
+		for _, drop in Groceries.ORDERS[jobId].drops do
+			play(jobId, drop.name)
+		end
+	end
+	eq(played, 10, "the eight deliveries, two of them with two places to go")
+	-- every place is led to by some delivery, stands apart from its box, and has words of its own
+	for name, marks in Groceries.STORES do
+		eq(type(Groceries.STORE_AT[name]), "string", `{name}: named on the pin`)
+		for i, m in marks do
+			eq(places[string.format("%s %.1f %.1f", name, m.x, m.z)], true, `{name}, place {i}: led to`)
+			local away = math.sqrt((m.stand.x - m.x) ^ 2 + (m.stand.z - m.z) ^ 2)
+			eq(away >= 1.6 and away <= 2.6, true, `{name}, place {i}: stood beside, within reach ({away})`)
+		end
+	end
+	-- the steps say where the boxes really go: no shelf or stand to stock where there is none
+	local Jobs = require("../src/shared/Config/Jobs")
+	for jobId in WHO do
+		for _, step in Jobs[jobId].steps do
+			if step.putAway then
+				eq(step.label:find("[Ss]helve") == nil and step.label:find("[Ss]tock") == nil, true, `{jobId}: {step.label}`)
+			end
+		end
+	end
 end)
 
 -- (Julie, 2026-12-27: "when i logged on today it bumped me to level 14") Their save is at Level 14 before the forklift

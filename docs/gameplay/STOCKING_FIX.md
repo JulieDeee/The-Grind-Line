@@ -1,8 +1,20 @@
 # Something to stock: the fix for deliveries that put boxes away (Gameplay, 2026-12-27)
 
-**Status: a proposal. Nothing is changed yet.** From the code, the builders' files and World's survey. The check in the game waits until Studio is free.
+**Status: a small first fix is ready on main and not in Studio yet (section 0). The rest is a proposal.** From the code, the builders' files and World's survey. The check in the game waits until Studio is free.
 
 **Julie, verbatim (playtest, 2026-12-27):** "i did a delivery job that went to maple market and it had me stock the shelves but there wasnt anything to stock"
+
+## 0. The small fix, ready first
+
+Julie couldn't finish the job ("No, I got stuck"), so this part comes before the rest (Executive Development, 2026-12-27).
+
+- **The guide leads to each box's place,** one after the other, from the hand-over on. Its pin says where: "Behind the counter", "Store room", "Behind the front desk", "Buffet table", "Garment rail", "Behind the desk".
+- **The steps say it too:** "Put the produce away, behind the counter". No step says "shelve" or "stock" any more, and the trays aren't sent to a buffet that isn't there at Town Hall.
+- **All eight deliveries have it.** The places, the pace, the pay and the XP haven't changed.
+- **Tests:** a new one plays all eight from pickup to pay by going only where the pin points, to both places where a delivery has two. 697 pass.
+- **Still to see in Studio:** the trail round each counter, on a simulated phone.
+
+Still missing after it: boxes to see and carry. That's section 3.
 
 ## 1. What's wrong
 
@@ -37,9 +49,9 @@ All eight deliveries that put boxes away share points 1, 2 and 3.
 **Step 1, for all eight. Gameplay only, apart from one spot at each place.**
 - **The boxes stand in a stack** by the counter after the hand-over, and the stack gets smaller as you work.
 - **You carry one at a time.** Walk up to the stack and a box is in your hands. Set it in its place and it stays there. Car-Trunk Orders already works this way, so most of it exists.
-- **The guide leads the way:** to the next place while you hold a box, and back to the stack when you don't.
+- **The guide leads the way:** to the next place while you hold a box (section 0 does this part), and back to the stack when you don't.
 - **The next place is easy to see:** a bright outline as big as the box, one at a time, instead of nine small crosses.
-- **The words say what you really do:** "Put the produce behind the counter", "Put the hardware by the back wall", "Put the parcels by the back wall", and at Town Hall "Put the trays behind the front desk".
+- **The words say what you really do** (section 0).
 
 **Step 2, for Maple Market. World surveys it first.**
 - **Market Restock goes to the produce tables** by the windows, and the **Dry Goods Run to the aisle shelves.** The words "Stock the produce stand" and "Shelve the dry goods" come back then.

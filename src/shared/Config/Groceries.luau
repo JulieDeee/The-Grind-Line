@@ -388,11 +388,28 @@ end
 -- Studio for the piece's fit, 1.8 apart, free floor to stand on within 2.5, and off the customer
 -- side, the doors and the walkways.
 -- `hang`: a hook or rail's top, not a floor: the piece hangs with its top there (Star Laundry's rail).
-export type StoreMark = { x: number, y: number, z: number, facing: number, hang: boolean? }
-local function marks(list: { { number } }, hang: boolean?): { StoreMark }
+-- (Julie's playtest, 2026-12-27: "there wasnt anything to stock") `stand`: the free floor to stand on
+-- for it, from the same survey (each mark's last two numbers, x and z; `floor`: that room's floor).
+-- The guide leads there, box by box: the places are behind the counters, out of sight.
+export type StoreMark = {
+	x: number,
+	y: number,
+	z: number,
+	facing: number,
+	hang: boolean?,
+	stand: { x: number, y: number, z: number },
+}
+local function marks(floor: number, list: { { number } }, hang: boolean?): { StoreMark }
 	local out = {}
 	for _, m in list do
-		table.insert(out, { x = m[1], z = m[2], y = m[3], facing = m[4], hang = hang })
+		table.insert(out, {
+			x = m[1],
+			z = m[2],
+			y = m[3],
+			facing = m[4],
+			hang = hang,
+			stand = { x = m[5], y = floor, z = m[6] },
+		})
 	end
 	return out
 end
@@ -400,77 +417,88 @@ Groceries.STORES = {
 	-- the staff side, west of the counter: the west wall and the counter's top. (Executive
 	-- Development, 2026-12-22) Nine: World's tenth, at the canned goods' aisle end, keeps the aisle
 	-- clear.
-	["Maple Market's counter"] = marks({
-		{ 28.2, -47.4, 0.85, 90 },
-		{ 28.2, -45.6, 0.85, 90 },
-		{ 28.2, -43.8, 0.85, 90 },
-		{ 28.2, -42.0, 0.85, 90 },
-		{ 28.2, -40.2, 0.85, 90 },
-		{ 28.2, -38.4, 0.85, 90 },
-		{ 33.2, -46.4, 4.5, 270 },
-		{ 33.2, -44.6, 4.5, 270 },
-		{ 33.2, -42.8, 4.5, 270 },
+	["Maple Market's counter"] = marks(0.85, {
+		{ 28.2, -47.4, 0.85, 90, 30.0, -47.4 },
+		{ 28.2, -45.6, 0.85, 90, 30.0, -45.6 },
+		{ 28.2, -43.8, 0.85, 90, 30.0, -43.8 },
+		{ 28.2, -42.0, 0.85, 90, 30.0, -42.0 },
+		{ 28.2, -40.2, 0.85, 90, 30.0, -40.2 },
+		{ 28.2, -38.4, 0.85, 90, 30.0, -39.6 },
+		{ 33.2, -46.4, 4.5, 270, 31.1, -46.4 },
+		{ 33.2, -44.6, 4.5, 270, 31.1, -44.6 },
+		{ 33.2, -42.8, 4.5, 270, 31.1, -42.8 },
 	}),
 	-- the store room (Kitchen.Receiving): the north wall, beside the scale, the desk's top
-	["The Copper Spoon's receiving door"] = marks({
-		{ -462.6, -694.8, 0.8, 180 },
-		{ -460.8, -694.8, 0.8, 180 },
-		{ -459.0, -694.8, 0.8, 180 },
-		{ -456.8, -680.4, 0.8, 0 },
-		{ -465.6, -681.4, 3.5, 0 },
-		{ -462.6, -681.4, 3.5, 0 },
+	["The Copper Spoon's receiving door"] = marks(0.8, {
+		{ -462.6, -694.8, 0.8, 180, -462.6, -693.1 },
+		{ -460.8, -694.8, 0.8, 180, -460.8, -693.1 },
+		{ -459.0, -694.8, 0.8, 180, -459.0, -693.1 },
+		{ -456.8, -680.4, 0.8, 0, -457.6, -682.2 },
+		{ -465.6, -681.4, 3.5, 0, -466.1, -683.1 },
+		{ -462.6, -681.4, 3.5, 0, -462.1, -683.1 },
 	}),
 	-- behind the reception counter, at its two ends (the receptionist's place and the back door clear)
-	["Town Hall's reception"] = marks({
-		{ -147.6, -483.4, 2.65, 90 },
-		{ -147.6, -485.2, 2.65, 90 },
-		{ -147.6, -487.0, 2.65, 90 },
-		{ -137.4, -483.4, 2.65, 270 },
-		{ -137.4, -485.2, 2.65, 270 },
-		{ -137.4, -487.0, 2.65, 270 },
+	["Town Hall's reception"] = marks(2.65, {
+		{ -147.6, -483.4, 2.65, 90, -149.3, -483.9 },
+		{ -147.6, -485.2, 2.65, 90, -145.8, -485.2 },
+		{ -147.6, -487.0, 2.65, 90, -145.8, -487.0 },
+		{ -137.4, -483.4, 2.65, 270, -139.1, -483.9 },
+		{ -137.4, -485.2, 2.65, 270, -135.6, -485.2 },
+		{ -137.4, -487.0, 2.65, 270, -135.6, -487.0 },
 	}),
 	-- the catering buffet, along the west and east railings: on the two buffet tables' top (2.6 + the
 	-- table's 2.5), set out while the job is on (STORE_PROPS)
-	["the bandstand"] = marks({
-		{ 100.15, -636.2, 5.1, 90 },
-		{ 100.15, -634.0, 5.1, 90 },
-		{ 100.15, -631.8, 5.1, 90 },
-		{ 119.85, -636.2, 5.1, 270 },
-		{ 119.85, -634.0, 5.1, 270 },
-		{ 119.85, -631.8, 5.1, 270 },
+	["the bandstand"] = marks(2.6, {
+		{ 100.15, -636.2, 5.1, 90, 102.6, -636.2 },
+		{ 100.15, -634.0, 5.1, 90, 102.6, -634.0 },
+		{ 100.15, -631.8, 5.1, 90, 102.6, -631.8 },
+		{ 119.85, -636.2, 5.1, 270, 117.4, -636.2 },
+		{ 119.85, -634.0, 5.1, 270, 117.4, -634.0 },
+		{ 119.85, -631.8, 5.1, 270, 117.4, -631.8 },
 	}),
 	-- the staff side, along the back wall east of the wall shelves
-	["Hartwell Hardware's counter"] = marks({
-		{ 209.0, -62.1, 0.85, 180 },
-		{ 210.8, -62.1, 0.85, 180 },
-		{ 212.6, -62.1, 0.85, 180 },
-		{ 214.4, -62.1, 0.85, 180 },
+	["Hartwell Hardware's counter"] = marks(0.85, {
+		{ 209.0, -62.1, 0.85, 180, 209.0, -60.4 },
+		{ 210.8, -62.1, 0.85, 180, 210.8, -60.4 },
+		{ 212.6, -62.1, 0.85, 180, 212.6, -60.4 },
+		{ 214.4, -62.1, 0.85, 180, 214.4, -60.4 },
 	}),
 	-- the staff side, along the west partition between its two doors: the bags hang on the second
 	-- garment rail (STORE_PROPS), from its four hang points (World, 2026-12-23: Hang1..Hang4 in place)
-	["Star Laundry's counter"] = marks({
-		{ -267.0, -507.7, 8.15, 90 },
-		{ -267.0, -505.9, 8.15, 90 },
-		{ -267.0, -504.1, 8.15, 90 },
-		{ -267.0, -502.3, 8.15, 90 },
+	["Star Laundry's counter"] = marks(0.84, {
+		{ -267.0, -507.7, 8.15, 90, -265.2, -507.7 },
+		{ -267.0, -505.9, 8.15, 90, -265.2, -505.9 },
+		{ -267.0, -504.1, 8.15, 90, -265.2, -504.1 },
+		{ -267.0, -502.3, 8.15, 90, -265.2, -502.3 },
 	}, true),
 	-- the staff side, east of the desk, under the back windows
-	["the Community Center's lobby"] = marks({
-		{ 84.0, -120.7, 1.45, 270 },
-		{ 84.0, -118.9, 1.45, 270 },
-		{ 84.0, -117.1, 1.45, 270 },
-		{ 84.0, -115.3, 1.45, 270 },
+	["the Community Center's lobby"] = marks(1.45, {
+		{ 84.0, -120.7, 1.45, 270, 82.3, -120.7 },
+		{ 84.0, -118.9, 1.45, 270, 82.3, -118.9 },
+		{ 84.0, -117.1, 1.45, 270, 82.3, -117.1 },
+		{ 84.0, -115.3, 1.45, 270, 82.3, -115.3 },
 	}),
 	-- the staff side, under the slat wall
-	["Spoke & Pedal's counter"] = marks({
-		{ 106.6, -62.0, 0.85, 180 },
-		{ 108.4, -62.0, 0.85, 180 },
-		{ 110.2, -62.0, 0.85, 180 },
-		{ 112.0, -62.0, 0.85, 180 },
-		{ 113.8, -62.0, 0.85, 180 },
-		{ 115.6, -62.0, 0.85, 180 },
+	["Spoke & Pedal's counter"] = marks(0.85, {
+		{ 106.6, -62.0, 0.85, 180, 106.6, -60.3 },
+		{ 108.4, -62.0, 0.85, 180, 108.4, -60.3 },
+		{ 110.2, -62.0, 0.85, 180, 110.2, -60.3 },
+		{ 112.0, -62.0, 0.85, 180, 112.0, -60.3 },
+		{ 113.8, -62.0, 0.85, 180, 113.8, -60.3 },
+		{ 115.6, -62.0, 0.85, 180, 115.6, -60.3 },
 	}),
 } :: { [string]: { StoreMark } }
+-- What the guide's pin says over those places.
+Groceries.STORE_AT = {
+	["Maple Market's counter"] = "Behind the counter",
+	["The Copper Spoon's receiving door"] = "Store room",
+	["Town Hall's reception"] = "Behind the front desk",
+	["the bandstand"] = "Buffet table",
+	["Hartwell Hardware's counter"] = "Behind the counter",
+	["Star Laundry's counter"] = "Garment rail",
+	["the Community Center's lobby"] = "Behind the desk",
+	["Spoke & Pedal's counter"] = "Behind the counter",
+} :: { [string]: string }
 -- (Level 12, Executive Development 2026-12-22) What a business sets out for the boxes while a
 -- delivery's job is on, and only then (JobService puts them in the job's folder, with its boxes):
 -- GrindLineAssets' models, each centred on { x, z } with its feet at y, its front toward `facing`

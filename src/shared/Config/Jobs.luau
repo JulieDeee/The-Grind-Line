@@ -1354,10 +1354,10 @@ Jobs.MarketRestock = addWork(
 		pickupName = "Westbridge Produce's counter",
 	}),
 	{
-		putAway("Stock the produce stand", 5),
+		putAway("Put the produce away, behind the counter", 5),
 		tripTo("Pickup", "Take the empty crates back to {place}", "Box"),
 		tripTo("Drop", "Bring the rest to {place}", "Box"),
-		putAway("Stock the rest", 4), -- (Maple Market's nine marks: Executive Development, 2026-12-22)
+		putAway("Put the rest away, behind the counter", 4), -- (Maple Market's nine marks: Executive Development, 2026-12-22)
 	}
 )
 Jobs.DryGoodsRun = addWork(
@@ -1376,10 +1376,10 @@ Jobs.DryGoodsRun = addWork(
 	{
 		-- 5 + 4, Maple Market's nine places: 136.6 s measured with 3 + 3, about 147 with these, so it
 		-- reaches its 150 and keeps Julie's $315 (Executive Development, 2026-12-23)
-		putAway("Shelve the dry goods", 5),
+		putAway("Put the dry goods away, behind the counter", 5),
 		tripTo("Pickup", "Take the empty cases back to {place}", "Box"),
 		tripTo("Drop", "Bring the rest to {place}", "Box"),
-		putAway("Shelve the rest", 4),
+		putAway("Put the rest away, behind the counter", 4),
 	}
 )
 Jobs.KitchenSupply = addWork(
@@ -1420,10 +1420,10 @@ Jobs.CateringDrop = addWork(
 		pickupName = "The Copper Spoon's kitchen",
 	}),
 	{
-		putAway("Set the trays out on the buffet", 3),
+		putAway("Set the trays out", 3),
 		tripTo("Pickup", "Back to {place} for the second load", "Box"),
 		tripTo("Drop", "Bring the second load to {place}", "Box"),
-		putAway("Set those trays out", 3),
+		putAway("Set the rest out", 3),
 		tripTo("Pickup", "Take the empty trays back to {place}", "Box"),
 	}
 )
@@ -1443,7 +1443,7 @@ Jobs.HartwellRestock = addWork(
 		pickupName = "Sawyer Lumber's checkout",
 	}),
 	{
-		putAway("Shelve the hardware", 4),
+		putAway("Put the hardware away, behind the counter", 4),
 		tripTo("Pickup", "Take the pallet wrap back to {place}", "Box"),
 	}
 )
@@ -1483,7 +1483,7 @@ Jobs.LinenDelivery = addWork(
 		pickupName = "Brightwater Linen's counter",
 	}, true),
 	{
-		putAway("Put the linen away", 4),
+		putAway("Put the linen away, behind the desk", 4),
 		tripTo("Pickup", "Take the soiled linen back to {place}", "ShoppingBag"),
 	}
 )
@@ -1501,10 +1501,10 @@ Jobs.ShopParcels = addWork(
 		pickupName = "Junction Freight's pickup window",
 	}),
 	{
-		putAway("Shelve the parcels", 3),
+		putAway("Put the parcels away, behind the counter", 3),
 		tripTo("Pickup", "Take the returns back to {place}", "Box"),
 		tripTo("Drop", "Bring the rest to {place}", "Box"),
-		putAway("Shelve the rest", 3),
+		putAway("Put the rest away, behind the counter", 3),
 	}
 )
 -- (Combined jobs, Executive Development 2026-12-23) Mrs. Bennett's round from Town Hall's reception
