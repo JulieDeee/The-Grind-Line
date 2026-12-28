@@ -855,3 +855,18 @@ version numbers in section 15):
 - One picture of a room door's gold-coloured handle next to the silver kitchen or bathroom. QA found A2's door
   hardware is the building's own, gold-coloured (190, 170, 120; the front door's knob 214, 170, 72). Executive
   Development will ask Julie whether door handles should follow the finish. Nothing about them changes before her yes.
+
+**What the turn found (turn 5 of the save after 156, 2026-12-28, in Studio's Edit, not saved):**
+- **In Studio:** the three modules equal main 16bb4f3. Players see the pale silver in the kitchen, and on the bath's mixer,
+  riser and shower head. The rail and the edge stay off.
+- **Pictures:** `captures/metal-finishes-v156/` (not in git). 01 to 28 are single pictures; 30 to 36 are Silver, Chrome
+  and Gold side by side (the kitchen; the bath from the tap end and across to the basin, each with and without the rail
+  and the edge; the phone's bath and kitchen).
+- **The pale silver on the white tiles:** faint. The approved colour isn't changed. One suggestion picture (16) shows the
+  bathroom's tiles a little warmer and darker (214, 210, 202), where the silver shows clearly. Nothing is built for it.
+- **On the phone:** silver and chrome stay light grey, and gold reads gold. Nothing reads as brass or charcoal.
+- **The ceiling lights' rims and canopies:** plain grey on the phone. Left as they are.
+- **The basin's tap:** not a part of its own. The vanity (`GrindLineAssets.SawyerVanity`) is one painted model, cabinet,
+  basin and tap together. The tap stays as it is in every finish unless the vanity is replaced. Nothing changed.
+- **The door handles:** picture 17 shows the bathroom door's gold-coloured handle beside the silver shower. Nothing
+  changed.
