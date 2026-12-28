@@ -50,6 +50,26 @@ Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two ma
 | The Reserve | 2 mansions | 2 |
 | **Total** | **24** | **8** |
 
+## The Rowing Club, from Julie's seven pictures
+
+Julie drafted them in OpenArt (`assets/Rowing Club/`, kept on Julie's computer, not in the repository) and showed them again with this plan (2026-12-27: "i used openart to draft this"). They're the look to build toward, and the best guide so far to how all of Cedarbrook's buildings could look.
+
+- **Materials:** pale stone blocks, warm wood walls and ceilings, charcoal frames and roof edges, full-height glass, gray stone floors, sage green furniture.
+- **Planting:** ornamental grasses, lavender and white hydrangeas in low stone planters.
+- **Outside:** two storeys; four boathouse doors onto a stone apron; three docks; a café terrace on top with a glass rail.
+
+| Picture | Suggested | What it could be for |
+|---|---|---|
+| Outside, docks | Built fully | The landmark; where rowing starts |
+| Reception | Built fully | Joining, the trophy case (a player's own medals), club clothes for sale |
+| Boathouse | Built fully | Choosing a boat; club jobs: washing boats, putting oars away |
+| Rowing machine room | Built fully | Indoor rowing; a board with players' own best times |
+| Café and terrace | Built fully | **Cedarbrook Café.** Suggested to be the plan's café, so no second one is needed |
+| Gym | Smaller, beside the rowing machines | Mostly to look at, at first |
+| Locker room | Lockers and benches only | Changing into club clothes. The cubicle and shower doors stay closed, and Roblox's rules on such rooms are checked first |
+
+**To plan for:** the big glass walls and mirrors are costly on phones, so the glass is kept simple and the mirrors don't reflect. Boats and rowing machines are one light model each, repeated. The real gym-equipment look stays without any brand.
+
 ## 5. What has to be settled before anything is drawn to scale
 
 - Julie's answers to section 2.
