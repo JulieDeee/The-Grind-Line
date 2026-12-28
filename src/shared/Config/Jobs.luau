@@ -238,10 +238,8 @@ export type JobDef = {
 	-- same route with added work. Once that one can ring for a player, this one stops ringing for them
 	-- (Config/Calls.outgrown): a player is never offered both.
 	outgrownBy: string?,
-	-- (Level 15; Julie, 2026-12-27: "you miss windows") The guide leads through this job from its first moment
-	-- (Util/WorkRoute): window by window round the building, the closest first, and on the ground a lone piece
-	-- before a pile farther on. Level 15's new jobs have it; the older ones wait for Julie's answer to
-	-- docs/gameplay/WINDOW_AND_SWEEP_ROUTES.md.
+	-- (Level 15) The guide leads through every step of this job from its first moment, its lawns, leaves and
+	-- paving too (Util/WorkRoute). Windows, sweeps and litter are led in every job (Julie, 2026-12-28).
 	led: boolean?,
 	-- (Level 15) Jobs that don't ring again for a player who has finished this one, until their next visit: the
 	-- same leaves or windows twice in an evening (CallService offersFor).
@@ -2646,10 +2644,11 @@ Jobs.LakesideSweep = commercial("FloorSweeping", {
 	done = "the warehouse floor and the windows",
 	order = 110,
 	unlockLevel = 12,
-	pay = 155,
-	xp = 130,
-	skills = { Cleaning = 45, PropertyMaintenance = 20, CustomerService = 10 },
-	estimatedSeconds = 75,
+	-- (Julie, 2026-12-28: with the front window that was missing, $155 to $190 and 130 to 150 XP)
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 55, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 90,
 	minSeconds = 45,
 })
 Jobs.CopperSpoonSweep = commercial("FloorSweeping", {
@@ -2659,10 +2658,11 @@ Jobs.CopperSpoonSweep = commercial("FloorSweeping", {
 	done = "the kitchen floor and the windows",
 	order = 111,
 	unlockLevel = 12,
-	pay = 155,
-	xp = 130,
-	skills = { Cleaning = 45, PropertyMaintenance = 20, CustomerService = 10 },
-	estimatedSeconds = 75,
+	-- (Julie, 2026-12-28: all six kitchen windows, $155 to $220 and 130 to 165 XP)
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 70, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 105,
 	minSeconds = 45,
 })
 -- I2. The two houses' yard care (Julie: "gardening and mowing"; "Yes, use them": Mrs. Chen lives at
@@ -3057,18 +3057,19 @@ addSteps("HarvestGrounds", "PressureWashing", "HarvestApronWash", "Wash the dock
 addSteps("ProduceGrounds", "ProduceForecourtWash", "ProduceForecourtWash", "Wash the forecourt")
 addSteps("JunctionGrounds", "JunctionApronWash", "JunctionApronWash", "Wash the truck well")
 addSteps("SawyerGrounds", "PressureWashing", "SawyerCarParkWash", "Wash the car park")
-addSteps(
-	"TravelCenterGrounds",
-	"TruckParkingCleanupA",
-	"TruckParkingCleanupA",
-	"Pick up the west bays' litter"
-)
--- (Level 13 has no call for the east half on its own: Config/Calls)
+-- (Julie, 2026-12-28, the window, sweep and litter repair) the east bays first, the closer ones to the
+-- forecourt. (Level 13 has no call for the east half on its own: Config/Calls)
 addSteps(
 	"TravelCenterGrounds",
 	"TruckParkingCleanupB",
 	"TruckParkingCleanupB",
 	"Pick up the east bays' litter"
+)
+addSteps(
+	"TravelCenterGrounds",
+	"TruckParkingCleanupA",
+	"TruckParkingCleanupA",
+	"Pick up the west bays' litter"
 )
 Jobs.JunctionGrounds.steps[2].coverage = 0.95 -- (the older job's 0.8)
 -- the whole apron at one go: grime on all of it, a little wider apart than the halves' 1.4
@@ -3113,10 +3114,11 @@ Jobs.LakesideInside = commercial("FloorSweeping", {
 	order = 129,
 	unlockLevel = 13,
 	pending = LEVEL_13_WAITS,
-	pay = 280,
-	xp = 205,
-	skills = { Cleaning = 95, PropertyMaintenance = 20, CustomerService = 10 },
-	estimatedSeconds = 135, -- 130.2 s
+	-- (Julie, 2026-12-28: with the front window that was missing, $280 to $315 and 205 to 225 XP)
+	pay = 315,
+	xp = 225,
+	skills = { Cleaning = 105, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 150, -- 130.2 s before it: to be timed again
 	minSeconds = 55,
 })
 Jobs.CopperSpoonInside = commercial("FloorSweeping", {
@@ -3127,10 +3129,11 @@ Jobs.CopperSpoonInside = commercial("FloorSweeping", {
 	order = 130,
 	unlockLevel = 13,
 	pending = LEVEL_13_WAITS,
-	pay = 250,
-	xp = 185,
-	skills = { Cleaning = 80, PropertyMaintenance = 20, CustomerService = 10 },
-	estimatedSeconds = 120, -- 121.9 s
+	-- (Julie, 2026-12-28: all six kitchen windows, $250 to $280 and 185 to 205 XP)
+	pay = 280,
+	xp = 205,
+	skills = { Cleaning = 95, PropertyMaintenance = 20, CustomerService = 10 },
+	estimatedSeconds = 135, -- 121.9 s before them: to be timed again
 	minSeconds = 50,
 })
 for id, want in
@@ -3690,6 +3693,12 @@ do
 		elseif id == "CommercialMotorsCare" then 0.6
 		elseif id == "AutoServiceCare" then 0.8
 		else 1
+end
+-- (Julie, 2026-12-28, the window, sweep and litter repair) At three of them the apron is right by the windows and
+-- the lots are farther on: the apron first.
+for _, id in { "CommercialMotorsCare", "CollisionCare", "AutoServiceCare" } do
+	local steps = Jobs[id].steps
+	steps[#steps], steps[#steps - 1] = steps[#steps - 1], steps[#steps]
 end
 -- upstairs between the ground floor and the windows
 do

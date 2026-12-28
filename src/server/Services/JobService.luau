@@ -214,13 +214,19 @@ type Job = {
 	workDoneAt: number?,
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
-	guiding: boolean?, -- the guide is leading to dirty glass left (window cleaning)
-	-- (Level 15) a job led from the start (Config/Jobs `led`): which window each patch of glass is on and where
-	-- a player stands for it, the order round the building at each step (Util/WorkRoute), and the window the
-	-- player last worked at
+	-- (Level 15; every window job since 2026-12-28) which window each patch of glass is on and where a player
+	-- stands for it, the order round the building at each step (Util/WorkRoute) with, until it's worked out, how
+	-- far each window is on foot, and the window the player last worked at
 	windowOf: { [number]: number }?,
 	standAt: { [number]: Vector3 }?,
-	rounds: { [number]: { order: { number }, at: number, last: number? } }?,
+	rounds: {
+		[number]: {
+			order: { number },
+			at: number,
+			last: number?,
+			walk: { from: Vector3, places: { Vector3 }, far: { number }, waiting: number, since: number }?,
+		},
+	}?,
 	glassLast: number?,
 	floorSeen: string?, -- (2026-12-25) the floor (its site) the player last walked in on (farDirt)
 	-- (Level 11, L6) a floor: the dust the guide leads to, while no dust is near (farDirt)
@@ -636,7 +642,10 @@ local function windowPanes(building: Instance, own: Windows.Place?): { Pane }
 		local face = CFrame.fromMatrix(part.Position, vectors[across], upward)
 		local width, height = sizes[across], sizes[up]
 		table.insert(ignore, part)
-		local normal = outdoorOf(part, face, width, vectors[through], kitBuilt and through == 3, ignore)
+		local outX, outZ = Windows.outsideAt(own, part.Position.X, part.Position.Z)
+		local normal = if outX and outZ
+			then Vector3.new(outX, 0, outZ)
+			else outdoorOf(part, face, width, vectors[through], kitBuilt and through == 3, ignore)
 		table.remove(ignore)
 		if not normal then
 			continue -- no side is clearly outdoors: a partition, a cabinet, a booth
@@ -720,10 +729,18 @@ function SiteMakers.addWindowSites(markers: Folder)
 					table.remove(panes, i)
 				end
 			end
+		else
+			-- (Julie, 2026-12-28) or only its front, where that's done whole
+			for i = #panes, 1, -1 do
+				if not Windows.faces(npc.address, panes[i].normal.X, panes[i].normal.Z) then
+					table.remove(panes, i)
+				end
+			end
 		end
 		if #panes == 0 then
 			continue
 		end
+		local whole = Windows.WHOLE[npc.address]
 		local front = frontOf(building, npc.address)
 		table.sort(panes, function(a, b)
 			return (a.stand - front).Magnitude < (b.stand - front).Magnitude
@@ -749,7 +766,7 @@ function SiteMakers.addWindowSites(markers: Folder)
 			parts = { marker },
 			target = Vector3.zero,
 			panes = panes,
-			maxSpots = if own then own.maxSpots else nil,
+			maxSpots = if own then own.maxSpots elseif whole then whole.maxSpots else nil,
 			glass = own,
 		}
 		siteByAddress[key] = id
@@ -3135,7 +3152,7 @@ end
 
 -- Spots on the glass of the building's panes (just outside it), whole panes, front ones first,
 -- up to Windows.MAX_SPOTS. Each spot faces out of the building. (Level 15) Also each one's window, by its
--- place in the building's list, and where to stand for it.
+-- place in the building's list (a stack of panes is one window: its lowest's), and where to stand for it.
 local function layoutWindowSpots(
 	site: Site,
 	step: Jobs.Step
@@ -3144,6 +3161,18 @@ local function layoutWindowSpots(
 	local front = site.parts[1].Position
 	local cellsOf, counts, distances = {}, {}, {}
 	local standsOf = {}
+	local seen: { Windows.Seen } = {}
+	for i, pane in panes do
+		local n, at = pane.normal, pane.face.Position
+		seen[i] = {
+			across = at.Z * n.X - at.X * n.Z,
+			width = pane.width,
+			low = at.Y - pane.height / 2,
+			high = at.Y + pane.height / 2,
+			wall = string.format("%.1f %.1f %.0f", n.X + 0, n.Z + 0, at:Dot(n)),
+		}
+	end
+	local stacks = Windows.stacks(seen)
 	for i, pane in panes do
 		-- Only the patches a player can stand in front of (or close beside).
 		cellsOf[i], standsOf[i] = {}, {}
@@ -3184,7 +3213,7 @@ local function layoutWindowSpots(
 			local at = pane.face * Vector3.new(cell[1], cell[2], 0)
 			table.insert(spots, at + pane.normal * 0.05)
 			table.insert(normals, pane.normal)
-			table.insert(windows, i)
+			table.insert(windows, stacks[i])
 			table.insert(stands, standsOf[i][k])
 		end
 	end
@@ -3842,7 +3871,7 @@ local function startWork(job: Job, site: Site)
 		local first = #job.spots + 1
 		table.move(positions, 1, #positions, first, job.spots)
 		table.move(faces, 1, #faces, first, job.normals)
-		if def.led and windows and standing then
+		if windows and standing then
 			job.windowOf = table.move(windows :: any, 1, #positions, first, job.windowOf or {})
 			job.standAt = table.move(standing :: any, 1, #positions, first, job.standAt or {})
 		end
@@ -3988,34 +4017,6 @@ local function nextStop(job: Job, player: Player?): number?
 	return nil
 end
 
--- Window cleaning: once the minimum is washed (and some glass is still dirty), the guide leads to
--- the nearest dirty patch left, so the last few are easy to find. nil otherwise.
-local function missedGlass(player: Player, job: Job): number?
-	local stepDef = Jobs[job.jobId].steps[job.step]
-	local range = job.steps[job.step]
-	if job.phase ~= "Working" or not stepDef or stepDef.surface ~= "Window" or not range then
-		return nil
-	elseif Jobs[job.jobId].led then
-		return nil -- (Level 15: led window by window from the start, nextWindow)
-	end
-	local _, cleared, total, minimum = progress(job)
-	if cleared < minimum or cleared >= total then
-		return nil
-	end
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local best, bestDistance = nil, math.huge
-	for i = range.first, range.last do
-		if not job.cleared[i] then
-			local distance = if root then (job.spots[i] - root.Position).Magnitude else 0
-			if distance < bestDistance then
-				best, bestDistance = i, distance
-			end
-		end
-	end
-	return best
-end
-
 -- (Level 11, Julie 2026-12-19 late, L6) A floor to sweep: on the floor, when no dust is near,
 -- the guide leads to the nearest left (on once it's more than DIRT_FAR studs away, off again within
 -- DIRT_NEAR), so a big floor like Junction's hall never leaves the player looking for the work.
@@ -4023,22 +4024,75 @@ end
 -- dock apron after the leaves): the guide leads there, and to what's left of it, the same way.
 local DIRT_FAR, DIRT_NEAR = 24, 16
 
--- (Level 15) A job that's led: the window to do next, from the first moment. The windows go one after another
--- round the building, the closest first, and the wipe comes back the same way (Util/WorkRoute). A player who
--- goes to another window is led on from there, and back to the ones left. Returns a patch of that window still
--- to do (the lowest, which the washer gets to last).
+-- (Julie, 2026-12-28, the window repair) Whether step s is one the guide leads through from its start: any
+-- window step, litter out of doors, a floor's sweep and litter, and every step of a job that's `led`.
+function Led.on(job: Job, s: number): boolean
+	local step, site = Jobs[job.jobId].steps[s], stepSite(job, s)
+	return step ~= nil
+		and (
+			Jobs[job.jobId].led == true
+			or WorkRoute.leads(step.kind, step.surface, site ~= nil and site.indoor == true)
+		)
+end
+
+-- How far each of these places is on foot from `from`, the way the gold trail would go: through the doors,
+-- round the building, on the paths (NavigationController's costs). One with no way found: twice its straight
+-- line. Each is a search of its own, so the answers come a moment later: `waiting` counts them down.
+Led.FOOT = {
+	AgentRadius = 1.5,
+	AgentHeight = 5,
+	AgentCanJump = true,
+	Costs = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5, WorkArea = 100, Jump = 40 },
+}
+function Led.onFoot(from: Vector3, places: { Vector3 })
+	local walk = { from = from, places = places, far = {}, waiting = #places, since = os.clock() }
+	for i, place in places do
+		walk.far[i] = (place - from).Magnitude * 2
+	end
+	for i, place in places do
+		task.spawn(function()
+			local path = PathfindingService:CreatePath(Led.FOOT)
+			local ok = pcall(function()
+				path:ComputeAsync(from, place + Vector3.new(0, 1, 0))
+			end)
+			if ok and path.Status == Enum.PathStatus.Success then
+				local length, last = 0, from
+				for _, point in path:GetWaypoints() do
+					length += (point.Position - last).Magnitude
+					last = point.Position
+				end
+				walk.far[i] = length
+			end
+			walk.waiting -= 1
+		end)
+	end
+	return walk
+end
+
+-- (Level 15; every window step since 2026-12-28) The window to do next, from the first moment. The windows go
+-- one after another round the building, the closest on foot first, and the wipe comes back the same way
+-- (Util/WorkRoute). A player who goes to another window is led on from there, and back to the ones left.
+-- Returns a patch of that window still to do: the one the player gets to first, the lowest there (which the
+-- washer gets to last). nil for a moment at the start, while the closest is found.
+Led.WAIT = 2 -- seconds at most
 function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 	local windowOf, standAt = job.windowOf, job.standAt
 	if not windowOf or not standAt then
 		return nil
 	end
 	local left: { [number]: number } = {}
+	local off: { [number]: number } = {}
 	for i = range.first, range.last do
 		local window = windowOf[i]
 		if not job.cleared[i] then
-			local low = left[window]
-			if not low or job.spots[i].Y < job.spots[low].Y - 0.01 then
-				left[window] = i
+			local now, stand = left[window], standAt[i]
+			local d = math.sqrt((stand.X - at.X) ^ 2 + (stand.Z - at.Z) ^ 2)
+			if
+				not now
+				or d < off[window] - 0.1
+				or (d < off[window] + 0.1 and job.spots[i].Y < job.spots[now].Y - 0.01)
+			then
+				left[window], off[window] = i, d
 			end
 		end
 	end
@@ -4065,13 +4119,20 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 			for k, window in names do
 				places[k] = total[window].sum / total[window].n
 			end
-			local order = {}
-			for k, place in WorkRoute.round(places, at) do
-				order[k] = names[place]
-			end
-			round = { order = order, at = 1 }
+			round = { order = names, at = 1, walk = Led.onFoot(at, places) }
 		end
 		rounds[job.step] = round
+	end
+	local walk = round.walk
+	if walk then
+		if walk.waiting > 0 and os.clock() - walk.since < Led.WAIT then
+			return nil
+		end
+		local names, order = round.order, {}
+		for k, place in WorkRoute.round(walk.places, walk.from, walk.far) do
+			order[k] = names[place]
+		end
+		round.order, round.walk = order, nil
 	end
 	if job.glassLast and job.glassLast ~= round.last then
 		round.last = job.glassLast
@@ -4096,12 +4157,9 @@ local function farDirt(player: Player, job: Job): number?
 	local range = job.steps[job.step]
 	-- (2026-12-20) and a detail's next car, once the cars near the player are done
 	local detail = job.carModels ~= nil and #job.carModels > 1
-	-- (Level 12) and glass washed as a later step (an inside job's windows, outside the building):
-	-- from the far side of its wall it counts as far, however close
 	local stepDef = Jobs[job.jobId].steps[job.step]
-	local glass = stepDef ~= nil and stepDef.surface == "Window" and stepDef.from ~= nil
 	local elsewhere = site ~= nil and job.step > 1 and site ~= stepSite(job, 1)
-	local led = Jobs[job.jobId].led == true
+	local led = Led.on(job, job.step) -- (2026-12-28) windows, litter and sweeps: from the start of the step
 	-- (Julie's playtest, 2026-12-27: "i got stuck") boxes to put away: the guide leads to the next one's
 	-- place from the start, for they're behind the counter the order was handed over at
 	local stands = job.storeStand
@@ -4126,7 +4184,7 @@ local function farDirt(player: Player, job: Job): number?
 	end
 	if job.phase ~= "Working" or not site or not range or job.run then
 		return nil -- (Level 14: the forklift's own markers show where the pallets go)
-	elseif not (site.indoor or detail or glass or elsewhere or led) then
+	elseif not (site.indoor or detail or elsewhere or led) then
 		return nil
 	end
 	local character = player.Character
@@ -4135,36 +4193,28 @@ local function farDirt(player: Player, job: Job): number?
 		return job.dirtLead
 	end
 	local at = root.Position
-	if led and stepDef and stepDef.surface == "Window" then
+	if stepDef and stepDef.surface == "Window" then
 		return Led.nextWindow(job, range, at)
 	end
 	-- (2026-12-25) and in another room than the player's (the truck stop's other restroom), through
 	-- the wall between them
 	local room = if site.rooms then Floors.roomAt(site.rooms, at.X, at.Z) else nil
 	-- and a floor the player hasn't walked in on yet (the Spa's bays, after its glass outside)
-	if site.indoor and not glass and job.floorSeen ~= site.id and hasArrived(player, site) then
+	if site.indoor and job.floorSeen ~= site.id and hasArrived(player, site) then
 		job.floorSeen = site.id
 	end
-	local outside = site.indoor and not glass and job.floorSeen ~= site.id
+	local outside = site.indoor and job.floorSeen ~= site.id
 	local function distanceTo(i: number): number
 		local spot = job.spots[i]
 		local distance = Vector3.new(spot.X - at.X, 0, spot.Z - at.Z).Magnitude
-		if glass and job.normals[i] and (at - spot):Dot(job.normals[i]) <= 0 then
-			distance += DIRT_FAR
-		end
 		if outside or (site.rooms and Floors.roomAt(site.rooms, spot.X, spot.Z) ~= room) then
 			distance += DIRT_FAR
 		end
 		return distance
 	end
 	if led then
-		-- (Level 15) leaves, litter, dust and grass: on sooner, and a lone piece before a pile farther on
-		local lead = job.dirtLead
-		local held = lead ~= nil and lead >= range.first and lead <= range.last and not job.cleared[lead]
-		local quiet = if held then WorkRoute.NEAR else WorkRoute.FAR
-		local piece, nearest =
-			WorkRoute.nextPiece(job.spots, range.first, range.last, job.cleared, quiet, distanceTo)
-		return if held and nearest > quiet then lead else piece
+		-- on sooner, a lone piece before a pile farther on, and the last few one by one
+		return WorkRoute.nextPiece(job.spots, range.first, range.last, job.cleared, job.dirtLead, distanceTo)
 	end
 	local best, bestDistance = nil, math.huge
 	for i = range.first, range.last do
@@ -4251,8 +4301,8 @@ local LEFT_NAMES: { [string]: string } = {
 	Brush = "Weathered boards", -- (Level 14) a home's back fence
 }
 
--- Where to stand to clean the glass patch `index`: out from the glass, on the ground. (Level 15) A led job
--- knows the place found for each.
+-- Where to stand to clean the glass patch `index`: the place found for it (layoutWindowSpots), or out from the
+-- glass, on the ground.
 local function standingPlace(job: Job, index: number): Vector3
 	local found = job.standAt and job.standAt[index]
 	if found then
@@ -4265,11 +4315,19 @@ local function standingPlace(job: Job, index: number): Vector3
 	return Vector3.new(at.X, groundAt(at.X, at.Z), at.Z)
 end
 
--- (Level 15) A job that's led, washing windows: how many are clean, and how many there are. nil otherwise.
-function Led.windowsDone(job: Job): { done: number, total: number }?
+-- (Julie, 2026-12-28, the window repair) What the job card counts in place of the percentage: "3 of 10 windows",
+-- or, for the last few pieces of a sweep or litter, "6 pieces left". nil: the percentage. With JobUpdate, and
+-- with every JobProgress.
+function Led.count(job: Job): { windows: number?, done: number?, left: number? }?
 	local range, windowOf = job.steps[job.step], job.windowOf
-	if job.phase ~= "Working" or not range or not windowOf or not windowOf[range.first] then
+	local step = Jobs[job.jobId].steps[job.step]
+	if job.phase ~= "Working" or not range or not step then
 		return nil
+	elseif step.surface ~= "Window" or not windowOf then
+		local left = if (step.kind == "Trash" or step.kind == "Dust") and Led.on(job, job.step)
+			then WorkRoute.piecesLeft(range.first, range.last, job.cleared)
+			else nil
+		return if left then { left = left } else nil
 	end
 	local seen: { [number]: boolean } = {}
 	for i = range.first, range.last do
@@ -4280,7 +4338,7 @@ function Led.windowsDone(job: Job): { done: number, total: number }?
 		total += 1
 		done += if clean then 1 else 0
 	end
-	return { done = done, total = total }
+	return if total > 1 then { windows = total, done = done } else nil
 end
 
 -- (Level 15) A stop of a whole property, for the phone: which one it is of how many (this one counted, in the
@@ -4366,9 +4424,8 @@ local function send(player: Player, message: string?)
 				and stepDef.surface == "Route"
 			then nextStop(job, player)
 			else nil
-		local missed = if stop then nil else missedGlass(player, job)
-		-- (Level 11, L6) a floor: the dust the guide leads to (farDirt), if any
-		local dirt = if stop or missed then nil else job.dirtLead
+		-- (Level 11, L6) the work the guide leads to (farDirt), if any: the next window, litter, dust
+		local dirt = if stop then nil else job.dirtLead
 		if dirt and job.cleared[dirt] then
 			dirt = nil -- just swept: the next is found on the next tick
 		end
@@ -4388,7 +4445,6 @@ local function send(player: Player, message: string?)
 			address = site.home or site.address, -- (Level 12) a customer's own home
 			target = if stop
 				then job.spots[stop]
-				elseif missed then standingPlace(job, missed)
 				elseif dirt and stepDef and stepDef.surface == "Window" then standingPlace(job, dirt)
 				elseif
 					dirt
@@ -4410,10 +4466,9 @@ local function send(player: Player, message: string?)
 					and job.dropAt
 				then job.dropAt -- ((Level 12) the boxes go in their places by the counter: farDirt leads there)
 				else start.lead or start.target,
-			leading = stop ~= nil or missed ~= nil or dirt ~= nil,
+			leading = stop ~= nil or dirt ~= nil,
 			stopName = if stop and job.stopNames
 				then job.stopNames[stop]
-				elseif missed then "Dirty glass"
 				elseif
 					dirt
 					and stepDef
@@ -4423,9 +4478,7 @@ local function send(player: Player, message: string?)
 				elseif dirt and job.carModels then "Next car"
 				elseif dirt and stepDef and stepDef.putAway then Groceries.STORE_AT[job.dropOff or ""]
 					or "Put it here" -- (2026-12-27) "Behind the counter"
-				elseif dirt and stepDef and stepDef.surface == "Window" then if Jobs[job.jobId].led
-					then "Next window"
-					else "Dirty glass"
+				elseif dirt and stepDef and stepDef.surface == "Window" then "Next window"
 				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
 				elseif dirt and stepDef and stepDef.litter then "Restroom"
 				elseif dirt and stepDef and stepDef.surface == "Fixture" then "Dusty counter"
@@ -4469,8 +4522,7 @@ local function send(player: Player, message: string?)
 				else nil,
 			packages = if job.parcels then #job.parcels else nil,
 			delivered = if job.parcels then delivered(job) else nil,
-			-- (Level 15) a job that's led: how many windows of this step are done, of how many
-			windows = Led.windowsDone(job),
+			count = Led.count(job), -- (2026-12-28) "3 of 10 windows", "6 pieces left"
 			stop = if Jobs[job.jobId].stopOf then Stops.info(PlayerDataService.get(player), job) else nil,
 			gear = job.gear.items, -- the pro items in use on this job (named on the job card)
 			unitLabel = unitLabel,
@@ -5449,7 +5501,7 @@ local function moveOn(player: Player, job: Job)
 		)
 	end
 	local step, cleared, total, minimum = progress(job)
-	Net.event("JobProgress"):FireClient(player, step, cleared, total, {}, minimum)
+	Net.event("JobProgress"):FireClient(player, step, cleared, total, {}, minimum, Led.count(job))
 	if #tidied > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, tidied)
 	end
@@ -5641,18 +5693,15 @@ local function clearSpots(player: Player, indices: unknown)
 		end
 	end
 	local step, cleared, total, minimum = progress(job)
-	Net.event("JobProgress"):FireClient(player, step, cleared, total, refused, minimum)
+	Net.event("JobProgress"):FireClient(player, step, cleared, total, refused, minimum, Led.count(job))
 	if #accepted > 0 and job.parcels then
 		moveLoad(player, job) -- the package left the player's hands
 	end
 	if #accepted > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
-		-- On to the next stop, or the next dirty glass left (and the guide off once there's none).
-		local guiding = missedGlass(player, job) ~= nil
-		if isWalk(job) or guiding or job.guiding then
-			send(player)
+		if isWalk(job) then
+			send(player) -- on to the next stop
 		end
-		job.guiding = guiding
 	end
 	finishIfDone(player, job)
 end
