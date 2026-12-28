@@ -17,7 +17,7 @@ Played on the simulated iPhone 17 Pro, held sideways, with a script driving at a
 |---|---|---|
 | The course | 28, 91 and 67 s: 3 min 5 s of driving, and about 80 studs' walk from the counter | 250 XP and the credential, once |
 | Put the Delivery Away (Mr. Ortiz) | 117 s from arrival to pay | $375, 285 XP, tip $75 |
-| Bring Out the Orders (Mr. Ortiz) | 107 s | $375, 285 XP, tip $75 |
+| Bring Out the Orders (Mr. Ortiz) | 107 s, without the careful pauses (at the careful pace the script turned late and touched a pallet, and stopped) | $375, 285 XP, tip $75 |
 | Junction Cross-Dock (Mr. Hayes) | 107 s | $315, 245 XP, tip $63 |
 
 - **Works:** the card at the counter; Forward, Up, Down, Horn and Reset by tap; leaving with a pallet on the forks (stages kept, the forklift and its marks gone, walking and
