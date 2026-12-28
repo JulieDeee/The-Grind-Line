@@ -153,12 +153,18 @@ two callers keep the phone varied.
   - Willow Crescent: all nine driveways. Number 1's only at the far end, beside the house: 2's pine reaches over the rest.
   - The residents' parking: six, two in the north row and four in the south. Not the two north spaces either side of the way in.
   - The office park: five in the row along the offices' back walk (stalls 2, 4, 6, 10 and 12).
-  - The Academy: three in the west row for certain. World found room for two more in the east row, which Transportation & Logistics had left out. **Asked again.**
-  - Star Laundry's east lot: **four with room for an SUV** (stalls 2, 4, 6 and 8). The last stall is under a maple; World is looking whether a sedan clears its leaves.
+  - The Academy: three in the west row and two in the east. **Transportation & Logistics said yes to all five** (2026-12-28), for this lot only, since its south end is a dead end. Two conditions, below.
+  - Star Laundry's east lot: **four** (stalls 2, 4, 6 and 8). The last stall is under a maple, whose leaves come down to 4.63: no room to walk round a sedan there either (World, 2026-12-28).
   - Sawyer's: two in the north row (x -556.5 and -538.5); not the two spaces beside the Loop.
   - The Travel Center: two, one each side of the accessible space.
-- **So Employees' Cars has its five at the office park now, and at the other two only if those answers are yes.** If one is no, the choices go to Executive Development: that business leaves the job, or
-  its cars are fewer with a time and pay of their own.
+- **So Employees' Cars has its five at the office park and the Academy.** Star Laundry has four, and the job's pay is for five. **Executive Development chooses:**
+  1. **My recommendation: Mrs. Chen doesn't call for this job.** Mr. Langford and Mrs. Ingram do, with the same work and pay. The same script, with two callers instead of three: car calls stay at 25.5
+     of 50, Employees' Cars is heard 5.4 times instead of 5.9, and the same caller and job again within five calls 1.7 times instead of 2.0. Nothing new to approve.
+  2. Four cars at Star Laundry, as a job of its own: 120 s, $250 and 185 XP by the framework, measured in Studio first.
+- **The Academy's two conditions** (Transportation & Logistics), both built:
+  - The job doesn't ring there, and no car comes, while a motor vehicle is in the lot's south end (x -641 to -598, z -801 to -790). The last two cars would shut it in.
+  - Never at the same time as the car park's painting job, which closes the north end's west side. They share one lock.
+  - If players get cars of their own to drive one day, Transportation & Logistics looks at this lot again.
 - **Two players at once:** each place is held for one player, so the second gets other places.
 - **The cars' rules** (Transportation & Logistics):
   - Placed by the model's pivot, never by its bounding box, or it floats by 0.5. Everything anchored; no seats, prompts or scripts; the Default collision group; `Operational` false on the model.
@@ -184,8 +190,7 @@ two callers keep the phone varied.
 All eight jobs, `pending`: no call offers one, and Shopping doesn't name them. **Nothing has been in Studio or timed yet, and Julie hasn't seen the callers' new lines** (Mr. Delgado, Mr. Langford,
 Mrs. Ingram, Mrs. Chen, Mr. Turner, Ms. Jensen and Mr. Dawson, in `NPCs.luau`).
 
-- **The spots** are World's, in `Config/CarSpots.luau`. Three wait for an answer (the Academy's two in the east row, Star Laundry's stall 10), and a round with one of those is never offered. So
-  **Employees' Cars rings at the office park only, until both answers are in.** Each answer is one word taken out of that file.
+- **The spots** are World's, in `Config/CarSpots.luau`. **Employees' Cars rings at the office park and the Academy.** A business with fewer than five cars isn't offered it, so Star Laundry isn't.
 - **The contracts' rounds:** four for each contract, taken in turn, at no more than four places each. Neighboring rounds are at opposite ends of the city, and beside any contract that's on there's
   room for a second player's. Reckoned by bicycle, each comes within 5 s of its approved time (190 to 197 s, 221 to 229 s, 266 to 273 s). On foot the seven cars run past five minutes, as said above.
 - **The cars** (`Services/VisitingCars.luau`) come when the call is accepted, each a color of its own, and stand there until 20 s after the job is done. They go at once if it's given up or the
@@ -202,9 +207,9 @@ Mrs. Ingram, Mrs. Chen, Mr. Turner, Ms. Jensen and Mr. Dawson, in `NPCs.luau`).
 calls before and after five cars stand in one lot; and a player walking into a parked car.
 
 **What car care needs from others**
-- **Transportation & Logistics:** done (2026-12-28): yes to the cars coming and going, and the lanes checked; both above. In Studio they'd like one car on each driveway walked all round, and the
+- **Transportation & Logistics:** done (2026-12-28): yes to the cars coming and going, the lanes checked, and the Academy's two rows; all above. In Studio they'd like one car on each driveway walked all round, and the
   draw calls before and after five cars stand in one lot.
-- **World:** the exact stalls and driveways: done (2026-12-28), but for one stall at Star Laundry's.
+- **World:** the exact stalls and driveways: done (2026-12-28).
 - **Gameplay:** cars that come with a job, and washing a 73-stud rig from the ground. Today's limit is 24 long and 9.5 tall, the Fleet Wash Route aside. Which of Mr. Turner's trucks have room
   all round has to be checked in Studio.
 

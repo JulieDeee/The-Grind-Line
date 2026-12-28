@@ -73,9 +73,33 @@ function VisitingCars.isClear(name: string): boolean
 	return #Workspace:GetPartBoundsInBox(at * CFrame.new(0, 1 + box.Y / 2, 0), box, params) == 0
 end
 
+-- Is there a motor vehicle on this ground (a model with the library's `Operational` or `Wheelbase`, or one
+-- somebody's driving)? By what's solid of it: a library body takes no queries.
+local function vehicleOn(ground: { x0: number, x1: number, z0: number, z1: number }): boolean
+	local params = OverlapParams.new()
+	params.RespectCanCollide = true
+	local size = Vector3.new(ground.x1 - ground.x0, 8, ground.z1 - ground.z0)
+	local at = CFrame.new((ground.x0 + ground.x1) / 2, 0.2 + size.Y / 2, (ground.z0 + ground.z1) / 2)
+	for _, part in Workspace:GetPartBoundsInBox(at, size, params) do
+		local model = part:FindFirstAncestorWhichIsA("Model")
+		while model do
+			if
+				model:GetAttribute("Operational") ~= nil
+				or model:GetAttribute("Wheelbase") ~= nil
+				or (model.Parent ~= nil and model.Parent.Name == "DrivenVehicles")
+			then
+				return true
+			end
+			model = model:FindFirstAncestorWhichIsA("Model")
+		end
+	end
+	return false
+end
+
 local function roundClear(round: { string }): boolean
 	for _, name in round do
-		if not VisitingCars.isClear(name) then
+		local shutsIn = CarSpots.SPOTS[name].shutsIn
+		if not VisitingCars.isClear(name) or (shutsIn and vehicleOn(shutsIn)) then
 			return false
 		end
 	end
@@ -157,7 +181,7 @@ function VisitingCars.bring(round: { string }): { Model }?
 	local cars = {}
 	for i, name in round do
 		local spot = CarSpots.SPOTS[name]
-		local kind = if spot.sedan or random:NextInteger(1, 2) == 1 then "Sedan" else "SUV"
+		local kind = if random:NextInteger(1, 2) == 1 then "Sedan" else "SUV"
 		local car = stand(spot, kind, Traffic.COLORS[colors[(i - 1) % #colors + 1]], folder :: Instance)
 		if car then
 			table.insert(cars, car)

@@ -21,8 +21,8 @@ export type Spot = {
 	-- What's kept free for the car while it stands there, and for one player at a time: the home, whose
 	-- driveway gets washed and whose lawn gets mown, or the car park, with the ground its litter is picked up on.
 	holds: { string },
-	sedan: boolean?, -- there's no room for an SUV (a tree's leaves over it)
-	asked: string?, -- not settled: who's been asked, and what. No round with it is ever offered.
+	-- Ground a motor vehicle couldn't get out of once this car stands there: none may be on it as they come.
+	shutsIn: { x0: number, x1: number, z0: number, z1: number }?,
 }
 
 local WILLOW = 0.22
@@ -85,16 +85,15 @@ CarSpots.SPOTS = {
 	Star4 = stall(STAR, -224.1, -487.5, 270, STAR_GROUND),
 	Star6 = stall(STAR, -224.1, -505.5, 270, STAR_GROUND),
 	Star8 = stall(STAR, -224.1, -523.5, 270, STAR_GROUND),
-	Star10 = stall(STAR, -224.1, -541.5, 270, STAR_GROUND),
 	-- The Travel Center: one each side of the accessible space.
 	Travel1 = stall(TRAVEL, 520.38, -587.7, 0),
 	Travel2 = stall(TRAVEL, 551.88, -587.7, 0),
 } :: { [string]: Spot }
 
-CarSpots.SPOTS.Star10.sedan = true
-CarSpots.SPOTS.Star10.asked = "World: does a sedan stand clear of the maple's leaves in stall 10?"
-CarSpots.SPOTS.Academy4.asked = "Transportation & Logistics: cars on both sides of the Academy's aisle?"
-CarSpots.SPOTS.Academy5.asked = CarSpots.SPOTS.Academy4.asked
+-- (Transportation & Logistics, 2026-12-28) Cars stand on one side of an aisle only, but for the Academy's five: the
+-- lot's south end is a dead end, so nobody has to pass between the last two. It has to be empty when they come. And
+-- they're never there with the car park's painting job, which closes the north end's west side (one ground, one lock).
+CarSpots.SPOTS.Academy5.shutsIn = { x0 = -641, x1 = -598, z0 = -801, z1 = -790 }
 
 -- The rounds each job takes in turn, each a list of spots in the order they're washed (from its other end if the
 -- player's nearer that). A contract's: at most four places, so it fits its time by bicycle: about 25 s a car,
@@ -121,26 +120,20 @@ CarSpots.ROUNDS = {
 	},
 } :: { [string]: { { string } } }
 
--- Employees' Cars: the caller's own, by address.
+-- Employees' Cars: the caller's own, by address. The job is five cars, and so is its pay: a business with fewer
+-- isn't offered it. (Star Laundry's lot has four with room to walk round: World, 2026-12-28. Its last stall is under
+-- a maple.)
+CarSpots.EMPLOYEES_CARS = 5
 CarSpots.EMPLOYEES = {
 	["Fernway Property Care"] = { "Office2", "Office4", "Office6", "Office10", "Office12" },
 	["T&L Academy"] = { "Academy1", "Academy2", "Academy3", "Academy4", "Academy5" },
-	["Star Laundry"] = { "Star2", "Star4", "Star6", "Star8", "Star10" },
+	["Star Laundry"] = { "Star2", "Star4", "Star6", "Star8" },
 } :: { [string]: { string } }
 
--- A job's rounds at an address: only those whose every spot is settled.
+-- A job's rounds at an address.
 function CarSpots.roundsFor(jobId: string, address: string): { { string } }
-	local out = {}
-	for _, round in CarSpots.ROUNDS[jobId] or { CarSpots.EMPLOYEES[address] } do
-		local settled = #round > 0
-		for _, name in round do
-			settled = settled and CarSpots.SPOTS[name] ~= nil and CarSpots.SPOTS[name].asked == nil
-		end
-		if settled then
-			table.insert(out, round)
-		end
-	end
-	return out
+	local own = CarSpots.EMPLOYEES[address]
+	return CarSpots.ROUNDS[jobId] or if own and #own == CarSpots.EMPLOYEES_CARS then { own } else {}
 end
 
 -- Everything a round holds, each once.

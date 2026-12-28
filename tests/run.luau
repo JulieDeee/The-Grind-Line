@@ -23847,24 +23847,28 @@ test("Car care, Levels 17 to 19: the approved figures, the cars' spots, the roun
 	local rounds = {}
 	for id, list in CarSpots.ROUNDS do
 		eq(#list, 4, `{id}: four rounds, so it isn't the same one again`)
-		eq(#CarSpots.roundsFor(id, "Precision Auto Spa"), 4, `{id}: all of them settled`)
+		eq(#CarSpots.roundsFor(id, "Precision Auto Spa"), 4, `{id}: all of them`)
 		for r, round in list do
 			eq(#round, Jobs[id].steps[#Jobs[id].steps].vehicle, `{id} round {r}: its cars`)
 			rounds[`{id} {r}`] = round
 		end
 	end
 	for address, round in CarSpots.EMPLOYEES do
-		eq(#round, 5, `{address}: five cars`)
+		-- (World, 2026-12-28) Star Laundry's lot has room for four, and the pay's for five
+		eq(#round, if address == "Star Laundry" then 4 else 5, `{address}: its cars`)
 		rounds[address] = round
-		-- one place of business, and only with every space agreed
-		local settled = true
 		for _, name in round do
 			eq(CarSpots.SPOTS[name].place, CarSpots.SPOTS[round[1] ].place, `{address}: one car park`)
-			settled = settled and CarSpots.SPOTS[name].asked == nil
 		end
-		eq(#CarSpots.roundsFor("EmployeesCars", address), if settled then 1 else 0, `{address}: offered only once it's settled`)
+		eq(#CarSpots.roundsFor("EmployeesCars", address), if #round == 5 then 1 else 0, `{address}: offered only with all five`)
 	end
-	eq(#CarSpots.roundsFor("EmployeesCars", "Fernway Property Care"), 1, "the office park's five are")
+	-- (Transportation & Logistics, 2026-12-28) the Academy's five: never with its car park's painting job, which
+	-- closes the north end opposite one of them; and the lot's south end, which the last two shut off, is empty
+	local painted = PaintedGround.BY_JOB.AcademyParkingPainting.ground
+	eq(table.find(CarSpots.holdsOf(CarSpots.EMPLOYEES["T&L Academy"]), painted) ~= nil, true, "one lock with the painting")
+	for name, spot in CarSpots.SPOTS do
+		eq(spot.shutsIn ~= nil, name == "Academy5", `{name}: does it shut a dead end`)
+	end
 	for what, round in rounds do
 		local places, seen, facing = {}, {}, {}
 		for i, name in round do
@@ -23872,8 +23876,9 @@ test("Car care, Levels 17 to 19: the approved figures, the cars' spots, the roun
 			eq(spot ~= nil and not seen[name], true, `{what}: {name}, once`)
 			seen[name] = true
 			places[spot.place:gsub("^%d ", "")] = true -- (Willow Crescent is one place)
-			-- (Transportation & Logistics) cars on one side of an aisle only: all of a lot's face the same way
-			if not spot.place:find("Willow") and spot.asked == nil then
+			-- (Transportation & Logistics) cars on one side of an aisle only: all of a lot's face the same way. But
+			-- for the Academy's own five, whose lot ends in a dead end
+			if not spot.place:find("Willow") and what ~= "T&L Academy" then
 				eq((facing[spot.place] or spot.front) == spot.front, true, `{what}: one side of the aisle at {spot.place}`)
 				facing[spot.place] = spot.front
 			end
@@ -23942,6 +23947,7 @@ test("Car care on the real server: the cars come, get washed one after another, 
 	local Detailing = require("../src/shared/Config/Detailing")
 	local given: { any } = {}
 	local taken = false -- something solid in every space
+	local inSouthEnd: any = nil -- what stands in the Academy lot's dead end
 	local function model(w: any, name: string, size: any, at: any, parent: any): any
 		local m = w.new("Model")
 		m.Name, m.WorldPivot = name, CF.new()
@@ -24039,7 +24045,22 @@ test("Car care on the real server: the cars come, get washed one after another, 
 				end
 				return nil
 			end)
-			rawset(w.workspace, "GetPartBoundsInBox", function(_, _, size: any): any
+			rawset(w.workspace, "GetPartBoundsInBox", function(_, at: any, size: any): any
+				if size.X == 43 and size.Z == 11 and inSouthEnd then
+					eq((at.Position - V.new(-619.5, 4.2, -795.5)).Magnitude < 0.01, true, "the south end")
+					local part = {}
+					function part.FindFirstAncestorWhichIsA(): any
+						local real = inSouthEnd
+						return setmetatable({
+							FindFirstAncestorWhichIsA = function()
+								return nil
+							end,
+						}, { __index = function(_, key: string): any
+							return if key == "GetAttribute" then function(_, name: string) return real:GetAttribute(name) end else real[key]
+						end })
+					end
+					return { part }
+				end
 				return if taken and size.Z > 18 then { {} } else {}
 			end)
 		end,
@@ -24205,8 +24226,7 @@ test("Car care on the real server: the cars come, get washed one after another, 
 	eq(JobService.carsReady(p, at :: string), true, "until there is")
 
 	-- five side by side: a pass over all of them at a time
-	eq(JobService.siteFor("Chen", "EmployeesCars", p), nil, "not at Star Laundry before World's answer")
-	eq(JobService.siteFor("Ingram", "EmployeesCars", p), nil, "nor at the Academy before T&L's")
+	eq(JobService.siteFor("Chen", "EmployeesCars", p), nil, "not at Star Laundry, with room for four")
 	at, count = ring(p, "Langford", "EmployeesCars")
 	eq(count, nil, "its name says it all")
 	accept(p, "Langford", "EmployeesCars", at :: string)
@@ -24219,6 +24239,28 @@ test("Car care on the real server: the cars come, get washed one after another, 
 	eq(JobService.getJob(p), nil, "all five done")
 	world.advance(20)
 	eq(#cars(), 0, "and gone")
+	-- the Academy's: not while its car park is being painted, nor with a vehicle in the south end they'd shut off
+	local painting = JobService.siteFor("Ingram", "AcademyParkingPainting", other)
+	eq(JobService.isFree(painting, other) and JobService.reserve(other, painting), true, "somebody's painting")
+	eq(ring(p, "Ingram", "EmployeesCars"), nil, "so no cars there")
+	JobService.release(other, painting)
+	for _, mark in { "Operational", "Wheelbase", "DrivenVehicles", "" } do
+		local pickup = model(world, "Pickup", V.new(7, 6, 17), CF.new(-608, 0.2, -796), world.workspace:FindFirstChild(if mark == "DrivenVehicles" then mark else "Map"))
+		if mark ~= "DrivenVehicles" and mark ~= "" then
+			pickup:SetAttribute(mark, if mark == "Operational" then false else 11)
+		end
+		inSouthEnd = pickup
+		eq(ring(p, "Ingram", "EmployeesCars") == nil, mark ~= "", `a vehicle in there ({mark})`)
+		JobService.release(p, JobService.siteFor("Ingram", "EmployeesCars", p))
+		pickup:Destroy()
+	end
+	inSouthEnd = nil
+	at = ring(p, "Ingram", "EmployeesCars")
+	accept(p, "Ingram", "EmployeesCars", at :: string)
+	eq(#cars(), 5, "with it empty, five come")
+	eq(JobService.isFree(painting, other), false, "and nobody paints round them")
+	JobService.dropFor(p)
+	eq(JobService.isFree(painting, other) and #cars() == 0, true, "until they've gone")
 
 	-- the trucks that stand on the lots: the ones meant, washed for what they are
 	for _, want in
