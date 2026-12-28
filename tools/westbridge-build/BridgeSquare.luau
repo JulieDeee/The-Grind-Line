@@ -359,6 +359,70 @@ end
 -- as a flower, or "row" for one row of clumps along the middle, the same 24.
 local END_PAIRS = { { "Cosmos", "Geraniums" }, { "Daisies", "Petunias" }, { "Asters", "Geraniums" }, { "Geraniums", "Daisies" } }
 local END = 1.9 -- each end's flowers take this much of the planter's length
+
+-- How far a clump reaches from its pivot toward -x, +x, -z and +z between heights y0 and y1, by rays against it
+-- alone (its collision shape, close to its leaves)
+local function clumpReach(c, y0, y1)
+	local p = c:GetPivot().Position
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Include
+	rp.FilterDescendantsInstances = { c }
+	local xn, xp, zn, zp = 0, 0, 0, 0
+	for y = y0, y1 + 1e-6, 0.05 do
+		for t = -2.8, 2.8 + 1e-6, 0.1 do
+			local a = workspace:Raycast(V(p.X - 4, y, p.Z + t), V(8, 0, 0), rp)
+			local b = workspace:Raycast(V(p.X + 4, y, p.Z + t), V(-8, 0, 0), rp)
+			local d = workspace:Raycast(V(p.X + t, y, p.Z - 4), V(0, 0, 8), rp)
+			local e = workspace:Raycast(V(p.X + t, y, p.Z + 4), V(0, 0, -8), rp)
+			if a then xn = math.max(xn, p.X - a.Position.X) end
+			if b then xp = math.max(xp, b.Position.X - p.X) end
+			if d then zn = math.max(zn, p.Z - d.Position.Z) end
+			if e then zp = math.max(zp, e.Position.Z - p.Z) end
+		end
+	end
+	return xn, xp, zn, zp
+end
+
+-- SQ.CLUMPS_INSIDE: moves clump c in just enough that, under the coping (soilTop to top), it stays inside the
+-- side's outer face (`wall` past the inner face ix0..ix1, iz0..iz1) and, in the coping (top to top + copeH),
+-- inside its edge (`wall` + `cope`), less the margin; so it follows the planter's own sizes if they change. A clump too wide even in the middle is made smaller just enough if `shrink`
+-- (up to four tries, as its lowest leaves change with its size), else left in the middle. Returns how far it moved,
+-- its size against before (1 = the same), and how far it is still out.
+local function keepInside(c, ix0, iz0, ix1, iz1, soilTop, top, wall, cope, copeH)
+	local opts = SQ.CLUMPS_INSIDE
+	local m = opts.margin or 0.05
+	local p0 = c:GetPivot().Position
+	local scale0 = c:GetScale()
+	local function fit()
+		local axn, axp, azn, azp = clumpReach(c, soilTop, top)
+		local bxn, bxp, bzn, bzp = clumpReach(c, top, top + copeH)
+		local A, B = wall - m, wall + cope - m -- how far past the inner face each band may reach
+		local p = c:GetPivot().Position
+		local Lx = math.max(ix0 - A + axn, ix0 - B + bxn)
+		local Ux = math.min(ix1 + A - axp, ix1 + B - bxp)
+		local Lz = math.max(iz0 - A + azn, iz0 - B + bzn)
+		local Uz = math.min(iz1 + A - azp, iz1 + B - bzp)
+		local nx = if Lx <= Ux then math.clamp(p.X, Lx, Ux) else (Lx + Ux) / 2
+		local nz = if Lz <= Uz then math.clamp(p.Z, Lz, Uz) else (Lz + Uz) / 2
+		c:PivotTo(c:GetPivot() + V(nx - p.X, 0, nz - p.Z))
+		-- still out (past the outer face or the edge itself, without the margin), and the size that would fit
+		-- across: the least of room over width on each axis, in each band (1 or more: it fits)
+		local out = math.max(0, (Lx - Ux) / 2 - m, (Lz - Uz) / 2 - m)
+		local function room(w, inside, allow) return if w > 0 then (inside + 2 * allow) / w else math.huge end
+		local f = math.min(room(axn + axp, ix1 - ix0, A), room(azn + azp, iz1 - iz0, A),
+			room(bxn + bxp, ix1 - ix0, B), room(bzn + bzp, iz1 - iz0, B))
+		return out, f
+	end
+	local out, f = fit()
+	local tries = 0
+	while opts.shrink and f < 1 and tries < 4 do
+		tries += 1
+		c:ScaleTo(c:GetScale() * f * 0.99)
+		out, f = fit()
+	end
+	local p1 = c:GetPivot().Position
+	return (V(p1.X, 0, p1.Z) - V(p0.X, 0, p0.Z)).Magnitude, c:GetScale() / scale0, out
+end
 local function planters(opts)
 	local body = (opts and opts.body) or "Boxwood"
 	local m = section("Planters")
@@ -366,6 +430,7 @@ local function planters(opts)
 	local TOP, WALL, COPE = Y + 1.7, 0.4, 0.2
 	local soilTop = TOP - 0.3
 	local plants, shrubs = 0, 0
+	local moved, farthest, shrunk, stillOut = 0, 0, {}, 0
 	for i, p in SQ.PLANTERS do
 		local pm = WB.model(m, "Planter" .. i, { Where = p[1] })
 		local x0, z0, x1, z1 = p[2], p[3], p[4], p[5]
@@ -386,7 +451,15 @@ local function planters(opts)
 		local function at(a, o) return if alongX then V(a, soilTop, mid + o) else V(mid + o, soilTop, a) end
 		local rng = Random.new(1500 + i)
 		local function flower(kind, pos, scale)
-			farTag(Scene.place(pm, kind, CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), scale * rng:NextNumber(0.9, 1.1)))
+			local c = Scene.place(pm, kind, CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), scale * rng:NextNumber(0.9, 1.1))
+			if c and SQ.CLUMPS_INSIDE then
+				local d, s, o = keepInside(c, x0 + WALL, z0 + WALL, x1 - WALL, z1 - WALL, soilTop, TOP, WALL, COPE, 0.25)
+				if d > 0.01 then moved += 1 end
+				farthest = math.max(farthest, d)
+				if s < 0.999 then table.insert(shrunk, string.format("Planter%d's %s to %.2f", i, kind, s)) end
+				stillOut = math.max(stillOut, o)
+			end
+			farTag(c)
 			plants += 1
 		end
 		if body == "row" then
@@ -414,7 +487,12 @@ local function planters(opts)
 			end
 		end
 	end
-	return m, string.format("%d planters, %s; %d clumps tagged %s", #SQ.PLANTERS, body == "row" and "one row of clumps" or (shrubs .. " " .. body), plants, B.FAR_TAG)
+	local inside = if SQ.CLUMPS_INSIDE
+		then string.format("; kept inside their sides: %d moved in, up to %.2f%s, %.2f out at most", moved, farthest,
+			#shrunk > 0 and (", smaller: " .. table.concat(shrunk, ", ")) or "", stillOut)
+		else "; as first placed"
+	m:SetAttribute("Clumps", if SQ.CLUMPS_INSIDE then string.format("inside: %d moved, %d smaller", moved, #shrunk) else "as first placed")
+	return m, string.format("%d planters, %s; %d clumps tagged %s%s", #SQ.PLANTERS, body == "row" and "one row of clumps" or (shrubs .. " " .. body), plants, B.FAR_TAG, inside)
 end
 
 ----------------------------------------------------------------------------------------------------
