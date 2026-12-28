@@ -212,6 +212,13 @@ local function fill(data: any)
 		order += 1
 		o.LayoutOrder = order
 	end
+	add(label(list, "Rowing practice (Level 15)", 18, true))
+	for _, r in data.rowings or {} do
+		add(button(list, r.name, function()
+			panel.Visible = false
+			send("Row", r.id)
+		end))
+	end
 	add(label(list, "Forklift practice (Level 14)", 18, true))
 	if data.forklift then
 		add(button(list, `End: {data.forklift}`, function()

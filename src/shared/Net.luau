@@ -153,9 +153,14 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- ("Aim", { pallet, to }?) what to show next; ("Accepts", { [pallet] = place }); ("Move", { x, z,
 	-- heading }) put it there; ("Notice", text); ("End").
 	ForkliftUpdate = "RemoteEvent",
+	-- (Level 15) Client -> server: the row boats (BoatService). ("Stop"): stop rowing, back on the deck.
+	BoatAction = "RemoteEvent",
+	-- Server -> client: ("Begin", { model, name, course }) in a boat by the deck; ("Next", turn) which of the
+	-- course's buoys is next; ("Move", { x, z, heading }) put it there; ("End") back on the deck.
+	BoatUpdate = "RemoteEvent",
 	-- Client -> server: the private driving test panel (DriveTestService), testers only and only in
 	-- Grind Line Test or Studio; refused for anyone else. (action, arg): "Hello", "Spawn" (id),
-	-- "Reset", "Remove", "Site" (siteId), "Obstacle" (id), "ClearObstacles".
+	-- "Reset", "Remove", "Site" (siteId), "Obstacle" (id), "ClearObstacles", "Forklift" (test), "EndForklift", "Row" (test).
 	DriveTest = "RemoteEvent",
 	-- Server -> client: (state) the panel's state, sent only to testers: { vehicles, sites, current,
 	-- model, obstacles, message }.
