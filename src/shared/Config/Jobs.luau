@@ -4567,6 +4567,64 @@ addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull t
 addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter", true)
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
 
+-- The next two, at Level 16 (the approved list's figures; no switch yet, so nothing offers them). Each begins with
+-- the leaves under its trees, for the same reason, and ends with its path's litter. Ms. Tran's trail west of the
+-- bridge, and Mrs. Foster's green at the end of Main Street, whose XP is held back.
+Jobs.TrailGrounds = commercial("GroundsMowing", {
+	id = "TrailGrounds",
+	displayName = "Trail Grounds",
+	work = "leaf clearing and lawn mowing",
+	done = "the trail west of the bridge",
+	startWords = "leaves first, then mowing",
+	place = "Maple Creek Trail, Westbridge",
+	order = 203,
+	unlockLevel = 16,
+	pending = true,
+	pay = 405,
+	xp = 280,
+	skills = { Landscaping = 140, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 195,
+	minSeconds = 85,
+})
+Jobs.TheGreen = commercial("GroundsMowing", {
+	id = "TheGreen",
+	displayName = "The Green",
+	work = "leaf clearing and lawn mowing",
+	done = "the green",
+	startWords = "leaves first, then mowing",
+	place = "The green, Main Street",
+	order = 204,
+	unlockLevel = 16,
+	pending = true,
+	pay = 530,
+	xp = 290,
+	skills = { Landscaping = 205, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 255,
+	minSeconds = 110,
+})
+for id, want in
+	{
+		TrailGrounds = {
+			"TrailTreeLeaves",
+			"Mow along the trail",
+			"TrailWestLitter",
+			"Pick up the trail's litter",
+		},
+		TheGreen = {
+			"GreenTreeLeaves",
+			"Mow the whole green",
+			"GreenPathLitter",
+			"Pick up the footpath's litter",
+		},
+	}
+do
+	Jobs[id].led = true
+	Jobs[id].steps[1].label = want[2]
+	addSteps(id, "LeafBlowing", want[1], "Blow the trees' leaves", true)
+	addSteps(id, "GroundsCleanup", want[3], want[4])
+	Jobs[id].steps[3].cellSize = 3 -- (the paths' spacing, as the event lawns')
+end
+
 -- M6. The Community Center, mixed (Julie, 2026-12-27: "you can sweep wipe down the counters and chairs and then
 -- clean windows but all the windows on the front not just two. or you can sweep. pressure clean and wipe down the
 -- tables and chairs. you can mix it up and add to over the next few levels"; the four and their figures approved

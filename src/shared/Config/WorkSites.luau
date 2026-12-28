@@ -365,6 +365,38 @@ WorkSites.LIST = {
 		property = "Westbridge Commons bandstand lawns",
 		holds = { "Westbridge Commons gravel path, southwest", "Westbridge Commons gravel path, southeast" },
 	},
+	-- (Level 16) Maple Creek Trail west of the boulevard, its south side, 16 deep: World's twelve pieces
+	-- (2026-12-27), each 0.5 clear of the asphalt as the trail bends. 1,084 marks.
+	{
+		address = "Westbridge Commons",
+		jobId = "TrailGrounds",
+		areas = {
+			{ x0 = -88, x1 = -32, z0 = -326, z1 = -310, y = 0 },
+			{ x0 = -98, x1 = -88, z0 = -328, z1 = -312, y = 0 },
+			{ x0 = -146, x1 = -98, z0 = -330, z1 = -314, y = 0 },
+			{ x0 = -176, x1 = -146, z0 = -328.5, z1 = -312.5, y = 0 },
+			{ x0 = -204, x1 = -176, z0 = -326.5, z1 = -310.5, y = 0 },
+			{ x0 = -230, x1 = -204, z0 = -324.5, z1 = -308.5, y = 0 },
+			{ x0 = -250, x1 = -230, z0 = -322.5, z1 = -306.5, y = 0 },
+			{ x0 = -264, x1 = -250, z0 = -321, z1 = -305, y = 0 },
+			{ x0 = -276, x1 = -264, z0 = -319, z1 = -303, y = 0 },
+			{ x0 = -286, x1 = -276, z0 = -317, z1 = -301, y = 0 },
+			{ x0 = -296, x1 = -286, z0 = -315, z1 = -299, y = 0 },
+			{ x0 = -306, x1 = -296, z0 = -313.5, z1 = -297.5, y = 0 },
+		},
+		property = "Maple Creek Trail, west",
+	},
+	-- (Level 16) The green at the west end of Main Street, either side of its footpath, as far as 12 Oak Lane's
+	-- fence (World, 2026-12-27). 1,671 marks, the most of any lawn.
+	{
+		address = "Maplewood Park",
+		jobId = "TheGreen",
+		areas = {
+			{ x0 = -197, x1 = -160, z0 = 22, z1 = 108, y = 0 },
+			{ x0 = -242, x1 = -203, z0 = 22, z1 = 108, y = 0 },
+		},
+		property = "The green, Main Street",
+	},
 	-- (Level 13) Ms. Tran (Westbridge Commons, tools/westbridge-build/Commons.luau): the event lawn's
 	-- two south corners, 68 by 33 each (top y 0.12), clear of the event setup (its last tables at z
 	-- -573), and the south green between the lake path and the cycling loop, either side of the Town

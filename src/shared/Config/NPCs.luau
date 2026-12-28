@@ -823,7 +823,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Park",
 		place = "Maplewood Park",
 		personality = "Volunteer who leads the park's friends group; outdoorsy, patient, proud of the park.",
-		jobs = { "GroundsGardening", "LeafBlowing", "PressureWashing", "GroundsMowing", "GroundsCleanup" },
+		jobs = {
+			"GroundsGardening",
+			"LeafBlowing",
+			"PressureWashing",
+			"GroundsMowing",
+			"GroundsCleanup",
+			"TheGreen", -- (Level 16)
+		},
 		levelRequired = 6,
 		starsRequired = 3,
 		lines = {
@@ -846,6 +853,9 @@ local NPCs: { [string]: NPCDef } = {
 			PressureWashing = { "The plaza and the benches need a good wash." },
 			GroundsMowing = { "The lawn inside the loop and out by the sidewalk needs mowing." },
 			GroundsCleanup = { "After the weekend there's litter along the paths and round the playground." },
+			TheGreen = {
+				"The green at the end of Main Street is getting long! It needs the leaves cleared from under its trees, a full mow, and the footpath's litter picked up.",
+			},
 		},
 	},
 	----------------------------------------------------------------------------------------------
@@ -1962,6 +1972,7 @@ local NPCs: { [string]: NPCDef } = {
 			"LakeDogWalk", -- (dog walks: from Level 13, when players meet her)
 			"ClubPlazaCare", -- (Level 15)
 			"BandstandLawns",
+			"TrailGrounds", -- (Level 16)
 			"CommonsFlowerBeds", -- (Levels 13 and 14, the gardens)
 			"CreekTrailLeaves",
 		},
@@ -2015,6 +2026,9 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 15)
 			BandstandLawns = {
 				"There's music at the bandstand this weekend! Both lawns beside it need a mow, its floor needs a sweep, and there's litter all round the gravel path.",
+			},
+			TrailGrounds = {
+				"The creek trail has had a windy week! West of the bridge, clear the leaves under the trees, mow all along its south side, and pick up the litter.",
 			},
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! The square is covered in leaves, and there's litter all round the pavilion and the bike racks.",

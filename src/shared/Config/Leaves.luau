@@ -116,6 +116,37 @@ Leaves.BY_JOB = {
 		minSeconds = 15,
 		ground = "Maple Creek Trail, east",
 	},
+	-- (Level 16) Under the trail's own trees west of the boulevard (Entrance.luau GROVES: oaks at x -260 and -175,
+	-- maples at -125 and -100), on the strip that's mowed after (Config/WorkSites TrailGrounds).
+	TrailTreeLeaves = {
+		areas = {
+			{ x = -112.5, z = -321, w = 45, d = 14, y = 0 },
+			{ x = -175, z = -319.5, w = 20, d = 14, y = 0 },
+			{ x = -260, z = -312, w = 20, d = 14, y = 0 },
+		},
+		piles = {
+			{ -87.5, -313.5 },
+			{ -137.5, -315.5 },
+			{ -163, -314 },
+			{ -187, -312 },
+			{ -248, -308 },
+			{ -272, -304.5 },
+		},
+		minSeconds = 15,
+		ground = "Maple Creek Trail, west",
+	},
+	-- (Level 16) Under the green's three trees: two by Main Street, at (-190, 27) and (-168, 27), and 12 Oak
+	-- Lane's maple, at (-172, 80). Mowed after (Config/WorkSites TheGreen).
+	GreenTreeLeaves = {
+		areas = {
+			{ x = -188, z = 33, w = 16, d = 20, y = 0 },
+			{ x = -169.5, z = 33, w = 17, d = 20, y = 0 },
+			{ x = -172, z = 80, w = 22, d = 20, y = 0 },
+		},
+		piles = { { -188, 45.5 }, { -169.5, 45.5 }, { -172, 92.5 } },
+		minSeconds = 15,
+		ground = "The green, Main Street",
+	},
 	-- (Level 14) Commerce Way Beds' last step: under the three birches along Collision & Recovery's south fence
 	-- (CollisionRecovery.luau SouthStrip: x 293, 323 and 353), on the grass and the walk beside it.
 	CommerceBirchLeaves = {

@@ -77,6 +77,8 @@ local EVENTS: { [string]: number } = {
 	TentParty = 18,
 	PartyFood = 18,
 }
+-- (Level 16) the next two big lawns, the same
+local LAWNS: { [string]: number } = { TrailGrounds = 16, TheGreen = 16 }
 local MessageRules = require("../src/shared/Util/MessageRules")
 local HomeLayout = require("../src/shared/Util/HomeLayout")
 local Outfit = require("../src/shared/Util/Outfit")
@@ -1161,7 +1163,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 				or job.unlockLevel == 15 and job.pending == (if Levels.LEVEL_15 then nil else true)
 			-- (Julie, 2026-12-27) and one that waits for its level: Mr. Sawyer's painting, at 17
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
-			local untimed = GARDENS[jobId] or EVENTS[jobId]
+			local untimed = GARDENS[jobId] or EVENTS[jobId] or LAWNS[jobId]
 			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
 			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 15`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
@@ -1400,8 +1402,10 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
 		OakLaneYards = 15, BirchCourtYards = 15,
 	}
-	for jobId, level in EVENTS do
-		PENDING[jobId] = level -- and the events' (their own tests)
+	for _, waiting in { EVENTS, LAWNS } do
+		for jobId, level in waiting do
+			PENDING[jobId] = level -- and the events' and Level 16's lawns (their own tests)
+		end
 	end
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1421,7 +1425,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 94, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' five stops, the four events and their three deliveries; every other one is measured and priced")
+	eq(nPending, 96, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' five stops, the four events and their three deliveries, Level 16's two lawns; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -7876,7 +7880,7 @@ end)
 -- (Level 15) A job waiting for its level's switch joins its tools' lists with it (Shopping lists them all; the
 -- switched-on lists are checked in Level 15's own tests).
 local function notYet(jobId: string): boolean
-	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL or GARDENS[jobId] ~= nil or EVENTS[jobId] ~= nil
+	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL or GARDENS[jobId] ~= nil or EVENTS[jobId] ~= nil or LAWNS[jobId] ~= nil
 end
 test("every job but the deliveries has a free Standard tool", function()
 	for jobId in Jobs do
@@ -22726,7 +22730,7 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 			continue
 		elseif job.stopOf then
 			eq(job.unlockLevel == 15 and waiting[id].pending == true and job.pending == nil, true, `{id}: waits for the switch too`)
-		elseif EVENTS[id] then
+		elseif EVENTS[id] or LAWNS[id] then
 			eq(job.pending and waiting[id].pending, true, `{id}: waits to be timed, either way`)
 		elseif job.unlockLevel == 15 then
 			n += 1
@@ -23677,6 +23681,126 @@ test("Level 15's big lawns on the real server: the bandstand, and the Center's b
 	eq(finished[job.siteId] ~= nil, true, "and the new ones stay")
 	for _, older in { "GroundsCleanup", "LeafBlowing" } do
 		eq(JobService.isFree(JobService.siteFor("Collins", older, other), other), true, `{older}: free again`)
+	end
+end)
+
+-- (docs/gameplay/JOB_LIST_BY_LEVEL.md, question 8, approved 2026-12-28; the leaves under their trees: Executive
+-- Development, the same day, "the same way as the whole properties")
+test("Level 16's big lawns: the approved figures, World's edges, the leaves on the lawn, and both played to the end", function()
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local WANT = {
+		TrailGrounds = { npc = "Tran", s = 195, pay = 405, xp = 280, marks = 1084, trunks = 12, leaves = "TrailTreeLeaves", litter = "TrailWestLitter" },
+		TheGreen = { npc = "Foster", s = 255, pay = 530, xp = 290, marks = 1671, trunks = 6, leaves = "GreenTreeLeaves", litter = "GreenPathLitter" },
+	}
+	local function apart(list: { any }, what: string)
+		for i, a in list do
+			for j = i + 1, #list do
+				local b = list[j]
+				eq(a.x1 <= b.x0 or b.x1 <= a.x0 or a.z1 <= b.z0 or b.z1 <= a.z0, true, `{what}: {i} and {j} apart`)
+			end
+		end
+	end
+	for id, want in WANT do
+		local job = Jobs[id]
+		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{id}: the list's figures`)
+		eq(job.unlockLevel == 16 and job.pending == true, true, `{id}: Level 16, and it can't ring yet`)
+		eq(table.find(NPCs[want.npc].jobs, id) ~= nil and NPCs[want.npc].needs[id] ~= nil, true, `{id}: who calls`)
+		local kinds = {}
+		for _, step in job.steps do
+			table.insert(kinds, `{step.kind}:{step.from or ""}`)
+		end
+		eq(table.concat(kinds, " "), `Blow:{want.leaves} Grass: Trash:{want.litter}`, `{id}: the leaves, the lawn, the path`)
+		local site
+		for _, each in WorkSites.LIST do
+			if each.jobId == id then
+				site = each
+			end
+		end
+		apart(site.areas, `{id}: the lawn's pieces`)
+		local n = 0
+		for _, a in site.areas do
+			local cols, rows = Grid.layout(a.x1 - a.x0, a.z1 - a.z0, 2)
+			n += cols * rows
+		end
+		eq(n - want.trunks, want.marks, `{id}: World's count, once its trees' trunks are out`)
+		-- the leaves lie on the grass that's mowed after them, and their piles too
+		local function onLawn(x: number, z: number): boolean
+			for _, a in site.areas do
+				if x >= a.x0 and x <= a.x1 and z >= a.z0 and z <= a.z1 then
+					return true
+				end
+			end
+			return false
+		end
+		local leaves = Leaves.BY_JOB[want.leaves]
+		local boxes = {}
+		for _, a in leaves.areas do
+			table.insert(boxes, { x0 = a.x - a.w / 2, x1 = a.x + a.w / 2, z0 = a.z - a.d / 2, z1 = a.z + a.d / 2 })
+			for _, dx in { -0.5, 0, 0.5 } do
+				for _, dz in { -0.5, 0, 0.5 } do
+					eq(onLawn(a.x + dx * a.w, a.z + dz * a.d), true, `{id}: leaves on the lawn at {a.x}`)
+				end
+			end
+		end
+		apart(boxes, `{id}: the leaves`)
+		for _, pile in leaves.piles do
+			eq(onLawn(pile[1], pile[2]), true, `{id}: the pile at {pile[1]}`)
+		end
+		-- the litter is on the path, never on the grass
+		local path = Grounds.BY_JOB[want.litter][1].areas
+		apart(path, `{id}: the path's pieces`)
+		for _, a in path do
+			eq(a.y, 0.3, `{id}: on the path's own top`)
+			eq(onLawn((a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2), false, `{id}: the path isn't mowed`)
+		end
+	end
+
+	-- on the real server, from start to pay; and each one's lawn, leaves and path are one player's while it's on
+	local world = require("./server-sandbox").new({ real = { "JobService" } })
+	local JobService = world.service("JobService")
+	local data = world.require("src/Server/Data/Template")
+	data.TotalXP, data.Bank = 200000, 0
+	local p, other = world.join(data), world.join(data)
+	for id, want in WANT do
+		local at = JobService.siteFor(want.npc, id, p)
+		eq(at ~= nil and JobService.isFree(at, p) and JobService.reserve(p, at), true, `{id}: a place to start`)
+		JobService.begin(p, { id = id, npcId = want.npc, jobId = id, siteId = at })
+		local start = world.last("JobUpdate").target
+		world.moveTo(p, start.X, start.Y + 3, start.Z)
+		world.advance(1)
+		local job = JobService.getJob(p)
+		eq(job.phase, "Working", `{id}: at work`)
+		eq(#job.steps, 3, `{id}: three steps`)
+		local theirs = JobService.siteFor(want.npc, id, other)
+		eq(theirs == nil or not JobService.isFree(theirs, other), true, `{id}: nobody else has it`)
+		local litter = job.steps[3].last - job.steps[3].first + 1
+		eq(litter >= 20 and litter <= 110, true, `{id}: a path's litter ({litter})`)
+		local before = world.data[p].Bank
+		for s, range in job.steps do
+			local turns = 0
+			while JobService.getJob(p) == job and job.step == s and turns < 600 do
+				turns += 1
+				local list, first: any = {}, nil
+				for i = range.first, range.last do
+					if not job.cleared[i] then
+						first = first or job.spots[i]
+						if (job.spots[i] - first).Magnitude < 8 and #list < 90 then
+							table.insert(list, i)
+						end
+					end
+				end
+				if not first then
+					break
+				end
+				world.moveTo(p, first.X, first.Y + 3, first.Z)
+				world.advance(4)
+				world.send(p, "JobAction", list)
+			end
+		end
+		world.advance(want.s)
+		eq(JobService.getJob(p), nil, `{id}: done`)
+		eq(world.data[p].Bank - before >= want.pay, true, `{id}: paid`)
+		eq(JobService.isFree(JobService.siteFor(want.npc, id, other), other), true, `{id}: free again`)
 	end
 end)
 

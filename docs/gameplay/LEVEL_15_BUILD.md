@@ -123,7 +123,11 @@ prices, and the park may not be:
     jobs' three a second that's about 55 s, for 21 before: **175 to 190 s** in all.
   - **Community Center Grounds: built.** Mr. Collins's own litter job first, before the mower, and his leaf job last, off the forecourt and the walk
     beside it. **About 210 to 225 s** in all. While it's on, nobody else gets those two jobs there.
-  - **Trail Grounds and The Green:** the leaves under their trees, 30 to 45 s.
+  - **Trail Grounds and The Green: built** (branch `gameplay/level16-lawns`, World's edges of 2026-12-27). Each begins with the leaves under its trees,
+    then the lawn, then its path's litter:
+    - The trail: under its two maples and two oaks, about 35 s; mowing 128 s; the litter all along that stretch, about 30 s. **About 190 s** for 195.
+    - The green: under its three trees, about 30 s; mowing 197 s; its footpath, about 15 s. **About 245 s** for 255.
+    - They can't ring until Level 16 is built.
   - **Park Lawns and Loop:** timed first.
 - **All of them stay switched off, and are timed in Studio before they open.** If the Bandstand's is off, the litter's spacing is what changes
   (`Config/Grounds`, `BandstandPath`).

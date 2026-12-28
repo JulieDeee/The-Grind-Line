@@ -420,6 +420,44 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 16) The trail itself west of the boulevard, as it bends (Entrance.luau trailMid; 8 wide, top 0.3), beside
+	-- the strip that's mowed; and the footpath across the green, between its ramps (6 wide, top 0.3).
+	TrailWestLitter = {
+		{
+			name = "Maple Creek Trail, west",
+			coverage = 0.35,
+			minSeconds = 5,
+			areas = {
+				{ x0 = -306, x1 = -292, z0 = -322, z1 = -317, y = 0.3 },
+				{ x0 = -292, x1 = -278, z0 = -324.5, z1 = -319.5, y = 0.3 },
+				{ x0 = -278, x1 = -264, z0 = -327, z1 = -322, y = 0.3 },
+				{ x0 = -264, x1 = -250, z0 = -329, z1 = -324, y = 0.3 },
+				{ x0 = -250, x1 = -236, z0 = -330.7, z1 = -325.7, y = 0.3 },
+				{ x0 = -236, x1 = -222, z0 = -332, z1 = -327, y = 0.3 },
+				{ x0 = -222, x1 = -208, z0 = -333.1, z1 = -328.1, y = 0.3 },
+				{ x0 = -208, x1 = -194, z0 = -334.1, z1 = -329.1, y = 0.3 },
+				{ x0 = -194, x1 = -180, z0 = -335.1, z1 = -330.1, y = 0.3 },
+				{ x0 = -180, x1 = -166, z0 = -336.1, z1 = -331.1, y = 0.3 },
+				{ x0 = -166, x1 = -152, z0 = -336.9, z1 = -331.9, y = 0.3 },
+				{ x0 = -152, x1 = -138, z0 = -337.9, z1 = -332.9, y = 0.3 },
+				{ x0 = -138, x1 = -124, z0 = -338.6, z1 = -333.6, y = 0.3 },
+				{ x0 = -124, x1 = -110, z0 = -338.6, z1 = -333.6, y = 0.3 },
+				{ x0 = -110, x1 = -96, z0 = -337.6, z1 = -332.6, y = 0.3 },
+				{ x0 = -96, x1 = -82, z0 = -335.5, z1 = -330.5, y = 0.3 },
+				{ x0 = -82, x1 = -68, z0 = -333.6, z1 = -328.6, y = 0.3 },
+				{ x0 = -68, x1 = -54, z0 = -333.2, z1 = -328.2, y = 0.3 },
+				{ x0 = -54, x1 = -40, z0 = -333.4, z1 = -328.4, y = 0.3 },
+			},
+		},
+	},
+	GreenPathLitter = {
+		{
+			name = "The green, Main Street",
+			coverage = 0.45,
+			minSeconds = 5,
+			areas = { { x0 = -203, x1 = -197, z0 = 25, z1 = 105, y = 0.3 } },
+		},
+	},
 	-- (Level 15) The gravel path all the way round, from behind the bandstand to the lawn's south end (Commons.luau:
 	-- 4 wide, top 0.2): the same path as the event lawns', both halves. (Executive Development, 2026-12-28: the big
 	-- lawns keep their approved pay and get more work, until the time fits it.)

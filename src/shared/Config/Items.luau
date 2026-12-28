@@ -205,6 +205,8 @@ local MOW_JOBS = {
 	-- (Level 15)
 	"BandstandLawns",
 	"CommunityCenterGrounds",
+	"TrailGrounds", -- (Level 16)
+	"TheGreen",
 	"TownHallCare",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
@@ -305,6 +307,8 @@ local BLOWER_JOBS = {
 	"OakLaneYards",
 	"BirchCourtYards",
 	"CenterTestRoom", -- (Level 17)
+	"TrailGrounds", -- (Level 16)
+	"TheGreen",
 	"CommerceWayBeds", -- (Level 14)
 	"CreekTrailLeaves",
 }
@@ -470,8 +474,10 @@ local TRASH_JOBS = {
 	"SouthGreenLake",
 	"ClubPlazaCare", -- (Level 15)
 	"BandstandLawns",
-	"CenterTestRoom", -- (Level 17)
 	"CommunityCenterGrounds",
+	"TrailGrounds", -- (Level 16)
+	"TheGreen",
+	"CenterTestRoom", -- (Level 17)
 	"HouseCleaning",
 	"HomeCleaning",
 	"CreekTrailLeaves", -- (Level 14)
@@ -492,8 +498,10 @@ local LEVEL_15_JOBS = {
 	"OakLaneYards",
 	"BirchCourtYards",
 }
--- And the ones that can't ring yet: the Center's for Levels 16 to 18, which have no switch.
+-- And the ones that can't ring yet: the Center's for Levels 16 to 18, and Level 16's lawns, which have no switch.
 local LATER_JOBS = {
+	"TrailGrounds",
+	"TheGreen",
 	"CenterClassroom",
 	"CenterTestRoom",
 	"CenterOpenHouse",
