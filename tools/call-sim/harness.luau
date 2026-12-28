@@ -212,6 +212,8 @@ function Harness.loader(rev: string?, patch: { [string]: (string) -> string }?)
 			Random = globals.Random,
 			warn = globals.warn,
 			print = globals.print,
+			Instance = globals.Instance,
+			Vector3 = globals.Vector3,
 			os = simOs,
 		}
 		local chunk = luau.load(compiled[path], { debugName = path, environment = env })
@@ -257,7 +259,9 @@ function Harness.newWorld(L, opts)
 		warnings = {},
 		handlers = {},
 		lastRingId = nil,
+		visits = {}, -- (Level 15) Mr. Langford's calls to come by
 	}
+	local task
 	local NPCs = L.shared("src/shared/Config/NPCs.luau")
 	local DogWalks = L.shared("src/shared/Config/DogWalks.luau")
 
@@ -312,7 +316,12 @@ function Harness.newWorld(L, opts)
 					end,
 				},
 			}
-			function e:FireClient(_p, payload)
+			function e:FireClient(_p, payload, _view, extra)
+				-- (Level 15) Mr. Langford asks the player to come by: this player hears it, and doesn't go
+				if name == "PropertyUpdate" and payload == "Call" and extra then
+					table.insert(world.visits, { visit = extra.visit, at = world.clock })
+					task.delay(2, world.PropertyService.act, player, "NotNow")
+				end
 				if name == "CallUpdate" and payload and payload.ringing and payload.ringing.id ~= world.lastRingId then
 					world.lastRingId = payload.ringing.id
 					world.fallbackShown = payload.fallback == true
@@ -382,7 +391,6 @@ function Harness.newWorld(L, opts)
 			error(problem)
 		end
 	end
-	local task
 	task = {
 		spawn = function(fn, ...)
 			local co = if type(fn) == "thread" then fn else coroutine.create(fn)
@@ -479,6 +487,17 @@ function Harness.newWorld(L, opts)
 			table.insert(world.warnings, table.concat({ ... }, " "))
 		end,
 		print = function() end,
+		-- (Level 15) for the button at Mr. Langford's desk, which nobody presses here
+		Instance = {
+			new = function()
+				return { Triggered = signal() }
+			end,
+		},
+		Vector3 = {
+			new = function(x: number, y: number, z: number)
+				return { X = x, Y = y, Z = z }
+			end,
+		},
 	}
 
 	-- Stand-ins for the server services CallService uses
@@ -595,11 +614,24 @@ function Harness.newWorld(L, opts)
 		return world.job
 	end
 	function JobService.tell() end
+	-- (Level 15) A job here is worked from its first moment, so nobody is ever between two stops.
+	function JobService.onJob(_p)
+		return world.job ~= nil
+	end
+	function JobService.between(_p)
+		return false
+	end
+	function JobService.putAside(_p)
+		return false
+	end
+	function JobService.distanceTo(_p, _siteId: string)
+		return 0
+	end
 	local stand = {
 		Net = Net,
 		PlayerDataService = PlayerDataService,
 		JobService = JobService,
-		MetricsService = { call = function() end },
+		MetricsService = { call = function() end, event = function() end },
 		ProgressionService = {
 			getLevel = function()
 				return world.level
@@ -650,6 +682,23 @@ function Harness.newWorld(L, opts)
 	end
 	world.clock = 0
 	world.spawnTag = nil
+
+	-- (Level 15) Whole properties: the real PropertyService, once its level is switched on.
+	if L.shared("src/shared/Config/Levels.luau").LEVEL_15 then
+		stand.DrivingService = { isSeated = function()
+			return false
+		end }
+		stand.VehicleService = { isRiding = function()
+			return false
+		end }
+		stand.MessageService = MessageService
+		firstLoaded = #world.loaded
+		world.PropertyService = L.server("PropertyService", stand, globals)
+		world.PropertyService.Start()
+		for i = firstLoaded + 1, #world.loaded do
+			world.loaded[i](player, world.data)
+		end
+	end
 
 	-- Westbridge's introductions as they're delivered (QA's record, from the save)
 	local Districts = L.shared("src/shared/Config/Districts.luau")
@@ -728,8 +777,12 @@ function Harness.newWorld(L, opts)
 		if world.onJobEnd then
 			world.onJobEnd(world, call)
 		end
+		-- (Level 15) a stop of a whole property is marked done with its pay (JobService.complete)
+		local stop = if world.PropertyService
+			then L.shared("src/shared/Util/PropertyRules.luau").stopDone(world.data, call.jobId, simOs.time())
+			else nil
 		for _, cb in world.completed do
-			cb(player, { npcId = call.npcId, jobId = call.jobId, quality = 1 })
+			cb(player, { npcId = call.npcId, jobId = call.jobId, quality = 1, stop = stop })
 		end
 		world.onEnded(player, true, "Finished")
 	end

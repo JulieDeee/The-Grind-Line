@@ -68,6 +68,18 @@ if arg("--level14") ~= nil then
 		return changed
 	end
 end
+-- (Gameplay, 2026-12-28) --level15: Level 15 switched on, with its whole properties (PropertyService). Use it with
+-- --level 15.
+if arg("--level15") ~= nil then
+	PATCH = PATCH or {}
+	PATCH["src/shared/Config/Levels.luau"] = function(text: string): string
+		local changed, n = string.gsub(text, "Levels%.LEVEL_15 = false", "Levels.LEVEL_15 = true")
+		if n ~= 1 then
+			error("[call-sim] --level15: no `Levels.LEVEL_15 = false` in Config/Levels")
+		end
+		return changed
+	end
+end
 local L = Harness.loader(REV, PATCH)
 local NPCs = L.shared("src/shared/Config/NPCs.luau")
 local Jobs = L.shared("src/shared/Config/Jobs.luau")
@@ -132,6 +144,9 @@ local function atLevel(text: string): string
 	return (string.gsub(text, "Level 11", `Level {LEVEL}`))
 end
 local function isRetired(jobId: string, level: number): boolean
+	if Jobs[jobId] and Jobs[jobId].stopOf then
+		return true -- (Level 15) a whole property's stop never rings by itself: the property does (WHOLE)
+	end
 	if type(Calls.retired) == "function" then
 		return Calls.retired(jobId, level) == true
 	end
@@ -139,6 +154,8 @@ local function isRetired(jobId: string, level: number): boolean
 	return at ~= nil and level >= at
 end
 local EPOCH = 1_800_000_000
+-- (Level 15) Calls about whole properties come on top of the ordinary ones the report judges: how many, of all.
+local WHOLE = { calls = 0, all = 0 }
 
 local lines: { string } = {}
 local function out(s: string?)
@@ -258,7 +275,12 @@ end
 local function customerIds(): { string }
 	local ids = {}
 	for id, npc in NPCs do
-		if type(npc) == "table" and npc.id == id then
+		-- (Level 15) not one who only calls about whole properties (Mr. Langford): theirs aren't in the report
+		local own = false
+		for _, jobId in if type(npc) == "table" and npc.id == id then npc.jobs else {} do
+			own = own or not (Jobs[jobId] and Jobs[jobId].stopOf)
+		end
+		if own then
 			table.insert(ids, id)
 		end
 	end
@@ -492,6 +514,15 @@ local function run(o)
 		joinedAgo = o.joinedAgo or 1800,
 		messageTickAt = 1 + math.floor(rand() * 60),
 		onRing = function(w, call)
+			WHOLE.all += 1
+			if call.property then
+				WHOLE.calls += 1
+				local action = policy(w, call, rand)
+				if action ~= "Miss" then
+					w.answer(action, call.id, 2 + 4 * rand())
+				end
+				return
+			end
 			local entry = {
 				t = w.clock,
 				npcId = call.npcId,
@@ -2435,12 +2466,17 @@ end
 do
 	-- Westbridge's share: 70% at Levels 11-12, approved (L1); 85% at Level 13 (Julie, 2026-12-24: "yes 85%",
 	-- Calls.DISTRICT_SPLIT_13), so Maplewood's floor in R5 moves with it (100 less the target, less 5).
-	local split13 = Calls.DISTRICT_SPLIT_13
+	-- (Level 15) and 90% from there on (Julie, 2026-12-27: "2. yes"), by the game's own rule
+	local split13 = if type(Calls.splitFor) == "function" then Calls.splitFor(LEVEL) else Calls.DISTRICT_SPLIT_13
 	local TARGET = if LEVEL >= 13 and split13 and Levels.LEVEL_13 then math.floor(split13.share * 100 + 0.5) else 70
 	local BALANCE = 2 -- no customer above twice their district's average chance, approved (L1)
 	local SAMPLING = 1.1 -- 1,000 calls measure a chance to within about 10%
 	out("## 5. The requirements, checked")
 	out()
+	if WHOLE.calls > 0 then
+		out(string.format("Whole properties (Level 15; Config/Properties): %d of %d calls, %.1f%%. They're not in the figures below.", WHOLE.calls, WHOLE.all, WHOLE.calls / WHOLE.all * 100))
+		out()
+	end
 	out(`Julie's approved figures (L1, L2): Westbridge {TARGET}% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. The balance (R11) is read in the pick itself: every {PROBE.every}th pick of every profile without a course or Preferred Work is swept exactly, so no sampling (with either on, Julie decided the customers who do that work may call more, 2026-12-20; R6 judges those profiles). On a commit without Calls.pickCall, R11 compares the share over each session, allowing 10% for sampling (up to {BALANCE * SAMPLING}× the district's average).`)
 	out()
 	local rows = {}

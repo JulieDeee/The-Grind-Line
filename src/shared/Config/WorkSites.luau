@@ -48,6 +48,11 @@ export type Site = {
 	-- (Level 14) And its back fence, the place `fence`: the boards along the back of the garden, the side
 	-- toward the house.
 	fence: string?,
+	-- (Level 15) The front yards of several homes, by their addresses: each one's `FrontLawn` (a Westbridge home)
+	-- or its mowing area (a Maplewood one). They're held together, so no one's working at any of them; `called`:
+	-- how the job card names the place.
+	yards: { string }?,
+	called: string?,
 	-- (Level 14) A round of parked work vehicles, one stop after another: each one's name on the job card,
 	-- the model's own name and the folder of Workspace it's somewhere under. The job starts at the first.
 	vehicles: { { name: string, model: string, under: { string } } }?,
@@ -272,6 +277,43 @@ WorkSites.LIST = {
 		property = "Westbridge Town Hall lawn",
 	},
 	-- (Level 15) the same whole lawn, the first part of Town Hall's bigger job
+	-- (Level 15) Whole properties, in stops (Config/Properties): three of the crescent's front yards at a time,
+	-- and Maplewood's a street at a time.
+	{
+		address = "Fernway Property Care",
+		jobId = "WillowYardsOneToThree",
+		property = "Willow Crescent yards 1 to 3",
+		yards = { "1 Willow Crescent", "2 Willow Crescent", "3 Willow Crescent" },
+		called = "Willow Crescent",
+	},
+	{
+		address = "Fernway Property Care",
+		jobId = "WillowYardsFourToSix",
+		property = "Willow Crescent yards 4 to 6",
+		yards = { "4 Willow Crescent", "5 Willow Crescent", "6 Willow Crescent" },
+		called = "Willow Crescent",
+	},
+	{
+		address = "Fernway Property Care",
+		jobId = "WillowYardsSevenToNine",
+		property = "Willow Crescent yards 7 to 9",
+		yards = { "7 Willow Crescent", "8 Willow Crescent", "9 Willow Crescent" },
+		called = "Willow Crescent",
+	},
+	{
+		address = "Community Center",
+		jobId = "OakLaneYards",
+		property = "Oak Lane front yards",
+		yards = { "12 Oak Ln", "14 Oak Ln", "16 Oak Ln", "18 Oak Ln" },
+		called = "Oak Lane",
+	},
+	{
+		address = "Community Center",
+		jobId = "BirchCourtYards",
+		property = "Birch Court front yards",
+		yards = { "3 Birch Ct", "5 Birch Ct", "7 Birch Ct", "9 Birch Ct" },
+		called = "Birch Court",
+	},
 	{
 		address = "Westbridge Town Hall",
 		jobId = "TownHallCare",

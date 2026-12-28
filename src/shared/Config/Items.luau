@@ -194,7 +194,13 @@ local MOW_JOBS = {
 	"EventLawnWest",
 	"EventLawnEast",
 	"SouthGreenLake",
-	"TownHallCare", -- (Level 15)
+	-- (Level 15)
+	"TownHallCare",
+	"WillowYardsOneToThree",
+	"WillowYardsFourToSix",
+	"WillowYardsSevenToNine",
+	"OakLaneYards",
+	"BirchCourtYards",
 }
 local CAR_JOBS = {
 	"CarWash",

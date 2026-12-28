@@ -252,9 +252,7 @@ end
 -- Is now a bad moment for a routine message? (Only the badge changes either way, but nothing new
 -- arrives mid-job or mid-run.)
 local function occupied(player: Player): boolean
-	return JobService.getJob(player) ~= nil
-		or EventService.isTakingPart(player)
-		or CallService.isPaused(player) -- (Level 14: on a course)
+	return JobService.onJob(player) or EventService.isTakingPart(player) or CallService.isPaused(player) -- (Level 14: on a course)
 end
 
 -- (Level 11) What Westbridge's welcome and introductions need to know (MessageRules.westbridgeDue).
@@ -345,7 +343,13 @@ local function tick(player: Player)
 end
 
 -- After a finished job: maybe a thank-you, a little later.
-local function onCompleted(player: Player, info: { npcId: string, jobId: string, quality: number })
+local function onCompleted(
+	player: Player,
+	info: { npcId: string, jobId: string, quality: number, stop: any? }
+)
+	if info.stop then
+		return -- (Level 15) a whole property has its own line after the last stop (PropertyService)
+	end
 	if ProgressionService.getLevel(player) < unlockLevel() then
 		return -- no backlog of thank-yous below level 5
 	end
@@ -389,6 +393,21 @@ local function onCompleted(player: Player, info: { npcId: string, jobId: string,
 		end)
 		MessageService.send(player)
 	end)
+end
+
+-- (Level 15) One message from a customer about their property, now: Mr. Langford asking a player to come by (with
+-- the way there), or a line after the last stop (Config/Properties). The words are the game's own.
+function MessageService.fromCustomer(
+	player: Player,
+	npcId: string,
+	kind: string,
+	text: string,
+	button: { Label: string, Kind: string, Target: string }?
+)
+	PlayerDataService.update(player, function(d)
+		Inbox.add(boxOf(d), Messages, kind, npcId, text, os.time(), button)
+	end)
+	MessageService.send(player)
 end
 
 -- Studio testing (DevService). "Tick": the due message now, ignoring the quiet time after joining

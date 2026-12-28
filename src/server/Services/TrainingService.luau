@@ -72,7 +72,7 @@ local function nowFor(player: Player, course: Training.Course): TrainingRules.No
 	local task = if mine then ForkliftTasks.next(mine.run) else nil
 	return {
 		level = ProgressionService.getLevel(player),
-		onJob = JobService.getJob(player) ~= nil,
+		onJob = JobService.onJob(player),
 		atEvent = EventService.isTakingPart(player),
 		room = ForkliftLink.isFree(course.building),
 		ready = ForkliftLink.ready(),

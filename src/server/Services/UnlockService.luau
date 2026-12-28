@@ -144,7 +144,7 @@ local function check(player: Player)
 end
 
 local function busy(player: Player): boolean
-	return JobService.getJob(player) ~= nil
+	return JobService.onJob(player)
 		or EventService.isTakingPart(player)
 		or CallService.isBusy(player) -- (a ringing call, or an accepted job)
 		or CallService.isPaused(player) -- (Level 14: on a course)

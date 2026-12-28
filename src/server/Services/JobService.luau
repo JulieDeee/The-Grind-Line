@@ -175,6 +175,7 @@ type Site = {
 	-- whose own Lawn alone is mowed, and the way to the back of its beds (their tall flowers)
 	home: string?,
 	lot: Instance?,
+	lots: { Instance }?, -- (Level 15) several homes' front yards: each one's lot
 	back: Vector3?,
 	turn: number?, -- (section 3) jobs begun here, for targets that take turns (groups of panes)
 }
@@ -330,8 +331,10 @@ local jobs: { [Player]: Job } = {}
 -- away when the next job of that type at that site starts.
 local kept: { [string]: { [string]: any } } = {}
 -- How a job ended: finished, quit (the player confirmed), cancelled by the game, or the player left.
-export type EndReason = "Finished" | "Quit" | "Cancelled" | "Left"
+export type EndReason = "Finished" | "Quit" | "Cancelled" | "Left" | "Later"
 local endedCallbacks: { (player: Player, finished: boolean, reason: EndReason) -> () } = {}
+-- (Level 15) How a whole property stands after one of its stops (Util/PropertyRules).
+type Stopped = { id: string, done: number, of: number, last: boolean }
 -- (Milestone 7.4) callback(player, info) after a job is finished and paid (JobService.onCompleted).
 type CompletedInfo = {
 	npcId: string,
@@ -339,6 +342,7 @@ type CompletedInfo = {
 	quality: number,
 	percent: number,
 	skills: { [string]: number },
+	stop: Stopped?, -- (Level 15) the job was a stop of a whole property
 }
 local completedCallbacks: { (player: Player, info: CompletedInfo) -> () } = {}
 -- (Milestone 7A) callback(player, props) whenever a route's packages on the bike change: one prop
@@ -689,6 +693,13 @@ end
 -- Every kind of job site's own maker (scanSites). In one table: a script has 200 names at its top level at most,
 -- and this one is close to it.
 local SiteMakers = {}
+-- (Level 15) What the stops of a whole property need (Config/Properties, Util/PropertyRules), and what a led job
+-- does (Util/WorkRoute): in tables too, for the same reason.
+local Stops = {
+	Properties = require(ReplicatedStorage.Shared.Config.Properties),
+	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
+}
+local Led = {}
 
 -- A window cleaning site for each customer who wants one: a marker on the ground in front of the
 -- building's front window (the pin and the arrival point), and the panes to clean.
@@ -1525,6 +1536,42 @@ function SiteMakers.addYardSite(entry: WorkSites.Site, home: string)
 	end
 end
 
+-- (Level 15) The front yards of several homes (Config/WorkSites `yards`): each home's own mowing area, held
+-- together, so it waits while anyone works at one of them, and they wait for it.
+function SiteMakers.addYardsSite(entry: WorkSites.Site, yards: { string })
+	local parts: { BasePart }, lots: { Instance }, holds: { string } = {}, {}, {}
+	for _, home in yards do
+		local lot = homeLot(home)
+		local lawn = lot and lot:FindFirstChild("FrontLawn")
+		if lot and lawn and lawn:IsA("BasePart") then
+			table.insert(parts, lawn)
+			table.insert(lots, lot)
+			table.insert(holds, home)
+			continue
+		end
+		local mown = sites[siteByAddress[`{home}|LawnMowing`] or ""]
+		if not mown then
+			warn(`[JobService] {entry.jobId}: {home} has no front yard`)
+			return
+		end
+		table.move(mown.parts, 1, #mown.parts, #parts + 1, parts)
+		table.insert(holds, mown.property)
+	end
+	local id = `{entry.address}:{entry.jobId}`
+	sites[id] = {
+		id = id,
+		jobType = entry.jobId,
+		address = entry.address,
+		property = entry.property or id,
+		parts = parts,
+		target = Vector3.zero,
+		home = entry.called,
+		lots = if #lots > 0 then lots else nil,
+		holds = holds,
+	}
+	siteByAddress[`{entry.address}|{entry.jobId}`] = id
+end
+
 function SiteMakers.addWorkSites(markers: Folder)
 	for _, entry in WorkSites.LIST do
 		local key = `{entry.address}|{entry.jobId}`
@@ -1537,6 +1584,9 @@ function SiteMakers.addWorkSites(markers: Folder)
 		end
 		if entry.home then
 			SiteMakers.addYardSite(entry, entry.home)
+			continue
+		elseif entry.yards then
+			SiteMakers.addYardsSite(entry, entry.yards)
 			continue
 		end
 		local car = if entry.car then workCar(entry.car) else nil
@@ -2495,8 +2545,8 @@ end
 
 -- (Level 12) A home's mowing: only where the lot's own Lawn is what a player stands on. The marker
 -- runs over the sidewalk to the street, and the asphalt's top is only 0.05 above it. And nothing
--- close round a pine's trunk, whose branches hang low.
-local function onOwnLawn(lot: Instance, spots: { Vector3 }): { Vector3 }
+-- close round a pine's trunk, whose branches hang low. (Level 15) Of any of these homes.
+local function onOwnLawn(lots: { Instance }, spots: { Vector3 }): { Vector3 }
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.RespectCanCollide = true
@@ -2508,15 +2558,20 @@ local function onOwnLawn(lot: Instance, spots: { Vector3 }): { Vector3 }
 	end
 	params.FilterDescendantsInstances = ignore
 	local pines = {}
-	for _, tree in lot:GetChildren() do
-		if tree:IsA("Model") and string.find(tree.Name, "Pine", 1, true) then
-			table.insert(pines, tree:GetPivot().Position)
+	for _, lot in lots do
+		for _, tree in lot:GetChildren() do
+			if tree:IsA("Model") and string.find(tree.Name, "Pine", 1, true) then
+				table.insert(pines, tree:GetPivot().Position)
+			end
 		end
 	end
 	local out = {}
 	for _, spot in spots do
 		local hit = Workspace:Raycast(spot + Vector3.new(0, 1.5, 0), Vector3.new(0, -3, 0), params)
-		local grass = hit ~= nil and hit.Instance.Name == "Lawn" and hit.Instance:IsDescendantOf(lot)
+		local grass = false
+		for _, lot in if hit ~= nil and hit.Instance.Name == "Lawn" then lots else {} do
+			grass = grass or hit.Instance:IsDescendantOf(lot)
+		end
 		for _, pine in pines do
 			local away = Vector3.new(spot.X - pine.X, 0, spot.Z - pine.Z).Magnitude
 			grass = grass and away >= WorkSites.PINE_CLEAR
@@ -3774,8 +3829,8 @@ local function startWork(job: Job, site: Site)
 			end
 		else
 			positions = layoutSpots(at, step)
-			if at.lot then
-				positions = onOwnLawn(at.lot, positions)
+			if at.lot or at.lots then
+				positions = onOwnLawn(at.lots or { at.lot }, positions)
 			end
 			faces = table.create(#positions, Vector3.yAxis)
 		end
@@ -3870,7 +3925,7 @@ local function aheadOf(job: Job, s: number): number
 end
 
 -- (Level 15) How much longer than usual step s's window pole is (Config/Windows).
-local function longerFor(job: Job, s: number): number
+function Led.longerFor(job: Job, s: number): number
 	local step = Jobs[job.jobId].steps[s]
 	return if step and step.surface == "Window" then Windows.longer(step.from or job.jobId) else 0
 end
@@ -3967,7 +4022,7 @@ local DIRT_FAR, DIRT_NEAR = 24, 16
 -- round the building, the closest first, and the wipe comes back the same way (Util/WorkRoute). A player who
 -- goes to another window is led on from there, and back to the ones left. Returns a patch of that window still
 -- to do (the lowest, which the washer gets to last).
-local function nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
+function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 	local windowOf, standAt = job.windowOf, job.standAt
 	if not windowOf or not standAt then
 		return nil
@@ -4076,7 +4131,7 @@ local function farDirt(player: Player, job: Job): number?
 	end
 	local at = root.Position
 	if led and stepDef and stepDef.surface == "Window" then
-		return nextWindow(job, range, at)
+		return Led.nextWindow(job, range, at)
 	end
 	-- (2026-12-25) and in another room than the player's (the truck stop's other restroom), through
 	-- the wall between them
@@ -4206,7 +4261,7 @@ local function standingPlace(job: Job, index: number): Vector3
 end
 
 -- (Level 15) A job that's led, washing windows: how many are clean, and how many there are. nil otherwise.
-local function windowsDone(job: Job): { done: number, total: number }?
+function Led.windowsDone(job: Job): { done: number, total: number }?
 	local range, windowOf = job.steps[job.step], job.windowOf
 	if job.phase ~= "Working" or not range or not windowOf or not windowOf[range.first] then
 		return nil
@@ -4221,6 +4276,25 @@ local function windowsDone(job: Job): { done: number, total: number }?
 		done += if clean then 1 else 0
 	end
 	return { done = done, total = total }
+end
+
+-- (Level 15) A stop of a whole property, for the phone: which one it is of how many (this one counted, in the
+-- order they're done), the pay for all of them, and whether it can still be put aside for nothing.
+function Stops.info(data: any, job: Job): { [string]: any }?
+	local property = if Jobs[job.jobId].stopOf then Stops.Properties.ofStop(job.jobId) else nil
+	if not property then
+		return nil
+	end
+	local view = Stops.Rules.view(Stops.Rules.of(data), property, Jobs)
+	return {
+		id = property.id,
+		name = property.name,
+		stop = property.names[job.jobId],
+		at = math.min(view.done + 1, view.of),
+		of = view.of,
+		total = view.pay,
+		free = job.phase == "Travel",
+	}
 end
 
 -- (Milestone 7A) How many of a route's packages have been handed over.
@@ -4375,7 +4449,8 @@ local function send(player: Player, message: string?)
 			packages = if job.parcels then #job.parcels else nil,
 			delivered = if job.parcels then delivered(job) else nil,
 			-- (Level 15) a job that's led: how many windows of this step are done, of how many
-			windows = windowsDone(job),
+			windows = Led.windowsDone(job),
+			stop = if Jobs[job.jobId].stopOf then Stops.info(PlayerDataService.get(player), job) else nil,
 			gear = job.gear.items, -- the pro items in use on this job (named on the job card)
 			unitLabel = unitLabel,
 			unitHint = unitHint,
@@ -4678,6 +4753,18 @@ function JobService.siteFor(npcId: string, jobId: string, player: Player?): stri
 	return siteByAddress[key]
 end
 
+-- The site's part nearest a point across the ground, and how far it is.
+function Stops.nearestPart(site: Site, from: Vector3): (BasePart?, number)
+	local best: BasePart?, near = nil, math.huge
+	for _, part in site.parts do
+		local away = Vector3.new(part.Position.X - from.X, 0, part.Position.Z - from.Z).Magnitude
+		if away < near then
+			best, near = part, away
+		end
+	end
+	return best, near
+end
+
 -- True if nobody else has the site's property reserved (one job per property at a time), or
 -- (Level 13) the area of any place its steps are worked at.
 function JobService.isFree(siteId: string, player: Player?): boolean
@@ -4862,13 +4949,20 @@ function JobService.packHomes(pack: { string }?, jobId: string?): { string }?
 	return homes
 end
 
+-- ((Level 15) or it's one of the front yards the job mows)
+function Stops.worksAt(site: Site, property: string): boolean
+	return site.property == property
+		or site.around == property
+		or (site.home ~= nil and site.holds ~= nil and table.find(site.holds, property) ~= nil)
+end
+
 -- The job id of an accepted job at this property (an address, or a work area inside it such as
 -- its floor), if anyone has one; read by
 -- ResidentService so the people who live there keep clear of it. Changes nothing.
 function JobService.activeAt(property: string): string?
 	for _, job in jobs do
 		local site = sites[job.siteId]
-		if site and (site.property == property or site.around == property) then
+		if site and Stops.worksAt(site, property) then
 			return job.jobId
 		end
 	end
@@ -4881,7 +4975,7 @@ end
 function JobService.workerAt(property: string): Player?
 	for player, job in jobs do
 		local site = sites[job.siteId]
-		if site and (site.property == property or site.around == property) then
+		if site and Stops.worksAt(site, property) then
 			return player
 		end
 	end
@@ -4977,6 +5071,13 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 	elseif site and site.vehicles then
 		carModels = site.vehicles -- (Level 14) a round of work vehicles: always the same ones
 	end
+	-- (Level 15) several front yards: the way leads to the nearest one
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if site and Jobs[call.jobId].stopOf and root then
+		local first = Stops.nearestPart(site, root.Position)
+		site.lead = if first then first.Position + Vector3.new(0, first.Size.Y / 2, 0) else nil
+	end
 	-- The tools the player chose for this job (Standard unless they own and chose a pro one).
 	local items = InventoryService.equippedFor(player, call.jobId)
 	local gear = Gear.tune(Jobs[call.jobId], items)
@@ -5047,6 +5148,40 @@ function JobService.getJob(player: Player): Job?
 	return jobs[player]
 end
 
+-- (Level 15) Is the player only on the way to a stop of a whole property (Config/Properties)? Until its work
+-- begins that time is their own: it can be put aside for nothing, and what waits for a job to end (level-ups,
+-- messages, invitations) comes now.
+function JobService.between(player: Player): boolean
+	local job = jobs[player]
+	return job ~= nil and job.phase == "Travel" and Jobs[job.jobId].stopOf ~= nil
+end
+
+-- Does the player have a job that everything else waits for?
+function JobService.onJob(player: Player): boolean
+	return jobs[player] ~= nil and not JobService.between(player)
+end
+
+-- "Carry on later": the stop they were heading to is let go. No star, no pay. False: it had begun.
+function JobService.putAside(player: Player, message: string?): boolean
+	if not JobService.between(player) then
+		return false
+	end
+	finish(player, false, message, "Later")
+	return true
+end
+
+-- How far the player is from the nearest part of a place, across the ground.
+function JobService.distanceTo(player: Player, siteId: string): number
+	local site = sites[siteId]
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not site or not root then
+		return math.huge
+	end
+	local _, near = Stops.nearestPart(site, root.Position)
+	return near
+end
+
 -- How well the job was done, 0 to 1: the average share of each measured step the player cleared
 -- themselves (leftovers tidied away when they moved on don't count).
 function JobService.quality(job: Job): number
@@ -5115,6 +5250,8 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	local tip = Quality.tip(pay, quality)
 	-- (Julie, 2026-12-19 evening) a job pays its fixed pay and the quality tip, nothing else: the
 	-- travel allowance and the new-customer bonus were removed completely.
+	-- (Level 15) a stop of a whole property: which one this was, and the pay for all of them
+	local stop = Stops.info(data, job)
 	local levelBefore = Levels.ofData(data).level
 	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp).level
 	local starsBefore = data.Stars
@@ -5134,6 +5271,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		featured = if featuredExtra > 0 then { skill = featured, extra = featuredExtra } else nil,
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
+		stop = stop,
 	})
 	EconomyService.addCash(player, pay, `Job: {def.displayName}`, { kind = "Pay", id = job.jobId })
 	if tip > 0 then
@@ -5150,7 +5288,11 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	end
 	ProgressionService.addXp(player, xp)
 	ReputationService.recordJobFinished(player)
+	local stopped: Stopped? = nil
 	PlayerDataService.update(player, function(d)
+		if def.stopOf then
+			stopped = Stops.Rules.stopDone(d, job.jobId, os.time()) -- (never the stop without its pay)
+		end
 		local stats = d.Stats
 		stats.BaseEarnings += pay
 		stats.TipsEarned += tip
@@ -5179,6 +5321,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		skills = skills,
 		-- (Milestone 10.4) this job, once: weekly goals count each job at most once per goal
 		key = string.format("%s-%.3f", job.callId, job.acceptedAt),
+		stop = stopped, -- (Level 15) of a whole property
 	}
 	for _, callback in completedCallbacks do
 		task.spawn(callback, player, info)
@@ -5276,7 +5419,13 @@ local function moveOn(player: Player, job: Job)
 	stepBegun(player, job)
 	local nextStep = if job.step <= #job.steps then def.steps[job.step] else nil
 	if nextStep and nextStep.tool ~= def.steps[before].tool then
-		EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step), nil, longerFor(job, job.step))
+		EquipmentService.give(
+			player,
+			nextStep.tool,
+			aheadOf(job, job.step),
+			nil,
+			Led.longerFor(job, job.step)
+		)
 	end
 	local step, cleared, total, minimum = progress(job)
 	Net.event("JobProgress"):FireClient(player, step, cleared, total, {}, minimum)
@@ -5339,7 +5488,7 @@ local function advance(player: Player, job: Job, tidied: { number })
 				nextStep.tool,
 				aheadOf(job, job.step),
 				nil,
-				longerFor(job, job.step)
+				Led.longerFor(job, job.step)
 			)
 		end
 	end
@@ -5855,6 +6004,8 @@ function JobService.Start()
 		end
 		if command == "MoveOn" then
 			moveOn(player, job)
+		elseif command == "Later" or (command == "Quit" and JobService.between(player)) then
+			JobService.putAside(player) -- (Level 15) "Carry on later", never a star
 		elseif command == "Quit" then
 			JobService.abandon(player)
 		end
@@ -5899,7 +6050,7 @@ function JobService.Start()
 							first.tool,
 							aheadOf(job, math.min(job.step, #job.steps)),
 							job.jobId, -- (L3) a delivery's own package; other jobs have no order
-							longerFor(job, math.min(job.step, #job.steps))
+							Led.longerFor(job, math.min(job.step, #job.steps))
 						)
 						if jobs[player] ~= job then
 							continue -- quit or left while the tool was being made

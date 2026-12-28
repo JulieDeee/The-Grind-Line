@@ -197,6 +197,15 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Server -> client: Mr. Lockwood's call, { group, from, seconds }; nil when it's over. Answered through
 	-- HomeDeal's "Answer".
 	HomeCall = "RemoteEvent",
+	-- (Level 15, PropertyService; docs/gameplay/WHOLE_PROPERTIES_SERVER.md) Whole properties, in stops.
+	-- Client -> server: how they stand for this player, { open, waiting, desk }; nil before the save loads.
+	GetProperty = "RemoteFunction",
+	-- Server -> client: (why, view, extra): "State" with the same after every change; "Desk" when they use the
+	-- button at Mr. Langford's desk (`extra`: his card); "Call" while he calls (`extra`: the call; nil: over).
+	PropertyUpdate = "RemoteEvent",
+	-- Client -> server: (action, value?) with "CarryOn", "Later", "GiveUp", "Heard", "Come", "NotNow", "Take",
+	-- "Regular" (value: "Yes" or "No") or "Close"; returns { ok, message?, ... }.
+	PropertyAct = "RemoteFunction",
 	-- Client -> server: { propName, ... } (at most 12) furniture or clothing pictures its screen needs. The server copies
 	-- them into PlayerGui.HomePieces (this player only) and returns the names now held.
 	RequestPieces = "RemoteFunction",

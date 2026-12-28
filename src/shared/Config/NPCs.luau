@@ -752,6 +752,9 @@ local NPCs: { [string]: NPCDef } = {
 			"CenterGardening",
 			"FloorSweeping",
 			"GroundsCleanup",
+			-- (Level 15) Maplewood's eight front yards, a whole property (Config/Properties)
+			"OakLaneYards",
+			"BirchCourtYards",
 		},
 		levelRequired = 6,
 		starsRequired = 3,
@@ -781,6 +784,13 @@ local NPCs: { [string]: NPCDef } = {
 			GroundsMowing = { "The front lawn and the side lawn need mowing before the weekend fair." },
 			CenterGardening = {
 				"All the beds need work: the two out front and the ones along both wings. Weeding, raking and new flowers.",
+			},
+			-- (Level 15)
+			OakLaneYards = {
+				"The neighbors want both streets looking their best. Could you take all eight front yards?",
+			},
+			BirchCourtYards = {
+				"The neighbors want both streets looking their best. Could you take all eight front yards?",
 			},
 		},
 	},
@@ -1933,6 +1943,47 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 15)
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! The square is covered in leaves, and there's litter all round the pavilion and the bike racks.",
+			},
+		},
+	},
+	-- (Level 15, off) Fernway Property Care's property manager: whole properties, in stops (Config/Properties),
+	-- never an ordinary call at this level. (Julie, 2026-12-27: "langford is fine")
+	Langford = {
+		id = "Langford",
+		displayName = "Mr. Langford",
+		portrait = "rbxassetid://134571631716796",
+		kind = "Business",
+		address = "Fernway Property Care",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Fernway Property Care",
+		personality = "Fernway's property manager; confident and welcoming, knows good work when he sees it.",
+		jobs = { "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine" },
+		levelRequired = 15,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello! Mr. Langford here, at Fernway Property Care. {need}",
+				"It's Mr. Langford from Fernway Property Care. I hear you're the one for {work}. {need}",
+			},
+			returning = {
+				"Mr. Langford again, from Fernway. The residents noticed {last}. {need}",
+				"It's Mr. Langford. {last} looked sharp all week. {need}",
+			},
+			regular = {
+				"Mr. Langford here, from Fernway! {need}",
+				"It's Mr. Langford. You were the first person I thought of. {need}",
+			},
+		},
+		needs = {
+			WillowYardsOneToThree = {
+				"All nine front yards need mowing. Do three at a time if you like, there's no rush.",
+			},
+			WillowYardsFourToSix = {
+				"All nine front yards need mowing. Do three at a time if you like, there's no rush.",
+			},
+			WillowYardsSevenToNine = {
+				"All nine front yards need mowing. Do three at a time if you like, there's no rush.",
 			},
 		},
 	},

@@ -246,6 +246,8 @@ export type JobDef = {
 	-- (Level 15) Jobs that don't ring again for a player who has finished this one, until their next visit: the
 	-- same leaves or windows twice in an evening (CallService offersFor).
 	quiets: { string }?,
+	-- (Level 15) A stop of a whole property (Config/Properties): it never rings by itself.
+	stopOf: string?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
 	xp: number,
 	-- Professional skill experience for finishing it (Config/Skills): skill id -> amount. Separate
@@ -4350,6 +4352,101 @@ Jobs.FleetWashRouteSix = commercial("CarWash", {
 	minSeconds = 85,
 })
 Jobs.FleetWashRouteSix.steps = roundSteps("FleetWashRouteSix")
+
+-- M5. Whole properties, in stops (Config/Properties; docs/gameplay/LEVEL_15_IDEAS.md section 1). Willow Crescent's
+-- nine front yards for Mr. Langford, three at a time, and Maplewood's eight for Mr. Collins, a street at a
+-- time. Maplewood's XP is held back: a Westbridge job earns at least 10% more XP a minute than any there.
+local function yards(id: string, def: { [string]: any })
+	local job = commercial("GroundsMowing", {
+		id = id,
+		displayName = def.name,
+		work = "lawn mowing",
+		done = "the front yards",
+		place = def.place,
+		order = def.order,
+		unlockLevel = 15,
+		pending = LEVEL_15_WAITS,
+		pay = def.pay,
+		xp = def.xp,
+		skills = { Landscaping = def.skill, CustomerService = 10 },
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	job.steps[1].label = def.label
+	job.led = true
+	job.stopOf = def.property
+	job.quiets = def.quiets
+	Jobs[id] = job
+end
+yards("WillowYardsOneToThree", {
+	property = "WillowCrescent",
+	name = "Willow Crescent: Yards 1 to 3",
+	label = "Mow the three front yards",
+	place = "Willow Crescent, Westbridge",
+	order = 179,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 225,
+	skill = 125,
+	-- their own yard jobs don't ring for the rest of that visit
+	quiets = {
+		"WillowYardOne",
+		"WillowYardTwo",
+		"WillowYardDriveOne",
+		"WillowYardDriveTwo",
+		"WillowYardFenceOne",
+		"WillowYardFenceTwo",
+	},
+})
+yards("WillowYardsFourToSix", {
+	property = "WillowCrescent",
+	name = "Willow Crescent: Yards 4 to 6",
+	label = "Mow the three front yards",
+	place = "Willow Crescent, Westbridge",
+	order = 180,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skill = 100,
+})
+yards("WillowYardsSevenToNine", {
+	property = "WillowCrescent",
+	name = "Willow Crescent: Yards 7 to 9",
+	label = "Mow the three front yards",
+	place = "Willow Crescent, Westbridge",
+	order = 181,
+	seconds = 135,
+	minSeconds = 60,
+	pay = 280,
+	xp = 205,
+	skill = 115,
+})
+yards("OakLaneYards", {
+	property = "MaplewoodYards",
+	name = "Oak Lane: All Four Front Yards",
+	label = "Mow the four front yards",
+	place = "Oak Lane, Maplewood",
+	order = 182,
+	seconds = 210,
+	minSeconds = 90,
+	pay = 440,
+	xp = 245,
+	skill = 175,
+})
+yards("BirchCourtYards", {
+	property = "MaplewoodYards",
+	name = "Birch Court: All Four Front Yards",
+	label = "Mow the four front yards",
+	place = "Birch Court, Maplewood",
+	order = 183,
+	seconds = 210,
+	minSeconds = 90,
+	pay = 440,
+	xp = 245,
+	skill = 175,
+})
 
 -- M8. What each takes the place of.
 for id, bigger in

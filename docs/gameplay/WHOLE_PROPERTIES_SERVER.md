@@ -1,0 +1,152 @@
+# Whole properties: what the server does, and what the phone needs
+
+*(Gameplay Development, 2026-12-28. Level 15, switched off. For Department 12, Transportation & Logistics and QA. The plan Julie approved is
+`LEVEL_15_IDEAS.md`, section 1.)*
+
+**State:** built and tested on disk, on the branch `gameplay/level15`, behind `Levels.LEVEL_15` (off). Not in Studio. No phone page draws any
+of it yet: until one does, a property can be taken, worked and paid, but "Carry on" has no button.
+
+## In short
+
+- A whole property is a list of **stops**. A stop is an ordinary job (`Config/Jobs`, with `stopOf`), so its card, tools, reward, tip and star work as
+  they do today. It never rings alone.
+- **One call is for all of it.** After each stop the next one starts by itself, about 5 seconds after the reward, with no call.
+- **"Carry on later" is free** until the next stop's work begins. The property then waits on the phone.
+- **Mr. Langford's desk** has the game's own button, so it works before his figure is made.
+
+| Property | Who | Stops | Pay in all | XP in all |
+|---|---|---|---|---|
+| Willow Crescent | Mr. Langford | yards 1 to 3, 4 to 6, 7 to 9 | $845 | 615 |
+| Maplewood's front yards | Mr. Collins | Oak Lane, Birch Court | $880 | 490 |
+
+The apartments and the townhomes join the list (`Config/Properties`) once their lawns' edges and beds are marked.
+
+## What each screen gets
+
+### The call: `CallUpdate`, `ringing.property`
+
+Only on a property's call. `jobId` is the stop it starts with, the nearest one that's free.
+
+```lua
+property = {
+	id = "WillowCrescent", name = "Willow Crescent", npcId = "Langford",
+	stops = { { jobId = "WillowYardsOneToThree", name = "Yards 1 to 3", pay = 315, xp = 225, done = false }, ... },
+	done = 0, of = 3,
+	pay = 845, xp = 615, -- all stops, before tips
+	left = 845,          -- the stops not done yet
+}
+```
+
+Accept and Decline are the same as for any call. A missed or declined one can be called back.
+
+### The job card: `JobUpdate`, `info.stop`
+
+Only while the job is a stop.
+
+```lua
+stop = {
+	id = "WillowCrescent", name = "Willow Crescent",
+	stop = "Yards 4 to 6",  -- this one
+	at = 2, of = 3,         -- "Stop 2 of 3", in the order they're done
+	total = 845,
+	free = true,            -- on the way: "Carry on later" takes Quit's place, and costs nothing
+}
+```
+
+- **"Carry on later"** on the card: `JobCommand:FireServer("Later")`. "Quit" does the same while `free` is true, so an old card can't cost a star.
+- **While `free` is true, nothing waits for the job:** level-up cards, messages and invitations come. A phone page that hides things because
+  `JobUpdate` isn't nil should look at `info.stop.free` too.
+- **Joining a run or an event** still needs the player to be off the job, so nobody is signed in just by walking past one. Accepting a friend's
+  invitation to an event puts the stop aside by itself.
+- Level 15's guided window jobs also send `info.windows = { done = 7, total = 20 }`.
+
+### The reward: `JobReward`, `stop`
+
+The same `stop`, for the one just finished: `at` of `of` are done. When `at == of`, the property is finished and `total` is what all the stops
+paid, before tips.
+
+### How it stands: `GetProperty` and `PropertyUpdate`
+
+`GetProperty:InvokeServer()` returns the view, or nil before the save has loaded and while Level 15 is off. `PropertyUpdate` sends
+`(why, view, extra)`.
+
+```lua
+view = {
+	open = property or nil, -- as on the call, with `done` true for finished stops
+	waiting = true,         -- show it at the top of the Grind Line app, with "Carry on"
+	desk = { met = true, regular = "Yes" | "No" | "", mayAsk = true },
+}
+```
+
+| `why` | `extra` |
+|---|---|
+| `"State"` | nothing; sent after every change |
+| `"Call"` | Mr. Langford is calling to ask the player over: `{ visit, npcId, line, seconds }`. nil: his call is over |
+| `"Desk"` | his card, at the desk (below) |
+
+### What the phone sends: `PropertyAct:InvokeServer(action, value)`
+
+It returns `{ ok = true, ... }`, or `{ ok = false, reason, message }`. Show `message`.
+
+| Action | From | What happens |
+|---|---|---|
+| `"CarryOn"` | the app, or his card | the nearest free stop starts. Refused during a job, a ringing call, a run or a course |
+| `"Later"` | the app | as on the job card |
+| `"GiveUp"` | the app | the rest is dropped, free. Never in the middle of a stop. Finished stops stay paid |
+| `"Heard"` | his call | **send it as soon as his call is drawn.** He counts as having asked only then |
+| `"Come"` | his call | calls wait up to 3 minutes. Returns `place = "Fernway"`: start the guide to it (`Messages.PLACES`) |
+| `"NotNow"` | his call | the call ends, and nothing else changes |
+| `"Take"` | his card | takes the property he offers, as if by phone |
+| `"Regular"`, `"Yes"` or `"No"` | his card | the work regularly, or not |
+| `"Close"` | his card | the card is closed: calls carry on |
+
+If his call never gets a "Heard" twice, his message goes to Messages without it. So nothing breaks before the phone draws it.
+
+### His card
+
+```lua
+extra = {
+	npcId = "Langford",
+	ask = "You know your lawns. Do you want this work regularly?", -- or nil: Yes and No
+	offer = property,     -- or nil: Take, or Not now
+	line = "All nine front yards need mowing. ...", -- with an offer
+	carryOn = true,       -- theirs is waiting: "Carry on"
+	message = "Nothing needs doing right now. He'll call when something does", -- nothing to take
+}
+```
+
+From Landscaping Level 8 the answer can be changed at any visit: `view.desk.mayAsk` says whether, and `view.desk.regular` which it is now.
+
+## When he calls
+
+- **The first whole property** comes within the first three calls at Level 15. If the player hasn't met Mr. Langford, that call is his invitation
+  to come by. His words also stay in Messages, with a Directions button.
+- **After that** 7 to 11 ordinary calls come between two properties (1 call in 10), or 3 to 5 for a player who said yes (2 in 10). Never while one is
+  being done.
+- **At his desk** the first property is there whenever the player comes. After that it's there when one is due, so walking up doesn't bring more of
+  them than the phone does.
+- **The work regularly** is offered once, from Landscaping Level 8, after the player has met him or done a property for him. Never to a player
+  whose Preferred Work is something else.
+
+## What's saved
+
+`data.Properties` (`Util/PropertyRules`): the property that's open, its finished stops by name, the calls still to wait, when each last rang and was
+finished, whether they've met him, their answer, and which lines about a company have been used. Older saves get it by themselves; the save version
+stays. A stop is marked done in the same save update as its pay.
+
+## Words Julie hasn't seen
+
+Everything Mr. Langford and Mr. Collins say is from the approved plan. These short notices are new:
+
+- "Somebody's working at every stop that's left. Try again in a few minutes"
+- "Nothing needs doing right now. He'll call when something does"
+- "Mr. Langford has work for you from Level 15"
+
+## Still to do
+
+| What | Who |
+|---|---|
+| The call, the card, the reward, "Carry on" and his card | Department 12 |
+| The strip shown while driving, with a property's call on it | Department 12, checked by Transportation & Logistics |
+| Mr. Langford at his desk (Julie sees him first) | World and Interior Design |
+| In Studio: the time of each stop, yards 3 to 9's marks, the way up office B's stairs on foot and on a phone | Gameplay |

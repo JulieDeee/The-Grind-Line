@@ -1098,7 +1098,13 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		Tran = "123314749734912", Ingram = "79794743722778",
 	}
 	local register = require("@lune/fs").readFile("docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md")
+	-- (Level 15, off) Fernway's property manager
+	PORTRAITS.Langford = "134571631716796"
+	eq(register:find("**Mr. Langford,**", 1, true) ~= nil and register:find("Asset 134571631716796", 1, true) ~= nil, true, "his too")
 	for name, assetId in PORTRAITS do
+		if name == "Langford" then
+			continue
+		end
 		eq(register:find(`%*%*M[rs]s?%. {name}%*%*[^\n]*| {assetId} |`) ~= nil, true, `{name}'s id is the register's`)
 	end
 	local count = 0
@@ -1173,10 +1179,10 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			end
 		end
 	end
-	eq(count, 18, "18 Westbridge customers (Level 13's two since 2026-12-25)")
+	eq(count, 19, "19 Westbridge customers (Level 13's two, and Level 15's Mr. Langford)")
 	for _, site in WorkSites.LIST do
 		eq(
-			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil or site.vehicles ~= nil),
+			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil or site.vehicles ~= nil or site.yards ~= nil),
 			true,
 			`{site.jobId} site`
 		)
@@ -1363,6 +1369,9 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		LakeDogWalk = 11, NeighborhoodDogWalk = 13,
 		-- (Level 15, off: docs/gameplay/LEVEL_15_IDEAS.md) its single jobs (their own test)
 		ClubPlazaCare = 15, TownHallCare = 15, BigNeighborhoodWalk = 15, FleetWashRouteSix = 15,
+		-- and the whole properties' stops (their own tests)
+		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
+		OakLaneYards = 15, BirchCourtYards = 15,
 	}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
@@ -1382,7 +1391,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 70, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks and Level 15's four; every other one is measured and priced")
+	eq(nPending, 75, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, Level 15's four and its properties' five stops; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2577,7 +2586,7 @@ test("Level 12's yard jobs: the customer's home, its own lawn, then its front be
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	for _, needle in
 		{
-			"positions = onOwnLawn(at.lot, positions)", -- never a neighbour's lawn
+			"positions = onOwnLawn(at.lots or { at.lot }, positions)", -- never a neighbour's lawn
 			"p.CFrame:PointToObjectSpace(", -- arriving at a turned house
 			"site.home or site.address", -- the job card's address
 		}
@@ -5392,7 +5401,7 @@ test("the 17 customers", function()
 		eq(npc.address ~= "Maplewood Apts 1A", true, `{id} isn't in the player's studio`)
 	end
 	eq(count, 17, "17 customers in Maplewood")
-	eq(westbridge, 18, "(Level 11) and 18 in Westbridge (Level 13's two since 2026-12-25)")
+	eq(westbridge, 19, "(Level 11) and 19 in Westbridge (Level 13's two, and Level 15's Mr. Langford)")
 	eq(kinds.Homeowner, 8, "8 homeowners")
 	eq(kinds.Apartment, 3, "3 apartment residents")
 	eq(kinds.Business, 4, "4 business owners")
@@ -11348,7 +11357,7 @@ test("unlocks: the service saves once, holds for jobs and events, and the old ba
 	local service = fs.readFile("src/server/Services/UnlockService.luau")
 	for _, needle in
 		{
-			"return JobService.getJob(player) ~= nil", -- never during work
+			"return JobService.onJob(player)", -- never during work
 			"or EventService.isTakingPart(player)", -- or an event
 			"or CallService.isBusy(player)", -- (7.5) or a ringing call
 			"d.Unlocks.Known[e.key] = true", -- told once
@@ -13675,7 +13684,9 @@ test("messages 7.4: every job can be thanked, every customer introduces themselv
 		introLevel = level
 	end
 	for npcId, npc in NPCs do
-		if npc.district ~= nil then
+		if npcId == "Langford" then
+			eq(introduced[npcId], nil, "he introduces himself (Config/Properties VISITS)")
+		elseif npc.district ~= nil then
 			eq(introduced[npcId] ~= nil, true, `{npcId} is introduced`)
 			eq(MessageTexts.INTROS[npcId], nil, `{npcId} comes through Westbridge's introductions`)
 		end
@@ -22577,6 +22588,8 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 	for id, job in open do
 		if type(job) ~= "table" or not job.unlockLevel then
 			continue
+		elseif job.stopOf then
+			eq(job.unlockLevel == 15 and waiting[id].pending == true and job.pending == nil, true, `{id}: waits for the switch too`)
 		elseif job.unlockLevel == 15 then
 			n += 1
 			eq(FIFTEEN[id] ~= nil, true, `{id}: on the plan's list`)
@@ -22934,6 +22947,670 @@ test("Level 15's Town Hall: all 20 windows, washed and dried from the ground, on
 	eq(world.data[p].Bank >= def.pay, true, "paid")
 end)
 
+-- (Level 15) Whole properties, in stops (Config/Properties, Util/PropertyRules; docs/gameplay/LEVEL_15_IDEAS.md
+-- section 1): the plan's stops, what the player hears, and the rules.
+test("Level 15's whole properties: the stops' pay and XP by the framework, where they are, and the approved words", function()
+	local Properties = require("../src/shared/Config/Properties")
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local REAL = require("../tools/economy/real-times")
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	eq(Properties.open(), Levels.LEVEL_14 and Levels.LEVEL_15, "they open with Level 15")
+	local function terms(s: number, home: boolean): (number, number, number)
+		-- (Maplewood's XP is held back: a Westbridge job earns at least 10% more a minute, all in)
+		return r5(125 * s / 60), if home then r5(1.04 * (s + 25)) else r5(70 * (s + 25) / 60 * 1.1), r5(50 * s / 60)
+	end
+	local WANT = {
+		WillowCrescent = { npc = "Langford", s = { 150, 120, 135 }, yards = 9, pay = 845, xp = 615 },
+		MaplewoodYards = { npc = "Collins", s = { 210, 210 }, yards = 8, pay = 880, xp = 490 },
+	}
+	eq(#Properties.LIST, 2, "the two that need nothing new built")
+	local seen = {}
+	for _, property in Properties.LIST do
+		local want = (WANT :: any)[property.id]
+		eq(property.npcId, want.npc, `{property.id}: who calls`)
+		eq(property.level, 15, `{property.id}: from Level 15`)
+		local npc = NPCs[property.npcId]
+		local yards, pay, xp = {}, 0, 0
+		for i, jobId in property.stops do
+			local job = Jobs[jobId]
+			eq(seen[jobId], nil, `{jobId}: one property's`)
+			seen[jobId] = true
+			eq(job.stopOf, property.id, `{jobId}: a stop, so never a call of its own`)
+			eq(Properties.ofStop(jobId), property, `{jobId}: found by its job`)
+			eq(type(property.names[jobId]) == "string", true, `{jobId}: a short name`)
+			eq(job.unlockLevel == 15 and job.pending, if Levels.LEVEL_15 then nil else true, `{jobId}: waits for the switch`)
+			eq(table.find(npc.jobs, jobId) ~= nil and #npc.needs[jobId] == 1, true, `{jobId}: {npc.id} asks for all of it`)
+			eq(npc.needs[jobId][1], npc.needs[property.stops[1] ][1], `{jobId}: the same words, whichever stop is first`)
+			local home = property.id == "MaplewoodYards"
+			local wantPay, wantXp, wantMain = terms(job.estimatedSeconds, home)
+			local real = REAL[jobId]
+			eq(if real then math.abs(real.work - job.estimatedSeconds) <= 7.5 else job.estimatedSeconds == want.s[i], true, `{jobId}: its time`)
+			eq(job.pay == wantPay and job.xp == wantXp, true, `{jobId}: ${wantPay} and {wantXp} XP`)
+			eq(job.skills.Landscaping == wantMain and job.skills.CustomerService == 10, true, `{jobId}: its skills`)
+			eq(job.minSeconds <= job.estimatedSeconds * 0.45, true, `{jobId}: its minimum is well under its time`)
+			eq(#job.steps == 1 and job.steps[1].kind == "Grass" and job.led == true, true, `{jobId}: mowing, led from yard to yard`)
+			eq(MessageTexts.FAMILY[jobId], "Lawn", `{jobId}: its thank-you`)
+			pay += job.pay
+			xp += job.xp
+			local site: any = nil
+			for _, entry in WorkSites.LIST do
+				if entry.jobId == jobId then
+					site = entry
+				end
+			end
+			eq(site.address, npc.address, `{jobId}: {npc.id}'s`)
+			for _, address in site.yards do
+				eq(yards[address], nil, `{address}: once`)
+				yards[address] = true
+			end
+			-- the mowers that help the others help here
+			for _, item in Items.LIST do
+				if table.find(item.jobs, "GroundsMowing") then
+					eq(table.find(item.jobs, jobId) ~= nil, true, `{jobId}: {item.id} helps`)
+				end
+			end
+		end
+		local n = 0
+		for address in yards do
+			n += 1
+			if property.id == "MaplewoodYards" then
+				local found = false
+				for _, one in NPCs do
+					found = found or (one.address == address and one.kind == "Homeowner" and table.find(one.jobs, "LawnMowing") ~= nil)
+				end
+				eq(found, true, `{address}: a home whose lawn is mowed today`)
+			else
+				eq(string.match(address, "^[1-9] Willow Crescent$") ~= nil, true, `{address}: on the crescent`)
+			end
+		end
+		eq(n, want.yards, `{property.id}: every front yard`)
+		eq(pay == want.pay and xp == want.xp, true, `{property.id}: ${want.pay} and {want.xp} XP in all (the plan's)`)
+	end
+	for id, job in Jobs do
+		if job.stopOf then
+			eq(seen[id], true, `{id}: on a property's list`)
+		end
+	end
+	for _, id in { "WillowYardOne", "WillowYardTwo", "WillowYardDriveOne", "WillowYardDriveTwo", "WillowYardFenceOne", "WillowYardFenceTwo" } do
+		eq(table.find(Jobs.WillowYardsOneToThree.quiets, id) ~= nil, true, `{id}: no call for a yard that's just been mowed`)
+	end
+	-- the words Julie approved (2026-12-26 and 27), exactly
+	local said = {
+		NPCs.Langford.needs.WillowYardsOneToThree[1],
+		NPCs.Collins.needs.OakLaneYards[1],
+		Properties.VISITS.First,
+		Properties.VISITS.Regular,
+	}
+	for _, hint in Properties.HINTS do
+		table.insert(said, hint.text)
+	end
+	local plan = require("@lune/fs").readFile("docs/gameplay/LEVEL_15_IDEAS.md"):gsub("%s+", " ")
+	eq(#said, 10, "ten lines")
+	for _, line in said do
+		eq(plan:find(line, 1, true) ~= nil, true, `the plan has "{line}"`)
+	end
+	-- the way to his desk
+	local Messages = require("../src/shared/Config/Messages")
+	local place = Messages.PLACES[Properties.DESK.place]
+	eq(table.concat(place.at, " "), table.concat(Properties.DESK.stand, " "), "the guide leads to his desk")
+end)
+
+test("whole properties: when one calls, turns, any order, later, and the lines about a company", function()
+	local Properties = require("../src/shared/Config/Properties")
+	local Rules = require("../src/shared/Util/PropertyRules")
+	local low = function(a: number, _: number): number
+		return a
+	end
+	local high = function(_: number, b: number): number
+		return b
+	end
+	local at15 = { level = 15, skill = 5, preferred = nil }
+	-- a save without the part, a broken one, and one from a longer list
+	local data: any = {}
+	eq(Rules.of(data).Wait == -1 and data.Properties.Open == "", true, "an older save gets the part")
+	eq(Rules.of(data), data.Properties, "and keeps it")
+	data.Properties.Rang, data.Properties.Done = "x", 5
+	eq(type(Rules.of(data).Rang) == "table" and type(data.Properties.Done) == "table", true, "a broken one is put right")
+	data.Properties.Open, data.Properties.Done = "GoneProperty", { WillowYardsOneToThree = true }
+	eq(Rules.of(data).Open == "" and next(data.Properties.Done) == nil, true, "a property that's gone from the list")
+	data.Properties.Open, data.Properties.Done = "WillowCrescent", { WillowYardsOneToThree = true, GoneStop = true }
+	eq(#select(2, Rules.current(data)) == 2 and data.Properties.Done.GoneStop == nil, true, "a stop that's gone")
+	data.Properties.Done = { WillowYardsOneToThree = true, WillowYardsFourToSix = true, WillowYardsSevenToNine = true }
+	eq(Rules.current(data), nil, "nothing left to do: it isn't open any more")
+
+	-- the first within the first three calls at Level 15
+	for _, roll in { low, high } do
+		data = {}
+		eq(Rules.due(data, { level = 14, skill = 9 }, roll), false, "never before Level 15")
+		local calls = 0
+		while not Rules.due(data, at15, roll) do
+			Rules.rang(data, at15, roll, 1)
+			calls += 1
+		end
+		eq(calls <= 2, true, "within the first three calls")
+	end
+	-- then about 1 in 10, and 2 in 10 for one who takes the work regularly
+	local seed = 7
+	local function dice(a: number, b: number): number
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return a + math.floor(seed / 2147483648 * (b - a + 1))
+	end
+	local function share(standing: any, regular: string): number
+		local save: any = {}
+		Rules.of(save).Regular = regular
+		local rung = 0
+		for call = 1, 5000 do
+			if Rules.due(save, standing, dice) then
+				rung += 1
+				local property = Rules.turns(save, standing)[1]
+				Rules.rang(save, standing, dice, call, property.id)
+			else
+				Rules.rang(save, standing, dice, call)
+			end
+		end
+		return rung / 5000
+	end
+	local once, often = share(at15, ""), share({ level = 15, skill = 8 }, "Yes")
+	eq(math.abs(once - 0.1) < 0.01, true, `about 1 in 10: {once}`)
+	eq(math.abs(often - 0.2) < 0.02, true, `about 2 in 10: {often}`)
+	eq(math.abs(share({ level = 15, skill = 8 }, "No") - 0.1) < 0.01, true, "\"No\": as before")
+	eq(math.abs(share({ level = 15, skill = 8, preferred = "Cleaning" }, "Yes") - 0.1) < 0.01, true, "never more for one who prefers other work")
+
+	-- turns: the one that's waited longest; nothing while one is being done
+	data = {}
+	eq(Rules.turns(data, at15)[1].id, "WillowCrescent", "his first")
+	Rules.rang(data, at15, low, 100, "WillowCrescent")
+	eq(Rules.turns(data, at15)[1].id, "MaplewoodYards", "then Mr. Collins's")
+	Rules.rang(data, at15, low, 200, "MaplewoodYards")
+	eq(Rules.turns(data, at15)[1].id, "WillowCrescent", "and round again")
+	eq(#Rules.turns(data, { level = 14, skill = 1 }), 0, "none at 14")
+	eq(Rules.take(data, "Nowhere"), false, "one that isn't there")
+	eq(Rules.take(data, "MaplewoodYards") and not Rules.take(data, "WillowCrescent"), true, "one at a time")
+	data.Properties.Wait = 0
+	eq(Rules.due(data, at15, low), false, "no other calls while it's being done")
+	Rules.rang(data, at15, low, 300)
+	eq(data.Properties.Wait, 0, "and ordinary calls don't count down meanwhile")
+
+	-- any order; each stop once; the last closes it
+	eq(Rules.stopDone(data, "WillowYardsOneToThree", 1), nil, "another property's stop")
+	local one = Rules.stopDone(data, "BirchCourtYards", 1) :: any
+	eq(one.done == 1 and one.of == 2 and not one.last, true, "Birch Court first")
+	eq(Rules.stopDone(data, "BirchCourtYards", 1), nil, "never twice")
+	local view = Rules.view(Rules.of(data), (Rules.current(data)) :: any, Jobs)
+	eq(view.done == 1 and view.of == 2 and view.pay == 880 and view.left == 440, true, "what the phone shows")
+	eq(view.stops[1].done == false and view.stops[2].done == true and view.stops[1].name == "Oak Lane", true, "stop by stop")
+	local two = Rules.stopDone(data, "OakLaneYards", 9) :: any
+	eq(two.last == true and Rules.current(data) == nil and data.Properties.Finished.MaplewoodYards == 9, true, "all of it")
+	eq(Rules.giveUp(data), false, "nothing to give up")
+	Rules.take(data, "WillowCrescent")
+	eq(Rules.giveUp(data) and Rules.current(data) == nil, true, "given up")
+
+	-- Mr. Langford: the first time he asks them to come by; the work regularly once, at Landscaping 8
+	data = {}
+	eq(Rules.visitDue(data, { level = 14, skill = 9 }, low), nil, "not at 14")
+	eq(Rules.mayRing(data, Properties.byId.WillowCrescent) == false and Rules.mayRing(data, Properties.byId.MaplewoodYards), true, "no property of his before he's asked")
+	eq(Rules.visitDue(data, at15, high), nil, "in its turn, within the first three calls")
+	Rules.rang(data, at15, high, 1)
+	Rules.rang(data, at15, high, 1)
+	eq(Rules.visitDue(data, at15, high), "First", "come by the office")
+	Rules.asked(data, "First", at15, low, 50)
+	eq(Rules.visitDue(data, at15, low), nil, "asked once")
+	eq(data.Properties.Wait == 7 and Rules.mayRing(data, Properties.byId.WillowCrescent), true, "next time he offers it on the phone")
+	eq(Rules.visitDue(data, { level = 15, skill = 8 }, low), nil, "the work regularly: not from somebody he doesn't know yet")
+	data.Properties.Finished.MaplewoodYards = 5
+	eq(Rules.visitDue(data, { level = 15, skill = 8 }, low), nil, "Mr. Collins's yards don't count")
+	data.Properties.Finished.WillowCrescent = 5
+	eq(Rules.visitDue(data, { level = 15, skill = 8, preferred = "AnimalCare" }, low), nil, "never against their Preferred Work")
+	eq(Rules.visitDue(data, { level = 15, skill = 8, preferred = "Landscaping" }, low), "Regular", "Landscaping 8")
+	Rules.asked(data, "Regular", at15, low, 60)
+	eq(Rules.visitDue(data, { level = 15, skill = 8 }, low), nil, "once too")
+	eq(Rules.answer(data, at15, low, "Yes"), false, "below Landscaping 8: no answer to give")
+	eq(Rules.answer(data, { level = 15, skill = 8 }, low, "Maybe"), false, "yes or no")
+	eq(Rules.answer(data, { level = 15, skill = 8 }, low, "Yes") and data.Properties.Wait == 3, true, "yes: the next one is sooner")
+	-- one who's been to his desk by themselves isn't asked to come; what he has there for them
+	data = {}
+	Rules.of(data).Met = true
+	local crescent, streets = Properties.byId.WillowCrescent, Properties.byId.MaplewoodYards
+	eq(Rules.atDesk(data, crescent) and not Rules.atDesk(data, streets), true, "his first, whenever they come")
+	Rules.rang(data, at15, low, 5, "WillowCrescent")
+	eq(Rules.atDesk(data, crescent), false, "then not before one is due")
+	data.Properties.Wait = 0
+	eq(Rules.atDesk(data, crescent), true, "as on the phone")
+	data.Properties.Rang, data.Properties.Wait = {}, 0
+	eq(Rules.visitDue(data, at15, low) == nil and Rules.mayRing(data, Properties.byId.WillowCrescent), true, "they've met")
+
+	-- the lines about a company: its own first, one at a time, none again until all are used
+	data = {}
+	local told = {}
+	for i = 1, 6 do
+		local id = if i == 6 then "MaplewoodYards" else "WillowCrescent"
+		local hint = Rules.hint(data, id, low) :: any
+		eq(hint.from, Properties.byId[id].npcId, `line {i}: from who asked for it`)
+		eq(told[hint.id], nil, `line {i}: new`)
+		told[hint.id] = true
+		if i == 1 then
+			eq(hint.id, "NineYards", "Willow Crescent's own first")
+		elseif i == 5 then
+			eq(Rules.hint(data, "WillowCrescent", low), nil, "his are used up: none until all are")
+		end
+	end
+	eq((Rules.hint(data, "WillowCrescent", low) :: any).id, "NineYards", "all used: they begin again")
+	eq(#data.Properties.Told, 1, "counted afresh")
+end)
+
+-- The town for a whole property: the crescent's nine front lawns, and Maplewood's eight mowing areas.
+local function propertyWorld(services: any?): any
+	local Sandbox = require("./server-sandbox")
+	local rbx = require("@lune/roblox")
+	local V = rbx.Vector3
+	local grass: any = nil
+	services = services or {}
+	services.ReputationService = {
+		getStars = function(): number
+			return 30
+		end,
+	}
+	services.CargoService = {
+		bestCapacity = function(): number
+			return 0 -- (no bike, so no routes)
+		end,
+	}
+	local world = Sandbox.new({
+		real = { "JobService", "CallService", "PropertyService", "ContactService", "MessageService" },
+		services = services,
+		patch = {
+			Levels = function(source: string): string
+				return (source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = true\n"))
+			end,
+		},
+		prepare = function(w: any)
+			local town = w.new("Model")
+			town.Name, town.Parent = "Westbridge", w.workspace
+			for i = 1, 9 do
+				local home, lot, lawn = w.new("Model"), w.new("Model"), w.new("Part")
+				home:SetAttribute("HomeId", `WillowCrescent{i}`)
+				home:SetAttribute("Address", `{i} Willow Crescent`)
+				home.Name, home.Parent = `Home{i}`, town
+				lot.Name, lot.Parent = "Lot", home
+				lawn.Name, lawn.Size, lawn.Position = "FrontLawn", V.new(12, 0.2, 12), V.new(-500 + i * 30, 0.1, -1100)
+				lawn.Parent = lot
+			end
+			for i, address in { "12 Oak Ln", "14 Oak Ln", "16 Oak Ln", "18 Oak Ln", "3 Birch Ct", "5 Birch Ct", "7 Birch Ct", "9 Birch Ct" } do
+				local area = w.part("MowArea", i * 30, 0.1, if i > 4 then 100 else 0, { JobType = "LawnMowing", Address = address })
+				area.Size = V.new(12, 0.2, 12)
+			end
+			grass = w.new("Part")
+			grass.Name = "Lawn"
+			rawset(w.workspace, "Raycast", function(_, from: any, by: any): any
+				local top = 0.2
+				return if from.Y > top and from.Y + by.Y < top
+					then { Position = V.new(from.X, top, from.Z), Instance = grass, Normal = V.yAxis }
+					else nil
+			end)
+		end,
+	})
+	for _, name in { "ContactService", "MessageService", "CallService", "PropertyService" } do
+		local service = world.service(name)
+		if service.Init then
+			service.Init()
+		end
+	end
+	world.service("JobService").Start()
+	for _, name in { "ContactService", "MessageService", "CallService", "PropertyService" } do
+		world.service(name).Start()
+	end
+	return world
+end
+-- A player at Level 15 (or as given) who has worked in Westbridge for a while.
+local function atFifteen(world: any, levels: any, extra: number?): any
+	local data = table.clone(world.require("src/Server/Data/Template"))
+	for key, value in data do
+		if type(value) == "table" then
+			data[key] = table.clone(value)
+		end
+	end
+	data.TotalXP, data.Bank = levels.xpToReach(15) + (extra or 0), 0
+	data.Stats.ByJob = { [world.config("Calls").FIRST_CALL.jobId] = 1 }
+	data.Unlocks = { Started = true, Known = {} }
+	return data
+end
+-- Nothing went wrong in a service's own loop (they carry on past an error, and warn).
+local function noTrouble(world: any)
+	for _, text in world.warnings do
+		eq(text:find("tick", 1, true) or text:find("Yards", 1, true), nil, text)
+	end
+end
+-- Walks to where the pin leads and mows, the way a screen says so, until this stop is done.
+local function mow(world: any, p: any)
+	local JobService = world.service("JobService")
+	local job = JobService.getJob(p)
+	local start = world.last("JobUpdate").target
+	world.moveTo(p, start.X, start.Y + 3, start.Z)
+	world.advance(1)
+	eq(job.phase, "Working", "there: the work starts")
+	local turns = 0
+	while JobService.getJob(p) == job and job.counts[job.step] and turns < 200 do
+		turns += 1
+		local list, first = {}, nil :: any
+		for i = 1, #job.spots do
+			if not job.cleared[i] then
+				first = first or job.spots[i]
+				if (job.spots[i] - first).Magnitude < 5 and #list < 20 then
+					table.insert(list, i)
+				end
+			end
+		end
+		if not first then
+			break
+		end
+		world.moveTo(p, first.X, first.Y + 3, first.Z)
+		world.advance(1)
+		world.send(p, "JobAction", list)
+	end
+	world.advance(math.max(0, world.config("Jobs")[job.jobId].minSeconds - (world.clock - job.startedAt)) + 1)
+	eq(JobService.getJob(p) ~= job, true, `{job.jobId}: done`)
+	return job
+end
+
+test("Level 15: a whole property on the real server, called, worked in stops, put aside and carried on", function()
+	local world = propertyWorld()
+	local JobService, CallService = world.service("JobService"), world.service("CallService")
+	local levels = world.config("Levels")
+	local p = world.join(atFifteen(world, levels))
+	world.data[p].Properties = { Asked = { First = 1 }, Wait = 0, Rang = {} } -- (he has asked them by before)
+	world.data[p].Contacts.Bennett = { unlocked = true, jobsDone = 3 }
+	-- the call, for all of it
+	world.moveTo(p, -500 + 5 * 30, 3, -1080) -- in front of the fifth
+	local call: any = nil
+	for _ = 1, 100 do
+		world.advance(1)
+		local info = world.last("CallUpdate")
+		if info and info.ringing then
+			call = info.ringing
+			break
+		end
+	end
+	eq(call ~= nil and call.npcId == "Langford" and call.property ~= nil, true, "Mr. Langford calls about a property")
+	eq(call.property.name == "Willow Crescent" and call.property.pay == 845 and call.property.of == 3, true, "all three stops, and what they pay")
+	eq(call.line:find("All nine front yards need mowing.", 1, true) ~= nil, true, "what it is")
+	world.send(p, "CallAction", "Accept", call.id)
+	world.advance(0.3)
+	local job = JobService.getJob(p)
+	eq(job ~= nil and job.phase == "Travel" and job.jobId, "WillowYardsFourToSix", "on the way to the nearest")
+	local info = world.last("JobUpdate")
+	eq(info.stop.name == "Willow Crescent" and info.stop.at == 1 and info.stop.of == 3 and info.stop.free, true, "stop 1 of 3")
+	eq(world.data[p].Properties.Open, "WillowCrescent", "saved")
+	eq(JobService.between(p) and not JobService.onJob(p) and not CallService.isBusy(p), true, "nothing waits for it yet")
+	mow(world, p)
+	local bank = world.data[p].Bank
+	eq(bank >= world.config("Jobs")[job.jobId].pay, true, "paid at once")
+	eq(world.data[p].Properties.Done[job.jobId], true, "marked done with it")
+	eq(world.last("JobReward").stop.of, 3, "the reward card knows which stop it was")
+	eq(CallService.goesOn(p), true, "the next one follows")
+
+	-- the next stop by itself, the nearest that's left, without a call
+	world.advance(world.config("Properties").NEXT_STOP_SECONDS + 1)
+	local second = JobService.getJob(p)
+	eq(second ~= nil and second.jobId ~= job.jobId and second.phase == "Travel", true, "on to the next")
+	eq(world.last("JobUpdate").stop.at, 2, "stop 2 of 3")
+	eq(world.last("CallUpdate").ringing, nil, "no call for it")
+	-- "Carry on later": no star, no pay, and it waits on the phone
+	local stars = world.data[p].Stars
+	world.send(p, "JobCommand", "Quit")
+	world.advance(0.3)
+	eq(JobService.getJob(p) == nil and world.data[p].Stars == stars and world.data[p].Bank == bank, true, "put aside for nothing")
+	local why, view = world.last("PropertyUpdate")
+	eq(why == "State" and view.waiting and view.open.done == 1 and view.open.left == 845 - world.config("Jobs")[job.jobId].pay, true, "it waits on the phone")
+	-- ordinary calls ring meanwhile, never another property's
+	local rung = 0
+	for _ = 1, 400 do
+		world.advance(1)
+		local now = world.last("CallUpdate").ringing
+		if now then
+			rung += 1
+			eq(now.property, nil, "an ordinary call")
+			world.send(p, "CallAction", "Decline", now.id)
+		end
+	end
+	eq(rung >= 2, true, "calls carry on")
+	-- away and back: it's still there (the save), and carries on
+	local save = world.data[p]
+	world.leave(p)
+	p = world.join(save, require("@lune/roblox").Vector3.new(-500 + 8 * 30, 3, -1080))
+	world.advance(1)
+	eq(world.ask(p, "GetProperty").waiting, true, "after a rejoin too")
+	eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, "carry on")
+	local third = JobService.getJob(p)
+	eq(third ~= nil and third.jobId, "WillowYardsSevenToNine", "with the nearest that's left")
+	eq(world.ask(p, "PropertyAct", "CarryOn").ok, false, "once")
+	-- quitting a stop that's being worked costs a star, as any job; the property isn't lost
+	local start = world.last("JobUpdate").target
+	world.moveTo(p, start.X, start.Y + 3, start.Z)
+	world.advance(1)
+	eq(third.phase == "Working" and world.ask(p, "PropertyAct", "Later").ok == false, true, "too late to put it aside")
+	eq(world.ask(p, "PropertyAct", "GiveUp").ok, false, "or to give the rest up")
+	world.send(p, "JobCommand", "Quit")
+	world.advance(0.3)
+	eq(JobService.getJob(p) == nil and world.ask(p, "GetProperty").waiting, true, "quit: it waits on the phone")
+	eq(world.ask(p, "GetProperty").open.done, 1, "with the finished stop done")
+	-- the rest, to the end
+	for n = 2, 3 do
+		if not JobService.getJob(p) then
+			eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, "on we go")
+		end
+		eq(world.last("JobUpdate").stop.at, n, `stop {n} of 3`)
+		mow(world, p)
+		world.advance(world.config("Properties").NEXT_STOP_SECONDS + 1)
+	end
+	eq(JobService.getJob(p) == nil and world.data[p].Properties.Open == "", true, "all of it done")
+	eq(world.data[p].Bank >= 845, true, "all three paid")
+	for _, jobId in world.config("Properties").byId.WillowCrescent.stops do
+		eq(world.data[p].Stats.ByJob[jobId], 1, `{jobId}: counts as a job`)
+	end
+	-- his line about a company, in Messages
+	world.advance(400)
+	local found = 0
+	for _, m in world.data[p].Messages.List do
+		if m.Text == "Nine yards, and they all look right. People pay companies for that." then
+			found += 1
+		end
+	end
+	eq(found, 1, "his line, once")
+	noTrouble(world)
+end)
+
+test("Level 15: a yard somebody's working at, two players on one property, and Maplewood's streets", function()
+	local world = propertyWorld()
+	local JobService, CallService = world.service("JobService"), world.service("CallService")
+	local levels = world.config("Levels")
+	local V = require("@lune/roblox").Vector3
+	local function owner(id: string, at: any): any
+		local p = world.join(atFifteen(world, levels), at)
+		world.data[p].Properties = { Asked = { First = 1 }, Wait = 9, Open = id }
+		world.advance(0.5)
+		return p
+	end
+	-- two with the crescent open: each has their own copy, and only the stop being worked is held
+	local a = owner("WillowCrescent", V.new(-470, 3, -1080))
+	local b = owner("WillowCrescent", V.new(-470, 3, -1080))
+	eq(world.ask(a, "PropertyAct", "CarryOn").ok and world.ask(b, "PropertyAct", "CarryOn").ok, true, "both")
+	eq(JobService.getJob(a).jobId == "WillowYardsOneToThree" and JobService.getJob(b).jobId == "WillowYardsFourToSix", true, "the nearest that's free")
+	local c = owner("WillowCrescent", V.new(-470, 3, -1080))
+	eq(world.ask(c, "PropertyAct", "CarryOn").ok and JobService.getJob(c).jobId, "WillowYardsSevenToNine", "and the third")
+	local d = owner("WillowCrescent", V.new(-470, 3, -1080))
+	local answer = world.ask(d, "PropertyAct", "CarryOn")
+	eq(answer.ok == false and answer.message, "Somebody's working at every stop that's left. Try again in a few minutes", "none left: it says so")
+	eq(world.ask(d, "GetProperty").waiting and JobService.getJob(d) == nil, true, "and waits")
+	-- somebody mowing one of Oak Lane's yards holds the street, and the street holds each yard
+	world.ask(d, "PropertyAct", "GiveUp")
+	eq(world.data[d].Properties.Open, "", "given up")
+	local e = owner("MaplewoodYards", V.new(60, 3, 10))
+	local yard = JobService.siteFor("Henderson", "LawnMowing", d) or JobService.siteFor("Brooks", "LawnMowing", d)
+	eq(yard ~= nil and JobService.reserve(d, yard), true, "someone's mowing at a home")
+	eq(world.ask(e, "PropertyAct", "CarryOn").ok, true, "the other street")
+	local street = JobService.getJob(e).jobId
+	JobService.release(d, yard)
+	world.send(e, "JobCommand", "Later")
+	world.advance(0.3)
+	eq(JobService.getJob(e), nil, "put aside")
+	eq(world.ask(e, "PropertyAct", "CarryOn").ok, true, "free again: the nearest")
+	eq(street == "BirchCourtYards" and JobService.getJob(e).jobId == "OakLaneYards", true, "a street with someone in it waits")
+	eq(JobService.reserve(d, yard), false, "and its yards while it's being mowed")
+	-- while on an event, "Carry on" waits; and starting one puts the way to a stop aside
+	CallService.setPaused(e, "run")
+	world.advance(0.3)
+	eq(JobService.getJob(e), nil, "a run: the stop waits on the phone")
+	eq(world.ask(e, "PropertyAct", "CarryOn").ok, false, "not during it")
+	CallService.setPaused(e, nil)
+	eq(world.ask(e, "PropertyAct", "CarryOn").ok, true, "after it")
+	mow(world, e)
+	eq(world.data[e].Properties.Done.OakLaneYards, true, "the four front yards")
+	noTrouble(world)
+end)
+
+test("Level 15: Mr. Langford asks them to come by, his desk, and the work regularly", function()
+	local seated = {}
+	local world = propertyWorld({
+		DrivingService = {
+			isSeated = function(player: any): boolean
+				return seated[player] == true
+			end,
+		},
+	})
+	local JobService, CallService = world.service("JobService"), world.service("CallService")
+	local levels, Properties = world.config("Levels"), world.config("Properties")
+	local p = world.join(atFifteen(world, levels))
+	local function visitCall(): any
+		for i = #world.sent, 1, -1 do
+			local one = world.sent[i]
+			if one.name == "PropertyUpdate" and one.args[1] == "Call" then
+				return one.args[3]
+			end
+		end
+		return nil
+	end
+	local function untilCall(seconds: number)
+		for _ = 1, seconds do
+			world.advance(1)
+			local now = world.last("CallUpdate")
+			if visitCall() then
+				return
+			elseif now and now.ringing then
+				world.send(p, "CallAction", "Decline", now.ringing.id)
+			end
+		end
+	end
+	-- never while driving; then in an ordinary call's place
+	seated[p] = true
+	untilCall(120)
+	eq(visitCall(), nil, "not at the wheel")
+	seated[p] = nil
+	untilCall(120)
+	eq(visitCall().line, "I've got a property that needs looking after. Come by the office and I'll show you.", "he asks them to come by")
+	eq(world.last("CallUpdate").ringing, nil, "nothing else rings meanwhile")
+	eq(world.data[p].Properties.Asked.First, nil, "asked only once it's heard")
+	-- it never got to the screen twice: his message goes alone, and nothing waits for it
+	local heardOf = world.join(atFifteen(world, levels))
+	eq(world.ask(p, "PropertyAct", "Heard").ok, true, "it's on the screen")
+	eq(world.data[p].Properties.Asked.First ~= nil and world.data[p].Contacts.Langford ~= nil, true, "asked, and in Contacts")
+	local note = world.data[p].Messages.List[1]
+	eq(note.From == "Langford" and note.Text, Properties.VISITS.First, "his words stay in Messages")
+	local button = note.Button
+	eq(button.Kind == "Directions" and button.Target == "Fernway", true, "with the way there")
+	local come = world.ask(p, "PropertyAct", "Come")
+	eq(come.ok and come.place, "Fernway", "and the guide leads there")
+	eq(visitCall(), nil, "the call is over")
+	-- calls wait a while for the visit, never longer
+	local function ringing(): any
+		for i = #world.sent, 1, -1 do
+			if world.sent[i].name == "CallUpdate" and world.sent[i].player == p then
+				return world.sent[i].args[1].ringing
+			end
+		end
+		return nil
+	end
+	local rang, waited = nil, 0
+	while not rang and waited < 400 do
+		world.advance(1)
+		waited += 1
+		rang = ringing()
+	end
+	eq(waited >= Properties.VISIT_WAIT - 5 and waited <= Properties.VISIT_WAIT + 30, true, `they ring again if the player never goes: {waited} s`)
+	eq(rang.property, nil, "an ordinary one")
+	world.send(p, "CallAction", "Decline", rang.id)
+
+	-- at his desk: the game's own button, with or without him
+	local prompt = world.workspace:FindFirstChild("LangfordDesk"):GetChildren()[1]
+	eq(prompt.ActionText == "Talk" and prompt.ObjectText == "Mr. Langford", true, "its button")
+	eq(world.ask(p, "PropertyAct", "Take").ok, false, "nothing to take from the street")
+	world.moveTo(p, 521, 16, -819)
+	prompt.Triggered:Fire(p)
+	local why, _, desk = world.last("PropertyUpdate")
+	eq(why == "Desk" and desk.offer.name == "Willow Crescent" and desk.offer.pay == 845, true, "the property, and what it pays")
+	eq(desk.line, "All nine front yards need mowing. Do three at a time if you like, there's no rush.", "his words")
+	eq(desk.ask == nil and world.data[p].Properties.Met, true, "met; nothing regular below Landscaping 8")
+	eq(world.ask(p, "PropertyAct", "Regular", "Yes").ok, false, "so no answer to give")
+	eq(world.ask(p, "PropertyAct", "Take").ok, true, "taken at the desk")
+	eq(JobService.getJob(p) ~= nil and world.data[p].Properties.Open == "WillowCrescent", true, "and on the way")
+	prompt.Triggered:Fire(p)
+	why, _, desk = world.last("PropertyUpdate")
+	eq(desk.offer == nil and desk.carryOn == false, true, "one at a time")
+	eq(world.ask(p, "PropertyAct", "GiveUp").ok, true, "given up on the way there")
+
+	-- no second one by walking up again: it comes in its turn
+	prompt.Triggered:Fire(p)
+	why, _, desk = world.last("PropertyUpdate")
+	eq(desk.offer == nil and type(desk.message) == "string", true, "nothing due yet, and it says so")
+	eq(world.ask(p, "PropertyAct", "Take").ok, false, "nothing to take")
+
+	-- Landscaping 8: he asks once, and the answer is theirs to change at the desk
+	world.data[p].SkillXP.Landscaping = 5500
+	prompt.Triggered:Fire(p)
+	why, _, desk = world.last("PropertyUpdate")
+	eq(desk.ask, "You know your lawns. Do you want this work regularly?", "the work regularly")
+	eq(world.data[p].Properties.Asked.Regular ~= nil, true, "asked here, so no call about it")
+	eq(world.ask(p, "PropertyAct", "Regular", "Yes").ok and world.data[p].Properties.Regular, "Yes", "yes")
+	prompt.Triggered:Fire(p)
+	why, _, desk = world.last("PropertyUpdate")
+	eq(desk.ask, nil, "not asked again")
+	world.moveTo(p, 0, 3, 0)
+	eq(world.ask(p, "PropertyAct", "Regular", "No").ok, false, "only at the desk")
+	world.ask(p, "PropertyAct", "Close")
+
+	-- one whose phone never shows the call: after two tries his message goes alone, and calls carry on
+	for _ = 1, 700 do
+		world.advance(1)
+		local now = nil
+		for i = #world.sent, 1, -1 do
+			if world.sent[i].name == "CallUpdate" and world.sent[i].player == heardOf then
+				now = world.sent[i].args[1]
+				break
+			end
+		end
+		if now and now.ringing then
+			world.send(heardOf, "CallAction", "Decline", now.ringing.id)
+		end
+	end
+	eq(world.data[heardOf].Properties.Asked.First ~= nil, true, "asked by message")
+	local kept = false
+	for _, m in world.data[heardOf].Messages.List do
+		kept = kept or m.Text == Properties.VISITS.First
+	end
+	eq(kept, true, "it's in Messages")
+
+	-- below Level 15 the button says when; and with the switch off there's none of it
+	local young = world.join(atFifteen(world, levels, -1), require("@lune/roblox").Vector3.new(521, 16, -819))
+	local sent = #world.sent
+	prompt.Triggered:Fire(young)
+	for i = sent + 1, #world.sent do
+		eq(world.sent[i].name == "PropertyUpdate" and world.sent[i].args[1] == "Desk", false, "no card at Level 14")
+	end
+	eq(CallService.isPaused(young), false, "and nothing held")
+	noTrouble(world)
+end)
+
 test("Level 15's walk: four dogs, Duke home last, along sidewalks about as long whoever calls", function()
 	local walk = DogWalks.WALKS.BigNeighborhoodWalk
 	eq(walk.close, true, "narrow sidewalks: the dogs keep close")
@@ -23098,7 +23775,7 @@ test("Level 14 open: 65 jobs to choose from, 14 of them deliveries, and work for
 		elseif WANT[npcId] then
 			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
 		elseif npc.district == "Westbridge" then
-			eq((who[npcId] or 0) > 0, true, `{npcId}: still has work`)
+			eq((who[npcId] or 0) > 0, npcId ~= "Langford", `{npcId}: still has work`)
 			dealers += who[npcId] or 0
 		else
 			maplewood += who[npcId] or 0
@@ -23700,7 +24377,7 @@ test("Level 13 open: 66 jobs to choose from, 16 of them deliveries, and work for
 		elseif WANT[npcId] then
 			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
 		elseif npc.district == "Westbridge" then
-			eq((who[npcId] or 0) > 0, true, `{npcId}: still has work`)
+			eq((who[npcId] or 0) > 0, npcId ~= "Langford", `{npcId}: still has work`)
 			dealers += who[npcId] or 0
 		else
 			maplewood += who[npcId] or 0
@@ -29857,6 +30534,9 @@ test("Level 14 on the real server: the course from the counter to the credential
 		JobService = {
 			getJob = function(player: any)
 				return onJob[player]
+			end,
+			onJob = function(player: any): boolean
+				return onJob[player] ~= nil
 			end,
 		},
 		MessageService = {

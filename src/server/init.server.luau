@@ -34,6 +34,7 @@ local SERVICE_ORDER = {
 	"TesterSaveService", -- (Level 11: the testers' Level 10/11 test saves; Grind Line Test and Studio only)
 	"HomeTestService", -- TEMPORARY (2026-12-27): the furnished condo A2's models, to testers only; Grind Line Test only; on the pre-launch removal list
 	"MessageService", -- (Milestone 7.4: after JobService and EventService)
+	"PropertyService", -- (Level 15: whole properties; after CallService, DrivingService and MessageService; closed until Levels.LEVEL_15)
 	"ProfessionalService", -- (Milestone 7.5: level 10 rewards and the Skills app)
 	"UnlockService",
 	"InviteService", -- (Milestone 8: invitations and the People list; after EventService)

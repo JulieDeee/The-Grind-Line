@@ -42,6 +42,9 @@ export type CallInfo = {
 	packages: number?,
 	-- (2026-12-20) A detail: how many cars (its pay goes by this too, Config/Detailing).
 	cars: number?,
+	-- (Level 15) A whole property (Config/Properties): its stops with their pay and XP
+	-- (Util/PropertyRules.view). The call is for all of them; `jobId` is the one it starts with.
+	property: { [string]: any }?,
 }
 
 export type CallState = {
