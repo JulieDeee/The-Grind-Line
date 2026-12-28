@@ -332,7 +332,7 @@ about 2 by 4½ studs. That's under a tenth of a bike lane's paint, so only 10 to
 |---|---|---|---|
 | The trail's other three stretches | 274 long each | 195 s, $405, 280 each | the same work again |
 | The office park's green, two halves | 1,015 and 1,151 marks | $345 and $375 | Fernway could ask for it at Level 16 |
-| The green inside Willow Crescent | about 4,560 marks | 8½ to 13 minutes | the neighborhood park isn't designed yet |
+| The green inside Willow Crescent | about 4,560 marks | 8½ to 13 minutes | World is designing the neighborhood park; its jobs, the corner shop's and Bridge Square's are proposed in `PARK_SHOP_SQUARE_JOBS.md` |
 | The open ground beside the Community Center | about 5,400 marks | nearly 10 minutes | Level 16, as Julie decided |
 
 **Left out:** the strip between the trail and the creek (7 to 12 studs wide, with benches and flowers), the creek's north bank, the boulevard's
