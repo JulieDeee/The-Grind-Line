@@ -8,6 +8,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
 local RealKit = require("../src/client/Phone/Kit")
+local Dialogue = require("../src/shared/Util/Dialogue")
 local Places = require("../src/client/Phone/Places")
 local PropertyView = require("../src/client/Phone/PropertyView")
 local Districts = require("../src/shared/Config/Districts")
@@ -177,7 +178,7 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 			ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
 			Enum = E,
 		}
-		local wraps = source:find("local function fitToast(): boolean", 1, true) ~= nil
+		local wraps = source:find("local function fitToast()", 1, true) ~= nil
 		local show, build, notice, fit, layout = luau.load(
 			"local layoutCall: (wide: boolean) -> ()\n"
 				.. part("local function jobTime(seconds: number)", "local function hideCall()")
@@ -187,8 +188,8 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 				.. part("ui.toast = make(", "-- Drag the top edge down")
 				.. "\nend\n"
 				.. (if wraps
-					then part("local function fitToast(): boolean", "-- Shows the next notice from the queue")
-					else "local function fitToast() return false end\n")
+					then part("local function fitToast()", "-- Shows the next notice from the queue")
+					else "local function fitToast() return false, false end\n")
 				.. "return showCall, buildCallView, buildToast, fitToast, layoutCall\n",
 			{ debugName = "the call screen", environment = environment }
 		)()
@@ -210,7 +211,8 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 				environment.state.layout, environment.state.h = to, to.h
 				layout(to.kind == "Expanded")
 			end,
-			say = function(words: string): (any, boolean)
+			-- (the notice's box, whether it wraps, and whether it stays 4 seconds)
+			say = function(words: string): (any, boolean, boolean)
 				ui.toastText.Text = words
 				return ui.toast, fit()
 			end,
@@ -356,6 +358,96 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 		end
 	end)
 
+	test("the phone's call: what the customer says shows whole where there's room for it", function()
+		-- each call's longest and shortest greeting
+		local every = {}
+		for _, call in calls() do
+			local npc, longest, shortest = (NPCs :: any)[call.npcId], "", nil :: string?
+			local job = (Jobs :: any)[call.jobId]
+			if call.pack or call.packages or call.cars then
+				continue
+			end
+			for _, history in { { jobsDone = 0 }, { jobsDone = 1, lastJob = call.jobId }, { jobsDone = 99 } } do
+				local tier = Dialogue.tierFor(history.jobsDone)
+				for a = 1, #npc.lines[tier] do
+					for b = 1, #(npc.needs[call.jobId] or { "" }) do
+						local picks = 0
+						local line = Dialogue.lineFor(
+							npc,
+							call.jobId,
+							history :: any,
+							Jobs :: any,
+							function(n)
+								picks += 1
+								return math.min(if picks == 1 then a else b, n)
+							end
+						)
+						if #line > #longest then
+							longest = line
+						end
+						if not shortest or #line < #(shortest :: string) then
+							shortest = line
+						end
+					end
+				end
+			end
+			for _, line in { longest, shortest :: string } do
+				table.insert(
+					every,
+					{ id = "x", npcId = call.npcId, jobId = call.jobId, line = line, job = job }
+				)
+			end
+		end
+		eq(#every > 400, true, `{#every} greetings`)
+		for _, shape in shapes() do
+			local p, plain = open(shape[2]), open(shape[2])
+			local ui = p.ui
+			eq(ui.callQuote.TextTruncate, E.TextTruncate.AtEnd, "one with no room ends in …")
+			local shown, whole = 0, 0
+			for _, call in every do
+				p.show(call)
+				plain.show({ id = "x", npcId = call.npcId, jobId = call.jobId, line = "" })
+				for what, words in faults(p) do
+					error(`{shape[1]}: {what}: {words}`)
+				end
+				local quote, before = ui.callQuote, plain.ui
+				eq(quote.Visible, before.callQuote.Visible, `{shape[1]}: shown where it always was`)
+				local face, was = ui.callPortrait.Size.X.Offset, before.callPortrait.Size.X.Offset
+				eq(face == was or (face < was and face >= 64), true, `{shape[1]}: the picture is {face}`)
+				if not quote.Visible then
+					eq(ui.callCard.Position, before.callCard.Position, `{shape[1]}: nothing moves for it`)
+					continue
+				end
+				shown += 1
+				local tall = quote.Size.Y.Offset
+				local needs = measured(quote.Text, 13, quote.Font, V2.new(p.width - 48, 1000)).Y
+				whole += if needs <= tall then 1 else 0
+				eq(tall >= 54, true, `{shape[1]}: three lines at least`)
+				if needs <= 50 then
+					eq(face == was and tall == 54, true, `{shape[1]}: a short one is as it was`)
+					eq(ui.callCard.Position, before.callCard.Position, `{shape[1]}: and its card`)
+				end
+				eq(
+					quote.Position.Y.Offset + tall + 8 <= ui.callCard.Position.Y.Offset + 0.01,
+					true,
+					`{shape[1]}: over the card`
+				)
+				eq(
+					ui.callPlace.Position.Y.Offset + ui.callPlace.Size.Y.Offset <= quote.Position.Y.Offset,
+					true,
+					`{shape[1]}: under the address`
+				)
+			end
+			-- (the letters here are the Bold's, wider than the greeting's own: with those, all of them do)
+			if shape[1] == "computer" or shape[1] == "tablet" or shape[1] == "a big one, upright" then
+				eq(whole >= #every * 0.99, true, `{shape[1]}: {whole} of {#every} show whole`)
+			elseif shape[1] == "iPhone 17 Pro, upright" then
+				-- (of the longest ones; of all the game's greetings 96 in 100 do, and the rest end in …)
+				eq(whole >= shown * 0.8, true, `{shape[1]}: {whole} of {shown} show whole`)
+			end
+		end
+	end)
+
 	test(
 		"the phone's call: turned or made bigger while it rings, it looks as if it had rung there",
 		function()
@@ -390,14 +482,15 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 			local long = "Previewing in your studio for a minute: head home to see it"
 			for _, shape in shapes() do
 				local p = open(shape[2])
-				local box, wrapped = p.say("Saved")
-				eq(wrapped, false, `{shape[1]}: a short one`)
+				local box, wrapped, stays = p.say("Saved")
+				eq(wrapped or stays, false, `{shape[1]}: a short one`)
 				eq(box.AutomaticSize, E.AutomaticSize.X, shape[1])
 				eq(box.Size, roblox.UDim2.fromOffset(0, 32), shape[1])
 				eq(p.ui.toastText.TextWrapped, false, shape[1])
 				local across = T.measure(long, 13, false) + 28
-				box, wrapped = p.say(long)
+				box, wrapped, stays = p.say(long)
 				eq(wrapped, across + 20 > p.width, `{shape[1]}: {across} px in {p.width}`)
+				eq(stays, true, `{shape[1]}: as long to read on every phone, on one line too`)
 				if wrapped then
 					local inside = box.Size.X.Offset - 28
 					eq(box.Size.X.Offset <= p.width - 20, true, `{shape[1]}: inside the phone`)
