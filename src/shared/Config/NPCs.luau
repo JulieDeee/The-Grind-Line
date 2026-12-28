@@ -788,7 +788,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 15)
 			CommunityCenterGrounds = {
-				"The craft fair is this weekend! The front and north lawns need a mow, and all four flower beds need weeding and new flowers.",
+				"The craft fair is this weekend! Both lawns need a mow, all four flower beds need weeding and new flowers, and there's litter and leaves to clear.",
 			},
 			OakLaneYards = {
 				"The neighbors want both streets looking their best. Could you take all eight front yards?",
@@ -1947,7 +1947,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 15)
 			BandstandLawns = {
-				"There's music at the bandstand this weekend! Both lawns beside it need a mow, its floor needs a sweep, and there's litter on the gravel path.",
+				"There's music at the bandstand this weekend! Both lawns beside it need a mow, its floor needs a sweep, and there's litter all round the gravel path.",
 			},
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! The square is covered in leaves, and there's litter all round the pavilion and the bike racks.",

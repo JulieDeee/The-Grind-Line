@@ -289,6 +289,7 @@ local BLOWER_JOBS = {
 	-- (Level 15)
 	"ClubPlazaCare",
 	"TownHallCare",
+	"CommunityCenterGrounds",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
 	"WillowYardsSevenToNine",
@@ -451,6 +452,7 @@ local TRASH_JOBS = {
 	"SouthGreenLake",
 	"ClubPlazaCare", -- (Level 15)
 	"BandstandLawns",
+	"CommunityCenterGrounds",
 	"HouseCleaning",
 	"HomeCleaning",
 }

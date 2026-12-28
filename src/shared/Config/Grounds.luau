@@ -405,17 +405,19 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
-	-- (Level 15) The gravel path round the bandstand's lawns (Commons.luau: 4 wide, top 0.2): along the north,
-	-- behind the bandstand, and down both sides as far as the lawns go. The same path as the event lawns'.
+	-- (Level 15) The gravel path all the way round, from behind the bandstand to the lawn's south end (Commons.luau:
+	-- 4 wide, top 0.2): the same path as the event lawns', both halves. (Executive Development, 2026-12-28: the big
+	-- lawns keep their approved pay and get more work, until the time fits it.)
 	BandstandPath = {
 		{
-			name = "Westbridge Commons gravel path, north",
+			name = "Westbridge Commons gravel path, all round",
 			coverage = 0.9,
 			minSeconds = 5,
 			areas = {
 				{ x0 = 38, x1 = 182, z0 = -662, z1 = -658, y = 0.2 },
-				{ x0 = 38, x1 = 42, z0 = -658, z1 = -625, y = 0.2 },
-				{ x0 = 178, x1 = 182, z0 = -658, z1 = -625, y = 0.2 },
+				{ x0 = 38, x1 = 42, z0 = -658, z1 = -526, y = 0.2 },
+				{ x0 = 178, x1 = 182, z0 = -658, z1 = -526, y = 0.2 },
+				{ x0 = 38, x1 = 182, z0 = -526, z1 = -522, y = 0.2 },
 			},
 		},
 	},
