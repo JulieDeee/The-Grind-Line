@@ -309,8 +309,10 @@ local function counter(parent, x0, x1, z, depth, facing)
 	return c
 end
 
-local function shelves(parent, x0, z0, x1, z1, seed)
-	-- a tall records shelf with rows of archive boxes
+local function shelves(parent, x0, z0, x1, z1, seed, out)
+	-- a tall records shelf with rows of archive boxes. `out`: the side the boxes stand on, the room's,
+	-- -1 or +1 along the shelf's thin axis (2026-12-28, Gameplay's find: the back wall's shelf put its
+	-- boxes on the wall's side, inside the wall and out through it beside two windows)
 	local s = WB.model(parent, "RecordsShelf")
 	local r = Random.new(seed)
 	local wood = { color = rgb(96, 66, 44), finish = F.Hardwood }
@@ -323,10 +325,12 @@ local function shelves(parent, x0, z0, x1, z1, seed)
 				local c = ({ rgb(196, 176, 140), rgb(176, 156, 120), rgb(210, 196, 166), rgb(120, 140, 160) })[r:NextInteger(1, 4)]
 				if along then
 					local x = x0 + 0.65 + i * 1.3
-					WB.rect(s, "Box", x - 0.55, z0 - 1.0, x + 0.55, z0, y, y + 1.3, { color = c, collide = false })
+					local b0 = if out > 0 then z1 else z0 - 1.0
+					WB.rect(s, "Box", x - 0.55, b0, x + 0.55, b0 + 1.0, y, y + 1.3, { color = c, collide = false })
 				else
 					local z = z0 + 0.65 + i * 1.3
-					WB.rect(s, "Box", x1, z - 0.55, x1 + 1.0, z + 0.55, y, y + 1.3, { color = c, collide = false })
+					local b0 = if out > 0 then x1 else x0 - 1.0
+					WB.rect(s, "Box", b0, z - 0.55, b0 + 1.0, z + 0.55, y, y + 1.3, { color = c, collide = false })
 				end
 			end
 		end
@@ -406,8 +410,8 @@ local function interior(m)
 	-- records room (west): shelving round the walls, a records desk
 	local rec = WB.model(inside, "RecordsRoom")
 	local rx0 = CX - HW + 1
-	shelves(rec, rx0, BACK_Z + 1, west - 1.5, BACK_Z + 1.5, 31)
-	shelves(rec, rx0, FRONT_Z - 1.5, west - 1.5, FRONT_Z - 1, 32)
+	shelves(rec, rx0, BACK_Z + 1, west - 1.5, BACK_Z + 1.5, 31, 1) -- the back wall's: boxes toward the room (+Z)
+	shelves(rec, rx0, FRONT_Z - 1.5, west - 1.5, FRONT_Z - 1, 32, -1) -- the front wall's: boxes toward the room (-Z)
 	counter(rec, rx0 + 8, rx0 + 16, CZ, 2.4, 1)
 	signBoard(rec, west + 0.55, CZ - 4, west + 0.65, CZ + 4, FLOOR0 + 11.8, FLOOR0 + 13.4, Enum.NormalId.Right, "RECORDS")
 	servicePoint(rec, rx0 + 8, CZ + 1.4, rx0 + 16, CZ + 4.5, "Records")
@@ -532,6 +536,39 @@ function TownHall.build()
 	interior(m)
 	grounds(m)
 	return m, WB.finish(m)
+end
+
+-- (2026-12-28, Gameplay's find in docs/gameplay/LEVEL_15_BUILD.md) The place as it stands, without rebuilding
+-- the hall: the back wall's records shelf has its boxes behind its back panel, inside the wall (z -506 to
+-- -505) and out through it beside two windows. Each goes to the room's side of the panel, where shelves()
+-- now puts it: moved +Z by the panel's depth and its own (1.5), keeping its x, height, size and colour, so
+-- the shelf is as a rebuild would make it. Nothing is added or taken out; the front shelf is right already.
+-- A second run moves nothing. Returns a report.
+function TownHall.recordsBoxesIn()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local th = workspace.Westbridge.Commons.TownHall
+	local rec = th:FindFirstChild("RecordsRoom", true)
+	assert(rec, "TownHall.recordsBoxesIn: no RecordsRoom")
+	local moved, kept = 0, 0
+	for _, s in rec:GetChildren() do
+		local back = s.Name == "RecordsShelf" and s:FindFirstChild("Back")
+		-- the back wall's shelf only: its panel is at BACK_Z + 1 to + 1.5
+		if back and math.abs(back.Position.Z - (BACK_Z + 1.25)) < 0.1 then
+			local pz0 = back.Position.Z - back.Size.Z / 2
+			local pz1 = back.Position.Z + back.Size.Z / 2
+			for _, b in s:GetChildren() do
+				if b.Name == "Box" and b:IsA("BasePart") then
+					if b.Position.Z + b.Size.Z / 2 <= pz0 + 0.01 then
+						b.CFrame += V(0, 0, (pz1 - pz0) + b.Size.Z)
+						moved += 1
+					else
+						kept += 1
+					end
+				end
+			end
+		end
+	end
+	return string.format("Town Hall's back records shelf: %d boxes moved to the room's side, %d already there", moved, kept)
 end
 
 return TownHall
