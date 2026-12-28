@@ -100,9 +100,9 @@ SQ.CROSSINGS = {
 	{ "MarketSquare", 108, 114, -1051, -1029, { { 105.7, 106.3, -1040, -1029 }, { 115.7, 116.3, -1051, -1040 } } },
 	{ "BoulevardMarketSouth", -24, 24, -1024, -1018, { { 3, 24, -1016.9, -1016.3 } } }, -- northbound stop line z -1016.6
 }
--- The greybox leaves out the sidewalk's corner pieces at the junction (the boulevard's sidewalks stop at
+-- The greybox leaves out the sidewalk's four corner pieces at the junction (the boulevard's sidewalks stop at
 -- z -1024 and -1056, Market's start at x 30): the crossings land on them, so they're filled with it
-SQ.CORNERS = { { 24, 30, -1029, -1024 }, { 24, 30, -1056, -1051 }, { -30, -24, -1029, -1024 } }
+SQ.CORNERS = { { 24, 30, -1029, -1024 }, { 24, 30, -1056, -1051 }, { -30, -24, -1029, -1024 }, { -30, -24, -1056, -1051 } } -- (the fourth, north-west, has no crossing yet: filled so the junction looks finished, T&L)
 -- Room for a café's outdoor tables (Julie, 2026-12-28: Ms. Sterling "could be a cafe if were going to have
 -- one in downtown"). Space only: no café is planned or approved. On the south walk, on the fountain's
 -- axis, in front of the middle of Restaurant row; a walk of 6 is left between it and the tree grates.

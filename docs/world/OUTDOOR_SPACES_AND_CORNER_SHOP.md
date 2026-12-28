@@ -286,7 +286,7 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 | **Benches** | 14 | 4 at the sitting area; 4 round the fountain outside its ring; 2 in the south garden; 4 on the south walk, movable |
 | **Lamps** | 12 | Westbridge's cast-iron street lamp at full size (13), between the trees and round the fountain. One light each, range 18, no shadows (the rule: at most 16) |
 | **Litter bins** | 6 | By the sitting area, the fountain and the south walk |
-| **Three crossings** | 6 wide | Agreed with T&L, painted as Maplewood's, with stop lines and kerb ramps let into the sidewalk (as at Linden Court). Named now as they'll be in the traffic's crosswalks: **MarketEast** over Market Street's east arm on the boulevard sidewalk's own line (x 24 to 30, westbound stop line at x 31.4); **MarketSquare** on the square's axis (x 108 to 114, stop lines at x 106 and 116); **BoulevardMarketSouth** over the boulevard on the junction's south side (z −1,024 to −1,018, northbound stop line at z −1,016.6), so people from the homes in the west don't cross 48 of road unmarked. The junction's three missing sidewalk corner pieces are filled where the crossings land |
+| **Three crossings** | 6 wide | Agreed with T&L, painted as Maplewood's, with stop lines and kerb ramps let into the sidewalk (as at Linden Court). Named now as they'll be in the traffic's crosswalks: **MarketEast** over Market Street's east arm on the boulevard sidewalk's own line (x 24 to 30, westbound stop line at x 31.4); **MarketSquare** on the square's axis (x 108 to 114, stop lines at x 106 and 116); **BoulevardMarketSouth** over the boulevard on the junction's south side (z −1,024 to −1,018, northbound stop line at z −1,016.6), so people from the homes in the west don't cross 48 of road unmarked. The junction's four missing sidewalk corner pieces are filled: three where the crossings land, and the north-west one so the junction looks finished (checked in Studio first, T&L) |
 | **Bollards** | 8 | Premier Automotive's (0.64 thick, 4.9 apart, 4.26 clear: a player walks through, the narrowest car, 6.4, can't): four at the mid-block landing with the gap on the axis, four across the way in from the boulevard between its planters |
 
 ### 3.3 What players can do there
@@ -314,7 +314,8 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 
 ### 3.5 Agreed with
 
-- **T&L agreed the crossings** (2026-12-28), with changes, all made: the junction crossing moved to the boulevard sidewalk's line, one added over the boulevard, and the bollards opened up so a player can walk between them.
+- **T&L agreed the crossings** (2026-12-28), with changes, all made: the junction crossing moved to the boulevard sidewalk's line, one added over the boulevard, and the bollards opened up so a player can walk between them. They then agreed the redrawn plan (f6e23eb), so it can go to Julie from their side.
+  - At the build: check in Studio that the corner pieces really are missing before adding them, and that each ramp meets the road and the sidewalk with no step. Then tell T&L, who walk the guide over the crossings and between the bollards.
   - World paints them with the square; T&L adds them to Traffic.CROSSWALKS under their names when Westbridge's traffic starts. Nothing goes into Config now.
   - Market Street stays 22 wide (a 7 lane and a 4 bike lane each way), so the square gives up no land. No bus or taxi stop (none is planned, and its lay-by would cut into the promenade) and no delivery bay.
 - **Gameplay:** their list, checked by the tool (2026-12-28).
