@@ -61,7 +61,7 @@ Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two ma
   - Linens in: towels to the salon and spa, the Pilates studio and the Rowing Club; tablecloths to the restaurant (Brightwater Linen).
   - Cakes out: from the bakery to an event, an office or a home. A cake has to be carried gently: driving or walking smoothly earns the full tip.
   - The suppliers are in Westbridge, so these runs join the two towns and suit a car or a van.
-  - Cedarbrook's list has no event center yet. The Rowing Club's terrace could hold parties; Westbridge's hotel and event venue takes deliveries at its lobby.
+  - **Where events are held (Julie, 2026-12-27):** "it could be on the lakeside or in the waterfront shopping & dinning area. or a park in the villas". **Suggested:** the main one is an open pavilion with a lawn on the lakeside, at the edge of the Waterfront; a small park at Stillwater Point is for private parties. World draws both on the map.
 - The court's players step off while it's being repainted. The painting is Level 13's parking space and Level 14's bike lane work again: the color first, then the white lines.
 - The townspeople are drawn on each player's own screen, as Maplewood's are, and only when a player is near.
 
