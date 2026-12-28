@@ -63,4 +63,5 @@ lower the pay // 2nd draft of langford looks much better!"**
 7. **Mr. Langford:** the second draft (2c) is the one to go on with. His sweater a brighter green is a try, shown to Julie before he
    goes in. A sitting pose or animation to upload is still to ask.
 
-**Still open:** the chrome colour (E, the neutral steel grey, is recommended).
+8. **The chrome colour:** **"e"**, Julie's answer to the chrome pictures: E, the plain steel grey (154, 155, 156, shine 0.05). Prices stay
+   $100 in the kitchen and $50 in the bathroom.
