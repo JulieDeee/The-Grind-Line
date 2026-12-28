@@ -538,17 +538,19 @@ DogWalks.WALKS = {
 			},
 		},
 	},
-	-- (Level 15) and Ms. Young's Skip, at the apartments across Linden Court from Duke
+	-- (Level 15) and Ms. Young's Skip, at the apartments across Linden Court from Duke. Skip joins first: from
+	-- Skip's the trail to the garden cut along Duke's garden wall and past its gate pier (Studio, 2026-12-28).
+	-- From Duke's it starts on the middle of the walk.
 	BigNeighborhoodWalk = {
 		close = true,
 		calls = {
 			Chen = {
-				collect = { "Chen", "Vasquez", "Ellis", "Young" },
+				collect = { "Chen", "Vasquez", "Young", "Ellis" },
 				home = { "Vasquez", "Chen", "Young", "Ellis" },
 				places = gardenAndCrescent,
 			},
 			Vasquez = {
-				collect = { "Vasquez", "Chen", "Ellis", "Young" },
+				collect = { "Vasquez", "Chen", "Young", "Ellis" },
 				home = { "Vasquez", "Chen", "Young", "Ellis" },
 				places = gardenAndCrescent,
 			},

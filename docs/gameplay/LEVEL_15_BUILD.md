@@ -7,12 +7,15 @@ The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, o
 
 | Job | Who | Pay | XP | Takes the place of |
 |---|---|---|---|---|
-| Club Plaza Care: leaves and litter | Ms. Tran | $250 | 185 | nothing |
-| Town Hall Care: the lawn, the leaves, all 20 ground floor windows | Mrs. Bennett | $595 | 400 | the Town Hall lawn |
-| Big Neighborhood Walk: four dogs, with Skip | Mrs. Chen, Ms. Vasquez | $500 | 340 | the Neighborhood Walk |
-| Fleet Wash Route: six stops, with an 18-wheeler | Mr. Delgado | $405 | 280 | the five-stop route |
+| Club Plaza Care: leaves and litter | Ms. Tran | $155 | 130 | nothing |
+| Town Hall Care: the lawn, the leaves, all 20 ground floor windows | Mrs. Bennett | $470 | 320 | the Town Hall lawn |
+| Big Neighborhood Walk: four dogs, with Skip | Mrs. Chen, Ms. Vasquez | $470 | 320 | the Neighborhood Walk |
+| Fleet Wash Route: six stops, with an 18-wheeler | Mr. Delgado | $375 | 265 | the five-stop route |
 | **Willow Crescent**, nine front yards in three stops | Mr. Langford | $315, $250, $280: **$845** | 615 | a whole property |
 | **Maplewood's front yards**, eight in two stops | Mr. Collins | $440, $440: **$880** | 490 | a whole property |
+
+**The pay is Julie's of 2026-12-28** ("yes to all", `docs/world/APPROVALS_2026-12-28.md`): the four single jobs by their measured times. The whole
+properties keep their pay and get leaves and windows, until each stop's time fits it.
 
 **With them:**
 - **The window, sweep and litter guide, from the start:** one window after another round the building, single leaves before the piles, and the
@@ -35,15 +38,15 @@ The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, o
 
 ## Timed in Studio (2026-12-28)
 
-A test player played every job along its guide, with the standard tools, and finished and was paid for each one. **The pay in the game is still
-the approved one. Nothing was changed: Julie decides.** "By the framework" is $125 a minute and 70 XP a minute, plus 10%, for the measured time to
+A test player played every job along its guide, with the standard tools, and finished and was paid for each one. **Julie chose the
+framework's pay for the four single jobs and for Town Hall's lawn (2026-12-28).** "By the framework" is $125 a minute and 70 XP a minute, plus 10%, for the measured time to
 the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 
-| Job | Planned | Measured | Approved pay, XP | By the framework |
+| Job | Planned | Measured | The plan's pay, XP | By the framework |
 |---|---|---|---|---|
 | Club Plaza Care | 120 s | **78 and 80 s** (224 leaves, 107 pieces of litter) | $250, 185 | $155, 130 |
 | Town Hall Care | 285 s | **231 s** | $595, 400 | $470, 320 |
-| Big Neighborhood Walk | 240 s | **222 and 217 s** | $500, 340 | $470, 320 |
+| Big Neighborhood Walk | 240 s | **218 and 215 s** (222 and 217 before Skip joined ahead of Duke) | $500, 340 | $470, 320; see below |
 | Fleet Wash Route, six stops | 195 s | **182 s** | $405, 280 | $375, 265 |
 | Willow Crescent 1 to 3 | 150 s | **88 s** (802 marks) | $315, 225 | $190, 150 |
 | Willow Crescent 4 to 6 | 120 s | **71 s** (611) | $250, 185 | $155, 130 |
@@ -54,11 +57,14 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 | *All of Maplewood's yards* | *420 s* | *296 s* | *$880, 490* | *$630, 360* |
 
 - **Why the yards are so much quicker:** the marks were counted right, but a mower clears about nine a second and the plan reckoned with five or six.
+- **The Big Neighborhood Walk's new order takes 217.7 s (Mrs. Chen's) and 215.0 s (Ms. Vasquez's, twice the same).** 217.5 s is the line between two
+  steps, so one caller's is still 225 s and the other's, and the average, is 210 s, for which the framework says $440 and 300 XP. The approved $470
+  and 320 stand until Executive Development and Julie say otherwise. The few seconds saved are the ones it spent caught on the gate pier.
 - **The test player wastes no steps,** so a person takes longer. The jobs before these were priced on times measured the same way, though, so the
   last column is the one that keeps these level with them.
-- **Both columns pay more than what the job replaces:** Town Hall's lawn is $440 and the five-stop route is $345.
-- **Town Hall's lawn, live today at $440 and 275 XP, takes 73 s.** The framework gives $155 and 115. Town Hall Care takes its place at Level 15.
-  A lower pay for a live job is Julie's to decide.
+- **Both columns pay more than what the job replaces:** Town Hall's lawn is $155 now, and the five-stop route is $345.
+- **Town Hall's lawn, live at $440 and 275 XP, takes 73 s.** Julie approved the framework's $155 and 115 (2026-12-28); it goes in with version 155.
+  Its skill points are as they were (175 Landscaping). Town Hall Care takes its place at Level 15.
 - **Slips of the test player's own:** about 50 s at Town Hall's ramp the first time (314 s; it cut corners, and the times above are the clean
   ones), 12 s there with the tallest character (243 s), and about 15 s waiting on the six-stop route, which is still in its 182 s.
 
@@ -69,7 +75,7 @@ still mown in three strips. It kept the 210 s and $440 of the plan.
 
 | Job | Level | Pay, XP today | Priced on | Measured | By the framework |
 |---|---|---|---|---|---|
-| Town Hall Lawn | 11 | **$440, 275** | 210 s, a guess | **73 s** (2026-12-28) | **$155, 115** |
+| Town Hall Lawn | 11 | **$440, 275** (to version 154) | 210 s, a guess | **73 s** (2026-12-28) | **$155, 115** |
 | Corner Lawn Mowing, Travel Center | 11 | $250, 185 | 120 s | 114 s | the same |
 | Event Lawn, West and East | 14 | $250, 185 each | 120 s | 124 and 119 s | the same |
 | South Green and Lake Path | 14 | $250, 185 | 120 s | 121 s | the same |
@@ -101,11 +107,11 @@ still mown in three strips. It kept the 210 s and $440 of the plan.
 - **The forklift course (QA's find):** a run club's banner stays off during the course, Leave works at the first tap, and the banner comes back.
 - **Not seen:** the "Talk" button on a phone. Studio's simulated phone draws no such button, for ordinary doors either. A real phone has to show it.
 
-## Found, not changed
+## Found while testing
 
-- **By 7 Linden Court the Big Neighborhood Walk's trail cuts along the low garden wall,** partly on the garden's side, instead of the walk beside
-  it, on the way from Skip's to the townhomes' garden. The test player caught on the gate pier for a few seconds both times, and got past. A small fix in `DogWalks`,
-  for a later save: Skip is collected before Duke, so the walk no longer doubles back past the garden (branch `gameplay/big-walk-order`).
+- **Fixed for version 155: by 7 Linden Court the Big Neighborhood Walk's trail cut along the low garden wall,** and the test player caught on the
+  gate pier. Skip is collected before Duke now. Walked three times in Studio (2026-12-28): the trail keeps to the middle of the walk from Duke's to the
+  garden, with nothing solid within a stud of it, and nobody caught on anything.
 - **Town Hall's records shelf (the map, already in version 152):** its file boxes stick out through the back wall, near x -161 to -184, beside two
   of the windows. For World or Interior Design.
 

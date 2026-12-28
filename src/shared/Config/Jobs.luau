@@ -1930,11 +1930,12 @@ Jobs.TownHallLawn = commercial("GroundsMowing", {
 	work = "lawn mowing",
 	done = "the lawn",
 	order = 46,
-	pay = 440,
-	xp = 275,
+	-- (Julie, 2026-12-28) by its measured time, 73 s; it was $440 and 275 for a guess of 210
+	pay = 155,
+	xp = 115,
 	skills = { Landscaping = 175, CustomerService = 10 },
-	estimatedSeconds = 210, -- about the park's mowing area (Config/WorkSites)
-	minSeconds = 70,
+	estimatedSeconds = 75,
+	minSeconds = 30,
 })
 
 -- D. (Wave A, checkpoint 1: Julie 2026-12-19 late, L4; docs/gameplay/WAVE_A_PLAN.md rows 1, 3, 5,
@@ -4260,8 +4261,8 @@ Jobs.DogWalking.outgrownBy = "FourDogWalk"
 Jobs.GroupDogWalk.outgrownBy = "FourDogWalk"
 
 -- M. (Level 15: docs/gameplay/LEVEL_15_IDEAS.md; Julie, 2026-12-26 and 27) `pending` until Levels.LEVEL_15, the
--- one switch. Every time here is the plan's estimate, and the pay and XP are the framework's for it: each is
--- timed in Studio before it opens. The ones with windows, leaves or litter are `led`.
+-- one switch. The four single jobs' times are measured in Studio, and their pay and XP are the framework's for
+-- them (Julie, 2026-12-28). The ones with windows, leaves or litter are `led`.
 local LEVEL_15_WAITS: boolean? = if Levels.LEVEL_14 and Levels.LEVEL_15 then nil else true
 
 -- M1. Ms. Tran's club plaza ("yes lets move ms trans to 15"): the leaves under its four trees and round its
@@ -4274,11 +4275,11 @@ Jobs.ClubPlazaCare = commercial("LeafBlowing", {
 	order = 175,
 	unlockLevel = 15,
 	pending = LEVEL_15_WAITS,
-	pay = 250,
-	xp = 185,
-	skills = { Landscaping = 40, Cleaning = 60, CustomerService = 10 },
-	estimatedSeconds = 120,
-	minSeconds = 45,
+	pay = 155,
+	xp = 130,
+	skills = { Landscaping = 25, Cleaning = 40, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 30,
 })
 Jobs.ClubPlazaCare.led = true
 Jobs.ClubPlazaCare.steps[1].label = "Blow the plaza's leaves into the piles"
@@ -4297,11 +4298,11 @@ Jobs.TownHallCare = commercial("GroundsMowing", {
 	order = 176,
 	unlockLevel = 15,
 	pending = LEVEL_15_WAITS,
-	pay = 595,
-	xp = 400,
-	skills = { Landscaping = 90, Cleaning = 80, PropertyMaintenance = 70, CustomerService = 10 },
-	estimatedSeconds = 285,
-	minSeconds = 120,
+	pay = 470,
+	xp = 320,
+	skills = { Landscaping = 70, Cleaning = 65, PropertyMaintenance = 55, CustomerService = 10 },
+	estimatedSeconds = 225,
+	minSeconds = 95,
 })
 Jobs.TownHallCare.led = true
 -- once it's done, nobody does the same leaves or windows again that visit
@@ -4327,11 +4328,11 @@ Jobs.BigNeighborhoodWalk = dogWalk("BigNeighborhoodWalk", {
 	order = 177,
 	unlockLevel = 15,
 	dogs = 4,
-	pay = 500,
-	xp = 340,
-	animalCare = 200,
-	seconds = 240,
-	minSeconds = 100,
+	pay = 470,
+	xp = 320,
+	animalCare = 190,
+	seconds = 225,
+	minSeconds = 90,
 })
 Jobs.BigNeighborhoodWalk.pending = if Levels.DOG_WALKS then LEVEL_15_WAITS else true
 
@@ -4345,11 +4346,11 @@ Jobs.FleetWashRouteSix = commercial("CarWash", {
 	order = 178,
 	unlockLevel = 15,
 	pending = LEVEL_15_WAITS,
-	pay = 405,
-	xp = 280,
-	skills = { AutomotiveCare = 165, CustomerService = 15 },
-	estimatedSeconds = 195,
-	minSeconds = 85,
+	pay = 375,
+	xp = 265,
+	skills = { AutomotiveCare = 150, CustomerService = 15 },
+	estimatedSeconds = 180,
+	minSeconds = 75,
 })
 Jobs.FleetWashRouteSix.steps = roundSteps("FleetWashRouteSix")
 

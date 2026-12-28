@@ -209,7 +209,7 @@ Leaves.BY_JOB = {
 			{ x = 62, z = -467, w = 12, d = 16, y = 0.8 }, -- and in front
 		},
 		piles = { { 62, -497 }, { 62, -463 } },
-		minSeconds = 45,
+		minSeconds = 30,
 		ground = "Westbridge Commons club plaza",
 	},
 } :: { [string]: Place }
