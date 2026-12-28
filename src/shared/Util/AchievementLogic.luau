@@ -110,6 +110,10 @@ AchievementLogic.STATS = {
 	GoalWeeks = function(data: any): number
 		return savedCount(data, "Goals", "Weeks")
 	end,
+	-- (Level 15) rows the server saw finished (Util/RowingRules)
+	RowsFinished = function(data: any): number
+		return savedCount(data, "Rowing", "Rows")
+	end,
 } :: { [string]: (data: any) -> number }
 
 -- (Level 11) How many of `customers` (Config/NPCs ids) the player has finished a job for: any of

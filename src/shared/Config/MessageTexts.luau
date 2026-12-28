@@ -727,6 +727,7 @@ export type CommunityMessage = {
 	from: string,
 	event: string?,
 	when: ("NotJoined" | "Completed")?,
+	level: number?, -- (Level 15) not before this level
 	repeatSeconds: number?,
 	texts: { string },
 	button: Button?,
@@ -765,6 +766,18 @@ MessageTexts.COMMUNITY = {
 		button = { Label = "Directions to the park", Kind = "Directions", Target = "Fountain" },
 	},
 } :: { CommunityMessage }
+
+-- (Level 15; docs/gameplay/ROWING_PLAN.md section 6) Ms. Tran, once, when rowing opens to the player. MessageService puts it
+-- first among the above once rowing is open (Config/Rowing).
+MessageTexts.ROWING = {
+	id = "RowingOpen",
+	from = "Tran",
+	level = 15,
+	texts = {
+		"The row boats are out on Commons Lake! Walk to the end of the deck and take one round the buoys whenever you like. Your first two rows each hour count toward your Fitness, and every row earns rowing points.",
+	},
+	button = { Label = "Directions to the lake", Kind = "Directions", Target = "LakeDeck" },
+} :: CommunityMessage
 
 -- (Milestone 7.5) A career milestone's message (Config/Milestones `message`), sent once. Westbridge is
 -- named as something for later, never as a place to go or work now.

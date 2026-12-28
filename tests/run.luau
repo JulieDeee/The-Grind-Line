@@ -10199,7 +10199,8 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 15 + (if Levels.HOMES_FOR_SALE then 1 else 0), -- (First Home, once homes are for sale)
+		-- (First Home, once homes are for sale; rowing's five, once it's open)
+		#expected + 15 + (if Levels.HOMES_FOR_SALE then 1 else 0) + (if require("../src/shared/Config/Rowing").open() then 5 else 0),
 		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3), Known Around Westbridge (Level 11), the six work medals"
 	)
 	local categories = {}
@@ -10361,8 +10362,9 @@ test("achievements: progress, completion and the client's view", function()
 		return percent
 	end
 	-- 22 achievements since the six work medals (2026-12-23)
-	if Levels.HOMES_FOR_SALE then -- (First Home, the last on the list: the shares below are of the other 22)
-		eq(#Achievements.LIST, 23, "how many")
+	local rowing = require("../src/shared/Config/Rowing").open()
+	if Levels.HOMES_FOR_SALE or rowing then -- (First Home and rowing's five, last on the list: the shares below are of the other 22)
+		eq(#Achievements.LIST, 22 + (if Levels.HOMES_FOR_SALE then 1 else 0) + (if rowing then 5 else 0), "how many")
 		return
 	end
 	eq(#Achievements.LIST, 22, "how many")
@@ -33583,6 +33585,8 @@ require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 require("./certificate")({ test = test, eq = eq })
 -- and the row boats on Commons Lake (Transportation & Logistics, 2026-12-28)
 require("./rowing")({ test = test, eq = eq })
+-- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
+require("./rowingrewards")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
