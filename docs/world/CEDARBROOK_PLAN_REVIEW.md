@@ -56,6 +56,12 @@ Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two ma
   - Bakery: wipe the display cases and counter, sweep up the flour, take out the empty trays.
   - Pilates studio: as above, with the bathrooms and the windows inside and out.
   - They open at different levels, so they don't all arrive at once.
+- **Deliveries to and from these places (Julie, 2026-12-27):** "we can do food drop off at these places, linens, take a cake to the event center or office buildings even homes". **Suggested:**
+  - Food in: groceries and ingredients to the restaurant, the bakery and the Rowing Club's café (Harvest Foods, Westbridge Produce).
+  - Linens in: towels to the salon and spa, the Pilates studio and the Rowing Club; tablecloths to the restaurant (Brightwater Linen).
+  - Cakes out: from the bakery to an event, an office or a home. A cake has to be carried gently: driving or walking smoothly earns the full tip.
+  - The suppliers are in Westbridge, so these runs join the two towns and suit a car or a van.
+  - Cedarbrook's list has no event center yet. The Rowing Club's terrace could hold parties; Westbridge's hotel and event venue takes deliveries at its lobby.
 - The court's players step off while it's being repainted. The painting is Level 13's parking space and Level 14's bike lane work again: the color first, then the white lines.
 - The townspeople are drawn on each player's own screen, as Maplewood's are, and only when a player is near.
 
