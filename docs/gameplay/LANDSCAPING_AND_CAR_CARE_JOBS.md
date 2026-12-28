@@ -71,7 +71,8 @@ What was missing: Levels 13 and 14 had nothing planned. The plan's own new jobs 
 - **World:** a marker over each bed (nobody sees it) that says where weeds, new plants and water go. **No plant comes out and none is moved.** New plants go only where there's bare soil now.
 - **Gameplay:** today's garden work starts on empty soil. Beds that are already full need one small addition, so weeds stand in the gaps and watering works on the plants that are there. One
   addition serves all six jobs.
-- **Transportation & Logistics:** whether a player can safely work at the bridge's corners, right beside the boulevard.
+- **Transportation & Logistics:** the bridge's corners are safe to weed at (answered 2026-12-28): the nearest anyone stands is 3.8 behind the sidewalk, nearly 10 from the road.
+  The four beds go down the east side, across at the creek trail's painted crossing, and up the west side, so the boulevard is crossed once.
 - **Residential:** nothing.
 
 **Built on disk (2026-12-28), not in Studio.** All six, with the approved figures. No call offers one and Shopping doesn't list one before it's timed in Studio.
@@ -92,7 +93,7 @@ What was missing: Levels 13 and 14 had nothing planned. The plan's own new jobs 
 - **If a time is off,** the share of weeds and how far apart the watering is (`gardenStep`) are what changes, not the pay.
 - **Played through on the pretend server,** all six, from the call to the pay. The two new tests are "The six gardens, Levels 13 and 14" and "The six gardens on the real server".
 - **To look at in Studio:** weeds and dry patches show between the shrubs; the raised beds can be reached from the gravel; no gap has a shrub leaning over it; Premier's sign and maple are clear;
-  the trail's leaves lie on the trail where it bends; the bridge's corners are safe to stand at; and all six times.
+  the trail's leaves lie on the trail where it bends; the guide crosses the boulevard at the trail's painted crossing between the bridge's two south beds; and all six times.
 
 **Looked at, not proposed**
 - **Trimming hedges:** there's no hedge tool. It would be a new tool and a new kind of work, for a later level.
@@ -139,12 +140,30 @@ two callers keep the phone varied.
   run past five minutes. On foot I'd give all seven at three places. Nothing is padded, and no wash gets shorter.
 - **Soap and water need nothing new.** The tools come into the player's hands at each car and the bucket stands beside it. It's the same on foot, by bike and by car.
 - **Hardly any cars stand there today.** Outside Motor Row the city has five customers' cars at Westbridge Produce, too close together to walk round, and one pickup at a gas pump. None at homes, offices or Town Hall.
-- **So the job brings its cars with it,** as Event Setup brings its chairs. They're there while the job is on, with other colors and other places each time, and gone afterwards. The library's
-  parked sedan and SUV are about five parts each, so seven cars are about 35.
+- **So the job brings its cars with it,** as Event Setup brings its chairs. They're there while the job is on, with other colors and other places each time, and gone afterwards. **They're copies of
+  today's traffic Sedan and SUV** (Transportation & Logistics, 2026-12-28), not the library's lighter parked ones: those wait for Julie's yes to their new fronts. If that yes comes first,
+  switch; they're the same size. Today's are 49 and 55 parts each, so seven are about 360. Round the city that's a few at a time. Five side by side is about 200 draw calls in one view, so
+  that one is measured in Studio.
 - **Where they can stand:** Willow Crescent's nine driveways, the residents' parking (14 spaces), the office park (48), the Academy, Commerce Park's east lots, Sawyer's car park and the
   Travel Center's four spaces. **Not** at Commerce Park's west lots, where the cars' backs reach the road. Town Hall has no car park.
-- **Room:** a player needs 2 studs clear all round. Side by side in the stalls leaves only about 2 between two cars, so it's every second stall. On a driveway the house side needs a look in Studio.
+- **Room:** a player needs 2 studs clear all round. Side by side in the stalls leaves only about 2 between two cars, so it's every second stall (about 10.6 between them), on one side of an aisle
+  only. On a driveway the house side needs a look in Studio.
+- **Which spots, by Transportation & Logistics** (2026-12-28, from the builders' files; World's exact list is still to come). Nobody washing stands in a lane with traffic at any of these:
+  - Willow Crescent: all nine driveways, beside the house, the nose about 2.5 short of the drive's end.
+  - The residents' parking: not the two north spaces either side of the way in (x -273 to -264 and -246 to -237).
+  - The office park: the two rows on the aisle nearest the offices, one row at a time; not the first space by the Market Street drive (x 423 to 432), nor 7, 8 and 9.
+  - The Academy: the west row, z -852 to -798; not the east row. **That's six spaces, so three cars with room, not the five Employees' Cars asks for.** World's list decides it.
+  - Commerce Park's east lots: any row, never in the aisle.
+  - Sawyer's: two cars at most, in the north row (x -561 to -552 and -543 to -534); not the two spaces beside the Loop.
+  - The Travel Center: two cars at most, one each side of the accessible space.
 - **Two players at once:** each place is held for one player, so the second gets other places.
+- **The cars' rules** (Transportation & Logistics):
+  - Placed by the model's pivot, never by its bounding box, or it floats by 0.5. Everything anchored; no seats, prompts or scripts; the Default collision group; `Operational` false on the model.
+  - Before one appears, its box and 3 studs all round are checked for people and anything solid, players' parked vehicles and bikes included. If it's taken, another space. A player's vehicle is
+    never moved. With too few spaces free, the job isn't offered.
+  - They go when the job is done, given up or cancelled, or the player leaves.
+  - Never in an accessible space or its striped strip, on a crossing, within 9 of a door, or in the way of a delivery stop or a counter. A test holds the final list to that.
+  - No closed-off area: it would shut a car park's only lane.
 
 **Employees' cars**
 
@@ -158,8 +177,9 @@ two callers keep the phone varied.
 - **No business has employees' cars standing in its lot today,** so these come with the job too.
 
 **What car care needs from others**
-- **Transportation & Logistics:** a yes to the parked cars coming and going, and a check that nobody stands in a traffic lane beside one.
-- **World:** the exact stalls and driveways.
+- **Transportation & Logistics:** done (2026-12-28): yes to the cars coming and going, and the lanes checked; both above. In Studio they'd like one car on each driveway walked all round, and the
+  draw calls before and after five cars stand in one lot.
+- **World:** the exact stalls and driveways (asked 2026-12-28).
 - **Gameplay:** cars that come with a job, and washing a 73-stud rig from the ground. Today's limit is 24 long and 9.5 tall, the Fleet Wash Route aside. Which of Mr. Turner's trucks have room
   all round has to be checked in Studio.
 
