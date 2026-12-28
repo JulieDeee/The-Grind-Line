@@ -74,9 +74,9 @@ public class Bld { // builds one mesh
   public static double Dot(double[] a, double[] b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   public static double[] Cr(double[] a, double[] b) { return new[] { a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] }; }
   public static double[] Nm(double[] a) { double l = Math.Sqrt(Dot(a, a)); return l < 1e-12 ? a : new[] { a[0] / l, a[1] / l, a[2] / l }; }
-  int Vert(double[] p, double[] n, Reg g, double u, double v) { V.AddRange(p); N.AddRange(n); U.Add((g.X + 3 + u * (g.W - 6)) / Atlas.Size); U.Add((g.Y + 3 + v * (g.H - 6)) / Atlas.Size); return V.Count / 3 - 1; }
+  public int Vert(double[] p, double[] n, Reg g, double u, double v) { V.AddRange(p); N.AddRange(n); U.Add((g.X + 3 + u * (g.W - 6)) / Atlas.Size); U.Add((g.Y + 3 + v * (g.H - 6)) / Atlas.Size); return V.Count / 3 - 1; }
   double[] P(int i) { return new[] { V[i * 3], V[i * 3 + 1], V[i * 3 + 2] }; }
-  void Tri(int a, int b, int c) { // facing the way its corners' normals do
+  public void Tri(int a, int b, int c) { // facing the way its corners' normals do
     var pa = P(a); var n = Cr(Ad(P(b), pa, -1), Ad(P(c), pa, -1)); if (Dot(n, n) < 1e-16) return;
     var s = new[] { N[a * 3] + N[b * 3] + N[c * 3], N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1], N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2] };
     I.Add(a); if (Dot(n, s) >= 0) { I.Add(b); I.Add(c); } else { I.Add(c); I.Add(b); } }

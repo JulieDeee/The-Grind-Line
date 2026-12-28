@@ -33581,6 +33581,8 @@ require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
 require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
+-- and the row boats on Commons Lake (Transportation & Logistics, 2026-12-28)
+require("./rowing")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

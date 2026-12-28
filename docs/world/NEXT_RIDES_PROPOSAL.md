@@ -96,6 +96,33 @@ deck; Transportation & Logistics checks each one against the lake.
 
 This is a new kind of ride, so it needs the most testing of the three, first on Julie's phone.
 
+**Where it stands (2026-12-28): written and tested on disk, switched off (`Boats.OPEN`), not yet in Studio.** The lake
+as built still matches the plan; nothing on the deck or the shore has to move.
+
+| Course | Length of the line | Nearest the shore or deck | A steady rower | An ordinary thumb |
+|---|---|---|---|---|
+| Two Laps | 513 | 9.4 | 58 s | about 1:00 |
+| Buoy Weave | 698 | 12.5 | 1:19 | about 1:25 |
+| Figure Eight | 891 | 9.4 | 1:41 | about 1:48 |
+| Four Laps | 998 | 9.4 | 1:53 | about 1:56 |
+
+Those are worked out, not rowed by a person: `lune run tools/westbridge-plan/rowing-check` rows them with the game's own
+boat and an unsteady robot thumb. A careless one, who misses buoys and goes back, takes about 2:30 on Four Laps, and about 3:10 at worst.
+Every course starts beside the deck's end and finishes at the first buoy past it.
+
+- **The buoys:** nine, eight round the lap and one in the middle. They stand where World's plan has them (`LakeRowingPlan`, agreed
+  2026-12-28), and `Boats.BUOYS` has the same numbers; until World builds them each rower's own screen draws plain ones. The next buoy is lit, with an arrow over it, and must be passed on its
+  own side (up to 13 studs out). Passing one on the wrong side isn't a fail: it stays lit until it's passed.
+- **On a phone:** the left thumb rows and steers, wherever it lands on the left of the screen; the right thumb looks
+  round; "Stop rowing" is at the top right. Keys: W, A, D, S, and F to stop. A controller: the left stick, and B.
+- **The shore:** from 8.7 studs out it turns the boat along itself, and the boat's middle never comes nearer than 7.2.
+- **The server's check:** ten times a second. A boat that goes faster than it can, jumps, or is on land is put back
+  where it last was, and a buoy passed that way doesn't count.
+- **The models:** `tools/vehicle-assets/row-boat` makes them (one hull and one oar, a picture for each boat). They are not
+  uploaded: Julie sees the pictures first. Until then the testers' boat is a plain wooden stand-in.
+- **For Gameplay:** `BoatService.begin(player, "Lake" or "Club", course)` and its events `Passed`, `Finished` and `Out`.
+  Pay, XP, points, taking turns, the hourly limit and which boat are Gameplay's.
+
 ## 3. The moped
 
 **Speed: 36.** Faster than any bike, and well under the pickup's 50.
