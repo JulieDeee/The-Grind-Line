@@ -532,6 +532,46 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		end
 	)
 
+	test("whole properties: a long notice takes the lines it needs on every phone", function()
+		local world, me = working()
+		for _, shape in layouts() do
+			local p = phone(world, me, { layout = shape[2] })
+			local inner = shape[2].w - (if shape[2].full then 0 else 24)
+			local box, long = p.say("Ringer on")
+			eq(long, false, "a short one's a line")
+			eq(
+				box.AutomaticSize == roblox.Enum.AutomaticSize.X and box.Size.Y.Offset == 32,
+				true,
+				"as it was"
+			)
+			for _, words in
+				{
+					"Somebody's working at every stop that's left. Try again in a few minutes",
+					"Nothing needs doing right now. He'll call when something does",
+				}
+			do
+				box, long = p.say(words)
+				local label = p.ui.toastText
+				eq(long, measure(words, 13, false) > inner - 48, true)
+				if long then
+					eq(
+						math.abs(box.Size.X.Offset - (inner - 20)) < 1,
+						true,
+						`{shape[1]}: ten px from each side`
+					)
+					local tall =
+						p.measured(words, label.TextSize, label.Font, roblox.Vector2.new(inner - 48, 0)).Y
+					eq(
+						box.Size.Y.Offset >= tall + 16 and label.TextWrapped,
+						true,
+						`{shape[1]}: all of its lines`
+					)
+				end
+			end
+			eq(p.say("Ringer on").Size.Y.Offset, 32, "a line again")
+		end
+	end)
+
 	test("whole properties: Mr. Langford's call asks the player over, once it can be shown", function()
 		local world = bench.town()
 		local me = world.join(bench.save(world, world.config("Levels")), roblox.Vector3.new(400, 13, -819))
@@ -644,16 +684,32 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		local them, r = visitor(function(data)
 			data.Properties.Open, data.Properties.Done = "MaplewoodYards", { OakLaneYards = true }
 		end)
-		has(r, "You can carry on with Maplewood's front yards.")
+		has(r, "You can carry on with Maplewood's front yards")
 		has(r, "✓  Oak Lane")
 		has(r, "1 stop left")
 		r.tap("CarryOn")
 		r.pass(0.3)
 		eq(r.gui.Enabled == false and r.calls.active.jobId, "BirchCourtYards", "on the way")
+		-- somebody's at every stop of what he offers: he says so on his card, as the phone is put away
+		local late, w = visitor(function() end)
+		local JobService = world.service("JobService")
+		for _, jobId in Properties.byId.WillowCrescent.stops do
+			local other = world.join(bench.save(world, world.config("Levels")), roblox.Vector3.new(60, 3, 10))
+			JobService.reserve(other, JobService.siteFor("Langford", jobId, other))
+		end
+		has(w, "Take it")
+		w.tap("Take it")
+		w.pass(0.3)
+		eq(w.gui.Enabled and #w.toasts == 0, true, "the card stays, and nothing's said on the phone")
+		has(w, "Somebody's working at every stop that's left. Try again in a few minutes")
+		hasNot(w, "Take it")
+		eq(world.data[late].Properties.Open, "", "nothing taken")
+		w.tap("OK")
+		eq(w.gui.Enabled, false, "and it closes")
 		-- a job under way, then nothing to do; and walking off closes it
 		PropertyService.openDesk(them)
 		r.catchUp()
-		has(r, "You have a job under way. Come back when it's done.")
+		has(r, "You have a job under way. Come back when it's done")
 		eq(#r.gui:FindFirstChild("Buttons", true):GetChildren(), 2, "only OK (and the row's list)")
 		local last, s = visitor(function(data)
 			data.Properties.Taken = { WillowCrescent = 1, MaplewoodYards = 1 }

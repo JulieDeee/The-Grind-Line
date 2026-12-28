@@ -694,20 +694,41 @@ local function positions(): (UDim2, UDim2)
 	return UDim2.new(1, -MARGIN, 1, -(state.h * s + MARGIN)), UDim2.new(1, -MARGIN, 1, -PEEK * s)
 end
 
--- Shows the next notice from the queue, if one may show now. A notice stays 2 s; one that comes
--- while another shows replaces it, as before. Notices held through a call come out one after
--- another when it ends.
+-- (Level 15) The notice's box round its words: one line, or as many as they take where the phone is
+-- narrower than they are (they ran off both its sides). True when it's more than one.
+local function fitToast(): boolean
+	local label, layout = ui.toastText, state.layout
+	local screen = if layout then layout.w - (if layout.full then 0 else BEZEL * 2) else 276
+	local function size(room: number): Vector2
+		return TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(room, 1000))
+	end
+	local room = screen - 48 -- (10 on each side of the box, and 14 inside it)
+	local wraps = size(10000).X > room
+	ui.toast.AutomaticSize = if wraps then Enum.AutomaticSize.None else Enum.AutomaticSize.X
+	ui.toast.Size = if wraps
+		then UDim2.fromOffset(room + 28, math.max(32, size(room).Y + 16))
+		else UDim2.fromOffset(0, 32)
+	label.AutomaticSize = ui.toast.AutomaticSize
+	label.Size = UDim2.fromScale(if wraps then 1 else 0, 1)
+	label.TextWrapped = wraps
+	return wraps
+end
+
+-- Shows the next notice from the queue, if one may show now. A notice stays 2 s (4 with more than a line to
+-- read); one that comes while another shows replaces it, as before. Notices held through a call come out one
+-- after another when it ends.
 local function nextToast()
 	local notice = notices:take()
 	if not notice then
 		return
 	end
 	ui.toastText.Text = notice.text
+	local long = fitToast()
 	ui.toast.Visible = true
 	local token = {}
 	ui.toastToken = token
 	ui.toastNow = notice.now == true
-	task.delay(2, function()
+	task.delay(if long then 4 else 2, function()
 		if ui.toastToken == token then
 			ui.toast.Visible = false
 			ui.toastToken = nil

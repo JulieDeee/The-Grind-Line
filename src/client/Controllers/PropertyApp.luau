@@ -57,6 +57,20 @@ local function tell(action: string, value: any?): any
 	return if ok and type(result) == "table" then result else { ok = false, message = FAILED }
 end
 
+local desk: { [string]: any }? = nil -- what he has for them (PropertyService's deskCard); `answered`: his question is
+local drawDesk: () -> ()
+
+-- Why something couldn't be done: on his card while that's open, as the phone is put away then.
+local function sayWhyNot(message: string)
+	local card = desk
+	if card then
+		card.offer, card.carryOn, card.ask, card.message = nil, nil, nil, message
+		drawDesk()
+	else
+		ctx.showToast(message)
+	end
+end
+
 -- A tap that needs the server's answer, one at a time: why not, if it won't; else `done`.
 local function ask(action: string, value: any?, done: (() -> ())?)
 	if asking then
@@ -67,7 +81,7 @@ local function ask(action: string, value: any?, done: (() -> ())?)
 		local result = tell(action, value)
 		asking = false
 		if result.ok ~= true then
-			ctx.showToast(if type(result.message) == "string" then result.message else FAILED)
+			sayWhyNot(if type(result.message) == "string" then result.message else FAILED)
 		elseif done then
 			done()
 		end
@@ -272,8 +286,6 @@ end
 ----------------------------------------------------------------------------------------------------
 
 local gui: ScreenGui? = nil
-local desk: { [string]: any }? = nil -- what he has for them (PropertyService's deskCard); `answered`: his question is
-local drawDesk: () -> ()
 
 local function closeDesk(say: boolean)
 	if not desk then
@@ -364,7 +376,7 @@ local function deskModel(card: { [string]: any }): any
 			end),
 		}
 	elseif property then
-		m.says = `You can carry on with {property.name}.`
+		m.says = `You can carry on with {property.name}`
 		m.buttons = {
 			button("NotNow", "Not now", false, close),
 			button("CarryOn", "Carry on", true, function()
@@ -374,7 +386,7 @@ local function deskModel(card: { [string]: any }): any
 			end),
 		}
 	else
-		m.says = card.message or "You have a job under way. Come back when it's done."
+		m.says = card.message or "You have a job under way. Come back when it's done" -- (no full stop: as the server's)
 		m.buttons = { button("OK", "OK", true, close) }
 	end
 	return m

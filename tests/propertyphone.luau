@@ -337,6 +337,23 @@ return function(world: any, me: any, options: { [string]: any }): any
 	callScreen.Name = "Screen"
 	callScreen.Size = roblox.UDim2.fromOffset(L.w - bezel, L.h - bezel)
 	build(callScreen)
+	-- (and its notice, on the same screen: p.say shows one)
+	local buildToast, fitToast = luau.load(
+		"local function buildToast(screen: Instance)\n"
+			.. part("ui.toast = make(", "-- Drag the top edge down")
+			.. "\nend\n"
+			.. part("local function fitToast(): boolean", "-- Shows the next notice from the queue")
+			.. "\nreturn buildToast, fitToast\n",
+		{ debugName = "the notice", environment = shared }
+	)()
+	local noticeScreen = roblox.Instance.new("Frame")
+	noticeScreen.Size = callScreen.Size
+	buildToast(noticeScreen)
+	function p.say(words: string): (any, boolean)
+		ui.toastText.Text = words
+		ui.toast.Visible = true
+		return ui.toast, fitToast()
+	end
 	p.ui, p.callScreen, p.strip = ui, callScreen, strip
 	p.showCall = show
 
