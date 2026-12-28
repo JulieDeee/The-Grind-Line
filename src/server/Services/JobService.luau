@@ -2990,13 +2990,18 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 	local gap = work.cellSize
 	for _, fixture in found do
 		-- its box, turned so that its front is -Z (the model's own box may be turned any way)
-		local a = math.rad(fixture.look.facing)
 		local boxCF, size
 		if fixture.model:IsA("Model") then
 			boxCF, size = fixture.model:GetBoundingBox()
 		else
 			boxCF, size = (fixture.model :: BasePart).CFrame, (fixture.model :: BasePart).Size
 		end
+		local long = if size.X > size.Z then boxCF.RightVector else boxCF.LookVector
+		local a = math.rad(
+			if fixture.look.turned and math.abs(long.Z) > 0.7
+				then fixture.look.turned
+				else fixture.look.facing
+		)
 		local cf = CFrame.lookAlong(boxCF.Position, Vector3.new(math.sin(a), 0, -math.cos(a)))
 		if math.abs(cf.LookVector:Dot(boxCF.LookVector)) < 0.7 then
 			size = Vector3.new(size.Z, size.Y, size.X)
@@ -3058,7 +3063,7 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 		end
 		local tall = size.Y * (1 - fixture.look.from)
 		local across, up = Grid.layout(size.X, tall, gap)
-		for row = 1, up do
+		for row = 1, if fixture.look.flat then 0 else up do
 			for col = 1, across do
 				local x, y = Grid.cellOffset(col, row, across, up, size.X, tall)
 				cast(Vector3.new(x, hy - tall / 2 + y, -hz - 1), Vector3.new(0, 0, size.Z + 1))

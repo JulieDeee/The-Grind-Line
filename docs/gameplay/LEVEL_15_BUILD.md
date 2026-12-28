@@ -122,6 +122,27 @@ prices, and the park may not be:
 - **Both Level 15 lawns are built as approved, with the approved pay,** switched off. Nothing is added before a yes, and both are timed in Studio
   before they open.
 
+### The Community Center's four mixes (2026-12-28, on paper; none is timed yet)
+
+On branch `gameplay/center-mixes`, with the approved names, order of work and figures. Each rings at its own level: the first waits for Level 15's
+switch, the other three can't ring at all until their levels are built. Played from start to pay on the pretend server, with the builder's desks,
+chairs, bench and windows.
+
+| Job | Level | Approved | Wipes | Dust | The rest | Reckoned |
+|---|---|---|---|---|---|---|
+| Lobby and Front Windows | 15 | 180 s, $375, 215 | 186 | 54 | all 8 front windows, washed and dried, 44 s | **about 145 s** |
+| Classroom and Forecourt | 16 | 150 s, $315, 180 | 210 | 40 | the bricks, 82 patches, 32 s | **about 135 s** |
+| Test Room and Leaves | 17 | 135 s, $280, 165 | 102 | 28 | leaves about 30 s, 24 pieces of litter 14 s | **about 110 s** |
+| Open House | 18 | 255 s, $530, 290 | 294 | 94 | the windows and the bricks | **about 240 s** |
+
+- **The knob is how fine the wiping is, not the pay.** A wipe covers 0.8 of a stud, as at the truck stop. At 0.65 the first job comes to about 175 s.
+  That's set after the first timing.
+- **Only tops are wiped:** desks, chair seats and the bench, never round a computer.
+- **One lock for each room:** the lobby is today's lobby sweep's, so the two are never out at once. The test room and the classroom have their own,
+  and the windows, bricks, leaves and litter are the Center's own, as with today's jobs.
+- **To look at in Studio:** the chairs and desks still stand where the builder put them; the classroom's two rows can be wiped from both sides (the way
+  between them is 2 studs wide, so the cloth reaches 3 studs farther there); and the four times.
+
 ## Looked at in Studio
 
 - **Switch off:** twelve older jobs give the same pay, XP and places as version 152. Spa Windows, the five-stop route and Town Hall's lawn were

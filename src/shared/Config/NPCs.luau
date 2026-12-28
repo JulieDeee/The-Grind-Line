@@ -753,6 +753,10 @@ local NPCs: { [string]: NPCDef } = {
 			"FloorSweeping",
 			"GroundsCleanup",
 			"CommunityCenterGrounds", -- (Level 15)
+			"CenterLobbyWindows",
+			"CenterClassroom", -- (Levels 16, 17 and 18)
+			"CenterTestRoom",
+			"CenterOpenHouse",
 			-- (Level 15) Maplewood's eight front yards, a whole property (Config/Properties)
 			"OakLaneYards",
 			"BirchCourtYards",
@@ -787,6 +791,19 @@ local NPCs: { [string]: NPCDef } = {
 				"All the beds need work: the two out front and the ones along both wings. Weeding, raking and new flowers.",
 			},
 			-- (Level 15)
+			CenterLobbyWindows = {
+				"The morning classes are over, and the place shows it! The desks and chairs need a wipe, the lobby needs a sweep, and all eight front windows need a wash.",
+			},
+			-- (Levels 16 to 18)
+			CenterClassroom = {
+				"There's a class tonight! The desks and chairs need a wipe, the classroom needs a sweep, and the bricks outside the front doors need a good wash.",
+			},
+			CenterTestRoom = {
+				"Tomorrow is test day! The test room needs a wipe and a sweep, the front walks are covered in leaves, and there's litter on the lawn.",
+			},
+			CenterOpenHouse = {
+				"Our open house is this weekend! I'd like the classroom, the lobby, the front windows and the bricks outside all spotless. It's a big one.",
+			},
 			CommunityCenterGrounds = {
 				"The craft fair is this weekend! The front and north lawns need a mow, and all four flower beds need weeding and new flowers.",
 			},

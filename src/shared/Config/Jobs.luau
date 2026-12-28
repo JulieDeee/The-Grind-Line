@@ -4412,7 +4412,129 @@ Jobs.CommunityCenterGrounds.replants = { "GroundsGardening", "CenterGardening" }
 Jobs.CommunityCenterGrounds.steps[1].label = "Mow the front and north lawns"
 addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull the weeds")
 
--- M6. Whole properties, in stops (Config/Properties; docs/gameplay/LEVEL_15_IDEAS.md section 1). Willow Crescent's
+-- M6. The Community Center, mixed (Julie, 2026-12-27: "you can sweep wipe down the counters and chairs and then
+-- clean windows but all the windows on the front not just two. or you can sweep. pressure clean and wipe down the
+-- tables and chairs. you can mix it up and add to over the next few levels"; the four and their figures approved
+-- 2026-12-28, docs/gameplay/JOB_LIST_BY_LEVEL.md section 2). One a level from 15, the wiping before the sweep, the
+-- sweep before the work outside. The rooms are Config/Floors'; outside, each is worked where Mr. Collins's older job
+-- of that kind is (`from` its id). Their XP is held back, as Maplewood's. Levels 16 to 18 have no switch yet.
+local function center(id: string, def: { [string]: any })
+	local job = commercial("FloorSweeping", {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		startWords = def.startWords,
+		place = "Maplewood Community Center",
+		order = def.order,
+		unlockLevel = def.level,
+		pending = if def.level == 15 then LEVEL_15_WAITS else true,
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	job.led = true
+	job.steps[1].label = def.sweep
+	Jobs[id] = job
+end
+-- Desks and chairs wiped, before step `at`: the job's own room's, or those at the place `from`. In the classroom
+-- the cloth reaches over a desk's near chair to the far one: the way between the rows is only 2 wide.
+local function wipeDown(id: string, at: number, label: string, from: string?)
+	table.insert(
+		Jobs[id].steps,
+		at,
+		{
+			label = label,
+			kind = "Wipe",
+			tool = "DustCloth",
+			surface = "Fixture",
+			from = from,
+			cellSize = 0.8, -- (as the truck stop's counters)
+			coverage = 1,
+			reach = 3,
+			ahead = if (from or id) == "CenterClassroom" then 3 else 1.4,
+			pace = 3,
+			maxPerSecond = 4,
+		} :: Step
+	)
+end
+center("CenterLobbyWindows", {
+	name = "Lobby and Front Windows",
+	work = "wiping down, sweeping and window cleaning",
+	done = "the lobby and the front windows",
+	startWords = "test room first",
+	sweep = "Sweep the lobby",
+	level = 15,
+	order = 186,
+	seconds = 180,
+	minSeconds = 75,
+	pay = 375,
+	xp = 215,
+	skills = { Cleaning = 120, PropertyMaintenance = 30, CustomerService = 10 },
+})
+wipeDown("CenterLobbyWindows", 1, "Wipe the test room's desks and chairs", "CenterTestRoom")
+wipeDown("CenterLobbyWindows", 2, "Wipe the front desk and bench", "CenterLobbyDesk")
+addSteps("CenterLobbyWindows", "WindowCleaning", "WindowCleaning", "Wash all 8 front windows")
+center("CenterClassroom", {
+	name = "Classroom and Forecourt",
+	work = "wiping down, sweeping and pressure washing",
+	done = "the classroom and the forecourt",
+	sweep = "Sweep the classroom",
+	level = 16,
+	order = 187,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 180,
+	skills = { Cleaning = 85, PropertyMaintenance = 40, CustomerService = 10 },
+})
+wipeDown("CenterClassroom", 1, "Wipe the desks and chairs")
+addSteps("CenterClassroom", "PressureWashing", "PressureWashing", "Wash the bricks out front")
+center("CenterTestRoom", {
+	name = "Test Room and Leaves",
+	work = "wiping down, sweeping and leaf clearing",
+	done = "the test room and the front walks",
+	sweep = "Sweep the test room",
+	level = 17,
+	order = 188,
+	seconds = 135,
+	minSeconds = 60,
+	pay = 280,
+	xp = 165,
+	skills = { Cleaning = 85, Landscaping = 30, CustomerService = 10 },
+})
+wipeDown("CenterTestRoom", 1, "Wipe the desks and chairs")
+addSteps("CenterTestRoom", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
+addSteps("CenterTestRoom", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter")
+center("CenterOpenHouse", {
+	name = "Open House",
+	work = "getting the building ready",
+	done = "the open house",
+	startWords = "classroom first",
+	sweep = "Sweep the lobby",
+	level = 18,
+	order = 189,
+	seconds = 255,
+	minSeconds = 110,
+	pay = 530,
+	xp = 290,
+	skills = { Cleaning = 150, PropertyMaintenance = 65, CustomerService = 10 },
+})
+wipeDown("CenterOpenHouse", 1, "Wipe the classroom's desks and chairs", "CenterClassroom")
+do
+	local sweep = copySteps(Jobs.CenterClassroom.steps)[2]
+	sweep.from = "CenterClassroom"
+	table.insert(Jobs.CenterOpenHouse.steps, 2, sweep)
+end
+wipeDown("CenterOpenHouse", 3, "Wipe the front desk and bench", "CenterLobbyDesk")
+addSteps("CenterOpenHouse", "WindowCleaning", "WindowCleaning", "Wash all 8 front windows")
+addSteps("CenterOpenHouse", "PressureWashing", "PressureWashing", "Wash the bricks out front")
+Jobs.CenterLobbyWindows.outgrownBy = "CenterOpenHouse"
+Jobs.CenterOpenHouse.quiets = { "CenterClassroom" } -- (the same room twice in an evening)
+
+-- M7. Whole properties, in stops (Config/Properties; docs/gameplay/LEVEL_15_IDEAS.md section 1). Willow Crescent's
 -- nine front yards for Mr. Langford, three at a time, and Maplewood's eight for Mr. Collins, a street at a
 -- time. Maplewood's XP is held back: a Westbridge job earns at least 10% more XP a minute than any there.
 local function yards(id: string, def: { [string]: any })
@@ -4529,7 +4651,7 @@ yards("BirchCourtYards", {
 	skill = 150,
 })
 
--- M7. What each takes the place of.
+-- M8. What each takes the place of.
 for id, bigger in
 	{
 		TownHallLawn = "TownHallCare",

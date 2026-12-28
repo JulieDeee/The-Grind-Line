@@ -256,11 +256,13 @@ local WINDOW_JOBS = {
 	"EconomyCare",
 	"AcademyCare",
 	"TownHallCare", -- (Level 15)
+	"CenterLobbyWindows",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
 	"WillowYardsSevenToNine",
 	"OakLaneYards",
 	"BirchCourtYards",
+	"CenterOpenHouse", -- (Level 18)
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -294,6 +296,7 @@ local BLOWER_JOBS = {
 	"WillowYardsSevenToNine",
 	"OakLaneYards",
 	"BirchCourtYards",
+	"CenterTestRoom", -- (Level 17)
 }
 local WASHER_JOBS = {
 	"PressureWashing",
@@ -341,6 +344,8 @@ local WASHER_JOBS = {
 	"LakesideYards",
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
+	"CenterClassroom", -- (Levels 16 and 18)
+	"CenterOpenHouse",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -388,6 +393,10 @@ local BROOM_JOBS = {
 	"PremierCare",
 	"AcademyCare",
 	"BandstandLawns", -- (Level 15)
+	"CenterLobbyWindows",
+	"CenterClassroom", -- (Levels 16 to 18)
+	"CenterTestRoom",
+	"CenterOpenHouse",
 }
 -- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
 local PAINT_JOBS = {
@@ -451,6 +460,7 @@ local TRASH_JOBS = {
 	"SouthGreenLake",
 	"ClubPlazaCare", -- (Level 15)
 	"BandstandLawns",
+	"CenterTestRoom", -- (Level 17)
 	"HouseCleaning",
 	"HomeCleaning",
 }
@@ -463,20 +473,36 @@ local LEVEL_15_JOBS = {
 	"TownHallCare",
 	"BandstandLawns",
 	"CommunityCenterGrounds",
+	"CenterLobbyWindows",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
 	"WillowYardsSevenToNine",
 	"OakLaneYards",
 	"BirchCourtYards",
 }
-if not (Levels.LEVEL_14 and Levels.LEVEL_15) then
-	for _, list in
-		{ DOG_JOBS, GARDEN_JOBS, MOW_JOBS, CAR_JOBS, WINDOW_JOBS, BLOWER_JOBS, BROOM_JOBS, TRASH_JOBS }
-	do
-		for i = #list, 1, -1 do
-			if table.find(LEVEL_15_JOBS, list[i]) then
-				table.remove(list, i)
-			end
+-- And the ones for Levels 16 to 18, which have no switch yet.
+local LATER_JOBS = {
+	"CenterClassroom",
+	"CenterTestRoom",
+	"CenterOpenHouse",
+}
+for _, list in
+	{
+		DOG_JOBS,
+		GARDEN_JOBS,
+		MOW_JOBS,
+		CAR_JOBS,
+		WINDOW_JOBS,
+		BLOWER_JOBS,
+		WASHER_JOBS,
+		BROOM_JOBS,
+		TRASH_JOBS,
+	}
+do
+	for i = #list, 1, -1 do
+		local waits = table.find(LEVEL_15_JOBS, list[i]) and not (Levels.LEVEL_14 and Levels.LEVEL_15)
+		if waits or table.find(LATER_JOBS, list[i]) then
+			table.remove(list, i)
 		end
 	end
 end

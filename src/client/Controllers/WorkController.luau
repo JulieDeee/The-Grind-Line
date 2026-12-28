@@ -2280,9 +2280,7 @@ function WorkController.Start()
 				-- The allowance builds up only to one stroke, so arriving at a window wipes nothing
 				-- at once.
 				w.paceBudget += dt * (tool.pace :: number)
-				local rooms = if step.surface == "Fixture" and step.from
-					then Floors.BY_JOB[step.from]
-					else nil
+				local rooms = if step.surface == "Fixture" then Floors.BY_JOB[step.from or w.def.id] else nil
 				local fixtures = if rooms and rooms.fixtures then rooms.fixtures.names else nil
 				while w.paceBudget >= 1 do
 					-- Windows top first; the blower the nearest leaves first.

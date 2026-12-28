@@ -1369,7 +1369,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		LakeDogWalk = 11, NeighborhoodDogWalk = 13,
 		-- (Level 15, off: docs/gameplay/LEVEL_15_IDEAS.md) its single jobs (their own test)
 		ClubPlazaCare = 15, TownHallCare = 15, BigNeighborhoodWalk = 15, FleetWashRouteSix = 15,
-		BandstandLawns = 15, CommunityCenterGrounds = 15,
+		BandstandLawns = 15, CommunityCenterGrounds = 15, CenterLobbyWindows = 15,
+		CenterClassroom = 16, CenterTestRoom = 17, CenterOpenHouse = 18, -- (no switch yet: their own test)
 		-- and the whole properties' stops (their own tests)
 		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
 		OakLaneYards = 15, BirchCourtYards = 15,
@@ -1392,7 +1393,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 77, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, Level 15's six and its properties' five stops; every other one is measured and priced")
+	eq(nPending, 81, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, Level 15's seven, the Center's three for 16 to 18 and its properties' five stops; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -1601,7 +1602,8 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 				then Floors.jobProperty(jobId, npc.address, place)
 				else Leaves.jobProperty(jobId, npc.address, place)
 			grounds[jobId] = ground
-			eq(ground ~= Floors.property(npc.address), true, `{jobId}: not the address's floor`)
+			-- ((Level 15) the Center's lobby is today's lobby sweep's, and says so)
+			eq(place.ground ~= nil or ground ~= Floors.property(npc.address), true, `{jobId}: not the address's floor`)
 			if place.ground == nil then
 				eq(ground ~= npc.address, true, `{jobId}: its own work area`)
 				for other, g in grounds do
@@ -5873,8 +5875,8 @@ test("the approved job table", function()
 		eq(orders[job.order], nil, `{id} order is unique`)
 		orders[job.order] = id
 		local moved = Calls.LEVEL_12_SETTLED and Calls.MOVED_UP[id] == job.unlockLevel -- (Level 13)
-		-- (Levels 14 and 15, being built)
-		local later = (job.unlockLevel == 14 or job.unlockLevel == 15) and job.pending == true
+		-- (Levels 14 to 18, being built)
+		local later = job.unlockLevel >= 14 and job.unlockLevel <= 18 and job.pending == true
 		local ahead = id == "SawyerParkingPainting" and job.unlockLevel == 17 -- (Julie, 2026-12-27)
 		eq(job.unlockLevel >= 1 and (job.unlockLevel <= Levels.MAX_LEVEL or moved or later or ahead), true, `{id} level in range`)
 	end
@@ -8722,7 +8724,8 @@ test("the Commercial Pressure Washer: every washing job, by itself, no range (20
 	eq(table.concat(item.jobs, ","), table.concat(pro.jobs, ","), "the same jobs as the Pro")
 	for jobId, job in Jobs do
 		for _, step in job.steps do
-			if step.tool == "PressureWasher" then
+			-- (Shopping never lists the jobs for a level nobody can reach yet: their own test)
+			if step.tool == "PressureWasher" and not (job.pending and job.unlockLevel > 15) then
 				eq(table.find(item.jobs, jobId) ~= nil, true, `it washes {jobId}`)
 			end
 		end
@@ -22627,6 +22630,7 @@ local FIFTEEN: { [string]: Fifteen } = {
 	-- (the big lawns: the approved list's figures, till they're timed)
 	BandstandLawns = { npcs = "Tran", family = "Outside", older = {}, s = 180, pay = 375, xp = 265 },
 	CommunityCenterGrounds = { npcs = "Collins", family = "Outside", older = {}, s = 225, pay = 470, xp = 260, maple = true },
+	CenterLobbyWindows = { npcs = "Collins", family = "Inside", older = {}, s = 180, pay = 375, xp = 215, maple = true },
 }
 -- A config module as the game loads it with Level 15's switch off, or on (Level 14's stays as it is, on).
 local function withLevel15(on: boolean, name: string): any
@@ -22695,7 +22699,7 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 			eq(job.pending, waiting[id].pending, `{id}: the same either way`)
 		end
 	end
-	eq(n, 6, "six single jobs")
+	eq(n, 7, "seven single jobs")
 	eq(Calls.splitFor(15) == Calls.DISTRICT_SPLIT_15 and Calls.DISTRICT_SPLIT_15.share, 0.9, "90% Westbridge at 15 (Julie: \"2. yes\")")
 	eq(Calls.splitFor(14), Calls.DISTRICT_SPLIT_13, "85% at 14, as before")
 end)
@@ -22891,7 +22895,7 @@ test("Level 15's guide (Util/WorkRoute): round the windows from the closest, and
 	-- litter out of doors
 	for id, job in Jobs do
 		if job.led then
-			eq(job.unlockLevel, 15, `{id}: led all through, at Level 15`)
+			eq(job.unlockLevel >= 15, true, `{id}: led all through, from Level 15 on`)
 		end
 	end
 	eq(Jobs.TownHallCare.led and Jobs.ClubPlazaCare.led, true, "the two with windows, leaves and litter")
@@ -23608,6 +23612,291 @@ test("Level 15's big lawns on the real server: the bandstand, and the Center's b
 	finish(job)
 	_, finished = world.ask(p, "GetWork")
 	eq(finished[job.siteId] ~= nil, true, "and the new ones stay")
+end)
+
+-- (Julie, 2026-12-27: "you can sweep wipe down the counters and chairs and then clean windows but all the windows on
+-- the front not just two. or you can sweep. pressure clean and wipe down the tables and chairs. you can mix it up and
+-- add to over the next few levels"; the figures approved 2026-12-28, docs/gameplay/JOB_LIST_BY_LEVEL.md section 2)
+test("The Community Center's mixes, Levels 15 to 18: the approved figures and steps, each room, and who holds what", function()
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	local fs, luau = require("@lune/fs"), require("@lune/luau")
+	local WANT = {
+		CenterLobbyWindows = {
+			level = 15, s = 180, pay = 375, xp = 215,
+			steps = "Wipe:CenterTestRoom Wipe:CenterLobbyDesk Dust: Grime:WindowCleaning Squeegee:WindowCleaning",
+		},
+		CenterClassroom = { level = 16, s = 150, pay = 315, xp = 180, steps = "Wipe: Dust: Stain:PressureWashing" },
+		CenterTestRoom = { level = 17, s = 135, pay = 280, xp = 165, steps = "Wipe: Dust: Blow:LeafBlowing Trash:GroundsCleanup" },
+		CenterOpenHouse = {
+			level = 18, s = 255, pay = 530, xp = 290,
+			steps = "Wipe:CenterClassroom Dust:CenterClassroom Wipe:CenterLobbyDesk Dust: Grime:WindowCleaning Squeegee:WindowCleaning Stain:PressureWashing",
+		},
+	}
+	-- Shopping's lists with nobody held back: every tool a mix uses must be there when its level opens
+	local source, n = fs.readFile("src/shared/Config/Items.luau"):gsub("local LATER_JOBS = %b{}", "local LATER_JOBS = {}")
+	eq(n, 1, "one list of the later jobs")
+	source, n = source:gsub("local LEVEL_15_JOBS = %b{}", "local LEVEL_15_JOBS = {}")
+	eq(n, 1, "one list of Level 15's")
+	local open = luau.load(source, {
+		debugName = "Items",
+		environment = {
+			require = function(path: string): any
+				return (require :: any)(`../src/shared/Config/{path:gsub("^%./", "")}`)
+			end,
+		} :: any,
+	})()
+	local TOOL = { Broom = "FloorSweeping", Washer = "WindowCleaning", Squeegee = "WindowCleaning", PressureWasher = "PressureWashing", Blower = "LeafBlowing", TrashBag = "GroundsCleanup" }
+	local helped = 0
+	for jobId, want in WANT do
+		local job = Jobs[jobId]
+		eq(job.unlockLevel, want.level, `{jobId}: Level {want.level}`)
+		eq(job.pending, if want.level == 15 and Levels.LEVEL_15 then nil else true, `{jobId}: no call offers it yet`)
+		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
+		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(1.04 * (want.s + 25)), true, `{jobId}: by the framework`)
+		local main = 0
+		for skill, amount in job.skills do
+			main += if skill == "CustomerService" then 0 else amount
+		end
+		eq(main == r5(50 * want.s / 60) and job.skills.CustomerService == 10, true, `{jobId}: its skills`)
+		eq(job.minSeconds <= want.s * 0.45, true, `{jobId}: its minimum`)
+		eq(table.find(NPCs.Collins.jobs, jobId) ~= nil and #NPCs.Collins.needs[jobId] > 0, true, `{jobId}: Mr. Collins asks for it`)
+		eq(MessageTexts.FAMILY[jobId], "Inside", `{jobId}: its thank-you`)
+		eq(job.led, true, `{jobId}: led all through`)
+		local steps = {}
+		for s, step in job.steps do
+			table.insert(steps, `{step.kind}:{step.from or ""}`)
+			if step.sameSpotsAs then
+				eq(job.steps[step.sameSpotsAs].kind, "Grime", `{jobId}: dries the panes it washed`)
+			end
+			if step.kind == "Wipe" then
+				local place = Floors.BY_JOB[step.from or jobId]
+				eq(place.fixtures ~= nil and step.surface, "Fixture", `{jobId} step {s}: something to wipe there`)
+			end
+			local like = (TOOL :: any)[step.tool]
+			for _, item in open.LIST do
+				if like and table.find(item.jobs or {}, like) and item.benefits.steps and item.benefits.steps[step.kind] then
+					helped += 1
+					eq(table.find(item.jobs, jobId) ~= nil, true, `{jobId}: {item.id} helps`)
+				end
+			end
+		end
+		eq(table.concat(steps, " "), want.steps, `{jobId}: the approved order`)
+	end
+	eq(helped, 19, "the bought tools were looked at")
+	for _, item in Items.LIST do
+		for _, jobId in item.jobs or {} do
+			eq(Jobs[jobId].unlockLevel > 15 and jobId:find("^Center") ~= nil, false, `{item.id}: {jobId} isn't listed yet`)
+		end
+	end
+	eq(Jobs.CenterLobbyWindows.outgrownBy, "CenterOpenHouse", "the open house takes over from the first")
+	-- the furniture is what the Center's builder makes, in the rooms it makes
+	local kit = fs.readFile("src/kit/CommunityCenter.luau")
+	for _, name in { "CenterTestRoom", "CenterClassroom", "CenterLobbyDesk" } do
+		local place = Floors.BY_JOB[name]
+		eq(place.y, Floors.PLACES["Community Center"].y, `{name}: one floor height`)
+		for room in place.fixtures.rooms do
+			eq(kit:find(`Build.model(m, "{room}")`, 1, true) ~= nil, true, `{room}: built`)
+		end
+		for piece, look in place.fixtures.names do
+			eq(kit:find(`"{piece}"`, 1, true) ~= nil and look.flat, true, `{name}: {piece}, its top only`)
+		end
+		for i, a in place.areas do
+			eq(a.x1 - a.x0 >= 4 and a.z1 - a.z0 >= 4, true, `{name} area {i}: room to stand`)
+		end
+	end
+	-- the lobby is today's lobby sweep's own work area; the rooms are nobody else's; the lobby's floor stays off
+	-- the clerk's side of the desk and off Mr. Collins's spot by the door
+	local lobby = Floors.BY_JOB.CenterLobbyWindows
+	eq(lobby.ground == Floors.property("Community Center") and Floors.BY_JOB.CenterLobbyDesk.ground == lobby.ground, true, "one lock on the lobby")
+	eq(Floors.BY_JOB.CenterOpenHouse, lobby, "the open house sweeps the same floor")
+	eq(Floors.BY_JOB.CenterTestRoom.ground ~= Floors.BY_JOB.CenterClassroom.ground, true, "two rooms, two locks")
+	eq(Floors.within(lobby.areas, 80, -118), false, "not behind the desk")
+	eq(Floors.within(lobby.keepOut, 51.5, -112.5), true, "not under Mr. Collins")
+	-- all eight front windows, with today's window job
+	eq(Windows.WHOLE["Community Center"].face[1], -1, "the front is done whole")
+end)
+
+test("The Community Center's mixes on the real server: each room's furniture, the floors, all eight windows, the bricks", function()
+	local rbx = require("@lune/roblox")
+	local V, CF = rbx.Vector3, rbx.CFrame
+	-- the three blocks (src/kit/CommunityCenter.luau): solid from outside
+	local BLOCKS = { { 46, 86, -135, -101, 25 }, { 60, 92, -101, -77, 14 }, { 60, 92, -159, -135, 14 } }
+	local WINDOWS = {
+		{ 46, -127.5, 4.2, 8.2 }, { 46, -108.5, 4.2, 8.2 }, { 60, -153.6, 3.8, 7.4 }, { 60, -147, 3.8, 7.4 },
+		{ 60, -140.4, 3.8, 7.4 }, { 60, -95.6, 3.8, 7.4 }, { 60, -89, 3.8, 7.4 }, { 60, -82.4, 3.8, 7.4 },
+	}
+	local world = require("./server-sandbox").new({
+		real = { "JobService" },
+		patch = {
+			Levels = function(source: string): string
+				return (source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = true\n"))
+			end,
+			Jobs = function(source: string): string -- (16 to 18 have no switch yet)
+				local out, n = source:gsub("pending = if def%.level == 15 then LEVEL_15_WAITS else true,", "")
+				eq(n, 1, "the four's one line")
+				return out
+			end,
+		},
+		prepare = function(w: any)
+			local function model(name: string, parent: any): any
+				local m = w.new("Model")
+				m.Name, m.Parent = name, parent
+				return m
+			end
+			local function piece(name: string, x: number, top: number, z: number, wide: number, deep: number, turned: boolean?, parent: any)
+				local part = w.new("Part")
+				part.Name, part.Size, part.Transparency, part.CanQuery = name, V.new(wide, 0.2, deep), 0, true
+				part.CFrame = CF.new(x, top - 0.1, z) * CF.Angles(0, if turned then math.pi / 2 else 0, 0)
+				part.Parent = parent
+			end
+			local center = model("CommunityCenter", w.workspace)
+			for _, at in WINDOWS do
+				local pane = w.new("Part")
+				pane.Name, pane.Material = "Glass", rbx.Enum.Material.Glass
+				pane.Size, pane.CFrame = V.new(0.2, at[4] - 0.5, at[3] - 0.4), CF.new(at[1], 3.6 + at[4] / 2, at[2])
+				pane.Parent = center
+			end
+			local lobby = model("Lobby", model("CenterBlock", center))
+			piece("DeskTop", 77, 5.3, -118, 14.6, 3, true, lobby)
+			piece("Bench", 56.5, 3.2, -103.6, 5, 1.6, false, lobby)
+			local test = model("CertificationOffice", model("SouthWing", center))
+			piece("DeskTop", 70, 5.3, -81, 9.6, 2.8, false, test)
+			for _, z in { -95.5, -89, -82.5 } do
+				piece("DeskTop", 89.6, 4.1, z, 5, 2.6, true, test)
+				piece("Seat", 87, 3.1, z, 1.6, 1.6, false, test)
+			end
+			local class = model("TrainingCenter", model("NorthWing", center))
+			piece("DeskTop", 78.5, 4.1, -154.4, 5, 2.4, false, class)
+			for row = 0, 2 do
+				for _, x in { 77.5, 85.5 } do
+					local z = -148 + row * 4.4
+					piece("DeskTop", x, 3.9, z, 6, 2.2, false, class)
+					piece("Seat", x - 1.5, 3.1, z + 2, 1.6, 1.6, false, class)
+					piece("Seat", x + 1.5, 3.1, z + 2, 1.6, 1.6, false, class)
+				end
+			end
+			rawset(w.workspace, "Raycast", function(_, from: any, by: any, params: any): any
+				if params and params.FilterType == rbx.Enum.RaycastFilterType.Include then
+					for _, part in params.FilterDescendantsInstances do
+						local at = part.CFrame:PointToObjectSpace(from)
+						if by.Y < 0 and math.abs(at.X) <= part.Size.X / 2 and math.abs(at.Z) <= part.Size.Z / 2 then
+							return { Position = V.new(from.X, part.Position.Y + 0.1, from.Z), Instance = part, Normal = V.yAxis }
+						end
+					end
+					return nil
+				elseif by.Y < -20 then
+					return { Position = V.new(from.X, 0, from.Z), Instance = w.new("Folder"), Normal = V.yAxis }
+				elseif by.Y < 0 or (by.Y > 0 and by.Y < 12) then
+					return nil -- (indoors: open floor)
+				end
+				local wall = { IsA = function(_, class: string) return class == "BasePart" end, CanCollide = true, Transparency = 0 }
+				local best = 1
+				for _, b in BLOCKS do
+					local near, far = 0, 1
+					for _, axis in { { "X", b[1], b[2] }, { "Y", 0, b[5] }, { "Z", b[3], b[4] } } do
+						local at, d = from[axis[1] ], by[axis[1] ]
+						if math.abs(d) < 1e-6 then
+							if at < axis[2] or at > axis[3] then
+								near = 2
+							end
+						else
+							local one, two = (axis[2] - at) / d, (axis[3] - at) / d
+							near, far = math.max(near, math.min(one, two)), math.min(far, math.max(one, two))
+						end
+					end
+					if near <= far then
+						best = math.min(best, if near > 0 then near else far)
+					end
+				end
+				return if best < 1 then { Position = from + by * best, Instance = wall, Normal = V.yAxis } else nil
+			end)
+		end,
+	})
+	local JobService = world.service("JobService")
+	local data = world.require("src/Server/Data/Template")
+	data.TotalXP, data.Bank = 200000, 0
+	local p, other = world.join(data), world.join(data)
+	local function free(jobId: string): boolean
+		return JobService.isFree(JobService.siteFor("Collins", jobId, other), other)
+	end
+	local ROOM = { -- what's wiped, by step: the tops it finds and the height of each
+		CenterTestRoom = { [5.3] = true, [4.1] = true, [3.1] = true },
+		CenterLobbyDesk = { [5.3] = true, [3.2] = true },
+		CenterClassroom = { [4.1] = true, [3.9] = true, [3.1] = true },
+	}
+	for _, jobId in { "CenterLobbyWindows", "CenterClassroom", "CenterTestRoom", "CenterOpenHouse" } do
+		local def = world.config("Jobs")[jobId]
+		local site = JobService.siteFor("Collins", jobId, p)
+		eq(site ~= nil and JobService.reserve(p, site), true, `{jobId}: a place to start`)
+		JobService.begin(p, { id = jobId, npcId = "Collins", jobId = jobId, siteId = site })
+		local start = world.last("JobUpdate").target
+		world.moveTo(p, start.X, start.Y + 3, start.Z)
+		world.advance(1)
+		local job = JobService.getJob(p)
+		eq(job.phase, "Working", `{jobId}: at work`)
+		eq(#job.steps, #def.steps, `{jobId}: every step`)
+		if jobId == "CenterLobbyWindows" or jobId == "CenterOpenHouse" then
+			eq(free("FloorSweeping"), false, `{jobId}: the lobby is taken meanwhile`)
+		end
+		for s, step in def.steps do
+			local range = job.steps[s]
+			local n = range.last - range.first + 1
+			if step.kind == "Wipe" then
+				local tops = {}
+				for i = range.first, range.last do
+					tops[math.round(job.spots[i].Y * 10) / 10] = true
+				end
+				local want = ROOM[step.from or jobId]
+				for top in want do
+					eq(tops[top], true, `{jobId} step {s}: the top at {top} is wiped`)
+				end
+				for top in tops do
+					eq(want[top], true, `{jobId} step {s}: nothing else, at {top}`)
+				end
+				eq(n >= 60 and n <= 260, true, `{jobId} step {s}: {n} wipes`)
+			elseif step.kind == "Grime" then
+				local windows, count = {}, 0
+				for i = range.first, range.last do
+					if not windows[job.windowOf[i] ] then
+						windows[job.windowOf[i] ], count = true, count + 1
+					end
+				end
+				eq(count, 8, `{jobId}: all eight front windows`)
+			else
+				eq(n >= 10, true, `{jobId} step {s}: {n} spots`)
+			end
+		end
+		local bank = world.data[p].Bank
+		for s, range in table.clone(job.steps) do
+			local turns = 0
+			while JobService.getJob(p) == job and job.step == s and turns < 300 do
+				turns += 1
+				local list, first: any = {}, nil
+				for i = range.first, range.last do
+					if not job.cleared[i] then
+						local stand = if job.standAt and job.standAt[i] then job.standAt[i] else job.spots[i]
+						first = first or stand
+						if (stand - first).Magnitude < 2.5 and #list < 30 then
+							table.insert(list, i)
+						end
+					end
+				end
+				if first == nil then
+					break
+				end
+				world.moveTo(p, first.X, first.Y + 3, first.Z)
+				world.advance(8)
+				world.send(p, "JobAction", list)
+			end
+			eq(JobService.getJob(p) ~= job or job.step > s, true, `{jobId}: step {s} gets done`)
+		end
+		world.advance(def.estimatedSeconds)
+		eq(JobService.getJob(p), nil, `{jobId}: done`)
+		eq(world.data[p].Bank - bank >= def.pay, true, `{jobId}: paid`)
+		eq(free("FloorSweeping"), true, `{jobId}: and the lobby is free again`)
+	end
 end)
 
 -- (Level 15) Whole properties, in stops (Config/Properties, Util/PropertyRules; docs/gameplay/LEVEL_15_IDEAS.md

@@ -47,7 +47,8 @@ end
 local CLASSES = { Part = "BasePart", MeshPart = "BasePart", Seat = "BasePart" }
 local METHODS = {}
 function METHODS.IsA(self, class)
-	return self.ClassName == class or CLASSES[self.ClassName] == class
+	local base = CLASSES[self.ClassName]
+	return self.ClassName == class or base == class or (class == "PVInstance" and (base == "BasePart" or self.ClassName == "Model"))
 end
 function METHODS.GetAttribute(self, name)
 	return rawget(self, "_attributes")[name]
@@ -115,6 +116,10 @@ function METHODS.PivotTo(self, to)
 			rawget(part, "_props").CFrame = by * part.CFrame
 		end
 	end
+end
+function METHODS.GetPivot(self)
+	local main = if self.ClassName == "Model" then self.PrimaryPart else self
+	return if main then main.CFrame else roblox.CFrame.new()
 end
 function METHODS.AddPersistentPlayer() end
 function METHODS.SetNetworkOwner(self, player)
