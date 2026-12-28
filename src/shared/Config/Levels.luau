@@ -38,10 +38,10 @@ Levels.LEVEL_13 = true
 -- until Julie opens it. It's never on without Level 13.
 Levels.LEVEL_14 = true
 
--- (Level 14) Its forklift part has its own switch, because Julie sees the forklift's picture and drives it
--- on a phone first: the Academy's course, the credential and the three forklift jobs. On, they open with
--- Level 14; without it, or without the forklifts (ForkliftService), nothing of them shows.
-Levels.FORKLIFTS = false
+-- (Level 14) Its forklift part has its own switch: the Academy's course, the credential and the three
+-- forklift jobs. On since 2026-12-27 (Julie: "can you make it live so i can do it on my phone?"). They open
+-- with Level 14; without it, or without the forklifts (ForkliftService), nothing of them shows.
+Levels.FORKLIFTS = true
 
 -- (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-27) The dog walks of Levels 10, 11 and 13. Their own switch:
 -- they're for players from Level 10 on, whatever Level 14 does. Off, they're `pending` (Config/Jobs) and

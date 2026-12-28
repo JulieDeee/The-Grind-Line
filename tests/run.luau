@@ -29040,6 +29040,16 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 	eq(require("@lune/fs").readFile("src/server/Data/Template.luau"):find("\n\tTaught = {},\n", 1, true) ~= nil, true, "a new save has it")
 end)
 
+test("Level 14: the forklift is live, the course, the credential and its three jobs (Julie, 2026-12-27)", function()
+	local Training = require("../src/shared/Config/Training")
+	eq(Levels.LEVEL_14 and Levels.FORKLIFTS, true, "both switches are on")
+	eq(Training.OPEN, true, "the course is open")
+	for id in FORKLIFT_JOBS do
+		eq(Jobs[id].pending, nil, `{id}: rings for a certified operator`)
+	end
+	eq(Levels.HOMES_FOR_SALE, false, "homes for sale stay off")
+end)
+
 test("Level 14's three forklift jobs: the plan's pay and XP, for certified operators, apart from the sweeps", function()
 	local Training = require("../src/shared/Config/Training")
 	local Rules = require("../src/shared/Util/TrainingRules")
