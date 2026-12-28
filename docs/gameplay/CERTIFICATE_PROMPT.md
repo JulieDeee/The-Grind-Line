@@ -45,3 +45,17 @@ for the words is empty. **Uploaded with Julie's yes (2026-12-28): Image `rbxasse
    next come in, with no XP a second time.
 
 **Not on the wall at home** (Julie, 2026-12-28: "No"). It lives in Skills only.
+
+## How the game sends it (Gameplay, 2026-12-28, branch `gameplay/certificate`)
+
+- **Any course in `Config/Training`** has its own `certificate = { school, signed, picture }`. The
+  forklift course's `picture` is the uploaded one. A later course's stays empty until Julie's yes to its upload, and is drawn on plain paper.
+- **`TrainingUpdate`'s view has `certificate` while one is still to be shown:** `{ xp = 250 }` when the player has just passed, and `{}` for one who
+  passed on an earlier visit. The day is `earnedAt` and the title is `credential`, as before. The one sentence is gone.
+- **The player's screen answers `TrainingAction("Seen", course id)`** once it has been up. Until then it's sent again on joining, so a
+  certificate that never got to the screen isn't lost.
+- **It isn't sent while the player is on the course again,** so nothing comes up in front of someone who's driving.
+- **The server's part and the screen's go in together.** With only the server's, a player who passes would see nothing until the screen's is in.
+- **What's saved:** one new part, `CertificatesSeen = { [course id] = true }`. It starts empty, for old saves too, and nothing that's saved today is
+  changed or moved. The credential and its day stay where they are. If the new part were ever lost, the certificate would come up once more, and
+  nothing else would happen: the XP goes with the credential, never with the certificate.

@@ -21,6 +21,7 @@ local CONTROLLER_ORDER = {
 	"SocialController", -- (Milestone 8) invitations and the block list
 	"CareerController", -- (Milestone 9) skill level-ups, the Training Center and Certification Office
 	"AchievementController",
+	"CertificateController", -- (2026-12-28) the certificate for passing a course, before the level-up card
 	"UnlockController",
 	"VehicleController",
 	"DrivingController", -- (Vehicle Gameplay M1) driving, riding along, and every driven vehicle's wheels, lamps and sounds

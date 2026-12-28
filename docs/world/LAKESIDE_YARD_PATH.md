@@ -1,0 +1,64 @@
+# Lakeside Event Rentals: a wider path to the yard door (World, 2026-12-28; proposed, on disk only)
+
+**Status: for Julie's yes** (Executive Development is asking her). Nothing is in Studio. Nothing moves until she says
+yes, because it moves the tent yard's fence and two pallets.
+
+**The find (Gameplay, its turn 2 of the save after 156):** the paved path along the warehouse's north wall to the
+yard door (`Site.Paving.YardPath`, z −730 to −728, x −348 to −284) is only about 1.8 clear between the wall's base
+and the tent yard's fence: 1.80 at the panels, 1.68 at the posts. In a Play, the fence moved 2.4 toward Commerce Way
+with the paving as wide was walked freely.
+
+| File | What it is |
+|---|---|
+| `tools/westbridge-build/EventRental.luau` | `YARD_SHIFT` (0 now, 2.4 on Julie's yes) and `ER.yardPath()` |
+| `tools/westbridge-plan/lakeside-yard-path.luau` | the checks |
+
+## 1. What moves
+
+- **The tent yard's south fence** moves 2.4 north, from z −730 to −732.4: its two runs either side of the gate,
+  their posts and the two corner posts. That's 12 parts. The gate's gap stays where it is, x −329 to −319.
+- **The side fences** (x −346 and −290) end at the new line. Their middle posts stay at z −738.5.
+- **The path's paving** widens with the fence, from 2 to 4.4. It's 4.20 clear at the panels and 4.08 at the posts.
+- **The lawn round the yard** ends at the fence, 2.4 shorter.
+- **The two tent pallets by the gate** move 1.8 further into the yard, to z −735.0. Where they stand now they would
+  cross the moved fence by about 0.9.
+
+**What stays:**
+- the gate's concrete pad (x −329 to −319, z −736 to −730); it now reaches onto the path, 0.12 above it, a small step;
+- the yard door's ramp, still on the path in the gate's gap;
+- the frame tent, the canvas and its stakes, the north fence, the maple and everything on the warehouse's side.
+
+Nothing comes out.
+
+## 2. Checked on disk (`lune run tools/westbridge-plan/lakeside-yard-path`, all pass)
+
+- the path at least 4 clear all along;
+- the frame tent 2.37 from the fence (it was 4.77);
+- the pallets 0.92 from the fence, 0.90 from the canvas and 0.78 from its stakes;
+- the way in from the gate, between the tent and the pallets, 7.35 wide, as before;
+- the pallets beside the gate, not in it, and the maple's ring clear of the fence.
+
+These come from the builder's own numbers, the pallet's from the library's list (4.0 × 2.0 × 3.2). A read-only look
+in Studio checks the pallet's real size, the 12 parts, and that nothing else stands on the new paving.
+
+## 3. Gameplay's part, with it
+
+The lawn's mowing jobs (`Config/WorkSites`: `LakesideGrounds` at Level 13, `LakesideYards` at Level 14) cover the
+lawn round the yard to z −730. With the move, both first areas end at **z −732.4**, so no grass grows on the new
+paving.
+
+The lawn they mow shrinks by 154 of 1,632 square studs (9.4% less). Gameplay says whether the jobs' times or pay
+change; a pay change goes to Julie.
+
+## 4. In Studio, after Julie's yes
+
+1. Set `YARD_SHIFT = 2.4` on disk, so a rebuild matches the place.
+2. Sync `EventRental` into `ServerStorage.WestbridgeKit` by a checked patch.
+3. `require(kit.EventRental).yardPath()`. It moves the 12 fence parts, shortens the two side panels, widens the path
+   and trims the lawn, and moves the two pallets. It changes nothing else, and a second run does nothing.
+4. **Checks:**
+   - nothing new touches anything;
+   - the path walked with the widest body;
+   - the yard's gate and the canvas reached;
+   - no GP_ left.
+5. **Pictures** of the path from both ends, and the yard from the gate.

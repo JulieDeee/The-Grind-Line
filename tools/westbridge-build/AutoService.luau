@@ -1102,7 +1102,7 @@ local function shopFloor(m)
 	quickServiceBay(sh, BAYS[1])
 	twoPostLift(sh, 2, BAYS[2], zc - 0.6, 1)
 	twoPostLift(sh, 3, BAYS[3], zc + 0.6, 2)
-	diagnosticsCart(sh, BAYS[2] + 5.6, -686.0) -- (behind the pier between bays 2 and 3, 1.0 clear of both)
+	diagnosticsCart(sh, BAYS[2] + 4.6, -686.0) -- (1.0 toward bay 2 since 2026-12-28: a player walks out between it and bay 3's pickup, 2.7 clear)
 	alignmentRack(sh, BAYS[4], -680)
 	tyreBay(sh, BAYS[5])
 	-- along the back wall, between bays 3 and 4 (clear of the cars' mirrors): a tool chest turned

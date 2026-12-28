@@ -353,7 +353,7 @@ Executive Development's yes for Interior Design's three points, and the board. R
 - **The walls** are the colours they were. The wood backs make the room read warmer, but the west and front walls still read a cool light grey in Edit's light (S3). Executive Development (2026-12-28): the walls stay as they are; the cool grey is the light, and lighting is Julie's.
 - **Pictures** (`captures/maple-market-westbridge-2026-12-28/`, "after the touch-ups"): S2 from the door, S3 the counter, S4 toward the back, S7 the front east corner, S8 the east wall straight on, S10 the gondola's west side, and P2 a step inside on the iPhone 17 Pro sideways.
 
-### 2.10 For version 156: the warmer walls, the notice board and the flower stand (World, 2026-12-28; on disk only)
+### 2.10 For version 156: the warmer walls, the notice board and the flower stand (World, 2026-12-28; in Studio, not saved)
 
 Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.md) number 6): a warmer white on the walls, the notice board by the door and the flower bucket stand by the counter. **Interior Design agreed all three as planned here (2026-12-28):** the walls, the board's place, size and generated look with the run club's card, and the stand's place, size and generated look. Its own note had put the stand on the counter's shoppers' side; it withdrew that, as it reached into Gameplay's orders spot.
 
@@ -377,7 +377,31 @@ Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.
   - the nine box places, the orders spot and the till untouched.
 - **Made with Studio's generator** in World's version 156 turn (Executive Development's yes: about 5,000 triangles each at most), into `ServerStorage.GrindLineAssets`: `ShopNoticeBoard` and `ShopFlowerStand` (their words are in `NEW_ASSETS`). A moderation refusal stops the turn, and Executive Development is told.
 - **Into the place as it stands:** `touches156()` repaints the lining and puts in the three pieces (the board, the card and its pin, the stand). Nothing else in the shop is built again. A full `build("Interior")` builds them too.
-- **Not checked yet:** how they look, the views' triangles, and the walk past the stand with the widest body. They come with the turn.
+- **In Studio (World's turn 3 of the save after 156, 2026-12-28, not saved):** `touches156()` reported 17 lining parts in the warmer white, the notice board 2.4 × 2.1 × 0.17 and the flower stand 1.9 × 1.2 × 3.2. Nothing they add touches anything.
+  - **The board took seven tries.** The generator kept making something else:
+    - try 1: notices floating past the cork's edge, no frame;
+    - try 2: broken pieces;
+    - try 3: loose notes laid flat in a ring;
+    - try 5: no cork and no frame;
+    - try 6: a pale pink-beige "cork";
+    - try 7: a tiny fragment.
+  - **Try 4 is the one used:** a proper light oak frame round natural cork, with nine plain cards and coloured pins, 2,758 triangles. It came upright, 1.45 × 2.1, so in the library it's widened to 2.4 × 2.1, and the cards become wide index cards. At 1.45 the run club's card, pinned 0.7 off the middle, would have hung off its edge. So the board is 2.4 wide, not 2.8, centred on the same stretch.
+  - **Two small dark marks** sit beside two of its pins. They're not letters.
+  - **Its words, as used:** "a realistic wall-mounted cork pinboard, a rectangle of brown cork in a light oak picture frame, upright, a few white paper notes and index cards pinned on with coloured push pins, no readable words" (NEW_ASSETS keeps the first words; the module wasn't changed again in the turn).
+  - **The stand:** first try, 4,984 triangles: a two-step light wood stand, a bucket of tulips on top and two of bouquets in brown paper below.
+  - **Ownership:** the meshes and textures are owned by the experience's owner (`GetProductInfo` against `game.CreatorId`): the board's mesh 113515725396402 and texture 111335893816246, the stand's 128980682668465 and 110466958045275.
+  - **Interior Design's checks:**
+    - **The buckets** read a plain grey on the simulated iPhone 17 Pro and in Edit: not blue, brass or white.
+    - **The board's notices:** blank cards, no logos and no lettering. The run club's card is the only picture.
+    - **The ways, measured in Edit** (`WB.walkSurvey`, 0.5 squares, a body's height):
+      - Ms. Pham's side to box place 9 past the stand, 4.2 at its narrowest, beside the stand;
+      - the aisle to box place 9, 6.8;
+      - the stand to the middle shelves, 4.8;
+      - the aisle round the counter's back end to Ms. Pham's side, 4.2, by the west window's stool and the counter, as before.
+
+      The widest-body walk itself is QA's, after the turn.
+    - **The views:** the two pieces add 7,742 triangles, against the 40,000.
+  - **Pictures:** `captures/world-turn3-2026-12-28/` (01, 02, 06 and 07 for the shop, and the tries).
 - **Interior Design's checks for the turn, before Julie sees anything:**
   - **The buckets** read a plain mid grey on the simulated phone as well as on a computer: not blue, brass or white. If they don't, the pictures go to Interior Design first, to pick a fix together.
   - **The board's notices:** no logos, no lettering that looks like a brand, no fake words, only faint marks. The run club's card stays the only readable thing.
@@ -539,7 +563,7 @@ Executive Development's answer to the leaves at head height (section 3.6, "Found
   - S1 and S5 in Play with the screens hidden;
   - W1 the promenade from the usual camera behind the widest body.
 
-### 3.8 The planters' flowers kept inside their sides (World, 2026-12-28; on disk only, not in Studio)
+### 3.8 The planters' flowers kept inside their sides (World, 2026-12-28; in Studio, not saved)
 
 Executive Development: in S7, some flower leaves come out through the planters' cream sides, under the coping. The fix goes into Studio with whatever Julie decides about the planters (Executive Development has recommended stone planters and black posts; nothing of that is built or drawn here).
 
@@ -553,9 +577,9 @@ Executive Development: in S7, some flower leaves come out through the planters' 
   - 19 of the 24 flowers move in, by up to 1.49; the other five are inside already;
   - three Daisies are made a little smaller: the south garden's west planter's to 0.96 of its size, and the two corner planters' (3.2 inside) to 0.85 and 0.82. Turned any way they are 0.3 to 0.4 too wide for those two;
   - after it, nothing passes a side or the coping's edge.
-- **Not checked yet:** how it looks. The pictures (S7 and S8 again) come with the Studio turn that builds the planters.
+- **In Studio** (World's turn 3 of the save after 156, 2026-12-28, not saved): `build("Planters")` reported `inside: 19 moved, 3 smaller`, as worked out above: Planter3's Daisies to 0.96, Planter5's to 0.85 and Planter6's to 0.82, and nothing passes a side (0.00 out at most). No clump came out. Pictures: `captures/world-turn3-2026-12-28/` 04, 08 and 09.
 
-### 3.9 Stone planters and black posts, for version 156 (World, 2026-12-28; on disk only)
+### 3.9 Stone planters and black posts, for version 156 (World, 2026-12-28; in Studio, not saved)
 
 Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.md) number 5).
 
@@ -568,7 +592,10 @@ Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.
   - `paintPosts()` repaints them where they stand, so the benches, lamps and bins aren't built again.
 - **In Studio** (World's version 156 turn): `build("Planters")` (the sides and the flowers together), then `paintPosts()`.
 - **Triangles:** no new meshes, so the square stays where it was, under its 600,000. They are read again in the turn.
-- **Not checked yet:** how the stone and the black read on a computer and on the simulated phone. S1, S5, S7 and S8 again come with the turn.
+- **In Studio** (World's turn 3 of the save after 156, 2026-12-28, not saved): 6 planters, their 24 sides in Sandstone (198, 175, 137), the 48 plants inside them; `paintPosts()` reported 16 post parts painted black (8 bollards, 8 caps, 46, 43, 40).
+  - **On a computer and on the simulated iPhone 17 Pro:** the posts read a plain near-black, not navy or brass. The planters' sunny sides read a warm sandstone; their shaded sides read a grey stone, darker than the coping, which still reads as a cap.
+  - **Triangles:** no new meshes, so the square is where it was.
+  - **Pictures:** `captures/world-turn3-2026-12-28/` 03 and 04 (computer), 08, 09 and 10 (phone).
 
 ## 4. For Julie, in one list
 

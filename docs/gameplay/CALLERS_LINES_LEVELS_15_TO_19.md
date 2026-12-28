@@ -1,6 +1,9 @@
 # What callers say in the new jobs, Levels 15 to 19
 
-For Julie, 2026-12-28. Every line is copied from the game's files. **No player hears any of it yet,** and any line can still change.
+For Julie, 2026-12-28. Every line is copied from the game's files. **No player hears any of it yet.**
+
+**Level 15's nine lines are approved** (Julie, 2026-12-28: "Yes, use them"; docs/world/APPROVALS_2026-12-28.md). If the timing changes what one of
+those jobs includes, its line is made true to the job again. The rest of this page hasn't been shown to Julie yet, and any of it can still change.
 
 - **A call starts with the caller's own greeting,** as today: "Hello! This is Mr. Collins at the Community Center. Your name keeps coming up for sweeping…" Then comes the line below. Next time, the
   line comes after a shorter greeting.
@@ -8,7 +11,7 @@ For Julie, 2026-12-28. Every line is copied from the game's files. **No player h
 - **Every call fits on a phone held upright.** With its greeting it's never longer than 230 letters.
 - What Mr. Langford and Mr. Collins say about the two whole properties is approved already, so it isn't here.
 
-## Level 15
+## Level 15: approved
 
 | Caller | Job | What they say |
 |---|---|---|

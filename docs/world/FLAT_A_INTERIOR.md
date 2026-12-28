@@ -855,3 +855,72 @@ version numbers in section 15):
 - One picture of a room door's gold-coloured handle next to the silver kitchen or bathroom. QA found A2's door
   hardware is the building's own, gold-coloured (190, 170, 120; the front door's knob 214, 170, 72). Executive
   Development will ask Julie whether door handles should follow the finish. Nothing about them changes before her yes.
+
+**What the turn found (turn 5 of the save after 156, 2026-12-28, in Studio's Edit, not saved):**
+- **In Studio:** the three modules equal main 16bb4f3. Players see the pale silver in the kitchen, and on the bath's mixer,
+  riser and shower head. The rail and the edge stay off.
+- **Pictures:** `captures/metal-finishes-v156/` (not in git). 01 to 28 are single pictures; 30 to 36 are Silver, Chrome
+  and Gold side by side (the kitchen; the bath from the tap end and across to the basin, each with and without the rail
+  and the edge; the phone's bath and kitchen).
+- **The pale silver on the white tiles:** faint. The approved colour isn't changed. One suggestion picture (16) shows the
+  bathroom's tiles a little warmer and darker (214, 210, 202), where the silver shows clearly. Nothing is built for it.
+- **On the phone:** silver and chrome stay light grey, and gold reads gold. Nothing reads as brass or charcoal.
+- **The ceiling lights' rims and canopies:** plain grey on the phone. Left as they are.
+- **The basin's tap:** not a part of its own. The vanity (`GrindLineAssets.SawyerVanity`) is one painted model, cabinet,
+  basin and tap together. The tap stays as it is in every finish unless the vanity is replaced. Nothing changed.
+- **The door handles:** picture 17 shows the bathroom door's gold-coloured handle beside the silver shower. Nothing
+  changed.
+
+**Chrome told apart from silver (Executive Development's look at the turn-5 pictures, 2026-12-28; a proposal for
+Julie, nothing changed):**
+- **The problem, measured from the pictures:** silver and chrome show nearly the same light grey. On the fridge door
+  they show as 189, 190, 192 and 173, 173, 174; on the bath's riser 230, 223, 211 and 220, 212, 198. On the colour
+  difference scale (2 is just visible side by side, 10 is easy to see, about 25 reads as another colour at a glance)
+  they are 6 apart in the kitchen and 4 in the bathroom. The phone shows the same as the computer to within 2 or 3,
+  since both finishes are smooth plastic, not Roblox's Metal.
+- **Estimates for other chromes,** from a simple light model fitted to the measured silver and chrome at each spot
+  (gold, measured too, checks to within about 5). All smooth plastic, shine 0.05 unless noted:
+
+| Chrome | Shows on the fridge (phone) | Apart from silver: kitchen / bath | Apart from the white tiles |
+|---|---|---|---|
+| Now: 202, 201, 199 | 175, 175, 175 | 6 / 4 | 7 |
+| A: 184, 188, 196 | 160, 164, 173 | 11 / 10 | 3 (lost on the tiles) |
+| B: 166, 171, 180 | 145, 150, 159 | 16 / 16 | 7 |
+| B with shine 0.1 | 143, 149, 158 | 17 / 18 | 9 |
+| **D: 150, 156, 166** | **132, 137, 147** | **21 / 22** | **13** |
+
+- **What that shows:**
+  - A small step deeper is worse in the bathroom: it matches the tiles.
+  - More shine adds only 1 or 2, and on a computer a shine of 0.1 already shows the sky's blue (section 14).
+  - Only a clearly deeper, cool grey stands apart from both the silver and the tiles.
+- **The proposal:** chrome as D, smooth plastic 150, 156, 166, shine 0.05, with B as the milder choice.
+  - D is cool but not blue: its blue is 16 above its red.
+  - D is a mid grey, far from the very dark greys (36 to 64) that read navy in shade. Its smooth plastic doesn't take
+    on the brass or charcoal that Roblox's Metal shows on phones.
+  - Silver, gold and the prices stay as approved.
+- **Before Julie decides:** pictures of D and B from the turn-5 spots, on a computer and the simulated phone, in a
+  Studio turn Executive Development gives. The picture tool takes `chrome = { r, g, b, shine }`, drawn on the play
+  server only.
+  - If she picks one, two lines change: `Interiors.METAL_FINISHES.Chrome` and the test that pins chrome's colour.
+- **The flat swatches:** `captures/metal-finishes-v156/40-ESTIMATE-chrome-options.png` (estimates, not game
+  pictures).
+
+**Chrome's pictures (Interior Design's picture turn, 2026-12-28, 17:51 to 17:57; Play only, nothing in Edit, the config
+unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to 45 are "Silver | Chrome now | B | D"
+(kitchen, bath from the tap end, bath close up; on the computer, then on the phone), and 46 and 47 compare D with E.
+- **Measured on screen** (distance from silver):
+
+| Chrome | Fridge, computer | Fridge, phone | Bath riser | Blue over red, fridge |
+|---|---|---|---|---|
+| Now: 202, 201, 199 | 6 | 6 | 4 | +1 |
+| B: 166, 171, 180 | 17 | 17 | 21 | +21 |
+| D: 150, 156, 166 | 23 | 23 | 26 | +27 |
+| E: 154, 155, 156 (an extra) | 22 | 22 | about 25 | +14 |
+
+- **What the pictures show:**
+  - The estimates were close on distance: B, D and E all stand apart from silver.
+  - In the bathroom, all three show as a clear darker line on the tiles, where silver shows lighter.
+  - B and D lean blue more than estimated, on the phone too. They read blue-grey rather than steel.
+  - E, a deeper neutral grey, is almost as far from silver as D, with half the blue. It reads as grey steel.
+- **For Julie:** E for a grey steel chrome, or D for a cooler, bluer one. Silver, gold and the prices stay as approved.
+  Chrome changes only on her yes.

@@ -137,6 +137,18 @@ return function(given)
 		eq(longest > 105, true, "the long one is near 2 minutes")
 	end)
 
+	test("the boats' models: their oarlocks and oars are where the server's rig has them", function()
+		local kit = require("@lune/fs").readFile("tools/westbridge-build/VehicleKit.luau")
+		local L, F = Boats.FIT.lock, Boats.FIT
+		eq(kit:find(`lock = V({L.x}, {L.y}, {L.z})`, 1, true) ~= nil, true, "the oarlocks")
+		local mid, long = kit:match("Oar = { mid = V%(([%d.]+), 0, 0%), size = V%(([%d.]+)")
+		near(tonumber(mid) + tonumber(long) / 2, F.outboard, 0.02, "the blade's end")
+		near(tonumber(long) / 2 - tonumber(mid), F.inboard, 0.02, "the handle's end")
+		for _, b in Boats.BOATS do
+			eq(kit:find(`{b.id} = "{b.model}"`, 1, true) ~= nil, true, b.model)
+		end
+	end)
+
 	test("a buoy counts only when the boat crosses its line, on the right side of it", function()
 		local gate = { x = 0, z = 0, outX = 0, outZ = -1, reach = 13, short = 2 }
 		local function pass(x0, z0, x1, z1)

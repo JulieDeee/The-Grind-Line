@@ -273,6 +273,11 @@ function DriveTestController.Start()
 		if not built then
 			build()
 		end
+		-- (Level 15) rowing: this button makes way, and the list is back with the time once it's over
+		toggle.Visible = data.rowing == nil
+		if data.rowing == nil and lastData and lastData.rowing then
+			panel.Visible = true
+		end
 		lastData = data
 		fill(data)
 		message.Text = if type(data.message) == "string" then data.message else ""
