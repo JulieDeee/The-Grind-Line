@@ -649,6 +649,13 @@ sink and fridge) and 45.
 - A2's front door stood open in two pictures (38 and 44) and shut in the others, in the same plays, with no one
   near it. It's the shell's door, not the interior's; noted for Residential.
 - A real phone.
+- **From QA's check of the visit (item 12, all passed; docs/gameplay/CONDO_VISIT_QA.md, main 02f5b7f):**
+  - The first Natural Retreat drawing on the simulated iPhone 17 Pro printed a warning three times. It was about
+    the Natural Retreat bed's picture (rbxassetid://105541074659193): "No asset content representation found". The
+    picture still loaded and the bed drew with it. It didn't print on the iPhone 7. It's to watch on a real phone,
+    with nothing to fix yet.
+  - A2's balcony door is fixed glass that blocks the way and has no prompt, so nobody can step onto the balcony.
+    It's the shell, not the interior; for Residential.
 
 ## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; on disk, not in Studio yet)
 
