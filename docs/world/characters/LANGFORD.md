@@ -55,6 +55,41 @@ and never while a playtest runs.
 > collar shows at the neck. Straight full-length charcoal-grey trousers, plain dark grey with no blue or brown tint.
 > Dark brown leather lace-up shoes.
 
+### The second round's words (Executive Development, 2026-12-28)
+
+Executive Development asked for one more round before Julie decides, so she has two drafts to choose from. It also
+set the three things to fix:
+- the skin as warm and as light as the portrait's;
+- the brows lower and relaxed, with a calm, friendly smile;
+- the silver zip.
+
+The first draft is kept as it is.
+
+**The portrait, sampled:** the cheeks and forehead are about (180–200, 100–120, 65–85), a warm golden brown. The first
+draft's face in the office reads about (75–140, 15–50, 2–15), much darker and redder. In daylight it is still dark
+and red (picture 04a), so most of the difference is the generator's colour, not only the window behind him. A
+picture lit from the front checks this.
+
+Everything else stays word for word: the build, the locs, the beard, the green, the collar, the trousers and the
+shoes. The changed words are in bold.
+
+> A friendly, **calm** and confident Black man about 44 years old with realistic adult human proportions: about seven
+> and a half heads tall, a normal-sized head, average height and a fit, solid build. Premium stylized realism, like a
+> high-quality modern 3D animated film, not chibi, not cartoonish. Short neat black locs, about ear length, **ending
+> above the jaw,** with a little grey at the temples. **Warm medium-brown skin with a golden undertone, the light warm
+> brown of caramel, not dark, not deep and not reddish.** Warm brown eyes, **relaxed and softly crinkled from smiling.
+> Natural, relaxed eyebrows sitting low and level just above the eyes, not raised and not arched.** A short trimmed
+> black beard with grey on the chin. **A calm, friendly, easy smile showing the upper teeth, warm and relaxed, never
+> surprised or wide-eyed.** No glasses, no hat. A fern-green knit quarter-zip pullover, the deep forest green of a
+> fern leaf, not olive, not teal and not bright green, with **a bright, shiny silver metal zip and a long silver zip
+> pull, half open and clearly visible down the front,** over a crisp white collared shirt whose **pointed, buttoned
+> collar** shows at the neck. Straight full-length charcoal-grey trousers, plain dark grey with no blue or brown tint.
+> Dark brown leather lace-up shoes.
+
+**The tries:** up to three, two at a time at most.
+1. **Tries 2a and 2b:** these words, generated twice, since one generation can drift on its own.
+2. **Try 2c, only if needed:** one more, with the words pushed further on whatever both of those missed.
+
 ## Seated, for the pictures
 
 - **The arms first:** if the body comes in an A-pose, the arms are turned down, as Mrs. Henderson's were. The
