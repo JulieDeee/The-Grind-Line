@@ -48,7 +48,8 @@ for the words is empty. **Uploaded with Julie's yes (2026-12-28): Image `rbxasse
 
 ## How the game sends it (Gameplay, 2026-12-28, branch `gameplay/certificate`)
 
-- **Any course in `Config/Training`** has its own `certificate = { school, signed, picture }`. `picture` stays empty until Julie's yes to the upload.
+- **Any course in `Config/Training`** has its own `certificate = { school, signed, picture }`. The
+  forklift course's `picture` is the uploaded one. A later course's stays empty until Julie's yes to its upload, and is drawn on plain paper.
 - **`TrainingUpdate`'s view has `certificate` while one is still to be shown:** `{ xp = 250 }` when the player has just passed, and `{}` for one who
   passed on an earlier visit. The day is `earnedAt` and the title is `credential`, as before. The one sentence is gone.
 - **The player's screen answers `TrainingAction("Seen", course id)`** once it has been up. Until then it's sent again on joining, so a

@@ -40,8 +40,9 @@ export type Course = {
 	-- The grounds, x and z: a player who goes this far away has left the course.
 	grounds: { x0: number, x1: number, z0: number, z1: number },
 	-- (Julie, 2026-12-28) The certificate for passing it: what's written on it beside the player's name, the
-	-- credential and the day. `picture`: the paper, uploaded only on Julie's yes ("": not yet, so it's drawn
-	-- plain). (docs/gameplay/CERTIFICATE_PROMPT.md)
+	-- credential and the day. `picture`: the paper with its border and seal, 3:2 and with no words on it, uploaded
+	-- only on Julie's yes ("": none yet, so it's drawn plain). (docs/gameplay/CERTIFICATE_PROMPT.md: where the
+	-- words fit)
 	certificate: { school: string, signed: string, picture: string },
 	stages: { Stage },
 }
@@ -64,7 +65,7 @@ Training.COURSES = {
 		certificate = {
 			school = "Transportation & Logistics Academy",
 			signed = "Mrs. Ingram, T&L Academy",
-			picture = "",
+			picture = "rbxassetid://106610794590234", -- (Julie's yes, 2026-12-28)
 		},
 		stages = {
 			{

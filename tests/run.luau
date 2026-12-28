@@ -31356,8 +31356,11 @@ test("a course's certificate: to be shown from the moment it's passed until it h
 	local Rules = require("../src/shared/Util/TrainingRules")
 	for _, course in Training.COURSES do
 		eq(#course.certificate.school > 0 and #course.certificate.signed > 0, true, `{course.id}: who it's from`)
+		local picture = course.certificate.picture
+		eq(picture == "" or picture:match("^rbxassetid://%d+$") ~= nil, true, `{course.id}: its picture`)
 	end
 	local course = Training.byId.ForkliftOperator
+	eq(course.certificate.picture, "rbxassetid://106610794590234", "the forklift course's paper")
 	eq(course.certificate.school .. " / " .. course.certificate.signed, "Transportation & Logistics Academy / Mrs. Ingram, T&L Academy", "as the page has it")
 	local now = { level = 14, onJob = false, atEvent = false, room = true, ready = true, justPassed = false }
 	local data: any = { Certified = {}, Taught = { ForkliftOperator = 2 } }
