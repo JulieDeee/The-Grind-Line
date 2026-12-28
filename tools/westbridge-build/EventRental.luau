@@ -60,7 +60,15 @@ local PLOT = { x0 = -348, x1 = -238, z0 = -749, z1 = -656 }
 local WH = { x0 = -348, x1 = -284, z0 = -728, z1 = -664, eave = 26, top = 28 }
 local FB = { x0 = -284, x1 = -246, z0 = -728, z1 = -676, eave = 20, top = 22 }
 local CANOPY = { x0 = -282, x1 = -250, z0 = -744, z1 = -730, eave = 9, peaks = { 15, 16, 15 } }
-local YARD = { x0 = -346, x1 = -290, z0 = -747, z1 = -730 } -- the tent yard
+-- (Proposed 2026-12-28, for Julie's yes) The path along the warehouse's north wall to the yard door is only 1.8 clear
+-- between the wall's base and the tent yard's fence (Gameplay's find). YARD_SHIFT moves the yard's south fence that far
+-- north, toward Commerce Way, and the path's paving widens with it (2 to 4.4; 4.1 clear at the posts):
+--   the lawn ends at the fence; the side fences end there too, their middle posts staying where they are;
+--   the two tent pallets step 1.8 further into the yard, clear of the fence (PALLET_Z); the gate's pad stays as it is.
+-- 0 builds the yard as before. ER.yardPath() makes the same change in the place, without rebuilding the site.
+local YARD_SHIFT = 0 -- 2.4 once Julie says yes
+local YARD = { x0 = -346, x1 = -290, z0 = -747, z1 = -730 - YARD_SHIFT } -- the tent yard
+local PALLET_Z = YARD_SHIFT > 0 and -735.0 or -733.2 -- the tent pallets' middles (3.2 deep)
 local STAFF = { x0 = -284, x1 = -240, z0 = -676, z1 = -656 }
 -- the truck well: side walls 1 thick, their inner faces at z -708 (as drawn) and -664 (the vehicle
 -- checks, event-rental-checks "built"); the pad at the docks, the ramp up to the Service Road
@@ -531,7 +539,7 @@ function ER.site()
 	WB.rect(pv, "RearStrip", WH.x0, WH.z1, STAFF.x0, PLOT.z1, 0, Y, L.asphalt)
 	WB.rect(pv, "StaffYard", STAFF.x0, STAFF.z0, STAFF.x1, STAFF.z1, 0, Y, YARDC)
 	WB.rect(pv, "YardPath", WH.x0, YARD.z1, WH.x1, WH.z0, 0, Y, YARDC)
-	WB.rect(pv, "YardPad", YARDDOOR.x0 - 1, -736, YARDDOOR.x1 + 1, YARD.z1, 0, 0.32, YARDC)
+	WB.rect(pv, "YardPad", YARDDOOR.x0 - 1, -736, YARDDOOR.x1 + 1, -730, 0, 0.32, YARDC) -- (stays put with YARD_SHIFT)
 	-- the warehouse's ground-level doors: short ramps up to the floor (the yard, rear and staff doors)
 	ramp(pv, "DoorRamp", YARDDOOR.x0, -731, YARDDOOR.x1, WH.z0, Y, FLOOR, "S", YARDC)
 	ramp(pv, "DoorRamp", -300.5, WH.z1, -295.5, WH.z1 + 2.5, Y, FLOOR, "N", YARDC)
@@ -598,7 +606,8 @@ function ER.site()
 	-- the low plum fence round the tent yard (a gap for the yard door's path)
 	local ty = WB.model(m, "TentYard")
 	local FH = 3.4
-	local function fence(x0, z0, x1, z1, skip0)
+	-- (`at`: the posts' places along the run, instead of evenly spaced)
+	local function fence(x0, z0, x1, z1, skip0, at)
 		local alongX = math.abs(x1 - x0) > math.abs(z1 - z0)
 		local len = alongX and (x1 - x0) or (z1 - z0)
 		local n = math.max(1, math.ceil(len / 9))
@@ -607,15 +616,19 @@ function ER.site()
 		else
 			WB.rect(ty, "FencePanel", x0 - 0.08, z0, x0 + 0.08, z1, 0.5, FH - 0.2, PLUMRIB)
 		end
-		for k = skip0 and 1 or 0, n do
-			local t = len * k / n
-			local x, z = alongX and x0 + t or x0, alongX and z0 or z0 + t
+		local places = at or {}
+		if not at then
+			for k = skip0 and 1 or 0, n do table.insert(places, (alongX and x0 or z0) + len * k / n) end
+		end
+		for _, a in places do
+			local x, z = alongX and a or x0, alongX and z0 or a
 			WB.rect(ty, "FencePost", x - 0.2, z - 0.2, x + 0.2, z + 0.2, 0.3, FH, GRAPHITE)
 		end
 	end
 	fence(YARD.x0, YARD.z0, YARD.x1, YARD.z0)
-	fence(YARD.x0, YARD.z0, YARD.x0, YARD.z1, true)
-	fence(YARD.x1, YARD.z0, YARD.x1, YARD.z1, true)
+	-- the side fences' middle posts at -738.5, where they stood before YARD_SHIFT
+	fence(YARD.x0, YARD.z0, YARD.x0, YARD.z1, true, { -738.5, YARD.z1 })
+	fence(YARD.x1, YARD.z0, YARD.x1, YARD.z1, true, { -738.5, YARD.z1 })
 	fence(YARD.x0, YARD.z1, YARDDOOR.x0 - 1, YARD.z1, true)
 	fence(YARDDOOR.x1 + 1, YARD.z1, YARD.x1, YARD.z1)
 	R(ty, "FencePost", YARD.x1 - 0.2, YARD.z1 - 0.2, YARD.x1 + 0.2, YARD.z1 + 0.2, 0.3, FH, GRAPHITE)
@@ -627,7 +640,7 @@ function ER.site()
 	for _, p in { { -318, -745 }, { -300, -745 }, { -318, -737.5 }, { -300, -737.5 } } do
 		R(ty, "Stake", p[1] - 0.12, p[2] - 0.12, p[1] + 0.12, p[2] + 0.12, 0.3, 0.6, DARKS)
 	end
-	for _, x in { -316.5, -311.5 } do prop(ty, "tentPallet", V(x, 0.3, -733.2), V(0, 0, -1), nil, "solid") end
+	for _, x in { -316.5, -311.5 } do prop(ty, "tentPallet", V(x, 0.3, PALLET_Z), V(0, 0, -1), nil, "solid") end
 
 	-- trees: a maple on the lawn by the forecourt (clear of the yard fence), one in the staff yard;
 	-- the sandstone-edged bed on the forecourt between the canopy and the monument. (The finishing
@@ -1780,6 +1793,64 @@ local SECTIONS = {
 	Studio = ER.studio,
 	Warehouse = ER.warehouse,
 }
+
+-- YARD_SHIFT in the place, without rebuilding the site: the tent yard's south fence (its two runs, their posts and
+-- the corner posts) moves `shift` north; the side fences' panels end at it; the path's paving widens to meet it; the
+-- lawn ends at it; the two tent pallets move to PALLET_Z. Nothing else moves or comes out. A second run does nothing.
+function ER.yardPath(shift)
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	shift = shift or YARD_SHIFT
+	if shift <= 0 then return "[EventRental] YARD_SHIFT is 0: nothing to do" end
+	local OLD, NEW = -730, -730 - shift
+	local PZ = -735.0 -- PALLET_Z once YARD_SHIFT is set
+	local site = root():FindFirstChild("Site")
+	local ty = site and site:FindFirstChild("TentYard")
+	local pv = site and site:FindFirstChild("Paving")
+	local lw = site and site:FindFirstChild("Lawns")
+	assert(ty and pv and lw, "Lakeside's Site has no TentYard, Paving or Lawns")
+	local function zs(p) return p.Position.Z - p.Size.Z / 2, p.Position.Z + p.Size.Z / 2 end
+	local function setZ(p, z0, z1)
+		p.Size = Vector3.new(p.Size.X, p.Size.Y, z1 - z0)
+		p.CFrame = CFrame.new(p.Position.X, p.Position.Y, (z0 + z1) / 2)
+	end
+	local near = function(a, b) return math.abs(a - b) < 0.05 end
+	for _, p in ty:GetChildren() do
+		if p:IsA("BasePart") and p.Name == "FencePost" and near(p.Position.Z, NEW) then
+			return "[EventRental] the tent yard's fence is already at z " .. NEW .. ": nothing done"
+		end
+	end
+	local moved, ends, path, lawn, pallets = 0, 0, 0, 0, 0
+	for _, p in ty:GetChildren() do
+		if p:IsA("BasePart") and (p.Name == "FencePanel" or p.Name == "FencePost") then
+			local z0, z1 = zs(p)
+			if near(p.Position.Z, OLD) and p.Size.Z < 0.5 then
+				p.CFrame = p.CFrame + Vector3.new(0, 0, -shift)
+				moved += 1
+			elseif p.Name == "FencePanel" and near(z1, OLD) and p.Size.Z > 1 then
+				setZ(p, z0, NEW)
+				ends += 1
+			end
+		elseif p:IsA("Model") and p.Name == "EventTentPallet" then
+			local cf = p:GetBoundingBox()
+			p:PivotTo(p:GetPivot() + Vector3.new(0, 0, PZ - cf.Position.Z))
+			pallets += 1
+		end
+	end
+	for _, p in pv:GetChildren() do
+		if p:IsA("BasePart") and p.Name == "YardPath" then
+			local z0, z1 = zs(p)
+			if near(z0, OLD) then setZ(p, NEW, z1) path += 1 end
+		end
+	end
+	for _, p in lw:GetChildren() do
+		if p:IsA("BasePart") and p.Name == "Lawn" then
+			local z0, z1 = zs(p)
+			if near(z1, OLD) and near(p.Position.X - p.Size.X / 2, WH.x0) then setZ(p, z0, NEW) lawn += 1 end
+		end
+	end
+	return string.format("[EventRental] the tent yard's south fence: %d parts moved %.1f north; %d side panels end at z %.1f; the path's paving %d widened to %.1f; the lawn %d ends at the fence; %d tent pallets at z %.1f",
+		moved, shift, ends, NEW, path, WH.z0 - NEW, lawn, pallets, PZ)
+end
 
 function ER.build(name)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
