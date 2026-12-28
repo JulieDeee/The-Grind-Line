@@ -2351,7 +2351,7 @@ local function build()
 	})
 	ui.handle = handle
 	local dragStart: Vector3? = nil
-	handle.InputBegan:Connect(function(input)
+	local function pull(input: InputObject)
 		if
 			state.open
 			and (
@@ -2360,6 +2360,31 @@ local function build()
 			)
 		then
 			dragStart = input.Position
+		end
+	end
+	handle.InputBegan:Connect(pull)
+	-- (2026-12-28) That strip lies over most of the bell, so only the bell's lower edge answered. The bell has
+	-- a button of its own above the strip: a tap switches it, and a pull that starts on it is still a pull.
+	local bell = make("TextButton", {
+		Name = "BellTap",
+		Position = UDim2.fromOffset(BEZEL + 56, BEZEL + 2), -- (where statusBar draws the bell)
+		Size = UDim2.fromOffset(36, 36),
+		BackgroundTransparency = 1,
+		Text = "",
+		ZIndex = 21,
+		Parent = holder,
+	})
+	ui.bellTap = bell
+	local pressedAt: Vector3? = nil
+	bell.InputBegan:Connect(function(input)
+		pressedAt = input.Position
+		pull(input)
+	end)
+	bell.Activated:Connect(function(input)
+		local from = pressedAt
+		pressedAt = nil
+		if not from or (input.Position - from).Magnitude < 12 then
+			toggleVibrate()
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input)
@@ -2769,6 +2794,7 @@ local function fit()
 	-- Drag the top edge down to put it away: the whole edge, or on a full-screen phone the middle
 	-- (its corners hold the time and the close button); the expanded phone closes from its rail.
 	ui.handle.Visible = not expanded
+	ui.bellTap.Visible = not expanded and not L.full -- (there the strip isn't over the bell)
 	ui.handle.AnchorPoint = Vector2.new(0.5, 0)
 	ui.handle.Position = UDim2.fromScale(0.5, 0)
 	ui.handle.Size = if L.full then UDim2.fromOffset(80, 40) else UDim2.new(1, 0, 0, 40)

@@ -416,6 +416,106 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 		end
 	)
 
+	test(
+		"the phone's bell: a tap anywhere on it switches it, and the strip over it still pulls the phone down",
+		function()
+			local source = fs.readFile("src/client/Controllers/PhoneController.luau"):gsub("\r\n", "\n")
+			local function signal(): any
+				local heard = {}
+				return {
+					Connect = function(_, fn)
+						table.insert(heard, fn)
+					end,
+					fire = function(input)
+						for _, fn in heard do
+							fn(input)
+						end
+					end,
+				}
+			end
+			local buttons, input = {}, { InputChanged = signal(), InputEnded = signal() }
+			local switched, phone = 0, { open = true, at = 0 }
+			local from = source:find("local handle = make(", 1, true) :: number
+			local to = source:find("-- Desktop: click the peeking phone", from, true) :: number
+			luau.load(source:sub(from, to - 1), {
+				debugName = "the bell and the strip",
+				environment = {
+					ui = {},
+					state = { open = true, scale = 1, auto = false },
+					holder = phone,
+					BEZEL = BEZEL,
+					DISMISS_DRAG = 90,
+					UserInputService = input,
+					positions = function()
+						return roblox.UDim2.fromOffset(0, 0)
+					end,
+					setOpen = function(on)
+						phone.open = on
+					end,
+					toggleVibrate = function()
+						switched += 1
+					end,
+					make = function(_, props)
+						props.InputBegan, props.Activated = signal(), signal()
+						table.insert(buttons, props)
+						return props
+					end,
+					UDim2 = roblox.UDim2,
+					Vector2 = V2,
+					Enum = E,
+				},
+			})()
+			-- the bell as statusBar draws it, inside the phone's edge
+			local x, y, w, h = source:match(
+				'Name = "RingMode",\n%s+Position = UDim2%.fromOffset%((%d+), (%d+)%),\n%s+Size = UDim2%.fromOffset%((%d+), (%d+)%)'
+			)
+			x, y, w, h = BEZEL + tonumber(x), BEZEL + tonumber(y), tonumber(w), tonumber(h)
+			-- a finger down at one place and up at another; the topmost button under it hears it
+			local function finger(px: number, py: number, down: number)
+				switched, phone.open = 0, true
+				local function at(b: any): boolean
+					local wide = b.Size.X.Scale == 1
+					return (
+						wide or (px >= b.Position.X.Offset and px < b.Position.X.Offset + b.Size.X.Offset)
+					)
+						and py >= (if b.Position then b.Position.Y.Offset else 0)
+						and py < (if b.Position then b.Position.Y.Offset else 0) + b.Size.Y.Offset
+				end
+				local top
+				for _, b in buttons do
+					if at(b) and (top == nil or b.ZIndex > top.ZIndex) then
+						top = b
+					end
+				end
+				assert(top, `a button at {px}, {py}`)
+				local touch =
+					{ UserInputType = E.UserInputType.Touch, Position = roblox.Vector3.new(px, py, 0) }
+				top.InputBegan.fire(touch)
+				touch =
+					{ UserInputType = E.UserInputType.Touch, Position = roblox.Vector3.new(px, py + down, 0) }
+				input.InputChanged.fire(touch)
+				input.InputEnded.fire(touch)
+				top.Activated.fire(touch) -- (the button moves with the finger, so it hears a pull's end too)
+			end
+			for _, spot in { { 0.5, 0.5 }, { 0.1, 0.05 }, { 0.9, 0.95 }, { 0.5, 0.3 } } do
+				finger(x + spot[1] * w, y + spot[2] * h, 0)
+				eq(switched == 1 and phone.open, true, `a tap at {spot[1]}, {spot[2]} of the bell`)
+				finger(x + spot[1] * w, y + spot[2] * h, 4)
+				eq(switched == 1 and phone.open, true, "a finger that shakes a little")
+				finger(x + spot[1] * w, y + spot[2] * h, 120)
+				eq(switched == 0 and not phone.open, true, "a pull from the bell puts the phone away")
+				finger(x + spot[1] * w, y + spot[2] * h, 50)
+				eq(switched == 0 and phone.open, true, "too short a pull changes nothing")
+			end
+			for _, px in { 20, 60, 110, 150, 280 } do
+				finger(px, 20, 120)
+				eq(switched == 0 and not phone.open, true, `a pull from the strip at {px}`)
+				finger(px, 20, 0)
+				eq(switched == 0 and phone.open, true, `a tap on the strip at {px}`)
+			end
+		end
+	)
+
 	return {
 		open = open,
 		shapes = shapes,
