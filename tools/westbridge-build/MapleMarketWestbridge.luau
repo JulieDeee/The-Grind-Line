@@ -616,7 +616,7 @@ local function grounds()
 		aside += setAside(site:FindFirstChild("Roof"))
 	end
 	-- the lawn: from 1 under the crescent's sidewalk east to LAWN_EAST, from 1 under Market Street's north
-	-- sidewalk north to home 9's lot line: a fan of triangles round a point inside
+	-- sidewalk north to home 9's lot line
 	local zS, zN = WC.MARKET_BACK + 1, MM.LAWN_NORTH
 	local pts = {}
 	for s = WC.LENGTH, 400, -1 do
@@ -627,12 +627,40 @@ local function grounds()
 	table.insert(pts, { outerAt(zN, WC.EDGE - 1), zN })
 	table.insert(pts, { S.LAWN_EAST, zN })
 	table.insert(pts, { S.LAWN_EAST, zS })
-	local hub = V(S.LAWN_EAST - 6, 0.15, (zS + zN) / 2)
+	-- In plain blocks, one per band BAND deep, each as wide as the shape anywhere in its band (every line
+	-- across meets it once: the sidewalk's line runs north and south), so a block reaches at most BAND past the
+	-- line, still under the sidewalk. (A fan of long thin wedges draws hundreds of thousands of triangles, read
+	-- at the park on 2026-12-28; a block draws twelve.)
 	local lawn = WB.model(m, "Lawn")
-	for i = 1, #pts do
-		local a, b = pts[i], pts[i % #pts + 1]
-		local va, vb = V(a[1], 0.15, a[2]), V(b[1], 0.15, b[2])
-		if math.abs((va - hub):Cross(vb - hub).Y) > 0.01 then WB.triangle(lawn, "Lawn", hub, va, vb, 0.3, LOOK.lawn) end
+	local BAND = 2
+	local function across(z)
+		local x0, x1 = math.huge, -math.huge
+		for i = 1, #pts do
+			local a, b = pts[i], pts[i % #pts + 1]
+			if (a[2] - z) * (b[2] - z) <= 0 then
+				if a[2] == b[2] then
+					x0, x1 = math.min(x0, a[1], b[1]), math.max(x1, a[1], b[1])
+				else
+					local x = a[1] + (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2])
+					x0, x1 = math.min(x0, x), math.max(x1, x)
+				end
+			end
+		end
+		return x0, x1
+	end
+	local za = zN
+	while za < zS - 0.01 do
+		local zb = math.min(za + BAND, zS)
+		local x0, x1 = math.huge, -math.huge
+		for _, z in { za, zb } do
+			local a, b = across(z)
+			x0, x1 = math.min(x0, a), math.max(x1, b)
+		end
+		for _, q in pts do
+			if q[2] > za and q[2] < zb then x0, x1 = math.min(x0, q[1]), math.max(x1, q[1]) end
+		end
+		if x1 - x0 > 0.05 then WB.rect(lawn, "Lawn", x0, za, x1, zb, 0, 0.3, LOOK.lawn) end
+		za = zb
 	end
 	-- the forecourt, from the sidewalk to the front, level with both
 	local F = MM.FORECOURT
