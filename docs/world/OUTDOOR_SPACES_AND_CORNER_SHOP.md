@@ -355,7 +355,7 @@ Executive Development's yes for Interior Design's three points, and the board. R
 
 ### 2.10 For version 156: the warmer walls, the notice board and the flower stand (World, 2026-12-28; on disk only)
 
-Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.md) number 6): a warmer white on the walls, the notice board by the door and the flower bucket stand by the counter. Interior Design is asked to agree the two pieces' places and looks (section 2.6).
+Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.md) number 6): a warmer white on the walls, the notice board by the door and the flower bucket stand by the counter. **Interior Design agreed all three as planned here (2026-12-28):** the walls, the board's place, size and generated look with the run club's card, and the stand's place, size and generated look. Its own note had put the stand on the counter's shoppers' side; it withdrew that, as it reached into Gameplay's orders spot.
 
 - **The walls:** the lining in the ceiling's warmer white, **250, 238, 218**, one value (it was 246, 240, 226). Still SmoothPlastic; no light changes.
 - **The notice board** (`MM.NOTICE`):
@@ -378,6 +378,11 @@ Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.
 - **Made with Studio's generator** in World's version 156 turn (Executive Development's yes: about 5,000 triangles each at most), into `ServerStorage.GrindLineAssets`: `ShopNoticeBoard` and `ShopFlowerStand` (their words are in `NEW_ASSETS`). A moderation refusal stops the turn, and Executive Development is told.
 - **Into the place as it stands:** `touches156()` repaints the lining and puts in the three pieces (the board, the card and its pin, the stand). Nothing else in the shop is built again. A full `build("Interior")` builds them too.
 - **Not checked yet:** how they look, the views' triangles, and the walk past the stand with the widest body. They come with the turn.
+- **Interior Design's checks for the turn, before Julie sees anything:**
+  - **The buckets** read a plain mid grey on the simulated phone as well as on a computer: not blue, brass or white. If they don't, the pictures go to Interior Design first, to pick a fix together.
+  - **The board's notices:** no logos, no lettering that looks like a brand, no fake words, only faint marks. The run club's card stays the only readable thing.
+  - **The 5.3 behind the counter:** the widest body walks from the aisle, behind the counter past the stand, to the bakery's box place 9 and into Ms. Pham's side, then back. If it catches anywhere, the stand is made smaller along lz (to about 15.6), never larger.
+  - **The views:** the two pieces' triangles from S3's spot and from a step inside, with the room's total still under the 40,000 added.
 
 ## 3. Bridge Square (site 15)
 

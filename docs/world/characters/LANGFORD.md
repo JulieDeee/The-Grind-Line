@@ -36,9 +36,9 @@ changes: his call, his message and the button at his desk are Gameplay's, and wo
 - straight charcoal-grey trousers;
 - dark brown leather lace-up shoes.
 
-The standard asks for these to be approved before generating. Executive Development asked for the draft first, so
-Julie sees them in the pictures and says yes or no to them there. If she wants others, he is generated again, and
-nothing else changes.
+The standard asks for these to be approved before generating. Executive Development (2026-12-28): draft him with
+the charcoal trousers and dark brown shoes, so Julie sees them in the pictures and decides there. If she wants others,
+he is generated again, and nothing else changes.
 
 ## The description, for `generate_avatar`
 
@@ -64,7 +64,8 @@ and never while a playtest runs.
   - the hips on the chair's seat, the thighs level, the knees bent to the floor under the desk (its underside is 2.8
     above the floor, with 4.2 clear between the panel ends);
   - the forearms resting on the desk's edge, the head up toward the door.
-- **Nothing is published for the draft:** it's a still pose, not an animation.
+- **Nothing is published for the draft:** it's a still pose, not an animation (Executive Development: "A still pose is
+  right for the draft. No animation is published"; it asks Julie about the animation with the pictures).
 - **For the game, after Julie's yes:**
   - a seated idle (breathing, a glance at the plan, a look up) made with `generate_animation`;
   - published to the experience owner's account, which is an upload, so it needs Julie's yes;
