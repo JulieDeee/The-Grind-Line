@@ -48,6 +48,11 @@ Levels.FORKLIFTS = false
 -- today's two walks stay as they are.
 Levels.DOG_WALKS = true
 
+-- (docs/gameplay/HOME_BUYING_SERVER.md; the plan approved by Julie, 2026-12-27) Buying a home in Westbridge. Off
+-- until Level 16: the server refuses every step of it, no home but the studio exists (Config/Homes), and
+-- the Home app and the save's homes work exactly as they did before it.
+Levels.HOMES_FOR_SALE = false
+
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
 Levels.MAX_LEVEL = if not Levels.V6
 	then 10

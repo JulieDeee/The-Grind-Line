@@ -707,6 +707,14 @@ local function endAssignment(player: Player, finished: boolean, reason: string)
 	send(player)
 end
 
+-- (Home buying, 2026-12-27) Someone who may call in a job call's place: `fn` is asked at the moment one would
+-- ring, so never during a job, an event or a course, never while off duty, and never as the session's first
+-- call. It returns how many seconds job calls wait for it, or nil: nobody wants to call.
+local visitor: ((player: Player) -> number?)? = nil
+function CallService.setVisitor(fn: (player: Player) -> number?)
+	visitor = fn
+end
+
 -- Studio testing: ring as soon as nothing else is going on.
 function CallService.ringSoon(player: Player)
 	local s = states[player]
@@ -858,7 +866,12 @@ function CallService.Start()
 							answer(player, s, "Missed", Calls.IDLE_GAP_SECONDS)
 						end
 					elseif not s.active and not s.offDuty and not s.pausedBy and clock >= s.nextAt then
-						offerNext(player, s)
+						local wait = if visitor and not s.firstCall then visitor(player) else nil
+						if wait then
+							s.nextAt = clock + wait
+						else
+							offerNext(player, s)
+						end
 					end
 				end
 			end)

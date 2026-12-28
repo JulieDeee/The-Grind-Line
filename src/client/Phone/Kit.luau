@@ -1039,7 +1039,8 @@ function KitModule.new(env: Env?, options: Options?): any
 
 	-- A bottom sheet over the app, with an optional cost and balance, Confirm and Cancel.
 	-- props: title, body, cost (text), balance (text), confirm ({ text, variant, onTap }),
-	--   cancelText ("Cancel"), onCancel. Tapping outside cancels. Returns { root, close, confirm }.
+	--   cancelText ("Cancel"), cancelVariant ("Secondary"), onCancel, left (px kept free at its left: the
+	--   bigger phone's rail). Tapping outside cancels. Returns { root, close, confirm }.
 	function kit.sheet(parent: any, props: { [string]: any }): any
 		local root = make("TextButton", {
 			Name = "Sheet",
@@ -1054,8 +1055,8 @@ function KitModule.new(env: Env?, options: Options?): any
 		local panel = make("Frame", {
 			Name = "Panel",
 			AnchorPoint = E.Vector2.new(0, 1),
-			Position = E.UDim2.fromScale(0, 1),
-			Size = E.UDim2.new(1, 0, 0, 0),
+			Position = E.UDim2.new(0, props.left or 0, 1, 0),
+			Size = E.UDim2.new(1, -(props.left or 0), 0, 0),
 			AutomaticSize = E.Enum.AutomaticSize.Y,
 			BackgroundColor3 = color(surface.card),
 			ZIndex = 21,
@@ -1138,7 +1139,7 @@ function KitModule.new(env: Env?, options: Options?): any
 		local cancelButton = kit.button(buttons, {
 			name = "Cancel",
 			text = props.cancelText or "Cancel",
-			variant = "Secondary",
+			variant = props.cancelVariant or "Secondary",
 			width = half,
 			onTap = cancel,
 			order = 1,

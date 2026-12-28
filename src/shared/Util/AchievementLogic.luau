@@ -97,6 +97,16 @@ AchievementLogic.STATS = {
 	PackagesDelivered = function(data: any): number
 		return savedCount(data, "Stats", "PackagesDelivered")
 	end,
+	-- (Home buying, 2026-12-27) the homes they own now, never the studio
+	HomesOwned = function(data: any): number
+		local homes = if type(data) == "table" then data.Homes else nil
+		local owned = if type(homes) == "table" then homes.Owned else nil
+		local n = 0
+		for _ in if type(owned) == "table" then owned else {} do
+			n += 1
+		end
+		return n
+	end,
 	GoalWeeks = function(data: any): number
 		return savedCount(data, "Goals", "Weeks")
 	end,

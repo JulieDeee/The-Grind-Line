@@ -19,6 +19,10 @@
 -- homes (the first home and the one they live in), never every home in Config/Lifestyle, and a
 -- home with an approved level shows as a locked card with no price (Util/HomeView). Buying and
 -- moving are Residential's feature, with its own approval; "More homes" keeps its words till then.
+--
+-- (Home buying, 2026-12-27; docs/gameplay/HOME_BUYING_PAGES.md) Once homes are for sale
+-- (Levels.HOMES_FOR_SALE), HomesApp draws this app instead, with the tabs Rooms, Decorations and My
+-- Homes. With the switch off, nothing below is different.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +35,7 @@ local HomeView = require(ReplicatedStorage.Shared.Util.HomeView)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local HomeController = require(script.Parent.HomeController)
+local HomesApp = require(script.Parent.HomesApp)
 local NavigationController = require(script.Parent.NavigationController)
 local ShopApps = require(script.Parent.ShopApps)
 
@@ -929,6 +934,10 @@ local function placePage(body: Instance, placeId: string)
 end
 
 local function screen(body: Instance)
+	if HomesApp.on() then
+		HomesApp.draw(body)
+		return
+	end
 	if not HomeController.snapshot() then
 		ctx.card(body, 1, "Loading your home…", nil)
 		return
@@ -957,6 +966,10 @@ HomeApp.screens = {
 
 -- The app was opened: start at My home, or at Decorations from a painting in Shopping.
 function HomeApp.reset()
+	if HomesApp.on() then
+		HomesApp.reset()
+		return
+	end
 	state.tab = if ShopApps.isArranging() then "Decorations" else "MyHome"
 	state.place = nil
 	state.confirmRestore = 0
@@ -964,6 +977,9 @@ end
 
 -- The back button: true if it was handled here (a place's page → its tab).
 function HomeApp.back(appId: string?): boolean
+	if HomesApp.on() then
+		return HomesApp.back()
+	end
 	if appId == "Home" and state.place then
 		state.place = nil
 		return true
@@ -971,8 +987,22 @@ function HomeApp.back(appId: string?): boolean
 	return false
 end
 
+-- (Home buying) The phone left the app; it went up or down; and one of its pages from outside the phone.
+function HomeApp.hide()
+	HomesApp.hide()
+end
+
+function HomeApp.phoneMoved()
+	HomesApp.phoneMoved()
+end
+
+function HomeApp.open(page: string, homeId: string?)
+	HomesApp.open(page, homeId)
+end
+
 function HomeApp.init(context: { [string]: any })
 	ctx = context
+	HomesApp.init(context)
 	HomeController.onChanged(function()
 		if ctx.appId() == "Home" then
 			ctx.renderApp()

@@ -72,11 +72,11 @@ local function run(player: Player, backfilled: boolean): { string }
 		new = AchievementLogic.unlock(data, Achievements.LIST, os.time(), backfilled, extraOf(data))
 	end)
 	AchievementService.send(player)
-	-- (the level-up card announces its own)
+	-- (the level-up card announces its own, and so does the phone's "Welcome home" page)
 	local notice = {}
 	for _, id in new do
 		local a = Achievements.byId[id]
-		if a and a.announcedBy ~= "LevelCard" then
+		if a and a.announcedBy ~= "LevelCard" and a.announcedBy ~= "HomePage" then
 			table.insert(notice, id)
 		end
 	end

@@ -473,19 +473,31 @@ fronts in an even cream, and Roblox's own wood material on the frames, legs and 
 and the dressing table's round mirror a framed disc. That's about 25 to 35 parts each. If B, make them again with
 the same "one flat even colour" wording. Their Urban Living and Natural Retreat versions wait until that's settled.
 
-### Interior Design's next Studio turn (after QA and the save)
+### Interior Design's next Studio turn (item 9, after Julie publishes version 145)
 
-1. Claim the line. Bring in Interiors (smooth paint, the built kitchen's settings, the table), InteriorLayout (the
-   built kitchen) and InteriorDraw (wedges, rods, plain textures); check their sums.
-2. In Edit: generate B's six models into a turn-only folder, so the saved models change only once Julie picks. Then
-   generate the table and the chair and put the set together as `SampleTableForFour`.
-3. One test play, everything drawn on the play's own server as in the retake. Same view, same light:
-   - A straight on;
-   - A close enough to judge the edges, with and without the two switches;
+The full steps and their scripts are in Executive Development's notes folder, `interior-design-item9-2026-12-27/`
+(`STEPS.md`). In short:
+1. Claim the line. Bring in the four Interior Design scripts and Residential's walk-through scripts, each checked by
+   its sum.
+   - The walk-through's two init scripts get only Residential's one line each. Main also holds home buying's line,
+     which waits for its own turn.
+2. In Edit:
+   - check that every saved model faces the right way, and what kind of ids its meshes and pictures carry;
+   - generate B's six into `ServerStorage.InteriorDesignCandidates`, so the saved models change only once Julie
+     picks;
+   - generate the table and the chair, and put the set together as `SampleTableForFour`.
+3. A first play on desktop, drawn on the play's own server as in the retake. Same view, same light:
+   - A straight on, and close enough to judge the edges, with and without the two switches;
    - B straight on and close;
    - the table from above, all four chairs in view;
-   - the finished kitchen straight on.
-4. Stop the play, check nothing is left, commit, put QA on the line, and send the pictures to Executive Development.
+   - the Natural Retreat bedroom, with Studio asked whether the bed's picture loads;
+   - the blinds' smooth bottom bar.
+4. A second play on a simulated phone: Julie's walk-through as testers get it. Each look switch is timed, the
+   finished kitchen is pictured straight on, and the condo is checked after the tester leaves.
+5. Clean up by exact names, commit, put World on the line, and send the pictures to Executive Development.
+
+**The blind's bottom bar** is smooth now (`WINDOW_TREATMENTS.RollerBlind.fabric`, same cream). Roblox's fabric on a
+strip that thin read dark and speckled in the retake.
 
 ## 12. Julie's walk-through of condo A2 (on disk, 2026-12-27)
 

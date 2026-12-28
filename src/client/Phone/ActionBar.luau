@@ -45,16 +45,22 @@ end
 
 -- The bar over the foot of `body`, in the app's view beside it. Returns where the button goes (a
 -- button there fills it). The caller takes the bar down (`close`) before it draws again.
-function ActionBar.open(kit: any, body: any): (any, () -> ())
+-- `look`: a light page's bar (the Home app), and how tall its buttons are; without it, Shopping's.
+function ActionBar.open(kit: any, body: any, look: { light: boolean?, button: number? }?): (any, () -> ())
 	local E = kit.env
+	local light = look ~= nil and look.light == true
+	local tall = look and look.button or ActionBar.BUTTON
+	local high = ABOVE + tall + BELOW
 	local left = body.Position.X.Offset -- (the bigger sideways phone's strip of buttons)
 	local under = -(body.Position.Y.Offset + body.Size.Y.Offset) -- (the home bar's place, if it has one)
 	local bar = kit.make("Frame", {
 		Name = "ActionBar",
 		AnchorPoint = E.Vector2.new(0, 1),
 		Position = E.UDim2.new(0, left, 1, 0),
-		Size = E.UDim2.new(1, -left, 0, ActionBar.HEIGHT + under),
-		BackgroundColor3 = kit.color(kit.tokens.COLORS.CharcoalDeep),
+		Size = E.UDim2.new(1, -left, 0, high + under),
+		BackgroundColor3 = kit.color(
+			if light then kit.tokens.COLORS.White else kit.tokens.COLORS.CharcoalDeep
+		),
 		BorderSizePixel = 0,
 		Active = true, -- (a tap beside the button doesn't press what's behind)
 		ZIndex = 2, -- over the page, under the home bar and the purchase sheet
@@ -63,14 +69,16 @@ function ActionBar.open(kit: any, body: any): (any, () -> ())
 		kit.make("Frame", {
 			Name = "Edge",
 			Size = E.UDim2.new(1, 0, 0, 1),
-			BackgroundColor3 = kit.color(kit.tokens.COLORS.DividerDark),
+			BackgroundColor3 = kit.color(
+				if light then kit.surface.divider else kit.tokens.COLORS.DividerDark
+			),
 			BorderSizePixel = 0,
 		}),
 	})
 	local place = kit.make("Frame", {
 		Name = "Place",
 		Position = E.UDim2.fromOffset(14, ABOVE),
-		Size = E.UDim2.new(1, -28, 0, ActionBar.BUTTON),
+		Size = E.UDim2.new(1, -28, 0, tall),
 		BackgroundTransparency = 1,
 		Parent = bar,
 	})
@@ -78,7 +86,7 @@ function ActionBar.open(kit: any, body: any): (any, () -> ())
 	kit.make("Frame", {
 		Name = "BarRoom",
 		LayoutOrder = 1000,
-		Size = E.UDim2.new(1, 0, 0, ActionBar.HEIGHT - FOOT),
+		Size = E.UDim2.new(1, 0, 0, high - FOOT),
 		BackgroundTransparency = 1,
 		Parent = body,
 	})
