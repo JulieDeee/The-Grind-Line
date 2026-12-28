@@ -1198,7 +1198,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			)
 		end
 	end
-	eq(Jobs.TownHallLawn.pay == 440 and Jobs.TownHallLawn.xp == 275, true, "the Town Hall lawn: $440 and 275 XP, as before")
+	eq(Jobs.TownHallLawn.pay == 155 and Jobs.TownHallLawn.xp == 115, true, "the Town Hall lawn: $155 and 115 XP (Julie, 2026-12-28)")
 	-- (Julie, 2026-12-21: "i think the shaded grass should go back to normal") tufts under a canopy
 	do
 		local props = fs.readFile("src/shared/Config/Props.luau")
@@ -22620,10 +22620,10 @@ end)
 -- Service, 15 for a round of vehicles.
 type Fifteen = { npcs: string, family: string, older: { string }, s: number, pay: number, xp: number, cs: number? }
 local FIFTEEN: { [string]: Fifteen } = {
-	ClubPlazaCare = { npcs = "Tran", family = "Outside", older = {}, s = 120, pay = 250, xp = 185 },
-	TownHallCare = { npcs = "Bennett", family = "Outside", older = { "TownHallLawn" }, s = 285, pay = 595, xp = 400 },
-	BigNeighborhoodWalk = { npcs = "Chen,Vasquez", family = "Pack", older = { "NeighborhoodDogWalk" }, s = 240, pay = 500, xp = 340 },
-	FleetWashRouteSix = { npcs = "Delgado", family = "Fleet", older = { "FleetWashRoute" }, s = 195, pay = 405, xp = 280, cs = 15 },
+	ClubPlazaCare = { npcs = "Tran", family = "Outside", older = {}, s = 75, pay = 155, xp = 130 },
+	TownHallCare = { npcs = "Bennett", family = "Outside", older = { "TownHallLawn" }, s = 225, pay = 470, xp = 320 },
+	BigNeighborhoodWalk = { npcs = "Chen,Vasquez", family = "Pack", older = { "NeighborhoodDogWalk" }, s = 225, pay = 470, xp = 320 },
+	FleetWashRouteSix = { npcs = "Delgado", family = "Fleet", older = { "FleetWashRoute" }, s = 180, pay = 375, xp = 265, cs = 15 },
 }
 -- A config module as the game loads it with Level 15's switch off, or on (Level 14's stays as it is, on).
 local function withLevel15(on: boolean, name: string): any
@@ -22724,11 +22724,13 @@ test("Level 15's single jobs: the plan's pay and XP by the framework, each in pl
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
 		if real then
 			eq(math.abs(real.work - s) <= 7.5, true, `{jobId}: {real.work} s in Studio, paid for {s}`)
+			eq(job.minSeconds, real.min, `{jobId}: its minimum`)
 		else
-			eq(s, want.s, `{jobId}: the plan's time`)
-			eq(job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the plan's pay and XP`)
 			eq(job.pending, if Levels.LEVEL_15 then nil else true, `{jobId}: no call offers it before the switch`)
 		end
+		-- (Julie, 2026-12-28: "yes to all", docs/world/APPROVALS_2026-12-28.md)
+		eq(s, want.s, `{jobId}: the approved time`)
+		eq(job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved pay and XP`)
 		eq(job.minSeconds <= s * 0.45, true, `{jobId}: its minimum is well under its time`)
 		eq(job.pay, r5(125 * s / 60), `{jobId}: pay by the framework`)
 		eq(job.xp, r5(70 * (s + 25) / 60 * 1.1), `{jobId}: XP by the framework`)

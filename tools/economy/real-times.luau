@@ -36,7 +36,7 @@ return {
 	SawyerForecourtLeaves = { work = 49.6, min = 48 },
 	StorefrontWindows = { work = 30.6, min = 60 },
 	TownHallForecourtLeaves = { work = 11.5, min = 44 },
-	TownHallLawn = { work = 73.0, min = 70 }, -- (2026-12-28) the whole lawn, 740 marks
+	TownHallLawn = { work = 73.0, min = 30 }, -- (2026-12-28) the whole lawn, 740 marks
 	TownHallSweep = { work = 33.0, min = 40 },
 	WarehouseSweep = { work = 46.9, min = 45 },
 	YardCleanup = { work = 27.4, min = 30 },
@@ -161,4 +161,9 @@ return {
 	WillowYardFenceOne = { work = 152.1, min = 60 },
 	WillowYardFenceTwo = { work = 147.4, min = 60 },
 	FleetWashRoute = { work = 162.0, min = 70 }, -- 80 spots a pass on each of the five
+	-- (Level 15's single jobs) measured in Studio 2026-12-28, the same way (docs/gameplay/LEVEL_15_BUILD.md)
+	ClubPlazaCare = { work = 78.8, min = 30 },
+	TownHallCare = { work = 230.7, min = 95 },
+	BigNeighborhoodWalk = { work = 219.7, min = 90 },
+	FleetWashRouteSix = { work = 181.8, min = 75 },
 }
