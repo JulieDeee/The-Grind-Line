@@ -29,7 +29,10 @@ the park, cleaning downtown pressure washing, leaves painting if needed whiping 
   move into it: the park gate, the dog run's gate, the loop's north and east sides, the playground, the big oak.
 - **So the player walks the dogs in the park from Level 13,** and the pay can stay. On World's draft the walk is 1,276 to 1,314 studs through the park, and 1,309 today. I time it again once
   the park is built.
-- **The dogs stay on their leashes.** The dog run is somewhere to stop, at its gate; nobody goes in.
+- **The dogs stay on their leashes.** The dog run is somewhere to stop, at its gate; nobody has to go in.
+  - On a phone, auto-jump carries a player over its closed gate and the 4-high railing (QA, 2026-12-28), and a walk or a jump brings them back out. Executive Development leaves it standing.
+  - The walk copes: a favorite place counts by standing still near it, on either side of the railing, and no fence stops the dogs. They'd be seen passing through the railing.
+  - When the place moves to the gate: try it once from inside the run too.
 - **Why not a walk of its own:** four dog walks already ring at Level 17.
 
 | Job | Who calls | What the player does | Tools | Estimate | Pay | XP |
