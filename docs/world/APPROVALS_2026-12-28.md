@@ -35,4 +35,9 @@ finishes should cost money and yes they should be able to add it to the bathroom
 
 Julie passed the course on the live game and missed a certificate of completion, then made its picture and approved the card: **"yes i love how the
 certifcate looks"** (pictures in captures/certificate-2026-12-28). Uploaded with "Yes, upload it": 106610794590234. Not on the wall at home ("No").
-It goes in the save being built now (after 156). The page for choosing metal finishes was shown at the same time and isn't answered yet.
+It goes in the save being built now (after 156).
+
+## The page for choosing metal finishes
+
+Approved: **"yes the page for choosing the metal finish looks amazing too!!!"** (pictures in captures/metal-finish-2026-12-28; branch
+phone/metal-finish 89cbaa0). It stays switched off with the rest of home buying.
