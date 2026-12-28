@@ -658,7 +658,11 @@ sink and fridge) and 45.
   - A2's balcony door is fixed glass that blocks the way and has no prompt, so nobody can step onto the balcony.
     It's the shell, not the interior; for Residential.
 
-## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; in Studio since version 155's turn 3, 2026-12-28)
+## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; put in during turn 3, saved as version 156, 2026-12-28)
+
+**Version numbers:** the turns were planned as version 155's, but publishing 154 used the number 155, so that save is
+version 156 (Executive Development, 2026-12-28). Below, "version 155's turn 3" is the turn saved as version 156,
+and "version 156" means the next save after it.
 
 **Julie, on pictures 33, 44 and 43:** "i like the gold and chrome kitchen look", then "and silver". So kitchen A gets
 three metal finishes a player can choose from. Gold is all gold, the fridge too ("no i likethe gold fridge",
@@ -680,10 +684,10 @@ silver can you swap the colors so they are correct". On main since then:
 - Chrome is the mid grey, 202, 201, 199, shine 0.05.
 - Gold is unchanged, and so are the names.
 - The condo still comes with Silver, so its kitchen becomes the pale one.
-- With section 16's metal finishes, version 156 takes three modules: `Shared.Config.Interiors` 26455 / 769023069
+- With section 16's metal finishes, the next save takes three modules: `Shared.Config.Interiors` 26455 / 769023069
   (sha1 65a56a3158cd), `Shared.Util.InteriorLayout` 47614 / 725389232 (9922fd48a548) and `Shared.Util.InteriorRecord`
   11871 / 1939307600 (40a4afc04ef3). The swap alone was Interiors 24261 / 889937538.
-- It goes into Studio in version 156. Version 155 keeps the turn-3 values below.
+- It goes into Studio with the next save. Version 156, as saved, keeps the turn-3 values below.
 - Nothing else shares the value. The bath's mixer, riser and shower head and the ceiling fittings use
   `Interiors.METAL`, and the vanity's tap and the laundry are models with their own pictures.
 - The pictures with the names swapped are numbers 13, 14 and 15.
@@ -840,10 +844,14 @@ included in both rooms. This is part of home buying: switched off, and nobody ca
 - Trying one is on the player's own screen, as with paint, drawn from the record with the entry.
 - Julie sees the page's pictures before it's used.
 
-**In version 156's turn (Studio), on the line Executive Development gives:**
+**In version 156's turn (Studio), on the line Executive Development gives** (the next save's turn; see the note on
+version numbers in section 15):
 - The bath's three parts become the bathroom's finish. That's silver for everyone, since nobody can buy yet.
 - The kitchen becomes the pale silver (Julie's swap).
 - Pictures of the bathroom in the three finishes, each with and without the rail and the edge, next to the swapped
   kitchen, on a computer and on the phone.
 - The ceiling lights' rims looked at on the phone.
 - The basin's tap looked at in its model.
+- One picture of a room door's gold-coloured handle next to the silver kitchen or bathroom. QA found A2's door
+  hardware is the building's own, gold-coloured (190, 170, 120; the front door's knob 214, 170, 72). Executive
+  Development will ask Julie whether door handles should follow the finish. Nothing about them changes before her yes.
