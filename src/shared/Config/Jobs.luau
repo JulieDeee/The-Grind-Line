@@ -4519,7 +4519,7 @@ Jobs.FleetWashRouteSix.steps = roundSteps("FleetWashRouteSix")
 -- M5. The big lawns (Julie, 2026-12-26: "we can start doing full grounds mowing at the bandstand the maplewood
 -- trails and any other large grassy area"; the figures are the approved list's, 2026-12-28, until they're timed in
 -- Studio). World counted the lawns. Ms. Tran's bandstand: the lawns either side of it (Config/WorkSites), its
--- floor swept (Config/Floors), and the litter on the gravel path round them (Config/Grounds).
+-- floor swept (Config/Floors), and the litter all the way round the gravel path (Config/Grounds).
 Jobs.BandstandLawns = commercial("GroundsMowing", {
 	id = "BandstandLawns",
 	displayName = "Bandstand Lawns",
@@ -4540,20 +4540,23 @@ addSteps("BandstandLawns", "FloorSweeping", "BandstandFloor", "Sweep the bandsta
 Jobs.BandstandLawns.steps[2].coverage = 0.6 -- (a small floor, as the inside jobs')
 addSteps("BandstandLawns", "GroundsCleanup", "BandstandPath", "Pick up the gravel path's litter")
 Jobs.BandstandLawns.steps[3].cellSize = 3
--- Mr. Collins's grounds: the Community Center's front and north lawns, then all four of its flower beds, as in
--- Full Grounds Gardening (whose last level is 14). Maplewood's XP is held back, as for the front yards below.
+-- Mr. Collins's grounds: the Community Center's litter, before the mower; its front and north lawns; all four of its
+-- flower beds, as in Full Grounds Gardening (whose last level is 14); and the leaves off the forecourt and the walk
+-- beside it. The litter and the leaves are his older jobs', where those are done. (Executive Development, 2026-12-28:
+-- the pay stays, with work until the time fits it.) Maplewood's XP is held back, as for the front yards below.
 Jobs.CommunityCenterGrounds = commercial("GroundsMowing", {
 	id = "CommunityCenterGrounds",
 	displayName = "Community Center Grounds",
 	work = "lawn mowing and garden work",
-	done = "the lawns and the flower beds",
+	done = "the lawns, the flower beds and the walks",
+	startWords = "litter first, then mowing",
 	place = "Maplewood Community Center",
 	order = 185,
 	unlockLevel = 15,
 	pending = LEVEL_15_WAITS,
 	pay = 470,
 	xp = 260,
-	skills = { Landscaping = 190, CustomerService = 10 },
+	skills = { Landscaping = 175, Cleaning = 15, CustomerService = 10 },
 	estimatedSeconds = 225,
 	minSeconds = 95,
 })
@@ -4561,6 +4564,8 @@ Jobs.CommunityCenterGrounds.led = true
 Jobs.CommunityCenterGrounds.replants = { "GroundsGardening", "CenterGardening" }
 Jobs.CommunityCenterGrounds.steps[1].label = "Mow the front and north lawns"
 addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull the weeds")
+addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter", true)
+addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
 
 -- M6. The Community Center, mixed (Julie, 2026-12-27: "you can sweep wipe down the counters and chairs and then
 -- clean windows but all the windows on the front not just two. or you can sweep. pressure clean and wipe down the

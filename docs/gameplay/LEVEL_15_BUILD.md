@@ -28,9 +28,10 @@ timed:** `gameplay/property-work`, `WHOLE_PROPERTIES_SERVER.md` "What a stop is"
 - **6,500 XP from Level 14 to 15,** and 90% Westbridge calls. Both come with the switch.
 
 - **The two big lawns** (branch `gameplay/level15-lawns`, 2026-12-28), as approved:
-  - **Bandstand Lawns** (Ms. Tran): both lawns beside the bandstand, 988 marks; its floor swept; the litter on the gravel path round them. The path is
+  - **Bandstand Lawns** (Ms. Tran): both lawns beside the bandstand, 988 marks; its floor swept; the litter all the way round the gravel path. The path is
     the event lawns' too, so while one player works there, no other gets a job on the same path.
-  - **Community Center Grounds** (Mr. Collins): the front and north lawns, 696 marks, then all four flower beds. The flowers an older garden job left
+  - **Community Center Grounds** (Mr. Collins): the grounds' litter; the front and north lawns, 696 marks; all four flower beds; then the leaves off the
+    forecourt and the walk beside it. The flowers an older garden job left
     there go when this one starts, so nobody pulls weeds from between them.
 
 ## Tested on disk
@@ -65,8 +66,9 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 
 - **Why the yards are so much quicker:** the marks were counted right, but a mower clears about nine a second and the plan reckoned with five or six.
 - **The Big Neighborhood Walk's new order takes 217.7 s (Mrs. Chen's) and 215.0 s (Ms. Vasquez's, twice the same).** 217.5 s is the line between two
-  steps, so one caller's is still 225 s and the other's, and the average, is 210 s, for which the framework says $440 and 300 XP. The approved $470
-  and 320 stand until Executive Development and Julie say otherwise. The few seconds saved are the ones it spent caught on the gate pier.
+  steps, so one caller's is still 225 s and the other's, and the average, is 210 s, for which the framework says $440 and 300 XP. **It stays at Julie's
+  $470 and 320** (Executive Development, 2026-12-28: one caller's is still 225 s, and the average misses the line by a second). The few seconds saved
+  are the ones it spent caught on the gate pier.
 - **The test player wastes no steps,** so a person takes longer. The jobs before these were priced on times measured the same way, though, so the
   last column is the one that keeps these level with them.
 - **Both columns pay more than what the job replaces:** Town Hall's lawn is $155 now, and the five-stop route is $345.
@@ -115,12 +117,16 @@ prices, and the park may not be:
 | Park Lawns and Loop | 17 | 225 s, $470, 260 | 826 | 97 s; its other lawn went at 4 a second in 2026-12-20's test | the loop's litter, about 20 s | **120 to 225 s** | time it first |
 
 - **The Community Center's can't pay less than $400:** that's what Full Grounds Gardening pays for the beds alone.
-- **What I'd do: the same as for the whole properties. They keep their pay and get more work,** until the time fits it:
-  - **Bandstand Lawns:** the litter all the way round the gravel path, not only at the lawns' end. That's about 30 s more: 180 s.
-  - **Community Center Grounds:** the leaves off the forecourt and the front walk, and the front lawn's litter. That's 40 to 45 s more: about 225 s.
+- **Decided (Executive Development, 2026-12-28): the same way as the whole properties. They keep the approved pay and get more work,** until the
+  measured time fits it. A figure that still doesn't fit goes back, old and new.
+  - **Bandstand Lawns: built.** The litter goes all the way round the gravel path, 552 studs, about 166 pieces at the event lawns' own spacing. At those
+    jobs' three a second that's about 55 s, for 21 before: **175 to 190 s** in all.
+  - **Community Center Grounds: built.** Mr. Collins's own litter job first, before the mower, and his leaf job last, off the forecourt and the walk
+    beside it. **About 210 to 225 s** in all. While it's on, nobody else gets those two jobs there.
   - **Trail Grounds and The Green:** the leaves under their trees, 30 to 45 s.
-- **Both Level 15 lawns are built as approved, with the approved pay,** switched off. Nothing is added before a yes, and both are timed in Studio
-  before they open.
+  - **Park Lawns and Loop:** timed first.
+- **All of them stay switched off, and are timed in Studio before they open.** If the Bandstand's is off, the litter's spacing is what changes
+  (`Config/Grounds`, `BandstandPath`).
 
 ### The Community Center's four mixes (2026-12-28, on paper; none is timed yet)
 

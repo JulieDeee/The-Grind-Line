@@ -23495,10 +23495,17 @@ test("Level 15's big lawns: where they are, their steps, and clear of the events
 	eq(kinds("BandstandLawns"), "Grass: Dust:BandstandFloor Trash:BandstandPath", "the lawns, the floor, the path")
 	eq(marks(band.areas) - 2 * 84, 988, "World's count")
 	local path = Grounds.BY_JOB.BandstandPath[1]
-	for _, a in path.areas do
-		eq(a.x1 <= 42 or a.x0 >= 178 or a.z1 <= -658, true, "the path is beside the lawns, not on them")
+	local round = 0
+	for i, a in path.areas do
+		eq(a.x1 <= 42 or a.x0 >= 178 or a.z1 <= -658 or a.z0 >= -526, true, "the path is beside the event lawn, not on it")
 		eq(a.x1 - a.x0 == 4 or a.z1 - a.z0 == 4, true, "the gravel's own width")
+		round += math.max(a.x1 - a.x0, a.z1 - a.z0)
+		for j = i + 1, #path.areas do
+			local b = path.areas[j]
+			eq(a.x1 <= b.x0 or b.x1 <= a.x0 or a.z1 <= b.z0 or b.z1 <= a.z0, true, `the path's sides {i} and {j}: apart`)
+		end
 	end
+	eq(round, 2 * (144 + 132), "(Executive Development, 2026-12-28) all the way round")
 	for jobId, site in sites do
 		if site.address == "Westbridge Commons" and jobId ~= "BandstandLawns" then
 			eq(site.property ~= band.property, true, `{jobId}: another lawn, its own lock`)
@@ -23532,10 +23539,11 @@ test("Level 15's big lawns: where they are, their steps, and clear of the events
 	-- the Community Center: today's two lawns, exactly as the map has them, and all four beds
 	eq(
 		kinds("CommunityCenterGrounds"),
-		"Grass: Weed:CenterGardening Leaves:CenterGardening Plant:CenterGardening Water:CenterGardening",
-		"the lawns, then the garden"
+		"Trash:GroundsCleanup Grass: Weed:CenterGardening Leaves:CenterGardening Plant:CenterGardening Water:CenterGardening Blow:LeafBlowing",
+		"the litter before the mower, the lawns, the garden, the leaves"
 	)
-	eq(Jobs.CommunityCenterGrounds.steps[5].sameSpotsAs, 4, "the flowers just planted are watered")
+	eq(Jobs.CommunityCenterGrounds.steps[6].sameSpotsAs, 5, "the flowers just planted are watered")
+	eq(Jobs.CommunityCenterGrounds.steps[2].label, "Mow the front and north lawns", "the lawns' own words")
 	local center = sites.CommunityCenterGrounds
 	eq(center.offBeds, true, "never over the beds or the walks")
 	eq(center.property, nil, "the Center's own lock: never at once with its other work outside")
@@ -23626,9 +23634,13 @@ test("Level 15's big lawns on the real server: the bandstand, and the Center's b
 		eq(math.abs(job.spots[i].Y - 2.6) < 0.01, true, "dust on the deck")
 	end
 	eq(job.steps[2].last - job.steps[2].first + 1 >= 25, true, "a floor's worth")
+	local sides = {}
 	for i = job.steps[3].first, job.steps[3].last do
-		eq(math.abs(job.spots[i].Y - 0.2) < 0.01, true, "litter on the gravel")
+		local at = job.spots[i]
+		eq(math.abs(at.Y - 0.2) < 0.01, true, "litter on the gravel")
+		sides[if at.Z < -658 then "north" elseif at.Z > -526 then "south" elseif at.X < 42 then "west" else "east"] = true
 	end
+	eq(sides.north and sides.south and sides.west and sides.east, true, "on every side of the lawn")
 	local before = world.data[p].Bank
 	finish(job)
 	eq(world.data[p].Bank - before >= 375, true, "paid")
@@ -23641,8 +23653,19 @@ test("Level 15's big lawns on the real server: the bandstand, and the Center's b
 	local _, finished = world.ask(p, "GetWork")
 	eq(finished[smallSite] ~= nil, true, "its flowers stay up")
 	job = begin("Collins", "CommunityCenterGrounds")
-	eq(#job.steps, 5, "the lawns and four garden steps")
-	for i = 1, job.steps[1].last do
+	eq(#job.steps, 7, "the litter, the lawns, four garden steps and the leaves")
+	for _, older in { "GroundsCleanup", "LeafBlowing" } do
+		eq(JobService.isFree(JobService.siteFor("Collins", older, other), other), false, `nobody else is on {older} there`)
+	end
+	for i = job.steps[1].first, job.steps[1].last do
+		local at = job.spots[i]
+		eq(at.X >= 23 and at.X <= 60 and at.Z >= -184 and at.Z <= -76, true, "litter on the grounds")
+	end
+	for i = job.steps[7].first, job.steps[7].last do
+		local at = job.spots[i]
+		eq(at.X >= 23 and at.X <= 33 and at.Z >= -133 and at.Z <= -68, true, "leaves on the forecourt and the walk")
+	end
+	for i = job.steps[2].first, job.steps[2].last do
 		local at = job.spots[i]
 		local over = (math.abs(at.X - 40) < 2 or math.abs(at.X - 48) < 1.5) and (math.abs(at.Z + 146) < 12 or math.abs(at.Z + 90) < 12)
 		eq(over, false, "no grass over a flower bed")
@@ -23652,6 +23675,9 @@ test("Level 15's big lawns on the real server: the bandstand, and the Center's b
 	finish(job)
 	_, finished = world.ask(p, "GetWork")
 	eq(finished[job.siteId] ~= nil, true, "and the new ones stay")
+	for _, older in { "GroundsCleanup", "LeafBlowing" } do
+		eq(JobService.isFree(JobService.siteFor("Collins", older, other), other), true, `{older}: free again`)
+	end
 end)
 
 -- (Julie, 2026-12-27: "you can sweep wipe down the counters and chairs and then clean windows but all the windows on
