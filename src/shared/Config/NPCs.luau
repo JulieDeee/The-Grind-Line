@@ -792,20 +792,20 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 15)
 			CenterLobbyWindows = {
-				"The morning classes are over, and the place shows it! The desks and chairs need a wipe, the lobby needs a sweep, and all eight front windows need a wash.",
+				"Classes are over, and it shows! Desks and chairs to wipe, a lobby to sweep, and eight windows to wash.",
 			},
 			-- (Levels 16 to 18)
 			CenterClassroom = {
-				"There's a class tonight! The desks and chairs need a wipe, the classroom needs a sweep, and the bricks outside the front doors need a good wash.",
+				"There's a class tonight! The classroom needs a wipe and a sweep, and the bricks out front a good wash.",
 			},
 			CenterTestRoom = {
-				"Tomorrow is test day! The test room needs a wipe and a sweep, the front walks are covered in leaves, and there's litter on the lawn.",
+				"Tomorrow is test day! The test room needs a wipe and a sweep, and there are leaves and litter out front.",
 			},
 			CenterOpenHouse = {
-				"Our open house is this weekend! I'd like the classroom, the lobby, the front windows and the bricks outside all spotless. It's a big one.",
+				"Our open house is this weekend! I'd like the classroom, lobby, front windows and the bricks outside all spotless.",
 			},
 			CommunityCenterGrounds = {
-				"The craft fair is this weekend! Both lawns need a mow, all four flower beds need weeding and new flowers, and there's litter and leaves to clear.",
+				"The craft fair is this weekend! Both lawns to mow, four beds to weed and plant, and leaves and litter to clear.",
 			},
 			OakLaneYards = {
 				"The neighbors want both streets looking their best. Could you take all eight front yards?",
@@ -854,7 +854,7 @@ local NPCs: { [string]: NPCDef } = {
 			GroundsMowing = { "The lawn inside the loop and out by the sidewalk needs mowing." },
 			GroundsCleanup = { "After the weekend there's litter along the paths and round the playground." },
 			TheGreen = {
-				"The green at the end of Main Street is getting long! It needs the leaves cleared from under its trees, a full mow, and the footpath's litter picked up.",
+				"The green at the end of Main Street is getting long! Clear the leaves, mow it all, and pick up the footpath's litter.",
 			},
 		},
 	},
@@ -1391,7 +1391,7 @@ local NPCs: { [string]: NPCDef } = {
 				"There's an event on the Commons. The chairs and tables need setting out on the lawn.",
 			},
 			WeddingSetup = {
-				"It's a wedding, on the field beside the Community Center! The arch and the couple's table first, then six round tables, the chairs, and the flowers.",
+				"A wedding, on the field beside the Community Center! The arch and the couple's table first, then six tables, chairs and flowers.",
 			},
 			TentParty = {
 				"The big white tent is up by the bandstand! Now it needs its dance floor, ten high tables and thirty chairs.",
@@ -1841,7 +1841,7 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 14)
 			-- (Level 17)
 			NewCarNight = {
-				"We show our new car to our best clients tonight. High tables round it, champagne glasses on each, and eight chairs. The car itself is ready.",
+				"We show our new car to our best clients tonight. High tables round it, champagne glasses, and eight chairs. The car itself is ready.",
 			},
 			PremierCare = {
 				"We unveil a new model today. The showroom, leaves, litter and plaza, if you please.",
@@ -2040,7 +2040,7 @@ local NPCs: { [string]: NPCDef } = {
 				"The flower beds by the lake, the bandstand and Town Hall's walk are full of weeds, and it hasn't rained all week.",
 			},
 			CreekTrailLeaves = {
-				"The creek trail is buried in leaves east of the bridge! Blow it clear, pick up the litter beside it, and water the flowers by the benches.",
+				"The creek trail's buried in leaves east of the bridge! Clear it, pick up the litter, and water the flowers there.",
 			},
 			EventLawnSoutheast = {
 				"The event lawn's southeast corner is getting long, and the picnickers left litter on the path.",
@@ -2063,10 +2063,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 15)
 			BandstandLawns = {
-				"There's music at the bandstand this weekend! Both lawns beside it need a mow, its floor needs a sweep, and there's litter all round the gravel path.",
+				"There's music at the bandstand this weekend! Mow both lawns, sweep its floor, and clear the path's litter.",
 			},
 			TrailGrounds = {
-				"The creek trail has had a windy week! West of the bridge, clear the leaves under the trees, mow all along its south side, and pick up the litter.",
+				"The creek trail has had a windy week! West of the bridge: clear the leaves, mow the south side, pick up the litter.",
 			},
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! It's deep in leaves, with litter round the pavilion and bike racks.",
