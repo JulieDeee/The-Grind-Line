@@ -1,9 +1,9 @@
 --!strict
--- (Level 15; Julie, 2026-12-27: "they are sometimes confusing because you miss windows ... you could have
--- started at the closest window and worked your way around properly") The way the guide leads round a job's
--- work, for a job that's led from the start (Config/Jobs `led`): its windows one after another round the
--- building, and on the ground a lone piece nearby before a pile farther on.
--- docs/gameplay/WINDOW_AND_SWEEP_ROUTES.md.
+-- (Julie, 2026-12-27: "they are sometimes confusing because you miss windows ... you could have started at
+-- the closest window and worked your way around properly") The way the guide leads round a job's work: its
+-- windows one after another round the building, and on the ground a lone piece nearby before a pile farther
+-- on. Every window, sweep and litter step has it (WorkRoute.leads), and all the steps of a job that's `led`
+-- (Config/Jobs, Level 15's). docs/gameplay/WINDOW_AND_SWEEP_ROUTES.md; Julie's yes, 2026-12-28.
 --
 -- Pure Luau (no Roblox APIs, no requires): JobService asks, and Lune tests it. A place is anything with X and
 -- Z (a Vector3 in the game).
@@ -12,9 +12,46 @@ local WorkRoute = {}
 
 export type Place = { X: number, Z: number }
 
--- The walk between two places beside a building: along its walls, never through them.
-local function walk(a: Place, b: Place): number
-	return math.abs(a.X - b.X) + math.abs(a.Z - b.Z)
+-- A step's work, by its kind and where it is (Config/Jobs), that the guide leads through from the start:
+-- windows, litter out of doors, and dust and litter on a floor of its own (`indoor`: a shop's, a hall's; not
+-- the rooms of a home).
+function WorkRoute.leads(kind: string, surface: string?, indoor: boolean?): boolean
+	if surface == "Window" then
+		return true
+	elseif kind ~= "Trash" and kind ~= "Dust" then
+		return false
+	end
+	return surface == "Yard" or (surface == "Room" and indoor == true)
+end
+
+-- The walk between two places beside a building, along its walls and never through them: round the outline
+-- the places stand on.
+local function walkRound(places: { Place }): (a: Place, b: Place) -> number
+	local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
+	for _, place in places do
+		x0, x1 = math.min(x0, place.X), math.max(x1, place.X)
+		z0, z1 = math.min(z0, place.Z), math.max(z1, place.Z)
+	end
+	local w, d = x1 - x0, z1 - z0
+	-- how far round the outline a place is, and how far in from it
+	local function along(p: Place): (number, number)
+		local north, east, south, west = p.Z - z0, x1 - p.X, z1 - p.Z, p.X - x0
+		local least = math.min(north, east, south, west)
+		if least == north then
+			return west, least
+		elseif least == east then
+			return w + north, least
+		elseif least == south then
+			return w + d + east, least
+		end
+		return 2 * w + d + south, least
+	end
+	return function(a: Place, b: Place): number
+		local at, inA = along(a)
+		local to, inB = along(b)
+		local gone = math.abs(at - to)
+		return math.min(gone, 2 * (w + d) - gone) + inA + inB
+	end
 end
 
 -- A patch of glass stood at this close to its window's middle is done from there: the pin stays put.
@@ -50,23 +87,28 @@ end
 
 -- The order to do them in from where the player stands: the closest first, then all the way round one way, or
 -- (where the building has none on a side) the short end of the row first and then the rest. Whichever is the
--- shortest walk.
-function WorkRoute.round(places: { Place }, from: Place): { number }
+-- shortest walk. `far`: how far each is on foot, through the doors, for a player who's inside the building;
+-- without it, in a straight line.
+function WorkRoute.round(places: { Place }, from: Place, far: { number }?): { number }
 	local n = #places
+	local function off(i: number): number
+		return if far then far[i] else math.sqrt((places[i].X - from.X) ^ 2 + (places[i].Z - from.Z) ^ 2)
+	end
 	if n <= 2 then
 		local order = {}
 		for i = 1, n do
 			order[i] = i
 		end
-		if n == 2 and walk(from, places[2]) < walk(from, places[1]) then
+		if n == 2 and off(2) < off(1) then
 			order = { 2, 1 }
 		end
 		return order
 	end
+	local walk = walkRound(places)
 	local order = ring(places)
 	local start, near = 1, math.huge
 	for k, i in order do
-		local d = math.sqrt((places[i].X - from.X) ^ 2 + (places[i].Z - from.Z) ^ 2)
+		local d = off(i)
 		if d < near then
 			start, near = k, d
 		end
@@ -140,32 +182,43 @@ end
 -- Leaves, litter and dust --------------------------------------------------------------------------------
 
 WorkRoute.FAR, WorkRoute.NEAR = 10, 6 -- the guide comes on when nothing's within FAR, and goes off within NEAR
+-- The last few pieces: the guide stays on the nearest, however near, and the job card counts them ("6 pieces
+-- left"). It turns to another only when that's TURN studs nearer, so it never flickers between two.
+WorkRoute.LAST, WorkRoute.TURN = 10, 5
 -- A piece this much farther than the nearest may still be picked, if it lies more alone: each other piece
 -- within CLOSE of it counts against it (up to MOST), as LONELY studs of walking.
 WorkRoute.EXTRA, WorkRoute.CLOSE, WorkRoute.MOST, WorkRoute.LONELY = 9, 8, 12, 0.7
 
 -- The piece to lead to, of `spots[first..last]` not cleared yet: a lone one nearby before a pile farther on.
--- `distance(i)`: how far the player is from it, the walls counted in; nil when the nearest is within `quiet`,
--- plain to see. The second result is how far the nearest is.
+-- `lead`: the one the guide is on now, if any: it stays there until that's cleared. nil while pieces are
+-- plain to see right by the player. `distance(i)`: how far the player is from it, the walls counted in.
 function WorkRoute.nextPiece(
 	spots: { Place },
 	first: number,
 	last: number,
 	cleared: { [number]: any },
-	quiet: number,
+	lead: number?,
 	distance: (i: number) -> number
-): (number?, number)
-	local nearest = math.huge
+): number?
+	local closest, nearest, left = nil :: number?, math.huge, 0
 	local away: { [number]: number } = {}
 	for i = first, last do
 		if not cleared[i] then
 			local d = distance(i)
 			away[i] = d
-			nearest = math.min(nearest, d)
+			left += 1
+			if d < nearest then
+				closest, nearest = i, d
+			end
 		end
 	end
-	if nearest <= quiet then
-		return nil, nearest
+	local held = if lead then away[lead] else nil
+	if left <= WorkRoute.LAST then
+		return if held and held <= nearest + WorkRoute.TURN then lead else closest
+	elseif nearest <= (if held then WorkRoute.NEAR else WorkRoute.FAR) then
+		return nil
+	elseif held then
+		return lead
 	end
 	local best, score = nil :: number?, math.huge
 	for i = first, last do
@@ -183,7 +236,16 @@ function WorkRoute.nextPiece(
 			end
 		end
 	end
-	return best, nearest
+	return best
+end
+
+-- How many pieces are left, once it's the last few: for the job card. nil before that, and when there's none.
+function WorkRoute.piecesLeft(first: number, last: number, cleared: { [number]: any }): number?
+	local left = 0
+	for i = first, last do
+		left += if cleared[i] then 0 else 1
+	end
+	return if left > 0 and left <= WorkRoute.LAST then left else nil
 end
 
 return WorkRoute

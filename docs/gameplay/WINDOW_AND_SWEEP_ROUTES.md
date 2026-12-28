@@ -1,6 +1,36 @@
 # Windows, sweeps and litter: a route to follow
 
-**A proposal, 2026-12-27. Nothing is built, and none of it is for the coming save.**
+**Approved by Julie on 2026-12-28** (docs/world/APPROVALS_2026-12-28.md, number 2: all of it, with all six
+kitchen windows at The Copper Spoon, and the fronts of the Community Center and Maple Market done whole).
+**Built on disk on 2026-12-28 for version 156. Not in Studio yet, and not timed.**
+
+## What's built, and what Studio has to show (2026-12-28)
+
+**Built** (branch `gameplay/window-routes`):
+- **The pin** is on every window step, every sweep of a floor and all litter out of doors, from the start of
+  the step (`Util/WorkRoute`). It's the guide made for Level 15's jobs, now for all of them, Maplewood's too.
+- **The windows:** round the building from the closest one **on foot**, found the way the gold trail is, and
+  the wipe comes back the same way. On World's own window positions, at all 14 buildings, the way round is the
+  shortest there is from that first window.
+- **One window is what a player sees as one.** A shop window and the pane over it count as one, and so do the
+  three rows of glass in each of the Spa's bay doors. So the Spa's card says 7 windows; it has 13 panes.
+- **The counts** go with the progress: `count = { windows = 10, done = 3 }`, or `{ left = 6 }` for the last ten
+  pieces. Department 12 writes the words.
+- **Lakeside's window** is in: 10 windows, 182 patches, World's own count.
+- **The Copper Spoon's six** are in, with a pole a stud longer at that building only.
+- **The Community Center's 8 front windows** and **Maple Market's two** are done whole, every time.
+- **The four step swaps.**
+- **The approved pay** at Lakeside and The Copper Spoon.
+
+**To check in Studio, in version 156's turn:**
+1. Walk Lakeside, the Travel Center, The Copper Spoon and Junction on the simulated phone: the first pin comes
+   within two seconds of the step's start, and every window gets one.
+2. Time the four jobs with windows added, and the four with steps swapped. The pay is set for 90, 105, 150 and
+   135 seconds. Another 15-second step goes back to Julie before anything changes.
+3. The Community Center and Maple Market: a whole front in one visit, two visits running.
+4. A house in Maplewood: the pin on its windows, and none where a player can't get to.
+
+What follows is the proposal as Julie read it.
 
 Julie, after playing: "some of the sweep, window wash, garbage jobs are a little off. they are sometimes
 confusing because you miss windows. especially lakeside rentals or it takes you all the way out of the

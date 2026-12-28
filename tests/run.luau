@@ -2322,8 +2322,8 @@ local LEVEL_12_MOVES = {
 local EIGHT = {
 	StarLaundrySweep = { npc = "Chen", s = 90, family = "Sweeping" }, -- 91.7 s
 	BrightwaterSweep = { npc = "Vasquez", s = 75, family = "Sweeping" }, -- 71.2 and 71.6 s
-	LakesideSweep = { npc = "Parker", s = 75, family = "Sweeping" }, -- 78.4 s
-	CopperSpoonSweep = { npc = "Moretti", s = 75, family = "Sweeping" }, -- 80.2 s
+	LakesideSweep = { npc = "Parker", s = 90, family = "Sweeping" }, -- (all 10 windows, 2026-12-28)
+	CopperSpoonSweep = { npc = "Moretti", s = 105, family = "Sweeping" }, -- (all 12)
 	WillowYardOne = { npc = "Chen", s = 90, family = "Garden" }, -- 82.8 s
 	WillowYardTwo = { npc = "Vasquez", s = 75, family = "Garden" }, -- 72.9 s
 	TruckStopCleaning = { npc = "Dawson", s = 90, family = "Restrooms" }, -- 94.5 s
@@ -2533,7 +2533,6 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	end
 	eq(roof <= 8, true, "never past the server's own height check")
 	eq(math.abs(Grid.feetY(3.8, 2, nil) - 0.8) < 1e-6, true, "no body yet: the ordinary height")
-	-- from inside, glass on the far side of its wall counts as far, so the guide leads out to it
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(
 		js:find("Windows%.inPole%(%s*spot%.Y %- %(root%.Position%.Y %- 3%),%s*Windows%.longer%(step%.from or job%.jobId%)") ~= nil,
@@ -2544,7 +2543,6 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	local hall = Floors.BY_JOB.BrightwaterSweep.areas
 	eq(Floors.within(hall, -318, -580) and Floors.within(hall, -333.5, -590), true, "Brightwater: the van door, the docks")
 	eq(Floors.within(hall, -326, -590) or Floors.within(hall, -326, -603), false, "Brightwater: no staged lane")
-	eq(js:find("if glass and job.normals[i] and (at - spot):Dot(job.normals[i]) <= 0 then", 1, true) ~= nil, true, "the guide")
 end)
 test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
@@ -2697,7 +2695,7 @@ test("Truck Stop Cleaning: the restrooms come first in every word, the guide lea
 			"else start.lead or start.target,",
 			"Floors.roomAt(site.rooms, spot.X, spot.Z) ~= room", -- on to the other restroom
 			"DoorService.keepOpen(door, 2)",
-			"local outside = site.indoor and not glass and job.floorSeen ~= site.id", -- a later step inside
+			"local outside = site.indoor and job.floorSeen ~= site.id", -- a later step inside
 		}
 	do
 		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
@@ -22442,7 +22440,7 @@ local THIRTEEN = {
 		npc = "Dawson",
 		family = "Outside",
 		older = { "ForecourtWash", "TruckParkingCleanupA" },
-		round = { "TruckParkingCleanupA", "TruckParkingCleanupB" },
+		round = { "TruckParkingCleanupB", "TruckParkingCleanupA" },
 	},
 	StarLaundryInside = {
 		npc = "Chen",
@@ -22541,9 +22539,9 @@ local THIRTEEN = {
 -- `round`: none for the two deliveries, the bike lanes and the vehicles' round (their own tests).
 type Fourteen = { npc: string, family: string, older: { string }, round: { string }?, s: number, m: number }
 local FOURTEEN: { [string]: Fourteen } = {
-	CommercialMotorsCare = { npc = "Turner", family = "Inside", older = { "CommercialMotorsInside" }, round = { "CommercialMotorsWindows", "CommercialLotCleanup", "CommercialMotorsApronWash" }, s = 135, m = 1.1 },
-	CollisionCare = { npc = "Jensen", family = "Inside", older = { "CollisionInside" }, round = { "CollisionWindows", "CollisionLotCleanup", "CollisionApronWash" }, s = 120, m = 1.1 },
-	AutoServiceCare = { npc = "Ellis", family = "Inside", older = { "AutoServiceInside" }, round = { "AutoServiceWindows", "AutoServiceLotCleanup", "AutoServiceApronWash" }, s = 135, m = 1.1 },
+	CommercialMotorsCare = { npc = "Turner", family = "Inside", older = { "CommercialMotorsInside" }, round = { "CommercialMotorsWindows", "CommercialMotorsApronWash", "CommercialLotCleanup" }, s = 135, m = 1.1 },
+	CollisionCare = { npc = "Jensen", family = "Inside", older = { "CollisionInside" }, round = { "CollisionWindows", "CollisionApronWash", "CollisionLotCleanup" }, s = 120, m = 1.1 },
+	AutoServiceCare = { npc = "Ellis", family = "Inside", older = { "AutoServiceInside" }, round = { "AutoServiceWindows", "AutoServiceApronWash", "AutoServiceLotCleanup" }, s = 135, m = 1.1 },
 	EconomyCare = { npc = "Young", family = "Inside", older = { "EconomyInside" }, round = { "EconomyWindows", "EconomyLotCleanup", "EconomyAisleWash" }, s = 135, m = 1.1 },
 	PremierCare = { npc = "Quinn", family = "Inside", older = { "PremierInside" }, round = { "PremierMapleLeaves", "PremierLotCleanup", "PremierPlazaWash" }, s = 120, m = 1.1 },
 	AcademyCare = { npc = "Ingram", family = "Inside", older = { "AcademyInside" }, round = { "AcademyUpstairs", "AcademyWindows", "AcademyLotCleanup", "AcademyWalkWash" }, s = 150, m = 1.1 },
@@ -22850,24 +22848,400 @@ test("Level 15's guide (Util/WorkRoute): round the windows from the closest, and
 	eq(WorkRoute.next({ 4, 2, 7, 1 }, 3, { [4] = 1, [2] = 1, [1] = 1 }), 1, "on from the third")
 	eq(WorkRoute.next({ 4, 2, 7, 1 }, 4, { [4] = 1, [2] = 1 }), 4, "and round to what's left")
 	eq(WorkRoute.next({ 4, 2, 7, 1 }, 4, {}), nil, "all done")
+	-- on foot: from inside, the closest in a straight line may be the farthest through the door
+	eq(said(WorkRoute.round(row, at(20, 2), { 10, 14, 19, 24, 29 })), "1 2 3 4 5", "by the way there, not through the wall")
+	eq(said(WorkRoute.round({ at(0, 0), at(8, 0) }, at(9, 0), { 5, 12 })), "1 2", "two, on foot")
 	-- litter: nothing while a piece is near; then the lone one before the pile a little closer
 	local spots = { at(14, 0), at(14, 1), at(15, 0), at(15, 1), at(14, 2), at(-15, 0) }
+	for i = 1, 8 do
+		table.insert(spots, at(16, i / 4)) -- (a pile: 13 pieces, and the lone one)
+	end
 	local function from(x: number, z: number): (number) -> number
 		return function(i)
 			return math.sqrt((spots[i].X - x) ^ 2 + (spots[i].Z - z) ^ 2)
 		end
 	end
-	eq((WorkRoute.nextPiece(spots, 1, 6, {}, WorkRoute.FAR, from(8, 0))), nil, "a piece six studs away: no pin")
-	eq((WorkRoute.nextPiece(spots, 1, 6, {}, WorkRoute.FAR, from(0, 0))), 6, "the lone piece first, so nobody walks back for it")
-	eq((WorkRoute.nextPiece(spots, 1, 6, { [6] = true }, WorkRoute.FAR, from(0, 0))) ~= nil, true, "then the pile")
-	eq((WorkRoute.nextPiece(spots, 1, 6, { true, true, true, true, true, true }, WorkRoute.FAR, from(0, 0))), nil, "all picked up")
-	-- only Level 15's new jobs are led: every job in the game stays as it is until Julie has answered
+	local function lead(cleared: { [number]: boolean }, on: number?, x: number): number?
+		return WorkRoute.nextPiece(spots, 1, #spots, cleared, on, from(x, 0))
+	end
+	eq(lead({}, nil, 8), nil, "a piece six studs away: no pin")
+	eq(lead({}, nil, 0), 6, "the lone piece first, so nobody walks back for it")
+	eq(lead({}, 6, 1), 6, "and the pin stays on it")
+	eq(lead({}, 6, 9), nil, "until there's work right by the player")
+	eq(lead({ [6] = true }, 6, 0) ~= nil, true, "then the pile")
+	-- the last ten: the pin is on the nearest, however near, and stays there till another is clearly nearer
+	local few = { [7] = true, [8] = true, [9] = true, [10] = true }
+	eq(lead(few, nil, 13), 1, "ten left: the nearest, a stud away")
+	eq(lead(few, 1, 14.6), 1, "still that one, with another a little nearer")
+	eq(lead(few, 1, -10), 6, "over at the lone one: that one")
+	local none = {}
+	for i = 1, #spots do
+		none[i] = true
+	end
+	eq(lead(none, 1, 0), nil, "all picked up")
+	eq(WorkRoute.piecesLeft(1, #spots, {}), nil, "14 left: the percentage")
+	eq(WorkRoute.piecesLeft(1, #spots, few), 10, "10 left: counted")
+	eq(WorkRoute.piecesLeft(1, #spots, none), nil, "none left")
+	-- every step of Level 15's jobs is led; in the others, every window, every sweep of a floor and all the
+	-- litter out of doors
 	for id, job in Jobs do
 		if job.led then
-			eq(job.unlockLevel, 15, `{id}: led, at Level 15`)
+			eq(job.unlockLevel, 15, `{id}: led all through, at Level 15`)
 		end
 	end
 	eq(Jobs.TownHallCare.led and Jobs.ClubPlazaCare.led, true, "the two with windows, leaves and litter")
+	for _, want in {
+		{ "Grime", "Window", nil, true }, { "Squeegee", "Window", nil, true }, { "Trash", "Yard", nil, true },
+		{ "Dust", "Room", true, true }, { "Trash", "Room", true, true }, { "Dust", "Room", nil, false },
+		{ "Blow", "Yard", nil, false }, { "Stain", "Paving", nil, false }, { "Grass", nil, nil, false },
+		{ "Wipe", "Furniture", nil, false }, { "Mud", "Car", nil, false },
+	} :: { any } do
+		eq(WorkRoute.leads(want[1], want[2], want[3]), want[4], `{want[1]} on {want[2]}`)
+	end
+end)
+
+test("The window repair (Julie, 2026-12-28): at every building the shortest way round, and every window in it", function()
+	local WorkRoute = require("../src/shared/Util/WorkRoute")
+	local PANES = require("./fixtures/window-panes")
+	-- windows a player sees: panes in one stack are one (the Spa's bay doors have three rows of glass)
+	local WANT = {
+		ProduceWindows = 8, ["Harvest Foods"] = 5, CopperSpoonWindows = 12, JunctionOfficeWindows = 14, StarLaundryWindows = 6,
+		BrightwaterWindows = 5, LakesideWindows = 10, TravelCenterWindows = 10, SpaWindows = 7, AutoServiceWindows = 5,
+		CollisionWindows = 5, CommercialMotorsWindows = 5, EconomyWindows = 5, AcademyWindows = 3,
+	}
+	for name, list in PANES :: any do
+		local own = Windows.BY_JOB[name]
+		local seen, stands = {}, {}
+		for _, p in list do
+			if type(p[1]) ~= "number" or #p < 7 then
+				continue -- (the door)
+			end
+			local x, z = (p[1] + p[2]) / 2, (p[3] + p[4]) / 2
+			local nx = if p[7] == "+x" then 1 elseif p[7] == "-x" then -1 else 0
+			local nz = if p[7] == "+z" then 1 elseif p[7] == "-z" then -1 else 0
+			local at = { X = x + nx * 2.5, Z = z + nz * 2.5 }
+			-- (the ground there is at 0.8, or a little over it)
+			if not Windows.keptOut(own, at.X, at.Z) and p[6] - 0.8 <= Windows.MAX_TOP + (own and own.longer or 0) then
+				table.insert(stands, at)
+				table.insert(seen, {
+					across = z * nx - x * nz,
+					width = math.max(p[2] - p[1], p[4] - p[3]),
+					low = p[5],
+					high = p[6],
+					wall = `{p[7]} {math.floor(x * nx + z * nz + 0.5)}`,
+				})
+			end
+		end
+		local places = {}
+		for i, under in Windows.stacks(seen) do
+			if under == i then
+				table.insert(places, stands[i])
+			end
+		end
+		local n = #places
+		eq(n, WANT[name], `{name}: its windows`)
+		-- the walk between two of them, round the outline they stand on
+		local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
+		for _, p in places do
+			x0, x1, z0, z1 = math.min(x0, p.X), math.max(x1, p.X), math.min(z0, p.Z), math.max(z1, p.Z)
+		end
+		local w, d = x1 - x0, z1 - z0
+		local function along(p: any): (number, number)
+			local sides = { { p.Z - z0, p.X - x0 }, { x1 - p.X, w + p.Z - z0 }, { z1 - p.Z, w + d + x1 - p.X }, { p.X - x0, 2 * w + d + z1 - p.Z } }
+			table.sort(sides, function(a, b)
+				return a[1] < b[1]
+			end)
+			return sides[1][2], sides[1][1]
+		end
+		local function walk(a: any, b: any): number
+			local p, i = along(a)
+			local q, j = along(b)
+			return math.min(math.abs(p - q), 2 * (w + d) - math.abs(p - q)) + i + j
+		end
+		-- from the front door, and from beside each window in turn
+		local starts = table.clone(places)
+		if list.door then
+			table.insert(starts, { X = list.door[1], Z = list.door[2] })
+		end
+		for k, from in starts do
+			local far = {}
+			for i, p in places do
+				far[i] = walk(from, p)
+			end
+			local order = WorkRoute.round(places, from, far)
+			local once, total = {}, 0
+			for i, place in order do
+				eq(once[place], nil, `{name}: each window once`)
+				once[place] = true
+				total += if i > 1 then walk(places[order[i - 1]], places[place]) else 0
+			end
+			eq(#order, n, `{name}: all of them`)
+			for i in places do
+				eq(far[order[1]] <= far[i] + 1e-6, true, `{name}: the closest on foot first`)
+			end
+			-- never longer than going all the way round once, or out to the short end and back past the rest
+			eq(total <= 2 * (w + d) + 8, true, `{name}, start {k}: {math.floor(total)} studs round an outline of {math.floor(2 * (w + d))}`)
+		end
+	end
+end)
+
+test("The window repair: Lakeside played, the window under the marquee and all, from the sweep's end round the building", function()
+	local V = require("@lune/roblox").Vector3
+	local CF = require("@lune/roblox").CFrame
+	local PANES = (require("./fixtures/window-panes") :: any).LakesideWindows
+	-- the building (its inside too), and the marquee along its front: it hides the sky from all of the left
+	-- window (in the place it goes on over the doors, where the look up still finds a way past it)
+	local HOUSE = { -345, -246.5, -10, 40, -727.5, -676.5 }
+	local MARQUEE = { -290, -269.2, 11, 12, -740, -727.5 }
+	local ROUND = { x0 = -347.5, x1 = -244, z0 = -730, z1 = -674 }
+	local function along(p: any): (number, number)
+		local w, d = ROUND.x1 - ROUND.x0, ROUND.z1 - ROUND.z0
+		local sides = {
+			{ math.abs(p.Z - ROUND.z0), p.X - ROUND.x0 },
+			{ math.abs(ROUND.x1 - p.X), w + p.Z - ROUND.z0 },
+			{ math.abs(ROUND.z1 - p.Z), w + d + ROUND.x1 - p.X },
+			{ math.abs(p.X - ROUND.x0), 2 * w + d + ROUND.z1 - p.Z },
+		}
+		table.sort(sides, function(a, b)
+			return a[1] < b[1]
+		end)
+		return sides[1][2], sides[1][1]
+	end
+	local function outside(a: any, b: any): number
+		local p, i = along(a)
+		local q, j = along(b)
+		local gone, all = math.abs(p - q), 2 * (ROUND.x1 - ROUND.x0 + ROUND.z1 - ROUND.z0)
+		return math.min(gone, all - gone) + i + j
+	end
+	local function indoors(p: any): boolean
+		return p.X > HOUSE[1] and p.X < HOUSE[2] and p.Z > HOUSE[5] and p.Z < HOUSE[6]
+	end
+	local DOOR = V.new(-266, 3.8, -730)
+	local world = require("./server-sandbox").new({
+		real = { "JobService" },
+		-- on foot: out by the front doors, then round the building
+		path = function(from: any, to: any): { any }
+			local length = if indoors(from) then (DOOR - from).Magnitude + outside(DOOR, to) else outside(from, to)
+			return { from + V.new(length, 0, 0) }
+		end,
+		prepare = function(w: any)
+			local parent = w.workspace
+			for _, name in { "Westbridge", "CommercePark", "LakesideEventRentals" } do
+				local model = w.new("Model")
+				model.Name, model.Parent = name, parent
+				parent = model
+			end
+			rawset(parent, "GetPivot", function()
+				return CF.new(-296, 10, -702)
+			end)
+			for _, p in PANES do
+				if type(p[1]) == "number" and #p >= 7 then
+					local part = w.new("Part")
+					part.Name = "Glass"
+					part.Material = require("@lune/roblox").Enum.Material.Glass
+					part.Size = V.new(math.max(0.1, p[2] - p[1]), p[6] - p[5], math.max(0.1, p[4] - p[3]))
+					part.CFrame = CF.new((p[1] + p[2]) / 2, (p[5] + p[6]) / 2, (p[3] + p[4]) / 2)
+					part.Parent = parent
+				end
+			end
+			local wall = { IsA = function(_, class: string) return class == "BasePart" end, CanCollide = true, Transparency = 0 }
+			rawset(w.workspace, "Raycast", function(_, from: any, by: any): any
+				if by.Y < -20 then
+					return { Position = V.new(from.X, 0.8, from.Z), Instance = w.new("Folder"), Normal = V.yAxis }
+				end
+				local best = 1
+				for _, b in { HOUSE, MARQUEE } do
+					local near, far = -math.huge, math.huge
+					for k, axis in { "X", "Y", "Z" } do
+						local p, d, lo, hi = from[axis], by[axis], b[2 * k - 1], b[2 * k]
+						if math.abs(d) < 1e-6 then
+							if p < lo or p > hi then
+								near, far = 1, 0
+							end
+						else
+							local s, t = (lo - p) / d, (hi - p) / d
+							near, far = math.max(near, math.min(s, t)), math.min(far, math.max(s, t))
+						end
+					end
+					if near <= far then
+						local t = if near > 0 then near else far -- (from the inside: the wall it comes to)
+						best = if t > 0 then math.min(best, t) else best
+					end
+				end
+				return if best < 1 then { Position = from + by * best, Instance = wall, Normal = V.yAxis } else nil
+			end)
+		end,
+	})
+	local JobService = world.service("JobService")
+	local data = world.require("src/Server/Data/Template")
+	data.TotalXP, data.Bank = 60000, 0
+	local p = world.join(data)
+	local site = JobService.siteFor("Parker", "LakesideSweep", p)
+	eq(site ~= nil and JobService.reserve(p, site), true, "a place to start")
+	JobService.begin(p, { id = "1", npcId = "Parker", jobId = "LakesideSweep", siteId = site })
+	local job = JobService.getJob(p)
+	local def = world.config("Jobs").LakesideSweep
+	eq(world.last("JobUpdate").count, nil, "nothing to count on the way")
+	world.moveTo(p, -323, 3.8, -700)
+	world.advance(1)
+	eq(job.phase, "Working", "on the warehouse floor")
+	local wash, dry = job.steps[2], job.steps[3]
+	eq(wash.last - wash.first + 1, 182, "World's own count of the glass: 182 patches")
+	local function root(): any
+		return p.Character:FindFirstChild("HumanoidRootPart").Position
+	end
+	-- the sweep: to the pin, or, with none, to the nearest dust
+	local sweep, counted, turns = job.steps[1], 0, 0
+	while job.steps[job.step] == sweep and turns < 200 do
+		turns += 1
+		local info = world.last("JobUpdate")
+		local left = 0
+		local nearest: any, near = nil, math.huge
+		for i = sweep.first, sweep.last do
+			if not job.cleared[i] then
+				left += 1
+				local d = (job.spots[i] - root()).Magnitude
+				if d < near then
+					nearest, near = job.spots[i], d
+				end
+			end
+		end
+		if left <= 10 then
+			counted += 1
+			eq(info.leading == true and info.stopName, "Dusty floor", `{left} left: the pin is on one of them`)
+			eq(select(6, world.last("JobProgress")).left, left, "and the card counts them")
+		elseif near > 11 then
+			eq(info.leading, true, `the nearest dust {math.floor(near)} studs off: a pin`)
+		end
+		local to = if info.leading then info.target else nearest
+		world.moveTo(p, to.X, 3.8, to.Z)
+		local list = {}
+		for i = sweep.first, sweep.last do
+			if not job.cleared[i] and (job.spots[i] - V.new(to.X, job.spots[i].Y, to.Z)).Magnitude < 4 then
+				table.insert(list, i)
+			end
+		end
+		world.advance(3)
+		world.send(p, "JobAction", list)
+		world.advance(0.3)
+	end
+	eq(job.step, 2, "swept")
+	eq(counted > 0, true, "the last few were counted")
+	-- the windows: a pin on the next from the start, out of the doors and once round
+	local function round(range: any): ({ any }, number)
+		local order, walked, steps = {}, 0, 0
+		world.advance(0.5)
+		while job.steps[job.step] == range and steps < 400 do
+			steps += 1
+			local info = world.last("JobUpdate")
+			eq(info.leading == true and info.stopName, "Next window", "the pin is on the next window")
+			eq(info.count.windows, 10, "of 10 windows")
+			local at: any, list, window = info.target, {}, nil
+			walked += if indoors(root()) then 0 else outside(root(), at)
+			world.moveTo(p, at.X, 3.8, at.Z)
+			for i = range.first, range.last do
+				if not job.cleared[i] and (job.standAt[i] - at).Magnitude < 0.1 then
+					table.insert(list, i)
+					window = job.windowOf[i]
+				end
+			end
+			eq(#list > 0, true, "there's glass to do there")
+			if order[#order] ~= window then
+				eq(table.find(order, window), nil, "never back to one that's done")
+				eq(info.count.done, #order, `{#order} of 10 done`)
+				table.insert(order, window)
+			end
+			world.advance(4)
+			world.send(p, "JobAction", list)
+			world.advance(0.5)
+		end
+		return order, walked
+	end
+	local washed, far = round(wash)
+	eq(#washed, 10, "10 windows washed, each once")
+	local sides = {}
+	for _, window in washed do
+		for i = wash.first, wash.last do
+			if job.windowOf[i] == window then
+				local n = job.normals[i]
+				local side = if n.Z < -0.5 then "front" elseif n.X > 0.5 then "side" elseif n.Z > 0.5 then "back" else "?"
+				if sides[#sides] ~= side then
+					table.insert(sides, side)
+				end
+				break
+			end
+		end
+	end
+	eq(table.concat(sides, ", "), "front, side, back", "the front first, then on round the building")
+	eq(far <= 190, true, `once round: {math.floor(far)} studs`)
+	eq(job.step, 3, "then the squeegee")
+	local dried = round(dry)
+	for i, window in dried do
+		eq(window, washed[11 - i], `dried {i}: the same way back`)
+	end
+	world.advance(def.estimatedSeconds)
+	eq(JobService.getJob(p), nil, "done")
+	eq(world.data[p].Bank >= def.pay, true, "paid")
+end)
+
+test("The window repair: the front done whole, The Copper Spoon's six, and four jobs' nearer work first", function()
+	-- the Community Center's 22 low windows, its 8 front ones exactly one job's glass
+	local front, patches, all = 0, 0, 0
+	local function pane(nx: number, nz: number, w: number, h: number)
+		local n = #Windows.cells(w - 0.4, h - 0.5, 1.5)
+		all += 1
+		if Windows.faces("Community Center", nx, nz) then
+			front += 1
+			patches += n
+		end
+	end
+	for _, s in { 1, -1 } do
+		pane(-1, 0, 4.2, 8.2)
+		pane(1, 0, 4.2, 8.2)
+		pane(0, s, 4, 8)
+		for _ = 1, 3 do
+			pane(-1, 0, 3.8, 7.4)
+			pane(1, 0, 3.8, 7.4)
+		end
+		pane(0, s, 3.6, 7)
+		pane(0, s, 3.6, 7)
+	end
+	eq(all, 22, "22 low windows")
+	eq(front, 8, "the front's 8")
+	eq(patches <= Windows.WHOLE["Community Center"].maxSpots, true, `{patches} patches: every one of them in one job`)
+	eq(Windows.WHOLE["Maple Market"].maxSpots, 100, "Maple Market's two, with the panes over them")
+	eq(Windows.faces("Maple Market", 0, 1) and Windows.faces("12 Oak Ln", 1, 0), true, "everywhere else, every side")
+	-- a shop window and the pane over it are one window; two beside each other aren't, nor one on another wall
+	local function seen(across: number, width: number, low: number, high: number, wall: string): Windows.Seen
+		return { across = across, width = width, low = low, high = high, wall = wall }
+	end
+	local stacks = Windows.stacks({
+		seen(0, 8, 8.3, 10, "a"), seen(0, 8, 1, 8, "a"), seen(9, 8, 1, 8, "a"), seen(0, 8, 8.3, 10, "b"), seen(9, 3, 8.3, 10, "a"),
+	})
+	eq(table.concat(stacks, " "), "2 2 3 4 5", "the pane over the first is the first's")
+	-- Lakeside's: which way is out, under the marquee; no other window of it is told
+	local lake = Windows.BY_JOB.LakesideWindows
+	local x, z = Windows.outsideAt(lake, -276.1, -727.45)
+	eq(x == 0 and z == -1, true, "the left front window looks out to the street")
+	eq(Windows.outsideAt(lake, -254.9, -727.45), nil, "the right one is worked out as before")
+	eq(Windows.outsideAt(nil, 0, 0), nil, "and so is every other place's")
+	-- The Copper Spoon's six are 12.4 over the sidewalk: in with its longer pole, and the pole reaches the top
+	local spoon = Windows.BY_JOB.CopperSpoonWindows
+	eq(13.2 - 0.8 > Windows.MAX_TOP and 13.2 - 0.8 <= Windows.MAX_TOP + Windows.longer("CopperSpoonWindows"), true, "all six")
+	eq(Windows.inPole(13.2 - 0.8, Windows.longer("CopperSpoonWindows")), true, "wiped from the ground")
+	eq(spoon.maxSpots >= 12 * 21, true, "with room for all 12 windows")
+	-- the step swaps
+	for id, want in {
+		CommercialMotorsCare = { "CommercialMotorsApronWash", "CommercialLotCleanup" },
+		CollisionCare = { "CollisionApronWash", "CollisionLotCleanup" },
+		AutoServiceCare = { "AutoServiceApronWash", "AutoServiceLotCleanup" },
+		TravelCenterGrounds = { "TruckParkingCleanupB", "TruckParkingCleanupA" },
+	} do
+		local steps = Jobs[id].steps
+		eq(steps[#steps - 1].from, want[1], `{id}: the nearer work first`)
+		eq(steps[#steps].from, want[2], `{id}: then the rest`)
+	end
+	eq(Jobs.EconomyCare.steps[#Jobs.EconomyCare.steps].kind, "Stain", "the others as they were")
 end)
 
 test("Level 15's Town Hall: all 20 windows, washed and dried from the ground, one after another round it", function()
@@ -23012,7 +23386,7 @@ test("Level 15's Town Hall: all 20 windows, washed and dried from the ground, on
 			turns += 1
 			local info = world.last("JobUpdate")
 			eq(info.leading == true and info.stopName == "Next window", true, `window {#order + 1}: the pin leads there`)
-			eq(info.windows.total == 20 and info.windows.done == #order, true, `{#order} of 20 done`)
+			eq(info.count.windows == 20 and info.count.done == #order, true, `{#order} of 20 done`)
 			local root = p.Character:FindFirstChild("HumanoidRootPart").Position
 			walked += math.abs(root.X - info.target.X) + math.abs(root.Z - info.target.Z)
 			world.moveTo(p, info.target.X, info.target.Y + 3, info.target.Z)

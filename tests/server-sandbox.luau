@@ -323,12 +323,22 @@ function Sandbox.new(options)
 		},
 		PathfindingService = {
 			CreatePath = function()
-				return {
-					ComputeAsync = function() end,
+				-- `options.path(from, to)`: the places walked by, or nil for no way
+				local path
+				path = {
+					ComputeAsync = function(_, from, to)
+						path.points = options.path and options.path(from, to)
+						path.Status = if path.points then roblox.Enum.PathStatus.Success else nil
+					end,
 					GetWaypoints = function()
-						return {}
+						local out = {}
+						for i, at in path.points or {} do
+							out[i] = { Position = at }
+						end
+						return out
 					end,
 				}
+				return path
 			end,
 		},
 	}
