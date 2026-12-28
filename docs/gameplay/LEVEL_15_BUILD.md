@@ -57,10 +57,36 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 - **The test player wastes no steps,** so a person takes longer. The jobs before these were priced on times measured the same way, though, so the
   last column is the one that keeps these level with them.
 - **Both columns pay more than what the job replaces:** Town Hall's lawn is $440 and the five-stop route is $345.
-- **Town Hall's lawn, live today at $440 and 275 XP, takes 73 s.** It was never timed before. The framework gives $155 and 130. Town Hall Care
-  takes its place at Level 15. A lower pay for a live job is Julie's to decide.
+- **Town Hall's lawn, live today at $440 and 275 XP, takes 73 s.** The framework gives $155 and 115. Town Hall Care takes its place at Level 15.
+  A lower pay for a live job is Julie's to decide.
 - **Slips of the test player's own:** about 50 s at Town Hall's ramp the first time (314 s; it cut corners, and the times above are the clean
   ones), 12 s there with the tallest character (243 s), and about 15 s waiting on the six-stop route, which is still in its 182 s.
+
+### The live mowing jobs (2026-12-28, by reading only)
+
+**Town Hall's lawn is the only one that pays far more than its time.** Corrected here: it had been timed before, 64 s on 2026-12-20, when it was
+still mown in three strips. It kept the 210 s and $440 of the plan.
+
+| Job | Level | Pay, XP today | Priced on | Measured | By the framework |
+|---|---|---|---|---|---|
+| Town Hall Lawn | 11 | **$440, 275** | 210 s, a guess | **73 s** (2026-12-28) | **$155, 115** |
+| Corner Lawn Mowing, Travel Center | 11 | $250, 185 | 120 s | 114 s | the same |
+| Event Lawn, West and East | 14 | $250, 185 each | 120 s | 124 and 119 s | the same |
+| South Green and Lake Path | 14 | $250, 185 | 120 s | 121 s | the same |
+| Star Laundry's yards | 14 | $470, 320 | 225 s | 220 s | the same |
+| Lakeside's yards | 14 | $500, 340 | 240 s | 234 s | the same |
+| Willow Crescent 1 and 2, with the fence | 14 | $315, 225 each | 150 s | 152 and 147 s | the same |
+| Lawn Mowing, Maplewood | 2 | $75, 35 | 90 s | 56 s (2026-12-20) | not used in Maplewood; it would be more |
+| Grounds Mowing, the park | 7 | $225, 95 | 210 s | 168 s (2026-12-20) | not used in Maplewood; it would be more |
+
+- The smaller versions these replaced at Levels 12 and 13 were timed too, and pay by the framework.
+- Grounds Mowing also rings for Mr. Collins at the Community Center, about 696 marks. That one was never timed. It pays the same $225.
+- **For Levels 16 and 17:** the planned lawns are reckoned at 4 to 6 marks a second in the park and on house yards. Today's yards went at 8 to 9. Time
+  them before Julie sees a price.
+- **Other work, not mowing:** eleven more live Westbridge jobs carry a time from 2026-12-20 that is well under what they pay for. Most of those times
+  were worked out, not played, and some of the jobs have changed since, so none should be quoted before it's timed again. They are Event Setup, Shop
+  Parcels, Market Restock, Dry Goods Run, Hartwell Restock, Catering Drop, Storefront Windows, Yard Cleanup, Warehouse Sweep, Produce Rack Sweep and
+  Harvest Aisle Sweep.
 
 ## Looked at in Studio
 
@@ -77,8 +103,9 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 
 ## Found, not changed
 
-- **By 7 Linden Court the dog walks' trail runs along the top of the low garden wall** instead of the walk beside it, on the way from Skip's to the
-  townhomes' garden. The test player caught on the gate pier for a few seconds both times, and got past. A small fix in `DogWalks`, for a later save.
+- **By 7 Linden Court the Big Neighborhood Walk's trail cuts along the low garden wall,** partly on the garden's side, instead of the walk beside
+  it, on the way from Skip's to the townhomes' garden. The test player caught on the gate pier for a few seconds both times, and got past. A small fix in `DogWalks`,
+  for a later save: Skip is collected before Duke, so the walk no longer doubles back past the garden (branch `gameplay/big-walk-order`).
 - **Town Hall's records shelf (the map, already in version 152):** its file boxes stick out through the back wall, near x -161 to -184, beside two
   of the windows. For World or Interior Design.
 
