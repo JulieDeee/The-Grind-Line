@@ -31350,6 +31350,43 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 	eq(require("@lune/fs").readFile("src/server/Data/Template.luau"):find("\n\tTaught = {},\n", 1, true) ~= nil, true, "a new save has it")
 end)
 
+-- (Julie, 2026-12-28: passing the course gave one sentence and no certificate)
+test("a course's certificate: to be shown from the moment it's passed until it has been up, once", function()
+	local Training = require("../src/shared/Config/Training")
+	local Rules = require("../src/shared/Util/TrainingRules")
+	for _, course in Training.COURSES do
+		eq(#course.certificate.school > 0 and #course.certificate.signed > 0, true, `{course.id}: who it's from`)
+	end
+	local course = Training.byId.ForkliftOperator
+	eq(course.certificate.school .. " / " .. course.certificate.signed, "Transportation & Logistics Academy / Mrs. Ingram, T&L Academy", "as the page has it")
+	local now = { level = 14, onJob = false, atEvent = false, room = true, ready = true, justPassed = false }
+	local data: any = { Certified = {}, Taught = { ForkliftOperator = 2 } }
+	eq(Rules.view(data, course, now).certificate, nil, "not before it's passed")
+	eq(Rules.seen(data, course) or data.CertificatesSeen ~= nil, false, "nobody has seen one they haven't got")
+	eq(Rules.pass(data, course, 3, 7), "Held", "passed")
+	now.justPassed = true
+	eq(Rules.view(data, course, now).certificate.xp, 250, "now: with its XP")
+	now.justPassed = false
+	local later = Rules.view(data, course, now)
+	eq(later.certificate ~= nil and later.certificate.xp == nil, true, "on a later visit: no XP a second time")
+	eq(later.earnedAt == 7 and later.credential == "Certified Forklift Operator", true, "its day and its words")
+	eq(Rules.seen(data, course), true, "it has been up")
+	eq(Rules.view(data, course, now).certificate, nil, "never again by itself")
+	eq(Rules.seen(data, course), false, "and once is enough")
+	eq(data.Certified.ForkliftOperator, 7, "the credential isn't touched")
+	-- a player who passed before there were certificates, and damaged saves
+	for _, was in { false, 3, {}, { Other = true }, { ForkliftOperator = 1 } } :: { any } do
+		local old: any = { Certified = { ForkliftOperator = 1798300000 }, CertificatesSeen = was or nil }
+		eq(Rules.view(old, course, now).certificate ~= nil, true, "it's shown")
+		eq(Rules.seen(old, course) and Rules.view(old, course, now).certificate == nil, true, "once")
+		eq(old.Certified.ForkliftOperator, 1798300000, "with the day they passed")
+		if type(was) == "table" and (was :: any).Other then
+			eq(old.CertificatesSeen.Other, true, "another course's stays")
+		end
+	end
+	eq(require("@lune/fs").readFile("src/server/Data/Template.luau"):find("\n\tCertificatesSeen = {},\n", 1, true) ~= nil, true, "a new save has it, and an old one gets it on joining")
+end)
+
 test("Level 14: the forklift is live, the course, the credential and its three jobs (Julie, 2026-12-27)", function()
 	local Training = require("../src/shared/Config/Training")
 	eq(Levels.LEVEL_14 and Levels.FORKLIFTS, true, "both switches are on")
@@ -31735,10 +31772,31 @@ test("Level 14 on the real server: the course from the counter to the credential
 	fork.work(a, course.stages[2].tasks)
 	fork.work(a, course.stages[3].tasks)
 	local view, message = card()
-	eq(view.state == "Held" and message == "You're a Certified Forklift Operator  ·  +250 XP", true, `passed: {message}`)
+	eq(view.state == "Held" and message == nil and view.certificate.xp == 250, true, "passed: the certificate, not a line of words")
+	eq(world.data[a].CertificatesSeen.ForkliftOperator, nil, "still to be shown")
 	eq(world.data[a].Certified.ForkliftOperator ~= nil and world.data[a].Taught.ForkliftOperator == nil, true, "saved")
 	eq(world.data[a].TotalXP - xp == 250 and world.data[a].Bank == bank, true, "250 XP and no money")
 	eq(fork.out[a] == nil and paused[a] == nil, true, "all put away")
+	world.advance(3)
+	local before = world.data[a].TotalXP
+	world.send(a, "TrainingAction", "Seen", "ForkliftOperator")
+	eq(world.data[a].CertificatesSeen.ForkliftOperator == true and card().certificate == nil, true, "it has been up")
+	local states2 = #world.sent
+	world.send(a, "TrainingAction", "Seen", "ForkliftOperator")
+	world.send(b, "TrainingAction", "Seen", "ForkliftOperator")
+	eq(#world.sent == states2 and world.data[a].TotalXP == before, true, "a second time does nothing")
+	-- somebody who passed before there were certificates (their save has no such part)
+	local older = save()
+	older.Certified = { ForkliftOperator = 1798300000 }
+	older.CertificatesSeen = nil
+	local c = world.join(older)
+	world.advance(3)
+	eq(card().certificate ~= nil and card().certificate.xp == nil and card().earnedAt == 1798300000, true, "on joining: theirs, with its day and no XP")
+	local had = world.data[c].TotalXP
+	world.send(c, "TrainingAction", "Seen", "ForkliftOperator")
+	eq(world.data[c].CertificatesSeen.ForkliftOperator == true and card().certificate == nil, true, "once")
+	eq(world.data[c].TotalXP == had and world.data[c].Certified.ForkliftOperator == 1798300000, true, "nothing given again")
+	world.leave(c)
 	world.advance(3)
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
 	eq(card().stage == 1 and card().state == "Held" and card().running, true, "again, from the beginning")

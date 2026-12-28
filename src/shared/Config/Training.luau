@@ -39,6 +39,10 @@ export type Course = {
 	message: string, -- the one message that tells a player about it (MessageTexts.MILESTONES)
 	-- The grounds, x and z: a player who goes this far away has left the course.
 	grounds: { x0: number, x1: number, z0: number, z1: number },
+	-- (Julie, 2026-12-28) The certificate for passing it: what's written on it beside the player's name, the
+	-- credential and the day. `picture`: the paper, uploaded only on Julie's yes ("": not yet, so it's drawn
+	-- plain). (docs/gameplay/CERTIFICATE_PROMPT.md)
+	certificate: { school: string, signed: string, picture: string },
 	stages: { Stage },
 }
 
@@ -57,6 +61,11 @@ Training.COURSES = {
 		building = "Academy",
 		message = "ForkliftCourse",
 		grounds = { x0 = -740, x1 = -560, z0 = -920, z1 = -740 },
+		certificate = {
+			school = "Transportation & Logistics Academy",
+			signed = "Mrs. Ingram, T&L Academy",
+			picture = "",
+		},
 		stages = {
 			{
 				name = "The controls",
