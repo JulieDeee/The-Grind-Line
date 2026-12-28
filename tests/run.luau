@@ -20021,6 +20021,7 @@ do
 		end
 		return math.ceil(wide / 1000 * size * 1.047 * 1.02)
 	end
+	_G.builderSans = measure -- (tests/propertypages.luau's too)
 	local function lay(words)
 		return JobBar.lay(words, measure, HudLayout.BAR_WIDEST)
 	end
@@ -20369,6 +20370,7 @@ do
 			HudLayout = HudLayout,
 			JobBar = JobBar,
 			JobCard = JobCard,
+			PropertyPages = require("../src/shared/Util/PropertyPages"),
 			Sounds = { Cash = "" },
 			Net = {
 				event = function(name)
@@ -23419,6 +23421,8 @@ local function mow(world: any, p: any)
 	eq(JobService.getJob(p) ~= job, true, `{job.jobId}: done`)
 	return job
 end
+
+_G.propertyBench = { town = propertyWorld, save = atFifteen, mow = mow, noTrouble = noTrouble }
 
 test("Level 15: a whole property on the real server, called, worked in stops, put aside and carried on", function()
 	local world = propertyWorld()
@@ -27285,6 +27289,7 @@ do
 		},
 	}
 	local taps = {}
+	_G.activated = taps -- (every button's own Activated: tests/propertypages.luau taps the job card's)
 	local function signal(inst)
 		return {
 			Connect = function(_, fn)
@@ -32469,6 +32474,14 @@ end)
 
 -- The phone's home buying pages (Department 12, 2026-12-27): tests of their own, on the bench above
 require("./homepages")({ test = test, eq = eq, bench = _G.homeBench })
+-- and whole properties' (Department 12, 2026-12-28), on Gameplay's town above
+require("./propertypages")({
+	test = test,
+	eq = eq,
+	bench = _G.propertyBench,
+	measure = _G.builderSans,
+	activated = _G.activated,
+})
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

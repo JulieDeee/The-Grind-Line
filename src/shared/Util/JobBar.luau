@@ -50,6 +50,7 @@ export type Work = {
 	moveOn: string?, -- the card's button, when its minimum is reached ("Next step  ›")
 	full: number?, -- seconds left for the full tip
 	smaller: number?, -- and for the smaller one after it
+	at: string?, -- (Level 15) a stop of a whole property: "Stop 2 of 3"
 }
 
 export type Laid = {
@@ -117,9 +118,9 @@ function JobBar.plain(label: string): string
 	return string.match(label, "^(.-)%s%s") or label
 end
 
--- On the way to a job.
-function JobBar.travel(place: string): Words
-	return { pin = true, forms = { capital(place) } }
+-- On the way to a job. (Level 15) `at`: to a stop of a whole property, "Stop 2 of 3: Yards 4 to 6".
+function JobBar.travel(place: string, at: string?): Words
+	return { pin = true, forms = if at then { `{at}: {capital(place)}`, at } else { capital(place) } }
 end
 
 -- At work, or out on a delivery.
@@ -151,6 +152,14 @@ function JobBar.work(w: Work): Words
 				or w.kind == "Forklift"
 			then `{math.min(w.cleared, w.needed)}/{w.needed}`
 			else `{math.floor(fraction * 100)}%`
+	end
+	if w.at then
+		-- which stop it is, before each way to say the step; without it where there's no room
+		local forms = {}
+		for _, form in words.forms do
+			table.insert(forms, `{w.at}: {form}`)
+		end
+		words.forms = table.move(words.forms, 1, #words.forms, #forms + 1, forms)
 	end
 	words.button = if w.moveOn then JobBar.plain(w.moveOn) else nil
 	return words

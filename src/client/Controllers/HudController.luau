@@ -22,6 +22,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
 local JobBar = require(ReplicatedStorage.Shared.Util.JobBar)
 local JobCard = require(ReplicatedStorage.Shared.Util.JobCard)
+local PropertyPages = require(ReplicatedStorage.Shared.Util.PropertyPages)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -64,6 +65,7 @@ local TITLE_SIZE = 16
 -- One line only with a tenth of the width to spare: on phones the HUD is scaled down, and small text
 -- can come out a little wider than measured.
 local TITLE_FIT = 0.9
+local QUIT_WIDTH, LATER_WIDTH = 78, 128 -- Quit's, and "Carry on later"'s in its place
 
 -- (Julie's playtest of 2026-12-20, section 7) "Job · Customer" on one line when it fits the card,
 -- else the customer on the next line, so a name is never cut off or split; a long title wraps.
@@ -579,13 +581,13 @@ local function buildHud()
 	local moveOnButton = button("MoveOn", "Next step  ›", C.Emerald)
 	moveOnButton.AnchorPoint = Vector2.new(0, 0.5)
 	moveOnButton.Position = UDim2.fromScale(0, 0.5)
-	moveOnButton.Size = UDim2.new(1, -86, 0, 32)
+	moveOnButton.Size = UDim2.new(1, -(QUIT_WIDTH + 8), 0, 32)
 	moveOnButton.Visible = false
 	moveOnButton.Parent = actions
 	local quitButton = button("Quit", "Quit", C.Navy3)
 	quitButton.AnchorPoint = Vector2.new(1, 0.5)
 	quitButton.Position = UDim2.fromScale(1, 0.5)
-	quitButton.Size = UDim2.fromOffset(78, 32)
+	quitButton.Size = UDim2.fromOffset(QUIT_WIDTH, 32)
 	quitButton.TextColor3 = C.OffWhite
 	quitButton.Parent = actions
 	local quitStroke = Instance.new("UIStroke")
@@ -593,6 +595,13 @@ local function buildHud()
 	quitStroke.Transparency = 0.4
 	quitStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	quitStroke.Parent = quitButton
+	-- (Level 15) On the way to a stop of a whole property "Carry on later" is in Quit's place. It costs
+	-- nothing, so it isn't red; nothing's beside it then.
+	local function nameQuit(words: string, free: boolean)
+		quitButton.Text = words
+		quitButton.Size = UDim2.fromOffset(if free then LATER_WIDTH else QUIT_WIDTH, 32)
+		quitStroke.Color = if free then C.OffWhite else C.Danger
+	end
 
 	local bar = buildBar(tracker)
 	-- Room for a finger over each of the card's small buttons on a touch screen, drawn no bigger.
@@ -835,7 +844,7 @@ local function buildHud()
 		l.Parent = reward
 		return l
 	end
-	centered(
+	local rewardKind = centered(
 		1,
 		16,
 		{ Text = "JOB COMPLETE", TextColor3 = C.Emerald, TextSize = 13, Font = Theme.Fonts.Heavy }
@@ -892,6 +901,8 @@ local function buildHud()
 	local _, rewardBase = line(1, "Base pay")
 	local rewardTipName, rewardTip = line(2, "Customer tip")
 	local _, rewardQuality = line(3, "Quality")
+	-- (Level 15) the last stop of a whole property: what they all paid
+	local rewardAllName, rewardAll = line(4, "")
 	local rewardExtras = Instance.new("Frame")
 	rewardExtras.LayoutOrder = 5
 	rewardExtras.BackgroundTransparency = 1
@@ -964,6 +975,7 @@ local function buildHud()
 		actions = actions,
 		moveOnButton = moveOnButton,
 		quitButton = quitButton,
+		nameQuit = nameQuit,
 		moveOnReach = moveOnReach,
 		quitReach = quitReach,
 		barMoveOn = bar.moveOn,
@@ -984,6 +996,9 @@ local function buildHud()
 		rewardTipName = rewardTipName,
 		rewardTip = rewardTip,
 		rewardQuality = rewardQuality,
+		rewardKind = rewardKind,
+		rewardAllName = rewardAllName,
+		rewardAll = rewardAll,
 		toast = toast,
 		reward = reward,
 		rewardTitle = rewardTitle,
@@ -1329,6 +1344,7 @@ function HudController.Start()
 			moveOn = if canMoveOn then hud.moveOnButton.Text else nil,
 			full = if current and current.dueAt then current.dueAt - os.clock() else nil,
 			smaller = if current and current.dueAt then current.lateAt - os.clock() else nil,
+			at = if current and current.stop then PropertyPages.at(current.stop) else nil,
 		}))
 		if stepCount > 1 then
 			what = `Step {step} of {stepCount}  ·  {what}`
@@ -1416,7 +1432,10 @@ function HudController.Start()
 	hud.barReach.Activated:Connect(moveOnFromBar)
 	-- Quit: ask first. Only "Abandon Job" sends the quit (the server takes the star once).
 	local function askQuit()
-		if job then
+		if job and job.stop and job.stop.free then
+			-- (Level 15) on the way to a whole property's next stop: "Carry on later" costs nothing either
+			Net.event("JobCommand"):FireServer("Later")
+		elseif job then
 			hud.confirm.Visible = true
 			popAnim(hud.confirm :: any, nil)
 		elseif course then
@@ -1466,9 +1485,18 @@ function HudController.Start()
 		hud.tracker.Visible = false
 		-- Under "JOB COMPLETE", so the job's own name reads right whatever it is: "Mrs. Becker's
 		-- storefront windows", "Mr. Brooks's fence painting".
-		hud.rewardTitle.Text = if npc
+		-- (Level 15) A stop has a place's name, so it stays as it's written; over it, how many are done.
+		local stop: PropertyPages.At? = if type(r.stop) == "table" then r.stop else nil
+		hud.rewardKind.Text = if stop then string.upper(PropertyPages.done(stop)) else "JOB COMPLETE"
+		hud.rewardTitle.Text = if npc and not stop
 			then `{npc.displayName}'s {string.lower(def.displayName)}`
 			else def.displayName
+		local allName, all = nil, nil
+		if stop then
+			allName, all = PropertyPages.all(stop, Format.cash)
+		end
+		hud.rewardAllName.Text, hud.rewardAll.Text = allName or "", all or ""
+		hud.rewardAllName.Parent.Visible = all ~= nil
 		local pay = tonumber(r.pay) or 0
 		local tip = tonumber(r.tip) or 0
 		hud.rewardPay.Text = `+{Format.cash(tonumber(r.total) or pay + tip)}`
@@ -1520,7 +1548,7 @@ function HudController.Start()
 		hud.trackerName.Text = titleLine(now.name, now.center)
 		hud.trackerPay.Text = ""
 		hud.trackerKind.Text = "TRAINING"
-		hud.quitButton.Text = "Leave"
+		hud.nameQuit("Leave", false)
 		hud.moveOnButton.Visible = false
 		hud.minTick.Visible = false
 		hud.shows.progress = true
@@ -1570,8 +1598,14 @@ function HudController.Start()
 		end
 		if current then
 			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
-			hud.trackerKind.Text = "ACTIVE ASSIGNMENT"
-			hud.quitButton.Text = "Quit"
+			local stop: PropertyPages.At? = if type(current.stop) == "table" then current.stop else nil
+			current.stop = stop
+			hud.trackerKind.Text = if stop then string.upper(PropertyPages.at(stop)) else "ACTIVE ASSIGNMENT"
+			if stop and stop.free then
+				hud.nameQuit(PropertyPages.LATER, true)
+			else
+				hud.nameQuit("Quit", false)
+			end
 			hud.trackerPay.Text = if def
 				then Format.cash((DogWalks.terms(def, tonumber(current.dogs))))
 				else ""
@@ -1593,13 +1627,18 @@ function HudController.Start()
 				deliveryLine = nil
 				hud.moveOnButton.Visible = false
 				setStatus(`📍 {headTo(current)}{workWords(current)}`)
-				sayOnBar(JobBar.travel(current.stopName or current.address))
+				sayOnBar(
+					if stop
+						then JobBar.travel(stop.stop, PropertyPages.at(stop))
+						else JobBar.travel(current.stopName or current.address)
+				)
 			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
 			local started = not previous or previous.phase ~= current.phase
 			if started or (previous :: any).callId ~= current.callId then
-				openCard(JobBar.NEW)
+				-- (Level 15: a little longer on the way to a stop, for "Carry on later")
+				openCard(if stop and stop.free then JobBar.LOOK else JobBar.NEW)
 			end
 			if started then
 				popAnim(hud.tracker :: any, if working then C.EmeraldDark else nil)

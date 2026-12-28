@@ -21,6 +21,7 @@ local Theme = require(ReplicatedStorage.Shared.Theme)
 local CallHistory = require(script.Parent.Parent.Phone.CallHistory)
 local KitModule = require(script.Parent.Parent.Phone.Kit)
 local Places = require(script.Parent.Parent.Phone.Places)
+local PropertyApp = require(script.Parent.PropertyApp)
 
 local C = Theme.Colors
 local INK_MUTED = Color3.fromRGB(81, 98, 122)
@@ -199,6 +200,7 @@ local LOOK: CallHistory.Look = {
 	basePay = basePay,
 	ago = Format.ago,
 	cash = Format.cash,
+	underWay = PropertyApp.isOpen,
 }
 
 local function draw(body: Instance)
@@ -209,18 +211,23 @@ local function draw(body: Instance)
 		return order
 	end
 	if not view.selected then
+		order = PropertyApp.top(body, order) -- (Level 15) a whole property that's waiting
 		dutyCard(body, nextOrder())
 		preferredCard(body, nextOrder())
 		local active = state.active
 		local activeNpc, activeJob = active and NPCs[active.npcId], active and Jobs[active.jobId]
 		if activeNpc and activeJob then
 			ctx.sectionTitle(body, nextOrder(), "Current job")
-			ctx.darkCard(
-				body,
-				nextOrder(),
-				`{activeJob.displayName}  ·  {Format.cash(basePay(active))}`,
-				`{activeNpc.displayName} is expecting you at {activeJob.place or activeNpc.place}.`
-			)
+			local at = nextOrder()
+			-- (Level 15) a stop of a whole property has its own card, with "Carry on later"
+			if not PropertyApp.current(body, at, active.npcId) then
+				ctx.darkCard(
+					body,
+					at,
+					`{activeJob.displayName}  ·  {Format.cash(basePay(active))}`,
+					`{activeNpc.displayName} is expecting you at {activeJob.place or activeNpc.place}.`
+				)
+			end
 		end
 	end
 	-- Calls the phone no longer knows the customer or job of (an old save) are left out, as before.
@@ -293,6 +300,7 @@ GrindLineApp.app = {
 		return false
 	end,
 	draw = draw,
+	hide = PropertyApp.hide, -- (its "Give it up?" goes with the app)
 }
 
 -- ctx: make, text, corner, card, sectionTitle, darkCard, showToast, renderApp, scrollTop, stars,
