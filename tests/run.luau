@@ -23735,8 +23735,9 @@ test("Level 15: a property never gets stuck, starts by surprise or rings before 
 
 	-- 4. off: the seven other front yards on the crescent aren't work areas, so bikes park there as before
 	for _, on in { false, true } do
-		local JobService2 = propertyWorld(nil, on).service("JobService")
-		eq(JobService2.inWorkArea(V.new(-500 + 8 * 30, 0.1, -1100), 0), on, `work area with the switch {on}`)
+		local world2 = propertyWorld(nil, on)
+		eq(world2.service("JobService").inWorkArea(V.new(-500 + 8 * 30, 0.1, -1100), 0), on, `work area with the switch {on}`)
+		noTrouble(world2) -- (nor a word about them in the console, off or on: QA, 2026-12-28)
 	end
 end)
 

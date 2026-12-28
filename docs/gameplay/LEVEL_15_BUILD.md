@@ -65,7 +65,8 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 ## Looked at in Studio
 
 - **Switch off:** twelve older jobs give the same pay, XP and places as version 152. Spa Windows, the five-stop route and Town Hall's lawn were
-  played through. No errors.
+  played through. No errors. QA then found five harmless `[JobService]` lines in the console at start (the front yards have no place while the
+  switch is off, on purpose); my check had missed them. The fix is one line in JobService, for the save after this one.
 - **Town Hall's windows:** all 20 done by a short and by the tallest character, without standing in a bed.
 - **Mr. Langford:** he calls at the first free moment. From the street to his desk is 13 seconds, with no jumps. "Talk" brings his offer. The three
   stops follow each other, nearest first, and his thanks come about 45 seconds after the last.
