@@ -140,7 +140,8 @@ local function send(player: Player, message: string?)
 		local run = t.forklift.run
 		local i = ForkliftTasks.next(run)
 		task = if not ForkliftService.isDriving(player)
-			then "Go to the forklift and press Drive"
+			-- (not while they have a test vehicle: it lay across the job card, QA, 2026-12-28)
+			then if t.current then nil else "Go to the forklift and press Drive"
 			elseif i then run.tasks[i].say
 			else "Done. Drive on, or pick another test"
 	end

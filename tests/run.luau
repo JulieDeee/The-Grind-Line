@@ -9466,7 +9466,7 @@ test("event notices: 5 and 1 minute before, on a job too, counted once shown (20
 	end
 	eq(ec:find("MAPLEWOOD RUNNING CLUB", 1, true), nil, "no club's name written into the banner")
 	eq(
-		ec:find("banner.Visible = text ~= nil and not onJob", 1, true) ~= nil,
+		ec:find("local busy = onJob or", 1, true) ~= nil and ec:find("banner.Visible = text ~= nil and not busy", 1, true) ~= nil,
 		true,
 		"the run's banner: not on a job"
 	)
@@ -19902,13 +19902,29 @@ test("a run's banner: clear of the pills, the phone and the testers' buttons, wi
 	-- a phone over the banner: it waits, and so does a short message, a minute at most
 	for _, line in {
 		"local BANNER_FOOT = 116",
-		"banner.Visible = text ~= nil and not onJob and not covered",
+		"local busy = onJob or (onCourse() and not showLeave)",
+		"banner.Visible = text ~= nil and not busy and not covered",
+		"v.canJoin and not onJob and not onCourse() then",
 		"local covered = EventController.phoneCovers()",
 		"flash.untilAt = math.max(flash.untilAt, math.min(t + 4, flash.latest))",
 		"latest = t + 60",
 	} do
 		eq(source:find(line, 1, true) ~= nil, true, line)
 	end
+	-- a course under way has the job card, with Leave where the banner was
+	local from = source:find("local function onCourse(): boolean", 1, true) :: number
+	local _, to = source:find("\nend\n", from, true)
+	local courses = {}
+	local onCourse = require("@lune/luau").load(source:sub(from, to) .. "return onCourse", {
+		environment = { TrainingController = { views = function()
+			return courses
+		end } },
+	})()
+	eq(onCourse(), false, "no course yet")
+	courses[1] = { id = "ForkliftOperator" }
+	eq(onCourse(), false, "not started")
+	courses[1].running = true
+	eq(onCourse(), true, "under way: the banner waits")
 end)
 
 -- (Julie, 2026-12-25: "it blocks your view on the phone when doing your job, riding your bike its
@@ -31468,7 +31484,21 @@ test("Level 14 on T&L's own forklift: nobody is left inside the trailer when it 
 end)
 
 test("Level 14 on T&L's own forklift: switched off, only the testers' panel has it, and it gives nothing", function()
-	local world, driver = realForklift({ "ForkliftService", "DriveTestService" }, {}, true)
+	local V3 = require("@lune/roblox").Vector3
+	local pickup = {
+		isSeated = function(): boolean
+			return false
+		end,
+		spawn = function(): any
+			return { id = "Pickup", model = {}, root = { Position = V3.new(0, 0, 0) } }
+		end,
+		poseAt = function(): any
+			return require("@lune/roblox").CFrame.new(0, 0, 0)
+		end,
+		moveTo = function() end,
+		remove = function() end,
+	}
+	local world, driver = realForklift({ "ForkliftService", "DriveTestService" }, { DrivingService = pickup }, true)
 	local a = driver.player
 	local Forklift = world.service("ForkliftService")
 	eq(Forklift.isFree("Academy") or Forklift.begin(a, "Academy", {}), false, "no course or job can have one")
@@ -31481,6 +31511,11 @@ test("Level 14 on T&L's own forklift: switched off, only the testers' panel has 
 	eq(#panel().forklifts, 7, "the course, its three stages and the three jobs")
 	world.send(a, "DriveTest", "Forklift", "ForkliftOperator")
 	eq(panel().message .. panel().task, "Press Drive at the forkliftGo to the forklift and press Drive")
+	-- (QA, 2026-12-28) a test vehicle out too: the line goes, as it lay across the job card; then it's back
+	world.send(a, "DriveTest", "Spawn", (next(world.config("Vehicles").DRIVEN)))
+	eq(panel().task, nil, "nothing over the job card")
+	world.send(a, "DriveTest", "Remove")
+	eq(panel().task, "Go to the forklift and press Drive", "back again")
 	driver.getIn("Academy")
 	local course = world.config("Training").byId.ForkliftOperator
 	eq(panel().task, course.stages[1].tasks[1].say)
