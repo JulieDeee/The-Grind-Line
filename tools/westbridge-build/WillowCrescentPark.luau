@@ -75,10 +75,13 @@ local LOOK = {
 
 -- New pieces (Julie's yes, section 4 question 1), made with Studio's generator and kept in
 -- ServerStorage.GrindLineAssets: { name, height, what to ask the generator }
+-- (the 4th: the generator's triangle limit. Made first with none, they read about 7,000 (the bin), 11,000 (the
+-- table) and 30,000 (the bag station) close up; Executive Development, 2026-12-28: remade lighter, same look,
+-- under the same names, the heavy ones kept in GreyboxReplaced)
 P.NEW_ASSETS = {
-	{ "ParkPicnicTable", 2.9, "a realistic wooden park picnic table with attached bench seats both sides, weathered natural pine planks, dark steel A-frame legs, about 6.5 long" },
-	{ "ParkLitterBin", 3.2, "a realistic park litter bin: a dark green slatted steel bin with a domed lid and a side opening, on a short post base" },
-	{ "ParkDogBagStation", 4.6, "a realistic dog waste bag station on a dark green post: a small bag dispenser box near the top with a paw sign, a small lidded bin below it" },
+	{ "ParkPicnicTable", 2.9, "a realistic wooden park picnic table with attached bench seats both sides, weathered natural pine planks, dark steel A-frame legs, about 6.5 long", 2500 },
+	{ "ParkLitterBin", 3.2, "a realistic park litter bin: a dark green slatted steel bin with a domed lid and a side opening, on a short post base", 1500 },
+	{ "ParkDogBagStation", 4.6, "a realistic dog waste bag station on a dark green post: a small bag dispenser box near the top with a paw sign, a small lidded bin below it", 2000 },
 }
 
 ----------------------------------------------------------------------------------------------------
