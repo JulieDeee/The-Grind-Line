@@ -24075,6 +24075,32 @@ test("The six gardens, Levels 13 and 14: the approved figures and steps, the bed
 	eq(Beds.BY_JOB.CreekTrailFlowers.ground, Leaves.BY_JOB.CreekTrailLeaves.ground, "the trail's flowers go with its leaves")
 	eq(Grounds.BY_JOB.CreekTrailLitter[1].name, Leaves.BY_JOB.CreekTrailLeaves.ground, "and its litter")
 	eq(#Beds.BY_JOB.CommonsFlowerBeds.beds == 8 and #Beds.BY_JOB.BridgeBeds.beds == 4, true, "all eight beds, and the bridge's four")
+	-- (Transportation & Logistics, 2026-12-28) the bridge's four, each the closest to the one before, cross the boulevard
+	-- once, beside the creek trail's painted crossing (z -331); and nobody weeding one stands on its sidewalk (x 30)
+	local corners = {}
+	for i, bed in Beds.BY_JOB.BridgeBeds.beds do
+		local x, z, n = 0, 0, 0
+		for _, mark in Beds.marks(bed, 1.5) do
+			x, z, n = x + mark[1], z + mark[2], n + 1
+			eq(math.abs(mark[1]) - 1.5 > 30 + 1, true, `corner {i}: off the sidewalk`)
+		end
+		corners[i] = { x / n, z / n }
+	end
+	local crossed = 0
+	for i = 1, 3 do
+		local from = corners[i]
+		local function far(j: number): number
+			return math.abs(corners[j][1] - from[1]) + math.abs(corners[j][2] - from[2])
+		end
+		for j = i + 2, 4 do
+			eq(far(i + 1) <= far(j), true, `corner {i + 1} comes after {i}`)
+		end
+		if from[1] * corners[i + 1][1] < 0 then
+			crossed += 1
+			eq(math.abs((from[2] + corners[i + 1][2]) / 2 + 331) < 10, true, "across at the trail's crossing")
+		end
+	end
+	eq(crossed, 1, "the boulevard is crossed once")
 	-- The spots: on the soil, apart, never on a flower for a new one. The herbs stand every 3.9 from z -727.8 (two
 	-- threes of beds, the new ones in the northern three); the sign's second row every 3.2 from x 39; Economy's
 	-- front row every 4.4 (the builders' files in tools/westbridge-build).
