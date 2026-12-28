@@ -23386,6 +23386,49 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 		end
 	end
 	eq(led(), washed[place + 1], "and on from there")
+	-- the rest with the pin, but the second window last: the wipe doesn't start there and go off one way, to come
+	-- all the way back for the first; the short end comes first
+	local function clean(window: any)
+		for i = wash.first, wash.last do
+			if job.windowOf[i] == window and not job.cleared[i] then
+				world.moveTo(p, job.standAt[i].X, 3.8, job.standAt[i].Z)
+				world.advance(0.5)
+				world.send(p, "JobAction", { i })
+			end
+		end
+	end
+	for k = 10, 1, -1 do
+		if k ~= 2 then
+			clean(washed[k])
+		end
+	end
+	clean(washed[2])
+	world.advance(0.5)
+	eq(job.step, 3, "washed")
+	wash = job.steps[3]
+	local wiped = {}
+	for _ = 1, 400 do
+		if job.step ~= 3 or JobService.getJob(p) ~= job then
+			break
+		end
+		local window, to = led()
+		if wiped[#wiped] ~= window then
+			table.insert(wiped, window)
+		end
+		local list = {}
+		for i = wash.first, wash.last do
+			if not job.cleared[i] and (job.standAt[i] - to).Magnitude < 0.1 then
+				table.insert(list, i)
+			end
+		end
+		world.moveTo(p, to.X, 3.8, to.Z)
+		world.advance(4)
+		world.send(p, "JobAction", list)
+		world.advance(0.5)
+	end
+	eq(#wiped, 10, "10 dried, each once")
+	eq(wiped[1] == washed[2] and wiped[2] == washed[1] and wiped[3] == washed[3], true, "from where the player is, the short end first")
+	eq(wiped[10], washed[10], "and the far end last")
 end)
 
 test("The window repair: the front done whole, The Copper Spoon's six, and four jobs' nearer work first", function()

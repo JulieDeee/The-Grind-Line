@@ -224,6 +224,7 @@ type Job = {
 		[number]: {
 			order: { number },
 			at: number,
+			places: { [number]: Vector3 }?,
 			lead: number?,
 			other: { window: number, since: number, last: number }?,
 			walk: { from: Vector3, places: { Vector3 }, far: { number }, waiting: number, since: number }?,
@@ -4107,8 +4108,20 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		local same = Jobs[job.jobId].steps[job.step].sameSpotsAs
 		local before = if same then rounds[same] else nil
 		if before then
-			round = { order = WorkRoute.back(before.order), at = 1 }
-			round.at = table.find(round.order, job.glassLast :: any) or 1 -- (from where the player is)
+			-- from the window the player is at: the same way back, or, when that isn't the end of the round (one
+			-- farther on was washed on the way past), the shortest way from there
+			round = { order = WorkRoute.back(before.order), at = 1, places = before.places }
+			local places, last = before.places, job.glassLast
+			if places and last and places[last] and round.order[1] ~= last then
+				local names, stands = round.order, {}
+				for k, window in names do
+					stands[k] = places[window]
+				end
+				round.order = {}
+				for k, place in WorkRoute.round(stands, places[last]) do
+					round.order[k] = names[place]
+				end
+			end
 		else
 			-- each window by where a player stands at its middle
 			local names, places, total = {}, {}, {}
@@ -4121,10 +4134,12 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 				total[window].n += 1
 				total[window].sum += stand
 			end
+			local where: { [number]: Vector3 } = {}
 			for k, window in names do
 				places[k] = total[window].sum / total[window].n
+				where[window] = places[k]
 			end
-			round = { order = names, at = 1, walk = Led.onFoot(at, places) }
+			round = { order = names, at = 1, places = where, walk = Led.onFoot(at, places) }
 		end
 		rounds[job.step] = round
 	end
