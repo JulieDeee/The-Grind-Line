@@ -51,7 +51,9 @@ Bicycle (given with DevAction GiveItem) for check 11.
    - It lay over Leave on the course card, and the first Leave tap failed. The second tap, after the banner had
      gone, worked.
 3. **Testers only: while the Drive test forklift is out, calls ring but can't be answered.**
-   - The server ignores Accept while that test is active, so each call ends Missed.
+   - Each call ended Missed. Cause not found: Gameplay (2026-12-28) says nothing in Answer's code looks at the
+     test forklift, and the same lost Answer happened once with no forklift out (condo extra 4). Whether the
+     call screen closed at the tap or rang on wasn't recorded; QA records it at the next Studio turn.
    - Seen 3 times: once on the in-vehicle banner, twice by phone.
    - DevAction Cancel cleared it, and the next call was Accepted. The test forklift itself stayed out after
      Cancel.
