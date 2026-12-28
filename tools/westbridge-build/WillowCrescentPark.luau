@@ -37,6 +37,22 @@ local PK = WPP.PK
 local P = {}
 P.NAME = "WillowCrescentPark"
 P.KEY = "WillowCrescentPark" -- the set-aside group, and the attributes' prefix (WCP_)
+-- Every flower's mesh gets this tag: the game fades it on each player's screen when it's far off, with the
+-- open ground's distances (FarPlantController, Gameplay; whole to about 90, gone by about 140). A clump draws
+-- about 7,950 triangles whatever its kind (read in Play, 2026-12-28), so the beds were over half the park's.
+P.FAR_TAG = "FarPlantOpen"
+local function farTag(model)
+	local n = 0
+	if model then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d:AddTag(P.FAR_TAG)
+				n += 1
+			end
+		end
+	end
+	return n
+end
 
 -- Heights: the lawn as Linden Court's courtyard (0.3), the pavers just above, Westbridge's sidewalks 0.8
 local Y = { lawn = 0.3, pave = 0.32, pad = 0.315, rubber = 0.34, fore = 0.8, road = 0.2, walk = 0.8, mulch = 0.85, edge = 1.1 }
@@ -668,7 +684,7 @@ local function rectBed(parent, b, front, light, seed)
 				local z = zA + 0.5 + (k + 0.5) * (zB - zA - 1) / cnt + rng:NextNumber(-0.25, 0.25)
 				local kind = row.kinds[(k + ri + seed) % #row.kinds + 1]
 				local s = rng:NextNumber(0.85, 1.15) * (if light then 1.4 else 1)
-				Scene.place(m, kind, CFrame.new(x + rng:NextNumber(-0.3, 0.3), Y.mulch, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), s)
+				farTag(Scene.place(m, kind, CFrame.new(x + rng:NextNumber(-0.3, 0.3), Y.mulch, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), s))
 				n += 1
 			end
 		end
@@ -706,7 +722,7 @@ local function roundBed(parent, b, light, seed)
 			local x, z = b.x + ring.r * math.cos(a), b.z + ring.r * math.sin(a)
 			local kind = ring.kinds[(k + ri) % #ring.kinds + 1]
 			local s = rng:NextNumber(0.9, 1.15) * (if light then 1.4 else 1)
-			Scene.place(m, kind, CFrame.new(x, Y.mulch, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), s)
+			farTag(Scene.place(m, kind, CFrame.new(x, Y.mulch, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), s))
 			n += 1
 		end
 	end
@@ -874,6 +890,27 @@ function P.report()
 	local secs = {}
 	for _, c in r:GetChildren() do table.insert(secs, c.Name .. " " .. WB.countParts(c)) end
 	local line = string.format("[WillowCrescentPark] %s; %d parts (%d meshes); %d lights, %d casting shadows; version %s", table.concat(secs, ", "), parts, meshes, lights, shadows, tostring(r:GetAttribute("Version")))
+	print(line)
+	return line
+end
+
+-- Tags the flowers of the park that stands (built before the tag), nothing else: every mesh of each clump in
+-- the beds. Run once; running it again changes nothing.
+function P.tagFlowers()
+	local wb = workspace:FindFirstChild("Westbridge")
+	local r = wb and wb:FindFirstChild(P.NAME)
+	local beds = r and r:FindFirstChild("Planting") and r.Planting:FindFirstChild("Beds")
+	if not beds then return "[WillowCrescentPark] no beds standing" end
+	local clumps, meshes = 0, 0
+	for _, bed in beds:GetChildren() do
+		for _, c in bed:GetChildren() do
+			if c:IsA("Model") then
+				clumps += 1
+				meshes += farTag(c)
+			end
+		end
+	end
+	local line = string.format("[WillowCrescentPark] %s on %d meshes in %d clumps", P.FAR_TAG, meshes, clumps)
 	print(line)
 	return line
 end

@@ -35,6 +35,18 @@ local up = Vector3.yAxis
 local S = {}
 S.NAME = MM.MODEL
 S.KEY = "MapleMarketWestbridge"
+-- Every flower's mesh gets this tag: the game fades it on each player's screen when it's far off, with the
+-- open ground's distances (FarPlantController, Gameplay). A clump draws about 7,950 triangles (read at the
+-- park, 2026-12-28), so the bed is planted as the park's lighter beds: about half the clumps, each bigger.
+S.FAR_TAG = "FarPlantOpen"
+local function farTag(model)
+	if model then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then d:AddTag(S.FAR_TAG) end
+		end
+	end
+	return model
+end
 
 -- The first shop's colours (src/kit/MainStreet.luau)
 local MAPLE_GREEN = rgb(56, 92, 62)
@@ -67,9 +79,10 @@ local LOOK = {
 }
 
 -- New pieces (Julie's yes, section 4 question 1), made with Studio's generator into ServerStorage.GrindLineAssets
+-- (the 4th: the generator's triangle limit; the park's pieces had none and read 7,000 to 30,000 each)
 S.NEW_ASSETS = {
-	{ "ShopWheelieBin", 3.7, "a realistic dark green plastic wheelie bin, two wheels at the back, a hinged lid closed, about 3.7 tall" },
-	{ "ShopRecyclingBin", 3.7, "a realistic blue plastic recycling wheelie bin with a lighter blue lid, closed, a small white recycling symbol" },
+	{ "ShopWheelieBin", 3.7, "a realistic dark green plastic wheelie bin, two wheels at the back, a hinged lid closed, about 3.7 tall", 1500 },
+	{ "ShopRecyclingBin", 3.7, "a realistic blue plastic recycling wheelie bin with a lighter blue lid, closed, a small white recycling symbol", 1500 },
 }
 
 ----------------------------------------------------------------------------------------------------
@@ -672,14 +685,11 @@ local function grounds()
 	local PA = MM.PATH
 	local xs = math.max(outerAt(PA.z0), outerAt(PA.z1)) + 0.2
 	WB.rect(m, "Path", xs, PA.z0, PA.x1 - 0.12, PA.z1, 0, FLOOR, LOOK.pavers) -- (to the porch deck's edge, not under it)
-	-- the sliver between the sidewalk's curved edge and the path's square end: two flat triangles, their
-	-- thickness the path's height
-	local y = FLOOR / 2
-	local e0, e1 = V(outerAt(PA.z0), y, PA.z0), V(outerAt(PA.z1), y, PA.z1)
-	local c0, c1 = V(xs + 0.1, y, PA.z0), V(xs + 0.1, y, PA.z1)
+	-- the sliver between the sidewalk's curved edge and the path's square end: one plain block from under the
+	-- sidewalk to the path, 0.05 lower so it never shows through the sidewalk's top (no thin wedges for paving:
+	-- a fan of them drew hundreds of thousands of triangles at the park, 2026-12-28)
 	local pe = WB.model(m, "PathEnd")
-	WB.triangle(pe, "Pavers", e0, c0, c1, FLOOR, LOOK.pavers)
-	WB.triangle(pe, "Pavers", e0, c1, e1, FLOOR, LOOK.pavers)
+	WB.rect(pe, "Pavers", math.min(outerAt(PA.z0), outerAt(PA.z1)) - 0.3, PA.z0, xs, PA.z1, 0, FLOOR - 0.05, LOOK.pavers)
 	-- the bed on the forecourt's west end: Maplewood's (mulch 0.85, a sandstone edge 1.1), tall at the back
 	local B = MM.BED
 	local bed = WB.model(m, "Bed")
@@ -696,12 +706,15 @@ local function grounds()
 		{ kinds = { "Daisies", "Petunias", "Asters", "Geraniums", "Petunias" }, depth = 3.6, spacing = 1.6 },
 	}
 	local rng = Random.new(3020)
+	local clumps = 0
 	for ri, r in rows do
 		local z = B.z0 + r.depth -- the back is the north side, the low flowers to Market Street
-		local n = math.floor((B.x1 - e - B.x0 - 0.6) / r.spacing)
+		-- (the lighter planting, Executive Development, 2026-12-28: 9 clumps instead of 17, each 1.45 bigger)
+		local n = math.floor((B.x1 - e - B.x0 - 0.6) / (r.spacing * 1.8))
 		for k = 0, n - 1 do
 			local x = B.x0 + 0.5 + (k + 0.5) * (B.x1 - e - B.x0 - 1) / n + rng:NextNumber(-0.25, 0.25)
-			Scene.place(bed, r.kinds[(k + ri) % #r.kinds + 1], CFrame.new(x, 0.85, z + rng:NextNumber(-0.25, 0.25)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), rng:NextNumber(0.85, 1.15))
+			farTag(Scene.place(bed, r.kinds[(k + ri) % #r.kinds + 1], CFrame.new(x, 0.85, z + rng:NextNumber(-0.25, 0.25)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), rng:NextNumber(0.85, 1.15) * 1.45))
+			clumps += 1
 		end
 	end
 	-- the trees (street trees: a quarter smaller) and the low hedge toward home 9
@@ -709,8 +722,8 @@ local function grounds()
 	for i, t in MM.TREES do WB.tree(trees, "StoreMaple", t[2], t[3], 0.95, 3030 + i, 0.3) end
 	local H = MM.HEDGE
 	WB.hedge(m, V(H.x0, 0, H.z), V(H.x1, 0, H.z), 3040, 0.3)
-	return m, string.format("lawn to x %d and z %d; forecourt %.0f x %.0f; side yard; path %.1f long; the bed; %d trees; the hedge; greybox pieces set aside: %d",
-		S.LAWN_EAST, zN, F.x1 - F.x0, F.z1 - F.z0, PA.x1 - xs, #MM.TREES, aside)
+	return m, string.format("lawn to x %d and z %d; forecourt %.0f x %.0f; side yard; path %.1f long; the bed (%d clumps, tagged %s); %d trees; the hedge; greybox pieces set aside: %d",
+		S.LAWN_EAST, zN, F.x1 - F.x0, F.z1 - F.z0, PA.x1 - xs, clumps, S.FAR_TAG, #MM.TREES, aside)
 end
 
 ----------------------------------------------------------------------------------------------------

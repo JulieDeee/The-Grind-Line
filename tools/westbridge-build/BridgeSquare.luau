@@ -34,6 +34,18 @@ local SQ = BSP.SQ
 local B = {}
 B.NAME = "BridgeSquare"
 B.KEY = "BridgeSquare"
+-- Every flower's mesh gets this tag: the game fades it on each player's screen when it's far off, with the
+-- open ground's distances (FarPlantController, Gameplay). A clump draws about 7,950 triangles (read at the
+-- park, 2026-12-28): the six planters as first drawn held about 212, some 1.7 million triangles.
+B.FAR_TAG = "FarPlantOpen"
+local function farTag(model)
+	if model then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then d:AddTag(B.FAR_TAG) end
+		end
+	end
+	return model
+end
 
 local Y = 0.8 -- the square's top: level with every Westbridge sidewalk
 local ROAD = 0.2
@@ -55,9 +67,11 @@ local LOOK = {
 }
 
 -- New pieces (Julie's yes, section 4 question 1), made with Studio's generator into ServerStorage.GrindLineAssets
+-- (the 4th: the generator's triangle limit. The park's pieces had none and read 7,000 to 30,000 each; 8 tables
+-- and 32 chairs at that weight would be most of the square's triangles)
 B.NEW_ASSETS = {
-	{ "CafeTable", 2.6, "a realistic outdoor cafe bistro table: a round light marble top about 2.4 across on a dark cast iron pedestal base" },
-	{ "CafeChair", 3.1, "a realistic outdoor cafe bistro chair: dark green painted metal frame, a woven rattan seat and back, four legs" },
+	{ "CafeTable", 2.6, "a realistic outdoor cafe bistro table: a round light marble top about 2.4 across on a dark cast iron pedestal base", 1500 },
+	{ "CafeChair", 3.1, "a realistic outdoor cafe bistro chair: dark green painted metal frame, a woven rattan seat and back, four legs", 1200 },
 	{ "ParkLitterBin", 3.2, "(the park's)" },
 }
 
@@ -330,15 +344,19 @@ end
 -- The planters (Planter1..Planter6): flat painted cream sides, a sandstone coping, soil and Maplewood's dense
 -- planting, tall along the middle and low toward both long sides (each is reached from two sides or more)
 ----------------------------------------------------------------------------------------------------
-local PLANT_ROWS = {
-	{ at = 0.0, kinds = { "Foxglove", "Cosmos", "Foxglove", "Cosmos", "Asters" }, spacing = 1.3 },
-	{ at = 0.55, kinds = { "Cosmos", "Geraniums", "Daisies", "Asters" }, spacing = 1.5 },
-	{ at = 0.88, kinds = { "Petunias", "Alyssum", "Daisies", "Petunias", "Alyssum" }, spacing = 1.4 },
-}
-local function planters()
+-- Executive Development, 2026-12-28: a low evergreen hedge as the body (the town's boxwood), and the flowers
+-- in groups at the ends, where people pass and sit: two at each end, 24 in all (about 190,000 triangles).
+-- opts.body: "Boxwood" (as drawn tonight), another of the library's shrubs by name if the boxwood is as heavy
+-- as a flower, or "row" for one row of clumps along the middle, the same 24.
+local END_PAIRS = { { "Cosmos", "Geraniums" }, { "Daisies", "Petunias" }, { "Asters", "Geraniums" }, { "Geraniums", "Daisies" } }
+local END = 1.9 -- each end's flowers take this much of the planter's length
+local function planters(opts)
+	local body = (opts and opts.body) or "Boxwood"
 	local m = section("Planters")
+	m:SetAttribute("Body", body)
 	local TOP, WALL, COPE = Y + 1.7, 0.4, 0.2
-	local plants = 0
+	local soilTop = TOP - 0.3
+	local plants, shrubs = 0, 0
 	for i, p in SQ.PLANTERS do
 		local pm = WB.model(m, "Planter" .. i, { Where = p[1] })
 		local x0, z0, x1, z1 = p[2], p[3], p[4], p[5]
@@ -346,32 +364,48 @@ local function planters()
 		WB.rect(pm, "Side", x0, z1 - WALL, x1, z1, Y, TOP, LOOK.planter)
 		WB.rect(pm, "Side", x0, z0 + WALL, x0 + WALL, z1 - WALL, Y, TOP, LOOK.planter)
 		WB.rect(pm, "Side", x1 - WALL, z0 + WALL, x1, z1 - WALL, Y, TOP, LOOK.planter)
-		WB.rect(pm, "Soil", x0 + WALL, z0 + WALL, x1 - WALL, z1 - WALL, Y, TOP - 0.3, LOOK.soil)
+		WB.rect(pm, "Soil", x0 + WALL, z0 + WALL, x1 - WALL, z1 - WALL, Y, soilTop, LOOK.soil)
 		WB.rect(pm, "Coping", x0 - COPE, z0 - COPE, x1 + COPE, z0 + WALL, TOP, TOP + 0.25, LOOK.band)
 		WB.rect(pm, "Coping", x0 - COPE, z1 - WALL, x1 + COPE, z1 + COPE, TOP, TOP + 0.25, LOOK.band)
 		WB.rect(pm, "Coping", x0 - COPE, z0 + WALL, x0 + WALL, z1 - WALL, TOP, TOP + 0.25, LOOK.band)
 		WB.rect(pm, "Coping", x1 - WALL, z0 + WALL, x1 + COPE, z1 - WALL, TOP, TOP + 0.25, LOOK.band)
-		-- rows along the long side
+		-- along the long side: a (along) and o (across, from the middle)
 		local alongX = (x1 - x0) >= (z1 - z0)
 		local a0, a1 = if alongX then x0 + WALL else z0 + WALL, if alongX then x1 - WALL else z1 - WALL
 		local mid = if alongX then (z0 + z1) / 2 else (x0 + x1) / 2
 		local half = (if alongX then (z1 - z0) else (x1 - x0)) / 2 - WALL
+		local function at(a, o) return if alongX then V(a, soilTop, mid + o) else V(mid + o, soilTop, a) end
 		local rng = Random.new(1500 + i)
-		for ri, r in PLANT_ROWS do
-			for _, side in (if r.at == 0 then { 1 } else { -1, 1 }) do
-				local off = side * r.at * half
-				local n = math.max(2, math.floor((a1 - a0 - 0.6) / r.spacing))
-				for kk = 0, n - 1 do
-					local a = a0 + 0.4 + (kk + 0.5) * (a1 - a0 - 0.8) / n + rng:NextNumber(-0.2, 0.2)
-					local o = mid + off + rng:NextNumber(-0.15, 0.15)
-					local x, z = if alongX then a else o, if alongX then o else a
-					Scene.place(pm, r.kinds[(kk + ri + i) % #r.kinds + 1], CFrame.new(x, TOP - 0.3, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), rng:NextNumber(0.85, 1.15))
-					plants += 1
-				end
+		local function flower(kind, pos, scale)
+			farTag(Scene.place(pm, kind, CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), scale * rng:NextNumber(0.9, 1.1)))
+			plants += 1
+		end
+		if body == "row" then
+			-- one row along the middle, 4 clumps a planter, spread evenly
+			for k = 0, 3 do
+				local a = a0 + (k + 0.5) * (a1 - a0) / 4 + rng:NextNumber(-0.2, 0.2)
+				local pair = END_PAIRS[(i + k) % #END_PAIRS + 1]
+				flower(pair[k % 2 + 1], at(a, rng:NextNumber(-0.2, 0.2)), 1.45)
+			end
+		else
+			-- the hedge between the ends, one row along the middle
+			local h0, h1 = a0 + END, a1 - END
+			local n = math.max(1, math.floor((h1 - h0) / 2.0 + 0.5))
+			for k = 0, n - 1 do
+				local a = h0 + (k + 0.5) * (h1 - h0) / n
+				Scene.place(pm, body, CFrame.new(at(a, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), rng:NextNumber(0.8, 0.9))
+				shrubs += 1
+			end
+			-- the flowers: a pair across each end, the taller one toward the planter's middle
+			local off = math.min(0.95, half - 0.75)
+			for e, a in { a0 + END / 2, a1 - END / 2 } do
+				local pair = END_PAIRS[(i + e) % #END_PAIRS + 1]
+				flower(pair[1], at(a, -off), 1.3)
+				flower(pair[2], at(a, off), 1.3)
 			end
 		end
 	end
-	return m, string.format("%d planters, %d clumps", #SQ.PLANTERS, plants)
+	return m, string.format("%d planters, %s; %d clumps tagged %s", #SQ.PLANTERS, body == "row" and "one row of clumps" or (shrubs .. " " .. body), plants, B.FAR_TAG)
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -590,14 +624,14 @@ local SECTIONS = {
 	{ "Trees", trees }, { "Furniture", furniture }, { "Crossings", crossings },
 }
 
-function B.build(which)
+function B.build(which, opts)
 	assert(game.PlaceId == 120349618372230, "BridgeSquare: Grind Line Test only")
 	which = which or "All"
 	if which == "All" then root(true) end
 	local out = {}
 	for _, s in SECTIONS do
 		if which == "All" or which == s[1] then
-			local m, note = s[2]()
+			local m, note = s[2](opts)
 			table.insert(out, string.format("%s: %s (%d parts)", s[1], note or "", WB.finish(m)))
 		end
 	end
