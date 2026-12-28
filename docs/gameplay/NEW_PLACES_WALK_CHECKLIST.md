@@ -85,6 +85,26 @@ being placed. Each result is "passed", "failed (what was seen)" or "not checked"
   townspeople walk there yet).
 - **The edges.** The pavers meeting the sidewalks' backs with no lip and no strip of grass.
 
+## Also at the next Studio turn: the lost Answer taps (Gameplay, 2026-12-28)
+Cause not found yet: Gameplay's guess is that the button is moving under the tap.
+- **Ringing.** Ring calls with DevAction RingJob on both phones, on foot (the phone) and in a vehicle (the
+  driving strip).
+- **What a client hook records:**
+  - when CallView or the strip became visible (os.clock);
+  - when the tap arrived (InputBegan);
+  - whether the screen is still up 0.3 s and 1 s after the tap;
+  - the call's status at those moments.
+- **Seconds from the screen appearing to the tap,** to a tenth.
+- **Where each tap falls in the movement:**
+  - Answer wiggles for the first 0.5 s of every 1.2 s;
+  - the phone shakes for the first 0.35 s of every 2 s (on vibrate, 0.6 s of every 1.4 s);
+  - the strip doesn't shake.
+- **Taps in each part:** a few taps when it's still (about 2.7 s in), wiggling only (about 2.5 s) and shaking
+  only (about 2.1 s). The tool's own delay makes the exact moment vary, so the hook's times say which part each
+  tap really fell in.
+- **What decides it:** if only taps on a moving button are lost, Gameplay holds it still. If the screen closed
+  at a lost tap, the server dropped it; if the screen rang on, the tap never reached the button.
+
 ## After each place
 - The Play is stopped, and the simulator is back on "default" sideways.
 - No QA_ or GP_ objects are left.
