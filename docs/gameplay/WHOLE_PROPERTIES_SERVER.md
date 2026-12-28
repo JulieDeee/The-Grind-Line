@@ -29,7 +29,7 @@ Julie, 2026-12-28: the properties keep their pay and get more work, leaves and w
 call, the stops and their order are as before. Each stop has three steps now, led from home to home:
 
 1. **Mow the front yards,** as before.
-2. **Clear the leaves from the walks** (at 1 to 3 and 7 to 9 Willow Crescent, the driveways too), with a pile beside each at the street end.
+2. **Clear the leaves from the walks** (on Willow Crescent, the driveways too), with a pile beside each at the street end.
    Not over the fresh lawn: the leaves lie on the paving.
 3. **Wash the front windows,** the ground floor's, along the street from the end nearer the player, each once. **There's no wiping step:** the film
    dries clear by itself after about a second. A wipe would be the whole street walked again, about 30 seconds a stop, and there's no room for
@@ -38,16 +38,20 @@ call, the stops and their order are as before. Each stop has three steps now, le
 | Stop | Pay for | Mowing, measured | Paving blown clean | Windows | Marks | Stood at |
 |---|---|---|---|---|---|---|
 | Willow Crescent 1 to 3 | 150 s | 88 s | 3 walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
-| Willow Crescent 4 to 6 | 120 s | 71 s | 3 walks | 6 | 81 | on the porch, 2.5 out |
-| Willow Crescent 7 to 9 | 135 s | 78 s | 3 walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
+| Willow Crescent 4 to 6 | 120 s | 71 s | 4's walk, 5's and 6's driveways | 6 | 81 | on the porch, 2.5 out |
+| Willow Crescent 7 to 9 | 135 s | 78 s | 7's and 8's walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
 | Maplewood: Oak Lane | 210 s | 146 s | 4 walks | 12 | 86 | the lawn before the beds, 6 out; some on a porch |
 | Maplewood: Birch Court | 210 s | 151 s | 4 walks | 14 | 100 | the same |
 
 - **The windows** are every pane on the front of the house, 1.5 wide and 2 high or more, that can be reached from outside. At Willow Crescent
   they are Residential's 18 (`HOME_GROUNDS.md`, section 3), with the same places to stand. Nobody stands in a flower bed, and nobody goes in.
 - **The marks and windows are counted from the built houses, off Studio; the times aren't measured yet.** By reckoning the stops come to about
-  150, 121, 135 to 143, 210 and 215 s. If a stop is off by more than half a step, the paving that's blown clean is what changes
-  (`WorkSites`, `paving`), not the pay.
+  150, 120 to 130, 135 to 143, 210 and 215 s. If a stop is off by more than half a step, the paving that's blown clean is what changes
+  (`WorkSites`, `paving` and `pavingAt`), not the pay.
+- **Three walks on the crescent are left out: 5's, 6's and 9's** (Residential's count, 2026-12-28). The last 6 studs of every walk and driveway
+  there lie under the ramp up to the sidewalk, and these walks are hardly longer: 6's has room for no leaf, 5's and 9's for about one. 6's pile
+  would also have stood 0.2 from its flower bed's edge. So yards 4 to 6 have 5's and 6's driveways instead, 55 and 60 clear places.
+- **To look at in Studio:** Maplewood's standing places. Residential's builders don't have those homes, so nobody has checked them yet.
 
 ## What each screen gets
 
