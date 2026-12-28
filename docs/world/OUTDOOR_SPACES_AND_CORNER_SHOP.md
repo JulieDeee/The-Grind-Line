@@ -406,6 +406,51 @@ Interior Design's props list (shared notes, `interior-design-maple-market-props-
   - Market Street stays 22 wide (a 7 lane and a 4 bike lane each way), so the square gives up no land. No bus or taxi stop (none is planned, and its lay-by would cut into the promenade) and no delivery bay.
 - **Gameplay:** their list, checked by the tool (2026-12-28).
 
+### 3.6 As built (World, 2026-12-28, about 03:30 to 04:15; in Studio's Edit, not saved)
+
+- **Built by** `tools/westbridge-build/BridgeSquare.luau` (`build("All")`) from `BridgeSquarePlan.luau`, both as committed (32096 and 7887 bytes), into `Workspace.Westbridge.BridgeSquare`, one model, removable by name (`remove()` puts back what it moved).
+  - 553 parts (161 meshes): Paving 6, Fountain 133, Seating 44, Planters 102, Trees 160, Furniture 56, Crossings 52.
+  - 12 lamps, none casting shadows. No attribute over 42 characters. No JobType. The jobs' names are all there (Table1 to Table8, Bench1 to Bench4, Planter1 to Planter6).
+- **Moved aside, not deleted,** to `ServerStorage.GreyboxReplaced.BridgeSquare`, each with `BSQ_From`:
+  - the greybox site's 21 pieces;
+  - the 4 sidewalk pieces where the kerb ramps are let in: Market Street's two, and the boulevard's two at the junction. They are built again either side of each landing, 6 pieces in the sidewalk's own colour and material.
+  - The survey first found the junction's four corner pieces missing, as T&L said. The two MarketEast landings are built as ramps, and the other two corners filled level.
+- **The planters,** as Executive Development decided: the town's boxwood as a low hedge along the middle (24 shrubs) and flowers in pairs at each end, 24 clumps, all tagged `FarPlantOpen`. No empty planter.
+  - The full planting first drawn (about 212 clumps) would have drawn about 1.7 million triangles. The 24 draw about 190,000 to 200,000 from the boulevard.
+- **The café sets** are 5.7 across, not the plan's 4.4. Raised to table height (2.6), the generated table is 3.0 across, so the chairs stand farther out. The sets keep 4.3 clear between them east to west and 6.3 between the rows, so each still has 4 or more clear on two sides.
+- **The views** (client, in a Play; lowest of three readings, opaque triangles; the square's = with minus without):
+
+  | View | Without | With | The square's |
+  |---|---|---|---|
+  | The boulevard at the junction (the plan's) | 2,160,777 | 2,684,273 | +523,496 |
+  | The boulevard's sidewalk at the way in | 317,070 | 839,165 | +522,095 |
+  | The Enterprise Center's forecourt (the plan's) | 4,612,005 | 4,824,953 | +212,948 |
+  | From the fountain along Market Street, west (the plan's) | 91,348 | 371,290 | +279,942 |
+  | The middle, looking west | 28,797 | 429,135 | +400,338 |
+  | The middle, looking east | 238,645 | 557,017 | +318,372 |
+  | From above | 969,017 | 1,370,513 | +401,496 |
+
+  - The square's own share is under 600,000 in every view, so the clumps stay at 24.
+  - The whole views from the middle and from the boulevard's way in are under 1,000,000.
+  - The junction and the forecourt read over it before the square was built. The junction's is spread through what stands: Workspace.Map 449,031, Westbridge's Commons 313,493 and Business 305,896, Maplewood 171,494, the Entrance 110,943, Motor Row 55,900. The forecourt's view barely shows the square; it is the circle's island planting and a tree by the camera.
+  - From the boulevard, the square's share is the planters about 192,000 to 200,000, the 20 maples 172,000, the lamps, benches, bins and bollards 86,000 to 93,000, the café sets 52,000 and the fountain 13,000.
+- **Walked** with the widest body (3.53 × 7.88 × 2.18), by MoveTo, every leg reached with no stall:
+  - in from the boulevard between the bollards, and round the fountain's ring at eight points;
+  - through the sitting area, between the sets and along the benches;
+  - out between the mid-block bollards, over Market Street on MarketSquare and back;
+  - over the boulevard and back, and over Market Street on MarketEast and back;
+  - past the planters, along the south walk, over the event space and along the promenade.
+- **Found:** the maples' leaves hang to head height over the promenade, the south walk and the sitting area.
+  - The town's StoreMaple has a low, spreading crown. A quarter smaller, its leaves come down to about 2.5 above the pavers 3 from the trunk, and to head height at 6 (`T3`).
+  - At its given size the crown is 40 wide and droops to eye level 18 from the trunk (`T4`), so that is no better.
+  - QA found the same on the boulevard (PRE_SAVE_PASS_NEXT 27.6), and the backlog has "raise the canopy" for the Community Center and the park loop. The leaves have no collision, so nothing is blocked.
+  - A fix is a tree with a clear trunk, or fewer trees over the walks: either one is a decision for Executive Development and Julie. As built, the trees are the plan's.
+- **The zebras** over the boulevard's bike lanes stand 0.01 above the lane paint (0.20 to 0.23 over 0.20 to 0.22), and read on top in the pictures.
+- **Pictures:** `captures/bridge-square-2026-12-28/` (not committed):
+  - S1 to S3 from the street, S4 and S5 inside, S6 from above, S7 and S8 the planters;
+  - T1 to T4 the maples at eye height;
+  - B1 and B2 before.
+
 ## 4. For Julie, in one list
 
 Each has a recommendation in italics.
