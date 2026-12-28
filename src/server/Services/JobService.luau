@@ -100,6 +100,7 @@ local CargoService = require(script.Parent.CargoService)
 local DoorService = require(script.Parent.DoorService)
 local WorkZoneService = require(script.Parent.WorkZoneService)
 local ForkliftLink = require(script.Parent.ForkliftLink)
+local EventPieces = require(script.Parent.EventPieces)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
 local ARRIVE_DISTANCE = 6
@@ -169,7 +170,7 @@ type Site = {
 	-- (Level 14) a car's spots go only where a player can stand and work at them (a truck in a dock well)
 	workable: boolean?,
 	boards: { BasePart }?, -- (Level 14) a home's back fence: the boards along the back
-	layout: { y: number, marks: { WorkSites.Mark } }?, -- (Level 11) event setup's marks
+	layout: { y: number, marks: { WorkSites.Mark }, goes: boolean? }?, -- (Level 11) event setup's marks
 	-- (Level 12) a layout's middle when the job starts elsewhere (event serving): the guide's place
 	-- once its steps there begin
 	layoutAt: Vector3?,
@@ -1922,151 +1923,8 @@ local function clearSetOut(siteId: string)
 	end
 end
 
-local function plainChair(): Model
-	local chair = Instance.new("Model")
-	local white = Color3.fromRGB(242, 240, 234)
-	local function piece(size: Vector3, at: Vector3)
-		local p = Instance.new("Part")
-		p.Size = size
-		p.CFrame = CFrame.new(at)
-		p.Color = white
-		p.Material = Enum.Material.SmoothPlastic
-		p.Parent = chair
-	end
-	piece(Vector3.new(1.3, 0.15, 1.3), Vector3.new(0, 1.5, 0)) -- the seat
-	piece(Vector3.new(1.3, 1.4, 0.12), Vector3.new(0, 2.3, 0.6)) -- the back (the front is -Z)
-	for _, leg in { { -0.55, -0.55 }, { 0.55, -0.55 }, { -0.55, 0.55 }, { 0.55, 0.55 } } do
-		piece(Vector3.new(0.12, 1.45, 0.12), Vector3.new(leg[1], 0.725, leg[2]))
-	end
-	return chair
-end
-
--- (Level 12) Event serving's small plate: white china with one of The Copper Spoon's plated dishes
--- on it (GrindLineAssets' catering dishes, as on its tasting tables), the four in turn.
-local SERVING_DISHES =
-	{ "CateringDishChicken", "CateringDishSalad", "CateringDishTart", "CateringDishMacarons" }
-local platesMade = 0
-local function servingPlate(assets: Instance?): Model
-	local plate = Instance.new("Model")
-	local china = Instance.new("Part")
-	china.Name = "Plate"
-	china.Shape = Enum.PartType.Cylinder
-	china.Size = Vector3.new(0.06, 0.7, 0.7)
-	china.CFrame = CFrame.new(0, 0.03, 0) * CFrame.Angles(0, 0, math.pi / 2)
-	china.Color = Color3.fromRGB(250, 249, 246)
-	china.Material = Enum.Material.SmoothPlastic
-	china.Parent = plate
-	platesMade += 1
-	local name = SERVING_DISHES[(platesMade - 1) % #SERVING_DISHES + 1]
-	local source = assets and assets:FindFirstChild(name, true)
-	local dish: Model? = nil
-	if source and source:IsA("Model") then
-		dish = source:Clone()
-	elseif source and source:IsA("BasePart") then
-		dish = Instance.new("Model")
-		source:Clone().Parent = dish
-	end
-	if dish then
-		local _, size = dish:GetBoundingBox()
-		local widest = math.max(size.X, size.Z)
-		if widest > 0 then
-			dish:ScaleTo(dish:GetScale() * 0.42 / widest)
-		end
-		local cf, fitted = dish:GetBoundingBox()
-		dish:PivotTo(
-			dish:GetPivot()
-				+ (
-					Vector3.new(0, 0.06, 0)
-					- Vector3.new(cf.Position.X, cf.Position.Y - fitted.Y / 2, cf.Position.Z)
-				)
-		)
-		dish.Parent = plate
-	end
-	plate.WorldPivot = CFrame.new()
-	return plate
-end
-
 -- A piece set down on the place's lawn (everyone sees it), its front facing `facing`, its base at
--- the spot's height.
--- (Level 12, 2026-12-22) Ms. Parker's banquet tables: GrindLineAssets' EventBanquetTable is its top
--- and its cloth (to the ground), so a bare one is the top on folding legs, and the cloth goes on
--- in a step of its own (a sheet over the top and the drape, in the asset's own cloth). Built on
--- the lawn point under the table's middle (the pivot). (2026-12-23) The asset's parts are inside
--- it, not at its top level; in Fabric the cloth looked dark grey and woven in Studio, so it's the
--- asset's own SmoothPlastic and colour.
-local TABLE_TOP = 2.5
-local function banquetPiece(assets: Instance?, cloth: boolean): Model
-	local model = Instance.new("Model")
-	local source = assets and assets:FindFirstChild("EventBanquetTable")
-	local top = source and source:FindFirstChild("Top", true)
-	local drape = source and source:FindFirstChild("Cloth", true)
-	local size = if top and top:IsA("BasePart") then top.Size else Vector3.new(6, 0.1, 2.5)
-	local function add(name: string, partSize: Vector3, at: Vector3, color: Color3, material: Enum.Material)
-		local p = Instance.new("Part")
-		p.Name = name
-		p.Size = partSize
-		p.CFrame = CFrame.new(at)
-		p.Color = color
-		p.Material = material
-		p.TopSurface = Enum.SurfaceType.Smooth
-		p.BottomSurface = Enum.SurfaceType.Smooth
-		p.Parent = model
-		return p
-	end
-	if cloth then
-		local white = if drape and drape:IsA("BasePart") then drape.Color else Color3.fromRGB(238, 230, 214)
-		add(
-			"Sheet",
-			Vector3.new(size.X + 0.12, 0.04, size.Z + 0.12),
-			Vector3.new(0, TABLE_TOP + 0.02, 0),
-			white,
-			Enum.Material.SmoothPlastic
-		)
-		add(
-			"Drape",
-			Vector3.new(size.X + 0.08, TABLE_TOP - 0.04, size.Z + 0.08),
-			Vector3.new(0, (TABLE_TOP - 0.04) / 2 + 0.02, 0),
-			white,
-			Enum.Material.SmoothPlastic
-		)
-	else
-		local board = if top and top:IsA("BasePart") then top:Clone() else nil
-		if board then
-			board.CFrame = CFrame.new(0, TABLE_TOP - size.Y / 2, 0)
-			board.Parent = model
-		else
-			add(
-				"Top",
-				size,
-				Vector3.new(0, TABLE_TOP - size.Y / 2, 0),
-				Color3.fromRGB(232, 230, 224),
-				Enum.Material.Plastic
-			)
-		end
-		local steel = Color3.fromRGB(70, 72, 76)
-		for _, x in { -1, 1 } do
-			for _, z in { -1, 1 } do
-				add(
-					"Leg",
-					Vector3.new(0.12, TABLE_TOP - size.Y, 0.12),
-					Vector3.new(x * (size.X / 2 - 0.35), (TABLE_TOP - size.Y) / 2, z * (size.Z / 2 - 0.3)),
-					steel,
-					Enum.Material.Metal
-				)
-			end
-			add(
-				"Brace",
-				Vector3.new(0.08, 0.08, size.Z - 0.6),
-				Vector3.new(x * (size.X / 2 - 0.35), 0.5, 0),
-				steel,
-				Enum.Material.Metal
-			)
-		end
-	end
-	model.WorldPivot = CFrame.new()
-	return model
-end
-
+-- the spot's height. (Services/EventPieces has it, or puts it together.)
 local function placePiece(siteId: string, item: string, facing: Vector3, spot: Vector3): Model
 	local key = setOutKey(siteId)
 	local folder = setOut[key]
@@ -2076,27 +1934,14 @@ local function placePiece(siteId: string, item: string, facing: Vector3, spot: V
 		folder.Parent = Workspace
 		setOut[key] = folder
 	end
-	local assets = ServerStorage:FindFirstChild("GrindLineAssets")
-	local source = assets and assets:FindFirstChild(item)
-	local model: Model
-	if item == "ServingPlate" then
-		model = servingPlate(assets)
-	elseif item == "EventBanquetTableBare" or item == "EventTableCloth" then
-		model = banquetPiece(assets, item == "EventTableCloth")
-	elseif source and source:IsA("Model") then
-		model = source:Clone()
-	elseif source and source:IsA("BasePart") then
-		model = Instance.new("Model")
-		source:Clone().Parent = model
-	else
-		model = plainChair()
-	end
+	local model: Model = EventPieces.build(item) or EventPieces.build("PlainChair") or Instance.new("Model")
+	local solid = EventPieces.SOLID[item] or {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = true
-			d.CanCollide = false
+			d.CanCollide = solid[d.Name] == true
 			d.CanTouch = false
-			d.CanQuery = false
+			d.CanQuery = solid[d.Name] == true
 		elseif d:IsA("LuaSourceContainer") or d:IsA("Seat") then
 			d:Destroy()
 		end
@@ -2104,7 +1949,7 @@ local function placePiece(siteId: string, item: string, facing: Vector3, spot: V
 	model.Name = item
 	if item == "EventTableCloth" then
 		-- its mark is on the table's top (where the player sees it): the cloth hangs from there
-		local ground = spot - Vector3.new(0, TABLE_TOP, 0)
+		local ground = spot - Vector3.new(0, EventPieces.TABLE_TOP, 0)
 		model:PivotTo(CFrame.lookAt(ground, ground + facing))
 		model.Parent = folder
 		return model
@@ -2131,6 +1976,8 @@ end
 -- (Level 12) A delivery's box put away on its mark at the business (Config/Groceries.STORES): the
 -- order's own box or bag (Config/Props). They're the job's: they go a while after it ends, as the
 -- doorstep bag does, and at once if it's given up.
+-- (Levels 17 and 18) On a party's table what was in it stands there, out of its box (`sets`, in the order the
+-- places are filled): the cake, the trays. At a front desk or a front door the box stays closed.
 local STORED_SECONDS = 40
 local function putAwayPiece(job: Job, index: number)
 	local facing = job.storeFacing and job.storeFacing[index]
@@ -2147,11 +1994,27 @@ local function putAwayPiece(job: Job, index: number)
 		job.stored = made
 		folder = made
 	end
-	local box = PropService.build(order.carry, CFrame.lookAt(spot, spot + facing), order.scale, nil)
+	local place = CFrame.lookAt(spot, spot + facing)
+	local box: Model?
+	if order.sets and Groceries.PARTY_TABLES[job.dropOff or ""] then
+		local nth = 0
+		for k in job.storeFacing or {} do
+			nth += if k <= index then 1 else 0
+		end
+		box = if order.sets[nth] then EventPieces.build(order.sets[nth]) else nil
+		if box then
+			box:PivotTo(place)
+			local middle = box:GetBoundingBox().Position
+			box:PivotTo(box:GetPivot() + spot - middle) -- its middle on the spot; up onto it below
+		end
+	end
+	box = box or PropService.build(order.carry, place, order.scale, nil)
 	if box then
 		for _, d in box:GetDescendants() do
 			if d:IsA("BasePart") then
+				d.Anchored = true
 				d.CanCollide = false
+				d.CanTouch = false
 				d.CanQuery = false
 			end
 		end
@@ -3796,8 +3659,13 @@ local function startWork(job: Job, site: Site)
 			job.minSeconds = size.minSeconds
 		end
 	end
+	-- (Level 11) a new event: the last one's pieces go. (Level 15) And for any work on the place they
+	-- stand on: nobody mows round a party's tables.
+	clearSetOut(site.id)
+	for _, area in stepAreas(site) do
+		clearSetOut(area)
+	end
 	if site.layout then
-		clearSetOut(site.id) -- (Level 11) a new event: the last one's pieces go
 		job.setupItems = {}
 		job.pieces = {}
 		-- (Level 12) the scenery (serving's chairs and tables), out from the start
@@ -4900,8 +4768,20 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 			piece:Destroy()
 		end
 		job.pieces = {}
-	elseif job.setupItems and not finished then
-		clearSetOut(job.siteId) -- (Level 11) an event setup left unfinished: nothing stays
+	elseif job.setupItems then
+		local site = sites[job.siteId]
+		if not finished then
+			clearSetOut(job.siteId) -- (Level 11) an event setup left unfinished: nothing stays
+		elseif site and site.layout and site.layout.goes then
+			-- (Level 15) an event that's cleared away once it's been seen, unless the next one has been
+			local key = setOutKey(job.siteId)
+			local pieces = setOut[key]
+			task.delay(STORED_SECONDS, function()
+				if pieces and setOut[key] == pieces then
+					clearSetOut(job.siteId)
+				end
+			end)
+		end
 	end
 	local stored = job.stored
 	if stored then

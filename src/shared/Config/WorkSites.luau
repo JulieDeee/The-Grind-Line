@@ -8,7 +8,10 @@
 -- cleanup or pressure washing find their places in Config/Windows, Leaves, Floors and Grounds,
 -- as Maplewood's do; this list is for the rest (a lawn, a car).
 --
--- No requires and no Roblox APIs (Lune tests).
+-- No Roblox APIs (Lune tests).
+local EventLayouts = if script
+	then require(script.Parent.EventLayouts)
+	else (require :: any)("./EventLayouts")
 
 export type Area = { x0: number, x1: number, z0: number, z1: number, y: number } -- y: the top
 
@@ -37,8 +40,9 @@ export type Site = {
 	-- pin go to each detail's first car (from `at`'s nearest the first time, if given).
 	fleet: { string }?,
 	-- (Level 11) Marks where pieces are set out (event setup), on the ground (top `y`): the marker
-	-- goes at their middle.
-	layout: { y: number, marks: { Mark } }?,
+	-- goes at their middle. (Level 15) `goes`: all of it is cleared away a little after the job
+	-- (Config/EventLayouts).
+	layout: { y: number, marks: { Mark }, goes: boolean? }?,
 	-- (Level 12) The yard of a Westbridge home, by its Address: its lot's `FrontLawn` marker is the
 	-- job's site, and its `GardenBed`s are the place `beds` (Config/Jobs `from`). Both come from the
 	-- houses' builder (tools/westbridge-build/Residential.luau).
@@ -434,6 +438,42 @@ WorkSites.LIST = {
 		jobId = "EventServing",
 		at = { -460.5, 0.8, -687.5 },
 		layout = commonsServing(),
+		property = "Westbridge Commons event lawn",
+	},
+	-- (Levels 15 to 18) The events (Config/EventLayouts), each holding the place it stands on, so a party
+	-- and a mower, a washer or another event are never there at once. Town Hall's lawn is the mowing's, the
+	-- bandstand's lawns are theirs, and Premier's plaza is its wash's.
+	{
+		address = "Westbridge Town Hall",
+		jobId = "GardenParty",
+		layout = EventLayouts.gardenParty(),
+		property = "Westbridge Town Hall lawn",
+	},
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "WeddingSetup",
+		layout = EventLayouts.wedding(),
+		property = "Community Center field, middle", -- (the field is mown in three parts, later)
+	},
+	{
+		address = "Premier Automotive",
+		jobId = "NewCarNight",
+		layout = EventLayouts.newCarNight(),
+		property = "Premier Automotive display plaza",
+		holds = { "Premier Automotive" }, -- the detail of the cars on show
+	},
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "TentParty",
+		layout = EventLayouts.tentParty(),
+		property = "Westbridge Commons bandstand lawns",
+	},
+	-- Ms. Vasquez's linens: from Brightwater Linen's counter to a party on the event lawn, which it holds
+	{
+		address = "Brightwater Linen",
+		jobId = "PartyLinens",
+		at = { -261.1, 0.8, -603 },
+		layout = EventLayouts.partyLinens(),
 		property = "Westbridge Commons event lawn",
 	},
 	-- Mr. Delgado (Precision Auto Spa): the Spa's customers' cars, from the SUV backed into

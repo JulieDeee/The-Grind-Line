@@ -67,6 +67,16 @@ local GARDENS: { [string]: number } = {
 	CreekTrailLeaves = 14,
 	CommerceWayBeds = 14,
 }
+-- (Levels 15 to 18) the events and what's delivered to them: written, and waiting to be timed too
+local EVENTS: { [string]: number } = {
+	GardenParty = 15,
+	WeddingSetup = 16,
+	PartyLinens = 16,
+	NewCarNight = 17,
+	TheCake = 17,
+	TentParty = 18,
+	PartyFood = 18,
+}
 local MessageRules = require("../src/shared/Util/MessageRules")
 local HomeLayout = require("../src/shared/Util/HomeLayout")
 local Outfit = require("../src/shared/Util/Outfit")
@@ -1151,7 +1161,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 				or job.unlockLevel == 15 and job.pending == (if Levels.LEVEL_15 then nil else true)
 			-- (Julie, 2026-12-27) and one that waits for its level: Mr. Sawyer's painting, at 17
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
-			local garden = GARDENS[jobId] == job.unlockLevel and job.pending == true -- (until they're timed)
+			local untimed = GARDENS[jobId] or EVENTS[jobId]
+			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
 			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 15`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
@@ -1260,7 +1271,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	eq(seconds >= setup.minSeconds and seconds <= setup.estimatedSeconds, true, `setting out takes {seconds} s`)
 	local jss = fs.readFile("src/server/Services/JobService.luau")
 	eq(jss:find("setOutPiece(job, index)", 1, true) ~= nil, true, "the server sets each piece down")
-	eq(jss:find("if job.setupItems and not finished then\n\t\tclearSetOut(job.siteId)", 1, true) ~= nil, true, "an unfinished setup leaves nothing")
+	eq(jss:find("if not finished then\n\t\t\tclearSetOut(job.siteId)", 1, true) ~= nil, true, "an unfinished setup leaves nothing")
 	-- the amounts in docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 2; (2026-12-23) the five Julie
 	-- approved at the framework's pay, at their measured times
 	local PAY = {
@@ -1389,6 +1400,9 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
 		OakLaneYards = 15, BirchCourtYards = 15,
 	}
+	for jobId, level in EVENTS do
+		PENDING[jobId] = level -- and the events' (their own tests)
+	end
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
 		if job.unlockLevel >= 11 and job.pending then
@@ -1407,7 +1421,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 87, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18 and its properties' five stops; every other one is measured and priced")
+	eq(nPending, 94, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' five stops, the four events and their three deliveries; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -3206,11 +3220,15 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 			"if not propsOut[p.name] then",
 			"setOutStoreProps(job, drop) -- ((Level 12) set out while the job is on)",
 			"propsOut[at] = nil",
-			'local drape = source and source:FindFirstChild("Cloth", true)',
 		}
 	do
 		eq(js:find(piece, 1, true) ~= nil, true, `JobService: {piece:sub(1, 60)}`)
 	end
+	eq(
+		files.readFile("src/server/Services/EventPieces.luau"):find('local drape = source and source:FindFirstChild("Cloth", true)', 1, true) ~= nil,
+		true,
+		"the cloth is the kit's own"
+	)
 	eq(js:find("table.insert(job.stopNames", 1, true), nil, "no stop name by position in the list")
 	local wc = files.readFile("src/client/Controllers/WorkController.luau")
 	eq(
@@ -7858,7 +7876,7 @@ end)
 -- (Level 15) A job waiting for its level's switch joins its tools' lists with it (Shopping lists them all; the
 -- switched-on lists are checked in Level 15's own tests).
 local function notYet(jobId: string): boolean
-	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL or GARDENS[jobId] ~= nil
+	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL or GARDENS[jobId] ~= nil or EVENTS[jobId] ~= nil
 end
 test("every job but the deliveries has a free Standard tool", function()
 	for jobId in Jobs do
@@ -8699,7 +8717,7 @@ test("job card: a delivery always says what to do now, and what happened to the 
 			end
 		end
 	end
-	eq(seen, 8, "the eight deliveries with added work")
+	eq(seen, 10, "the ten deliveries with added work")
 	local function dry(step: number, cleared: number): string
 		local s = Jobs.DryGoodsRun.steps[step]
 		return JobCard.delivery({ step = step, steps = 5, label = s.label, place = if s.to == "Pickup" then "Harvest Foods' counter" else "Maple Market's counter", cleared = cleared, needed = s.putAway or 1, putAway = s.putAway ~= nil })
@@ -22708,6 +22726,8 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 			continue
 		elseif job.stopOf then
 			eq(job.unlockLevel == 15 and waiting[id].pending == true and job.pending == nil, true, `{id}: waits for the switch too`)
+		elseif EVENTS[id] then
+			eq(job.pending and waiting[id].pending, true, `{id}: waits to be timed, either way`)
 		elseif job.unlockLevel == 15 then
 			n += 1
 			eq(FIFTEEN[id] ~= nil, true, `{id}: on the plan's list`)
@@ -23484,7 +23504,9 @@ test("Level 15's big lawns: where they are, their steps, and clear of the events
 			eq(site.property ~= band.property, true, `{jobId}: another lawn, its own lock`)
 		end
 		for _, mark in if site.layout then site.layout.marks else {} do
-			eq(mark.z > -625 + 8 or mark.z < -658 or mark.x < 42 or mark.x > 178, true, `{jobId}: an event never stands on these`)
+			-- (Level 18) but for the tent party, which takes the lawns' own lock
+			local clear = mark.z > -625 + 8 or mark.z < -658 or mark.x < 42 or mark.x > 178
+			eq(clear or site.property == band.property, true, `{jobId}: an event never stands on these`)
 		end
 	end
 	-- the event lawns' litter is on the same path: held together, so two people never pick up one path
@@ -24077,7 +24099,7 @@ test("The six gardens on the real server: weeds, new plants, dry soil, leaves an
 		patch = {
 			Jobs = function(source: string): string -- (they have no switch yet)
 				local out, n = source:gsub("\t\tpending = true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
-				eq(n, 1, "the five's one line")
+				eq(n, 2, "the five's one line (and the events')")
 				out, n = out:gsub('unlockLevel = 14,\n\tpending = true,\n\tpay = 250,\n\txp = 185,\n\tskills = { Landscaping = 80, Cleaning', 'unlockLevel = 14,\n\tpay = 250,\n\txp = 185,\n\tskills = { Landscaping = 80, Cleaning')
 				eq(n, 1, "and the trail's")
 				return out
@@ -24173,6 +24195,420 @@ test("The six gardens on the real server: weeds, new plants, dry soil, leaves an
 	for _, name in PIN do
 		eq(pins[name], true, `the pin said "{name}"`)
 	end
+end)
+
+-- (Levels 15 to 18) The events and what's delivered to them (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md, sections 4
+-- and 5; Config/EventLayouts, Services/EventPieces): approved with the list on 2026-12-28, waiting to be timed.
+test("The events, Levels 15 to 18: the approved figures, every piece in its place, and nothing in anybody's way", function()
+	local E = require("../src/shared/Config/EventLayouts")
+	local WorkSites = require("../src/shared/Config/WorkSites")
+	local Groceries = require("../src/shared/Config/Groceries")
+	local fs = require("@lune/fs")
+	local function r5(x: number): number
+		return math.floor(x / 5 + 0.5) * 5
+	end
+	-- (docs/world/APPROVALS_2026-12-28.md, number 2: the list's figures)
+	local WANT = {
+		GardenParty = { npc = "Bennett", s = 90, pay = 190, xp = 150, family = "Party" },
+		WeddingSetup = { npc = "Parker", s = 150, pay = 315, xp = 225, family = "Party" },
+		PartyLinens = { npc = "Vasquez", s = 105, pay = 220, xp = 165, family = "Party" },
+		NewCarNight = { npc = "Quinn", s = 90, pay = 190, xp = 150, family = "Party" },
+		TheCake = { npc = "Moretti", s = 90, pay = 190, xp = 150, family = "Delivery" },
+		TentParty = { npc = "Parker", s = 180, pay = 375, xp = 265, family = "Party" },
+		PartyFood = { npc = "Becker", s = 135, pay = 280, xp = 205, family = "Delivery" },
+	}
+	local list = fs.readFile("docs/gameplay/JOB_LIST_BY_LEVEL.md")
+	for jobId, level in EVENTS do
+		local job, want = Jobs[jobId], (WANT :: any)[jobId]
+		eq(job.unlockLevel, level, `{jobId}: its level`)
+		eq(job.pending, true, `{jobId}: no call offers it yet`)
+		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
+		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(70 * (want.s + 25) / 60 * 1.1), true, `{jobId}: by the framework`)
+		local best = 0
+		for _, points in job.skills do
+			best = math.max(best, points)
+		end
+		eq(best, r5(50 * want.s / 60), `{jobId}: its skill, by the framework`)
+		eq(
+			list:find(`| {level} | {job.displayName} |`, 1, true) ~= nil and list:find(`{want.s} s | ${want.pay} | {want.xp} |`, 1, true) ~= nil,
+			true,
+			`{jobId}: on the approved list`
+		)
+		eq(table.find(NPCs[want.npc].jobs, jobId) ~= nil, true, `{jobId}: {want.npc} calls`)
+		eq(MessageTexts.FAMILY[jobId], want.family, `{jobId}: its thank-you`)
+		eq(MessageTexts.THANKS[want.family] ~= nil, true, `{want.family}: thank-yous`)
+		-- (Julie, 2026-12-27: "no i want car care and events seprate")
+		for _, step in job.steps do
+			eq(step.surface == "Layout" or step.surface == "Route", true, `{jobId}: nothing washed, only set out or carried`)
+		end
+	end
+	-- Event Catering Drop goes on until Party Food can ring, and nothing else makes way
+	eq(Jobs.CateringDrop.outgrownBy, "PartyFood", "the catering drop's bigger job")
+	for id, job in Jobs do
+		if type(job) == "table" and job.outgrownBy and EVENTS[job.outgrownBy] then
+			eq(id, "CateringDrop", `{id}: stays`)
+		end
+	end
+
+	-- what stands where
+	local COUNT = {
+		GardenParty = { { EventCocktailTable = 10 }, { EventHighTopFlowers = 10 }, { EventChiavari = 8 } },
+		WeddingSetup = {
+			{ EventWeddingArch = 1, EventCouplesTable = 1 }, { EventRoundTable = 6 }, { EventChiavari = 38 },
+			{ EventRoundTableFlowers = 6 },
+		},
+		NewCarNight = { { EventCocktailTable = 6 }, { EventFlute = 24 }, { EventChiavari = 8 } },
+		TentParty = { { EventDancePanel = 24 }, { EventCocktailTable = 10 }, { EventChiavari = 30 } },
+		PartyLinens = { {}, { EventTableCloth = 10 }, { EventNapkin = 40 } },
+	}
+	-- the open ground of each (the builders'), and how wide each piece is
+	local GROUND = {
+		GardenParty = { -97.5, -38, -506, -457 },
+		WeddingSetup = { 94, 230, -226, -66 },
+		NewCarNight = { 208, 285, -553, -524 },
+		TentParty = { 42, 97, -658, -625 },
+		PartyLinens = { 42, 178, -615.5, -526 },
+	}
+	local HALF = {
+		EventCocktailTable = 1.2, EventChiavari = 0.75, EventWeddingArch = 3.6, EventCouplesTable = 2.8, EventRoundTable = 3,
+		EventDancePanel = 1.5, EventBanquetTableBare = 1.25, EventTent = 0,
+	}
+	local sites: { [string]: any } = {}
+	for _, site in WorkSites.LIST do
+		sites[site.jobId] = site
+	end
+	local parts = fs.readFile("src/server/Services/EventPieces.luau")
+	local library = fs.readFile("docs/world/ASSET_LIBRARY.md")
+	for jobId, steps in COUNT do
+		local job, site = Jobs[jobId], sites[jobId]
+		local layout = site.layout
+		eq(layout.goes, true, `{jobId}: it's cleared away after`)
+		eq(#job.steps, #steps, `{jobId}: a step for each kind of piece`)
+		local got: { [number]: { [string]: number } } = {}
+		local low, high = layout.y, layout.y
+		for _, mark in layout.marks do
+			got[mark.step] = got[mark.step] or {}
+			got[mark.step][mark.item] = (got[mark.step][mark.item] or 0) + 1
+			eq(mark.facing >= 0 and mark.facing < 360, true, `{jobId}: {mark.item} faces a way`)
+			local g, half = (GROUND :: any)[jobId], (HALF :: any)[mark.item] or 0
+			eq(
+				mark.x - half >= g[1] and mark.x + half <= g[2] and mark.z - half >= g[3] and mark.z + half <= g[4],
+				true,
+				`{jobId}: {mark.item} at ({mark.x}, {mark.z}) is on its ground`
+			)
+			high = math.max(high, mark.y or low)
+			-- put together by EventPieces, or a piece of the kit
+			eq(
+				parts:find(`\t{mark.item} = `, 1, true) ~= nil or library:find(`\`{mark.item}\``, 1, true) ~= nil,
+				true,
+				`{jobId}: there is a {mark.item}`
+			)
+		end
+		eq(high - low < 4, true, `{jobId}: everything is in reach from the ground`)
+		for s, want in steps do
+			for item, n in want do
+				eq(got[s] and got[s][item], n, `{jobId} step {s}: {n} of {item}`)
+			end
+			local all = 0
+			for _, n in want do
+				all += n
+			end
+			local have = 0
+			for _, n in got[s] or {} do
+				have += n
+			end
+			eq(have, all, `{jobId} step {s}: and nothing else`)
+		end
+		-- nothing stands in another piece, on the ground (a floor's panels lie side by side)
+		for i, a in layout.marks do
+			for j = i + 1, #layout.marks do
+				local b = layout.marks[j]
+				if a.y or b.y or a.item == "EventTent" or b.item == "EventTent" then
+					continue
+				end
+				local away = math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+				local room = if a.item == "EventDancePanel" and b.item == a.item then 2.99
+					elseif a.item == "EventChiavari" and b.item == a.item then 1.99
+					else 2
+				eq(away >= room, true, `{jobId}: a {a.item} and a {b.item} are {away} apart`)
+			end
+		end
+		-- the work itself, without a step walked, is under its time; and what's on a table goes on after the table
+		local seconds = 0
+		for s, step in job.steps do
+			if step.surface == "Layout" then
+				eq(step.kind == "Setup" and step.tool == "Hands" and step.maxPerSecond > step.pace, true, `{jobId} step {s}: by hand, paced`)
+				local n = 0
+				for _, k in got[s] or {} do
+					n += k
+				end
+				seconds += n / step.pace
+			end
+		end
+		eq(seconds >= job.minSeconds and seconds < job.estimatedSeconds, true, `{jobId}: {seconds} s of setting out, in {job.estimatedSeconds}`)
+	end
+
+	-- the garden party keeps 7 from each trunk with its tables, and its chairs are between them, in the shade
+	for _, mark in sites.GardenParty.layout.marks do
+		local near = math.huge
+		for _, tree in E.TOWN_HALL_TREES do
+			near = math.min(near, math.sqrt((mark.x - tree.x) ^ 2 + (mark.z - tree.z) ^ 2))
+		end
+		eq(math.abs(near - (if mark.item == "EventChiavari" then 4.6 else 8)) < 0.01, true, `the garden party: {mark.item}, {near} from its tree`)
+	end
+	-- every flower, glass and napkin is on a table
+	local ON = {
+		EventHighTopFlowers = { "EventCocktailTable", 0.01, 3.3 }, EventRoundTableFlowers = { "EventRoundTable", 0.01, 2.5 },
+		EventFlute = { "EventCocktailTable", 0.9, 3.3 }, EventTableCloth = { "EventBanquetTableBare", 0.01, 2.5 },
+		EventNapkin = { "EventBanquetTableBare", 1.75, 2.54 },
+	}
+	for jobId in COUNT do
+		local layout = sites[jobId].layout
+		for _, mark in layout.marks do
+			local on = (ON :: any)[mark.item]
+			if on then
+				local found = false
+				for _, table_ in layout.marks do
+					found = found
+						or table_.item == on[1]
+							and math.sqrt((mark.x - table_.x) ^ 2 + (mark.z - table_.z) ^ 2) <= on[2]
+							and math.abs(mark.y - layout.y - on[3]) < 0.001
+							and table_.step < mark.step
+				end
+				eq(found, true, `{jobId}: the {mark.item} at ({mark.x}, {mark.z}) is on a table that's out by then`)
+			else
+				eq(mark.y, nil, `{jobId}: {mark.item} stands on the ground`)
+			end
+		end
+	end
+	-- every chair looks at something: the trees' at their tables, the wedding's at its table, the show's at the car
+	for _, mark in sites.NewCarNight.layout.marks do
+		local dx, dz = E.TURNTABLE.x - mark.x, E.TURNTABLE.z - mark.z
+		local away = math.sqrt(dx * dx + dz * dz)
+		eq(away >= E.TURNTABLE.r + 1.2, true, `New Car Night: the {mark.item} is off the turntable`)
+		eq(mark.x + 1.2 < 266 and mark.x - 1.2 > 222, true, "and out of the customers' way and off the ramp")
+		if mark.item == "EventChiavari" then
+			local a = math.rad(mark.facing)
+			eq((math.sin(a) * dx - math.cos(a) * dz) / away > 0.999, true, "a chair looks at the car")
+		end
+	end
+	for _, mark in sites.WeddingSetup.layout.marks do
+		if mark.item == "EventChiavari" and mark.z > -140 then
+			local a, best = math.rad(mark.facing), 0
+			for _, x in E.WEDDING.columns do
+				for _, z in E.WEDDING.rows do
+					local dx, dz = x - mark.x, z - mark.z
+					local away = math.sqrt(dx * dx + dz * dz)
+					if math.abs(away - 3.95) < 0.01 then
+						best = (math.sin(a) * dx - math.cos(a) * dz) / away
+					end
+				end
+			end
+			eq(best > 0.999, true, "a wedding chair faces its own table")
+		end
+	end
+	-- everything of the tent party is under the tent, clear of its legs (every 10 round its edge)
+	local T, D = E.TENT, E.DANCE_FLOOR
+	eq((D.x1 - D.x0) / D.panel * (D.z1 - D.z0) / D.panel, 24, "a floor of 24 panels")
+	for _, mark in sites.TentParty.layout.marks do
+		eq(mark.x > T.x0 and mark.x < T.x1 and mark.z > T.z0 and mark.z < T.z1, true, `the tent party: the {mark.item} is under it`)
+		if mark.item ~= "EventDancePanel" and mark.item ~= "EventTent" then
+			local onFloor = mark.x > D.x0 - 1.2 and mark.x < D.x1 + 1.2 and mark.z > D.z0 - 1.2 and mark.z < D.z1 + 1.2
+			eq(onFloor, false, `the tent party: the {mark.item} is off the dance floor`)
+		end
+	end
+	local tent = parts:match("EventPieces%.TENT = (%b{})") or ""
+	eq(tent:find(`x = {T.x1 - T.x0}, z = {T.z1 - T.z0},`, 1, true) ~= nil, true, "the tent that's built is the size of its place")
+
+	-- a party and a mower never meet: each holds the place the other work there holds
+	for jobId, property in {
+		GardenParty = sites.TownHallLawn.property, TentParty = sites.BandstandLawns.property, PartyLinens = sites.EventSetup.property,
+		NewCarNight = Leaves.WASH_BY_JOB.PremierPlazaWash.ground,
+	} do
+		eq(sites[jobId].property, property, `{jobId}: the same place`)
+	end
+	eq(sites.TownHallCare.property, sites.GardenParty.property, "Town Hall's bigger mowing too")
+	eq(table.find(sites.NewCarNight.holds, "Premier Automotive") ~= nil, true, "nobody details the show's cars meanwhile")
+
+	-- the cake and the food: out of their boxes on a party's table only, a thing for every place
+	for _, jobId in { "TheCake", "PartyFood" } do
+		local order, boxes, party = Groceries.ORDERS[jobId], 0, 0
+		for _, step in Jobs[jobId].steps do
+			boxes += step.putAway or 0
+		end
+		eq(#order.sets, boxes, `{jobId}: what each box holds`)
+		for _, drop in order.drops do
+			party += if Groceries.PARTY_TABLES[drop.name] then 1 else 0
+			-- one party's things at a table at a time
+			eq(Groceries.PARTY_TABLES[drop.name] == nil or Groceries.STORE_PROPS[drop.name] ~= nil, true, `{drop.name}: one at a time`)
+			eq(#Groceries.STORES[drop.name], if Groceries.PARTY_TABLES[drop.name] then 6 else 3, `{drop.name}: its places`)
+		end
+		eq(party, if jobId == "TheCake" then 1 else 2, `{jobId}: a party`)
+	end
+	eq(#Groceries.ORDERS.TheCake.drops, 4, "the cake: a party, an office and two homes")
+end)
+
+test("The events on the real server: every piece set down, the tent to walk under, and all of it gone after", function()
+	local V, CF = require("@lune/roblox").Vector3, require("@lune/roblox").CFrame
+	local world = require("./server-sandbox").new({
+		real = { "JobService" },
+		patch = {
+			Jobs = function(source: string): string -- (they have no switch yet)
+				local out, n = source:gsub("\t\tpending = true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
+				eq(n, 2, "the gardens' line and the events'")
+				return out
+			end,
+		},
+		prepare = function(w: any)
+			-- the kit, each piece as big as the library's, its pivot at its foot
+			local assets = w.new("Folder")
+			assets.Name, assets.Parent = "GrindLineAssets", w.storage
+			for name, size in {
+				EventChiavari = V.new(1.4, 2.9, 1.4), EventCocktailTable = V.new(2.4, 3.3, 2.4), EventArch = V.new(5.8, 5.8, 1.8),
+				EventCenterpiece = V.new(1.1, 1, 1), TablewareFlute = V.new(0.2, 0.7, 0.2),
+			} do
+				local model = w.new("Model")
+				model.Name, model.Parent = name, assets
+				local mesh = w.new("MeshPart")
+				mesh.Name, mesh.Size, mesh.CFrame, mesh.Parent = "Mesh", size, CF.new(0, size.Y / 2, 0), model
+			end
+		end,
+	})
+	local JobService = world.service("JobService")
+	local data = world.require("src/Server/Data/Template")
+	data.TotalXP, data.Bank = 200000, 0
+	local p, other = world.join(data), world.join(data)
+	local WorkSites = world.config("WorkSites")
+	local function begin(jobId: string, npcId: string): any
+		local site = JobService.siteFor(npcId, jobId, p)
+		eq(site ~= nil and JobService.reserve(p, site), true, `{jobId}: a place to start`)
+		JobService.begin(p, { id = jobId, npcId = npcId, jobId = jobId, siteId = site })
+		local start = world.last("JobUpdate").target
+		world.moveTo(p, start.X, start.Y + 3, start.Z)
+		world.advance(1)
+		local job = JobService.getJob(p)
+		eq(job.phase, "Working", `{jobId}: at work`)
+		return job
+	end
+	local function folder(property: string): any
+		return world.workspace:FindFirstChild(`EventSetup {property}`)
+	end
+	local function play(jobId: string, npcId: string, stopAfter: number?): any
+		local job = begin(jobId, npcId)
+		local def = world.config("Jobs")[jobId]
+		for s, range in table.clone(job.steps) do
+			if stopAfter and s > stopAfter then
+				break
+			end
+			local turns = 0
+			while JobService.getJob(p) == job and job.step == s and turns < 400 do
+				turns += 1
+				local nextOne = nil
+				for i = range.first, range.last do
+					if not job.cleared[i] then
+						nextOne = i
+						break
+					end
+				end
+				if nextOne == nil then
+					break
+				end
+				local spot = job.spots[nextOne]
+				world.moveTo(p, spot.X, math.min(spot.Y, 1) + 3, spot.Z)
+				world.advance(if def.steps[s].pace then 1 / def.steps[s].pace else 40)
+				world.send(p, "JobAction", { nextOne })
+			end
+			eq(JobService.getJob(p) ~= job or job.step > s, true, `{jobId}: step {s} gets done`)
+		end
+		return job
+	end
+	for _, entry in {
+		{ "GardenParty", "Bennett" }, { "WeddingSetup", "Parker" }, { "NewCarNight", "Quinn" }, { "TentParty", "Parker" },
+		{ "PartyLinens", "Vasquez" },
+	} do
+		local jobId, npcId = entry[1], entry[2]
+		local def, site = world.config("Jobs")[jobId], nil
+		for _, at in WorkSites.LIST do
+			site = if at.jobId == jobId then at else site
+		end
+		local bank = world.data[p].Bank
+		play(jobId, npcId)
+		local out = folder(site.property)
+		eq(out ~= nil, true, `{jobId}: its pieces are out`)
+		-- each one's foot is on its mark, and it faces the way it should
+		local pieces = out:GetChildren()
+		local wantPieces = #site.layout.marks
+		eq(#pieces, wantPieces, `{jobId}: {wantPieces} pieces`)
+		local solid = 0
+		for _, mark in site.layout.marks do
+			local found = false
+			for _, piece in pieces do
+				if piece.Name == mark.item then
+					local cf, size = piece:GetBoundingBox()
+					local foot = cf.Position.Y - size.Y / 2
+					-- (a cloth hangs from its mark, on the table's top, to the ground)
+					local y = if mark.item == "EventTableCloth" then site.layout.y + 0.02 else mark.y or site.layout.y
+					local look, a = piece:GetPivot().LookVector, math.rad(mark.facing)
+					found = found
+						or math.abs(cf.Position.X - mark.x) < 0.7
+							and math.abs(cf.Position.Z - mark.z) < 0.7
+							and math.abs(foot - y) < 0.03
+							and math.abs(look.X - math.sin(a)) + math.abs(look.Z + math.cos(a)) < 0.01
+				end
+			end
+			eq(found, true, `{jobId}: a {mark.item} at ({mark.x}, {mark.z}), its foot on the mark, facing {mark.facing}`)
+		end
+		for _, part in out:GetDescendants() do
+			if part:IsA("BasePart") then
+				eq(part.Anchored == true and part.CanTouch == false, true, `{jobId}: it stays put`)
+				solid += if part.CanCollide then 1 else 0
+				eq(part.CanQuery, part.CanCollide, `{jobId}: {part.Name}: the camera goes by what's solid`)
+			end
+		end
+		-- the tent's 14 legs, 2 slopes and 4 gable wedges, and the floor's 24 panels; nothing of any other event
+		eq(solid, if jobId == "TentParty" then 14 + 2 + 4 + 24 else 0, `{jobId}: what a player can bump into`)
+		eq(#out:GetDescendants() < 420, true, `{jobId}: {#out:GetDescendants()} instances in all`)
+		if jobId == "TentParty" then
+			local tent = out:FindFirstChild("EventTent")
+			local low, high = math.huge, 0
+			for _, part in tent:GetDescendants() do
+				if part.Name == "Roof" or part.Name == "Valance" then
+					local cf = part.CFrame
+					-- the lowest corner of each: over every head
+					local down = math.abs(cf.UpVector.Y) * part.Size.Y / 2 + math.abs(cf.LookVector.Y) * part.Size.Z / 2 + math.abs(cf.RightVector.Y) * part.Size.X / 2
+					low = math.min(low, cf.Position.Y - down)
+					high = math.max(high, cf.Position.Y + down)
+				end
+			end
+			eq(low > 0.12 + 8 and high < 0.12 + 13.7, true, `the tent: {low} at its lowest, {high} at its highest`)
+		end
+		if JobService.getJob(p) then
+			world.advance(def.estimatedSeconds)
+		end
+		eq(JobService.getJob(p), nil, `{jobId}: done`)
+		eq(world.data[p].Bank - bank >= def.pay, true, `{jobId}: paid`)
+		eq(JobService.isFree(JobService.siteFor(npcId, jobId, other), other), true, `{jobId}: free again`)
+		world.advance(41)
+		eq(folder(site.property), nil, `{jobId}: all cleared away`)
+	end
+
+	-- given up halfway: gone at once
+	play("GardenParty", "Bennett", 1)
+	eq(#folder("Westbridge Town Hall lawn"):GetChildren(), 10, "ten tables out, the flowers still to go")
+	world.send(p, "JobCommand", "Quit")
+	eq(JobService.getJob(p) == nil and folder("Westbridge Town Hall lawn") == nil, true, "given up: nothing stays")
+	-- the mower comes straight after: the party's things are gone before the first strip, and the party's own
+	-- clearing-up, later, leaves the next party's alone
+	play("GardenParty", "Bennett")
+	eq(folder("Westbridge Town Hall lawn") ~= nil, true, "just done: still out for a moment")
+	begin("TownHallLawn", "Bennett")
+	eq(folder("Westbridge Town Hall lawn"), nil, "the lawn is clear for the mower")
+	world.send(p, "JobCommand", "Quit")
+	play("GardenParty", "Bennett", 1)
+	world.advance(20)
+	local held = folder("Westbridge Town Hall lawn")
+	world.advance(30)
+	eq(held ~= nil and folder("Westbridge Town Hall lawn") == held, true, "the first party's clearing-up leaves the next one's")
 end)
 
 -- (Level 15) Whole properties, in stops (Config/Properties, Util/PropertyRules; docs/gameplay/LEVEL_15_IDEAS.md
@@ -32687,6 +33123,8 @@ test("deliveries put away: the guide leads to each box's place, and following it
 		GarmentCollection = "Chen",
 		LinenDelivery = "Vasquez",
 		ShopParcels = "Hayes",
+		TheCake = "Moretti", -- (Levels 17 and 18, still `pending`: begun here by hand)
+		PartyFood = "Becker",
 	}
 	local COUNTERS = {
 		{ path = { "MainStreet", "Grocery", "Counter", "PurchasePoint" }, at = { 36.3, 3.8, -44 } },
@@ -32794,7 +33232,7 @@ test("deliveries put away: the guide leads to each box's place, and following it
 			play(jobId, drop.name)
 		end
 	end
-	eq(played, 10, "the eight deliveries, two of them with two places to go")
+	eq(played, 16, "the ten deliveries, to every place each can go")
 	-- every place is led to by some delivery, stands apart from its box, and has words of its own
 	for name, marks in Groceries.STORES do
 		eq(type(Groceries.STORE_AT[name]), "string", `{name}: named on the pin`)

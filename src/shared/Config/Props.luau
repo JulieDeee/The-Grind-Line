@@ -206,6 +206,20 @@ local Props: { [string]: Prop } = {
 	-- Shop deliveries (2026-12-11): a taped cardboard box for Hartwell Hardware's orders and a
 	-- boutique shopping bag (handles up, +Y) for Threads'. Carried in both hands, left on the doorstep.
 	HartwellBox = single("HartwellBox", 118764021968948, 75279987229671, Vector3.new(1.2017, 0.8089, 1.2)),
+	-- (Level 17) The Copper Spoon's cake box: the same box in plain white, no tape's picture on it
+	CakeBox = {
+		size = Vector3.new(1.2017, 0.8089, 1.2),
+		forClients = true,
+		pieces = {
+			{
+				name = "CakeBox",
+				mesh = "rbxassetid://118764021968948",
+				color = Color3.fromRGB(250, 248, 243),
+				size = Vector3.new(1.2017, 0.8089, 1.2),
+				offset = CFrame.new(),
+			},
+		},
+	},
 	ThreadsBag = single("ThreadsBag", 135291844760033, 96048140766583, Vector3.new(0.8142, 1.0777, 0.5)),
 	-- (Level 11, Julie 2026-12-19 late, L3) Mrs. Bennett's papers: a light brown cardboard archive
 	-- box with a fitted lid and a blank white label on the front, not Hartwell's taped box

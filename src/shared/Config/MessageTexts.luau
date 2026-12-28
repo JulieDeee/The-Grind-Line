@@ -142,6 +142,14 @@ MessageTexts.FAMILY = {
 	WelcomeSignGarden = "Garden",
 	CommerceWayBeds = "Garden",
 	CreekTrailLeaves = "Garden",
+	-- (Levels 15 to 18) the events and what's delivered to them
+	GardenParty = "Party",
+	WeddingSetup = "Party",
+	NewCarNight = "Party",
+	TentParty = "Party",
+	PartyLinens = "Party",
+	TheCake = "Delivery",
+	PartyFood = "Delivery",
 	WillowYardOne = "Garden",
 	WillowYardTwo = "Garden",
 	-- (Level 13) one inside and one outside job a business
@@ -402,6 +410,17 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for setting everything out for the event.",
 			"Thanks for helping us get ready on time.",
+		},
+	},
+	-- (Levels 15 to 18) the parties: no rows of chairs, and not all on a lawn
+	Party = {
+		great = {
+			"Everything looks beautiful, and the guests noticed as soon as they arrived. Thank you!",
+			"What a lovely setup, right down to the smallest things. Thank you!",
+		},
+		good = {
+			"Thanks for getting everything ready for the party.",
+			"Thanks for your help. The guests had a good time.",
 		},
 	},
 	-- (Level 12) event tear-down and serving

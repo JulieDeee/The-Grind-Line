@@ -977,6 +977,7 @@ local NPCs: { [string]: NPCDef } = {
 			"HarvestApronWashSouth",
 			"HarvestInside", -- (Level 13)
 			"HarvestGrounds",
+			"PartyFood", -- (Level 18)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -1023,6 +1024,9 @@ local NPCs: { [string]: NPCDef } = {
 				"The cross aisle, the front office, its windows and the west lot all need doing before the buyers come.",
 				"Head office visits tomorrow. The floors, the office windows and the west lot have to be right.",
 			},
+			PartyFood = {
+				"There's a party today, and its food is boxed at our will-call counter. Two loads, and every tray set out on the tables.",
+			},
 			HarvestGrounds = {
 				"Leaves all down the side strip, and the dock apron is black from the trucks.",
 			},
@@ -1045,6 +1049,7 @@ local NPCs: { [string]: NPCDef } = {
 			"CopperSpoonInside", -- (Level 13)
 			"CopperSpoonGrounds",
 			"HerbGardenCare",
+			"TheCake", -- (Level 17)
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1076,6 +1081,9 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 13)
 			CopperSpoonInside = {
 				"We have a full book tonight. The kitchen floor, the windows and the west lot all have to shine.",
+			},
+			TheCake = {
+				"There's a cake going out today, and cupcakes with it! Take the cake first, then come back to our kitchen for the cupcakes.",
 			},
 			HerbGardenCare = {
 				"I cook with what grows outside my door! The herb beds need weeding, there are gaps to plant, and everything is thirsty.",
@@ -1263,6 +1271,7 @@ local NPCs: { [string]: NPCDef } = {
 			"WillowYardFenceTwo",
 			"NeighborhoodDogWalk", -- (dog walks, Level 13)
 			"BigNeighborhoodWalk", -- (Level 15)
+			"PartyLinens", -- (Level 16)
 		},
 		dog = { name = "Rusty", breed = "GoldenRetriever", coat = "Red", nature = "Playful" },
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
@@ -1285,6 +1294,9 @@ local NPCs: { [string]: NPCDef } = {
 			LinenDelivery = {
 				"Fresh tablecloths and towels are folded at our counter for an event today.",
 				"A linen order is waiting at our counter, clean and pressed.",
+			},
+			PartyLinens = {
+				"There's a party on the Commons, and the tables are still bare! The cloths and napkins are folded at our counter.",
 			},
 			LinenRound = {
 				"Three linen orders are bagged at our counter: The Copper Spoon, Town Hall and the Community Center.",
@@ -1340,6 +1352,8 @@ local NPCs: { [string]: NPCDef } = {
 			"LakesideInside", -- (Level 13)
 			"LakesideGrounds",
 			"LakesideYards", -- (Level 14)
+			"WeddingSetup", -- (Level 16)
+			"TentParty", -- (Level 18)
 		},
 		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
@@ -1360,6 +1374,12 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			EventSetup = {
 				"There's an event on the Commons. The chairs and tables need setting out on the lawn.",
+			},
+			WeddingSetup = {
+				"It's a wedding, on the field beside the Community Center! The arch and the couple's table first, then six round tables, the chairs, and the flowers.",
+			},
+			TentParty = {
+				"The big white tent is up by the bandstand! Now it needs its dance floor, ten high tables and thirty chairs.",
 			},
 			EventTearDown = {
 				"The event on the Commons is over. Every chair and table needs folding and stacking.",
@@ -1485,6 +1505,7 @@ local NPCs: { [string]: NPCDef } = {
 			"LakeDogWalk", -- (dog walks, Level 11)
 			"TownHallCare", -- (Level 15)
 			"WelcomeSignGarden", -- (Level 14)
+			"GardenParty", -- (Level 15)
 		},
 		-- (the oldest of the dogs; comes to work at Town Hall)
 		dog = { name = "Maggie", breed = "GoldenRetriever", coat = "Golden", nature = "Calm" },
@@ -1532,6 +1553,9 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 15)
 			TownHallCare = {
 				"The mayor would like Town Hall at its best. The lawn, the forecourt's leaves, and every window on the ground floor, please.",
+			},
+			GardenParty = {
+				"We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and a few chairs in the shade, please.",
 			},
 			LakeDogWalk = {
 				"Maggie comes to work with me, and she's waited patiently all morning. Would you walk her round the lake, with Ms. Tran's Scout?",
@@ -1748,7 +1772,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Premier Automotive, Motor Row",
 		personality = "General manager of Premier Automotive; polished, courteous and quietly exacting about presentation.",
-		jobs = { "ShowroomDetail", "PremierInside", "PremierCare" },
+		jobs = { "ShowroomDetail", "PremierInside", "PremierCare", "NewCarNight" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1775,6 +1799,10 @@ local NPCs: { [string]: NPCDef } = {
 				"The showroom floor must be spotless for this afternoon's handover. The red maple is dropping leaves by our sign, and there's litter between the cars.",
 			},
 			-- (Level 14)
+			-- (Level 17)
+			NewCarNight = {
+				"We show our new car to our best clients tonight. High tables round it, champagne glasses on each, and eight chairs. The car itself is ready.",
+			},
 			PremierCare = {
 				"We unveil a new model today. The showroom floor, the maple's leaves, the litter, and the display plaza washed, if you please.",
 			},

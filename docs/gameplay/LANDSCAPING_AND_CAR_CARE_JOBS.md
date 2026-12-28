@@ -197,6 +197,29 @@ two callers keep the phone varied.
 - **I'd lay only the bride and groom's table.** The six big ones get their cloth, chairs and flowers. That's about 80 parts in all, less than Event Setup. Nothing stays out after the job.
 - **The triangles aren't counted yet.** That needs Studio, and I'll do it before anything is built.
 
+**Built on disk (2026-12-28), not in Studio.** The four events and Party Linens. Nothing offers them: they're `pending` until they're timed and Julie has seen
+them.
+
+| Event | Setting out alone, reckoned | What fills the rest |
+|---|---|---|
+| Garden Party | 69 s of its 90 | walking round the two trees three times |
+| Wedding Setup | 116 s of its 150 | the walk between the arch, the six tables and the chairs |
+| New Car Night | 72 s of its 90 | the walk round the turntable |
+| Tent Party | 148 s of its 180 | the walk round the dance floor |
+| Party Linens | 70 s of its 105 | the ride from Brightwater Linen, about 25 s |
+
+- **Nothing stays out.** The pieces go 40 s after the job, or as soon as anybody starts other work on that ground. A setup that's given up goes at once.
+- **A player walks through the furniture,** as at today's Event Setup. Only the tent's legs and roof and the dance floor are solid, so the camera stays under the roof.
+- **Party Linens lays napkins too,** one at each of 40 chairs. The ten cloths alone would be about 55 s with the ride.
+- **The wedding's tables are bare of plates** but for the bride and groom's, as planned. Theirs is World's approved place setting.
+- **To look at in Studio:**
+  - Garden Party: a tall player under the oak and the blossom, and the tables round each tree.
+  - Wedding Setup: the field itself. Its bounds come from the plan, not from the map. Check that the grass is at 0 and nothing stands at x 113 to 147, z -152 to -115.
+  - New Car Night: the turntable's car, and the way to the doors with six tables out.
+  - Tent Party: the tent's look from inside on a phone, its color in the sun, and the edge of the dance floor. Any tree or lamp at x 50 to 90, z -657 to -627.
+  - Party Linens: the napkins on the cloth, 40 marks at once on a phone.
+  - All five: the time, the triangles and the parts.
+
 ## 5. Deliveries for Level 18
 
 | Job | Level | Who calls | What the player does | Estimate | Pay | XP |
@@ -204,6 +227,16 @@ two callers keep the phone varied.
 | **Party Linens** | 16 | Ms. Vasquez | take the tablecloths from Brightwater Linen to a party, and lay them out | 105 s | $220 | 165 |
 | **The Cake** | 17 | Ms. Moretti | take a cake to a party, an office or a home, and set it on the table | 90 s | $190 | 150 |
 | **Party Food** | 18 | Mrs. Becker | take the food from Harvest Foods to a party, and set out the trays; then a second load | 135 s | $280 | 205 |
+
+**The Cake and Party Food are built on disk too (2026-12-28), `pending` like the events.**
+- **The Cake is two trips.** The cake alone is about 40 s, not the 90 s it's priced at. So the player sets the cake down, goes back to the kitchen for the cupcakes, and sets those down
+  too. Reckoned: about 98 s to the bandstand, 77 s to Town Hall, 86 s and 95 s to the two homes; 89 s on average.
+- **Where the cake goes:** the bandstand's buffet table (a party), Town Hall's front desk (an office), or the porch at 1 or 2 Willow Crescent (a home). At the party the cake and the
+  cupcakes stand on the table, out of their boxes: The Copper Spoon's own. At the desk and on the porch the box stays closed.
+- **The cake's box** is Hartwell's cardboard box in plain white. Nothing new was uploaded. A real cake box with a window would need Julie's yes.
+- **Party Food goes to** the bandstand or the club pavilion's picnic tables, six trays in two loads. Reckoned at about 127 s, on the edge of its 135 s.
+- **To look at in Studio:** what stands on Town Hall's front desk (three boxes go on it), the two porches, the trays on the picnic tables' ends, the cake's size on the buffet table, and
+  the times to every place.
 
 **Once the buildings are there** (Level 18, about 105 s, $220 and 165 XP each; not counted)
 

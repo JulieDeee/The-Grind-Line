@@ -4812,4 +4812,204 @@ do
 	Jobs[id].outgrownBy = bigger
 end
 
+-- N. The events and what's delivered to them, Levels 15 to 18 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md
+-- sections 4 and 5; the list approved 2026-12-28). Each is a job of its own and brings the scene it needs
+-- (Config/EventLayouts), and it's all cleared away a little after. No event has any car washing in it (Julie,
+-- 2026-12-27: "no i want car care and events seprate"). `pending`: none is timed or seen by Julie yet.
+-- One step of an event's setup, by what's carried: how fast it goes, and from how far.
+local BY_THE_PIECE = {
+	Tables = { cellSize = 5, reach = 3, pace = 0.25, maxPerSecond = 0.4 }, -- a table every 4 seconds
+	Chairs = { cellSize = 2.5, reach = 2.5, pace = 0.5, maxPerSecond = 0.75 }, -- a chair every 2
+	Panels = { cellSize = 3, reach = 3, pace = 0.5, maxPerSecond = 0.75 },
+	Cloths = { cellSize = 5, reach = 3, pace = 1 / 3, maxPerSecond = 0.4 },
+	Flowers = { cellSize = 1, reach = 3, pace = 0.75, maxPerSecond = 1 },
+	Glasses = { cellSize = 1, reach = 2.5, pace = 0.75, maxPerSecond = 1 },
+	Napkins = { cellSize = 1, reach = 2.5, pace = 1, maxPerSecond = 1.25 },
+}
+local function setOut(what: string, label: string, hint: string?): Step
+	local by = BY_THE_PIECE[what]
+	return {
+		label = label,
+		kind = "Setup",
+		tool = "Hands",
+		surface = "Layout",
+		cellSize = by.cellSize,
+		coverage = 1,
+		reach = by.reach,
+		ahead = 0,
+		pace = by.pace,
+		maxPerSecond = by.maxPerSecond,
+		hint = hint,
+	}
+end
+local function event(id: string, def: { [string]: any })
+	Jobs[id] = {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place,
+		order = def.order,
+		unlockLevel = def.level,
+		pending = true,
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+		completionThreshold = 0.85,
+		lasting = false,
+		pickupName = def.pickupName,
+		steps = def.steps,
+	}
+end
+
+-- N1. Mrs. Bennett's, under Town Hall's two trees. No tent.
+event("GardenParty", {
+	name = "Garden Party",
+	work = "a garden party",
+	done = "the garden party",
+	order = 196,
+	level = 15,
+	seconds = 90,
+	minSeconds = 40,
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, CustomerService = 10 },
+	steps = {
+		setOut("Tables", "Set out the high tables"),
+		setOut("Flowers", "Put flowers on the tables"),
+		setOut("Chairs", "Set the chairs in the shade", "Every chair in place earns a bigger tip"),
+	},
+})
+-- N2. Ms. Parker's, on the field beside the Community Center. Only the bride and groom's table has its places laid.
+event("WeddingSetup", {
+	name = "Wedding Setup",
+	work = "a wedding",
+	done = "the wedding",
+	place = "Maplewood Community Center",
+	order = 197,
+	level = 16,
+	seconds = 150,
+	minSeconds = 65,
+	pay = 315,
+	xp = 225,
+	skills = { PropertyMaintenance = 125, CustomerService = 10 },
+	steps = {
+		setOut("Tables", "Set up the arch and the couple's table"),
+		setOut("Tables", "Set out the round tables"),
+		setOut("Chairs", "Set out the chairs", "Every chair in place earns a bigger tip"),
+		setOut("Flowers", "Put flowers on the tables"),
+	},
+})
+-- N3. Mr. Quinn's, on the display plaza. The car is clean, and part of the scene.
+event("NewCarNight", {
+	name = "New Car Night",
+	work = "our New Car Night",
+	done = "New Car Night",
+	order = 198,
+	level = 17,
+	seconds = 90,
+	minSeconds = 40,
+	pay = 190,
+	xp = 150,
+	skills = { PropertyMaintenance = 75, CustomerService = 10 },
+	steps = {
+		setOut("Tables", "Set the high tables by the car"),
+		setOut("Glasses", "Set out the champagne glasses"),
+		setOut("Chairs", "Set out the chairs", "Every chair in place earns a bigger tip"),
+	},
+})
+-- N4. Ms. Parker's, beside the bandstand, as her Event Setup ends (Level 17). The tent stands ready.
+event("TentParty", {
+	name = "Tent Party",
+	work = "a tent party",
+	done = "the tent party",
+	place = "Westbridge Commons",
+	order = 199,
+	level = 18,
+	seconds = 180,
+	minSeconds = 80,
+	pay = 375,
+	xp = 265,
+	skills = { PropertyMaintenance = 150, CustomerService = 10 },
+	steps = {
+		setOut("Panels", "Lay the dance floor"),
+		setOut("Tables", "Set out the high tables"),
+		setOut("Chairs", "Set out the chairs", "Every chair in place earns a bigger tip"),
+	},
+})
+-- N5. Ms. Vasquez's linens to a party on the event lawn: a cloth on every table, a napkin at every chair.
+local linens = table.clone(Jobs.EventServing.steps[1])
+linens.label = "Take the linens to the party"
+linens.tool = "ShoppingBag"
+linens.stops = { { name = "the party's tables", x = 110, z = -586 } }
+linens.hint = "Get off your bike to set the linens down"
+event("PartyLinens", {
+	name = "Party Linens",
+	work = "a party's linens",
+	done = "the party linens",
+	order = 200,
+	level = 16,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { CustomerService = 90, Logistics = 10 },
+	pickupName = "Brightwater Linen's counter",
+	steps = {
+		linens,
+		setOut("Cloths", "Lay the tablecloths"),
+		setOut("Napkins", "Put a napkin at each chair", "Every napkin in place earns a bigger tip"),
+	},
+})
+-- N6. Ms. Moretti's cake, to a party, an office or a home: the cake, then back once for its cupcakes, so the job
+-- lasts what it pays for (the cake alone is about 40 s).
+Jobs.TheCake = addWork(
+	delivery({
+		id = "TheCake",
+		displayName = "The Cake",
+		work = "a cake delivery",
+		done = "the cake",
+		order = 201,
+		unlockLevel = 17,
+		pending = true,
+		pay = 190,
+		xp = 150,
+		skills = { CustomerService = 75, Logistics = 10 },
+		estimatedSeconds = 90,
+		pickupName = "The Copper Spoon's kitchen",
+	}),
+	{
+		putAway("Set the cake down", 1),
+		tripTo("Pickup", "Back to {place} for the cupcakes", "Box"),
+		tripTo("Drop", "Bring the cupcakes to {place}", "Box"),
+		putAway("Set the cupcakes down", 2),
+	}
+)
+-- N7. Mrs. Becker's food for a party, in two loads, once Ms. Moretti's Event Catering Drop ends.
+Jobs.PartyFood = addWork(
+	delivery({
+		id = "PartyFood",
+		displayName = "Party Food",
+		work = "a party's food",
+		done = "the party food",
+		order = 202,
+		unlockLevel = 18,
+		pending = true,
+		pay = 280,
+		xp = 205,
+		skills = { CustomerService = 115, Logistics = 10 },
+		estimatedSeconds = 135,
+		pickupName = "Harvest Foods' counter",
+	}),
+	{
+		putAway("Set the trays out", 3),
+		tripTo("Pickup", "Back to {place} for the second load", "Box"),
+		tripTo("Drop", "Bring the second load to {place}", "Box"),
+		putAway("Set the rest out", 3),
+	}
+)
+Jobs.CateringDrop.outgrownBy = "PartyFood"
+
 return Jobs
