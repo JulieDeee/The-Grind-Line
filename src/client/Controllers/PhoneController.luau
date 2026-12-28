@@ -1664,6 +1664,7 @@ local function buildCallView(screen: Instance)
 		Font = Theme.Fonts.Medium,
 		TextSize = 13,
 		TextWrapped = true,
+		TextTruncate = Enum.TextTruncate.AtEnd, -- (2026-12-28) one too long even so ends in "…"
 		TextTransparency = 0.1,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = view,
@@ -1793,6 +1794,7 @@ end
 -- portrait; the quote goes when there's no room for it) or wide (7B: the expanded sideways phone, in
 -- three columns: the caller, the job, Decline and Answer).
 layoutCall = function(wide: boolean)
+	local QUOTE = 54 -- three lines of what the customer says
 	-- (2026-12-28) A call is inside the phone's edge. Measured with the edge, a line too few was counted,
 	-- and long names ran onto the pay.
 	local edge = if state.layout.full then 0 else BEZEL * 2
@@ -1843,7 +1845,14 @@ layoutCall = function(wide: boolean)
 	ui.callPay.Position = UDim2.fromOffset(14, 32 + extra)
 	stats.Position = UDim2.fromOffset(14, 74 + extra)
 	-- (Level 15) a whole property's stops, and room for all its customer says about it
-	local cardHeight, quoteHeight, paySize = 104 + extra + below, 54, 32
+	local cardHeight, quoteHeight, paySize = 104 + extra + below, QUOTE, 32
+	-- (2026-12-28, QA's turn 5) what the customer says can need seven lines, not only three
+	local saying = TextService:GetTextSize(
+		ui.callQuote.Text,
+		ui.callQuote.TextSize,
+		ui.callQuote.Font,
+		Vector2.new(width - 48, 1000)
+	).Y + 4
 	if whole then
 		local function across(words: string, size: number, font: Enum.Font): number
 			return TextService:GetTextSize(words, size, font, Vector2.new(1000, 1000)).X
@@ -1857,15 +1866,7 @@ layoutCall = function(wide: boolean)
 		local both = across(ui.callPay.Text, paySize, ui.callPay.Font)
 			+ across(whole.all, 13, Theme.Fonts.Bold)
 		cardHeight = PropertyView.callCard(callKit, ui.callCard, both + 14 <= inside, 70 + extra, whole)
-		quoteHeight = math.max(
-			quoteHeight,
-			TextService:GetTextSize(
-				ui.callQuote.Text,
-				ui.callQuote.TextSize,
-				ui.callQuote.Font,
-				Vector2.new(width - 48, 1000)
-			).Y + 4
-		)
+		quoteHeight = math.max(quoteHeight, saying)
 	else
 		PropertyView.callCard(callKit, ui.callCard, false, 0, nil)
 	end
@@ -1914,6 +1915,16 @@ layoutCall = function(wide: boolean)
 			cardGap, room = 50, room + 6 -- (Level 15: three stops on the smallest phone held upright)
 		end
 		local faceSize = math.clamp(room, 30, biggest)
+		-- What an ordinary call's customer says takes the lines it needs: first the room there is, then the
+		-- picture gives way (never under 64). Three lines or fewer: laid out as always.
+		if not whole and saying > QUOTE then
+			local spare = buttonsTop - 6 - (top + 34 + faceSize + placeExtra + 66 + QUOTE + cardHeight)
+			if spare >= 0 then
+				local less = math.clamp(saying - QUOTE - spare, 0, math.max(faceSize - 64, 0))
+				faceSize -= less
+				quoteHeight = math.min(saying, QUOTE + spare + less)
+			end
+		end
 		ui.callLabel.Position = UDim2.fromOffset(0, top)
 		ui.callLabel.Size = UDim2.new(1, 0, 0, 16)
 		ui.callPortrait.Position = UDim2.new(0.5, 0, 0, top + 24)
