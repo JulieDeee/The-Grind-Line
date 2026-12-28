@@ -124,7 +124,7 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
   | From home 9's front walk looking west | (−262, 6, −1,150) | (−420, 6, −1,150) |
   | A player on home 1's front porch, looking into the park (the spot found in Studio) | about (−530, 7.5, −1,092) | (−400, 6, −1,120) |
 
-  - Residential's last readings there (2026-12-26, some trees changed since): the crescent's east side from the south 876,370, its west side looking south 869,961, its west side looking north 1,599,554. All three are read again before the preview, and Executive Development gets the totals with the park, both versions.
+  - Residential's last readings there (2026-12-26, some trees changed since): the crescent's east side from the south 876,370, its west side looking south 869,961, its west side looking north 1,599,554. All three are read again before the preview, and Executive Development gets the totals with the park, both versions, and with the shop, which stands in the east side's view from the south (876,370).
 
 ### 1.7 Agreed with
 
@@ -161,7 +161,8 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
   - The first shop's colours: sage siding, cream trim, maple green.
 - **Everything is level with the sidewalk:** the forecourt, the porch and the shop floor (0.8), so there is no step anywhere.
 - **The neighbours:**
-  - the back wall is 31 from home 9's lot, and a low hedge 6 short of the lot screens it;
+  - the back wall is 31 from home 9's lot, and a low hedge 6 short of the lot softens it, kept low so cars leaving home 9's drive see clearly; the shop's lawn runs right up to the lot line (z −1,121), so no old ground shows between the two lawns;
+  - a cedar screen 5.6 high runs across the side yard's north end (z −1,089.5), 2 behind the delivery spot. Residential traced the view from home 9's kitchen, hall and landing windows: over the low hedge they see 92 to 100% of the boxes, and with the screen none;
   - the bins, the side door's light and the sign are on the Market Street side, away from home 9's kitchen, hall, bathroom and landing windows (Residential); the deliveries come up the side yard from Market Street, about 46 from home 9's south wall and behind the hedge; nothing uses home 9's drive or kerb cut;
   - nothing goes on the crescent's sidewalk;
   - the shop's ground ends at x −206.
@@ -175,7 +176,7 @@ Julie's real leaf trees, as she likes them. Near the sidewalks, walks and homes 
 | **The forecourt** | 48 × 10 | Warm pavers from the sidewalk to the front. The two produce stands (8.5 long, two tiers of crates) stand at its front, 5 clear of the glass. The chalkboard is at its west end, the bike rack at its east end |
 | **The porch** | 8 × 20 | On the west side, facing the park: the homes' porch (columns, a beam, a shed roof, a railing) on a deck level with the forecourt, with two benches against the shop's west wall |
 | **The path** | 20 × 5 | From the crescent's sidewalk into the porch, so people from the crescent and the park walk straight in |
-| **The side yard** | 10 × 24 | Pavers from the forecourt to the side door in the east wall: the delivery's flat spot (5 × 6) outside the door; two wheelie bins and a recycling bin against a cedar screen at the yard's Market Street end, with 7.4 clear past them |
+| **The side yard** | 10 × 24 | Pavers from the forecourt to the side door in the east wall: the delivery's flat spot (5 × 6) outside the door; two wheelie bins and a recycling bin against a cedar screen at the yard's Market Street end, with 7.4 clear past them; a cedar screen across its north end, so it's a dead end open to Market Street |
 | **The bed** | 10 × 4.5 | One dense, sandstone-edged Maplewood bed on the forecourt's west end |
 | **Trees** | 4 maples | Street size (8,558 triangles each, about 34,000 in all): one by the bed, one behind the porch, two behind the shop |
 | **Lights** | 6 | Four inside, the porch's and the side door's (on its Market Street side); none casts shadows (the rule: at most 16) |
@@ -241,7 +242,7 @@ Inside the walls the shop is 28.6 × 22.6 (646 square studs), with a ceiling at 
 
 - **Gameplay:** every line of their list is met, and the names are theirs (2026-12-28).
 - **Interior Design agreed the inside** with one change, made: the counter moved 2.2 further in (2026-12-28). World builds it from these pieces, as at the office park, and Interior Design reviews the builder's pictures on a computer and on the simulated phone before Julie sees them.
-- **Residential** asked for the bins, deliveries and any lit sign on the Market Street side, a hedge or fence along the shop's north edge, and nothing on home 9's drive (2026-12-28). All are in the plan; sent to them to confirm.
+- **Residential agreed the shop for home 9** (2026-12-28): the bins, deliveries, lights and sign on the Market Street side, nothing on home 9's drive, and the cedar screen across the side yard's north end, which they asked for. Nothing on home 9's side changes.
 
 ## 3. Bridge Square (site 15)
 

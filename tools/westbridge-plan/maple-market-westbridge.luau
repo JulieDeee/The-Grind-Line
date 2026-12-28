@@ -65,7 +65,13 @@ MM.CHALK = { x = -251.5, z = -1059.5 } -- the A-frame chalkboard, as the first s
 MM.BENCHES = { { -247.2, -1070 }, { -247.2, -1082 } } -- on the porch against the west wall, facing the park
 MM.BED = { x0 = -264, x1 = -254, z0 = -1062.5, z1 = -1058 } -- one Maplewood bed, on the forecourt's west end
 MM.TREES = { { "Maple", -273, -1063 }, { "Maple", -256.5, -1094 }, { "Maple", -243, -1104 }, { "Maple", -221, -1103 } }
-MM.HEDGE = { x0 = -252, x1 = -208, z = -1115 } -- screens the shop's back from home 9's lot
+MM.HEDGE = { x0 = -252, x1 = -208, z = -1115 } -- softens the shop's back from home 9's lot; kept low for the cars leaving its drive
+-- (Residential, 2026-12-28: home 9's kitchen, hall and landing windows look over the low hedge at the
+-- delivery spot, 92 to 100% of the boxes seen; a cedar screen across the side yard's north end, as high as
+-- the bin screen, hides them all) The yard becomes a dead end, 10 wide and open to Market Street.
+MM.NORTH_SCREEN = { x0 = -216, x1 = -206, z = -1089.5, h = 5.6 }
+-- the shop's lawn runs north to home 9's lot line, so no old ground shows between the two lawns (Residential)
+MM.LAWN_NORTH = -1121
 -- Inside (lx, lz). The floor inside the walls: lx -14.3 to 14.3, lz 0.7 to 23.3
 -- (Interior Design, 2026-12-28: moved 2.2 in from lz 3.5, so no body wedges between its front end and the front wall)
 MM.COUNTER = { x0 = -9.3, x1 = -6.8, z0 = 5.7, z1 = 12.7 } -- the till on it, Ms. Pham behind it (west)
@@ -187,6 +193,12 @@ check(lights <= 16, "more than 16 lights")
 -- the bins on the Market Street side of the delivery spot, and clear of the way to it (5 or more)
 for _, b in MM.BINS do check(b[2] > MM.DROP.z1 + 5, "a bin isn't on the Market Street side of the delivery") end
 check(MM.SIDE.x1 - MM.SIDE.x0 - 2.6 >= 5, "the way past the bins is under 5")
+-- the north screen: right across the yard, 2 or more behind the delivery spot, as high as the bin screen
+local NS = MM.NORTH_SCREEN
+check(NS.x0 <= MM.SIDE.x0 and NS.x1 >= MM.SIDE.x1 and MM.DROP.z0 - NS.z >= 2 and NS.z >= MM.SIDE.z0 and NS.h >= 5.6, "the side yard's north screen")
+check(MM.HEDGE.z > MM.LAWN_NORTH, "the hedge stands off the shop's lawn")
+print(string.format("10. Home 9's view: a cedar screen %s high across the side yard's north end (z %s), %s behind the delivery spot; the hedge low; the shop's lawn to z %d",
+	f1(NS.h), f1(NS.z), f1(MM.DROP.z0 - NS.z), MM.LAWN_NORTH))
 -- every point of the floor within the lights' range (at the ceiling)
 local far = 0
 for x = IN.x0, IN.x1, 0.5 do
@@ -196,10 +208,10 @@ for x = IN.x0, IN.x1, 0.5 do
 		far = math.max(far, best)
 	end
 end
-print(string.format("10. The lights inside: warm white, brightness %s, range %d; the farthest floor point is %s from a light", f1(MM.LIGHT.brightness), MM.LIGHT.range, f1(far)))
+print(string.format("11. The lights inside: warm white, brightness %s, range %d; the farthest floor point is %s from a light", f1(MM.LIGHT.brightness), MM.LIGHT.range, f1(far)))
 check(far <= MM.LIGHT.range, "part of the floor is out of the lights' range")
 -- its names stay apart from the first shop's
-print(string.format("11. Names: the address %q, the model %s, its room %s", MM.ADDRESS, MM.MODEL, MM.ROOM))
+print(string.format("12. Names: the address %q, the model %s, its room %s", MM.ADDRESS, MM.MODEL, MM.ROOM))
 check(MM.ADDRESS ~= "Maple Market" and MM.MODEL ~= "Grocery" and MM.ROOM == "Interior", "a name the first shop is found by")
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL"))
 
@@ -328,6 +340,7 @@ site.rect(MM.BIKE.x + 1.8, MM.BIKE.z - 1.3, MM.BIKE.x + 2.2, MM.BIKE.z + 1.3, "#
 site.rect(MM.DROP.x0, MM.DROP.z0, MM.DROP.x1, MM.DROP.z1, "none", 'stroke="#e08a2c" stroke-width="2" stroke-dasharray="4 3"')
 for _, b in MM.BINS do site.rect(b[1] - 0.9, b[2] - 1.0, b[1] + 0.9, b[2] + 1.0, C.bin) end
 site.line({ { MM.SCREEN.x, MM.SCREEN.z0 }, { MM.SCREEN.x, MM.SCREEN.z1 } }, C.cedar, 3)
+site.line({ { MM.NORTH_SCREEN.x0, MM.NORTH_SCREEN.z }, { MM.NORTH_SCREEN.x1, MM.NORTH_SCREEN.z } }, C.cedar, 3)
 for _, t in MM.TREES do
 	site.circle(t[2], t[3], 5.5, C.tree, 'fill-opacity="0.78" stroke="#24401d" stroke-width="1"')
 	site.circle(t[2], t[3], 0.6, "#4a3424")
@@ -351,7 +364,9 @@ plan.rect(15, 0, 25, 24, C.pavers)
 plan.text(-19, 14, "porch", 12, 'font-weight="700"')
 plan.text(-19, 7.5, "2 benches", 10)
 plan.text(-19, 5.5, "facing the park", 10)
-plan.text(20, 22.6, "side yard", 11, 'font-weight="700"')
+plan.text(19.5, 11.5, "side yard", 11, 'font-weight="700"')
+plan.line({ { MM.NORTH_SCREEN.x0 - MM.X, MM.Z - MM.NORTH_SCREEN.z }, { MM.NORTH_SCREEN.x1 - MM.X, MM.Z - MM.NORTH_SCREEN.z } }, C.cedar, 4)
+plan.text(20, 22.7, "cedar screen", 9, 'fill="#6b4a2e"')
 plan.text(0, -FD - 2, "Market Street's sidewalk", 11)
 plan.text(0, -2.3, "forecourt, 10 deep: the stands 5 clear of the glass", 10)
 -- inside
