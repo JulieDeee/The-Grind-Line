@@ -58,21 +58,36 @@ end
 return function(T: { test: any, eq: any, measure: (string, number, boolean) -> number })
 	local test, eq = T.test, T.eq
 
+	-- (a picture symbol, such as the clock, is about 1.3 times as wide as the text's size)
+	local function width(words: string, size: number, heavy: boolean): number
+		local symbols = 0
+		for _, code in utf8.codes(words) do
+			if code >= 0x2300 then
+				symbols += 1
+			end
+		end
+		return T.measure(words, size, heavy) + math.ceil(symbols * 0.6 * size)
+	end
+
 	-- The words wrapped at a width, as Roblox wraps them: how wide and how tall.
 	local function measured(words: string, size: number, font: any, bounds: any): any
 		local heavy = string.find(font.Name, "Extra") ~= nil
-		local lines, widest, now = 1, 0, ""
-		for _, word in string.split(words, " ") do
-			local longer = if now == "" then word else `{now} {word}`
-			if now ~= "" and T.measure(longer, size, heavy) > bounds.X then
-				widest = math.max(widest, T.measure(now, size, heavy))
-				lines += 1
-				now = word
-			else
-				now = longer
+		local lines, widest = 0, 0
+		for _, paragraph in string.split(words, "\n") do
+			local now = ""
+			for _, word in string.split(paragraph, " ") do
+				local longer = if now == "" then word else `{now} {word}`
+				if now ~= "" and width(longer, size, heavy) > bounds.X then
+					widest = math.max(widest, width(now, size, heavy))
+					lines += 1
+					now = word
+				else
+					now = longer
+				end
 			end
+			widest = math.max(widest, width(now, size, heavy))
+			lines += 1
 		end
-		widest = math.max(widest, T.measure(now, size, heavy))
 		return V2.new(widest, lines * math.ceil(size * 1.2))
 	end
 
@@ -160,7 +175,7 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 			Enum = E,
 		}
 		local wraps = source:find("local function fitToast(): boolean", 1, true) ~= nil
-		local show, build, notice, fit = luau.load(
+		local show, build, notice, fit, layout = luau.load(
 			"local layoutCall: (wide: boolean) -> ()\n"
 				.. part("local function jobTime(seconds: number)", "local function hideCall()")
 				.. part("local function driving(): boolean", "-- New call state from the server.")
@@ -171,7 +186,7 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 				.. (if wraps
 					then part("local function fitToast(): boolean", "-- Shows the next notice from the queue")
 					else "local function fitToast() return false end\n")
-				.. "return showCall, buildCallView, buildToast, fitToast\n",
+				.. "return showCall, buildCallView, buildToast, fitToast, layoutCall\n",
 			{ debugName = "the call screen", environment = environment }
 		)()
 		local screen = roblox.Instance.new("Frame")
@@ -187,6 +202,11 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 			width = L.w - edge,
 			height = L.h - edge,
 			wide = L.kind == "Expanded",
+			-- the phone is turned, or made bigger, while the call rings
+			turn = function(to: any)
+				environment.state.layout, environment.state.h = to, to.h
+				layout(to.kind == "Expanded")
+			end,
 			say = function(words: string): (any, boolean)
 				ui.toastText.Text = words
 				return ui.toast, fit()
@@ -241,6 +261,27 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 		if ui.callJob.Position.Y.Offset + name * 18 > ui.callPay.Position.Y.Offset + 4 then
 			out.name = `{ui.callJob.Text}: {name} lines`
 		end
+		local stats = ui.callStats
+		local needs = measured(stats.Text, stats.TextSize, stats.Font, V2.new(10000, 1000)).X
+		if stats.Position.X.Offset + needs > cardWidth - 2 then -- (inside the card)
+			out.stats = `{stats.Text}: {needs} px in a card of {cardWidth}`
+		elseif stats.Position.Y.Offset + stats.Size.Y.Offset > card.Size.Y.Offset - 10 then
+			out.stats = `{stats.Text}: under the end of the card`
+		end
+		local caller = ui.callName
+		local half = measured(caller.Text, caller.TextSize, caller.Font, V2.new(10000, 1000)).X / 2
+		if p.wide and (half > 0.18 * p.width or 0.18 * p.width + half > card.Position.X.Scale * p.width) then
+			out.caller = `{caller.Text} at {caller.TextSize}: {2 * half} px, and {0.32 * p.width} of room`
+		end
+		local no, yes = ui.declineButton, ui.answerButton
+		half = yes.Size.X.Offset / 2
+		local noAt, yesAt = no.Parent.Position.X.Scale * p.width, yes.Parent.Position.X.Scale * p.width
+		if yesAt - noAt - 2 * half < 11.99 or p.width - yesAt - half < 11.99 then
+			out.gap = `{yesAt - noAt - 2 * half} px between Decline and Answer`
+		end
+		if p.wide and noAt - half - (card.Position.X.Scale + card.Size.X.Scale) * p.width < 7.99 then
+			out.gap = "Decline is against the job card"
+		end
 		local place = ui.callPlace
 		local across = place.Size.X.Scale * p.width + place.Size.X.Offset
 		local tall = lines(place, across) * math.ceil(place.TextSize * 1.2)
@@ -255,6 +296,8 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 			end
 		elseif card.Position.Y.Offset + card.Size.Y.Offset > p.height then
 			out.card = `off the screen: {ui.callJob.Text}`
+		elseif place.Position.Y.Offset + tall > p.height then
+			out.place = `off the screen: {place.Text}`
 		end
 		return out
 	end
@@ -289,14 +332,54 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 			local ui = p.ui
 			eq(ui.callPay.Position.Y.Offset, 32, `{shape[1]}: the pay`)
 			eq(ui.callStats.Position.Y.Offset, 74, `{shape[1]}: the time and XP`)
-			eq(ui.callCard.Size.Y.Offset, 104, `{shape[1]}: the card`)
+			-- (the gear has a line of its own where the card is narrow)
+			local narrow = p.wide and p.width < 520
+			eq(ui.callCard.Size.Y.Offset, if narrow then 120 else 104, `{shape[1]}: the card`)
+			eq(string.find(ui.callStats.Text, "\n", 1, true) ~= nil, narrow, `{shape[1]}: the gear's line`)
+			eq(ui.callStats.TextSize, 12, `{shape[1]}: no smaller letters`)
+			eq(
+				ui.answerButton.Size,
+				roblox.UDim2.fromOffset(
+					if shape[1] == "smallest, bigger" then 52 else 64,
+					if shape[1] == "smallest, bigger" then 52 else 64
+				),
+				`{shape[1]}: the buttons`
+			)
 			eq(ui.callTag.Visible, not p.wide, `{shape[1]}: the tier tag`)
-			if shape[1] ~= "smallest, upright" then
+			if not string.find(shape[1], "^smallest") then
 				local compact = p.wide or shape[2].h < 560
 				eq(ui.callPortrait.Size.X.Offset, if compact then 64 else 96, `{shape[1]}: the picture`)
 			end
 		end
 	end)
+
+	test(
+		"the phone's call: turned or made bigger while it rings, it looks as if it had rung there",
+		function()
+			local call = { id = "x", npcId = "Hayes", jobId = "MotorRowParcelRound", line = "", packages = 3 }
+			local function looks(p: any): string
+				local out = {}
+				local ui = p.ui
+				for _, name in { "callCard", "callJob", "callPay", "callStats", "callPlace", "callPortrait" } do
+					table.insert(out, `{name} {ui[name].Position} {ui[name].Size}`)
+				end
+				for _, button in { ui.declineButton, ui.answerButton } do
+					table.insert(out, `{button.Position} {button.Size} {button.Parent.Position}`)
+				end
+				table.insert(out, `{ui.callStats.Text} {ui.callStats.TextSize} {ui.callTag.Visible}`)
+				return table.concat(out, "\n")
+			end
+			for _, from in shapes() do
+				for _, to in shapes() do
+					local turned, fresh = open(from[2]), open(to[2])
+					turned.show(call)
+					turned.turn(to[2])
+					fresh.show(call)
+					eq(looks(turned), looks(fresh), `{from[1]} to {to[1]}`)
+				end
+			end
+		end
+	)
 
 	test(
 		"the phone's notices: one longer than the phone wraps inside it, a short one is as before",
