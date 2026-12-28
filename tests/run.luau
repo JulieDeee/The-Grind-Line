@@ -24045,15 +24045,13 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 		end
 		eq(job.step, 2, `{wanted}: then the leaves`)
 		local leaves = job.steps[2]
-		local seen, n = {}, 0
+		-- (over all the homes' walks, 2 by 6 cells, and driveways, 3 by 7; the game shuffles them, the sandbox doesn't)
+		local cells = homes * (12 + (if paved > 1 then 21 else 0))
+		eq(leaves.last - leaves.first + 1, math.round(cells * 0.55), `{wanted}: leaves on every home's paving`)
 		for i = leaves.first, leaves.last do
-			local spot = job.spots[i]
-			local home = math.floor(spot.X / 30 + 0.5) -- (the homes stand 30 apart; a driveway is 7 to 13 across)
-			if not seen[home] then
-				seen[home], n = true, n + 1
-			end
+			local off = (job.spots[i].X - (if homes == 3 then -500 else 0) + 5) % 30 - 5
+			eq(math.abs(off) <= 2 or (paved > 1 and math.abs(off - 10) <= 3), true, `{wanted}: on the walk{if paved > 1 then " or the driveway" else ""}`)
 		end
-		eq(n, homes, `{wanted}: leaves at every home`)
 		local _, work = world.last("WorkUpdate")
 		local piles = work.piles
 		eq(#piles, homes * paved, `{wanted}: a pile beside each walk{if paved > 1 then " and driveway" else ""}`)
@@ -24072,18 +24070,23 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 			turns += 1
 			local info = world.last("JobUpdate")
 			eq(info.count.windows, windows, `{wanted}: {windows} windows to count`)
-			-- to the pin, and that window's patches, the ones within the pole's reach
+			-- to the pin, and that window's patches, up to four at a time, the ones within the pole's reach
 			world.moveTo(p, info.target.X, info.target.Y + 3, info.target.Z)
 			world.advance(0.5)
-			local list = {}
+			local list, window, near = {}, nil :: any, 7
 			for i = glass.first, glass.last do
 				local s = job.spots[i]
-				if not job.cleared[i] and #list < 4 and math.sqrt((s.X - info.target.X) ^ 2 + (s.Z - info.target.Z) ^ 2) < 5 then
+				local d = math.sqrt((s.X - info.target.X) ^ 2 + (s.Z - info.target.Z) ^ 2)
+				if not job.cleared[i] and d < near then
+					window, near = job.windowOf[i], d
+				end
+			end
+			for i = glass.first, glass.last do
+				if not job.cleared[i] and job.windowOf[i] == window and #list < 4 then
 					table.insert(list, i)
 				end
 			end
 			eq(#list > 0, true, `{wanted}: the pin stands before a window left to do`)
-			local window = job.windowOf[list[1] ]
 			if window ~= last then
 				table.insert(order, info.target.X)
 				last = window
@@ -24096,13 +24099,15 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 		for k = 2, #order do
 			eq((order[k] - order[k - 1]) * way > 0, true, `{wanted}: along the street, never back`)
 		end
-		eq(math.abs(order[1] - first.X) < math.abs(order[#order] - first.X), true, `{wanted}: from the nearer end`)
+		-- (a pin stands at one of a window's patches, up to 4 from its middle)
+		eq(math.abs(order[1] - first.X) < math.abs(order[#order] - first.X) + 4, true, `{wanted}: from the nearer end`)
 		-- never in a flower bed, and in front of the glass
 		for i = glass.first, glass.last do
 			local stand = job.standAt[i]
 			local out = math.abs(stand.Z - job.spots[i].Z)
 			if homes == 4 then
-				eq(math.abs(out - 6) < 0.1, true, `{wanted}: on the lawn before the beds, 6 out (got {out})`)
+				-- (the bed's edge is 5.5 from the glass)
+				eq(out >= 5.5 + 0.9 and out <= 6.5, true, `{wanted}: on the lawn before the beds (got {out} out)`)
 			else
 				eq(math.abs(out - 2.5) < 0.1, true, `{wanted}: on the porch, 2.5 out (got {out})`)
 			end
