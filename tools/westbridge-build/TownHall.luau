@@ -309,6 +309,36 @@ local function counter(parent, x0, x1, z, depth, facing)
 	return c
 end
 
+-- A records shelf's frame, so no box stands on air (QA, version 155: rows 2 to 4 had nothing under them, and the
+-- first stood 0.35 over the floor): a plinth from the floor to the first row, a 0.1 board under each row above it,
+-- a top board level with the back panel's top, and an end board 0.06 thick at each end, 0.02 in from the shelf's
+-- end (the west wall's plaster is flush with it), as deep as the boxes (a window's inside trim stands behind the
+-- panel at the east end), from the floor's top to the top. `along`: the shelf runs along x. a0..a1 along it (the
+-- back panel's ends); t0..t1 across it, the boxes' side; rows: the rows' bottoms, lowest first. All in the shelf's
+-- wood and walk-through, as the boxes are, so the floor's sweep and its stops don't change. Returns how many parts.
+local FLOOR_TOP = FLOOR0 + 0.05 -- the hall's floor top (2.65, read in Studio 2026-12-28)
+local function shelfFrame(s, along, a0, a1, t0, t1, rows, wood)
+	local look = { color = wood.color, finish = wood.finish, collide = false }
+	local n = 0
+	local function R(name, aa0, aa1, tt0, tt1, y0, y1)
+		if along then
+			WB.rect(s, name, aa0, tt0, aa1, tt1, y0, y1, look)
+		else
+			WB.rect(s, name, tt0, aa0, tt1, aa1, y0, y1, look)
+		end
+		n += 1
+	end
+	local top = FLOOR0 + 9
+	R("Plinth", a0, a1, t0, t1, FLOOR_TOP, rows[1])
+	for i = 2, #rows do
+		R("Board", a0, a1, t0, t1, rows[i] - 0.1, rows[i])
+	end
+	R("Board", a0, a1, t0, t1, top - 0.1, top)
+	R("EndBoard", a0 + 0.02, a0 + 0.08, t0, t1, FLOOR_TOP, top)
+	R("EndBoard", a1 - 0.08, a1 - 0.02, t0, t1, FLOOR_TOP, top)
+	return n
+end
+
 local function shelves(parent, x0, z0, x1, z1, seed, out)
 	-- a tall records shelf with rows of archive boxes. `out`: the side the boxes stand on, the room's,
 	-- -1 or +1 along the shelf's thin axis (2026-12-28, Gameplay's find: the back wall's shelf put its
@@ -318,7 +348,9 @@ local function shelves(parent, x0, z0, x1, z1, seed, out)
 	local wood = { color = rgb(96, 66, 44), finish = F.Hardwood }
 	WB.rect(s, "Back", x0, z0, x1, z1, FLOOR0, FLOOR0 + 9, wood)
 	local along = (x1 - x0) > (z1 - z0)
+	local rows = {}
 	for y = FLOOR0 + 0.4, FLOOR0 + 8.0, 1.9 do
+		table.insert(rows, y)
 		local n = math.floor((along and (x1 - x0) or (z1 - z0)) / 1.3)
 		for i = 0, n - 1 do
 			if r:NextNumber() < 0.85 then
@@ -334,6 +366,14 @@ local function shelves(parent, x0, z0, x1, z1, seed, out)
 				end
 			end
 		end
+	end
+	-- the frame round the boxes (QA, version 155)
+	if along then
+		local b0 = if out > 0 then z1 else z0 - 1.0
+		shelfFrame(s, true, x0, x1, b0, b0 + 1.0, rows, wood)
+	else
+		local b0 = if out > 0 then x1 else x0 - 1.0
+		shelfFrame(s, false, z0, z1, b0, b0 + 1.0, rows, wood)
 	end
 	return s
 end
@@ -569,6 +609,49 @@ function TownHall.recordsBoxesIn()
 		end
 	end
 	return string.format("Town Hall's back records shelf: %d boxes moved to the room's side, %d already there", moved, kept)
+end
+
+-- (QA, version 155: the records shelves' boxes stand on air) The place as it stands: each records shelf gets the
+-- frame shelves() now builds (a plinth, a board under each row above it, a top board, two end boards), read from
+-- its own back panel and boxes. Nothing moves and nothing comes out; a shelf that has its boards already is left.
+-- Returns a report.
+function TownHall.recordsBoards()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local th = workspace.Westbridge.Commons.TownHall
+	local rec = th:FindFirstChild("RecordsRoom", true)
+	assert(rec, "TownHall.recordsBoards: no RecordsRoom")
+	local wood = { color = rgb(96, 66, 44), finish = F.Hardwood }
+	local done, added, already = 0, 0, 0
+	for _, s in rec:GetChildren() do
+		local back = s.Name == "RecordsShelf" and s:FindFirstChild("Back")
+		if back and (s:FindFirstChild("Board") or s:FindFirstChild("Plinth")) then
+			already += 1
+		elseif back then
+			local along = back.Size.X > back.Size.Z
+			local bp, bs = back.Position, back.Size
+			local a0 = if along then bp.X - bs.X / 2 else bp.Z - bs.Z / 2
+			local a1 = if along then bp.X + bs.X / 2 else bp.Z + bs.Z / 2
+			local t0, t1, seen, rows = math.huge, -math.huge, {}, {}
+			for _, b in s:GetChildren() do
+				if b.Name == "Box" and b:IsA("BasePart") then
+					local c = if along then b.Position.Z else b.Position.X
+					local h = (if along then b.Size.Z else b.Size.X) / 2
+					t0, t1 = math.min(t0, c - h), math.max(t1, c + h)
+					local y = math.floor((b.Position.Y - b.Size.Y / 2) * 100 + 0.5) / 100
+					if not seen[y] then
+						seen[y] = true
+						table.insert(rows, y)
+					end
+				end
+			end
+			if #rows > 0 then
+				table.sort(rows)
+				added += shelfFrame(s, along, a0, a1, t0, t1, rows, wood)
+				done += 1
+			end
+		end
+	end
+	return string.format("Town Hall's records shelves: %d given their boards (%d parts), %d had them already", done, added, already)
 end
 
 return TownHall
