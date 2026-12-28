@@ -514,6 +514,41 @@ return function(T: { test: any, eq: any, bench: any })
 		end, true)
 	end)
 
+	test("home pages: off to visit another home while a look is being tried, theirs goes back", function()
+		bench.open(function()
+			local p = phone(24300)
+			buyA2(p)
+			design(p)
+			p.standing = A2
+			local function visitA3()
+				p.start() -- the phone comes back up, at Rooms
+				p.tap("My Homes")
+				p.tap("Find a Home")
+				p.tap("Condo A3")
+				p.tap("Visit")
+				eq(p.visiting, A3, "off to see it")
+			end
+			p.tap("Urban Living")
+			eq(p.paints[#p.paints].record.Look, "UrbanLiving", "on the walls")
+			visitA3()
+			eq(p.paints[#p.paints].home, A2, "")
+			eq(p.paints[#p.paints].record, nil, "their own walls again")
+			local paints = #p.paints
+			p.tap("Leave")
+			eq(p.visiting, nil, "")
+			eq(#p.paints, paints, "told once")
+
+			-- a piece shown in its place goes too
+			p.start()
+			p.tap("Pick a look")
+			p.tap("Keep it plain")
+			p.tap("Modern Comfort")
+			eq(p.pieces[#p.pieces], `{A2} Living.Sofa ModernComfortSofa`, "shown in its place")
+			visitA3()
+			eq(p.pieces[#p.pieces], "ended", "the piece that was being tried is gone")
+		end, true)
+	end)
+
 	test("home pages: away from home a look and a color show as pictures", function()
 		bench.open(function()
 			local p = owner(5000)

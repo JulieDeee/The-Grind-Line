@@ -419,6 +419,14 @@ local function showPaint(homeId: string, record: InteriorRecord.Record?)
 	end
 end
 
+-- What isn't the home's own goes: a colour, a floor or a piece that was being tried there.
+local function stopTrying(homeId: string)
+	showPaint(homeId, nil)
+	if world.piece then
+		world.piece(homeId, "", nil)
+	end
+end
+
 local function endWalk()
 	local walk = state.walk
 	state.walk = nil
@@ -428,17 +436,18 @@ local function endWalk()
 				world.leave()
 			end
 		else
-			showPaint(walk.home, nil)
-			if world.piece then
-				world.piece(walk.home, "", nil)
-			end
+			stopTrying(walk.home)
 		end
 	end
 	drawWalk()
 end
 
 local function startWalk(walk: Walk)
+	local before = state.walk
 	state.walk = walk
+	if before and before.is ~= "View" and before.home ~= walk.home then
+		stopTrying(before.home) -- (off to visit another home, while something was being tried at theirs)
+	end
 	ctx.close()
 	drawWalk()
 	task.spawn(function()
