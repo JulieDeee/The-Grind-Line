@@ -992,10 +992,10 @@ local function leaveBag(w: Work, index: number)
 	end)
 end
 
--- (Julie's playtest, 2026-12-27: "there wasnt anything to stock") The next box's place: a pale copy of
--- the box where it will stand, in a bright gold outline that shows through the counter in front of
--- it. One at a time, on the worker's own screen, where the guide's pin is. It's in the job's folder,
--- so it goes with the job.
+-- (Julie's playtest, 2026-12-27: "there wasnt anything to stock") The next box's place: a gold copy of
+-- the box where it will stand, in a bright outline that shows through the counter in front of it.
+-- One at a time, on the worker's own screen, where the guide's pin is. It's in the job's folder, so it
+-- goes with the job. (Solid and tinted: Roblox draws no outline on a half-clear part, 2026-12-28.)
 local BOX_LINE = Color3.fromRGB(255, 200, 60)
 local nextBox: { w: Work, index: number, model: Model }? = nil
 local function showNextBox(w: Work?, root: BasePart?)
@@ -1033,7 +1033,7 @@ local function showNextBox(w: Work?, root: BasePart?)
 	box.CanQuery = false
 	box.CanTouch = false
 	box.CastShadow = false
-	box.Transparency = 0.45
+	box.Transparency = 0
 	box.Size *= order.scale
 	-- as the server sets it down (JobService putAwayPiece): on its place, or hung from its rail
 	local half = box.Size.Y / 2
@@ -1041,7 +1041,8 @@ local function showNextBox(w: Work?, root: BasePart?)
 		* CFrame.Angles(0, -math.rad(mark.facing), 0)
 	box.Parent = model
 	local line = Instance.new("Highlight")
-	line.FillTransparency = 1
+	line.FillColor = BOX_LINE
+	line.FillTransparency = 0.5
 	line.OutlineColor = BOX_LINE
 	line.OutlineTransparency = 0
 	line.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
