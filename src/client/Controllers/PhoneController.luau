@@ -1376,6 +1376,18 @@ local function layoutDriveCall()
 	label.TextYAlignment = Enum.TextYAlignment.Top
 end
 
+-- (Level 15) Do the strip's words fit as layoutDriveCall has laid them? On a phone held upright the longest
+-- property's name doesn't, beside its two amounts.
+local function stripFits(): boolean
+	local label = ui.driveJob
+	local screen = if ui.gui then ui.gui.AbsoluteSize.X else 0
+	local width = math.clamp(DRIVE_SCALE * screen, DRIVE_MIN_W, DRIVE_MAX_W) - DRIVE_SIDES
+	local function tall(words: string): number
+		return TextService:GetTextSize(words, label.TextSize, label.Font, Vector2.new(width, 1000)).Y
+	end
+	return math.round(tall(label.Text) / tall("Ag")) <= 2
+end
+
 local function showCall(call: CallInfo)
 	local npc, job = NPCs[call.npcId], Jobs[call.jobId]
 	if not npc or not job or not ui.callView then
@@ -1462,6 +1474,10 @@ local function showCall(call: CallInfo)
 		then PropertyPages.strip(property, call.jobId, Format.cash) -- (Level 15)
 		else `{ui.callPay.Text} · {ui.callJob.Text}`
 	layoutDriveCall()
+	if property and not stripFits() then
+		ui.driveJob.Text = PropertyPages.strip(property, call.jobId, Format.cash, true)
+		layoutDriveCall()
+	end
 	ui.driveAnswer.Text = ui.answerButton.Text
 	ring.autoOpened = not state.open
 	if not state.open and not driving() then
@@ -1803,7 +1819,9 @@ layoutCall = function(wide: boolean)
 	-- (Level 11 fix 2) The caller's place wraps to a second line when it must (the longest,
 	-- "Sawyer Lumber & Building Supply, Commerce Park", needs about 320 px on one line); the quote and
 	-- the job card move down by that line.
-	local placeWidth = if wide then 0.36 * width - 16 else width - 32
+	-- (Level 15: a whole property's card reaches down beside the place, so that ends before it)
+	local placeShare = if ui.callWhole then 0.34 else 0.36
+	local placeWidth = if wide then placeShare * width - 16 else width - 32
 	local placeHeight = TextService:GetTextSize(
 		ui.callPlace.Text,
 		ui.callPlace.TextSize,
@@ -1822,7 +1840,7 @@ layoutCall = function(wide: boolean)
 		ui.callName.Position = UDim2.fromOffset(0, 134)
 		ui.callName.Size = UDim2.new(0.36, 0, 0, 30)
 		ui.callPlace.Position = UDim2.fromOffset(8, 164)
-		ui.callPlace.Size = UDim2.new(0.36, -16, 0, 18 + placeExtra)
+		ui.callPlace.Size = UDim2.new(placeShare, -16, 0, 18 + placeExtra)
 		ui.callQuote.Visible = false
 		ui.callCard.Position = UDim2.new(0.34, 0, 0, 46)
 		ui.callCard.Size = UDim2.new(0.37, 0, 0, cardHeight)

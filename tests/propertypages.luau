@@ -275,6 +275,28 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 								"its name and how many"
 							)
 							eq(ui.callStats.Visible, false, "no XP, time or gear")
+							if wide then
+								local place = ui.callPlace
+								eq(
+									place.Position.X.Offset
+											+ place.Size.X.Scale * inner.w
+											+ place.Size.X.Offset
+										<= ui.callCard.Position.X.Scale * inner.w - 6,
+									true,
+									`{name}: the place ends before the card beside it`
+								)
+								local places = p.measured(
+									place.Text,
+									place.TextSize,
+									place.Font,
+									roblox.Vector2.new(place.Size.X.Scale * inner.w - 16, 0)
+								).Y
+								eq(
+									place.Position.Y.Offset + places <= inner.h,
+									true,
+									`{name}: "{place.Text}" is on the screen`
+								)
+							end
 							local list = ui.callCard:FindFirstChild("Stops")
 							local beside = ui.callCard:FindFirstChild("InAll")
 							eq(
@@ -308,19 +330,22 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 									roblox.Vector2.new(stripRoom, 0)
 								).Y / math.ceil(line.TextSize * 1.2)
 							end
-							-- (on the smallest the name may end in "…", as a long job's does; the money never)
+							-- (where the name has no room, how many stops it is)
 							local tall = linesOf(line.Text)
 							eq(
-								linesOf(line.Text:match("^(.- in all) · ")) <= 2,
-								true,
-								`{screen[1]}: the money`
-							)
-							eq(
-								(tall <= 2 or screen[1] == "smallest" or screen[1] == "low")
-									and line.TextSize >= 12,
+								tall <= 2 and line.TextSize >= 12,
 								true,
 								`{screen[1]}: the strip's "{line.Text}" in {tall} lines at {line.TextSize}`
 							)
+							local short = line.Text:find(` · {view.of} stops`, 1, true) ~= nil
+							eq(
+								short or line.Text:find(` · {property.name}`, 1, true) ~= nil,
+								true,
+								`{screen[1]}: the money, then the name or the stops: "{line.Text}"`
+							)
+							if screen[2] >= 667 or property.id == "WillowCrescent" then
+								eq(short, false, `{screen[1]}: the name`)
+							end
 						end
 					end
 					-- an ordinary call after it: nothing of the property's is left
@@ -377,7 +402,17 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 			-- on the way: the stop, and "Carry on later"
 			has(p, "Willow Crescent")
 			has(p, "Stop 1 of 3  ·  Yards 4 to 6")
-			has(p, "CURRENT JOB")
+			hasNot(p, "CURRENT JOB")
+			local function first(): any -- the highest card in the app
+				local found = nil
+				for _, card in p.body:GetChildren() do
+					if card:IsA("Frame") and (not found or card.LayoutOrder < found.LayoutOrder) then
+						found = card
+					end
+				end
+				return found.Name
+			end
+			eq(first(), "Property", "the stop's at the top, not under the settings")
 			p.tap("Carry on later")
 			p.pass(0.3)
 			eq(p.calls.active, nil, "put aside")
@@ -422,6 +457,12 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 				world.send(me, "CallAction", "Decline", p.calls.ringing.id)
 				p.pass(1)
 			end
+			-- an ordinary job has its own place, as ever
+			p.calls.active = { id = "x", npcId = "Collins", jobId = "LawnMowing" }
+			p.render()
+			has(p, "CURRENT JOB")
+			p.calls.active = nil
+			p.render()
 			-- the work begun: no more "Carry on later"
 			p.tap("CarryOn")
 			p.pass(0.3)
@@ -603,7 +644,7 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		local them, r = visitor(function(data)
 			data.Properties.Open, data.Properties.Done = "MaplewoodYards", { OakLaneYards = true }
 		end)
-		has(r, "Maplewood's front yards is waiting for you.")
+		has(r, "You can carry on with Maplewood's front yards.")
 		has(r, "✓  Oak Lane")
 		has(r, "1 stop left")
 		r.tap("CarryOn")

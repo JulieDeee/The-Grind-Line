@@ -2,8 +2,8 @@
 -- done, in stops. The plan Julie approved is docs/gameplay/LEVEL_15_IDEAS.md, section 1; what the server sends
 -- and takes is WHOLE_PROPERTIES_SERVER.md. The server decides everything, and every amount is its own.
 --
---   * at the top of the Grind Line app: the property that waits, with "Carry on" (`top`), or the stop that's
---     under way, with "Carry on later" while that's free (`current`);
+--   * at the top of the Grind Line app: the property that waits, with "Carry on", or the stop that's under
+--     way, with "Carry on later" while that's free (`top`);
 --   * Mr. Langford's call, asking the player over, on the page Mr. Lockwood's call has (Phone/CallPage);
 --   * his card, at his desk.
 -- The property's own call is a customer's, so it's on the call screen and the driving strip (PhoneController);
@@ -103,12 +103,43 @@ local function giveUp(property: PropertyPages.Property)
 	})
 end
 
--- The property that waits, at the top of the app, or the one whose next stop is about to follow. Returns the
--- last order it used.
+local function laterButton(): PropertyView.Button
+	return {
+		name = "Later",
+		text = PropertyPages.LATER,
+		onTap = function()
+			ask("Later")
+		end,
+	}
+end
+
+-- The stop under way, with the others under it, in place of the "Current job" of an ordinary one.
+local function stopCard(body: Instance, order: number, now: PropertyPages.At, npcId: string)
+	local property = view and view.open
+	PropertyView.card(kit, body, order, {
+		face = face(npcId),
+		title = now.name,
+		line = `{PropertyPages.at(now)}  ·  {now.stop}`,
+		rows = if property and property.id == now.id then PropertyPages.rows(property, Format.cash) else nil,
+		buttons = if now.free then { laterButton() } else {},
+	})
+end
+-- Is the job under way a stop? (`top` has it.)
+function PropertyApp.atStop(): boolean
+	return stop ~= nil
+end
+
+-- At the top of the app: the stop under way, the property whose next stop is about to follow, or the one that
+-- waits. Returns the last order it used.
 function PropertyApp.top(body: Instance, order: number): number
 	local property: PropertyPages.Property? = view and view.open
 	local active = ctx.calls().active
-	if not PropertyApp.on() or not property or (active and not view.waiting) then
+	if not PropertyApp.on() then
+		return order
+	elseif active and stop then
+		stopCard(body, order + 1, stop, active.npcId)
+		return order + 1
+	elseif not property or (active and not view.waiting) then
 		return order
 	end
 	local model: any = {
@@ -120,15 +151,7 @@ function PropertyApp.top(body: Instance, order: number): number
 	}
 	if not view.waiting then
 		model.note = "The next stop comes up in a moment."
-		model.buttons = {
-			{
-				name = "Later",
-				text = PropertyPages.LATER,
-				onTap = function()
-					ask("Later")
-				end,
-			},
-		}
+		model.buttons = { laterButton() }
 	elseif active then
 		model.note = "Carry on once this job is done."
 	else
@@ -154,33 +177,6 @@ function PropertyApp.top(body: Instance, order: number): number
 	end
 	PropertyView.card(kit, body, order + 1, model)
 	return order + 1
-end
-
--- The stop under way, in the current job's place. False if the job isn't one.
-function PropertyApp.current(body: Instance, order: number, npcId: string): boolean
-	local now = stop
-	if not now then
-		return false
-	end
-	local property = view and view.open
-	PropertyView.card(kit, body, order, {
-		face = face(npcId),
-		title = now.name,
-		line = `{PropertyPages.at(now)}  ·  {now.stop}`,
-		rows = if property and property.id == now.id then PropertyPages.rows(property, Format.cash) else nil,
-		buttons = if now.free
-			then {
-				{
-					name = "Later",
-					text = PropertyPages.LATER,
-					onTap = function()
-						ask("Later")
-					end,
-				},
-			}
-			else {},
-	})
-	return true
 end
 
 -- Is this the property being done? (Its call says "Active" in the history until the last stop.)
@@ -368,7 +364,7 @@ local function deskModel(card: { [string]: any }): any
 			end),
 		}
 	elseif property then
-		m.says = `{property.name} is waiting for you.`
+		m.says = `You can carry on with {property.name}.`
 		m.buttons = {
 			button("NotNow", "Not now", false, close),
 			button("CarryOn", "Carry on", true, function()

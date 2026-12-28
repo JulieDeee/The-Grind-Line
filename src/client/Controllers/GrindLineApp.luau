@@ -211,23 +211,19 @@ local function draw(body: Instance)
 		return order
 	end
 	if not view.selected then
-		order = PropertyApp.top(body, order) -- (Level 15) a whole property that's waiting
+		order = PropertyApp.top(body, order) -- (Level 15) a whole property: its stop under way, or it waits
 		dutyCard(body, nextOrder())
 		preferredCard(body, nextOrder())
 		local active = state.active
 		local activeNpc, activeJob = active and NPCs[active.npcId], active and Jobs[active.jobId]
-		if activeNpc and activeJob then
+		if activeNpc and activeJob and not PropertyApp.atStop() then
 			ctx.sectionTitle(body, nextOrder(), "Current job")
-			local at = nextOrder()
-			-- (Level 15) a stop of a whole property has its own card, with "Carry on later"
-			if not PropertyApp.current(body, at, active.npcId) then
-				ctx.darkCard(
-					body,
-					at,
-					`{activeJob.displayName}  ·  {Format.cash(basePay(active))}`,
-					`{activeNpc.displayName} is expecting you at {activeJob.place or activeNpc.place}.`
-				)
-			end
+			ctx.darkCard(
+				body,
+				nextOrder(),
+				`{activeJob.displayName}  ·  {Format.cash(basePay(active))}`,
+				`{activeNpc.displayName} is expecting you at {activeJob.place or activeNpc.place}.`
+			)
 		end
 	end
 	-- Calls the phone no longer knows the customer or job of (an old save) are left out, as before.

@@ -108,9 +108,10 @@ end
 
 -- The strip over the road while the player drives: the same words, the money first, so a name that's too long
 -- for its two lines is all that could ever be cut.
-function PropertyPages.strip(property: Property, jobId: string, cash: Money): string
+-- `short`: how many stops, where the property's name has no room.
+function PropertyPages.strip(property: Property, jobId: string, cash: Money, short: boolean?): string
 	local call = PropertyPages.call(property, jobId, cash)
-	return `{call.first}, {call.all} · {property.name}`
+	return `{call.first}, {call.all} · {if short then PropertyPages.stops(property.of) else property.name}`
 end
 
 -- Every stop, a tick for the ones that are done and what the others pay.

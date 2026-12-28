@@ -64,6 +64,11 @@ return function(o: { [string]: any }): any
 		end,
 		cancel = function() end,
 	}
+	-- the server tells the player's client something about them: their level, say
+	function p.set(name: string, value: any)
+		attributes[name] = value
+		p.fire(`attribute {name}`)
+	end
 	-- time passes: whatever waited, and the frames
 	function p.pass(seconds: number)
 		local finish = clock + seconds
