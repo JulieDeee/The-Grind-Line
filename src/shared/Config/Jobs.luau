@@ -4978,7 +4978,10 @@ grounds("GroundsGardening", "TownhomeGardens", {
 	skills = { Landscaping = 100, CustomerService = 10 },
 })
 weedAndWater("TownhomeGardens", "Weed the front gardens", "TownhomeGardensPlants", "Water the front gardens")
-Jobs.TownhomeGardens.steps[1].reach = 3.4 -- (over the railing, 2.8 at most from the walk)
+-- (over the railing: the weeds are 2.6 to 2.8 from the middle of the walk and the plants 3.6, so walking along it
+-- reaches them; the Pro kit's 3.4 and 3.2 still reach farther)
+Jobs.TownhomeGardens.steps[1].reach = 3.2
+Jobs.TownhomeGardens.steps[2].reach = 3
 
 -- M8. What each takes the place of.
 for id, bigger in

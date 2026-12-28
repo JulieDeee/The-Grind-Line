@@ -26496,6 +26496,13 @@ test("Linden Court's five stops: Residential's measurements, the approved work, 
 						end
 						local step = Jobs.TownhomeGardens.steps[if what == "weeds" then 1 else 2]
 						eq(far + 0.25 <= step.reach + step.ahead, true, `{bed.name}, {what}: {far} over the railing`)
+						-- and the Pro kit, on sale for these too once Level 15 is on, is still the better one there
+						for _, item in withLevel15(true, "Items").LIST do
+							local tune = item.benefits.steps and item.benefits.steps[step.kind]
+							if tune and tune.reach and table.find(item.jobs, "TownhomeGardens") then
+								eq(tune.reach > step.reach, true, `{item.id}, {step.kind}: farther than {step.reach}`)
+							end
+						end
 					end
 				end
 			end
