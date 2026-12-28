@@ -453,7 +453,7 @@ end
 local METAL = "Metal"
 local METAL_ABOUT: { [string]: string } = { -- (Config/Interiors: what each finish covers)
 	Kitchen = "The handles, tap, sink, fridge, hood and oven panel.",
-	Bathroom = "The bath tap and the shower.",
+	Bathroom = "The bath tap, shower, towel rail and mirror edge.",
 }
 
 -- What can be changed in a room.
