@@ -1,0 +1,426 @@
+-- The phone's call screen and its notices, off Studio (Department 12, 2026-12-28): the real code, cut out of
+-- PhoneController, with every job, customer and address in the game on every shape the phone has.
+--
+-- `open(file)` takes another copy of PhoneController: Studio's was checked with it too.
+
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
+local RealKit = require("../src/client/Phone/Kit")
+local Places = require("../src/client/Phone/Places")
+local PropertyView = require("../src/client/Phone/PropertyView")
+local Districts = require("../src/shared/Config/Districts")
+local DogWalks = require("../src/shared/Config/DogWalks")
+local Items = require("../src/shared/Config/Items")
+local Jobs = require("../src/shared/Config/Jobs")
+local NPCs = require("../src/shared/Config/NPCs")
+local Format = require("../src/shared/Util/Format")
+local PhoneLayout = require("../src/shared/Util/PhoneLayout")
+
+local E, V2 = roblox.Enum, roblox.Vector2
+local BEZEL = 12
+local COLORS = {
+	Emerald = roblox.Color3.fromRGB(16, 185, 129),
+	Navy = roblox.Color3.fromRGB(15, 27, 45),
+	Gold = roblox.Color3.fromRGB(245, 184, 61),
+	White = roblox.Color3.fromRGB(255, 255, 255),
+	OffWhite = roblox.Color3.fromRGB(244, 246, 248),
+	Danger = roblox.Color3.fromRGB(239, 68, 68),
+}
+local FONTS = {
+	Medium = E.Font.BuilderSansMedium,
+	Bold = E.Font.BuilderSansBold,
+	Heavy = E.Font.BuilderSansExtraBold,
+}
+
+-- The screens inside Roblox's safe area, held sideways.
+local SCREENS = {
+	{ "iPhone 7", 667, 317 },
+	{ "iPhone 17 Pro", 750, 344 },
+	{ "smallest", 568, 262 },
+	{ "low", 640, 240 },
+	{ "a big one", 932, 372 },
+}
+
+local function shapes(): { any }
+	local out: { any } = {
+		{ "computer", PhoneLayout.choose(false, 1280, 720, false) },
+		{ "tablet", PhoneLayout.choose(true, 1180, 760, false) },
+	}
+	for _, s in SCREENS do
+		table.insert(out, { `{s[1]}, sideways`, PhoneLayout.choose(true, s[2], s[3], false) })
+		table.insert(out, { `{s[1]}, bigger`, PhoneLayout.choose(true, s[2], s[3], true) })
+		table.insert(out, { `{s[1]}, upright`, PhoneLayout.choose(true, s[3] + 58, s[2] - 58, false) })
+	end
+	return out
+end
+
+return function(T: { test: any, eq: any, measure: (string, number, boolean) -> number })
+	local test, eq = T.test, T.eq
+
+	-- (a picture symbol, such as the clock, is about 1.3 times as wide as the text's size)
+	local function width(words: string, size: number, heavy: boolean): number
+		local symbols = 0
+		for _, code in utf8.codes(words) do
+			if code >= 0x2300 then
+				symbols += 1
+			end
+		end
+		return T.measure(words, size, heavy) + math.ceil(symbols * 0.6 * size)
+	end
+
+	-- The words wrapped at a width, as Roblox wraps them: how wide and how tall.
+	local function measured(words: string, size: number, font: any, bounds: any): any
+		local heavy = string.find(font.Name, "Extra") ~= nil
+		local lines, widest = 0, 0
+		for _, paragraph in string.split(words, "\n") do
+			local now = ""
+			for _, word in string.split(paragraph, " ") do
+				local longer = if now == "" then word else `{now} {word}`
+				if now ~= "" and width(longer, size, heavy) > bounds.X then
+					widest = math.max(widest, width(now, size, heavy))
+					lines += 1
+					now = word
+				else
+					now = longer
+				end
+			end
+			widest = math.max(widest, width(now, size, heavy))
+			lines += 1
+		end
+		return V2.new(widest, lines * math.ceil(size * 1.2))
+	end
+
+	-- PhoneController's call screen and notice, for one shape of the phone.
+	local function open(L: any, file: string?): any
+		local kit = RealKit.new({
+			Instance = roblox.Instance,
+			Color3 = roblox.Color3,
+			UDim = roblox.UDim,
+			UDim2 = roblox.UDim2,
+			Vector2 = V2,
+			Enum = E,
+			connect = function() end,
+		}, {})
+		local source = fs.readFile(file or "src/client/Controllers/PhoneController.luau"):gsub("\r\n", "\n")
+		local function part(from: string, to: string): string
+			local a = source:find(from, 1, true)
+			local b = a and source:find(to, a :: number, true)
+			assert(a and b, `PhoneController has "{from}"`)
+			return source:sub(a, b - 1)
+		end
+		local ui: { [string]: any } =
+			{ ringtone = { SoundId = "" }, gui = { AbsoluteSize = V2.new(1280, 720) } }
+		local strip = roblox.Instance.new("Frame")
+		local function text(props: any): any
+			local base =
+				{ BackgroundTransparency = 1, TextColor3 = COLORS.White, Font = FONTS.Bold, TextSize = 14 }
+			for k, v in props do
+				base[k] = v
+			end
+			return kit.make("TextLabel", base)
+		end
+		local environment: any = {
+			ui = ui,
+			state = { open = false, h = L.h, layout = L },
+			ring = { id = nil },
+			text = text,
+			corner = kit.corner,
+			make = function(class, props, children)
+				if props.Parent == ui.gui then
+					props.Parent = strip -- (the driving strip's on the game's screen)
+				end
+				return kit.make(class, props, children)
+			end,
+			C = COLORS,
+			Theme = { Colors = COLORS, Fonts = FONTS },
+			callKit = kit,
+			PropertyView = PropertyView, -- (a whole property's card: none on an ordinary call)
+			TextService = {
+				GetTextSize = function(_, words, size, font, bounds)
+					return measured(words, size, font, bounds)
+				end,
+			},
+			task = { spawn = function() end },
+			BODY = roblox.Color3.fromRGB(11, 19, 32),
+			BEZEL = BEZEL,
+			vibrate = false,
+			Format = Format,
+			DogWalks = DogWalks,
+			Districts = Districts,
+			Places = Places,
+			NPCs = NPCs,
+			Jobs = Jobs,
+			Items = Items,
+			player = {
+				GetAttribute = function()
+					return nil
+				end,
+			},
+			statusBar = function() end,
+			holdToasts = function() end,
+			setOpen = function() end,
+			respond = function() end,
+			initials = function(name)
+				return name:sub(1, 1)
+			end,
+			portraitColor = function()
+				return COLORS.OffWhite
+			end,
+			Instance = roblox.Instance,
+			Vector2 = V2,
+			UDim = roblox.UDim,
+			UDim2 = roblox.UDim2,
+			Color3 = roblox.Color3,
+			ColorSequence = roblox.ColorSequence,
+			ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
+			Enum = E,
+		}
+		local wraps = source:find("local function fitToast(): boolean", 1, true) ~= nil
+		local show, build, notice, fit, layout = luau.load(
+			"local layoutCall: (wide: boolean) -> ()\n"
+				.. part("local function jobTime(seconds: number)", "local function hideCall()")
+				.. part("local function driving(): boolean", "-- New call state from the server.")
+				.. part("local function buildCallView(screen: Instance)", "\n----------------")
+				.. "\nlocal function buildToast(screen: Instance)\n"
+				.. part("ui.toast = make(", "-- Drag the top edge down")
+				.. "\nend\n"
+				.. (if wraps
+					then part("local function fitToast(): boolean", "-- Shows the next notice from the queue")
+					else "local function fitToast() return false end\n")
+				.. "return showCall, buildCallView, buildToast, fitToast, layoutCall\n",
+			{ debugName = "the call screen", environment = environment }
+		)()
+		local screen = roblox.Instance.new("Frame")
+		-- (inside the phone's edge: PhoneController's build)
+		local edge = if L.full then 0 else 2 * BEZEL
+		screen.Size = roblox.UDim2.fromOffset(L.w - edge, L.h - edge)
+		build(screen)
+		notice(screen)
+		return {
+			ui = ui,
+			show = show,
+			screen = screen,
+			width = L.w - edge,
+			height = L.h - edge,
+			wide = L.kind == "Expanded",
+			-- the phone is turned, or made bigger, while the call rings
+			turn = function(to: any)
+				environment.state.layout, environment.state.h = to, to.h
+				layout(to.kind == "Expanded")
+			end,
+			say = function(words: string): (any, boolean)
+				ui.toastText.Text = words
+				return ui.toast, fit()
+			end,
+		}
+	end
+
+	-- Every call the game can make: each customer with each of their jobs, and each size of it.
+	local function calls(): { any }
+		local out: { any } = {}
+		local ids = {}
+		for id in NPCs :: any do
+			table.insert(ids, id)
+		end
+		table.sort(ids)
+		for _, npcId in ids do
+			for _, jobId in (NPCs :: any)[npcId].jobs or {} do
+				local job = (Jobs :: any)[jobId]
+				if not job then
+					continue
+				end
+				table.insert(out, { id = "x", npcId = npcId, jobId = jobId, line = "" })
+				for _, size in job.pack or {} do
+					local pack = table.create(size.dogs, "Dog")
+					table.insert(out, { id = "x", npcId = npcId, jobId = jobId, line = "", pack = pack })
+				end
+				for _, size in job.routeSizes or {} do
+					table.insert(
+						out,
+						{ id = "x", npcId = npcId, jobId = jobId, line = "", packages = size.packages }
+					)
+				end
+				for _, size in job.carSizes or {} do
+					table.insert(out, { id = "x", npcId = npcId, jobId = jobId, line = "", cars = size.cars })
+				end
+			end
+		end
+		return out
+	end
+
+	-- What's wrong with a call as it's laid out: { [what]: words }.
+	local function faults(p: any): { [string]: string }
+		local ui, out = p.ui, {}
+		local function lines(label: any, room: number): number
+			return measured(label.Text, label.TextSize, label.Font, V2.new(room, 1000)).Y
+				/ math.ceil(label.TextSize * 1.2)
+		end
+		local card = ui.callCard
+		local cardWidth = card.Size.X.Scale * p.width + card.Size.X.Offset
+		local name = lines(ui.callJob, cardWidth + ui.callJob.Size.X.Offset)
+		-- (the name starts 10 down the card, at 18 a line; the pay's figures begin 4 inside its box)
+		if ui.callJob.Position.Y.Offset + name * 18 > ui.callPay.Position.Y.Offset + 4 then
+			out.name = `{ui.callJob.Text}: {name} lines`
+		end
+		local stats = ui.callStats
+		local needs = measured(stats.Text, stats.TextSize, stats.Font, V2.new(10000, 1000)).X
+		if stats.Position.X.Offset + needs > cardWidth - 2 then -- (inside the card)
+			out.stats = `{stats.Text}: {needs} px in a card of {cardWidth}`
+		elseif stats.Position.Y.Offset + stats.Size.Y.Offset > card.Size.Y.Offset - 10 then
+			out.stats = `{stats.Text}: under the end of the card`
+		end
+		local caller = ui.callName
+		local half = measured(caller.Text, caller.TextSize, caller.Font, V2.new(10000, 1000)).X / 2
+		if p.wide and (half > 0.18 * p.width or 0.18 * p.width + half > card.Position.X.Scale * p.width) then
+			out.caller = `{caller.Text} at {caller.TextSize}: {2 * half} px, and {0.32 * p.width} of room`
+		end
+		local no, yes = ui.declineButton, ui.answerButton
+		half = yes.Size.X.Offset / 2
+		local noAt, yesAt = no.Parent.Position.X.Scale * p.width, yes.Parent.Position.X.Scale * p.width
+		if yesAt - noAt - 2 * half < 11.99 or p.width - yesAt - half < 11.99 then
+			out.gap = `{yesAt - noAt - 2 * half} px between Decline and Answer`
+		end
+		if p.wide and noAt - half - (card.Position.X.Scale + card.Size.X.Scale) * p.width < 7.99 then
+			out.gap = "Decline is against the job card"
+		end
+		local place = ui.callPlace
+		local across = place.Size.X.Scale * p.width + place.Size.X.Offset
+		local tall = lines(place, across) * math.ceil(place.TextSize * 1.2)
+		if tall > place.Size.Y.Offset + 2 then
+			out.place = `{place.Text}: {tall} px in {place.Size.Y.Offset}`
+		end
+		if not p.wide then
+			local bottom = card.Position.Y.Offset + card.Size.Y.Offset
+			local top = p.height + ui.answerButton.Parent.Position.Y.Offset - 92
+			if bottom > top then
+				out.card = `{bottom - top} px over Decline and Answer: {ui.callJob.Text}, {place.Text}`
+			end
+		elseif card.Position.Y.Offset + card.Size.Y.Offset > p.height then
+			out.card = `off the screen: {ui.callJob.Text}`
+		elseif place.Position.Y.Offset + tall > p.height then
+			out.place = `off the screen: {place.Text}`
+		end
+		return out
+	end
+
+	test("the phone's call: every job, customer and address fits on every phone", function()
+		local every = calls()
+		eq(#every > 250, true, `{#every} calls`)
+		for _, shape in shapes() do
+			local p = open(shape[2])
+			for _, call in every do
+				p.show(call)
+				for what, words in faults(p) do
+					error(`{shape[1]}: {what}: {words}`)
+				end
+				-- the picture stays big enough to know who it is, and the card grows only by the name's lines
+				local face = p.ui.callPortrait.Size.X.Offset
+				eq(face >= 30 and face <= 96, true, `{shape[1]}: the picture is {face}`)
+				eq(
+					p.ui.callJob.Size.X.Offset,
+					if p.ui.callTag.Visible then -112 else -28,
+					`{shape[1]}: the tag`
+				)
+				eq(not p.wide or not p.ui.callTag.Visible, true, "no tag on the bigger phone")
+			end
+		end
+	end)
+
+	test("the phone's call: a short name on a phone with room is laid out as it always was", function()
+		for _, shape in shapes() do
+			local p = open(shape[2])
+			p.show({ id = "x", npcId = "Henderson", jobId = "LawnMowing", line = "" })
+			local ui = p.ui
+			eq(ui.callPay.Position.Y.Offset, 32, `{shape[1]}: the pay`)
+			eq(ui.callStats.Position.Y.Offset, 74, `{shape[1]}: the time and XP`)
+			-- (the gear has a line of its own where the card is narrow)
+			local narrow = p.wide and p.width < 520
+			eq(ui.callCard.Size.Y.Offset, if narrow then 120 else 104, `{shape[1]}: the card`)
+			eq(string.find(ui.callStats.Text, "\n", 1, true) ~= nil, narrow, `{shape[1]}: the gear's line`)
+			eq(ui.callStats.TextSize, 12, `{shape[1]}: no smaller letters`)
+			eq(
+				ui.answerButton.Size,
+				roblox.UDim2.fromOffset(
+					if shape[1] == "smallest, bigger" then 52 else 64,
+					if shape[1] == "smallest, bigger" then 52 else 64
+				),
+				`{shape[1]}: the buttons`
+			)
+			eq(ui.callTag.Visible, not p.wide, `{shape[1]}: the tier tag`)
+			if not string.find(shape[1], "^smallest") then
+				local compact = p.wide or shape[2].h < 560
+				eq(ui.callPortrait.Size.X.Offset, if compact then 64 else 96, `{shape[1]}: the picture`)
+			end
+		end
+	end)
+
+	test(
+		"the phone's call: turned or made bigger while it rings, it looks as if it had rung there",
+		function()
+			local call = { id = "x", npcId = "Hayes", jobId = "MotorRowParcelRound", line = "", packages = 3 }
+			local function looks(p: any): string
+				local out = {}
+				local ui = p.ui
+				for _, name in { "callCard", "callJob", "callPay", "callStats", "callPlace", "callPortrait" } do
+					table.insert(out, `{name} {ui[name].Position} {ui[name].Size}`)
+				end
+				for _, button in { ui.declineButton, ui.answerButton } do
+					table.insert(out, `{button.Position} {button.Size} {button.Parent.Position}`)
+				end
+				table.insert(out, `{ui.callStats.Text} {ui.callStats.TextSize} {ui.callTag.Visible}`)
+				return table.concat(out, "\n")
+			end
+			for _, from in shapes() do
+				for _, to in shapes() do
+					local turned, fresh = open(from[2]), open(to[2])
+					turned.show(call)
+					turned.turn(to[2])
+					fresh.show(call)
+					eq(looks(turned), looks(fresh), `{from[1]} to {to[1]}`)
+				end
+			end
+		end
+	)
+
+	test(
+		"the phone's notices: one longer than the phone wraps inside it, a short one is as before",
+		function()
+			local long = "Previewing in your studio for a minute: head home to see it"
+			for _, shape in shapes() do
+				local p = open(shape[2])
+				local box, wrapped = p.say("Saved")
+				eq(wrapped, false, `{shape[1]}: a short one`)
+				eq(box.AutomaticSize, E.AutomaticSize.X, shape[1])
+				eq(box.Size, roblox.UDim2.fromOffset(0, 32), shape[1])
+				eq(p.ui.toastText.TextWrapped, false, shape[1])
+				local across = T.measure(long, 13, false) + 28
+				box, wrapped = p.say(long)
+				eq(wrapped, across + 20 > p.width, `{shape[1]}: {across} px in {p.width}`)
+				if wrapped then
+					local inside = box.Size.X.Offset - 28
+					eq(box.Size.X.Offset <= p.width - 20, true, `{shape[1]}: inside the phone`)
+					local size = measured(long, 13, FONTS.Bold, V2.new(inside, 1000))
+					eq(
+						size.X <= inside and size.Y + 16 <= box.Size.Y.Offset,
+						true,
+						`{shape[1]}: all of it shows`
+					)
+					eq(p.ui.toastText.TextWrapped, true, shape[1])
+				end
+				-- and the next short one is small again
+				box, wrapped = p.say("Saved")
+				eq(wrapped or box.Size ~= roblox.UDim2.fromOffset(0, 32), false, `{shape[1]}: small again`)
+			end
+		end
+	)
+
+	return {
+		open = open,
+		shapes = shapes,
+		calls = calls,
+		faults = faults,
+		measured = measured,
+	}
+end

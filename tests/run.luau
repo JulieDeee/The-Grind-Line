@@ -20021,7 +20021,7 @@ do
 		end
 		return math.ceil(wide / 1000 * size * 1.047 * 1.02)
 	end
-	_G.builderSans = measure -- (tests/propertypages.luau's too)
+	_G.builderSans = measure -- (tests/propertypages.luau's and tests/callscreen.luau's too)
 	local function lay(words)
 		return JobBar.lay(words, measure, HudLayout.BAR_WIDEST)
 	end
@@ -32482,6 +32482,8 @@ require("./propertypages")({
 	measure = _G.builderSans,
 	activated = _G.activated,
 })
+-- and the phone's call screen and notices, with every job in the game (Department 12, 2026-12-28)
+require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

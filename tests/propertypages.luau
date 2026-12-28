@@ -27,6 +27,20 @@ local SCREENS = {
 	{ "a big one", 932, 372 },
 }
 
+-- What's on the call screen besides its two buttons (PhoneController's ui).
+local PIECES = {
+	"callCard",
+	"callJob",
+	"callPay",
+	"callStats",
+	"callTag",
+	"callTagText",
+	"callPortrait",
+	"callName",
+	"callPlace",
+	"callQuote",
+}
+
 return function(T: { test: any, eq: any, bench: any, measure: any, activated: { [any]: () -> () } })
 	local test, eq, bench, measure = T.test, T.eq, T.bench, T.measure
 
@@ -363,27 +377,45 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 							end
 						end
 					end
-					-- an ordinary call after it: nothing of the property's is left
-					p.showCall({
+					-- an ordinary call after it: nothing of the property's is left (where it all goes is
+					-- tests/callscreen.luau's)
+					local plain = {
 						id = "plain",
 						jobId = "LawnMowing",
 						npcId = "Collins",
 						line = "My lawn needs mowing.",
-					})
-					check("an ordinary call", 2) -- (two too many on the smallest held upright, as it always was)
-					eq(
-						ui.answerButton.Size == roblox.UDim2.fromOffset(64, 64)
-							and ui.answerButton.Position == roblox.UDim2.new(0.5, 0, 0, 0)
-							and math.abs(
-								ui.declineButton.Parent.Position.X.Scale - (if wide then 0.79 else 0.27)
-							) < 1e-6
-							and math.abs(
-								ui.answerButton.Parent.Position.X.Scale - (if wide then 0.92 else 0.73)
-							) < 1e-6
-							and (not wide or math.abs(ui.callCard.Size.X.Scale - 0.37) < 1e-6),
-						true,
-						`{name}: an ordinary call's buttons and card are where they were`
-					)
+					}
+					p.showCall(plain)
+					check("an ordinary call")
+					local fresh =
+						phone(world, me, { layout = L, screen = { width = screen[2], height = screen[3] } })
+					fresh.showCall(plain)
+					for _, piece in PIECES do
+						local now, before = ui[piece], fresh.ui[piece]
+						eq(
+							now.Position == before.Position
+								and now.Size == before.Size
+								and now.Visible == before.Visible,
+							true,
+							`{name}: an ordinary call's {piece}, as if no property had called`
+						)
+						if now:IsA("TextLabel") then
+							eq(
+								now.Text == before.Text and now.TextSize == before.TextSize,
+								true,
+								`{name}: {piece}'s words`
+							)
+						end
+					end
+					for _, button in { "declineButton", "answerButton" } do
+						eq(
+							ui[button].Size == fresh.ui[button].Size
+								and ui[button].Position == fresh.ui[button].Position
+								and ui[button].Parent.Position == fresh.ui[button].Parent.Position,
+							true,
+							`{name}: an ordinary call's {button}`
+						)
+					end
 					eq(
 						ui.callStats.Visible
 							and ui.callTagText.Text == "STANDARD"
@@ -397,11 +429,7 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 						true,
 						"no stops"
 					)
-					eq(
-						ui.callCard.Size.Y.Offset == 104 and ui.driveJob.Text:find("first") == nil,
-						true,
-						"the card's own height"
-					)
+					eq(ui.driveJob.Text == fresh.ui.driveJob.Text, true, `{name}: the strip's words`)
 				end
 			end
 		end
