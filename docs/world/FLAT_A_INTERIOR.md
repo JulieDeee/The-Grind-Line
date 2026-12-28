@@ -695,6 +695,27 @@ reads blue, the next tries are less shine or a warmer white.
    sideways in the testers' visit.
 3. Put the pictures side by side for Julie: silver, chrome and gold, computer and phone.
 4. Upload nothing.
+5. In the same turn, Residential's balcony door for A2 (main 3a2b89e; Executive Development: with this turn).
+   - Bring in the new `Shared.Util.BalconyDoor` first: 5074 / 312861500, sha1 5789f2e14ffa.
+   - Then all of `Client.Controllers.HomeTestEntry`: 18518 / 584414679, sha1 123f02201b54. Before replacing it,
+     check that Studio's copy is main's earlier version (6cee86d: 13746 / 2018300801).
+   - The door only makes its own frame, glass and handles clear and adds parts named `TestEntry…`. The interior
+     only changes the blinds and lights, so the two never touch the same part.
+   - Residential's checks in the play, all on the simulated iPhone 17 Pro:
+     - open it by tap, walk out and back with the tallest and widest bodies, then close it;
+     - the open leaves from inside and from the balcony, clear of the furniture places, the raised blind and the
+       linings;
+     - jump and walk into the rail on all three sides and at both corners: nobody gets over;
+     - the camera on the balcony isn't pushed in;
+     - close it from the balcony: "Open" still shows there;
+     - a non-tester sees no prompt, the door shut, and nothing named TestEntry.
+
+**For the owners' homes, later (Residential's question, 2026-12-27; Interior Design's call):** the balcony and the
+terraces count as inside the home. Today `InteriorController`'s homeAt lets go of a home 1 stud outside its floor,
+so an owner stepping onto the balcony would see the blinds come down and the lights go off. It will also count the
+plan's "Outdoor" rooms (HomePlans' rects, such as the Balcony's 8.32 to 29.68 by 5.68 deep), at the same heights. It
+comes with the home-buying work, which isn't in Studio. The testers' visit isn't affected: it ends about 110 studs
+away.
 
 **Not decided (nothing proposed as approved):**
 - Whether a finish costs money, and how much.
