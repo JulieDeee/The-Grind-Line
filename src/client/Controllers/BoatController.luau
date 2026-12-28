@@ -577,7 +577,9 @@ local function dress(model: Model, dt: number)
 			-- the blade's height over the water is the oarlock's less the slope of the oar
 			local dip = math.asin(math.clamp((FIT.lock.y - rise) / FIT.outboard, -0.6, 0.6))
 			-- (the handle toward the stern is the blade toward the bow)
-			m.Transform = CFrame.Angles(0, swing * side, 0) * CFrame.Angles(0, 0, -dip * side)
+			-- and out of the water the blade turns flat for the way back
+			local flat = math.clamp(rise / 0.4, 0, 1) * math.rad(70)
+			m.Transform = CFrame.Angles(0, swing * side, 0) * CFrame.Angles(0, 0, -dip * side) * CFrame.Angles(flat, 0, 0)
 		end
 	end
 	-- the water: a slow rock always, the bow up a little with each pull, and over into a turn

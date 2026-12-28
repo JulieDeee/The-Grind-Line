@@ -128,7 +128,7 @@ local function standIn(boat: Boats.Boat): Model
 		local lock = CFrame.new(FIT.lock.x * s, FIT.lock.y, FIT.lock.z)
 		local name = if s < 0 then "OarLeft" else "OarRight"
 		part(name, Vector3.new(FIT.inboard + FIT.outboard, 0.12, 0.12), lock * CFrame.new((FIT.outboard - FIT.inboard) / 2 * s, 0, 0), Color3.fromRGB(216, 180, 120))
-		part(name, Vector3.new(1.1, 0.06, 0.4), lock * CFrame.new((FIT.outboard - 0.55) * s, 0, 0), trim)
+		part(name, Vector3.new(1.1, 0.4, 0.06), lock * CFrame.new((FIT.outboard - 0.55) * s, 0, 0), trim)
 	end
 	return model
 end
