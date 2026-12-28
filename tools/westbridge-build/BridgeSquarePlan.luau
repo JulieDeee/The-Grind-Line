@@ -47,6 +47,13 @@ SQ.PLANTERS = {
 	{ "the south garden, west", 54, -949, 70, -944 }, { "the south garden, east", 76, -949, 92, -944 },
 	{ "the north-east corner", 180, -1004, 188, -1000 }, { "the south-east corner", 180, -944, 188, -940 },
 }
+-- The planters' flowers kept inside their sides (Executive Development, 2026-12-28: in S7 leaves came out
+-- through the cream sides under the coping). Each clump, as placed, is measured by rays and moved in just enough
+-- that nothing under the coping passes the side's outer face, nor anything in the coping its edge, less `margin`.
+-- `shrink`: a clump wider than its planter even in the middle (the two corner planters' Daisies, 3.2 inside) is
+-- made only as much smaller as it needs; false leaves it in the middle, 0.3 to 0.4 out. No clump comes out.
+-- nil puts back the planting as first built (2026-12-28, 03:26).
+SQ.CLUMPS_INSIDE = { margin = 0.05, shrink = true }
 -- Benches beyond the sitting area: round the fountain (outside its ring, facing in), by the south garden,
 -- and four movable ones on the south walk until the terraces come
 local function round(r, deg) return { 111 + r * math.cos(math.rad(deg)), -966 + r * math.sin(math.rad(deg)) } end

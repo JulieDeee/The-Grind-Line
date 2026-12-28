@@ -508,6 +508,22 @@ Executive Development's answer to the leaves at head height (section 3.6, "Found
   - S1 and S5 in Play with the screens hidden;
   - W1 the promenade from the usual camera behind the widest body.
 
+### 3.8 The planters' flowers kept inside their sides (World, 2026-12-28; on disk only, not in Studio)
+
+Executive Development: in S7, some flower leaves come out through the planters' cream sides, under the coping. The fix goes into Studio with whatever Julie decides about the planters (Executive Development has recommended stone planters and black posts; nothing of that is built or drawn here).
+
+- **What's wrong:** the end flowers stand 0.95 from the end walls and 0.85 to 0.95 either side of the middle, at 1.3 times their size. Just under the coping, their lowest leaves reach up to 1.5 past the planters' inner faces, so up to 1.1 past the sides' outer faces. The hedge stays inside.
+- **The fix:** `SQ.CLUMPS_INSIDE = { margin = 0.05, shrink = true }` (`nil` builds the planting as first placed).
+  - Each flower, as placed, is measured by rays against its own shape, in two bands: under the coping, and in the coping.
+  - It is then moved in just enough that nothing under the coping passes the side's outer face, and nothing in the coping passes its edge, less 0.05. Its turn, size and kind stay.
+  - It reads the planter's own wall and coping sizes, so it still fits if the planters change.
+  - **No clump comes out.** A clump wider than its planter even in the middle is made only as much smaller as it needs (`shrink`); `false` leaves it in the middle.
+- **What it does to today's planters** (worked out read-only in Studio, the clumps moved and scaled on paper, nothing written):
+  - 19 of the 24 flowers move in, by up to 1.49; the other five are inside already;
+  - three Daisies are made a little smaller: the south garden's west planter's to 0.96 of its size, and the two corner planters' (3.2 inside) to 0.85 and 0.82. Turned any way they are 0.3 to 0.4 too wide for those two;
+  - after it, nothing passes a side or the coping's edge.
+- **Not checked yet:** how it looks. The pictures (S7 and S8 again) come with the Studio turn that builds the planters.
+
 ## 4. For Julie, in one list
 
 Each has a recommendation in italics.
