@@ -1,6 +1,6 @@
 # More landscaping, car care, events and deliveries, Levels 13 to 19 (Gameplay, 2026-12-27)
 
-**Status: a proposal. Nothing is built, and nothing goes into the game before Julie has seen it.** Section 8 answers the two questions about the business buildings.
+**Status: a proposal. Nothing is built, and nothing goes into the game before Julie has seen it.** The short list by level, with the Community Center's jobs and the window routes in it, is `JOB_LIST_BY_LEVEL.md`. Section 8 answers the two questions about the business buildings.
 
 **Julie, verbatim (2026-12-27):**
 - "we need more landscaping 13 on, and car care in 18"
