@@ -894,8 +894,9 @@ function P.report()
 	return line
 end
 
--- Tags the flowers of the park that stands (built before the tag), nothing else: every mesh of each clump in
--- the beds. Run once; running it again changes nothing.
+-- Tags the flowers of the park that stands (built before the tag), nothing else: the mesh of each clump in the
+-- beds, by its kind (Gameplay, 2026-12-28), never the mulch, edging or NoGrass. Running it again changes nothing.
+local FLOWER_KINDS = { Foxglove = true, Cosmos = true, Asters = true, Geraniums = true, Daisies = true, Petunias = true, Alyssum = true }
 function P.tagFlowers()
 	local wb = workspace:FindFirstChild("Westbridge")
 	local r = wb and wb:FindFirstChild(P.NAME)
@@ -904,7 +905,7 @@ function P.tagFlowers()
 	local clumps, meshes = 0, 0
 	for _, bed in beds:GetChildren() do
 		for _, c in bed:GetChildren() do
-			if c:IsA("Model") then
+			if c:IsA("Model") and FLOWER_KINDS[c.Name] then
 				clumps += 1
 				meshes += farTag(c)
 			end
