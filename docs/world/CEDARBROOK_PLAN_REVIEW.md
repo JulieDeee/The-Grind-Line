@@ -18,24 +18,39 @@ Checks [CEDARBROOK_MASTER_PLAN.md](CEDARBROOK_MASTER_PLAN.md) and Julie's two ma
 |---|---|---|---|
 | 1 | Westbridge joins at the bottom of the map | Westbridge lies west of the reserve. The trail arrives at z −330, about 60% of the way down the left side; Cedarbrook Road at z 0, about 80% down | Keep the layout; bring the road and the trail in from the left side |
 | 2 | 60 homes, 18 floor plans | Westbridge has 33 homes, and their insides are most of the work left there. Several players can own one address, so 60 aren't needed for room | About 24 homes and 8 floor plans |
-| 3 | 18 businesses | Julie, the same evening: "i feel like there is so much in westbridge. is cedarbrook going to be this big?" Westbridge already has a realtor, a premium car dealer, a career center and two Maple Markets | About 10 places (section 3) |
+| 3 | 18 businesses | Julie, the same evening: "i feel like there is so much in westbridge. is cedarbrook going to be this big?" Westbridge already has a realtor, a premium car dealer, a career center and two Maple Markets | About 9 places (section 3) |
 | 4 | Business ownership is introduced at 21, registration at 22, first employee at 24 | Business starts at about Level 17 in Westbridge, and the helper costs cash from 17 | Start stays at 17. Cedarbrook is where it grows: employees, a manager, a second business |
 | 5 | Westbridge is "independent contractor", Cedarbrook "small business owner" | The roadmap has Cedarbrook as "Established Business Owner" | "Growing business owner", if number 4 stays |
 | 6 | Premium Home Design Kits for Robux | Homes and their looks are bought with game cash; kits for Robux are a future feature, last in line | Decide later, with Westbridge's homes |
-| 7 | Separate what's needed for the January 8, 2027 playtest | Julie dropped fixed dates; work is done when it's done. Westbridge isn't finished | Nothing of Cedarbrook before Westbridge is finished, except plans on paper |
+| 7 | Separate what's needed for the January 8, 2027 playtest | Julie dropped fixed dates; work is done when it's done. Westbridge isn't finished | Nothing of Cedarbrook before Westbridge is finished, except plans on paper | **Julie confirmed: "dont worry about the dates".**
 
-## 3. The ten places suggested
+## 3. The places
 
-1. Cedarbrook Rowing Club, with the gym inside (as in Julie's pictures)
-2. Maison Vale, with jewelry and professional clothes in one boutique
-3. Furniture showroom, with the design studio inside
+**Julie, verbatim (2026-12-27):** "dont worry about the dates. instead of a furniture showroom a pilates class. we can do the furniture from the appno florist or tennis courts. i just want to focus on cycling, rowing and running. but wecould still buold the court and not use it. maybe just have fake npcs playing and we have to repaint the courts"
+
+**Confirmed, as read:**
+- No fixed dates.
+- **Pilates studio** instead of the furniture showroom. Furniture is bought in the phone's app.
+- **No florist.**
+- **The sports players do are cycling, rowing and running.** No playable tennis.
+- **A tennis court may still be built as scenery:** townspeople play on it, and players get a job repainting it.
+
+**The list now** (the places without "Julie" are still suggested):
+
+1. Cedarbrook Rowing Club, with the gym and the café from Julie's pictures
+2. **Pilates studio** (Julie)
+3. Maison Vale, with jewelry and professional clothes in one boutique
 4. Salon and spa
 5. Waterfront restaurant
-6. Café and bakery
-7. Florist
-8. Tennis courts and outdoor fitness (recreation, no building needed)
-9. Business center, where a player's bigger business has its office
-10. Technology store
+6. Bakery, if the Rowing Club's café is the town's café
+7. Business center, where a player's bigger business has its office
+8. Technology store
+9. **Tennis courts, as scenery with the painting job** (Julie)
+
+**Suggested details:**
+- The Pilates class is townspeople too, seen through the front window; players work there (floor, mirrors, mats) and don't earn fitness points from it, so the three sports stay the focus.
+- The court's players step off while it's being repainted. The painting is Level 13's parking space and Level 14's bike lane work again: the color first, then the white lines.
+- The townspeople are drawn on each player's own screen, as Maplewood's are, and only when a player is near.
 
 **Left out, because Westbridge has one:** the realtor (Lakewalk sells Cedarbrook's homes too), the car showroom (Premier Automotive) and the grocery (Maple Market delivers).
 
