@@ -381,9 +381,10 @@ Interiors.FITTINGS = {
 }
 
 -- Window treatments: the standard package's roller blind, drawn raised so the owner sees out (the
--- standard, section 2). Its cassette over the window and its bottom bar under it.
+-- standard, section 2). Its cassette over the window and its bottom bar under it. The bar is smooth:
+-- Roblox's fabric on a strip that thin read dark and speckled in the retake (2026-12-27).
 Interiors.WINDOW_TREATMENTS = {
-	RollerBlind = { cassette = 0.42, bar = 0.12, fabric = { material = "Fabric", color = { 232, 226, 214 } } },
+	RollerBlind = { cassette = 0.42, bar = 0.12, fabric = { material = "SmoothPlastic", color = { 232, 226, 214 } } },
 }
 
 -- Tiles in the bathrooms: how high each tiled surface goes (Residential gives where; the height is
