@@ -7,7 +7,32 @@ playing"). For players from Level 14: the course at the T&L Academy, the Certifi
 **In Studio:** one line of Studio's own Config/Levels (not main's whole file), and Transportation & Logistics' ForkliftService and DriveTestController
 from main fe0acb8. The sums are in the queue file, item 13.
 
-**Gameplay tries these first, in its own turn** (Transportation & Logistics' list): the course card, the job bar and the task line clear of the driving buttons, on the
+Two more modules from main came out of Gameplay's turn: HudController and ForkliftController.
+
+## What Gameplay's turn found (2026-12-27, 22:10 to 23:00; Studio's Edit, not saved)
+
+Played on the simulated iPhone 17 Pro, held sideways, with a script driving at a careful pace (hands on real thumbs will be slower).
+
+| | Measured | Paid |
+|---|---|---|
+| The course | 28, 91 and 67 s: 3 min 5 s of driving, and about 80 studs' walk from the counter | 250 XP and the credential, once |
+| Put the Delivery Away (Mr. Ortiz) | 117 s from arrival to pay | $375, 285 XP, tip $75 |
+| Bring Out the Orders (Mr. Ortiz) | 107 s | $375, 285 XP, tip $75 |
+| Junction Cross-Dock (Mr. Hayes) | 107 s | $315, 245 XP, tip $63 |
+
+- **Works:** the card at the counter; Forward, Up, Down, Horn and Reset by tap; leaving with a pallet on the forks (stages kept, the forklift and its marks gone, walking and
+  jumping as usual); getting out inside the trailer, walking back in and leaving (the player comes out by the bay); Continue at the right stage; the parked forklift not doubled on arrival at Produce; quitting
+  a job from the seat.
+- **Nothing overlaps** among the driving buttons, the task line and the phone button, on the iPhone 17 Pro and the iPhone 7.
+- **Fixed in this turn:** the arrow stands over the forklift until the player is in the seat (it stood over the first box, with the player still in the lobby); racks between the camera and
+  the forklift fade more surely (both Transportation & Logistics, 298604c); "Abandon Assignment?" opens over the driving buttons (they covered part of "Abandon Job").
+- **No call rings during a job or the course,** so there's no strip to check while driving.
+- **Not tried:** steering with one thumb while the other holds Forward (one pointer in Studio); Mrs. Ingram's message and the one-time card; a job taken in Maplewood (taken at the Academy instead).
+- **Slow in Studio, not the forklift's doing:** 12 to 14 frames a second inside Produce, the Academy's hall and Junction at Studio's saved quality level, 41 with shadows off on the test screen. The times above
+  were taken with them off.
+- **A testing trap:** Studio's capture and script tools lock the player's camera between calls. It isn't the game: with no calls the camera is back to normal the moment the driver gets out.
+
+**Gameplay tried these first, in its own turn** (Transportation & Logistics' list): the course card, the job bar and the task line clear of the driving buttons, on the
 iPhone 17 Pro and iPhone 7; getting out inside the trailer, walking back in and leaving the course (the player comes out by the bay); a job taken in Maplewood, with the
 parked forklift and the pallets in the way out of sight on arrival; a call ringing during a forklift job, as the strip at the top, clear of the buttons.
 
