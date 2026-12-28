@@ -596,7 +596,9 @@ kitchen B is out.**
   ServerStorage, where no player can reach it.
 - **No longer drawn by kitchen A, kept, not deleted:** the six first kitchen models in `ServerStorage.InteriorProps`
   (KitchenFridge, KitchenSinkUnit, KitchenOvenUnit, KitchenDrawerUnit, KitchenWallCabinet, KitchenHood). Only the
-  "Models" style draws them. They are still among the models HomeTestService sends testers for the visit.
+  "Models" style draws them. The visit doesn't send them: HomeTestService sends only the models the drawing names.
+  With kitchen A the plan names 6 (BathTub, LaundryStack, PendantShade, SawyerToilet, SawyerVanity, TradeFaucet), and
+  the looks' pieces make up the rest of the 30.
 Everything here is in Studio's Edit, NOT SAVED, and on main (newest bef2071, pushed). The pictures are 24 to 45 in
 `captures/interiors-2026-12-27-item9/`, not committed.
 
