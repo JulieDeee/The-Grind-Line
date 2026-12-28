@@ -649,3 +649,49 @@ sink and fridge) and 45.
 - A2's front door stood open in two pictures (38 and 44) and shut in the others, in the same plays, with no one
   near it. It's the shell's door, not the interior's; noted for Residential.
 - A real phone.
+
+## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; on disk, not in Studio yet)
+
+**Julie, on pictures 33, 44 and 43:** "i like the gold and chrome kitchen look", then "and silver". So kitchen A gets
+three metal finishes a player can choose from. Gold is all gold, the fridge too ("no i likethe gold fridge",
+Executive Development's roadmap). So there's no version with gold handles on silver appliances.
+
+**How it's made (main b91cce6, pushed):**
+- The kitchen's data has one field, `Interiors.KITCHEN.finish`, set to `Silver`, `Chrome` or `Gold`. It's one
+  kitchen, not three.
+- The finish covers all the kitchen's metal: the handles, the tap, the fridge, the hood, the oven's panel and knobs,
+  and the sink.
+- Each finish draws the same 314 parts, and none adds a model. The flat stays under its 320.
+- A name the game doesn't know draws silver.
+- tests/interiors checks every finish, mirrored too: the same 314 parts, and the finish on each handle, the tap and
+  every metal piece. Interiors passes 10,768 checks; the whole suite passes 692.
+
+**The three, as they stand.** Silver is unchanged. Chrome and gold are first values for Studio's pictures, not
+approved:
+
+| Finish | Colour (red, green, blue) | Shine | Aim |
+|---|---|---|---|
+| **Silver** (what the condo comes with) | 202, 201, 199 | 0.05 | Today's smooth neutral grey, pictures 43 and 44. Unchanged. |
+| Chrome (to try) | 238, 236, 231 | 0.2 | Brighter and shinier, clearly different from silver, not blue on a computer. |
+| Gold (to try) | 196, 156, 86 | 0.05 | A warm brushed brass like picture 33, reading gold on a computer and a phone. |
+
+None of them uses Roblox's Metal. Phones draw Metal with weak reflections, so its tint shows: the warm Metal in
+picture 33 read brass on the phone and grey on a computer (section 14). The finishes are smooth colours, which look
+the same on both. Chrome's extra shine is the risk, because shine shows the sky's blue (section 14, try 5). If it
+reads blue, the next tries are less shine or a warmer white.
+
+**Interior Design's next Studio turn, after the coming save** (the coming version keeps silver as it is now):
+1. Put main's `Shared.Config.Interiors` and `Shared.Util.InteriorLayout` into Studio. With `finish = "Silver"` they
+   draw exactly what Studio draws now.
+2. Take each finish from picture 43's spot on a computer, and from picture 44's spot on the simulated iPhone 17 Pro
+   sideways in the testers' visit.
+3. Put the pictures side by side for Julie: silver, chrome and gold, computer and phone.
+4. Upload nothing.
+
+**Not decided (nothing proposed as approved):**
+- Whether a finish costs money, and how much.
+- Whether the bathroom's taps follow the kitchen's finish.
+- Where a player's choice is saved and shown on the Home pages. That's for Gameplay and Department 12 to agree with
+  Interior Design, and they build nothing until Julie has seen the pictures. Interior Design's suggestion for that
+  talk: the finish goes in the home's interior record (InteriorRecord) next to its look, and a name the game doesn't
+  know draws silver, as here.
