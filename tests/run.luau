@@ -23910,6 +23910,8 @@ test("Level 15's walk: four dogs, Duke home last, along sidewalks about as long 
 		eq(#call.collect == 4 and call.collect[1] == caller, true, `{caller}'s dog and three more`)
 		eq(table.find(call.collect, "Young") ~= nil, true, "Skip comes along")
 		eq(call.home[4], "Ellis", "Duke is home last")
+		-- (from Skip's to the garden the trail cut along Duke's garden wall: Studio, 2026-12-28)
+		eq(call.collect[3] == "Young" and call.collect[4] == "Ellis", true, "Skip joins before Duke, on the way")
 		for _, owner in call.collect do
 			eq(NPCs[owner].dog ~= nil and DogWalks.DOORS[owner] ~= nil, true, `{owner}'s dog, and where it waits`)
 		end
