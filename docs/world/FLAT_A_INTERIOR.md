@@ -590,8 +590,9 @@ kitchen B is out.**
   telling her it changed. **Her word on the new finish is open until her visit.** Until then the place and main
   hold try 6.
 - **Not approved yet:** the table, the bed and the condo as a whole. Those come after Julie's visit.
-- **Kitchen B's models go** from `ServerStorage.InteriorDesignCandidates` (KitchenB, and the generated Table and
-  Chair, which SampleTableForFour already copies) at Interior Design's next Studio turn, after QA's. **Kept:**
+- **Kitchen B's models are gone** from `ServerStorage.InteriorDesignCandidates`: KitchenB, and the generated Table
+  and Chair, which SampleTableForFour already copies. They were removed by exact path in Studio's Edit at 22:07,
+  2026-12-27, after QA's turn and before the save, and nothing pointed at them. **Kept:**
   `InteriorDesignCandidates.Replaced` (the old SampleTableForFour) until Julie approves the table. It stays in
   ServerStorage, where no player can reach it.
 - **No longer drawn by kitchen A, kept, not deleted:** the six first kitchen models in `ServerStorage.InteriorProps`
