@@ -303,8 +303,9 @@ Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed n
 Interiors.METAL_FINISHES = {
 	-- the pale one with a little more shine, leaning warm against the sky's blue in it (first tried as chrome)
 	Silver = { material = "SmoothPlastic", color = { 238, 236, 231 }, reflectance = 0.2 },
-	-- the mid grey, a touch of shine (the condo's metal from 2026-12-27 until the swap, first called silver)
-	Chrome = { material = "SmoothPlastic", color = { 202, 201, 199 }, reflectance = 0.05 },
+	-- a deeper plain steel grey, a touch of shine (Julie's choice, 2026-12-28: option E, so chrome stands apart
+	-- from silver; it was 202, 201, 199, which read nearly the same as silver; FLAT_A_INTERIOR.md section 16)
+	Chrome = { material = "SmoothPlastic", color = { 154, 155, 156 }, reflectance = 0.05 },
 	-- a warm brushed brass, as picture 33 read on the phone; smooth, so it reads gold on a computer too,
 	-- where a warm Metal turned grey
 	Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },

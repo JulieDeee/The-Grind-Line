@@ -926,7 +926,10 @@ unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to
   Chrome changes only on her yes.
 
 **Julie's yes to three more (through Executive Development, 2026-12-28, evening; on the branch
-`interior/bath-handles-tiles`, for the save after the one QA is checking; chrome stays as it is):**
+`interior/bath-handles-tiles`, for the save after the one QA is checking):**
+- **Chrome is E,** 154, 155, 156 with shine 0.05, in both rooms (Julie's choice, through Executive Development,
+  2026-12-28). It was 202, 201, 199. The prices don't change. On the computer and the phone it reads as plain
+  grey steel, 22 from silver on the fridge (it was 6).
 - **The towel rail and the mirror's edge are on,** in the bathroom's metal (`Interiors.BATH_EXTRAS`). The flat
   is at 318 of its 320 parts. Each can still be switched off alone.
 - **The bathroom's tiles are a shade warmer and darker:** 214, 210, 202, was 230, 228, 222 (picture 16). That's
