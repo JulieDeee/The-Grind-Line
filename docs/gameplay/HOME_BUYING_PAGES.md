@@ -1,12 +1,12 @@
 # The home buying pages on the phone (Department 12, 2026-12-27)
 
-**Status: built and tested on the branch `phone/home-buying`, repo only.** Nothing is in Studio and nothing is switched on. The pages are the ones
+**Status: on main, repo only, switched off.** Nothing is in Studio. The pages are the ones
 Julie approved on 2026-12-27, with her changes from the same day: no welcome gift, the trade-in's amount open, no selling page.
 
 One switch opens everything: `Levels.HOMES_FOR_SALE` (Gameplay's). While it's off, the Home app is today's, no bar or call exists, and nothing is
 asked of the server. What the server answers is in [HOME_BUYING_SERVER.md](HOME_BUYING_SERVER.md).
 
-**Order on main:** `gameplay/home-buying` first, then this branch (it already contains it).
+**In Studio:** these files go in together with the server part's 18 (HOME_BUYING_SERVER.md), in one turn.
 
 ## 1. What a player sees
 
