@@ -31373,6 +31373,10 @@ test("a course's certificate: to be shown from the moment it's passed until it h
 	local later = Rules.view(data, course, now)
 	eq(later.certificate ~= nil and later.certificate.xp == nil, true, "on a later visit: no XP a second time")
 	eq(later.earnedAt == 7 and later.credential == "Certified Forklift Operator", true, "its day and its words")
+	local driving = table.clone(now) :: any
+	driving.underway = { stage = 1, say = "Raise the forks", done = 1, of = 4 }
+	eq(Rules.view(data, course, driving).certificate, nil, "not in front of somebody who's driving")
+	eq(Rules.view(data, course, now).certificate ~= nil, true, "it comes once they're done")
 	eq(Rules.seen(data, course), true, "it has been up")
 	eq(Rules.view(data, course, now).certificate, nil, "never again by itself")
 	eq(Rules.seen(data, course), false, "and once is enough")

@@ -136,7 +136,8 @@ end
 --   say, done, of   while it runs: what to do now, and how much of the stage is done
 --   certificate   the certificate is to be shown now, once: { xp = 250 } when they've just passed, {} for a
 --            player who passed on an earlier visit. The words are the course's (`certificate`, `credential`),
---            the day is `earnedAt`. It stays here until TrainingAction "Seen"
+--            the day is `earnedAt`. It stays here until TrainingAction "Seen", but never while they're on the
+--            course again: nothing comes up in front of someone who's driving (Transportation & Logistics)
 function TrainingRules.view(data: any, course: any, now: Now): { [string]: any }
 	local held = TrainingRules.holds(data, course.id)
 	local underway = now.underway
@@ -169,7 +170,7 @@ function TrainingRules.view(data: any, course: any, now: Now): { [string]: any }
 		say = if underway then underway.say else nil,
 		done = if underway then underway.done else nil,
 		of = if underway then underway.of else nil,
-		certificate = if TrainingRules.certificateDue(data, course)
+		certificate = if not underway and TrainingRules.certificateDue(data, course)
 			then { xp = if now.justPassed then course.xp else nil }
 			else nil,
 	}
