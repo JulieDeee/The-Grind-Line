@@ -216,14 +216,16 @@ type Job = {
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
 	-- (Level 15; every window job since 2026-12-28) which window each patch of glass is on and where a player
 	-- stands for it, the order round the building at each step (Util/WorkRoute) with, until it's worked out, how
-	-- far each window is on foot, and the window the player last worked at
+	-- far each window is on foot, the window the guide is on (`lead`) and another the player is at (`other`:
+	-- Led.worked), and the window the last clean patch was on
 	windowOf: { [number]: number }?,
 	standAt: { [number]: Vector3 }?,
 	rounds: {
 		[number]: {
 			order: { number },
 			at: number,
-			last: number?,
+			lead: number?,
+			other: { window: number, since: number, last: number }?,
 			walk: { from: Vector3, places: { Vector3 }, far: { number }, waiting: number, since: number }?,
 		},
 	}?,
@@ -4072,7 +4074,8 @@ end
 
 -- (Level 15; every window step since 2026-12-28) The window to do next, from the first moment. The windows go
 -- one after another round the building, the closest on foot first, and the wipe comes back the same way
--- (Util/WorkRoute). A player who goes to another window is led on from there, and back to the ones left.
+-- (Util/WorkRoute). It stays on a window until that's done; a player who goes and works at another one
+-- (Led.worked) is led on from there, and back to the ones left.
 -- Returns a patch of that window still to do: the one the player gets to first, the lowest there (which the
 -- washer gets to last). nil for a moment at the start, while the closest is found.
 Led.WAIT = 2 -- seconds at most
@@ -4105,6 +4108,7 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		local before = if same then rounds[same] else nil
 		if before then
 			round = { order = WorkRoute.back(before.order), at = 1 }
+			round.at = table.find(round.order, job.glassLast :: any) or 1 -- (from where the player is)
 		else
 			-- each window by where a player stands at its middle
 			local names, places, total = {}, {}, {}
@@ -4135,11 +4139,8 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		end
 		round.order, round.walk = order, nil
 	end
-	if job.glassLast and job.glassLast ~= round.last then
-		round.last = job.glassLast
-		round.at = table.find(round.order, job.glassLast) or round.at
-	end
 	local window = WorkRoute.next(round.order, round.at, left)
+	round.lead = window
 	local lead = job.dirtLead
 	if
 		lead
@@ -4151,6 +4152,35 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		return lead
 	end
 	return if window then left[window] else nil
+end
+
+-- (2026-12-28, the first walk in Studio) A patch is clean. The tool also reaches the edge of the window next to
+-- the guide's, and washes the ones a player walks past: neither is a choice. Taking it for one left ten patches
+-- behind on the first window, a long walk back at the end. The guide goes to another window only when the
+-- player has worked there for a while and not touched the guide's own.
+Led.CHOSEN, Led.PAUSE = 3, 1.5 -- seconds at it, with no longer stop than this
+function Led.worked(job: Job, index: number)
+	local window = job.windowOf and job.windowOf[index]
+	local round = job.rounds and job.rounds[job.step]
+	if not window then
+		return
+	end
+	job.glassLast = window
+	if not round or round.walk or not round.lead then
+		return
+	elseif window == round.lead then
+		round.other = nil
+		return
+	end
+	local now, other = os.clock(), round.other
+	if not other or other.window ~= window or now - other.last > Led.PAUSE then
+		other = { window = window, since = now, last = now }
+		round.other = other
+	end
+	other.last = now
+	if now - other.since >= Led.CHOSEN then
+		round.at, round.other = table.find(round.order, window) or round.at, nil
+	end
 end
 
 local function farDirt(player: Player, job: Job): number?
@@ -5654,7 +5684,7 @@ local function clearSpots(player: Player, indices: unknown)
 			job.counts[s] += 1
 			job.earned[s] += 1
 			table.insert(accepted, index)
-			job.glassLast = job.windowOf and job.windowOf[index] or job.glassLast
+			Led.worked(job, index)
 			if step.kind == "Setup" and step.putAway then
 				putAwayPiece(job, index) -- (Level 12) a delivery's box, in its place at the business
 			elseif step.kind == "Setup" then

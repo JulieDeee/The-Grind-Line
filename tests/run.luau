@@ -23253,6 +23253,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	eq(job.step, 2, "swept")
 	eq(counted > 0, true, "the last few were counted")
 	-- the windows: a pin on the next from the start, out of the doors and once round
+	local spilled = 0
 	local function round(range: any): ({ any }, number)
 		local order, walked, steps = {}, 0, 0
 		world.advance(0.5)
@@ -23271,6 +23272,24 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 				end
 			end
 			eq(#list > 0, true, "there's glass to do there")
+			-- (the first walk in Studio) the washer's edge wets the next window too, last of all: the guide stays
+			local spare: { [any]: number }, wet = {}, 0
+			for i = range.first, range.last do
+				if not job.cleared[i] then
+					spare[job.windowOf[i]] = (spare[job.windowOf[i]] or 0) + 1
+				end
+			end
+			for i = range.first, range.last do
+				local w = job.windowOf[i]
+				if wet < 3 and w ~= window and not job.cleared[i] and spare[w] > 8 then
+					if (V.new(job.spots[i].X, at.Y, job.spots[i].Z) - at).Magnitude < 6 then
+						table.insert(list, i)
+						spare[w] -= 1
+						wet += 1
+					end
+				end
+			end
+			spilled += wet
 			if order[#order] ~= window then
 				eq(table.find(order, window), nil, "never back to one that's done")
 				eq(info.count.done, #order, `{#order} of 10 done`)
@@ -23284,6 +23303,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	end
 	local washed, far = round(wash)
 	eq(#washed, 10, "10 windows washed, each once")
+	eq(spilled > 10, true, `{spilled} patches wetted on the window beside the guide's`)
 	local sides = {}
 	for _, window in washed do
 		for i = wash.first, wash.last do
@@ -23307,6 +23327,65 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	world.advance(def.estimatedSeconds)
 	eq(JobService.getJob(p), nil, "done")
 	eq(world.data[p].Bank >= def.pay, true, "paid")
+
+	-- again, by a player who'd rather start at another window: after a few seconds' work there, the guide goes
+	-- on from it, and back to the ones left
+	world.advance(20)
+	eq(JobService.reserve(p, site), true, "the same place again")
+	JobService.begin(p, { id = "2", npcId = "Parker", jobId = "LakesideSweep", siteId = site })
+	job = JobService.getJob(p)
+	world.moveTo(p, -323, 3.8, -700)
+	world.advance(1)
+	while job.step == 1 do
+		for i = job.steps[1].first, job.steps[1].last do
+			if not job.cleared[i] then
+				world.moveTo(p, job.spots[i].X, 3.8, job.spots[i].Z)
+				world.advance(1)
+				world.send(p, "JobAction", { i })
+				break
+			end
+		end
+	end
+	wash = job.steps[2]
+	world.advance(0.5)
+	local function led(): (any, any)
+		local to = world.last("JobUpdate").target
+		for i = wash.first, wash.last do
+			if (job.standAt[i] - to).Magnitude < 0.1 then
+				return job.windowOf[i], to
+			end
+		end
+		return nil, nil
+	end
+	eq(led(), washed[1], "the closest first, as before")
+	-- (the biggest one farther on, though not the last)
+	local glass, place = {}, 0
+	for k = 3, 9 do
+		local list = {}
+		for i = wash.first, wash.last do
+			if job.windowOf[i] == washed[k] then
+				table.insert(list, i)
+			end
+		end
+		if #list > #glass then
+			glass, place = list, k
+		end
+	end
+	local mine = washed[place]
+	eq(#glass >= 10, true, `a window with some work in it: {#glass}`)
+	world.moveTo(p, job.standAt[glass[1]].X, 3.8, job.standAt[glass[1]].Z)
+	world.advance(1)
+	for k, i in glass do
+		world.moveTo(p, job.standAt[i].X, 3.8, job.standAt[i].Z)
+		world.send(p, "JobAction", { i })
+		world.advance(0.5)
+		if k == 4 then
+			eq(led(), washed[1], "two seconds at another window: not yet a choice")
+		elseif k == 9 then
+			eq(led(), mine, "it's theirs now")
+		end
+	end
+	eq(led(), washed[place + 1], "and on from there")
 end)
 
 test("The window repair: the front done whole, The Copper Spoon's six, and four jobs' nearer work first", function()
