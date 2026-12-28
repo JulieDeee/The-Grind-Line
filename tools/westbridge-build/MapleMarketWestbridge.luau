@@ -764,7 +764,8 @@ local function dressEnd(parent, ef, w, h, sign)
 	local e = WB.model(parent, "EndPanel")
 	Build.box(e, "Face", ef, V(-w / 2, 0, 0), V(w / 2, h, 0.04), { color = MAPLE_GREEN })
 	Build.box(e, "Panel", ef, V(-w / 2 + 0.25, 0.5, 0.04), V(w / 2 - 0.25, h - 0.35, 0.07), { color = MAPLE_GREEN:Lerp(Color3.new(1, 1, 1), 0.1) })
-	Build.box(e, "Cap", ef, V(-w / 2 - 0.05, h, -0.3), V(w / 2 + 0.05, h + 0.12, 0.1), TOP_WOOD)
+	-- the cap flush with the sides (the 6.1 aisle keeps its width), over the end's 0.16 and 0.1 proud of it
+	Build.box(e, "Cap", ef, V(-w / 2, h, -0.18), V(w / 2, h + 0.12, 0.1), TOP_WOOD)
 	if sign then shopSign(e, ef * CFrame.new(0, sign.y, 0.07 + 0.06 / 2 + 0.005), sign.w, sign.h, sign.text, 0.06) end
 	return e
 end
