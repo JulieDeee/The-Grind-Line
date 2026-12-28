@@ -17,7 +17,7 @@ pauses. The framework pays by the nearest 15 seconds.
 | `CopperSpoonInside`, Level 13 | 135 to 139.7 s | 135 | $280, 205 XP: fits |
 | `CommercialMotorsCare`, Level 14 (steps swapped) | 133.3 s | 135 | $280, 205 XP: fits |
 | `CollisionCare`, Level 14 (steps swapped) | 114 and 120.0 s | 120 | $250, 185 XP: fits |
-| `AutoServiceCare`, Level 14 (steps swapped) | about 126 to 135 s, five times | 135 | $280, 205 XP: fits |
+| `AutoServiceCare`, Level 14 (steps swapped) | 125 to 135 s, seven times | 135 | $280, 205 XP: fits |
 | `TravelCenterGrounds`, Level 13 (steps swapped) | 151.5 s | 150 | $315, 225 XP: fits |
 | `TravelCenterWindows`, Level 11 | about 117 s | 120 | $250, 185 XP: fits |
 | `StarLaundrySweep`, Level 12 | about 91 s | 90 | $190, 150 XP: fits |
