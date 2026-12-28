@@ -1653,6 +1653,16 @@ local function showCleared(w: Work, index: number)
 		decal.Transparency = 1
 		TweenService:Create(decal, TweenInfo.new(0.25), { Transparency = full }):Play()
 		w.visuals[index] = soap
+		-- (Level 15) Washed in one go: the film dries clear by itself, with no wipe.
+		if w.def.steps[w.stepOf[index]].dries then
+			task.delay(if w.loading then 0 else 1.2, function()
+				if w.visuals[index] == soap and soap.Parent then
+					w.visuals[index] = nil
+					fadePatch(soap, 0.8)
+					burst(w, index, "Sparkle")
+				end
+			end)
+		end
 		-- A fine mist of soapy water off the sleeve now and then.
 		if index % 2 == 0 then
 			burst(w, index, "Splash")

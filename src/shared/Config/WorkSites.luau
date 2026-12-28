@@ -53,6 +53,9 @@ export type Site = {
 	-- how the job card names the place.
 	yards: { string }?,
 	called: string?,
+	-- and what their leaves are blown off after the lawns, of each home's lot: its `FrontWalk`, its `Driveway`. The
+	-- places the leaves and the front windows are done at are the job's own name with "Leaves" and "Windows".
+	paving: { string }?,
 	-- (Level 14) A round of parked work vehicles, one stop after another: each one's name on the job card,
 	-- the model's own name and the folder of Workspace it's somewhere under. The job starts at the first.
 	vehicles: { { name: string, model: string, under: { string } } }?,
@@ -284,6 +287,7 @@ WorkSites.LIST = {
 		jobId = "WillowYardsOneToThree",
 		property = "Willow Crescent yards 1 to 3",
 		yards = { "1 Willow Crescent", "2 Willow Crescent", "3 Willow Crescent" },
+		paving = { "FrontWalk", "Driveway" },
 		called = "Willow Crescent",
 	},
 	{
@@ -291,6 +295,7 @@ WorkSites.LIST = {
 		jobId = "WillowYardsFourToSix",
 		property = "Willow Crescent yards 4 to 6",
 		yards = { "4 Willow Crescent", "5 Willow Crescent", "6 Willow Crescent" },
+		paving = { "FrontWalk" },
 		called = "Willow Crescent",
 	},
 	{
@@ -298,6 +303,7 @@ WorkSites.LIST = {
 		jobId = "WillowYardsSevenToNine",
 		property = "Willow Crescent yards 7 to 9",
 		yards = { "7 Willow Crescent", "8 Willow Crescent", "9 Willow Crescent" },
+		paving = { "FrontWalk", "Driveway" },
 		called = "Willow Crescent",
 	},
 	{
@@ -305,6 +311,7 @@ WorkSites.LIST = {
 		jobId = "OakLaneYards",
 		property = "Oak Lane front yards",
 		yards = { "12 Oak Ln", "14 Oak Ln", "16 Oak Ln", "18 Oak Ln" },
+		paving = { "FrontWalk" },
 		called = "Oak Lane",
 	},
 	{
@@ -312,6 +319,7 @@ WorkSites.LIST = {
 		jobId = "BirchCourtYards",
 		property = "Birch Court front yards",
 		yards = { "3 Birch Ct", "5 Birch Ct", "7 Birch Ct", "9 Birch Ct" },
+		paving = { "FrontWalk" },
 		called = "Birch Court",
 	},
 	{

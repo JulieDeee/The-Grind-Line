@@ -253,6 +253,11 @@ local WINDOW_JOBS = {
 	"EconomyCare",
 	"AcademyCare",
 	"TownHallCare", -- (Level 15)
+	"WillowYardsOneToThree",
+	"WillowYardsFourToSix",
+	"WillowYardsSevenToNine",
+	"OakLaneYards",
+	"BirchCourtYards",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -281,6 +286,11 @@ local BLOWER_JOBS = {
 	-- (Level 15)
 	"ClubPlazaCare",
 	"TownHallCare",
+	"WillowYardsOneToThree",
+	"WillowYardsFourToSix",
+	"WillowYardsSevenToNine",
+	"OakLaneYards",
+	"BirchCourtYards",
 }
 local WASHER_JOBS = {
 	"PressureWashing",

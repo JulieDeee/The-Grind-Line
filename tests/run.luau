@@ -2302,7 +2302,7 @@ test("Combined jobs: a short neighbour as a step at its own place, one lock, mea
 			"bagLeaves(pilesOf(job))",
 			"local site = stepSite(job, job.step)",
 			"else FROM_KIND[step.tool]",
-			"if place and kind == base and not seen[place] then",
+			"if place and kind == base and not seen[place] and not def.stopOf then",
 		}
 	do
 		eq(js:find(needle, 1, true) ~= nil, true, `JobService: {needle}`)
@@ -23463,9 +23463,22 @@ test("Level 15's whole properties: the stops' pay and XP by the framework, where
 			local real = REAL[jobId]
 			eq(if real then math.abs(real.work - job.estimatedSeconds) <= 7.5 else job.estimatedSeconds == want.s[i], true, `{jobId}: its time`)
 			eq(job.pay == wantPay and job.xp == wantXp, true, `{jobId}: ${wantPay} and {wantXp} XP`)
-			eq(job.skills.Landscaping == wantMain and job.skills.CustomerService == 10, true, `{jobId}: its skills`)
+			eq(job.skills.Landscaping + job.skills.Cleaning == wantMain and job.skills.CustomerService == 10, true, `{jobId}: its skills`)
 			eq(job.minSeconds <= job.estimatedSeconds * 0.45, true, `{jobId}: its minimum is well under its time`)
-			eq(#job.steps == 1 and job.steps[1].kind == "Grass" and job.led == true, true, `{jobId}: mowing, led from yard to yard`)
+			-- (Julie, 2026-12-28: the same pay, with leaves and windows until the time fits it)
+			local kinds = {}
+			for _, step in job.steps do
+				table.insert(kinds, step.kind)
+			end
+			eq(table.concat(kinds, " "), "Grass Blow Grime", `{jobId}: the lawns, the leaves, the windows`)
+			eq(job.steps[1].from == nil and job.steps[2].from == `{jobId}Leaves` and job.steps[3].from == `{jobId}Windows`, true, `{jobId}: each at its own place`)
+			eq(job.steps[3].dries == true and job.led == true, true, `{jobId}: washed in one go, and led from yard to yard`)
+			eq(job.steps[3].ahead, if home then 4.25 else 3, `{jobId}: over Maplewood's flower beds; from the porch on the crescent`)
+			for _, item in withLevel15(true, "Items").LIST do
+				if table.find(item.jobs, "TownHallCare") then
+					eq(table.find(item.jobs, jobId) ~= nil, true, `{jobId}: {item.id} is used on it too`)
+				end
+			end
 			eq(MessageTexts.FAMILY[jobId], "Lawn", `{jobId}: its thank-you`)
 			pay += job.pay
 			xp += job.xp
@@ -23476,6 +23489,9 @@ test("Level 15's whole properties: the stops' pay and XP by the framework, where
 				end
 			end
 			eq(site.address, npc.address, `{jobId}: {npc.id}'s`)
+			local driveways = table.find(site.paving, "Driveway") ~= nil
+			eq(table.find(site.paving, "FrontWalk") ~= nil, true, `{jobId}: the front walks`)
+			eq(job.steps[2].label:find("driveways", 1, true) ~= nil, driveways, `{jobId}: the card says what's blown clean`)
 			for _, address in site.yards do
 				eq(yards[address], nil, `{address}: once`)
 				yards[address] = true
@@ -23710,6 +23726,27 @@ local function propertyWorld(services: any?, on: boolean?): any
 		prepare = function(w: any)
 			local town = w.new("Model")
 			town.Name, town.Parent = "Westbridge", w.workspace
+			-- each home's front: a walk and a driveway to the street, two beds by the house, its windows
+			local function front(lot: any, x: number, z: number, toStreet: number)
+				local function add(name: string, dx: number, dz: number, sx: number, sz: number, y: number)
+					local part = w.new("Part")
+					part.Name, part.Size, part.Position = name, V.new(sx, 0.1, sz), V.new(x + dx, y, z + dz * toStreet)
+					part.Parent = lot
+				end
+				add("FrontWalk", 0, 0, 4, 12, 0.2)
+				add("Driveway", 10, -4, 6, 14, 0.2)
+				add("GardenBed", -5, -8, 6, 3, 0.5)
+				add("GardenBed", 5, -8, 6, 3, 0.5)
+			end
+			-- the glass: { across, up, wide, high }, on a wall that looks out along z (`toStreet`), or x for a side one
+			local function glass(wall: any, x: number, z: number, list: { { number } })
+				for _, g in list do
+					local part = w.new("Part")
+					part.Name, part.Material = "Glass", rbx.Enum.Material.Glass
+					part.Size, part.Position = V.new(g[3], g[4], 0.04), V.new(x + g[1], g[2], z)
+					part.Parent = wall
+				end
+			end
 			for i = 1, 9 do
 				local home, lot, lawn = w.new("Model"), w.new("Model"), w.new("Part")
 				home:SetAttribute("HomeId", `WillowCrescent{i}`)
@@ -23718,15 +23755,38 @@ local function propertyWorld(services: any?, on: boolean?): any
 				lot.Name, lot.Parent = "Lot", home
 				lawn.Name, lawn.Size, lawn.Position = "FrontLawn", V.new(12, 0.2, 12), V.new(-500 + i * 30, 0.1, -1100)
 				lawn.Parent = lot
+				front(lot, -500 + i * 30, -1100, 1)
+				local shell = w.new("Model")
+				shell.Name, shell.Parent = "Shell", home
+				-- the kitchen's and the living room's, the strip over the front door, one upstairs
+				glass(shell, -500 + i * 30, -1112, { { -5, 4.7, 7.1, 4.9 }, { 5, 4.7, 5.6, 4.9 }, { 0, 9, 4.2, 0.4 }, { 5, 15, 5.6, 4.9 } })
 			end
+			local maplewood = w.new("Model")
+			maplewood.Name, maplewood.Parent = "Maplewood", w.workspace
 			for i, address in { "12 Oak Ln", "14 Oak Ln", "16 Oak Ln", "18 Oak Ln", "3 Birch Ct", "5 Birch Ct", "7 Birch Ct", "9 Birch Ct" } do
 				local area = w.part("MowArea", i * 30, 0.1, if i > 4 then 100 else 0, { JobType = "LawnMowing", Address = address })
 				area.Size = V.new(12, 0.2, 12)
+				local lot, house, wall = w.new("Model"), w.new("Model"), w.new("Model")
+				lot.Name, lot.Parent = `Lot{i}`, area.Parent
+				area.Parent = lot
+				local z = if i > 4 then 100 else 0
+				front(lot, i * 30, z, -1)
+				house:SetAttribute("Address", address)
+				house.Name, house.Parent, wall.Name, wall.Parent = `House{i}`, maplewood, "FrontWall", house
+				rawset(house, "GetPivot", function()
+					return rbx.CFrame.new(i * 30, 5, z + 25)
+				end)
+				glass(wall, i * 30, z + 12, { { -5, 4.7, 3, 4.9 }, { 5, 4.7, 3, 4.9 }, { 5, 16, 3, 4.9 } })
 			end
+			local ceiling = { IsA = function(_, class: string) return class == "BasePart" end, CanCollide = true, Transparency = 0 }
 			grass = w.new("Part")
 			grass.Name = "Lawn"
 			rawset(w.workspace, "Raycast", function(_, from: any, by: any): any
 				local top = 0.2
+				local indoors = from.Z < -1112 or (from.Z > 12 and from.Z < 40) or from.Z > 112
+				if by.Y > 0 and indoors then
+					return { Position = from + V.new(0, 5, 0), Instance = ceiling, Normal = V.yAxis }
+				end
 				return if from.Y > top and from.Y + by.Y < top
 					then { Position = V.new(from.X, top, from.Z), Instance = grass, Normal = V.yAxis }
 					else nil
@@ -23949,6 +24009,111 @@ test("Level 15: a yard somebody's working at, two players on one property, and M
 	eq(world.ask(e, "PropertyAct", "CarryOn").ok, true, "after it")
 	mow(world, e)
 	eq(world.data[e].Properties.Done.OakLaneYards, true, "the four front yards")
+	noTrouble(world)
+end)
+
+-- (Julie, 2026-12-28: the whole properties "get more work, leaves and windows, until the time fits it")
+test("Level 15: the stops' leaves off the walks, and the front windows along the street, washed in one go", function()
+	local V = require("@lune/roblox").Vector3
+	local world = propertyWorld()
+	local JobService = world.service("JobService")
+	local levels = world.config("Levels")
+	local function play(id: string, at: any, wanted: string, windows: number, homes: number, paved: number)
+		local p = world.join(atFifteen(world, levels), at)
+		world.data[p].Properties = { Asked = { First = 1 }, Wait = 9, Open = id }
+		world.advance(0.5)
+		eq(world.ask(p, "PropertyAct", "CarryOn").ok, true, `{wanted}: on the way`)
+		local job = JobService.getJob(p)
+		eq(job.jobId, wanted, "the nearest stop")
+		local start = world.last("JobUpdate").target
+		world.moveTo(p, start.X, start.Y + 3, start.Z)
+		world.advance(world.config("Properties").LATER_SECONDS + 1)
+		eq(job.phase == "Working" and #job.steps, 3, `{wanted}: the lawns, the leaves, the windows`)
+		local function do_(i: number, y: number)
+			local spot = job.spots[i]
+			world.moveTo(p, spot.X, y, spot.Z)
+			world.advance(0.5)
+			world.send(p, "JobAction", { i })
+		end
+		-- the lawns
+		local lawns = job.steps[1]
+		for i = lawns.first, lawns.last do
+			if job.step == 1 then
+				do_(i, 3.2)
+			end
+		end
+		eq(job.step, 2, `{wanted}: then the leaves`)
+		local leaves = job.steps[2]
+		local seen, n = {}, 0
+		for i = leaves.first, leaves.last do
+			local spot = job.spots[i]
+			local home = math.floor(spot.X / 30 + 0.5) -- (the homes stand 30 apart; a driveway is 7 to 13 across)
+			if not seen[home] then
+				seen[home], n = true, n + 1
+			end
+		end
+		eq(n, homes, `{wanted}: leaves at every home`)
+		local _, work = world.last("WorkUpdate")
+		local piles = work.piles
+		eq(#piles, homes * paved, `{wanted}: a pile beside each walk{if paved > 1 then " and driveway" else ""}`)
+		for i = leaves.first, leaves.last do
+			if job.step == 2 then
+				do_(i, 3.2)
+			end
+		end
+		eq(job.step, 3, `{wanted}: then the windows`)
+		-- from the end of the street the player's at, to the other, each once
+		local glass = job.steps[3]
+		world.advance(2.5) -- (the nearer end is found)
+		local first = p.Character:FindFirstChild("HumanoidRootPart").Position
+		local order, last, turns = {}, nil :: any, 0
+		while JobService.getJob(p) == job and job.counts[3] < glass.needed and turns < 400 do
+			turns += 1
+			local info = world.last("JobUpdate")
+			eq(info.count.windows, windows, `{wanted}: {windows} windows to count`)
+			-- to the pin, and that window's patches, the ones within the pole's reach
+			world.moveTo(p, info.target.X, info.target.Y + 3, info.target.Z)
+			world.advance(0.5)
+			local list = {}
+			for i = glass.first, glass.last do
+				local s = job.spots[i]
+				if not job.cleared[i] and #list < 4 and math.sqrt((s.X - info.target.X) ^ 2 + (s.Z - info.target.Z) ^ 2) < 5 then
+					table.insert(list, i)
+				end
+			end
+			eq(#list > 0, true, `{wanted}: the pin stands before a window left to do`)
+			local window = job.windowOf[list[1] ]
+			if window ~= last then
+				table.insert(order, info.target.X)
+				last = window
+			end
+			world.send(p, "JobAction", list)
+			world.advance(0.6)
+		end
+		eq(#order, windows, `{wanted}: one window after another, each once`)
+		local way = if order[#order] > order[1] then 1 else -1
+		for k = 2, #order do
+			eq((order[k] - order[k - 1]) * way > 0, true, `{wanted}: along the street, never back`)
+		end
+		eq(math.abs(order[1] - first.X) < math.abs(order[#order] - first.X), true, `{wanted}: from the nearer end`)
+		-- never in a flower bed, and in front of the glass
+		for i = glass.first, glass.last do
+			local stand = job.standAt[i]
+			local out = math.abs(stand.Z - job.spots[i].Z)
+			if homes == 4 then
+				eq(math.abs(out - 6) < 0.1, true, `{wanted}: on the lawn before the beds, 6 out (got {out})`)
+			else
+				eq(math.abs(out - 2.5) < 0.1, true, `{wanted}: on the porch, 2.5 out (got {out})`)
+			end
+		end
+		world.leave(p)
+	end
+	play("WillowCrescent", V.new(-470, 3, -1080), "WillowYardsOneToThree", 6, 3, 2)
+	play("WillowCrescent", V.new(-350, 3, -1080), "WillowYardsFourToSix", 6, 3, 1)
+	play("MaplewoodYards", V.new(60, 3, 10), "OakLaneYards", 8, 4, 1)
+	-- the soapy film dries clear by itself on the player's screen: there's no step to wipe it off
+	local client = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
+	eq(client:find("if w.def.steps[w.stepOf[index]].dries then", 1, true) ~= nil, true, "the film dries")
 	noTrouble(world)
 end)
 

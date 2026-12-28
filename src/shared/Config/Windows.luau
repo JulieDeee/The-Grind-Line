@@ -259,6 +259,23 @@ Windows.WHOLE = {
 	["Maple Market"] = { maxSpots = 100 },
 } :: { [string]: { face: { number }?, maxSpots: number } }
 
+-- (Level 15) The front windows of a whole property's homes (Config/WorkSites `yards`): the ones that look out at
+-- the street, at least this wide and high (not the strip of glass over a front door), from the ground. On
+-- Willow Crescent a player stands on the porch, whose railing is 5 out (Residential's measures,
+-- docs/world/HOME_GROUNDS.md). In Maplewood on the porch or on the lawn before the flower beds, never in one
+-- nor closer to it than BED_ROOM.
+Windows.YARDS = {
+	minWidth = 1.5,
+	minHeight = 2,
+	maxSpots = 300,
+	porch = { 2.5, 2, 3 },
+	lawn = { 2.5, 3.5, 4.5, 5, 5.5, 6, 6.5 },
+	bedRoom = 0.9,
+}
+function Windows.forYard(width: number, height: number, facing: number): boolean
+	return facing > 0.9 and width >= Windows.YARDS.minWidth and height >= Windows.YARDS.minHeight
+end
+
 -- Whether a pane that looks out along (x, z) is one of the building's that are done.
 function Windows.faces(address: string, x: number, z: number): boolean
 	local whole = Windows.WHOLE[address]

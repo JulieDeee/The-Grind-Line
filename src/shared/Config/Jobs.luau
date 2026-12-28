@@ -120,6 +120,7 @@ export type Step = {
 	maxPerSecond: number, -- the server refuses spots cleared faster than this
 	threshold: number?, -- fraction of this step's spots to clear (default: the job's)
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
+	dries: boolean?, -- (Level 15) windows washed in one go: the soapy film dries clear by itself, with no wipe
 	-- (Level 11, combined jobs) Worked at a neighbouring place, not the job's own site: a Config/
 	-- Leaves, Floors or Windows BY_JOB key, made into a site of its tool's kind (the leaves' piles
 	-- too). (Level 13) Or an older job's id: the place it works at. The job holds every place on its
@@ -4378,7 +4379,7 @@ local function yards(id: string, def: { [string]: any })
 		pending = LEVEL_15_WAITS,
 		pay = def.pay,
 		xp = def.xp,
-		skills = { Landscaping = def.skill, CustomerService = 10 },
+		skills = { Landscaping = def.skill, Cleaning = 25, CustomerService = 10 },
 		estimatedSeconds = def.seconds,
 		minSeconds = def.minSeconds,
 	})
@@ -4387,18 +4388,34 @@ local function yards(id: string, def: { [string]: any })
 	job.stopOf = def.property
 	job.quiets = def.quiets
 	Jobs[id] = job
+	-- (Julie, 2026-12-28: they keep their pay "and get more work, leaves and windows, until the time fits it")
+	-- After the lawns, the leaves off each home's paving (Config/WorkSites `paving`) and its front windows. The
+	-- windows are washed in one go, and dry clear by themselves: a wipe would be the whole street walked twice
+	-- more, and longer than the pay is for.
+	addSteps(id, "LeafBlowing", `{id}Leaves`, def.leaves)
+	addSteps(id, "WindowCleaning", `{id}Windows`, "Wash the front windows")
+	local steps = Jobs[id].steps
+	table.remove(steps)
+	steps[#steps].dries = true
+	if def.overBeds then
+		steps[#steps].ahead = 4.25 -- from the lawn, over the flower beds (as at Town Hall)
+	end
 end
+-- The leaves' step, by what's paved (Config/WorkSites `paving`).
+local WALKS = "Blow the leaves off the walks"
+local WALKS_AND_DRIVES = "Blow the leaves off the walks and driveways"
 yards("WillowYardsOneToThree", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 1 to 3",
 	label = "Mow the three front yards",
+	leaves = WALKS_AND_DRIVES,
 	place = "Willow Crescent, Westbridge",
 	order = 179,
 	seconds = 150,
 	minSeconds = 65,
 	pay = 315,
 	xp = 225,
-	skill = 125,
+	skill = 100,
 	-- their own yard jobs don't ring for the rest of that visit
 	quiets = {
 		"WillowYardOne",
@@ -4413,49 +4430,55 @@ yards("WillowYardsFourToSix", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 4 to 6",
 	label = "Mow the three front yards",
+	leaves = WALKS,
 	place = "Willow Crescent, Westbridge",
 	order = 180,
 	seconds = 120,
 	minSeconds = 50,
 	pay = 250,
 	xp = 185,
-	skill = 100,
+	skill = 75,
 })
 yards("WillowYardsSevenToNine", {
 	property = "WillowCrescent",
 	name = "Willow Crescent: Yards 7 to 9",
 	label = "Mow the three front yards",
+	leaves = WALKS_AND_DRIVES,
 	place = "Willow Crescent, Westbridge",
 	order = 181,
 	seconds = 135,
 	minSeconds = 60,
 	pay = 280,
 	xp = 205,
-	skill = 115,
+	skill = 90,
 })
 yards("OakLaneYards", {
 	property = "MaplewoodYards",
 	name = "Oak Lane: All Four Front Yards",
 	label = "Mow the four front yards",
+	leaves = WALKS,
+	overBeds = true,
 	place = "Oak Lane, Maplewood",
 	order = 182,
 	seconds = 210,
 	minSeconds = 90,
 	pay = 440,
 	xp = 245,
-	skill = 175,
+	skill = 150,
 })
 yards("BirchCourtYards", {
 	property = "MaplewoodYards",
 	name = "Birch Court: All Four Front Yards",
 	label = "Mow the four front yards",
+	leaves = WALKS,
+	overBeds = true,
 	place = "Birch Court, Maplewood",
 	order = 183,
 	seconds = 210,
 	minSeconds = 90,
 	pay = 440,
 	xp = 245,
-	skill = 175,
+	skill = 150,
 })
 
 -- M8. What each takes the place of.

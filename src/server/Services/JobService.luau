@@ -134,6 +134,7 @@ type Site = {
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
 	maxSpots: number?, -- (Wave A, checkpoint 2) a window job's own spot limit (Config/Windows BY_JOB)
 	glass: Windows.Place?, -- its own place's rules (Config/Windows): `aside`, `stand`, `longer`
+	street: boolean?, -- (Level 15) those panes are several homes', in their order along the street
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
 	floorY: number?, -- an apartment or a floor to sweep: its height (arriving means being on it)
@@ -225,6 +226,7 @@ type Job = {
 			at: number,
 			last: number?,
 			walk: { from: Vector3, places: { Vector3 }, far: { number }, waiting: number, since: number }?,
+			street: boolean?, -- (Level 15) homes in a row (Site `street`), not round one building
 		},
 	}?,
 	glassLast: number?,
@@ -423,7 +425,8 @@ local function customersFor(base: string): { { npc: NPCs.NPCDef, jobId: string }
 				local place = step.from
 				-- (Level 12) a floor's own place is a floor, whatever's done there (a restroom's paper)
 				local kind = if place and Floors.BY_JOB[place] then "FloorSweeping" else FROM_KIND[step.tool]
-				if place and kind == base and not seen[place] then
+				-- ((Level 15) a whole property's are made with its yards, addYardsSite)
+				if place and kind == base and not seen[place] and not def.stopOf then
 					seen[place] = true
 					fromKind[place] = base
 					table.insert(out, { npc = npc, jobId = place })
@@ -1553,33 +1556,124 @@ function SiteMakers.addYardSite(entry: WorkSites.Site, home: string)
 	end
 end
 
+-- (Level 15) What's in a home's front yard: its paving (Config/WorkSites `paving`), with a pile for each part's
+-- leaves on the lawn beside it, near the street; and its front windows (Config/Windows YARDS). nil: something's
+-- missing. `house`: the model its windows are in.
+SiteMakers.PILE_IN, SiteMakers.PILE_BESIDE = 5, 1.8 -- studs in from the paving's street end, and off its side
+type FrontYard = { paving: { BasePart }, piles: { Vector3 }, panes: { Pane }, glass: Windows.Place }
+function SiteMakers.frontYard(
+	lot: Instance,
+	house: Instance,
+	lawn: BasePart,
+	names: { string },
+	overBeds: boolean
+): FrontYard?
+	local walk, bed = lot:FindFirstChild("FrontWalk"), lot:FindFirstChild("GardenBed")
+	if not (walk and walk:IsA("BasePart") and bed and bed:IsA("BasePart")) then
+		return nil
+	end
+	-- the way to the street: along the front walk, away from the beds by the house
+	local front = if walk.Size.X > walk.Size.Z then walk.CFrame.RightVector else walk.CFrame.LookVector
+	if front:Dot(walk.Position - bed.Position) < 0 then
+		front = -front
+	end
+	local side = front:Cross(Vector3.yAxis)
+	local function half(part: BasePart, along: Vector3): number
+		return math.abs(along:Dot(part.CFrame.RightVector)) * part.Size.X / 2
+			+ math.abs(along:Dot(part.CFrame.LookVector)) * part.Size.Z / 2
+	end
+	local paving: { BasePart }, piles: { Vector3 } = {}, {}
+	for _, name in names do
+		local part = lot:FindFirstChild(name)
+		if not (part and part:IsA("BasePart")) then
+			return nil
+		end
+		table.insert(paving, part)
+		local at = part.Position + front * (half(part, front) - SiteMakers.PILE_IN)
+		local off = half(part, side) + SiteMakers.PILE_BESIDE
+		local inward = if side:Dot(lawn.Position - part.Position) >= 0 then 1 else -1
+		local pile: Vector3? = nil
+		for _, way in { inward, -inward } do -- (not up on something that stands there)
+			local spot = at + side * off * way
+			local ground = groundAt(spot.X, spot.Z, true)
+			if not pile or pile.Y - part.Position.Y > 1 then
+				pile = Vector3.new(spot.X, ground, spot.Z)
+			end
+		end
+		table.insert(piles, pile :: Vector3)
+	end
+	local glass: Windows.Place = {
+		building = {},
+		keepOut = {},
+		maxSpots = Windows.YARDS.maxSpots,
+		ground = "",
+		stand = if overBeds then Windows.YARDS.lawn else Windows.YARDS.porch,
+	}
+	if overBeds then
+		local beds, room = {}, Windows.YARDS.bedRoom
+		for _, part in lot:GetChildren() do
+			if part:IsA("BasePart") and (part.Name == "GardenBed" or part.Name == "BedEdging") then
+				local x, z = half(part, Vector3.xAxis) + room, half(part, Vector3.zAxis) + room
+				local c = part.Position
+				table.insert(beds, { x0 = c.X - x, x1 = c.X + x, z0 = c.Z - z, z1 = c.Z + z })
+			end
+		end
+		glass.notOn = beds
+	end
+	local panes: { Pane } = {}
+	for _, pane in windowPanes(house, glass) do
+		if Windows.forYard(pane.width, pane.height, pane.normal:Dot(front)) then
+			table.insert(panes, pane)
+		end
+	end
+	return { paving = paving, piles = piles, panes = panes, glass = glass }
+end
+
 -- (Level 15) The front yards of several homes (Config/WorkSites `yards`): each home's own mowing area, held
--- together, so it waits while anyone works at one of them, and they wait for it.
-function SiteMakers.addYardsSite(entry: WorkSites.Site, yards: { string })
+-- together, so it waits while anyone works at one of them, and they wait for it. With the paving their leaves are
+-- blown off, and their front windows in order along the street: places of their own, for the job's later steps.
+function SiteMakers.addYardsSite(entry: WorkSites.Site, yards: { string }, markers: Folder)
 	local parts: { BasePart }, lots: { Instance }, holds: { string } = {}, {}, {}
+	local homes: { FrontYard }, lawns: { BasePart } = {}, {}
 	for _, home in yards do
-		local lot = homeLot(home)
+		local lot: Instance? = homeLot(home)
 		local lawn = lot and lot:FindFirstChild("FrontLawn")
+		local house: Instance? = nil
 		if lot and lawn and lawn:IsA("BasePart") then
 			table.insert(parts, lawn)
 			table.insert(lots, lot)
 			table.insert(holds, home)
-			continue
+			table.insert(lawns, lawn)
+			house = lot.Parent and (lot.Parent:FindFirstChild("Shell") or lot.Parent)
+		else
+			local mown = sites[siteByAddress[`{home}|LawnMowing`] or ""]
+			if not mown then
+				warn(`[JobService] {entry.jobId}: {home} has no front yard`)
+				return
+			end
+			table.move(mown.parts, 1, #mown.parts, #parts + 1, parts)
+			table.insert(holds, mown.property)
+			table.insert(lawns, mown.parts[1])
+			local building = buildingFor(home)
+			lot = mown.parts[1].Parent
+			house = building and building:FindFirstChild("FrontWall", true)
 		end
-		local mown = sites[siteByAddress[`{home}|LawnMowing`] or ""]
-		if not mown then
-			warn(`[JobService] {entry.jobId}: {home} has no front yard`)
+		local yard = if lot and house
+			then SiteMakers.frontYard(lot, house, lawns[#lawns], entry.paving or {}, #lots == 0)
+			else nil
+		if not yard or #yard.panes == 0 then
+			warn(`[JobService] {entry.jobId}: {home} has no front walk, beds or windows`)
 			return
 		end
-		table.move(mown.parts, 1, #mown.parts, #parts + 1, parts)
-		table.insert(holds, mown.property)
+		table.insert(homes, yard)
 	end
 	local id = `{entry.address}:{entry.jobId}`
+	local property = entry.property or id
 	sites[id] = {
 		id = id,
 		jobType = entry.jobId,
 		address = entry.address,
-		property = entry.property or id,
+		property = property,
 		parts = parts,
 		target = Vector3.zero,
 		home = entry.called,
@@ -1587,6 +1681,49 @@ function SiteMakers.addYardsSite(entry: WorkSites.Site, yards: { string })
 		holds = holds,
 	}
 	siteByAddress[`{entry.address}|{entry.jobId}`] = id
+	local function placeAt(what: string, place: { [string]: any })
+		local name = entry.jobId .. what
+		local placeId = `{entry.address}:{name}`
+		place.id, place.jobType, place.address, place.property = placeId, name, entry.address, property
+		place.target, place.home = Vector3.zero, entry.called
+		sites[placeId] = place :: any
+		siteByAddress[`{entry.address}|{name}`] = placeId
+	end
+	local paving: { BasePart }, piles: { Vector3 }, panes: { Pane } = {}, {}, {}
+	local glass: Windows.Place = table.clone(homes[1].glass)
+	glass.notOn = if glass.notOn then {} else nil
+	for i, yard in homes do
+		table.move(yard.paving, 1, #yard.paving, #paving + 1, paving)
+		table.move(yard.piles, 1, #yard.piles, #piles + 1, piles)
+		-- along the street: the way from this home to the next
+		local a, b = lawns[math.min(i, #lawns - 1)], lawns[math.min(i + 1, #lawns)]
+		local along = b.Position - a.Position
+		table.sort(yard.panes, function(one, other)
+			return one.stand:Dot(along) < other.stand:Dot(along)
+		end)
+		table.move(yard.panes, 1, #yard.panes, #panes + 1, panes)
+		if glass.notOn and yard.glass.notOn then
+			table.move(yard.glass.notOn, 1, #yard.glass.notOn, #glass.notOn + 1, glass.notOn)
+		end
+	end
+	placeAt("Leaves", { parts = paving, piles = piles })
+	local marker = Instance.new("Part")
+	marker.Name = `Windows {entry.jobId}`
+	marker.Anchored = true
+	marker.CanCollide = false
+	marker.CanQuery = false
+	marker.CanTouch = false
+	marker.Transparency = 1
+	marker.Size = Vector3.new(4, 0.2, 4)
+	marker.Position = panes[1].stand
+	marker.Parent = markers
+	placeAt("Windows", {
+		parts = { marker },
+		panes = panes,
+		maxSpots = Windows.YARDS.maxSpots,
+		glass = glass,
+		street = true,
+	})
 end
 
 function SiteMakers.addWorkSites(markers: Folder)
@@ -1605,7 +1742,7 @@ function SiteMakers.addWorkSites(markers: Folder)
 		elseif entry.yards then
 			-- (not before Level 15 is on: nobody can park a bike in a work area, inWorkArea below)
 			if not Jobs[entry.jobId].pending then
-				SiteMakers.addYardsSite(entry, entry.yards)
+				SiteMakers.addYardsSite(entry, entry.yards, markers)
 			end
 			continue
 		end
@@ -4116,10 +4253,15 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 				total[window].n += 1
 				total[window].sum += stand
 			end
+			local site = stepSite(job, job.step)
+			local street = site ~= nil and site.street == true
+			if street then
+				table.sort(names) -- (Level 15) homes in a row, not one building: along the street
+			end
 			for k, window in names do
 				places[k] = total[window].sum / total[window].n
 			end
-			round = { order = names, at = 1, walk = Led.onFoot(at, places) }
+			round = { order = names, at = 1, walk = Led.onFoot(at, places), street = street }
 		end
 		rounds[job.step] = round
 	end
@@ -4129,7 +4271,10 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 			return nil
 		end
 		local names, order = round.order, {}
-		for k, place in WorkRoute.round(walk.places, walk.from, walk.far) do
+		local way = if round.street
+			then WorkRoute.street(#names, walk.far)
+			else WorkRoute.round(walk.places, walk.from, walk.far)
+		for k, place in way do
 			order[k] = names[place]
 		end
 		round.order, round.walk = order, nil
