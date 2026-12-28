@@ -29783,6 +29783,46 @@ test("Level 14 on T&L's own forklift: the course from Start to the credential", 
 	eq(#world.warnings, 0, world.warnings[1] or "")
 end)
 
+test("Level 14 on T&L's own forklift: nobody is left inside the trailer when it closes, and the horn stops", function()
+	local world, driver = realForklift({ "ForkliftService", "ForkliftLink", "TrainingService" }, {
+		CallService = { setPaused = function() end },
+		MessageService = { milestoneSent = function() return true end },
+	})
+	local a = driver.player
+	local academy = world.config("Forklifts").BUILDINGS.Academy
+	local function leaveFrom(x: number, y: number, z: number): any
+		world.moveTo(a, -658, 6, -856)
+		world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+		eq(driver.model() ~= nil, true, "a forklift in the bay")
+		world.moveTo(a, x, y, z)
+		world.send(a, "TrainingAction", "Leave", "ForkliftOperator")
+		eq(driver.model(), nil, "put away")
+		world.advance(5)
+		return a.Character:FindFirstChild("HumanoidRootPart").Position
+	end
+	world.advance(2)
+	-- walked in on foot, then left the course on the phone: out beside the bay
+	for _, z in { -778, -770, -752 } do
+		local at = leaveFrom(-672, 7.7, z)
+		eq(at.Z < -782 and math.abs(at.X - academy.bay.x) < 6, true, `from {z}: beside the bay`)
+	end
+	-- anywhere else, they stay where they are
+	for _, p in { { -672, -790 }, { -658, -856 }, { -690, -800 } } do
+		local at = leaveFrom(p[1], 7, p[2])
+		eq(math.abs(at.X - p[1]) + math.abs(at.Z - p[2]) < 0.01, true, `{p[1]}, {p[2]}: not moved`)
+	end
+	-- the horn, tapped faster than the limit: it's never left sounding
+	world.moveTo(a, -658, 6, -856)
+	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
+	driver.getIn("Academy")
+	for _ = 1, 40 do
+		world.send(a, "ForkliftAction", "Horn", true)
+		world.send(a, "ForkliftAction", "Horn", false)
+	end
+	eq(driver.model():GetAttribute("Horn"), false, "quiet once it's let go")
+	eq(#world.warnings, 0, world.warnings[1] or "")
+end)
+
 test("Level 14 on T&L's own forklift: switched off, only the testers' panel has it, and it gives nothing", function()
 	local world, driver = realForklift({ "ForkliftService", "DriveTestService" }, {}, true)
 	local a = driver.player

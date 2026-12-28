@@ -508,12 +508,30 @@ function ForkliftService.onEvent(callback: (player: Player, event: Event) -> ())
 	table.insert(callbacks, callback)
 end
 
+-- The trailer is open only while they have a forklift there, and a closed, solid box after: someone who has
+-- walked into it comes out beside the bay. (Whoever was driving has been put beside the forklift already.)
+local function outOfTrailer(s: Session)
+	local t = s.building.trailer
+	local humanoid, hrp = humanoidOf(s.player)
+	local character = s.player.Character
+	if not t or not humanoid or not hrp or not character or humanoid.Health <= 0 then
+		return
+	end
+	local p, up = hrp.Position, hrp.Position.Y - s.building.floor
+	if p.X > t.x0 - 1 and p.X < t.x1 + 1 and p.Z > t.z0 - 1.5 and p.Z < t.z1 + 1 and up > 0 and up < t.ceiling + 1 then
+		character:PivotTo(frame(s.building, s.building.bay) * CFrame.new(-3.8, humanoid.HipHeight + hrp.Size.Y / 2, 1))
+	end
+end
+
 function ForkliftService.finish(player: Player)
 	local s = sessions[player]
 	if not s then
 		return
 	end
 	getOut(s, if player.Parent == Players then "Finish" else "Left")
+	if player.Parent == Players then
+		outOfTrailer(s)
+	end
 	sessions[player] = nil
 	s.model:Destroy()
 	tell(player, "End")
@@ -869,7 +887,8 @@ function ForkliftService.Start()
 	Net.event("ForkliftAction").OnServerEvent:Connect(function(player: Player, action: unknown, a: unknown)
 		local s = sessions[player]
 		local run = if type(action) == "string" then ACTIONS[action] else nil
-		if s and s.driving and run and limiter:allow(player) then
+		-- (letting go of the horn always counts: quick taps past the limit would leave it sounding)
+		if s and s.driving and run and ((action == "Horn" and a ~= true) or limiter:allow(player)) then
 			run(s, a)
 		end
 	end)

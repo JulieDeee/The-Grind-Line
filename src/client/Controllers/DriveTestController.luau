@@ -212,7 +212,7 @@ local function fill(data: any)
 		order += 1
 		o.LayoutOrder = order
 	end
-	add(label(list, "Forklift (Level 14, not open yet)", 18, true))
+	add(label(list, "Forklift practice (Level 14)", 18, true))
 	if data.forklift then
 		add(button(list, `End: {data.forklift}`, function()
 			send("EndForklift")
