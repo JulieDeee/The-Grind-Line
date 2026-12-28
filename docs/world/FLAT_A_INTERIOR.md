@@ -870,3 +870,37 @@ version numbers in section 15):
   basin and tap together. The tap stays as it is in every finish unless the vanity is replaced. Nothing changed.
 - **The door handles:** picture 17 shows the bathroom door's gold-coloured handle beside the silver shower. Nothing
   changed.
+
+**Chrome told apart from silver (Executive Development's look at the turn-5 pictures, 2026-12-28; a proposal for
+Julie, nothing changed):**
+- **The problem, measured from the pictures:** silver and chrome show nearly the same light grey. On the fridge door
+  they show as 189, 190, 192 and 173, 173, 174; on the bath's riser 230, 223, 211 and 220, 212, 198. On the colour
+  difference scale (2 is just visible side by side, 10 is easy to see, about 25 reads as another colour at a glance)
+  they are 6 apart in the kitchen and 4 in the bathroom. The phone shows the same as the computer to within 2 or 3,
+  since both finishes are smooth plastic, not Roblox's Metal.
+- **Estimates for other chromes,** from a simple light model fitted to the measured silver and chrome at each spot
+  (gold, measured too, checks to within about 5). All smooth plastic, shine 0.05 unless noted:
+
+| Chrome | Shows on the fridge (phone) | Apart from silver: kitchen / bath | Apart from the white tiles |
+|---|---|---|---|
+| Now: 202, 201, 199 | 175, 175, 175 | 6 / 4 | 7 |
+| A: 184, 188, 196 | 160, 164, 173 | 11 / 10 | 3 (lost on the tiles) |
+| B: 166, 171, 180 | 145, 150, 159 | 16 / 16 | 7 |
+| B with shine 0.1 | 143, 149, 158 | 17 / 18 | 9 |
+| **D: 150, 156, 166** | **132, 137, 147** | **21 / 22** | **13** |
+
+- **What that shows:**
+  - A small step deeper is worse in the bathroom: it matches the tiles.
+  - More shine adds only 1 or 2, and on a computer a shine of 0.1 already shows the sky's blue (section 14).
+  - Only a clearly deeper, cool grey stands apart from both the silver and the tiles.
+- **The proposal:** chrome as D, smooth plastic 150, 156, 166, shine 0.05, with B as the milder choice.
+  - D is cool but not blue: its blue is 16 above its red.
+  - D is a mid grey, far from the very dark greys (36 to 64) that read navy in shade. Its smooth plastic doesn't take
+    on the brass or charcoal that Roblox's Metal shows on phones.
+  - Silver, gold and the prices stay as approved.
+- **Before Julie decides:** pictures of D and B from the turn-5 spots, on a computer and the simulated phone, in a
+  Studio turn Executive Development gives. The picture tool takes `chrome = { r, g, b, shine }`, drawn on the play
+  server only.
+  - If she picks one, two lines change: `Interiors.METAL_FINISHES.Chrome` and the test that pins chrome's colour.
+- **The flat swatches:** `captures/metal-finishes-v156/40-ESTIMATE-chrome-options.png` (estimates, not game
+  pictures).
