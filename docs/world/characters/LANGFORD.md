@@ -338,7 +338,35 @@ or saved, the same three pictures as before, and the two ways of sitting side by
   Development asks her for that with these pictures.
 - **Julie chose (a), the still figure** ("pose a i think", 2026-12-29, through Executive Development;
   APPROVALS_2026-12-29.md, item 2). So he sits as a still figure, with no animation, and World places him.
-- **The seven maps' upload has no answer yet:** nothing is uploaded until Executive Development passes on her yes.
 - **When he goes in, his hands rest on the desk** (Executive Development, 2026-12-29). In the side view of (a) they
   hover a little above the desk's top, so lower them onto it, touching it but not sunk into it. No Studio turn
   for this until he goes in.
+
+### The seven maps, uploaded (2026-12-29)
+
+Julie's "Yes, upload them" (APPROVALS_2026-12-29.md, item 2). World uploaded the seven recoloured maps from
+`captures/langford-2026-12-28/round2/sweater/maps/`, nothing else: not the zip mask, and no copies.
+
+- **How:** each went up as an Image, not a Decal, through Open Cloud.
+- **Moderation:** all seven are **Approved**. Six were approved at once; the right lower arm's was in review at first, then approved.
+- **Names:** each is "Property manager - <part> colour map". The description, the same on all seven, names no person.
+- **The place:** nothing in it changed. The drafts still carry their old maps.
+- **The arm files' names are wrong:** four of them say the wrong arm part. The table follows each map's true part,
+  found by its size and its colours against Studio's own recolour of that part:
+
+| Part | New map (Image) | File in the folder | Size | Old map |
+|---|---|---|---|---|
+| Head | 139254514647054 | `Head-d3a0b51d-new.png` | 2048 | 80425878754876 |
+| UpperTorso | 98605301598413 | `UpperTorso-5675d544-new.png` | 4096 | 88614453995701 |
+| LowerTorso | 102091188764491 | `LowerTorso-8d3d6b64-new.png` | 2048 | 115287924610645 |
+| RightUpperArm | 107187981647692 | `LowerArm-a-81b9b172-new.png` | 2048 | 133042148422627 |
+| LeftUpperArm | 134554198028260 | `LowerArm-b-2e407c3e-new.png` | 2048 | 132472929356301 |
+| LeftLowerArm | 71890531295037 | `UpperArm-a-ccfb654f-new.png` | 2048 | 137530897624238 |
+| RightLowerArm | 106299916965064 | `UpperArm-b-5b099f9d-new.png` | 1024 | 139548909165032 |
+
+**Next, a Studio turn of its own, when Executive Development puts it in the queue:**
+1. Set each new map as the `ColorMap` of its part's SurfaceAppearance on the seated draft. Change nothing else: the
+   shine maps stay as they are.
+2. Seat him in pose (a), with his hands resting on the desk.
+3. Check that the torso's map loads at its full 4096.
+4. Take the pictures again.
