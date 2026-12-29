@@ -17,3 +17,5 @@
 5. **Rowing's rewards and the helper:** **"go ahead and finish rowing rewards and the helper too"**. Both are built switched off, by their approved
    plans (`ROWING_PLAN.md`; `LEVEL_15_IDEAS.md` section 2). Still for Julie's own yes: the five rowing medals' upload, the helper's look and wording,
    and creating its product (199 Robux). They go in the save after the one being built now.
+6. **The five rowing medals:** Julie's own pictures (First Strokes, Lake Regular, Steady Rower, Rowing Champion, Legend of the Lake) may be uploaded:
+   **"Yes, upload them"**. Only these five.
