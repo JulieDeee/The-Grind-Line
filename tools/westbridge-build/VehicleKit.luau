@@ -2201,10 +2201,11 @@ VK.ROW_BOAT = {
 	lock = V(2.12, 1.2, 0.95),
 	models = { Lake = "RowBoatLake", Club = "RowBoatClub" },
 }
--- uploaded 2026-12-28 on Julie's yes. The two meshes are in the model `Meshes`: their own ids are read from it at the
--- start of the boats' Studio turn (Hull = "rbxassetid://...", Oar = "rbxassetid://...")
+-- uploaded 2026-12-28 on Julie's yes. The two meshes came in one model, 131203601836219;
+-- their own ids were read from it on 2026-12-29
 VK.ROW_BOAT_IDS = {
-	Meshes = "rbxassetid://131203601836219",
+	Hull = "rbxassetid://98048309970585",
+	Oar = "rbxassetid://136053140243713",
 	Lake = "rbxassetid://77039437160253",
 	Club = "rbxassetid://93648701910395",
 	Rough = "rbxassetid://92952361363089",
@@ -2212,7 +2213,6 @@ VK.ROW_BOAT_IDS = {
 }
 function VK.rowBoat(kind, ids)
 	ids = ids or VK.ROW_BOAT_IDS
-	assert(ids.Hull and ids.Oar, "VK.rowBoat: read the hull's and the oar's mesh ids from the uploaded model first")
 	local AS = game:GetService("AssetService")
 	local B = VK.ROW_BOAT
 	local m = Instance.new("Model")

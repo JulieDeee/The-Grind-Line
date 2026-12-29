@@ -444,6 +444,11 @@ function DriveTestService.Start()
 		if not fn then
 			return
 		end
+		-- (the list makes way while they row; anything it still sends waits, so nothing lands on the lake)
+		if t.rowing and action ~= "Hello" then
+			send(player, "Stop rowing first")
+			return
+		end
 		-- a vehicle removed some other way is forgotten
 		if t.current and not t.current.model.Parent then
 			t.current = nil

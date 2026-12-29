@@ -204,7 +204,8 @@ local function setupGui()
 		knob.Position = UDim2.new(0.5, off.X, 0.5, off.Y)
 	end
 	pad.InputBegan:Connect(function(input)
-		if finger or (input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1) then
+		-- (a new thumb always takes over: a phone can lose the end of a touch, and the old one would hold the stick for good)
+		if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
 		end
 		finger = input
@@ -228,10 +229,12 @@ local function setupGui()
 			rest()
 		end
 	end)
-	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+	local function letGo()
 		finger = nil
 		rest()
-	end)
+	end
+	gui:GetPropertyChangedSignal("Enabled"):Connect(letGo)
+	UserInputService.WindowFocusReleased:Connect(letGo)
 
 	local stop = Instance.new("TextButton")
 	stop.Name = "Stop"
@@ -388,7 +391,7 @@ local function begin(data: any)
 	local arrow = Instance.new("BillboardGui")
 	arrow.Name = "NextBuoy"
 	arrow.Size = UDim2.fromOffset(64, 38)
-	arrow.StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0)
+	arrow.StudsOffset = Vector3.new(0, 3.2, 0) -- (up the screen: the other offset goes by the part's own way up, and a buoy's body lies on its side)
 	arrow.AlwaysOnTop = true
 	arrow.ResetOnSpawn = false
 	arrow.Parent = player:WaitForChild("PlayerGui")
@@ -508,7 +511,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Every boat near this screen
 ----------------------------------------------------------------------------------------------------
-type Looks = { phase: number, left: number, right: number, heading: number, turn: number, rock: number, wake: Trail? }
+type Looks = { phase: number, left: number, right: number, heading: number, turn: number, rock: number, wake: { Trail }?, rower: Model?, body: BoatDrive.Rower?, mid: number, half: number, toMid: number, toHalf: number, back: number }
 local seen: { [Model]: Looks } = {}
 
 local function joint(at: Instance?, name: string): Motor6D?
@@ -516,22 +519,55 @@ local function joint(at: Instance?, name: string): Motor6D?
 	return if m and m:IsA("Motor6D") then m else nil
 end
 
--- A soft pale line left on the water behind the stern.
-local function wakeOf(body: BasePart): Trail
-	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
-	a.Position, b.Position = Vector3.new(-0.9, 0.06, 5.6), Vector3.new(0.9, 0.06, 5.6)
-	a.Parent, b.Parent = body, body
-	local t = Instance.new("Trail")
-	t.Attachment0, t.Attachment1 = a, b
-	t.FaceCamera = false
-	t.Lifetime = 2.2
-	t.MinLength = 0.3
-	t.LightInfluence = 1
-	t.Color = ColorSequence.new(Color3.fromRGB(214, 228, 222))
-	t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.72), NumberSequenceKeypoint.new(1, 1) })
-	t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 2.4) })
-	t.Parent = body
-	return t
+-- Two fine pale lines left on the water, one off each corner of the stern, spreading and fading.
+local function wakeOf(body: BasePart): { Trail }
+	local wake = {}
+	for _, s in { -1, 1 } do
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Position, b.Position = Vector3.new(1.05 * s, 0.05, 5.3), Vector3.new(1.3 * s, 0.05, 5.3)
+		a.Parent, b.Parent = body, body
+		local t = Instance.new("Trail")
+		t.Name = "Wake"
+		t.Attachment0, t.Attachment1 = a, b
+		t.FaceCamera = false
+		t.Lifetime = 2
+		t.MinLength = 0.5
+		t.LightInfluence = 1
+		t.Color = ColorSequence.new(Color3.fromRGB(214, 228, 222))
+		t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.62), NumberSequenceKeypoint.new(0.4, 0.78), NumberSequenceKeypoint.new(1, 1) })
+		t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 3) })
+		t.Parent = body
+		table.insert(wake, t)
+	end
+	return wake
+end
+
+-- The rower's own measurements, from their joints as they sit leaning `back` (nil for a body without them: the oars
+-- then swing as drawn).
+local function measure(body: BasePart, character: Model, back: number): BoatDrive.Rower?
+	local function at(part: string, name: string): Vector3?
+		local p = character:FindFirstChild(part)
+		local a = p and p:FindFirstChild(name)
+		return if a and a:IsA("Attachment") then body.CFrame:PointToObjectSpace(a.WorldPosition) else nil
+	end
+	local hip = at("HumanoidRootPart", "RootRigAttachment")
+	local shoulder, elbow = at("RightUpperArm", "RightShoulderRigAttachment"), at("RightUpperArm", "RightElbowRigAttachment")
+	local fore, wrist = at("RightLowerArm", "RightElbowRigAttachment"), at("RightLowerArm", "RightWristRigAttachment")
+	local hand, palm = at("RightHand", "RightWristRigAttachment"), at("RightHand", "RightGripAttachment")
+	if not (hip and shoulder and elbow and fore and wrist and hand and palm) then
+		return nil
+	end
+	-- (sat up straight again)
+	local up, behind = shoulder.Y - hip.Y, hip.Z - shoulder.Z
+	return {
+		hipY = hip.Y,
+		hipZ = hip.Z,
+		x = math.abs(shoulder.X),
+		y = up * math.cos(back) + behind * math.sin(back),
+		z = behind * math.cos(back) - up * math.sin(back),
+		arm = (shoulder - elbow).Magnitude + (fore - wrist).Magnitude,
+		hand = (hand - palm).Magnitude,
+	}
 end
 
 local function dress(model: Model, dt: number)
@@ -542,7 +578,7 @@ local function dress(model: Model, dt: number)
 	local _, yaw = root.CFrame:ToOrientation()
 	local l = seen[model]
 	if not l then
-		l = { phase = 0, left = 0, right = 0, heading = yaw, turn = 0, rock = math.random() * 6, wake = nil }
+		l = { phase = 0, left = 0, right = 0, heading = yaw, turn = 0, rock = math.random() * 6, wake = nil, rower = nil, body = nil, mid = 0, half = BoatDrive.SWEEP.half, toMid = 0, toHalf = BoatDrive.SWEEP.half, back = 0 }
 		seen[model] = l
 	end
 	local r = row
@@ -565,40 +601,71 @@ local function dress(model: Model, dt: number)
 	l.left += (left - l.left) * k
 	l.right += (right - l.right) * k
 	local effort = math.max(math.abs(l.left), math.abs(l.right))
+	local seat = model:FindFirstChild("Seat")
+	local humanoid = seat and seat:IsA("Seat") and seat.Occupant
+	local rower = humanoid and humanoid.Parent
+	if rower ~= l.rower then
+		-- (a moment after they sit, so the body is where it stays)
+		l.rower = rower :: Model?
+		l.body = nil
+		if rower then
+			task.delay(0.6, function()
+				if l.rower == rower and rower.Parent and body.Parent then
+					l.body = measure(body, rower :: Model, l.back)
+					l.toMid, l.toHalf = BoatDrive.sweep(FIT, l.body)
+				end
+			end)
+		end
+	end
+	l.mid += (l.toMid - l.mid) * k
+	l.half += (l.toHalf - l.half) * k
 	if effort > 0.06 then
 		l.phase = (l.phase + dt / HANDLING.stroke * (0.45 + 0.55 * effort)) % 1
 	end
 	l.rock += dt
+	local surge = BoatDrive.lean(l.phase) * effort
+	local back = BoatDrive.back(surge)
+	l.back = back
 	for name, pull in { OarLeft = l.left, OarRight = l.right } do
 		local m = joint(body, name)
 		if m then
-			local swing, rise = BoatDrive.oar(l.phase, pull)
+			local along, rise = BoatDrive.oar(l.phase, pull)
 			local share = math.min(1, math.abs(pull) * 4)
 			rise = 0.25 + (rise - 0.25) * share
 			local side = if name == "OarLeft" then -1 else 1
 			-- the blade's height over the water is the oarlock's less the slope of the oar
-			local dip = math.asin(math.clamp((FIT.lock.y - rise) / FIT.outboard, -0.6, 0.6))
+			local dip = BoatDrive.dip(FIT, rise)
+			local swing = l.mid + l.half * along
+			if l.body then
+				-- (in a turn the two oars are at different places in the stroke, and the body can only lean one way)
+				swing = math.min(swing, BoatDrive.within(FIT, l.body, back, dip))
+			end
 			-- (the handle toward the stern is the blade toward the bow)
 			-- and out of the water the blade turns flat for the way back
 			local flat = math.clamp(rise / 0.4, 0, 1) * math.rad(70)
 			m.Transform = CFrame.Angles(0, swing * side, 0) * CFrame.Angles(0, 0, -dip * side) * CFrame.Angles(flat, 0, 0)
+			local hold = body:FindFirstChild(if side > 0 then "RowHoldLeft" else "RowHoldRight")
+			if hold and hold:IsA("Attachment") then
+				hold.CFrame = BoatDrive.hold(FIT, side, swing, dip)
+			end
 		end
 	end
 	-- the water: a slow rock always, the bow up a little with each pull, and over into a turn
-	local surge = BoatDrive.lean(l.phase) * effort
 	local rock = joint(root, "Rock")
 	if rock then
 		rock.Transform = CFrame.new(0, math.sin(l.rock * 1.1) * 0.04, 0)
 			* CFrame.Angles(math.rad(math.sin(l.rock * 0.9) * 0.7 + surge * 0.9), 0, math.rad(math.sin(l.rock * 1.3) * 1.1 - l.turn * math.abs(speed) * 0.35))
 	end
-	-- the rower's back
+	-- the rower, from the hips
 	local lean = body:FindFirstChild("RowLean")
 	if lean and lean:IsA("Attachment") then
-		lean.CFrame = CFrame.new(0, FIT.seat.y + 1.2, FIT.seat.z) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(math.rad(2 + surge * 20), 0, 0)
+		lean.CFrame = CFrame.new(0, FIT.seat.y + 0.2, FIT.seat.z) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(back, 0, 0)
 	end
 	local wake = l.wake or wakeOf(body)
 	l.wake = wake
-	wake.Enabled = math.abs(speed) > 2
+	for _, t in wake do
+		t.Enabled = math.abs(speed) > 2
+	end
 end
 
 ----------------------------------------------------------------------------------------------------

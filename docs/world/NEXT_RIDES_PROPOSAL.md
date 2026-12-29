@@ -96,22 +96,22 @@ deck; Transportation & Logistics checks each one against the lake.
 
 This is a new kind of ride, so it needs the most testing of the three, first on Julie's phone.
 
-**Where it stands (2026-12-28): written and tested on disk, switched off (`Boats.OPEN`), not yet in Studio.** The lake
-as built still matches the plan; nothing on the deck or the shore has to move.
+**Where it stands (2026-12-29): in Studio's Edit, played and timed there, not saved yet, and switched off for players
+(`Boats.OPEN`).** Testers have it at the top of the "Drive test" list. Nothing on the deck or the shore had to move.
 
-| Course | Length of the line | Nearest the shore or deck | A steady rower | An ordinary thumb |
-|---|---|---|---|---|
-| Two Laps | 513 | 9.4 | 58 s | about 1:00 |
-| Buoy Weave | 698 | 12.5 | 1:19 | about 1:25 |
-| Figure Eight | 891 | 9.4 | 1:41 | about 1:48 |
-| Four Laps | 998 | 9.4 | 1:53 | about 1:56 |
+| Course | Length of the line | Nearest the shore or deck | A steady rower, worked out | An ordinary thumb, worked out | An ordinary thumb, rowed in the game |
+|---|---|---|---|---|---|
+| Two Laps | 513 | 9.4 | 58 s | about 1:00 | 1:01 (in the club boat) |
+| Buoy Weave | 698 | 12.5 | 1:19 | about 1:25 | 1:22 |
+| Figure Eight | 891 | 9.4 | 1:41 | about 1:48 | 1:46 |
+| Four Laps | 998 | 9.4 | 1:53 | about 1:56 | 1:58 |
 
-Those are worked out, not rowed by a person: `lune run tools/westbridge-plan/rowing-check` rows them with the game's own
-boat and an unsteady robot thumb. A careless one, who misses buoys and goes back, takes about 2:30 on Four Laps, and about 3:10 at worst.
+No person has rowed them yet: `lune run tools/westbridge-plan/rowing-check` works them out with the game's own boat and an
+unsteady robot thumb, and the last column is the same robot thumb rowing in a Studio play (2026-12-29). A careless one, who misses buoys and goes back, takes about 2:30 on Four Laps, and about 3:10 at worst.
 Every course starts beside the deck's end and finishes at the first buoy past it.
 
 - **The buoys:** nine, eight round the lap and one in the middle. They stand where World's plan has them (`LakeRowingPlan`, agreed
-  2026-12-28), and `Boats.BUOYS` has the same numbers; until World builds them each rower's own screen draws plain ones. The next buoy is lit, with an arrow over it, and must be passed on its
+  2026-12-28), and `Boats.BUOYS` has the same numbers; World built them on 2026-12-29. The next buoy is lit, with an arrow over it, and must be passed on its
   own side (up to 13 studs out). Passing one on the wrong side isn't a fail: it stays lit until it's passed.
 - **On a phone:** the left thumb rows and steers, wherever it lands on the left of the screen; the right thumb looks
   round; "Stop rowing" is at the top right. Keys: W, A, D, S, and F to stop. A controller: the left stick, and B.
@@ -121,8 +121,10 @@ Every course starts beside the deck's end and finishes at the first buoy past it
 - **The models:** `tools/vehicle-assets/row-boat` makes them (one hull and one oar, a picture for each boat). Julie approved both
   looks, then their upload ("Yes, upload them", 2026-12-28). All five files are on Roblox and passed its moderation: the
   meshes 131203601836219, the lake boat's picture 77039437160253, the club boat's 93648701910395, the shine
-  92952361363089 and the metal 83620824227112. `VK.rowBoat` builds the boats from them in their own Studio turn; until
-  then the testers' boat is a plain wooden stand-in.
+  92952361363089 and the metal 83620824227112. `VK.rowBoat` builds the boats from them, and
+  both are in `ServerStorage.GrindLineAssets` (`RowBoatLake`, `RowBoatClub`).
+- **The rower:** palms over the handles, leaning from the hips with each stroke. Each screen measures the rower's own arms
+  and swings the oars only as far as they reach (`BoatDrive.sweep`), so small and tall bodies both keep hold.
 - **For Gameplay:** `BoatService.begin(player, "Lake" or "Club", course)` and its events `Passed`, `Finished` and `Out`.
   Pay, XP, points, taking turns, the hourly limit and which boat are Gameplay's.
 
