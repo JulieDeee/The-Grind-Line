@@ -373,7 +373,11 @@ Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.
     only a small piece of it. **The fix, on disk for the next save:** its meshes' collision becomes their whole box
     (`CollisionFidelity` `Box`), in `interior()` and, for the place as it stands, `S.standSolid()`. The box is the
     stand's own size, which the plan already used, so every way stays as measured. In Studio it gets the same walk
-    again: the widest body straight into it along its length.
+    again: the widest body straight into it along its length. **In Studio since version 158 (not saved; main
+    2f6267d), and QA passed it** (its second part on 158, `docs/gameplay/VERSION_158_SECOND_PART_QA.md`): the
+    widest body stops at lx −7.03 to −7.06 on all four lanes, against the face at −7.63, and every walk around it
+    is clear. With auto-jump on (a player's default), walking straight into it hops over it, as with anything
+    3.2 high; QA notes it, not a fault.
 - **The ways after it** (`lune run tools/westbridge-plan/maple-market-westbridge`, all checks pass):
   - the way behind the counter, past the stand, **5.3** (8.6 before);
   - the stand to the middle shelves 9.2;
