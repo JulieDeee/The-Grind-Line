@@ -228,12 +228,13 @@ WorkSites.LIST = {
 		property = "Star Laundry front lawn",
 	},
 	-- (Level 13) Ms. Parker's lawns: round the tent yard on Commerce Way, and beside the showroom
-	-- (EventRental.luau: lawn top y 0.3; the tents, the fence and the shrubs keep the grass off them).
+	-- (EventRental.luau: lawn top y 0.3; the tents, the fence and the shrubs keep the grass off them.
+	-- 2026-12-28, Julie: the yard's south fence 2.4 north, YARD_SHIFT; the lawn ends at it, both jobs').
 	{
 		address = "Lakeside Event Rentals",
 		jobId = "LakesideGrounds",
 		areas = {
-			{ x0 = -348, x1 = -284, z0 = -749, z1 = -730, y = 0.3 },
+			{ x0 = -348, x1 = -284, z0 = -749, z1 = -732.4, y = 0.3 },
 			{ x0 = -246, x1 = -238, z0 = -728, z1 = -676, y = 0.3 },
 		},
 		property = "Lakeside Event Rentals lawns",
@@ -243,7 +244,7 @@ WorkSites.LIST = {
 		address = "Lakeside Event Rentals",
 		jobId = "LakesideYards",
 		areas = {
-			{ x0 = -348, x1 = -284, z0 = -749, z1 = -730, y = 0.3 },
+			{ x0 = -348, x1 = -284, z0 = -749, z1 = -732.4, y = 0.3 },
 			{ x0 = -246, x1 = -238, z0 = -728, z1 = -676, y = 0.3 },
 		},
 		property = "Lakeside Event Rentals lawns",

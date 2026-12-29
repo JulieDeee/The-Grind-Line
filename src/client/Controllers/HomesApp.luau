@@ -1529,12 +1529,15 @@ BUILD.rooms = function()
 			local price = HomeBuying.price(own.record, room.room, tried.group, tried.finish)
 			local metal = tried.group == "Metal"
 			local where = if metal then HomeBuying.metalPlace(room.room) else room.name
+			local kitchen = metal and Interiors.metalRow(room.room.uses) == "Kitchen"
 			model.trying = {
 				wall = Interiors.get(model.walls.id),
 				floor = Interiors.get(model.floor.id),
 				-- (the kitchen or the bathroom, with its metal)
 				metal = if metal then (Interiors.METAL_FINISHES :: any)[tried.finish] else nil,
-				kitchen = metal and Interiors.metalRow(room.room.uses) == "Kitchen",
+				kitchen = kitchen,
+				tiles = (if kitchen then Interiors.FIXED.Splashback else Interiors.FIXED.Tiles).color,
+				extras = Interiors.BATH_EXTRAS,
 				line = `{finishName(tried.finish)} in your {string.lower(where)}. {if metal
 						and price == 0
 					then "It's yours already"

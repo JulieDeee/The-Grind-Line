@@ -3753,11 +3753,12 @@ Jobs.LakesideYards = commercial("GroundsMowing", {
 	order = 158,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 500,
-	xp = 340,
-	skills = { Landscaping = 75, PropertyMaintenance = 90, Cleaning = 35, CustomerService = 10 },
-	estimatedSeconds = 240,
-	minSeconds = 95,
+	-- (Julie, 2026-12-28, "lower the pay": 15% less grass once the tent yard's fence moved; it was $500 and 340)
+	pay = 470,
+	xp = 320,
+	skills = { Landscaping = 65, PropertyMaintenance = 90, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 225,
+	minSeconds = 90,
 })
 for id, want in
 	{

@@ -6,6 +6,7 @@ example.
 
 **Status:** Executive Development asked for a draft in Studio in World's turn of version 156, with pictures for Julie.
 **Made** in World's turn 3 of the save after 156 (2026-12-28, Edit, not saved), and a second draft in World's short slot after the certificate (try 2c); both wait for Julie ("Generation tries" below).
+**Seen in the office with his own maps recoloured** in World's turn 4 of the save after 159 (2026-12-29, Edit, nothing uploaded or saved), with both ways of sitting, for Julie ("In the office, recoloured" at the end).
 **Players don't see it until Julie says yes:** the draft lives in `ServerStorage.ResidentDrafts.Langford`. It comes
 into his chair only for the pictures, and goes back by its exact path straight after. Nothing about him in the game
 changes: his call, his message and the button at his desk are Gameplay's, and work without the figure
@@ -290,7 +291,7 @@ tools are in Executive Development's notes, `langford-sweater-2026-12-28/`.
 ### What he needs to go in
 
 1. **Julie's yes on the pictures**, and on the uploads if she wants the brighter green.
-2. **A way to sit.** One of these:
+2. **A way to sit.** Julie chose the still figure (2026-12-29; "In the office, recoloured" below). The three were:
    - **A still figure**, no animation and no upload. The seated draft goes into his chair as it is: anchored, the
      joints off, touching nothing (`CanCollide`, `CanQuery`, `CanTouch` false), no name or health shown. He never
      moves, and he looks exactly like the pictures. World places him.
@@ -301,3 +302,71 @@ tools are in Executive Development's notes, `langford-sweater-2026-12-28/`.
    - **A seated idle of his own** (breathing, a glance at the plan, a look up), made with `generate_animation`. It's
      published to the owner's account, which is an upload, so it needs Julie's yes. Drawn as above.
 3. **Gameplay checks the desk's button** with him in the chair. The button works without him today.
+
+## In the office, recoloured (World's turn 4 of the save after 159, 2026-12-29)
+
+Executive Development's yes of 2026-12-28: a short turn with his own maps recoloured on a `GP_` copy, nothing uploaded
+or saved, the same three pictures as before, and the two ways of sitting side by side.
+
+- **Studio took the `EditableImage`s** (no refusal), at the maps' full size, not 1024: maps 4096 and 2048 across
+  loaded and drew whole. So the pictures are as sharp as uploaded maps would be.
+- **Seven maps recoloured in Studio** by the disk recipe above (the same green margin, the same gains, the zip steel):
+  - the sweater, all seven parts: green about (30, 54, 23) became about (62, 82, 52);
+  - the zip: 20,277 texels of the torso's map, from the zip mask on disk, became steel.
+  - Studio reads the maps a shade differently from the disk copies (sums 0.1 to 0.3% apart). The averages match the
+    disk figures.
+- **What it shows:** the sweater reads fern green, close to the portrait, and the zip a thin silver line. The phone
+  view reads as well as the desk one. The door's name plate still reads "MR. LANGFORD PROPERTY MANAGER".
+- **The two ways of sitting**, both in his chair, both recoloured:
+  - **(a) the still figure:** his hands rest on the desk, over the plan, as in the 156 pictures;
+  - **(b) Roblox's own R15 sit** (2506281703), played as Gameplay's `ResidentController` plays a seated resident (the
+    same settings: anchored, nothing colliding, the animation at Idle priority), stepped in Edit, with his hips at the
+    still figure's height. He sits upright with his hands in his lap, under the desk's edge, so from the visitors'
+    side only his shoulders and head show over the desk. It wasn't drawn by the controller itself: that needs a
+    resident entry, which is Gameplay's file.
+  - No animation was generated: (a) looks right.
+- **Cleaned up:** both copies removed by their own references and the seven `EditableImage`s destroyed. `GP_` 0, the
+  place at 72,500 parts before the rowing pieces. `ResidentDrafts` is as it was: the drafts keep their own maps (the
+  torso's is still 88614453995701).
+- **Pictures** (`captures/langford-2026-12-29/`, not committed: the head's map carries his generated face):
+  - `a1`, `a2`: at the desk, before and recoloured; `a3`: the portrait, the draft as it is and recoloured, side by side;
+  - `b1`, `b2`: from the visitors' side, before and recoloured;
+  - `c2`: on the simulated iPhone 17 Pro, from the stair head, recoloured;
+  - `d1` to `d3`: (b) Roblox's sit, from the visitors' side, the side and the stair head; `e1`: (a) from the side;
+  - `f`: (a) and (b) side by side, from the visitors' side and from the side.
+- **To keep the green:** the seven recoloured maps uploaded and set on his parts in Edit, with Julie's yes. Executive
+  Development asks her for that with these pictures.
+- **Julie chose (a), the still figure** ("pose a i think", 2026-12-29, through Executive Development;
+  APPROVALS_2026-12-29.md, item 2). So he sits as a still figure, with no animation, and World places him.
+- **When he goes in, his hands rest on the desk** (Executive Development, 2026-12-29). In the side view of (a) they
+  hover a little above the desk's top, so lower them onto it, touching it but not sunk into it. No Studio turn
+  for this until he goes in.
+
+### The seven maps, uploaded (2026-12-29)
+
+Julie's "Yes, upload them" (APPROVALS_2026-12-29.md, item 2). World uploaded the seven recoloured maps from
+`captures/langford-2026-12-28/round2/sweater/maps/`, nothing else: not the zip mask, and no copies.
+
+- **How:** each went up as an Image, not a Decal, through Open Cloud.
+- **Moderation:** all seven are **Approved**. Six were approved at once; the right lower arm's was in review at first, then approved.
+- **Names:** each is "Property manager - <part> colour map". The description, the same on all seven, names no person.
+- **The place:** nothing in it changed. The drafts still carry their old maps.
+- **The arm files' names are wrong:** four of them say the wrong arm part. The table follows each map's true part,
+  found by its size and its colours against Studio's own recolour of that part:
+
+| Part | New map (Image) | File in the folder | Size | Old map |
+|---|---|---|---|---|
+| Head | 139254514647054 | `Head-d3a0b51d-new.png` | 2048 | 80425878754876 |
+| UpperTorso | 98605301598413 | `UpperTorso-5675d544-new.png` | 4096 | 88614453995701 |
+| LowerTorso | 102091188764491 | `LowerTorso-8d3d6b64-new.png` | 2048 | 115287924610645 |
+| RightUpperArm | 107187981647692 | `LowerArm-a-81b9b172-new.png` | 2048 | 133042148422627 |
+| LeftUpperArm | 134554198028260 | `LowerArm-b-2e407c3e-new.png` | 2048 | 132472929356301 |
+| LeftLowerArm | 71890531295037 | `UpperArm-a-ccfb654f-new.png` | 2048 | 137530897624238 |
+| RightLowerArm | 106299916965064 | `UpperArm-b-5b099f9d-new.png` | 1024 | 139548909165032 |
+
+**Next, a Studio turn of its own, when Executive Development puts it in the queue:**
+1. Set each new map as the `ColorMap` of its part's SurfaceAppearance on the seated draft. Change nothing else: the
+   shine maps stay as they are.
+2. Seat him in pose (a), with his hands resting on the desk.
+3. Check that the torso's map loads at its full 4096.
+4. Take the pictures again.

@@ -286,6 +286,39 @@ return function(given)
 		eq(passed, 0)
 	end)
 
+	test("Level 15's boats: any rower's hands stay on the oars, the whole stroke, going straight and turning", function()
+		local FIT = Boats.FIT
+		-- the arm and shoulder of a tester's body, measured in the game, at sizes from the smallest up
+		for _, size in { 0.85, 0.9, 1, 1.05, 1.3 } do
+			local r = { hipY = 0.9, hipZ = FIT.seat.z, x = 0.91 * size, y = 1.62 * size, z = 0.16 * size, arm = 1.26 * size, hand = 0.59 * size }
+			local mid, half = BoatDrive.sweep(FIT, r)
+			eq(half * 2 > math.rad(50), true, `{size}: a real stroke ({math.deg(half * 2)})`)
+			local worst, short = 0, 0
+			for i = 0, 99 do
+				local back = BoatDrive.back(BoatDrive.lean(i / 100))
+				for _, pull in { 1, 0.4, 0, -0.6 } do
+					local along, rise = BoatDrive.oar(i / 100, pull)
+					local dip = BoatDrive.dip(FIT, rise)
+					local want = mid + half * along
+					local swing = math.min(want, BoatDrive.within(FIT, r, back, dip))
+					if pull == 1 then
+						short = math.max(short, want - swing)
+					end
+					local g = FIT.grip * math.cos(dip)
+					local x = FIT.lock.x - g * math.cos(swing) - r.x
+					local y = FIT.lock.y + FIT.grip * math.sin(dip) - (r.hipY + r.y * math.cos(back) - r.z * math.sin(back)) + r.hand * math.sin(BoatDrive.FINGERS)
+					local z = FIT.lock.z + g * math.sin(swing) - (r.hipZ - r.y * math.sin(back) - r.z * math.cos(back)) - r.hand * math.cos(BoatDrive.FINGERS)
+					worst = math.max(worst, math.sqrt(x * x + y * y + z * z) / r.arm)
+				end
+			end
+			eq(worst <= 0.98, true, `{size}: within the arm ({worst})`)
+			eq(short < math.rad(4), true, `{size}: and the stroke isn't cut short ({math.deg(short)})`)
+		end
+		local mid, half = BoatDrive.sweep(FIT, nil)
+		eq(mid, 0, "a body that can't be measured: the plain stroke")
+		eq(half, BoatDrive.SWEEP.half)
+	end)
+
 	test("Level 15's boats: with the switch off, shut for players; the testers' panel rows both", function()
 		local world = lake({ "BoatService", "DriveTestService" }, "false")
 		local a = world.join({})
@@ -297,6 +330,9 @@ return function(given)
 		eq(#panel.rowings, 6, "four courses, the club boat, and rowing about")
 		world.send(a, "DriveTest", "Row", "TwoLaps")
 		eq(BoatService.isRowing(a), true, "a test boat")
+		world.send(a, "DriveTest", "Spawn", "WorkPickup")
+		eq(world.last("DriveTestUpdate").message, "Stop rowing first", "no pickup beside a boat")
+		eq(world.last("DriveTestUpdate").current, nil)
 		rowing(world, a, Boats.COURSES[1])
 		world.advance(1)
 		eq(BoatService.isRowing(a), false, "back on the deck when it's done")

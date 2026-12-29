@@ -84,7 +84,7 @@ return {
 	JunctionApronWash = { work = 135.9, min = 90 },
 	JunctionRearLaneCleanup = { work = 98.8, min = 30 },
 	JunctionTruckCourtCleanup = { work = 115.5, min = 30 },
-	JunctionOfficeWindows = { work = 80.0, min = 35 }, -- all 14 panes (2026-12-25)
+	JunctionOfficeWindows = { work = 88.5, min = 35 }, -- all 14 panes: 80, 87, 90 and 95 s (2026-12-25 to 29)
 	DieselLaneWashD1 = { work = 107.8, min = 45 },
 	DieselLaneWashD2 = { work = 107.9, min = 45 },
 	TruckParkingCleanupA = { work = 118.6, min = 30 },
@@ -122,8 +122,9 @@ return {
 	HarvestGrounds = { work = 217.4, min = 85 },
 	HarvestInside = { work = 173.4, min = 75 },
 	JunctionGrounds = { work = 170.7, min = 65 },
-	JunctionInside = { work = 178.5, min = 75 },
-	LakesideGrounds = { work = 200.1, min = 80 },
+	JunctionInside = { work = 188, min = 75 }, -- (with the window pins: 184, 186, 190 and 202 s, to 2026-12-29)
+	-- (2026-12-29, the lawn after its fence moved, 276 patches, not 330) four times: 164, 173, 182 and 192 s
+	LakesideGrounds = { work = 178, min = 80 },
 	LakesideInside = { work = 148, min = 55 }, -- (2026-12-28, above; 138 to 158 by the litter)
 	PremierInside = { work = 73.5, min = 30 },
 	ProduceGrounds = { work = 86.9, min = 35 },
@@ -152,7 +153,8 @@ return {
 	AcademyCare = { work = 146.0, min = 60 },
 	StarLaundryYards = { work = 219.9, min = 90 },
 	BrightwaterYards = { work = 222.7, min = 90 },
-	LakesideYards = { work = 234.1, min = 95 },
+	-- (2026-12-29, the smaller lawn) three times: 216, 218 and 220 s (234.1 before the tent yard's fence moved)
+	LakesideYards = { work = 218.3, min = 90 },
 	EventLawnWest = { work = 123.8, min = 45 },
 	EventLawnEast = { work = 118.6, min = 45 },
 	SouthGreenLake = { work = 120.9, min = 50 },

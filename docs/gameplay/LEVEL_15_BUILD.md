@@ -80,7 +80,7 @@ still mown in three strips. It kept the 210 s and $440 of the plan.
 | Event Lawn, West and East | 14 | $250, 185 each | 120 s | 124 and 119 s | the same |
 | South Green and Lake Path | 14 | $250, 185 | 120 s | 121 s | the same |
 | Star Laundry's yards | 14 | $470, 320 | 225 s | 220 s | the same |
-| Lakeside's yards | 14 | $500, 340 | 240 s | 234 s | the same |
+| Lakeside's yards | 14 | $500, 340 (**$470, 320** once its fence moves; Julie, 2026-12-28) | 240 s (225) | 234 s, before the fence | the same |
 | Willow Crescent 1 and 2, with the fence | 14 | $315, 225 each | 150 s | 152 and 147 s | the same |
 | Lawn Mowing, Maplewood | 2 | $75, 35 | 90 s | 56 s (2026-12-20) | not used in Maplewood; it would be more |
 | Grounds Mowing, the park | 7 | $225, 95 | 210 s | 168 s (2026-12-20) | not used in Maplewood; it would be more |
