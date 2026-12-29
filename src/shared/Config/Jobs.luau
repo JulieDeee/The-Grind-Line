@@ -4545,7 +4545,7 @@ Jobs.BandstandLawns.steps[1].label = "Mow both lawns"
 addSteps("BandstandLawns", "FloorSweeping", "BandstandFloor", "Sweep the bandstand")
 Jobs.BandstandLawns.steps[2].coverage = 0.6 -- (a small floor, as the inside jobs')
 addSteps("BandstandLawns", "GroundsCleanup", "BandstandPath", "Pick up the gravel path's litter")
-Jobs.BandstandLawns.steps[3].cellSize = 3
+Jobs.BandstandLawns.steps[3].cellSize = 2.7 -- (3 on the event lawns' part of it)
 -- Mr. Collins's grounds: the Community Center's litter, before the mower; its front and north lawns; all four of its
 -- flower beds, as in Full Grounds Gardening (whose last level is 14); and the leaves off the forecourt and the walk
 -- beside it. The litter and the leaves are his older jobs', where those are done. (Executive Development, 2026-12-28:
@@ -4571,6 +4571,12 @@ Jobs.CommunityCenterGrounds.replants = { "GroundsGardening", "CenterGardening" }
 Jobs.CommunityCenterGrounds.steps[1].label = "Mow the front and north lawns"
 addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull the weeds")
 addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter", true)
+Jobs.CommunityCenterGrounds.steps[1].cellSize = 3 -- (4 in the older job)
+-- (timed in Studio 2026-12-29: 163 s of its 225) The beds by hand, as Westbridge's, if not as slowly: at walking speed
+-- a player ran ahead of what the server takes, and marks came back.
+for _, step in Jobs.CommunityCenterGrounds.steps do
+	step.pace = ({ Weed = 2, Leaves = 4, Plant = 2.2, Water = 3 })[step.kind] or step.pace
+end
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
 
 -- The next two, at Level 16 (the approved list's figures; no switch yet, so nothing offers them). Each begins with

@@ -588,6 +588,12 @@ local function inSight(w: Work, from: Vector3, spot: Vector3, names: { [string]:
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
+	-- ((Level 15) a desk's top or a chair's seat is wiped from over it: from the player's middle, the desk's own front
+	-- hid the far half of its top)
+	local _, look = next(names)
+	if look and look.flat then
+		from = Vector3.new(from.X, math.max(from.Y, spot.Y + 1), from.Z)
+	end
 	local hit = Workspace:Raycast(from, spot - from, params)
 	while hit and hit.Instance:IsA("BasePart") and hit.Instance.Transparency >= 1 do
 		params:AddToFilter(hit.Instance)

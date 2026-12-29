@@ -1565,7 +1565,7 @@ local NPCs: { [string]: NPCDef } = {
 				"The mayor wants us at our best. The lawn, the forecourt's leaves, and every ground-floor window, please.",
 			},
 			GardenParty = {
-				"We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and a few chairs in the shade, please.",
+				"We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and sixteen chairs in the shade, please.",
 			},
 			LakeDogWalk = {
 				"Maggie comes to work with me, and she's waited patiently all morning. Would you walk her round the lake, with Ms. Tran's Scout?",

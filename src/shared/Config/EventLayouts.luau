@@ -21,8 +21,9 @@ local function out(cx: number, cz: number, r: number, facing: number): (number, 
 end
 
 -- (Level 15) Mrs. Bennett's garden party on Town Hall's lawn (x -97.5..-38, z -506..-457, top 0.12): five high
--- tables round each of its two trees, 8 from the trunk, a centerpiece on each, and four chairs in the shade by
--- each trunk, facing out to the tables.
+-- tables round each of its two trees, 8 from the trunk, a centerpiece on each, and eight chairs in the shade by
+-- each trunk, in pairs, facing out between the tables. (Timed in Studio 2026-12-29: with four a tree it took 75 s of
+-- its 90.)
 EventLayouts.TOWN_HALL_TREES = {
 	{ x = -76, z = -490, first = 0 }, -- the oak
 	{ x = -54, z = -470, first = 36 }, -- the pink blossom
@@ -39,9 +40,14 @@ function EventLayouts.gardenParty(): Layout
 			table.insert(marks, { x = x, y = top, z = z, item = "EventHighTopFlowers", facing = 0, step = 2 })
 			if k < 4 then
 				-- between two tables, so nobody sits looking at a table's cover
-				local seat = facing + 36
-				local sx, sz = out(tree.x, tree.z, 4.6, seat)
-				table.insert(marks, { x = sx, z = sz, item = "EventChiavari", facing = seat % 360, step = 3 })
+				for _, side in { -12.5, 12.5 } do
+					local seat = facing + 36 + side
+					local sx, sz = out(tree.x, tree.z, 4.6, seat)
+					table.insert(
+						marks,
+						{ x = sx, z = sz, item = "EventChiavari", facing = seat % 360, step = 3 }
+					)
+				end
 			end
 		end
 	end

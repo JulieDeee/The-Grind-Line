@@ -25357,7 +25357,7 @@ test("The events, Levels 15 to 18: the approved figures, every piece in its plac
 
 	-- what stands where
 	local COUNT = {
-		GardenParty = { { EventCocktailTable = 10 }, { EventHighTopFlowers = 10 }, { EventChiavari = 8 } },
+		GardenParty = { { EventCocktailTable = 10 }, { EventHighTopFlowers = 10 }, { EventChiavari = 16 } },
 		WeddingSetup = {
 			{ EventWeddingArch = 1, EventCouplesTable = 1 }, { EventRoundTable = 6 }, { EventChiavari = 38 },
 			{ EventRoundTableFlowers = 6 },
