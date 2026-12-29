@@ -45,6 +45,7 @@ Lakeside turn" below.)
 
 **On the phone (iPhone 7, upright):** the job card and its slim bar count windows ("4 of 8 windows"). Litter and dust show a
 percentage until ten pieces are left, then "10 left" and down. The testers' DEV tab is off a ringing call.
+(2026-12-29: once "Next step" or "Finish job" shows on a window step, there are two numbers. See "Finish job" at 4 of 10 below.)
 
 **Litter goes faster than its record, as before:** walking without a stop clears three pieces a second. `HarvestLotCleanup`
 took 36 s that way (79 on record, by hand), `JunctionRearLaneCleanup` 50 (99) and `TruckParkingCleanupA` 62 (119). The records
@@ -117,7 +118,8 @@ other side of the pickup is as narrow. 6 of 8 walks stuck with the usual body an
 the cart got through. Nobody is shut in: the way out through bay 4 is open. The gold trail leads through the pinch.
 With the pickup 0.6 further in, tried in Play only, all 8 walks got through at once with the widest body (the pickup has 1.4
 to the wall in front of it).
-The cart and the pickup stand where they were.
+The cart and the pickup stood where they were then. **Later the same day Executive Development moved the pickup the 0.6 further in**
+(main 5907173, for the save after version 159): in Play, 4 of 4 straight walks stuck at the old place and none of 8 at the new one.
 
 ## QA's second part, and the trail from a jump (Gameplay, 2026-12-28, late)
 
@@ -141,6 +143,12 @@ turn" above.)
 
 **2. "Finish job" at 4 of 10: as Julie approved it, nothing changed.** The button comes at 85% of the glass; the card
 counts windows with no patch left. QA's tester left a few patches on six windows, so both were right.
+
+**Since 2026-12-29 the card shows both numbers there** (Julie: "C, both numbers"; Department 12, main e6ac4f9, for the save after
+version 159). Windows count until the button shows. From then on, the step's line gives the percentage the button goes by ("85%"), and
+the line under it says "4 of 10 windows clean · 100% earns a bigger tip". The slim bar on phones has only the percentage beside its
+button; a tap opens the card. The 85%, the pay and the tips are as they were, and the last pieces of a sweep or litter still count down
+beside the button.
 
 ## What's built (2026-12-28)
 
@@ -217,7 +225,8 @@ their numbers are less sure. It's worked out, not played: Studio has to confirm 
 
 **2. The pin and the card**
 - The pin is on the next window from the first moment, named "Next window".
-- The card says "3 of 10 windows" in place of the percentage. The bar under it stays.
+- The card says "3 of 10 windows" in place of the percentage. The bar under it stays. (Since 2026-12-29: until the button to move on
+  shows, then the percentage, with the windows on the card's second line.)
 - A window skipped is where the pin goes next, before the job moves on by itself.
 - The button to move on at 85% stays as it is, and the pin stays until it's pressed.
 

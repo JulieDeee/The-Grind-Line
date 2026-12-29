@@ -102,7 +102,8 @@
 **Julie:** "you miss windows. especially lakeside rentals". Nothing here is a new job. It's one repair for all 58 jobs that wash windows, sweep or pick up litter from Level 11 up, and every new job above starts with it.
 
 - **A pin on the next window from the start,** one way round the building, beginning at the closest one **on foot.**
-- **"3 of 10 windows" on the card,** in place of a percentage.
+- **"3 of 10 windows" on the card,** in place of a percentage. Once the button to move on shows, the card gives both: the percentage, and
+  "4 of 10 windows clean" on its second line (Julie, 2026-12-29: "C, both numbers").
 - **No lone pieces left behind** when sweeping or picking up litter. That's about a third less walking at the end.
 - **Pay stays, except at two places** where the missing windows are added and the job gets longer:
 

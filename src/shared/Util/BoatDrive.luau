@@ -164,10 +164,9 @@ end
 ----------------------------------------------------------------------------------------------------
 -- The oars, for how it looks on every screen
 ----------------------------------------------------------------------------------------------------
--- One oar at `phase` (0 to 1 is one stroke): how far its handle has swung from square to the boat, + toward the
--- stern (radians), and how high the blade is over the water (studs, negative in it). The first 45% is the pull
+-- One oar at `phase` (0 to 1 is one stroke): where its handle is in its sweep (1 the stern end, where the pull starts,
+-- to -1), and how high the blade is over the water (studs, negative in it). The first 45% is the pull
 -- with the blade in the water; the rest swings it back through the air. `pull`: 1 rows forward, -1 backward.
-BoatDrive.REACH = math.rad(33) -- how far the blade swings ahead and behind
 BoatDrive.DIP = 0.35
 BoatDrive.LIFT = 0.55
 function BoatDrive.oar(phase: number, pull: number): (number, number)
@@ -186,7 +185,69 @@ function BoatDrive.oar(phase: number, pull: number): (number, number)
 		swing = -math.cos(math.pi * t)
 		rise = BoatDrive.LIFT * math.sin(math.pi * t)
 	end
-	return swing * BoatDrive.REACH * math.min(1, math.abs(pull)), rise
+	return swing * math.min(1, math.abs(pull)), rise
+end
+
+-- The rower's hips lean with it: `surge` is BoatDrive.lean by how hard they row. + back, radians.
+function BoatDrive.back(surge: number): number
+	return math.rad(-12 + surge * 20)
+end
+
+-- A rower, measured from their own body: the hip joint's place in the boat (y up, z toward the stern), a shoulder from
+-- it when upright (x out, y up, z behind them), the arm's length to the wrist, and the wrist to the palm.
+export type Rower = { hipY: number, hipZ: number, x: number, y: number, z: number, arm: number, hand: number }
+export type Fit = { lock: { x: number, y: number, z: number }, outboard: number, grip: number }
+
+-- The slope of the oar that puts its blade `rise` over the water.
+function BoatDrive.dip(fit: Fit, rise: number): number
+	return math.asin(math.clamp((fit.lock.y - rise) / fit.outboard, -0.6, 0.6))
+end
+
+-- The hand on the handle, in the boat: palm down, thumb toward the other hand, the fingers over it and a little down.
+-- `side`: 1 the boat's right (the rower's left hand), -1 its left. The wrist gives half of the oar's angle.
+BoatDrive.FINGERS = math.rad(30)
+function BoatDrive.hold(fit: Fit, side: number, swing: number, dip: number): CFrame
+	local g = fit.grip * math.cos(dip)
+	local at = Vector3.new(side * (fit.lock.x - g * math.cos(swing)), fit.lock.y + fit.grip * math.sin(dip) + 0.06, fit.lock.z + g * math.sin(swing))
+	local y, z = Vector3.new(0, math.sin(BoatDrive.FINGERS), -math.cos(BoatDrive.FINGERS)), Vector3.new(side, 0, 0)
+	return CFrame.new(at) * CFrame.Angles(0, swing * side * 0.5, 0) * CFrame.fromMatrix(Vector3.zero, y:Cross(z), y, z)
+end
+
+-- The furthest toward the stern the handle can be (radians from square to the boat) with the hand still on it.
+BoatDrive.ARM = 0.97 -- the arm never quite straight
+function BoatDrive.within(fit: Fit, r: Rower, back: number, dip: number): number
+	local x = fit.lock.x - r.x
+	local y = fit.lock.y + fit.grip * math.sin(dip) + r.hand * math.sin(BoatDrive.FINGERS) - (r.hipY + r.y * math.cos(back) - r.z * math.sin(back))
+	local z = fit.lock.z - r.hand * math.cos(BoatDrive.FINGERS) - (r.hipZ - r.y * math.sin(back) - r.z * math.cos(back))
+	local g = fit.grip * math.cos(dip)
+	local arm = r.arm * BoatDrive.ARM
+	-- |the shoulder to the wrist|² <= arm², with the hand g from the lock at this angle
+	local k = (arm * arm - x * x - y * y - z * z - g * g) / (2 * g)
+	return math.atan2(x, z) + math.asin(math.clamp(k / math.sqrt(x * x + z * z), -1, 1))
+end
+
+-- The handle's sweep for this rower: its middle and half its width (radians). As far forward as they reach leaning
+-- in, and what that loses is made up at the other end, by their body.
+BoatDrive.SWEEP = { far = math.rad(33), half = math.rad(33), near = math.rad(-42) }
+function BoatDrive.sweep(fit: Fit, r: Rower?): (number, number)
+	local S = BoatDrive.SWEEP
+	if not r then
+		return 0, S.half
+	end
+	local dip = BoatDrive.dip(fit, 0)
+	local far = S.far
+	while true do
+		local near = math.max(S.near, far - 2 * S.half)
+		local mid, half = (far + near) / 2, (far - near) / 2
+		local fits = true
+		for i = -4, 4 do
+			fits = fits and mid + half * i / 4 <= BoatDrive.within(fit, r, BoatDrive.back(-i / 4), dip)
+		end
+		if fits or far <= math.rad(-20) then
+			return mid, half
+		end
+		far -= math.rad(1)
+	end
 end
 
 -- How far the body leans in the same stroke: + back (toward the bow), as the pull ends (-1 to 1).

@@ -5,8 +5,10 @@
 local roblox = require("@lune/roblox")
 
 local HudLayout = require("../src/shared/Util/HudLayout")
+local Grid = require("../src/shared/Util/Grid")
 local JobBar = require("../src/shared/Util/JobBar")
 local Jobs = require("../src/shared/Config/Jobs")
+local Quality = require("../src/shared/Config/Quality")
 local jobHud = require("./jobhud")
 
 local E = roblox.Enum
@@ -55,12 +57,12 @@ return function(T: { [string]: any })
 	end
 
 	local function bar(o: { [string]: any }): (any, any)
-		local count, brief = JobBar.counted(o.count)
+		local count, brief = JobBar.counted(o.count, o.moveOn ~= nil)
 		local words = JobBar.work({
 			label = o.step.label,
 			kind = o.step.kind,
 			cleared = o.cleared or 86,
-			needed = 100,
+			needed = o.needed or 100,
 			moveOn = o.moveOn,
 			at = o.stop,
 			count = count,
@@ -93,9 +95,13 @@ return function(T: { [string]: any })
 		local alone = {}
 		for _, o in steps do
 			local label = o.step.label
-			local whole, brief = JobBar.counted(o.count)
 			for _, moveOn in { false, "Next step  ›", "Finish job  ✓" } :: { any } do
 				o.moveOn = moveOn or nil
+				-- windows say the percentage once the button shows; the last pieces stay counted
+				local whole, brief = JobBar.counted(o.count)
+				if moveOn and o.count.windows then
+					whole, brief = "86%", nil
+				end
 				local laid = bar(o)
 				eq(laid.width <= HudLayout.BAR_WIDEST, true, `{label}: {laid.width} wide`)
 				eq(laid.said == whole or laid.said == brief, true, `{label}: {laid.said}`)
@@ -125,16 +131,80 @@ return function(T: { [string]: any })
 		end
 		-- the everyday ones, said in full
 		local function reads(label: string, count: any, moveOn: string?): string
-			local laid = bar({ step = { label = label, kind = "Dust" }, count = count, moveOn = moveOn })
+			local kind = if count.windows then "Grime" else "Dust"
+			local laid = bar({ step = { label = label, kind = kind }, count = count, moveOn = moveOn })
 			return `{if laid.name then laid.name.text else "-"} | {laid.said}`
 		end
 		eq(reads("Wash the windows", { windows = 10, done = 3 }), "Wash the windows | 3 of 10 windows")
 		eq(reads("Squeegee them dry", { windows = 10, done = 3 }), "Squeegee them dry | 3 of 10 windows")
 		eq(reads("Sweep the floor", { left = 6 }), "Sweep the floor | 6 pieces left")
 		eq(reads("Sweep the floor", { left = 6 }, "Next step  ›"), "Sweep the floor | 6 pieces left")
+		eq(reads("Wash the windows", { windows = 10, done = 9 }, "Next step  ›"), "Wash the windows | 86%")
 		eq(
-			reads("Wash the windows", { windows = 10, done = 9 }, "Next step  ›"),
-			"Wash the windows | 9 of 10"
+			reads("Squeegee them dry", { windows = 10, done = 4 }, "Finish job  ✓"),
+			"Squeegee them dry | 86%"
+		)
+	end)
+
+	-- (Julie, 2026-12-29: "C, both numbers")
+	test("job counts: the windows on the card's second line, on one line for every window step", function()
+		eq(JobBar.clean({ windows = 10, done = 4 }), "4 of 10 windows clean")
+		eq(JobBar.clean({ windows = 1, done = 0 }), "0 of 1 window clean")
+		eq(JobBar.clean({ left = 6 }), nil, "pieces are on the first line")
+		eq(JobBar.clean(nil), nil)
+		local windows = 0
+		for id, def in Jobs :: any do
+			if type(def) == "table" and type(def.steps) == "table" then
+				for _, each in def.steps do
+					if each.surface == "Window" then
+						windows += 1
+						local line =
+							`{JobBar.clean({ windows = 90, done = 88 })}  ·  {each.hint or "100% earns a bigger tip"}`
+						eq(medium(line, 12) <= (HudLayout.CARD - 28) * 0.9, true, `{id}: {line}`)
+					end
+				end
+			end
+		end
+		eq(windows > 50, true, `{windows} window steps`)
+	end)
+
+	-- QA, version 158: "Finish job" beside "4 of 10 windows". The button goes by the patches cleaned (85% of
+	-- them, rounded up), so what's beside it does too.
+	test("job counts: with the button to move on, windows say the percentage it goes by", function()
+		for needed = 2, 400 do
+			local least = Grid.needed(needed, Quality.MINIMUM)
+			for cleared = 0, needed do
+				local says = JobBar.percent(cleared, needed)
+				local at = tonumber(string.match(says, "^(%d+)%%$")) :: number
+				eq(
+					at >= 85,
+					cleared >= least,
+					`{cleared} of {needed}: {says} with the button, never before it`
+				)
+				eq(
+					at == 100,
+					cleared == needed,
+					`{cleared} of {needed}: {says}, 100% only when it's all done`
+				)
+			end
+		end
+		eq(JobBar.percent(0, 0), "0%")
+		-- one patch missed on six windows of ten, 48 patches each: the button's there
+		local step = { label = "Squeegee them dry", kind = "Squeegee" }
+		local o = { step = step, count = { windows = 10, done = 4 }, cleared = 474, needed = 480 } :: any
+		eq(bar(o).said, "4 of 10 windows", "without the button it counts windows")
+		o.moveOn = "Finish job  ✓"
+		eq(bar(o).said, "98%")
+		o.cleared = 479
+		eq(bar(o).said, "99%", "one patch left")
+		-- a sweep's pieces are what its button counts: they can't disagree
+		eq(
+			bar({
+				step = { label = "Sweep the floor", kind = "Dust" },
+				count = { left = 6 },
+				moveOn = "Next step  ›",
+			}).said,
+			"6 pieces left"
 		)
 	end)
 
@@ -233,9 +303,42 @@ return function(T: { [string]: any })
 					if touch then 52 else 0,
 					"the bar under it fills by what's washed, as before"
 				)
-				hud.fire("JobProgress", wash.at, 90, 100, {}, 85, { windows = 10, done = 8 })
-				eq(status().Text, `{head}8 of 10 windows`, "ready to move on")
-				eq(hud.find("MoveOn").Visible, true, "with its button")
+				hud.fire("JobProgress", wash.at, 84, 100, {}, 85, { windows = 10, done = 8 })
+				eq(status().Text, `{head}8 of 10 windows`, "a patch short of moving on")
+				eq(hud.find("MoveOn").Visible, false, "no button yet")
+				-- the card's second line: on a phone the tip's hint is there from the start
+				local TIP = "100% earns a bigger tip"
+				eq(hud.find("Hint").Text, if touch then TIP else "", "no windows on it before the button")
+				hud.fire("JobProgress", wash.at, 88, 100, {}, 85, { windows = 10, done = 4 })
+				eq(hud.find("MoveOn").Visible, true, "ready to move on")
+				eq(status().Text, `{head}88%`, "the card says what the button goes by")
+				eq(hud.find("Hint").Text, `4 of 10 windows clean  ·  {TIP}`, "and the windows under it")
+				onBar("88%")
+				-- from the first patch to the last: windows until the button, then the percentage, and the bar
+				-- never says another thing than the card
+				for cleared = 1, 479 do
+					local done = cleared // 60 -- (whole windows come late: a patch missed on most)
+					hud.fire("JobProgress", wash.at, cleared, 480, {}, 408, { windows = 10, done = done })
+					local ready = hud.find("MoveOn").Visible
+					eq(ready, cleared >= 408, `{cleared} of 480: the button`)
+					local says = if ready then `{cleared * 100 // 480}%` else `{done} of 10 windows`
+					eq(status().Text, `{head}{says}`, `{cleared} of 480`)
+					eq(
+						hud.find("Hint").Text,
+						if ready then `{done} of 10 windows clean  ·  {TIP}` elseif touch then TIP else "",
+						`{cleared} of 480: the second line`
+					)
+					onBar(says)
+				end
+				-- the last pieces of a sweep stay counted beside it, on both
+				hud.fire("JobProgress", wash.at, 94, 100, {}, 85, { left = 6 })
+				eq(hud.find("MoveOn").Visible, true, "a sweep's button")
+				eq(hud.find("Hint").Text, TIP, "a sweep's second line is as before")
+				eq(status().Text, `{head}6 pieces left`)
+				if touch then -- (said shorter where the button leaves no room)
+					local said = hud.find("Count").Text
+					eq(said == "6 pieces left" or said == "6 left", true, said)
+				end
 				hud.fire("JobProgress", wash.at, 91, 100, {}, 85, { left = 6 })
 				eq(status().Text, `{head}6 pieces left`)
 				-- a server that doesn't count, or has nothing to: the percentage

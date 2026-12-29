@@ -7,6 +7,8 @@ example.
 **Status:** Executive Development asked for a draft in Studio in World's turn of version 156, with pictures for Julie.
 **Made** in World's turn 3 of the save after 156 (2026-12-28, Edit, not saved), and a second draft in World's short slot after the certificate (try 2c); both wait for Julie ("Generation tries" below).
 **Seen in the office with his own maps recoloured** in World's turn 4 of the save after 159 (2026-12-29, Edit, nothing uploaded or saved), with both ways of sitting, for Julie ("In the office, recoloured" at the end).
+**At his desk** since World's turn 6b of the save after 159 (2026-12-29, Edit, not saved): still, with his seven
+uploaded maps, hands on the desk ("At his desk" at the end). What follows about the draft not being seen predates this.
 **Players don't see it until Julie says yes:** the draft lives in `ServerStorage.ResidentDrafts.Langford`. It comes
 into his chair only for the pictures, and goes back by its exact path straight after. Nothing about him in the game
 changes: his call, his message and the button at his desk are Gameplay's, and work without the figure
@@ -291,7 +293,7 @@ tools are in Executive Development's notes, `langford-sweater-2026-12-28/`.
 ### What he needs to go in
 
 1. **Julie's yes on the pictures**, and on the uploads if she wants the brighter green.
-2. **A way to sit.** One of these:
+2. **A way to sit.** Julie chose the still figure (2026-12-29; "In the office, recoloured" below). The three were:
    - **A still figure**, no animation and no upload. The seated draft goes into his chair as it is: anchored, the
      joints off, touching nothing (`CanCollide`, `CanQuery`, `CanTouch` false), no name or health shown. He never
      moves, and he looks exactly like the pictures. World places him.
@@ -336,8 +338,74 @@ or saved, the same three pictures as before, and the two ways of sitting side by
   - `f`: (a) and (b) side by side, from the visitors' side and from the side.
 - **To keep the green:** the seven recoloured maps uploaded and set on his parts in Edit, with Julie's yes. Executive
   Development asks her for that with these pictures.
-- **Executive Development's pick is (a), the still figure** (2026-12-29). It shows Julie both ways of sitting and asks
-  about the seven maps. Nothing is uploaded until it passes on her yes.
+- **Julie chose (a), the still figure** ("pose a i think", 2026-12-29, through Executive Development;
+  APPROVALS_2026-12-29.md, item 2). So he sits as a still figure, with no animation, and World places him.
 - **When he goes in, his hands rest on the desk** (Executive Development, 2026-12-29). In the side view of (a) they
   hover a little above the desk's top, so lower them onto it, touching it but not sunk into it. No Studio turn
   for this until he goes in.
+
+### The seven maps, uploaded (2026-12-29)
+
+Julie's "Yes, upload them" (APPROVALS_2026-12-29.md, item 2). World uploaded the seven recoloured maps from
+`captures/langford-2026-12-28/round2/sweater/maps/`, nothing else: not the zip mask, and no copies.
+
+- **How:** each went up as an Image, not a Decal, through Open Cloud.
+- **Moderation:** all seven are **Approved**. Six were approved at once; the right lower arm's was in review at first, then approved.
+- **Names:** each is "Property manager - <part> colour map". The description, the same on all seven, names no person.
+- **The place:** nothing in it changed. The drafts still carry their old maps.
+- **The arm files' names are wrong:** four of them say the wrong arm part. The table follows each map's true part,
+  found by its size and its colours against Studio's own recolour of that part:
+
+| Part | New map (Image) | File in the folder | Size | Old map |
+|---|---|---|---|---|
+| Head | 139254514647054 | `Head-d3a0b51d-new.png` | 2048 | 80425878754876 |
+| UpperTorso | 98605301598413 | `UpperTorso-5675d544-new.png` | 4096 | 88614453995701 |
+| LowerTorso | 102091188764491 | `LowerTorso-8d3d6b64-new.png` | 2048 | 115287924610645 |
+| RightUpperArm | 107187981647692 | `LowerArm-a-81b9b172-new.png` | 2048 | 133042148422627 |
+| LeftUpperArm | 134554198028260 | `LowerArm-b-2e407c3e-new.png` | 2048 | 132472929356301 |
+| LeftLowerArm | 71890531295037 | `UpperArm-a-ccfb654f-new.png` | 2048 | 137530897624238 |
+| RightLowerArm | 106299916965064 | `UpperArm-b-5b099f9d-new.png` | 1024 | 139548909165032 |
+
+**Next, a Studio turn of its own, when Executive Development puts it in the queue:**
+1. Set each new map as the `ColorMap` of its part's SurfaceAppearance on the seated draft. Change nothing else: the
+   shine maps stay as they are.
+2. Seat him in pose (a), with his hands resting on the desk.
+3. Check that the torso's map loads at its full 4096.
+4. Take the pictures again.
+
+All four were done in World's turn 6b (below). Step 3 turned out differently: Roblox keeps an uploaded image at 1024 at most.
+
+## At his desk (World's turn 6b of the save after 159, 2026-12-29, Edit, not saved)
+
+He sits in office B's upstairs office 2 as `Workspace.Westbridge.Business.OfficePark.LangfordFigure`. The kit's
+`LangfordFigure` builder put him there (`tools/westbridge-build/LangfordFigure.luau`, 10687 / 262185744). A
+rebuild puts him back. Players can see him before Level 15 opens; he only sits there, with no button.
+
+- **Him:** 16 parts, cloned from `ResidentDrafts["Langford try 2c seated (still pose)"]`, which is unchanged.
+  - Every part is anchored. No part collides, takes touches or blocks rays.
+  - 15 cast shadows, as his chair's do.
+  - No script, no animator, no Humanoid.
+- **His seven maps** are on (the ids above).
+- **His hands:** each forearm turns down about its elbow, then each hand about its wrist (left 1.26° and 0°, right
+  0.67° and 6.04°). Measured from their meshes, each forearm and hand now sits 0.005 above what lies under it,
+  touching it and not sunk in: both forearms the desk, the left hand the mouse pad, the right hand the desk.
+- **The office:** none of its 2,596 parts moved or went. The place went from 72,541 parts to 72,557.
+- **Play:** a player walked in front of the desk, round both ends and behind it through his chair's space, and never stuck.
+  After the Play started, all 16 parts were still anchored and none collided, and none had moved.
+- **The torso's map is stored at 1024, not 4096.** Roblox keeps every uploaded image at 1024 at most; the old torso
+  map, made by Roblox's avatar generator, reads 4096. At his desk the 1024 maps look whole.
+- **Keep his ball-socket joints on.** The first build switched off all his joints. That opened gaps at his shoulders
+  and dark marks along his collar, where his skin crosses from one part to the next. Tried on test copies:
+  - with the old maps, the gaps stayed;
+  - the draft with the new maps was whole, with or without its Humanoid;
+  - tipping only the hands, or changing only the collision and shadow settings, left him whole;
+  - switching off only the 14 ball sockets opened the gaps.
+  So the builder leaves his joints as drafted. With every part anchored, they hold nothing.
+
+Pictures, `captures/langford-desk-2026-12-29/`:
+- `1-at-his-desk.jpg`
+- `2-visitors-side.jpg`
+- `3-phone-iphone-17-pro-sideways.jpg`, from the stair head on the simulated iPhone 17 Pro, held sideways
+- `4-collar-and-shoulders-fixed.jpg`
+- `5-hands-on-the-desk-level-view.jpg`
+- the test sheets `t1-joint-test-maps.jpg` and `t2-joint-test-cause.jpg`
