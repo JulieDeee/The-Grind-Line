@@ -59,6 +59,8 @@ Picture: `westbridge/46-home-grounds.svg`.
 - **Before moving a porch, its steps or its columns, tell Gameplay.** The gold trail knows the way by number: up the steps, then along the porch, 1.9
   out from the glass (Gameplay, 2026-12-29). Making the railings solid between their bars doesn't guide it: the route finder doesn't see a railing
   0.48 thick, whatever its collision, so they stay as built (PreciseConvexDecomposition).
+- **For later houses:** leave more than 2.8 between a wall and a column's foot where the trail should pass. A player fits through 2.8, but the
+  route finder loses it at a house turned at an angle (Executive Development, 2026-12-29).
 - **Leaves:** each front lawn has two trees; their trunks are in `CRESCENT_TREES`. The lawns are the `FrontLawn` markers the mowing uses.
 
 ## 4. Still to check in Studio
