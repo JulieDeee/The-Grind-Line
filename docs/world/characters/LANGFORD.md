@@ -336,3 +336,8 @@ or saved, the same three pictures as before, and the two ways of sitting side by
   - `f`: (a) and (b) side by side, from the visitors' side and from the side.
 - **To keep the green:** the seven recoloured maps uploaded and set on his parts in Edit, with Julie's yes. Executive
   Development asks her for that with these pictures.
+- **Executive Development's pick is (a), the still figure** (2026-12-29). It shows Julie both ways of sitting and asks
+  about the seven maps. Nothing is uploaded until it passes on her yes.
+- **When he goes in, his hands rest on the desk** (Executive Development, 2026-12-29). In the side view of (a) they
+  hover a little above the desk's top, so lower them onto it, touching it but not sunk into it. No Studio turn
+  for this until he goes in.
