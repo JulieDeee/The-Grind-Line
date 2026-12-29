@@ -1,10 +1,11 @@
 --!strict
 -- (Level 15) The helper's hire card and its line in the Grind Line app: DRAWINGS ONLY (Department 12, 2026-12-29).
 -- Nothing in the game uses this file yet. There is no product and no price prompt, and no button here does anything:
--- the look and the words need Julie's yes first, and creating the product (199 Robux) needs another.
+-- the look needs Julie's yes first, and creating the product (199 Robux) needs another.
 --
--- The words are docs/gameplay/HELPER_ROBUX_EXCEPTION_PROPOSAL.md's, section 5. They promise company and speed, never
--- more money, and never say that the Robux offer ends. The prices come in from whoever shows it.
+-- The words are docs/gameplay/HELPER_ROBUX_EXCEPTION_PROPOSAL.md's, section 5, with Julie's own second line before
+-- Level 17 (2026-12-29: "i would just say hire one now for 199"). They promise company and speed, never more money,
+-- and never say that the Robux offer ends. The prices come in from whoever shows it.
 
 local Tokens = if script then require(script.Parent.Tokens) else (require :: any)("./Tokens")
 local Parts = if script then require(script.Parent.Parts) else (require :: any)("./Parts")
@@ -21,8 +22,8 @@ export type Words = {
 
 local HelperView = {}
 
--- `robux` and `cash`: the prices as written (Util/Format), "Cash" opening at `cashLevel`.
-function HelperView.words(offer: Offer, robux: string, cash: string, cashLevel: number): Words
+-- `robux` and `cash`: the prices as written (Util/Format).
+function HelperView.words(offer: Offer, robux: string, cash: string): Words
 	if offer == "Have" then
 		return { title = "Your helper is already with you.", text = {} }
 	elseif offer == "Cash" then
@@ -39,7 +40,7 @@ function HelperView.words(offer: Offer, robux: string, cash: string, cashLevel: 
 		title = "Hire a helper",
 		text = {
 			"A helper works beside you on jobs for a whole street or building, and does a third of the work. Your pay and XP for each job stay the same.",
-			`Hire one now for {robux}. Or wait until Level {cashLevel} and hire the same helper for {cash}. Either way, they're yours for good.`,
+			`Hire one now for {robux}.`,
 		},
 		hire = `Hire for {robux}`,
 		no = "Not now",
