@@ -207,7 +207,7 @@ local function marksOf(job: any, only: ((number) -> boolean)?): { HelperWork.Mar
 	for i = range.first, range.last do
 		if not job.cleared[i] and (not only or only(i)) then
 			local spot = job.spots[i]
-			local stand = job.standAt and job.standAt[i]
+			local stand = (job.standAt and job.standAt[i]) or JobService.bedside(job, i)
 			table.insert(marks, {
 				i = i,
 				x = spot.X,
@@ -450,7 +450,8 @@ local function tick(player: Player, dt: number)
 	local far = math.sqrt((stand.x - worker.x) ^ 2 + (stand.z - worker.z) ^ 2)
 	local way = worker.way
 	if not way and far > STRAIGHT then
-		askWay(worker, stand.x, stand.z, job.spots[range.first].Y)
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		askWay(worker, stand.x, stand.z, if root then root.Position.Y - 3 else 0) -- (the ground they both work on)
 		return
 	end
 	if way then

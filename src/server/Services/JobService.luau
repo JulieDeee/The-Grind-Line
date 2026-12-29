@@ -6192,6 +6192,46 @@ function JobService.placesOf(job: Job): { [number]: number }
 	return out
 end
 
+-- (Config/Helper) Where to stand for a spot in a flower bed: beside the bed, on its nearest side with room to stand.
+-- nil for a spot that isn't in one.
+function JobService.bedside(job: Job, index: number): Vector3?
+	local site, spot = stepSite(job, job.step), job.spots[index]
+	local beds: { any } = site and site.beds or {}
+	local function inBed(x: number, z: number): any
+		for _, bed in beds do
+			if x >= bed.x0 and x <= bed.x1 and z >= bed.z0 and z <= bed.z1 then
+				return bed
+			end
+		end
+		return nil
+	end
+	local bed = spot and inBed(spot.X, spot.Z)
+	if not bed then
+		return nil
+	end
+	local OUT = 1
+	local sides = {
+		{ spot.X - bed.x0, bed.x0 - OUT, spot.Z },
+		{ bed.x1 - spot.X, bed.x1 + OUT, spot.Z },
+		{ spot.Z - bed.z0, spot.X, bed.z0 - OUT },
+		{ bed.z1 - spot.Z, spot.X, bed.z1 + OUT },
+	}
+	table.sort(sides, function(a, b)
+		return a[1] < b[1]
+	end)
+	for _, side in sides do
+		local ground, slope = groundAt(side[2], side[3], true)
+		if
+			not inBed(side[2], side[3])
+			and math.abs(ground - spot.Y) < 3
+			and standable(side[2], ground, side[3], slope)
+		then
+			return Vector3.new(side[2], ground, side[3])
+		end
+	end
+	return nil
+end
+
 -- (Config/Helper) The helper did these spots of the step being worked (HelperService). They count as the player's
 -- own, for the step, the pay and the tip; never more than their share (Util/HelperWork.owed), and only on a stop of a
 -- whole property. Returns the ones taken.
