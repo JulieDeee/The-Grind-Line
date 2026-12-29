@@ -27,3 +27,9 @@
    second paragraph becomes only "Hire one now for (Robux icon) 199." The sentences "Or wait until Level 17 and hire the same helper for $15,000.
    Either way, they're yours for good." come out. The prices themselves stay as decided (199 Robux at 15 and 16, $15,000 from 17). Not yet Julie's yes:
    creating the product, its name and description in Roblox's purchase window, and the helper's own look.
+9. **Rowing on the phone, Cedarbrook's name, and the ten medal pictures:** **"Yes to all three"**, to these three:
+   - the rowing pages and their words, as drawn by Department 12 (`phone/rowing` 718f98f): the Fitness page's card, the card after a row, Maps, Ms. Tran's
+     message and the Level 15 card's line;
+   - Cedarbrook may be named to Level 15 players ("Row in Cedarbrook: 200 points, Level 21" and the two lines like it);
+   - the ten rowing medal pictures (the five of item 6 and their five grey "not earned yet" copies) may be copied into the project's upload folder
+     (`build/upload`) and uploaded. Only these ten.
