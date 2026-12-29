@@ -107,7 +107,8 @@ The player was held at those heights by the test, not jumping by hand.
 | `JunctionOfficeWindows`, Level 11 | 90 s; 88.5 with the three before | **90: $190, 150 XP** | $155, 130 XP; **Julie approved the $190 and 150** (2026-12-29) |
 | `JunctionInside`, Level 13 | 186 s; 188 with the three before | on the line between 180 and 195 (187.5) | $375, 265 XP: stays (Julie, 2026-12-29) |
 
-Both new pays are on the branch `gameplay/lakeside-office-pay`, for Gameplay's next Studio turn.
+Both new pays are in Studio since turn 7 of the save after version 159 (2026-12-29), and played there: $190 and 150 XP, $375
+and 265 XP.
 
 The lawn has 276 patches of grass now, 330 before. (LAKESIDE_YARD_PATH.md says 313 and 368, my sum on paper: it left out the
 tent canvas spread on the grass.)
