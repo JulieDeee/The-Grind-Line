@@ -7,6 +7,7 @@
 --   ready to move on  Sweep the store  87%  [Next step]
 --   windows, the last Wash the windows  3 of 10 windows      (Julie, 2026-12-28; the server counts them)
 --   few pieces        Sweep the store  6 pieces left  [Next step]
+--   windows, ready    Wash the windows  88%  [Next step]     (the button goes by the glass, not whole windows)
 --   a delivery        📍 16 Oak Ln  Tip 2:14
 -- The whole card shows at a new job or step, and when the bar is tapped. Computers keep the card.
 -- Here: what the bar says, what fits, and where each part goes, in the HUD's own units (the screen's
@@ -136,6 +137,16 @@ function JobBar.counted(count: unknown): (string?, string?)
 	return nil, nil
 end
 
+-- The work that's counted in whole windows. Its button to move on goes by how much of the glass is clean, so
+-- "4 of 10 windows" could stand beside "Finish job" (QA, version 158): with the button it's the percentage.
+-- A sweep's and litter's last pieces are what their button counts too, so "6 pieces left" stays.
+JobBar.GLASS = { Grime = true, Squeegee = true } :: { [string]: boolean }
+
+-- The percentage, rounded down: 100% only when it's all done, and the button's 85% only with the button.
+function JobBar.percent(cleared: number, needed: number): string
+	return `{if needed > 0 then math.clamp(cleared * 100 // needed, 0, 100) else 0}%`
+end
+
 -- The card's button without its arrow or tick: "Next step  ›" is "Next step".
 function JobBar.plain(label: string): string
 	return string.match(label, "^(.-)%s%s") or label
@@ -170,12 +181,13 @@ function JobBar.work(w: Work): Words
 		words.line = if w.needed > 1 then fraction else nil
 	else
 		words.forms = JobBar.shorter(w.label)
+		local counted = if w.moveOn and JobBar.GLASS[w.kind or ""] then nil else w.count
 		words.count = if w.putAway
 				or w.kind == "Stop"
 				or w.kind == "Forklift"
 			then `{math.min(w.cleared, w.needed)}/{w.needed}`
-			else w.count or `{math.floor(fraction * 100)}%`
-		words.brief = if words.count == w.count then w.brief else nil
+			else counted or JobBar.percent(w.cleared, w.needed)
+		words.brief = if words.count == counted then w.brief else nil
 	end
 	if w.at then
 		-- which stop it is, before each way to say the step; without it where there's no room

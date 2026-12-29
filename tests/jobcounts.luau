@@ -5,8 +5,10 @@
 local roblox = require("@lune/roblox")
 
 local HudLayout = require("../src/shared/Util/HudLayout")
+local Grid = require("../src/shared/Util/Grid")
 local JobBar = require("../src/shared/Util/JobBar")
 local Jobs = require("../src/shared/Config/Jobs")
+local Quality = require("../src/shared/Config/Quality")
 local jobHud = require("./jobhud")
 
 local E = roblox.Enum
@@ -60,7 +62,7 @@ return function(T: { [string]: any })
 			label = o.step.label,
 			kind = o.step.kind,
 			cleared = o.cleared or 86,
-			needed = 100,
+			needed = o.needed or 100,
 			moveOn = o.moveOn,
 			at = o.stop,
 			count = count,
@@ -93,9 +95,13 @@ return function(T: { [string]: any })
 		local alone = {}
 		for _, o in steps do
 			local label = o.step.label
-			local whole, brief = JobBar.counted(o.count)
 			for _, moveOn in { false, "Next step  ›", "Finish job  ✓" } :: { any } do
 				o.moveOn = moveOn or nil
+				-- windows say the percentage once the button shows; the last pieces stay counted
+				local whole, brief = JobBar.counted(o.count)
+				if moveOn and o.count.windows then
+					whole, brief = "86%", nil
+				end
 				local laid = bar(o)
 				eq(laid.width <= HudLayout.BAR_WIDEST, true, `{label}: {laid.width} wide`)
 				eq(laid.said == whole or laid.said == brief, true, `{label}: {laid.said}`)
@@ -125,16 +131,66 @@ return function(T: { [string]: any })
 		end
 		-- the everyday ones, said in full
 		local function reads(label: string, count: any, moveOn: string?): string
-			local laid = bar({ step = { label = label, kind = "Dust" }, count = count, moveOn = moveOn })
+			local kind = if count.windows then "Grime" else "Dust"
+			local laid = bar({ step = { label = label, kind = kind }, count = count, moveOn = moveOn })
 			return `{if laid.name then laid.name.text else "-"} | {laid.said}`
 		end
 		eq(reads("Wash the windows", { windows = 10, done = 3 }), "Wash the windows | 3 of 10 windows")
 		eq(reads("Squeegee them dry", { windows = 10, done = 3 }), "Squeegee them dry | 3 of 10 windows")
 		eq(reads("Sweep the floor", { left = 6 }), "Sweep the floor | 6 pieces left")
 		eq(reads("Sweep the floor", { left = 6 }, "Next step  ›"), "Sweep the floor | 6 pieces left")
+		eq(reads("Wash the windows", { windows = 10, done = 9 }, "Next step  ›"), "Wash the windows | 86%")
 		eq(
-			reads("Wash the windows", { windows = 10, done = 9 }, "Next step  ›"),
-			"Wash the windows | 9 of 10"
+			reads("Squeegee them dry", { windows = 10, done = 4 }, "Finish job  ✓"),
+			"Squeegee them dry | 86%"
+		)
+	end)
+
+	-- QA, version 158: "Finish job" beside "4 of 10 windows". The button goes by the patches cleaned (85% of
+	-- them, rounded up), so what's beside it does too.
+	test("job counts: with the button to move on, windows say the percentage it goes by", function()
+		for needed = 2, 400 do
+			local least = Grid.needed(needed, Quality.MINIMUM)
+			for cleared = 0, needed do
+				local says = JobBar.percent(cleared, needed)
+				local at = tonumber(string.match(says, "^(%d+)%%$")) :: number
+				eq(
+					at >= 85,
+					cleared >= least,
+					`{cleared} of {needed}: {says} with the button, never before it`
+				)
+				eq(
+					at == 100,
+					cleared == needed,
+					`{cleared} of {needed}: {says}, 100% only when it's all done`
+				)
+			end
+		end
+		eq(JobBar.percent(0, 0), "0%")
+		-- every step the server counts in windows is one the bar knows, and no other is
+		for id, def in Jobs :: any do
+			if type(def) == "table" and type(def.steps) == "table" then
+				for _, each in def.steps do
+					eq(JobBar.GLASS[each.kind] == true, each.surface == "Window", `{id}: {each.label}`)
+				end
+			end
+		end
+		-- one patch missed on six windows of ten, 48 patches each: the button's there
+		local step = { label = "Squeegee them dry", kind = "Squeegee" }
+		local o = { step = step, count = { windows = 10, done = 4 }, cleared = 474, needed = 480 } :: any
+		eq(bar(o).said, "4 of 10 windows", "without the button it counts windows")
+		o.moveOn = "Finish job  ✓"
+		eq(bar(o).said, "98%")
+		o.cleared = 479
+		eq(bar(o).said, "99%", "one patch left")
+		-- a sweep's pieces are what its button counts: they can't disagree
+		eq(
+			bar({
+				step = { label = "Sweep the floor", kind = "Dust" },
+				count = { left = 6 },
+				moveOn = "Next step  ›",
+			}).said,
+			"6 pieces left"
 		)
 	end)
 
@@ -233,9 +289,12 @@ return function(T: { [string]: any })
 					if touch then 52 else 0,
 					"the bar under it fills by what's washed, as before"
 				)
-				hud.fire("JobProgress", wash.at, 90, 100, {}, 85, { windows = 10, done = 8 })
-				eq(status().Text, `{head}8 of 10 windows`, "ready to move on")
-				eq(hud.find("MoveOn").Visible, true, "with its button")
+				hud.fire("JobProgress", wash.at, 84, 100, {}, 85, { windows = 10, done = 8 })
+				eq(status().Text, `{head}8 of 10 windows`, "a patch short of moving on")
+				eq(hud.find("MoveOn").Visible, false, "no button yet")
+				hud.fire("JobProgress", wash.at, 88, 100, {}, 85, { windows = 10, done = 4 })
+				eq(hud.find("MoveOn").Visible, true, "ready to move on")
+				onBar("88%")
 				hud.fire("JobProgress", wash.at, 91, 100, {}, 85, { left = 6 })
 				eq(status().Text, `{head}6 pieces left`)
 				-- a server that doesn't count, or has nothing to: the percentage
