@@ -57,7 +57,7 @@ return function(T: { [string]: any })
 	end
 
 	local function bar(o: { [string]: any }): (any, any)
-		local count, brief = JobBar.counted(o.count)
+		local count, brief = JobBar.counted(o.count, o.moveOn ~= nil)
 		local words = JobBar.work({
 			label = o.step.label,
 			kind = o.step.kind,
@@ -167,14 +167,6 @@ return function(T: { [string]: any })
 			end
 		end
 		eq(JobBar.percent(0, 0), "0%")
-		-- every step the server counts in windows is one the bar knows, and no other is
-		for id, def in Jobs :: any do
-			if type(def) == "table" and type(def.steps) == "table" then
-				for _, each in def.steps do
-					eq(JobBar.GLASS[each.kind] == true, each.surface == "Window", `{id}: {each.label}`)
-				end
-			end
-		end
 		-- one patch missed on six windows of ten, 48 patches each: the button's there
 		local step = { label = "Squeegee them dry", kind = "Squeegee" }
 		local o = { step = step, count = { windows = 10, done = 4 }, cleared = 474, needed = 480 } :: any
@@ -294,7 +286,27 @@ return function(T: { [string]: any })
 				eq(hud.find("MoveOn").Visible, false, "no button yet")
 				hud.fire("JobProgress", wash.at, 88, 100, {}, 85, { windows = 10, done = 4 })
 				eq(hud.find("MoveOn").Visible, true, "ready to move on")
+				eq(status().Text, `{head}88%`, "the card says what the button goes by")
 				onBar("88%")
+				-- from the first patch to the last: windows until the button, then the percentage, and the bar
+				-- never says another thing than the card
+				for cleared = 1, 479 do
+					local done = cleared // 60 -- (whole windows come late: a patch missed on most)
+					hud.fire("JobProgress", wash.at, cleared, 480, {}, 408, { windows = 10, done = done })
+					local ready = hud.find("MoveOn").Visible
+					eq(ready, cleared >= 408, `{cleared} of 480: the button`)
+					local says = if ready then `{cleared * 100 // 480}%` else `{done} of 10 windows`
+					eq(status().Text, `{head}{says}`, `{cleared} of 480`)
+					onBar(says)
+				end
+				-- the last pieces of a sweep stay counted beside it, on both
+				hud.fire("JobProgress", wash.at, 94, 100, {}, 85, { left = 6 })
+				eq(hud.find("MoveOn").Visible, true, "a sweep's button")
+				eq(status().Text, `{head}6 pieces left`)
+				if touch then -- (said shorter where the button leaves no room)
+					local said = hud.find("Count").Text
+					eq(said == "6 pieces left" or said == "6 left", true, said)
+				end
 				hud.fire("JobProgress", wash.at, 91, 100, {}, 85, { left = 6 })
 				eq(status().Text, `{head}6 pieces left`)
 				-- a server that doesn't count, or has nothing to: the percentage

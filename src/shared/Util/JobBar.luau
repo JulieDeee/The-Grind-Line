@@ -122,13 +122,20 @@ end
 
 -- (Julie, 2026-12-28) What the server counts in place of the percentage (JobService, with the job and with
 -- each progress): { windows = 10, done = 3 } is "3 of 10 windows", { left = 6 } is "6 pieces left". Then the
--- same said shorter. nil: the percentage.
-function JobBar.counted(count: unknown): (string?, string?)
+-- same said shorter. nil: the percentage (JobBar.percent). The bar and the whole card both ask here.
+-- `ready`: the button to move on shows. It goes by how much of the glass is clean, and a window counts only
+-- when all of it is, so "4 of 10 windows" could stand beside "Finish job" (QA, version 158): with the button
+-- it's the percentage. A sweep's and litter's last pieces are what their button counts too, so "6 pieces
+-- left" stays.
+function JobBar.counted(count: unknown, ready: boolean?): (string?, string?)
 	if type(count) ~= "table" then
 		return nil, nil
 	end
 	local windows, done, left = (count :: any).windows, (count :: any).done, (count :: any).left
 	if type(windows) == "number" and type(done) == "number" and windows > 0 then
+		if ready then
+			return nil, nil
+		end
 		local of = `{math.clamp(done, 0, windows)} of {windows}`
 		return `{of} {if windows == 1 then "window" else "windows"}`, of
 	elseif type(left) == "number" and left > 0 then
@@ -136,11 +143,6 @@ function JobBar.counted(count: unknown): (string?, string?)
 	end
 	return nil, nil
 end
-
--- The work that's counted in whole windows. Its button to move on goes by how much of the glass is clean, so
--- "4 of 10 windows" could stand beside "Finish job" (QA, version 158): with the button it's the percentage.
--- A sweep's and litter's last pieces are what their button counts too, so "6 pieces left" stays.
-JobBar.GLASS = { Grime = true, Squeegee = true } :: { [string]: boolean }
 
 -- The percentage, rounded down: 100% only when it's all done, and the button's 85% only with the button.
 function JobBar.percent(cleared: number, needed: number): string
@@ -181,13 +183,12 @@ function JobBar.work(w: Work): Words
 		words.line = if w.needed > 1 then fraction else nil
 	else
 		words.forms = JobBar.shorter(w.label)
-		local counted = if w.moveOn and JobBar.GLASS[w.kind or ""] then nil else w.count
 		words.count = if w.putAway
 				or w.kind == "Stop"
 				or w.kind == "Forklift"
 			then `{math.min(w.cleared, w.needed)}/{w.needed}`
-			else counted or JobBar.percent(w.cleared, w.needed)
-		words.brief = if words.count == counted then w.brief else nil
+			else w.count or JobBar.percent(w.cleared, w.needed)
+		words.brief = if words.count == w.count then w.brief else nil
 	end
 	if w.at then
 		-- which stop it is, before each way to say the step; without it where there's no room

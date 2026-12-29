@@ -1347,7 +1347,7 @@ function HudController.Start()
 		what =
 			string.gsub(what, "{place}", if current and current.place then current.place else "the customer")
 		local hint = if stepDef and stepDef.hint then stepDef.hint else "100% earns a bigger tip"
-		local counted, brief = JobBar.counted(count)
+		local counted, brief = JobBar.counted(count, canMoveOn)
 		sayOnBar(JobBar.work({
 			label = what,
 			kind = stepDef and stepDef.kind,
@@ -1377,7 +1377,7 @@ function HudController.Start()
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			elseif stepDef and stepDef.kind == "Forklift" then `{cleared} of {needed}` -- (Level 14) pallets
 			elseif counted then countOn(what, counted, brief) -- (Julie, 2026-12-28) "3 of 10 windows"
-			else `{math.floor(fraction * 100)}%`
+			else JobBar.percent(cleared, needed)
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
 		deliveryLine = nil
 		if fraction >= 1 and step >= stepCount then
