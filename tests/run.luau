@@ -1826,7 +1826,7 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		-- all the glass in reach: under the framework's 70 s, priced at its time; Julie approved both
 		-- (2026-12-22: "approve the two short window jobs")
 		ProduceWindows = 60, -- 56.7 s
-		JunctionOfficeWindows = 75, -- (2026-12-25) all 14 panes, 77.1 and 82.9 s; it was 26.3 s
+		JunctionOfficeWindows = 90, -- (2026-12-29) all 14 panes with their pins, 88.5 s; it was 75 (77.1 and 82.9 s)
 	}
 	local EXCEPTION = { ProduceWindows = true }
 	-- (combined jobs, 2026-12-23) the portico wash with Town Hall's front windows as its second and
@@ -10955,7 +10955,9 @@ end)
 -- (QA, 2026-12-26: a tap meant for the card's Continue switched the phone's rotation off)
 test("level-up card: it waits for an open phone on a touch screen, which would cover it", function()
 	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
-	eq(src:find("while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do", 1, true) ~= nil, true)
+	for _, wait in { "os.clock() < waitUntil", "or PhoneController.IsRinging()", "or phoneInFront()" } do
+		eq(src:find(`\n\t\t{wait}\n`, 1, true) ~= nil, true, wait)
+	end
 	local a = src:find("local function phoneInFront(): boolean", 1, true) :: number
 	local _, b = src:find("\nend\n", a, true)
 	local full, open, input = false, false, "Touch"
@@ -10995,6 +10997,7 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 		return src:sub(a, b)
 	end
 	local phone = { open = false, ringing = false }
+	local certificate = { due = false, up = false }
 	local gui = { Enabled = false }
 	local sent, drawn = {}, {}
 	local clock = 0
@@ -11038,6 +11041,14 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 			end,
 			IsRinging = function()
 				return phone.ringing
+			end,
+		},
+		CertificateController = {
+			IsDue = function()
+				return certificate.due
+			end,
+			IsUp = function()
+				return certificate.up
 			end,
 		},
 		UserInputService = { PreferredInput = "Touch" },
@@ -11095,6 +11106,25 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 	eq(table.concat(sent, ", "), "Shown 12 5", "seen once, when it was")
 	later()
 	eq(gui.Enabled, false, "closed for good")
+	-- (Transportation & Logistics, 2026-12-28) a course's 250 XP can bring a level with the certificate: that first
+	certificate.due = true
+	arrive(14, 6)
+	later()
+	eq(gui.Enabled, false, "a certificate still to be shown")
+	certificate.up = true
+	later()
+	eq(gui.Enabled, false, "and while it's read")
+	certificate.due, certificate.up = false, false
+	later()
+	eq(gui.Enabled and drawn[#drawn], 14, "closed: then the level")
+	certificate.up = true
+	later()
+	eq(gui.Enabled, false, "never both at once")
+	certificate.up = false
+	later()
+	eq(gui.Enabled, true, "back after it")
+	card.close(nil)
+	later()
 	for _, thread in running do
 		eq(coroutine.status(thread), "dead", "nothing left watching")
 	end
@@ -22734,7 +22764,7 @@ local FOURTEEN: { [string]: Fourteen } = {
 	AcademyCare = { npc = "Ingram", family = "Inside", older = { "AcademyInside" }, round = { "AcademyUpstairs", "AcademyWindows", "AcademyLotCleanup", "AcademyWalkWash" }, s = 150, m = 1.1 },
 	StarLaundryYards = { npc = "Chen", family = "Outside", older = { "StarLaundryGrounds" }, round = { "StarApronWash", "StarTransferYardWash" }, s = 225, m = 1.1 },
 	BrightwaterYards = { npc = "Vasquez", family = "Outside", older = { "BrightwaterGrounds" }, round = { "LinenApronWash", "BrightwaterVanLaneWash" }, s = 225, m = 1.1 },
-	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 240, m = 1.1 },
+	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 225, m = 1.1 },
 	EventLawnWest = { npc = "Tran", family = "Lawn", older = { "EventLawnSouthwest" }, round = { "EventLawnPathWestLong" }, s = 120, m = 1.1 },
 	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 120, m = 1.1 },
 	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 120, m = 1.1 },
@@ -27292,6 +27322,36 @@ test("Level 14's washes and litter: inside their closed boxes, off the cycling l
 	end
 end)
 
+test("Lakeside's lawn ends at its fence: no grass on the path to the yard door, for either job (Julie, 2026-12-28)", function()
+	local builder = require("@lune/fs").readFile("tools/westbridge-build/EventRental.luau")
+	local shift = tonumber(builder:match("\nlocal YARD_SHIFT = ([%d%.]+)"))
+	local yard = tonumber(builder:match("\nlocal YARD = { [^\n]-z1 = (%-%d+) %- YARD_SHIFT }"))
+	local wall = tonumber(builder:match("\nlocal WH = { [^\n]-z0 = (%-%d+),"))
+	eq(shift ~= nil and yard ~= nil and wall ~= nil, true, "the builder's fence and the warehouse's wall")
+	local fence = yard :: number - shift :: number
+	eq(math.abs(fence + 732.4) < 1e-6, true, "2.4 toward Commerce Way")
+	eq(wall :: number - fence >= 4, true, "a path wide enough to walk")
+	local found = 0
+	for _, entry in require("../src/shared/Config/WorkSites").LIST do
+		if entry.jobId == "LakesideGrounds" or entry.jobId == "LakesideYards" then
+			found += 1
+			local a, side = entry.areas[1], entry.areas[2]
+			eq(#entry.areas, 2, `{entry.jobId}: the yard's lawn and the side lawn`)
+			eq(a.x0 == -348 and a.x1 == -284 and a.z0 == -749, true, `{entry.jobId}: the lawn round the yard`)
+			eq(math.abs(a.z1 - fence) < 1e-6, true, `{entry.jobId}: it ends at the fence`)
+			eq(side.x0 == -246 and side.x1 == -238 and side.z0 == -728 and side.z1 == -676, true, `{entry.jobId}: beside the showroom, as before`)
+		end
+	end
+	eq(found, 2, "both jobs")
+	-- (Julie, "lower the pay") Level 14's; (2026-12-29, "approved", once it was timed) Level 13's
+	eq(Jobs.LakesideYards.pay == 470 and Jobs.LakesideYards.xp == 320, true, "Level 14's: $470 and 320 XP")
+	eq(Jobs.LakesideGrounds.pay == 375 and Jobs.LakesideGrounds.xp == 265, true, "Level 13's: $375 and 265 XP")
+	for skill, amount in Jobs.LakesideGrounds.skills do
+		eq(Jobs.LakesideYards.skills[skill] >= amount, true, `{skill}: Level 14's gives no less`)
+	end
+	eq(#Jobs.LakesideYards.steps, 3, "no path to wash")
+end)
+
 test("Level 14's bike lanes: green, then the white line, on the real paint and never past the lane", function()
 	local fs = require("@lune/fs")
 	local fence = Jobs.FencePainting.steps[1]
@@ -27639,6 +27699,8 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 	-- open: the one switch is in Config/Levels
 	eq(Levels.LEVEL_13, true, "Level 13 is open")
 	eq(Levels.MAX_LEVEL >= 13 and #Levels.XP_TO_NEXT == Levels.MAX_LEVEL - 1, true, "levels go to 13, or on to 14")
+	-- timed again since, half a second over the line for more: its pay stays at $375 and 265 XP (Julie, 2026-12-29)
+	local STAYS: { [string]: number } = { JunctionInside = 188 }
 	local n, replaced = 0, 0
 	for jobId, want in THIRTEEN do
 		n += 1
@@ -27660,7 +27722,12 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 		local s = job.estimatedSeconds
 		local real = REAL[jobId]
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
-		eq(real ~= nil and math.abs(real.work - s) <= 7.5, true, `{jobId}: {real and real.work} s in Studio, paid for {s}`)
+		eq(
+			real ~= nil and math.abs(real.work - s) <= 7.5,
+			STAYS[jobId] == nil,
+			`{jobId}: {real and real.work} s in Studio, paid for {s} (or left there by Julie, and only then not)`
+		)
+		eq(STAYS[jobId] or real.work, real.work, `{jobId}: the time Julie was given`)
 		eq(job.minSeconds == real.min and job.minSeconds <= real.work * 0.45, true, `{jobId}: its minimum is well under its time`)
 		-- (joined up, it pays more than any one of the jobs it takes the place of)
 		for _, older in want.older do
@@ -32823,6 +32890,39 @@ do
 		w.on = false
 		eq(GuideRoute.plan(w, at(0, 0), at(1000, 0), nil), nil)
 	end)
+	-- (QA, 2026-12-28, the Travel Center) Tight against the wall they've just wiped, no search gets away from
+	-- the player: it goes from a place a step off. In a jump that place wasn't found, and the trail went
+	-- straight through the wall to the next window, and stayed there.
+	test("guide: a player jumping at a wall gets the trail from where they'll land", function()
+		local w = flatWorld(function(x, z)
+			return if math.abs(x) < 1 and math.abs(z) < 1 then "wall" else "open"
+		end)
+		local stand = w.stand
+		w.stand = function(p) -- NavigationController's look: from 3 studs above a place to 6 below it
+			return if p.y <= 6 then stand(p) else nil
+		end
+		local function from(y)
+			return GuideRoute.plan(w, { x = 0, y = y, z = 0 }, at(40, 0), nil)
+		end
+		eq(from(3).whole, true, "standing there")
+		eq(from(8).straight, true, "from the height of a jump: nothing")
+		local plan = from(GuideRoute.footing(8, 0))
+		eq(plan.whole, true, "from the ground below: all the way")
+		eq(ends(plan, at(40, 0)), true)
+		eq(GuideRoute.footing(8.8, 0.8), 3.8)
+		eq(GuideRoute.footing(3.8, 0.8), 3.8, "standing: as it is")
+		eq(GuideRoute.footing(5, 0.8), 5, "a tall player, or on a bike: as it is")
+		eq(GuideRoute.footing(8, nil), 8, "nothing below")
+	end)
+	test("guide: a straight line close to the job is looked at again soon, a few times", function()
+		local AGAIN = GuideRoute.AGAIN
+		eq(GuideRoute.again(AGAIN.close - 1, 30, 1), false, "standing still: no search after search")
+		eq(GuideRoute.again(AGAIN.close + 1, 30, 1), true, "a step or two away")
+		eq(GuideRoute.again(AGAIN.close + 1, 30, AGAIN.tries), false, "it was no better: only farther on")
+		eq(GuideRoute.again(AGAIN.far + 1, 30, AGAIN.tries), true)
+		eq(GuideRoute.again(AGAIN.close + 1, AGAIN.near + 1, 1), false, "far off a search that fails is slow")
+		eq(GuideRoute.again(AGAIN.far + 1, 900, 9), true)
+	end)
 	test("guide: the places tried are closest first and never beside the player", function()
 		local places = GuideRoute.places(at(0, 0), at(300, 0))
 		eq(places[1].x, 296.5, "the player's side first")
@@ -32840,6 +32940,9 @@ do
 		eq(nav:find("GuideRoute.plan(", 1, true) ~= nil, true)
 		eq(nav:find("beam", 1, true), nil, "no beam left")
 		eq(nav:find("(not routeStraight and offRoute > OFF_ROUTE)", 1, true) ~= nil, true, "no search storm")
+		eq(nav:find("routeStraight and GuideRoute.again(", 1, true) ~= nil, true, "a straight line isn't kept")
+		eq(nav:find("GuideRoute.footing(", 1, true) ~= nil, true, "from the ground, never from a jump")
+		eq(nav:find("humanoid and not humanoid.Sit", 1, true) ~= nil, true, "a driver's stays as it was")
 	end)
 end
 
@@ -33977,6 +34080,50 @@ test("Level 14's course: three stages kept as they're passed, 250 XP and the cre
 	eq(require("@lune/fs").readFile("src/server/Data/Template.luau"):find("\n\tTaught = {},\n", 1, true) ~= nil, true, "a new save has it")
 end)
 
+-- (Julie, 2026-12-28: passing the course gave one sentence and no certificate)
+test("a course's certificate: to be shown from the moment it's passed until it has been up, once", function()
+	local Training = require("../src/shared/Config/Training")
+	local Rules = require("../src/shared/Util/TrainingRules")
+	for _, course in Training.COURSES do
+		eq(#course.certificate.school > 0 and #course.certificate.signed > 0, true, `{course.id}: who it's from`)
+		local picture = course.certificate.picture
+		eq(picture == "" or picture:match("^rbxassetid://%d+$") ~= nil, true, `{course.id}: its picture`)
+	end
+	local course = Training.byId.ForkliftOperator
+	eq(course.certificate.picture, "rbxassetid://106610794590234", "the forklift course's paper")
+	eq(course.certificate.school .. " / " .. course.certificate.signed, "Transportation & Logistics Academy / Mrs. Ingram, T&L Academy", "as the page has it")
+	local now = { level = 14, onJob = false, atEvent = false, room = true, ready = true, justPassed = false }
+	local data: any = { Certified = {}, Taught = { ForkliftOperator = 2 } }
+	eq(Rules.view(data, course, now).certificate, nil, "not before it's passed")
+	eq(Rules.seen(data, course) or data.CertificatesSeen ~= nil, false, "nobody has seen one they haven't got")
+	eq(Rules.pass(data, course, 3, 7), "Held", "passed")
+	now.justPassed = true
+	eq(Rules.view(data, course, now).certificate.xp, 250, "now: with its XP")
+	now.justPassed = false
+	local later = Rules.view(data, course, now)
+	eq(later.certificate ~= nil and later.certificate.xp == nil, true, "on a later visit: no XP a second time")
+	eq(later.earnedAt == 7 and later.credential == "Certified Forklift Operator", true, "its day and its words")
+	local driving = table.clone(now) :: any
+	driving.underway = { stage = 1, say = "Raise the forks", done = 1, of = 4 }
+	eq(Rules.view(data, course, driving).certificate, nil, "not in front of somebody who's driving")
+	eq(Rules.view(data, course, now).certificate ~= nil, true, "it comes once they're done")
+	eq(Rules.seen(data, course), true, "it has been up")
+	eq(Rules.view(data, course, now).certificate, nil, "never again by itself")
+	eq(Rules.seen(data, course), false, "and once is enough")
+	eq(data.Certified.ForkliftOperator, 7, "the credential isn't touched")
+	-- a player who passed before there were certificates, and damaged saves
+	for _, was in { false, 3, {}, { Other = true }, { ForkliftOperator = 1 } } :: { any } do
+		local old: any = { Certified = { ForkliftOperator = 1798300000 }, CertificatesSeen = was or nil }
+		eq(Rules.view(old, course, now).certificate ~= nil, true, "it's shown")
+		eq(Rules.seen(old, course) and Rules.view(old, course, now).certificate == nil, true, "once")
+		eq(old.Certified.ForkliftOperator, 1798300000, "with the day they passed")
+		if type(was) == "table" and (was :: any).Other then
+			eq(old.CertificatesSeen.Other, true, "another course's stays")
+		end
+	end
+	eq(require("@lune/fs").readFile("src/server/Data/Template.luau"):find("\n\tCertificatesSeen = {},\n", 1, true) ~= nil, true, "a new save has it, and an old one gets it on joining")
+end)
+
 test("Level 14: the forklift is live, the course, the credential and its three jobs (Julie, 2026-12-27)", function()
 	local Training = require("../src/shared/Config/Training")
 	eq(Levels.LEVEL_14 and Levels.FORKLIFTS, true, "both switches are on")
@@ -34362,10 +34509,31 @@ test("Level 14 on the real server: the course from the counter to the credential
 	fork.work(a, course.stages[2].tasks)
 	fork.work(a, course.stages[3].tasks)
 	local view, message = card()
-	eq(view.state == "Held" and message == "You're a Certified Forklift Operator  ·  +250 XP", true, `passed: {message}`)
+	eq(view.state == "Held" and message == nil and view.certificate.xp == 250, true, "passed: the certificate, not a line of words")
+	eq(world.data[a].CertificatesSeen.ForkliftOperator, nil, "still to be shown")
 	eq(world.data[a].Certified.ForkliftOperator ~= nil and world.data[a].Taught.ForkliftOperator == nil, true, "saved")
 	eq(world.data[a].TotalXP - xp == 250 and world.data[a].Bank == bank, true, "250 XP and no money")
 	eq(fork.out[a] == nil and paused[a] == nil, true, "all put away")
+	world.advance(3)
+	local before = world.data[a].TotalXP
+	world.send(a, "TrainingAction", "Seen", "ForkliftOperator")
+	eq(world.data[a].CertificatesSeen.ForkliftOperator == true and card().certificate == nil, true, "it has been up")
+	local states2 = #world.sent
+	world.send(a, "TrainingAction", "Seen", "ForkliftOperator")
+	world.send(b, "TrainingAction", "Seen", "ForkliftOperator")
+	eq(#world.sent == states2 and world.data[a].TotalXP == before, true, "a second time does nothing")
+	-- somebody who passed before there were certificates (their save has no such part)
+	local older = save()
+	older.Certified = { ForkliftOperator = 1798300000 }
+	older.CertificatesSeen = nil
+	local c = world.join(older)
+	world.advance(3)
+	eq(card().certificate ~= nil and card().certificate.xp == nil and card().earnedAt == 1798300000, true, "on joining: theirs, with its day and no XP")
+	local had = world.data[c].TotalXP
+	world.send(c, "TrainingAction", "Seen", "ForkliftOperator")
+	eq(world.data[c].CertificatesSeen.ForkliftOperator == true and card().certificate == nil, true, "once")
+	eq(world.data[c].TotalXP == had and world.data[c].Certified.ForkliftOperator == 1798300000, true, "nothing given again")
+	world.leave(c)
 	world.advance(3)
 	world.send(a, "TrainingAction", "Start", "ForkliftOperator")
 	eq(card().stage == 1 and card().state == "Held" and card().running, true, "again, from the beginning")
@@ -35924,6 +36092,10 @@ require("./propertypages")({
 require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
 -- and the windows and pieces counted on the job card and the slim bar (Department 12, 2026-12-28)
 require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
+-- and the row boats on Commons Lake (Transportation & Logistics, 2026-12-28)
+require("./rowing")({ test = test, eq = eq })
+-- and the certificate for passing a course (Department 12, 2026-12-28)
+require("./certificate")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

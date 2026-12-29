@@ -2185,12 +2185,13 @@ Jobs.JunctionOfficeWindows = commercial("WindowCleaning", {
 	done = "the office windows",
 	order = 71,
 	-- (Julie, 2026-12-25: "should actually include all the windows around the left side too to
-	-- increase the time and pay") all 14 panes: 77.1 and 82.9 s. It was $65 for the 26.3 s of those
-	-- outside the courier lane.
-	pay = 155,
-	xp = 130,
-	skills = { Cleaning = 35, PropertyMaintenance = 30, CustomerService = 10 },
-	estimatedSeconds = 75,
+	-- increase the time and pay") all 14 panes. It was $65 for the 26.3 s of those outside the courier
+	-- lane, then $155 and 130 at 75 s. (Julie, 2026-12-29: "approved") $190 and 150: with the pin on
+	-- each window it's 80, 87, 90 and 95 s. JunctionInside washes the same panes; its pay stays.
+	pay = 190,
+	xp = 150,
+	skills = { Cleaning = 40, PropertyMaintenance = 35, CustomerService = 10 },
+	estimatedSeconds = 90,
 	minSeconds = 35,
 })
 Jobs.TownHallPorticoWash = commercial("PressureWashing", {
@@ -3220,10 +3221,12 @@ Jobs.LakesideGrounds = commercial("GroundsMowing", {
 	order = 134,
 	unlockLevel = 13,
 	pending = LEVEL_13_WAITS,
-	pay = 405,
-	xp = 280,
-	skills = { Landscaping = 80, PropertyMaintenance = 60, Cleaning = 25, CustomerService = 10 },
-	estimatedSeconds = 195, -- 200.1 s
+	-- (Julie, 2026-12-29: "approved") less grass since the tent yard's fence moved, a third of the work;
+	-- it was $405 and 280 at 195 s
+	pay = 375,
+	xp = 265,
+	skills = { Landscaping = 50, PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+	estimatedSeconds = 180, -- 178 s
 	minSeconds = 80,
 })
 Jobs.CopperSpoonGrounds = commercial("LeafBlowing", {
@@ -3758,11 +3761,12 @@ Jobs.LakesideYards = commercial("GroundsMowing", {
 	order = 158,
 	unlockLevel = 14,
 	pending = LEVEL_14_WAITS,
-	pay = 500,
-	xp = 340,
-	skills = { Landscaping = 75, PropertyMaintenance = 90, Cleaning = 35, CustomerService = 10 },
-	estimatedSeconds = 240,
-	minSeconds = 95,
+	-- (Julie, 2026-12-28, "lower the pay": 15% less grass once the tent yard's fence moved; it was $500 and 340)
+	pay = 470,
+	xp = 320,
+	skills = { Landscaping = 65, PropertyMaintenance = 90, Cleaning = 35, CustomerService = 10 },
+	estimatedSeconds = 225,
+	minSeconds = 90,
 })
 for id, want in
 	{

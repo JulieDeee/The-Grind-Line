@@ -21,10 +21,12 @@ local CONTROLLER_ORDER = {
 	"SocialController", -- (Milestone 8) invitations and the block list
 	"CareerController", -- (Milestone 9) skill level-ups, the Training Center and Certification Office
 	"AchievementController",
+	"CertificateController", -- (2026-12-28) the certificate for passing a course, before the level-up card
 	"UnlockController",
 	"VehicleController",
 	"DrivingController", -- (Vehicle Gameplay M1) driving, riding along, and every driven vehicle's wheels, lamps and sounds
 	"ForkliftController", -- (Level 14) driving a forklift: the controls, the camera, the pallets and markers
+	"BoatController", -- (Level 15) rowing: the controls, the camera, the buoys, and every boat's oars
 	"DriveTestController", -- (Vehicle Gameplay M0) the testers' panel and readout; testers only
 	"TesterController", -- (Level 11) the testers' Level 10/11 test saves; testers only
 	"BikeTurnDiagnostic", -- TEMPORARY (2026-12-17, checklist Q-B2): Grind Line Test and Studio only

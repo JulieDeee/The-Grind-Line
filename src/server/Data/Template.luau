@@ -236,6 +236,8 @@ local Template: PlayerData = {
 	-- (Level 14) Courses taught at a place (Config/Training): course id -> stages passed, until the
 	-- credential is held (kept in Certified, like the certificates).
 	Taught = {},
+	-- (Julie, 2026-12-28) The courses whose certificate has been on the player's screen: course id -> true.
+	CertificatesSeen = {},
 	Fitness = { XP = 0 },
 	Achievements = {},
 	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },

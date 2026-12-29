@@ -56,7 +56,7 @@ Phone simulator (iPhone 17 Pro, held sideways), Plays only.
 | 2 | **Leave in the middle of stage 2, with a pallet on the forks,** by walking away: get out and go off the Academy's grounds for 20 seconds | "You left T&L Academy. The stages you passed are kept". The counter's button says Continue, and it starts at stage 2 with all its pallets back |
 | 3 | **Leave in the middle of stage 3 by closing the game** and joining again | In Studio each Play is a new save, so this needs the saved copy checked before the player leaves: `Taught.ForkliftOperator` is 2. Otherwise say "not checked" |
 | 4 | **Reset the character** while driving | Out of the forklift, walking and jumping as usual, the course ends once they're away 20 seconds, the stages kept |
-| 5 | **Finish it** | "You're a Certified Forklift Operator · +250 XP", once. Skills shows it with today's date. Taking it again gives nothing |
+| 5 | **Finish it** | The certificate, once: the player's name, the day and "+250 XP" (until the save it goes in: "You're a Certified Forklift Operator · +250 XP"). Skills shows it with today's date. Taking it again gives nothing |
 | 6 | **Level 14, not certified** | At least 30 calls, or CallService's own list of offers: none of ProducePutAway, ProduceBringOut, JunctionCrossDock |
 | 7 | **Level 14, certified** | Mr. Ortiz's two are offered. Junction's isn't until one of them is finished |
 | 8 | **Below Level 14** | No message, no calls, and the counter's card has no Start button |
