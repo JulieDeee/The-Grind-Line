@@ -48,6 +48,29 @@ percentage until ten pieces are left, then "10 left" and down. The testers' DEV 
 took 36 s that way (79 on record, by hand), `JunctionRearLaneCleanup` 50 (99) and `TruckParkingCleanupA` 62 (119). The records
 count a player who picks piece by piece. Nothing in this repair changed that, and no pay changes.
 
+## What QA's turn 7 didn't get to, and what there is from my own turn 2 (Gameplay, 2026-12-28, evening)
+
+QA passed the greetings, saw no Level 15 call or notice, and had no time for the rest (NEXT_SAVE_AFTER_156_QA.md, "Not checked").
+
+| QA's list | From my turn 2, by the test walker | Nobody has checked |
+|---|---|---|
+| 1. The windows at four buildings | all four finished, every window with a pin, on the computer's screen; the counts on the iPhone 7 upright | the pins on a simulated phone, by QA |
+| 2. Sweep and litter pins | Westbridge: four sweeps, three litter jobs | a sweep and a litter job in Maplewood |
+| 5. The gold trail | Star Laundry's doorway, and the tests | an ordinary job and a delivery in each district, driving, and a dog walk. **It matters most: the trail's change is in every job but the dog walks** |
+| 6. Lakeside's front windows, the fence where it stands | the job always finished. The walker lost 53 s and 145 s on the way to the first window in two sweeps, and none and 20 s in two inside jobs | whether a person gets through the 1.8, or goes round |
+
+The fence isn't new, it has stood there since about version 138. The approved times for Lakeside (94 and 148 s) were walked with it 2.4 aside.
+
+**Junction's times, left out of the table above. Not settled, nothing changed:**
+
+| Job | Measured, less the walker's pauses | Paid for | If timed again it stays there |
+|---|---|---|---|
+| `JunctionOfficeWindows`, Level 11 | 80, 95 and 87 s | 75 s: $155, 130 XP | 90 s would be $190, 150 XP |
+| `JunctionInside`, Level 13 | 190, 202 and 184 s | 180 s: $375, 265 XP | 195 s would be $405, 280 XP |
+
+- The walker backed out several times at the drivers' window (about -223, -805 and -817), so part of that is the walker's own.
+- One clean timing of each, in my next Studio turn. If a time gives another pay, the figures go to Julie first.
+
 ## What's built (2026-12-28)
 
 **Built** (branch `gameplay/window-routes`):

@@ -65,3 +65,6 @@ lower the pay // 2nd draft of langford looks much better!"**
 
 8. **The chrome colour:** **"e"**, Julie's answer to the chrome pictures: E, the plain steel grey (154, 155, 156, shine 0.05). Prices stay
    $100 in the kitchen and $50 in the bathroom.
+9. **The row boats' upload:** asked whether the five boat files may be uploaded from the project's `assets/vehicles` folder, after Studio
+   refused a temporary folder, Julie answered **"Yes, upload them"**: RowBoatMeshes.glb, RowBoatLake.png, RowBoatClub.png, RowBoatRough.png
+   and RowBoatMetal.png.

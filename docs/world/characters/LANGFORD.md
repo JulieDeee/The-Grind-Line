@@ -240,3 +240,64 @@ no dynamic head and standard R15, from the second round's words.
   - `12` from the stair's head on the simulated iPhone 17 Pro, landscape.
 - **Nothing published,** no animation made. Julie chooses between the two drafts. If she wants 2a's or 2b's face
   instead, those are kept, unturned, and seat the same way.
+
+## The sweater's green and a silver zip, worked out on disk (2026-12-28)
+
+**Executive Development (after Julie's "2nd draft of langford looks much better!"):** go on with 2c; his sweater reads
+almost black at the desk. Can its green be brightened to the portrait's without generating again (the colour map or a
+tint, with the face, shirt and trousers unchanged), and the same for a silver zip? Pictures come to Julie before he
+goes in.
+
+**Done on disk only:** no Studio turn and no upload. Try 2c's own maps and meshes were read from Studio's cache. The
+tools are in Executive Development's notes, `langford-sweater-2026-12-28/`.
+
+- **A tint can't do it.** `SurfaceAppearance.Color` multiplies a part's map, so it only darkens. It also covers the
+  whole part: the torso's map carries the shirt and the zip, and the head's map carries the face and the collar.
+- **His colour maps can.** He has 15. Seven carry the sweater:
+
+  | Part | Map | What changes |
+  |---|---|---|
+  | Upper torso | 4096 | The sweater, and the zip |
+  | Four sleeves | 2048 (one is 1024) | The sweater |
+  | Lower torso | 2048 | The hem |
+  | Head | 2048 | The collar, which is drawn on the head's map |
+
+  - The hands, legs and feet are untouched. The green blobs in their maps lie outside the surface, 0.00 of their area.
+  - **The change:** each green texel is multiplied by (2.10, 1.52, 2.30), with a soft edge. The sweater's average moves
+    from (29, 54, 23) to (61, 81, 51); the portrait's chest is (57–65, 76–87, 49–57).
+  - **Checked texel by texel:** only green texels change. The zip changes too, as below. The skin, face, beard, hair,
+    shirt and trousers are identical.
+- **The zip:** a narrow raised strip from the V down, about a tenth of the torso's height, with its slider at the top. Its UV strips
+  are its own, and it was painted dark grey (about 24, 24, 24).
+  - Its 20,277 texels are repainted steel grey, (158, 159, 160) at the middle of its shading, which is kept. That is
+    next to Julie's chrome, E (154, 155, 156).
+  - Only the colour changes. The shine maps stay: a smooth grey reads as steel on phones, as the kitchens found.
+  - The portrait's long pull isn't in his shape. It would need a small steel tab of its own at the zip's foot,
+    built in the world, not generated.
+- **Pictures** (`captures/langford-2026-12-28/round2/sweater/`): `13` shows the torso, collar and zip before and after,
+  beside the portrait. They are renders of his own meshes in flat studio light, not the office.
+  - How he reads at the desk can only be shown in Studio. An estimate drawn on the desk picture can't show it: that
+    picture's darks have almost no blue left (11, 23, 1).
+  - The new maps are in `…/sweater/maps/`. They are not committed: the head's map carries his face as generated.
+- **To see it in Studio without uploading:**
+  - a `GP_` copy of the seated draft, with his own maps recoloured live (an `EditableImage` on each part, at most 1024
+    across, so a little softer than the final);
+  - the three pictures, at the desk, from the visitors' side and on the phone;
+  - then the copy removed by its path; nothing saved.
+- **To keep it:** the seven new maps uploaded and set on his parts in Edit. Uploads need Julie's yes. The head's map is
+  his generated face and collar, not the portrait on file.
+
+### What he needs to go in
+
+1. **Julie's yes on the pictures**, and on the uploads if she wants the brighter green.
+2. **A way to sit.** One of these:
+   - **A still figure**, no animation and no upload. The seated draft goes into his chair as it is: anchored, the
+     joints off, touching nothing (`CanCollide`, `CanQuery`, `CanTouch` false), no name or health shown. He never
+     moves, and he looks exactly like the pictures. World places him.
+   - **Drawn by Gameplay's `ResidentController`**, with animations already in the game, so no upload:
+     - Roblox's own R15 sit, free for any game, which the pedestrians on benches use, and the customers' idle;
+     - but that sit rests his hands in his lap, not on the desk, so it needs pictures of its own;
+     - Gameplay's part is his entry and his seat height.
+   - **A seated idle of his own** (breathing, a glance at the plan, a look up), made with `generate_animation`. It's
+     published to the owner's account, which is an upload, so it needs Julie's yes. Drawn as above.
+3. **Gameplay checks the desk's button** with him in the chair. The button works without him today.
