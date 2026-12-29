@@ -284,8 +284,19 @@ local function paintDoors(homeId: string, floor: BasePart, plan: any, record: an
 				for _, h in handles do paint(h, finish, was) end
 			end
 		elseif d:IsA("Model") and d:HasTag("HomeDoor") then
-			-- the front door: of each pair, the one nearer the home's middle is inside; a pair that isn't two
-			-- leaves the whole door as it is
+			-- the front door: of each pair, the inside one. The kit's door (Pieces.door) is built in a frame whose
+			-- +Z is out of the wall, and its Hinge part has that frame and turns with the leaf when the testers'
+			-- entry swings it open (HomeTestEntry), so in the hinge's own frame the inside one is always the lower
+			-- Z, open or shut. (Nearest the home's middle only for a door with no hinge: with the door open, the
+			-- outside one can be the nearer.) A pair that isn't two leaves the whole door as it is.
+			local hinge = d:FindFirstChild("Hinge")
+			local function off(p: BasePart): number
+				if hinge and hinge:IsA("BasePart") then
+					return hinge.CFrame:PointToObjectSpace(p.Position).Z
+				end
+				local v = floorCf:PointToObjectSpace(p.Position)
+				return v.X * v.X + v.Z * v.Z
+			end
 			local byName: { [string]: { BasePart } } = {}
 			for _, c in d:GetDescendants() do
 				if c:IsA("BasePart") and table.find(D.front, c.Name) then
@@ -299,10 +310,6 @@ local function paintDoors(homeId: string, floor: BasePart, plan: any, record: an
 				if not two or #two ~= 2 then
 					table.clear(inside)
 					break
-				end
-				local function off(p: BasePart): number
-					local v = floorCf:PointToObjectSpace(p.Position)
-					return v.X * v.X + v.Z * v.Z
 				end
 				table.insert(inside, if off(two[1]) < off(two[2]) then two[1] else two[2])
 			end

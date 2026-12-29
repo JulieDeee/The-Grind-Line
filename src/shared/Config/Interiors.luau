@@ -319,8 +319,9 @@ Interiors.METAL_INCLUDED = "Silver" -- what every kitchen and bathroom comes wit
 --   * a room door's handle (RoomDoor's `Handle`; a sliding door's `Pull`) is one bar through the leaf, so both
 --     its sides show the one finish;
 --   * the front door (tagged HomeDoor) has a knob, a rose and a deadbolt on each side: only the inside's
---     change (of each pair, the one nearer the home's middle). Its outside, seen from the landing, stays as
---     the building has it, and if a pair isn't two, the whole door stays;
+--     change (of each pair, the one on the hinge's inner side, which holds while the testers' entry swings
+--     the door open). Its outside, seen from the landing, stays as the building has it, and if a pair isn't
+--     two, the whole door stays;
 --   * the balcony door's handles are on its balcony side and stay, as do every threshold and outside door.
 Interiors.DOORS = {
 	touch = 0.5,

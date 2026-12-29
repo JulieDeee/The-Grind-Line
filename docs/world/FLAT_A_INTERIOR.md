@@ -943,8 +943,11 @@ unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to
   - **A room door's handle is one bar through the door.** Both its sides show the one finish, so the
     bathroom door's handle shows the bathroom's metal on its hall side too.
   - **The front door has its own knob, rose and deadbolt on each side.** So the inside's can change alone.
-    Of each pair, the one nearer the flat's middle is the inside one. If a pair isn't two, the whole door
-    stays as it is.
+    Of each pair, the inside one is told by the door's own hinge, which turns with the door, so it holds while
+    the testers' entry swings the door open. (Interior Design's turn 3 of the save after 159, 2026-12-29: the
+    first rule, "the one nearer the flat's middle", picked the outside knob, rose and deadbolt with the door
+    swung open, on the player's own screen, where the drawing runs; only testers' front doors swing.) If a
+    pair isn't two, the whole door stays as it is.
   - **The balcony door's handles are on its balcony side.** Residential's opening door draws its own copies of
     them, so the balcony door stays as it is. So do the thresholds.
 - **How it's drawn** (`InteriorLayout.doorMetal`, `InteriorDraw`):
