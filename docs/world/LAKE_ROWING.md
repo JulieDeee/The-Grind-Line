@@ -1,8 +1,8 @@
 # Rowing at Commons Lake: the buoys, the sign and the Row button (World, Level 15)
 
-**Status: AGREED with Transportation & Logistics, on disk only (2026-12-28).** Not in Studio. Transportation & Logistics
-rowed its four courses round these buoys and said yes to all nine and to the start, exactly as they are here (section 7).
-The positions are final.
+**Status: BUILT in Studio's Edit (World's turn 4 of the save after 159, 2026-12-29), not saved yet** (section 8).
+Agreed with Transportation & Logistics on 2026-12-28: it rowed its four courses round these buoys and said yes to all
+nine and to the start, exactly as they are here (section 7). The positions are final.
 
 Julie's decisions of 2026-12-24 ([ROWING_PLAN.md](../gameplay/ROWING_PLAN.md) section 8):
 - nine small buoys, eight just inside the lap and one in the middle, seen at night;
@@ -128,3 +128,28 @@ Transportation & Logistics before changing any):
 - the parts `Body` and `Band` in each;
 - the band's colour, 218, 218, 206;
 - the nine positions above.
+
+## 8. In Studio (World's turn 4 of the save after 159, 2026-12-29, Edit, not saved)
+
+- **The two modules** are new in `ServerStorage.WestbridgeKit`, as on main:
+  - `LakeRowingPlan` 4606 / 298824340 (sha1 d0ddb28c29d6);
+  - `LakeRowing` 4562 / 1653918089 (sha1 4ef40ce4246c).
+- **Built** with `LakeRowing.build()`, run from a `GP_` copy of the kits (removed): `Workspace.Westbridge.Commons.Rowing`, 41 parts.
+  - 36 are the buoys' (four each), 3 are the sign's, and the other 2 are `RowPoint` and `BoatStart`.
+  - The place went from 72,500 parts to 72,541.
+- **Checks:**
+  - **Nothing at the lake moved:** all 2,951 of the Commons' own parts are where they were and the same size.
+  - **What the new parts touch:** only the lake's `Water`, which the buoys' bodies and collars float in, as `BoatStart` does. Nothing touches the deck or the railing.
+  - **The sign** stands on the deck's boards (its post's foot at 0.60). Its cap is 0.20 from the railing's corner post and 0.27 from the railing.
+  - **Attributes:** 11 in all, the longest text 6 characters. `Buoy` 1 to 9, `Middle` on the ninth, `Activity` "Rowing" on the model.
+  - **On the simulated iPhone 17 Pro** (landscape), the buoys read orange and the middle one yellow, not brown or red.
+  - **At night** (the clock set to 21:30 for the pictures only, then back to 15:36), the bands show white. The orange reads darker red, as anything painted does at night.
+  - **From the path** the sign reads "Rowing" in cream. Its board is the Commons' civic green (30, 56, 44), the same as the loop's markers, so it reads almost black.
+  - **Left clean:** no `GP_` left, the simulator back on "default".
+- **Pictures** (`captures/lake-rowing-2026-12-29/`, not committed):
+  1. the deck from the path;
+  2. the lake from the deck's end;
+  3. the sign from the path;
+  4. buoy 1 close, `4a` by day and `4b` at night;
+  5. the lake at night;
+  6. on the simulated phone: `6a` the lake from the deck's end, `6b` the deck from the path.

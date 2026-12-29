@@ -6,6 +6,7 @@ example.
 
 **Status:** Executive Development asked for a draft in Studio in World's turn of version 156, with pictures for Julie.
 **Made** in World's turn 3 of the save after 156 (2026-12-28, Edit, not saved), and a second draft in World's short slot after the certificate (try 2c); both wait for Julie ("Generation tries" below).
+**Seen in the office with his own maps recoloured** in World's turn 4 of the save after 159 (2026-12-29, Edit, nothing uploaded or saved), with both ways of sitting, for Julie ("In the office, recoloured" at the end).
 **Players don't see it until Julie says yes:** the draft lives in `ServerStorage.ResidentDrafts.Langford`. It comes
 into his chair only for the pictures, and goes back by its exact path straight after. Nothing about him in the game
 changes: his call, his message and the button at his desk are Gameplay's, and work without the figure
@@ -301,3 +302,37 @@ tools are in Executive Development's notes, `langford-sweater-2026-12-28/`.
    - **A seated idle of his own** (breathing, a glance at the plan, a look up), made with `generate_animation`. It's
      published to the owner's account, which is an upload, so it needs Julie's yes. Drawn as above.
 3. **Gameplay checks the desk's button** with him in the chair. The button works without him today.
+
+## In the office, recoloured (World's turn 4 of the save after 159, 2026-12-29)
+
+Executive Development's yes of 2026-12-28: a short turn with his own maps recoloured on a `GP_` copy, nothing uploaded
+or saved, the same three pictures as before, and the two ways of sitting side by side.
+
+- **Studio took the `EditableImage`s** (no refusal), at the maps' full size, not 1024: maps 4096 and 2048 across
+  loaded and drew whole. So the pictures are as sharp as uploaded maps would be.
+- **Seven maps recoloured in Studio** by the disk recipe above (the same green margin, the same gains, the zip steel):
+  - the sweater, all seven parts: green about (30, 54, 23) became about (62, 82, 52);
+  - the zip: 20,277 texels of the torso's map, from the zip mask on disk, became steel.
+  - Studio reads the maps a shade differently from the disk copies (sums 0.1 to 0.3% apart). The averages match the
+    disk figures.
+- **What it shows:** the sweater reads fern green, close to the portrait, and the zip a thin silver line. The phone
+  view reads as well as the desk one. The door's name plate still reads "MR. LANGFORD PROPERTY MANAGER".
+- **The two ways of sitting**, both in his chair, both recoloured:
+  - **(a) the still figure:** his hands rest on the desk, over the plan, as in the 156 pictures;
+  - **(b) Roblox's own R15 sit** (2506281703), played as Gameplay's `ResidentController` plays a seated resident (the
+    same settings: anchored, nothing colliding, the animation at Idle priority), stepped in Edit, with his hips at the
+    still figure's height. He sits upright with his hands in his lap, under the desk's edge, so from the visitors'
+    side only his shoulders and head show over the desk. It wasn't drawn by the controller itself: that needs a
+    resident entry, which is Gameplay's file.
+  - No animation was generated: (a) looks right.
+- **Cleaned up:** both copies removed by their own references and the seven `EditableImage`s destroyed. `GP_` 0, the
+  place at 72,500 parts before the rowing pieces. `ResidentDrafts` is as it was: the drafts keep their own maps (the
+  torso's is still 88614453995701).
+- **Pictures** (`captures/langford-2026-12-29/`, not committed: the head's map carries his generated face):
+  - `a1`, `a2`: at the desk, before and recoloured; `a3`: the portrait, the draft as it is and recoloured, side by side;
+  - `b1`, `b2`: from the visitors' side, before and recoloured;
+  - `c2`: on the simulated iPhone 17 Pro, from the stair head, recoloured;
+  - `d1` to `d3`: (b) Roblox's sit, from the visitors' side, the side and the stair head; `e1`: (a) from the side;
+  - `f`: (a) and (b) side by side, from the visitors' side and from the side.
+- **To keep the green:** the seven recoloured maps uploaded and set on his parts in Edit, with Julie's yes. Executive
+  Development asks her for that with these pictures.
