@@ -12,3 +12,8 @@
 3. **The pay of two live jobs, after new times:** **"approved"**. `LakesideGrounds` (Lawns and Dock Apron, Level 13, 178 s): $405 and 280 XP →
    **$375 and 265 XP**. `JunctionOfficeWindows` (Office Windows, Level 11, 88.5 s): $155 and 130 XP → **$190 and 150 XP**. Both by the pay
    framework, in the next save. `JunctionInside` stays at $375 and 265 XP.
+4. **Finish Level 15's jobs:** **"go ahead and finish the level 15 jobs"**. All eight that were left, played, timed and fitted to their approved pay.
+   For finishing them, not for opening the level: `LEVEL_15` stays off until Julie says to open it.
+5. **Rowing's rewards and the helper:** **"go ahead and finish rowing rewards and the helper too"**. Both are built switched off, by their approved
+   plans (`ROWING_PLAN.md`; `LEVEL_15_IDEAS.md` section 2). Still for Julie's own yes: the five rowing medals' upload, the helper's look and wording,
+   and creating its product (199 Robux). They go in the save after the one being built now.

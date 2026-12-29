@@ -7,6 +7,7 @@
 --   ready to move on  Sweep the store  87%  [Next step]
 --   windows, the last Wash the windows  3 of 10 windows      (Julie, 2026-12-28; the server counts them)
 --   few pieces        Sweep the store  6 pieces left  [Next step]
+--   windows, ready    Wash the windows  88%  [Next step]     (the button goes by the glass, not whole windows)
 --   a delivery        📍 16 Oak Ln  Tip 2:14
 -- The whole card shows at a new job or step, and when the bar is tapped. Computers keep the card.
 -- Here: what the bar says, what fits, and where each part goes, in the HUD's own units (the screen's
@@ -121,19 +122,38 @@ end
 
 -- (Julie, 2026-12-28) What the server counts in place of the percentage (JobService, with the job and with
 -- each progress): { windows = 10, done = 3 } is "3 of 10 windows", { left = 6 } is "6 pieces left". Then the
--- same said shorter. nil: the percentage.
-function JobBar.counted(count: unknown): (string?, string?)
+-- same said shorter. nil: the percentage (JobBar.percent). The bar and the whole card both ask here.
+-- `ready`: the button to move on shows. It goes by how much of the glass is clean, and a window counts only
+-- when all of it is, so "4 of 10 windows" could stand beside "Finish job" (QA, version 158): with the button
+-- it's the percentage, and the card says the windows on its second line (JobBar.clean). A sweep's and
+-- litter's last pieces are what their button counts too, so "6 pieces left" stays.
+function JobBar.counted(count: unknown, ready: boolean?): (string?, string?)
 	if type(count) ~= "table" then
 		return nil, nil
 	end
 	local windows, done, left = (count :: any).windows, (count :: any).done, (count :: any).left
 	if type(windows) == "number" and type(done) == "number" and windows > 0 then
+		if ready then
+			return nil, nil
+		end
 		local of = `{math.clamp(done, 0, windows)} of {windows}`
 		return `{of} {if windows == 1 then "window" else "windows"}`, of
 	elseif type(left) == "number" and left > 0 then
 		return `{left} {if left == 1 then "piece" else "pieces"} left`, `{left} left`
 	end
 	return nil, nil
+end
+
+-- (Julie, 2026-12-29: "C, both numbers") With the button, the card's second line begins with the windows:
+-- "4 of 10 windows clean  ·  100% earns a bigger tip", so a whole one missed still shows. nil: not windows.
+function JobBar.clean(count: unknown): string?
+	local whole = JobBar.counted(count)
+	return if whole and type((count :: any).windows) == "number" then `{whole} clean` else nil
+end
+
+-- The percentage, rounded down: 100% only when it's all done, and the button's 85% only with the button.
+function JobBar.percent(cleared: number, needed: number): string
+	return `{if needed > 0 then math.clamp(cleared * 100 // needed, 0, 100) else 0}%`
 end
 
 -- The card's button without its arrow or tick: "Next step  ›" is "Next step".
@@ -174,7 +194,7 @@ function JobBar.work(w: Work): Words
 				or w.kind == "Stop"
 				or w.kind == "Forklift"
 			then `{math.min(w.cleared, w.needed)}/{w.needed}`
-			else w.count or `{math.floor(fraction * 100)}%`
+			else w.count or JobBar.percent(w.cleared, w.needed)
 		words.brief = if words.count == w.count then w.brief else nil
 	end
 	if w.at then
