@@ -23,7 +23,7 @@ level when its size doesn't fit the level, not because of its rate.
 ## Stop ringing from Level 12 (they stay at Level 11)
 
 `TownHallForecourtLeaves` (15 s, $30), `FrontageLeaves`, `HarvestStripLeaves`, `SawyerForecourtLeaves` (30 s, $65 each): the only four small leaf jobs,
-under the framework's 70 seconds. Their customers keep other work, and three of the four come back inside a bigger job at 13 or 14.
+under the framework's 70 seconds. Their customers keep other work, and all four come back inside a bigger job at 13 or 14.
 
 ## Jobs to choose from
 
