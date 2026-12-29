@@ -91,8 +91,9 @@ Leaves.PLACES = {
 -- lounge sweep's second, #27 the vacuum bays wash's first. Their `minSeconds` are the steps'
 -- floors, no job's own.
 Leaves.BY_JOB = {
-	-- (Level 14) Maple Creek Trail east of the boulevard, its first 160 studs, as it bends (Entrance.luau trailMid;
-	-- 8 wide, top 0.3), the piles on the grass away from the creek and the benches.
+	-- (Level 14) Maple Creek Trail east of the boulevard, its first 220 studs, as it bends (Entrance.luau trailMid;
+	-- 8 wide, top 0.3), the piles on the grass away from the creek and the benches. (160 studs took 58 s of the job's
+	-- 120 in Studio, 2026-12-29: longer now, and "buried in leaves", as Ms. Tran says.)
 	CreekTrailLeaves = {
 		areas = {
 			{ x = 49, z = -331.0, w = 10, d = 5.5, y = 0.3 },
@@ -111,8 +112,21 @@ Leaves.BY_JOB = {
 			{ x = 179, z = -334.7, w = 10, d = 5.5, y = 0.3 },
 			{ x = 189, z = -336.8, w = 10, d = 5.5, y = 0.3 },
 			{ x = 199, z = -338.2, w = 10, d = 5.5, y = 0.3 },
+			{ x = 209, z = -339.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 219, z = -339.4, w = 10, d = 5.5, y = 0.3 },
+			{ x = 229, z = -339.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 239, z = -338.6, w = 10, d = 5.5, y = 0.3 },
+			{ x = 249, z = -337.6, w = 10, d = 5.5, y = 0.3 },
+			{ x = 259, z = -336.4, w = 10, d = 5.5, y = 0.3 },
 		},
-		piles = { { 60, -323.5 }, { 100, -314 }, { 140, -317.5 }, { 180, -328 } },
+		piles = {
+			{ 60, -323.5 },
+			{ 100, -314 },
+			{ 140, -317.5 },
+			{ 180, -328 },
+			{ 220, -331.5 },
+			{ 260, -328 },
+		},
 		minSeconds = 15,
 		ground = "Maple Creek Trail, east",
 	},

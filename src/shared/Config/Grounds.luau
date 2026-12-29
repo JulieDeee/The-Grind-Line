@@ -405,18 +405,20 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
-	-- (Level 14) Maple Creek Trail east of the boulevard, both edges of its first 160 studs (Config/Leaves
+	-- (Level 14) Maple Creek Trail east of the boulevard, both edges of its first 220 studs (Config/Leaves
 	-- CreekTrailLeaves has the trail itself). The same ground as the leaves.
 	CreekTrailLitter = {
 		{
 			name = "Maple Creek Trail, east",
-			coverage = 0.22,
+			coverage = 0.9, -- (0.22 left six pieces: Studio, 2026-12-29)
 			minSeconds = 5,
 			areas = {
 				{ x0 = 44, x1 = 76, z0 = -326, z1 = -323, y = 0 },
 				{ x0 = 84, x1 = 128, z0 = -315.5, z1 = -312.5, y = 0 },
 				{ x0 = 140, x1 = 164, z0 = -320, z1 = -317, y = 0 },
 				{ x0 = 172, x1 = 204, z0 = -330, z1 = -327, y = 0 },
+				{ x0 = 216, x1 = 246, z0 = -332.5, z1 = -329.5, y = 0 }, -- (between the two path lights)
+				{ x0 = 252, x1 = 264, z0 = -329, z1 = -326, y = 0 },
 			},
 		},
 	},

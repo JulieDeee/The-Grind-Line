@@ -4214,7 +4214,7 @@ garden("HerbGardenCare", {
 	xp = 150,
 	skills = { Landscaping = 75, CustomerService = 10 },
 })
-gardenStep("HerbGardenCare", "Weed", "Weed the raised beds", nil, 2, 0.5)
+gardenStep("HerbGardenCare", "Weed", "Weed the raised beds", nil, 2, 0.75)
 gardenStep("HerbGardenCare", "Plant", "Plant the new herbs", "HerbGardenGaps", 2)
 Jobs.HerbGardenCare.steps[2].plants = { "Catmint", "Salvia" } -- (what the beds' own herbs are)
 gardenStep("HerbGardenCare", "Water", "Water the new herbs", "HerbGardenGaps", 2, 1, 2)
@@ -4232,7 +4232,7 @@ garden("CommonsFlowerBeds", {
 	xp = 205,
 	skills = { Landscaping = 115, CustomerService = 10 },
 })
-gardenStep("CommonsFlowerBeds", "Weed", "Weed all eight beds", nil, 1.5, 0.65)
+gardenStep("CommonsFlowerBeds", "Weed", "Weed all eight beds", nil, 1.5, 0.95)
 gardenStep("CommonsFlowerBeds", "Water", "Water all eight beds", nil, 1.5)
 garden("DealershipGardens", {
 	name = "Dealership Gardens",
@@ -4247,10 +4247,10 @@ garden("DealershipGardens", {
 	xp = 165,
 	skills = { Landscaping = 90, CustomerService = 10 },
 })
-gardenStep("DealershipGardens", "Weed", "Weed Economy's front beds", nil, 2, 0.6)
+gardenStep("DealershipGardens", "Weed", "Weed Economy's front beds", nil, 2, 1)
 gardenStep("DealershipGardens", "Plant", "Plant the new flowers", "EconomyBedGaps", 2)
 gardenStep("DealershipGardens", "Water", "Water the new flowers", "EconomyBedGaps", 2, 1, 2)
-gardenStep("DealershipGardens", "Weed", "Weed Premier's front beds", "PremierBeds", 2, 0.38)
+gardenStep("DealershipGardens", "Weed", "Weed Premier's front beds", "PremierBeds", 2, 0.5)
 gardenStep("DealershipGardens", "Water", "Water Premier's front beds", "PremierBeds", 2.4)
 garden("WelcomeSignGarden", {
 	name = "Welcome Sign Garden",
@@ -4267,8 +4267,8 @@ garden("WelcomeSignGarden", {
 })
 gardenStep("WelcomeSignGarden", "Plant", "Plant flowers by the sign", nil, 2)
 gardenStep("WelcomeSignGarden", "Water", "Water the new flowers", nil, 2, 1, 1)
-gardenStep("WelcomeSignGarden", "Water", "Water the rest", "WelcomeSignFront", 2)
-gardenStep("WelcomeSignGarden", "Weed", "Weed the bridge's four beds", "BridgeBeds", 1.5)
+gardenStep("WelcomeSignGarden", "Water", "Water the rest", "WelcomeSignFront", 1.8)
+gardenStep("WelcomeSignGarden", "Weed", "Weed the bridge's four beds", "BridgeBeds", 1)
 garden("CommerceWayBeds", {
 	name = "Commerce Way Beds",
 	work = "flower bed work",
@@ -4282,7 +4282,7 @@ garden("CommerceWayBeds", {
 	xp = 165,
 	skills = { Landscaping = 90, CustomerService = 10 },
 })
-gardenStep("CommerceWayBeds", "Weed", "Weed both shops' front beds", nil, 2, 0.3)
+gardenStep("CommerceWayBeds", "Weed", "Weed both shops' front beds", nil, 2, 0.5)
 gardenStep("CommerceWayBeds", "Water", "Water both front beds", nil, 2.2)
 addSteps("CommerceWayBeds", "LeafBlowing", "CommerceBirchLeaves", "Blow the leaves by the birches")
 -- (its first step is the leaves, so it works like a leaf job)
@@ -4303,8 +4303,10 @@ Jobs.CreekTrailLeaves = commercial("LeafBlowing", {
 })
 Jobs.CreekTrailLeaves.led = true
 Jobs.CreekTrailLeaves.steps[1].label = "Blow the leaves off the trail"
+Jobs.CreekTrailLeaves.steps[1].coverage = 0.9
 addSteps("CreekTrailLeaves", "GroundsCleanup", "CreekTrailLitter", "Pick up the litter beside it")
-gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 1.5)
+Jobs.CreekTrailLeaves.steps[2].cellSize = 3
+gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 0.75)
 
 -- L. (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26: "level 10 is good and approved. we could have the
 -- same level 11- 2 dogs, level 13- 3 dogs", and the dogs and owners on 2026-12-27) Dog walks from Level 10
@@ -4792,8 +4794,11 @@ local function yards(id: string, def: { [string]: any })
 	local steps = Jobs[id].steps
 	table.remove(steps)
 	steps[#steps].dries = true
+	steps[2].coverage = def.leafShare or steps[2].coverage -- (what fits the time, by Studio 2026-12-29)
 	if def.overBeds then
-		steps[#steps].ahead = 4.25 -- from the lawn, over the flower beds (as at Town Hall)
+		-- from the lawn, over the flower beds (as at Town Hall). (Studio, 2026-12-29: from where the pin stands a player,
+		-- up to 6.5 out, 4.25 left the last one just out of reach.)
+		steps[#steps].ahead = 4.75
 	end
 end
 -- The leaves' step, by what's paved (Config/WorkSites `paving`).
@@ -4804,6 +4809,7 @@ yards("WillowYardsOneToThree", {
 	name = "Willow Crescent: Yards 1 to 3",
 	label = "Mow the three front yards",
 	leaves = WALKS_AND_DRIVES,
+	leafShare = 0.25,
 	place = "Willow Crescent, Westbridge",
 	order = 179,
 	seconds = 150,
@@ -4826,6 +4832,7 @@ yards("WillowYardsFourToSix", {
 	name = "Willow Crescent: Yards 4 to 6",
 	label = "Mow the three front yards",
 	leaves = WALKS_AND_DRIVES,
+	leafShare = 0.4,
 	place = "Willow Crescent, Westbridge",
 	order = 180,
 	seconds = 120,
@@ -4839,6 +4846,7 @@ yards("WillowYardsSevenToNine", {
 	name = "Willow Crescent: Yards 7 to 9",
 	label = "Mow the three front yards",
 	leaves = WALKS_AND_DRIVES,
+	leafShare = 0.25,
 	place = "Willow Crescent, Westbridge",
 	order = 181,
 	seconds = 135,
@@ -4852,6 +4860,7 @@ yards("OakLaneYards", {
 	name = "Oak Lane: All Four Front Yards",
 	label = "Mow the four front yards",
 	leaves = WALKS,
+	leafShare = 0.3,
 	overBeds = true,
 	place = "Oak Lane, Maplewood",
 	order = 182,
@@ -4866,6 +4875,7 @@ yards("BirchCourtYards", {
 	name = "Birch Court: All Four Front Yards",
 	label = "Mow the four front yards",
 	leaves = WALKS,
+	leafShare = 0.3,
 	overBeds = true,
 	place = "Birch Court, Maplewood",
 	order = 183,
@@ -4901,11 +4911,11 @@ local function grounds(like: string, id: string, def: { [string]: any })
 	Jobs[id].led = true
 	Jobs[id].stopOf = def.property
 end
--- A lawn under trees: every leaf that's lying there, then the whole lawn.
-local function leavesThenLawn(id: string, leaves: string, first: string, lawn: string)
+-- A lawn under trees: `share` of the leaves' places (how the time fits, by Studio 2026-12-29), then the whole lawn.
+local function leavesThenLawn(id: string, leaves: string, share: number, first: string, lawn: string)
 	Jobs[id].steps[1].label = lawn
 	addSteps(id, "LeafBlowing", leaves, first, true)
-	Jobs[id].steps[1].coverage = 1
+	Jobs[id].steps[1].coverage = share
 end
 -- The flower beds: each weed's place, then each plant (Config/Beds: exact places, whatever the cell).
 local function weedAndWater(id: string, weed: string, plants: string, water: string)
@@ -4927,7 +4937,13 @@ grounds("GroundsMowing", "LindenCourtyard", {
 	xp = 225,
 	skills = { Landscaping = 125, CustomerService = 10 },
 })
-leavesThenLawn("LindenCourtyard", "LindenCourtyardLeaves", "Blow the trees' leaves", "Mow the courtyard lawn")
+leavesThenLawn(
+	"LindenCourtyard",
+	"LindenCourtyardLeaves",
+	0.75,
+	"Blow the trees' leaves",
+	"Mow the courtyard lawn"
+)
 grounds("GroundsGardening", "LindenBeds", {
 	property = "LindenApartments",
 	name = "Linden Court Apartments: Flower Beds",
@@ -4973,7 +4989,7 @@ grounds("GroundsMowing", "TownhomeLawn", {
 	xp = 130,
 	skills = { Landscaping = 65, CustomerService = 10 },
 })
-leavesThenLawn("TownhomeLawn", "TownhomeLawnLeaves", "Blow the birches' leaves", "Mow the long lawn")
+leavesThenLawn("TownhomeLawn", "TownhomeLawnLeaves", 0.85, "Blow the birches' leaves", "Mow the long lawn")
 grounds("GroundsGardening", "TownhomeGardens", {
 	property = "LindenTownhomes",
 	name = "Linden Court Townhomes: 14 Front Gardens",

@@ -25775,7 +25775,7 @@ test("Level 15's whole properties: the stops' pay and XP by the framework, where
 			eq(table.concat(kinds, " "), "Grass Blow Grime", `{jobId}: the lawns, the leaves, the windows`)
 			eq(job.steps[1].from == nil and job.steps[2].from == `{jobId}Leaves` and job.steps[3].from == `{jobId}Windows`, true, `{jobId}: each at its own place`)
 			eq(job.steps[3].dries == true and job.led == true, true, `{jobId}: washed in one go, and led from yard to yard`)
-			eq(job.steps[3].ahead, if home then 4.25 else 3, `{jobId}: over Maplewood's flower beds; from the porch on the crescent`)
+			eq(job.steps[3].ahead, if home then 4.75 else 3, `{jobId}: over Maplewood's flower beds; from the porch on the crescent`)
 			for _, item in withLevel15(true, "Items").LIST do
 				if table.find(item.jobs, "TownHallCare") then
 					eq(table.find(item.jobs, jobId) ~= nil, true, `{jobId}: {item.id} is used on it too`)
@@ -26386,7 +26386,7 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 		local leaves = job.steps[2]
 		-- (over all the homes' walks, 2 by 6 cells, and driveways, 3 by 7; the game shuffles them, the sandbox doesn't)
 		local cells = walks * 12 + drives * 21
-		eq(leaves.last - leaves.first + 1, math.round(cells * 0.55), `{wanted}: leaves on every home's paving`)
+		eq(leaves.last - leaves.first + 1, math.round(cells * world.config("Jobs")[wanted].steps[2].coverage), `{wanted}: leaves on every home's paving`)
 		local at30 = if homes == 3 then -500 else 0
 		local firstHome = (world.config("WorkSites") :: any)
 		for _, entry in firstHome.LIST do
