@@ -6,3 +6,9 @@
    B ("88%" only) and C (both), Julie answered **"C, both numbers"**. The step's line gives the percentage the button goes by; the second line says
    "4 of 10 windows clean · 100% earns a bigger tip". The slim bar on phones says only the percentage beside the button; a tap opens the card.
    Until the button shows, windows are counted as Julie approved on 2026-12-28. Pay, tips and the 85% stay as they are.
+2. **Mr. Langford at his desk:** shown the still figure (A) beside Roblox's own sit (B), Julie answered **"pose a i think"**. A it is: he leans in,
+   his hands resting on the desk over the plan. The upload of his seven recoloured colour maps was in the same question and has no answer yet:
+   nothing is uploaded until Julie says yes to it.
+3. **The pay of two live jobs, after new times:** **"approved"**. `LakesideGrounds` (Lawns and Dock Apron, Level 13, 178 s): $405 and 280 XP →
+   **$375 and 265 XP**. `JunctionOfficeWindows` (Office Windows, Level 11, 88.5 s): $155 and 130 XP → **$190 and 150 XP**. Both by the pay
+   framework, in the next save. `JunctionInside` stays at $375 and 265 XP.
