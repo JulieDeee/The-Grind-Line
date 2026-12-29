@@ -211,6 +211,14 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client -> server: (action, value?) with "CarryOn", "Later", "GiveUp", "Heard", "Come", "NotNow", "Take",
 	-- "Regular" (value: "Yes" or "No") or "Close"; returns { ok, message?, ... }.
 	PropertyAct = "RemoteFunction",
+	-- (Config/Helper, HelperService; off) The helper. Client -> server: what this player is offered, { open, have,
+	-- offer ("Robux" | "Cash" | "Have" | nil), robux, cash }; { open = false } while the switch is off. `trial`: only for
+	-- a tester, whether their trial helper is on.
+	GetHelper = "RemoteFunction",
+	-- Server -> client: the same, after a hire and after each job.
+	HelperUpdate = "RemoteEvent",
+	-- Client -> server: ("Hire") with cash, from Level 17; ("Trial", on) a tester's. Returns { ok, reason?, message? }.
+	HelperAct = "RemoteFunction",
 	-- Client -> server: { propName, ... } (at most 12) furniture or clothing pictures its screen needs. The server copies
 	-- them into PlayerGui.HomePieces (this player only) and returns the names now held.
 	RequestPieces = "RemoteFunction",

@@ -36120,6 +36120,8 @@ require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 require("./rowing")({ test = test, eq = eq })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
+-- and the helper (Gameplay, 2026-12-29)
+require("./helper")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
