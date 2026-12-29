@@ -1,7 +1,8 @@
-# Lakeside Event Rentals: a wider path to the yard door (World, 2026-12-28; proposed, on disk only)
+# Lakeside Event Rentals: a wider path to the yard door (World, 2026-12-28; Julie's yes, for the next save)
 
-**Status: for Julie's yes** (Executive Development is asking her). Nothing is in Studio. Nothing moves until she says
-yes, because it moves the tent yard's fence and two pallets.
+**Status: Julie said yes (2026-12-28, through Executive Development).** It goes into Studio with the next save, not the
+one QA was checking that day, together with Gameplay's two mowing areas in the same turn. Until then it lives on the branch
+`world/lakeside-yard`, so main's kit still matches Studio. Nothing is in Studio yet.
 
 **The find (Gameplay, its turn 2 of the save after 156):** the paved path along the warehouse's north wall to the
 yard door (`Site.Paving.YardPath`, z −730 to −728, x −348 to −284) is only about 1.8 clear between the wall's base
@@ -47,12 +48,15 @@ The lawn's mowing jobs (`Config/WorkSites`: `LakesideGrounds` at Level 13, `Lake
 lawn round the yard to z −730. With the move, both first areas end at **z −732.4**, so no grass grows on the new
 paving.
 
-The lawn they mow shrinks by 154 of 1,632 square studs (9.4% less). Gameplay says whether the jobs' times or pay
-change; a pay change goes to Julie.
+The lawn they mow shrinks by 154 of 1,632 square studs (9.4% less), and by 55 of its 368 patches of grass (15%): two whole
+rows go. Julie's answer for the Level 14 job (2026-12-28): "lower the pay", $500 and 340 XP to **$470 and 320**, with no path to
+wash. The Level 13 job stays at $405 and 280 XP, unless it's timed under 187.5 s; then the figures go to Julie first. Both are on
+Gameplay's branch `gameplay/lakeside-fence`, with this branch in it (`Shared.Config.WorkSites` and `Shared.Config.Jobs`).
 
-## 4. In Studio, after Julie's yes
+## 4. In Studio, in the next save's turn
 
-1. Set `YARD_SHIFT = 2.4` on disk, so a rebuild matches the place.
+1. `YARD_SHIFT = 2.4` on disk (branch `world/lakeside-yard`, onto main once the save QA is checking is done), so a
+   rebuild matches the place.
 2. Sync `EventRental` into `ServerStorage.WestbridgeKit` by a checked patch.
 3. `require(kit.EventRental).yardPath()`. It moves the 12 fence parts, shortens the two side panels, widens the path
    and trims the lawn, and moves the two pallets. It changes nothing else, and a second run does nothing.
@@ -62,3 +66,5 @@ change; a pay change goes to Julie.
    - the yard's gate and the canvas reached;
    - no GP_ left.
 5. **Pictures** of the path from both ends, and the yard from the gate.
+6. **Gameplay's part, the same turn:** both lawn jobs' first area ends at z −732.4 (`Config/WorkSites`), and the Level 14 job's
+   new pay (`Config/Jobs`). Then both jobs are timed.

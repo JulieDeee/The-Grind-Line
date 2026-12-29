@@ -120,7 +120,11 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 |---|---|---|---|---|
 | Lawn, dock and transfer yard | Mrs. Chen, Star Laundry | washing the transfer yard | 225 s, $470, 320 | 255 s, $530 |
 | Plaza, dock and van lane | Ms. Vasquez, Brightwater Linen | washing half the van lane | 225 s, $470, 320 | the same |
-| Lawns, dock and van apron | Ms. Parker, Lakeside | washing half the van apron, round the parked van | 240 s, $500, 340 | 255 s, $530 |
+| Lawns, dock and van apron | Ms. Parker, Lakeside | washing half the van apron, round the parked van | 225 s, $470, 320 (to version 156: 240 s, $500, 340) | 255 s, $530 |
+
+- **Lakeside's lawn is 15% less grass** once the tent yard's fence moves 2.4 toward Commerce Way (Julie, 2026-12-28: "lower the pay").
+  To time again in Studio on the smaller lawn. Level 13's (Lawns and Dock Apron) stays $405 and 280 XP, unless it's timed under 187.5 s;
+  then the figures go to Julie first.
 
 - **These are the longest jobs of the level.** With the whole van lane or van apron they would reach the 5-minute limit, so
   the other halves wait for Level 15.

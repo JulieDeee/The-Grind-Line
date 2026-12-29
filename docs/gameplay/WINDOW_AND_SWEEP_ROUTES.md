@@ -40,6 +40,8 @@ pauses. The framework pays by the nearest 15 seconds.
 the fence 2.4 studs toward the street and the paving as wide, it's walked freely; the times above are with that.
 In the Auto Service's left bay, the trail out of the bay passes between the diagnostics cart (239, -686) and the pickup, a gap
 of about 1.7 studs. A player goes round the cart's other side, 2.4 studs wide. Small; the test walker got stuck there.
+(2026-12-29: the cart moved to x 238, and that gap is 1.98 now. The walker still sticks, a step further on. See "The
+Lakeside turn" below.)
 
 **On the phone (iPhone 7, upright):** the job card and its slim bar count windows ("4 of 8 windows"). Litter and dust show a
 percentage until ten pieces are left, then "10 left" and down. The testers' DEV tab is off a ringing call.
@@ -70,6 +72,72 @@ The fence isn't new, it has stood there since about version 138. The approved ti
 
 - The walker backed out several times at the drivers' window (about -223, -805 and -817), so part of that is the walker's own.
 - One clean timing of each, in my next Studio turn. If a time gives another pay, the figures go to Julie first.
+- **Timed once more on 2026-12-29:** 90 s and 186 s. The walker's stop at -817 is a cargo bike parked against the glass; a
+  person walks round it. The middle of all four: 88.5 s and 188 s. The figures are with Executive Development for Julie.
+
+## The Lakeside turn (Gameplay, 2026-12-29, in Studio, not saved yet)
+
+World moved the tent yard's south fence 2.4 north and widened the path. Then these went in: `WorkSites`, `Jobs`
+(LakesideYards $470, 320 XP), `GuideRoute` and `NavigationController`.
+
+**The path behind the warehouse:** 14 of 14 walks go through at full speed, with the usual body and the widest, along the
+wall, along the fence, in by the gate and round the pallets. No grass stands on it.
+
+**The trail from a jump, in Play, 12 trails each time at the Travel Center's east wall:**
+
+| The player as the pin moves | The old trail | The new one |
+|---|---|---|
+| on the ground | 12 go round | 12 go round |
+| held at a jump's height (7.0) | **none; all 12 through the partition, the shelves and the shower room** | 12 go round |
+| held at a jump's top (9.4) | 6 go round, 6 start in the roof's lining | 12 go round |
+
+The player was held at those heights by the test, not jumping by hand.
+
+**One delivery along its own trail** (Grocery Delivery for Mrs. Henderson, on foot): 134 studs to Maple Market's counter,
+114 to the house, nothing solid crossed, no hop, paid $45 and 20 XP.
+
+**The times, less the walker's pauses:**
+
+| Job | Measured | Counts as | Pay it has |
+|---|---|---|---|
+| `LakesideGrounds`, Level 13 | 164, 173, 182 and 192 s; 178 between them | **180: $375, 265 XP** | $405, 280 XP: **with Julie, nothing changed** |
+| `LakesideYards`, Level 14 | 216, 218 and 220 s | 225 (217.5 to 232.5), just | $470, 320 XP: fits |
+| `JunctionOfficeWindows`, Level 11 | 90 s; 88.5 with the three before | **90: $190, 150 XP** | $155, 130 XP: **with Julie, nothing changed** |
+| `JunctionInside`, Level 13 | 186 s; 188 with the three before | on the line between 180 and 195 (187.5) | $375, 265 XP: left as it is |
+
+The lawn has 276 patches of grass now, 330 before. (LAKESIDE_YARD_PATH.md says 313 and 368, my sum on paper: it left out the
+tent canvas spread on the grass.)
+
+**The Auto Service's bay 3 still pinches.** With the cart at x 238 a player walking out between the cart and the pickup sticks at
+(240.2, -690.5), between the pickup's tail and the pier beside the door: 1.87 studs, and a body is 2 wide. Out by the
+other side of the pickup is as narrow. 6 of 8 walks stuck with the usual body and 5 of 8 with the widest; walks close along
+the cart got through. Nobody is shut in: the way out through bay 4 is open. The gold trail leads through the pinch.
+With the pickup 0.6 further in, tried in Play only, all 8 walks got through at once with the widest body (the pickup has 1.4
+to the wall in front of it).
+The cart and the pickup stand where they were.
+
+## QA's second part, and the trail from a jump (Gameplay, 2026-12-28, late)
+
+QA has now played items 1, 2, 5 and 6 of the table above, and every job can be finished and pays
+(VERSION_158_SECOND_PART_QA.md). Two finds:
+
+**1. The Travel Center's trail through its wall: found and fixed.** (In Studio and on main since 2026-12-29, "The Lakeside
+turn" above.)
+
+- **Why:** tight against a wall (the player's middle 0.4 to 0.6 from it), Studio's search finds no route. The guide then
+  looks for a place a step away, but only as far down as 6 studs. In a jump the ground was out of its reach, so it
+  drew a straight line. It kept that line until the player was 25 studs away.
+- **It can happen at any wall:** a player wipes the last patch in a jump, and the pin moves on. Auto-jump makes it
+  likelier on a phone.
+- **The fix:** the search starts from the ground below the player (on foot only), and a straight line close to the job is
+  looked at again after 4 studs, four times at most.
+- **Tried on the real wall,** the planning code only, in Edit without changing anything: 60 places along it, from
+  standing to the top of a jump. Before: 34 straight lines, 6 part of the way, 20 whole. Now: 60 whole.
+- I didn't see QA's walker jump. But the line drawn from that wall in a jump goes through the same wall, safe,
+  partition and cartons as QA's.
+
+**2. "Finish job" at 4 of 10: as Julie approved it, nothing changed.** The button comes at 85% of the glass; the card
+counts windows with no patch left. QA's tester left a few patches on six windows, so both were right.
 
 ## What's built (2026-12-28)
 

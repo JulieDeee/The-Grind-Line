@@ -17,6 +17,10 @@
 -- 2026-12-28: Star Laundry's doorway between its two halves is 2.9 wide; the trail left by the dock, 200 studs
 -- for 45). Close to the job, the tight way is taken when it saves that much (ROUND).
 --
+-- Tight against a wall no search gets away from the player: it goes from a place a step off (beside). In a jump
+-- there (washing a window, 2026-12-28) that place wasn't found, so a search starts from the ground below the
+-- player (footing), and a straight line close to the job is soon looked at again (again).
+--
 -- Beside a row of parked cars the usual search leaves whole stretches out of its route (WB Produce's west
 -- lot, 2026-12-24), and joining the ends would lead over the cars. The same second search fills those in.
 
@@ -53,6 +57,10 @@ GuideRoute.TIGHT = { 45, 100 } -- studs before the job where the usual route han
 -- within `near` studs of the job, a usual route longer than `times` the straight line and `more` studs is far
 -- round; a tight one is taken if it's no longer than `saves` of that
 GuideRoute.ROUND = { near = 120, times = 1.6, more = 30, saves = 0.6 }
+-- with no walking route at all, the guide looks again once the player has moved `far` studs; within `near` of the
+-- job, where a search that fails is short, `close`, for the first `tries`
+GuideRoute.AGAIN = { near = 120, close = 4, far = 25, tries = 4 }
+GuideRoute.STANDS, GuideRoute.AIR = 3, 4.5 -- a player's middle above the ground; more than AIR: in a jump
 GuideRoute.STEP = { 2.5, 4 } -- studs round a boxed-in player: places to search from instead
 GuideRoute.BESIDE = 8 -- at most: those places
 GuideRoute.SPACING = 3 -- studs between the points of a straight stretch
@@ -72,6 +80,19 @@ function GuideRoute.length(from: Point, points: { Point }): number
 		last = p
 	end
 	return d
+end
+
+-- How high a search starts for a player whose middle is at `y`, with the ground below them at `ground` (nil: none
+-- found): where they stand, or where they'll land.
+function GuideRoute.footing(y: number, ground: number?): number
+	return if ground and y - ground > GuideRoute.AIR then ground + GuideRoute.STANDS else y
+end
+
+-- The trail is a straight line, for want of a route: look again? `moved`: how far the player has gone since,
+-- `left`: how far the job is, `tries`: how many times it has come out straight.
+function GuideRoute.again(moved: number, left: number, tries: number): boolean
+	local again = GuideRoute.AGAIN
+	return moved > (if left <= again.near and tries < again.tries then again.close else again.far)
 end
 
 -- Points in a straight line, a few studs apart, ending at `to` (or part of the way, if it's far).
