@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="972" height="1008" viewBox="0 0 972 1008" font-family="Georgia, serif">
+<rect width="100%" height="100%" fill="#f4efe2"/>
+<rect x="0" y="0" width="972" height="858.0" fill="#a9c48c"/>
+<rect x="78.0" y="78.0" width="816" height="726" rx="102" fill="none" stroke="#d8cfbd" stroke-width="36"/>
+<polygon points="96.0,303.6 108.0,234.7 120.0,207.6 132.0,187.9 144.0,174.5 156.0,173.2 168.0,171.7 180.0,170.2 192.0,168.7 204.0,167.3 216.0,166.1 228.0,165.1 240.0,164.3 252.0,163.8 264.0,163.5 276.0,163.5 288.0,163.7 300.0,164.1 312.0,164.6 324.0,165.2 336.0,165.9 348.0,166.4 360.0,166.8 372.0,167.1 384.0,108.6 396.0,108.6 408.0,108.6 420.0,108.6 432.0,108.6 444.0,108.6 456.0,108.6 468.0,108.6 480.0,108.6 492.0,108.6 504.0,108.6 516.0,108.6 528.0,108.6 540.0,108.6 552.0,108.6 564.0,108.6 576.0,108.6 588.0,108.6 600.0,131.0 612.0,130.3 624.0,130.0 636.0,130.1 648.0,130.6 660.0,131.5 672.0,132.5 684.0,133.8 696.0,135.1 708.0,136.5 720.0,137.8 732.0,138.9 744.0,139.9 756.0,140.6 768.0,141.0 780.0,141.1 792.0,140.8 804.0,148.1 816.0,159.1 828.0,172.1 840.0,187.9 852.0,207.6 864.0,234.7 851.1,210.0 850.6,222.0 849.8,234.0 848.9,246.0 847.8,258.0 846.7,270.0 845.5,282.0 844.5,294.0 818.4,306.0 818.4,318.0 818.4,330.0 818.4,342.0 818.4,354.0 818.4,366.0 818.4,378.0 818.4,390.0 818.4,402.0 818.4,414.0 852.3,426.0 854.7,438.0 857.0,450.0 859.3,462.0 861.5,474.0 863.4,486.0 863.4,498.0 863.4,510.0 863.4,522.0 863.4,534.0 863.4,546.0 863.4,558.0 863.4,570.0 863.4,582.0 863.4,594.0 861.6,606.0 859.4,618.0 857.0,630.0 854.4,642.0 851.9,654.0 849.4,666.0 847.0,678.0 870.0,627.5 858.0,662.2 846.0,684.9 834.0,702.4 822.0,716.7 810.0,728.6 798.0,738.8 786.0,739.7 774.0,737.8 762.0,735.6 750.0,733.0 738.0,730.0 726.0,726.8 714.0,723.3 702.0,719.6 690.0,715.8 678.0,712.0 666.0,708.3 654.0,704.7 642.0,701.4 630.0,698.3 618.0,695.7 606.0,693.5 594.0,691.8 582.0,690.6 570.0,690.0 558.0,689.8 546.0,690.2 534.0,691.0 522.0,692.2 510.0,693.7 498.0,695.5 486.0,697.6 474.0,699.7 462.0,701.9 450.0,704.1 438.0,706.1 426.0,708.1 414.0,709.8 402.0,711.4 390.0,712.8 378.0,714.0 366.0,715.0 354.0,715.8 342.0,716.6 330.0,717.4 318.0,718.2 306.0,719.1 294.0,720.2 282.0,721.5 270.0,723.1 258.0,725.0 246.0,727.4 234.0,730.1 222.0,733.2 210.0,736.7 198.0,740.5 186.0,744.7 174.0,738.8 162.0,728.6 150.0,716.7 138.0,702.4 126.0,684.9 114.0,662.2 102.0,627.5 108.6,633.0 108.6,621.0 108.6,609.0 108.6,597.0 108.6,585.0 108.6,573.0 108.6,561.0 108.6,549.0 108.6,537.0 108.6,525.0 108.6,513.0 108.6,501.0 108.6,489.0 108.6,477.0 108.6,465.0 108.6,453.0 108.6,441.0 108.6,429.0 108.6,417.0 108.6,405.0 108.6,393.0 108.6,381.0 110.3,369.0 113.5,357.0 117.1,345.0 121.1,333.0 125.2,321.0 129.6,309.0 134.0,297.0 138.5,285.0 142.9,273.0 147.2,261.0 151.2,249.0 154.9,237.0 158.2,225.0 161.0,213.0 163.5,201.0 165.4,189.0 166.9,177.0 167.9,165.0 168.5,153.0" fill="#6f9a92" stroke="#5b7f50" stroke-width="3"/>
+<rect x="456.0" y="84.0" width="60" height="132" fill="#b48a5e" stroke="#7a5436" stroke-width="2"/>
+<polyline points="457.5,102.0 457.5,214.5 514.5,214.5 514.5,102.0" fill="none" stroke="#5a3a22" stroke-width="3"/>
+<line x1="78.0" y1="78.0" x2="894.0" y2="78.0" stroke="#c0392b" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="516.0" y="70" font-size="15" fill="#c0392b">the run club's lake route (on the path)</text>
+<ellipse cx="462.0" cy="447.0" rx="297.0" ry="177.0" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="462.0" y="646" font-size="15" fill="#ffffff" text-anchor="middle">the lap, 252 round, 9 clear of the shore and the deck</text>
+<circle cx="570.5" cy="319.3" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="570.5" y="308.3" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">1</text>
+<circle cx="707.7" cy="401.1" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="707.7" y="390.1" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">2</text>
+<circle cx="681.9" cy="521.2" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="681.9" y="510.20000000000005" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">3</text>
+<circle cx="527.1" cy="583.4" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="527.1" y="572.4" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">4</text>
+<circle cx="353.5" cy="574.7" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="353.5" y="563.7" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">5</text>
+<circle cx="216.3" cy="492.9" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="216.3" y="481.9" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">6</text>
+<circle cx="242.1" cy="372.8" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="242.1" y="361.8" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">7</text>
+<circle cx="396.9" cy="310.6" r="7" fill="#ff7020" stroke="#ffffff" stroke-width="2"/>
+<text x="396.9" y="299.6" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">8</text>
+<circle cx="462.0" cy="447.0" r="7" fill="#f2c428" stroke="#ffffff" stroke-width="2"/>
+<text x="462.0" y="436" font-size="15" font-weight="bold" fill="#1d2b26" text-anchor="middle">9</text>
+<line x1="450.0" y1="268.7" x2="522.0" y2="272.5" stroke="#1d2b26" stroke-width="4" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d2b26"/></marker></defs>
+<text x="534.0" y="275.6" font-size="14" fill="#1d2b26">the boat starts here</text>
+<rect x="480" y="200.4" width="12" height="12" fill="#1d2b26"/>
+<text x="498.0" y="211.4" font-size="14" fill="#1d2b26">Row</text>
+<rect x="460.8" y="103.7" width="14.4" height="5" fill="#1e382c"/>
+<text x="454.8" y="111.2" font-size="14" fill="#1d2b26" text-anchor="end">"Rowing" sign</text>
+<text x="20" y="888" font-size="20" font-weight="bold" fill="#1d2b26">Rowing at Commons Lake: the buoys, the sign and the Row button (agreed with Transportation & Logistics, 2026-12-28)</text>
+<text x="20" y="914" font-size="15" fill="#1d2b26">Eight orange buoys 6 inside the lap, 31.5 apart, numbered clockwise from the deck; the yellow ninth at the middle, for the figure eight.</text>
+<text x="20" y="936" font-size="15" fill="#1d2b26">Each buoy 1.5 across, 2.45 out of the water, a reflective band that glows at night; nothing collides. The Row button at the deck's far end, 21 from the run route.</text>
+<text x="20" y="958" font-size="15" fill="#1d2b26">Nothing at the lake moves, the deck's railing included. Transportation &amp; Logistics checks the four courses against the shore and may move a buoy.</text>
+</svg>

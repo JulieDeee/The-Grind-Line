@@ -31,13 +31,14 @@ Rowing.REWARDED_AN_HOUR = 2 -- these give Fitness XP and XP; every one gives poi
 -- The runs' own rate: this much for this long on the move.
 Rowing.RATE = { seconds = 58.6, fitnessXp = 100, playerXp = 25 }
 
--- By course (Config/Boats COURSES). The plan's figures. The times are Transportation & Logistics' own reckoning for an
--- ordinary thumb, not rowed in Studio yet: when they are, these follow them.
+-- By course (Config/Boats COURSES). The plan's figures. The times are Transportation & Logistics', rowed in Studio by a
+-- robot thumb with ordinary steering (2026-12-29); no person has rowed them yet. At the runs' rate they'd be 104, 140,
+-- 181 and 201 Fitness XP, so the plan's figures stay.
 Rowing.REWARDS = {
-	TwoLaps = { seconds = 60, fitnessXp = 100, playerXp = 25 },
-	BuoyWeave = { seconds = 85, fitnessXp = 140, playerXp = 35 },
-	FigureEight = { seconds = 108, fitnessXp = 175, playerXp = 45 },
-	FourLaps = { seconds = 116, fitnessXp = 200, playerXp = 50 },
+	TwoLaps = { seconds = 61, fitnessXp = 100, playerXp = 25 },
+	BuoyWeave = { seconds = 82, fitnessXp = 140, playerXp = 35 },
+	FigureEight = { seconds = 106, fitnessXp = 175, playerXp = 45 },
+	FourLaps = { seconds = 118, fitnessXp = 200, playerXp = 50 },
 } :: { [string]: Reward }
 
 -- The Row button: the deck's far end, in its middle, at a player's chest (World's RowPoint: docs/world/LAKE_ROWING.md).

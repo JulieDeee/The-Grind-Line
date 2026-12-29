@@ -22704,7 +22704,7 @@ local FOURTEEN: { [string]: Fourteen } = {
 	AcademyCare = { npc = "Ingram", family = "Inside", older = { "AcademyInside" }, round = { "AcademyUpstairs", "AcademyWindows", "AcademyLotCleanup", "AcademyWalkWash" }, s = 150, m = 1.1 },
 	StarLaundryYards = { npc = "Chen", family = "Outside", older = { "StarLaundryGrounds" }, round = { "StarApronWash", "StarTransferYardWash" }, s = 225, m = 1.1 },
 	BrightwaterYards = { npc = "Vasquez", family = "Outside", older = { "BrightwaterGrounds" }, round = { "LinenApronWash", "BrightwaterVanLaneWash" }, s = 225, m = 1.1 },
-	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 240, m = 1.1 },
+	LakesideYards = { npc = "Parker", family = "Outside", older = { "LakesideGrounds" }, round = { "LakesideApronWash", "LakesideVanApronWash" }, s = 225, m = 1.1 },
 	EventLawnWest = { npc = "Tran", family = "Lawn", older = { "EventLawnSouthwest" }, round = { "EventLawnPathWestLong" }, s = 120, m = 1.1 },
 	EventLawnEast = { npc = "Tran", family = "Lawn", older = { "EventLawnSoutheast" }, round = { "EventLawnPathEastLong" }, s = 120, m = 1.1 },
 	SouthGreenLake = { npc = "Tran", family = "Lawn", older = { "SouthGreen" }, round = { "LakePathRound" }, s = 120, m = 1.1 },
@@ -24886,6 +24886,33 @@ test("Level 14's washes and litter: inside their closed boxes, off the cycling l
 	end
 end)
 
+test("Lakeside's lawn ends at its fence: no grass on the path to the yard door, for either job (Julie, 2026-12-28)", function()
+	local builder = require("@lune/fs").readFile("tools/westbridge-build/EventRental.luau")
+	local shift = tonumber(builder:match("\nlocal YARD_SHIFT = ([%d%.]+)"))
+	local yard = tonumber(builder:match("\nlocal YARD = { [^\n]-z1 = (%-%d+) %- YARD_SHIFT }"))
+	local wall = tonumber(builder:match("\nlocal WH = { [^\n]-z0 = (%-%d+),"))
+	eq(shift ~= nil and yard ~= nil and wall ~= nil, true, "the builder's fence and the warehouse's wall")
+	local fence = yard :: number - shift :: number
+	eq(math.abs(fence + 732.4) < 1e-6, true, "2.4 toward Commerce Way")
+	eq(wall :: number - fence >= 4, true, "a path wide enough to walk")
+	local found = 0
+	for _, entry in require("../src/shared/Config/WorkSites").LIST do
+		if entry.jobId == "LakesideGrounds" or entry.jobId == "LakesideYards" then
+			found += 1
+			local a, side = entry.areas[1], entry.areas[2]
+			eq(#entry.areas, 2, `{entry.jobId}: the yard's lawn and the side lawn`)
+			eq(a.x0 == -348 and a.x1 == -284 and a.z0 == -749, true, `{entry.jobId}: the lawn round the yard`)
+			eq(math.abs(a.z1 - fence) < 1e-6, true, `{entry.jobId}: it ends at the fence`)
+			eq(side.x0 == -246 and side.x1 == -238 and side.z0 == -728 and side.z1 == -676, true, `{entry.jobId}: beside the showroom, as before`)
+		end
+	end
+	eq(found, 2, "both jobs")
+	-- (Julie, "lower the pay") Level 14's; Level 13's stays
+	eq(Jobs.LakesideYards.pay == 470 and Jobs.LakesideYards.xp == 320, true, "Level 14's: $470 and 320 XP")
+	eq(Jobs.LakesideGrounds.pay == 405 and Jobs.LakesideGrounds.xp == 280, true, "Level 13's: $405 and 280 XP")
+	eq(#Jobs.LakesideYards.steps, 3, "no path to wash")
+end)
+
 test("Level 14's bike lanes: green, then the white line, on the real paint and never past the lane", function()
 	local fs = require("@lune/fs")
 	local fence = Jobs.FencePainting.steps[1]
@@ -25233,6 +25260,9 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 	-- open: the one switch is in Config/Levels
 	eq(Levels.LEVEL_13, true, "Level 13 is open")
 	eq(Levels.MAX_LEVEL >= 13 and #Levels.XP_TO_NEXT == Levels.MAX_LEVEL - 1, true, "levels go to 13, or on to 14")
+	-- timed again since (2026-12-29), and no longer the time they pay for: the figures are with Julie, and the pay stays
+	-- as it is until the answer. A job leaves this list with it.
+	local WITH_JULIE: { [string]: number } = { LakesideGrounds = 178, JunctionInside = 188 }
 	local n, replaced = 0, 0
 	for jobId, want in THIRTEEN do
 		n += 1
@@ -25254,7 +25284,12 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 		local s = job.estimatedSeconds
 		local real = REAL[jobId]
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
-		eq(real ~= nil and math.abs(real.work - s) <= 7.5, true, `{jobId}: {real and real.work} s in Studio, paid for {s}`)
+		eq(
+			real ~= nil and math.abs(real.work - s) <= 7.5,
+			WITH_JULIE[jobId] == nil,
+			`{jobId}: {real and real.work} s in Studio, paid for {s} (or with Julie, and only then not)`
+		)
+		eq(WITH_JULIE[jobId] or real.work, real.work, `{jobId}: the time Julie was given`)
 		eq(job.minSeconds == real.min and job.minSeconds <= real.work * 0.45, true, `{jobId}: its minimum is well under its time`)
 		-- (joined up, it pays more than any one of the jobs it takes the place of)
 		for _, older in want.older do
@@ -30417,6 +30452,39 @@ do
 		w.on = false
 		eq(GuideRoute.plan(w, at(0, 0), at(1000, 0), nil), nil)
 	end)
+	-- (QA, 2026-12-28, the Travel Center) Tight against the wall they've just wiped, no search gets away from
+	-- the player: it goes from a place a step off. In a jump that place wasn't found, and the trail went
+	-- straight through the wall to the next window, and stayed there.
+	test("guide: a player jumping at a wall gets the trail from where they'll land", function()
+		local w = flatWorld(function(x, z)
+			return if math.abs(x) < 1 and math.abs(z) < 1 then "wall" else "open"
+		end)
+		local stand = w.stand
+		w.stand = function(p) -- NavigationController's look: from 3 studs above a place to 6 below it
+			return if p.y <= 6 then stand(p) else nil
+		end
+		local function from(y)
+			return GuideRoute.plan(w, { x = 0, y = y, z = 0 }, at(40, 0), nil)
+		end
+		eq(from(3).whole, true, "standing there")
+		eq(from(8).straight, true, "from the height of a jump: nothing")
+		local plan = from(GuideRoute.footing(8, 0))
+		eq(plan.whole, true, "from the ground below: all the way")
+		eq(ends(plan, at(40, 0)), true)
+		eq(GuideRoute.footing(8.8, 0.8), 3.8)
+		eq(GuideRoute.footing(3.8, 0.8), 3.8, "standing: as it is")
+		eq(GuideRoute.footing(5, 0.8), 5, "a tall player, or on a bike: as it is")
+		eq(GuideRoute.footing(8, nil), 8, "nothing below")
+	end)
+	test("guide: a straight line close to the job is looked at again soon, a few times", function()
+		local AGAIN = GuideRoute.AGAIN
+		eq(GuideRoute.again(AGAIN.close - 1, 30, 1), false, "standing still: no search after search")
+		eq(GuideRoute.again(AGAIN.close + 1, 30, 1), true, "a step or two away")
+		eq(GuideRoute.again(AGAIN.close + 1, 30, AGAIN.tries), false, "it was no better: only farther on")
+		eq(GuideRoute.again(AGAIN.far + 1, 30, AGAIN.tries), true)
+		eq(GuideRoute.again(AGAIN.close + 1, AGAIN.near + 1, 1), false, "far off a search that fails is slow")
+		eq(GuideRoute.again(AGAIN.far + 1, 900, 9), true)
+	end)
 	test("guide: the places tried are closest first and never beside the player", function()
 		local places = GuideRoute.places(at(0, 0), at(300, 0))
 		eq(places[1].x, 296.5, "the player's side first")
@@ -30434,6 +30502,9 @@ do
 		eq(nav:find("GuideRoute.plan(", 1, true) ~= nil, true)
 		eq(nav:find("beam", 1, true), nil, "no beam left")
 		eq(nav:find("(not routeStraight and offRoute > OFF_ROUTE)", 1, true) ~= nil, true, "no search storm")
+		eq(nav:find("routeStraight and GuideRoute.again(", 1, true) ~= nil, true, "a straight line isn't kept")
+		eq(nav:find("GuideRoute.footing(", 1, true) ~= nil, true, "from the ground, never from a jump")
+		eq(nav:find("humanoid and not humanoid.Sit", 1, true) ~= nil, true, "a driver's stays as it was")
 	end)
 end
 
@@ -33581,10 +33652,10 @@ require("./propertypages")({
 require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
 -- and the windows and pieces counted on the job card and the slim bar (Department 12, 2026-12-28)
 require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
--- and the certificate for passing a course (Department 12, 2026-12-28)
-require("./certificate")({ test = test, eq = eq })
 -- and the row boats on Commons Lake (Transportation & Logistics, 2026-12-28)
 require("./rowing")({ test = test, eq = eq })
+-- and the certificate for passing a course (Department 12, 2026-12-28)
+require("./certificate")({ test = test, eq = eq })
 -- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
 require("./rowingrewards")({ test = test, eq = eq })
 

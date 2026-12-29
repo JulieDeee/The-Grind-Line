@@ -46,3 +46,25 @@ phone/metal-finish 89cbaa0). It stays switched off with the rest of home buying.
 
 Approved: **"Yes, use them"**, all nine lines under Level 15 in `docs/gameplay/CALLERS_LINES_LEVELS_15_TO_19.md`, as written there on
 2026-12-28. Levels 16 to 19's lines haven't been shown to Julie yet.
+
+## The afternoon's pictures
+
+On the question "Do you approve all five: boats, towel rail and mirror edge, handles, tiles, fence and cart?" Julie answered: **"yes B
+lower the pay // 2nd draft of langford looks much better!"**
+
+1. **Both row boats** (`captures/row-boats-2026-12-28/both-boats.png`): their models may be uploaded to Roblox and used for rowing.
+2. **The bathroom's towel rail and thin mirror edge**, in the metal the player picks.
+3. **The door handles** take the chosen metal.
+4. **The bathroom's tiles** slightly darker (214, 210, 202).
+5. **Lakeside Event Rentals' fence** 2.4 toward the street, with its path, and the two tent stacks 1.8 into the yard; **the Auto Service's
+   diagnostics cart** 1.0 over.
+6. **Lakeside's Level 14 job** (LakesideYards), once the fence has moved: $500 becomes **$470**, 340 XP becomes **320**, no path to wash.
+   Level 13's LakesideGrounds stays at $405 and 280 XP unless its timing says otherwise; then the figures go to Julie first.
+7. **Mr. Langford:** the second draft (2c) is the one to go on with. His sweater a brighter green is a try, shown to Julie before he
+   goes in. A sitting pose or animation to upload is still to ask.
+
+8. **The chrome colour:** **"e"**, Julie's answer to the chrome pictures: E, the plain steel grey (154, 155, 156, shine 0.05). Prices stay
+   $100 in the kitchen and $50 in the bathroom.
+9. **The row boats' upload:** asked whether the five boat files may be uploaded from the project's `assets/vehicles` folder, after Studio
+   refused a temporary folder, Julie answered **"Yes, upload them"**: RowBoatMeshes.glb, RowBoatLake.png, RowBoatClub.png, RowBoatRough.png
+   and RowBoatMetal.png.

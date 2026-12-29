@@ -600,7 +600,7 @@ return function(T: { test: any, eq: any, bench: any })
 			says(p, "Silver · yours", "the look suggests no metal")
 			says(p, "✓ Kept")
 			says(p, "Kitchen")
-			says(p, "The handles, tap, sink, fridge, hood and oven panel.")
+			says(p, "The handles, tap, sink, fridge, hood and oven panel, and most door handles.")
 			for _, words in { "Included", "$100", "$250" } do
 				says(p, words)
 			end
@@ -638,7 +638,7 @@ return function(T: { test: any, eq: any, bench: any })
 			p.tap("Next room")
 			p.tap("Metal")
 			says(p, "Silver · yours", "the kitchen's gold isn't the bathroom's")
-			says(p, "The bath tap and the shower.")
+			says(p, "The bath tap, shower, towel rail, mirror edge and door handle.")
 			p.tap("Gold")
 			p.tap("Keep · $100")
 			eq(p.lastSent(), `HomeDeal Metal \{finish=Gold home={A2} price=100 room=Bathroom}`, "")
@@ -688,7 +688,10 @@ return function(T: { test: any, eq: any, bench: any })
 		bench.open(function()
 			local p = owner(400)
 			says(p, "KITCHEN METAL · SILVER")
-			says(p, "The handles, tap, sink, fridge, hood and oven panel. You pay once for each finish.")
+			says(
+				p,
+				"The handles, tap, sink, fridge, hood and oven panel, and most door handles. You pay once for each finish."
+			)
 			p.tap("Gold")
 			eq(p.open, true, "the phone stays")
 			eq(#p.paints, 0, "")
@@ -723,6 +726,22 @@ return function(T: { test: any, eq: any, bench: any })
 			eq(p.need("LabelGold").Text, "$100", "the kitchen's gold isn't the bathroom's")
 			p.tap("Gold")
 			eq(p.need("Trying"):FindFirstChild("Bath", true) ~= nil, true, "a picture of a bathroom")
+			-- it follows the homes' own bathroom: its tiles, and the two pieces only while the homes have them
+			local X, tiles = Interiors.BATH_EXTRAS, Interiors.FIXED.Tiles.color
+			local shown = p.need("Tiles", p.need("Trying")).BackgroundColor3
+			for i, v in { shown.R, shown.G, shown.B } do
+				eq(math.round(v * 255), tiles[i], "the bathroom's own tiles")
+			end
+			local rail, edge = X.rail, X.mirrorEdge
+			for _, has in { true, false } do
+				X.rail, X.mirrorEdge = has, has
+				p.tap("Chrome")
+				p.tap("Gold")
+				for _, piece in { "TowelRail", "MirrorEdge" } do
+					eq(p.need("Trying"):FindFirstChild(piece, true) ~= nil, has, piece)
+				end
+			end
+			X.rail, X.mirrorEdge = rail, edge
 			p.tap("Keep the metal\n$100")
 			eq(p.data.Cash, 50, "")
 

@@ -1,7 +1,7 @@
 # Rowing: what the server does, and what each screen gets
 
 *(Gameplay Development, 2026-12-28. The plan Julie approved is [ROWING_PLAN.md](ROWING_PLAN.md). Written and tested on disk; **switched off,
-not in Studio, not timed on the water.**)*
+this part not in Studio.** The four courses were timed in Studio on 2026-12-29.)*
 
 **The switch:** rowing opens for players when `Boats.OPEN` and `Levels.LEVEL_15` are both on (`Rowing.open()`). Until then there's no button,
 nothing in the phone, the medals or the messages, and no save is read or changed. The testers' panel can row before that; those rows give
@@ -48,15 +48,16 @@ down at no cost.
 - **At 200 points** the finish says that Cedarbrook's rowing is ready for them at Level 21, once.
 - **Money:** none, ever.
 
-| Course | Reckoned time | Fitness XP | XP | Points |
+| Course | Time | Fitness XP | XP | Points |
 |---|---|---|---|---|
-| Two Laps | 60 s | 100 | 25 | 10 |
-| Buoy Weave | 85 s | 140 | 35 | 10 |
-| Figure Eight | 108 s | 175 | 45 | 10 |
-| Four Laps | 116 s | 200 | 50 | 10 |
+| Two Laps | 61 s | 100 | 25 | 10 |
+| Buoy Weave | 82 s | 140 | 35 | 10 |
+| Figure Eight | 106 s | 175 | 45 | 10 |
+| Four Laps | 118 s | 200 | 50 | 10 |
 
-These are the plan's figures. The times are an unsteady robot thumb's, not a person's: once the courses are rowed in Studio, the figures follow
-the runs' rate (100 Fitness XP and 25 XP for 58.6 seconds).
+These are the plan's figures. Transportation & Logistics timed the courses in Studio (2026-12-29) with a robot thumb that steers as people
+ordinarily do; no person has rowed them yet. At the runs' rate (100 Fitness XP and 25 XP for 58.6 seconds) the times give 104, 140, 181 and 201
+Fitness XP, so the figures stay.
 
 ## What each screen gets
 

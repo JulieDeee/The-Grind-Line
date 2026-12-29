@@ -35,6 +35,7 @@
 --                              clean fronts, original files,
 --                              Sedan / SUV and ParkedSedan / ParkedSUV
 --   VK.roadBike(ids)           the Road Bike players will ride (GrindLineAssets.RoadBike)
+--   VK.rowBoat(kind, ids)     a row boat, "Lake" or "Club" (GrindLineAssets.RowBoatLake, RowBoatClub)
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
 --                              UtilityTruck and FlatbedTowTruck
@@ -2185,6 +2186,57 @@ function VK.roadBike(ids, paint)
 	end
 	m.WorldPivot = CFrame.new() -- on the ground, under its middle, its front to -Z
 	VK.paint(m, paint or "Blue")
+	return m
+end
+
+-- The two row boats (Julie, 2026-12-24: "A until you hit 10 rows then B"; both looks approved 2026-12-28). Their meshes
+-- and pictures are made by tools/vehicle-assets/row-boat/make.ps1, which prints each mesh's place (`mid`, `size`). Both
+-- boats share one hull and one oar; only the picture differs. BoatService copies them from GrindLineAssets and finds the
+-- oars by name: OarLeft and OarRight lie straight out to the sides (as the bow looks) from their oarlocks, which are
+-- Config/Boats' FIT.lock.
+-- `ids`: { Hull, Oar = meshes, Lake, Club, Rough, Metal = images }
+VK.ROW_BOAT = {
+	Hull = { mid = V(0, 0.7219, -0.0424), size = V(4.4117, 2.2899, 12.5448) },
+	Oar = { mid = V(0.853, 0, 0), size = V(5.206, 0.49, 0.23) }, -- from its oarlock
+	lock = V(2.12, 1.2, 0.95),
+	models = { Lake = "RowBoatLake", Club = "RowBoatClub" },
+}
+-- uploaded 2026-12-28 on Julie's yes. The two meshes came in one model, 131203601836219;
+-- their own ids were read from it on 2026-12-29
+VK.ROW_BOAT_IDS = {
+	Hull = "rbxassetid://98048309970585",
+	Oar = "rbxassetid://136053140243713",
+	Lake = "rbxassetid://77039437160253",
+	Club = "rbxassetid://93648701910395",
+	Rough = "rbxassetid://92952361363089",
+	Metal = "rbxassetid://83620824227112",
+}
+function VK.rowBoat(kind, ids)
+	ids = ids or VK.ROW_BOAT_IDS
+	local AS = game:GetService("AssetService")
+	local B = VK.ROW_BOAT
+	local m = Instance.new("Model")
+	m.Name = assert(B.models[kind], "VK.rowBoat: Lake or Club")
+	local L = B.lock
+	for _, one in {
+		{ "Hull", "Hull", CFrame.new(B.Hull.mid) },
+		{ "OarRight", "Oar", CFrame.new(L) * CFrame.new(B.Oar.mid) },
+		{ "OarLeft", "Oar", CFrame.new(-L.X, L.Y, L.Z) * CFrame.Angles(0, math.pi, 0) * CFrame.new(B.Oar.mid) },
+	} do
+		local p = prop(AS:CreateMeshPartAsync(Content.fromUri(ids[one[2]]), { CollisionFidelity = Enum.CollisionFidelity.Box }))
+		p.Name = one[1]
+		p.Size = B[one[2]].size
+		p.CFrame = one[3]
+		p.Material = Enum.Material.SmoothPlastic
+		p.CastShadow = true
+		local sa = Instance.new("SurfaceAppearance")
+		sa.ColorMapContent = Content.fromUri(ids[kind])
+		sa.RoughnessMapContent = Content.fromUri(ids.Rough)
+		sa.MetalnessMapContent = Content.fromUri(ids.Metal)
+		sa.Parent = p
+		p.Parent = m
+	end
+	m.WorldPivot = CFrame.new() -- its middle on the water, its bow to -Z
 	return m
 end
 

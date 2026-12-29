@@ -137,6 +137,18 @@ return function(given)
 		eq(longest > 105, true, "the long one is near 2 minutes")
 	end)
 
+	test("the boats' models: their oarlocks and oars are where the server's rig has them", function()
+		local kit = require("@lune/fs").readFile("tools/westbridge-build/VehicleKit.luau")
+		local L, F = Boats.FIT.lock, Boats.FIT
+		eq(kit:find(`lock = V({L.x}, {L.y}, {L.z})`, 1, true) ~= nil, true, "the oarlocks")
+		local mid, long = kit:match("Oar = { mid = V%(([%d.]+), 0, 0%), size = V%(([%d.]+)")
+		near(tonumber(mid) + tonumber(long) / 2, F.outboard, 0.02, "the blade's end")
+		near(tonumber(long) / 2 - tonumber(mid), F.inboard, 0.02, "the handle's end")
+		for _, b in Boats.BOATS do
+			eq(kit:find(`{b.id} = "{b.model}"`, 1, true) ~= nil, true, b.model)
+		end
+	end)
+
 	test("a buoy counts only when the boat crosses its line, on the right side of it", function()
 		local gate = { x = 0, z = 0, outX = 0, outZ = -1, reach = 13, short = 2 }
 		local function pass(x0, z0, x1, z1)
@@ -274,6 +286,39 @@ return function(given)
 		eq(passed, 0)
 	end)
 
+	test("Level 15's boats: any rower's hands stay on the oars, the whole stroke, going straight and turning", function()
+		local FIT = Boats.FIT
+		-- the arm and shoulder of a tester's body, measured in the game, at sizes from the smallest up
+		for _, size in { 0.85, 0.9, 1, 1.05, 1.3 } do
+			local r = { hipY = 0.9, hipZ = FIT.seat.z, x = 0.91 * size, y = 1.62 * size, z = 0.16 * size, arm = 1.26 * size, hand = 0.59 * size }
+			local mid, half = BoatDrive.sweep(FIT, r)
+			eq(half * 2 > math.rad(50), true, `{size}: a real stroke ({math.deg(half * 2)})`)
+			local worst, short = 0, 0
+			for i = 0, 99 do
+				local back = BoatDrive.back(BoatDrive.lean(i / 100))
+				for _, pull in { 1, 0.4, 0, -0.6 } do
+					local along, rise = BoatDrive.oar(i / 100, pull)
+					local dip = BoatDrive.dip(FIT, rise)
+					local want = mid + half * along
+					local swing = math.min(want, BoatDrive.within(FIT, r, back, dip))
+					if pull == 1 then
+						short = math.max(short, want - swing)
+					end
+					local g = FIT.grip * math.cos(dip)
+					local x = FIT.lock.x - g * math.cos(swing) - r.x
+					local y = FIT.lock.y + FIT.grip * math.sin(dip) - (r.hipY + r.y * math.cos(back) - r.z * math.sin(back)) + r.hand * math.sin(BoatDrive.FINGERS)
+					local z = FIT.lock.z + g * math.sin(swing) - (r.hipZ - r.y * math.sin(back) - r.z * math.cos(back)) - r.hand * math.cos(BoatDrive.FINGERS)
+					worst = math.max(worst, math.sqrt(x * x + y * y + z * z) / r.arm)
+				end
+			end
+			eq(worst <= 0.98, true, `{size}: within the arm ({worst})`)
+			eq(short < math.rad(4), true, `{size}: and the stroke isn't cut short ({math.deg(short)})`)
+		end
+		local mid, half = BoatDrive.sweep(FIT, nil)
+		eq(mid, 0, "a body that can't be measured: the plain stroke")
+		eq(half, BoatDrive.SWEEP.half)
+	end)
+
 	test("Level 15's boats: with the switch off, shut for players; the testers' panel rows both", function()
 		local world = lake({ "BoatService", "DriveTestService" }, "false")
 		local a = world.join({})
@@ -285,6 +330,9 @@ return function(given)
 		eq(#panel.rowings, 6, "four courses, the club boat, and rowing about")
 		world.send(a, "DriveTest", "Row", "TwoLaps")
 		eq(BoatService.isRowing(a), true, "a test boat")
+		world.send(a, "DriveTest", "Spawn", "WorkPickup")
+		eq(world.last("DriveTestUpdate").message, "Stop rowing first", "no pickup beside a boat")
+		eq(world.last("DriveTestUpdate").current, nil)
 		rowing(world, a, Boats.COURSES[1])
 		world.advance(1)
 		eq(BoatService.isRowing(a), false, "back on the deck when it's done")

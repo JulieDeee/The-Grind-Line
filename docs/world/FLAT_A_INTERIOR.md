@@ -764,8 +764,8 @@ included in both rooms. This is part of home buying: switched off, and nobody ca
 
 | Room | In the room's finish | Stays as it is |
 |---|---|---|
-| **Kitchen** | The handles (bars and posts), the tap, the fridge and freezer, the hood, the oven's panel and knobs, and the sink's bowl and rim | The hob's black glass and the oven's door |
-| **Bathroom** | The bath's mixer, the shower's riser and the shower head | The basin's tap and the bath's plug, which are part of their models (below). The mirror and the bath screen are glass |
+| **Kitchen** | The handles (bars and posts), the tap, the fridge and freezer, the hood, the oven's panel and knobs, and the sink's bowl and rim. Since Julie's yes (below), also every door handle inside the flat but the bathroom's, and the front door's inside knob | The hob's black glass and the oven's door |
+| **Bathroom** | The bath's mixer, the shower's riser and the shower head. Since Julie's yes (below), also the towel rail, the mirror's edge and the bathroom door's handle | The basin's tap and the bath's plug, which are part of their models (below). The mirror and the bath screen are glass |
 | **Every room** | Nothing | The ceiling lights' rims and the pendants' canopies stay brushed nickel. They're checked on the phone in version 156's turn and left alone if they read fine |
 
 - **There's no towel rail and no mirror frame in the flat today.**
@@ -855,3 +855,114 @@ version numbers in section 15):
 - One picture of a room door's gold-coloured handle next to the silver kitchen or bathroom. QA found A2's door
   hardware is the building's own, gold-coloured (190, 170, 120; the front door's knob 214, 170, 72). Executive
   Development will ask Julie whether door handles should follow the finish. Nothing about them changes before her yes.
+
+**What the turn found (turn 5 of the save after 156, 2026-12-28, in Studio's Edit, not saved):**
+- **In Studio:** the three modules equal main 16bb4f3. Players see the pale silver in the kitchen, and on the bath's mixer,
+  riser and shower head. The rail and the edge stay off.
+- **Pictures:** `captures/metal-finishes-v156/` (not in git). 01 to 28 are single pictures; 30 to 36 are Silver, Chrome
+  and Gold side by side (the kitchen; the bath from the tap end and across to the basin, each with and without the rail
+  and the edge; the phone's bath and kitchen).
+- **The pale silver on the white tiles:** faint. The approved colour isn't changed. One suggestion picture (16) shows the
+  bathroom's tiles a little warmer and darker (214, 210, 202), where the silver shows clearly. Nothing is built for it.
+- **On the phone:** silver and chrome stay light grey, and gold reads gold. Nothing reads as brass or charcoal.
+- **The ceiling lights' rims and canopies:** plain grey on the phone. Left as they are.
+- **The basin's tap:** not a part of its own. The vanity (`GrindLineAssets.SawyerVanity`) is one painted model, cabinet,
+  basin and tap together. The tap stays as it is in every finish unless the vanity is replaced. Nothing changed.
+- **The door handles:** picture 17 shows the bathroom door's gold-coloured handle beside the silver shower. Nothing
+  changed.
+
+**Chrome told apart from silver (Executive Development's look at the turn-5 pictures, 2026-12-28; a proposal for
+Julie, nothing changed):**
+- **The problem, measured from the pictures:** silver and chrome show nearly the same light grey. On the fridge door
+  they show as 189, 190, 192 and 173, 173, 174; on the bath's riser 230, 223, 211 and 220, 212, 198. On the colour
+  difference scale (2 is just visible side by side, 10 is easy to see, about 25 reads as another colour at a glance)
+  they are 6 apart in the kitchen and 4 in the bathroom. The phone shows the same as the computer to within 2 or 3,
+  since both finishes are smooth plastic, not Roblox's Metal.
+- **Estimates for other chromes,** from a simple light model fitted to the measured silver and chrome at each spot
+  (gold, measured too, checks to within about 5). All smooth plastic, shine 0.05 unless noted:
+
+| Chrome | Shows on the fridge (phone) | Apart from silver: kitchen / bath | Apart from the white tiles |
+|---|---|---|---|
+| Now: 202, 201, 199 | 175, 175, 175 | 6 / 4 | 7 |
+| A: 184, 188, 196 | 160, 164, 173 | 11 / 10 | 3 (lost on the tiles) |
+| B: 166, 171, 180 | 145, 150, 159 | 16 / 16 | 7 |
+| B with shine 0.1 | 143, 149, 158 | 17 / 18 | 9 |
+| **D: 150, 156, 166** | **132, 137, 147** | **21 / 22** | **13** |
+
+- **What that shows:**
+  - A small step deeper is worse in the bathroom: it matches the tiles.
+  - More shine adds only 1 or 2, and on a computer a shine of 0.1 already shows the sky's blue (section 14).
+  - Only a clearly deeper, cool grey stands apart from both the silver and the tiles.
+- **The proposal:** chrome as D, smooth plastic 150, 156, 166, shine 0.05, with B as the milder choice.
+  - D is cool but not blue: its blue is 16 above its red.
+  - D is a mid grey, far from the very dark greys (36 to 64) that read navy in shade. Its smooth plastic doesn't take
+    on the brass or charcoal that Roblox's Metal shows on phones.
+  - Silver, gold and the prices stay as approved.
+- **Before Julie decides:** pictures of D and B from the turn-5 spots, on a computer and the simulated phone, in a
+  Studio turn Executive Development gives. The picture tool takes `chrome = { r, g, b, shine }`, drawn on the play
+  server only.
+  - If she picks one, two lines change: `Interiors.METAL_FINISHES.Chrome` and the test that pins chrome's colour.
+- **The flat swatches:** `captures/metal-finishes-v156/40-ESTIMATE-chrome-options.png` (estimates, not game
+  pictures).
+
+**Chrome's pictures (Interior Design's picture turn, 2026-12-28, 17:51 to 17:57; Play only, nothing in Edit, the config
+unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to 45 are "Silver | Chrome now | B | D"
+(kitchen, bath from the tap end, bath close up; on the computer, then on the phone), and 46 and 47 compare D with E.
+- **Measured on screen** (distance from silver):
+
+| Chrome | Fridge, computer | Fridge, phone | Bath riser | Blue over red, fridge |
+|---|---|---|---|---|
+| Now: 202, 201, 199 | 6 | 6 | 4 | +1 |
+| B: 166, 171, 180 | 17 | 17 | 21 | +21 |
+| D: 150, 156, 166 | 23 | 23 | 26 | +27 |
+| E: 154, 155, 156 (an extra) | 22 | 22 | about 25 | +14 |
+
+- **What the pictures show:**
+  - The estimates were close on distance: B, D and E all stand apart from silver.
+  - In the bathroom, all three show as a clear darker line on the tiles, where silver shows lighter.
+  - B and D lean blue more than estimated, on the phone too. They read blue-grey rather than steel.
+  - E, a deeper neutral grey, is almost as far from silver as D, with half the blue. It reads as grey steel.
+- **For Julie:** E for a grey steel chrome, or D for a cooler, bluer one. Silver, gold and the prices stay as approved.
+  Chrome changes only on her yes.
+
+**Julie's yes to three more (through Executive Development, 2026-12-28, evening; on the branch
+`interior/bath-handles-tiles`, for the save after the one QA is checking):**
+- **Chrome is E,** 154, 155, 156 with shine 0.05, in both rooms (Julie's choice, through Executive Development,
+  2026-12-28). It was 202, 201, 199. The prices don't change. On the computer and the phone it reads as plain
+  grey steel, 22 from silver on the fridge (it was 6).
+- **The towel rail and the mirror's edge are on,** in the bathroom's metal (`Interiors.BATH_EXTRAS`). The flat
+  is at 318 of its 320 parts. Each can still be switched off alone.
+- **The bathroom's tiles are a shade warmer and darker:** 214, 210, 202, was 230, 228, 222 (picture 16). That's
+  the wall tiles and the bath's ledge. The kitchen's splashback stays white.
+- **The door handles follow the metal** (Executive Development's ruling on which follows which):
+  - the bathroom's door follows the bathroom's metal;
+  - every other door inside the flat (Bedroom 1's) follows the kitchen's;
+  - the front door's inside knob, rose and deadbolt follow the kitchen's;
+  - the front door's outside, seen from the landing, stays as the building has it.
+- **How the doors are built, and what that means** (Residential's build, `tools/westbridge-build/Residential.luau`):
+  - **A room door's handle is one bar through the door.** Both its sides show the one finish, so the
+    bathroom door's handle shows the bathroom's metal on its hall side too.
+  - **The front door has its own knob, rose and deadbolt on each side.** So the inside's can change alone.
+    Of each pair, the inside one is told by the door's own hinge, which turns with the door, so it holds while
+    the testers' entry swings the door open. (Interior Design's turn 3 of the save after 159, 2026-12-29: the
+    first rule, "the one nearer the flat's middle", picked the outside knob, rose and deadbolt with the door
+    swung open, on the player's own screen, where the drawing runs; only testers' front doors swing.) If a
+    pair isn't two, the whole door stays as it is.
+  - **The balcony door's handles are on its balcony side.** Residential's opening door draws its own copies of
+    them, so the balcony door stays as it is. So do the thresholds.
+- **How it's drawn** (`InteriorLayout.doorMetal`, `InteriorDraw`):
+  - The handles are the building's own parts, painted only on the screens that draw the inside.
+  - They're put back as they were when the drawing goes.
+  - Which metal a room door takes comes from where its doorway is in the plan. A doorway within 0.5 of a
+    bathroom's floor is that bathroom's door. In AP1 that's the doorway at 21, 21.6. Bedroom 1's is at 14.2,
+    and the closet's opening has no door.
+  - A home with two bathrooms gets each bathroom's own door right too.
+- **The metal page's words** (Department 12's, approved by Executive Development, 2026-12-28; `Util/HomeBuying`'s
+  METAL_ABOUT, on Department 12's branch `phone/bath-page`, which merges after this one):
+  - Bathroom: "The bath tap, shower, towel rail, mirror edge and door handle."
+  - Kitchen: "The handles, tap, sink, fridge, hood and oven panel, and most door handles." "Most" because the
+    bathroom's door follows the bathroom, and the front door's outside stays as it is.
+  - The page's bathroom picture takes its tiles from `Interiors.FIXED.Tiles`, and shows the rail and the edge
+    only while `BATH_EXTRAS` has them on.
+- **Not checked yet:** the map in Studio. QA had Studio, so the doors' parts were read from the build script,
+  not from the place. The next turn reads them first, with `_G.ID9.doors()`.
