@@ -30415,6 +30415,39 @@ do
 		w.on = false
 		eq(GuideRoute.plan(w, at(0, 0), at(1000, 0), nil), nil)
 	end)
+	-- (QA, 2026-12-28, the Travel Center) Tight against the wall they've just wiped, no search gets away from
+	-- the player: it goes from a place a step off. In a jump that place wasn't found, and the trail went
+	-- straight through the wall to the next window, and stayed there.
+	test("guide: a player jumping at a wall gets the trail from where they'll land", function()
+		local w = flatWorld(function(x, z)
+			return if math.abs(x) < 1 and math.abs(z) < 1 then "wall" else "open"
+		end)
+		local stand = w.stand
+		w.stand = function(p) -- NavigationController's look: from 3 studs above a place to 6 below it
+			return if p.y <= 6 then stand(p) else nil
+		end
+		local function from(y)
+			return GuideRoute.plan(w, { x = 0, y = y, z = 0 }, at(40, 0), nil)
+		end
+		eq(from(3).whole, true, "standing there")
+		eq(from(8).straight, true, "from the height of a jump: nothing")
+		local plan = from(GuideRoute.footing(8, 0))
+		eq(plan.whole, true, "from the ground below: all the way")
+		eq(ends(plan, at(40, 0)), true)
+		eq(GuideRoute.footing(8.8, 0.8), 3.8)
+		eq(GuideRoute.footing(3.8, 0.8), 3.8, "standing: as it is")
+		eq(GuideRoute.footing(5, 0.8), 5, "a tall player, or on a bike: as it is")
+		eq(GuideRoute.footing(8, nil), 8, "nothing below")
+	end)
+	test("guide: a straight line close to the job is looked at again soon, a few times", function()
+		local AGAIN = GuideRoute.AGAIN
+		eq(GuideRoute.again(AGAIN.close - 1, 30, 1), false, "standing still: no search after search")
+		eq(GuideRoute.again(AGAIN.close + 1, 30, 1), true, "a step or two away")
+		eq(GuideRoute.again(AGAIN.close + 1, 30, AGAIN.tries), false, "it was no better: only farther on")
+		eq(GuideRoute.again(AGAIN.far + 1, 30, AGAIN.tries), true)
+		eq(GuideRoute.again(AGAIN.close + 1, AGAIN.near + 1, 1), false, "far off a search that fails is slow")
+		eq(GuideRoute.again(AGAIN.far + 1, 900, 9), true)
+	end)
 	test("guide: the places tried are closest first and never beside the player", function()
 		local places = GuideRoute.places(at(0, 0), at(300, 0))
 		eq(places[1].x, 296.5, "the player's side first")
@@ -30432,6 +30465,9 @@ do
 		eq(nav:find("GuideRoute.plan(", 1, true) ~= nil, true)
 		eq(nav:find("beam", 1, true), nil, "no beam left")
 		eq(nav:find("(not routeStraight and offRoute > OFF_ROUTE)", 1, true) ~= nil, true, "no search storm")
+		eq(nav:find("routeStraight and GuideRoute.again(", 1, true) ~= nil, true, "a straight line isn't kept")
+		eq(nav:find("GuideRoute.footing(", 1, true) ~= nil, true, "from the ground, never from a jump")
+		eq(nav:find("humanoid and not humanoid.Sit", 1, true) ~= nil, true, "a driver's stays as it was")
 	end)
 end
 

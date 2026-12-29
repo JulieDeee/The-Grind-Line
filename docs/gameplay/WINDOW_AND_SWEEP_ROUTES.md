@@ -71,6 +71,30 @@ The fence isn't new, it has stood there since about version 138. The approved ti
 - The walker backed out several times at the drivers' window (about -223, -805 and -817), so part of that is the walker's own.
 - One clean timing of each, in my next Studio turn. If a time gives another pay, the figures go to Julie first.
 
+## QA's second part, and the trail from a jump (Gameplay, 2026-12-28, late)
+
+QA has now played items 1, 2, 5 and 6 of the table above, and every job can be finished and pays
+(VERSION_158_SECOND_PART_QA.md). Two finds:
+
+**1. The Travel Center's trail through its wall: found and fixed, on the branch `gameplay/trail-from-a-jump`. Not in
+Studio, not on main.**
+
+- **Why:** tight against a wall (the player's middle 0.4 to 0.6 from it), Studio's search finds no route. The guide then
+  looks for a place a step away, but only as far down as 6 studs. In a jump the ground was out of its reach, so it
+  drew a straight line. It kept that line until the player was 25 studs away.
+- **It can happen at any wall:** a player wipes the last patch in a jump, and the pin moves on. Auto-jump makes it
+  likelier on a phone.
+- **The fix:** the search starts from the ground below the player (on foot only), and a straight line close to the job is
+  looked at again after 4 studs, four times at most.
+- **Tried on the real wall,** the planning code only, in Edit without changing anything: 60 places along it, from
+  standing to the top of a jump. Before: 34 straight lines, 6 part of the way, 20 whole. Now: 60 whole.
+- I didn't see QA's walker jump. But the line drawn from that wall in a jump goes through the same wall, safe,
+  partition and cartons as QA's.
+- **Still to do in Studio:** one jump at that wall in Play as the pin moves on.
+
+**2. "Finish job" at 4 of 10: as Julie approved it, nothing changed.** The button comes at 85% of the glass; the card
+counts windows with no patch left. QA's tester left a few patches on six windows, so both were right.
+
 ## What's built (2026-12-28)
 
 **Built** (branch `gameplay/window-routes`):
