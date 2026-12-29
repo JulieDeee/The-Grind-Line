@@ -491,7 +491,7 @@ local TRASH_JOBS = {
 	"EventLawnWest",
 	"EventLawnEast",
 	"SouthGreenLake",
-	"ClubPlazaCare", -- (Level 15)
+	"ClubPlazaCare", -- (Level 13)
 	"BandstandLawns",
 	"CommunityCenterGrounds",
 	"TrailGrounds", -- (Level 16)
@@ -506,7 +506,6 @@ local TRASH_JOBS = {
 local LEVEL_15_JOBS = {
 	"BigNeighborhoodWalk",
 	"FleetWashRouteSix",
-	"ClubPlazaCare",
 	"TownHallCare",
 	"BandstandLawns",
 	"CommunityCenterGrounds",
