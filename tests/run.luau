@@ -1777,7 +1777,7 @@ test("Wave A checkpoint 2: own areas and locks, shared grounds, sized and priced
 		-- all the glass in reach: under the framework's 70 s, priced at its time; Julie approved both
 		-- (2026-12-22: "approve the two short window jobs")
 		ProduceWindows = 60, -- 56.7 s
-		JunctionOfficeWindows = 75, -- (2026-12-25) all 14 panes, 77.1 and 82.9 s; it was 26.3 s
+		JunctionOfficeWindows = 90, -- (2026-12-29) all 14 panes with their pins, 88.5 s; it was 75 (77.1 and 82.9 s)
 	}
 	local EXCEPTION = { ProduceWindows = true }
 	-- (combined jobs, 2026-12-23) the portico wash with Town Hall's front windows as its second and
@@ -24905,9 +24905,12 @@ test("Lakeside's lawn ends at its fence: no grass on the path to the yard door, 
 		end
 	end
 	eq(found, 2, "both jobs")
-	-- (Julie, "lower the pay") Level 14's; Level 13's stays
+	-- (Julie, "lower the pay") Level 14's; (2026-12-29, "approved", once it was timed) Level 13's
 	eq(Jobs.LakesideYards.pay == 470 and Jobs.LakesideYards.xp == 320, true, "Level 14's: $470 and 320 XP")
-	eq(Jobs.LakesideGrounds.pay == 405 and Jobs.LakesideGrounds.xp == 280, true, "Level 13's: $405 and 280 XP")
+	eq(Jobs.LakesideGrounds.pay == 375 and Jobs.LakesideGrounds.xp == 265, true, "Level 13's: $375 and 265 XP")
+	for skill, amount in Jobs.LakesideGrounds.skills do
+		eq(Jobs.LakesideYards.skills[skill] >= amount, true, `{skill}: Level 14's gives no less`)
+	end
 	eq(#Jobs.LakesideYards.steps, 3, "no path to wash")
 end)
 
@@ -25258,9 +25261,8 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 	-- open: the one switch is in Config/Levels
 	eq(Levels.LEVEL_13, true, "Level 13 is open")
 	eq(Levels.MAX_LEVEL >= 13 and #Levels.XP_TO_NEXT == Levels.MAX_LEVEL - 1, true, "levels go to 13, or on to 14")
-	-- timed again since (2026-12-29), and no longer the time they pay for: the figures are with Julie, and the pay stays
-	-- as it is until the answer. A job leaves this list with it.
-	local WITH_JULIE: { [string]: number } = { LakesideGrounds = 178, JunctionInside = 188 }
+	-- timed again since, half a second over the line for more: its pay stays at $375 and 265 XP (Julie, 2026-12-29)
+	local STAYS: { [string]: number } = { JunctionInside = 188 }
 	local n, replaced = 0, 0
 	for jobId, want in THIRTEEN do
 		n += 1
@@ -25284,10 +25286,10 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
 		eq(
 			real ~= nil and math.abs(real.work - s) <= 7.5,
-			WITH_JULIE[jobId] == nil,
-			`{jobId}: {real and real.work} s in Studio, paid for {s} (or with Julie, and only then not)`
+			STAYS[jobId] == nil,
+			`{jobId}: {real and real.work} s in Studio, paid for {s} (or left there by Julie, and only then not)`
 		)
-		eq(WITH_JULIE[jobId] or real.work, real.work, `{jobId}: the time Julie was given`)
+		eq(STAYS[jobId] or real.work, real.work, `{jobId}: the time Julie was given`)
 		eq(job.minSeconds == real.min and job.minSeconds <= real.work * 0.45, true, `{jobId}: its minimum is well under its time`)
 		-- (joined up, it pays more than any one of the jobs it takes the place of)
 		for _, older in want.older do

@@ -73,7 +73,8 @@ The fence isn't new, it has stood there since about version 138. The approved ti
 - The walker backed out several times at the drivers' window (about -223, -805 and -817), so part of that is the walker's own.
 - One clean timing of each, in my next Studio turn. If a time gives another pay, the figures go to Julie first.
 - **Timed once more on 2026-12-29:** 90 s and 186 s. The walker's stop at -817 is a cargo bike parked against the glass; a
-  person walks round it. The middle of all four: 88.5 s and 188 s. The figures are with Executive Development for Julie.
+  person walks round it. The middle of all four: 88.5 s and 188 s. Julie, the same day: "approved", $190 and 150 XP for the
+  office windows; the inside job stays at $375 and 265.
 
 ## The Lakeside turn (Gameplay, 2026-12-29, in Studio, not saved yet)
 
@@ -100,10 +101,12 @@ The player was held at those heights by the test, not jumping by hand.
 
 | Job | Measured | Counts as | Pay it has |
 |---|---|---|---|
-| `LakesideGrounds`, Level 13 | 164, 173, 182 and 192 s; 178 between them | **180: $375, 265 XP** | $405, 280 XP: **with Julie, nothing changed** |
+| `LakesideGrounds`, Level 13 | 164, 173, 182 and 192 s; 178 between them | **180: $375, 265 XP** | $405, 280 XP; **Julie approved the $375 and 265** (2026-12-29) |
 | `LakesideYards`, Level 14 | 216, 218 and 220 s | 225 (217.5 to 232.5), just | $470, 320 XP: fits |
-| `JunctionOfficeWindows`, Level 11 | 90 s; 88.5 with the three before | **90: $190, 150 XP** | $155, 130 XP: **with Julie, nothing changed** |
-| `JunctionInside`, Level 13 | 186 s; 188 with the three before | on the line between 180 and 195 (187.5) | $375, 265 XP: left as it is |
+| `JunctionOfficeWindows`, Level 11 | 90 s; 88.5 with the three before | **90: $190, 150 XP** | $155, 130 XP; **Julie approved the $190 and 150** (2026-12-29) |
+| `JunctionInside`, Level 13 | 186 s; 188 with the three before | on the line between 180 and 195 (187.5) | $375, 265 XP: stays (Julie, 2026-12-29) |
+
+Both new pays are on the branch `gameplay/lakeside-office-pay`, for Gameplay's next Studio turn.
 
 The lawn has 276 patches of grass now, 330 before. (LAKESIDE_YARD_PATH.md says 313 and 368, my sum on paper: it left out the
 tent canvas spread on the grass.)
