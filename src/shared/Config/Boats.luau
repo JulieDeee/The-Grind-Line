@@ -41,6 +41,7 @@ Boats.FIT = {
 	feet = { x = 0.42, y = 0.42, z = 1.35 },
 	lock = { x = 2.12, y = 1.2, z = 0.95 }, -- the oarlocks
 	inboard = 1.75, -- the oar's handle, from its oarlock
+	grip = 1.45, -- where the hand holds it
 	outboard = 3.45, -- to the end of its blade
 }
 Boats.AT_ONCE = 12 -- boats on the lake together

@@ -184,11 +184,6 @@ local function rig(player: Player, boat: Boats.Boat): (Model, BasePart, Seat)
 		local oar = unseen(name .. "Lock", CFrame.new(FIT.lock.x * s, FIT.lock.y, FIT.lock.z), model)
 		oars[name] = oar
 		joint(name, body, oar)
-		-- the hand's place, at the end of the handle
-		local grip = Instance.new("Attachment")
-		grip.Name = "Grip"
-		grip.Position = Vector3.new(-(FIT.inboard - 0.3) * s, 0, 0)
-		grip.Parent = oar
 	end
 	local seat = Instance.new("Seat")
 	seat.Name = "Seat"
@@ -218,7 +213,8 @@ local function rig(player: Player, boat: Boats.Boat): (Model, BasePart, Seat)
 end
 
 -- The rowing pose, as the bicycles' (VehicleService.poseRider): made here it reaches every screen, for any size of
--- body. The hands follow the oars' handles and the feet stay on the boards; each screen leans the back with the stroke.
+-- body. The hands hold the oars' handles and the feet stay on the boards; each screen leans the rower from the hips
+-- with the stroke, swings the oars as far as those arms reach (BoatDrive.sweep), and moves the holds with them.
 local function pose(character: Model, humanoid: Humanoid, s: Session): { Instance }
 	local made: { Instance } = {}
 	local body = s.model:FindFirstChild("Body")
@@ -245,16 +241,22 @@ local function pose(character: Model, humanoid: Humanoid, s: Session): { Instanc
 		ik.Target = target
 		ik.Pole = pole
 		ik.Priority = priority
+		ik.SmoothTime = 0 -- (what it follows moves smoothly already, and a late hand is off the oar)
 		ik.Parent = humanoid
 		table.insert(made, ik)
 	end
 	local back = CFrame.Angles(0, math.pi, 0) -- the rower's own way round
-	control("RowLean", Enum.IKControlType.Rotation, "UpperTorso", "UpperTorso", point("RowLean", CFrame.new(0, FIT.seat.y + 1.2, FIT.seat.z) * back), nil, 0)
+	control("RowLean", Enum.IKControlType.Rotation, "LowerTorso", "LowerTorso", point("RowLean", CFrame.new(0, FIT.seat.y + 0.2, FIT.seat.z) * back), nil, 0)
 	-- (facing the stern, their left hand is on the boat's right)
 	for side, x in { Left = 1, Right = -1 } do
-		local oar = s.model:FindFirstChild(if x > 0 then "OarRightLock" else "OarLeftLock")
 		local elbow = point(`RowElbow{side}`, CFrame.new(2.2 * x, FIT.seat.y + 0.4, FIT.seat.z - 1.2))
-		control(`RowHand{side}`, Enum.IKControlType.Position, `{side}UpperArm`, `{side}Hand`, oar and oar:FindFirstChild("Grip"), elbow, 2)
+		control(`RowHand{side}`, Enum.IKControlType.Transform, `{side}UpperArm`, `{side}Hand`, point(`RowHold{side}`, BoatDrive.hold(FIT, x, 0, BoatDrive.dip(FIT, 0.25))), elbow, 2)
+		-- (by the palm, not the wrist)
+		local hand, ik = character:FindFirstChild(`{side}Hand`), humanoid:FindFirstChild(`RowHand{side}`)
+		local palm = hand and hand:FindFirstChild(`{side}GripAttachment`)
+		if ik and ik:IsA("IKControl") and palm and palm:IsA("Attachment") then
+			ik.EndEffectorOffset = CFrame.new(palm.Position)
+		end
 		local knee = point(`RowKnee{side}`, CFrame.new(0.75 * x, FIT.seat.y + 2.5, FIT.feet.z - 0.6))
 		control(`RowFoot{side}`, Enum.IKControlType.Position, `{side}UpperLeg`, `{side}Foot`, point(`RowFoot{side}`, CFrame.new(FIT.feet.x * x, FIT.feet.y, FIT.feet.z)), knee, 1)
 	end
