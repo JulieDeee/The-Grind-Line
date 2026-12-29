@@ -26153,7 +26153,12 @@ do
 	test("medal pictures: only real medals, each with an asset; a round cut never", function()
 		local used = {}
 		for id, art in MedalArt do
-			assert(Achievements.byId[id], `{id} isn't an achievement`)
+			-- (rowing's join the list once rowing opens)
+			local real = Achievements.byId[id] ~= nil
+			for _, a in Achievements.ROWING do
+				real = real or a.id == id
+			end
+			assert(real, `{id} isn't an achievement`)
 			for _, asset in { art.image, art.locked or `{id} has no grey copy` } do
 				eq(used[asset], nil, `{id}: a picture of its own`)
 				used[asset] = id

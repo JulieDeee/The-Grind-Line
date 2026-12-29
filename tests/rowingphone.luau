@@ -451,6 +451,22 @@ return function(given)
 		end
 	)
 
+	test(
+		"rowing's five medals: Julie's pictures, each with its grey copy, unseen until rowing opens",
+		function()
+			local MedalArt = require("../src/shared/Config/MedalArt")
+			eq(#Achievements.ROWING, 5)
+			for _, a in Achievements.ROWING do
+				eq(MedalArt[a.id] ~= nil and MedalArt[a.id].locked ~= nil, true, `{a.id}: both pictures`)
+				eq(
+					Achievements.byId[a.id] ~= nil,
+					Rowing.open(),
+					`{a.id}: in the collection only once it's open`
+				)
+			end
+		end
+	)
+
 	-- The card on the page, for a narrow phone and a wide one.
 	test(
 		"rowing's card on the Fitness page: every line, big buttons, and one quiet line below its level",
