@@ -27384,8 +27384,11 @@ do
 		MedalView = require("../src/shared/Util/MedalView"),
 		AchievementsView = require("../src/client/Phone/AchievementsView"),
 		CommunityView = require("../src/client/Phone/CommunityView"),
+		RowingCard = require("../src/shared/Util/RowingCard"),
 		Tokens = require("../src/client/Phone/Tokens"),
 	}
+	local RealRowing = require("../src/shared/Config/Rowing")
+	local RealAchievements = modules.Achievements
 	roblox.implementMethod("Instance", "GetPropertyChangedSignal", function(inst, name)
 		return {
 			Connect = function(_, fn)
@@ -27397,7 +27400,20 @@ do
 	end)
 
 	-- a phone with the app in it. `at`: the server's clock (UTC seconds)
-	local function phone(at: number, level: number)
+	-- `rowing`: rowing is open, and what the server sends of it
+	local function phone(at: number, level: number, rowing: any)
+		modules.Rowing = setmetatable({
+			open = function()
+				return rowing ~= nil
+			end,
+		}, { __index = RealRowing }) :: any
+		-- (rowing's medals join the others once it's open)
+		modules.Achievements = RealAchievements
+		if rowing then
+			local list = table.clone(RealAchievements.LIST)
+			table.move(RealAchievements.ROWING, 1, #RealAchievements.ROWING, #list + 1, list)
+			modules.Achievements = setmetatable({ LIST = list }, { __index = RealAchievements }) :: any
+		end
 		local p: any = { now = at, level = level, open = true, up = true, width = 248, rail = false, sent = {}, toasts = {}, draws = 0, unseen = {} }
 		local handlers = {}
 		local waiting, later = {}, {}
@@ -27476,6 +27492,15 @@ do
 				end,
 				onDirectionsChanged = function() end,
 			},
+			MapsApp = {
+				DECK = "LakeDeck",
+				leadingTo = function(id)
+					return p.going == id
+				end,
+				toggle = function(id)
+					p.going = if p.going == id then nil else id
+				end,
+			},
 			Net = {
 				event = function(name)
 					return {
@@ -27489,9 +27514,13 @@ do
 						},
 					}
 				end,
-				func = function()
+				func = function(name)
 					return {
 						InvokeServer = function()
+							if name == "GetRowing" then
+								p.asked = true
+								return rowing
+							end
 							return { goals = { { text = "Finish 8 assignments", progress = 9, target = 8, done = true } }, endsIn = 200000, weeks = 1 }
 						end,
 					}
@@ -27823,6 +27852,57 @@ do
 		eq(q.find("Text", q.find("Waiting")).Text, "Checking the schedule…")
 	end)
 
+	test("community app: rowing's card, once rowing is open, with its medals and directions", function()
+		local now = HOUR + 120
+		local Rules = require("../src/shared/Util/RowingRules")
+		local function view(rows, rewarded, at)
+			return Rules.view({ Rowing = { Rows = rows, Points = rows * 10, Turn = 1, Hour = at // 3600, Rewarded = rewarded } }, at)
+		end
+		-- switched off: it isn't asked for, and the page is as it was
+		local off = phone(now, 15)
+		off.tap(off.find("Fitness"))
+		eq(off.shown("Rowing"), false)
+		eq(off.asked, nil)
+		eq(off.app.back(), false)
+		-- open: the server's view, asked for once, then sent after every row
+		local p = phone(now, 15, view(12, 2, now))
+		p.tap(p.find("Fitness"))
+		eq(p.find("Count", p.find("Rowing")):FindFirstChild("Right").Text, "12 rows")
+		eq(p.find("RowingMedals"):FindFirstChild("Got", true).Text, "0 of 5 ›")
+		eq(p.shown("Medals"), true, "the Running Club's are still there")
+		assert(p.find("FitnessReward").Words.Value.Text:find("Fitness XP again at", 1, true))
+		local n = p.draws
+		p.fire("RowingUpdate", "State", view(13, 2, now))
+		eq(p.draws, n + 1)
+		eq(p.find("Count", p.find("Rowing")):FindFirstChild("Right").Text, "13 rows")
+		p.fire("RowingUpdate", "Reward", { rows = 14 })
+		p.fire("RowingUpdate", "Refused", "Every boat is out")
+		eq(p.draws, n + 1, "only its state draws here")
+		-- the hour ends while the page is open: a row gives Fitness XP again
+		p.tick(3600)
+		assert(p.find("FitnessReward").Words.What.Text:find("2 rows left this hour", 1, true), "open again")
+		-- directions to the deck, and its medals
+		p.tap(p.find("Directions", p.find("Rowing")))
+		eq(p.going, "LakeDeck")
+		p.render()
+		eq(p.find("Label", p.find("Directions", p.find("Rowing"))).Text, "Stop")
+		p.tap(p.find("RowingMedals"))
+		eq(p.shown("RowFirstStrokes"), true, "all of them in Achievements")
+		-- the level-up card's line opens the app on Fitness, once
+		p.app.openOnFitness()
+		p.app.reset()
+		p.render()
+		eq(p.shown("Rowing"), true)
+		p.app.reset()
+		p.render()
+		eq(p.shown("Rowing"), false, "then on Events as always")
+		-- below its level: one quiet line and no medals
+		local early = phone(now, 14, view(0, 0, now))
+		early.tap(early.find("Fitness"))
+		eq(early.find("Where", early.find("Rowing")).Text, "Opens at Level 15")
+		eq(early.shown("RowingMedals"), false)
+	end)
+
 	test("community app: medals open from Achievements, Fitness and the notice", function()
 		local p = phone(HOUR + 120, 12)
 		p.unseen = { RunFirstSteps = true }
@@ -27867,7 +27947,7 @@ test("the phone draws the new home screen, the Wallet, Maps and Contacts from co
 			["pictures keep a tile until they load"] = "track = IconPackApp.watch,",
 			["laid out with the phone"] = "homeScreen.place({ expanded = expanded, compact = L.compact, width = sw, height = sh })",
 			["the player's own district in the date line"] = "Places.nameOf(Districts, here())",
-			["Maps from the districts"] = "Places.sections(Districts, level(), here())",
+			["Maps from its own module"] = "MapsApp.init({",
 			["Contacts by district"] = "Places.contacts(Districts, customers, level(),",
 			["the Wallet"] = "WalletView.draw(walletKit, body, 1, {",
 			["a locked app's own shake"] = "homeScreen.iconOf(app.id)",
@@ -33658,6 +33738,8 @@ require("./rowing")({ test = test, eq = eq })
 require("./certificate")({ test = test, eq = eq })
 -- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
 require("./rowingrewards")({ test = test, eq = eq })
+-- and rowing on the phone: its cards, the deck in Maps and the level-up card's line (Department 12, 2026-12-29)
+require("./rowingphone")({ test = test, eq = eq, activated = _G.activated })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

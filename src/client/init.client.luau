@@ -28,6 +28,7 @@ local CONTROLLER_ORDER = {
 	"ForkliftController", -- (Level 14) driving a forklift: the controls, the camera, the pallets and markers
 	"BoatController", -- (Level 15) rowing: the controls, the camera, the buoys, and every boat's oars
 	"RowingController", -- (Level 15) the Row button's words; idle until rowing opens
+	"RowFinishController", -- (Level 15) the card after a finished row; idle until rowing opens
 	"DriveTestController", -- (Vehicle Gameplay M0) the testers' panel and readout; testers only
 	"TesterController", -- (Level 11) the testers' Level 10/11 test saves; testers only
 	"BikeTurnDiagnostic", -- TEMPORARY (2026-12-17, checklist Q-B2): Grind Line Test and Studio only

@@ -26,12 +26,14 @@ local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
+local Rowing = require(ReplicatedStorage.Shared.Config.Rowing)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Unlocks = require(ReplicatedStorage.Shared.Util.Unlocks)
 local CertificateController = require(script.Parent.CertificateController)
+local CommunityApp = require(script.Parent.CommunityApp)
 local PhoneController = require(script.Parent.PhoneController)
 local SkillsApp = require(script.Parent.SkillsApp)
 
@@ -276,6 +278,8 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 			else
 				if e.kind == "Course" then
 					SkillsApp.openOnCareer() -- (Level 14) where its credential is
+				elseif e.key == `Event:{Rowing.NEWS.id}` then
+					CommunityApp.openOnFitness() -- (Level 15) where its card is
 				end
 				close(app.id)
 			end
@@ -1040,6 +1044,13 @@ function UnlockController.Start()
 			waitUntil = math.max(waitUntil, os.clock() + AFTER_EVENT_REWARD)
 		end
 	end)
+	if Rowing.open() then -- (Level 15) a finished row's own card (RowFinishController), as a run's
+		Net.event("RowingUpdate").OnClientEvent:Connect(function(kind: unknown)
+			if kind == "Reward" then
+				waitUntil = math.max(waitUntil, os.clock() + AFTER_EVENT_REWARD)
+			end
+		end)
+	end
 	Net.event("UnlockUpdate").OnClientEvent:Connect(function(kind: unknown, arg: unknown)
 		if kind == "State" and type(arg) == "table" and type((arg :: any).badges) == "table" then
 			PhoneController.SetUnlockBadges((arg :: any).badges)

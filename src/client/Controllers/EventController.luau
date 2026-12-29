@@ -592,8 +592,8 @@ function EventController.Start()
 		return humanoid ~= nil and humanoid.SeatPart ~= nil and humanoid.SeatPart:IsA("VehicleSeat")
 	end
 
-	-- A notice waits for a ringing call, the job's reward card, this run's completion card and a
-	-- phone that would cover it (the phone shows its own toast meanwhile).
+	-- A notice waits for a ringing call, the job's reward card, this run's completion card (or a row's,
+	-- Level 15) and a phone that would cover it (the phone shows its own toast meanwhile).
 	local function noticeClear(): boolean
 		local p = phone()
 		if (p and p.IsRinging and p.IsRinging()) or EventController.phoneCovers() then
@@ -603,6 +603,11 @@ function EventController.Start()
 			return false
 		end
 		local hud = player:FindFirstChild("PlayerGui")
+		local rowed = hud and hud:FindFirstChild("RowFinish")
+		local rowCard = rowed and rowed:FindFirstChild("Card")
+		if rowCard and rowCard:IsA("GuiObject") and rowCard.Visible then
+			return false
+		end
 		hud = hud and hud:FindFirstChild("Hud")
 		local reward = hud and hud:FindFirstChild("JobReward", true)
 		return not (reward and reward:IsA("GuiObject") and reward.Visible)
