@@ -36120,6 +36120,8 @@ require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 require("./rowing")({ test = test, eq = eq })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
+-- and the trail's way onto Willow Crescent's porches (Gameplay, 2026-12-29)
+require("./porches")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

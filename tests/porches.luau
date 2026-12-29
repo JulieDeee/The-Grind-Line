@@ -1,0 +1,160 @@
+-- The trail's way onto Willow Crescent's nine porches (Config/Porches, Util/GuideRoute). Julie, 2026-12-29, about a
+-- window at number 7: "why cant it get to the window? what is in the way".
+return function(t)
+	local test, eq = t.test, t.eq
+	local GuideRoute = require("../src/shared/Util/GuideRoute")
+	local Porches = require("../src/shared/Config/Porches")
+
+	local WINDOW, STAND = 9.38, 2.5 -- both windows' middles from the porch's, and where a player stands to wash them
+	local BODY = 0.95 -- half a player
+
+	-- What's solid on each design's porch, as measured in Studio: along from the steps' middle (either side), and out.
+	local SOLID = {
+		[1.9] = { { 2.6, 5.05, 3.3, 5.6 } }, -- the stone feet's caps
+		[2.1] = { { 2.8, 4.65, 3.7, 5.2 } },
+		[2.7] = { { 3.2, 5.15, 4.1, 4.7 }, { 4.85, 13.9, 0.5, 1.5 } }, -- posts, window boxes
+	}
+
+	local names = {}
+	for name in Porches.LIST do
+		table.insert(names, name)
+	end
+	table.sort(names)
+
+	local function spot(p, along, out, y)
+		local x, z = Porches.place(p, along, out)
+		return { x = x, y = y or 5, z = z }
+	end
+	-- a world whose search goes straight, whatever is in the way (as Roblox's does through a thin railing)
+	local function world()
+		return {
+			path = function(a, b)
+				return GuideRoute.line(a, b)
+			end,
+			stand = function(p)
+				return p
+			end,
+			clear = function()
+				return true
+			end,
+			wanted = function()
+				return true
+			end,
+			porch = Porches.way,
+		}
+	end
+	-- the first place on a trail that a player couldn't walk, or nil: every quarter of a stud
+	local function stuck(p, from, points)
+		local last = from
+		for _, point in points do
+			local dx, dz = point.x - last.x, point.z - last.z
+			local steps = math.max(1, math.ceil(math.sqrt(dx * dx + dz * dz) / 0.25))
+			for s = 0, steps do
+				local along, out = Porches.on(p, last.x + dx * s / steps, last.z + dz * s / steps)
+				local side = math.abs(along - p.steps)
+				-- the front railing, but for the gap at the steps; and the wall
+				if out > 4.2 - BODY and out < 4.7 + BODY and side > 2.6 and math.abs(along) < 13.3 then
+					return `the railing at {along}, {out}`
+				elseif math.abs(along) < 13 and out < 0.5 + BODY then
+					return `the wall at {along}, {out}`
+				end
+				for _, box in SOLID[p.lane] do
+					local a = math.max(box[1] - side, 0, side - box[2])
+					local o = math.max(box[3] - out, 0, out - box[4])
+					if a * a + o * o < BODY * BODY then
+						return `something at {along}, {out}`
+					end
+				end
+			end
+			last = point
+		end
+		return nil
+	end
+
+	test("porches: Willow Crescent's nine, each looking out onto its own walk", function()
+		eq(#names, 9)
+		for _, name in names do
+			local p = Porches.LIST[name]
+			eq(math.abs(math.sqrt(p.ox ^ 2 + p.oz ^ 2) - 1) < 0.001, true, name)
+			local along, out = Porches.on(p, Porches.place(p, 3, 2))
+			eq(math.abs(along - 3) + math.abs(out - 2) < 0.001, true, `{name}: there and back`)
+			eq(Porches.at(p.x + p.ox * 2, 5, p.z + p.oz * 2) == p, true, `{name}: on it`)
+			eq(Porches.at(p.x + p.ox * 14, 3.2, p.z + p.oz * 14), nil, `{name}: the walk isn't it`)
+		end
+	end)
+
+	test("porches: the trail reaches both windows of every home by the steps, past nothing solid", function()
+		for _, name in names do
+			local p = Porches.LIST[name]
+			for _, side in { -1, 1 } do
+				for _, a in { -1.4, 0, 1.4 } do
+					local target = spot(p, side * WINDOW + a, STAND, 2)
+					for _, from in { spot(p, 0, 16, 3.2), spot(p, -25, 20, 3.2), spot(p, 25, 9, 3.2) } do
+						local plan = GuideRoute.plan(world(), from, target)
+						eq(plan.whole and not plan.straight, true, name)
+						eq(stuck(p, from, plan.points), nil, `{name}, window {side}`)
+						local last = plan.points[#plan.points]
+						eq(
+							math.abs(last.x - target.x) + math.abs(last.z - target.z) < 0.01,
+							true,
+							`{name}: at the window`
+						)
+					end
+				end
+			end
+		end
+	end)
+
+	test("porches: from one window to the other along the porch, and off again by the steps", function()
+		for _, name in names do
+			local p = Porches.LIST[name]
+			local here, there = spot(p, -WINDOW - 1, STAND), spot(p, WINDOW + 1, STAND, 2)
+			local plan = GuideRoute.plan(world(), here, there)
+			eq(stuck(p, here, plan.points), nil, `{name}: across`)
+			eq(GuideRoute.length(here, plan.points) < 23, true, `{name}: the short way`)
+			-- in the same bay, straight there
+			eq(
+				GuideRoute.length(here, GuideRoute.plan(world(), here, spot(p, -WINDOW + 1, STAND, 2)).points)
+					< 2.1,
+				true
+			)
+			-- off it, to the lawn before the other window
+			local lawn = spot(p, 9, 14, 0.2)
+			plan = GuideRoute.plan(world(), here, lawn)
+			eq(stuck(p, here, plan.points), nil, `{name}: off`)
+			-- from halfway up the steps, never down first
+			local steps = spot(p, p.steps + 1, 6.5, 4.5)
+			plan = GuideRoute.plan(world(), steps, there)
+			eq(stuck(p, steps, plan.points), nil, `{name}: from the steps`)
+			for _, point in plan.points do
+				local _, out = Porches.on(p, point.x, point.z)
+				eq(out < 6.5, true, `{name}: not back down`)
+			end
+		end
+	end)
+
+	test("porches: from one home's porch to the next one's, and nothing changes anywhere else", function()
+		local w = world()
+		local one, two = Porches.LIST.WillowCrescent7, Porches.LIST.WillowCrescent8
+		local from, target = spot(one, WINDOW, STAND), spot(two, -WINDOW, STAND, 2)
+		local plan = GuideRoute.plan(w, from, target)
+		eq(stuck(one, from, plan.points), nil)
+		eq(stuck(two, from, plan.points), nil)
+		-- elsewhere: the same trail with porches and without
+		local a, b = { x = 0, y = 3, z = 0 }, { x = 90, y = 1, z = 40 }
+		eq(Porches.way(a, b), nil)
+		local with = GuideRoute.plan(w, a, b)
+		w.porch = nil
+		local without = GuideRoute.plan(w, a, b)
+		eq(#with.points, #without.points)
+		-- no way found to the steps: the dots point there, never through the house
+		w.porch, w.path, w.stand = Porches.way, function() end, function() end
+		plan = GuideRoute.plan(w, { x = -400, y = 3, z = -1200 }, target)
+		eq(plan.straight, true)
+		-- the guide has moved on
+		w.wanted = function()
+			return false
+		end
+		eq(GuideRoute.plan(w, { x = -400, y = 3, z = -1200 }, target), nil)
+	end)
+end
