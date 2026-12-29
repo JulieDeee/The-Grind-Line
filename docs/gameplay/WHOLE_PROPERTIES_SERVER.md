@@ -4,7 +4,7 @@
 `LEVEL_15_IDEAS.md`, section 1.)*
 
 **State:** in the game since version 154, behind `Levels.LEVEL_15` (off). Department 12's pages for it are ready for version 156, also off. The
-leaves and the windows ("What a stop is", below) are on the branch `gameplay/property-work`: not on main, not in Studio, not timed.
+leaves and the windows ("What a stop is", below) are on the branch `gameplay/property-work`. (2026-12-29: on main and in Studio, switched off; every stop timed, and fits: `LEVEL_15_BUILD.md`.)
 
 ## In short
 

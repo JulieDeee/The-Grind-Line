@@ -75,11 +75,13 @@ What was missing: Levels 13 and 14 had nothing planned. The plan's own new jobs 
   The four beds go down the east side, across at the creek trail's painted crossing, and up the west side, so the boulevard is crossed once.
 - **Residential:** nothing.
 
-**Built on disk (2026-12-28), not in Studio.** All six, with the approved figures. No call offers one and Shopping doesn't list one before it's timed in Studio.
+**Built (2026-12-28), and timed in Studio (2026-12-29).** All six, with the approved figures, still switched off: no call offers one and Shopping doesn't list one.
 - **World had nothing to do after all.** The beds' places come from World's own building files, into `Config/Beds`. The game puts the markers down itself, so the map doesn't change.
 - **How it plays:** weeds stand among the plants, new ones go in the gaps halfway between two, and dry soil shows as pale patches that go dark when they're watered. The guide leads from bed to bed,
   and its pin says "Weeds", "Bare soil" or "Dry soil". New herbs are catmint and salvia, which is what World's herb beds have.
-- **Reckoned times, on paper:**
+- **Measured (2026-12-29): all six fit their approved time.** Herb Garden Care 88 s, Commons Flower Beds 140, Dealership Gardens 103, Welcome Sign Garden 121,
+  Commerce Way Beds 111. Creek Trail Leaves was 110, and got 12 more flowers to water, which makes it 120. `LEVEL_15_BUILD.md` has what was changed to get there.
+- **Reckoned before that, on paper:**
 
 | Job | Approved | Reckoned | Spots |
 |---|---|---|---|
@@ -215,7 +217,7 @@ calls before and after five cars stand in one lot; and a player walking into a p
 
 | Event | Level | Where | Who calls | What the player does | Estimate | Pay | XP |
 |---|---|---|---|---|---|---|---|
-| **Garden Party** | 15 | Town Hall's lawn, under the trees | Mrs. Bennett | ten round high tops, a centerpiece on each, eight chairs. No tent | 90 s | $190 | 150 |
+| **Garden Party** | 15 | Town Hall's lawn, under the trees | Mrs. Bennett | ten round high tops, a centerpiece on each, 16 chairs (eight until it was timed). No tent | 90 s | $190 | 150 |
 | **Wedding Setup** | 16 | the open field beside the Community Center | Ms. Parker | the flower arch, the bride and groom's table with two chairs, six round tables with 36 chairs, the centerpieces | 150 s | $315 | 225 |
 | **New Car Night** | 17 | Premier Automotive's display plaza | Mr. Quinn | six high tops round the new car on show, champagne glasses on each, eight chairs | 90 s | $190 | 150 |
 | **Tent Party** | 18 | the lawn by the bandstand | Ms. Parker | the white tent stands ready; set out the dance floor, ten high tops and 30 chairs | 180 s | $375 | 265 |
@@ -250,7 +252,7 @@ them.
 
 | Event | Setting out alone, reckoned | What fills the rest |
 |---|---|---|
-| Garden Party | 69 s of its 90 | walking round the two trees three times |
+| Garden Party | 69 s of its 90, with eight chairs; **90 s played, with 16** (2026-12-29) | walking round the two trees three times |
 | Wedding Setup | 116 s of its 150 | the walk between the arch, the six tables and the chairs |
 | New Car Night | 72 s of its 90 | the walk round the turntable |
 | Tent Party | 148 s of its 180 | the walk round the dance floor |

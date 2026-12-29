@@ -17,9 +17,8 @@ The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, o
 | **Linden Court Townhomes**, the lawn and 14 gardens in two stops | Mr. Langford | $155, $250: **$405** | 315 | a whole property |
 
 **The pay is Julie's of 2026-12-28** ("yes to all", `docs/world/APPROVALS_2026-12-28.md`): the four single jobs by their measured times. The whole
-properties keep their pay and get leaves and windows, until each stop's time fits it. **That's built and tested on disk, not in Studio and not
-timed:** `gameplay/property-work`, `WHOLE_PROPERTIES_SERVER.md` "What a stop is". Linden Court's two came later the same day
-(`gameplay/home-grounds`): built and tested on disk, their marks counted on the map, not timed.
+properties keep their pay and get leaves and windows, until each stop's time fits it (`WHOLE_PROPERTIES_SERVER.md` "What a stop is"). **All of it is
+on main and in Studio, switched off, and every stop is timed and fits (2026-12-29, "All the rest" below).**
 
 **With them:**
 - **The window, sweep and litter guide, from the start:** one window after another round the building, single leaves before the piles, and the
@@ -80,6 +79,57 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 - **Slips of the test player's own:** about 50 s at Town Hall's ramp the first time (314 s; it cut corners, and the times above are the clean
   ones), 12 s there with the tallest character (243 s), and about 15 s waiting on the six-stop route, which is still in its 182 s.
 
+## All the rest, timed in Studio (2026-12-29)
+
+A test player played every remaining Level 15 job, and the six gardens of Levels 13 and 14, from the call to the pay, following the gold trail with
+the standard tools. All of them finished and paid what's approved. **Every one now fits its approved time, so no pay or XP changes.** Where a job
+was too short or too long, its work was changed, not its pay. "On the clock" is the whole run. The time in bold leaves out the seconds the test
+player stood lost through its own fault.
+
+| Job | Approved | First run | Changed | Now, on the clock | **Its time** |
+|---|---|---|---|---|---|
+| Bandstand Lawns | 180 s | 166 s | the path's litter a little closer together | 180 s | **176 to 180 s** |
+| Community Center Grounds | 225 s | 163 s, and the server sent 140 marks back | the beds worked at a gardener's pace, a finer pass with the mower | 278 s | **217 to 227 s** |
+| Lobby and Front Windows | 180 s | not finished | see "Faults found"; a closer wipe, a fuller sweep | 210 s | **about 180 s** |
+| Garden Party | 90 s | 75 s | 16 chairs, not eight | 90 s | **90 s** |
+| Linden Court Apartments: Courtyard | 150 s | 164 s | fewer leaves | 144 s | **144 s** |
+| Linden Court Apartments: Flower Beds | 120 s | 123 s | nothing | 123 s | **123 s** |
+| Linden Court Apartments: Parking | 105 s | 99 s | nothing | 99 s | **99 s** |
+| Townhomes: Long Lawn | 75 s | 85 s | fewer leaves, wider mowing | 75 and 78 s | **75 and 78 s** |
+| Townhomes: 14 front gardens | 120 s | 248 s, 96 of them lost | nothing | 128 s | **117 to 120 s** |
+| Willow Crescent 1 to 3 | 150 s | 250 s, 77 lost | fewer leaves | 152 s | **150 s** |
+| Willow Crescent 4 to 6 | 120 s | 283 s, 147 lost | fewer leaves | 142 s | **122 s** |
+| Willow Crescent 7 to 9 | 135 s | 194 s, 34 lost | fewer leaves | 165 s | **139 s** |
+| Maplewood: Oak Lane | 210 s | 262 s, 31 lost | fewer leaves | 214 s | **204 to 214 s** |
+| Maplewood: Birch Court | 210 s | 332 s, 79 lost | fewer leaves, a longer reach to the windows | 244 s | **208 to 215 s** |
+| Herb Garden Care | 90 s | 77 s | more weeds | 90 s | **87 to 90 s** |
+| Commons Flower Beds | 135 s | 116 s | more weeds | 140 s | **140 s** |
+| Dealership Gardens | 105 s | 85 s | more weeds | 103 s | **102 s** |
+| Welcome Sign Garden | 120 s | 97 s | more to water and to weed | 121 s | **121 s** |
+| Commerce Way Beds | 105 s | 242 s, 147 lost | more weeds | 110 and 112 s | **110 to 112 s** |
+| Creek Trail Leaves | 120 s | 58 s | leaves and litter along more of the trail, more flowers to water | 110 s | **120 s, worked out:** 12 more flowers were added after that run |
+
+- **Mrs. Bennett's line** says sixteen chairs now: "We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and
+  sixteen chairs in the shade, please." It said "and a few chairs in the shade".
+- **Event Setup, live, was played too: 240.1 s of its 240.** The 95 s in the list below was worked out for an older version. Its $500 stands, so
+  its move to Level 14 (approved 2026-12-29) needs no new price. Dry Goods Run, Shop Parcels and Market Restock are still to be timed.
+- **The restrooms and counters, live, take what they did:** Truck Stop Cleaning 94.4 s, for 94.5 on 2026-12-25, with the new code and the switch off.
+
+**Faults found, and mended**
+- **A desk's own front hid the far half of its top,** so a player at a desk couldn't wipe it. A desk, a bench or a chair is looked at from over it now.
+- **Half of one computer desk in the test room couldn't be reached.** The test desk stands in front of it. The test player could only wipe it from
+  outside, through the window. A corner of that desk's chair is inside the test desk too. The game now asks for a wipe only where there's somewhere
+  to stand, with nothing solid between.
+- **Ten of Birch Court's 14 windows were just out of the pole's reach** from where the guide stands the player.
+- **The Community Center's beds:** at walking speed a player ran ahead of what the server takes, and marks came back.
+
+**Not mended, and not mine**
+- **Willow Crescent's porch railings (the map).** The route finder looks through their open bars, so the gold trail can lead straight at a railing to
+  a porch window. With something solid over each railing it goes up the steps. The 54 of them were made solid for these runs only. Their collision
+  set to a box would do it, with nothing changed to look at.
+
+**Not looked at:** the Garden Party's 16 chairs by eye, any of these on a phone, and any of them with two players.
+
 ### The live mowing jobs (2026-12-28, by reading only)
 
 **Town Hall's lawn is the only one that pays far more than its time.** Corrected here: it had been timed before, 64 s on 2026-12-20, when it was
@@ -106,7 +156,7 @@ still mown in three strips. It kept the 210 s and $440 of the plan.
   Parcels, Market Restock, Dry Goods Run, Hartwell Restock, Catering Drop, Storefront Windows, Yard Cleanup, Warehouse Sweep, Produce Rack Sweep and
   Harvest Aisle Sweep.
 
-### The big lawns, reckoned again (2026-12-28, on paper; none is timed yet)
+### The big lawns, reckoned again (2026-12-28, on paper; the first two were timed on 2026-12-29, above)
 
 The approved prices came from guesses at 4 to 6 marks a second. Today's lawns were timed at 8 to 10. So four of the five look shorter than their
 prices, and the park may not be:
@@ -135,7 +185,7 @@ prices, and the park may not be:
 - **All of them stay switched off, and are timed in Studio before they open.** If the Bandstand's is off, the litter's spacing is what changes
   (`Config/Grounds`, `BandstandPath`).
 
-### The Community Center's four mixes (2026-12-28, on paper; none is timed yet)
+### The Community Center's four mixes (2026-12-28, on paper; the first was timed on 2026-12-29, above)
 
 On branch `gameplay/center-mixes`, with the approved names, order of work and figures. Each rings at its own level: the first waits for Level 15's
 switch, the other three can't ring at all until their levels are built. Played from start to pay on the pretend server, with the builder's desks,

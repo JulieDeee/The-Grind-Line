@@ -17,7 +17,7 @@
 | 14 | Creek Trail Leaves | Ms. Tran | blow the leaves, pick up litter, water the flowers by the benches | 120 s | $250 | 185 | New |
 | 14 | Commerce Way Beds | Ms. Jensen | weed and water the beds at two car shops; blow the leaves | 105 s | $220 | 165 | New |
 | **15** | **Lobby and Front Windows** (Community Center) | Mr. Collins | wipe the counters and chairs, sweep the lobby, wash **all 8 front windows** | 180 s | $375 | 215 | New |
-| 15 | Garden Party | Mrs. Bennett | high tables, centerpieces and a few chairs under Town Hall's trees | 90 s | $190 | 150 | New |
+| 15 | Garden Party | Mrs. Bennett | ten high tables, centerpieces and 16 chairs under Town Hall's trees | 90 s | $190 | 150 | New |
 | 15 | Whole properties: the crescent, the apartments, the townhomes | Mr. Langford | mowing, gardens and leaves, two or three stops each | 75 to 150 s a stop | $155 to $315 a stop | 130 to 225 | Approved |
 | 15 | Maplewood's eight front yards | Mr. Collins | mow them all, one street at a time | 210 s a street | $440 a street | 245 | Approved |
 | 15 | Town Hall's lawn, leaves and all 20 windows | Mrs. Bennett | the bigger Town Hall job | 285 s | $595 | 400 | Approved |
