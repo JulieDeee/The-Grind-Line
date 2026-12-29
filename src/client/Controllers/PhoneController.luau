@@ -43,6 +43,7 @@ local PropertyPages = require(ReplicatedStorage.Shared.Util.PropertyPages)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local ShopApps = require(script.Parent.ShopApps)
 local CommunityApp = require(script.Parent.CommunityApp)
+local MapsApp = require(script.Parent.MapsApp)
 local PeopleApp = require(script.Parent.PeopleApp)
 local GarageApp = require(script.Parent.GarageApp)
 local HomeApp = require(script.Parent.HomeApp)
@@ -612,24 +613,6 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 				openApp("GrindLine")
 			end,
 		})
-	end,
-
-	-- Every district the player has reached and its places (Config/Districts), theirs first.
-	Maps = function(body)
-		local order = 1
-		for _, section in Places.sections(Districts, level(), here()) do
-			sectionTitle(body, order, section.name)
-			for i, place in section.places do
-				card(body, order + i, place.name, place.detail)
-			end
-			order += #section.places + 1
-		end
-		card(
-			body,
-			order,
-			"Directions",
-			"When you take a job, the way there shows up here and on your screen."
-		)
 	end,
 
 	-- (Milestone 8) Customers and People tabs (PeopleApp draws the tabs and People)
@@ -2963,9 +2946,27 @@ end
 
 function PhoneController.Start()
 	build()
-	-- (P12.2 step 1) The apps PhoneController still draws itself: the Wallet, Maps and Contacts.
+	-- (P12.2 step 1) The apps PhoneController still draws itself: the Wallet and Contacts.
 	for appId, screen in APP_SCREENS do
 		shell:add({ id = appId, draw = screen })
+	end
+	-- Maps (its own module since rowing's Directions, 2026-12-29).
+	MapsApp.init({
+		card = card,
+		sectionTitle = sectionTitle,
+		showToast = showToast,
+		renderApp = renderApp,
+		level = level,
+		here = here,
+		appId = function()
+			return state.appId
+		end,
+		close = function()
+			setOpen(false)
+		end,
+	})
+	for appId in MapsApp.screens do
+		shell:add(Shell.legacy(appId, MapsApp :: any))
 	end
 	-- The Grind Line app (its own module since P12.2 step 1, with the call history of fix 4).
 	GrindLineApp.init({
