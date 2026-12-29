@@ -25258,6 +25258,9 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 	-- open: the one switch is in Config/Levels
 	eq(Levels.LEVEL_13, true, "Level 13 is open")
 	eq(Levels.MAX_LEVEL >= 13 and #Levels.XP_TO_NEXT == Levels.MAX_LEVEL - 1, true, "levels go to 13, or on to 14")
+	-- timed again since (2026-12-29), and no longer the time they pay for: the figures are with Julie, and the pay stays
+	-- as it is until the answer. A job leaves this list with it.
+	local WITH_JULIE: { [string]: number } = { LakesideGrounds = 178, JunctionInside = 188 }
 	local n, replaced = 0, 0
 	for jobId, want in THIRTEEN do
 		n += 1
@@ -25279,7 +25282,12 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 		local s = job.estimatedSeconds
 		local real = REAL[jobId]
 		eq(s >= 70 and s <= 300 and s % 15 == 0, true, `{jobId}: 70 s to 5 min, to the nearest 15 s`)
-		eq(real ~= nil and math.abs(real.work - s) <= 7.5, true, `{jobId}: {real and real.work} s in Studio, paid for {s}`)
+		eq(
+			real ~= nil and math.abs(real.work - s) <= 7.5,
+			WITH_JULIE[jobId] == nil,
+			`{jobId}: {real and real.work} s in Studio, paid for {s} (or with Julie, and only then not)`
+		)
+		eq(WITH_JULIE[jobId] or real.work, real.work, `{jobId}: the time Julie was given`)
 		eq(job.minSeconds == real.min and job.minSeconds <= real.work * 0.45, true, `{jobId}: its minimum is well under its time`)
 		-- (joined up, it pays more than any one of the jobs it takes the place of)
 		for _, older in want.older do
