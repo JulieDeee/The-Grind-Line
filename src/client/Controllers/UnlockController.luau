@@ -85,6 +85,9 @@ end
 -- grows, and a layout measures what is on screen: the growing is taken out here, and the list is
 -- measured once more at full size, where its lines wrap as they will be read. A card drawn again
 -- while it is up (the screen turns, the cash changes) follows its list as the lines wrap.
+-- (2026-12-29) A list a little too long for that shows whole if the screen has room for it: on a phone
+-- held sideways the last line was cut through, just above Continue.
+local EDGE = 12 -- between a whole list's card and the screen's top and bottom
 local refit: (() -> ())? = nil
 local function fitList(
 	scroll: ScrollingFrame,
@@ -97,7 +100,9 @@ local function fitList(
 	local scale = panel:FindFirstChildOfClass("UIScale") :: UIScale
 	local function fit()
 		local listHeight = math.ceil(layout.AbsoluteContentSize.Y / scale.Scale) + 16
-		local h = math.clamp(listHeight, least, math.max(least, maxHeight - around))
+		local whole = around + listHeight <= screenSize().Y - EDGE * 2
+		local most = if whole then listHeight else maxHeight - around
+		local h = math.clamp(listHeight, least, math.max(least, most))
 		scroll.Size = UDim2.new(1, 0, 0, h)
 		panel.Size = UDim2.fromOffset(width, around + h)
 	end

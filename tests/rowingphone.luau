@@ -7,6 +7,7 @@ return function(given)
 	local roblox = require("@lune/roblox")
 	local Achievements = require("../src/shared/Config/Achievements")
 	local Boats = require("../src/shared/Config/Boats")
+	local Fitness = require("../src/shared/Config/Fitness")
 	local Levels = require("../src/shared/Config/Levels")
 	local Messages = require("../src/shared/Config/Messages")
 	local MessageTexts = require("../src/shared/Config/MessageTexts")
@@ -150,10 +151,27 @@ return function(given)
 		eq(table.concat(none.notes, "/"), `Fitness XP again at {clock(HOUR + 3600)}`)
 		-- a new level and a new Fitness level; the club boat after the tenth; Cedarbrook after the twentieth
 		local up = RowingCard.finish(
-			reward({ leveledUp = true, level = 16, fitnessLevelUp = true, fitnessLevel = 5 }),
+			reward({ leveledUp = true, level = 16, fitnessLevelUp = true, fitnessLevel = 5, walkSpeed = 18 }),
 			clock
 		)
-		eq(table.concat(up.news, "/"), "Level 16!/Fitness 5!  ·  walk speed 17.5")
+		eq(table.concat(up.news, "/"), "Level 16!/Fitness 5!  ·  walk speed 18")
+		-- the walking speed is the new Fitness level's own, at every level, by the server's rules
+		for level = 2, Fitness.MAX_LEVEL do
+			local data: any = { TotalXP = 0, Fitness = { XP = Fitness.LEVELS[level].xp - 1 } }
+			local g = Rules.finish(data, "BuoyWeave", HOUR)
+			eq(`{g.fitnessBefore.level} {g.fitnessAfter.level}`, `{level - 1} {level}`)
+			local said = RowingCard.finish(
+				reward({
+					fitnessLevelUp = true,
+					fitnessLevel = g.fitnessAfter.level,
+					walkSpeed = g.fitnessAfter.speed,
+				}),
+				clock
+			)
+			eq(said.news[1], `Fitness {level}!  ·  walk speed {Fitness.LEVELS[level].speed}`)
+		end
+		local server = fs.readFile("src/server/Services/RowingService.luau")
+		eq(server:find("walkSpeed = g.fitnessAfter.speed", 1, true) ~= nil, true, "after the row, not before")
 		eq(
 			RowingCard.finish(reward({ clubBoat = true }), clock).notes[1],
 			"From now on you row the club boat"

@@ -11081,6 +11081,68 @@ test("level-up card: its list is measured at full size, not while the card grows
 	eq(card:find("grow.Completed:Once", 1, true) ~= nil, true, "and once more when it has grown")
 end)
 
+-- (Executive Development, 2026-12-29: on the iPhone 7 the tops of the last line showed above Continue)
+test("level-up card: a list the screen has room for shows whole, with no line cut through", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau"):gsub("\r\n", "\n")
+	local a = src:find("local EDGE = ", 1, true) :: number
+	local _, b = src:find("\nend\n", a, true)
+	-- the card's height for a list this long, on a screen this high
+	local function fit(content: number, high: number, around: number, least: number, most: number): (number, number)
+		local panel = {
+			FindFirstChildOfClass = function()
+				return { Scale = 1 }
+			end,
+		} :: any
+		local scroll = {} :: any
+		require("@lune/luau").load(src:sub(a, b) .. "return fitList", {
+			environment = {
+				panel = panel,
+				screenSize = function()
+					return { X = 667, Y = high }
+				end,
+				task = {
+					defer = function(fn)
+						fn()
+					end,
+				},
+				UDim2 = {
+					new = function(_, _, _, y)
+						return y
+					end,
+					fromOffset = function(_, y)
+						return y
+					end,
+				},
+			} :: any,
+		})()(scroll, {
+			AbsoluteContentSize = { Y = content },
+			GetPropertyChangedSignal = function()
+				return { Connect = function() end }
+			end,
+		}, 380, around, least, most)
+		return panel.Size, scroll.Size
+	end
+	local AROUND = 76 + 64
+	for _, high in { 262, 317, 344, 402, 609, 720, 1080 } do
+		local most = math.floor(high * 0.8)
+		for content = 20, 900 do
+			local card, list = fit(content, high, AROUND, 40, most)
+			eq(card, AROUND + list)
+			assert(card <= math.max(most, high - 24), `{content} on {high}: {card}`)
+			if AROUND + math.max(40, content + 16) <= high - 24 then
+				eq(list, math.max(40, content + 16), `{content} on {high}: whole`)
+			else
+				eq(list, math.max(40, most - AROUND), `{content} on {high}: it scrolls, as before`)
+			end
+		end
+	end
+	-- Level 15's with only rowing on it, on an iPhone 7 held sideways: whole
+	local card, list = fit(117, 317, AROUND, 40, 253)
+	eq(`{card} {list}`, "273 133")
+	-- the milestone's card never gets smaller than it was
+	eq((fit(150, 317, 122 + 54, 60, 301)), 301)
+end)
+
 test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to use, buy, wear or join", function()
 	local entries = unlockEntries()
 	local function cardAt(level: number)
