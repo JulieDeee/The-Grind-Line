@@ -1347,6 +1347,10 @@ function HudController.Start()
 		what =
 			string.gsub(what, "{place}", if current and current.place then current.place else "the customer")
 		local hint = if stepDef and stepDef.hint then stepDef.hint else "100% earns a bigger tip"
+		local clean = if canMoveOn then JobBar.clean(count) else nil
+		if clean then
+			hint = `{clean}  ·  {hint}` -- (Julie, 2026-12-29) the percentage above, the windows here
+		end
 		local counted, brief = JobBar.counted(count, canMoveOn)
 		sayOnBar(JobBar.work({
 			label = what,
