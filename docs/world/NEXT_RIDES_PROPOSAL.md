@@ -118,8 +118,11 @@ Every course starts beside the deck's end and finishes at the first buoy past it
 - **The shore:** from 8.7 studs out it turns the boat along itself, and the boat's middle never comes nearer than 7.2.
 - **The server's check:** ten times a second. A boat that goes faster than it can, jumps, or is on land is put back
   where it last was, and a buoy passed that way doesn't count.
-- **The models:** `tools/vehicle-assets/row-boat` makes them (one hull and one oar, a picture for each boat). They are not
-  uploaded: Julie sees the pictures first. Until then the testers' boat is a plain wooden stand-in.
+- **The models:** `tools/vehicle-assets/row-boat` makes them (one hull and one oar, a picture for each boat). Julie approved both
+  looks, then their upload ("Yes, upload them", 2026-12-28). All five files are on Roblox and passed its moderation: the
+  meshes 131203601836219, the lake boat's picture 77039437160253, the club boat's 93648701910395, the shine
+  92952361363089 and the metal 83620824227112. `VK.rowBoat` builds the boats from them in their own Studio turn; until
+  then the testers' boat is a plain wooden stand-in.
 - **For Gameplay:** `BoatService.begin(player, "Lake" or "Club", course)` and its events `Passed`, `Finished` and `Out`.
   Pay, XP, points, taking turns, the hourly limit and which boat are Gameplay's.
 
