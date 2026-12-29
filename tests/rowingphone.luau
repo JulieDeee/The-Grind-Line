@@ -331,6 +331,38 @@ return function(given)
 		end
 	)
 
+	test("rowing: the screen names the course over its buoys, and the longest name fits", function()
+		local src = fs.readFile("src/client/Controllers/BoatController.luau"):gsub("\r\n", "\n")
+		-- (T&L's screen: the label's own lines, off Studio)
+		local lines = src:match("(\n\tlocal passed = if turn then .-)\n\tif turn then")
+		assert(lines, "the count's two lines")
+		local function says(course: string?, next: number, of: number): string
+			local count = {}
+			local turn = if next <= of then {} else nil
+			require("@lune/luau").load(lines, {
+				environment = {
+					count = count,
+					turn = turn,
+					r = { course = course, next = next, turns = table.create(of, {}) },
+				} :: any,
+			})()
+			return count.Text
+		end
+		eq(says("Buoy Weave", 3, 16), "Buoy Weave\nBuoy 3 of 16")
+		eq(says("Buoy Weave", 17, 16), "Buoy Weave\nFinished")
+		eq(says(nil, 1, 4), "Buoy 1 of 4")
+		-- the name comes with the course's turns, and a free row has neither
+		eq(src:find("turns, course = c.turns, c.name", 1, true) ~= nil, true)
+		eq(src:find("count.Visible = #r.turns > 0", 1, true) ~= nil, true)
+		eq(src:find("count.Size = UDim2.fromOffset(130, 44)", 1, true) ~= nil, true)
+		for _, c in Boats.COURSES do
+			-- (Gotham Medium at 15 is under 0.62 of its size a letter)
+			for _, words in { c.name, `Buoy {#c.turns} of {#c.turns}` } do
+				assert(#words * 15 * 0.62 <= 130 - 8, words)
+			end
+		end
+	end)
+
 	test(
 		"the helper's hire card is a drawing: the approved plan's words, and nothing in the game uses it",
 		function()
