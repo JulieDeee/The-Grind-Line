@@ -2687,7 +2687,7 @@ test("Truck Stop Cleaning: the restrooms' paper and grime, then today's store an
 		eq(a.z1 - a.z0 >= 3 and a.x1 - a.x0 >= 11, true, `counter {i}: room to stand`)
 	end
 	local js = fs.readFile("src/server/Services/JobService.luau")
-	eq(js:find("if not (fixture.look.clear and taken(x, z)) then", 1, true) ~= nil, true, "clear tops only")
+	eq(js:find("if not (fixture.look.clear and taken(x, z))", 1, true) ~= nil, true, "clear tops only")
 	-- only the two restrooms': the shower rooms behind them have a toilet and a sink each
 	local counted = 0
 	for name in rooms.fixtures.rooms do
@@ -24881,7 +24881,7 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 			piece("DeskTop", 77, 5.3, -118, 14.6, 3, true, lobby)
 			piece("Bench", 56.5, 3.2, -103.6, 5, 1.6, false, lobby)
 			local test = model("CertificationOffice", model("SouthWing", center))
-			piece("DeskTop", 70, 5.3, -81, 9.6, 2.8, false, test)
+			piece("DeskTop", 82, 5.3, -81, 9.6, 2.8, false, test)
 			for _, z in { -95.5, -89, -82.5 } do
 				piece("DeskTop", 89.6, 4.1, z, 5, 2.6, true, test)
 				piece("Seat", 87, 3.1, z, 1.6, 1.6, false, test)
@@ -24896,6 +24896,14 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 					piece("Seat", x + 1.5, 3.1, z + 2, 1.6, 1.6, false, class)
 				end
 			end
+			-- (the test desk stands in front of half of the south computer desk: nobody stands there)
+			rawset(w.workspace, "GetPartBoundsInBox", function(_, box: any, size: any): any
+				local q = box.Position
+				local over = size.Y == 3 and math.abs(q.X - 82) < (size.X + 9.6) / 2 and math.abs(q.Z + 81) < (size.Z + 2.8) / 2
+				-- (nor in the wall behind the desks, or past the divider at that one's end)
+				local wall = size.Y == 3 and q.Z > -100 and (q.X > 90.2 or q.X > 87 and q.Z > -80.6)
+				return if over or wall then { { CanCollide = true, Transparency = 0, Name = "DeskBase" } } else {}
+			end)
 			rawset(w.workspace, "Raycast", function(_, from: any, by: any, params: any): any
 				if params and params.FilterType == rbx.Enum.RaycastFilterType.Include then
 					for _, part in params.FilterDescendantsInstances do
@@ -24907,6 +24915,8 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 					return nil
 				elseif by.Y < -20 then
 					return { Position = V.new(from.X, 0, from.Z), Instance = w.new("Folder"), Normal = V.yAxis }
+				elseif by.Y > -3 and by.Y < 0 and math.abs(from.X + by.X - 82) < 4.5 and math.abs(from.Z + by.Z + 81) < 1.2 and from.Y + by.Y < 5 then
+					return { Position = from + by * 0.9, Instance = w.new("Folder"), Normal = V.yAxis } -- (the test desk's base)
 				elseif by.Y < 0 or (by.Y > 0 and by.Y < 12) then
 					return nil -- (indoors: open floor)
 				end
@@ -24975,6 +24985,20 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 					eq(want[top], true, `{jobId} step {s}: nothing else, at {top}`)
 				end
 				eq(n >= 60 and n <= 260, true, `{jobId} step {s}: {n} wipes`)
+				-- (found in Studio, 2026-12-29: half of one desk could only be wiped from outside, through the window)
+				if (step.from or jobId) == "CenterTestRoom" then
+					local near, far, front = 0, 0, V.new(87.3, 4.1, -83.1) -- (the nearest place to stand)
+					for i = range.first, range.last do
+						local at = job.spots[i]
+						local inBase = at.Y < 3.5 and math.abs(at.X - 82) < 4.5 and math.abs(at.Z + 81) < 1.2
+						eq(inBase, false, `{jobId}: the chair's corner inside the test desk`)
+						if at.X > 88 and at.Z > -85.2 then
+							near += if at.Z < -83 then 1 else 0
+							far += if (at - front).Magnitude > 4.15 then 1 else 0
+						end
+					end
+					eq(near > 0 and far == 0, true, `{jobId}: the south desk as far as an arm reaches ({near}, {far})`)
+				end
 			elseif step.kind == "Grime" then
 				local windows, count = {}, 0
 				for i = range.first, range.last do

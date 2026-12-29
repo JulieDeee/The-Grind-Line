@@ -4232,7 +4232,7 @@ garden("CommonsFlowerBeds", {
 	xp = 205,
 	skills = { Landscaping = 115, CustomerService = 10 },
 })
-gardenStep("CommonsFlowerBeds", "Weed", "Weed all eight beds", nil, 1.5, 0.95)
+gardenStep("CommonsFlowerBeds", "Weed", "Weed all eight beds", nil, 1.5, 0.8)
 gardenStep("CommonsFlowerBeds", "Water", "Water all eight beds", nil, 1.5)
 garden("DealershipGardens", {
 	name = "Dealership Gardens",
@@ -4577,7 +4577,7 @@ Jobs.CommunityCenterGrounds.steps[1].cellSize = 3 -- (4 in the older job)
 -- (timed in Studio 2026-12-29: 163 s of its 225) The beds by hand, as Westbridge's, if not as slowly: at walking speed
 -- a player ran ahead of what the server takes, and marks came back.
 for _, step in Jobs.CommunityCenterGrounds.steps do
-	step.pace = ({ Weed = 2, Leaves = 4, Plant = 2.2, Water = 3 })[step.kind] or step.pace
+	step.pace = ({ Weed = 2.5, Leaves = 4, Plant = 3.4, Water = 4.4 })[step.kind] or step.pace
 end
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
 
@@ -4703,6 +4703,9 @@ center("CenterLobbyWindows", {
 })
 wipeDown("CenterLobbyWindows", 1, "Wipe the test room's desks and chairs", "CenterTestRoom")
 wipeDown("CenterLobbyWindows", 2, "Wipe the front desk and bench", "CenterLobbyDesk")
+-- (118 s of its 180 in Studio, 2026-12-29, at the others' 0.8 and a sweep of 0.4: a closer wipe and a fuller sweep)
+Jobs.CenterLobbyWindows.steps[1].cellSize, Jobs.CenterLobbyWindows.steps[2].cellSize = 0.63, 0.63
+Jobs.CenterLobbyWindows.steps[3].coverage = 0.9
 addSteps("CenterLobbyWindows", "WindowCleaning", "WindowCleaning", "Wash all 8 front windows")
 center("CenterClassroom", {
 	name = "Classroom and Forecourt",
@@ -4989,7 +4992,8 @@ grounds("GroundsMowing", "TownhomeLawn", {
 	xp = 130,
 	skills = { Landscaping = 65, CustomerService = 10 },
 })
-leavesThenLawn("TownhomeLawn", "TownhomeLawnLeaves", 0.85, "Blow the birches' leaves", "Mow the long lawn")
+leavesThenLawn("TownhomeLawn", "TownhomeLawnLeaves", 0.5, "Blow the birches' leaves", "Mow the long lawn")
+Jobs.TownhomeLawn.steps[2].cellSize = 2.4 -- (88 s of its 75 in Studio, 2026-12-29, at 2: it's the lawn's length that takes the time)
 grounds("GroundsGardening", "TownhomeGardens", {
 	property = "LindenTownhomes",
 	name = "Linden Court Townhomes: 14 Front Gardens",

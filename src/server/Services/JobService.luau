@@ -3062,6 +3062,59 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 			end
 			return false
 		end
+		-- ((Level 15) the test room's test desk stands in front of half of a computer desk, and into its chair's corner)
+		-- a desk, a bench or a chair is wiped only where there's somewhere beside it to stand, the cloth's reach away,
+		-- with nothing solid between
+		local stands: { Vector3 }?, solid = nil, nil
+		if fixture.look.flat then
+			local apart: { Instance } = table.clone(body)
+			for _, other in Players:GetPlayers() do
+				if other.Character then
+					table.insert(apart, other.Character)
+				end
+			end
+			local over = OverlapParams.new()
+			over.FilterType = Enum.RaycastFilterType.Exclude
+			over.FilterDescendantsInstances = apart
+			over.RespectCanCollide = true
+			solid = RaycastParams.new()
+			solid.FilterType = Enum.RaycastFilterType.Exclude
+			solid.FilterDescendantsInstances = apart
+			solid.RespectCanCollide = true
+			local free = {}
+			local hx = size.X / 2
+			local function try(x: number, z: number)
+				local at = (cf * CFrame.new(x, hy, z)).Position
+				if #Workspace:GetPartBoundsInBox(CFrame.new(at), Vector3.new(1.6, 3, 1.6), over) == 0 then
+					table.insert(free, at + Vector3.new(0, 1, 0))
+				end
+			end
+			for x = -hx - 1, hx + 1, 0.75 do
+				try(x, -hz - 1)
+				try(x, hz + 1)
+			end
+			for z = -hz, hz, 0.75 do
+				try(-hx - 1, z)
+				try(hx + 1, z)
+			end
+			stands = free
+		end
+		local function reached(x: number, z: number): boolean
+			if not stands then
+				return true
+			end
+			local at = (cf * CFrame.new(x, hy + 0.1, z)).Position
+			for _, stand in stands do
+				local way = at - stand
+				if
+					Vector3.new(way.X, 0, way.Z).Magnitude <= (work.ahead or 0) + work.reach - 0.3
+					and not Workspace:Raycast(stand, way, solid)
+				then
+					return true
+				end
+			end
+			return false
+		end
 		local first = #spots + 1
 		local function cast(from: Vector3, direction: Vector3)
 			local hit =
@@ -3080,7 +3133,7 @@ local function layoutFixtureSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { 
 		for row = 1, if size.Z < gap / 2 then 0 else rows do -- (not a mirror's edge)
 			for col = 1, cols do
 				local x, z = Grid.cellOffset(col, row, cols, rows, size.X, size.Z)
-				if not (fixture.look.clear and taken(x, z)) then
+				if not (fixture.look.clear and taken(x, z)) and reached(x, z) then
 					cast(Vector3.new(x, hy + 1, z), Vector3.new(0, -(size.Y + 1), 0))
 				end
 			end
