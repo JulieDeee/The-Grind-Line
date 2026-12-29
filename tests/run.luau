@@ -27943,6 +27943,17 @@ do
 		-- the hour ends while the page is open: a row gives Fitness XP again
 		p.tick(3600)
 		assert(p.find("FitnessReward").Words.What.Text:find("2 rows left this hour", 1, true), "open again")
+		-- (Gameplay, 2026-12-29) with only one of the two used, the next hour has both again as well
+		p.fire("RowingUpdate", "State", view(14, 1, now + 3600))
+		assert(p.find("FitnessReward").Words.What.Text:find("1 row left this hour", 1, true), "one used")
+		n = p.draws
+		p.tick(60)
+		assert(p.find("FitnessReward").Words.What.Text:find("1 row left this hour", 1, true), "still that hour")
+		p.tick(3600)
+		assert(p.find("FitnessReward").Words.What.Text:find("2 rows left this hour", 1, true), "both again")
+		eq(p.draws, n + 1, "drawn once for it")
+		p.tick(3600)
+		eq(p.draws, n + 1, "nothing new to say an hour later")
 		-- directions to the deck, and its medals
 		p.tap(p.find("Directions", p.find("Rowing")))
 		eq(p.going, "LakeDeck")

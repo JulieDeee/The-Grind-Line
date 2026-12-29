@@ -58,6 +58,7 @@ local weekly: { [string]: any }? = nil
 local goals: { [string]: any }? = nil
 -- (Level 15) The player's rowing from RowingService (GetRowing, RowingUpdate), or nil while it's off.
 local rowing: { [string]: any }? = nil
+local rowingHour = 0 -- the clock hour it was sent in: its rewards are that hour's
 local nextTab: Tab? = nil -- the tab the app opens on next time, if not Events
 local onJob = false
 -- Reminder switches pressed but not yet confirmed by the server (event id -> the new value).
@@ -891,6 +892,7 @@ function CommunityApp.init(context: { [string]: any })
 		local function setRowing(view: any)
 			if type(view) == "table" then
 				rowing = view
+				rowingHour = now() // 3600
 				if tab == "Fitness" then
 					redrawIfOpen()
 				end
@@ -922,12 +924,14 @@ function CommunityApp.init(context: { [string]: any })
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			-- (the hour is over: a row gives Fitness XP again)
-			local r = rowing
-			if r and r.againAt and now() >= r.againAt then
+			-- (the hour is over: all of its rows give Fitness XP again, whether one was used or both)
+			local r, hour = rowing, now() // 3600
+			if r and hour > rowingHour then
+				rowingHour = hour
+				local changed = r.againAt ~= nil or r.rewardsLeft ~= Rowing.REWARDED_AN_HOUR
 				r.againAt = nil
 				r.rewardsLeft = Rowing.REWARDED_AN_HOUR
-				if tab == "Fitness" then
+				if changed and tab == "Fitness" then
 					redrawIfOpen()
 				end
 			end
