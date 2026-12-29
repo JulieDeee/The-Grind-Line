@@ -1,7 +1,7 @@
 # Are Level 11 to 15's jobs at the right level? (Executive Development, 2026-12-29)
 
 *(Julie, 2026-12-29: "i would like for you to look at all jobs from level 11 to 15 and see if they need to be re-evaluated to a different level".
-**A proposal: nothing is changed until Julie says yes.**)*
+**Approved the same day: "yes lets make those job changes".** Built by Gameplay, in the save after the one being built now.)*
 
 **How it was checked:** every job that first rings at Levels 11 to 15, read from the game's own files with Level 15 switched on
 (`origin/gameplay/home-grounds`), by its time, tasks, pay, customer and what it replaces. Every job pays about $125 a minute, so a job is at the wrong

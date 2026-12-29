@@ -19,3 +19,17 @@
    and creating its product (199 Robux). They go in the save after the one being built now.
 6. **The five rowing medals:** Julie's own pictures (First Strokes, Lake Regular, Steady Rower, Rowing Champion, Legend of the Lake) may be uploaded:
    **"Yes, upload them"**. Only these five.
+7. **The job moves of Levels 11 to 15:** **"yes lets make those job changes"**. The whole list in `JOB_LEVEL_REVIEW_2026-12-29.md`: eleven jobs change
+   level and four small leaf jobs stop ringing at Level 12. Levels only: no pay or XP changes with it. Event Setup, Dry Goods Run, Shop Parcels and
+   Market Restock are timed first; if a new time changes a pay or a proposed level, Julie sees it before anything changes. In the save after the one
+   being built now.
+8. **The helper's hire card:** **"as for hiring the helper. i would just say hire one now for 199 ( with robux symbol)"**. The Level 15 and 16 card's
+   second paragraph becomes only "Hire one now for (Robux icon) 199." The sentences "Or wait until Level 17 and hire the same helper for $15,000.
+   Either way, they're yours for good." come out. The prices themselves stay as decided (199 Robux at 15 and 16, $15,000 from 17). Not yet Julie's yes:
+   creating the product, its name and description in Roblox's purchase window, and the helper's own look.
+9. **Rowing on the phone, Cedarbrook's name, and the ten medal pictures:** **"Yes to all three"**, to these three:
+   - the rowing pages and their words, as drawn by Department 12 (`phone/rowing` 718f98f): the Fitness page's card, the card after a row, Maps, Ms. Tran's
+     message and the Level 15 card's line;
+   - Cedarbrook may be named to Level 15 players ("Row in Cedarbrook: 200 points, Level 21" and the two lines like it);
+   - the ten rowing medal pictures (the five of item 6 and their five grey "not earned yet" copies) may be copied into the project's upload folder
+     (`build/upload`) and uploaded. Only these ten.
