@@ -7,6 +7,8 @@ example.
 **Status:** Executive Development asked for a draft in Studio in World's turn of version 156, with pictures for Julie.
 **Made** in World's turn 3 of the save after 156 (2026-12-28, Edit, not saved), and a second draft in World's short slot after the certificate (try 2c); both wait for Julie ("Generation tries" below).
 **Seen in the office with his own maps recoloured** in World's turn 4 of the save after 159 (2026-12-29, Edit, nothing uploaded or saved), with both ways of sitting, for Julie ("In the office, recoloured" at the end).
+**At his desk** since World's turn 6b of the save after 159 (2026-12-29, Edit, not saved): still, with his seven
+uploaded maps, hands on the desk ("At his desk" at the end). What follows about the draft not being seen predates this.
 **Players don't see it until Julie says yes:** the draft lives in `ServerStorage.ResidentDrafts.Langford`. It comes
 into his chair only for the pictures, and goes back by its exact path straight after. Nothing about him in the game
 changes: his call, his message and the button at his desk are Gameplay's, and work without the figure
@@ -370,3 +372,40 @@ Julie's "Yes, upload them" (APPROVALS_2026-12-29.md, item 2). World uploaded the
 2. Seat him in pose (a), with his hands resting on the desk.
 3. Check that the torso's map loads at its full 4096.
 4. Take the pictures again.
+
+All four were done in World's turn 6b (below). Step 3 turned out differently: Roblox keeps an uploaded image at 1024 at most.
+
+## At his desk (World's turn 6b of the save after 159, 2026-12-29, Edit, not saved)
+
+He sits in office B's upstairs office 2 as `Workspace.Westbridge.Business.OfficePark.LangfordFigure`. The kit's
+`LangfordFigure` builder put him there (`tools/westbridge-build/LangfordFigure.luau`, 10687 / 262185744). A
+rebuild puts him back. Players can see him before Level 15 opens; he only sits there, with no button.
+
+- **Him:** 16 parts, cloned from `ResidentDrafts["Langford try 2c seated (still pose)"]`, which is unchanged.
+  - Every part is anchored. No part collides, takes touches or blocks rays.
+  - 15 cast shadows, as his chair's do.
+  - No script, no animator, no Humanoid.
+- **His seven maps** are on (the ids above).
+- **His hands:** each forearm turns down about its elbow, then each hand about its wrist (left 1.26° and 0°, right
+  0.67° and 6.04°). Measured from their meshes, each forearm and hand now sits 0.005 above what lies under it,
+  touching it and not sunk in: both forearms the desk, the left hand the mouse pad, the right hand the desk.
+- **The office:** none of its 2,596 parts moved or went. The place went from 72,541 parts to 72,557.
+- **Play:** a player walked in front of the desk, round both ends and behind it through his chair's space, and never stuck.
+  After the Play started, all 16 parts were still anchored and none collided, and none had moved.
+- **The torso's map is stored at 1024, not 4096.** Roblox keeps every uploaded image at 1024 at most; the old torso
+  map, made by Roblox's avatar generator, reads 4096. At his desk the 1024 maps look whole.
+- **Keep his ball-socket joints on.** The first build switched off all his joints. That opened gaps at his shoulders
+  and dark marks along his collar, where his skin crosses from one part to the next. Tried on test copies:
+  - with the old maps, the gaps stayed;
+  - the draft with the new maps was whole, with or without its Humanoid;
+  - tipping only the hands, or changing only the collision and shadow settings, left him whole;
+  - switching off only the 14 ball sockets opened the gaps.
+  So the builder leaves his joints as drafted. With every part anchored, they hold nothing.
+
+Pictures, `captures/langford-desk-2026-12-29/`:
+- `1-at-his-desk.jpg`
+- `2-visitors-side.jpg`
+- `3-phone-iphone-17-pro-sideways.jpg`, from the stair head on the simulated iPhone 17 Pro, held sideways
+- `4-collar-and-shoulders-fixed.jpg`
+- `5-hands-on-the-desk-level-view.jpg`
+- the test sheets `t1-joint-test-maps.jpg` and `t2-joint-test-cause.jpg`

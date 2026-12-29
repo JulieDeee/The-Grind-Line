@@ -4,8 +4,9 @@
 -- (docs/world/characters/LANGFORD.md). A still figure, as Julie chose: no animation and no script.
 -- - Cloned from his seated draft in ServerStorage.ResidentDrafts, which stays as it is.
 -- - His seven recoloured maps go on, and his hands are lowered onto the desk: touching it, not sunk in.
--- - Every part is anchored with its joints off. Nothing collides, can be touched or is in a ray's way, so he
---   never blocks the desk's button, the visitors or the camera. He casts shadows as his chair does.
+-- - Every part is anchored and there is no Humanoid; his joints stay as drafted, as they join his skin across the
+--   parts. Nothing collides, can be touched or is in a ray's way, so he never blocks the desk's button, the visitors
+--   or the camera. He casts shadows as his chair does.
 -- - His own model, Workspace.Westbridge.Business.OfficePark.LangfordFigure, so the office's own sections never
 --   take him away. If his chair has moved since his pose was made, he moves with it.
 -- Grind Line Test ONLY; see README.md to run.
@@ -33,16 +34,20 @@ LangfordFigure.MAPS = {
 	RightLowerArm = 106299916965064,
 }
 
--- His chair, in the office park, and its pivot when his pose was made (read in Studio's Edit, 2026-12-29). If the
--- chair stands elsewhere now, he moves with it.
+-- His chair, in the office park, and its pivot when his pose was made (read in Studio's Edit, 2026-12-29: unturned,
+-- the seat's foot on the floor at 13.2). If the chair stands more than a hundredth of a stud or a tenth of a degree
+-- elsewhere now, he moves with it.
 local CHAIR = { "FurnitureB", "Upper", "Office2", "CateringConferenceChair" }
-local CHAIR_AT = nil
+local CHAIR_AT = CFrame.new(521.75, 13.199977, -811.200012)
 
 -- His hands onto the desk (Executive Development, 2026-12-29): each forearm turned down about its elbow, then each
--- hand about its wrist, in degrees; a positive angle lowers it. Measured with measure() in Studio.
+-- hand about its wrist, in degrees; a positive angle lowers it. Measured with measure() in Studio (World, 2026-12-29):
+-- as drafted, the forearms lay 0.019 and 0.013 above the desk's edge, the left hand 0.026 above the mouse pad and the
+-- right 0.060 above the desk. These bring each to within 0.005: the left hand rests on the mouse pad, the right
+-- hand's fingers on the desk.
 local HANDS = {
-	Left = { elbow = 0, wrist = 0 },
-	Right = { elbow = 0, wrist = 0 },
+	Left = { elbow = 1.26, wrist = 0 },
+	Right = { elbow = 0.67, wrist = 6.04 },
 }
 LangfordFigure.HANDS = HANDS
 
@@ -91,8 +96,8 @@ local function turn(parts, about, axis, degrees)
 	end
 end
 
--- Each forearm (with its hand) about its elbow, then each hand about its wrist. The joints are off, so each part is
--- placed by hand, as the pose was made.
+-- Each forearm (with its hand) about its elbow, then each hand about its wrist. The draft's animation joints are off
+-- and every part is anchored, so each part is placed by hand, as the pose was made.
 local function lowerHands(m, hands)
 	local joints = jointsOf(m)
 	for _, side in { "Left", "Right" } do
@@ -133,10 +138,13 @@ function LangfordFigure.build(hands)
 
 	local m = source:Clone()
 	m.Name = LangfordFigure.NAME
-	-- still: no scripts and no animator, every joint off, every part anchored
+	-- still: no scripts, no animator and no Humanoid (a Humanoid turns its torso's collisions back on in the world, and
+	-- a still body needs none), every part anchored. His joints stay as drafted: his body's ball sockets are what join
+	-- his skin across the parts (switched off, his shoulders and collar open up, tested 2026-12-29), and with every
+	-- part anchored they hold nothing.
 	local out = {}
 	for _, d in m:GetDescendants() do
-		if d:IsA("LuaSourceContainer") or d:IsA("Animator") then
+		if d:IsA("LuaSourceContainer") or d:IsA("Animator") or d:IsA("Humanoid") then
 			table.insert(out, d)
 		end
 	end
@@ -144,9 +152,7 @@ function LangfordFigure.build(hands)
 		d:Destroy()
 	end
 	for _, d in m:GetDescendants() do
-		if d:IsA("Constraint") or d:IsA("JointInstance") then
-			d.Enabled = false
-		elseif d:IsA("BasePart") then
+		if d:IsA("BasePart") then
 			d.Anchored = true
 		end
 	end
@@ -160,8 +166,10 @@ function LangfordFigure.build(hands)
 	end
 
 	lowerHands(m, hands or HANDS)
-	if CHAIR_AT then
-		m:PivotTo(chair:GetPivot() * CHAIR_AT:Inverse() * m:GetPivot())
+	local moved = chair:GetPivot() * CHAIR_AT:Inverse()
+	local _, turned = moved:ToAxisAngle()
+	if moved.Position.Magnitude > 0.01 or math.abs(turned) > math.rad(0.1) then
+		m:PivotTo(moved * m:GetPivot())
 	end
 
 	local shadow = castsShadow(chair)
@@ -174,15 +182,8 @@ function LangfordFigure.build(hands)
 			p.CastShadow = shadow and p.Transparency < 1
 		end
 	end
-	local humanoid = m:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-		humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-		humanoid.EvaluateStateMachine = false
-		humanoid.BreakJointsOnDeath = false
-		humanoid.RequiresNeck = false
-	end
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	m:SetAttribute("Note", nil) -- the draft's own note, about its pictures
 	m:SetAttribute("Figure", "Langford")
 	m.Parent = op
 	return m, WB.finish(m)
