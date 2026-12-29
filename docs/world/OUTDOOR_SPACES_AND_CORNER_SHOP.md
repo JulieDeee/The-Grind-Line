@@ -368,7 +368,12 @@ Julie, 2026-12-28 ("yes to all", [APPROVALS_2026-12-28.md](APPROVALS_2026-12-28.
   - just past the counter's back end, in the counter's line, facing the aisle: lx -8.85 to -7.25, lz 13.1 to 16.0, about 3.2 high with the flowers;
   - it isn't in front of the counter, because Gameplay's orders spot is there (lz 7.7 to 10.7, drawn on the plan) and the till is at the counter's front end;
   - a two-step stand of light wood with three smooth matte grey buckets of cut flowers (tulips, sunflowers, bouquets in brown paper). The grey is in the generated texture, not Roblox's Metal, which reads brass on phones;
-  - solid, so nobody walks through it.
+  - solid, so nobody walks through it. **QA (turn 7 of the save after 156, 2026-12-28) found it isn't:** the widest body
+    walked through it at four places along it, because the generated mesh's own collision shape (`Default`) is
+    only a small piece of it. **The fix, on disk for the next save:** its meshes' collision becomes their whole box
+    (`CollisionFidelity` `Box`), in `interior()` and, for the place as it stands, `S.standSolid()`. The box is the
+    stand's own size, which the plan already used, so every way stays as measured. In Studio it gets the same walk
+    again: the widest body straight into it along its length.
 - **The ways after it** (`lune run tools/westbridge-plan/maple-market-westbridge`, all checks pass):
   - the way behind the counter, past the stand, **5.3** (8.6 before);
   - the stand to the middle shelves 9.2;
