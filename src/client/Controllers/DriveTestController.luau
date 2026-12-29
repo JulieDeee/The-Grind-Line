@@ -212,6 +212,13 @@ local function fill(data: any)
 		order += 1
 		o.LayoutOrder = order
 	end
+	add(label(list, "Rowing practice (Level 15)", 18, true))
+	for _, r in data.rowings or {} do
+		add(button(list, r.name, function()
+			panel.Visible = false
+			send("Row", r.id)
+		end))
+	end
 	add(label(list, "Forklift practice (Level 14)", 18, true))
 	if data.forklift then
 		add(button(list, `End: {data.forklift}`, function()
@@ -265,6 +272,11 @@ function DriveTestController.Start()
 		end
 		if not built then
 			build()
+		end
+		-- (Level 15) rowing: this button makes way, and the list is back with the time once it's over
+		toggle.Visible = data.rowing == nil
+		if data.rowing == nil and lastData and lastData.rowing then
+			panel.Visible = true
 		end
 		lastData = data
 		fill(data)

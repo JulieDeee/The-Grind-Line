@@ -795,6 +795,20 @@ local function fitInto(model, lo, hi, y)
 	return k
 end
 
+-- A generated piece that must be solid all over: its own collision shape (Default) can leave gaps a body walks through
+-- (QA, 2026-12-28: the widest body went through the flower stand at four places along it). Box makes each mesh's
+-- collision its whole box. Studio only (CollisionFidelity can't change in a running game). Returns how many parts.
+local function solidAsBox(model)
+	local n = 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("MeshPart") and d.CanCollide then
+			d.CollisionFidelity = Enum.CollisionFidelity.Box
+			n += 1
+		end
+	end
+	return n
+end
+
 -- The notice board and the flower bucket stand (Julie's yes, 2026-12-28), from GrindLineAssets (NEW_ASSETS); placed
 -- by interior(), and by S.touches156() in the place as it stands. Returns a note.
 local function shopPieces(m)
@@ -826,6 +840,7 @@ local function shopPieces(m)
 	if fs then
 		fs.Name = "FlowerStand"
 		local k = fitInto(fs, V(X + Fl.x0 + 0.05, 0, Z - Fl.z1), V(X + Fl.x1, 0, Z - Fl.z0), FLOOR)
+		solidAsBox(fs)
 		local a, b = worldBox(fs)
 		table.insert(notes, string.format("the flower stand %.1f x %.1f x %.1f%s", b.Z - a.Z, b.X - a.X, b.Y - a.Y, k < 1 and string.format(" (made %.2f to fit)", k) or ""))
 	end
@@ -1288,6 +1303,27 @@ function S.touches156()
 	local note = shopPieces(room)
 	local line = string.format("[MapleMarketWestbridge] %d lining parts in the warmer white%s; %s", painted,
 		other > 0 and string.format(" (%d of another colour left)", other) or "", note)
+	print(line)
+	return line
+end
+
+-- In the place as it stands: the flower stand made solid all over (its meshes' collision as their boxes), nothing
+-- else touched; a second run changes nothing. QA's find of 2026-12-28.
+function S.standSolid()
+	assert(game.PlaceId == 120349618372230, "MapleMarketWestbridge: Grind Line Test only")
+	local wb = workspace:FindFirstChild("Westbridge")
+	local r = wb and wb:FindFirstChild(S.NAME)
+	local room = r and r:FindFirstChild(MM.ROOM)
+	local fs = room and room:FindFirstChild("FlowerStand")
+	assert(fs, "MapleMarketWestbridge.standSolid: no flower stand in the shop")
+	local before = {}
+	for _, d in fs:GetDescendants() do
+		if d:IsA("MeshPart") then
+			table.insert(before, d.Name .. " " .. d.CollisionFidelity.Name)
+		end
+	end
+	local n = solidAsBox(fs)
+	local line = string.format("[MapleMarketWestbridge] the flower stand: %d mesh parts' collision as their boxes (were: %s)", n, table.concat(before, ", "))
 	print(line)
 	return line
 end

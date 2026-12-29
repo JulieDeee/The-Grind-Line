@@ -33579,6 +33579,8 @@ require("./propertypages")({
 require("./callscreen")({ test = test, eq = eq, measure = _G.builderSans })
 -- and the windows and pieces counted on the job card and the slim bar (Department 12, 2026-12-28)
 require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
+-- and the row boats on Commons Lake (Transportation & Logistics, 2026-12-28)
+require("./rowing")({ test = test, eq = eq })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
 
