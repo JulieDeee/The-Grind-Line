@@ -291,7 +291,7 @@ tools are in Executive Development's notes, `langford-sweater-2026-12-28/`.
 ### What he needs to go in
 
 1. **Julie's yes on the pictures**, and on the uploads if she wants the brighter green.
-2. **A way to sit.** One of these:
+2. **A way to sit.** Julie chose the still figure (2026-12-29; "In the office, recoloured" below). The three were:
    - **A still figure**, no animation and no upload. The seated draft goes into his chair as it is: anchored, the
      joints off, touching nothing (`CanCollide`, `CanQuery`, `CanTouch` false), no name or health shown. He never
      moves, and he looks exactly like the pictures. World places him.
@@ -336,8 +336,9 @@ or saved, the same three pictures as before, and the two ways of sitting side by
   - `f`: (a) and (b) side by side, from the visitors' side and from the side.
 - **To keep the green:** the seven recoloured maps uploaded and set on his parts in Edit, with Julie's yes. Executive
   Development asks her for that with these pictures.
-- **Executive Development's pick is (a), the still figure** (2026-12-29). It shows Julie both ways of sitting and asks
-  about the seven maps. Nothing is uploaded until it passes on her yes.
+- **Julie chose (a), the still figure** ("pose a i think", 2026-12-29, through Executive Development;
+  APPROVALS_2026-12-29.md, item 2). So he sits as a still figure, with no animation, and World places him.
+- **The seven maps' upload has no answer yet:** nothing is uploaded until Executive Development passes on her yes.
 - **When he goes in, his hands rest on the desk** (Executive Development, 2026-12-29). In the side view of (a) they
   hover a little above the desk's top, so lower them onto it, touching it but not sunk into it. No Studio turn
   for this until he goes in.
