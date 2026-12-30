@@ -24,6 +24,10 @@ local EVERY = 0.15 -- how often the server says where they are
 local RUN_FROM = 9 -- studs a second
 local LAG = 1.5 -- farther behind than this many studs a step: straight there
 local ASIDE = 5 -- how quickly they step aside for someone
+-- (Looked for from 3.5 studs up, their feet went onto the top of a porch column they brushed past, and on to the roof:
+-- Studio, 2026-12-30.)
+local STEP_UP = 1.6 -- as high as they step up at a time: a stair, not a railing or a column
+local STRIDE = 0.8 -- the ground is looked at this often on the way, so a slow screen loses no stair
 
 type Shown = {
 	model: Model,
@@ -40,6 +44,8 @@ type Shown = {
 	toYaw: number,
 	speed: number, -- studs a second, to be there by the time the next word comes
 	y: number?,
+	gx: number, -- where that ground is
+	gz: number,
 	ax: number, -- off their line, for someone in the way
 	az: number,
 	alpha: number, -- 0 gone, 1 here
@@ -67,7 +73,7 @@ local function groundAt(x: number, z: number, near: number): number
 		end
 	end
 	params.FilterDescendantsInstances = ignore
-	local hit = Workspace:Raycast(Vector3.new(x, near + 3.5, z), Vector3.new(0, -12, 0), params)
+	local hit = Workspace:Raycast(Vector3.new(x, near + STEP_UP, z), Vector3.new(0, -40, 0), params)
 	return if hit then hit.Position.Y else near
 end
 
@@ -129,6 +135,8 @@ local function add(child: Instance)
 		toZ = at.Z,
 		toYaw = at.Y,
 		speed = 0,
+		gx = 0,
+		gz = 0,
 		ax = 0,
 		az = 0,
 		alpha = 0,
@@ -227,7 +235,17 @@ local function step(s: Shown, dt: number, camera: Vector3)
 	s.az += (az - s.az) * ease
 	local x, z = s.x + s.ax, s.z + s.az
 	if moving or not s.y or math.abs(ax - s.ax) + math.abs(az - s.az) > 0.02 then
-		s.y = groundAt(x, z, s.y or (s.root.Position.Y - 3))
+		local y = s.y
+		if y then
+			local gx, gz = s.gx, s.gz
+			local strides = math.clamp(math.ceil(math.sqrt((x - gx) ^ 2 + (z - gz) ^ 2) / STRIDE), 1, 12)
+			for k = 1, strides do
+				y = groundAt(gx + (x - gx) * k / strides, gz + (z - gz) * k / strides, y)
+			end
+		else
+			y = groundAt(x, z, s.root.Position.Y - 3)
+		end
+		s.y, s.gx, s.gz = y, x, z
 	end
 	local turn = ((s.toYaw - s.yaw + math.pi) % (2 * math.pi) - math.pi) * math.min(1, TURN_RATE * dt)
 	s.yaw += math.clamp(turn, -MAX_TURN * dt, MAX_TURN * dt)
