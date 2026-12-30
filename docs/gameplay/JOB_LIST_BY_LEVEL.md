@@ -10,12 +10,12 @@
 
 | Level | Job | Who calls | What you do | Time | Pay | XP | |
 |---|---|---|---|---|---|---|---|
-| **13** | Herb Garden Care | Ms. Moretti | weed, plant and water the restaurant's herb beds | 90 s | $190 | 150 | New |
-| 13 | Commons Flower Beds | Ms. Tran | weed and water the beds by the lake, the bandstand and Town Hall's walk | 135 s | $280 | 205 | New |
-| 13 | Dealership Gardens | Ms. Young | weed, plant and water the front beds at two dealers | 105 s | $220 | 165 | New |
-| **14** | Welcome Sign Garden | Mrs. Bennett | flowers at the Welcome to Westbridge sign; weed the beds at the bridge | 120 s | $250 | 185 | New |
-| 14 | Creek Trail Leaves | Ms. Tran | blow the leaves, pick up litter, water the flowers by the benches | 120 s | $250 | 185 | New |
-| 14 | Commerce Way Beds | Ms. Jensen | weed and water the beds at two car shops; blow the leaves | 105 s | $220 | 165 | New |
+| **13** | Herb Garden Care | Ms. Moretti | weed, plant and water the restaurant's herb beds | 90 s | $190 | 150 | Opens with the job moves |
+| 13 | Commons Flower Beds | Ms. Tran | weed and water the beds by the lake, the bandstand and Town Hall's walk | 135 s | $280 | 205 | Opens with the job moves |
+| 13 | Dealership Gardens | Ms. Young | weed, plant and water the front beds at two dealers | 105 s | $220 | 165 | Opens with the job moves |
+| **14** | Welcome Sign Garden | Mrs. Bennett | flowers at the Welcome to Westbridge sign; weed the beds at the bridge | 120 s | $250 | 185 | Opens with the job moves |
+| 14 | Creek Trail Leaves | Ms. Tran | blow the leaves, pick up litter, water the flowers by the benches | 120 s | $250 | 185 | Opens with the job moves |
+| 14 | Commerce Way Beds | Ms. Jensen | weed and water the beds at two car shops; blow the leaves | 105 s | $220 | 165 | Opens with the job moves |
 | **15** | **Lobby and Front Windows** (Community Center) | Mr. Collins | wipe the counters and chairs, sweep the lobby, wash **all 8 front windows** | 180 s | $375 | 215 | New |
 | 13 | Garden Party | Mrs. Bennett | ten high tables, centerpieces and 16 chairs under Town Hall's trees | 90 s | $190 | 150 | New |
 | 15 | Whole properties: the crescent, the apartments, the townhomes | Mr. Langford | mowing, gardens and leaves, two or three stops each | 75 to 150 s a stop | $155 to $315 a stop | 130 to 225 | Approved |

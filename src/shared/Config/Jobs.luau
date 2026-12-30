@@ -4162,7 +4162,8 @@ end
 -- K10. Six gardens, three at Level 13 and three at 14 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 2; Julie,
 -- 2026-12-27: "we need more landscaping 13 on"; the list approved 2026-12-28). None mows, and they replace nothing. The
 -- beds (Config/Beds) are planted already, so weeds stand among the plants, new ones go where the soil is bare, and the
--- dry soil is watered. By hand, plant by plant (BY_HAND), and led from bed to bed. `pending`: none is timed yet.
+-- dry soil is watered. By hand, plant by plant (BY_HAND), and led from bed to bed. Timed in Studio on 2026-12-29, and
+-- open since (Julie: "Yes, open them").
 local function garden(id: string, def: { [string]: any })
 	Jobs[id] = commercial("GroundsGardening", {
 		id = id,
@@ -4172,7 +4173,7 @@ local function garden(id: string, def: { [string]: any })
 		place = def.place,
 		order = def.order,
 		unlockLevel = def.level,
-		pending = true,
+		pending = if def.level >= 14 then LEVEL_14_WAITS else nil,
 		pay = def.pay,
 		xp = def.xp,
 		skills = def.skills,
@@ -4296,7 +4297,7 @@ Jobs.CreekTrailLeaves = commercial("LeafBlowing", {
 	place = "Maple Creek Trail, Westbridge",
 	order = 195,
 	unlockLevel = 14,
-	pending = true,
+	pending = LEVEL_14_WAITS,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 80, Cleaning = 20, CustomerService = 10 },

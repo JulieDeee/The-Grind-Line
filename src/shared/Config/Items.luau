@@ -536,13 +536,6 @@ local LATER_JOBS = {
 	"CenterClassroom",
 	"CenterTestRoom",
 	"CenterOpenHouse",
-	-- (Levels 13 and 14) the gardens, until they're timed
-	"HerbGardenCare",
-	"CommonsFlowerBeds",
-	"DealershipGardens",
-	"WelcomeSignGarden",
-	"CommerceWayBeds",
-	"CreekTrailLeaves",
 }
 for _, list in
 	{
