@@ -4,10 +4,26 @@
 -- columns, 2.8 studs. But the route finder works on a coarse grid. It sees no way through there at the two homes
 -- that stand at an angle (4 and 7), and at the others it goes straight through the railings, which are too thin
 -- for it. So the trail is told: the steps, then along the porch (Util/GuideRoute). Pure data, no Roblox APIs.
+-- Maplewood's three homes with a railed porch are the same (7 Birch Ct, 12 and 18 Oak Ln); the others have no railing.
 --
 -- Read from the map in Studio on 2026-12-29. If a porch, its steps or its columns ever move, so do these.
 
+-- A design's measures, in studs; `out` is always from the front wall.
+export type Shape = {
+	half: number, -- from the middle to the railing at either end
+	deep: number, -- from the wall to the front railing
+	steps: number, -- half the steps' width
+	foot: number, -- out to the walk before the steps
+	past: number, -- along the wall from the steps' middle: past the column beside them
+	-- to lead a route round it on the lawn, before the flower beds: how far out, how far past an end, and where the
+	-- porch's front edge is
+	around: number,
+	side: number,
+	edge: number,
+}
+
 export type Porch = {
+	shape: Shape,
 	x: number, -- the middle of the front wall, between the two windows
 	z: number,
 	y: number, -- the deck
@@ -19,17 +35,22 @@ export type Porch = {
 
 local Porches = {}
 
-Porches.HALF = 13.2 -- studs from the middle to the railing at either end
-Porches.DEEP = 4.2 -- from the wall to the front railing
-Porches.STEPS = 2.6 -- half the steps' width
-Porches.FOOT = 9.5 -- from the wall to the walk before the steps
-Porches.PAST = 6.2 -- along the wall from the steps' middle: past the column beside them
+Porches.HOUSE = 26 -- a house's depth, about: behind the front wall that far, a place is indoors
+
+local CRESCENT: Shape =
+	{ half = 13.2, deep = 4.2, steps = 2.6, foot = 9.5, past = 6.2, around = 11.3, side = 15.8, edge = 5.7 }
+-- (Maplewood's: 18 wide, its steps before the door at one end, a railed bay with a window at the other)
+local BAY: Shape =
+	{ half = 8.6, deep = 6.1, steps = 2.3, foot = 10.8, past = 3.6, around = 13.4, side = 11.8, edge = 7.3 }
 
 -- three designs: square columns on stone feet (1, 4, 7), square columns (2, 5, 8), posts and window boxes (3, 6, 9)
 local STONE, SQUARE, POSTS = 1.9, 2.1, 2.7
 
 local function porch(x: number, z: number, ox: number, oz: number, steps: number, lane: number): Porch
-	return { x = x, z = z, y = 2, ox = ox, oz = oz, steps = steps, lane = lane }
+	return { shape = CRESCENT, x = x, z = z, y = 2, ox = ox, oz = oz, steps = steps, lane = lane }
+end
+local function bay(x: number, z: number): Porch
+	return { shape = BAY, x = x, z = z, y = 2, ox = 0, oz = -1, steps = -5.6, lane = 2.8 }
 end
 
 Porches.LIST = {
@@ -42,6 +63,9 @@ Porches.LIST = {
 	WillowCrescent7 = porch(-271.89, -1271.45, -0.6129, 0.7902, 0.52, STONE),
 	WillowCrescent8 = porch(-229.48, -1215.12, -1, 0, 0.53, SQUARE),
 	WillowCrescent9 = porch(-229.48, -1150.12, -1, 0, 0.53, POSTS),
+	BirchCt7 = bay(39.2, 191.5),
+	OakLn12 = bay(-140.75, 69.5),
+	OakLn18 = bay(111.2, 69.5),
 } :: { [string]: Porch }
 
 -- A place on the map from one on the porch: `along` the wall, `out` from it.
@@ -65,8 +89,8 @@ function Porches.at(x: number, y: number, z: number): Porch?
 			math.abs(y - p.y) < 6
 			and out > -0.5
 			and (
-				(math.abs(along) <= Porches.HALF and out <= Porches.DEEP)
-				or (math.abs(along - p.steps) <= Porches.STEPS and out < Porches.FOOT - 0.5)
+				(math.abs(along) <= p.shape.half and out <= p.shape.deep)
+				or (math.abs(along - p.steps) <= p.shape.steps and out < p.shape.foot - 0.5)
 			)
 		then
 			return p
@@ -87,31 +111,31 @@ function Porches.way(from: Spot, to: Spot): { before: { Spot }, after: { Spot },
 	end
 	local function spot(p: Porch, along: number, out: number): Spot
 		local x, z = Porches.place(p, along, out)
-		return { x = x, y = if out >= Porches.FOOT then p.y - 1.5 else p.y, z = z }
+		return { x = x, y = if out >= p.shape.foot then p.y - 1.5 else p.y, z = z }
 	end
 	-- which side of the steps, past the column there: -1, 1, or 0 between the two columns
 	local function side(p: Porch, at: Spot): number
 		local along = Porches.on(p, at.x, at.z) - p.steps
-		return if along > Porches.PAST then 1 elseif along < -Porches.PAST then -1 else 0
+		return if along > p.shape.past then 1 elseif along < -p.shape.past then -1 else 0
 	end
 	local before, after = {}, {}
 	if off then
 		local _, out = Porches.on(off, from.x, from.z)
 		local at, goal = side(off, from), if onto == off then side(off, to) else 0
 		if at ~= 0 and at ~= goal then
-			table.insert(before, spot(off, off.steps + at * Porches.PAST, off.lane))
+			table.insert(before, spot(off, off.steps + at * off.shape.past, off.lane))
 		end
 		if onto ~= off then
-			if out <= Porches.DEEP then
+			if out <= off.shape.deep then
 				table.insert(before, spot(off, off.steps, off.lane))
 			end
-			table.insert(before, spot(off, off.steps, Porches.FOOT))
+			table.insert(before, spot(off, off.steps, off.shape.foot))
 		else
-			if out > Porches.DEEP then
+			if out > off.shape.deep then
 				table.insert(before, spot(off, off.steps, off.lane)) -- (still on the steps)
 			end
 			if goal ~= 0 and goal ~= at then
-				table.insert(before, spot(off, off.steps + goal * Porches.PAST, off.lane))
+				table.insert(before, spot(off, off.steps + goal * off.shape.past, off.lane))
 			end
 			table.insert(before, to)
 			return { before = before, after = {}, whole = true }
@@ -119,10 +143,10 @@ function Porches.way(from: Spot, to: Spot): { before: { Spot }, after: { Spot },
 	end
 	if onto then
 		local goal = side(onto, to)
-		table.insert(after, spot(onto, onto.steps, Porches.FOOT))
+		table.insert(after, spot(onto, onto.steps, onto.shape.foot))
 		table.insert(after, spot(onto, onto.steps, onto.lane))
 		if goal ~= 0 then
-			table.insert(after, spot(onto, onto.steps + goal * Porches.PAST, onto.lane))
+			table.insert(after, spot(onto, onto.steps + goal * onto.shape.past, onto.lane))
 		end
 		table.insert(after, to)
 	end
@@ -131,13 +155,17 @@ end
 
 -- A route the search made over a porch, though neither of its ends is on it, led round on the lawn before the
 -- flower beds instead (while the leaves were blown at number 2 the trail went over the railing). `from`: where the
--- route begins. The same list back when it stays off every porch.
-Porches.AROUND, Porches.SIDE, Porches.EDGE = 11.3, 15.8, 5.7 -- studs out to go round, past an end, and to its front edge
+-- route begins. The same list back when it stays off every porch, or goes through the house's own front door.
 function Porches.round(from: Spot, points: { Spot }): { Spot }
 	for _, p in Porches.LIST do
+		local shape = p.shape
 		local function over(at: Spot): boolean
 			local along, out = Porches.on(p, at.x, at.z)
-			return math.abs(along) <= Porches.HALF + 1 and out >= 0 and out <= Porches.EDGE
+			return math.abs(along) <= shape.half + 1 and out >= 0 and out <= shape.edge
+		end
+		local function indoors(at: Spot): boolean
+			local along, out = Porches.on(p, at.x, at.z)
+			return math.abs(along) <= shape.half and out < 0 and out > -Porches.HOUSE
 		end
 		local first, last = nil :: number?, nil :: number?
 		for i, at in points do
@@ -145,19 +173,20 @@ function Porches.round(from: Spot, points: { Spot }): { Spot }
 				first, last = first or i, i
 			end
 		end
-		if first and last and last < #points and not over(from) then
+		local by1, by2 = first and points[first - 1] or from, last and points[last + 1]
+		if first and last and by2 and not over(from) and not indoors(by1) and not indoors(by2) then
 			-- the corner to go by from a place beside the porch; from one before it, straight out from there
 			local function by(at: Spot): Spot
 				local along = Porches.on(p, at.x, at.z)
-				if math.abs(along) > Porches.HALF + 1 then
-					along = if along > 0 then Porches.SIDE else -Porches.SIDE
+				if math.abs(along) > shape.half + 1 then
+					along = if along > 0 then shape.side else -shape.side
 				end
-				local x, z = Porches.place(p, along, Porches.AROUND)
+				local x, z = Porches.place(p, along, shape.around)
 				return { x = x, y = p.y - 1.5, z = z }
 			end
 			local out = table.move(points, 1, first - 1, 1, {})
-			table.insert(out, by(points[first - 1] or from))
-			table.insert(out, by(points[last + 1]))
+			table.insert(out, by(by1))
+			table.insert(out, by(by2))
 			points = table.move(points, last + 1, #points, #out + 1, out)
 		end
 	end
