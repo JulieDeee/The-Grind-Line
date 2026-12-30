@@ -54,7 +54,7 @@ The neighbours come from their own plans and builders (`BridgeSquarePlan.luau`, 
 - **In front:** a frontage walk of 5 in the square's pavers (z −910 to −905), then the terraces on the square's south walk.
 - **Behind:** a back yard of 10, plain concrete, then the **service lane**.
   - **Three van bays of 22 × 9** (the van is 19.65 × 8.73). The coffee shop and the bakery share one: in the coffee shop's 30, a 22-long bay, its door and its bins don't all fit.
-  - For each place, side by side so no parked van covers a door: the back door, a bike stop of 2 × 5 beside it, and a bin store.
+  - For each place, side by side so no parked van covers a door: the back door (4 wide, 5 clear in front), a bike stop of 2 × 5 beside it, and a bin store.
   - The lane is 11 wide (z −862 to −851) and runs one way, east.
   - Vans come in from the boulevard (a right turn across its east sidewalk, with a dropped kerb) and leave by a **new drive** (16 wide, x 196 to 212) to Commerce Way.
   - The same drive is the small business premises' way in (section 3).
@@ -130,7 +130,8 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - awnings and canopies over windows no more than 6 deep;
   - nothing in the first 4 of the frontage walk from the glass (planters, boards, benches);
   - swept floors no darker than about RGB 145, ways of 5 or more;
-  - a WorkEntrance at the front door the player should use.
+  - a WorkEntrance at the front door the player should use;
+  - every door a job goes through 4 wide (the guide's usual search needs 3.5), the back doors too.
 
 ### 1.7 Agreed with
 
@@ -167,7 +168,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - three teller windows behind glass screens;
   - two advisers' glass offices;
   - the strongroom door (closed, to look at), the back office, a staff room and a washroom;
-  - the courier's door on the west side, by the strongroom, off the car park's turning space;
+  - the courier's door on the west side, by the strongroom, off the car park's turning space. It stays 3 wide (the wall ends there); the parcel is handed over on a clear spot just outside;
   - the queue posts walk-through (the banking hall is swept).
 - **Money stays in the phone's Wallet:** the bank is a place to walk into, not a new system.
 - **Behind:** a garden strip of 7.
@@ -184,7 +185,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - a room for small dogs;
   - the nap room with low kennels;
   - grooming and a bath;
-  - the staff room and washroom, its door on the east side, 8 from the car park's delivery bay.
+  - the staff room and washroom, its door (4 wide) on the east side, 8 from the car park's delivery bay.
 - **The yard:**
   - fenced 5 high (the dog run's black railing);
   - two gates in a row from the building, so no dog slips out;
@@ -198,7 +199,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **The walk to the Commons:**
   - **A (recommended):** a walk-out gate at the yard's south-east corner, then a path across the grass to the Commons Loop and the lake path. The gate and the path are 6 wide, the path 23 long. It's new on the Commons, so it needs Julie's yes.
   - **B:** out of the front door, along Commerce Way's and the boulevard's sidewalks to the Loop (about 200). Nothing new.
-- **Where two dogs wait:** a clear 6 × 6 by the walk-out gate (A) or at the front door (B). If the dogs are collected in the yard, no job uses the two gates in a row.
+- **Where two dogs wait:** a clear 6 × 6 by the walk-out gate (A), or beside the front door, not in its way (B). If the dogs are collected in the yard, no job uses the two gates in a row.
 
 ### 2.5 The car park, shared
 
@@ -378,7 +379,7 @@ Room is left for these in the plans (the orange markers on each sheet). They com
 | **The bank** | **Windows** | the lower panes, to 11.6 under the bronze bar, from the walk |
 | | **Sweeping** | the forecourt and the corner; inside, the banking hall (its queue posts walk-through) |
 | | **A courier** | the car park's delivery bay, then its side door off the turning space |
-| **The daycare** | **Dogs** (Gameplay's "Pet Shop Dogs", now the daycare's) | two dogs wait on a clear 6 × 6, by the walk-out gate (A) or at the front door (B); for A, the gate and the path 6 wide |
+| **The daycare** | **Dogs** (Gameplay's "Pet Shop Dogs", now the daycare's) | two dogs wait on a clear 6 × 6, by the walk-out gate (A) or beside the front door (B); for A, the gate and the path 6 wide |
 | | **Bowls** | 3 clear before each, in the yard and inside |
 | | **The yard** | the washer on the paved pad round the splash pool (it doesn't work on artificial grass); leaves in the yard |
 | | **Deliveries** | the delivery bay, 8 from its staff door |
