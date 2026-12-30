@@ -164,9 +164,10 @@ narrow way between the desks is already left out.
 **The guide's trail at Brightwater:**
 - From the front door it goes round the counter's south end, over the spot where the left shelf stood, and through to the hall. It passes 2.6
   from the shelf that stays, and never leads at it.
-- Tried from 52 places in the lobby and behind the counter: right from 46. The other six are in the closed-off north corner, behind the partition
-  and the staying shelf. From five of them the dots are a straight line until the player has walked 4 studs; from one the trail goes round the
-  building. The trail itself never leads anyone there.
+- Tried from 52 places in the lobby and behind the counter: right from 46. The other six are past the staying shelf, in the
+  small space behind the partition (the way in is 2.7 wide, between shelf and counter). From five of them the dots are a straight line until the
+  player has walked 4 studs; from one the trail goes round the building. The trail itself never leads anyone there; only a player who looks round
+  would find it.
 
 ## 3. Order I'd do it in
 
