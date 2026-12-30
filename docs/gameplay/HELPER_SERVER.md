@@ -1,6 +1,6 @@
 # The helper: how it works
 
-Gameplay, 2026-12-29. On branch `gameplay/helper`, **switched off, not on main, not tried in Studio yet**. The terms are Julie's
+Gameplay, 2026-12-29. On branch `gameplay/helper`, **switched off, not on main, its work not tried in Studio yet**. The terms are Julie's
 (`LEVEL_15_IDEAS.md`, section 2; `HELPER_ROBUX_EXCEPTION_PROPOSAL.md`).
 
 ## What it does
@@ -44,5 +44,9 @@ true. It grants whatever the player's level is by then.
 ## Still to do
 
 - Try it in Studio on every whole property, time each stop with and without a helper, and try it on a phone.
-- The look: `Helper.LOOK` is one of the townspeople, `ManVest`, for now. **Julie sees a picture first.**
+- The look: `Helper.LOOK` is one of the townspeople, `ManVest`, for now. **Pictures were taken for Julie on 2026-12-30** (in a Play only, nothing
+  of the helper in the place): five townspeople on a Willow Crescent lawn, and three with a tool. `ManVest` (green work vest, rolled sleeves, khaki
+  trousers) is the nearest to work clothes. **Her choice is still to come.**
+- The hands: they hold the mower's handle well. With the rake they close above its handle, and with the watering can beside its handle. To be fitted
+  when the helper is tried in Studio.
 - When Dept 12's card should appear: the first time at Level 15, and again from the menu.
