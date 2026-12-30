@@ -781,20 +781,35 @@ function SL.interior()
 	WB.rect(ir, "SteamRiser", -288.4, BAR - 3, -287.6, BAR + 1.2, 17.8, 19.8, METAL) -- through the barrier into the boiler room
 	-- folding and packing: tables between the boiler room door and the office, shelves of folded
 	-- linen on the office wall, clean carts
+	-- (Julie, 2026-12-30, APPROVALS item 6: "the blue things and the tables are all in the way") the
+	-- two middle folding tables (x -299 .. -279, z -497 .. -493.6) and the three carts between the
+	-- tables came out. The other two folding tables and the two packing tables stand against the
+	-- walls, so the middle is one open floor (28 x 23): folding table 1 against the barrier, 0.5 east
+	-- of the hand-wash door and 5 west of the boiler room door; folding table 2 and the packing
+	-- tables along the south wall, 3.8 clear of the shelves on the office wall. The green walkway is
+	-- unchanged. The removed pieces' random numbers are drawn and thrown away, and each kept table
+	-- draws its own as before, so every other piece in the building builds the same.
 	local fo = WB.model(m, "Folding")
+	local spare = Instance.new("Model") -- never parented: the removed tables' draws
+	local FOLD_AT = { { -298, -290, -509.4, -506 }, { -300.6, -292.6, -482.9, -479.5 } } -- tables 1 and 2, where they stand now
 	local nf = 0
 	for _, z in { { -506, -502.6 }, { -497, -493.6 } } do
 		for _, x in { { -299, -291 }, { -287, -279 } } do
 			nf += 1
-			station(table_(fo, r, x[1], x[2], z[1], z[2], false), "FoldTable", nf, "Clean")
+			local at = FOLD_AT[nf]
+			if at then
+				station(table_(fo, r, at[1], at[2], at[3], at[4], false), "FoldTable", nf, "Clean")
+			else
+				table_(spare, r, x[1], x[2], z[1], z[2], false)
+			end
 		end
 	end
-	station(table_(fo, r, -299, -291, -485, -482, true), "PackTable", 1, "Clean")
-	station(table_(fo, r, -287, -279, -485, -482, true), "PackTable", 2, "Clean")
+	spare:Destroy()
+	station(table_(fo, r, -291.6, -283.6, -482.5, -479.5, true), "PackTable", 1, "Clean")
+	station(table_(fo, r, -282.6, -274.6, -482.5, -479.5, true), "PackTable", 2, "Clean")
 	shelves(fo, r, FRONT.x0 - 2.8, FRONT.x0 - 0.3, -509.4, -501)
 	shelves(fo, r, FRONT.x0 - 2.8, FRONT.x0 - 0.3, -491, -480.2)
-	-- (clearance) two carts stand between the folding tables, so the aisle between the rows stays open
-	for _, c in { { -289, -504.3, false }, { -289, -495.3, false }, { -289, -489.2, true } } do station(cart(fo, c[1], c[2], c[3], BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") end
+	for _ = 1, 3 do r:NextInteger(1, #STACKS) end -- the three carts' loads, drawn and not used
 	sign(fo, -299, BAR + 0.0, -287, BAR + 0.05, 10.2, 11.8, Enum.NormalId.Back, "FOLDING & PACKING")
 	-- outbound staging at docks 2 and 3: Brightwater's linen going back wrapped on pallets, clean
 	-- carts, the stretch wrapper, the pallet jack and the forklift bay
@@ -968,7 +983,9 @@ local ROUTES = {
 	{ "front doors to behind the counter", V(-253.5, 0, -480), V(-262, 0, -494.8) },
 	{ "behind the counter through the office door", V(-262, 0, -494.8), V(-271, 0, -497.4) },
 	{ "office door to the folding aisle", V(-271, 0, -497.4), V(-285, 0, -499.8) },
-	{ "folding aisle to the packing tables", V(-285, 0, -499.8), V(-285, 0, -487.5) },
+	{ "folding aisle to the packing tables", V(-285, 0, -499.8), V(-287.6, 0, -484.2) }, -- (2026-12-30) now along the south wall
+	{ "folding aisle to folding table 1", V(-285, 0, -499.8), V(-294, 0, -504.8) },
+	{ "folding aisle to folding table 2", V(-285, 0, -499.8), V(-296.6, 0, -484.6) },
 	{ "folding aisle to the hand-wash door (clean side)", V(-285, 0, -499.8), V(-300.1, 0, -508.8) },
 	{ "through the hand-wash door", V(-300.1, 0, -508.8), V(-300.1, 0, -512.2) },
 	{ "hand-wash door to the soiled walkway's west end", V(-300.1, 0, -512.2), V(-327, 0, -519.2) },
@@ -1083,6 +1100,61 @@ end
 -- its pivot and its front to -Z like the library's other pieces. Four attachments on the rail's
 -- top, Hang1..Hang4 (x -2.7, -0.9, 0.9, 2.7: 1.8 apart), are where the pieces hang. Replaces an
 -- earlier copy of itself, never another model of that name. Returns the model.
+----------------------------------------------------------------------------------------------------
+-- (Julie, 2026-12-30, APPROVALS_2026-12-30.md item 6) The folding area as SL.interior now builds it,
+-- on the standing building (it isn't rebuilt): folding tables 3 and 4 and the three carts between the
+-- tables set aside in ServerStorage.GreyboxReplaced.StarLaundry (kept, never deleted), folding tables
+-- 1 and 2 and the two packing tables moved against the walls with their linen. Run once: a second run
+-- finds the pieces gone or in their places and moves nothing. Returns the report.
+----------------------------------------------------------------------------------------------------
+local FOLDING_MOVES = { -- { station, number, the top's middle before, the move }
+	{ "FoldTable", 1, V(-295, 0, -504.3), V(1, 0, -3.4) }, -- to x -298..-290, z -509.4..-506 (the barrier)
+	{ "FoldTable", 2, V(-283, 0, -504.3), V(-13.6, 0, 23.1) }, -- to x -300.6..-292.6, z -482.9..-479.5 (the south wall)
+	{ "PackTable", 1, V(-295, 0, -483.5), V(7.4, 0, 2.5) }, -- to x -291.6..-283.6, z -482.5..-479.5
+	{ "PackTable", 2, V(-283, 0, -483.5), V(4.4, 0, 2.5) }, -- to x -282.6..-274.6, z -482.5..-479.5
+}
+local FOLDING_OUT = "Julie 2026-12-30: the folding floor opened" -- (50 at most)
+function SL.foldingFloor()
+	local inside = root():FindFirstChild("Interior")
+	local fo = inside and inside:FindFirstChild("Folding")
+	assert(fo, "foldingFloor: Star Laundry's Interior.Folding must stand")
+	local report = {}
+	local function at(model)
+		local top = model:FindFirstChild("Top")
+		return top and Vector3.new(top.Position.X, 0, top.Position.Z)
+	end
+	for _, c in fo:GetChildren() do
+		if c:IsA("Model") then
+			local kind, n = c:GetAttribute("Station"), c:GetAttribute("StationNumber")
+			if (kind == "FoldTable" and (n == 3 or n == 4)) or kind == "LinenCart" then
+				local p = c:GetBoundingBox().Position
+				c:SetAttribute("SetAsideFor", FOLDING_OUT)
+				WB.setAside(c, "StarLaundry")
+				table.insert(report, string.format("set aside %s%s at (%.1f, %.1f)", kind, n and (" " .. n) or "", p.X, p.Z))
+			end
+		end
+	end
+	for _, mv in FOLDING_MOVES do
+		local found
+		for _, c in fo:GetChildren() do
+			if c:IsA("Model") and c:GetAttribute("Station") == mv[1] and c:GetAttribute("StationNumber") == mv[2] then found = c end
+		end
+		local p = found and at(found)
+		if not p then
+			table.insert(report, string.format("not found: %s %d", mv[1], mv[2]))
+		elseif (p - mv[3]).Magnitude < 0.3 then
+			found:PivotTo(found:GetPivot() + mv[4])
+			local q = at(found)
+			table.insert(report, string.format("moved %s %d from (%.1f, %.1f) to (%.1f, %.1f)", mv[1], mv[2], p.X, p.Z, q.X, q.Z))
+		elseif (p - (mv[3] + mv[4])).Magnitude < 0.3 then
+			table.insert(report, string.format("%s %d already in its place", mv[1], mv[2]))
+		else
+			table.insert(report, string.format("left alone: %s %d stands at (%.1f, %.1f), not where it was built", mv[1], mv[2], p.X, p.Z))
+		end
+	end
+	return report
+end
+
 local RAIL_SOURCE = "Laundry.luau saveRail (2026-12-22)"
 local RAIL_LEN, RAIL_TOP = 8, 8.15 - FLOOR
 function SL.saveRail(assets)
@@ -1123,6 +1195,7 @@ local SECTIONS = {
 function SL.build(name)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
 	if name == "Clearance" then return SL.clearance() end -- (Q-T4) corrects in place, returns the report
+	if name == "FoldingFloor" then return SL.foldingFloor() end -- (2026-12-30) corrects in place, returns the report
 	local f = SECTIONS[name]
 	assert(f, "unknown section " .. tostring(name))
 	local m = f()

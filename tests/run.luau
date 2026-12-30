@@ -11190,6 +11190,68 @@ test("level-up card: its list is measured at full size, not while the card grows
 	eq(card:find("grow.Completed:Once", 1, true) ~= nil, true, "and once more when it has grown")
 end)
 
+-- (Executive Development, 2026-12-29: on the iPhone 7 the tops of the last line showed above Continue)
+test("level-up card: a list the screen has room for shows whole, with no line cut through", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau"):gsub("\r\n", "\n")
+	local a = src:find("local EDGE = ", 1, true) :: number
+	local _, b = src:find("\nend\n", a, true)
+	-- the card's height for a list this long, on a screen this high
+	local function fit(content: number, high: number, around: number, least: number, most: number): (number, number)
+		local panel = {
+			FindFirstChildOfClass = function()
+				return { Scale = 1 }
+			end,
+		} :: any
+		local scroll = {} :: any
+		require("@lune/luau").load(src:sub(a, b) .. "return fitList", {
+			environment = {
+				panel = panel,
+				screenSize = function()
+					return { X = 667, Y = high }
+				end,
+				task = {
+					defer = function(fn)
+						fn()
+					end,
+				},
+				UDim2 = {
+					new = function(_, _, _, y)
+						return y
+					end,
+					fromOffset = function(_, y)
+						return y
+					end,
+				},
+			} :: any,
+		})()(scroll, {
+			AbsoluteContentSize = { Y = content },
+			GetPropertyChangedSignal = function()
+				return { Connect = function() end }
+			end,
+		}, 380, around, least, most)
+		return panel.Size, scroll.Size
+	end
+	local AROUND = 76 + 64
+	for _, high in { 262, 317, 344, 402, 609, 720, 1080 } do
+		local most = math.floor(high * 0.8)
+		for content = 20, 900 do
+			local card, list = fit(content, high, AROUND, 40, most)
+			eq(card, AROUND + list)
+			assert(card <= math.max(most, high - 24), `{content} on {high}: {card}`)
+			if AROUND + math.max(40, content + 16) <= high - 24 then
+				eq(list, math.max(40, content + 16), `{content} on {high}: whole`)
+			else
+				eq(list, math.max(40, most - AROUND), `{content} on {high}: it scrolls, as before`)
+			end
+		end
+	end
+	-- Level 15's with only rowing on it, on an iPhone 7 held sideways: whole
+	local card, list = fit(117, 317, AROUND, 40, 253)
+	eq(`{card} {list}`, "273 133")
+	-- the milestone's card never gets smaller than it was
+	eq((fit(150, 317, 122 + 54, 60, 301)), 301)
+end)
+
 test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to use, buy, wear or join", function()
 	local entries = unlockEntries()
 	local function cardAt(level: number)
@@ -28618,7 +28680,12 @@ do
 	test("medal pictures: only real medals, each with an asset; a round cut never", function()
 		local used = {}
 		for id, art in MedalArt do
-			assert(Achievements.byId[id], `{id} isn't an achievement`)
+			-- (rowing's join the list once rowing opens)
+			local real = Achievements.byId[id] ~= nil
+			for _, a in Achievements.ROWING do
+				real = real or a.id == id
+			end
+			assert(real, `{id} isn't an achievement`)
 			for _, asset in { art.image, art.locked or `{id} has no grey copy` } do
 				eq(used[asset], nil, `{id}: a picture of its own`)
 				used[asset] = id
@@ -29911,8 +29978,11 @@ do
 		MedalView = require("../src/shared/Util/MedalView"),
 		AchievementsView = require("../src/client/Phone/AchievementsView"),
 		CommunityView = require("../src/client/Phone/CommunityView"),
+		RowingCard = require("../src/shared/Util/RowingCard"),
 		Tokens = require("../src/client/Phone/Tokens"),
 	}
+	local RealRowing = require("../src/shared/Config/Rowing")
+	local RealAchievements = modules.Achievements
 	roblox.implementMethod("Instance", "GetPropertyChangedSignal", function(inst, name)
 		return {
 			Connect = function(_, fn)
@@ -29924,7 +29994,20 @@ do
 	end)
 
 	-- a phone with the app in it. `at`: the server's clock (UTC seconds)
-	local function phone(at: number, level: number)
+	-- `rowing`: rowing is open, and what the server sends of it
+	local function phone(at: number, level: number, rowing: any)
+		modules.Rowing = setmetatable({
+			open = function()
+				return rowing ~= nil
+			end,
+		}, { __index = RealRowing }) :: any
+		-- (rowing's medals join the others once it's open)
+		modules.Achievements = RealAchievements
+		if rowing then
+			local list = table.clone(RealAchievements.LIST)
+			table.move(RealAchievements.ROWING, 1, #RealAchievements.ROWING, #list + 1, list)
+			modules.Achievements = setmetatable({ LIST = list }, { __index = RealAchievements }) :: any
+		end
 		local p: any = { now = at, level = level, open = true, up = true, width = 248, rail = false, sent = {}, toasts = {}, draws = 0, unseen = {} }
 		local handlers = {}
 		local waiting, later = {}, {}
@@ -30003,6 +30086,15 @@ do
 				end,
 				onDirectionsChanged = function() end,
 			},
+			MapsApp = {
+				DECK = "LakeDeck",
+				leadingTo = function(id)
+					return p.going == id
+				end,
+				toggle = function(id)
+					p.going = if p.going == id then nil else id
+				end,
+			},
 			Net = {
 				event = function(name)
 					return {
@@ -30016,9 +30108,13 @@ do
 						},
 					}
 				end,
-				func = function()
+				func = function(name)
 					return {
 						InvokeServer = function()
+							if name == "GetRowing" then
+								p.asked = true
+								return rowing
+							end
 							return { goals = { { text = "Finish 8 assignments", progress = 9, target = 8, done = true } }, endsIn = 200000, weeks = 1 }
 						end,
 					}
@@ -30350,6 +30446,68 @@ do
 		eq(q.find("Text", q.find("Waiting")).Text, "Checking the schedule…")
 	end)
 
+	test("community app: rowing's card, once rowing is open, with its medals and directions", function()
+		local now = HOUR + 120
+		local Rules = require("../src/shared/Util/RowingRules")
+		local function view(rows, rewarded, at)
+			return Rules.view({ Rowing = { Rows = rows, Points = rows * 10, Turn = 1, Hour = at // 3600, Rewarded = rewarded } }, at)
+		end
+		-- switched off: it isn't asked for, and the page is as it was
+		local off = phone(now, 15)
+		off.tap(off.find("Fitness"))
+		eq(off.shown("Rowing"), false)
+		eq(off.asked, nil)
+		eq(off.app.back(), false)
+		-- open: the server's view, asked for once, then sent after every row
+		local p = phone(now, 15, view(12, 2, now))
+		p.tap(p.find("Fitness"))
+		eq(p.find("Count", p.find("Rowing")):FindFirstChild("Right").Text, "12 rows")
+		eq(p.find("RowingMedals"):FindFirstChild("Got", true).Text, "0 of 5 ›")
+		eq(p.shown("Medals"), true, "the Running Club's are still there")
+		assert(p.find("FitnessReward").Words.Value.Text:find("Fitness XP again at", 1, true))
+		local n = p.draws
+		p.fire("RowingUpdate", "State", view(13, 2, now))
+		eq(p.draws, n + 1)
+		eq(p.find("Count", p.find("Rowing")):FindFirstChild("Right").Text, "13 rows")
+		p.fire("RowingUpdate", "Reward", { rows = 14 })
+		p.fire("RowingUpdate", "Refused", "Every boat is out")
+		eq(p.draws, n + 1, "only its state draws here")
+		-- the hour ends while the page is open: a row gives Fitness XP again
+		p.tick(3600)
+		assert(p.find("FitnessReward").Words.What.Text:find("2 rows left this hour", 1, true), "open again")
+		-- (Gameplay, 2026-12-29) with only one of the two used, the next hour has both again as well
+		p.fire("RowingUpdate", "State", view(14, 1, now + 3600))
+		assert(p.find("FitnessReward").Words.What.Text:find("1 row left this hour", 1, true), "one used")
+		n = p.draws
+		p.tick(60)
+		assert(p.find("FitnessReward").Words.What.Text:find("1 row left this hour", 1, true), "still that hour")
+		p.tick(3600)
+		assert(p.find("FitnessReward").Words.What.Text:find("2 rows left this hour", 1, true), "both again")
+		eq(p.draws, n + 1, "drawn once for it")
+		p.tick(3600)
+		eq(p.draws, n + 1, "nothing new to say an hour later")
+		-- directions to the deck, and its medals
+		p.tap(p.find("Directions", p.find("Rowing")))
+		eq(p.going, "LakeDeck")
+		p.render()
+		eq(p.find("Label", p.find("Directions", p.find("Rowing"))).Text, "Stop")
+		p.tap(p.find("RowingMedals"))
+		eq(p.shown("RowFirstStrokes"), true, "all of them in Achievements")
+		-- the level-up card's line opens the app on Fitness, once
+		p.app.openOnFitness()
+		p.app.reset()
+		p.render()
+		eq(p.shown("Rowing"), true)
+		p.app.reset()
+		p.render()
+		eq(p.shown("Rowing"), false, "then on Events as always")
+		-- below its level: one quiet line and no medals
+		local early = phone(now, 14, view(0, 0, now))
+		early.tap(early.find("Fitness"))
+		eq(early.find("Where", early.find("Rowing")).Text, "Opens at Level 15")
+		eq(early.shown("RowingMedals"), false)
+	end)
+
 	test("community app: medals open from Achievements, Fitness and the notice", function()
 		local p = phone(HOUR + 120, 12)
 		p.unseen = { RunFirstSteps = true }
@@ -30394,7 +30552,7 @@ test("the phone draws the new home screen, the Wallet, Maps and Contacts from co
 			["pictures keep a tile until they load"] = "track = IconPackApp.watch,",
 			["laid out with the phone"] = "homeScreen.place({ expanded = expanded, compact = L.compact, width = sw, height = sh })",
 			["the player's own district in the date line"] = "Places.nameOf(Districts, here())",
-			["Maps from the districts"] = "Places.sections(Districts, level(), here())",
+			["Maps from its own module"] = "MapsApp.init({",
 			["Contacts by district"] = "Places.contacts(Districts, customers, level(),",
 			["the Wallet"] = "WalletView.draw(walletKit, body, 1, {",
 			["a locked app's own shake"] = "homeScreen.iconOf(app.id)",
@@ -36187,6 +36345,8 @@ require("./rowing")({ test = test, eq = eq })
 require("./certificate")({ test = test, eq = eq })
 -- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
 require("./rowingrewards")({ test = test, eq = eq })
+-- and rowing on the phone: its cards, the deck in Maps and the level-up card's line (Department 12, 2026-12-29)
+require("./rowingphone")({ test = test, eq = eq, activated = _G.activated })
 -- and the trail's way onto Willow Crescent's porches (Gameplay, 2026-12-29)
 require("./porches")({ test = test, eq = eq })
 
