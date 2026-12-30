@@ -1,0 +1,1058 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1950" viewBox="0 0 1640 1950" font-family="Segoe UI, Arial, sans-serif"><defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#6f6f73"/><rect width="2.6" height="7" fill="#e8c547"/></pattern>
+<pattern id="hatchw" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#6f6f73"/><rect width="2" height="6" fill="#f2f2f2"/></pattern>
+<pattern id="pavers" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#d8cdb4"/><path d="M0 0.3H9M0 4.8H9M4.5 0V4.5M0 4.5V9" stroke="#c7b998" stroke-width="0.6" fill="none"/></pattern>
+<pattern id="turf" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#7fae5c"/><circle cx="1.5" cy="1.5" r="0.7" fill="#93c16c"/><circle cx="4.5" cy="4.2" r="0.7" fill="#6f9e4e"/></pattern>
+<pattern id="slats" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="3" fill="#9a9ea4"/><rect y="2.3" width="4" height="0.7" fill="#7f838a"/></pattern>
+<pattern id="tiles" width="5" height="4" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#a6533a"/><rect y="3" width="5" height="1" fill="#8a4330"/><rect x="2.3" width="0.6" height="3" fill="#b8644a"/></pattern>
+<pattern id="brickp" width="8" height="4" patternUnits="userSpaceOnUse"><rect width="8" height="4" fill="none"/><path d="M0 3.7H8M4 0V3.7" stroke="#000" stroke-opacity="0.12" stroke-width="0.5"/></pattern>
+<pattern id="rib" width="4" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#c9ccd0"/><rect width="0.9" height="10" fill="#b2b6bb"/></pattern>
+<linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e6f0"/><stop offset="1" stop-color="#f3f6f8"/></linearGradient>
+</defs><rect width="1640" height="1950" fill="#f6f5f1"/><text x="24" y="36" font-size="24" font-weight="700">48 · Restaurant Row (site 17): the plan and the front (for Julie's choice)</text><text x="24" y="58" font-size="13" fill="#444">A coffee shop, a bakery and two restaurants facing Bridge Square, each with its terrace on the square and its own door at the back. Designs only: nothing is built.</text><rect x="24.0" y="76.0" width="1592.0" height="934.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="38.0" y="100.0" font-size="15.0" font-weight="700">From above: the row on the square's south side, its terraces, the service lane behind</text>
+<clipPath id="c1"><rect x="38.0" y="116.0" width="1392.0" height="876.0"/></clipPath><g clip-path="url(#c1)">
+<rect x="38.0" y="116.0" width="1392.0" height="876.0" fill="#8fb86a" />
+<rect x="38.0" y="116.0" width="168.0" height="876.0" fill="#6f6f73" />
+<rect x="44.0" y="116.0" width="36.0" height="876.0" fill="#7ba05b" />
+<rect x="176.0" y="116.0" width="30.0" height="876.0" fill="#5aa469" opacity="0.75"/>
+<rect x="141.8" y="116.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="200.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="284.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="368.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="452.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="536.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="620.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="704.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="788.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="872.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="141.8" y="956.0" width="2.4" height="42.0" fill="#ffffff" />
+<rect x="206.0" y="116.0" width="36.0" height="876.0" fill="#c9ccd1" />
+<text x="134.0" y="284.0" font-size="11.0" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 134.0 284.0)" fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke">Westbridge Boulevard (northbound)</text>
+<rect x="242.0" y="116.0" width="960.0" height="468.0" fill="url(#pavers)" />
+<rect x="242.0" y="575.0" width="960.0" height="9.0" fill="#cdb98f" />
+<rect x="1193.0" y="116.0" width="9.0" height="468.0" fill="#cdb98f" />
+<circle cx="728.0" cy="248.0" r="102.0" fill="#cbbd9c" />
+<circle cx="728.0" cy="248.0" r="66.0" fill="#c9bfa6" stroke="#9b8f73" stroke-width="2"/>
+<circle cx="728.0" cy="248.0" r="57.6" fill="#5b9bd5" />
+<circle cx="728.0" cy="248.0" r="14.4" fill="#d9d2bf" />
+<text x="728.0" y="125.0" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">the fountain (the row's door-to-door axis is x 111)</text>
+<rect x="890.0" y="116.0" width="240.0" height="300.0" fill="none" stroke="#9b8f73" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="1010.0" y="224.0" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">the event space</text>
+<rect x="278.0" y="140.0" width="72.0" height="30.0" fill="#cdb98f" stroke="#9b8f73" stroke-width="1"/>
+<rect x="282.8" y="144.8" width="62.4" height="20.4" fill="#6f9a4f" />
+<rect x="278.0" y="326.0" width="72.0" height="30.0" fill="#cdb98f" stroke="#9b8f73" stroke-width="1"/>
+<rect x="282.8" y="330.8" width="62.4" height="20.4" fill="#6f9a4f" />
+<rect x="386.0" y="350.0" width="96.0" height="30.0" fill="#cdb98f" stroke="#9b8f73" stroke-width="1"/>
+<rect x="390.8" y="354.8" width="86.4" height="20.4" fill="#6f9a4f" />
+<rect x="518.0" y="350.0" width="96.0" height="30.0" fill="#cdb98f" stroke="#9b8f73" stroke-width="1"/>
+<rect x="522.8" y="354.8" width="86.4" height="20.4" fill="#6f9a4f" />
+<rect x="1142.0" y="20.0" width="48.0" height="24.0" fill="#cdb98f" stroke="#9b8f73" stroke-width="1"/>
+<rect x="1146.8" y="24.8" width="38.4" height="14.4" fill="#6f9a4f" />
+<rect x="1142.0" y="380.0" width="48.0" height="24.0" fill="#cdb98f" stroke="#9b8f73" stroke-width="1"/>
+<rect x="1146.8" y="384.8" width="38.4" height="14.4" fill="#6f9a4f" />
+<circle cx="404.0" cy="56.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<circle cx="464.0" cy="56.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<circle cx="524.0" cy="56.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<circle cx="584.0" cy="56.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<circle cx="404.0" cy="128.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<circle cx="464.0" cy="128.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<circle cx="524.0" cy="128.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<circle cx="584.0" cy="128.0" r="13.2" fill="#ffffff" stroke="#8a7a5a" stroke-width="1"/>
+<rect x="754.4" y="136.7" width="25.2" height="8.4" fill="#7a5a3a" />
+<rect x="676.4" y="136.7" width="25.2" height="8.4" fill="#7a5a3a" />
+<rect x="676.4" y="350.9" width="25.2" height="8.4" fill="#7a5a3a" />
+<rect x="754.4" y="350.9" width="25.2" height="8.4" fill="#7a5a3a" />
+<rect x="421.4" y="333.8" width="25.2" height="8.4" fill="#7a5a3a" />
+<rect x="553.4" y="333.8" width="25.2" height="8.4" fill="#7a5a3a" />
+<rect x="367.4" y="483.8" width="25.2" height="8.4" fill="none" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="3 2"/>
+<rect x="583.4" y="483.8" width="25.2" height="8.4" fill="none" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="3 2"/>
+<rect x="847.4" y="483.8" width="25.2" height="8.4" fill="none" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="3 2"/>
+<rect x="1063.4" y="483.8" width="25.2" height="8.4" fill="none" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="3 2"/>
+<circle cx="374.0" cy="16.4" r="5.4" fill="#3a3a3a" />
+<circle cx="614.0" cy="16.4" r="5.4" fill="#3a3a3a" />
+<circle cx="819.2" cy="182.0" r="5.4" fill="#3a3a3a" />
+<circle cx="636.8" cy="314.0" r="5.4" fill="#3a3a3a" />
+<circle cx="494.0" cy="488.0" r="5.4" fill="none" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="2 2"/>
+<circle cx="968.0" cy="488.0" r="5.4" fill="none" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="2 2"/>
+<circle cx="488.0" cy="440.0" r="5.4" fill="#3a3a3a" stroke="#d9822b" stroke-width="2"/>
+<circle cx="968.0" cy="440.0" r="5.4" fill="#3a3a3a" stroke="#d9822b" stroke-width="2"/>
+<rect x="314.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="326.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="314.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="326.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="422.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="434.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="422.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="434.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="530.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="542.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="530.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="542.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="638.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="650.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="638.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="650.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="794.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="806.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="794.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="806.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="902.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="914.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="902.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="914.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="1010.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="1022.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="1010.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="1022.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="1118.0" y="-46.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="1130.0" cy="-34.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="1118.0" y="428.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="1130.0" cy="440.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="422.0" y="80.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="434.0" cy="92.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="542.0" y="80.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="554.0" cy="92.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="1154.0" y="122.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="1166.0" cy="134.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<rect x="1154.0" y="326.0" width="24.0" height="24.0" fill="#5d5a52" />
+<circle cx="1166.0" cy="338.0" r="31.2" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
+<circle cx="380.0" cy="-34.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="596.0" cy="-34.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="860.0" cy="-34.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="1076.0" cy="-34.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="380.0" cy="440.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="596.0" cy="440.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="860.0" cy="440.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="1076.0" cy="440.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="806.5" cy="326.5" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="649.5" cy="326.5" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="649.5" cy="169.5" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<circle cx="806.5" cy="169.5" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
+<rect x="242.0" y="584.0" width="960.0" height="30.0" fill="url(#pavers)" />
+<rect x="242.0" y="614.0" width="60.0" height="258.0" fill="url(#pavers)" />
+<rect x="344.0" y="488.0" width="132.0" height="87.0" fill="#efe6d0" stroke="#b39b6a" stroke-width="1"/>
+<circle cx="366.8" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="355.4" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="378.2" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="366.8" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="366.8" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="366.8" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="355.4" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="378.2" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="366.8" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="366.8" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="410.0" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="398.6" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="421.4" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="410.0" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="410.0" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="410.0" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="398.6" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="421.4" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="410.0" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="410.0" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="453.2" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="441.8" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="464.6" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="453.2" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="453.2" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="453.2" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="441.8" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="464.6" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="453.2" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="453.2" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="366.8" cy="531.5" r="18.6" fill="#2f5a44" fill-opacity="0.35" stroke="#2f5a44" stroke-width="1"/>
+<circle cx="410.0" cy="531.5" r="18.6" fill="#2f5a44" fill-opacity="0.35" stroke="#2f5a44" stroke-width="1"/>
+<circle cx="453.2" cy="531.5" r="18.6" fill="#2f5a44" fill-opacity="0.35" stroke="#2f5a44" stroke-width="1"/>
+<rect x="488.0" y="488.0" width="96.0" height="87.0" fill="#efe6d0" stroke="#b39b6a" stroke-width="1"/>
+<circle cx="514.4" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="503.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="525.8" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="514.4" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="514.4" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="514.4" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="503.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="525.8" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="514.4" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="514.4" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="557.6" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="546.2" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="569.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="557.6" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="557.6" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="557.6" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="546.2" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="569.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="557.6" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="557.6" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="514.4" cy="531.5" r="18.6" fill="#5f88aa" fill-opacity="0.35" stroke="#5f88aa" stroke-width="1"/>
+<circle cx="557.6" cy="531.5" r="18.6" fill="#5f88aa" fill-opacity="0.35" stroke="#5f88aa" stroke-width="1"/>
+<rect x="620.0" y="488.0" width="96.0" height="87.0" fill="#efe6d0" stroke="#b39b6a" stroke-width="1"/>
+<circle cx="646.4" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="635.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="657.8" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="646.4" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="646.4" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="646.4" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="635.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="657.8" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="646.4" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="646.4" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="689.6" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="678.2" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="701.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="689.6" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="689.6" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="689.6" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="678.2" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="701.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="689.6" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="689.6" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="646.4" cy="531.5" r="18.6" fill="#5f88aa" fill-opacity="0.35" stroke="#5f88aa" stroke-width="1"/>
+<circle cx="689.6" cy="531.5" r="18.6" fill="#5f88aa" fill-opacity="0.35" stroke="#5f88aa" stroke-width="1"/>
+<rect x="728.0" y="488.0" width="96.0" height="87.0" fill="#efe6d0" stroke="#b39b6a" stroke-width="1"/>
+<circle cx="754.4" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="743.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="765.8" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="754.4" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="754.4" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="754.4" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="743.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="765.8" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="754.4" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="754.4" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="797.6" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="786.2" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="809.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="797.6" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="797.6" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="797.6" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="786.2" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="809.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="797.6" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="797.6" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="754.4" cy="531.5" r="18.6" fill="#e9dfc6" fill-opacity="0.35" stroke="#e9dfc6" stroke-width="1"/>
+<circle cx="797.6" cy="531.5" r="18.6" fill="#e9dfc6" fill-opacity="0.35" stroke="#e9dfc6" stroke-width="1"/>
+<rect x="860.0" y="488.0" width="96.0" height="87.0" fill="#efe6d0" stroke="#b39b6a" stroke-width="1"/>
+<circle cx="886.4" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="875.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="897.8" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="886.4" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="886.4" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="886.4" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="875.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="897.8" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="886.4" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="886.4" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="929.6" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="918.2" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="941.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="929.6" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="929.6" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="929.6" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="918.2" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="941.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="929.6" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="929.6" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="886.4" cy="531.5" r="18.6" fill="#e9dfc6" fill-opacity="0.35" stroke="#e9dfc6" stroke-width="1"/>
+<circle cx="929.6" cy="531.5" r="18.6" fill="#e9dfc6" fill-opacity="0.35" stroke="#e9dfc6" stroke-width="1"/>
+<rect x="968.0" y="488.0" width="180.0" height="87.0" fill="#efe6d0" stroke="#b39b6a" stroke-width="1"/>
+<circle cx="993.2" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="981.8" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1004.6" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="993.2" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="993.2" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="993.2" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="981.8" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1004.6" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="993.2" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="993.2" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="1036.4" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="1025.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1047.8" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1036.4" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="1036.4" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="1036.4" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="1025.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1047.8" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1036.4" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="1036.4" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="1079.6" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="1068.2" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1091.0" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1079.6" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="1079.6" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="1079.6" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="1068.2" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1091.0" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1079.6" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="1079.6" cy="563.6" r="3.3" fill="#7a7a7a" />
+<circle cx="1122.8" cy="510.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="1111.4" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1134.2" cy="510.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1122.8" cy="498.8" r="3.3" fill="#7a7a7a" />
+<circle cx="1122.8" cy="521.6" r="3.3" fill="#7a7a7a" />
+<circle cx="1122.8" cy="552.2" r="7.2" fill="#ffffff" stroke="#555" stroke-width="1"/>
+<circle cx="1111.4" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1134.2" cy="552.2" r="3.3" fill="#7a7a7a" />
+<circle cx="1122.8" cy="540.8" r="3.3" fill="#7a7a7a" />
+<circle cx="1122.8" cy="563.6" r="3.3" fill="#7a7a7a" />
+<rect x="971.0" y="491.0" width="174.0" height="81.0" fill="none" stroke="#2a2b2f" stroke-width="2.5"/>
+<rect x="968.6" y="488.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="968.6" y="569.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1012.1" y="488.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1012.1" y="569.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1055.6" y="488.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1055.6" y="569.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1099.1" y="488.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1099.1" y="569.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1142.6" y="488.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<rect x="1142.6" y="569.6" width="4.8" height="4.8" fill="#2a2b2f" />
+<text x="722.0" y="470.0" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#5a4a2a">the walk past the terraces: 6 wide, to the tree grates</text>
+<rect x="302.0" y="614.0" width="180.0" height="210.0" fill="#e9d3c9" />
+<rect x="302.0" y="614.0" width="180.0" height="96.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="302.0" y="710.0" width="180.0" height="42.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="302.0" y="752.0" width="108.0" height="72.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="410.0" y="752.0" width="72.0" height="72.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<text x="392.0" y="662.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">seats</text>
+<text x="392.0" y="731.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">the counter</text>
+<text x="356.0" y="788.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">kitchen, store</text>
+<text x="446.0" y="788.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">WC</text>
+<rect x="302.0" y="614.0" width="180.0" height="210.0" fill="none" stroke="#333" stroke-width="2.4"/>
+<rect x="308.0" y="610.4" width="30.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<text x="392.0" y="639.2" font-size="12.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700">The coffee shop</text>
+<rect x="482.0" y="614.0" width="240.0" height="210.0" fill="#f3ead2" />
+<rect x="482.0" y="614.0" width="240.0" height="72.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="482.0" y="686.0" width="240.0" height="30.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="482.0" y="716.0" width="240.0" height="54.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="482.0" y="770.0" width="132.0" height="54.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="614.0" y="770.0" width="108.0" height="54.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<text x="602.0" y="650.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">the shop</text>
+<text x="602.0" y="701.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">counter, bread racks</text>
+<text x="602.0" y="743.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">bakehouse, behind glass</text>
+<text x="548.0" y="797.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">store, cold room, WC</text>
+<text x="668.0" y="797.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">cake dispatch</text>
+<rect x="482.0" y="614.0" width="240.0" height="210.0" fill="none" stroke="#333" stroke-width="2.4"/>
+<rect x="587.0" y="610.4" width="30.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<text x="602.0" y="639.2" font-size="12.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700">The bakery</text>
+<rect x="722.0" y="614.0" width="240.0" height="210.0" fill="#f0d7bf" />
+<rect x="722.0" y="614.0" width="240.0" height="120.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="722.0" y="734.0" width="240.0" height="30.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="722.0" y="764.0" width="168.0" height="60.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="890.0" y="764.0" width="72.0" height="60.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<text x="842.0" y="674.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">dining room</text>
+<text x="842.0" y="749.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">pizza oven, the pass</text>
+<text x="806.0" y="794.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">kitchen, cold room</text>
+<text x="926.0" y="794.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">WCs</text>
+<rect x="722.0" y="614.0" width="240.0" height="210.0" fill="none" stroke="#333" stroke-width="2.4"/>
+<rect x="827.0" y="610.4" width="30.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<text x="842.0" y="639.2" font-size="12.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700">The trattoria</text>
+<rect x="962.0" y="614.0" width="240.0" height="210.0" fill="#d9cfcb" />
+<rect x="962.0" y="614.0" width="240.0" height="132.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="962.0" y="746.0" width="240.0" height="36.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="962.0" y="782.0" width="156.0" height="42.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<rect x="1118.0" y="782.0" width="84.0" height="42.0" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<text x="1082.0" y="680.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">bar, booths, tables</text>
+<text x="1082.0" y="764.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">the open grill</text>
+<text x="1040.0" y="803.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">kitchen, cold room</text>
+<text x="1160.0" y="803.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">WCs</text>
+<rect x="962.0" y="614.0" width="240.0" height="210.0" fill="none" stroke="#333" stroke-width="2.4"/>
+<rect x="1157.0" y="610.4" width="30.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<text x="1082.0" y="639.2" font-size="12.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700">The grill</text>
+<rect x="298.4" y="644.0" width="7.2" height="48.0" fill="#8fb3c9" stroke="#333" stroke-width="1"/>
+<rect x="302.0" y="824.0" width="900.0" height="48.0" fill="#bdb8ae" />
+<rect x="311.0" y="830.0" width="108.0" height="42.0" fill="url(#hatch)" opacity="0.85"/>
+<rect x="431.0" y="827.0" width="42.0" height="24.0" fill="#8f8b84" stroke="#555" stroke-width="1"/>
+<rect x="434.0" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="447.2" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="460.4" y="830.0" width="10.8" height="13.2" fill="#3d6f9e" />
+<rect x="410.0" y="820.4" width="18.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<rect x="491.0" y="830.0" width="108.0" height="42.0" fill="url(#hatch)" opacity="0.85"/>
+<rect x="671.0" y="827.0" width="42.0" height="24.0" fill="#8f8b84" stroke="#555" stroke-width="1"/>
+<rect x="674.0" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="687.2" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="700.4" y="830.0" width="10.8" height="13.2" fill="#3d6f9e" />
+<rect x="650.0" y="820.4" width="18.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<rect x="731.0" y="830.0" width="108.0" height="42.0" fill="url(#hatch)" opacity="0.85"/>
+<rect x="911.0" y="827.0" width="42.0" height="24.0" fill="#8f8b84" stroke="#555" stroke-width="1"/>
+<rect x="914.0" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="927.2" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="940.4" y="830.0" width="10.8" height="13.2" fill="#3d6f9e" />
+<rect x="890.0" y="820.4" width="18.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<rect x="971.0" y="830.0" width="108.0" height="42.0" fill="url(#hatch)" opacity="0.85"/>
+<rect x="1151.0" y="827.0" width="42.0" height="24.0" fill="#8f8b84" stroke="#555" stroke-width="1"/>
+<rect x="1154.0" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="1167.2" y="830.0" width="10.8" height="13.2" fill="#3a3a3a" />
+<rect x="1180.4" y="830.0" width="10.8" height="13.2" fill="#3d6f9e" />
+<rect x="1130.0" y="820.4" width="18.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<rect x="206.0" y="872.0" width="1128.0" height="66.0" fill="#6f6f73" />
+<rect x="206.0" y="938.0" width="1032.0" height="6.0" fill="#bdb8ae" />
+<line x1="362.0" y1="905.0" x2="416.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="416.0,905.0 409.7,908.0 409.7,902.0" fill="#ffffff"/>
+<line x1="602.0" y1="905.0" x2="656.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="656.0,905.0 649.7,908.0 649.7,902.0" fill="#ffffff"/>
+<line x1="842.0" y1="905.0" x2="896.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="896.0,905.0 889.7,908.0 889.7,902.0" fill="#ffffff"/>
+<line x1="1082.0" y1="905.0" x2="1136.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="1136.0,905.0 1129.7,908.0 1129.7,902.0" fill="#ffffff"/>
+<text x="770.0" y="906.2" font-size="10.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke">service lane: one way, 11 wide</text>
+<rect x="206.0" y="872.0" width="36.0" height="66.0" fill="#b5b8bd" />
+<rect x="1238.0" y="860.0" width="96.0" height="132.0" fill="#6f6f73" />
+<rect x="1334.0" y="860.0" width="18.0" height="132.0" fill="#c9ccd1" />
+<rect x="1202.0" y="614.0" width="36.0" height="258.0" fill="#7ba05b" />
+<rect x="332.0" y="944.0" width="870.0" height="48.0" fill="#e1e1e4" stroke="#999" stroke-dasharray="6 4"/>
+<text x="770.0" y="968.0" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#666">34  Bicycle parts supplier (greybox, kept): could share the lane later</text>
+<text x="1286.0" y="932.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke">new drive</text>
+<line x1="1286.0" y1="968.0" x2="1286.0" y2="983.0" stroke="#ffffff" stroke-width="2"/><polygon points="1286.0,983.0 1283.0,976.7 1289.0,976.7" fill="#ffffff"/>
+<text x="1286.0" y="836.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">to Commerce Way</text>
+<rect x="1352.0" y="860.0" width="78.0" height="78.0" fill="#6f6f73" />
+<polyline points="1352.0,770.0 1352.0,860.0" fill="none" stroke="#ffffff" stroke-width="1.0" stroke-linejoin="round" />
+<polyline points="1406.0,770.0 1406.0,860.0" fill="none" stroke="#ffffff" stroke-width="1.0" stroke-linejoin="round" />
+<rect x="1352.0" y="644.0" width="78.0" height="126.0" fill="#7ba05b" />
+<text x="1391.0" y="704.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" transform="rotate(-90 1391.0 704.0)" fill="#444">the units' car park (sheet 50)</text>
+<circle cx="350.0" cy="854.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="350.0" y="854.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
+<circle cx="590.0" cy="854.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="590.0" y="854.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
+<circle cx="830.0" cy="854.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="830.0" y="854.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
+<circle cx="1070.0" cy="854.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1070.0" y="854.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
+<circle cx="422.0" cy="599.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="422.0" y="599.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
+<circle cx="662.0" cy="599.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="662.0" y="599.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
+<circle cx="902.0" cy="599.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="902.0" y="599.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
+<circle cx="1118.0" cy="599.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1118.0" y="599.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
+<circle cx="272.0" cy="674.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="272.0" y="674.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">S</text>
+<circle cx="962.0" cy="599.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="962.0" y="599.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">S</text>
+<circle cx="410.0" cy="530.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="410.0" y="530.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">T</text>
+<circle cx="650.0" cy="530.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="650.0" y="530.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">T</text>
+<circle cx="902.0" cy="530.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="902.0" y="530.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">T</text>
+<circle cx="1058.0" cy="530.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1058.0" y="530.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">T</text>
+<circle cx="452.0" cy="845.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="452.0" y="845.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="938.0" cy="842.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="938.0" y="842.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">L</text>
+<text x="392.0" y="374.0" font-size="13.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700" fill="#5a4a2a">Bridge Square (built)</text>
+<g transform="translate(1404.0,142.0)"><circle r="17" fill="#ffffff" fill-opacity="0.9"/><polygon points="0,-13 6,5 0,1 -6,5" fill="#222"/><text y="13" font-size="10" font-weight="700" text-anchor="middle">N</text></g>
+<g transform="translate(52.0,978.0)"><rect x="-6" y="-18" width="132.0" height="30" rx="4" fill="#ffffff" fill-opacity="0.9"/><rect width="120.0" height="6" fill="#fff" stroke="#222"/><rect width="60.0" height="6" fill="#222"/><text x="120.0" y="-6" font-size="10" text-anchor="end">20 studs</text></g>
+</g>
+<text x="1444.0" y="124.0" font-size="14.0" font-weight="700">Room for jobs</text>
+<circle cx="1453.0" cy="146.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1453.0" y="146.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
+<text x="1468.0" y="150.0" font-size="11.0" font-weight="700">Deliveries</text>
+<text x="1468.0" y="164.0" font-size="11.0" fill="#444">a van bay, 18 x 7, at</text>
+<text x="1468.0" y="178.0" font-size="11.0" fill="#444">every back door; drop</text>
+<text x="1468.0" y="192.0" font-size="11.0" fill="#444">spot inside the door</text>
+<circle cx="1453.0" cy="212.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1453.0" y="212.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
+<text x="1468.0" y="216.0" font-size="11.0" font-weight="700">Windows</text>
+<text x="1468.0" y="230.0" font-size="11.0" fill="#444">every shopfront from</text>
+<text x="1468.0" y="244.0" font-size="11.0" fill="#444">the frontage walk</text>
+<text x="1468.0" y="258.0" font-size="11.0" fill="#444">(glass 1 to 10 high)</text>
+<circle cx="1453.0" cy="278.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1453.0" y="278.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">S</text>
+<text x="1468.0" y="282.0" font-size="11.0" font-weight="700">Sweeping</text>
+<text x="1468.0" y="296.0" font-size="11.0" fill="#444">frontage walk, corner</text>
+<text x="1468.0" y="310.0" font-size="11.0" fill="#444">strip, terraces</text>
+<circle cx="1453.0" cy="330.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1453.0" y="330.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">T</text>
+<text x="1468.0" y="334.0" font-size="11.0" font-weight="700">Terraces to wipe</text>
+<text x="1468.0" y="348.0" font-size="11.0" fill="#444">30 tables, each</text>
+<text x="1468.0" y="362.0" font-size="11.0" fill="#444">reached on two sides</text>
+<circle cx="1453.0" cy="382.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1453.0" y="382.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="1468.0" y="386.0" font-size="11.0" font-weight="700">Bins</text>
+<text x="1468.0" y="400.0" font-size="11.0" fill="#444">a bin store in each</text>
+<text x="1468.0" y="414.0" font-size="11.0" fill="#444">back yard, to the lane</text>
+<circle cx="1453.0" cy="434.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1453.0" y="434.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">L</text>
+<text x="1468.0" y="438.0" font-size="11.0" font-weight="700">Linens</text>
+<text x="1468.0" y="452.0" font-size="11.0" fill="#444">Restaurant Row Round's</text>
+<text x="1468.0" y="466.0" font-size="11.0" fill="#444">clean linen, back doors</text>
+<text x="1444.0" y="494.0" font-size="14.0" font-weight="700">On the square</text>
+<text x="1444.0" y="514.0" font-size="11.0" fill="#333">Dashed red: the four</text>
+<text x="1444.0" y="529.0" font-size="11.0" fill="#333">movable benches go when</text>
+<text x="1444.0" y="544.0" font-size="11.0" fill="#333">the terraces come (as</text>
+<text x="1444.0" y="559.0" font-size="11.0" fill="#333">planned) and two bins</text>
+<text x="1444.0" y="574.0" font-size="11.0" fill="#333">move 8 south, into the</text>
+<text x="1444.0" y="589.0" font-size="11.0" fill="#333">tree line (orange ring).</text>
+<text x="1444.0" y="619.0" font-size="11.0" fill="#333">The café room on the</text>
+<text x="1444.0" y="634.0" font-size="11.0" fill="#333">fountain's axis (x 95 to</text>
+<text x="1444.0" y="649.0" font-size="11.0" fill="#333">127) becomes part of the</text>
+<text x="1444.0" y="664.0" font-size="11.0" fill="#333">bakery's and trattoria's</text>
+<text x="1444.0" y="679.0" font-size="11.0" fill="#333">terraces.</text>
+<text x="1444.0" y="700.0" font-size="14.0" font-weight="700">Behind</text>
+<text x="1444.0" y="720.0" font-size="11.0" fill="#333">Vans come in from the</text>
+<text x="1444.0" y="735.0" font-size="11.0" fill="#333">boulevard (a right turn)</text>
+<text x="1444.0" y="750.0" font-size="11.0" fill="#333">and leave by the new</text>
+<text x="1444.0" y="765.0" font-size="11.0" fill="#333">drive to Commerce Way</text>
+<text x="1444.0" y="780.0" font-size="11.0" fill="#333">(T&amp;L to check the turns).</text>
+<rect x="24.0" y="1026.0" width="1592.0" height="372.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="38.0" y="1050.0" font-size="15.0" font-weight="700">The front, from Bridge Square (looking south): four places, each its own look, drawn to size</text>
+<rect x="64.0" y="1066.0" width="1512.0" height="244.8" fill="url(#skyg)" />
+<rect x="366.4" y="1094.8" width="1044.0" height="216.0" fill="#e1e1e4" stroke="#aaa" stroke-dasharray="6 4" opacity="0.85"/>
+<text x="888.4" y="1104.9" font-size="10.0" text-anchor="middle" dominant-baseline="central" fill="#888">34 Bicycle parts supplier (greybox, kept), 43 behind</text>
+<rect x="64.0" y="1202.8" width="122.4" height="108.0" fill="#e1e1e4" stroke="#aaa" stroke-dasharray="6 4" opacity="0.85"/>
+<text x="125.2" y="1194.2" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#888">22, far back</text>
+<rect x="1230.4" y="1138.0" width="216.0" height="172.8" fill="#9c4a3a" />
+<rect x="1230.4" y="1138.0" width="216.0" height="172.8" fill="url(#brickp)" />
+<rect x="1227.5" y="1143.8" width="221.8" height="5.8" fill="#d6cebe" />
+<rect x="1230.4" y="1130.8" width="216.0" height="13.0" fill="#7a3628" />
+<rect x="1227.5" y="1126.5" width="221.8" height="4.3" fill="#d6cebe" />
+<rect x="1382.3" y="1154.6" width="41.8" height="5.8" fill="#d6cebe" />
+<rect x="1387.4" y="1160.3" width="31.7" height="48.2" fill="#f4f1ea" />
+<rect x="1389.7" y="1162.6" width="27.1" height="43.6" fill="#8fb3c9" />
+<rect x="1402.0" y="1160.3" width="2.3" height="48.2" fill="#f4f1ea" />
+<rect x="1387.4" y="1182.9" width="31.7" height="2.3" fill="#f4f1ea" />
+<polygon points="1415.7,1163.7 1407.2,1163.7 1415.7,1184.3" fill="#ffffff" opacity="0.2"/>
+<rect x="1383.8" y="1208.6" width="38.9" height="4.3" fill="#d6cebe" />
+<rect x="1317.5" y="1154.6" width="41.8" height="5.8" fill="#d6cebe" />
+<rect x="1322.6" y="1160.3" width="31.7" height="48.2" fill="#f4f1ea" />
+<rect x="1324.9" y="1162.6" width="27.1" height="43.6" fill="#8fb3c9" />
+<rect x="1337.2" y="1160.3" width="2.3" height="48.2" fill="#f4f1ea" />
+<rect x="1322.6" y="1182.9" width="31.7" height="2.3" fill="#f4f1ea" />
+<polygon points="1350.9,1163.7 1342.4,1163.7 1350.9,1184.3" fill="#ffffff" opacity="0.2"/>
+<rect x="1319.0" y="1208.6" width="38.9" height="4.3" fill="#d6cebe" />
+<rect x="1252.7" y="1154.6" width="41.8" height="5.8" fill="#d6cebe" />
+<rect x="1257.8" y="1160.3" width="31.7" height="48.2" fill="#f4f1ea" />
+<rect x="1260.1" y="1162.6" width="27.1" height="43.6" fill="#8fb3c9" />
+<rect x="1272.4" y="1160.3" width="2.3" height="48.2" fill="#f4f1ea" />
+<rect x="1257.8" y="1182.9" width="31.7" height="2.3" fill="#f4f1ea" />
+<polygon points="1286.1,1163.7 1277.6,1163.7 1286.1,1184.3" fill="#ffffff" opacity="0.2"/>
+<rect x="1254.2" y="1208.6" width="38.9" height="4.3" fill="#d6cebe" />
+<rect x="1230.4" y="1217.2" width="216.0" height="4.3" fill="#d6cebe" />
+<rect x="1232.6" y="1221.5" width="211.7" height="89.3" fill="#2f4a3a" />
+<rect x="1234.7" y="1224.4" width="207.4" height="14.4" fill="#25392e" />
+<text x="1338.4" y="1231.6" font-size="13.0" text-anchor="middle" dominant-baseline="central" fill="#d9b45a" font-weight="700" letter-spacing="3" font-family="Georgia, serif">COFFEE</text>
+<rect x="1403.9" y="1248.9" width="33.1" height="61.9" fill="#2f4a3a" />
+<rect x="1406.2" y="1251.2" width="28.5" height="57.3" fill="#8fb3c9" />
+<rect x="1403.9" y="1256.4" width="33.1" height="2.3" fill="#2f4a3a" />
+<polygon points="1433.7,1252.3 1424.8,1252.3 1433.7,1279.0" fill="#ffffff" opacity="0.2"/>
+<rect x="1322.6" y="1250.3" width="66.2" height="46.1" fill="#2f4a3a" />
+<rect x="1324.9" y="1252.6" width="61.6" height="41.5" fill="#8fb3c9" />
+<rect x="1365.6" y="1250.3" width="2.3" height="46.1" fill="#2f4a3a" />
+<rect x="1343.5" y="1250.3" width="2.3" height="46.1" fill="#2f4a3a" />
+<polygon points="1385.4,1253.7 1366.6,1253.7 1385.4,1273.4" fill="#ffffff" opacity="0.2"/>
+<rect x="1240.5" y="1250.3" width="74.9" height="46.1" fill="#2f4a3a" />
+<rect x="1242.8" y="1252.6" width="70.3" height="41.5" fill="#8fb3c9" />
+<rect x="1289.2" y="1250.3" width="2.3" height="46.1" fill="#2f4a3a" />
+<rect x="1264.3" y="1250.3" width="2.3" height="46.1" fill="#2f4a3a" />
+<polygon points="1312.0,1253.7 1290.6,1253.7 1312.0,1273.4" fill="#ffffff" opacity="0.2"/>
+<rect x="1236.2" y="1246.0" width="157.0" height="4.3" fill="#25392e" />
+<rect x="1374.6" y="1239.5" width="17.1" height="11.5" fill="#2f4a3a" />
+<path d="M 1374.6 1251.0 A 8.6 4.0 0 0 0 1391.7 1251.0 Z" fill="#2f4a3a"/>
+<rect x="1357.4" y="1239.5" width="17.1" height="11.5" fill="#f6efdc" />
+<path d="M 1357.4 1251.0 A 8.6 4.0 0 0 0 1374.6 1251.0 Z" fill="#f6efdc"/>
+<rect x="1340.3" y="1239.5" width="17.1" height="11.5" fill="#2f4a3a" />
+<path d="M 1340.3 1251.0 A 8.6 4.0 0 0 0 1357.4 1251.0 Z" fill="#2f4a3a"/>
+<rect x="1323.2" y="1239.5" width="17.1" height="11.5" fill="#f6efdc" />
+<path d="M 1323.2 1251.0 A 8.6 4.0 0 0 0 1340.3 1251.0 Z" fill="#f6efdc"/>
+<rect x="1306.1" y="1239.5" width="17.1" height="11.5" fill="#2f4a3a" />
+<path d="M 1306.1 1251.0 A 8.6 4.0 0 0 0 1323.2 1251.0 Z" fill="#2f4a3a"/>
+<rect x="1289.0" y="1239.5" width="17.1" height="11.5" fill="#f6efdc" />
+<path d="M 1289.0 1251.0 A 8.6 4.0 0 0 0 1306.1 1251.0 Z" fill="#f6efdc"/>
+<rect x="1271.8" y="1239.5" width="17.1" height="11.5" fill="#2f4a3a" />
+<path d="M 1271.8 1251.0 A 8.6 4.0 0 0 0 1289.0 1251.0 Z" fill="#2f4a3a"/>
+<rect x="1254.7" y="1239.5" width="17.1" height="11.5" fill="#f6efdc" />
+<path d="M 1254.7 1251.0 A 8.6 4.0 0 0 0 1271.8 1251.0 Z" fill="#f6efdc"/>
+<rect x="1237.6" y="1239.5" width="17.1" height="11.5" fill="#2f4a3a" />
+<path d="M 1237.6 1251.0 A 8.6 4.0 0 0 0 1254.7 1251.0 Z" fill="#2f4a3a"/>
+<rect x="1237.6" y="1239.5" width="154.1" height="1.1" fill="#000000" opacity="0.15"/>
+<rect x="942.4" y="1166.8" width="288.0" height="144.0" fill="#efe3c6" />
+<polygon points="1172.8,1166.8 1154.8,1158.2 1144.0,1145.2 1129.6,1136.6 1129.6,1122.2 1113.8,1115.0 1099.4,1115.0 1086.4,1103.4 1073.4,1115.0 1059.0,1115.0 1043.2,1122.2 1043.2,1136.6 1028.8,1145.2 1018.0,1158.2 1000.0,1166.8" fill="#efe3c6" stroke="#b3a88f" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="1086.4" cy="1135.1" r="10.1" fill="#8fb3c9" stroke="#ffffff" stroke-width="2"/>
+<rect x="940.2" y="1165.4" width="292.3" height="5.0" fill="#ffffff" />
+<rect x="1181.4" y="1178.3" width="25.9" height="34.6" fill="#f4f1ea" />
+<rect x="1183.7" y="1180.6" width="21.3" height="30.0" fill="#8fb3c9" />
+<rect x="1181.4" y="1194.4" width="25.9" height="2.3" fill="#f4f1ea" />
+<polygon points="1204.0,1181.7 1197.3,1181.7 1204.0,1196.2" fill="#ffffff" opacity="0.2"/>
+<rect x="1208.1" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="1169.2" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="1179.3" y="1212.9" width="30.2" height="5.0" fill="#6f5a42" />
+<circle cx="1203.0" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="1194.4" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="1185.8" cy="1211.8" r="3.2" fill="#c2414b" />
+<rect x="1109.4" y="1178.3" width="25.9" height="34.6" fill="#f4f1ea" />
+<rect x="1111.7" y="1180.6" width="21.3" height="30.0" fill="#8fb3c9" />
+<rect x="1109.4" y="1194.4" width="25.9" height="2.3" fill="#f4f1ea" />
+<polygon points="1132.0,1181.7 1125.3,1181.7 1132.0,1196.2" fill="#ffffff" opacity="0.2"/>
+<rect x="1136.1" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="1097.2" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="1107.3" y="1212.9" width="30.2" height="5.0" fill="#6f5a42" />
+<circle cx="1131.0" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="1122.4" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="1113.8" cy="1211.8" r="3.2" fill="#c2414b" />
+<rect x="1037.4" y="1178.3" width="25.9" height="34.6" fill="#f4f1ea" />
+<rect x="1039.7" y="1180.6" width="21.3" height="30.0" fill="#8fb3c9" />
+<rect x="1037.4" y="1194.4" width="25.9" height="2.3" fill="#f4f1ea" />
+<polygon points="1060.0,1181.7 1053.3,1181.7 1060.0,1196.2" fill="#ffffff" opacity="0.2"/>
+<rect x="1064.1" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="1025.2" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="1035.3" y="1212.9" width="30.2" height="5.0" fill="#6f5a42" />
+<circle cx="1059.0" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="1050.4" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="1041.8" cy="1211.8" r="3.2" fill="#c2414b" />
+<rect x="965.4" y="1178.3" width="25.9" height="34.6" fill="#f4f1ea" />
+<rect x="967.7" y="1180.6" width="21.3" height="30.0" fill="#8fb3c9" />
+<rect x="965.4" y="1194.4" width="25.9" height="2.3" fill="#f4f1ea" />
+<polygon points="988.0,1181.7 981.3,1181.7 988.0,1196.2" fill="#ffffff" opacity="0.2"/>
+<rect x="992.1" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="953.2" y="1178.3" width="11.5" height="34.6" fill="#86a9c4" />
+<rect x="963.3" y="1212.9" width="30.2" height="5.0" fill="#6f5a42" />
+<circle cx="987.0" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="978.4" cy="1211.8" r="3.2" fill="#c2414b" />
+<circle cx="969.8" cy="1211.8" r="3.2" fill="#c2414b" />
+<rect x="942.4" y="1221.5" width="288.0" height="3.6" fill="#ffffff" />
+<rect x="945.3" y="1225.1" width="282.2" height="85.7" fill="#86a9c4" />
+<rect x="948.2" y="1227.3" width="276.5" height="13.0" fill="#2b3f5c" />
+<text x="1086.4" y="1233.8" font-size="13.0" text-anchor="middle" dominant-baseline="central" fill="#f6efdc" font-weight="700" letter-spacing="4" font-family="Georgia, serif">BAKERY</text>
+<rect x="1068.4" y="1250.3" width="36.0" height="60.5" fill="#2b3f5c" />
+<rect x="1070.7" y="1252.6" width="31.4" height="55.9" fill="#8fb3c9" />
+<rect x="1068.4" y="1257.8" width="36.0" height="2.3" fill="#2b3f5c" />
+<polygon points="1101.0,1253.7 1091.3,1253.7 1101.0,1279.8" fill="#ffffff" opacity="0.2"/>
+<rect x="1118.8" y="1250.3" width="93.6" height="47.5" fill="#ffffff" />
+<rect x="1121.1" y="1252.6" width="89.0" height="42.9" fill="#8fb3c9" />
+<rect x="1180.0" y="1250.3" width="2.3" height="47.5" fill="#ffffff" />
+<rect x="1148.8" y="1250.3" width="2.3" height="47.5" fill="#ffffff" />
+<polygon points="1209.0,1253.7 1182.0,1253.7 1209.0,1274.0" fill="#ffffff" opacity="0.2"/>
+<rect x="960.4" y="1250.3" width="93.6" height="47.5" fill="#ffffff" />
+<rect x="962.7" y="1252.6" width="89.0" height="42.9" fill="#8fb3c9" />
+<rect x="1021.6" y="1250.3" width="2.3" height="47.5" fill="#ffffff" />
+<rect x="990.4" y="1250.3" width="2.3" height="47.5" fill="#ffffff" />
+<polygon points="1050.6,1253.7 1023.6,1253.7 1050.6,1274.0" fill="#ffffff" opacity="0.2"/>
+<rect x="1199.0" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 1199.0 1248.9 A 6.7 4.0 0 0 0 1212.4 1248.9 Z" fill="#86a9c4"/>
+<rect x="1185.7" y="1241.0" width="13.4" height="7.9" fill="#ffffff" />
+<path d="M 1185.7 1248.9 A 6.7 4.0 0 0 0 1199.0 1248.9 Z" fill="#ffffff"/>
+<rect x="1172.3" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 1172.3 1248.9 A 6.7 4.0 0 0 0 1185.7 1248.9 Z" fill="#86a9c4"/>
+<rect x="1158.9" y="1241.0" width="13.4" height="7.9" fill="#ffffff" />
+<path d="M 1158.9 1248.9 A 6.7 4.0 0 0 0 1172.3 1248.9 Z" fill="#ffffff"/>
+<rect x="1145.5" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 1145.5 1248.9 A 6.7 4.0 0 0 0 1158.9 1248.9 Z" fill="#86a9c4"/>
+<rect x="1132.2" y="1241.0" width="13.4" height="7.9" fill="#ffffff" />
+<path d="M 1132.2 1248.9 A 6.7 4.0 0 0 0 1145.5 1248.9 Z" fill="#ffffff"/>
+<rect x="1118.8" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 1118.8 1248.9 A 6.7 4.0 0 0 0 1132.2 1248.9 Z" fill="#86a9c4"/>
+<rect x="1118.8" y="1241.0" width="93.6" height="1.1" fill="#000000" opacity="0.15"/>
+<rect x="1040.6" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 1040.6 1248.9 A 6.7 4.0 0 0 0 1054.0 1248.9 Z" fill="#86a9c4"/>
+<rect x="1027.3" y="1241.0" width="13.4" height="7.9" fill="#ffffff" />
+<path d="M 1027.3 1248.9 A 6.7 4.0 0 0 0 1040.6 1248.9 Z" fill="#ffffff"/>
+<rect x="1013.9" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 1013.9 1248.9 A 6.7 4.0 0 0 0 1027.3 1248.9 Z" fill="#86a9c4"/>
+<rect x="1000.5" y="1241.0" width="13.4" height="7.9" fill="#ffffff" />
+<path d="M 1000.5 1248.9 A 6.7 4.0 0 0 0 1013.9 1248.9 Z" fill="#ffffff"/>
+<rect x="987.1" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 987.1 1248.9 A 6.7 4.0 0 0 0 1000.5 1248.9 Z" fill="#86a9c4"/>
+<rect x="973.8" y="1241.0" width="13.4" height="7.9" fill="#ffffff" />
+<path d="M 973.8 1248.9 A 6.7 4.0 0 0 0 987.1 1248.9 Z" fill="#ffffff"/>
+<rect x="960.4" y="1241.0" width="13.4" height="7.9" fill="#86a9c4" />
+<path d="M 960.4 1248.9 A 6.7 4.0 0 0 0 973.8 1248.9 Z" fill="#86a9c4"/>
+<rect x="960.4" y="1241.0" width="93.6" height="1.1" fill="#000000" opacity="0.15"/>
+<rect x="654.4" y="1152.4" width="288.0" height="158.4" fill="#d3975f" />
+<polygon points="951.0,1152.4 645.8,1152.4 679.6,1112.8 917.2,1112.8" fill="url(#tiles)" />
+<rect x="645.8" y="1151.0" width="305.3" height="3.6" fill="#a6533a" />
+<rect x="933.4" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="910.0" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="886.6" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="863.2" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="839.8" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="816.4" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="793.0" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="769.6" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="746.2" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="722.8" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="699.4" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="676.0" y="1154.6" width="3.6" height="5.0" fill="#5a3a2a" />
+<rect x="894.5" y="1174.0" width="23.8" height="40.3" fill="#f4f1ea" />
+<rect x="896.8" y="1176.3" width="19.2" height="35.7" fill="#8fb3c9" />
+<rect x="894.5" y="1190.1" width="23.8" height="2.3" fill="#f4f1ea" />
+<polygon points="914.9,1177.4 908.8,1177.4 914.9,1194.4" fill="#ffffff" opacity="0.2"/>
+<rect x="918.6" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="919.4" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="919.4" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="919.4" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="919.4" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="919.4" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="919.4" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="919.4" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="919.4" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="881.9" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="882.6" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="882.6" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="882.6" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="882.6" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="882.6" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="882.6" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="882.6" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="882.6" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<polyline points="920.1,1205.7 892.7,1205.7" fill="none" stroke="#222" stroke-width="1.5" />
+<polyline points="919.4,1215.0 919.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="912.9,1215.0 912.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="906.4,1215.0 906.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="899.9,1215.0 899.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="893.4,1215.0 893.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<rect x="822.5" y="1174.0" width="23.8" height="40.3" fill="#f4f1ea" />
+<rect x="824.8" y="1176.3" width="19.2" height="35.7" fill="#8fb3c9" />
+<rect x="822.5" y="1190.1" width="23.8" height="2.3" fill="#f4f1ea" />
+<polygon points="842.9,1177.4 836.8,1177.4 842.9,1194.4" fill="#ffffff" opacity="0.2"/>
+<rect x="846.6" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="847.4" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="847.4" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="847.4" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="847.4" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="847.4" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="847.4" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="847.4" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="847.4" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="809.9" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="810.6" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="810.6" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="810.6" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="810.6" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="810.6" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="810.6" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="810.6" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="810.6" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<polyline points="848.1,1205.7 820.7,1205.7" fill="none" stroke="#222" stroke-width="1.5" />
+<polyline points="847.4,1215.0 847.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="840.9,1215.0 840.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="834.4,1215.0 834.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="827.9,1215.0 827.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="821.4,1215.0 821.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<rect x="750.5" y="1174.0" width="23.8" height="40.3" fill="#f4f1ea" />
+<rect x="752.8" y="1176.3" width="19.2" height="35.7" fill="#8fb3c9" />
+<rect x="750.5" y="1190.1" width="23.8" height="2.3" fill="#f4f1ea" />
+<polygon points="770.9,1177.4 764.8,1177.4 770.9,1194.4" fill="#ffffff" opacity="0.2"/>
+<rect x="774.6" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="775.4" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="775.4" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="775.4" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="775.4" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="775.4" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="775.4" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="775.4" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="775.4" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="737.9" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="738.6" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="738.6" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="738.6" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="738.6" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="738.6" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="738.6" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="738.6" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="738.6" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<polyline points="776.1,1205.7 748.7,1205.7" fill="none" stroke="#222" stroke-width="1.5" />
+<polyline points="775.4,1215.0 775.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="768.9,1215.0 768.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="762.4,1215.0 762.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="755.9,1215.0 755.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="749.4,1215.0 749.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<rect x="678.5" y="1174.0" width="23.8" height="40.3" fill="#f4f1ea" />
+<rect x="680.8" y="1176.3" width="19.2" height="35.7" fill="#8fb3c9" />
+<rect x="678.5" y="1190.1" width="23.8" height="2.3" fill="#f4f1ea" />
+<polygon points="698.9,1177.4 692.8,1177.4 698.9,1194.4" fill="#ffffff" opacity="0.2"/>
+<rect x="702.6" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="703.4" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="703.4" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="703.4" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="703.4" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="703.4" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="703.4" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="703.4" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="703.4" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="665.9" y="1174.0" width="12.2" height="40.3" fill="#41603f" />
+<rect x="666.6" y="1210.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="666.6" y="1206.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="666.6" y="1201.9" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="666.6" y="1197.6" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="666.6" y="1193.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="666.6" y="1189.0" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="666.6" y="1184.7" width="10.8" height="0.9" fill="#2f4a2e" />
+<rect x="666.6" y="1180.3" width="10.8" height="0.9" fill="#2f4a2e" />
+<polyline points="704.1,1205.7 676.7,1205.7" fill="none" stroke="#222" stroke-width="1.5" />
+<polyline points="703.4,1215.0 703.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="696.9,1215.0 696.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="690.4,1215.0 690.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="683.9,1215.0 683.9,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<polyline points="677.4,1215.0 677.4,1205.7" fill="none" stroke="#222" stroke-width="1.0" />
+<rect x="654.4" y="1305.0" width="288.0" height="5.8" fill="#b98552" />
+<path d="M 865.4 1305.0 L 865.4 1250.3 A 26.6 26.6 0 0 1 918.6 1250.3 L 918.6 1305.0 Z" fill="#e8d2b4" />
+<path d="M 868.2 1305.0 L 868.2 1250.3 A 23.8 23.8 0 0 1 915.8 1250.3 L 915.8 1305.0 Z" fill="#41603f" />
+<path d="M 871.1 1305.0 L 871.1 1250.3 A 20.9 20.9 0 0 1 912.9 1250.3 L 912.9 1305.0 Z" fill="#6d8fa3" />
+<rect x="890.9" y="1229.4" width="2.2" height="75.6" fill="#41603f" />
+<path d="M 771.8 1305.0 L 771.8 1250.3 A 26.6 26.6 0 0 1 825.0 1250.3 L 825.0 1305.0 Z" fill="#e8d2b4" />
+<path d="M 774.6 1305.0 L 774.6 1250.3 A 23.8 23.8 0 0 1 822.2 1250.3 L 822.2 1305.0 Z" fill="#41603f" />
+<path d="M 777.5 1305.0 L 777.5 1250.3 A 20.9 20.9 0 0 1 819.3 1250.3 L 819.3 1305.0 Z" fill="#6d8fa3" />
+<rect x="797.3" y="1229.4" width="2.2" height="75.6" fill="#41603f" />
+<path d="M 678.2 1305.0 L 678.2 1250.3 A 26.6 26.6 0 0 1 731.4 1250.3 L 731.4 1305.0 Z" fill="#e8d2b4" />
+<path d="M 681.0 1305.0 L 681.0 1250.3 A 23.8 23.8 0 0 1 728.6 1250.3 L 728.6 1305.0 Z" fill="#41603f" />
+<path d="M 683.9 1305.0 L 683.9 1250.3 A 20.9 20.9 0 0 1 725.7 1250.3 L 725.7 1305.0 Z" fill="#6d8fa3" />
+<rect x="703.7" y="1229.4" width="2.2" height="75.6" fill="#41603f" />
+<rect x="844.3" y="1250.3" width="1.7" height="5.8" fill="#222" />
+<polygon points="849.2,1260.4 841.2,1260.4 842.3,1253.9 848.1,1253.9" fill="#f3d98a" stroke="#222" stroke-width="1"/>
+<rect x="750.7" y="1250.3" width="1.7" height="5.8" fill="#222" />
+<polygon points="755.6,1260.4 747.6,1260.4 748.7,1253.9 754.5,1253.9" fill="#f3d98a" stroke="#222" stroke-width="1"/>
+<text x="798.4" y="1223.0" font-size="12.0" text-anchor="middle" dominant-baseline="central" fill="#5a2a1c" font-weight="700" letter-spacing="3" font-family="Georgia, serif">TRATTORIA</text>
+<rect x="366.4" y="1120.7" width="288.0" height="190.1" fill="#4d3f3a" />
+<rect x="366.4" y="1120.7" width="288.0" height="190.1" fill="url(#brickp)" />
+<rect x="363.5" y="1131.5" width="293.8" height="6.5" fill="#d6cebe" />
+<rect x="363.5" y="1116.4" width="293.8" height="4.3" fill="#d6cebe" />
+<rect x="366.4" y="1305.0" width="288.0" height="5.8" fill="#3b3c42" />
+<path d="M 570.2 1214.3 L 570.2 1162.5 A 33.8 33.8 0 0 1 637.8 1162.5 L 637.8 1214.3 Z" fill="#6a5650" />
+<path d="M 573.8 1212.9 L 573.8 1162.5 A 30.2 30.2 0 0 1 634.2 1162.5 L 634.2 1212.9 Z" fill="#2a2b2f" />
+<rect x="575.2" y="1159.6" width="57.6" height="51.8" fill="#2a2b2f" />
+<rect x="576.8" y="1161.2" width="54.4" height="48.7" fill="#8fb3c9" />
+<rect x="617.6" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="603.2" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="588.8" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="575.2" y="1193.4" width="57.6" height="1.6" fill="#2a2b2f" />
+<rect x="575.2" y="1176.1" width="57.6" height="1.6" fill="#2a2b2f" />
+<polygon points="630.1,1162.3 613.9,1162.3 630.1,1184.5" fill="#ffffff" opacity="0.2"/>
+<path d="M 476.6 1214.3 L 476.6 1162.5 A 33.8 33.8 0 0 1 544.2 1162.5 L 544.2 1214.3 Z" fill="#6a5650" />
+<path d="M 480.2 1212.9 L 480.2 1162.5 A 30.2 30.2 0 0 1 540.6 1162.5 L 540.6 1212.9 Z" fill="#2a2b2f" />
+<rect x="481.6" y="1159.6" width="57.6" height="51.8" fill="#2a2b2f" />
+<rect x="483.2" y="1161.2" width="54.4" height="48.7" fill="#8fb3c9" />
+<rect x="524.0" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="509.6" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="495.2" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="481.6" y="1193.4" width="57.6" height="1.6" fill="#2a2b2f" />
+<rect x="481.6" y="1176.1" width="57.6" height="1.6" fill="#2a2b2f" />
+<polygon points="536.5,1162.3 520.3,1162.3 536.5,1184.5" fill="#ffffff" opacity="0.2"/>
+<path d="M 383.0 1214.3 L 383.0 1162.5 A 33.8 33.8 0 0 1 450.6 1162.5 L 450.6 1214.3 Z" fill="#6a5650" />
+<path d="M 386.6 1212.9 L 386.6 1162.5 A 30.2 30.2 0 0 1 447.0 1162.5 L 447.0 1212.9 Z" fill="#2a2b2f" />
+<rect x="388.0" y="1159.6" width="57.6" height="51.8" fill="#2a2b2f" />
+<rect x="389.6" y="1161.2" width="54.4" height="48.7" fill="#8fb3c9" />
+<rect x="430.4" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="416.0" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="401.6" y="1159.6" width="1.6" height="51.8" fill="#2a2b2f" />
+<rect x="388.0" y="1193.4" width="57.6" height="1.6" fill="#2a2b2f" />
+<rect x="388.0" y="1176.1" width="57.6" height="1.6" fill="#2a2b2f" />
+<polygon points="442.9,1162.3 426.7,1162.3 442.9,1184.5" fill="#ffffff" opacity="0.2"/>
+<rect x="420.4" y="1235.9" width="223.2" height="69.1" fill="#2a2b2f" />
+<rect x="422.2" y="1237.7" width="219.6" height="65.5" fill="#8fb3c9" />
+<rect x="620.4" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="598.1" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="575.7" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="553.4" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="531.1" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="508.8" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="486.5" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="464.1" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="441.8" y="1235.9" width="1.8" height="69.1" fill="#2a2b2f" />
+<rect x="420.4" y="1250.9" width="223.2" height="1.8" fill="#2a2b2f" />
+<polygon points="640.7,1238.8 574.8,1238.8 640.7,1268.8" fill="#ffffff" opacity="0.2"/>
+<rect x="384.4" y="1246.0" width="33.1" height="64.8" fill="#2a2b2f" />
+<rect x="386.7" y="1248.3" width="28.5" height="60.2" fill="#8fb3c9" />
+<rect x="384.4" y="1250.6" width="33.1" height="2.3" fill="#2a2b2f" />
+<polygon points="414.1,1249.4 405.3,1249.4 414.1,1277.5" fill="#ffffff" opacity="0.2"/>
+<rect x="370.0" y="1229.4" width="280.8" height="5.0" fill="#2a2b2f" />
+<text x="510.4" y="1222.2" font-size="15.0" text-anchor="middle" dominant-baseline="central" fill="#ffd99a" font-weight="800" letter-spacing="6">GRILL</text>
+<rect x="1550.7" y="1228.7" width="3.2" height="82.1" fill="#2b2b2e" />
+<rect x="1548.3" y="1304.3" width="7.9" height="6.5" fill="#2b2b2e" />
+<polygon points="1557.6,1228.7 1546.8,1228.7 1548.6,1218.6 1555.8,1218.6" fill="#f3d98a" stroke="#2b2b2e" stroke-width="1.2"/>
+<polygon points="1556.6,1218.6 1547.9,1218.6 1552.2,1214.3" fill="#2b2b2e" />
+<g opacity="0.3">
+<rect x="1351.2" y="1228.7" width="3.2" height="82.1" fill="#2b2b2e" />
+<rect x="1348.8" y="1304.3" width="7.9" height="6.5" fill="#2b2b2e" />
+<polygon points="1358.2,1228.7 1347.4,1228.7 1349.2,1218.6 1356.4,1218.6" fill="#f3d98a" stroke="#2b2b2e" stroke-width="1.2"/>
+<polygon points="1357.1,1218.6 1348.5,1218.6 1352.8,1214.3" fill="#2b2b2e" />
+<rect x="1092.0" y="1228.7" width="3.2" height="82.1" fill="#2b2b2e" />
+<rect x="1089.6" y="1304.3" width="7.9" height="6.5" fill="#2b2b2e" />
+<polygon points="1099.0,1228.7 1088.2,1228.7 1090.0,1218.6 1097.2,1218.6" fill="#f3d98a" stroke="#2b2b2e" stroke-width="1.2"/>
+<polygon points="1097.9,1218.6 1089.3,1218.6 1093.6,1214.3" fill="#2b2b2e" />
+<rect x="775.2" y="1228.7" width="3.2" height="82.1" fill="#2b2b2e" />
+<rect x="772.8" y="1304.3" width="7.9" height="6.5" fill="#2b2b2e" />
+<polygon points="782.2,1228.7 771.4,1228.7 773.2,1218.6 780.4,1218.6" fill="#f3d98a" stroke="#2b2b2e" stroke-width="1.2"/>
+<polygon points="781.1,1218.6 772.5,1218.6 776.8,1214.3" fill="#2b2b2e" />
+<rect x="516.0" y="1228.7" width="3.2" height="82.1" fill="#2b2b2e" />
+<rect x="513.6" y="1304.3" width="7.9" height="6.5" fill="#2b2b2e" />
+<polygon points="523.0,1228.7 512.2,1228.7 514.0,1218.6 521.2,1218.6" fill="#f3d98a" stroke="#2b2b2e" stroke-width="1.2"/>
+<polygon points="521.9,1218.6 513.3,1218.6 517.6,1214.3" fill="#2b2b2e" />
+</g>
+<line x1="1417.6" y1="1310.8" x2="1417.6" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="1417.6" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="1288.0" y1="1310.8" x2="1288.0" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="1288.0" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="1158.4" y1="1310.8" x2="1158.4" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="1158.4" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="1028.8" y1="1310.8" x2="1028.8" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="1028.8" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="841.6" y1="1310.8" x2="841.6" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="841.6" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="712.0" y1="1310.8" x2="712.0" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="712.0" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="582.4" y1="1310.8" x2="582.4" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="582.4" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="452.8" y1="1310.8" x2="452.8" y2="1246.0" stroke="#5a4a3a" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+<ellipse cx="452.8" cy="1202.8" rx="44.6" ry="50.4" fill="#3f6b32" fill-opacity="0.08" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="1367.9" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="1391.0,1258.2 1346.3,1258.2 1368.6,1246.7" fill="#2f5a44" opacity="0.9"/>
+<rect x="1346.3" y="1258.2" width="44.6" height="2.5" fill="#2f5a44" opacity="0.9"/>
+<rect x="1359.3" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="1367.9" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="1316.1" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="1339.1,1258.2 1294.5,1258.2 1316.8,1246.7" fill="#2f5a44" opacity="0.9"/>
+<rect x="1294.5" y="1258.2" width="44.6" height="2.5" fill="#2f5a44" opacity="0.9"/>
+<rect x="1307.4" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="1316.1" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="1264.2" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="1287.3,1258.2 1242.6,1258.2 1265.0,1246.7" fill="#2f5a44" opacity="0.9"/>
+<rect x="1242.6" y="1258.2" width="44.6" height="2.5" fill="#2f5a44" opacity="0.9"/>
+<rect x="1255.6" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="1264.2" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="1190.8" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="1213.8,1258.2 1169.2,1258.2 1191.5,1246.7" fill="#5f88aa" opacity="0.9"/>
+<rect x="1169.2" y="1258.2" width="44.6" height="2.5" fill="#5f88aa" opacity="0.9"/>
+<rect x="1182.2" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="1190.8" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="1139.0" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="1162.0,1258.2 1117.4,1258.2 1139.7,1246.7" fill="#5f88aa" opacity="0.9"/>
+<rect x="1117.4" y="1258.2" width="44.6" height="2.5" fill="#5f88aa" opacity="0.9"/>
+<rect x="1130.3" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="1139.0" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="1032.4" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="1055.4,1258.2 1010.8,1258.2 1033.1,1246.7" fill="#5f88aa" opacity="0.9"/>
+<rect x="1010.8" y="1258.2" width="44.6" height="2.5" fill="#5f88aa" opacity="0.9"/>
+<rect x="1023.8" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="1032.4" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="980.6" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="1003.6,1258.2 959.0,1258.2 981.3,1246.7" fill="#5f88aa" opacity="0.9"/>
+<rect x="959.0" y="1258.2" width="44.6" height="2.5" fill="#5f88aa" opacity="0.9"/>
+<rect x="971.9" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="980.6" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="902.8" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="925.8,1258.2 881.2,1258.2 903.5,1246.7" fill="#e9dfc6" opacity="0.9"/>
+<rect x="881.2" y="1258.2" width="44.6" height="2.5" fill="#e9dfc6" opacity="0.9"/>
+<rect x="894.2" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="902.8" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="851.0" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="874.0,1258.2 829.4,1258.2 851.7,1246.7" fill="#e9dfc6" opacity="0.9"/>
+<rect x="829.4" y="1258.2" width="44.6" height="2.5" fill="#e9dfc6" opacity="0.9"/>
+<rect x="842.3" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="851.0" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="744.4" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="767.4,1258.2 722.8,1258.2 745.1,1246.7" fill="#e9dfc6" opacity="0.9"/>
+<rect x="722.8" y="1258.2" width="44.6" height="2.5" fill="#e9dfc6" opacity="0.9"/>
+<rect x="735.8" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="744.4" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="692.6" y="1255.4" width="1.4" height="55.4" fill="#4a4a4a" />
+<polygon points="715.6,1258.2 671.0,1258.2 693.3,1246.7" fill="#e9dfc6" opacity="0.9"/>
+<rect x="671.0" y="1258.2" width="44.6" height="2.5" fill="#e9dfc6" opacity="0.9"/>
+<rect x="683.9" y="1292.1" width="18.7" height="1.4" fill="#5a5a5a" />
+<rect x="692.6" y="1293.5" width="1.4" height="17.3" fill="#5a5a5a" />
+<rect x="644.3" y="1248.9" width="2.9" height="61.9" fill="#2a2b2f" />
+<rect x="431.2" y="1248.9" width="2.9" height="61.9" fill="#2a2b2f" />
+<rect x="431.2" y="1248.9" width="216.0" height="2.2" fill="#2a2b2f" />
+<circle cx="640.0" cy="1253.2" r="1.8" fill="#ffe29a" />
+<circle cx="625.6" cy="1254.1" r="1.8" fill="#ffe29a" />
+<circle cx="611.2" cy="1254.7" r="1.8" fill="#ffe29a" />
+<circle cx="596.8" cy="1255.0" r="1.8" fill="#ffe29a" />
+<circle cx="582.4" cy="1254.8" r="1.8" fill="#ffe29a" />
+<circle cx="568.0" cy="1254.3" r="1.8" fill="#ffe29a" />
+<circle cx="553.6" cy="1253.5" r="1.8" fill="#ffe29a" />
+<circle cx="539.2" cy="1252.6" r="1.8" fill="#ffe29a" />
+<circle cx="524.8" cy="1251.8" r="1.8" fill="#ffe29a" />
+<circle cx="510.4" cy="1251.4" r="1.8" fill="#ffe29a" />
+<circle cx="496.0" cy="1251.5" r="1.8" fill="#ffe29a" />
+<circle cx="481.6" cy="1251.9" r="1.8" fill="#ffe29a" />
+<circle cx="467.2" cy="1252.7" r="1.8" fill="#ffe29a" />
+<circle cx="452.8" cy="1253.6" r="1.8" fill="#ffe29a" />
+<circle cx="438.4" cy="1254.4" r="1.8" fill="#ffe29a" />
+<rect x="1475.8" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="1471.2" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="1469.4" y="1279.8" width="11.5" height="15.1" fill="#a65a4a" rx="2"/>
+<circle cx="1475.2" cy="1276.2" r="3.6" fill="#c99a78" />
+<rect x="1317.4" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="1312.8" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="1311.0" y="1279.8" width="11.5" height="15.1" fill="#4f6f8f" rx="2"/>
+<circle cx="1316.8" cy="1276.2" r="3.6" fill="#c99a78" />
+<rect x="1288.7" y="1300.0" width="13.0" height="5.4" fill="#c49a64" rx="2"/>
+<rect x="1299.5" y="1305.0" width="1.4" height="5.8" fill="#c49a64" />
+<rect x="1297.0" y="1305.0" width="1.4" height="5.8" fill="#c49a64" />
+<rect x="1292.0" y="1305.0" width="1.4" height="5.8" fill="#c49a64" />
+<rect x="1289.4" y="1305.0" width="1.4" height="5.8" fill="#c49a64" />
+<circle cx="1302.8" cy="1298.2" r="3.0" fill="#c49a64" />
+<rect x="1072.6" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="1068.0" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="1066.2" y="1279.8" width="11.5" height="15.1" fill="#7a8a5a" rx="2"/>
+<circle cx="1072.0" cy="1276.2" r="3.6" fill="#c99a78" />
+<rect x="1058.2" y="1298.9" width="2.3" height="11.9" fill="#3b3f46" />
+<rect x="1054.7" y="1298.9" width="2.3" height="11.9" fill="#3b3f46" />
+<rect x="1053.5" y="1288.5" width="8.3" height="10.9" fill="#c08a5a" rx="2"/>
+<circle cx="1057.6" cy="1285.9" r="2.6" fill="#c99a78" />
+<rect x="813.4" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="808.8" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="807.0" y="1279.8" width="11.5" height="15.1" fill="#6a5a8a" rx="2"/>
+<circle cx="812.8" cy="1276.2" r="3.6" fill="#c99a78" />
+<rect x="561.4" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="556.8" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="555.0" y="1279.8" width="11.5" height="15.1" fill="#3f6f6f" rx="2"/>
+<circle cx="560.8" cy="1276.2" r="3.6" fill="#c99a78" />
+<rect x="467.8" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="463.2" y="1294.2" width="3.4" height="16.6" fill="#3b3f46" />
+<rect x="461.4" y="1279.8" width="11.5" height="15.1" fill="#8a6a4a" rx="2"/>
+<circle cx="467.2" cy="1276.2" r="3.6" fill="#c99a78" />
+<rect x="64.0" y="1310.8" width="1512.0" height="6.0" fill="#d8cdb4" />
+<rect x="1518.4" y="1310.8" width="57.6" height="6.0" fill="#c9ccd1" />
+<line x1="54.0" y1="1310.8" x2="62.0" y2="1310.8" stroke="#999" stroke-width="1"/><text x="51.0" y="1310.8" font-size="10" fill="#777" text-anchor="end" dominant-baseline="central">0</text>
+<line x1="54.0" y1="1238.8" x2="62.0" y2="1238.8" stroke="#999" stroke-width="1"/><text x="51.0" y="1238.8" font-size="10" fill="#777" text-anchor="end" dominant-baseline="central">10</text>
+<line x1="54.0" y1="1166.8" x2="62.0" y2="1166.8" stroke="#999" stroke-width="1"/><text x="51.0" y="1166.8" font-size="10" fill="#777" text-anchor="end" dominant-baseline="central">20</text>
+<line x1="54.0" y1="1138.0" x2="62.0" y2="1138.0" stroke="#999" stroke-width="1"/><text x="51.0" y="1138.0" font-size="10" fill="#777" text-anchor="end" dominant-baseline="central">24</text>
+<line x1="54.0" y1="1109.2" x2="62.0" y2="1109.2" stroke="#999" stroke-width="1"/><text x="51.0" y="1109.2" font-size="10" fill="#777" text-anchor="end" dominant-baseline="central">28</text>
+<text x="1338.4" y="1332.8" font-size="13" text-anchor="middle" font-weight="700">Coffee shop · 30 wide</text>
+<text x="1338.4" y="1347.8" font-size="10.5" text-anchor="middle" fill="#555">red brick, 24 high, a green front</text>
+<text x="1086.4" y="1332.8" font-size="13" text-anchor="middle" font-weight="700">Bakery · 40 wide</text>
+<text x="1086.4" y="1347.8" font-size="10.5" text-anchor="middle" fill="#555">cream, a Dutch gable to 28</text>
+<text x="798.4" y="1332.8" font-size="13" text-anchor="middle" font-weight="700">Trattoria · 40 wide</text>
+<text x="798.4" y="1347.8" font-size="10.5" text-anchor="middle" fill="#555">ochre, a tile roof to 27</text>
+<text x="510.4" y="1332.8" font-size="13" text-anchor="middle" font-weight="700">Grill · 40 wide</text>
+<text x="510.4" y="1347.8" font-size="10.5" text-anchor="middle" fill="#555">dark brick, steel, 27 high</text>
+<text x="1572.0" y="1332.8" font-size="10.0" text-anchor="end" fill="#666">the boulevard</text>
+<text x="66.0" y="1084.0" font-size="10.5" fill="#666">In front, faint: the square's maples (dashed, their crowns start 8 up) and its lamps. The names on the fronts wait for Julie.</text>
+<rect x="24.0" y="1414.0" width="1592.0" height="300.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="40.0" y="1442.0" font-size="11.5" font-weight="700" fill="#1d1d1d">The coffee shop · 30 × 35</text>
+<text x="40.0" y="1459.5" font-size="11.5" fill="#333">Names: Bridge Square Coffee, or Fountain Coffee House</text>
+<text x="40.0" y="1477.0" font-size="11.5" fill="#333">Ms. Sterling, kept for it (her role is Julie's to give)</text>
+<text x="40.0" y="1494.5" font-size="11.5" fill="#333">Red brick, two storeys, a deep green shopfront with</text>
+<text x="40.0" y="1512.0" font-size="11.5" fill="#333">gold letters, a green-and-cream striped awning; its</text>
+<text x="40.0" y="1529.5" font-size="11.5" fill="#333">door on the corner, windows on the boulevard side</text>
+<text x="40.0" y="1564.5" font-size="11.5" font-weight="700" fill="#1d1d1d">Inside</text>
+<text x="40.0" y="1582.0" font-size="11.5" fill="#333">Seats by the windows and two soft chairs; the counter:</text>
+<text x="40.0" y="1599.5" font-size="11.5" fill="#333">coffee machine, cake case, till; a small kitchen, the</text>
+<text x="40.0" y="1617.0" font-size="11.5" fill="#333">store and a washroom</text>
+<text x="40.0" y="1652.0" font-size="11.5" font-weight="700" fill="#1d1d1d">Terrace</text>
+<text x="40.0" y="1669.5" font-size="11.5" fill="#333">6 tables under green parasols</text>
+<text x="436.0" y="1442.0" font-size="11.5" font-weight="700" fill="#1d1d1d">The bakery · 40 × 35</text>
+<text x="436.0" y="1459.5" font-size="11.5" fill="#333">Names: Morning Loaf Bakery, or Bridge Square Bakery</text>
+<text x="436.0" y="1494.5" font-size="11.5" fill="#333">Cream render under a curved Dutch gable, a powder-</text>
+<text x="436.0" y="1512.0" font-size="11.5" fill="#333">blue shopfront, blue-and-white scalloped awnings,</text>
+<text x="436.0" y="1529.5" font-size="11.5" fill="#333">window boxes</text>
+<text x="436.0" y="1564.5" font-size="11.5" font-weight="700" fill="#1d1d1d">Inside</text>
+<text x="436.0" y="1582.0" font-size="11.5" fill="#333">The shop: bread racks, the cake case, the till; behind</text>
+<text x="436.0" y="1599.5" font-size="11.5" fill="#333">glass the bakehouse (oven, mixer, proofer, bench),</text>
+<text x="436.0" y="1617.0" font-size="11.5" fill="#333">the store, a cold room, cake dispatch at the back.</text>
+<text x="436.0" y="1634.5" font-size="11.5" fill="#333">The Cake job's cakes come from here once it's built</text>
+<text x="436.0" y="1652.0" font-size="11.5" font-weight="700" fill="#1d1d1d">Terrace</text>
+<text x="436.0" y="1669.5" font-size="11.5" fill="#333">8 tables under blue parasols</text>
+<text x="832.0" y="1442.0" font-size="11.5" font-weight="700" fill="#1d1d1d">The trattoria · 40 × 35</text>
+<text x="832.0" y="1459.5" font-size="11.5" fill="#333">Names: Trattoria Fontana, or Piazza Kitchen</text>
+<text x="832.0" y="1494.5" font-size="11.5" fill="#333">Warm ochre plaster, three tall arched doors onto the</text>
+<text x="832.0" y="1512.0" font-size="11.5" fill="#333">terrace, green shutters, a terracotta tile roof on</text>
+<text x="832.0" y="1529.5" font-size="11.5" fill="#333">brackets, lanterns</text>
+<text x="832.0" y="1564.5" font-size="11.5" font-weight="700" fill="#1d1d1d">Inside</text>
+<text x="832.0" y="1582.0" font-size="11.5" fill="#333">The dining room (about 32 seats) round a wood-fired</text>
+<text x="832.0" y="1599.5" font-size="11.5" fill="#333">pizza oven at the pass; the kitchen, cold room,</text>
+<text x="832.0" y="1617.0" font-size="11.5" fill="#333">store and two washrooms behind</text>
+<text x="832.0" y="1652.0" font-size="11.5" font-weight="700" fill="#1d1d1d">Terrace</text>
+<text x="832.0" y="1669.5" font-size="11.5" fill="#333">8 tables under cream parasols</text>
+<text x="1228.0" y="1442.0" font-size="11.5" font-weight="700" fill="#1d1d1d">The grill · 40 × 35</text>
+<text x="1228.0" y="1459.5" font-size="11.5" fill="#333">Names: Westbridge Grill, or The Square Grill</text>
+<text x="1228.0" y="1494.5" font-size="11.5" fill="#333">Dark brick with a stone cornice, black steel windows</text>
+<text x="1228.0" y="1512.0" font-size="11.5" fill="#333">and canopy, its name in warm letters on the canopy</text>
+<text x="1228.0" y="1529.5" font-size="11.5" fill="#333">(lit by its material: no light)</text>
+<text x="1228.0" y="1564.5" font-size="11.5" font-weight="700" fill="#1d1d1d">Inside</text>
+<text x="1228.0" y="1582.0" font-size="11.5" fill="#333">A bar along one wall, booths along the other, tables</text>
+<text x="1228.0" y="1599.5" font-size="11.5" fill="#333">between; the open grill at the back; the kitchen,</text>
+<text x="1228.0" y="1617.0" font-size="11.5" fill="#333">cold room and washrooms</text>
+<text x="1228.0" y="1652.0" font-size="11.5" font-weight="700" fill="#1d1d1d">Terrace</text>
+<text x="1228.0" y="1669.5" font-size="11.5" fill="#333">8 tables under a steel frame with festoon lights</text>
+<rect x="24.0" y="1730.0" width="1592.0" height="196.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="40.0" y="1758.0" font-size="12.0" font-weight="700" fill="#1d1d1d">Built as Westbridge builds</text>
+<text x="40.0" y="1777.0" font-size="12.0" fill="#333">• Each place under 2,000 parts and 16 lights, none casting shadows; the upper floors closed (blinds and a lamp, as Town Hall's).</text>
+<text x="40.0" y="1796.0" font-size="12.0" fill="#333">• Signs, the awnings' stripes and the festoon lights glow by their material; no Metal on anything seen (it reads brass on phones).</text>
+<text x="40.0" y="1815.0" font-size="12.0" fill="#333">• The greybox's row and its twelve terrace tables are set aside, not deleted. Nothing on the square moves without Julie's yes.</text>
+<text x="40.0" y="1834.0" font-size="12.0" fill="#333">• From the library: the café sets, Copper Spoon's kitchen and cakes, the place settings, Maple Market's bread racks, the Travel Center's</text>
+<text x="40.0" y="1853.0" font-size="12.0" fill="#333">  brewer, coolers and till, the bins. New: a coffee machine, a pastry case, parasols, bar stools, booths, a pizza oven (the list: the proposal, section 5).</text>
+<text x="830.0" y="1758.0" font-size="12.0" font-weight="700" fill="#d9822b">For Julie</text>
+<text x="830.0" y="1777.0" font-size="12.0" fill="#333">1. The order along the row: coffee shop on the boulevard corner, then the bakery,</text>
+<text x="830.0" y="1796.0" font-size="12.0" fill="#333">   the trattoria and the grill by the event space (the morning places where people</text>
+<text x="830.0" y="1815.0" font-size="12.0" fill="#333">   arrive, the evening ones by the events).</text>
+<text x="830.0" y="1834.0" font-size="12.0" fill="#333">2. The terraces on the square's south walk, and the benches and bins that give way.</text>
+<text x="830.0" y="1853.0" font-size="12.0" fill="#333">3. A name for each place (two each, checked against real companies).</text>
+<text x="830.0" y="1872.0" font-size="12.0" fill="#333">4. The service lane behind, in from the boulevard and out by a new drive.</text></svg>
