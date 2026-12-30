@@ -4306,8 +4306,8 @@ Jobs.CreekTrailLeaves.steps[1].label = "Blow the leaves off the trail"
 Jobs.CreekTrailLeaves.steps[1].coverage = 0.9
 addSteps("CreekTrailLeaves", "GroundsCleanup", "CreekTrailLitter", "Pick up the litter beside it")
 Jobs.CreekTrailLeaves.steps[2].cellSize = 3
--- (110 s of its 120 in Studio, 2026-12-29, with 51 to water: 63 at 1.2 a second make it 120)
-gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 0.65, 0.66)
+-- (in Studio, 2026-12-29: 110 s of its 120 with 51 to water, 130 s with 61)
+gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 0.65, 0.6)
 
 -- L. (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26: "level 10 is good and approved. we could have the
 -- same level 11- 2 dogs, level 13- 3 dogs", and the dogs and owners on 2026-12-27) Dog walks from Level 10
