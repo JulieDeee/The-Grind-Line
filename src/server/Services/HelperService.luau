@@ -39,7 +39,7 @@ local TICK = 0.15
 local ACTIVE = 4 -- seconds after the player's last spot that the helper still walks on to the next place
 local NEAR = 0.35 -- studs: they're there
 local STRAIGHT = 6 -- a longer way than this is looked up, round what's in between
-local COME = 5 -- they step in this far from the player
+local COME = { { 5, 2 }, { -5, 2 }, { 0, 5 } } -- they step in here beside the player: right, left or behind, where it's open
 local FAST_GROUND = { Grass = true, Leaves = true, Blow = true } -- worked by walking over it, in lanes
 
 local FOOT = {
@@ -60,6 +60,7 @@ type Worker = {
 	at: number, -- which stand they're on, or on the way to
 	way: { { x: number, y: number, z: number } }?, -- the rest of a longer way there
 	asking: boolean?, -- that way is being looked up
+	looked: number?, -- the stand whose way was looked at for something in between
 	mine: number, -- the player's own spots in this step, and when the last one was
 	mineAt: number,
 	busy: boolean?, -- a tool is being handed over
@@ -232,7 +233,7 @@ local function lay(worker: Worker, marks: { HelperWork.Mark })
 		theirs[mark.i] = true
 	end
 	job.theirs = theirs
-	worker.at, worker.way = 1, nil
+	worker.at, worker.way, worker.looked = 1, nil, nil
 	worker.stands = {}
 	if not FAST_GROUND[step.kind] then
 		worker.stands = HelperWork.rounds(marks, step.ahead + step.reach * 0.5, from)
@@ -324,26 +325,55 @@ local function turn(worker: Worker, x: number, z: number)
 	end
 end
 
--- Walks up to `far` studs toward (x, z). True once there.
-local function walk(worker: Worker, x: number, z: number, far: number): boolean
+-- Walks up to `far` studs toward (x, z). Once there: what's left of it; nil on the way.
+local function walk(worker: Worker, x: number, z: number, far: number): number?
 	local dx, dz = x - worker.x, z - worker.z
 	local d = math.sqrt(dx * dx + dz * dz)
 	if d <= NEAR then
-		return true
+		return far
 	end
 	turn(worker, x, z)
 	if d <= far then
 		worker.x, worker.z = x, z
-		return true
+		return far - d
 	end
 	worker.x += dx / d * far
 	worker.z += dz / d * far
-	return false
+	return nil
 end
 
-local function askWay(worker: Worker, x: number, z: number, y: number)
+local function solid(): RaycastParams
+	local params = RaycastParams.new()
+	local people: { Instance } = { folder }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(people, player.Character)
+		end
+	end
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = people
+	params.RespectCanCollide = true
+	return params
+end
+
+local function groundAt(x: number, z: number, near: number, params: RaycastParams): number
+	local hit = Workspace:Raycast(Vector3.new(x, near + 4, z), Vector3.new(0, -10, 0), params)
+	return if hit then hit.Position.Y else near
+end
+
+-- Something in between, such as a tree on the lawn: they go round it.
+local function between(worker: Worker, x: number, z: number, near: number): boolean
+	local params = solid()
+	local from = Vector3.new(worker.x, groundAt(worker.x, worker.z, near, params) + 2.2, worker.z)
+	local to = Vector3.new(x, groundAt(x, z, near, params) + 2.2, z)
+	return Workspace:Spherecast(from, 0.7, to - from, params) ~= nil
+end
+
+local function askWay(worker: Worker, x: number, z: number, near: number)
 	worker.asking = true
 	task.spawn(function()
+		local params = solid()
+		local y0, y1 = groundAt(worker.x, worker.z, near, params), groundAt(x, z, near, params)
 		local path = PathfindingService:CreatePath(FOOT)
 		worker.way = HelperWork.way(function(from, to)
 			local ok = pcall(function()
@@ -360,7 +390,7 @@ local function askWay(worker: Worker, x: number, z: number, y: number)
 				end
 			end
 			return points
-		end, { x = worker.x, y = y + 1, z = worker.z }, { x = x, y = y + 1, z = z })
+		end, { x = worker.x, y = y0 + 1, z = worker.z }, { x = x, y = y1 + 1, z = z })
 		worker.asking = nil
 	end)
 end
@@ -387,7 +417,14 @@ local function tick(player: Player, dt: number)
 		if not root then
 			return
 		end
-		local at = root.CFrame * CFrame.new(COME, 0, 2)
+		local at, open = root.CFrame, solid()
+		for _, beside in COME do
+			local there = root.CFrame * CFrame.new(beside[1], 0, beside[2])
+			if not Workspace:Spherecast(root.Position, 0.7, there.Position - root.Position, open) then
+				at = there
+				break
+			end
+		end
 		local model = body(player)
 		worker = {
 			job = job,
@@ -451,17 +488,22 @@ local function tick(player: Player, dt: number)
 	local kind = Jobs[job.jobId].steps[s].kind
 	local far = math.sqrt((stand.x - worker.x) ^ 2 + (stand.z - worker.z) ^ 2)
 	local way = worker.way
-	if not way and far > STRAIGHT then
+	if not way and worker.looked ~= worker.at then
+		worker.looked = worker.at
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		askWay(worker, stand.x, stand.z, if root then root.Position.Y - 3 else 0) -- (the ground they both work on)
-		return
+		local near = if root then root.Position.Y - 3 else 0 -- (the ground they both work on)
+		if far > STRAIGHT or (far > 1 and between(worker, stand.x, stand.z, near)) then
+			askWay(worker, stand.x, stand.z, near)
+			return
+		end
 	end
 	if way then
-		local pace = (if far > Helper.RUN_FROM then Helper.RUN_SPEED else Helper.WALK_SPEED) * dt
-		local point = way[1]
-		while point and walk(worker, point.x, point.z, pace) do
-			table.remove(way, 1)
-			point = way[1]
+		local pace: number? = (if far > Helper.RUN_FROM then Helper.RUN_SPEED else Helper.WALK_SPEED) * dt
+		while pace and way[1] do
+			pace = walk(worker, way[1].x, way[1].z, pace)
+			if pace then
+				table.remove(way, 1)
+			end
 		end
 		if #way == 0 then
 			worker.way = nil
