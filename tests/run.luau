@@ -2583,6 +2583,20 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	end
 	eq(roof <= 8, true, "never past the server's own height check")
 	eq(math.abs(Grid.feetY(3.8, 2, nil) - 0.8) < 1e-6, true, "no body yet: the ordinary height")
+	-- (2026-12-29, QA) Apartment Cleaning in 2A: the dresser's top is 4.6 over the floor and the cloth stopped at 4, so
+	-- its 27 spots only came clean in a hop. Every dusty top of the two apartments' and the homes' kits is in reach.
+	local cloth = tonumber(wc:match('step%.surface == "Furniture" then\n[^\n]*\n%s*below, above = 4, ([%d%.]+)')) or 4
+	local marks = 0
+	local kit = require("@lune/fs").readFile("src/kit/Apartment.luau")
+	for height, dusty in kit:gmatch('mark%("%w+", [^\n]-, ([%d%.]+)%):SetAttribute%("Dusty", ([%d%.]+)%)') do
+		marks += 1
+		eq(height, dusty, "a mark is as high as its top")
+		for _, legs in { 1.2, 2.01, 3.09, 3.6 } do
+			eq(0.8 + tonumber(dusty) - Grid.feetY(0.8 + legs + 1, 2, legs) < cloth, true, `legs {legs}: a dusty top {dusty} up`)
+		end
+	end
+	eq(marks, 2, "2A's desk and dresser")
+	eq(cloth < 8, true, "the cloth, never past the server's own height check")
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(
 		js:find("Windows%.inPole%(%s*spot%.Y %- %(root%.Position%.Y %- 3%),%s*Windows%.longer%(step%.from or job%.jobId%)") ~= nil,
