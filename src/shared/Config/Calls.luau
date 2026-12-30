@@ -114,6 +114,12 @@ Calls.RETIRED_FROM = {
 	TruckParkingCleanupB = 12, -- his Truck Parking Cleanup: West Half stays
 	JunctionRearLaneCleanup = 12, -- Mr. Hayes: Truck Court Cleanup stays
 	SpaPayLaneWash = 12, -- Mr. Delgado: Vacuum Bays Wash stays
+	-- (Julie, 2026-12-29: "yes lets make those job changes"; docs/world/JOB_LEVEL_REVIEW_2026-12-29.md) the four
+	-- small leaf jobs, 15 and 30 seconds each: all four come back inside a bigger job at Level 13 or 14
+	TownHallForecourtLeaves = 12, -- Mrs. Bennett: her lawn, sweep and portico stay
+	FrontageLeaves = 12, -- Mr. Ortiz
+	HarvestStripLeaves = 12, -- Mrs. Becker
+	SawyerForecourtLeaves = 12, -- Mr. Sawyer
 } :: { [string]: number }
 
 -- (Julie, 2026-12-24: "stay at 5 and retire the two you mention"; docs/gameplay/
@@ -124,12 +130,15 @@ Calls.RETIRED_FROM = {
 -- switch the level 12 jobs on").
 Calls.LEVEL_12_SETTLED = true
 Calls.MOVED_UP = {
-	KitchenSupply = 13, -- Mrs. Becker: her Dry Goods Run stays
 	LinenDelivery = 13, -- Ms. Vasquez: her Linen Round goes to Town Hall too
 	GarmentCollection = 13, -- Mrs. Chen: her Laundry Collection stops at Threads too
-	ParcelRound = 13, -- Mr. Hayes: his Shop Parcels and two longer parcel rounds stay
-	ProduceRound = 13, -- Mr. Ortiz: his Market Restock stays
 	HartwellRestock = 13, -- Mr. Sawyer: his only delivery
+	-- (Julie, 2026-12-29) The short delivery comes first now, and the long one at 13: the six before had it the
+	-- other way round for these three customers.
+	DryGoodsRun = 13, -- Mrs. Becker: her Kitchen Supply Run is at 12
+	ShopParcels = 13, -- Mr. Hayes: his Parcel Round is at 12
+	MarketRestock = 13, -- Mr. Ortiz: his Produce Round is at 12
+	EventSetup = 14, -- Ms. Parker: the biggest job at any level up to 15
 } :: { [string]: number }
 
 -- True if this job no longer rings at this level (Calls.RETIRED_FROM).

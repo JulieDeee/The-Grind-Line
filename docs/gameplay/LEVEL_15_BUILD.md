@@ -123,7 +123,8 @@ still with nothing done, through its own fault. The jobs were fitted again to th
 - **Mrs. Bennett's line** says sixteen chairs now: "We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and
   sixteen chairs in the shade, please." It said "and a few chairs in the shade".
 - **Event Setup, live, was played too: 240.1 s of its 240.** The 95 s in the list below was worked out for an older version. Its $500 stands, so
-  its move to Level 14 (approved 2026-12-29) needs no new price. Dry Goods Run, Shop Parcels and Market Restock are still to be timed.
+  its move to Level 14 (approved 2026-12-29) needs no new price. Dry Goods Run, Shop Parcels and Market Restock were
+  timed on 2026-12-30 (`JOB_MOVES_2026-12-29.md`).
 - **The restrooms and counters, live, take what they did:** Truck Stop Cleaning 94.4 s, for 94.5 on 2026-12-25, with the new code and the switch off.
 
 **Mr. Langford's first call, played through by hand (2026-12-29).** It came by itself as the next call at Level 15. "Visit him" drew the trail to

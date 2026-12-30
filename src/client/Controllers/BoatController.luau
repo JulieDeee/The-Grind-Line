@@ -38,6 +38,7 @@ type Row = {
 	name: string,
 	state: BoatDrive.State,
 	turns: { Boats.Turn },
+	course: string?, -- its name
 	next: number,
 	props: Folder,
 	buoys: { Model },
@@ -109,7 +110,8 @@ local function mark(r: Row)
 	end
 	r.arrow.Enabled = turn ~= nil
 	count.Visible = #r.turns > 0
-	count.Text = if turn then `Buoy {r.next} of {#r.turns}` else "Finished"
+	local passed = if turn then `Buoy {r.next} of {#r.turns}` else "Finished"
+	count.Text = if r.course then `{r.course}\n{passed}` else passed
 	if turn then
 		r.arrow.Adornee = r.buoys[turn.buoy]:FindFirstChild("Body") :: BasePart
 	end
@@ -257,7 +259,7 @@ local function setupGui()
 	count.Name = "Count"
 	count.AnchorPoint = Vector2.new(1, 0)
 	count.Position = UDim2.new(1, -28, 0, 58)
-	count.Size = UDim2.fromOffset(130, 30)
+	count.Size = UDim2.fromOffset(130, 44) -- (the course's name, and the buoys)
 	count.BackgroundColor3 = Color3.fromRGB(28, 30, 34)
 	count.BackgroundTransparency = 0.35
 	count.TextColor3 = Color3.new(1, 1, 1)
@@ -370,10 +372,10 @@ end
 
 local function begin(data: any)
 	finish()
-	local turns: { Boats.Turn } = {}
+	local turns: { Boats.Turn }, course: string? = {}, nil
 	for _, c in Boats.COURSES do
 		if c.id == data.course then
-			turns = c.turns
+			turns, course = c.turns, c.name
 		end
 	end
 	local props = Instance.new("Folder")
@@ -409,6 +411,7 @@ local function begin(data: any)
 		name = data.name,
 		state = BoatDrive.new(LAKE.start),
 		turns = turns,
+		course = course,
 		next = 1,
 		props = props,
 		buoys = buoys,
@@ -687,6 +690,11 @@ local HEARS: { [string]: (data: any) -> () } = {
 		end
 	end,
 }
+
+-- Whether this player is on the water now, in a row of their own or in one from the test panel
+function BoatController.rowing(): boolean
+	return row ~= nil
+end
 
 function BoatController.Start()
 	-- (nothing at all runs here until the server has put a first boat out: no controls, no per-frame work. What it sent

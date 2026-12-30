@@ -58,7 +58,7 @@ local Lifestyle = require("../src/shared/Config/Lifestyle")
 local MessagesConfig = require("../src/shared/Config/Messages")
 local Inbox = require("../src/shared/Util/Inbox")
 local MessageTexts = require("../src/shared/Config/MessageTexts")
--- (Levels 13 and 14) the six gardens: written, and waiting to be timed in Studio
+-- (Levels 13 and 14) the six gardens: timed in Studio and open (Julie, 2026-12-29: "Yes, open them")
 local GARDENS: { [string]: number } = {
 	HerbGardenCare = 13,
 	CommonsFlowerBeds = 13,
@@ -69,7 +69,7 @@ local GARDENS: { [string]: number } = {
 }
 -- (Levels 15 to 18) the events and what's delivered to them: written, and waiting to be timed too
 local EVENTS: { [string]: number } = {
-	GardenParty = 15,
+	GardenParty = 13, -- (timed; opens there with Julie's job moves, 2026-12-29)
 	WeddingSetup = 16,
 	PartyLinens = 16,
 	NewCarNight = 17,
@@ -591,7 +591,7 @@ local function ringable(level: number, ladder: boolean): ({ [string]: boolean },
 end
 
 test(
-	"the Level 12 ladder (Julie, 2026-12-24): twelve shorter jobs stop ringing, each customer's longer one stays",
+	"the Level 12 ladder (Julie, 2026-12-24 and 29): sixteen shorter jobs stop ringing, each customer's longer one stays",
 	function()
 		local n = 0
 		for jobId, from in Calls.RETIRED_FROM do
@@ -619,6 +619,20 @@ test(
 				-- (2026-12-25) as long and as well paid now, with more XP (its new price)
 				SpaPayLaneWash = "SpaVacuumBayWash",
 			} :: { [string]: string })[jobId]
+			-- (Julie, 2026-12-29) the four small leaf jobs, 15 and 30 s: their ground's leaves come back inside a
+			-- bigger job, at Level 13 or 14, and their customers keep work of another kind until then
+			local later = ({
+				TownHallForecourtLeaves = "TownHallGrounds",
+				FrontageLeaves = "ProduceGrounds",
+				HarvestStripLeaves = "HarvestGrounds",
+				SawyerForecourtLeaves = "SawyerGrounds",
+			} :: { [string]: string })[jobId]
+			if later then
+				eq(job.estimatedSeconds <= 30, true, `{jobId}: a small one`)
+				eq(job.outgrownBy == later and not Jobs[later].pending, true, `{jobId}: back in {later}`)
+				eq(Jobs[later].unlockLevel <= 14, true, `{later}: by Level 14`)
+				continue
+			end
 			local longer = nil
 			for _, other in NPCs[owners[1]].jobs do
 				local o = Jobs[other]
@@ -635,7 +649,7 @@ test(
 			end
 			eq(longer ~= nil, true, `{jobId}: {owners[1]} keeps other work of the same kind`)
 		end
-		eq(n, 12, "twelve jobs")
+		eq(n, 16, "sixteen jobs")
 		eq(Calls.retired("YardCleanup", 12) or Calls.retired("HarvestAisleSweep", 1), false, "nothing else")
 		-- the rules at every level: no customer, pro tool or skill loses its last job there; Event
 		-- Serving and every delivery stay; Level 11 as it is, and Level 12 twelve fewer
@@ -679,7 +693,7 @@ test(
 			if level <= 11 then
 				eq(nAfter, nBefore, `Level {level}: every job as before`)
 			else
-				eq(nBefore - nAfter, 12, `Level {level}: {nBefore} jobs, {nAfter} with the ladder`)
+				eq(nBefore - nAfter, 16, `Level {level}: {nBefore} jobs, {nAfter} with the ladder`)
 			end
 		end
 		-- Only what rings reads the list (CallService.offersFor and callableJobs). A call that already
@@ -1174,7 +1188,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 				or job.unlockLevel == 15 and job.pending == (if Levels.LEVEL_15 then nil else true)
 			-- (Julie, 2026-12-27) and one that waits for its level: Mr. Sawyer's painting, at 17
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
-			local untimed = GARDENS[jobId] or EVENTS[jobId] or LAWNS[jobId] or CAR_CARE[jobId]
+			local untimed = EVENTS[jobId] or LAWNS[jobId] or CAR_CARE[jobId]
 			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
 			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 15`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
@@ -1382,7 +1396,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		WillowYardOne = 12, WillowYardTwo = 12, TruckStopCleaning = 12, CarTrunkOrders = 12,
 		-- (Level 13, off: docs/gameplay/LEVEL_13_PLAN.md) the six Level 11 businesses' (their own test)
 		HarvestInside = 13, ProduceInside = 13, JunctionInside = 13, SawyerInside = 13,
-		TravelCenterInside = 13, SpaInside = 13, HarvestGrounds = 13, ProduceGrounds = 13,
+		TravelCenterInside = 14, SpaInside = 13, HarvestGrounds = 14, ProduceGrounds = 13,
 		JunctionGrounds = 13, SawyerGrounds = 13, TravelCenterGrounds = 13,
 		-- the four Level 12 businesses', Town Hall's and the two homes'
 		StarLaundryInside = 13, BrightwaterInside = 13, LakesideInside = 13, CopperSpoonInside = 13,
@@ -1405,7 +1419,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		-- (the dog walks from Level 11 on, off: their own switch and test)
 		LakeDogWalk = 11, NeighborhoodDogWalk = 13,
 		-- (Level 15, off: docs/gameplay/LEVEL_15_IDEAS.md) its single jobs (their own test)
-		ClubPlazaCare = 15, TownHallCare = 15, BigNeighborhoodWalk = 15, FleetWashRouteSix = 15,
+		ClubPlazaCare = 13, TownHallCare = 15, BigNeighborhoodWalk = 15, FleetWashRouteSix = 15,
 		BandstandLawns = 15, CommunityCenterGrounds = 15, CenterLobbyWindows = 15,
 		CenterClassroom = 16, CenterTestRoom = 17, CenterOpenHouse = 18, -- (no switch yet: their own test)
 		-- the six gardens (their own tests)
@@ -2361,12 +2375,13 @@ end)
 -- (2026-12-24, docs/gameplay/LEVEL_12_COMBINED_JOBS_PLAN.md) Level 12's eight new jobs, each with who
 -- calls about it, its time in Studio to the nearest 15 s and its thank-you family; and the deliveries
 -- that move up for them.
+-- (Julie, 2026-12-29) three of them the other way round now: the short delivery first, the long one at 13
 local LEVEL_12_MOVES = {
-	KitchenSupply = true,
+	DryGoodsRun = true,
 	LinenDelivery = true,
 	GarmentCollection = true,
-	ParcelRound = true,
-	ProduceRound = true,
+	ShopParcels = true,
+	MarketRestock = true,
 	HartwellRestock = true,
 }
 local EIGHT = {
@@ -2426,11 +2441,16 @@ test("Level 12's eight new jobs: on, each priced by the framework", function()
 		end
 	end
 end)
-test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open at Level 13, 64 left", function()
+test("Level 12's settled list (Julie, 2026-12-24 and 29): two stop, six deliveries open at Level 13, 59 left", function()
 	eq(Jobs.TravelCenterShopSweep.outgrownBy, "TruckStopCleaning", "the store sweep stops for the truck stop")
 	eq(Jobs.ProduceLotCleanup.outgrownBy, "CarTrunkOrders", "the west lot stops for the trunk orders")
 	local n = 0
+	eq(Calls.MOVED_UP.EventSetup, 14, "Event Setup, the biggest: Level 14 (2026-12-29)")
+	eq(Jobs.EventSetup.unlockLevel, 14, "and there it is")
 	for jobId, level in Calls.MOVED_UP do
+		if jobId == "EventSetup" then
+			continue
+		end
 		n += 1
 		eq(level, 13, `{jobId}: Level 13`)
 		eq(Calls.isDelivery(Jobs[jobId]), true, `{jobId}: a delivery`)
@@ -2486,17 +2506,17 @@ test("Level 12's settled list (Julie, 2026-12-24): two stop, six deliveries open
 	eq(
 		table.concat(walks, " "),
 		if Levels.DOG_WALKS then "FourDogWalk LakeDogWalk" else "",
-		"the dog walks beside them (66 in all)"
+		"the dog walks beside them (61 in all)"
 	)
-	eq(now, 64, "64 today")
+	eq(now, 60, "60 before the eight")
 	eq(nowDeliveries, 16, "16 of them deliveries")
 	local after, deliveries, who = count(true)
-	eq(after, 64, "64 with the new eight")
+	eq(after, 59, "59 with the new eight (64 until 2026-12-29)")
 	eq(deliveries, 10, "10 of them deliveries")
 	for npcId in nowWho do
 		eq((who[npcId] or 0) > 0, true, `{npcId} still has a job`)
 	end
-	for npcId, jobs in { Becker = 7, Bennett = 5, Chen = 3, Dawson = 5, Delgado = 4, Hayes = 8, Moretti = 3, Ortiz = 6, Parker = 3, Sawyer = 6, Vasquez = 3 } do
+	for npcId, jobs in { Becker = 6, Bennett = 4, Chen = 3, Dawson = 5, Delgado = 4, Hayes = 8, Moretti = 3, Ortiz = 5, Parker = 2, Sawyer = 5, Vasquez = 3 } do
 		eq(who[npcId], jobs, `{npcId}: {jobs} jobs`)
 	end
 	-- the news card at Level 12 never points to a level that isn't open
@@ -7953,7 +7973,7 @@ end)
 -- (Level 15) A job waiting for its level's switch joins its tools' lists with it (Shopping lists them all; the
 -- switched-on lists are checked in Level 15's own tests).
 local function notYet(jobId: string): boolean
-	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL or GARDENS[jobId] ~= nil or EVENTS[jobId] ~= nil or LAWNS[jobId] ~= nil or CAR_CARE[jobId] ~= nil
+	return Jobs[jobId].unlockLevel > Levels.MAX_LEVEL or EVENTS[jobId] ~= nil or LAWNS[jobId] ~= nil or CAR_CARE[jobId] ~= nil
 end
 test("every job but the deliveries has a free Standard tool", function()
 	for jobId in Jobs do
@@ -11168,6 +11188,68 @@ test("level-up card: its list is measured at full size, not while the card grows
 	local _, fitted = card:gsub("\n\tfitList%(", "")
 	eq(fitted, 2, "the usual card and the milestone's")
 	eq(card:find("grow.Completed:Once", 1, true) ~= nil, true, "and once more when it has grown")
+end)
+
+-- (Executive Development, 2026-12-29: on the iPhone 7 the tops of the last line showed above Continue)
+test("level-up card: a list the screen has room for shows whole, with no line cut through", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau"):gsub("\r\n", "\n")
+	local a = src:find("local EDGE = ", 1, true) :: number
+	local _, b = src:find("\nend\n", a, true)
+	-- the card's height for a list this long, on a screen this high
+	local function fit(content: number, high: number, around: number, least: number, most: number): (number, number)
+		local panel = {
+			FindFirstChildOfClass = function()
+				return { Scale = 1 }
+			end,
+		} :: any
+		local scroll = {} :: any
+		require("@lune/luau").load(src:sub(a, b) .. "return fitList", {
+			environment = {
+				panel = panel,
+				screenSize = function()
+					return { X = 667, Y = high }
+				end,
+				task = {
+					defer = function(fn)
+						fn()
+					end,
+				},
+				UDim2 = {
+					new = function(_, _, _, y)
+						return y
+					end,
+					fromOffset = function(_, y)
+						return y
+					end,
+				},
+			} :: any,
+		})()(scroll, {
+			AbsoluteContentSize = { Y = content },
+			GetPropertyChangedSignal = function()
+				return { Connect = function() end }
+			end,
+		}, 380, around, least, most)
+		return panel.Size, scroll.Size
+	end
+	local AROUND = 76 + 64
+	for _, high in { 262, 317, 344, 402, 609, 720, 1080 } do
+		local most = math.floor(high * 0.8)
+		for content = 20, 900 do
+			local card, list = fit(content, high, AROUND, 40, most)
+			eq(card, AROUND + list)
+			assert(card <= math.max(most, high - 24), `{content} on {high}: {card}`)
+			if AROUND + math.max(40, content + 16) <= high - 24 then
+				eq(list, math.max(40, content + 16), `{content} on {high}: whole`)
+			else
+				eq(list, math.max(40, most - AROUND), `{content} on {high}: it scrolls, as before`)
+			end
+		end
+	end
+	-- Level 15's with only rowing on it, on an iPhone 7 held sideways: whole
+	local card, list = fit(117, 317, AROUND, 40, 253)
+	eq(`{card} {list}`, "273 133")
+	-- the milestone's card never gets smaller than it was
+	eq((fit(150, 317, 122 + 54, 60, 301)), 301)
 end)
 
 test("level-up card: never a job (Julie, 2026-12-25), only what a level opens to use, buy, wear or join", function()
@@ -22848,18 +22930,22 @@ test("Level 14's switch: off, levels stop at 13 and its jobs wait; on, they go t
 		end
 		if job.credential then
 			eq(job.pending, true, `{id}: waits for the forklifts`)
-		elseif GARDENS[id] then
-			eq(job.pending and waiting[id].pending, true, `{id}: waits to be timed, either way`)
+		elseif GARDENS[id] == 14 then
+			eq(job.pending == nil and waiting[id].pending == true, true, `{id}: open with Level 14`)
 		elseif job.unlockLevel == 14 then
 			n += 1
-			eq(FOURTEEN[id] ~= nil, true, `{id}: on the plan's list`)
+			local moved = id == "TravelCenterInside" or id == "HarvestGrounds" or id == "EventSetup" -- (2026-12-29)
+			eq(FOURTEEN[id] ~= nil or moved, true, `{id}: on the plan's list, or moved here`)
+			if id == "EventSetup" then
+				continue -- (its level alone keeps it back)
+			end
 			eq(waiting[id].pending, true, `{id}: off, no call offers it`)
 			eq(job.pending, nil, `{id}: on, calls do`)
 		else
 			eq(job.pending, waiting[id].pending, `{id}: the same either way`)
 		end
 	end
-	eq(n, 19, "19 jobs (the forklift's three come with the credential)")
+	eq(n, 22, "19 jobs, and three moved here (the forklift's three come with the credential)")
 end)
 
 -- (Level 15, docs/gameplay/LEVEL_15_IDEAS.md; Julie, 2026-12-26 and 27) Its single jobs, the same way. `cs`: Customer
@@ -22933,7 +23019,7 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 			continue
 		elseif job.stopOf then
 			eq(job.unlockLevel == 15 and waiting[id].pending == true and job.pending == nil, true, `{id}: waits for the switch too`)
-		elseif EVENTS[id] or LAWNS[id] or CAR_CARE[id] then
+		elseif (EVENTS[id] and id ~= "GardenParty") or LAWNS[id] or CAR_CARE[id] then
 			eq(job.pending and waiting[id].pending, true, `{id}: waits to be timed, either way`)
 		elseif job.unlockLevel == 15 then
 			n += 1
@@ -22944,7 +23030,7 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 			eq(job.pending, waiting[id].pending, `{id}: the same either way`)
 		end
 	end
-	eq(n, 7, "seven single jobs")
+	eq(n, 6, "six single jobs (Club Plaza Care is Level 13's: Julie, 2026-12-29)")
 	eq(Calls.splitFor(15) == Calls.DISTRICT_SPLIT_15 and Calls.DISTRICT_SPLIT_15.share, 0.9, "90% Westbridge at 15 (Julie: \"2. yes\")")
 	eq(Calls.splitFor(14), Calls.DISTRICT_SPLIT_13, "85% at 14, as before")
 end)
@@ -22956,8 +23042,10 @@ test("Level 15's single jobs: the plan's pay and XP by the framework, each in pl
 	end
 	for jobId, want in FIFTEEN do
 		local job = Jobs[jobId]
-		eq(job ~= nil and job.unlockLevel, 15, `{jobId}: Level 15`)
-		eq(job.pending, if Levels.LEVEL_15 then nil else true, `{jobId}: waits for the switch`)
+		-- (Club Plaza Care opens at 13: Julie's job moves, 2026-12-29)
+		eq(job ~= nil and job.unlockLevel, if jobId == "ClubPlazaCare" then 13 else 15, `{jobId}: its level`)
+		local waits = not Levels.LEVEL_15 and jobId ~= "ClubPlazaCare"
+		eq(job.pending, if waits then true else nil, `{jobId}: waits for the switch`)
 		local owners = {}
 		for id, npc in NPCs do
 			if type(npc) == "table" and npc.id == id and table.find(npc.jobs, jobId) then
@@ -23140,7 +23228,7 @@ test("Level 15's guide (Util/WorkRoute): round the windows from the closest, and
 	-- litter out of doors
 	for id, job in Jobs do
 		if job.led then
-			eq(job.unlockLevel >= 15 or GARDENS[id] ~= nil, true, `{id}: led all through, from Level 15 on (and the gardens)`)
+			eq(job.unlockLevel >= 15 or GARDENS[id] ~= nil or id == "ClubPlazaCare", true, `{id}: led all through, from Level 15 on (and the gardens, and the plaza)`)
 		end
 	end
 	eq(Jobs.TownHallCare.led and Jobs.ClubPlazaCare.led, true, "the two with windows, leaves and litter")
@@ -25122,7 +25210,7 @@ test("The six gardens, Levels 13 and 14: the approved figures and steps, the bed
 		count += 1
 		local job = Jobs[jobId]
 		eq(job.unlockLevel, GARDENS[jobId], `{jobId}: its level`)
-		eq(job.pending, true, `{jobId}: no call offers it before it's timed`)
+		eq(job.pending, nil, `{jobId}: open (Julie, 2026-12-29)`)
 		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
 		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(70 * (want.s + 25) / 60 * 1.1), true, `{jobId}: by the framework`)
 		local main = 0
@@ -25172,10 +25260,13 @@ test("The six gardens, Levels 13 and 14: the approved figures and steps, the bed
 	end
 	eq(count, 6, "six gardens")
 	eq(helped > 12, true, `the bought tools were looked at ({helped})`)
-	for _, item in Items.LIST do
-		for _, jobId in item.jobs or {} do
-			eq(GARDENS[jobId], nil, `{item.id}: {jobId} isn't listed yet`)
+	-- and Shopping lists them now, under every tool that does their work
+	for jobId in GARDENS do
+		local listed = 0
+		for _, item in Items.LIST do
+			listed += if table.find(item.jobs or {}, jobId) then 1 else 0
 		end
+		eq(listed > 0, true, `{jobId}: in Shopping's lists`)
 	end
 	-- one lock to a garden, its own steps' places with it, and nobody else's
 	local ground = {}
@@ -25260,15 +25351,6 @@ test("The six gardens on the real server: weeds, new plants, dry soil, leaves an
 	local Beds = require("../src/shared/Config/Beds")
 	local world = require("./server-sandbox").new({
 		real = { "JobService" },
-		patch = {
-			Jobs = function(source: string): string -- (they have no switch yet)
-				local out, n = source:gsub("\t\tpending = true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
-				eq(n, 2, "the five's one line (and the events')")
-				out, n = out:gsub('unlockLevel = 14,\n\tpending = true,\n\tpay = 250,\n\txp = 185,\n\tskills = { Landscaping = 80, Cleaning', 'unlockLevel = 14,\n\tpay = 250,\n\txp = 185,\n\tskills = { Landscaping = 80, Cleaning')
-				eq(n, 1, "and the trail's")
-				return out
-			end,
-		},
 		prepare = function(w: any)
 			rawset(w.workspace, "Raycast", function(_, from: any, by: any, params: any): any
 				if by.Y < 0 and not (params and params.FilterType == rbx.Enum.RaycastFilterType.Include) then
@@ -25385,7 +25467,7 @@ test("The events, Levels 15 to 18: the approved figures, every piece in its plac
 	for jobId, level in EVENTS do
 		local job, want = Jobs[jobId], (WANT :: any)[jobId]
 		eq(job.unlockLevel, level, `{jobId}: its level`)
-		eq(job.pending, true, `{jobId}: no call offers it yet`)
+		eq(job.pending, if jobId == "GardenParty" then nil else true, `{jobId}: no call offers it yet, but for the first`)
 		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
 		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(70 * (want.s + 25) / 60 * 1.1), true, `{jobId}: by the framework`)
 		local best = 0
@@ -25618,8 +25700,8 @@ test("The events on the real server: every piece set down, the tent to walk unde
 		real = { "JobService" },
 		patch = {
 			Jobs = function(source: string): string -- (they have no switch yet)
-				local out, n = source:gsub("\t\tpending = true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
-				eq(n, 2, "the gardens' line and the events'")
+				local out, n = source:gsub("\t\tpending = if def%.level == 13 then LEVEL_13_WAITS else true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
+				eq(n, 1, "the events' one line")
 				return out
 			end,
 		},
@@ -27233,7 +27315,7 @@ test("Level 14's 19 jobs: the plan's pay and XP by the framework, each in place 
 	eq(Calls.splitFor(14) and Calls.splitFor(14).share, 0.85, "85% of calls from Westbridge, as at Level 13")
 end)
 
-test("Level 14 open: 65 jobs to choose from, 14 of them deliveries, and work for every customer", function()
+test("Level 14 open: 73 jobs to choose from, 14 of them deliveries, and work for every customer", function()
 	local JobsOn = withLevel14(true, "Jobs")
 	local open: { [string]: boolean }, owner = {}, {}
 	for npcId, npc in NPCs do
@@ -27267,7 +27349,7 @@ test("Level 14 open: 65 jobs to choose from, 14 of them deliveries, and work for
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
-	eq(jobs, 65, "jobs to choose from (the forklift's three come on top too)")
+	eq(jobs, 73, "jobs to choose from (the forklift's three come on top too; 65 until 2026-12-29, six of them the gardens)")
 	table.sort(walks)
 	eq(
 		table.concat(walks, " "),
@@ -27277,8 +27359,8 @@ test("Level 14 open: 65 jobs to choose from, 14 of them deliveries, and work for
 	eq(deliveries, 14, "deliveries, under the 30% limit")
 	-- (docs/gameplay/LEVEL_14_PLAN.md section 2)
 	local WANT = {
-		Becker = 4, Bennett = 6, Chen = 4, Dawson = 3, Delgado = 4, Hayes = 6, Moretti = 4, Ortiz = 5, Parker = 4,
-		Sawyer = 3, Vasquez = 4, Ingram = 2, Tran = 3,
+		Becker = 4, Bennett = 8, Chen = 4, Dawson = 3, Delgado = 4, Hayes = 6, Moretti = 5, Ortiz = 5, Parker = 4,
+		Sawyer = 3, Vasquez = 4, Ingram = 2, Tran = 6,
 	}
 	local dealers, maplewood = 0, 0
 	for npcId, npc in NPCs do
@@ -27293,7 +27375,7 @@ test("Level 14 open: 65 jobs to choose from, 14 of them deliveries, and work for
 			maplewood += who[npcId] or 0
 		end
 	end
-	eq(dealers, 10, "the five car dealers")
+	eq(dealers, 12, "the five car dealers")
 	eq(maplewood, 3, "Maplewood")
 end)
 
@@ -27772,7 +27854,9 @@ test("Level 13's 32 new jobs: open, priced by the framework, each in place of it
 	for jobId, want in THIRTEEN do
 		n += 1
 		local job = Jobs[jobId]
-		eq(job ~= nil and job.unlockLevel, 13, `{jobId}: Level 13`)
+		-- (the two biggest open at 14 since Julie's job moves, 2026-12-29)
+		local later = jobId == "TravelCenterInside" or jobId == "HarvestGrounds"
+		eq(job ~= nil and job.unlockLevel, if later then 14 else 13, `{jobId}: Level 13, or 14`)
 		eq(job.pending, nil, `{jobId}: calls offer it`)
 		local owners = {}
 		for id, npc in NPCs do
@@ -27873,7 +27957,7 @@ test("Mr. Sawyer's painting at Level 17: rings from there, and a player who did 
 	end
 end)
 
-test("Level 13 open: 66 jobs to choose from, 16 of them deliveries, and work for every customer", function()
+test("Level 13 open: 72 jobs to choose from, 16 of them deliveries, and work for every customer", function()
 	local open: { [string]: boolean }, owner = {}, {}
 	for npcId, npc in NPCs do
 		if type(npc) ~= "table" or npc.id ~= npcId then
@@ -27906,7 +27990,7 @@ test("Level 13 open: 66 jobs to choose from, 16 of them deliveries, and work for
 			who[npcId] = (who[npcId] or 0) + 1
 		end
 	end
-	eq(jobs, 66, "jobs to choose from (67, less Mr. Sawyer's painting: Level 17's since 2026-12-27)")
+	eq(jobs, 72, "jobs to choose from (66 until Julie's job moves and three gardens, 2026-12-29)")
 	table.sort(walks)
 	eq(
 		table.concat(walks, " "),
@@ -27916,8 +28000,8 @@ test("Level 13 open: 66 jobs to choose from, 16 of them deliveries, and work for
 	eq(deliveries, 16, "deliveries, under the 30% limit")
 	-- (docs/gameplay/LEVEL_13_PLAN.md section 2, the list Julie approved 2026-12-24 and 25)
 	local WANT = {
-		Becker = 4, Bennett = 4, Chen = 5, Dawson = 3, Delgado = 4, Hayes = 6, Moretti = 4, Ortiz = 5, Parker = 4,
-		Sawyer = 3, Vasquez = 5, Ingram = 2, Tran = 3,
+		Becker = 5, Bennett = 5, Chen = 5, Dawson = 4, Delgado = 4, Hayes = 6, Moretti = 5, Ortiz = 5, Parker = 3,
+		Sawyer = 3, Vasquez = 5, Ingram = 2, Tran = 5,
 	}
 	local dealers, maplewood = 0, 0
 	for npcId, npc in NPCs do
@@ -27932,7 +28016,7 @@ test("Level 13 open: 66 jobs to choose from, 16 of them deliveries, and work for
 			maplewood += who[npcId] or 0
 		end
 	end
-	eq(dealers, 10, "the five car dealers")
+	eq(dealers, 11, "the five car dealers")
 	eq(maplewood, 4, "Maplewood")
 end)
 test("Level 13's 32 new jobs and Level 14's 14 joined ones: their older jobs' own places, all held, closed one at a time", function()
@@ -28596,7 +28680,12 @@ do
 	test("medal pictures: only real medals, each with an asset; a round cut never", function()
 		local used = {}
 		for id, art in MedalArt do
-			assert(Achievements.byId[id], `{id} isn't an achievement`)
+			-- (rowing's join the list once rowing opens)
+			local real = Achievements.byId[id] ~= nil
+			for _, a in Achievements.ROWING do
+				real = real or a.id == id
+			end
+			assert(real, `{id} isn't an achievement`)
 			for _, asset in { art.image, art.locked or `{id} has no grey copy` } do
 				eq(used[asset], nil, `{id}: a picture of its own`)
 				used[asset] = id
@@ -29889,8 +29978,11 @@ do
 		MedalView = require("../src/shared/Util/MedalView"),
 		AchievementsView = require("../src/client/Phone/AchievementsView"),
 		CommunityView = require("../src/client/Phone/CommunityView"),
+		RowingCard = require("../src/shared/Util/RowingCard"),
 		Tokens = require("../src/client/Phone/Tokens"),
 	}
+	local RealRowing = require("../src/shared/Config/Rowing")
+	local RealAchievements = modules.Achievements
 	roblox.implementMethod("Instance", "GetPropertyChangedSignal", function(inst, name)
 		return {
 			Connect = function(_, fn)
@@ -29902,7 +29994,20 @@ do
 	end)
 
 	-- a phone with the app in it. `at`: the server's clock (UTC seconds)
-	local function phone(at: number, level: number)
+	-- `rowing`: rowing is open, and what the server sends of it
+	local function phone(at: number, level: number, rowing: any)
+		modules.Rowing = setmetatable({
+			open = function()
+				return rowing ~= nil
+			end,
+		}, { __index = RealRowing }) :: any
+		-- (rowing's medals join the others once it's open)
+		modules.Achievements = RealAchievements
+		if rowing then
+			local list = table.clone(RealAchievements.LIST)
+			table.move(RealAchievements.ROWING, 1, #RealAchievements.ROWING, #list + 1, list)
+			modules.Achievements = setmetatable({ LIST = list }, { __index = RealAchievements }) :: any
+		end
 		local p: any = { now = at, level = level, open = true, up = true, width = 248, rail = false, sent = {}, toasts = {}, draws = 0, unseen = {} }
 		local handlers = {}
 		local waiting, later = {}, {}
@@ -29981,6 +30086,15 @@ do
 				end,
 				onDirectionsChanged = function() end,
 			},
+			MapsApp = {
+				DECK = "LakeDeck",
+				leadingTo = function(id)
+					return p.going == id
+				end,
+				toggle = function(id)
+					p.going = if p.going == id then nil else id
+				end,
+			},
 			Net = {
 				event = function(name)
 					return {
@@ -29994,9 +30108,13 @@ do
 						},
 					}
 				end,
-				func = function()
+				func = function(name)
 					return {
 						InvokeServer = function()
+							if name == "GetRowing" then
+								p.asked = true
+								return rowing
+							end
 							return { goals = { { text = "Finish 8 assignments", progress = 9, target = 8, done = true } }, endsIn = 200000, weeks = 1 }
 						end,
 					}
@@ -30328,6 +30446,68 @@ do
 		eq(q.find("Text", q.find("Waiting")).Text, "Checking the schedule…")
 	end)
 
+	test("community app: rowing's card, once rowing is open, with its medals and directions", function()
+		local now = HOUR + 120
+		local Rules = require("../src/shared/Util/RowingRules")
+		local function view(rows, rewarded, at)
+			return Rules.view({ Rowing = { Rows = rows, Points = rows * 10, Turn = 1, Hour = at // 3600, Rewarded = rewarded } }, at)
+		end
+		-- switched off: it isn't asked for, and the page is as it was
+		local off = phone(now, 15)
+		off.tap(off.find("Fitness"))
+		eq(off.shown("Rowing"), false)
+		eq(off.asked, nil)
+		eq(off.app.back(), false)
+		-- open: the server's view, asked for once, then sent after every row
+		local p = phone(now, 15, view(12, 2, now))
+		p.tap(p.find("Fitness"))
+		eq(p.find("Count", p.find("Rowing")):FindFirstChild("Right").Text, "12 rows")
+		eq(p.find("RowingMedals"):FindFirstChild("Got", true).Text, "0 of 5 ›")
+		eq(p.shown("Medals"), true, "the Running Club's are still there")
+		assert(p.find("FitnessReward").Words.Value.Text:find("Fitness XP again at", 1, true))
+		local n = p.draws
+		p.fire("RowingUpdate", "State", view(13, 2, now))
+		eq(p.draws, n + 1)
+		eq(p.find("Count", p.find("Rowing")):FindFirstChild("Right").Text, "13 rows")
+		p.fire("RowingUpdate", "Reward", { rows = 14 })
+		p.fire("RowingUpdate", "Refused", "Every boat is out")
+		eq(p.draws, n + 1, "only its state draws here")
+		-- the hour ends while the page is open: a row gives Fitness XP again
+		p.tick(3600)
+		assert(p.find("FitnessReward").Words.What.Text:find("2 rows left this hour", 1, true), "open again")
+		-- (Gameplay, 2026-12-29) with only one of the two used, the next hour has both again as well
+		p.fire("RowingUpdate", "State", view(14, 1, now + 3600))
+		assert(p.find("FitnessReward").Words.What.Text:find("1 row left this hour", 1, true), "one used")
+		n = p.draws
+		p.tick(60)
+		assert(p.find("FitnessReward").Words.What.Text:find("1 row left this hour", 1, true), "still that hour")
+		p.tick(3600)
+		assert(p.find("FitnessReward").Words.What.Text:find("2 rows left this hour", 1, true), "both again")
+		eq(p.draws, n + 1, "drawn once for it")
+		p.tick(3600)
+		eq(p.draws, n + 1, "nothing new to say an hour later")
+		-- directions to the deck, and its medals
+		p.tap(p.find("Directions", p.find("Rowing")))
+		eq(p.going, "LakeDeck")
+		p.render()
+		eq(p.find("Label", p.find("Directions", p.find("Rowing"))).Text, "Stop")
+		p.tap(p.find("RowingMedals"))
+		eq(p.shown("RowFirstStrokes"), true, "all of them in Achievements")
+		-- the level-up card's line opens the app on Fitness, once
+		p.app.openOnFitness()
+		p.app.reset()
+		p.render()
+		eq(p.shown("Rowing"), true)
+		p.app.reset()
+		p.render()
+		eq(p.shown("Rowing"), false, "then on Events as always")
+		-- below its level: one quiet line and no medals
+		local early = phone(now, 14, view(0, 0, now))
+		early.tap(early.find("Fitness"))
+		eq(early.find("Where", early.find("Rowing")).Text, "Opens at Level 15")
+		eq(early.shown("RowingMedals"), false)
+	end)
+
 	test("community app: medals open from Achievements, Fitness and the notice", function()
 		local p = phone(HOUR + 120, 12)
 		p.unseen = { RunFirstSteps = true }
@@ -30372,7 +30552,7 @@ test("the phone draws the new home screen, the Wallet, Maps and Contacts from co
 			["pictures keep a tile until they load"] = "track = IconPackApp.watch,",
 			["laid out with the phone"] = "homeScreen.place({ expanded = expanded, compact = L.compact, width = sw, height = sh })",
 			["the player's own district in the date line"] = "Places.nameOf(Districts, here())",
-			["Maps from the districts"] = "Places.sections(Districts, level(), here())",
+			["Maps from its own module"] = "MapsApp.init({",
 			["Contacts by district"] = "Places.contacts(Districts, customers, level(),",
 			["the Wallet"] = "WalletView.draw(walletKit, body, 1, {",
 			["a locked app's own shake"] = "homeScreen.iconOf(app.id)",
@@ -36167,6 +36347,8 @@ require("./certificate")({ test = test, eq = eq })
 require("./helper")({ test = test, eq = eq })
 -- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
 require("./rowingrewards")({ test = test, eq = eq })
+-- and rowing on the phone: its cards, the deck in Maps and the level-up card's line (Department 12, 2026-12-29)
+require("./rowingphone")({ test = test, eq = eq, activated = _G.activated })
 -- and the trail's way onto Willow Crescent's porches (Gameplay, 2026-12-29)
 require("./porches")({ test = test, eq = eq })
 

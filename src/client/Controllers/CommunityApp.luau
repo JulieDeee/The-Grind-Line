@@ -3,8 +3,8 @@
 -- 2026-12-22, Events and Fitness on 2026-12-23), on the charcoal page. Three tabs:
 --   * Events: the event that's on now (or the next one), what's coming up, the week's goals and the
 --     Community Board. Each event has its own page;
---   * Fitness: the level, walking speed, runs, the events that give Fitness XP and the Running
---     Club's medals;
+--   * Fitness: the level, walking speed, runs, the events that give Fitness XP, rowing (Level 15) and
+--     the Running Club's and rowing's medals;
 --   * Achievements (Milestone 5A.5): every medal, and each medal's own page.
 -- Phone/CommunityView and Phone/AchievementsView draw the screens; this file holds what's open and
 -- turns the server's views into what they show. PhoneController draws it inside its app view
@@ -21,14 +21,17 @@ local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
+local Rowing = require(ReplicatedStorage.Shared.Config.Rowing)
 local Community = require(ReplicatedStorage.Shared.Util.Community)
 local EventClock = require(ReplicatedStorage.Shared.Util.EventClock)
 local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local MedalView = require(ReplicatedStorage.Shared.Util.MedalView)
+local RowingCard = require(ReplicatedStorage.Shared.Util.RowingCard)
 local Net = require(ReplicatedStorage.Shared.Net)
 local AchievementController = require(script.Parent.AchievementController)
 local EventController = require(script.Parent.EventController)
+local MapsApp = require(script.Parent.MapsApp)
 local Medal = require(script.Parent.Medal)
 local NavigationController = require(script.Parent.NavigationController)
 local AchievementsView = require(script.Parent.Parent.Phone.AchievementsView)
@@ -53,6 +56,10 @@ local page: Page? = nil
 local weekly: { [string]: any }? = nil
 -- (Milestone 10.4) This week's goals from RetentionService (GoalsUpdate), or nil.
 local goals: { [string]: any }? = nil
+-- (Level 15) The player's rowing from RowingService (GetRowing, RowingUpdate), or nil while it's off.
+local rowing: { [string]: any }? = nil
+local rowingHour = 0 -- the clock hour it was sent in: its rewards are that hour's
+local nextTab: Tab? = nil -- the tab the app opens on next time, if not Events
 local onJob = false
 -- Reminder switches pressed but not yet confirmed by the server (event id -> the new value).
 local pendingReminder: { [string]: boolean } = {}
@@ -420,18 +427,19 @@ local function setReminder(id: string, on: boolean)
 	ctx.renderApp()
 end
 
--- "Running Club medals 3 of 7": every medal of the club's, opened at the club.
-local function clubMedals(): { MedalView.MedalLike }
+-- "Running Club medals 3 of 7": every medal of the club's (or rowing's), opened at them.
+local function medalsFor(stat: string): { MedalView.MedalLike }
 	local set = {}
 	for _, a in Achievements.LIST do
-		if a.requirement.stat == "RunningClubRuns" then
+		if a.requirement.stat == stat then
 			table.insert(set, a)
 		end
 	end
 	return set
 end
+local CLUB, ROWS = "RunningClubRuns", "RowsFinished"
 
-local function openClubMedals(group: string)
+local function openMedalsAt(group: string)
 	openTab("Achievements")
 	afterLayout(function()
 		if not screen or tab ~= "Achievements" or page then
@@ -463,7 +471,13 @@ local eventActions = {
 		openPage("Levels")
 	end,
 	seeMedals = function()
-		openClubMedals(clubMedals()[1].group)
+		openMedalsAt(medalsFor(CLUB)[1].group)
+	end,
+	rowDirections = function()
+		MapsApp.toggle(MapsApp.DECK)
+	end,
+	seeRowingMedals = function()
+		openMedalsAt(medalsFor(ROWS)[1].group)
 	end,
 	live = function(id: string, kind: any, label: TextLabel)
 		local event = Events.byId[id]
@@ -526,6 +540,29 @@ local function eventsTab(body: Instance, order: number)
 	}, eventActions)
 end
 
+-- A set of medals and how many the player has, or nil until they've loaded.
+local function medalSet(stat: string): { [string]: any }?
+	local st = AchievementController.getState()
+	local list, got = {}, 0
+	if not st.loaded then
+		return nil
+	end
+	for _, a in medalsFor(stat) do
+		local owned = st.owned[a.id] ~= nil
+		got += if owned then 1 else 0
+		table.insert(list, { medal = a, owned = owned })
+	end
+	return if #list > 0 then { title = `{list[1].medal.group} medals`, got = got, medals = list } else nil
+end
+
+local function rowingModel(view: { [string]: any }): RowingCard.Card
+	local list = {}
+	for _, a: any in medalsFor(ROWS) do
+		table.insert(list, { name = a.name, count = a.requirement.count })
+	end
+	return RowingCard.fitness(view, ctx.level(), list, MapsApp.leadingTo(MapsApp.DECK), now(), clockTime)
+end
+
 local function fitnessTab(body: Instance, order: number)
 	local xp = tonumber(player:GetAttribute("FitnessXP")) or 0
 	local info = Fitness.fromXp(xp)
@@ -536,19 +573,6 @@ local function fitnessTab(body: Instance, order: number)
 	for _, m in eventModels() do
 		if m.xp then
 			table.insert(clubs, m)
-		end
-	end
-	local st = AchievementController.getState()
-	local club = nil
-	if st.loaded then
-		local list, got = {}, 0
-		for _, a in clubMedals() do
-			local owned = st.owned[a.id] ~= nil
-			got += if owned then 1 else 0
-			table.insert(list, { medal = a, owned = owned })
-		end
-		if #list > 0 then
-			club = { title = `{list[1].medal.group} medals`, got = got, medals = list }
 		end
 	end
 	CommunityView.fitness(body, order, depsOf(), {
@@ -575,7 +599,10 @@ local function fitnessTab(body: Instance, order: number)
 			{ title = "Distance", value = Community.distance(distance), note = "on those runs" },
 		},
 		clubs = clubs,
-		medals = club,
+		rowing = if rowing then rowingModel(rowing) else nil,
+		medals = medalSet(CLUB),
+		-- (not below rowing's level: its card is one quiet line there)
+		rowingMedals = if rowing and ctx.level() >= Rowing.LEVEL then medalSet(ROWS) else nil,
 	}, eventActions)
 end
 
@@ -746,8 +773,13 @@ CommunityApp.screens = {
 
 -- The app was opened: it starts on Events.
 function CommunityApp.reset()
-	tab, page = "Events", nil
+	tab, page, nextTab = nextTab or "Events", nil, nil
 	leaveMedals()
+end
+
+-- (Level 15) The app opens on its Fitness tab next time (the level-up card's line for rowing).
+function CommunityApp.openOnFitness()
+	nextTab = "Fitness"
 end
 
 -- The header's Back: from a page to its tab, where the list was. False: the app closes.
@@ -855,6 +887,31 @@ function CommunityApp.init(context: { [string]: any })
 			redrawEvents()
 		end
 	end)
+	-- (Level 15) rowing: sent on joining and after every row
+	if Rowing.open() then
+		local function setRowing(view: any)
+			if type(view) == "table" then
+				rowing = view
+				rowingHour = now() // 3600
+				if tab == "Fitness" then
+					redrawIfOpen()
+				end
+			end
+		end
+		Net.event("RowingUpdate").OnClientEvent:Connect(function(kind: any, view: any)
+			if kind == "State" then
+				setRowing(view)
+			end
+		end)
+		task.spawn(function()
+			local ok, view = pcall(function()
+				return Net.func("GetRowing"):InvokeServer()
+			end)
+			if ok and not rowing then
+				setRowing(view)
+			end
+		end)
+	end
 	for _, attribute in { "FitnessXP", "WalkSpeedFrom" } do
 		player:GetAttributeChangedSignal(attribute):Connect(function()
 			if tab == "Fitness" then
@@ -867,6 +924,17 @@ function CommunityApp.init(context: { [string]: any })
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
+			-- (the hour is over: all of its rows give Fitness XP again, whether one was used or both)
+			local r, hour = rowing, now() // 3600
+			if r and hour > rowingHour then
+				rowingHour = hour
+				local changed = r.againAt ~= nil or r.rewardsLeft ~= Rowing.REWARDED_AN_HOUR
+				r.againAt = nil
+				r.rewardsLeft = Rowing.REWARDED_AN_HOUR
+				if changed and tab == "Fitness" then
+					redrawIfOpen()
+				end
+			end
 			if isOpen() and #live > 0 then
 				for _, entry in live do
 					local event = Events.byId[entry.eventId]

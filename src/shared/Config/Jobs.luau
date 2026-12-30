@@ -2849,7 +2849,8 @@ for _, car in WorkSites.TRUNK_ORDERS.trips do
 end
 Jobs.ProduceLotCleanup.outgrownBy = "CarTrunkOrders"
 
--- I5. The settled list (Config/Calls MOVED_UP): six deliveries open at Level 13 once it's on.
+-- I5. The settled list (Config/Calls MOVED_UP): six deliveries open at Level 13 once it's on, and Event Setup
+-- at 14 (Julie, 2026-12-29: "yes lets make those job changes").
 if Calls.LEVEL_12_SETTLED then
 	for id, level in Calls.MOVED_UP do
 		Jobs[id].unlockLevel = level
@@ -2864,6 +2865,7 @@ end
 -- framework. They're `pending` until Levels.LEVEL_13, the one switch; what each takes the place of
 -- keeps ringing until then (`outgrownBy`). First, the six Level 11 businesses.
 local LEVEL_13_WAITS: boolean? = if Levels.LEVEL_13 then nil else true
+local LEVEL_14_WAITS: boolean? = if Levels.LEVEL_14 then nil else true -- (section K's; two of these moved there)
 
 -- J1. Inside: the floor swept, the windows washed from outside, then the lot's litter.
 Jobs.HarvestInside = commercial("FloorSweeping", {
@@ -2929,8 +2931,8 @@ Jobs.TravelCenterInside = commercial("FloorSweeping", {
 	startWords = "restrooms first",
 	done = "the truck stop",
 	order = 120,
-	unlockLevel = 13,
-	pending = LEVEL_13_WAITS,
+	unlockLevel = 14, -- (13 until 2026-12-29: Julie's job moves)
+	pending = LEVEL_14_WAITS,
 	pay = 470,
 	xp = 320,
 	skills = { Cleaning = 140, PropertyMaintenance = 50, CustomerService = 10 },
@@ -2990,8 +2992,8 @@ Jobs.HarvestGrounds = commercial("LeafBlowing", {
 	work = "leaf clearing and pressure washing",
 	done = "the side strip and the dock apron",
 	order = 122,
-	unlockLevel = 13,
-	pending = LEVEL_13_WAITS,
+	unlockLevel = 14, -- (13 until 2026-12-29)
+	pending = LEVEL_14_WAITS,
 	pay = 440,
 	xp = 300,
 	skills = { PropertyMaintenance = 110, Cleaning = 45, Landscaping = 20, CustomerService = 10 },
@@ -3585,7 +3587,7 @@ end
 -- customer's Level 13 job with one more task, worked at the same places, and take its place
 -- (`outgrownBy`, K8). `pending` until Levels.LEVEL_14, the one switch. Every time here is the plan's
 -- estimate, and the pay and XP are the framework's for it: each is timed in Studio before it opens.
-local LEVEL_14_WAITS: boolean? = if Levels.LEVEL_14 then nil else true
+-- (LEVEL_14_WAITS: beside Level 13's, above)
 
 -- K1. The dealers and the Academy: Level 13's inside job, then the paving washed (Config/Leaves
 -- WASH_BY_JOB). Mrs. Ingram's sweeps both floors, upstairs right after the ground floor (Config/Floors);
@@ -4160,7 +4162,8 @@ end
 -- K10. Six gardens, three at Level 13 and three at 14 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md section 2; Julie,
 -- 2026-12-27: "we need more landscaping 13 on"; the list approved 2026-12-28). None mows, and they replace nothing. The
 -- beds (Config/Beds) are planted already, so weeds stand among the plants, new ones go where the soil is bare, and the
--- dry soil is watered. By hand, plant by plant (BY_HAND), and led from bed to bed. `pending`: none is timed yet.
+-- dry soil is watered. By hand, plant by plant (BY_HAND), and led from bed to bed. Timed in Studio on 2026-12-29, and
+-- open since (Julie: "Yes, open them").
 local function garden(id: string, def: { [string]: any })
 	Jobs[id] = commercial("GroundsGardening", {
 		id = id,
@@ -4170,7 +4173,7 @@ local function garden(id: string, def: { [string]: any })
 		place = def.place,
 		order = def.order,
 		unlockLevel = def.level,
-		pending = true,
+		pending = if def.level >= 14 then LEVEL_14_WAITS else nil,
 		pay = def.pay,
 		xp = def.xp,
 		skills = def.skills,
@@ -4294,7 +4297,7 @@ Jobs.CreekTrailLeaves = commercial("LeafBlowing", {
 	place = "Maple Creek Trail, Westbridge",
 	order = 195,
 	unlockLevel = 14,
-	pending = true,
+	pending = LEVEL_14_WAITS,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 80, Cleaning = 20, CustomerService = 10 },
@@ -4444,8 +4447,8 @@ Jobs.ClubPlazaCare = commercial("LeafBlowing", {
 	work = "leaf clearing and litter cleanup",
 	done = "the club plaza",
 	order = 175,
-	unlockLevel = 15,
-	pending = LEVEL_15_WAITS,
+	unlockLevel = 13, -- (planned for 15; Julie's job moves, 2026-12-29)
+	pending = LEVEL_13_WAITS,
 	pay = 155,
 	xp = 130,
 	skills = { Landscaping = 25, Cleaning = 40, CustomerService = 10 },
@@ -5039,7 +5042,8 @@ end
 -- N. The events and what's delivered to them, Levels 15 to 18 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md
 -- sections 4 and 5; the list approved 2026-12-28). Each is a job of its own and brings the scene it needs
 -- (Config/EventLayouts), and it's all cleared away a little after. No event has any car washing in it (Julie,
--- 2026-12-27: "no i want car care and events seprate"). `pending`: none is timed or seen by Julie yet.
+-- 2026-12-27: "no i want car care and events seprate"). `pending`, but for the Garden Party, which is timed and
+-- opens at 13 (Julie's job moves, 2026-12-29).
 -- One step of an event's setup, by what's carried: how fast it goes, and from how far.
 local BY_THE_PIECE = {
 	Tables = { cellSize = 5, reach = 3, pace = 0.25, maxPerSecond = 0.4 }, -- a table every 4 seconds
@@ -5075,7 +5079,7 @@ local function event(id: string, def: { [string]: any })
 		place = def.place,
 		order = def.order,
 		unlockLevel = def.level,
-		pending = true,
+		pending = if def.level == 13 then LEVEL_13_WAITS else true,
 		pay = def.pay,
 		xp = def.xp,
 		skills = def.skills,
@@ -5094,7 +5098,7 @@ event("GardenParty", {
 	work = "a garden party",
 	done = "the garden party",
 	order = 196,
-	level = 15,
+	level = 13, -- (planned for 15)
 	seconds = 90,
 	minSeconds = 40,
 	pay = 190,
