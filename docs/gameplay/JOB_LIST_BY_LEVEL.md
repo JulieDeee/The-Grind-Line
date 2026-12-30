@@ -17,7 +17,7 @@
 | 14 | Creek Trail Leaves | Ms. Tran | blow the leaves, pick up litter, water the flowers by the benches | 120 s | $250 | 185 | New |
 | 14 | Commerce Way Beds | Ms. Jensen | weed and water the beds at two car shops; blow the leaves | 105 s | $220 | 165 | New |
 | **15** | **Lobby and Front Windows** (Community Center) | Mr. Collins | wipe the counters and chairs, sweep the lobby, wash **all 8 front windows** | 180 s | $375 | 215 | New |
-| 15 | Garden Party | Mrs. Bennett | high tables, centerpieces and a few chairs under Town Hall's trees | 90 s | $190 | 150 | New |
+| 15 | Garden Party | Mrs. Bennett | ten high tables, centerpieces and 16 chairs under Town Hall's trees | 90 s | $190 | 150 | New |
 | 15 | Whole properties: the crescent, the apartments, the townhomes | Mr. Langford | mowing, gardens and leaves, two or three stops each | 75 to 150 s a stop | $155 to $315 a stop | 130 to 225 | Approved |
 | 15 | Maplewood's eight front yards | Mr. Collins | mow them all, one street at a time | 210 s a street | $440 a street | 245 | Approved |
 | 15 | Town Hall's lawn, leaves and all 20 windows | Mrs. Bennett | the bigger Town Hall job | 285 s | $595 | 400 | Approved |
@@ -35,7 +35,7 @@
 | 16 | Dog Visits | dog owners | five dogs at home: fresh water and food, a little play | 150 s | $315 | 225 | Approved |
 | **17** | **Test Room and Leaves** (Community Center) | Mr. Collins | wipe the test desks, computers' desks and chairs, sweep the room, blow the leaves off the front walks, pick up litter | 135 s | $280 | 165 | New |
 | 17 | Auto Spa Contract, 5 cars | Mr. Delgado | wash five customers' cars round the city | 195 s | $405 | 280 | New |
-| 17 | Employees' Cars | three businesses take turns | five cars in one business's car park | 150 s | $315 | 225 | New |
+| 17 | Employees' Cars | two businesses take turns (three in the list as approved; Star Laundry has room for only four cars) | five cars in one business's car park | 150 s | $315 | 225 | New |
 | 17 | Work Truck Detail | Mr. Turner | box trucks, a utility truck, a day cab | 165 s | $345 | 245 | New |
 | 17 | Tow Truck Wash | Ms. Jensen | two tow trucks and two cars | 120 s | $250 | 185 | New |
 | 17 | Truck Stop Wash | Mr. Dawson | the three big rigs' cabs | 105 s | $220 | 165 | New |
@@ -102,7 +102,8 @@
 **Julie:** "you miss windows. especially lakeside rentals". Nothing here is a new job. It's one repair for all 58 jobs that wash windows, sweep or pick up litter from Level 11 up, and every new job above starts with it.
 
 - **A pin on the next window from the start,** one way round the building, beginning at the closest one **on foot.**
-- **"3 of 10 windows" on the card,** in place of a percentage.
+- **"3 of 10 windows" on the card,** in place of a percentage. Once the button to move on shows, the card gives both: the percentage, and
+  "4 of 10 windows clean" on its second line (Julie, 2026-12-29: "C, both numbers").
 - **No lone pieces left behind** when sweeping or picking up litter. That's about a third less walking at the end.
 - **Pay stays, except at two places** where the missing windows are added and the job gets longer:
 

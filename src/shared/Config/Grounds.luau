@@ -405,6 +405,96 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Level 14) Maple Creek Trail east of the boulevard, both edges of its first 220 studs (Config/Leaves
+	-- CreekTrailLeaves has the trail itself). The same ground as the leaves.
+	CreekTrailLitter = {
+		{
+			name = "Maple Creek Trail, east",
+			coverage = 0.9, -- (0.22 left six pieces: Studio, 2026-12-29)
+			minSeconds = 5,
+			areas = {
+				{ x0 = 44, x1 = 76, z0 = -326, z1 = -323, y = 0 },
+				{ x0 = 84, x1 = 128, z0 = -315.5, z1 = -312.5, y = 0 },
+				{ x0 = 140, x1 = 164, z0 = -320, z1 = -317, y = 0 },
+				{ x0 = 172, x1 = 204, z0 = -330, z1 = -327, y = 0 },
+				{ x0 = 216, x1 = 246, z0 = -332.5, z1 = -329.5, y = 0 }, -- (between the two path lights)
+				{ x0 = 252, x1 = 264, z0 = -329, z1 = -326, y = 0 },
+			},
+		},
+	},
+	-- (Level 16) The trail itself west of the boulevard, as it bends (Entrance.luau trailMid; 8 wide, top 0.3), beside
+	-- the strip that's mowed; and the footpath across the green, between its ramps (6 wide, top 0.3).
+	TrailWestLitter = {
+		{
+			name = "Maple Creek Trail, west",
+			coverage = 0.35,
+			minSeconds = 5,
+			areas = {
+				{ x0 = -306, x1 = -292, z0 = -322, z1 = -317, y = 0.3 },
+				{ x0 = -292, x1 = -278, z0 = -324.5, z1 = -319.5, y = 0.3 },
+				{ x0 = -278, x1 = -264, z0 = -327, z1 = -322, y = 0.3 },
+				{ x0 = -264, x1 = -250, z0 = -329, z1 = -324, y = 0.3 },
+				{ x0 = -250, x1 = -236, z0 = -330.7, z1 = -325.7, y = 0.3 },
+				{ x0 = -236, x1 = -222, z0 = -332, z1 = -327, y = 0.3 },
+				{ x0 = -222, x1 = -208, z0 = -333.1, z1 = -328.1, y = 0.3 },
+				{ x0 = -208, x1 = -194, z0 = -334.1, z1 = -329.1, y = 0.3 },
+				{ x0 = -194, x1 = -180, z0 = -335.1, z1 = -330.1, y = 0.3 },
+				{ x0 = -180, x1 = -166, z0 = -336.1, z1 = -331.1, y = 0.3 },
+				{ x0 = -166, x1 = -152, z0 = -336.9, z1 = -331.9, y = 0.3 },
+				{ x0 = -152, x1 = -138, z0 = -337.9, z1 = -332.9, y = 0.3 },
+				{ x0 = -138, x1 = -124, z0 = -338.6, z1 = -333.6, y = 0.3 },
+				{ x0 = -124, x1 = -110, z0 = -338.6, z1 = -333.6, y = 0.3 },
+				{ x0 = -110, x1 = -96, z0 = -337.6, z1 = -332.6, y = 0.3 },
+				{ x0 = -96, x1 = -82, z0 = -335.5, z1 = -330.5, y = 0.3 },
+				{ x0 = -82, x1 = -68, z0 = -333.6, z1 = -328.6, y = 0.3 },
+				{ x0 = -68, x1 = -54, z0 = -333.2, z1 = -328.2, y = 0.3 },
+				{ x0 = -54, x1 = -40, z0 = -333.4, z1 = -328.4, y = 0.3 },
+			},
+		},
+	},
+	GreenPathLitter = {
+		{
+			name = "The green, Main Street",
+			coverage = 0.45,
+			minSeconds = 5,
+			areas = { { x0 = -203, x1 = -197, z0 = 25, z1 = 105, y = 0.3 } },
+		},
+	},
+	-- (Level 15) The apartments' residents' parking (docs/world/HOME_GROUNDS.md): its 14 spaces, never the aisle
+	-- between the rows nor the hatched strip beside the accessible space.
+	LindenParking = {
+		{
+			name = "Linden Court Apartments parking",
+			coverage = 0.7,
+			minSeconds = 45,
+			areas = {
+				{ x0 = -291, x1 = -264, z0 = -1021, z1 = -1004, y = 0.2 }, -- 3 spaces, west of the way in
+				{ x0 = -246, x1 = -219, z0 = -1021, z1 = -1004, y = 0.2 }, -- 3, east of it
+				{ x0 = -293, x1 = -257, z0 = -983, z1 = -966, y = 0.2 }, -- 4, the accessible one last
+				{ x0 = -252, x1 = -216, z0 = -983, z1 = -966, y = 0.2 }, -- 4
+			},
+		},
+	},
+	-- (Level 15) The gravel path all the way round, from behind the bandstand to the lawn's south end (Commons.luau:
+	-- 4 wide, top 0.2): the same path as the event lawns', both halves. (Executive Development, 2026-12-28: the big
+	-- lawns keep their approved pay and get more work, until the time fits it.) Every place gets a piece, and they lie
+	-- closer than on the event lawns' (Config/Jobs), in one row, and in two behind the bandstand, where the crowd's
+	-- litter blows to: the job took 162 to 172 s of its 180 in Studio with one row all round, 172 with two rows along
+	-- 88 studs of it (2026-12-29).
+	BandstandPath = {
+		{
+			name = "Westbridge Commons gravel path, all round",
+			coverage = 1,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 38, x1 = 182, z0 = -662, z1 = -660, y = 0.2 }, -- behind the bandstand, the far side
+				{ x0 = 38, x1 = 182, z0 = -660, z1 = -658, y = 0.2 }, -- and the near side
+				{ x0 = 38, x1 = 42, z0 = -658, z1 = -526, y = 0.2 },
+				{ x0 = 178, x1 = 182, z0 = -658, z1 = -526, y = 0.2 },
+				{ x0 = 38, x1 = 182, z0 = -526, z1 = -522, y = 0.2 },
+			},
+		},
+	},
 	-- (Level 15) The club plaza, east of the square whose leaves are blown (Config/Leaves ClubPlazaCare): round the
 	-- pavilion (x 100..130, z -488..-472) and in among the bike racks. The same ground as the leaves.
 	ClubPlazaLitter = {

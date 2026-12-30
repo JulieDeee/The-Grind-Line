@@ -3,8 +3,8 @@
 *(Gameplay Development, 2026-12-28. Level 15, switched off. For Department 12, Transportation & Logistics and QA. The plan Julie approved is
 `LEVEL_15_IDEAS.md`, section 1.)*
 
-**State:** built and tested on disk, on the branch `gameplay/level15`, behind `Levels.LEVEL_15` (off). Not in Studio. No phone page draws any
-of it yet: until one does, a property can be taken, worked and paid, but "Carry on" has no button.
+**State:** in the game since version 154, behind `Levels.LEVEL_15` (off). Department 12's pages for it are ready for version 156, also off. The
+leaves and the windows ("What a stop is", below) are on the branch `gameplay/property-work`. (2026-12-29: on main and in Studio, switched off; every stop timed, and fits: `LEVEL_15_BUILD.md`.)
 
 ## In short
 
@@ -20,8 +20,64 @@ of it yet: until one does, a property can be taken, worked and paid, but "Carry 
 |---|---|---|---|---|
 | Willow Crescent | Mr. Langford | yards 1 to 3, 4 to 6, 7 to 9 | $845 | 615 |
 | Maplewood's front yards | Mr. Collins | Oak Lane, Birch Court | $880 | 490 |
+| Linden Court Apartments | Mr. Langford | courtyard, flower beds, residents' parking | $785 | 575 |
+| Linden Court Townhomes | Mr. Langford | long lawn, 14 front gardens | $405 | 315 |
 
-The apartments and the townhomes join the list (`Config/Properties`) once their lawns' edges and beds are marked.
+They take turns in that order. Linden Court's two joined on 2026-12-28 (branch `gameplay/home-grounds`), from Residential's measurements
+(`HOME_GROUNDS.md`).
+
+## What a stop is
+
+Julie, 2026-12-28: the properties keep their pay and get more work, leaves and windows at the front yards, until each stop's time fits it. The
+call, the stops and their order are as before. Each stop has three steps now, led from home to home:
+
+1. **Mow the front yards,** as before.
+2. **Clear the leaves from the walks** (on Willow Crescent, the driveways too), with a pile beside each at the street end.
+   Not over the fresh lawn: the leaves lie on the paving.
+3. **Wash the front windows,** the ground floor's, along the street from the end nearer the player, each once. **There's no wiping step:** the film
+   dries clear by itself after about a second. A wipe would be the whole street walked again, about 30 seconds a stop, and there's no room for
+   that and the leaves in the time the pay is for.
+
+| Stop | Pay for | Mowing, measured | Paving blown clean | Windows | Marks | Stood at |
+|---|---|---|---|---|---|---|
+| Willow Crescent 1 to 3 | 150 s | 88 s | 3 walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
+| Willow Crescent 4 to 6 | 120 s | 71 s | 4's walk, 5's and 6's driveways | 6 | 81 | on the porch, 2.5 out |
+| Willow Crescent 7 to 9 | 135 s | 78 s | 7's and 8's walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
+| Maplewood: Oak Lane | 210 s | 146 s | 4 walks | 12 | 86 | the lawn before the beds, 6 out; some on a porch |
+| Maplewood: Birch Court | 210 s | 151 s | 4 walks | 14 | 72 | the same |
+
+- **The windows** are every pane on the front of the house, 1.5 wide and 2 high or more, that can be reached from outside. At Willow Crescent
+  they are Residential's 18 (`HOME_GROUNDS.md`, section 3), with the same places to stand. Nobody stands in a flower bed, and nobody goes in.
+- **Every stop is timed in Studio and fits its approved time (2026-12-29,** `LEVEL_15_BUILD.md` "All the rest"). To get there: fewer leaves on the
+  paving (`leafShare`), a cut 2.05 wide for 1.9 at Willow Crescent 4 to 9 and Birch Court (`cut`), and fewer patches on Birch Court's windows
+  (`paneCell`). The pay didn't change.
+- **The way onto a porch:** the gold trail goes up the steps and along the porch to its windows (`Config/Porches`: Willow Crescent's nine homes, and
+  7 Birch Ct, 12 and 18 Oak Ln). A porch's windows are washed from the porch: the washer reaches 5.4 studs, and the lawn begins 11 out, behind
+  the railing and the flower bed.
+- **Three walks on the crescent are left out: 5's, 6's and 9's** (Residential's count, 2026-12-28). The last 6 studs of every walk and driveway
+  there lie under the ramp up to the sidewalk, and these walks are hardly longer: 6's has room for no leaf, 5's and 9's for about one. 6's pile
+  would also have stood 0.2 from its flower bed's edge. So yards 4 to 6 have 5's and 6's driveways instead, 55 and 60 clear places.
+- **Maplewood's standing places** are played through in Studio (2026-12-29): all 26 windows are washed from where the guide stands the player.
+
+### Linden Court's five stops
+
+The approved plan's work and pay, two steps each. **The times are measured in Studio (2026-12-29), two runs each.**
+
+| Stop | 1. | 2. | Pay for | Measured |
+|---|---|---|---|---|
+| **Apartments:** courtyard | blow the leaves under its five trees (206) | mow the lawn (1,046 marks) | 150 s, $315, 225 | 146 and 146 s |
+| Flower beds | pull the weeds in both entrances' four beds (62) | water every plant in them (43) | 120 s, $250, 185 | 113 and 125 s |
+| Residents' parking | pick up the litter in the 14 spaces, 2.7 apart | wash the walk beside them (131 patches) | 105 s, $220, 165 | 100 and 100 s |
+| **Townhomes:** long lawn | blow half the leaves under its six birches | mow the lawn, 2.4 a cut | 75 s, $155, 130 | 79 and 71 s |
+| 14 front gardens | weed them and the lawn's two end beds (54) | water every plant (52) | 120 s, $250, 185 | 124 and 122 s |
+
+- **The leaves come first here, before the mowing:** they lie on the grass, not on paving. The plan says "rake"; it's the blower, as on every lawn.
+- **No plant comes out or moves.** Weeds stand among the plants, and each plant is watered where it is.
+- **The front gardens are railed off,** so they're worked over the railing, from the walk. The pin and the trail lead along the walk, never into a
+  garden (`Config/Beds`, `over`). All 70 places were checked in Studio for somebody wide to stand.
+- **The residents' parking is the car care jobs' too** (Levels 17 to 19): while a customer's car stands there, that stop waits, and the other way
+  round.
+- **Every weed and plant is reached over the railing from the walk** (played through on 2026-12-29 with a tall character, no hop and nobody lifted).
 
 ## What each screen gets
 
@@ -61,7 +117,8 @@ stop = {
   the trail leads to the stop, so the run club's banner and Directions wait as on any job.
 - **Joining a run or an event** still needs the player to be off the job, so nobody is signed in just by walking past one. Accepting a friend's
   invitation to an event puts the stop aside by itself.
-- Level 15's guided window jobs also send `info.windows = { done = 7, total = 20 }`.
+- Any window step also sends `info.count = { windows = 20, done = 7 }`, and the last ten pieces of a sweep or litter `{ left = 6 }`; so does every
+  `JobProgress`, as its sixth argument (`WINDOW_AND_SWEEP_ROUTES.md`). nil: the percentage.
 
 ### The reward: `JobReward`, `stop`
 
@@ -127,8 +184,8 @@ From Landscaping Level 8 the answer can be changed at any visit: `view.desk.mayA
   to come by. His words also stay in Messages, with a Directions button.
 - **After that** 7 to 11 ordinary calls come between two properties (1 call in 10), or 3 to 5 for a player who said yes (2 in 10). Never while one is
   being done.
-- **At his desk** the property is there whenever the player comes, until they've taken it once, also if they turned his call down. After that it's
-  there when one is due, so walking up doesn't bring more of them than the phone does.
+- **At his desk** his first property is there whenever the player comes. After that: one he has called about that they've never had (they may have
+  turned the call down), or the next one when it's due. So walking up doesn't bring more of them than the phone does, now that he has three.
 - **A player who's always driving** when he'd call gets his words as a message instead, after two tries. No other property rings before he has
   asked.
 - **The work regularly** is offered once, from Landscaping Level 8, after the player has met him or done a property for him. Never to a player

@@ -15,6 +15,9 @@ export type Property = {
 	name: string,
 	npcId: string, -- who calls (Config/NPCs; what they say is `needs` of its stops)
 	level: number,
+	-- (its stops' job card and guide say this on the way, not their customer's address; a street's yards have theirs in
+	-- Config/WorkSites `called`)
+	called: string?,
 	stops: { string }, -- job ids, in the order the phone lists them
 	names: { [string]: string }, -- each stop's short name ("Stop 1 of 2: Oak Lane")
 }
@@ -30,7 +33,7 @@ end
 Properties.LEVEL = 15
 Properties.MANAGER = "Langford"
 
--- The apartments and the townhomes come when their lawns' edges and their beds are marked (World and Residential).
+-- They take turns in this order the first time round.
 Properties.LIST = {
 	{
 		id = "WillowCrescent",
@@ -51,6 +54,28 @@ Properties.LIST = {
 		level = 15,
 		stops = { "OakLaneYards", "BirchCourtYards" },
 		names = { OakLaneYards = "Oak Lane", BirchCourtYards = "Birch Court" },
+	},
+	{
+		id = "LindenApartments",
+		name = "Linden Court Apartments",
+		npcId = "Langford",
+		level = 15,
+		called = "Linden Court Apartments",
+		stops = { "LindenCourtyard", "LindenBeds", "LindenParking" },
+		names = {
+			LindenCourtyard = "Courtyard",
+			LindenBeds = "Flower beds",
+			LindenParking = "Residents' parking",
+		},
+	},
+	{
+		id = "LindenTownhomes",
+		name = "Linden Court Townhomes",
+		npcId = "Langford",
+		level = 15,
+		called = "Linden Court Townhomes",
+		stops = { "TownhomeLawn", "TownhomeGardens" },
+		names = { TownhomeLawn = "Long lawn", TownhomeGardens = "14 front gardens" },
 	},
 } :: { Property }
 

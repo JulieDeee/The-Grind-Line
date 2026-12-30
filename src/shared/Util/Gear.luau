@@ -34,11 +34,19 @@ export type Tuned = {
 	items: { string }, -- the pro items in use on this job (for the job card and the report)
 }
 
-type StepLike = { kind: string, reach: number, ahead: number, pace: number?, maxPerSecond: number }
+type StepLike = {
+	kind: string,
+	tool: string?,
+	reach: number,
+	ahead: number,
+	pace: number?,
+	maxPerSecond: number,
+}
 type JobLike = { id: string, steps: { StepLike } }
 type ItemLike = {
 	id: string,
 	tier: number,
+	slot: string?,
 	jobs: { string },
 	benefits: {
 		steps: { [string]: { reach: number?, ahead: number?, pace: number? } }?,
@@ -54,6 +62,11 @@ local function helps(item: ItemLike, jobId: string): boolean
 	return item.tier > 1 and table.find(item.jobs, jobId) ~= nil
 end
 
+-- A rinse is the hose's, or (a big rig's) the pressure washer's: only the one in hand makes it faster.
+local function inHand(item: ItemLike, step: StepLike): boolean
+	return (item.slot == "PressureWasher") == (step.tool == "PressureWasher")
+end
+
 -- The job's step values with these items (slot -> item; Standard ones change nothing).
 function Gear.tune(def: JobLike, items: { [string]: ItemLike }): Tuned
 	local result: Tuned = { steps = {}, minScale = 1, items = {} }
@@ -67,7 +80,10 @@ function Gear.tune(def: JobLike, items: { [string]: ItemLike }): Tuned
 			burstScale = 1,
 		}
 		for _, item in items do
-			local change = helps(item, def.id) and item.benefits.steps and item.benefits.steps[step.kind]
+			local change = helps(item, def.id)
+				and inHand(item, step)
+				and item.benefits.steps
+				and item.benefits.steps[step.kind]
 			if change then
 				tool.reach = math.max(step.reach, change.reach or step.reach)
 				tool.ahead = change.ahead or step.ahead

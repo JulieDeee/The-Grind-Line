@@ -16,7 +16,7 @@ those jobs includes, its line is made true to the job again. The rest of this pa
 | Caller | Job | What they say |
 |---|---|---|
 | Mrs. Bennett | Lawn, Leaves and All 20 Windows | "The mayor wants us at our best. The lawn, the forecourt's leaves, and every ground-floor window, please." |
-| Mrs. Bennett | Garden Party | "We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and a few chairs in the shade, please." |
+| Mrs. Bennett | Garden Party | "We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and sixteen chairs in the shade, please." |
 | Mrs. Chen | Big Neighborhood Walk | "Four dogs today, if you please. Pearl, Rusty and Duke, and Ms. Young's Skip at Linden Court Apartments." |
 | Mr. Collins | Community Center Grounds | "The craft fair is this weekend! Both lawns to mow, four beds to weed and plant, and leaves and litter to clear." |
 | Mr. Collins | Lobby and Front Windows | "Classes are over, and it shows! Desks and chairs to wipe, a lobby to sweep, and eight windows to wash." |

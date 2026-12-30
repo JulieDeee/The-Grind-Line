@@ -144,12 +144,13 @@ function Detailing.widerGap(gap: number, cells: number, coverage: number): numbe
 end
 
 -- (Level 14) The other way for a round's van or truck: how close together its spots go to make
--- ROUND_SPOTS of them. Nil when there are enough, or they can't go closer.
-function Detailing.closerGap(gap: number, cells: number): number?
-	if cells == 0 or cells >= Detailing.ROUND_SPOTS or gap <= Detailing.ROUND_GAP then
+-- ROUND_SPOTS of them ((Level 17) or `wanted`). Nil when there are enough, or they can't go closer.
+function Detailing.closerGap(gap: number, cells: number, wanted: number?): number?
+	local enough = wanted or Detailing.ROUND_SPOTS
+	if cells == 0 or cells >= enough or gap <= Detailing.ROUND_GAP then
 		return nil
 	end
-	return math.max(Detailing.ROUND_GAP, gap * math.sqrt(cells / Detailing.ROUND_SPOTS) * 0.95)
+	return math.max(Detailing.ROUND_GAP, gap * math.sqrt(cells / enough) * 0.95)
 end
 
 -- The framework (docs/gameplay/PAY_XP_FRAMEWORK.md, tools/pay-xp/framework.luau): $125 a measured

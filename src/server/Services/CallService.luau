@@ -207,7 +207,7 @@ local function ring(
 	local pack = packFor(player, npcId, jobId)
 	-- (2026-12-20) a detail: its cars, by the player's level (Config/Detailing), held with the site
 	local hold = JobService.packHomes(pack, jobId)
-	local cars = JobService.chooseCars(
+	local cars, carCount = JobService.chooseCars(
 		player,
 		siteId,
 		Detailing.carsFor(ProgressionService.getLevel(player)) or Detailing.CARS[1].cars
@@ -236,7 +236,7 @@ local function ring(
 		isCallBack = if isCallBack then true else nil,
 		pack = pack,
 		packages = packages or packagesFor(player, jobId),
-		cars = if cars then #cars else nil,
+		cars = carCount,
 		line = line,
 		property = property,
 	}
