@@ -50,3 +50,14 @@ Studio: **"its free"** (test play may go on after one was stopped by hand at 9:0
        kitchenette, tables and vending machine go up. Restrooms and instructors' offices stay.
      - The question about 12 chairs falls away. Three rooms' chairs and desks don't fit in one, so the picture shows what stays and what would come out, and
        Julie says yes to that before anything does.
+
+6. **Brightwater Linen and Star Laundry, too tight to clean.** Verbatim, first: **"the linen business is pretty tight too. you could remove a couple of tables
+   and it would be much better"**; then, shown a picture of each: **"bright water linen has the linen shelves right behind the reception area that block you
+   from getting in. if you just removed the one on the left it should work fine. and yes star laundry the blue things and the tables are all in the way"**.
+   - **Brightwater, confirmed:** the left one of the two linen shelves behind the reception counter comes out (seen from the front doors; z -600.8 to -595.5).
+     The other shelf and the three packing tables stay.
+   - **Star Laundry, confirmed:** the tables and the blue carts leave the middle of the folding area. **Read as (told to Julie):** the two middle folding
+     tables and the three blue carts between the tables come out; the other four tables stay and move against the walls, so the middle is open.
+   - Their sweeping jobs keep their pay. If a new time says otherwise, both figures go to Julie first.
+7. **The Academy's driving simulator:** Julie asked what it is and whether it can be used. Answered: decoration only today. Making it work (a short practice
+   drive before a truck license) is an idea for later, not decided.
