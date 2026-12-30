@@ -1,6 +1,7 @@
 # Tight, crowded and dark floors in the sweeping jobs
 
-*Gameplay, 2026-12-30, for Executive Development. On paper only: nothing in the game or in Studio has changed.*
+*Gameplay, 2026-12-30, for Executive Development. Nothing in the game or in Studio has changed. Sections 1 to 2.1 were worked out on paper;
+section 2.2 is the count in Studio, and where they differ, 2.2 is right.*
 
 **Why:** Julie found the T&L Academy's sweeping cramped, and couldn't see the floor "because it is black"
 (`docs/world/APPROVALS_2026-12-30.md`, item 5). This is the same check for every other job with a broom or a vacuum. The game has
@@ -93,6 +94,36 @@ and time kept. All figures here are on paper.
 
 If a time can't be kept, both figures go to Executive Development, and Julie decides.
 
+### 2.2 Counted in Studio (2026-12-30, read only)
+
+Every place where the live game would put dust, with the real walls and furniture, and how wide the open way is there.
+
+| Floor | Open places | Under 3 wide | 3 to 5 wide |
+|---|---|---|---|
+| **The Academy's hallway**, both floors | 11 each | **8** | 3 |
+| The Academy's other rooms | 59, 98, 16; upstairs 80, 43, 12 | 1 | 36 |
+| **The Copper Spoon's dry store** | 17 | **3** | **13** |
+| The Copper Spoon's other floors | 39, 49, 16 | 2 | 10 |
+| Star Laundry, today | 74, 30, 69, 87 | 1 | 22 |
+| Travel Center, store and lounge; its two restrooms | 99, 49; 6 each | 0 | 18; 4 each |
+| Junction Freight | 278 | 0 | 10 |
+| Sawyer Lumber, warehouse and showroom | 128, 97 | 1 | 15 |
+| Economy Motors; Commercial Motors | 54; 21 | 0 | 5; 5 |
+| Auto Spa; Premier; the body shop; Auto Service | 99; 148; 54; 67 | 0; 0; 2; 0 | 9; 4; 5; 1 |
+| Brightwater Linen | 222 in all | 0 | 0 |
+| Lakeside; Westbridge Produce | 113; 474 | 0 | 2; 20 |
+| Harvest Foods; Town Hall | 488; 307 | 0; 2 | 7; 7 |
+| Hartwell, Maple Market, Spoke & Pedal, Threads | 92, 112, 112, 116 | 1, 0, 0, 1 | 3, 6, 6, 10 |
+| Community Center | 149 | 0 | 0 |
+
+- **Only two floors are really tight: the Academy's hallways and The Copper Spoon's dry store.** The rest of section 2's list is a few places of
+  3 to 5 wide each, and nobody has to squeeze there.
+- **Star Laundry's aisle between the dryers and the ironer is over 5 wide,** not 4.1. It doesn't have to be left out. What to leave out there
+  is decided from a new count, once World has moved the tables.
+- **Brightwater's staged lanes are over 5 wide too,** so nothing has to be left out. But its walk along the docks has only 2 open places of 18: the
+  dust there always lands on the same two spots. The job doesn't need that walk.
+- **Only the Academy's carpet is a dark floor.** The next darkest swept floor is the Travel Center's restrooms, well above it.
+
 **Tight, but I'd leave as they are:**
 - **Lakeside's staging lanes** (LakesideSweep 12, LakesideInside 13): event kits fill over half of them, but each lane is open on its
   long side. They hold 13 of 47 marks, too many to move without a new area. I'd look at them in Studio first.
@@ -112,11 +143,10 @@ narrow way between the desks is already left out.
 
 1. Brightwater Linen and Star Laundry, once World has moved the furniture and sent the final places.
 2. The Academy, once Julie has said yes to the drawing.
-3. The Copper Spoon, the Travel Center, Junction and Sawyer: long narrow ways between shelves or belts, the closest to what Julie
-   described.
-4. The other three (Economy, Commercial Motors, the Auto Spa), in the same turn if there's time.
+3. The Copper Spoon's dry store: leave it out.
+4. The others (the Travel Center, Junction, Sawyer, Economy, Commercial Motors, the Auto Spa) only if Julie finds one of them cramped. By the
+   count in Studio, none of them is.
 
 No furniture moves, and no pay changes unless a new time says so. Any that does goes to Executive Development first.
 
-The script is `probe/tight.luau` in Gameplay's worktree (not committed). A read-only count in Studio would settle the estimates; Department
-12 has been asked for a moment that suits, and otherwise it's done on Gameplay's next turn.
+The scripts are `probe/tight.luau` (paper) and `probe/sweep-read.luau` (the count in Studio), in Gameplay's worktree, not committed.
