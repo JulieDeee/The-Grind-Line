@@ -2636,6 +2636,13 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 		true,
 		"the server's reach"
 	)
+	-- (2026-12-30) Star Laundry's folding floor is open: a smaller share of more places, the same 104 marks
+	for _, id in { "StarLaundrySweep", "StarLaundryInside" } do
+		eq(math.floor(284 * Jobs[id].steps[1].coverage + 0.5), 104, id .. ": as many marks as before")
+		eq(Floors.within(Floors.BY_JOB[id].keepOut, -345.8, -527.9), true, id .. ": nobody squeezes into the corner")
+		eq(Floors.within(Floors.BY_JOB[id].keepOut, -284.9, -489.75), false, id .. ": the folding area's middle is swept")
+	end
+	eq(Jobs.BrightwaterSweep.steps[1].coverage, 0.4, "Brightwater's share is as it was")
 	-- Brightwater's floor goes on to the van door and along the docks, round the staged lanes
 	local hall = Floors.BY_JOB.BrightwaterSweep.areas
 	eq(Floors.within(hall, -318, -580) and Floors.within(hall, -333.5, -590), true, "Brightwater: the van door, the docks")

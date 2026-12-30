@@ -176,6 +176,7 @@ Floors.BY_JOB = {
 			{ x0 = -331, x1 = -302, z0 = -510, z1 = -507 }, -- the washers' clean faces, their drain
 			{ x0 = -331, x1 = -302, z0 = -514.3, z1 = -510.6 }, -- behind the washers
 			{ x0 = -333, x1 = -323, z0 = -529, z1 = -524 }, -- the transfer door's landing
+			{ x0 = -347, x1 = -344.6, z0 = -529, z1 = -524.4 }, -- (2026-12-30) the corner past the carts, 2.2 wide
 		},
 	},
 	-- Brightwater Linen: the hall's two rack aisles, the cross aisle down to the van door, and the
