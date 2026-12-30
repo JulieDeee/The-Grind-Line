@@ -26530,13 +26530,21 @@ test("Linden Court's five stops: Residential's measurements, the approved work, 
 	same(Leaves.WASH_BY_JOB.LindenWalkWash.areas, Measured.PARKING_WALK, FLAT, "the walk")
 	same(Grounds.BY_JOB.LindenParking[1].areas, Measured.PARKING, AREA, "the 14 spaces")
 	-- the beds, whatever their order: each measured one is there, its places and its soil
-	local function bedsAre(id: string, list: { any }, what: string)
+	-- `more`: places of ours on top, in the railed gardens only
+	local function bedsAre(id: string, list: { any }, what: string, more: number?)
 		local beds = Beds.BY_JOB[id].beds
 		eq(#beds, #list, `{id}: how many beds`)
 		for _, bed in list do
 			local want, found = bed[what], false
 			for _, one in beds do
-				local marks = Beds.marks(one, 2)
+				local marks = table.clone(Beds.marks(one, 2))
+				local all = table.clone(marks)
+				for _ = 1, if one.over then more or 0 else 0 do
+					local extra: any = table.remove(marks)
+					for _, plant in bed.plants do
+						eq((extra[1] - plant[1]) ^ 2 + (extra[2] - plant[2]) ^ 2 > 1.3 ^ 2, true, `{bed.name}: our own weed stands clear of its plants`)
+					end
+				end
 				if #marks == #want and math.abs(marks[1][1] - want[1][1]) < 0.06 and math.abs(marks[1][2] - want[1][2]) < 0.06 then
 					found = true
 					same(marks, want, { 1, 2 }, `{bed.name}, {what}`)
@@ -26545,7 +26553,7 @@ test("Linden Court's five stops: Residential's measurements, the approved work, 
 					if one.over then
 						-- the farthest a weed or a plant is from the walk, straight out from it
 						local far = 0
-						for _, at in marks do
+						for _, at in all do
 							far = math.max(far, math.abs(at[2] - one.over))
 						end
 						local step = Jobs.TownhomeGardens.steps[if what == "weeds" then 1 else 2]
@@ -26565,7 +26573,7 @@ test("Linden Court's five stops: Residential's measurements, the approved work, 
 	end
 	bedsAre("LindenBeds", Measured.APARTMENT_BEDS, "weeds")
 	bedsAre("LindenBedsPlants", Measured.APARTMENT_BEDS, "plants")
-	bedsAre("TownhomeGardens", Measured.TOWNHOME_BEDS, "weeds")
+	bedsAre("TownhomeGardens", Measured.TOWNHOME_BEDS, "weeds", 1)
 	bedsAre("TownhomeGardensPlants", Measured.TOWNHOME_BEDS, "plants")
 
 	-- the approved plan's work, in the order it's done: the leaves off the grass before it's mowed

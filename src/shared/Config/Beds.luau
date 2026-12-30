@@ -302,7 +302,8 @@ local APARTMENT_PLANTS: { Bed } = {
 }
 -- The townhomes: the long lawn's two end beds, which a player walks up to, then the 14 front gardens, 1 to 7 on the
 -- north row and 8 to 14 on the south one, 21.71 apart. Two weeds on the near side of each garden's bed, three plants
--- behind them. A wall with a railing runs along each, so they're worked from the walk outside it.
+-- behind them, and a third weed beside the two (two made 104 s of the job's 120 in Studio, 2026-12-29). A wall with a
+-- railing runs along each, so they're worked from the walk outside it.
 local TOWNHOME_WEEDS: { Bed } = {
 	-- The long lawn's west bed
 	exact(0.36, {
@@ -345,7 +346,10 @@ for _, garden in { { x = -553.1, z = -979.6, walk = -976 }, { x = -557.2, z = -9
 	local near = garden.z + (if garden.walk > garden.z then 1 else -1)
 	for k = 0, 6 do
 		local x = garden.x + k * 21.714
-		table.insert(TOWNHOME_WEEDS, exact(0.32, { { x - 1.1, near }, { x + 1.1, near } }, garden.walk))
+		table.insert(
+			TOWNHOME_WEEDS,
+			exact(0.32, { { x - 1.1, near }, { x + 1.1, near }, { x + 2.4, near } }, garden.walk)
+		)
 		table.insert(
 			TOWNHOME_PLANTS,
 			exact(0.32, { { x - 3.4, garden.z }, { x, garden.z }, { x + 3.4, garden.z } }, garden.walk)
