@@ -27,3 +27,7 @@ Studio: **"its free"** (test play may go on after one was stopped by hand at 9:0
    - **The question, answered:** the small business premises (22) are for players' businesses: one building, six units, each 30 wide.
    - **Proposed, not decided:** several players can share one unit, each seeing their own inside, as approved for homes.
    - **Corrected to Julie:** business services (25) isn't needed for Level 17 (LANDSCAPING_AND_CAR_CARE_JOBS.md, section 8); only the premises are.
+
+4. **Players share the business units:** **"Yes, share units"**. As asked: several players can have the same unit of the small business premises (22). Each
+   sees their own business inside and their own name on the sign, and only the owner and their guests can go in, as with homes. This replaces the
+   "proposed" line under item 3. How a business works at Level 17 (kinds, cost, hiring) isn't planned or approved yet.
