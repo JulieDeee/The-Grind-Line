@@ -17,3 +17,13 @@ Kept by Executive Development. Julie's own words are in quotes and bold.
      there."
 
 Studio: **"its free"** (test play may go on after one was stopped by hand at 9:07).
+
+3. **Restaurant Row and the bank branch's site.** Verbatim: **"restaurant row - Coffee shop / 2 restaurants / bakery / bank branch / pet daycare - how many
+   business can you fit in the small business premises ( or is  this for the players businesses)"**.
+   - **Confirmed:** Restaurant Row (site 17) is a coffee shop, two restaurants and a bakery, which settles its open fourth place. With them, a bank branch
+     and a pet daycare.
+   - **Read as (told to Julie):** the bank branch and the pet daycare stay on the bank's own downtown site (18), and the daycare takes the pet shop's place.
+     Restaurant Row is 150 by 43: about 30 wide for the coffee shop and 40 for each of the other three, so it's full with four.
+   - **The question, answered:** the small business premises (22) are for players' businesses: one building, six units, each 30 wide.
+   - **Proposed, not decided:** several players can share one unit, each seeing their own inside, as approved for homes.
+   - **Corrected to Julie:** business services (25) isn't needed for Level 17 (LANDSCAPING_AND_CAR_CARE_JOBS.md, section 8); only the premises are.
