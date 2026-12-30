@@ -38,25 +38,25 @@ local PLACES = {
 	{
 		key = "coffee", title = "The coffee shop", x0 = 40, x1 = 70, door = 43.5, h = 24, tint = "#e9d3c9",
 		terr = { { 47, 69 } }, parasol = "#2f5a44",
-		back = { 52, 55 }, bins = { 41.5, 48.5 }, bike = { 55.5, 57.5 }, -- (Gameplay) its bay is the bakery's, shared: a 22-long bay, the door and the bins don't all fit in 30
+		back = { 51, 55 }, bins = { 41.5, 48.5 }, bike = { 55.5, 57.5 }, -- (Gameplay) its bay is the bakery's, shared: a 22-long bay, the door and the bins don't all fit in 30
 		rooms = { { 40, 70, -905, -889, "seats" }, { 40, 70, -889, -882, "the counter" }, { 40, 58, -882, -872, "kitchen, store", -2 }, { 58, 70, -882, -872, "WC", -2 } },
 	},
 	{
 		key = "bakery", title = "The bakery", x0 = 70, x1 = 110, door = 90, h = 20, tint = "#f3ead2",
 		terr = { { 71, 87 }, { 93, 109 } }, parasol = "#5f88aa",
-		bay = { 58, 80 }, back = { 82, 85 }, bins = { 101.5, 108.5 }, bike = { 85.5, 87.5 }, -- the bay shared with the coffee shop
+		bay = { 58, 80 }, back = { 81, 85 }, bins = { 101.5, 108.5 }, bike = { 85.5, 87.5 }, -- the bay shared with the coffee shop
 		rooms = { { 70, 110, -905, -893, "the shop" }, { 70, 110, -893, -888, "counter, bread racks" }, { 70, 110, -888, -879, "bakehouse, behind glass" }, { 70, 92, -879, -872, "cake dispatch, store", -2 }, { 92, 110, -879, -872, "cold room, WC", -2 } },
 	},
 	{
 		key = "trattoria", title = "The trattoria", x0 = 110, x1 = 150, door = 130, h = 22, tint = "#f0d7bf",
 		terr = { { 111, 127 }, { 133, 149 } }, parasol = "#e9dfc6",
-		bay = { 110.5, 132.5 }, back = { 134, 137 }, bins = { 141.5, 148.5 }, bike = { 137.5, 139.5 },
+		bay = { 110.5, 132.5 }, back = { 133, 137 }, bins = { 141.5, 148.5 }, bike = { 137.5, 139.5 },
 		rooms = { { 110, 150, -905, -885, "dining room" }, { 110, 150, -885, -880, "pizza oven, the pass" }, { 110, 140, -880, -872, "kitchen, cold room", -2 }, { 140, 150, -880, -872, "WCs", -2 } },
 	},
 	{
 		key = "grill", title = "The grill", x0 = 150, x1 = 190, door = 185, h = 26, tint = "#d9cfcb",
 		terr = { { 151, 181 } }, parasol = nil, -- a black steel frame with festoon lights instead
-		bay = { 150.5, 172.5 }, back = { 174, 177 }, bins = { 181.5, 188.5 }, bike = { 177.5, 179.5 },
+		bay = { 150.5, 172.5 }, back = { 173, 177 }, bins = { 181.5, 188.5 }, bike = { 177.5, 179.5 },
 		rooms = { { 150, 190, -905, -885, "bar, booths, tables" }, { 150, 190, -885, -879, "the open grill" }, { 150, 180, -879, -872, "kitchen, cold room", -2 }, { 180, 190, -879, -872, "WCs", -2 } },
 	},
 }
@@ -80,11 +80,12 @@ local CARE = {
 }
 local YARD = { x0 = -189, x1 = -139, z0 = -718, z1 = -696, fence = 5, gateIn = -180, gateOut = { -143, -696 } }
 local DOGPATH = { x0 = -146, x1 = -140, z0 = -696, z1 = -673 } -- option A: to the Commons Loop (Gameplay: the gate and the path 6 wide)
-local DOGWAIT = { A = { -146, -702, -140, -696 }, B = { -150, -748, -144, -742 } } -- (Gameplay) 6 x 6 where two dogs wait: by the walk-out gate, or at the front door
+local DOGWAIT = { A = { -146, -702, -140, -696 }, B = { -144.4, -748, -138.4, -742 } } -- (Gameplay) 6 x 6 where two dogs wait: by the walk-out gate, or beside the front door (not in its way)
 local PARK18 = { x0 = -137, x1 = -94, z0 = -742, z1 = -696, aisle = { -121, -109 }, stallEnd = -706 }
 -- (Gameplay) one bay of 11 x 22 for the daycare's deliveries and the bank's courier, beside the drive (two west stalls give way)
 local BAY18 = { x0 = -132, x1 = -121, z0 = -724, z1 = -702 }
-local CARE_STAFF = { -726, -723 } -- the daycare's staff door on its east wall, 8 from the bay
+local CARE_STAFF = { -727, -723 } -- the daycare's staff door on its east wall, 4 wide, 8 from the bay
+local DOOR_MIN = 4 -- (Gameplay) every door a job goes through is 4 wide (the guide's usual search needs 3.5); the bank's courier door stays 3, the wall ends there
 local BANK_COURIER = { -706, -703 } -- the bank's courier door on its west wall, by the strongroom, off the turning space
 local POOLPAD = { -181.5, -705, -170.5, -697 } -- (Gameplay) paving round the splash pool: the yard washer's place
 local BOWLS = { { -168, -717.3 }, { -165.4, -717.3 } } -- water bowls by the back wall, 3 clear before each
@@ -143,6 +144,7 @@ for _, p in PLACES do
 	check(n >= 6 and n <= 8, p.key .. ": its terrace is one job of 6 to 8 tables")
 	-- the back yard: the bay, door, bins and bike stop side by side, the clear spot inside the door in one room
 	local dc = (p.back[1] + p.back[2]) / 2
+	check(p.back[2] - p.back[1] >= DOOR_MIN, p.key .. ": its back door is 4 wide")
 	local inRoom = false
 	for _, r in p.rooms do
 		if r[1] <= dc - DROP.w / 2 and r[2] >= dc + DROP.w / 2 and r[3] <= ROW.back - DROP.d and r[4] == ROW.back then inRoom = true end
@@ -192,6 +194,10 @@ check(BAY18.z1 - BAY18.z0 >= PICKUP.len + 0.5 and BAY18.x1 - BAY18.x0 >= VAN.w +
 check(CARE_STAFF[1] >= CARE.z0 and CARE_STAFF[2] <= CARE.z1 and CARE_STAFF[1] < BAY18.z1 and CARE_STAFF[2] > BAY18.z0 - 3, "the daycare's staff door faces the bay")
 check(BANK_COURIER[1] >= BANK.z0 and BANK_COURIER[2] <= BANK.z1 and BANK_COURIER[1] >= PARK18.stallEnd, "the bank's courier door opens off the turning space")
 check(DOGPATH.x1 - DOGPATH.x0 >= 6, "option A's gate and path are 6 wide")
+check(CARE_STAFF[2] - CARE_STAFF[1] >= DOOR_MIN, "the daycare's staff door is 4 wide")
+local wb = DOGWAIT.B
+check(wb[1] >= CARE.door + 2.5 or wb[3] <= CARE.door - 2.5, "option B's waiting place is beside the front door, not in front of it")
+check(wb[1] >= CARE.x0 and wb[3] <= PARK18.x0 and wb[2] >= FRONT18[1] and wb[4] <= FRONT18[2], "option B's waiting place is on the daycare's paved front")
 local wa = DOGWAIT.A
 check(wa[1] >= YARD.x0 and wa[3] <= YARD.x1 and wa[2] >= YARD.z0 and wa[4] <= YARD.z1 and wa[3] - wa[1] >= 6 and wa[4] - wa[2] >= 6, "the dogs' 6 x 6 by the walk-out gate is in the yard")
 check(POOLPAD[1] <= -176 - 2.6 - 1 and POOLPAD[3] >= -176 + 2.6 + 1 and POOLPAD[2] <= -701 - 2.6 - 1 and POOLPAD[4] >= -701 + 2.6 + 1 and POOLPAD[4] <= YARD.z1, "the paved pad goes round the splash pool")
@@ -957,7 +963,7 @@ do
 		{ "S", { "Sweeping", "the bank's forecourt and corner; the front strip;", "leaves in the yard" } },
 		{ "I", { "Inside", "sweeping the banking hall (its queue posts", "walk-through)" } },
 		{ "D", { "Deliveries", "one bay of 11 × 22 beside the drive: the daycare's", "food and bedding to its staff door, 8 away; the", "bank's courier to its side door, across the end" } },
-		{ "DG", { "Dogs", "walk two dogs to the Commons and back; they wait", "on a clear 6 × 6 (A: by the walk-out gate; B: at the", "front door); fill the bowls (3 clear before each);", "hose the paved pad round the splash pool" } },
+		{ "DG", { "Dogs", "walk two dogs to the Commons and back; they wait", "on a clear 6 × 6 (A: by the walk-out gate; B: beside", "the front door); fill the bowls (3 clear before each);", "hose the paved pad round the splash pool" } },
 		{ "B", { "Bins", "a bin store at the car park's end (no job yet)" } },
 	}, 11.5)
 	y += 10
