@@ -139,9 +139,38 @@ narrow way between the desks is already left out.
 
 **Nothing found by size:** Town Hall, Harvest Foods, Produce's rack aisles, the body shop, Auto Service, Lakeside's main aisle.
 
+### 2.3 The two opened floors, counted and timed in Studio (2026-12-30, evening)
+
+**All four jobs keep their pay, XP and time.** Played by the same test driver, Level 15 off, pay and full tip as approved:
+
+| Job | Pay, XP | Counts as | Runs | Average |
+|---|---|---|---|---|
+| StarLaundrySweep | $190, 150 | 90 s (82.5 to 97.5) | 85.2, 90.1, 92.9, 88.3 s | 89 s |
+| StarLaundryInside | $250, 185 | 120 s (112.5 to 127.5) | 132.4, 130.0, 118.2, 114.9, 123.9 s; and 141.4 s | 124 s; 127 s with the last |
+| BrightwaterSweep | $155, 130 | 75 s (67.5 to 82.5) | 73.1, 80.2 s | 77 s |
+| BrightwaterInside | $250, 185 | 120 s | 127.3, 124.7 s | 126 s |
+
+- In the 141.4 s run the driver wedged itself on a table's corner for about 20 s and had to be lifted out. A walking player slides round it.
+- **StarLaundryInside and BrightwaterInside are near the top of their range.** They were 124.6 and 121.6 s before the furniture moved.
+
+**Star Laundry: what changed is where the dust lies, not how much.**
+- With the tables and carts gone, the same 104 marks took 97.6 s on average (7 runs), just over what $190 pays for.
+- Fewer marks didn't help: 85 marks averaged 93.6 s (5 runs), 74 marks 116 s (2 runs). The time goes into walking to the last few marks in dead ends.
+- So three dead ends have no dust any more: the strip beside the dock lanes (the trail to it went out by the dock and round the building), the
+  pocket behind the dryers, and the corner past the dock lanes. 243 open places are left of 286, and a share of 0.43 lays the same 104 marks.
+
+**Brightwater Linen: nothing changed in the jobs.** 222 open places and 89 marks, as before.
+
+**The guide's trail at Brightwater:**
+- From the front door it goes round the counter's south end, over the spot where the left shelf stood, and through to the hall. It passes 2.6
+  from the shelf that stays, and never leads at it.
+- Tried from 52 places in the lobby and behind the counter: right from 46. The other six are in the closed-off north corner, behind the partition
+  and the staying shelf. From five of them the dots are a straight line until the player has walked 4 studs; from one the trail goes round the
+  building. The trail itself never leads anyone there.
+
 ## 3. Order I'd do it in
 
-1. Brightwater Linen and Star Laundry, once World has moved the furniture and sent the final places.
+1. Brightwater Linen and Star Laundry: **done (2.3).**
 2. The Academy, once Julie has said yes to the drawing.
 3. The Copper Spoon's dry store: leave it out.
 4. The others (the Travel Center, Junction, Sawyer, Economy, Commercial Motors, the Auto Spa) only if Julie finds one of them cramped. By the
