@@ -38,9 +38,9 @@
 <rect x="222.8" y="1034.4" width="980.0" height="22.4" fill="#bdb8ae" />
 <text x="698.8" y="1045.6" font-size="9.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">13 Auto service's yard (Motor Row)</text>
 <text x="698.8" y="911.2" font-size="12.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke" font-weight="700">Commerce Way</text>
-<rect x="38.0" y="155.2" width="44.8" height="196.0" fill="#d9cfcb" stroke="#333" stroke-width="2"/>
+<rect x="38.0" y="155.2" width="44.8" height="184.8" fill="#d9cfcb" stroke="#333" stroke-width="2"/>
 <text x="60.4" y="250.4" font-size="9.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">the grill</text>
-<rect x="38.0" y="351.2" width="44.8" height="44.8" fill="#bdb8ae" />
+<rect x="38.0" y="340.0" width="44.8" height="56.0" fill="#bdb8ae" />
 <rect x="38.0" y="127.2" width="44.8" height="28.0" fill="url(#pavers)" />
 <rect x="38.0" y="396.0" width="78.4" height="61.6" fill="#6f6f73" />
 <rect x="38.0" y="463.2" width="44.8" height="324.8" fill="#e1e1e4" stroke="#999" stroke-dasharray="6 4"/>
@@ -255,23 +255,27 @@
 <text x="1476.0" y="350.0" font-size="11.0" fill="#444">the car care contract</text>
 <circle cx="1461.0" cy="370.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1461.0" y="370.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">G</text>
 <text x="1476.0" y="374.0" font-size="11.0" font-weight="700">Grounds</text>
-<text x="1476.0" y="388.0" font-size="11.0" fill="#444">the planted strip:</text>
-<text x="1476.0" y="402.0" font-size="11.0" fill="#444">trees, leaves</text>
-<text x="1452.0" y="428.0" font-size="14.0" font-weight="700">Shared units</text>
-<text x="1452.0" y="448.0" font-size="11.0" fill="#333">Dashed blue: a landing</text>
-<text x="1452.0" y="463.0" font-size="11.0" fill="#333">of 12 × 6 at every front</text>
-<text x="1452.0" y="478.0" font-size="11.0" fill="#333">door and 8 × 6 at every</text>
-<text x="1452.0" y="493.0" font-size="11.0" fill="#333">staff door, room for a</text>
-<text x="1452.0" y="508.0" font-size="11.0" fill="#333">few players at once.</text>
-<text x="1452.0" y="538.0" font-size="11.0" fill="#333">Row A, at the units: a</text>
-<text x="1452.0" y="553.0" font-size="11.0" fill="#333">stall, the loading bay</text>
-<text x="1452.0" y="568.0" font-size="11.0" fill="#333">and a stall for each,</text>
-<text x="1452.0" y="583.0" font-size="11.0" fill="#333">22 deep (the work pickup</text>
-<text x="1452.0" y="598.0" font-size="11.0" fill="#333">is 21.1 long).</text>
-<text x="1452.0" y="628.0" font-size="11.0" fill="#333">Row B: 14 stalls for</text>
-<text x="1452.0" y="643.0" font-size="11.0" fill="#333">work vehicles, 11 wide</text>
-<text x="1452.0" y="658.0" font-size="11.0" fill="#333">(a van is 8.73 wide,</text>
-<text x="1452.0" y="673.0" font-size="11.0" fill="#333">19.65 long).</text>
+<text x="1476.0" y="388.0" font-size="11.0" fill="#444">the strip, trees in</text>
+<text x="1476.0" y="402.0" font-size="11.0" fill="#444">grates: leaves only</text>
+<text x="1476.0" y="416.0" font-size="11.0" fill="#444">(nothing to mow)</text>
+<text x="1452.0" y="442.0" font-size="14.0" font-weight="700">Shared units</text>
+<text x="1452.0" y="462.0" font-size="11.0" fill="#333">Dashed blue: a landing</text>
+<text x="1452.0" y="477.0" font-size="11.0" fill="#333">of 12 × 6 at every front</text>
+<text x="1452.0" y="492.0" font-size="11.0" fill="#333">door and 8 × 6 at every</text>
+<text x="1452.0" y="507.0" font-size="11.0" fill="#333">staff door, room for a</text>
+<text x="1452.0" y="522.0" font-size="11.0" fill="#333">few players at once.</text>
+<text x="1452.0" y="552.0" font-size="11.0" fill="#333">Row A, at the units: a</text>
+<text x="1452.0" y="567.0" font-size="11.0" fill="#333">stall, the loading bay</text>
+<text x="1452.0" y="582.0" font-size="11.0" fill="#333">and a stall for each,</text>
+<text x="1452.0" y="597.0" font-size="11.0" fill="#333">22 deep (the work pickup</text>
+<text x="1452.0" y="612.0" font-size="11.0" fill="#333">is 21.1 long).</text>
+<text x="1452.0" y="642.0" font-size="11.0" fill="#333">Row B: 14 stalls for</text>
+<text x="1452.0" y="657.0" font-size="11.0" fill="#333">work vehicles, 11 wide</text>
+<text x="1452.0" y="672.0" font-size="11.0" fill="#333">(a van is 8.73 wide,</text>
+<text x="1452.0" y="687.0" font-size="11.0" fill="#333">19.65 long). The strip's</text>
+<text x="1452.0" y="702.0" font-size="11.0" fill="#333">maples keep their leaves</text>
+<text x="1452.0" y="717.0" font-size="11.0" fill="#333">above 10, clear of the</text>
+<text x="1452.0" y="732.0" font-size="11.0" fill="#333">vans (7.26 high).</text>
 <rect x="24.0" y="1090.8" width="1592.0" height="226.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
 <text x="38.0" y="1114.8" font-size="15.0" font-weight="700">The front on Commerce Way (looking north), drawn to size: what everyone sees</text>
 <rect x="64.0" y="1130.8" width="1280.0" height="115.2" fill="url(#skyg)" />

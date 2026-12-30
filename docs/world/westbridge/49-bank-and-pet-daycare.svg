@@ -67,7 +67,7 @@
 <circle cx="1088.0" cy="662.0" r="30.0" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
 <circle cx="1088.0" cy="842.0" r="30.0" fill="#3f6b32" fill-opacity="0.88" stroke="#2d4f24" stroke-width="1"/>
 <rect x="170.0" y="404.0" width="870.0" height="36.0" fill="#6f9a4f" />
-<rect x="392.0" y="404.0" width="72.0" height="36.0" fill="url(#pavers)" />
+<rect x="194.0" y="404.0" width="294.0" height="36.0" fill="url(#pavers)" />
 <rect x="746.0" y="404.0" width="294.0" height="36.0" fill="url(#pavers)" />
 <rect x="1040.0" y="404.0" width="90.0" height="120.0" fill="url(#pavers)" />
 <circle cx="518.0" cy="419.0" r="5.4" fill="#f5c242" stroke="#222" stroke-width="1"/>
@@ -94,21 +94,25 @@
 <rect x="1036.4" y="452.0" width="7.2" height="18.0" fill="#3b3c42" />
 <text x="1067.0" y="461.0" font-size="8.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#333">cash</text>
 <rect x="746.0" y="680.0" width="294.0" height="42.0" fill="#7fa35d" />
-<rect x="488.0" y="440.0" width="258.0" height="252.0" fill="#6f6f73" />
+<rect x="488.0" y="440.0" width="258.0" height="276.0" fill="#6f6f73" />
 <rect x="584.0" y="368.0" width="72.0" height="72.0" fill="#6f6f73" />
+<rect x="488.0" y="656.0" width="258.0" height="60.0" fill="url(#hatchw)" opacity="0.35"/>
+<text x="620.0" y="686.0" font-size="8.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke">turning space</text>
+<rect x="742.4" y="656.0" width="7.2" height="18.0" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<text x="707.0" y="665.0" font-size="7.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#333">courier door</text>
+<rect x="518.0" y="548.0" width="66.0" height="132.0" fill="url(#hatch)" opacity="0.85"/>
+<rect x="518.0" y="548.0" width="66.0" height="132.0" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="551.0" y="614.0" font-size="8.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke" transform="rotate(-90 551.0 614.0)">delivery bay 11 × 22</text>
+<rect x="470.0" y="530.0" width="48.0" height="30.0" fill="#c9ccd1" />
 <rect x="494.0" y="440.0" width="90.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
 <text x="539.0" y="467.0" font-size="8.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke">drop-off</text>
 <rect x="494.0" y="494.0" width="90.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
 <text x="539.0" y="521.0" font-size="8.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke">drop-off</text>
-<rect x="494.0" y="548.0" width="90.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
-<rect x="494.0" y="602.0" width="90.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
 <rect x="656.0" y="440.0" width="84.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
 <rect x="662.0" y="446.0" width="72.0" height="42.0" fill="#2f6db5" opacity="0.8"/>
 <rect x="656.0" y="494.0" width="84.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
 <rect x="656.0" y="548.0" width="84.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
 <rect x="656.0" y="602.0" width="84.0" height="54.0" fill="none" stroke="#ffffff" stroke-width="1.2"/>
-<rect x="488.0" y="656.0" width="258.0" height="36.0" fill="url(#hatchw)" opacity="0.35"/>
-<text x="617.0" y="674.0" font-size="8.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke">turning space</text>
 <line x1="608.0" y1="380.0" x2="608.0" y2="428.0" stroke="#ffffff" stroke-width="2"/><polygon points="608.0,428.0 605.0,421.7 611.0,421.7" fill="#ffffff"/>
 <line x1="632.0" y1="428.0" x2="632.0" y2="380.0" stroke="#ffffff" stroke-width="2"/><polygon points="632.0,380.0 635.0,386.3 629.0,386.3" fill="#ffffff"/>
 <rect x="194.0" y="440.0" width="276.0" height="144.0" fill="#f4f2ec" />
@@ -126,6 +130,7 @@
 <text x="440.0" y="539.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#444">staff, WC</text>
 <rect x="194.0" y="440.0" width="276.0" height="144.0" fill="none" stroke="#333" stroke-width="2.4"/>
 <rect x="413.0" y="436.4" width="30.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<rect x="466.4" y="536.0" width="7.2" height="18.0" fill="#ffffff" stroke="#333" stroke-width="1"/>
 <rect x="176.0" y="584.0" width="300.0" height="132.0" fill="url(#turf)" />
 <rect x="176.0" y="584.0" width="300.0" height="132.0" fill="none" stroke="#1f1f1f" stroke-width="3"/>
 <rect x="212.0" y="582.8" width="36.0" height="19.2" fill="#d9d2bf" stroke="#1f1f1f" stroke-width="1.5"/>
@@ -135,22 +140,32 @@
 <rect x="388.4" y="617.0" width="19.2" height="3.0" fill="#2f6db5" />
 <rect x="412.4" y="617.0" width="19.2" height="3.0" fill="#2f6db5" />
 <rect x="436.4" y="617.0" width="19.2" height="3.0" fill="#2f6db5" />
+<rect x="221.0" y="662.0" width="66.0" height="48.0" fill="url(#pavers)" stroke="#8a7f68" stroke-width="1"/>
 <circle cx="254.0" cy="686.0" r="15.6" fill="#7fc4e6" stroke="#3f7fa6" stroke-width="1.5"/>
+<rect x="294.8" y="591.8" width="14.4" height="18.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="3 2"/>
+<circle cx="302.0" cy="588.2" r="3.6" fill="#c0c6cc" stroke="#555" stroke-width="1"/>
+<rect x="310.4" y="591.8" width="14.4" height="18.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="3 2"/>
+<circle cx="317.6" cy="588.2" r="3.6" fill="#c0c6cc" stroke="#555" stroke-width="1"/>
+<text x="280.4" y="592.4" font-size="7.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2f6db5">bowls</text>
 <polygon points="320.0,668.0 410.0,698.0 374.0,644.0" fill="#ffffff" fill-opacity="0.55" stroke="#999" stroke-width="1"/>
 <rect x="191.0" y="596.0" width="6.0" height="24.0" fill="#7a5a3a" />
-<text x="326.0" y="606.2" font-size="8.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#333">agility: tunnel, ramp, jumps · splash pool · shade sail</text>
-<rect x="446.0" y="712.4" width="24.0" height="7.2" fill="#d9d2bf" stroke="#1f1f1f" stroke-width="1.5"/>
-<rect x="446.0" y="719.6" width="24.0" height="152.4" fill="#d8cdb4" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="542.0" y="788.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#8a3a2a">option A: a 23-long path to the Loop</text>
+<text x="359.0" y="707.0" font-size="7.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#333">agility · splash pool · shade sail</text>
+<rect x="434.0" y="712.4" width="36.0" height="7.2" fill="#d9d2bf" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="434.0" y="719.6" width="36.0" height="152.4" fill="#d8cdb4" stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="578.0" y="788.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#8a3a2a">option A: a path 6 wide, 23 long, to the Loop</text>
+<rect x="434.0" y="680.0" width="36.0" height="36.0" fill="none" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="452.0" y="698.0" font-size="7.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#d9822b">dogs wait (A)</text>
+<rect x="410.0" y="404.0" width="36.0" height="36.0" fill="none" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="428.0" y="422.0" font-size="7.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#d9822b">dogs wait (B)</text>
 <circle cx="890.0" cy="422.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="890.0" y="422.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
 <circle cx="278.0" cy="422.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="278.0" y="422.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
 <circle cx="1070.0" cy="422.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1070.0" y="422.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">S</text>
 <circle cx="350.0" cy="656.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="350.0" y="656.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">S</text>
-<circle cx="428.0" cy="464.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="428.0" y="464.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
-<circle cx="998.0" cy="662.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="998.0" y="662.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
-<circle cx="458.0" cy="752.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="458.0" y="752.0" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">DG</text>
-<circle cx="230.0" cy="698.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="230.0" y="698.0" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">DG</text>
-<circle cx="710.0" cy="668.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="710.0" y="668.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="497.0" cy="545.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="497.0" y="545.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
+<circle cx="491.0" cy="752.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="491.0" y="752.0" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">DG</text>
+<circle cx="194.0" cy="698.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="194.0" y="698.0" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">DG</text>
+<circle cx="722.0" cy="698.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="722.0" y="698.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="950.0" cy="524.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="950.0" y="524.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">I</text>
 <text x="338.0" y="482.0" font-size="12.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700">Pet daycare</text>
 <text x="836.0" y="542.0" font-size="12.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700">Bank branch</text>
 <g transform="translate(1200.0,142.0)"><circle r="17" fill="#ffffff" fill-opacity="0.9"/><polygon points="0,-13 6,5 0,1 -6,5" fill="#222"/><text y="13" font-size="10" font-weight="700" text-anchor="middle">N</text></g>
@@ -159,49 +174,56 @@
 <text x="1244.0" y="126.0" font-size="14.0" font-weight="700">Room for jobs</text>
 <circle cx="1253.0" cy="148.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="148.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">W</text>
 <text x="1268.0" y="152.0" font-size="11.5" font-weight="700">Windows</text>
-<text x="1268.0" y="166.5" font-size="11.5" fill="#444">the bank's arched windows (glass to 17:</text>
-<text x="1268.0" y="181.0" font-size="11.5" fill="#444">the pole below, a ladder above); the</text>
-<text x="1268.0" y="195.5" font-size="11.5" fill="#444">daycare's long low windows</text>
-<circle cx="1253.0" cy="216.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="216.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">S</text>
-<text x="1268.0" y="220.0" font-size="11.5" font-weight="700">Sweeping</text>
-<text x="1268.0" y="234.5" font-size="11.5" fill="#444">the bank's forecourt and corner; the</text>
-<text x="1268.0" y="249.0" font-size="11.5" fill="#444">front strip; leaves in the yard</text>
-<circle cx="1253.0" cy="269.5" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="269.5" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
-<text x="1268.0" y="273.5" font-size="11.5" font-weight="700">Deliveries</text>
-<text x="1268.0" y="288.0" font-size="11.5" fill="#444">the daycare's food and bedding at its</text>
-<text x="1268.0" y="302.5" font-size="11.5" fill="#444">door from the car park; the bank's</text>
-<text x="1268.0" y="317.0" font-size="11.5" fill="#444">courier at its staff door</text>
-<circle cx="1253.0" cy="337.5" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="337.5" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">DG</text>
-<text x="1268.0" y="341.5" font-size="11.5" font-weight="700">Dogs</text>
-<text x="1268.0" y="356.0" font-size="11.5" fill="#444">walk two dogs to the Commons and back</text>
-<text x="1268.0" y="370.5" font-size="11.5" fill="#444">(Gameplay's "Pet Shop Dogs", now the</text>
-<text x="1268.0" y="385.0" font-size="11.5" fill="#444">daycare's); fill the bowls, hose the yard</text>
-<circle cx="1253.0" cy="405.5" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="405.5" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">B</text>
-<text x="1268.0" y="409.5" font-size="11.5" font-weight="700">Bins</text>
-<text x="1268.0" y="424.0" font-size="11.5" fill="#444">a bin store at the car park's end</text>
-<text x="1244.0" y="454.5" font-size="14.0" font-weight="700">The dogs' way in and out</text>
-<text x="1244.0" y="474.5" font-size="11.5" fill="#333">Dogs come and go through the reception:</text>
-<text x="1244.0" y="490.5" font-size="11.5" fill="#333">owners park in the two drop-off stalls by</text>
-<text x="1244.0" y="506.5" font-size="11.5" fill="#333">the door. Inside, two gates in a row lead</text>
-<text x="1244.0" y="522.5" font-size="11.5" fill="#333">to the yard, so no dog slips out.</text>
-<text x="1244.0" y="538.5" font-size="11.5" font-weight="700" fill="#d9822b">Julie's choice: the walk to the Commons</text>
-<text x="1244.0" y="554.5" font-size="11.5" fill="#333">A (recommended): a walk-out gate at the</text>
-<text x="1244.0" y="570.5" font-size="11.5" fill="#333">yard's south-east corner and a 23-long</text>
-<text x="1244.0" y="586.5" font-size="11.5" fill="#333">path across the grass to the Commons</text>
-<text x="1244.0" y="602.5" font-size="11.5" fill="#333">Loop, then the lake path. New on the</text>
-<text x="1244.0" y="618.5" font-size="11.5" fill="#333">Commons, so it needs her yes.</text>
-<text x="1244.0" y="634.5" font-size="11.5" fill="#333">B: out of the front door, along Commerce</text>
-<text x="1244.0" y="650.5" font-size="11.5" fill="#333">Way's and the boulevard's sidewalks to</text>
-<text x="1244.0" y="666.5" font-size="11.5" fill="#333">the Loop (about 200): nothing new.</text>
-<text x="1244.0" y="690.5" font-size="14.0" font-weight="700">What moves</text>
-<text x="1244.0" y="710.5" font-size="11.5" fill="#333">Commerce Way's two south-walk lamps</text>
-<text x="1244.0" y="726.5" font-size="11.5" fill="#333">(x -132 and -52) step into the strip</text>
-<text x="1244.0" y="742.5" font-size="11.5" fill="#333">behind them, as agreed on 2026-12-24 (the</text>
-<text x="1244.0" y="758.5" font-size="11.5" fill="#333">bank's one 2 west, before a pier, not a</text>
-<text x="1244.0" y="774.5" font-size="11.5" fill="#333">window).</text>
-<text x="1244.0" y="790.5" font-size="11.5" fill="#333">The car park's drive crosses the south</text>
-<text x="1244.0" y="806.5" font-size="11.5" fill="#333">sidewalk (a dropped kerb). The greybox</text>
-<text x="1244.0" y="822.5" font-size="11.5" fill="#333">block is set aside, not deleted.</text>
+<text x="1268.0" y="166.5" font-size="11.5" fill="#444">the bank's lower panes, to 11.6 under a bronze bar</text>
+<text x="1268.0" y="181.0" font-size="11.5" fill="#444">(the arches above are their own pieces and stay</text>
+<text x="1268.0" y="195.5" font-size="11.5" fill="#444">clean); the daycare's long windows, washed from</text>
+<text x="1268.0" y="210.0" font-size="11.5" fill="#444">the paved front</text>
+<circle cx="1253.0" cy="230.5" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="230.5" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">S</text>
+<text x="1268.0" y="234.5" font-size="11.5" font-weight="700">Sweeping</text>
+<text x="1268.0" y="249.0" font-size="11.5" fill="#444">the bank's forecourt and corner; the front strip;</text>
+<text x="1268.0" y="263.5" font-size="11.5" fill="#444">leaves in the yard</text>
+<circle cx="1253.0" cy="284.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="284.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">I</text>
+<text x="1268.0" y="288.0" font-size="11.5" font-weight="700">Inside</text>
+<text x="1268.0" y="302.5" font-size="11.5" fill="#444">sweeping the banking hall (its queue posts</text>
+<text x="1268.0" y="317.0" font-size="11.5" fill="#444">walk-through)</text>
+<circle cx="1253.0" cy="337.5" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="337.5" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">D</text>
+<text x="1268.0" y="341.5" font-size="11.5" font-weight="700">Deliveries</text>
+<text x="1268.0" y="356.0" font-size="11.5" fill="#444">one bay of 11 × 22 beside the drive: the daycare's</text>
+<text x="1268.0" y="370.5" font-size="11.5" fill="#444">food and bedding to its staff door, 8 away; the</text>
+<text x="1268.0" y="385.0" font-size="11.5" fill="#444">bank's courier to its side door, across the end</text>
+<circle cx="1253.0" cy="405.5" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="405.5" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">DG</text>
+<text x="1268.0" y="409.5" font-size="11.5" font-weight="700">Dogs</text>
+<text x="1268.0" y="424.0" font-size="11.5" fill="#444">walk two dogs to the Commons and back; they wait</text>
+<text x="1268.0" y="438.5" font-size="11.5" fill="#444">on a clear 6 × 6 (A: by the walk-out gate; B: at the</text>
+<text x="1268.0" y="453.0" font-size="11.5" fill="#444">front door); fill the bowls (3 clear before each);</text>
+<text x="1268.0" y="467.5" font-size="11.5" fill="#444">hose the paved pad round the splash pool</text>
+<circle cx="1253.0" cy="488.0" r="9" fill="#d9822b" stroke="#ffffff" stroke-width="2"/><text x="1253.0" y="488.0" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="1268.0" y="492.0" font-size="11.5" font-weight="700">Bins</text>
+<text x="1268.0" y="506.5" font-size="11.5" fill="#444">a bin store at the car park's end (no job yet)</text>
+<text x="1244.0" y="537.0" font-size="14.0" font-weight="700">The dogs' way in and out</text>
+<text x="1244.0" y="557.0" font-size="11.5" fill="#333">Dogs come and go through the reception:</text>
+<text x="1244.0" y="573.0" font-size="11.5" fill="#333">owners park in the two drop-off stalls by</text>
+<text x="1244.0" y="589.0" font-size="11.5" fill="#333">the door. Inside, two gates in a row lead</text>
+<text x="1244.0" y="605.0" font-size="11.5" fill="#333">to the yard, so no dog slips out (collected</text>
+<text x="1244.0" y="621.0" font-size="11.5" fill="#333">in the yard, no job uses them).</text>
+<text x="1244.0" y="637.0" font-size="11.5" font-weight="700" fill="#d9822b">Julie's choice: the walk to the Commons</text>
+<text x="1244.0" y="653.0" font-size="11.5" fill="#333">A (recommended): a walk-out gate at the</text>
+<text x="1244.0" y="669.0" font-size="11.5" fill="#333">yard's south-east corner and a path, both</text>
+<text x="1244.0" y="685.0" font-size="11.5" fill="#333">6 wide, 23 across the grass to the Commons</text>
+<text x="1244.0" y="701.0" font-size="11.5" fill="#333">Loop, then the lake path. New on the</text>
+<text x="1244.0" y="717.0" font-size="11.5" fill="#333">Commons, so it needs her yes.</text>
+<text x="1244.0" y="733.0" font-size="11.5" fill="#333">B: out of the front door, along Commerce</text>
+<text x="1244.0" y="749.0" font-size="11.5" fill="#333">Way's and the boulevard's sidewalks to</text>
+<text x="1244.0" y="765.0" font-size="11.5" fill="#333">the Loop (about 200): nothing new.</text>
+<text x="1244.0" y="789.0" font-size="14.0" font-weight="700">What moves</text>
+<text x="1244.0" y="809.0" font-size="11.5" fill="#333">Commerce Way's two south-walk lamps</text>
+<text x="1244.0" y="825.0" font-size="11.5" fill="#333">(x -132 and -52) step into the strip</text>
+<text x="1244.0" y="841.0" font-size="11.5" fill="#333">behind them, as agreed on 2026-12-24 (the</text>
+<text x="1244.0" y="857.0" font-size="11.5" fill="#333">bank's one 2 west, before a pier, not a</text>
+<text x="1244.0" y="873.0" font-size="11.5" fill="#333">window).</text>
+<text x="1244.0" y="889.0" font-size="11.5" fill="#333">The car park's drive crosses the south</text>
+<text x="1244.0" y="905.0" font-size="11.5" fill="#333">sidewalk (a dropped kerb). The greybox</text>
+<text x="1244.0" y="921.0" font-size="11.5" fill="#333">block is set aside, not deleted.</text>
 <rect x="24.0" y="1074.0" width="1592.0" height="380.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
 <text x="38.0" y="1098.0" font-size="15.0" font-weight="700">The front on Commerce Way (looking south), drawn to size</text>
 <rect x="64.0" y="1114.0" width="1404.0" height="257.4" fill="url(#skyg)" />
@@ -253,25 +275,25 @@
 <path d="M 582.7 1335.5 L 582.7 1250.5 A 19.5 19.5 0 0 1 621.7 1250.5 L 621.7 1335.5 Z" fill="#5c4a33" />
 <path d="M 585.0 1333.2 L 585.0 1250.5 A 17.2 17.2 0 0 1 619.4 1250.5 L 619.4 1333.2 Z" fill="#6d8fa3" />
 <rect x="601.3" y="1231.0" width="1.9" height="102.2" fill="#5c4a33" />
-<rect x="585.0" y="1279.0" width="34.3" height="1.9" fill="#5c4a33" />
+<rect x="585.0" y="1279.0" width="34.3" height="3.1" fill="#5c4a33" />
 <rect x="509.4" y="1341.0" width="53.0" height="5.5" fill="#b3a88f" />
 <path d="M 511.7 1338.6 L 511.7 1250.5 A 24.2 24.2 0 0 1 560.1 1250.5 L 560.1 1338.6 Z" fill="#c4b99f" />
 <path d="M 516.4 1335.5 L 516.4 1250.5 A 19.5 19.5 0 0 1 555.4 1250.5 L 555.4 1335.5 Z" fill="#5c4a33" />
 <path d="M 518.7 1333.2 L 518.7 1250.5 A 17.2 17.2 0 0 1 553.1 1250.5 L 553.1 1333.2 Z" fill="#6d8fa3" />
 <rect x="535.0" y="1231.0" width="1.9" height="102.2" fill="#5c4a33" />
-<rect x="518.7" y="1279.0" width="34.3" height="1.9" fill="#5c4a33" />
+<rect x="518.7" y="1279.0" width="34.3" height="3.1" fill="#5c4a33" />
 <rect x="337.8" y="1341.0" width="53.0" height="5.5" fill="#b3a88f" />
 <path d="M 340.1 1338.6 L 340.1 1250.5 A 24.2 24.2 0 0 1 388.5 1250.5 L 388.5 1338.6 Z" fill="#c4b99f" />
 <path d="M 344.8 1335.5 L 344.8 1250.5 A 19.5 19.5 0 0 1 383.8 1250.5 L 383.8 1335.5 Z" fill="#5c4a33" />
 <path d="M 347.1 1333.2 L 347.1 1250.5 A 17.2 17.2 0 0 1 381.5 1250.5 L 381.5 1333.2 Z" fill="#6d8fa3" />
 <rect x="363.4" y="1231.0" width="1.9" height="102.2" fill="#5c4a33" />
-<rect x="347.1" y="1279.0" width="34.3" height="1.9" fill="#5c4a33" />
+<rect x="347.1" y="1279.0" width="34.3" height="3.1" fill="#5c4a33" />
 <rect x="271.5" y="1341.0" width="53.0" height="5.5" fill="#b3a88f" />
 <path d="M 273.8 1338.6 L 273.8 1250.5 A 24.2 24.2 0 0 1 322.2 1250.5 L 322.2 1338.6 Z" fill="#c4b99f" />
 <path d="M 278.5 1335.5 L 278.5 1250.5 A 19.5 19.5 0 0 1 317.5 1250.5 L 317.5 1335.5 Z" fill="#5c4a33" />
 <path d="M 280.8 1333.2 L 280.8 1250.5 A 17.2 17.2 0 0 1 315.2 1250.5 L 315.2 1333.2 Z" fill="#6d8fa3" />
 <rect x="297.1" y="1231.0" width="1.9" height="102.2" fill="#5c4a33" />
-<rect x="280.8" y="1279.0" width="34.3" height="1.9" fill="#5c4a33" />
+<rect x="280.8" y="1279.0" width="34.3" height="3.1" fill="#5c4a33" />
 <rect x="564.4" y="1185.8" width="9.4" height="160.7" fill="#ddd6c6" />
 <rect x="326.5" y="1185.8" width="9.4" height="160.7" fill="#ddd6c6" />
 <rect x="399.4" y="1358.9" width="101.4" height="12.5" fill="#b3a88f" />
@@ -419,8 +441,8 @@
 <line x1="54.0" y1="1137.4" x2="62.0" y2="1137.4" stroke="#999" stroke-width="1"/><text x="51.0" y="1137.4" font-size="10" fill="#777" text-anchor="end" dominant-baseline="central">30</text>
 <text x="450.1" y="1393.4" font-size="13" text-anchor="middle" font-weight="700">Bank branch · 49 × 40, 30 high</text>
 <text x="450.1" y="1408.4" font-size="10.5" text-anchor="middle" fill="#555">limestone, granite base, bronze doors</text>
-<text x="808.9" y="1393.4" font-size="13" text-anchor="middle" font-weight="700">Car park · 8 stalls</text>
-<text x="808.9" y="1408.4" font-size="10.5" text-anchor="middle" fill="#555">in and out from Commerce Way</text>
+<text x="808.9" y="1393.4" font-size="13" text-anchor="middle" font-weight="700">Car park · 6 stalls</text>
+<text x="808.9" y="1408.4" font-size="10.5" text-anchor="middle" fill="#555">and a delivery bay</text>
 <text x="1179.4" y="1393.4" font-size="13" text-anchor="middle" font-weight="700">Pet daycare · 46 × 24, 16 high</text>
 <text x="1179.4" y="1408.4" font-size="10.5" text-anchor="middle" fill="#555">white brick, the yard behind</text>
 <text x="66.0" y="1132.0" font-size="10.5" fill="#666">The boulevard and its trees on the left; the Commons' trees behind the daycare. The names on the fronts wait for Julie.</text>
@@ -448,16 +470,18 @@
 <text x="570.0" y="1638.0" font-size="11.5" fill="#333">with low kennels; grooming and a bath; the staff room.</text>
 <text x="570.0" y="1655.5" font-size="11.5" font-weight="700" fill="#1d1d1d">The yard</text>
 <text x="570.0" y="1673.0" font-size="11.5" fill="#333">Fenced 5 high, two gates in a row from the building;</text>
-<text x="570.0" y="1690.5" font-size="11.5" fill="#333">artificial grass, a tunnel, a ramp, jumps, a splash pool,</text>
-<text x="570.0" y="1708.0" font-size="11.5" fill="#333">a shade sail, water bowls, a tap and a dog-waste bin</text>
+<text x="570.0" y="1690.5" font-size="11.5" fill="#333">artificial grass, a tunnel, a ramp, jumps, a splash pool</text>
+<text x="570.0" y="1708.0" font-size="11.5" fill="#333">on a paved pad, a shade sail, water bowls, a tap and a</text>
+<text x="570.0" y="1725.5" font-size="11.5" fill="#333">dog-waste bin</text>
 <text x="1100.0" y="1498.0" font-size="11.5" font-weight="700" fill="#1d1d1d">The car park, shared</text>
-<text x="1100.0" y="1515.5" font-size="11.5" fill="#333">8 stalls: 2 for the daycare's drop-off by its door, 1</text>
-<text x="1100.0" y="1533.0" font-size="11.5" fill="#333">accessible by the bank, turning space at the end; one</text>
-<text x="1100.0" y="1550.5" font-size="11.5" fill="#333">two-way drive from Commerce Way, clear of both lamps.</text>
-<text x="1100.0" y="1568.0" font-size="11.5" font-weight="700" fill="#d9822b">For Julie</text>
-<text x="1100.0" y="1585.5" font-size="11.5" fill="#333">1. The bank on the corner, the daycare to the west</text>
-<text x="1100.0" y="1603.0" font-size="11.5" fill="#333">   with its yard toward the Commons.</text>
-<text x="1100.0" y="1620.5" font-size="11.5" fill="#333">2. The dogs' walk: A, the gate and path to the Loop</text>
-<text x="1100.0" y="1638.0" font-size="11.5" fill="#333">   (recommended), or B, the sidewalks.</text>
-<text x="1100.0" y="1655.5" font-size="11.5" fill="#333">3. A name each for the bank and the daycare.</text>
-<text x="1100.0" y="1673.0" font-size="11.5" fill="#333">4. The two lamps stepping back, as agreed.</text></svg>
+<text x="1100.0" y="1515.5" font-size="11.5" fill="#333">6 stalls (2 drop-off by the daycare, 1 accessible by</text>
+<text x="1100.0" y="1533.0" font-size="11.5" fill="#333">the bank) and a delivery bay of 11 × 22 for a van or a</text>
+<text x="1100.0" y="1550.5" font-size="11.5" fill="#333">pickup; turning space at the end (T&amp;L to check the van's</text>
+<text x="1100.0" y="1568.0" font-size="11.5" fill="#333">turn); one two-way drive from Commerce Way.</text>
+<text x="1100.0" y="1585.5" font-size="11.5" font-weight="700" fill="#d9822b">For Julie</text>
+<text x="1100.0" y="1603.0" font-size="11.5" fill="#333">1. The bank on the corner, the daycare to the west</text>
+<text x="1100.0" y="1620.5" font-size="11.5" fill="#333">   with its yard toward the Commons.</text>
+<text x="1100.0" y="1638.0" font-size="11.5" fill="#333">2. The dogs' walk: A, the gate and path to the Loop</text>
+<text x="1100.0" y="1655.5" font-size="11.5" fill="#333">   (recommended), or B, the sidewalks.</text>
+<text x="1100.0" y="1673.0" font-size="11.5" fill="#333">3. A name each for the bank and the daycare.</text>
+<text x="1100.0" y="1690.5" font-size="11.5" fill="#333">4. The two lamps stepping back, as agreed.</text></svg>
