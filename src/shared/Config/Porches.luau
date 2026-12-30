@@ -190,13 +190,21 @@ function Porches.round(from: Spot, points: { Spot }): { Spot }
 		end
 		local by1, by2 = points[first - 1] or from, points[last + 1]
 		if by2 and not indoors(by1) and not indoors(by2) then
-			-- the corner to go by from a place beside the porch; from one before it, straight out from there
+			-- the corner to go by from a place beside the porch; from one before it, straight out from there; and
+			-- with both places beside the same end, along that end and not out before the porch
+			local along1, along2 = Porches.on(p, by1.x, by1.z), Porches.on(p, by2.x, by2.z)
+			local sameEnd = math.min(math.abs(along1), math.abs(along2)) > shape.half + 1
+				and along1 * along2 > 0
 			local function by(at: Spot): Spot
-				local along = Porches.on(p, at.x, at.z)
+				local along, out = Porches.on(p, at.x, at.z)
 				if math.abs(along) > shape.half + 1 then
 					along = if along > 0 then shape.side else -shape.side
 				end
-				local x, z = Porches.place(p, along, shape.around)
+				local x, z = Porches.place(
+					p,
+					along,
+					if sameEnd then math.clamp(out, 0, shape.around) else shape.around
+				)
 				return { x = x, y = p.y - 1.5, z = z }
 			end
 			local out = table.move(points, 1, first - 1, 1, {})

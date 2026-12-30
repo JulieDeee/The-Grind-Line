@@ -231,6 +231,34 @@ return function(t)
 		end
 	end)
 
+	-- (7 Birch Ct again: off the porch by its steps, to the window just past its end)
+	test("porches: past one end of a porch the trail keeps along it, not out to the lawn and back", function()
+		for _, name in names do
+			local p = Porches.LIST[name]
+			local over = p.shape.half
+			for _, s in { -1, 1 } do
+				local from, points = spot(p, s * (over + 4), 9, 3.2), {}
+				local at = from
+				for _, corner in { { over + 1.8, 8 }, { over + 0.4, 5 }, { over + 6, 4.5 } } do
+					local to = spot(p, s * corner[1], corner[2], 0.2)
+					table.move(GuideRoute.line(at, to), 1, 99, #points + 1, points)
+					at = to
+				end
+				local round = Porches.round(from, points)
+				eq(round ~= points, true, `{name}: led round`)
+				for _, point in round do
+					local along, out = Porches.on(p, point.x, point.z)
+					eq(out < 9.1, true, `{name}: not out before the porch, {out}`)
+					eq(
+						math.abs(along) <= over + 1 and out <= p.shape.edge,
+						false,
+						`{name}: over its end at {along}, {out}`
+					)
+				end
+			end
+		end
+	end)
+
 	test("porches: from one home's porch to the next one's, and nothing changes anywhere else", function()
 		local w = world()
 		local one, two = Porches.LIST.WillowCrescent7, Porches.LIST.WillowCrescent8
