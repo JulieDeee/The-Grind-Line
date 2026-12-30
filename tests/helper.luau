@@ -50,32 +50,65 @@ return function(tools: any)
 		end
 	)
 
-	test("helper: of three yards they mow the third, and a third of each of four", function()
+	test("helper: of three yards they mow one, of four one and a part, away from the player", function()
 		local three = {}
 		for place = 1, 3 do
 			lawn(place, place * 60, 0, 30, 20, three)
 		end
-		local set = HelperWork.mine(three)
-		for _, m in three do
-			eq(set[m.i] == true, m.place == 3)
+		-- both by the first home: theirs is the third; both by the third: the first
+		for start, theirs in { [60] = 3, [180] = 1 } do
+			local set = HelperWork.mine(three, #three, { start, 0 }, { start + 5, 0 })
+			for _, m in three do
+				eq(set[m.i] == true, m.place == theirs)
+			end
 		end
+		-- the next step: the helper is still at theirs, and stays there
+		local after = HelperWork.mine(three, #three, { 130, 0 }, { 190, 0 })
+		for _, m in three do
+			eq(after[m.i] == true, m.place == 3)
+		end
+		-- a third yard that's bigger than a third: only the third of the step that's owed
+		local wide = {}
+		lawn(1, 60, 0, 20, 20, wide)
+		lawn(2, 120, 0, 20, 20, wide)
+		lawn(3, 180, 0, 60, 20, wide)
+		local some, many = HelperWork.mine(wide, #wide, { 60, 0 }, { 65, 0 }), 0
+		for _, m in wide do
+			if some[m.i] then
+				many += 1
+				eq(m.place, 3)
+			end
+		end
+		eq(many, #wide // 3)
 		local four = {}
 		for place = 1, 4 do
 			lawn(place, place * 60, 0, 30, 20, four)
 		end
-		set = HelperWork.mine(four)
+		local set = HelperWork.mine(four, #four, { 60, 0 }, { 65, 0 })
 		local each = { 0, 0, 0, 0 }
 		for _, m in four do
 			if set[m.i] then
 				each[m.place] += 1
-				assert(m.x > m.place * 60 + 15, "not one end of the lawn")
+				assert(m.place == 4 or m.x > 180 + 15, "not the end by their own home")
 			end
 		end
-		local n = #four / 4 // 3
-		eq(table.concat(each, " "), table.concat({ n, n, n, n }, " "))
+		local n = #four / 4
+		eq(table.concat(each, " "), table.concat({ 0, 0, #four // 3 - n, n }, " "))
+		-- one lawn: the end away from the player
+		local one = lawn(1, 0, 0, 60, 20, {})
+		for _, x in { 0, 60 } do
+			local mine, count = HelperWork.mine(one, #one, { x, 5 }, { x, 8 }), 0
+			for _, m in one do
+				if mine[m.i] then
+					count += 1
+					assert(math.abs(m.x - x) >= 39, "by the player")
+				end
+			end
+			eq(count, #one // 3)
+		end
 	end)
 
-	test("helper: whole windows, a third of each home's, and every third garden of fourteen", function()
+	test("helper: whole windows, and every third garden of fourteen", function()
 		local panes = {}
 		for home = 1, 4 do
 			for window = 1, 6 do
@@ -92,10 +125,11 @@ return function(tools: any)
 				end
 			end
 		end
-		local set = HelperWork.mine(panes)
+		local set = HelperWork.mine(panes, #panes, { 50, 4 }, { 55, 4 })
 		local count = 0
 		for _, m in panes do
-			eq(set[m.i] == true, m.unit % 10 == 3 or m.unit % 10 == 6)
+			-- of 24 windows 8: the last home's six, and the two next to them
+			eq(set[m.i] == true, m.place == 4 or (m.place == 3 and m.unit % 10 >= 5))
 			count += if set[m.i] then 1 else 0
 		end
 		eq(count, #panes // 3)
@@ -114,7 +148,7 @@ return function(tools: any)
 		for g = 1, 14 do
 			table.insert(gardens, { i = g, x = g * 12, z = 0, place = g })
 		end
-		set = HelperWork.mine(gardens)
+		set = HelperWork.mine(gardens, 14, { 0, 0 }, { 0, 0 })
 		for g = 1, 14 do
 			eq(set[g] == true, g % 3 == 0)
 		end
@@ -144,6 +178,42 @@ return function(tools: any)
 			end
 			eq(total, #marks)
 		end
+	end)
+
+	test("helper: faster the more they're behind, never faster than the player", function()
+		for _, lawnWork in { true, false } do
+			local last = 0
+			for owed = 0, 40 do
+				local pace = HelperWork.pace(owed, lawnWork)
+				assert(pace >= last and pace > 0 and pace <= Helper.WORK_SPEED, "the pace")
+				last = pace
+			end
+			eq(last, Helper.WORK_SPEED)
+		end
+		eq(HelperWork.pace(0, false), Helper.WALK_SPEED)
+		assert(Helper.WORK_SPEED < Helper.RUN_SPEED and Helper.RUN_SPEED <= 16, "faster than a player")
+	end)
+
+	test("helper: a step aside for someone in the way, and none when nobody is", function()
+		for _, yaw in { 0, 1, 2.5, -2 } do
+			local fx, fz, rx, rz = -math.sin(yaw), -math.cos(yaw), math.cos(yaw), -math.sin(yaw)
+			for along = -4, 4, 0.5 do
+				for across = -3, 3, 0.5 do
+					local who = { 50 + fx * along + rx * across, 20 + fz * along + rz * across }
+					local dx, dz = HelperWork.aside(yaw, 50, 20, { who })
+					local d = math.sqrt((who[1] - 50 - dx) ^ 2 + (who[2] - 20 - dz) ^ 2)
+					assert(d >= HelperWork.ROOM - 1e-6, `{d} from them`)
+					assert(math.abs(dx * fx + dz * fz) < 1e-9, "sideways only")
+					if math.sqrt(along * along + across * across) >= HelperWork.ROOM then
+						eq(dx, 0)
+						eq(dz, 0)
+					end
+				end
+			end
+		end
+		local dx, dz = HelperWork.aside(0, 0, 0, {})
+		eq(dx, 0)
+		eq(dz, 0)
 	end)
 
 	test("helper: onto a porch and off it by the steps, never through the railing", function()

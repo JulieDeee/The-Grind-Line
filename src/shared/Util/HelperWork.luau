@@ -4,9 +4,10 @@
 --
 --   * One mark for every two of the player's, never more than a third of the step. So a helper never gets ahead of a
 --     player who stands still, and a step takes the player two thirds of the marks however they go about it.
---   * Whose are whose: with three yards (or six or nine places) every third one is the helper's; with any other
---     number, a third of each. A guide leads the player through the others first, but nothing is closed to them:
---     when the player does one of the helper's, the helper takes another.
+--   * Whose are whose: of a few homes in a row, whole ones from the end away from the player (one yard of three), and
+--     a part of the next to make up the third; of one lawn, the far end; of nine or more small gardens, every third.
+--     So the player has no need to go to the helper's. The guide leads through the others first, but nothing is
+--     closed: when the player does one of the helper's, the helper takes another.
 
 local Helper = require("../Config/Helper")
 local Porches = require("../Config/Porches")
@@ -34,6 +35,14 @@ function HelperWork.owed(needed: number, mine: number, helped: number): number
 	return math.max(0, math.min(mine // (share - 1), needed // share) - helped)
 end
 
+-- How fast they go, in studs a second, `owed` spots behind: over a lawn no faster than there's grass to cut, from
+-- plant to plant at a walk or better.
+function HelperWork.pace(owed: number, lawn: boolean): number
+	return if lawn
+		then math.clamp(owed * 1.5, 1.2, Helper.WORK_SPEED)
+		else math.clamp(Helper.WALK_SPEED + (owed - 1) * 1.5, Helper.WALK_SPEED, Helper.WORK_SPEED)
+end
+
 local function longWay(marks: { Mark }): boolean -- true: longer along x than along z
 	local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
 	for _, m in marks do
@@ -42,24 +51,83 @@ local function longWay(marks: { Mark }): boolean -- true: longer along x than al
 	return x1 - x0 >= z1 - z0
 end
 
--- The helper's own marks of a step, as a set of the job's numbers.
-function HelperWork.mine(marks: { Mark }): { [number]: boolean }
+local function far(ax: number, az: number, bx: number, bz: number): number
+	return math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2)
+end
+
+local function centre(marks: { Mark }): (number, number)
+	local x, z = 0, 0
+	for _, m in marks do
+		x += m.x
+		z += m.z
+	end
+	return x / #marks, z / #marks
+end
+
+-- About `want` of a home's marks, from the end nearest (x, z): whole windows, or one end of the lawn, the long way.
+local function part(here: { Mark }, want: number, most: number, x: number, z: number): { Mark }
+	local out: { Mark } = {}
+	if here[1].unit then
+		local byUnit: { [number]: { Mark } } = {}
+		local units: { { Mark } } = {}
+		for _, m in here do
+			local unit = m.unit or 0
+			if not byUnit[unit] then
+				byUnit[unit] = {}
+				table.insert(units, byUnit[unit])
+			end
+			table.insert(byUnit[unit], m)
+		end
+		table.sort(units, function(p, q)
+			local px, pz = centre(p)
+			local qx, qz = centre(q)
+			return far(px, pz, x, z) < far(qx, qz, x, z)
+		end)
+		for _, unit in units do
+			if #out + #unit > most then
+				break
+			end
+			table.move(unit, 1, #unit, #out + 1, out)
+		end
+		return out
+	end
+	local along = longWay(here)
+	local mx, mz = centre(here)
+	local up = if along then x > mx else z > mz
+	local sorted = table.clone(here)
+	table.sort(sorted, function(p, q)
+		local kp, kq = if along then p.x else p.z, if along then q.x else q.z
+		if kp ~= kq then
+			return (kp > kq) == up
+		end
+		return p.i < q.i
+	end)
+	return table.move(sorted, 1, math.min(want, #sorted), 1, out)
+end
+
+-- The helper's own marks of a step, as a set of the job's numbers. `needed`: how many of them the step takes;
+-- `player`, `helper`: where the two are (x, z).
+function HelperWork.mine(
+	marks: { Mark },
+	needed: number,
+	player: { number },
+	helper: { number }
+): { [number]: boolean }
+	local set: { [number]: boolean } = {}
+	if #marks == 0 then
+		return set
+	end
 	local places: { [number]: { Mark } } = {}
-	local count = 0
+	local order: { number } = {}
 	for _, m in marks do
 		if not places[m.place] then
 			places[m.place] = {}
-			count += 1
+			table.insert(order, m.place)
 		end
 		table.insert(places[m.place], m)
 	end
-	local order = {}
-	for place in places do
-		table.insert(order, place)
-	end
 	table.sort(order)
-	local set: { [number]: boolean } = {}
-	if count % Helper.SHARE == 0 or count >= EVERY_THIRD_FROM then
+	if #order >= EVERY_THIRD_FROM then
 		for k, place in order do
 			if k % Helper.SHARE == 0 then
 				for _, m in places[place] do
@@ -69,50 +137,42 @@ function HelperWork.mine(marks: { Mark }): { [number]: boolean }
 		end
 		return set
 	end
-	for _, place in order do
-		local here = places[place]
-		if here[1].unit then
-			-- whole windows: every third one of this home
-			local units, seen = {}, {}
-			for _, m in here do
-				local unit = m.unit or 0
-				if not seen[unit] then
-					seen[unit] = true
-					table.insert(units, unit)
-				end
-			end
-			table.sort(units)
-			for k, unit in units do
-				if k % Helper.SHARE == 0 then
-					for _, m in here do
-						if m.unit == unit then
-							set[m.i] = true
-						end
-					end
-				end
-			end
-		else
-			-- one end of the lawn, the long way
-			local along = longWay(here)
-			local sorted = table.clone(here)
-			table.sort(sorted, function(a, b)
-				local ka, kb = if along then a.x else a.z, if along then b.x else b.z
-				if ka ~= kb then
-					return ka < kb
-				end
-				return a.i < b.i
-			end)
-			local n = #sorted // Helper.SHARE
-			for k = #sorted - n + 1, #sorted do
-				set[sorted[k].i] = true
-			end
+	-- a third, and no more than leaves the player enough to finish the step without them
+	local want = needed // Helper.SHARE
+	local most = want + math.max(0, #marks - needed)
+	-- from one end of the row or the other: the one nearer the helper than the player, or the far one
+	local function lead(place: number): (number, number)
+		local x, z = centre(places[place])
+		local off = far(x, z, player[1], player[2])
+		return off - far(x, z, helper[1], helper[2]), off
+	end
+	local first, last, by = #order, 1, -1
+	local lead0, off0 = lead(order[1])
+	local lead1, off1 = lead(order[#order])
+	if lead0 > lead1 + 10 or (math.abs(lead0 - lead1) <= 10 and off0 > off1) then
+		first, last, by = 1, #order, 1
+	end
+	local got = 0
+	-- (part of a place is taken from the side they come from, or away from the player if it's the only one)
+	local fromX, fromZ = 0, 0
+	if #order == 1 then
+		local x, z = centre(places[order[1]])
+		fromX, fromZ = 2 * x - player[1], 2 * z - player[2]
+	else
+		fromX, fromZ = centre(places[order[first]])
+	end
+	for k = first, last, by do
+		local here = places[order[k]]
+		local take = if got + #here <= most then here else part(here, want - got, most - got, fromX, fromZ)
+		for _, m in take do
+			set[m.i] = true
+		end
+		got += #take
+		if got >= want or #take < #here then
+			break
 		end
 	end
 	return set
-end
-
-local function far(ax: number, az: number, bx: number, bz: number): number
-	return math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2)
 end
 
 -- Up and down a lawn in lanes `width` apart, the way a mower goes, from the corner nearest `from`. The tool works
@@ -271,6 +331,25 @@ function HelperWork.way(
 	table.move(between, 1, #between, #points + 1, points)
 	table.move(after, 1, #after, #points + 1, points)
 	return points
+end
+
+-- A step aside for someone in the way: how far off their line to walk to pass them with ROOM between, on the side
+-- they aren't. `yaw`: the way the helper goes. Returns the shift in x and z.
+HelperWork.ROOM = 2.6 -- studs from middle to middle
+function HelperWork.aside(yaw: number, x: number, z: number, people: { { number } }): (number, number)
+	local rx, rz, fx, fz = math.cos(yaw), -math.sin(yaw), -math.sin(yaw), -math.cos(yaw)
+	local room, shift = HelperWork.ROOM, 0
+	for _, who in people do
+		local dx, dz = who[1] - x, who[2] - z
+		local along, across = dx * fx + dz * fz, dx * rx + dz * rz
+		if math.abs(along) < room then
+			local need = math.sqrt(room * room - along * along) - math.abs(across)
+			if need > 0 and need > math.abs(shift) then
+				shift = if across >= 0 then -need else need
+			end
+		end
+	end
+	return rx * shift, rz * shift
 end
 
 return HelperWork

@@ -46,11 +46,12 @@ end
 -- The look: one of the townspeople (Config/Pedestrians TEMPLATES). Not final: Julie sees a picture first.
 Helper.LOOK = "ManVest"
 
--- How they move, in studs a second: along a lawn at the pace the work goes, between places at a brisk walk, and at a
--- run when the next place is far (a player walks at 16).
-Helper.WORK_SPEED = 7
+-- How they move, in studs a second: a brisk walk; faster the more they're behind with their share; and as fast as the
+-- player to a place that's far. (Studio, 2026-12-30: at a walk throughout, the player had to wait for them at the end
+-- of every step, and a job took hardly less time than without them.)
 Helper.WALK_SPEED = 7
-Helper.RUN_SPEED = 12
+Helper.WORK_SPEED = 12 -- at most, while working
+Helper.RUN_SPEED = 16
 Helper.RUN_FROM = 25 -- studs to go
 
 return Helper

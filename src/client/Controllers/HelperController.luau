@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Helper = require(ReplicatedStorage.Shared.Config.Helper)
 local Pedestrians = require(ReplicatedStorage.Shared.Config.Pedestrians)
+local HelperWork = require(ReplicatedStorage.Shared.Util.HelperWork)
 
 local HelperController = {}
 
@@ -22,6 +23,7 @@ local FADE = 0.6 -- seconds to appear and to go
 local EVERY = 0.15 -- how often the server says where they are
 local RUN_FROM = 9 -- studs a second
 local LAG = 1.5 -- farther behind than this many studs a step: straight there
+local ASIDE = 5 -- how quickly they step aside for someone
 
 type Shown = {
 	model: Model,
@@ -38,6 +40,8 @@ type Shown = {
 	toYaw: number,
 	speed: number, -- studs a second, to be there by the time the next word comes
 	y: number?,
+	ax: number, -- off their line, for someone in the way
+	az: number,
 	alpha: number, -- 0 gone, 1 here
 	drawn: number?, -- the alpha it was last drawn with
 	parts: { [BasePart]: number }, -- each part and how see-through it is itself
@@ -125,6 +129,8 @@ local function add(child: Instance)
 		toZ = at.Z,
 		toYaw = at.Y,
 		speed = 0,
+		ax = 0,
+		az = 0,
 		alpha = 0,
 		parts = {},
 		hip = hip,
@@ -174,6 +180,25 @@ local function play(s: Shown, pose: string, speed: number)
 	end
 end
 
+-- Everyone they could walk into: the players, and the residents, who stand about on their own lawns.
+local people: { { number } } = {}
+local function look()
+	table.clear(people)
+	for _, p in Players:GetPlayers() do
+		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			table.insert(people, { root.Position.X, root.Position.Z })
+		end
+	end
+	local folder = Workspace:FindFirstChild("ResidentBodies")
+	for _, body in if folder then folder:GetChildren() else {} do
+		local root = body:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			table.insert(people, { root.Position.X, root.Position.Z })
+		end
+	end
+end
+
 local function step(s: Shown, dt: number, camera: Vector3)
 	local leaving = s.model:GetAttribute("Doing") == "Leave"
 	local near = s.own or (Vector3.new(s.x, camera.Y, s.z) - camera).Magnitude <= DRAW
@@ -196,13 +221,18 @@ local function step(s: Shown, dt: number, camera: Vector3)
 	if s.alpha <= 0 and not s.own then
 		return
 	end
-	if moving or not s.y then
-		s.y = groundAt(s.x, s.z, s.y or (s.root.Position.Y - 3))
+	local ax, az = HelperWork.aside(s.yaw, s.x, s.z, people)
+	local ease = math.min(1, ASIDE * dt)
+	s.ax += (ax - s.ax) * ease
+	s.az += (az - s.az) * ease
+	local x, z = s.x + s.ax, s.z + s.az
+	if moving or not s.y or math.abs(ax - s.ax) + math.abs(az - s.az) > 0.02 then
+		s.y = groundAt(x, z, s.y or (s.root.Position.Y - 3))
 	end
 	local turn = ((s.toYaw - s.yaw + math.pi) % (2 * math.pi) - math.pi) * math.min(1, TURN_RATE * dt)
 	s.yaw += math.clamp(turn, -MAX_TURN * dt, MAX_TURN * dt)
 	local lift = s.humanoid.HipHeight + s.root.Size.Y / 2
-	local place = CFrame.new(s.x, (s.y :: number) + lift, s.z) * CFrame.Angles(0, s.yaw, 0)
+	local place = CFrame.new(x, (s.y :: number) + lift, z) * CFrame.Angles(0, s.yaw, 0)
 	if s.hip then
 		local moved = (s.hip :: any).Transform.Position -- (as ResidentController: no drift from an animation)
 		place *= CFrame.new(-moved.X, 0, -moved.Z)
@@ -230,6 +260,7 @@ function HelperController.Start()
 			if not camera or next(shown) == nil then
 				return
 			end
+			look()
 			for _, s in shown do
 				step(s, dt, camera.CFrame.Position)
 			end

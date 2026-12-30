@@ -40,14 +40,18 @@ local ACTIVE = 4 -- seconds after the player's last spot that the helper still w
 local NEAR = 0.35 -- studs: they're there
 local STRAIGHT = 6 -- a longer way than this is looked up, round what's in between
 local COME = { { 5, 2 }, { -5, 2 }, { 0, 5 } } -- they step in here beside the player: right, left or behind, where it's open
-local FAST_GROUND = { Grass = true, Leaves = true, Blow = true } -- worked by walking over it, in lanes
+local LAWN = { Grass = true, Leaves = true } -- worked by walking over all of it, in lanes
 
-local FOOT = {
-	AgentRadius = 1.5,
-	AgentHeight = 5,
-	AgentCanJump = false,
-	Costs = { Grass = 1.5, LeafyGrass = 1.5, Ground = 1.5, Mud = 1.5, Asphalt = 2.5 },
-}
+-- on foot: clear of posts and cars, or, where there's no such way, close by them
+local function foot(radius: number)
+	return {
+		AgentRadius = radius,
+		AgentHeight = 5,
+		AgentCanJump = false,
+		Costs = { Grass = 1.5, LeafyGrass = 1.5, Ground = 1.5, Mud = 1.5, Asphalt = 2.5 },
+	}
+end
+local FEET = { foot(1.5), foot(1) }
 
 type Worker = {
 	job: any,
@@ -235,7 +239,7 @@ local function lay(worker: Worker, marks: { HelperWork.Mark })
 	job.theirs = theirs
 	worker.at, worker.way, worker.looked = 1, nil, nil
 	worker.stands = {}
-	if not FAST_GROUND[step.kind] then
+	if not LAWN[step.kind] then
 		worker.stands = HelperWork.rounds(marks, step.ahead + step.reach * 0.5, from)
 		return
 	end
@@ -275,7 +279,15 @@ local function share(player: Player, worker: Worker, more: boolean?)
 	local job = worker.job
 	local range = job.steps[job.step]
 	if not more then
-		local mine = HelperWork.mine(marksOf(job))
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local here = { worker.x, worker.z }
+		local mine = HelperWork.mine(
+			marksOf(job),
+			range.needed,
+			if root then { root.Position.X, root.Position.Z } else here,
+			here
+		)
 		lay(
 			worker,
 			marksOf(job, function(i)
@@ -374,22 +386,24 @@ local function askWay(worker: Worker, x: number, z: number, near: number)
 	task.spawn(function()
 		local params = solid()
 		local y0, y1 = groundAt(worker.x, worker.z, near, params), groundAt(x, z, near, params)
-		local path = PathfindingService:CreatePath(FOOT)
 		worker.way = HelperWork.way(function(from, to)
-			local ok = pcall(function()
-				path:ComputeAsync(Vector3.new(from.x, from.y, from.z), Vector3.new(to.x, to.y, to.z))
-			end)
-			if not ok or path.Status ~= Enum.PathStatus.Success then
-				return nil
-			end
-			local points = {}
-			for k, point in path:GetWaypoints() do
-				if k > 1 then
-					local at = point.Position
-					table.insert(points, { x = at.X, y = at.Y, z = at.Z })
+			for _, feet in FEET do
+				local path = PathfindingService:CreatePath(feet)
+				local ok = pcall(function()
+					path:ComputeAsync(Vector3.new(from.x, from.y, from.z), Vector3.new(to.x, to.y, to.z))
+				end)
+				if ok and path.Status == Enum.PathStatus.Success then
+					local points = {}
+					for k, point in path:GetWaypoints() do
+						if k > 1 then
+							local at = point.Position
+							table.insert(points, { x = at.X, y = at.Y, z = at.Z })
+						end
+					end
+					return points
 				end
 			end
-			return points
+			return nil
 		end, { x = worker.x, y = y0 + 1, z = worker.z }, { x = x, y = y1 + 1, z = z })
 		worker.asking = nil
 	end)
@@ -498,7 +512,9 @@ local function tick(player: Player, dt: number)
 		end
 	end
 	if way then
-		local pace: number? = (if far > Helper.RUN_FROM then Helper.RUN_SPEED else Helper.WALK_SPEED) * dt
+		local pace: number? = (
+			if far > Helper.RUN_FROM then Helper.RUN_SPEED else HelperWork.pace(owed, false)
+		) * dt
 		while pace and way[1] do
 			pace = walk(worker, way[1].x, way[1].z, pace)
 			if pace then
@@ -511,11 +527,7 @@ local function tick(player: Player, dt: number)
 		show(worker, "Walk")
 		return
 	end
-	-- along a lawn no faster than the work goes; from plant to plant at a walk
-	local pace = if FAST_GROUND[kind]
-		then math.clamp(owed * 1.5, 1.2, Helper.WORK_SPEED) * dt
-		else Helper.WALK_SPEED * dt
-	if not walk(worker, stand.x, stand.z, pace) then
+	if not walk(worker, stand.x, stand.z, HelperWork.pace(owed, LAWN[kind] == true) * dt) then
 		show(worker, "Work")
 		return
 	end
