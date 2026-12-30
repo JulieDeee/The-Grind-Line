@@ -2636,10 +2636,13 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 		true,
 		"the server's reach"
 	)
-	-- (2026-12-30) Star Laundry's folding floor is open: a smaller share of more places, the same 104 marks
+	-- (2026-12-30) Star Laundry's folding floor is open and its dead ends are left out: the same 104 marks
 	for _, id in { "StarLaundrySweep", "StarLaundryInside" } do
-		eq(math.floor(284 * Jobs[id].steps[1].coverage + 0.5), 104, id .. ": as many marks as before")
-		eq(Floors.within(Floors.BY_JOB[id].keepOut, -345.8, -527.9), true, id .. ": nobody squeezes into the corner")
+		eq(math.floor(243 * Jobs[id].steps[1].coverage + 0.5), 104, id .. ": as many marks as before")
+		for _, end_ in { { -345.8, -527.9 }, { -339, -523.4 }, { -333, -488 }, { -312, -481 }, { -330, -485 } } do
+			eq(Floors.within(Floors.BY_JOB[id].keepOut, end_[1], end_[2]), true, id .. `: no dust in the dead end at {end_[1]}, {end_[2]}`)
+		end
+		eq(Floors.within(Floors.BY_JOB[id].keepOut, -316, -494.5), false, id .. ": the aisle by the dryers is swept")
 		eq(Floors.within(Floors.BY_JOB[id].keepOut, -284.9, -489.75), false, id .. ": the folding area's middle is swept")
 	end
 	eq(Jobs.BrightwaterSweep.steps[1].coverage, 0.4, "Brightwater's share is as it was")
