@@ -31,3 +31,15 @@ Studio: **"its free"** (test play may go on after one was stopped by hand at 9:0
 4. **Players share the business units:** **"Yes, share units"**. As asked: several players can have the same unit of the small business premises (22). Each
    sees their own business inside and their own name on the sign, and only the owner and their guests can go in, as with homes. This replaces the
    "proposed" line under item 3. How a business works at Level 17 (kinds, cost, hiring) isn't planned or approved yet.
+
+5. **The T&L Academy's rooms, after Julie cleaned them in the game.** Verbatim: **"i was playing last night and i had to do the cleaning and the academy
+   and it really needs to be revisited. the hallway is so small and it cleans rooms that are very small or you cant even see the floor because it is black. I
+   would prefer to take both rooms and make it one so the layout is not crammed and you can actually sweep."**
+   - **Confirmed:** the two rooms become one, the narrow hallway goes with them, and the floor is one you can see dirt on.
+   - **Seen in Studio (2026-12-30):** on both floors a hallway 3 wide and 27 long lies between a room 27 by 22 and one 16 by 16. The carpet reads almost
+     black. Downstairs 20 chairs fill the briefing room; upstairs desks and chairs fill both classrooms. The jobs are AcademyInside (Level 13, ground
+     floor) and AcademyCare (Level 14, both floors).
+   - **Read as (told to Julie):** the same on both floors. Downstairs the briefing room and the break room become one, upstairs the two classrooms. The
+     restrooms and the instructors' offices stay.
+   - **Asked:** whether fewer chairs may stay downstairs (20 to about 12). Until there's a yes, no furniture comes out.
+   - Transportation & Logistics draws it first. Julie sees it before the map changes. The two jobs are timed again; a pay change goes to Julie first.
