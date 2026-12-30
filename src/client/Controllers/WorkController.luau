@@ -2293,6 +2293,13 @@ function WorkController.Start()
 				-- (QA, 2026-12-29) up to a dresser's top: Mr. Davis's is 4.6 over the floor, and only came clean in a hop
 				below, above = 4, 5.5
 			end
+			-- such a high top only with nothing solid between, looked at from over it: from the lower ground outside, the
+			-- longer reach would have gone through the wall
+			local function shutOff(spot: Vector3): boolean
+				return step.surface == "Furniture"
+					and spot.Y - feetY >= 4
+					and wallBetween(w, Vector3.new(root.Position.X, spot.Y + 1, root.Position.Z), spot)
+			end
 			local reach2 = tool.reach * tool.reach
 			local function canReach(i: number): boolean
 				local spot = w.spots[i]
@@ -2321,6 +2328,7 @@ function WorkController.Start()
 							if
 								score > bestScore
 								and (fixtures == nil or inSight(w, root.Position, spot, fixtures))
+								and not shutOff(spot)
 							then
 								best, bestScore = i, score
 							end

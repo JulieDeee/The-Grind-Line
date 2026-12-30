@@ -2597,6 +2597,18 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	end
 	eq(marks, 2, "2A's desk and dresser")
 	eq(cloth < 8, true, "the cloth, never past the server's own height check")
+	-- and from outside, never through the wall: only the reach over 4 is new, and it asks for a clear way
+	eq(
+		wc:find('return step%.surface == "Furniture"%s+and spot%.Y %- feetY >= 4%s+and wallBetween%(w, Vector3%.new%(root%.Position%.X, spot%.Y %+ 1, root%.Position%.Z%), spot%)') ~= nil
+			and wc:find("and not shutOff(spot)", 1, true) ~= nil,
+		true,
+		"the cloth, not through a wall"
+	)
+	for _, name in { "HouseCleaning", "HomeCleaning" } do
+		for _, step in Jobs[name].steps do
+			eq(step.surface ~= "Furniture" or step.pace ~= nil, true, `{name}: dusted stroke by stroke, where that's asked`)
+		end
+	end
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(
 		js:find("Windows%.inPole%(%s*spot%.Y %- %(root%.Position%.Y %- 3%),%s*Windows%.longer%(step%.from or job%.jobId%)") ~= nil,
