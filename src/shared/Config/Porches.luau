@@ -129,4 +129,39 @@ function Porches.way(from: Spot, to: Spot): { before: { Spot }, after: { Spot },
 	return { before = before, after = after, whole = false }
 end
 
+-- A route the search made over a porch, though neither of its ends is on it, led round on the lawn before the
+-- flower beds instead (while the leaves were blown at number 2 the trail went over the railing). `from`: where the
+-- route begins. The same list back when it stays off every porch.
+Porches.AROUND, Porches.SIDE, Porches.EDGE = 11.3, 15.8, 5.7 -- studs out to go round, past an end, and to its front edge
+function Porches.round(from: Spot, points: { Spot }): { Spot }
+	for _, p in Porches.LIST do
+		local function over(at: Spot): boolean
+			local along, out = Porches.on(p, at.x, at.z)
+			return math.abs(along) <= Porches.HALF + 1 and out >= 0 and out <= Porches.EDGE
+		end
+		local first, last = nil :: number?, nil :: number?
+		for i, at in points do
+			if over(at) then
+				first, last = first or i, i
+			end
+		end
+		if first and last and last < #points and not over(from) then
+			-- the corner to go by from a place beside the porch; from one before it, straight out from there
+			local function by(at: Spot): Spot
+				local along = Porches.on(p, at.x, at.z)
+				if math.abs(along) > Porches.HALF + 1 then
+					along = if along > 0 then Porches.SIDE else -Porches.SIDE
+				end
+				local x, z = Porches.place(p, along, Porches.AROUND)
+				return { x = x, y = p.y - 1.5, z = z }
+			end
+			local out = table.move(points, 1, first - 1, 1, {})
+			table.insert(out, by(points[first - 1] or from))
+			table.insert(out, by(points[last + 1]))
+			points = table.move(points, last + 1, #points, #out + 1, out)
+		end
+	end
+	return points
+end
+
 return Porches

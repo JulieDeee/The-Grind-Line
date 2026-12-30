@@ -41,6 +41,8 @@ export type World = {
 	roomy: boolean?,
 	-- (2026-12-29) the way over a porch the search can't be trusted on (Config/Porches), if either end is on one
 	porch: ((from: Point, to: Point) -> { before: { Point }, after: { Point }, whole: boolean }?)?,
+	-- and a route the search made over one, led round it
+	round: ((from: Point, points: { Point }) -> { Point })?,
 }
 export type Plan = {
 	points: { Point },
@@ -348,9 +350,22 @@ end
 -- first (one search, not all of them again). Nil if the guide has moved on meanwhile.
 -- Onto a porch and off it by its steps, as the world tells it; the search does the rest, from the steps or to them.
 function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?): Plan?
+	local function around(start: Point, goal: Point): Plan?
+		local plan = search(world, start, goal, via)
+		if plan and world.round and not plan.straight then
+			local points = world.round(start, plan.points)
+			if points ~= plan.points then
+				points = table.clone(points)
+				table.insert(points, 1, start)
+				plan.points = GuideRoute.fill(points)
+				table.remove(plan.points, 1)
+			end
+		end
+		return plan
+	end
 	local way = if world.porch then world.porch(from, target) else nil
 	if not way then
-		return search(world, from, target, via)
+		return around(from, target)
 	end
 	local first = table.clone(way.before)
 	table.insert(first, 1, from)
@@ -359,7 +374,7 @@ function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?):
 	if way.whole then
 		return { points = points, whole = true, straight = false }
 	end
-	local plan = search(world, first[#first], way.after[1] or target, via)
+	local plan = around(first[#first], way.after[1] or target)
 	if not plan then
 		return nil
 	end

@@ -41,6 +41,7 @@ return function(t)
 				return true
 			end,
 			porch = Porches.way,
+			round = Porches.round,
 		}
 	end
 	-- the first place on a trail that a player couldn't walk, or nil: every quarter of a stud
@@ -133,6 +134,46 @@ return function(t)
 		end
 	end)
 
+	test("porches: a trail over the lawns goes round a porch, never over its railing", function()
+		for _, name in names do
+			local p = Porches.LIST[name]
+			for _, way in
+				{
+					{ { 17, 1 }, { -17, 2 } }, -- from one side of the house to the other
+					{ { 0, 14 }, { 17, 3 } }, -- as at number 2, from the walk to the leaves beside the house
+					{ { -9, 11 }, { 16, 0 } },
+					{ { 5, 12 }, { -17, 2 } },
+				}
+			do
+				local from, target = spot(p, way[1][1], way[1][2], 3.2), spot(p, way[2][1], way[2][2], 0.2)
+				local plan = GuideRoute.plan(world(), from, target)
+				local last, long = from, 0
+				for _, point in plan.points do
+					local along, out = Porches.on(p, point.x, point.z)
+					eq(
+						math.abs(along) <= 14 and out > 0 and out < 5.7,
+						false,
+						`{name}: over the porch at {along}, {out}`
+					)
+					local gap = math.sqrt((point.x - last.x) ^ 2 + (point.z - last.z) ^ 2)
+					eq(gap <= 4.6, true, `{name}: no gap in the dots`)
+					long += gap
+					last = point
+				end
+				eq(
+					math.abs(last.x - target.x) + math.abs(last.z - target.z) < 0.01,
+					true,
+					`{name}: all the way`
+				)
+				eq(long < 62, true, `{name}: not far round, {long}`)
+			end
+			-- past the front of it, nothing changes: the same list
+			local from = spot(p, -20, 13, 3.2)
+			local points = GuideRoute.line(from, spot(p, 20, 12, 0.2))
+			eq(Porches.round(from, points) == points, true, name)
+		end
+	end)
+
 	test("porches: from one home's porch to the next one's, and nothing changes anywhere else", function()
 		local w = world()
 		local one, two = Porches.LIST.WillowCrescent7, Porches.LIST.WillowCrescent8
@@ -144,7 +185,7 @@ return function(t)
 		local a, b = { x = 0, y = 3, z = 0 }, { x = 90, y = 1, z = 40 }
 		eq(Porches.way(a, b), nil)
 		local with = GuideRoute.plan(w, a, b)
-		w.porch = nil
+		w.porch, w.round = nil, nil
 		local without = GuideRoute.plan(w, a, b)
 		eq(#with.points, #without.points)
 		-- no way found to the steps: the dots point there, never through the house
