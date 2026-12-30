@@ -2,6 +2,7 @@
 local Helper = require("../src/shared/Config/Helper")
 local HelperWork = require("../src/shared/Util/HelperWork")
 local Levels = require("../src/shared/Config/Levels")
+local Porches = require("../src/shared/Config/Porches")
 
 return function(tools: any)
 	local test, eq = tools.test, tools.eq
@@ -143,5 +144,50 @@ return function(tools: any)
 			end
 			eq(total, #marks)
 		end
+	end)
+
+	test("helper: onto a porch and off it by the steps, never through the railing", function()
+		-- (Studio, 2026-12-30: seen going through the railing at 3 Willow Crescent; the search leads that way)
+		local function straight(a, b)
+			return { { x = (a.x + b.x) / 2, y = a.y, z = (a.z + b.z) / 2 }, b }
+		end
+		for name, porch in Porches.LIST do
+			local shape = porch.shape
+			local function at(along, out)
+				local x, z = Porches.place(porch, along, out)
+				return { x = x, y = 2, z = z }
+			end
+			local function by(way, from)
+				local last = from
+				for _, point in way do
+					local a1, o1 = Porches.on(porch, last.x, last.z)
+					local a2, o2 = Porches.on(porch, point.x, point.z)
+					if (o1 - shape.deep) * (o2 - shape.deep) < 0 then
+						local k = (shape.deep - o1) / (o2 - o1)
+						local along = a1 + (a2 - a1) * k
+						assert(
+							math.abs(along) > shape.half or math.abs(along - porch.steps) <= shape.steps,
+							`{name}: through the railing at {along}`
+						)
+					end
+					last = point
+				end
+			end
+			local window, other, lawn =
+				at(shape.half - 3, porch.lane),
+				at(3 - shape.half, porch.lane),
+				at(shape.half - 2, shape.foot + 8)
+			for _, trip in { { lawn, window }, { window, lawn }, { window, other }, { lawn, other } } do
+				local way = HelperWork.way(straight, trip[1], trip[2])
+				eq(way[#way].x, trip[2].x)
+				eq(way[#way].z, trip[2].z)
+				by(way, trip[1])
+			end
+		end
+		-- away from any porch: the search's own way; and straight there when it finds none
+		eq(#HelperWork.way(straight, { x = 900, y = 2, z = 0 }, { x = 940, y = 2, z = 0 }), 3)
+		eq(#HelperWork.way(function()
+			return nil
+		end, { x = 900, y = 2, z = 0 }, { x = 940, y = 2, z = 0 }), 1)
 	end)
 end

@@ -58,7 +58,7 @@ type Worker = {
 	yaw: number,
 	stands: { HelperWork.Stand },
 	at: number, -- which stand they're on, or on the way to
-	way: { Vector3 }?, -- the rest of a longer way there
+	way: { { x: number, y: number, z: number } }?, -- the rest of a longer way there
 	asking: boolean?, -- that way is being looked up
 	mine: number, -- the player's own spots in this step, and when the last one was
 	mineAt: number,
@@ -344,22 +344,24 @@ end
 local function askWay(worker: Worker, x: number, z: number, y: number)
 	worker.asking = true
 	task.spawn(function()
-		local from = Vector3.new(worker.x, y + 1, worker.z)
-		local to = Vector3.new(x, y + 1, z)
 		local path = PathfindingService:CreatePath(FOOT)
-		local ok = pcall(function()
-			path:ComputeAsync(from, to)
-		end)
-		local way = {}
-		if ok and path.Status == Enum.PathStatus.Success then
+		worker.way = HelperWork.way(function(from, to)
+			local ok = pcall(function()
+				path:ComputeAsync(Vector3.new(from.x, from.y, from.z), Vector3.new(to.x, to.y, to.z))
+			end)
+			if not ok or path.Status ~= Enum.PathStatus.Success then
+				return nil
+			end
+			local points = {}
 			for k, point in path:GetWaypoints() do
 				if k > 1 then
-					table.insert(way, point.Position)
+					local at = point.Position
+					table.insert(points, { x = at.X, y = at.Y, z = at.Z })
 				end
 			end
-		end
-		table.insert(way, to)
-		worker.way, worker.asking = way, nil
+			return points
+		end, { x = worker.x, y = y + 1, z = worker.z }, { x = x, y = y + 1, z = z })
+		worker.asking = nil
 	end)
 end
 
@@ -457,7 +459,7 @@ local function tick(player: Player, dt: number)
 	if way then
 		local pace = (if far > Helper.RUN_FROM then Helper.RUN_SPEED else Helper.WALK_SPEED) * dt
 		local point = way[1]
-		while point and walk(worker, point.X, point.Z, pace) do
+		while point and walk(worker, point.x, point.z, pace) do
 			table.remove(way, 1)
 			point = way[1]
 		end

@@ -9,6 +9,7 @@
 --     when the player does one of the helper's, the helper takes another.
 
 local Helper = require("../Config/Helper")
+local Porches = require("../Config/Porches")
 
 local HelperWork = {}
 
@@ -249,6 +250,27 @@ function HelperWork.rounds(marks: { Mark }, ahead: number, from: { number }): { 
 		end
 	end
 	return stands
+end
+
+-- The way to a place farther off, as the guide leads a player: onto a porch and off it by its steps, never through
+-- the railing, and past a porch on the lawn before it (Config/Porches). `search` finds the way in between; without
+-- one it's straight there. The last point is always the place itself.
+function HelperWork.way(
+	search: (Porches.Spot, Porches.Spot) -> { Porches.Spot }?,
+	from: Porches.Spot,
+	to: Porches.Spot
+): { Porches.Spot }
+	local porch = Porches.way(from, to)
+	if porch and porch.whole then
+		return porch.before
+	end
+	local points = if porch then table.clone(porch.before) else {}
+	local after = if porch and #porch.after > 0 then porch.after else { to }
+	local start = points[#points] or from
+	local between = Porches.round(start, search(start, after[1]) or {})
+	table.move(between, 1, #between, #points + 1, points)
+	table.move(after, 1, #after, #points + 1, points)
+	return points
 end
 
 return HelperWork
