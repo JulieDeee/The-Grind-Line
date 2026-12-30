@@ -209,6 +209,19 @@ return function(tools: any)
 				end
 			end
 		end
+		-- leaves along a house: indoors there's room too, but a wall in between (Studio, 2026-12-30: the helper went
+		-- in through the wall and stood in the living room)
+		local along = {}
+		for x = 0, 20, 2 do
+			table.insert(along, { i = #along + 1, x = x, z = 1, place = 1 })
+		end
+		for _, s in
+			HelperWork.rounds(along, 5, { 10, -30 }, function(_, z: number, m: HelperWork.Mark): boolean
+				return z > 0.8 or (z < -0.8 and m.z < 0)
+			end)
+		do
+			assert(s.z > 0, `indoors at {s.x}, {s.z}`)
+		end
 		for _, stands in
 			{
 				HelperWork.lanes(marks, 4, 3, { 0, 0 }, open),

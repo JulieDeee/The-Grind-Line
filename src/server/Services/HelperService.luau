@@ -238,16 +238,27 @@ local function marksOf(job: any, only: ((number) -> boolean)?): { HelperWork.Mar
 	return marks
 end
 
--- Room to stand: no tree, post or wall.
-local function room(marks: { HelperWork.Mark }): (number, number) -> boolean
+local function solid(): RaycastParams
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = everyone()
+	params.RespectCanCollide = true
+	return params
+end
+
+-- Room to stand for a mark: no tree, post or wall there, or in between.
+local function room(marks: { HelperWork.Mark }): HelperWork.Open
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = everyone()
 	params.RespectCanCollide = true
 	params.MaxParts = 1
 	local up = (if marks[1] then marks[1].y or 0 else 0) + 3
-	return function(x: number, z: number): boolean
-		return #Workspace:GetPartBoundsInRadius(Vector3.new(x, up, z), 0.8, params) == 0
+	local line = solid()
+	return function(x: number, z: number, m: HelperWork.Mark): boolean
+		local at, mark = Vector3.new(x, up, z), Vector3.new(m.x, up, m.z)
+		return #Workspace:GetPartBoundsInRadius(at, 0.8, params) == 0
+			and not Workspace:Raycast(mark, at - mark, line)
 	end
 end
 
@@ -378,14 +389,6 @@ local function walk(worker: Worker, x: number, z: number, far: number): number?
 	worker.x += dx / d * far
 	worker.z += dz / d * far
 	return nil
-end
-
-local function solid(): RaycastParams
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = everyone()
-	params.RespectCanCollide = true
-	return params
 end
 
 local function groundAt(x: number, z: number, near: number, params: RaycastParams): number
