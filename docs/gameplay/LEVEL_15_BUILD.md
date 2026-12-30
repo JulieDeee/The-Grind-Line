@@ -18,7 +18,7 @@ The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, o
 
 **The pay is Julie's of 2026-12-28** ("yes to all", `docs/world/APPROVALS_2026-12-28.md`): the four single jobs by their measured times. The whole
 properties keep their pay and get leaves and windows, until each stop's time fits it (`WHOLE_PROPERTIES_SERVER.md` "What a stop is"). **All of it is
-on main and in Studio, switched off, and every stop is timed and fits (2026-12-29, "All the rest" below).**
+on main and in Studio, switched off, and every stop is timed twice and fits (2026-12-29, "All the rest" below).**
 
 **With them:**
 - **The window, sweep and litter guide, from the start:** one window after another round the building, single leaves before the piles, and the
@@ -81,39 +81,56 @@ the nearest 15 seconds. Maplewood's XP is lower, by its own rule.
 
 ## All the rest, timed in Studio (2026-12-29)
 
-A test player played every remaining Level 15 job, and the six gardens of Levels 13 and 14, from the call to the pay, following the gold trail with
-the standard tools. All of them finished and paid what's approved. **Every one now fits its approved time, so no pay or XP changes.** Where a job
-was too short or too long, its work was changed, not its pay. "On the clock" is the whole run. The time in bold leaves out the seconds the test
-player stood lost through its own fault.
+A test player played every remaining Level 15 job from the call to the pay, following the gold trail with the standard tools, at least twice in its
+final form. All of them finished and paid what's approved. **Every one fits its approved time, so no pay or XP changes.** Where a job was too short
+or too long, its work was changed, not its pay.
 
-| Job | Approved | First run | Changed | Now, on the clock | **Its time** |
-|---|---|---|---|---|---|
-| Bandstand Lawns | 180 s | 166 s | the path's litter a little closer together | 180 s | **176 to 180 s** |
-| Community Center Grounds | 225 s | 163 s, and the server sent 140 marks back | the beds worked at a gardener's pace, a finer pass with the mower | 278 s | **217 to 227 s** |
-| Lobby and Front Windows | 180 s | not finished | see "Faults found"; a closer wipe, a fuller sweep | 210 s | **about 180 s** |
-| Garden Party | 90 s | 75 s | 16 chairs, not eight | 90 s | **90 s** |
-| Linden Court Apartments: Courtyard | 150 s | 164 s | fewer leaves | 144 s | **144 s** |
-| Linden Court Apartments: Flower Beds | 120 s | 123 s | nothing | 123 s | **123 s** |
-| Linden Court Apartments: Parking | 105 s | 99 s | nothing | 99 s | **99 s** |
-| Townhomes: Long Lawn | 75 s | 85 s | fewer leaves, wider mowing | 75 and 78 s | **75 and 78 s** |
-| Townhomes: 14 front gardens | 120 s | 248 s, 96 of them lost | nothing | 128 s | **117 to 120 s** |
-| Willow Crescent 1 to 3 | 150 s | 250 s, 77 lost | fewer leaves | 152 s | **150 s** |
-| Willow Crescent 4 to 6 | 120 s | 283 s, 147 lost | fewer leaves | 142 s | **122 s** |
-| Willow Crescent 7 to 9 | 135 s | 194 s, 34 lost | fewer leaves | 165 s | **139 s** |
-| Maplewood: Oak Lane | 210 s | 262 s, 31 lost | fewer leaves | 214 s | **204 to 214 s** |
-| Maplewood: Birch Court | 210 s | 332 s, 79 lost | fewer leaves, a longer reach to the windows | 244 s | **208 to 215 s** |
-| Herb Garden Care | 90 s | 77 s | more weeds | 90 s | **87 to 90 s** |
-| Commons Flower Beds | 135 s | 116 s | more weeds | 140 s | **140 s** |
-| Dealership Gardens | 105 s | 85 s | more weeds | 103 s | **102 s** |
-| Welcome Sign Garden | 120 s | 97 s | more to water and to weed | 121 s | **121 s** |
-| Commerce Way Beds | 105 s | 242 s, 147 lost | more weeds | 110 and 112 s | **110 to 112 s** |
-| Creek Trail Leaves | 120 s | 58 s | leaves and litter along more of the trail, more flowers to water | 110 s | **120 s, worked out:** 12 more flowers were added after that run |
+**These times replace the ones first written here, which were too kind.** Those took real walks out of the clock as "lost" seconds, and counted the
+eight seconds before a stop's work begins. A time now runs from the first mark to the last, and leaves out only the seconds the test player stood
+still with nothing done, through its own fault. The jobs were fitted again to that.
 
+| Job | Approved | Its times now | Changed on 2026-12-29 |
+|---|---|---|---|
+| Willow Crescent 1 to 3 | 150 s | **147 and 151 s** | fewer leaves |
+| Willow Crescent 4 to 6 | 120 s | **118 and 113 s** | fewer leaves, a cut 2.05 wide for 1.9 |
+| Willow Crescent 7 to 9 | 135 s | **136 and 131 s** | fewer leaves, the same wider cut |
+| Maplewood: Oak Lane | 210 s | **207, 206 and 217 s** | fewer leaves |
+| Maplewood: Birch Court | 210 s | **215 s**; 196 to 217 s in three runs with the player caught at number 7 | fewer leaves, the wider cut, fewer patches on the windows |
+| Linden Court Apartments: Courtyard | 150 s | **146 and 146 s** | leaves a little closer together |
+| Linden Court Apartments: Flower Beds | 120 s | **113 and 125 s** | nothing |
+| Linden Court Apartments: Parking | 105 s | **100 and 100 s** | litter closer together |
+| Townhomes: Long Lawn | 75 s | **79 and 71 s** | fewer leaves, wider mowing |
+| Townhomes: 14 front gardens | 120 s | **124 and 122 s**; 130 s when the player strayed between the rows | a third weed in each garden |
+| Bandstand Lawns | 180 s | **177 and 178 s** | the litter closer together, a second row behind the bandstand |
+| Community Center Grounds | 225 s | **227 and 231 s** | the beds at a gardener's pace, more leaves and litter |
+| Lobby and Front Windows | 180 s | **176 and 170 s** | see "Faults found"; a closer wipe, a fuller sweep |
+| Garden Party | 90 s | **90 and 90 s** | 16 chairs, not eight |
+
+**The six gardens of Levels 13 and 14, for the save after this one:**
+
+| Job | Approved | Its times | Changed |
+|---|---|---|---|
+| Herb Garden Care | 90 s | **90 s** | more weeds |
+| Commons Flower Beds | 135 s | **140 s** | more weeds |
+| Dealership Gardens | 105 s | **103 s** | more weeds |
+| Welcome Sign Garden | 120 s | **121 s** | more to water and to weed |
+| Commerce Way Beds | 105 s | **110 and 112 s** | more weeds |
+| Creek Trail Leaves | 120 s | **118 s** | leaves and litter along more of the trail, 55 flowers to water |
+
+- **A lawn's time follows its size and the width of the cut.** Marks farther apart made it slower: a pass caught fewer rows. A cut 2.05 wide for 1.9
+  takes 10 to 15% off.
+- **Litter on a path 4 wide lies in one row down to 2.67 apart, and in two below that.** At 2.45 the bandstand took 255 s.
 - **Mrs. Bennett's line** says sixteen chairs now: "We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and
   sixteen chairs in the shade, please." It said "and a few chairs in the shade".
 - **Event Setup, live, was played too: 240.1 s of its 240.** The 95 s in the list below was worked out for an older version. Its $500 stands, so
   its move to Level 14 (approved 2026-12-29) needs no new price. Dry Goods Run, Shop Parcels and Market Restock are still to be timed.
 - **The restrooms and counters, live, take what they did:** Truck Stop Cleaning 94.4 s, for 94.5 on 2026-12-25, with the new code and the switch off.
+
+**Mr. Langford's first call, played through by hand (2026-12-29).** It came by itself as the next call at Level 15. "Visit him" drew the trail to
+Fernway and up the stairs to his desk, 12 s from the street and no hop. His figure sits there. The button opens his card with Willow Crescent's three
+stops, $315, $250 and $280, $845 in all. "Take it" starts the nearest stop. "Carry on later" says "The rest waits on your phone", costs nothing, and
+calls come again. "Carry on", at the top of the Phone app, starts it again. At his desk during a job he says "You have a job under way. Come back
+when it's done".
 
 **Faults found, and mended**
 - **A desk's own front hid the far half of its top,** so a player at a desk couldn't wipe it. A desk, a bench or a chair is looked at from over it now.
@@ -122,13 +139,17 @@ player stood lost through its own fault.
   to stand, with nothing solid between.
 - **Ten of Birch Court's 14 windows were just out of the pole's reach** from where the guide stands the player.
 - **The Community Center's beds:** at walking speed a player ran ahead of what the server takes, and marks came back.
+- **The gold trail led straight at a porch's railing.** Roblox's route finder doesn't see a railing that thin, solid or not. The trail knows twelve
+  porches now (`Config/Porches`): Willow Crescent's nine and Maplewood's three with a railing, 7 Birch Ct, 12 and 18 Oak Ln. It goes up the steps to
+  a porch's windows, along the porch between the wall and the columns, and round a porch it only has to pass. Nothing on the map changed. **This is
+  on at every level, not only 15.**
 
 **Not mended, and not mine**
-- **Willow Crescent's porch railings (the map).** The route finder looks through their open bars, so the gold trail can lead straight at a railing to
-  a porch window. With something solid over each railing it goes up the steps. The 54 of them were made solid for these runs only. Their collision
-  set to a box would do it, with nothing changed to look at.
+- **The doorway between the Community Center's test room and its lobby** (x 67.7 to 72.3, z -100 to -102) is open, and a player walks through it, but
+  the route finder takes it for closed and leads 125 studs round outside. `CenterBlock/Building/SideWallB/Siding` is the piece it reads as in the way.
+  With that opened the way is 10 studs, and the lobby job about 8 s shorter, which still fits.
 
-**Not looked at:** the Garden Party's 16 chairs by eye, any of these on a phone, and any of them with two players.
+**Not looked at:** any of these on a phone, and any of them with two players.
 
 ### The live mowing jobs (2026-12-28, by reading only)
 

@@ -80,7 +80,7 @@ What was missing: Levels 13 and 14 had nothing planned. The plan's own new jobs 
 - **How it plays:** weeds stand among the plants, new ones go in the gaps halfway between two, and dry soil shows as pale patches that go dark when they're watered. The guide leads from bed to bed,
   and its pin says "Weeds", "Bare soil" or "Dry soil". New herbs are catmint and salvia, which is what World's herb beds have.
 - **Measured (2026-12-29): all six fit their approved time.** Herb Garden Care 88 s, Commons Flower Beds 140, Dealership Gardens 103, Welcome Sign Garden 121,
-  Commerce Way Beds 111. Creek Trail Leaves was 110, and got 12 more flowers to water, which makes it 120. `LEVEL_15_BUILD.md` has what was changed to get there.
+  Commerce Way Beds 111. Creek Trail Leaves 118. `LEVEL_15_BUILD.md` has what was changed to get there.
 - **Reckoned before that, on paper:**
 
 | Job | Approved | Reckoned | Spots |
