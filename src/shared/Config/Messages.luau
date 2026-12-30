@@ -123,6 +123,8 @@ Messages.PLACES = {
 	-- Academy's enrollment counter (Config/Deliveries)
 	WestbridgeCommons = { name = "Westbridge Commons", at = { 62, 0.2, -524 }, radius = 14 },
 	TransportAcademy = { name = "the T&L Academy", at = { -658.25, 0.8, -860.25 }, radius = 10 },
+	-- (Level 15) the deck's far end, by the Row button (Config/Rowing BUTTON)
+	LakeDeck = { name = "the lake", at = { -110, 0.6, -641 }, radius = 7 },
 	-- (Level 15) in front of Mr. Langford's desk, upstairs (Config/Properties DESK)
 	Fernway = { name = "Mr. Langford's office", at = { 521.35, 13.2, -819 }, radius = 6 },
 } :: { [string]: Place }

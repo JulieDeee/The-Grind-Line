@@ -2603,6 +2603,33 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	end
 	eq(roof <= 8, true, "never past the server's own height check")
 	eq(math.abs(Grid.feetY(3.8, 2, nil) - 0.8) < 1e-6, true, "no body yet: the ordinary height")
+	-- (2026-12-29, QA) Apartment Cleaning in 2A: the dresser's top is 4.6 over the floor and the cloth stopped at 4, so
+	-- its 27 spots only came clean in a hop. Every dusty top of the two apartments' and the homes' kits is in reach.
+	local cloth = tonumber(wc:match('step%.surface == "Furniture" then\n[^\n]*\n%s*below, above = 4, ([%d%.]+)')) or 4
+	local marks = 0
+	local kit = require("@lune/fs").readFile("src/kit/Apartment.luau")
+	for height, dusty in kit:gmatch('mark%("%w+", [^\n]-, ([%d%.]+)%):SetAttribute%("Dusty", ([%d%.]+)%)') do
+		marks += 1
+		eq(height, dusty, "a mark is as high as its top")
+		for _, legs in { 1.2, 2.01, 3.09, 3.6 } do
+			eq(0.8 + tonumber(dusty) - Grid.feetY(0.8 + legs + 1, 2, legs) < cloth, true, `legs {legs}: a dusty top {dusty} up`)
+		end
+	end
+	eq(marks, 2, "2A's desk and dresser")
+	eq(cloth < 8, true, "the cloth, never past the server's own height check")
+	-- and never through a wall (QA, 2026-12-30: 12 Oak Ln's TV stand from the kitchen); what stands in the room is none
+	eq(
+		wc:find('return step%.surface == "Furniture"%s+and wallBetween%(w, Vector3%.new%(root%.Position%.X, spot%.Y %+ 1, root%.Position%.Z%), spot, true%)') ~= nil
+			and wc:find("and not shutOff(spot)", 1, true) ~= nil
+			and wc:find('at%.Transparency < 1%s+and not %(at:FindFirstAncestor%("Furniture"%) or at:FindFirstAncestor%("LivingRoom"%)%)') ~= nil,
+		true,
+		"the cloth, not through a wall"
+	)
+	for _, name in { "HouseCleaning", "HomeCleaning" } do
+		for _, step in Jobs[name].steps do
+			eq(step.surface ~= "Furniture" or step.pace ~= nil, true, `{name}: dusted stroke by stroke, where that's asked`)
+		end
+	end
 	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
 	eq(
 		js:find("Windows%.inPole%(%s*spot%.Y %- %(root%.Position%.Y %- 3%),%s*Windows%.longer%(step%.from or job%.jobId%)") ~= nil,
@@ -10281,7 +10308,8 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 15 + (if Levels.HOMES_FOR_SALE then 1 else 0), -- (First Home, once homes are for sale)
+		-- (First Home, once homes are for sale; rowing's five, once it's open)
+		#expected + 15 + (if Levels.HOMES_FOR_SALE then 1 else 0) + (if require("../src/shared/Config/Rowing").open() then 5 else 0),
 		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3), Known Around Westbridge (Level 11), the six work medals"
 	)
 	local categories = {}
@@ -10443,8 +10471,9 @@ test("achievements: progress, completion and the client's view", function()
 		return percent
 	end
 	-- 22 achievements since the six work medals (2026-12-23)
-	if Levels.HOMES_FOR_SALE then -- (First Home, the last on the list: the shares below are of the other 22)
-		eq(#Achievements.LIST, 23, "how many")
+	local rowing = require("../src/shared/Config/Rowing").open()
+	if Levels.HOMES_FOR_SALE or rowing then -- (First Home and rowing's five, last on the list: the shares below are of the other 22)
+		eq(#Achievements.LIST, 22 + (if Levels.HOMES_FOR_SALE then 1 else 0) + (if rowing then 5 else 0), "how many")
 		return
 	end
 	eq(#Achievements.LIST, 22, "how many")
@@ -23845,17 +23874,23 @@ test("Level 15's big lawns: where they are, their steps, and clear of the events
 	eq(kinds("BandstandLawns"), "Grass: Dust:BandstandFloor Trash:BandstandPath", "the lawns, the floor, the path")
 	eq(marks(band.areas) - 2 * 84, 988, "World's count")
 	local path = Grounds.BY_JOB.BandstandPath[1]
-	local round = 0
+	local round, pieces = 0, 0
 	for i, a in path.areas do
 		eq(a.x1 <= 42 or a.x0 >= 178 or a.z1 <= -658 or a.z0 >= -526, true, "the path is beside the event lawn, not on it")
-		eq(a.x1 - a.x0 == 4 or a.z1 - a.z0 == 4, true, "the gravel's own width")
-		round += math.max(a.x1 - a.x0, a.z1 - a.z0)
+		-- (2026-12-29) behind the bandstand two rows, each half the path's width: 4 is one row at this step's spacing
+		local wide = math.min(a.x1 - a.x0, a.z1 - a.z0)
+		eq(wide == 4 or wide == 2 and a.z1 <= -658, true, "the gravel's own width, or half of it behind the bandstand")
+		round += math.max(a.x1 - a.x0, a.z1 - a.z0) * wide / 4
+		local cols, rows = Grid.layout(a.x1 - a.x0, a.z1 - a.z0, Jobs.BandstandLawns.steps[3].cellSize)
+		eq(math.min(cols, rows), 1, `the path's side {i}: one row of litter, not two (255 s of its 180 with two all round)`)
+		pieces += cols * rows
 		for j = i + 1, #path.areas do
 			local b = path.areas[j]
 			eq(a.x1 <= b.x0 or b.x1 <= a.x0 or a.z1 <= b.z0 or b.z1 <= a.z0, true, `the path's sides {i} and {j}: apart`)
 		end
 	end
 	eq(round, 2 * (144 + 132), "(Executive Development, 2026-12-28) all the way round")
+	eq(pieces, 257, "its litter")
 	for jobId, site in sites do
 		if site.address == "Westbridge Commons" and jobId ~= "BandstandLawns" then
 			eq(site.property ~= band.property, true, `{jobId}: another lawn, its own lock`)
@@ -26550,13 +26585,21 @@ test("Linden Court's five stops: Residential's measurements, the approved work, 
 	same(Leaves.WASH_BY_JOB.LindenWalkWash.areas, Measured.PARKING_WALK, FLAT, "the walk")
 	same(Grounds.BY_JOB.LindenParking[1].areas, Measured.PARKING, AREA, "the 14 spaces")
 	-- the beds, whatever their order: each measured one is there, its places and its soil
-	local function bedsAre(id: string, list: { any }, what: string)
+	-- `more`: places of ours on top, in the railed gardens only
+	local function bedsAre(id: string, list: { any }, what: string, more: number?)
 		local beds = Beds.BY_JOB[id].beds
 		eq(#beds, #list, `{id}: how many beds`)
 		for _, bed in list do
 			local want, found = bed[what], false
 			for _, one in beds do
-				local marks = Beds.marks(one, 2)
+				local marks = table.clone(Beds.marks(one, 2))
+				local all = table.clone(marks)
+				for _ = 1, if one.over then more or 0 else 0 do
+					local extra: any = table.remove(marks)
+					for _, plant in bed.plants do
+						eq((extra[1] - plant[1]) ^ 2 + (extra[2] - plant[2]) ^ 2 > 1.3 ^ 2, true, `{bed.name}: our own weed stands clear of its plants`)
+					end
+				end
 				if #marks == #want and math.abs(marks[1][1] - want[1][1]) < 0.06 and math.abs(marks[1][2] - want[1][2]) < 0.06 then
 					found = true
 					same(marks, want, { 1, 2 }, `{bed.name}, {what}`)
@@ -26565,7 +26608,7 @@ test("Linden Court's five stops: Residential's measurements, the approved work, 
 					if one.over then
 						-- the farthest a weed or a plant is from the walk, straight out from it
 						local far = 0
-						for _, at in marks do
+						for _, at in all do
 							far = math.max(far, math.abs(at[2] - one.over))
 						end
 						local step = Jobs.TownhomeGardens.steps[if what == "weeds" then 1 else 2]
@@ -26585,7 +26628,7 @@ test("Linden Court's five stops: Residential's measurements, the approved work, 
 	end
 	bedsAre("LindenBeds", Measured.APARTMENT_BEDS, "weeds")
 	bedsAre("LindenBedsPlants", Measured.APARTMENT_BEDS, "plants")
-	bedsAre("TownhomeGardens", Measured.TOWNHOME_BEDS, "weeds")
+	bedsAre("TownhomeGardens", Measured.TOWNHOME_BEDS, "weeds", 1)
 	bedsAre("TownhomeGardensPlants", Measured.TOWNHOME_BEDS, "plants")
 
 	-- the approved plan's work, in the order it's done: the leaves off the grass before it's mowed
@@ -36142,6 +36185,10 @@ require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 require("./rowing")({ test = test, eq = eq })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
+-- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
+require("./rowingrewards")({ test = test, eq = eq })
+-- and the trail's way onto Willow Crescent's porches (Gameplay, 2026-12-29)
+require("./porches")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

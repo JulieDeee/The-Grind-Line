@@ -13,7 +13,9 @@ local IconPacks = require(ReplicatedStorage.Shared.Config.IconPacks)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Rowing = require(ReplicatedStorage.Shared.Config.Rowing)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local RowingRules = require(ReplicatedStorage.Shared.Util.RowingRules)
 local Wallpapers = require(ReplicatedStorage.Shared.Config.Wallpapers)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
@@ -458,6 +460,21 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		local data = PlayerDataService.get(player) :: any
 		local runs = data and data.Events.RunningClub.Completed or 0
 		report(player, `Run {runs} added · new: {if #new > 0 then table.concat(new, ", ") else "none"}`)
+	end,
+	-- (Level 15) SetRows: the saved count of finished rows (0 to 1000) with its points, and the hour's two rewards back;
+	-- no achievement check, like SetRuns.
+	SetRows = function(player, rows)
+		if type(rows) ~= "number" or rows ~= rows or rows < 0 or rows > 1000 then
+			return
+		end
+		PlayerDataService.update(player, function(data: any)
+			local saved = RowingRules.of(data)
+			saved.Rows = math.floor(rows)
+			saved.Points = saved.Rows * Rowing.POINTS
+			saved.Hour, saved.Rewarded = 0, 0
+		end)
+		AchievementService.send(player)
+		report(player, `Rows set to {math.floor(rows)} (no achievement check)`)
 	end,
 	JoinCheck = function(player)
 		local new = AchievementService.devJoinCheck(player)

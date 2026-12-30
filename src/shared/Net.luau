@@ -158,6 +158,12 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Server -> client: ("Begin", { model, name, course }) in a boat by the deck; ("Next", turn) which of the
 	-- course's buoys is next; ("Move", { x, z, heading }) put it there; ("End") back on the deck.
 	BoatUpdate = "RemoteEvent",
+	-- (Level 15, RowingService; docs/gameplay/ROWING_SERVER.md) Rowing on Commons Lake. Client -> server: how it stands
+	-- for this player; nil before the save loads.
+	GetRowing = "RemoteFunction",
+	-- Server -> client: ("State", view) the same after every change; ("Reward", { ... }) a finished row; ("Refused",
+	-- text) why the Row button did nothing.
+	RowingUpdate = "RemoteEvent",
 	-- Client -> server: the private driving test panel (DriveTestService), testers only and only in
 	-- Grind Line Test or Studio; refused for anyone else. (action, arg): "Hello", "Spawn" (id),
 	-- "Reset", "Remove", "Site" (siteId), "Obstacle" (id), "ClearObstacles", "Forklift" (test), "EndForklift", "Row" (test).

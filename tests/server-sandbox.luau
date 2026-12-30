@@ -360,6 +360,7 @@ function Sandbox.new(options)
 			GetTagged = function()
 				return {}
 			end,
+			AddTag = function() end,
 		},
 		RunService = {
 			Heartbeat = world.heartbeat,
@@ -534,6 +535,10 @@ function Sandbox.new(options)
 		os = setmetatable({
 			clock = function()
 				return world.clock
+			end,
+			-- the date and time: the real ones, or `world.epoch` moving with the clock
+			time = function(at)
+				return if at == nil and world.epoch then math.floor(world.epoch + world.clock) else os.time(at)
 			end,
 		}, { __index = os }),
 		Instance = {
