@@ -167,14 +167,29 @@ function Porches.round(from: Spot, points: { Spot }): { Spot }
 			local along, out = Porches.on(p, at.x, at.z)
 			return math.abs(along) <= shape.half and out < 0 and out > -Porches.HOUSE
 		end
+		-- before the porch, nearer than the way round
+		local function before(at: Spot): boolean
+			local along, out = Porches.on(p, at.x, at.z)
+			return math.abs(along) <= shape.half + 1 and out >= 0 and out < shape.around - 0.1
+		end
 		local first, last = nil :: number?, nil :: number?
 		for i, at in points do
 			if over(at) then
 				first, last = first or i, i
 			end
 		end
-		local by1, by2 = first and points[first - 1] or from, last and points[last + 1]
-		if first and last and by2 and not over(from) and not indoors(by1) and not indoors(by2) then
+		if not first or not last or over(from) then
+			continue
+		end
+		-- never up to the first step and back: the route turns off before it, and joins again past it
+		while first > 1 and before(points[first - 1]) do
+			first -= 1
+		end
+		while points[last + 2] and before(points[last + 1]) do
+			last += 1
+		end
+		local by1, by2 = points[first - 1] or from, points[last + 1]
+		if by2 and not indoors(by1) and not indoors(by2) then
 			-- the corner to go by from a place beside the porch; from one before it, straight out from there
 			local function by(at: Spot): Spot
 				local along = Porches.on(p, at.x, at.z)

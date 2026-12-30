@@ -192,6 +192,45 @@ return function(t)
 		end
 	end)
 
+	-- (7 Birch Ct, in Studio, 2026-12-29: up the walk to the first step, back to the walk, then round to the window
+	-- beside the porch)
+	test("porches: a trail that goes round a porch never climbs its steps first", function()
+		for _, name in names do
+			local p = Porches.LIST[name]
+			local away = if p.steps < 0 then 1 else -1 -- the end farther from the steps
+			local corners = { { p.steps, 6 }, { p.steps + away * 6, 3 }, { away * (p.shape.half + 3), 5 } }
+			for _, backwards in { false, true } do
+				local from, points = spot(p, p.steps, 20, 3.2), {}
+				local at = from
+				for _, corner in corners do
+					local to = spot(p, corner[1], corner[2], 2)
+					table.move(GuideRoute.line(at, to), 1, 99, #points + 1, points)
+					at = to
+				end
+				if backwards then
+					local turned = {}
+					for i = #points - 1, 1, -1 do
+						table.insert(turned, points[i])
+					end
+					table.insert(turned, from)
+					from, points = points[#points], turned
+				end
+				local round = Porches.round(from, points)
+				eq(round ~= points, true, `{name}: led round`)
+				local last, long = from, 0
+				for _, point in round do
+					local along, out = Porches.on(p, point.x, point.z)
+					if math.abs(along) <= p.shape.half + 1 then
+						eq(out >= p.shape.around - 0.11, true, `{name}: up to the porch at {along}, {out}`)
+					end
+					long += math.sqrt((point.x - last.x) ^ 2 + (point.z - last.z) ^ 2)
+					last = point
+				end
+				eq(long < 50, true, `{name}: not far round, {long}`)
+			end
+		end
+	end)
+
 	test("porches: from one home's porch to the next one's, and nothing changes anywhere else", function()
 		local w = world()
 		local one, two = Porches.LIST.WillowCrescent7, Porches.LIST.WillowCrescent8
