@@ -180,6 +180,50 @@ return function(tools: any)
 		end
 	end)
 
+	test("helper: on a lawn round a porch they keep off the porch", function()
+		local marks = {}
+		for x = 0, 40, 2 do
+			for z = 0, 24, 2 do
+				if not (x > 9 and x < 27 and z > 8) then -- the porch and its steps
+					table.insert(marks, { i = #marks + 1, x = x, z = z, place = 1 })
+				end
+			end
+		end
+		local done = 0
+		for _, s in HelperWork.lanes(marks, 4, 3, { 0, 0 }) do
+			assert(not (s.x > 10 and s.x < 26 and s.z > 9.6), `on the porch at {s.x}, {s.z}`)
+			done += #s.marks
+		end
+		eq(done, #marks)
+	end)
+
+	test("helper: never a stop inside a tree", function()
+		local function open(x: number, z: number): boolean
+			return math.sqrt((x - 10) ^ 2 + (z - 10) ^ 2) > 1.8
+		end
+		local marks = {}
+		for x = 0, 20, 2 do
+			for z = 0, 20, 2 do
+				if open(x, z) then
+					table.insert(marks, { i = #marks + 1, x = x, z = z, place = 1 })
+				end
+			end
+		end
+		for _, stands in
+			{
+				HelperWork.lanes(marks, 4, 3, { 0, 0 }, open),
+				HelperWork.rounds(marks, 3, { 0, 0 }, open),
+			}
+		do
+			local done = 0
+			for _, s in stands do
+				assert(open(s.x, s.z), `in the tree at {s.x}, {s.z}`)
+				done += #s.marks
+			end
+			eq(done, #marks)
+		end
+	end)
+
 	test("helper: faster the more they're behind, never faster than the player", function()
 		for _, lawnWork in { true, false } do
 			local last = 0
@@ -243,11 +287,11 @@ return function(tools: any)
 					last = point
 				end
 			end
-			local window, other, lawn =
+			local window, other, grass =
 				at(shape.half - 3, porch.lane),
 				at(3 - shape.half, porch.lane),
 				at(shape.half - 2, shape.foot + 8)
-			for _, trip in { { lawn, window }, { window, lawn }, { window, other }, { lawn, other } } do
+			for _, trip in { { grass, window }, { window, grass }, { window, other }, { grass, other } } do
 				local way = HelperWork.way(straight, trip[1], trip[2])
 				eq(way[#way].x, trip[2].x)
 				eq(way[#way].z, trip[2].z)

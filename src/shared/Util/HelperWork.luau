@@ -176,8 +176,17 @@ function HelperWork.mine(
 end
 
 -- Up and down a lawn in lanes `width` apart, the way a mower goes, from the corner nearest `from`. The tool works
--- `ahead` of the helper, so each lane ends that much before its last mark.
-function HelperWork.lanes(marks: { Mark }, width: number, ahead: number, from: { number }): { Stand }
+-- `ahead` of the helper, so each lane ends that much before its last mark. They keep to the lawn: where the spot to
+-- stand would be off it, such as on the porch the grass goes round, they stand at the mark itself. `open`: whether
+-- there's room to stand somewhere (no tree).
+local ON_LAWN = 1.5 -- studs to the nearest mark (they're 2 apart)
+function HelperWork.lanes(
+	marks: { Mark },
+	width: number,
+	ahead: number,
+	from: { number },
+	open: ((number, number) -> boolean)?
+): { Stand }
 	if #marks == 0 then
 		return {}
 	end
@@ -207,6 +216,14 @@ function HelperWork.lanes(marks: { Mark }, width: number, ahead: number, from: {
 		first, last, by = lanes, 1, -1
 	end
 	local up = math.abs(fu - u0) <= math.abs(fu - u1)
+	local function onLawn(x: number, z: number): boolean
+		for _, m in marks do
+			if far(m.x, m.z, x, z) <= ON_LAWN then
+				return true
+			end
+		end
+		return false
+	end
 	local stands: { Stand } = {}
 	for k = first, last, by do
 		local lane = byLane[k]
@@ -229,6 +246,9 @@ function HelperWork.lanes(marks: { Mark }, width: number, ahead: number, from: {
 			at = if way > 0 then math.clamp(at, start, stop) else math.clamp(at, stop, start)
 			local prev = stands[#stands]
 			local x, z = if along then at else middle, if along then middle else at
+			if not onLawn(x, z) or (open and not open(x, z)) then
+				x, z = m.x, m.z
+			end
 			if prev and far(prev.x, prev.z, x, z) < 0.05 then
 				table.insert(prev.marks, m.i)
 			else
@@ -247,8 +267,15 @@ function HelperWork.lanes(marks: { Mark }, width: number, ahead: number, from: {
 end
 
 -- One after another, the nearest next (weeds, plants, litter, windows): a window's marks stay together, one column
--- after another from the top. `ahead`: how far from a mark with no place of its own they stop.
-function HelperWork.rounds(marks: { Mark }, ahead: number, from: { number }): { Stand }
+-- after another from the top. `ahead`: how far from a mark with no place of its own they stop, on a side that's
+-- `open`.
+local ROUND = { 0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, math.pi } -- (radians) this side of it first
+function HelperWork.rounds(
+	marks: { Mark },
+	ahead: number,
+	from: { number },
+	open: ((number, number) -> boolean)?
+): { Stand }
 	local groups: { { Mark } } = {}
 	local byUnit: { [number]: { Mark } } = {}
 	for _, m in marks do
@@ -274,7 +301,17 @@ function HelperWork.rounds(marks: { Mark }, ahead: number, from: { number }): { 
 		if d <= ahead then
 			return x, z
 		end
-		return m.x + (x - m.x) * ahead / d, m.z + (z - m.z) * ahead / d
+		local dx, dz = (x - m.x) * ahead / d, (z - m.z) * ahead / d
+		if open then
+			for _, a in ROUND do
+				local ax = m.x + dx * math.cos(a) - dz * math.sin(a)
+				local az = m.z + dx * math.sin(a) + dz * math.cos(a)
+				if open(ax, az) then
+					return ax, az
+				end
+			end
+		end
+		return m.x + dx, m.z + dz
 	end
 	local tries = 0
 	while #groups > 0 and tries < GREEDY_MAX do

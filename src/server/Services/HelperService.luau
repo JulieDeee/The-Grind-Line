@@ -203,6 +203,17 @@ local function leave(player: Player)
 	end
 end
 
+-- Those who move out of the way themselves: the players, and the helpers.
+local function everyone(): { Instance }
+	local people: { Instance } = { folder }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(people, player.Character)
+		end
+	end
+	return people
+end
+
 -- Which home, bed or lawn each spot of this step is at: the lot it stands on for a street's yards, its bed for the
 -- gardens, and one place for anything else.
 local function marksOf(job: any, only: ((number) -> boolean)?): { HelperWork.Mark }
@@ -227,6 +238,19 @@ local function marksOf(job: any, only: ((number) -> boolean)?): { HelperWork.Mar
 	return marks
 end
 
+-- Room to stand: no tree, post or wall.
+local function room(marks: { HelperWork.Mark }): (number, number) -> boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = everyone()
+	params.RespectCanCollide = true
+	params.MaxParts = 1
+	local up = (if marks[1] then marks[1].y or 0 else 0) + 3
+	return function(x: number, z: number): boolean
+		return #Workspace:GetPartBoundsInRadius(Vector3.new(x, up, z), 0.8, params) == 0
+	end
+end
+
 local function lay(worker: Worker, marks: { HelperWork.Mark })
 	local job = worker.job
 	local step = Jobs[job.jobId].steps[job.step]
@@ -240,9 +264,10 @@ local function lay(worker: Worker, marks: { HelperWork.Mark })
 	worker.at, worker.way, worker.looked = 1, nil, nil
 	worker.stands = {}
 	if not LAWN[step.kind] then
-		worker.stands = HelperWork.rounds(marks, step.ahead + step.reach * 0.5, from)
+		worker.stands = HelperWork.rounds(marks, step.ahead + step.reach * 0.5, from, room(marks))
 		return
 	end
+	local open = room(marks)
 	-- a lawn at a time, the nearest first
 	local lawns: { [number]: { HelperWork.Mark } } = {}
 	local left = {}
@@ -266,7 +291,8 @@ local function lay(worker: Worker, marks: { HelperWork.Mark })
 			lawns[table.remove(left, best) :: number],
 			(tool.reach or step.reach) * 1.6,
 			step.ahead,
-			from
+			from,
+			open
 		)
 		table.move(lanes, 1, #lanes, #worker.stands + 1, worker.stands)
 		from = { lanes[#lanes].x, lanes[#lanes].z }
@@ -356,14 +382,8 @@ end
 
 local function solid(): RaycastParams
 	local params = RaycastParams.new()
-	local people: { Instance } = { folder }
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(people, player.Character)
-		end
-	end
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = people
+	params.FilterDescendantsInstances = everyone()
 	params.RespectCanCollide = true
 	return params
 end
