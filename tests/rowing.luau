@@ -344,4 +344,40 @@ return function(given)
 		eq(world.last("DriveTestUpdate").message, "Back on the deck")
 		eq(#world.warnings, 0, world.warnings[1] or "")
 	end)
+
+	test("rowing: the testers' Drive test button makes way in every row, the deck's too", function()
+		local src = require("@lune/fs").readFile("src/client/Controllers/DriveTestController.luau"):gsub("\r\n", "\n")
+		local lines = src:match("(\n\t\tlocal rowing = Boat%.rowing.-\n\t\ttoggle%.Visible = not rowing)\n")
+		assert(lines, "the button's lines")
+		local env = { panel = { Visible = true }, toggle = {}, onWater = false } :: any
+		local function look(inBoat: boolean, last: any, opened: boolean?)
+			if opened ~= nil then
+				env.panel.Visible = opened
+			end
+			env.Boat = {
+				rowing = function()
+					return inBoat
+				end,
+			}
+			env.lastData = last
+			env.onWater = require("@lune/luau").load(lines .. "\nreturn onWater", { environment = env })()
+			return env.toggle.Visible, env.panel.Visible
+		end
+		local function same(a: boolean, b: boolean, wantA: boolean, wantB: boolean, words: string)
+			eq(a, wantA, words .. ": the button")
+			eq(b, wantB, words .. ": its panel")
+		end
+		local a, b = look(false, {}, true)
+		same(a, b, true, true, "ashore, the panel open")
+		a, b = look(true, {})
+		same(a, b, false, false, "a row from the deck's button")
+		a, b = look(false, {})
+		same(a, b, true, false, "ashore again")
+		a, b = look(true, { rowing = "TwoLaps" })
+		same(a, b, false, false, "a test row")
+		a, b = look(true, {}, true)
+		same(a, b, false, true, "a test row just over, its list back")
+		a, b = look(false, nil)
+		same(a, b, true, true, "nothing heard yet")
+	end)
 end
