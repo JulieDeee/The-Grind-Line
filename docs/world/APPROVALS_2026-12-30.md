@@ -43,3 +43,10 @@ Studio: **"its free"** (test play may go on after one was stopped by hand at 9:0
      restrooms and the instructors' offices stay.
    - **Asked:** whether fewer chairs may stay downstairs (20 to about 12). Until there's a yes, no furniture comes out.
    - Transportation & Logistics draws it first. Julie sees it before the map changes. The two jobs are timed again; a pay change goes to Julie first.
+   - **Julie's layout, the same day:** **"downstairs i would make the classroom only (could double as a breifing room), upstairs should be the break room"**.
+     This replaces "the same on both floors" above.
+     - **Confirmed:** downstairs is one classroom that doubles as the briefing room; upstairs is the break room.
+     - **Read as (told to Julie):** the driving and forklift classes share the one classroom downstairs, and the driving simulator comes down with them. The
+       kitchenette, tables and vending machine go up. Restrooms and instructors' offices stay.
+     - The question about 12 chairs falls away. Three rooms' chairs and desks don't fit in one, so the picture shows what stays and what would come out, and
+       Julie says yes to that before anything does.
