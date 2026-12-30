@@ -4548,7 +4548,7 @@ Jobs.BandstandLawns.steps[1].label = "Mow both lawns"
 addSteps("BandstandLawns", "FloorSweeping", "BandstandFloor", "Sweep the bandstand")
 Jobs.BandstandLawns.steps[2].coverage = 0.6 -- (a small floor, as the inside jobs')
 addSteps("BandstandLawns", "GroundsCleanup", "BandstandPath", "Pick up the gravel path's litter")
-Jobs.BandstandLawns.steps[3].cellSize = 2.7 -- (3 on the event lawns' part of it)
+Jobs.BandstandLawns.steps[3].cellSize = 2.45 -- (3 on the event lawns' part of it; 162 to 172 s of its 180 at 2.7)
 -- Mr. Collins's grounds: the Community Center's litter, before the mower; its front and north lawns; all four of its
 -- flower beds, as in Full Grounds Gardening (whose last level is 14); and the leaves off the forecourt and the walk
 -- beside it. The litter and the leaves are his older jobs', where those are done. (Executive Development, 2026-12-28:
@@ -4574,13 +4574,15 @@ Jobs.CommunityCenterGrounds.replants = { "GroundsGardening", "CenterGardening" }
 Jobs.CommunityCenterGrounds.steps[1].label = "Mow the front and north lawns"
 addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull the weeds")
 addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter", true)
-Jobs.CommunityCenterGrounds.steps[1].cellSize = 2.5 -- (4 in the older job; 3 made 204 s of its 225 in Studio, 2026-12-29)
+Jobs.CommunityCenterGrounds.steps[1].cellSize = 2.1 -- (the litter: 4 in the older job)
 -- (timed in Studio 2026-12-29: 163 s of its 225) The beds by hand, as Westbridge's, if not as slowly: at walking speed
--- a player ran ahead of what the server takes, and marks came back.
+-- a player ran ahead of what the server takes, and marks came back. (202 to 204 s with the beds a little quicker, 2.5,
+-- 4, 3.4 and 4.4 a second, the litter 2.5 apart and 0.55 of the leaves.)
 for _, step in Jobs.CommunityCenterGrounds.steps do
-	step.pace = ({ Weed = 2.5, Leaves = 4, Plant = 3.4, Water = 4.4 })[step.kind] or step.pace
+	step.pace = ({ Weed = 2.2, Leaves = 3.5, Plant = 3, Water = 3.8 })[step.kind] or step.pace
 end
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
+Jobs.CommunityCenterGrounds.steps[7].coverage = 0.8
 
 -- The next two, at Level 16 (the approved list's figures; no switch yet, so nothing offers them). Each begins with
 -- the leaves under its trees, for the same reason, and ends with its path's litter. Ms. Tran's trail west of the
@@ -4952,10 +4954,11 @@ grounds("GroundsMowing", "LindenCourtyard", {
 leavesThenLawn(
 	"LindenCourtyard",
 	"LindenCourtyardLeaves",
-	1, -- (131 to 137 s of its 150 in Studio, 2026-12-29, at 0.75)
+	1,
 	"Blow the trees' leaves",
 	"Mow the courtyard lawn"
 )
+Jobs.LindenCourtyard.steps[1].cellSize = 1.65 -- (135 s of its 150 in Studio, 2026-12-29, with the leaves 2 apart)
 grounds("GroundsGardening", "LindenBeds", {
 	property = "LindenApartments",
 	name = "Linden Court Apartments: Flower Beds",
