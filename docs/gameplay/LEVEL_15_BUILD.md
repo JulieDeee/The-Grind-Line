@@ -144,6 +144,10 @@ when it's done".
   a porch's windows, along the porch between the wall and the columns, and round a porch it only has to pass. Nothing on the map changed. **This is
   on at every level, not only 15.**
 
+- **And the trail into a house (QA, 2026-12-30).** At 12 Oak Ln the trail to Mr. Alvarez's House Cleaning was led round the porch to the outside of
+  the front wall. The rule took the house to be as wide as its porch, and his living room begins 0.35 past the porch's end. Each design has its own
+  side walls now. Played from three starts, with the door open and shut, and at 7 Birch Ct from two: in by the front door every time.
+
 **Not mended, and not mine**
 - **The doorway between the Community Center's test room and its lobby** (x 67.7 to 72.3, z -100 to -102) is open, and a player walks through it, but
   the route finder takes it for closed and leads 125 studs round outside. `CenterBlock/Building/SideWallB/Siding` is the piece it reads as in the way.
