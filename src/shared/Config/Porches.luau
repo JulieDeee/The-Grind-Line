@@ -20,6 +20,9 @@ export type Shape = {
 	around: number,
 	side: number,
 	edge: number,
+	-- the house's own side walls, along the front wall from the porch's middle: a house is wider than its porch
+	left: number,
+	right: number,
 }
 
 export type Porch = {
@@ -37,11 +40,31 @@ local Porches = {}
 
 Porches.HOUSE = 26 -- a house's depth, about: behind the front wall that far, a place is indoors
 
-local CRESCENT: Shape =
-	{ half = 13.2, deep = 4.2, steps = 2.6, foot = 9.5, past = 6.2, around = 11.3, side = 15.8, edge = 5.7 }
+local CRESCENT: Shape = {
+	half = 13.2,
+	deep = 4.2,
+	steps = 2.6,
+	foot = 9.5,
+	past = 6.2,
+	around = 11.3,
+	side = 15.8,
+	edge = 5.7,
+	left = -16,
+	right = 16,
+}
 -- (Maplewood's: 18 wide, its steps before the door at one end, a railed bay with a window at the other)
-local BAY: Shape =
-	{ half = 8.6, deep = 6.1, steps = 2.3, foot = 10.8, past = 3.6, around = 13.4, side = 11.8, edge = 7.3 }
+local BAY: Shape = {
+	half = 8.6,
+	deep = 6.1,
+	steps = 2.3,
+	foot = 10.8,
+	past = 3.6,
+	around = 13.4,
+	side = 11.8,
+	edge = 7.3,
+	left = -21.3,
+	right = 8.7,
+}
 
 -- three designs: square columns on stone feet (1, 4, 7), square columns (2, 5, 8), posts and window boxes (3, 6, 9)
 local STONE, SQUARE, POSTS = 1.9, 2.1, 2.7
@@ -163,9 +186,11 @@ function Porches.round(from: Spot, points: { Spot }): { Spot }
 			local along, out = Porches.on(p, at.x, at.z)
 			return math.abs(along) <= shape.half + 1 and out >= 0 and out <= shape.edge
 		end
+		-- (QA, 2026-12-30: by the porch's width, Mr. Alvarez's living room at 12 Oak Ln was outdoors, and the trail to
+		-- his cleaning was led round to the outside of its wall)
 		local function indoors(at: Spot): boolean
 			local along, out = Porches.on(p, at.x, at.z)
-			return math.abs(along) <= shape.half and out < 0 and out > -Porches.HOUSE
+			return along >= shape.left and along <= shape.right and out < 0 and out > -Porches.HOUSE
 		end
 		-- before the porch, nearer than the way round
 		local function before(at: Spot): boolean

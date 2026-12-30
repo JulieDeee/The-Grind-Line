@@ -192,6 +192,110 @@ return function(t)
 		end
 	end)
 
+	-- (12 Oak Ln, QA in Studio, 2026-12-30: Mr. Alvarez's living room begins 0.35 past the porch's end, so the trail to
+	-- his cleaning went round the porch, to the outside of the wall)
+	test(
+		"porches: a trail in by the front door, or out by it, stays as it is, wherever it ends inside",
+		function()
+			for _, name in names do
+				local p = Porches.LIST[name]
+				local shape = p.shape
+				eq(
+					shape.left < -shape.half and shape.right > shape.half,
+					true,
+					`{name}: wider than its porch`
+				)
+				for _, along in
+					{ shape.left + 1.1, -shape.half - 0.4, p.steps, shape.half - 1, shape.right - 1.1 }
+				do
+					for _, deep in { -1.3, -8, -24 } do
+						for _, walk in
+							{ spot(p, p.steps, 20, 3.2), spot(p, 25, 21, 3.2), spot(p, -30, 21, 3.2) }
+						do
+							local points, at = {}, walk
+							for _, corner in
+								{
+									{ p.steps, shape.foot, 0.5 },
+									{ p.steps, 1.5, 2 },
+									{ p.steps, -1.2, 2 },
+									{ along, deep, 2 },
+								}
+							do
+								local to = spot(p, corner[1], corner[2], corner[3])
+								table.move(GuideRoute.line(at, to), 1, 99, #points + 1, points)
+								at = to
+							end
+							eq(Porches.round(walk, points) == points, true, `{name}: in to {along}, {deep}`)
+							local back = {}
+							for i = #points - 1, 1, -1 do
+								table.insert(back, points[i])
+							end
+							table.insert(back, walk)
+							eq(
+								Porches.round(points[#points], back) == back,
+								true,
+								`{name}: out from {along}, {deep}`
+							)
+						end
+					end
+				end
+				-- beside the house is still outdoors: to there it's led round
+				for _, along in { shape.left - 2, shape.right + 2 } do
+					local walk, points = spot(p, p.steps, 20, 3.2), {}
+					local at = walk
+					for _, corner in { { p.steps, 3 }, { along, 2 }, { along, -10 } } do
+						local to = spot(p, corner[1], corner[2], 2)
+						table.move(GuideRoute.line(at, to), 1, 99, #points + 1, points)
+						at = to
+					end
+					eq(Porches.round(walk, points) ~= points, true, `{name}: to beside the house, at {along}`)
+				end
+			end
+		end
+	)
+
+	test(
+		"porches: and so when its last step goes from the porch to a place inside, with none in the doorway",
+		function()
+			for _, name in names do
+				local p = Porches.LIST[name]
+				local shape = p.shape
+				for _, along in
+					{ shape.left + 1.1, -shape.half - 0.4, p.steps, shape.half + 0.05, shape.right - 1.1 }
+				do
+					if along > shape.right then
+						continue
+					end
+					local walk, points = spot(p, p.steps, 20, 3.2), {}
+					table.move(GuideRoute.line(walk, spot(p, p.steps, 1.5, 2)), 1, 99, 1, points)
+					local inside = spot(p, along, -1.3, 2)
+					table.insert(points, inside)
+					eq(Porches.round(walk, points) == points, true, `{name}: in to {along}`)
+					local back = {}
+					for i = #points - 1, 1, -1 do
+						table.insert(back, points[i])
+					end
+					table.insert(back, walk)
+					eq(Porches.round(inside, back) == back, true, `{name}: out from {along}`)
+				end
+			end
+			-- as QA rang it at 12 Oak Ln, from the west: the trail's end, 0.35 past the porch's
+			local p = Porches.LIST.OakLn12
+			local from = { x = -138, y = 3, z = 48 }
+			local points = {
+				{ x = -136.3, y = 0.5, z = 56.1 },
+				{ x = -136.3, y = 0.5, z = 59 },
+				{ x = -136.2, y = 1.5, z = 62 },
+				{ x = -136.2, y = 2.1, z = 65.4 },
+				{ x = -136.2, y = 2.1, z = 68.8 },
+				{ x = -131.8, y = 2.1, z = 70.8 },
+			}
+			local along, out = Porches.on(p, -131.8, 70.8)
+			eq(math.abs(along + 8.95) + math.abs(out + 1.3) < 0.01, true, "inside, past the porch's end")
+			eq(Porches.round(from, points) == points, true, "Mr. Alvarez's cleaning, from the west")
+		end
+	)
+
 	-- (7 Birch Ct, in Studio, 2026-12-29: up the walk to the first step, back to the walk, then round to the window
 	-- beside the porch)
 	test("porches: a trail that goes round a porch never climbs its steps first", function()
