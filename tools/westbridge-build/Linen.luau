@@ -673,10 +673,12 @@ end
 
 -- Steel shelving along Z against a wall, with stacks of folded linen. `gap` { z0, z1 }, if given,
 -- leaves a way through (a post either side, no shelf or stack in it); the random stacks draw the
--- same numbers either way, so the rest of the building's linen is unchanged.
-local function linenShelves(parent, r, x0, x1, z0, z1, gap)
+-- same numbers either way, so the rest of the building's linen is unchanged. `firstOnly` keeps only
+-- the run before the gap (its stacks as before), the numbers again drawn the same.
+local function linenShelves(parent, r, x0, x1, z0, z1, gap, firstOnly)
 	local m = WB.model(parent, "Shelving")
 	local runs = gap and { { z0, gap[1] }, { gap[2], z1 } } or { { z0, z1 } }
+	if gap and firstOnly then runs = { runs[1] } end
 	for _, x in { x0, x1 - 0.2 } do
 		for _, run in runs do
 			for _, z in { run[1], run[2] - 0.2 } do WB.rect(m, "Post", x, z, x + 0.2, z + 0.2, FLOOR, FLOOR + 8.4, METAL) end
@@ -687,7 +689,7 @@ local function linenShelves(parent, r, x0, x1, z0, z1, gap)
 		for z = z0 + 0.3, z1 - 2.2, 2.4 do
 			if r:NextNumber() < 0.9 then
 				local h, look = r:NextNumber(1.0, 1.8), STACKS[r:NextInteger(1, #STACKS)]
-				if not (gap and z < gap[2] and z + 2.0 > gap[1]) then
+				if not (gap and z < gap[2] and z + 2.0 > gap[1]) and not (gap and firstOnly and z + 2.0 > gap[1]) then
 					WB.rect(m, "Stack", x0 + 0.2, z, x1 - 0.2, z + 2.0, FLOOR + y, FLOOR + y + h, look)
 				end
 			end
@@ -858,7 +860,11 @@ function LN.interior()
 	-- (Level 12, 2026-12-24, with Gameplay) a way through the shelves to the back door (z -606 to
 	-- -602), so staff and the Hall Sweep job get from the front doors to the hall: behind the
 	-- counter, then west through the gap
-	linenShelves(lc, r, fx0 + 0.1, fx0 + 2.6, -610.5, -595.5, { -607.6, -600.8 })
+	-- (Julie, 2026-12-30, APPROVALS item 6: "if you just removed the one on the left it should work
+	-- fine") the south run (z -600.8 to -595.5, the left one seen from the front doors) came out, so
+	-- the way round the counter's south end opens onto 5.3 of floor behind it; the north run and its
+	-- linen are as before
+	linenShelves(lc, r, fx0 + 0.1, fx0 + 2.6, -610.5, -595.5, { -607.6, -600.8 }, true)
 	-- the customer side: a table dressed in the linen, waiting chairs, the brand on the wall, plants
 	Build.part(lc, "TableCloth", V(2.7, 4.0, 4.0), CFrame.new(-260.5, FLOOR + 1.35, -609.0) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(250, 250, 248), finish = CLOTH, shape = Enum.PartType.Cylinder })
 	Build.part(lc, "Runner", V(0.06, 1.0, 4.1), CFrame.new(-260.5, FLOOR + 2.73, -609.0) * CFrame.Angles(0, 0, math.pi / 2), { color = SEA.color, finish = CLOTH })
@@ -921,8 +927,37 @@ local SECTIONS = {
 	Interior = LN.interior,
 }
 
+-- (Julie, 2026-12-30, APPROVALS_2026-12-30.md item 6) The counter's shelving as LN.interior now builds
+-- it, on the standing building (it isn't rebuilt): the south run, z -600.8 to -595.5 (the left one
+-- seen from the front doors), its posts, shelves and linen, set aside in
+-- ServerStorage.GreyboxReplaced.BrightwaterLinen (kept, never deleted). The north run stays. Run once:
+-- a second run finds nothing there and moves nothing. Returns the report.
+function LN.leftShelfOut()
+	local inside = root():FindFirstChild("Interior")
+	local fb = inside and inside:FindFirstChild("FrontBlock")
+	local lc = fb and fb:FindFirstChild("LinenCounter")
+	local sh = lc and lc:FindFirstChild("Shelving")
+	assert(sh, "leftShelfOut: Brightwater's Interior.FrontBlock.LinenCounter.Shelving must stand")
+	local counts = {}
+	for _, p in sh:GetChildren() do
+		local c = p:IsA("BasePart") and p.Position
+		if c and c.X > FRONT.x0 and c.X < FRONT.x0 + 2.8 and c.Z > -601.0 and c.Z < -595.3 then
+			p:SetAttribute("SetAsideFor", "Julie 2026-12-30: the way in behind the counter")
+			WB.setAside(p, "BrightwaterLinen")
+			counts[p.Name] = (counts[p.Name] or 0) + 1
+		end
+	end
+	local report = {}
+	for _, k in { "Post", "Shelf", "Stack" } do
+		if counts[k] then table.insert(report, string.format("set aside %d %s%s", counts[k], k, counts[k] > 1 and "s" or "")) end
+	end
+	if #report == 0 then table.insert(report, "the south run is already out: nothing moved") end
+	return report
+end
+
 function LN.build(name)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	if name == "LeftShelfOut" then return LN.leftShelfOut() end -- (2026-12-30) corrects in place, returns the report
 	local f = SECTIONS[name]
 	assert(f, "unknown section " .. tostring(name))
 	local m = f()
