@@ -53,8 +53,38 @@ Every job here is live. "Leave out" means no dust there. The marks would go to t
 | **Economy Motors**, sales floor | EconomyInside (13), EconomyCare (14) | behind the three sales desks, under 5, with chairs in it | 10 of 34 | leave it out |
 | **Commercial Motors**, showroom | CommercialMotorsInside (13), CommercialMotorsCare (14) | under half the floor is open; 3.6 behind the desks | 4 of 13 | leave out behind the desks; the open floor just holds the 13 |
 | **Precision Auto Spa**, bay 3 | SpaWindows (11), SpaInside (13) | round the parked sedan, 3 to 3.5 on three sides | 5 or fewer of 35 | leave those sides out |
-| **Brightwater Linen** | BrightwaterSweep (12), BrightwaterInside (13) | between the staged lanes, 4.2 wide and 10 long | 3 of 95 | leave it out |
-| **Star Laundry**, soiled side | StarLaundrySweep (12), StarLaundryInside (13) | between the sorting bins and the tables, 3.5 | 4 of 132 | leave it out |
+| **Brightwater Linen** (Julie, 2026-12-30: below) | BrightwaterSweep (12), BrightwaterInside (13) | the way in, round the counter; between the staged lanes, 4.2 wide and 10 long | 3 of 95, all between the lanes | leave the lanes out |
+| **Star Laundry** (Julie, 2026-12-30: below) | StarLaundrySweep (12), StarLaundryInside (13) | the folding tables and blue carts; between the dryers and the ironer, 4.1 wide and 27 long; between the sorting bins and the tables, 3.6 | about 20 of 102 today; 13 of 115 once the tables are moved | leave the dryers' aisle and the sorting bins' way out |
+
+### 2.1 The two floors Julie has had opened (`APPROVALS_2026-12-30.md`, item 6)
+
+World takes the furniture out. Then both are swept again in Studio, with pay, XP and time kept. All figures here are on paper.
+
+**Brightwater Linen: the left shelf behind the counter comes out.**
+- **The dust doesn't change.** The jobs sweep the hall, not the lobby, so no swept floor is gained or lost: 95 marks before and after.
+  Pay, XP and time should hold; one timed run each will show it.
+- **The way in works, and doesn't lead at the shelf that stays.** From the front doors it goes round the counter's south end, behind the
+  counter, then west through the back door. It passes about 4.6 south of the staying shelf. Behind the counter the way opens from 2.7 to 5.2.
+- **One narrow place is left:** between the counter's south end and the office wall, 2.65 wide and 2.5 long. A player (2 wide) gets
+  through. The guide's usual search needs 3.5, so it falls back to its narrow one there, as it does today.
+- **If that still feels tight to Julie,** the counter could move 1.3 north. The way would be 3.95, and the usual search would fit. The north
+  end is already closed by the dressed table. That moves furniture, so it needs Julie's yes; nothing is planned.
+
+**Star Laundry: the two middle folding tables and the three blue carts come out, the other four tables go against the walls.**
+- **The earlier count of 132 marks was too high:** it left out the folding tables, shelves and carts. With them it's about 102.
+- **Open floor:** 255 places today, about 287 afterwards. The tables' new places are guessed until World sends them.
+- **Keeping the 102 marks:** `coverage` goes from 0.40 to about 0.36. If the dryers' aisle and the sorting bins' way are left out in the
+  same change, about 264 places are left, and it's about 0.39: nearly today's look, with nothing tight in it.
+- **The guide's first spot** is the middle of the folding area, so it's checked against the tables' new places too.
+
+| Job | Pay, XP, time to keep |
+|---|---|
+| StarLaundrySweep | $190, 150, 90 s |
+| StarLaundryInside | $250, 185, 120 s |
+| BrightwaterSweep | $155, 130, 75 s |
+| BrightwaterInside | $250, 185, 120 s |
+
+If a time can't be kept, both figures go to Executive Development, and Julie decides.
 
 **Tight, but I'd leave as they are:**
 - **Lakeside's staging lanes** (LakesideSweep 12, LakesideInside 13): event kits fill over half of them, but each lane is open on its
@@ -73,10 +103,11 @@ narrow way between the desks is already left out.
 
 ## 3. Order I'd do it in
 
-1. The Academy, once Julie has said yes to the drawing.
-2. The Copper Spoon, the Travel Center, Junction and Sawyer: long narrow ways between shelves or belts, the closest to what Julie
+1. Brightwater Linen and Star Laundry, once World has moved the furniture and sent the final places.
+2. The Academy, once Julie has said yes to the drawing.
+3. The Copper Spoon, the Travel Center, Junction and Sawyer: long narrow ways between shelves or belts, the closest to what Julie
    described.
-3. The other five, in the same turn if there's time.
+4. The other three (Economy, Commercial Motors, the Auto Spa), in the same turn if there's time.
 
 No furniture moves, and no pay changes unless a new time says so. Any that does goes to Executive Development first.
 
