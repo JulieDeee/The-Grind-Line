@@ -4798,9 +4798,11 @@ local function yards(id: string, def: { [string]: any })
 	local steps = Jobs[id].steps
 	table.remove(steps)
 	steps[#steps].dries = true
-	-- (what fits the time, by Studio 2026-12-29: the share of the leaves, and how far apart the mowing's marks lie)
+	-- (what fits the time, by Studio 2026-12-29: the share of the leaves, how wide the mower cuts, and how far apart
+	-- the windows' marks lie. Marks farther apart in the grass only made it slower: a pass took fewer rows with it.)
 	steps[2].coverage = def.leafShare or steps[2].coverage
-	steps[1].cellSize = def.cell or steps[1].cellSize
+	steps[1].reach = def.cut or steps[1].reach
+	steps[3].cellSize = def.paneCell or steps[3].cellSize
 	if def.overBeds then
 		-- from the lawn, over the flower beds (as at Town Hall). (Studio, 2026-12-29: from where the pin stands a player,
 		-- up to 6.5 out, 4.25 left the last one just out of reach.)
@@ -4839,7 +4841,7 @@ yards("WillowYardsFourToSix", {
 	label = "Mow the three front yards",
 	leaves = WALKS_AND_DRIVES,
 	leafShare = 0.4,
-	cell = 2.2, -- (128 to 130 s of its 120 at 2)
+	cut = 2.05, -- (128 to 130 s of its 120 at 1.9)
 	place = "Willow Crescent, Westbridge",
 	order = 180,
 	seconds = 120,
@@ -4854,7 +4856,7 @@ yards("WillowYardsSevenToNine", {
 	label = "Mow the three front yards",
 	leaves = WALKS_AND_DRIVES,
 	leafShare = 0.25,
-	cell = 2.2, -- (141 to 146 s of its 135 at 2)
+	cut = 2.05, -- (141 to 147 s of its 135 at 1.9)
 	place = "Willow Crescent, Westbridge",
 	order = 181,
 	seconds = 135,
@@ -4883,8 +4885,9 @@ yards("BirchCourtYards", {
 	name = "Birch Court: All Four Front Yards",
 	label = "Mow the four front yards",
 	leaves = WALKS,
-	leafShare = 0.3,
-	cell = 2.4, -- (237 to 240 s of its 210 at 2)
+	leafShare = 0.2,
+	cut = 2.05, -- (237 to 240 s of its 210 at 1.9, with 0.3 of the leaves and the windows' marks 1.5 apart)
+	paneCell = 1.8,
 	overBeds = true,
 	place = "Birch Court, Maplewood",
 	order = 183,
@@ -4949,11 +4952,10 @@ grounds("GroundsMowing", "LindenCourtyard", {
 leavesThenLawn(
 	"LindenCourtyard",
 	"LindenCourtyardLeaves",
-	0.75,
+	1, -- (131 to 137 s of its 150 in Studio, 2026-12-29, at 0.75)
 	"Blow the trees' leaves",
 	"Mow the courtyard lawn"
 )
-Jobs.LindenCourtyard.steps[2].cellSize = 1.85 -- (132 to 136 s of its 150 in Studio, 2026-12-29, at 2)
 grounds("GroundsGardening", "LindenBeds", {
 	property = "LindenApartments",
 	name = "Linden Court Apartments: Flower Beds",
@@ -4982,7 +4984,7 @@ grounds("GroundsCleanup", "LindenParking", {
 	skills = { Cleaning = 90, CustomerService = 10 },
 })
 Jobs.LindenParking.steps[1].label = "Pick up the 14 spaces' litter"
-Jobs.LindenParking.steps[1].cellSize = 2.6 -- (the other car parks' 3 made 92 to 95 s of its 105 in Studio, 2026-12-29)
+Jobs.LindenParking.steps[1].cellSize = 2.7 -- (in Studio, 2026-12-29: 92 to 95 s of its 105 at the other car parks' 3, 111 at 2.6)
 addSteps("LindenParking", "PressureWashing", "LindenWalkWash", "Wash the walk beside it")
 Jobs.LindenParking.steps[2].coverage = 1
 grounds("GroundsMowing", "TownhomeLawn", {
