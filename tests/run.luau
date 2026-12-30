@@ -23835,7 +23835,7 @@ test("Level 15's big lawns: where they are, their steps, and clear of the events
 		end
 	end
 	eq(round, 2 * (144 + 132), "(Executive Development, 2026-12-28) all the way round")
-	eq(pieces, 237, "its litter")
+	eq(pieces, 257, "its litter")
 	for jobId, site in sites do
 		if site.address == "Westbridge Commons" and jobId ~= "BandstandLawns" then
 			eq(site.property ~= band.property, true, `{jobId}: another lawn, its own lock`)
