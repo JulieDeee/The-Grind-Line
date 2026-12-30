@@ -33,3 +33,7 @@
    - Cedarbrook may be named to Level 15 players ("Row in Cedarbrook: 200 points, Level 21" and the two lines like it);
    - the ten rowing medal pictures (the five of item 6 and their five grey "not earned yet" copies) may be copied into the project's upload folder
      (`build/upload`) and uploaded. Only these ten.
+10. **The six garden jobs open:** **"Yes, open them"**. Level 13: Herb Garden Care $190 (Ms. Moretti), Commons Flower Beds $280 (Ms. Tran), Dealership
+    Gardens $220 (Ms. Young). Level 14: Commerce Way Beds $220 (Ms. Jensen), Creek Trail Leaves $250 (Ms. Tran), Welcome Sign Garden $250 (Mrs.
+    Bennett). At the pay shown, with the job moves of item 7, in the save after the one being built now. They don't wait for Level 15's switch. As told
+    to Julie, 75, 79 and 80 jobs to choose from at Levels 13, 14 and 15 with the moves.

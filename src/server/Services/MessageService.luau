@@ -23,6 +23,7 @@ local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local MessageTexts = require(ReplicatedStorage.Shared.Config.MessageTexts)
 local Messages = require(ReplicatedStorage.Shared.Config.Messages)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Rowing = require(ReplicatedStorage.Shared.Config.Rowing)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Inbox = require(ReplicatedStorage.Shared.Util.Inbox)
 local MessageRules = require(ReplicatedStorage.Shared.Util.MessageRules)
@@ -33,6 +34,10 @@ local ReputationService = require(script.Parent.ReputationService)
 local JobService = require(script.Parent.JobService)
 local EventService = require(script.Parent.EventService)
 local CallService = require(script.Parent.CallService)
+
+if Rowing.open() then -- (Level 15) the boats are out
+	table.insert(MessageTexts.COMMUNITY, 1, MessageTexts.ROWING)
+end
 
 local MessageService = {}
 

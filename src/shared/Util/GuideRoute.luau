@@ -39,6 +39,10 @@ export type World = {
 	wanted: () -> boolean,
 	-- true: only the roomy way, however long (a dog walk's, which stays out of buildings)
 	roomy: boolean?,
+	-- (2026-12-29) the way over a porch the search can't be trusted on (Config/Porches), if either end is on one
+	porch: ((from: Point, to: Point) -> { before: { Point }, after: { Point }, whole: boolean }?)?,
+	-- and a route the search made over one, led round it
+	round: ((from: Point, points: { Point }) -> { Point })?,
 }
 export type Plan = {
 	points: { Point },
@@ -212,9 +216,7 @@ function GuideRoute.before(points: { Point }, back: number): (Point?, number)
 	return nil, 0
 end
 
--- The dots' points from the player to the job. `via`: the place found last time for this job, tried
--- first (one search, not all of them again). Nil if the guide has moved on meanwhile.
-function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?): Plan?
+local function search(world: World, from: Point, target: Point, via: Point?): Plan?
 	local function walk(a: Point, b: Point, tight: boolean?): { Point }?
 		local points = world.path(a, b, tight)
 		if points and not tight then
@@ -342,6 +344,46 @@ function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?):
 		shut = ground
 	end
 	return { points = GuideRoute.line(from, target), whole = false, straight = true }
+end
+
+-- The dots' points from the player to the job. `via`: the place found last time for this job, tried
+-- first (one search, not all of them again). Nil if the guide has moved on meanwhile.
+-- Onto a porch and off it by its steps, as the world tells it; the search does the rest, from the steps or to them.
+function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?): Plan?
+	local function around(start: Point, goal: Point): Plan?
+		local plan = search(world, start, goal, via)
+		if plan and world.round and not plan.straight then
+			local points = world.round(start, plan.points)
+			if points ~= plan.points then
+				points = table.clone(points)
+				table.insert(points, 1, start)
+				plan.points = GuideRoute.fill(points)
+				table.remove(plan.points, 1)
+			end
+		end
+		return plan
+	end
+	local way = if world.porch then world.porch(from, target) else nil
+	if not way then
+		return around(from, target)
+	end
+	local first = table.clone(way.before)
+	table.insert(first, 1, from)
+	local points = GuideRoute.fill(first)
+	table.remove(points, 1) -- (where the player is)
+	if way.whole then
+		return { points = points, whole = true, straight = false }
+	end
+	local plan = around(first[#first], way.after[1] or target)
+	if not plan then
+		return nil
+	end
+	table.move(plan.points, 1, #plan.points, #points + 1, points)
+	if #way.after > 0 then
+		local last = GuideRoute.fill(way.after)
+		table.move(last, 2, #last, #points + 1, points)
+	end
+	return { points = points, via = plan.via, whole = plan.whole, straight = plan.straight }
 end
 
 return GuideRoute

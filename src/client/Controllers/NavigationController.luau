@@ -24,6 +24,7 @@ local Workspace = game:GetService("Workspace")
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Porches = require(ReplicatedStorage.Shared.Config.Porches)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local GuideRoute = require(ReplicatedStorage.Shared.Util.GuideRoute)
@@ -434,6 +435,8 @@ local function computeRoute(from: Vector3, target: Vector3)
 			return guide ~= nil and guide == mine and job ~= nil
 		end,
 		roomy = dogs,
+		porch = Porches.way,
+		round = Porches.round,
 	}
 	-- on foot, from the ground, never from the height of a jump
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")

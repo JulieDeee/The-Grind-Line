@@ -29,6 +29,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
+local Rowing = require(ReplicatedStorage.Shared.Config.Rowing)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Training = require(ReplicatedStorage.Shared.Config.Training)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -44,13 +45,19 @@ local UnlockService = {}
 
 local CHECK_SECONDS = 1
 
+-- (Level 15) rowing is on the card as the runs are, once it's open
+local activities: { any } = table.clone(Events.LIST) :: any
+if Rowing.open() then
+	table.insert(activities, Rowing.NEWS)
+end
+
 local entries = Unlocks.build({
 	apps = Apps.LIST,
 	items = Items.LIST,
 	isItemTierActive = Items.tierOpen,
 	jobs = Jobs,
 	npcs = NPCs,
-	events = Events.LIST,
+	events = activities,
 	milestones = Milestones.LIST,
 	courses = if Training.OPEN then Training.COURSES else nil, -- (Level 14)
 })

@@ -48,6 +48,9 @@ Metrics.EVENTS = {
 	PropertyGivenUp = "PropertyGivenUp",
 	PropertyRegular = "PropertyRegular", -- the work regularly: Yes or No
 	MetLangford = "MetLangford", -- at his desk for the first time
+	-- (Level 15) rowing, by course: a finished row (its seconds, and the boat), and one that was stopped (why)
+	RowFinished = "RowFinished",
+	RowStopped = "RowStopped",
 }
 
 -- The level funnel: one step per level (1-10 in Maplewood, Westbridge from 11), up to the highest

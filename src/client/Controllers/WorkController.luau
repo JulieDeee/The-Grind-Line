@@ -560,7 +560,8 @@ end
 
 -- (2026-12-24) The Pro Litter Picker's longer arm: litter past the job's own reach is only taken with
 -- nothing solid between it and the player, so it never comes through a wall from the next room.
-local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
+-- `room`: only the building itself counts, not the furniture that stands in the room, nor what nobody sees over it.
+local function wallBetween(w: Work, from: Vector3, spot: Vector3, room: boolean?): boolean
 	local ignore: { Instance } = { w.folder }
 	for _, other in Players:GetPlayers() do
 		if other.Character then
@@ -571,7 +572,20 @@ local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
-	return Workspace:Raycast(from, spot + Vector3.new(0, 0.5, 0) - from, params) ~= nil
+	local to = spot + Vector3.new(0, 0.5, 0) - from
+	local hit = Workspace:Raycast(from, to, params)
+	while room and hit do
+		local at = hit.Instance :: BasePart
+		if
+			at.Transparency < 1
+			and not (at:FindFirstAncestor("Furniture") or at:FindFirstAncestor("LivingRoom"))
+		then
+			break
+		end
+		params:AddToFilter(at)
+		hit = Workspace:Raycast(from, to, params)
+	end
+	return hit ~= nil
 end
 
 -- (2026-12-25) The sponge reaches a whole toilet from its stall's doorway: only what the player has a
@@ -2289,6 +2303,15 @@ function WorkController.Start()
 				below, above = 1, 7.5
 			elseif step.putAway then
 				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
+			elseif step.surface == "Furniture" then
+				-- (QA, 2026-12-29) up to a dresser's top: Mr. Davis's is 4.6 over the floor, and only came clean in a hop
+				below, above = 4, 5.5
+			end
+			-- (QA, 2026-12-30) the cloth never goes through a wall: from the kitchen at 12 Oak Ln it dusted the living
+			-- room's TV stand. Looked at from over the top, so that the piece itself isn't in the way
+			local function shutOff(spot: Vector3): boolean
+				return step.surface == "Furniture"
+					and wallBetween(w, Vector3.new(root.Position.X, spot.Y + 1, root.Position.Z), spot, true)
 			end
 			local reach2 = tool.reach * tool.reach
 			local function canReach(i: number): boolean
@@ -2318,6 +2341,7 @@ function WorkController.Start()
 							if
 								score > bestScore
 								and (fixtures == nil or inSight(w, root.Position, spot, fixtures))
+								and not shutOff(spot)
 							then
 								best, bestScore = i, score
 							end

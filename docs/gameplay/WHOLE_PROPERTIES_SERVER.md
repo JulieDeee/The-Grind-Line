@@ -44,30 +44,32 @@ call, the stops and their order are as before. Each stop has three steps now, le
 | Willow Crescent 4 to 6 | 120 s | 71 s | 4's walk, 5's and 6's driveways | 6 | 81 | on the porch, 2.5 out |
 | Willow Crescent 7 to 9 | 135 s | 78 s | 7's and 8's walks, 3 driveways | 6 | 81 | on the porch, 2.5 out |
 | Maplewood: Oak Lane | 210 s | 146 s | 4 walks | 12 | 86 | the lawn before the beds, 6 out; some on a porch |
-| Maplewood: Birch Court | 210 s | 151 s | 4 walks | 14 | 100 | the same |
+| Maplewood: Birch Court | 210 s | 151 s | 4 walks | 14 | 72 | the same |
 
 - **The windows** are every pane on the front of the house, 1.5 wide and 2 high or more, that can be reached from outside. At Willow Crescent
   they are Residential's 18 (`HOME_GROUNDS.md`, section 3), with the same places to stand. Nobody stands in a flower bed, and nobody goes in.
-- **The marks and windows are counted from the built houses, off Studio; the times aren't measured yet.** By reckoning the stops come to about
-  150, 120 to 130, 135 to 143, 210 and 215 s. If a stop is off by more than half a step, the paving that's blown clean is what changes
-  (`WorkSites`, `paving` and `pavingAt`), not the pay.
+- **Every stop is timed in Studio and fits its approved time (2026-12-29,** `LEVEL_15_BUILD.md` "All the rest"). To get there: fewer leaves on the
+  paving (`leafShare`), a cut 2.05 wide for 1.9 at Willow Crescent 4 to 9 and Birch Court (`cut`), and fewer patches on Birch Court's windows
+  (`paneCell`). The pay didn't change.
+- **The way onto a porch:** the gold trail goes up the steps and along the porch to its windows (`Config/Porches`: Willow Crescent's nine homes, and
+  7 Birch Ct, 12 and 18 Oak Ln). A porch's windows are washed from the porch: the washer reaches 5.4 studs, and the lawn begins 11 out, behind
+  the railing and the flower bed.
 - **Three walks on the crescent are left out: 5's, 6's and 9's** (Residential's count, 2026-12-28). The last 6 studs of every walk and driveway
   there lie under the ramp up to the sidewalk, and these walks are hardly longer: 6's has room for no leaf, 5's and 9's for about one. 6's pile
   would also have stood 0.2 from its flower bed's edge. So yards 4 to 6 have 5's and 6's driveways instead, 55 and 60 clear places.
-- **To look at in Studio:** Maplewood's standing places. Residential's builders don't have those homes, so nobody has checked them yet.
+- **Maplewood's standing places** are played through in Studio (2026-12-29): all 26 windows are washed from where the guide stands the player.
 
 ### Linden Court's five stops
 
-The approved plan's work and pay, two steps each. The marks were counted on the map itself on 2026-12-28 (reading only); **the times are reckoned
-from jobs that were timed, not measured yet.**
+The approved plan's work and pay, two steps each. **The times are measured in Studio (2026-12-29), two runs each.**
 
-| Stop | 1. | 2. | Pay for | Reckoned |
+| Stop | 1. | 2. | Pay for | Measured |
 |---|---|---|---|---|
-| **Apartments:** courtyard | blow the leaves under its five trees (155) | mow the lawn (1,046 marks) | 150 s, $315, 225 | about 145 s |
-| Flower beds | pull the weeds in both entrances' four beds (62) | water every plant in them (43) | 120 s, $250, 185 | about 120 s |
-| Residents' parking | pick up the litter in the 14 spaces (147 pieces) | wash the walk beside them (131 patches) | 105 s, $220, 165 | about 100 s |
-| **Townhomes:** long lawn | blow the leaves under its six birches (192) | mow the lawn (360 marks) | 75 s, $155, 130 | about 70 s |
-| 14 front gardens | weed them and the lawn's two end beds (40) | water every plant (52) | 120 s, $250, 185 | about 120 s |
+| **Apartments:** courtyard | blow the leaves under its five trees (206) | mow the lawn (1,046 marks) | 150 s, $315, 225 | 146 and 146 s |
+| Flower beds | pull the weeds in both entrances' four beds (62) | water every plant in them (43) | 120 s, $250, 185 | 113 and 125 s |
+| Residents' parking | pick up the litter in the 14 spaces, 2.7 apart | wash the walk beside them (131 patches) | 105 s, $220, 165 | 100 and 100 s |
+| **Townhomes:** long lawn | blow half the leaves under its six birches | mow the lawn, 2.4 a cut | 75 s, $155, 130 | 79 and 71 s |
+| 14 front gardens | weed them and the lawn's two end beds (54) | water every plant (52) | 120 s, $250, 185 | 124 and 122 s |
 
 - **The leaves come first here, before the mowing:** they lie on the grass, not on paving. The plan says "rake"; it's the blower, as on every lawn.
 - **No plant comes out or moves.** Weeds stand among the plants, and each plant is watered where it is.
@@ -75,8 +77,7 @@ from jobs that were timed, not measured yet.**
   garden (`Config/Beds`, `over`). All 70 places were checked in Studio for somebody wide to stand.
 - **The residents' parking is the car care jobs' too** (Levels 17 to 19): while a customer's car stands there, that stop waits, and the other way
   round.
-- **If a time is off,** the litter's share and the leaves are what change, not the pay.
-- **To look at in Studio:** weeding and watering over the railing with a wide and a tall character, and each stop's time.
+- **Every weed and plant is reached over the railing from the walk** (played through on 2026-12-29 with a tall character, no hop and nobody lifted).
 
 ## What each screen gets
 

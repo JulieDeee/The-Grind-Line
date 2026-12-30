@@ -11,6 +11,7 @@
 -- No Roblox APIs (Lune tests).
 
 local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
+local Rowing = if script then require(script.Parent.Rowing) else (require :: any)("./Rowing")
 
 export type Category =
 	"Career"
@@ -409,6 +410,36 @@ Achievements.FIRST_HOME = {
 } :: Achievement
 if Levels.HOMES_FOR_SALE then
 	table.insert(Achievements.LIST, Achievements.FIRST_HOME)
+end
+
+-- (Level 15; docs/gameplay/ROWING_PLAN.md section 5) Rowing's five, in the collection once it's open. The counts are the
+-- ones on Julie's pictures (assets/Medals/Row*.png), which aren't uploaded yet: until then they're drawn medals.
+local function rows(id: string, name: string, count: number, rarity: Rarity): Achievement
+	return {
+		id = id,
+		name = name,
+		description = if count == 1
+			then "Finish your first row on Commons Lake."
+			else `Finish {count} rows on Commons Lake.`,
+		category = "Fitness",
+		group = "Rowing",
+		icon = "🚣",
+		emblem = tostring(count),
+		rarity = rarity,
+		requirement = { stat = "RowsFinished", count = count, unit = "row", units = "rows" },
+	}
+end
+Achievements.ROWING = {
+	rows("RowFirstStrokes", "First Strokes", 1, "Bronze"),
+	rows("RowLakeRegular", "Lake Regular", 10, "Bronze"),
+	rows("RowSteadyRower", "Steady Rower", 25, "Silver"),
+	rows("RowChampion", "Rowing Champion", 50, "Gold"),
+	rows("RowLegend", "Legend of the Lake", 100, "Elite"),
+} :: { Achievement }
+if Rowing.open() then
+	for _, a in Achievements.ROWING do
+		table.insert(Achievements.LIST, a)
+	end
 end
 
 Achievements.byId = {} :: { [string]: Achievement }

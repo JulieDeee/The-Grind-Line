@@ -4306,8 +4306,8 @@ Jobs.CreekTrailLeaves.steps[1].label = "Blow the leaves off the trail"
 Jobs.CreekTrailLeaves.steps[1].coverage = 0.9
 addSteps("CreekTrailLeaves", "GroundsCleanup", "CreekTrailLitter", "Pick up the litter beside it")
 Jobs.CreekTrailLeaves.steps[2].cellSize = 3
--- (110 s of its 120 in Studio, 2026-12-29, with 51 to water: 63 at 1.2 a second make it 120)
-gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 0.65, 0.66)
+-- (in Studio, 2026-12-29: 110 s of its 120 with 51 to water, 130 s with 61)
+gardenStep("CreekTrailLeaves", "Water", "Water the trail's flowers", "CreekTrailFlowers", 0.65, 0.6)
 
 -- L. (docs/gameplay/DOG_WALKING_PLAN.md; Julie, 2026-12-26: "level 10 is good and approved. we could have the
 -- same level 11- 2 dogs, level 13- 3 dogs", and the dogs and owners on 2026-12-27) Dog walks from Level 10
@@ -4548,7 +4548,7 @@ Jobs.BandstandLawns.steps[1].label = "Mow both lawns"
 addSteps("BandstandLawns", "FloorSweeping", "BandstandFloor", "Sweep the bandstand")
 Jobs.BandstandLawns.steps[2].coverage = 0.6 -- (a small floor, as the inside jobs')
 addSteps("BandstandLawns", "GroundsCleanup", "BandstandPath", "Pick up the gravel path's litter")
-Jobs.BandstandLawns.steps[3].cellSize = 2.7 -- (3 on the event lawns' part of it)
+Jobs.BandstandLawns.steps[3].cellSize = 2.7 -- (3 on the event lawns' part of it. Under 2.67 the path has two rows: 255 s)
 -- Mr. Collins's grounds: the Community Center's litter, before the mower; its front and north lawns; all four of its
 -- flower beds, as in Full Grounds Gardening (whose last level is 14); and the leaves off the forecourt and the walk
 -- beside it. The litter and the leaves are his older jobs', where those are done. (Executive Development, 2026-12-28:
@@ -4574,13 +4574,15 @@ Jobs.CommunityCenterGrounds.replants = { "GroundsGardening", "CenterGardening" }
 Jobs.CommunityCenterGrounds.steps[1].label = "Mow the front and north lawns"
 addSteps("CommunityCenterGrounds", "CenterGardening", "CenterGardening", "Pull the weeds")
 addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up the lawn's litter", true)
-Jobs.CommunityCenterGrounds.steps[1].cellSize = 3 -- (4 in the older job)
+Jobs.CommunityCenterGrounds.steps[1].cellSize = 2.1 -- (the litter: 4 in the older job)
 -- (timed in Studio 2026-12-29: 163 s of its 225) The beds by hand, as Westbridge's, if not as slowly: at walking speed
--- a player ran ahead of what the server takes, and marks came back.
+-- a player ran ahead of what the server takes, and marks came back. (202 to 204 s with the beds a little quicker, 2.5,
+-- 4, 3.4 and 4.4 a second, the litter 2.5 apart and 0.55 of the leaves.)
 for _, step in Jobs.CommunityCenterGrounds.steps do
-	step.pace = ({ Weed = 2.5, Leaves = 4, Plant = 3.4, Water = 4.4 })[step.kind] or step.pace
+	step.pace = ({ Weed = 2.2, Leaves = 3.5, Plant = 3, Water = 3.8 })[step.kind] or step.pace
 end
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
+Jobs.CommunityCenterGrounds.steps[7].coverage = 0.8
 
 -- The next two, at Level 16 (the approved list's figures; no switch yet, so nothing offers them). Each begins with
 -- the leaves under its trees, for the same reason, and ends with its path's litter. Ms. Tran's trail west of the
@@ -4798,7 +4800,11 @@ local function yards(id: string, def: { [string]: any })
 	local steps = Jobs[id].steps
 	table.remove(steps)
 	steps[#steps].dries = true
-	steps[2].coverage = def.leafShare or steps[2].coverage -- (what fits the time, by Studio 2026-12-29)
+	-- (what fits the time, by Studio 2026-12-29: the share of the leaves, how wide the mower cuts, and how far apart
+	-- the windows' marks lie. Marks farther apart in the grass only made it slower: a pass took fewer rows with it.)
+	steps[2].coverage = def.leafShare or steps[2].coverage
+	steps[1].reach = def.cut or steps[1].reach
+	steps[3].cellSize = def.paneCell or steps[3].cellSize
 	if def.overBeds then
 		-- from the lawn, over the flower beds (as at Town Hall). (Studio, 2026-12-29: from where the pin stands a player,
 		-- up to 6.5 out, 4.25 left the last one just out of reach.)
@@ -4837,6 +4843,7 @@ yards("WillowYardsFourToSix", {
 	label = "Mow the three front yards",
 	leaves = WALKS_AND_DRIVES,
 	leafShare = 0.4,
+	cut = 2.05, -- (128 to 130 s of its 120 at 1.9)
 	place = "Willow Crescent, Westbridge",
 	order = 180,
 	seconds = 120,
@@ -4851,6 +4858,7 @@ yards("WillowYardsSevenToNine", {
 	label = "Mow the three front yards",
 	leaves = WALKS_AND_DRIVES,
 	leafShare = 0.25,
+	cut = 2.05, -- (141 to 147 s of its 135 at 1.9)
 	place = "Willow Crescent, Westbridge",
 	order = 181,
 	seconds = 135,
@@ -4879,7 +4887,9 @@ yards("BirchCourtYards", {
 	name = "Birch Court: All Four Front Yards",
 	label = "Mow the four front yards",
 	leaves = WALKS,
-	leafShare = 0.3,
+	leafShare = 0.2,
+	cut = 2.05, -- (237 to 240 s of its 210 at 1.9, with 0.3 of the leaves and the windows' marks 1.5 apart)
+	paneCell = 1.8,
 	overBeds = true,
 	place = "Birch Court, Maplewood",
 	order = 183,
@@ -4944,10 +4954,11 @@ grounds("GroundsMowing", "LindenCourtyard", {
 leavesThenLawn(
 	"LindenCourtyard",
 	"LindenCourtyardLeaves",
-	0.75,
+	1,
 	"Blow the trees' leaves",
 	"Mow the courtyard lawn"
 )
+Jobs.LindenCourtyard.steps[1].cellSize = 1.65 -- (135 s of its 150 in Studio, 2026-12-29, with the leaves 2 apart)
 grounds("GroundsGardening", "LindenBeds", {
 	property = "LindenApartments",
 	name = "Linden Court Apartments: Flower Beds",
@@ -4976,7 +4987,7 @@ grounds("GroundsCleanup", "LindenParking", {
 	skills = { Cleaning = 90, CustomerService = 10 },
 })
 Jobs.LindenParking.steps[1].label = "Pick up the 14 spaces' litter"
-Jobs.LindenParking.steps[1].cellSize = 3 -- (as the other car parks')
+Jobs.LindenParking.steps[1].cellSize = 2.7 -- (in Studio, 2026-12-29: 92 to 95 s of its 105 at the other car parks' 3, 111 at 2.6)
 addSteps("LindenParking", "PressureWashing", "LindenWalkWash", "Wash the walk beside it")
 Jobs.LindenParking.steps[2].coverage = 1
 grounds("GroundsMowing", "TownhomeLawn", {

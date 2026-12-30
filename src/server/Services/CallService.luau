@@ -754,6 +754,15 @@ function CallService.setPaused(player: Player, reason: string?)
 	send(player)
 end
 
+-- Ends the pause made for `reason`, and no other: a run that's over mustn't ring somebody who has gone rowing, or
+-- started a course, since they finished it.
+function CallService.endPause(player: Player, reason: string)
+	local s = states[player]
+	if s and s.pausedBy == reason then
+		CallService.setPaused(player, nil)
+	end
+end
+
 -- Called (through JobService.onEnded) when the active job ends. The next call rings a few seconds
 -- later; after a quit, longer if the player keeps quitting.
 local function endAssignment(player: Player, finished: boolean, reason: string)

@@ -1,8 +1,10 @@
 # Rowing on Westbridge's lake: the plan for Level 15 (Gameplay, 2026-12-24)
 
-**Status: Julie answered every question on 2026-12-24 (section 9). Nothing is built.** The boat itself (its look, speed and how it moves) is
-Transportation & Logistics' proposal, [NEXT_RIDES_PROPOSAL.md](../world/NEXT_RIDES_PROPOSAL.md) section 2. This
-plan is the activity: what a row is, what it earns, and what it opens later.
+**Status: Julie answered every question on 2026-12-24 (section 9). Written and tested on disk, switched off, not in Studio (2026-12-28):**
+the boats and the four courses (Transportation & Logistics, [NEXT_RIDES_PROPOSAL.md](../world/NEXT_RIDES_PROPOSAL.md) section 2),
+the buoys and the sign (World, [LAKE_ROWING.md](../world/LAKE_ROWING.md)), and the rewards, turns, points, medals and
+save (Gameplay, [ROWING_SERVER.md](ROWING_SERVER.md)). The phone's part isn't drawn yet. This plan is the activity: what a row is, what it
+earns, and what it opens later.
 
 **In short**
 - From Level 15, a player walks onto the deck at Commons Lake, presses **Row**, and rows a course round the buoys.

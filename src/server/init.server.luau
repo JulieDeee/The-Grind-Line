@@ -31,6 +31,7 @@ local SERVICE_ORDER = {
 	"HomeBuyingService", -- (Home buying: after HomeService, AchievementService, CallService and DrivingService; closed until Levels.HOMES_FOR_SALE)
 	"ForkliftService", -- (Level 14: the working forklifts; idle until a course or a job asks for one)
 	"BoatService", -- (Level 15: the row boats; after DrivingService, ForkliftService and VehicleService; idle until a row starts)
+	"RowingService", -- (Level 15: rowing on Commons Lake; after BoatService, AchievementService, CallService and EventService; closed until Config/Rowing.open)
 	"DriveTestService", -- (Vehicle Gameplay M0: the testers' panel; Grind Line Test and Studio only)
 	"TesterSaveService", -- (Level 11: the testers' Level 10/11 test saves; Grind Line Test and Studio only)
 	"HomeTestService", -- TEMPORARY (2026-12-27): the furnished condo A2's models, to testers only; Grind Line Test only; on the pre-launch removal list
