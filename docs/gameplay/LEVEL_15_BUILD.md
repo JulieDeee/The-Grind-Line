@@ -95,7 +95,7 @@ still with nothing done, through its own fault. The jobs were fitted again to th
 | Willow Crescent 4 to 6 | 120 s | **118 and 113 s** | fewer leaves, a cut 2.05 wide for 1.9 |
 | Willow Crescent 7 to 9 | 135 s | **136 and 131 s** | fewer leaves, the same wider cut |
 | Maplewood: Oak Lane | 210 s | **207, 206 and 217 s** | fewer leaves |
-| Maplewood: Birch Court | 210 s | **204, 215 and 218 s**, 212 on average | fewer leaves, the wider cut, fewer patches on the windows |
+| Maplewood: Birch Court | 210 s | **204 and 215 s**; 196 to 217 s in three more, with the player caught at number 7 | fewer leaves, the wider cut, fewer patches on the windows |
 | Linden Court Apartments: Courtyard | 150 s | **146 and 146 s** | leaves a little closer together |
 | Linden Court Apartments: Flower Beds | 120 s | **113 and 125 s** | nothing |
 | Linden Court Apartments: Parking | 105 s | **100 and 100 s** | litter closer together |
@@ -149,7 +149,9 @@ when it's done".
   the route finder takes it for closed and leads 125 studs round outside. `CenterBlock/Building/SideWallB/Siding` is the piece it reads as in the way.
   With that opened the way is 10 studs, and the lobby job about 8 s shorter, which still fits.
 
-**Not looked at:** any of these on a phone, and any of them with two players.
+**Not looked at:** any of these on a phone, and any of them with two players. The trail's last fix (past one end of a porch it keeps along it, not out to
+the lawn and back) came after these runs. Birch Court was played once with it: finished, paid, 222 s from the first mark to the last, with no clock on
+the seconds stood still. Willow Crescent and Oak Lane weren't played again with it; the tests cover all twelve porches.
 
 ### The live mowing jobs (2026-12-28, by reading only)
 
