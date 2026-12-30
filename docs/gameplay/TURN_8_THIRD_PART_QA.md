@@ -176,3 +176,69 @@ whose second leg ends at his door.
   its Continue was pressed.
 - Probes were in the running Play only: two server scripts and two BindableFunctions with the QA_ prefix. All
   went with Play.
+
+# Replay after the cloth-and-walls mend (WorkController 85052 / 559777650, main 7f920a52)
+
+Gameplay handed the line back for a dusting-only replay. Play only: nothing saved, nothing written in Edit. The
+test save was a new Studio save. Only client helpers were used (no server probes this time); a server line set
+the tall body.
+
+| Item | Result |
+|---|---|
+| 12 Oak Ln: TV stand from the kitchen (nothing should come clean), then from the living room (all 4 should) | **PASS** |
+| 2A from the floor to the end, usual body | **PASS**, finished |
+| 2A from the floor to the end, tall body | **PASS**, finished, but only when the body is kept just off the desk (see below) |
+| Edit after Play | **PASS**: 31 of 31 sums with WorkController 85052 / 559777650, 535 scripts, 72,557 parts, QA_/GP_ 0, LEVEL_15 false, `SetDeviceAsync("default")` returned with no error, viewport 1411×701 |
+
+No game script errors in the console.
+
+## 12 Oak Ln, Alvarez's House Cleaning (usual body)
+
+- A logger watched all 27 dusty tops from the start of the job, before the litter was picked up. Nothing
+  cleared during the litter.
+- **Kitchen, six places, 2 s at each, feet 2.00:** (−129.77, 84.72), (−126.99, 84.71), (−124.19, 84.67),
+  (−126.92, 85.28), (−130.39, 85.15) and (−124.70, 85.21). That covers the four places of the fail.
+  - Nothing came clean, and the card stayed at 0%.
+- **Living room, facing the TV stand from z 80.5, feet 2.00:** all 4 TV stand spots came clean, 1.52 to 2.94
+  away. Three coffee-table spots went with them. The card went 0% → 25%.
+- I cancelled the job there (Dev Cancel, no penalty).
+
+## 2A, Davis's Apartment Cleaning
+
+**Usual body (hip 2.01): PASS, finished.**
+
+- Litter: about 35 s. Two pieces at x −64.8 were outside my first search area, so the time includes going
+  back for them.
+- Dresser: all 27 came clean. 24 were taken with feet 2.37 to 2.79 (the floor, and the kick plate).
+  - Three were taken with feet 3.26 to 3.27: my walker slid along the drawers at (−47.03, −38.64) and the body
+    wedged on the drawer edge. It was touching nothing under the feet.
+  - Walked in straight from the west instead, the rest came clean at 2.34 to 2.79.
+- Desk: 17 came clean, all with feet 2.39 to 2.40. 7 stayed dusty: the back row x −58.3 to −54.8 at
+  z −60.1, (−57.4, −59.1) and (−57.4, −58.1). That makes 44 of 51 at 86%, and "Next step" showed.
+- Vacuum 88%, Finish job. Cash went 0 → 175.
+
+**Tall body (height 1.05, body type 1, proportion 1, hip 2.78): PASS, finished; read the notes.**
+
+- First job, finished, 44 of 51, vacuum 88%, cash 175 → 350.
+  - 8 of its desk spots were taken while the body was lifted 0.5 to 0.7 off the floor (feet 2.90 to 3.13).
+  - Each lift came from walking up close to the desk, with no jump: at its front (−59.82, −56.73) the lower
+    leg was against `Unit2A.Furniture.Desk.Leg`; at its west end (−61.65, −59.09); and at (−54.93, −56.59).
+  - Only 36 of that job's 44 were taken with the feet on the floor.
+- **Second job, finished, every spot taken with the feet on the floor.**
+  - The walker stopped the moment the feet rose past 2.6. The highest feet reading was 2.69, a stop, and the
+    highest at a clean was 2.58.
+  - Dresser: all 27, from x −46.85 and x −46.75, walked in straight from the west, feet 2.38 to 2.41.
+  - Desk: 18, standing at z −56.2 to −56.45 (just off its front), at x −60.0, −59.6, −55.4, −55.6, −54.6, −54.0
+    and −53.6, and at its west end (x −62.3).
+  - That makes 45 of 51 at 88%, "Next step", vacuum 87%, Finish job. Cash went 350 → 525.
+- **So:** the tall body can finish the job on foot. A tall player who walks right up against the desk is lifted
+  onto its legs or edge for a moment, without jumping. The cloth takes spots during that lift too. The
+  standing-off places above are enough without it.
+- The same tall body walking across the floor also rode the bed's edge once at (−52.34, −52.99), feet 2.60.
+  During the vacuum the feet once read 4.53, which I did not place.
+
+## How it was played
+
+- Starts were reached by moving the character straight there: inside 12 Oak Ln, and inside 2A. The level was
+  set to 14 and calls switched off with the Dev panel.
+- Every job ended with Finish job or the Dev panel's Cancel. Nothing was quit, so no star penalties.
