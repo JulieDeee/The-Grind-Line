@@ -2289,6 +2289,9 @@ function WorkController.Start()
 				below, above = 1, 7.5
 			elseif step.putAway then
 				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
+			elseif step.surface == "Furniture" then
+				-- (QA, 2026-12-29) up to a dresser's top: Mr. Davis's is 4.6 over the floor, and only came clean in a hop
+				below, above = 4, 5.5
 			end
 			local reach2 = tool.reach * tool.reach
 			local function canReach(i: number): boolean
