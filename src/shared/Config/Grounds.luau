@@ -478,14 +478,18 @@ Grounds.BY_JOB = {
 	-- (Level 15) The gravel path all the way round, from behind the bandstand to the lawn's south end (Commons.luau:
 	-- 4 wide, top 0.2): the same path as the event lawns', both halves. (Executive Development, 2026-12-28: the big
 	-- lawns keep their approved pay and get more work, until the time fits it.) Every place gets a piece, and they lie
-	-- closer than on the event lawns' (Config/Jobs), since the job took 166 s of its 180 in Studio (2026-12-29).
+	-- closer than on the event lawns' (Config/Jobs), in one row, and in two behind the bandstand, where the crowd's
+	-- litter blows to: the job took 162 to 172 s of its 180 in Studio with one row all round (2026-12-29).
 	BandstandPath = {
 		{
 			name = "Westbridge Commons gravel path, all round",
 			coverage = 1,
 			minSeconds = 5,
 			areas = {
-				{ x0 = 38, x1 = 182, z0 = -662, z1 = -658, y = 0.2 },
+				{ x0 = 38, x1 = 66, z0 = -662, z1 = -658, y = 0.2 },
+				{ x0 = 66, x1 = 154, z0 = -662, z1 = -660, y = 0.2 }, -- behind the bandstand, the far side
+				{ x0 = 66, x1 = 154, z0 = -660, z1 = -658, y = 0.2 }, -- and the near side
+				{ x0 = 154, x1 = 182, z0 = -662, z1 = -658, y = 0.2 },
 				{ x0 = 38, x1 = 42, z0 = -658, z1 = -526, y = 0.2 },
 				{ x0 = 178, x1 = 182, z0 = -658, z1 = -526, y = 0.2 },
 				{ x0 = 38, x1 = 182, z0 = -526, z1 = -522, y = 0.2 },

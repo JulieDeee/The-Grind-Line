@@ -4548,7 +4548,7 @@ Jobs.BandstandLawns.steps[1].label = "Mow both lawns"
 addSteps("BandstandLawns", "FloorSweeping", "BandstandFloor", "Sweep the bandstand")
 Jobs.BandstandLawns.steps[2].coverage = 0.6 -- (a small floor, as the inside jobs')
 addSteps("BandstandLawns", "GroundsCleanup", "BandstandPath", "Pick up the gravel path's litter")
-Jobs.BandstandLawns.steps[3].cellSize = 2.45 -- (3 on the event lawns' part of it; 162 to 172 s of its 180 at 2.7)
+Jobs.BandstandLawns.steps[3].cellSize = 2.7 -- (3 on the event lawns' part of it. Under 2.67 the path has two rows: 255 s)
 -- Mr. Collins's grounds: the Community Center's litter, before the mower; its front and north lawns; all four of its
 -- flower beds, as in Full Grounds Gardening (whose last level is 14); and the leaves off the forecourt and the walk
 -- beside it. The litter and the leaves are his older jobs', where those are done. (Executive Development, 2026-12-28:

@@ -23819,17 +23819,23 @@ test("Level 15's big lawns: where they are, their steps, and clear of the events
 	eq(kinds("BandstandLawns"), "Grass: Dust:BandstandFloor Trash:BandstandPath", "the lawns, the floor, the path")
 	eq(marks(band.areas) - 2 * 84, 988, "World's count")
 	local path = Grounds.BY_JOB.BandstandPath[1]
-	local round = 0
+	local round, pieces = 0, 0
 	for i, a in path.areas do
 		eq(a.x1 <= 42 or a.x0 >= 178 or a.z1 <= -658 or a.z0 >= -526, true, "the path is beside the event lawn, not on it")
-		eq(a.x1 - a.x0 == 4 or a.z1 - a.z0 == 4, true, "the gravel's own width")
-		round += math.max(a.x1 - a.x0, a.z1 - a.z0)
+		-- (2026-12-29) behind the bandstand two rows, each half the path's width: 4 is one row at this step's spacing
+		local wide = math.min(a.x1 - a.x0, a.z1 - a.z0)
+		eq(wide == 4 or wide == 2 and a.z1 <= -658, true, "the gravel's own width, or half of it behind the bandstand")
+		round += math.max(a.x1 - a.x0, a.z1 - a.z0) * wide / 4
+		local cols, rows = Grid.layout(a.x1 - a.x0, a.z1 - a.z0, Jobs.BandstandLawns.steps[3].cellSize)
+		eq(math.min(cols, rows), 1, `the path's side {i}: one row of litter, not two (255 s of its 180 with two all round)`)
+		pieces += cols * rows
 		for j = i + 1, #path.areas do
 			local b = path.areas[j]
 			eq(a.x1 <= b.x0 or b.x1 <= a.x0 or a.z1 <= b.z0 or b.z1 <= a.z0, true, `the path's sides {i} and {j}: apart`)
 		end
 	end
 	eq(round, 2 * (144 + 132), "(Executive Development, 2026-12-28) all the way round")
+	eq(pieces, 237, "its litter")
 	for jobId, site in sites do
 		if site.address == "Westbridge Commons" and jobId ~= "BandstandLawns" then
 			eq(site.property ~= band.property, true, `{jobId}: another lawn, its own lock`)
