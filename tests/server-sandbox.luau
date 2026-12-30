@@ -44,10 +44,11 @@ local function newSignal(world)
 	}
 end
 
-local CLASSES = { Part = "BasePart", MeshPart = "BasePart", Seat = "BasePart" }
+local CLASSES = { Part = "BasePart", WedgePart = "BasePart", MeshPart = "BasePart", Seat = "BasePart" }
 local METHODS = {}
 function METHODS.IsA(self, class)
-	return self.ClassName == class or CLASSES[self.ClassName] == class
+	local base = CLASSES[self.ClassName]
+	return self.ClassName == class or base == class or (class == "PVInstance" and (base == "BasePart" or self.ClassName == "Model"))
 end
 function METHODS.GetAttribute(self, name)
 	return rawget(self, "_attributes")[name]
@@ -106,15 +107,60 @@ function METHODS.Clone(self)
 	end
 	return copy
 end
--- (a model goes by its PrimaryPart or HumanoidRootPart, and all of it moves)
+-- (a model goes by its PrimaryPart or HumanoidRootPart, else its WorldPivot, and all of it moves)
 function METHODS.PivotTo(self, to)
 	local main = self.PrimaryPart or self:FindFirstChild("HumanoidRootPart")
-	local by = to * main.CFrame:Inverse()
+	local by = to * (if main then main.CFrame else self:GetPivot()):Inverse()
 	for _, part in self:GetDescendants() do
 		if part:IsA("BasePart") then
 			rawget(part, "_props").CFrame = by * part.CFrame
 		end
 	end
+	rawget(self, "_props").WorldPivot = to
+end
+function METHODS.GetPivot(self)
+	local main = if self.ClassName == "Model" then self.PrimaryPart else self
+	return if main then main.CFrame else self.WorldPivot or roblox.CFrame.new()
+end
+-- the box round all of a model's parts, square to its pivot: its middle, and its size
+function METHODS.GetBoundingBox(self)
+	local frame = self:GetPivot()
+	local low, high = roblox.Vector3.one * math.huge, roblox.Vector3.one * -math.huge
+	for _, part in self:GetDescendants() do
+		if part:IsA("BasePart") then
+			local at, half = frame:ToObjectSpace(part.CFrame), (part.Size or roblox.Vector3.one) / 2
+			for corner = 0, 7 do
+				local p = at
+					* roblox.Vector3.new(
+						if corner % 2 == 0 then half.X else -half.X,
+						if corner // 2 % 2 == 0 then half.Y else -half.Y,
+						if corner // 4 == 0 then half.Z else -half.Z
+					)
+				low, high = low:Min(p), high:Max(p)
+			end
+		end
+	end
+	if low.X > high.X then
+		return frame, roblox.Vector3.zero
+	end
+	return frame * roblox.CFrame.new((low + high) / 2), high - low
+end
+function METHODS.GetExtentsSize(self)
+	return (select(2, self:GetBoundingBox()))
+end
+function METHODS.GetScale(self)
+	return rawget(self, "_props").Scale or 1
+end
+function METHODS.ScaleTo(self, scale)
+	local by, frame = scale / self:GetScale(), self:GetPivot()
+	for _, part in self:GetDescendants() do
+		if part:IsA("BasePart") then
+			local at = frame:ToObjectSpace(part.CFrame)
+			part.Size = (part.Size or roblox.Vector3.one) * by
+			rawget(part, "_props").CFrame = frame * (at.Rotation + at.Position * by)
+		end
+	end
+	rawget(self, "_props").Scale = scale
 end
 function METHODS.AddPersistentPlayer() end
 function METHODS.SetNetworkOwner(self, player)
@@ -284,6 +330,9 @@ function Sandbox.new(options)
 					return pathOf(string.match(path, "^(.*)/[^/]*$") or "")
 				elseif key == "FindFirstChild" then
 					return function(_, name)
+						if path == "src" and name == "Vehicles" then
+							return world.library -- the game's own vehicles, if the test gives any
+						end
 						local own = options.services and options.services[name] or table.find(options.real, name)
 						return if own
 							then setmetatable({ _path = `{path}/{name}` }, {
@@ -442,7 +491,14 @@ function Sandbox.new(options)
 		end
 		local folder, rest = string.match(path, "^src/(%a+)/(.*)$")
 		local file = `src/{FOLDERS[folder]}/{rest}.luau`
-		if string.find(path, "Server/Services/", 1, true) and not table.find(options.real, name) then
+		-- (EventPieces is only what an event's furniture is made of, and VisitingCars the cars that come with a
+		-- wash: always the real ones)
+		if
+			string.find(path, "Server/Services/", 1, true)
+			and name ~= "EventPieces"
+			and name ~= "VisitingCars"
+			and not table.find(options.real, name)
+		then
 			modules[path] = standIn(name)
 			return modules[path]
 		end

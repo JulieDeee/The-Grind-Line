@@ -134,6 +134,8 @@ Vehicles.ON_FOOT = {
 	WillowYardsSevenToNine = "Mowing",
 	OakLaneYards = "Mowing",
 	BirchCourtYards = "Mowing",
+	LindenCourtyard = "Mowing", -- and Linden Court's two lawns
+	TownhomeLawn = "Mowing",
 } :: { [string]: string }
 
 -- (2026-12-25) The vehicle library's seven paints (VehicleKit's VK.PAINT, the same numbers), red,

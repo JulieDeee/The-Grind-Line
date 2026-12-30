@@ -158,6 +158,16 @@ function WorkRoute.round(places: { Place }, from: Place, far: { number }?): { nu
 	return best
 end
 
+-- (Level 15) Homes along a street, `n` windows in their order along it: from the end nearer the player to the
+-- other. `far`: how far each is on foot.
+function WorkRoute.street(n: number, far: { number }): { number }
+	local order = {}
+	for i = 1, n do
+		order[i] = if n > 1 and far[n] < far[1] then n + 1 - i else i
+	end
+	return order
+end
+
 -- The same way back.
 function WorkRoute.back(order: { number }): { number }
 	local out = {}

@@ -25,6 +25,14 @@ furnished the living room in two of the houses.
   work at once (was 24).
 - **Renamed:** the apartment job is now **Apartment Cleaning** (same job, id `HouseCleaning`, so
   saved progress keeps it). "House Cleaning" is kept for part 2.
+  - (QA, 2026-12-29) In 2A, Mr. Davis's, it couldn't be finished from the floor: the dresser's top is 4.6 up and the cloth stopped at 4. It
+    reaches 5.5 on furniture now. Played twice on foot: 48 and 47 of the 51 spots, of the 44 it needs. The three or four left are behind the
+    desk's chair. The test player took 35 and 38 s of the 60; pay and XP stay.
+  - (QA, 2026-12-30) The dust cloth went through walls, since the start: the living room's TV stand from the kitchen at 12 Oak Ln and 7 Birch
+    Ct, side tables from the lawn outside, and 1B's and 2B's TV stands from the flat next door. It needs a clear way now; the furniture in
+    the room doesn't count as in the way (WorkController, `shutOff`). Measured on all 16 dusty pieces on the map: every spot that could be
+    reached still can be, from its own room. Played: 2A finished from the floor, with no hop or climbing, 49 of 51 spots, $175 and 75 XP;
+    the tall body reaches 47 from the floor; 26 of 27 in both living rooms; nothing from the kitchen or from outside.
 - Checked in a Studio playtest: all 8 houses offer all four jobs; the five new driveways each get
   about 114 grime patches over the driveway and front walk.
 

@@ -5,8 +5,11 @@ Marketing & Monetization, 2026-12-26, at Executive Development's request.
 **Status: decided in part (Julie, 2026-12-26, recorded on main 1e74ab1).**
 - **Decided:** the exception itself; **199 Robux at Levels 15 and 16; $15,000 cash from Level 17.**
   This replaces the proposals of "only at 15" and "cash from 16".
+- **Decided 2026-12-29** (`docs/world/APPROVALS_2026-12-29.md`, item 8, main 8060032): the hire
+  card's price line is only "Hire one now for (Robux icon) 199."
 - **Not decided:** the product itself. Creating it and putting it on sale needs Julie's own yes
-  later. The wording in section 5 and the developer product (section 4) are still proposals.
+  later. The rest of section 5's wording, the purchase window's name and description, the
+  developer product (section 4) and the helper's look are still proposals.
 - No product is created and nothing changes in Creator Hub until she says yes.
 - **Gameplay's figures** (`docs/gameplay/LEVEL_15_IDEAS.md`, section 2, commit 67aa8af on Gameplay's
   branch) are estimates. Level 16's are Marketing's, worked from them (section 9).
@@ -76,8 +79,9 @@ Level 15's figures are Gameplay's. Level 16's are Marketing's, at Level 15's rat
    "Not now". **The Robux offer ending at Level 17 is never announced as a deadline** (section 5).
 7. **What's sold is fixed once it's on sale.** Roblox's Community Standards count "removing
    functionality for buyers without proper notice" as fraud. So the helper is balanced before it
-   goes on sale, and it's never quietly made weaker afterwards. **The offer names $15,000 at Level
-   17,** so the cash price and level are settled before it goes on sale too.
+   goes on sale, and it's never quietly made weaker afterwards. **If the purchase window's
+   description keeps its mention of $15,000 at Level 17** (proposed, not approved), that price and
+   level are settled before it goes on sale too.
 8. **It's never advertised.** No store page line, thumbnail, post or ad about the helper. Players
    meet it in the game, at Level 15.
 
@@ -138,7 +142,7 @@ A pass would break the decided levels, so Marketing no longer offers it as an op
 
 ---
 
-## 5. What the player sees, in plain words (proposed)
+## 5. What the player sees, in plain words (proposed, except the card's price line)
 
 **The wording promises company and speed, never more money.** The helper takes about 80 hours to
 pay for itself, so nothing says "earn more", "level faster" or "worth it". "Whole-property jobs" is
@@ -148,9 +152,13 @@ the plans' term; players read "jobs for a whole street or building".
 - **Hire a helper**
 - A helper works beside you on jobs for a whole street or building, and does a third of the work.
   Your pay and XP for each job stay the same.
-- Hire one now for 199 (Robux icon). Or wait until Level 17 and hire the same helper for $15,000.
-  Either way, they're yours for good.
+- Hire one now for (Robux icon) 199.
 - Buttons: **Hire for 199 (Robux icon)** · **Not now**
+
+The price line is Julie's (2026-12-29): "as for hiring the helper. i would just say hire one now
+for 199 ( with robux symbol)". The sentences about waiting until Level 17 for $15,000, and "Either
+way, they're yours for good", came out. The prices don't change: 199 Robux at Levels 15 and 16,
+$15,000 cash from Level 17.
 
 **At Level 16:**
 - **No new card.** A player who said "Not now" isn't asked again (edge 6). The offer stays in the
@@ -158,7 +166,8 @@ the plans' term; players read "jobs for a whole street or building".
 - A player who first meets the helper at Level 16, because they were already there when it
   arrived, sees the Level 15 card once.
 
-**Roblox's purchase prompt** (the product's name and description):
+**Roblox's purchase prompt** (the product's name and description). **Proposed, not yet approved:**
+Julie sees it before any product is created.
 - **Name:** Helper
 - **Description:** Works beside you on jobs for a whole street or building, for good. Pay and XP
   don't change. From Level 17 the same helper can be hired for $15,000.
@@ -180,8 +189,8 @@ Julie's words; Marketing agrees).
 - **Why:** once cash opens, a Robux offer would only swap Robux for $15,000 of game cash. Buying game
   cash is deferred in the framework.
 - **The Level 15 card never says the Robux offer is ending:** no "until Level 17", no "last chance".
-  It says cash opens at Level 17 for $15,000, and that's true. It never says Robux works after 16, so
-  no promise is broken.
+  It names no level and no later price. It never says Robux works after 16, so no promise is
+  broken.
 - Robux owners keep the helper. Players already past Level 16 when the helper arrives get the cash
   offer only.
 
@@ -195,12 +204,14 @@ Julie's words; Marketing agrees).
 | `ProcessReceipt` grants an Open receipt and returns `PurchaseGranted` only once the grant is done. Otherwise the product "will not be awarded". The guide's sample returns `NotProcessedYet`, which "tries again next time the user joins". One server script handles it, and never `PromptProductPurchaseFinished` | F1 as planned: granted once by `PurchaseId`, saved first, then `PurchaseGranted`. **A receipt is granted whatever the player's level by then:** one bought at 16 may arrive after they reach 17 | Developer products |
 | Passes are always in the Shop and can be bought outside the game | A pass can't keep to Levels 15 and 16 (section 4) | Shop, [Passes](https://create.roblox.com/docs/production/monetization/passes) |
 | Pass free trials (from 2026-12-02): opt-in, off for new passes, one session, then access is revoked | Doesn't apply to a developer product | Passes |
-| "removing functionality for buyers without proper notice" is fraud; "misleading content or metadata... used to drive... monetization" isn't allowed | Edges 7 and 8. The card's "$15,000 at Level 17" has to stay true | [Community Standards](https://about.roblox.com/community-standards) |
+| "removing functionality for buyers without proper notice" is fraud; "misleading content or metadata... used to drive... monetization" isn't allowed | Edges 7 and 8. What the card and the purchase description say has to stay true. Neither rule asks for the later cash price on the card | [Community Standards](https://about.roblox.com/community-standards) |
 | Paid random items need their odds shown | Doesn't apply: nothing random (edge 5) | Community Standards |
 | No rule found on purchases that give an advantage, or on pressure tactics, countdown timers or purchases aimed at younger players | Our own rule 4 covers it: the offer's end is never announced (section 5) | All of the above |
 
 **Checked against Julie's levels:** Robux at 15 and 16 and cash from 17 break none of these rules, as
-long as it's a developer product and the card's cash line stays true. Outside criticism points the
+long as it's a developer product and what the card says stays true. **Julie's shorter card
+(2026-12-29) needs nothing more:** no rule read asks for the later cash price on the card. The cash
+route is still told at Level 17, on its own card. Outside criticism points the
 same way: a University of Sydney study of Roblox games, "Misleading and Deceptive Monetisation in
 Roblox", names countdown timers, limited-time offers and pay-to-progress items. That's why the window's
 end is never announced.
@@ -231,7 +242,8 @@ then 4–8% an hour for every owner, however they hired. What keeps each risk sm
 levels, the same helper comes for cash at Level 17, and nothing is random or pressing. It would
 become paying to win if:
 - the helper grew stronger than the cash route's;
-- Robux were the only way to get it, or the cash route opened later or cost more than the card says;
+- Robux were the only way to get it, or the cash route opened later than Level 17 or cost more than
+  $15,000;
 - it worked on ordinary jobs, where it would be worth 26% more an hour;
 - starting the business at Level 17 needed the cash a Robux buyer kept.
 
@@ -280,8 +292,13 @@ Gameplay proposed opening cash at Level 16. Julie chose 17.
 3. **Cash from Level 17,** for $15,000. From then on the Robux offer stops (Executive Development's
    reading; Marketing agrees).
 
+**Decided (2026-12-29, `APPROVALS_2026-12-29.md` item 8):**
+4. **The hire card's price line:** only "Hire one now for (Robux icon) 199."
+
 **Still to decide:**
-4. **A developer product, not a game pass** (section 4). With her levels, a pass no longer fits.
-5. **The wording** in section 5, including that the Robux offer's end is never announced.
-6. **Creating the product and putting it on sale:** her own yes, once the helper is built and
+5. **A developer product, not a game pass** (section 4). With her levels, a pass no longer fits.
+6. **The rest of the wording** in section 5, including the purchase window's name and description
+   (which still mention $15,000 at Level 17), and that the Robux offer's end is never announced.
+7. **The helper's look.**
+8. **Creating the product and putting it on sale:** her own yes, once the helper is built and
    tested and Roblox's rules have been read again.

@@ -1,7 +1,8 @@
 # Rowing: what the server does, and what each screen gets
 
-*(Gameplay Development, 2026-12-28. The plan Julie approved is [ROWING_PLAN.md](ROWING_PLAN.md). Written and tested on disk; **switched off,
-this part not in Studio.** The four courses were timed in Studio on 2026-12-29.)*
+*(Gameplay Development, 2026-12-28. The plan Julie approved is [ROWING_PLAN.md](ROWING_PLAN.md). **Switched off.** The four courses were timed
+in Studio on 2026-12-29. This part has been in Studio and on main since 2026-12-30, played there with rowing on in that Play only: section "Played in
+Studio".)*
 
 **The switch:** rowing opens for players when `Boats.OPEN` and `Levels.LEVEL_15` are both on (`Rowing.open()`). Until then there's no button,
 nothing in the phone, the medals or the messages, and no save is read or changed. The testers' panel can row before that; those rows give
@@ -122,9 +123,37 @@ version stays.
 **A run's end could ring somebody who was busy again.** When a new run began, the game gave calls back to everyone from the last one, also to a
 player who had started the forklift course since. A run now only ends its own pause (`CallService.endPause`). It's in the live game too, and rare.
 
-## To look at in Studio
+**Studio's own four:** `Net`, `Achievements`, `AchievementLogic` and the server's `init` don't have home buying's lines in Studio yet, on purpose.
+They got rowing's lines only, so their text isn't main's.
+
+## Played in Studio (2026-12-30)
+
+A test rower steered with the game's own stick, as a player does.
+
+| What | What happened |
+|---|---|
+| A version 5 save, well used, joins | It's moved to version 6 as before and nothing else changes. It holds nothing of rowing before the first row |
+| At Level 11 | The button says "Opens at Level 15"; pressing it does nothing |
+| At Level 15 | "Next: Two Laps"; the level card lists "Rowing on Commons Lake" |
+| First row, Two Laps | 100 Fitness XP, 25 XP, 10 points, the First Strokes medal, back on the deck |
+| Second, Buoy Weave | 140 and 35, 10 points; the button then says "Fitness reward again at 9:00 AM" |
+| Another in an hour whose two are used | 0 and 0, 10 points (the new hour giving the two back is in the tests, not played) |
+| The 10th row | The Lake Regular medal, and the next boat is the club boat |
+| The 20th | 200 points: `cedarbrook` true, once |
+| "Stop rowing" | Back on the deck, nothing gained, nothing lost, the next course's turn |
+| A reset in the boat | The boat's gone, calls are back, nothing lost |
+| Pressed on a job, and in a run | "Finish your job first, then row", "Finish your run first, then row"; calls come back when the run is left |
+| Pressed while a call rings | The call is turned down, no star lost, and they're in the boat |
+| Leaving in the middle of a row | The save is as it was a moment before; loaded again, nothing changes |
+
+No errors on either side. Money never changed.
+
+**For whoever listens to `BoatUpdate`:** only `BoatController` may. The engine keeps a player's first "Begin" until somebody listens, and the boat
+controls begin listening after it's sent; another listener would take it, and the first row would have no controls.
+
+## Still to look at
 
 - The button on both phones: its words beside the run club's path, and under the thumb.
 - Every course's time, rowed by a person.
-- A row to its end, a stop halfway, a reset, leaving; the third row in an hour; the 10th and the 20th row (`DevAction` `SetRows`).
-- An old save, and two players on the lake.
+- Two players on the lake.
+- The new hour on the button, and Ms. Tran's message arriving on the phone.

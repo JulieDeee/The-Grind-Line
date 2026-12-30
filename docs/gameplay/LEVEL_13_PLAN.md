@@ -98,7 +98,7 @@ Counted by a script on the game's own rules and the real jobs, with the switch o
 | Town Hall, Mrs. Bennett | blow the forecourt's leaves; wash the portico and forecourt | 105 s, $220, 165 | Forecourt Leaf Clearing, Portico and Forecourt Wash |
 | Star Laundry | mow the front lawn; wash the dock apron | 180 s, $375, 265 | none: new at Level 13 |
 | Brightwater Linen | blow the plaza's leaves; wash the dock apron | 165 s, $345, 245 | none: new at Level 13 |
-| Lakeside | mow the tent yard and side lawn; wash the dock apron | 195 s, $405, 280 | none: new at Level 13 |
+| Lakeside | mow the tent yard and side lawn; wash the dock apron | 180 s, $375, 265 (to version 159: 195 s, $405, 280) | none: new at Level 13 |
 | The Copper Spoon | blow the terrace's leaves; wash the van court and service yard | 105 s, $220, 165 | none: new at Level 13 |
 
 - **This settles the overpaid leaf and washing jobs from Level 13 on.** Six Level 11 jobs pay for far more time
