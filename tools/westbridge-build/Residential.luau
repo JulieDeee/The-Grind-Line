@@ -1125,16 +1125,6 @@ local function craftsmanColumn(parent, base, height, trim)
 	return m
 end
 
--- (Level 15, 2026-12-29) A Willow Crescent home's railing: solid between its bars, or the route finder looks through
--- them and the gold trail leads straight at a railing instead of up the steps. Only its collision; it looks the same.
--- Studio only (CollisionFidelity can't change in a running game). In a plain build a railing is loose parts, left as is.
-local function solidRailing(...)
-	local rail = Pieces.railing(...)
-	if rail:IsA("PartOperation") or rail:IsA("MeshPart") then
-		rail.CollisionFidelity = Enum.CollisionFidelity.Box
-	end
-end
-
 local function smallHome(parent, n)
 	local home = shHome(n)
 	local h = frameOf(home.o)
@@ -1407,10 +1397,10 @@ local function smallHome(parent, n)
 	h.rect(porch, "Ceiling", 1.0, CZ + 0.7, W - 1.0, 0, beamTop - 0.1, beamTop, { color = rgb(214, 234, 236), finish = Build.Finish.Paint, collide = false })
 	local railH = 3.0
 	for _, run in { { SH.COLUMNS[1], SH.COLUMNS[2] }, { SH.COLUMNS[3], SH.COLUMNS[4] } } do
-		solidRailing(porch, CFrame.fromMatrix(h.P(run[1] + foot, F0, CZ), h.right, up), run[2] - run[1] - 2 * foot, railH, trim)
+		Pieces.railing(porch, CFrame.fromMatrix(h.P(run[1] + foot, F0, CZ), h.right, up), run[2] - run[1] - 2 * foot, railH, trim)
 	end
 	for _, cx in { SH.COLUMNS[1], SH.COLUMNS[4] } do
-		solidRailing(porch, CFrame.fromMatrix(h.P(cx, F0, -0.05), h.front, up), -0.05 - (CZ + foot), railH, trim)
+		Pieces.railing(porch, CFrame.fromMatrix(h.P(cx, F0, -0.05), h.front, up), -0.05 - (CZ + foot), railH, trim)
 	end
 	-- the shed roof, from the wall down onto the beam's outer edge and past it
 	local topY, t = F0 + 11.0, 0.6
@@ -1526,8 +1516,8 @@ local function smallHome(parent, n)
 	for k = 1, 3 do
 		h.rect(lot, "Step", bx0 - 3 + (k - 1), D, bx0, D + 3, G + (k - 1) * 0.5, G + k * 0.5, Look.stone)
 	end
-	solidRailing(lot, CFrame.fromMatrix(h.P(bx0 + 0.2, F0, D + 2.85), h.right, up), bx1 - bx0 - 0.4, railH, trim)
-	solidRailing(lot, CFrame.fromMatrix(h.P(bx1 - 0.15, F0, D + 0.1), h.back, up), 2.6, railH, trim)
+	Pieces.railing(lot, CFrame.fromMatrix(h.P(bx0 + 0.2, F0, D + 2.85), h.right, up), bx1 - bx0 - 0.4, railH, trim)
+	Pieces.railing(lot, CFrame.fromMatrix(h.P(bx1 - 0.15, F0, D + 0.1), h.back, up), 2.6, railH, trim)
 	h.rect(lot, "Patio", -5, D, bx0 - 3, D + 8, G + 0.1, G + 0.22, WB.Look.pavers)
 	Scene.place(lot, "Lantern", h.face(SH.BACK + SH.BACKDOOR.w / 2 + 1.2, D, h.back, F0) * CFrame.new(0, 6.4, 0.5))
 	-- the fence: cedar boards 5.6 high between posts round the back garden; the gate's way is open
