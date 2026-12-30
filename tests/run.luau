@@ -2597,10 +2597,11 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	end
 	eq(marks, 2, "2A's desk and dresser")
 	eq(cloth < 8, true, "the cloth, never past the server's own height check")
-	-- and from outside, never through the wall: only the reach over 4 is new, and it asks for a clear way
+	-- and never through a wall (QA, 2026-12-30: 12 Oak Ln's TV stand from the kitchen); what stands in the room is none
 	eq(
-		wc:find('return step%.surface == "Furniture"%s+and spot%.Y %- feetY >= 4%s+and wallBetween%(w, Vector3%.new%(root%.Position%.X, spot%.Y %+ 1, root%.Position%.Z%), spot%)') ~= nil
-			and wc:find("and not shutOff(spot)", 1, true) ~= nil,
+		wc:find('return step%.surface == "Furniture"%s+and wallBetween%(w, Vector3%.new%(root%.Position%.X, spot%.Y %+ 1, root%.Position%.Z%), spot, true%)') ~= nil
+			and wc:find("and not shutOff(spot)", 1, true) ~= nil
+			and wc:find('at%.Transparency < 1%s+and not %(at:FindFirstAncestor%("Furniture"%) or at:FindFirstAncestor%("LivingRoom"%)%)') ~= nil,
 		true,
 		"the cloth, not through a wall"
 	)
