@@ -92,6 +92,26 @@ local ASSETS = {
 		piece(m, "Body", V(0, 0, 0), V(1.6, 1.0, 1.1), rgb(190, 192, 196))
 		piece(m, "Door", V(-0.2, 0, -0.54), V(1.0, 0.7, 0.06), rgb(24, 26, 30))
 	end),
+	-- (the brewer's and the machine's depths and the faucet's size are assumed; the library lists width and height)
+	template("TCCoffeeBrewer", 1.7, 2.0, 1.4, function(m)
+		piece(m, "Body", V(0, 0.55, 0.2), V(1.7, 0.9, 1.0), rgb(60, 62, 66))
+		piece(m, "Tower", V(0, 0, 0.5), V(1.7, 2.0, 0.4), rgb(60, 62, 66))
+		piece(m, "Plate", V(0, -0.92, 0), V(1.7, 0.16, 1.4), rgb(60, 62, 66))
+		for _, x in { -0.42, 0.42 } do piece(m, "Carafe", V(x, -0.45, -0.15), V(0.8, 0.62, 0.62), rgb(58, 34, 22), "Cylinder", rbx.CFrame.Angles(0, 0, math.pi / 2)) end
+	end),
+	template("TradeFaucet", 0.5, 1.2, 0.9, function(m)
+		piece(m, "Post", V(0, 0, 0.3), V(1.2, 0.14, 0.14), CHROME, "Cylinder", rbx.CFrame.Angles(0, 0, math.pi / 2))
+		piece(m, "Spout", V(0, 0.55, -0.05), V(0.12, 0.12, 0.8), CHROME)
+	end),
+	template("TCVendingMachine", 3.4, 6.1, 2.8, function(m)
+		piece(m, "Body", V(0, 0, 0), V(3.4, 6.1, 2.8), rgb(28, 110, 78))
+		piece(m, "Window", V(-0.45, 0.5, -1.42), V(2.1, 4.2, 0.06), rgb(24, 30, 36))
+		for r = 0, 3 do
+			for k = 0, 3 do piece(m, "Item", V(-1.2 + k * 0.5, 2.0 - r * 1.0, -1.47), V(0.34, 0.6, 0.05), ({ rgb(214, 60, 50), rgb(240, 190, 60), rgb(70, 130, 200), rgb(236, 236, 230) })[(k + r) % 4 + 1]) end
+		end
+		piece(m, "Panel", V(1.15, 0.6, -1.42), V(0.7, 1.6, 0.06), rgb(206, 208, 212))
+		piece(m, "Tray", V(-0.45, -2.2, -1.42), V(2.1, 0.7, 0.06), rgb(24, 26, 30))
+	end),
 	template("CateringMiniFridge", 1.8, 2.8, 1.7, function(m)
 		piece(m, "Body", V(0, 0, 0), V(1.8, 2.8, 1.7), rgb(206, 208, 212))
 		piece(m, "Handle", V(0.7, 0.4, -0.88), V(0.08, 1.0, 0.08), rgb(90, 92, 96))
@@ -105,7 +125,7 @@ local ASSETS = {
 		piece(m, "Basin", V(0, 1.3, 0), V(2.9, 0.2, 2.1), rgb(246, 246, 244))
 	end),
 }
-local SOLID = { DiningSet = true, Sofa = true, Armchair = true, CateringMiniFridge = true, SawyerToilet = true, SawyerVanity = true }
+local SOLID = { TCVendingMachine = true, DiningSet = true, Sofa = true, Armchair = true, CateringMiniFridge = true, SawyerToilet = true, SawyerVanity = true }
 
 ----------------------------------------------------------------------------------------------------
 -- Studio's own calls the builder makes and this doesn't have
@@ -115,6 +135,16 @@ end
 rbx.implementMethod("Model", "GetBoundingBox", function(m) return bounds(m).CFrame, bounds(m).Size end)
 rbx.implementMethod("Model", "GetPivot", function(m) return bounds(m).CFrame end)
 rbx.implementMethod("Model", "GetScale", function() return 1 end)
+rbx.implementMethod("Model", "ScaleTo", function(m, k)
+	local from = bounds(m).CFrame
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			local at = from:Inverse() * p.CFrame
+			p.Size = p.Size * k
+			p.CFrame = from * (CF(at.X * k, at.Y * k, at.Z * k) * (CF(at.X, at.Y, at.Z):Inverse() * at))
+		end
+	end
+end)
 rbx.implementMethod("Model", "PivotTo", function(m, to)
 	local from = bounds(m).CFrame:Inverse()
 	for _, p in m:GetDescendants() do
@@ -122,7 +152,7 @@ rbx.implementMethod("Model", "PivotTo", function(m, to)
 	end
 end)
 
-local function build(source: string, chairs: number?, floor: string?): (any, any)
+local function build(source: string, floor: string?): (any, any)
 	local workspace = rbx.Instance.new("Folder")
 	local storage = rbx.Instance.new("Folder")
 	local assets = rbx.Instance.new("Folder")
@@ -145,7 +175,6 @@ local function build(source: string, chairs: number?, floor: string?): (any, any
 		return loaded[name]
 	end
 	local AC = env.require("Academy")
-	if chairs then AC.CHAIRS = chairs end
 	if floor then AC.ROOM_FLOOR = floor end
 	AC.shell()
 	AC.academy()

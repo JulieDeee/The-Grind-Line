@@ -30,26 +30,22 @@ local BEFORE = {
 	},
 }
 -- and with the new rooms: the numbers for Gameplay
-local function after(chairs: number): any
-	local place = {
-		{
-			name = "AcademyInside", y = FLOOR,
-			-- the lobby; the classroom inside its desks' chairs
-			areas = { A(-666.4, -648.6, -865.6, -833.2), A(-689.3, -668.8, -870.3, -850.6), A(-689.3, -683, -850.6, -837.3) },
-			keepOut = { A(-666.75, -660.8, -867.8, -857.4), A(-660.8, -656, -864.5, -856) },
-		},
-		{
-			name = "AcademyUpstairs", y = FF,
-			-- the hall and the lounge; the break room
-			areas = { A(-665.4, -648.6, -864.6, -833.8), A(-693.6, -667.6, -868.8, -850.6), A(-691, -678.6, -850.6, -832.9) },
-			keepOut = {},
-		},
-	}
-	if chairs == 8 then
-		for _, x in { -674.6, -682.6 } do table.insert(place[1].keepOut, A(x - 1.2, x + 1.2, -864.7, -856.3)) end
-	end
-	return place
-end
+local AFTER = {
+	{
+		name = "AcademyInside", y = FLOOR,
+		-- the lobby, the classroom, its driving practice end
+		areas = { A(-666.4, -648.6, -865.6, -833.2), A(-693.6, -667.6, -874.6, -850.6), A(-689.3, -678.6, -850.6, -836.8) },
+		-- behind the enrollment counter, its ServicePoint, the two rows' chairs
+		keepOut = { A(-666.75, -660.8, -867.8, -857.4), A(-660.8, -656, -864.5, -856), A(-677.9, -675.8, -868.9, -856.5), A(-687.95, -685.9, -868.9, -856.5) },
+	},
+	{
+		name = "AcademyUpstairs", y = FF,
+		-- the hall and the lounge, the break room, its kitchen end
+		areas = { A(-665.4, -648.6, -864.6, -833.8), A(-693.6, -667.6, -870.3, -850.6), A(-693.6, -678.6, -850.6, -835.6) },
+		-- the rug with the sofa and the armchairs, the two tables
+		keepOut = { A(-674.5, -667.4, -872.2, -860.6), A(-693.9, -688.5, -857.6, -852.2), A(-693.9, -688.5, -846.3, -840.9) },
+	},
+}
 
 local function within(list: { Area }, x: number, z: number): boolean
 	for _, a in list do
@@ -258,10 +254,9 @@ local function scene(file: string, model: any)
 end
 if what == "pictures" then
 	local dir, before = process.args[2], process.args[3]
-	local old, open, eight, vinyl = T.build(before), T.build(NEW, 0, "wood"), T.build(NEW, 8, "wood"), T.build(NEW, 0, "vinyl")
+	local old, open, vinyl = T.build(before), T.build(NEW, "wood"), T.build(NEW, "vinyl")
 	scene(dir .. "/old.json", old)
 	scene(dir .. "/open.json", open)
-	scene(dir .. "/eight.json", eight)
 	scene(dir .. "/vinyl.json", vinyl)
 	math.randomseed(12)
 	local random: any = { NextInteger = function(_, a, b) return math.random(a, b) end, NextNumber = function(_, a, b) return a + math.random() * (b - a) end }
@@ -284,7 +279,6 @@ if what == "pictures" then
 		end
 		return table.concat(out, " ")
 	end
-	local G = after(0)
 	local lines = {}
 	local function view(name: string, model: string, eye: string, at: string, fov: number, cut: string, players: string?, y: number?, spots: string?, gold: string?, size: string?)
 		table.insert(lines, `{dir}/{model}.json|{dir}/{name}.png|{eye}|{at}|{fov}|{size or "1280 760"}|20|{cut}|{players or ""}|{if y then y + 0.04 else ""}|{spots or ""}|{gold or ""}`)
@@ -293,49 +287,46 @@ if what == "pictures" then
 	local CUT0, CUT1 = "6.4 -5", "21.4 14"
 	-- from above, the walls cut off at 5.6
 	view("01-downstairs-today-above", "old", "-677 52 -827", "-675.5 0.8 -853", 46, CUT0, "-680 0.84 -851.5 270")
-	view("02-downstairs-classroom-above", "open", "-677 52 -827", "-675.5 0.8 -853", 46, CUT0, "-680 0.84 -859 300")
-	view("03-downstairs-with-8-chairs-above", "eight", "-677 52 -827", "-675.5 0.8 -853", 46, CUT0, "-686.4 0.84 -859 300")
-	view("04-upstairs-today-above", "old", "-677 67 -827", "-675.5 15.8 -853", 46, CUT1, "-680 15.84 -851.5 270")
-	view("05-upstairs-break-room-above", "open", "-677 67 -827", "-675.5 15.8 -853", 46, CUT1, "-680 15.84 -858 300")
+	view("02-classroom-above", "open", "-677 52 -827", "-675.5 0.8 -853", 46, CUT0, "-680.6 0.84 -854 300")
+	view("03-upstairs-today-above", "old", "-677 67 -827", "-675.5 15.8 -853", 46, CUT1, "-680 15.84 -851.5 270")
+	view("04-break-room-above", "open", "-677 67 -827", "-675.5 15.8 -853", 46, CUT1, "-682 15.84 -858 300")
 	-- at eye level
-	view("06-downstairs-today-hallway", "old", "-661 6 -851.4", "-680 4.6 -851.6", 66, GROUND, "-672 0.84 -851.5 270")
-	view("07-downstairs-way-in", "open", "-655.5 6.6 -853", "-680 4.4 -855.5", 66, GROUND, "-673.5 0.84 -854 290")
-	view("08-downstairs-screens-and-posters", "open", "-688.5 7.2 -856.5", "-667 4.2 -861.5", 80, GROUND, "-678 0.84 -860 90")
-	view("09-downstairs-with-8-chairs", "eight", "-688.5 7.2 -856.5", "-667 4.2 -861.5", 80, GROUND, "-679 0.84 -854.4 90")
-	view("10-downstairs-desks", "open", "-669 7.2 -852", "-690 3 -866", 74, GROUND, "-679 0.84 -860 290")
-	view("11-downstairs-forklift-end", "open", "-676 7.2 -862", "-687.5 3.4 -837", 74, GROUND, "-685.6 0.84 -846 190")
-	view("12-upstairs-today-classroom", "old", "-668.6 21.8 -854.6", "-686 18.6 -866", 74, UPPER, "-677 15.84 -855 260")
-	view("13-upstairs-way-in", "open", "-661.5 22 -853.6", "-684 18.6 -856.5", 70, UPPER, "-677.5 15.84 -858 290")
-	view("14-upstairs-tables", "open", "-672 22.2 -853", "-686 17.6 -870", 74, UPPER, "-682 15.84 -862 320")
-	view("15-upstairs-kitchenette", "open", "-676.5 22.2 -863", "-689 17.8 -840", 74, UPPER, "-686.6 15.84 -846 200")
+	view("05-downstairs-today-hallway", "old", "-661 6 -851.4", "-680 4.6 -851.6", 66, GROUND, "-672 0.84 -851.5 270")
+	view("06-classroom-way-in", "open", "-654.5 6.6 -853.2", "-680 5 -855", 66, GROUND, "-671 0.84 -854 290")
+	view("07-classroom-facing-the-screen", "open", "-692.6 7.6 -853", "-668 4 -863.5", 76, GROUND, "-681.2 0.84 -853.6 100")
+	view("08-classroom-from-the-front", "open", "-668.4 7.4 -872.6", "-687 2.8 -857", 78, GROUND, "-681 0.84 -871.6 200")
+	view("09-classroom-driving-practice", "open", "-684.6 7.2 -854.5", "-684.4 4.6 -834", 80, GROUND, "-686 0.84 -843 200")
+	view("10-upstairs-today-classroom", "old", "-668.6 21.8 -854.6", "-686 18.6 -866", 74, UPPER, "-677 15.84 -855 260")
+	view("11-break-room-way-in", "open", "-660.5 22 -853.4", "-684 18.8 -857", 68, UPPER, "-676.5 15.84 -858 290")
+	view("12-break-room-sofa-and-windows", "open", "-684.8 22.4 -853", "-677 17.4 -872", 80, UPPER, "-681 15.84 -864.5 20")
+	view("13-break-room-kitchen", "open", "-676 22.4 -861.5", "-687.5 18 -838", 74, UPPER, "-684 15.84 -845 180")
 	-- the floors, with a call's dust and the gold trail on them
-	local eye, at = "-669.5 7.4 -851.8", "-682.5 1.2 -859"
-	local GOLD = trail({ { -664, -853.5 }, { -672, -854 }, { -679, -857 }, { -684, -864 } })
-	view("16-floor-today", "old", "-668.4 7.4 -853.9", "-679.5 1.2 -863", 70, GROUND, "", FLOOR, dust(old, BEFORE[1]), trail({ { -668.5, -855 }, { -679, -855.4 }, { -690, -859 } }), "900 640")
-	view("17-floor-wood", "open", eye, at, 70, GROUND, "", FLOOR, dust(open, G[1]), GOLD, "900 640")
-	view("18-floor-vinyl", "vinyl", eye, at, 70, GROUND, "", FLOOR, dust(vinyl, G[1]), GOLD, "900 640")
-	view("19-upstairs-vinyl", "vinyl", "-672 22.2 -853", "-686 17.6 -870", 74, UPPER, "-682 15.84 -862 320")
+	local eye, at = "-668.4 8.4 -851.4", "-681 0.8 -861"
+	local GOLD = trail({ { -664, -853.5 }, { -672, -853.6 }, { -680.8, -855 }, { -680.8, -871 } })
+	view("14-floor-today", "old", "-668.4 7.4 -853.9", "-679.5 1.2 -863", 70, GROUND, "", FLOOR, dust(old, BEFORE[1]), trail({ { -668.5, -855 }, { -679, -855.4 }, { -690, -859 } }), "900 640")
+	view("15-floor-wood", "open", eye, at, 74, GROUND, "", FLOOR, dust(open, AFTER[1]), GOLD, "900 640")
+	view("16-floor-vinyl", "vinyl", eye, at, 74, GROUND, "", FLOOR, dust(vinyl, AFTER[1]), GOLD, "900 640")
+	view("17-break-room-vinyl", "vinyl", "-684.8 22.4 -853", "-677 17.4 -872", 80, UPPER, "-681 15.84 -864.5 20")
 	fs.writeFile(dir .. "/views.txt", table.concat(lines, "\n"))
 	print(#lines, "views")
 	return
 end
 
 local TO = {
-	{ ["the screens"] = { -671, -862 }, ["the middle"] = { -678.6, -860 }, ["the west desks"] = { -686.4, -860 }, ["the forklift end"] = { -686.15, -843 }, ["the stair's foot"] = { -664.4, -873 } },
-	{ ["the tables"] = { -683.5, -870 }, ["the west window"] = { -689.5, -860 }, ["the kitchenette"] = { -688, -843 }, ["the vending machine"] = { -688, -837 } },
+	{ ["the front of the class"] = { -670.6, -862 }, ["between the rows"] = { -680.7, -862.7 }, ["the back"] = { -690.9, -862.7 }, ["the north side"] = { -681, -871.9 }, ["the simulator"] = { -683, -840 }, ["the stair's foot"] = { -664.4, -873 } },
+	{ ["the kitchenette"] = { -685.5, -838.5 }, ["the west tables"] = { -684.5, -854 }, ["the window counter"] = { -685, -867 }, ["the sofa corner"] = { -677.3, -867 } },
 }
 local OLD_TO = {
 	{ ["the briefing's front"] = { -690.3, -864.7 }, ["the back row"] = { -670, -864.7 }, ["the kitchenette"] = { -689.5, -843 }, ["the stair's foot"] = { -664.4, -873 }, ["the corridor"] = { -680, -851.5 } },
 	{ ["the driving screen"] = { -690.5, -864.7 }, ["the last row"] = { -669, -864.7 }, ["the forklift end"] = { -691, -841 }, ["the corridor"] = { -680, -851.5 } },
 }
 if what == "plan" then
-	require("./academy-rooms-plan" :: any)(T, NEW, process.args[2], process.args[3], after, cells)
+	require("./academy-rooms-plan" :: any)(T, NEW, process.args[2], process.args[3])
 	return
 end
 
-local open = T.build(NEW, 0, "wood")
-report("the new rooms, the middle open", open, after(0), TO)
-report("the new rooms, with 8 briefing chairs", T.build(NEW, 8, "wood"), after(8), TO)
+local open = T.build(NEW, "wood")
+report("the new rooms", open, AFTER, TO)
 if what then
 	local old = T.build(what)
 	report("as it is today", old, BEFORE, OLD_TO)

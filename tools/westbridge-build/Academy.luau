@@ -35,7 +35,7 @@
 --   Academy    the rooms: the lobby and enrollment counter; one open room on each floor (Julie,
 --              2026-12-30): the classroom downstairs, which doubles as the briefing room, and the
 --              break room upstairs; restrooms, instructors' offices; furniture, service points.
---              AC.CHAIRS and AC.ROOM_FLOOR are Julie's two choices.
+--              AC.ROOM_FLOOR is Julie's choice.
 --   Yard       markings, the inspection and securement canopy, the flatbed deck and gear rack, the
 --              skills pad's lanes and cones, the fleet shed, yard lights, signs, gate 2's gate.
 --   Fleet      two vans, two box trucks, two day cabs with 28-ft pups, with the academy's livery.
@@ -138,7 +138,6 @@ local ROOM_FLOORS = {
 	vinyl = { name = "Vinyl", look = { color = rgb(152, 159, 163), finish = { material = Enum.Material.SmoothPlastic } } },
 }
 AC.ROOM_FLOOR = "wood" -- or "vinyl"
-AC.CHAIRS = 0 -- the loose briefing chairs in the classroom's middle: 0, or 8 in two rows (20 today; none comes out without Julie's yes)
 local TILE = { color = rgb(226, 228, 228), finish = { material = Enum.Material.SmoothPlastic } }
 local FLOORW = { color = rgb(128, 134, 142), finish = { material = Enum.Material.Concrete }, reflectance = 0.03 }
 local OAK = { color = rgb(196, 160, 116), finish = Build.Finish.Wood }
@@ -1343,6 +1342,12 @@ local function panel(parent, x, z, y, range)
 	return p
 end
 
+-- The name over an open room's way in, on the lobby's side
+local function roomSign(parent, text, y)
+	local s = R(parent, "RoomSign", -666.75, -856.6, -666.6, -851.2, y + 9.35, y + 10.55, GREEN)
+	words(s, FACE.E, { { text, WHITE_T, 0.12, 0.88 } }, 50)
+end
+
 function AC.academy()
 	local m = section("Academy")
 	local zS = SPLIT - 0.5 -- the partition's north face
@@ -1445,50 +1450,19 @@ function AC.academy()
 	lamp(ll, Enum.NormalId.Bottom, 0.9, 22)
 
 	-- the classroom, which doubles as the briefing room (Julie, 2026-12-30: "downstairs i would make the classroom
-	-- only (could double as a breifing room), upstairs should be the break room"). The driving and the forklift
-	-- classes' desks came down from the first floor and stand along the walls, their learners facing the wall, so the
-	-- middle is open (22 x 20). For a briefing they turn their chairs round to the screens.
+	-- only (could double as a breifing room), upstairs should be the break room"): two rows of four at the forklift
+	-- class's two desks, facing the one screen on the lobby's wall; 6 clear between everything, all the way round.
 	local cr = WB.model(gf, "Classroom")
-	-- the front: two screens side by side on the lobby's wall (they hung in front of windows before), and the lectern
-	screen(cr, -667.45, -873.2, -667.25, -866.2, Y0 + 4.2, Y0 + 8.8, "W", { { "TODAY'S BRIEFING", WHITE_T, 0.08, 0.26 }, { "Pre-trip inspection · the walk-round", WHITE_T, 0.34, 0.5 }, { "Pad: straight-line and offset backing", WHITE_T, 0.56, 0.72 }, { "Docks: coupling, backing, load securement", WHITE_T, 0.78, 0.94 } })
-	screen(cr, -667.45, -865.8, -667.25, -858.8, Y0 + 4.2, Y0 + 8.8, "W", { { "CLASS A · CITY ROUTE", WHITE_T, 0.08, 0.26 }, { "Gate 2 · Commerce Way · the Service Road", WHITE_T, 0.34, 0.5 }, { "Gateway Drive · the Loop · back to gate 2", WHITE_T, 0.56, 0.72 }, { "Right turns: wait for the whole street", WHITE_T, 0.78, 0.94 } })
-	WB.rect(cr, "Lectern", -668.6, -866.7, -667.5, -865.3, Y0, Y0 + 3.8, OAK)
+	roomSign(cr, "CLASSROOM", Y0)
+	screen(cr, -667.45, -868.7, -667.25, -858.8, Y0 + 3.8, Y0 + 9.6, "W", { { "TODAY'S BRIEFING", WHITE_T, 0.08, 0.26 }, { "Pre-trip inspection · the walk-round", WHITE_T, 0.34, 0.5 }, { "Pad: straight-line and offset backing", WHITE_T, 0.56, 0.72 }, { "Docks: coupling, backing, load securement", WHITE_T, 0.78, 0.94 } })
+	WB.rect(cr, "Lectern", -668.7, -871.3, -667.5, -869.9, Y0, Y0 + 3.8, OAK)
+	for _, x in { -675.9, -685.95 } do
+		desk(cr, x, -868.9, x + 2.2, -856.5, Y0)
+		for k = 0, 3 do prop(cr, "CateringConferenceChair", V(x - 0.95, Y0, -867.2 + k * 3), V(1, 0, 0), nil, "soft") end
+	end
 	station(cr, "Classroom", 1, "Academy", { Room = "Classroom" })
-	servicePoint(gf, IN.x0 + 1, IN.z0 + 1, -668, -854, "Briefing", Y0)
-	if AC.CHAIRS == 8 then
-		-- two rows of four facing the screens, 6 clear all round each
-		for _, x in { -674.6, -682.6 } do
-			for k = 0, 3 do prop(cr, "CateringConferenceChair", V(x, Y0, -863.5 + k * 2), V(1, 0, 0), nil, "soft") end
-		end
-	end
-	-- the driving desks: two on the west wall, one on the north wall beside the simulator; four seats at each
-	local dc = WB.model(cr, "DrivingDesks")
-	for _, z0 in { -874.8, -859 } do
-		desk(dc, -693.9, z0, -691.5, z0 + 14.6, Y0)
-		for k = 0, 3 do
-			local z = z0 + 2.05 + k * 3.5
-			monitor(dc, -693.2, z, Y0 + 3.2, "E")
-			prop(dc, "CateringConferenceChair", V(-690.5, Y0, z), V(-1, 0, 0), nil, "soft")
-		end
-	end
-	desk(dc, -689.2, -874.9, -674.6, -872.5, Y0)
-	for k = 0, 3 do
-		local x = -687.3 + k * 3.5
-		monitor(dc, x, -874.2, Y0 + 3.2, "S")
-		prop(dc, "CateringConferenceChair", V(x, Y0, -871.5), V(0, 0, -1), nil, "soft")
-	end
-	-- (its centre 1.2 west of the first build's, so the angled right-hand screen stays inside the wall)
-	local sim = WB.model(cr, "DrivingSimulator")
-	local SX = -671.2
-	K.chair(sim, V(SX, Y0, -872), V(0, 0, -1))
-	Build.part(sim, "Wheel", V(0.2, 1.6, 1.6), CFrame.new(SX, Y0 + 3.6, -873.4) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.rad(20)), { color = rgb(26, 26, 28), shape = CYL })
-	for _, a in { -1, 0, 1 } do
-		local cfr = CFrame.new(SX + a * 2.6, Y0 + 5.2, -874.6 + math.abs(a) * 0.4) * CFrame.Angles(0, -a * 0.5, 0)
-		Build.part(sim, "SimScreen", V(2.6, 1.6, 0.12), cfr, { color = rgb(40, 70, 110), finish = { material = Enum.Material.Neon }, shadow = false })
-	end
-	WB.rect(sim, "Desk", SX - 2.5, -875, SX + 2.5, -873.6, Y0, Y0 + 3.2, DARK)
-	station(sim, "DrivingSimulator", 1, "Academy")
-	station(dc, "Classroom", 2, "Academy", { Room = "Classroom" })
+	servicePoint(gf, IN.x0 + 1, IN.z0 + 1, -668, -863, "Briefing", Y0)
+	servicePoint(gf, IN.x0 + 1, -862.4, -668, -851, "ForkliftClass", Y0)
 	-- posters on the restrooms' wall, facing the room: the walk-round, securing a load, the big trucks' blind spots
 	local TEAL = rgb(0, 104, 74)
 	poster(cr, -850.25, -676.2, Y0 + 6.4, TEAL, "PRE-TRIP INSPECTION", "Walk round before every trip", {
@@ -1497,21 +1471,37 @@ function AC.academy()
 		"Block, brace or tie down every load", "Tiedown limits: at least half the load's weight", "Enough tiedowns for the load's length", "Recheck within the first 50 miles", "Then every 3 hours or 150 miles" }, true)
 	poster(cr, -850.25, -669.3, Y0 + 6.4, rgb(196, 120, 20), "TRUCK BLIND SPOTS", "Big vehicles can't see everyone", {
 		"In front: up to 20 feet", "Behind: up to 30 feet", "Both sides, the right one widest", "Can't see the mirrors? The driver can't see you", "Wide right turns: never squeeze in" }, true)
-	servicePoint(gf, IN.x0 + 1, IN.z0 + 1, -668, -854, "DrivingClass", Y0)
-	-- the forklift end: the screen and one desk on the warehouse's wall, one on the restrooms' wall under its posters
-	local fc = WB.model(cr, "ForkliftDesks")
-	screen(fc, -692.4, zS - 0.2, -681.4, zS, Y0 + 3.6, Y0 + 10.0, "N", { { "FORKLIFT SAFETY", WHITE_T, 0.08, 0.28 }, { "The load centre and the stability triangle", WHITE_T, 0.36, 0.56 }, { "Forks low, tilt back, look where you travel", WHITE_T, 0.64, 0.84 } })
-	desk(fc, -693.6, -835.1, -681.1, -832.7, Y0)
-	for k = 0, 2 do prop(fc, "CateringConferenceChair", V(-690.9 + k * 3.5, Y0, -836.1), V(0, 0, 1), nil, "soft") end
-	desk(fc, -680.8, -849.3, -678.4, -836.8, Y0)
-	for k = 0, 2 do prop(fc, "CateringConferenceChair", V(-681.8, Y0, -846.5 + k * 3.5), V(1, 0, 0), nil, "soft") end
-	station(fc, "Classroom", 3, "Academy", { Room = "Classroom" })
-	-- posters on the restrooms' west wall: operating safely, the truck's capacity
-	poster(fc, -678.25, -845.5, Y0 + 6.4, rgb(196, 30, 40), "FORKLIFT SAFETY", "Certified operators only", {
+	-- the south-west end, the driving practice: a desk of four computers under the west window, and the driving
+	-- simulator in the corner, under the city route's screen
+	local dc = WB.model(cr, "DrivingPractice")
+	desk(dc, -693.9, -849.2, -691.5, -834.6, Y0)
+	for k = 0, 3 do
+		local z = -847.15 + k * 3.5
+		monitor(dc, -693.2, z, Y0 + 3.2, "E")
+		prop(dc, "CateringConferenceChair", V(-690.5, Y0, z), V(-1, 0, 0), nil, "soft")
+	end
+	-- (its back to the warehouse's wall; the angled left-hand screen stays inside the restrooms' wall)
+	local sim = WB.model(dc, "DrivingSimulator")
+	local SX = -682.1
+	local sf = CFrame.new(SX, Y0, zS) * CFrame.Angles(0, math.pi, 0) -- (z: out from the wall)
+	K.chair(sim, V(SX, Y0, zS - 3), V(0, 0, 1))
+	Build.part(sim, "Wheel", V(0.2, 1.6, 1.6), sf * CFrame.new(0, 3.6, 1.6) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.rad(20)), { color = rgb(26, 26, 28), shape = CYL })
+	for _, a in { -1, 0, 1 } do
+		Build.part(sim, "SimScreen", V(2.6, 1.6, 0.12), sf * CFrame.new(a * 2.6, 5.2, 0.4 + math.abs(a) * 0.4) * CFrame.Angles(0, -a * 0.5, 0), { color = rgb(40, 70, 110), finish = { material = Enum.Material.Neon }, shadow = false })
+	end
+	WB.rect(sim, "Desk", SX - 2.5, zS - 1.4, SX + 2.5, zS, Y0, Y0 + 3.2, DARK)
+	screen(dc, -688, zS - 0.2, -678.8, zS, Y0 + 6.8, Y0 + 11.8, "N", { { "CLASS A · CITY ROUTE", WHITE_T, 0.08, 0.26 }, { "Gate 2 · Commerce Way · the Service Road", WHITE_T, 0.34, 0.5 }, { "Gateway Drive · the Loop · back to gate 2", WHITE_T, 0.56, 0.72 }, { "Right turns: wait for the whole street", WHITE_T, 0.78, 0.94 } })
+	station(sim, "DrivingSimulator", 1, "Academy")
+	station(dc, "Classroom", 2, "Academy", { Room = "Classroom" })
+	servicePoint(gf, IN.x0 + 1, -849, -679, -834, "DrivingClass", Y0)
+	-- the forklift wall, on the restrooms' west wall: the safety screen between its two posters
+	local fc = WB.model(cr, "ForkliftWall")
+	screen(fc, -678.45, -846.4, -678.25, -838.5, Y0 + 4.2, Y0 + 8.8, "W", { { "FORKLIFT SAFETY", WHITE_T, 0.08, 0.28 }, { "The load centre and the stability triangle", WHITE_T, 0.36, 0.56 }, { "Forks low, tilt back, look where you travel", WHITE_T, 0.64, 0.84 } })
+	poster(fc, -678.25, -848.3, Y0 + 6.4, rgb(196, 30, 40), "FORKLIFT SAFETY", "Certified operators only", {
 		"Inspect the truck before each shift", "Seat belt on, every time", "Forks low, mast tilted back", "Horn at doors and blind corners", "No passengers, no riders" })
-	poster(fc, -678.25, -840.5, Y0 + 6.4, rgb(196, 120, 20), "LOAD CAPACITY", "Know the limit before you lift", {
+	poster(fc, -678.25, -836.6, Y0 + 6.4, rgb(196, 120, 20), "LOAD CAPACITY", "Know the limit before you lift", {
 		"Read the data plate first", "Ratings assume a 24-inch load center", "Keep the load low, against the backrest", "On ramps, the load faces uphill", "Never travel with the load raised" })
-	servicePoint(gf, IN.x0 + 1, -849, -679, -834, "ForkliftClass", Y0)
+	station(fc, "Classroom", 3, "Academy", { Room = "Classroom" })
 	-- the restrooms (two, both accessible)
 	local wc = WB.model(gf, "Restrooms")
 	for i, z in { { -849.5, -841.6 }, { -841.4, -833 } } do
@@ -1522,17 +1512,60 @@ function AC.academy()
 		words(s, FACE.E, { { "RESTROOM", WHITE_T, 0.1, 0.9 } }, 60)
 	end
 
-	-- first floor: the break room. The kitchenette, the fridge and the vending machine in one line on the west wall,
-	-- the two tables by the north windows, the rest open
+	-- first floor: the staff break room. On the warehouse's wall the kitchenette (the Office Park's design) and the
+	-- vending machine; the two tables by the west windows; a counter with four chairs at the north windows (one of
+	-- the driving class's desks); a sofa and two armchairs round a low table in the window corner
 	local bk = WB.model(ff, "BreakRoom")
-	WB.rect(bk, "Counter", IN.x0, -849, IN.x0 + 2.4, -838, Y1, Y1 + 3.1, LINING)
-	WB.rect(bk, "CounterTop", IN.x0, -849.2, IN.x0 + 2.6, -837.8, Y1 + 3.1, Y1 + 3.3, OAK)
-	prop(bk, "CateringMicrowave", V(IN.x0 + 1.2, Y1 + 3.3, -846.5), V(1, 0, 0), nil, "tiny")
-	prop(bk, "CateringMiniFridge", V(IN.x0 + 1.2, Y1, -836.8), V(1, 0, 0), nil, "solid")
-	for _, x in { -691, -676 } do prop(bk, "DiningSet", V(x, Y1, -872), V(0, 0, 1), nil, "solid") end
-	R(bk, "VendingMachine", IN.x0, -835.7, IN.x0 + 2.4, -832.7, Y1, Y1 + 6.4, { color = rgb(196, 30, 40), finish = Build.Finish.Metal })
-	R(bk, "VendingGlass", IN.x0 + 2.4, -835.3, IN.x0 + 2.45, -833.1, Y1 + 2.4, Y1 + 5.8, { color = rgb(200, 230, 255), finish = { material = Enum.Material.Neon }, transparency = 0.3, shadow = false })
-	servicePoint(ff, IN.x0 + 3, -849, -679, -834, "BreakRoom", Y1)
+	roomSign(bk, "BREAK ROOM", Y1)
+	local kt = WB.model(bk, "Kitchenette")
+	local KX0, KX1 = -693.9, -682
+	WB.rect(kt, "Kick", KX0 + 2, zS - 2.45, KX1, zS, Y1, Y1 + 0.4, DARK)
+	WB.rect(kt, "Body", KX0 + 2, zS - 2.6, KX1, zS, Y1 + 0.4, Y1 + 3.1, LINING)
+	WB.rect(kt, "FridgeBay", KX0, zS - 0.2, KX0 + 2, zS, Y1, Y1 + 3.1, LINING)
+	WB.rect(kt, "Top", KX0, zS - 2.7, KX1, zS, Y1 + 3.1, Y1 + 3.3, OAK)
+	for x = KX0 + 4.45, KX1 - 2, 2.45 do -- the doors' joints
+		R(kt, "Joint", x, zS - 2.62, x + 0.05, zS - 2.6, Y1 + 0.5, Y1 + 3.0, deco(rgb(150, 150, 146)))
+	end
+	prop(kt, "CateringMiniFridge", V(KX0 + 1, Y1, zS - 1.8), V(0, 0, -1), nil, "solid")
+	R(kt, "Basin", -689.6, zS - 2.1, -687.8, zS - 0.6, Y1 + 3.26, Y1 + 3.31, { color = STEEL.color, finish = STEEL.finish, collide = false, shadow = false })
+	prop(kt, "TradeFaucet", V(-688.7, Y1 + 3.3, zS - 0.45), V(0, 0, -1), nil, "tiny")
+	prop(kt, "TCCoffeeBrewer", V(-685.8, Y1 + 3.3, zS - 1.1), V(0, 0, -1), 0.75, "tiny")
+	prop(kt, "CateringMicrowave", V(-683.4, Y1 + 3.3, zS - 1.2), V(0, 0, -1), nil, "tiny")
+	WB.rect(kt, "WallCabinets", KX0, zS - 1.3, KX1, zS, Y1 + 6.2, Y1 + 8.6, LINING)
+	for x = KX0 + 2.38, KX1 - 1, 2.38 do
+		R(kt, "Joint", x, zS - 1.32, x + 0.05, zS - 1.3, Y1 + 6.3, Y1 + 8.5, deco(rgb(150, 150, 146)))
+	end
+	WB.rect(kt, "Splashback", KX0, zS - 0.04, KX1, zS, Y1 + 3.3, Y1 + 6.2, TILE)
+	-- (the library's machine; pushed back to the wall by its own depth)
+	local vm = prop(bk, "TCVendingMachine", V(-680.1, Y1, zS - 1.8), V(0, 0, -1), nil, "solid")
+	if vm then
+		local c, sz = vm:GetBoundingBox()
+		vm:PivotTo(CFrame.new(0, 0, zS - 0.05 - (c.Position.Z + sz.Z / 2)) * vm:GetPivot())
+	end
+	for _, z in { -854.9, -843.6 } do prop(bk, "DiningSet", V(-691.2, Y1, z), V(0, 0, 1), nil, "solid") end
+	desk(bk, -693.9, -874.9, -679.3, -872.5, Y1)
+	for k = 0, 3 do prop(bk, "CateringConferenceChair", V(-691.85 + k * 3.5, Y1, -871.5), V(0, 0, -1), nil, "soft") end
+	local st = WB.model(bk, "Seating")
+	WB.rect(st, "Rug", -674.2, -872, -667.4, -864.2, Y1 + 0.04, Y1 + 0.1, { color = rgb(122, 140, 128), finish = { material = Enum.Material.Fabric } })
+	prop(st, "Sofa", V(-670.6, Y1 + 0.04, -873.4), V(0, 0, 1), nil, "solid")
+	WB.rect(st, "LowTable", -672.5, -870.3, -668.7, -868.6, Y1 + 0.1, Y1 + 1.4, OAK)
+	for _, x in { -672.3, -669.1 } do prop(st, "Armchair", V(x, Y1 + 0.1, -865.4), V(0, 0, -1), nil, "solid") end
+	prop(st, "HousePlant", V(-676.4, Y1, -873.7), V(0, 0, 1), nil, "soft")
+	prop(st, "HousePlant", V(-668.6, Y1, -861.9), V(-1, 0, 0), nil, "soft")
+	-- the notice board on the offices' wall
+	local nb = WB.model(bk, "NoticeBoard")
+	R(nb, "Frame", -676.1, -850.35, -669.9, -850.25, Y1 + 4.5, Y1 + 8.3, OAK)
+	local cork = R(nb, "Cork", -675.9, -850.38, -670.1, -850.35, Y1 + 4.7, Y1 + 8.1, deco(rgb(190, 150, 104)))
+	words(cork, FACE.N, { { "STAFF NOTICES", INK_T, 0.05, 0.2 } }, 50)
+	for _, n in {
+		{ -675.6, -673.9, 4.95, 7.1, "PLEASE", "WASH", "YOUR CUP" },
+		{ -673.6, -672.0, 5.3, 7.2, "FRIDGE", "EMPTIED", "FRIDAYS" },
+		{ -671.7, -670.3, 5.0, 7.0, "PUSH IN", "YOUR", "CHAIR" },
+	} do
+		local note = R(nb, "Note", n[1], -850.4, n[2], -850.38, Y1 + n[3], Y1 + n[4], deco(rgb(250, 250, 244)))
+		words(note, FACE.N, { { n[5], INK_T, 0.12, 0.36, font = BODY_B }, { n[6], INK_T, 0.38, 0.62, font = BODY_B }, { n[7], INK_T, 0.64, 0.88, font = BODY_B } }, 60)
+	end
+	servicePoint(ff, IN.x0 + 3, -849, -679, -835.5, "BreakRoom", Y1)
 	-- the instructors' offices
 	local of = WB.model(ff, "Offices")
 	for i, z in { { -849.5, -841.6 }, { -841.4, -833 } } do
@@ -1543,7 +1576,7 @@ function AC.academy()
 		WB.rect(o, "Cabinet", -669.5, z[2] - 2.6, -667.3, z[2] - 0.4, Y1, Y1 + 4.2, { color = rgb(190, 194, 198), finish = Build.Finish.Metal })
 		prop(o, "HousePlant", V(-676.5, Y1, z[2] - 1.2), V(0, 0, 1), nil, "soft")
 		station(o, "InstructorOffice", i, "Academy")
-		local s = R(of, "Sign", -666.7, (i == 1 and -848.5 or -839.5) - 1.6, -666.6, (i == 1 and -848.5 or -839.5) - 0.2, Y1 + 5, Y1 + 6.2, GREEN)
+		local s = R(of, "Sign", -666.7, (i == 1 and -848.5 or -839.5) - 1.4, -666.6, (i == 1 and -848.5 or -839.5) - 0.2, Y1 + 5, Y1 + 6.2, GREEN)
 		words(s, FACE.E, { { "INSTRUCTORS", WHITE_T, 0.1, 0.9 } }, 60)
 	end
 	-- the first-floor lounge at the stair: armchairs, a plant, the day's board
