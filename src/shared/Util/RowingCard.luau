@@ -96,7 +96,9 @@ function RowingCard.fitness(
 	-- (the rewards are back once the hour is over, without asking the server)
 	local closed = view.againAt ~= nil and now < view.againAt
 	local left = if view.againAt then nil else view.rewardsLeft
-	local gives = table.concat(xpParts(view.next.fitnessXp, view.next.playerXp), " · ")
+	-- (on the water: what this row gives; the server's `next` is already the one after it)
+	local row = view.rowing and Rowing.REWARDS[view.rowing] or view.next
+	local gives = table.concat(xpParts(row.fitnessXp, row.playerXp), " · ")
 	return {
 		locked = level < view.level,
 		level = view.level,
