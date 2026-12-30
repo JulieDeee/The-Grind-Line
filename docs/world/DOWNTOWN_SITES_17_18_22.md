@@ -198,24 +198,28 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 ## 3. The small business premises (site 22)
 
+Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Development's four points of 2026-12-30: the sign, the glass, identical units, and room at the doors and for work vehicles.
+
 ### 3.1 Where, and how big
 
 - **One building of six units** on Commerce Way's south side (x 215 to 395, z −797 to −830), between Restaurant Row's drive and the offices (site 23).
 - **Each unit is 30 wide, 33 deep and 14 high**, with a front walk of 6 to the sidewalk and a back walk of 6.
-- **Behind: the car park**, 30 stalls and 6 loading bays:
-  - next to the building, for each unit, a stall, a loading bay of 12 at the roller door and a stall (12 stalls, 2 of them accessible);
-  - a two-way aisle of 13;
-  - a second row of 18 stalls, a turning head at the east end;
-  - a planted strip with maples and lot lamps along the south edge.
-- **The way in:** the new drive at the west end (16, two way), shared with Restaurant Row's vans.
+- **Behind: the car park**, 26 stalls (14 of them for work vehicles) and 6 loading bays:
+  - **row A, next to the building:** for each unit, a stall, a loading bay of 12 × 22 at its roller door and a stall. That's 12 stalls, 2 of them accessible, all 22 deep, so the work pickup (21.1 long) and the van (19.65) fit.
+  - **a two-way aisle of 16**, so a van can back into a bay;
+  - **row B: 14 stalls for work vehicles**, 11 × 22 (the van is 8.73 wide, so its doors still open), then a turning head of 26 at the east end;
+  - **a planted strip of 4** along the south edge, with maples in grates and three lot lamps.
+- **Box trucks** (31 long) are longer than a bay. If a business needs one, T&L checks where it stands.
+- **The way in:** the new drive at the west end (16, two way), shared with Restaurant Row's vans. It reaches both the lane and the car park's aisle.
 
 ### 3.2 The look
 
 - **The front, on Commerce Way:**
-  - pale stone piers and coping, glazed shopfronts with a door in the middle of each;
+  - pale stone piers and coping, a glazed shopfront with a double door (5 wide) in the middle of each unit;
   - one long dark bronze canopy;
-  - a bronze name band over each unit;
-  - blue-grey glass: the offices' look, one tall storey.
+  - a bronze **sign panel** over each unit (26 × 2.4), readable from the street;
+  - **frosted glass** in every pane, the same for everyone;
+  - the offices' colours, one tall storey.
 - **The back, on the car park:**
   - light grey ribbed cladding over a charcoal brick base;
   - for each unit, a roller door of 10 × 10 and a staff door under a small canopy (its light glows by its material);
@@ -223,28 +227,38 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 ### 3.3 Shared, as homes (Julie: "Yes, share units")
 
-- **Several players have the same unit.** Each sees their own business inside and their own name on the sign; only the owner and their guests go in.
-- **Everyone else sees the unit's number** and blinds in the windows.
+- **Several players have the same unit.** Each sees their own inside; only the owner and their guests go in.
+- **Outside, everything is the same for everyone except the sign panel:**
+  - each owner sees their own business's name on it;
+  - everyone else sees the unit's number ("UNIT 3").
+- **Frosted glass, front and back**, so nobody sees an inside that isn't theirs. The homes' glass fronts (which show the owner's real inside) aren't used here unless Interior Design finds a way that works with several owners.
+- **Room at the doors for a few players at once:**
+  - a landing of 12 × 6 at every front door, on the front walk, kept clear of the planters;
+  - 8 × 6 of the back walk at every staff door.
 - **The capacity:** six units are enough this way (Gameplay's count, `LANDSCAPING_AND_CAR_CARE_JOBS.md` section 8): 36 players a server, up to 72 businesses with a second each.
 - **The home-buying code can be used again.**
 
-### 3.4 One empty unit's shell
+### 3.4 One empty unit's shell, the same in all six
 
+- **All six units are the same size and shape inside** (30 × 33, 14 high), not mirrored. Their doors, windows and services are in the same places, so one empty room serves them all, and each owner's own inside is set into it.
 - **Fabric of the unit:**
   - a concrete floor, white painted block walls, steel roof beams;
   - four roof lights and four ceiling lights.
 - **Doors and windows:**
   - the roller door and the staff door at the back;
-  - the glazed shopfront and its door at the front;
-  - blinds in every pane.
-- **A washroom and a tea point** (sink, worktop, room for a fridge) in a 9 × 9 corner block; sockets along the walls.
+  - the shopfront and its double door at the front;
+  - frosted glass in every pane.
+- **A washroom and a tea point** (sink, worktop, room for a fridge) in a 9 × 9 block, always in the back west corner; sockets along the walls.
 - **About 30 × 24 of clear floor, 14 high inside:** room for shelving, a mezzanine later, or a van.
 - **Nothing inside belongs to a kind of business** until Level 17's businesses are planned.
 
 ### 3.5 Agreed with
 
 - **Nobody yet:** designs only.
-- **Before building:** Gameplay and Department 12, for the shared units (the sign and the door); T&L, for the drive and the loading bays.
+- **Before building:**
+  - Gameplay and Department 12, for the shared units (the sign and the door);
+  - Interior Design, if it wants clear glass with several owners;
+  - T&L, for the drive, the loading bays and the work-vehicle stalls.
 
 ## 4. Names: two each, checked against real companies
 
@@ -334,8 +348,8 @@ Room is left for these in the plans (the orange markers on each sheet). Gameplay
 | | **Sweeping** | the front strip, leaves in the yard |
 | **The units** | **Windows** | six shopfronts from the front walk of 6 |
 | | **Sweeping** | the front and back walks |
-| | **Deliveries** | the roller doors, a loading bay of 12 each |
-| | **Car care** | the units' cars can join the car care contract (section 8 of Gameplay's doc) |
+| | **Deliveries** | the roller doors, a loading bay of 12 × 22 each (a van or a pickup backs in) |
+| | **Car care** | the units' cars and work vehicles (14 work stalls) can join the car care contract (section 8 of Gameplay's doc) |
 | | **Grounds** | the planted strip: mowing and leaves |
 
 **Gameplay's list:** asked for once Gameplay is out of Studio (World, 2026-12-30). Anything it needs that isn't in the plans is added before Julie's yes is acted on.
@@ -350,7 +364,8 @@ Room is left for these in the plans (the orange markers on each sheet). Gameplay
 4. **Site 18:** the bank on the boulevard corner, the shared car park, and the daycare with its yard toward the Commons.
 5. **The dogs' walk:** A, a gate and a 23-long path to the Commons Loop (recommended, new on the Commons), or B, the sidewalks (nothing new).
 6. **The units:**
-   - six of them on Commerce Way, the car park behind;
+   - six of them on Commerce Way, the car park behind with a loading bay for each and 14 stalls for work vehicles;
+   - shared as homes: the same outside for everyone except the sign, frosted glass, one empty room serving all six;
    - the car park's east end: a turning head (drawn), or a short link through to the offices' drive and Market Street (it touches the approved office park).
 7. **A name for each place:** two each in section 4, or her own.
 8. **The missing pieces in section 5.2:** made when she says yes to the sites. Each one new and generated needs her yes.

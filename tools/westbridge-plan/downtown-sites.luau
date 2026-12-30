@@ -27,7 +27,7 @@ local ROW = { x0 = 40, x1 = 190, front = -905, back = -870, yard = -862 }
 local FRONTAGE = { z0 = -910, z1 = -905 } -- the row's own walk, in the square's pavers
 local TERR = { z0 = -926, z1 = -911.5 } -- the terraces, on the square's south walk (6 left before the tree grates)
 local LANE = { z0 = -862, z1 = -851, kerb = -850, x0 = 24, x1 = 196 } -- the service lane: one way, east
-local DRIVE = { x0 = 196, x1 = 212, z0 = -864, z1 = -786 } -- two way, Commerce Way to the lane and the units' car park
+local DRIVE = { x0 = 196, x1 = 212, z0 = -874, z1 = -786 } -- two way, Commerce Way to the lane and the units' car park
 local FOOT = { x0 = 212, x1 = 215 } -- a walk beside the drive, along the units' west end
 local PLACES = {
 	{
@@ -80,7 +80,16 @@ local LAKE = { x0 = -175, x1 = -45, z0 = -655, r = 14 }
 local UNITS = { x0 = 215, x1 = 395, front = -797, back = -830, w = 30, h = 14 }
 local FWALK = { -797, -791 } -- the front walk to Commerce Way's sidewalk (6: a ladder or the pole)
 local BWALK = { -836, -830 } -- the back walk
-local LOT = { x0 = 215, x1 = 395, rowA = { -851, -836 }, aisle = { -864, -851 }, rowB = { -879, -864 }, strip = { -900, -879 }, turn = 377 }
+local LOT = { x0 = 215, x1 = 395, rowA = { -858, -836 }, aisle = { -874, -858 }, rowB = { -896, -874 }, strip = { -900, -896 }, turn = 369 }
+local WORK = { w = 11, n = 14 } -- row B: stalls for work vehicles, nosed in from the aisle
+local VAN = { len = 19.65, w = 8.73 } -- the cargo van (VEHICLE_LIBRARY.md)
+local PICKUP = { len = 21.1, w = 6.8 } -- the standard work pickup, as built (VEHICLE_LIBRARY.md section 14)
+local BOXTRUCK = { len = 30.81 } -- the 26-ft box truck: longer than a bay (T&L to check if a business needs one)
+local DOORW = { 12.5, 17.5 } -- each unit's front double door, from its west wall (the same in all six)
+local LANDING = { x = { 9, 21 } } -- a landing of 12 x 6 at every front door, on the front walk
+local PLANTERS22 = { 3, 27 } -- two small planters on each unit's front walk, clear of the landing
+local STRIP_TREES = { 230, 260, 290, 320, 350, 380 } -- maples in grates along the car park's south edge
+local STRIP_LAMPS = { 245, 305, 365 }
 local OFFICE_A = { x0 = 410, x1 = 480, z0 = -855, z1 = -805 } -- site 23 (approved, not built)
 
 ----------------------------------------------------------------------------------------------------
@@ -141,9 +150,21 @@ print(string.format("  option A, the dogs' path to the Commons Loop: %d long", D
 print("The small business premises")
 local unitsN = (UNITS.x1 - UNITS.x0) / UNITS.w
 check(unitsN == 6, "six units of 30")
-local rowB = math.floor((LOT.turn - LOT.x0) / 9)
-print(string.format("  %d units, each %d x %d x %d; car park %d stalls (2 accessible) and %d loading bays; drive %d wide", unitsN, UNITS.w, UNITS.front - UNITS.back, UNITS.h, 12 + rowB, unitsN, DRIVE.x1 - DRIVE.x0))
+local rowAD, rowBD, aisleW = LOT.rowA[2] - LOT.rowA[1], LOT.rowB[2] - LOT.rowB[1], LOT.aisle[2] - LOT.aisle[1]
+print(string.format("  %d units, each %d x %d x %d, the same inside (doors, windows and services in the same places)", unitsN, UNITS.w, UNITS.front - UNITS.back, UNITS.h))
+print(string.format("  row A: 12 stalls (2 accessible) and %d loading bays of 12 x %d; aisle %d; row B: %d work-vehicle stalls of %d x %d; drive %d wide", unitsN, rowAD, aisleW, WORK.n, WORK.w, rowBD, DRIVE.x1 - DRIVE.x0))
+print(string.format("  a landing of %d x %d at every front door; the planted strip %d deep", LANDING.x[2] - LANDING.x[1], FWALK[2] - FWALK[1], LOT.strip[2] - LOT.strip[1]))
 check(UNITS.x1 < OFFICE_A.x0 - 8, "the units stay clear of the offices' west walk")
+check(LOT.x0 + WORK.n * WORK.w <= LOT.turn, "the work-vehicle stalls end before the turning head")
+check(LOT.x1 - LOT.turn >= 20, "the turning head is at least 20 long")
+check(rowAD >= PICKUP.len + 0.5 and rowAD >= VAN.len + 0.5, "a van or a pickup fits a loading bay and row A's stalls")
+check(rowBD >= PICKUP.len + 0.5 and WORK.w >= VAN.w + 2, "a van or a pickup fits a work-vehicle stall, with room for its doors")
+check(aisleW >= 16, "the aisle is 16 for vans backing in")
+check(LOT.strip[1] >= -900 and LOT.rowA[2] <= BWALK[1], "the car park stays inside site 22's lot (z -900 to -836)")
+check(DRIVE.z0 <= LOT.aisle[1] and DRIVE.z0 <= LANE.z0, "the drive reaches the lane and the car park's aisle")
+check(LANDING.x[1] <= DOORW[1] - 3 and LANDING.x[2] >= DOORW[2] + 3, "each landing reaches 3 past its door on both sides")
+for _, px in PLANTERS22 do check(px + 1.2 <= LANDING.x[1] or px - 1.2 >= LANDING.x[2], "the planters keep clear of the landing") end
+for _, t in STRIP_TREES do for _, l in STRIP_LAMPS do check(math.abs(t - l) >= 10, "the strip's lamps keep clear of its trees") end end
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL."))
 
 ----------------------------------------------------------------------------------------------------
@@ -156,7 +177,7 @@ local C = {
 	brick = "#9c4a3a", brickDark = "#7a3628", stone = "#d6cebe", stoneDark = "#b3a88f", granite = "#3b3c42",
 	green = "#2f4a3a", gold = "#d9b45a", cream = "#efe3c6", creamLight = "#f6efdc", blue = "#86a9c4", navy = "#2b3f5c",
 	ochre = "#d3975f", terracotta = "#a6533a", shutter = "#41603f", charBrick = "#4d3f3a", steel = "#2a2b2f",
-	whiteBrick = "#eceae4", sage = "#7d9a7a", bronze = "#5c4a33", glass = "#8fb3c9", glassDark = "#6d8fa3",
+	whiteBrick = "#eceae4", sage = "#7d9a7a", bronze = "#5c4a33", glass = "#8fb3c9", glassDark = "#6d8fa3", frost = "#e2e9ec",
 	cladding = "#c9ccd0", roller = "#9a9ea4", frame = "#f4f1ea", accessible = "#2f6db5",
 }
 local function esc(s) return (tostring(s):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")) end
@@ -503,7 +524,7 @@ do
 	p.text(118, (LANE.z0 + LANE.z1) / 2 + 0.2, "service lane: one way, 11 wide", 10, 'fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke"')
 	p.rect(BLVD.walkE[1], LANE.z0, BLVD.walkE[2], LANE.z1, "#b5b8bd") -- the dropped kerb
 	p.rect(DRIVE.x0, DRIVE.z0, DRIVE.x1, R.z1, C.asphalt)
-	p.rect(FOOT.x0, -864, FOOT.x1, R.z1, C.walk)
+	p.rect(FOOT.x0, LOT.rowA[1], FOOT.x1, R.z1, C.walk)
 	p.rect(ROW.x1, ROW.front, DRIVE.x0, LANE.z0, C.grassDark)
 	p.rect(45, LANE.kerb, 190, R.z1, C.greybox, 'stroke="#999" stroke-dasharray="6 4"')
 	p.text(118, (LANE.kerb + R.z1) / 2, "34  Bicycle parts supplier (greybox, kept): could share the lane later", 10, 'fill="#666"')
@@ -511,8 +532,8 @@ do
 	p.arrow(204, -846, 204, -843.5)
 	p.text(204, -868, "to Commerce Way", 9, 'fill="#444"')
 	-- the units' car park beyond the drive (sheet 50)
-	p.rect(LOT.x0, LOT.rowA[1], R.x1, LOT.aisle[1], C.asphalt)
-	for x = LOT.x0, R.x1, 9 do p.line({ { x, LOT.rowB[1] }, { x, LOT.rowB[2] } }, "#ffffff", 1) end
+	p.rect(LOT.x0, LOT.rowB[1], R.x1, LOT.rowA[2], C.asphalt)
+	for x = LOT.x0, R.x1, WORK.w do p.line({ { x, LOT.rowB[1] }, { x, LOT.rowB[2] } }, "#ffffff", 1) end
 	p.rect(LOT.x0, LOT.strip[1], R.x1, LOT.strip[2], C.grassDark)
 	p.text(221.5, -890, "the units' car park (sheet 50)", 9, 'transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(221.5), p.Y(-890)) .. ')" fill="#444"')
 	-- job markers
@@ -1017,7 +1038,7 @@ do
 	local R = { x0 = 182, x1 = 432, z0 = -912, z1 = -744 }
 	local s = 5.6
 	local panelH = 40 + (R.z1 - R.z0) * s + 18
-	sh.panel(24, 76, 1592, panelH, "From above: six units on Commerce Way, the car park behind them, the new drive at the west end")
+	sh.panel(24, 76, 1592, panelH, "From above: six units on Commerce Way, the car park with its loading bays and work-vehicle stalls behind, the new drive at the west end")
 	local p = Plan(sh, 38, 116, R, s)
 	sh.clip(p.ox, p.oy, p.W, p.H)
 	p.rect(R.x0, R.z0, R.x1, R.z1, C.grass)
@@ -1046,23 +1067,26 @@ do
 	p.arrow(200, -800, 200, -812) p.arrow(208, -812, 208, -800)
 	p.text(200, -835, "new drive · 16", 9, 'fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke" transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(200), p.Y(-835)) .. ')"')
 	p.rect(FOOT.x0, BWALK[1], FOOT.x1, FWALK[2], C.walk)
-	-- the units: front walk, the six units, the back walk
+	-- the units: front walk, the six units (all the same, not mirrored), the back walk
 	p.rect(UNITS.x0, FWALK[1], UNITS.x1, FWALK[2], C.walk)
 	p.rect(UNITS.x0, BWALK[1], UNITS.x1, BWALK[2], C.walk)
 	for i = 1, 6 do
 		local x0 = UNITS.x0 + (i - 1) * UNITS.w
 		p.rect(x0, UNITS.back, x0 + UNITS.w, UNITS.front, "#ecebe7", 'stroke="#333" stroke-width="2"')
-		p.rect(x0 + 2, UNITS.front - 0.6, x0 + 28, UNITS.front + 0.6, C.glass, 'stroke="#333" stroke-width="0.8"')
-		p.rect(x0 + 12.5, UNITS.front - 0.8, x0 + 17.5, UNITS.front + 0.8, "#ffffff", 'stroke="#333" stroke-width="1"')
+		p.rect(x0 + 2, UNITS.front - 0.6, x0 + 28, UNITS.front + 0.6, C.frost, 'stroke="#333" stroke-width="0.8"')
+		p.rect(x0 + DOORW[1], UNITS.front - 0.8, x0 + DOORW[2], UNITS.front + 0.8, "#ffffff", 'stroke="#333" stroke-width="1"')
 		p.rect(x0 + 10, UNITS.back - 0.8, x0 + 20, UNITS.back + 0.8, C.roller, 'stroke="#333" stroke-width="1"')
 		p.rect(x0 + 23, UNITS.back - 0.6, x0 + 27, UNITS.back + 0.6, "#ffffff", 'stroke="#333" stroke-width="1"')
 		p.rect(x0 + 0.5, UNITS.back + 0.4, x0 + 9.5, UNITS.back + 9.4, "#dcdad4", 'stroke="#888" stroke-width="1"')
 		p.text(x0 + 5, UNITS.back + 4.9, "WC, tea", 8, 'fill="#555"')
-		p.text(x0 + 15, -812, "Unit " .. i, 12, 'font-weight="700"')
-		p.text(x0 + 15, -806, "30 × 33", 9, 'fill="#666"')
-		for _, px in { x0 + 4, x0 + 26 } do p.rect(px - 1.2, -794.6, px + 1.2, -792.6, "#b7ab91") p.circle(px, -793.6, 0.8, "#6f9a4f") end
+		p.text(x0 + 15, -814, "Unit " .. i, 12, 'font-weight="700"')
+		p.text(x0 + 15, -808.5, "30 × 33", 9, 'fill="#666"')
+		-- the landing at the front door, and the back walk at the staff door
+		p.rect(x0 + LANDING.x[1], FWALK[1], x0 + LANDING.x[2], FWALK[2], C.accessible, 'fill-opacity="0.12" stroke="' .. C.accessible .. '" stroke-width="1.5" stroke-dasharray="4 3"')
+		p.rect(x0 + 21, BWALK[1], x0 + 29, BWALK[2], C.accessible, 'fill-opacity="0.12" stroke="' .. C.accessible .. '" stroke-width="1.5" stroke-dasharray="4 3"')
+		for _, px in PLANTERS22 do p.rect(x0 + px - 1.2, -794.6, x0 + px + 1.2, -792.6, "#b7ab91") p.circle(x0 + px, -793.6, 0.8, "#6f9a4f") end
 	end
-	-- the car park: loading bays and stalls in row A, the aisle, row B, the turning head, the planted strip
+	-- the car park: row A (a stall, the loading bay, a stall for each unit), the aisle, row B (work vehicles), the strip
 	p.rect(LOT.x0, LOT.rowB[1], LOT.x1, LOT.rowA[2], C.asphalt)
 	for i = 1, 6 do
 		local x0 = UNITS.x0 + (i - 1) * UNITS.w
@@ -1073,16 +1097,27 @@ do
 		if i == 3 then p.rect(x0 + 22, LOT.rowA[1] + 1, x0 + 29, LOT.rowA[2] - 1, C.accessible, 'opacity="0.8"') end
 		if i == 4 then p.rect(x0 + 1, LOT.rowA[1] + 1, x0 + 8, LOT.rowA[2] - 1, C.accessible, 'opacity="0.8"') end
 	end
-	for x = LOT.x0, LOT.turn - 9, 9 do p.rect(x, LOT.rowB[1], x + 9, LOT.rowB[2], "none", 'stroke="#ffffff" stroke-width="1.2"') end
+	local function vehicle(xc, z0, len, w, col)
+		p.rect(xc - w / 2, z0, xc + w / 2, z0 + len, col, 'rx="4" stroke="#333" stroke-width="1"')
+		p.rect(xc - w / 2 + 0.6, z0 + 0.8, xc + w / 2 - 0.6, z0 + 3.0, "#9fb6c4")
+	end
+	-- a van backed into unit 2's loading bay, its nose to the aisle
+	vehicle(UNITS.x0 + 30 + 15, LOT.rowA[1] + 1, VAN.len, VAN.w, "#f2f2f2")
+	for k = 0, WORK.n - 1 do
+		local x = LOT.x0 + k * WORK.w
+		p.rect(x, LOT.rowB[1], x + WORK.w, LOT.rowB[2], "none", 'stroke="#ffffff" stroke-width="1.2"')
+	end
+	-- a pickup and a van in two of the work-vehicle stalls (nosed in from the aisle)
+	vehicle(LOT.x0 + 1.5 * WORK.w, LOT.rowB[2] - PICKUP.len - 0.4, PICKUP.len, PICKUP.w, "#5d6b7a")
+	vehicle(LOT.x0 + 12.5 * WORK.w, LOT.rowB[2] - VAN.len - 0.4, VAN.len, VAN.w, "#f2f2f2")
 	p.rect(LOT.turn, LOT.rowB[1], LOT.x1, LOT.rowB[2], "url(#hatchw)", 'opacity="0.45"')
 	p.text((LOT.turn + LOT.x1) / 2, (LOT.rowB[1] + LOT.rowB[2]) / 2, "turn", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
-	p.text(300, (LOT.aisle[1] + LOT.aisle[2]) / 2, "aisle 13, two way: in and out by the drive", 10, 'fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke"')
-	p.text(300, (LOT.rowA[1] + LOT.rowA[2]) / 2 + 9.6, "", 1)
+	p.text(300, (LOT.aisle[1] + LOT.aisle[2]) / 2, string.format("aisle %d, two way: in and out by the drive", LOT.aisle[2] - LOT.aisle[1]), 10, 'fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke"')
+	p.text(292, LOT.rowB[1] + 3, string.format("work vehicles: %d stalls of %d × %d (a van or a pickup)", WORK.n, WORK.w, LOT.rowB[2] - LOT.rowB[1]), 9, 'fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke"')
 	p.rect(LOT.x0, LOT.strip[1], LOT.x1, LOT.strip[2], "#86b061")
-	for x = 222, 392, 24 do p.tree(x, -889.5, 5.5) end
-	for _, x in { 245, 305, 365 } do p.lamp(x, -880.2) end
+	for _, x in STRIP_TREES do p.rect(x - 2, LOT.strip[1] + 0.5, x + 2, LOT.strip[2] - 0.5, "#5d5a52") p.tree(x, (LOT.strip[1] + LOT.strip[2]) / 2, 4.6) end
+	for _, x in STRIP_LAMPS do p.lamp(x, (LOT.strip[1] + LOT.strip[2]) / 2) end
 	for _, x in { 245, 305, 365 } do p.lamp(x, -833) end -- on the back walk, at the piers between units
-	p.text(300, -896.5, "a planted strip with maples (mowing, leaves)", 9, 'fill="#2d4f24"')
 	-- east: the office park's strip, walk, drive and office A (approved, not built)
 	p.rect(398, R.z0, 404, -791, "#86b061")
 	p.rect(404, -863, 410, -799, C.walk)
@@ -1095,28 +1130,35 @@ do
 	p.text(421, -830, "Office A (23)", 10, 'font-weight="700" fill="#222"')
 	p.text(416.5, -885, "the offices' drive", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke" transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(416.5), p.Y(-885)) .. ')"')
 	-- job markers
-	for i = 1, 6 do p.tag(UNITS.x0 + (i - 1) * 30 + 7, -794, "W") end
-	p.tag(330, -833, "S") p.tag(237, -794, "S")
-	p.tag(254, -843.5, "D") p.tag(344, -843.5, "D")
-	p.tag(278, -871.5, "C") p.tag(338, -871.5, "C")
-	p.tag(262, -889.5, "G")
+	for i = 1, 6 do p.tag(UNITS.x0 + (i - 1) * 30 + 6.5, -794, "W") end
+	p.tag(330, -833, "S") p.tag(213.5, -815, "S")
+	p.tag(UNITS.x0 + 30 + 15, LOT.rowA[1] - 2.2, "D") p.tag(UNITS.x0 + 120 + 15, (LOT.rowA[1] + LOT.rowA[2]) / 2, "D")
+	p.tag(LOT.x0 + 6.5 * WORK.w, (LOT.rowB[1] + LOT.rowB[2]) / 2, "C") p.tag(LOT.x0 + 12.5 * WORK.w, (LOT.rowB[1] + LOT.rowB[2]) / 2, "C")
+	p.tag(275, (LOT.strip[1] + LOT.strip[2]) / 2, "G")
 	p.compass(p.X(R.x1) - 26, p.Y(R.z0) + 26)
 	p.scale(p.X(R.x0) + 14, p.Y(R.z0) + 30, 20)
 	sh.unclip()
 	local lx = p.ox + p.W + 14
 	local y = 126
 	sh.text(lx, y, "Room for jobs", 14, 'font-weight="700"')
-	jobLegend(sh, lx, y + 22, {
+	y = jobLegend(sh, lx, y + 22, {
 		{ "W", { "Windows", "six shopfronts from", "the front walk (6)" } },
 		{ "S", { "Sweeping", "front and back walks" } },
-		{ "D", { "Deliveries", "to the roller doors:", "a 12-wide bay each" } },
-		{ "C", { "Car care", "the units' cars join", "the car care contract" } },
-		{ "G", { "Grounds", "the planted strip:", "mowing, leaves" } },
+		{ "D", { "Deliveries", "a loading bay of", "12 × 22 at each", "roller door" } },
+		{ "C", { "Car care", "the units' cars and", "work vehicles join", "the car care contract" } },
+		{ "G", { "Grounds", "the planted strip:", "trees, leaves" } },
 	}, 11)
+	y += 6
+	sh.text(lx, y, "Shared units", 14, 'font-weight="700"')
+	sh.lines(lx, y + 20, {
+		"Dashed blue: a landing", "of 12 × 6 at every front", "door and 8 × 6 at every", "staff door, room for a", "few players at once.",
+		"", "Row A, at the units: a", "stall, the loading bay", "and a stall for each,", "22 deep (the work pickup", "is 21.1 long).",
+		"", "Row B: 14 stalls for", "work vehicles, 11 wide", "(a van is 8.73 wide,", "19.65 long).",
+	}, 11, 15)
 
 	-- the front on Commerce Way (looking north: west on the left), and the back on the car park
 	local py = 76 + panelH + 16
-	sh.panel(24, py, 1592, 226, "The front on Commerce Way (looking north), drawn to size")
+	sh.panel(24, py, 1592, 226, "The front on Commerce Way (looking north), drawn to size: what everyone sees")
 	local es = 6.4
 	local e = Elev(sh, 64, py + 40 + 18 * es, 205, 405, es, false)
 	sh.rect(e.X(205), py + 40, e.W, 18 * es, "url(#skyg)")
@@ -1124,11 +1166,11 @@ do
 		local x0 = UNITS.x0 + (i - 1) * UNITS.w
 		e.box(x0, x0 + 30, 0, 14.4, "#d9d3c5")
 		e.box(x0 + 0.8, x0 + 29.2, 0, 1.0, C.charBrick)
-		e.window(x0 + 6.8, 9.6, 1.0, 9.0, { frame = C.bronze, bars = 2, blind = (i % 2 == 0) and 0.55 or 0.3, fw = 0.25 })
-		e.window(x0 + 23.2, 9.6, 1.0, 9.0, { frame = C.bronze, bars = 2, blind = (i % 2 == 0) and 0.3 or 0.55, fw = 0.25 })
-		e.window(x0 + 15, 5.0, 0, 8.6, { frame = C.bronze, rails = { 7.4 }, fw = 0.25 })
+		e.window(x0 + 6.8, 9.6, 1.0, 9.0, { frame = C.bronze, bars = 2, glass = C.frost, fw = 0.25 })
+		e.window(x0 + 23.2, 9.6, 1.0, 9.0, { frame = C.bronze, bars = 2, glass = C.frost, fw = 0.25 })
+		e.window(x0 + 15, 5.0, 0, 8.6, { frame = C.bronze, rails = { 7.4 }, glass = C.frost, fw = 0.25 })
 		e.box(x0 + 2, x0 + 28, 10.3, 12.7, C.bronze)
-		e.text(x0 + 15, 11.5, i == 3 and "YOUR BUSINESS" or ("UNIT " .. i), i == 3 and 11 or 10, 'fill="#f1e6cf" font-weight="700" letter-spacing="2"')
+		e.text(x0 + 15, 11.5, "UNIT " .. i, 10, 'fill="#f1e6cf" font-weight="700" letter-spacing="2"')
 	end
 	for i = 0, 6 do
 		local x = UNITS.x0 + i * 30
@@ -1138,10 +1180,21 @@ do
 	e.box(UNITS.x0 - 1, UNITS.x1 + 1, 14.4, 15.0, "#cfc6b2")
 	e.car(204, "#4a4a52", 13) e.person(214, "#5a7a9a")
 	e.tree(400, 7, 18, 5, false)
-	e.person(262, "#8a5a5a") e.person(318, "#4a6a5a") e.person(320, "#c0a070", true) e.person(371, "#6a5a8a")
+	-- a few players at unit 2's door at once, two at unit 5's
+	e.person(257.6, "#8a5a5a") e.person(260.2, "#4a6a5a") e.person(262.8, "#c0a070") e.person(347.4, "#6a5a8a") e.person(352.6, "#5a7a9a")
 	sh.rect(e.X(205), e.gy, e.W, 6, C.walk)
 	e.ticks(e.X(205) - 6, { { 0, "0" }, { 9, "9" }, { 14, "14" } })
-	sh.lines(e.X(405) + 12, py + 66, { "Unit 3 shows what its owner sees:", "their own business's name. Everyone", "else sees the unit's number, and", "blinds in the windows.", "", "Pale stone piers and coping; dark", "bronze frames, canopy and name", "bands; blue-grey glass: the offices'", "look, one tall storey." }, 11.5, 16)
+	do -- the sign panel: what everyone sees, and what its owner sees
+		local ix = e.X(405) + 16
+		sh.text(ix, py + 64, "Each unit's sign panel (26 × 2.4):", 11.5, 'font-weight="700"')
+		sh.rect(ix, py + 74, 218, 24, C.bronze, 'rx="2"')
+		sh.text(ix + 109, py + 90.5, "UNIT 3", 12, 'fill="#f1e6cf" font-weight="700" letter-spacing="3" text-anchor="middle"')
+		sh.text(ix, py + 112, "what everyone else sees", 11, 'fill="#444"')
+		sh.rect(ix, py + 122, 218, 24, C.bronze, 'rx="2"')
+		sh.text(ix + 109, py + 138.5, "THE OWNER'S BUSINESS NAME", 11, 'fill="#f1e6cf" font-weight="700" letter-spacing="1.5" text-anchor="middle"')
+		sh.text(ix, py + 160, "what each owner sees: their own name", 11, 'fill="#444"')
+		sh.lines(ix, py + 184, { "Frosted glass, the same for everyone:", "each owner's inside is their own." }, 11, 15)
+	end
 
 	local by = py + 226 + 16
 	sh.panel(24, by, 1592, 226, "The back on the car park (looking south), drawn to size")
@@ -1155,20 +1208,28 @@ do
 		b.box(x0 + 23, x0 + 27, 0, 7.6, C.bronze)
 		b.box(x0 + 22.6, x0 + 27.4, 7.8, 8.3, C.steel)
 		b.circle(x0 + 25, 8.8, 0.35, "#ffe29a")
-		b.window(x0 + 4.5, 7, 10.8, 12.6, { frame = "#8a8e94", glass = "#d6e0e6" })
+		b.window(x0 + 4.5, 7, 10.8, 12.6, { frame = "#8a8e94", glass = C.frost })
 		b.text(x0 + 15, 12.2, tostring(i), 16, 'fill="#3a3a3a" font-weight="800"')
 	end
 	b.box(UNITS.x0 - 0.5, UNITS.x1 + 0.5, 14.2, 14.8, "#cfc6b2")
-	b.car(232.5, "#7a2f2f", 14) b.car(305, "#2f3f5a", 14) b.car(380, "#d9d9d9", 14)
-	b.person(283, "#5a7a9a") b.person(347, "#8a6a4a")
+	do -- a van backed into unit 2's bay, seen nose on
+		local xc = UNITS.x0 + 30 + 15
+		b.box(xc - VAN.w / 2, xc + VAN.w / 2, 0.9, 7.26, "#f2f2f2", 'stroke="#555" stroke-width="1"')
+		b.box(xc - VAN.w / 2 + 0.6, xc + VAN.w / 2 - 0.6, 4.4, 6.5, "#9fb6c4")
+		b.box(xc - VAN.w / 2 + 0.3, xc + VAN.w / 2 - 0.3, 1.6, 2.4, "#c9ccd0")
+		for _, wx in { -VAN.w / 2 + 0.9, VAN.w / 2 - 0.9 } do b.box(xc + wx - 0.6, xc + wx + 0.6, 0, 1.2, "#222") end
+	end
+	b.car(232.5, "#7a2f2f", 14) b.car(380, "#d9d9d9", 14)
+	b.person(283, "#5a7a9a") b.person(347, "#8a6a4a") b.person(349.5, "#4a6a5a")
 	sh.rect(b.X(405), b.gy, b.W, 6, C.walk)
 	b.ticks(b.X(405) - 6, { { 0, "0" }, { 10, "10" }, { 14, "14" } })
-	sh.lines(b.X(205) + 12, by + 66, { "Each unit: a roller door, 10 x 10,", "with its own loading bay; a staff", "door under a small canopy (its light", "glows by its material); a high frosted", "window over the washroom; the unit's", "number. Light grey ribbed cladding", "over a charcoal brick base." }, 11.5, 16)
+	sh.lines(b.X(205) + 12, by + 66, { "Each unit: a roller door, 10 x 10, with", "its own loading bay of 12 x 22 (a van", "or a pickup backs in); a staff door", "under a small canopy (its light glows", "by its material); a high frosted window", "over the washroom; the unit's number.", "Light grey ribbed cladding over a", "charcoal brick base." }, 11.5, 16)
 
 	-- one empty unit's shell
 	local uy = by + 226 + 16
-	sh.panel(24, uy, 1592, 420, "One empty unit's shell (each owner sees their own inside), and what the premises are")
-	local us = 10
+	local uh = 476
+	sh.panel(24, uy, 1592, uh, "One empty unit's shell, the same in all six (each owner sees their own inside), and what the premises are")
+	local us = 9
 	local u = Plan(sh, 60, uy + 76, { x0 = 0, x1 = 30, z0 = 0, z1 = 33 }, us)
 	u.rect(0, 0, 30, 33, "#e9e6df")
 	for gx = 0, 30, 2 do u.line({ { gx, 0 }, { gx, 33 } }, "#d9d5cc", 0.6) end
@@ -1181,41 +1242,52 @@ do
 	u.rect(10, -0.6, 20, 0.6, C.roller, 'stroke="#333" stroke-width="1"')
 	u.text(15, 1.8, "roller door 10 × 10", 9, 'fill="#333"')
 	u.rect(23, -0.4, 27, 0.4, "#ffffff", 'stroke="#333" stroke-width="1"')
-	u.rect(2, 32.4, 28, 33.6, C.glass, 'stroke="#333" stroke-width="1"')
-	u.rect(12.5, 32.2, 17.5, 33.8, "#ffffff", 'stroke="#333" stroke-width="1.2"')
-	u.text(15, 35.4, "the shopfront on Commerce Way, with blinds", 9, 'fill="#333"')
+	u.text(25, 1.8, "staff", 8, 'fill="#333"')
+	u.rect(2, 32.4, 28, 33.6, C.frost, 'stroke="#333" stroke-width="1"')
+	u.rect(DOORW[1], 32.2, DOORW[2], 33.8, "#ffffff", 'stroke="#333" stroke-width="1.2"')
+	u.rect(LANDING.x[1], 33.8, LANDING.x[2], 39.8, C.accessible, 'fill-opacity="0.12" stroke="' .. C.accessible .. '" stroke-width="1.5" stroke-dasharray="4 3"')
+	u.text(15, 36.8, "landing 12 × 6", 9, 'fill="#2f4f7a"')
+	u.text(15, 41.6, "the shopfront on Commerce Way: frosted glass, a double door", 9, 'fill="#333"')
 	u.text(15, -2.4, "the car park (north)", 9, 'fill="#333"')
-	for _, q in { { 7.5, 9.5 }, { 22.5, 15 }, { 7.5, 22.5 }, { 22.5, 27 } } do u.rect(q[1] - 3, q[2] - 2, q[1] + 3, q[2] + 2, "none", 'stroke="#5b9bd5" stroke-width="1.2" stroke-dasharray="4 3"') end
-	for _, q in { { 7.5, 16 }, { 22.5, 21 }, { 15, 9.5 }, { 15, 26.5 } } do u.circle(q[1], q[2], 0.6, "#f5c242", 'stroke="#333" stroke-width="1"') end
-	u.text(13, 18, "clear floor about 30 × 24", 12, 'font-weight="700" fill="#555"')
-	u.text(13, 20.4, "for the owner's business", 10, 'fill="#666"')
-	sh.lines(440, uy + 60, {
-		"# The shell",
-		"• Concrete floor; white painted block walls; steel roof beams",
-		"  and four roof lights (dashed blue); four ceiling lights (yellow).",
-		"• The roller door and a staff door on the car park; the glazed",
-		"  shopfront and its door on Commerce Way, blinds in every pane.",
+	for _, q in { { 7.5, 12 }, { 22.5, 15 }, { 7.5, 22.5 }, { 22.5, 27 } } do u.rect(q[1] - 3, q[2] - 2, q[1] + 3, q[2] + 2, "none", 'stroke="#5b9bd5" stroke-width="1.2" stroke-dasharray="4 3"') end
+	for _, q in { { 7.5, 17.5 }, { 22.5, 21 }, { 15, 11 }, { 15, 26.5 } } do u.circle(q[1], q[2], 0.6, "#f5c242", 'stroke="#333" stroke-width="1"') end
+	u.text(15, 18.6, "clear floor about 30 × 24", 12, 'font-weight="700" fill="#555"')
+	u.text(15, 20.8, "for the owner's own inside", 10, 'fill="#666"')
+	sh.lines(400, uy + 60, {
+		"# The shell, the same in all six",
+		"• Every unit is the same size and shape inside (30 × 33, 14 high),",
+		"  with its doors, windows and services in the same places, not",
+		"  mirrored: one empty room serves all six, and each owner's own",
+		"  inside is set into it.",
+		"• Concrete floor, white painted block walls, steel roof beams,",
+		"  four roof lights (dashed blue), four ceiling lights (yellow).",
+		"• At the back: the roller door and the staff door. At the front:",
+		"  the shopfront and its double door (5 wide). Frosted glass in",
+		"  every pane, front and back.",
 		"• A washroom and a tea point (sink, worktop, room for a fridge)",
-		"  in a 9 × 9 corner block; sockets along the walls.",
-		"• 14 high inside: room for shelving, a mezzanine later or a van.",
+		"  in a 9 × 9 block, always the back west corner; sockets along",
+		"  the walls.",
 		"• Nothing inside belongs to a kind of business: how a business",
 		"  works at Level 17 (kinds, cost, hiring) isn't planned yet.",
 	}, 12, 19)
-	sh.lines(1040, uy + 60, {
+	sh.lines(1010, uy + 60, {
 		"# Shared, as homes (Julie, 2026-12-30: \"Yes, share units\")",
-		"• Several players have the same unit. Each sees their own",
-		"  business inside and their own name on the sign; only the",
-		"  owner and their guests go in.",
-		"• Six units for up to 36 players a server (72 businesses with",
-		"  a second each): Gameplay's count, LANDSCAPING_AND_CAR_",
-		"  CARE_JOBS.md section 8.",
+		"• Several players have the same unit. Each sees their own inside;",
+		"  only the owner and their guests go in.",
+		"• Outside, all is the same for everyone except the sign panel:",
+		"  each owner sees their own business's name, everyone else",
+		"  the unit's number.",
+		"• Frosted glass, so no one sees an inside that isn't theirs. (The",
+		"  homes' glass fronts aren't used unless Interior Design finds",
+		"  they work with several owners.)",
+		"• Up to 36 players a server, 72 businesses with a second each:",
+		"  Gameplay's count, LANDSCAPING_AND_CAR_CARE_JOBS.md section 8.",
 		"~ For Julie",
 		"1. The six units on Commerce Way, the car park behind.",
-		"2. The new drive at the west end (also Restaurant Row's",
-		"   way out), or the offices' drive from Market Street.",
-		"3. The car park's east end: a turning head (drawn), or a",
-		"   short link to the offices' drive (it touches site 23).",
+		"2. The new drive at the west end (also Restaurant Row's way out).",
+		"3. The car park's east end: a turning head (drawn), or a short",
+		"   link to the offices' drive (it touches site 23).",
 	}, 12, 19)
-	sh.finish("docs/world/westbridge/50-small-business-premises.svg", uy + 420 + 24, "50 · The small business premises (site 22): the plan, both fronts and an empty unit (for Julie's choice)",
-		"Six units for players' businesses on Commerce Way, beside the offices (23) and behind Restaurant Row. Designs only: nothing is built.")
+	sh.finish("docs/world/westbridge/50-small-business-premises.svg", uy + uh + 24, "50 · The small business premises (site 22): the plan, both fronts and an empty unit (for Julie's choice)",
+		"Six units for players' businesses on Commerce Way, beside the offices (23) and behind Restaurant Row, shared as homes are. Designs only: nothing is built.")
 end
