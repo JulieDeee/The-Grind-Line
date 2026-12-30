@@ -54,11 +54,12 @@ Every job here is live. "Leave out" means no dust there. The marks would go to t
 | **Commercial Motors**, showroom | CommercialMotorsInside (13), CommercialMotorsCare (14) | under half the floor is open; 3.6 behind the desks | 4 of 13 | leave out behind the desks; the open floor just holds the 13 |
 | **Precision Auto Spa**, bay 3 | SpaWindows (11), SpaInside (13) | round the parked sedan, 3 to 3.5 on three sides | 5 or fewer of 35 | leave those sides out |
 | **Brightwater Linen** (Julie, 2026-12-30: below) | BrightwaterSweep (12), BrightwaterInside (13) | the way in, round the counter; between the staged lanes, 4.2 wide and 10 long | 3 of 95, all between the lanes | leave the lanes out |
-| **Star Laundry** (Julie, 2026-12-30: below) | StarLaundrySweep (12), StarLaundryInside (13) | the folding tables and blue carts; between the dryers and the ironer, 4.1 wide and 27 long; between the sorting bins and the tables, 3.6 | about 20 of 102 today; 13 of 115 once the tables are moved | leave the dryers' aisle and the sorting bins' way out |
+| **Star Laundry** (Julie, 2026-12-30: below) | StarLaundrySweep (12), StarLaundryInside (13) | the folding tables and blue carts; between the dryers and the ironer, 4.1 wide and 27 long; between the sorting bins and the tables, 3.6 | about 20 of 102 today; 12 of 112 once the tables are moved | leave the dryers' aisle and the sorting bins' way out |
 
 ### 2.1 The two floors Julie has had opened (`APPROVALS_2026-12-30.md`, item 6)
 
-World takes the furniture out. Then both are swept again in Studio, with pay, XP and time kept. All figures here are on paper.
+World takes the furniture out (final places: main 0decf65a, on disk; not in Studio yet). Then both are swept again in Studio, with pay, XP
+and time kept. All figures here are on paper.
 
 **Brightwater Linen: the left shelf behind the counter comes out.**
 - **The dust doesn't change.** The jobs sweep the hall, not the lobby, so no swept floor is gained or lost: 95 marks before and after.
@@ -72,10 +73,16 @@ World takes the furniture out. Then both are swept again in Studio, with pay, XP
 
 **Star Laundry: the two middle folding tables and the three blue carts come out, the other four tables go against the walls.**
 - **The earlier count of 132 marks was too high:** it left out the folding tables, shelves and carts. With them it's about 102.
-- **Open floor:** 255 places today, about 287 afterwards. The tables' new places are guessed until World sends them.
-- **Keeping the 102 marks:** `coverage` goes from 0.40 to about 0.36. If the dryers' aisle and the sorting bins' way are left out in the
-  same change, about 264 places are left, and it's about 0.39: nearly today's look, with nothing tight in it.
-- **The guide's first spot** is the middle of the folding area, so it's checked against the tables' new places too.
+- **Open floor, with World's final places:** 255 places today, 281 afterwards. Left as it is, the job would lay about 112 marks, ten more.
+- **Keeping the 102 marks:** leave the last tight strips out, and 254 places are left. That's 102 marks at today's `coverage` of 0.40, so
+  only `keepOut` changes. If the strips stayed in, `coverage` would go to about 0.36 instead.
+- **The strips to leave out** (x, z):
+  - between the dryers and the ironer: -331.6 to -302.9, -495.6 to -491.6;
+  - between the sorting bins and the tables: -318.8 to -292.8, -526.9 to -524.4;
+  - between the two sorting tables: -307.0 to -304.6, -524.4 to -520.0;
+  - the corner by the office wall's shelves: -274.4 to -270.8, -482.5 to -479.5.
+- **The folding area's middle** (-284.9, -489.75) is on the open floor, with nothing near it.
+- **No job, delivery or saved spot uses the tables or carts** that move or come out.
 
 | Job | Pay, XP, time to keep |
 |---|---|
