@@ -39,3 +39,12 @@
      buoy before the middle and at the one after it.
    - **To be fixed:** the way to the next buoy has to be plain at every moment, on all four courses. Transportation & Logistics does it.
    - **Unchanged:** the course, its 29 buoys and its rewards. Executive Development also suggested one lap less, with less XP to match; Julie hasn't answered that.
+
+8. **The bank and the pet daycare (site 18), as drawn.** Verbatim: **"approve the bank and pet daycare drawings"**. It's picture 49 (`westbridge/49-bank-and-pet-daycare.svg`,
+   `DOWNTOWN_SITES_17_18_22.md` section 2).
+   - **Confirmed:** First Westbridge Bank on the boulevard corner, the shared car park with 6 stalls and a delivery bay, Doggie Daycare with its yard toward the Commons, both looks and insides as planned,
+     and the two lamps stepping back.
+   - **Still a choice, asked back:** the dogs' way to the Commons. A is a gate and a short path across the grass to the Loop (recommended, new on the Commons); B is the sidewalks. The yard's south-east
+     corner is planned for either until Julie answers.
+   - **Not part of this yes:** the business units (picture 50), new generated pieces, the dog bowls (Julie sees pictures first), jobs, pay and customers.
+   - **Order (Executive Development):** Restaurant Row first, then this.
