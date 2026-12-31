@@ -157,7 +157,11 @@ return function(server: any, options: { [string]: any }?): any
 	local plain = RealKit.new(kitEnv, {})
 	local playerGui = roblox.Instance.new("Folder")
 	local player = {
-		Character = nil,
+		Character = {
+			FindFirstChild = function()
+				return if p.position then { Position = p.position } else nil
+			end,
+		},
 		GetAttribute = function(_, name)
 			return if name == "Cash" then p.data.Cash else nil
 		end,
@@ -302,7 +306,7 @@ return function(server: any, options: { [string]: any }?): any
 		},
 		NavigationController = {
 			setDirections = function(at, name)
-				p.directions = if at then name else nil
+				p.directions, p.trail = if at then name else nil, at
 			end,
 			directionsTo = function()
 				return p.directions
@@ -531,11 +535,15 @@ return function(server: any, options: { [string]: any }?): any
 					then (({
 						paint = home.module.tryInterior,
 						visit = function(id)
+							if p.noVisit then
+								return false
+							end
 							p.visiting = id
-							return true
+							return true, p.door
 						end,
 						leave = function()
 							p.visiting = nil
+							p.left = (p.left or 0) + 1
 						end,
 						desk = function()
 							return roblox.Vector3.new(5, 0, 5)
@@ -574,6 +582,16 @@ return function(server: any, options: { [string]: any }?): any
 			coroutine.resume(thread)
 		end
 		p.settle()
+	end
+	-- the phone put away
+	function p.close()
+		context.close()
+	end
+	-- "Visit", and the walk there
+	function p.walkIn(id: string)
+		p.tap("Visit")
+		p.standing = id
+		p.tick()
 	end
 	-- what's on the screen: the phone while it's up, the bars while it's down
 	local function onScreen(root: any?): { any }
