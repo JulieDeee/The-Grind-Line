@@ -151,9 +151,9 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 - **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31). Anyone syncing from main leaves all 19 as they are in Studio.
 - **A live fix to one of the 19 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
   for `PhoneController`, Transportation & Logistics too.
-- **Interior Design's part** (branch `interior/home-buying`, 2b39272d) goes in with the turn or right after it: `InteriorService` (new), `InteriorController`, `InteriorLayout`,
-  `InteriorRecord`, and one line in `Server` (init). It needs today's main merged in first. In a trial two files clashed, both simply "keep both": `InteriorLayout` (its new
-  `models` beside main's `doorMetal`) and `FLAT_A_INTERIOR.md`.
+- **Interior Design's part** (branch `interior/home-buying`, 8ef792ab) goes in with the turn or right after it. It has main merged in and joins main without a clash (tried 2026-12-31 on 4daf7479).
+  With it in: `InteriorController` 23957 / 1942949974, 143d99de16a1; `InteriorLayout` 50070 / 439490248, 91ecb5a1fffa; `InteriorRecord` 13292 / 1476434493, 3c0ead22f5b8;
+  new `Server.Services.InteriorService` 7644 / 1253272339, b30d09bd89d2; and `Server` (init) 4162 / 1669860138, d38f4833b8bc, which is main's with its one line.
 
 **The order**
 1. In Edit: read the 19 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.

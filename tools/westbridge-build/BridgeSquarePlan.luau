@@ -56,12 +56,18 @@ SQ.PLANTERS = {
 SQ.CLUMPS_INSIDE = { margin = 0.05, shrink = true }
 -- Benches beyond the sitting area: round the fountain (outside its ring, facing in), by the south garden,
 -- and four movable ones on the south walk until the terraces come
+-- (Julie, 2026-12-31: "approve the restaurant row drawings", APPROVALS_2026-12-31.md item 6) Restaurant Row's terraces
+-- take the south walk: its four movable benches go, and two bins move 8 south into the tree line (SQ.BINS)
+SQ.TERRACES = true
 local function round(r, deg) return { 111 + r * math.cos(math.rad(deg)), -966 + r * math.sin(math.rad(deg)) } end
 SQ.BENCHES = {
 	-- (round the fountain: two north of it and two south, at 19 from its middle, facing it)
 	{ 62, -951, 62, -966 }, { 84, -951, 84, -966 },
-	{ 53, -926, 53, -940 }, { 89, -926, 89, -940 }, { 133, -926, 133, -940 }, { 169, -926, 169, -940 },
 }
+SQ.WALK_BENCHES = { { 53, -926, 53, -940 }, { 89, -926, 89, -940 }, { 133, -926, 133, -940 }, { 169, -926, 169, -940 } }
+if not SQ.TERRACES then
+	for _, b in SQ.WALK_BENCHES do table.insert(SQ.BENCHES, b) end
+end
 for _, a in { 70, 110, 250, 290 } do
 	local q = round(19, a)
 	table.insert(SQ.BENCHES, 1, { q[1], q[2], 111, -966 })
@@ -86,6 +92,15 @@ SQ.LAMPS = {
 	round(18.5, 45), round(18.5, 135), round(18.5, 225), round(18.5, 315), -- round the fountain, outside its ring
 }
 SQ.BINS = { { 52, -1004.6 }, { 92, -1004.6 }, { 111 + 15.2, -966 - 11 }, { 111 - 15.2, -966 + 11 }, { 72, -926 }, { 151, -926 } }
+-- (the terraces) two bins move 8 south into the tree line, between the grates; SQ.BINS_BEFORE keeps where they stood
+SQ.BINS_MOVED = { [5] = { 71, -934 }, [6] = { 151, -934 } }
+SQ.BINS_BEFORE = {}
+if SQ.TERRACES then
+	for i, to in SQ.BINS_MOVED do
+		SQ.BINS_BEFORE[i] = SQ.BINS[i]
+		SQ.BINS[i] = to
+	end
+end
 -- Bollards at the square's two openings: no cars (Gameplay). T&L (2026-12-28): Premier Automotive's,
 -- 0.64 thick and 4.9 apart (4.26 clear: a player walks through, the narrowest car, 6.4, can't); the
 -- mid-block crossing's landing with the gap on the axis, and four across the way in from the boulevard

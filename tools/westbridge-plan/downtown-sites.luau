@@ -520,7 +520,12 @@ do
 	p.text((SQ.EVENT.x0 + SQ.EVENT.x1) / 2, -970, "the event space", 10, 'fill="#555"')
 	for _, pl in SQ.PLANTERS do p.rect(pl[2], pl[3], pl[4], pl[5], "#cdb98f", 'stroke="#9b8f73" stroke-width="1"') p.rect(pl[2] + 0.8, pl[3] + 0.8, pl[4] - 0.8, pl[5] - 0.8, "#6f9a4f") end
 	for _, t in SQ.TABLES do p.circle(t[1], t[2], 2.2, "#ffffff", 'stroke="#8a7a5a" stroke-width="1"') end
-	for _, b in SQ.BENCHES do
+	-- (the square as it stood: its walk benches and two bins before the terraces, BridgeSquarePlan's SQ.TERRACES)
+	local benches = table.clone(SQ.BENCHES)
+	if SQ.TERRACES then
+		for _, b in SQ.WALK_BENCHES do table.insert(benches, b) end
+	end
+	for _, b in benches do
 		local south = b[2] > -930 and b[2] < -920 and (b[1] == 53 or b[1] == 89 or b[1] == 133 or b[1] == 169)
 		local dx, dz = math.abs(b[3] - b[1]), math.abs(b[4] - b[2])
 		local w, d = if dx > dz then 1.4 else 4.2, if dx > dz then 4.2 else 1.4
@@ -530,7 +535,8 @@ do
 			p.rect(b[1] - w / 2, b[2] - d / 2, b[1] + w / 2, b[2] + d / 2, "#7a5a3a")
 		end
 	end
-	for _, b in SQ.BINS do
+	for i, b0 in SQ.BINS do
+		local b = (SQ.BINS_BEFORE or {})[i] or b0
 		local moved = (b[1] == 72 or b[1] == 151) and b[2] == -926
 		p.circle(b[1], b[2], 0.9, moved and "none" or "#3a3a3a", moved and 'stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="2 2"' or "")
 	end

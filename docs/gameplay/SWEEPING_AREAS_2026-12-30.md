@@ -5,6 +5,8 @@ section 2.2 is the count in Studio, and where they differ, 2.2 is right.*
 
 ## The short list (2026-12-31, counted again in Studio's version 170, with Level 15's rooms)
 
+**Both are done since: section 2.4 (2026-12-31).** What follows is how they were in the morning.
+
 Two buildings are left to fix. The Community Center's lobby, test room and classroom (Level 15) are light and open: nothing under 3 wide, and four places of 4 to 5 in the
 classroom. Star Laundry and Brightwater are done (2.3). Pictures: `captures/tight-floors-2026-12-31/` (not committed).
 
@@ -190,11 +192,40 @@ narrow way between the desks is already left out.
   player has walked 4 studs; from one the trail goes round the building. The trail itself never leads anyone there; only a player who looks round
   would find it.
 
+### 2.4 The Academy's new rooms and the dry store, counted and timed in Studio (2026-12-31)
+
+**The dust lies in the open everywhere.** Julie approved both the same day: the Academy's new rooms, and the dry store without its middle shelf.
+
+| Floor | Marks | Under something | Under 3 wide | Narrowest place with a mark |
+|---|---|---|---|---|
+| Academy, downstairs (AcademyInside, AcademyCare) | 64 | 0 | 0 | 4.1 |
+| Academy, upstairs (AcademyCare) | 72 | 0 | 0 | 3.9, beside the kitchen end's wall |
+| The Copper Spoon (CopperSpoonSweep, CopperSpoonInside) | 51 | 0 | 0 | 3.0, in the kitchen, as before |
+| of these, in the dry store | 7 to 9 | 0 | 0 | 7.2 |
+
+- **The dry store's area is the floor between its two shelves,** x -496 to -488. Its old area reached into the two pockets between a shelf's end and the wall, 2.3 wide. No dust lies there now.
+- **The Academy's floors are light now:** oak (212, 176, 132) and tile (190, 188, 182). The black carpet is gone.
+
+**The times,** with the free tools, less any time the test's walker lost, as before:
+
+| Job | Pay, XP | Counts as | Before | Now | Fits |
+|---|---|---|---|---|---|
+| AcademyInside | $155, 130 | 75 s (67.5 to 82.5) | 77.3 s | 79.4, 77.3 s | yes |
+| CopperSpoonSweep | $220, 165 | 105 s (97.5 to 112.5) | 104 s | 102.2, 104.7, 103.4 s | yes |
+| CopperSpoonInside | $280, 205 | 135 s (127.5 to 142.5) | 137.5 s | 136.6, 138.2, 138.8 s | yes |
+| **AcademyCare** | $315, 225 | 150 s (142.5 to 157.5) | 146 s | 141.6, 143.0, 143.6, 133.2 s: **140 s** | **just under** |
+
+- **AcademyCare is 2 to 3 seconds under what its pay stands for.** It has as many marks as before (136; it was 137). The open rooms are quicker to walk. Nothing is changed: it's Julie's to decide.
+  By the framework 140 s is $280 and 205 XP. The other way is a few more marks upstairs, so the pay stays.
+- The Copper Spoon was timed with the dry store's old area, two places larger. One mark fewer is well under a second.
+- **Found on the way: the gold trail led over the Academy's stair railing,** up and down, in the live game too. The fix is on the branch `gameplay/guide-stairs`, not in Studio. AcademyCare's four
+  runs here walked the stair by its steps. Two more, along today's trail, lost 32 and 69 s on the stair and aren't counted (134 and 132 s without).
+
 ## 3. Order I'd do it in
 
 1. Brightwater Linen and Star Laundry: **done (2.3).**
-2. The Academy, once Julie has said yes to the drawing.
-3. The Copper Spoon's dry store: leave it out.
+2. The Academy: **done (2.4).**
+3. The Copper Spoon's dry store: **done (2.4).** Julie took the middle shelf out, so the dust stays.
 4. The others (the Travel Center, Junction, Sawyer, Economy, Commercial Motors, the Auto Spa) only if Julie finds one of them cramped. By the
    count in Studio, none of them is.
 
