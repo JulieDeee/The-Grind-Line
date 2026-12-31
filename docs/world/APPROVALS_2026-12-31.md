@@ -51,3 +51,8 @@
 
 9. **The dogs' path to the Commons.** Asked: "Should the dog yard get its own gate and path to the Commons?" Julie: **"Yes, add the path"**. Option A on picture 49: a walk-out gate at the yard's
    south-east corner and a path across the grass to the Commons Loop, both 6 wide, the path 23 long. It closes the choice left open in item 8.
+
+10. **Nine new 3D pieces for the downtown places.** Asked: "Can World make the nine new 3D pieces for Restaurant Row, the bank and the daycare?" Julie: **"Yes, make all nine"**. Generated with Studio's
+    own generator, and uploaded as part of that. Site 17: an espresso machine in light steel, a table umbrella (green, blue and cream), a round bar stool, and a wood-fired pizza oven with a tiled dome on a brick
+    base. Site 18: a cash machine without a real bank's name, a round steel vault door that stays shut, a low open kennel, a round dog bed in two sizes, and an agility tunnel. **Julie sees pictures of each
+    before it stays in the game.** Not included: any other generated piece, and the dog bowls, whose pictures come first.
