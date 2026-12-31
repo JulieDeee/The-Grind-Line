@@ -24,3 +24,6 @@
 4. **The bank's name.** Verbatim: **"yes use First Westbridge Bank"**. It's the bank branch on site 18, in place of "First Bank", which several real banks use. All six downtown
    places are now named: Fountain Coffee, Piazza Kitchen, Westbridge Grill, Buttercup Bakery, First Westbridge Bank, Doggie Daycare. The drawings of sites 17, 18 and 22 still wait for
    Julie. On the phone, the app stays "Wallet".
+
+5. **The grill's new name.** Verbatim: **"lets change westbridge grill to WB Grill"**. The grill on Restaurant Row (site 17) is **WB Grill**. It replaces "Westbridge Grill" in
+   `APPROVALS_2026-12-30.md`, item 8, and in item 4 above.
