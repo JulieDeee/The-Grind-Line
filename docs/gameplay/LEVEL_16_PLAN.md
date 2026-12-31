@@ -74,7 +74,7 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 |---|---|---|
 | 1 | **The callers' lines for Level 16,** nine in all (`CALLERS_LINES_LEVELS_15_TO_19.md`, "Level 16"). Four of them are new, and so are Dog Visits' four thank-you messages and its buttons | **Yes, as written** |
 | 2 | **The XP from Level 15 to 16** | **8,000** (below) |
-| 3 | **The two dog bowls,** which Julie wants to see in pictures first, with a dog on a porch and the ball in the same pictures | pictures at the first Studio turn |
+| 3 | **The two dog bowls,** which Julie wants to see in pictures first. World took them on 2026-12-31; Executive Development has them | **Yes** |
 | 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | after the timings |
 
 **The four new lines** (the other five are on that page since 2026-12-28):
@@ -128,4 +128,4 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 2. **First Studio turn, still switched off:** the seven jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
 3. **The timings,** each job at least twice with the free tools.
 4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
-5. **Then the plans for 17, 18 and 19,** in that order.
+5. **Then Levels 17, 18 and 19,** in that order: `LEVEL_17_PLAN.md` and `LEVEL_18_AND_19_PLAN.md`, both written 2026-12-31.

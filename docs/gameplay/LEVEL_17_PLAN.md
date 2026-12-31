@@ -85,4 +85,4 @@ moved to 18, and that the office dogs walk round the city.
 | 19 | Auto Spa Contract, seven cars | written, switched off |
 | 19 | Creek Trail Walk, where dogs join and leave (`DOG_WALKING_PLAN.md` section 5) | Julie: "level 19 3 dogs so they stay in the loop". Its order of stops is still to be shown; to build |
 
-**The three deliveries that wait for buildings aren't in the count of jobs,** and no pay is approved for them. Levels 18 and 19 get plans of their own after this one, in that order.
+**The three deliveries that wait for buildings aren't in the count of jobs,** and no pay is approved for them. Levels 18 and 19 have a plan of their own: `LEVEL_18_AND_19_PLAN.md`.
