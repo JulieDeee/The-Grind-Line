@@ -1,6 +1,8 @@
 -- Real times (Gameplay, 2026-12-20): a steady player at full speed, game time from arrival to the
 -- reward. work: the work itself (a delivery's ride or walk); min: the job's minimum there. How each
 -- was found is in the group note gameplay-real-times-2026-12-20.md. Used by monitor.luau --real.
+-- now: seven flower-bed jobs got quicker on 2026-12-31 (weeds go at once), and Julie: "keep the pay for the flower
+-- jobs". So work stays the time their pay stands for, and now is what they take today (docs/gameplay/LIVE_FIXES_2026-12-31.md).
 return {
 	FloorSweeping = { work = 17.2, min = 20 },
 	Gardening = { work = 24.8, min = 30 },
@@ -178,19 +180,19 @@ return {
 	CenterLobbyWindows = { work = 179.0, min = 75 },
 	GardenParty = { work = 89.6, min = 40 },
 	LindenCourtyard = { work = 144.4, min = 65 },
-	LindenBeds = { work = 122.5, min = 25 },
+	LindenBeds = { work = 122.5, min = 25, now = 55.3 },
 	LindenParking = { work = 99.3, min = 45 },
 	TownhomeLawn = { work = 76.3, min = 30 },
-	TownhomeGardens = { work = 118.0, min = 30 },
+	TownhomeGardens = { work = 118.0, min = 30, now = 68.3 },
 	WillowYardsOneToThree = { work = 151.0, min = 65 },
 	WillowYardsFourToSix = { work = 122.0, min = 50 },
 	WillowYardsSevenToNine = { work = 139.0, min = 60 },
 	OakLaneYards = { work = 209.0, min = 90 },
 	BirchCourtYards = { work = 212.0, min = 90 },
-	HerbGardenCare = { work = 88.0, min = 25 },
-	CommonsFlowerBeds = { work = 139.5, min = 35 },
-	DealershipGardens = { work = 103.0, min = 25 },
-	WelcomeSignGarden = { work = 120.7, min = 35 },
-	CommerceWayBeds = { work = 110.6, min = 30 },
+	HerbGardenCare = { work = 88.0, min = 25, now = 56.9 },
+	CommonsFlowerBeds = { work = 139.5, min = 35, now = 77.2 },
+	DealershipGardens = { work = 103.0, min = 25, now = 55.9 },
+	WelcomeSignGarden = { work = 120.7, min = 35, now = 79.9 },
+	CommerceWayBeds = { work = 110.6, min = 30, now = 75 }, -- (now: reckoned)
 	CreekTrailLeaves = { work = 120.2, min = 50 }, -- 110.2 played, with 12 flowers fewer to water
 }
