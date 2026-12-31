@@ -150,8 +150,8 @@ return {
 	AutoServiceCare = { work = 141.8, min = 55 },
 	EconomyCare = { work = 127.7, min = 55 },
 	PremierCare = { work = 121.6, min = 50 },
-	-- (2026-12-31: 140.4 in its new open rooms, four times, under the 142.5 its pay starts at. It waits for Julie: the
-	-- pay follows, or a few more marks upstairs. Until then the figure its pay was set by stays here)
+	-- (2026-12-31: 140.4 in its new open rooms, four times, against the 142.5 its pay starts at: inside the
+	-- measuring error, so its pay and XP stay, settled the same day. The figure its pay was set by stays here)
 	AcademyCare = { work = 146.0, min = 60 },
 	StarLaundryYards = { work = 219.9, min = 90 },
 	BrightwaterYards = { work = 222.7, min = 90 },
@@ -178,19 +178,19 @@ return {
 	CenterLobbyWindows = { work = 179.0, min = 75 },
 	GardenParty = { work = 89.6, min = 40 },
 	LindenCourtyard = { work = 144.4, min = 65 },
-	LindenBeds = { work = 122.5, min = 50 },
+	LindenBeds = { work = 122.5, min = 25 },
 	LindenParking = { work = 99.3, min = 45 },
 	TownhomeLawn = { work = 76.3, min = 30 },
-	TownhomeGardens = { work = 118.0, min = 50 },
+	TownhomeGardens = { work = 118.0, min = 30 },
 	WillowYardsOneToThree = { work = 151.0, min = 65 },
 	WillowYardsFourToSix = { work = 122.0, min = 50 },
 	WillowYardsSevenToNine = { work = 139.0, min = 60 },
 	OakLaneYards = { work = 209.0, min = 90 },
 	BirchCourtYards = { work = 212.0, min = 90 },
-	HerbGardenCare = { work = 88.0, min = 40 },
-	CommonsFlowerBeds = { work = 139.5, min = 60 },
-	DealershipGardens = { work = 103.0, min = 45 },
-	WelcomeSignGarden = { work = 120.7, min = 50 },
-	CommerceWayBeds = { work = 110.6, min = 45 },
+	HerbGardenCare = { work = 88.0, min = 25 },
+	CommonsFlowerBeds = { work = 139.5, min = 35 },
+	DealershipGardens = { work = 103.0, min = 25 },
+	WelcomeSignGarden = { work = 120.7, min = 35 },
+	CommerceWayBeds = { work = 110.6, min = 30 },
 	CreekTrailLeaves = { work = 120.2, min = 50 }, -- 110.2 played, with 12 flowers fewer to water
 }

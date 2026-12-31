@@ -1,13 +1,14 @@
 --!nocheck
 -- Department 05: a company's contracts, run through the game's own call picker (2026-12-31, on paper: nothing here
 -- is in the game). It answers for docs/business/LEVEL_17_BUSINESS_PLAN.md: what an owner earns an hour with contracts,
--- and what employees add, at Levels 17, 18 and 20.
+-- and what employees add, at Levels 17 to 20.
 --
 -- From the project folder: first each part (they can run side by side), then the report from all of them.
 --   lune run tools/economy/contracts/run -- --dir <folder> --level 17 --set Grounds
---       --set: Ordinary, Today, Grounds, Cleaning, Property, Short; --level: 15 (a check), 17, 18 or 20
+--       --set: Ordinary, Today, Grounds, Cleaning, Property, Short, or a LATER contract; --level: 15 (a check), 17 to 20
 --       --sessions N (default 120, 50 ordinary calls each), --rev <git rev> (default gameplay/level16)
 --   lune run tools/economy/contracts/run -- --dir <folder> --report
+--   lune run tools/economy/contracts/run -- --list 20    the jobs a player of that level can get, with pay and time
 --
 -- harness.luau is a copy of QA's tools/call-sim/harness.luau (2026-12-31): it loads the game's own CallService and
 -- PropertyService. This file is Department 05's.
@@ -106,6 +107,44 @@ for _, job in Jobs do
 	end
 end
 
+if arg("--list") then
+	local level, rows = tonumber(arg("--list")) :: number, {}
+	for id, job in Jobs do
+		if
+			type(job) == "table"
+			and job.id == id
+			and job.unlockLevel
+			and Calls.inWindow(job.unlockLevel, level)
+		then
+			local who = {}
+			for npcId, npc in NPCs do
+				if type(npc) == "table" and npc.id == npcId and table.find(npc.jobs, id) then
+					table.insert(who, npcId)
+				end
+			end
+			table.sort(who)
+			local best, most = "?", 0
+			for skill, n in job.skills or {} do
+				if skill ~= "CustomerService" and n > most then
+					best, most = skill, n
+				end
+			end
+			if #who > 0 or job.stopOf then
+				local kind = job.like or id
+				table.insert(
+					rows,
+					`{job.unlockLevel}|{id}|{job.displayName}|{kind}|{table.concat(who, "+")}|{job.stopOf or ""}|{best}|${job.pay}|{job.xp}|{if REAL[id]
+						then `{REAL[id].work} s`
+						else `est {job.estimatedSeconds} s`}|{job.outgrownBy or ""}`
+				)
+			end
+		end
+	end
+	table.sort(rows)
+	print(table.concat(rows, "\n"))
+	return
+end
+
 -- The contracts (section 5 of the plan). One visit after another, round and round.
 local CONTRACTS = {
 	Grounds = {
@@ -121,7 +160,18 @@ local CONTRACTS = {
 		npc = "Bennett",
 		visits = { { "TownHallGrounds", "CommerceBikeLanePainting", "GatewayBikeLanePainting" } },
 	},
+	-- the contracts after the first (docs/business/COMPANY_STEP_1.md section 6)
+	NewPark = { npc = "Langford", visits = { { "ParkPaths", "ParkLawns" } } },
+	CityParks = { npc = "Tran", visits = { { "BandstandLawns", "TrailGrounds" } } },
+	Greens = { npc = "Foster", visits = { { "TheGreen", "ParkLawnsAndLoop" } } },
+	Center = { npc = "Collins", visits = { { "CenterTestRoom", "CenterOpenHouse" } } },
+	TravelCenter = { npc = "Dawson", visits = { { "TravelCenterInside", "TravelCenterGrounds" } } },
+	CornerShop = { npc = "Pham", visits = { { "OpenTheShop", "StockTheShelves" } } },
+	Square = { npc = "Bennett", visits = { { "TownHallCare", "SittingAreaCare" } } },
+	TrailAndSquare = { npc = "Tran", visits = { { "CreekTrailLeaves", "SquareWash" } } },
 }
+local LATER =
+	{ "NewPark", "CityParks", "Greens", "Center", "TravelCenter", "CornerShop", "Square", "TrailAndSquare" }
 
 local function wb(npcId: string): boolean
 	return Districts.districtOf(NPCs[npcId].district) ~= Districts.HOME
@@ -373,6 +423,9 @@ local function hour(logs, t, employees: number, pays: number, keep: number)
 	}
 end
 
+local KEEP = 0.6 -- the company's part of an employee's stop (Julie, 2026-12-31; it was 0.4)
+local BEFORE = 0.4
+
 local function money(x: number): string
 	local s = tostring(math.floor(x + 0.5))
 	return "$" .. (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
@@ -389,6 +442,9 @@ local SETS = {
 	Property = { whole = true, contract = "Property", every = 3 },
 	Short = { whole = true, contract = "Grounds", every = 3, pick = "short" },
 }
+for _, name in LATER do
+	SETS[name] = { whole = true, contract = name, every = 3 }
+end
 local DIR = assert(arg("--dir"), "--dir <folder>")
 
 if arg("--report") == nil then
@@ -446,7 +502,7 @@ local function about(logs)
 	return { pay = pay / n, est = est / n, measured = measured / n, kinds = kinds, n = n, top = top }
 end
 
-for _, level in { 15, 17, 18, 20 } do
+for _, level in { 15, 17, 18, 19, 20 } do
 	local none, today = read(level, "Ordinary"), read(level, "Today")
 	if not none or not today then
 		continue
@@ -463,7 +519,7 @@ for _, level in { 15, 17, 18, 20 } do
 		local a, b = hour(none, t, 0, 0, 0), hour(today, t, 0, 0, 0)
 		print(`\n### {t.name}\n`)
 		print(
-			"| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $5,000 back in |"
+			"| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |"
 		)
 		print("|---|---|---|---|---|---|---|---|")
 		print(
@@ -472,17 +528,17 @@ for _, level in { 15, 17, 18, 20 } do
 		print(
 			`| Today, with whole properties | {money(b.cash)} | {pct(b.cash, a.cash)} | | {math.floor(b.xp)} | | | |`
 		)
-		for _, kind in { "Grounds", "Cleaning", "Property" } do
+		for _, kind in { "Grounds", "Cleaning", "Property", table.unpack(LATER) } do
 			local logs = read(level, kind)
 			if logs then
-				local c = hour(logs, t, 1, a0.pay, 0.4)
+				local c = hour(logs, t, 1, a0.pay, KEEP)
 				local own = c.cash - c.cut
 				print(
 					`| Owner, {kind} | {money(own)} | {pct(own, a.cash)} | {pct(own, b.cash)} | {math.floor(
 						c.xp
 					)} | {string.format("%.1f", c.visits)} | {money(c.cut)} | {string.format(
 						"%.1f h",
-						5000 / c.cut
+						2500 / c.cut
 					)} |`
 				)
 			end
@@ -495,7 +551,7 @@ for _, level in { 15, 17, 18, 20 } do
 					c.cash,
 					b.cash
 				)} | {math.floor(c.xp)} | {string.format("%.1f", c.visits)} | {money(
-					c.visits * a0.pay * 0.4
+					c.visits * a0.pay * KEEP
 				)} | |`
 			)
 		end
@@ -506,16 +562,16 @@ end
 local LARGEST = 315 -- the proposed limit on what an employee's stop pays
 print("\n## Employees\n")
 print(
-	"Best: the dearest job of that kind the level has. Limit: a stop that pays $315. The smaller way: one employee, the company keeps 20%.\n"
+	"Best: the dearest job of that kind the level has. Limit: a stop that pays $315. The company keeps 60% (Julie, 2026-12-31); the last two columns are the 40% it was before.\n"
 )
 print(
-	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at the best, no limit | One, the smaller way | $5,000 back in | $2,500, the smaller way |"
+	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at $250 | Two, all at the best, no limit | $2,500 back in | Two, at 40% | $2,500 back in, at 40% |"
 )
-print("|---|---|---|---|---|---|---|---|---|---|---|---|")
-for _, level in { 18, 20 } do
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+for _, level in { 18, 19, 20 } do
 	local today, none = read(level, "Today"), read(level, "Ordinary")
 	local pays = about(none).pay
-	for _, kind in { "Grounds", "Cleaning" } do
+	for _, kind in { "Grounds", "Center", if level == 18 then "Property" else "Square" } do
 		local logs = read(level, kind)
 		for _, who in
 			{
@@ -532,14 +588,16 @@ for _, level in { 18, 20 } do
 			local function with(n: number, stop: number, keep: number): string
 				return money(hour(logs, t, n, stop, keep).cash)
 			end
-			local one = hour(logs, t, 1, pays, 0.4)
-			local small = hour(logs, t, 1, pays, 0.2)
+			local one = hour(logs, t, 1, pays, KEEP)
+			local small = hour(logs, t, 1, pays, BEFORE)
 			print(
 				`| {level} | {kind} | {who[1]} | {money(hour(today, t, 0, 0, 0).cash)} | {with(0, 0, 0)} | {money(
 					one.cash
-				)} | {with(2, pays, 0.4)} | {with(2, LARGEST, 0.4)} | {with(2, 530, 0.4)} | {money(
-					small.cash
-				)} | {string.format("%.1f h", 5000 / one.cut)} | {string.format(
+				)} | {with(2, pays, KEEP)} | {with(2, LARGEST, KEEP)} | {with(2, 250, KEEP)} | {with(
+					2,
+					530,
+					KEEP
+				)} | {string.format("%.1f h", 2500 / one.cut)} | {with(2, pays, BEFORE)} | {string.format(
 					"%.1f h",
 					2500 / small.cut
 				)} |`

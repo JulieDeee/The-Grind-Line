@@ -9,17 +9,19 @@
 -- Saved shape (Template.Homes):
 --   Current   = the home they live in
 --   Layouts   = { [homeId] = { Spots, Decor } }
---   Owned     = { [homeId] = { boughtAt, price, currency = "Cash", level } }   never the studio
+--   Owned     = { [homeId] = { boughtAt, price, currency = "Cash", level, spent? } }   never the studio
 --   Interiors = { [homeId] = { Look, Changes, Bought } }                       Util/InteriorRecord
 --   Visit     = { [homeId] = { met, rooms = { [roomId] = true } } }            the design visit
 --   Calls     = { [group] = { answer, rings, at } }                            Mr. Lockwood's calls
 -- `price` is the home's full price, whatever was traded in for it, and `level` the player's when they
--- bought it: a later rule for what homes are worth can use both, for homes already bought too.
+-- bought it: a later rule for what homes are worth can use both, for homes already bought too. `spent` is what
+-- they've paid for its paint, floors, looks and metal finishes over time, for the same rule: it can't be worked
+-- out afterwards. It's missing until they pay for one, and nothing reads or shows it yet.
 --
 -- No requires and no Roblox APIs: the homes, items and paint come in as `World`, so Lune tests it all.
 
 export type Sale = { id: string, group: string, level: number, price: number }
-export type Owned = { boughtAt: number, price: number, currency: string, level: number }
+export type Owned = { boughtAt: number, price: number, currency: string, level: number, spent: number? }
 export type Standing = { level: number }
 
 export type World = {
@@ -424,6 +426,19 @@ local function canPay(data: any, price: number): boolean
 	return type(data.Cash) == "number" and data.Cash >= price
 end
 
+-- Pays for something done to a home they own, and adds it to what they've spent on it.
+local function payFor(data: any, homeId: string, price: number)
+	data.Cash -= price
+	if price > 0 then
+		local owned = data.Homes.Owned[homeId]
+		local before = owned.spent
+		if type(before) ~= "number" or not (before > 0 and before < math.huge) then
+			before = 0
+		end
+		owned.spent = before + price
+	end
+end
+
 export type FinishRequest = { home: string?, room: string?, group: string?, finish: string?, price: number? }
 
 -- Paints one room, or lays its floor. Returns ok, why, and the price paid.
@@ -446,7 +461,7 @@ function HomeSave.finish(data: any, w: World, req: FinishRequest): (boolean, str
 	for _, room in plan.rooms do
 		if room.id == roomId then
 			local after = w.record.withChange(record, room, req.group, req.finish)
-			data.Cash -= answer
+			payFor(data, homeId, answer)
 			data.Homes.Interiors[homeId] = after
 			return true, nil, answer
 		end
@@ -478,7 +493,7 @@ function HomeSave.metal(data: any, w: World, req: MetalRequest): (boolean, strin
 	for _, room in plan.rooms do
 		if room.id == roomId then
 			local after = w.record.withMetal(record, room, finish)
-			data.Cash -= answer
+			payFor(data, homeId, answer)
 			data.Homes.Interiors[homeId] = after
 			return true, nil, answer
 		end
@@ -510,7 +525,7 @@ function HomeSave.look(data: any, w: World, req: LookRequest): (boolean, string?
 	elseif not canPay(data, price) then
 		return false, "Funds", 0
 	end
-	data.Cash -= price
+	payFor(data, homeId, price)
 	data.Homes.Interiors[homeId] = w.record.withLook(record, look)
 	return true, nil, price
 end

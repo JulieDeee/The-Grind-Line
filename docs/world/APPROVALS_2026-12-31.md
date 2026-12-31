@@ -89,3 +89,19 @@
 
     **Each still needs its own yes:** what the callers say, the phone's new pages, the employees' looks and names, what's inside the unit, any new 3D piece, the medal's upload, the truck's price, and opening it.
     Site 22 is built after Restaurant Row and site 18.
+
+14. **The nine pieces, seen in pictures.** Asked: "Keep eight of the pieces and remake the pizza oven in a softer terracotta?" Julie: **"yes terracota color please remake"**. The eight stay as made and may be placed; the
+    bar stool's red is darkened a little, as shown to Julie. The pizza oven is generated again, same shape, matte terracotta tiles; Julie sees the picture before it's placed.
+    **Still open:** the bank and daycare's car park with a wider drive and five spaces instead of six (`BANK_AND_DAYCARE_VANS.md`, plan A). Asked on 2026-12-31.
+
+15. **The bank and daycare's car park: five spaces.** Asked: "Is five parking spaces with a wider driveway OK for the bank and daycare?" Julie: **"Yes, five spaces"**. Plan A of `BANK_AND_DAYCARE_VANS.md`: the drive
+    16 wide instead of 12, one drop-off space instead of two, and the delivery bay 6 further south. It closes the point left open in item 14.
+
+16. **The company pages (Level 17).** Asked: "Do you approve the company pages, the callers' lines and the ready-made names?" Julie: **"SO FAR ALL THE PAGES TO START A BUSINESS LOOK GOOD BUT WE WONT KNOW HOW it actually looks and feels until it is
+    built. i do approve so far. also i think the helper should get 40% of pay and you should get 60%. approve what the callers say. we did make business ones can you check."**
+    - **Approved to build:** the nine sheets of 2026-12-31 (branch phone/business-pages, ace8d203), with the ready names on them, and every line in `docs/business/COMPANY_PAGES.md` section 4. Julie looks again when it's built, before it opens.
+    - **Changed:** an employee (picture 9, Level 18) keeps **40%** of what their stop pays and the company keeps **60%**. It replaces the 60/40 of item 13, point 4. Everything else about employees stays: $2,500 to hire, two at most, only while the
+      player works, no XP, $315 at most for their stop.
+    - **The Business icons exist:** one for each of the 23 packs, and `assets/Icon Packs/sliced/metallic_business.png`, the blue one with the silver bars and gold arrow. **Still open:** using the blue one for Standard, and uploading them.
+
+17. **The seven flower-bed jobs that got quicker keep their pay.** Asked: "Leave the pay as it is on the seven flower bed jobs that got quicker?" Julie: **"keep the pay for the flower jobs"**. Pay, XP and the work stay as they are (`docs/gameplay/LIVE_FIXES_2026-12-31.md`, choice A).

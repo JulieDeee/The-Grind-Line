@@ -213,11 +213,11 @@ narrow way between the desks is already left out.
 | AcademyInside | $155, 130 | 75 s (67.5 to 82.5) | 77.3 s | 79.4, 77.3 s | yes |
 | CopperSpoonSweep | $220, 165 | 105 s (97.5 to 112.5) | 104 s | 102.2, 104.7, 103.4 s | yes |
 | CopperSpoonInside | $280, 205 | 135 s (127.5 to 142.5) | 137.5 s | 136.6, 138.2, 138.8 s | yes |
-| **AcademyCare** | $315, 225 | 150 s (142.5 to 157.5) | 146 s | 141.6, 143.0, 143.6, 133.2 s: **140 s** | **just under** |
+| **AcademyCare** | $315, 225 | 150 s (142.5 to 157.5) | 146 s | 141.6, 143.0, 143.6, 133.2 s: **140 s** | inside the measuring error |
 
 - **How sure AcademyCare's figure is:** two of the four runs are inside its range and two under it. In the third, the test's walker got stuck outside by the entrance and lost 61 s, which are taken off;
   without that run the average is 139 s. QA's own walk of the old rooms took 163 s.
-- **AcademyCare is 2 to 3 seconds under what its pay stands for.** It has as many marks as before (136; it was 137). The open rooms are quicker to walk. Nothing is changed: it's Julie's to decide.
+- **AcademyCare is 2 to 3 seconds under what its pay stands for.** It has as many marks as before (136; it was 137). The open rooms are quicker to walk. **Settled (Executive Development, 2026-12-31): that's inside the measuring error, so it stays at $315 and 225 XP.**
   By the framework 140 s is $280 and 205 XP. The other way is a few more marks upstairs, so the pay stays.
 - The Copper Spoon was timed with the dry store's old area, two places larger. One mark fewer is well under a second.
 - **Found on the way: the gold trail led over the Academy's stair railing,** up and down, in the live game too. The fix is on the branch `gameplay/guide-stairs`, not in Studio. AcademyCare's four

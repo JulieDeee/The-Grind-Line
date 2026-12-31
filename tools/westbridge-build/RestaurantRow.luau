@@ -12,8 +12,9 @@
 -- the end walls' inside faces at x 41 and 189; its front and back doors.
 -- Built in stages, each its own section (Executive Development, 2026-12-31): Shell (the four places' walls, floors,
 -- roofs and fronts), Site (the frontage walk, the corner strip, the east strip), Terraces (on the square's south
--- walk), Lane (the back yards, the service lane and the drive: after Transportation & Logistics' check of the vans'
--- turns), Inside (Interior Design's plan: after Julie has seen the fronts).
+-- walk), Lane (the back yards, the service lane and the drive, with Transportation & Logistics' three kerbs:
+-- docs/world/RESTAURANT_ROW_VANS.md, Executive Development's ruling of 2026-12-31), Inside (Interior Design's plan:
+-- after Julie has seen the fronts).
 -- Rules (section 1.6): each place under 2,000 parts and 16 lights, none casting shadows; signs glow by their
 -- material, no Metal on anything seen (it reads brass on phones), no Fabric on awnings; doors 4 wide; each place its
 -- own model; its fixed panes named "Glass" (washed where their tops are 12 or lower; door leaves are DoorGlass, not
@@ -22,11 +23,13 @@
 -- The four pieces still to be generated (Julie's yes) get marked places, so nothing waits on them: Model
 -- "PiecePlace" (Piece = Parasol, EspressoMachine, BarStool or PizzaOven), pivot where the piece stands, facing its
 -- front. Grind Line Test ONLY; runs inside the kit clone (README.md):
---   require(kit.RestaurantRow).build("Shell")   -- or "Site", "Terraces", "All"
+--   require(kit.RestaurantRow).build("Shell")   -- or "Site", "Terraces", "Lane" (after the Shell), "All"
 --   require(kit.RestaurantRow).report()          -- read-only
 --   require(kit.RestaurantRow).remove()          -- takes it all out and puts back what it set aside
 -- What it sets aside (never deletes) goes to ServerStorage.GreyboxReplaced.RestaurantRow, each piece with its old
--- place (RR_From): the greybox's site 17 (its volume and roof).
+-- place (RR_From): the greybox's site 17 (its volume and roof), Bridge Square's four walk benches, and the two
+-- sidewalks the Lane crosses (the boulevard's east walk and Commerce Way's north walk), whose pieces outside the
+-- openings (RR_Cut) stand in their place until remove() puts the whole walks back.
 
 local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
@@ -48,7 +51,9 @@ local FLOOR = 0.8 -- level with the square and the frontage walk
 local CEIL0, CEIL1 = 12.0, 12.6 -- the ground floor's ceiling; the closed upper floor above
 local FRONTAGE = { x0 = 30, x1 = 190, z0 = -910, z1 = -905 } -- the row's own walk, in the square's pavers
 local CORNER = { x0 = 30, x1 = 40, z0 = -905, z1 = -862 } -- the paved corner strip: the way on foot to the back yards
-local EAST = { x0 = 190, x1 = 196, z0 = -910, z1 = -862 } -- the planted strip at the east end
+-- the planted strip at the east end, beside the drive: it stops 3 short of the lane (z -865, not -862), so a cargo van
+-- backing into the grill's bay clears it (Transportation & Logistics' third kerb, Executive Development's ruling)
+local EAST = { x0 = 190, x1 = 196, z0 = -910, z1 = -865 }
 
 local PLACES = {
 	{ key = "coffee", model = "FountainCoffee", name = "Fountain Coffee", kind = "Coffee shop", x0 = 40, x1 = 70, top = 25.6,
@@ -674,6 +679,16 @@ local function restore()
 	local g = keep and keep:FindFirstChild(RR.KEY)
 	local back, lost = 0, 0
 	if g then
+		-- first the pieces the Lane left where it cut a sidewalk (RR_Cut), so the whole walk goes back
+		for _, c in g:GetChildren() do
+			local to = c:GetAttribute("RR_From")
+			local parent = to and byPath(to)
+			if parent then
+				for _, q in parent:GetChildren() do
+					if q:GetAttribute("RR_Cut") then q:Destroy() end
+				end
+			end
+		end
 		for _, c in g:GetChildren() do
 			local to = c:GetAttribute("RR_From")
 			local parent = to and byPath(to)
@@ -912,7 +927,274 @@ local function terraces()
 		#miss > 0 and ("; NOT IN THE LIBRARY: " .. table.concat(miss, ", ")) or "")
 end
 
-local SECTIONS = { { "Shell", shell }, { "Site", site }, { "Terraces", terraces } }
+-- The Lane: the back yards, the service lane and the drive (picture 48), with Transportation & Logistics' three kerbs
+-- (docs/world/RESTAURANT_ROW_VANS.md; Executive Development's ruling, 2026-12-31, as small fits to the approved
+-- drawing). All of it at the sidewalks' height (0.8), level with the back doors and the corner strip: a van climbs
+-- once, over a sloped kerb at each street, and both sidewalks run straight across the openings in their own material
+-- and at their own height (on asphalt the guide would count them as road). One way, east: in from the boulevard (a
+-- right turn across its bike lane and sidewalk), out by the drive to Commerce Way (two way: the units' way in too).
+-- Vans back into the bays. Signs and paint as the page lists. Buildings, terraces and bays don't move, and no tree
+-- comes out: if anything stands where the lane goes, the Lane builds nothing and says what's there.
+local LANE = { x0 = 30, x1 = 196, z0 = -862, z1 = -851, kerb = -850 } -- 11 wide; site 34 starts at z -850
+local ROWX = { 40, 190 } -- the four places, end to end: the back yards behind them
+local BLVD_WALK = { 24, 30 } -- the boulevard's east sidewalk (the greybox's)
+local DRIVE = { x0 = 196, x1 = 212, z0 = -874, z1 = -791 } -- 16 wide, to Commerce Way's north sidewalk
+local CW_WALK = { -791, -786 } -- Commerce Way's north sidewalk (CommercePark's)
+local BAYZ = { -871, -862 } -- the van bays, 9 deep (1 off the back wall), 22 long
+local KERB_RUN = 2 -- a sloped kerb: from the road (0.2) to the walk (0.8) over 2, set into the walk
+local ROAD_Y = 0.2
+-- the three kerbs: the mouth's south corner cut back 16 along the lane and 4 along the boulevard (a taper, (40, -851)
+-- to (24, -847)); the lane's inside corner at the drive cut back 3 (a taper); the planted strip beside the drive
+-- stopping 3 short of the lane (EAST, z -865)
+local FLARE = { along = 16, back = 4 }
+local CORNER_CUT = 3
+local YARDS = { -- side by side, so no parked van covers a door (Gameplay's list); the coffee shop shares the bakery's bay
+	coffee = { bins = { 41.5, 48.5 }, bike = { 55.5, 57.5 } },
+	bakery = { bay = { 58, 80 }, bins = { 101.5, 108.5 }, bike = { 85.5, 87.5 } },
+	trattoria = { bay = { 110.5, 132.5 }, bins = { 141.5, 148.5 }, bike = { 137.5, 139.5 } },
+	grill = { bay = { 150.5, 172.5 }, bins = { 181.5, 188.5 }, bike = { 177.5, 179.5 } },
+}
+RR.LANE, RR.DRIVE, RR.YARDS, RR.FLARE, RR.CORNER_CUT = LANE, DRIVE, YARDS, FLARE, CORNER_CUT
+local LK = {
+	asphalt = WB.Look.asphalt, -- Westbridge's roads'
+	yard = look(178, 174, 166, M.Concrete), -- plain concrete, washed (picture 48)
+	kerb = look(196, 193, 186, M.Concrete),
+	paint = WB.Look.paint, yellow = WB.Look.yellow,
+	blue = { color = rgb(74, 120, 186), finish = { material = M.Concrete }, collide = false, shadow = false },
+	binBlack = look(44, 46, 50, M.Plastic), binBlue = look(46, 92, 160, M.Plastic), lid = look(30, 31, 34, M.Plastic),
+	screen = look(122, 84, 54, M.WoodPlanks),
+	blade = look(30, 86, 62), -- Westbridge's street-sign green
+	red = look(196, 30, 36), white = look(246, 244, 238),
+	post = look(42, 43, 47, M.SmoothPlastic, { reflectance = 0.03 }), -- painted, no Metal
+}
+local ROAD_FONT = Font.fromEnum(Enum.Font.BuilderSansBold) -- the street signs'
+
+-- A wedge from y0 up to y1 over (x0..x1, z0..z1), rising towards dir ("E", "W", "N" = -Z, "S" = +Z)
+local function wedge(parent, name, x0, z0, x1, z1, y0, y1, dir, lk)
+	local w, d = x1 - x0, z1 - z0
+	local turn = ({ S = 0, N = math.pi, E = math.pi / 2, W = -math.pi / 2 })[dir]
+	local size = (dir == "N" or dir == "S") and V(w, y1 - y0, d) or V(d, y1 - y0, w)
+	return Build.part(parent, name, size, CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * CFrame.Angles(0, turn, 0), with(lk, { class = "WedgePart" }))
+end
+-- A flat triangle of paving from the ground to the lane's top
+local function paveTri(parent, name, a, b, c, lk)
+	local y = FLOOR / 2
+	return WB.triangle(parent, name, V(a[1], y, a[2]), V(b[1], y, b[2]), V(c[1], y, c[2]), FLOOR, lk)
+end
+-- A painted outline; `open` leaves out the side at z1 (a bay open to the lane)
+local function outline(parent, x0, z0, x1, z1, w, lk, open)
+	local y0, y1 = FLOOR, FLOOR + 0.03
+	WB.rect(parent, "Line", x0, z0, x1, z0 + w, y0, y1, lk)
+	if not open then WB.rect(parent, "Line", x0, z1 - w, x1, z1, y0, y1, lk) end
+	WB.rect(parent, "Line", x0, z0 + w, x0 + w, open and z1 or z1 - w, y0, y1, lk)
+	WB.rect(parent, "Line", x1 - w, z0 + w, x1, open and z1 or z1 - w, y0, y1, lk)
+end
+-- A painted arrow at `at` along `dir`, 9 long (the head 3 of it)
+local function arrow(parent, at, dir)
+	local m = WB.model(parent, "Arrow")
+	local p, side, up = V(at.X, 0, at.Z), V(-dir.Z, 0, dir.X), V(0, FLOOR + 0.02, 0)
+	WB.strip(m, "Paint", p, p + dir * 6, 1.0, FLOOR, FLOOR + 0.03, LK.paint)
+	WB.triangle(m, "Head", p + dir * 9 + up, p + dir * 6 + side * 2 + up, p + dir * 6 - side * 2 + up, 0.03, LK.paint)
+	return m
+end
+
+-- A street's sidewalk cut round a box: each plain unrotated block named Sidewalk with the walk's top (0.8) is set aside
+-- (RR_From: remove() puts it back) and its pieces outside the box go back in its place, each marked RR_Cut. Returns
+-- how many were cut and the walk's look, so the sloped kerb is in the walk's own material.
+local function cutWalk(x0, z0, x1, z1)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { root() }
+	local hits = workspace:GetPartBoundsInBox(CFrame.new((x0 + x1) / 2, 0.4, (z0 + z1) / 2), V(x1 - x0 - 0.02, 0.6, z1 - z0 - 0.02), params)
+	local n, lk = 0, nil
+	for _, p in hits do
+		local at = p.CFrame
+		if p:IsA("Part") and p.Shape == Enum.PartType.Block and p.Name == "Sidewalk" and at.RightVector.X > 0.99999 and at.UpVector.Y > 0.99999
+			and math.abs(at.Y + p.Size.Y / 2 - FLOOR) < 0.05 then
+			local b0, b1 = at.Position - p.Size / 2, at.Position + p.Size / 2
+			local function piece(a0, a1, c0, c1)
+				if a1 - a0 > 0.01 and c1 - c0 > 0.01 then
+					local q = p:Clone()
+					q.Size = V(a1 - a0, p.Size.Y, c1 - c0)
+					q.CFrame = CFrame.new((a0 + a1) / 2, at.Y, (c0 + c1) / 2)
+					q:SetAttribute("RR_Cut", true)
+					q.Parent = p.Parent
+				end
+			end
+			local m0, m1 = math.max(b0.X, x0), math.min(b1.X, x1)
+			piece(b0.X, m0, b0.Z, b1.Z)
+			piece(m1, b1.X, b0.Z, b1.Z)
+			piece(m0, m1, b0.Z, math.max(b0.Z, z0))
+			piece(m0, m1, math.min(b1.Z, z1), b1.Z)
+			lk = lk or { color = p.Color, finish = { material = p.Material, variant = p.MaterialVariant ~= "" and p.MaterialVariant or nil } }
+			n += setAside(p)
+		end
+	end
+	return n, lk
+end
+-- A sloped kerb set into a walk: its base from the ground to the road's top, the wedge from there to the walk's
+local function kerbRamp(parent, x0, z0, x1, z1, dir, lk)
+	WB.rect(parent, "KerbBase", x0, z0, x1, z1, 0, ROAD_Y, lk)
+	return wedge(parent, "SlopedKerb", x0, z0, x1, z1, ROAD_Y, FLOOR, dir, lk)
+end
+
+-- What stands where the Lane goes, above the walks' height (a tree, a lamp, a sign, a wall), not this row's own and
+-- not an invisible label: a list of what and where, empty when the way is clear
+local function inTheWay(boxes)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { root() }
+	local seen, out = {}, {}
+	for _, b in boxes do
+		local hits = workspace:GetPartBoundsInBox(CFrame.new((b[1] + b[3]) / 2, 30.45, (b[2] + b[4]) / 2), V(b[3] - b[1] - 0.1, 59.1, b[4] - b[2] - 0.1), params)
+		for _, p in hits do
+			if not (p.Transparency >= 0.99 and not p.CanCollide) and not p:IsA("Terrain") then
+				local thing = if p.Parent and p.Parent:IsA("Model") then p.Parent else p -- a tree's or a lamp's model
+				if not seen[thing] then
+					seen[thing] = true
+					local at = p.CFrame.Position
+					table.insert(out, string.format("%s (%.0f, %.0f, %.1f up) in the %s", thing:GetFullName(), at.X, at.Z, at.Y - p.Size.Y / 2, b[5]))
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- A sign board on two posts, its plane along X at z, read from the south ("S") or the north ("N"): `words` on its
+-- upper part; `arrow` (+1 east, -1 west) a white one-way arrow, made of parts, along its foot
+local function postSign(parent, name, x0, x1, z, y0, y1, board, f, words, arrowDir)
+	local m = WB.model(parent, name)
+	local s = f == "S" and 1 or -1
+	for _, x in { x0 + 0.5, x1 - 0.5 } do
+		WB.rect(m, "Post", x - 0.12, math.min(z - s * 0.1, z - s * 0.34), x + 0.12, math.max(z - s * 0.1, z - s * 0.34), 0, y1, LK.post)
+	end
+	local b = WB.rect(m, "Board", x0, z - 0.08, x1, z + 0.08, y0, y1, board)
+	local ty0 = arrowDir and y0 + (y1 - y0) * 0.36 or y0
+	local face = WB.rect(m, "Lettering", x0, math.min(z + s * 0.09, z + s * 0.11), x1, math.max(z + s * 0.09, z + s * 0.11), ty0, y1, L.ghost)
+	face.CanQuery = false
+	text(face, f == "S" and Enum.NormalId.Back or Enum.NormalId.Front, words, ROAD_FONT, rgb(246, 244, 238))
+	if arrowDir then
+		local ay, zf = y0 + (y1 - y0) * 0.2, z + s * 0.1
+		local tail, neck, tip = (x0 + x1) / 2 - arrowDir * 1.5, (x0 + x1) / 2 + arrowDir * 0.9, (x0 + x1) / 2 + arrowDir * 1.6
+		WB.rect(m, "Arrow", math.min(tail, neck), math.min(zf - 0.02, zf + 0.02), math.max(tail, neck), math.max(zf - 0.02, zf + 0.02), ay - 0.12, ay + 0.12, LK.white)
+		WB.triangle(m, "ArrowHead", V(tip, ay, zf), V(neck, ay + 0.42, zf), V(neck, ay - 0.42, zf), 0.04, LK.white)
+	end
+	return m, b
+end
+-- A round sign on a post at (x, z), facing n (horizontal): red, a white bar; `words` on a plate below it
+local function roundSign(parent, name, x, z, n, words)
+	local m = WB.model(parent, name)
+	WB.rect(m, "Post", x - 0.12, z - 0.12, x + 0.12, z + 0.12, 0, 7.6, LK.post)
+	local cf = CFrame.fromMatrix(V(x, 6.6, z) + n * 0.2, n, V(0, 1, 0))
+	Build.part(m, "Disc", V(0.08, 2.4, 2.4), cf, with(LK.red, { shape = CYL }))
+	Build.part(m, "Bar", V(0.04, 0.5, 1.7), cf * CFrame.new(0.06, 0, 0), LK.white)
+	local plate = Build.part(m, "Plate", V(0.06, 0.62, 2.2), CFrame.fromMatrix(V(x, 4.95, z) + n * 0.2, n, V(0, 1, 0)), LK.white)
+	text(plate, Enum.NormalId.Right, words, ROAD_FONT, rgb(160, 24, 30))
+	return m
+end
+-- A stop sign (an octagon: two crossed boards and four corner wedges) on a post at (x, z), facing n (the traffic it
+-- stops comes towards it along -n), as the Junction's
+local function stopSign(parent, x, z, n)
+	local m = WB.model(parent, "StopSign")
+	WB.rect(m, "Post", x - 0.12, z - 0.12, x + 0.12, z + 0.12, 0, 7.6, LK.post)
+	local cf = CFrame.fromMatrix(V(x, 6.6, z) + n * 0.2, V(0, 1, 0):Cross(n), V(0, 1, 0), n)
+	local w, s = 2.4, 2.4 * 0.4142
+	Build.box(m, "Board", cf, V(-w / 2, -s / 2, 0), V(w / 2, s / 2, 0.08), LK.red)
+	Build.box(m, "Board", cf, V(-s / 2, -w / 2, 0), V(s / 2, w / 2, 0.08), LK.red)
+	for _, c in { { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } } do
+		local function P(u, v) return (cf * CFrame.new(u, v, 0.04)).Position end
+		WB.triangle(m, "Corner", P(c[1] * s / 2, c[2] * w / 2), P(c[1] * w / 2, c[2] * s / 2), P(c[1] * s / 2, c[2] * s / 2), 0.08, LK.red)
+	end
+	local face = Build.part(m, "Face", V(w * 0.9, s, 0.02), cf * CFrame.new(0, 0, 0.1), L.ghost)
+	face.CanQuery = false
+	text(face, Enum.NormalId.Back, "STOP", ROAD_FONT, rgb(246, 244, 238))
+	return m
+end
+
+local SIGN_AT = {
+	lane = { x0 = 31.5, x1 = 36.5, z = -846 }, -- the mouth's south corner, on the grass beyond the taper
+	noEntry = { x = 193.5, z = -866 }, -- the lane's east end, its north side, in the planted strip
+	stop = { x = 192.5, z = CW_WALK[1] - 2.2 }, -- beside the drive's west edge, before the sidewalk: 3.5 back from the edge,
+	-- so a cargo van turning in from Commerce Way keeps all its room (body 1.9 from the sign; T&L's simulator, 2026-12-31)
+}
+local function lane()
+	local mouthZ = LANE.z1 + FLARE.back -- -847
+	local boxes = {
+		{ LANE.x0, LANE.z0, LANE.x1, LANE.z1, "lane" },
+		{ 40, LANE.z1, DRIVE.x0 - CORNER_CUT, LANE.kerb, "lane's south kerb" },
+		{ BLVD_WALK[2], LANE.z1, BLVD_WALK[1] + FLARE.along, mouthZ, "mouth's cut corner" },
+		{ DRIVE.x0 - CORNER_CUT, LANE.z1, DRIVE.x0, LANE.z1 + CORNER_CUT, "drive's cut corner" },
+		{ EAST.x0, EAST.z1, EAST.x1, LANE.z0, "planted strip's old end" },
+		{ ROWX[1], BACK, ROWX[2], LANE.z0, "back yards" },
+		{ DRIVE.x0, DRIVE.z0, DRIVE.x1, CW_WALK[2], "drive" },
+		{ BLVD_WALK[1], LANE.z0, BLVD_WALK[1] + KERB_RUN, mouthZ, "boulevard's sloped kerb" },
+		{ SIGN_AT.lane.x0, SIGN_AT.lane.z - 0.6, SIGN_AT.lane.x1, SIGN_AT.lane.z + 0.6, "lane sign's place" },
+		{ SIGN_AT.noEntry.x - 1.3, SIGN_AT.noEntry.z - 1.3, SIGN_AT.noEntry.x + 1.3, SIGN_AT.noEntry.z + 1.3, "no-entry sign's place" },
+		{ SIGN_AT.stop.x - 1.3, SIGN_AT.stop.z - 1.3, SIGN_AT.stop.x + 1.3, SIGN_AT.stop.z + 1.3, "stop sign's place" },
+	}
+	local hit = inTheWay(boxes)
+	if #hit > 0 then
+		return 0, "NOT BUILT, nothing touched: in the way: " .. table.concat(hit, "; ")
+	end
+	local m = section(root(), "Lane")
+	-- the paving, all at 0.8
+	local pv = WB.model(m, "Paving")
+	WB.rect(pv, "BackYard", ROWX[1], BACK, ROWX[2], LANE.z0, 0, FLOOR, LK.yard)
+	WB.rect(pv, "Lane", LANE.x0, LANE.z0, LANE.x1, LANE.z1, 0, FLOOR, LK.asphalt)
+	-- the mouth's south corner: the taper from (40, -851) towards (24, -847), east of the sidewalk
+	local zAt = LANE.z1 + FLARE.back * (1 - (BLVD_WALK[2] - BLVD_WALK[1]) / FLARE.along) -- -848.5 at x 30
+	paveTri(pv, "MouthCorner", { BLVD_WALK[2], LANE.z1 }, { BLVD_WALK[1] + FLARE.along, LANE.z1 }, { BLVD_WALK[2], zAt }, LK.asphalt)
+	WB.rect(pv, "LaneKerb", BLVD_WALK[1] + FLARE.along, LANE.z1, DRIVE.x0 - CORNER_CUT, LANE.kerb, 0, FLOOR + 0.2, LK.kerb)
+	paveTri(pv, "DriveCorner", { DRIVE.x0 - CORNER_CUT, LANE.z1 }, { DRIVE.x0, LANE.z1 }, { DRIVE.x0, LANE.z1 + CORNER_CUT }, LK.asphalt)
+	WB.rect(pv, "StripEnd", EAST.x0, EAST.z1, EAST.x1, LANE.z0, 0, FLOOR, LK.asphalt)
+	WB.rect(pv, "Drive", DRIVE.x0, DRIVE.z0, DRIVE.x1, DRIVE.z1, 0, FLOOR, LK.asphalt)
+	WB.noGrass(pv, ROWX[1], BACK, ROWX[2], LANE.z0)
+	WB.noGrass(pv, LANE.x0, LANE.z0, LANE.x1, mouthZ)
+	WB.noGrass(pv, EAST.x0, EAST.z1, EAST.x1, LANE.z0)
+	WB.noGrass(pv, DRIVE.x0, DRIVE.z0, DRIVE.x1, DRIVE.z1)
+	-- both sidewalks straight across, their street edge sloped
+	local walks = WB.model(m, "Sidewalks")
+	local notes = {}
+	local nB, lkB = cutWalk(BLVD_WALK[1], LANE.z0, BLVD_WALK[1] + KERB_RUN, mouthZ)
+	if nB > 0 then kerbRamp(walks, BLVD_WALK[1], LANE.z0, BLVD_WALK[1] + KERB_RUN, mouthZ, "E", lkB) else table.insert(notes, "the boulevard's sidewalk wasn't found, its kerb isn't sloped") end
+	local nC, lkC = cutWalk(DRIVE.x0, CW_WALK[2] - KERB_RUN, DRIVE.x1, CW_WALK[2])
+	if nC > 0 then kerbRamp(walks, DRIVE.x0, CW_WALK[2] - KERB_RUN, DRIVE.x1, CW_WALK[2], "N", lkC) else table.insert(notes, "Commerce Way's sidewalk wasn't found, its kerb isn't sloped") end
+	-- the back yards: bin stores (a pad, timber screens at its ends, two black bins and a blue one) and bike stops
+	local yd = WB.model(m, "Yards")
+	for _, p in PLACES do
+		local y = YARDS[p.key]
+		local ym = WB.model(yd, p.model, { Business = p.name })
+		local b0, b1, z0, z1 = y.bins[1], y.bins[2], BACK + 0.5, BACK + 4.5
+		WB.rect(ym, "BinPad", b0, z0, b1, z1, FLOOR, FLOOR + 0.1, LK.kerb)
+		WB.rect(ym, "BinScreen", b0, z0, b0 + 0.3, z1, FLOOR + 0.1, FLOOR + 4.2, LK.screen)
+		WB.rect(ym, "BinScreen", b1 - 0.3, z0, b1, z1, FLOOR + 0.1, FLOOR + 4.2, LK.screen)
+		for k = 0, 2 do
+			local x = b0 + 0.45 + k * 2.05
+			WB.rect(ym, "Bin", x, z0 + 0.4, x + 1.9, z0 + 2.6, FLOOR + 0.1, FLOOR + 3.3, k == 2 and LK.binBlue or LK.binBlack)
+			WB.rect(ym, "BinLid", x - 0.05, z0 + 0.35, x + 1.95, z0 + 2.75, FLOOR + 3.3, FLOOR + 3.45, LK.lid)
+		end
+		outline(ym, y.bike[1], BACK + 0.5, y.bike[2], BACK + 5.5, 0.2, LK.blue)
+	end
+	-- paint: the bays (yellow, open to the lane), the lane's one-way arrows, the drive's stop line
+	local mk = WB.model(m, "Markings")
+	for _, p in PLACES do
+		local bay = YARDS[p.key].bay
+		if bay then outline(mk, bay[1], BAYZ[1], bay[2], BAYZ[2], 0.3, LK.yellow, true) end
+	end
+	for _, x in { 50, 90, 130, 170 } do arrow(mk, V(x, 0, (LANE.z0 + LANE.z1) / 2), V(1, 0, 0)) end
+	WB.rect(mk, "StopLine", DRIVE.x0 + 0.3, CW_WALK[1] - 1.6, (DRIVE.x0 + DRIVE.x1) / 2, CW_WALK[1] - 1.0, FLOOR, FLOOR + 0.03, LK.paint)
+	-- signs
+	local sg = WB.model(m, "Signs")
+	postSign(sg, "ServiceLaneSign", SIGN_AT.lane.x0, SIGN_AT.lane.x1, SIGN_AT.lane.z, 4.2, 7.4, LK.blade, "S", "SERVICE LANE\nDeliveries only", 1)
+	roundSign(sg, "NoEntrySign", SIGN_AT.noEntry.x, SIGN_AT.noEntry.z, V(1, 0, 0), "NO ENTRY")
+	stopSign(sg, SIGN_AT.stop.x, SIGN_AT.stop.z, V(0, 0, -1))
+	local n = WB.finish(m)
+	return n, string.format("the back yards, the lane and the drive with the three kerbs; %d sidewalk pieces cut and set aside%s", nB + nC,
+		#notes > 0 and ("; " .. table.concat(notes, "; ")) or "")
+end
+
+local SECTIONS = { { "Shell", shell }, { "Site", site }, { "Terraces", terraces }, { "Lane", lane } }
 
 function RR.build(which)
 	which = which or "All"

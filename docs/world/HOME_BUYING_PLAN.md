@@ -192,7 +192,9 @@ server and 28 homes to choose from, there's more than an 80% chance that two of 
 
 Interior Design and I planned the homes' insides this way in December. **Julie approved it on 2026-12-27.**
 
-### The balcony, terrace and garden doors (proposed to Executive Development, 2026-12-27)
+### The balcony, terrace and garden doors (proposed 2026-12-27; approved for the condos by Executive Development, 2026-12-31)
+
+**The townhomes' and houses' doors get their own yes later.** The condos' are built in `HomeDoors`, switched off.
 
 QA's condo visit found A2's balcony door is fixed glass. An owner will expect to go out there, so every home's second door opens too.
 
