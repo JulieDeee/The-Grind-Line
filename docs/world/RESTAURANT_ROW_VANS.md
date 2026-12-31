@@ -18,7 +18,7 @@ and the **courier van** (17 × 7). "Room" is the least distance from a tyre to a
 - **Vans back into the bays** and leave forwards. That's how they'd be parked anyway, with the back doors at the building.
 - **The drive of 16 is one van at a time.** Two cargo vans side by side need 19, two courier vans 15.5. Two cars (about 14.5) can pass.
 
-## The smallest change that makes everything fit (proposed; not decided)
+## The smallest change that makes everything fit (decided 2026-12-31: it goes in; World's builder has it, fcc084c4)
 
 Three kerbs. The lane (11), the bays (22 × 9), the drive (16) and every building stay as drawn.
 
