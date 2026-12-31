@@ -1766,6 +1766,7 @@ layoutCall = function(wide: boolean)
 	stats.Position = UDim2.fromOffset(14, 74 + extra)
 	-- (Level 15) a whole property's stops, and room for all its customer says about it
 	local cardHeight, quoteHeight, paySize = 104 + extra + below, QUOTE, 32
+	local drawWhole: ((size: number) -> number)? = nil -- the card with the pay at that size; its height
 	-- (2026-12-28, QA's turn 5) what the customer says can need seven lines, not only three
 	local saying = TextService:GetTextSize(
 		ui.callQuote.Text,
@@ -1783,14 +1784,18 @@ layoutCall = function(wide: boolean)
 				paySize = smaller
 			end
 		end
-		local both = across(ui.callPay.Text, paySize, ui.callPay.Font)
-			+ across(whole.all, 13, Theme.Fonts.Bold)
-		cardHeight = PropertyView.callCard(callKit, ui.callCard, both + 14 <= inside, 70 + extra, whole)
+		local function draw(size: number): number
+			paySize = size
+			local both = across(ui.callPay.Text, size, ui.callPay.Font)
+				+ across(whole.all, 13, Theme.Fonts.Bold)
+			return PropertyView.callCard(callKit, ui.callCard, both + 14 <= inside, 70 + extra, whole)
+		end
+		drawWhole = draw
+		cardHeight = draw(paySize)
 		quoteHeight = math.max(quoteHeight, saying)
 	else
 		PropertyView.callCard(callKit, ui.callCard, false, 0, nil)
 	end
-	ui.callPay.TextSize = paySize
 	-- (Level 11 fix 2) The caller's place wraps to a second line when it must (the longest,
 	-- "Sawyer Lumber & Building Supply, Commerce Park", needs about 320 px on one line); the quote and
 	-- the job card move down by that line.
@@ -1833,6 +1838,15 @@ layoutCall = function(wide: boolean)
 			room -= 4
 		elseif room < biggest then
 			cardGap, room = 50, room + 6 -- (Level 15: three stops on the smallest phone held upright)
+			-- (Level 16) a total of $1,000 and more has a row of its own there, and the card would end past its
+			-- room: the pay is written smaller, so the total stands beside it as on the other cards
+			for _, smaller in { 26, 22 } do
+				if drawWhole and room < 30 and smaller < paySize then
+					local before = cardHeight
+					cardHeight = drawWhole(smaller)
+					room += before - cardHeight
+				end
+			end
 		end
 		local faceSize = math.clamp(room, 30, biggest)
 		-- What an ordinary call's customer says takes the lines it needs: first the room there is, then the
@@ -1866,6 +1880,7 @@ layoutCall = function(wide: boolean)
 		ui.callCard.Position = UDim2.fromOffset(16, if quote then afterQuote else y + cardGap)
 		ui.callCard.Size = UDim2.new(1, -32, 0, cardHeight)
 	end
+	ui.callPay.TextSize = paySize
 	ui.callName.TextSize = if width < 480 and wide then 20 else 24 -- (the smallest phone's column is narrow)
 	-- (without the tier tag, the job's name has the card's width)
 	ui.callTag.Visible = tagged
