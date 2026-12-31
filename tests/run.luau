@@ -33624,10 +33624,13 @@ test("Litter never comes back: the screen picks it up only as fast as the server
 	end
 	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
 	eq(
-		wc:gsub("%s+", " "):find('if (step.kind == "Trash" or step.kind == "Weed" or step.surface == "Car") and w.tools[w.step]', 1, true) ~= nil,
+		wc:gsub("%s+", " "):find('if (AS_TAKEN[step.kind] or step.surface == "Car") and w.tools[w.step] then canPick(w)', 1, true) ~= nil,
 		true,
-		"litter, (2026-12-27) the marks on a car, and (2026-12-31) weeds"
+		"litter, (2026-12-27) the marks on a car, and (2026-12-31) a garden's work"
 	)
+	for _, kind in { "Trash", "Weed", "Leaves", "Plant", "Water" } do
+		eq(wc:match("local AS_TAKEN = (%b{})"):find(kind .. " = true", 1, true) ~= nil, true, `{kind}: only as fast as it's taken`)
+	end
 end)
 test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
 	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
