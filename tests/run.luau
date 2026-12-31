@@ -11442,6 +11442,29 @@ test("unlocks: badges, affordability and what's next", function()
 	note, can = Unlocks.affordText(item :: any, 40)
 	eq(note, "$110 more to go", "save up")
 	eq(can, false, "can't afford yet")
+	-- the money still needed reads like the price beside it (2026-12-31: "$2,000 · $2000 more to go")
+	local dear = table.clone(item) :: any
+	for _, case in
+		{
+			{ 2000, 0, "$2,000 more to go" },
+			{ 2000, 1000, "$1,000 more to go" },
+			{ 2000, 1001, "$999 more to go" },
+			{ 2000, 999.5, "$1,001 more to go" }, -- a part of a dollar still counts as one
+			{ 1250000, 0, "$1,250,000 more to go" },
+		}
+	do
+		dear.price = case[1]
+		eq((Unlocks.affordText(dear, case[2] :: number)), case[3], `{case[1]} with {case[2]}`)
+	end
+	-- and for everything the cards can show, an empty wallet needs exactly the price as it's written
+	local priced = 0
+	for _, e in unlockEntries() do
+		if e.price and e.price > 0 and e.currency ~= "Robux" then
+			priced += 1
+			eq((Unlocks.affordText(e, 0)), `{Format.cash(e.price)} more to go`, e.key)
+		end
+	end
+	eq(priced > 0, true, "some have a price")
 	local robux = table.clone(item) :: any
 	robux.currency = "Robux"
 	eq((Unlocks.affordText(robux, 1000)), "Robux item", "Robux never says cash")
