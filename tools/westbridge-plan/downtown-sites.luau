@@ -34,6 +34,10 @@ local DROP = { w = 6, d = 3 } -- (Gameplay) a clear spot just inside each back d
 local LANE = { z0 = -862, z1 = -851, kerb = -850, x0 = 24, x1 = 196 } -- the service lane: one way, east
 local DRIVE = { x0 = 196, x1 = 212, z0 = -874, z1 = -786 } -- two way, Commerce Way to the lane and the units' car park
 local FOOT = { x0 = 212, x1 = 215 } -- a walk beside the drive, along the units' west end
+-- Transportation & Logistics' three kerbs (RESTAURANT_ROW_VANS.md; Executive Development's ruling, 2026-12-31, as small fits
+-- to the approved drawing): the lane's south corner at the boulevard cut back 16 along the lane and 4 along the boulevard,
+-- its inside corner at the drive cut back 3, and the planted strip beside the drive stopping 3 short of the lane
+local KERBS = { flare = { 16, 4 }, corner = 3, strip = 3 }
 local PLACES = {
 	{
 		key = "coffee", title = "The coffee shop", x0 = 40, x1 = 70, door = 43.5, h = 24, tint = "#e9d3c9",
@@ -180,6 +184,8 @@ print(string.format("  terraces: %d tables on z %.1f..%.1f; the walk past them %
 print(string.format("  service lane: %d wide (one way, east), back yards %d deep, 3 van bays of 22 x %d (the coffee shop and the bakery share one)", LANE.z1 - LANE.z0, ROW.yard - ROW.back, BAY.z1 - BAY.z0))
 print(string.format("  terrace rows %.1f apart: %.1f between the café sets, %.1f between the tabletops", TERR_ROWS[2] - TERR_ROWS[1], TERR_ROWS[2] - TERR_ROWS[1] - SET, TERR_ROWS[2] - TERR_ROWS[1] - 2.4))
 check(LANE.z1 <= LANE.kerb - 1 and LANE.kerb <= -850, "the lane stays clear of site 34 (z -850)")
+check(LANE.x0 + KERBS.flare[1] < 45, "the boulevard corner's cut stays clear of site 34 (x 45)")
+check(ROW.x1 + 0 <= DRIVE.x0 - KERBS.corner, "the drive corner's cut stays east of the row")
 
 print("The bank branch and the pet daycare")
 check(BANK.x1 <= S18.x1 and CARE.x0 >= S18.x0 and YARD.x0 >= S18.x0 and YARD.z1 <= S18.z1, "both fit site 18")
@@ -592,15 +598,31 @@ do
 		p.rect(dc - DROP.w / 2, ROW.back - DROP.d, dc + DROP.w / 2, ROW.back, "#e3edf7", 'stroke="#2f6db5" stroke-width="1.5" stroke-dasharray="4 3"')
 		p.rect(pl.back[1], ROW.back - 0.6, pl.back[2], ROW.back + 0.6, "#ffffff", 'stroke="#333" stroke-width="1"')
 	end
-	-- the service lane, the drive, site 34 behind
+	-- the service lane, the drive, site 34 behind, with the three kerbs Transportation & Logistics moved (red, 1 to 3)
 	p.rect(LANE.x0, LANE.z0, DRIVE.x1, LANE.z1, C.asphalt)
-	p.rect(LANE.x0, LANE.z1, DRIVE.x0, LANE.kerb, C.concrete)
+	local fx, fz = LANE.x0 + KERBS.flare[1], LANE.z1 + KERBS.flare[2] -- the taper runs from (40, -851) to (24, -847)
+	local fzWalk = LANE.z1 + KERBS.flare[2] * (1 - (BLVD.walkE[2] - LANE.x0) / KERBS.flare[1]) -- where it meets the walk
+	p.poly({ { BLVD.walkE[2], LANE.z1 }, { fx, LANE.z1 }, { BLVD.walkE[2], fzWalk } }, C.asphalt)
+	p.poly({ { DRIVE.x0 - KERBS.corner, LANE.z1 }, { DRIVE.x0, LANE.z1 }, { DRIVE.x0, LANE.z1 + KERBS.corner } }, C.asphalt)
+	p.rect(fx, LANE.z1, DRIVE.x0 - KERBS.corner, LANE.kerb, C.concrete)
 	for x = 50, 180, 40 do p.arrow(x, (LANE.z0 + LANE.z1) / 2, x + 9, (LANE.z0 + LANE.z1) / 2) end
 	p.text(118, (LANE.z0 + LANE.z1) / 2 + 0.2, "service lane: one way, 11 wide", 10, 'fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke"')
-	p.rect(BLVD.walkE[1], LANE.z0, BLVD.walkE[2], LANE.z1, "#b5b8bd") -- the dropped kerb
+	p.rect(BLVD.walkE[1], LANE.z0, BLVD.walkE[1] + 2, fz, "#b5b8bd") -- the sloped kerb, 15 wide: the sidewalk runs straight across
 	p.rect(DRIVE.x0, DRIVE.z0, DRIVE.x1, R.z1, C.asphalt)
 	p.rect(FOOT.x0, LOT.rowA[1], FOOT.x1, R.z1, C.walk)
-	p.rect(ROW.x1, ROW.front, DRIVE.x0, LANE.z0, C.grassDark)
+	p.rect(ROW.x1, ROW.front, DRIVE.x0, LANE.z0 - KERBS.strip, C.grassDark)
+	p.rect(ROW.x1, LANE.z0 - KERBS.strip, DRIVE.x0, LANE.z0, C.asphalt)
+	local red = "#c0392b"
+	p.line({ { fx, LANE.z1 }, { BLVD.walkE[2], fzWalk } }, red, 2)
+	p.line({ { DRIVE.x0 - KERBS.corner, LANE.z1 }, { DRIVE.x0, LANE.z1 + KERBS.corner } }, red, 2)
+	p.line({ { ROW.x1, LANE.z0 - KERBS.strip }, { DRIVE.x0, LANE.z0 - KERBS.strip } }, red, 2)
+	p.text(43, -848.2, "1", 10, 'font-weight="700" fill="' .. red .. '"')
+	p.text(191.4, -847.6, "2", 10, 'font-weight="700" fill="' .. red .. '"')
+	p.text(198.6, -865.6, "3", 10, 'font-weight="700" fill="' .. red .. '"')
+	-- the signs: "Service lane · Deliveries only" south of the mouth, "No entry" at the lane's east end, facing the drive
+	p.rect(31.5, -846.3, 36.5, -845.7, "#1e563e")
+	p.text(34, -843.9, "lane sign", 7, 'fill="#1e563e"')
+	p.circle(193.5, -866, 1.2, "#c4242a", 'stroke="#ffffff" stroke-width="1"')
 	p.rect(45, LANE.kerb, 190, R.z1, C.greybox, 'stroke="#999" stroke-dasharray="6 4"')
 	p.text(118, (LANE.kerb + R.z1) / 2, "34  Bicycle parts supplier (greybox, kept): could share the lane later", 10, 'fill="#666"')
 	p.text((DRIVE.x0 + DRIVE.x1) / 2, -852, "new drive", 9, 'fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke"')
@@ -647,7 +669,7 @@ do
 	}, 11, 15)
 	y += 6
 	sh.text(lx, y, "Behind", 14, 'font-weight="700"')
-	sh.lines(lx, y + 20, { "Vans come in from the", "boulevard (a right turn)", "and leave by the new", "drive to Commerce Way", "(T&L to check the turns)." }, 11, 15)
+	sh.lines(lx, y + 20, { "Vans come in from the", "boulevard, back into the", "bays and leave by the", "new drive. Red 1 to 3:", "kerbs T&L moved for the", "cargo van. Sidewalks run", "straight across both", "openings." }, 11, 15)
 
 	-- the front, from the square (looking south: east on the left)
 	local py = 76 + 40 + (R.z1 - R.z0) * s + 18 + 16
@@ -829,8 +851,8 @@ do
 		"3. A name for each place (two each, checked against real companies).",
 		"4. The service lane behind, in from the boulevard and out by a new drive.",
 	}, 12, 19)
-	sh.finish("docs/world/westbridge/48-restaurant-row.svg", dy + 196 + 24, "48 · Restaurant Row (site 17): the plan and the front (for Julie's choice)",
-		"A coffee shop, a bakery and two restaurants facing Bridge Square, each with its terrace on the square and its own door at the back. Designs only: nothing is built.")
+	sh.finish("docs/world/westbridge/48-restaurant-row.svg", dy + 196 + 24, "48 · Restaurant Row (site 17): the plan and the front (approved)",
+		"A coffee shop, a bakery and two restaurants facing Bridge Square, each with its terrace on the square and its own door at the back. Approved as drawn (Julie, 2026-12-31), with Transportation & Logistics' three kerbs.")
 end
 
 ----------------------------------------------------------------------------------------------------

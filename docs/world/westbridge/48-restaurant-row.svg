@@ -8,7 +8,7 @@
 <pattern id="brickp" width="8" height="4" patternUnits="userSpaceOnUse"><rect width="8" height="4" fill="none"/><path d="M0 3.7H8M4 0V3.7" stroke="#000" stroke-opacity="0.12" stroke-width="0.5"/></pattern>
 <pattern id="rib" width="4" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#c9ccd0"/><rect width="0.9" height="10" fill="#b2b6bb"/></pattern>
 <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e6f0"/><stop offset="1" stop-color="#f3f6f8"/></linearGradient>
-</defs><rect width="1640" height="1950" fill="#f6f5f1"/><text x="24" y="36" font-size="24" font-weight="700">48 · Restaurant Row (site 17): the plan and the front (for Julie's choice)</text><text x="24" y="58" font-size="13" fill="#444">A coffee shop, a bakery and two restaurants facing Bridge Square, each with its terrace on the square and its own door at the back. Designs only: nothing is built.</text><rect x="24.0" y="76.0" width="1592.0" height="934.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
+</defs><rect width="1640" height="1950" fill="#f6f5f1"/><text x="24" y="36" font-size="24" font-weight="700">48 · Restaurant Row (site 17): the plan and the front (approved)</text><text x="24" y="58" font-size="13" fill="#444">A coffee shop, a bakery and two restaurants facing Bridge Square, each with its terrace on the square and its own door at the back. Approved as drawn (Julie, 2026-12-31), with Transportation &amp; Logistics' three kerbs.</text><rect x="24.0" y="76.0" width="1592.0" height="934.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
 <text x="38.0" y="100.0" font-size="15.0" font-weight="700">From above: the row on the square's south side, its terraces, the service lane behind</text>
 <clipPath id="c1"><rect x="38.0" y="116.0" width="1392.0" height="876.0"/></clipPath><g clip-path="url(#c1)">
 <rect x="38.0" y="116.0" width="1392.0" height="876.0" fill="#8fb86a" />
@@ -400,16 +400,28 @@
 <rect x="1094.0" y="794.0" width="36.0" height="18.0" fill="#e3edf7" stroke="#2f6db5" stroke-width="1.5" stroke-dasharray="4 3"/>
 <rect x="1100.0" y="808.4" width="24.0" height="7.2" fill="#ffffff" stroke="#333" stroke-width="1"/>
 <rect x="206.0" y="872.0" width="1128.0" height="66.0" fill="#6f6f73" />
-<rect x="206.0" y="938.0" width="1032.0" height="6.0" fill="#bdb8ae" />
+<polygon points="242.0,938.0 302.0,938.0 242.0,953.0" fill="#6f6f73" />
+<polygon points="1220.0,938.0 1238.0,938.0 1238.0,956.0" fill="#6f6f73" />
+<rect x="302.0" y="938.0" width="918.0" height="6.0" fill="#bdb8ae" />
 <line x1="362.0" y1="905.0" x2="416.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="416.0,905.0 409.7,908.0 409.7,902.0" fill="#ffffff"/>
 <line x1="602.0" y1="905.0" x2="656.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="656.0,905.0 649.7,908.0 649.7,902.0" fill="#ffffff"/>
 <line x1="842.0" y1="905.0" x2="896.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="896.0,905.0 889.7,908.0 889.7,902.0" fill="#ffffff"/>
 <line x1="1082.0" y1="905.0" x2="1136.0" y2="905.0" stroke="#ffffff" stroke-width="2"/><polygon points="1136.0,905.0 1129.7,908.0 1129.7,902.0" fill="#ffffff"/>
 <text x="770.0" y="906.2" font-size="10.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke">service lane: one way, 11 wide</text>
-<rect x="206.0" y="872.0" width="36.0" height="66.0" fill="#b5b8bd" />
+<rect x="206.0" y="872.0" width="12.0" height="90.0" fill="#b5b8bd" />
 <rect x="1238.0" y="800.0" width="96.0" height="192.0" fill="#6f6f73" />
 <rect x="1334.0" y="896.0" width="18.0" height="96.0" fill="#c9ccd1" />
-<rect x="1202.0" y="614.0" width="36.0" height="258.0" fill="#7ba05b" />
+<rect x="1202.0" y="614.0" width="36.0" height="240.0" fill="#7ba05b" />
+<rect x="1202.0" y="854.0" width="36.0" height="18.0" fill="#6f6f73" />
+<polyline points="302.0,938.0 242.0,953.0" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-linejoin="round" />
+<polyline points="1220.0,938.0 1238.0,956.0" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-linejoin="round" />
+<polyline points="1202.0,854.0 1238.0,854.0" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-linejoin="round" />
+<text x="320.0" y="954.8" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700" fill="#c0392b">1</text>
+<text x="1210.4" y="958.4" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700" fill="#c0392b">2</text>
+<text x="1253.6" y="850.4" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="700" fill="#c0392b">3</text>
+<rect x="251.0" y="966.2" width="30.0" height="3.6" fill="#1e563e" />
+<text x="266.0" y="980.6" font-size="7.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1e563e">lane sign</text>
+<circle cx="1223.0" cy="848.0" r="7.2" fill="#c4242a" stroke="#ffffff" stroke-width="1"/>
 <rect x="332.0" y="944.0" width="870.0" height="48.0" fill="#e1e1e4" stroke="#999" stroke-dasharray="6 4"/>
 <text x="770.0" y="968.0" font-size="10.0" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#666">34  Bicycle parts supplier (greybox, kept): could share the lane later</text>
 <text x="1286.0" y="932.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" stroke="#6f6f73" stroke-width="3" paint-order="stroke">new drive</text>
@@ -501,10 +513,13 @@
 <text x="1444.0" y="831.0" font-size="11.0" fill="#333">trattoria's terraces.</text>
 <text x="1444.0" y="852.0" font-size="14.0" font-weight="700">Behind</text>
 <text x="1444.0" y="872.0" font-size="11.0" fill="#333">Vans come in from the</text>
-<text x="1444.0" y="887.0" font-size="11.0" fill="#333">boulevard (a right turn)</text>
-<text x="1444.0" y="902.0" font-size="11.0" fill="#333">and leave by the new</text>
-<text x="1444.0" y="917.0" font-size="11.0" fill="#333">drive to Commerce Way</text>
-<text x="1444.0" y="932.0" font-size="11.0" fill="#333">(T&amp;L to check the turns).</text>
+<text x="1444.0" y="887.0" font-size="11.0" fill="#333">boulevard, back into the</text>
+<text x="1444.0" y="902.0" font-size="11.0" fill="#333">bays and leave by the</text>
+<text x="1444.0" y="917.0" font-size="11.0" fill="#333">new drive. Red 1 to 3:</text>
+<text x="1444.0" y="932.0" font-size="11.0" fill="#333">kerbs T&amp;L moved for the</text>
+<text x="1444.0" y="947.0" font-size="11.0" fill="#333">cargo van. Sidewalks run</text>
+<text x="1444.0" y="962.0" font-size="11.0" fill="#333">straight across both</text>
+<text x="1444.0" y="977.0" font-size="11.0" fill="#333">openings.</text>
 <rect x="24.0" y="1026.0" width="1592.0" height="372.0" fill="#ffffff" rx="8" stroke="#d8d8d8" stroke-width="1.5"/>
 <text x="38.0" y="1050.0" font-size="15.0" font-weight="700">The front, from Bridge Square (looking south): four places, each its own look, drawn to size</text>
 <rect x="64.0" y="1066.0" width="1512.0" height="244.8" fill="url(#skyg)" />

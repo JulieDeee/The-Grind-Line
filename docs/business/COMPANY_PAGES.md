@@ -5,6 +5,7 @@ or Studio.
 
 - The plan is approved (`LEVEL_17_BUSINESS_PLAN.md`, section 13). What each page can ask the server for, and every refusal with its line, is in `COMPANY_STEP_1.md`, section 4.
 - **Department 12 decides how it looks,** and may shorten any words that don't fit. A change of meaning comes back to Department 05.
+- **Drawn by Department 12** on 2026-12-31. The words it shortened or added are in `COMPANY_PAGES_PHONE.md` (its branch, phone/business-pages), and they're right. Where the two differ, its words count.
 - `{...}` is filled in by the game. The example is one player: Level 17, $24,300, starting **Long Lawn Company.**
 
 ## 1. For all the pages
@@ -82,7 +83,7 @@ or Studio.
 - **Under the box, live:** the sign over the door, drawn with the name on it. **Only a ready name, or a typed one the server has said yes to, shows on it.** Until then the sign says "Your company".
 - **At the bottom:** "You can change it whenever you like, for free."
 - **Buttons:** **Use this name** · Back
-- **While it's checked:** "Checking the name…"
+- **When it's checked:** once, when the player has finished typing (Enter, or a tap outside the box). The button says "Checking the name…", then the sign shows the name and the button says "Use this name"
 - **To show, one picture each:** the name refused ("That name can't be used. Try another"), and the filter not reached ("Names can't be checked right now. Pick a ready one, and change it later for free").
 
 ### 5. Registration: pay
@@ -149,7 +150,7 @@ or Studio.
 - **Smaller:** "Leave the rest of this visit" (only once it has begun) · "End the contract"
   - "Leave the rest? You keep what you've been paid. The next visit comes after three other jobs." **Leave it** · Go back
   - "End the contract with Mr. Langford? You keep what you've been paid. It's free." **End it** · Go back
-- **Without one:** "No contract yet. Your calls carry on as always." and what's offered, as cards
+- **Without one:** "No contract yet. Your calls carry on as always." (after the first has been finished or ended: "No contract right now. Your calls carry on as always.") and what's offered, as cards
 - **Finished ones:** "Fernway's properties · finished twice"
 - **On the last stop:** "Contract finished! $2,035, and Mr. Langford is happy." with **See what's next** · Later
 
@@ -162,7 +163,7 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 - **Two tabs:** This week · All time
 - **Three rows:** "Came in $2,860" · "Wages $0" · "**Kept $2,860**". Until the first employee, only "Came in".
 - **The last 20 jobs:** the day, the job, the customer, the amount
-- **At the bottom:** "This money is already in your Wallet." (So nobody looks for a second account.)
+- **At the bottom:** "This money is already in your Wallet. Tips are extra." (So nobody looks for a second account, or misses the tips: the books count each job's pay without them.)
 - **Empty:** "Your first job will show here."
 
 ### 13. Team, and the recruitment desk's card (Level 18)
