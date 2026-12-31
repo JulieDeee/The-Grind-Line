@@ -819,13 +819,13 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			-- (Level 16; for Julie to read, docs/gameplay/LEVEL_16_PLAN.md section 4)
 			CenterFieldNorth = {
-				"The field by the center is up to my knees! Take it in three parts, no rush.",
+				"The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you.",
 			},
 			CenterFieldMiddle = {
-				"The field by the center is up to my knees! Take it in three parts, no rush.",
+				"The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you.",
 			},
 			CenterFieldSouth = {
-				"The field by the center is up to my knees! Take it in three parts, no rush.",
+				"The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you.",
 			},
 		},
 	},
