@@ -11150,6 +11150,7 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 			end,
 		},
 		task = { wait = coroutine.yield },
+		FIRST_TAP = 0.8, -- (tests/cardtaps.luau's)
 		render = function(card)
 			table.insert(drawn, card.to)
 		end,
@@ -36692,6 +36693,8 @@ require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 require("./rowing")({ test = test, eq = eq })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
+-- and the tap meant for a call that has just gone (Department 12, 2026-12-31)
+require("./cardtaps")({ test = test, eq = eq })
 -- and the helper (Gameplay, 2026-12-29)
 require("./helper")({ test = test, eq = eq })
 -- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
