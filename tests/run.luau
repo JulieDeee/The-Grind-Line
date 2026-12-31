@@ -33223,6 +33223,86 @@ do
 		GuideRoute.mend(w, many)
 		eq(n, GuideRoute.MENDS)
 	end)
+	-- (2026-12-31) the T&L Academy's stair: the roomy search jumped its railing, both ways
+	test("guide: a stretch the search jumps is walked instead, where a person's own width does without", function()
+		local function hop(x: number, z: number)
+			return { x = x, y = 0, z = z, hop = true }
+		end
+		local searches = 0
+		local w: any = {
+			path = function(a, b)
+				searches += 1
+				eq(a.x <= 14 and b.x >= 36, true, "from a little before the jumps to a little after")
+				return { at(a.x, 5), at(b.x, 5), b }
+			end,
+		}
+		local way = { at(5, 0), at(10, 0), at(14, 0), at(18, 0), hop(21, 0), at(25, 0), hop(30, 0), at(33, 0), at(36, 0), at(60, 0) }
+		local out = GuideRoute.steady(w, at(0, 0), way)
+		eq(searches, 1, "two jumps near each other are one stretch")
+		for _, p in out do
+			eq(p.hop == true, false, "no jump left")
+			eq(p.z == 0 and p.x > 14 and p.x < 36, false, "nothing left of the way over")
+		end
+		eq(out[1].x, 5)
+		eq(out[#out].x, 60)
+		-- one it can't walk, can't walk without a jump, or only by a long way round, stays as it is
+		for _, answer in { "none", "hops", "far" } do
+			w.path = function(_, b)
+				return if answer == "none" then nil elseif answer == "hops" then { hop(25, 5), b } else { at(25, 90), b }
+			end
+			out = GuideRoute.steady(w, at(0, 0), way)
+			eq(#out, #way, answer)
+			for i, p in out do
+				eq(p, way[i], answer)
+			end
+		end
+		-- a jump right at the start is searched from where the player is; no jump, no search
+		local from
+		w.path = function(a, b)
+			from = a
+			return { b }
+		end
+		GuideRoute.steady(w, at(0, 0), { hop(3, 0), at(9, 0), at(20, 0) })
+		eq(from.x, 0)
+		from = nil
+		eq(#GuideRoute.steady(w, at(0, 0), { at(3, 0), at(9, 0) }), 2)
+		eq(from, nil)
+		-- jumps far apart are stretches of their own, and only so many are looked at
+		local many = {}
+		searches = 0
+		for i = 1, 9 do
+			table.insert(many, at(i * 100 - 50, 0))
+			table.insert(many, hop(i * 100, 0))
+		end
+		w.path = function()
+			searches += 1
+			return nil
+		end
+		eq(#GuideRoute.steady(w, at(0, 0), many), #many)
+		eq(searches, GuideRoute.HOPS.most)
+		-- the whole plan has it, but not a dog walk's
+		w = flatWorld(function()
+			return "open"
+		end)
+		local tights = 0
+		w.path = function(_, b, tight)
+			if tight then
+				tights += 1
+				return { at(20, 5), b }
+			end
+			return { at(5, 0), at(12, 0), hop(20, 0), at(28, 0), b }
+		end
+		for _, p in GuideRoute.plan(w, at(0, 0), at(40, 0), nil).points do
+			eq(p.hop == true, false)
+		end
+		eq(tights > 0, true)
+		w.roomy = true
+		local hops = 0
+		for _, p in GuideRoute.plan(w, at(0, 0), at(40, 0), nil).points do
+			hops += if p.hop then 1 else 0
+		end
+		eq(hops > 0, true, "a dog walk's way is left as it was")
+	end)
 	test("guide: with no route at all, dots straight toward the job, and few searches", function()
 		local w = flatWorld(function(x)
 			return if x < 100 then "open" else "far"
