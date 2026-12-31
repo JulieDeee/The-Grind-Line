@@ -2655,6 +2655,73 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	eq(Floors.within(hall, -318, -580) and Floors.within(hall, -333.5, -590), true, "Brightwater: the van door, the docks")
 	eq(Floors.within(hall, -326, -590) or Floors.within(hall, -326, -603), false, "Brightwater: no staged lane")
 end)
+test("the T&L Academy's new rooms and the Copper Spoon's dry store: no dust under what stands there", function()
+	-- (Julie, 2026-12-31) The chairs and the plants, from the builder (Academy.luau): x0, x1, z0, z1. They aren't
+	-- solid, so the game doesn't leave them out by itself, as it does a table or a shelf.
+	local STANDS: { [string]: { { number } } } = {
+		AcademyInside = {
+			{ -677.77, -675.93, -868.08, -857.33 }, -- the front row's chairs
+			{ -687.82, -685.98, -868.08, -857.33 }, -- the back row's
+			{ -691.42, -689.58, -848.03, -835.78 }, -- the driving practice's
+			{ -650.7, -648.36, -835.59, -833.3 }, -- plants
+			{ -650.7, -648.36, -860.79, -858.5 },
+		},
+		AcademyUpstairs = {
+			{ -692.72, -680.47, -872.42, -870.58 }, -- the window counter's chairs
+			{ -651.1, -648.76, -835.69, -833.4 }, -- plants
+			{ -669.7, -667.41, -863, -860.66 },
+		},
+	}
+	local function spots(place: any, solid: { { number } }): { { number } }
+		local out = {}
+		for _, a in place.areas do
+			local w, d = a.x1 - a.x0, a.z1 - a.z0
+			local cols, rows = Grid.layout(w, d, Jobs.AcademyInside.steps[1].cellSize)
+			for row = 1, rows do
+				for col = 1, cols do
+					local x, z = Grid.cellOffset(col, row, cols, rows, w, d)
+					x, z = x + (a.x0 + a.x1) / 2, z + (a.z0 + a.z1) / 2
+					local taken = Floors.within(place.keepOut, x, z)
+					for _, b in solid do -- (as JobService.layoutSpots looks: over most of the spot)
+						local hx, hz = w / cols * 0.35, d / rows * 0.35
+						taken = taken or (b[1] < x + hx and b[2] > x - hx and b[3] < z + hz and b[4] > z - hz)
+					end
+					if not taken then
+						table.insert(out, { x, z, w / cols * 0.35, d / rows * 0.35 })
+					end
+				end
+			end
+		end
+		return out
+	end
+	for id, stands in STANDS do
+		for _, s in spots(Floors.BY_JOB[id], {}) do
+			for _, b in stands do
+				local clear = b[1] >= s[1] + s[3] or b[2] <= s[1] - s[3] or b[3] >= s[2] + s[4] or b[4] <= s[2] - s[4]
+				eq(clear, true, `{id}: a spot at {s[1]}, {s[2]} is clear of what stands at {b[1]}, {b[3]}`)
+			end
+		end
+	end
+	-- every part of the classroom is still swept
+	for name, at in { front = { -670, -862 }, aisle = { -681, -862 }, back = { -691, -862 }, north = { -681, -872 }, south = { -681, -853 }, practice = { -684, -843 } } do
+		eq(Floors.within(Floors.BY_JOB.AcademyInside.areas, at[1], at[2]), true, `the classroom's {name}`)
+	end
+	-- The dry store: with the middle shelf out, its two wall shelves and the sacks left, three rows of dust with room
+	-- to walk (both jobs have the same floor)
+	eq(Floors.BY_JOB.CopperSpoonInside, Floors.BY_JOB.CopperSpoonSweep, "one floor for both kitchen jobs")
+	local store = spots(
+		{ areas = { Floors.BY_JOB.CopperSpoonSweep.areas[3] }, keepOut = {} },
+		{ { -497.7, -496.4, -693.5, -679.4 }, { -487.6, -486.3, -693.5, -679.4 }, { -495.8, -493.2, -681.6, -679.4 } }
+	)
+	local between = 0
+	for _, s in store do
+		if s[2] > -693 then
+			between += 1
+			eq(s[1] > -495.3 and s[1] < -488.7, true, `the dry store: a spot at {s[1]} is over a stud from the shelves`)
+		end
+	end
+	eq(between, 17, "the dry store: three rows of dust between its shelves")
+end)
 test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	for jobId, want in
