@@ -222,7 +222,7 @@ Floors.BY_JOB = {
 		areas = {
 			{ x0 = -507.6, x1 = -489, z0 = -715.9, z1 = -696.2 }, -- the kitchen's prep side
 			{ x0 = -489, x1 = -464.2, z0 = -715.9, z1 = -696.2 }, -- round the cooking island
-			{ x0 = -497.9, x1 = -486.1, z0 = -695.9, z1 = -679.1 }, -- the dry store (2026-12-31: no middle shelf)
+			{ x0 = -496, x1 = -488, z0 = -695.9, z1 = -679.1 }, -- the dry store, between its two shelves (2026-12-31)
 			{ x0 = -463.9, x1 = -453.1, z0 = -730.9, z1 = -716.2 }, -- dispatch
 		},
 		keepOut = {},

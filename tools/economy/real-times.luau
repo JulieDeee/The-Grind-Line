@@ -100,14 +100,14 @@ return {
 	-- (2026-12-28, the window repair) the four with windows added, measured in Studio with them at 50 to 59 fps
 	-- (without: 78.4, 80.2, and further down 121.9 and 130.2). Lakeside's with its fence off the laid path.
 	LakesideSweep = { work = 94, min = 45 },
-	CopperSpoonSweep = { work = 104, min = 45 },
+	CopperSpoonSweep = { work = 103.4, min = 45 }, -- (2026-12-31, the dry store without its middle shelf)
 	WillowYardOne = { work = 82.8, min = 50 },
 	WillowYardTwo = { work = 72.9, min = 45 },
 	TruckStopCleaning = { work = 94.5, min = 50 }, -- one stall a restroom, the mirrors and the counters (2026-12-25)
 	CarTrunkOrders = { work = 73.0, min = 45 },
 	-- (Level 13's 32 jobs) measured in Studio 2026-12-25 at 50 to 59 fps, the same way, less any time the
 	-- test's walker lost
-	AcademyInside = { work = 77.3, min = 30 },
+	AcademyInside = { work = 78.4, min = 30 }, -- (2026-12-31, the same)
 	AcademyParkingPainting = { work = 75.0, min = 30 },
 	AutoServiceInside = { work = 71.1, min = 30 },
 	BrightwaterGrounds = { work = 161.2, min = 65 },
@@ -115,7 +115,7 @@ return {
 	CollisionInside = { work = 68.5, min = 30 },
 	CommercialMotorsInside = { work = 89.6, min = 35 },
 	CopperSpoonGrounds = { work = 103.7, min = 40 },
-	CopperSpoonInside = { work = 137.5, min = 50 }, -- (2026-12-28, above)
+	CopperSpoonInside = { work = 137.9, min = 50 }, -- (2026-12-31, the same)
 	EconomyInside = { work = 79.9, min = 30 },
 	EventLawnSoutheast = { work = 73.9, min = 30 },
 	EventLawnSouthwest = { work = 79.0, min = 30 },
@@ -150,6 +150,8 @@ return {
 	AutoServiceCare = { work = 141.8, min = 55 },
 	EconomyCare = { work = 127.7, min = 55 },
 	PremierCare = { work = 121.6, min = 50 },
+	-- (2026-12-31: 140.4 in its new open rooms, four times, under the 142.5 its pay starts at. It waits for Julie: the
+	-- pay follows, or a few more marks upstairs. Until then the figure its pay was set by stays here)
 	AcademyCare = { work = 146.0, min = 60 },
 	StarLaundryYards = { work = 219.9, min = 90 },
 	BrightwaterYards = { work = 222.7, min = 90 },
