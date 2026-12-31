@@ -16,6 +16,7 @@ local SERVICE_ORDER = {
 	"EconomyService",
 	"InventoryService",
 	"HomeService", -- (Milestone 7.2: after InventoryService, which places a new piece through it)
+	"InteriorService", -- (Interior Design, home buying: a bought home's fittings to its owner's screen; after HomeService; closed until Levels.HOMES_FOR_SALE)
 	"WardrobeService", -- (Milestone 7.3: after InventoryService and PropService)
 	"CargoService", -- (Milestone 7A: after InventoryService; before JobService and VehicleService)
 	"ProgressionService",

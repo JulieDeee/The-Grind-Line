@@ -966,3 +966,55 @@ unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to
     only while `BATH_EXTRAS` has them on.
 - **Not checked yet:** the map in Studio. QA had Studio, so the doors' parts were read from the build script,
   not from the place. The next turn reads them first, with `_G.ID9.doors()`.
+
+## 17. A bought home's inside (branch `interior/home-buying`, 2026-12-27; main merged in 2026-12-31; on main with home buying's Studio turn)
+
+When homes are for sale, an owner's condo is drawn on their own screen in the look and paint they've saved. A look or
+a colour can be tried from the phone before it's paid for. Gameplay (`HomeController`, `HomeService`) and
+Department 12 (`HomesApp`) agreed these calls. **Not tried in Studio yet.** It goes in with home buying's Studio turn,
+or after it, because it needs those modules there first.
+
+- **Which homes:** the ones `HomeController.near()` gives: bought, within 140 studs, the two nearest. Those are the
+  same homes the furniture is drawn in. The studio is never one of them. Nothing runs while homes aren't for sale.
+- **Its look:** `HomeController.interiorOf(homeId)`. It's drawn again only when the look or the paint really changed,
+  so buying a sofa doesn't redraw the walls.
+- **The models:** a condo needs 7 today (the bath, toilet, basin, tap, laundry and two light fittings), or 13 if the
+  kitchen is made of models. They stay on the server until they're needed. Once the owner is within 200 studs, the
+  new `InteriorService` copies every model the plan can draw, in any look, into the owner's own
+  `PlayerGui.InteriorModels`. That's a store no one else receives, with a `Count`. Past 240 studs it's taken away
+  again. So trying another look never waits for a model. The shop's furniture and its 32 a player aren't touched.
+  If a model comes late, the home is drawn again once it's there.
+- **While it's drawn:** the shell's blinds and fittings are hidden. The drawing's own lights come on while the owner
+  is inside, and go off when they step out.
+- **Trying a look:** `InteriorController.tryInterior(homeId, record or nil)`, the phone's `paint`. The line
+  `HomesApp.setWorld({ paint = InteriorController.tryInterior })` is in InteriorController's Start.
+  - It returns at once and never fails.
+  - A try lasts until the phone sends another or nil, through the home's own news. It's drawn again if the owner
+    steps out and back.
+  - nil always ends that home's try, even after they've walked away.
+  - Each home has its own try.
+  - Nothing is saved: once a look is kept, the saved one is drawn, and it's the same.
+- **Julie's test look** takes a home over while it's up, and gives it back after `endTest`.
+- **Not yet:**
+  - guests don't see an owner's inside (Julie's rule: private to the owner and their guests);
+  - a second plan (Gameplay): when one is drawn, the store's new `Count` should be set before its new models
+    arrive, or the screen may draw once without some of them and again a second later. With one plan (AP1) it
+    can't happen.
+
+| Who | File | What |
+|---|---|---|
+| Interior Design | `src/server/Services/InteriorService.luau` (new) | The store, per owner. Measured from the floor HomeController uses. Nothing on the Player. Its line in `init.server.luau` follows HomeService |
+| Interior Design | `src/client/Controllers/InteriorController.luau` | The owner's drawing, `tryInterior`, the phone's line |
+| Interior Design | `src/shared/Util/InteriorLayout.luau` | `models(plan)`: every model a plan can draw, in any look |
+| Interior Design | `src/shared/Util/InteriorRecord.luau` | `signature(record)` (a look and its paint in one line) and `copy(record)` |
+| Gameplay | `HomeController.near()`, `onNear`, `interiorOf`; `HomeService.homesOf(player)` | On main, 9cb33ee |
+
+**Checked on disk:** `tests/interiors.luau` runs InteriorService and InteriorController from their own source on
+stand-ins (10,322 checks), including homes closed and a game without `Config/Homes`: then nothing of it runs.
+Breaking a rule on purpose is caught: nil ignored after walking away, one try shared by two homes, or the store kept
+only to 200. Gameplay read it and Department 12 ran their real pages against it, both with their yes.
+**Still to check in Studio:**
+- an owner walking up to their condo;
+- a look tried and kept on the phone;
+- the store arriving on a phone with all 7 models, each the whole piece (the library is searched by name);
+- walking in and out over a few minutes: the lights and the glow go off each time.

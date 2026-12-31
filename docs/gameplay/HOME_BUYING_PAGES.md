@@ -99,14 +99,14 @@ no places for decorations yet."
 
 ## 5. The Studio turn (2026-12-31)
 
-**Until this turn, Studio keeps its own copy of 19 modules:** 18 without home buying, and `Phone.ShopView` as it was before home buying's words in Shopping (2026-12-31). The 18 were rebuilt on disk and compared line by line with main.
+**Until this turn, Studio keeps its own copy of 22 modules:** 18 without home buying, `Phone.ShopView` as it was before home buying's words in Shopping (2026-12-31), and the three interior modules as they were before home buying's inside went on main (0e591d1e, 2026-12-31). The 18 were rebuilt on disk and compared line by line with main.
 
 - **Main is already level.** No live fix is only in Studio: every line that only Studio has is one home buying replaces. Nothing has to be carried over.
-- **So the turn is plain:** the 19 become main's files, the new modules go in, and Studio and main hold the same files again.
+- **So the turn is plain:** the 22 become main's files, the new modules go in, and Studio and main hold the same files again.
 - Studio's sums below come from the save notes. Three weren't in the notes, so they're only main's text from just before home buying: `HomeController`, `V5Start` and
-  `PlayerDataService`. **Read all 19 in Studio before writing.** A sum that differs means somebody changed that module since: stop and compare it first.
+  `PlayerDataService`. **Read all 22 in Studio before writing.** A sum that differs means somebody changed that module since: stop and compare it first.
 
-Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1. Main's were taken at 90789600; check them again on the day.
+Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1. Main's were taken at 90789600, except `Server` (init) and the three interior modules, taken at 0e591d1e; check them again on the day.
 
 | Module | Studio now | Main |
 |---|---|---|
@@ -123,12 +123,15 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Server.Services.HomeService` | 10331 / 583223486, 08fb95fd64ec | 12081 / 1747697533, c3536f2e09f6 |
 | `Server.Services.InventoryService` | 14050 / 148432819, 1a3a8c88c96b | 15414 / 1794173110, a8446e8c034e |
 | `Server.Services.PlayerDataService` | 18851 / 103043271, ce7f0e824f6b | 19029 / 426803773, 430bf398d1f0 |
-| `Server` (init) | 3859 / 86410549, 739d190b1f04 | 4005 / 1518856396, c54e54b9b162 |
+| `Server` (init) | 3859 / 86410549, 739d190b1f04 | 4162 / 1669860138, d38f4833b8bc |
 | `Shared.Config.Achievements` | 13660 / 2064632405, a0d322acab76 | 14467 / 1784897087, 128419401e19 |
 | `Shared.Config.Levels` | 6595 / 1262225205, 1b4a9e104fed | 6919 / 1612330691, 97f1ec6b2741 |
 | `Shared.Net` | 19195 / 377580162, a6cdb76c2d72 | 20076 / 724053819, 9c0bc9e20c48 |
 | `Shared.Util.AchievementLogic` | 9526 / 1439727200, d1906624104b | 9879 / 1960196756, 65ef05fa5f5a |
 | `Shared.Util.HomeLayout` | 5746 / 1048241796, e19febbfd34c | 7339 / 868010552, 9f445772bb9b |
+| `Client.Controllers.InteriorController` | 14140 / 949403692, de2e0b9c0b37 | 23957 / 1942949974, 143d99de16a1 |
+| `Shared.Util.InteriorLayout` | 49220 / 288556616, 777fffe86e4c | 50070 / 439490248, 91ecb5a1fffa |
+| `Shared.Util.InteriorRecord` | 11871 / 1939307600, 40a4afc04ef3 | 13292 / 1476434493, 3c0ead22f5b8 |
 
 | New module | Main |
 |---|---|
@@ -142,28 +145,29 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Server.Data.HomeSave` | 25502 / 1395842462, 8fb00c08add0 |
 | `Server.Services.HomeBuyingService` | 12686 / 1515139608, 1ec969dc6083 |
 | `Shared.Config.Homes` | 7762 / 2061975989, 6224be6a2a61 |
+| `Server.Services.InteriorService` | 7644 / 1253272339, b30d09bd89d2 |
 
 - `Phone.Kit` and `CallService`, in earlier lists, are the same in Studio and on main now. They're not part of the turn.
 - **`PhoneController` on main has one change that isn't home buying's** (2026-12-31): on the smallest phone held upright, a whole property's total of $1,000 and more fits on the call's card
   (Level 16's field, $1,320). Calls that are in the game today look the same. **It goes into Studio with whichever turn comes first, this one or Level 16's:** the two have separate switches
   (Executive Development, 2026-12-31). In this turn it comes with main's file. If Level 16's turn is first, Studio gets its own copy with the same change, from branch `phone/call-total-studio`
   (439c3de8, not for main): 116225 / 1805079884, 66702b610690. That is then the "Studio now" figure in the table.
-- **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31). Anyone syncing from main leaves all 19 as they are in Studio.
-- **A live fix to one of the 19 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
+- **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31), and so do the three interior modules and `InteriorService`. Anyone syncing from main leaves all 22 as they are in Studio, and adds no new module.
+- **A live fix to one of the 22 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
   for `PhoneController`, Transportation & Logistics too.
-- **Interior Design's part** (branch `interior/home-buying`, 8ef792ab) goes in with the turn or right after it. It has main merged in and joins main without a clash (tried 2026-12-31 on 4daf7479).
-  With it in: `InteriorController` 23957 / 1942949974, 143d99de16a1; `InteriorLayout` 50070 / 439490248, 91ecb5a1fffa; `InteriorRecord` 13292 / 1476434493, 3c0ead22f5b8;
-  new `Server.Services.InteriorService` 7644 / 1253272339, b30d09bd89d2; and `Server` (init) 4162 / 1669860138, d38f4833b8bc, which is main's with its one line.
+- **Interior Design's part is on main since 0e591d1e** (2026-12-31, Executive Development's yes; 856 of 856 tests, interiors 11,522 of 11,522). Everything new in it waits for the owners' switch
+  (`ownersOn`), so it stays off with the homes. Its three modules are in the first table, `InteriorService` in the second, and `Server` (init)'s main figure has its one line. They go into
+  Studio in this turn, never before; the save notes list them under "KEEP OUT OF THE NEXT SAVE".
 
 **The order**
-1. In Edit: read the 19 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.
+1. In Edit: read the 22 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.
 2. A Play with the switch off: the Home app, Shopping's Buy bar and its purchase card, a customer's call, and the strip at the wheel are as they were.
 3. A Play with the switch on (in Play only), on three screens (a phone upright, a phone sideways, a computer):
    - Mr. Lockwood's call; the same while getting into the pickup, and into the forklift;
    - a condo from Find a Home to the key, Bring it, Live here, the design visit; the medal is announced once;
    - a metal finish bought, Silver put back, the bought one used again for nothing;
    - try a look at home, then visit a home for sale, then go back home.
-4. **The way back:** the 19 texts as they were before the turn, and the new modules out. With the switch off, the only thing the new code does to a save is add four empty parts
+4. **The way back:** the 22 texts as they were before the turn, and the new modules out. With the switch off, the only thing the new code does to a save is add four empty parts
    to its `Homes` (`Owned`, `Interiors`, `Visit`, `Calls`); today's code leaves them alone.
 
 ## 6. From choosing a condo to living in it: what's still missing (2026-12-31)

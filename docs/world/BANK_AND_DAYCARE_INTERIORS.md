@@ -30,7 +30,7 @@ Julie approved both places as drawn on 2026-12-31 (APPROVALS_2026-12-31.md, item
 | 4 behind counters and in the back rooms | A 4 × 4 square slides from the back door with the counter flaps and the staff door open. It must reach all the floor behind the counters and in the back rooms, and come within 1 of every kennel, bed, bath and table staff work at. | All reached in both; all 13 of the daycare's kennels, beds, bath, grooming table and toy box |
 | Doors 4 wide, 5 clear | Every door a job or a customer uses is 4 wide or more (the courier's door stays 3, the wall ends there). Each has a clear area 5 deep and the door's width plus 1 each side, on both sides of inside doors. No piece stands in any of them. | No piece in any clear area |
 | A clear 6 × 3 inside each back door | The 6 × 3 and the door's clear area lie in one room | Bank: the cash room, inside the courier's door. Daycare: the staff room, inside the staff door |
-| The courier's clear spot | A 5 × 5 hand-over spot just outside the 3-wide door, meeting it across its whole width, in the car park's turning space, clear of the stalls, the delivery bay and the drive | Yes: x −99 to −94, z −706 to −701 |
+| The courier's clear spot | A 5 × 5 hand-over spot just outside the 3-wide door, meeting it across its whole width, on the car park's end, clear of the stalls, the drop-off space, the delivery bay and the drive. (The car park is as Julie approved it on 2026-12-31, APPROVALS item 15: vans back in from Commerce Way, so there's no turning space.) | Yes: x −99 to −94, z −706 to −701 |
 | No way to the counter behind it | The shortest way from the front door to everything a customer goes to, for a walker narrower than the flaps, with the flaps open. None may pass behind a counter. | None does |
 | The swept hall, queue posts walk-through | A 5 × 5 square sweeps the banking hall with the chairs and queue posts walk-through; it must reach every bit of the hall, and all the floor under the queue posts | The whole hall, and all 32 studs² under the posts |
 | 3 clear before each dog bowl | A clear 3 deep in front of each bowl, the bowl's width plus 0.6 each side (a bowl in a corner keeps its 3 in front whole; its side margin ends at the wall), free of every piece and wall, and the 4-wide walk reaching it | All four inside and both in the yard |
@@ -209,7 +209,7 @@ The shells are World's. The plan takes the outer walls as 1 thick: the bank's in
 | Place | Front door (clear inside) | Back door (its 6 × 3 inside) | Other doors' clear areas |
 |---|---|---|---|
 | The bank | the bronze doors x −73.7 to −65.3 (x −74.7 to −64.3, z −741 to −736, all inside the lobby) | the courier's door, 3 wide, z −706 to −703 on the west wall (x −93 to −90, z −709 to −703, in the cash room); the hand-over spot outside x −99 to −94, z −706 to −701 | the lobby's inner doors, the offices', the staff door, the cash room's, the back office's, the staff room's and the washroom's, each 5 deep, both sides |
-| The daycare | x −149.5 to −144.5 in the gabled porch (x −150.5 to −143.5, z −741 to −736) | the staff door, z −727 to −723 on the east wall, 8 from the delivery bay (x −144 to −141, z −728 to −722, in the staff room) | the play room's gate, grooming's, the nap room's, the small dogs', the staff room's and the washroom's doors, each 5 deep, both sides; the yard door x −183 to −177 (x −184 to −176, z −724 to −719 inside; the two gates outside are World's) |
+| The daycare | x −149.5 to −144.5 in the gabled porch (x −150.5 to −143.5, z −741 to −736) | the staff door, z −727 to −723 on the east wall, about 10 from the delivery bay (9.4 to its corner, up the daycare's walk) (x −144 to −141, z −728 to −722, in the staff room) | the play room's gate, grooming's, the nap room's, the small dogs', the staff room's and the washroom's doors, each 5 deep, both sides; the yard door x −183 to −177 (x −184 to −176, z −724 to −719 inside; the two gates outside are World's) |
 
 The counter flaps (the bank's staff door is locked) keep guests on their side. The daycare's flap is 4 wide, so the floor behind it is reached by a 4-wide walk.
 
@@ -244,7 +244,7 @@ No other generated piece is used.
   - a WorkEntrance just inside each front door, in its clear area;
   - the banking hall is the swept floor. The queue posts and belt are walk-through (they don't collide), as chairs are, so the 5-wide way sweeps under them;
   - inside glass (the lobby's sides and inner doors, the teller screens, the advisers' glass) is named something other than "Glass", so only the street windows count for window washing, unless Gameplay asks for it;
-  - the courier's hand-over spot outside the side door is in the car park's turning space and is never marked as a stall;
+  - the courier's hand-over spot outside the side door is on the car park's end and is never marked as a stall;
   - the dog bowls' places are kept, and each bowl keeps 3 clear before it. The bowls stand only after Julie has seen pictures.
 - **Parts:** each place is well under 2,000. The bank is about 600 (the counter and screens, the queue, five desks, the panelled cupboard); the daycare about 450 (the counter, the bath, the grooming table, the shelf and its treats, the toys).
 - **The dogs:** nothing here moves or has a script. Where dogs walk, sleep and drink is planned, so Gameplay can use these places later.

@@ -25,6 +25,8 @@
 -- 109 no prompts came). On Grind Line Test it prints one line to the client log, true/false answers
 -- only, saying whether the entry is on and which part of the gate said yes or no (/console shows
 -- it), and the line again if it comes on later.
+-- While homes are for sale (Levels.HOMES_FOR_SALE) it leaves the apartments alone (2026-12-31): their doors
+-- are the owners' then (HomeDoors), for a tester as for anybody.
 -- On the pre-launch removal list (MASTER_DEVELOPMENT_ROADMAP.md): remove this file and its line in
 -- init.client.luau before launch.
 
@@ -33,6 +35,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local BalconyDoor = require(ReplicatedStorage.Shared.Util.BalconyDoor)
 
 local HomeTestEntry = {}
@@ -404,6 +407,12 @@ local function setUp(t: Target)
 	end)
 end
 
+-- An apartment door while homes are for sale: the owner's (HomeDoors), not this entry's.
+local function ownersDoor(t: Target): boolean
+	return (Levels :: any).HOMES_FOR_SALE == true
+		and (t.block ~= nil or string.match(t.home or "", "^LindenApartments") ~= nil)
+end
+
 -- still in place: its prompt and the part it hangs on haven't streamed out
 local function alive(t: Target): boolean
 	local anchor, prompt = t.anchor, t.prompt
@@ -450,7 +459,7 @@ function HomeTestEntry.Start()
 	-- the prompts, kept in place while the doors stream in and out
 	while true do
 		for _, t in TARGETS do
-			if not alive(t) then
+			if not ownersDoor(t) and not alive(t) then
 				-- streamed out (or not set up yet): what's left of an open door goes back first
 				setOpen(t, false)
 				clear(t.guard)
