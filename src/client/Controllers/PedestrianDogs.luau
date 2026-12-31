@@ -235,11 +235,30 @@ function PedestrianDogs.step(
 	dog.groundY = y
 	-- standing a while: nose down now and then, sniffing
 	local sniff = if dog.still > 2 and math.sin(nowClock * 0.7 + dog.seed) > 0.4 then 0.16 else 0
+	PedestrianDogs.pose(dog, x, y, z, heading, s.speed, dt, sniff)
+	-- the leash's far end at the collar
+	local collar = dog.collar
+	if collar then
+		dog.leashEnd.WorldPosition = collar.TransformedWorldCFrame.Position
+	end
+end
+
+-- Puts the dog there, looking that way, its paws keeping pace with `speed` (0: it stands and breathes); `sniff`: how
+-- far its nose is down, in radians. (Level 16: DogVisitController's dogs too, which have no walker.)
+function PedestrianDogs.pose(
+	dog: Dog,
+	x: number,
+	y: number,
+	z: number,
+	heading: number,
+	speed: number,
+	dt: number,
+	sniff: number
+)
 	dog.body.CFrame = CFrame.new(x, y + dog.breed.height * dog.size, z)
 		* CFrame.Angles(0, heading, 0)
 		* CFrame.Angles(-sniff, 0, 0)
 	-- walk at the pace it goes; idle when standing
-	local speed = s.speed
 	local walkRate = speed / (dog.breed.walkSpeed * dog.size)
 	dog.phase = (dog.phase + dt * walkRate / dog.walk.length) % 1
 	dog.idleTime = (dog.idleTime + dt) % dog.idle.length
@@ -255,11 +274,6 @@ function PedestrianDogs.step(
 			pose = CFrame.new(pose.Position * dog.size) * pose.Rotation
 		end
 		bone.Transform = pose
-	end
-	-- the leash's far end at the collar
-	local collar = dog.collar
-	if collar then
-		dog.leashEnd.WorldPosition = collar.TransformedWorldCFrame.Position
 	end
 end
 

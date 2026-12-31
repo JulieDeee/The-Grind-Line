@@ -3,7 +3,7 @@
 <rect width="1560" height="926" fill="#fbfaf7"/>
 <text x="32.0" y="40.0" font-size="24" font-weight="700" fill="#1d1d1d">51  Restaurant Row (site 17): the four insides, furnished (Interior Design, 2026-12-31)</text>
 <text x="32.0" y="66.0" font-size="13" fill="#444">From above, north (the square) up, drawn to size. Each place's own look; none copies The Copper Spoon. Planning only: nothing is built, generated or uploaded.</text>
-<text x="32.0" y="86.0" font-size="13" fill="#444">Green: in the library already. Blue: built from parts. Orange: would have to be generated (Julie is asked once for all of them). Yellow: where the 6-wide aisles from the front door reach.</text>
+<text x="32.0" y="86.0" font-size="13" fill="#444">Green: in the library already. Blue: built from parts. Orange: generated new (Julie said yes to these on 2026-12-31, item 10; she sees each before it stays). Yellow: where the 6-wide aisles from the front door reach.</text>
 <text x="32.0" y="104.0" font-size="13" fill="#444">Hatched: chairs and stools (walk-through). Dashed blue: kept clear at doors; inside each back door the 6 × 3 for deliveries. Grey: behind the counters and the kitchens.</text>
 <rect x="32.0" y="146.0" width="1500.0" height="330.0" fill="#ffffff" stroke="#222" stroke-width="2"/>
 <rect x="42.0" y="156.0" width="285.0" height="310.0" fill="#ffffff" />
@@ -608,8 +608,8 @@
 <text x="809.0" y="665.4" font-size="10" fill="#222">7  table for four</text>
 <rect x="796" y="669" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="809.0" y="677.8" font-size="10" fill="#222">8  table for four</text>
-<rect x="796" y="682" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
-<text x="809.0" y="690.2" font-size="10" fill="#222">9  trattoria chairs, 12 (dark bentwood, woven rush seats)</text>
+<rect x="796" y="682" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="809.0" y="690.2" font-size="10" fill="#222">9  chairs, 12 (green bistro chairs with rattan seats)</text>
 <rect x="796" y="694" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
 <text x="809.0" y="702.6" font-size="10" fill="#222">10  place settings, 24 (a cream ceramic charger, green napki…</text>
 <rect x="796" y="706" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
@@ -618,8 +618,8 @@
 <text x="809.0" y="727.4" font-size="10" fill="#222">12  the pass counter (white marble-look top, cream tiles wit…</text>
 <rect x="796" y="731" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="809.0" y="739.8" font-size="10" fill="#222">13  the pass flap (3 wide)</text>
-<rect x="796" y="744" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
-<text x="809.0" y="752.2" font-size="10" fill="#222">14  pizza bar stools, 8 (dark wood, rush seats)</text>
+<rect x="796" y="744" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
+<text x="809.0" y="752.2" font-size="10" fill="#222">14  pizza bar stools, 8</text>
 <rect x="796" y="756" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="809.0" y="764.6" font-size="10" fill="#222">15  basil in small terracotta pots, olive oil, a stack of pl…</text>
 <rect x="796" y="768" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
@@ -658,15 +658,15 @@
 <text x="1191.0" y="665.4" font-size="10" fill="#222">7  the bar's north end</text>
 <rect x="1178" y="669" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="1191.0" y="677.8" font-size="10" fill="#222">8  the bar flap (3 wide)</text>
-<rect x="1178" y="682" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
-<text x="1191.0" y="690.2" font-size="10" fill="#222">9  bar stools, 5 (black base, oxblood leather seat)</text>
+<rect x="1178" y="682" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
+<text x="1191.0" y="690.2" font-size="10" fill="#222">9  bar stools, 5</text>
 <rect x="1178" y="694" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="1191.0" y="702.6" font-size="10" fill="#222">10  back bar (oak shelves, bottles, a mirror, beer coolers u…</text>
 <rect x="1178" y="706" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="1191.0" y="715.0" font-size="10" fill="#222">11  beer taps on the bar (black and oak)</text>
 <rect x="1178" y="719" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="1191.0" y="727.4" font-size="10" fill="#222">12  the grill counter (dark brick front, thick oak ledge, a …</text>
-<rect x="1178" y="731" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<rect x="1178" y="731" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
 <text x="1191.0" y="739.8" font-size="10" fill="#222">13  chef's counter stools, 5, facing the fire</text>
 <rect x="1178" y="744" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="1191.0" y="752.2" font-size="10" fill="#222">14  the grill line: charcoal grill, griddle, two fryers, und…</text>

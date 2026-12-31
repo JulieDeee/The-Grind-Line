@@ -77,8 +77,8 @@ local EVENTS: { [string]: number } = {
 	TentParty = 18,
 	PartyFood = 18,
 }
--- (Level 16) the next two big lawns, the same
-local LAWNS: { [string]: number } = { TrailGrounds = 16, TheGreen = 16 }
+-- (Level 16) the next two big lawns, and the dogs at home, the same
+local LAWNS: { [string]: number } = { TrailGrounds = 16, TheGreen = 16, DogVisits = 16 }
 -- (Levels 17 to 19) and car care
 local CAR_CARE: { [string]: number } = {
 	AutoSpaContractFive = 17,
@@ -1190,7 +1190,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
 			local untimed = EVENTS[jobId] or LAWNS[jobId] or CAR_CARE[jobId]
 			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 15`)
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 16`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1398,6 +1398,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		HarvestInside = 13, ProduceInside = 13, JunctionInside = 13, SawyerInside = 13,
 		TravelCenterInside = 14, SpaInside = 13, HarvestGrounds = 14, ProduceGrounds = 13,
 		JunctionGrounds = 13, SawyerGrounds = 13, TravelCenterGrounds = 13,
+		DogVisits = 16,
 		-- the four Level 12 businesses', Town Hall's and the two homes'
 		StarLaundryInside = 13, BrightwaterInside = 13, LakesideInside = 13, CopperSpoonInside = 13,
 		StarLaundryGrounds = 13, BrightwaterGrounds = 13, LakesideGrounds = 13, CopperSpoonGrounds = 13,
@@ -1429,6 +1430,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
 		OakLaneYards = 15, BirchCourtYards = 15,
 		LindenCourtyard = 15, LindenBeds = 15, LindenParking = 15, TownhomeLawn = 15, TownhomeGardens = 15,
+		-- (Level 16, off: docs/gameplay/LEVEL_16_PLAN.md; tests/level16) the field's
+		CenterFieldNorth = 16, CenterFieldMiddle = 16, CenterFieldSouth = 16,
 	}
 	for _, waiting in { EVENTS, LAWNS, CAR_CARE } do
 		for jobId, level in waiting do
@@ -1453,7 +1456,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 109, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, car care's eight; every other one is measured and priced")
+	eq(nPending, 113, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2655,6 +2658,73 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	eq(Floors.within(hall, -318, -580) and Floors.within(hall, -333.5, -590), true, "Brightwater: the van door, the docks")
 	eq(Floors.within(hall, -326, -590) or Floors.within(hall, -326, -603), false, "Brightwater: no staged lane")
 end)
+test("the T&L Academy's new rooms and the Copper Spoon's dry store: no dust under what stands there", function()
+	-- (Julie, 2026-12-31) The chairs and the plants, from the builder (Academy.luau): x0, x1, z0, z1. They aren't
+	-- solid, so the game doesn't leave them out by itself, as it does a table or a shelf.
+	local STANDS: { [string]: { { number } } } = {
+		AcademyInside = {
+			{ -677.77, -675.93, -868.08, -857.33 }, -- the front row's chairs
+			{ -687.82, -685.98, -868.08, -857.33 }, -- the back row's
+			{ -691.42, -689.58, -848.03, -835.78 }, -- the driving practice's
+			{ -650.7, -648.36, -835.59, -833.3 }, -- plants
+			{ -650.7, -648.36, -860.79, -858.5 },
+		},
+		AcademyUpstairs = {
+			{ -692.72, -680.47, -872.42, -870.58 }, -- the window counter's chairs
+			{ -651.1, -648.76, -835.69, -833.4 }, -- plants
+			{ -669.7, -667.41, -863, -860.66 },
+		},
+	}
+	local function spots(place: any, solid: { { number } }): { { number } }
+		local out = {}
+		for _, a in place.areas do
+			local w, d = a.x1 - a.x0, a.z1 - a.z0
+			local cols, rows = Grid.layout(w, d, Jobs.AcademyInside.steps[1].cellSize)
+			for row = 1, rows do
+				for col = 1, cols do
+					local x, z = Grid.cellOffset(col, row, cols, rows, w, d)
+					x, z = x + (a.x0 + a.x1) / 2, z + (a.z0 + a.z1) / 2
+					local taken = Floors.within(place.keepOut, x, z)
+					for _, b in solid do -- (as JobService.layoutSpots looks: over most of the spot)
+						local hx, hz = w / cols * 0.35, d / rows * 0.35
+						taken = taken or (b[1] < x + hx and b[2] > x - hx and b[3] < z + hz and b[4] > z - hz)
+					end
+					if not taken then
+						table.insert(out, { x, z, w / cols * 0.35, d / rows * 0.35 })
+					end
+				end
+			end
+		end
+		return out
+	end
+	for id, stands in STANDS do
+		for _, s in spots(Floors.BY_JOB[id], {}) do
+			for _, b in stands do
+				local clear = b[1] >= s[1] + s[3] or b[2] <= s[1] - s[3] or b[3] >= s[2] + s[4] or b[4] <= s[2] - s[4]
+				eq(clear, true, `{id}: a spot at {s[1]}, {s[2]} is clear of what stands at {b[1]}, {b[3]}`)
+			end
+		end
+	end
+	-- every part of the classroom is still swept
+	for name, at in { front = { -670, -862 }, aisle = { -681, -862 }, back = { -691, -862 }, north = { -681, -872 }, south = { -681, -853 }, practice = { -684, -843 } } do
+		eq(Floors.within(Floors.BY_JOB.AcademyInside.areas, at[1], at[2]), true, `the classroom's {name}`)
+	end
+	-- The dry store: with the middle shelf out, its two wall shelves and the sacks left, three rows of dust with room
+	-- to walk (both jobs have the same floor)
+	eq(Floors.BY_JOB.CopperSpoonInside, Floors.BY_JOB.CopperSpoonSweep, "one floor for both kitchen jobs")
+	local store = spots(
+		{ areas = { Floors.BY_JOB.CopperSpoonSweep.areas[3] }, keepOut = {} },
+		{ { -497.7, -496.4, -693.5, -679.4 }, { -487.6, -486.3, -693.5, -679.4 }, { -495.8, -493.2, -681.6, -679.4 } }
+	)
+	local between = 0
+	for _, s in store do
+		if s[2] > -693 then
+			between += 1
+			eq(s[1] > -495.3 and s[1] < -488.7, true, `the dry store: a spot at {s[1]} is over a stud from the shelves`)
+		end
+	end
+	eq(between, 17, "the dry store: three rows of dust between its shelves")
+end)
 test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	for jobId, want in
@@ -3552,7 +3622,8 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	eq(near(share(with(2), ctxFor(13), isWB), 0.425), true, "its ramp: 2 jobs, half of it")
 	eq(near(share(with(4), ctxFor(14), isWB), 0.85), true, "Level 14 the same (Julie, 2026-12-26)")
 	eq(near(share(with(4), ctxFor(15), isWB), 0.9), true, "Level 15: 90% (Julie, 2026-12-27)")
-	eq(near(share(with(4), ctxFor(16), isWB), 4 / 16), true, "from Level 16: no split (job-first)")
+	eq(near(share(with(4), ctxFor(16), isWB), 0.9), true, "Level 16 the same")
+	eq(near(share(with(4), ctxFor(17), isWB), 4 / 16), true, "from Level 17: no split (job-first)")
 	-- one customer's two jobs count as two of the ramp's four
 	local two = table.clone(maple)
 	table.insert(two, o("W1", "w1", true))
@@ -4184,7 +4255,8 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		waysIn[site or "?"] = true
 	end
 	for _, file in fs.readDir("tools/westbridge-build") do
-		if file:match("%.luau$") then
+		-- (Restaurant Row's four places have no customers yet, nor jobs: Julie's list for it comes first)
+		if file:match("%.luau$") and file ~= "RestaurantRow.luau" then
 			local src = fs.readFile(`tools/westbridge-build/{file}`)
 			local at = 1
 			while true do
@@ -5885,7 +5957,7 @@ test("what customers say", function()
 								`{id}: "{template}" with "{job.work}"`
 							)
 						end
-						if job.done:find("[^s]s$") then
+						if job.done:find("[^s]s$") and not job.unsaid then -- (unsaid: never filled in, Util/Dialogue)
 							for _, verb in { " was ", " is ", " looks ", " still looks " } do
 								eq(
 									template:find("{last}" .. verb, 1, true),
@@ -14735,7 +14807,8 @@ test("Known Around Westbridge: a job for each of Level 11's 12 customers, past j
 				-- it whoever calls: it counts for Mrs. Bennett either way)
 				local walk = DogWalks.WALKS[jobId]
 				local shared = walk ~= nil and walk.calls.Bennett ~= nil
-				if not shared and (table.find(twelve, id) or table.find(twelve, owner[jobId])) then
+				-- ((Level 16) Dog Visits is Mr. Ellis's, Ms. Young's and Mr. Langford's: it counts for none of them)
+				if not shared and jobId ~= "DogVisits" and (table.find(twelve, id) or table.find(twelve, owner[jobId])) then
 					eq(owner[jobId], nil, `{jobId}: one customer's`)
 				end
 				owner[jobId] = id
@@ -14757,6 +14830,8 @@ test("Known Around Westbridge: a job for each of Level 11's 12 customers, past j
 	local data = { Stats = { ByJob = byJob }, Achievements = {} }
 	eq(AchievementLogic.customersServed(data, twelve, NPCs :: any), 2, "two served")
 	eq(AchievementLogic.customersServed({}, twelve, NPCs :: any), 0, "a blank save")
+	local visits = { Stats = { ByJob = { DogVisits = 3 } } }
+	eq(AchievementLogic.customersServed(visits, twelve, NPCs :: any), 0, "(Level 16) whose the dog visits were, nobody knows")
 	local function served(): { [string]: number }
 		return { WestbridgeCustomers = AchievementLogic.customersServed(data, twelve, NPCs :: any) }
 	end
@@ -22998,13 +23073,16 @@ local FIFTEEN: { [string]: Fifteen } = {
 	CommunityCenterGrounds = { npcs = "Collins", family = "Outside", older = {}, s = 225, pay = 470, xp = 260, maple = true },
 	CenterLobbyWindows = { npcs = "Collins", family = "Inside", older = {}, s = 180, pay = 375, xp = 215, maple = true },
 }
--- A config module as the game loads it with Level 15's switch off, or on (Level 14's stays as it is, on).
-local function withLevel15(on: boolean, name: string): any
+-- A config module as the game loads it with Level 15's switch off, or on (Level 14's stays as it is, on); and Level
+-- 16's off, unless `sixteen`.
+local function withLevel15(on: boolean, name: string, sixteen: boolean?): any
 	local fs, luau = require("@lune/fs"), require("@lune/luau")
 	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_15 = %a+\n", `\nLevels.LEVEL_15 = {on}\n`)
 	eq(n, 1, "one switch")
 	source, n = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
 	eq(n, 1, "with Level 14's on")
+	source, n = source:gsub("\nLevels%.LEVEL_16 = %a+\n", `\nLevels.LEVEL_16 = {sixteen == true}\n`)
+	eq(n, 1, "and Level 16's")
 	local at: { [string]: any } = {
 		["./Levels"] = luau.load(source, { debugName = "Levels" })(),
 		["./Deliveries"] = Deliveries,
@@ -23055,7 +23133,8 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 		if type(job) ~= "table" or not job.unlockLevel then
 			continue
 		elseif job.stopOf then
-			eq(job.unlockLevel == 15 and waiting[id].pending == true and job.pending == nil, true, `{id}: waits for the switch too`)
+			local later = job.unlockLevel > 15 -- (Level 16's: tests/level16)
+			eq(waiting[id].pending == true and job.pending == if later then true else nil, true, `{id}: waits for the switch too`)
 		elseif (EVENTS[id] and id ~= "GardenParty") or LAWNS[id] or CAR_CARE[id] then
 			eq(job.pending and waiting[id].pending, true, `{id}: waits to be timed, either way`)
 		elseif job.unlockLevel == 15 then
@@ -24918,6 +24997,8 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 	eq(n, 1, "one list of the later jobs")
 	source, n = source:gsub("local LEVEL_15_JOBS = %b{}", "local LEVEL_15_JOBS = {}")
 	eq(n, 1, "one list of Level 15's")
+	source, n = source:gsub("local LEVEL_16_JOBS = %b{}", "local LEVEL_16_JOBS = {}")
+	eq(n, 1, "one list of Level 16's")
 	local open = luau.load(source, {
 		debugName = "Items",
 		environment = {
@@ -24931,7 +25012,7 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 	for jobId, want in WANT do
 		local job = Jobs[jobId]
 		eq(job.unlockLevel, want.level, `{jobId}: Level {want.level}`)
-		eq(job.pending, if want.level == 15 and Levels.LEVEL_15 then nil else true, `{jobId}: no call offers it yet`)
+		eq(job.pending, if want.level <= Levels.MAX_LEVEL then nil else true, `{jobId}: no call offers it before its level`)
 		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
 		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(1.04 * (want.s + 25)), true, `{jobId}: by the framework`)
 		local main = 0
@@ -24966,7 +25047,7 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 	eq(helped, 19, "the bought tools were looked at")
 	for _, item in Items.LIST do
 		for _, jobId in item.jobs or {} do
-			eq(Jobs[jobId].unlockLevel > 15 and jobId:find("^Center") ~= nil, false, `{item.id}: {jobId} isn't listed yet`)
+			eq(Jobs[jobId].unlockLevel > Levels.MAX_LEVEL and jobId:find("^Center") ~= nil, false, `{item.id}: {jobId} isn't listed yet`)
 		end
 	end
 	eq(Jobs.CenterLobbyWindows.outgrownBy, "CenterOpenHouse", "the open house takes over from the first")
@@ -25012,9 +25093,9 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 			Levels = function(source: string): string
 				return (source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = true\n"))
 			end,
-			Jobs = function(source: string): string -- (16 to 18 have no switch yet)
-				local out, n = source:gsub("pending = if def%.level == 15 then LEVEL_15_WAITS else true,", "")
-				eq(n, 1, "the four's one line")
+			Jobs = function(source: string): string -- (17 and 18 have no switch yet)
+				local out, n = source:gsub("pending = waitsAt%(def%.level%),", "")
+				eq(n, 2, "the four's one line, and the events'")
 				return out
 			end,
 		},
@@ -25676,7 +25757,7 @@ test("The events, Levels 15 to 18: the approved figures, every piece in its plac
 		end
 	end
 	for _, mark in sites.WeddingSetup.layout.marks do
-		if mark.item == "EventChiavari" and mark.z > -140 then
+		if mark.item == "EventChiavari" and mark.z ~= E.WEDDING.seats then
 			local a, best = math.rad(mark.facing), 0
 			for _, x in E.WEDDING.columns do
 				for _, z in E.WEDDING.rows do
@@ -25737,8 +25818,8 @@ test("The events on the real server: every piece set down, the tent to walk unde
 		real = { "JobService" },
 		patch = {
 			Jobs = function(source: string): string -- (they have no switch yet)
-				local out, n = source:gsub("\t\tpending = if def%.level == 13 then LEVEL_13_WAITS else true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
-				eq(n, 1, "the events' one line")
+				local out, n = source:gsub("\t\tpending = waitsAt%(def%.level%),\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
+				eq(n, 2, "the events' one line, and the Center's")
 				return out
 			end,
 		},
@@ -25914,9 +25995,15 @@ test("Level 15's whole properties: the stops' pay and XP by the framework, where
 		LindenApartments = { npc = "Langford", s = { 150, 120, 105 }, yards = 0, pay = 785, xp = 575 },
 		LindenTownhomes = { npc = "Langford", s = { 75, 120 }, yards = 0, pay = 405, xp = 315 },
 	}
-	eq(#Properties.LIST, 4, "the plan's four")
+	eq(#Properties.LIST, 5, "the plan's four, and Level 16's field")
 	local seen = {}
 	for _, property in Properties.LIST do
+		if property.level == 16 then
+			for _, jobId in property.stops do
+				seen[jobId] = true -- (tests/level16)
+			end
+			continue
+		end
 		local want = (WANT :: any)[property.id]
 		eq(property.npcId, want.npc, `{property.id}: who calls`)
 		eq(property.level, 15, `{property.id}: from Level 15`)
@@ -33223,6 +33310,86 @@ do
 		GuideRoute.mend(w, many)
 		eq(n, GuideRoute.MENDS)
 	end)
+	-- (2026-12-31) the T&L Academy's stair: the roomy search jumped its railing, both ways
+	test("guide: a stretch the search jumps is walked instead, where a person's own width does without", function()
+		local function hop(x: number, z: number)
+			return { x = x, y = 0, z = z, hop = true }
+		end
+		local searches = 0
+		local w: any = {
+			path = function(a, b)
+				searches += 1
+				eq(a.x <= 14 and b.x >= 36, true, "from a little before the jumps to a little after")
+				return { at(a.x, 5), at(b.x, 5), b }
+			end,
+		}
+		local way = { at(5, 0), at(10, 0), at(14, 0), at(18, 0), hop(21, 0), at(25, 0), hop(30, 0), at(33, 0), at(36, 0), at(60, 0) }
+		local out = GuideRoute.steady(w, at(0, 0), way)
+		eq(searches, 1, "two jumps near each other are one stretch")
+		for _, p in out do
+			eq(p.hop == true, false, "no jump left")
+			eq(p.z == 0 and p.x > 14 and p.x < 36, false, "nothing left of the way over")
+		end
+		eq(out[1].x, 5)
+		eq(out[#out].x, 60)
+		-- one it can't walk, can't walk without a jump, or only by a long way round, stays as it is
+		for _, answer in { "none", "hops", "far" } do
+			w.path = function(_, b)
+				return if answer == "none" then nil elseif answer == "hops" then { hop(25, 5), b } else { at(25, 90), b }
+			end
+			out = GuideRoute.steady(w, at(0, 0), way)
+			eq(#out, #way, answer)
+			for i, p in out do
+				eq(p, way[i], answer)
+			end
+		end
+		-- a jump right at the start is searched from where the player is; no jump, no search
+		local from
+		w.path = function(a, b)
+			from = a
+			return { b }
+		end
+		GuideRoute.steady(w, at(0, 0), { hop(3, 0), at(9, 0), at(20, 0) })
+		eq(from.x, 0)
+		from = nil
+		eq(#GuideRoute.steady(w, at(0, 0), { at(3, 0), at(9, 0) }), 2)
+		eq(from, nil)
+		-- jumps far apart are stretches of their own, and only so many are looked at
+		local many = {}
+		searches = 0
+		for i = 1, 9 do
+			table.insert(many, at(i * 100 - 50, 0))
+			table.insert(many, hop(i * 100, 0))
+		end
+		w.path = function()
+			searches += 1
+			return nil
+		end
+		eq(#GuideRoute.steady(w, at(0, 0), many), #many)
+		eq(searches, GuideRoute.HOPS.most)
+		-- the whole plan has it, but not a dog walk's
+		w = flatWorld(function()
+			return "open"
+		end)
+		local tights = 0
+		w.path = function(_, b, tight)
+			if tight then
+				tights += 1
+				return { at(20, 5), b }
+			end
+			return { at(5, 0), at(12, 0), hop(20, 0), at(28, 0), b }
+		end
+		for _, p in GuideRoute.plan(w, at(0, 0), at(40, 0), nil).points do
+			eq(p.hop == true, false)
+		end
+		eq(tights > 0, true)
+		w.roomy = true
+		local hops = 0
+		for _, p in GuideRoute.plan(w, at(0, 0), at(40, 0), nil).points do
+			hops += if p.hop then 1 else 0
+		end
+		eq(hops > 0, true, "a dog walk's way is left as it was")
+	end)
 	test("guide: with no route at all, dots straight toward the job, and few searches", function()
 		local w = flatWorld(function(x)
 			return if x < 100 then "open" else "far"
@@ -36454,6 +36621,8 @@ require("./rowingphone")({ test = test, eq = eq, activated = _G.activated })
 require("./porches")({ test = test, eq = eq })
 -- and opening Level 15 and closing it again, for a player already at Level 14 (Gameplay, 2026-12-31)
 require("./level15open")({ test = test, eq = eq })
+
+require("./level16")({ test = test, eq = eq })
 test("the Certification Office: its desk's button covers the desk's front and leaves the side door its Open", function()
 	-- where they stand in the place (x, z): the desk's ServicePoint, 9 by 3.2, and the way out through the side door
 	local desk, halfX, halfZ = { x = 82, z = -84 }, 4.5, 1.6

@@ -79,6 +79,7 @@ export type Kind =
 	| "Stack"
 	| "Scrub" -- (Level 12) grime scrubbed off a restroom's toilets and sinks
 	| "Forklift" -- (Level 14) a pallet set down in its place with a forklift (JobDef `pallets`)
+	| "Visit" -- (Level 16) a dog at home let out, its bowls filled, its ball thrown (Config/DogVisits)
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -142,6 +143,7 @@ export type Step = {
 	-- (Level 13) "Painted": the paint on a car park's ground (Config/PaintedGround), each step a coat.
 	-- (Level 14) "Boards": the back fence of a Westbridge home (Config/WorkSites `fence`), the side
 	-- toward the house. "Pallets": the job's pallets, moved with a forklift, a spot each.
+	-- (Level 16) "Visits": what's done at each dog's home (Config/DogVisits), each by a button of its own.
 	surface: (
 		"Car"
 		| "Window"
@@ -156,6 +158,7 @@ export type Step = {
 		| "Painted"
 		| "Boards"
 		| "Pallets"
+		| "Visits"
 	)?,
 	route: ("Collect" | "Out" | "Extras" | "Places" | "Back" | "Delivery")?,
 	-- (Level 12) A job's own stops for a "Route" step, in order (world studs; y: a floor's height,
@@ -249,6 +252,9 @@ export type JobDef = {
 	quiets: { string }?,
 	-- (Level 15) Older jobs that plant the same beds: the flowers they left there go as this one's work starts.
 	replants: { string }?,
+	-- (Level 16) A customer doesn't bring it up on their next call: "{last} looked sharp all week" is about a car or a
+	-- lawn, not about dogs (Util/Dialogue).
+	unsaid: boolean?,
 	-- (Level 15) A stop of a whole property (Config/Properties): it never rings by itself.
 	stopOf: string?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
@@ -4442,6 +4448,17 @@ Jobs.GroupDogWalk.outgrownBy = "FourDogWalk"
 -- one switch. The four single jobs' times are measured in Studio, and their pay and XP are the framework's for
 -- them (Julie, 2026-12-28). The ones with windows, leaves or litter are `led`.
 local LEVEL_15_WAITS: boolean? = if Levels.LEVEL_14 and Levels.LEVEL_15 then nil else true
+-- (Level 16: docs/gameplay/LEVEL_16_PLAN.md) and Level 16's, until Levels.LEVEL_16.
+local LEVEL_16_WAITS: boolean? = if not LEVEL_15_WAITS and Levels.LEVEL_16 then nil else true
+-- A job's switch by its level, for the lists that go on past the last one (17 up: no switch yet).
+local function waitsAt(level: number): boolean?
+	return if level <= 13
+		then LEVEL_13_WAITS
+		elseif level == 14 then LEVEL_14_WAITS
+		elseif level == 15 then LEVEL_15_WAITS
+		elseif level == 16 then LEVEL_16_WAITS
+		else true
+end
 
 -- M1. Ms. Tran's club plaza ("yes lets move ms trans to 15"): the leaves under its four trees and round its
 -- flower bed, then the litter on the rest. It takes no older job's place.
@@ -4591,7 +4608,7 @@ end
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
 Jobs.CommunityCenterGrounds.steps[7].coverage = 0.8
 
--- The next two, at Level 16 (the approved list's figures; no switch yet, so nothing offers them). Each begins with
+-- The next two, at Level 16 (the approved list's figures). Each begins with
 -- the leaves under its trees, for the same reason, and ends with its path's litter. Ms. Tran's trail west of the
 -- bridge, and Mrs. Foster's green at the end of Main Street, whose XP is held back.
 Jobs.TrailGrounds = commercial("GroundsMowing", {
@@ -4603,7 +4620,7 @@ Jobs.TrailGrounds = commercial("GroundsMowing", {
 	place = "Maple Creek Trail, Westbridge",
 	order = 203,
 	unlockLevel = 16,
-	pending = true,
+	pending = LEVEL_16_WAITS,
 	pay = 405,
 	xp = 280,
 	skills = { Landscaping = 140, Cleaning = 25, CustomerService = 10 },
@@ -4619,7 +4636,7 @@ Jobs.TheGreen = commercial("GroundsMowing", {
 	place = "The green, Main Street",
 	order = 204,
 	unlockLevel = 16,
-	pending = true,
+	pending = LEVEL_16_WAITS,
 	pay = 530,
 	xp = 290,
 	skills = { Landscaping = 205, Cleaning = 10, CustomerService = 10 },
@@ -4654,7 +4671,7 @@ end
 -- tables and chairs. you can mix it up and add to over the next few levels"; the four and their figures approved
 -- 2026-12-28, docs/gameplay/JOB_LIST_BY_LEVEL.md section 2). One a level from 15, the wiping before the sweep, the
 -- sweep before the work outside. The rooms are Config/Floors'; outside, each is worked where Mr. Collins's older job
--- of that kind is (`from` its id). Their XP is held back, as Maplewood's. Levels 16 to 18 have no switch yet.
+-- of that kind is (`from` its id). Their XP is held back, as Maplewood's. Levels 17 and 18 have no switch yet.
 local function center(id: string, def: { [string]: any })
 	local job = commercial("FloorSweeping", {
 		id = id,
@@ -4665,7 +4682,7 @@ local function center(id: string, def: { [string]: any })
 		place = "Maplewood Community Center",
 		order = def.order,
 		unlockLevel = def.level,
-		pending = if def.level == 15 then LEVEL_15_WAITS else true,
+		pending = waitsAt(def.level),
 		pay = def.pay,
 		xp = def.xp,
 		skills = def.skills,
@@ -5032,6 +5049,84 @@ weedAndWater("TownhomeGardens", "Weed the front gardens", "TownhomeGardensPlants
 Jobs.TownhomeGardens.steps[1].reach = 3.2
 Jobs.TownhomeGardens.steps[2].reach = 3
 
+-- (Level 16: docs/gameplay/LEVEL_16_PLAN.md section 2) The field beside the Community Center, a whole property of
+-- its own (Julie, 2026-12-28: "level 16 works"): three strips across it, for Mr. Collins, and nothing but mowing. The
+-- time, pay and XP are Oak Lane's until it's timed in Studio; the XP is held back, as all of Maplewood's.
+for id, def in
+	{
+		CenterFieldNorth = {
+			name = "Community Center Field: North End",
+			label = "Mow the north end",
+			order = 218,
+		},
+		CenterFieldMiddle = {
+			name = "Community Center Field: The Middle",
+			label = "Mow the middle",
+			order = 219,
+		},
+		CenterFieldSouth = {
+			name = "Community Center Field: South End",
+			label = "Mow the south end",
+			order = 220,
+		},
+	}
+do
+	Jobs[id] = commercial("GroundsMowing", {
+		id = id,
+		displayName = def.name,
+		work = "lawn mowing",
+		done = "the field",
+		place = "Maplewood Community Center", -- (one line on the smallest phone's call)
+		order = def.order,
+		unlockLevel = 16,
+		pending = LEVEL_16_WAITS,
+		pay = 440,
+		xp = 245,
+		skills = { Landscaping = 175, CustomerService = 10 },
+		estimatedSeconds = 210,
+		minSeconds = 90,
+	})
+	Jobs[id].steps[1].label = def.label
+	Jobs[id].led = true -- (the guide goes on to what's left of so big a lawn)
+	Jobs[id].stopOf = "CenterField"
+end
+
+-- (Level 16: docs/gameplay/LEVEL_16_PLAN.md section 3) Dog Visits (Julie, 2026-12-28: "level 16 works."): five dogs
+-- at home while their owners are at work, "fresh water and food, a little play". Everything counts, so there's nothing
+-- to leave out for a smaller tip. Its time is the approved list's until it's timed in Studio.
+Jobs.DogVisits = {
+	id = "DogVisits",
+	displayName = "Dog Visits",
+	work = "dog visits",
+	done = "the dogs' visits",
+	unsaid = true,
+	place = "Willow Crescent and Linden Court",
+	led = true,
+	order = 221,
+	unlockLevel = 16,
+	pending = LEVEL_16_WAITS,
+	pay = 315,
+	xp = 225,
+	skills = { AnimalCare = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	minSeconds = 65,
+	completionThreshold = 1,
+	lasting = false,
+	steps = {
+		{
+			label = "Visit the five dogs",
+			kind = "Visit",
+			tool = "Hands",
+			surface = "Visits",
+			cellSize = 1,
+			coverage = 1,
+			reach = 7,
+			ahead = 0,
+			maxPerSecond = 2,
+		},
+	},
+}
+
 -- M8. What each takes the place of.
 for id, bigger in
 	{
@@ -5046,8 +5141,8 @@ end
 -- N. The events and what's delivered to them, Levels 15 to 18 (docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md
 -- sections 4 and 5; the list approved 2026-12-28). Each is a job of its own and brings the scene it needs
 -- (Config/EventLayouts), and it's all cleared away a little after. No event has any car washing in it (Julie,
--- 2026-12-27: "no i want car care and events seprate"). `pending`, but for the Garden Party, which is timed and
--- opens at 13 (Julie's job moves, 2026-12-29).
+-- 2026-12-27: "no i want car care and events seprate"). The Garden Party is timed and open at 13 (Julie's job
+-- moves, 2026-12-29); the others wait for their level's switch.
 -- One step of an event's setup, by what's carried: how fast it goes, and from how far.
 local BY_THE_PIECE = {
 	Tables = { cellSize = 5, reach = 3, pace = 0.25, maxPerSecond = 0.4 }, -- a table every 4 seconds
@@ -5083,7 +5178,7 @@ local function event(id: string, def: { [string]: any })
 		place = def.place,
 		order = def.order,
 		unlockLevel = def.level,
-		pending = if def.level == 13 then LEVEL_13_WAITS else true,
+		pending = waitsAt(def.level),
 		pay = def.pay,
 		xp = def.xp,
 		skills = def.skills,

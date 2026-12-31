@@ -264,7 +264,8 @@ them.
 - **The wedding's tables are bare of plates** but for the bride and groom's, as planned. Theirs is World's approved place setting.
 - **To look at in Studio:**
   - Garden Party: a tall player under the oak and the blossom, and the tables round each tree.
-  - Wedding Setup: the field itself. Its bounds come from the plan, not from the map. Check that the grass is at 0 and nothing stands at x 113 to 147, z -152 to -115.
+  - Wedding Setup: the field itself. Its bounds come from the plan, not from the map. Check that the grass is at 0 and nothing stands where the wedding goes. **Seen in Studio 2026-12-31:** the grass is at 0, and four trees
+    stand on it. So the wedding moved to the clearing between them: x 123 to 157, z -167 to -133.
   - New Car Night: the turntable's car, and the way to the doors with six tables out.
   - Tent Party: the tent's look from inside on a phone, its color in the sun, and the edge of the dance floor. Any tree or lamp at x 50 to 90, z -657 to -627.
   - Party Linens: the napkins on the cloth, 40 marks at once on a phone.

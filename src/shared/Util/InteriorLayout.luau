@@ -907,6 +907,31 @@ function InteriorLayout.furnish(plan: any, pieces: { [string]: string }, mirrore
 	return out, missing
 end
 
+-- (Home buying) Every model a home of this plan can draw in any look, once each and sorted: what the
+-- server sends an owner's screen (InteriorService), so trying another look on the phone never waits for one.
+function InteriorLayout.models(plan: any, mirrored: boolean?): { string }
+	local seen: { [string]: boolean } = {}
+	local out: { string } = {}
+	local records: { any } = { false }
+	for _, look in Interiors.LOOKS do
+		if look.id ~= Interiors.PLAIN then
+			table.insert(records, { Look = look.id, Changes = {} })
+		end
+	end
+	for _, record in records do
+		for _, s in InteriorLayout.build(plan, record or nil, mirrored, function() return true end) do
+			for _, name in { s.prop, s.fallback } do
+				if name and not seen[name] then
+					seen[name] = true
+					table.insert(out, name)
+				end
+			end
+		end
+	end
+	table.sort(out)
+	return out
+end
+
 -- The home's door handles (Interiors.DOORS; Julie's yes, 2026-12-28): the metal finish a door's handles show
 -- under this record, and the room it follows. `x, z` is the doorway's middle in the plan as drawn (before any
 -- mirroring); nil for the front door. A doorway within DOORS.touch of a bathroom's floor follows that

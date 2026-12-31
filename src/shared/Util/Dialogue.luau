@@ -18,7 +18,7 @@ type Customer = {
 	lines: { first: { string }, returning: { string }, regular: { string } },
 	needs: { [string]: { string } },
 }
-type JobWords = { work: string, done: string }
+type JobWords = { work: string, done: string, unsaid: boolean? }
 
 function Dialogue.tierFor(jobsDone: number): Tier
 	if jobsDone <= 0 then
@@ -51,6 +51,9 @@ function Dialogue.lineFor(
 ): string
 	local tier = Dialogue.tierFor(history.jobsDone)
 	local last = history.lastJob and words[history.lastJob]
+	if last and last.unsaid then
+		last = nil -- (Level 16) they don't bring this one up (Config/Jobs)
+	end
 	local options = {}
 	for _, line in customer.lines[tier] do
 		if last or not line:find("{last}", 1, true) then

@@ -209,6 +209,9 @@ local MOW_JOBS = {
 	"CommunityCenterGrounds",
 	"TrailGrounds", -- (Level 16)
 	"TheGreen",
+	"CenterFieldNorth",
+	"CenterFieldMiddle",
+	"CenterFieldSouth",
 	"TownHallCare",
 	"WillowYardsOneToThree",
 	"WillowYardsFourToSix",
@@ -521,7 +524,16 @@ local LEVEL_15_JOBS = {
 	"TownhomeLawn",
 	"TownhomeGardens",
 }
--- And the ones that can't ring yet: the Center's for Levels 16 to 18, and Level 16's lawns, which have no switch.
+-- (Level 16) And these with its switch.
+local LEVEL_16_JOBS = {
+	"TrailGrounds",
+	"TheGreen",
+	"CenterClassroom",
+	"CenterFieldNorth",
+	"CenterFieldMiddle",
+	"CenterFieldSouth",
+}
+-- And the ones that can't ring yet: Levels 17 to 19's, which have no switch.
 local LATER_JOBS = {
 	"AutoSpaContractFive",
 	"AutoSpaContractSix",
@@ -531,9 +543,6 @@ local LATER_JOBS = {
 	"TowTruckWash",
 	"TruckStopWash",
 	"TruckStopWashWhole",
-	"TrailGrounds",
-	"TheGreen",
-	"CenterClassroom",
 	"CenterTestRoom",
 	"CenterOpenHouse",
 }
@@ -551,7 +560,9 @@ for _, list in
 	}
 do
 	for i = #list, 1, -1 do
-		local waits = table.find(LEVEL_15_JOBS, list[i]) and not (Levels.LEVEL_14 and Levels.LEVEL_15)
+		local fifteen = Levels.LEVEL_14 and Levels.LEVEL_15
+		local waits = (table.find(LEVEL_15_JOBS, list[i]) and not fifteen)
+			or (table.find(LEVEL_16_JOBS, list[i]) and not (fifteen and Levels.LEVEL_16))
 		if waits or table.find(LATER_JOBS, list[i]) then
 			table.remove(list, i)
 		end

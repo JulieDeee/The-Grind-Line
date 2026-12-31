@@ -409,7 +409,8 @@ local function computeRoute(from: Vector3, target: Vector3)
 			for i, waypoint in search:GetWaypoints() do
 				if i > 1 then -- the first waypoint is where the search began
 					local p = waypoint.Position
-					table.insert(points, { x = p.X, y = p.Y, z = p.Z })
+					local hop = waypoint.Action == Enum.PathWaypointAction.Jump
+					table.insert(points, { x = p.X, y = p.Y, z = p.Z, hop = hop })
 				end
 			end
 			return points
