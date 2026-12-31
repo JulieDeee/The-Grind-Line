@@ -228,6 +228,8 @@ type Job = {
 	-- Led.worked), and the window the last clean patch was on
 	windowOf: { [number]: number }?,
 	standAt: { [number]: Vector3 }?,
+	visitedAt: { [number]: number }?, -- (Level 16) Dog Visits: when each mark was done (Util/DogVisitRules)
+	visitOn: number?, -- and the home the guide was on last
 	rounds: {
 		[number]: {
 			order: { number },
@@ -1985,6 +1987,7 @@ function SiteMakers.addWorkSites(markers: Folder)
 			jobType = entry.jobId,
 			address = entry.address,
 			property = entry.property or entry.address,
+			home = entry.called, -- (Level 16) Dog Visits: not at the caller's own place
 			parts = parts,
 			target = Vector3.zero,
 			car = if cars then cars[1] else car or vehicles[1],
@@ -4062,6 +4065,9 @@ local function startWork(job: Job, site: Site)
 			-- (Level 14) one for each task: the forklift reports them (forkliftEvent), nobody walks to them
 			positions = table.create(if job.run then #job.run.tasks else 0, site.target)
 			faces = table.create(#positions, Vector3.yAxis)
+		elseif step.surface == "Visits" then
+			positions = Led.layoutVisits(job)
+			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Furniture" then
 			positions = layoutFurnitureSpots(at, step)
 			faces = table.create(#positions, Vector3.yAxis)
@@ -4292,6 +4298,58 @@ function Led.on(job: Job, s: number): boolean
 		)
 end
 
+-- (Level 16) Dog Visits (Config/DogVisits): the marks at the five homes, a player on foot beside each one pressing
+-- its button (DogVisitController), and what may be done when is Util/DogVisitRules'.
+Led.Dogs = require(ReplicatedStorage.Shared.Config.DogVisits)
+Led.Visits = require(ReplicatedStorage.Shared.Util.DogVisitRules)
+
+-- Where each mark is, and where the guide leads for it.
+function Led.layoutVisits(job: Job): { Vector3 }
+	local positions, stands = {}, {}
+	for mark = 1, Led.Visits.MARKS do
+		local at = Led.Visits.place(mark)
+		local stand = Led.Dogs.HOMES[(Led.Visits.of(mark))].stand
+		positions[mark] = Vector3.new(at[1], at[2], at[3])
+		stands[mark] = Vector3.new(stand[1], stand[2], stand[3])
+	end
+	job.standAt, job.visitedAt = stands, {}
+	return positions
+end
+
+-- Whether this may be done now: in its turn, and on foot.
+function Led.mayVisit(player: Player, job: Job, mark: number): boolean
+	local waits = Led.Visits.waits(job.visitedAt or {}, mark, os.clock())
+	return waits ~= nil and waits <= Led.Dogs.SLACK and not vehicleCheck(player)
+end
+
+-- The mark the guide leads to: the first left at the nearest home that has any, and none while the player is there.
+function Led.nextVisit(job: Job, at: Vector3): number?
+	local home, away = Led.Visits.lead(job.cleared, at.X, at.Z, job.visitOn)
+	job.visitOn = home
+	if not home or away <= (if job.dirtLead then Led.Dogs.NEAR - 4 else Led.Dogs.NEAR) then
+		return nil
+	end
+	for k = 1, Led.Visits.EACH do
+		local mark = Led.Visits.mark(home, k)
+		if not job.cleared[mark] then
+			return mark
+		end
+	end
+	return nil
+end
+
+-- On the way to them: the home nearest the player, and whose dog it is.
+function Led.firstVisit(player: Player, job: Job): any
+	local first = Jobs[job.jobId].steps[1]
+	if job.phase ~= "Travel" or not first or first.surface ~= "Visits" then
+		return nil
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local home = if root then Led.Visits.lead({}, root.Position.X, root.Position.Z) else 1
+	return Led.Dogs.HOMES[home or 1]
+end
+
 -- How far each of these places is on foot from `from`, the way the gold trail would go: through the doors,
 -- round the building, on the paths (NavigationController's costs). One with no way found: twice its straight
 -- line. Each is a search of its own, so the answers come a moment later: `waiting` counts them down.
@@ -4519,6 +4577,8 @@ local function farDirt(player: Player, job: Job): number?
 	local at = root.Position
 	if stepDef and stepDef.surface == "Window" then
 		return Led.nextWindow(job, range, at)
+	elseif stepDef and stepDef.surface == "Visits" then
+		return Led.nextVisit(job, at)
 	end
 	-- (2026-12-25) and in another room than the player's (the truck stop's other restroom), through
 	-- the wall between them
@@ -4653,12 +4713,14 @@ end
 
 -- (Julie, 2026-12-28, the window repair) What the job card counts in place of the percentage: "3 of 10 windows",
 -- or, for the last few pieces of a sweep or litter, "6 pieces left". nil: the percentage. With JobUpdate, and
--- with every JobProgress.
-function Led.count(job: Job): { windows: number?, done: number?, left: number? }?
+-- with every JobProgress. (Level 16) And "2 of 5 dogs".
+function Led.count(job: Job): { windows: number?, dogs: number?, done: number?, left: number? }?
 	local range, windowOf = job.steps[job.step], job.windowOf
 	local step = Jobs[job.jobId].steps[job.step]
 	if job.phase ~= "Working" or not range or not step then
 		return nil
+	elseif step.surface == "Visits" then
+		return { dogs = #Led.Dogs.HOMES, done = Led.Visits.count(job.cleared) }
 	elseif step.surface ~= "Window" or not windowOf then
 		local left = if (step.kind == "Trash" or step.kind == "Dust") and Led.on(job, job.step)
 			then WorkRoute.piecesLeft(range.first, range.last, job.cleared)
@@ -4766,6 +4828,10 @@ local function send(player: Player, message: string?)
 			dirt = nil -- just swept: the next is found on the next tick
 		end
 		local pickupName = if job.phase == "Travel" then Jobs[job.jobId].pickupName else nil
+		local visit = Led.firstVisit(player, job) -- (Level 16) the home of the nearest dog
+		if visit then
+			pickupName = visit.at
+		end
 		if job.phase == "Travel" and site.rounds and site.vehicleNames then
 			pickupName = site.vehicleNames[1] -- (Level 17) where the first car stands
 		end
@@ -4781,7 +4847,7 @@ local function send(player: Player, message: string?)
 			callId = job.callId,
 			npcId = job.npcId,
 			jobId = job.jobId,
-			address = site.home or site.address, -- (Level 12) a customer's own home
+			address = if visit then visit.at else site.home or site.address, -- (Level 12) a customer's own home
 			target = if stop
 				then job.spots[stop]
 				elseif
@@ -4808,6 +4874,7 @@ local function send(player: Player, message: string?)
 					and stepDef.putAway
 					and job.dropAt
 				then job.dropAt -- ((Level 12) the boxes go in their places by the counter: farDirt leads there)
+				elseif visit then Vector3.new(visit.stand[1], visit.stand[2], visit.stand[3])
 				else start.lead or start.target,
 			leading = stop ~= nil or dirt ~= nil,
 			stopName = if stop and job.stopNames
@@ -4822,6 +4889,11 @@ local function send(player: Player, message: string?)
 				elseif dirt and stepDef and stepDef.putAway then Groceries.STORE_AT[job.dropOff or ""]
 					or "Put it here" -- (2026-12-27) "Behind the counter"
 				elseif dirt and stepDef and stepDef.surface == "Window" then "Next window"
+				elseif
+					dirt
+					and stepDef
+					and stepDef.surface == "Visits"
+				then NPCs[Led.Dogs.HOMES[(Led.Visits.of(dirt))].npcId].dog.name -- (Level 16) "Pearl"
 				elseif dirt and stepDef and stepDef.kind == "Scrub" then "Dirty restroom"
 				elseif dirt and stepDef and stepDef.litter then "Restroom"
 				elseif dirt and stepDef and stepDef.surface == "Fixture" then (
@@ -5542,6 +5614,9 @@ function JobService.isRidden(job: Job): boolean
 	end
 	local def = Jobs[job.jobId]
 	local step = def and def.steps[job.step or 1]
+	if step and step.surface == "Visits" then
+		return true -- (Level 16) from one dog's home to the next; the buttons there are pressed on foot
+	end
 	return step ~= nil and step.stops ~= nil and not step.orders -- (trunk orders: all on foot)
 end
 
@@ -6069,6 +6144,10 @@ local function clearSpots(player: Player, indices: unknown)
 			table.insert(refused, index) -- not the next stop yet
 			continue
 		end
+		if step.surface == "Visits" and not Led.mayVisit(player, job, index) then
+			table.insert(refused, index) -- (Level 16) the dog isn't out yet, or isn't back
+			continue
+		end
 		if job.parcels and not canHandOver(player, job, index) then
 			table.insert(refused, index) -- (a route) not in hands, still riding, or too soon
 			continue
@@ -6110,6 +6189,9 @@ local function clearSpots(player: Player, indices: unknown)
 			job.earned[s] += 1
 			table.insert(accepted, index)
 			Led.worked(job, index)
+			if job.visitedAt then
+				job.visitedAt[index] = os.clock()
+			end
 			if step.kind == "Setup" and step.putAway then
 				putAwayPiece(job, index) -- (Level 12) a delivery's box, in its place at the business
 			elseif step.kind == "Setup" then

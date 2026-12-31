@@ -27,13 +27,28 @@ those jobs includes, its line is made true to the job again. The gardens' six (l
 
 ## Level 16
 
+Four lines are new since 2026-12-31: the field, and the three about the dogs.
+
 | Caller | Job | What they say |
 |---|---|---|
+| Mr. Collins | The field beside the Community Center, in three stops | "The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you." |
+| Mr. Ellis | Dog Visits | "Five of us are at work till late, and our dogs are at home. Let each one out, fill the two bowls, and throw the ball." |
+| Mr. Langford | Dog Visits | "Five of our residents are at work all day, and their dogs are at home. Let them out, fill their bowls, and play a little." |
+| Ms. Young | Dog Visits | "Skip's at home all day, and so are four friends of his! Let each one out, fill the bowls, and throw the ball a bit." |
 | Mr. Collins | Classroom and Forecourt | "There's a class tonight! The classroom needs a wipe and a sweep, and the bricks out front a good wash." |
 | Mrs. Foster | The Green | "The green at the end of Main Street is getting long! Clear the leaves, mow it all, and pick up the footpath's litter." |
 | Ms. Parker | Wedding Setup | "A wedding, on the field beside the Community Center! The arch and the couple's table first, then six tables, chairs and flowers." |
 | Ms. Tran | Trail Grounds | "The creek trail has had a windy week! West of the bridge: clear the leaves, mow the south side, pick up the litter." |
 | Ms. Vasquez | Party Linens | "There's a party on the Commons, and the tables are still bare! The cloths and napkins are folded at our counter." |
+
+**Dog Visits' thank-you messages and buttons,** new too. The usual thanks for dogs talk about a walk, and nobody walks them here.
+
+| Where | The words |
+|---|---|
+| The message after a job done very well | "Full bowls and five happy dogs. Thank you!"<br>"The dogs were so happy when we got home. Thank you!" |
+| The message after any other | "Thanks for looking in on the dogs today."<br>"The dogs were glad of the company. Thanks!" |
+| The buttons at each home | "Let Pearl out" (or the other dog's name), "Fill the food bowl", "Fill the water bowl", "Throw the ball", "Throw it again" |
+| The bar | "2 of 5 dogs" |
 
 ## Level 17
 

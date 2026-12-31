@@ -12,6 +12,7 @@ local CONTROLLER_ORDER = {
 	"ToolMotionController",
 	"HoseController",
 	"DogController",
+	"DogVisitController", -- (Level 16) the five dogs at home, their bowls and ball; idle until that job starts
 	"ResidentController",
 	"HelperController", -- (Config/Helper) the helpers on whole properties; idle until there's one
 	"TrafficController",

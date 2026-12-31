@@ -134,6 +134,9 @@ Vehicles.ON_FOOT = {
 	WillowYardsSevenToNine = "Mowing",
 	OakLaneYards = "Mowing",
 	BirchCourtYards = "Mowing",
+	CenterFieldNorth = "Mowing", -- (Level 16) the field
+	CenterFieldMiddle = "Mowing",
+	CenterFieldSouth = "Mowing",
 	LindenCourtyard = "Mowing", -- and Linden Court's two lawns
 	TownhomeLawn = "Mowing",
 } :: { [string]: string }
