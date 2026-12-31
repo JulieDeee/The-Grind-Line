@@ -2716,7 +2716,7 @@ end
 
 addSteps("StarLaundrySweep", "WindowCleaning", "StarLaundryWindows", "Wash the windows")
 -- (Julie, 2026-12-30) Two folding tables and three carts are out of the middle of the floor, and its dead ends have
--- no dust any more (Config/Floors): 243 open places, 260 before. The same 104 marks on them, timed in Studio, so
+-- no dust any more (Config/Floors): 241 open places, 260 before. The same 104 marks on them, timed in Studio, so
 -- the pay and the XP stay. StarLaundryInside's too.
 Jobs.StarLaundrySweep.steps[1].coverage = 0.43
 addSteps("BrightwaterSweep", "WindowCleaning", "BrightwaterWindows", "Wash the windows")

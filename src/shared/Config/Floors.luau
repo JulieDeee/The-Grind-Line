@@ -178,6 +178,8 @@ Floors.BY_JOB = {
 			{ x0 = -334, x1 = -301, z0 = -486.5, z1 = -479.5 },
 			{ x0 = -334.3, x1 = -331.4, z0 = -509.8, z1 = -503.1 }, -- the pallet jack
 			{ x0 = -331, x1 = -302, z0 = -510, z1 = -507 }, -- the washers' clean faces, their drain
+			-- (QA, 2026-12-30) between the three clean carts, 3.6 wide: walked at a slant, a washer's front lifts you
+			{ x0 = -326.2, x1 = -308.8, z0 = -507, z1 = -505.4 },
 			{ x0 = -331, x1 = -302, z0 = -514.3, z1 = -510.6 }, -- behind the washers
 			{ x0 = -333, x1 = -323, z0 = -529, z1 = -524 }, -- the transfer door's landing
 		},
