@@ -89,3 +89,7 @@
 
     **Each still needs its own yes:** what the callers say, the phone's new pages, the employees' looks and names, what's inside the unit, any new 3D piece, the medal's upload, the truck's price, and opening it.
     Site 22 is built after Restaurant Row and site 18.
+
+14. **The nine pieces, seen in pictures.** Asked: "Keep eight of the pieces and remake the pizza oven in a softer terracotta?" Julie: **"yes terracota color please remake"**. The eight stay as made and may be placed; the
+    bar stool's red is darkened a little, as shown to Julie. The pizza oven is generated again, same shape, matte terracotta tiles; Julie sees the picture before it's placed.
+    **Still open:** the bank and daycare's car park with a wider drive and five spaces instead of six (`BANK_AND_DAYCARE_VANS.md`, plan A). Asked on 2026-12-31.
