@@ -315,7 +315,7 @@ An hour before tips at Level 20, a Grounds Care owner. The first two lines use a
 - **Does 60% go too far? In Westbridge, no.** There are two at the most, they give no XP, they can't grow by themselves, and they cost $2,500 each. The $315 limit now matters more than before and has to
   stay. The most an owner can get from two is $530 an hour more than in the plan Julie first approved.
 - **If the first test says it's too much,** the one number to turn is that limit: $250 instead of $315 brings the most down to $1,280. That has to be settled before Level 18 opens.
-- **Cedarbrook's prices have to count it.** An owner arrives there with about $1,000 an hour more than somebody without a company.
+- **Cedarbrook's prices have to count it.** An owner with two employees arrives there earning about $1,300 an hour more than somebody without a company.
 - **It can't be made less generous later** without taking something from people who paid for it. So the first test looks at what employees really bring in.
 - **Beside the helper, an employee is the better buy:** the helper costs $15,000 and takes about 70 hours to pay back. The helper saves time; an employee brings money. Players will compare the two.
 
