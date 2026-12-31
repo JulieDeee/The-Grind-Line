@@ -12,6 +12,7 @@
 local EventLayouts = if script
 	then require(script.Parent.EventLayouts)
 	else (require :: any)("./EventLayouts")
+local DogVisits = if script then require(script.Parent.DogVisits) else (require :: any)("./DogVisits")
 
 export type Area = { x0: number, x1: number, z0: number, z1: number, y: number } -- y: the top
 
@@ -424,6 +425,26 @@ WorkSites.LIST = {
 		property = "Westbridge Commons bandstand lawns",
 		holds = { "Westbridge Commons gravel path, southwest", "Westbridge Commons gravel path, southeast" },
 	},
+	-- (Level 16) The field beside the Community Center, x 94 to 230, z -226 to -66 (grass at 0): three strips, each a
+	-- work area of its own, about 1,800 marks. The wedding (EventLayouts) stands on the middle one, and holds it.
+	{
+		address = "Community Center",
+		jobId = "CenterFieldNorth",
+		areas = { { x0 = 94, x1 = 230, z0 = -226, z1 = -172.7, y = 0 } },
+		property = "Community Center field, north",
+	},
+	{
+		address = "Community Center",
+		jobId = "CenterFieldMiddle",
+		areas = { { x0 = 94, x1 = 230, z0 = -172.7, z1 = -119.3, y = 0 } },
+		property = "Community Center field, middle",
+	},
+	{
+		address = "Community Center",
+		jobId = "CenterFieldSouth",
+		areas = { { x0 = 94, x1 = 230, z0 = -119.3, z1 = -66, y = 0 } },
+		property = "Community Center field, south",
+	},
 	-- (Level 16) Maple Creek Trail west of the boulevard, its south side, 16 deep: World's twelve pieces
 	-- (2026-12-27), each 0.5 clear of the asphalt as the trail bends. 1,084 marks.
 	{
@@ -550,7 +571,7 @@ WorkSites.LIST = {
 		address = "Lakeside Event Rentals",
 		jobId = "WeddingSetup",
 		layout = EventLayouts.wedding(),
-		property = "Community Center field, middle", -- (the field is mown in three parts, later)
+		property = "Community Center field, middle", -- (mown by CenterFieldMiddle: never both at once)
 	},
 	{
 		address = "Premier Automotive",
@@ -834,5 +855,17 @@ WorkSites.LIST = {
 		},
 	},
 } :: { Site }
+
+-- (Level 16) Dog Visits: a small place before each of the five dogs' homes, the same for the three who may call. The
+-- dogs are only on the screen of the player who's there, so players on different callers' visits don't wait.
+for _, address in { "Westbridge Auto Service", "Economy Motors", "Fernway Property Care" } do
+	table.insert(WorkSites.LIST, {
+		address = address,
+		jobId = "DogVisits",
+		areas = DogVisits.areas(),
+		called = "Willow Crescent and Linden Court",
+		property = `Dog visits for {address}`,
+	})
+end
 
 return WorkSites

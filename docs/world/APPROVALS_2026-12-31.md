@@ -64,3 +64,28 @@
     - **Proposed, not approved:** which streets, levels, times, pay and XP. Executive Development's suggestion: Market Street at 16, North Avenue at 18, Westbridge Boulevard at 19, which has the fewest new jobs.
     - **Restaurant Row:** two deliveries at 18 are on the approved list (Restaurant Row Round, Meals Out). The rest (windows, terraces, sweeping, back yards, inside cleaning; DOWNTOWN_SITES_17_18_22.md section 6.2)
       are ideas. Gameplay writes them up for Julie as one list.
+
+12. **The yellow spots, watering and weeds (Julie's playtest of the live version).** Julie, verbatim: "when i was playing last night there were some issues with the yellow spot showing up for every missing weed in the
+    flower gardens / herb gardens i was cleaning. which make it hard to actually find the weeds. the yellow spot was too much i think it should only help when your almost complete and there are maybe 2 spots left. Also
+    when watering the plants they did not enlarge like in other gardening jobs so you dont know which one you watered. also the flowers/ weeds seem to take a min to go away" and "same thing happened with windows. the
+    yellow spot showed up for each window."
+    - **Decided:** the yellow spot points out single pieces only when the last two are left, in the gardens and on windows. For windows this replaces the 2026-12-28 repair (the pin on the next window from the start).
+    - **Decided:** a watered plant shows it by growing, as in the other gardening jobs.
+    - **To fix:** pulled weeds go at once.
+    - **Executive Development's detail:** the same rule for litter, dust and leaves; the trail still leads to the job, to its next stop, and to work that's far off; the counts on the job card stay.
+
+13. **Owning a company at Level 17, all eight decisions.** Asked with eight recommendations (`docs/business/LEVEL_17_BUSINESS_PLAN.md`, section 13). Julie: **"yes to all 8 right now"**.
+
+    | # | Approved |
+    |---|---|
+    | 1 | Grounds Care, Cleaning and Property Care open first; Car Care at 18 |
+    | 2 | $2,000 to register and $3,000 for the unit, once. No rent |
+    | 3 | Contracts pay each job's normal pay; one visit after every three other jobs |
+    | 4 | Employees from Level 18, two at the most, working only while the player works and giving no XP. The company keeps 40% of what they earn, about $340 an hour each. **$2,500 to hire one** (the plan had $5,000; Executive Development recommended $2,500, and that's what was asked) |
+    | 5 | Start at 17, first employee at 18, regular customers at 19, second employee and the company truck at 20. A second company and a manager wait for Cedarbrook |
+    | 6 | Players type their company's name, through Roblox's filter, with ready names to pick |
+    | 7 | One Wallet, with the company's books beside it |
+    | 8 | The business units' building (site 22) as drawn on picture 50 |
+
+    **Each still needs its own yes:** what the callers say, the phone's new pages, the employees' looks and names, what's inside the unit, any new 3D piece, the medal's upload, the truck's price, and opening it.
+    Site 22 is built after Restaurant Row and site 18.

@@ -760,6 +760,10 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 15) Maplewood's eight front yards, a whole property (Config/Properties)
 			"OakLaneYards",
 			"BirchCourtYards",
+			-- (Level 16) and the field, another
+			"CenterFieldNorth",
+			"CenterFieldMiddle",
+			"CenterFieldSouth",
 		},
 		levelRequired = 6,
 		starsRequired = 3,
@@ -812,6 +816,16 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			BirchCourtYards = {
 				"The neighbors want both streets looking their best. Could you take all eight front yards?",
+			},
+			-- (Level 16; for Julie to read, docs/gameplay/LEVEL_16_PLAN.md section 4)
+			CenterFieldNorth = {
+				"The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you.",
+			},
+			CenterFieldMiddle = {
+				"The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you.",
+			},
+			CenterFieldSouth = {
+				"The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you.",
 			},
 		},
 	},
@@ -1760,7 +1774,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Economy Motors, Motor Row",
 		personality = "Sales manager at Economy Motors; upbeat and energetic, always closing a deal, keen to keep the lot looking its best.",
-		jobs = { "LotDetail", "EconomyInside", "EconomyCare", "DealershipGardens" },
+		jobs = { "LotDetail", "EconomyInside", "EconomyCare", "DealershipGardens", "DogVisits" },
 		-- (Level 15; lives at Linden Court Apartments. Walked with Mrs. Chen's and Ms. Vasquez's, who call about it)
 		dog = { name = "Skip", breed = "BorderCollie", coat = "BlackAndWhite", nature = "Eager" },
 		levelRequired = 11,
@@ -1794,6 +1808,10 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 14)
 			EconomyCare = {
 				"Big sale this weekend! The floor, the windows, the west row, and tyre marks all down the aisle.",
+			},
+			-- (Level 16)
+			DogVisits = {
+				"Skip's at home all day, and so are four friends of his! Let each one out, fill the bowls, and throw the ball a bit.",
 			},
 		},
 	},
@@ -1853,7 +1871,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "MotorRow",
 		place = "Westbridge Auto Service, Motor Row",
 		personality = "Service manager at Westbridge Auto Service; old-school and friendly, knows every regular by their car, chatty and never hurried.",
-		jobs = { "ServiceDetail", "AutoServiceInside", "AutoServiceCare" },
+		jobs = { "ServiceDetail", "AutoServiceInside", "AutoServiceCare", "DogVisits" },
 		-- (walked with Mrs. Chen's and Ms. Vasquez's, who call about it)
 		dog = { name = "Duke", breed = "BlackLabrador", coat = "Black", nature = "Sniffer" },
 		levelRequired = 11,
@@ -1884,6 +1902,10 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 14)
 			AutoServiceCare = {
 				"No rush, but it's a long list: hall, windows, rear lot, and the oil on the apron.",
+			},
+			-- (Level 16)
+			DogVisits = {
+				"Five of us are at work till late, and our dogs are at home. Let each one out, fill the two bowls, and throw the ball.",
 			},
 		},
 	},
@@ -2090,6 +2112,7 @@ local NPCs: { [string]: NPCDef } = {
 			"LindenParking",
 			"TownhomeLawn",
 			"TownhomeGardens",
+			"DogVisits", -- (Level 16)
 			"EmployeesCars", -- (Level 17)
 		},
 		levelRequired = 15,
@@ -2126,6 +2149,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			LindenParking = {
 				"The whole grounds need looking after. We usually send for a crew.",
+			},
+			DogVisits = {
+				"Five of our residents are at work all day, and their dogs are at home. Let them out, fill their bowls, and play a little.",
 			},
 			TownhomeLawn = {
 				"Fourteen little gardens and one long lawn. Could you take all of it?",

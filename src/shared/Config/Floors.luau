@@ -222,7 +222,7 @@ Floors.BY_JOB = {
 		areas = {
 			{ x0 = -507.6, x1 = -489, z0 = -715.9, z1 = -696.2 }, -- the kitchen's prep side
 			{ x0 = -489, x1 = -464.2, z0 = -715.9, z1 = -696.2 }, -- round the cooking island
-			{ x0 = -497.9, x1 = -486.1, z0 = -695.9, z1 = -679.1 }, -- the dry store
+			{ x0 = -496, x1 = -488, z0 = -695.9, z1 = -679.1 }, -- the dry store, between its two shelves (2026-12-31)
 			{ x0 = -463.9, x1 = -453.1, z0 = -730.9, z1 = -716.2 }, -- dispatch
 		},
 		keepOut = {},
@@ -427,34 +427,43 @@ Floors.BY_JOB = {
 		},
 		ground = "Premier Automotive showroom",
 	},
-	-- The T&L Academy's ground floor (Academy.luau): the lobby, the corridor, the briefing room and the
-	-- break room. The restrooms, the stair and the training warehouse aren't in it.
+	-- The T&L Academy's ground floor (Academy.luau; the rooms of 2026-12-31, Julie): the lobby and the
+	-- classroom, one open room, in strips round its two rows (its chairs aren't solid, so only the strips
+	-- keep the dust from under them). The restrooms, the stair and the training warehouse aren't in it.
 	AcademyInside = {
 		y = 0.8,
 		areas = {
 			{ x0 = -666.4, x1 = -648.6, z0 = -865.6, z1 = -833.2 }, -- the lobby
-			{ x0 = -693.6, x1 = -666.4, z0 = -852.8, z1 = -850.2 }, -- the corridor
-			{ x0 = -693.6, x1 = -667.6, z0 = -874.6, z1 = -853.6 }, -- the briefing room
-			{ x0 = -693.6, x1 = -678.6, z0 = -849.4, z1 = -832.9 }, -- the break room
+			{ x0 = -693.6, x1 = -667.6, z0 = -874.6, z1 = -869 }, -- the classroom, north of the rows
+			{ x0 = -693.6, x1 = -667.6, z0 = -856.4, z1 = -850.6 }, -- and south of them
+			{ x0 = -673.5, x1 = -667.6, z0 = -869, z1 = -856.4 }, -- before the front row
+			{ x0 = -683.6, x1 = -677.9, z0 = -869, z1 = -856.4 }, -- between the rows
+			{ x0 = -693.6, x1 = -688, z0 = -869, z1 = -856.4 }, -- behind the back row
+			{ x0 = -689.3, x1 = -678.6, z0 = -850.6, z1 = -836.8 }, -- its driving practice end
 		},
 		keepOut = {
-			{ x0 = -666.75, x1 = -660.8, z0 = -865.6, z1 = -855.4 }, -- behind the enrollment counter
+			{ x0 = -666.75, x1 = -660.8, z0 = -867.8, z1 = -857.4 }, -- behind the enrollment counter
 			{ x0 = -660.8, x1 = -656, z0 = -864.5, z1 = -856 }, -- its ServicePoint
+			{ x0 = -650.8, x1 = -648.3, z0 = -860.9, z1 = -858.4 }, -- the lobby's two plants
+			{ x0 = -650.8, x1 = -648.3, z0 = -835.7, z1 = -833.2 },
 		},
 		ground = "T&L Academy ground floor",
 	},
 	-- (Level 14) and upstairs, AcademyCare's second step (Academy.luau: the first floor's top 15.8): the
-	-- lounge and the hall, the corridor, and the two classrooms round their desks. The two offices and
-	-- the stair aren't in it.
+	-- hall and the lounge, and the staff break room (2026-12-31). The two offices and the stair aren't in it.
 	AcademyUpstairs = {
 		y = 15.8,
 		areas = {
 			{ x0 = -665.4, x1 = -648.6, z0 = -864.6, z1 = -833.8 }, -- the hall and the lounge
-			{ x0 = -693.6, x1 = -666.4, z0 = -852.8, z1 = -850.2 }, -- the corridor
-			{ x0 = -693.6, x1 = -668.6, z0 = -873.6, z1 = -854.6 }, -- the driving classroom
-			{ x0 = -693.6, x1 = -679.6, z0 = -848.9, z1 = -834.4 }, -- the forklift classroom
+			{ x0 = -693.6, x1 = -667.6, z0 = -870.3, z1 = -850.6 }, -- the break room, south of the window counter
+			{ x0 = -693.6, x1 = -678.6, z0 = -850.6, z1 = -835.6 }, -- its kitchen end
 		},
-		keepOut = {},
+		keepOut = {
+			{ x0 = -674.5, x1 = -667.4, z0 = -872.2, z1 = -860.6 }, -- the rug, the armchairs and a plant
+			{ x0 = -693.9, x1 = -688.5, z0 = -857.6, z1 = -852.2 }, -- a table with its chairs
+			{ x0 = -693.9, x1 = -688.5, z0 = -846.3, z1 = -840.9 }, -- the other
+			{ x0 = -651.2, x1 = -648.6, z0 = -835.8, z1 = -833.3 }, -- the lounge's plant
+		},
 		ground = "T&L Academy first floor",
 	},
 	-- (Wave A, checkpoint 2) Westbridge Produce ② with ③: the staging strip the racked aisles

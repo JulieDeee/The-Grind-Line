@@ -123,6 +123,7 @@ end
 -- (Julie, 2026-12-28) What the server counts in place of the percentage (JobService, with the job and with
 -- each progress): { windows = 10, done = 3 } is "3 of 10 windows", { left = 6 } is "6 pieces left". Then the
 -- same said shorter. nil: the percentage (JobBar.percent). The bar and the whole card both ask here.
+-- (Level 16) { dogs = 5, done = 2 } is "2 of 5 dogs".
 -- `ready`: the button to move on shows. It goes by how much of the glass is clean, and a window counts only
 -- when all of it is, so "4 of 10 windows" could stand beside "Finish job" (QA, version 158): with the button
 -- it's the percentage, and the card says the windows on its second line (JobBar.clean). A sweep's and
@@ -132,6 +133,11 @@ function JobBar.counted(count: unknown, ready: boolean?): (string?, string?)
 		return nil, nil
 	end
 	local windows, done, left = (count :: any).windows, (count :: any).done, (count :: any).left
+	local dogs = (count :: any).dogs
+	if type(dogs) == "number" and type(done) == "number" and dogs > 0 then
+		local of = `{math.clamp(done, 0, dogs)} of {dogs}`
+		return `{of} {if dogs == 1 then "dog" else "dogs"}`, of
+	end
 	if type(windows) == "number" and type(done) == "number" and windows > 0 then
 		if ready then
 			return nil, nil

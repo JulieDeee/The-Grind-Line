@@ -23,11 +23,15 @@
 --
 -- Beside a row of parked cars the usual search leaves whole stretches out of its route (WB Produce's west
 -- lot, 2026-12-24), and joining the ends would lead over the cars. The same second search fills those in.
+--
+-- And it jumps where a person's own width walks: up the T&L Academy's stair it led over the railing, and down it
+-- over the landing's (found in Studio, 2026-12-31). A stretch it jumps is walked by the second search (steady).
 
 local GuideRoute = {}
 
 -- `tight`: on a `via`, the rest of the way from it is walked by the tight search
-export type Point = { x: number, y: number, z: number, tight: boolean? }
+-- `hop`: the search jumps to get here
+export type Point = { x: number, y: number, z: number, tight: boolean?, hop: boolean? }
 export type World = {
 	-- a walking route, or nil. `tight`: through any gap a person fits, not only the roomy ones
 	path: (from: Point, to: Point, tight: boolean?) -> { Point }?,
@@ -70,6 +74,9 @@ GuideRoute.BESIDE = 8 -- at most: those places
 GuideRoute.SPACING = 3 -- studs between the points of a straight stretch
 GuideRoute.HOLE = 6 -- studs between two points of a route: more, and a stretch was left out
 GuideRoute.MENDS = 8 -- at most, in one route, the player's end first (short searches)
+-- a jump in a route: walked instead from `round` studs before it to `round` after it, two of them less than `apart`
+-- studs from each other in one go, if that's at most `times` as long and `more` studs
+GuideRoute.HOPS = { round = 6, apart = 30, times = 1.6, more = 24, most = 4 }
 GuideRoute.STRAIGHT_POINTS = 80 -- at most, in a straight stretch
 
 local function apart(a: Point, b: Point): number
@@ -157,6 +164,62 @@ function GuideRoute.mend(world: World, points: { Point }): { Point }
 	return out
 end
 
+-- A route's jumps, walked by the tight search from a little before each to a little after it. One it can't walk
+-- without a jump either, or only by a long way round, stays as it is (a dock's edge, a low wall).
+function GuideRoute.steady(world: World, origin: Point, points: { Point }): { Point }
+	local H = GuideRoute.HOPS
+	local out: { Point } = {}
+	local i, tries = 1, 0
+	while i <= #points do
+		if not points[i].hop or tries >= H.most then
+			table.insert(out, points[i])
+			i += 1
+			continue
+		end
+		tries += 1
+		-- the last jump of this stretch
+		local last, d = i, 0
+		for j = i + 1, #points do
+			d += apart(points[j - 1], points[j])
+			if d > H.apart then
+				break
+			elseif points[j].hop then
+				last, d = j, 0
+			end
+		end
+		-- from a little before the first (the points already laid that are nearer go), to a little after the last
+		local back, from = 0, #out
+		while from > 1 and back < H.round do
+			back += apart(out[from - 1], out[from])
+			from -= 1
+		end
+		local to, ahead = last, 0
+		while to < #points and ahead < H.round do
+			ahead += apart(points[to], points[to + 1])
+			to += 1
+		end
+		local start = out[from] or origin
+		local between = world.path(start, points[to], true)
+		local walks = between ~= nil
+		for _, p in between or {} do
+			walks = walks and not p.hop
+		end
+		local before = table.move(points, i, to, 1, {} :: { Point })
+		if between and walks then
+			local long = back + GuideRoute.length(out[#out] or origin, before)
+			if GuideRoute.length(start, between) <= H.times * long + H.more then
+				for k = #out, from + 1, -1 do
+					out[k] = nil
+				end
+				before = between
+			end
+		end
+		table.move(before, 1, #before, #out + 1, out)
+		i = to + 1
+	end
+	return out
+end
+
 -- The places to try instead of `target`, closest first: eight ways round it in rings, the player's
 -- side first, then back along the line to the player.
 function GuideRoute.places(from: Point, target: Point, rings: { number }?): { Point }
@@ -220,7 +283,9 @@ local function search(world: World, from: Point, target: Point, via: Point?): Pl
 	local function walk(a: Point, b: Point, tight: boolean?): { Point }?
 		local points = world.path(a, b, tight)
 		if points and not tight then
-			points = GuideRoute.mend(world, points)
+			-- (a dog walk's way stays the roomy one: out of doors, with nothing to jump)
+			points =
+				GuideRoute.mend(world, if world.roomy then points else GuideRoute.steady(world, a, points))
 		end
 		return if points then GuideRoute.fill(points) else nil
 	end

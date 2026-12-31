@@ -55,15 +55,25 @@ function EventLayouts.gardenParty(): Layout
 end
 
 -- (Level 16) Ms. Parker's wedding on the field beside the Community Center (grass at 0): the arch to the north,
--- the bride and groom's table before it, both looking south over six round tables for six.
-EventLayouts.WEDDING = { x = 130, columns = { 117, 130, 143 }, rows = { -132, -119 } }
+-- the bride and groom's table before it, both looking south over six round tables for six. In the clearing between
+-- three of the field's trees, 12 and more from every trunk (2026-12-31: drawn 10 west and 17 south of here at first,
+-- with a trunk among the chairs), and all of it on the field's middle stop.
+EventLayouts.WEDDING = {
+	x = 140,
+	arch = -167,
+	couple = -161.5,
+	seats = -163.7,
+	columns = { 127, 140, 153 },
+	rows = { -149, -136 },
+}
+EventLayouts.FIELD_TREES = { { 140, -120 }, { 140, -180 }, { 170, -160 }, { 185, -90 } }
 function EventLayouts.wedding(): Layout
 	local marks: { Mark } = {}
 	local W = EventLayouts.WEDDING
-	table.insert(marks, { x = W.x, z = -150, item = "EventWeddingArch", facing = 180, step = 1 })
-	table.insert(marks, { x = W.x, z = -144.5, item = "EventCouplesTable", facing = 180, step = 1 })
+	table.insert(marks, { x = W.x, z = W.arch, item = "EventWeddingArch", facing = 180, step = 1 })
+	table.insert(marks, { x = W.x, z = W.couple, item = "EventCouplesTable", facing = 180, step = 1 })
 	for _, x in { W.x - 1.35, W.x + 1.35 } do
-		table.insert(marks, { x = x, z = -146.7, item = "EventChiavari", facing = 180, step = 3 })
+		table.insert(marks, { x = x, z = W.seats, item = "EventChiavari", facing = 180, step = 3 })
 	end
 	for _, z in W.rows do
 		for _, x in W.columns do
