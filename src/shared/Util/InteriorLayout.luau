@@ -909,6 +909,8 @@ end
 
 -- (Home buying) Every model a home of this plan can draw in any look, once each and sorted: what the
 -- server sends an owner's screen (InteriorService), so trying another look on the phone never waits for one.
+-- Only the props: a pendant's `fallback` is the flush light, drawn from parts, never a model (Gameplay's
+-- Turn 1 Play, 2026-12-31: the server warned it had no model named FlushLight).
 function InteriorLayout.models(plan: any, mirrored: boolean?): { string }
 	local seen: { [string]: boolean } = {}
 	local out: { string } = {}
@@ -920,7 +922,7 @@ function InteriorLayout.models(plan: any, mirrored: boolean?): { string }
 	end
 	for _, record in records do
 		for _, s in InteriorLayout.build(plan, record or nil, mirrored, function() return true end) do
-			for _, name in { s.prop, s.fallback } do
+			for _, name in { s.prop } do
 				if name and not seen[name] then
 					seen[name] = true
 					table.insert(out, name)

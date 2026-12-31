@@ -900,7 +900,9 @@ do
 			for _, m in { false, true } do
 				local rec = if look.id == Interiors.PLAIN then nil else { Look = look.id, Changes = {} }
 				for _, s in InteriorLayout.build(ap1, rec, m) do
-					for _, n in { s.prop, s.fallback } do
+					ok(s.fallback == nil or (Interiors.FITTINGS[s.fallback] ~= nil and Interiors.FITTINGS[s.fallback].prop == nil and not set[s.fallback]),
+						style .. ": a stand-in is a fitting drawn from parts, not a model to send: " .. tostring(s.fallback))
+					for _, n in { s.prop } do
 						if n and not set[n] then
 							every = false
 							print("  missing from models(): " .. n)
@@ -910,11 +912,11 @@ do
 			end
 		end
 		ok(every, style .. ": every model any look draws is in it")
-		eq(#names, if style == "Built" then 7 else 13, style .. ": how many")
+		eq(#names, if style == "Built" then 6 else 12, style .. ": how many")
 	end
 	Interiors.KITCHEN.style = styleWas
 	eq(table.concat(InteriorLayout.models(ap1), " "),
-		"BathTub FlushLight LaundryStack PendantShade SawyerToilet SawyerVanity TradeFaucet", "the condo's seven, today")
+		"BathTub LaundryStack PendantShade SawyerToilet SawyerVanity TradeFaucet", "the condo's six, today (the flush light is drawn from parts)")
 
 	-- one line a record
 	local S = InteriorRecord.signature

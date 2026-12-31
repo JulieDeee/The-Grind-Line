@@ -478,8 +478,7 @@ function InteriorController.showTest(homeId: string, record: any?, pieces: { [st
 	-- every model this look draws, loaded before anything changes on screen
 	local names: { [string]: boolean } = {}
 	for _, s in InteriorLayout.build(plan, record, entry.mirrored) do
-		if s.prop then names[s.prop] = true end
-		if s.fallback then names[s.fallback] = true end
+		if s.prop then names[s.prop] = true end -- (a pendant's fallback is drawn from parts: no model)
 	end
 	for _, name in pieces do
 		names[name] = true
@@ -581,7 +580,7 @@ local function drawOwned(homeId: string)
 	task.spawn(function()
 		local names: { string } = {}
 		for _, s in InteriorLayout.build(plan, record, entry.mirrored) do
-			for _, name in { s.prop, s.fallback } do
+			for _, name in { s.prop } do -- (a pendant's fallback is drawn from parts: no model to wait for)
 				if name and not table.find(names, name) then
 					table.insert(names, name)
 				end
