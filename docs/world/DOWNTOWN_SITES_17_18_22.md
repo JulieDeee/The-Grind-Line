@@ -9,7 +9,7 @@ There are three designs, in this order:
 2. the bank branch and the pet daycare (site 18), the daycare in the pet shop's place;
 3. the small business premises (site 22): six units for players' businesses, shared as homes are.
 
-**Status: designs only.** Nothing goes into Studio or the map until Julie has said yes to the pictures.
+**Status: all three approved as drawn.** Restaurant Row (picture 48, `APPROVALS_2026-12-31.md` item 6), the bank and the daycare (picture 49, item 8, with the dogs' path, item 9) and the small business premises (picture 50, item 13, decision 8). They're built in that order. Anything new (a 3D piece, a job, a price) still needs its own yes.
 - The rules: no greybox piece is deleted (each moves to `ServerStorage.GreyboxReplaced`); Lighting is untouched; there are no uploads, Creator Store models or new generated pieces without Julie's yes.
 - No portrait or customer is chosen here. Ms. Sterling is kept for the coffee shop, as Julie asked; her part in it is Julie's to give.
 - How a business works at Level 17 (kinds, cost, hiring) isn't planned or approved yet, so the units are drawn empty.
@@ -52,13 +52,18 @@ The neighbours come from their own plans and builders (`BridgeSquarePlan.luau`, 
 
 - **The order**, for Julie's choice: the morning places (coffee, bread) where people arrive from the boulevard, the evening ones by the event space.
 - **In front:** a frontage walk of 5 in the square's pavers (z −910 to −905), then the terraces on the square's south walk.
-- **Behind:** a back yard of 10, plain concrete, then the **service lane**.
-  - **Three van bays of 22 × 9** (the van is 19.65 × 8.73). The coffee shop and the bakery share one: in the coffee shop's 30, a 22-long bay, its door and its bins don't all fit.
+- **Behind:** a back yard of 10, plain concrete, then the **service lane**. The yards, the lane and the drive are all at the sidewalks' height (0.8), level with the back doors and the corner strip: a van climbs once, over a sloped kerb at each street.
+  - **Three van bays of 22 × 9** (the van is 19.65 × 8.73). The coffee shop and the bakery share one: in the coffee shop's 30, a 22-long bay, its door and its bins don't all fit. **Vans back into the bays** and leave forwards. Nose first doesn't fit.
   - For each place, side by side so no parked van covers a door: the back door (4 wide, 5 clear in front), a bike stop of 2 × 5 beside it, and a bin store.
   - The lane is 11 wide (z −862 to −851) and runs one way, east.
-  - Vans come in from the boulevard (a right turn across its east sidewalk, with a dropped kerb) and leave by a **new drive** (16 wide, x 196 to 212) to Commerce Way.
+  - **In from the boulevard:** a right turn across its bike lane and east sidewalk. The lane's south corner there is cut back 16 along the lane and 4 along the boulevard: a taper from (40, −851) to the sidewalk, inside x 24 to 40, z −851 to −847. The sloped kerb is 15 wide (z −862 to −847). It all stays clear of site 34, which starts at x 45, z −850.
+  - **Out by a new drive** (16 wide, x 196 to 212, two way) to Commerce Way. The lane's inside corner at the drive is cut back 3 (a taper, x 193 to 196, z −851 to −848). The planted strip beside the drive stops 3 short of the lane (at z −865), so a van backing into the grill's bay clears it. The drive takes one van at a time (two cargo vans side by side need 19).
+  - **Both sidewalks run straight across the openings**, the boulevard's and Commerce Way's, in their own material and at their own height, with the street edge sloped. On asphalt the guide would count them as road. There's no zebra at either.
+  - **Signs and paint:** at the boulevard, "Service lane · Deliveries only" with a one-way arrow; at the lane's east end, facing the drive, "No entry"; on the drive, before Commerce Way's sidewalk, a stop line and a stop sign; four one-way arrows on the lane.
+  - **Checked by Transportation & Logistics** on paper ([RESTAURANT_ROW_VANS.md](RESTAURANT_ROW_VANS.md)). As first drawn, the cargo van couldn't turn into the lane or into the drive. The three cuts above are Executive Development's ruling of 2026-12-31, as small fits to the approved drawing. With them, the cargo van has 1.0 on the way in, 1.1 into the drive and 0.9 at all three bays, and the courier van 1.8 or more. Buildings, terraces and bays don't move.
+  - When Westbridge has traffic, both openings become junctions: the boulevard's mouth in only, the drive both ways.
   - The same drive is the small business premises' way in (section 3).
-- **Beside it:** at the west end, a paved strip of 10 on the corner (bike hoops, a bench, the corner kept open): the way on foot from the square to the back yards. At the east end, a planted strip of 6 and a walk.
+- **Beside it:** at the west end, a paved strip of 10 on the corner (bike hoops, a bench, the corner kept open): the way on foot from the square to the back yards. At the east end, a planted strip of 6 (to z −865) and a walk.
 
 ### 1.2 The four places, each its own look
 
@@ -135,11 +140,9 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 ### 1.7 Agreed with
 
-- **Nobody yet:** designs only.
-- **Before building:**
-  - T&L checks the vans' turns into the lane and out by the drive;
-  - Interior Design plans the insides from section 5;
-  - Gameplay's job list came on 2026-12-30 and is drawn in (section 6).
+- **Transportation & Logistics:** the vans' turns, with three kerbs moved (1.1; [RESTAURANT_ROW_VANS.md](RESTAURANT_ROW_VANS.md)).
+- **Interior Design:** the insides ([RESTAURANT_ROW_INTERIORS.md](RESTAURANT_ROW_INTERIORS.md)).
+- **Gameplay:** the job list came on 2026-12-30 and is drawn in (section 6).
 
 ## 2. The bank branch and the pet daycare (site 18)
 
@@ -223,9 +226,11 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Development's four points of 2026-12-30: the sign, the glass, identical units, and room at the doors and for work vehicles.
 
+**Status: approved as drawn on picture 50** (Julie, `APPROVALS_2026-12-31.md` item 13, decision 8). The turning head at the east end stays as drawn. It's built after Restaurant Row and the bank and daycare. Transportation & Logistics checks the vans' turns here before it's built. Any new 3D piece, such as the roller door, goes to Executive Development first, for Julie.
+
 ### 3.1 Where, and how big
 
-- **One building of six units** on Commerce Way's south side (x 215 to 395, z −797 to −830), between Restaurant Row's drive and the offices (site 23).
+- **One building of six units** on Commerce Way's north side (x 215 to 395, z −797 to −830), between Restaurant Row's drive and the offices (site 23).
 - **Each unit is 30 wide, 33 deep and 14 high**, with a front walk of 6 to the sidewalk and a back walk of 6.
 - **Behind: the car park**, 26 stalls (14 of them for work vehicles) and 6 loading bays:
   - **row A, next to the building:** for each unit, a stall, a loading bay of 12 × 22 at its roller door and a stall. That's 12 stalls, 2 of them accessible, all 22 deep, so the work pickup (21.1 long) and the van (19.65) fit.
@@ -277,7 +282,7 @@ Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Developme
 
 ### 3.5 Agreed with
 
-- **Nobody yet:** designs only.
+- **Julie:** approved as drawn (see the status above).
 - **Before building:**
   - Gameplay and Department 12, for the shared units (the sign and the door);
   - Interior Design, if it wants clear glass with several owners;
