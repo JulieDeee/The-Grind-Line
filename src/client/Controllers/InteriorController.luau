@@ -11,7 +11,10 @@
 -- It finds everything by the standard's names and tags (section 1, "In the shell"), so it works on
 -- every plan, today's and the re-planned ones:
 --   * which home: the character's root over one of a `Home`'s `HomeFloor` parts (its Floors
---     model), within the floor's footprint and from 1.5 below the floor's top to 10 above it;
+--     model), within the floor's footprint and from 1.5 below the floor's top to 10 above it. The
+--     outdoor rooms the home's plan lists on that storey (uses "Outdoor": a balcony, a terrace) count
+--     as part of it, as one area with the floor, so stepping out onto the balcony keeps the blinds up
+--     and an owner's lights on (HOME_BUYING_PLAN.md section 3, 2026-12-31);
 --   * blinds: each `HomeBlind` cloth is hidden; each `BlindBottomBar.<Room>.Window<n>` (tag
 --     `HomeBlindRail`) moves up until it meets its `BlindHeadRail` (the cassette), which stays;
 --   * lights: each `HomeLight` fitting's lights are switched on and its diffuser glows (Neon).
@@ -62,6 +65,7 @@ type Saved = {
 
 local player = Players.LocalPlayer
 local current: Model? = nil -- the home the player is inside, on this screen
+local litHome: string? = nil -- the bought home drawn here that the player is inside: its lights on
 local saved: { [BasePart]: Saved } = {}
 local connections: { RBXScriptConnection } = {}
 
@@ -99,17 +103,74 @@ function InteriorController.barRise(barY: number, barHalf: number, headY: number
 	return math.max(0, (headY - headHalf) - (barY + barHalf))
 end
 
--- The home the root is inside: the one it's in already while it stays within OUTSET of a floor,
--- otherwise one whose floor it's INSET inside.
+-- Whether a world point is on a storey: over its floor part or over one of `extra` (rectangles in the
+-- floor part's frame: x and z from its middle, +z to the front), all counted as one area, so the edge
+-- where a room meets its balcony is never "out". A positive `margin` is in by that much from the whole
+-- area's edge, a negative one out by that much; the height is as `overFloor` has it. With no `extra`
+-- it's exactly `overFloor`.
+function InteriorController.onStorey(floorCf: CFrame, floorSize: Vector3, extra: { HomePlans.Rect }, point: Vector3, margin: number): boolean
+	local q = floorCf:PointToObjectSpace(point)
+	local dy = q.Y - floorSize.Y / 2
+	if dy < -BELOW or dy > ABOVE then
+		return false
+	end
+	local hx, hz = floorSize.X / 2, floorSize.Z / 2
+	local function on(x: number, z: number, grow: number): boolean
+		if math.abs(x) <= hx + grow and math.abs(z) <= hz + grow then
+			return true
+		end
+		for _, r in extra do
+			if x >= r.x0 - grow and x <= r.x1 + grow and z >= r.z0 - grow and z <= r.z1 + grow then
+				return true
+			end
+		end
+		return false
+	end
+	if margin <= 0 then
+		return on(q.X, q.Z, -margin)
+	end
+	-- in by `margin`: the square that far round the point is all on the area (its four corners are, for
+	-- a floor with balconies and terraces along its edges)
+	local x, z, m = q.X, q.Z, margin
+	return on(x - m, z - m, 0) and on(x + m, z - m, 0) and on(x - m, z + m, 0) and on(x + m, z + m, 0)
+end
+
+-- The outdoor rooms a home's plan lists on a storey (uses "Outdoor": the condos' balcony; terraces when
+-- their plans are written), in the floor part's frame, mirrored with the home. Kept once worked out.
+local outdoorRects: { [string]: { HomePlans.Rect } } = {}
+local function outdoors(homeId: string, storey: number): { HomePlans.Rect }
+	local key = homeId .. "#" .. storey
+	local list = outdoorRects[key]
+	if list then
+		return list
+	end
+	local found: { HomePlans.Rect } = {}
+	local plan = HomePlans.forHome(homeId)
+	for _, room in if plan then plan.rooms else {} do
+		if room.storey == storey and room.uses and table.find(room.uses, "Outdoor") then
+			for _, r in room.rects do
+				table.insert(found, r)
+			end
+		end
+	end
+	outdoorRects[key] = found
+	return found
+end
+
+-- The home the root is inside: the one it's in already (the shell's blinds up, or a bought home's
+-- lights on) while it stays within OUTSET of that storey, otherwise one whose storey it's INSET inside.
 local function homeAt(point: Vector3): Model?
 	local found: Model? = nil
 	for _, floor in CollectionService:GetTagged("HomeFloor") do
 		if floor:IsA("BasePart") then
 			local home = homeOf(floor)
 			if home then
-				local margin = if home == current then -OUTSET else INSET
-				if InteriorController.overFloor(floor.CFrame, floor.Size, point, margin) then
-					if home == current then
+				local id = (home:GetAttribute("HomeId") :: string?) or home.Name
+				local inIt = home == current or id == litHome
+				local storey = (floor:GetAttribute("Storey") :: number?) or 0
+				local margin = if inIt then -OUTSET else INSET
+				if InteriorController.onStorey(floor.CFrame, floor.Size, outdoors(id, storey), point, margin) then
+					if inIt then
 						return home
 					end
 					found = found or home
@@ -278,7 +339,6 @@ type Owned = {
 }
 local owned: { [string]: Owned } = {}
 local tried: { [string]: InteriorRecord.Record } = {} -- the look being tried on the phone, by home
-local litHome: string? = nil -- the bought home drawn here that the player is inside: its lights on
 local ownersOn = false -- homes are for sale and home buying is on this copy (startOwned)
 
 local dropOwned: (homeId: string) -> ()

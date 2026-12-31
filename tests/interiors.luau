@@ -1456,6 +1456,75 @@ do
 	IC.tryInterior(A2, nil)
 	sc.clock.advance(0.5)
 
+	-- the balcony counts as part of the home (HOME_BUYING_PLAN.md section 3): out through the balcony door,
+	-- a step at a time, the lights stay on; past the balcony's front, off. (AP1's balcony: plan x 8.32 to
+	-- 29.68, 5.68 deep, so z 18.5 to 24.18 from the floor's middle, x -10.18 to 11.18 in A2)
+	local function outdoorsOf(id: string): { any }
+		local out = {}
+		for _, room in (HomePlans.forHome(id) :: any).rooms do
+			if table.find(room.uses, "Outdoor") then
+				for _, r in room.rects do table.insert(out, r) end
+			end
+		end
+		return out
+	end
+	local flCf, flSize = CFrame.new(0, 0, 0), Vector3.new(37, 1, 37)
+	local bA2, bA3 = outdoorsOf(A2), outdoorsOf(A3)
+	local function on(rects, x: number, z: number, margin: number, y: number?): boolean
+		return IC.onStorey(flCf, flSize, rects, Vector3.new(x, 0.5 + (y or 2.5), z), margin)
+	end
+	eq(#bA2, 1, "AP1 has one outdoor room on its storey: the balcony")
+	ok(on(bA2, 3, 18.5, 0.5), "in the balcony doorway, 0.5 in from the edge: on (the room and its balcony are one area)")
+	ok(not on({}, 3, 18.5, 0.5), "the same spot without the balcony is the floor's very edge: off")
+	ok(on(bA2, 3, 23.6, 0.5) and not on(bA2, 3, 23.8, 0.5), "the balcony's front: on 0.58 in, off 0.38 in")
+	ok(on(bA2, 3, 25.1, -1) and not on(bA2, 3, 25.3, -1), "once on it, a stud past its front: on to 25.18, then off")
+	ok(not on(bA2, 11, 18.7, 0.5), "beside the balcony's end, within 0.5 of it: off")
+	ok(on(bA2, 10.5, 21, 0.5) and not on(bA3, 10.5, 21, 0.5), "A3's balcony is A2's mirrored: x -11.18 to 10.18")
+	ok(on(bA3, -10.5, 21, 0.5) and not on(bA2, -10.5, 21, 0.5), "and the other way round")
+	ok(not on(bA2, 3, 21, 0.5, 11) and not on(bA2, 3, 21, 0.5, -2), "the height as on the floor: 1.5 under to 10 over")
+	local turned = CFrame.new(100, 4, 50) * CFrame.Angles(0, math.rad(90), 0)
+	ok(IC.onStorey(turned, flSize, bA2, turned:PointToWorldSpace(Vector3.new(3, 3, 21)), 0.5)
+		and not IC.onStorey(turned, flSize, bA2, turned:PointToWorldSpace(Vector3.new(3, 3, 26)), 0.5),
+		"on a floor part turned in the world, the balcony follows it")
+	local same = true
+	for _, m in { 0.5, -1, 0 } do
+		for x = -20, 20, 0.7 do
+			for z = -20, 20, 0.7 do
+				for _, y in { -2, 0, 5, 11 } do
+					local p = Vector3.new(x, 0.5 + y, z)
+					same = same and IC.onStorey(flCf, flSize, {}, p, m) == IC.overFloor(flCf, flSize, p, m)
+				end
+			end
+		end
+	end
+	ok(same, "with no outdoor rooms it's exactly overFloor (a grid of points, three margins, four heights)")
+
+	local function lit(): boolean
+		local part = sc.ws.Interiors:FindFirstChild(A2):FindFirstChildWhichIsA("Part")
+		return part:FindFirstChildWhichIsA("PointLight").Enabled == true and part.Material == Enum.Material.Neon
+	end
+	local walkedOut = true
+	for z = 14, 23.5, 0.25 do
+		sc.root.Position = sc.floors[A2].Position + Vector3.new(3, 3, z)
+		sc.clock.advance(0.3)
+		walkedOut = walkedOut and lit()
+	end
+	ok(walkedOut, "from the living room out onto the balcony, a quarter stud at a time: lit at every step")
+	sc.root.Position = sc.floors[A2].Position + Vector3.new(3, 3, 24.9)
+	sc.clock.advance(0.5)
+	ok(lit(), "against the balcony's glass guard (within a stud of its edge): still lit")
+	sc.root.Position = sc.floors[A2].Position + Vector3.new(3, 3, 26)
+	sc.clock.advance(0.5)
+	ok(not lit(), "beyond the balcony: off")
+	sc.root.Position = sc.floors[A2].Position + Vector3.new(14, 3, 21)
+	sc.clock.advance(0.5)
+	ok(not lit(), "beside the balcony, where there's no floor and no balcony: off")
+	sc.root.Position = sc.floors[A2].Position + Vector3.new(3, 3, 21)
+	sc.clock.advance(0.5)
+	ok(lit(), "straight onto the balcony from outside it: on")
+	sc.root.Position = Vector3.new(0, 500, 0)
+	sc.clock.advance(0.5)
+
 	-- Julie's test look takes a home over, and gives it back
 	IC.showTest(A2, nil, {}, function() return nil end)
 	sc.clock.advance(0.1)
