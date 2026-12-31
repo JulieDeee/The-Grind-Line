@@ -11,7 +11,7 @@
 local Boats = {}
 
 -- Rowing isn't open yet: only the testers' panel puts a boat on the lake.
-Boats.OPEN = false
+Boats.OPEN = true
 
 export type Boat = { id: string, name: string, model: string }
 -- The first 10 finished rows are in the first, every one after in the second (Julie, 2026-12-24). They're the same

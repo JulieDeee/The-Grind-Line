@@ -41,7 +41,7 @@ Levels.LEVEL_14 = true
 -- (Level 15: docs/gameplay/LEVEL_15_IDEAS.md, approved by Julie 2026-12-27) The same switch for Level 15, and
 -- with it the 6,500 XP from 14 to 15. Off: levels stop at 14 and its jobs are `pending` (Config/Jobs). It's
 -- never on without Level 14.
-Levels.LEVEL_15 = false
+Levels.LEVEL_15 = true
 
 -- (Level 14) Its forklift part has its own switch: the Academy's course, the credential and the three
 -- forklift jobs. On since 2026-12-27 (Julie: "can you make it live so i can do it on my phone?"). They open

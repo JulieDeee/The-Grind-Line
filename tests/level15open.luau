@@ -8,7 +8,7 @@ return function(given)
 	local MAPLEWOOD = "Milestone:MaplewoodProfessional"
 
 	-- The one line of the tests that changes when Level 15 opens, with the two switches and on Julie's word only.
-	local OPEN = false
+	local OPEN = true
 
 	test(
 		"Level 15: its two switches are where Julie left them, both the same way, and nobody can hire a helper",
