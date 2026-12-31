@@ -40,8 +40,21 @@
 | | Choice | What it means |
 |---|---|---|
 | **A** | **Leave pay and work as they are** (my recommendation) | Nothing Julie approved is cut. These seven pay the best for their time at Levels 13 to 15 |
-| B | Give the beds more to plant and water | The time comes back without waiting. More flowers in those beds, for Julie to see first, and a new timing |
-| C | Pay by the new times | About $115 to $170 each. A cut to live jobs |
+| B | Give the beds more to plant and water | The time comes back without waiting. 15 to 33 more new flowers in each garden, for Julie to see first, and a new timing |
+| C | Pay by the new times | $125 or $155 each. A cut to live jobs |
+
+| Job | Today | B: new flowers, today to then | C: pay and XP by the new time |
+|---|---|---|---|
+| Linden Court Apartments: Flower Beds | $250 / 185 | 0 to 33 | 60 s, $125 / 110 |
+| Dealership Gardens | $220 / 165 | 9 to 34 | 60 s, $125 / 110 |
+| Linden Court Townhomes: Front Gardens | $250 / 185 | 0 to 26 | 75 s, $155 / 130 |
+| Commerce Way Beds | $220 / 165 | 0 to 15 | 75 s, $155 / 130 |
+| Welcome Sign Garden | $250 / 185 | 11 to 31 | 75 s, $155 / 130 |
+| Herb Garden Care | $190 / 150 | 12 to 29 | 60 s, $125 / 110 |
+| Commons Flower Beds | $280 / 205 | 0 to 29 | 75 s, $155 / 130 |
+
+- **More weeds can't do it.** They go so fast now that each garden would need 100 to 250 more.
+- **B's counts are worked out,** at about a second to plant one and a second to water it. Whether the beds have that much bare soil hasn't been looked at. They're planted already, so it may look crowded.
 
 ## For QA: the same six
 

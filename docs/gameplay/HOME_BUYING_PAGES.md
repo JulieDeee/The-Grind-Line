@@ -107,6 +107,8 @@ no places for decorations yet."
   `PlayerDataService`. **Read all 22 in Studio before writing.** A sum that differs means somebody changed that module since: stop and compare it first.
 
 Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1. Main's were taken at 90789600, except `Server` (init) and the three interior modules, taken at 0e591d1e; check them again on the day.
+**Checked again on 2026-12-31 (Gameplay): 30 of the 33 are as listed, and three have new figures.** `Levels` and `AchievementLogic` carry Level 16's code since a3532214 and 85016a3a. Nothing shows:
+`Levels.LEVEL_16` is off, and the medal's new rule only touches Dog Visits, a job Studio doesn't have. `HomeSave` keeps what a player has spent on each home's paint, floors, looks and metal finishes (`spent`).
 
 | Module | Studio now | Main |
 |---|---|---|
@@ -125,9 +127,9 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Server.Services.PlayerDataService` | 18851 / 103043271, ce7f0e824f6b | 19029 / 426803773, 430bf398d1f0 |
 | `Server` (init) | 3859 / 86410549, 739d190b1f04 | 4162 / 1669860138, d38f4833b8bc |
 | `Shared.Config.Achievements` | 13660 / 2064632405, a0d322acab76 | 14467 / 1784897087, 128419401e19 |
-| `Shared.Config.Levels` | 6595 / 1262225205, 1b4a9e104fed | 6919 / 1612330691, 97f1ec6b2741 |
+| `Shared.Config.Levels` | 6595 / 1262225205, 1b4a9e104fed | 7499 / 2036460786, 54dedee43426 |
 | `Shared.Net` | 19195 / 377580162, a6cdb76c2d72 | 20076 / 724053819, 9c0bc9e20c48 |
-| `Shared.Util.AchievementLogic` | 9526 / 1439727200, d1906624104b | 9879 / 1960196756, 65ef05fa5f5a |
+| `Shared.Util.AchievementLogic` | 9526 / 1439727200, d1906624104b | 10205 / 698009681, be02b1547cb9 |
 | `Shared.Util.HomeLayout` | 5746 / 1048241796, e19febbfd34c | 7339 / 868010552, 9f445772bb9b |
 | `Client.Controllers.InteriorController` | 14140 / 949403692, de2e0b9c0b37 | 23957 / 1942949974, 143d99de16a1 |
 | `Shared.Util.InteriorLayout` | 49220 / 288556616, 777fffe86e4c | 50070 / 439490248, 91ecb5a1fffa |
@@ -142,7 +144,7 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Client.Phone.HomesView` | 39316 / 1657127479, 33689a197454 |
 | `Shared.Config.Realty` | 2509 / 837793642, d2ce5b917705 |
 | `Shared.Util.HomeBuying` | 24247 / 2080808715, 788ac5e6f5f4 |
-| `Server.Data.HomeSave` | 25502 / 1395842462, 8fb00c08add0 |
+| `Server.Data.HomeSave` | 26173 / 1296415913, 74eac7329b14 |
 | `Server.Services.HomeBuyingService` | 12686 / 1515139608, 1ec969dc6083 |
 | `Shared.Config.Homes` | 7762 / 2061975989, 6224be6a2a61 |
 | `Server.Services.InteriorService` | 7644 / 1253272339, b30d09bd89d2 |

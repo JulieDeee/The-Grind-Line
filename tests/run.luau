@@ -13018,6 +13018,10 @@ test("home buying: paint, floors and looks cost what the page shows, with no wel
 		data.Cash = 50
 		eq((HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = 50 })), true, "the look again costs that one room")
 		eq(next(data.Homes.Interiors[A2].Changes), nil, "and takes the place of the changed rooms")
+		-- (what they've spent on the home is kept for a later rule: $450, $50 and $50; refusals add nothing)
+		eq(data.Homes.Owned[A2].spent, 550, "spent on this home")
+		eq(HomeSave.view(data, w, { level = 16 })[A2].spent, nil, "nobody is shown it")
+		eq(HomeSave.tradeInValue(data.Homes.Owned[A2], { level = 16 }), 20000, "and it counts for nothing yet")
 		-- the visit keeps its place
 		eq((HomeSave.visit(data, w, A2, nil)), true, "met her")
 		eq((HomeSave.visit(data, w, A2, "Living")), true, "one room done")
@@ -13156,6 +13160,7 @@ test("home buying: a metal finish is paid for once, stays the home's, and no pai
 		local sent = HomeSave.view(data, w, { level = 16 }).homes or HomeSave.view(data, w, { level = 16 })
 		eq(`{sent[A2].changes["Living.Metal"]} {sent[A2].bought["Living.Metal.Gold"]} {sent[A2].bought["Bathroom.Metal.Chrome"]}`, "Gold true true", "the phone is told")
 		eq(next(sent[A3].bought), nil, "nothing bought in the other")
+		eq(`{data.Homes.Owned[A2].spent} {data.Homes.Owned[A3].spent}`, `{350 + cost} nil`, "spent on each home: paid finishes only")
 		data.Cash = 49
 		eq(metal("Chrome", 50, "Bathroom", A3), "false Funds 49", "not enough")
 		data.Cash = 0 / 0
@@ -13164,7 +13169,9 @@ test("home buying: a metal finish is paid for once, stays the home's, and no pai
 		for _, was in { { Look = "", Changes = {} }, { Look = "", Changes = {}, Bought = "x" }, { Look = "", Changes = { ["Living.Metal"] = "Copper" }, Bought = { ["Living.Metal.Gold"] = 1 } } } :: { any } do
 			data.Cash, data.Homes.Interiors[A3] = 250, was
 			eq(shows(A3), "Living Silver, Bathroom Silver", "silver")
+			data.Homes.Owned[A3].spent = 0 / 0 -- (a damaged number starts again)
 			eq(metal("Gold", 250, nil, A3), "true 250 0", "and gold is bought as usual")
+			eq(data.Homes.Owned[A3].spent, 250, "counted")
 			eq(data.Homes.Interiors[A3].Bought["Living.Metal.Gold"], true, "kept")
 		end
 	end)
@@ -13650,6 +13657,7 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 		for _ = 1, 40 do
 			server.data = homeSave(16, 30000 + pick(60000), pieces)
 			server.loaded(me)
+			local paid: { [string]: number? } = {} -- on each home's paint, looks and finishes
 			local function worth(): number
 				local n = server.data.Cash
 				for _, owned in server.data.Homes.Owned do
@@ -13665,6 +13673,9 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 				if d == 1 then
 					r = server.buying.act(me, "Buy", { home = home, price = 20000, trade = if pick(2) == 1 then other else nil, value = 20000 })
 					bought += if r.ok then 1 else 0
+					if r.ok and r.value > 0 then
+						paid[other] = nil -- (traded in: gone with the home)
+					end
 				elseif d == 2 then
 					r = server.buying.act(me, "Live", { home = home })
 				elseif d == 3 then
@@ -13682,6 +13693,12 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 					r = server.home.act(me, "Place", spots[pick(#spots)].id, pieces[pick(#pieces)], home)
 				end
 				eq(type(r.ok), "boolean", "always an answer")
+				if r.ok and (r.paid or 0) > 0 and d ~= 1 then
+					paid[home] = (paid[home] or 0) + r.paid
+				end
+				for id, owned in server.data.Homes.Owned do
+					eq(owned.spent, paid[id], `{id}: spent on it, to the dollar`)
+				end
 				eq(worth() <= before, true, "never richer")
 				eq(server.data.Cash >= 0, true, "never in debt")
 				eq(HomeSave.owns(server.data, w, server.data.Homes.Current), true, "they live in a home of theirs")
