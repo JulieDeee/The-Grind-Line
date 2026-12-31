@@ -45,7 +45,7 @@ None has been played or timed in Studio.
 
 - **No pay is approved for these three.** The estimate was about 105 seconds each, $220 and 165 XP.
 - **Not on the approved list at all:** the daycare's dog jobs, and more work at Restaurant Row (windows, terraces, sweeping, the back yards, inside). Julie wants those, and more bike lane painting, as one
-  list (`docs/world/APPROVALS_2026-12-31.md`, item 11). I write that list next.
+  list (`docs/world/APPROVALS_2026-12-31.md`, item 11): `BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md`, for Julie to answer. The daycare's dog jobs aren't on it yet.
 
 ## 4. Level 19
 
