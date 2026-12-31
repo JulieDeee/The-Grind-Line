@@ -1,6 +1,6 @@
 # More bike lanes to paint, and Restaurant Row's jobs
 
-*(Gameplay Development, 2026-12-31, for Julie to answer: `docs/world/APPROVALS_2026-12-31.md`, item 11. Nothing here is in the game. Notes for building it: [the notes page](BIKE_LANES_AND_RESTAURANT_ROW_NOTES.md).)*
+*(Gameplay Development, 2026-12-31. **Approved by Julie the same day,** `docs/world/APPROVALS_2026-12-31.md`, item 20: "yes i like those 4 you pickd" and "approve the bike lanes and the jobs". The three lanes are written, switched off; the Row's jobs wait for its building. None of it is in the game. What the callers say, for Julie to read: [the lines](CALLERS_LINES_FOR_JULIE_2026-12-31.md). Notes for building it: [the notes page](BIKE_LANES_AND_RESTAURANT_ROW_NOTES.md).)*
 
 ## 1. Three bike lanes, each on a street of its own
 
@@ -39,7 +39,7 @@ These wait until the Row is built. The two deliveries at Level 18 are approved a
 - **The times are estimates.** Each job is timed in the game first. If its pay comes out differently, the figure comes back to Julie.
 - **Jobs to choose from, with both lists:** about 95 at Level 18 (88 without), 76 at Level 19 (62), and 49 at Level 20 (35). Julie asked for about 60, so Level 20 still needs about 11. The bank and the pet daycare are next to look at.
 
-## 4. What Julie decides
+## 4. What Julie decided: yes to all three
 
 | # | Question | My recommendation |
 |---|---|---|

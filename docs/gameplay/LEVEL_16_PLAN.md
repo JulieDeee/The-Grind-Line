@@ -1,15 +1,15 @@
 # Level 16: the plan
 
-*(Gameplay Development, 2026-12-31. The seven jobs are approved: Julie, 2026-12-28, `JOB_LIST_BY_LEVEL.md`, all nine questions. They're built on disk behind their own switch,
+*(Gameplay Development, 2026-12-31. The eight jobs are approved: seven by Julie on 2026-12-28, `JOB_LIST_BY_LEVEL.md`, all nine questions, and the bike lane on 2026-12-31, APPROVALS_2026-12-31 item 20. They're built on disk behind their own switch,
 `Levels.LEVEL_16`, off, like Level 15's. Nothing here goes into Studio before Executive Development names a turn, and nothing opens without Julie's word.)*
 
 **In short**
-- **All seven are written, switched off,** and tested on disk (2026-12-31). None has been played or timed in Studio yet.
+- **All eight are written, switched off,** and tested on disk (2026-12-31). None has been played or timed in Studio yet.
 - **Nothing is missing on the map for Level 16.** The field and the dogs' five spots were looked at in Studio on 2026-12-31, and both are as planned.
 - **One thing had to move, on paper only:** the wedding stood round a tree (section 2).
 - **Julie's list is in section 4.** None of it stops the building.
 
-## 1. The seven jobs
+## 1. The eight jobs
 
 | Job | Who calls | Where | Pay | XP | On disk |
 |---|---|---|---|---|---|
@@ -20,6 +20,7 @@
 | **The Green** | Mrs. Foster | the green at the end of Main Street | $530 | 290 | written 2026-12-28 |
 | **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | by the time: about $440 a stop | about 245 a stop | written 2026-12-31 |
 | **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $315 | 225 | written 2026-12-31 |
+| **Bike lane, Market Street** | Mrs. Bennett | the south bike lane, 140 studs east of the crossing at Bridge Square | $220 | 165 | written 2026-12-31 |
 
 **What each needs from another department**
 
@@ -27,6 +28,7 @@
 |---|---|---|---|---|---|
 | The five written ones | nothing | nothing | nothing | nothing | nothing |
 | The field | nothing: its four trees stay | nothing | nothing | a look at the whole-property page with a fifth property on it | nothing |
+| The bike lane | nothing | nothing | its yes to the closed lane (2026-12-31, on paper) | nothing | nothing |
 | Dog Visits | nothing | nothing | nothing | a look at the bar with "2 of 5 dogs" and the four buttons on a phone | a yes to the five porches and front lawns (section 3) |
 
 ## 2. The field beside the Community Center
@@ -70,11 +72,18 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 - **Two players at once** is fine: each sees their own dogs. A dog out on a walk with somebody else is no problem either.
 - **To see on a phone:** the three dogs in view together on Willow Crescent.
 
+## 3b. The bike lane on Market Street
+
+- **Two steps:** the grime off with the pressure washer, then the green with the roller. No white line: that street has none.
+- **The grime** lies over the worn grey paint, so washing leaves the lane pale, and the roller brings the green back. The paint is the map's own, as on Level 14's two lanes.
+- **Its time is an estimate,** 105 seconds, from Level 14's rate. If it comes out differently, the pay goes back to Julie.
+- **To see in Studio:** the wash and the grime's look on a phone, the cones inside the lane (it's 4 wide, and the road beside it has one lane each way), and a rider going round.
+
 ## 4. What Julie decides
 
 | # | Question | My recommendation |
 |---|---|---|
-| 1 | **The callers' lines for Level 16,** nine in all (`CALLERS_LINES_LEVELS_15_TO_19.md`, "Level 16"). Four of them are new, and so are Dog Visits' four thank-you messages and its buttons | **Yes, as written** |
+| 1 | **The callers' lines for Level 16,** ten in all, on one page with the later bike lanes' and Restaurant Row's (`CALLERS_LINES_FOR_JULIE_2026-12-31.md`). Also Dog Visits' four thank-you messages and its buttons | **Yes, as written** |
 | 2 | **The XP from Level 15 to 16** | **8,000** (below) |
 | 3 | **The two dog bowls,** which Julie wants to see in pictures first. World took them on 2026-12-31; Executive Development has them | **Yes** |
 | 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | after the timings |
@@ -88,7 +97,7 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 | Ms. Young | Dog Visits | "Skip's at home all day, and so are four friends of his! Let each one out, fill the bowls, and throw the ball a bit." |
 | Mr. Langford | Dog Visits | "Five of our residents are at work all day, and their dogs are at home. Let them out, fill their bowls, and play a little." |
 
-**No new customer and no new look.** All seven jobs use people the player knows. The dogs and their owners were approved on 2026-12-27 ("9 that works").
+**No new customer and no new look.** All eight jobs use people the player knows. The dogs and their owners were approved on 2026-12-27 ("9 that works").
 
 **The XP, worked out like the earlier levels.** The game's own calls at Level 15, 120 runs of 50 calls each, with the whole properties ringing one call in ten:
 
@@ -127,7 +136,7 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 ## 7. The order
 
 1. **Level 16 on disk, switched off,** with tests that prove nothing changes while it's off. Done 2026-12-31.
-2. **First Studio turn, still switched off:** the seven jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
+2. **First Studio turn, still switched off:** the eight jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
 3. **The timings,** each job at least twice with the free tools.
 4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
 5. **Then Levels 17, 18 and 19,** in that order: `LEVEL_17_PLAN.md` and `LEVEL_18_AND_19_PLAN.md`, both written 2026-12-31.

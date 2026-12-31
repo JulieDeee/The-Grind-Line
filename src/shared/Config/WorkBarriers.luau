@@ -209,6 +209,30 @@ WorkBarriers.BY_JOB = {
 		edges = { S = 0.2, wall = "N" },
 		title = "WET PAINT",
 	},
+	-- (Levels 16, 18 and 19) Three more. Market Street and North Avenue have one lane 7 wide each way, so the box ends
+	-- on the bike lane's own edge and the cones stand inside it (T&L, 2026-12-31). The long ones have a sign in their
+	-- middle too, on the road's side.
+	MarketBikeLanePainting = {
+		boxes = { box(118, 258, -1033, -1029) },
+		sign = "W",
+		moreSigns = { { side = "E" } },
+		edges = { N = 0.8, wall = "S" },
+		title = "WET PAINT",
+	},
+	NorthAvenueBikeLanePainting = {
+		boxes = { box(150, 400, -1341, -1337) },
+		sign = "E",
+		moreSigns = { { side = "W" }, { side = "S", along = 275 } },
+		edges = { S = 0.8, wall = "N" },
+		title = "WET PAINT",
+	},
+	BoulevardBikeLanePainting = {
+		boxes = { box(-24, -20, -1012, -798) },
+		sign = "N",
+		moreSigns = { { side = "S" }, { side = "E", along = -905 } },
+		edges = { E = 0.8, wall = "W" },
+		title = "WET PAINT",
+	},
 } :: { [string]: Area }
 WorkBarriers.BY_JOB.SpaPayLaneCleanup = WorkBarriers.BY_JOB.SpaPayLaneWash -- (Level 13) the same lanes
 

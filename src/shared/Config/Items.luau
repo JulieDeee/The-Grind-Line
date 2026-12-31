@@ -381,6 +381,8 @@ local WASHER_JOBS = {
 	"WillowYardFenceTwo",
 	"CenterClassroom", -- (Levels 16 and 18)
 	"CenterOpenHouse",
+	"MarketBikeLanePainting", -- (Levels 16 and 19) washed before they're painted
+	"BoulevardBikeLanePainting",
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -441,6 +443,9 @@ local PAINT_JOBS = {
 	-- (Level 14) the bike lanes, and the two homes' back fences
 	"CommerceBikeLanePainting",
 	"GatewayBikeLanePainting",
+	"MarketBikeLanePainting", -- (Level 16)
+	"NorthAvenueBikeLanePainting", -- (Levels 18 and 19)
+	"BoulevardBikeLanePainting",
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
 }
@@ -526,6 +531,7 @@ local LEVEL_15_JOBS = {
 }
 -- (Level 16) And these with its switch.
 local LEVEL_16_JOBS = {
+	"MarketBikeLanePainting",
 	"TrailGrounds",
 	"TheGreen",
 	"CenterClassroom",
@@ -535,6 +541,8 @@ local LEVEL_16_JOBS = {
 }
 -- And the ones that can't ring yet: Levels 17 to 19's, which have no switch.
 local LATER_JOBS = {
+	"NorthAvenueBikeLanePainting",
+	"BoulevardBikeLanePainting",
 	"AutoSpaContractFive",
 	"AutoSpaContractSix",
 	"AutoSpaContractSeven",
@@ -556,6 +564,7 @@ for _, list in
 		BLOWER_JOBS,
 		WASHER_JOBS,
 		BROOM_JOBS,
+		PAINT_JOBS,
 		TRASH_JOBS,
 	}
 do
