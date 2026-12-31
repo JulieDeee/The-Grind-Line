@@ -103,3 +103,5 @@
     - **Changed:** an employee (picture 9, Level 18) keeps **40%** of what their stop pays and the company keeps **60%**. It replaces the 60/40 of item 13, point 4. Everything else about employees stays: $2,500 to hire, two at most, only while the
       player works, no XP, $315 at most for their stop.
     - **The Business icons exist:** one for each of the 23 packs, and `assets/Icon Packs/sliced/metallic_business.png`, the blue one with the silver bars and gold arrow. **Still open:** using the blue one for Standard, and uploading them.
+
+17. **The seven flower-bed jobs that got quicker keep their pay.** Asked: "Leave the pay as it is on the seven flower bed jobs that got quicker?" Julie: **"keep the pay for the flower jobs"**. Pay, XP and the work stay as they are (`docs/gameplay/LIVE_FIXES_2026-12-31.md`, choice A).
