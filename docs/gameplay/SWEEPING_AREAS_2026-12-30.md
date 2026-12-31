@@ -157,7 +157,13 @@ narrow way between the desks is already left out.
 - With the tables and carts gone, the same 104 marks took 97.6 s on average (7 runs), just over what $190 pays for.
 - Fewer marks didn't help: 85 marks averaged 93.6 s (5 runs), 74 marks 116 s (2 runs). The time goes into walking to the last few marks in dead ends.
 - So three dead ends have no dust any more: the strip beside the dock lanes (the trail to it went out by the dock and round the building), the
-  pocket behind the dryers, and the corner past the dock lanes. 243 open places are left of 286, and a share of 0.43 lays the same 104 marks.
+  pocket behind the dryers, and the corner past the dock lanes. 242 open places are left of 286, and a share of 0.43 lays the same 104 marks.
+- **Then QA's finding (evening):** between the three clean carts by the washers the gaps are 3.6 wide, and walking into one at a slant lifted
+  QA's walker onto a washer's front. No dust lies there any more (two places, one of them with a mark). The carts stay. 240 open places, counted
+  in Studio, and a share of 0.4335: still 104 marks.
+  - Timed on the final files: StarLaundrySweep 86.9 and 93.5 s (90 s), StarLaundryInside 115.8, 119.3 and 118.7 s (118 s). Pay, XP and full tip
+    as approved, every run at 100%, feet never above 1.22 on the floor, none of the sweeping between the carts.
+  - Five more runs with one mark fewer (103): 94.4 and 84.7 s, and 123.9, 122.6 and 135.4 s.
 
 **Brightwater Linen: nothing changed in the jobs.** 222 open places and 89 marks, as before.
 
