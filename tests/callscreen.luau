@@ -386,7 +386,7 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 		for _, shape in shapes() do
 			state.layout, state.h = shape[2], shape[2].h
 			for _, h in headers do
-				ui.header = { title = h[1], note = h[2], money = h[3] == true }
+				ui.header = { app = "Home", title = h[1], note = h[2], money = h[3] == true }
 				draw()
 				local label = ui.appTitle
 				-- the letters may come out up to a tenth wider than they measure
@@ -401,6 +401,68 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 				eq(label.TextSize >= PhoneLayout.TEXT.Min, true, `{say}: it can be read`)
 			end
 		end
+	end)
+
+	-- (2026-12-31: the Business app's Customers page would have said "Business")
+	test("company: the phone's header says which page of the Business app it is", function()
+		local source = fs.readFile("src/client/Controllers/PhoneController.luau"):gsub("\r\n", "\n")
+		local a = source:find("local function homeHeader()", 1, true) :: number
+		local from = source:find("local function headerOf(", a, true) :: number
+		local _, b = source:find("\nend\n", from, true)
+		for _, shape in shapes() do
+			local ui: any = {
+				headerPill = { TextSize = 13, Font = FONTS.Bold, Visible = false },
+				appTitle = { Font = FONTS.Heavy, Text = "Business" },
+			}
+			local state: any = { appId = "Business", layout = shape[2], h = shape[2].h }
+			local headerOf = luau.load(source:sub(a, b :: number) .. "return headerOf", {
+				environment = {
+					ui = ui,
+					state = state,
+					BEZEL = BEZEL,
+					RAIL = PhoneLayout.RAIL,
+					INK_MUTED = COLORS.Navy,
+					TextService = {
+						GetTextSize = function(_, words, size, font, bounds)
+							return measured(words, size, font, bounds)
+						end,
+					},
+					Color3 = roblox.Color3,
+					UDim2 = roblox.UDim2,
+					Vector2 = V2,
+					Enum = E,
+				} :: any,
+			})()
+			local business, home = headerOf("Business"), headerOf("Home")
+			business("Customers", nil, false)
+			eq(ui.appTitle.Text, "Customers", shape[1])
+			eq(ui.headerPill.Visible, false, `{shape[1]}: nothing beside it`)
+			eq(ui.appTitle.TextWrapped, false, `{shape[1]}: on one line`)
+			eq(
+				ui.appTitle.TextSize,
+				if shape[2].kind == "Expanded" then 16 else 22,
+				`{shape[1]}: as big as ever`
+			)
+			business("Business", nil, false)
+			eq(ui.appTitle.Text, "Business", shape[1])
+			-- one app's page never names another's
+			home("Find a Home", "$200,000", true)
+			eq(ui.appTitle.Text, "Business", shape[1])
+			eq(ui.headerPill.Visible, false, shape[1])
+			state.appId = "Home"
+			home("Find a Home", "$200,000", true)
+			eq(ui.appTitle.Text, "Find a Home", shape[1])
+			business("Customers", nil, false)
+			eq(ui.appTitle.Text, "Find a Home", shape[1])
+		end
+		-- and each app is given its own
+		local function given(init: string): string
+			local at = source:find(init, 1, true) :: number
+			return source:sub(source:find("header = ", at, true) :: number, -1):match("^header = ([^\n]*),\n")
+				or ""
+		end
+		eq(given("BusinessApp.init({"), 'headerOf("Business")', "")
+		eq(given("HomeApp.init({"), 'headerOf("Home")', "")
 	end)
 
 	test("the phone's call: every job, customer and address fits on every phone", function()

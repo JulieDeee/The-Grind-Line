@@ -892,9 +892,10 @@ end
 
 -- (Home buying, 2026-12-27; only while homes are for sale) The Home app's pages name themselves in the
 -- header, with a small light pill beside the name (under it on the rail): the cash, or which home it is.
-type Header = { title: string, note: string?, money: boolean }
+-- (Level 17, off) The Business app's pages too. `app`: whose page it is, so one app never shows another's.
+type Header = { app: string, title: string, note: string?, money: boolean }
 local function homeHeader()
-	local h: Header? = if state.appId == "Home" then ui.header else nil
+	local h: Header? = if ui.header and ui.header.app == state.appId then ui.header else nil
 	local pill = ui.headerPill
 	if not h then
 		if pill.Visible or ui.headerOn then
@@ -955,9 +956,11 @@ local function homeHeader()
 	end
 end
 
-local function setHeader(title: string, note: string?, money: boolean?)
-	ui.header = { title = title, note = note, money = money == true }
-	homeHeader()
+local function headerOf(app: string): (title: string, note: string?, money: boolean?) -> ()
+	return function(title, note, money)
+		ui.header = { app = app, title = title, note = note, money = money == true }
+		homeHeader()
+	end
 end
 
 -- The app view's colours and header for the open app's page. Nothing here changes a light page.
@@ -3175,7 +3178,7 @@ function PhoneController.Start()
 			return state.appId
 		end,
 		appView = ui.appView,
-		header = setHeader,
+		header = headerOf("Business"),
 		card = card,
 		showToast = showToast,
 		isOpen = function(): boolean
@@ -3412,7 +3415,7 @@ function PhoneController.Start()
 		-- "Are you sure?"), the header, the phone itself, and Mr. Lockwood's call
 		width = appWidth,
 		appView = ui.appView,
-		header = setHeader,
+		header = headerOf("Home"),
 		openPhone = function(appId: string)
 			setOpen(true)
 			openApp(appId)
