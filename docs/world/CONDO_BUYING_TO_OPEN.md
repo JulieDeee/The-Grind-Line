@@ -88,7 +88,7 @@ its figures in Studio and on main, the order, what to play, and the way back.
 **The rule: main's whole file goes in, never a patch.** That is safe because main already has every live fix. Department 12 and Residential checked it separately on 2026-12-31, without
 opening Studio, and came to the same figures:
 - every line that only Studio's copies have is one home buying replaces;
-- main has one other change since, in PhoneController: a $1,000 total fits on the smallest phone's call card. It goes in with this turn or Level 16's, whichever is first (section 5);
+- main has three other changes since. Level 16's code is in Levels and AchievementLogic, switched off. And in PhoneController, a $1,000 total fits on the smallest phone's call card. It goes in with this turn or Level 16's, whichever is first (section 5);
 - of the 18 copies without home buying, 15 match what the save notes recorded. The other three (HomeController, V5Start, PlayerDataService) aren't recorded, only named as version 145's;
 - the 19th, Phone.ShopView, joined on 2026-12-31 with Shopping's words (Department 12's figures). The three interior scripts joined the same day, when
   a bought home's inside went on main (Interior Design's figures).
@@ -170,7 +170,7 @@ From the builder's own numbers (`Residential.luau`, AP); the turn reads them in 
   - A bought home's lights stay on while its owner is on the balcony; on main they go off about a stud out. **Built and tested by Interior Design** on branch `interior/balcony-lights` (859de283), not in Studio.
     It changes InteriorController, one of Turn 1's scripts, so **the branch joins main after Turn 1**, or section 5's figure changes with it. A terrace joins the same rule when its
     home's plan is written (block B, the townhomes): Residential lists it as a room for "Outdoor", as the balcony is.
-  - Gameplay's visit calls `HomeDoors.setVisit(homeId)`, and `setVisit(nil)` when it's over. The doors then stay theirs until they're out, so nobody is ever shut in.
+  - Gameplay's visit calls `HomeDoors.setVisit(homeId)`, and `setVisit(nil)` when it's over, however it ends. The doors then stay theirs until they're out, so nobody is ever shut in.
   - To play: the rooms still lit behind the glass from A2's balcony, and the front door's handles with the door open (Interior Design looks); in and out of A2 and A3, on foot; Leave from inside, from the balcony and in a doorway; the clear walls on the balcony; a phone's Open buttons in the hall and on the landing.
 - **The doors open on the player's own screen only,** as the testers' do, so the server has no door to move. It says whose doors open (`HomeService.homesOf`, and the home being visited).
 
@@ -245,7 +245,7 @@ It must pass before anyone else plays.
 - Each home already saves its price, the day it was bought and the player's level then. So a trade-in can give back the price, more for time or levels, or a part,
   whichever Julie picks, also for condos bought before Julie decided. Selling a home needs the same three.
 - **One thing isn't saved:** what a player spent on paint and floors over time. If a home should one day give that back too, it can't be worked out afterwards.
-  **Agreed:** Gameplay adds one running number (`spent`) to each owned home before Turn 1. It's a new optional part, needs no new save version, and nobody sees it. Not written yet.
+  **So each owned home now keeps one running number, `spent`** (Gameplay, on main 08933123): what was paid for its paint, floors, looks and metal finishes. It needs no new save version, and nobody sees it.
 
 ## 7. What needs Julie, in one list (through Executive Development)
 
@@ -268,6 +268,6 @@ anything is uploaded. Julie is being asked to walk A2 and pick the places. The t
 
 | Who | What | Answer |
 |---|---|---|
-| Gameplay | Turn 1's steps, sections 3 (C, D, E, F), 4 and 6 | **Yes, 2026-12-31.** It leads Turn 1, takes C, D, E and F's server part (none is on a branch yet), adds `spent`, and added tests 2a and 2c |
+| Gameplay | Turn 1's steps, sections 3 (C, D, E, F), 4 and 6 | **Yes, 2026-12-31.** It leads Turn 1, takes C, D, E and F's server part (none is on a branch yet), added `spent`, and added tests 2a and 2c |
 | Department 12 | Turn 1's phone scripts, Turn 5, section 3 (C, D) | **Yes, 2026-12-31,** with small changes, all in this page. The walk to a visit is built |
 | Interior Design | Section 3 (A, C, F), Turn 2 | **Yes, 2026-12-31.** Its inside is on main; it takes its parts of C and F, and has nothing left to build for Julie's walk through A2 |
