@@ -1667,7 +1667,7 @@ function HudController.Start()
 			hud.trackerKind.Text = withCompany(
 				if stop then current.company else nil,
 				if stop then string.upper(PropertyPages.at(stop)) else "ACTIVE ASSIGNMENT",
-				TRACKER_WIDTH - 2 * TRACKER_PAD - barText(pay, 16, true) - 8,
+				(TRACKER_WIDTH - 2 * TRACKER_PAD - barText(pay, 16, true) - 8) * TITLE_FIT,
 				false
 			)
 			if stop and stop.free then

@@ -894,6 +894,78 @@ return function(T: { test: any, eq: any, measure: any })
 		end
 	end)
 
+	test("company: its name keeps a tenth of the job card's line free, and all the ready ones fit", function()
+		local hud = jobHud({
+			screen = { width = 667, height = 317 },
+			touch = true,
+			measure = measure,
+			config = function(folder: string, module: string): any
+				return (require :: any)(`../src/shared/{folder}/{module}`)
+			end,
+		})
+		-- its line, and how wide it is beside the pay
+		local function line(name: string): (string, number)
+			hud.fire("JobUpdate", {
+				callId = "one",
+				jobId = "WillowYardsFourToSix",
+				npcId = "Langford",
+				address = "Willow Crescent",
+				target = roblox.Vector3.new(0, 0, 0),
+				phase = "Travel",
+				stop = {
+					id = "FernwayProperties",
+					name = "Willow Crescent",
+					stop = "Yards 4 to 6",
+					at = 2,
+					of = 3,
+				},
+				company = name,
+			})
+			for _, d in hud.playerGui:GetDescendants() do
+				if d:IsA("TextLabel") and d.Text:find("STOP 2 OF 3", 1, true) then
+					return d.Text, measure(d.Text, d.TextSize, false)
+				end
+			end
+			error("no line")
+		end
+		local room = require("../src/shared/Util/HudLayout").CARD - 28 - measure("$250", 16, true) - 8
+		local ready = companyServer({ money = Format.cash }).view().ready
+		eq(#ready, 18, "the eighteen")
+		for _, one in ready do
+			local says, width = line(one.name)
+			eq(says, `{string.upper(one.name)}  ·  STOP 2 OF 3`, one.name)
+			eq(width <= room * 0.9, true, `{one.name}: {width} of {room}`)
+		end
+		local shown = 0
+		for letters = 1, 20 do
+			local says, width = line(string.rep("W", letters))
+			if says ~= "STOP 2 OF 3" then
+				shown += 1
+				eq(width <= room * 0.9, true, `{letters} wide letters: {width} of {room}`)
+			end
+		end
+		eq(shown > 0 and shown < 20, true, `{shown} of the 20 fit; the wider ones are left out`)
+	end)
+
+	test("company: opened before the save has loaded, the app fills in once the server sends it", function()
+		local s = companyServer({ money = Format.cash })
+		act(s, "Register", { kind = "Grounds", ready = "LongLawnCompany", price = 2000 })
+		table.clear(s.sent) -- (that was another day)
+		local real, loaded = s.view, false
+		s.view = function(...)
+			return if loaded then real(...) else nil
+		end
+		local p = companyPhone(s)
+		p.start()
+		p.pass()
+		eq(p.says("LONG LAWN COMPANY"), false, "not known yet")
+		eq(p.says("Start your company"), false, "and it doesn't say there's none")
+		loaded = true
+		s.update("State")
+		p.catchUp()
+		eq(p.says("LONG LAWN COMPANY"), true, "there it is")
+	end)
+
 	test("company: the Wallet's lines", function()
 		local kind, name = WalletView.split("Job, Long Lawn Company: Willow Crescent: Yards 1 to 3")
 		eq(name, "Willow Crescent: Yards 1 to 3")

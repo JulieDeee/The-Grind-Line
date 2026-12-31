@@ -29,7 +29,7 @@ the refusals in `COMPANY_STEP_1.md`. **It is not the game's server**, so these t
 
 ## What the server has to send (Gameplay)
 
-Beyond what `COMPANY_STEP_1.md` already lists. The pages are built for exactly this:
+Beyond what `COMPANY_STEP_1.md` already lists. The pages are built for exactly this, and **Gameplay says it works as written** (2026-12-31):
 
 - **The switch and the three remotes:** `Levels.COMPANIES`, `GetCompany`, `CompanyAct`, `CompanyUpdate`.
 - **Places:** `places = { desk = { name, at = {x, y, z}, radius }, unit = {…} }`, the unit being theirs or a free one. `unit.street`.
@@ -38,8 +38,16 @@ Beyond what `COMPANY_STEP_1.md` already lists. The pages are built for exactly t
 - **Events on `CompanyUpdate`:** `("Call", view, { npcId, line })`, with nothing when it's over; `("Desk", view, { desk, unit?, says?, at?, near? })`
   for "Registration", "Contracts" and "Unit"; `("Registered", view)`; `("Finished", view, { name, npcId, pay })`.
 - **On the job:** `company` in `JobUpdate`'s info and in `JobReward`; `JobCommand "Later"` for a visit's stop too.
-- **The Wallet's lines:** "Job, <company>: <job>", "Company: registration", "Company: the unit".
-- **The achievement** `FirstCompany`. Its medal's upload still needs Julie's own yes.
+- **The Wallet's lines:** "Job, <company>: <job>", "Company: registration", "Company: the unit". The server puts today's name in when it sends
+  the list, so after a rename the older lines show the new name.
+- **Before the save has loaded** `GetCompany` answers nil; `("State", view)` follows by itself. `pay` in "Finished" is all the visits, without tips.
+- **The achievement** `FirstCompany`, with the server's part and not before home buying's Turn 1. Its medal's upload still needs Julie's own yes.
+- **When Mr. Langford rings** (Transportation & Logistics, 2026-12-31): by Mr. Lockwood's rules in `PropertyService.callIfDue`. Only when an
+  ordinary call is about to ring, so rowing, a course or an event holds it; never while the player is seated or riding; and never over a
+  customer's call, because the phone tries again only after driving or riding.
+
+Reviewed: Transportation & Logistics said yes to `PhoneController` and `CallPage`, and Gameplay to `HudController` after Turn 1 (both 2026-12-31).
+If Studio's `PhoneController` still isn't main's by then, its changed lines go to Transportation & Logistics first.
 
 ## Words that aren't in the approved set
 
@@ -74,4 +82,6 @@ part of the contract's note. "You're open for business!" is left out over the li
 - Gameplay's server, then the pages against it.
 - The team's pages (Level 18) are drawn, not wired: hiring isn't part of the first step.
 - `Phone/PropertyView`, bigger phone held sideways: a long property's name comes close to its price (15 points left).
+- To look at in Studio: the last stop's reward on the smallest phone, with a long company name on its own line and a job name on two. By the
+  sums it reaches about 15 points into the top bar (about 9 today, at a whole property's last stop), in the middle, clear of Roblox's buttons.
 - In Studio at all sizes, then on a real phone, before it opens. In Studio, home buying's Turn 1 comes first.
