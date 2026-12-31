@@ -4,8 +4,8 @@
 `Levels.LEVEL_16`, off, like Level 15's. Nothing here goes into Studio before Executive Development names a turn, and nothing opens without Julie's word.)*
 
 **In short**
-- **Five of the seven are written already.** Two are left to build: the field beside the Community Center, and Dog Visits.
-- **Nothing is missing on the map for Level 16.** No department has to build anything first.
+- **All seven are written, switched off,** and tested on disk (2026-12-31). None has been played or timed in Studio yet.
+- **Nothing is missing on the map for Level 16.** The field and the dogs' five spots were looked at in Studio on 2026-12-31, and both are as planned.
 - **One thing had to move, on paper only:** the wedding stood round a tree (section 2).
 - **Julie's list is in section 4.** None of it stops the building.
 
@@ -14,12 +14,12 @@
 | Job | Who calls | Where | Pay | XP | On disk |
 |---|---|---|---|---|---|
 | **Classroom and Forecourt** | Mr. Collins | the Community Center's classroom, and the bricks before its front doors | $315 | 180 | written 2026-12-28 |
-| **Wedding Setup** | Ms. Parker | the field beside the Community Center, its middle | $315 | 225 | written 2026-12-28, moved now |
+| **Wedding Setup** | Ms. Parker | the field beside the Community Center, its middle | $315 | 225 | written 2026-12-28, moved 2026-12-31 |
 | **Party Linens** | Ms. Vasquez | from Brightwater Linen's counter to the event lawn on the Commons | $220 | 165 | written 2026-12-28 |
 | **Trail Grounds** | Ms. Tran | Maple Creek Trail, west of the bridge | $405 | 280 | written 2026-12-28 |
 | **The Green** | Mrs. Foster | the green at the end of Main Street | $530 | 290 | written 2026-12-28 |
-| **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | by the time: about $440 a stop | about 245 a stop | to build |
-| **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $315 | 225 | to build |
+| **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | by the time: about $440 a stop | about 245 a stop | written 2026-12-31 |
+| **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $315 | 225 | written 2026-12-31 |
 
 **What each needs from another department**
 
@@ -27,7 +27,7 @@
 |---|---|---|---|---|---|
 | The five written ones | nothing | nothing | nothing | nothing | nothing |
 | The field | nothing: its four trees stay | nothing | nothing | a look at the whole-property page with a fifth property on it | nothing |
-| Dog Visits | nothing | nothing | nothing | a look at the bar with "Dogs 2 of 5" and the four buttons on a phone | a yes to the five porches and front lawns (section 3) |
+| Dog Visits | nothing | nothing | nothing | a look at the bar with "2 of 5 dogs" and the four buttons on a phone | a yes to the five porches and front lawns (section 3) |
 
 ## 2. The field beside the Community Center
 
@@ -37,17 +37,18 @@
   Maplewood's. In all about $1,320 and 735 XP. Timed in Studio first; until then these are placeholders.
 - **Four trees stand on it,** at (140, −120), (140, −180), (170, −160) and (185, −90). They stay, and the mower goes round their trunks.
 - **The wedding moves.** It was drawn at x 113 to 147, z −154 to −115, and the tree at (140, −120) stood among its tables: a chair 1.4 from the trunk. It now stands in the clearing between three of the trees,
-  x 122 to 158, z −167 to −131, at least 12 from every trunk. The same pieces in the same order. It's all inside the middle stop, so while a wedding is set up only that stop waits.
-- **To see in Studio:** the field's real edges (the shops' backs on the south side), the trunks, and whether anything else stands on it.
+  x 123 to 157, z −167 to −133, at least 12 from every trunk. The same pieces in the same order. It's all inside the middle stop, so while a wedding is set up only that stop waits.
+- **Seen in Studio, 2026-12-31:** flat grass from the Community Center's wall to past x 230, and up to 2 from the shops' backs on the south side. The four trunks are exactly where the plan has them,
+  nothing else stands on it, and the wedding is clear of every tree's branches.
 
 ## 3. Dog Visits
 
 **One job, five visits, in any order.** At each home, on the player's own screen only:
 1. **The dog waits on the porch,** tail wagging. One tap lets it out onto the grass, where it sniffs about for some six seconds. Nothing messy is ever shown.
 2. **Fill the food bowl, then the water bowl.** One tap each, while the dog is out.
-3. **It comes back, and wants to play.** One tap throws a ball across the front lawn, and the dog fetches it.
+3. **It comes back, and wants to play.** One tap throws a ball across the front lawn, and the dog brings it back. Then once more ("Throw it again").
 
-The dog then settles by its bowl, the marker goes, and the bar says "Dogs 2 of 5". No door opens.
+The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs". No door opens. The player may ride between the homes, and gets off to press a button.
 
 | Home | Dog | Owner |
 |---|---|---|
@@ -58,7 +59,12 @@ The dog then settles by its bowl, the marker goes, and the bar says "Dogs 2 of 5
 | Linden Court Apartments, block A | Skip, border collie | Ms. Young |
 
 - **The townhomes' front gardens are railed off,** so Duke waits outside the gate and plays on the long lawn across the walk. Skip waits beside block A's entrance and plays on the courtyard's lawn.
-- **The two bowls** are the pair made on 2026-12-27, hidden in the place since. **The ball** is a plain round part, nothing to upload.
+- **The two bowls** are the pair made on 2026-12-27, hidden in the place since. Julie sees them in pictures first. On a yes, copies go into `ReplicatedStorage.DogBowls` as `FoodBowl` and `WaterBowl`
+  at the Studio turn; until then the job draws two plain bowls. **The ball** is a plain round part, nothing to upload.
+- **Seen in Studio, 2026-12-31:** all five spots are free. Three small things were moved on paper: the bowls clear of the front doors' trim, the ball clear of the maple at 3 Willow Crescent, and Duke's lawn
+  between the street lamp and the bench.
+- **A medal stays right:** a job that two of the "Known Around Westbridge" customers call about counts for neither, so one visit never counts as helping both Mr. Ellis and Ms. Young. In Studio that
+  change goes into Studio's own copy of `AchievementLogic`, never main's, until home buying's turn.
 - **Two players at once** is fine: each sees their own dogs. A dog out on a walk with somebody else is no problem either.
 - **To see on a phone:** the three dogs in view together on Willow Crescent.
 
@@ -66,7 +72,7 @@ The dog then settles by its bowl, the marker goes, and the bar says "Dogs 2 of 5
 
 | # | Question | My recommendation |
 |---|---|---|
-| 1 | **The callers' lines for Level 16,** nine in all (`CALLERS_LINES_LEVELS_15_TO_19.md`, "Level 16"). Four of them are new | **Yes, as written** |
+| 1 | **The callers' lines for Level 16,** nine in all (`CALLERS_LINES_LEVELS_15_TO_19.md`, "Level 16"). Four of them are new, and so are Dog Visits' four thank-you messages and its buttons | **Yes, as written** |
 | 2 | **The XP from Level 15 to 16** | **8,000** (below) |
 | 3 | **The two dog bowls,** which Julie wants to see in pictures first, with a dog on a porch and the ball in the same pictures | pictures at the first Studio turn |
 | 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | after the timings |
@@ -118,8 +124,8 @@ The dog then settles by its bowl, the marker goes, and the bar says "Dogs 2 of 5
 
 ## 7. The order
 
-1. **Level 16 on disk, switched off,** with tests that prove nothing changes while it's off.
-2. **First Studio turn, still switched off:** the field's edges and trees, the wedding's place, the dogs' five spots, the bowls' pictures.
+1. **Level 16 on disk, switched off,** with tests that prove nothing changes while it's off. Done 2026-12-31.
+2. **First Studio turn, still switched off:** the seven jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
 3. **The timings,** each job at least twice with the free tools.
 4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
 5. **Then the plans for 17, 18 and 19,** in that order.
