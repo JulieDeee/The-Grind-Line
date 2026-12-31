@@ -118,6 +118,20 @@ local current: Card? = nil
 local waitUntil = 0 -- os.clock(): a reward card is up until then
 local chime: Sound? = nil
 
+-- (QA, 2026-12-31) On a phone a call's Decline and Answer stand where Continue does. The call ended just
+-- before the tap, the card came back under the finger, and the tap closed it unread. A card that has just
+-- come up takes no taps for a moment: the player has seen it by then.
+local FIRST_TAP = 0.8
+local tapsFrom = 0 -- os.clock(): when the card that's up begins to take taps
+
+local function onTap(button: TextButton, act: () -> ())
+	button.Activated:Connect(function()
+		if os.clock() >= tapsFrom then
+			act()
+		end
+	end)
+end
+
 local function make(class: string, props: { [string]: any }, children: { Instance }?): any
 	local inst = Instance.new(class)
 	for k, v in props do
@@ -273,7 +287,7 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 			AutoButtonColor = true,
 			Parent = holder,
 		}, { corner(16) })
-		open.Activated:Connect(function()
+		onTap(open, function()
 			-- an item opens on its own product page in Shopping, and a group (the wall paintings) on its
 			-- own list there; anything else opens its app
 			local itemId = string.match(e.key, "^Item:(.+)$")
@@ -439,7 +453,7 @@ local function gift(
 		AutoButtonColor = true,
 		Parent = holder,
 	}, { corner(18) })
-	open.Activated:Connect(onOpen)
+	onTap(open, onOpen)
 end
 
 local function sectionTitle(parent: Instance, order: number, title: string)
@@ -782,7 +796,7 @@ local function renderMilestone(card: Card)
 		TextColor3 = GREEN_DARK,
 		Parent = footer,
 	}, { corner(22) })
-	done.Activated:Connect(function()
+	onTap(done, function()
 		close(nil)
 	end)
 
@@ -949,7 +963,7 @@ local function render(card: Card)
 		TextColor3 = C.White,
 		Parent = footer,
 	}, { corner(22) })
-	done.Activated:Connect(function()
+	onTap(done, function()
 		close(nil)
 	end)
 
@@ -983,6 +997,7 @@ local function show(card: Card)
 		return -- a newer card took its place
 	end
 	render(card)
+	tapsFrom = os.clock() + FIRST_TAP
 	gui.Enabled = true
 	local scale = panel:FindFirstChildOfClass("UIScale") :: UIScale
 	scale.Scale = 0.6
@@ -1006,6 +1021,7 @@ local function show(card: Card)
 		if gui.Enabled == covered then
 			if not covered then
 				render(card) -- (the screen may have turned, or the cash changed)
+				tapsFrom = os.clock() + FIRST_TAP
 			end
 			gui.Enabled = not covered
 		end

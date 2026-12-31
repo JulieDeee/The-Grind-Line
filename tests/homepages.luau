@@ -4,6 +4,7 @@
 
 local roblox = require("@lune/roblox")
 
+local FloorPlan = require("../src/client/Phone/FloorPlan")
 local HomeBars = require("../src/client/Phone/HomeBars")
 local HomeBuying = require("../src/shared/Util/HomeBuying")
 local HomeLayout = require("../src/shared/Util/HomeLayout")
@@ -11,6 +12,8 @@ local HomePlans = require("../src/shared/Config/HomePlans")
 local Homes = require("../src/shared/Config/Homes")
 local Interiors = require("../src/shared/Config/Interiors")
 local Items = require("../src/shared/Config/Items")
+local Kit = require("../src/client/Phone/Kit")
+local Lifestyle = require("../src/shared/Config/Lifestyle")
 local Realty = require("../src/shared/Config/Realty")
 local homesPhone = require("./homephone")
 
@@ -1040,6 +1043,85 @@ return function(T: { test: any, eq: any, bench: any })
 		end, true)
 	end)
 
+	-- (Gameplay, Turn 1, 2026-12-31: the studio's places were drawn 13.6 studs too far left, partly off the page)
+	test("home plans: every place, number and name of every home is inside its plan", function()
+		bench.open(function()
+			local kit = Kit.new({
+				Instance = roblox.Instance,
+				Color3 = roblox.Color3,
+				UDim = roblox.UDim,
+				UDim2 = roblox.UDim2,
+				Vector2 = roblox.Vector2,
+				Enum = roblox.Enum,
+				connect = function() end,
+			}, {})
+			local studio = Lifestyle.home(STUDIO)
+			local homes: { any } = { { home = studio, plan = FloorPlan.ofStudio(studio) } }
+			for _, sale in Homes.forSale() do
+				table.insert(homes, { home = Homes.get(sale.id), plan = HomePlans.forHome(sale.id) })
+			end
+			eq(#homes >= 5, true, "the studio and the condos")
+			local function all()
+				return true
+			end
+			for _, h in homes do
+				for _, group in { "spots", "decor" } do
+					local places = HomeBuying.places(h.home, h.plan, group, all)
+					for storey = 0, h.plan.storeys - 1 do
+						local here = {}
+						for _, p in places do
+							if p.storey == storey then
+								table.insert(here, p)
+							end
+						end
+						for _, width in { 226, 180 } do
+							local root, wide, tall = FloorPlan.draw(kit, roblox.Instance.new("Frame"), {
+								plan = h.plan,
+								storey = storey,
+								width = width,
+								places = here,
+							})
+							for _, d in root:GetChildren() do
+								local w = d.Size.X.Scale * wide + d.Size.X.Offset
+								local t = d.Size.Y.Scale * tall + d.Size.Y.Offset
+								local x = d.Position.X.Scale * wide
+									+ d.Position.X.Offset
+									- d.AnchorPoint.X * w
+								local y = d.Position.Y.Scale * tall
+									+ d.Position.Y.Offset
+									- d.AnchorPoint.Y * t
+								local say = `{h.home.name}, {group}, {width}: {d.Name} {if d.Name
+										== "Own"
+									then d.Text
+									else ""}`
+								eq(
+									x >= -1 and y >= -1 and x + w <= wide + 1 and y + t <= tall + 1,
+									true,
+									`{say} at {x}, {y}, {w} by {t} of {wide} by {tall}`
+								)
+								if d.Name == "Own" then
+									eq(t >= 12 and w >= 6 * #d.Text, true, `{say}: room for the word`)
+								end
+							end
+						end
+					end
+				end
+			end
+			-- and the studio's bed is where its plan draws the bed, the sofa left of the TV
+			local plan = homes[1].plan
+			local at = {}
+			for _, p in HomeBuying.places(studio, plan, "spots", all) do
+				at[p.id] = p
+			end
+			for _, set in plan.rooms[1].sets do
+				if set.name == "Bed" then
+					eq(math.abs(set.x - at.Bed.x) < 0.5 and math.abs(set.z - at.Bed.z) < 0.5, true, "the bed")
+				end
+			end
+			eq(at.Sofa.x < 0 and at.TV.x > 0, true, "the sofa on the left, the TV on the right")
+		end, true)
+	end)
+
 	test("home pages: My Homes: where they live, the way there, and moving back", function()
 		bench.open(function()
 			local p = owner(5000)
@@ -1179,6 +1261,7 @@ return function(T: { test: any, eq: any, bench: any })
 					.. "\n\tend\n\tif not vibrate then\n\t\tui.ringtone:Play()\n\tend\nend",
 				part("local function hideCall()", "\nend\n"),
 				part("local function respond(", "\nend\n"),
+				part("local CALL_FIRST_TAP = ", "\nend\n"), -- (and callComesUp)
 				part("local function setCalls(", "\nend\n"),
 				part("type CallPage =", "\n"),
 				part("local function overCall(", "\nend\n"),
@@ -1186,7 +1269,7 @@ return function(T: { test: any, eq: any, bench: any })
 				"return { over = overCall, calls = setCalls, open = setOpen, respond = respond, vibrate = toggleVibrate }",
 			}, "\n")
 			local function handset(open: boolean?): any
-				local p: any = { gone = 0, attributes = {}, heard = {} }
+				local p: any = { gone = 0, attributes = {}, heard = {}, now = 0, later = {} }
 				local state = { open = open == true, auto = false }
 				local ring = { id = nil, autoOpened = false }
 				local function view()
@@ -1206,6 +1289,7 @@ return function(T: { test: any, eq: any, bench: any })
 					keyHint = {},
 					otherView = view(),
 					callView = view(),
+					callHold = view(),
 					driveCall = view(),
 					ringtone = sound,
 					body = {},
@@ -1243,7 +1327,17 @@ return function(T: { test: any, eq: any, bench: any })
 					markCallsSeen = function() end,
 					renderApp = function() end,
 					UDim2 = { new = function() end },
-					task = { spawn = function() end },
+					os = {
+						clock = function()
+							return p.now
+						end,
+					},
+					task = {
+						spawn = function() end,
+						delay = function(seconds, fn)
+							table.insert(p.later, { at = p.now + seconds, fn = fn })
+						end,
+					},
 					player = {
 						GetAttribute = function(_, name)
 							return p.attributes[name]
@@ -1274,6 +1368,16 @@ return function(T: { test: any, eq: any, bench: any })
 					end
 				end
 				p.raise, p.respond, p.vibrate = made.open, made.respond, made.vibrate
+				-- is the phone's screen still taking no taps, this long after?
+				function p.covered(seconds: number): boolean
+					p.now += seconds
+					for i = #p.later, 1, -1 do
+						if p.later[i].at <= p.now + 1e-6 then
+							table.remove(p.later, i).fn()
+						end
+					end
+					return ui.callHold.Visible
+				end
 				return p
 			end
 
@@ -1380,6 +1484,49 @@ return function(T: { test: any, eq: any, bench: any })
 			quiet.vibrate()
 			quiet.vibrate()
 			eq(quiet.sound, false, "never for a call they made")
+
+			-- (QA, 2026-12-31) a call that comes up under a finger: no taps for its first moment, whoever rings and
+			-- whether the phone was up or down; half a second at most (Executive Development)
+			for _, was in { false, true } do
+				for who, rings in { customer = "customer", lockwood = "lockwood" } do
+					local new = handset(was)
+					eq(new.covered(1), false, "no call: the phone takes its taps")
+					new[rings](if who == "customer" then "c1" else nil)
+					eq(new.ui.callHold.Visible, true, `{who}: his first moment`)
+					eq(new.covered(0.45), true, `{who}: a tap already on its way`)
+					eq(new.covered(0.05), false, `{who}: then it can be answered`)
+					eq(new.state.open, true, `{who}: still ringing`)
+				end
+			end
+			local again = handset()
+			again.customer("c1")
+			again.covered(0.4)
+			again.customer("c1") -- (the server sends the same call again: a new badge, say)
+			eq(again.covered(0.1), false, "the same call doesn't start it again")
+			again.customer("c2")
+			eq(again.covered(0.3), true, "another one does")
+			again.customer("c3")
+			eq(again.covered(0.3), true, "and an older one's end doesn't end it early")
+			eq(again.covered(0.2), false, "")
+			-- it ends during the moment: a missed call, as ever
+			local gone = handset()
+			gone.customer("c1")
+			gone.covered(0.2)
+			gone.customer(nil)
+			eq(`{gone.state.open} {gone.ring.id} {gone.sound}`, "false nil false", "away again, and quiet")
+			eq(gone.covered(0.3), false, "and the phone is as it was")
+			-- getting out at the wheel with a call ringing brings the phone up
+			local out = handset()
+			out.set("DrivingRole", "Driver")
+			out.customer("c1")
+			eq(out.covered(2), false, "the strip over the road has rung a while")
+			out.set("DrivingRole", nil)
+			eq(
+				`{out.state.open} {out.covered(0.3)}`,
+				"true true",
+				"the phone comes up for it: its first moment"
+			)
+			eq(out.covered(0.2), false, "")
 		end
 	)
 

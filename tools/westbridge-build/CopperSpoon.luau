@@ -946,6 +946,15 @@ local DUNNAGE = { color = rgb(70, 74, 78), finish = { material = Enum.Material.P
 -- on the walls: the middle one (u 39.4..40.8, v 39..50.6) came out (Julie, 2026-12-31: "take out the
 -- middle shelf in copper spoons dry storage"), leaving one way about 8.8 wide.
 local DRY = { { 34.3, 38.5, 35.6, 52.6, 1 }, { 44.4, 38.5, 45.7, 52.6, -1 } }
+-- (QA, 2026-12-31: with gaps between the goods, a player walking into a shelving climbed it like a
+-- ladder, onto the walk-in's ceiling and over the kitchen's walls) each shelving stands in an
+-- invisible guard over its own footprint, flush with its boards' fronts and up to the roof deck:
+-- smooth, nothing to climb or stand on, and the way between the two as wide as before. The goods on
+-- the boards don't collide (the tins and jars never did).
+local CLIMB_GUARD = { transparency = 1, collide = true, shadow = false }
+local function loose(look)
+	return { color = look.color, finish = look.finish, collide = false }
+end
 -- what stands on each board, bottom to top, from the north (door) end, 0.15 apart:
 -- { "c", kind, n } printed carton(s) n high; { "p", 1|2, n } a plain carton(s); { "t", n } a row of
 -- tins (n layers); { "j" } a row of jars; { "s", n } paper sacks n high
@@ -963,10 +972,11 @@ local DRY_STOCK = {
 }
 
 -- A paper sack lying flat, its footprint u0..u1 x v0..v1 on y: a firm body under a soft, slightly
--- rounded top, its contents printed on the faces `faces` sees.
-local function sack(parent, u0, v0, u1, v1, y, q, faces)
+-- rounded top, its contents printed on the faces `faces` sees. With `soft` it doesn't collide (a
+-- ClimbGuard stands round it).
+local function sack(parent, u0, v0, u1, v1, y, q, faces, soft)
 	local look = SACKS[q]
-	local body = R(parent, "Sack", u0 + 0.03, v0 + 0.03, u1 - 0.03, v1 - 0.03, y, y + 0.28, look)
+	local body = R(parent, "Sack", u0 + 0.03, v0 + 0.03, u1 - 0.03, v1 - 0.03, y, y + 0.28, soft and loose(look) or look)
 	for _, f in faces do
 		text(body, f, SACK_WORDS[q], SANS, SACK_INK, 120)
 	end
@@ -999,7 +1009,7 @@ local function dryStock(parent, i)
 				if side == 0 then b0, b1 = a0, a1 end
 				for n = 1, it[3] do
 					local off = (n % 2 == 0) and ((j % 2 == 0) and 0.04 or -0.04) or 0
-					local ct = R(parent, kind == "c" and "Carton" or "PlainCarton", b0, c0 + off, b1, c1 + off, y + (n - 1) * h, y + n * h, (kind == "p" and n % 2 == 0) and CARTON2 or CARTON)
+					local ct = R(parent, kind == "c" and "Carton" or "PlainCarton", b0, c0 + off, b1, c1 + off, y + (n - 1) * h, y + n * h, loose((kind == "p" and n % 2 == 0) and CARTON2 or CARTON))
 					if kind == "c" then
 						for _, f in faces do
 							local dc = Instance.new("Decal")
@@ -1015,7 +1025,7 @@ local function dryStock(parent, i)
 				local top = y
 				for n = 1, it[2] do
 					local off = (n % 2 == 0) and 0.05 or 0
-					top = sack(parent, b0, c0 + off, b0 + d, c1 + off - 0.05, top, (i + j) % 3 + 1, faces)
+					top = sack(parent, b0, c0 + off, b0 + d, c1 + off - 0.05, top, (i + j) % 3 + 1, faces, true)
 				end
 			else
 				local at = P(side == 0 and (a0 + a1) / 2 or (side == 1 and a1 - 0.47 or a0 + 0.47), y, (c0 + c1) / 2)
@@ -1035,7 +1045,10 @@ local function dryStock(parent, i)
 end
 
 -- The dry store's floor stock: paper sacks three high on a low dunnage stand (where the one block of
--- sacks stood: u 36.2..38.8, v 50.4..52.6).
+-- sacks stood: u 36.2..38.8, v 50.4..52.6). (QA, 2026-12-31) The gaps between the sacks made a short
+-- ladder: the sacks don't collide and one smooth invisible ClimbGuard stands round the stack, as high
+-- as its top (players can still jump onto it, as onto the old block).
+local SACK_STACK = { 36.25, 50.45, 38.75, 52.55, FLOOR + 0.2 + 3 * 0.37 }
 local function drySacks(parent)
 	local m = WB.model(parent, "FlourSacks")
 	R(m, "Dunnage", 36.25, 50.45, 38.75, 52.55, FLOOR, FLOOR + 0.2, DUNNAGE)
@@ -1044,10 +1057,12 @@ local function drySacks(parent)
 		local off = (n == 2) and 0.06 or 0
 		local top
 		for _, u in { { 36.3, 37.5 }, { 37.55, 38.7 } } do
-			top = sack(m, u[1], 50.5 + off, u[2], 52.5 - 0.06 + off, y, 1, { Enum.NormalId.Front })
+			top = sack(m, u[1], 50.5 + off, u[2], 52.5 - 0.06 + off, y, 1, { Enum.NormalId.Front }, true)
 		end
 		y = top
 	end
+	local s = SACK_STACK
+	R(m, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, s[5], CLIMB_GUARD)
 	return m
 end
 
@@ -1704,11 +1719,12 @@ function CS.kitchen()
 	R(sf, "Cistern", 33.3, 50.4, 33.85, 52.4, FLOOR + 1.5, FLOOR + 3.0, CHINA)
 
 	-- the dry store: two wall shelvings of Harvest Foods cartons, tins, jars and paper sacks (dryStock), sacks
-	-- on the floor; no middle shelving (Julie, 2026-12-31)
+	-- on the floor; no middle shelving (Julie, 2026-12-31); each shelving in its invisible ClimbGuard (QA)
 	local ds = station(WB.model(m, "DryStore"), "DryStore", 1, "DryStore")
 	for i, s in DRY do
 		local sh = shelving(ds, s[1], s[2], s[3], s[4], STAIND, nil)
 		dryStock(WB.model(sh, "Stock"), i)
+		R(sh, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, DECK0, CLIMB_GUARD)
 	end
 	drySacks(ds)
 
@@ -1954,6 +1970,51 @@ function CS.dryMiddleOut()
 		end
 	end
 	return "the dry store's middle shelving: already gone"
+end
+
+-- (QA, 2026-12-31) In the place: each wall shelving in the dry store gets its ClimbGuard (CLIMB_GUARD)
+-- and the goods on its boards stop colliding; so does the floor's stack of sacks (SACK_STACK). Nothing
+-- is moved or removed. Whatever already has its guard is skipped.
+function CS.dryGuards()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local ds = workspace.Westbridge.CommercePark.CopperSpoon.Kitchen.DryStore
+	local done = {}
+	for _, sh in ds:GetChildren() do
+		if sh:IsA("Model") and sh.Name == "Shelving" and not sh:FindFirstChild("ClimbGuard") then
+			local x = math.huge
+			for _, p in sh:GetChildren() do
+				if p:IsA("BasePart") then x = math.min(x, p.Position.X - p.Size.X / 2) end
+			end
+			for i, s in DRY do
+				if math.abs(x - X(s[1])) < 0.05 then
+					local n = 0
+					local stock = sh:FindFirstChild("Stock")
+					for _, p in stock and stock:GetDescendants() or {} do
+						if p:IsA("BasePart") and p.CanCollide then
+							p.CanCollide = false
+							n += 1
+						end
+					end
+					R(sh, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, DECK0, CLIMB_GUARD)
+					table.insert(done, string.format("shelving %d (%d goods)", i, n))
+				end
+			end
+		end
+	end
+	local fs = ds:FindFirstChild("FlourSacks")
+	if fs and fs:IsA("Model") and not fs:FindFirstChild("ClimbGuard") then
+		local n = 0
+		for _, p in fs:GetDescendants() do
+			if p:IsA("BasePart") and p.Name == "Sack" and p.CanCollide then
+				p.CanCollide = false
+				n += 1
+			end
+		end
+		local s = SACK_STACK
+		R(fs, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, s[5], CLIMB_GUARD)
+		table.insert(done, string.format("floor sacks (%d sacks)", n))
+	end
+	return "the dry store's guards: " .. (#done > 0 and table.concat(done, ", ") or "nothing to do")
 end
 
 local SECTIONS = {

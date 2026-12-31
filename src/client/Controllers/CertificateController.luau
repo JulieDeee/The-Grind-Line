@@ -47,6 +47,7 @@ local OVER_HUD, OVER_PHONE = 8, 11 -- (with the level-up card; the phone is 10)
 local AFTER_JOB_REWARD = 4.4
 local AFTER_EVENT_REWARD = 6
 local PICTURE_WAIT = 3 -- seconds it waits for its picture; then the plain paper will do
+local FIRST_TAP = 0.8 -- just come up, it takes no taps: one may be meant for a call that has gone (QA, 2026-12-31)
 local TICK = 0.1
 
 local player = Players.LocalPlayer
@@ -63,6 +64,7 @@ local begun: { [string]: boolean } = {} -- has been up: it comes back as soon as
 local pictures: { [string]: number } = {} -- asked for at; -math.huge once it's here
 local onJob = false
 local rewardUntil = 0
+local tapsFrom = 0
 local chime: Sound? = nil
 
 local function make(className: string, props: { [string]: any }, children: { Instance }?): any
@@ -268,7 +270,9 @@ local function draw()
 		Parent = foot,
 	}, { corner(12) })
 	go.Activated:Connect(function()
-		close()
+		if os.clock() >= tapsFrom then
+			close()
+		end
 	end)
 end
 
@@ -282,6 +286,7 @@ local function show(view: View, fromPhone: boolean)
 	gui.DisplayOrder = if fromPhone then OVER_PHONE else OVER_HUD
 	gui.Dim.Active = fromPhone -- the phone under it takes no taps; walking goes on otherwise
 	draw()
+	tapsFrom = if fromPhone then 0 else os.clock() + FIRST_TAP
 	gui.Enabled = true
 	if fromPhone or begun[view.id] then
 		return -- (it's back after a call: no second entrance)

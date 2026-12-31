@@ -198,7 +198,7 @@ later needs the live test version.**
 | 1 | **Money:** paid once, two quick taps, too little cash, a price that changed | Lune today (passing); Turn 5 in Play | Gameplay, QA |
 | 1b | **Closing the game at the moment of buying** | Live, with a test save | QA's list, Julie's phone |
 | 2 | **A real save:** level 16 or more, owned vehicles, furniture standing in the studio, a run of jobs behind it. Everything still there after buying; back after leaving and rejoining | A copy of such a save in Play, then live | Gameplay makes the copy, QA plays |
-| 2a | **The player's own record on the server still takes new values** on that save: Roblox allows 1,024 bytes of them a player, and a full one broke driving on 2026-12-19 | Measured in Turn 1's Play, and again after a purchase | Gameplay |
+| 2a | **The player's own record on the server still takes new values** on that save: Roblox allows 1,024 bytes of them a player, and a full one broke driving on 2026-12-19 | **Measured 2026-12-31 in Turn 1's Plays, passes:** 17 values, about 427 bytes, the same before and after buying a condo and at the wheel with a job running. Homes add nothing to it | Gameplay |
 | 2b | **A save from version 5 and one from before furniture** | Play | Gameplay |
 | 2c | **Buying while a vehicle is out,** and while a job is running | Turn 5 in Play | Gameplay, QA |
 | 3 | **Two players who own the same condo,** inside together: each sees only their own; both use the door; neither is stuck | Two-player Play first, then **two real people, live** | QA, then Julie and one other person |

@@ -915,34 +915,40 @@ local function homeHeader()
 	ui.headerOn = true
 	local rail = state.layout.kind == "Expanded"
 	ui.appTitle.Text = h.title
-	ui.appTitle.TextWrapped = true
 	pill.Text = h.note or ""
 	pill.BackgroundColor3 = if h.money then Color3.fromRGB(209, 250, 229) else Color3.fromRGB(226, 231, 237)
 	pill.TextColor3 = if h.money then Color3.fromRGB(6, 95, 70) else INK_MUTED
+	-- (On a small phone the letters come out a little wider than they measure, and the name's last word went:
+	-- "Find a"; Gameplay, 2026-12-31. So a twentieth to spare, and a name on one line is never wrapped.)
 	local function wide(says: string, size: number, font: Enum.Font): number
-		return TextService:GetTextSize(says, size, font, Vector2.new(1000, 100)).X
+		return TextService:GetTextSize(says, size, font, Vector2.new(1000, 100)).X * 1.05
 	end
 	if rail then
 		-- the name in one line or two, then the pill, above "Smaller" at the rail's foot
 		local lines = if wide(h.title, 16, ui.appTitle.Font) > RAIL - 14 then 2 else 1
 		local y = if state.h - 90 < 78 + lines * 18 then 44 else 50 -- (closer up on the shortest phone)
+		ui.appTitle.TextWrapped = lines == 2
 		ui.appTitle.TextSize = 16
 		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Top
 		ui.appTitle.Position = UDim2.fromOffset(10, y)
-		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, lines * 18)
+		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, lines * 18 + 4) -- (room for the last line's tails)
 		pill.AnchorPoint = Vector2.zero
 		pill.Position = UDim2.fromOffset(6, y + lines * 18 + 6)
 		pill.Visible = h.note ~= nil and state.h - 90 >= y + lines * 18 + 6 + 22
 	else
 		local taken = if h.note then wide(h.note, pill.TextSize, pill.Font) + 18 + 8 else 0
-		local room = state.layout.w - (if state.layout.full then 0 else BEZEL * 2) - 82 - 14 - taken
+		local room =
+			math.floor(state.layout.w - (if state.layout.full then 0 else BEZEL * 2) - 82 - 14 - taken)
 		local size = 22
 		while size > 15 and wide(h.title, size, ui.appTitle.Font) > room do
 			size -= 1
 		end
-		ui.appTitle.TextSize = size
+		-- (a longer one, "4 Willow Crescent", goes on two lines)
+		local two = wide(h.title, size, ui.appTitle.Font) > room
+		ui.appTitle.TextWrapped = two
+		ui.appTitle.TextSize = if two then 14 else size
 		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Center
-		ui.appTitle.Size = UDim2.fromOffset(room, 34)
+		ui.appTitle.Size = UDim2.fromOffset(room, if two then 38 else 34)
 		pill.AnchorPoint = Vector2.new(1, 0)
 		pill.Position = UDim2.new(1, -14, 0, 48)
 		pill.Visible = h.note ~= nil
@@ -1530,6 +1536,21 @@ local function showCall(call: CallInfo)
 	end)
 end
 
+-- (QA, 2026-12-31) A call can come up just as a finger comes down on something else: its answers stand where the
+-- level-up card's Continue does. For its first moment the phone's screen takes no taps. (It rings as before, and
+-- the strip over the road isn't part of it.)
+local CALL_FIRST_TAP = 0.5 -- seconds; the phone takes 0.28 of them to come up
+local function callComesUp()
+	local since = os.clock()
+	ui.callHeldAt = since
+	ui.callHold.Visible = true
+	task.delay(CALL_FIRST_TAP, function()
+		if ui.callHeldAt == since then
+			ui.callHold.Visible = false
+		end
+	end)
+end
+
 -- New call state from the server.
 local function setCalls(newState: unknown)
 	if type(newState) ~= "table" then
@@ -1549,6 +1570,7 @@ local function setCalls(newState: unknown)
 		-- (Home buying) Mr. Lockwood's call gives way; the phone it raised counts as raised by this one
 		local raised = putOtherCallAway(true)
 		showCall(ringing)
+		callComesUp()
 		if raised then
 			ring.autoOpened = true
 		end
@@ -1572,6 +1594,7 @@ local function buildCallView(screen: Instance)
 		Name = "CallView",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = C.White,
+		Active = true, -- (a tap beside a button doesn't press what's behind)
 		Visible = false,
 		ZIndex = 4,
 		Parent = screen,
@@ -1779,6 +1802,18 @@ local function buildCallView(screen: Instance)
 	ui.answerButton, ui.answerLabel = callButton("Answer", 0.73, C.Emerald, "📞", "Answer", function()
 		respond("Accept")
 	end)
+	-- over every call's screen for its first moment (callComesUp): it can't be seen, and it takes the taps
+	ui.callHold = make("TextButton", {
+		Name = "FirstMoment",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Selectable = false,
+		ZIndex = 6,
+		Visible = false,
+		Parent = screen,
+	})
 end
 
 -- Places the call screen's pieces for the phone's height: tall (the full phone), short (a smaller
@@ -2930,6 +2965,7 @@ local function overCall(draw: CallPage, mine: boolean, gone: () -> ()): ((keepUp
 	ui.otherView.Visible = true
 	holdToasts(true)
 	fit() -- (draws it, and sizes its status bar)
+	callComesUp()
 	if not state.open then
 		setOpen(true, true)
 	end
@@ -3509,6 +3545,7 @@ function PhoneController.Start()
 			setOpen(false)
 		elseif not driving() and not state.open then
 			setOpen(true, true)
+			callComesUp()
 		end
 	end)
 

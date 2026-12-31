@@ -2725,6 +2725,47 @@ test("the T&L Academy's new rooms and the Copper Spoon's dry store: no dust unde
 	end
 	eq(between, 17, "the dry store: three rows of dust between its shelves")
 end)
+test("the Copper Spoon's dry store can't be climbed: smooth guards round its shelves and sacks (QA, 2026-12-31)", function()
+	-- (World) With gaps between the goods, a player walking into a wall shelving climbed it like a ladder,
+	-- onto the walk-in's ceiling and over the kitchen's walls. Each shelving, and the floor's stack of sacks,
+	-- now stands in an invisible ClimbGuard over its own footprint (tools/westbridge-build/CopperSpoon.luau).
+	local src = require("@lune/fs").readFile("tools/westbridge-build/CopperSpoon.luau")
+	local num = "(%-?[%d%.]+)"
+	local x0 = tonumber(src:match("local B = { x0 = " .. num))
+	local deck = tonumber(src:match("local PARAPET, DECK0, DECK1 = [%d%.]+, " .. num))
+	local cold = tonumber(src:match("local COLD = " .. num))
+	local floor = tonumber(src:match("local FLOOR, APRON_Y = " .. num))
+	eq(x0 == -532 and deck == 17.4 and cold == 10.6 and floor == 0.8, true, "the builder's plan and heights read")
+	-- smooth and solid, never seen: one look for every guard
+	eq(src:find("local CLIMB_GUARD = { transparency = 1, collide = true, shadow = false }", 1, true) ~= nil, true, "the guards: invisible and solid")
+	-- the two wall shelvings, each guarded over its own footprint from the floor to the roof deck, in the
+	-- build and in the place (CS.dryGuards)
+	local w = { src:match("local DRY = { { " .. num .. ", " .. num .. ", " .. num .. ", " .. num .. ", 1 }, { " .. num .. ", " .. num .. ", " .. num .. ", " .. num .. ", %-1 } }") }
+	eq(#w, 8, "the two wall shelvings read")
+	local _, guards = src:gsub('R%(sh, "ClimbGuard", s%[1%], s%[2%], s%[3%], s%[4%], FLOOR, DECK0, CLIMB_GUARD%)', "")
+	eq(guards, 2, "each shelving's guard, in the build and in the place")
+	-- the guards end at the roof deck's underside (the deck is laid from DECK0 up), above the walk-in's
+	-- ceiling (COLD + 0.4): no top is left to stand on
+	eq(src:find('WB.rect(rf, "Deck", kx0, kz0, kx1, mz0, DECK0, DECK1, MEMBRANE)', 1, true) ~= nil, true, "the roof deck is laid from DECK0")
+	eq(deck > cold + 0.4, true, "the guards rise past the walk-in's ceiling to the deck")
+	-- their fronts are the boards' fronts: the way between them is as wide as before (8.8), and the dust's
+	-- floor stays clear of both
+	local westFace, eastFace = x0 + tonumber(w[3]), x0 + tonumber(w[5])
+	eq(math.abs(westFace - -496.4) < 1e-6 and math.abs(eastFace - -487.6) < 1e-6, true, "the guards' fronts are the boards' fronts")
+	local floorArea = Floors.BY_JOB.CopperSpoonSweep.areas[3]
+	eq(floorArea.x0 >= westFace and floorArea.x1 <= eastFace, true, "the dry store's dust clear of the guards")
+	-- the goods on the boards don't collide (the tins and jars are "tiny" props, which never did)
+	eq(src:find('loose((kind == "p" and n % 2 == 0) and CARTON2 or CARTON))', 1, true) ~= nil, true, "the cartons on the boards don't collide")
+	eq(src:find("(i + j) % 3 + 1, faces, true)", 1, true) ~= nil, true, "the sacks on the boards don't collide")
+	-- the floor's sacks: their guard is the dunnage's footprint (as Gameplay's dust test has it), up to the
+	-- stack's top, so it can be jumped onto but not climbed
+	local s = { src:match("local SACK_STACK = { " .. num .. ", " .. num .. ", " .. num .. ", " .. num .. ", FLOOR %+ 0%.2 %+ 3 %* 0%.37 }") }
+	eq(#s, 4, "the stack of sacks read")
+	eq(math.abs(x0 + tonumber(s[1]) - -495.75) < 1e-6 and math.abs(x0 + tonumber(s[3]) - -493.25) < 1e-6, true, "the sacks' guard on the dunnage's footprint")
+	eq(src:find('R(m, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, s[5], CLIMB_GUARD)', 1, true) ~= nil, true, "the sacks' guard in the build")
+	eq(src:find('R(fs, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, s[5], CLIMB_GUARD)', 1, true) ~= nil, true, "the sacks' guard in the place")
+	eq(src:find("{ Enum.NormalId.Front }, true)", 1, true) ~= nil, true, "the floor's sacks don't collide")
+end)
 test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	for jobId, want in
@@ -11150,6 +11191,7 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 			end,
 		},
 		task = { wait = coroutine.yield },
+		FIRST_TAP = 0.8, -- (tests/cardtaps.luau's)
 		render = function(card)
 			table.insert(drawn, card.to)
 		end,
@@ -36696,6 +36738,8 @@ require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 require("./rowing")({ test = test, eq = eq })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
+-- and the tap meant for a call that has just gone (Department 12, 2026-12-31)
+require("./cardtaps")({ test = test, eq = eq })
 -- and the helper (Gameplay, 2026-12-29)
 require("./helper")({ test = test, eq = eq })
 -- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
