@@ -112,7 +112,7 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 
 | Module | Studio now | Main |
 |---|---|---|
-| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 120415 / 849341743, f9f4d9a0eebc |
+| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 121387 / 240175898, 03d8442db774 |
 | `Client.Controllers.HomeApp` | 30527 / 1244692696, fea421d8a345 | 31317 / 1465589580, 76f58b488a54 |
 | `Client.Controllers.ShopApps` | 99788 / 1299754277, 2dc20f63d426 | 101500 / 390290127, 4599b792125d |
 | `Client.Phone.ShopView` | 22339 / 404766328, 8b9f3772b767 | 22839 / 2127890169, 30d4eb3d27ea |
@@ -154,6 +154,9 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
   (Level 16's field, $1,320). Calls that are in the game today look the same. **It goes into Studio with whichever turn comes first, this one or Level 16's:** the two have separate switches
   (Executive Development, 2026-12-31). In this turn it comes with main's file. If Level 16's turn is first, Studio gets its own copy with the same change, from branch `phone/call-total-studio`
   (439c3de8, not for main): 116225 / 1805079884, 66702b610690. That is then the "Studio now" figure in the table.
+- **And a second one** (Department 12, asked for by Executive Development, 2026-12-31): when a call comes up, the phone's screen takes no taps for its first half second. On a phone, Decline and Answer
+  stand where the level-up card's Continue does, so a call that began just before a tap could be declined or answered by accident. Every call on the phone is covered: a customer's, Mr. Lockwood's, and
+  one that brings the phone up as the player gets out of a vehicle. How long it rings, and the strip over the road, are as they were.
 - **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31), and so do the three interior modules and `InteriorService`. Anyone syncing from main leaves all 22 as they are in Studio, and adds no new module.
 - **A live fix to one of the 22 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
   for `PhoneController`, Transportation & Logistics too.
@@ -164,6 +167,8 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 **The order**
 1. In Edit: read the 22 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.
 2. A Play with the switch off: the Home app, Shopping's Buy bar and its purchase card, a customer's call, and the strip at the wheel are as they were.
+   - A call that starts under a finger, on the phone view held sideways: a level-up card up, a call made to ring (`RingNow`), and a tap on Continue's place at once. The call goes on ringing, neither
+     answered nor declined, and the card is still there after it. A second later Answer works. The same with a call that starts while an app is open.
 3. A Play with the switch on (in Play only), on three screens (a phone upright, a phone sideways, a computer):
    - Mr. Lockwood's call; the same while getting into the pickup, and into the forklift;
    - a condo from Find a Home to the key, Bring it, Live here, the design visit; the medal is announced once;

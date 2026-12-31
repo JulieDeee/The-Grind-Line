@@ -1179,6 +1179,7 @@ return function(T: { test: any, eq: any, bench: any })
 					.. "\n\tend\n\tif not vibrate then\n\t\tui.ringtone:Play()\n\tend\nend",
 				part("local function hideCall()", "\nend\n"),
 				part("local function respond(", "\nend\n"),
+				part("local CALL_FIRST_TAP = ", "\nend\n"), -- (and callComesUp)
 				part("local function setCalls(", "\nend\n"),
 				part("type CallPage =", "\n"),
 				part("local function overCall(", "\nend\n"),
@@ -1186,7 +1187,7 @@ return function(T: { test: any, eq: any, bench: any })
 				"return { over = overCall, calls = setCalls, open = setOpen, respond = respond, vibrate = toggleVibrate }",
 			}, "\n")
 			local function handset(open: boolean?): any
-				local p: any = { gone = 0, attributes = {}, heard = {} }
+				local p: any = { gone = 0, attributes = {}, heard = {}, now = 0, later = {} }
 				local state = { open = open == true, auto = false }
 				local ring = { id = nil, autoOpened = false }
 				local function view()
@@ -1206,6 +1207,7 @@ return function(T: { test: any, eq: any, bench: any })
 					keyHint = {},
 					otherView = view(),
 					callView = view(),
+					callHold = view(),
 					driveCall = view(),
 					ringtone = sound,
 					body = {},
@@ -1243,7 +1245,17 @@ return function(T: { test: any, eq: any, bench: any })
 					markCallsSeen = function() end,
 					renderApp = function() end,
 					UDim2 = { new = function() end },
-					task = { spawn = function() end },
+					os = {
+						clock = function()
+							return p.now
+						end,
+					},
+					task = {
+						spawn = function() end,
+						delay = function(seconds, fn)
+							table.insert(p.later, { at = p.now + seconds, fn = fn })
+						end,
+					},
 					player = {
 						GetAttribute = function(_, name)
 							return p.attributes[name]
@@ -1274,6 +1286,16 @@ return function(T: { test: any, eq: any, bench: any })
 					end
 				end
 				p.raise, p.respond, p.vibrate = made.open, made.respond, made.vibrate
+				-- is the phone's screen still taking no taps, this long after?
+				function p.covered(seconds: number): boolean
+					p.now += seconds
+					for i = #p.later, 1, -1 do
+						if p.later[i].at <= p.now + 1e-6 then
+							table.remove(p.later, i).fn()
+						end
+					end
+					return ui.callHold.Visible
+				end
 				return p
 			end
 
@@ -1380,6 +1402,49 @@ return function(T: { test: any, eq: any, bench: any })
 			quiet.vibrate()
 			quiet.vibrate()
 			eq(quiet.sound, false, "never for a call they made")
+
+			-- (QA, 2026-12-31) a call that comes up under a finger: no taps for its first moment, whoever rings and
+			-- whether the phone was up or down; half a second at most (Executive Development)
+			for _, was in { false, true } do
+				for who, rings in { customer = "customer", lockwood = "lockwood" } do
+					local new = handset(was)
+					eq(new.covered(1), false, "no call: the phone takes its taps")
+					new[rings](if who == "customer" then "c1" else nil)
+					eq(new.ui.callHold.Visible, true, `{who}: his first moment`)
+					eq(new.covered(0.45), true, `{who}: a tap already on its way`)
+					eq(new.covered(0.05), false, `{who}: then it can be answered`)
+					eq(new.state.open, true, `{who}: still ringing`)
+				end
+			end
+			local again = handset()
+			again.customer("c1")
+			again.covered(0.4)
+			again.customer("c1") -- (the server sends the same call again: a new badge, say)
+			eq(again.covered(0.1), false, "the same call doesn't start it again")
+			again.customer("c2")
+			eq(again.covered(0.3), true, "another one does")
+			again.customer("c3")
+			eq(again.covered(0.3), true, "and an older one's end doesn't end it early")
+			eq(again.covered(0.2), false, "")
+			-- it ends during the moment: a missed call, as ever
+			local gone = handset()
+			gone.customer("c1")
+			gone.covered(0.2)
+			gone.customer(nil)
+			eq(`{gone.state.open} {gone.ring.id} {gone.sound}`, "false nil false", "away again, and quiet")
+			eq(gone.covered(0.3), false, "and the phone is as it was")
+			-- getting out at the wheel with a call ringing brings the phone up
+			local out = handset()
+			out.set("DrivingRole", "Driver")
+			out.customer("c1")
+			eq(out.covered(2), false, "the strip over the road has rung a while")
+			out.set("DrivingRole", nil)
+			eq(
+				`{out.state.open} {out.covered(0.3)}`,
+				"true true",
+				"the phone comes up for it: its first moment"
+			)
+			eq(out.covered(0.2), false, "")
 		end
 	)
 

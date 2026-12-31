@@ -1526,6 +1526,21 @@ local function showCall(call: CallInfo)
 	end)
 end
 
+-- (QA, 2026-12-31) A call can come up just as a finger comes down on something else: its answers stand where the
+-- level-up card's Continue does. For its first moment the phone's screen takes no taps. (It rings as before, and
+-- the strip over the road isn't part of it.)
+local CALL_FIRST_TAP = 0.5 -- seconds; the phone takes 0.28 of them to come up
+local function callComesUp()
+	local since = os.clock()
+	ui.callHeldAt = since
+	ui.callHold.Visible = true
+	task.delay(CALL_FIRST_TAP, function()
+		if ui.callHeldAt == since then
+			ui.callHold.Visible = false
+		end
+	end)
+end
+
 -- New call state from the server.
 local function setCalls(newState: unknown)
 	if type(newState) ~= "table" then
@@ -1545,6 +1560,7 @@ local function setCalls(newState: unknown)
 		-- (Home buying) Mr. Lockwood's call gives way; the phone it raised counts as raised by this one
 		local raised = putOtherCallAway(true)
 		showCall(ringing)
+		callComesUp()
 		if raised then
 			ring.autoOpened = true
 		end
@@ -1775,6 +1791,18 @@ local function buildCallView(screen: Instance)
 	ui.answerButton, ui.answerLabel = callButton("Answer", 0.73, C.Emerald, "📞", "Answer", function()
 		respond("Accept")
 	end)
+	-- over every call's screen for its first moment (callComesUp): it can't be seen, and it takes the taps
+	ui.callHold = make("TextButton", {
+		Name = "FirstMoment",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Selectable = false,
+		ZIndex = 6,
+		Visible = false,
+		Parent = screen,
+	})
 end
 
 -- Places the call screen's pieces for the phone's height: tall (the full phone), short (a smaller
@@ -2926,6 +2954,7 @@ local function overCall(draw: CallPage, mine: boolean, gone: () -> ()): ((keepUp
 	ui.otherView.Visible = true
 	holdToasts(true)
 	fit() -- (draws it, and sizes its status bar)
+	callComesUp()
 	if not state.open then
 		setOpen(true, true)
 	end
@@ -3460,6 +3489,7 @@ function PhoneController.Start()
 			setOpen(false)
 		elseif not driving() and not state.open then
 			setOpen(true, true)
+			callComesUp()
 		end
 	end)
 

@@ -307,6 +307,30 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 		return out
 	end
 
+	-- (QA, 2026-12-31; when it comes and goes: tests/homepages.luau, "his call gives way")
+	test(
+		"the phone's call: its first moment covers Decline and Answer on every phone, and can't be seen",
+		function()
+			for _, shape in shapes() do
+				local p = open(shape[2])
+				local hold = p.ui.callHold
+				eq(hold.ClassName, "TextButton", "a button takes the taps before any under it")
+				eq(hold.Visible, false, `{shape[1]}: not there without a call`)
+				eq(`{hold.BackgroundTransparency} "{hold.Text}"`, '1 ""', "nothing to see")
+				eq(
+					hold.Parent == p.screen and p.ui.callView.Parent == p.screen,
+					true,
+					"beside the call's screen"
+				)
+				eq(hold.ZIndex > p.ui.callView.ZIndex, true, "and over it")
+				eq(hold.Size, roblox.UDim2.fromScale(1, 1), "all of it")
+				for _, name in { "declineButton", "answerButton" } do
+					eq(p.ui[name]:IsDescendantOf(p.ui.callView), true, name)
+				end
+			end
+		end
+	)
+
 	test("the phone's call: every job, customer and address fits on every phone", function()
 		local every = calls()
 		eq(#every > 250, true, `{#every} calls`)
