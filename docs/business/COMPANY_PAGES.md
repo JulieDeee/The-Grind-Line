@@ -1,7 +1,7 @@
 # A company on the phone and at the desks: content and words (Department 05, 2026-12-31)
 
-**Status: for Department 12 to draw. Julie hasn't seen any of these words.** She sees the drawings, the callers' lines and the ready names in **one set,** before anything is built. Nothing goes into the game
-or Studio.
+**Status: approved by Julie "so far" on 2026-12-31** (`docs/world/APPROVALS_2026-12-31.md`, item 16): the pages as drawn, every line in section 4, and the ready names. Julie looks again when it's built, before it opens.
+One change: an employee keeps 40% of what their stop pays, and the company 60%.
 
 - The plan is approved (`LEVEL_17_BUSINESS_PLAN.md`, section 13). What each page can ask the server for, and every refusal with its line, is in `COMPANY_STEP_1.md`, section 4.
 - **Department 12 decides how it looks,** and may shorten any words that don't fit. A change of meaning comes back to Department 05.
@@ -172,11 +172,11 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 - **The desk's jobs board before 18:** "Opens at Level 18".
 - **The desk's card:** two or three people, each with a picture and a name (**placeholders:** Julie chooses the looks and names), and:
   - "Does one extra stop on every visit, while you do yours."
-  - "Keeps 60% of what that stop pays. The company keeps 40%."
+  - "Keeps 40% of what that stop pays. The company keeps 60%."
   - "Works only while you do. No wages to pay when nobody's working."
   - "$2,500, once"
   - **Hire for $2,500** · Not now. Then "Are you sure?" with **Yes, hire** · Not yet
-- **Team afterwards:** the person, "14 stops · brought in $1,230 for the company", and "A second employee: Level 20"
+- **Team afterwards:** the person, "14 stops · brought in $1,848 for the company", and "A second employee: Level 20"
 
 ## 4. What the callers say
 
@@ -232,7 +232,7 @@ Six for each kind, 20 letters at the most. Plain names, as Julie likes them.
 
 No code, nothing uploaded and nothing in Studio before Julie has said yes.
 
-## 7. What Julie decides on this set
+## 7. What Julie decided on this set (all three: yes, 2026-12-31)
 
 | # | Question | My recommendation |
 |---|---|---|

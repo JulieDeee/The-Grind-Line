@@ -423,6 +423,9 @@ local function hour(logs, t, employees: number, pays: number, keep: number)
 	}
 end
 
+local KEEP = 0.6 -- the company's part of an employee's stop (Julie, 2026-12-31; it was 0.4)
+local BEFORE = 0.4
+
 local function money(x: number): string
 	local s = tostring(math.floor(x + 0.5))
 	return "$" .. (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
@@ -528,7 +531,7 @@ for _, level in { 15, 17, 18, 19, 20 } do
 		for _, kind in { "Grounds", "Cleaning", "Property", table.unpack(LATER) } do
 			local logs = read(level, kind)
 			if logs then
-				local c = hour(logs, t, 1, a0.pay, 0.4)
+				local c = hour(logs, t, 1, a0.pay, KEEP)
 				local own = c.cash - c.cut
 				print(
 					`| Owner, {kind} | {money(own)} | {pct(own, a.cash)} | {pct(own, b.cash)} | {math.floor(
@@ -548,7 +551,7 @@ for _, level in { 15, 17, 18, 19, 20 } do
 					c.cash,
 					b.cash
 				)} | {math.floor(c.xp)} | {string.format("%.1f", c.visits)} | {money(
-					c.visits * a0.pay * 0.4
+					c.visits * a0.pay * KEEP
 				)} | |`
 			)
 		end
@@ -559,16 +562,16 @@ end
 local LARGEST = 315 -- the proposed limit on what an employee's stop pays
 print("\n## Employees\n")
 print(
-	"Best: the dearest job of that kind the level has. Limit: a stop that pays $315. The smaller way: one employee, the company keeps 20%.\n"
+	"Best: the dearest job of that kind the level has. Limit: a stop that pays $315. The company keeps 60% (Julie, 2026-12-31); the last two columns are the 40% it was before.\n"
 )
 print(
-	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at the best, no limit | One, the smaller way | $2,500 back in | $2,500 back in, the smaller way |"
+	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at $250 | Two, all at the best, no limit | $2,500 back in | Two, at 40% | $2,500 back in, at 40% |"
 )
-print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 for _, level in { 18, 19, 20 } do
 	local today, none = read(level, "Today"), read(level, "Ordinary")
 	local pays = about(none).pay
-	for _, kind in { "Grounds", "Center" } do
+	for _, kind in { "Grounds", "Center", if level == 18 then "Property" else "Square" } do
 		local logs = read(level, kind)
 		for _, who in
 			{
@@ -585,14 +588,16 @@ for _, level in { 18, 19, 20 } do
 			local function with(n: number, stop: number, keep: number): string
 				return money(hour(logs, t, n, stop, keep).cash)
 			end
-			local one = hour(logs, t, 1, pays, 0.4)
-			local small = hour(logs, t, 1, pays, 0.2)
+			local one = hour(logs, t, 1, pays, KEEP)
+			local small = hour(logs, t, 1, pays, BEFORE)
 			print(
 				`| {level} | {kind} | {who[1]} | {money(hour(today, t, 0, 0, 0).cash)} | {with(0, 0, 0)} | {money(
 					one.cash
-				)} | {with(2, pays, 0.4)} | {with(2, LARGEST, 0.4)} | {with(2, 530, 0.4)} | {money(
-					small.cash
-				)} | {string.format("%.1f h", 2500 / one.cut)} | {string.format(
+				)} | {with(2, pays, KEEP)} | {with(2, LARGEST, KEEP)} | {with(2, 250, KEEP)} | {with(
+					2,
+					530,
+					KEEP
+				)} | {string.format("%.1f h", 2500 / one.cut)} | {with(2, pays, BEFORE)} | {string.format(
 					"%.1f h",
 					2500 / small.cut
 				)} |`
