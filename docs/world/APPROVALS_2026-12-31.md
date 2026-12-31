@@ -15,3 +15,8 @@
    - **The floor, read as (told to Julie):** oak, as drawn and recommended. Julie didn't name it. Grey vinyl is one setting (`AC.ROOM_FLOOR`) if Julie prefers it.
    - **The dry store, confirmed:** the middle shelf comes out with its stock. The wall shelves and the crate stay, and dust stays in that room.
    - **The jobs** (AcademyInside, AcademyCare, CopperSpoonSweep, CopperSpoonInside) are timed again. A pay change goes to Julie first, with old and new figures.
+
+3. **The bakery's name.** Verbatim: **"Buttercup Bakery"**. It's the bakery on Restaurant Row (site 17), and closes the question left open in `APPROVALS_2026-12-30.md`, item 8.
+   - **Checked (web, 2026-12-31):** a few small independent bakeries use the name or one like it (Buttercup Bakery in DeLand, Florida; Buttercup Bake Shop in New York). No game and no
+     trademark by that name turned up; the trademark register itself wasn't searched. The game's sign gets its own look, nothing like theirs.
+   - **Not answered by this:** the bank's name, and the drawings of sites 17, 18 and 22.
