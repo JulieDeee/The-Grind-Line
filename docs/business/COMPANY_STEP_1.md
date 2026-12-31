@@ -61,6 +61,7 @@ Companies = {
 | **Everything's saved by name, never by number** (stops, contracts, customers, units) | A changed list can't mark the wrong one done |
 | **The full price is saved with each purchase** | Anything decided later about giving money back can use it |
 | **The books only record. They never pay** | The job pays, as it does today. If the books were ever wrong, no money would be |
+| **The books count each job's pay, without tips** | A contract's total does too, and wages are 60% of the pay. The Wallet lists tips on a line of their own already |
 | **"Kept" is worked out, not saved** | Two numbers can't disagree |
 | **Nothing goes on the player's attributes** | They're full, and other players could read them |
 
