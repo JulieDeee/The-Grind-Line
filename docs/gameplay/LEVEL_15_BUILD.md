@@ -1,7 +1,7 @@
 # Level 15: where the build stands
 
-*(Gameplay Development, 2026-12-28, overnight. The plan Julie approved is `LEVEL_15_IDEAS.md`. Everything here is on main behind `Levels.LEVEL_15`, off.
-The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, on top of version 152. Players see none of it.)*
+*(Gameplay Development, 2026-12-28, overnight. The plan Julie approved is `LEVEL_15_IDEAS.md`. The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, on top of version 152.
+**Switched on 2026-12-31 in version 170**, with rowing, on Julie's word; players have it once Julie publishes that version. The helper stays off.)*
 
 ## Built
 
@@ -40,6 +40,10 @@ on main and in Studio, switched off, and every stop is timed twice and fits (202
 
 *(Gameplay, 2026-12-31. **Only on Julie's word**, at a turn Executive Development names. Everything Level 15 needs is in version 166 already, and QA played
 it there with the switches on: `LEVEL_15_ON_QA.md`. Opening it changes two words in two scripts.)*
+
+*(**Done, 2026-12-31.** Julie: "Yes, open it" (`docs/world/APPROVALS_2026-12-31.md`). Saved at 04:28 as **version 170**, for Julie to publish; the way back is version 168.
+One Play before the save, on the simulated iPhone 17 Pro with a new Studio save: "Opens at Level 15" on the deck at Level 14, Level 15 at exactly 6,500 XP, its card with the
+rowing line, then the Row button and a boat out on the water, and no game errors.)*
 
 **Best in a save of its own:** the save before it holds everything else that's ready. Going back to that one then takes back Level 15 and nothing more.
 
@@ -344,8 +348,8 @@ chairs, bench and windows.
 
 ## Waiting for Julie
 
-*(2026-12-31. Department 12's pages, Mr. Langford's look, the four notices and the two big lawns are all approved and in the game, switched off.)*
+*(2026-12-31. Department 12's pages, Mr. Langford's look, the four notices and the two big lawns are all approved and in the game.)*
 
-1. **Opening Level 15,** and rowing with it.
+1. **Publishing version 170,** which opens Level 15 and rowing.
 2. **Landscaping Level 8 or 7** for the regular work. Built with 8, Julie's choice; it's one number.
 3. **The helper:** the look, and the wording for hiring one. It has its own switch and doesn't hold Level 15.
