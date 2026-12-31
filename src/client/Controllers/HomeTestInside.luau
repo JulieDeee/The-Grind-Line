@@ -11,6 +11,9 @@
 -- and so is the list of what stands where, Interiors.TEST_FURNISHING. Until those two calls exist,
 -- this does nothing.
 --
+-- While homes are for sale (Levels.HOMES_FOR_SALE) this does nothing either (2026-12-31): a tester sees
+-- A2 as any buyer does, and no test look can cover their own paint.
+--
 -- On the pre-launch removal list with HomeTestEntry and HomeTestService: remove this file and its
 -- line in init.client.luau.
 
@@ -20,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
 local Interiors = require(ReplicatedStorage.Shared.Config.Interiors)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
 local HomeTestEntry = require(script.Parent.HomeTestEntry)
 local InteriorController = require(script.Parent.InteriorController)
@@ -296,7 +300,7 @@ local function build()
 end
 
 function HomeTestInside.Start()
-	if not (draw.showTest and draw.endTest) then
+	if (Levels :: any).HOMES_FOR_SALE == true or not (draw.showTest and draw.endTest) then
 		return
 	end
 	if not game:IsLoaded() then

@@ -352,6 +352,36 @@ return function(t)
 		eq(w.untouched(), "as built", "the map, afterwards")
 	end)
 
+	test(
+		"the testers' look in A2 is off while homes are for sale, on the screen and on the server",
+		function()
+			for path, name in
+				{
+					["src/client/Controllers/HomeTestInside.luau"] = "HomeTestInside",
+					["src/server/Services/HomeTestService.luau"] = "HomeTestService",
+				}
+			do
+				local source = fs.readFile(path)
+				local a = source:find(`function {name}.Start()`, 1, true)
+				local _, b = source:find("\n\tend\n", a, true) -- Start's first check
+				for _, on in { true, false } do
+					local went = luau.load(
+						`local {name}, went = \{}, false\n{source:sub(a, b)}\twent = true\nend\n{name}.Start()\nreturn went`,
+						{
+							environment = {
+								Levels = { HOMES_FOR_SALE = on },
+								draw = { showTest = true, endTest = true },
+								game = { PlaceId = 1 },
+								TEST_PLACE = 1,
+							},
+						}
+					)()
+					eq(went, not on, `{name}, for sale: {on}`)
+				end
+			end
+		end
+	)
+
 	test("the testers' entry leaves the apartments alone while homes are for sale", function()
 		local source = fs.readFile("src/client/Controllers/HomeTestEntry.luau")
 		eq(

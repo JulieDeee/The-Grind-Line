@@ -166,7 +166,9 @@ From the builder's own numbers (`Residential.luau`, AP); the turn reads them in 
 - **The owner's doors, for Turn 3:**
   - Add the new script `Client.Controllers.HomeDoors`, and its line in `Client` (init), after HomeController's. **The line isn't on main yet, on purpose:** a list that names a script Studio doesn't have
     would stop every script after it.
-  - `HomeTestEntry` changes with it: it leaves the apartments alone while homes are for sale.
+  - `HomeTestEntry`, `HomeTestInside` and `HomeTestService` change with it: while homes are for sale they leave the apartments alone.
+  - Interior Design keeps a bought home's lights on while its owner is on the balcony. **Today they go off about a stud out.** On a branch for Turn 3, with a test. A terrace joins the same rule when its
+    home's plan is written (block B, the townhomes): Residential lists it as a room for "Outdoor", as the balcony is.
   - Gameplay's visit calls `HomeDoors.setVisit(homeId)`, and `setVisit(nil)` when it's over. The doors then stay theirs until they're out, so nobody is ever shut in.
   - To play: in and out of A2 and A3, on foot; Leave from inside, from the balcony and in a doorway; the clear walls on the balcony; a phone's Open buttons in the hall and on the landing.
 - **The doors open on the player's own screen only,** as the testers' do, so the server has no door to move. It says whose doors open (`HomeService.homesOf`, and the home being visited).
@@ -183,7 +185,7 @@ home's floor, so in Turn 3 it's walked from the street, up the stairs and throug
 only the owner can go in. Section F's work is made so that a guest can be added to a household later.
 
 **The testers' visit has to step aside.** It draws its own rooms in A2, so an owner who is also a tester would see the test look over their own paint. The test entry
-already leaves the apartments alone while homes are for sale (on disk); the Look switch has to do the same in Turn 3. Until then a test purchase is A4, or A3 for the mirror.
+leaves the apartments alone while homes are for sale, and the Look switch and its models stay off (on disk, for Turn 3). Until then a test purchase is A4, or A3 for the mirror.
 
 ## 4. The tests
 
