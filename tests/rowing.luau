@@ -137,6 +137,67 @@ return function(given)
 		eq(longest > 105, true, "the long one is near 2 minutes")
 	end)
 
+	-- (Julie, 2026-12-31: "i couldnt tell which way to go especially when i was supposed to go to the yellow bouy in the
+	-- middle") The gold arrows on the water
+	local BoatGuide = require("../src/shared/Util/BoatGuide")
+	test("the way to the next buoy: over its line on the right side, on toward the one after, and off the shore", function()
+		for _, course in Boats.COURSES do
+			local gates, from = Boats.gates(course), LAKE.start
+			for i, g in gates do
+				local way = BoatGuide.way(LAKE, gates, i, Boats.PASS, LAKE.start, from)
+				assert(way, `{course.id}: a way to buoy {i}`)
+				local crossed = 0
+				local last = from
+				for k, p in way.points do
+					eq(clear(p.x, p.z) >= BoatGuide.CLEAR, true, `{course.id} {i}: {clear(p.x, p.z)} from the shore`)
+					eq((p.x - last.x) ^ 2 + (p.z - last.z) ^ 2 < 1.05, true, "no gap in it")
+					if k <= way.gate + 1 and BoatDrive.passed(g, last.x, last.z, p.x, p.z) then
+						crossed += 1
+					end
+					last = p
+				end
+				eq(crossed, 1, `{course.id}: it crosses buoy {i}'s line once`)
+				eq(way.gate < 36 and #way.points > way.gate + 4, true, `{course.id} {i}: no loop, and it leads on`)
+				from = way.points[way.gate]
+			end
+		end
+		-- the middle buoy's words: to the west half the first time, to the east half the second
+		local eight = Boats.gates(Boats.COURSES[3])
+		eq(BoatGuide.after(eight, 13, Boats.PASS, LAKE.start), "left")
+		eq(BoatGuide.after(eight, 18, Boats.PASS, LAKE.start), "right")
+		eq(BoatGuide.after(eight, 23, Boats.PASS, LAKE.start), "left")
+		-- the pointer: 0 is up the screen, + to the right (heading 0 is east, so south is on the right)
+		near(BoatGuide.bearing(0, 0, 0, 10, 0), 0, 0.01, "ahead")
+		near(BoatGuide.bearing(0, 0, 0, 0, 10), 90, 0.01, "right")
+		near(BoatGuide.bearing(0, 0, math.pi / 2, 10, 0), -90, 0.01, "left")
+	end)
+
+	test("a rower who only follows the arrows on the water rows every course, and finds the way back after a mistake", function()
+		for _, course in Boats.COURSES do
+			for k = 1, 2 do
+				local r = Rower.led(course, Rower.STYLES[k], 7919)
+				while not r.done and r.time < 200 do
+					Rower.follow(r, 1 / 60)
+				end
+				eq(r.done and r.time < 121, true, `{course.name}: {r.time} s`)
+				eq(r.longest < 7, true, `{course.name}: at most {r.longest} s between two buoys`)
+			end
+		end
+		-- in the Figure Eight, from the buoy before the middle to the one after it: they look away and row straight on,
+		-- or lean the wrong way
+		for turn = 12, 14 do
+			for _, steer in { 0, 1, -1 } do
+				for _, seconds in { 2, 5 } do
+					local r = Rower.led(Boats.COURSES[3], Rower.STYLES[2], 7919, { turn = turn, seconds = seconds, steer = steer, after = 1 })
+					while not r.done and r.time < 200 do
+						Rower.follow(r, 1 / 60)
+					end
+					eq(r.done and r.longest < 21, true, `buoy {turn}, {steer} for {seconds} s: {r.longest} s to the next`)
+				end
+			end
+		end
+	end)
+
 	test("the boats' models: their oarlocks and oars are where the server's rig has them", function()
 		local kit = require("@lune/fs").readFile("tools/westbridge-build/VehicleKit.luau")
 		local L, F = Boats.FIT.lock, Boats.FIT
