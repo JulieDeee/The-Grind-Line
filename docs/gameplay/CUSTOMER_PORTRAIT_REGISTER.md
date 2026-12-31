@@ -139,9 +139,9 @@ covers the uploads, Julie, verbatim: "yes i like those 4 you pickd". Each file i
 | Customer | Role | Number | File | Asset |
 |---|---|---|---|---|
 | Ms. Sterling | Fountain Coffee's owner | 33 | `customer_sterling.png` | 130487845825718 (uploaded 2026-12-27) |
-| Ms. Nakamura | Buttercup Bakery's owner | 45 | `customer_nakamura.png` | not uploaded yet |
-| Mr. Romano | Piazza Kitchen's owner | 8 | `customer_romano.png` | not uploaded yet |
-| Mr. Marshall | WB Grill's owner | 68 | `customer_marshall.png` | not uploaded yet |
+| Ms. Nakamura | Buttercup Bakery's owner | 45 | `customer_nakamura.png` | 113267745946902 (uploaded 2026-12-31) |
+| Mr. Romano | Piazza Kitchen's owner | 8 | `customer_romano.png` | 92908787407937 (uploaded 2026-12-31) |
+| Mr. Marshall | WB Grill's owner | 68 | `customer_marshall.png` | 135083003886629 (uploaded 2026-12-31) |
 
 # Part 2: RETIRED, the photorealistic library (history only)
 
