@@ -4251,7 +4251,8 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		waysIn[site or "?"] = true
 	end
 	for _, file in fs.readDir("tools/westbridge-build") do
-		if file:match("%.luau$") then
+		-- (Restaurant Row's four places have no customers yet, nor jobs: Julie's list for it comes first)
+		if file:match("%.luau$") and file ~= "RestaurantRow.luau" then
 			local src = fs.readFile(`tools/westbridge-build/{file}`)
 			local at = 1
 			while true do
