@@ -79,6 +79,7 @@ export type Kind =
 	| "Stack"
 	| "Scrub" -- (Level 12) grime scrubbed off a restroom's toilets and sinks
 	| "Forklift" -- (Level 14) a pallet set down in its place with a forklift (JobDef `pallets`)
+	| "Visit" -- (Level 16) a dog at home let out, its bowls filled, its ball thrown (Config/DogVisits)
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -142,6 +143,7 @@ export type Step = {
 	-- (Level 13) "Painted": the paint on a car park's ground (Config/PaintedGround), each step a coat.
 	-- (Level 14) "Boards": the back fence of a Westbridge home (Config/WorkSites `fence`), the side
 	-- toward the house. "Pallets": the job's pallets, moved with a forklift, a spot each.
+	-- (Level 16) "Visits": what's done at each dog's home (Config/DogVisits), each by a button of its own.
 	surface: (
 		"Car"
 		| "Window"
@@ -156,6 +158,7 @@ export type Step = {
 		| "Painted"
 		| "Boards"
 		| "Pallets"
+		| "Visits"
 	)?,
 	route: ("Collect" | "Out" | "Extras" | "Places" | "Back" | "Delivery")?,
 	-- (Level 12) A job's own stops for a "Route" step, in order (world studs; y: a floor's height,
@@ -249,6 +252,9 @@ export type JobDef = {
 	quiets: { string }?,
 	-- (Level 15) Older jobs that plant the same beds: the flowers they left there go as this one's work starts.
 	replants: { string }?,
+	-- (Level 16) A customer doesn't bring it up on their next call: "{last} looked sharp all week" is about a car or a
+	-- lawn, not about dogs (Util/Dialogue).
+	unsaid: boolean?,
 	-- (Level 15) A stop of a whole property (Config/Properties): it never rings by itself.
 	stopOf: string?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
@@ -5084,6 +5090,42 @@ do
 	Jobs[id].led = true -- (the guide goes on to what's left of so big a lawn)
 	Jobs[id].stopOf = "CenterField"
 end
+
+-- (Level 16: docs/gameplay/LEVEL_16_PLAN.md section 3) Dog Visits (Julie, 2026-12-28: "level 16 works."): five dogs
+-- at home while their owners are at work, "fresh water and food, a little play". Everything counts, so there's nothing
+-- to leave out for a smaller tip. Its time is the approved list's until it's timed in Studio.
+Jobs.DogVisits = {
+	id = "DogVisits",
+	displayName = "Dog Visits",
+	work = "dog visits",
+	done = "the dogs' visits",
+	unsaid = true,
+	place = "Willow Crescent and Linden Court",
+	led = true,
+	order = 221,
+	unlockLevel = 16,
+	pending = LEVEL_16_WAITS,
+	pay = 315,
+	xp = 225,
+	skills = { AnimalCare = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	minSeconds = 65,
+	completionThreshold = 1,
+	lasting = false,
+	steps = {
+		{
+			label = "Visit the five dogs",
+			kind = "Visit",
+			tool = "Hands",
+			surface = "Visits",
+			cellSize = 1,
+			coverage = 1,
+			reach = 7,
+			ahead = 0,
+			maxPerSecond = 2,
+		},
+	},
+}
 
 -- M8. What each takes the place of.
 for id, bigger in

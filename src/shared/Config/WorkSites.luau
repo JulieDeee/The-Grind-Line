@@ -12,6 +12,7 @@
 local EventLayouts = if script
 	then require(script.Parent.EventLayouts)
 	else (require :: any)("./EventLayouts")
+local DogVisits = if script then require(script.Parent.DogVisits) else (require :: any)("./DogVisits")
 
 export type Area = { x0: number, x1: number, z0: number, z1: number, y: number } -- y: the top
 
@@ -854,5 +855,17 @@ WorkSites.LIST = {
 		},
 	},
 } :: { Site }
+
+-- (Level 16) Dog Visits: a small place before each of the five dogs' homes, the same for the three who may call. The
+-- dogs are only on the screen of the player who's there, so players on different callers' visits don't wait.
+for _, address in { "Westbridge Auto Service", "Economy Motors", "Fernway Property Care" } do
+	table.insert(WorkSites.LIST, {
+		address = address,
+		jobId = "DogVisits",
+		areas = DogVisits.areas(),
+		called = "Willow Crescent and Linden Court",
+		property = `Dog visits for {address}`,
+	})
+end
 
 return WorkSites

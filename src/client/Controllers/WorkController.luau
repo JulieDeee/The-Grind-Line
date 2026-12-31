@@ -2023,6 +2023,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 					or step.surface == "Layout"
 					or step.surface == "Painted" -- (each coat at the paint's own height)
 					or step.surface == "Boards"
+					or step.surface == "Visits" -- (Level 16: a porch's own height)
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]
@@ -2286,8 +2287,16 @@ function WorkController.Start()
 		-- (Milestone 7A) a delivery route's package is handed over on foot, never from the bike
 		local fromBike = step ~= nil and step.kind == "Drop" and player:GetAttribute("Riding") == true
 		-- (Level 14) nor does walking past a pallet put it away: the forklift does (JobService); and a dog walk's
-		-- favorite places count by standing still at them, which the server watches
-		if step and range and not fromBike and step.kind ~= "Forklift" and not step.stand then
+		-- favorite places count by standing still at them, which the server watches. (Level 16) And what's done for
+		-- a dog at home has a button of its own (DogVisitController)
+		if
+			step
+			and range
+			and not fromBike
+			and step.kind ~= "Forklift"
+			and step.kind ~= "Visit"
+			and not step.stand
+		then
 			local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
 			local body = (root.Parent :: Instance):FindFirstChildOfClass("Humanoid")
 			local feetY = Grid.feetY(root.Position.Y, root.Size.Y, if body then body.HipHeight else nil)

@@ -34,6 +34,7 @@ MessageTexts.FAMILY = {
 	LakeDogWalk = "Pack",
 	NeighborhoodDogWalk = "Pack",
 	BigNeighborhoodWalk = "Pack", -- (Level 15)
+	DogVisits = "Visits", -- (Level 16)
 	WindowCleaning = "Windows",
 	GroceryDelivery = "Delivery",
 	HardwareDelivery = "Delivery",
@@ -296,6 +297,17 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for taking the dogs out today.",
 			"The dogs enjoyed their walk. Thanks!",
+		},
+	},
+	-- (Level 16: Julie sees these with the callers' lines)
+	Visits = {
+		great = {
+			"Full bowls and five happy dogs. Thank you!",
+			"The dogs were so happy when we got home. Thank you!",
+		},
+		good = {
+			"Thanks for looking in on the dogs today.",
+			"The dogs were glad of the company. Thanks!",
 		},
 	},
 	Windows = {

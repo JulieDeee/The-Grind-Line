@@ -118,7 +118,8 @@ AchievementLogic.STATS = {
 
 -- (Level 11) How many of `customers` (Config/NPCs ids) the player has finished a job for: any of
 -- the customer's jobs (`npcs[id].jobs`) finished at least once in the saved jobs by job
--- (Stats.ByJob). The NPCs come in as an argument, as the achievement list does.
+-- (Stats.ByJob). The NPCs come in as an argument, as the achievement list does. (Level 16) A job two of them call
+-- about (Dog Visits) counts for neither: the saved jobs don't tell whose it was.
 function AchievementLogic.customersServed(
 	data: any,
 	customers: { string },
@@ -129,11 +130,17 @@ function AchievementLogic.customersServed(
 	if type(byJob) ~= "table" then
 		return 0
 	end
+	local callers: { [string]: number } = {}
+	for _, id in customers do
+		for _, jobId in if npcs[id] then npcs[id].jobs else {} do
+			callers[jobId] = (callers[jobId] or 0) + 1
+		end
+	end
 	local served = 0
 	for _, id in customers do
 		local npc = npcs[id]
 		for _, jobId in if npc then npc.jobs else {} do
-			if count(byJob[jobId]) > 0 then
+			if count(byJob[jobId]) > 0 and callers[jobId] == 1 then
 				served += 1
 				break
 			end

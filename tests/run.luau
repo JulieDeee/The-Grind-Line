@@ -77,8 +77,8 @@ local EVENTS: { [string]: number } = {
 	TentParty = 18,
 	PartyFood = 18,
 }
--- (Level 16) the next two big lawns, the same
-local LAWNS: { [string]: number } = { TrailGrounds = 16, TheGreen = 16 }
+-- (Level 16) the next two big lawns, and the dogs at home, the same
+local LAWNS: { [string]: number } = { TrailGrounds = 16, TheGreen = 16, DogVisits = 16 }
 -- (Levels 17 to 19) and car care
 local CAR_CARE: { [string]: number } = {
 	AutoSpaContractFive = 17,
@@ -1190,7 +1190,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
 			local untimed = EVENTS[jobId] or LAWNS[jobId] or CAR_CARE[jobId]
 			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 15`)
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 16`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1398,6 +1398,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		HarvestInside = 13, ProduceInside = 13, JunctionInside = 13, SawyerInside = 13,
 		TravelCenterInside = 14, SpaInside = 13, HarvestGrounds = 14, ProduceGrounds = 13,
 		JunctionGrounds = 13, SawyerGrounds = 13, TravelCenterGrounds = 13,
+		DogVisits = 16,
 		-- the four Level 12 businesses', Town Hall's and the two homes'
 		StarLaundryInside = 13, BrightwaterInside = 13, LakesideInside = 13, CopperSpoonInside = 13,
 		StarLaundryGrounds = 13, BrightwaterGrounds = 13, LakesideGrounds = 13, CopperSpoonGrounds = 13,
@@ -1455,7 +1456,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 112, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns and the field's three stops, car care's eight; every other one is measured and priced")
+	eq(nPending, 113, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -5888,7 +5889,7 @@ test("what customers say", function()
 								`{id}: "{template}" with "{job.work}"`
 							)
 						end
-						if job.done:find("[^s]s$") then
+						if job.done:find("[^s]s$") and not job.unsaid then -- (unsaid: never filled in, Util/Dialogue)
 							for _, verb in { " was ", " is ", " looks ", " still looks " } do
 								eq(
 									template:find("{last}" .. verb, 1, true),
@@ -14738,7 +14739,8 @@ test("Known Around Westbridge: a job for each of Level 11's 12 customers, past j
 				-- it whoever calls: it counts for Mrs. Bennett either way)
 				local walk = DogWalks.WALKS[jobId]
 				local shared = walk ~= nil and walk.calls.Bennett ~= nil
-				if not shared and (table.find(twelve, id) or table.find(twelve, owner[jobId])) then
+				-- ((Level 16) Dog Visits is Mr. Ellis's, Ms. Young's and Mr. Langford's: it counts for none of them)
+				if not shared and jobId ~= "DogVisits" and (table.find(twelve, id) or table.find(twelve, owner[jobId])) then
 					eq(owner[jobId], nil, `{jobId}: one customer's`)
 				end
 				owner[jobId] = id
@@ -14760,6 +14762,8 @@ test("Known Around Westbridge: a job for each of Level 11's 12 customers, past j
 	local data = { Stats = { ByJob = byJob }, Achievements = {} }
 	eq(AchievementLogic.customersServed(data, twelve, NPCs :: any), 2, "two served")
 	eq(AchievementLogic.customersServed({}, twelve, NPCs :: any), 0, "a blank save")
+	local visits = { Stats = { ByJob = { DogVisits = 3 } } }
+	eq(AchievementLogic.customersServed(visits, twelve, NPCs :: any), 0, "(Level 16) whose the dog visits were, nobody knows")
 	local function served(): { [string]: number }
 		return { WestbridgeCustomers = AchievementLogic.customersServed(data, twelve, NPCs :: any) }
 	end
@@ -36407,6 +36411,8 @@ require("./rowingphone")({ test = test, eq = eq, activated = _G.activated })
 require("./porches")({ test = test, eq = eq })
 -- and opening Level 15 and closing it again, for a player already at Level 14 (Gameplay, 2026-12-31)
 require("./level15open")({ test = test, eq = eq })
+
+require("./level16")({ test = test, eq = eq })
 test("the Certification Office: its desk's button covers the desk's front and leaves the side door its Open", function()
 	-- where they stand in the place (x, z): the desk's ServicePoint, 9 by 3.2, and the way out through the side door
 	local desk, halfX, halfZ = { x = 82, z = -84 }, 4.5, 1.6
