@@ -5,8 +5,8 @@
 -- in Util/DogVisitRules, the same for the server and the screen.
 --
 -- The places are from the homes' builders (tools/westbridge-build/Residential.luau; the porches as Config/Porches has
--- them), in studs; read from the map in Studio on 2026-12-31, clear of the trees, the lamp and the walls. Pure data, no
--- Roblox APIs.
+-- them), in studs; read from the map in Studio on 2026-12-31, clear of the trees, the lamp and the walls, and gone over
+-- by Residential the same day (Duke's straight run, and Skip off the ramp's line). Pure data, no Roblox APIs.
 
 local Porches = require("./Porches")
 
@@ -83,19 +83,19 @@ DogVisits.HOMES = {
 		faces = { 0, 1 },
 		food = { -427, 0.32, -976.4 },
 		water = { -425.6, 0.32, -976.4 },
-		by = { -433.5, -972.5 },
-		grass = { -437, -968.6 },
-		ball = { -446.5, -967.5 }, -- (between the street lamp and the bench)
+		by = { -433, -969.5 },
+		grass = { -437, -969.5 },
+		ball = { -447, -969.5 }, -- (straight along, between the street lamp and the bench)
 		stand = { -431.4, 0.3, -973.6 },
 	},
 	-- Skip waits on the landing before block A's entrance, and plays on the courtyard's lawn.
 	{
 		npcId = "Young",
 		at = "Linden Court Apartments",
-		dog = { -340.4, 0.32, -965.2 },
+		dog = { -337.6, 0.32, -965 },
 		faces = { 1, 0 },
-		food = { -337.2, 0.32, -965.9 },
-		water = { -337.2, 0.32, -964.5 },
+		food = { -337.2, 0.32, -966.4 },
+		water = { -337.2, 0.32, -963.6 },
 		grass = { -331, -955 },
 		ball = { -323, -953 },
 		stand = { -343, 0.32, -964.2 },

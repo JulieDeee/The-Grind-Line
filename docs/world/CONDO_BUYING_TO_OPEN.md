@@ -8,8 +8,8 @@ Julie approved both on 2026-12-27. This page says what's left, in which order, a
 - **Julie can walk the first condo now.** It's in the live version (170), for the owner and listed testers. Nothing has to be built for that visit.
 - **The server part, the pages and a bought home's inside can go into Studio switched off, before Julie's yes.** All 22 scripts where Studio has its own copy are
   explained: main's are Studio's plus home buying's own changes, so no live fix is lost.
-- **Five pieces are still to be built before a player can really use a condo** (section 3). The one that stops everything: no door opens
-  for an owner. A bought home's inside is on main since today.
+- **Four pieces are still to be built before a player can really use a condo** (section 3). The owner's doors are on main,
+  switched off and not tried in Studio. A bought home's inside is on main too.
 - **Condos can open with "keep both" only.** Trade-in can come later without changing the saves, with one small number worth saving from day one (section 6).
 
 **The gates, none of which this page moves**
@@ -18,6 +18,23 @@ Julie approved both on 2026-12-27. This page says what's left, in which order, a
 - Nothing is uploaded without Julie's yes for that item. Julie sees Mr. Lockwood's and Ms. Costa's 3D looks first.
 
 ## 1. The first condo's inside (A2)
+
+### Julie's way in
+
+On the live version, with the phone account that's a tester:
+1. Go to **Linden Court Apartments** in Westbridge.
+2. At the glass entrance, tap **Open**.
+3. Go up to the **2nd floor**. At the condo door that shows a button, tap **Open**. That's Condo A2.
+4. Look around. The **Look** button in the top corner changes the style. **Keep it plain** is what a buyer gets.
+5. The balcony door has an **Open** button too.
+
+Nothing is saved or paid. No button at a door? Wait a moment and step closer.
+
+**Two things to tell us afterwards:**
+- Is the condo finished, the silver kitchen included?
+- Which places should hold decorations and furniture? Our twelve suggestions are in section 7, number 2.
+
+(For us: the button says "Test entry". A change of look can take about three seconds the first time. If no button comes at all, `/console` prints one line that says why.)
 
 ### What's there
 The whole flat, live for testers: kitchen A, the bathroom with the towel rail and mirror edge, laundry closet, bedroom, smooth walls, floors,
@@ -38,16 +55,6 @@ Nothing to build. It needs Julie's word on:
 - **For Julie to know on the visit:** the wardrobe, chest, dressing table and table look the same in all three looks, because only the first
   look's were made. The switch shows the silver metal only.
 
-### How Julie walks it on the live version
-1. Open Grind Line Test on the phone, with the owner's account or the listed tester's.
-2. Go to Linden Court Apartments in Westbridge. At the glass entrance, tap **Open** (it says "Test entry").
-3. Take the stairs to the 2nd floor. At A2's front door, tap **Open**.
-4. Inside, a button at the top reads **"Look: Modern Comfort"**. Tap it to change to Urban Living, Natural Retreat or **Keep it plain**. Plain is
-   exactly what a buyer gets. The first change to a look can take about three seconds.
-5. The balcony door opens the same way. Nothing is saved or paid, and other players see none of it.
-
-If no **Open** button comes, wait until the save has loaded, then step closer. If it still doesn't come, `/console` prints one line that says why.
-
 **The yes to ask for is about all four condos in block A.** A2 and A4 are the same; A3 and A5 are the mirror image. The mirror has never been looked at
 in Studio, so Interior Design takes a picture of A3 in Turn 2 and it goes with the question or right after it.
 
@@ -57,7 +64,7 @@ Every turn starts when Executive Development names it, claims the "IN STUDIO NOW
 
 | Turn | What | Who | Needs first | Players see |
 |---|---|---|---|---|
-| **1** | All of main's home buying, switched off: a bought home's inside included: 22 changed scripts, 11 new | Gameplay, with Department 12 and Interior Design | The Academy's turn and its save | Nothing new |
+| **1** | All of main's home buying, switched off, a bought home's inside included: 22 changed scripts, 11 new | Gameplay, with Department 12 and Interior Design | The coming save | Nothing new |
 | **2** | A bought home's inside looked at with the switch on **in Play only,** and A3's picture. Fixes, if it needs any | Interior Design | Turn 1 | Nothing new |
 | **3** | The owner's doors, visiting a home for sale, the two desks, starting the game at home, keeping other households out of sight | Residential, Gameplay, Interior Design | Turn 2 | Nothing new |
 | **4** | Mr. Lockwood and Ms. Costa sitting at their desks | World | Julie's yes to their looks, and to uploading their color maps | Two people at Lakewalk Realty |
@@ -65,7 +72,9 @@ Every turn starts when Executive Development names it, claims the "IN STUDIO NOW
 | **6** | The switch, with Level 16's | Gameplay | Julie's yes to the condo, Level 16's jobs, QA's pass | Condos open |
 
 - **Julie's walk through A2 doesn't wait for Turn 1.** It uses the testers' visit, which is live already.
-- **Turn 1 shouldn't wait for anything but its place in the queue.** Every week Studio and main differ in these scripts, each live fix has to be
+- **Turn 1 is the first Studio turn after the coming save, before Restaurant Row** (Executive Development, 2026-12-31). It then gets a save of its own, switched off.
+  Turns 2 and 3 follow as they're ready; Turn 5 comes with Level 16's.
+- **Why it shouldn't wait longer:** every week Studio and main differ in these scripts, each live fix has to be
   made twice.
 - **Turn 1 should be saved, published and played switched off at least one version before Turn 6.** It replaces the code behind the studio's furniture and the shop, so
   any trouble shows while no one can own a condo yet. It also means the version before the opening already knows what a home is.
@@ -79,7 +88,7 @@ its figures in Studio and on main, the order, what to play, and the way back.
 **The rule: main's whole file goes in, never a patch.** That is safe because main already has every live fix. Department 12 and Residential checked it separately on 2026-12-31, without
 opening Studio, and came to the same figures:
 - every line that only Studio's copies have is one home buying replaces;
-- main has one other change since, in PhoneController: a $1,000 total fits on the smallest phone's call card. It goes in with this turn or Level 16's, whichever is first (section 5);
+- main has three other changes since. Level 16's code is in Levels and AchievementLogic, switched off. And in PhoneController, a $1,000 total fits on the smallest phone's call card. It goes in with this turn or Level 16's, whichever is first (section 5);
 - of the 18 copies without home buying, 15 match what the save notes recorded. The other three (HomeController, V5Start, PlayerDataService) aren't recorded, only named as version 145's;
 - the 19th, Phone.ShopView, joined on 2026-12-31 with Shopping's words (Department 12's figures). The three interior scripts joined the same day, when
   a bought home's inside went on main (Interior Design's figures).
@@ -106,7 +115,7 @@ kept when a room is painted, a look keeps the metal, and "Metal" is its own paid
 | | What | Who | State today |
 |---|---|---|---|
 | **A** | **A bought home's own inside,** and trying a color on the real walls | Interior Design | **On main since 2026-12-31** (0e591d1e), switched off. It goes into Studio with Turn 1; nobody has seen it there with the switch on. Without it a bought condo has furniture, but no kitchen or bathroom |
-| **B** | **The owner's doors:** the building's glass entrance, the front door, the balcony door | Residential | **Not built.** Today only testers get an Open button. The code to reuse is `HomeTestEntry` and `BalconyDoor`. The balcony's way of opening waits for Executive Development's yes (HOME_BUYING_PLAN.md, section 3) |
+| **B** | **The owner's doors:** the building's glass entrance, the front door, the balcony door | Residential | **Built on disk, switched off** (`HomeDoors`, 2026-12-31), for condos, their visitors included. Tested on copies of the doors, **not in Studio.** The balcony's way of opening has Executive Development's yes, for condos only (HOME_BUYING_PLAN.md, section 3). What's left is below |
 | **C** | **Looking round a home for sale:** Visit, See another, Leave | Gameplay the visit, Residential the door, Interior Design the plain rooms | **Not built.** The phone's part is built and on main, the walk included; the Visit button hides until Gameplay's part is linked. The rooms' models go only to owners today, so a visitor needs them too: Interior Design adds that (below) |
 | **D** | **Mr. Lockwood's desk and Ms. Costa's:** a Talk button at each, and the gold trail there | Gameplay | The rooms and desks stand in Studio. **The buttons aren't built,** and the phone's **Call Mr. Lockwood** hides until `desk()` gives his place. Mr. Langford's (`PropertyService`, `Properties.DESK`) is the pattern; the phone's `OpenHome` is ready for both |
 | **E** | **Starting the game in the home they live in** | Gameplay, with Residential's place to stand | **Not built.** Everybody starts at the studio's one starting point. Approved on 2026-12-27 (question 5) |
@@ -154,6 +163,15 @@ From the builder's own numbers (`Residential.luau`, AP); the turn reads them in 
 - **The building's glass entrance,** for all four: the middle at x -344, z -985, floor 1.2; stand on the forecourt at x -344, z -981.
 - **Starting inside** is in the hall, where nothing may ever stand, 8 in from the front door and clear of its swing. The player faces +z: the living room. In the plan's own terms it's
   x 9.5, z -0.2 from the middle of the floor (x -9.5 in the mirrored two), so it can be worked out from the home's `HomeFloor` part.
+- **The owner's doors, for Turn 3:**
+  - Add the new script `Client.Controllers.HomeDoors`, and its line in `Client` (init), after HomeController's. **The line isn't on main yet, on purpose:** a list that names a script Studio doesn't have
+    would stop every script after it.
+  - `HomeTestEntry`, `HomeTestInside` and `HomeTestService` change with it: while homes are for sale they leave the apartments alone.
+  - A bought home's lights stay on while its owner is on the balcony; on main they go off about a stud out. **Built and tested by Interior Design** on branch `interior/balcony-lights` (859de283), not in Studio.
+    It changes InteriorController, one of Turn 1's scripts, so **the branch joins main after Turn 1**, or section 5's figure changes with it. A terrace joins the same rule when its
+    home's plan is written (block B, the townhomes): Residential lists it as a room for "Outdoor", as the balcony is.
+  - Gameplay's visit calls `HomeDoors.setVisit(homeId)`, and `setVisit(nil)` when it's over, however it ends. The doors then stay theirs until they're out, so nobody is ever shut in.
+  - To play: the rooms still lit behind the glass from A2's balcony, and the front door's handles with the door open (Interior Design looks); in and out of A2 and A3, on foot; Leave from inside, from the balcony and in a doorway; the clear walls on the balcony; a phone's Open buttons in the hall and on the landing.
 - **The doors open on the player's own screen only,** as the testers' do, so the server has no door to move. It says whose doors open (`HomeService.homesOf`, and the home being visited).
 
 **Three smaller things Department 12 found** (its page, section 6):
@@ -167,8 +185,8 @@ home's floor, so in Turn 3 it's walked from the street, up the stairs and throug
 **Visits between friends come after the opening,** as the approved plan has it ("Home visits come right after the first flat works"). Nothing is built. Until then
 only the owner can go in. Section F's work is made so that a guest can be added to a household later.
 
-**The testers' visit has to step aside.** It draws its own rooms in A2, so an owner who is also a tester would see the test look over their own paint. In Turn 3 the test entry
-leaves the apartments alone and the Look switch goes off while homes are for sale. Until then a test purchase is A4, or A3 for the mirror.
+**The testers' visit has to step aside.** It draws its own rooms in A2, so an owner who is also a tester would see the test look over their own paint. The test entry
+leaves the apartments alone while homes are for sale, and the Look switch and its models stay off (on disk, for Turn 3). Until then a test purchase is A4, or A3 for the mirror.
 
 ## 4. The tests
 
@@ -227,7 +245,7 @@ It must pass before anyone else plays.
 - Each home already saves its price, the day it was bought and the player's level then. So a trade-in can give back the price, more for time or levels, or a part,
   whichever Julie picks, also for condos bought before Julie decided. Selling a home needs the same three.
 - **One thing isn't saved:** what a player spent on paint and floors over time. If a home should one day give that back too, it can't be worked out afterwards.
-  **Agreed:** Gameplay adds one running number (`spent`) to each owned home before Turn 1. It's a new optional part, needs no new save version, and nobody sees it. Not written yet.
+  **So each owned home now keeps one running number, `spent`** (Gameplay, on main 08933123): what was paid for its paint, floors, looks and metal finishes. It needs no new save version, and nobody sees it.
 
 ## 7. What needs Julie, in one list (through Executive Development)
 
@@ -242,13 +260,14 @@ It must pass before anyone else plays.
 | 7 | **What a home gives back** (trade-in, selling) | Nothing now. It's best settled before townhomes |
 
 **Settled by Executive Development (2026-12-31):** Julie's look at A2 doesn't wait for the server part.
-**For Executive Development, not Julie:** the balcony door's way of opening; places for Turns 1 to 5 in the queue; whether World may start on the two figures.
+**Also settled (2026-12-31):** the condos' balcony door opens as proposed; the turns' places (section 2); World may draft the two figures after Restaurant Row's fronts are in Studio, Julie sees the drafts before
+anything is uploaded. Julie is being asked to walk A2 and pick the places. The texts and prices come later, with things to look at.
 **Not needed for the opening:** photos of the homes for the phone (it has drawings), which would need Julie's yes to an exact list.
 
 ## 8. Who agreed
 
 | Who | What | Answer |
 |---|---|---|
-| Gameplay | Turn 1's steps, sections 3 (C, D, E, F), 4 and 6 | **Yes, 2026-12-31.** It leads Turn 1, takes C, D, E and F's server part (none is on a branch yet), adds `spent`, and added tests 2a and 2c |
+| Gameplay | Turn 1's steps, sections 3 (C, D, E, F), 4 and 6 | **Yes, 2026-12-31.** It leads Turn 1, takes C, D, E and F's server part (none is on a branch yet), added `spent`, and added tests 2a and 2c |
 | Department 12 | Turn 1's phone scripts, Turn 5, section 3 (C, D) | **Yes, 2026-12-31,** with small changes, all in this page. The walk to a visit is built |
 | Interior Design | Section 3 (A, C, F), Turn 2 | **Yes, 2026-12-31.** Its inside is on main; it takes its parts of C and F, and has nothing left to build for Julie's walk through A2 |

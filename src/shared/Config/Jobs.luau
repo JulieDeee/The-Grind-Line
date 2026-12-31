@@ -2711,7 +2711,9 @@ Jobs.WillowYardTwo = commercial("GroundsMowing", {
 })
 -- (2026-12-24, timed in Studio) The beds are worked by hand, plant by plant: how many a second. At
 -- walking speed both beds were done in ten seconds, before a player could see the work.
-local BY_HAND = { Weed = 0.95, Leaves = 2, Plant = 1.05, Water = 1.2 }
+-- (Julie, 2026-12-31: "the flowers/ weeds seem to take a min to go away") Not the weeds: at one a second, the rest of
+-- those in reach stood there waiting their turn. They come out as the player gets to them, as in Maplewood.
+local BY_HAND = { Leaves = 2, Plant = 1.05, Water = 1.2 }
 for id, beds in { WillowYardOne = "WillowBedsOne", WillowYardTwo = "WillowBedsTwo" } do
 	Jobs[id].steps[1].label = "Mow the front lawn"
 	addSteps(id, "GroundsGardening", beds, "Pull the weeds")
@@ -4222,7 +4224,7 @@ garden("HerbGardenCare", {
 	level = 13,
 	order = 190,
 	seconds = 90,
-	minSeconds = 40,
+	minSeconds = 25,
 	pay = 190,
 	xp = 150,
 	skills = { Landscaping = 75, CustomerService = 10 },
@@ -4240,7 +4242,7 @@ garden("CommonsFlowerBeds", {
 	level = 13,
 	order = 191,
 	seconds = 135,
-	minSeconds = 60,
+	minSeconds = 35,
 	pay = 280,
 	xp = 205,
 	skills = { Landscaping = 115, CustomerService = 10 },
@@ -4255,7 +4257,7 @@ garden("DealershipGardens", {
 	level = 13,
 	order = 192,
 	seconds = 105,
-	minSeconds = 45,
+	minSeconds = 25,
 	pay = 220,
 	xp = 165,
 	skills = { Landscaping = 90, CustomerService = 10 },
@@ -4273,7 +4275,7 @@ garden("WelcomeSignGarden", {
 	level = 14,
 	order = 193,
 	seconds = 120,
-	minSeconds = 50,
+	minSeconds = 35,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 100, CustomerService = 10 },
@@ -4290,7 +4292,7 @@ garden("CommerceWayBeds", {
 	level = 14,
 	order = 194,
 	seconds = 105,
-	minSeconds = 45,
+	minSeconds = 30,
 	pay = 220,
 	xp = 165,
 	skills = { Landscaping = 90, CustomerService = 10 },
@@ -4601,9 +4603,10 @@ addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up 
 Jobs.CommunityCenterGrounds.steps[1].cellSize = 2.1 -- (the litter: 4 in the older job)
 -- (timed in Studio 2026-12-29: 163 s of its 225) The beds by hand, as Westbridge's, if not as slowly: at walking speed
 -- a player ran ahead of what the server takes, and marks came back. (202 to 204 s with the beds a little quicker, 2.5,
--- 4, 3.4 and 4.4 a second, the litter 2.5 apart and 0.55 of the leaves.)
+-- 4, 3.4 and 4.4 a second, the litter 2.5 apart and 0.55 of the leaves.) (Julie, 2026-12-31) The weeds at once, as
+-- everywhere else: they come out only as fast as the server takes them now (WorkController canPick).
 for _, step in Jobs.CommunityCenterGrounds.steps do
-	step.pace = ({ Weed = 2.2, Leaves = 3.5, Plant = 3, Water = 3.8 })[step.kind] or step.pace
+	step.pace = ({ Leaves = 3.5, Plant = 3, Water = 3.8 })[step.kind] or step.pace
 end
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
 Jobs.CommunityCenterGrounds.steps[7].coverage = 0.8
@@ -4991,7 +4994,7 @@ grounds("GroundsGardening", "LindenBeds", {
 	place = "Linden Court Apartments",
 	order = 214,
 	seconds = 120,
-	minSeconds = 50,
+	minSeconds = 25,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 100, CustomerService = 10 },
@@ -5038,7 +5041,7 @@ grounds("GroundsGardening", "TownhomeGardens", {
 	place = "Linden Court, Westbridge",
 	order = 217,
 	seconds = 120,
-	minSeconds = 50,
+	minSeconds = 30,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 100, CustomerService = 10 },

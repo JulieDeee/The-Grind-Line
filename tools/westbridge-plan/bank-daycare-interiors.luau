@@ -22,8 +22,8 @@
 -- And for these two:
 --   the queue posts and their belts walk-through, since the banking hall is swept: the sweeper's 5-wide
 --   way covers the floor under them; 3 clear before each dog bowl, inside and in the yard; the courier's
---   door stays 3 wide (the wall ends there) with a clear spot just outside for the hand-over, off the car
---   park's turning space, and its 6 x 3 inside.
+--   door stays 3 wide (the wall ends there) with a clear spot just outside for the hand-over, on the car
+--   park's end, and its 6 x 3 inside.
 
 local fs = require("@lune/fs")
 
@@ -233,7 +233,7 @@ table.insert(PLACES, {
 		{ name = "the staff room", desc = "warm grey vinyl", rgb = { 204, 198, 186 }, light = true },
 		{ name = "the washroom", desc = "white tiles", rgb = { 234, 232, 226 }, light = true },
 	},
-	-- the front door in the gabled porch (5 wide); the staff door on the east wall (4 wide, 8 from the bay)
+	-- the front door in the gabled porch (5 wide); the staff door on the east wall (4 wide, about 10 from the bay: 9.4 to its corner)
 	front = { door = { -149.5, -742, -144.5, -741 }, clear = { -150.5, -741, -143.5, -736 } },
 	back = { door = { -141, -727, -140, -723 }, clear = { -146, -728, -141, -722 }, drop = { -144, -728, -141, -722 }, name = "the staff door" },
 	doors = {
@@ -323,9 +323,15 @@ local YARD = {
 	},
 }
 
--- The courier's hand-over spot, just outside the bank's 3-wide side door (World's car park, picture 49)
-local PARK18 = { x0 = -137, x1 = -94, z0 = -742, z1 = -696, aisle = { -121, -109 }, stallEnd = -706 }
-local BAY18 = { -132, -724, -121, -702 }
+-- The courier's hand-over spot, just outside the bank's 3-wide side door. The car park as Julie approved it
+-- ("Yes, five spaces", APPROVALS_2026-12-31.md item 15; Transportation & Logistics' plan A, World's picture 49
+-- and DOWNTOWN 2.5): the drive 16 wide, one drop-off space along the daycare's walk, the east row's four
+-- stalls, the bay at the car park's end. Vans back in from Commerce Way: there's no turning space.
+local PARK18 = { x0 = -137, x1 = -94, z0 = -742, z1 = -696, aisle = { -125, -109 }, stallEnd = -706, mouth = 4 }
+local DROP18 = { -137, -742, -129, -725 } -- the drop-off space, a car parked along the drive
+local EAST18 = { -109, -742, -95, -706 } -- the east row's four stalls (9 each, from the drive to a stud short of the edge)
+local BAY18 = { -132, -718, -121, -696 }
+local CARE_WALK = { -140, -742, -137, -718 } -- the daycare's walk, along its east wall
 local COURIER_SPOT = { -99, -706, -94, -701 }
 
 -- Geometry helpers
@@ -818,12 +824,16 @@ end
 print("== The courier's door")
 do
 	local s = COURIER_SPOT
-	check(s[1] >= PARK18.x0 and s[3] <= PARK18.x1 and s[2] >= PARK18.stallEnd and s[4] <= PARK18.z1, "the hand-over spot is in the car park's turning space, clear of the stalls")
+	check(s[1] >= PARK18.x0 and s[3] <= PARK18.x1 and s[2] >= PARK18.stallEnd and s[4] <= PARK18.z1, "the hand-over spot is on the car park's end, south of the stalls")
+	check(not hit(s, EAST18) and not hit(s, DROP18), "the hand-over spot keeps clear of the east row's four stalls and the drop-off space")
 	check(not hit(s, BAY18), "the hand-over spot keeps clear of the delivery bay")
+	local staff = math.sqrt((BAY18[1] - -140) ^ 2 + (BAY18[2] - -723) ^ 2)
+	check(staff <= 10, "the daycare's staff door is about 10 from the bay's corner")
+	print(string.format("  the daycare's staff door (z -727 to -723) is %.1f from the delivery bay's corner, up the daycare's walk", staff))
 	check(s[1] >= PARK18.aisle[2], "the hand-over spot keeps clear of the drive")
 	check(s[3] == -94 and s[2] <= -706 and s[4] >= -703, "the hand-over spot meets the door across its whole width")
 	check(s[3] - s[1] >= 5 and s[4] - s[2] >= 5, "the hand-over spot is 5 x 5")
-	print(string.format("  the door stays 3 wide (z -706 to -703, the wall ends at -702); the hand-over spot outside: %s, 5 x 5, in the turning space", rectText(s)))
+	print(string.format("  the door stays 3 wide (z -706 to -703, the wall ends at -702); the hand-over spot outside: %s, 5 x 5, on the car park's end", rectText(s)))
 	print("  inside: the 6 x 3 and the door's clear area in the cash room (above)")
 end
 
@@ -930,18 +940,30 @@ rect({ WX0, WZ0, WX1, WZ1 }, "#dfe9d2")
 rect({ -190, -748, -45, -742 }, "#d9d3c4") -- the front strip (paving and beds)
 rect({ PARK18.x0, PARK18.z0, PARK18.x1, PARK18.z1 }, "#c9c9cc")
 rect({ PARK18.aisle[1], -748, PARK18.aisle[2], PARK18.z0 }, "#c9c9cc")
-rect({ PARK18.x0, PARK18.stallEnd, PARK18.x1, PARK18.z1 }, "url(#turn)")
-for side = 1, 2 do
-	local xa, xb = if side == 1 then PARK18.x0 + 1 else PARK18.aisle[2], if side == 1 then PARK18.aisle[1] else PARK18.x1 - 1
-	for k = 0, (side == 1 and 1 or 3) do
-		local za = PARK18.z0 + k * 9
-		rect({ xa, za, xb, za + 9 }, "none", 'stroke="#ffffff" stroke-width="1.2"')
-	end
+do -- the drive's two corners at Commerce Way, cut back 4
+	local m, zf = PARK18.mouth, -742
+	add(string.format('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="#c9c9cc"/>', X(PARK18.aisle[1] - m), Z(zf), X(PARK18.aisle[1]), Z(zf), X(PARK18.aisle[1]), Z(zf + m)))
+	add(string.format('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="#c9c9cc"/>', X(PARK18.aisle[2] + m), Z(zf), X(PARK18.aisle[2]), Z(zf), X(PARK18.aisle[2]), Z(zf + m)))
+end
+rect(CARE_WALK, "#e4ddd0") -- the daycare's walk
+rect({ BAY18[3], PARK18.stallEnd, PARK18.x1, PARK18.z1 }, "url(#turn)")
+for k = 0, 3 do -- the east row's four stalls
+	local za = EAST18[2] + k * 9
+	rect({ EAST18[1], za, EAST18[3], za + 9 }, "none", 'stroke="#ffffff" stroke-width="1.2"')
+end
+rect(DROP18, "none", 'stroke="#ffffff" stroke-width="1.2"')
+do
+	local dx, dz = X((DROP18[1] + DROP18[3]) / 2), Z((DROP18[2] + DROP18[4]) / 2)
+	text(dx, dz + 3, "drop-off", 9, string.format('text-anchor="middle" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke" transform="rotate(-90 %.1f %.1f)"', dx, dz))
 end
 rect(BAY18, "url(#hatch)", 'opacity="0.6"')
 rect(BAY18, "none", 'stroke="#ffffff" stroke-width="1.5"')
 text(X((BAY18[1] + BAY18[3]) / 2), Z((BAY18[2] + BAY18[4]) / 2) + 4, "delivery bay", 10, 'text-anchor="middle" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
-text(X(-115), Z(-701) + 4, "turning space", 10, 'text-anchor="middle" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
+text(X(-107.5), Z(-701) + 4, "the car park's end", 10, 'text-anchor="middle" fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
+-- from the bay to the daycare's staff door, about 10
+add(string.format('<polyline points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="#2f6db5" stroke-width="1.5" stroke-dasharray="4 3"/>',
+	X(BAY18[1]), Z(BAY18[2] + 1), X(-138.5), Z(BAY18[2] + 1), X(-138.5), Z(-725)))
+text(X(-135.5), Z(-719.6), "9.4", 9, 'text-anchor="middle" fill="#2f6db5" font-weight="600"')
 text(X(-115), Z(-745) + 4, "car park (picture 49)", 10, 'text-anchor="middle" fill="#555"')
 rect({ -94, -702, -45, -695 }, "#c4dcae") -- the bank's garden strip
 text(X(-69.5), Z(-698) + 4, "the bank's garden strip", 10, 'text-anchor="middle" fill="#557a3a"')

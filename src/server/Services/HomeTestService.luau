@@ -18,6 +18,8 @@
 -- (a game owned by a user) or a listed tester (TesterSaveService.isTester; in Studio, everyone).
 -- Anywhere else Start returns at once. No user id or name is written here, and none is printed.
 --
+-- While homes are for sale (Levels.HOMES_FOR_SALE) nothing is sent (2026-12-31): HomeTestInside is off then.
+--
 -- On the pre-launch removal list with HomeTestEntry: remove this file and its line in init.server.luau.
 
 local CollectionService = game:GetService("CollectionService")
@@ -28,6 +30,7 @@ local Workspace = game:GetService("Workspace")
 
 local HomePlans = require(ReplicatedStorage.Shared.Config.HomePlans)
 local Interiors = require(ReplicatedStorage.Shared.Config.Interiors)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local InteriorLayout = require(ReplicatedStorage.Shared.Util.InteriorLayout)
 local PropService = require(script.Parent.PropService)
 local TesterSaveService = require(script.Parent.TesterSaveService)
@@ -158,7 +161,7 @@ local function give(player: Player)
 end
 
 function HomeTestService.Start()
-	if game.PlaceId ~= TEST_PLACE then
+	if game.PlaceId ~= TEST_PLACE or (Levels :: any).HOMES_FOR_SALE == true then
 		return
 	end
 	while true do

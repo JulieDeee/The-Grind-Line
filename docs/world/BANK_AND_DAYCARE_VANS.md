@@ -12,9 +12,9 @@ mirrors). Nothing is built from this yet.
 
 So in both plans a delivery **backs in from Commerce Way and drives out forwards**, in one go each way. It backs over the sidewalk once.
 
-## The smallest change that works (proposed; not decided)
+## The smallest change that works (decided 2026-12-31: plan A, Julie's yes, APPROVALS_2026-12-31.md item 15)
 
-### A (recommended): five stalls
+### A (approved): five stalls
 
 1. **The drive is 16 wide instead of 12:** 4 more on its west side (x −125 to −109). Its two corners at Commerce Way are cut back 4. The moved lamp at x −132 stays clear.
 2. **One drop-off stall instead of two,** along the daycare's walk (x −137 to −129, z −742 to −725), parked parallel to the drive. The east row's four stalls stay.
@@ -24,7 +24,7 @@ So in both plans a delivery **backs in from Commerce Way and drives out forwards
 - **The drop-off car** gets in and out while a van stands in the bay, but it takes 4 changes of gear to park.
 - The bin store at the car park's east end and the bank's courier door aren't in anyone's way.
 
-### B: all six stalls
+### B: all six stalls (not chosen)
 
 1. The same wider drive and cut corners.
 2. **The bay is the end of the drive itself** (x −121 to −111, z −718 to −696). A van there stands in front of two of the east row's stalls while it unloads.

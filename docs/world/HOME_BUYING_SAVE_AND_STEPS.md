@@ -95,7 +95,7 @@ new empty parts in on older saves.
   they don't own goes back to the studio. One this server doesn't know is left alone, and the screen is told the studio's id, because it can't draw
   the other.
 - **That last fix (`homeOf`) should go out in an ordinary version before homes open.** It only helps if the older servers already have it.
-- **If Julie decides paint and floors count in a trade-in,** `Owned[homeId]` gets one more number for what was spent on them. Nothing else changes.
+- **If Julie decides paint and floors count in a trade-in,** the number is there: `Owned[homeId].spent`, what was paid for that home's paint, floors, looks and metal finishes (2026-12-31). It's missing until something is paid for. Nothing reads or shows it yet.
 - **One switch opens it all,** off until Level 16, as with Level 14.
 
 **The code may start in the repo.** The trade-in's amount stays in one place, and `Config/HomePlans` is in Studio (2026-12-27, not saved yet).
