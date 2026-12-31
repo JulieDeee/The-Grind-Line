@@ -760,6 +760,10 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 15) Maplewood's eight front yards, a whole property (Config/Properties)
 			"OakLaneYards",
 			"BirchCourtYards",
+			-- (Level 16) and the field, another
+			"CenterFieldNorth",
+			"CenterFieldMiddle",
+			"CenterFieldSouth",
 		},
 		levelRequired = 6,
 		starsRequired = 3,
@@ -812,6 +816,16 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			BirchCourtYards = {
 				"The neighbors want both streets looking their best. Could you take all eight front yards?",
+			},
+			-- (Level 16; for Julie to read, docs/gameplay/LEVEL_16_PLAN.md section 4)
+			CenterFieldNorth = {
+				"The field by the center is up to my knees! Take it in three parts, no rush.",
+			},
+			CenterFieldMiddle = {
+				"The field by the center is up to my knees! Take it in three parts, no rush.",
+			},
+			CenterFieldSouth = {
+				"The field by the center is up to my knees! Take it in three parts, no rush.",
 			},
 		},
 	},

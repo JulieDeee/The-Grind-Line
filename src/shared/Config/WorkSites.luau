@@ -424,6 +424,26 @@ WorkSites.LIST = {
 		property = "Westbridge Commons bandstand lawns",
 		holds = { "Westbridge Commons gravel path, southwest", "Westbridge Commons gravel path, southeast" },
 	},
+	-- (Level 16) The field beside the Community Center, x 94 to 230, z -226 to -66 (grass at 0): three strips, each a
+	-- work area of its own, about 1,800 marks. The wedding (EventLayouts) stands on the middle one, and holds it.
+	{
+		address = "Community Center",
+		jobId = "CenterFieldNorth",
+		areas = { { x0 = 94, x1 = 230, z0 = -226, z1 = -172.7, y = 0 } },
+		property = "Community Center field, north",
+	},
+	{
+		address = "Community Center",
+		jobId = "CenterFieldMiddle",
+		areas = { { x0 = 94, x1 = 230, z0 = -172.7, z1 = -119.3, y = 0 } },
+		property = "Community Center field, middle",
+	},
+	{
+		address = "Community Center",
+		jobId = "CenterFieldSouth",
+		areas = { { x0 = 94, x1 = 230, z0 = -119.3, z1 = -66, y = 0 } },
+		property = "Community Center field, south",
+	},
 	-- (Level 16) Maple Creek Trail west of the boulevard, its south side, 16 deep: World's twelve pieces
 	-- (2026-12-27), each 0.5 clear of the asphalt as the trail bends. 1,084 marks.
 	{
@@ -550,7 +570,7 @@ WorkSites.LIST = {
 		address = "Lakeside Event Rentals",
 		jobId = "WeddingSetup",
 		layout = EventLayouts.wedding(),
-		property = "Community Center field, middle", -- (the field is mown in three parts, later)
+		property = "Community Center field, middle", -- (mown by CenterFieldMiddle: never both at once)
 	},
 	{
 		address = "Premier Automotive",

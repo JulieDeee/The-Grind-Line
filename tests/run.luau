@@ -1429,6 +1429,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		WillowYardsOneToThree = 15, WillowYardsFourToSix = 15, WillowYardsSevenToNine = 15,
 		OakLaneYards = 15, BirchCourtYards = 15,
 		LindenCourtyard = 15, LindenBeds = 15, LindenParking = 15, TownhomeLawn = 15, TownhomeGardens = 15,
+		-- (Level 16, off: docs/gameplay/LEVEL_16_PLAN.md; tests/level16) the field's
+		CenterFieldNorth = 16, CenterFieldMiddle = 16, CenterFieldSouth = 16,
 	}
 	for _, waiting in { EVENTS, LAWNS, CAR_CARE } do
 		for jobId, level in waiting do
@@ -1453,7 +1455,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 109, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, car care's eight; every other one is measured and priced")
+	eq(nPending, 112, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns and the field's three stops, car care's eight; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -3552,7 +3554,8 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	eq(near(share(with(2), ctxFor(13), isWB), 0.425), true, "its ramp: 2 jobs, half of it")
 	eq(near(share(with(4), ctxFor(14), isWB), 0.85), true, "Level 14 the same (Julie, 2026-12-26)")
 	eq(near(share(with(4), ctxFor(15), isWB), 0.9), true, "Level 15: 90% (Julie, 2026-12-27)")
-	eq(near(share(with(4), ctxFor(16), isWB), 4 / 16), true, "from Level 16: no split (job-first)")
+	eq(near(share(with(4), ctxFor(16), isWB), 0.9), true, "Level 16 the same")
+	eq(near(share(with(4), ctxFor(17), isWB), 4 / 16), true, "from Level 17: no split (job-first)")
 	-- one customer's two jobs count as two of the ramp's four
 	local two = table.clone(maple)
 	table.insert(two, o("W1", "w1", true))
@@ -22998,13 +23001,16 @@ local FIFTEEN: { [string]: Fifteen } = {
 	CommunityCenterGrounds = { npcs = "Collins", family = "Outside", older = {}, s = 225, pay = 470, xp = 260, maple = true },
 	CenterLobbyWindows = { npcs = "Collins", family = "Inside", older = {}, s = 180, pay = 375, xp = 215, maple = true },
 }
--- A config module as the game loads it with Level 15's switch off, or on (Level 14's stays as it is, on).
-local function withLevel15(on: boolean, name: string): any
+-- A config module as the game loads it with Level 15's switch off, or on (Level 14's stays as it is, on); and Level
+-- 16's off, unless `sixteen`.
+local function withLevel15(on: boolean, name: string, sixteen: boolean?): any
 	local fs, luau = require("@lune/fs"), require("@lune/luau")
 	local source, n = fs.readFile("src/shared/Config/Levels.luau"):gsub("\nLevels%.LEVEL_15 = %a+\n", `\nLevels.LEVEL_15 = {on}\n`)
 	eq(n, 1, "one switch")
 	source, n = source:gsub("\nLevels%.LEVEL_14 = %a+\n", "\nLevels.LEVEL_14 = true\n")
 	eq(n, 1, "with Level 14's on")
+	source, n = source:gsub("\nLevels%.LEVEL_16 = %a+\n", `\nLevels.LEVEL_16 = {sixteen == true}\n`)
+	eq(n, 1, "and Level 16's")
 	local at: { [string]: any } = {
 		["./Levels"] = luau.load(source, { debugName = "Levels" })(),
 		["./Deliveries"] = Deliveries,
@@ -23055,7 +23061,8 @@ test("Level 15's switch: off, levels stop at 14 and its jobs wait; on, they go t
 		if type(job) ~= "table" or not job.unlockLevel then
 			continue
 		elseif job.stopOf then
-			eq(job.unlockLevel == 15 and waiting[id].pending == true and job.pending == nil, true, `{id}: waits for the switch too`)
+			local later = job.unlockLevel > 15 -- (Level 16's: tests/level16)
+			eq(waiting[id].pending == true and job.pending == if later then true else nil, true, `{id}: waits for the switch too`)
 		elseif (EVENTS[id] and id ~= "GardenParty") or LAWNS[id] or CAR_CARE[id] then
 			eq(job.pending and waiting[id].pending, true, `{id}: waits to be timed, either way`)
 		elseif job.unlockLevel == 15 then
@@ -24918,6 +24925,8 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 	eq(n, 1, "one list of the later jobs")
 	source, n = source:gsub("local LEVEL_15_JOBS = %b{}", "local LEVEL_15_JOBS = {}")
 	eq(n, 1, "one list of Level 15's")
+	source, n = source:gsub("local LEVEL_16_JOBS = %b{}", "local LEVEL_16_JOBS = {}")
+	eq(n, 1, "one list of Level 16's")
 	local open = luau.load(source, {
 		debugName = "Items",
 		environment = {
@@ -24931,7 +24940,7 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 	for jobId, want in WANT do
 		local job = Jobs[jobId]
 		eq(job.unlockLevel, want.level, `{jobId}: Level {want.level}`)
-		eq(job.pending, if want.level == 15 and Levels.LEVEL_15 then nil else true, `{jobId}: no call offers it yet`)
+		eq(job.pending, if want.level <= Levels.MAX_LEVEL then nil else true, `{jobId}: no call offers it before its level`)
 		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
 		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(1.04 * (want.s + 25)), true, `{jobId}: by the framework`)
 		local main = 0
@@ -24966,7 +24975,7 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 	eq(helped, 19, "the bought tools were looked at")
 	for _, item in Items.LIST do
 		for _, jobId in item.jobs or {} do
-			eq(Jobs[jobId].unlockLevel > 15 and jobId:find("^Center") ~= nil, false, `{item.id}: {jobId} isn't listed yet`)
+			eq(Jobs[jobId].unlockLevel > Levels.MAX_LEVEL and jobId:find("^Center") ~= nil, false, `{item.id}: {jobId} isn't listed yet`)
 		end
 	end
 	eq(Jobs.CenterLobbyWindows.outgrownBy, "CenterOpenHouse", "the open house takes over from the first")
@@ -25012,9 +25021,9 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 			Levels = function(source: string): string
 				return (source:gsub("\nLevels%.LEVEL_15 = %a+\n", "\nLevels.LEVEL_15 = true\n"))
 			end,
-			Jobs = function(source: string): string -- (16 to 18 have no switch yet)
-				local out, n = source:gsub("pending = if def%.level == 15 then LEVEL_15_WAITS else true,", "")
-				eq(n, 1, "the four's one line")
+			Jobs = function(source: string): string -- (17 and 18 have no switch yet)
+				local out, n = source:gsub("pending = waitsAt%(def%.level%),", "")
+				eq(n, 2, "the four's one line, and the events'")
 				return out
 			end,
 		},
@@ -25676,7 +25685,7 @@ test("The events, Levels 15 to 18: the approved figures, every piece in its plac
 		end
 	end
 	for _, mark in sites.WeddingSetup.layout.marks do
-		if mark.item == "EventChiavari" and mark.z > -140 then
+		if mark.item == "EventChiavari" and mark.z ~= E.WEDDING.seats then
 			local a, best = math.rad(mark.facing), 0
 			for _, x in E.WEDDING.columns do
 				for _, z in E.WEDDING.rows do
@@ -25737,8 +25746,8 @@ test("The events on the real server: every piece set down, the tent to walk unde
 		real = { "JobService" },
 		patch = {
 			Jobs = function(source: string): string -- (they have no switch yet)
-				local out, n = source:gsub("\t\tpending = if def%.level == 13 then LEVEL_13_WAITS else true,\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
-				eq(n, 1, "the events' one line")
+				local out, n = source:gsub("\t\tpending = waitsAt%(def%.level%),\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
+				eq(n, 2, "the events' one line, and the Center's")
 				return out
 			end,
 		},
@@ -25914,9 +25923,15 @@ test("Level 15's whole properties: the stops' pay and XP by the framework, where
 		LindenApartments = { npc = "Langford", s = { 150, 120, 105 }, yards = 0, pay = 785, xp = 575 },
 		LindenTownhomes = { npc = "Langford", s = { 75, 120 }, yards = 0, pay = 405, xp = 315 },
 	}
-	eq(#Properties.LIST, 4, "the plan's four")
+	eq(#Properties.LIST, 5, "the plan's four, and Level 16's field")
 	local seen = {}
 	for _, property in Properties.LIST do
+		if property.level == 16 then
+			for _, jobId in property.stops do
+				seen[jobId] = true -- (tests/level16)
+			end
+			continue
+		end
 		local want = (WANT :: any)[property.id]
 		eq(property.npcId, want.npc, `{property.id}: who calls`)
 		eq(property.level, 15, `{property.id}: from Level 15`)

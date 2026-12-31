@@ -591,8 +591,9 @@ Calls.DISTRICT_SPLIT = { district = "Westbridge", share = 0.7, rampJobs = 4, fro
 -- 2026-12-26). (Nobody is Level 14 until Config/Levels.LEVEL_14 is on.)
 Calls.DISTRICT_SPLIT_13 =
 	{ district = "Westbridge", share = 0.85, rampJobs = 4, fromLevel = 13, toLevel = 14 }
--- (Julie, 2026-12-27: "2. yes") and 90% at Level 15. (Nobody is Level 15 until Config/Levels.LEVEL_15 is on.)
-Calls.DISTRICT_SPLIT_15 = { district = "Westbridge", share = 0.9, rampJobs = 4, fromLevel = 15, toLevel = 15 }
+-- (Julie, 2026-12-27: "2. yes") and 90% at Level 15, carried on to Level 16 as Level 13's was to 14. (Nobody is
+-- Level 16 until Config/Levels.LEVEL_16 is on.)
+Calls.DISTRICT_SPLIT_15 = { district = "Westbridge", share = 0.9, rampJobs = 4, fromLevel = 15, toLevel = 16 }
 
 -- One call rung this session; `at`: os.clock() when it rang (CallService), for the rules by the clock.
 export type Rung = { jobId: string, npcId: string, at: number? }

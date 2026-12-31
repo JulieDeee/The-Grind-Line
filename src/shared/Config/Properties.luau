@@ -77,6 +77,21 @@ Properties.LIST = {
 		stops = { "TownhomeLawn", "TownhomeGardens" },
 		names = { TownhomeLawn = "Long lawn", TownhomeGardens = "14 front gardens" },
 	},
+	-- (Level 16, off; docs/gameplay/LEVEL_16_PLAN.md section 2) Not before a player is Level 16, so never while
+	-- Levels.LEVEL_16 is off.
+	{
+		id = "CenterField",
+		name = "Community Center field",
+		npcId = "Collins",
+		level = 16,
+		called = "Community Center field",
+		stops = { "CenterFieldNorth", "CenterFieldMiddle", "CenterFieldSouth" },
+		names = {
+			CenterFieldNorth = "North end",
+			CenterFieldMiddle = "The middle",
+			CenterFieldSouth = "South end",
+		},
+	},
 } :: { Property }
 
 Properties.byId = {} :: { [string]: Property }
