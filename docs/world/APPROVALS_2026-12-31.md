@@ -32,3 +32,10 @@
    - **Confirmed:** the order (Fountain Coffee on the boulevard corner, Buttercup Bakery, Piazza Kitchen, WB Grill), the four looks, the insides as planned, the terraces with 30 tables on Bridge Square's
      south walk, the four movable benches out and two bins moved 8 south, and the service lane behind with its new drive to Commerce Way.
    - **Not part of this yes:** the bank and pet daycare (picture 49), the business units (picture 50), new generated pieces (each needs Julie's yes), jobs, pay, customers, and Ms. Sterling's role.
+
+7. **Rowing's Figure Eight, after Julie rowed it.** Verbatim: **"i tested rowing last night and the figure 8 needs work"**, then, asked what went wrong: **"i couldnt tell which way to go
+   especially when i was supposed to go to the yellow bouy in the middle"**.
+   - **Seen in the code:** the gold arrow stands over the next buoy only, so it's off the screen when that buoy is. Nothing on the water shows the way. The Figure Eight turns almost 90 degrees at the
+     buoy before the middle and at the one after it.
+   - **To be fixed:** the way to the next buoy has to be plain at every moment, on all four courses. Transportation & Logistics does it.
+   - **Unchanged:** the course, its 29 buoys and its rewards. Executive Development also suggested one lap less, with less XP to match; Julie hasn't answered that.
