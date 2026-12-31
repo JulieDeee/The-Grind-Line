@@ -105,3 +105,7 @@
     - **The Business icons exist:** one for each of the 23 packs, and `assets/Icon Packs/sliced/metallic_business.png`, the blue one with the silver bars and gold arrow. **Still open:** using the blue one for Standard, and uploading them.
 
 17. **The seven flower-bed jobs that got quicker keep their pay.** Asked: "Leave the pay as it is on the seven flower bed jobs that got quicker?" Julie: **"keep the pay for the flower jobs"**. Pay, XP and the work stay as they are (`docs/gameplay/LIVE_FIXES_2026-12-31.md`, choice A).
+
+18. **The Business icons.** Asked: "Upload all 24 Business icons, with your blue one on the standard phone?", with "Match the plain ones" as the other choice. Julie: **"yes upload all and match the plain one"**.
+    - **Upload now:** the Business picture of each of the 23 packs, cut as shown in `captures/business-icons-2026-12-31/the-business-icons.png`.
+    - **Standard's:** Department 12 draws a plain white rising chart on blue in the Standard set's own style. Julie sees it before it's uploaded, as offered. The blue metal one (`metallic_business.png`) isn't needed then, so it isn't uploaded; the file stays.
