@@ -6,9 +6,11 @@ local roblox = require("@lune/roblox")
 
 local HomeBars = require("../src/client/Phone/HomeBars")
 local HomeBuying = require("../src/shared/Util/HomeBuying")
+local HomeLayout = require("../src/shared/Util/HomeLayout")
 local HomePlans = require("../src/shared/Config/HomePlans")
 local Homes = require("../src/shared/Config/Homes")
 local Interiors = require("../src/shared/Config/Interiors")
+local Items = require("../src/shared/Config/Items")
 local Realty = require("../src/shared/Config/Realty")
 local homesPhone = require("./homephone")
 
@@ -1319,6 +1321,39 @@ return function(T: { test: any, eq: any, bench: any })
 			p.start()
 			eq(p.header.note, "Condo A2", "opened from the home screen it's about where they live")
 			eq(p.back(), false, "nothing to go back to")
+		end, true)
+	end)
+
+	test("home pages: Shopping hears which pieces the home they live in has no place for", function()
+		bench.closed(function()
+			eq(phone(1000).atHome, nil, "only while homes are for sale")
+		end)
+		bench.open(function()
+			local studio, condo = phone(1000).atHome, owner(1000)
+			local plan = Homes.get(A2)
+			for _, item in Items.LIST do
+				if item.category == "Furniture" then
+					eq(studio.without(item), nil, `the studio has a place for {item.id}`)
+					local places = #HomeLayout.placesFor(plan, item)
+					eq(condo.atHome.without(item), if places > 0 then nil else "Condo A2", item.id)
+				end
+			end
+			eq(condo.atHome.without(Items.get("UrbanLivingSofa")), nil, "a sofa has one")
+			eq(condo.atHome.without(Items.get("UrbanLivingCoffeeTable")), "Condo A2", "a coffee table hasn't")
+			-- the preview: a piece without a place shows nothing and says nothing; the other names the home
+			local before = condo.toast()
+			condo.atHome.preview("UrbanLivingCoffeeTable")
+			eq(condo.toast(), before, "nothing to show")
+			condo.atHome.preview("UrbanLivingSofa")
+			eq(condo.toast(), "Previewing in Condo A2 for a minute: head home to see it", "")
+			eq(#condo.pieces, 1, "only the sofa was shown")
+			-- standing in it, the phone goes away so it can be seen
+			condo.standing = A2
+			condo.atHome.preview("UrbanLivingTV")
+			eq(condo.toast(), "Previewing it in your home for a minute", "")
+			local home = phone(1000)
+			home.atHome.preview("UrbanLivingCoffeeTable")
+			eq(home.toast(), "Previewing in your studio for a minute: head home to see it", "as today")
 		end, true)
 	end)
 

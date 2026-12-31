@@ -33,6 +33,7 @@ local modules: { [string]: any } = {
 	Realty = require("../src/shared/Config/Realty"),
 	Format = require("../src/shared/Util/Format"),
 	HomeBuying = require("../src/shared/Util/HomeBuying"),
+	HomeLayout = require("../src/shared/Util/HomeLayout"),
 	HomeView = require("../src/shared/Util/HomeView"),
 	InteriorRecord = require("../src/shared/Util/InteriorRecord"),
 	ActionBar = require("../src/client/Phone/ActionBar"),
@@ -244,10 +245,15 @@ return function(server: any, options: { [string]: any }?): any
 			return previewing
 		end,
 		preview = function(itemId, placeId, homeId)
+			local id = homeId or p.snapshot.current
+			local place = placeId or modules.HomeLayout.placesFor(Homes.get(id), Lifestyle.get(itemId))[1]
+			if not place then
+				return nil -- (as the real one: this home has no place for it)
+			end
 			previewing = itemId
-			table.insert(p.pieces, `{homeId} {placeId} {itemId}`)
+			table.insert(p.pieces, `{id} {place} {itemId}`)
 			changed()
-			return placeId
+			return place
 		end,
 		endPreview = function()
 			if previewing then
@@ -317,6 +323,9 @@ return function(server: any, options: { [string]: any }?): any
 			setInventory = function() end,
 			buttonColor = function() end,
 			stopArranging = function() end,
+			setHome = function(home)
+				p.atHome = home
+			end,
 			picture = function(place, item, size, props)
 				local image = plain.make("ImageLabel", {
 					Name = "Picture",

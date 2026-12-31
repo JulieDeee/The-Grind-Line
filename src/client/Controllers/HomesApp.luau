@@ -28,6 +28,7 @@ local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Realty = require(ReplicatedStorage.Shared.Config.Realty)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HomeBuying = require(ReplicatedStorage.Shared.Util.HomeBuying)
+local HomeLayout = require(ReplicatedStorage.Shared.Util.HomeLayout)
 local HomeView = require(ReplicatedStorage.Shared.Util.HomeView)
 local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -2140,6 +2141,34 @@ local function homeWorld(): World
 	}
 end
 
+-- For Shopping: the home they live in, if it has no place for a piece, and a preview there. (The studio has
+-- a place for every piece on sale; a condo doesn't.)
+local function atHome(): ShopApps.AtHome
+	return {
+		without = function(item)
+			local id = current()
+			local home, listed = homeOf(id), Lifestyle.get(item.id)
+			if not (snapshot() and home and listed) or #HomeLayout.placesFor(home, listed) > 0 then
+				return nil
+			end
+			return home.name
+		end,
+		preview = function(itemId)
+			if not HomeController.preview(itemId) then
+				return
+			end
+			local id = current()
+			if inside(id) then
+				ctx.showToast("Previewing it in your home for a minute")
+				task.delay(0.6, ctx.close)
+			else
+				local where = if id == STUDIO then "your studio" else lookOf(id).name
+				ctx.showToast(`Previewing in {where} for a minute: head home to see it`)
+			end
+		end,
+	}
+end
+
 function HomesApp.init(context: { [string]: any })
 	ctx = context
 	if not HomesApp.on() then
@@ -2156,6 +2185,7 @@ function HomesApp.init(context: { [string]: any })
 	for name, fn in homeWorld() :: any do
 		(world :: any)[name] = (world :: any)[name] or fn
 	end
+	ShopApps.setHome(atHome())
 	gui = Instance.new("ScreenGui")
 	local g = gui :: ScreenGui
 	g.Name = "HomeBars"
