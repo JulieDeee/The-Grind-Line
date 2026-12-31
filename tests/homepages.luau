@@ -4,6 +4,7 @@
 
 local roblox = require("@lune/roblox")
 
+local FloorPlan = require("../src/client/Phone/FloorPlan")
 local HomeBars = require("../src/client/Phone/HomeBars")
 local HomeBuying = require("../src/shared/Util/HomeBuying")
 local HomeLayout = require("../src/shared/Util/HomeLayout")
@@ -11,6 +12,8 @@ local HomePlans = require("../src/shared/Config/HomePlans")
 local Homes = require("../src/shared/Config/Homes")
 local Interiors = require("../src/shared/Config/Interiors")
 local Items = require("../src/shared/Config/Items")
+local Kit = require("../src/client/Phone/Kit")
+local Lifestyle = require("../src/shared/Config/Lifestyle")
 local Realty = require("../src/shared/Config/Realty")
 local homesPhone = require("./homephone")
 
@@ -1037,6 +1040,85 @@ return function(T: { test: any, eq: any, bench: any })
 			q.tap("Rooms")
 			says(q, "Put everything away")
 			says(q, "Paint and floors stay.")
+		end, true)
+	end)
+
+	-- (Gameplay, Turn 1, 2026-12-31: the studio's places were drawn 13.6 studs too far left, partly off the page)
+	test("home plans: every place, number and name of every home is inside its plan", function()
+		bench.open(function()
+			local kit = Kit.new({
+				Instance = roblox.Instance,
+				Color3 = roblox.Color3,
+				UDim = roblox.UDim,
+				UDim2 = roblox.UDim2,
+				Vector2 = roblox.Vector2,
+				Enum = roblox.Enum,
+				connect = function() end,
+			}, {})
+			local studio = Lifestyle.home(STUDIO)
+			local homes: { any } = { { home = studio, plan = FloorPlan.ofStudio(studio) } }
+			for _, sale in Homes.forSale() do
+				table.insert(homes, { home = Homes.get(sale.id), plan = HomePlans.forHome(sale.id) })
+			end
+			eq(#homes >= 5, true, "the studio and the condos")
+			local function all()
+				return true
+			end
+			for _, h in homes do
+				for _, group in { "spots", "decor" } do
+					local places = HomeBuying.places(h.home, h.plan, group, all)
+					for storey = 0, h.plan.storeys - 1 do
+						local here = {}
+						for _, p in places do
+							if p.storey == storey then
+								table.insert(here, p)
+							end
+						end
+						for _, width in { 226, 180 } do
+							local root, wide, tall = FloorPlan.draw(kit, roblox.Instance.new("Frame"), {
+								plan = h.plan,
+								storey = storey,
+								width = width,
+								places = here,
+							})
+							for _, d in root:GetChildren() do
+								local w = d.Size.X.Scale * wide + d.Size.X.Offset
+								local t = d.Size.Y.Scale * tall + d.Size.Y.Offset
+								local x = d.Position.X.Scale * wide
+									+ d.Position.X.Offset
+									- d.AnchorPoint.X * w
+								local y = d.Position.Y.Scale * tall
+									+ d.Position.Y.Offset
+									- d.AnchorPoint.Y * t
+								local say = `{h.home.name}, {group}, {width}: {d.Name} {if d.Name
+										== "Own"
+									then d.Text
+									else ""}`
+								eq(
+									x >= -1 and y >= -1 and x + w <= wide + 1 and y + t <= tall + 1,
+									true,
+									`{say} at {x}, {y}, {w} by {t} of {wide} by {tall}`
+								)
+								if d.Name == "Own" then
+									eq(t >= 12 and w >= 6 * #d.Text, true, `{say}: room for the word`)
+								end
+							end
+						end
+					end
+				end
+			end
+			-- and the studio's bed is where its plan draws the bed, the sofa left of the TV
+			local plan = homes[1].plan
+			local at = {}
+			for _, p in HomeBuying.places(studio, plan, "spots", all) do
+				at[p.id] = p
+			end
+			for _, set in plan.rooms[1].sets do
+				if set.name == "Bed" then
+					eq(math.abs(set.x - at.Bed.x) < 0.5 and math.abs(set.z - at.Bed.z) < 0.5, true, "the bed")
+				end
+			end
+			eq(at.Sofa.x < 0 and at.TV.x > 0, true, "the sofa on the left, the TV on the right")
 		end, true)
 	end)
 
