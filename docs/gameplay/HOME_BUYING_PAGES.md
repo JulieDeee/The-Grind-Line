@@ -149,6 +149,13 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Shared.Config.Homes` | 7762 / 2061975989, 6224be6a2a61 |
 | `Server.Services.InteriorService` | 7644 / 1253272339, b30d09bd89d2 |
 
+| Also in this turn, though not home buying's | Studio now | Main |
+|---|---|---|
+| `Client.Controllers.UnlockController` | 31780 / 1435048430, 03ded99c1610 | 32346 / 1023707181, 4d12daa1a37c |
+| `Client.Controllers.CertificateController` | 14156 / 2082904251, 3b70e4920b09 | 14391 / 474080983, 179e2f14ab9c |
+
+- **Those two** (Department 12, found by QA; into Studio with this turn, Executive Development, 2026-12-31): the level-up card and the certificate take no taps for their first 0.8 seconds, so a tap
+  meant for a call that has just gone doesn't close them unread. They have no switch, and they stay out of every save before this turn, as the 22 do. Read them in Studio first, too.
 - `Phone.Kit` and `CallService`, in earlier lists, are the same in Studio and on main now. They're not part of the turn.
 - **`PhoneController` on main has one change that isn't home buying's** (2026-12-31): on the smallest phone held upright, a whole property's total of $1,000 and more fits on the call's card
   (Level 16's field, $1,320). Calls that are in the game today look the same. **It goes into Studio with whichever turn comes first, this one or Level 16's:** the two have separate switches
@@ -164,6 +171,8 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 **The order**
 1. In Edit: read the 22 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.
 2. A Play with the switch off: the Home app, Shopping's Buy bar and its purchase card, a customer's call, and the strip at the wheel are as they were.
+   - The level-up card after a call, on the phone view held sideways. A card up (a new save at `SetLevel` 10, `ClearUnlocks`, close its card, then `SetLevel` 14), a call that rings out, and a tap
+     where Decline was as soon as the phone goes down: the card stays. A second later Continue closes it. Then the same with Decline tapped twice quickly, and with Answer tapped twice.
 3. A Play with the switch on (in Play only), on three screens (a phone upright, a phone sideways, a computer):
    - Mr. Lockwood's call; the same while getting into the pickup, and into the forklift;
    - a condo from Find a Home to the key, Bring it, Live here, the design visit; the medal is announced once;
