@@ -27,3 +27,8 @@
 
 5. **The grill's new name.** Verbatim: **"lets change westbridge grill to WB Grill"**. The grill on Restaurant Row (site 17) is **WB Grill**. It replaces "Westbridge Grill" in
    `APPROVALS_2026-12-30.md`, item 8, and in item 4 above.
+
+6. **Restaurant Row (site 17), as drawn.** Verbatim: **"approve the restaurant row drawings"**. It's picture 48 (`westbridge/48-restaurant-row.svg`, `DOWNTOWN_SITES_17_18_22.md` section 1).
+   - **Confirmed:** the order (Fountain Coffee on the boulevard corner, Buttercup Bakery, Piazza Kitchen, WB Grill), the four looks, the insides as planned, the terraces with 30 tables on Bridge Square's
+     south walk, the four movable benches out and two bins moved 8 south, and the service lane behind with its new drive to Commerce Way.
+   - **Not part of this yes:** the bank and pet daycare (picture 49), the business units (picture 50), new generated pieces (each needs Julie's yes), jobs, pay, customers, and Ms. Sterling's role.
