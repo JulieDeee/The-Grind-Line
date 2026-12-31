@@ -62,6 +62,8 @@ type JobInfo = {
 	target: Vector3,
 	phase: string,
 	leading: boolean?,
+	area: boolean?, -- (2026-12-31) leading to work that's far off, not to one piece: the trail, with no pin or ring
+	piece: boolean?, -- or to one of the last two pieces: a ring small enough to see it in
 	stopName: string?,
 	-- (playtest 2026-12-13) an apartment: "Apt 2B" on the pin; for an upstairs unit, a spot just
 	-- inside its door (the guide leads there first) and the door, highlighted when close
@@ -209,6 +211,8 @@ local function tagTextSize(): number
 	return math.round(TAG_TEXT * math.min(scale, 1))
 end
 
+local PIECE_RING = 3.6 -- (Julie, 2026-12-31) studs across: ten covered a whole flower bed, the weed in it too
+
 local function buildGuide(info: JobInfo)
 	clearGuide()
 	local folder = Instance.new("Folder")
@@ -232,8 +236,14 @@ local function buildGuide(info: JobInfo)
 	end
 
 	-- Ring on the ground where the job is
-	local ring =
-		localPart(folder, "Ring", Vector3.new(0.2, 10, 10), flat(target + Vector3.new(0, 0.15, 0)), C.Gold)
+	local wide = if info.piece then PIECE_RING else 10
+	local ring = localPart(
+		folder,
+		"Ring",
+		Vector3.new(0.2, wide, wide),
+		flat(target + Vector3.new(0, 0.15, 0)),
+		C.Gold
+	)
 	ring.Shape = Enum.PartType.Cylinder
 	ring.Transparency = 0.55
 
@@ -315,10 +325,17 @@ local function buildGuide(info: JobInfo)
 		dots[i] = d
 	end
 
+	-- (Julie, 2026-12-31: "the yellow spot was too much") to where the work is: the trail alone
+	if info.area then
+		ring.Transparency = 1
+		billboard.Enabled = false
+	end
+
 	folder.Parent = Workspace
 	guide = {
 		folder = folder,
 		ring = ring,
+		wide = wide,
 		anchor = anchor,
 		label = tag,
 		labelFade = 0, -- 0 shown, 1 faded out (fix 7)
@@ -471,7 +488,8 @@ local function show(nextJob: JobInfo?)
 	local wasHeading = previous ~= nil and (previous.phase == "Travel" or previous.leading == true)
 	job = nextJob
 	if nextJob and (nextJob.phase == "Travel" or nextJob.leading == true) then
-		local moved = previous ~= nil and (previous.target - nextJob.target).Magnitude > 0.5
+		local moved = previous ~= nil
+			and ((previous.target - nextJob.target).Magnitude > 0.5 or previous.area ~= nextJob.area)
 		if not wasHeading or not guide or moved then
 			buildGuide(nextJob)
 		end
@@ -673,7 +691,7 @@ local function update(dt: number)
 			return
 		end
 	end
-	local pulse = 10 + math.sin(t * 3) * 0.8
+	local pulse = g.wide * (1 + math.sin(t * 3) * 0.08)
 	g.ring.Size = Vector3.new(0.2, pulse, pulse)
 
 	-- Skip route points the player has already passed, then lay the dots on the rest. The dots

@@ -61,6 +61,8 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 - **The townhomes' front gardens are railed off,** so Duke waits outside the gate and plays on the long lawn across the walk. Skip waits beside block A's entrance and plays on the courtyard's lawn.
 - **The two bowls** are the pair made on 2026-12-27, hidden in the place since. Julie sees them in pictures first. On a yes, copies go into `ReplicatedStorage.DogBowls` as `FoodBowl` and `WaterBowl`
   at the Studio turn; until then the job draws two plain bowls. **The ball** is a plain round part, nothing to upload.
+- **Residential's yes to the five places (2026-12-31),** with two changes, both in: Duke runs straight along the long lawn (z -969.5, from x -433 to -447), and Skip waits at x -337.6,
+  off the ramp's line.
 - **Seen in Studio, 2026-12-31:** all five spots are free. Three small things were moved on paper: the bowls clear of the front doors' trim, the ball clear of the maple at 3 Willow Crescent, and Duke's lawn
   between the street lamp and the bench.
 - **A medal stays right:** a job that two of the "Known Around Westbridge" customers call about counts for neither, so one visit never counts as helping both Mr. Ellis and Ms. Young. In Studio that

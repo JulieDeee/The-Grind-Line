@@ -2,7 +2,8 @@
 -- (Julie, 2026-12-27: "they are sometimes confusing because you miss windows ... you could have started at
 -- the closest window and worked your way around properly") The way the guide leads round a job's work: its
 -- windows one after another round the building, and on the ground a lone piece nearby before a pile farther
--- on. Every window, sweep and litter step has it (WorkRoute.leads), and all the steps of a job that's `led`
+-- on. (Julie, 2026-12-31) Only its last two are pointed out one by one; before that it leads on only when the
+-- nearest work left is far off. Every window, sweep and litter step has it (WorkRoute.leads), and all the steps of a job that's `led`
 -- (Config/Jobs, Level 15's). docs/gameplay/WINDOW_AND_SWEEP_ROUTES.md; Julie's yes, 2026-12-28.
 --
 -- Pure Luau (no Roblox APIs, no requires): JobService asks, and Lune tests it. A place is anything with X and
@@ -191,17 +192,26 @@ end
 
 -- Leaves, litter and dust --------------------------------------------------------------------------------
 
-WorkRoute.FAR, WorkRoute.NEAR = 10, 6 -- the guide comes on when nothing's within FAR, and goes off within NEAR
--- The last few pieces: the guide stays on the nearest, however near, and the job card counts them ("6 pieces
--- left"). It turns to another only when that's TURN studs nearer, so it never flickers between two.
-WorkRoute.LAST, WorkRoute.TURN = 10, 5
+-- (Julie's playtest, 2026-12-31: "the yellow spot was too much i think it should only help when your almost
+-- complete and there are maybe 2 spots left") A single piece, or a window, is pointed out only once LAST of them
+-- are left: then the nearest, however near, turning to the other only when that's TURN studs nearer, so it never
+-- flickers between two. Before that the guide only leads on, as a trail with no pin, when the nearest work left is
+-- far off: on when nothing's within FAR, off again within NEAR.
+WorkRoute.LAST, WorkRoute.TURN = 2, 5
+WorkRoute.FAR, WorkRoute.NEAR = 24, 16
+WorkRoute.COUNTED = 10 -- so many or fewer: the job card counts them ("6 pieces left")
+-- What a step has pieces of to point out at the end, wherever it's worked; the steps the guide leads through
+-- (WorkRoute.leads, `led`) and those worked on a floor or at another place of the job have it for any kind.
+WorkRoute.PIECES =
+	{ Weed = true, Plant = true, Water = true, Leaves = true, Blow = true, Trash = true, Dust = true }
 -- A piece this much farther than the nearest may still be picked, if it lies more alone: each other piece
 -- within CLOSE of it counts against it (up to MOST), as LONELY studs of walking.
 WorkRoute.EXTRA, WorkRoute.CLOSE, WorkRoute.MOST, WorkRoute.LONELY = 9, 8, 12, 0.7
 
--- The piece to lead to, of `spots[first..last]` not cleared yet: a lone one nearby before a pile farther on.
--- `lead`: the one the guide is on now, if any: it stays there until that's cleared. nil while pieces are
--- plain to see right by the player. `distance(i)`: how far the player is from it, the walls counted in.
+-- The piece to lead to, of `spots[first..last]` not cleared yet, and whether it's one of the last to be pointed
+-- out itself (true) or only where the work is (false): then a lone one nearby before a pile farther on.
+-- `lead`: the one the guide is on now, if any: it stays there until that's cleared. nil while there's work left
+-- near the player. `distance(i)`: how far the player is from it, the walls counted in.
 function WorkRoute.nextPiece(
 	spots: { Place },
 	first: number,
@@ -209,7 +219,7 @@ function WorkRoute.nextPiece(
 	cleared: { [number]: any },
 	lead: number?,
 	distance: (i: number) -> number
-): number?
+): (number?, boolean)
 	local closest, nearest, left = nil :: number?, math.huge, 0
 	local away: { [number]: number } = {}
 	for i = first, last do
@@ -224,11 +234,11 @@ function WorkRoute.nextPiece(
 	end
 	local held = if lead then away[lead] else nil
 	if left <= WorkRoute.LAST then
-		return if held and held <= nearest + WorkRoute.TURN then lead else closest
+		return if held and held <= nearest + WorkRoute.TURN then lead else closest, true
 	elseif nearest <= (if held then WorkRoute.NEAR else WorkRoute.FAR) then
-		return nil
+		return nil, false
 	elseif held then
-		return lead
+		return lead, false
 	end
 	local best, score = nil :: number?, math.huge
 	for i = first, last do
@@ -246,7 +256,7 @@ function WorkRoute.nextPiece(
 			end
 		end
 	end
-	return best
+	return best, false
 end
 
 -- How many pieces are left, once it's the last few: for the job card. nil before that, and when there's none.
@@ -255,7 +265,7 @@ function WorkRoute.piecesLeft(first: number, last: number, cleared: { [number]: 
 	for i = first, last do
 		left += if cleared[i] then 0 else 1
 	end
-	return if left > 0 and left <= WorkRoute.LAST then left else nil
+	return if left > 0 and left <= WorkRoute.COUNTED then left else nil
 end
 
 return WorkRoute

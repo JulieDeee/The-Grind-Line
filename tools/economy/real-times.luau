@@ -150,8 +150,8 @@ return {
 	AutoServiceCare = { work = 141.8, min = 55 },
 	EconomyCare = { work = 127.7, min = 55 },
 	PremierCare = { work = 121.6, min = 50 },
-	-- (2026-12-31: 140.4 in its new open rooms, four times, under the 142.5 its pay starts at. It waits for Julie: the
-	-- pay follows, or a few more marks upstairs. Until then the figure its pay was set by stays here)
+	-- (2026-12-31: 140.4 in its new open rooms, four times, against the 142.5 its pay starts at: inside the
+	-- measuring error, so its pay and XP stay, settled the same day. The figure its pay was set by stays here)
 	AcademyCare = { work = 146.0, min = 60 },
 	StarLaundryYards = { work = 219.9, min = 90 },
 	BrightwaterYards = { work = 222.7, min = 90 },
