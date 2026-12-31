@@ -1,0 +1,66 @@
+# Julie's decisions, 2026-12-31
+
+*(Kept by Executive Development. Julie's own words are in quotation marks; the rest is how the departments carry them out.)*
+
+1. **Opening Level 15.** Asked: "Open Level 15 in the version you publish next?" Julie: "Yes, open it".
+   - Julie was told it brings the whole properties, the six single jobs, rowing with its medals and points, and 6,500 XP from Level 14 to 15.
+   - It goes in as `Levels.LEVEL_15` and `Boats.OPEN` true, in a save of its own after version 168. Steps and the way back: `docs/gameplay/LEVEL_15_BUILD.md`, "Opening Level 15".
+   - **The helper isn't part of this yes.** `Helper.OPEN` stays false. The helper's look, and creating the 199 Robux product with its name and description, are still Julie's to decide.
+   - Julie publishes it.
+
+2. **The T&L Academy's new rooms and the Copper Spoon's dry store.** Verbatim: **"approve the new academy layout and take out the middle shelf in copper spoons
+   dry storage"**. Shown first: the plan today and proposed, the classroom, the break room, the floors side by side, and the dry store from above.
+   - **The Academy, confirmed:** the layout in `ACADEMY_ROOMS_PROPOSAL.md` (branch `transport/academy-rooms`, 2fc1f174). The classroom, also the briefing room, is downstairs; the break room is
+     upstairs. What Julie was told comes out: 22 of the 38 chairs, one desk, 8 of the 12 classroom computers, the old vending machine and the old kitchen counter. Nothing else comes out.
+   - **The floor, read as (told to Julie):** oak, as drawn and recommended. Julie didn't name it. Grey vinyl is one setting (`AC.ROOM_FLOOR`) if Julie prefers it.
+   - **The dry store, confirmed:** the middle shelf comes out with its stock. The wall shelves and the crate stay, and dust stays in that room.
+   - **The jobs** (AcademyInside, AcademyCare, CopperSpoonSweep, CopperSpoonInside) are timed again. A pay change goes to Julie first, with old and new figures.
+
+3. **The bakery's name.** Verbatim: **"Buttercup Bakery"**. It's the bakery on Restaurant Row (site 17), and closes the question left open in `APPROVALS_2026-12-30.md`, item 8.
+   - **Checked (web, 2026-12-31):** a few small independent bakeries use the name or one like it (Buttercup Bakery in DeLand, Florida; Buttercup Bake Shop in New York). No game and no
+     trademark by that name turned up; the trademark register itself wasn't searched. The game's sign gets its own look, nothing like theirs.
+   - **Not answered by this:** the drawings of sites 17, 18 and 22.
+
+4. **The bank's name.** Verbatim: **"yes use First Westbridge Bank"**. It's the bank branch on site 18, in place of "First Bank", which several real banks use. All six downtown
+   places are now named: Fountain Coffee, Piazza Kitchen, Westbridge Grill, Buttercup Bakery, First Westbridge Bank, Doggie Daycare. The drawings of sites 17, 18 and 22 still wait for
+   Julie. On the phone, the app stays "Wallet".
+
+5. **The grill's new name.** Verbatim: **"lets change westbridge grill to WB Grill"**. The grill on Restaurant Row (site 17) is **WB Grill**. It replaces "Westbridge Grill" in
+   `APPROVALS_2026-12-30.md`, item 8, and in item 4 above.
+
+6. **Restaurant Row (site 17), as drawn.** Verbatim: **"approve the restaurant row drawings"**. It's picture 48 (`westbridge/48-restaurant-row.svg`, `DOWNTOWN_SITES_17_18_22.md` section 1).
+   - **Confirmed:** the order (Fountain Coffee on the boulevard corner, Buttercup Bakery, Piazza Kitchen, WB Grill), the four looks, the insides as planned, the terraces with 30 tables on Bridge Square's
+     south walk, the four movable benches out and two bins moved 8 south, and the service lane behind with its new drive to Commerce Way.
+   - **Not part of this yes:** the bank and pet daycare (picture 49), the business units (picture 50), new generated pieces (each needs Julie's yes), jobs, pay, customers, and Ms. Sterling's role.
+
+7. **Rowing's Figure Eight, after Julie rowed it.** Verbatim: **"i tested rowing last night and the figure 8 needs work"**, then, asked what went wrong: **"i couldnt tell which way to go
+   especially when i was supposed to go to the yellow bouy in the middle"**.
+   - **Seen in the code:** the gold arrow stands over the next buoy only, so it's off the screen when that buoy is. Nothing on the water shows the way. The Figure Eight turns almost 90 degrees at the
+     buoy before the middle and at the one after it.
+   - **To be fixed:** the way to the next buoy has to be plain at every moment, on all four courses. Transportation & Logistics does it.
+   - **Unchanged:** the course, its 29 buoys and its rewards. Executive Development also suggested one lap less, with less XP to match; Julie hasn't answered that.
+
+8. **The bank and the pet daycare (site 18), as drawn.** Verbatim: **"approve the bank and pet daycare drawings"**. It's picture 49 (`westbridge/49-bank-and-pet-daycare.svg`,
+   `DOWNTOWN_SITES_17_18_22.md` section 2).
+   - **Confirmed:** First Westbridge Bank on the boulevard corner, the shared car park with 6 stalls and a delivery bay, Doggie Daycare with its yard toward the Commons, both looks and insides as planned,
+     and the two lamps stepping back.
+   - **Still a choice, asked back:** the dogs' way to the Commons. A is a gate and a short path across the grass to the Loop (recommended, new on the Commons); B is the sidewalks. The yard's south-east
+     corner is planned for either until Julie answers.
+   - **Not part of this yes:** the business units (picture 50), new generated pieces, the dog bowls (Julie sees pictures first), jobs, pay and customers.
+   - **Order (Executive Development):** Restaurant Row first, then this.
+
+9. **The dogs' path to the Commons.** Asked: "Should the dog yard get its own gate and path to the Commons?" Julie: **"Yes, add the path"**. Option A on picture 49: a walk-out gate at the yard's
+   south-east corner and a path across the grass to the Commons Loop, both 6 wide, the path 23 long. It closes the choice left open in item 8.
+
+10. **Nine new 3D pieces for the downtown places.** Asked: "Can World make the nine new 3D pieces for Restaurant Row, the bank and the daycare?" Julie: **"Yes, make all nine"**. Generated with Studio's
+    own generator, and uploaded as part of that. Site 17: an espresso machine in light steel, a table umbrella (green, blue and cream), a round bar stool, and a wood-fired pizza oven with a tiled dome on a brick
+    base. Site 18: a cash machine without a real bank's name, a round steel vault door that stays shut, a low open kennel, a round dog bed in two sizes, and an agility tunnel. **Julie sees pictures of each
+    before it stays in the game.** Not included: any other generated piece, and the dog bowls, whose pictures come first.
+
+11. **More bike lane painting, and jobs at Restaurant Row.** Julie, verbatim: "are we building the restaurants, bakery and the coffee house so we can incorporate jobs? Also we can add more bike lane painting to the
+    different levels. make them in a completely different area and you could have them pressure clean first then paint. or paint a longer strip".
+    - **Decided:** more bike lane painting, spread over the levels, each in a completely different area from the two there are (Commerce Way, 132 long; Gateway Drive, 144 long; both Level 14), with a pressure wash
+      before the paint or a longer strip.
+    - **Proposed, not approved:** which streets, levels, times, pay and XP. Executive Development's suggestion: Market Street at 16, North Avenue at 18, Westbridge Boulevard at 19, which has the fewest new jobs.
+    - **Restaurant Row:** two deliveries at 18 are on the approved list (Restaurant Row Round, Meals Out). The rest (windows, terraces, sweeping, back yards, inside cleaning; DOWNTOWN_SITES_17_18_22.md section 6.2)
+      are ideas. Gameplay writes them up for Julie as one list.

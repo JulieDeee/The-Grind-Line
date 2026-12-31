@@ -22,6 +22,8 @@
 --     and half are other work (Calls.focusOffers), chosen among the offers every rule allows.
 --   * (Preferred Work) With no course on, a player can choose a preferred skill in the Grind Line
 --     app: about half of calls lean to it in the same way (Calls.focusFor). Saved; "Any" removes it.
+--   * (Level 15) Whole properties (Config/Properties, PropertyService): now and then one calls in an ordinary
+--     call's place, and while one is being done the next stop follows a finished one without a call.
 --   * Off duty (the switch in the Grind Line app): no calls ring. Going off duty while a call rings
 --     declines it (no penalty); a job already taken carries on. Back on duty, a call comes a few
 --     seconds later. Off duty lasts for the session.
@@ -88,14 +90,41 @@ type State = {
 	firstRings: number,
 	firstAt: number,
 	firstWaitFrom: number?,
+	goOn: boolean?, -- (Level 15) a stop of a whole property is done: the next one starts at nextAt
+	heldTo: number?, -- (Level 15) calls wait until then for a visit to Mr. Langford (CallService.hold)
+}
+
+-- (Level 15) What PropertyService does for the calls.
+export type PropertyHooks = {
+	due: (player: Player) -> (Calls.Offer?, { [string]: any }?), -- a property's call, instead of an ordinary one
+	again: (player: Player, id: string) -> (Calls.Offer?, { [string]: any }?), -- the player calls back about one
+	rang: (player: Player, id: string?) -> (), -- a call has rung: a property's, or an ordinary one
+	accepted: (player: Player, id: string) -> (),
+	ended: (player: Player, jobId: string, finished: boolean, reason: string) -> number?, -- seconds to the next stop
+	goOn: (player: Player) -> boolean, -- starts the next stop; false: none is free
+	changed: (player: Player) -> (), -- the next stop won't follow by itself now: the property waits on the phone
 }
 
 local CallService = {}
 
 local states: { [Player]: State } = {}
+local properties: PropertyHooks? = nil
 local firstSpawn: { [Player]: number } = {} -- os.clock() when each player's character first spawned
 local nextId = 0
 local rng = Random.new()
+
+-- (Level 15) The next stop of a whole property won't follow by itself any more; the phone is told, so "Carry on"
+-- shows. False: none was about to.
+local function dontGoOn(player: Player, s: State): boolean
+	if not s.goOn then
+		return false
+	end
+	s.goOn = nil
+	if properties then
+		properties.changed(player)
+	end
+	return true
+end
 
 local function stateOf(s: State): Calls.CallState
 	return {
@@ -172,12 +201,13 @@ local function ring(
 	jobId: string,
 	siteId: string,
 	isCallBack: boolean,
-	packages: number?
+	packages: number?,
+	property: { [string]: any }?
 )
 	local pack = packFor(player, npcId, jobId)
 	-- (2026-12-20) a detail: its cars, by the player's level (Config/Detailing), held with the site
 	local hold = JobService.packHomes(pack, jobId)
-	local cars = JobService.chooseCars(
+	local cars, carCount = JobService.chooseCars(
 		player,
 		siteId,
 		Detailing.carsFor(ProgressionService.getLevel(player)) or Detailing.CARS[1].cars
@@ -193,6 +223,7 @@ local function ring(
 	if not JobService.reserve(player, siteId, hold) then
 		return
 	end
+	dontGoOn(player, s) -- (calling somebody back in the seconds between two stops)
 	nextId += 1
 	s.ringing = {
 		id = tostring(nextId),
@@ -205,8 +236,9 @@ local function ring(
 		isCallBack = if isCallBack then true else nil,
 		pack = pack,
 		packages = packages or packagesFor(player, jobId),
-		cars = if cars then #cars else nil,
+		cars = carCount,
 		line = line,
+		property = property,
 	}
 	s.ringEnds = os.clock() + Calls.RING_SECONDS
 	s.lastCaller = npcId
@@ -228,6 +260,9 @@ local function ring(
 	end
 	-- The customer is in the player's Contacts from their first call on.
 	ContactService.introduce(player, npcId)
+	if properties and not isCallBack then
+		properties.rang(player, property and property.id)
+	end
 	send(player)
 end
 
@@ -318,6 +353,8 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
 	local open = CallService.callableJobs(player) -- (2026-12-23) for Calls.outgrown
+	local s = states[player]
+	local quiet = Calls.quieted(if s then s.finishedAt else {}, Jobs) -- (Level 15)
 	local out = {}
 	local older: { Calls.Older } = {}
 	for npcId, npc in NPCs do
@@ -326,8 +363,10 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 			if
 				job
 				and not job.pending -- (Wave A) nothing rings before Julie approves its pay and XP
+				and not job.stopOf -- (Level 15) a property's stop: the property calls (PropertyHooks.due)
 				and level >= job.unlockLevel
 				and not Calls.outgrown(job, open, Jobs) -- never both versions of one route
+				and not quiet[jobId]
 				and not Calls.retired(jobId, level) -- (2026-12-24) the Level 12 ladder (Calls.RETIRED_FROM)
 				and customerCalls(player, npcId, jobId, level, stars)
 			then
@@ -365,6 +404,7 @@ function CallService.callableJobs(player: Player): { [string]: boolean }
 			if
 				job
 				and not job.pending
+				and not job.stopOf
 				and level >= job.unlockLevel
 				and not Calls.retired(jobId, level) -- (2026-12-24) the Level 12 ladder
 				and customerCalls(player, npcId, jobId, level, stars)
@@ -469,6 +509,13 @@ local function offerNext(player: Player, s: State)
 	if handled then
 		return
 	end
+	if properties then
+		local offer, property = properties.due(player)
+		if offer then
+			ring(player, s, offer.npcId, offer.jobId, offer.siteId, false, nil, property)
+			return
+		end
+	end
 	if held then
 		offers = Calls.withoutFirstCall(offers) -- (QA's FC3) back after two other calls, not sooner
 	end
@@ -569,6 +616,24 @@ function CallService.ringJob(player: Player, jobId: string, onlyNpc: string?): b
 	return false
 end
 
+-- Starts the job of an accepted call (`s.active`).
+local function begin(player: Player, s: State, call: CallInfo, gapSeconds: number): boolean
+	local ok, problem = pcall(JobService.begin, player, call)
+	if not ok then
+		warn(`[CallService] starting {call.jobId}: {problem}`)
+	end
+	-- (11.6) the job didn't start (its site was taken, or an error): the call is over, the site
+	-- is freed and calls carry on, instead of waiting forever for a job that isn't there
+	if not JobService.getJob(player) and s.active == call then
+		s.active = nil
+		JobService.release(player, call.siteId)
+		s.nextAt = os.clock() + gapSeconds
+		send(player)
+		return false
+	end
+	return true
+end
+
 -- Ends the ringing call as "Accepted", "Declined" or "Missed".
 local function answer(player: Player, s: State, status: Calls.Status, gapSeconds: number)
 	local call = s.ringing
@@ -588,18 +653,10 @@ local function answer(player: Player, s: State, status: Calls.Status, gapSeconds
 	addRecent(s, call)
 	send(player)
 	if status == "Accepted" then
-		local ok, problem = pcall(JobService.begin, player, call)
-		if not ok then
-			warn(`[CallService] starting {call.jobId}: {problem}`)
+		if properties and call.property then
+			properties.accepted(player, call.property.id)
 		end
-		-- (11.6) the job didn't start (its site was taken, or an error): the call is over, the site
-		-- is freed and calls carry on, instead of waiting forever for a job that isn't there
-		if not JobService.getJob(player) and s.active == call then
-			s.active = nil
-			JobService.release(player, call.siteId)
-			s.nextAt = os.clock() + gapSeconds
-			send(player)
-		end
+		begin(player, s, call, gapSeconds)
 	end
 end
 
@@ -612,7 +669,20 @@ local function callBack(player: Player, s: State, callId: string)
 		return
 	end
 	for _, call in s.recent do
-		if call.id == callId then
+		if call.id == callId and call.property then
+			-- (Level 15) a whole property: the stop that's nearest and free now
+			local offer, property = nil, nil
+			if properties and Calls.canCallBack(call) then
+				offer, property = properties.again(player, call.property.id)
+			end
+			if offer then
+				call.calledBack = true
+				ring(player, s, offer.npcId, offer.jobId, offer.siteId, true, nil, property)
+			else
+				send(player)
+			end
+			return
+		elseif call.id == callId then
 			local npc = NPCs[call.npcId]
 			local siteId = JobService.siteFor(call.npcId, call.jobId, player)
 			if
@@ -650,7 +720,8 @@ end
 -- True while a call is ringing or a job is accepted (Milestone 5A: events never interrupt either).
 function CallService.isBusy(player: Player): boolean
 	local s = states[player]
-	return s ~= nil and (s.ringing ~= nil or s.active ~= nil)
+	-- (Level 15) on the way to a whole property's next stop, nothing has to wait
+	return s ~= nil and (s.ringing ~= nil or (s.active ~= nil and not JobService.between(player)))
 end
 
 -- Are this player's calls waiting for something they're at: a community event, or (Level 14) a course?
@@ -673,6 +744,7 @@ function CallService.setPaused(player: Player, reason: string?)
 		if s.ringing then
 			answer(player, s, "Declined", 0)
 		end
+		CallService.stopHere(player) -- (Level 15) and a property's next stop waits on the phone
 	else
 		s.nextAt = math.max(
 			s.nextAt,
@@ -680,6 +752,15 @@ function CallService.setPaused(player: Player, reason: string?)
 		)
 	end
 	send(player)
+end
+
+-- Ends the pause made for `reason`, and no other: a run that's over mustn't ring somebody who has gone rowing, or
+-- started a course, since they finished it.
+function CallService.endPause(player: Player, reason: string)
+	local s = states[player]
+	if s and s.pausedBy == reason then
+		CallService.setPaused(player, nil)
+	end
 end
 
 -- Called (through JobService.onEnded) when the active job ends. The next call rings a few seconds
@@ -693,9 +774,14 @@ local function endAssignment(player: Player, finished: boolean, reason: string)
 	if finished then
 		s.finishedAt[Calls.key(s.active.npcId, s.active.jobId)] = s.callCount -- (Level 11, L1)
 	end
+	local jobId = s.active.jobId
 	s.active = nil
 	local now = os.clock()
 	local gap = rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
+	-- (Level 15) a whole property goes on with its next stop
+	local wait = if properties then properties.ended(player, jobId, finished, reason) else nil
+	s.goOn = if wait then true else nil
+	gap = wait or gap
 	if reason == "Quit" then
 		table.insert(s.quitTimes, 1, now)
 		while #s.quitTimes > 5 do
@@ -710,9 +796,94 @@ end
 -- (Home buying, 2026-12-27) Someone who may call in a job call's place: `fn` is asked at the moment one would
 -- ring, so never during a job, an event or a course, never while off duty, and never as the session's first
 -- call. It returns how many seconds job calls wait for it, or nil: nobody wants to call.
-local visitor: ((player: Player) -> number?)? = nil
+-- (Level 15) More than one may: they're asked in the order they were set.
+local visitors: { (player: Player) -> number? } = {}
 function CallService.setVisitor(fn: (player: Player) -> number?)
-	visitor = fn
+	table.insert(visitors, fn)
+end
+
+local function visitorFor(player: Player): number?
+	for _, fn in visitors do
+		local wait = fn(player)
+		if wait then
+			return wait
+		end
+	end
+	return nil
+end
+
+-- (Level 15) Whole properties: PropertyService runs them, and needs this service, so not the other way round.
+function CallService.setProperties(hooks: PropertyHooks)
+	properties = hooks
+end
+
+-- Has the player a job, or one about to follow? (Not while a whole property waits on the phone.)
+function CallService.goesOn(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and (s.active ~= nil or s.goOn == true)
+end
+
+-- Is a property's next stop about to follow the one just finished?
+function CallService.follows(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and s.goOn == true
+end
+
+-- Is the player free for a job without a call now: a property's next stop, one from Mr. Langford's desk?
+function CallService.isFree(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and s.ringing == nil and s.active == nil and s.pausedBy == nil
+end
+
+-- Starts a stop of a whole property without a call. It isn't one of the recent calls.
+function CallService.take(player: Player, offer: Calls.Offer): boolean
+	local s = states[player]
+	if not s or not CallService.isFree(player) or not JobService.reserve(player, offer.siteId) then
+		return false
+	end
+	nextId += 1
+	s.goOn, s.heldTo = nil, nil
+	local call: CallInfo = {
+		id = tostring(nextId),
+		npcId = offer.npcId,
+		jobId = offer.jobId,
+		siteId = offer.siteId,
+		status = "Accepted",
+		time = os.time(),
+	}
+	s.active = call
+	s.lastCaller = offer.npcId
+	send(player)
+	return begin(player, s, call, Calls.AFTER_JOB_MIN_SECONDS)
+end
+
+-- "Carry on later": the stop they're heading to is let go, or the next one doesn't follow. Ordinary calls carry on.
+function CallService.stopHere(player: Player)
+	JobService.putAside(player)
+	local s = states[player]
+	if s and dontGoOn(player, s) then
+		s.nextAt = os.clock() + rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
+	end
+end
+
+-- Calls wait for up to this long: the player is on the way to Mr. Langford, or at his desk.
+function CallService.hold(player: Player, seconds: number)
+	local s = states[player]
+	if s and not s.active and not s.goOn then
+		s.heldTo = os.clock() + seconds
+	end
+end
+
+-- And ring as usual again.
+function CallService.letGo(player: Player)
+	local s = states[player]
+	if s and s.heldTo then
+		s.heldTo = nil
+		s.nextAt = math.max(
+			s.nextAt,
+			os.clock() + rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
+		)
+	end
 end
 
 -- Studio testing: ring as soon as nothing else is going on.
@@ -865,8 +1036,21 @@ function CallService.Start()
 						if clock >= s.ringEnds then
 							answer(player, s, "Missed", Calls.IDLE_GAP_SECONDS)
 						end
-					elseif not s.active and not s.offDuty and not s.pausedBy and clock >= s.nextAt then
-						local wait = if visitor and not s.firstCall then visitor(player) else nil
+					elseif s.goOn and not s.active then
+						-- (Level 15) also while off duty: it's work they're in the middle of
+						if clock >= s.nextAt then
+							s.goOn = nil
+							if properties and not properties.goOn(player) then
+								s.nextAt = clock + Calls.AFTER_JOB_MIN_SECONDS
+							end
+						end
+					elseif
+						not s.active
+						and not s.offDuty
+						and not s.pausedBy
+						and clock >= math.max(s.nextAt, s.heldTo or 0)
+					then
+						local wait = if not s.firstCall then visitorFor(player) else nil
 						if wait then
 							s.nextAt = clock + wait
 						else

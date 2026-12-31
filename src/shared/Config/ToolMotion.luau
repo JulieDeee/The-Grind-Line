@@ -29,6 +29,8 @@ export type Motion = {
 
 -- The window pole (EquipmentService.windowPole): its foot, its middle and the front of its head.
 local POLE = { { -1.0, 0.85 }, { 1.5, 1.21 }, { 4.5, 1.85 } }
+-- (Level 15) and with a pole 3 longer, for Town Hall's tall windows
+local LONG_POLE = { { -1.0, 0.85 }, { 1.5, 1.21 }, { 4.5, 1.65 }, { 7.47, 2.27 } }
 
 local TOOLS: { [string]: Motion } = {
 	-- Digging: down into the bed and back up.
@@ -77,6 +79,8 @@ local TOOLS: { [string]: Motion } = {
 	-- Standing close to the house, the pole slides back so its head rests on the glass.
 	Washer = { wave = "Wipe", size = 0.45, rate = 0.9, wall = POLE },
 	Squeegee = { wave = "Stroke", size = 0.55, rate = 0.75, wall = POLE },
+	LongWasher = { wave = "Wipe", size = 0.45, rate = 0.9, wall = LONG_POLE },
+	LongSqueegee = { wave = "Stroke", size = 0.55, rate = 0.75, wall = LONG_POLE },
 	-- The leaf blower, held at the hip: swept side to side across the ground in front.
 	Blower = { wave = "Sweep", size = 0.35, rate = 0.6 },
 	-- A grocery bag hugged in front, bobbing a little with each step.

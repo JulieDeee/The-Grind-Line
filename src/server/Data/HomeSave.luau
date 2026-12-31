@@ -10,7 +10,7 @@
 --   Current   = the home they live in
 --   Layouts   = { [homeId] = { Spots, Decor } }
 --   Owned     = { [homeId] = { boughtAt, price, currency = "Cash", level } }   never the studio
---   Interiors = { [homeId] = { Look, Changes } }                               Util/InteriorRecord
+--   Interiors = { [homeId] = { Look, Changes, Bought } }                       Util/InteriorRecord
 --   Visit     = { [homeId] = { met, rooms = { [roomId] = true } } }            the design visit
 --   Calls     = { [group] = { answer, rings, at } }                            Mr. Lockwood's calls
 -- `price` is the home's full price, whatever was traded in for it, and `level` the player's when they
@@ -405,7 +405,11 @@ end
 
 local function recordOf(data: any, homeId: string): any
 	local r = tableOf(tableOf(data.Homes.Interiors)[homeId])
-	return { Look = if type(r.Look) == "string" then r.Look else "", Changes = tableOf(r.Changes) }
+	return {
+		Look = if type(r.Look) == "string" then r.Look else "",
+		Changes = tableOf(r.Changes),
+		Bought = tableOf(r.Bought), -- the metal finishes bought for this home, kept whatever's painted
+	}
 end
 HomeSave.recordOf = recordOf
 
@@ -450,10 +454,42 @@ function HomeSave.finish(data: any, w: World, req: FinishRequest): (boolean, str
 	return false, "NotHere", 0
 end
 
+export type MetalRequest = { home: string?, room: string?, finish: string?, price: number? }
+
+-- (Julie, 2026-12-28: "yes the finishes should cost money") Gives a kitchen or a bathroom a metal finish. Bought
+-- once for a home, it stays that home's: going back to one, or to the silver every home comes with, is free.
+-- Returns ok, why, and the price paid.
+function HomeSave.metal(data: any, w: World, req: MetalRequest): (boolean, string?, number)
+	HomeSave.settle(data, w)
+	local plan = planFor(data, w, req.home)
+	if not plan then
+		return false, "NotYours", 0
+	end
+	local homeId, roomId, finish = req.home :: string, req.room or "", req.finish or ""
+	local record = recordOf(data, homeId)
+	local ok, answer = w.record.checkMetal(plan, record, roomId, finish)
+	if not ok then
+		return false, if answer == "already there" then "Same" else "NotHere", 0
+	elseif req.price ~= answer then
+		return false, "Changed", 0
+	elseif not canPay(data, answer) then
+		return false, "Funds", 0
+	end
+	for _, room in plan.rooms do
+		if room.id == roomId then
+			local after = w.record.withMetal(record, room, finish)
+			data.Cash -= answer
+			data.Homes.Interiors[homeId] = after
+			return true, nil, answer
+		end
+	end
+	return false, "NotHere", 0
+end
+
 export type LookRequest = { home: string?, look: string?, price: number? }
 
 -- Gives the whole home a look, for the price of the walls and floors that change. It takes the place of the
--- rooms changed one by one.
+-- rooms changed one by one. The metal finishes stay as they are.
 function HomeSave.look(data: any, w: World, req: LookRequest): (boolean, string?, number)
 	HomeSave.settle(data, w)
 	local plan = planFor(data, w, req.home)
@@ -465,7 +501,8 @@ function HomeSave.look(data: any, w: World, req: LookRequest): (boolean, string?
 		return false, "Unknown", 0
 	end
 	local homeId = req.home :: string
-	local price, changed = w.record.lookCost(plan, recordOf(data, homeId), look)
+	local record = recordOf(data, homeId)
+	local price, changed = w.record.lookCost(plan, record, look)
 	if #changed == 0 then
 		return false, "Same", 0
 	elseif req.price ~= price then
@@ -474,7 +511,7 @@ function HomeSave.look(data: any, w: World, req: LookRequest): (boolean, string?
 		return false, "Funds", 0
 	end
 	data.Cash -= price
-	data.Homes.Interiors[homeId] = { Look = w.record.savedLook(look), Changes = {} }
+	data.Homes.Interiors[homeId] = w.record.withLook(record, look)
 	return true, nil, price
 end
 
@@ -670,6 +707,7 @@ function HomeSave.view(data: any, w: World, player: Standing): { [string]: any }
 			local owned = data.Homes.Owned[id]
 			home.look = record.Look
 			home.changes = table.clone(record.Changes)
+			home.bought = w.record.boughtOf(record)
 			home.met = visit.met == true
 			home.rooms = table.clone(tableOf(visit.rooms))
 			home.price = owned.price

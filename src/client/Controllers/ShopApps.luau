@@ -76,6 +76,7 @@ type Sheet = {
 	doneAt: number?,
 	bundle: Items.ItemDef?, -- (Milestone 7A) buying a bundle (the delivery kit): its card's item
 	placed: boolean?, -- a piece for the home: is it out already? (ShopView.inHome)
+	without: string?, -- (Home buying) the home they live in, if it has no place for the piece
 }
 local shop = {
 	view = "landing" :: "landing" | "catalog" | "product",
@@ -1107,6 +1108,17 @@ end
 local drawSheet: () -> ()
 local bundleNote: (bundleId: string) -> string
 
+-- (Home buying) What the Home app's pages say about the home the player lives in, once homes are for sale:
+-- its name if it has no place for a piece (the studio has one for every piece), and a preview there.
+export type AtHome = { without: (item: Items.ItemDef) -> string?, preview: (itemId: string) -> () }
+local atHome: AtHome? = nil
+function ShopApps.setHome(home: AtHome)
+	atHome = home
+end
+local function homeWithout(item: Items.ItemDef): string?
+	return if atHome and isFurniture(item) then atHome.without(item) else nil
+end
+
 -- To the Home app to put a piece in its place: a decoration's are on its Decorations tab (HomeApp
 -- asks as it opens).
 local arranging = false
@@ -1320,7 +1332,7 @@ drawSheet = function()
 				then `The {item.name} is on your bike. Change what's fitted in the Garage app.`
 				elseif
 					isFurniture(item)
-				then `{Items.fullName(item)} is yours for good. {ShopView.inHome(item, sheet.placed)}`
+				then `{Items.fullName(item)} is yours for good. {ShopView.inHome(item, sheet.placed, sheet.without)}`
 				elseif #names > 0 then ToolChoice.bought(Items.fullName(item), names, betterInUse(item))
 				else `{Items.fullName(item)} is yours.`,
 			{ TextColor3 = look.muted }
@@ -1406,7 +1418,8 @@ drawSheet = function()
 		text({
 			Position = UDim2.fromOffset(72, 40),
 			Size = UDim2.new(1, -72, 0, 18),
-			Text = maker(item),
+			-- (the flat sheet has no room for another line: there it's said in this one's place)
+			Text = if flat and sheet.without then ShopView.noPlace(sheet.without, true) else maker(item),
 			TextColor3 = look.muted,
 			Font = Theme.Fonts.Medium,
 			TextSize = 13,
@@ -1424,6 +1437,8 @@ drawSheet = function()
 		end
 		if sheet.bundle then
 			line(panel, 4, bundleNote(sheet.itemId), { TextColor3 = look.muted, TextSize = 12 })
+		elseif sheet.without and not flat then
+			line(panel, 4, ShopView.noPlace(sheet.without), { TextColor3 = look.muted, TextSize = 12 })
 		end
 		local figures: Instance = panel
 		if flat then
@@ -1465,7 +1480,7 @@ local function askToBuy(item: Items.ItemDef)
 	if shop.sheet then
 		return
 	end
-	shop.sheet = { itemId = item.id, stage = "confirm", balance = cash() }
+	shop.sheet = { itemId = item.id, stage = "confirm", balance = cash(), without = homeWithout(item) }
 	drawSheet()
 end
 
@@ -2259,9 +2274,14 @@ local function product(body: Instance)
 	end
 
 	-- Furniture: see it in your own home first (Milestone 7.2).
-	if isFurniture(item) and item.model and ctx.previewHome and status ~= "Owned" then
+	local without = homeWithout(item)
+	if without and status ~= "Owned" then
+		-- (Home buying) said before anyone pays; nothing to preview there
+		line(priceCard, 5, ShopView.noPlace(without), { TextColor3 = look.muted, TextSize = 12 })
+	elseif isFurniture(item) and item.model and ctx.previewHome and status ~= "Owned" then
 		bigButton(priceCard, 5, "Preview in your home", "outline", function()
-			ctx.previewHome(item.id)
+			local preview = if atHome then atHome.preview else ctx.previewHome
+			preview(item.id)
 		end)
 	end
 	-- Clothing: try it on first (Milestone 7.3). Not saved, gone after a minute.

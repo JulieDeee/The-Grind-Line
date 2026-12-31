@@ -275,7 +275,7 @@ local function overlaps(a: { number }, r: any): boolean
 end
 
 local KITCHEN = Interiors.KITCHEN
-eq(KITCHEN.style, "Built", "the built kitchen is drawn until Julie picks (option A)")
+eq(KITCHEN.style, "Built", "the built kitchen is drawn (option A: Julie, 2026-12-27, \"kitchen a\")")
 for _, case in { { "Built", false }, { "Built", true }, { "Models", false }, { "Models", true } } do
 	local style, mirrored = case[1], case[2]
 	KITCHEN.style = style
@@ -283,7 +283,11 @@ for _, case in { { "Built", false }, { "Built", true }, { "Models", false }, { "
 	local plan = if mirrored then HomePlans.mirror(ap1) else ap1
 	local built = InteriorLayout.build(ap1, nil, mirrored)
 	local c = InteriorLayout.count(built)
-	ok(c.parts <= 300, "within the flats' 300 parts" .. tag .. " (" .. c.parts .. ")")
+	-- 320 since 2026-12-27 (was 300), so the kitchen's handles on posts fit (Executive Development)
+	ok(c.parts <= 320, "within the flats' 320 parts" .. tag .. " (" .. c.parts .. ")")
+	if style == "Built" then
+		eq(c.parts, 318, "the flat with the built kitchen: 318 parts (posts on, plain frames, the towel rail and the mirror's edge)" .. tag)
+	end
 	ok(c.lights <= 12, "within the flats' 12 lights" .. tag .. " (" .. c.lights .. ")")
 	eq(c.lights, 8, "a fitting at each of the 8 light points" .. tag)
 	local distinct = 0
@@ -366,7 +370,11 @@ local fridge = byName["Living.Kitchen.Fridge1.Body"]
 ok(math.abs(fridge.pos[3] - 15) < 0.001, "the fridge in the corner by the front wall (lz 2-5)")
 eq(byName["Living.Kitchen.Hob4.Knob1"].axis[1], -1, "the kitchen faces into the room")
 ok(byName["Living.Kitchen.Fridge1.Door"].pos[1] < fridge.pos[1], "the fridge's doors in front of it")
-ok(byName["Living.Kitchen.Fridge1.Door.Handle"].pos[3] < 15, "its handles on the sink's side, away from the wall")
+-- a handle: one flat bar, or with POSTS a round bar (".Bar") on two posts
+local function handle(n: string): any
+	return byName["Living.Kitchen." .. n] or byName["Living.Kitchen." .. n .. ".Bar"]
+end
+ok(handle("Fridge1.Door.Handle").pos[3] < 15, "its handles on the sink's side, away from the wall")
 ok(math.abs(byName["Living.Kitchen.Filler"].pos[3] - 4) < 0.001, "the filler at the hall end (lz 14-15)")
 -- Julie (2026-12-27): "it should be bigger and centered under the stove": the oven fills its 3-wide
 -- unit, and the hob, the hood's canopy and its chimney sit on the oven's centre line
@@ -374,7 +382,7 @@ local ovenDoor = byName["Living.Kitchen.Hob4.Door"]
 local G = KITCHEN.BUILT.GAP
 ok(math.abs(ovenDoor.size[3] - (KITCHEN.UNIT - G)) < 0.001, "the oven's door the unit's full width")
 for _, n in { "HobTop", "Hob4Above.Canopy", "Hob4Above.Chimney", "Hob4.Controls", "Hob4.Handle", "Hob4.Display" } do
-	local s = byName["Living.Kitchen." .. n]
+	local s = handle(n)
 	ok(s ~= nil and math.abs(s.pos[3] - ovenDoor.pos[3]) < 0.001, "on the oven's centre line: " .. n)
 end
 ok(math.abs(byName["Living.Kitchen.Hob4.Knob1"].pos[3] + byName["Living.Kitchen.Hob4.Knob4"].pos[3] - 2 * ovenDoor.pos[3]) < 0.001,
@@ -398,12 +406,302 @@ for _, n in { "Full1", "Back1", "Front1", "Full2" } do
 	worktopArea += s.size[1] * s.size[3]
 end
 ok(math.abs(worktopArea - (3.2 * 10 - bowl.size[1] * bowl.size[3])) < 0.001, "the stone covers the run, less the bowl")
-ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by plain steel")
--- the switches: the frames bevelled and the bars on posts, 66 more parts than the flat's 300 allow
+ok(byName["Living.Kitchen.Tap"].plain ~= nil, "the tap's own texture replaced by plain metal")
+-- (Executive Development, 2026-12-27) silver that reads stainless on a desktop and a phone alike: not Roblox's
+-- Metal (phones draw it with weak reflections: slate blue or charcoal, or brass when tinted warm), a smooth
+-- grey, the same on fridge, hood, controls, sink, handles and tap; the oven's glass and the hob a neutral
+-- black with no shine
+-- (Julie, 2026-12-28) silver and chrome swapped values: "the silver kitchen looks chrome and the chrome kitchen
+-- looks silver". Silver is now the paler one, chrome the darker grey (E since 2026-12-28); neither is Metal
+local METALS = Interiors.METAL_FINISHES
+eq(Interiors.METAL_INCLUDED, "Silver", "every kitchen and bathroom comes with the silver finish")
+local silver, chrome = METALS.Silver, METALS.Chrome
+for name, fin in { Silver = silver, Chrome = chrome } do
+	ok(fin.material ~= "Metal" and (fin.reflectance or 0) <= 0.2, name .. ": a smooth colour with a little shine, not Metal")
+	ok(math.abs(fin.color[1] - fin.color[3]) <= 8, name .. ": close to neutral")
+end
+ok(silver.color[1] > chrome.color[1] + 20, "silver the paler of the two, as Julie read them (her swap)")
+eq(table.concat(chrome.color, ","), "154,155,156", "chrome: E, the deeper plain steel grey Julie chose (2026-12-28)")
+eq(chrome.reflectance, 0.05, "chrome: a touch of shine")
+eq(table.concat(silver.color, ","), "238,236,231", "silver: the pale one")
+-- each finish: one look on all the metal (handles, tap, fridge, hood, oven panel and knobs, sink), the same parts
+local HANDLE_PARTS = { "Fridge1.Door.Handle", "Hob4.Handle", "Plain3.Drawer1.Handle" }
+local METAL_PARTS = { "Fridge1.Door", "Fridge1.Freezer", "Hob4Above.Canopy", "Hob4.Controls", "Hob4.Knob1", "Sink.Bowl1.Bottom", "Sink.Bowl1.RimFront" }
+local BATH_PARTS = { "Bath.Mixer", "Bath.Riser", "Bath.ShowerHead" }
+local function same(s: any, look: any): boolean
+	return s ~= nil and s.material == look.material and s.color[1] == look.color[1] and s.color[2] == look.color[2]
+		and s.color[3] == look.color[3] and (s.reflectance or 0) == (look.reflectance or 0)
+end
+local function metalRecord(kitchen: string?, bathroom: string?): any
+	return { Look = "", Changes = { ["Living.Metal"] = kitchen, ["Bathroom.Metal"] = bathroom } }
+end
+local finishNames = {}
+for name in METALS do table.insert(finishNames, name) end
+table.sort(finishNames)
+eq(table.concat(finishNames, ","), "Chrome,Gold,Silver", "three finishes: silver, chrome, gold (gold is all gold)")
+for _, name in finishNames do
+	local fin = METALS[name]
+	ok(fin.material ~= "Metal" and fin.color ~= nil, name .. ": one look, not Roblox's Metal")
+	-- the kitchen in this finish and the bathroom in each, and the other way round: each room its own
+	for _, other in finishNames do
+		for _, m in { false, true } do
+			local built = InteriorLayout.build(ap1, metalRecord(name, other), m)
+			local by = {}
+			for _, s in built do by[s.name] = s end
+			local tag = " [kitchen " .. name .. ", bathroom " .. other .. (if m then ", mirrored" else "") .. "]"
+			eq(InteriorLayout.count(built).parts, 318, "the same 318 parts" .. tag)
+			for _, n in HANDLE_PARTS do
+				ok(same(by["Living.Kitchen." .. n .. ".Bar"], fin) and same(by["Living.Kitchen." .. n .. ".Post1"], fin),
+					"the finish on the handle: " .. n .. tag)
+			end
+			for _, n in METAL_PARTS do
+				ok(same(by["Living.Kitchen." .. n], fin), "the finish on: " .. n .. tag)
+			end
+			local tap = by["Living.Kitchen.Tap"].plain
+			ok(same({ material = tap.material, color = tap.color, reflectance = tap.reflectance }, fin), "the finish on the tap" .. tag)
+			for _, n in BATH_PARTS do
+				ok(same(by["Bathroom." .. n], METALS[other]), "the bathroom's finish on: " .. n .. tag)
+			end
+		end
+	end
+end
+-- no record, an unknown finish, a stray entry: silver in both rooms
+for what, record in { ["no record"] = false, ["an unknown finish"] = metalRecord("Copper", "Copper"),
+	["a finish saved in the hall"] = { Changes = { ["Hall.Metal"] = "Gold" } } } do
+	local by = {}
+	for _, s in InteriorLayout.build(ap1, record or nil, false) do by[s.name] = s end
+	ok(same(by["Living.Kitchen.Fridge1.Door"], silver) and same(by["Bathroom.Bath.Mixer"], silver), what .. " draws silver")
+end
+-- the ceiling lights' rims stay as they are (Interiors.METAL), whatever the finishes
+do
+	local rims = 0
+	for _, s in InteriorLayout.build(ap1, metalRecord("Gold", "Gold"), false) do
+		if (string.find(s.name, "%.Rim$") or string.find(s.name, "%.Canopy$")) and s.tag == "InteriorLight" then
+			rims += 1
+			ok(s.material == Interiors.METAL.material and s.color == Interiors.METAL.color, "a light's rim as before: " .. s.name)
+		end
+	end
+	ok(rims > 0, "the flat has ceiling lights with rims")
+end
+-- the towel rail and the mirror's edge (Julie's yes, 2026-12-28): on for players, in the bathroom's finish, out
+-- of every walk, and the flat under its 320 parts; each can be switched off alone
+local X = Interiors.BATH_EXTRAS
+ok(X.rail == true and X.mirrorEdge == true, "the towel rail and the mirror's edge are on for players")
+X.rail, X.mirrorEdge = false, false
+for _, m in { false, true } do
+	for _, nm in { "Bathroom.Bath.TowelRail.Bar", "Bathroom.Basin.MirrorEdge" } do
+		local found = false
+		for _, sp in InteriorLayout.build(ap1, nil, m) do
+			if sp.name == nm then found = true end
+		end
+		ok(not found, "switched off, nothing drawn: " .. nm)
+	end
+end
+X.rail, X.mirrorEdge = true, true
+for _, m in { false, true } do
+	local plan = if m then HomePlans.mirror(ap1) else ap1
+	local bathroom = room(plan, "Bathroom")
+	for _, name in finishNames do
+		local tag = " [" .. name .. (if m then ", mirrored" else "") .. "]"
+		local built = InteriorLayout.build(ap1, metalRecord("Silver", name), m)
+		local c = InteriorLayout.count(built)
+		eq(c.parts, 318, "both on: 4 parts more, 318" .. tag)
+		ok(c.parts <= 320, "within the flats' 320 parts" .. tag)
+		local by = {}
+		for _, sp in built do by[sp.name] = sp end
+		local ledge = by["Bathroom.Bath.Ledge"]
+		local lx0, lx1 = ledge.pos[1] - ledge.size[1] / 2, ledge.pos[1] + ledge.size[1] / 2
+		local lz0, lz1 = ledge.pos[3] - ledge.size[3] / 2, ledge.pos[3] + ledge.size[3] / 2
+		for _, n in { "Bar", "Post1", "Post2" } do
+			local sp = by["Bathroom.Bath.TowelRail." .. n]
+			ok(sp ~= nil and same(sp, METALS[name]), "the rail in the bathroom's finish: " .. n .. tag)
+			if sp then
+				-- a rod's length is along its axis
+				local hx = (math.abs(sp.axis[1]) * sp.size[1] + (1 - math.abs(sp.axis[1])) * sp.size[2]) / 2
+				local hz = (math.abs(sp.axis[3]) * sp.size[1] + (1 - math.abs(sp.axis[3])) * sp.size[3]) / 2
+				local fp = { sp.pos[1] - hx, sp.pos[1] + hx, sp.pos[3] - hz, sp.pos[3] + hz }
+				ok(fp[1] >= lx0 - 0.11 and fp[2] <= lx1 + 0.11 and fp[3] >= lz0 and fp[4] <= lz1,
+					"the rail over the bath's ledge: " .. n .. tag)
+				for _, clear in bathroom.clear do
+					ok(not overlaps(fp, clear), "the rail keeps " .. clear.name .. " clear: " .. n .. tag)
+				end
+				ok(sp.pos[2] > ledge.pos[2] + ledge.size[2] / 2 + 1, "the rail well over the ledge: " .. n .. tag)
+			end
+		end
+		local edge, glass = by["Bathroom.Basin.MirrorEdge"], by["Bathroom.Basin.Mirror"]
+		ok(edge ~= nil and same(edge, METALS[name]), "the mirror's edge in the bathroom's finish" .. tag)
+		if edge then
+			-- the glass's thin side is x (on the side wall): the plate behind it, larger by the edge each way
+			local thin = if glass.size[1] < glass.size[3] then 1 else 3
+			local wide = 4 - thin
+			ok(math.abs(edge.size[wide] - glass.size[wide] - 2 * X.EDGE) < 1e-6 and math.abs(edge.size[2] - glass.size[2] - 2 * X.EDGE) < 1e-6,
+				"the edge shows " .. X.EDGE .. " round the glass" .. tag)
+			-- (the side wall is the far side from the room's middle: its face is the larger distance)
+			local gFace = math.abs(glass.pos[thin]) - glass.size[thin] / 2
+			local eFace = math.abs(edge.pos[thin]) - edge.size[thin] / 2
+			local gBack = math.abs(glass.pos[thin]) + glass.size[thin] / 2
+			local eBack = math.abs(edge.pos[thin]) + edge.size[thin] / 2
+			ok(math.abs(gBack - eBack) < 1e-6 and math.abs((eFace - gFace) - 0.01) < 1e-6,
+				"the edge behind the glass's face, its back on the wall" .. tag)
+		end
+	end
+end
+X.rail = true
+X.mirrorEdge = false
+eq(InteriorLayout.count(InteriorLayout.build(ap1, nil, false)).parts, 317, "the rail alone: 317")
+X.rail, X.mirrorEdge = false, true
+eq(InteriorLayout.count(InteriorLayout.build(ap1, nil, false)).parts, 315, "the edge alone: 315")
+X.rail, X.mirrorEdge = false, false
+eq(InteriorLayout.count(InteriorLayout.build(ap1, nil, false)).parts, 314, "both off: 314")
+X.rail, X.mirrorEdge = true, true
+
+-- The bathroom's tiles a shade warmer and darker, so the pale silver shows on them (Julie's yes, 2026-12-28,
+-- picture 16): its wall tiles and the bath's ledge; the kitchen's splashback stays the white
+eq(table.concat(Interiors.FIXED.Tiles.color, ","), "214,210,202", "the bathroom's tiles: 214, 210, 202")
+eq(table.concat(Interiors.FIXED.Splashback.color, ","), "230,228,222", "the kitchen's splashback stays the white")
+for _, m in { false, true } do
+	local by = {}
+	for _, s in InteriorLayout.build(ap1, nil, m) do by[s.name] = s end
+	local tag = if m then " (mirrored)" else ""
+	for _, n in { "Bathroom.TilesBack.2", "Bathroom.TilesLeft.1", "Bathroom.TilesRight.1", "Bathroom.Bath.Ledge" } do
+		local s = by[n]
+		ok(s ~= nil and s.material == "CeramicTiles" and table.concat(s.color, ",") == "214,210,202", "in the darker tiles: " .. n .. tag)
+	end
+	local splash = by["Living.Kitchen.Splashback1"]
+	ok(splash ~= nil and table.concat(splash.color, ",") == "230,228,222", "the splashback in the white" .. tag)
+end
+
+-- The home's door handles follow the metal (Julie's yes, 2026-12-28; Executive Development's ruling): the
+-- bathroom's door the bathroom's, every other door inside the flat and the front door's inside the kitchen's.
+-- The doorways are the plan's own (the hall's floor runs into them: the bedroom's, the closet's, the bathroom's)
+do
+	local hallFloor
+	for _, s in room(ap1, "Hall").surfaces do
+		if s.id == "Floor" then hallFloor = s end
+	end
+	local function middle(r: any): (number, number)
+		return (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
+	end
+	local bedX, bedZ = middle(hallFloor.rects[3])
+	local closetX, closetZ = middle(hallFloor.rects[4])
+	local bathX, bathZ = middle(hallFloor.rects[5])
+	ok(math.abs(bathX - (21 - 18.5)) < 1e-6 and math.abs(bathZ - (18.5 - 21.6)) < 1e-6, "the bathroom's doorway at 21, 21.6")
+	ok(math.abs(bedX - (14.2 - 18.5)) < 1e-6, "the bedroom's doorway at 14.2")
+	for _, k in finishNames do
+		for _, b in finishNames do
+			local rec = metalRecord(k, b)
+			local tag = " [kitchen " .. k .. ", bathroom " .. b .. "]"
+			local f, r = InteriorLayout.doorMetal(ap1, rec, bathX, bathZ)
+			ok(f == METALS[b] and r == "Bathroom", "the bathroom's door in the bathroom's metal" .. tag)
+			f, r = InteriorLayout.doorMetal(ap1, rec, bedX, bedZ)
+			ok(f == METALS[k] and r == "Living", "the bedroom's door in the kitchen's metal" .. tag)
+			f, r = InteriorLayout.doorMetal(ap1, rec, closetX, closetZ)
+			ok(f == METALS[k] and r == "Living", "the closet's opening, beside the bathroom, the kitchen's" .. tag)
+			f, r = InteriorLayout.doorMetal(ap1, rec)
+			ok(f == METALS[k] and r == "Living", "the front door's inside in the kitchen's metal" .. tag)
+		end
+	end
+	local f = InteriorLayout.doorMetal(ap1, nil, bathX, bathZ)
+	ok(f == METALS.Silver, "no record: the bathroom's door in silver")
+	f = InteriorLayout.doorMetal(ap1, { Look = "", Changes = { ["Living.Metal"] = "Brass" } } :: any, bedX, bedZ)
+	ok(f == METALS.Silver, "a finish the game doesn't know: silver")
+	-- within the touch, and past it (the doorway's middle is 0.2 from the bathroom's floor)
+	local t = Interiors.DOORS.touch
+	local _, r = InteriorLayout.doorMetal(ap1, nil, bathX, bathZ - 0.2 + t - 0.01)
+	eq(r, "Bathroom", "a doorway just within the touch of the bathroom's floor is its door")
+	_, r = InteriorLayout.doorMetal(ap1, nil, bathX, bathZ - 0.2 + t + 0.01)
+	eq(r, "Living", "just past it, the kitchen's")
+	local noKitchen = { rooms = { room(ap1, "Bedroom1") } }
+	local nf, nr = InteriorLayout.doorMetal(noKitchen, nil, 0, 0)
+	ok(nf == METALS.Silver and nr == nil, "a plan with no kitchen: silver")
+	eq(table.concat(Interiors.DOORS.room, ","), "Handle,Pull", "a room door's handle parts")
+	eq(table.concat(Interiors.DOORS.front, ","), "Knob,Rose,Deadbolt", "the front door's, a pair of each")
+end
+
+-- The metal finish's rules (Julie, 2026-12-28: "yes the finishes should cost money and yes they should be able
+-- to add it to the bathroom for an upgrade"). Silver is included; one bought stays the home's.
+eq(Interiors.metalRow({ "Living", "Kitchen", "Dining" }), "Kitchen", "the open room has the kitchen's finish")
+eq(Interiors.metalRow({ "Bathroom" }), "Bathroom", "the bathroom has its own")
+eq(Interiors.metalRow({ "Hall", "Laundry" }), nil, "the hall and laundry closet have none")
+eq(Interiors.metalRow({ "Bedroom" }), nil, "a bedroom has none")
+for row, prices in Interiors.METAL_PRICES do
+	eq(prices.Silver, 0, row .. ": silver is included")
+	for id, price in prices do
+		ok(METALS[id] ~= nil and type(price) == "number" and price >= 0 and price % 1 == 0, row .. ": a whole price for a finish: " .. id)
+	end
+	for id in METALS do ok(prices[id] ~= nil, row .. ": every finish has a price: " .. id) end
+end
+ok(Interiors.metalPrice("Kitchen", "Gold") > Interiors.metalPrice("Kitchen", "Chrome"), "gold costs more than chrome")
+-- Julie's approved amounts (2026-12-28, "Yes, use them"), game cash only
+for _, row in { { "Kitchen", 0, 100, 250 }, { "Bathroom", 0, 50, 100 } } do
+	local P = Interiors.METAL_PRICES[row[1]]
+	ok(P.Silver == row[2] and P.Chrome == row[3] and P.Gold == row[4], row[1] .. ": silver included, chrome $" .. row[3] .. ", gold $" .. row[4])
+end
+local function plainKitchen(): any return room(ap1, "Living") end
+local okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Living", "Gold")
+ok(okM and priceM == Interiors.metalPrice("Kitchen", "Gold"), "gold in the kitchen: the kitchen's gold price")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Bathroom", "Chrome")
+ok(okM and priceM == Interiors.metalPrice("Bathroom", "Chrome"), "chrome in the bathroom: the bathroom's chrome price")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Living", "Silver")
+ok(not okM and priceM == "already there", "silver when silver shows: refused, nobody pays for nothing")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Hall", "Gold")
+ok(not okM and priceM == "no metal finish here", "the hall has no metal finish")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Living", "Copper")
+ok(not okM and priceM == "not for this room", "an unknown finish isn't sold")
+okM, priceM = InteriorRecord.checkMetal(ap1, nil, "Attic", "Gold")
+ok(not okM and priceM == "no such room", "an unknown room")
+-- bought, then back to silver, then back to gold: free, and still the home's
+local gold = InteriorRecord.withMetal(nil, plainKitchen(), "Gold")
+eq((gold.Changes :: any)["Living.Metal"], "Gold", "gold shows in the kitchen")
+eq((gold.Bought :: any)["Living.Metal.Gold"], true, "and it's the home's")
+eq(InteriorRecord.metalFor(room(ap1, "Bathroom"), gold), "Silver", "the bathroom keeps its silver")
+okM, priceM = InteriorRecord.checkMetal(ap1, gold, "Living", "Silver")
+ok(okM and priceM == 0, "back to silver: free")
+local silverAgain = InteriorRecord.withMetal(gold, plainKitchen(), "Silver")
+eq((silverAgain.Changes :: any)["Living.Metal"], nil, "silver clears the entry")
+eq((silverAgain.Bought :: any)["Living.Metal.Gold"], true, "the gold is still the home's")
+okM, priceM = InteriorRecord.checkMetal(ap1, silverAgain, "Living", "Gold")
+ok(okM and priceM == 0, "back to gold: free")
+okM, priceM = InteriorRecord.checkMetal(ap1, silverAgain, "Living", "Chrome")
+ok(okM and priceM == Interiors.metalPrice("Kitchen", "Chrome"), "chrome not bought yet: its price")
+okM, priceM = InteriorRecord.checkMetal(ap1, silverAgain, "Bathroom", "Gold")
+ok(okM and priceM == Interiors.metalPrice("Bathroom", "Gold"), "the kitchen's gold isn't the bathroom's: its own price")
+-- paint and looks leave the metal alone
+local painted = InteriorRecord.withChange(gold, plainKitchen(), "Walls", "PaintSage")
+eq((painted.Changes :: any)["Living.Metal"], "Gold", "a paint keeps the metal")
+eq((painted.Bought :: any)["Living.Metal.Gold"], true, "and what was bought")
+local looked = InteriorRecord.withLook(painted, "ModernComfort")
+eq(looked.Look, "ModernComfort", "the new look")
+eq((looked.Changes :: any)["Living.Walls"], nil, "the walls go back to the look")
+eq((looked.Changes :: any)["Living.Metal"], "Gold", "the metal stays")
+eq((looked.Bought :: any)["Living.Metal.Gold"], true, "and what was bought")
+eq(InteriorRecord.withLook(nil, "Plain").Look, "", "Keep it plain is saved as \"\"")
+-- a bad save never draws or sells anything odd
+local stray: any = { Bought = { ["Living.Metal.Gold"] = "yes", [3] = true, ["Living.Metal.Chrome"] = true } }
+eq(InteriorRecord.boughtOf(stray)["Living.Metal.Gold"], nil, "only true entries count")
+eq(InteriorRecord.boughtOf(stray)["Living.Metal.Chrome"], true, "a true entry counts")
+eq(next(InteriorRecord.boughtOf({ Bought = "x" } :: any)), nil, "a Bought that isn't a table is none")
+ok(#"Bathroom.Metal.Chrome" <= 50 and #"Bedroom1.Metal" <= 50, "the keys are short")
+ok(byName["Living.Kitchen.Fridge1.Door.Handle.Post1"] ~= nil, "the handles on posts")
+for _, n in { "Hob4.Door", "HobTop" } do
+	local s = byName["Living.Kitchen." .. n]
+	ok(s ~= nil and (s.reflectance or 0) == 0 and s.color[1] == s.color[2] and s.color[2] == s.color[3],
+		"a neutral black with no shine: " .. n)
+end
+-- the stone's front edge one plain strip along the run, and the fridge's housing closed above it
+local edge = byName["Living.Kitchen.Worktop1.Edge"]
+ok(edge ~= nil and edge.material == "SmoothPlastic" and math.abs(edge.size[3] - 10) < 0.001,
+	"one plain edge along the worktop's 10")
+local rail = byName["Living.Kitchen.Fridge1.TopRail"]
+local fridgeDoor = byName["Living.Kitchen.Fridge1.Door"]
+ok(rail ~= nil and math.abs(rail.pos[2] - rail.size[2] / 2 - (fridgeDoor.pos[2] + fridgeDoor.size[2] / 2)) < 0.001,
+	"a white rail from the fridge's top up to its cabinet")
+-- the switches: the frames bevelled and the bars on posts, 38 more parts than the flats' 320 allow (with the
+-- towel rail and the mirror's edge)
 KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = true, true
 for _, m in { false, true } do
 	local extra = InteriorLayout.build(ap1, nil, m)
-	eq(InteriorLayout.count(extra).parts, 352, "bevels and posts: 352 parts" .. (if m then " (mirrored)" else ""))
+	eq(InteriorLayout.count(extra).parts, 358, "bevels and posts: 358 parts" .. (if m then " (mirrored)" else ""))
 	local seen = {}
 	for _, s in extra do
 		ok(not seen[s.name], "names are unique with bevels and posts: " .. s.name)
@@ -417,7 +715,7 @@ for _, m in { false, true } do
 		end
 	end
 end
-KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = false, false
+KITCHEN.BUILT.BEVEL, KITCHEN.BUILT.POSTS = false, true
 -- option B, the generated models: one model a unit, the sink's with its own top
 KITCHEN.style = "Models"
 local models = {}
@@ -483,7 +781,8 @@ for _, s in mspecs do mByName[s.name] = s end
 ok(math.abs(mByName["Living.Kitchen.Fridge1.Body"].pos[1] + fridge.pos[1]) < 0.001, "mirrored: the kitchen on the other side")
 eq(mByName["Living.Kitchen.Hob4.Knob1"].axis[1], 1, "mirrored: and facing the other way")
 ok(math.abs(mByName["Living.Kitchen.Fridge1.Body"].pos[3] - 15) < 0.001, "mirrored: the fridge still by the front wall")
-ok(mByName["Living.Kitchen.Fridge1.Door.Handle"].pos[3] < 15, "mirrored: its handles still on the sink's side")
+ok((mByName["Living.Kitchen.Fridge1.Door.Handle"] or mByName["Living.Kitchen.Fridge1.Door.Handle.Bar"]).pos[3] < 15,
+	"mirrored: its handles still on the sink's side")
 -- a record changes only the finishes
 local urban = InteriorLayout.build(ap1, { Look = "UrbanLiving" }, false)
 local uByName = {}

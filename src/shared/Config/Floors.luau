@@ -25,13 +25,16 @@ export type Area = { x0: number, x1: number, z0: number, z1: number }
 -- halfway up). `sign`: where a "Wet floor" sign stands
 -- while the job is on { x, z, the way it faces in degrees from north toward east }.
 -- (`rooms`: the rooms under it that count)
+-- (Level 15) `turned`: the way it faces where its long side runs north and south, when the same thing stands both
+-- ways in a room; `flat`: only its top is wiped (a desk, a chair's seat).
 -- (2026-12-25, Julie's play of the truck stop) `rooms`: each area is a room of its own. While someone
 -- works there every door in them stands open, and the guide leads from one room to the next; `lead`:
 -- where it leads first { x, z }, just inside the first room's door.
 export type Fixtures = {
 	under: { string },
 	rooms: { [string]: boolean },
-	names: { [string]: { facing: number, from: number, clear: boolean? } },
+	names: { [string]: { facing: number, from: number, clear: boolean?, turned: number?, flat: boolean? } },
+	pin: string?, -- (Level 15) what the guide's pin calls one that's still dusty, if not "Dusty counter"
 }
 export type Place = {
 	y: number,
@@ -168,9 +171,15 @@ Floors.BY_JOB = {
 			{ x0 = -347, x1 = -290.5, z0 = -529, z1 = -511 }, -- the soiled side
 		},
 		keepOut = {
-			{ x0 = -347, x1 = -335, z0 = -521.5, z1 = -486.5 }, -- the dock lanes and the forklift bay
+			{ x0 = -347, x1 = -335, z0 = -529, z1 = -486.5 }, -- the dock lanes, the forklift bay, the corner past them
+			-- (2026-12-30) two dead ends, where the last marks took a walk across the plant: the strip beside
+			-- the lanes (the trail to it went out by the dock) and the pocket behind the dryers
+			{ x0 = -334, x1 = -331.8, z0 = -503, z1 = -479.5 },
+			{ x0 = -334, x1 = -301, z0 = -486.5, z1 = -479.5 },
 			{ x0 = -334.3, x1 = -331.4, z0 = -509.8, z1 = -503.1 }, -- the pallet jack
 			{ x0 = -331, x1 = -302, z0 = -510, z1 = -507 }, -- the washers' clean faces, their drain
+			-- (QA, 2026-12-30) between the three clean carts, 3.6 wide: walked at a slant, a washer's front lifts you
+			{ x0 = -326.2, x1 = -308.8, z0 = -507, z1 = -505.4 },
 			{ x0 = -331, x1 = -302, z0 = -514.3, z1 = -510.6 }, -- behind the washers
 			{ x0 = -333, x1 = -323, z0 = -529, z1 = -524 }, -- the transfer door's landing
 		},
@@ -484,7 +493,85 @@ Floors.BY_JOB = {
 			{ x0 = -525.6, x1 = -521, z0 = -581, z1 = -571.5 }, -- behind the reception desk
 		},
 	},
+	-- (Level 15) The bandstand's floor on the Commons (Commons.luau bandstand: an octagon 25 across at 110, -634, its
+	-- deck's top 2.6), up its three steps on the south side: five strips inside its railings.
+	BandstandFloor = {
+		ground = "Westbridge Commons bandstand",
+		y = 2.6,
+		areas = {
+			{ x0 = 98.9, x1 = 121.1, z0 = -639, z1 = -629 }, -- across the middle
+			{ x0 = 101.5, x1 = 118.5, z0 = -629, z1 = -626 }, -- toward the steps
+			{ x0 = 105, x1 = 115, z0 = -626, z1 = -623 },
+			{ x0 = 101.5, x1 = 118.5, z0 = -642, z1 = -639 }, -- and the back
+			{ x0 = 105, x1 = 115, z0 = -645, z1 = -642 },
+		},
+		keepOut = {},
+	},
 } :: { [string]: Place }
+
+-- (Level 15) The Community Center's rooms, for Mr. Collins's mixed jobs (Config/Jobs M6), from its builder
+-- (src/kit/CommunityCenter.luau): the lobby x 47..85, z -134..-102, its desk along the back at x 77; the south wing's
+-- test room x 61..91, z -100..-78; the north wing's classroom x 61..91, z -158..-136. An open passage at x 70 leads
+-- from the lobby to each. Desks and chairs are wiped on top, where nothing stands on them.
+local WIPED = { facing = 270, from = 0, clear = true, flat = true }
+local SEAT = { facing = 0, from = 0, flat = true } -- (nothing stands on one but its own back, at the edge)
+local LOBBY = "Community Center floor" -- (Floors.property: today's lobby sweep's own work area)
+Floors.BY_JOB.CenterLobbyWindows = {
+	ground = LOBBY,
+	y = 1.45,
+	areas = { { x0 = 48, x1 = 75, z0 = -133.4, z1 = -102.6 } }, -- from the front doors to the desk
+	keepOut = { { x0 = 47, x1 = 54.5, z0 = -116, z1 = -109 } }, -- Mr. Collins, by the door
+}
+Floors.BY_JOB.CenterLobbyDesk = {
+	ground = LOBBY,
+	y = 1.45,
+	areas = { { x0 = 70, x1 = 74.5, z0 = -125, z1 = -111 } }, -- the visitors' side of the desk
+	keepOut = {},
+	fixtures = {
+		under = { "CommunityCenter", "CenterBlock" },
+		rooms = { Lobby = true },
+		pin = "Dusty desk",
+		names = { DeskTop = WIPED, Bench = { facing = 0, from = 0, clear = true, flat = true } },
+	},
+}
+Floors.BY_JOB.CenterTestRoom = {
+	ground = "Community Center test room",
+	y = 1.45,
+	areas = { { x0 = 61.6, x1 = 86, z0 = -99.4, z1 = -83.4 } }, -- between the way in, the test desk and the computers
+	keepOut = {},
+	fixtures = {
+		under = { "CommunityCenter", "SouthWing" },
+		rooms = { CertificationOffice = true },
+		pin = "Dusty desk",
+		names = {
+			-- the test desk faces north, into the room; the three computer desks along the back wall face west
+			DeskTop = { facing = 0, turned = 270, from = 0, clear = true, flat = true },
+			Seat = SEAT,
+		},
+	},
+}
+Floors.BY_JOB.CenterClassroom = {
+	ground = "Community Center classroom",
+	y = 1.45,
+	areas = {
+		{ x0 = 61.6, x1 = 74, z0 = -157.4, z1 = -136.6 }, -- the open side, by the way in
+		{ x0 = 74, x1 = 90.4, z0 = -157.4, z1 = -136.6 }, -- round the desks
+	},
+	keepOut = {
+		{ x0 = 80.4, x1 = 82.6, z0 = -149.2, z1 = -136 }, -- the narrow way between the two rows of desks
+		{ x0 = 75.5, x1 = 81.5, z0 = -158, z1 = -155.4 }, -- behind the teacher's desk
+	},
+	fixtures = {
+		under = { "CommunityCenter", "NorthWing" },
+		rooms = { TrainingCenter = true },
+		pin = "Dusty desk",
+		names = {
+			DeskTop = { facing = 180, from = 0, clear = true, flat = true },
+			Seat = SEAT,
+		},
+	},
+}
+Floors.BY_JOB.CenterOpenHouse = Floors.BY_JOB.CenterLobbyWindows
 
 -- (Level 12) Truck Stop Cleaning's last step sweeps the same floor as today's store and lounge
 -- sweep. Its "Wet floor" sign stands between the men's door and the restroom shelf (Executive

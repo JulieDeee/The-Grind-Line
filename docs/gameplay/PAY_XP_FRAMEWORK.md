@@ -103,7 +103,7 @@ Framework: $125 a measured minute; 70 XP a minute of the job with 25 s for its c
 | `FrontageLeaves` | 11 | playable | 150 s (measured) | – | $315 → $315 | 125 → 205 | 70.9 |
 | `StorefrontWindows` | 11 | playable | 150 s | steps | $315 → $315 | 125 → 225 | 77.8 |
 | `TownHallDocuments` | 11 | playable | 120 s | – | $250 → $250 | 100 → 170 | 71.1 |
-| `TownHallLawn` | 11 | playable | 210 s | – | $440 → $440 | 175 → 275 | 70.7 |
+| `TownHallLawn` | 11 | playable | 210 s; **73 s** measured 2026-12-28 | – | $440 → $440; **$155** (Julie, 2026-12-28) | 175 → 275; **115** | 70.7 |
 | `WarehouseSweep` | 11 | playable | 120 s (measured) | – | $250 → $250 | 100 → 170 | 71.1 |
 | `YardCleanup` | 11 | playable | 120 s | – | $250 → $250 | 100 → 170 | 71.1 |
 | `HarvestAisleSweep` | 11 | built, pending | 90 s (measured) | – | $155 → $190 | 65 → 135 | 71.4 |

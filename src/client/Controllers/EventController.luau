@@ -26,6 +26,7 @@ local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local NavigationController = require(script.Parent.NavigationController)
+local TrainingController = require(script.Parent.TrainingController)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -51,6 +52,17 @@ local EventController = {}
 local views: { { [string]: any } } = {}
 local onJob = false
 local flash: { text: string, untilAt: number, latest: number }? = nil
+
+-- (Level 14) Is a course under way? Its card is the job card, so a run's banner keeps off it as on a job
+-- (QA, 2026-12-28: the banner lay over Leave, and the tap was lost).
+local function onCourse(): boolean
+	for _, course in TrainingController.views() do
+		if course.running then
+			return true
+		end
+	end
+	return false
+end
 local shownLeft: { [string]: boolean } = {} -- runs whose "you left" message has shown
 local changedListeners: { () -> () } = {}
 local reminderListeners: { (eventId: string) -> () } = {}
@@ -580,8 +592,8 @@ function EventController.Start()
 		return humanoid ~= nil and humanoid.SeatPart ~= nil and humanoid.SeatPart:IsA("VehicleSeat")
 	end
 
-	-- A notice waits for a ringing call, the job's reward card, this run's completion card and a
-	-- phone that would cover it (the phone shows its own toast meanwhile).
+	-- A notice waits for a ringing call, the job's reward card, this run's completion card (or a row's,
+	-- Level 15) and a phone that would cover it (the phone shows its own toast meanwhile).
 	local function noticeClear(): boolean
 		local p = phone()
 		if (p and p.IsRinging and p.IsRinging()) or EventController.phoneCovers() then
@@ -591,6 +603,11 @@ function EventController.Start()
 			return false
 		end
 		local hud = player:FindFirstChild("PlayerGui")
+		local rowed = hud and hud:FindFirstChild("RowFinish")
+		local rowCard = rowed and rowed:FindFirstChild("Card")
+		if rowCard and rowCard:IsA("GuiObject") and rowCard.Visible then
+			return false
+		end
 		hud = hud and hud:FindFirstChild("Hud")
 		local reward = hud and hud:FindFirstChild("JobReward", true)
 		return not (reward and reward:IsA("GuiObject") and reward.Visible)
@@ -837,7 +854,7 @@ function EventController.Start()
 				text = `✅ You're in!  {what} in {clock(v.activeAt - t)}. Stay in the circle.`
 					.. (if with then `  ·  {with}` else "")
 				showLeave, leaveId, ringView = true, v.id, v
-			elseif v.phase == "Gathering" and v.canJoin and not onJob then
+			elseif v.phase == "Gathering" and v.canJoin and not onJob and not onCourse() then
 				local icon = if cfg then cfg.icon else "🏃"
 				text = `{icon} {v.name} is gathering at {v.meeting.name}  ·  {clock(v.activeAt - t)}`
 				ringView = v
@@ -856,7 +873,8 @@ function EventController.Start()
 		tickNotice(t)
 		setAhead(if onJob then {} else ahead)
 		NavigationController.setEventTarget(if onJob then nil else navTarget, navName)
-		banner.Visible = text ~= nil and not onJob and not covered
+		local busy = onJob or (onCourse() and not showLeave) -- (a run they're in still has its own Leave)
+		banner.Visible = text ~= nil and not busy and not covered
 		label.Text = text or ""
 		leave.Visible = showLeave
 		track.Visible = percent ~= nil and banner.Visible

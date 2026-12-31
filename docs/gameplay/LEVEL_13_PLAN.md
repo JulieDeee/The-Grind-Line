@@ -98,7 +98,7 @@ Counted by a script on the game's own rules and the real jobs, with the switch o
 | Town Hall, Mrs. Bennett | blow the forecourt's leaves; wash the portico and forecourt | 105 s, $220, 165 | Forecourt Leaf Clearing, Portico and Forecourt Wash |
 | Star Laundry | mow the front lawn; wash the dock apron | 180 s, $375, 265 | none: new at Level 13 |
 | Brightwater Linen | blow the plaza's leaves; wash the dock apron | 165 s, $345, 245 | none: new at Level 13 |
-| Lakeside | mow the tent yard and side lawn; wash the dock apron | 195 s, $405, 280 | none: new at Level 13 |
+| Lakeside | mow the tent yard and side lawn; wash the dock apron | 180 s, $375, 265 (to version 159: 195 s, $405, 280) | none: new at Level 13 |
 | The Copper Spoon | blow the terrace's leaves; wash the van court and service yard | 105 s, $220, 165 | none: new at Level 13 |
 
 - **This settles the overpaid leaf and washing jobs from Level 13 on.** Six Level 11 jobs pay for far more time
@@ -235,6 +235,12 @@ Level 12 businesses, the two houses and Town Hall; then the dealers and the Acad
 Level 12, an older job stops only in the same save as the one that replaces it.
 
 ## 10. Painting jobs
+
+**Changed by Julie, 2026-12-27: "sawyers painting move to level 17".** Mr. Sawyer's opens at Level 17; the Academy's stays at 13. Its
+pay, XP and work stay. Levels stop at 14 today, so nobody is offered it until the game has Level 17. Level 13 then has 66 jobs to
+choose from and Level 14 has 65 (69 and 71 with the dog walks and the forklift). A player who has already done it keeps
+everything it gave: the pay, the skill XP, the count toward goals, and Mr. Sawyer's place in Known Around Westbridge.
+It goes into the version after version 145's next save.
 
 **Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13 and the other 2 to 14."** So:
 

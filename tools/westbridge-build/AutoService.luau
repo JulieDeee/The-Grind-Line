@@ -1102,7 +1102,7 @@ local function shopFloor(m)
 	quickServiceBay(sh, BAYS[1])
 	twoPostLift(sh, 2, BAYS[2], zc - 0.6, 1)
 	twoPostLift(sh, 3, BAYS[3], zc + 0.6, 2)
-	diagnosticsCart(sh, BAYS[2] + 5.6, -686.0) -- (behind the pier between bays 2 and 3, 1.0 clear of both)
+	diagnosticsCart(sh, BAYS[2] + 4.6, -686.0) -- (1.0 toward bay 2 since 2026-12-28: a player walks out between it and bay 3's pickup, 2.7 clear)
 	alignmentRack(sh, BAYS[4], -680)
 	tyreBay(sh, BAYS[5])
 	-- along the back wall, between bays 3 and 4 (clear of the cars' mirrors): a tool chest turned
@@ -1279,7 +1279,7 @@ end
 local function yardAt(i, len) return V(YARD_STALLS[i] + 4.5, Y, YARD_Z[2] - 3.5 - len / 2) end
 local PLACED = {
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAYS[1], SHOPY, BAY_Z - 0.2 - 2 - 15.65 / 2), facing = V(0, 0, 1), role = "Oil change" },
-	{ kind = "Work pickup", model = "WorkPickup", at = V(BAYS[3], SHOPY, BAY_Z - 0.2 - 1.4 - 21.09 / 2), facing = V(0, 0, 1), role = "On the lift" },
+	{ kind = "Work pickup", model = "WorkPickup", at = V(BAYS[3], SHOPY, BAY_Z - 0.2 - 0.8 - 21.09 / 2), facing = V(0, 0, 1), role = "On the lift" }, -- (0.6 further in since 2026-12-29: a player walks out past its tail)
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = V(BAYS[4], SHOPY + 1.6, -680), facing = V(0, 0, 1), role = "Wheel alignment" },
 	{ kind = "SUV", model = "SUV", traffic = true, at = yardAt(2, 15.87), facing = V(0, 0, -1), role = "Waiting for service" },
 	{ kind = "Sedan", model = "Sedan", traffic = true, at = yardAt(3, 15.65), facing = V(0, 0, -1), role = "Waiting for service" },

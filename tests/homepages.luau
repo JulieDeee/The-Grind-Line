@@ -6,8 +6,11 @@ local roblox = require("@lune/roblox")
 
 local HomeBars = require("../src/client/Phone/HomeBars")
 local HomeBuying = require("../src/shared/Util/HomeBuying")
+local HomeLayout = require("../src/shared/Util/HomeLayout")
+local HomePlans = require("../src/shared/Config/HomePlans")
 local Homes = require("../src/shared/Config/Homes")
 local Interiors = require("../src/shared/Config/Interiors")
+local Items = require("../src/shared/Config/Items")
 local Realty = require("../src/shared/Config/Realty")
 local homesPhone = require("./homephone")
 
@@ -212,8 +215,9 @@ return function(T: { test: any, eq: any, bench: any })
 			p.tap("Condo A2")
 			eq(p.need("Need").Text, "You need\n$3,700 more", "the money on a line of its own")
 			eq(p.find("Buy"), nil, "no Buy")
-			p.tap("Visit") -- (looking is for everybody)
+			p.walkIn(A2) -- (looking is for everybody)
 			eq(p.visiting, A2, "there")
+			p.close()
 			says(p, "$3,700 more")
 			eq(#p.sent, 0, "nothing asked")
 		end, true)
@@ -391,7 +395,15 @@ return function(T: { test: any, eq: any, bench: any })
 			p.tap("Find a Home")
 			p.tap("Condo A2")
 			p.tap("Visit")
-			eq(p.open, false, "the phone is away")
+			eq(p.toast(), "Follow the gold trail to Condo A2", "they walk there")
+			eq(p.directions, "Condo A2", "the trail leads")
+			eq(p.visiting, A2, "and its doors open for them")
+			p.close()
+			p.tick()
+			eq(p.gui.Enabled, false, "no bar on the way")
+			p.standing = A2
+			p.tick()
+			eq(p.directions, nil, "there: no trail")
 			eq(p.gui.Enabled, true, "the bar is there")
 			says(p, "Look around as long as you like. Both your pieces fit here.")
 			p.tap("See another")
@@ -401,6 +413,7 @@ return function(T: { test: any, eq: any, bench: any })
 			says(p, "Condo A3")
 			p.tap("Condo A2")
 			p.tap("Visit")
+			eq(p.gui.Enabled, true, "still inside: at once")
 			p.tap("Buy")
 			says(p, "Buy this home?", "straight to buying")
 			eq(p.back(), true, "")
@@ -416,6 +429,114 @@ return function(T: { test: any, eq: any, bench: any })
 			q.tap("Condo A2")
 			eq(q.find("Visit"), nil, "no button that does nothing")
 			q.need("Buy")
+		end, true)
+	end)
+
+	test("home pages: on the way to a home for sale, a player can stop, take a job or walk off", function()
+		bench.open(function()
+			local V = roblox.Vector3
+			local DOOR = V.new(100, 0, 0)
+			local p = phone(24300)
+			p.door = DOOR
+			p.position = V.new(0, 0, 0)
+			local function page()
+				p.start()
+				p.tap("My Homes")
+				p.tap("Find a Home")
+				p.tap("Condo A2")
+			end
+			local function off(why: string)
+				eq(p.visiting, nil, `{why}: its doors are shut again`)
+				eq(p.directions, nil, `{why}: no trail`)
+				eq(p.gui.Enabled, false, `{why}: no bar`)
+				page()
+				p.need("Visit")
+				p.standing = A2
+				p.tick()
+				p.close()
+				eq(p.gui.Enabled, false, `{why}: walking in later is no visit`)
+				p.standing = nil
+			end
+			page()
+			p.tap("Visit")
+			eq(p.trail, DOOR, "to its front door")
+			for _ = 1, 5 do
+				p.tick()
+			end
+			eq(p.visiting, A2, "as long as it takes")
+			page()
+			p.tap("Stop directions")
+			eq(p.toast(), "Directions off", "")
+			off("stopped on the phone")
+
+			page()
+			p.tap("Visit")
+			p.directions = nil -- (a job starts, or they stop it somewhere else)
+			p.tick()
+			off("a job took its place")
+
+			-- at the door the trail stops by itself: they're still visiting, until they walk off
+			page()
+			p.tap("Visit")
+			p.position = V.new(94, 0, 0)
+			p.directions = nil
+			p.tick()
+			eq(p.visiting, A2, "at the door")
+			p.position = V.new(60, 0, 0)
+			p.tick()
+			eq(p.visiting, A2, "a few steps back")
+			p.position = V.new(-50, 0, 0)
+			p.tick()
+			off("walked off from the door")
+
+			-- inside, then out on the stairs, then well away
+			page()
+			p.position = V.new(1, 0, 0)
+			p.walkIn(A2)
+			p.close()
+			eq(p.gui.Enabled, true, "")
+			p.standing = nil
+			p.position = V.new(30, 0, 0)
+			p.tick()
+			eq(p.gui.Enabled, true, "on the balcony or the stairs it goes on")
+			p.position = V.new(150, 0, 0)
+			p.tick()
+			off("left")
+
+			-- the phone they're reading stays up when they walk in, and the bar comes once it's away
+			page()
+			p.tap("Visit")
+			p.standing = A2
+			p.tick()
+			eq(p.open, true, "still reading")
+			eq(p.gui.Enabled, false, "")
+			p.close()
+			eq(p.gui.Enabled, true, "")
+			p.tap("Leave")
+			p.standing = nil
+
+			-- another home instead, then buying it on the way
+			page()
+			p.tap("Visit")
+			p.back()
+			p.tap("Condo A3")
+			local left = p.left
+			p.tap("Visit")
+			eq(p.left, left + 1, "the first one's over")
+			eq(p.visiting, A3, "")
+			eq(p.directions, "Condo A3", "")
+			p.tap("Buy")
+			p.tap("Buy this home")
+			p.tap("Yes, buy it")
+			says(p, "Move in")
+			eq(p.visiting, nil, "bought: the visit is over")
+			eq(p.directions, nil, "")
+
+			p.noVisit = true
+			page()
+			p.tap("Visit")
+			eq(p.toast(), "You can't visit just now", "")
+			off("not now")
 		end, true)
 	end)
 
@@ -514,6 +635,45 @@ return function(T: { test: any, eq: any, bench: any })
 		end, true)
 	end)
 
+	test("home pages: off to visit another home while a look is being tried, theirs goes back", function()
+		bench.open(function()
+			local p = phone(24300)
+			buyA2(p)
+			design(p)
+			p.standing = A2
+			local function visitA3()
+				p.start() -- the phone comes back up, at Rooms
+				p.tap("My Homes")
+				p.tap("Find a Home")
+				p.tap("Condo A3")
+				p.tap("Visit")
+				eq(p.visiting, A3, "off to see it")
+				p.close()
+			end
+			p.tap("Urban Living")
+			eq(p.paints[#p.paints].record.Look, "UrbanLiving", "on the walls")
+			visitA3()
+			eq(p.paints[#p.paints].home, A2, "")
+			eq(p.paints[#p.paints].record, nil, "their own walls again")
+			local paints = #p.paints
+			p.standing = A3
+			p.tick()
+			p.tap("Leave")
+			eq(p.visiting, nil, "")
+			eq(#p.paints, paints, "told once")
+			p.standing = A2
+
+			-- a piece shown in its place goes too
+			p.start()
+			p.tap("Pick a look")
+			p.tap("Keep it plain")
+			p.tap("Modern Comfort")
+			eq(p.pieces[#p.pieces], `{A2} Living.Sofa ModernComfortSofa`, "shown in its place")
+			visitA3()
+			eq(p.pieces[#p.pieces], "ended", "the piece that was being tried is gone")
+		end, true)
+	end)
+
 	test("home pages: away from home a look and a color show as pictures", function()
 		bench.open(function()
 			local p = owner(5000)
@@ -543,6 +703,238 @@ return function(T: { test: any, eq: any, bench: any })
 			poor.tap("PaintDustyBlue")
 			poor.need("Need")
 			eq(#poor.sent, 0, "")
+		end, true)
+	end)
+
+	------------------------------------------------------------------------------------------------
+	-- The metal finish of a kitchen and a bathroom
+	------------------------------------------------------------------------------------------------
+
+	local KITCHEN, BATH = Interiors.METAL_PRICES.Kitchen, Interiors.METAL_PRICES.Bathroom
+
+	test("home pages: a metal finish at home, tried on the kitchen itself and paid for once", function()
+		bench.open(function()
+			local p = phone(24300)
+			buyA2(p)
+			design(p)
+			p.standing = A2
+			p.tap("Natural Retreat")
+			p.tap("Change a room")
+			p.tap("Metal")
+			says(p, "Silver · yours", "the look suggests no metal")
+			says(p, "✓ Kept")
+			says(p, "Kitchen")
+			says(p, "The handles, tap, sink, fridge, hood and oven panel, and most door handles.")
+			for _, words in { "Included", "$100", "$250" } do
+				says(p, words)
+			end
+			local cash, sent = p.data.Cash, #p.sent
+			p.tap("Gold")
+			eq(p.paints[#p.paints].record.Changes["Living.Metal"], "Gold", "on their own kitchen")
+			eq(p.data.Cash, cash, "free to try")
+			eq(#p.sent, sent, "nothing is asked of the server")
+			says(p, "Gold · free to try")
+			p.tap("Keep · $250")
+			eq(p.lastSent(), `HomeDeal Metal \{finish=Gold home={A2} price=250 room=Living}`, "")
+			eq(p.data.Cash, cash - KITCHEN.Gold, "")
+			eq(p.toast(), "Gold is yours to keep", "")
+			says(p, "Gold · yours")
+			says(p, "✓ Kept")
+
+			-- silver again, for nothing, and back to the gold that's theirs
+			p.tap("Silver")
+			says(p, "Silver · yours already")
+			p.tap("Use it")
+			eq(p.lastSent(), `HomeDeal Metal \{finish=Silver home={A2} price=0 room=Living}`, "")
+			eq(p.toast(), "Kitchen metal: Silver", "")
+			says(p, "Yours", "the gold")
+			never(p, "$250")
+			p.tap("Gold")
+			p.tap("Use it")
+			eq(p.lastSent(), `HomeDeal Metal \{finish=Gold home={A2} price=0 room=Living}`, "")
+			eq(p.data.Cash, cash - KITCHEN.Gold, "paid for once")
+
+			-- a bedroom has no metal; the bathroom's is bought apart
+			p.tap("Next room")
+			says(p, "Bedroom")
+			eq(p.find("Metal"), nil, "no such choice there")
+			never(p, "Metal")
+			p.tap("Next room")
+			p.tap("Metal")
+			says(p, "Silver · yours", "the kitchen's gold isn't the bathroom's")
+			says(p, "The bath tap, shower, towel rail, mirror edge and door handle.")
+			p.tap("Gold")
+			p.tap("Keep · $100")
+			eq(p.lastSent(), `HomeDeal Metal \{finish=Gold home={A2} price=100 room=Bathroom}`, "")
+			eq(p.data.Cash, cash - KITCHEN.Gold - BATH.Gold, "")
+			p.tap("Furniture")
+			p.tap("Done")
+			says(p, "Kitchen metal: Gold", "the last page lists it")
+			says(p, "Bathroom metal: Gold")
+			never(p, "Kitchen metal: Silver")
+		end, true)
+	end)
+
+	test("home pages: a look tried or bought leaves the metal as it is, and the page says so", function()
+		bench.open(function()
+			local p = owner(5000)
+			p.tap("Pick a look")
+			never(p, "Your metal finish stays.")
+			says(p, "Keep it plain")
+			p.start()
+			p.tap("Chrome")
+			p.tap("Keep the metal\n$100")
+			p.tap("Pick a look")
+			says(p, "The price is for the whole home. Trying one on is free. Your metal finish stays.")
+			says(p, "Keep it as it is")
+			never(p, "It replaces the rooms you've changed.")
+
+			p.standing = A2
+			p.tap("Urban Living")
+			local shown = p.paints[#p.paints].record
+			eq(shown.Look, "UrbanLiving", "")
+			eq(shown.Changes["Living.Metal"], "Chrome", "their chrome under her look")
+			p.tap("Keep")
+			eq(p.data.Homes.Interiors[A2].Look, "UrbanLiving", "")
+			eq(p.data.Homes.Interiors[A2].Changes["Living.Metal"], "Chrome", "still there")
+
+			-- a room they painted is what a look replaces
+			p.start()
+			p.standing = nil
+			p.tap("PaintDustyBlue")
+			p.tap("Keep the walls\n$50")
+			p.tap("Pick a look")
+			says(p, "It replaces the rooms you've changed. Your metal finish stays.")
+		end, true)
+	end)
+
+	test("home pages: away from home the metal shows as a picture of the kitchen or the bathroom", function()
+		bench.open(function()
+			local p = owner(400)
+			says(p, "KITCHEN METAL · SILVER")
+			says(
+				p,
+				"The handles, tap, sink, fridge, hood and oven panel, and most door handles. You pay once for each finish."
+			)
+			p.tap("Gold")
+			eq(p.open, true, "the phone stays")
+			eq(#p.paints, 0, "")
+			says(p, "Gold in your kitchen. Free to try.")
+			eq(p.need("Trying"):FindFirstChild("Oven", true) ~= nil, true, "a picture of a kitchen")
+			eq(p.need("LabelGold", p.need("Trying")).Text, "$250", "the swatches with it")
+			eq(p.find("Metal", p.body), nil, "and only there")
+			p.tap("Never mind")
+			eq(p.find("Trying"), nil, "")
+			says(p, "KITCHEN METAL · SILVER")
+			p.tap("Gold")
+			p.tap("Keep the metal\n$250")
+			eq(p.data.Cash, 150, "")
+			says(p, "KITCHEN METAL · GOLD")
+			eq(p.need("Gold"):GetAttribute("Selected"), true, "")
+			eq(p.need("LabelGold").Text, "Yours", "")
+			eq(p.need("LabelSilver").Text, "Included", "")
+			eq(p.need("LabelChrome").Text, "$100", "")
+			p.tap("Gold")
+			eq(p.find("Trying"), nil, "what's there already isn't tried")
+
+			p.tap("Silver")
+			says(p, "Silver in your kitchen. It's yours already.")
+			p.tap("Use it")
+			eq(p.lastSent(), `HomeDeal Metal \{finish=Silver home={A2} price=0 room=Living}`, "")
+			eq(p.data.Cash, 150, "for nothing")
+
+			p.tap("Bedroom")
+			eq(p.find("Metal"), nil, "no metal in a bedroom")
+			p.tap("Bathroom")
+			says(p, "BATHROOM METAL · SILVER")
+			eq(p.need("LabelGold").Text, "$100", "the kitchen's gold isn't the bathroom's")
+			p.tap("Gold")
+			eq(p.need("Trying"):FindFirstChild("Bath", true) ~= nil, true, "a picture of a bathroom")
+			-- it follows the homes' own bathroom: its tiles, and the two pieces only while the homes have them
+			local X, tiles = Interiors.BATH_EXTRAS, Interiors.FIXED.Tiles.color
+			local shown = p.need("Tiles", p.need("Trying")).BackgroundColor3
+			for i, v in { shown.R, shown.G, shown.B } do
+				eq(math.round(v * 255), tiles[i], "the bathroom's own tiles")
+			end
+			local rail, edge = X.rail, X.mirrorEdge
+			for _, has in { true, false } do
+				X.rail, X.mirrorEdge = has, has
+				p.tap("Chrome")
+				p.tap("Gold")
+				for _, piece in { "TowelRail", "MirrorEdge" } do
+					eq(p.need("Trying"):FindFirstChild(piece, true) ~= nil, has, piece)
+				end
+			end
+			X.rail, X.mirrorEdge = rail, edge
+			p.tap("Keep the metal\n$100")
+			eq(p.data.Cash, 50, "")
+
+			-- not enough for the next one: the button says so, and nothing is asked
+			p.tap("Living room")
+			local sent = #p.sent
+			p.tap("Chrome")
+			eq(p.need("Need").Text, "You need\n$50 more", "")
+			eq(#p.sent, sent, "")
+			-- what's theirs needs no cash
+			p.tap("Gold")
+			p.tap("Use it")
+			eq(p.data.Homes.Interiors[A2].Changes["Living.Metal"], "Gold", "")
+			eq(p.data.Cash, 50, "")
+		end, true)
+	end)
+
+	test("home pages: the metal's swatches have names and prices that fit, on every phone", function()
+		bench.open(function()
+			for _, shape in SHAPES do
+				local p = owner(5000, { width = shape[2], height = shape[3], left = shape[4] })
+				local card = p.need("Metal")
+				for _, id in { "Silver", "Chrome", "Gold" } do
+					local chip = card:FindFirstChild(id, true)
+					eq(chip.Size.Y.Offset >= 36, true, `{shape[1]}: {id} is tall enough for a finger`)
+					local across = (shape[2] - 22) / 3 - 4
+					for _, words in
+						{ card:FindFirstChild(`Name{id}`, true), card:FindFirstChild(`Label{id}`, true) }
+					do
+						eq(#words.Text * words.TextSize * 0.6 <= across, true, `{shape[1]}: {words.Text}`)
+						eq(words.TextSize >= 12, true, "")
+					end
+				end
+			end
+		end, true)
+	end)
+
+	test("home buying sums: the metal finishes, silver first and then by price", function()
+		bench.open(function()
+			local plan = HomePlans.forHome(A2)
+			local rooms = {}
+			for _, tab in HomeBuying.rooms(plan) do
+				rooms[tab.id] = tab.room
+			end
+			local function words(record: any, room: any): string
+				local out = {}
+				for _, f in HomeBuying.finishes(record, room, "Metal") do
+					table.insert(out, `{f.name} {f.label}{if f.on then "*" else ""}`)
+				end
+				return table.concat(out, ", ")
+			end
+			eq(words(nil, rooms.Living), "Silver Included*, Chrome $100, Gold $250", "")
+			eq(words(nil, rooms.Bathroom), "Silver Included*, Chrome $50, Gold $100", "")
+			eq(words(nil, rooms.Bedroom1), "", "")
+			local home = HomeBuying.homes({
+				[A2] = {
+					look = "UrbanLiving",
+					changes = { ["Living.Metal"] = "Gold" },
+					bought = { ["Living.Metal.Gold"] = true, ["Living.Metal.Chrome"] = "yes", [4] = true },
+				},
+			})[A2]
+			eq(words(home.record, rooms.Living), "Silver Included, Chrome $100, Gold Yours*", "")
+			eq(HomeBuying.changedRooms(home.record), false, "")
+			eq(HomeBuying.changedMetal(home.record), true, "")
+			eq(HomeBuying.price(home.record, rooms.Living, "Metal", "Gold"), 0, "")
+			eq(HomeBuying.price(home.record, rooms.Bathroom, "Metal", "Gold"), BATH.Gold, "")
+			eq(HomeBuying.price(home.record, rooms.Living, "Floor", "x"), 100, "")
+			eq(table.concat(HomeBuying.groups(rooms.Living), " "), "Walls Floor Metal", "")
+			eq(table.concat(HomeBuying.groups(rooms.Bedroom1), " "), "Walls Floor", "")
 		end, true)
 	end)
 
@@ -1044,6 +1436,25 @@ return function(T: { test: any, eq: any, bench: any })
 			eq(p.header.title, "Find a Home", "")
 			p.pages.open("designer", A2)
 			says(p, "Ms. Costa")
+			-- her desk needn't say which home: the bought one they live in, or their newest
+			local function about(): string?
+				p.pages.open("designer")
+				p.tap("Later")
+				return p.header.note
+			end
+			eq(about(), "Condo A2", "the one they live in")
+			p.data.Homes.Owned[A3] = { boughtAt = 5, price = 20000, currency = "Cash", level = 16 }
+			p.data.Homes.Owned[A4] = { boughtAt = 9, price = 20000, currency = "Cash", level = 16 }
+			p.server.home.send(p.server.me)
+			p.catchUp()
+			eq(about(), "Condo A2", "still that one")
+			p.data.Homes.Current = STUDIO
+			p.server.home.send(p.server.me)
+			p.catchUp()
+			eq(about(), "Condo A4", "they live in the studio: the newest")
+			p.data.Homes.Current = A2
+			p.server.home.send(p.server.me)
+			p.catchUp()
 			p.pages.open("mine")
 			says(p, "You live here")
 			p.pages.open("rooms", STUDIO)
@@ -1051,6 +1462,42 @@ return function(T: { test: any, eq: any, bench: any })
 			p.start()
 			eq(p.header.note, "Condo A2", "opened from the home screen it's about where they live")
 			eq(p.back(), false, "nothing to go back to")
+			local renter = phone(1000)
+			renter.pages.open("designer")
+			eq(renter.header.title, "Find a Home", "nothing bought: a home first")
+		end, true)
+	end)
+
+	test("home pages: Shopping hears which pieces the home they live in has no place for", function()
+		bench.closed(function()
+			eq(phone(1000).atHome, nil, "only while homes are for sale")
+		end)
+		bench.open(function()
+			local studio, condo = phone(1000).atHome, owner(1000)
+			local plan = Homes.get(A2)
+			for _, item in Items.LIST do
+				if item.category == "Furniture" then
+					eq(studio.without(item), nil, `the studio has a place for {item.id}`)
+					local places = #HomeLayout.placesFor(plan, item)
+					eq(condo.atHome.without(item), if places > 0 then nil else "Condo A2", item.id)
+				end
+			end
+			eq(condo.atHome.without(Items.get("UrbanLivingSofa")), nil, "a sofa has one")
+			eq(condo.atHome.without(Items.get("UrbanLivingCoffeeTable")), "Condo A2", "a coffee table hasn't")
+			-- the preview: a piece without a place shows nothing and says nothing; the other names the home
+			local before = condo.toast()
+			condo.atHome.preview("UrbanLivingCoffeeTable")
+			eq(condo.toast(), before, "nothing to show")
+			condo.atHome.preview("UrbanLivingSofa")
+			eq(condo.toast(), "Previewing in Condo A2 for a minute: head home to see it", "")
+			eq(#condo.pieces, 1, "only the sofa was shown")
+			-- standing in it, the phone goes away so it can be seen
+			condo.standing = A2
+			condo.atHome.preview("UrbanLivingTV")
+			eq(condo.toast(), "Previewing it in your home for a minute", "")
+			local home = phone(1000)
+			home.atHome.preview("UrbanLivingCoffeeTable")
+			eq(home.toast(), "Previewing in your studio for a minute: head home to see it", "as today")
 		end, true)
 	end)
 

@@ -17,7 +17,8 @@
 -- (Levels 11–30, L5; docs/gameplay/PHONE_LEVEL_11_30_DATA.md) No level number or district name is
 -- typed in here: the milestones, districts, skill levels and course numbers come from config
 -- (Util/SkillsView). The credentials of taught courses (Level 14, Config/Training) show on the Career
--- tab: held with the day, or where they're taught once the player's level opens them.
+-- tab: held with the day, and a tap opens the certificate (CertificateController); or where they're taught once
+-- the player's level opens them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -29,6 +30,7 @@ local Qualifications = require(ReplicatedStorage.Shared.Config.Qualifications)
 local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local SkillsView = require(ReplicatedStorage.Shared.Util.SkillsView)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local Training = require(ReplicatedStorage.Shared.Config.Training)
 local TrainingController = require(script.Parent.TrainingController)
 
 local C = Theme.Colors
@@ -54,6 +56,11 @@ local TABS = {
 }
 
 local SkillsApp = {}
+
+local function certificates(): any
+	-- required late: CertificateController requires PhoneController, which requires this
+	return require(script.Parent.CertificateController) :: any
+end
 
 local ctx: { [string]: any } = {}
 local view: any = nil -- WorkHistory.view from the server
@@ -515,7 +522,9 @@ local function credentialsCard(body: Instance, order: number)
 	local box = card(body, order, "Credentials")
 	heading(box, 1, "CREDENTIALS")
 	for i, row in rows do
-		local holder = make("Frame", {
+		local course = Training.byId[row.id]
+		local certificate = row.held and course ~= nil and course.certificate ~= nil
+		local holder = make(if certificate then "TextButton" else "Frame", {
 			Name = row.id,
 			LayoutOrder = 1 + i,
 			Size = UDim2.fromScale(1, 0),
@@ -539,6 +548,19 @@ local function credentialsCard(body: Instance, order: number)
 			TextColor3 = if row.held then ORANGE_DARK else INK_MUTED,
 			TextSize = 12,
 		})
+		if certificate then
+			holder.Text = ""
+			line(holder, 3, {
+				Name = "See",
+				Text = "See your certificate  ›",
+				Font = F.Bold,
+				TextColor3 = ORANGE_DARK,
+				TextSize = 14,
+			})
+			holder.Activated:Connect(function()
+				certificates().Open(row.id)
+			end)
+		end
 	end
 end
 

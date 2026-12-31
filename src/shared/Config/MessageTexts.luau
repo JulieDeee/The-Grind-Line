@@ -33,6 +33,7 @@ MessageTexts.FAMILY = {
 	FourDogWalk = "Pack", -- (dog walks from Level 10)
 	LakeDogWalk = "Pack",
 	NeighborhoodDogWalk = "Pack",
+	BigNeighborhoodWalk = "Pack", -- (Level 15)
 	WindowCleaning = "Windows",
 	GroceryDelivery = "Delivery",
 	HardwareDelivery = "Delivery",
@@ -134,6 +135,21 @@ MessageTexts.FAMILY = {
 	TruckStopCleaning = "Restrooms",
 	CarTrunkOrders = "Orders",
 	-- (Level 12) the two homes' yards
+	-- (Levels 13 and 14) the six gardens
+	HerbGardenCare = "Garden",
+	CommonsFlowerBeds = "Garden",
+	DealershipGardens = "Garden",
+	WelcomeSignGarden = "Garden",
+	CommerceWayBeds = "Garden",
+	CreekTrailLeaves = "Garden",
+	-- (Levels 15 to 18) the events and what's delivered to them
+	GardenParty = "Party",
+	WeddingSetup = "Party",
+	NewCarNight = "Party",
+	TentParty = "Party",
+	PartyLinens = "Party",
+	TheCake = "Delivery",
+	PartyFood = "Delivery",
 	WillowYardOne = "Garden",
 	WillowYardTwo = "Garden",
 	-- (Level 13) one inside and one outside job a business
@@ -191,6 +207,37 @@ MessageTexts.FAMILY = {
 	WillowYardFenceOne = "Garden",
 	WillowYardFenceTwo = "Garden",
 	FleetWashRoute = "Fleet",
+	-- (Level 15)
+	FleetWashRouteSix = "Fleet",
+	-- (Levels 17 to 19)
+	AutoSpaContractFive = "Cars",
+	AutoSpaContractSix = "Cars",
+	AutoSpaContractSeven = "Cars",
+	EmployeesCars = "Cars",
+	WorkTruckDetail = "Trucks",
+	TowTruckWash = "Trucks",
+	TruckStopWash = "Trucks",
+	TruckStopWashWhole = "Trucks",
+	ClubPlazaCare = "Outside",
+	TownHallCare = "Outside",
+	BandstandLawns = "Outside",
+	CommunityCenterGrounds = "Outside",
+	TrailGrounds = "Outside", -- (Level 16)
+	TheGreen = "Outside",
+	CenterLobbyWindows = "Inside",
+	CenterClassroom = "Inside",
+	CenterTestRoom = "Inside",
+	CenterOpenHouse = "Inside",
+	WillowYardsOneToThree = "Lawn",
+	WillowYardsFourToSix = "Lawn",
+	WillowYardsSevenToNine = "Lawn",
+	OakLaneYards = "Lawn",
+	BirchCourtYards = "Lawn",
+	LindenCourtyard = "Lawn",
+	LindenBeds = "Garden",
+	LindenParking = "Outside",
+	TownhomeLawn = "Lawn",
+	TownhomeGardens = "Garden",
 	ProducePutAway = "Forklift",
 	ProduceBringOut = "Forklift",
 	JunctionCrossDock = "Forklift",
@@ -330,9 +377,29 @@ MessageTexts.THANKS = {
 			"The pallets are where they should be. Thanks!",
 		},
 	},
+	Cars = {
+		great = {
+			"Every one of those cars is gleaming. Thank you!",
+			"People keep telling me how good their cars look. Thank you!",
+		},
+		good = {
+			"Thanks for washing all those cars.",
+			"The cars look much better. Thanks!",
+		},
+	},
+	Trucks = {
+		great = {
+			"I've never seen those trucks shine like that. Thank you!",
+			"Those trucks look like they just left the factory. Thanks!",
+		},
+		good = {
+			"Thanks for washing the trucks.",
+			"The trucks look a lot better. Thanks!",
+		},
+	},
 	Fleet = {
 		great = {
-			"All five vehicles are spotless. Thank you!",
+			"Every van and truck is spotless. Thank you!",
 			"Every company on the route called to say how good they look. Thank you!",
 		},
 		good = {
@@ -379,6 +446,17 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for setting everything out for the event.",
 			"Thanks for helping us get ready on time.",
+		},
+	},
+	-- (Levels 15 to 18) the parties: no rows of chairs, and not all on a lawn
+	Party = {
+		great = {
+			"Everything looks beautiful, and the guests noticed as soon as they arrived. Thank you!",
+			"What a lovely setup, right down to the smallest things. Thank you!",
+		},
+		good = {
+			"Thanks for getting everything ready for the party.",
+			"Thanks for your help. The guests had a good time.",
 		},
 	},
 	-- (Level 12) event tear-down and serving
@@ -717,6 +795,7 @@ export type CommunityMessage = {
 	from: string,
 	event: string?,
 	when: ("NotJoined" | "Completed")?,
+	level: number?, -- (Level 15) not before this level
 	repeatSeconds: number?,
 	texts: { string },
 	button: Button?,
@@ -755,6 +834,18 @@ MessageTexts.COMMUNITY = {
 		button = { Label = "Directions to the park", Kind = "Directions", Target = "Fountain" },
 	},
 } :: { CommunityMessage }
+
+-- (Level 15; docs/gameplay/ROWING_PLAN.md section 6) Ms. Tran, once, when rowing opens to the player. MessageService puts it
+-- first among the above once rowing is open (Config/Rowing).
+MessageTexts.ROWING = {
+	id = "RowingOpen",
+	from = "Tran",
+	level = 15,
+	texts = {
+		"The row boats are out on Commons Lake! Walk to the end of the deck and take one round the buoys whenever you like. Your first two rows each hour count toward your Fitness, and every row earns rowing points.",
+	},
+	button = { Label = "Directions to the lake", Kind = "Directions", Target = "LakeDeck" },
+} :: CommunityMessage
 
 -- (Milestone 7.5) A career milestone's message (Config/Milestones `message`), sent once. Westbridge is
 -- named as something for later, never as a place to go or work now.

@@ -714,7 +714,8 @@ function EM.building()
 	window(sf, PS, STORE[2][1], STORE[2][2], FLOOR, 10, 1)
 	R(sf, "Threshold", SALES_DOOR[1], SALES.z1 - 0.6, SALES_DOOR[2], SALES.z1, 0, FLOOR, KERB)
 	local mid = (SALES_DOOR[1] + SALES_DOOR[2]) / 2
-	door(sf, true, SALES_DOOR[1], mid, SALES.z1 - 0.3, FLOOR, 9.0, DOORGLASS, "EntranceDoor")
+	-- (both leaves swing out to the street: QA, 2026-12-28)
+	door(sf, true, SALES_DOOR[1], mid, SALES.z1 - 0.3, FLOOR, 9.0, DOORGLASS, "EntranceDoor"):SetAttribute("OpenAngle", -95)
 	door(sf, true, mid, SALES_DOOR[2], SALES.z1 - 0.3, FLOOR, 9.0, DOORGLASS, "EntranceDoor", true)
 	-- (Level 13) the jobs' way in: the guide leads to this door before the floor inside
 	WB.workEntrance(sf, V(mid, FLOOR, SALES.z1 - 0.5), V(0, 0, 1), "Economy Motors", "front doors")

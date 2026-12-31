@@ -39,9 +39,11 @@ local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local PhoneLayout = require(ReplicatedStorage.Shared.Util.PhoneLayout)
+local PropertyPages = require(ReplicatedStorage.Shared.Util.PropertyPages)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local ShopApps = require(script.Parent.ShopApps)
 local CommunityApp = require(script.Parent.CommunityApp)
+local MapsApp = require(script.Parent.MapsApp)
 local PeopleApp = require(script.Parent.PeopleApp)
 local GarageApp = require(script.Parent.GarageApp)
 local HomeApp = require(script.Parent.HomeApp)
@@ -50,6 +52,7 @@ local SkillsApp = require(script.Parent.SkillsApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
 local IconPackApp = require(script.Parent.IconPackApp)
 local GrindLineApp = require(script.Parent.GrindLineApp)
+local PropertyApp = require(script.Parent.PropertyApp)
 local HomeController = require(script.Parent.HomeController)
 local Badges = require(script.Parent.Parent.Phone.Badges)
 local Glyphs = require(script.Parent.Parent.Phone.Glyphs)
@@ -57,6 +60,7 @@ local HomeScreen = require(script.Parent.Parent.Phone.HomeScreen)
 local KitModule = require(script.Parent.Parent.Phone.Kit)
 local Notices = require(script.Parent.Parent.Phone.Notices)
 local PhoneTokens = require(script.Parent.Parent.Phone.Tokens)
+local PropertyView = require(script.Parent.Parent.Phone.PropertyView)
 local Places = require(script.Parent.Parent.Phone.Places)
 local Shell = require(script.Parent.Parent.Phone.Shell)
 local Shelf = require(script.Parent.Parent.Phone.Shelf)
@@ -586,6 +590,7 @@ local function jobIcons(): { [string]: string }
 end
 
 local walletKit = KitModule.new(nil, { surface = "Light" })
+local callKit = KitModule.new(nil, {})
 local walletIcons: { [string]: string }? = nil
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	-- The Wallet (P12.2 step 5; its id is still Bank): Phone/WalletView draws it.
@@ -608,24 +613,6 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 				openApp("GrindLine")
 			end,
 		})
-	end,
-
-	-- Every district the player has reached and its places (Config/Districts), theirs first.
-	Maps = function(body)
-		local order = 1
-		for _, section in Places.sections(Districts, level(), here()) do
-			sectionTitle(body, order, section.name)
-			for i, place in section.places do
-				card(body, order + i, place.name, place.detail)
-			end
-			order += #section.places + 1
-		end
-		card(
-			body,
-			order,
-			"Directions",
-			"When you take a job, the way there shows up here and on your screen."
-		)
 	end,
 
 	-- (Milestone 8) Customers and People tabs (PeopleApp draws the tabs and People)
@@ -690,8 +677,31 @@ local function positions(): (UDim2, UDim2)
 	return UDim2.new(1, -MARGIN, 1, -(state.h * s + MARGIN)), UDim2.new(1, -MARGIN, 1, -PEEK * s)
 end
 
--- Shows the next notice from the queue, if one may show now. A notice stays 2 s; one that comes
--- while another shows replaces it, as before. Notices held through a call come out one after
+-- (2026-12-28) A notice longer than the phone is wide wraps, so both its ends can be read. True when it does.
+-- And whether it takes longer to read: one the usual phone wraps does, also on a wider phone with room for
+-- it on one line (QA's turn 5, 2026-12-28).
+local function fitToast(): (boolean, boolean)
+	local label, layout = ui.toastText, state.layout
+	local usual = 276 -- the usual phone's screen
+	local screen = if layout then layout.w - (if layout.full then 0 else BEZEL * 2) else usual
+	local function size(room: number): Vector2
+		return TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(room, 1000))
+	end
+	local room = screen - 48 -- (10 on each side of the box, and 14 inside it)
+	local across = size(10000).X
+	local wraps = across > room
+	ui.toast.AutomaticSize = if wraps then Enum.AutomaticSize.None else Enum.AutomaticSize.X
+	ui.toast.Size = if wraps
+		then UDim2.fromOffset(room + 28, math.max(32, size(room).Y + 16))
+		else UDim2.fromOffset(0, 32)
+	label.AutomaticSize = ui.toast.AutomaticSize
+	label.Size = UDim2.fromScale(if wraps then 1 else 0, 1)
+	label.TextWrapped = wraps
+	return wraps, wraps or across > usual - 48
+end
+
+-- Shows the next notice from the queue, if one may show now. A notice stays 2 s (4 s when it's long); one
+-- that comes while another shows replaces it, as before. Notices held through a call come out one after
 -- another when it ends.
 local function nextToast()
 	local notice = notices:take()
@@ -699,11 +709,12 @@ local function nextToast()
 		return
 	end
 	ui.toastText.Text = notice.text
+	local _, long = fitToast()
 	ui.toast.Visible = true
 	local token = {}
 	ui.toastToken = token
 	ui.toastNow = notice.now == true
-	task.delay(2, function()
+	task.delay(if long then 4 else 2, function()
 		if ui.toastToken == token then
 			ui.toast.Visible = false
 			ui.toastToken = nil
@@ -1165,7 +1176,7 @@ end
 ----------------------------------------------------------------------------------------------------
 
 local function jobTime(seconds: number): string
-	return if seconds < 120 then `{seconds} s` else `{seconds // 60} min`
+	return if seconds < 120 then `{seconds} s` else `{math.round(seconds / 60)} min`
 end
 
 local function gearText(job: Jobs.JobDef): string
@@ -1372,6 +1383,18 @@ local function layoutDriveCall()
 	label.TextYAlignment = Enum.TextYAlignment.Top
 end
 
+-- (Level 15) Do the strip's words fit as layoutDriveCall has laid them? On a phone held upright the longest
+-- property's name doesn't, beside its two amounts.
+local function stripFits(): boolean
+	local label = ui.driveJob
+	local screen = if ui.gui then ui.gui.AbsoluteSize.X else 0
+	local width = math.clamp(DRIVE_SCALE * screen, DRIVE_MIN_W, DRIVE_MAX_W) - DRIVE_SIDES
+	local function tall(words: string): number
+		return TextService:GetTextSize(words, label.TextSize, label.Font, Vector2.new(width, 1000)).Y
+	end
+	return math.round(tall(label.Text) / tall("Ag")) <= 2
+end
+
 local function showCall(call: CallInfo)
 	local npc, job = NPCs[call.npcId], Jobs[call.jobId]
 	if not npc or not job or not ui.callView then
@@ -1417,6 +1440,16 @@ local function showCall(call: CallInfo)
 		else job.displayName
 	ui.callPay.Text = Format.cash(pay)
 	ui.callStats.Text = `⚡ {xp} XP     ⏱ {jobTime(seconds)}     🧤 {gearText(job)}`
+	-- (Level 15) a whole property: the first stop's pay, and every stop's and the total in the small print's
+	-- place (layoutCall draws them)
+	local property = call.property :: any
+	local whole = if property then PropertyPages.call(property, call.jobId, Format.cash) else nil
+	ui.callWhole = whole
+	if whole then
+		ui.callJob.Text, ui.callPay.Text = whole.name, whole.first
+	end
+	ui.callStats.Visible = whole == nil
+	ui.callTagText.Text = if whole then whole.tag else "STANDARD"
 	ui.answerButton.Text = if call.isCallBack then "✓" else "📞"
 	ui.answerLabel.Text = if call.isCallBack then "Accept" else "Answer"
 	if not ui.callView.Visible then
@@ -1444,8 +1477,14 @@ local function showCall(call: CallInfo)
 		stripPhoto.Visible = false
 	end
 	ui.driveName.Text = npc.displayName
-	ui.driveJob.Text = `{ui.callPay.Text} · {ui.callJob.Text}`
+	ui.driveJob.Text = if property
+		then PropertyPages.strip(property, call.jobId, Format.cash) -- (Level 15)
+		else `{ui.callPay.Text} · {ui.callJob.Text}`
 	layoutDriveCall()
+	if property and not stripFits() then
+		ui.driveJob.Text = PropertyPages.strip(property, call.jobId, Format.cash, true)
+		layoutDriveCall()
+	end
 	ui.driveAnswer.Text = ui.answerButton.Text
 	ring.autoOpened = not state.open
 	if not state.open and not driving() then
@@ -1612,6 +1651,7 @@ local function buildCallView(screen: Instance)
 		Font = Theme.Fonts.Medium,
 		TextSize = 13,
 		TextWrapped = true,
+		TextTruncate = Enum.TextTruncate.AtEnd, -- (2026-12-28) one too long even so ends in "…"
 		TextTransparency = 0.1,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = view,
@@ -1648,7 +1688,13 @@ local function buildCallView(screen: Instance)
 		Parent = ui.callCard,
 	}, {
 		corner(10),
-		text({ Size = UDim2.fromScale(1, 1), Text = "STANDARD", TextColor3 = C.Emerald, TextSize = 12 }),
+	})
+	ui.callTagText = text({
+		Size = UDim2.fromScale(1, 1),
+		Text = "STANDARD",
+		TextColor3 = C.Emerald,
+		TextSize = 12,
+		Parent = ui.callTag,
 	})
 	ui.callPay = text({
 		Position = UDim2.fromOffset(14, 32),
@@ -1735,22 +1781,89 @@ end
 -- portrait; the quote goes when there's no room for it) or wide (7B: the expanded sideways phone, in
 -- three columns: the caller, the job, Decline and Answer).
 layoutCall = function(wide: boolean)
+	local QUOTE = 54 -- three lines of what the customer says
+	-- (2026-12-28) A call is inside the phone's edge. Measured with the edge, a line too few was counted,
+	-- and long names ran onto the pay.
+	local edge = if state.layout.full then 0 else BEZEL * 2
+	local width, height = state.layout.w - edge, state.h - edge
+	-- Decline and Answer: how round, and where their middles stand (shares of the width). On the bigger
+	-- phone 12 px stay clear between them, so nobody declines by mistake (Executive Development,
+	-- 2026-12-28); the job card gives them the room.
+	local round, declineAt, answerAt, cardWidth = 64, 0.27, 0.73, width - 32
+	if wide then
+		round = if width < 480 then 52 else 64 -- (only the smallest phone's are smaller)
+		local answer = width - math.max(0.08 * width, round / 2 + 12)
+		local decline = answer - math.max(0.13 * width, round + 12)
+		declineAt, answerAt = decline / width, answer / width
+		cardWidth = math.min(0.37 * width, decline - round / 2 - 8 - 0.34 * width)
+	end
+	-- (the XP, time and gear stay inside the card: closer together on a narrow one, then the gear on a line of
+	-- its own)
+	local stats, below = ui.callStats, 0
+	for _, gaps in { { "     ", "     " }, { "   ", "   " }, { "   ", "\n" } } do
+		local line = string.gsub(stats.Text, "%s+⏱", gaps[1] .. "⏱")
+		stats.Text = string.gsub(line, "%s+🧤", gaps[2] .. "🧤")
+		below = if gaps[2] == "\n" then 16 else 0
+		local needs =
+			TextService:GetTextSize(stats.Text, stats.TextSize, stats.Font, Vector2.new(10000, 1000)).X
+		if needs <= cardWidth - 18 then -- (14 at its left, 4 at its right)
+			break
+		end
+	end
+	stats.Size = UDim2.new(1, -28, 0, 18 + below)
 	-- (7B) the job's name wraps to a second line when it must; the card grows to fit it
-	local width = state.layout.w
-	local nameWidth = if wide then 0.37 * width - 28 else width - 32 - 112
-	local nameHeight = TextService:GetTextSize(
-		ui.callJob.Text,
-		ui.callJob.TextSize,
-		ui.callJob.Font,
-		Vector2.new(math.max(nameWidth, 40), 1000)
-	).Y
-	local extra = if nameHeight > 22 then 16 else 0
+	local function nameHeight(room: number): number
+		return TextService:GetTextSize(
+			ui.callJob.Text,
+			ui.callJob.TextSize,
+			ui.callJob.Font,
+			Vector2.new(math.max(room, 40), 1000)
+		).Y
+	end
+	local whole = ui.callWhole
+	local tall = nameHeight(cardWidth - (if wide then 28 else 112))
+	-- (the tier tag goes when the name would need a third line beside it, as on the bigger phone; and (Level
+	-- 15) for a whole property on the smallest phone held upright)
+	local tagged = not wide and tall <= 40 and (whole == nil or width >= 270)
+	if not wide and not tagged then
+		tall = nameHeight(cardWidth - 28)
+	end
+	local extra = if tall > 40 then 34 elseif tall > 22 then 16 else 0
 	ui.callPay.Position = UDim2.fromOffset(14, 32 + extra)
-	ui.callStats.Position = UDim2.fromOffset(14, 74 + extra)
+	stats.Position = UDim2.fromOffset(14, 74 + extra)
+	-- (Level 15) a whole property's stops, and room for all its customer says about it
+	local cardHeight, quoteHeight, paySize = 104 + extra + below, QUOTE, 32
+	-- (2026-12-28, QA's turn 5) what the customer says can need seven lines, not only three
+	local saying = TextService:GetTextSize(
+		ui.callQuote.Text,
+		ui.callQuote.TextSize,
+		ui.callQuote.Font,
+		Vector2.new(width - 48, 1000)
+	).Y + 4
+	if whole then
+		local function across(words: string, size: number, font: Enum.Font): number
+			return TextService:GetTextSize(words, size, font, Vector2.new(1000, 1000)).X
+		end
+		local inside = cardWidth - 28
+		for _, smaller in { 26, 22 } do
+			if across(ui.callPay.Text, paySize, ui.callPay.Font) > inside then
+				paySize = smaller
+			end
+		end
+		local both = across(ui.callPay.Text, paySize, ui.callPay.Font)
+			+ across(whole.all, 13, Theme.Fonts.Bold)
+		cardHeight = PropertyView.callCard(callKit, ui.callCard, both + 14 <= inside, 70 + extra, whole)
+		quoteHeight = math.max(quoteHeight, saying)
+	else
+		PropertyView.callCard(callKit, ui.callCard, false, 0, nil)
+	end
+	ui.callPay.TextSize = paySize
 	-- (Level 11 fix 2) The caller's place wraps to a second line when it must (the longest,
 	-- "Sawyer Lumber & Building Supply, Commerce Park", needs about 320 px on one line); the quote and
 	-- the job card move down by that line.
-	local placeWidth = if wide then 0.36 * width - 16 else width - 32
+	-- (Level 15: a whole property's card reaches down beside the place, so that ends before it)
+	local placeShare = if ui.callWhole then 0.34 else 0.36
+	local placeWidth = if wide then placeShare * width - 16 else width - 32
 	local placeHeight = TextService:GetTextSize(
 		ui.callPlace.Text,
 		ui.callPlace.TextSize,
@@ -1763,23 +1876,43 @@ layoutCall = function(wide: boolean)
 	if wide then
 		ui.callLabel.Position = UDim2.fromOffset(0, 44)
 		ui.callLabel.Size = UDim2.new(0.36, 0, 0, 16)
+		-- (on the lowest screens the picture gives way, so a three-line address ends on the phone)
+		local faceSize = math.clamp(height - 4 - (64 + 6 + 30 + 18 + placeExtra), 30, 64)
 		ui.callPortrait.Position = UDim2.new(0.18, 0, 0, 64)
-		ui.callPortrait.Size = UDim2.fromOffset(64, 64)
+		ui.callPortrait.Size = UDim2.fromOffset(faceSize, faceSize)
 		ui.callFace.TextSize = 24
-		ui.callName.Position = UDim2.fromOffset(0, 134)
+		ui.callName.Position = UDim2.fromOffset(0, 70 + faceSize)
 		ui.callName.Size = UDim2.new(0.36, 0, 0, 30)
-		ui.callPlace.Position = UDim2.fromOffset(8, 164)
-		ui.callPlace.Size = UDim2.new(0.36, -16, 0, 18 + placeExtra)
+		ui.callPlace.Position = UDim2.fromOffset(8, 100 + faceSize)
+		ui.callPlace.Size = UDim2.new(placeShare, -16, 0, 18 + placeExtra)
 		ui.callQuote.Visible = false
-		ui.callCard.Position = UDim2.new(0.34, 0, 0, 46)
-		ui.callCard.Size = UDim2.new(0.37, 0, 0, 104 + extra)
-		-- (the tier tag goes, so the job's name has the card's width)
-		ui.callTag.Visible = false
-		ui.callJob.Size = UDim2.new(1, -28, 0, 38)
+		ui.callCard.Position = UDim2.new(0.34, 0, 0, math.min(46, height - 6 - cardHeight))
+		ui.callCard.Size = UDim2.new(cardWidth / width, 0, 0, cardHeight)
 	else
 		local compact = state.h < 560
-		local faceSize = if compact then 64 else 96
 		local top = if compact then 40 else 46
+		-- The job card must end above Decline and Answer (92 tall, standing on `bottom`): the picture
+		-- gives way for it.
+		local buttonsTop = height + bottom - 92
+		local biggest, cardGap = if compact then 64 else 96, 56
+		local room = buttonsTop - (top + 24 + 10 + placeExtra + cardGap + cardHeight)
+		if not whole then
+			room -= 4
+		elseif room < biggest then
+			cardGap, room = 50, room + 6 -- (Level 15: three stops on the smallest phone held upright)
+		end
+		local faceSize = math.clamp(room, 30, biggest)
+		-- What an ordinary call's customer says takes the lines it needs: first the room there is, then the
+		-- picture gives way (never under 64), which also keeps the card 16 px off the buttons while it can.
+		-- Three lines or fewer: laid out as always.
+		if not whole and saying > QUOTE then
+			local spare = buttonsTop - 6 - (top + 34 + faceSize + placeExtra + 66 + QUOTE + cardHeight)
+			if spare >= 0 then
+				local less = math.clamp(saying - QUOTE - spare + 10, 0, math.max(faceSize - 64, 0))
+				faceSize -= less
+				quoteHeight = math.min(saying, QUOTE + spare + less)
+			end
+		end
 		ui.callLabel.Position = UDim2.fromOffset(0, top)
 		ui.callLabel.Size = UDim2.new(1, 0, 0, 16)
 		ui.callPortrait.Position = UDim2.new(0.5, 0, 0, top + 24)
@@ -1791,19 +1924,24 @@ layoutCall = function(wide: boolean)
 		ui.callPlace.Position = UDim2.fromOffset(16, y + 30)
 		ui.callPlace.Size = UDim2.new(1, -32, 0, 18 + placeExtra)
 		y += placeExtra
-		-- The quote goes when there's no room for it: the job card must end above Decline and
-		-- Answer (92 tall, standing on `bottom`).
-		local buttonsTop = state.h + bottom - 92
-		local quote = (not compact or state.h >= 495) and y + 120 + 104 + extra <= buttonsTop - 6
+		-- The quote goes when there's no room for it.
+		local afterQuote = y + 66 + quoteHeight
+		local quote = (not compact or state.h >= 495) and afterQuote + cardHeight <= buttonsTop - 6
 		ui.callQuote.Visible = quote
 		ui.callQuote.Position = UDim2.fromOffset(24, y + 58)
-		ui.callCard.Position = UDim2.fromOffset(16, if quote then y + 120 else y + 56)
-		ui.callCard.Size = UDim2.new(1, -32, 0, 104 + extra)
-		ui.callTag.Visible = true
-		ui.callJob.Size = UDim2.new(1, -112, 0, 38)
+		ui.callQuote.Size = UDim2.new(1, -48, 0, quoteHeight)
+		ui.callCard.Position = UDim2.fromOffset(16, if quote then afterQuote else y + cardGap)
+		ui.callCard.Size = UDim2.new(1, -32, 0, cardHeight)
 	end
-	ui.declineButton.Parent.Position = UDim2.new(if wide then 0.79 else 0.27, 0, 1, bottom)
-	ui.answerButton.Parent.Position = UDim2.new(if wide then 0.92 else 0.73, 0, 1, bottom)
+	ui.callName.TextSize = if width < 480 and wide then 20 else 24 -- (the smallest phone's column is narrow)
+	-- (without the tier tag, the job's name has the card's width)
+	ui.callTag.Visible = tagged
+	ui.callJob.Size = UDim2.new(1, if tagged then -112 else -28, 0, math.max(38, 22 + extra))
+	for button, at in { [ui.declineButton] = declineAt, [ui.answerButton] = answerAt } do
+		button.Size = UDim2.fromOffset(round, round)
+		button.Position = UDim2.new(0.5, 0, 0, (64 - round) / 2)
+		button.Parent.Position = UDim2.new(at, 0, 1, bottom)
+	end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -2212,7 +2350,7 @@ local function build()
 	})
 	ui.handle = handle
 	local dragStart: Vector3? = nil
-	handle.InputBegan:Connect(function(input)
+	local function pull(input: InputObject)
 		if
 			state.open
 			and (
@@ -2221,6 +2359,31 @@ local function build()
 			)
 		then
 			dragStart = input.Position
+		end
+	end
+	handle.InputBegan:Connect(pull)
+	-- (2026-12-28) That strip lies over most of the bell, so only the bell's lower edge answered. The bell has
+	-- a button of its own above the strip: a tap switches it, and a pull that starts on it is still a pull.
+	local bell = make("TextButton", {
+		Name = "BellTap",
+		Position = UDim2.fromOffset(BEZEL + 56, BEZEL + 2), -- (where statusBar draws the bell)
+		Size = UDim2.fromOffset(36, 36),
+		BackgroundTransparency = 1,
+		Text = "",
+		ZIndex = 21,
+		Parent = holder,
+	})
+	ui.bellTap = bell
+	local pressedAt: Vector3? = nil
+	bell.InputBegan:Connect(function(input)
+		pressedAt = input.Position
+		pull(input)
+	end)
+	bell.Activated:Connect(function(input)
+		local from = pressedAt
+		pressedAt = nil
+		if not from or (input.Position - from).Magnitude < 12 then
+			toggleVibrate()
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input)
@@ -2630,6 +2793,7 @@ local function fit()
 	-- Drag the top edge down to put it away: the whole edge, or on a full-screen phone the middle
 	-- (its corners hold the time and the close button); the expanded phone closes from its rail.
 	ui.handle.Visible = not expanded
+	ui.bellTap.Visible = not expanded and not L.full -- (there the strip isn't over the bell)
 	ui.handle.AnchorPoint = Vector2.new(0.5, 0)
 	ui.handle.Position = UDim2.fromScale(0.5, 0)
 	ui.handle.Size = if L.full then UDim2.fromOffset(80, 40) else UDim2.new(1, 0, 0, 40)
@@ -2873,9 +3037,27 @@ end
 
 function PhoneController.Start()
 	build()
-	-- (P12.2 step 1) The apps PhoneController still draws itself: the Wallet, Maps and Contacts.
+	-- (P12.2 step 1) The apps PhoneController still draws itself: the Wallet and Contacts.
 	for appId, screen in APP_SCREENS do
 		shell:add({ id = appId, draw = screen })
+	end
+	-- Maps (its own module since rowing's Directions, 2026-12-29).
+	MapsApp.init({
+		card = card,
+		sectionTitle = sectionTitle,
+		showToast = showToast,
+		renderApp = renderApp,
+		level = level,
+		here = here,
+		appId = function()
+			return state.appId
+		end,
+		close = function()
+			setOpen(false)
+		end,
+	})
+	for appId in MapsApp.screens do
+		shell:add(Shell.legacy(appId, MapsApp :: any))
 	end
 	-- The Grind Line app (its own module since P12.2 step 1, with the call history of fix 4).
 	GrindLineApp.init({
@@ -2904,6 +3086,25 @@ function PhoneController.Start()
 		end,
 	})
 	shell:add(GrindLineApp.app)
+	-- (Level 15) Whole properties: their cards in the Grind Line app, Mr. Langford's call and his desk.
+	PropertyApp.init({
+		renderApp = renderApp,
+		showToast = showToast,
+		calls = function()
+			return calls
+		end,
+		close = function()
+			setOpen(false)
+		end,
+		appId = function()
+			return state.appId
+		end,
+		appView = ui.appView,
+		rail = function(): number
+			return if state.layout.kind == "Expanded" then RAIL else 0
+		end,
+		overCall = overCall,
+	})
 	-- The open app's width in design px.
 	local function appWidth(): number
 		local L = state.layout

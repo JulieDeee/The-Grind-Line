@@ -60,7 +60,7 @@ a pale colour, shows a soft highlight and no sky.
 
 | | Flat A, as laid out | The budget for a flat |
 |---|---|---|
-| Parts | **183** (living room and kitchen 88, hall and closet 35, bathroom 34, bedroom 26), with the window linings of section 10; Studio has the 162 measured below | 300 |
+| Parts | **183** (living room and kitchen 88, hall and closet 35, bathroom 34, bedroom 26), with the window linings of section 10; Studio has the 162 measured below. **314** with the built kitchen (section 14) | 320 (300 until 2026-12-27; section 14) |
 | Lights | **8**, none with a shadow | 12 |
 | Models | **13** placed, **12** different | 45 |
 | Triangles | **22,702** as drawn: the new models 15,800 (the wall cupboard twice), the toilet 2,456, the basin on its vanity 1,860, the kitchen tap 2,586 | 150,000 |
@@ -521,13 +521,453 @@ next turn. It's temporary and comes out before launch.
 
 Gameplay checked the route: the models stay in ServerStorage and the server hands them over.
 
-**Still to check in Studio before Julie's visit:**
-- what kind of mesh and picture ids the generated models carry: ordinary ones, or temporary ones that might not show
-  outside Studio;
-- both parts played together;
-- the look switch timed on a simulated phone.
+**Checked in Studio (item 9, section 13):** every generated model carries ordinary ids; both parts played together;
+the look switch timed on a simulated phone.
 
-## 13. A bought home's inside (branch `interior/home-buying`, 2026-12-27; on main after item 9 is saved)
+## 13. Item 9 in Studio: what came out (2026-12-27 night)
+
+In Studio's Edit, **not saved** (Executive Development saves). Pictures: `captures/interiors-2026-12-27-item9/`, 23
+of them, not committed. The full record, with every script's length and sum, is item 9's entry in the coordinated
+save note.
+
+**In Studio now:** the four Interior Design scripts and Residential's two walk-through scripts, each equal to main
+0604d08. The two init scripts are version 145's with only Residential's line added, not home buying's.
+
+**Kept in the place:**
+- `ServerStorage.InteriorDesignCandidates`: B's six kitchen models, the generated table and chair, and the old table
+  set (`Replaced`). Nothing the game draws comes from here except option B in a test.
+- `ServerStorage.InteriorProps.SampleTableForFour` is the new set: the generated table with one generated chair
+  placed four times, 4.60 × 3.05 × 5.10, 5,892 triangles. It fits its 6.8 × 5.2 place.
+
+**The kitchens (pictures 01 to 10, the same spots for A and B):**
+- **A, built from parts (in the visit):** one even white, sharp edges, a full-width black glass oven with the hob and
+  hood on its line, one marble top with the sink set in, no joints showing. Still wrong: on a computer the steel
+  (handles, fridge, hood, sink) reads blue-grey, because Roblox's metal picks up the sky. On the simulated phone the
+  same steel reads dark charcoal (picture 22). A couple of dark veins on the marble's front edge look like marks.
+- **A's two switches** (pictures 05 to 07, at the oven): the bars on posts look much more like real handles; the
+  bevels are subtle. Without furniture: 286 parts plain, 326 with bevels, 312 with posts, 352 with both. The flat's
+  limit is 300, so posts need the limit raised to about 315. Both stay off until Julie decides.
+- **B, generated (three tries each, the best kept):** warmer steel, but every model fell short. The fridge is
+  stretched and blurred with a dark band and no white housing; the drawer handles came pale brass all three times;
+  the oven is a freestanding cooker with a grille window; the sink unit has its own white top, a step up from the
+  marble; the cabinet doors are streaky.
+- **Recommended: A, with the bars on posts if Julie likes them.** B can't simply be offered on the testers' switch:
+  its models sit in InteriorDesignCandidates, which the walk-through doesn't send, and the switch is Residential's.
+
+**The rest:**
+- **Table (picture 11):** all four chairs show, beige seats on walnut frames. The table's legs came oak, not walnut.
+- **Natural Retreat bed (picture 12):** its picture loads and it draws properly. Finding (a) is closed.
+- **Blinds' bottom bar (pictures 13, 14):** smooth cream now, no speckle. Finding (b) is closed.
+- **Smooth walls:** in the living room and bedroom pictures (12, 15).
+
+**The checks:**
+- **Check 2 (outside Grind Line Test):** both gates answer as they should, on the server and on the screen.
+- **Check 3 (the studio as before):** the studio's own furniture shows as in version 145. A $40 print, bought with
+  in-game cash, went up on the first free wall, moved once to over the bed, and stayed there (pictures 16 to 18). No
+  errors from HomeController, InteriorController or HomeTestInside.
+- **The visit on a simulated iPhone 17 Pro (pictures 19 to 23):** it opened on Modern Comfort by itself. Each choice,
+  tapped for real, drew its look: about 2.8 to 2.9 seconds the first time a look's pictures load, then 0.16 to 0.5
+  seconds. 306 parts furnished, 286 plain, lights on, no blind cloths; 30 models sent, none missing. Upright with the
+  phone open the switch stays under the phone, clear of its Rotate and Close buttons. On the balcony the look stays.
+  78 studs away the visit ends and the blinds come back.
+- **Check 1 (a non-tester, simulated):** the door's gate said off and never on. No door prompt, no switch, nothing
+  drawn, no models sent. Standing inside, the blinds rise and the lights come on as in version 145.
+- **Noticed:** a ringing call brings the phone up over the left end of the switch's "Look" button until it's answered
+  or declined (picture 19). Calls come often in Studio. That's for Residential to weigh.
+- **Not checkable in Studio:** a real phone, and a real second account that isn't a tester.
+
+## 14. Kitchen A's fixes (Executive Development, 2026-12-27 night)
+
+Executive Development looked at section 13's pictures and agreed: A, with the bars on posts. Julie then chose A
+(below). Before the visit's pictures, A was to lose its blue steel, navy oven and marks on the marble.
+
+**Julie's decision (2026-12-27 night, through Executive Development): "kitchen a". Kitchen A is approved, and
+kitchen B is out.**
+- **She approved it from pictures 30 to 32:** the warm Metal steel (try 4), the handles on posts, the plain edge on
+  the worktop and the white rail over the fridge.
+- **The steel's finish changed after that.** On the simulated phone the warm Metal read brass (picture 33), so the
+  steel is now try 6, a smooth grey (pictures 43, 44). Executive Development is showing Julie 43, 33 and 44 and
+  telling her it changed. **Her word on the new finish is open until her visit.** Until then the place and main
+  hold try 6.
+- **Not approved yet:** the table, the bed and the condo as a whole. Those come after Julie's visit.
+- **Kitchen B's models are gone** from `ServerStorage.InteriorDesignCandidates`: KitchenB, and the generated Table
+  and Chair, which SampleTableForFour already copies. They were removed by exact path in Studio's Edit at 22:07,
+  2026-12-27, after QA's turn and before the save, and nothing pointed at them. **Kept:**
+  `InteriorDesignCandidates.Replaced` (the old SampleTableForFour) until Julie approves the table. It stays in
+  ServerStorage, where no player can reach it.
+- **No longer drawn by kitchen A, kept, not deleted:** the six first kitchen models in `ServerStorage.InteriorProps`
+  (KitchenFridge, KitchenSinkUnit, KitchenOvenUnit, KitchenDrawerUnit, KitchenWallCabinet, KitchenHood). Only the
+  "Models" style draws them. The visit doesn't send them: HomeTestService sends only the models the drawing names.
+  With kitchen A the plan names 6 (BathTub, LaundryStack, PendantShade, SawyerToilet, SawyerVanity, TradeFaucet), and
+  the looks' pieces make up the rest of the 30.
+Everything here is in Studio's Edit, NOT SAVED, and on main (newest bef2071, pushed). The pictures are 24 to 45 in
+`captures/interiors-2026-12-27-item9/`, not committed.
+
+**What changed:**
+- **The handles stand on posts** (two posts and a round bar each), and the frames stay plain. **The flats' part limit
+  is 320, raised from 300** for this, in the standard (SWAPPABLE_INTERIOR_STANDARD.md section 4) and the tests. Flat A
+  is now **314 parts** (334 with Modern Comfort's furniture). Bevels as well would make it 354, still over.
+- **The oven's door, its display and the hob are a plain black with no shine.** Any shine showed the blue sky.
+- **The marble's front edge is a plain strip** in the marble's own grey, one along the run. Roblox's marble showed
+  dark blotches on that narrow face.
+- **A white rail closes the gap above the fridge.** The tan strip under the top cabinet was the wall showing through
+  a gap of 0.12 between the fridge's top and the cabinet.
+- **The very dark greys lean a touch warm.** The oven's window and the plinth picked up the shade's cool light and
+  read navy; at 46, 43, 40 and 74, 69, 64 they read a neutral dark grey.
+
+**The steel: six tries, from 01's and 03's spots (the whole kitchen, and the sink with the fridge):**
+
+| Try | What | On a computer | On the simulated iPhone 17 Pro | Pictures |
+|---|---|---|---|---|
+| 1 | Smooth grey 206, 203, 197, a little shine | Neutral grey, but flat; the sink beige | Warm grey | 24, 25; 34, 35 |
+| 2 | Roblox's Metal, warm tint 226, 216, 200 | Real brushed steel, no blue, but dark | — | 26, 27 |
+| 3 | The same, brighter, 255, 244, 226 | Brushed steel, a hint of cool grey | — | 28, 29 |
+| 4 | Metal, brighter and warmer, 255, 238, 210 | The best brushed steel, neutral | **Brass and tan** | 30, 31; 33 |
+| 5 | Smooth grey 196, 198, 200, more shine | **A faint blue** from the sky | Neutral grey, soft reflections | 38, 39; 36, 37 |
+| 6 | **Smooth grey 202, 201, 199, a touch of shine (0.05): chosen** | Neutral light steel | Grey steel, a little warm, like the white cabinets there | 40, 41, 43; 44, 45 |
+
+- **Why not Metal:** phones draw Roblox's Metal with weak reflections, so its tint shows. Item 9's cool grey read
+  slate blue on a computer and charcoal on the phone; try 4 read brushed steel on a computer and brass on the phone.
+  A smooth grey looks the same on both.
+- **Fridge, hood, handles, oven controls, sink and tap** are all the one steel.
+
+**Pictures for Julie's word on the new finish:** 43 (the kitchen, computer), 33 (the approved warm Metal on the
+phone, reading brass), 44 (the new finish in the visit on the simulated phone). Also 42 (the oven close), 41 (the
+sink and fridge) and 45.
+
+**The plays:**
+- A desktop play for tries 1 to 4, drawn on the play's server. Then a phone play, where the visit drew try 4 and
+  tries 1 and 5 were recoloured in place on that drawing. Then a desktop play for try 5, with try 6 and the darks
+  recoloured in place. Last, a phone play with the chosen values in the place itself (pictures 44, 45).
+- **The visit on the phone, with the final values:** it opened on Modern Comfort by itself in 0.47 seconds. 334
+  parts, 8 lights on, none of the 7 blind cloths showing, Residential's 30 models sent. About 110 studs away the visit
+  ended and all 7 blinds came back. No errors from the interior scripts.
+
+**Still not right, or not checked:**
+- On the phone everything is warmer than on a computer (the white cabinets read beige there too), so the steel reads
+  a warm grey. Nothing in the kitchen can change that; Lighting isn't touched.
+- The sink's bowl reads a little beige on a computer, under the warm lights and in the wall cabinet's shade.
+- A2's front door stood open in two pictures (38 and 44) and shut in the others, in the same plays, with no one
+  near it. It's the shell's door, not the interior's; noted for Residential.
+- A real phone.
+- **From QA's check of the visit (item 12, all passed; docs/gameplay/CONDO_VISIT_QA.md, main 02f5b7f):**
+  - The first Natural Retreat drawing on the simulated iPhone 17 Pro printed a warning three times. It was about
+    the Natural Retreat bed's picture (rbxassetid://105541074659193): "No asset content representation found". The
+    picture still loaded and the bed drew with it. It didn't print on the iPhone 7. It's to watch on a real phone,
+    with nothing to fix yet.
+  - A2's balcony door is fixed glass that blocks the way and has no prompt, so nobody can step onto the balcony.
+    It's the shell, not the interior; for Residential.
+
+## 15. Kitchen A's three metal finishes (Julie, 2026-12-27 evening; put in during turn 3, saved as version 156, 2026-12-28)
+
+**Version numbers:** the turns were planned as version 155's, but publishing 154 used the number 155, so that save is
+version 156 (Executive Development, 2026-12-28). Below, "version 155's turn 3" is the turn saved as version 156,
+and "version 156" means the next save after it.
+
+**Julie, on pictures 33, 44 and 43:** "i like the gold and chrome kitchen look", then "and silver". So kitchen A gets
+three metal finishes a player can choose from. Gold is all gold, the fridge too ("no i likethe gold fridge",
+Executive Development's roadmap). So there's no version with gold handles on silver appliances.
+
+**How it's made (main b91cce6, pushed):**
+- The kitchen's data has one field, `Interiors.KITCHEN.finish`, set to `Silver`, `Chrome` or `Gold`. It's one
+  kitchen, not three.
+- The finish covers all the kitchen's metal: the handles, the tap, the fridge, the hood, the oven's panel and knobs,
+  and the sink.
+- Each finish draws the same 314 parts, and none adds a model. The flat stays under its 320.
+- A name the game doesn't know draws silver.
+- tests/interiors checks every finish, mirrored too: the same 314 parts, and the finish on each handle, the tap and
+  every metal piece. Interiors passes 10,768 checks; the whole suite passes 692.
+
+**Julie's swap (2026-12-28, on the pictures below):** "the silver kitchen looks chrome and the chrome kitchen looks
+silver can you swap the colors so they are correct". On main since then:
+- Silver is the pale one, 238, 236, 231, shine 0.2.
+- Chrome is the mid grey, 202, 201, 199, shine 0.05.
+- Gold is unchanged, and so are the names.
+- The condo still comes with Silver, so its kitchen becomes the pale one.
+- With section 16's metal finishes, the next save takes three modules: `Shared.Config.Interiors` 26455 / 769023069
+  (sha1 65a56a3158cd), `Shared.Util.InteriorLayout` 47614 / 725389232 (9922fd48a548) and `Shared.Util.InteriorRecord`
+  11871 / 1939307600 (40a4afc04ef3). The swap alone was Interiors 24261 / 889937538.
+- It goes into Studio with the next save. Version 156, as saved, keeps the turn-3 values below.
+- Nothing else shares the value. The bath's mixer, riser and shower head and the ceiling fittings use
+  `Interiors.METAL`, and the vanity's tap and the laundry are models with their own pictures.
+- The pictures with the names swapped are numbers 13, 14 and 15.
+
+**The three, as first tried** (before Julie's swap; silver and chrome have since traded values):
+
+| Finish | Colour (red, green, blue) | Shine | Aim |
+|---|---|---|---|
+| **Silver** (what the condo comes with) | 202, 201, 199 | 0.05 | Today's smooth neutral grey, pictures 43 and 44. Unchanged. |
+| Chrome (to try) | 238, 236, 231 | 0.2 | Brighter and shinier, clearly different from silver, not blue on a computer. |
+| Gold (to try) | 196, 156, 86 | 0.05 | A warm brushed brass like picture 33, reading gold on a computer and a phone. |
+
+None of them uses Roblox's Metal. Phones draw Metal with weak reflections, so its tint shows: the warm Metal in
+picture 33 read brass on the phone and grey on a computer (section 14). The finishes are smooth colours, which look
+the same on both. Chrome's extra shine is the risk, because shine shows the sky's blue (section 14, try 5). If it
+reads blue, the next tries are less shine or a warmer white.
+
+**The pictures (version 155's turn 3, 2026-12-28, 08:45 to 08:49; Edit, not saved):**
+- **In Studio:** main's `Interiors` (24109 / 1398360209) and `InteriorLayout` (45733 / 1777955993), each written
+  by a checked patch over version 154's text and read back.
+- **Players see nothing new.** The place's finish is Silver, the same metal as version 154. Chrome and gold were
+  drawn only during the plays, for the pictures.
+- **The pictures:** `captures/kitchen-finishes-2026-12-28/`. Numbers 10, 11 and 12 are side by side: the kitchen
+  on a computer (picture 43's spot), the sink and fridge close up, and the simulated iPhone 17 Pro sideways. 01 to
+  09 are the single pictures.
+- **What they show,** the same on the computer and the phone:
+  - **Silver** is exactly picture 43 and 44.
+  - **Gold** reads as a warm brushed gold on both, the fridge too.
+  - **Chrome** reads only a little brighter than silver: a pale, slightly blue-white, close to the cabinets' white.
+    It doesn't read as polished chrome, because Roblox can't draw a mirror on these parts. If Julie wants chrome to
+    stand apart more, the next try is a darker grey with more shine.
+
+**The turn's steps, as planned** (all done in version 155's turn 3, except step 5: Residential's door was already
+in Studio, item 21, so it was left out):
+1. Put main's `Shared.Config.Interiors` and `Shared.Util.InteriorLayout` into Studio. With `finish = "Silver"` they
+   draw exactly what Studio draws now.
+2. Take each finish from picture 43's spot on a computer, and from picture 44's spot on the simulated iPhone 17 Pro
+   sideways in the testers' visit.
+3. Put the pictures side by side for Julie: silver, chrome and gold, computer and phone.
+4. Upload nothing.
+5. In the same turn, Residential's balcony door for A2 (main 3a2b89e; Executive Development: with this turn).
+   - Bring in the new `Shared.Util.BalconyDoor` first: 5074 / 312861500, sha1 5789f2e14ffa.
+   - Then all of `Client.Controllers.HomeTestEntry`: 18518 / 584414679, sha1 123f02201b54. Before replacing it,
+     check that Studio's copy is main's earlier version (6cee86d: 13746 / 2018300801).
+   - The door only makes its own frame, glass and handles clear and adds parts named `TestEntry…`. The interior
+     only changes the blinds and lights, so the two never touch the same part.
+   - Residential's checks in the play, all on the simulated iPhone 17 Pro:
+     - open it by tap, walk out and back with the tallest and widest bodies, then close it;
+     - the open leaves from inside and from the balcony, clear of the furniture places, the raised blind and the
+       linings;
+     - jump and walk into the rail on all three sides and at both corners: nobody gets over;
+     - the camera on the balcony isn't pushed in;
+     - close it from the balcony: "Open" still shows there;
+     - a non-tester sees no prompt, the door shut, and nothing named TestEntry.
+
+**For the owners' homes, later (Residential's question, 2026-12-27; Interior Design's call):** the balcony and the
+terraces count as inside the home. Today `InteriorController`'s homeAt lets go of a home 1 stud outside its floor,
+so an owner stepping onto the balcony would see the blinds come down and the lights go off. It will also count the
+plan's "Outdoor" rooms (HomePlans' rects, such as the Balcony's 8.32 to 29.68 by 5.68 deep), at the same heights. It
+comes with the home-buying work, which isn't in Studio. The testers' visit isn't affected: it ends about 110 studs
+away.
+
+**Decided since (Julie, 2026-12-28):** "yes the finishes should cost money and yes they should be able to add it to
+the bathroom for an upgrade". The plan is section 16. On main since then, the kitchen's finish comes from the home's
+record, not from `Interiors.KITCHEN.finish`, which is gone. With no record the kitchen is silver, as before.
+
+## 16. The metal finishes, bought: the kitchen's and the bathroom's (plan, 2026-12-28)
+
+**Julie:** "yes the finishes should cost money and yes they should be able to add it to the bathroom for an upgrade".
+So the bathroom doesn't follow the kitchen by itself. It's an upgrade of its own, bought separately. Silver is
+included in both rooms. This is part of home buying: switched off, and nobody can buy anything yet.
+
+**What counts as each room's metal**
+
+| Room | In the room's finish | Stays as it is |
+|---|---|---|
+| **Kitchen** | The handles (bars and posts), the tap, the fridge and freezer, the hood, the oven's panel and knobs, and the sink's bowl and rim. Since Julie's yes (below), also every door handle inside the flat but the bathroom's, and the front door's inside knob | The hob's black glass and the oven's door |
+| **Bathroom** | The bath's mixer, the shower's riser and the shower head. Since Julie's yes (below), also the towel rail, the mirror's edge and the bathroom door's handle | The basin's tap and the bath's plug, which are part of their models (below). The mirror and the bath screen are glass |
+| **Every room** | Nothing | The ceiling lights' rims and the pendants' canopies stay brushed nickel. They're checked on the phone in version 156's turn and left alone if they read fine |
+
+- **There's no towel rail and no mirror frame in the flat today.**
+- **The basin's tap is part of the vanity model,** Sawyer Lumber's display piece. In version 156's turn I'll look
+  at whether the tap is its own part of that model:
+  - if it is, it takes the bathroom's finish, as the kitchen's tap does;
+  - if it's one piece with the basin, it stays as it was made, and the pictures say so.
+- **Two proposals, prepared but switched off for players** (Executive Development, 2026-12-28). They would give the
+  bathroom's upgrade more to show, and they only go on if Julie approves them from version 156's pictures:
+  - **A towel rail** on the wall over the bath's ledge, at the end away from the taps. It's a bar 2.2 long, 1.6 over
+    the bath's top, on two posts 0.3 from the tiles. It's over the ledge, so it's out of every walk.
+  - **A thin edge round the mirror,** a plate behind the glass that shows 0.1 round it.
+  - **Both are in the bathroom's finish.** `Interiors.BATH_EXTRAS`'s `rail` and `mirrorEdge` switch each one on alone.
+  - **Parts:** the rail adds 3, the edge 1. With both, the flat is at 318 of its 320.
+
+**How each finish looks.** These are the same three in both rooms:
+- Silver is the pale one, 238, 236, 231, with shine 0.2.
+- Chrome is the mid grey, 202, 201, 199, with shine 0.05.
+- Gold is 196, 156, 86, with shine 0.05.
+- None of them is Roblox's Metal, so the bath's three parts change from the brushed nickel to silver for everyone.
+  That's Executive Development's call, because phones draw Roblox's Metal as brass or charcoal.
+- **One thing to watch:** the pale silver is close to the bathroom's white tiles (230, 228, 222). On the tiled wall
+  the mixer and riser may hardly show. Version 156's pictures will show whether they do. If they don't show:
+  - the approved silver stays as it is, and the pictures show it that way;
+  - there's one more picture with a suggestion, the tiles behind the bath a shade darker. The silver doesn't change.
+
+**What it costs**, game cash only. Julie approved these amounts (2026-12-28, "Yes, use them"). They're all in
+`Interiors.METAL_PRICES`, so a change is one number.
+
+| | Silver | Chrome | Gold |
+|---|---|---|---|
+| Kitchen | Included | $100 | $250 |
+| Bathroom | Included | $50 | $100 |
+
+**How a finish belongs to a home**, the way its paint and floors do:
+- It's kept in the home's interior record, next to the look and the paint:
+  - `Changes["Living.Metal"] = "Gold"` is what the kitchen shows (the kitchen is in the open room, `Living`);
+  - `Changes["Bathroom.Metal"]` is what the bathroom shows;
+  - no entry means silver.
+- Every finish bought stays the home's, in a new part of the record: `Bought = { ["Living.Metal.Gold"] = true }`.
+  - Going back to one is free.
+  - Silver is always free.
+  - Choosing what already shows is refused, so nobody pays for nothing.
+- **The kitchen's and the bathroom's are separate.** Gold bought for the kitchen isn't the bathroom's. A home with
+  two bathrooms buys each one's apart (the townhomes and houses, later).
+- **A look never changes the metal.** Buying a look puts the walls and floors back to it and keeps the metal and
+  everything bought. A paint or a floor keeps them too.
+- **A traded-in home's record goes with it, `Bought` too** (Gameplay's change 6). Bought again, it's silver.
+- Whether finishes count in what a trade-in gives back is part of Julie's open trade-in question, with paint and
+  floors.
+- A finish the game doesn't know, or an entry in a room with no metal finish, draws silver and is never sold.
+- Nothing goes on the Player's attributes.
+
+**The rules, on main** (`Shared.Util.InteriorRecord`, tested in tests/interiors.luau):
+
+| Rule | What it does |
+|---|---|
+| `metalFor(room, record)` | What a room's metal shows |
+| `checkMetal(plan, record, room, finish)` | Whether a finish may be chosen and its price: 0 when the home has it already |
+| `withMetal(record, room, finish)` | The record after choosing it: it shows, and it's the home's |
+| `withLook(record, look)` | The record after buying a look: the walls and floors go back to it, and the metal stays |
+| `boughtOf(record)` | A clean copy of what was bought. A bad save never counts |
+
+**For Gameplay (the server and the save):**
+- A new buying step, "Metal finish". The server checks four things:
+  - the player owns the home;
+  - the room has a metal finish and the finish is sold there;
+  - it isn't what shows;
+  - the price the page showed is still the price, which is 0 if the home has it already, and the player has the cash.
+- Then, in one save update: the cash (if any) and the record from `withMetal`.
+- The look's step should save `withLook`'s record, so the metal stays.
+- `Homes.Interiors[homeId].Bought` is new and optional. When it's missing, nothing was bought.
+
+**For Department 12 (the page):** a "Metal finish" choice on the kitchen's and the bathroom's room pages:
+- Three swatches: Silver "Included", and Chrome and Gold with their prices, or "Yours" once bought.
+- Trying one is on the player's own screen, as with paint, drawn from the record with the entry.
+- Julie sees the page's pictures before it's used.
+
+**In version 156's turn (Studio), on the line Executive Development gives** (the next save's turn; see the note on
+version numbers in section 15):
+- The bath's three parts become the bathroom's finish. That's silver for everyone, since nobody can buy yet.
+- The kitchen becomes the pale silver (Julie's swap).
+- Pictures of the bathroom in the three finishes, each with and without the rail and the edge, next to the swapped
+  kitchen, on a computer and on the phone.
+- The ceiling lights' rims looked at on the phone.
+- The basin's tap looked at in its model.
+- One picture of a room door's gold-coloured handle next to the silver kitchen or bathroom. QA found A2's door
+  hardware is the building's own, gold-coloured (190, 170, 120; the front door's knob 214, 170, 72). Executive
+  Development will ask Julie whether door handles should follow the finish. Nothing about them changes before her yes.
+
+**What the turn found (turn 5 of the save after 156, 2026-12-28, in Studio's Edit, not saved):**
+- **In Studio:** the three modules equal main 16bb4f3. Players see the pale silver in the kitchen, and on the bath's mixer,
+  riser and shower head. The rail and the edge stay off.
+- **Pictures:** `captures/metal-finishes-v156/` (not in git). 01 to 28 are single pictures; 30 to 36 are Silver, Chrome
+  and Gold side by side (the kitchen; the bath from the tap end and across to the basin, each with and without the rail
+  and the edge; the phone's bath and kitchen).
+- **The pale silver on the white tiles:** faint. The approved colour isn't changed. One suggestion picture (16) shows the
+  bathroom's tiles a little warmer and darker (214, 210, 202), where the silver shows clearly. Nothing is built for it.
+- **On the phone:** silver and chrome stay light grey, and gold reads gold. Nothing reads as brass or charcoal.
+- **The ceiling lights' rims and canopies:** plain grey on the phone. Left as they are.
+- **The basin's tap:** not a part of its own. The vanity (`GrindLineAssets.SawyerVanity`) is one painted model, cabinet,
+  basin and tap together. The tap stays as it is in every finish unless the vanity is replaced. Nothing changed.
+- **The door handles:** picture 17 shows the bathroom door's gold-coloured handle beside the silver shower. Nothing
+  changed.
+
+**Chrome told apart from silver (Executive Development's look at the turn-5 pictures, 2026-12-28; a proposal for
+Julie, nothing changed):**
+- **The problem, measured from the pictures:** silver and chrome show nearly the same light grey. On the fridge door
+  they show as 189, 190, 192 and 173, 173, 174; on the bath's riser 230, 223, 211 and 220, 212, 198. On the colour
+  difference scale (2 is just visible side by side, 10 is easy to see, about 25 reads as another colour at a glance)
+  they are 6 apart in the kitchen and 4 in the bathroom. The phone shows the same as the computer to within 2 or 3,
+  since both finishes are smooth plastic, not Roblox's Metal.
+- **Estimates for other chromes,** from a simple light model fitted to the measured silver and chrome at each spot
+  (gold, measured too, checks to within about 5). All smooth plastic, shine 0.05 unless noted:
+
+| Chrome | Shows on the fridge (phone) | Apart from silver: kitchen / bath | Apart from the white tiles |
+|---|---|---|---|
+| Now: 202, 201, 199 | 175, 175, 175 | 6 / 4 | 7 |
+| A: 184, 188, 196 | 160, 164, 173 | 11 / 10 | 3 (lost on the tiles) |
+| B: 166, 171, 180 | 145, 150, 159 | 16 / 16 | 7 |
+| B with shine 0.1 | 143, 149, 158 | 17 / 18 | 9 |
+| **D: 150, 156, 166** | **132, 137, 147** | **21 / 22** | **13** |
+
+- **What that shows:**
+  - A small step deeper is worse in the bathroom: it matches the tiles.
+  - More shine adds only 1 or 2, and on a computer a shine of 0.1 already shows the sky's blue (section 14).
+  - Only a clearly deeper, cool grey stands apart from both the silver and the tiles.
+- **The proposal:** chrome as D, smooth plastic 150, 156, 166, shine 0.05, with B as the milder choice.
+  - D is cool but not blue: its blue is 16 above its red.
+  - D is a mid grey, far from the very dark greys (36 to 64) that read navy in shade. Its smooth plastic doesn't take
+    on the brass or charcoal that Roblox's Metal shows on phones.
+  - Silver, gold and the prices stay as approved.
+- **Before Julie decides:** pictures of D and B from the turn-5 spots, on a computer and the simulated phone, in a
+  Studio turn Executive Development gives. The picture tool takes `chrome = { r, g, b, shine }`, drawn on the play
+  server only.
+  - If she picks one, two lines change: `Interiors.METAL_FINISHES.Chrome` and the test that pins chrome's colour.
+- **The flat swatches:** `captures/metal-finishes-v156/40-ESTIMATE-chrome-options.png` (estimates, not game
+  pictures).
+
+**Chrome's pictures (Interior Design's picture turn, 2026-12-28, 17:51 to 17:57; Play only, nothing in Edit, the config
+unchanged):** `captures/metal-finishes-v156/chrome-options/` (not in git): 40 to 45 are "Silver | Chrome now | B | D"
+(kitchen, bath from the tap end, bath close up; on the computer, then on the phone), and 46 and 47 compare D with E.
+- **Measured on screen** (distance from silver):
+
+| Chrome | Fridge, computer | Fridge, phone | Bath riser | Blue over red, fridge |
+|---|---|---|---|---|
+| Now: 202, 201, 199 | 6 | 6 | 4 | +1 |
+| B: 166, 171, 180 | 17 | 17 | 21 | +21 |
+| D: 150, 156, 166 | 23 | 23 | 26 | +27 |
+| E: 154, 155, 156 (an extra) | 22 | 22 | about 25 | +14 |
+
+- **What the pictures show:**
+  - The estimates were close on distance: B, D and E all stand apart from silver.
+  - In the bathroom, all three show as a clear darker line on the tiles, where silver shows lighter.
+  - B and D lean blue more than estimated, on the phone too. They read blue-grey rather than steel.
+  - E, a deeper neutral grey, is almost as far from silver as D, with half the blue. It reads as grey steel.
+- **For Julie:** E for a grey steel chrome, or D for a cooler, bluer one. Silver, gold and the prices stay as approved.
+  Chrome changes only on her yes.
+
+**Julie's yes to three more (through Executive Development, 2026-12-28, evening; on the branch
+`interior/bath-handles-tiles`, for the save after the one QA is checking):**
+- **Chrome is E,** 154, 155, 156 with shine 0.05, in both rooms (Julie's choice, through Executive Development,
+  2026-12-28). It was 202, 201, 199. The prices don't change. On the computer and the phone it reads as plain
+  grey steel, 22 from silver on the fridge (it was 6).
+- **The towel rail and the mirror's edge are on,** in the bathroom's metal (`Interiors.BATH_EXTRAS`). The flat
+  is at 318 of its 320 parts. Each can still be switched off alone.
+- **The bathroom's tiles are a shade warmer and darker:** 214, 210, 202, was 230, 228, 222 (picture 16). That's
+  the wall tiles and the bath's ledge. The kitchen's splashback stays white.
+- **The door handles follow the metal** (Executive Development's ruling on which follows which):
+  - the bathroom's door follows the bathroom's metal;
+  - every other door inside the flat (Bedroom 1's) follows the kitchen's;
+  - the front door's inside knob, rose and deadbolt follow the kitchen's;
+  - the front door's outside, seen from the landing, stays as the building has it.
+- **How the doors are built, and what that means** (Residential's build, `tools/westbridge-build/Residential.luau`):
+  - **A room door's handle is one bar through the door.** Both its sides show the one finish, so the
+    bathroom door's handle shows the bathroom's metal on its hall side too.
+  - **The front door has its own knob, rose and deadbolt on each side.** So the inside's can change alone.
+    Of each pair, the inside one is told by the door's own hinge, which turns with the door, so it holds while
+    the testers' entry swings the door open. (Interior Design's turn 3 of the save after 159, 2026-12-29: the
+    first rule, "the one nearer the flat's middle", picked the outside knob, rose and deadbolt with the door
+    swung open, on the player's own screen, where the drawing runs; only testers' front doors swing.) If a
+    pair isn't two, the whole door stays as it is.
+  - **The balcony door's handles are on its balcony side.** Residential's opening door draws its own copies of
+    them, so the balcony door stays as it is. So do the thresholds.
+- **How it's drawn** (`InteriorLayout.doorMetal`, `InteriorDraw`):
+  - The handles are the building's own parts, painted only on the screens that draw the inside.
+  - They're put back as they were when the drawing goes.
+  - Which metal a room door takes comes from where its doorway is in the plan. A doorway within 0.5 of a
+    bathroom's floor is that bathroom's door. In AP1 that's the doorway at 21, 21.6. Bedroom 1's is at 14.2,
+    and the closet's opening has no door.
+  - A home with two bathrooms gets each bathroom's own door right too.
+- **The metal page's words** (Department 12's, approved by Executive Development, 2026-12-28; `Util/HomeBuying`'s
+  METAL_ABOUT, on Department 12's branch `phone/bath-page`, which merges after this one):
+  - Bathroom: "The bath tap, shower, towel rail, mirror edge and door handle."
+  - Kitchen: "The handles, tap, sink, fridge, hood and oven panel, and most door handles." "Most" because the
+    bathroom's door follows the bathroom, and the front door's outside stays as it is.
+  - The page's bathroom picture takes its tiles from `Interiors.FIXED.Tiles`, and shows the rail and the edge
+    only while `BATH_EXTRAS` has them on.
+- **Not checked yet:** the map in Studio. QA had Studio, so the doors' parts were read from the build script,
+  not from the place. The next turn reads them first, with `_G.ID9.doors()`.
+
+## 17. A bought home's inside (branch `interior/home-buying`, 2026-12-27; main merged in 2026-12-31; on main with home buying's Studio turn)
 
 When homes are for sale, an owner's condo is drawn on their own screen in the look and paint they've saved. A look or
 a colour can be tried from the phone before it's paid for. Gameplay (`HomeController`, `HomeService`) and

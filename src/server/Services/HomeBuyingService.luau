@@ -237,7 +237,7 @@ function STEPS.Answer(player: Player, request: any): Result
 	return result
 end
 
--- Paint, a floor or a look: paid like anything else at home, with one line in the Wallet.
+-- Paint, a floor, a metal finish or a look: paid like anything else at home, with one line in the Wallet.
 local function painting(
 	change: (data: any, request: any) -> (boolean, string?, number),
 	line: (home: any, request: any) -> string,
@@ -280,6 +280,14 @@ end, function(home, request)
 	return `{if request.group == "Floor" then "New floor" else "Paint"}: {home.name}`
 end, function(request)
 	return request.finish
+end)
+-- (a finish the home has already costs 0: no line, and nothing counted as spent)
+STEPS.Metal = painting(function(data, request)
+	return HomeSave.metal(data, WORLD, request)
+end, function(home)
+	return `Metal finish: {home.name}`
+end, function(request)
+	return `{request.finish}Metal`
 end)
 STEPS.Look = painting(function(data, request)
 	return HomeSave.look(data, WORLD, request)

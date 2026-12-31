@@ -3,7 +3,7 @@
 -- unlock level shows up in the level-up card and the phone's badges by itself (UnlockService on
 -- the server, UnlockController on the client).
 --
--- Pure Luau with no requires: the configs come in as arguments, so Lune can test it.
+-- Pure Luau: the configs come in as arguments, so Lune can test it. It needs only Format (money).
 --
 -- Each source turns its config into entries:
 --   * apps (Config/Apps): an app whose screen is built (`available ~= false`);
@@ -15,6 +15,8 @@
 --   * taught courses (Config/Training), from the level they open at (Level 14's forklift course).
 -- A future config (careers, businesses, properties, districts) adds one source below: its entries
 -- then get the same card, badges and "only once" saving with no other change.
+
+local Format = if script then require(script.Parent.Format) else (require :: any)("./Format")
 
 local Unlocks = {}
 
@@ -421,7 +423,7 @@ function Unlocks.affordText(entry: Entry, cash: number): (string?, boolean)
 	elseif cash >= entry.price then
 		return "You can afford it", true
 	end
-	return `${math.ceil(entry.price - cash)} more to go`, false
+	return `{Format.cash(math.ceil(entry.price - cash))} more to go`, false
 end
 
 return Unlocks

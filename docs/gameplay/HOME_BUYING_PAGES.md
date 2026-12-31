@@ -1,12 +1,12 @@
 # The home buying pages on the phone (Department 12, 2026-12-27)
 
-**Status: on main, repo only, switched off.** Nothing is in Studio. The pages are the ones
+**Status (2026-12-31): on main, switched off, not in Studio. Ready for their Studio turn: sections 5 and 6.** The pages are the ones
 Julie approved on 2026-12-27, with her changes from the same day: no welcome gift, the trade-in's amount open, no selling page.
 
 One switch opens everything: `Levels.HOMES_FOR_SALE` (Gameplay's). While it's off, the Home app is today's, no bar or call exists, and nothing is
 asked of the server. What the server answers is in [HOME_BUYING_SERVER.md](HOME_BUYING_SERVER.md).
 
-**In Studio:** these files go in together with the server part's 18 (HOME_BUYING_SERVER.md), in one turn.
+**In Studio:** everything of home buying goes in together, in one turn (section 5).
 
 ## 1. What a player sees
 
@@ -18,8 +18,8 @@ asked of the server. What the server answers is in [HOME_BUYING_SERVER.md](HOME_
 | Looking round | a bar on the game's screen: **Leave**, **See another**, **Buy** | |
 | Buying | the price, the cash and what's left; or trading in and keeping both; "Are you sure?" | `Buy` |
 | Welcome home, Moving in | the key, the First Home medal; "Bring my furniture?", "Live here from now on?" | `Bring`, `Live` |
-| The design visit | Ms. Costa, three looks, a room at a time, the furniture, what was spent | `Visit`, `Look`, `Finish`, `BuyItem`, `HomeAction` |
-| Rooms | walls and floor by room, the furniture places, Pick a look, Put everything away | `Finish`, `HomeAction` |
+| The design visit | Ms. Costa, three looks, a room at a time, the furniture, what was spent | `Visit`, `Look`, `Finish`, `Metal`, `BuyItem`, `HomeAction` |
+| Rooms | walls and floor by room, a kitchen's and a bathroom's metal, the furniture places, Pick a look, Put everything away | `Finish`, `Metal`, `HomeAction` |
 | Decorations, My Homes | the places for prints; every home, the way there, Live here, Decorate | `HomeAction`, `Live` |
 
 **Rules the pages keep**
@@ -30,6 +30,14 @@ asked of the server. What the server answers is in [HOME_BUYING_SERVER.md](HOME_
 - "Furniture isn't included." always shows, with what this player is missing. It never stops anyone from buying.
 - Trading in shows only while `Homes.TRADE_IN` is on, always with the server's amount ("You get back $X"). No text says where that amount comes from.
 - Walking out of the home ends a try: the walls go back and nothing is paid.
+- **The metal finish (2026-12-28; Julie said yes to its pictures the same day).** A room with a kitchen or a bathroom has a third choice after the walls and the
+  floor: Silver "Included", Chrome and Gold with their prices, or "Yours" once bought.
+  - At home it's a third tab, **Metal**, in the room's panel, and it's tried on the kitchen itself. Away from home a drawn kitchen or bathroom shows it, with the
+    swatches beside it.
+  - One that's theirs has **Use it** in place of **Keep**, and the page sends `price = 0`.
+  - The kitchen's and the bathroom's are bought apart. A condo's kitchen is in its living room, so that page says "Kitchen metal".
+  - A look never changes it: a look is tried with the player's own metal under it, and the page says "Your metal finish stays."
+  - The names, the prices and what's theirs come from `Config/Interiors` and `Util/InteriorRecord`; what it covers in words is `METAL_ABOUT` in `Util/HomeBuying`.
 - No countdowns, no "only one left", no gifts, no Robux.
 
 ## 2. The files
@@ -43,8 +51,7 @@ asked of the server. What the server answers is in [HOME_BUYING_SERVER.md](HOME_
 | `Util/HomeBuying` | the sums and the words, no Roblox APIs |
 | `Config/Realty` | Lakewalk Realty's people, their lines, and the kinds of homes |
 
-Changed: `HomeApp` (hands over to `HomesApp` while the switch is on), `PhoneController` (below), `ShopApps.count`, `Kit.sheet` (beside the rail; an outlined second
-button), `ActionBar.open` (a light bar; Shopping's is as it was).
+Changed: `HomeApp` (hands over to `HomesApp` while the switch is on), `PhoneController` (below), `ShopApps.count`, `ActionBar.open` (a light bar; Shopping's is as it was).
 
 ## 3. For the other departments
 
@@ -57,6 +64,8 @@ button), `ActionBar.open` (a light bar; Shopping's is as it was).
   vehicle, he's shown again. On a bike a call that's up stays up; a new one isn't shown there (the server doesn't ring them on one).
 - A call the player made (`mine`) also ends when the phone goes down (`setOpen`): the server has no timer for it. The bell on the call's screen works for his ringing call.
 - `PhoneController.OpenHome(page, homeId?)`: for the talks at the desks. Pages: `"find"`, `"home"`, `"designer"`, `"looks"`, `"mine"`, `"rooms"`. Nothing at the wheel.
+  Mr. Lockwood's desk: `OpenHome("find")`. Ms. Costa's: `OpenHome("designer")`; it finds the home itself (the bought one they live in, else the newest) and opens Find a Home
+  for somebody who hasn't bought one.
 - The phone sends `HomeDeal("Answer", { group, answer = "Heard" })` once, when his call is first on the screen (Gameplay's section 6).
 - Seven more things in what `HomeApp.init` gets, and `HomeApp.phoneMoved()` when the phone goes up or down.
 
@@ -64,12 +73,16 @@ button), `ActionBar.open` (a light bar; Shopping's is as it was).
 
 | Part | What it does | Who | Without it |
 |---|---|---|---|
-| `visit(homeId): boolean` | goes to look round a home for sale | Gameplay | no **Visit**, and **Buy** is the main button |
-| `leave()` | back from that | Gameplay | the bar just closes |
+| `visit(homeId): (boolean, Vector3?)` | "you may go": that home's doors open for them from now on. Also where the trail leads, its front door | Gameplay | no **Visit**, and **Buy** is the main button |
+| `leave()` | the visit is over: Leave, another home, walked well away, stopped on the way, or **bought, when they may be standing in it** (nobody is moved) | Gameplay | the bar just closes |
 | `desk(): Vector3?` | where Mr. Lockwood sits | Gameplay | a line says where he is; no **Call Mr. Lockwood** |
 | `paint(homeId, record?)` | shows paint and floors on the home's own walls; `nil` ends it | Interior Design (`InteriorController.tryInterior`) | colors and looks show as pictures on the phone |
 
 `at`, `inside` and `piece` are linked to `HomeController` already.
+
+**A visit, step by step** (the player walks there; [CONDO_BUYING_TO_OPEN.md](../world/CONDO_BUYING_TO_OPEN.md), section 3). **Visit** asks `visit(homeId)`, says "Follow the gold trail to Condo A2" and puts
+the phone away. The bar waits until `inside(homeId)`. On the way the home's page has **Stop directions** in place of **Visit**. A job that starts takes the trail's place and ends the visit, as it
+does for any directions. At the door the trail stops by itself, and the visit goes on until they're 100 studs away. The same distance ends it after they've been inside, so the balcony and the stairs don't.
 
 **Residential.** The plan's numbers, rooms and places are read from `Config/HomePlans`. A decoration place still marked `proposed` doesn't show; a home with none says "Condo A2 has
 no places for decorations yet."
@@ -78,13 +91,113 @@ no places for decorations yet."
 
 - `tests/homepages.luau`, on the real `HomeService`, `HomeBuyingService`, `HomeSave` and `InventoryService`: every page's words and requests, not enough money, a price that
   changed, a lost answer, a second tap, both ways to buy a second home, walking out, furniture moved and bought twice, his call in every case, Back, and a phone that turns.
+- The metal finish on the same server code: the exact requests, paid once, back for nothing, kitchen and bathroom apart, not enough money, under a look, none in a bedroom.
 - Every page, the bars and the call drawn from the code on seven phone sizes and five screens, measured (no text cut off) and compared with the approved pictures.
+  The metal finish too, and on an iPhone 7 held upright.
 - `PhoneController`'s own part, run from its source with stand-ins: his call at the wheel, on a bike, and with a customer's call coming in.
 - **Not tested: in Studio, or on a real phone.**
 
-## 5. Studio, when its turn comes
+## 5. The Studio turn (2026-12-31)
 
-After Gameplay's and Residential's files: `Config/Realty`, `Util/HomeBuying`, `Phone/HomePictures`, `Phone/FloorPlan`, `Phone/HomesView`, `Phone/HomeBars`, `Controllers/HomesApp` are new;
-`HomeApp`, `PhoneController`, `ShopApps`, `Phone/Kit`, `Phone/ActionBar` change. With the switch off, check the Home app and Shopping's Buy bar are as before. Then on, in Play only.
+**Until this turn, Studio keeps its own copy of 19 modules:** 18 without home buying, and `Phone.ShopView` as it was before home buying's words in Shopping (2026-12-31). The 18 were rebuilt on disk and compared line by line with main.
 
-**Still drawn, not photographed:** the pictures of the homes. Photos need Julie's yes to an exact list of files first.
+- **Main is already level.** No live fix is only in Studio: every line that only Studio has is one home buying replaces. Nothing has to be carried over.
+- **So the turn is plain:** the 19 become main's files, the new modules go in, and Studio and main hold the same files again.
+- Studio's sums below come from the save notes. Three weren't in the notes, so they're only main's text from just before home buying: `HomeController`, `V5Start` and
+  `PlayerDataService`. **Read all 19 in Studio before writing.** A sum that differs means somebody changed that module since: stop and compare it first.
+
+Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1. Main's were taken at 90789600; check them again on the day.
+
+| Module | Studio now | Main |
+|---|---|---|
+| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 119798 / 155329202, a0267898522c |
+| `Client.Controllers.HomeApp` | 30527 / 1244692696, fea421d8a345 | 31317 / 1465589580, 76f58b488a54 |
+| `Client.Controllers.ShopApps` | 99788 / 1299754277, 2dc20f63d426 | 101500 / 390290127, 4599b792125d |
+| `Client.Phone.ShopView` | 22339 / 404766328, 8b9f3772b767 | 22839 / 2127890169, 30d4eb3d27ea |
+| `Client.Phone.ActionBar` | 3658 / 1753566282, 8c1d0a469aa9 | 4005 / 497153878, bd2485be1860 |
+| `Client.Controllers.HomeController` | 13007 / 581277321, 0581aac3740d | 18988 / 1949332220, a0696b1b5011 |
+| `Server.Data.Inventory` | 10196 / 453589850, d67ef053d80e | 11347 / 563169610, 0ea82344e896 |
+| `Server.Data.Template` | 10674 / 763589947, 2e641f88839f | 11339 / 1832130060, 1b3e51b1dd73 |
+| `Server.Data.V5Start` | 7163 / 1189238197, 5cd5df7b4b7a | 7459 / 2075846795, afaf8a10c0f1 |
+| `Server.Services.AchievementService` | 6836 / 1506913280, 86a9f343ab77 | 6913 / 1823906667, 6c062bafb873 |
+| `Server.Services.HomeService` | 10331 / 583223486, 08fb95fd64ec | 12081 / 1747697533, c3536f2e09f6 |
+| `Server.Services.InventoryService` | 14050 / 148432819, 1a3a8c88c96b | 15414 / 1794173110, a8446e8c034e |
+| `Server.Services.PlayerDataService` | 18851 / 103043271, ce7f0e824f6b | 19029 / 426803773, 430bf398d1f0 |
+| `Server` (init) | 3859 / 86410549, 739d190b1f04 | 4005 / 1518856396, c54e54b9b162 |
+| `Shared.Config.Achievements` | 13660 / 2064632405, a0d322acab76 | 14467 / 1784897087, 128419401e19 |
+| `Shared.Config.Levels` | 6595 / 1262225205, 1b4a9e104fed | 6919 / 1612330691, 97f1ec6b2741 |
+| `Shared.Net` | 19195 / 377580162, a6cdb76c2d72 | 20076 / 724053819, 9c0bc9e20c48 |
+| `Shared.Util.AchievementLogic` | 9526 / 1439727200, d1906624104b | 9879 / 1960196756, 65ef05fa5f5a |
+| `Shared.Util.HomeLayout` | 5746 / 1048241796, e19febbfd34c | 7339 / 868010552, 9f445772bb9b |
+
+| New module | Main |
+|---|---|
+| `Client.Controllers.HomesApp` | 69437 / 1792338531, 4a7c312f92d2 |
+| `Client.Phone.FloorPlan` | 13453 / 308341874, 25d1c6d5acd2 |
+| `Client.Phone.HomeBars` | 11348 / 443077077, fafd20ec2810 |
+| `Client.Phone.HomePictures` | 14616 / 1145772304, 4731bbc89825 |
+| `Client.Phone.HomesView` | 39316 / 1657127479, 33689a197454 |
+| `Shared.Config.Realty` | 2509 / 837793642, d2ce5b917705 |
+| `Shared.Util.HomeBuying` | 24247 / 2080808715, 788ac5e6f5f4 |
+| `Server.Data.HomeSave` | 25502 / 1395842462, 8fb00c08add0 |
+| `Server.Services.HomeBuyingService` | 12686 / 1515139608, 1ec969dc6083 |
+| `Shared.Config.Homes` | 7762 / 2061975989, 6224be6a2a61 |
+
+- `Phone.Kit` and `CallService`, in earlier lists, are the same in Studio and on main now. They're not part of the turn.
+- **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31). Anyone syncing from main leaves all 19 as they are in Studio.
+- **A live fix to one of the 19 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
+  for `PhoneController`, Transportation & Logistics too.
+- **Interior Design's part** (branch `interior/home-buying`, 2b39272d) goes in with the turn or right after it: `InteriorService` (new), `InteriorController`, `InteriorLayout`,
+  `InteriorRecord`, and one line in `Server` (init). It needs today's main merged in first. In a trial two files clashed, both simply "keep both": `InteriorLayout` (its new
+  `models` beside main's `doorMetal`) and `FLAT_A_INTERIOR.md`.
+
+**The order**
+1. In Edit: read the 19 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.
+2. A Play with the switch off: the Home app, Shopping's Buy bar and its purchase card, a customer's call, and the strip at the wheel are as they were.
+3. A Play with the switch on (in Play only), on three screens (a phone upright, a phone sideways, a computer):
+   - Mr. Lockwood's call; the same while getting into the pickup, and into the forklift;
+   - a condo from Find a Home to the key, Bring it, Live here, the design visit; the medal is announced once;
+   - a metal finish bought, Silver put back, the bought one used again for nothing;
+   - try a look at home, then visit a home for sale, then go back home.
+4. **The way back:** the 19 texts as they were before the turn, and the new modules out. With the switch off, the only thing the new code does to a save is add four empty parts
+   to its `Homes` (`Owned`, `Interiors`, `Visit`, `Calls`); today's code leaves them alone.
+
+## 6. From choosing a condo to living in it: what's still missing (2026-12-31)
+
+| Step | On the phone | Still missing, and whose |
+|---|---|---|
+| His call | done | |
+| The way to his desk | done; until the desk is linked it says where he is | the desk's place, `desk()`: Gameplay |
+| At his desk | done: Find a Home | him sitting there, the talk, and `OpenHome("find")`: Gameplay. **Julie hasn't seen his 3D look, or Ms. Costa's** |
+| Looking round | done: they walk there, and the bar waits until they're inside | `visit()` and `leave()`, the door and the lights: Gameplay with Residential |
+| Buying, the key, moving in | done | trading in stays off until Julie decides; it opens without it |
+| Its inside | done: a try shows on its own walls once `paint` is linked | Interior Design's branch (section 5) |
+| The design visit | done | Ms. Costa at her desk, `OpenHome("designer")`: Gameplay |
+| Metal finishes | done | nothing |
+| Furniture | done for the condo's nine places | the wardrobe, the chest and the dressing table aren't on sale yet |
+| Decorations | done; Condo A2 says it has no places for them yet | Julie picks the places in person ([FLAT_A_MORE_PLACES.md](../world/FLAT_A_MORE_PLACES.md)) |
+| Living there | done: Live here, Go there | the doors, and starting the game at home: Gameplay with Residential |
+| The homes' pictures | drawings | photos, once the first condo is furnished: an exact list for Julie first |
+
+**Found in this check**
+
+1. **31 of the 46 home pieces on sale have no place in Condo A2:** every rug, armchair, bookshelf, floor lamp and coffee table, and all the decorations. Shopping didn't say so. Its
+   **Preview in your home** did nothing for them, and after paying it said "Your walls are full" or "Put it in place from the Home app". It says so now (main, 2026-12-31): with
+   the switch off Shopping is as it is today. If Julie picks the six decoration places and the first six places Residential suggests, only the coffee tables are left (and the
+   small table pieces: their place is the chest of drawers' top. It shows once the chest is on sale and the layouts know a place that stands on another piece, `Config/Homes`, Gameplay's).
+2. **Other players' cards** (Gameplay's `PlayerCardService`): somebody living in a condo would still show "Maplewood Apts 1A". The plan says nobody sees who lives where.
+3. **The Level 16 card says nothing about homes.** They'd open without a word until Mr. Lockwood calls, and he only calls a player who has the money.
+
+**Words waiting for Julie's yes**
+
+| Where | The words |
+|---|---|
+| Shopping, on the piece's page and its purchase card, before paying | "Condo A2 has no place for this. It would go to your storage." (on the bigger phone held sideways, the first sentence only) |
+| Shopping, after paying | "Condo A2 has no place for it, so it's in storage." |
+| Another player's card, beside Home | the kind of home only: "Condo", "Townhome" or "House" |
+| The Level 16 card, a line of its own | "Condos for sale", with "Find a Home, in the Home app" |
+
+The first two are on main and can still change; the last two aren't built. Homes don't open before Julie has answered (Executive Development, 2026-12-31).
+
+**Tested together, off Studio:** main with all of the above and Interior Design's branch, in one copy. Switch off: every test passes. Switch on: all pass but the two that are there to
+say it must stay off until Level 16. **Not tested: in Studio, on the three screens, or on a real phone.**

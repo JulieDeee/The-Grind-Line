@@ -8,7 +8,7 @@
 -- see most of each other's beds (Residential, 2026-12-24). A lighter copy of a plant saved nothing: the
 -- engine's lightest version of these meshes has all their triangles.
 --
--- The townhomes' own plants fade much nearer, by a second set of distances (COURTYARD, FarPlantController).
+-- Plants that belong to the map have sets of their own (COURTYARD, OPEN_GROUND: FarPlantController).
 --
 -- Pure Luau: no Roblox APIs, no requires.
 
@@ -33,6 +33,13 @@ FarFlowers.REST_SECONDS = 4 -- a bed just finished is left alone until its flowe
 -- high there on a computer's screen. The fade is quicker than a bed's: at 1.5 seconds one coming nearer on
 -- a bike (29 studs a second) would still see a plant jump from a quarter see-through to solid.
 FarFlowers.COURTYARD = { NEAR = 30, START = 50, GONE = 80, BAND = 12, FADE_SECONDS = 1 } :: Range
+
+-- Flower beds on open ground, seen right across it (Willow Crescent Park, 2026-12-28): its 36 clumps draw
+-- about 288,000 triangles from any distance, and the homes' front walks across the street look at them from
+-- some 145 studs. A clump there is about as high on the screen as a townhome's plant at 80. A car passes on
+-- Market Street at 50 studs a second, so NEAR is the courtyard's: at 50 a clump would still be a fifth
+-- see-through and jump to solid.
+FarFlowers.OPEN_GROUND = { NEAR = 30, START = 90, GONE = 140, BAND = 20, FADE_SECONDS = 1.5 } :: Range
 
 local BEDS: Range = {
 	NEAR = FarFlowers.NEAR,

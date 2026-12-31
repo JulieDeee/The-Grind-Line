@@ -80,13 +80,26 @@ Interiors.FLOORS = {
 -- What the standard package keeps everywhere, in every look (not sold).
 Interiors.FIXED = {
 	Ceiling = { material = "Plaster", color = { 246, 244, 238 } },
-	Tiles = { material = "CeramicTiles", color = { 230, 228, 222 } }, -- a bathroom's wall tiles
+	-- a bathroom's wall tiles and the bath's ledge: a shade warmer and darker than the white they were (230, 228,
+	-- 222), so the pale silver on them shows (Julie's yes, 2026-12-28, from version 156's picture 16). The
+	-- kitchen's splashback stays the white.
+	Tiles = { material = "CeramicTiles", color = { 214, 210, 202 } },
 	Splashback = { material = "CeramicTiles", color = { 230, 228, 222 } },
 }
 
 -- Prices in cash, one room at a time (Julie, 2026-12-27). Trying is free; the price is paid on Keep.
 -- Gameplay takes the payment.
 Interiors.PRICES = { Walls = 50, Floor = 100 }
+
+-- The metal finishes' prices, in cash, for a kitchen's and a bathroom's (Julie, 2026-12-28: "yes the finishes
+-- should cost money and yes they should be able to add it to the bathroom for an upgrade"). Silver is included
+-- in both. A finish once bought stays that home's, so going back to it is free (InteriorRecord.checkMetal).
+-- The amounts approved by Julie (2026-12-28, "Yes, use them"), game cash only; every amount is here, so a
+-- change is one number. The finishes themselves are METAL_FINISHES, below.
+Interiors.METAL_PRICES = {
+	Kitchen = { Silver = 0, Chrome = 100, Gold = 250 },
+	Bathroom = { Silver = 0, Chrome = 50, Gold = 100 },
+}
 
 local BY_ID: { [string]: Finish } = {}
 for _, f in Interiors.PAINTS do BY_ID[f.id] = f end
@@ -148,6 +161,24 @@ end
 
 function Interiors.price(group: string): number?
 	return (Interiors.PRICES :: any)[group]
+end
+
+-- Which metal finish a room with these uses has, as METAL_PRICES' row: its kitchen's, or else its
+-- bathroom's; nil for a room with neither (a hall, a bedroom, the laundry closet).
+function Interiors.metalRow(uses: { string }): string?
+	for _, use in uses do
+		if use == "Kitchen" then return "Kitchen" end
+	end
+	for _, use in uses do
+		if use == "Bathroom" or use == "EnSuite" then return "Bathroom" end
+	end
+	return nil
+end
+
+-- What a metal finish costs in a room of that row; nil for a finish that isn't sold there.
+function Interiors.metalPrice(row: string, id: string): number?
+	local prices = (Interiors.METAL_PRICES :: any)[row]
+	return prices and prices[id]
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -255,7 +286,57 @@ end
 -- front is its -Z, as the furniture's.
 ----------------------------------------------------------------------------------------------------
 Interiors.TRIM = { material = "SmoothPlastic", color = { 244, 242, 236 } } -- skirting, filler, blinds' cassettes
-Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: rims, rails, taps
+Interiors.METAL = { material = "Metal", color = { 196, 196, 192 } } -- brushed nickel: the ceiling lights' rims and canopies
+-- The metal finishes: one look on all of a room's metal. A kitchen's: the handles, the tap, the fridge, the
+-- hood, the oven's panel and knobs, and the sink (Julie, 2026-12-27, on the steel's pictures: "i like the gold
+-- and chrome kitchen look", then "and silver"; gold is all gold, "no i likethe gold fridge"). A bathroom's: the
+-- bath's mixer, the shower's riser and its head (Julie, 2026-12-28: "yes they should be able to add it to the
+-- bathroom for an upgrade"), and since her yes that evening the towel rail and the mirror's edge (BATH_EXTRAS).
+-- The home's door handles follow one or the other (DOORS). The kitchen's and the bathroom's are chosen apart;
+-- both come with silver. What
+-- they cost is METAL_PRICES; which one a room shows is its record's (InteriorRecord.metalFor).
+-- (Julie, 2026-12-28, on the three finishes' pictures: "the silver kitchen looks chrome and the chrome
+-- kitchen looks silver can you swap the colors so they are correct": silver and chrome swapped values.)
+-- None is Roblox's Metal: phones draw it with weak reflections, so its tint shows (a cool grey read slate
+-- blue on a desktop and charcoal on a phone; a warm tint read brushed steel on a desktop and brass on a
+-- phone). A smooth near-neutral colour looks the same on both (six tries, FLAT_A_INTERIOR.md section 14).
+Interiors.METAL_FINISHES = {
+	-- the pale one with a little more shine, leaning warm against the sky's blue in it (first tried as chrome)
+	Silver = { material = "SmoothPlastic", color = { 238, 236, 231 }, reflectance = 0.2 },
+	-- a deeper plain steel grey, a touch of shine (Julie's choice, 2026-12-28: option E, so chrome stands apart
+	-- from silver; it was 202, 201, 199, which read nearly the same as silver; FLAT_A_INTERIOR.md section 16)
+	Chrome = { material = "SmoothPlastic", color = { 154, 155, 156 }, reflectance = 0.05 },
+	-- a warm brushed brass, as picture 33 read on the phone; smooth, so it reads gold on a computer too,
+	-- where a warm Metal turned grey
+	Gold = { material = "SmoothPlastic", color = { 196, 156, 86 }, reflectance = 0.05 },
+}
+Interiors.METAL_INCLUDED = "Silver" -- what every kitchen and bathroom comes with
+-- The home's own door handles take the drawing's metal while it's up (Julie's yes, 2026-12-28; Executive
+-- Development's ruling on which follows which). A door whose doorway touches a bathroom's floor (within
+-- `touch`) follows that bathroom's finish; every other door inside the home follows the kitchen's
+-- (InteriorLayout.doorMetal). They're the building's parts (Residential's), painted on the screen that draws
+-- the inside and put back as they were when the drawing goes (InteriorDraw):
+--   * a room door's handle (RoomDoor's `Handle`; a sliding door's `Pull`) is one bar through the leaf, so both
+--     its sides show the one finish;
+--   * the front door (tagged HomeDoor) has a knob, a rose and a deadbolt on each side: only the inside's
+--     change (of each pair, the one on the hinge's inner side, which holds while the testers' entry swings
+--     the door open). Its outside, seen from the landing, stays as the building has it, and if a pair isn't
+--     two, the whole door stays;
+--   * the balcony door's handles are on its balcony side and stay, as do every threshold and outside door.
+Interiors.DOORS = {
+	touch = 0.5,
+	room = { "Handle", "Pull" },
+	front = { "Knob", "Rose", "Deadbolt" },
+}
+-- Two more pieces in the bathroom's metal finish (Executive Development's proposal, 2026-12-28), on since
+-- Julie's yes to version 156's pictures (2026-12-28). Each can be switched off alone.
+Interiors.BATH_EXTRAS = {
+	rail = true, -- a towel rail on the wall over the bath's ledge: out of every walk
+	mirrorEdge = true, -- a thin edge round the basin's mirror
+	-- the rail: its bar `length` along the wall, `up` over the bath's top, on two posts `out` from the wall
+	RAIL = { length = 2.2, up = 1.6, out = 0.3, across = 0.08 },
+	EDGE = 0.1, -- how far the edge shows round the glass, a plate behind it
+}
 Interiors.GLASS = { material = "Glass", color = { 226, 236, 238 }, transparency = 0.7 } -- the bath screen
 -- the mirror: pale silver glass with no shine (a shine shows the sky, blue; Foil looked crumpled, 2026-12-27)
 Interiors.MIRROR = { material = "Glass", color = { 196, 202, 206 } }
@@ -283,28 +364,37 @@ Interiors.KITCHEN = {
 	},
 	-- the ceramic hob set into the worktop over the oven's middle, both ways: black glass (Glass shows
 	-- the sky) and four cooking rings a shade lighter, each { across, out from the middle, across }
+	-- (2026-12-27, Executive Development: "the oven front and the hob read navy") no shine on either: any
+	-- reflectance shows the blue sky, so both are a plain neutral black
 	HOB = {
 		w = 2.0, d = 1.7,
-		glass = { material = "SmoothPlastic", color = { 22, 22, 24 }, reflectance = 0.08 },
-		ring = { material = "SmoothPlastic", color = { 54, 54, 58 } },
+		glass = { material = "SmoothPlastic", color = { 20, 20, 20 } },
+		ring = { material = "SmoothPlastic", color = { 56, 56, 56 } },
 		zones = { { -0.5, 0.4, 0.72 }, { 0.5, 0.4, 0.56 }, { -0.5, -0.42, 0.56 }, { 0.5, -0.42, 0.72 } },
 	},
 	-- Option A, built: sizes in studs.
 	BUILT = {
 		front = { material = "SmoothPlastic", color = { 246, 246, 243 } }, -- fronts, housing, filler: one even white
 		gap = { material = "SmoothPlastic", color = { 140, 140, 138 } }, -- seen only in the gaps between fronts
-		plinth = { material = "SmoothPlastic", color = { 64, 64, 66 } }, -- the plinth, set back, and the fridge's feet
-		steel = { material = "Metal", color = { 200, 202, 205 } }, -- handles, fridge, hood, oven controls, sink
-		glass = { material = "SmoothPlastic", color = { 24, 24, 26 }, reflectance = 0.06 }, -- the oven's door: black glass
-		window = { material = "SmoothPlastic", color = { 40, 40, 44 }, reflectance = 0.06 }, -- its window, a shade lighter
-		filter = { material = "SmoothPlastic", color = { 96, 96, 100 } }, -- under the hood
-		tap = { material = "Metal", color = { 214, 216, 220 } }, -- the tap model, its own texture replaced
+		-- the plinth, set back, and the fridge's feet. Very dark greys pick up the shade's cool light and read
+		-- navy, so the darks lean a touch warm to read neutral (the oven's window too)
+		plinth = { material = "SmoothPlastic", color = { 74, 69, 64 } },
+		-- the metal (handles, tap, fridge, hood, oven panel, sink) is the room's metal finish (METAL_FINISHES)
+		glass = { material = "SmoothPlastic", color = { 20, 20, 20 } }, -- the oven's door: neutral black, no shine
+		window = { material = "SmoothPlastic", color = { 46, 43, 40 } }, -- its window, a shade lighter
+		filter = { material = "SmoothPlastic", color = { 96, 96, 96 } }, -- under the hood
+		-- the worktop's front edge: plain, in the marble's own grey (Roblox's marble showed dark blotches
+		-- on that narrow face), one strip along each stretch
+		edge = { material = "SmoothPlastic", color = { 214, 211, 205 } },
+		EDGE = 0.01, -- how far the edge strip stands in front of the stone
 		PLINTH = 0.4, PLINTH_IN = 0.25, -- the plinth's height, and how far it's set back
 		GAP = 0.03, -- between fronts
 		END = 0.02, -- a white end panel where the run ends beside a base unit
 		SLAB = 0.05, RAIL = 0.05, STILE = 0.24, -- a shaker front: the slab, its frame's depth and width
-		BEVEL = false, -- the frame bevelled inside: 4 more parts a front (40 in the flat, over its 300)
-		POSTS = false, -- the bars on two posts: 2 more parts a handle (26 in the flat); else flat bars on the front
+		BEVEL = false, -- the frame bevelled inside: 4 more parts a front (40 in the flat, over its 320)
+		-- the bars on two posts: 2 more parts a handle (26 in the flat); else flat bars on the front. ON since
+		-- 2026-12-27 (Executive Development's pick for Julie; the flats' limit raised from 300 to 320 for it)
+		POSTS = true,
 		HANDLE = { d = 0.07, flat = 0.12, post = 0.05, out = 0.14, door = 0.7, drawer = 1.1, wall = 0.6 },
 		SINK = { w = 2.2, d = 1.45, depth = 0.8, back = 0.975, rim = 0.1 }, -- the bowl; `back` from the wall
 		OVEN = { strip = 0.46, knob = { 0.2, 0.1 }, knobs = { -1.05, -0.65, 0.65, 1.05 } }, -- knob: across, long

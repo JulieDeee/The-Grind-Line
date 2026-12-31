@@ -41,6 +41,16 @@ Metrics.EVENTS = {
 	LevelMinutes = "LevelMinutes", -- minutes of play (all visits) when a level was reached
 	FeaturedSkillJob = "FeaturedSkillJob", -- (10.3) a job in the featured skill of the day
 	WeeklyGoalDone = "WeeklyGoalDone", -- (10.4) an optional weekly goal finished
+	-- (Level 15) whole properties (Config/Properties), by property: taken, a stop done, all of it, given up
+	PropertyTaken = "PropertyTaken",
+	PropertyStop = "PropertyStop",
+	PropertyFinished = "PropertyFinished",
+	PropertyGivenUp = "PropertyGivenUp",
+	PropertyRegular = "PropertyRegular", -- the work regularly: Yes or No
+	MetLangford = "MetLangford", -- at his desk for the first time
+	-- (Level 15) rowing, by course: a finished row (its seconds, and the boat), and one that was stopped (why)
+	RowFinished = "RowFinished",
+	RowStopped = "RowStopped",
 }
 
 -- The level funnel: one step per level (1-10 in Maplewood, Westbridge from 11), up to the highest

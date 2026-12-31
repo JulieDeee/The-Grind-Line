@@ -75,7 +75,7 @@ end
 
 local function busy(player: Player): boolean
 	return CallService.isBusy(player)
-		or JobService.getJob(player) ~= nil
+		or JobService.onJob(player)
 		-- (Level 14) on a course. (Somebody at an event isn't busy here: they can be told they're there already.)
 		or CallService.isPaused(player) and not EventService.isTakingPart(player)
 end
@@ -177,6 +177,7 @@ local function answer(player: Player, id: unknown, accept: unknown)
 		return
 	end
 	if invite.kind == "Event" then
+		CallService.stopHere(player) -- (Level 15) a whole property's next stop waits on the phone meanwhile
 		Net.event("SocialUpdate"):FireClient(player, "Go", invite.payload.meeting)
 		note(from, `{player.DisplayName} is on the way to {invite.payload.name}`)
 	end

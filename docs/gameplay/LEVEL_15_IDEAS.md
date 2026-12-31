@@ -1,7 +1,7 @@
 # The Level 15 plan: whole properties, the helper and the big lawns (Gameplay, 2026-12-26)
 
-**Status: Julie answered every question in section 7 on 2026-12-27, and approved the six lines about a company (section 1) the same day.** Nothing
-is built. Level 14 comes first, and its approved list doesn't change. Every time is an estimate until it's measured in Studio, and pay
+**Status: Julie answered every question in section 7 on 2026-12-27, and approved the six lines about a company (section 1) the same day.** What's
+built, switched off, is in `LEVEL_15_BUILD.md` (2026-12-28). Level 14 comes first, and its approved list doesn't change. Every time is an estimate until it's measured in Studio, and pay
 follows the time.
 
 **Julie, verbatim (2026-12-26):** "3. yes 199 robux level 15 and 16 $15000 level 17. 5. Yes, about one in every ten calls unless you have a
@@ -17,7 +17,10 @@ his work: "langford and fernway can be the go to for mowing, landscaping, painti
 - **How often:** about 1 call in 10, or 2 in 10 with a high Landscaping skill.
 - **Who calls:** Mr. Langford of Fernway Property Care, office B's business. The player meets him there, at his desk. From Level 15, new
   property work at the homes comes from him.
-- **A "high score" is Landscaping Level 8.** Most players reach it partway through Level 15.
+- **From Level 14 to Level 15: 6,500 XP** (Julie, 2026-12-27: "6500 xp"). That's about 34 Level 14 jobs, or 2 hours 10 minutes of play (section 1,
+  "How long it takes"). It goes into the code with Level 15's own switch, not before.
+- **A "high score" is Landscaping Level 8.** Julie said yes when most players were to reach it partway through Level 15. Since the dog walks opened that's
+  no longer so: see section 1, "How often". Executive Development has the question.
 - **No rule against two mowing calls in a row.** Julie said no to it, so mowing jobs may follow each other.
 - **The helper:** a visible person who does a third, on whole-property jobs only. 199 Robux at Levels 15 and 16; $15,000 cash from Level 17.
 - **The big lawns:** the bandstand, the trail, the park, and Maplewood's other big lawns.
@@ -74,20 +77,39 @@ So nothing about a business starts here: no registration, no fee, no company, no
 - **New players mow these lawns too,** from Level 2. A street waits while somebody is working at one of its houses. While you mow Oak Lane,
   beginners are offered Birch Court's houses, and the other way round.
 
+### How long it takes to get here: 6,500 XP
+
+| | XP | Jobs | Play |
+|---|---|---|---|
+| From 13 to 14, as it is today | 5,000 | about 28 | about 1 hour 40 minutes |
+| **From 14 to 15 (Julie, 2026-12-27)** | **6,500** | **about 34** | **about 2 hours 10 minutes,** or 2 hours 25 for a slower player |
+| From 15 to 16: only what this plan has counted with, not decided | 7,000 | | about 2 hours 5 minutes, with this plan's jobs |
+
+(The game's own call picker, 200 sessions of 50 calls at Level 14: $283, 194 XP and 132 seconds a job, with 95 seconds between jobs, or 125 for the slower
+player. No forklift jobs in it. A player earns about $9,500 on the way, before tips.)
+
+- **XP goes on counting at Level 14,** as it did at Level 13. A player who has saved up 6,500 or more is at Level 15 the moment they log on, and what's
+  over counts toward Level 16.
+
 ### How often: Landscaping Level 8
 
 **The phone's Skills app already shows it:** "Landscaping, Level 8" takes 5,500 skill points of the 10,000 for Level 10.
 
+**Counted again on 2026-12-27,** with 6,500 XP and with the dog walks, which are live since version 142. The longer level changes little. The dog
+walks take some of the yard work's calls, so a player arrives with about 400 points fewer than this plan first said.
+
 | How they play | On reaching Level 15 | When they reach Landscaping Level 8 |
 |---|---|---|
-| Every job under 90% | about 3,300 points, Level 6 | during Level 16 |
-| Every job at 95 to 99%, whatever rings | about 4,150, Level 7 | about three quarters of the way through Level 15 |
-| Every job at 100% | about 5,100, Level 7 | in the first half hour or so |
-| Yard work as Preferred Work all along | about 8,250, Level 9 | long before |
+| Every job under 90% | about 3,000 points, Level 6 | near the end of Level 16 |
+| Every job at 95 to 99%, whatever rings | about 3,700, Level 6 | about when Level 15 ends, or early in Level 16 |
+| Every job at 100% | about 4,500, Level 7 | about halfway through Level 15 |
+| Yard work as Preferred Work all along | about 7,900, Level 9 | long before |
 
-(The game's own call picker, 150 players from Level 1 for each row. Level 15's own new yard work is added by estimate.)
+(The game's own call picker, 100 players from Level 1 for each row. Level 15's own new yard work is added by estimate.)
 
-- **Why not Level 7:** half the players would have it on arrival, so it wouldn't feel earned.
+- **Open, for Julie: Level 7 (4,000 points) now does what Level 8 was chosen for.** With every job at 95 to 99%, a player gets there in the first half hour of Level 15; under
+  90%, about four fifths of the way through it; at 100%, 3 in 4 have it on arrival. Nothing has to be decided before Level 15 is built and its yard work is timed.
+- **Why it wasn't Level 7 at first:** half the players would have had it on arrival, so it wouldn't have felt earned. With the dog walks it's about 1 in 5.
 - **Why not Level 9:** only players who chose yard work all along would get there before Level 16.
 - **When a player reaches it,** Mr. Langford asks them back to his office and offers the work regularly (approved by Julie, 2026-12-27). A yes brings
   2 calls in 10. A no keeps 1 in 10, and they can change their mind there any time.
@@ -310,7 +332,7 @@ about 2 by 4½ studs. That's under a tenth of a bike lane's paint, so only 10 to
 |---|---|---|---|
 | The trail's other three stretches | 274 long each | 195 s, $405, 280 each | the same work again |
 | The office park's green, two halves | 1,015 and 1,151 marks | $345 and $375 | Fernway could ask for it at Level 16 |
-| The green inside Willow Crescent | about 4,560 marks | 8½ to 13 minutes | the neighborhood park isn't designed yet |
+| The green inside Willow Crescent | about 4,560 marks | 8½ to 13 minutes | World is designing the neighborhood park; its jobs, the corner shop's and Bridge Square's are proposed in `PARK_SHOP_SQUARE_JOBS.md` |
 | The open ground beside the Community Center | about 5,400 marks | nearly 10 minutes | Level 16, as Julie decided |
 
 **Left out:** the strip between the trail and the creek (7 to 12 studs wide, with benches and flowers), the creek's north bank, the boulevard's

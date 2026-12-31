@@ -38,7 +38,9 @@ local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local Windows = require(ReplicatedStorage.Shared.Config.Windows)
 local Net = require(ReplicatedStorage.Shared.Net)
+local BoxPlaces = require(ReplicatedStorage.Shared.Util.BoxPlaces)
 local FarFlowers = require(ReplicatedStorage.Shared.Util.FarFlowers)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
@@ -65,6 +67,7 @@ local HOLE = Color3.fromRGB(52, 36, 24)
 local DUG_SOIL = Color3.fromRGB(104, 74, 50)
 local POT = Color3.fromRGB(204, 112, 70) -- clay flower pot
 local WET_SOIL = Color3.fromRGB(58, 40, 28)
+local DRY_SOIL = Color3.fromRGB(176, 146, 108) -- (Level 13) dry soil in a bed that's planted already
 local STEM = Color3.fromRGB(72, 140, 58)
 local FLOWER_MIDDLE = Color3.fromRGB(248, 204, 64)
 local PETALS = {
@@ -557,7 +560,8 @@ end
 
 -- (2026-12-24) The Pro Litter Picker's longer arm: litter past the job's own reach is only taken with
 -- nothing solid between it and the player, so it never comes through a wall from the next room.
-local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
+-- `room`: only the building itself counts, not the furniture that stands in the room, nor what nobody sees over it.
+local function wallBetween(w: Work, from: Vector3, spot: Vector3, room: boolean?): boolean
 	local ignore: { Instance } = { w.folder }
 	for _, other in Players:GetPlayers() do
 		if other.Character then
@@ -568,7 +572,20 @@ local function wallBetween(w: Work, from: Vector3, spot: Vector3): boolean
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
-	return Workspace:Raycast(from, spot + Vector3.new(0, 0.5, 0) - from, params) ~= nil
+	local to = spot + Vector3.new(0, 0.5, 0) - from
+	local hit = Workspace:Raycast(from, to, params)
+	while room and hit do
+		local at = hit.Instance :: BasePart
+		if
+			at.Transparency < 1
+			and not (at:FindFirstAncestor("Furniture") or at:FindFirstAncestor("LivingRoom"))
+		then
+			break
+		end
+		params:AddToFilter(at)
+		hit = Workspace:Raycast(from, to, params)
+	end
+	return hit ~= nil
 end
 
 -- (2026-12-25) The sponge reaches a whole toilet from its stall's doorway: only what the player has a
@@ -585,6 +602,12 @@ local function inSight(w: Work, from: Vector3, spot: Vector3, names: { [string]:
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
+	-- ((Level 15) a desk's top or a chair's seat is wiped from over it: from the player's middle, the desk's own front
+	-- hid the far half of its top)
+	local _, look = next(names)
+	if look and look.flat then
+		from = Vector3.new(from.X, math.max(from.Y, spot.Y + 1), from.Z)
+	end
 	local hit = Workspace:Raycast(from, spot - from, params)
 	while hit and hit.Instance:IsA("BasePart") and hit.Instance.Transparency >= 1 do
 		params:AddToFilter(hit.Instance)
@@ -739,7 +762,7 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	soil.Name = "Soil"
 	-- A realistic flowering plant: tall ones at the back, low ones in front, in turn along the bed.
 	local tall = backRow(w, index, spot)
-	local kinds = if tall then TALL_FLOWERS else LOW_FLOWERS
+	local kinds = w.def.steps[w.stepOf[index]].plants or (if tall then TALL_FLOWERS else LOW_FLOWERS)
 	local kind = kinds[index % #kinds + 1]
 	flower:SetAttribute("Base", base)
 	flower:SetAttribute("Tall", tall)
@@ -988,6 +1011,65 @@ local function leaveBag(w: Work, index: number)
 		task.wait(1.6)
 		bag:Destroy()
 	end)
+end
+
+-- (Julie's playtest, 2026-12-27: "there wasnt anything to stock") The next box's place: a gold copy of
+-- the box where it will stand, in a bright outline that shows through the counter in front of it.
+-- One at a time, on the worker's own screen, where the guide's pin is. It's in the job's folder, so it
+-- goes with the job. (Solid and tinted: Roblox draws no outline on a half-clear part, 2026-12-28.)
+local BOX_LINE = Color3.fromRGB(255, 200, 60)
+local nextBox: { w: Work, index: number, model: Model }? = nil
+local function showNextBox(w: Work?, root: BasePart?)
+	local step = w and w.def.steps[w.step]
+	local range = w and w.ranges[w.step]
+	local held = if nextBox and nextBox.w == w then nextBox.index else nil
+	local index = if w
+			and root
+			and step
+			and step.putAway
+			and range
+		then BoxPlaces.next(w.spots, range.first, range.last, w.cleared, root.Position, held)
+		else nil
+	if index and index == held then
+		return
+	end
+	if nextBox then
+		nextBox.model:Destroy()
+		nextBox = nil
+	end
+	if not (w and index) then
+		return
+	end
+	local order = Groceries.ORDERS[w.def.id]
+	local template = order and meshTemplate(order.carry)
+	local mark = BoxPlaces.markAt(w.spots[index])
+	if not (order and template and mark) then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "NextBox"
+	local box = template:Clone()
+	box.Anchored = true
+	box.CanCollide = false
+	box.CanQuery = false
+	box.CanTouch = false
+	box.CastShadow = false
+	box.Transparency = 0
+	box.Size *= order.scale
+	-- as the server sets it down (JobService putAwayPiece): on its place, or hung from its rail
+	local half = box.Size.Y / 2
+	box.CFrame = CFrame.new(w.spots[index] + Vector3.new(0, if mark.hang then 0.03 - half else half, 0))
+		* CFrame.Angles(0, -math.rad(mark.facing), 0)
+	box.Parent = model
+	local line = Instance.new("Highlight")
+	line.FillColor = BOX_LINE
+	line.FillTransparency = 0.5
+	line.OutlineColor = BOX_LINE
+	line.OutlineTransparency = 0
+	line.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	line.Parent = model
+	model.Parent = w.folder
+	nextBox = { w = w, index = index, model = model }
 end
 
 -- (Level 12) An order loaded into a parked car: the box goes from the worker's hands into the trunk
@@ -1361,7 +1443,7 @@ end
 
 -- (Level 11) An event setup's mark on the lawn: a white chalk cross where a chair or table goes
 -- (the server sets the piece down; everyone sees it). (Level 12) A plate's place on a white table
--- cover: a smaller grey cross, so it shows. (Level 12) A delivery's box put away: the small one too.
+-- cover: a smaller grey cross, so it shows.
 local CHALK = Color3.fromRGB(246, 246, 240)
 local ON_TABLE = Color3.fromRGB(176, 176, 170)
 local function makeMark(w: Work, index: number, spot: Vector3): Model
@@ -1384,7 +1466,9 @@ local WEATHERED = Color3.fromRGB(158, 152, 142) -- (Level 14) a fence's boards g
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
-	if kind == "Setup" then
+	if kind == "Setup" and w.def.steps[w.stepOf[index]].putAway then
+		return nil -- (2026-12-27) a delivery's boxes: only the next one's place shows (showNextBox)
+	elseif kind == "Setup" then
 		return makeMark(w, index, spot)
 	elseif kind == "Grass" then
 		return makeTuft(w, index)
@@ -1396,6 +1480,11 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeFallen(w, spot)
 	elseif kind == "Plant" then
 		return makeHole(w, spot)
+	elseif kind == "Water" and not w.def.steps[w.stepOf[index]].sameSpotsAs then
+		-- (Level 13) dry soil round the plants that are there already
+		local soil = disc(w.folder, 1.7, spot + Vector3.new(0, 0.05, 0), DRY_SOIL, Enum.Material.Ground)
+		soil.Name = "DrySoil"
+		return soil
 	elseif kind == "Mud" then
 		return makeMud(w, index)
 	elseif kind == "Grime" then
@@ -1529,6 +1618,16 @@ local function showCleared(w: Work, index: number)
 					setBloom(flower, bloom)
 				end)
 			end)
+		elseif visual and visual:IsA("BasePart") then
+			-- (Level 13) the dry soil goes dark, then is the bed's own again
+			w.visuals[index] = nil
+			emit(w.owner, "Spout", "Water", 30)
+			TweenService:Create(visual, TweenInfo.new(0.5), { Color = WET_SOIL }):Play()
+			task.delay(4, function()
+				TweenService:Create(visual, TweenInfo.new(1.5), { Transparency = 1 }):Play()
+				task.wait(1.6)
+				visual:Destroy()
+			end)
 		end
 	elseif kind == "Mud" then
 		-- Scrubbed: the mud fades under a puff of suds (kept on the mud spot for the next steps).
@@ -1590,6 +1689,16 @@ local function showCleared(w: Work, index: number)
 		decal.Transparency = 1
 		TweenService:Create(decal, TweenInfo.new(0.25), { Transparency = full }):Play()
 		w.visuals[index] = soap
+		-- (Level 15) Washed in one go: the film dries clear by itself, with no wipe.
+		if w.def.steps[w.stepOf[index]].dries then
+			task.delay(if w.loading then 0 else 1.2, function()
+				if w.visuals[index] == soap and soap.Parent then
+					w.visuals[index] = nil
+					fadePatch(soap, 0.8)
+					burst(w, index, "Sparkle")
+				end
+			end)
+		end
 		-- A fine mist of soapy water off the sleeve now and then.
 		if index % 2 == 0 then
 			burst(w, index, "Splash")
@@ -1735,6 +1844,8 @@ local function restore(w: Work, index: number)
 		local flower = flowerFor(w, index)
 		if flower then
 			setBloom(flower, 0)
+		elseif not w.visuals[index] then
+			w.visuals[index] = makeSpot(w, index)
 		end
 	elseif kind == "Rinse" or kind == "Polish" then
 		-- Back to how the mud spot looked before this step: suds to rinse, or wet paint to polish.
@@ -1819,6 +1930,14 @@ local function begin(owner: number, info: { [string]: any }): Work?
 	if old then
 		kept[siteId :: string] = nil
 		cleanup(old, 0)
+	end
+	-- (Level 15) So do the flowers of the older jobs in the same beds (JobService replanted).
+	for _, id in if type(info.replants) == "table" then info.replants else {} do
+		local older = if type(id) == "string" then kept[id] else nil
+		if older then
+			kept[id] = nil
+			cleanup(older, 0)
+		end
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "JobWork"
@@ -2145,6 +2264,7 @@ function WorkController.Start()
 	RunService.Heartbeat:Connect(function(dt)
 		local w = works[player.UserId]
 		local root = rootPart()
+		showNextBox(w, root)
 		if not w or not root then
 			return
 		end
@@ -2176,12 +2296,22 @@ function WorkController.Start()
 			if step.surface == "Car" or step.surface == "Boards" then
 				below, above = 1.5, 8 -- ((Level 14) a fence's boards too; a box truck's roof edge, 7.01)
 			elseif step.surface == "Window" then
-				below, above = 0, 13 -- from the feet up to as high as the pole reaches
+				-- from the feet up to as high as the pole reaches (Level 15: a longer one at Town Hall)
+				below, above = 0, Windows.POLE + Windows.longer(step.from or w.def.id)
 			elseif step.surface == "Fixture" then
 				-- (Level 12) a toilet from the floor up, a sink's top; (2026-12-25) and its mirror's, 7
 				below, above = 1, 7.5
 			elseif step.putAway then
 				below, above = 4, 8 -- (Level 12) up to a garment rail's top, 7.3 over the floor
+			elseif step.surface == "Furniture" then
+				-- (QA, 2026-12-29) up to a dresser's top: Mr. Davis's is 4.6 over the floor, and only came clean in a hop
+				below, above = 4, 5.5
+			end
+			-- (QA, 2026-12-30) the cloth never goes through a wall: from the kitchen at 12 Oak Ln it dusted the living
+			-- room's TV stand. Looked at from over the top, so that the piece itself isn't in the way
+			local function shutOff(spot: Vector3): boolean
+				return step.surface == "Furniture"
+					and wallBetween(w, Vector3.new(root.Position.X, spot.Y + 1, root.Position.Z), spot, true)
 			end
 			local reach2 = tool.reach * tool.reach
 			local function canReach(i: number): boolean
@@ -2197,9 +2327,7 @@ function WorkController.Start()
 				-- The allowance builds up only to one stroke, so arriving at a window wipes nothing
 				-- at once.
 				w.paceBudget += dt * (tool.pace :: number)
-				local rooms = if step.surface == "Fixture" and step.from
-					then Floors.BY_JOB[step.from]
-					else nil
+				local rooms = if step.surface == "Fixture" then Floors.BY_JOB[step.from or w.def.id] else nil
 				local fixtures = if rooms and rooms.fixtures then rooms.fixtures.names else nil
 				while w.paceBudget >= 1 do
 					-- Windows top first; the blower the nearest leaves first.
@@ -2213,6 +2341,7 @@ function WorkController.Start()
 							if
 								score > bestScore
 								and (fixtures == nil or inSight(w, root.Position, spot, fixtures))
+								and not shutOff(spot)
 							then
 								best, bestScore = i, score
 							end

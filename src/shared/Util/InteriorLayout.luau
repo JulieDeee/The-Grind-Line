@@ -21,7 +21,8 @@
 --     hood, tap), the laundry, the bath, the basin and mirror, the toilet;
 --   * a light fitting at every light point, with the shell's own light values;
 --   * a raised roller blind at every window, and a lining on both sides and the top of its opening.
--- The shell's blinds and lights are hidden while this is drawn (InteriorController).
+-- The shell's blinds and lights are hidden while this is drawn (InteriorController), and its door
+-- handles take the rooms' metal (doorMetal, painted by InteriorDraw).
 --
 -- Mirrored homes: the layout is made on the plan as drawn and turned left to right at the end, so a
 -- mirrored flat is the drawn one's mirror image (the fridge stays by the front wall).
@@ -271,14 +272,16 @@ end
 -- The built kitchen (KITCHEN.style "Built", option A for Julie, 2026-12-27, after "it looks like
 -- water color"): every unit made of parts to its exact size in Roblox's own materials, so the fronts
 -- are one even white with sharp edges and nothing is painted on. Shaker fronts (a slab and a frame of
--- four rails, bevelled inside if BUILT.BEVEL), brushed steel bar handles (on posts if BUILT.POSTS),
--- a stainless fridge-freezer in a white housing with a cabinet over it, a full-width oven under the
+-- four rails, bevelled inside if BUILT.BEVEL), metal bar handles (on posts if BUILT.POSTS), a metal
+-- fridge-freezer in a white housing with a cabinet over it, a full-width oven under the
 -- hob with the hood on the same centre line, a box hood with its chimney to the ceiling, and one
 -- stone worktop over every base unit with a steel bowl set into it (its pieces meet under the sink's
--- rim). Only the tap is a model, its texture replaced by plain steel.
-local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
+-- rim). Only the tap is a model, its texture replaced by plain metal. All the metal (handles, tap,
+-- fridge, the oven's panel and knobs, hood, sink) is the room's metal finish (`metal`, its record's).
+local function builtKitchen(room: any, p: any, units: { string }, out: { Spec }, metal: any)
 	local K = Interiors.KITCHEN
 	local B = K.BUILT
+	local METAL = metal
 	local f = frame(p)
 	local slots, filler, across = InteriorLayout.kitchenSlots(p, units)
 	assert(filler >= -0.001, "the kitchen's units don't fit its place")
@@ -325,17 +328,17 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 		local Hd = B.HANDLE
 		local upright = along == UP
 		if not B.POSTS then
-			-- a flat steel bar, its back on the front
+			-- a flat metal bar, its back on the front
 			local w, h = if upright then Hd.d else len, if upright then len else Hd.d
-			box(n, "KitchenHandle", a - w / 2, a + w / 2, from, from + Hd.flat, y - h / 2, y + h / 2, B.steel)
+			box(n, "KitchenHandle", a - w / 2, a + w / 2, from, from + Hd.flat, y - h / 2, y + h / 2, METAL)
 			return
 		end
-		rod(out, room, name(n .. ".Bar"), attrs("KitchenHandle"), f.at(a, from + Hd.out + Hd.d / 2, y), along, len, Hd.d, B.steel)
+		rod(out, room, name(n .. ".Bar"), attrs("KitchenHandle"), f.at(a, from + Hd.out + Hd.d / 2, y), along, len, Hd.d, METAL)
 		for k, e in { -1, 1 } do
 			local inset = len / 2 - Hd.post * 1.5
 			local pa = if upright then a else a + e * inset
 			local py = if upright then y + e * inset else y
-			rod(out, room, name(n .. ".Post" .. k), attrs("KitchenHandle"), f.at(pa, from + Hd.out / 2, py), F3, Hd.out, Hd.post, B.steel)
+			rod(out, room, name(n .. ".Post" .. k), attrs("KitchenHandle"), f.at(pa, from + Hd.out / 2, py), F3, Hd.out, Hd.post, METAL)
 		end
 	end
 	-- a shaker front, a0 to a1 across and y0 to y1 up, its frame's face at depth `fb`; returns the stiles' width
@@ -397,16 +400,19 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 			local ia0, ia1 = a0 + Fr.panel, a1 - Fr.panel
 			local cy0 = Fr.h + Fr.top
 			box(n .. ".TopBody", "KitchenFridge", ia0, ia1, back, slabBack, cy0, K.WALL_TOP, B.gap)
+			-- a white rail closes the housing between the fridge's top and the cabinet (the wall's paint
+			-- showed through as a tan strip, Executive Development 2026-12-27)
+			box(n .. ".TopRail", "KitchenFridge", ia0, ia1, back, faceB - 0.01, Fr.h, cy0, B.front)
 			local st = shaker(n .. ".TopDoor", ia0 + G / 2, ia1 - G / 2, cy0 + G / 2, K.WALL_TOP - G / 2, faceB)
 			bar(n .. ".TopDoor.Handle", (ia0 + ia1) / 2, cy0 + G / 2 + st / 2, R3, B.HANDLE.drawer, faceB)
 			-- the fridge-freezer: stainless, the freezer below, the handles on the side away from the wall
 			local da0, da1 = ia0 + Fr.side, ia1 - Fr.side
 			local db = faceB - Fr.door -- the doors' back
 			box(n .. ".Feet", "KitchenFridge", da0 + 0.1, da1 - 0.1, back + 0.1, db - 0.2, 0, Fr.foot, B.plinth, true)
-			box(n .. ".Body", "KitchenFridge", da0, da1, back + 0.1, db - 0.01, Fr.foot, Fr.h, B.steel, true)
+			box(n .. ".Body", "KitchenFridge", da0, da1, back + 0.1, db - 0.01, Fr.foot, Fr.h, METAL, true)
 			box(n .. ".Seam", "KitchenFridge", da0 + 0.02, da1 - 0.02, db - 0.01, db, Fr.split - 0.06, Fr.split + 0.06, B.gap)
-			box(n .. ".Freezer", "KitchenFridge", da0, da1, db, faceB, Fr.foot + 0.02, Fr.split - G / 2, B.steel)
-			box(n .. ".Door", "KitchenFridge", da0, da1, db, faceB, Fr.split + G / 2, Fr.h, B.steel)
+			box(n .. ".Freezer", "KitchenFridge", da0, da1, db, faceB, Fr.foot + 0.02, Fr.split - G / 2, METAL)
+			box(n .. ".Door", "KitchenFridge", da0, da1, db, faceB, Fr.split + G / 2, Fr.h, METAL)
 			local free = across(sl.to) -- the next unit's side
 			local ha = if math.abs(free - a1) < math.abs(free - a0) then da1 - Fr.inset else da0 + Fr.inset
 			bar(n .. ".Door.Handle", ha, Fr.split + G / 2 + 0.4 + Fr.handle / 2, UP, Fr.handle, faceB)
@@ -418,10 +424,10 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 			base(n, sl, a0, a1, baseH)
 			local sy0 = fy1 - O.strip
 			local sm = (sy0 + fy1) / 2
-			box(n .. ".Controls", "KitchenOven", fa0, fa1, faceB - 0.08, faceB, sy0, fy1, B.steel)
+			box(n .. ".Controls", "KitchenOven", fa0, fa1, faceB - 0.08, faceB, sy0, fy1, METAL)
 			for k, off in O.knobs do
 				rod(out, room, name(n .. ".Knob" .. k), attrs("KitchenOven"), f.at(am + off, faceB + O.knob[2] / 2, sm), F3,
-					O.knob[2], O.knob[1], B.steel)
+					O.knob[2], O.knob[1], METAL)
 			end
 			box(n .. ".Display", "KitchenOven", am - 0.3, am + 0.3, faceB, faceB + 0.01, sm - 0.09, sm + 0.09, B.glass)
 			local dy1 = sy0 - G
@@ -471,16 +477,16 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 		elseif spec and spec.above == "KitchenHood" then
 			local Hd = B.HOOD
 			local cy1 = Hd.bottom + Hd.h
-			box(n .. "Above.Canopy", "KitchenHood", a0 + 0.05, a1 - 0.05, back, back + Hd.d, Hd.bottom, cy1, B.steel)
+			box(n .. "Above.Canopy", "KitchenHood", a0 + 0.05, a1 - 0.05, back, back + Hd.d, Hd.bottom, cy1, METAL)
 			box(n .. "Above.Filter", "KitchenHood", a0 + 0.2, a1 - 0.2, back + 0.1, back + Hd.d - 0.1, Hd.bottom - 0.012,
 				Hd.bottom - 0.002, B.filter)
 			box(n .. "Above.Chimney", "KitchenHood", am - Hd.chimney / 2, am + Hd.chimney / 2, back, back + Hd.chimneyD, cy1,
-				ceiling - 0.02, B.steel)
+				ceiling - 0.02, METAL)
 		end
 		if spec and spec.tap then
 			prop(out, room, name("Tap"), "Kitchen", "KitchenTap", "Built", spec.tap,
 				f.at(sl.mid, back + 0.75, K.WORKTOP + 0.6), 0.5, 1.2, 0.9, face, false)
-			out[#out].plain = B.tap
+			out[#out].plain = METAL
 		end
 	end
 	-- the worktop: one stone top over each stretch of base units, its pieces meeting under the sink's rim
@@ -515,24 +521,26 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 			local t, bot, top = 0.03, K.WORKTOP - S.depth, K.WORKTOP - 0.01
 			local b0, b1 = h[3], h[4]
 			local k = "Sink.Bowl" .. j
-			box(k .. ".Bottom", "KitchenSink", ha0, ha1, b0, b1, bot - t, bot, B.steel)
-			box(k .. ".Back", "KitchenSink", ha0, ha1, b0, b0 + t, bot, top, B.steel)
-			box(k .. ".Front", "KitchenSink", ha0, ha1, b1 - t, b1, bot, top, B.steel)
-			box(k .. ".Left", "KitchenSink", ha0, ha0 + t, b0 + t, b1 - t, bot, top, B.steel)
-			box(k .. ".Right", "KitchenSink", ha1 - t, ha1, b0 + t, b1 - t, bot, top, B.steel)
+			box(k .. ".Bottom", "KitchenSink", ha0, ha1, b0, b1, bot - t, bot, METAL)
+			box(k .. ".Back", "KitchenSink", ha0, ha1, b0, b0 + t, bot, top, METAL)
+			box(k .. ".Front", "KitchenSink", ha0, ha1, b1 - t, b1, bot, top, METAL)
+			box(k .. ".Left", "KitchenSink", ha0, ha0 + t, b0 + t, b1 - t, bot, top, METAL)
+			box(k .. ".Right", "KitchenSink", ha1 - t, ha1, b0 + t, b1 - t, bot, top, METAL)
 			table.insert(out, { kind = "Disc", name = name(k .. ".Drain"), room = room.id, tag = "InteriorSet",
 				attrs = attrs("KitchenSink"), pos = f.at((ha0 + ha1) / 2, (b0 + b1) / 2, bot + 0.005),
 				size = { 0.28, 0.01, 0.28 }, material = B.plinth.material, color = B.plinth.color })
 			local r, ry0, ry1 = S.rim, K.WORKTOP, K.WORKTOP + 0.02
-			box(k .. ".RimBack", "KitchenSink", ha0 - r, ha1 + r, b0 - r, b0 + t, ry0, ry1, B.steel)
-			box(k .. ".RimFront", "KitchenSink", ha0 - r, ha1 + r, b1 - t, b1 + r, ry0, ry1, B.steel)
-			box(k .. ".RimLeft", "KitchenSink", ha0 - r, ha0 + t, b0 + t, b1 - t, ry0, ry1, B.steel)
-			box(k .. ".RimRight", "KitchenSink", ha1 - t, ha1 + r, b0 + t, b1 - t, ry0, ry1, B.steel)
+			box(k .. ".RimBack", "KitchenSink", ha0 - r, ha1 + r, b0 - r, b0 + t, ry0, ry1, METAL)
+			box(k .. ".RimFront", "KitchenSink", ha0 - r, ha1 + r, b1 - t, b1 + r, ry0, ry1, METAL)
+			box(k .. ".RimLeft", "KitchenSink", ha0 - r, ha0 + t, b0 + t, b1 - t, ry0, ry1, METAL)
+			box(k .. ".RimRight", "KitchenSink", ha1 - t, ha1 + r, b0 + t, b1 - t, ry0, ry1, METAL)
 			s = h[2]
 		end
 		local a0, a1 = span(s, st.to)
 		box(w .. ".Full" .. (#st.holes + 1), "KitchenWorktop", a0, a1, back, back + f.D, wy0, wy1, K.worktop)
 		local sa0, sa1 = span(st.from, st.to)
+		-- the stone's front edge: one plain strip in the marble's grey, just proud of the stone
+		box(w .. ".Edge", "KitchenWorktop", sa0, sa1, back + f.D, back + f.D + B.EDGE, wy0, wy1, B.edge)
 		local sh = K.WALL_BOTTOM - K.WORKTOP
 		part(out, room, name("Splashback" .. i), "InteriorSurface",
 			{ Room = room.id, Group = "Splashback", Finish = "Splashback" },
@@ -540,10 +548,10 @@ local function builtKitchen(room: any, p: any, units: { string }, out: { Spec })
 	end
 end
 
-local function kitchen(room: any, p: any, units: { string }, out: { Spec })
+local function kitchen(room: any, p: any, units: { string }, out: { Spec }, metal: any)
 	local K = Interiors.KITCHEN
 	if K.style == "Built" then
-		builtKitchen(room, p, units, out)
+		builtKitchen(room, p, units, out, metal)
 		return
 	end
 	local f = frame(p)
@@ -625,7 +633,7 @@ local function kitchen(room: any, p: any, units: { string }, out: { Spec })
 	end
 end
 
-local function laundry(room: any, p: any, choice: string, set: any, out: { Spec })
+local function laundry(room: any, p: any, choice: string, set: any, out: { Spec }, _metal: any)
 	local f = frame(p)
 	local face = { f.fx, f.fz }
 	local a = if set.align == "left" then -(f.W / 2 - set.w / 2) else (f.W / 2 - set.w / 2)
@@ -643,7 +651,7 @@ local function laundry(room: any, p: any, choice: string, set: any, out: { Spec 
 	end
 end
 
-local function bath(room: any, p: any, choice: string, set: any, out: { Spec })
+local function bath(room: any, p: any, choice: string, set: any, out: { Spec }, metal: any)
 	local f = frame(p)
 	local face = { f.fx, f.fz }
 	local right = set.align ~= "left"
@@ -664,43 +672,71 @@ local function bath(room: any, p: any, choice: string, set: any, out: { Spec })
 		part(out, room, room.id .. ".Bath.Screen", "InteriorSet", attrs,
 			f.at(endA + inward * set.screen / 2, dMid + set.d / 2 - 0.15, set.h + 2.3), f.box(set.screen, 4.6, 0.06), Interiors.GLASS)
 	end
-	-- on the end wall's tiles (0.1 past the place's end): the bar mixer, the shower's riser and its head
+	-- on the end wall's tiles (0.1 past the place's end): the bar mixer, the shower's riser and its head,
+	-- in the room's metal finish (Executive Development, 2026-12-28: Roblox's Metal reads brass or
+	-- charcoal on phones, so the kitchen's smooth silver, and chrome and gold as upgrades)
 	local wallA = endA - inward * 0.1
 	local function endBox(along: number, up: number, out_: number): { number }
 		-- a box on the end wall: `along` the wall (in depth), `up`, `out_` from the wall (across)
 		return f.box(out_, up, along)
 	end
-	part(out, room, room.id .. ".Bath.Mixer", "InteriorSet", attrs, f.at(wallA + inward * 0.125, dMid, set.h + 1.2), endBox(0.8, 0.22, 0.25), Interiors.METAL)
-	part(out, room, room.id .. ".Bath.Riser", "InteriorSet", attrs, f.at(wallA + inward * 0.1, dMid, set.h + 3.0), endBox(0.08, 3.0, 0.08), Interiors.METAL)
-	part(out, room, room.id .. ".Bath.ShowerHead", "InteriorSet", attrs, f.at(wallA + inward * 0.3, dMid, set.h + 4.55), endBox(0.5, 0.1, 0.5), Interiors.METAL)
+	part(out, room, room.id .. ".Bath.Mixer", "InteriorSet", attrs, f.at(wallA + inward * 0.125, dMid, set.h + 1.2), endBox(0.8, 0.22, 0.25), metal)
+	part(out, room, room.id .. ".Bath.Riser", "InteriorSet", attrs, f.at(wallA + inward * 0.1, dMid, set.h + 3.0), endBox(0.08, 3.0, 0.08), metal)
+	part(out, room, room.id .. ".Bath.ShowerHead", "InteriorSet", attrs, f.at(wallA + inward * 0.3, dMid, set.h + 4.55), endBox(0.5, 0.1, 0.5), metal)
+	-- (Julie's yes, 2026-12-28: Interiors.BATH_EXTRAS.rail) a towel rail on the wall at the ledge's end, over the ledge,
+	-- so it's out of every walk: a bar along the wall on two posts
+	local X = Interiors.BATH_EXTRAS
+	if X.rail and set.ledge and ledge >= 1 then
+		local R = X.RAIL
+		local wallB = -endA -- the ledge end: the face of that wall's tiles
+		local outB = -inward -- out of that wall, into the room
+		local y = set.h + R.up
+		local ALONG = { f.fx, 0, f.fz }
+		local OUT = { f.fz, 0, -f.fx }
+		local rattrs = { Room = room.id, Kind = "TowelRail", Choice = choice, Place = p.id }
+		rod(out, room, room.id .. ".Bath.TowelRail.Bar", rattrs, f.at(wallB + outB * R.out, dMid, y), ALONG, R.length, R.across, metal)
+		for k, sign in { -1, 1 } do
+			rod(out, room, room.id .. ".Bath.TowelRail.Post" .. k, rattrs,
+				f.at(wallB + outB * R.out / 2, dMid + sign * (R.length / 2 - R.across), y), OUT, R.out, R.across, metal)
+		end
+	end
 end
 
-local function basin(room: any, p: any, choice: string, set: any, out: { Spec })
+local function basin(room: any, p: any, choice: string, set: any, out: { Spec }, metal: any)
 	local f = frame(p)
 	prop(out, room, room.id .. ".Basin", p.id, "Basin", choice, set.prop, f.at(0, -f.D / 2 + set.d / 2, set.h / 2), set.w, set.h, set.d, { f.fx, f.fz }, true)
 	if set.mirror then
 		local m = set.mirror
 		part(out, room, room.id .. ".Basin.Mirror", "InteriorSet", { Room = room.id, Kind = "Mirror", Choice = choice, Place = p.id },
 			f.at(0, -f.D / 2 + TILE_OFF + 0.03, m.bottom + m.h / 2), f.box(m.w, m.h, 0.06), Interiors.MIRROR)
+		-- (Julie's yes, 2026-12-28: Interiors.BATH_EXTRAS.mirrorEdge) a plate in the room's finish behind the glass, showing
+		-- round it: 0.01 proud of the tiles under it and 0.01 behind the glass's face
+		local e = Interiors.BATH_EXTRAS.EDGE
+		if Interiors.BATH_EXTRAS.mirrorEdge then
+			part(out, room, room.id .. ".Basin.MirrorEdge", "InteriorSet", { Room = room.id, Kind = "MirrorEdge", Choice = choice, Place = p.id },
+				f.at(0, -f.D / 2 + TILE_OFF + 0.025, m.bottom + m.h / 2), f.box(m.w + 2 * e, m.h + 2 * e, 0.05), metal)
+		end
 	end
 end
 
-local function toilet(room: any, p: any, choice: string, set: any, out: { Spec })
+local function toilet(room: any, p: any, choice: string, set: any, out: { Spec }, _metal: any)
 	local f = frame(p)
 	prop(out, room, room.id .. ".Toilet", p.id, "Toilet", choice, set.prop, f.at(0, -f.D / 2 + set.d / 2, set.h / 2), set.w, set.h, set.d, { f.fx, f.fz }, true)
 end
 
 local SET_DRAW = { Laundry = laundry, Bath = bath, Basin = basin, Toilet = toilet }
 
-local function sets(room: any, pkg: any, out: { Spec })
+-- The room's sets; `record` gives its metal finish (silver for none or an unknown one).
+local function sets(room: any, pkg: any, out: { Spec }, record: any?)
+	local metal = Interiors.METAL_FINISHES[InteriorRecord.metalFor(room, record) or Interiors.METAL_INCLUDED]
 	for _, p in room.sets do
 		if p.kind == "Kitchen" then
-			kitchen(room, p, pkg.kitchen, out)
+			kitchen(room, p, pkg.kitchen, out, metal)
 		else
 			local choice = pkg.sets[room.id .. "." .. p.id]
 			local set = choice and (Interiors.SETS :: any)[choice]
 			local draw = set and SET_DRAW[set.kind]
-			if draw then draw(room, p, choice, set, out) end
+			if draw then draw(room, p, choice, set, out, metal) end
 		end
 	end
 end
@@ -818,7 +854,7 @@ function InteriorLayout.build(plan: any, record: any?, mirrored: boolean?, has: 
 	for _, room in plan.rooms do
 		if Interiors.lookRow(room.uses) ~= nil then
 			surfaces(plan, room, record, out)
-			sets(room, pkg, out)
+			sets(room, pkg, out, record)
 			lights(room, pkg, out, has)
 			blinds(room, pkg, out)
 			linings(room, out)
@@ -894,6 +930,36 @@ function InteriorLayout.models(plan: any, mirrored: boolean?): { string }
 	end
 	table.sort(out)
 	return out
+end
+
+-- The home's door handles (Interiors.DOORS; Julie's yes, 2026-12-28): the metal finish a door's handles show
+-- under this record, and the room it follows. `x, z` is the doorway's middle in the plan as drawn (before any
+-- mirroring); nil for the front door. A doorway within DOORS.touch of a bathroom's floor follows that
+-- bathroom's metal; every other door, and the front door's inside, the kitchen's. A plan with no kitchen
+-- shows silver (the room nil).
+InteriorLayout.DOORS = Interiors.DOORS
+
+local function near(rects: { any }, x: number, z: number, by: number): boolean
+	for _, r in rects do
+		local x0, x1 = math.min(r.x0, r.x1), math.max(r.x0, r.x1)
+		local z0, z1 = math.min(r.z0, r.z1), math.max(r.z0, r.z1)
+		if x >= x0 - by and x <= x1 + by and z >= z0 - by and z <= z1 + by then return true end
+	end
+	return false
+end
+
+function InteriorLayout.doorMetal(plan: any, record: any?, x: number?, z: number?): (any, string?)
+	local kitchenRoom: any = nil
+	for _, room in plan.rooms do
+		local row = Interiors.metalRow(room.uses)
+		if row == "Kitchen" and not kitchenRoom then
+			kitchenRoom = room
+		elseif row == "Bathroom" and x and z and near(room.rects, x, z, Interiors.DOORS.touch) then
+			return Interiors.METAL_FINISHES[InteriorRecord.metalFor(room, record) or Interiors.METAL_INCLUDED], room.id
+		end
+	end
+	local id = kitchenRoom and InteriorRecord.metalFor(kitchenRoom, record)
+	return Interiors.METAL_FINISHES[id or Interiors.METAL_INCLUDED], kitchenRoom and kitchenRoom.id
 end
 
 -- What a home costs a screen: parts (every Part and Disc, and one each for a prop's own parts, counted

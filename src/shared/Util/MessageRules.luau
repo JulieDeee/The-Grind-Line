@@ -374,7 +374,7 @@ function MessageRules.community(a: CommunityArgs): Outgoing?
 	for _, m in a.texts.COMMUNITY do
 		local last = a.state.Community[m.id]
 		local again = last == nil or (m.repeatSeconds ~= nil and a.now - last >= m.repeatSeconds)
-		local ok = again
+		local ok = again and a.level >= (m.level or 1)
 		if ok and m.event then
 			local event = a.events[m.event]
 			local need = event and event.requires and event.requires.level or 1

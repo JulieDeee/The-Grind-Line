@@ -13,6 +13,14 @@
 -- to its bays; Westbridge Auto Service's office door; the way out of Junction's hall). A second search
 -- fits those; only the last stretch is walked that way.
 --
+-- And a roomy way that goes far round is no use when a person fits through right here (found in Studio,
+-- 2026-12-28: Star Laundry's doorway between its two halves is 2.9 wide; the trail left by the dock, 200 studs
+-- for 45). Close to the job, the tight way is taken when it saves that much (ROUND).
+--
+-- Tight against a wall no search gets away from the player: it goes from a place a step off (beside). In a jump
+-- there (washing a window, 2026-12-28) that place wasn't found, so a search starts from the ground below the
+-- player (footing), and a straight line close to the job is soon looked at again (again).
+--
 -- Beside a row of parked cars the usual search leaves whole stretches out of its route (WB Produce's west
 -- lot, 2026-12-24), and joining the ends would lead over the cars. The same second search fills those in.
 
@@ -29,6 +37,12 @@ export type World = {
 	clear: (from: Point, to: Point) -> boolean,
 	-- false once the guide has moved on (the job ended, a new target): stop looking
 	wanted: () -> boolean,
+	-- true: only the roomy way, however long (a dog walk's, which stays out of buildings)
+	roomy: boolean?,
+	-- (2026-12-29) the way over a porch the search can't be trusted on (Config/Porches), if either end is on one
+	porch: ((from: Point, to: Point) -> { before: { Point }, after: { Point }, whole: boolean }?)?,
+	-- and a route the search made over one, led round it
+	round: ((from: Point, points: { Point }) -> { Point })?,
 }
 export type Plan = {
 	points: { Point },
@@ -44,6 +58,13 @@ GuideRoute.BACK_KEEP = 40 -- and at least this far from the player
 GuideRoute.FAR_SEARCHES = 3 -- at most, after the first, round the job; and as many again further back
 GuideRoute.NEAR_CHECKS = 30 -- at most: the short ones, from the job's side
 GuideRoute.TIGHT = { 45, 100 } -- studs before the job where the usual route hands over to the tight one
+-- within `near` studs of the job, a usual route longer than `times` the straight line and `more` studs is far
+-- round; a tight one is taken if it's no longer than `saves` of that
+GuideRoute.ROUND = { near = 120, times = 1.6, more = 30, saves = 0.6 }
+-- with no walking route at all, the guide looks again once the player has moved `far` studs; within `near` of the
+-- job, where a search that fails is short, `close`, for the first `tries`
+GuideRoute.AGAIN = { near = 120, close = 4, far = 25, tries = 4 }
+GuideRoute.STANDS, GuideRoute.AIR = 3, 4.5 -- a player's middle above the ground; more than AIR: in a jump
 GuideRoute.STEP = { 2.5, 4 } -- studs round a boxed-in player: places to search from instead
 GuideRoute.BESIDE = 8 -- at most: those places
 GuideRoute.SPACING = 3 -- studs between the points of a straight stretch
@@ -53,6 +74,29 @@ GuideRoute.STRAIGHT_POINTS = 80 -- at most, in a straight stretch
 
 local function apart(a: Point, b: Point): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+end
+
+-- How far it is along a route's points, from `from`.
+function GuideRoute.length(from: Point, points: { Point }): number
+	local d, last = 0, from
+	for _, p in points do
+		d += apart(last, p)
+		last = p
+	end
+	return d
+end
+
+-- How high a search starts for a player whose middle is at `y`, with the ground below them at `ground` (nil: none
+-- found): where they stand, or where they'll land.
+function GuideRoute.footing(y: number, ground: number?): number
+	return if ground and y - ground > GuideRoute.AIR then ground + GuideRoute.STANDS else y
+end
+
+-- The trail is a straight line, for want of a route: look again? `moved`: how far the player has gone since,
+-- `left`: how far the job is, `tries`: how many times it has come out straight.
+function GuideRoute.again(moved: number, left: number, tries: number): boolean
+	local again = GuideRoute.AGAIN
+	return moved > (if left <= again.near and tries < again.tries then again.close else again.far)
 end
 
 -- Points in a straight line, a few studs apart, ending at `to` (or part of the way, if it's far).
@@ -104,12 +148,7 @@ function GuideRoute.mend(world: World, points: { Point }): { Point }
 		if last and mends < GuideRoute.MENDS and apart(last, p) > GuideRoute.HOLE then
 			mends += 1
 			local between = world.path(last, p, true)
-			local length, at = 0, last
-			for _, q in between or {} do
-				length += apart(at, q)
-				at = q
-			end
-			if between and length <= 2 * apart(last, p) + 12 then
+			if between and GuideRoute.length(last, between) <= 2 * apart(last, p) + 12 then
 				table.move(between, 1, #between, #out + 1, out)
 			end
 		end
@@ -177,9 +216,7 @@ function GuideRoute.before(points: { Point }, back: number): (Point?, number)
 	return nil, 0
 end
 
--- The dots' points from the player to the job. `via`: the place found last time for this job, tried
--- first (one search, not all of them again). Nil if the guide has moved on meanwhile.
-function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?): Plan?
+local function search(world: World, from: Point, target: Point, via: Point?): Plan?
 	local function walk(a: Point, b: Point, tight: boolean?): { Point }?
 		local points = world.path(a, b, tight)
 		if points and not tight then
@@ -214,6 +251,13 @@ function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?):
 	else
 		local points = walk(from, target)
 		if points then
+			local round, d, long = GuideRoute.ROUND, apart(from, target), GuideRoute.length(from, points)
+			if not world.roomy and d <= round.near and long > round.times * d + round.more then
+				local narrow = if world.wanted() then walk(from, target, true) else nil
+				if narrow and GuideRoute.length(from, narrow) <= round.saves * long then
+					points = narrow
+				end
+			end
 			return { points = points, whole = true, straight = false }
 		end
 	end
@@ -300,6 +344,46 @@ function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?):
 		shut = ground
 	end
 	return { points = GuideRoute.line(from, target), whole = false, straight = true }
+end
+
+-- The dots' points from the player to the job. `via`: the place found last time for this job, tried
+-- first (one search, not all of them again). Nil if the guide has moved on meanwhile.
+-- Onto a porch and off it by its steps, as the world tells it; the search does the rest, from the steps or to them.
+function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?): Plan?
+	local function around(start: Point, goal: Point): Plan?
+		local plan = search(world, start, goal, via)
+		if plan and world.round and not plan.straight then
+			local points = world.round(start, plan.points)
+			if points ~= plan.points then
+				points = table.clone(points)
+				table.insert(points, 1, start)
+				plan.points = GuideRoute.fill(points)
+				table.remove(plan.points, 1)
+			end
+		end
+		return plan
+	end
+	local way = if world.porch then world.porch(from, target) else nil
+	if not way then
+		return around(from, target)
+	end
+	local first = table.clone(way.before)
+	table.insert(first, 1, from)
+	local points = GuideRoute.fill(first)
+	table.remove(points, 1) -- (where the player is)
+	if way.whole then
+		return { points = points, whole = true, straight = false }
+	end
+	local plan = around(first[#first], way.after[1] or target)
+	if not plan then
+		return nil
+	end
+	table.move(plan.points, 1, #plan.points, #points + 1, points)
+	if #way.after > 0 then
+		local last = GuideRoute.fill(way.after)
+		table.move(last, 2, #last, #points + 1, points)
+	end
+	return { points = points, via = plan.via, whole = plan.whole, straight = plan.straight }
 end
 
 return GuideRoute

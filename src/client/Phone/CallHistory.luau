@@ -21,6 +21,8 @@ export type Call = {
 	status: string,
 	time: number,
 	calledBack: boolean?,
+	-- (Level 15) a whole property's call: all of its stops
+	property: { id: string, name: string, of: number, stops: { { jobId: string } } }?,
 }
 
 export type Payment = { amount: number, reason: string, time: number }
@@ -53,6 +55,23 @@ local PILL = {
 
 function CallHistory.pillFor(status: string): string
 	return PILL[status] or "Declined"
+end
+
+-- (Level 15) A whole property's call is about all of it: "Active" until its last stop is done, however the
+-- stop it began with ended, and "Done" once it has paid.
+local function resultOf(call: Call, amount: number?, underWay: ((id: string) -> boolean)?): string
+	if call.property and ANSWERED[call.status] then
+		if underWay and underWay(call.property.id) then
+			return PILL.Accepted
+		elseif amount then
+			return PILL.Finished
+		end
+	end
+	return CallHistory.pillFor(call.status)
+end
+local function called(call: Call, jobName: (jobId: string) -> string): string
+	local property = call.property
+	return if property then `{property.name} · {property.of} stops` else jobName(call.jobId)
 end
 
 -- Whether the server would take a Call back for this call (Calls.canCallBack, kept in step).
@@ -137,8 +156,18 @@ function CallHistory.paid(
 		end
 		return best
 	end
+	local jobs: { { call: Call, jobId: string } } = {}
 	for _, call in calls do
-		local job = jobName(call.jobId)
+		-- (Level 15) every stop of a whole property that has been paid since its call
+		local stops: { { jobId: string } } = if call.property
+			then call.property.stops
+			else { { jobId = call.jobId } }
+		for _, stop in stops do
+			table.insert(jobs, { call = call, jobId = stop.jobId })
+		end
+	end
+	for _, one in jobs do
+		local call, job = one.call, jobName(one.jobId)
 		if job then
 			local exact = `Job: {job}`
 			local route = `Job: {job} (`
@@ -160,7 +189,7 @@ function CallHistory.paid(
 						total += payments[tipIndex].amount
 					end
 				end
-				result[call.id] = total
+				result[call.id] = (result[call.id] or 0) + total
 			end
 		end
 	end
@@ -176,6 +205,7 @@ export type Look = {
 	basePay: (call: Call) -> number, -- the job's pay before the tip, as the old rows showed it
 	ago: (seconds: number) -> string,
 	cash: (amount: number) -> string,
+	underWay: ((propertyId: string) -> boolean)?, -- (Level 15) is this whole property being done?
 }
 
 export type View = {
@@ -209,8 +239,9 @@ local function customerRow(
 	act: Actions
 )
 	local latest = customer.latest
-	local place = look.place(customer.npcId, latest.jobId)
-	local first = if place then `{look.job(latest.jobId)} · {place}` else look.job(latest.jobId)
+	local place = if latest.property then nil else look.place(customer.npcId, latest.jobId)
+	local what = called(latest, look.job)
+	local first = if place then `{what} · {place}` else what
 	local second = `{plural(#customer.calls, "call")} · {look.ago(view.now - latest.time)}`
 	local amount = view.paid[latest.id]
 	if amount then
@@ -237,7 +268,7 @@ local function customerRow(
 				end,
 			}
 			else nil,
-		pill = if back then nil else { kind = CallHistory.pillFor(latest.status) },
+		pill = if back then nil else { kind = resultOf(latest, amount, look.underWay) },
 		onTap = function()
 			act.onOpen(customer.npcId)
 		end,
@@ -251,12 +282,17 @@ local function callRow(kit: any, parent: any, order: number, call: Call, view: V
 	local finished = call.status == "Finished" or call.status == "NotFinished"
 	return kit.row(parent, {
 		name = "Call",
-		title = look.job(call.jobId),
+		title = called(call, look.job),
 		alert = call.status == "Missed" and not call.calledBack,
 		subtitle = look.ago(view.now - call.time),
-		value = if amount then look.cash(amount) elseif finished then look.cash(look.basePay(call)) else nil,
+		value = if amount
+			then look.cash(amount)
+			elseif finished and not call.property then look.cash(look.basePay(call))
+			else nil,
 		valueColor = if amount then kit.tokens.mix(kit.tokens.COLORS.Money, { 0, 0, 0 }, 0.3) else nil,
-		pill = if amount or finished then nil else { kind = CallHistory.pillFor(call.status) },
+		pill = if amount or (finished and not call.property)
+			then nil
+			else { kind = resultOf(call, amount, look.underWay) },
 		order = order,
 	})
 end

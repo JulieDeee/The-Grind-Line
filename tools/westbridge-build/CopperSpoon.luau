@@ -919,6 +919,138 @@ local function shelving(parent, u0, v0, u1, v1, look, goods, top)
 	return m
 end
 
+-- (Gameplay's find, 2026-12-31: the dry store's stock read as knitted cloth, one row as a plain red bar)
+-- The dry store's stock as real goods with gaps between them: Harvest Foods cartons (the wholesaler
+-- on Commerce Way; their printed faces are the pictures of MaterialService's GL_KF* carton finishes,
+-- here as decals on the faces the aisles see), plain cartons, catering tins and jars (GrindLineAssets'
+-- grocery rows, larger) and paper sacks. All inside the old stock's outline: the fronts stay 0.25
+-- inside each shelf's aisle edge, so nothing comes further into the ways between the shelves.
+local HARVEST = {
+	flour = "rbxassetid://74802377782569",
+	rice = "rbxassetid://120919152662655",
+	pasta = "rbxassetid://104338692908899",
+	oil = "rbxassetid://72087456487836",
+	tomatoes = "rbxassetid://102423953543427",
+}
+local CARTON = { color = rgb(184, 148, 104), finish = { material = Enum.Material.Cardboard } }
+local CARTON2 = { color = rgb(170, 132, 92), finish = { material = Enum.Material.Cardboard } }
+local SACKS = {
+	{ color = rgb(236, 228, 208), finish = { material = Enum.Material.Cardboard } }, -- paper
+	{ color = rgb(244, 241, 234), finish = { material = Enum.Material.Cardboard } }, -- white paper
+	{ color = rgb(206, 178, 138), finish = { material = Enum.Material.Cardboard } }, -- kraft paper
+}
+local SACK_WORDS = { "FLOUR  ·  25 LB", "SUGAR  ·  25 LB", "BREAD FLOUR  ·  25 LB" }
+local SACK_INK = rgb(28, 44, 88) -- Harvest Foods' navy
+local DUNNAGE = { color = rgb(70, 74, 78), finish = { material = Enum.Material.Plastic } }
+-- the shelvings (u0, v0, u1, v1) and the aisle side each is seen from: +1 east, -1 west, 0 both. Two,
+-- on the walls: the middle one (u 39.4..40.8, v 39..50.6) came out (Julie, 2026-12-31: "take out the
+-- middle shelf in copper spoons dry storage"), leaving one way about 8.8 wide.
+local DRY = { { 34.3, 38.5, 35.6, 52.6, 1 }, { 44.4, 38.5, 45.7, 52.6, -1 } }
+-- what stands on each board, bottom to top, from the north (door) end, 0.15 apart:
+-- { "c", kind, n } printed carton(s) n high; { "p", 1|2, n } a plain carton(s); { "t", n } a row of
+-- tins (n layers); { "j" } a row of jars; { "s", n } paper sacks n high
+local DRY_STOCK = {
+	{ -- the west wall's shelving
+		{ { "s", 3 }, { "s", 2 }, { "c", "flour", 2 }, { "c", "flour", 1 }, { "s", 3 }, { "c", "rice", 2 }, { "c", "rice", 2 }, { "s", 2 } },
+		{ { "t", 2 }, { "t", 1 }, { "t", 2 }, { "c", "tomatoes", 2 }, { "j" }, { "j" }, { "c", "oil", 1 }, { "t", 1 }, { "t", 2 }, { "p", 2, 1 } },
+		{ { "c", "pasta", 2 }, { "p", 1, 1 }, { "c", "flour", 1 }, { "c", "rice", 2 }, { "p", 2, 2 }, { "c", "oil", 2 }, { "c", "pasta", 1 }, { "p", 1, 1 }, { "c", "tomatoes", 1 } },
+	},
+	{ -- the east wall's shelving
+		{ { "c", "oil", 2 }, { "c", "oil", 2 }, { "s", 3 }, { "s", 3 }, { "c", "tomatoes", 2 }, { "c", "tomatoes", 1 }, { "s", 2 }, { "p", 1, 2 } },
+		{ { "j" }, { "j" }, { "t", 2 }, { "t", 2 }, { "t", 1 }, { "c", "rice", 2 }, { "c", "pasta", 2 }, { "t", 1 }, { "t", 1 }, { "j" } },
+		{ { "p", 2, 1 }, { "c", "flour", 2 }, { "c", "flour", 1 }, { "p", 1, 2 }, { "c", "pasta", 1 }, { "c", "pasta", 2 }, { "c", "rice", 1 }, { "p", 2, 1 }, { "c", "oil", 1 } },
+	},
+}
+
+-- A paper sack lying flat, its footprint u0..u1 x v0..v1 on y: a firm body under a soft, slightly
+-- rounded top, its contents printed on the faces `faces` sees.
+local function sack(parent, u0, v0, u1, v1, y, q, faces)
+	local look = SACKS[q]
+	local body = R(parent, "Sack", u0 + 0.03, v0 + 0.03, u1 - 0.03, v1 - 0.03, y, y + 0.28, look)
+	for _, f in faces do
+		text(body, f, SACK_WORDS[q], SANS, SACK_INK, 120)
+	end
+	local top = R(parent, "SackTop", u0, v0, u1, v1, y + 0.19, y + 0.37, { color = look.color, finish = look.finish, collide = false, shadow = false })
+	top.CanQuery = false
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = top
+	return y + 0.37
+end
+
+-- One shelving's stock (DRY[i], DRY_STOCK[i]) in the model `parent`.
+local function dryStock(parent, i)
+	local s, plan = DRY[i], DRY_STOCK[i]
+	local u0, v0, u1, v1, side = s[1], s[2], s[3], s[4], s[5]
+	-- the band the goods stand in: 0.25 inside each aisle edge, 0.1 off a wall
+	local a0, a1 = u0 + (side == 1 and 0.1 or 0.25), u1 - (side == -1 and 0.1 or 0.25)
+	local faces = side == 1 and { Enum.NormalId.Right } or side == -1 and { Enum.NormalId.Left } or { Enum.NormalId.Right, Enum.NormalId.Left }
+	local facing = V(side == -1 and -1 or 1, 0, 0)
+	for k, y in { FLOOR + 0.5, FLOOR + 2.6, FLOOR + 4.7 } do
+		local v = v0 + 0.25
+		for j, it in plan[k] do
+			local kind = it[1]
+			local len = kind == "s" and 1.7 or kind == "t" and 1.12 or kind == "j" and 0.99 or kind == "c" and 1.15 or (it[2] == 1 and 1.3 or 1.0)
+			local c0, c1 = v, v + len
+			if kind == "c" or kind == "p" then
+				local h = kind == "c" and 0.95 or (it[2] == 1 and 0.75 or 0.9)
+				local d = math.min(a1 - a0, kind == "c" and 1.0 or 0.9)
+				local b0, b1 = side == -1 and a0 or a1 - d, side == -1 and a0 + d or a1
+				if side == 0 then b0, b1 = a0, a1 end
+				for n = 1, it[3] do
+					local off = (n % 2 == 0) and ((j % 2 == 0) and 0.04 or -0.04) or 0
+					local ct = R(parent, kind == "c" and "Carton" or "PlainCarton", b0, c0 + off, b1, c1 + off, y + (n - 1) * h, y + n * h, (kind == "p" and n % 2 == 0) and CARTON2 or CARTON)
+					if kind == "c" then
+						for _, f in faces do
+							local dc = Instance.new("Decal")
+							dc.Face = f
+							dc.Texture = HARVEST[it[2]]
+							dc.Parent = ct
+						end
+					end
+				end
+			elseif kind == "s" then
+				local d = math.min(a1 - a0, 0.95)
+				local b0 = side == -1 and a0 or (side == 1 and a1 - d or (a0 + a1 - d) / 2)
+				local top = y
+				for n = 1, it[2] do
+					local off = (n % 2 == 0) and 0.05 or 0
+					top = sack(parent, b0, c0 + off, b0 + d, c1 + off - 0.05, top, (i + j) % 3 + 1, faces)
+				end
+			else
+				local at = P(side == 0 and (a0 + a1) / 2 or (side == 1 and a1 - 0.47 or a0 + 0.47), y, (c0 + c1) / 2)
+				local layers = kind == "t" and it[2] or 1
+				for _ = 1, layers do
+					local m = prop(parent, kind == "t" and "GroceryTinRow" or "GroceryJarRow", at, facing, kind == "t" and 2 or 1.6, "tiny")
+					if m then
+						local _, sz = m:GetBoundingBox()
+						at += V(0, sz.Y, 0)
+					end
+				end
+			end
+			v = c1 + 0.15
+		end
+		if v - 0.15 > v1 - 0.25 then warn(string.format("[CopperSpoon] dry store shelving %d, board %d: stock runs %.2f past its end", i, k, v - 0.15 - (v1 - 0.25))) end
+	end
+end
+
+-- The dry store's floor stock: paper sacks three high on a low dunnage stand (where the one block of
+-- sacks stood: u 36.2..38.8, v 50.4..52.6).
+local function drySacks(parent)
+	local m = WB.model(parent, "FlourSacks")
+	R(m, "Dunnage", 36.25, 50.45, 38.75, 52.55, FLOOR, FLOOR + 0.2, DUNNAGE)
+	local y = FLOOR + 0.2
+	for n = 1, 3 do
+		local off = (n == 2) and 0.06 or 0
+		local top
+		for _, u in { { 36.3, 37.5 }, { 37.55, 38.7 } } do
+			top = sack(m, u[1], 50.5 + off, u[2], 52.5 - 0.06 + off, y, 1, { Enum.NormalId.Front })
+		end
+		y = top
+	end
+	return m
+end
+
 -- A hand-wash basin on a wall (its back on the wall), with a tap.
 local function handWash(parent, u0, v0, u1, v1, n, area)
 	local m = station(WB.model(parent, "HandWash"), "HandWash", n, area)
@@ -1571,15 +1703,14 @@ function CS.kitchen()
 	R(sf, "Toilet", 32.2, 50.6, 33.4, 52.2, FLOOR, FLOOR + 1.5, CHINA)
 	R(sf, "Cistern", 33.3, 50.4, 33.85, 52.4, FLOOR + 1.5, FLOOR + 3.0, CHINA)
 
-	-- the dry store: shelving of flour, sugar, tins and boxes
+	-- the dry store: two wall shelvings of Harvest Foods cartons, tins, jars and paper sacks (dryStock), sacks
+	-- on the floor; no middle shelving (Julie, 2026-12-31)
 	local ds = station(WB.model(m, "DryStore"), "DryStore", 1, "DryStore")
-	local sack = { color = rgb(236, 228, 208), finish = Build.Finish.Fabric }
-	local tins = deco(rgb(190, 60, 50), Enum.Material.Metal)
-	local boxes = { color = rgb(176, 136, 96), finish = { material = Enum.Material.Cardboard } }
-	for i, s in { { 34.3, 38.5, 35.6, 52.6 }, { 39.4, 39, 40.8, 50.6 }, { 44.4, 38.5, 45.7, 52.6 } } do
-		shelving(ds, s[1], s[2], s[3], s[4], STAIND, { { h = 1.2, look = i == 2 and boxes or sack }, { h = 0.9, look = i == 3 and boxes or tins }, { h = 1.1, look = i == 1 and boxes or sack } })
+	for i, s in DRY do
+		local sh = shelving(ds, s[1], s[2], s[3], s[4], STAIND, nil)
+		dryStock(WB.model(sh, "Stock"), i)
 	end
-	R(ds, "FlourSacks", 36.2, 50.4, 38.8, 52.6, FLOOR, FLOOR + 1.4, sack)
+	drySacks(ds)
 
 	-- the walk-in cooler (produce from WB Produce in its crates) and the freezer; strip curtains
 	local cd = WB.model(m, "WalkIns")
@@ -1761,6 +1892,68 @@ function CS.upstairs()
 	R(kn, "CounterTop", 12.2, 51.5, 20.1, 53, UPPER + 2.8, UPPER + 3.0, MARBLE)
 	R(kn, "Fridge", 21.0, 51.0, 23.4, 53, UPPER, UPPER + 6.2, STAIN)
 	return m
+end
+
+-- (Gameplay's find, 2026-12-31) In the place, without rebuilding the kitchen: the dry store's old stock
+-- blocks (and the one block of floor sacks) go to ServerStorage.GreyboxReplaced.CopperSpoonDryStore
+-- and the new stock goes in. `which`: "walls" (the two wall shelvings), "floor", or nil for both. A
+-- shelving that already has its Stock model (not the old Stock parts) is skipped.
+function CS.dryStock(which)
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local ds = workspace.Westbridge.CommercePark.CopperSpoon.Kitchen.DryStore
+	local done = {}
+	for _, sh in ds:GetChildren() do
+		if sh:IsA("Model") and sh.Name == "Shelving" then
+			local x = math.huge
+			for _, p in sh:GetChildren() do
+				if p:IsA("BasePart") then x = math.min(x, p.Position.X - p.Size.X / 2) end
+			end
+			for i, s in DRY do
+				local want = which == nil or which == "walls"
+				if want and math.abs(x - X(s[1])) < 0.05 and not sh:FindFirstChildWhichIsA("Model") then
+					for _, p in sh:GetChildren() do
+						if p:IsA("BasePart") and p.Name == "Stock" then WB.setAside(p, "CopperSpoonDryStore") end
+					end
+					dryStock(WB.model(sh, "Stock"), i)
+					table.insert(done, "shelving " .. i)
+				end
+			end
+		end
+	end
+	if which == nil or which == "floor" then
+		local old = ds:FindFirstChild("FlourSacks")
+		if old and old:IsA("BasePart") then
+			WB.setAside(old, "CopperSpoonDryStore")
+			drySacks(ds)
+			table.insert(done, "floor sacks")
+		end
+	end
+	return "the dry store's stock: " .. (#done > 0 and table.concat(done, ", ") or "nothing to do")
+end
+
+-- (Julie, 2026-12-31) In the place: the dry store's middle shelving (its ends at u 39.4..40.8), with
+-- whatever stock it has, goes to ServerStorage.GreyboxReplaced.CopperSpoonDryStore. Run once; it skips
+-- if the middle shelving is already gone.
+function CS.dryMiddleOut()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local ds = workspace.Westbridge.CommercePark.CopperSpoon.Kitchen.DryStore
+	for _, sh in ds:GetChildren() do
+		if sh:IsA("Model") and sh.Name == "Shelving" then
+			local x = math.huge
+			for _, p in sh:GetChildren() do
+				if p:IsA("BasePart") then x = math.min(x, p.Position.X - p.Size.X / 2) end
+			end
+			if math.abs(x - X(39.4)) < 0.05 then
+				local n = 0
+				for _, d in sh:GetDescendants() do
+					if d:IsA("BasePart") then n += 1 end
+				end
+				WB.setAside(sh, "CopperSpoonDryStore")
+				return string.format("the dry store's middle shelving set aside (%d parts)", n)
+			end
+		end
+	end
+	return "the dry store's middle shelving: already gone"
 end
 
 local SECTIONS = {

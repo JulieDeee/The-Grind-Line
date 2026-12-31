@@ -153,9 +153,20 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- ("Aim", { pallet, to }?) what to show next; ("Accepts", { [pallet] = place }); ("Move", { x, z,
 	-- heading }) put it there; ("Notice", text); ("End").
 	ForkliftUpdate = "RemoteEvent",
+	-- (Level 15) Client -> server: the row boats (BoatService). ("Stop"): stop rowing, back on the deck.
+	BoatAction = "RemoteEvent",
+	-- Server -> client: ("Begin", { model, name, course }) in a boat by the deck; ("Next", turn) which of the
+	-- course's buoys is next; ("Move", { x, z, heading }) put it there; ("End") back on the deck.
+	BoatUpdate = "RemoteEvent",
+	-- (Level 15, RowingService; docs/gameplay/ROWING_SERVER.md) Rowing on Commons Lake. Client -> server: how it stands
+	-- for this player; nil before the save loads.
+	GetRowing = "RemoteFunction",
+	-- Server -> client: ("State", view) the same after every change; ("Reward", { ... }) a finished row; ("Refused",
+	-- text) why the Row button did nothing.
+	RowingUpdate = "RemoteEvent",
 	-- Client -> server: the private driving test panel (DriveTestService), testers only and only in
 	-- Grind Line Test or Studio; refused for anyone else. (action, arg): "Hello", "Spawn" (id),
-	-- "Reset", "Remove", "Site" (siteId), "Obstacle" (id), "ClearObstacles".
+	-- "Reset", "Remove", "Site" (siteId), "Obstacle" (id), "ClearObstacles", "Forklift" (test), "EndForklift", "Row" (test).
 	DriveTest = "RemoteEvent",
 	-- Server -> client: (state) the panel's state, sent only to testers: { vehicles, sites, current,
 	-- model, obstacles, message }.
@@ -197,6 +208,23 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Server -> client: Mr. Lockwood's call, { group, from, seconds }; nil when it's over. Answered through
 	-- HomeDeal's "Answer".
 	HomeCall = "RemoteEvent",
+	-- (Level 15, PropertyService; docs/gameplay/WHOLE_PROPERTIES_SERVER.md) Whole properties, in stops.
+	-- Client -> server: how they stand for this player, { open, waiting, desk }; nil before the save loads.
+	GetProperty = "RemoteFunction",
+	-- Server -> client: (why, view, extra): "State" with the same after every change; "Desk" when they use the
+	-- button at Mr. Langford's desk (`extra`: his card); "Call" while he calls (`extra`: the call; nil: over).
+	PropertyUpdate = "RemoteEvent",
+	-- Client -> server: (action, value?) with "CarryOn", "Later", "GiveUp", "Heard", "Come", "NotNow", "Take",
+	-- "Regular" (value: "Yes" or "No") or "Close"; returns { ok, message?, ... }.
+	PropertyAct = "RemoteFunction",
+	-- (Config/Helper, HelperService; off) The helper. Client -> server: what this player is offered, { open, have,
+	-- offer ("Robux" | "Cash" | "Have" | nil), robux, cash }; { open = false } while the switch is off. `trial`: only for
+	-- a tester, whether their trial helper is on.
+	GetHelper = "RemoteFunction",
+	-- Server -> client: the same, after a hire and after each job.
+	HelperUpdate = "RemoteEvent",
+	-- Client -> server: ("Hire") with cash, from Level 17; ("Trial", on) a tester's. Returns { ok, reason?, message? }.
+	HelperAct = "RemoteFunction",
 	-- Client -> server: { propName, ... } (at most 12) furniture or clothing pictures its screen needs. The server copies
 	-- them into PlayerGui.HomePieces (this player only) and returns the names now held.
 	RequestPieces = "RemoteFunction",
@@ -249,9 +277,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	CareerUpdate = "RemoteEvent",
 	-- (Level 14) Server -> client: (why, view, message?) a taught course as it stands for this player
 	-- (Util/TrainingRules.view). `why` is "Open" when they use its counter (its card comes up), and "State"
-	-- on joining, at each new level and after every change. `message` is one short line to show.
+	-- on joining, at each new level and after every change. `message` is one short line to show. A view with
+	-- `certificate` has one to show, once (2026-12-28).
 	TrainingUpdate = "RemoteEvent",
-	-- (Level 14) Client -> server: ("Start" or "Leave", course id). Passing is the server's.
+	-- (Level 14) Client -> server: ("Start" or "Leave", course id). Passing is the server's. ("Seen", course id):
+	-- the certificate has been on the screen, so it isn't sent again.
 	TrainingAction = "RemoteEvent",
 	-- (Milestone 9) Client -> server: ("Enroll", courseId), ("Drop"), ("Certify", certificationId).
 	-- Every check is on the server.

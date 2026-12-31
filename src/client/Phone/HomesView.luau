@@ -13,6 +13,7 @@
 -- here knows a price, a level or a street: every word comes in the model, or from Config/Realty.
 -- Built with the kit's `env`, so Lune draws and checks every page off Studio.
 
+local CallPage = if script then require(script.Parent.CallPage) else (require :: any)("./CallPage")
 local FloorPlan = if script then require(script.Parent.FloorPlan) else (require :: any)("./FloorPlan")
 local HomePictures = if script
 	then require(script.Parent.HomePictures)
@@ -292,6 +293,12 @@ end
 -- What a page shows at once above the buttons at its foot.
 local function over(size: Size): number
 	return (size.height or 0) - size.tap - 16
+end
+
+-- Does the picture of what's being tried take the tabs' place? On the bigger phone held sideways, and on the
+-- smallest one, where the tabs left it no room.
+function HomesView.pictureFirst(size: Size): boolean
+	return size.width >= HomesView.WIDE or (size.height or math.huge) < 230
 end
 
 HomesView.stack, HomesView.card, HomesView.words, HomesView.muted = stack, card, words, muted
@@ -743,7 +750,8 @@ function HomesView.segments(
 	return bar
 end
 
--- The colours a wall or a floor can have, four or three across, the one that's there marked.
+-- The colours a wall or a floor can have, four or three across, the one that's there marked. A metal finish
+-- (a finish with a `label`) has its name and price under it: silver and chrome are close on a small swatch.
 -- Also in the room panel on the screen (Phone/HomeBars).
 function HomesView.chips(
 	kit: any,
@@ -756,10 +764,12 @@ function HomesView.chips(
 ): any
 	local E = kit.env
 	local gap = 6
+	local under = if finishes[1] and finishes[1].label then 38 else 0
+	local tall = high + under -- a swatch with its words
 	local rows = math.ceil(#finishes / across)
 	local grid = kit.make("Frame", {
 		Name = "Chips",
-		Size = E.UDim2.new(1, 0, 0, rows * high + (rows - 1) * gap),
+		Size = E.UDim2.new(1, 0, 0, rows * tall + (rows - 1) * gap),
 		BackgroundTransparency = 1,
 		LayoutOrder = order,
 		Parent = parent,
@@ -769,7 +779,7 @@ function HomesView.chips(
 		local c = f.color
 		local chip = kit.make("TextButton", {
 			Name = f.id,
-			Position = E.UDim2.new(column / across, column * gap / across, 0, row * (high + gap)),
+			Position = E.UDim2.new(column / across, column * gap / across, 0, row * (tall + gap)),
 			Size = E.UDim2.new(1 / across, -gap * (across - 1) / across, 0, high),
 			BackgroundColor3 = kit.color(c),
 			AutoButtonColor = true,
@@ -784,8 +794,35 @@ function HomesView.chips(
 			}),
 		})
 		chip:SetAttribute("Selected", f.on == true)
-		if f.kind ~= "Paint" then
+		if f.kind == "Metal" then
+			HomePictures.sheen(kit, chip)
+		elseif f.kind ~= "Paint" then
 			HomePictures.lines(kit, chip, c, f.kind, high, 11)
+		end
+		if f.label then
+			for j, says in { f.name, f.label } do
+				kit.text(if j == 1 then "Title" else "Body", {
+					Name = if j == 1 then `Name{f.id}` else `Label{f.id}`,
+					Position = E.UDim2.new(
+						column / across,
+						column * gap / across,
+						0,
+						row * (tall + gap) + high + (if j == 1 then 3 else 20)
+					),
+					Size = E.UDim2.new(
+						1 / across,
+						-gap * (across - 1) / across,
+						0,
+						if j == 1 then 18 else 16
+					),
+					AutomaticSize = E.Enum.AutomaticSize.None,
+					TextXAlignment = E.Enum.TextXAlignment.Center,
+					TextWrapped = false,
+					TextColor3 = kit.color(if j == 1 then kit.surface.ink else kit.surface.inkMuted),
+					Text = says,
+					Parent = grid,
+				})
+			end
 		end
 		if f.on then
 			local bright = 0.3 * c[1] + 0.59 * c[2] + 0.11 * c[3] > 140
@@ -867,7 +904,9 @@ end
 PAGES.rooms = function(kit, body, size, m, on)
 	local E = kit.env
 	local wide = size.width >= HomesView.WIDE
-	if #m.rooms > 0 and not (wide and m.trying) then
+	local first = m.trying ~= nil and HomesView.pictureFirst(size)
+	local metal = m.trying and m.trying.metal
+	if #m.rooms > 0 and not (first or metal) then
 		local names = {}
 		for i, r in m.rooms do
 			names[i] = r.name
@@ -875,19 +914,40 @@ PAGES.rooms = function(kit, body, size, m, on)
 		HomesView.segments(kit, body, 2, size.tap - 6, names, m.room, on.pickRoom)
 	end
 	if m.trying then
-		-- away from home, a colour that's being tried shows as a picture
+		-- away from home, a colour or a metal that's being tried shows as a picture. A metal has its swatches
+		-- with it, beside or under the picture: they're compared in one look.
 		local c = card(kit, body, 3, 5, { Name = "Trying" })
-		local high = if wide then math.clamp(over(size) - 54, 60, 130) else 92
-		HomePictures.room(kit, c, {
+		local high = if first then math.clamp(over(size) - 54, 60, 130) else 92
+		local beside = metal and first
+		local holder = if beside then sideBySide(kit, c, 1, 10, true) else c
+		local picture = if not metal
+			then HomePictures.room
+			elseif m.trying.kitchen then HomePictures.kitchen
+			else HomePictures.bathroom
+		picture(kit, holder, {
+			metal = metal and metal.color,
 			wall = m.trying.wall.color,
 			floor = m.trying.floor.color,
 			kind = m.trying.floor.kind,
-			size = E.UDim2.new(1, 0, 0, high),
+			tiles = m.trying.tiles,
+			extras = m.trying.extras,
+			size = if beside then E.UDim2.new(0.42, -5, 0, high) else E.UDim2.new(1, 0, 0, high),
 			high = high,
 			order = 1,
 			radius = 8,
 		})
-		muted(kit, c, 2, m.trying.line)
+		if metal then
+			local place = holder
+			if beside then
+				place = stack(kit, holder, 2, 0)
+				place.Size = E.UDim2.new(0.58, -5, 0, 0)
+			end
+			local chip = if beside then math.clamp(high - 38, 36, 60) else size.tap
+			HomesView.chips(kit, place, 2, m.metal.finishes, chip, 3, function(id)
+				on.try(m.metal.group, id)
+			end)
+		end
+		muted(kit, c, 3, m.trying.line)
 	end
 	local half = if m.walls then columns(kit, body, 4, 2, wide) else {}
 	for i, g in if m.walls then { m.walls, m.floor } else {} do
@@ -898,12 +958,21 @@ PAGES.rooms = function(kit, body, size, m, on)
 		end)
 		muted(kit, c, 3, g.price)
 	end
+	if m.metal and not metal then
+		-- a kitchen's or a bathroom's metal: three finishes, with their names
+		local c = card(kit, body, 5, 7, { Name = "Metal" })
+		caption(kit, c, 1, `{m.metal.title} · {m.metal.now}`)
+		HomesView.chips(kit, c, 2, m.metal.finishes, size.tap, 3, function(id)
+			on.try(m.metal.group, id)
+		end)
+		muted(kit, c, 3, m.metal.price)
+	end
 	if m.places then
-		HomesView.places(kit, body, 5, size, m.places, on)
+		HomesView.places(kit, body, 6, size, m.places, on)
 	end
 	if m.costa then
 		-- a whole look at once, with Ms. Costa, whenever they like
-		local root = card(kit, body, 6, 0, { class = "TextButton", Name = "PickALook" })
+		local root = card(kit, body, 7, 0, { class = "TextButton", Name = "PickALook" })
 		local row = sideBySide(kit, root, 1, 10, true)
 		kit.avatar(
 			row,
@@ -922,12 +991,12 @@ PAGES.rooms = function(kit, body, size, m, on)
 		E.connect(root, "Activated", on.pickALook)
 	end
 	if m.restore then
-		local c = card(kit, body, 7, 6, { Name = "Restore" })
+		local c = card(kit, body, 8, 6, { Name = "Restore" })
 		words(kit, c, 1, "Title", m.restore.title)
 		muted(kit, c, 2, m.restore.line)
 		buttons(kit, c, 3, size.tap, { { text = m.restore.button, kind = "Other", onTap = on.restore } })
 	end
-	muted(kit, body, 8, "It's yours for good, with no upkeep. It never changes jobs, pay or XP.")
+	muted(kit, body, 9, "It's yours for good, with no upkeep. It never changes jobs, pay or XP.")
 end
 
 -- The decorations of a home: what they are, then the places.
@@ -1122,179 +1191,16 @@ function HomesView.call(
 	m: any,
 	on: any
 ): (any, (number) -> ())
-	local E = kit.env
-	local C = kit.tokens.COLORS
-	local wide = size.width >= 400 -- the bigger sideways phone: three columns
-	local short = size.height < 536
-	local least = size.height < 220 -- (the smallest of those)
-	-- the three columns: him, what he offers, and the two answers beside each other
-	local round = if wide and size.width < 480 then 58 else 64
-	local visitAt = if wide then size.width - math.max(size.width * 0.08, round / 2 + 12) else 0
-	local notNowAt = visitAt - math.max(size.width * 0.13, round + 12)
-	local offerAt = size.width * (if least then 0.33 else 0.35)
-	local root = kit.make("Frame", {
-		Name = "RealtyCall",
-		Size = E.UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Parent = screen,
-	})
-	local function lines(name: string, x: number, w: number, y: number, side: number): any
-		local s = stack(kit, root, 1, 4, {
-			Name = name,
-			Position = E.UDim2.fromOffset(x, y),
-			Size = E.UDim2.fromOffset(w, 0),
-		})
-		s:FindFirstChildOfClass("UIListLayout").HorizontalAlignment = E.Enum.HorizontalAlignment.Center
-		kit.padding(0, side).Parent = s
-		return s
-	end
-	local function say(parent: any, order: number, name: string, style: string, what: string, ink: RGB): any
-		local label = words(kit, parent, order, style, what, {
-			Name = name,
-			TextXAlignment = E.Enum.TextXAlignment.Center,
-		})
-		label.TextColor3 = kit.color(ink)
-		return label
-	end
-	local bold = E.Enum.Font[kit.tokens.TEXT.Title.font]
-
-	local who = lines(
-		"Who",
-		0,
-		if wide then offerAt else size.width,
-		if least then 26 else 40,
-		if wide then 8 else 16
-	)
-	say(who, 1, "Label", "Min", m.title, C.Money).Font = bold
-	local face = if wide then 64 elseif short then 68 else 96
-	local photo = kit.make("Frame", {
-		Name = "Portrait",
-		Size = E.UDim2.fromOffset(face + 10, face + 10),
-		BackgroundTransparency = 1,
-		LayoutOrder = 2,
-		Parent = who,
-	})
-	local rings = {}
-	for i = 1, 2 do
-		local ring = kit.make("Frame", {
-			Name = "Ring",
-			AnchorPoint = E.Vector2.new(0.5, 0.5),
-			Position = E.UDim2.fromScale(0.5, 0.5),
-			Size = E.UDim2.fromOffset(face, face),
-			BackgroundTransparency = 1,
-			Parent = photo,
-		}, { kit.corner(nil) })
-		rings[i] = kit.make("UIStroke", {
-			Color = kit.color(C.Money),
-			Thickness = 2,
-			Transparency = 1,
-			Parent = ring,
-		})
-	end
-	local portrait = kit.avatar(photo, {
-		name = m.agent.name,
-		id = m.agent.id,
-		portrait = m.agent.portrait,
-		size = face,
-	})
-	portrait.AnchorPoint = E.Vector2.new(0.5, 0.5)
-	portrait.Position = E.UDim2.fromScale(0.5, 0.5)
-	say(who, 3, "Caller", if least then "Heading" else "Display", m.agent.name, C.White)
-	say(who, 4, "Place", "Body", m.place, C.InkOnDarkMuted)
-
-	local offer = if wide
-		then lines("Offer", offerAt, notNowAt - round / 2 - 8 - offerAt, if least then 28 else 44, 6)
-		else who
-	local quoted = say(offer, 5, "Quote", "Body", quote(m.line), C.InkOnDark)
-	kit.padding(4, if wide then 0 else 8, 6).Parent = quoted
-	local money = kit.make("Frame", {
-		Name = "Money",
-		Size = E.UDim2.fromScale(1, 0),
-		AutomaticSize = E.Enum.AutomaticSize.Y,
-		BackgroundColor3 = kit.color(C.White),
-		BackgroundTransparency = 0.9,
-		LayoutOrder = 6,
-		Parent = offer,
-	}, {
-		kit.corner(16),
-		if least then kit.padding(7, 9) else kit.padding(9, 14),
-		kit.list(1),
-		kit.make("UIStroke", { Color = kit.color(C.White), Transparency = 0.8, Thickness = 1 }),
-	})
-	words(
-		kit,
-		money,
-		1,
-		if least then "Title" else "Heading",
-		m.from,
-		{ Name = "From", TextColor3 = kit.color(C.Gold) }
-	)
-	words(kit, money, 2, "Body", m.have, { Name = "Have", TextColor3 = kit.color(C.InkOnDark) })
-
-	local foot = if wide then 30 elseif short then 26 else 40
-	local function answer(name: string, x: number, fill: RGB, says: string, onTap: () -> ()): any
-		local holder = kit.make("Frame", {
-			Name = name,
-			AnchorPoint = E.Vector2.new(0.5, 1),
-			Position = E.UDim2.new(0, x, 1, -foot),
-			Size = E.UDim2.fromOffset(round + 12, round + 28),
-			BackgroundTransparency = 1,
-			Parent = root,
-		})
-		local b = kit.make("TextButton", {
-			Name = "Button",
-			AnchorPoint = E.Vector2.new(0.5, 0),
-			Position = E.UDim2.fromScale(0.5, 0),
-			Size = E.UDim2.fromOffset(round, round),
-			BackgroundColor3 = kit.color(fill),
-			AutoButtonColor = true,
-			Font = bold,
-			Text = if name == "Visit" then "📞" else "",
-			TextColor3 = kit.color(C.White),
-			TextSize = 26,
-			Parent = holder,
-		}, { kit.corner(nil) })
-		if name ~= "Visit" then
-			-- an X from two bars (the font has no such letter)
-			for _, angle in { 45, -45 } do
-				kit.make("Frame", {
-					AnchorPoint = E.Vector2.new(0.5, 0.5),
-					Position = E.UDim2.fromScale(0.5, 0.5),
-					Size = E.UDim2.fromOffset(26, 4),
-					Rotation = angle,
-					BackgroundColor3 = kit.color(C.White),
-					Parent = b,
-				}, { kit.corner(2) })
-			end
-		end
-		kit.text("Body", {
-			Name = "Says",
-			Position = E.UDim2.fromOffset(0, round + 6),
-			Size = E.UDim2.new(1, 0, 0, 18),
-			AutomaticSize = E.Enum.AutomaticSize.None,
-			Font = bold,
-			TextXAlignment = E.Enum.TextXAlignment.Center,
-			TextWrapped = false,
-			TextColor3 = kit.color(C.White),
-			Text = says,
-			Parent = holder,
-		})
-		E.connect(b, "Activated", onTap)
-		return b
-	end
-	answer("NotNow", if wide then notNowAt else size.width * 0.27, { 71, 85, 105 }, "Not now", on.notNow)
-	local visit = answer("Visit", if wide then visitAt else size.width * 0.73, C.Money, m.yes, on.visit)
-
-	return root,
-		function(t: number)
-			for i, stroke in rings do
-				local p = (t / 1.6 + (i - 1) * 0.5) % 1
-				local s = face * (1 + 0.45 * p)
-				stroke.Parent.Size = E.UDim2.fromOffset(s, s)
-				stroke.Transparency = 0.3 + 0.7 * p
-			end
-			visit.Rotation = if t % 1.2 < 0.5 then math.sin(t * 20) * 10 else 0
-		end
+	return CallPage.draw(kit, screen, size, {
+		name = "RealtyCall",
+		title = m.title,
+		agent = m.agent,
+		place = m.place,
+		line = m.line,
+		big = m.from,
+		small = m.have,
+		yes = m.yes,
+	}, on)
 end
 
 return HomesView

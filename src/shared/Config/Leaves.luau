@@ -91,6 +91,84 @@ Leaves.PLACES = {
 -- lounge sweep's second, #27 the vacuum bays wash's first. Their `minSeconds` are the steps'
 -- floors, no job's own.
 Leaves.BY_JOB = {
+	-- (Level 14) Maple Creek Trail east of the boulevard, its first 220 studs, as it bends (Entrance.luau trailMid;
+	-- 8 wide, top 0.3), the piles on the grass away from the creek and the benches. (160 studs took 58 s of the job's
+	-- 120 in Studio, 2026-12-29: longer now, and "buried in leaves", as Ms. Tran says.)
+	CreekTrailLeaves = {
+		areas = {
+			{ x = 49, z = -331.0, w = 10, d = 5.5, y = 0.3 },
+			{ x = 59, z = -330.6, w = 10, d = 5.5, y = 0.3 },
+			{ x = 69, z = -329.0, w = 10, d = 5.5, y = 0.3 },
+			{ x = 79, z = -326.3, w = 10, d = 5.5, y = 0.3 },
+			{ x = 89, z = -323.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 99, z = -320.9, w = 10, d = 5.5, y = 0.3 },
+			{ x = 109, z = -320.5, w = 10, d = 5.5, y = 0.3 },
+			{ x = 119, z = -320.8, w = 10, d = 5.5, y = 0.3 },
+			{ x = 129, z = -322.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 139, z = -324.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 149, z = -326.7, w = 10, d = 5.5, y = 0.3 },
+			{ x = 159, z = -329.5, w = 10, d = 5.5, y = 0.3 },
+			{ x = 169, z = -332.2, w = 10, d = 5.5, y = 0.3 },
+			{ x = 179, z = -334.7, w = 10, d = 5.5, y = 0.3 },
+			{ x = 189, z = -336.8, w = 10, d = 5.5, y = 0.3 },
+			{ x = 199, z = -338.2, w = 10, d = 5.5, y = 0.3 },
+			{ x = 209, z = -339.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 219, z = -339.4, w = 10, d = 5.5, y = 0.3 },
+			{ x = 229, z = -339.1, w = 10, d = 5.5, y = 0.3 },
+			{ x = 239, z = -338.6, w = 10, d = 5.5, y = 0.3 },
+			{ x = 249, z = -337.6, w = 10, d = 5.5, y = 0.3 },
+			{ x = 259, z = -336.4, w = 10, d = 5.5, y = 0.3 },
+		},
+		piles = {
+			{ 60, -323.5 },
+			{ 100, -314 },
+			{ 140, -317.5 },
+			{ 180, -328 },
+			{ 220, -331.5 },
+			{ 260, -328 },
+		},
+		minSeconds = 15,
+		ground = "Maple Creek Trail, east",
+	},
+	-- (Level 16) Under the trail's own trees west of the boulevard (Entrance.luau GROVES: oaks at x -260 and -175,
+	-- maples at -125 and -100), on the strip that's mowed after (Config/WorkSites TrailGrounds).
+	TrailTreeLeaves = {
+		areas = {
+			{ x = -112.5, z = -321, w = 45, d = 14, y = 0 },
+			{ x = -175, z = -319.5, w = 20, d = 14, y = 0 },
+			{ x = -260, z = -312, w = 20, d = 14, y = 0 },
+		},
+		piles = {
+			{ -87.5, -313.5 },
+			{ -137.5, -315.5 },
+			{ -163, -314 },
+			{ -187, -312 },
+			{ -248, -308 },
+			{ -272, -304.5 },
+		},
+		minSeconds = 15,
+		ground = "Maple Creek Trail, west",
+	},
+	-- (Level 16) Under the green's three trees: two by Main Street, at (-190, 27) and (-168, 27), and 12 Oak
+	-- Lane's maple, at (-172, 80). Mowed after (Config/WorkSites TheGreen).
+	GreenTreeLeaves = {
+		areas = {
+			{ x = -188, z = 33, w = 16, d = 20, y = 0 },
+			{ x = -169.5, z = 33, w = 17, d = 20, y = 0 },
+			{ x = -172, z = 80, w = 22, d = 20, y = 0 },
+		},
+		piles = { { -188, 45.5 }, { -169.5, 45.5 }, { -172, 92.5 } },
+		minSeconds = 15,
+		ground = "The green, Main Street",
+	},
+	-- (Level 14) Commerce Way Beds' last step: under the three birches along Collision & Recovery's south fence
+	-- (CollisionRecovery.luau SouthStrip: x 293, 323 and 353), on the grass and the walk beside it.
+	CommerceBirchLeaves = {
+		areas = { { x = 323, z = -602.6, w = 68, d = 4.4, y = 0.1 } },
+		piles = { { 306, -600.5 }, { 340, -600.5 } },
+		minSeconds = 8,
+		ground = "Collision & Recovery birches",
+	},
 	-- (checkpoint 3) Westbridge Travel Center #23 A: leaves and pine needles over the Gateway corner
 	-- lawn and the car-exit lawn (lawn top 0.1), south of z -514 where cars leave east. The same
 	-- ground as the corner lawn's mowing (Config/WorkSites), so the two never run at once.
@@ -199,6 +277,54 @@ Leaves.BY_JOB = {
 		minSeconds = 10,
 		ground = "Premier Automotive maple bed",
 	},
+	-- (Level 15) The club plaza's west square (Commons.luau clubPlaza: the pavers' top 0.8): under its four trees,
+	-- right round the flower bed in the middle (its plants reach x 56.4..67.6, z -484.6..-475.4).
+	ClubPlazaCare = {
+		areas = {
+			{ x = 46, z = -480, w = 20, d = 42, y = 0.8 }, -- west of the bed
+			{ x = 78, z = -480, w = 20, d = 42, y = 0.8 }, -- east of it
+			{ x = 62, z = -493, w = 12, d = 16, y = 0.8 }, -- and between, behind it
+			{ x = 62, z = -467, w = 12, d = 16, y = 0.8 }, -- and in front
+		},
+		piles = { { 62, -497 }, { 62, -463 } },
+		minSeconds = 30,
+		ground = "Westbridge Commons club plaza",
+	},
+	-- (Level 15) Under the apartments' five trees (docs/world/HOME_GROUNDS.md), on the lawn that's mowed after
+	-- (Config/WorkSites), a pile beside each.
+	LindenCourtyardLeaves = {
+		areas = {
+			{ x = -380, z = -958.5, w = 12, d = 9, y = 0.25 }, -- the maple by Linden Court
+			{ x = -316, z = -968, w = 12, d = 12, y = 0.25 }, -- the oak by block A's east border
+			{ x = -378, z = -935, w = 12, d = 12, y = 0.25 }, -- a birch
+			{ x = -360, z = -949, w = 12, d = 12, y = 0.25 }, -- a birch
+			{ x = -322, z = -930, w = 12, d = 12, y = 0.25 }, -- the oak by block B
+		},
+		piles = { { -380, -951.5 }, { -325, -968 }, { -369.5, -935 }, { -351.5, -947 }, { -331, -930 } },
+		minSeconds = 15,
+		ground = "Linden Court Apartments courtyard",
+	},
+	-- Under the townhomes' six birches, the long lawn's whole depth, a pile between each two.
+	TownhomeLawnLeaves = {
+		areas = {
+			{ x = -549, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -526.5, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -504, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -476, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -453, z = -967, w = 12, d = 12, y = 0.26 },
+			{ x = -430, z = -967, w = 12, d = 12, y = 0.26 },
+		},
+		piles = {
+			{ -537.5, -967 },
+			{ -515, -967 },
+			{ -495, -967 },
+			{ -485, -967 },
+			{ -464.5, -967 },
+			{ -441.5, -967 },
+		},
+		minSeconds = 15,
+		ground = "Linden Court townhomes lawn",
+	},
 } :: { [string]: Place }
 
 -- (Level 13) A business's one outside job blows its older job's own leaves, the same work area
@@ -219,6 +345,17 @@ end
 -- (Wave A) A job's own pressure-washing area, by job id, so washing no longer borrows the leaf
 -- place. Piles aren't used.
 Leaves.WASH_BY_JOB = {
+	-- (Level 15) The walk along the south side of the apartments' residents' parking, to block B's entrance
+	-- (docs/world/HOME_GROUNDS.md): the parking's own ground, its litter picked up first.
+	LindenWalkWash = {
+		areas = {
+			{ x = -287.5, z = -963.5, w = 33, d = 3, y = 0.32 }, -- x -304..-271, past B1's terrace
+			{ x = -243, z = -962.75, w = 56, d = 4.5, y = 0.32 }, -- x -271..-215, by the steps and the ramp's foot
+		},
+		piles = {},
+		minSeconds = 20,
+		ground = "Linden Court Apartments parking",
+	},
 	-- Westbridge Produce ⑤: the forecourt pavers, the same ground as Mr. Ortiz's FrontageLeaves
 	-- (whose work area is the address), so the two never run at once.
 	ProduceForecourtWash = {

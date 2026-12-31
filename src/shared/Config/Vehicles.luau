@@ -125,8 +125,17 @@ Vehicles.ON_FOOT = {
 	FourDogWalk = "DogWalk",
 	LakeDogWalk = "DogWalk",
 	NeighborhoodDogWalk = "DogWalk",
+	BigNeighborhoodWalk = "DogWalk",
 	LawnMowing = "Mowing",
 	GroundsMowing = "Mowing",
+	-- (Level 15) front yards, several at a time (Config/Properties)
+	WillowYardsOneToThree = "Mowing",
+	WillowYardsFourToSix = "Mowing",
+	WillowYardsSevenToNine = "Mowing",
+	OakLaneYards = "Mowing",
+	BirchCourtYards = "Mowing",
+	LindenCourtyard = "Mowing", -- and Linden Court's two lawns
+	TownhomeLawn = "Mowing",
 } :: { [string]: string }
 
 -- (2026-12-25) The vehicle library's seven paints (VehicleKit's VK.PAINT, the same numbers), red,

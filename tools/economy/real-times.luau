@@ -36,13 +36,13 @@ return {
 	SawyerForecourtLeaves = { work = 49.6, min = 48 },
 	StorefrontWindows = { work = 30.6, min = 60 },
 	TownHallForecourtLeaves = { work = 11.5, min = 44 },
-	TownHallLawn = { work = 64.4, min = 70 },
+	TownHallLawn = { work = 73.0, min = 30 }, -- (2026-12-28) the whole lawn, 740 marks
 	TownHallSweep = { work = 33.0, min = 40 },
 	WarehouseSweep = { work = 46.9, min = 45 },
 	YardCleanup = { work = 27.4, min = 30 },
 	CateringDrop = { work = 25.7, min = 5 },
 	DryGoodsRun = { work = 40.4, min = 5 },
-	EventSetup = { work = 95.2, min = 90 },
+	EventSetup = { work = 240.1, min = 90 }, -- (played 2026-12-29; 95.2 was worked out, for an older version)
 	GarmentCollection = { work = 32.1, min = 5 },
 	HartwellRestock = { work = 51.3, min = 5 },
 	KitchenSupply = { work = 13.9, min = 5 },
@@ -84,7 +84,7 @@ return {
 	JunctionApronWash = { work = 135.9, min = 90 },
 	JunctionRearLaneCleanup = { work = 98.8, min = 30 },
 	JunctionTruckCourtCleanup = { work = 115.5, min = 30 },
-	JunctionOfficeWindows = { work = 80.0, min = 35 }, -- all 14 panes (2026-12-25)
+	JunctionOfficeWindows = { work = 88.5, min = 35 }, -- all 14 panes: 80, 87, 90 and 95 s (2026-12-25 to 29)
 	DieselLaneWashD1 = { work = 107.8, min = 45 },
 	DieselLaneWashD2 = { work = 107.9, min = 45 },
 	TruckParkingCleanupA = { work = 118.6, min = 30 },
@@ -97,8 +97,10 @@ return {
 	-- the work's place to the reward, a player who never stands still
 	StarLaundrySweep = { work = 91.7, min = 50 },
 	BrightwaterSweep = { work = 71.6, min = 45 },
-	LakesideSweep = { work = 78.4, min = 45 },
-	CopperSpoonSweep = { work = 80.2, min = 45 },
+	-- (2026-12-28, the window repair) the four with windows added, measured in Studio with them at 50 to 59 fps
+	-- (without: 78.4, 80.2, and further down 121.9 and 130.2). Lakeside's with its fence off the laid path.
+	LakesideSweep = { work = 94, min = 45 },
+	CopperSpoonSweep = { work = 104, min = 45 },
 	WillowYardOne = { work = 82.8, min = 50 },
 	WillowYardTwo = { work = 72.9, min = 45 },
 	TruckStopCleaning = { work = 94.5, min = 50 }, -- one stall a restroom, the mirrors and the counters (2026-12-25)
@@ -113,16 +115,17 @@ return {
 	CollisionInside = { work = 68.5, min = 30 },
 	CommercialMotorsInside = { work = 89.6, min = 35 },
 	CopperSpoonGrounds = { work = 103.7, min = 40 },
-	CopperSpoonInside = { work = 121.9, min = 50 },
+	CopperSpoonInside = { work = 137.5, min = 50 }, -- (2026-12-28, above)
 	EconomyInside = { work = 79.9, min = 30 },
 	EventLawnSoutheast = { work = 73.9, min = 30 },
 	EventLawnSouthwest = { work = 79.0, min = 30 },
 	HarvestGrounds = { work = 217.4, min = 85 },
 	HarvestInside = { work = 173.4, min = 75 },
 	JunctionGrounds = { work = 170.7, min = 65 },
-	JunctionInside = { work = 178.5, min = 75 },
-	LakesideGrounds = { work = 200.1, min = 80 },
-	LakesideInside = { work = 130.2, min = 55 },
+	JunctionInside = { work = 188, min = 75 }, -- (with the window pins: 184, 186, 190 and 202 s, to 2026-12-29)
+	-- (2026-12-29, the lawn after its fence moved, 276 patches, not 330) four times: 164, 173, 182 and 192 s
+	LakesideGrounds = { work = 178, min = 80 },
+	LakesideInside = { work = 148, min = 55 }, -- (2026-12-28, above; 138 to 158 by the litter)
 	PremierInside = { work = 73.5, min = 30 },
 	ProduceGrounds = { work = 86.9, min = 35 },
 	ProduceInside = { work = 193.4, min = 80 },
@@ -150,7 +153,8 @@ return {
 	AcademyCare = { work = 146.0, min = 60 },
 	StarLaundryYards = { work = 219.9, min = 90 },
 	BrightwaterYards = { work = 222.7, min = 90 },
-	LakesideYards = { work = 234.1, min = 95 },
+	-- (2026-12-29, the smaller lawn) three times: 216, 218 and 220 s (234.1 before the tent yard's fence moved)
+	LakesideYards = { work = 218.3, min = 90 },
 	EventLawnWest = { work = 123.8, min = 45 },
 	EventLawnEast = { work = 118.6, min = 45 },
 	SouthGreenLake = { work = 120.9, min = 50 },
@@ -161,4 +165,30 @@ return {
 	WillowYardFenceOne = { work = 152.1, min = 60 },
 	WillowYardFenceTwo = { work = 147.4, min = 60 },
 	FleetWashRoute = { work = 162.0, min = 70 }, -- 80 spots a pass on each of the five
+	-- (Level 15's single jobs) measured in Studio 2026-12-28, the same way (docs/gameplay/LEVEL_15_BUILD.md)
+	ClubPlazaCare = { work = 78.8, min = 30 },
+	TownHallCare = { work = 230.7, min = 95 },
+	BigNeighborhoodWalk = { work = 219.7, min = 90 },
+	FleetWashRouteSix = { work = 181.8, min = 75 },
+	-- (Level 15's others and the six gardens) measured in Studio 2026-12-29 (docs/gameplay/LEVEL_15_BUILD.md)
+	BandstandLawns = { work = 178.0, min = 75 },
+	CommunityCenterGrounds = { work = 222.0, min = 95 },
+	CenterLobbyWindows = { work = 179.0, min = 75 },
+	GardenParty = { work = 89.6, min = 40 },
+	LindenCourtyard = { work = 144.4, min = 65 },
+	LindenBeds = { work = 122.5, min = 50 },
+	LindenParking = { work = 99.3, min = 45 },
+	TownhomeLawn = { work = 76.3, min = 30 },
+	TownhomeGardens = { work = 118.0, min = 50 },
+	WillowYardsOneToThree = { work = 151.0, min = 65 },
+	WillowYardsFourToSix = { work = 122.0, min = 50 },
+	WillowYardsSevenToNine = { work = 139.0, min = 60 },
+	OakLaneYards = { work = 209.0, min = 90 },
+	BirchCourtYards = { work = 212.0, min = 90 },
+	HerbGardenCare = { work = 88.0, min = 40 },
+	CommonsFlowerBeds = { work = 139.5, min = 60 },
+	DealershipGardens = { work = 103.0, min = 45 },
+	WelcomeSignGarden = { work = 120.7, min = 50 },
+	CommerceWayBeds = { work = 110.6, min = 45 },
+	CreekTrailLeaves = { work = 120.2, min = 50 }, -- 110.2 played, with 12 flowers fewer to water
 }

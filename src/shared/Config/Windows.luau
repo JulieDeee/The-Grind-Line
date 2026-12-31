@@ -52,15 +52,20 @@ Windows.MIN_MIDDLE = 2
 Windows.POLE = 13
 Windows.POLE_SLACK = 2
 
--- Whether a mark this far over the player's feet can be wiped from the ground.
-function Windows.inPole(overFeet: number): boolean
-	return overFeet > -Windows.POLE_SLACK and overFeet < Windows.POLE + Windows.POLE_SLACK
+-- Whether a mark this far over the player's feet can be wiped from the ground, with a pole this much
+-- `longer` than the usual (a Place's own).
+function Windows.inPole(overFeet: number, longer: number?): boolean
+	return overFeet > -Windows.POLE_SLACK and overFeet < Windows.POLE + (longer or 0) + Windows.POLE_SLACK
 end
 
 -- Where the player stands to clean a pane: this far out from the glass (tried in order). The far
 -- ones reach over a shop's produce stand or bench with the pole (Config/Jobs WindowCleaning
 -- `ahead` + `reach` covers up to 5.4 studs out).
 Windows.STAND = { 2.5, 3.5, 4.5, 5 }
+-- (2026-12-28) The guide's own places: how wide a one it looks for first, and then settles for; and never one
+-- more than STEP_UP over the ground BESIDE it, this far to any side (the top of a freezer or a shrub).
+Windows.ROOM, Windows.TIGHT = 2.6, 1.6
+Windows.BESIDE, Windows.STEP_UP = 3.2, 1.2
 
 -- And straight out from the mark, or this far to either side.
 local SIDES = { 0, -1.2, 1.2 }
@@ -86,12 +91,21 @@ Windows.MAX_SPOTS = 90
 -- forecourt its standing spots are on, which that forecourt's leaves and wash share. `aside`: how far
 -- to the side of a mark a player may stand for it, where something long is parked at the glass; there
 -- the ground is only what a player can stand on, low enough for the pane (JobService standFor).
+-- (Level 15) `longer`: its pole reaches this much higher than the usual one, for this job only. `stand`: how
+-- far out from the glass a player may stand, instead of STAND, on what a player can stand on; and never in
+-- `notOn` (a flower bed): the next place out is tried.
 export type Place = {
 	building: { string },
 	keepOut: { { x0: number, x1: number, z0: number, z1: number } },
 	maxSpots: number,
 	ground: string,
 	aside: number?,
+	longer: number?,
+	stand: { number }?,
+	notOn: { { x0: number, x1: number, z0: number, z1: number } }?,
+	-- (Julie, 2026-12-28, the window repair) Glass in this box looks out this way (x, z), whatever's over it: a
+	-- marquee hides the sky the way out is told by.
+	outside: { { x0: number, x1: number, z0: number, z1: number, face: { number } } }?,
 }
 Windows.BY_JOB = {
 	-- Westbridge Produce ④: the south front's glass and the corner, and the west return (World's
@@ -140,6 +154,24 @@ Windows.BY_JOB = {
 		maxSpots = 200,
 		ground = "Westbridge Town Hall forecourt", -- the forecourt leaves' and the portico wash's
 	},
+	-- (Level 15; Julie, 2026-12-27: "all the ground floor windows") Every one of Town Hall's 20, all round the
+	-- building, 4.0 wide with their tops at 14.80 (World, 2026-12-27): 12 over the ground's 0 at the sides and
+	-- the back, 14.0 over the forecourt. A pole 3 longer reaches them, for this job only. Nobody stands in a
+	-- flower bed, nor squeezed in at the end of one: at the west bed's three windows the player stands on the
+	-- forecourt, 6 out, and at the two behind the ramp on the ramp, 6 out. (Each bed with its curb, and a stud
+	-- of room for the player.)
+	TownHallAllWindows = {
+		building = { "Westbridge", "Commons", "TownHall" },
+		keepOut = {},
+		maxSpots = 400,
+		ground = "Westbridge Town Hall forecourt",
+		longer = 3,
+		stand = { 2.5, 3.5, 4.5, 5, 5.5, 6, 6.5 },
+		notOn = {
+			{ x0 = -186.5, x1 = -158, z0 = -470, z1 = -464.6 }, -- the west bed
+			{ x0 = -119.7, x1 = -98.5, z0 = -470, z1 = -464.6 }, -- the east bed, behind the ramp
+		},
+	},
 	-- (decision 8) Precision Auto Spa: its 13 panes in reach (171 spots), the whole model's.
 	SpaWindows = {
 		building = { "Westbridge", "MotorRow", "AutoSpa" },
@@ -167,12 +199,18 @@ Windows.BY_JOB = {
 		keepOut = {},
 		maxSpots = 200,
 		ground = "Lakeside Event Rentals windows",
+		-- (Julie, 2026-12-27: "you miss windows. especially lakeside rentals") The big front window left of the
+		-- doors, x -283..-269.3, all of it under the marquee: its street side is outside. With it, 10 windows.
+		outside = { { x0 = -284, x1 = -268.5, z0 = -728.5, z1 = -726.5, face = { 0, -1 } } },
 	},
 	CopperSpoonWindows = {
 		building = { "Westbridge", "CommercePark", "CopperSpoon" },
 		keepOut = {},
-		maxSpots = 200,
+		maxSpots = 300,
 		ground = "The Copper Spoon windows",
+		-- (Julie, 2026-12-28: all six kitchen windows) The six on Commerce Way are 10.2 high with their tops at
+		-- 13.2: over the usual 12 from the sidewalk, and only the three stood at on the raised herb strip passed.
+		longer = 1,
 	},
 	-- (Level 13) Motor Row's dealers and the T&L Academy, each its inside job's second and third steps.
 	-- World's pane checks (docs/world/LEVEL_11_WORK_AREAS.md): Commercial Motors 6 panes, 185 spots;
@@ -216,6 +254,83 @@ Windows.BY_JOB = {
 	},
 } :: { [string]: Place }
 
+-- (Julie, 2026-12-28, the job list) Buildings whose front is done whole every time, not in turns with the rest
+-- of their glass, by address: `face`, the way the front looks (x, z), if only that side is done; `maxSpots`,
+-- how many patches that is. The Community Center's 8 front windows are the usual 90; Maple Market's two shop
+-- windows, with the panes over them, 100.
+Windows.WHOLE = {
+	["Community Center"] = { face = { -1, 0 }, maxSpots = Windows.MAX_SPOTS },
+	["Maple Market"] = { maxSpots = 100 },
+} :: { [string]: { face: { number }?, maxSpots: number } }
+
+-- (Level 15) The front windows of a whole property's homes (Config/WorkSites `yards`): the ones that look out at
+-- the street, at least this wide and high (not the strip of glass over a front door), from the ground. On
+-- Willow Crescent a player stands on the porch, whose railing is 5 out (Residential's measures,
+-- docs/world/HOME_GROUNDS.md). In Maplewood on the porch or on the lawn before the flower beds, never in one
+-- nor closer to it than BED_ROOM.
+Windows.YARDS = {
+	minWidth = 1.5,
+	minHeight = 2,
+	maxSpots = 300,
+	porch = { 2.5, 2, 3 },
+	lawn = { 2.5, 3.5, 4.5, 5, 5.5, 6, 6.5 },
+	bedRoom = 0.9,
+}
+function Windows.forYard(width: number, height: number, facing: number): boolean
+	return facing > 0.9 and width >= Windows.YARDS.minWidth and height >= Windows.YARDS.minHeight
+end
+
+-- Whether a pane that looks out along (x, z) is one of the building's that are done.
+function Windows.faces(address: string, x: number, z: number): boolean
+	local whole = Windows.WHOLE[address]
+	local face = whole and whole.face
+	return not face or face[1] * x + face[2] * z > 0.9
+end
+
+-- Which way the glass at (x, z) looks out, where its place says so (`outside`). nil: it's worked out.
+function Windows.outsideAt(place: Place?, x: number, z: number): (number?, number?)
+	for _, box in place and place.outside or {} do
+		if x >= box.x0 and x <= box.x1 and z >= box.z0 and z <= box.z1 then
+			return box.face[1], box.face[2]
+		end
+	end
+	return nil, nil
+end
+
+-- A window as a player sees one: a shop window and the pane over it, or a bay door's rows of glass, are one,
+-- washed from the same place. For each pane, the number of the lowest one in its stack (its own, if it stands
+-- alone). `across`: where the pane's middle is along its wall, `wall`: which wall that is.
+Windows.STACK_GAP = 1 -- studs between one and the next up
+export type Seen = { across: number, width: number, low: number, high: number, wall: string }
+function Windows.stacks(panes: { Seen }): { number }
+	local order = {}
+	for i = 1, #panes do
+		order[i] = i
+	end
+	table.sort(order, function(a, b)
+		return if panes[a].low ~= panes[b].low then panes[a].low < panes[b].low else a < b
+	end)
+	local out: { number } = {}
+	for k, i in order do
+		out[i] = i
+		for j = k - 1, 1, -1 do
+			local under = panes[order[j]]
+			local pane = panes[i]
+			if
+				under.wall == pane.wall
+				and math.abs(under.across - pane.across) <= 0.5
+				and math.abs(under.width - pane.width) <= 1
+				and pane.low >= under.high - 0.2
+				and pane.low - under.high <= Windows.STACK_GAP
+			then
+				out[i] = out[order[j]]
+				break
+			end
+		end
+	end
+	return out
+end
+
 -- (Wave A) A window job's building path: its own (BY_JOB), or its customer's address's
 -- (BUILDINGS), as before. The second result is the job's own place, if it has one.
 function Windows.buildingFor(jobId: string, address: string): ({ string }?, Place?)
@@ -226,9 +341,26 @@ function Windows.buildingFor(jobId: string, address: string): ({ string }?, Plac
 	return Windows.BUILDINGS[address], nil
 end
 
+-- (Level 15) How much longer than usual the pole is at this place (a BY_JOB key: a job's id, or its step's
+-- `from`). 0: the usual pole.
+function Windows.longer(place: string?): number
+	local own = if place then Windows.BY_JOB[place] else nil
+	return own and own.longer or 0
+end
+
 -- Whether a standing spot is in one of a place's keep-outs.
 function Windows.keptOut(place: Place?, x: number, z: number): boolean
 	for _, box in if place then place.keepOut else {} do
+		if x >= box.x0 and x <= box.x1 and z >= box.z0 and z <= box.z1 then
+			return true
+		end
+	end
+	return false
+end
+
+-- (Level 15) Or in one of its beds, where nobody stands.
+function Windows.notOn(place: Place?, x: number, z: number): boolean
+	for _, box in place and place.notOn or {} do
 		if x >= box.x0 and x <= box.x1 and z >= box.z0 and z <= box.z1 then
 			return true
 		end

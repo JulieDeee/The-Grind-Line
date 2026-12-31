@@ -17,12 +17,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Boats = require(ReplicatedStorage.Shared.Config.Boats)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Training = require(ReplicatedStorage.Shared.Config.Training)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ForkliftTasks = require(ReplicatedStorage.Shared.Util.ForkliftTasks)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local BoatService = require(script.Parent.BoatService)
 local DrivingService = require(script.Parent.DrivingService)
 local ForkliftService = require(script.Parent.ForkliftService)
 local WorkBarrierService = require(script.Parent.WorkBarrierService)
@@ -81,10 +83,19 @@ do
 	end
 end
 
+-- (Level 15) The rowing tests: each course in the lake boat, and the club boat to row about in.
+local ROWING_TESTS: { { id: string, name: string, boat: string, course: string? } } = {}
+for _, course in Boats.COURSES do
+	table.insert(ROWING_TESTS, { id = course.id, name = `{course.name}, lake boat`, boat = "Lake", course = course.id })
+end
+table.insert(ROWING_TESTS, { id = "TwoLapsClub", name = "Two Laps, club boat", boat = "Club", course = "TwoLaps" })
+table.insert(ROWING_TESTS, { id = "About", name = "Just row about, lake boat", boat = "Lake", course = nil })
+
 type Tester = {
 	current: DrivingService.Ride?,
 	obstacles: { DrivingService.Ride },
 	forklift: { test: ForkliftTest, stage: number, run: ForkliftTasks.Run }?,
+	rowing: string?, -- the rowing test's name
 }
 local testers: { [Player]: Tester } = {}
 
@@ -140,12 +151,19 @@ local function send(player: Player, message: string?)
 		local run = t.forklift.run
 		local i = ForkliftTasks.next(run)
 		task = if not ForkliftService.isDriving(player)
-			then "Go to the forklift and press Drive"
+			-- (not while they have a test vehicle: it lay across the job card, QA, 2026-12-28)
+			then if t.current then nil else "Go to the forklift and press Drive"
 			elseif i then run.tasks[i].say
 			else "Done. Drive on, or pick another test"
 	end
+	local rowing = {}
+	for _, r in ROWING_TESTS do
+		table.insert(rowing, { id = r.id, name = r.name })
+	end
 	local current = t.current
 	Net.event("DriveTestUpdate"):FireClient(player, {
+		rowings = rowing,
+		rowing = t.rowing,
 		forklifts = forklifts,
 		forklift = if t.forklift then t.forklift.test.name else nil,
 		task = task,
@@ -232,7 +250,47 @@ local function onForklift(player: Player, event: ForkliftTasks.Event)
 	send(player)
 end
 
+local function onBoat(player: Player, event: BoatService.Event)
+	local t = testers[player]
+	if not t or not t.rowing then
+		return
+	elseif event.kind == "Finished" then
+		local name = t.rowing
+		t.rowing = nil
+		BoatService.finish(player)
+		log(player, string.format("rowed %s in %.1f s", name, event.seconds or 0))
+		send(player, string.format("%s: %.0f seconds", name, event.seconds or 0))
+	elseif event.kind == "Out" then
+		t.rowing = nil
+		log(player, `stopped rowing ({event.why})`)
+		send(player, "Back on the deck")
+	end
+end
+
 local ACTIONS: { [string]: (player: Player, t: Tester, arg: unknown) -> string? } = {
+	-- (Level 15) into a boat by the deck, from wherever they are
+	Row = function(player, t, arg)
+		if t.rowing then
+			return "Stop rowing first"
+		elseif t.forklift then
+			return "End the forklift test first"
+		end
+		for _, r in ROWING_TESTS do
+			if r.id == arg then
+				local start = Boats.LAKE.start
+				pcall(function()
+					player:RequestStreamAroundAsync(Vector3.new(start.x, 2, start.z), 5)
+				end)
+				if not BoatService.test(player, r.boat, r.course) then
+					return "No boat just now: get out of any vehicle first"
+				end
+				t.rowing = r.name
+				log(player, `rowing test {r.id}`)
+				return r.name
+			end
+		end
+		return "No such test"
+	end,
 	-- (Level 14) a forklift of their own, beside it in its bay
 	Forklift = function(player, t, arg)
 		local test: ForkliftTest? = nil
@@ -371,6 +429,7 @@ function DriveTestService.Start()
 		return
 	end
 	ForkliftService.onEvent(onForklift)
+	BoatService.onEvent(onBoat)
 	local limiter = RateLimiter.new(6, 2)
 	Net.event("DriveTest").OnServerEvent:Connect(function(player: Player, action: unknown, arg: unknown)
 		if type(action) ~= "string" or not limiter:allow(player) or not isTester(player) then
@@ -378,11 +437,16 @@ function DriveTestService.Start()
 		end
 		local t = testers[player]
 		if not t then
-			t = { current = nil, obstacles = {}, forklift = nil }
+			t = { current = nil, obstacles = {}, forklift = nil, rowing = nil }
 			testers[player] = t
 		end
 		local fn = ACTIONS[action]
 		if not fn then
+			return
+		end
+		-- (the list makes way while they row; anything it still sends waits, so nothing lands on the lake)
+		if t.rowing and action ~= "Hello" then
+			send(player, "Stop rowing first")
 			return
 		end
 		-- a vehicle removed some other way is forgotten
@@ -393,7 +457,7 @@ function DriveTestService.Start()
 	end)
 	local function join(player: Player)
 		if isTester(player) then
-			testers[player] = { current = nil, obstacles = {}, forklift = nil }
+			testers[player] = { current = nil, obstacles = {}, forklift = nil, rowing = nil }
 			send(player)
 		end
 	end

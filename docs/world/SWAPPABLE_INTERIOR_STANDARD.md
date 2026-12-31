@@ -380,10 +380,14 @@ section 4).
 | Plan | Parts | Lights | Triangles | Separate meshes |
 |---|---|---|---|---|
 | Studio (what a kit adds) | 120 | 6 | 80,000 | 25 |
-| AP-1, AP-2 | 300 | 12 | 150,000 | 45 |
+| AP-1, AP-2 | 320 | 12 | 150,000 | 45 |
 | SH-1 | 450 | 18 | 220,000 | 60 |
 | TH-1 | 500 | 20 | 220,000 | 60 |
 
+- **The flats' parts: 320, raised from 300 on 2026-12-27 (Executive Development).** The built kitchen's
+  handles on posts look like real handles, where flat bars didn't; each handle is three parts instead of
+  one, 26 more in a flat. With a plain edge on the worktop and a rail over the fridge, flat A is 314. The
+  frames stay plain: bevels would add 40 more.
 - **Lights:** none casts a shadow. A lamp's own light counts. Trees keep their shadows, as always.
 - **Each piece:** at most 10,000 triangles for the big ones (bed, sofa, bath), 4,000 for the rest.
   Textures 1024 for the big pieces, 512 for the rest. A repeated piece is the same mesh.

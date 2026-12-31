@@ -40,8 +40,9 @@ keep it"), so office B's list is finished.
 in office B (section 9), and Mr. Lockwood's and Ms. Costa's design department in office A (section
 10). Mr. Langford's went in with World's office B turn. Julie then approved the home-buying plan
 ("yes too all", 2026-12-27), with section 10's 12 paints, 9 floors and prices. World put office A's two
-rooms and the lobby's directory into Studio on 2026-12-27, after version 142 (not saved yet). Pictures
-are for Julie, and the two chairs stay empty until she has seen the sitters' looks.
+rooms and the lobby's directory into Studio on 2026-12-27, after version 142; they were saved in version
+144 and are live in version 145. Julie approved them as built ("lakewalks office looks great"). The two
+chairs stay empty until she has seen the sitters' looks.
 
 ## 1. The walking room, checked
 
@@ -779,13 +780,13 @@ Office B keeps section 9's.
     at most).
 - **Smooth paint (Julie's yes, 2026-12-27):** the paint board's 12 chips and the look boards' walls are
   SmoothPlastic, as `Config/Interiors`' `PAINT_MATERIAL`, in the same colours. Plaster read as blotchy
-  concrete. On main, not in Studio yet: Studio's boards stay Plaster until World's next office A turn,
-  after Interior Design brings `Interiors` in.
+  concrete. Version 145 still has Plaster boards. Since 2026-12-27 night they are smooth in Studio's
+  Edit (World's turn after Interior Design brought `Interiors` in), not saved yet.
 - **Warm White:** its chip (242, 238, 230) on the white board (248, 247, 243) reads in Studio, with its
   own edge and its name beneath. Nothing changed.
 - **The fabric samples:** Roblox's Fabric weave makes them look darker than their colour from a few
   studs away. A sofa in Fabric looks the same, so the board is honest.
-- **In Studio (2026-12-27, not saved yet):** in version 142's Edit after `OP.lakewalk()`.
+- **In Studio (2026-12-27; saved in version 144, live in 145):** in version 142's Edit after `OP.lakewalk()`.
   - What it built: 1 and 55 parts, the four slides, nothing else moved or removed.
   - Both chairs are empty.
   - `HomePlans` is beside the builder in `ServerStorage.WestbridgeKit`.

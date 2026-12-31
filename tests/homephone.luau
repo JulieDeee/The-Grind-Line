@@ -33,6 +33,7 @@ local modules: { [string]: any } = {
 	Realty = require("../src/shared/Config/Realty"),
 	Format = require("../src/shared/Util/Format"),
 	HomeBuying = require("../src/shared/Util/HomeBuying"),
+	HomeLayout = require("../src/shared/Util/HomeLayout"),
 	HomeView = require("../src/shared/Util/HomeView"),
 	InteriorRecord = require("../src/shared/Util/InteriorRecord"),
 	ActionBar = require("../src/client/Phone/ActionBar"),
@@ -156,7 +157,11 @@ return function(server: any, options: { [string]: any }?): any
 	local plain = RealKit.new(kitEnv, {})
 	local playerGui = roblox.Instance.new("Folder")
 	local player = {
-		Character = nil,
+		Character = {
+			FindFirstChild = function()
+				return if p.position then { Position = p.position } else nil
+			end,
+		},
 		GetAttribute = function(_, name)
 			return if name == "Cash" then p.data.Cash else nil
 		end,
@@ -244,10 +249,15 @@ return function(server: any, options: { [string]: any }?): any
 			return previewing
 		end,
 		preview = function(itemId, placeId, homeId)
+			local id = homeId or p.snapshot.current
+			local place = placeId or modules.HomeLayout.placesFor(Homes.get(id), Lifestyle.get(itemId))[1]
+			if not place then
+				return nil -- (as the real one: this home has no place for it)
+			end
 			previewing = itemId
-			table.insert(p.pieces, `{homeId} {placeId} {itemId}`)
+			table.insert(p.pieces, `{id} {place} {itemId}`)
 			changed()
-			return placeId
+			return place
 		end,
 		endPreview = function()
 			if previewing then
@@ -296,7 +306,7 @@ return function(server: any, options: { [string]: any }?): any
 		},
 		NavigationController = {
 			setDirections = function(at, name)
-				p.directions = if at then name else nil
+				p.directions, p.trail = if at then name else nil, at
 			end,
 			directionsTo = function()
 				return p.directions
@@ -317,6 +327,9 @@ return function(server: any, options: { [string]: any }?): any
 			setInventory = function() end,
 			buttonColor = function() end,
 			stopArranging = function() end,
+			setHome = function(home)
+				p.atHome = home
+			end,
 			picture = function(place, item, size, props)
 				local image = plain.make("ImageLabel", {
 					Name = "Picture",
@@ -522,11 +535,15 @@ return function(server: any, options: { [string]: any }?): any
 					then (({
 						paint = home.module.tryInterior,
 						visit = function(id)
+							if p.noVisit then
+								return false
+							end
 							p.visiting = id
-							return true
+							return true, p.door
 						end,
 						leave = function()
 							p.visiting = nil
+							p.left = (p.left or 0) + 1
 						end,
 						desk = function()
 							return roblox.Vector3.new(5, 0, 5)
@@ -565,6 +582,16 @@ return function(server: any, options: { [string]: any }?): any
 			coroutine.resume(thread)
 		end
 		p.settle()
+	end
+	-- the phone put away
+	function p.close()
+		context.close()
+	end
+	-- "Visit", and the walk there
+	function p.walkIn(id: string)
+		p.tap("Visit")
+		p.standing = id
+		p.tick()
 	end
 	-- what's on the screen: the phone while it's up, the bars while it's down
 	local function onScreen(root: any?): { any }

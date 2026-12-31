@@ -28,6 +28,7 @@ local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Realty = require(ReplicatedStorage.Shared.Config.Realty)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HomeBuying = require(ReplicatedStorage.Shared.Util.HomeBuying)
+local HomeLayout = require(ReplicatedStorage.Shared.Util.HomeLayout)
 local HomeView = require(ReplicatedStorage.Shared.Util.HomeView)
 local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -46,6 +47,7 @@ local HomesApp = {}
 local player = Players.LocalPlayer
 local TABS = { "Rooms", "Decorations", "My Homes" }
 local STUDIO = Lifestyle.FIRST_HOME
+local NEAR, AWAY = 40, 100 -- studs: at a home's door, and well away from it
 
 -- Gameplay's list of homes and Residential's rooms, each in the game from its own Studio turn on.
 local function config(name: string): any
@@ -60,17 +62,19 @@ type Walk = {
 	home: string,
 	look: string?, -- the look being tried, also while its rooms are gone through one by one
 	room: number,
-	group: string, -- "Walls" or "Floor"
+	group: string, -- "Walls", "Floor" or, in a kitchen or a bathroom, "Metal" (HomeBuying.groups)
 	finish: string?, -- a colour being tried
-	kept: { [string]: boolean }?, -- "Walls" or "Floor", kept in this room just now
+	kept: { [string]: boolean }?, -- what's been kept in this room just now
 	place: number,
 	item: string?, -- a piece being tried
 }
 
 -- What the home itself does for the pages; each is optional (see setWorld).
 export type World = {
-	visit: ((homeId: string) -> boolean)?, -- goes to look round a home for sale
-	leave: (() -> ())?, -- back from that
+	-- They may go and look round a home for sale: its doors open for them from now on. Also where the gold
+	-- trail leads (its front door; without it, the home itself). False: not now.
+	visit: ((homeId: string) -> (boolean, Vector3?))?,
+	leave: (() -> ())?, -- that's over, or they turned back on the way, or bought it (and may be standing in it)
 	desk: (() -> Vector3?)?, -- where Mr. Lockwood sits
 	at: ((homeId: string) -> Vector3?)?, -- where to walk to get to a home
 	inside: ((homeId: string) -> boolean)?, -- is the player standing in it?
@@ -98,6 +102,7 @@ local state = {
 	spent = {} :: { { label: string, price: number } }, -- on this design visit
 	sheet = nil :: any,
 	walk = nil :: Walk?,
+	going = nil :: { home: string, at: Vector3, there: boolean }?, -- on the way to look round a home for sale
 }
 
 local drawWalk: () -> ()
@@ -320,23 +325,41 @@ local function spend(label: string, price: number)
 end
 
 local function groupWord(group: string): string
-	return if group == "Floor" then "floor" else "walls"
+	return if group == "Floor" then "floor" elseif group == "Metal" then "metal" else "walls"
 end
 
 local function finishName(id: string?): string
 	local f = id and Interiors.get(id)
-	return if f then f.name else "Plain"
+	local metal = id and (Interiors.METAL_FINISHES :: any)[id]
+	return if f then f.name elseif metal then id :: string else "Plain"
 end
 
--- Keeps the colour that's being tried.
-local function keepFinish(homeId: string, room: HomeBuying.RoomTab, group: string, finish: string)
-	local price = Interiors.price(group) or 0
+-- "Living room walls", "Kitchen metal"
+local function partName(room: HomeBuying.RoomTab, group: string): string
+	return `{if group == "Metal" then HomeBuying.metalPlace(room.room) else room.name} {groupWord(group)}`
+end
+
+-- Keeps the colour that's being tried, or the metal: `price` is what the page showed for it.
+local function keepFinish(
+	homeId: string,
+	room: HomeBuying.RoomTab,
+	group: string,
+	finish: string,
+	price: number
+)
+	local metal = group == "Metal"
 	deal(
-		"Finish",
-		{ home = homeId, room = room.id, group = group, finish = finish, price = price },
+		if metal then "Metal" else "Finish",
+		{
+			home = homeId,
+			room = room.id,
+			group = if metal then nil else group,
+			finish = finish,
+			price = price,
+		} :: any,
 		function(result)
 			local paid = if type(result.paid) == "number" then result.paid else price
-			spend(`{room.name} {groupWord(group)}: {finishName(finish)}`, paid)
+			spend(`{partName(room, group)}: {finishName(finish)}`, paid)
 			state.try = nil
 			local walk = state.walk
 			if walk then
@@ -345,7 +368,11 @@ local function keepFinish(homeId: string, room: HomeBuying.RoomTab, group: strin
 				kept[group] = true
 				walk.kept = kept
 			end
-			ctx.showToast(`{finishName(finish)} is yours to keep`)
+			ctx.showToast(
+				if paid > 0
+					then `{finishName(finish)} is yours to keep`
+					else `{partName(room, group)}: {finishName(finish)}`
+			)
 		end
 	)
 end
@@ -419,6 +446,14 @@ local function showPaint(homeId: string, record: InteriorRecord.Record?)
 	end
 end
 
+-- What isn't the home's own goes: a colour, a floor or a piece that was being tried there.
+local function stopTrying(homeId: string)
+	showPaint(homeId, nil)
+	if world.piece then
+		world.piece(homeId, "", nil)
+	end
+end
+
 local function endWalk()
 	local walk = state.walk
 	state.walk = nil
@@ -428,25 +463,122 @@ local function endWalk()
 				world.leave()
 			end
 		else
-			showPaint(walk.home, nil)
-			if world.piece then
-				world.piece(walk.home, "", nil)
-			end
+			stopTrying(walk.home)
 		end
 	end
 	drawWalk()
 end
 
-local function startWalk(walk: Walk)
+-- How far the player is from a place; 0 when that can't be told.
+local function awayFrom(at: Vector3?): number
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return if at and root then (root.Position - at).Magnitude else 0
+end
+
+-- `keepUp`: the phone stays as it is (they walked in; the bar shows once it's down).
+local function startWalk(walk: Walk, keepUp: boolean?)
+	local before = state.walk
 	state.walk = walk
-	ctx.close()
+	if before and before.is == "View" then
+		if world.leave then
+			world.leave() -- (from a home for sale to their own next door)
+		end
+	elseif before and before.home ~= walk.home then
+		stopTrying(before.home) -- (something was being tried at another home of theirs)
+	end
+	if not keepUp then
+		ctx.close()
+	end
 	drawWalk()
 	task.spawn(function()
-		-- walking out of the home ends it: nothing was paid, and the walls are as they were
+		-- Walking out of the home ends it: nothing was paid, and the walls are as they were. A home for sale
+		-- may be left for its balcony or its stairs: only walking well away ends that.
 		while state.walk == walk do
 			task.wait(1)
-			if state.walk == walk and walk.is ~= "View" and not inside(walk.home) then
+			if state.walk ~= walk or inside(walk.home) then
+				continue
+			end
+			if walk.is ~= "View" or awayFrom(world.at and world.at(walk.home)) > AWAY then
 				endWalk()
+			end
+		end
+	end)
+end
+
+-- They won't look round that home after all, or they've bought it on the way.
+local function stopGoing()
+	local going = state.going
+	if not going then
+		return
+	end
+	state.going = nil
+	if NavigationController.directionsTo() == lookOf(going.home).name then
+		NavigationController.setDirections(nil)
+	end
+	if world.leave then
+		world.leave()
+	end
+end
+
+-- "Visit": the gold trail leads to a home for sale, and the bar waits until they're inside.
+local function goVisit(homeId: string)
+	local walk = state.walk
+	if walk and walk.is == "View" and walk.home == homeId then
+		ctx.close() -- (they're looking round it already)
+		return
+	end
+	endWalk()
+	stopGoing()
+	local visit = world.visit
+	if not visit then
+		return
+	end
+	local ok, door = visit(homeId)
+	local at = door or (world.at and world.at(homeId))
+	if not (ok and at) then
+		if ok and world.leave then
+			world.leave()
+		end
+		ctx.showToast("You can't visit just now")
+		render()
+		return
+	end
+	local view: Walk = { is = "View", home = homeId, room = 1, group = "Walls", place = 1 }
+	if inside(homeId) then
+		startWalk(view)
+		return
+	end
+	local name = lookOf(homeId).name
+	local going = { home = homeId, at = at :: Vector3, there = false }
+	state.going = going
+	NavigationController.setDirections(at, name, 8)
+	ctx.showToast(`Follow the gold trail to {name}`)
+	task.delay(0.6, ctx.close)
+	render()
+	task.spawn(function()
+		while state.going == going do
+			task.wait(0.5)
+			if state.going ~= going then
+				return
+			elseif inside(homeId) then
+				state.going = nil
+				if NavigationController.directionsTo() == name then
+					NavigationController.setDirections(nil)
+				end
+				startWalk(view, true)
+				render()
+				return
+			end
+			-- The trail stops at the door by itself. Stopped anywhere else, they turned back: they said so, or
+			-- a job took its place. So does walking away again from the door.
+			if NavigationController.directionsTo() ~= name then
+				local away = awayFrom(going.at)
+				going.there = going.there or away <= NEAR
+				if not going.there or away > AWAY then
+					stopGoing()
+					render()
+				end
 			end
 		end
 	end)
@@ -461,8 +593,8 @@ end
 
 -- The look a player is going through room by room suggests its own colours, until they keep one.
 local function suggestion(walk: Walk, room: HomeBuying.RoomTab, own: HomeBuying.Own): string?
-	if walk.kept and walk.kept[walk.group] then
-		return nil
+	if walk.group == "Metal" or (walk.kept and walk.kept[walk.group]) then
+		return nil -- (a look has no metal of its own)
 	end
 	local id = walk.look and Interiors.lookFinish(walk.look, room.room.uses, walk.group)
 	return if id and id ~= InteriorRecord.finishFor(room.room, walk.group, own.record) then id else nil
@@ -659,7 +791,7 @@ local function roomPanel(walk: Walk): any
 	if not (room and own) then
 		return nil
 	end
-	local now = InteriorRecord.finishFor(room.room, walk.group, own.record)
+	local now = HomeBuying.shown(own.record, room.room, walk.group)
 	local try = walk.finish or suggestion(walk, room, own)
 	if try == now then
 		try = nil
@@ -668,7 +800,9 @@ local function roomPanel(walk: Walk): any
 	for _, f in finishes do
 		f.on = f.id == (try or now)
 	end
-	local price = Interiors.price(walk.group) or 0
+	local groups, metal = HomeBuying.groups(room.room), walk.group == "Metal"
+	local price = if try then HomeBuying.price(own.record, room.room, walk.group, try) else 0
+	local theirs = metal and price == 0 -- (a metal finish they have already: nothing to pay)
 	local after: HomesView.FootButton = {
 		text = if walk.room < #rooms then "Next room" else "Furniture",
 		kind = "Other",
@@ -689,16 +823,20 @@ local function roomPanel(walk: Walk): any
 		end,
 	}
 	return {
-		title = room.name,
-		line = if try then `{finishName(try)} · free to try` else `{finishName(now)} · yours`,
+		title = if metal then HomeBuying.metalPlace(room.room) else room.name,
+		line = if try and theirs
+			then `{finishName(try)} · yours already`
+			elseif try then `{finishName(try)} · free to try`
+			else `{finishName(now)} · yours`,
 		tabs = {
-			items = { "Walls", "Floor" },
-			on = if walk.group == "Walls" then 1 else 2,
+			items = groups,
+			on = table.find(groups, walk.group) or 1,
 			onTap = function(i: number)
-				walk.group, walk.finish = if i == 1 then "Walls" else "Floor", nil
+				walk.group, walk.finish = groups[i], nil
 				drawWalk()
 			end,
 		},
+		about = if metal then HomeBuying.metalAbout(room.room) else nil,
 		finishes = finishes,
 		onPick = function(id: string)
 			walk.finish = id
@@ -707,8 +845,8 @@ local function roomPanel(walk: Walk): any
 		buttons = {
 			after,
 			if try
-				then payButton("Keep", price, function()
-					keepFinish(walk.home, room, walk.group, try)
+				then payButton(if theirs then "Use it" else "Keep", price, function()
+					keepFinish(walk.home, room, walk.group, try, price)
 				end)
 				else { text = "✓ Kept", kind = "Wait" },
 		} :: { any },
@@ -843,7 +981,9 @@ drawWalk = function()
 		local model = if walk.is == "View" then viewBar(walk) else lookBar(walk)
 		if model then
 			if walk.is == "Look" then
-				showPaint(walk.home, { Look = walk.look or "", Changes = {} })
+				-- (their kitchen's and bathroom's metal stays as it is under every look)
+				local own = owned()[walk.home]
+				showPaint(walk.home, InteriorRecord.withLook(own and own.record, walk.look or ""))
 			end
 			HomeBars.draw(kit, gui, screen, model)
 		end
@@ -858,9 +998,7 @@ drawWalk = function()
 		local own = owned()[walk.home]
 		showPaint(
 			walk.home,
-			if model.try
-				then InteriorRecord.withChange(own.record, model.room.room, walk.group, model.try)
-				else nil
+			if model.try then HomeBuying.tried(own.record, model.room.room, walk.group, model.try) else nil
 		)
 	else
 		showPaint(walk.home, nil)
@@ -963,13 +1101,15 @@ BUILD.home = function(page)
 	end
 	if world.visit and not sale.owned then
 		table.insert(foot, {
-			text = "Visit",
+			text = if state.going and state.going.home == sale.id then "Stop directions" else "Visit",
 			kind = "Main",
 			onTap = function()
-				if (world.visit :: any)(sale.id) then
-					startWalk({ is = "View", home = sale.id, room = 1, group = "Walls", place = 1 })
+				if state.going and state.going.home == sale.id then
+					stopGoing()
+					ctx.showToast("Directions off")
+					render()
 				else
-					ctx.showToast("You can't visit just now")
+					goVisit(sale.id)
 				end
 			end,
 		})
@@ -1092,6 +1232,7 @@ BUILD.buy = function(page)
 								end
 								deal("Buy", request, function(result)
 									endWalk()
+									stopGoing()
 									state.bought = {
 										home = sale.id,
 										from = if type(result.from) == "string" then result.from else nil,
@@ -1264,10 +1405,6 @@ local function hasLook(record: InteriorRecord.Record): boolean
 	return record.Look ~= nil and record.Look ~= ""
 end
 
-local function hasChanges(record: InteriorRecord.Record): boolean
-	return record.Changes ~= nil and next(record.Changes) ~= nil
-end
-
 BUILD.looks = function(page)
 	local homeId = page.home :: string
 	local plan, own = planOf(homeId), owned()[homeId]
@@ -1295,8 +1432,10 @@ BUILD.looks = function(page)
 			end,
 		},
 		{
-			-- (a home that has a look, or a room of its own, keeps that)
-			text = if hasLook(own.record) or hasChanges(own.record)
+			-- (a home that has a look, a room of its own or a metal of its own, keeps that)
+			text = if hasLook(own.record)
+					or HomeBuying.changedRooms(own.record)
+					or HomeBuying.changedMetal(own.record)
 				then "Keep it as it is"
 				else "Keep it plain",
 			kind = "Other",
@@ -1320,9 +1459,11 @@ BUILD.looks = function(page)
 		model = {
 			after = if footed then nil else after,
 			designer = person(Realty.DESIGNER),
-			line = if hasChanges(own.record)
-				then "The price is for the whole home. It replaces the rooms you've changed."
-				else "The price is for the whole home. Trying one on is free.",
+			line = (
+				if HomeBuying.changedRooms(own.record)
+					then "The price is for the whole home. It replaces the rooms you've changed."
+					else "The price is for the whole home. Trying one on is free."
+			) .. (if HomeBuying.changedMetal(own.record) then " Your metal finish stays." else ""),
 			looks = looks,
 		},
 		on = {
@@ -1464,7 +1605,7 @@ BUILD.rooms = function()
 			try = nil
 		end
 		local function group(name: string, title: string): any
-			local now = InteriorRecord.finishFor(room.room, name, own.record)
+			local now = HomeBuying.shown(own.record, room.room, name)
 			local trying = if try and try.group == name then try.finish else nil
 			local finishes = HomeBuying.finishes(own.record, room.room, name)
 			for _, f in finishes do
@@ -1476,17 +1617,35 @@ BUILD.rooms = function()
 				now = finishName(trying or now),
 				id = trying or now,
 				finishes = finishes,
-				price = `{Format.cash(Interiors.price(name) or 0)} for any {if name == "Walls"
-					then "color"
-					else "floor"}`,
+				price = if name == "Metal"
+					then `{HomeBuying.metalAbout(room.room)} You pay once for each finish.`
+					else `{Format.cash(Interiors.price(name) or 0)} for any {if name == "Walls"
+						then "color"
+						else "floor"}`,
 			}
 		end
 		model.walls, model.floor = group("Walls", "Walls"), group("Floor", "Floor")
+		if table.find(HomeBuying.groups(room.room), "Metal") then
+			model.metal = group("Metal", `{HomeBuying.metalPlace(room.room)} metal`)
+		end
 		if try then
+			local tried = try :: Try
+			local price = HomeBuying.price(own.record, room.room, tried.group, tried.finish)
+			local metal = tried.group == "Metal"
+			local where = if metal then HomeBuying.metalPlace(room.room) else room.name
+			local kitchen = metal and Interiors.metalRow(room.room.uses) == "Kitchen"
 			model.trying = {
 				wall = Interiors.get(model.walls.id),
 				floor = Interiors.get(model.floor.id),
-				line = `{finishName(try.finish)} in your {string.lower(room.name)}. Free to try.`,
+				-- (the kitchen or the bathroom, with its metal)
+				metal = if metal then (Interiors.METAL_FINISHES :: any)[tried.finish] else nil,
+				kitchen = kitchen,
+				tiles = (if kitchen then Interiors.FIXED.Splashback else Interiors.FIXED.Tiles).color,
+				extras = Interiors.BATH_EXTRAS,
+				line = `{finishName(tried.finish)} in your {string.lower(where)}. {if metal
+						and price == 0
+					then "It's yours already"
+					else "Free to try"}.`,
 			}
 			foot = {
 				{
@@ -1497,9 +1656,13 @@ BUILD.rooms = function()
 						render()
 					end,
 				},
-				payButton(`Keep the {groupWord(try.group)}`, Interiors.price(try.group) or 0, function()
-					keepFinish(homeId, room, try.group, try.finish)
-				end),
+				payButton(
+					if metal and price == 0 then "Use it" else `Keep the {groupWord(tried.group)}`,
+					price,
+					function()
+						keepFinish(homeId, room, tried.group, tried.finish, price)
+					end
+				),
 			} :: { any }
 		end
 	end
@@ -1514,7 +1677,7 @@ BUILD.rooms = function()
 				render()
 			end,
 			try = function(name: string, id: string)
-				local now = InteriorRecord.finishFor(room.room, name, own.record)
+				local now = HomeBuying.shown(own.record, room.room, name)
 				if canPaint(homeId) then
 					openRoom(homeId, model.room, name, if id ~= now then id else nil)
 					return
@@ -1962,8 +2125,8 @@ function HomesApp.draw(body: any)
 		return
 	end
 	ctx.header(built.title, if built.money then Format.cash(cash()) else built.note, built.money == true)
-	-- (while a colour is being tried on the bigger phone, its picture takes the tabs' place)
-	if not page and not (built.model.trying and drawnWidth >= HomesView.WIDE) then
+	-- (while a colour is being tried on the bigger phone or the smallest, its picture takes the tabs' place)
+	if not page and not (built.model.trying and HomesView.pictureFirst(size)) then
 		HomesView.segments(kit, body, 0, tap - 6, TABS, state.tab, function(i)
 			toTab(i)
 		end)
@@ -2030,13 +2193,32 @@ function HomesApp.phoneMoved()
 	end
 end
 
+-- The home Ms. Costa's desk is about when nobody says which: the bought one they live in, else the newest.
+-- Nil: they haven't bought one.
+local function toDesign(): string?
+	local living, newest, at = current(), nil :: string?, -1
+	for id, own in owned() do
+		if id ~= STUDIO and homeOf(id) then
+			if id == living then
+				return id
+			elseif (own.boughtAt or 0) > at then
+				newest, at = id, own.boughtAt or 0
+			end
+		end
+	end
+	return newest
+end
+
 -- Opens the phone at one of the pages, for the talks at Lakewalk Realty's desks: "find", "home",
--- "designer" or "looks" (with the home), "mine", "rooms".
+-- "designer" or "looks" (`homeId`, or the home they'd mean; without one, Find a Home), "mine", "rooms".
 function HomesApp.open(page: string, homeId: string?)
 	if not HomesApp.on() then
 		return
 	end
 	state.stack, state.try, state.sheet = {}, nil, nil
+	if not homeId and (page == "designer" or page == "looks") then
+		homeId = toDesign()
+	end
 	if page == "mine" or page == "rooms" then
 		state.tab, state.home = if page == "mine" then 3 else 1, homeId
 	elseif homeId and (page == "designer" or page == "looks") then
@@ -2081,6 +2263,34 @@ local function homeWorld(): World
 	}
 end
 
+-- For Shopping: the home they live in, if it has no place for a piece, and a preview there. (The studio has
+-- a place for every piece on sale; a condo doesn't.)
+local function atHome(): ShopApps.AtHome
+	return {
+		without = function(item)
+			local id = current()
+			local home, listed = homeOf(id), Lifestyle.get(item.id)
+			if not (snapshot() and home and listed) or #HomeLayout.placesFor(home, listed) > 0 then
+				return nil
+			end
+			return home.name
+		end,
+		preview = function(itemId)
+			if not HomeController.preview(itemId) then
+				return
+			end
+			local id = current()
+			if inside(id) then
+				ctx.showToast("Previewing it in your home for a minute")
+				task.delay(0.6, ctx.close)
+			else
+				local where = if id == STUDIO then "your studio" else lookOf(id).name
+				ctx.showToast(`Previewing in {where} for a minute: head home to see it`)
+			end
+		end,
+	}
+end
+
 function HomesApp.init(context: { [string]: any })
 	ctx = context
 	if not HomesApp.on() then
@@ -2097,6 +2307,7 @@ function HomesApp.init(context: { [string]: any })
 	for name, fn in homeWorld() :: any do
 		(world :: any)[name] = (world :: any)[name] or fn
 	end
+	ShopApps.setHome(atHome())
 	gui = Instance.new("ScreenGui")
 	local g = gui :: ScreenGui
 	g.Name = "HomeBars"

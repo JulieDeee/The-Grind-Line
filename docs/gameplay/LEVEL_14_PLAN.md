@@ -7,7 +7,9 @@ the same rule). Only the Laundry Collection changed: 109 seconds, so $220 and 18
 
 **The regular jobs are switched on** (`Levels.LEVEL_14`, 2026-12-27; Julie: "3. yes"), after QA's and Gameplay's plays, in saved version 140.
 They're live since version 140. **The Paint Sprayer goes on sale with the next version** (Julie, 2026-12-27, on its pictures: "Paint sprayer for
-$1000"). The course and its three jobs stay off (`Levels.FORKLIFTS`) until Julie has driven the forklift on a phone.
+$1000"). **The forklift course and its three jobs go live with the next version** (`Levels.FORKLIFTS`; Julie, 2026-12-27, evening: "can you make
+it live so i can do it on my phone? i am the only one playing"). They were to wait until Julie had driven the forklift on a phone; now Julie judges it
+in the live game.
 
 **Changed on 2026-12-26:** Ms. Tran's Club Plaza Care moves to Level 15 (Julie: "yes lets move ms trans to 15"). The counts and the
 call check below are done again without it.
@@ -24,8 +26,8 @@ call check below are done again without it.
 - **Two houses add painting the back fence,** and the **Paint Sprayer** goes on sale for $1,000.
 - **Maplewood keeps three jobs.** With 85% of the calls from Westbridge, as now, none of them repeats more than at Level 13.
 - **XP from 13 to 14: 5,000,** about 28 Level 13 jobs.
-- **Julie's answers** are in section 2. Nothing is open. Julie has approved the yellow forklift's and the Paint Sprayer's looks
-  (2026-12-27), and still drives the forklift on a phone before the course opens.
+- **Julie's answers** are in section 2. Julie has approved the yellow forklift's and the Paint Sprayer's looks (2026-12-27), and drives the
+  forklift on a phone in the live game.
 
 **Every job is timed.** A test player walked, washed, mowed and painted each one in Studio on 2026-12-27, from arriving to the reward, to
 the nearest 15 seconds. Pay and XP follow from that by the approved framework. "Planned" is the estimate each started from.
@@ -118,7 +120,11 @@ With the credential, Mr. Ortiz has 7 and Mr. Hayes 7, and there are 69 jobs to c
 |---|---|---|---|---|
 | Lawn, dock and transfer yard | Mrs. Chen, Star Laundry | washing the transfer yard | 225 s, $470, 320 | 255 s, $530 |
 | Plaza, dock and van lane | Ms. Vasquez, Brightwater Linen | washing half the van lane | 225 s, $470, 320 | the same |
-| Lawns, dock and van apron | Ms. Parker, Lakeside | washing half the van apron, round the parked van | 240 s, $500, 340 | 255 s, $530 |
+| Lawns, dock and van apron | Ms. Parker, Lakeside | washing half the van apron, round the parked van | 225 s, $470, 320 (to version 156: 240 s, $500, 340) | 255 s, $530 |
+
+- **Lakeside's lawn is 15% less grass** once the tent yard's fence moves 2.4 toward Commerce Way (Julie, 2026-12-28: "lower the pay").
+  Timed on the smaller lawn (2026-12-29): 218 s, so $470 and 320 fit. Level 13's (Lawns and Dock Apron) took 178 s: Julie approved
+  $375 and 265 XP for it the same day (it was $405 and 280).
 
 - **These are the longest jobs of the level.** With the whole van lane or van apron they would reach the 5-minute limit, so
   the other halves wait for Level 15.
@@ -360,7 +366,7 @@ business and customer on this list. No new portrait is needed.
 
 | Who | What | Before what |
 |---|---|---|
-| Julie | the forklift's driving on their phone (its look and the Paint Sprayer's are approved, 2026-12-27) | the course opens |
+| Julie | the forklift's driving on their phone, in the live game (its look and the Paint Sprayer's are approved, 2026-12-27) | the three jobs' pay is settled |
 | Transportation & Logistics | the forklift, its driving, where it may be driven outdoors, and the working pallets at the Academy, Produce and Junction; telling Gameplay when a player gets in, when a pallet is set down and where, and whether a warehouse has room for one more | the course |
 | Transportation & Logistics | a narrow closed area for the bike lanes; closed areas at the five dealers, the transfer yard, the van lane and the van apron; names on the three work vans that have none | those jobs |
 | World | no driveway crosses the two bike lane stretches; the Academy's upstairs floor marked for sweeping | those jobs |
@@ -370,7 +376,7 @@ business and customer on this list. No new portrait is needed.
 | QA | every new job end to end; the course on a phone, left halfway in every stage; two players at once; an old save moving on | opening |
 
 **Order of work**
-1. The forklift's driving at the Academy, until it passes on Julie's phone. Everything else about it depends on that.
+1. The forklift's driving at the Academy. (It was to pass on Julie's phone first; since 2026-12-27 Julie judges it in the live game.)
 2. Meanwhile, the jobs that only join work the game already has: the dealers, the Academy, the three yards, the two rounds and
    Ms. Tran's grounds.
 3. The bike lanes, the fences and the Paint Sprayer.

@@ -13,6 +13,7 @@
 --     the same card: forest green and gold, the emblem, the player's work summary and what it gave
 --     (the Skills app, the cap, Mr. Collins's message, the achievement), each with an Open button.
 --     It also waits while a call rings.
+--   * (2026-12-28) a certificate still to be shown (CertificateController) comes first.
 -- The card stays until the player closes it (or opens an app from it); only then is it marked
 -- seen, so leaving the game first means it shows on the next visit, once.
 
@@ -25,11 +26,14 @@ local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
+local Rowing = require(ReplicatedStorage.Shared.Config.Rowing)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Unlocks = require(ReplicatedStorage.Shared.Util.Unlocks)
+local CertificateController = require(script.Parent.CertificateController)
+local CommunityApp = require(script.Parent.CommunityApp)
 local PhoneController = require(script.Parent.PhoneController)
 local SkillsApp = require(script.Parent.SkillsApp)
 
@@ -81,6 +85,9 @@ end
 -- grows, and a layout measures what is on screen: the growing is taken out here, and the list is
 -- measured once more at full size, where its lines wrap as they will be read. A card drawn again
 -- while it is up (the screen turns, the cash changes) follows its list as the lines wrap.
+-- (2026-12-29) A list a little too long for that shows whole if the screen has room for it: on a phone
+-- held sideways the last line was cut through, just above Continue.
+local EDGE = 12 -- between a whole list's card and the screen's top and bottom
 local refit: (() -> ())? = nil
 local function fitList(
 	scroll: ScrollingFrame,
@@ -93,7 +100,9 @@ local function fitList(
 	local scale = panel:FindFirstChildOfClass("UIScale") :: UIScale
 	local function fit()
 		local listHeight = math.ceil(layout.AbsoluteContentSize.Y / scale.Scale) + 16
-		local h = math.clamp(listHeight, least, math.max(least, maxHeight - around))
+		local whole = around + listHeight <= screenSize().Y - EDGE * 2
+		local most = if whole then listHeight else maxHeight - around
+		local h = math.clamp(listHeight, least, math.max(least, most))
 		scroll.Size = UDim2.new(1, 0, 0, h)
 		panel.Size = UDim2.fromOffset(width, around + h)
 	end
@@ -274,6 +283,8 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 			else
 				if e.kind == "Course" then
 					SkillsApp.openOnCareer() -- (Level 14) where its credential is
+				elseif e.key == `Event:{Rowing.NEWS.id}` then
+					CommunityApp.openOnFitness() -- (Level 15) where its card is
 				end
 				close(app.id)
 			end
@@ -958,9 +969,14 @@ local function show(card: Card)
 	-- (an older card still up goes: this one has everything on it, and closing that one would have told
 	-- the server this one was seen)
 	gui.Enabled = false
-	-- the job's or the run's own reward card goes first, a ringing call (7.5), and an open phone the
-	-- card would be behind (it shows once the phone goes down)
-	while os.clock() < waitUntil or PhoneController.IsRinging() or phoneInFront() do
+	-- the job's or the run's own reward card goes first, a ringing call (7.5), an open phone the
+	-- card would be behind (it shows once the phone goes down), and a certificate they've just earned
+	while
+		os.clock() < waitUntil
+		or PhoneController.IsRinging()
+		or phoneInFront()
+		or CertificateController.IsDue()
+	do
 		task.wait(0.25)
 	end
 	if current ~= card then
@@ -986,7 +1002,7 @@ local function show(card: Card)
 	end
 	-- a call, or the player, can bring the phone up over the card: it steps aside meanwhile
 	while current == card do
-		local covered = phoneInFront()
+		local covered = phoneInFront() or CertificateController.IsUp()
 		if gui.Enabled == covered then
 			if not covered then
 				render(card) -- (the screen may have turned, or the cash changed)
@@ -1033,6 +1049,13 @@ function UnlockController.Start()
 			waitUntil = math.max(waitUntil, os.clock() + AFTER_EVENT_REWARD)
 		end
 	end)
+	if Rowing.open() then -- (Level 15) a finished row's own card (RowFinishController), as a run's
+		Net.event("RowingUpdate").OnClientEvent:Connect(function(kind: unknown)
+			if kind == "Reward" then
+				waitUntil = math.max(waitUntil, os.clock() + AFTER_EVENT_REWARD)
+			end
+		end)
+	end
 	Net.event("UnlockUpdate").OnClientEvent:Connect(function(kind: unknown, arg: unknown)
 		if kind == "State" and type(arg) == "table" and type((arg :: any).badges) == "table" then
 			PhoneController.SetUnlockBadges((arg :: any).badges)

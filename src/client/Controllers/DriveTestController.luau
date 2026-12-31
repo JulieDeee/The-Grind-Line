@@ -212,7 +212,14 @@ local function fill(data: any)
 		order += 1
 		o.LayoutOrder = order
 	end
-	add(label(list, "Forklift (Level 14, not open yet)", 18, true))
+	add(label(list, "Rowing practice (Level 15)", 18, true))
+	for _, r in data.rowings or {} do
+		add(button(list, r.name, function()
+			panel.Visible = false
+			send("Row", r.id)
+		end))
+	end
+	add(label(list, "Forklift practice (Level 14)", 18, true))
 	if data.forklift then
 		add(button(list, `End: {data.forklift}`, function()
 			send("EndForklift")
@@ -266,6 +273,10 @@ function DriveTestController.Start()
 		if not built then
 			build()
 		end
+		-- (Level 15) rowing from here: the list is back with the time once it's over
+		if data.rowing == nil and lastData and lastData.rowing then
+			panel.Visible = true
+		end
 		lastData = data
 		fill(data)
 		message.Text = if type(data.message) == "string" then data.message else ""
@@ -275,6 +286,8 @@ function DriveTestController.Start()
 
 	-- the readout
 	local Driving = require(script.Parent.DrivingController)
+	local Boat = require(script.Parent.BoatController)
+	local onWater = false
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		if not gui then
@@ -285,6 +298,14 @@ function DriveTestController.Start()
 			return
 		end
 		acc = 0
+		-- (Level 15) in any row, this button and its panel make way for the course's name and buoy count
+		-- (Department 12, 2026-12-30: a row from the deck's button never told this panel)
+		local rowing = Boat.rowing() or (lastData ~= nil and lastData.rowing ~= nil)
+		if rowing and not onWater then
+			panel.Visible = false
+		end
+		onWater = rowing
+		toggle.Visible = not rowing
 		local status, model, role = Driving.status()
 		-- only while seated in a vehicle: on foot and on the bike, nothing on screen
 		local seated = model ~= nil and role ~= nil

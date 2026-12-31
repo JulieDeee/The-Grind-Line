@@ -192,6 +192,31 @@ server and 28 homes to choose from, there's more than an 80% chance that two of 
 
 Interior Design and I planned the homes' insides this way in December. **Julie approved it on 2026-12-27.**
 
+### The balcony, terrace and garden doors (proposed to Executive Development, 2026-12-27)
+
+QA's condo visit found A2's balcony door is fixed glass. An owner will expect to go out there, so every home's second door opens too.
+
+**How they open:** as the front door does. The owner and their guests get an "Open" button at the door, from inside and from outside. The door
+opens on their own screen, and everybody else still sees it shut.
+
+| Homes | The door | How it opens | What stops a fall or a shortcut |
+|---|---|---|---|
+| **Condos upstairs** (A2–A5, B2–B5) | Two glass leaves to the balcony, built as one fixed piece | Both leaves swing out over the balcony, inside the strip the furniture places already keep clear | The glass rail, and clear walls above it that nobody sees (below) |
+| **Condos downstairs** (A1, B1; A1 isn't for sale) | The same glass door, to a walled terrace | The same way | Nothing needed: it's at ground level |
+| **Townhomes** (14) | The glazed back door to the terrace | It swings into the kitchen, as at townhome 1's test entry today | The same clear walls on the screens between neighbors: those are 6 high, and a jump just clears them. The low wall to the street stays as it is |
+| **Houses** (9) | The back door to the garden | The same as the townhomes' | Nothing needed: the garden is fenced, with its own gate |
+
+**The rail:** the glass is 3.4 high, which is over every body's hips (2.8 for the tallest), so nobody walks over it. But a jump goes about twice
+that high, and on a phone Roblox jumps by itself at a low wall. So on the screen of whoever may open the door, three clear walls stand on the rail,
+from the balcony's floor to just under the balcony above. Nobody gets down into the garden or across to another balcony.
+
+**The inside stays drawn on the balcony.** Today a home's blinds come down and its lights go off about a stud outside its floor. In Julie's visit the
+look already stays. For owners, Interior Design's code should count the balcony and the terrace as part of the home.
+
+**Ready on disk for the visit: A2's balcony only** (`HomeTestEntry`, with the numbers in `Util/BalconyDoor`, which the owners' doors can use too).
+The map doesn't change. `lune run tools/westbridge-build/BalconyDoorCheck` runs that code on copies of A2, A3, A4, B2 and B3: the tallest and widest
+bodies pass, the rail has no gap, and the door goes back exactly as it was. Not run in Studio yet.
+
 **The honest downside:** two friends who buy the same house will each say "that's my house", and both will be right. If that feels wrong, the
 answer isn't B or C. It's that friends visit each other's homes, which A allows.
 

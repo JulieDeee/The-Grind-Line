@@ -12,6 +12,10 @@
 --     the stage they're in. Nothing is timed and nobody fails.
 --   * The last stage gives the credential and the course's XP in the same moment, once; taking the course
 --     again gives nothing.
+--   * (Julie, 2026-12-28) Passing brings the course's certificate up on the player's screen, instead of a line of
+--     words. It's sent with the course's state until the screen says it has been up ("Seen"), so one that never
+--     got there comes at the next visit. A player who passed before there were certificates gets it the same
+--     way, with no XP a second time.
 --   * Its one message (Config/Training `message`) goes out when the player reaches the course's level.
 --
 -- Nothing here runs until Config/Training.OPEN: Level 14's switch and Config/Levels.FORKLIFTS.
@@ -50,6 +54,7 @@ type Session = {
 local sessions: { [Player]: Session } = {}
 local counters: { [string]: { BasePart } } = {} -- course id -> its counter on the map
 local sentAt: { [Player]: number } = {} -- the level each player was last sent their courses at
+local justPassed: { [Player]: { [string]: boolean } } = {} -- passed on this visit: the certificate names the XP
 
 local function rootOf(player: Player): BasePart?
 	local character = player.Character
@@ -72,10 +77,11 @@ local function nowFor(player: Player, course: Training.Course): TrainingRules.No
 	local task = if mine then ForkliftTasks.next(mine.run) else nil
 	return {
 		level = ProgressionService.getLevel(player),
-		onJob = JobService.getJob(player) ~= nil,
+		onJob = JobService.onJob(player),
 		atEvent = EventService.isTakingPart(player),
 		room = ForkliftLink.isFree(course.building),
 		ready = ForkliftLink.ready(),
+		justPassed = justPassed[player] ~= nil and justPassed[player][course.id] == true,
 		underway = if mine
 			then {
 				stage = mine.stage,
@@ -177,7 +183,24 @@ local function passed(player: Player, session: Session)
 	ProgressionService.addXp(player, course.xp)
 	MetricsService.event(player, "CourseFinished", 1, course.id)
 	MetricsService.event(player, "Certified", 1, course.id)
-	stop(player, `You're a {course.credential}  ·  +{course.xp} XP`)
+	local passes = justPassed[player] or {}
+	justPassed[player] = passes
+	passes[course.id] = true
+	stop(player, nil) -- the course's state brings the certificate
+end
+
+-- The certificate has been on their screen.
+local function certificateSeen(player: Player, course: Training.Course)
+	local data = PlayerDataService.get(player)
+	if not data or not TrainingRules.certificateDue(data, course) then
+		return
+	end
+	local saved = PlayerDataService.update(player, function(save)
+		TrainingRules.seen(save, course)
+	end)
+	if saved then
+		send(player, course)
+	end
 end
 
 local function onForklift(player: Player, event: ForkliftTasks.Event)
@@ -309,11 +332,14 @@ function TrainingService.Start()
 			start(player, course)
 		elseif action == "Leave" and sessions[player] and sessions[player].course == course then
 			stop(player, "The stages you passed are kept")
+		elseif action == "Seen" then
+			certificateSeen(player, course)
 		end
 	end)
 	-- The player is leaving: their forklift goes (the stages passed are saved already).
 	local function gone(player: Player)
 		sentAt[player] = nil
+		justPassed[player] = nil
 		if sessions[player] then
 			sessions[player] = nil
 			ForkliftLink.finish(player)

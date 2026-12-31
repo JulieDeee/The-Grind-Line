@@ -24,6 +24,7 @@ local Workspace = game:GetService("Workspace")
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Porches = require(ReplicatedStorage.Shared.Config.Porches)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local GuideRoute = require(ReplicatedStorage.Shared.Util.GuideRoute)
@@ -37,8 +38,8 @@ local NavigationController = {}
 local DOT_SPACING = 3 -- studs between trail dots
 local MAX_DOTS = 70 -- trail shown at most this far ahead (~210 studs)
 local REPATH_SECONDS = 0.6 -- how often to check whether the route needs redrawing
-local REPATH_MOVED = 25 -- with no walking route at all: look again once the player has moved this far
 local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
+local LANDING = 20 -- studs below a jumping player: how far down the ground is looked for
 local PIN_HEIGHT = 9
 local LABEL_FADE = 8 -- (Level 11 fix 7) how fast the pin's label fades out over the HUD, and back
 local TAG_TEXT = 15 -- the pin label's text size at the HUD's full scale (shrinks with it on phones)
@@ -90,6 +91,7 @@ local routeStart = 1 -- first route point still ahead of the player
 local routeVia: any = nil -- the place near the job the route walks to, when the job itself can't be
 local routeWhole = false -- it's walked all the way
 local routeStraight = false -- no walking route at all: the dots point straight at the job
+local routeTries = 0 -- how many times in a row that came out
 local offRoute = 0 -- how far the player is from the nearest trail point
 
 local function rootPart(): BasePart?
@@ -127,6 +129,7 @@ local function clearGuide()
 	routeVia = nil
 	routeWhole = false
 	routeStraight = false
+	routeTries = 0
 end
 
 local doorPassed: string? = nil -- the job (its call id) whose unit door the player has reached
@@ -368,8 +371,10 @@ local function computeRoute(from: Vector3, target: Vector3)
 		Costs = PATH_COSTS,
 	}
 	local tightAgent = table.clone(agent)
+	local dogs = false
 	if job and job.leading and DogWalks.WALKS[job.jobId] then
 		agent.Costs = OUTDOOR_COSTS -- (the tight search keeps the doors: the way out, if the player is indoors)
+		dogs = true
 	end
 	local path = PathfindingService:CreatePath(agent)
 	tightAgent.AgentRadius = 1 -- a person's own width: doors under 3.5 studs, a gap beside a car
@@ -429,10 +434,18 @@ local function computeRoute(from: Vector3, target: Vector3)
 		wanted = function()
 			return guide ~= nil and guide == mine and job ~= nil
 		end,
+		roomy = dogs,
+		porch = Porches.way,
+		round = Porches.round,
 	}
+	-- on foot, from the ground, never from the height of a jump
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local below = if humanoid and not humanoid.Sit
+		then Workspace:Raycast(from, Vector3.new(0, -LANDING, 0), down)
+		else nil
 	local plan = GuideRoute.plan(
 		world,
-		{ x = from.X, y = from.Y, z = from.Z },
+		{ x = from.X, y = GuideRoute.footing(from.Y, below and below.Position.Y), z = from.Z },
 		{ x = target.X, y = target.Y, z = target.Z },
 		routeVia
 	)
@@ -444,6 +457,7 @@ local function computeRoute(from: Vector3, target: Vector3)
 	routeVia = plan.via
 	routeWhole = plan.whole
 	routeStraight = plan.straight
+	routeTries = if plan.straight then routeTries + 1 else 0
 	route = {}
 	for _, p in plan.points do
 		table.insert(route, onGround(Vector3.new(p.x, p.y, p.z), ignore))
@@ -733,7 +747,11 @@ function NavigationController.Start()
 					areasChanged
 					or atVia
 					or routeFrom == nil
-					or (routeStraight and moved > REPATH_MOVED)
+					or (routeStraight and GuideRoute.again(
+						moved,
+						(current.target - pos).Magnitude,
+						routeTries
+					))
 					or (not routeStraight and offRoute > OFF_ROUTE)
 					or moved > REPLAN_TRAVELLED
 				then

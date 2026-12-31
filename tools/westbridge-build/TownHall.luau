@@ -116,6 +116,33 @@ local function band(m, name, y0, y1, out)
 	WB.rect(m, name, x1, z0, x1 + out, z1, y0, y1, STONE)
 end
 
+-- (QA's Level 15 play-through, 2026-12-31: walked at the wall from a hedge bed, a body climbed onto a ground-floor
+-- window sill, 5.4 up, and couldn't walk off; from the east bed it climbed the corner's quoins to the belt course,
+-- and from the portico deck onto the sills there.) A flat invisible face in front of each front ground-floor sill
+-- (the beds' and the deck's) and of the two front corners' quoins, so there's nothing to climb, higher than a jump
+-- reaches. The camera, clicks, the window pole and the guide's checks go through them (CanQuery off).
+local function climbGuards(t)
+	local made = 0
+	local function guard(x0, x1, z0, z1, y1)
+		local p = WB.rect(t, "ClimbGuard", x0, z0, x1, z1, WALK_Y, y1, { transparency = 1, shadow = false })
+		p.CanQuery, p.CanTouch = false, false
+		made += 1
+	end
+	for _, f in faces() do
+		local o = f.o
+		if o.kind == "window" and f.n.Z > 0.5 and o.y < CEIL then
+			-- in front of the sill trim() makes: o.w + 0.8 wide, 0.5 out
+			guard(f.at.X - o.w / 2 - 0.4, f.at.X + o.w / 2 + 0.4, FRONT_Z + 0.5, FRONT_Z + 0.6, 11)
+		end
+	end
+	-- the quoins stand 0.25 out, the base course 0.35: just in front of it, up to the belt course
+	for _, sx in { -1, 1 } do
+		local cx = CX + sx * HW
+		guard(math.min(cx - sx * 3.0, cx + sx * 0.25), math.max(cx - sx * 3.0, cx + sx * 0.25), FRONT_Z + 0.35, FRONT_Z + 0.45, CEIL)
+	end
+	return made
+end
+
 local function trim(m)
 	local t = WB.model(m, "StoneTrim")
 	band(t, "BaseCourse", 0, FLOOR0, 0.35)
@@ -149,6 +176,7 @@ local function trim(m)
 			Build.merge(t, "Quoins", parts, true)
 		end
 	end
+	climbGuards(t)
 	return t
 end
 
@@ -309,27 +337,71 @@ local function counter(parent, x0, x1, z, depth, facing)
 	return c
 end
 
-local function shelves(parent, x0, z0, x1, z1, seed)
-	-- a tall records shelf with rows of archive boxes
+-- A records shelf's frame, so no box stands on air (QA, version 155: rows 2 to 4 had nothing under them, and the
+-- first stood 0.35 over the floor): a plinth from the floor to the first row, a 0.1 board under each row above it,
+-- a top board level with the back panel's top, and an end board 0.06 thick at each end, 0.02 in from the shelf's
+-- end (the west wall's plaster is flush with it), as deep as the boxes (a window's inside trim stands behind the
+-- panel at the east end), from the floor's top to the top. `along`: the shelf runs along x. a0..a1 along it (the
+-- back panel's ends); t0..t1 across it, the boxes' side; rows: the rows' bottoms, lowest first. All in the shelf's
+-- wood and walk-through, as the boxes are, so the floor's sweep and its stops don't change. Returns how many parts.
+local FLOOR_TOP = FLOOR0 + 0.05 -- the hall's floor top (2.65, read in Studio 2026-12-28)
+local function shelfFrame(s, along, a0, a1, t0, t1, rows, wood)
+	local look = { color = wood.color, finish = wood.finish, collide = false }
+	local n = 0
+	local function R(name, aa0, aa1, tt0, tt1, y0, y1)
+		if along then
+			WB.rect(s, name, aa0, tt0, aa1, tt1, y0, y1, look)
+		else
+			WB.rect(s, name, tt0, aa0, tt1, aa1, y0, y1, look)
+		end
+		n += 1
+	end
+	local top = FLOOR0 + 9
+	R("Plinth", a0, a1, t0, t1, FLOOR_TOP, rows[1])
+	for i = 2, #rows do
+		R("Board", a0, a1, t0, t1, rows[i] - 0.1, rows[i])
+	end
+	R("Board", a0, a1, t0, t1, top - 0.1, top)
+	R("EndBoard", a0 + 0.02, a0 + 0.08, t0, t1, FLOOR_TOP, top)
+	R("EndBoard", a1 - 0.08, a1 - 0.02, t0, t1, FLOOR_TOP, top)
+	return n
+end
+
+local function shelves(parent, x0, z0, x1, z1, seed, out)
+	-- a tall records shelf with rows of archive boxes. `out`: the side the boxes stand on, the room's,
+	-- -1 or +1 along the shelf's thin axis (2026-12-28, Gameplay's find: the back wall's shelf put its
+	-- boxes on the wall's side, inside the wall and out through it beside two windows)
 	local s = WB.model(parent, "RecordsShelf")
 	local r = Random.new(seed)
 	local wood = { color = rgb(96, 66, 44), finish = F.Hardwood }
 	WB.rect(s, "Back", x0, z0, x1, z1, FLOOR0, FLOOR0 + 9, wood)
 	local along = (x1 - x0) > (z1 - z0)
+	local rows = {}
 	for y = FLOOR0 + 0.4, FLOOR0 + 8.0, 1.9 do
+		table.insert(rows, y)
 		local n = math.floor((along and (x1 - x0) or (z1 - z0)) / 1.3)
 		for i = 0, n - 1 do
 			if r:NextNumber() < 0.85 then
 				local c = ({ rgb(196, 176, 140), rgb(176, 156, 120), rgb(210, 196, 166), rgb(120, 140, 160) })[r:NextInteger(1, 4)]
 				if along then
 					local x = x0 + 0.65 + i * 1.3
-					WB.rect(s, "Box", x - 0.55, z0 - 1.0, x + 0.55, z0, y, y + 1.3, { color = c, collide = false })
+					local b0 = if out > 0 then z1 else z0 - 1.0
+					WB.rect(s, "Box", x - 0.55, b0, x + 0.55, b0 + 1.0, y, y + 1.3, { color = c, collide = false })
 				else
 					local z = z0 + 0.65 + i * 1.3
-					WB.rect(s, "Box", x1, z - 0.55, x1 + 1.0, z + 0.55, y, y + 1.3, { color = c, collide = false })
+					local b0 = if out > 0 then x1 else x0 - 1.0
+					WB.rect(s, "Box", b0, z - 0.55, b0 + 1.0, z + 0.55, y, y + 1.3, { color = c, collide = false })
 				end
 			end
 		end
+	end
+	-- the frame round the boxes (QA, version 155)
+	if along then
+		local b0 = if out > 0 then z1 else z0 - 1.0
+		shelfFrame(s, true, x0, x1, b0, b0 + 1.0, rows, wood)
+	else
+		local b0 = if out > 0 then x1 else x0 - 1.0
+		shelfFrame(s, false, z0, z1, b0, b0 + 1.0, rows, wood)
 	end
 	return s
 end
@@ -406,8 +478,8 @@ local function interior(m)
 	-- records room (west): shelving round the walls, a records desk
 	local rec = WB.model(inside, "RecordsRoom")
 	local rx0 = CX - HW + 1
-	shelves(rec, rx0, BACK_Z + 1, west - 1.5, BACK_Z + 1.5, 31)
-	shelves(rec, rx0, FRONT_Z - 1.5, west - 1.5, FRONT_Z - 1, 32)
+	shelves(rec, rx0, BACK_Z + 1, west - 1.5, BACK_Z + 1.5, 31, 1) -- the back wall's: boxes toward the room (+Z)
+	shelves(rec, rx0, FRONT_Z - 1.5, west - 1.5, FRONT_Z - 1, 32, -1) -- the front wall's: boxes toward the room (-Z)
 	counter(rec, rx0 + 8, rx0 + 16, CZ, 2.4, 1)
 	signBoard(rec, west + 0.55, CZ - 4, west + 0.65, CZ + 4, FLOOR0 + 11.8, FLOOR0 + 13.4, Enum.NormalId.Right, "RECORDS")
 	servicePoint(rec, rx0 + 8, CZ + 1.4, rx0 + 16, CZ + 4.5, "Records")
@@ -532,6 +604,94 @@ function TownHall.build()
 	interior(m)
 	grounds(m)
 	return m, WB.finish(m)
+end
+
+-- (2026-12-28, Gameplay's find in docs/gameplay/LEVEL_15_BUILD.md) The place as it stands, without rebuilding
+-- the hall: the back wall's records shelf has its boxes behind its back panel, inside the wall (z -506 to
+-- -505) and out through it beside two windows. Each goes to the room's side of the panel, where shelves()
+-- now puts it: moved +Z by the panel's depth and its own (1.5), keeping its x, height, size and colour, so
+-- the shelf is as a rebuild would make it. Nothing is added or taken out; the front shelf is right already.
+-- A second run moves nothing. Returns a report.
+function TownHall.recordsBoxesIn()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local th = workspace.Westbridge.Commons.TownHall
+	local rec = th:FindFirstChild("RecordsRoom", true)
+	assert(rec, "TownHall.recordsBoxesIn: no RecordsRoom")
+	local moved, kept = 0, 0
+	for _, s in rec:GetChildren() do
+		local back = s.Name == "RecordsShelf" and s:FindFirstChild("Back")
+		-- the back wall's shelf only: its panel is at BACK_Z + 1 to + 1.5
+		if back and math.abs(back.Position.Z - (BACK_Z + 1.25)) < 0.1 then
+			local pz0 = back.Position.Z - back.Size.Z / 2
+			local pz1 = back.Position.Z + back.Size.Z / 2
+			for _, b in s:GetChildren() do
+				if b.Name == "Box" and b:IsA("BasePart") then
+					if b.Position.Z + b.Size.Z / 2 <= pz0 + 0.01 then
+						b.CFrame += V(0, 0, (pz1 - pz0) + b.Size.Z)
+						moved += 1
+					else
+						kept += 1
+					end
+				end
+			end
+		end
+	end
+	return string.format("Town Hall's back records shelf: %d boxes moved to the room's side, %d already there", moved, kept)
+end
+
+-- (QA, version 155: the records shelves' boxes stand on air) The place as it stands: each records shelf gets the
+-- frame shelves() now builds (a plinth, a board under each row above it, a top board, two end boards), read from
+-- its own back panel and boxes. Nothing moves and nothing comes out; a shelf that has its boards already is left.
+-- Returns a report.
+function TownHall.recordsBoards()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local th = workspace.Westbridge.Commons.TownHall
+	local rec = th:FindFirstChild("RecordsRoom", true)
+	assert(rec, "TownHall.recordsBoards: no RecordsRoom")
+	local wood = { color = rgb(96, 66, 44), finish = F.Hardwood }
+	local done, added, already = 0, 0, 0
+	for _, s in rec:GetChildren() do
+		local back = s.Name == "RecordsShelf" and s:FindFirstChild("Back")
+		if back and (s:FindFirstChild("Board") or s:FindFirstChild("Plinth")) then
+			already += 1
+		elseif back then
+			local along = back.Size.X > back.Size.Z
+			local bp, bs = back.Position, back.Size
+			local a0 = if along then bp.X - bs.X / 2 else bp.Z - bs.Z / 2
+			local a1 = if along then bp.X + bs.X / 2 else bp.Z + bs.Z / 2
+			local t0, t1, seen, rows = math.huge, -math.huge, {}, {}
+			for _, b in s:GetChildren() do
+				if b.Name == "Box" and b:IsA("BasePart") then
+					local c = if along then b.Position.Z else b.Position.X
+					local h = (if along then b.Size.Z else b.Size.X) / 2
+					t0, t1 = math.min(t0, c - h), math.max(t1, c + h)
+					local y = math.floor((b.Position.Y - b.Size.Y / 2) * 100 + 0.5) / 100
+					if not seen[y] then
+						seen[y] = true
+						table.insert(rows, y)
+					end
+				end
+			end
+			if #rows > 0 then
+				table.sort(rows)
+				added += shelfFrame(s, along, a0, a1, t0, t1, rows, wood)
+				done += 1
+			end
+		end
+	end
+	return string.format("Town Hall's records shelves: %d given their boards (%d parts), %d had them already", done, added, already)
+end
+
+-- (QA's Level 15 play-through, 2026-12-31) The place as it stands: the climb guards trim() now makes, added to the
+-- hall's StoneTrim. Nothing moves and nothing comes out; a hall that has them already is left. Returns a report.
+function TownHall.climbGuards()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local t = workspace.Westbridge.Commons.TownHall:FindFirstChild("StoneTrim")
+	assert(t, "TownHall.climbGuards: no StoneTrim")
+	if t:FindFirstChild("ClimbGuard") then
+		return "Town Hall's climb guards: there already, nothing added"
+	end
+	return string.format("Town Hall's climb guards: %d added", climbGuards(t))
 end
 
 return TownHall

@@ -15,6 +15,9 @@
 -- as the flush light instead. A model's front is its -Z, as the furniture's; it's turned to face its
 -- spec's way and scaled to fit the spec's box (larger or smaller, never stretched), with its back to
 -- the wall, its foot on the floor and its middle across.
+--
+-- While a drawing is up, the home's own door handles on this screen show the rooms' metal
+-- (Interiors.DOORS, InteriorLayout.doorMetal); clear puts them back as the building has them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -139,6 +142,7 @@ local function makeProp(s: Spec, floorCf: CFrame, top: number, getProp: (string)
 				if d:IsA("MeshPart") then d.TextureID = "" end
 				d.Material = plainMaterial or Enum.Material.SmoothPlastic
 				d.Color = rgb(plain.color)
+				d.Reflectance = plain.reflectance or 0
 			end
 		elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Light")
 			or (plain and (d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture")))
@@ -231,6 +235,100 @@ local function makeLight(s: Spec, parent: BasePart, floorCf: CFrame, top: number
 	end
 end
 
+-- The home's own door handles in the rooms' metal while the drawing is up (Interiors.DOORS; Julie's yes,
+-- 2026-12-28). They're the building's parts: each one's colour, material and shine are kept here, and clear
+-- puts them back. A part that streams out comes back as the server has it.
+type Was = { color: Color3, material: Enum.Material, reflectance: number }
+local doorsWere: { [string]: { [BasePart]: Was } } = {}
+
+local function paint(p: BasePart, finish: any, was: { [BasePart]: Was })
+	if not was[p] then
+		was[p] = { color = p.Color, material = p.Material, reflectance = p.Reflectance }
+	end
+	local ok, material = pcall(function()
+		return (Enum.Material :: any)[finish.material]
+	end)
+	p.Material = if ok and material then material else Enum.Material.SmoothPlastic
+	p.Color = rgb(finish.color)
+	p.Reflectance = finish.reflectance or 0
+end
+
+local function homeOf(inst: Instance): Model?
+	local p = inst.Parent
+	while p do
+		if p:IsA("Model") and p:HasTag("Home") then return p end
+		p = p.Parent
+	end
+	return nil
+end
+
+local function paintDoors(homeId: string, floor: BasePart, plan: any, record: any?, mirrored: boolean)
+	local home = homeOf(floor)
+	if not home then return end
+	local was: { [BasePart]: Was } = {}
+	doorsWere[homeId] = was
+	local D = InteriorLayout.DOORS
+	local floorCf = floor.CFrame
+	for _, d in home:GetDescendants() do
+		if d:IsA("Model") and d.Name == "RoomDoor" then
+			-- a room door: where its doorway is in the plan says which metal (its head, over the opening's middle)
+			local handles: { BasePart } = {}
+			for _, c in d:GetChildren() do
+				if c:IsA("BasePart") and table.find(D.room, c.Name) then table.insert(handles, c) end
+			end
+			if #handles > 0 then
+				local head = d:FindFirstChild("Head")
+				local at = if head and head:IsA("BasePart") then head.Position else handles[1].Position
+				local q = floorCf:PointToObjectSpace(at)
+				local finish = InteriorLayout.doorMetal(plan, record, if mirrored then -q.X else q.X, q.Z)
+				for _, h in handles do paint(h, finish, was) end
+			end
+		elseif d:IsA("Model") and d:HasTag("HomeDoor") then
+			-- the front door: of each pair, the inside one. The kit's door (Pieces.door) is built in a frame whose
+			-- +Z is out of the wall, and its Hinge part has that frame and turns with the leaf when the testers'
+			-- entry swings it open (HomeTestEntry), so in the hinge's own frame the inside one is always the lower
+			-- Z, open or shut. (Nearest the home's middle only for a door with no hinge: with the door open, the
+			-- outside one can be the nearer.) A pair that isn't two leaves the whole door as it is.
+			local hinge = d:FindFirstChild("Hinge")
+			local function off(p: BasePart): number
+				if hinge and hinge:IsA("BasePart") then
+					return hinge.CFrame:PointToObjectSpace(p.Position).Z
+				end
+				local v = floorCf:PointToObjectSpace(p.Position)
+				return v.X * v.X + v.Z * v.Z
+			end
+			local byName: { [string]: { BasePart } } = {}
+			for _, c in d:GetDescendants() do
+				if c:IsA("BasePart") and table.find(D.front, c.Name) then
+					byName[c.Name] = byName[c.Name] or {}
+					table.insert(byName[c.Name], c)
+				end
+			end
+			local inside: { BasePart } = {}
+			for _, name in D.front do
+				local two = byName[name]
+				if not two or #two ~= 2 then
+					table.clear(inside)
+					break
+				end
+				table.insert(inside, if off(two[1]) < off(two[2]) then two[1] else two[2])
+			end
+			local finish = InteriorLayout.doorMetal(plan, record)
+			for _, p in inside do paint(p, finish, was) end
+		end
+	end
+end
+
+local function unpaintDoors(homeId: string)
+	local was = doorsWere[homeId]
+	doorsWere[homeId] = nil
+	for p, w in was or {} do
+		if p.Parent then
+			p.Color, p.Material, p.Reflectance = w.color, w.material, w.reflectance
+		end
+	end
+end
+
 -- Draws `homeId`'s inside, replacing any drawing of it on this screen. `floor` is the home's
 -- HomeFloor part for the storey (HomePlans' frame: its middle, its top); `pieces` the furniture and
 -- decorations in their places, if any ({ ["<room>.<place>"] = model name }). Nothing here waits, so
@@ -274,14 +372,16 @@ function InteriorDraw.draw(homeId: string, owner: number, floor: BasePart, plan:
 		end
 	end
 	home.Parent = root()
+	paintDoors(homeId, floor, plan, record, mirrored)
 	return home
 end
 
--- Takes `homeId`'s drawing off this screen.
+-- Takes `homeId`'s drawing off this screen, and puts its door handles back as the building has them.
 function InteriorDraw.clear(homeId: string)
 	local f = Workspace:FindFirstChild("Interiors")
 	local home = f and f:FindFirstChild(homeId)
 	if home then home:Destroy() end
+	unpaintDoors(homeId)
 end
 
 return InteriorDraw

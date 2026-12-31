@@ -7,7 +7,11 @@
 
 local Places = {}
 
-export type Place = { name: string, detail: string }
+export type Place = {
+	name: string,
+	detail: string,
+	to: string?, -- a way there: a Config/Messages PLACES entry
+}
 export type Section = { id: string, name: string, places: { Place } }
 
 -- District ids in Maps order: by `order`, then the level that opens them, then name.
@@ -33,15 +37,23 @@ end
 Places.ordered = ordered
 
 -- Maps: each district the player has reached, the one they're in first, with the places open at
--- their level. A district with none isn't listed.
-function Places.sections(districts: any, level: number, here: string?): { Section }
+-- their level. A district with none isn't listed. `extras`: places that come with a feature, by
+-- district, after its own.
+function Places.sections(
+	districts: any,
+	level: number,
+	here: string?,
+	extras: { [string]: { any } }?
+): { Section }
 	local out: { Section } = {}
 	for _, id in ordered(districts) do
 		local d = districts[id]
-		local places = {}
-		for _, p in d.places or {} do
-			if level >= (p.level or d.unlockLevel) then
-				table.insert(places, { name = p.name, detail = p.detail })
+		local places: { Place } = {}
+		for _, list in { d.places or {}, extras and extras[id] or {} } do
+			for _, p in list do
+				if level >= (p.level or d.unlockLevel) then
+					table.insert(places, { name = p.name, detail = p.detail, to = p.to })
+				end
 			end
 		end
 		if #places > 0 then

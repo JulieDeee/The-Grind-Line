@@ -22,6 +22,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HudLayout = require(ReplicatedStorage.Shared.Util.HudLayout)
 local JobBar = require(ReplicatedStorage.Shared.Util.JobBar)
 local JobCard = require(ReplicatedStorage.Shared.Util.JobCard)
+local PropertyPages = require(ReplicatedStorage.Shared.Util.PropertyPages)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -64,6 +65,7 @@ local TITLE_SIZE = 16
 -- One line only with a tenth of the width to spare: on phones the HUD is scaled down, and small text
 -- can come out a little wider than measured.
 local TITLE_FIT = 0.9
+local QUIT_WIDTH, LATER_WIDTH = 78, 128 -- Quit's, and "Carry on later"'s in its place
 
 -- (Julie's playtest of 2026-12-20, section 7) "Job · Customer" on one line when it fits the card,
 -- else the customer on the next line, so a name is never cut off or split; a long title wraps.
@@ -78,6 +80,16 @@ local function titleLine(title: string, who: string): string
 		return one
 	end
 	return `{title}\n{who}`
+end
+
+-- (Julie, 2026-12-28) "Step 2 of 5  ·  Wash the windows  ·  3 of 10 windows" on one line; where that's too long
+-- the count is said shorter ("3 of 10"), so its last word is never on a line alone and the card keeps its height.
+local STATUS_SIZE = 13
+local function countOn(what: string, count: string, brief: string?): string
+	local one = `{what}  ·  {count}`
+	local width =
+		TextService:GetTextSize(one, STATUS_SIZE, Theme.Fonts.Medium, Vector2.new(math.huge, math.huge)).X
+	return if brief and width > (TRACKER_WIDTH - 2 * TRACKER_PAD) * TITLE_FIT then brief else count
 end
 
 local function pill(name: string, order: number, parent: Instance): Frame
@@ -202,7 +214,7 @@ local function buildBar(tracker: Frame)
 		name.Text = if laid.name then laid.name.text else ""
 		name.TextSize = if laid.name then laid.name.size else JobBar.TEXT
 		place(count, laid.count, 24)
-		count.Text = words.count or ""
+		count.Text = laid.said or ""
 		place(tip, laid.tip, 24)
 		tip.Text = words.tip or ""
 		tip.TextColor3 = if words.late then C.OffWhite else C.Gold
@@ -514,7 +526,7 @@ local function buildHud()
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = "",
 		Font = Theme.Fonts.Medium,
-		TextSize = 13,
+		TextSize = STATUS_SIZE,
 		TextColor3 = C.OffWhite,
 		TextWrapped = true,
 		Parent = tracker,
@@ -579,13 +591,13 @@ local function buildHud()
 	local moveOnButton = button("MoveOn", "Next step  ›", C.Emerald)
 	moveOnButton.AnchorPoint = Vector2.new(0, 0.5)
 	moveOnButton.Position = UDim2.fromScale(0, 0.5)
-	moveOnButton.Size = UDim2.new(1, -86, 0, 32)
+	moveOnButton.Size = UDim2.new(1, -(QUIT_WIDTH + 8), 0, 32)
 	moveOnButton.Visible = false
 	moveOnButton.Parent = actions
 	local quitButton = button("Quit", "Quit", C.Navy3)
 	quitButton.AnchorPoint = Vector2.new(1, 0.5)
 	quitButton.Position = UDim2.fromScale(1, 0.5)
-	quitButton.Size = UDim2.fromOffset(78, 32)
+	quitButton.Size = UDim2.fromOffset(QUIT_WIDTH, 32)
 	quitButton.TextColor3 = C.OffWhite
 	quitButton.Parent = actions
 	local quitStroke = Instance.new("UIStroke")
@@ -593,6 +605,13 @@ local function buildHud()
 	quitStroke.Transparency = 0.4
 	quitStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	quitStroke.Parent = quitButton
+	-- (Level 15) On the way to a stop of a whole property "Carry on later" is in Quit's place. It costs
+	-- nothing, so it isn't red; nothing's beside it then.
+	local function nameQuit(words: string, free: boolean)
+		quitButton.Text = words
+		quitButton.Size = UDim2.fromOffset(if free then LATER_WIDTH else QUIT_WIDTH, 32)
+		quitStroke.Color = if free then C.OffWhite else C.Danger
+	end
 
 	local bar = buildBar(tracker)
 	-- Room for a finger over each of the card's small buttons on a touch screen, drawn no bigger.
@@ -677,7 +696,21 @@ local function buildHud()
 	abandonButton.Size = UDim2.new(0.5, -5, 1, 0)
 	abandonButton.ZIndex = 22
 	abandonButton.Parent = confirmButtons
-	confirm.Parent = gui
+	-- (2026-12-27) On a layer of its own: on a phone the driving buttons (the pickup's and the forklift's,
+	-- layer 6) covered part of "Abandon Job". Still under the phone (10).
+	local question = Instance.new("ScreenGui")
+	question.Name = "HudQuestion"
+	question.ResetOnSpawn = false
+	question.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	question.DisplayOrder = 8
+	local questionScale = Instance.new("UIScale")
+	questionScale.Scale = uiScale.Scale
+	questionScale.Parent = question
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(function()
+		questionScale.Scale = uiScale.Scale
+	end)
+	confirm.Parent = question
+	question.Parent = player:WaitForChild("PlayerGui")
 
 	-- Short message (top-center, under the job card), e.g. "+1 ★ · Mrs. Henderson's garden cleanup is done"
 	local toast = label({
@@ -821,7 +854,7 @@ local function buildHud()
 		l.Parent = reward
 		return l
 	end
-	centered(
+	local rewardKind = centered(
 		1,
 		16,
 		{ Text = "JOB COMPLETE", TextColor3 = C.Emerald, TextSize = 13, Font = Theme.Fonts.Heavy }
@@ -878,6 +911,8 @@ local function buildHud()
 	local _, rewardBase = line(1, "Base pay")
 	local rewardTipName, rewardTip = line(2, "Customer tip")
 	local _, rewardQuality = line(3, "Quality")
+	-- (Level 15) the last stop of a whole property: what they all paid
+	local rewardAllName, rewardAll = line(4, "")
 	local rewardExtras = Instance.new("Frame")
 	rewardExtras.LayoutOrder = 5
 	rewardExtras.BackgroundTransparency = 1
@@ -950,6 +985,7 @@ local function buildHud()
 		actions = actions,
 		moveOnButton = moveOnButton,
 		quitButton = quitButton,
+		nameQuit = nameQuit,
 		moveOnReach = moveOnReach,
 		quitReach = quitReach,
 		barMoveOn = bar.moveOn,
@@ -970,6 +1006,9 @@ local function buildHud()
 		rewardTipName = rewardTipName,
 		rewardTip = rewardTip,
 		rewardQuality = rewardQuality,
+		rewardKind = rewardKind,
+		rewardAllName = rewardAllName,
+		rewardAll = rewardAll,
 		toast = toast,
 		reward = reward,
 		rewardTitle = rewardTitle,
@@ -1259,7 +1298,14 @@ function HudController.Start()
 	-- server). Jobs with several steps say which step: "Step 2 of 4 · Rake the leaves · 40%".
 	local lastStep = 0
 	local deliveryLine: string? = nil -- what to do now on a delivery; the tip's time goes under it
-	local function setProgress(step: number, cleared: number, needed: number, minimum: number?)
+	-- `count`: what the server counts in place of the percentage, windows or the last pieces (JobBar.counted).
+	local function setProgress(
+		step: number,
+		cleared: number,
+		needed: number,
+		minimum: number?,
+		count: unknown
+	)
 		local current = job
 		local def = current and Jobs[current.jobId]
 		local steps = if def then def.steps else {}
@@ -1301,6 +1347,11 @@ function HudController.Start()
 		what =
 			string.gsub(what, "{place}", if current and current.place then current.place else "the customer")
 		local hint = if stepDef and stepDef.hint then stepDef.hint else "100% earns a bigger tip"
+		local clean = if canMoveOn then JobBar.clean(count) else nil
+		if clean then
+			hint = `{clean}  ·  {hint}` -- (Julie, 2026-12-29) the percentage above, the windows here
+		end
+		local counted, brief = JobBar.counted(count, canMoveOn)
 		sayOnBar(JobBar.work({
 			label = what,
 			kind = stepDef and stepDef.kind,
@@ -1315,6 +1366,9 @@ function HudController.Start()
 			moveOn = if canMoveOn then hud.moveOnButton.Text else nil,
 			full = if current and current.dueAt then current.dueAt - os.clock() else nil,
 			smaller = if current and current.dueAt then current.lateAt - os.clock() else nil,
+			at = if current and current.stop then PropertyPages.at(current.stop) else nil,
+			count = counted,
+			brief = brief,
 		}))
 		if stepCount > 1 then
 			what = `Step {step} of {stepCount}  ·  {what}`
@@ -1326,7 +1380,8 @@ function HudController.Start()
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			elseif stepDef and stepDef.kind == "Forklift" then `{cleared} of {needed}` -- (Level 14) pallets
-			else `{math.floor(fraction * 100)}%`
+			elseif counted then countOn(what, counted, brief) -- (Julie, 2026-12-28) "3 of 10 windows"
+			else JobBar.percent(cleared, needed)
 		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
 		deliveryLine = nil
 		if fraction >= 1 and step >= stepCount then
@@ -1363,20 +1418,26 @@ function HudController.Start()
 			setStatus(`{what}  ·  {done}`)
 		end
 	end
-	Net.event("JobProgress").OnClientEvent
-		:Connect(
-			function(step: unknown, cleared: unknown, needed: unknown, _refused: unknown, minimum: unknown)
-				if
-					job
-					and job.phase == "Working"
-					and type(step) == "number"
-					and type(cleared) == "number"
-					and type(needed) == "number"
-				then
-					setProgress(step, cleared, needed, tonumber(minimum))
-				end
-			end
+	Net.event("JobProgress").OnClientEvent:Connect(
+		function(
+			step: unknown,
+			cleared: unknown,
+			needed: unknown,
+			_refused: unknown,
+			minimum: unknown,
+			count: unknown
 		)
+			if
+				job
+				and job.phase == "Working"
+				and type(step) == "number"
+				and type(cleared) == "number"
+				and type(needed) == "number"
+			then
+				setProgress(step, cleared, needed, tonumber(minimum), count)
+			end
+		end
+	)
 
 	-- Next step / Finish job: the server checks the minimum again.
 	local function moveOn()
@@ -1402,7 +1463,10 @@ function HudController.Start()
 	hud.barReach.Activated:Connect(moveOnFromBar)
 	-- Quit: ask first. Only "Abandon Job" sends the quit (the server takes the star once).
 	local function askQuit()
-		if job then
+		if job and job.stop and job.stop.free then
+			-- (Level 15) on the way to a whole property's next stop: "Carry on later" costs nothing either
+			Net.event("JobCommand"):FireServer("Later")
+		elseif job then
 			hud.confirm.Visible = true
 			popAnim(hud.confirm :: any, nil)
 		elseif course then
@@ -1452,9 +1516,18 @@ function HudController.Start()
 		hud.tracker.Visible = false
 		-- Under "JOB COMPLETE", so the job's own name reads right whatever it is: "Mrs. Becker's
 		-- storefront windows", "Mr. Brooks's fence painting".
-		hud.rewardTitle.Text = if npc
+		-- (Level 15) A stop has a place's name, so it stays as it's written; over it, how many are done.
+		local stop: PropertyPages.At? = if type(r.stop) == "table" then r.stop else nil
+		hud.rewardKind.Text = if stop then string.upper(PropertyPages.done(stop)) else "JOB COMPLETE"
+		hud.rewardTitle.Text = if npc and not stop
 			then `{npc.displayName}'s {string.lower(def.displayName)}`
 			else def.displayName
+		local allName, all = nil, nil
+		if stop then
+			allName, all = PropertyPages.all(stop, Format.cash)
+		end
+		hud.rewardAllName.Text, hud.rewardAll.Text = allName or "", all or ""
+		hud.rewardAllName.Parent.Visible = all ~= nil
 		local pay = tonumber(r.pay) or 0
 		local tip = tonumber(r.tip) or 0
 		hud.rewardPay.Text = `+{Format.cash(tonumber(r.total) or pay + tip)}`
@@ -1506,7 +1579,7 @@ function HudController.Start()
 		hud.trackerName.Text = titleLine(now.name, now.center)
 		hud.trackerPay.Text = ""
 		hud.trackerKind.Text = "TRAINING"
-		hud.quitButton.Text = "Leave"
+		hud.nameQuit("Leave", false)
 		hud.moveOnButton.Visible = false
 		hud.minTick.Visible = false
 		hud.shows.progress = true
@@ -1556,8 +1629,14 @@ function HudController.Start()
 		end
 		if current then
 			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
-			hud.trackerKind.Text = "ACTIVE ASSIGNMENT"
-			hud.quitButton.Text = "Quit"
+			local stop: PropertyPages.At? = if type(current.stop) == "table" then current.stop else nil
+			current.stop = stop
+			hud.trackerKind.Text = if stop then string.upper(PropertyPages.at(stop)) else "ACTIVE ASSIGNMENT"
+			if stop and stop.free then
+				hud.nameQuit(PropertyPages.LATER, true)
+			else
+				hud.nameQuit("Quit", false)
+			end
 			hud.trackerPay.Text = if def
 				then Format.cash((DogWalks.terms(def, tonumber(current.dogs))))
 				else ""
@@ -1572,20 +1651,26 @@ function HudController.Start()
 					tonumber(current.step) or 1,
 					cleared,
 					tonumber(current.needed) or 0,
-					tonumber(current.minimum)
+					tonumber(current.minimum),
+					current.count
 				)
 			else
 				lastStep = 0
 				deliveryLine = nil
 				hud.moveOnButton.Visible = false
 				setStatus(`📍 {headTo(current)}{workWords(current)}`)
-				sayOnBar(JobBar.travel(current.stopName or current.address))
+				sayOnBar(
+					if stop
+						then JobBar.travel(stop.stop, PropertyPages.at(stop))
+						else JobBar.travel(current.stopName or current.address)
+				)
 			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
 			local started = not previous or previous.phase ~= current.phase
 			if started or (previous :: any).callId ~= current.callId then
-				openCard(JobBar.NEW)
+				-- (Level 15: a little longer on the way to a stop, for "Carry on later")
+				openCard(if stop and stop.free then JobBar.LOOK else JobBar.NEW)
 			end
 			if started then
 				popAnim(hud.tracker :: any, if working then C.EmeraldDark else nil)

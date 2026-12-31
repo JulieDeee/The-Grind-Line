@@ -382,7 +382,7 @@ local function stop(rs: RunState, player: Player, note: string?)
 		part.status = "Left"
 		part.note = note
 	end
-	CallService.setPaused(player, nil)
+	CallService.endPause(player, rs.event.displayName)
 end
 
 -- A completion the server confirmed: the event's rewards, once per run, in one save update with
@@ -417,7 +417,7 @@ local function reward(rs: RunState, player: Player, part: Part)
 		after = Levels.ofData(data).level
 	end)
 	part.status = "Finished"
-	CallService.setPaused(player, nil)
+	CallService.endPause(player, event.displayName)
 	if given then
 		MetricsService.event(player, "EventFinished", 1, event.id) -- (10.1)
 		task.spawn(RetentionService.record, player, { "Event" }, `{event.id}-{rs.key}`) -- (10.4)
@@ -569,7 +569,7 @@ local function tickEvent(event: Event, t: number)
 			finishRun(rs)
 			-- Anyone still paused by the old run gets their calls back.
 			for player in rs.people do
-				CallService.setPaused(player, nil)
+				CallService.endPause(player, event.displayName)
 			end
 		end
 		rs = {

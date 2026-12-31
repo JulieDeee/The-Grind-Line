@@ -25,6 +25,9 @@ local status: TextLabel
 local note: TextLabel
 local list: Frame
 local built = false
+-- (Config/Helper) a tester's trial helper: on, off, or nil while there's no work for one (Level 15's switch)
+local trial: boolean? = nil
+local last: any = nil
 
 local function corner(parent: Instance, r: number)
 	local c = Instance.new("UICorner")
@@ -141,6 +144,7 @@ local function show(state: any)
 	if type(state) ~= "table" then
 		return
 	end
+	last = state
 	if not built then
 		build()
 	end
@@ -176,12 +180,30 @@ local function show(state: any)
 			send("Continue")
 		end)
 	end
+	local on = trial
+	if on ~= nil then
+		button(if on then "Trial helper: on (this visit)" else "Trial helper: off", order + 2, function()
+			Net.func("HelperAct"):InvokeServer("Trial", not on)
+		end)
+	end
+	panel.Size = UDim2.fromOffset(260, if on ~= nil then 240 else 210)
+end
+
+local function helper(state: any)
+	trial = if type(state) == "table" then state.trial else nil
+	if last then
+		show(last)
+	end
 end
 
 function TesterController.Start()
 	-- asking is harmless for non-testers: the server ignores them and never answers
 	Net.event("TesterSaveUpdate").OnClientEvent:Connect(show)
 	send("Hello")
+	Net.event("HelperUpdate").OnClientEvent:Connect(helper)
+	task.spawn(function()
+		helper(Net.func("GetHelper"):InvokeServer())
+	end)
 end
 
 return TesterController

@@ -1170,10 +1170,91 @@ local function statTiles(body: any, order: number, deps: Deps, stats: { { [strin
 	end
 end
 
--- The Running Clubs' medals in one row: tap for all of them in Achievements.
-local function medalRow(body: any, order: number, deps: Deps, set: { [string]: any }, onTap: () -> ())
+-- (Level 15) Rowing on the lake: `r` is Util/RowingCard's card. Below its level, one quiet line as for an event.
+local function rowingCard(body: any, order: number, deps: Deps, r: { [string]: any }, actions: Actions)
 	local kit, E = deps.kit, deps.kit.env
-	local card = Parts.panel(kit, body, "Medals", order, "TextButton")
+	local card = Parts.panel(kit, body, "Rowing", order)
+	kit.list(0).Parent = card
+	card:SetAttribute("Locked", r.locked)
+	local head = kit.make("Frame", {
+		Name = "Head",
+		BackgroundTransparency = 1,
+		Size = E.UDim2.new(1, 0, 0, 64),
+		LayoutOrder = 1,
+		Parent = card,
+	})
+	local pic = picture(
+		kit,
+		head,
+		{ locked = r.locked, glyph = "Rowing" } :: any,
+		E.UDim2.fromOffset(THUMB, THUMB),
+		Tokens.CORNER.Tile,
+		24
+	)
+	pic.AnchorPoint = E.Vector2.new(0, 0.5)
+	pic.Position = E.UDim2.new(0, 9, 0.5, 0)
+	local left = 9 + THUMB + 11
+	local text = Parts.box(kit, head, "Words", 1, { kit.list(2) })
+	text.AnchorPoint = E.Vector2.new(0, 0.5)
+	text.Position = E.UDim2.new(0, left, 0.5, 0)
+	text.Size = E.UDim2.new(1, -left - 10, 0, 0)
+	kit.text("Title", {
+		Name = "Name",
+		Text = "Rowing",
+		TextColor3 = kit.color(if r.locked then kit.surface.inkMuted else kit.surface.ink),
+		LayoutOrder = 1,
+		Parent = text,
+	})
+	kit.text("Min", {
+		Name = "Where",
+		Text = if r.locked then `Opens at Level {r.level}` else `{r.place} · any time`,
+		TextColor3 = kit.color(kit.surface.inkMuted),
+		LayoutOrder = 2,
+		Parent = text,
+	})
+	if r.locked then
+		return
+	end
+	detail(card, 2, deps, "Route", r.course.title, r.course.text)
+	detail(card, 3, deps, "Clock", r.reward.title, r.reward.text, r.reward.open).Name = "FitnessReward"
+	Parts.divider(kit, card, 9)
+	local points = Parts.box(kit, card, "Points", 10, { kit.padding(10, 13), kit.list(6) })
+	ends(kit, points, 1, `{rich(kit.surface.ink, r.points.now)} {r.points.of}`, r.rows, "Count")
+	Parts.bar(kit, points, 2, r.points.fraction, 8, Tokens.COLORS.Gold)
+	kit.text("Min", {
+		Name = "Note",
+		Text = r.points.note,
+		TextColor3 = kit.color(kit.surface.inkMuted),
+		LayoutOrder = 3,
+		Parent = points,
+	})
+	if r.medal then
+		detail(card, 6, deps, "Award", "Next medal", r.medal)
+	end
+	if r.directions ~= "None" then
+		local foot = Parts.box(kit, card, "Buttons", 20, { kit.padding(4, 10, 10) })
+		actionButton(kit, foot, 1, {
+			name = "Directions",
+			text = if r.directions == "Stop" then "Stop" else "Directions",
+			glyph = if r.directions == "Stop" then nil else "Arrow",
+			soft = r.directions == "Stop",
+			width = E.UDim.new(1, 0),
+			onTap = actions.rowDirections,
+		})
+	end
+end
+
+-- A set of medals in one row (the Running Clubs', rowing's): tap for all of them in Achievements.
+local function medalRow(
+	body: any,
+	order: number,
+	deps: Deps,
+	set: { [string]: any },
+	onTap: () -> (),
+	name: string?
+)
+	local kit, E = deps.kit, deps.kit.env
+	local card = Parts.panel(kit, body, name or "Medals", order, "TextButton")
 	kit.padding(10, Tokens.SPACE.M).Parent = card
 	kit.list(Tokens.SPACE.S).Parent = card
 	local line = Parts.box(kit, card, "Line", 1)
@@ -1217,8 +1298,10 @@ end
 -- Draws the Fitness tab into `body`.
 --   model: fitness (level, maxLevel, totalXp, fraction, xpLeft, xpInto, xpFor, isMax, speed,
 --     nextUnlock, slowest, fastest), jobPace (the speed a job sets now, or nil), stats, clubs (the
---     events that give Fitness XP), medals (nil until loaded)
---   actions: seeLevels(), open(id), seeMedals(), live(id, kind, label)
+--     events that give Fitness XP), rowing (Util/RowingCard; nil while rowing is off or not sent
+--     yet), medals and rowingMedals (nil until loaded)
+--   actions: seeLevels(), open(id), seeMedals(), rowDirections(), seeRowingMedals(),
+--     live(id, kind, label)
 function CommunityView.fitness(
 	body: any,
 	order: number,
@@ -1246,8 +1329,16 @@ function CommunityView.fitness(
 		eventList(body, order + 1, deps, model.clubs, actions, "Xp")
 		order += 2
 	end
+	if model.rowing then
+		rowingCard(body, order, deps, model.rowing, actions)
+		order += 1
+	end
 	if model.medals then
 		medalRow(body, order, deps, model.medals, actions.seeMedals)
+		order += 1
+	end
+	if model.rowing and model.rowingMedals then
+		medalRow(body, order, deps, model.rowingMedals, actions.seeRowingMedals, "RowingMedals")
 		order += 1
 	end
 	return order

@@ -1,0 +1,683 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="926" viewBox="0 0 1560 926" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b89a3a" stroke-width="1"/></pattern></defs>
+<rect width="1560" height="926" fill="#fbfaf7"/>
+<text x="32.0" y="40.0" font-size="24" font-weight="700" fill="#1d1d1d">51  Restaurant Row (site 17): the four insides, furnished (Interior Design, 2026-12-31)</text>
+<text x="32.0" y="66.0" font-size="13" fill="#444">From above, north (the square) up, drawn to size. Each place's own look; none copies The Copper Spoon. Planning only: nothing is built, generated or uploaded.</text>
+<text x="32.0" y="86.0" font-size="13" fill="#444">Green: in the library already. Blue: built from parts. Orange: would have to be generated (Julie is asked once for all of them). Yellow: where the 6-wide aisles from the front door reach.</text>
+<text x="32.0" y="104.0" font-size="13" fill="#444">Hatched: chairs and stools (walk-through). Dashed blue: kept clear at doors; inside each back door the 6 × 3 for deliveries. Grey: behind the counters and the kitchens.</text>
+<rect x="32.0" y="146.0" width="1500.0" height="330.0" fill="#ffffff" stroke="#222" stroke-width="2"/>
+<rect x="42.0" y="156.0" width="285.0" height="310.0" fill="#ffffff" />
+<rect x="141.0" y="306.0" width="111.0" height="78.5" fill="#e3e1dc" />
+<rect x="42.0" y="387.5" width="168.5" height="78.5" fill="#e3e1dc" />
+<rect x="213.5" y="387.5" width="113.5" height="78.5" fill="#e3e1dc" />
+<rect x="42.0" y="156.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="161.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="166.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="171.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="176.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="181.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="186.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="191.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="196.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="201.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="206.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="211.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="216.0" width="75.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="221.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="226.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="231.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="236.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="241.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="246.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="251.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="256.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="261.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="266.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="271.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="276.0" width="285.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="281.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="281.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="286.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="286.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="291.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="291.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="296.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="296.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="301.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="301.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="306.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="306.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="311.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="311.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="316.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="316.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="321.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="321.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="326.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="326.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="331.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="331.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="336.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="336.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="341.0" width="96.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="341.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="346.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="351.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="356.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="361.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="366.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="371.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="376.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="255.0" y="381.0" width="72.0" height="5.0" fill="#ffe9a8" />
+<rect x="42.0" y="384.5" width="100.0" height="3.0" fill="#3a3a3a" />
+<rect x="182.0" y="384.5" width="95.0" height="3.0" fill="#3a3a3a" />
+<rect x="317.0" y="384.5" width="10.0" height="3.0" fill="#3a3a3a" />
+<rect x="210.5" y="387.5" width="3.0" height="78.5" fill="#3a3a3a" />
+<rect x="42.0" y="156.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="132.0" y="416.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="132.0" y="436.0" width="60.0" height="30.0" fill="#dbe8f6" opacity="0.7"/>
+<rect x="132.0" y="436.0" width="60.0" height="30.0" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="141.0" y="334.5" width="51.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="132.0" y="387.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="267.0" y="334.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="267.0" y="387.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="117.0" y="156.0" width="70.0" height="63.5" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="187.0" y="156.0" width="70.0" height="63.5" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="257.0" y="156.0" width="70.0" height="63.5" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="139.0" y="173.0" width="26.0" height="26.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="209.0" y="173.0" width="26.0" height="26.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="279.0" y="173.0" width="26.0" height="26.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="141.0" y="281.0" width="111.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="138.0" y="281.0" width="3.0" height="103.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="252.0" y="281.0" width="3.0" height="48.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="252.0" y="329.0" width="3.0" height="30.0" fill="#ffe066" stroke="#2f62a8" stroke-width="1"/>
+<rect x="252.0" y="359.0" width="3.0" height="25.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="192.0" y="364.0" width="60.0" height="20.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="42.0" y="345.5" width="34.0" height="39.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="76.0" y="345.5" width="28.0" height="39.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="104.0" y="345.5" width="34.0" height="39.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="42.0" y="387.5" width="88.0" height="23.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="42.0" y="453.0" width="88.0" height="13.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="192.0" y="387.5" width="18.5" height="78.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="301.0" y="440.0" width="24.0" height="26.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="213.5" y="399.0" width="20.5" height="30.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="144.0" y="281.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1.6" opacity="0.95"/>
+<rect x="195.0" y="292.0" width="11.0" height="10.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1.6" opacity="0.95"/>
+<rect x="210.0" y="290.0" width="28.0" height="14.0" fill="#fbd2a0" stroke="#c46a10" stroke-width="1.6" opacity="0.95"/>
+<rect x="162.0" y="383.0" width="80.0" height="1.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1.6" opacity="0.95"/>
+<rect x="75.0" y="383.0" width="30.0" height="1.5" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1.6" opacity="0.95"/>
+<text x="152.0" y="189.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">1</text>
+<text x="222.0" y="189.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">2</text>
+<text x="292.0" y="189.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">3</text>
+<text x="196.5" y="297.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">4</text>
+<text x="166.5" y="297.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">5</text>
+<text x="200.5" y="300.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">6</text>
+<text x="224.0" y="300.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">7</text>
+<text x="139.5" y="336.2" font-size="9" text-anchor="middle" fill="#222" font-weight="600">8</text>
+<text x="253.5" y="308.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">9</text>
+<text x="253.5" y="347.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">10</text>
+<text x="222.0" y="377.8" font-size="9" text-anchor="middle" fill="#222" font-weight="600">11</text>
+<text x="202.0" y="387.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">12</text>
+<text x="59.0" y="368.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">13</text>
+<text x="90.0" y="368.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">14</text>
+<text x="121.0" y="368.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">15</text>
+<text x="90.0" y="387.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">16</text>
+<text x="86.0" y="402.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">17</text>
+<text x="86.0" y="463.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">18</text>
+<text x="201.2" y="430.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">19</text>
+<text x="313.0" y="456.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">20</text>
+<text x="223.7" y="417.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">21</text>
+<rect x="42.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="142.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<text x="184.5" y="138.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1d1d1d">Fountain Coffee: the neighbourhood coffee house</text>
+<rect x="337.0" y="156.0" width="390.0" height="310.0" fill="#ffffff" />
+<rect x="337.0" y="256.0" width="390.0" height="50.0" fill="#e3e1dc" />
+<rect x="337.0" y="309.0" width="390.0" height="95.5" fill="#e3e1dc" />
+<rect x="337.0" y="407.5" width="213.5" height="58.5" fill="#e3e1dc" />
+<rect x="553.5" y="407.5" width="87.0" height="58.5" fill="#e3e1dc" />
+<rect x="643.5" y="407.5" width="83.5" height="58.5" fill="#e3e1dc" />
+<rect x="492.0" y="156.0" width="80.0" height="5.0" fill="#ffe9a8" />
+<rect x="492.0" y="161.0" width="80.0" height="5.0" fill="#ffe9a8" />
+<rect x="492.0" y="166.0" width="80.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="171.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="176.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="181.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="186.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="191.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="196.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="201.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="206.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="211.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="216.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="221.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="226.0" width="390.0" height="5.0" fill="#ffe9a8" />
+<rect x="337.0" y="306.0" width="340.0" height="3.0" fill="#3a3a3a" />
+<rect x="717.0" y="306.0" width="10.0" height="3.0" fill="#3a3a3a" />
+<rect x="337.0" y="404.5" width="160.0" height="3.0" fill="#3a3a3a" />
+<rect x="537.0" y="404.5" width="35.0" height="3.0" fill="#3a3a3a" />
+<rect x="612.0" y="404.5" width="35.0" height="3.0" fill="#3a3a3a" />
+<rect x="687.0" y="404.5" width="40.0" height="3.0" fill="#3a3a3a" />
+<rect x="550.5" y="407.5" width="3.0" height="58.5" fill="#3a3a3a" />
+<rect x="640.5" y="407.5" width="3.0" height="58.5" fill="#3a3a3a" />
+<rect x="497.0" y="156.0" width="70.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="432.0" y="416.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="432.0" y="436.0" width="60.0" height="30.0" fill="#dbe8f6" opacity="0.7"/>
+<rect x="432.0" y="436.0" width="60.0" height="30.0" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="667.0" y="256.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="667.0" y="309.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="487.0" y="354.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="487.0" y="407.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="562.0" y="354.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="562.0" y="407.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="637.0" y="354.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="643.5" y="407.5" width="53.5" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="337.0" y="156.0" width="155.0" height="15.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="572.0" y="156.0" width="155.0" height="15.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="337.0" y="231.0" width="50.0" height="25.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="387.0" y="231.0" width="45.0" height="25.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="432.0" y="231.0" width="50.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="482.0" y="231.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="527.0" y="231.0" width="50.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="577.0" y="231.0" width="65.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="642.0" y="231.0" width="30.0" height="25.0" fill="#ffe066" stroke="#2f62a8" stroke-width="1"/>
+<rect x="672.0" y="231.0" width="55.0" height="25.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="337.0" y="359.5" width="45.0" height="45.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="382.0" y="374.5" width="60.0" height="30.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="442.0" y="374.5" width="36.0" height="30.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="548.0" y="390.0" width="13.0" height="14.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="698.0" y="374.5" width="29.0" height="30.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="622.0" y="309.0" width="26.0" height="25.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="427.0" y="309.0" width="115.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="542.0" y="309.0" width="80.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="648.0" y="309.0" width="16.0" height="22.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="337.0" y="407.5" width="15.0" height="58.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="352.0" y="407.5" width="77.0" height="18.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="625.5" y="407.5" width="15.0" height="58.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="702.0" y="441.0" width="23.0" height="25.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="708.0" y="409.0" width="19.0" height="21.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<text x="414.5" y="167.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">1</text>
+<text x="649.5" y="167.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">2</text>
+<text x="362.0" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">3</text>
+<text x="409.5" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">4</text>
+<text x="457.0" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">5</text>
+<text x="504.5" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">6</text>
+<text x="552.0" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">7</text>
+<text x="609.5" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">8</text>
+<text x="657.0" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">9</text>
+<text x="699.5" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">10</text>
+<text x="359.5" y="385.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">11</text>
+<text x="412.0" y="393.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">12</text>
+<text x="460.0" y="393.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">13</text>
+<text x="554.5" y="400.8" font-size="9" text-anchor="middle" fill="#222" font-weight="600">14</text>
+<text x="712.5" y="393.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">15</text>
+<text x="635.0" y="325.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">16</text>
+<text x="484.5" y="325.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">17</text>
+<text x="582.0" y="325.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">18</text>
+<text x="656.0" y="323.7" font-size="9" text-anchor="middle" fill="#222" font-weight="600">19</text>
+<text x="344.5" y="440.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">20</text>
+<text x="390.5" y="420.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">21</text>
+<text x="633.0" y="440.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">22</text>
+<text x="713.5" y="457.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">23</text>
+<text x="717.5" y="423.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">24</text>
+<rect x="507.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="442.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<text x="532.0" y="138.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1d1d1d">Buttercup Bakery: the country bakery</text>
+<rect x="737.0" y="156.0" width="390.0" height="310.0" fill="#ffffff" />
+<rect x="737.0" y="361.0" width="293.5" height="105.0" fill="#e3e1dc" />
+<rect x="1033.5" y="377.5" width="93.5" height="88.5" fill="#e3e1dc" />
+<rect x="895.0" y="156.0" width="74.0" height="5.0" fill="#ffe9a8" />
+<rect x="895.0" y="161.0" width="74.0" height="5.0" fill="#ffe9a8" />
+<rect x="895.0" y="166.0" width="74.0" height="5.0" fill="#ffe9a8" />
+<rect x="895.0" y="171.0" width="74.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="176.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="181.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="186.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="191.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="196.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="201.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="206.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="211.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="216.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="872.0" y="221.0" width="120.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="226.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="231.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="236.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="241.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="246.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="251.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="256.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="261.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="266.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="271.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="276.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="281.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="286.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="291.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="296.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="301.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="306.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="311.0" width="380.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="316.0" width="95.0" height="5.0" fill="#ffe9a8" />
+<rect x="1022.0" y="316.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="321.0" width="95.0" height="5.0" fill="#ffe9a8" />
+<rect x="1022.0" y="321.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="326.0" width="95.0" height="5.0" fill="#ffe9a8" />
+<rect x="1022.0" y="326.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="747.0" y="331.0" width="95.0" height="5.0" fill="#ffe9a8" />
+<rect x="1022.0" y="331.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1030.0" y="336.0" width="97.0" height="5.0" fill="#ffe9a8" />
+<rect x="1030.0" y="341.0" width="97.0" height="5.0" fill="#ffe9a8" />
+<rect x="1030.0" y="346.0" width="97.0" height="5.0" fill="#ffe9a8" />
+<rect x="1030.0" y="351.0" width="97.0" height="5.0" fill="#ffe9a8" />
+<rect x="1030.0" y="356.0" width="97.0" height="5.0" fill="#ffe9a8" />
+<rect x="1034.0" y="361.0" width="93.0" height="5.0" fill="#ffe9a8" />
+<rect x="1034.0" y="366.0" width="93.0" height="5.0" fill="#ffe9a8" />
+<rect x="1034.0" y="371.0" width="93.0" height="5.0" fill="#ffe9a8" />
+<rect x="1030.5" y="361.0" width="3.0" height="105.0" fill="#3a3a3a" />
+<rect x="1077.0" y="374.5" width="50.0" height="3.0" fill="#3a3a3a" />
+<rect x="897.0" y="156.0" width="70.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="952.0" y="416.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="952.0" y="436.0" width="60.0" height="30.0" fill="#dbe8f6" opacity="0.7"/>
+<rect x="952.0" y="436.0" width="60.0" height="30.0" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="1033.5" y="324.5" width="53.5" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="1033.5" y="377.5" width="53.5" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="737.0" y="361.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="792.0" y="361.0" width="50.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="792.0" y="286.0" width="50.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="737.0" y="201.0" width="45.0" height="25.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="782.0" y="201.0" width="45.0" height="25.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="827.0" y="201.0" width="45.0" height="25.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="992.0" y="201.0" width="45.0" height="25.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="1037.0" y="201.0" width="45.0" height="25.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="1082.0" y="201.0" width="45.0" height="25.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="842.0" y="316.0" width="180.0" height="20.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="737.0" y="156.0" width="158.0" height="20.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="969.0" y="156.0" width="158.0" height="20.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="737.0" y="176.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="782.0" y="176.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="827.0" y="176.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="992.0" y="176.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1037.0" y="176.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1082.0" y="176.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="737.0" y="226.0" width="10.0" height="110.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="737.0" y="336.0" width="65.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="802.0" y="336.0" width="30.0" height="25.0" fill="#ffe066" stroke="#2f62a8" stroke-width="1"/>
+<rect x="832.0" y="336.0" width="198.5" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="867.0" y="406.0" width="60.0" height="60.0" fill="#fbd2a0" stroke="#c46a10" stroke-width="1"/>
+<rect x="737.0" y="411.0" width="60.0" height="55.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="797.0" y="436.0" width="40.0" height="30.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="837.0" y="436.0" width="30.0" height="30.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="988.0" y="361.0" width="42.5" height="23.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1015.0" y="384.0" width="15.5" height="82.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1088.0" y="377.5" width="39.0" height="88.5" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="1033.5" y="448.0" width="52.5" height="18.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="872.0" y="346.0" width="120.0" height="5.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1.6" opacity="0.95"/>
+<text x="816.0" y="169.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">1</text>
+<text x="1048.0" y="169.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">2</text>
+<text x="759.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">3</text>
+<text x="804.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">4</text>
+<text x="849.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">5</text>
+<text x="1014.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">6</text>
+<text x="1059.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">7</text>
+<text x="1104.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">8</text>
+<text x="742.0" y="284.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">11</text>
+<text x="769.5" y="352.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">12</text>
+<text x="817.0" y="352.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">13</text>
+<text x="932.0" y="329.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">14</text>
+<text x="932.0" y="352.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">15</text>
+<text x="897.0" y="439.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">16</text>
+<text x="767.0" y="442.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">17</text>
+<text x="817.0" y="454.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">18</text>
+<text x="852.0" y="454.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">19</text>
+<text x="1009.2" y="376.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">20</text>
+<text x="1022.7" y="428.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">21</text>
+<text x="1107.5" y="425.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">22</text>
+<text x="1059.8" y="460.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">23</text>
+<rect x="907.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="962.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<text x="932.0" y="138.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1d1d1d">Piazza Kitchen: the family trattoria round its oven</text>
+<rect x="1137.0" y="156.0" width="385.0" height="310.0" fill="#ffffff" />
+<rect x="1470.0" y="220.0" width="52.0" height="141.0" fill="#e3e1dc" />
+<rect x="1245.0" y="361.0" width="277.0" height="105.0" fill="#e3e1dc" />
+<rect x="1137.0" y="377.5" width="105.0" height="88.5" fill="#e3e1dc" />
+<rect x="1182.0" y="156.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="156.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="161.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="161.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="166.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="166.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="171.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="171.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="176.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="176.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="181.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="181.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="186.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="186.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="191.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="191.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="196.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="196.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="201.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="201.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="206.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="206.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="211.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="211.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="216.0" width="70.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="216.0" width="165.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="221.0" width="263.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="226.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="231.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="236.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="241.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="246.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="251.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="256.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="261.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="266.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="271.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="276.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1182.0" y="281.0" width="243.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="286.0" width="288.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="291.0" width="288.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="296.0" width="288.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="301.0" width="288.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="306.0" width="288.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="311.0" width="288.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="316.0" width="110.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="316.0" width="68.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="321.0" width="110.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="321.0" width="68.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="326.0" width="110.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="326.0" width="68.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="331.0" width="110.0" height="5.0" fill="#ffe9a8" />
+<rect x="1357.0" y="331.0" width="68.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="336.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="341.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="346.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="351.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="356.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="361.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="366.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1137.0" y="371.0" width="105.0" height="5.0" fill="#ffe9a8" />
+<rect x="1242.0" y="361.0" width="3.0" height="105.0" fill="#3a3a3a" />
+<rect x="1137.0" y="374.5" width="55.0" height="3.0" fill="#3a3a3a" />
+<rect x="1232.0" y="374.5" width="10.0" height="3.0" fill="#3a3a3a" />
+<rect x="1447.0" y="156.0" width="70.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="1352.0" y="416.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="1352.0" y="436.0" width="60.0" height="30.0" fill="#dbe8f6" opacity="0.7"/>
+<rect x="1352.0" y="436.0" width="60.0" height="30.0" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="1182.0" y="324.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="1182.0" y="377.5" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="1461.0" y="361.0" width="60.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="1470.0" y="220.0" width="40.0" height="50.0" fill="none" stroke="#2f6db5" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="1252.0" y="156.0" width="105.0" height="65.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="1425.0" y="225.0" width="20.0" height="106.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="1247.0" y="316.0" width="110.0" height="20.0" fill="url(#hatch)" stroke="#b89a3a" stroke-width="0.8"/>
+<rect x="1137.0" y="156.0" width="45.0" height="20.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1137.0" y="176.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1137.0" y="201.0" width="45.0" height="20.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1137.0" y="221.0" width="45.0" height="20.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1137.0" y="241.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1137.0" y="266.0" width="45.0" height="20.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1252.0" y="176.0" width="105.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1445.0" y="220.0" width="25.0" height="116.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1445.0" y="217.0" width="27.0" height="3.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1472.0" y="217.0" width="30.0" height="3.0" fill="#ffe066" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1502.0" y="217.0" width="20.0" height="3.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1510.0" y="220.0" width="12.0" height="141.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1242.0" y="336.0" width="228.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1245.0" y="436.0" width="102.0" height="30.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1245.0" y="361.0" width="30.0" height="75.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="1460.0" y="411.0" width="62.0" height="55.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1415.0" y="443.0" width="45.0" height="23.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
+<rect x="1137.0" y="377.5" width="37.0" height="88.5" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="1177.0" y="448.0" width="60.0" height="18.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="1452.0" y="266.0" width="10.0" height="20.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1.6" opacity="0.95"/>
+<text x="1159.5" y="169.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">1</text>
+<text x="1159.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">2</text>
+<text x="1159.5" y="234.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">3</text>
+<text x="1159.5" y="257.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">4</text>
+<text x="1304.5" y="192.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">5</text>
+<text x="1457.5" y="281.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">6</text>
+<text x="1458.5" y="222.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">7</text>
+<text x="1487.0" y="222.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">8</text>
+<text x="1435.0" y="281.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">9</text>
+<text x="1516.0" y="294.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">10</text>
+<text x="1457.0" y="279.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">11</text>
+<text x="1356.0" y="352.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">12</text>
+<text x="1302.0" y="329.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">13</text>
+<text x="1296.0" y="454.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">14</text>
+<text x="1260.0" y="402.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">15</text>
+<text x="1491.0" y="442.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">16</text>
+<text x="1437.5" y="458.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">17</text>
+<text x="1155.5" y="425.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">18</text>
+<text x="1207.0" y="460.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">19</text>
+<rect x="1457.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="1362.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<text x="1329.5" y="138.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1d1d1d">WB Grill: the grill bar</text>
+<rect x="32.0" y="146.0" width="10.0" height="330.0" fill="#3a3a3a" />
+<rect x="327.0" y="146.0" width="10.0" height="330.0" fill="#3a3a3a" />
+<rect x="727.0" y="146.0" width="10.0" height="330.0" fill="#3a3a3a" />
+<rect x="1127.0" y="146.0" width="10.0" height="330.0" fill="#3a3a3a" />
+<rect x="1522.0" y="146.0" width="10.0" height="330.0" fill="#3a3a3a" />
+<rect x="32.0" y="146.0" width="1500.0" height="10.0" fill="#3a3a3a" />
+<rect x="32.0" y="466.0" width="1500.0" height="10.0" fill="#3a3a3a" />
+<rect x="42.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="142.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="507.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="442.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="907.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="962.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="1457.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="1362.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
+<rect x="32.0" y="196.0" width="10.0" height="80.0" fill="#8fb3c9" />
+<rect x="773.0" y="146.0" width="58.0" height="10.0" fill="#8fb3c9" />
+<rect x="1033.0" y="146.0" width="58.0" height="10.0" fill="#8fb3c9" />
+<text x="932.0" y="172.0" font-size="9" ></text>
+<text x="28.0" y="236.0" font-size="9" text-anchor="end" fill="#2f62a8">side window</text>
+<text x="1532.0" y="506.0" font-size="10" fill="#666" text-anchor="end">Behind the back walls: the yards, bins and service lane as in picture 48. Upper floors closed (blinds, a lamp in the windows).</text>
+<text x="67.0" y="146.0" font-size="9" ></text>
+<text x="162.0" y="490.0" font-size="9" text-anchor="middle" fill="#c46a10">back door</text>
+<text x="532.0" y="146.0" font-size="9" ></text>
+<text x="462.0" y="490.0" font-size="9" text-anchor="middle" fill="#c46a10">back door</text>
+<text x="932.0" y="146.0" font-size="9" ></text>
+<text x="982.0" y="490.0" font-size="9" text-anchor="middle" fill="#c46a10">back door</text>
+<text x="1482.0" y="146.0" font-size="9" ></text>
+<text x="1382.0" y="490.0" font-size="9" text-anchor="middle" fill="#c46a10">back door</text>
+<rect x="32.0" y="500.0" width="100.0" height="4.0" fill="#222" />
+<text x="32.0" y="510.0" font-size="9" >0</text>
+<text x="124.0" y="510.0" font-size="9" >10 studs</text>
+<text x="32.0" y="540.0" font-size="15" font-weight="700" fill="#1d1d1d">Fountain Coffee</text>
+<text x="32.0" y="557.0" font-size="11" fill="#444">14 seats inside · 8 lights · swept floor 359</text>
+<rect x="32" y="562" width="12" height="12" fill="#c8aa80" stroke="#888"/>
+<text x="49.0" y="572.0" font-size="11" fill="#444">honey oak boards, lightness 71</text>
+<rect x="32" y="583" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="591.0" font-size="10" fill="#222">1  café table for four</text>
+<rect x="32" y="595" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="603.4" font-size="10" fill="#222">2  café table for four</text>
+<rect x="32" y="607" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="615.8" font-size="10" fill="#222">3  café table for four</text>
+<rect x="32" y="620" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="628.2" font-size="10" fill="#222">4  the counter (green tiled front, pale marble-look top)</text>
+<rect x="32" y="632" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="640.6" font-size="10" fill="#222">5  pastry case, in the counter (glass front, chilled; the ba…</text>
+<rect x="32" y="644" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="653.0" font-size="10" fill="#222">6  till</text>
+<rect x="32" y="657" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
+<text x="45.0" y="665.4" font-size="10" fill="#222">7  espresso machine and grinder, on the counter</text>
+<rect x="32" y="669" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="677.8" font-size="10" fill="#222">8  the counter's west end panel</text>
+<rect x="32" y="682" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="690.2" font-size="10" fill="#222">9  the counter's east end</text>
+<rect x="32" y="694" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="702.6" font-size="10" fill="#222">10  the counter flap (a half door, 3 wide)</text>
+<rect x="32" y="706" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="715.0" font-size="10" fill="#222">11  back counter (batch brewer, sink, cups; the milk fridge …</text>
+<rect x="32" y="719" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="727.4" font-size="10" fill="#222">12  the menu board, on the wall over the back counter (8 to …</text>
+<rect x="32" y="731" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="739.8" font-size="10" fill="#222">13  soft chair (caramel leather)</text>
+<rect x="32" y="744" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="752.2" font-size="10" fill="#222">14  side table and lamp (its place runs out to the chairs' f…</text>
+<rect x="32" y="756" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="764.6" font-size="10" fill="#222">15  soft chair (caramel leather)</text>
+<rect x="32" y="768" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="777.0" font-size="10" fill="#222">16  the Morning Coffee print, over the side table</text>
+<rect x="32" y="781" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="789.4" font-size="10" fill="#222">17  combi oven on a stand, worktable, hand-wash basin</text>
+<rect x="32" y="793" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="801.8" font-size="10" fill="#222">18  store shelving (beans, cups, syrups, milk crates)</text>
+<rect x="32" y="806" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="45.0" y="814.2" font-size="10" fill="#222">19  dish station (two-bowl sink, glass washer, rack shelf)</text>
+<rect x="32" y="818" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="826.6" font-size="10" fill="#222">20  toilet, grab bars</text>
+<rect x="32" y="830" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="45.0" y="839.0" font-size="10" fill="#222">21  vanity and mirror</text>
+<text x="414.0" y="540.0" font-size="15" font-weight="700" fill="#1d1d1d">Buttercup Bakery</text>
+<text x="414.0" y="557.0" font-size="11" fill="#444">0 seats inside · 10 lights · swept floor 246</text>
+<rect x="414" y="562" width="12" height="12" fill="#b2c9da" stroke="#888"/>
+<rect x="427" y="562" width="12" height="12" fill="#eee7d6" stroke="#888"/>
+<text x="444.0" y="572.0" font-size="11" fill="#444">cream and powder-blue checks, lightness 80</text>
+<rect x="414" y="583" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="591.0" font-size="10" fill="#222">1  window display: tiered cake stands, loaves</text>
+<rect x="414" y="595" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="603.4" font-size="10" fill="#222">2  window display: tiered cake stands, loaves</text>
+<rect x="414" y="607" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="427.0" y="615.8" font-size="10" fill="#222">3  bread rack, open-backed (loaves, rolls, baguettes)</text>
+<rect x="414" y="620" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="427.0" y="628.2" font-size="10" fill="#222">4  cake case</text>
+<rect x="414" y="632" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="640.6" font-size="10" fill="#222">5  pastry case</text>
+<rect x="414" y="644" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="653.0" font-size="10" fill="#222">6  the counter with the till (white beadboard front, butcher…</text>
+<rect x="414" y="657" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="665.4" font-size="10" fill="#222">7  pastry case</text>
+<rect x="414" y="669" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="677.8" font-size="10" fill="#222">8  wrapping counter (cake boxes, scale, paper bags)</text>
+<rect x="414" y="682" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="690.2" font-size="10" fill="#222">9  the counter flap (butter-yellow half door, 3 wide)</text>
+<rect x="414" y="694" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="427.0" y="702.6" font-size="10" fill="#222">10  bread rack, open-backed</text>
+<rect x="414" y="706" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="715.0" font-size="10" fill="#222">11  rack oven</text>
+<rect x="414" y="719" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="427.0" y="727.4" font-size="10" fill="#222">12  deck oven</text>
+<rect x="414" y="731" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="739.8" font-size="10" fill="#222">13  proofer</text>
+<rect x="414" y="744" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="752.2" font-size="10" fill="#222">14  hand-wash basin</text>
+<rect x="414" y="756" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="764.6" font-size="10" fill="#222">15  blast chiller</text>
+<rect x="414" y="768" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="427.0" y="777.0" font-size="10" fill="#222">16  dough mixer</text>
+<rect x="414" y="781" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="789.4" font-size="10" fill="#222">17  shaping bench (oak top, flour bins under), the bakers fa…</text>
+<rect x="414" y="793" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="801.8" font-size="10" fill="#222">18  decorating bench (white top; the turntable and piping st…</text>
+<rect x="414" y="806" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="814.2" font-size="10" fill="#222">19  cooling rack on wheels</text>
+<rect x="414" y="818" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="826.6" font-size="10" fill="#222">20  store shelving (flour, sugar, boxes)</text>
+<rect x="414" y="830" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="839.0" font-size="10" fill="#222">21  cake dispatch table (buttercup-yellow cake boxes)</text>
+<rect x="414" y="843" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="427.0" y="851.4" font-size="10" fill="#222">22  cold room racks</text>
+<rect x="414" y="855" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="427.0" y="863.8" font-size="10" fill="#222">23  toilet, grab bars</text>
+<rect x="414" y="868" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="427.0" y="876.2" font-size="10" fill="#222">24  vanity and mirror</text>
+<text x="796.0" y="540.0" font-size="15" font-weight="700" fill="#1d1d1d">Piazza Kitchen</text>
+<text x="796.0" y="557.0" font-size="11" fill="#444">32 seats inside · 12 lights · swept floor 494</text>
+<rect x="796" y="562" width="12" height="12" fill="#dca47e" stroke="#888"/>
+<text x="813.0" y="572.0" font-size="11" fill="#444">pale cotto (terracotta) tiles, lightness 72</text>
+<rect x="796" y="583" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="591.0" font-size="10" fill="#222">1  banquette (olive-green leather, high back)</text>
+<rect x="796" y="595" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="603.4" font-size="10" fill="#222">2  banquette (olive-green leather, high back)</text>
+<rect x="796" y="607" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="615.8" font-size="10" fill="#222">3  table for four (cream cloth to the top's edge)</text>
+<rect x="796" y="620" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="628.2" font-size="10" fill="#222">4  table for four</text>
+<rect x="796" y="632" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="640.6" font-size="10" fill="#222">5  table for four</text>
+<rect x="796" y="644" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="653.0" font-size="10" fill="#222">6  table for four</text>
+<rect x="796" y="657" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="665.4" font-size="10" fill="#222">7  table for four</text>
+<rect x="796" y="669" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="677.8" font-size="10" fill="#222">8  table for four</text>
+<rect x="796" y="682" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
+<text x="809.0" y="690.2" font-size="10" fill="#222">9  trattoria chairs, 12 (dark bentwood, woven rush seats)</text>
+<rect x="796" y="694" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="809.0" y="702.6" font-size="10" fill="#222">10  place settings, 24 (a cream ceramic charger, green napki…</text>
+<rect x="796" y="706" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="715.0" font-size="10" fill="#222">11  wine rack on the west wall</text>
+<rect x="796" y="719" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="727.4" font-size="10" fill="#222">12  the pass counter (white marble-look top, cream tiles wit…</text>
+<rect x="796" y="731" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="739.8" font-size="10" fill="#222">13  the pass flap (3 wide)</text>
+<rect x="796" y="744" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="752.2" font-size="10" fill="#222">14  pizza bar stools, 8 (dark wood, rush seats)</text>
+<rect x="796" y="756" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="764.6" font-size="10" fill="#222">15  basil in small terracotta pots, olive oil, a stack of pl…</text>
+<rect x="796" y="768" width="9" height="9" fill="#fbd2a0" stroke="#c46a10"/>
+<text x="809.0" y="777.0" font-size="10" fill="#222">16  wood-fired pizza oven (its mouth to the room)</text>
+<rect x="796" y="781" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="789.4" font-size="10" fill="#222">17  cold room (white panels, a door on its north face)</text>
+<rect x="796" y="793" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="809.0" y="801.8" font-size="10" fill="#222">18  range under a hood</text>
+<rect x="796" y="806" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="809.0" y="814.2" font-size="10" fill="#222">19  combi oven</text>
+<rect x="796" y="818" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="826.6" font-size="10" fill="#222">20  dish station (sink, dishwasher, racks)</text>
+<rect x="796" y="830" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="809.0" y="839.0" font-size="10" fill="#222">21  dry store shelf (flour, tins, wine)</text>
+<rect x="796" y="843" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="809.0" y="851.4" font-size="10" fill="#222">22  two stalls (working doors)</text>
+<rect x="796" y="855" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="809.0" y="863.8" font-size="10" fill="#222">23  vanity with two basins, hand dryer</text>
+<text x="1178.0" y="540.0" font-size="15" font-weight="700" fill="#1d1d1d">WB Grill</text>
+<text x="1178.0" y="557.0" font-size="11" fill="#444">26 seats inside · 12 lights · swept floor 472</text>
+<rect x="1178" y="562" width="12" height="12" fill="#bab7b1" stroke="#888"/>
+<text x="1195.0" y="572.0" font-size="11" fill="#444">light polished concrete, lightness 74</text>
+<rect x="1178" y="583" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="591.0" font-size="10" fill="#222">1  booth bench (oxblood leather, high back)</text>
+<rect x="1178" y="595" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="603.4" font-size="10" fill="#222">2  booth table for four (butcher-block oak, black base)</text>
+<rect x="1178" y="607" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="615.8" font-size="10" fill="#222">3  booth bench (back to back with the first booth's)</text>
+<rect x="1178" y="620" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="628.2" font-size="10" fill="#222">4  booth table for four</text>
+<rect x="1178" y="632" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="640.6" font-size="10" fill="#222">5  two high tables for four, end to end in the window (butch…</text>
+<rect x="1178" y="644" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="653.0" font-size="10" fill="#222">6  the bar (dark oak top, black panelled front, a dark foot …</text>
+<rect x="1178" y="657" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="665.4" font-size="10" fill="#222">7  the bar's north end</text>
+<rect x="1178" y="669" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="677.8" font-size="10" fill="#222">8  the bar flap (3 wide)</text>
+<rect x="1178" y="682" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="690.2" font-size="10" fill="#222">9  bar stools, 5 (black base, oxblood leather seat)</text>
+<rect x="1178" y="694" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="702.6" font-size="10" fill="#222">10  back bar (oak shelves, bottles, a mirror, beer coolers u…</text>
+<rect x="1178" y="706" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="715.0" font-size="10" fill="#222">11  beer taps on the bar (black and oak)</text>
+<rect x="1178" y="719" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="727.4" font-size="10" fill="#222">12  the grill counter (dark brick front, thick oak ledge, a …</text>
+<rect x="1178" y="731" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="739.8" font-size="10" fill="#222">13  chef's counter stools, 5, facing the fire</text>
+<rect x="1178" y="744" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="752.2" font-size="10" fill="#222">14  the grill line: charcoal grill, griddle, two fryers, und…</text>
+<rect x="1178" y="756" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="1191.0" y="764.6" font-size="10" fill="#222">15  range and combi oven, side by side on the west wall</text>
+<rect x="1178" y="768" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="777.0" font-size="10" fill="#222">16  cold room (white panels, a door on its north face)</text>
+<rect x="1178" y="781" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
+<text x="1191.0" y="789.4" font-size="10" fill="#222">17  dish station (sink, dishwasher, glass racks)</text>
+<rect x="1178" y="793" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="1191.0" y="801.8" font-size="10" fill="#222">18  two stalls (working doors)</text>
+<rect x="1178" y="806" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
+<text x="1191.0" y="814.2" font-size="10" fill="#222">19  vanity with two basins, hand dryer</text>
+</svg>

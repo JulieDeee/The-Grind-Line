@@ -47,7 +47,7 @@ local STEEL = Color3.fromRGB(190, 194, 200)
 local WOOD = Color3.fromRGB(150, 98, 52)
 local CAN = Color3.fromRGB(64, 150, 120)
 
-type Holding = { tool: Jobs.Tool, ahead: number, order: string? }
+type Holding = { tool: Jobs.Tool, ahead: number, order: string?, longer: number? }
 local current: { [Player]: Holding } = {}
 type Dog = NPCs.Dog?
 -- The dogs each player is walking, by slot: 1 is the customer's, more on a group walk.
@@ -391,11 +391,17 @@ end
 -- little toward the glass, with a realistic strip washer or squeegee head (Config/Props) on top
 -- at window height. Like the rake it hangs on a joint each screen moves (ToolMotion), and the
 -- hands follow grips on the pole, so the pole stays upright whatever the wrists do.
-local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool: Jobs.Tool)
+-- (Level 15) `longer`: this much more pole above the hands, for Town Hall's tall windows.
+local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool: Jobs.Tool, longer: number)
 	local at = root.CFrame
 	local bottom = (at * CFrame.new(0.45, -1.7, -0.75)).Position
 	local top = (at * CFrame.new(0.45, 3.9, -1.55)).Position
 	local up = (top - bottom).Unit
+	local grip = top -- (the hands stay where they are, however long the pole)
+	top += up * longer
+	if longer > 0 then
+		model:SetAttribute("Motion", `Long{tool}`) -- (Config/ToolMotion: its head is higher up)
+	end
 	-- The joint's holder: at the top of the pole, turned like the body (so the motion's side to
 	-- side and up and down are the player's).
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), CFrame.new(top) * at.Rotation, STEEL)
@@ -432,8 +438,8 @@ local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool
 	weldAll(model, holder, root, true)
 	-- Right hand at chest height on the pole, left hand lower down it.
 	local character = humanoid.Parent :: Model
-	armTo(character, humanoid, "Right", gripPoint(holder, "RightGrip", bottom:Lerp(top, 0.36)))
-	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", bottom:Lerp(top, 0.18)))
+	armTo(character, humanoid, "Right", gripPoint(holder, "RightGrip", bottom:Lerp(grip, 0.36)))
+	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", bottom:Lerp(grip, 0.18)))
 end
 
 -- A leaf blower held at the right hip by its top handle, the tube pointing forward and down at
@@ -616,10 +622,12 @@ end
 
 -- A pressure washer's spray gun held low in both hands, the lance angled down so the jet hits the
 -- ground `ahead` studs in front, where a cloud of spray rises. Swept side to side (ToolMotion).
-local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+-- (Level 17) `up`: the jet goes at a truck's side, this far off the ground, with the gun held level.
+local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, ahead: number, up: number)
 	local scale = 2.2
 	local feet = humanoid.HipHeight + root.Size.Y / 2
-	local at = root.CFrame * CFrame.new(0.55, -0.85, -0.95) * CFrame.Angles(math.rad(-32), 0, 0)
+	local tilt = if up > 0 then 6 else -32
+	local at = root.CFrame * CFrame.new(0.55, -0.85, -0.95) * CFrame.Angles(math.rad(tilt), 0, 0)
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
 	holder.Transparency = 1
 	if not heldMesh(model, "WasherGun", scale, at) then
@@ -637,7 +645,7 @@ local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, 
 	-- longer: the whole gun is built longer, so its points move with it).
 	local long = gunLength()
 	local tip = (at * CFrame.new(0, 0.2 * scale, -0.52 * scale * long)).Position
-	local hit = (root.CFrame * CFrame.new(0, -feet + 0.1, -ahead)).Position
+	local hit = (root.CFrame * CFrame.new(0, -feet + 0.1 + up, -ahead)).Position
 	local nozzle = part(model, "Nozzle", Vector3.new(0.1, 0.1, 0.1), CFrame.lookAt(tip, hit), STEEL)
 	nozzle.Transparency = 1
 	local jet = Instance.new("ParticleEmitter")
@@ -1658,11 +1666,7 @@ local function paintCan(model: Model, character: Model)
 	weld.Parent = can
 end
 
-local function remove(player: Player)
-	local character = player.Character
-	if not character then
-		return
-	end
+local function strip(character: Model)
 	local old = character:FindFirstChild(NAME)
 	if old then
 		old:Destroy()
@@ -1674,6 +1678,11 @@ local function remove(player: Player)
 				child:Destroy()
 			end
 		end
+	end
+end
+local function remove(player: Player)
+	if player.Character then
+		strip(player.Character)
 	end
 end
 
@@ -1732,30 +1741,27 @@ end
 local frame = 0
 local MAX_BUILDS = 4 -- (each new one can only wait for a mesh the ones before it didn't need)
 
-local function build(player: Player, builds: number?)
-	remove(player)
-	local holding = current[player]
-	local started = frame
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not holding or not character or not root or not humanoid then
-		return
-	end
+-- The tool itself on a body, in this tier's Hartwell look.
+type Holding = { tool: Jobs.Tool, ahead: number, order: string?, longer: number? }
+local function assemble(
+	character: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	holding: Holding,
+	slot: string?,
+	tier: number
+): Model
 	local model = Instance.new("Model")
 	model.Name = NAME
 	model:SetAttribute("Tool", holding.tool)
-	-- The look: the tier of the item in this tool's slot (Standard if none).
-	local slot = Hartwell.TOOL_SLOT[holding.tool]
-	local tiers = gearTiers[player] or {}
-	building = if slot then tiers[slot] or 1 else 1
+	building = tier
 	model:SetAttribute("Tier", building)
 	if holding.tool == "Mower" then
 		mower(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Rake" then
 		rake(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Washer" or holding.tool == "Squeegee" then
-		windowPole(model, root, humanoid, holding.tool)
+		windowPole(model, root, humanoid, holding.tool, holding.longer or 0)
 	elseif CARRIED[holding.tool] then
 		carryOrder(model, root, humanoid, holding.tool, holding.order)
 	elseif holding.tool == "Blower" then
@@ -1775,10 +1781,14 @@ local function build(player: Player, builds: number?)
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "PressureWasher" then
-		if building >= 3 then
+		local up = holding.longer or 0
+		if building >= 3 and up == 0 then
 			surfaceCleaner(model, root, humanoid, holding.ahead)
 		else
-			pressureWasher(model, root, humanoid, holding.ahead)
+			-- (Level 17) the Commercial machine's round head is for the ground: a truck gets the Pro's lance
+			building = math.min(building, 2)
+			model:SetAttribute("Tier", building)
+			pressureWasher(model, root, humanoid, holding.ahead, up)
 		end
 	elseif holding.tool == "TrashBag" then
 		if building < 2 or not litterPicker(model, root, humanoid) then
@@ -1791,6 +1801,24 @@ local function build(player: Player, builds: number?)
 		gloves(model, character) -- the Pro Gardening Kit's gloves, on both hands
 	end
 	building = 1
+	return model
+end
+
+local function build(player: Player, builds: number?)
+	remove(player)
+	local holding = current[player]
+	local started = frame
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not holding or not character or not root or not humanoid then
+		return
+	end
+	-- The look: the tier of the item in this tool's slot (Standard if none).
+	local slot = Hartwell.TOOL_SLOT[holding.tool]
+	local tiers = gearTiers[player] or {}
+	local model =
+		assemble(character, root, humanoid, holding :: any, slot, if slot then tiers[slot] or 1 else 1)
 	local made = builds or 1
 	if frame ~= started and made < MAX_BUILDS then
 		model:Destroy()
@@ -1803,9 +1831,31 @@ end
 
 -- Hands the player a tool (`ahead`: how far in front of them it works, for the mower and rake;
 -- `order`: for a carried package, the Config/Groceries.ORDERS id whose package it is).
-function EquipmentService.give(player: Player, tool: Jobs.Tool, ahead: number, order: string?)
-	current[player] = { tool = tool, ahead = ahead, order = order }
+-- (Level 15) `longer`: how much longer than usual a window pole is. (Level 17) Or how far off the ground a
+-- pressure washer's jet goes, at a truck's side.
+function EquipmentService.give(
+	player: Player,
+	tool: Jobs.Tool,
+	ahead: number,
+	order: string?,
+	longer: number?
+)
+	current[player] = { tool = tool, ahead = ahead, order = order, longer = longer }
 	build(player)
+end
+
+-- (Config/Helper) The same tools on a body that isn't a player's: the helper's, in the Standard look. Its root is
+-- anchored, so nothing moves while a mesh loads (this waits for it: one tool at a time). nil takes it away.
+function EquipmentService.equip(character: Model, tool: Jobs.Tool?, ahead: number, longer: number?)
+	strip(character)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not tool or not root or not humanoid then
+		return
+	end
+	local holding = { tool = tool, ahead = ahead, longer = longer }
+	local model = assemble(character, root, humanoid, holding, Hartwell.TOOL_SLOT[tool], 1)
+	model.Parent = character
 end
 
 -- The player is walking this dog (until the equipment is taken away). `close`: narrow sidewalks, so the

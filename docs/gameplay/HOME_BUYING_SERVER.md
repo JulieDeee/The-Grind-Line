@@ -57,6 +57,7 @@ Every answer is `{ ok, reason?, message? }`, and what the table adds.
 | **`Bring`** | `{ home, from }`: `from` as `Buy` gave it | `moved`, `pieces` |
 | **`Live`** | `{ home }`: a home they own, or `"Studio1A"` | |
 | **`Finish`** | `{ home, room, group, finish, price }`: `group` is `"Walls"` or `"Floor"` | `paid` |
+| **`Metal`** | `{ home, room, finish, price }`: a kitchen's or a bathroom's metal, `"Silver"`, `"Chrome"` or `"Gold"` (2026-12-28) | `paid` |
 | **`Look`** | `{ home, look, price }`: the whole home at once | `paid` |
 | **`Visit`** | `{ home, room? }`: she's been met, and this room is done | |
 | **`Answer`** | `{ group, answer }`: `"Heard"`, then `"NotNow"` or `"Visit"`, to Mr. Lockwood's call (section 6) | |
@@ -69,6 +70,13 @@ the new one, or more), `NoTrade` (trading in is still off), `Same` (that's what 
   $200, Urban Living $450, Natural Retreat $450. **"Keep it plain" is free and sends nothing.** On the page, "Your gift, free" becomes
   the price.
 - **Choosing a look replaces the rooms the player changed before.** The page should say so if there are any.
+- **The metal finishes** (Julie, 2026-12-28; `Interiors.METAL_PRICES`, game cash only): kitchen chrome $100, gold $250; bathroom chrome $50, gold $100;
+  silver comes with every home. **A finish is paid for once in each home and room, and stays that home's.** Going back to one, or to silver, is
+  free, and the page sends `price = 0`. Painting a room or choosing a look never changes the metal or what's been bought.
+  - `InteriorRecord.checkMetal(plan, record, room, finish)` gives the price to show, 0 for one they have; `metalFor(room, record)` says which one shows.
+  - `Interiors.metalRow(room.uses)` says whether a room has one. In a condo that's `Living` (its kitchen) and `Bathroom`.
+  - **For the pages that say "the rooms you changed":** `changes` now holds the metal too, as `"Living.Metal"`. That isn't a room a look replaces.
+  - Not built yet: the page itself (Department 12), and what a finish counts for in a trade-in (Julie's, with the rest of trading in).
 - **`from`:** please keep it while the "Moving in" page is open. If they tap **Live here** first, it still says where the furniture is.
 
 ## 4. `HomeUpdate`: what the player has
@@ -79,7 +87,8 @@ As today, plus `homes` while the switch is on:
 { current, spots, decor,                   -- as today: the home they live in
   homes = { [homeId] = {                   -- the studio and every home they own
       spots, decor,                        -- place id -> piece id
-      look = "", changes = { ["Living.Walls"] = "PaintSage" },
+      look = "", changes = { ["Living.Walls"] = "PaintSage", ["Living.Metal"] = "Gold" },
+      bought = { ["Living.Metal.Gold"] = true },   -- the metal finishes that are this home's already
       met = false, rooms = { Living = true },   -- the design visit: met her, and the rooms done
       price = 20000, boughtAt = 1798000000, value = 20000 } } }   -- not on the studio; no `value` while trading in is off
 ```
@@ -152,5 +161,14 @@ before it's paid for is Interior Design's too: `InteriorController.tryInterior(h
 
 - **Mr. Lockwood's desk and the way to it, visiting a home, its door and starting the game at home** need the map, so they come in Studio turns.
 - **A piece that stands on another** (a picture on the chest) needs its own rule: it goes away with the piece it stands on. No such place is on an approved drawing yet.
+- **Metal finishes** (`docs/world/FLAT_A_INTERIOR.md` section 16; after version 156, not built here yet). Julie approved the prices on 2026-12-28 ("Yes, use
+  them"), game cash only: silver included; kitchen chrome $100, gold $250; bathroom chrome $50, gold $100. Whether a finish counts in a trade-in stays open
+  with the rest of trade-in. Three changes in `HomeSave`:
+  1. **`recordOf` must keep `Bought`.** Today it hands on only `Look` and `Changes`, so painting a room would save the record without the finishes
+     bought for that home. `withChange` keeps them, but never gets them. Read it with `InteriorRecord.boughtOf(record)`: it copies only text keys that
+     are true, and gives an empty table for a missing or broken one (Interior Design).
+  2. **`HomeSave.look` saves `withLook(record, look)`,** not a new record with empty `Changes`.
+  3. **A new step, `HomeDeal` "Metal"** with `{ home, room, finish, price }`: `checkMetal`, then the price and the cash, then `withMetal`. It answers as
+     "Finish" does ("NotYours", "NotHere", "Same", "Changed", "Funds"). `HomeSave.view` sends `bought` next to `changes`, left out when there's nothing.
 - **Homes gaining value, and selling a home:** Julie is thinking about both. The amount is one function (`HomeSave.tradeInValue`), and the save keeps
   the price, the date and the player's level for every home bought.
