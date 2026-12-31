@@ -116,6 +116,33 @@ local function band(m, name, y0, y1, out)
 	WB.rect(m, name, x1, z0, x1 + out, z1, y0, y1, STONE)
 end
 
+-- (QA's Level 15 play-through, 2026-12-31: walked at the wall from a hedge bed, a body climbed onto a ground-floor
+-- window sill, 5.4 up, and couldn't walk off; from the east bed it climbed the corner's quoins to the belt course,
+-- and from the portico deck onto the sills there.) A flat invisible face in front of each front ground-floor sill
+-- (the beds' and the deck's) and of the two front corners' quoins, so there's nothing to climb, higher than a jump
+-- reaches. The camera, clicks, the window pole and the guide's checks go through them (CanQuery off).
+local function climbGuards(t)
+	local made = 0
+	local function guard(x0, x1, z0, z1, y1)
+		local p = WB.rect(t, "ClimbGuard", x0, z0, x1, z1, WALK_Y, y1, { transparency = 1, shadow = false })
+		p.CanQuery, p.CanTouch = false, false
+		made += 1
+	end
+	for _, f in faces() do
+		local o = f.o
+		if o.kind == "window" and f.n.Z > 0.5 and o.y < CEIL then
+			-- in front of the sill trim() makes: o.w + 0.8 wide, 0.5 out
+			guard(f.at.X - o.w / 2 - 0.4, f.at.X + o.w / 2 + 0.4, FRONT_Z + 0.5, FRONT_Z + 0.6, 11)
+		end
+	end
+	-- the quoins stand 0.25 out, the base course 0.35: just in front of it, up to the belt course
+	for _, sx in { -1, 1 } do
+		local cx = CX + sx * HW
+		guard(math.min(cx - sx * 3.0, cx + sx * 0.25), math.max(cx - sx * 3.0, cx + sx * 0.25), FRONT_Z + 0.35, FRONT_Z + 0.45, CEIL)
+	end
+	return made
+end
+
 local function trim(m)
 	local t = WB.model(m, "StoneTrim")
 	band(t, "BaseCourse", 0, FLOOR0, 0.35)
@@ -149,6 +176,7 @@ local function trim(m)
 			Build.merge(t, "Quoins", parts, true)
 		end
 	end
+	climbGuards(t)
 	return t
 end
 
@@ -652,6 +680,18 @@ function TownHall.recordsBoards()
 		end
 	end
 	return string.format("Town Hall's records shelves: %d given their boards (%d parts), %d had them already", done, added, already)
+end
+
+-- (QA's Level 15 play-through, 2026-12-31) The place as it stands: the climb guards trim() now makes, added to the
+-- hall's StoneTrim. Nothing moves and nothing comes out; a hall that has them already is left. Returns a report.
+function TownHall.climbGuards()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local t = workspace.Westbridge.Commons.TownHall:FindFirstChild("StoneTrim")
+	assert(t, "TownHall.climbGuards: no StoneTrim")
+	if t:FindFirstChild("ClimbGuard") then
+		return "Town Hall's climb guards: there already, nothing added"
+	end
+	return string.format("Town Hall's climb guards: %d added", climbGuards(t))
 end
 
 return TownHall

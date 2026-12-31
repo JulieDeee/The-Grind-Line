@@ -3,7 +3,7 @@
 For Julie, 2026-12-28. Every line is copied from the game's files. **No player hears any of it yet.**
 
 **Level 15's nine lines are approved** (Julie, 2026-12-28: "Yes, use them"; docs/world/APPROVALS_2026-12-28.md). If the timing changes what one of
-those jobs includes, its line is made true to the job again. The rest of this page hasn't been shown to Julie yet, and any of it can still change.
+those jobs includes, its line is made true to the job again. The gardens' six (last section) are approved too. The rest of this page hasn't been shown to Julie yet, and any of it can still change.
 
 - **A call starts with the caller's own greeting,** as today: "Hello! This is Mr. Collins at the Community Center. Your name keeps coming up for sweeping…" Then comes the line below. Next time, the
   line comes after a shorter greeting.
@@ -87,7 +87,7 @@ Sent after the job, one of the two. The lawns, the Community Center, the cake an
 
 ## Also new: the gardens at Levels 13 and 14
 
-Six garden jobs are built and switched off too. These are their lines.
+Six garden jobs are built and switched off too. These are their lines, **approved** (Julie, 2026-12-30: "Yes, use them").
 
 **Level 13**
 

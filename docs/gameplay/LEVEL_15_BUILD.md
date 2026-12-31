@@ -1,7 +1,7 @@
 # Level 15: where the build stands
 
-*(Gameplay Development, 2026-12-28, overnight. The plan Julie approved is `LEVEL_15_IDEAS.md`. Everything here is on main behind `Levels.LEVEL_15`, off.
-The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, on top of version 152. Players see none of it.)*
+*(Gameplay Development, 2026-12-28, overnight. The plan Julie approved is `LEVEL_15_IDEAS.md`. The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, on top of version 152.
+**Switched on 2026-12-31 in version 170**, with rowing, on Julie's word; Julie published it at 09:10 that day. The helper stays off.)*
 
 ## Built
 
@@ -35,6 +35,104 @@ on main and in Studio, switched off, and every stop is timed twice and fits (202
   - **Community Center Grounds** (Mr. Collins): the grounds' litter; the front and north lawns, 696 marks; all four flower beds; then the leaves off the
     forecourt and the walk beside it. The flowers an older garden job left
     there go when this one starts, so nobody pulls weeds from between them.
+
+## Opening Level 15
+
+*(Gameplay, 2026-12-31. **Only on Julie's word**, at a turn Executive Development names. Everything Level 15 needs is in version 166 already, and QA played
+it there with the switches on: `LEVEL_15_ON_QA.md`. Opening it changes two words in two scripts.)*
+
+*(**Done, 2026-12-31.** Julie: "Yes, open it" (`docs/world/APPROVALS_2026-12-31.md`). Saved at 04:28 as **version 170**, for Julie to publish; the way back is version 168.
+One Play before the save, on the simulated iPhone 17 Pro with a new Studio save: "Opens at Level 15" on the deck at Level 14, Level 15 at exactly 6,500 XP, its card with the
+rowing line, then the Row button and a boat out on the water, and no game errors.)*
+
+**Best in a save of its own:** the save before it holds everything else that's ready. Going back to that one then takes back Level 15 and nothing more.
+
+### 1. In Studio
+
+| Script | The line | Before | After |
+|---|---|---|---|
+| `ReplicatedStorage.Shared.Config.Levels` | `Levels.LEVEL_15 = false` to `true` | 6596 / 2143036722 | **6595 / 1262225205** |
+| `ReplicatedStorage.Shared.Config.Boats` | `Boats.OPEN = false` to `true` | 8051 / 223592529 | **8050 / 938720006** |
+| `ReplicatedStorage.Shared.Config.Helper` | **not touched:** `Helper.OPEN` stays `false` | 2192 / 1669363114 | the same |
+
+- **Change the one line in Studio's own Levels. Never copy main's file in:** Studio's leaves out the home-buying switch on purpose. If home buying's scripts have
+  gone in by then, Studio's is main's: 6920 / 357747077 before, 6919 / 1612330691 after.
+- If a "before" sum doesn't match, stop and find out why first.
+
+1. In Edit, change both lines with `ScriptEditorService:UpdateSourceAsync`, and read all three sums back.
+2. One short Play. On the server and on the player's side: `Levels.MAX_LEVEL` is 15, `Rowing.open()` and `Properties.open()` are true, `Helper.open()` is false.
+   Take a new save to Level 14 and add XP to reach 15. The card is Level 15's (a new Studio save shows the Maplewood one first), the deck has its Row button, and the
+   console has no errors. Stop, and read the three sums again.
+3. The save, by whoever Executive Development names. Julie publishes.
+
+### 2. On main, once the save is made
+
+One commit, three lines. Until the save is made main keeps both switches off, so nobody copies an open Level 15 into Studio by accident.
+
+| File | The line |
+|---|---|
+| `src/shared/Config/Levels.luau` | `Levels.LEVEL_15 = true` |
+| `src/shared/Config/Boats.luau` | `Boats.OPEN = true` |
+| `tests/level15open.luau` | `local OPEN = true` |
+
+**That's the only test that changes.** With all three lines changed, all 840 tests pass, as they do today with all three off (both run 2026-12-31). Two others used to
+depend on the switches and no longer do: the helper's, and the Community app's, which counted rowing's medals twice. The comments that say "off" can follow in a later
+commit: a comment changes a script's sum too, and Studio's would no longer match.
+
+### 3. What a player at Level 14 sees the first time they join
+
+Played on the game's own server code, outside Roblox: a save that went from Level 1 to 14 on today's version, with every card seen (`tests/level15open.luau`).
+
+- **With 6,500 XP or more saved up since Level 14:** they're Level 15 at once. The XP over that is kept, and no XP or money is given or taken.
+  - **One card:** "LEVEL UP!", Level 15, with one line, "Rowing on Commons Lake". It comes once, and the Maplewood Professional card doesn't come again.
+  - A badge on Community in the phone.
+  - **Ms. Tran's message** about the boats: after two quiet minutes at the earliest, after any introductions still due, and at least an hour after the last message of
+    that kind.
+  - **Mr. Langford calls** in place of one of the first three calls. If the player is driving or riding both times he tries, it comes as a message instead.
+  - Six new jobs and four whole properties. Three older jobs stop calling, because a bigger one takes their place: Town Hall Lawn, Neighborhood Dog Walk and
+    the five-stop Fleet Wash Route. Nine calls in ten come from Westbridge.
+  - The Row button on the deck.
+- **With less:** they stay at Level 14. The bar counts what they've saved toward 6,500, where it said MAX. No card. At 6,500 all of the above comes.
+- **A card they never closed** joins the new one: one card with everything on it.
+- Nobody is offered a helper. A tester can still try one for free ("Test saves", "Trial helper").
+
+### 4. If something goes wrong
+
+- **Before Julie publishes:** put both lines back to `false`, check the "before" sums, and save again. No player has seen any of it.
+- **After, the quickest:** Julie publishes the version saved just before it, from the place's version history. That's why the opening is best in a save of its own.
+- **After, with newer work to keep:** both lines back to `false` in Studio, save, publish, and the three lines on main.
+- **Only rowing is wrong:** `Boats.OPEN` alone back to `false`. Level 15 stays open without the boats, and every other test passes that way. In
+  `tests/level15open.luau`, the line that checks Boats has to expect `false`. (`Boats.OPEN` alone on does nothing: rowing needs Level 15.)
+
+**What going back does to a save** (tested too): nothing is lost. The save's format doesn't change, so either version reads it.
+
+- The player is Level 14 again, with every XP point and dollar they earned.
+- Their rows, rowing points and medals, and a whole property they'd begun with its finished stops, stay in the save, out of sight. All of it carries on when Level 15 opens
+  again.
+- Ms. Tran's message stays in Messages. Its directions still lead to the deck, where there's no Row button then.
+- When it opens again, the Level 15 card comes once more, without the rowing line.
+
+### The Maplewood Professional card that came twice (QA's finding 5)
+
+**A player who has seen and closed the Level 10 card can't get it again**, at Level 15 or any other. The save remembers it from the moment it's due, and only the
+testers' "ClearUnlocks" and "Reset" forget it. Checked in 400 random lives on the real code, from Level 1 through opening day, with calls ringing, leaving and rejoining: it came
+back 0 times.
+
+**What QA saw takes ClearUnlocks and one small fault, in `UnlockService` (Gameplay's), not in Department 12's `UnlockController`.** While a call is ringing, the server holds a
+newer card back. If the player closes the older card just then, the server doesn't tick it off, because it's waiting for the newer one to be seen. So the closed card comes
+again with the next one. Replayed with QA's own steps: with a call ringing, the Maplewood card with only its own part (the phone); without one, the short
+Level 15 card (the tablet), 12 times out of 12 each. (Whether a call was ringing on QA's phone just then isn't known: calls were on, and nothing QA kept shows it either way.)
+
+**A real player can meet that fault too, but not through Level 15 opening.** They'd have to gain a level, or something new, while a card is still up and a call is ringing, and
+then close the card. They'd see that card once more, with the new lines added. Nothing is lost or paid twice.
+
+**Fixed for the save after version 170 (Gameplay, 2026-12-31).** `shown` in `UnlockService` now ticks off the lines the closed card had and keeps the newer ones for a card of
+their own, from the level the closed one told of. The save's format is the same. `tests/unlockcards.luau` has four tests; three of them fail on the old code. In Studio, the Maplewood
+card closed while a call rang was done at once, and after the call one card came with only Levels 11 to 13's things.
+
+**And the Certification Office's button (QA, version 166's round; `CareerService`):** its desk's "Get certified" now reaches 5.5, not 8. At 8 it showed in place of the side
+door's Open everywhere inside but the doorway itself. Tried on the simulated iPhone 17 Pro: all 81 spots and facings along the desk's front show the desk's; in front of the door,
+Open shows from about 6 studs away. Only along the desk's very end, over 5 studs from the door, does the desk's still come first. The Training Center has no side door, so its desk keeps 8.
 
 ## Tested on disk
 
@@ -123,7 +221,8 @@ still with nothing done, through its own fault. The jobs were fitted again to th
 - **Mrs. Bennett's line** says sixteen chairs now: "We're giving a garden party under the trees on our lawn. Ten high tables, flowers on each, and
   sixteen chairs in the shade, please." It said "and a few chairs in the shade".
 - **Event Setup, live, was played too: 240.1 s of its 240.** The 95 s in the list below was worked out for an older version. Its $500 stands, so
-  its move to Level 14 (approved 2026-12-29) needs no new price. Dry Goods Run, Shop Parcels and Market Restock are still to be timed.
+  its move to Level 14 (approved 2026-12-29) needs no new price. Dry Goods Run, Shop Parcels and Market Restock were
+  timed on 2026-12-30 (`JOB_MOVES_2026-12-29.md`).
 - **The restrooms and counters, live, take what they did:** Truck Stop Cleaning 94.4 s, for 94.5 on 2026-12-25, with the new code and the switch off.
 
 **Mr. Langford's first call, played through by hand (2026-12-29).** It came by itself as the next call at Level 15. "Visit him" drew the trail to
@@ -254,14 +353,9 @@ chairs, bench and windows.
 - **Town Hall's records shelf (the map, already in version 152):** its file boxes stick out through the back wall, near x -161 to -184, beside two
   of the windows. For World or Interior Design.
 
-## Waiting for others
-
-- **Department 12:** the property call, "Stop 2 of 3", "Carry on" and Mr. Langford's card. The agreement is `WHOLE_PROPERTIES_SERVER.md`. Until those
-  pages are drawn, whole properties can't open.
-
 ## Waiting for Julie
 
-1. **Mr. Langford at his desk:** how he looks.
-2. **Four short notices** she hasn't seen (they're in `WHOLE_PROPERTIES_SERVER.md`).
-3. **Which big lawns come at 15, 16 or 17.** Left out, with the crosswalk round, the helper, and tonight's new ideas.
-4. **Landscaping Level 8 or 7** for the regular work. Built with 8, her choice; it's one number.
+*(2026-12-31. Department 12's pages, Mr. Langford's look, the four notices and the two big lawns are all approved and in the game.)*
+
+1. **Landscaping Level 8 or 7** for the regular work. Built with 8, Julie's choice; it's one number.
+2. **The helper:** the look, and the wording for hiring one. It has its own switch and doesn't hold Level 15.

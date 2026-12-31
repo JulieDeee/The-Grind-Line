@@ -27,7 +27,12 @@ There are three designs, in this order:
 - the service lane stays clear of site 34;
 - the bank, the daycare and the yard fit site 18, and the yard keeps clear of the car park;
 - the moved lamps keep clear of the car park's drive and the bank's porch;
-- six units of 30, clear of the offices' west walk.
+- six units of 30, clear of the offices' west walk;
+- (Gameplay's list) each back yard's van bay, door, bins and bike stop sit side by side, so no van stands in front of a door; the bays take the van with 2 to spare; the clear 6 × 3 inside each back door lies in one room;
+- the terrace rows are 8.8 apart and the café sets stay on the terrace; each terrace is one job of 6 to 8 tables;
+- site 18's delivery bay fits a van or a pickup beside the drive, the daycare's staff door faces it and the bank's courier door opens off the turning space;
+- the dogs' gate and path are 6 wide, their 6 × 6 waiting place is in the yard, the paved pad goes round the splash pool and each bowl has 3 clear;
+- the units' maples keep their leaves 2 above a van in row B.
 
 The neighbours come from their own plans and builders (`BridgeSquarePlan.luau`, the greybox's `Build.luau`, Commerce Way as `CommercePark.luau` built it, `Commons.luau`, `office-park.luau`), not from Studio.
 
@@ -36,7 +41,7 @@ The neighbours come from their own plans and builders (`BridgeSquarePlan.luau`, 
 ### 1.1 Where, and how big
 
 - **The site is 150 × 43** (x 40 to 190, z −905 to −862), on Bridge Square's south side, between the boulevard and the event space.
-- **The four places face the square (north)**, each 35 deep:
+- **The four places face the square (north)**, each 33 deep:
 
 | Place | Width | Where | Height |
 |---|---|---|---|
@@ -47,11 +52,13 @@ The neighbours come from their own plans and builders (`BridgeSquarePlan.luau`, 
 
 - **The order**, for Julie's choice: the morning places (coffee, bread) where people arrive from the boulevard, the evening ones by the event space.
 - **In front:** a frontage walk of 5 in the square's pavers (z −910 to −905), then the terraces on the square's south walk.
-- **Behind:** a back yard of 8 (a van bay of 18 × 7 for each place, a bin store and the back door), then the **service lane**.
+- **Behind:** a back yard of 10, plain concrete, then the **service lane**.
+  - **Three van bays of 22 × 9** (the van is 19.65 × 8.73). The coffee shop and the bakery share one: in the coffee shop's 30, a 22-long bay, its door and its bins don't all fit.
+  - For each place, side by side so no parked van covers a door: the back door (4 wide, 5 clear in front), a bike stop of 2 × 5 beside it, and a bin store.
   - The lane is 11 wide (z −862 to −851) and runs one way, east.
   - Vans come in from the boulevard (a right turn across its east sidewalk, with a dropped kerb) and leave by a **new drive** (16 wide, x 196 to 212) to Commerce Way.
   - The same drive is the small business premises' way in (section 3).
-- **Beside it:** at the west end, a paved strip of 10 on the corner (bike hoops, a bench, the corner kept open). At the east end, a planted strip of 6 and a walk.
+- **Beside it:** at the west end, a paved strip of 10 on the corner (bike hoops, a bench, the corner kept open): the way on foot from the square to the back yards. At the east end, a planted strip of 6 and a walk.
 
 ### 1.2 The four places, each its own look
 
@@ -70,7 +77,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - four windows above with blue shutters and window boxes.
 - **The trattoria:**
   - warm ochre plaster, a terracotta tile roof on brackets;
-  - three tall arched doors onto the terrace, dark green frames, lanterns;
+  - three tall arched doors onto the terrace, dark green frames, lanterns. Each door has fixed side lights and a fixed fanlight (top at 11.3): door leaves aren't washed, the fixed panes are;
   - green louvred shutters and small balconies above.
 - **The grill:**
   - dark brick with a stone cornice;
@@ -87,6 +94,8 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 | The grill | a bar along one wall, booths along the other, tables between; the open grill at the back | the kitchen, a cold room, two washrooms |
 
 - **The upper floors are closed** (blinds and a lamp in the windows), as at Town Hall.
+- **A clear 6 × 3 just inside each back door**, for deliveries in and out.
+- **The way from the front door to the tables never goes behind a counter** (what blocked Julie at Brightwater Linen).
 
 ### 1.4 The terraces
 
@@ -100,6 +109,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 | The trattoria | 8 | cream parasols |
 | The grill | 8 | a black steel frame with festoon lights (glowing by their material) |
 
+- **Two rows of tables 8.8 apart** on every terrace, so each table is reached from both sides: the café sets (5.7 across) leave 3.1 between the rows. Chairs walk-through, as inside.
 - **A clear way of 6** at every front door, and a walk of 6 left before the tree grates.
 - **The café room on the fountain's axis** (x 95 to 127), which Bridge Square kept as space only, becomes part of the bakery's and the trattoria's terraces.
 
@@ -114,6 +124,14 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **Parts and lights:** each place stays under 2,000 parts and 16 lights, none casting shadows.
 - **Materials:** signs, awning stripes and festoon lights glow by their material. No Metal on anything seen (it reads brass on phones), and no Fabric on cloths or awnings.
 - **Walking room:** aisles of 6 (4 behind counters), doors 4 wide with a clear area of 5, chairs walk-through.
+- **For the jobs (Gameplay):**
+  - each place its own model, its fixed panes named "Glass", so a job counts only its own windows;
+  - panes are washed where their tops are 12 or lower (the game has no ladder; a taller pane is left out whole);
+  - awnings and canopies over windows no more than 6 deep;
+  - nothing in the first 4 of the frontage walk from the glass (planters, boards, benches);
+  - swept floors no darker than about RGB 145, ways of 5 or more;
+  - a WorkEntrance at the front door the player should use;
+  - every door a job goes through 4 wide (the guide's usual search needs 3.5), the back doors too.
 
 ### 1.7 Agreed with
 
@@ -121,7 +139,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **Before building:**
   - T&L checks the vans' turns into the lane and out by the drive;
   - Interior Design plans the insides from section 5;
-  - Gameplay gives its job list (section 6).
+  - Gameplay's job list came on 2026-12-30 and is drawn in (section 6).
 
 ## 2. The bank branch and the pet daycare (site 18)
 
@@ -132,7 +150,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - the **bank branch**, 49 × 40, on the boulevard corner;
   - a **shared car park**, 43 wide;
   - the **pet daycare**, 46 × 24, with its **play yard** of 50 × 22 behind it, toward the Commons.
-- **In front:** a strip of 6 (beds and paving).
+- **In front:** a strip of 6: paved before the daycare and the bank, beds before the car park. The daycare's long windows are washed from the paving (2.5 to 5 out), never from a bed.
   - Commerce Way's two south-walk lamps step back into it, as agreed on 2026-12-24 (`STREET_LAMPS_PLAN.md`).
   - The bank's lamp also moves 2 west, so it stands before a pier, not a window.
 
@@ -140,7 +158,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 - **The look** (Downtown's civic face, as Town Hall and the Enterprise Center):
   - limestone over a charcoal granite base, 30 high;
-  - four tall arched windows with bronze frames;
+  - four tall arched windows with bronze frames, a bronze bar across each at 11.6: the panes below are washed from the walk, the arch above is its own piece and stays clean;
   - a columned porch with a clock in its pediment, bronze doors;
   - the name cut in the frieze (Merriweather, as Town Hall's);
   - a cornice and a balustrade.
@@ -149,7 +167,9 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - the banking hall, with a lobby inside the doors and a waiting bench;
   - three teller windows behind glass screens;
   - two advisers' glass offices;
-  - the strongroom door (closed, to look at), the back office, a staff room and a washroom.
+  - the strongroom door (closed, to look at), the back office, a staff room and a washroom;
+  - the courier's door on the west side, by the strongroom, off the car park's turning space. It stays 3 wide (the wall ends there); the parcel is handed over on a clear spot just outside;
+  - the queue posts walk-through (the banking hall is swept).
 - **Money stays in the phone's Wallet:** the bank is a place to walk into, not a new system.
 - **Behind:** a garden strip of 7.
 
@@ -165,26 +185,29 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - a room for small dogs;
   - the nap room with low kennels;
   - grooming and a bath;
-  - the staff room and washroom.
+  - the staff room and washroom, its door (4 wide) on the east side, 8 from the car park's delivery bay.
 - **The yard:**
   - fenced 5 high (the dog run's black railing);
   - two gates in a row from the building, so no dog slips out;
-  - artificial grass, a tunnel, a ramp, jumps, a splash pool;
-  - a shade sail, water bowls, a tap and a dog-waste bin.
+  - artificial grass, a tunnel, a ramp, jumps;
+  - a splash pool on a paved pad of 11 × 8 (the yard washer works on paving, not on artificial grass);
+  - a shade sail, a tap and a dog-waste bin, and water bowls with 3 clear before each.
 
 ### 2.4 The dogs' way in and out (Julie's choice)
 
 - **Dogs arrive at the front door:** owners use the two drop-off stalls by the door.
 - **The walk to the Commons:**
-  - **A (recommended):** a walk-out gate at the yard's south-east corner, then a path 4 wide and 23 long across the grass to the Commons Loop and the lake path. It's new on the Commons, so it needs Julie's yes.
+  - **A (recommended):** a walk-out gate at the yard's south-east corner, then a path across the grass to the Commons Loop and the lake path. The gate and the path are 6 wide, the path 23 long. It's new on the Commons, so it needs Julie's yes.
   - **B:** out of the front door, along Commerce Way's and the boulevard's sidewalks to the Loop (about 200). Nothing new.
+- **Where two dogs wait:** a clear 6 × 6 by the walk-out gate (A), or beside the front door, not in its way (B). If the dogs are collected in the yard, no job uses the two gates in a row.
 
 ### 2.5 The car park, shared
 
-- **8 stalls**, 15 deep:
+- **6 stalls**, 15 deep, **and a delivery bay of 11 × 22**:
   - two for the daycare's drop-off, by its door;
   - one accessible, by the bank;
-  - a turning space at the end.
+  - the delivery bay beside the drive, behind the drop-off stalls (two stalls give way to it): a van (19.65) or a pickup (21.1) with the daycare's food and bedding, 8 from its staff door, or the bank's courier, across the turning space to its side door;
+  - a turning space of 10 at the end (the car park reaches z −696). T&L checks a van's turn there.
 - **One two-way drive of 12** from Commerce Way (a dropped kerb on the south sidewalk), clear of both lamps.
 - **A bin store** at the car park's end.
 
@@ -193,7 +216,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **Nobody yet:** designs only.
 - **Before building:**
   - Gameplay, for the dogs and the walk (`DOG_WALKING_PLAN.md`: the dogs are Gameplay's);
-  - T&L, for the drive;
+  - T&L, for the drive and a van's turn at the delivery bay;
   - Interior Design, for the insides.
 
 ## 3. The small business premises (site 22)
@@ -208,7 +231,7 @@ Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Developme
   - **row A, next to the building:** for each unit, a stall, a loading bay of 12 × 22 at its roller door and a stall. That's 12 stalls, 2 of them accessible, all 22 deep, so the work pickup (21.1 long) and the van (19.65) fit.
   - **a two-way aisle of 16**, so a van can back into a bay;
   - **row B: 14 stalls for work vehicles**, 11 × 22 (the van is 8.73 wide, so its doors still open), then a turning head of 26 at the east end;
-  - **a planted strip of 4** along the south edge, with maples in grates and three lot lamps.
+  - **a strip of 4** along the south edge, with maples in grates and three lot lamps: nothing to mow, only leaves. The maples keep their leaves above 10, clear of the vans in row B (7.26 high); at Star Laundry, leaves down to 4.63 cost a stall.
 - **Box trucks** (31 long) are longer than a bay. If a business needs one, T&L checks where it stands.
 - **The way in:** the new drive at the west end (16, two way), shared with Restaurant Row's vans. It reaches both the lane and the car park's aisle.
 
@@ -262,6 +285,25 @@ Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Developme
 
 ## 4. Names: two each, checked against real companies
 
+### 4.1 Julie's names (2026-12-30, `APPROVALS_2026-12-30.md` item 8)
+
+**Julie, verbatim:** "Piazza Kitchen, Westbridge Grill, Doggie Daycare, First Bank, Fountain coffee"
+
+| Place | Name | Where it stands |
+|---|---|---|
+| The coffee shop | **Fountain Coffee** | named |
+| The bakery | — | not named yet: the two ideas below (Morning Loaf Bakery, Bridge Square Bakery) stay |
+| The trattoria (Italian) | **Piazza Kitchen** | named |
+| The grill | **Westbridge Grill** | named |
+| The bank | — | **asked back:** Julie wrote "First Bank", but several real US banks use that name or FirstBank and hold trademarks on it. Executive Development suggested First Westbridge Bank. No sign, drawing or phone page carries a bank name until Julie answers. |
+| The pet daycare | **Doggie Daycare** | named |
+
+- **Checked (Executive Development, on the web, 2026-12-30):** "Doggie Daycare" is a plain description that many kennels use; Mattel's registered "Doggy Daycare" is for dolls and toy figures, not games. No coffee company called just "Fountain Coffee" was found, and an old "Fountain Coffee Co." trademark is cancelled.
+- **Naming the places isn't a yes to the drawings:** sites 17, 18 and 22 are still designs, and nothing is built.
+- **The pictures (48 to 50) aren't redrawn for the names.** They still show only the kind of place ("COFFEE", "BAKERY", "BANK"). The names go onto the signs when the places are built.
+
+### 4.2 The ideas offered, two each
+
 Each was searched on the web on 2026-12-30. "Near" means a different name close to it that a player might think of.
 
 | Place | First idea | Second idea | What the search found |
@@ -282,7 +324,7 @@ Each was searched on the web on 2026-12-30. "Near" means a different name close 
 - "Paws on the Commons" (Paw Commons, a pet resort chain);
 - "Muddy Paws" (a dog wash franchise).
 
-The fronts in the pictures show only the kind of place ("COFFEE", "BAKERY", "BANK") until Julie picks.
+Julie took Piazza Kitchen and Westbridge Grill from these, and gave her own names for the coffee shop and the daycare (section 4.1).
 
 ## 5. The shared-library pieces each site needs
 
@@ -318,7 +360,7 @@ Budgets: big pieces up to 10,000 triangles and the rest up to 4,000, textures 10
 | **A menu board** and **a blade sign** | every place | one shared builder each |
 | **A teller counter** with glass screens | the bank | copied from Town Hall's counter |
 | **A cash machine** | the bank | — |
-| **Queue posts** with a rope or belt | the bank | — |
+| **Queue posts** with a rope or belt | the bank | walk-through, since the banking hall is swept (Gameplay) |
 | **A strongroom door** | the bank | closed, to look at |
 | **Kennels**, **dog beds** and **toys** | the daycare | — |
 | **Agility pieces** (tunnel, ramp, jumps) and **a splash pool** | the daycare's yard | — |
@@ -329,30 +371,46 @@ Budgets: big pieces up to 10,000 triangles and the rest up to 4,000, textures 10
 
 ## 6. Room for jobs
 
-Room is left for these in the plans (the orange markers on each sheet). Gameplay's own list is asked for (below); nothing here sets pay, XP or customers.
+Room is left for these in the plans (the orange markers on each sheet). They come from Gameplay's list (2026-12-30): ideas to leave room for, none approved. Nothing here sets pay, XP or customers.
+
+### 6.1 What Gameplay's list changed in the plans
+
+| # | Gameplay asked | Drawn |
+|---|---|---|
+| 1 | Restaurant Row's van bays (18 × 7) are too small for the van (19.65 × 8.73): about 22 × 9 | Bays of 22 × 9. The back yards are 10 deep (they were 8), so the places are 33 deep (they were 35) and their back rooms 2 shorter. |
+| 2 | The coffee shop's van covered half its back door; a 22-long bay, the door and the bins don't fit in 30 | The coffee shop and the bakery share one bay; every back door, bike stop and bin store sits beside the bays, never behind one. |
+| 3 | The terrace rows 7 apart: a table can't be reached from both sides | The rows 8.8 apart (they still fit the 14.5); chairs walk-through. |
+| 4 | The bank's windows: glass to 17, and the game has no ladder | A bronze bar at 11.6 in each: the panes below are washed, the arch above is its own piece and stays clean. |
+| 5 | The daycare's long windows: the strip in front was a bed | The strip before the daycare paved, 6 deep; the panes' middles are at 4.2 and 8.2. |
+| 6 | Site 18's stalls are 15 deep: no van or work pickup fits | A delivery bay of 11 × 22 beside the drive (two stalls give way: 6 stalls and the bay). |
+
+### 6.2 The jobs, site by site
 
 | Site | Job | The room left |
 |---|---|---|
-| **Restaurant Row** | **Deliveries** (Level 18's "Restaurant Row Round" and "Meals Out", `LANDSCAPING_AND_CAR_CARE_JOBS.md`) | a van bay of 18 × 7 at every back door, a drop spot inside each door; the bakery's cake dispatch at its back door (the Cake job's cakes come from The Copper Spoon until the bakery is built) |
-| | **Clean linens** | the same back doors, from the lane |
-| | **Windows** | every shopfront, glass 1 to 10 high, from the frontage walk of 5 |
-| | **Sweeping** | the frontage walk, the corner strip, the terraces |
-| | **Terraces to wipe** | 30 tables, each reached from two sides (Sitting Area Care's cloth, `PARK_SHOP_SQUARE_JOBS.md`) |
-| | **Bins** | a bin store in each back yard, to the lane |
-| **The bank** | **Windows** | the arched windows (glass to 17: the pole below, a ladder above) |
-| | **Sweeping** | the forecourt and the corner |
-| | **A courier** | the staff door, from the car park |
-| **The daycare** | **Dogs** | walking two dogs to the Commons and back (Gameplay's "Pet Shop Dogs", now the daycare's); filling the bowls, hosing the yard |
-| | **Deliveries** | food and bedding at the door, from the drop-off stalls |
-| | **Windows** | the long low windows |
-| | **Sweeping** | the front strip, leaves in the yard |
+| **Restaurant Row** | **Deliveries in** (Level 18's "Restaurant Row Round", clean linens) | the three van bays of 22 × 9; a clear 6 × 3 just inside each back door |
+| | **Deliveries out** ("Meals Out", the bakery's cakes) | the same back doors, a bike stop of 2 × 5 beside each; the corner strip (10 wide) is the way on foot from the square to the back yards |
+| | **Windows** | the shopfronts from the frontage walk of 5, nothing in its first 4; panes with tops at 12 or lower, among them the trattoria's fixed side lights and fanlights (door leaves aren't washed) |
+| | **Terraces to wipe** | each place's terrace its own job (6 to 8 tables), the rows 8.8 apart |
+| | **Sweeping** | the frontage walk and the corner strip, not between the terrace tables |
+| | **Back yards to wash** (new) | plain concrete, clear when no van is there |
+| | **Inside** (new: sweep, wipe the tables, as at The Copper Spoon and the Travel Center) | aisles of 6, doors of 4, in by the front door (a WorkEntrance), never behind a counter |
+| **The bank** | **Windows** | the lower panes, to 11.6 under the bronze bar, from the walk |
+| | **Sweeping** | the forecourt and the corner; inside, the banking hall (its queue posts walk-through) |
+| | **A courier** | the car park's delivery bay, then its side door off the turning space |
+| **The daycare** | **Dogs** (Gameplay's "Pet Shop Dogs", now the daycare's) | two dogs wait on a clear 6 × 6, by the walk-out gate (A) or beside the front door (B); for A, the gate and the path 6 wide |
+| | **Bowls** | 3 clear before each, in the yard and inside |
+| | **The yard** | the washer on the paved pad round the splash pool (it doesn't work on artificial grass); leaves in the yard |
+| | **Deliveries** | the delivery bay, 8 from its staff door |
+| | **Windows** | the long low windows, from the paved front |
+| | **Sweeping** | the front strip |
 | **The units** | **Windows** | six shopfronts from the front walk of 6 |
 | | **Sweeping** | the front and back walks |
 | | **Deliveries** | the roller doors, a loading bay of 12 × 22 each (a van or a pickup backs in) |
-| | **Car care** | the units' cars and work vehicles (14 work stalls) can join the car care contract (section 8 of Gameplay's doc) |
-| | **Grounds** | the planted strip: mowing and leaves |
-
-**Gameplay's list:** asked for once Gameplay is out of Studio (World, 2026-12-30). Anything it needs that isn't in the plans is added before Julie's yes is acted on.
+| | **Car care** | in the 11-wide work stalls (a car needs 2 clear all round; a van an empty stall beside it): the units' cars and work vehicles can join the car care contract (section 8 of Gameplay's doc) |
+| | **Grounds** | the strip's trees in grates: leaves only, nothing to mow |
+| | **Inside** | none until Level 17's businesses are planned |
+| **All three** | **Bins** | the bin stores are there to look at; the game has no bins job today, so one would be new work |
 
 ## 7. For Julie, in one list
 
@@ -360,12 +418,12 @@ Room is left for these in the plans (the orange markers on each sheet). Gameplay
    - **the order along the row:** the coffee shop on the boulevard corner, then the bakery, the trattoria and the grill by the event space;
    - **the four looks:** red brick and green; cream and blue under a Dutch gable; ochre with arches and a tile roof; dark brick and black steel.
 2. **The terraces on the square's south walk** (30 tables). The four movable benches go and two bins move 8 south, into the tree line.
-3. **The service lane behind the row**, in from the boulevard and out by a new drive to Commerce Way, which the units share.
-4. **Site 18:** the bank on the boulevard corner, the shared car park, and the daycare with its yard toward the Commons.
-5. **The dogs' walk:** A, a gate and a 23-long path to the Commons Loop (recommended, new on the Commons), or B, the sidewalks (nothing new).
+3. **The service lane behind the row**, in from the boulevard and out by a new drive to Commerce Way, which the units share. The back yards with three van bays of 22 × 9 (the coffee shop and the bakery share one).
+4. **Site 18:** the bank on the boulevard corner, the shared car park (6 stalls and a delivery bay), and the daycare with its yard toward the Commons.
+5. **The dogs' walk:** A, a gate and a path, both 6 wide, the path 23 long, to the Commons Loop (recommended, new on the Commons), or B, the sidewalks (nothing new).
 6. **The units:**
    - six of them on Commerce Way, the car park behind with a loading bay for each and 14 stalls for work vehicles;
    - shared as homes: the same outside for everyone except the sign, frosted glass, one empty room serving all six;
    - the car park's east end: a turning head (drawn), or a short link through to the offices' drive and Market Street (it touches the approved office park).
-7. **A name for each place:** two each in section 4, or her own.
+7. **The two names still open** (section 4.1): the bakery's (Morning Loaf Bakery, Bridge Square Bakery, or her own) and the bank's (asked back; First Westbridge Bank suggested). Fountain Coffee, Piazza Kitchen, Westbridge Grill and Doggie Daycare are named.
 8. **The missing pieces in section 5.2:** made when she says yes to the sites. Each one new and generated needs her yes.

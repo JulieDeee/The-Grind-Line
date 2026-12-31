@@ -148,7 +148,8 @@ end
 
 -- Cuts an opening through a wall (face frame f, +Z outward, x across) and sets a window, a door
 -- or (kind "passage") a cased opening in it.
-local function opening(wall: Instance, f: CFrame, o: Home.Opening, wallThick: number?)
+-- `openAngle`: a door's swing (Pieces.door; nil swings in, 95)
+local function opening(wall: Instance, f: CFrame, o: Home.Opening, wallThick: number?, openAngle: number?)
 	for _, layer in layers(wall) do
 		Build.cut(layer, { Build.hole(f, V(o.x - o.w / 2, o.y, -2), V(o.x + o.w / 2, o.y + o.h, 1)) })
 	end
@@ -163,7 +164,7 @@ local function opening(wall: Instance, f: CFrame, o: Home.Opening, wallThick: nu
 			accent = COLORS.accent,
 		})
 	elseif o.kind == "door" then
-		Pieces.door(wall, of, { w = o.w, h = o.h, wall = 1, trim = COLORS.trim, accent = COLORS.accent })
+		Pieces.door(wall, of, { w = o.w, h = o.h, wall = 1, trim = COLORS.trim, accent = COLORS.accent, openAngle = openAngle })
 	else
 		-- a cased opening through two walls back to back (the frame's face between them): boards
 		-- lining the jambs and head, a casing on each room's face, and a threshold
@@ -983,10 +984,14 @@ local function grounds(m: Instance, originS: CFrame, originN: CFrame, wings: { M
 			continue
 		end
 		local x = 0 -- the middle of the wing's depth: world x 76, in line with the Main Street path
+		-- it swings out, onto the stoop's west side (QA's Level 15 play-through, 2026-12-31): swung in, it stood across
+		-- the test room's way out, the gold trail's line in Lobby and Front Windows
 		opening(
 			wb:FindFirstChild(wallName) :: Model,
 			wf,
-			{ kind = "door", x = x, y = FLOOR0, w = 3.8, h = 8.0 }
+			{ kind = "door", x = x, y = FLOOR0, w = 3.8, h = 8.0 },
+			nil,
+			-95
 		)
 		-- stoop and steps
 		box(g, "Stoop", wf, V(x - 3.2, 0, 0), V(x + 3.2, FLOOR0, 3.4), CONCRETE)

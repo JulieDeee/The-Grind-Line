@@ -23,9 +23,14 @@ local BLVD = { median = { -3, 3 }, east = { 3, 24 }, west = { -24, -3 }, walkE =
 local COMMERCE = { road = { -786, -754 }, north = { -791, -786 }, south = { -754, -749 } } -- 32 wide (CommercePark.luau)
 
 -- Restaurant Row (site 17, x 40..190, z -905..-862): four places facing the square (north)
-local ROW = { x0 = 40, x1 = 190, front = -905, back = -870, yard = -862 }
+-- (Gameplay's list, 2026-12-30) van bays of 22 x 9, so the back yards are 10 deep and the places 33
+local ROW = { x0 = 40, x1 = 190, front = -905, back = -872, yard = -862 }
 local FRONTAGE = { z0 = -910, z1 = -905 } -- the row's own walk, in the square's pavers
 local TERR = { z0 = -926, z1 = -911.5 } -- the terraces, on the square's south walk (6 left before the tree grates)
+local TERR_ROWS = { -923.15, -914.35 } -- (Gameplay) the two rows of tables 8.8 apart, so each table is reached from both sides
+local SET = 5.7 -- a café set across, its chairs (walk-through, as inside)
+local BAY = { z0 = -871, z1 = -862 } -- the van bays along the yards, 9 deep (1 off the back wall), 22 long
+local DROP = { w = 6, d = 3 } -- (Gameplay) a clear spot just inside each back door, for deliveries in and out
 local LANE = { z0 = -862, z1 = -851, kerb = -850, x0 = 24, x1 = 196 } -- the service lane: one way, east
 local DRIVE = { x0 = 196, x1 = 212, z0 = -874, z1 = -786 } -- two way, Commerce Way to the lane and the units' car park
 local FOOT = { x0 = 212, x1 = 215 } -- a walk beside the drive, along the units' west end
@@ -33,22 +38,26 @@ local PLACES = {
 	{
 		key = "coffee", title = "The coffee shop", x0 = 40, x1 = 70, door = 43.5, h = 24, tint = "#e9d3c9",
 		terr = { { 47, 69 } }, parasol = "#2f5a44",
-		rooms = { { 40, 70, -905, -889, "seats" }, { 40, 70, -889, -882, "the counter" }, { 40, 58, -882, -870, "kitchen, store" }, { 58, 70, -882, -870, "WC" } },
+		back = { 51, 55 }, bins = { 41.5, 48.5 }, bike = { 55.5, 57.5 }, -- (Gameplay) its bay is the bakery's, shared: a 22-long bay, the door and the bins don't all fit in 30
+		rooms = { { 40, 70, -905, -889, "seats" }, { 40, 70, -889, -882, "the counter" }, { 40, 58, -882, -872, "kitchen, store", -2 }, { 58, 70, -882, -872, "WC", -2 } },
 	},
 	{
 		key = "bakery", title = "The bakery", x0 = 70, x1 = 110, door = 90, h = 20, tint = "#f3ead2",
 		terr = { { 71, 87 }, { 93, 109 } }, parasol = "#5f88aa",
-		rooms = { { 70, 110, -905, -893, "the shop" }, { 70, 110, -893, -888, "counter, bread racks" }, { 70, 110, -888, -879, "bakehouse, behind glass" }, { 70, 92, -879, -870, "store, cold room, WC" }, { 92, 110, -879, -870, "cake dispatch" } },
+		bay = { 58, 80 }, back = { 81, 85 }, bins = { 101.5, 108.5 }, bike = { 85.5, 87.5 }, -- the bay shared with the coffee shop
+		rooms = { { 70, 110, -905, -893, "the shop" }, { 70, 110, -893, -888, "counter, bread racks" }, { 70, 110, -888, -879, "bakehouse, behind glass" }, { 70, 92, -879, -872, "cake dispatch, store", -2 }, { 92, 110, -879, -872, "cold room, WC", -2 } },
 	},
 	{
 		key = "trattoria", title = "The trattoria", x0 = 110, x1 = 150, door = 130, h = 22, tint = "#f0d7bf",
 		terr = { { 111, 127 }, { 133, 149 } }, parasol = "#e9dfc6",
-		rooms = { { 110, 150, -905, -885, "dining room" }, { 110, 150, -885, -880, "pizza oven, the pass" }, { 110, 138, -880, -870, "kitchen, cold room" }, { 138, 150, -880, -870, "WCs" } },
+		bay = { 110.5, 132.5 }, back = { 133, 137 }, bins = { 141.5, 148.5 }, bike = { 137.5, 139.5 },
+		rooms = { { 110, 150, -905, -885, "dining room" }, { 110, 150, -885, -880, "pizza oven, the pass" }, { 110, 140, -880, -872, "kitchen, cold room", -2 }, { 140, 150, -880, -872, "WCs", -2 } },
 	},
 	{
 		key = "grill", title = "The grill", x0 = 150, x1 = 190, door = 185, h = 26, tint = "#d9cfcb",
 		terr = { { 151, 181 } }, parasol = nil, -- a black steel frame with festoon lights instead
-		rooms = { { 150, 190, -905, -883, "bar, booths, tables" }, { 150, 190, -883, -877, "the open grill" }, { 150, 176, -877, -870, "kitchen, cold room" }, { 176, 190, -877, -870, "WCs" } },
+		bay = { 150.5, 172.5 }, back = { 173, 177 }, bins = { 181.5, 188.5 }, bike = { 177.5, 179.5 },
+		rooms = { { 150, 190, -905, -885, "bar, booths, tables" }, { 150, 190, -885, -879, "the open grill" }, { 150, 180, -879, -872, "kitchen, cold room", -2 }, { 180, 190, -879, -872, "WCs", -2 } },
 	},
 }
 local DOOR_GAP = 6 -- a clear way through the terraces at every front door
@@ -69,9 +78,17 @@ local CARE = {
 	rooms = { { -186, -160, -742, -728, "big play room" }, { -160, -140, -742, -733, "reception" }, { -186, -173, -728, -718, "small dogs" },
 		{ -173, -160, -728, -718, "nap room" }, { -160, -150, -733, -718, "grooming" }, { -150, -140, -733, -718, "staff, WC" } },
 }
-local YARD = { x0 = -189, x1 = -139, z0 = -718, z1 = -696, fence = 5, gateIn = -180, gateOut = { -142, -696 } }
-local DOGPATH = { x0 = -144, x1 = -140, z0 = -696, z1 = -673 } -- option A: to the Commons Loop
-local PARK18 = { x0 = -137, x1 = -94, z0 = -742, z1 = -700, aisle = { -121, -109 }, stallEnd = -706 }
+local YARD = { x0 = -189, x1 = -139, z0 = -718, z1 = -696, fence = 5, gateIn = -180, gateOut = { -143, -696 } }
+local DOGPATH = { x0 = -146, x1 = -140, z0 = -696, z1 = -673 } -- option A: to the Commons Loop (Gameplay: the gate and the path 6 wide)
+local DOGWAIT = { A = { -146, -702, -140, -696 }, B = { -144.4, -748, -138.4, -742 } } -- (Gameplay) 6 x 6 where two dogs wait: by the walk-out gate, or beside the front door (not in its way)
+local PARK18 = { x0 = -137, x1 = -94, z0 = -742, z1 = -696, aisle = { -121, -109 }, stallEnd = -706 }
+-- (Gameplay) one bay of 11 x 22 for the daycare's deliveries and the bank's courier, beside the drive (two west stalls give way)
+local BAY18 = { x0 = -132, x1 = -121, z0 = -724, z1 = -702 }
+local CARE_STAFF = { -727, -723 } -- the daycare's staff door on its east wall, 4 wide, 8 from the bay
+local DOOR_MIN = 4 -- (Gameplay) every door a job goes through is 4 wide (the guide's usual search needs 3.5); the bank's courier door stays 3, the wall ends there
+local BANK_COURIER = { -706, -703 } -- the bank's courier door on its west wall, by the strongroom, off the turning space
+local POOLPAD = { -181.5, -705, -170.5, -697 } -- (Gameplay) paving round the splash pool: the yard washer's place
+local BOWLS = { { -168, -717.3 }, { -165.4, -717.3 } } -- water bowls by the back wall, 3 clear before each
 local LAMPS18 = { { -132, -745.5 }, { -54.25, -745.5 } } -- Commerce Way's south-walk lamps, moved into the strip behind (the east one 2 west, before a pier of the bank)
 local LOOP = { z = -670, w = 6, xEnd = -33, cornerX = -166, r = 24 } -- the Commons Loop's north side
 local LAKE = { x0 = -175, x1 = -45, z0 = -655, r = 14 }
@@ -89,6 +106,8 @@ local DOORW = { 12.5, 17.5 } -- each unit's front double door, from its west wal
 local LANDING = { x = { 9, 21 } } -- a landing of 12 x 6 at every front door, on the front walk
 local PLANTERS22 = { 3, 27 } -- two small planters on each unit's front walk, clear of the landing
 local STRIP_TREES = { 230, 260, 290, 320, 350, 380 } -- maples in grates along the car park's south edge
+local STRIP_CROWN = 10 -- (Gameplay) their leaves start this high, clear of row B's vans (at Star Laundry leaves down to 4.63 cost a stall)
+local VAN_H = 7.26 -- the cargo van's height (VEHICLE_LIBRARY.md)
 local STRIP_LAMPS = { 245, 305, 365 }
 local OFFICE_A = { x0 = 410, x1 = 480, z0 = -855, z1 = -805 } -- site 23 (approved, not built)
 
@@ -102,7 +121,7 @@ local function tablesOn(seg) -- table centres along a terrace segment
 	local out = {}
 	local x = (seg[1] + seg[2]) / 2 - (n - 1) * TABLE_PITCH / 2
 	for _ = 1, n do
-		for _, z in { -922.3, -915.3 } do table.insert(out, { x, z }) end
+		for _, z in TERR_ROWS do table.insert(out, { x, z }) end
 		x += TABLE_PITCH
 	end
 	return out
@@ -122,7 +141,33 @@ for _, p in PLACES do
 	p.tables = n
 	tablesAll += n
 	print(string.format("  %-14s %d wide x %d deep, %d high; terrace %d tables (%d seats)", p.title, p.x1 - p.x0, ROW.back - ROW.front, p.h, n, n * 4))
+	check(n >= 6 and n <= 8, p.key .. ": its terrace is one job of 6 to 8 tables")
+	-- the back yard: the bay, door, bins and bike stop side by side, the clear spot inside the door in one room
+	local dc = (p.back[1] + p.back[2]) / 2
+	check(p.back[2] - p.back[1] >= DOOR_MIN, p.key .. ": its back door is 4 wide")
+	local inRoom = false
+	for _, r in p.rooms do
+		if r[1] <= dc - DROP.w / 2 and r[2] >= dc + DROP.w / 2 and r[3] <= ROW.back - DROP.d and r[4] == ROW.back then inRoom = true end
+	end
+	check(inRoom, p.key .. ": the clear 6 x 3 inside its back door is in one room")
 end
+local yardRuns = {}
+for _, p in PLACES do
+	for _, k in { "back", "bins", "bike", "bay" } do
+		if p[k] then table.insert(yardRuns, { p.key .. "'s " .. k, p[k][1], p[k][2] }) end
+	end
+	if p.bay then check(p.bay[2] - p.bay[1] >= VAN.len + 2, p.key .. ": its bay takes the van with 2 to spare") end
+end
+for i, a in yardRuns do
+	check(a[2] >= ROW.x0 and a[3] <= ROW.x1, a[1] .. " stays in the row's yard")
+	for j = i + 1, #yardRuns do
+		local b = yardRuns[j]
+		check(a[3] <= b[2] or b[3] <= a[2], a[1] .. " and " .. b[1] .. " don't overlap (no van in front of a door)")
+	end
+end
+check(BAY.z1 - BAY.z0 >= VAN.w + 0.25 and BAY.z0 >= ROW.back + 0.5 and BAY.z1 <= ROW.yard, "the bays are 9 deep, inside the yards")
+check(TERR_ROWS[2] - TERR_ROWS[1] >= 8.8 - 0.01, "the terrace rows are 8.8 apart")
+check(TERR_ROWS[1] - SET / 2 >= TERR.z0 - 0.01 and TERR_ROWS[2] + SET / 2 <= TERR.z1 + 0.01, "the café sets stay on the terrace")
 check(wsum == ROW.x1 - ROW.x0, "the four places fill the row")
 for _, t in SQ.TREES do
 	if t[3] > -940 and t[3] < -930 then check(TERR.z0 >= t[3] + 2 + 6, "the terraces leave 6 before the tree grate at " .. t[2]) end
@@ -132,7 +177,8 @@ for _, b in BINS_TO do
 	for _, l in SQ.LAMPS do check(math.abs(b[1] - l[1]) > 3 or math.abs(b[2] - l[2]) > 3, "a moved bin is clear of the lamp at " .. l[1]) end
 end
 print(string.format("  terraces: %d tables on z %.1f..%.1f; the walk past them %d; the frontage walk and the band %.1f", tablesAll, TERR.z0, TERR.z1, TERR.z0 - (-932), ROW.front - TERR.z1 + 0))
-print(string.format("  service lane: %d wide (one way, east), back yards %d deep, a van bay of 18 x 7 each", LANE.z1 - LANE.z0, ROW.yard - ROW.back))
+print(string.format("  service lane: %d wide (one way, east), back yards %d deep, 3 van bays of 22 x %d (the coffee shop and the bakery share one)", LANE.z1 - LANE.z0, ROW.yard - ROW.back, BAY.z1 - BAY.z0))
+print(string.format("  terrace rows %.1f apart: %.1f between the café sets, %.1f between the tabletops", TERR_ROWS[2] - TERR_ROWS[1], TERR_ROWS[2] - TERR_ROWS[1] - SET, TERR_ROWS[2] - TERR_ROWS[1] - 2.4))
 check(LANE.z1 <= LANE.kerb - 1 and LANE.kerb <= -850, "the lane stays clear of site 34 (z -850)")
 
 print("The bank branch and the pet daycare")
@@ -142,10 +188,23 @@ for _, l in LAMPS18 do
 	check(l[1] < PARK18.aisle[1] - 3 or l[1] > PARK18.aisle[2] + 3, "a moved lamp keeps clear of the car park's drive")
 	check(l[1] < BANK.porch[1] - 3 or l[1] > BANK.porch[2] + 3, "a moved lamp keeps clear of the bank's porch")
 end
-local stalls18 = math.floor((PARK18.stallEnd - PARK18.z0) / 9) * 2
+local stalls18 = 2 + 4 -- the west row's two drop-off stalls (the bay takes the other two), the east row's four
+check(BAY18.x0 >= PARK18.x0 and BAY18.x1 == PARK18.aisle[1] and BAY18.z0 >= PARK18.z0 + 18 and BAY18.z1 <= PARK18.z1, "the delivery bay is beside the drive, behind the two drop-off stalls")
+check(BAY18.z1 - BAY18.z0 >= PICKUP.len + 0.5 and BAY18.x1 - BAY18.x0 >= VAN.w + 2, "a van or a pickup fits the delivery bay")
+check(CARE_STAFF[1] >= CARE.z0 and CARE_STAFF[2] <= CARE.z1 and CARE_STAFF[1] < BAY18.z1 and CARE_STAFF[2] > BAY18.z0 - 3, "the daycare's staff door faces the bay")
+check(BANK_COURIER[1] >= BANK.z0 and BANK_COURIER[2] <= BANK.z1 and BANK_COURIER[1] >= PARK18.stallEnd, "the bank's courier door opens off the turning space")
+check(DOGPATH.x1 - DOGPATH.x0 >= 6, "option A's gate and path are 6 wide")
+check(CARE_STAFF[2] - CARE_STAFF[1] >= DOOR_MIN, "the daycare's staff door is 4 wide")
+local wb = DOGWAIT.B
+check(wb[1] >= CARE.door + 2.5 or wb[3] <= CARE.door - 2.5, "option B's waiting place is beside the front door, not in front of it")
+check(wb[1] >= CARE.x0 and wb[3] <= PARK18.x0 and wb[2] >= FRONT18[1] and wb[4] <= FRONT18[2], "option B's waiting place is on the daycare's paved front")
+local wa = DOGWAIT.A
+check(wa[1] >= YARD.x0 and wa[3] <= YARD.x1 and wa[2] >= YARD.z0 and wa[4] <= YARD.z1 and wa[3] - wa[1] >= 6 and wa[4] - wa[2] >= 6, "the dogs' 6 x 6 by the walk-out gate is in the yard")
+check(POOLPAD[1] <= -176 - 2.6 - 1 and POOLPAD[3] >= -176 + 2.6 + 1 and POOLPAD[2] <= -701 - 2.6 - 1 and POOLPAD[4] >= -701 + 2.6 + 1 and POOLPAD[4] <= YARD.z1, "the paved pad goes round the splash pool")
+for _, b in BOWLS do check(b[2] + 0.6 + 3 <= -712, "a bowl has 3 clear before it, short of the ramp") end
 print(string.format("  bank %d x %d x %d; daycare %d x %d x %d; yard %d x %d, fenced %d high", BANK.x1 - BANK.x0, BANK.z1 - BANK.z0, BANK.h, CARE.x1 - CARE.x0, CARE.z1 - CARE.z0, CARE.h, YARD.x1 - YARD.x0, YARD.z1 - YARD.z0, YARD.fence))
-print(string.format("  car park: %d stalls (2 for the daycare's drop-off, 1 accessible), drive %d wide", stalls18, PARK18.aisle[2] - PARK18.aisle[1]))
-print(string.format("  option A, the dogs' path to the Commons Loop: %d long", DOGPATH.z1 - DOGPATH.z0))
+print(string.format("  car park: %d stalls (2 for the daycare's drop-off, 1 accessible) and a delivery bay of %d x %d, drive %d wide, turning space %d deep", stalls18, BAY18.x1 - BAY18.x0, BAY18.z1 - BAY18.z0, PARK18.aisle[2] - PARK18.aisle[1], PARK18.z1 - PARK18.stallEnd))
+print(string.format("  option A, the dogs' path to the Commons Loop: %d wide, %d long", DOGPATH.x1 - DOGPATH.x0, DOGPATH.z1 - DOGPATH.z0))
 
 print("The small business premises")
 local unitsN = (UNITS.x1 - UNITS.x0) / UNITS.w
@@ -165,6 +224,7 @@ check(DRIVE.z0 <= LOT.aisle[1] and DRIVE.z0 <= LANE.z0, "the drive reaches the l
 check(LANDING.x[1] <= DOORW[1] - 3 and LANDING.x[2] >= DOORW[2] + 3, "each landing reaches 3 past its door on both sides")
 for _, px in PLANTERS22 do check(px + 1.2 <= LANDING.x[1] or px - 1.2 >= LANDING.x[2], "the planters keep clear of the landing") end
 for _, t in STRIP_TREES do for _, l in STRIP_LAMPS do check(math.abs(t - l) >= 10, "the strip's lamps keep clear of its trees") end end
+check(STRIP_CROWN >= VAN_H + 2, "the strip's maples keep their leaves 2 above a van in row B")
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL."))
 
 ----------------------------------------------------------------------------------------------------
@@ -282,7 +342,7 @@ local function Plan(sh, ox, oy, R, s)
 		for _, r in list do
 			local w = math.abs(r[2] - r[1]) * s
 			local size = if w < 60 then 8 else 9.5
-			p.text((r[1] + r[2]) / 2, (r[3] + r[4]) / 2, r[5], size, 'fill="#444"')
+			p.text((r[1] + r[2]) / 2, (r[3] + r[4]) / 2 + (r[6] or 0), r[5], size, 'fill="#444"') -- r[6]: the label moved (clear of a door's spot)
 		end
 		p.rect(outline[1], outline[2], outline[3], outline[4], "none", 'stroke="#333" stroke-width="2.4"')
 	end
@@ -509,13 +569,22 @@ do
 	end
 	-- the coffee shop's corner door and windows on the boulevard side
 	p.rect(ROW.x0 - 0.6, -900, ROW.x0 + 0.6, -892, C.glass, 'stroke="#333" stroke-width="1"')
-	-- back yards, van bays, bin stores, back doors
+	-- back yards (10 deep, plain concrete), van bays of 22 x 9 (the coffee shop's and the bakery's shared), bin stores,
+	-- bike stops, back doors, and the clear 6 x 3 just inside each door (dashed blue)
 	p.rect(ROW.x0, ROW.back, ROW.x1, ROW.yard, C.concrete)
 	for _, pl in PLACES do
-		p.rect(pl.x0 + 1.5, ROW.back + 1, pl.x0 + 19.5, ROW.yard, "url(#hatch)", 'opacity="0.85"')
-		p.rect(pl.x1 - 8.5, ROW.back + 0.5, pl.x1 - 1.5, ROW.back + 4.5, "#8f8b84", 'stroke="#555" stroke-width="1"')
-		for k = 0, 2 do p.rect(pl.x1 - 8 + k * 2.2, ROW.back + 1, pl.x1 - 6.2 + k * 2.2, ROW.back + 3.2, k == 2 and "#3d6f9e" or "#3a3a3a") end
-		p.rect(pl.x1 - 12, ROW.back - 0.6, pl.x1 - 9, ROW.back + 0.6, "#ffffff", 'stroke="#333" stroke-width="1"')
+		if pl.bay then
+			p.rect(pl.bay[1], BAY.z0, pl.bay[2], BAY.z1, "url(#hatch)", 'opacity="0.85"')
+			p.text((pl.bay[1] + pl.bay[2]) / 2, BAY.z0 + 2.6, "van bay 22 × 9", 8, 'fill="#444"')
+		end
+		p.rect(pl.bins[1], ROW.back + 0.5, pl.bins[2], ROW.back + 4.5, "#8f8b84", 'stroke="#555" stroke-width="1"')
+		for k = 0, 2 do p.rect(pl.bins[1] + 0.5 + k * 2.2, ROW.back + 1, pl.bins[1] + 2.3 + k * 2.2, ROW.back + 3.2, k == 2 and "#3d6f9e" or "#3a3a3a") end
+		p.rect(pl.bike[1], ROW.back + 0.5, pl.bike[2], ROW.back + 5.5, "#dfe8f2", 'stroke="#2f6db5" stroke-width="1.2" stroke-dasharray="3 2"')
+		local bx, bz = (pl.bike[1] + pl.bike[2]) / 2, ROW.back + 3
+		p.text(bx, bz, "bike", 7, 'fill="#2f6db5" transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(bx), p.Y(bz)) .. ')"')
+		local dc = (pl.back[1] + pl.back[2]) / 2
+		p.rect(dc - DROP.w / 2, ROW.back - DROP.d, dc + DROP.w / 2, ROW.back, "#e3edf7", 'stroke="#2f6db5" stroke-width="1.5" stroke-dasharray="4 3"')
+		p.rect(pl.back[1], ROW.back - 0.6, pl.back[2], ROW.back + 0.6, "#ffffff", 'stroke="#333" stroke-width="1"')
 	end
 	-- the service lane, the drive, site 34 behind
 	p.rect(LANE.x0, LANE.z0, DRIVE.x1, LANE.z1, C.asphalt)
@@ -537,12 +606,15 @@ do
 	p.rect(LOT.x0, LOT.strip[1], R.x1, LOT.strip[2], C.grassDark)
 	p.text(221.5, -890, "the units' car park (sheet 50)", 9, 'transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(221.5), p.Y(-890)) .. ')" fill="#444"')
 	-- job markers
-	p.tag(48, -865, "D") p.tag(88, -865, "D") p.tag(128, -865, "D") p.tag(168, -865, "D")
+	p.tag(69, -864.6, "D") p.tag(117, -864.6, "D") p.tag(161.5, -864.6, "D")
+	p.tag(87, -864.6, "O") p.tag(139.5, -864.6, "O") p.tag(179.5, -864.6, "O")
+	p.tag(96.5, -864.6, "Y")
+	p.tag(45, -864.6, "B")
+	p.tag(126, -864.6, "L")
 	p.tag(60, -907.5, "W") p.tag(100, -907.5, "W") p.tag(140, -907.5, "W") p.tag(176, -907.5, "W")
 	p.tag(35, -895, "S") p.tag(150, -907.5, "S")
 	p.tag(58, -919, "T") p.tag(98, -919, "T") p.tag(140, -919, "T") p.tag(166, -919, "T")
-	p.tag(65, -866.5, "B")
-	p.tag(146, -867, "L")
+	p.tag(43.5, -902.6, "I") p.tag(99.5, -902.6, "I") p.tag(140, -902.6, "I") p.tag(185, -902.6, "I")
 	p.text(55, -945, "Bridge Square (built)", 13, 'font-weight="700" fill="#5a4a2a"')
 	p.compass(p.X(R.x1) - 26, p.Y(R.z0) + 26)
 	p.scale(p.X(R.x0) + 14, p.Y(R.z1) - 14, 20)
@@ -552,18 +624,20 @@ do
 	local y = 124
 	sh.text(lx, y, "Room for jobs", 14, 'font-weight="700"')
 	y = jobLegend(sh, lx, y + 22, {
-		{ "D", { "Deliveries", "a van bay, 18 x 7, at", "every back door; drop", "spot inside the door" } },
-		{ "W", { "Windows", "every shopfront from", "the frontage walk", "(glass 1 to 10 high)" } },
-		{ "S", { "Sweeping", "frontage walk, corner", "strip, terraces" } },
-		{ "T", { "Terraces to wipe", string.format("%d tables, each", tablesAll), "reached on two sides" } },
-		{ "B", { "Bins", "a bin store in each", "back yard, to the lane" } },
-		{ "L", { "Linens", "Restaurant Row Round's", "clean linen, back doors" } },
+		{ "D", { "Deliveries in", "a van bay of 22 x 9 (the", "coffee shop and bakery", "share one); 6 x 3 clear", "inside each back door" } },
+		{ "O", { "Meals and cakes out", "the back doors, a bike", "stop beside each" } },
+		{ "L", { "Linens", "Restaurant Row Round's", "linen, the back doors" } },
+		{ "W", { "Windows", "shopfronts, glass to 12,", "from the frontage walk", "(its first 4 kept clear)" } },
+		{ "S", { "Sweeping", "frontage walk, corner", "strip (10 wide: the way", "to the back yards)" } },
+		{ "T", { "Terraces to wipe", "each place's its own", "job (6 to 8 tables);", "the rows 8.8 apart" } },
+		{ "Y", { "Back yards to wash", "plain concrete, clear", "when no van is there" } },
+		{ "I", { "Inside", "sweep, wipe the tables;", "in by the front door,", "never behind a counter" } },
+		{ "B", { "Bins", "a bin store in each", "yard (no job yet)" } },
 	}, 11)
 	y += 8
 	sh.text(lx, y, "On the square", 14, 'font-weight="700"')
 	y = sh.lines(lx, y + 20, {
-		"Dashed red: the four", "movable benches go when", "the terraces come (as", "planned) and two bins", "move 8 south, into the", "tree line (orange ring).",
-		"", "The café room on the", "fountain's axis (x 95 to", "127) becomes part of the", "bakery's and trattoria's", "terraces.",
+		"Dashed red: the four", "movable benches go and", "two bins move 8 south,", "into the tree line", "(orange ring). The café", "room (x 95 to 127) joins", "the bakery's and the", "trattoria's terraces.",
 	}, 11, 15)
 	y += 6
 	sh.text(lx, y, "Behind", 14, 'font-weight="700"')
@@ -650,6 +724,9 @@ do
 			e.arch(xc, 6.6, 0.8, 8.4, C.shutter)
 			e.arch(xc, 5.8, 0.8, 8.4, C.glassDark)
 			e.box(xc - 0.15, xc + 0.15, 0.8, 11.3, C.shutter)
+			-- (Gameplay) the door leaves between fixed side lights, a transom, a fixed fanlight above (top 11.3): the fixed panes are washed
+			e.box(xc - 2.9, xc + 2.9, 8.15, 8.5, C.shutter)
+			for _, sx in { -1.65, 1.65 } do e.box(xc + sx - 0.13, xc + sx + 0.13, 0.8, 8.15, C.shutter) end
 		end
 		for _, xc in { 123.5, 136.5 } do
 			e.box(xc - 0.12, xc + 0.12, 7.6, 8.4, "#222")
@@ -710,16 +787,16 @@ do
 	local cy = py + 372 + 16
 	sh.panel(24, cy, 1592, 300, nil)
 	local cols = {
-		{ "# The coffee shop · 30 × 35", "Names: Bridge Square Coffee, or Fountain Coffee House", "Ms. Sterling, kept for it (her role is Julie's to give)", "Red brick, two storeys, a deep green shopfront with",
+		{ "# The coffee shop · 30 × 33", "Names: Bridge Square Coffee, or Fountain Coffee House", "Ms. Sterling, kept for it (her role is Julie's to give)", "Red brick, two storeys, a deep green shopfront with",
 			"gold letters, a green-and-cream striped awning; its", "door on the corner, windows on the boulevard side", "", "# Inside", "Seats by the windows and two soft chairs; the counter:",
 			"coffee machine, cake case, till; a small kitchen, the", "store and a washroom", "", "# Terrace", string.format("%d tables under green parasols", PLACES[1].tables) },
-		{ "# The bakery · 40 × 35", "Names: Morning Loaf Bakery, or Bridge Square Bakery", "", "Cream render under a curved Dutch gable, a powder-",
+		{ "# The bakery · 40 × 33", "Names: Morning Loaf Bakery, or Bridge Square Bakery", "", "Cream render under a curved Dutch gable, a powder-",
 			"blue shopfront, blue-and-white scalloped awnings,", "window boxes", "", "# Inside", "The shop: bread racks, the cake case, the till; behind",
 			"glass the bakehouse (oven, mixer, proofer, bench),", "the store, a cold room, cake dispatch at the back.", "The Cake job's cakes come from here once it's built", "# Terrace", string.format("%d tables under blue parasols", PLACES[2].tables) },
-		{ "# The trattoria · 40 × 35", "Names: Trattoria Fontana, or Piazza Kitchen", "", "Warm ochre plaster, three tall arched doors onto the",
-			"terrace, green shutters, a terracotta tile roof on", "brackets, lanterns", "", "# Inside", "The dining room (about 32 seats) round a wood-fired",
+		{ "# The trattoria · 40 × 33", "Names: Trattoria Fontana, or Piazza Kitchen", "", "Warm ochre plaster, three tall arched doors (fixed",
+			"side lights and fanlights), green shutters, a terracotta", "tile roof on brackets, lanterns", "", "# Inside", "The dining room (about 32 seats) round a wood-fired",
 			"pizza oven at the pass; the kitchen, cold room,", "store and two washrooms behind", "", "# Terrace", string.format("%d tables under cream parasols", PLACES[3].tables) },
-		{ "# The grill · 40 × 35", "Names: Westbridge Grill, or The Square Grill", "", "Dark brick with a stone cornice, black steel windows",
+		{ "# The grill · 40 × 33", "Names: Westbridge Grill, or The Square Grill", "", "Dark brick with a stone cornice, black steel windows",
 			"and canopy, its name in warm letters on the canopy", "(lit by its material: no light)", "", "# Inside", "A bar along one wall, booths along the other, tables",
 			"between; the open grill at the back; the kitchen,", "cold room and washrooms", "", "# Terrace", string.format("%d tables under a steel frame with festoon lights", PLACES[4].tables) },
 	}
@@ -734,6 +811,8 @@ do
 		"• The greybox's row and its twelve terrace tables are set aside, not deleted. Nothing on the square moves without Julie's yes.",
 		"• From the library: the café sets, Copper Spoon's kitchen and cakes, the place settings, Maple Market's bread racks, the Travel Center's",
 		"  brewer, coolers and till, the bins. New: a coffee machine, a pastry case, parasols, bar stools, booths, a pizza oven (the list: the proposal, section 5).",
+		"• Each place its own model, its fixed panes named Glass (washed where their tops are 12 or lower); awnings 6 deep at most; swept floors",
+		"  no darker than RGB 145; a WorkEntrance at each front door, and inside the way to the work never goes behind the counter.",
 	}, 12, 19)
 	sh.lines(830, dy + 28, {
 		"~ For Julie",
@@ -798,7 +877,7 @@ do
 	for _, z in { -735, -705, -675 } do p.tree(-37, z, 5) end
 	-- the front strip: beds and paving, the moved lamps
 	p.rect(S18.x0, FRONT18[1], S18.x1, FRONT18[2], "#6f9a4f")
-	p.rect(CARE.gable[1], FRONT18[1], CARE.gable[2], FRONT18[2], "url(#pavers)")
+	p.rect(CARE.x0, FRONT18[1], PARK18.x0, FRONT18[2], "url(#pavers)") -- (Gameplay) paved before the daycare's long windows: they're washed from 2.5 to 5 out
 	p.rect(BANK.x0, FRONT18[1], BANK.x1, FRONT18[2], "url(#pavers)")
 	p.rect(S18.x1, FRONT18[1], BLVD.walkW[1], -728, "url(#pavers)") -- the corner
 	for _, l in LAMPS18 do p.lamp(l[1], l[2]) end
@@ -812,21 +891,32 @@ do
 	-- the car park
 	p.rect(PARK18.x0, PARK18.z0, PARK18.x1, PARK18.z1, C.asphalt)
 	p.rect(PARK18.aisle[1], COMMERCE.south[1], PARK18.aisle[2], PARK18.z0, C.asphalt)
+	p.rect(PARK18.x0, PARK18.stallEnd, PARK18.x1, PARK18.z1, "url(#hatchw)", 'opacity="0.35"')
+	p.text((PARK18.aisle[1] + PARK18.aisle[2]) / 2, (PARK18.stallEnd + PARK18.z1) / 2, "turning space", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
+	p.rect(BANK.x0 - 0.6, BANK_COURIER[1], BANK.x0 + 0.6, BANK_COURIER[2], "#ffffff", 'stroke="#333" stroke-width="1"') -- the bank's courier door
+	p.text(BANK.x0 - 6.5, (BANK_COURIER[1] + BANK_COURIER[2]) / 2, "courier door", 7.5, 'fill="#333"')
+	-- (Gameplay) the delivery bay, 11 x 22, beside the drive: the daycare's food and bedding, the bank's courier
+	p.rect(BAY18.x0, BAY18.z0, BAY18.x1, BAY18.z1, "url(#hatch)", 'opacity="0.85"')
+	p.rect(BAY18.x0, BAY18.z0, BAY18.x1, BAY18.z1, "none", 'stroke="#ffffff" stroke-width="1.5"')
+	do
+		local bx, bz = (BAY18.x0 + BAY18.x1) / 2, (BAY18.z0 + BAY18.z1) / 2
+		p.text(bx, bz, "delivery bay 11 × 22", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke" transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(bx), p.Y(bz)) .. ')"')
+	end
+	p.rect(CARE.x1, CARE_STAFF[1] - 1, BAY18.x0, CARE_STAFF[2] + 1, C.walk) -- the walk from the bay to the daycare's staff door
 	for side = 1, 2 do
 		local xa, xb = if side == 1 then PARK18.x0 + 1 else PARK18.aisle[2], if side == 1 then PARK18.aisle[1] else PARK18.x1 - 1
-		for k = 0, 3 do
+		for k = 0, (side == 1 and 1 or 3) do
 			local za = PARK18.z0 + k * 9
 			p.rect(xa, za, xb, za + 9, "none", 'stroke="#ffffff" stroke-width="1.2"')
 			if side == 1 and k < 2 then p.text((xa + xb) / 2, za + 4.5, "drop-off", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"') end
 			if side == 2 and k == 0 then p.rect(xa + 1, za + 1, xb - 1, za + 8, C.accessible, 'opacity="0.8"') end
 		end
 	end
-	p.rect(PARK18.x0, PARK18.stallEnd, PARK18.x1, PARK18.z1, "url(#hatchw)", 'opacity="0.35"')
-	p.text((PARK18.x0 + PARK18.x1) / 2, (PARK18.stallEnd + PARK18.z1) / 2, "turning space", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
 	p.arrow(-117, -752, -117, -744) p.arrow(-113, -744, -113, -752)
 	-- the daycare and its yard
 	p.rooms(CARE.rooms, { CARE.x0, CARE.z0, CARE.x1, CARE.z1 }, "#f4f2ec")
 	p.rect(CARE.door - 2.5, CARE.z0 - 0.6, CARE.door + 2.5, CARE.z0 + 0.6, "#ffffff", 'stroke="#333" stroke-width="1"')
+	p.rect(CARE.x1 - 0.6, CARE_STAFF[1], CARE.x1 + 0.6, CARE_STAFF[2], "#ffffff", 'stroke="#333" stroke-width="1"') -- its staff door, to the bay
 	p.rect(YARD.x0, YARD.z0, YARD.x1, YARD.z1, "url(#turf)")
 	p.rect(YARD.x0, YARD.z0, YARD.x1, YARD.z1, "none", 'stroke="#1f1f1f" stroke-width="3"')
 	p.rect(YARD.gateIn - 3, YARD.z0 - 0.2, YARD.gateIn + 3, YARD.z0 + 3, "#d9d2bf", 'stroke="#1f1f1f" stroke-width="1.5"')
@@ -835,20 +925,31 @@ do
 	p.line({ { -183, -706 }, { -180, -710 }, { -176, -711 }, { -172, -709 } }, "#c0392b", 1.5 * s, 'stroke-linecap="round" opacity="0.9"')
 	p.rect(-166, -712, -157, -709.5, "#d9a441", 'stroke="#7a5a1a" stroke-width="1"')
 	for _, x in { -152, -148, -144 } do p.rect(x - 1.6, -712.5, x + 1.6, -712, "#2f6db5") end
+	p.rect(POOLPAD[1], POOLPAD[2], POOLPAD[3], POOLPAD[4], "url(#pavers)", 'stroke="#8a7f68" stroke-width="1"') -- (Gameplay) paving for the yard's washer
 	p.circle(-176, -701, 2.6, "#7fc4e6", 'stroke="#3f7fa6" stroke-width="1.5"')
+	for _, b in BOWLS do
+		p.rect(b[1] - 1.2, b[2] + 0.6, b[1] + 1.2, b[2] + 3.6, "none", 'stroke="#2f6db5" stroke-width="1" stroke-dasharray="3 2"')
+		p.circle(b[1], b[2], 0.6, "#c0c6cc", 'stroke="#555" stroke-width="1"')
+	end
+	p.text(-171.6, -716.6, "bowls", 7, 'fill="#2f6db5"')
 	p.poly({ { -165, -704 }, { -150, -699 }, { -156, -708 } }, "#ffffff", 'fill-opacity="0.55" stroke="#999" stroke-width="1"')
 	p.rect(-186.5, -716, -185.5, -712, "#7a5a3a")
-	p.text(-164, -714.3, "agility: tunnel, ramp, jumps · splash pool · shade sail", 8, 'fill="#333"')
+	p.text(-158.5, -697.5, "agility · splash pool · shade sail", 7.5, 'fill="#333"')
 	-- the walk-out gate and option A's path to the Loop
-	p.rect(YARD.gateOut[1] - 2, YARD.z1 - 0.6, YARD.gateOut[1] + 2, YARD.z1 + 0.6, "#d9d2bf", 'stroke="#1f1f1f" stroke-width="1.5"')
+	p.rect(YARD.gateOut[1] - 3, YARD.z1 - 0.6, YARD.gateOut[1] + 3, YARD.z1 + 0.6, "#d9d2bf", 'stroke="#1f1f1f" stroke-width="1.5"')
 	p.rect(DOGPATH.x0, DOGPATH.z0 + 0.6, DOGPATH.x1, DOGPATH.z1 + 3, "#d8cdb4", 'stroke="#8a3a2a" stroke-width="1.5" stroke-dasharray="4 3"')
-	p.text(-128, -684, "option A: a 23-long path to the Loop", 9, 'fill="#8a3a2a"')
+	p.text(-122, -684, "option A: a path 6 wide, 23 long, to the Loop", 9, 'fill="#8a3a2a"')
+	for k, w in { DOGWAIT.A, DOGWAIT.B } do
+		p.rect(w[1], w[2], w[3], w[4], "none", 'stroke="' .. C.job .. '" stroke-width="1.8" stroke-dasharray="4 3"')
+		p.text((w[1] + w[3]) / 2, (w[2] + w[4]) / 2, k == 1 and "dogs wait (A)" or "dogs wait (B)", 7, 'fill="' .. C.job .. '"')
+	end
 	-- job markers
 	p.tag(-70, -745, "W") p.tag(-172, -745, "W")
 	p.tag(-40, -745, "S") p.tag(-160, -706, "S")
-	p.tag(-147, -738, "D") p.tag(-52, -705, "D")
-	p.tag(-142, -690, "DG", C.job) p.tag(-180, -699, "DG", C.job)
-	p.tag(-100, -704, "B")
+	p.tag(-135.5, -724.5, "D")
+	p.tag(-136.5, -690, "DG", C.job) p.tag(-186, -699, "DG", C.job)
+	p.tag(-98, -699, "B")
+	p.tag(-60, -728, "I")
 	p.text(-162, -735, "Pet daycare", 12, 'font-weight="700"')
 	p.text(-79, -725, "Bank branch", 12, 'font-weight="700"')
 	p.compass(p.X(R.x1) - 26, p.Y(R.z0) + 26)
@@ -858,11 +959,12 @@ do
 	local y = 126
 	sh.text(lx, y, "Room for jobs", 14, 'font-weight="700"')
 	y = jobLegend(sh, lx, y + 22, {
-		{ "W", { "Windows", "the bank's arched windows (glass to 17:", "the pole below, a ladder above); the", "daycare's long low windows" } },
-		{ "S", { "Sweeping", "the bank's forecourt and corner; the", "front strip; leaves in the yard" } },
-		{ "D", { "Deliveries", "the daycare's food and bedding at its", "door from the car park; the bank's", "courier at its staff door" } },
-		{ "DG", { "Dogs", "walk two dogs to the Commons and back", "(Gameplay's \"Pet Shop Dogs\", now the", "daycare's); fill the bowls, hose the yard" } },
-		{ "B", { "Bins", "a bin store at the car park's end" } },
+		{ "W", { "Windows", "the bank's lower panes, to 11.6 under a bronze bar", "(the arches above are their own pieces and stay", "clean); the daycare's long windows, washed from", "the paved front" } },
+		{ "S", { "Sweeping", "the bank's forecourt and corner; the front strip;", "leaves in the yard" } },
+		{ "I", { "Inside", "sweeping the banking hall (its queue posts", "walk-through)" } },
+		{ "D", { "Deliveries", "one bay of 11 × 22 beside the drive: the daycare's", "food and bedding to its staff door, 8 away; the", "bank's courier to its side door, across the end" } },
+		{ "DG", { "Dogs", "walk two dogs to the Commons and back; they wait", "on a clear 6 × 6 (A: by the walk-out gate; B: beside", "the front door); fill the bowls (3 clear before each);", "hose the paved pad round the splash pool" } },
+		{ "B", { "Bins", "a bin store at the car park's end (no job yet)" } },
 	}, 11.5)
 	y += 10
 	sh.text(lx, y, "The dogs' way in and out", 14, 'font-weight="700"')
@@ -870,11 +972,12 @@ do
 		"Dogs come and go through the reception:",
 		"owners park in the two drop-off stalls by",
 		"the door. Inside, two gates in a row lead",
-		"to the yard, so no dog slips out.",
+		"to the yard, so no dog slips out (collected",
+		"in the yard, no job uses them).",
 		"~ Julie's choice: the walk to the Commons",
 		"A (recommended): a walk-out gate at the",
-		"yard's south-east corner and a 23-long",
-		"path across the grass to the Commons",
+		"yard's south-east corner and a path, both",
+		"6 wide, 23 across the grass to the Commons",
 		"Loop, then the lake path. New on the",
 		"Commons, so it needs her yes.",
 		"B: out of the front door, along Commerce",
@@ -919,7 +1022,7 @@ do
 			e.arch(xc, 5, 4.6, 15.5, C.bronze)
 			e.arch(xc, 4.4, 4.9, 15.5, C.glassDark)
 			e.box(xc - 0.12, xc + 0.12, 4.9, 18, C.bronze)
-			e.box(xc - 2.2, xc + 2.2, 11.6, 11.85, C.bronze)
+			e.box(xc - 2.2, xc + 2.2, 11.45, 11.85, C.bronze) -- (Gameplay) the bar at 11.6: the panes below are washed, the arch above is its own piece
 		end
 		for _, x in { -84.75, -54.25 } do e.box(x - 0.6, x + 0.6, 3.2, 23.8, "#ddd6c6") end
 		-- the porch
@@ -978,7 +1081,7 @@ do
 	e.ticks(e.X(-20) - 6, { { 0, "0" }, { 10, "10" }, { 16, "16" }, { 22, "22" }, { 30, "30" } })
 	local ly = e.gy + 22
 	e.label(BANK.x0, BANK.x1, { "Bank branch · 49 × 40, 30 high", "limestone, granite base, bronze doors" }, ly)
-	e.label(PARK18.x0, PARK18.x1, { "Car park · 8 stalls", "in and out from Commerce Way" }, ly)
+	e.label(PARK18.x0, PARK18.x1, { "Car park · 6 stalls", "and a delivery bay" }, ly)
 	e.label(CARE.x0, CARE.x1, { "Pet daycare · 46 × 24, 16 high", "white brick, the yard behind" }, ly)
 	sh.text(e.X(-20) + 2, py + 58, "The boulevard and its trees on the left; the Commons' trees behind the daycare. The names on the fronts wait for Julie.", 10.5, 'fill="#666"')
 
@@ -1010,14 +1113,16 @@ do
 		"with low kennels; grooming and a bath; the staff room.",
 		"# The yard",
 		"Fenced 5 high, two gates in a row from the building;",
-		"artificial grass, a tunnel, a ramp, jumps, a splash pool,",
-		"a shade sail, water bowls, a tap and a dog-waste bin",
+		"artificial grass, a tunnel, a ramp, jumps, a splash pool",
+		"on a paved pad, a shade sail, water bowls, a tap and a",
+		"dog-waste bin",
 	}, 11.5, 17.5)
 	sh.lines(1100, cy + 28, {
 		"# The car park, shared",
-		"8 stalls: 2 for the daycare's drop-off by its door, 1",
-		"accessible by the bank, turning space at the end; one",
-		"two-way drive from Commerce Way, clear of both lamps.",
+		"6 stalls (2 drop-off by the daycare, 1 accessible by",
+		"the bank) and a delivery bay of 11 × 22 for a van or a",
+		"pickup; turning space at the end (T&L to check the van's",
+		"turn); one two-way drive from Commerce Way.",
 		"~ For Julie",
 		"1. The bank on the corner, the daycare to the west",
 		"   with its yard toward the Commons.",
@@ -1146,14 +1251,14 @@ do
 		{ "S", { "Sweeping", "front and back walks" } },
 		{ "D", { "Deliveries", "a loading bay of", "12 × 22 at each", "roller door" } },
 		{ "C", { "Car care", "the units' cars and", "work vehicles join", "the car care contract" } },
-		{ "G", { "Grounds", "the planted strip:", "trees, leaves" } },
+		{ "G", { "Grounds", "the strip, trees in", "grates: leaves only", "(nothing to mow)" } },
 	}, 11)
 	y += 6
 	sh.text(lx, y, "Shared units", 14, 'font-weight="700"')
 	sh.lines(lx, y + 20, {
 		"Dashed blue: a landing", "of 12 × 6 at every front", "door and 8 × 6 at every", "staff door, room for a", "few players at once.",
 		"", "Row A, at the units: a", "stall, the loading bay", "and a stall for each,", "22 deep (the work pickup", "is 21.1 long).",
-		"", "Row B: 14 stalls for", "work vehicles, 11 wide", "(a van is 8.73 wide,", "19.65 long).",
+		"", "Row B: 14 stalls for", "work vehicles, 11 wide", "(a van is 8.73 wide,", "19.65 long). The strip's", "maples keep their leaves", "above 10, clear of the", "vans (7.26 high).",
 	}, 11, 15)
 
 	-- the front on Commerce Way (looking north: west on the left), and the back on the car park

@@ -1666,11 +1666,7 @@ local function paintCan(model: Model, character: Model)
 	weld.Parent = can
 end
 
-local function remove(player: Player)
-	local character = player.Character
-	if not character then
-		return
-	end
+local function strip(character: Model)
 	local old = character:FindFirstChild(NAME)
 	if old then
 		old:Destroy()
@@ -1682,6 +1678,11 @@ local function remove(player: Player)
 				child:Destroy()
 			end
 		end
+	end
+end
+local function remove(player: Player)
+	if player.Character then
+		strip(player.Character)
 	end
 end
 
@@ -1740,23 +1741,20 @@ end
 local frame = 0
 local MAX_BUILDS = 4 -- (each new one can only wait for a mesh the ones before it didn't need)
 
-local function build(player: Player, builds: number?)
-	remove(player)
-	local holding = current[player]
-	local started = frame
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not holding or not character or not root or not humanoid then
-		return
-	end
+-- The tool itself on a body, in this tier's Hartwell look.
+type Holding = { tool: Jobs.Tool, ahead: number, order: string?, longer: number? }
+local function assemble(
+	character: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	holding: Holding,
+	slot: string?,
+	tier: number
+): Model
 	local model = Instance.new("Model")
 	model.Name = NAME
 	model:SetAttribute("Tool", holding.tool)
-	-- The look: the tier of the item in this tool's slot (Standard if none).
-	local slot = Hartwell.TOOL_SLOT[holding.tool]
-	local tiers = gearTiers[player] or {}
-	building = if slot then tiers[slot] or 1 else 1
+	building = tier
 	model:SetAttribute("Tier", building)
 	if holding.tool == "Mower" then
 		mower(model, root, humanoid, holding.ahead)
@@ -1803,6 +1801,24 @@ local function build(player: Player, builds: number?)
 		gloves(model, character) -- the Pro Gardening Kit's gloves, on both hands
 	end
 	building = 1
+	return model
+end
+
+local function build(player: Player, builds: number?)
+	remove(player)
+	local holding = current[player]
+	local started = frame
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not holding or not character or not root or not humanoid then
+		return
+	end
+	-- The look: the tier of the item in this tool's slot (Standard if none).
+	local slot = Hartwell.TOOL_SLOT[holding.tool]
+	local tiers = gearTiers[player] or {}
+	local model =
+		assemble(character, root, humanoid, holding :: any, slot, if slot then tiers[slot] or 1 else 1)
 	local made = builds or 1
 	if frame ~= started and made < MAX_BUILDS then
 		model:Destroy()
@@ -1826,6 +1842,20 @@ function EquipmentService.give(
 )
 	current[player] = { tool = tool, ahead = ahead, order = order, longer = longer }
 	build(player)
+end
+
+-- (Config/Helper) The same tools on a body that isn't a player's: the helper's, in the Standard look. Its root is
+-- anchored, so nothing moves while a mesh loads (this waits for it: one tool at a time). nil takes it away.
+function EquipmentService.equip(character: Model, tool: Jobs.Tool?, ahead: number, longer: number?)
+	strip(character)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not tool or not root or not humanoid then
+		return
+	end
+	local holding = { tool = tool, ahead = ahead, longer = longer }
+	local model = assemble(character, root, humanoid, holding, Hartwell.TOOL_SLOT[tool], 1)
+	model.Parent = character
 end
 
 -- The player is walking this dog (until the equipment is taken away). `close`: narrow sidewalks, so the

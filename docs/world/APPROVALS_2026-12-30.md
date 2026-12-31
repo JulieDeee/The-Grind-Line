@@ -61,3 +61,13 @@ Studio: **"its free"** (test play may go on after one was stopped by hand at 9:0
    - Their sweeping jobs keep their pay. If a new time says otherwise, both figures go to Julie first.
 7. **The Academy's driving simulator:** Julie asked what it is and whether it can be used. Answered: decoration only today. Making it work (a short practice
    drive before a truck license) is an idea for later, not decided.
+8. **Names for the new downtown places.** Verbatim: **"Piazza Kitchen, Westbridge Grill, Doggie Daycare, First Bank, Fountain coffee"**.
+   - **Confirmed:** the Italian restaurant is **Piazza Kitchen**, the grill is **Westbridge Grill**, the pet daycare is **Doggie Daycare**, and the coffee
+     shop is **Fountain Coffee**.
+   - **The bank, asked back:** Julie's pick is "First Bank". Several real US banks use that name or FirstBank, and hold trademarks on it (Colorado, Tennessee
+     and others). Suggested to Julie: **First Westbridge Bank**. No sign or phone page carries a bank name until Julie answers.
+   - **The bakery, asked:** Julie didn't name it. The two ideas stay Morning Loaf Bakery and Bridge Square Bakery.
+   - **Checked (web, 2026-12-30):** "Doggie Daycare" is a plain description that many kennels use. Mattel has "Doggy Daycare" registered for dolls and toy
+     figures, not for games. No coffee company called just "Fountain Coffee" was found; an old "Fountain Coffee Co." trademark is cancelled.
+   - **Not answered by this:** the three sites as drawn (17, 18, 22), the pay on Dry Goods Run and Market Restock, and the helper's look. Naming the places
+     isn't taken as a yes to the drawings.

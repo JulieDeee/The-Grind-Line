@@ -586,6 +586,31 @@ local function postSign(parent, name, x0, x1, z, y0, y1, look, f, rows, band)
 	return m, b
 end
 
+-- (QA's Level 15 play-through, 2026-12-31: on the Fleet Wash Route a walker heading west along the hub got wedged in
+-- the corner where the LPG cage's east fence meets the plinth, about (-270, -861).) An invisible slanted face across
+-- that corner, from the plinth 2.25 east of the fence to the fence's south end, so whoever walks into it slides round
+-- the cage. Higher than a jump reaches; the camera, clicks and the guide's checks go through it (CanQuery off).
+local function cornerGuard(lpg)
+	local a = V(-271 + 2.25, 0, REAR.z1 - 0.15)
+	local b = V(-271 + 0.12, 0, REAR.z1 - 2.25)
+	local mid = (a + b) / 2
+	local g = Build.part(lpg, "CornerGuard", V((b - a).Magnitude, 7.8, 0.2), CFrame.fromMatrix(V(mid.X, Y + 3.9, mid.Z), (b - a).Unit, V(0, 1, 0)), { transparency = 1, shadow = false })
+	g.CanQuery, g.CanTouch = false, false
+	return g
+end
+
+-- The place as it stands: the cage's corner guard, which JN.site() now builds. Nothing moves and nothing comes out;
+-- a cage that has it already is left. Returns a report.
+function JN.cornerGuard()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local lpg = workspace.Westbridge.CommercePark.JunctionFreight.Site.Signs.LPGCage
+	if lpg:FindFirstChild("CornerGuard") then
+		return "Junction's LPG cage: the corner guard is there already, nothing added"
+	end
+	cornerGuard(lpg)
+	return "Junction's LPG cage: the corner guard added"
+end
+
 function JN.site()
 	local m = section("Site")
 	WB.setAside(greybox("Sites/10 Commercial logistics and warehousing"), "CommercePark")
@@ -815,6 +840,7 @@ function JN.site()
 	for k = 0, 3 do post(lpg, "Cylinder", -275.2 + k * 1.1, REAR.z1 - 1.1, Y, Y + 3.0, 0.9, { color = rgb(214, 216, 218), finish = Build.Finish.Metal }) end
 	local ls = R(lpg, "Sign", -275, REAR.z1 - 2.32, -272, REAR.z1 - 2.28, 2.8, 4.0, RED)
 	words(ls, FACE.N, { { "LPG  ·  NO SMOKING", WHITE_T, 0.14, 0.86, font = BRAND } }, 40)
+	cornerGuard(lpg)
 	return m
 end
 

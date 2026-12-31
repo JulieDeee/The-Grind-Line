@@ -1,7 +1,7 @@
 # Rowing: what the server does, and what each screen gets
 
 *(Gameplay Development, 2026-12-28. The plan Julie approved is [ROWING_PLAN.md](ROWING_PLAN.md). **Switched off.** The four courses were timed
-in Studio on 2026-12-29. This part has been in Studio and on main since 2026-12-30, played there with rowing on in that Play only: section "Played in
+in Studio on 2026-12-29. This part has been in Studio and on main since 2026-12-30, played there with rowing on for that Play (both switches true in Edit until the Play had started, then put back): section "Played in
 Studio".)*
 
 **The switch:** rowing opens for players when `Boats.OPEN` and `Levels.LEVEL_15` are both on (`Rowing.open()`). Until then there's no button,

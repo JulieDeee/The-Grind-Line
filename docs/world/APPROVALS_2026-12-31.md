@@ -1,0 +1,17 @@
+# Julie's decisions, 2026-12-31
+
+*(Kept by Executive Development. Julie's own words are in quotation marks; the rest is how the departments carry them out.)*
+
+1. **Opening Level 15.** Asked: "Open Level 15 in the version you publish next?" Julie: "Yes, open it".
+   - Julie was told it brings the whole properties, the six single jobs, rowing with its medals and points, and 6,500 XP from Level 14 to 15.
+   - It goes in as `Levels.LEVEL_15` and `Boats.OPEN` true, in a save of its own after version 168. Steps and the way back: `docs/gameplay/LEVEL_15_BUILD.md`, "Opening Level 15".
+   - **The helper isn't part of this yes.** `Helper.OPEN` stays false. The helper's look, and creating the 199 Robux product with its name and description, are still Julie's to decide.
+   - Julie publishes it.
+
+2. **The T&L Academy's new rooms and the Copper Spoon's dry store.** Verbatim: **"approve the new academy layout and take out the middle shelf in copper spoons
+   dry storage"**. Shown first: the plan today and proposed, the classroom, the break room, the floors side by side, and the dry store from above.
+   - **The Academy, confirmed:** the layout in `ACADEMY_ROOMS_PROPOSAL.md` (branch `transport/academy-rooms`, 2fc1f174). The classroom, also the briefing room, is downstairs; the break room is
+     upstairs. What Julie was told comes out: 22 of the 38 chairs, one desk, 8 of the 12 classroom computers, the old vending machine and the old kitchen counter. Nothing else comes out.
+   - **The floor, read as (told to Julie):** oak, as drawn and recommended. Julie didn't name it. Grey vinyl is one setting (`AC.ROOM_FLOOR`) if Julie prefers it.
+   - **The dry store, confirmed:** the middle shelf comes out with its stock. The wall shelves and the crate stay, and dust stays in that room.
+   - **The jobs** (AcademyInside, AcademyCare, CopperSpoonSweep, CopperSpoonInside) are timed again. A pay change goes to Julie first, with old and new figures.

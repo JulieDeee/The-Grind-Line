@@ -311,6 +311,10 @@ type Job = {
 	gear: Gear.Tuned,
 	-- (Level 14) a forklift job's pallets, and which are in their places (Util/ForkliftTasks)
 	run: ForkliftTasks.Run?,
+	-- (Config/Helper) A helper on a whole property's stop: how many of each step's spots they did, and the ones
+	-- of this step that are theirs, which the guide leads to last (HelperService)
+	helped: { [number]: number }?,
+	theirs: { [number]: boolean }?,
 }
 
 local JobService = {}
@@ -418,6 +422,7 @@ local fromKind: { [string]: string } = {}
 -- to it. (Level 13) And the flower beds (Config/Beds).
 local Stops = {
 	Properties = require(ReplicatedStorage.Shared.Config.Properties),
+	HelperWork = require(ReplicatedStorage.Shared.Util.HelperWork),
 	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
 	WAITS = "The rest waits on your phone  ·  carry on any time", -- (a stop put aside)
 	Beds = require(ReplicatedStorage.Shared.Config.Beds),
@@ -4328,16 +4333,33 @@ end
 -- Returns a patch of that window still to do: the one the player gets to first, the lowest there (which the
 -- washer gets to last). nil for a moment at the start, while the closest is found.
 Led.WAIT = 2 -- seconds at most
+-- (Config/Helper) What the guide leaves out: the spots done, and the helper's own while others are left.
+function Led.done(job: Job, range: Steps.Range): { [number]: any }
+	local theirs = job.theirs
+	if not theirs then
+		return job.cleared
+	end
+	local done, others = {}, false
+	for i = range.first, range.last do
+		if job.cleared[i] or theirs[i] then
+			done[i] = true
+		else
+			others = true
+		end
+	end
+	return if others then done else job.cleared
+end
 function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 	local windowOf, standAt = job.windowOf, job.standAt
 	if not windowOf or not standAt then
 		return nil
 	end
+	local done = Led.done(job, range)
 	local left: { [number]: number } = {}
 	local off: { [number]: number } = {}
 	for i = range.first, range.last do
 		local window = windowOf[i]
-		if not job.cleared[i] then
+		if not done[i] then
 			local now, stand = left[window], standAt[i]
 			local d = math.sqrt((stand.X - at.X) ^ 2 + (stand.Z - at.Z) ^ 2)
 			if
@@ -4417,7 +4439,7 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		lead
 		and lead >= range.first
 		and lead <= range.last
-		and not job.cleared[lead]
+		and not done[lead]
 		and windowOf[lead] == window
 	then
 		return lead
@@ -4516,7 +4538,14 @@ local function farDirt(player: Player, job: Job): number?
 	end
 	if led then
 		-- on sooner, a lone piece before a pile farther on, and the last few one by one
-		return WorkRoute.nextPiece(job.spots, range.first, range.last, job.cleared, job.dirtLead, distanceTo)
+		return WorkRoute.nextPiece(
+			job.spots,
+			range.first,
+			range.last,
+			Led.done(job, range),
+			job.dirtLead,
+			distanceTo
+		)
 	end
 	local best, bestDistance = nil, math.huge
 	for i = range.first, range.last do
@@ -6069,7 +6098,12 @@ local function clearSpots(player: Player, indices: unknown)
 		local elapsed = os.clock() - job.stepStartedAt
 		if
 			near
-			and Grid.fastEnough(job.counts[s] + 1, elapsed, tool.maxPerSecond, Grid.BURST * tool.burstScale)
+			and Grid.fastEnough(
+				job.counts[s] + 1 - (job.helped and job.helped[s] or 0), -- (a helper's aren't the player's pace)
+				elapsed,
+				tool.maxPerSecond,
+				Grid.BURST * tool.burstScale
+			)
 		then
 			job.cleared[index] = true
 			job.counts[s] += 1
@@ -6126,6 +6160,116 @@ local function clearSpots(player: Player, indices: unknown)
 		end
 	end
 	finishIfDone(player, job)
+end
+
+-- (Config/Helper) Which home's yard or which flower bed each spot of the step being worked is at, numbered in their
+-- order; none for a place that's all one (HelperService shares the work out by it).
+function JobService.placesOf(job: Job): { [number]: number }
+	local out = {}
+	local range, site, own = job.steps[job.step], stepSite(job, job.step), sites[job.siteId]
+	local middles: { Vector3 } = {}
+	for _, lot in (site and site.lots) or (own and own.lots) or {} do
+		table.insert(middles, if lot:IsA("Model") then (lot:GetBoundingBox()).Position else Vector3.zero)
+	end
+	if #middles == 0 then
+		for _, bed in site and site.beds or {} do
+			table.insert(middles, Vector3.new((bed.x0 + bed.x1) / 2, 0, (bed.z0 + bed.z1) / 2))
+		end
+	end
+	if not range or #middles < 2 then
+		return out
+	end
+	for i = range.first, range.last do
+		local best, near = 1, math.huge
+		for k, middle in middles do
+			local d = (job.spots[i].X - middle.X) ^ 2 + (job.spots[i].Z - middle.Z) ^ 2
+			if d < near then
+				best, near = k, d
+			end
+		end
+		out[i] = best
+	end
+	return out
+end
+
+-- (Config/Helper) Where to stand for a spot in a flower bed: beside the bed, on its nearest side with room to stand.
+-- nil for a spot that isn't in one.
+function JobService.bedside(job: Job, index: number): Vector3?
+	local site, spot = stepSite(job, job.step), job.spots[index]
+	local beds: { any } = site and site.beds or {}
+	local function inBed(x: number, z: number): any
+		for _, bed in beds do
+			if x >= bed.x0 and x <= bed.x1 and z >= bed.z0 and z <= bed.z1 then
+				return bed
+			end
+		end
+		return nil
+	end
+	local bed = spot and inBed(spot.X, spot.Z)
+	if not bed then
+		return nil
+	end
+	local OUT = 1
+	local sides = {
+		{ spot.X - bed.x0, bed.x0 - OUT, spot.Z },
+		{ bed.x1 - spot.X, bed.x1 + OUT, spot.Z },
+		{ spot.Z - bed.z0, spot.X, bed.z0 - OUT },
+		{ bed.z1 - spot.Z, spot.X, bed.z1 + OUT },
+	}
+	table.sort(sides, function(a, b)
+		return a[1] < b[1]
+	end)
+	for _, side in sides do
+		local ground, slope = groundAt(side[2], side[3], true)
+		if
+			not inBed(side[2], side[3])
+			and math.abs(ground - spot.Y) < 3
+			and standable(side[2], ground, side[3], slope)
+		then
+			return Vector3.new(side[2], ground, side[3])
+		end
+	end
+	return nil
+end
+
+-- (Config/Helper) The helper did these spots of the step being worked (HelperService). They count as the player's
+-- own, for the step, the pay and the tip; never more than their share (Util/HelperWork.owed), and only on a stop of a
+-- whole property. Returns the ones taken.
+function JobService.help(player: Player, indices: { number }): { number }
+	local job = jobs[player]
+	local accepted = {}
+	if not job or job.phase ~= "Working" or job.run or not Jobs[job.jobId].stopOf then
+		return accepted
+	end
+	local s = job.step
+	local range = job.steps[s]
+	if not range then
+		return accepted
+	end
+	local helped = job.helped or {}
+	job.helped = helped
+	for _, index in indices do
+		local done = helped[s] or 0
+		if index < range.first or index > range.last or job.cleared[index] then
+			continue
+		elseif Stops.HelperWork.owed(range.needed, job.counts[s] - done, done) <= 0 then
+			break
+		end
+		job.cleared[index] = true
+		job.counts[s] += 1
+		job.earned[s] += 1
+		helped[s] = done + 1
+		table.insert(accepted, index)
+	end
+	if #accepted == 0 then
+		return accepted
+	end
+	advance(player, job, accepted)
+	local step, cleared, total, minimum = progress(job)
+	Net.event("JobProgress"):FireClient(player, step, cleared, total, {}, minimum, Led.count(job))
+	Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
+	finishIfDone(player, job)
+	return accepted
 end
 
 -- (Dog walks from Level 10 on, Util/DogOuting) The favorite places: is the player standing still at one, is a

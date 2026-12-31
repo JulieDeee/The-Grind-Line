@@ -691,6 +691,11 @@ local HEARS: { [string]: (data: any) -> () } = {
 	end,
 }
 
+-- Whether this player is on the water now, in a row of their own or in one from the test panel
+function BoatController.rowing(): boolean
+	return row ~= nil
+end
+
 function BoatController.Start()
 	-- (nothing at all runs here until the server has put a first boat out: no controls, no per-frame work. What it sent
 	-- meanwhile is kept by the engine and heard once this is listening)

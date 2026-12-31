@@ -185,12 +185,29 @@ local function cardFor(player: Player, pending: any)
 	}
 end
 
--- The player saw the card: it's done (unless more came in since it was sent).
+-- The player closed a card: its lines are done. What came in after it was sent (held back while a call rings, say)
+-- waits for a card of its own, from the level this one told of. New lines are only ever added at the end, so the
+-- closed card had the first `count`. (2026-12-31: with anything newer waiting, nothing was ticked off, and the closed
+-- card's lines came once more)
 local function shown(player: Player, to: unknown, count: unknown)
+	if type(to) ~= "number" or type(count) ~= "number" or count ~= count then
+		return
+	end
 	PlayerDataService.update(player, function(d: any)
 		local pending = d.Unlocks.Pending
-		if pending and pending.To == to and #pending.Keys == count then
+		if not pending or not (to <= pending.To) then
+			return
+		end
+		local rest = {}
+		for i, key in pending.Keys do
+			if i > count then
+				table.insert(rest, key)
+			end
+		end
+		if #rest == 0 and to == pending.To then
 			d.Unlocks.Pending = nil
+		else
+			pending.From, pending.Keys = math.max(pending.From, to), rest
 		end
 	end)
 	sent[player] = nil -- (7.5) a later card that happens to match it still goes out

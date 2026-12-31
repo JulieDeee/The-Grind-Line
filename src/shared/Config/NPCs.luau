@@ -1356,12 +1356,12 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Lakeside Event Rentals, Commerce Park",
 		personality = "Event planner at Lakeside Event Rentals; cheerful and energetic, full of ideas.",
 		jobs = {
-			"EventSetup",
-			"EventTearDown", -- (Level 12, Julie's decision 6)
 			"LakesideSweep", -- (Level 12's inside jobs, 2026-12-24)
+			"EventTearDown", -- (Level 12, Julie's decision 6)
 			"LakesideInside", -- (Level 13)
 			"LakesideGrounds",
 			"LakesideYards", -- (Level 14)
+			"EventSetup", -- (12 until Julie's job moves, 2026-12-29)
 			"WeddingSetup", -- (Level 16)
 			"TentParty", -- (Level 18)
 		},
@@ -1515,7 +1515,7 @@ local NPCs: { [string]: NPCDef } = {
 			"LakeDogWalk", -- (dog walks, Level 11)
 			"TownHallCare", -- (Level 15)
 			"WelcomeSignGarden", -- (Level 14)
-			"GardenParty", -- (Level 15)
+			"GardenParty", -- (Level 13)
 		},
 		-- (the oldest of the dogs; comes to work at Town Hall)
 		dog = { name = "Maggie", breed = "GoldenRetriever", coat = "Golden", nature = "Calm" },
@@ -1600,7 +1600,7 @@ local NPCs: { [string]: NPCDef } = {
 			"TruckParkingCleanupA",
 			"TruckParkingCleanupB",
 			"TruckStopCleaning", -- (Level 12, Julie 2026-12-24)
-			"TravelCenterInside", -- (Level 13)
+			"TravelCenterInside", -- (Level 14)
 			"TravelCenterGrounds",
 			"TruckStopWash", -- (Level 17)
 			"TruckStopWashWhole", -- (Level 18)
@@ -2003,8 +2003,8 @@ local NPCs: { [string]: NPCDef } = {
 			"EventLawnEast",
 			"SouthGreenLake",
 			"LakeDogWalk", -- (dog walks: from Level 13, when players meet her)
-			"ClubPlazaCare", -- (Level 15)
-			"BandstandLawns",
+			"ClubPlazaCare", -- (Level 13)
+			"BandstandLawns", -- (Level 15)
 			"TrailGrounds", -- (Level 16)
 			"CommonsFlowerBeds", -- (Levels 13 and 14, the gardens)
 			"CreekTrailLeaves",

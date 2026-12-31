@@ -448,6 +448,51 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 		end
 	end)
 
+	-- (QA, 2026-12-31: 231 s read "3 min")
+	test("the phone's call: a job's time is seconds below 2 minutes, then its nearest minute", function()
+		local p = open(shapes()[1][2])
+		local function said(seconds: number): string
+			local id = "TimeTest"
+			local jobs, npcs = Jobs :: any, NPCs :: any
+			jobs[id] = table.clone(jobs.Gardening)
+			jobs[id].estimatedSeconds = seconds
+			npcs[id] = table.clone(npcs.Hayes)
+			p.show({ id = "x", npcId = id, jobId = id, line = "" })
+			jobs[id], npcs[id] = nil, nil
+			return string.match(p.ui.callStats.Text, "⏱ (%d+ %a+)") or p.ui.callStats.Text
+		end
+		for seconds, words in
+			{
+				[45] = "45 s",
+				[119] = "119 s",
+				[120] = "2 min",
+				[149] = "2 min",
+				[150] = "3 min",
+				[209] = "3 min",
+				[218] = "4 min",
+				[225] = "4 min",
+				[231] = "4 min",
+				[269] = "4 min",
+				[270] = "5 min",
+			}
+		do
+			eq(said(seconds), words, `{seconds} s`)
+		end
+		-- every call the game can make: never more than half a minute from the job's own time
+		for _, call in calls() do
+			local size = if call.pack then #call.pack else call.packages or call.cars
+			local _, _, seconds = DogWalks.terms((Jobs :: any)[call.jobId], size)
+			p.show(call)
+			local n, unit = string.match(p.ui.callStats.Text, "⏱ (%d+) (%a+)")
+			local shown = (tonumber(n) or 0) * (if unit == "min" then 60 else 1)
+			eq(
+				math.abs(shown - seconds) <= (if unit == "min" then 30 else 0),
+				true,
+				`{call.jobId}: {n} {unit}, {seconds} s`
+			)
+		end
+	end)
+
 	test(
 		"the phone's call: turned or made bigger while it rings, it looks as if it had rung there",
 		function()

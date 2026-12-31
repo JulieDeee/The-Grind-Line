@@ -13,6 +13,7 @@ local CONTROLLER_ORDER = {
 	"HoseController",
 	"DogController",
 	"ResidentController",
+	"HelperController", -- (Config/Helper) the helpers on whole properties; idle until there's one
 	"TrafficController",
 	"AmbienceController",
 	"SceneryController",

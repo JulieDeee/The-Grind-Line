@@ -53,14 +53,34 @@ local function wallSettings(now: number): RaycastParams
 	return wallParams
 end
 
+-- Everyone with a tool: the players, and their helpers (Config/Helper), whose bodies each screen walks itself.
+local function workers(): { { character: Model, seed: number, still: boolean? } }
+	local list = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(list, { character = player.Character, seed = player.UserId })
+		end
+	end
+	local helpers = Workspace:FindFirstChild("Helpers")
+	for _, helper in if helpers then helpers:GetChildren() else {} do
+		if helper:IsA("Model") then
+			table.insert(
+				list,
+				{ character = helper, seed = 41, still = helper:GetAttribute("Doing") ~= "Walk" }
+			)
+		end
+	end
+	return list :: any
+end
+
 local function step(dt: number)
 	local now = os.clock()
 	local seen = {}
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		local equipment = character and character:FindFirstChild("JobEquipment")
-		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not (character and equipment and root) then
+	for _, worker in workers() do
+		local character = worker.character
+		local equipment = character:FindFirstChild("JobEquipment")
+		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not (equipment and root) then
 			continue
 		end
 		-- ("Motion": a tool of its own kind in that tool's place: the surface cleaner, the sprayer)
@@ -78,10 +98,10 @@ local function step(dt: number)
 		-- Work while standing or shuffling; while walking the tool is just carried (the mower
 		-- and rake keep moving, they're pushed along).
 		local speed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
-		local want = if motion.hand and speed > WALKING then 0.25 else 1
+		local want = if motion.hand and (speed > WALKING or worker.still == false) then 0.25 else 1
 		state.strength += (want - state.strength) * math.min(1, dt * 6)
 		-- Each player's rhythm is a little different.
-		local t = now + (player.UserId % 97) * 0.13
+		local t = now + (worker.seed % 97) * 0.13
 		-- (2026-12-24) the Commercial washer's floor head: only the head and its wand move
 		if equipment:GetAttribute("Motion") == "SurfaceCleaner" then
 			local humanoid = character:FindFirstChildOfClass("Humanoid")

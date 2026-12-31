@@ -111,6 +111,21 @@ return function(given)
 		eq(`{on.course.title}: {on.course.text}, {on.directions}`, "On the water now: Four Laps, None")
 	end)
 
+	-- (2026-12-30, seen in Studio) the server's next course is the one after, as soon as they set off
+	test("rowing's card on the water says what this row gives, not the next one", function()
+		local data: any = { Fitness = { XP = 0 } }
+		local set: any = Rules.nextCourse(data)
+		Rules.setOff(data)
+		local v: any = Rules.view(data, HOUR + 60)
+		eq(v.next.id, "BuoyWeave")
+		v.rowing = set.id
+		local on = card(v)
+		eq(`{on.course.text}: {on.reward.text}`, "Two Laps: +100 Fitness XP · +25 XP")
+		eq(on.reward.title, "Reward · 2 rows left this hour")
+		v.rowing = nil
+		eq(card(v).reward.text, "+140 Fitness XP · +35 XP")
+	end)
+
 	-- One finished row as RowingService sends it.
 	local function reward(over: { [string]: any }?): any
 		local r: any = {

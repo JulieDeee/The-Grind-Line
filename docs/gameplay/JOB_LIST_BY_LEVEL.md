@@ -10,22 +10,22 @@
 
 | Level | Job | Who calls | What you do | Time | Pay | XP | |
 |---|---|---|---|---|---|---|---|
-| **13** | Herb Garden Care | Ms. Moretti | weed, plant and water the restaurant's herb beds | 90 s | $190 | 150 | New |
-| 13 | Commons Flower Beds | Ms. Tran | weed and water the beds by the lake, the bandstand and Town Hall's walk | 135 s | $280 | 205 | New |
-| 13 | Dealership Gardens | Ms. Young | weed, plant and water the front beds at two dealers | 105 s | $220 | 165 | New |
-| **14** | Welcome Sign Garden | Mrs. Bennett | flowers at the Welcome to Westbridge sign; weed the beds at the bridge | 120 s | $250 | 185 | New |
-| 14 | Creek Trail Leaves | Ms. Tran | blow the leaves, pick up litter, water the flowers by the benches | 120 s | $250 | 185 | New |
-| 14 | Commerce Way Beds | Ms. Jensen | weed and water the beds at two car shops; blow the leaves | 105 s | $220 | 165 | New |
+| **13** | Herb Garden Care | Ms. Moretti | weed, plant and water the restaurant's herb beds | 90 s | $190 | 150 | Opens with the job moves |
+| 13 | Commons Flower Beds | Ms. Tran | weed and water the beds by the lake, the bandstand and Town Hall's walk | 135 s | $280 | 205 | Opens with the job moves |
+| 13 | Dealership Gardens | Ms. Young | weed, plant and water the front beds at two dealers | 105 s | $220 | 165 | Opens with the job moves |
+| **14** | Welcome Sign Garden | Mrs. Bennett | flowers at the Welcome to Westbridge sign; weed the beds at the bridge | 120 s | $250 | 185 | Opens with the job moves |
+| 14 | Creek Trail Leaves | Ms. Tran | blow the leaves, pick up litter, water the flowers by the benches | 120 s | $250 | 185 | Opens with the job moves |
+| 14 | Commerce Way Beds | Ms. Jensen | weed and water the beds at two car shops; blow the leaves | 105 s | $220 | 165 | Opens with the job moves |
 | **15** | **Lobby and Front Windows** (Community Center) | Mr. Collins | wipe the counters and chairs, sweep the lobby, wash **all 8 front windows** | 180 s | $375 | 215 | New |
-| 15 | Garden Party | Mrs. Bennett | ten high tables, centerpieces and 16 chairs under Town Hall's trees | 90 s | $190 | 150 | New |
+| 13 | Garden Party | Mrs. Bennett | ten high tables, centerpieces and 16 chairs under Town Hall's trees | 90 s | $190 | 150 | Opens with the job moves |
 | 15 | Whole properties: the crescent, the apartments, the townhomes | Mr. Langford | mowing, gardens and leaves, two or three stops each | 75 to 150 s a stop | $155 to $315 a stop | 130 to 225 | Approved |
 | 15 | Maplewood's eight front yards | Mr. Collins | mow them all, one street at a time | 210 s a street | $440 a street | 245 | Approved |
-| 15 | Town Hall's lawn, leaves and all 20 windows | Mrs. Bennett | the bigger Town Hall job | 285 s | $595 | 400 | Approved |
+| 15 | Town Hall's lawn, leaves and all 20 windows | Mrs. Bennett | the bigger Town Hall job | 225 s | $470 | 320 | Approved |
 | 15 | Bandstand Lawns | Ms. Tran | mow both lawns, sweep the bandstand, litter | 180 s | $375 | 265 | Approved; level open |
 | 15 | Community Center Grounds | Mr. Collins | mow the front and north lawns, tend the garden | 225 s | $470 | 260 | Approved; level open |
-| 15 | Club Plaza Care | Ms. Tran | blow the plaza's leaves, pick up its litter | 120 s | $250 | 185 | Approved |
-| 15 | Big Neighborhood Walk | the owners take turns | four dogs, the long way round | 240 s | $500 | 340 | Approved |
-| 15 | Fleet Wash Route, six stops | Mr. Delgado | the route with an 18-wheeler added | 195 s | $405 | 280 | Approved |
+| 13 | Club Plaza Care | Ms. Tran | blow the plaza's leaves, pick up its litter | 75 s | $155 | 130 | Opens with the job moves |
+| 15 | Big Neighborhood Walk | the owners take turns | four dogs, the long way round | 225 s | $470 | 320 | Approved |
+| 15 | Fleet Wash Route, six stops | Mr. Delgado | the route with an 18-wheeler added | 180 s | $375 | 265 | Approved |
 | **16** | **Classroom and Forecourt** (Community Center) | Mr. Collins | wipe 7 tables and 12 chairs, sweep the classroom, pressure wash outside the front doors | 150 s | $315 | 180 | New |
 | 16 | Wedding Setup | Ms. Parker | arch, the couple's table, six round tables, 36 chairs, on the Community Center's field | 150 s | $315 | 225 | New |
 | 16 | Party Linens | Ms. Vasquez | tablecloths to a party, and lay them | 105 s | $220 | 165 | New |
