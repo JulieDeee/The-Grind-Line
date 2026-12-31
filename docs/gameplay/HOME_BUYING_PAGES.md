@@ -110,7 +110,7 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 
 | Module | Studio now | Main |
 |---|---|---|
-| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 119798 / 155329202, a0267898522c |
+| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 120415 / 849341743, f9f4d9a0eebc |
 | `Client.Controllers.HomeApp` | 30527 / 1244692696, fea421d8a345 | 31317 / 1465589580, 76f58b488a54 |
 | `Client.Controllers.ShopApps` | 99788 / 1299754277, 2dc20f63d426 | 101500 / 390290127, 4599b792125d |
 | `Client.Phone.ShopView` | 22339 / 404766328, 8b9f3772b767 | 22839 / 2127890169, 30d4eb3d27ea |
@@ -144,6 +144,8 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Shared.Config.Homes` | 7762 / 2061975989, 6224be6a2a61 |
 
 - `Phone.Kit` and `CallService`, in earlier lists, are the same in Studio and on main now. They're not part of the turn.
+- **`PhoneController` on main has one change that isn't home buying's** (2026-12-31): on the smallest phone held upright, a whole property's total of $1,000 and more fits on the call's card
+  (Level 16's field, $1,320). Calls that are in the game today look the same. Nothing for Studio before this turn.
 - **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31). Anyone syncing from main leaves all 19 as they are in Studio.
 - **A live fix to one of the 19 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
   for `PhoneController`, Transportation & Logistics too.

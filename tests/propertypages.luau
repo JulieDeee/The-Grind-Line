@@ -435,6 +435,64 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		end
 	)
 
+	-- (Level 16) on the smallest phone held upright a total like "$1,320 in all" doesn't fit beside the pay
+	test("whole properties: a total of $1,000 and more ends on the call's card, on every phone", function()
+		local world, me = working()
+		for _, shape in layouts() do
+			local name, L = shape[1], shape[2]
+			local p = phone(world, me, {
+				layout = L,
+				screen = { width = SCREENS[1][2], height = SCREENS[1][3] },
+			})
+			local ui, wide = p.ui, L.kind == "Expanded"
+			local tall = L.h - (if L.full then 0 else 24)
+			local wideness = L.w - (if L.full then 0 else 24)
+			local function show(property: any, each: number?): (number, any)
+				local view = propertyOf(property.id)
+				if each then
+					view.pay = each * view.of
+					for _, stop in view.stops do
+						stop.pay = each
+					end
+				end
+				local jobId = property.stops[1]
+				p.showCall({
+					id = jobId,
+					jobId = jobId,
+					npcId = property.npcId,
+					line = world.config("NPCs")[property.npcId].needs[jobId][1],
+					property = view,
+				})
+				local card = ui.callCard
+				local bottom = if wide then tall else tall + ui.answerButton.Parent.Position.Y.Offset - 92
+				return bottom - card.Position.Y.Offset - card.Size.Y.Offset, card:FindFirstChild("InAll")
+			end
+			for _, property in Properties.LIST do
+				for _, each in { 440, 990 } do
+					local spare, beside = show(property, each)
+					eq(spare >= 0, true, `{name}: {#property.stops} x ${each}: {spare} px left`)
+					local room = (if wide then ui.callCard.Size.X.Scale * wideness else wideness - 32) - 28
+					local pay = measure(ui.callPay.Text, ui.callPay.TextSize, true)
+					eq(pay <= room, true, `{name}: {ui.callPay.Text}`)
+					if beside then
+						local all =
+							measure(beside.Text, beside.TextSize, beside.Font.Name:find("Extra") ~= nil)
+						eq(pay + 8 + all <= room, true, `{name}: {beside.Text} beside {ui.callPay.Text}`)
+					end
+				end
+				-- a smaller total: the pay is as big as it was (only the smallest phone's bigger one has it at 26)
+				if property.id ~= "CenterField" then
+					show(property)
+					eq(
+						ui.callPay.TextSize,
+						if name == "smallest, bigger" then 26 else 32,
+						`{name}: {property.name}`
+					)
+				end
+			end
+		end
+	end)
+
 	test(
 		"whole properties: called, put aside, carried on and given up from the phone, on the real server",
 		function()
