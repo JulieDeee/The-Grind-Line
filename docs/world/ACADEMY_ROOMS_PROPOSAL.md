@@ -1,7 +1,8 @@
 # The T&L Academy's rooms: the classroom downstairs, the break room upstairs (proposed)
 
-**Status, 2026-12-30:** drawn on paper, waiting for Julie. Nothing in the map has changed.
-Julie's words and what they confirm: [APPROVALS_2026-12-30.md](APPROVALS_2026-12-30.md), item 5.
+**Status, 2026-12-31:** approved by Julie ("approve the new academy layout"), with the oak floor:
+[APPROVALS_2026-12-31.md](APPROVALS_2026-12-31.md), item 2. Waiting for its Studio turn.
+What Julie asked for first: [APPROVALS_2026-12-30.md](APPROVALS_2026-12-30.md), item 5.
 Plan, today and proposed, with every piece marked: [48-academy-open-rooms.svg](westbridge/48-academy-open-rooms.svg).
 
 The plan, the pictures and every measurement come from the builder itself
@@ -50,15 +51,17 @@ is checked in Studio.
 
 - **Holding the floor and the roof up, to the eye:** two steel beams under each ceiling, from wall to wall. No columns.
 - **The front counter** with its sign and logo moves 2.1 north, so the way past it is 8 wide. Its ServicePoint stays.
-- **Two small repairs** in the same section: the west wall's lining stands 0.1 into the room as on the other walls (the
-  dark panels behind it showed round the windows), and the counter's low end no longer sticks up through its top.
-- **Not touched:** the shell, the stair, the lift, the restrooms, the offices, the lounge, the warehouse, the yard, the
+- **Two small repairs.** The counter's low end no longer sticks up through its top. And the west wall's lining stands 0.1
+  into the room as on the other walls (the dark panels behind it showed round the windows). The lining is in the
+  building's `Shell` section, not in the rooms' (corrected 2026-12-31): its west pieces are moved 0.1 east where they stand.
+- **Not touched:** the rest of the shell, the stair, the lift, the restrooms, the offices, the lounge, the warehouse, the yard, the
   forklift course. The stair's foot is 3.2 wide, as today. The lobby's wall still meets the third north window on both
   floors, as today; that's the shell's.
 
 ## What it touches
 
-- **The map:** only `Workspace.Westbridge.CommercePark.TransportAcademy.Academy`, rebuilt by `AC.academy()`.
+- **The map:** `Workspace.Westbridge.CommercePark.TransportAcademy.Academy`, rebuilt by `AC.academy()`, and the west pieces
+  of `TransportAcademy.Shell.Lining`, moved 0.1 east.
 - **Service points and stations:** 12 before and 12 after. Downstairs now: Briefing (the classroom's north half),
   ForkliftClass (its south half), DrivingClass (the driving practice end), Classroom 1 to 3 and the simulator. Upstairs:
   BreakRoom. Enrollment, the restrooms' and the offices' stay. No script or test reads the ones that move.
