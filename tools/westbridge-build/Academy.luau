@@ -2357,7 +2357,7 @@ local LIBRARY = {
 	{ "AcademyPalletJack", { "Warehouse", "PracticeLane", "PalletJack" }, "Warehouse", "Manual pallet jack (CPKit.palletJack)" },
 	{ "AcademyPalletRack", { "Warehouse", "Racks", "PalletRack" }, "Warehouse", "Loaded pallet-rack run, 18 long, two 9-stud bays" },
 	{ "AcademyPallet", { "Warehouse", "Racks", "Pallet" }, "Warehouse", "Slatted pallet, 3.4 across the forks, 4.0 along" },
-	{ "AcademyDrivingSimulator", { "Academy", "FirstFloor", "DrivingClassroom", "DrivingSimulator" }, "Training", "Driving simulator: three screens, 7.5 x 6 x 3.9" },
+	{ "AcademyDrivingSimulator", { "Academy", "GroundFloor", "Classroom", "DrivingPractice", "DrivingSimulator" }, "Training", "Driving simulator: three screens, 7.5 x 6 x 3.9" },
 	{ "AcademyFlatbedDeck", { "Yard", "InspectionBay", "FlatbedDeck" }, "Training", "Cargo securement trainer: a 33-ft flatbed" },
 	{ "AcademyGearRack", { "Yard", "InspectionBay", "GearRack" }, "Training", "Securement gear rack (2.2 x 7 x 16)" },
 	{ "AcademyHalfLandingStair", { "Shell", "Stair" }, "Stair", "Half-landing stair, 15 between floors, 4 wide" },
