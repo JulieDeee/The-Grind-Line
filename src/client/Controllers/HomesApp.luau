@@ -2090,13 +2090,32 @@ function HomesApp.phoneMoved()
 	end
 end
 
+-- The home Ms. Costa's desk is about when nobody says which: the bought one they live in, else the newest.
+-- Nil: they haven't bought one.
+local function toDesign(): string?
+	local living, newest, at = current(), nil :: string?, -1
+	for id, own in owned() do
+		if id ~= STUDIO and homeOf(id) then
+			if id == living then
+				return id
+			elseif (own.boughtAt or 0) > at then
+				newest, at = id, own.boughtAt or 0
+			end
+		end
+	end
+	return newest
+end
+
 -- Opens the phone at one of the pages, for the talks at Lakewalk Realty's desks: "find", "home",
--- "designer" or "looks" (with the home), "mine", "rooms".
+-- "designer" or "looks" (`homeId`, or the home they'd mean; without one, Find a Home), "mine", "rooms".
 function HomesApp.open(page: string, homeId: string?)
 	if not HomesApp.on() then
 		return
 	end
 	state.stack, state.try, state.sheet = {}, nil, nil
+	if not homeId and (page == "designer" or page == "looks") then
+		homeId = toDesign()
+	end
 	if page == "mine" or page == "rooms" then
 		state.tab, state.home = if page == "mine" then 3 else 1, homeId
 	elseif homeId and (page == "designer" or page == "looks") then

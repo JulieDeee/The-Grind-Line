@@ -1314,6 +1314,25 @@ return function(T: { test: any, eq: any, bench: any })
 			eq(p.header.title, "Find a Home", "")
 			p.pages.open("designer", A2)
 			says(p, "Ms. Costa")
+			-- her desk needn't say which home: the bought one they live in, or their newest
+			local function about(): string?
+				p.pages.open("designer")
+				p.tap("Later")
+				return p.header.note
+			end
+			eq(about(), "Condo A2", "the one they live in")
+			p.data.Homes.Owned[A3] = { boughtAt = 5, price = 20000, currency = "Cash", level = 16 }
+			p.data.Homes.Owned[A4] = { boughtAt = 9, price = 20000, currency = "Cash", level = 16 }
+			p.server.home.send(p.server.me)
+			p.catchUp()
+			eq(about(), "Condo A2", "still that one")
+			p.data.Homes.Current = STUDIO
+			p.server.home.send(p.server.me)
+			p.catchUp()
+			eq(about(), "Condo A4", "they live in the studio: the newest")
+			p.data.Homes.Current = A2
+			p.server.home.send(p.server.me)
+			p.catchUp()
 			p.pages.open("mine")
 			says(p, "You live here")
 			p.pages.open("rooms", STUDIO)
@@ -1321,6 +1340,9 @@ return function(T: { test: any, eq: any, bench: any })
 			p.start()
 			eq(p.header.note, "Condo A2", "opened from the home screen it's about where they live")
 			eq(p.back(), false, "nothing to go back to")
+			local renter = phone(1000)
+			renter.pages.open("designer")
+			eq(renter.header.title, "Find a Home", "nothing bought: a home first")
 		end, true)
 	end)
 
