@@ -178,6 +178,8 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
      where Decline was as soon as the phone goes down: the card stays. A second later Continue closes it. Then the same with Decline tapped twice quickly, and with Answer tapped twice.
    - A call that starts under a finger, on the phone view held sideways: a level-up card up, a call made to ring (`RingNow`), and a tap on Continue's place at once. The call goes on ringing, neither
      answered nor declined, and the card is still there after it. A second later Answer works. The same with a call that starts while an app is open.
+   - Two of Transportation & Logistics', on the phone view: at the wheel, a call rings and a tap on the strip's Answer straight away answers at once. Then one rings at the wheel and the player gets out: the
+     phone comes up, a tap in the first moment does nothing, and the next one answers.
 3. A Play with the switch on (in Play only), on three screens (a phone upright, a phone sideways, a computer):
    - Mr. Lockwood's call; the same while getting into the pickup, and into the forklift;
    - a condo from Find a Home to the key, Bring it, Live here, the design visit; the medal is announced once;
