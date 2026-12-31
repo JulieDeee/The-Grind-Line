@@ -1176,7 +1176,7 @@ end
 ----------------------------------------------------------------------------------------------------
 
 local function jobTime(seconds: number): string
-	return if seconds < 120 then `{seconds} s` else `{seconds // 60} min`
+	return if seconds < 120 then `{seconds} s` else `{math.round(seconds / 60)} min`
 end
 
 local function gearText(job: Jobs.JobDef): string
