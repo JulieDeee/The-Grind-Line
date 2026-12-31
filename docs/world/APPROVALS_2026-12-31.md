@@ -51,3 +51,16 @@
 
 9. **The dogs' path to the Commons.** Asked: "Should the dog yard get its own gate and path to the Commons?" Julie: **"Yes, add the path"**. Option A on picture 49: a walk-out gate at the yard's
    south-east corner and a path across the grass to the Commons Loop, both 6 wide, the path 23 long. It closes the choice left open in item 8.
+
+10. **Nine new 3D pieces for the downtown places.** Asked: "Can World make the nine new 3D pieces for Restaurant Row, the bank and the daycare?" Julie: **"Yes, make all nine"**. Generated with Studio's
+    own generator, and uploaded as part of that. Site 17: an espresso machine in light steel, a table umbrella (green, blue and cream), a round bar stool, and a wood-fired pizza oven with a tiled dome on a brick
+    base. Site 18: a cash machine without a real bank's name, a round steel vault door that stays shut, a low open kennel, a round dog bed in two sizes, and an agility tunnel. **Julie sees pictures of each
+    before it stays in the game.** Not included: any other generated piece, and the dog bowls, whose pictures come first.
+
+11. **More bike lane painting, and jobs at Restaurant Row.** Julie, verbatim: "are we building the restaurants, bakery and the coffee house so we can incorporate jobs? Also we can add more bike lane painting to the
+    different levels. make them in a completely different area and you could have them pressure clean first then paint. or paint a longer strip".
+    - **Decided:** more bike lane painting, spread over the levels, each in a completely different area from the two there are (Commerce Way, 132 long; Gateway Drive, 144 long; both Level 14), with a pressure wash
+      before the paint or a longer strip.
+    - **Proposed, not approved:** which streets, levels, times, pay and XP. Executive Development's suggestion: Market Street at 16, North Avenue at 18, Westbridge Boulevard at 19, which has the fewest new jobs.
+    - **Restaurant Row:** two deliveries at 18 are on the approved list (Restaurant Row Round, Meals Out). The rest (windows, terraces, sweeping, back yards, inside cleaning; DOWNTOWN_SITES_17_18_22.md section 6.2)
+      are ideas. Gameplay writes them up for Julie as one list.
