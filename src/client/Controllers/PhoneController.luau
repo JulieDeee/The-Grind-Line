@@ -914,34 +914,40 @@ local function homeHeader()
 	ui.headerOn = true
 	local rail = state.layout.kind == "Expanded"
 	ui.appTitle.Text = h.title
-	ui.appTitle.TextWrapped = true
 	pill.Text = h.note or ""
 	pill.BackgroundColor3 = if h.money then Color3.fromRGB(209, 250, 229) else Color3.fromRGB(226, 231, 237)
 	pill.TextColor3 = if h.money then Color3.fromRGB(6, 95, 70) else INK_MUTED
+	-- (On a small phone the letters come out a little wider than they measure, and the name's last word went:
+	-- "Find a"; Gameplay, 2026-12-31. So a twentieth to spare, and a name on one line is never wrapped.)
 	local function wide(says: string, size: number, font: Enum.Font): number
-		return TextService:GetTextSize(says, size, font, Vector2.new(1000, 100)).X
+		return TextService:GetTextSize(says, size, font, Vector2.new(1000, 100)).X * 1.05
 	end
 	if rail then
 		-- the name in one line or two, then the pill, above "Smaller" at the rail's foot
 		local lines = if wide(h.title, 16, ui.appTitle.Font) > RAIL - 14 then 2 else 1
 		local y = if state.h - 90 < 78 + lines * 18 then 44 else 50 -- (closer up on the shortest phone)
+		ui.appTitle.TextWrapped = lines == 2
 		ui.appTitle.TextSize = 16
 		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Top
 		ui.appTitle.Position = UDim2.fromOffset(10, y)
-		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, lines * 18)
+		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, lines * 18 + 4) -- (room for the last line's tails)
 		pill.AnchorPoint = Vector2.zero
 		pill.Position = UDim2.fromOffset(6, y + lines * 18 + 6)
 		pill.Visible = h.note ~= nil and state.h - 90 >= y + lines * 18 + 6 + 22
 	else
 		local taken = if h.note then wide(h.note, pill.TextSize, pill.Font) + 18 + 8 else 0
-		local room = state.layout.w - (if state.layout.full then 0 else BEZEL * 2) - 82 - 14 - taken
+		local room =
+			math.floor(state.layout.w - (if state.layout.full then 0 else BEZEL * 2) - 82 - 14 - taken)
 		local size = 22
 		while size > 15 and wide(h.title, size, ui.appTitle.Font) > room do
 			size -= 1
 		end
-		ui.appTitle.TextSize = size
+		-- (a longer one, "4 Willow Crescent", goes on two lines)
+		local two = wide(h.title, size, ui.appTitle.Font) > room
+		ui.appTitle.TextWrapped = two
+		ui.appTitle.TextSize = if two then 14 else size
 		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Center
-		ui.appTitle.Size = UDim2.fromOffset(room, 34)
+		ui.appTitle.Size = UDim2.fromOffset(room, if two then 38 else 34)
 		pill.AnchorPoint = Vector2.new(1, 0)
 		pill.Position = UDim2.new(1, -14, 0, 48)
 		pill.Visible = h.note ~= nil
@@ -1584,6 +1590,7 @@ local function buildCallView(screen: Instance)
 		Name = "CallView",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = C.White,
+		Active = true, -- (a tap beside a button doesn't press what's behind)
 		Visible = false,
 		ZIndex = 4,
 		Parent = screen,
