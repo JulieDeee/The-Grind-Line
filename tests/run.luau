@@ -31832,6 +31832,53 @@ do
 		eq(#p.sent, sent)
 	end)
 
+	test("shopping: a piece the player's home has no place for says so before and after paying", function()
+		local NO = "Condo A2 has no place for this. It would go to your storage."
+		local function button(p, label)
+			for _, d in p.find("PurchaseSheet", p.view):GetDescendants() do
+				if d:IsA("TextButton") and d.Text == label then
+					return d
+				end
+			end
+			error(`no {label} button`)
+		end
+		local function condo(p)
+			p.app.setHome({
+				without = function(item)
+					return if item.id == "UrbanLivingCoffeeTable" then "Condo A2" else nil
+				end,
+				preview = function() end,
+			})
+		end
+		-- today, and until homes are for sale: not a word of it
+		local p = shopPhone(16)
+		p.app.show(nil, "UrbanLivingCoffeeTable")
+		p.render()
+		assert(not p.words():find("no place", 1, true), "nothing on the page")
+		p.app.show(nil, "UrbanLivingCoffeeTable", true)
+		assert(not p.words(p.find("PurchaseSheet", p.view)):find("no place", 1, true), "nor on the sheet")
+		-- in the condo: on its page, on the sheet, and once it's bought
+		p = shopPhone(16)
+		condo(p)
+		p.answer = { ok = true, placed = false }
+		p.app.show(nil, "UrbanLivingCoffeeTable")
+		p.render()
+		assert(p.words():find(NO, 1, true), "its page says so")
+		p.app.show(nil, "UrbanLivingCoffeeTable", true)
+		assert(p.words(p.find("PurchaseSheet", p.view)):find(NO, 1, true), "and the sheet, before they pay")
+		p.tap(button(p, "Confirm"))
+		assert(
+			p.words(p.find("PurchaseSheet", p.view))
+				:find("Condo A2 has no place for it, so it's in storage.", 1, true),
+			"and where it is now"
+		)
+		-- a sofa has its place there: nothing extra to say
+		p = shopPhone(16)
+		condo(p)
+		p.app.show(nil, "UrbanLivingSofa", true)
+		assert(not p.words(p.find("PurchaseSheet", p.view)):find("no place", 1, true), "not for a sofa")
+	end)
+
 	-- (2026-12-23, seen on the iPhone 7) the sheet stood under "Smaller", home and close, and its top
 	-- was off the screen
 	test("shopping: on the bigger sideways phone the purchase sheet fits beside the buttons", function()
@@ -31880,6 +31927,21 @@ do
 		for _, w in { "Purchase complete", "Wear it now", "Done", "Your Wallet shows the payment." } do
 			assert(words:find(w, 1, true), `then {w}`)
 		end
+		-- (home buying) a piece their home has no place for: said on the same card, no taller
+		p.app.reset()
+		p.app.show(nil, "UrbanLivingCoffeeTable", true)
+		local before = tall(panel())
+		p.app.reset()
+		p.app.setHome({
+			without = function()
+				return "Condo A2"
+			end,
+			preview = function() end,
+		})
+		p.app.show(nil, "UrbanLivingCoffeeTable", true)
+		eq(tall(panel()), before, "the card is as high as ever")
+		words = p.words(p.find("PurchaseSheet", p.view))
+		assert(words:find("Condo A2 has no place for this.", 1, true), "and says so")
 	end)
 
 	-- (QA, 2026-12-27) On an iPhone 17 Pro held sideways the Paint Sprayer's Buy button started 2 px

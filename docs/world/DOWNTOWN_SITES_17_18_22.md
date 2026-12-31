@@ -285,21 +285,23 @@ Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Developme
 
 ## 4. Names: two each, checked against real companies
 
-### 4.1 Julie's names (2026-12-30, `APPROVALS_2026-12-30.md` item 8)
+### 4.1 Julie's names (2026-12-30, `APPROVALS_2026-12-30.md` item 8; 2026-12-31, `APPROVALS_2026-12-31.md` items 3 to 5)
 
-**Julie, verbatim:** "Piazza Kitchen, Westbridge Grill, Doggie Daycare, First Bank, Fountain coffee"
+**Julie, verbatim, 2026-12-30:** "Piazza Kitchen, Westbridge Grill, Doggie Daycare, First Bank, Fountain coffee"
+
+**Julie, verbatim, 2026-12-31:** "Buttercup Bakery" (item 3); "yes use First Westbridge Bank" (item 4); "lets change westbridge grill to WB Grill" (item 5). All six places now have names.
 
 | Place | Name | Where it stands |
 |---|---|---|
 | The coffee shop | **Fountain Coffee** | named |
-| The bakery | — | not named yet: the two ideas below (Morning Loaf Bakery, Bridge Square Bakery) stay |
+| The bakery | **Buttercup Bakery** | named 2026-12-31. A few small real bakeries use the name or one like it (Buttercup Bakery in DeLand, Florida; Buttercup Bake Shop in New York), so the sign gets a look of its own and copies none of theirs. |
 | The trattoria (Italian) | **Piazza Kitchen** | named |
-| The grill | **Westbridge Grill** | named |
-| The bank | — | **asked back:** Julie wrote "First Bank", but several real US banks use that name or FirstBank and hold trademarks on it. Executive Development suggested First Westbridge Bank. No sign, drawing or phone page carries a bank name until Julie answers. |
+| The grill | **WB Grill** | named; Julie changed it from Westbridge Grill on 2026-12-31 |
+| The bank | **First Westbridge Bank** | named 2026-12-31, in place of "First Bank", which several real US banks use (some hold trademarks on it or on FirstBank). On the phone, the app stays "Wallet". |
 | The pet daycare | **Doggie Daycare** | named |
 
 - **Checked (Executive Development, on the web, 2026-12-30):** "Doggie Daycare" is a plain description that many kennels use; Mattel's registered "Doggy Daycare" is for dolls and toy figures, not games. No coffee company called just "Fountain Coffee" was found, and an old "Fountain Coffee Co." trademark is cancelled.
-- **Naming the places isn't a yes to the drawings:** sites 17, 18 and 22 are still designs, and nothing is built.
+- **Naming the places isn't a yes to the drawings:** site 17's drawing (picture 48, section 1) was approved separately on 2026-12-31 (`APPROVALS_2026-12-31.md` item 6). Sites 18 and 22 are still designs, and nothing is built yet.
 - **The pictures (48 to 50) aren't redrawn for the names.** They still show only the kind of place ("COFFEE", "BAKERY", "BANK"). The names go onto the signs when the places are built.
 
 ### 4.2 The ideas offered, two each
@@ -324,7 +326,7 @@ Each was searched on the web on 2026-12-30. "Near" means a different name close 
 - "Paws on the Commons" (Paw Commons, a pet resort chain);
 - "Muddy Paws" (a dog wash franchise).
 
-Julie took Piazza Kitchen and Westbridge Grill from these, and gave her own names for the coffee shop and the daycare (section 4.1).
+Julie took Piazza Kitchen, Westbridge Grill (renamed WB Grill on 2026-12-31) and First Westbridge Bank from these. She gave her own names for the coffee shop, the bakery and the daycare (section 4.1).
 
 ## 5. The shared-library pieces each site needs
 
