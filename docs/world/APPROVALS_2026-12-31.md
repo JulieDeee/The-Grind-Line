@@ -19,4 +19,8 @@
 3. **The bakery's name.** Verbatim: **"Buttercup Bakery"**. It's the bakery on Restaurant Row (site 17), and closes the question left open in `APPROVALS_2026-12-30.md`, item 8.
    - **Checked (web, 2026-12-31):** a few small independent bakeries use the name or one like it (Buttercup Bakery in DeLand, Florida; Buttercup Bake Shop in New York). No game and no
      trademark by that name turned up; the trademark register itself wasn't searched. The game's sign gets its own look, nothing like theirs.
-   - **Not answered by this:** the bank's name, and the drawings of sites 17, 18 and 22.
+   - **Not answered by this:** the drawings of sites 17, 18 and 22.
+
+4. **The bank's name.** Verbatim: **"yes use First Westbridge Bank"**. It's the bank branch on site 18, in place of "First Bank", which several real banks use. All six downtown
+   places are now named: Fountain Coffee, Piazza Kitchen, Westbridge Grill, Buttercup Bakery, First Westbridge Bank, Doggie Daycare. The drawings of sites 17, 18 and 22 still wait for
+   Julie. On the phone, the app stays "Wallet".
